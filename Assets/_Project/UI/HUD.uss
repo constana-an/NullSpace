@@ -36,3 +36,101 @@
 .prompt--visible {
     visibility: visible;
 }
+
+.layer--top {
+    justify-content: flex-start;
+    padding-top: 120px;
+}
+
+.layer--bottom {
+    justify-content: flex-end;
+    padding-bottom: 90px;
+}
+
+/* Rejection / status toast: icon + text, never colour alone (GDD v1.1 §1.5). */
+.toast {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 16px 8px 10px;
+    border-radius: 3px;
+    background-color: rgba(32, 36, 58, 0.88);
+    border-left-width: 3px;
+    border-left-color: rgb(227, 78, 91);
+    visibility: hidden;
+}
+
+.toast--visible {
+    visibility: visible;
+}
+
+.toast--info {
+    border-left-color: rgb(245, 240, 231);
+}
+
+/* Axis icon: a ring with a line through it (the axis) and a dot (you). */
+.toast-icon {
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    border-radius: 13px;
+    border-width: 2px;
+    border-color: rgb(227, 78, 91);
+    align-items: center;
+    justify-content: center;
+}
+
+.toast-icon__axis {
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    top: 10px;
+    height: 2px;
+    background-color: rgb(227, 78, 91);
+}
+
+.toast-icon__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background-color: rgb(245, 240, 231);
+}
+
+.toast--info .toast-icon {
+    border-color: rgb(245, 240, 231);
+}
+
+.toast--info .toast-icon__axis {
+    background-color: rgb(245, 240, 231);
+}
+
+.toast-text {
+    color: rgb(245, 240, 231);
+    font-size: 20px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+
+.rotate-hint {
+    padding: 6px 14px;
+    border-radius: 3px;
+    background-color: rgba(32, 36, 58, 0.8);
+    color: rgb(245, 240, 231);
+    font-size: 17px;
+    letter-spacing: 1px;
+    visibility: hidden;
+}
+
+.rotate-hint--visible {
+    visibility: visible;
+}
+
+/* Reduced-motion cut. Opacity is driven from code. */
+.fade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(12, 13, 22);
+    opacity: 0;
+}

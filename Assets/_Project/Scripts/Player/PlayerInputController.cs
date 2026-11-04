@@ -1,3 +1,5 @@
+using NullSpace.Core;
+using NullSpace.Rooms;
 using NullSpace.Spatial;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -6,7 +8,8 @@ namespace NullSpace.Player
 {
     /// <summary>
     /// Reads the "Player" (and, in editor/dev builds, "Debug") action maps and forwards intents to the player
-    /// components. Never touches the room graph or geometry (GDD 7.4).
+    /// components and the ROTATE verb (RoomRotationController). Never touches the room graph or geometry (GDD 7.4).
+    /// While ROTATE is previewing or turning, movement, jump and interact are frozen; looking always works (§1.5).
     /// Works on a private copy of the actions asset so tests and multiple players never share enable state.
     /// </summary>
     [DefaultExecutionOrder(-100)]
@@ -21,6 +24,8 @@ namespace NullSpace.Player
         [SerializeField] InteractionController interaction;
         [SerializeField] PlayerGravity gravity;
         [SerializeField] PlayerRespawn respawn;
+        [Tooltip("Scene object; found at Start when left empty (the prefab cannot reference it).")]
+        [SerializeField] RoomRotationController rotation;
 
         public InputActionAsset Actions { get => actions; set => actions = value; }
         public PlayerMotor Motor { get => motor; set => motor = value; }
@@ -28,6 +33,7 @@ namespace NullSpace.Player
         public InteractionController Interaction { get => interaction; set => interaction = value; }
         public PlayerGravity Gravity { get => gravity; set => gravity = value; }
         public PlayerRespawn Respawn { get => respawn; set => respawn = value; }
+        public RoomRotationController Rotation { get => rotation; set => rotation = value; }
 
         /// <summary>When false the mouse is free (Esc); click in the game view to capture it again.</summary>
         public bool LookCaptured { get; private set; }
@@ -38,8 +44,38 @@ namespace NullSpace.Player
         /// <summary>Display name of the Interact binding for the active scheme, e.g. "E". UI must not hard-code keys.</summary>
         public string InteractLabel => m_Interact.GetBindingDisplayString(InputBinding.MaskByGroup(ActiveScheme));
 
+        /// <summary>Display name of any Player action's binding for the active scheme ("" if unbound).</summary>
+        public string BindingLabel(string actionName)
+        {
+            InputAction action = m_Runtime.FindActionMap("Player").FindAction(actionName);
+            return action == null ? "" : action.GetBindingDisplayString(InputBinding.MaskByGroup(ActiveScheme));
+        }
+
+        /// <summary>The strafe keys of the Move binding, e.g. "A/D", for the ROTATE direction hint.</summary>
+        public string StrafeLabel
+        {
+            get
+            {
+                string left = null, right = null;
+                for (int i = 0; i < m_Move.bindings.Count; i++)
+                {
+                    InputBinding b = m_Move.bindings[i];
+                    if (!b.isPartOfComposite || !InputBinding.MaskByGroup(ActiveScheme).Matches(b)) continue;
+                    if (b.name == "left") left = m_Move.GetBindingDisplayString(i);
+                    else if (b.name == "right") right = m_Move.GetBindingDisplayString(i);
+                }
+                return left != null && right != null ? $"{left}/{right}" : "";
+            }
+        }
+
+        const float CycleRepeatDelay = 0.2f;
+        const float StrafeThreshold = 0.5f;
+
         InputActionAsset m_Runtime;
         InputAction m_Move, m_Look, m_Jump, m_Interact, m_Confirm, m_Pause, m_CycleGravity, m_Respawn;
+        InputAction m_RotateMode, m_RotateExecute, m_RotateCycle, m_Cancel, m_CycleComfort;
+        float m_LastCycleTime = float.NegativeInfinity;
+        float m_LastStrafe;
 
         void Awake()
         {
@@ -51,6 +87,11 @@ namespace NullSpace.Player
             m_Interact = player.FindAction("Interact", true);
             m_Confirm = player.FindAction("Confirm", true);
             m_Pause = player.FindAction("Pause", true);
+            m_RotateMode = player.FindAction("RotateMode", true);
+            m_RotateExecute = player.FindAction("RotateExecute", true);
+            m_RotateCycle = player.FindAction("RotateCycle", true);
+            m_Cancel = player.FindAction("Cancel", true);
+            m_CycleComfort = player.FindAction("CycleComfort", true);
 
             InputActionMap debug = m_Runtime.FindActionMap("Debug");
             m_CycleGravity = debug?.FindAction("CycleGravity");
@@ -70,6 +111,11 @@ namespace NullSpace.Player
             SetLookCaptured(false);
         }
 
+        void Start()
+        {
+            if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
+        }
+
         void OnDestroy()
         {
             if (m_Runtime != null) Destroy(m_Runtime);
@@ -77,7 +123,17 @@ namespace NullSpace.Player
 
         void Update()
         {
-            if (m_Pause.WasPressedThisFrame()) SetLookCaptured(false);
+            RotateMode mode = rotation != null ? rotation.Mode : RotateMode.Idle;
+            bool previewing = mode == RotateMode.Preview;
+
+            // In preview, Esc backs out of the mode instead of releasing the mouse.
+            if (previewing && (m_Pause.WasPressedThisFrame() || m_Cancel.WasPressedThisFrame()
+                               || m_RotateMode.WasPressedThisFrame()))
+            {
+                rotation.Cancel();
+                previewing = false;
+            }
+            else if (m_Pause.WasPressedThisFrame()) SetLookCaptured(false);
             else if (!LookCaptured && m_Confirm.WasPressedThisFrame()) SetLookCaptured(true);
 
             TrackScheme(m_Move);
@@ -85,8 +141,10 @@ namespace NullSpace.Player
             TrackScheme(m_Jump);
             TrackScheme(m_Interact);
 
-            motor.MoveInput = m_Move.ReadValue<Vector2>();
-            if (m_Jump.WasPressedThisFrame()) motor.RequestJump();
+            Vector2 move = m_Move.ReadValue<Vector2>();
+            bool idle = mode == RotateMode.Idle;
+            motor.MoveInput = idle ? move : Vector2.zero;
+            if (idle && m_Jump.WasPressedThisFrame()) motor.RequestJump();
             if (LookCaptured)
             {
                 Vector2 look = m_Look.ReadValue<Vector2>();
@@ -96,14 +154,43 @@ namespace NullSpace.Player
                 else
                     playerCamera.AddLook(look);
             }
-            if (m_Interact.WasPressedThisFrame()) interaction.TryInteract();
+            if (idle && m_Interact.WasPressedThisFrame()) interaction.TryInteract();
+
+            if (rotation != null)
+            {
+                if (idle && m_RotateMode.WasPressedThisFrame()) rotation.ToggleMode();
+                else if (previewing) UpdateRotatePreview(move.x);
+            }
+            m_LastStrafe = move.x;
+
+            if (m_CycleComfort.WasPressedThisFrame())
+            {
+                RotationComfort comfort = ComfortSettings.CycleRotation();
+                Debug.Log($"[Comfort] Rotation = {comfort}");
+            }
 
             if (m_CycleGravity != null && m_CycleGravity.WasPressedThisFrame())
             {
                 gravity.SetDown(GravityAxis.Next(gravity.Down));
                 Debug.Log($"[Debug] Gravity down = {gravity.Down}");
             }
-            if (m_Respawn != null && m_Respawn.WasPressedThisFrame()) respawn.Respawn();
+            if (m_Respawn != null && m_Respawn.WasPressedThisFrame() && idle) respawn.Respawn();
+        }
+
+        void UpdateRotatePreview(float strafe)
+        {
+            // Scroll wheel (one notch → one switch; trackpads send streams, hence the repeat delay), D-pad, or the
+            // strafe keys pressed this frame.
+            float cycle = m_RotateCycle.ReadValue<float>();
+            bool strafePressed = Mathf.Abs(strafe) >= StrafeThreshold && Mathf.Abs(m_LastStrafe) < StrafeThreshold;
+            if (strafePressed || (Mathf.Abs(cycle) > 0.1f && Time.unscaledTime - m_LastCycleTime >= CycleRepeatDelay))
+            {
+                m_LastCycleTime = Time.unscaledTime;
+                rotation.CycleDirection();
+            }
+
+            bool confirm = m_RotateExecute.WasPressedThisFrame() || (LookCaptured && m_Confirm.WasPressedThisFrame());
+            if (confirm) rotation.Confirm();
         }
 
         void TrackScheme(InputAction action)

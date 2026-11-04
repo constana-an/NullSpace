@@ -430,3 +430,4 @@ MonoBehaviour:
   interaction: {fileID: 7644355182682456081}
   gravity: {fileID: 5668989383752068305}
   respawn: {fileID: 336364649233213027}
+  rotation: {fileID: 0}

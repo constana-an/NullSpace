@@ -38,6 +38,8 @@ namespace NullSpace.EditorTools
         public const string LevelRootName = "Level";
         public const string InteractablesRootName = "Interactables";
         public const string PlayerSpawnName = "PlayerSpawn";
+        public const string RotationControllerName = "RoomRotation";
+        public const string PreviewLineShader = "NullSpace/SHD_PreviewLine";
 
         [MenuItem("NULL SPACE/Generate All Level Scenes")]
         public static void GenerateAllMenu()
@@ -68,6 +70,7 @@ namespace NullSpace.EditorTools
                 PlayerPrefab = GeneratePlayerPrefab(),
                 HudPanelSettings = GetOrCreatePanelSettings(),
                 HudUxml = Load<VisualTreeAsset>(HudUxmlPath),
+                PreviewLineMaterial = GetOrCreatePreviewLineMaterial(),
             };
 
             var generated = new List<string>();
@@ -85,6 +88,7 @@ namespace NullSpace.EditorTools
             public GameObject PlayerPrefab;
             public PanelSettings HudPanelSettings;
             public VisualTreeAsset HudUxml;
+            public Material PreviewLineMaterial;
         }
 
         static string GenerateScene(string jsonPath, SharedAssets shared)
@@ -127,6 +131,9 @@ namespace NullSpace.EditorTools
             playerCamera.clearFlags = CameraClearFlags.SolidColor;
             playerCamera.backgroundColor = NullSpacePalette.Peach;
 
+            if (level.rooms.Any(r => r.IsRotatable))
+                BuildRotationController(player.GetComponent<PlayerMotor>(), shared.PreviewLineMaterial);
+
             var hud = new GameObject("HUD");
             var document = hud.AddComponent<UIDocument>();
             document.panelSettings = shared.HudPanelSettings;
@@ -145,6 +152,35 @@ namespace NullSpace.EditorTools
             RenderSettings.ambientSkyColor = NullSpacePalette.Peach;
             RenderSettings.ambientEquatorColor = NullSpacePalette.Salmon;
             RenderSettings.ambientGroundColor = NullSpacePalette.Navy;
+        }
+
+        /// <summary>ROTATE verb for this scene: controller, preview lines and the placeholder rumble.</summary>
+        static void BuildRotationController(PlayerMotor player, Material lineMaterial)
+        {
+            var go = new GameObject(RotationControllerName);
+            var preview = new GameObject("Preview").AddComponent<RoomRotationPreview>();
+            preview.transform.SetParent(go.transform, false);
+            preview.LineMaterial = lineMaterial;
+            var controller = go.AddComponent<RoomRotationController>();
+            controller.Player = player;
+            controller.Preview = preview;
+            controller.RotationAudio = go.AddComponent<RoomRotationAudio>();
+        }
+
+        static Material GetOrCreatePreviewLineMaterial()
+        {
+            string path = $"{MaterialsFolder}/MAT_Preview_Line.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            Shader shader = Shader.Find(PreviewLineShader);
+            if (shader == null) throw new InvalidOperationException($"Shader '{PreviewLineShader}' not found.");
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.shader = shader;
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         static void AddRoomLight(Transform roomRoot, RoomLayout room)

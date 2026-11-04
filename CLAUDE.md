@@ -74,6 +74,9 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - 层级（GDD 7.5）：`RoomRoot/{Geometry, Collision, DoorSockets/Socket_*, GravityFrame, RotationPivot, InteractionPoints}`。Geometry 只有渲染器，Collision 只有简化 BoxCollider（GDD 8.2）。Socket 的 forward 指向房间外。
 - 纯几何计算在 `GreyboxRoomSolver`（无 GameObject，可单测）；实例化在 `GreyboxRoomBuilder`。
 - JSON 还支持 `"ceiling": true`（封顶，重力可变时必需，生成器会加一盏房间点光源）和关卡级 `interactables`（目前只有 `DebugToggle`）。
+- 房间级 `gravity`（CellGravity，世界系，缺省 (0,−1,0)）和 `rotation: { allowedAxes: ["X"], initialQuarterTurns, safetyMargin }`（`allowedAxes` 非空 = 可旋转；校验 §1.3：只一根轴、轴 ⟂ 重力、立方体、必须封顶）。
+- 门 `wall` 可取 `Ceiling` / `Floor`（舱口，每块板最多一个）：`offset` 沿 +X、`offsetZ` 沿 +Z、`up` 用墙名给门的"上"（如 `"South"` = −Z）。`"sealed": true` = 未连接的密封膜（灰色、有碰撞）。舱口框是四边环形，厚度与板齐平（内外都不凸出，保证立方体旋转后外包围盒不变，有测试）。
+- Socket 原点 = 门洞**门槛边中点**（在墙/板中心面上），forward 指向房间外，up 从门槛指向门楣；门洞中心 = 原点 + up·h/2。墙门的门槛在 y=0。
 
 ## 玩家（Sprint 1）
 
@@ -88,8 +91,17 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - 默认手感参数取 v1.1 §4.1 原型基准：走 4.0 m/s、重力 9.81、终端 20 m/s、跳跃顶点 1.1 m（可登 ≤ 1.0 m 的台面，有测试）、台阶 0.3 m。关卡尺寸按这些值设计。加速 20 / 减速 26 m/s²（约 0.2 s 起步、0.15 s 停下，避免"瞬间滑动"）。
 - 交互：相机中心射线，最近的非 trigger 碰撞体挡住射线；目标实现 `NullSpace.Core.IInteractable`（`Verb` 目前用 ASCII，等 CJK 字体就绪后再改）。
 - 输入：`PlayerInputController` 用 actions 资产的运行时副本；Debug 动作表只在 `Debug.isDebugBuild` 时启用。手柄绑定已预留（v1.1 B7，不是发布要求）；**UI 文案不写死按键**，用 `PlayerInputController.InteractLabel` 这类按当前设备方案取的绑定显示名。
-- 试玩按键：WASD 移动、鼠标视角、Space 跳、E 交互、Esc 释放鼠标（左键点击 Game 视图重新捕获）；手柄：左摇杆 / 右摇杆 / A 跳 / X 交互。调试：G 循环 6 个重力方向（只是调试工具，v1.1 B4 不把改重力做成玩家动词）、Backspace 回出生点。
+- 试玩按键：WASD 移动、鼠标视角、Space 跳、E 交互、Esc 释放鼠标（左键点击 Game 视图重新捕获）；手柄：左摇杆 / 右摇杆 / A 跳 / X 交互。
+- ROTATE：Q 进入/退出预览，滚轮或 A/D 切换 ±90°，R 或左键确认，Esc 或右键取消；T 循环舒适档（平滑/快速/减少运动）。手柄：LB / 十字键左右 / RB / B，十字键上 = 舒适档。调试：G 循环 6 个重力方向（只是调试工具，v1.1 B4 不把改重力做成玩家动词）、Backspace 回出生点。
 - 手感参数全部在 `SO_Player_Default`（`PlayerTuning`）。Play 模式下改 ScriptableObject 会保留，这是调手感的主要方式。
+
+## ROTATE（Sprint 2，v1.1 §1 方案 B）
+
+- **壳与格**：每个房间根节点有 `RoomShell`：世界系的格中心（= 旋转 Pivot，`RotationPivot` 子节点在体心 `(0, s/2, 0)`）、CellGravity、门洞列表、`QuarterTurns`。旋转只改壳的 transform；格数据存世界系，不跟壳转。玩家、重力不参与变换。
+- **事务** `RoomRotationTransaction`：`Begin` 按 §1.5 顺序验证（在房间内 → 不在门触发区/舱口上 → 安全带 → 目标姿态无重叠），什么都不动；通过后锁定房间。目标姿态检查 = 把玩家胶囊反向旋转后与房间**当前**碰撞体做 OverlapCapsule。`SetProgress` 只做动画；`Commit` 吸附到精确姿态（由 Pivot 反算根位置，不累积误差）+ `Physics.SyncTransforms`；`Rollback` 恢复原姿态。应用失败自动回滚；监听者异常不撤销已提交的旋转。纯数学在 `Spatial/RoomRotationMath`（+90° 绕 +X = 天花板滚向北 = Unity `AngleAxis(+90, right)`）。
+- **玩家侧** `RoomRotationController`（场景对象 `RoomRotation`，生成器在有可旋转房间时创建）：Idle → Preview → Rotating。Preview 冻结移动（A/D 用来切方向），Rotating 时 `PlayerMotor.EnterStasis()`（无速度/重力/碰撞，可转视角），提交后 `ExitStasis()` 重新探地。控制器被禁用时回滚。拒绝时安全带闪红 + HUD 图标与文字。
+- **舒适性**：`ComfortSettings.Rotation`（PlayerPrefs）：平滑 1.2 s / 快速 0.6 s / 减少运动（0.25 s 淡黑 + 瞬切 + 0.25 s 淡入）。
+- **表现**：`RoomRotationPreview`（LineRenderer + 手写 `SHD_PreviewLine`，ZTest Always）画轴线和每扇门在 ±90° 的落点轮廓及弧形箭头；`RoomRotationAudio` 程序合成低频机械声（占位）。可旋转房间有安全带涂装（绕轴四个面，避开门洞）、轴心圆盘、固定在壳上的灯。
 
 ## 命令（全部在仓库根目录执行）
 
@@ -113,8 +125,8 @@ t 900 unity test "$PWD" --mode EditMode --filter NullSpace --output TestResults/
 t 900 unity test "$PWD" --mode PlayMode --filter NullSpace --output TestResults/PlayMode.xml
 # macOS 构建（会先重新生成场景）→ Builds/macOS/NullSpace.app
 t 1700 unity build "$PWD" --target StandaloneOSX --execute-method NullSpace.EditorTools.BuildScript.BuildMacOS --log-file Logs/build-macos.log
-# 运行构建；日志在 ~/Library/Logs/NullSpace/NULL SPACE/Player.log
-open -n Builds/macOS/NullSpace.app --args -screen-fullscreen 0 -screen-width 1280 -screen-height 720
+# 运行构建；日志在 ~/Library/Logs/NullSpace/NULL SPACE/Player.log；-level <levelId> 直接打开指定关卡
+open -n Builds/macOS/NullSpace.app --args -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -level Sandbox_Rotation_01
 ```
 
 ### 驱动正在运行的 Editor（Pipeline 包 com.unity.pipeline，端口 7800）
@@ -147,6 +159,8 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - `unity projects create` 会默认加入 Cinemachine 等包；本项目已移除 cinemachine / visualscripting / collab-proxy / multiplayer.center。
 - **胶囊"刚好接触"会被 Unity 当作 initial overlap**（distance 0，各方向都报），导致完全走不动。`PlayerMotor.CastCapsule` 用缩小半个 skin 的胶囊规避；改运动代码时别去掉。
 - PlayMode 输入测试继承 `InputTestFixture`（需要 manifest `testables: ["com.unity.inputsystem"]`）。鼠标 delta 要用 `Set(..., queueEventOnly: true)`，否则会在下一帧被清零。
+- 在 `InputTestFixture` 里用测试设备按 Esc 或滚轮，Input System 的 UI Toolkit 提供者（`InputSystemProvider`，UI 动作表的 Cancel/ScrollWheel）会抛 NullReferenceException。这是测试环境噪声，相关测试用 `LogAssert.ignoreFailingMessages`。
+- `capture game_view` 截不到 UI Toolkit HUD；HUD 文本靠测试（`HUDController.ToastText`）验证。
 
 ## 每个 Sprint 的完成标准（GDD 9.4）
 
@@ -159,6 +173,8 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 ## 当前状态
 
 - Sprint 0 完成：工程骨架、JSON → 灰盒房间生成器、macOS 构建。
-- Sprint 1 完成：自研 Kinematic PlayerMotor（6 轴 Up、上台阶）、PlayerCamera、Input System 映射（含预留手柄）、交互射线 + UI Toolkit HUD、步伐与跳跃手感层（PlayerViewMotion + 程序脚步声）、Sandbox 扩为 Room_A + Room_B，门改为 2.2 m 正方形。测试：18 个 EditMode + 18 个 PlayMode 全绿。
-- 待用户反馈：手感参数（`SO_Player_Default`，View motion / Footstep audio 分组）。已知：上台阶仍有约 0.18 m 的前向跳变（竖直方向已被镜头平滑掉）。
-- 下一步 Sprint 2：按 v1.1 §1 实现 ROTATE（方案 B）：Room 增加 `CellGravity`、`rotation`；RotationPivot 在体心；可旋转房间截面为正方形；旋转期间玩家 Stasis（`PlayerMotor` 需要一个"冻结"开关）；玩家和重力**不参与**旋转变换。
+- Sprint 1 完成：自研 Kinematic PlayerMotor（6 轴 Up、上台阶）、PlayerCamera、Input System 映射（含预留手柄）、交互射线 + UI Toolkit HUD、步伐与跳跃手感层（PlayerViewMotion + 程序脚步声）、Sandbox 扩为 Room_A + Room_B，门改为 2.2 m 正方形。试玩反馈后：步伐晃动调低约 25%，鼠标 0.11°/count、摇杆 240°/s。
+- Sprint 2 完成：ROTATE 方案 B（数据、事务、Stasis、预览、1.2 s 动画、机械声占位、三档舒适性），`Sandbox_Rotation_01`（8 m 立方体，绕 X，天花板上一扇密封门，出生点 (0,0,−0.5)）。测试：53 个 EditMode + 27 个 PlayMode 全绿。
+- 待用户试玩：修订案 §7 假设 1（晕不晕 / 快速和减少运动看不看得懂）、2（不靠文字能否理解"世界不动、房间在转"）、5（轴带 ±2.6 m 是否太窄；改 JSON `safetyMargin`）。
+- 已知：上台阶仍有约 0.18 m 的前向跳变；可移动物体（箱子）不随旋转的规则尚无对象可测；门穿越（§2）和 CONNECT 未做。
+- 下一步：按试玩结果调旋转参数；之后 CONNECT（替换语义）与门穿越 `DoorTraversalSolver`（§2）。

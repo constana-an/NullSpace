@@ -15,6 +15,10 @@ namespace NullSpace.Player
     ///    is required. The kinematic Rigidbody only exists so trigger volumes (door traversal, Sprint 5) can fire.
     ///
     /// Does not read input (PlayerInputController sets <see cref="MoveInput"/>) and does not decide door rules.
+    ///
+    /// Stasis (GDD v1.1 §1.5, while a room rotates around the player): no velocity, gravity or collision, the body
+    /// keeps its world pose. Looking around still works (PlayerCamera turns the body). On exit the motor re-probes
+    /// the ground, so the player stands on, or falls to, whatever surface the room put under them.
     /// </summary>
     [RequireComponent(typeof(CapsuleCollider), typeof(Rigidbody), typeof(PlayerGravity))]
     public class PlayerMotor : MonoBehaviour
@@ -46,6 +50,7 @@ namespace NullSpace.Player
         public Vector3 GroundNormal { get; private set; }
         public Vector3 Up => transform.up;
         public Vector3 FeetPosition => transform.position - transform.up * (Capsule.height * 0.5f);
+        public bool InStasis { get; private set; }
 
         CapsuleCollider m_Capsule;
         PlayerGravity m_Gravity;
@@ -84,7 +89,26 @@ namespace NullSpace.Player
             Capsule.radius = tuning.radius;
         }
 
-        public void RequestJump() => m_JumpRequestTime = m_Clock;
+        public void RequestJump()
+        {
+            if (!InStasis) m_JumpRequestTime = m_Clock;
+        }
+
+        public void EnterStasis()
+        {
+            InStasis = true;
+            Velocity = Vector3.zero;
+            m_JumpRequestTime = float.NegativeInfinity;
+        }
+
+        /// <summary>Leaves stasis at rest and ungrounded: the next step finds the (possibly new) ground.</summary>
+        public void ExitStasis()
+        {
+            if (!InStasis) return;
+            InStasis = false;
+            Velocity = Vector3.zero;
+            IsGrounded = false;
+        }
 
         /// <summary>Places the feet at <paramref name="feetPosition"/> and clears all motion state.</summary>
         public void Teleport(Vector3 feetPosition, Quaternion rotation)
@@ -101,6 +125,7 @@ namespace NullSpace.Player
         {
             if (dt <= 0f || tuning == null) return;
             m_Clock += dt;
+            if (InStasis) return;
 
             transform.rotation = GravityAxis.RotateUpTowards(transform.rotation, m_Gravity.Up, tuning.upAlignSpeed * dt);
             Vector3 up = transform.up;
