@@ -30,16 +30,16 @@ MonoBehaviour:
   maxFallSpeed: 20
   upAlignSpeed: 360
   respawnDistance: 60
-  mouseSensitivity: 0.08
-  gamepadLookSpeed: 180
+  mouseSensitivity: 0.11
+  gamepadLookSpeed: 240
   invertY: 0
   pitchLimit: 85
   fieldOfView: 75
   viewBobScale: 1
   stepLength: 0.75
-  bobVerticalAmplitude: 0.045
-  bobLateralAmplitude: 0.03
-  bobRollDegrees: 0.6
+  bobVerticalAmplitude: 0.035
+  bobLateralAmplitude: 0.022
+  bobRollDegrees: 0.45
   strafeRollDegrees: 1.2
   jumpTakeoffDip: 0.035
   landingDipPerSpeed: 0.022

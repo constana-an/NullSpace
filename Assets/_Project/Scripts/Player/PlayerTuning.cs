@@ -50,9 +50,9 @@ namespace NullSpace.Player
 
         [Header("Camera")]
         [Tooltip("Degrees per mouse count.")]
-        [Min(0f)] public float mouseSensitivity = 0.08f;
+        [Min(0f)] public float mouseSensitivity = 0.11f;
         [Tooltip("Degrees per second at full right-stick deflection.")]
-        [Min(0f)] public float gamepadLookSpeed = 180f;
+        [Min(0f)] public float gamepadLookSpeed = 240f;
         public bool invertY;
         [Range(10f, 89f)] public float pitchLimit = 85f;
         [Range(50f, 110f)] public float fieldOfView = 75f;
@@ -63,11 +63,11 @@ namespace NullSpace.Player
         [Tooltip("Metres walked per footfall.")]
         [Min(0.2f)] public float stepLength = 0.75f;
         [Tooltip("How far the eye drops at each footfall (m).")]
-        [Range(0f, 0.15f)] public float bobVerticalAmplitude = 0.045f;
+        [Range(0f, 0.15f)] public float bobVerticalAmplitude = 0.035f;
         [Tooltip("Side-to-side head sway over the planted foot (m).")]
-        [Range(0f, 0.1f)] public float bobLateralAmplitude = 0.03f;
+        [Range(0f, 0.1f)] public float bobLateralAmplitude = 0.022f;
         [Tooltip("Roll that follows the sway (degrees).")]
-        [Range(0f, 3f)] public float bobRollDegrees = 0.6f;
+        [Range(0f, 3f)] public float bobRollDegrees = 0.45f;
         [Tooltip("Roll into a strafe at full speed (degrees).")]
         [Range(0f, 5f)] public float strafeRollDegrees = 1.2f;
         [Tooltip("Small crouch on take-off (m).")]
