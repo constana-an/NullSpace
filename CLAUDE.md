@@ -1,6 +1,8 @@
 # NULL SPACE — 项目说明（给每个 AI 会话）
 
-第一人称空间解谜游戏（ROTATE + CONNECT，FOLD 延后）。设计基线：`Documentation/GDD/NULL_SPACE_GDD_v1.0.pdf`（必读第 3、7、8、9 章）。
+第一人称空间解谜游戏（ROTATE + CONNECT，FOLD 延后）。设计基线：`Documentation/GDD/NULL_SPACE_GDD_v1.0.pdf`（必读第 3、7、8、9 章）+ **`Documentation/GDD/GDD_v1.1_amendments.md`（与 v1.0 冲突时以它为准）**。
+
+v1.1 已拍板（2026-11-03）：**Q1 = B** ROTATE 时世界与重力不动，房间壳绕玩家转；**Q2 = b** 玩家支持 6 轴 Up，但内容只在 06 结尾用侧向重力；**Q3** 门洞统一 2.2 m 正方形；**Q4** CONNECT 为替换语义。Q5–Q7 按默认推进。
 
 **分工**：所有开发由 AI 完成；用户负责指挥、试玩、做决策。需要登录账号、接受许可协议、或做取舍时，停下来问用户。
 
@@ -68,7 +70,7 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - `Assets/_Project/Data/Levels/*.json` → `LevelSceneGenerator` → `Assets/_Project/Scenes/<levelId>.unity`，并重写 Build Settings 场景列表。
 - 改关卡 = 改 JSON + 重新生成。生成的场景是构建产物，禁止手改。
 - Room 局部坐标：原点 = 地板顶面中心（Pivot）；`size` = 室内宽(x)×墙高(y)×进深(z)。North=+Z，South=−Z，East=+X，West=−X。
-- 门 `offset` 沿墙测量：North/South 沿 +X，East/West 沿 +Z；`width/height` 为门框内净尺寸。
+- 门 `offset` 沿墙测量：North/South 沿 +X，East/West 沿 +Z；`width/height` 为门框内净尺寸，默认 `DoorLayout.StandardOpening` = 2.2（v1.1 Q3，所有门都是 2.2 m 正方形）。
 - 层级（GDD 7.5）：`RoomRoot/{Geometry, Collision, DoorSockets/Socket_*, GravityFrame, RotationPivot, InteractionPoints}`。Geometry 只有渲染器，Collision 只有简化 BoxCollider（GDD 8.2）。Socket 的 forward 指向房间外。
 - 纯几何计算在 `GreyboxRoomSolver`（无 GameObject，可单测）；实例化在 `GreyboxRoomBuilder`。
 - JSON 还支持 `"ceiling": true`（封顶，重力可变时必需，生成器会加一盏房间点光源）和关卡级 `interactables`（目前只有 `DebugToggle`）。
@@ -78,10 +80,12 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - 层级（由 `PlayerRigBuilder` 代码生成 → `PF_Player.prefab`）：`Player`（CapsuleCollider、kinematic Rigidbody、PlayerGravity、PlayerMotor、PlayerRespawn、InteractionController、PlayerInputController）/ `PlayerCamera`（Camera、AudioListener、PlayerCamera），相机位于眼高。
 - **Player 的 transform 原点 = 胶囊中心**，胶囊轴 = `transform.up`；`FeetPosition` 换算脚底。改重力时绕中心转身，不会把头甩进墙里。
 - `PlayerGravity` 只存方向（总是吸附到 6 个轴向），`PlayerMotor` 每步把身体 up 以 `upAlignSpeed` 转向它。所有移动、地面检测、跳跃都相对当前 up，不准写死 `Vector3.up`。
-- 运动：skin 收缩胶囊做 CapsuleCast 滑动碰撞 + 穿透修正 + 地面吸附；静止时离表面半个 skin（0.01 m）。碰撞查询靠引用跳过自身碰撞体，**不依赖 Layer**。
+- 运动：skin 收缩胶囊做 CapsuleCast 滑动碰撞 + 穿透修正 + 地面吸附 + 上台阶（≤ `stepHeight` 0.3 m，按接触点高度判定）；静止时离表面半个 skin（0.01 m）。碰撞查询靠引用跳过自身碰撞体，**不依赖 Layer**。
+- 运动不变量（都有测试覆盖，改动前先跑 PlayMode）：地面接触只改位移、**不产生竖直速度**；上升中的身体不算着地；穿透修正只改位置不改速度。违反任意一条都会出现"台阶/斜坡把人弹飞"或"跳不起来"。
+- 默认手感参数取 v1.1 §4.1 原型基准：走 4.0 m/s、重力 9.81、终端 20 m/s、跳跃顶点 1.1 m（可登 ≤ 1.0 m 的台面，有测试）、台阶 0.3 m。关卡尺寸按这些值设计。
 - 交互：相机中心射线，最近的非 trigger 碰撞体挡住射线；目标实现 `NullSpace.Core.IInteractable`（`Verb` 目前用 ASCII，等 CJK 字体就绪后再改）。
-- 输入：`PlayerInputController` 用 actions 资产的运行时副本；Debug 动作表只在 `Debug.isDebugBuild` 时启用。
-- 试玩按键：WASD 移动、鼠标视角、Space 跳、E 交互、Esc 释放鼠标（左键点击 Game 视图重新捕获）；调试：G 循环 6 个重力方向、Backspace 回出生点。
+- 输入：`PlayerInputController` 用 actions 资产的运行时副本；Debug 动作表只在 `Debug.isDebugBuild` 时启用。手柄绑定已预留（v1.1 B7，不是发布要求）；**UI 文案不写死按键**，用 `PlayerInputController.InteractLabel` 这类按当前设备方案取的绑定显示名。
+- 试玩按键：WASD 移动、鼠标视角、Space 跳、E 交互、Esc 释放鼠标（左键点击 Game 视图重新捕获）；手柄：左摇杆 / 右摇杆 / A 跳 / X 交互。调试：G 循环 6 个重力方向（只是调试工具，v1.1 B4 不把改重力做成玩家动词）、Backspace 回出生点。
 - 手感参数全部在 `SO_Player_Default`（`PlayerTuning`）。Play 模式下改 ScriptableObject 会保留，这是调手感的主要方式。
 
 ## 命令（全部在仓库根目录执行）
@@ -111,6 +115,8 @@ open -n Builds/macOS/NullSpace.app --args -screen-fullscreen 0 -screen-width 128
 ```
 
 ### 驱动正在运行的 Editor（Pipeline 包 com.unity.pipeline，端口 7800）
+
+PlayMode 测试在 live Editor 里必须异步：`test run --mode playmode --filter NullSpace --async-tests true`，然后轮询 `test status` 直到 `status: completed`（同步调用会因进入 Play 模式的 domain reload 而断开）。
 
 ```bash
 t 60  unity open "$PWD"                       # 启动 Editor
@@ -150,6 +156,6 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 ## 当前状态
 
 - Sprint 0 完成：工程骨架、JSON → 灰盒房间生成器、macOS 构建。
-- Sprint 1 完成：自研 Kinematic PlayerMotor（任意轴向 Up）、PlayerCamera、Input System 映射、交互射线 + UI Toolkit HUD、Sandbox 扩为 Room_A + Room_B。测试：15 个 EditMode + 9 个 PlayMode 全绿。
-- 待用户反馈：手感参数。待办：上台阶（step-up）；手柄是否支持（GDD 附录 B）；`Documentation/GDD/GDD_v1.1_amendments.md` 在 Sprint 1 时不存在，出现后需对照检查。
-- 下一步 Sprint 2：RoomRoot / Pivot / 旋转预览 / 旋转事务（GDD 7.7），玩家通过 `PlayerMotor.Teleport` 和 `PlayerGravity.SetDown` 参与事务。
+- Sprint 1 完成：自研 Kinematic PlayerMotor（6 轴 Up、上台阶）、PlayerCamera、Input System 映射（含预留手柄）、交互射线 + UI Toolkit HUD、Sandbox 扩为 Room_A + Room_B，门改为 2.2 m 正方形。测试：15 个 EditMode + 13 个 PlayMode 全绿。
+- 待用户反馈：手感参数（`SO_Player_Default`）。已知：上台阶时有约 0.18 m 的前向位移跳变和竖直跳变，尚无镜头平滑。
+- 下一步 Sprint 2：按 v1.1 §1 实现 ROTATE（方案 B）：Room 增加 `CellGravity`、`rotation`；RotationPivot 在体心；可旋转房间截面为正方形；旋转期间玩家 Stasis（`PlayerMotor` 需要一个"冻结"开关）；玩家和重力**不参与**旋转变换。

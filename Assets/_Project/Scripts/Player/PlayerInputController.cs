@@ -12,6 +12,9 @@ namespace NullSpace.Player
     [DefaultExecutionOrder(-100)]
     public class PlayerInputController : MonoBehaviour
     {
+        public const string KeyboardMouseScheme = "Keyboard&Mouse";
+        public const string GamepadScheme = "Gamepad";
+
         [SerializeField] InputActionAsset actions;
         [SerializeField] PlayerMotor motor;
         [SerializeField] PlayerCamera playerCamera;
@@ -28,6 +31,12 @@ namespace NullSpace.Player
 
         /// <summary>When false the mouse is free (Esc); click in the game view to capture it again.</summary>
         public bool LookCaptured { get; private set; }
+
+        /// <summary>Control scheme of the device used most recently; drives on-screen key labels.</summary>
+        public string ActiveScheme { get; private set; } = KeyboardMouseScheme;
+
+        /// <summary>Display name of the Interact binding for the active scheme, e.g. "E". UI must not hard-code keys.</summary>
+        public string InteractLabel => m_Interact.GetBindingDisplayString(InputBinding.MaskByGroup(ActiveScheme));
 
         InputActionAsset m_Runtime;
         InputAction m_Move, m_Look, m_Jump, m_Interact, m_Confirm, m_Pause, m_CycleGravity, m_Respawn;
@@ -71,9 +80,22 @@ namespace NullSpace.Player
             if (m_Pause.WasPressedThisFrame()) SetLookCaptured(false);
             else if (!LookCaptured && m_Confirm.WasPressedThisFrame()) SetLookCaptured(true);
 
+            TrackScheme(m_Move);
+            TrackScheme(m_Look);
+            TrackScheme(m_Jump);
+            TrackScheme(m_Interact);
+
             motor.MoveInput = m_Move.ReadValue<Vector2>();
             if (m_Jump.WasPressedThisFrame()) motor.RequestJump();
-            if (LookCaptured) playerCamera.AddLook(m_Look.ReadValue<Vector2>());
+            if (LookCaptured)
+            {
+                Vector2 look = m_Look.ReadValue<Vector2>();
+                // Mouse gives a per-frame delta; a stick gives a rate.
+                if (m_Look.activeControl?.device is Gamepad)
+                    playerCamera.AddLookDegrees(look * (motor.Tuning.gamepadLookSpeed * Time.deltaTime));
+                else
+                    playerCamera.AddLook(look);
+            }
             if (m_Interact.WasPressedThisFrame()) interaction.TryInteract();
 
             if (m_CycleGravity != null && m_CycleGravity.WasPressedThisFrame())
@@ -82,6 +104,13 @@ namespace NullSpace.Player
                 Debug.Log($"[Debug] Gravity down = {gravity.Down}");
             }
             if (m_Respawn != null && m_Respawn.WasPressedThisFrame()) respawn.Respawn();
+        }
+
+        void TrackScheme(InputAction action)
+        {
+            InputDevice device = action.activeControl?.device;
+            if (device == null) return;
+            ActiveScheme = device is Gamepad ? GamepadScheme : KeyboardMouseScheme;
         }
 
         void SetLookCaptured(bool captured)

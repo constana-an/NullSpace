@@ -30,6 +30,12 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(new Vector3(8f, 4f, 10f), room.size);
             Assert.AreEqual(1, room.doors.Count);
             Assert.AreEqual(WallSide.North, room.doors[0].Side);
+            foreach (var door in level.rooms.SelectMany(r => r.doors))
+            {
+                // GDD v1.1 Q3: every door is a 2.2 m square opening.
+                Assert.AreEqual(DoorLayout.StandardOpening, door.width, door.socketId);
+                Assert.AreEqual(DoorLayout.StandardOpening, door.height, door.socketId);
+            }
         }
 
         [Test]

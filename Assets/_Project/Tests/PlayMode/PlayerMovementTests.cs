@@ -15,7 +15,7 @@ namespace NullSpace.Tests.PlayMode
     /// (InputTestFixture), so the whole chain Input System → PlayerInputController → PlayerMotor is covered.
     ///
     /// Sandbox geometry (from Sandbox_Greybox_01.json): Room_A interior x∈[-4,4] z∈[-5,5]; door at x=0 on its north
-    /// wall (clear width 1.4); Room_B interior x∈[-3,3] z∈[5.5,11.5]. Spawn feet at (0,0,-3.5) facing +Z.
+    /// wall (2.2 m square opening); Room_B interior x∈[-3,3] z∈[5.5,11.5]. Spawn feet at (0,0,-3.5) facing +Z.
     /// </summary>
     public class PlayerMovementTests : InputTestFixture
     {
@@ -68,7 +68,7 @@ namespace NullSpace.Tests.PlayMode
             bool crossedDoorway = false;
             float maxAbsX = 0f;
             Press(m_Keyboard.wKey);
-            float end = Time.time + 4f;
+            float end = Time.time + 5f;
             while (Time.time < end)
             {
                 yield return null;
@@ -184,6 +184,94 @@ namespace NullSpace.Tests.PlayMode
             yield return null;
 
             Assert.IsTrue(device.IsOn, "E toggled the device");
+            Assert.AreEqual("E", motor.GetComponent<PlayerInputController>().InteractLabel, "HUD key label comes from the binding");
+        }
+
+        static GameObject SpawnBlock(Vector3 bottomCentre, Vector3 size)
+        {
+            var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            block.transform.position = bottomCentre + Vector3.up * (size.y * 0.5f);
+            block.transform.localScale = size;
+            Physics.SyncTransforms();
+            return block;
+        }
+
+        [UnityTest]
+        public IEnumerator Walking_ClimbsStepWithinStepHeight()
+        {
+            yield return LoadSandboxAndSettle();
+            PlayerMotor motor = Motor;
+            // 0.25 m step spanning z∈[-2,-1] in front of the spawn (baseline step height is 0.3 m).
+            SpawnBlock(new Vector3(0f, 0f, -1.5f), new Vector3(3f, 0.25f, 1f));
+
+            float peak = 0f;
+            Press(m_Keyboard.wKey);
+            float end = Time.time + 1.5f;
+            while (Time.time < end)
+            {
+                yield return null;
+                peak = Mathf.Max(peak, motor.FeetPosition.y);
+            }
+            Release(m_Keyboard.wKey);
+            yield return WaitSeconds(0.3f);
+
+            Assert.Greater(motor.FeetPosition.z, -0.5f, "Walked over the step");
+            Assert.AreEqual(0.25f, peak, PosTolerance, "Stood on top of the step");
+            Assert.AreEqual(0f, motor.FeetPosition.y, PosTolerance, "Stepped back down onto the floor");
+            Assert.IsTrue(motor.IsGrounded);
+        }
+
+        [UnityTest]
+        public IEnumerator Walking_IsBlockedByLedgeAboveStepHeight()
+        {
+            yield return LoadSandboxAndSettle();
+            PlayerMotor motor = Motor;
+            // 0.5 m ledge: above step height, below jump height.
+            SpawnBlock(new Vector3(0f, 0f, -1.5f), new Vector3(3f, 0.5f, 1f));
+
+            yield return Hold(m_Keyboard.wKey, 1.5f);
+            yield return WaitSeconds(0.3f);
+
+            Assert.AreEqual(-2f - ContactOffset(motor), motor.FeetPosition.z, PosTolerance, "Stopped at the ledge face");
+            Assert.AreEqual(0f, motor.FeetPosition.y, PosTolerance);
+        }
+
+        [UnityTest]
+        public IEnumerator Jump_MountsOneMetreLedge()
+        {
+            yield return LoadSandboxAndSettle();
+            PlayerMotor motor = Motor;
+            // GDD v1.1 §4.1: a 1.1 m jump apex must reach ledges and thresholds up to 1.0 m. Deep block so we stay on it.
+            SpawnBlock(new Vector3(0f, 0f, -0.5f), new Vector3(3f, 1f, 3f));
+
+            Press(m_Keyboard.wKey);
+            yield return WaitSeconds(0.8f); // reach the face
+            Press(m_Keyboard.spaceKey);
+            yield return null;
+            Release(m_Keyboard.spaceKey);
+            yield return WaitSeconds(0.6f);
+            Release(m_Keyboard.wKey);
+            yield return WaitSeconds(0.5f);
+
+            Assert.IsTrue(motor.IsGrounded);
+            Assert.AreEqual(1f, motor.FeetPosition.y, PosTolerance, "Standing on top of the ledge");
+        }
+
+        [UnityTest]
+        public IEnumerator GamepadLeftStick_MovesPlayer()
+        {
+            var gamepad = InputSystem.AddDevice<Gamepad>();
+            yield return LoadSandboxAndSettle();
+            PlayerMotor motor = Motor;
+            float startZ = motor.FeetPosition.z;
+
+            Set(gamepad.leftStick, new Vector2(0f, 1f));
+            yield return WaitSeconds(1f);
+            Set(gamepad.leftStick, Vector2.zero);
+            yield return WaitSeconds(0.3f);
+
+            Assert.Greater(motor.FeetPosition.z - startZ, 3f, "Stick forward walks forward");
+            Assert.AreEqual(PlayerInputController.GamepadScheme, motor.GetComponent<PlayerInputController>().ActiveScheme);
         }
     }
 }

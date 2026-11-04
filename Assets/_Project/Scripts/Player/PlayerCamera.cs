@@ -20,15 +20,14 @@ namespace NullSpace.Player
         public float Pitch => m_Pitch;
 
         /// <summary>Applies a mouse delta (in counts) using the tuning sensitivity.</summary>
-        public void AddLook(Vector2 delta)
-        {
-            float sensitivity = tuning.mouseSensitivity;
-            float yaw = delta.x * sensitivity;
-            float pitchDelta = delta.y * sensitivity * (tuning.invertY ? 1f : -1f);
+        public void AddLook(Vector2 delta) => AddLookDegrees(delta * tuning.mouseSensitivity);
 
-            if (Mathf.Abs(yaw) > 0f)
-                body.rotation = Quaternion.AngleAxis(yaw, body.up) * body.rotation;
-            SetPitch(m_Pitch + pitchDelta);
+        /// <summary>Turns by x degrees of yaw and y degrees of "look up" (inverted by <see cref="PlayerTuning.invertY"/>).</summary>
+        public void AddLookDegrees(Vector2 degrees)
+        {
+            if (Mathf.Abs(degrees.x) > 0f)
+                body.rotation = Quaternion.AngleAxis(degrees.x, body.up) * body.rotation;
+            SetPitch(m_Pitch + degrees.y * (tuning.invertY ? 1f : -1f));
         }
 
         public void SetPitch(float degrees)

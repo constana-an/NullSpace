@@ -16,8 +16,8 @@
           "socketId": "Socket_A_01",
           "wall": "North",
           "offset": 0.0,
-          "width": 1.4,
-          "height": 2.4,
+          "width": 2.2,
+          "height": 2.2,
           "frameThickness": 0.15
         }
       ]
@@ -33,8 +33,8 @@
           "socketId": "Socket_B_01",
           "wall": "South",
           "offset": 0.0,
-          "width": 1.4,
-          "height": 2.4,
+          "width": 2.2,
+          "height": 2.2,
           "frameThickness": 0.15
         }
       ]

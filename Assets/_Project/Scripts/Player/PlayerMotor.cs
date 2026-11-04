@@ -23,6 +23,9 @@ namespace NullSpace.Player
         const int MaxSlideIterations = 4;
         const int MaxDepenetrationIterations = 3;
         const float GroundProbeExtra = 0.05f;
+        const float RisingSpeedThreshold = 0.01f;
+        const float EdgeProbeHeight = 0.05f;
+        const float EdgeProbeInset = 0.02f;
 
         [SerializeField] PlayerTuning tuning;
 
@@ -96,11 +99,14 @@ namespace NullSpace.Player
             Vector3 up = transform.up;
             Vector3 position = Depenetrate(transform.position);
 
-            bool wasGrounded = ProbeGround(position, up, out Vector3 groundNormal);
+            // A body moving away from the ground (just jumped) is never grounded, even while the probe still touches.
+            Vector3 groundNormal = up;
+            bool wasGrounded = Vector3.Dot(Velocity, up) <= RisingSpeedThreshold
+                && ProbeGround(position, up, out groundNormal);
             if (wasGrounded)
             {
                 m_LastGroundedTime = m_Clock;
-                if (Vector3.Dot(Velocity, up) <= 0f) m_JumpConsumed = false;
+                m_JumpConsumed = false;
             }
 
             // --- Velocity -----------------------------------------------------------------------------------
@@ -134,30 +140,32 @@ namespace NullSpace.Player
                 jumped = true;
             }
 
-            // Walk along the ground plane so slopes don't launch or slow the player.
+            // Walk along the ground plane so slopes don't launch or slow the player. Only the displacement follows
+            // the slope; the stored velocity stays horizontal, otherwise walking up a slope reads as "rising".
             Vector3 planar = horizontal;
             if (wasGrounded && !jumped && horizontal.sqrMagnitude > 0f)
                 planar = Vector3.ProjectOnPlane(horizontal, groundNormal).normalized * horizontal.magnitude;
-            velocity = planar + up * verticalSpeed;
+            velocity = horizontal + up * verticalSpeed;
 
             // --- Move ---------------------------------------------------------------------------------------
-            position = CollideAndSlide(position, velocity * dt, up, wasGrounded && !jumped, ref velocity);
+            Vector3 displacement = (planar + up * verticalSpeed) * dt;
+            position = CollideAndSlide(position, displacement, up, wasGrounded && !jumped, ref velocity);
 
             if (wasGrounded && !jumped && Vector3.Dot(velocity, up) <= 0f
                 && CastCapsule(position, -up, tuning.groundSnapDistance, out RaycastHit snapHit)
-                && IsWalkable(snapHit.normal, up))
+                && TryGetWalkableNormal(snapHit, position, up, out _))
             {
                 // May be negative: lifts the body back to the skin gap if it ended up touching the ground.
                 position -= up * (snapHit.distance - tuning.skinWidth);
             }
 
-            IsGrounded = !jumped && ProbeGround(position, up, out groundNormal);
+            IsGrounded = !jumped && Vector3.Dot(velocity, up) <= RisingSpeedThreshold
+                && ProbeGround(position, up, out groundNormal);
             GroundNormal = IsGrounded ? groundNormal : up;
             if (IsGrounded)
             {
                 m_LastGroundedTime = m_Clock;
-                float into = Vector3.Dot(velocity, up);
-                if (into < 0f) velocity -= up * into;
+                velocity = Vector3.ProjectOnPlane(velocity, up);
             }
 
             Velocity = velocity;
@@ -179,8 +187,85 @@ namespace NullSpace.Player
         {
             normal = up;
             if (!CastCapsule(position, -up, tuning.skinWidth + GroundProbeExtra, out RaycastHit hit)) return false;
-            if (!IsWalkable(hit.normal, up)) return false;
-            normal = hit.normal;
+            return TryGetWalkableNormal(hit, position, up, out normal);
+        }
+
+        /// <summary>
+        /// A capsule resting on a box edge gets a diagonal "edge" normal from the cast, which would read as too steep.
+        /// In that case raycast the real faces just beside the contact point (toward and away from the body axis)
+        /// and accept a walkable one. This is what lets the player stand on, and walk onto, step edges.
+        /// </summary>
+        bool TryGetWalkableNormal(RaycastHit hit, Vector3 position, Vector3 up, out Vector3 normal)
+        {
+            normal = up;
+            if (IsWalkable(hit.normal, up))
+            {
+                normal = hit.normal;
+                return true;
+            }
+            if (hit.distance <= 0f) return false; // initial overlap: no reliable contact point
+
+            Vector3 towardAxis = Vector3.ProjectOnPlane(position - hit.point, up);
+            if (towardAxis.sqrMagnitude < 1e-8f) return false;
+            towardAxis.Normalize();
+
+            for (int side = 1; side >= -1; side -= 2)
+            {
+                Vector3 origin = hit.point + up * EdgeProbeHeight + towardAxis * (EdgeProbeInset * side);
+                if (hit.collider.Raycast(new Ray(origin, -up), out RaycastHit face, EdgeProbeHeight * 2f)
+                    && IsWalkable(face.normal, up))
+                {
+                    normal = face.normal;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Up, forward, down: climbs a ledge no higher than <see cref="PlayerTuning.stepHeight"/> with a walkable top.
+        /// Returns false (and leaves the caller to slide along the obstacle) for walls, high ledges or no headroom.
+        /// </summary>
+        bool TryStepUp(Vector3 position, Vector3 displacement, Vector3 up, out Vector3 result)
+        {
+            result = position;
+            Vector3 horizontal = Vector3.ProjectOnPlane(displacement, up);
+            float remaining = horizontal.magnitude;
+            if (tuning.stepHeight <= 0f || remaining < 1e-5f) return false;
+            Vector3 direction = horizontal / remaining;
+            // The rounded bottom meets the ledge corner off to the side; advance far enough that the corner ends up
+            // under the capsule, otherwise it would "land" lower than it started. Costs a small forward pop.
+            float forward = Mathf.Max(remaining, Capsule.radius * 0.5f);
+
+            float rise = tuning.stepHeight;
+            if (CastCapsule(position, up, rise, out RaycastHit ceilingHit))
+                rise = Mathf.Max(0f, ceilingHit.distance - tuning.skinWidth);
+            if (rise < 1e-3f) return false;
+            Vector3 raised = position + up * rise;
+
+            if (CastCapsule(raised, direction, forward, out RaycastHit frontHit))
+            {
+                float travel = Mathf.Max(0f, frontHit.distance - tuning.skinWidth);
+                if (travel < 1e-4f) return false; // still blocked at step height: a wall or a high ledge
+                raised += direction * travel;
+            }
+            else
+            {
+                raised += direction * forward;
+            }
+
+            if (!CastCapsule(raised, -up, rise, out RaycastHit downHit) || downHit.distance <= 0f) return false;
+            if (!TryGetWalkableNormal(downHit, raised, up, out _)) return false;
+
+            // Judge the ledge by where we touch it, not by how far the body rose: a rounded bottom can rest on the
+            // corner of a ledge that is much taller than the body's rise.
+            Vector3 feet = position - up * (Capsule.height * 0.5f);
+            if (Vector3.Dot(downHit.point - feet, up) > tuning.stepHeight + tuning.skinWidth) return false;
+
+            Vector3 landed = raised - up * (downHit.distance - tuning.skinWidth);
+            if (Vector3.Dot(landed - position, up) <= 1e-3f) return false;
+
+            result = landed;
             return true;
         }
 
@@ -202,6 +287,12 @@ namespace NullSpace.Player
                 position += direction * travel;
                 displacement = direction * (distance - travel);
 
+                if (grounded && !IsWalkable(hit.normal, up) && TryStepUp(position, displacement, up, out Vector3 stepped))
+                {
+                    position = stepped;
+                    break;
+                }
+
                 Vector3 normal = hit.normal;
                 // While grounded, treat steep surfaces as vertical walls so the player can't be pushed up them.
                 if (grounded && !IsWalkable(normal, up))
@@ -211,8 +302,13 @@ namespace NullSpace.Player
                 }
 
                 displacement = Vector3.ProjectOnPlane(displacement, normal);
+                // Grounded contacts may redirect the displacement (up a ramp or a ledge corner) but must never turn
+                // into vertical velocity, or the player gets launched off the top like a ski jump.
                 if (Vector3.Dot(velocity, normal) < 0f)
+                {
                     velocity = Vector3.ProjectOnPlane(velocity, normal);
+                    if (grounded) velocity = Vector3.ProjectOnPlane(velocity, up);
+                }
             }
             return position;
         }
@@ -232,9 +328,9 @@ namespace NullSpace.Player
                     if (Physics.ComputePenetration(Capsule, position, rotation, other, other.transform.position,
                             other.transform.rotation, out Vector3 direction, out float depth))
                     {
+                        // Position only: projecting velocity here turns forward speed into a diagonal kick
+                        // (e.g. out of a step corner). CollideAndSlide already handles velocity at contacts.
                         position += direction * (depth + 0.001f);
-                        float into = Vector3.Dot(Velocity, direction);
-                        if (into < 0f) Velocity -= direction * into;
                         moved = true;
                     }
                 }

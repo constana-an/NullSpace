@@ -116,15 +116,17 @@ namespace NullSpace.Rooms
     [Serializable]
     public class DoorLayout
     {
+        public const float StandardOpening = 2.2f;
+
         public string socketId;
         /// <summary>"North" | "South" | "East" | "West".</summary>
         public string wall;
         /// <summary>Offset of the door centre along the wall: along +X for North/South, along +Z for East/West.</summary>
         public float offset;
-        /// <summary>Clear opening width inside the frame.</summary>
-        public float width = 1.2f;
+        /// <summary>Clear opening width inside the frame. GDD v1.1 Q3: doors are a 2.2 m square so they stay passable in any 90° pose.</summary>
+        public float width = StandardOpening;
         /// <summary>Clear opening height inside the frame.</summary>
-        public float height = 2.2f;
+        public float height = StandardOpening;
         public float frameThickness = 0.15f;
 
         public WallSide Side
