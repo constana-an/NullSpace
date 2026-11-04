@@ -17,8 +17,8 @@ MonoBehaviour:
   eyeHeight: 1.65
   skinWidth: 0.02
   walkSpeed: 4
-  groundAcceleration: 40
-  groundDeceleration: 50
+  groundAcceleration: 20
+  groundDeceleration: 26
   maxSlopeAngle: 45
   stepHeight: 0.3
   groundSnapDistance: 0.3
@@ -35,4 +35,19 @@ MonoBehaviour:
   invertY: 0
   pitchLimit: 85
   fieldOfView: 75
+  viewBobScale: 1
+  stepLength: 0.75
+  bobVerticalAmplitude: 0.045
+  bobLateralAmplitude: 0.03
+  bobRollDegrees: 0.6
+  strafeRollDegrees: 1.2
+  jumpTakeoffDip: 0.035
+  landingDipPerSpeed: 0.022
+  maxLandingDip: 0.2
+  landingPitchPerMetre: 18
+  viewSpringStiffness: 140
+  viewSpringDamping: 19
+  stepSmoothTime: 0.08
+  footstepVolume: 0.35
+  landingVolume: 0.6
   interactDistance: 2.5

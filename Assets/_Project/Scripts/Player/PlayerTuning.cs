@@ -20,10 +20,10 @@ namespace NullSpace.Player
 
         [Header("Ground movement")]
         [Min(0f)] public float walkSpeed = 4f;
-        [Tooltip("m/s² while input is held.")]
-        [Min(0f)] public float groundAcceleration = 40f;
+        [Tooltip("m/s² while input is held. 20 ≈ 0.2 s to full speed: a body getting going, not a camera sliding.")]
+        [Min(0f)] public float groundAcceleration = 20f;
         [Tooltip("m/s² when input is released (higher = stops faster).")]
-        [Min(0f)] public float groundDeceleration = 50f;
+        [Min(0f)] public float groundDeceleration = 26f;
         [Range(0f, 89f)] public float maxSlopeAngle = 45f;
         [Tooltip("Ledges up to this height are climbed automatically while walking.")]
         [Range(0f, 0.6f)] public float stepHeight = 0.3f;
@@ -56,6 +56,37 @@ namespace NullSpace.Player
         public bool invertY;
         [Range(10f, 89f)] public float pitchLimit = 85f;
         [Range(50f, 110f)] public float fieldOfView = 75f;
+
+        [Header("View motion (camera only; never affects collision)")]
+        [Tooltip("Master scale for bob, sway, roll and landing dip. 0 turns them off (comfort setting, GDD 6.2).")]
+        [Range(0f, 1.5f)] public float viewBobScale = 1f;
+        [Tooltip("Metres walked per footfall.")]
+        [Min(0.2f)] public float stepLength = 0.75f;
+        [Tooltip("How far the eye drops at each footfall (m).")]
+        [Range(0f, 0.15f)] public float bobVerticalAmplitude = 0.045f;
+        [Tooltip("Side-to-side head sway over the planted foot (m).")]
+        [Range(0f, 0.1f)] public float bobLateralAmplitude = 0.03f;
+        [Tooltip("Roll that follows the sway (degrees).")]
+        [Range(0f, 3f)] public float bobRollDegrees = 0.6f;
+        [Tooltip("Roll into a strafe at full speed (degrees).")]
+        [Range(0f, 5f)] public float strafeRollDegrees = 1.2f;
+        [Tooltip("Small crouch on take-off (m).")]
+        [Range(0f, 0.1f)] public float jumpTakeoffDip = 0.035f;
+        [Tooltip("Landing dip per m/s of impact speed (m).")]
+        [Range(0f, 0.05f)] public float landingDipPerSpeed = 0.022f;
+        [Range(0f, 0.4f)] public float maxLandingDip = 0.2f;
+        [Tooltip("Nod down while the landing dip is compressed (degrees per metre of dip).")]
+        [Range(0f, 40f)] public float landingPitchPerMetre = 18f;
+        [Tooltip("Spring that pulls the eye back after a dip. Higher = snappier.")]
+        [Range(20f, 400f)] public float viewSpringStiffness = 140f;
+        [Tooltip("Spring damping. Around 2*sqrt(stiffness) = no bounce; lower = slight bounce.")]
+        [Range(1f, 60f)] public float viewSpringDamping = 19f;
+        [Tooltip("Seconds the eye takes to follow a step up/down (hides the step pop). 0 = no smoothing.")]
+        [Range(0f, 0.3f)] public float stepSmoothTime = 0.08f;
+
+        [Header("Footstep audio (procedural placeholder until real recordings)")]
+        [Range(0f, 1f)] public float footstepVolume = 0.35f;
+        [Range(0f, 1f)] public float landingVolume = 0.6f;
 
         [Header("Interaction")]
         [Min(0.5f)] public float interactDistance = 2.5f;

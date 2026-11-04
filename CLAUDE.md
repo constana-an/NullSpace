@@ -77,12 +77,15 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 
 ## 玩家（Sprint 1）
 
-- 层级（由 `PlayerRigBuilder` 代码生成 → `PF_Player.prefab`）：`Player`（CapsuleCollider、kinematic Rigidbody、PlayerGravity、PlayerMotor、PlayerRespawn、InteractionController、PlayerInputController）/ `PlayerCamera`（Camera、AudioListener、PlayerCamera），相机位于眼高。
+- 层级（由 `PlayerRigBuilder` 代码生成 → `PF_Player.prefab`）：`Player`（CapsuleCollider、kinematic Rigidbody、PlayerGravity、PlayerMotor、PlayerRespawn、PlayerFootstepAudio、InteractionController、PlayerInputController）/ `ViewRoot`（眼高，PlayerViewMotion）/ `PlayerCamera`（Camera、AudioListener、PlayerCamera：俯仰）。
+- **"走路而不是平移"的手感层**：`PlayerViewMotion` 只动镜头，在身体空间里叠加步伐起伏（落脚最低）、左右摆、跟随横滚、侧移横滚、起跳下蹲、落地弹簧下沉加点头（随冲击速度）、上下台阶平滑。步频按行走距离推进（`stepLength`），并发出 `Footstep` 事件；`PlayerFootstepAudio` 用它播放程序合成的脚步声和落地声（占位，以后换录音）。`viewBobScale` = 0 关闭全部晃动（GDD 6.2 舒适性）。碰撞、交互射线方向和运动状态都不受影响。
+- `PlayerMotor` 事件：`Jumped`、`Landed(impactSpeed)`。
 - **Player 的 transform 原点 = 胶囊中心**，胶囊轴 = `transform.up`；`FeetPosition` 换算脚底。改重力时绕中心转身，不会把头甩进墙里。
 - `PlayerGravity` 只存方向（总是吸附到 6 个轴向），`PlayerMotor` 每步把身体 up 以 `upAlignSpeed` 转向它。所有移动、地面检测、跳跃都相对当前 up，不准写死 `Vector3.up`。
 - 运动：skin 收缩胶囊做 CapsuleCast 滑动碰撞 + 穿透修正 + 地面吸附 + 上台阶（≤ `stepHeight` 0.3 m，按接触点高度判定）；静止时离表面半个 skin（0.01 m）。碰撞查询靠引用跳过自身碰撞体，**不依赖 Layer**。
-- 运动不变量（都有测试覆盖，改动前先跑 PlayMode）：地面接触只改位移、**不产生竖直速度**；上升中的身体不算着地；穿透修正只改位置不改速度。违反任意一条都会出现"台阶/斜坡把人弹飞"或"跳不起来"。
-- 默认手感参数取 v1.1 §4.1 原型基准：走 4.0 m/s、重力 9.81、终端 20 m/s、跳跃顶点 1.1 m（可登 ≤ 1.0 m 的台面，有测试）、台阶 0.3 m。关卡尺寸按这些值设计。
+- 运动不变量（都有测试覆盖，改动前先跑 PlayMode）：地面接触只改位移、**不产生竖直速度**；上升中的身体不算着地；穿透修正只改位置不改速度；判定着地的同一步就贴到地面（探针有几厘米余量，否则会"悬空落地"）。违反任意一条都会出现"台阶/斜坡把人弹飞""跳不起来"或落地镜头异常。
+- 测试注意：协程的 `yield return null` 在 Update 之后、LateUpdate 之前恢复，所以要被测试读取的表现逻辑放在晚序 `Update`（`DefaultExecutionOrder(100)`）而不是 LateUpdate；batch 模式帧极短，按时间等待，不要按帧数等待。
+- 默认手感参数取 v1.1 §4.1 原型基准：走 4.0 m/s、重力 9.81、终端 20 m/s、跳跃顶点 1.1 m（可登 ≤ 1.0 m 的台面，有测试）、台阶 0.3 m。关卡尺寸按这些值设计。加速 20 / 减速 26 m/s²（约 0.2 s 起步、0.15 s 停下，避免"瞬间滑动"）。
 - 交互：相机中心射线，最近的非 trigger 碰撞体挡住射线；目标实现 `NullSpace.Core.IInteractable`（`Verb` 目前用 ASCII，等 CJK 字体就绪后再改）。
 - 输入：`PlayerInputController` 用 actions 资产的运行时副本；Debug 动作表只在 `Debug.isDebugBuild` 时启用。手柄绑定已预留（v1.1 B7，不是发布要求）；**UI 文案不写死按键**，用 `PlayerInputController.InteractLabel` 这类按当前设备方案取的绑定显示名。
 - 试玩按键：WASD 移动、鼠标视角、Space 跳、E 交互、Esc 释放鼠标（左键点击 Game 视图重新捕获）；手柄：左摇杆 / 右摇杆 / A 跳 / X 交互。调试：G 循环 6 个重力方向（只是调试工具，v1.1 B4 不把改重力做成玩家动词）、Backspace 回出生点。
@@ -156,6 +159,6 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 ## 当前状态
 
 - Sprint 0 完成：工程骨架、JSON → 灰盒房间生成器、macOS 构建。
-- Sprint 1 完成：自研 Kinematic PlayerMotor（6 轴 Up、上台阶）、PlayerCamera、Input System 映射（含预留手柄）、交互射线 + UI Toolkit HUD、Sandbox 扩为 Room_A + Room_B，门改为 2.2 m 正方形。测试：15 个 EditMode + 13 个 PlayMode 全绿。
-- 待用户反馈：手感参数（`SO_Player_Default`）。已知：上台阶时有约 0.18 m 的前向位移跳变和竖直跳变，尚无镜头平滑。
+- Sprint 1 完成：自研 Kinematic PlayerMotor（6 轴 Up、上台阶）、PlayerCamera、Input System 映射（含预留手柄）、交互射线 + UI Toolkit HUD、步伐与跳跃手感层（PlayerViewMotion + 程序脚步声）、Sandbox 扩为 Room_A + Room_B，门改为 2.2 m 正方形。测试：18 个 EditMode + 18 个 PlayMode 全绿。
+- 待用户反馈：手感参数（`SO_Player_Default`，View motion / Footstep audio 分组）。已知：上台阶仍有约 0.18 m 的前向跳变（竖直方向已被镜头平滑掉）。
 - 下一步 Sprint 2：按 v1.1 §1 实现 ROTATE（方案 B）：Room 增加 `CellGravity`、`rotation`；RotationPivot 在体心；可旋转房间截面为正方形；旋转期间玩家 Stasis（`PlayerMotor` 需要一个"冻结"开关）；玩家和重力**不参与**旋转变换。

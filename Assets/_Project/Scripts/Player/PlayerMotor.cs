@@ -1,3 +1,4 @@
+using System;
 using NullSpace.Spatial;
 using UnityEngine;
 
@@ -33,6 +34,12 @@ namespace NullSpace.Player
 
         /// <summary>Planar move intent in body space: x = strafe, y = forward. Magnitude is clamped to 1.</summary>
         public Vector2 MoveInput { get; set; }
+
+        /// <summary>Raised on the step the player leaves the ground by jumping.</summary>
+        public event Action Jumped;
+
+        /// <summary>Raised when the player touches ground after being airborne, with the impact speed (m/s, along -up).</summary>
+        public event Action<float> Landed;
 
         public Vector3 Velocity { get; private set; }
         public bool IsGrounded { get; private set; }
@@ -148,6 +155,8 @@ namespace NullSpace.Player
             velocity = horizontal + up * verticalSpeed;
 
             // --- Move ---------------------------------------------------------------------------------------
+            bool wasGroundedLastStep = IsGrounded;
+            float impactSpeed = Mathf.Max(0f, -verticalSpeed);
             Vector3 displacement = (planar + up * verticalSpeed) * dt;
             position = CollideAndSlide(position, displacement, up, wasGrounded && !jumped, ref velocity);
 
@@ -166,10 +175,17 @@ namespace NullSpace.Player
             {
                 m_LastGroundedTime = m_Clock;
                 velocity = Vector3.ProjectOnPlane(velocity, up);
+                // The probe reaches a few cm below the feet, so a falling body can count as grounded while still
+                // hovering. Settle onto the ground now, so landing (and the Landed event) happens at floor height.
+                if (CastCapsule(position, -up, tuning.skinWidth + GroundProbeExtra, out RaycastHit settleHit))
+                    position -= up * (settleHit.distance - tuning.skinWidth);
             }
 
             Velocity = velocity;
             transform.position = position;
+
+            if (jumped) Jumped?.Invoke();
+            else if (IsGrounded && !wasGroundedLastStep) Landed?.Invoke(impactSpeed);
         }
 
         Vector3 WishDirection()
