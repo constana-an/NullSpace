@@ -259,6 +259,20 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void DistanceToOpening_MeasuresFromTheHatchNotItsCentre()
+        {
+            // Capsule axis of a body standing on the floor-hatch membrane (feet at −0.1).
+            Vector3 Bottom(float x) => new Vector3(x, -0.1f + Radius, 0f);
+            Vector3 Top(float x) => new Vector3(x, -0.1f + Height - Radius, 0f);
+
+            Assert.Less(DoorTraversalSolver.DistanceToOpening(FloorHatch, Bottom(0f), Top(0f)), DoorArming.RearmDistance, "on it");
+            Assert.Less(DoorTraversalSolver.DistanceToOpening(FloorHatch, Bottom(1.05f), Top(1.05f)), DoorArming.RearmDistance,
+                "1 m from the centre is still over the edge of a 2.2 m hatch");
+            Assert.Greater(DoorTraversalSolver.DistanceToOpening(FloorHatch, Bottom(2.2f), Top(2.2f)), DoorArming.RearmDistance,
+                "clear of it");
+        }
+
+        [Test]
         public void BlockedExitBox_RejectsTraversal()
         {
             var body = Body(new Vector3(0f, 0.95f, 5.2f), new Vector3(0f, 0f, 4f), Vector3.forward);

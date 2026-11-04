@@ -75,7 +75,8 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - 纯几何计算在 `GreyboxRoomSolver`（无 GameObject，可单测）；实例化在 `GreyboxRoomBuilder`。
 - JSON 还支持 `"ceiling": true`（封顶，重力可变时必需，生成器会加一盏房间点光源）和关卡级 `interactables`（目前只有 `DebugToggle`）。
 - 房间级 `gravity`（CellGravity，世界系，缺省 (0,−1,0)）和 `rotation: { allowedAxes: ["X"], initialQuarterTurns, safetyMargin }`（`allowedAxes` 非空 = 可旋转；校验 §1.3：只一根轴、轴 ⟂ 重力、立方体、必须封顶）。
-- 门 `wall` 可取 `Ceiling` / `Floor`（舱口，每块板最多一个）：`offset` 沿 +X、`offsetZ` 沿 +Z、`up` 用墙名给门的"上"（如 `"South"` = −Z）。`"sealed": true` = 未连接的密封膜（灰色、有碰撞）。舱口框是四边环形，厚度与板齐平（内外都不凸出，保证立方体旋转后外包围盒不变，有测试）。
+- 门 `wall` 可取 `Ceiling` / `Floor`（舱口，每块板最多一个）：`offset` 沿 +X、`offsetZ` 沿 +Z、`up` 用墙名给门的"上"（如 `"South"` = −Z）。门还有 `kind`（`Fixed` 缺省，Navy 框 / `Reconfigurable`，Signal Red 框）、`type`（SocketType，缺省 `Standard`）、`enabled`、`discovered`。关卡级 `connections: [{a, b}]` 是初始连接。
+- 每个 Socket 都有一层膜 `Membrane_<socketId>`（Geometry 里的渲染器 + Collision 里的碰撞体），状态由 RoomGraph 决定：已连接 = 亮色 Unlit 膜、无碰撞（穿过它就是穿门）；未连接 = 灰色实心。舱口框是四边环形，厚度与板齐平（内外都不凸出，保证立方体旋转后外包围盒不变，有测试）。
 - Socket 原点 = 门洞**门槛边中点**（在墙/板中心面上），forward 指向房间外，up 从门槛指向门楣；门洞中心 = 原点 + up·h/2。墙门的门槛在 y=0。
 
 ## 玩家（Sprint 1）
@@ -92,7 +93,8 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - 交互：相机中心射线，最近的非 trigger 碰撞体挡住射线；目标实现 `NullSpace.Core.IInteractable`（`Verb` 目前用 ASCII，等 CJK 字体就绪后再改）。
 - 输入：`PlayerInputController` 用 actions 资产的运行时副本；Debug 动作表只在 `Debug.isDebugBuild` 时启用。手柄绑定已预留（v1.1 B7，不是发布要求）；**UI 文案不写死按键**，用 `PlayerInputController.InteractLabel` 这类按当前设备方案取的绑定显示名。
 - 试玩按键：WASD 移动、鼠标视角、Space 跳、E 交互、Esc 释放鼠标（左键点击 Game 视图重新捕获）；手柄：左摇杆 / 右摇杆 / A 跳 / X 交互。
-- ROTATE：Q 进入/退出预览，滚轮或 A/D 切换 ±90°，R 或左键确认，Esc 或右键取消；T 循环舒适档（平滑/快速/减少运动）。手柄：LB / 十字键左右 / RB / B，十字键上 = 舒适档。调试：G 循环 6 个重力方向（只是调试工具，v1.1 B4 不把改重力做成玩家动词）、Backspace 回出生点。
+- ROTATE：Q 进入/退出预览，滚轮或 A/D 切换 ±90°，R 或左键确认，Esc 或右键取消；T 循环舒适档（平滑/快速/减少运动）。手柄：LB / 十字键左右 / RB / B，十字键上 = 舒适档。
+- CONNECT：C 进入，准星对准红框门按 R / 左键 / E 选源，滚轮或 A/D 选目标，再按 R 连接；Esc / 右键退一步，再按 C 退出。Tab 开关扫描器。手柄：Y / 十字键左右 / RB / B，Select = 扫描器。调试：G 循环 6 个重力方向（只是调试工具，v1.1 B4 不把改重力做成玩家动词）、Backspace 回出生点。
 - 手感参数全部在 `SO_Player_Default`（`PlayerTuning`）。Play 模式下改 ScriptableObject 会保留，这是调手感的主要方式。
 
 ## ROTATE（Sprint 2，v1.1 §1 方案 B）
@@ -102,6 +104,16 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - **玩家侧** `RoomRotationController`（场景对象 `RoomRotation`，生成器在有可旋转房间时创建）：Idle → Preview → Rotating。Preview 冻结移动（A/D 用来切方向），Rotating 时 `PlayerMotor.EnterStasis()`（无速度/重力/碰撞，可转视角），提交后 `ExitStasis()` 重新探地。控制器被禁用时回滚。拒绝时安全带闪红 + HUD 图标与文字。
 - **舒适性**：`ComfortSettings.Rotation`（PlayerPrefs）：平滑 1.2 s / 快速 0.6 s / 减少运动（0.25 s 淡黑 + 瞬切 + 0.25 s 淡入）。
 - **表现**：`RoomRotationPreview`（LineRenderer + 手写 `SHD_PreviewLine`，ZTest Always）画轴线和每扇门在 ±90° 的落点轮廓及弧形箭头；`RoomRotationAudio` 程序合成低频机械声（占位）。可旋转房间有安全带涂装（绕轴四个面，避开门洞）、轴心圆盘、固定在壳上的灯。
+
+## CONNECT 与穿门（Sprint 3，v1.1 §2 / B2 / Q4）
+
+- **RoomGraph**（纯 C#，`Rooms/RoomGraph.cs`）：节点、Socket（kind/type/enabled/discovered）、双向连接。`Connect` 先验证（启用、两端都是 Reconfigurable、类型相同、都已发现、未相连、被切断的旧伙伴不能是 Fixed）再整体应用**替换语义**：两端旧连接断开，旧伙伴变密封。拒绝时图不变。Snapshot/Restore 给 Reset Puzzle 用。
+- **RoomGraphManager**（场景 `RoomGraph`）：从生成场景用的同一份关卡 JSON（TextAsset）建图；维护膜状态；玩家所在房间的 Socket 自动"已发现"。所有改连接都走 `TryConnect`，UI 不直接改图。
+- **DoorTraversalSolver**（纯数学，`Spatial/`）：刚性映射 + 180° Flip、重力兼容判定、"重力优先"重定向、出口盒、穿越判定、再武装。`DoorFrame` 从 Socket 当前世界位姿 + CellGravity 实时算类别（LowWall / HighWall / FloorHatch / CeilingHatch）和门槛高度，所以 ROTATE 之后自动正确。
+- **DoorTraversalController**：玩家胶囊中心越过已连接、已武装 Socket 的门洞平面（墙中心面）→ Transitioning（Stasis + 淡出 0.15 s，兼容时 0.08 s）→ 黑帧里一次性设重力、位姿、俯仰、速度 → 淡入（淡入期间已可操作）。出口 Socket 解除武装，直到玩家身体离开**门洞矩形** 1 m（不是离中心 1 m，否则 2.2 m 舱口会在脚下重新打开）；FLOOR 出口期间舱口膜强制实心。出口盒被占时拒绝并把玩家放回。房间查找带 0.6 m 余量（触发面在墙中心，内表面外 t/2）。
+- **ConnectController**：C 进入；准星对准当前房间的门（射线与门洞平面求交 + 遮挡检测）→ 确认选源（必须红框）→ 在"已发现"的红框门里切换目标 → 确认后交给 `TryConnect`。被选中的门框红/Navy 闪烁；连接成功两端闪烁 + 合成提示音。
+- **扫描器** `ScannerView`（Tab，CONNECT 时自动打开）：当前房间的 Socket（类型、实时类别、连接）、其他已发现 Socket、两端都已发现的连接（B5 部分图）。
+- **状态优先级**（`PlayerInputController`，GDD 7.10）：Transitioning（全冻结）> ROTATE 预览/旋转 > CONNECT 选择 > Idle。
 
 ## 命令（全部在仓库根目录执行）
 
@@ -160,7 +172,8 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **胶囊"刚好接触"会被 Unity 当作 initial overlap**（distance 0，各方向都报），导致完全走不动。`PlayerMotor.CastCapsule` 用缩小半个 skin 的胶囊规避；改运动代码时别去掉。
 - PlayMode 输入测试继承 `InputTestFixture`（需要 manifest `testables: ["com.unity.inputsystem"]`）。鼠标 delta 要用 `Set(..., queueEventOnly: true)`，否则会在下一帧被清零。
 - 在 `InputTestFixture` 里用测试设备按 Esc 或滚轮，Input System 的 UI Toolkit 提供者（`InputSystemProvider`，UI 动作表的 Cancel/ScrollWheel）会抛 NullReferenceException。这是测试环境噪声，相关测试用 `LogAssert.ignoreFailingMessages`。
-- `capture game_view` 截不到 UI Toolkit HUD；HUD 文本靠测试（`HUDController.ToastText`）验证。
+- `capture game_view` 有时截不到 UI Toolkit HUD（Sprint 2 没截到，Sprint 3 截到了）；HUD 文本主要靠测试（`HUDController.ToastText`、`ScannerView.Text`）验证。
+- 生成器给 URP Lit 材质 `EnableKeyword("_EMISSION")` 在运行时不生效；需要"发光"的东西（已连接的膜、灯）用 `Universal Render Pipeline/Unlit`。
 
 ## 每个 Sprint 的完成标准（GDD 9.4）
 
@@ -174,7 +187,8 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 
 - Sprint 0 完成：工程骨架、JSON → 灰盒房间生成器、macOS 构建。
 - Sprint 1 完成：自研 Kinematic PlayerMotor（6 轴 Up、上台阶）、PlayerCamera、Input System 映射（含预留手柄）、交互射线 + UI Toolkit HUD、步伐与跳跃手感层（PlayerViewMotion + 程序脚步声）、Sandbox 扩为 Room_A + Room_B，门改为 2.2 m 正方形。试玩反馈后：步伐晃动调低约 25%，鼠标 0.11°/count、摇杆 240°/s。
-- Sprint 2 完成：ROTATE 方案 B（数据、事务、Stasis、预览、1.2 s 动画、机械声占位、三档舒适性），`Sandbox_Rotation_01`（8 m 立方体，绕 X，天花板上一扇密封门，出生点 (0,0,−0.5)）。测试：53 个 EditMode + 27 个 PlayMode 全绿。
-- 待用户试玩：修订案 §7 假设 1（晕不晕 / 快速和减少运动看不看得懂）、2（不靠文字能否理解"世界不动、房间在转"）、5（轴带 ±2.6 m 是否太窄；改 JSON `safetyMargin`）。
-- 已知：上台阶仍有约 0.18 m 的前向跳变；可移动物体（箱子）不随旋转的规则尚无对象可测；门穿越（§2）和 CONNECT 未做。
-- 下一步：按试玩结果调旋转参数；之后 CONNECT（替换语义）与门穿越 `DoorTraversalSolver`（§2）。
+- Sprint 2 完成：ROTATE 方案 B（数据、事务、Stasis、预览、1.2 s 动画、机械声占位、三档舒适性），`Sandbox_Rotation_01`。用户试玩反馈：效果不错。
+- Sprint 3 完成：RoomGraph + 替换语义 CONNECT、DoorTraversalSolver（§2.5 每种组合都有测试）、淡出淡入穿门、扫描器、CONNECT 声音和门框闪烁占位，`Sandbox_Connect_01`（A 枢纽、B 可旋转立方体、C、D 竖井房）。测试：84 个 EditMode + 34 个 PlayMode 全绿。
+- 待用户试玩：修订案 §7 假设 3（6 m/s 穿门上限、20 m/s 终端速度在竖井里的手感）、4（正方形门洞的辨识度），以及 CONNECT 流程是否顺手。
+- 已知：上台阶仍有约 0.18 m 的前向跳变；可移动物体还没有；"已发现"只靠进入房间（注视 0.3 s 发现、窗户未做）；扫描器是纯文本，字体非等宽，列不齐；没有 Reset Puzzle 按键（Graph 已有 Snapshot/Restore）。
+- 下一步：原型关卡 `Prototype_01`（§4：窗户、Goal 触发区、Reset Puzzle）。

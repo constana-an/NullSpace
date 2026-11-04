@@ -134,3 +134,31 @@
     background-color: rgb(12, 13, 22);
     opacity: 0;
 }
+
+/* Scanner (Tab / CONNECT): monospaced-looking list on the right. */
+.layer--right {
+    align-items: flex-end;
+    justify-content: center;
+    padding-right: 40px;
+}
+
+.scanner {
+    min-width: 420px;
+    padding: 12px 16px;
+    border-radius: 3px;
+    border-left-width: 3px;
+    border-left-color: rgb(233, 160, 142);
+    background-color: rgba(32, 36, 58, 0.88);
+    visibility: hidden;
+}
+
+.scanner--visible {
+    visibility: visible;
+}
+
+.scanner-body {
+    color: rgb(245, 240, 231);
+    font-size: 16px;
+    white-space: normal;
+    -unity-text-align: upper-left;
+}

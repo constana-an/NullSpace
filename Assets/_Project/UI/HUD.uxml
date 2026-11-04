@@ -18,5 +18,10 @@
     <ui:VisualElement name="rotate-layer" class="layer layer--bottom" picking-mode="Ignore">
         <ui:Label name="rotate-hint" class="rotate-hint" picking-mode="Ignore" />
     </ui:VisualElement>
+    <ui:VisualElement name="scanner-layer" class="layer layer--right" picking-mode="Ignore">
+        <ui:VisualElement name="scanner" class="scanner" picking-mode="Ignore">
+            <ui:Label name="scanner-body" class="scanner-body" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
     <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />
 </ui:UXML>

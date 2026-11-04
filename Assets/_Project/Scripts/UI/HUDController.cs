@@ -1,3 +1,4 @@
+using System.Linq;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Rooms;
@@ -22,6 +23,8 @@ namespace NullSpace.UI
         [SerializeField] InteractionController interaction;
         [SerializeField] PlayerInputController input;
         [SerializeField] RoomRotationController rotation;
+        [SerializeField] ConnectController connect;
+        [SerializeField] DoorTraversalController traversal;
 
         Label m_Prompt, m_Hint, m_ToastText;
         VisualElement m_Toast, m_Fade;
@@ -45,6 +48,12 @@ namespace NullSpace.UI
         {
             ComfortSettings.RotationComfortChanged -= OnComfortChanged;
             if (rotation != null) rotation.Rejected -= OnRejected;
+            if (connect != null)
+            {
+                connect.Rejected -= OnConnectRejected;
+                connect.Connected -= OnConnected;
+            }
+            if (traversal != null) traversal.Blocked -= OnBlocked;
         }
 
         void Start()
@@ -53,6 +62,14 @@ namespace NullSpace.UI
             if (input == null) input = FindAnyObjectByType<PlayerInputController>();
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
             if (rotation != null) rotation.Rejected += OnRejected;
+            if (connect == null) connect = FindAnyObjectByType<ConnectController>();
+            if (connect != null)
+            {
+                connect.Rejected += OnConnectRejected;
+                connect.Connected += OnConnected;
+            }
+            if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
+            if (traversal != null) traversal.Blocked += OnBlocked;
         }
 
         void Update()
@@ -61,7 +78,8 @@ namespace NullSpace.UI
 
             if (m_Prompt != null)
             {
-                var target = interaction != null && mode == RotateMode.Idle ? interaction.CurrentTarget : null;
+                bool connecting = connect != null && connect.Mode != ConnectMode.Idle;
+                var target = interaction != null && mode == RotateMode.Idle && !connecting ? interaction.CurrentTarget : null;
                 bool visible = target != null;
                 m_Prompt.EnableInClassList(VisibleClass, visible);
                 if (visible) m_Prompt.text = $"[{Key("Interact")}]  {target.Verb}";
@@ -70,8 +88,19 @@ namespace NullSpace.UI
             if (m_Hint != null)
             {
                 bool previewing = mode == RotateMode.Preview;
-                m_Hint.EnableInClassList(HintVisibleClass, previewing);
-                if (previewing)
+                ConnectMode connectMode = connect != null ? connect.Mode : ConnectMode.Idle;
+                m_Hint.EnableInClassList(HintVisibleClass, previewing || connectMode != ConnectMode.Idle);
+                if (connectMode == ConnectMode.SelectSource)
+                {
+                    string aimed = connect.AimedSocket != null ? RoomGraphManager.ShortName(connect.AimedSocket) : "--";
+                    m_Hint.text = $"CONNECT  aim at a red door: {aimed}   [{Key("RotateExecute")}] select   [{Key("Cancel")}] cancel";
+                }
+                else if (connectMode == ConnectMode.SelectTarget)
+                {
+                    m_Hint.text = $"CONNECT  {RoomGraphManager.ShortName(connect.Source)} -> {RoomGraphManager.ShortName(connect.Target)}   " +
+                                  $"[{Key("RotateCycle")}] choose   [{Key("RotateExecute")}] link   [{Key("Cancel")}] back";
+                }
+                else if (previewing)
                 {
                     string strafe = input != null ? input.StrafeLabel : "";
                     string cycle = Key("RotateCycle") + (strafe.Length > 0 ? $" / {strafe}" : "");
@@ -82,7 +111,8 @@ namespace NullSpace.UI
             }
 
             if (m_Toast != null) m_Toast.EnableInClassList(ToastVisibleClass, Time.time < m_ToastUntil);
-            if (m_Fade != null) m_Fade.style.opacity = rotation != null ? rotation.FadeAlpha : 0f;
+            if (m_Fade != null)
+                m_Fade.style.opacity = Mathf.Max(rotation != null ? rotation.FadeAlpha : 0f, traversal != null ? traversal.FadeAlpha : 0f);
         }
 
         string Key(string action) => input != null ? input.BindingLabel(action) : "?";
@@ -92,6 +122,18 @@ namespace NullSpace.UI
             string text = RejectionText(rejection);
             if (!string.IsNullOrEmpty(text)) ShowToast(text, info: false);
         }
+
+        void OnConnectRejected(string message) => ShowToast(message, info: false);
+
+        void OnConnected(ConnectResult result)
+        {
+            string sealedNote = result.NewlySealed.Count > 0
+                ? $"   SEALED {string.Join(", ", result.NewlySealed.Select(RoomGraphManager.ShortName))}" : "";
+            ShowToast($"LINKED {RoomGraphManager.ShortName(result.Added.SourceSocketId)} <-> " +
+                      $"{RoomGraphManager.ShortName(result.Added.TargetSocketId)}{sealedNote}", info: true);
+        }
+
+        void OnBlocked(string socketId) => ShowToast($"EXIT BLOCKED AT {RoomGraphManager.ShortName(socketId)}", info: false);
 
         void OnComfortChanged(RotationComfort comfort) => ShowToast($"ROTATION: {ComfortSettings.Label(comfort)}", info: true);
 

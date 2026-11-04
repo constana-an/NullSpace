@@ -97,7 +97,7 @@ namespace NullSpace.EditorTools
             string scenePath = $"{ScenesFolder}/{level.levelId}.unity";
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            BuildLevelContents(level, shared);
+            BuildLevelContents(level, Load<TextAsset>(jsonPath), shared);
 
             Directory.CreateDirectory(ScenesFolder);
             if (!EditorSceneManager.SaveScene(scene, scenePath))
@@ -105,7 +105,7 @@ namespace NullSpace.EditorTools
             return scenePath;
         }
 
-        static void BuildLevelContents(LevelLayout level, SharedAssets shared)
+        static void BuildLevelContents(LevelLayout level, TextAsset levelJson, SharedAssets shared)
         {
             var levelRoot = new GameObject(LevelRootName).transform;
             float eyeHeight = shared.PlayerPrefab.GetComponent<PlayerMotor>().Tuning.eyeHeight;
@@ -135,11 +135,14 @@ namespace NullSpace.EditorTools
             if (level.rooms.Any(r => r.IsRotatable))
                 BuildRotationController(player.GetComponent<PlayerMotor>(), shared.PreviewLineMaterial);
 
+            BuildGraphRuntime(levelJson, player.GetComponent<PlayerMotor>(), shared.Materials);
+
             var hud = new GameObject("HUD");
             var document = hud.AddComponent<UIDocument>();
             document.panelSettings = shared.HudPanelSettings;
             document.visualTreeAsset = shared.HudUxml;
             hud.AddComponent<HUDController>();
+            hud.AddComponent<ScannerView>();
 
             var lightGo = new GameObject("Directional Light");
             lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
@@ -153,6 +156,28 @@ namespace NullSpace.EditorTools
             RenderSettings.ambientSkyColor = NullSpacePalette.Peach;
             RenderSettings.ambientEquatorColor = NullSpacePalette.Salmon;
             RenderSettings.ambientGroundColor = NullSpacePalette.Navy;
+        }
+
+        /// <summary>
+        /// CONNECT and door traversal: the runtime graph reads the same level JSON the scene was generated from.
+        /// </summary>
+        static void BuildGraphRuntime(TextAsset levelJson, PlayerMotor player, GreyboxMaterials materials)
+        {
+            var graph = new GameObject("RoomGraph").AddComponent<RoomGraphManager>();
+            graph.LevelJson = levelJson;
+            graph.MembraneSealed = materials.Membrane;
+            graph.MembraneOpen = materials.MembraneOpen;
+            graph.Player = player;
+
+            var feedback = new GameObject("SpatialFeedback").AddComponent<SpatialFeedbackAudio>();
+
+            var traversal = new GameObject("DoorTraversal").AddComponent<DoorTraversalController>();
+            traversal.Graph = graph;
+            traversal.FeedbackAudio = feedback;
+
+            var connect = new GameObject("Connect").AddComponent<ConnectController>();
+            connect.Graph = graph;
+            connect.FeedbackAudio = feedback;
         }
 
         /// <summary>ROTATE verb for this scene: controller, preview lines and the placeholder rumble.</summary>
@@ -263,16 +288,37 @@ namespace NullSpace.EditorTools
                 Wall = GetOrCreateMaterial("MAT_Greybox_Ivory", NullSpacePalette.Ivory),
                 DoorFrame = GetOrCreateMaterial("MAT_Greybox_SignalRed", NullSpacePalette.SignalRed),
                 DoorFrameFixed = GetOrCreateMaterial("MAT_Greybox_Navy", NullSpacePalette.Navy),
-                MembraneOpen = GetOrCreateMaterial("MAT_Greybox_MembraneOpen", NullSpacePalette.Peach, NullSpacePalette.Peach * 0.6f),
+                // Unlit so the linked film reads as light against the lit warm walls (a lit Peach blended into them).
+                MembraneOpen = GetOrCreateUnlitMaterial("MAT_Greybox_MembraneOpen", Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.4f)),
                 Membrane = GetOrCreateMaterial("MAT_Greybox_Membrane", NullSpacePalette.Membrane),
                 Band = GetOrCreateMaterial("MAT_Greybox_Ivory", NullSpacePalette.Ivory),
                 BandLine = GetOrCreateMaterial("MAT_Greybox_Navy", NullSpacePalette.Navy),
                 AxisDisc = GetOrCreateMaterial("MAT_Greybox_SignalRed", NullSpacePalette.SignalRed),
-                Lamp = GetOrCreateMaterial("MAT_Greybox_Lamp", NullSpacePalette.Ivory, NullSpacePalette.Peach * 1.5f),
+                Lamp = GetOrCreateUnlitMaterial("MAT_Greybox_Lamp", NullSpacePalette.Ivory),
             };
         }
 
-        static Material GetOrCreateMaterial(string name, Color color, Color? emission = null)
+        /// <summary>Flat colour, unaffected by lighting: for things that should read as light sources.</summary>
+        static Material GetOrCreateUnlitMaterial(string name, Color color)
+        {
+            string path = $"{MaterialsFolder}/{name}.mat";
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null)
+                throw new InvalidOperationException("URP Unlit shader not found; is URP the active pipeline?");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.shader = shader;
+            mat.shaderKeywords = Array.Empty<string>();
+            mat.SetColor("_BaseColor", color);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static Material GetOrCreateMaterial(string name, Color color)
         {
             string path = $"{MaterialsFolder}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -286,12 +332,6 @@ namespace NullSpace.EditorTools
             }
             mat.SetColor("_BaseColor", color);
             mat.SetFloat("_Smoothness", 0.1f);
-            if (emission.HasValue)
-            {
-                mat.EnableKeyword("_EMISSION");
-                mat.SetColor("_EmissionColor", emission.Value);
-                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-            }
             EditorUtility.SetDirty(mat);
             return mat;
         }

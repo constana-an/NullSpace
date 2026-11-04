@@ -190,6 +190,25 @@ namespace NullSpace.Spatial
                    && Mathf.Abs(Vector3.Dot(hit, door.Up)) <= door.Height * 0.5f - radius;
         }
 
+        /// <summary>
+        /// Shortest distance from the segment a–b (a capsule axis) to the opening rectangle, sampled. Used for
+        /// re-arming: a body counts as "away from the door" once it is clear of the opening itself.
+        /// </summary>
+        public static float DistanceToOpening(in DoorFrame door, Vector3 a, Vector3 b)
+        {
+            const int Samples = 6;
+            float best = float.PositiveInfinity;
+            for (int i = 0; i <= Samples; i++)
+            {
+                Vector3 local = Vector3.Lerp(a, b, i / (float)Samples) - door.Center;
+                float dx = Mathf.Max(0f, Mathf.Abs(Vector3.Dot(local, door.Right)) - door.Width * 0.5f);
+                float dy = Mathf.Max(0f, Mathf.Abs(Vector3.Dot(local, door.Up)) - door.Height * 0.5f);
+                float dz = Vector3.Dot(local, door.Normal);
+                best = Mathf.Min(best, Mathf.Sqrt(dx * dx + dy * dy + dz * dz));
+            }
+            return best;
+        }
+
         /// <summary>§2.3 exit box: 2.2 × 2.2 × 1.0 m just inside the target door.</summary>
         public static void GetExitBox(in DoorFrame target, out Vector3 center, out Vector3 halfExtents, out Quaternion rotation)
         {

@@ -129,11 +129,14 @@ namespace NullSpace.Rooms
                 cellGravity, FloorPoint);
         }
 
-        /// <summary>True if <paramref name="worldPoint"/> is inside the interior volume (shell frame).</summary>
-        public bool Contains(Vector3 worldPoint)
+        /// <summary>
+        /// True if <paramref name="worldPoint"/> is inside the interior volume (shell frame), grown by
+        /// <paramref name="margin"/> on every side.
+        /// </summary>
+        public bool Contains(Vector3 worldPoint, float margin = 0f)
         {
             Vector3 local = transform.InverseTransformPoint(worldPoint) - LocalPivot;
-            Vector3 half = size * 0.5f;
+            Vector3 half = size * 0.5f + Vector3.one * margin;
             return Mathf.Abs(local.x) <= half.x && Mathf.Abs(local.y) <= half.y && Mathf.Abs(local.z) <= half.z;
         }
 

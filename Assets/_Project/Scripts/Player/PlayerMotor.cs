@@ -120,6 +120,19 @@ namespace NullSpace.Player
             Physics.SyncTransforms();
         }
 
+        /// <summary>
+        /// Door traversal (v1.1 §2.4): puts the capsule centre at <paramref name="center"/> with the given orientation and
+        /// velocity, ungrounded, so the next step probes the ground at the destination. Keeps the speed (shafts, arcs).
+        /// </summary>
+        public void Place(Vector3 center, Quaternion rotation, Vector3 velocity)
+        {
+            transform.SetPositionAndRotation(center, rotation);
+            Velocity = velocity;
+            IsGrounded = false;
+            m_JumpRequestTime = float.NegativeInfinity;
+            Physics.SyncTransforms();
+        }
+
         /// <summary>Advances the motor by <paramref name="dt"/> seconds. Called from Update in sub-steps.</summary>
         public void Simulate(float dt)
         {

@@ -26,6 +26,8 @@ namespace NullSpace.Player
         [SerializeField] PlayerRespawn respawn;
         [Tooltip("Scene object; found at Start when left empty (the prefab cannot reference it).")]
         [SerializeField] RoomRotationController rotation;
+        [SerializeField] ConnectController connect;
+        [SerializeField] DoorTraversalController traversal;
 
         public InputActionAsset Actions { get => actions; set => actions = value; }
         public PlayerMotor Motor { get => motor; set => motor = value; }
@@ -34,6 +36,11 @@ namespace NullSpace.Player
         public PlayerGravity Gravity { get => gravity; set => gravity = value; }
         public PlayerRespawn Respawn { get => respawn; set => respawn = value; }
         public RoomRotationController Rotation { get => rotation; set => rotation = value; }
+        public ConnectController Connect { get => connect; set => connect = value; }
+        public DoorTraversalController Traversal { get => traversal; set => traversal = value; }
+
+        /// <summary>Scan (Tab) pressed: the scanner view toggles itself.</summary>
+        public event System.Action ScanToggled;
 
         /// <summary>When false the mouse is free (Esc); click in the game view to capture it again.</summary>
         public bool LookCaptured { get; private set; }
@@ -73,7 +80,7 @@ namespace NullSpace.Player
 
         InputActionAsset m_Runtime;
         InputAction m_Move, m_Look, m_Jump, m_Interact, m_Confirm, m_Pause, m_CycleGravity, m_Respawn;
-        InputAction m_RotateMode, m_RotateExecute, m_RotateCycle, m_Cancel, m_CycleComfort;
+        InputAction m_RotateMode, m_RotateExecute, m_RotateCycle, m_Cancel, m_CycleComfort, m_Scan, m_ConnectMode;
         float m_LastCycleTime = float.NegativeInfinity;
         float m_LastStrafe;
 
@@ -92,6 +99,8 @@ namespace NullSpace.Player
             m_RotateCycle = player.FindAction("RotateCycle", true);
             m_Cancel = player.FindAction("Cancel", true);
             m_CycleComfort = player.FindAction("CycleComfort", true);
+            m_Scan = player.FindAction("Scan", true);
+            m_ConnectMode = player.FindAction("ConnectMode", true);
 
             InputActionMap debug = m_Runtime.FindActionMap("Debug");
             m_CycleGravity = debug?.FindAction("CycleGravity");
@@ -114,6 +123,8 @@ namespace NullSpace.Player
         void Start()
         {
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
+            if (connect == null) connect = FindAnyObjectByType<ConnectController>();
+            if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
         }
 
         void OnDestroy()
@@ -121,17 +132,27 @@ namespace NullSpace.Player
             if (m_Runtime != null) Destroy(m_Runtime);
         }
 
+        // GDD 7.10 states, by priority: Transitioning (frozen) > Rotate preview/rotating > Connect select > Idle.
         void Update()
         {
             RotateMode mode = rotation != null ? rotation.Mode : RotateMode.Idle;
+            ConnectMode connectMode = connect != null ? connect.Mode : ConnectMode.Idle;
+            bool transitioning = traversal != null && traversal.IsTransitioning;
             bool previewing = mode == RotateMode.Preview;
+            bool connecting = connectMode != ConnectMode.Idle;
+            bool backPressed = m_Pause.WasPressedThisFrame() || m_Cancel.WasPressedThisFrame();
 
-            // In preview, Esc backs out of the mode instead of releasing the mouse.
-            if (previewing && (m_Pause.WasPressedThisFrame() || m_Cancel.WasPressedThisFrame()
-                               || m_RotateMode.WasPressedThisFrame()))
+            // In a mode, Esc backs out of it instead of releasing the mouse.
+            if (previewing && (backPressed || m_RotateMode.WasPressedThisFrame()))
             {
                 rotation.Cancel();
                 previewing = false;
+            }
+            else if (connecting && (backPressed || m_ConnectMode.WasPressedThisFrame()))
+            {
+                if (m_ConnectMode.WasPressedThisFrame()) connect.Exit();
+                else connect.Back();
+                connecting = connect.Mode != ConnectMode.Idle;
             }
             else if (m_Pause.WasPressedThisFrame()) SetLookCaptured(false);
             else if (!LookCaptured && m_Confirm.WasPressedThisFrame()) SetLookCaptured(true);
@@ -142,7 +163,7 @@ namespace NullSpace.Player
             TrackScheme(m_Interact);
 
             Vector2 move = m_Move.ReadValue<Vector2>();
-            bool idle = mode == RotateMode.Idle;
+            bool idle = mode == RotateMode.Idle && connectMode == ConnectMode.Idle && !transitioning;
             motor.MoveInput = idle ? move : Vector2.zero;
             if (idle && m_Jump.WasPressedThisFrame()) motor.RequestJump();
             if (LookCaptured)
@@ -156,11 +177,12 @@ namespace NullSpace.Player
             }
             if (idle && m_Interact.WasPressedThisFrame()) interaction.TryInteract();
 
-            if (rotation != null)
-            {
-                if (idle && m_RotateMode.WasPressedThisFrame()) rotation.ToggleMode();
-                else if (previewing) UpdateRotatePreview(move.x);
-            }
+            if (m_Scan.WasPressedThisFrame()) ScanToggled?.Invoke();
+
+            if (idle && rotation != null && m_RotateMode.WasPressedThisFrame()) rotation.ToggleMode();
+            else if (idle && connect != null && m_ConnectMode.WasPressedThisFrame()) connect.Enter();
+            else if (previewing) UpdateRotatePreview(move.x);
+            else if (connecting && connectMode == connect.Mode) UpdateConnect(move.x);
             m_LastStrafe = move.x;
 
             if (m_CycleComfort.WasPressedThisFrame())
@@ -177,17 +199,34 @@ namespace NullSpace.Player
             if (m_Respawn != null && m_Respawn.WasPressedThisFrame() && idle) respawn.Respawn();
         }
 
+        void UpdateConnect(float strafe)
+        {
+            int step = ReadCycleStep(strafe);
+            if (step != 0) connect.Cycle(step);
+            bool confirm = m_RotateExecute.WasPressedThisFrame() || m_Interact.WasPressedThisFrame()
+                           || (LookCaptured && m_Confirm.WasPressedThisFrame());
+            if (confirm) connect.Confirm();
+        }
+
+        /// <summary>Scroll notch (with repeat delay for trackpads), D-pad, or a strafe key pressed this frame.</summary>
+        int ReadCycleStep(float strafe)
+        {
+            if (Mathf.Abs(strafe) >= StrafeThreshold && Mathf.Abs(m_LastStrafe) < StrafeThreshold) return strafe > 0f ? 1 : -1;
+            float cycle = m_RotateCycle.ReadValue<float>();
+            if (Mathf.Abs(cycle) > 0.1f && Time.unscaledTime - m_LastCycleTime >= CycleRepeatDelay)
+            {
+                m_LastCycleTime = Time.unscaledTime;
+                // Wheel down (negative) moves down the list.
+                return cycle > 0f ? -1 : 1;
+            }
+            return 0;
+        }
+
         void UpdateRotatePreview(float strafe)
         {
             // Scroll wheel (one notch → one switch; trackpads send streams, hence the repeat delay), D-pad, or the
             // strafe keys pressed this frame.
-            float cycle = m_RotateCycle.ReadValue<float>();
-            bool strafePressed = Mathf.Abs(strafe) >= StrafeThreshold && Mathf.Abs(m_LastStrafe) < StrafeThreshold;
-            if (strafePressed || (Mathf.Abs(cycle) > 0.1f && Time.unscaledTime - m_LastCycleTime >= CycleRepeatDelay))
-            {
-                m_LastCycleTime = Time.unscaledTime;
-                rotation.CycleDirection();
-            }
+            if (ReadCycleStep(strafe) != 0) rotation.CycleDirection();
 
             bool confirm = m_RotateExecute.WasPressedThisFrame() || (LookCaptured && m_Confirm.WasPressedThisFrame());
             if (confirm) rotation.Confirm();
