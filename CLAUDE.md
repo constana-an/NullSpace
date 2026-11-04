@@ -168,7 +168,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 
 - **Library 损坏**：首次打开新工程时，若在导入未稳定时触发 `script recompile`，曾出现 URP / Core.Runtime 程序集从编译列表消失（`Shader.Find("Universal Render Pipeline/Lit")` 返回 null，ShaderGraph 报 `UniversalMetadata`）。修复：关闭 Editor → `rm -rf Library` → 批处理重新导入。
 - 批处理日志里的 `[Licensing::Client] Error: HandshakeResponse` 是无害噪声（另一个通道已成功）。
-- **构建"Succeeded"但 `totalErrors` 上万**（全是 `TypeDB: Class '…' was already registered`）：`Library` 缓存脏了，产出的 `level0` 损坏，构建版本一启动就崩溃（Player.log：`level0 is corrupted … Position out of bounds`）。清 `Library/Bee` 没用，要整个 Library 重新导入。`BuildScript` 现在把 `totalErrors > 0` 当失败；每次构建后都要实际启动（`-autoplay`）看 Player.log。
+- **构建"Succeeded"但 `totalErrors` 上万**（全是 `TypeDB: Class '…' was already registered`）：`Library` 缓存脏了（根因：工程在 iCloud 同步的 Documents 里，iCloud 生成了 `X 2.pdb` 这类冲突副本，见 Issues #14），产出的 `level0` 损坏，构建版本一启动就崩溃（Player.log：`level0 is corrupted … Position out of bounds`）。清 `Library/Bee` 没用，要整个 Library 重新导入。`BuildScript` 现在把 `totalErrors > 0` 当失败；每次构建后都要实际启动（`-autoplay`）看 Player.log。
 - 重新导入 Library 时，**第一次批处理先跑生成器**（`GenerateAllBatch`），不要第一次就跑 `unity build` 或 `unity test`：Sprint 4 第一次直接用 build 导入，之后的 test 出现 URP / ShaderGraph 编辑器程序集丢失（`UnityEditor.Graphing` 找不到），和上面那条 Library 损坏是同一类问题。
 - `unity test` / `unity build` / `unity run` 会启动独立 Editor 进程，同一工程的 Editor 必须先关闭。
 - `capture game_view` 只能截 Editor；独立构建的窗口截图需要系统"屏幕录制"权限，目前通过 Player.log 验证。
