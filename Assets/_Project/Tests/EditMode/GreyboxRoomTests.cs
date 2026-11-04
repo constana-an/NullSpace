@@ -21,9 +21,12 @@ namespace NullSpace.Tests.EditMode
             var level = LevelLayout.FromJson(File.ReadAllText(SandboxJson));
 
             Assert.AreEqual("Sandbox_Greybox_01", level.levelId);
-            Assert.AreEqual(1, level.rooms.Count);
+            Assert.AreEqual(2, level.rooms.Count);
             var room = level.rooms[0];
             Assert.AreEqual("Room_A", room.roomId);
+            Assert.IsTrue(room.ceiling);
+            Assert.AreEqual("Room_B", level.rooms[1].roomId);
+            Assert.AreEqual(1, level.interactables.Count);
             Assert.AreEqual(new Vector3(8f, 4f, 10f), room.size);
             Assert.AreEqual(1, room.doors.Count);
             Assert.AreEqual(WallSide.North, room.doors[0].Side);
@@ -113,6 +116,23 @@ namespace NullSpace.Tests.EditMode
             var room = SandboxRoom();
             room.doors[0].width = room.size.x + 1f;
             Assert.Throws<FormatException>(() => room.Validate());
+        }
+
+        [Test]
+        public void Solver_CeilingOnlyWhenRequested()
+        {
+            var room = SandboxRoom();
+            Assert.AreEqual(1, GreyboxRoomSolver.SolveBoxes(room).Count(b => b.Part == GreyboxPart.Ceiling));
+            room.ceiling = false;
+            Assert.AreEqual(0, GreyboxRoomSolver.SolveBoxes(room).Count(b => b.Part == GreyboxPart.Ceiling));
+        }
+
+        [Test]
+        public void Layout_RejectsUnknownInteractableType()
+        {
+            var level = LevelLayout.FromJson(File.ReadAllText(SandboxJson));
+            level.interactables[0].type = "Lever";
+            Assert.Throws<FormatException>(() => level.Validate());
         }
 
         [Test]

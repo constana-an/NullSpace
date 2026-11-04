@@ -6,6 +6,7 @@ namespace NullSpace.Rooms
     public enum GreyboxPart
     {
         Floor,
+        Ceiling,
         Wall,
         DoorFrame
     }
@@ -62,6 +63,12 @@ namespace NullSpace.Rooms
             boxes.Add(new BoxSpec("Floor", GreyboxPart.Floor,
                 new Vector3(0f, -t * 0.5f, 0f),
                 new Vector3(s.x + 2f * t, t, s.z + 2f * t)));
+            if (room.ceiling)
+            {
+                boxes.Add(new BoxSpec("Ceiling", GreyboxPart.Ceiling,
+                    new Vector3(0f, s.y + t * 0.5f, 0f),
+                    new Vector3(s.x + 2f * t, t, s.z + 2f * t)));
+            }
 
             foreach (WallSide side in new[] { WallSide.North, WallSide.South, WallSide.East, WallSide.West })
                 AddWall(room, side, boxes);

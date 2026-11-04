@@ -3,6 +3,7 @@
     "rootNamespace": "NullSpace.EditorTools",
     "references": [
         "NullSpace.Runtime",
+        "Unity.InputSystem",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime"
     ],

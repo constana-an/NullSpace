@@ -3,18 +3,25 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NullSpace.Core;
+using NullSpace.Player;
+using NullSpace.Puzzles;
 using NullSpace.Rooms;
+using NullSpace.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace NullSpace.EditorTools
 {
     /// <summary>
-    /// Generates one scene per level JSON in <see cref="LevelsFolder"/>.
-    /// Generated scenes are build output of the data: never hand-edit them, change the JSON and regenerate.
+    /// Generates one scene per level JSON in <see cref="LevelsFolder"/>, plus the shared generated assets
+    /// (PF_Player prefab, greybox materials, HUD panel settings).
+    /// Generated scenes and PF_Player are build output: never hand-edit them, change the data and regenerate.
+    /// The player tuning asset is created once and then left alone so feel tweaks survive regeneration.
     /// CLI: -executeMethod NullSpace.EditorTools.LevelSceneGenerator.GenerateAllBatch
     /// </summary>
     public static class LevelSceneGenerator
@@ -22,9 +29,15 @@ namespace NullSpace.EditorTools
         public const string LevelsFolder = "Assets/_Project/Data/Levels";
         public const string ScenesFolder = "Assets/_Project/Scenes";
         public const string MaterialsFolder = "Assets/_Project/Art/Materials";
+        public const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player/PF_Player.prefab";
+        public const string PlayerTuningPath = "Assets/_Project/ScriptableObjects/SO_Player_Default.asset";
+        public const string InputActionsPath = "Assets/Settings/NullSpaceControls.inputactions";
+        public const string HudUxmlPath = "Assets/_Project/UI/HUD.uxml";
+        public const string HudThemePath = "Assets/_Project/UI/NullSpaceRuntimeTheme.tss";
+        public const string HudPanelSettingsPath = "Assets/_Project/UI/PS_HUD.asset";
         public const string LevelRootName = "Level";
+        public const string InteractablesRootName = "Interactables";
         public const string PlayerSpawnName = "PlayerSpawn";
-        public const float EyeHeight = 1.7f;
 
         [MenuItem("NULL SPACE/Generate All Level Scenes")]
         public static void GenerateAllMenu()
@@ -49,24 +62,38 @@ namespace NullSpace.EditorTools
 
         public static List<string> GenerateAll()
         {
+            var shared = new SharedAssets
+            {
+                Materials = GetOrCreateMaterials(),
+                PlayerPrefab = GeneratePlayerPrefab(),
+                HudPanelSettings = GetOrCreatePanelSettings(),
+                HudUxml = Load<VisualTreeAsset>(HudUxmlPath),
+            };
+
             var generated = new List<string>();
             foreach (string jsonPath in Directory.GetFiles(LevelsFolder, "*.json").OrderBy(p => p))
-                generated.Add(GenerateScene(jsonPath.Replace('\\', '/')));
+                generated.Add(GenerateScene(jsonPath.Replace('\\', '/'), shared));
 
-            var buildScenes = generated.Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
-            EditorBuildSettings.scenes = buildScenes;
+            EditorBuildSettings.scenes = generated.Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
             AssetDatabase.SaveAssets();
             return generated;
         }
 
-        /// <summary>Generates (overwrites) the scene for one level JSON and returns its asset path.</summary>
-        public static string GenerateScene(string jsonPath)
+        struct SharedAssets
+        {
+            public GreyboxMaterials Materials;
+            public GameObject PlayerPrefab;
+            public PanelSettings HudPanelSettings;
+            public VisualTreeAsset HudUxml;
+        }
+
+        static string GenerateScene(string jsonPath, SharedAssets shared)
         {
             LevelLayout level = LevelLayout.FromJson(File.ReadAllText(jsonPath));
             string scenePath = $"{ScenesFolder}/{level.levelId}.unity";
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            BuildLevelContents(level, GetOrCreateMaterials());
+            BuildLevelContents(level, shared);
 
             Directory.CreateDirectory(ScenesFolder);
             if (!EditorSceneManager.SaveScene(scene, scenePath))
@@ -74,25 +101,36 @@ namespace NullSpace.EditorTools
             return scenePath;
         }
 
-        static void BuildLevelContents(LevelLayout level, GreyboxMaterials materials)
+        static void BuildLevelContents(LevelLayout level, SharedAssets shared)
         {
             var levelRoot = new GameObject(LevelRootName).transform;
             foreach (var room in level.rooms)
-                GreyboxRoomBuilder.Build(room, materials, levelRoot);
+            {
+                GameObject roomGo = GreyboxRoomBuilder.Build(room, shared.Materials, levelRoot);
+                if (room.ceiling) AddRoomLight(roomGo.transform, room);
+            }
+
+            var interactablesRoot = new GameObject(InteractablesRootName).transform;
+            foreach (var item in level.interactables)
+                BuildInteractable(item, shared.Materials, interactablesRoot);
 
             Quaternion spawnRotation = Quaternion.Euler(0f, level.playerSpawn.yawDegrees, 0f);
             var spawn = new GameObject(PlayerSpawnName);
             spawn.transform.SetPositionAndRotation(level.playerSpawn.position, spawnRotation);
 
-            // Placeholder viewpoint until Sprint 1's player rig replaces it.
-            var cameraGo = new GameObject("Main Camera") { tag = "MainCamera" };
-            cameraGo.transform.SetPositionAndRotation(level.playerSpawn.position + Vector3.up * EyeHeight, spawnRotation);
-            var camera = cameraGo.AddComponent<Camera>();
-            camera.fieldOfView = 70f;
-            camera.nearClipPlane = 0.05f;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = NullSpacePalette.Peach;
-            cameraGo.AddComponent<AudioListener>();
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(shared.PlayerPrefab);
+            var tuning = player.GetComponent<PlayerMotor>().Tuning;
+            player.transform.SetPositionAndRotation(
+                level.playerSpawn.position + Vector3.up * (tuning.height * 0.5f), spawnRotation);
+            var playerCamera = player.GetComponentInChildren<Camera>();
+            playerCamera.clearFlags = CameraClearFlags.SolidColor;
+            playerCamera.backgroundColor = NullSpacePalette.Peach;
+
+            var hud = new GameObject("HUD");
+            var document = hud.AddComponent<UIDocument>();
+            document.panelSettings = shared.HudPanelSettings;
+            document.visualTreeAsset = shared.HudUxml;
+            hud.AddComponent<HUDController>();
 
             var lightGo = new GameObject("Directional Light");
             lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
@@ -106,6 +144,75 @@ namespace NullSpace.EditorTools
             RenderSettings.ambientSkyColor = NullSpacePalette.Peach;
             RenderSettings.ambientEquatorColor = NullSpacePalette.Salmon;
             RenderSettings.ambientGroundColor = NullSpacePalette.Navy;
+        }
+
+        static void AddRoomLight(Transform roomRoot, RoomLayout room)
+        {
+            var go = new GameObject("RoomLight");
+            go.transform.SetParent(roomRoot, false);
+            // Mid-height and soft: a light right under the ceiling blows out into a hotspot.
+            go.transform.localPosition = Vector3.up * (room.size.y * 0.6f);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.9f, 0.82f);
+            light.range = Mathf.Max(room.size.x, room.size.z) * 1.5f;
+            light.intensity = 1.5f;
+            light.shadows = LightShadows.None;
+        }
+
+        static void BuildInteractable(InteractableLayout item, GreyboxMaterials materials, Transform parent)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); // keeps its BoxCollider: devices are solid
+            go.name = item.id;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = item.position + Vector3.up * (item.size.y * 0.5f);
+            go.transform.localScale = item.size;
+            go.GetComponent<Renderer>().sharedMaterial = materials.Wall;
+            go.AddComponent<DebugToggleInteractable>();
+        }
+
+        static GameObject GeneratePlayerPrefab()
+        {
+            PlayerTuning tuning = GetOrCreateTuning();
+            var actions = Load<InputActionAsset>(InputActionsPath);
+            GameObject rig = PlayerRigBuilder.Build(tuning, actions);
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(PlayerPrefabPath));
+                GameObject prefab = PrefabUtility.SaveAsPrefabAsset(rig, PlayerPrefabPath, out bool success);
+                if (!success) throw new IOException($"Failed to save '{PlayerPrefabPath}'.");
+                return prefab;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(rig);
+            }
+        }
+
+        static PlayerTuning GetOrCreateTuning()
+        {
+            var tuning = AssetDatabase.LoadAssetAtPath<PlayerTuning>(PlayerTuningPath);
+            if (tuning != null) return tuning;
+            tuning = ScriptableObject.CreateInstance<PlayerTuning>();
+            AssetDatabase.CreateAsset(tuning, PlayerTuningPath);
+            return tuning;
+        }
+
+        static PanelSettings GetOrCreatePanelSettings()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(HudPanelSettingsPath);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<PanelSettings>();
+                AssetDatabase.CreateAsset(settings, HudPanelSettingsPath);
+            }
+            settings.themeStyleSheet = Load<ThemeStyleSheet>(HudThemePath);
+            settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            settings.referenceResolution = new Vector2Int(1920, 1080);
+            settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            settings.match = 0.5f;
+            EditorUtility.SetDirty(settings);
+            return settings;
         }
 
         static GreyboxMaterials GetOrCreateMaterials()
@@ -134,6 +241,13 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Smoothness", 0.1f);
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        static T Load<T>(string path) where T : UnityEngine.Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset == null) throw new FileNotFoundException($"Required asset missing: {path}");
+            return asset;
         }
     }
 }

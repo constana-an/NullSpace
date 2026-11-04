@@ -13,6 +13,7 @@ namespace NullSpace.Rooms
         public string levelId;
         public SpawnPoint playerSpawn = new SpawnPoint();
         public List<RoomLayout> rooms = new List<RoomLayout>();
+        public List<InteractableLayout> interactables = new List<InteractableLayout>();
 
         public static LevelLayout FromJson(string json)
         {
@@ -44,7 +45,29 @@ namespace NullSpace.Rooms
                         throw new FormatException($"Duplicate socketId '{door.socketId}'.");
                 }
             }
+
+            interactables ??= new List<InteractableLayout>();
+            foreach (var item in interactables)
+            {
+                if (string.IsNullOrEmpty(item.id))
+                    throw new FormatException("Interactable is missing 'id'.");
+                if (item.type != InteractableLayout.DebugToggleType)
+                    throw new FormatException($"Interactable '{item.id}' has unknown type '{item.type}'.");
+            }
         }
+    }
+
+    [Serializable]
+    public class InteractableLayout
+    {
+        public const string DebugToggleType = "DebugToggle";
+
+        public string id;
+        /// <summary>Currently only "DebugToggle".</summary>
+        public string type;
+        /// <summary>World position of the bottom-centre of the box.</summary>
+        public Vector3 position;
+        public Vector3 size = Vector3.one;
     }
 
     [Serializable]
@@ -63,6 +86,8 @@ namespace NullSpace.Rooms
         /// <summary>Interior dimensions in metres: x = width, y = wall height, z = depth.</summary>
         public Vector3 size;
         public float wallThickness = 0.25f;
+        /// <summary>Close the top of the room. Needed for walking on any surface once gravity can change.</summary>
+        public bool ceiling;
         public List<DoorLayout> doors = new List<DoorLayout>();
 
         public void Validate()

@@ -10,6 +10,7 @@
       "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
       "size": { "x": 8.0, "y": 4.0, "z": 10.0 },
       "wallThickness": 0.25,
+      "ceiling": true,
       "doors": [
         {
           "socketId": "Socket_A_01",
@@ -20,6 +21,31 @@
           "frameThickness": 0.15
         }
       ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": { "x": 0.0, "y": 0.0, "z": 8.5 },
+      "size": { "x": 6.0, "y": 4.0, "z": 6.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_B_01",
+          "wall": "South",
+          "offset": 0.0,
+          "width": 1.4,
+          "height": 2.4,
+          "frameThickness": 0.15
+        }
+      ]
+    }
+  ],
+  "interactables": [
+    {
+      "id": "DebugToggle_01",
+      "type": "DebugToggle",
+      "position": { "x": 2.5, "y": 0.0, "z": 0.0 },
+      "size": { "x": 0.5, "y": 1.5, "z": 0.5 }
     }
   ]
 }

@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="HUD.uss" />
+    <ui:VisualElement name="crosshair-layer" class="layer" picking-mode="Ignore">
+        <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement name="prompt-layer" class="layer" picking-mode="Ignore">
+        <ui:Label name="prompt" class="prompt" text="[E]" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

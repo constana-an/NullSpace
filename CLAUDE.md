@@ -11,7 +11,8 @@
 | 引擎 | Unity **6000.3.28f1**（6.3 LTS），`/Applications/Unity/Hub/Editor/6000.3.28f1` |
 | 渲染 | URP（`Assets/Settings/PC_RPAsset.asset`） |
 | 着色器 | **手写 HLSL + URP Renderer Feature（Render Graph API）**，**不用 Shader Graph**（覆盖 GDD 7.1） |
-| 输入 | 新版 Input System（Active Input Handling = Input System only） |
+| 输入 | 新版 Input System（Active Input Handling = Input System only）；动作表 `Assets/Settings/NullSpaceControls.inputactions`（也是 project-wide actions），按 GDD 6.1 绑定。暂无手柄绑定（GDD 附录 B 待定） |
+| 角色控制器 | **自研 Kinematic Motor**，不用 KCC 或其他第三方控制器（见 `Documentation/Architecture/ADR-001-Character-Controller.md`） |
 | UI | **UI Toolkit**（UXML/USS），**不用 uGUI**（ugui 包仅作为其他包的传递依赖存在，不要在项目代码中使用） |
 | 脚本后端 | **Mono**；暂不用 IL2CPP |
 | 建模 | Blender 5.2.3（`/Applications/Blender.app`），用 bpy 脚本无界面建模，导出 FBX 到 `Assets/_Project/Art/Models/` |
@@ -27,19 +28,20 @@ Assets/
     Art/{Models,Materials,Textures,Shaders}/
     Audio/
     Data/Levels/          # 关卡 JSON（补充）— 场景的唯一数据源
-    Prefabs/{Rooms,Doors,Player,Interactables}/
+    Prefabs/{Rooms,Doors,Player,Interactables}/   # PF_Player 是生成物
+    UI/                   # UXML / USS / 主题 / PanelSettings（补充）
     Scenes/               # 生成物；MainMenu.unity / Prototype_01.unity 也将由生成器产出
     Scripts/              # asmdef: NullSpace.Runtime（根命名空间 NullSpace）
       Core/ Player/ Spatial/ Rooms/ Puzzles/ UI/
       Editor/             # asmdef: NullSpace.Editor（命名空间 NullSpace.EditorTools，仅编辑器）
-    ScriptableObjects/
+    ScriptableObjects/    # SO_Player_Default = 手感参数（生成器只在缺失时创建，不覆盖）
     Tests/
       EditMode/           # asmdef: NullSpace.Tests.EditMode
       PlayMode/           # asmdef: NullSpace.Tests.PlayMode
   Settings/               # URP 资产、Volume、InputSystem_Actions（引擎级设置，非 _Project）
   ThirdParty/             # 第三方依赖隔离于此（GDD 8.4）
 Documentation/{GDD,Architecture,ArtBible,ThirdPartyLicenses}/
-Builds/ TestResults/ Screenshots/ Logs/   # 均被 .gitignore 忽略
+Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽略；AgentScripts 放 `script run` 用的临时探针
 ```
 
 - 编辑器专用代码放 `Scripts/Editor/`；命名空间用 `NullSpace.EditorTools`（避免 `NullSpace.Editor` 与 `UnityEditor.Editor` 冲突）。
@@ -69,6 +71,18 @@ Builds/ TestResults/ Screenshots/ Logs/   # 均被 .gitignore 忽略
 - 门 `offset` 沿墙测量：North/South 沿 +X，East/West 沿 +Z；`width/height` 为门框内净尺寸。
 - 层级（GDD 7.5）：`RoomRoot/{Geometry, Collision, DoorSockets/Socket_*, GravityFrame, RotationPivot, InteractionPoints}`。Geometry 只有渲染器，Collision 只有简化 BoxCollider（GDD 8.2）。Socket 的 forward 指向房间外。
 - 纯几何计算在 `GreyboxRoomSolver`（无 GameObject，可单测）；实例化在 `GreyboxRoomBuilder`。
+- JSON 还支持 `"ceiling": true`（封顶，重力可变时必需，生成器会加一盏房间点光源）和关卡级 `interactables`（目前只有 `DebugToggle`）。
+
+## 玩家（Sprint 1）
+
+- 层级（由 `PlayerRigBuilder` 代码生成 → `PF_Player.prefab`）：`Player`（CapsuleCollider、kinematic Rigidbody、PlayerGravity、PlayerMotor、PlayerRespawn、InteractionController、PlayerInputController）/ `PlayerCamera`（Camera、AudioListener、PlayerCamera），相机位于眼高。
+- **Player 的 transform 原点 = 胶囊中心**，胶囊轴 = `transform.up`；`FeetPosition` 换算脚底。改重力时绕中心转身，不会把头甩进墙里。
+- `PlayerGravity` 只存方向（总是吸附到 6 个轴向），`PlayerMotor` 每步把身体 up 以 `upAlignSpeed` 转向它。所有移动、地面检测、跳跃都相对当前 up，不准写死 `Vector3.up`。
+- 运动：skin 收缩胶囊做 CapsuleCast 滑动碰撞 + 穿透修正 + 地面吸附；静止时离表面半个 skin（0.01 m）。碰撞查询靠引用跳过自身碰撞体，**不依赖 Layer**。
+- 交互：相机中心射线，最近的非 trigger 碰撞体挡住射线；目标实现 `NullSpace.Core.IInteractable`（`Verb` 目前用 ASCII，等 CJK 字体就绪后再改）。
+- 输入：`PlayerInputController` 用 actions 资产的运行时副本；Debug 动作表只在 `Debug.isDebugBuild` 时启用。
+- 试玩按键：WASD 移动、鼠标视角、Space 跳、E 交互、Esc 释放鼠标（左键点击 Game 视图重新捕获）；调试：G 循环 6 个重力方向、Backspace 回出生点。
+- 手感参数全部在 `SO_Player_Default`（`PlayerTuning`）。Play 模式下改 ScriptableObject 会保留，这是调手感的主要方式。
 
 ## 命令（全部在仓库根目录执行）
 
@@ -87,8 +101,9 @@ t(){ perl -e 'alarm shift; exec @ARGV' "$@" </dev/null; }   # 用法：t 60 unit
 # 从 JSON 生成场景
 t 1500 unity run "$PWD" --editor-version 6000.3.28f1 -- -executeMethod NullSpace.EditorTools.LevelSceneGenerator.GenerateAllBatch -logFile Logs/generate.log
 # 测试（退出码 0 = 全过，6 = 有失败）
-t 900 unity test "$PWD" --mode EditMode --output TestResults/EditMode.xml
-t 900 unity test "$PWD" --mode PlayMode --output TestResults/PlayMode.xml
+# --filter NullSpace：manifest 的 testables 引入了 Input System 自带测试，过滤掉
+t 900 unity test "$PWD" --mode EditMode --filter NullSpace --output TestResults/EditMode.xml
+t 900 unity test "$PWD" --mode PlayMode --filter NullSpace --output TestResults/PlayMode.xml
 # macOS 构建（会先重新生成场景）→ Builds/macOS/NullSpace.app
 t 1700 unity build "$PWD" --target StandaloneOSX --execute-method NullSpace.EditorTools.BuildScript.BuildMacOS --log-file Logs/build-macos.log
 # 运行构建；日志在 ~/Library/Logs/NullSpace/NULL SPACE/Player.log
@@ -112,7 +127,7 @@ t 30  unity command editor.playmode stop
 t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 ```
 
-批量构建内容用 `unity command script run --file AgentScripts/X.cs --entry X.Main`（文件放在 Assets 之外，避免触发导入）。
+批量构建内容或 Play 模式探针用 `unity command script run --file AgentScripts/X.cs --entry X.Main`（文件放在 Assets 之外，避免触发导入）。例如 Play 模式下 `Teleport` 玩家、`SetPitch`、改重力，再截图验证。
 
 ## 已知坑
 
@@ -121,6 +136,8 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - `unity test` / `unity build` / `unity run` 会启动独立 Editor 进程，同一工程的 Editor 必须先关闭。
 - `capture game_view` 只能截 Editor；独立构建的窗口截图需要系统"屏幕录制"权限，目前通过 Player.log 验证。
 - `unity projects create` 会默认加入 Cinemachine 等包；本项目已移除 cinemachine / visualscripting / collab-proxy / multiplayer.center。
+- **胶囊"刚好接触"会被 Unity 当作 initial overlap**（distance 0，各方向都报），导致完全走不动。`PlayerMotor.CastCapsule` 用缩小半个 skin 的胶囊规避；改运动代码时别去掉。
+- PlayMode 输入测试继承 `InputTestFixture`（需要 manifest `testables: ["com.unity.inputsystem"]`）。鼠标 delta 要用 `Set(..., queueEventOnly: true)`，否则会在下一帧被清零。
 
 ## 每个 Sprint 的完成标准（GDD 9.4）
 
@@ -132,5 +149,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 
 ## 当前状态
 
-- Sprint 0 完成：工程骨架、JSON → 灰盒房间生成器（`Sandbox_Greybox_01`）、7 个 EditMode + 3 个 PlayMode 测试、macOS 构建。
-- 下一步 Sprint 1：PlayerMotor（自定义 Kinematic，胶囊随 Up 旋转，GDD 7.8）、Camera、输入、交互射线、基础碰撞。
+- Sprint 0 完成：工程骨架、JSON → 灰盒房间生成器、macOS 构建。
+- Sprint 1 完成：自研 Kinematic PlayerMotor（任意轴向 Up）、PlayerCamera、Input System 映射、交互射线 + UI Toolkit HUD、Sandbox 扩为 Room_A + Room_B。测试：15 个 EditMode + 9 个 PlayMode 全绿。
+- 待用户反馈：手感参数。待办：上台阶（step-up）；手柄是否支持（GDD 附录 B）；`Documentation/GDD/GDD_v1.1_amendments.md` 在 Sprint 1 时不存在，出现后需对照检查。
+- 下一步 Sprint 2：RoomRoot / Pivot / 旋转预览 / 旋转事务（GDD 7.7），玩家通过 `PlayerMotor.Teleport` 和 `PlayerGravity.SetDown` 参与事务。

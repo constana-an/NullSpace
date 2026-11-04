@@ -1,0 +1,38 @@
+/* Colours: GDD 5.2 — Navy #20243A, Ivory #F5F0E7, Signal Red #E34E5B */
+
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.crosshair {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background-color: rgb(245, 240, 231);
+    border-width: 1px;
+    border-color: rgb(32, 36, 58);
+}
+
+.prompt {
+    margin-top: 110px;
+    padding: 4px 12px;
+    border-radius: 3px;
+    border-left-width: 3px;
+    border-left-color: rgb(227, 78, 91);
+    background-color: rgba(32, 36, 58, 0.8);
+    color: rgb(245, 240, 231);
+    font-size: 18px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    visibility: hidden;
+}
+
+.prompt--visible {
+    visibility: visible;
+}

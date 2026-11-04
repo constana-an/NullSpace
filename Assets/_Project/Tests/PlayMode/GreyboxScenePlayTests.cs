@@ -54,7 +54,10 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(Physics.Raycast(eye, Vector3.right, 20f), "East wall should block");
             Assert.IsTrue(Physics.Raycast(eye, Vector3.left, 20f), "West wall should block");
             Assert.IsTrue(Physics.Raycast(new Vector3(3f, 1.2f, 0f), Vector3.forward, 20f), "North wall beside door should block");
-            Assert.IsFalse(Physics.Raycast(eye, Vector3.forward, 20f), "Doorway should be open");
+            // Through the doorway the ray only stops at Room_B's far wall (inner face z = 11.5).
+            Assert.IsTrue(Physics.Raycast(eye, Vector3.forward, out RaycastHit hit, 20f));
+            Assert.Greater(hit.distance, 11f, "Doorway should be open");
+            Assert.IsTrue(hit.collider.transform.IsChildOf(GameObject.Find("Level/Room_B").transform));
         }
     }
 }

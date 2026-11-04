@@ -53,3 +53,6 @@ ExportedObj/
 # ---- OS ----
 .DS_Store
 Thumbs.db
+
+# ---- Agent scratch (script run probes) ----
+/AgentScripts/

@@ -14,6 +14,7 @@ namespace NullSpace.Rooms
             switch (part)
             {
                 case GreyboxPart.Floor: return Floor;
+                case GreyboxPart.Ceiling: return Wall;
                 case GreyboxPart.DoorFrame: return DoorFrame;
                 default: return Wall;
             }
