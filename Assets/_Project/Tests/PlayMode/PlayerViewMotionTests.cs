@@ -12,6 +12,7 @@ namespace NullSpace.Tests.PlayMode
     /// "Walking, not gliding": checks that real input produces a stride rhythm in the camera, footstep sounds,
     /// a take-off/landing dip, and a smoothed (not popping) eye on steps — and that the comfort scale disables it.
     /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class PlayerViewMotionTests : InputTestFixture
     {
         const string SceneName = "Sandbox_Greybox_01";

@@ -18,6 +18,7 @@ namespace NullSpace.Tests.PlayMode
     /// with its opening at z ∈ [1.65, 3.85]. Spawn feet (0, 0, −0.5) facing +Z: clear of that hatch in all four poses.
     /// Safety band on the floor: |z| ≤ 2.73.
     /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class RoomRotationPlayTests : InputTestFixture
     {
         const string SceneName = "Sandbox_Rotation_01";

@@ -56,3 +56,13 @@ Thumbs.db
 
 # ---- Agent scratch (script run probes) ----
 /AgentScripts/
+
+# ---- NULL SPACE generated outputs (LevelSceneGenerator; regenerate from JSON, never hand-edit) ----
+# Level scenes, Build Settings scene list and the greybox style's materials. PF_Player stays tracked.
+/Assets/_Project/Scenes/*.unity
+/Assets/_Project/Scenes/*.unity.meta
+/ProjectSettings/EditorBuildSettings.asset
+/Assets/_Project/Art/Materials/MAT_Greybox_*
+/Assets/_Project/Art/Materials/MAT_Preview_Line.*
+# Test Runner bootstrap scene, left behind when a PlayMode run is killed
+/Assets/InitTestScene*

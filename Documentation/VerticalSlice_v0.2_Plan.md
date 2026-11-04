@@ -93,6 +93,7 @@ flowchart LR
    - `GreyboxRoomBuilder` 改为只产出**零件表**（`GreyboxPart` 类型 + 位姿 + 尺寸 + 所属房间壳），碰撞体由零件表直接生成；渲染交给外观层的 `IPartRenderer`。默认实现 `GreyboxPartRenderer` 保持现在的外观，美术线新增 `ModulePartRenderer`。
    - **硬约束**：外观层不得创建、修改、删除碰撞体。所以美术改动不会影响任何玩法测试。
 2. **风格选择不进关卡 JSON**：新增 `ScriptableObjects/SO_LevelStyle_*`（零件 → 渲染器 / 材质 / 灯光预设），由美术线维护的 `Data/Styles/LevelStyles.json`（levelId → style）指定，缺省 Greybox。关卡 JSON 只归关卡线。
+   - *S5 实际实现*：风格是代码里注册的 `ILevelStyle`（`LevelPresentationBuilder.Create`，目前只有 `GreyboxLevelStyle`），`LevelStyles.json` 按 levelId 选名字。`SO_LevelStyle_*` 等美术线需要可调参数时再加。
 3. **生成物不入库**：`Assets/_Project/Scenes/*.unity`（除 `.gitkeep`）、`EditorBuildSettings.asset`、生成的 `MAT_Greybox_*` 加入 `.gitignore`；`unity test` / `unity build` 之前固定先跑 `GenerateAllBatch`（BuildScript 已经会先生成）。`PF_Player` 和 `SO_Player_Default` 仍入库（后者是手调参数）。如果 PlayMode 测试对场景入库有硬依赖、改造风险过高，退路是"冲突一律以任一侧为准，合并提交里重新生成"。
 4. **文件归属表**写进 CLAUDE.md（下表）。
 5. 验收：重构后所有 EditMode / PlayMode 测试不改一行断言全部通过；`Prototype_01` 生成结果与重构前逐对象一致（对比零件数、碰撞体包围盒、材质名）；`-autoplay` PASS。

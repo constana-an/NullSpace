@@ -26,6 +26,7 @@ namespace NullSpace.Tests.PlayMode
     /// wall). B 8 m cube at z = 20 (pivot (0,4,20); B_01 south wall z = 15.875; B_02 ceiling hatch centred z = 22.75,
     /// u = South). C 8×4×8 at x = 9 (C_01 east wall x = 13.125, window west, EXIT pad at (9,0,0)).
     /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class PrototypePlayTests : InputTestFixture
     {
         const string SceneName = "Prototype_01";

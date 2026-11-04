@@ -38,7 +38,7 @@ Assets/
     Data/Levels/          # 关卡 JSON（补充）— 场景的唯一数据源
     Prefabs/{Rooms,Doors,Player,Interactables}/   # PF_Player 是生成物
     UI/                   # UXML / USS / 主题 / PanelSettings（补充）
-    Scenes/               # 生成物；MainMenu.unity / Prototype_01.unity 也将由生成器产出
+    Scenes/               # 生成物，不入库（.gitignore）；MainMenu.unity 也将由生成器产出
     Scripts/              # asmdef: NullSpace.Runtime（根命名空间 NullSpace）
       Core/ Player/ Spatial/ Rooms/ Puzzles/ UI/
       Editor/             # asmdef: NullSpace.Editor（命名空间 NullSpace.EditorTools，仅编辑器）
@@ -71,10 +71,23 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 
 颜色统一用 `NullSpace.Core.NullSpacePalette`（GDD 5.2：Navy / Peach / Salmon / Ivory / SignalRed）。
 
+## 并行开发的文件归属（VerticalSlice_v0.2_Plan §3.2）
+
+| 线 | 可以修改 | 只读 |
+|---|---|---|
+| A 美术 | `Art/**`、`Scripts/Rendering/**`、`Editor/LevelPresentationBuilder.cs`（及新的风格类）、`Editor/ModuleImport*`、`Tools/Blender/**`、`ScriptableObjects/SO_LevelStyle_*`、`Data/Styles/**`、`UI/Theme*.uss`、`Settings/PC_Renderer.asset`、`Settings/*Volume*`、`NullSpacePalette.cs`、`Rooms/IRoomPartRenderer.cs` | 关卡 JSON、玩法代码 |
+| B 关卡 | `Data/Levels/**`（S6 期间 `Prototype_01.json` 冻结）、`Scripts/{Core,Player,Spatial,Rooms,Puzzles}/**`、`Editor/LevelGameplayBuilder.cs`、`LevelLayout.cs`、`UI/*.uxml`、`Tests/**` | `Art/**`、外观层 |
+| C UI / 音频 | `UI/**`（除 `Theme*.uss`）、`Audio/**`、`Scripts/UI/**`、`Scripts/Audio/**`、Localization 资产 | 其他 |
+
+两条线各用一个 git worktree（各自一份 Library，第一次导入先跑生成器）；测试和构建错峰。每个 Sprint 结束 rebase 到 main、本线测试全绿后合入。
+
 ## 关卡数据与房间坐标约定
 
 - `Assets/_Project/Data/Levels/*.json` → `LevelSceneGenerator` → `Assets/_Project/Scenes/<levelId>.unity`，并重写 Build Settings 场景列表。
-- 改关卡 = 改 JSON + 重新生成。生成的场景是构建产物，禁止手改。
+- 改关卡 = 改 JSON + 重新生成。生成的场景是构建产物，禁止手改。**生成物不入库**：场景、`ProjectSettings/EditorBuildSettings.asset`、`Art/Materials/MAT_Greybox_*` / `MAT_Preview_Line` 都在 `.gitignore` 里；`PF_Player.prefab` 仍入库。`BuildScript` 构建前会生成；PlayMode 测试用 `[PrebuildSetup(typeof(GeneratedScenesSetup))]` 在进 Play 模式前生成（新的加载关卡场景的测试 fixture 都要加这个属性）。
+- **生成器分两层**（Sprint 5，`VerticalSlice_v0.2_Plan.md` §3）：`LevelSceneGenerator` 只编排；`LevelGameplayBuilder` 建房间壳、碰撞、Socket、目标触发区、设备、玩家和所有运行时对象，产出 `LevelBuildContext`；关卡的 `ILevelStyle`（`LevelPresentationBuilder.cs`，目前只有 `GreyboxLevelStyle`）负责外观：每个房间零件经 `IRoomPartRenderer` 渲染，`Decorate` 再加灯光、标牌、EXIT 垫、膜材质、相机背景、环境光。
+- 外观层契约：零件渲染器为每个 `BoxSpec` 建一个**同名** GameObject，带 Renderer（膜、门框、安全带在运行时按名字查找并改色），**不得加碰撞体**（`GreyboxRoomBuilder` 和 `LevelPresentationBuilder.Decorate` 都会检查并抛异常；`PresentationContractTests` 覆盖）。哪个关卡用哪个风格写在 `Data/Styles/LevelStyles.json`（缺省 Greybox），不进关卡 JSON。
+- 生成器重构后用 `LevelSceneFingerprint.GenerateAndDumpBatch -fingerprintOut <dir>` 导出每个场景的逐对象文本指纹，前后 diff 证明场景不变；美术改动可以只 diff `Collision/` 行，证明碰撞没动。
 - Room 局部坐标：原点 = 地板顶面中心（Pivot）；`size` = 室内宽(x)×墙高(y)×进深(z)。North=+Z，South=−Z，East=+X，West=−X。
 - 门 `offset` 沿墙测量：North/South 沿 +X，East/West 沿 +Z；`width/height` 为门框内净尺寸，默认 `DoorLayout.StandardOpening` = 2.2（v1.1 Q3，所有门都是 2.2 m 正方形）。
 - 层级（GDD 7.5）：`RoomRoot/{Geometry, Collision, DoorSockets/Socket_*, GravityFrame, RotationPivot, InteractionPoints}`。Geometry 只有渲染器，Collision 只有简化 BoxCollider（GDD 8.2）。Socket 的 forward 指向房间外。
@@ -142,7 +155,7 @@ t 1500 unity run "$PWD" --editor-version 6000.3.28f1 -- -executeMethod NullSpace
 # 测试（退出码 0 = 全过，6 = 有失败）
 # --filter NullSpace：manifest 的 testables 引入了 Input System 自带测试，过滤掉
 t 900 unity test "$PWD" --mode EditMode --filter NullSpace --output TestResults/EditMode.xml
-t 900 unity test "$PWD" --mode PlayMode --filter NullSpace --output TestResults/PlayMode.xml
+t 900 unity test "$PWD" --mode PlayMode --filter NullSpace --output TestResults/PlayMode.xml --timeout 900
 # macOS 构建（会先重新生成场景）→ Builds/macOS/NullSpace.app
 t 1700 unity build "$PWD" --target StandaloneOSX --execute-method NullSpace.EditorTools.BuildScript.BuildMacOS --log-file Logs/build-macos.log
 # 运行构建；日志在 ~/Library/Logs/NullSpace/NULL SPACE/Player.log；-level <levelId> 直接打开指定关卡
@@ -183,6 +196,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - PlayMode 输入测试继承 `InputTestFixture`（需要 manifest `testables: ["com.unity.inputsystem"]`）。鼠标 delta 要用 `Set(..., queueEventOnly: true)`，否则会在下一帧被清零。
 - 在 `InputTestFixture` 里用测试设备按 Esc 或滚轮，Input System 的 UI Toolkit 提供者（`InputSystemProvider`，UI 动作表的 Cancel/ScrollWheel）会抛 NullReferenceException。这是测试环境噪声，相关测试用 `LogAssert.ignoreFailingMessages`。
 - `capture game_view` 有时截不到 UI Toolkit HUD（Sprint 2 没截到，Sprint 3 截到了）；HUD 文本主要靠测试（`HUDController.ToastText`、`ScannerView.Text`）验证。
+- **PlayMode 测试进入 Play 模式后永远不动**（CPU 一直忙、日志停在 domain reload）：测试前置步骤里用 `NewSceneMode.Single` 开了新场景，把 Test Runner 自己的引导场景 `Assets/InitTestScene<guid>.unity` 换掉了，驱动测试的对象没了。生成器现在在已有已保存场景时用 Additive 生成并关闭；任何 `IPrebuildSetup` 都不要替换当前场景。批处理日志只在进程退出时才刷进 `~/Library/Logs/Unity/Editor.log`，所以 `unity test` 一律加 `--timeout`。被杀掉的运行会留下 `Assets/InitTestScene*`（已在 .gitignore），删掉即可。
 - 生成器给 URP Lit 材质 `EnableKeyword("_EMISSION")` 在运行时不生效；需要"发光"的东西（已连接的膜、灯）用 `Universal Render Pipeline/Unlit`。
 
 ## 每个 Sprint 的完成标准（GDD 9.4）
@@ -212,4 +226,5 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - 原型 v0.1 试玩通过；唯一明确反馈"美术太粗糙"。结果与修订案 §7 假设结论：`Documentation/Playtest/Playtest_Results_v0.1.md`（多数为"暂定通过"，假设 3 未验证）。
 - 已知：见 `Documentation/Issues.md`（B_02 offsetZ 2.75 而非 2.9、无结尾外部段、Windows 未实测等）。
 - Vertical Slice v0.2 规划完成：六关纸面设计 `Documentation/GDD/Levels_v0.2.md`（系统能力编号 SYS-xx），计划 `Documentation/VerticalSlice_v0.2_Plan.md`（Sprint 5–12、并行方案、文件归属、美术"风格达标"标准）。
-- 下一步：**Sprint 5 风格接口**（生成器拆成 Gameplay / Presentation 两层、生成物不入库），然后 S6A 美术风格验证与 S6B 关卡流程 + 01–03 并行。
+- Sprint 5 完成（风格接口）：生成器拆成 Gameplay / Presentation 两层（`IRoomPartRenderer`、`ILevelStyle`、`LevelStyles.json`），生成物不入库，PlayMode 测试自行生成场景；四个场景的指纹与重构前逐对象一致。
+- 下一步：S6A 美术风格验证与 S6B 关卡流程 + 01–03 并行（两个会话、两个 worktree）。

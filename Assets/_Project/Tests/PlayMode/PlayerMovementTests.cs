@@ -17,6 +17,7 @@ namespace NullSpace.Tests.PlayMode
     /// Sandbox geometry (from Sandbox_Greybox_01.json): Room_A interior x∈[-4,4] z∈[-5,5]; door at x=0 on its north
     /// wall (2.2 m square opening); Room_B interior x∈[-3,3] z∈[5.5,11.5]. Spawn feet at (0,0,-3.5) facing +Z.
     /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class PlayerMovementTests : InputTestFixture
     {
         const string SceneName = "Sandbox_Greybox_01";

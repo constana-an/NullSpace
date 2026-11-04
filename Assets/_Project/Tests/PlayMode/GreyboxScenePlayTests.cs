@@ -10,6 +10,7 @@ namespace NullSpace.Tests.PlayMode
     /// Loads the generated sandbox scene (must be in Build Settings — the generator puts it there)
     /// and checks the room behaves physically: things land on the floor, walls block, the doorway is open.
     /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class GreyboxScenePlayTests
     {
         const string SceneName = "Sandbox_Greybox_01";

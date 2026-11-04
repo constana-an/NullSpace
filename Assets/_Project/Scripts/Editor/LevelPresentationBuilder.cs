@@ -1,0 +1,300 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NullSpace.Core;
+using NullSpace.Rooms;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace NullSpace.EditorTools
+{
+    /// <summary>
+    /// A look for generated levels (owned by the art track, see the plan's file ownership table). Rooms are drawn
+    /// part by part through <see cref="PartRenderer"/>; <see cref="Decorate"/> then adds lights, signs and the
+    /// look of goals, devices and membranes. Neither may add, remove or change a collider: the generator checks.
+    /// </summary>
+    public interface ILevelStyle
+    {
+        string Name { get; }
+        IRoomPartRenderer PartRenderer { get; }
+        void Decorate(LevelBuildContext ctx);
+    }
+
+    /// <summary>
+    /// Picks the style for each level from <see cref="StylesPath"/> (levelId → style name, falling back to the
+    /// file's default and then to Greybox). Styles are registered in <see cref="Create"/>.
+    /// </summary>
+    public static class LevelPresentationBuilder
+    {
+        public const string StylesPath = "Assets/_Project/Data/Styles/LevelStyles.json";
+        public const string GreyboxStyleName = "Greybox";
+
+        [Serializable]
+        class StyleTable
+        {
+            public string defaultStyle = GreyboxStyleName;
+            public List<Entry> levels = new List<Entry>();
+
+            [Serializable]
+            public class Entry
+            {
+                public string levelId;
+                public string style;
+            }
+        }
+
+        /// <summary>Style name per levelId, read once per generation run.</summary>
+        public static Func<string, ILevelStyle> LoadStyles()
+        {
+            StyleTable table = File.Exists(StylesPath)
+                ? JsonUtility.FromJson<StyleTable>(File.ReadAllText(StylesPath))
+                : new StyleTable();
+            var cache = new Dictionary<string, ILevelStyle>();
+            return levelId =>
+            {
+                string name = table.levels.FirstOrDefault(e => e.levelId == levelId)?.style ?? table.defaultStyle;
+                if (!cache.TryGetValue(name, out ILevelStyle style)) cache[name] = style = Create(name);
+                return style;
+            };
+        }
+
+        static ILevelStyle Create(string name)
+        {
+            switch (name)
+            {
+                case GreyboxStyleName: return new GreyboxLevelStyle();
+                default: throw new ArgumentException($"Unknown level style '{name}' in {StylesPath}.");
+            }
+        }
+
+        /// <summary>Runs the style's decoration and fails if it touched collision.</summary>
+        public static void Decorate(ILevelStyle style, LevelBuildContext ctx)
+        {
+            string before = ColliderSignature();
+            style.Decorate(ctx);
+            if (ColliderSignature() != before)
+                throw new InvalidOperationException($"Level style '{style.Name}' changed colliders in '{ctx.Level.levelId}'.");
+        }
+
+        static string ColliderSignature()
+        {
+            var colliders = UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            return string.Join(";", colliders
+                .Select(c => $"{c.gameObject.GetInstanceID()}:{c.GetType().Name}:{c.bounds.center}:{c.bounds.size}:{c.enabled}")
+                .OrderBy(s => s, StringComparer.Ordinal));
+        }
+    }
+
+    /// <summary>The prototype look: flat palette materials on primitives, a room point light, TextMesh lettering.</summary>
+    public sealed class GreyboxLevelStyle : ILevelStyle
+    {
+        public const string MaterialsFolder = "Assets/_Project/Art/Materials";
+        public const string PreviewLineShader = "NullSpace/SHD_PreviewLine";
+        public const string GlassShader = "NullSpace/SHD_Glass";
+        public const string SignsRootName = "Signs";
+
+        readonly GreyboxMaterials m_Materials;
+        readonly Material m_PreviewLine;
+
+        public GreyboxLevelStyle()
+        {
+            m_Materials = CreateMaterials();
+            m_PreviewLine = GetOrCreateShaderMaterial("MAT_Preview_Line", PreviewLineShader);
+            PartRenderer = new GreyboxPartRenderer(m_Materials);
+        }
+
+        public string Name => LevelPresentationBuilder.GreyboxStyleName;
+        public IRoomPartRenderer PartRenderer { get; }
+
+        public void Decorate(LevelBuildContext ctx)
+        {
+            foreach (RoomLayout room in ctx.Level.rooms)
+                if (room.ceiling) AddRoomLight(ctx.Rooms[room.roomId], room);
+            foreach (var (goal, room, zone) in ctx.Goals) DecorateGoal(goal, room, zone.transform);
+
+            if (ctx.Level.signs.Count > 0)
+            {
+                var signsRoot = new GameObject(SignsRootName).transform;
+                foreach (SignLayout sign in ctx.Level.signs) BuildSign(sign, signsRoot);
+            }
+
+            foreach (var (_, go) in ctx.Interactables)
+            {
+                go.GetComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                go.GetComponent<Renderer>().sharedMaterial = m_Materials.Wall;
+            }
+
+            ctx.PlayerCamera.clearFlags = CameraClearFlags.SolidColor;
+            ctx.PlayerCamera.backgroundColor = NullSpacePalette.Peach;
+            if (ctx.RotationPreview != null) ctx.RotationPreview.LineMaterial = m_PreviewLine;
+            ctx.Graph.MembraneSealed = m_Materials.Membrane;
+            ctx.Graph.MembraneOpen = m_Materials.MembraneOpen;
+
+            var lightGo = new GameObject("Directional Light");
+            lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = new Color(1f, 0.93f, 0.86f);
+            light.intensity = 1.2f;
+            light.shadows = LightShadows.Soft;
+
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = NullSpacePalette.Peach;
+            RenderSettings.ambientEquatorColor = NullSpacePalette.Salmon;
+            RenderSettings.ambientGroundColor = NullSpacePalette.Navy;
+        }
+
+        /// <summary>v1.1 §4.3: the EXIT floor pad (Unlit, glowing) and the warm "skylight" above it.</summary>
+        void DecorateGoal(GoalLayout goal, RoomLayout room, Transform zone)
+        {
+            var pad = new GameObject("ExitPad"); // paint on the floor, not a step: no collider
+            pad.transform.SetParent(zone, false);
+            pad.transform.localPosition = Vector3.up * 0.004f;
+            pad.transform.localScale = new Vector3(goal.size.x, 0.006f, goal.size.z);
+            pad.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            var padRenderer = pad.AddComponent<MeshRenderer>();
+            padRenderer.sharedMaterial =
+                GetOrCreateUnlitMaterial("MAT_Greybox_ExitPad", Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.55f));
+            padRenderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            var label = new GameObject("ExitLabel");
+            label.transform.SetParent(zone, false);
+            label.transform.localPosition = Vector3.up * 0.012f;
+            // Lying on the pad, upright for someone coming from the east looking west (you enter C through C_01 on its
+            // east wall, facing west).
+            label.transform.localRotation = Quaternion.Euler(90f, -90f, 0f);
+            AddText(label, "EXIT", 0.5f, NullSpacePalette.Navy);
+
+            var skylight = new GameObject("Skylight");
+            skylight.transform.SetParent(zone, false);
+            skylight.transform.localPosition = Vector3.up * (room.size.y - 0.05f);
+            skylight.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var light = skylight.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.color = NullSpacePalette.Peach;
+            light.intensity = 6f;
+            light.range = room.size.y * 2.5f;
+            light.spotAngle = 70f;
+            light.innerSpotAngle = 35f;
+            light.shadows = LightShadows.None;
+        }
+
+        static void BuildSign(SignLayout sign, Transform parent)
+        {
+            var go = new GameObject($"Sign_{sign.text.Replace(' ', '_')}");
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(sign.position, Quaternion.Euler(0f, sign.yawDegrees, 0f));
+            AddText(go, sign.text, sign.letterHeight, NullSpacePalette.Navy);
+        }
+
+        /// <summary>
+        /// Greybox lettering: a legacy TextMesh (3D, not uGUI) with the built-in font. Readable from local −Z, i.e. by
+        /// a viewer looking along the object's +Z.
+        /// </summary>
+        static void AddText(GameObject go, string text, float letterHeight, Color color)
+        {
+            var mesh = go.AddComponent<TextMesh>();
+            mesh.text = text;
+            mesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            mesh.fontSize = 64;
+            mesh.characterSize = letterHeight / 6.4f; // ~ 1 unit per 10 font-size points
+            mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.alignment = TextAlignment.Center;
+            mesh.color = color;
+            go.GetComponent<MeshRenderer>().sharedMaterial = mesh.font.material;
+            go.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        static void AddRoomLight(Transform roomRoot, RoomLayout room)
+        {
+            var go = new GameObject("RoomLight");
+            go.transform.SetParent(roomRoot, false);
+            // Mid-height and soft: a light right under the ceiling blows out into a hotspot.
+            // Rotatable rooms: hangs under the shell's lamp, so after a turn it lights from the side (GDD v1.1 §4.3, a
+            // cue to which way the room went). Real-time only: shells move (§1.7).
+            go.transform.localPosition = Vector3.up * (room.size.y * (room.IsRotatable ? 0.8f : 0.6f));
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.9f, 0.82f);
+            light.range = Mathf.Max(room.size.x, room.size.z) * 1.5f;
+            light.intensity = 1.5f;
+            light.shadows = LightShadows.None;
+        }
+
+        static GreyboxMaterials CreateMaterials()
+        {
+            return new GreyboxMaterials
+            {
+                Floor = GetOrCreateMaterial("MAT_Greybox_Salmon", NullSpacePalette.Salmon),
+                Wall = GetOrCreateMaterial("MAT_Greybox_Ivory", NullSpacePalette.Ivory),
+                DoorFrame = GetOrCreateMaterial("MAT_Greybox_SignalRed", NullSpacePalette.SignalRed),
+                DoorFrameFixed = GetOrCreateMaterial("MAT_Greybox_Navy", NullSpacePalette.Navy),
+                // Unlit so the linked film reads as light against the lit warm walls (a lit Peach blended into them).
+                MembraneOpen = GetOrCreateUnlitMaterial("MAT_Greybox_MembraneOpen", Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.4f)),
+                Membrane = GetOrCreateMaterial("MAT_Greybox_Membrane", NullSpacePalette.Membrane),
+                Band = GetOrCreateMaterial("MAT_Greybox_Ivory", NullSpacePalette.Ivory),
+                BandLine = GetOrCreateMaterial("MAT_Greybox_Navy", NullSpacePalette.Navy),
+                AxisDisc = GetOrCreateMaterial("MAT_Greybox_SignalRed", NullSpacePalette.SignalRed),
+                Lamp = GetOrCreateUnlitMaterial("MAT_Greybox_Lamp", NullSpacePalette.Ivory),
+                Glass = GetOrCreateShaderMaterial("MAT_Greybox_Glass", GlassShader),
+            };
+        }
+
+        /// <summary>A material on one of our hand-written shaders, keeping any values tweaked on the asset.</summary>
+        static Material GetOrCreateShaderMaterial(string name, string shaderName)
+        {
+            string path = $"{MaterialsFolder}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null) throw new InvalidOperationException($"Shader '{shaderName}' not found.");
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.shader = shader;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        /// <summary>Flat colour, unaffected by lighting: for things that should read as light sources.</summary>
+        static Material GetOrCreateUnlitMaterial(string name, Color color)
+        {
+            string path = $"{MaterialsFolder}/{name}.mat";
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null)
+                throw new InvalidOperationException("URP Unlit shader not found; is URP the active pipeline?");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.shader = shader;
+            mat.shaderKeywords = Array.Empty<string>();
+            mat.SetColor("_BaseColor", color);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static Material GetOrCreateMaterial(string name, Color color)
+        {
+            string path = $"{MaterialsFolder}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null)
+                    throw new InvalidOperationException("URP Lit shader not found; is URP the active pipeline?");
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.SetColor("_BaseColor", color);
+            mat.SetFloat("_Smoothness", 0.1f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+    }
+}

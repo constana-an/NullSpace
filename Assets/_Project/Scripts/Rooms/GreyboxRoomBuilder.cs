@@ -51,6 +51,8 @@ namespace NullSpace.Rooms
     /// (paint and lamps have none). The root carries a <see cref="RoomShell"/>; RotationPivot sits at the volume
     /// centre (GDD v1.1 §1.3.2).
     /// Works in edit mode (scene generation) and play mode (tests).
+    /// What each part looks like is delegated to an <see cref="IRoomPartRenderer"/> (the presentation layer); this class
+    /// owns the hierarchy, colliders, sockets and shell, so a different look can never change collision.
     /// </summary>
     public static class GreyboxRoomBuilder
     {
@@ -63,14 +65,16 @@ namespace NullSpace.Rooms
 
         public const string SafetyBandName = "SafetyBand";
 
-        static Mesh s_CubeMesh;
-        static Mesh s_CylinderMesh;
-
         public const string MembranePrefix = "Membrane_";
 
         /// <param name="bandEyeHeight">Eye height the painted safety band is sized for (player tuning).</param>
         /// <param name="connectedSockets">Sockets that start connected (open film); every other socket starts sealed.</param>
         public static GameObject Build(RoomLayout room, GreyboxMaterials materials, Transform parent = null,
+            float bandEyeHeight = GreyboxRoomSolver.DefaultBandEyeHeight, ICollection<string> connectedSockets = null)
+            => BuildWith(room, new GreyboxPartRenderer(materials), parent, bandEyeHeight, connectedSockets);
+
+        /// <param name="partRenderer">Presentation of each part; see the contract on <see cref="IRoomPartRenderer"/>.</param>
+        public static GameObject BuildWith(RoomLayout room, IRoomPartRenderer partRenderer, Transform parent = null,
             float bandEyeHeight = GreyboxRoomSolver.DefaultBandEyeHeight, ICollection<string> connectedSockets = null)
         {
             var boxes = GreyboxRoomSolver.SolveBoxes(room, bandEyeHeight);
@@ -92,18 +96,9 @@ namespace NullSpace.Rooms
             foreach (var box in boxes)
             {
                 bool isBand = box.Part == GreyboxPart.SafetyBand || box.Part == GreyboxPart.BandLine;
-                var visual = new GameObject(box.Name);
-                visual.transform.SetParent(isBand && band != null ? band : geometry, false);
-                visual.transform.localPosition = box.Center;
-                visual.transform.localRotation = box.Rotation;
-                visual.transform.localScale = box.Size;
-                visual.AddComponent<MeshFilter>().sharedMesh = box.Part == GreyboxPart.AxisDisc ? GetCylinderMesh() : GetCubeMesh();
-                var renderer = visual.AddComponent<MeshRenderer>();
                 bool openMembrane = box.Part == GreyboxPart.Membrane && connectedSockets != null
                                     && connectedSockets.Contains(box.Name.Substring(MembranePrefix.Length));
-                Material mat = openMembrane ? materials.MembraneOpen : materials.For(box.Part);
-                if (mat != null) renderer.sharedMaterial = mat;
-                if (box.Part == GreyboxPart.Glass) renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                RenderPart(partRenderer, box, isBand && band != null ? band : geometry, openMembrane);
 
                 if (!box.HasCollider) continue;
                 var col = new GameObject(box.Name);
@@ -130,29 +125,23 @@ namespace NullSpace.Rooms
             return root;
         }
 
+        static void RenderPart(IRoomPartRenderer partRenderer, BoxSpec box, Transform parent, bool openMembrane)
+        {
+            GameObject visual = partRenderer.RenderPart(box, parent, openMembrane);
+            if (visual == null || visual.name != box.Name || visual.transform.parent != parent || visual.GetComponent<Renderer>() == null)
+                throw new System.InvalidOperationException(
+                    $"{partRenderer.GetType().Name} broke the part contract for '{box.Name}': it must create one GameObject " +
+                    "with that name under the given parent, with a Renderer on itself.");
+            if (visual.GetComponentInChildren<Collider>(true) != null)
+                throw new System.InvalidOperationException(
+                    $"{partRenderer.GetType().Name} added a collider to '{box.Name}'; presentation must not touch collision.");
+        }
+
         static Transform CreateChild(Transform parent, string name)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             return go.transform;
-        }
-
-        static Mesh GetCylinderMesh()
-        {
-            if (s_CylinderMesh != null) return s_CylinderMesh;
-            var temp = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            s_CylinderMesh = temp.GetComponent<MeshFilter>().sharedMesh;
-            Object.DestroyImmediate(temp);
-            return s_CylinderMesh;
-        }
-
-        static Mesh GetCubeMesh()
-        {
-            if (s_CubeMesh != null) return s_CubeMesh;
-            var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            s_CubeMesh = temp.GetComponent<MeshFilter>().sharedMesh;
-            Object.DestroyImmediate(temp);
-            return s_CubeMesh;
         }
     }
 }

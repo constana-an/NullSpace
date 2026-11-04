@@ -20,6 +20,7 @@ namespace NullSpace.Tests.PlayMode
     /// C: 8×4×8 at x = 24; C_01 west wall (inner face x = 20). D: 6 m cube at x = −24; D_01 floor hatch, D_02 ceiling
     /// hatch, D_03 east. Initial links: A_01↔C_01, A_02↔D_02, A_03↔B_01.
     /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class ConnectTraversalPlayTests : InputTestFixture
     {
         const string SceneName = "Sandbox_Connect_01";

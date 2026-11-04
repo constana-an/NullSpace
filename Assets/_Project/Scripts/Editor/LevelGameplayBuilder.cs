@@ -1,0 +1,167 @@
+using System.Collections.Generic;
+using System.Linq;
+using NullSpace.Player;
+using NullSpace.Puzzles;
+using NullSpace.Rooms;
+using NullSpace.UI;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace NullSpace.EditorTools
+{
+    /// <summary>
+    /// What the presentation layer gets to decorate: everything the gameplay layer built for one level.
+    /// </summary>
+    public sealed class LevelBuildContext
+    {
+        public LevelLayout Level;
+        public readonly Dictionary<string, Transform> Rooms = new Dictionary<string, Transform>();
+        /// <summary>Goal trigger objects (under the room's InteractionPoints), with their layout and room.</summary>
+        public readonly List<(GoalLayout goal, RoomLayout room, GameObject zone)> Goals = new List<(GoalLayout, RoomLayout, GameObject)>();
+        public readonly List<(InteractableLayout layout, GameObject go)> Interactables = new List<(InteractableLayout, GameObject)>();
+        public Camera PlayerCamera;
+        public RoomGraphManager Graph;
+        /// <summary>Null when the level has no rotatable room.</summary>
+        public RoomRotationPreview RotationPreview;
+    }
+
+    /// <summary>
+    /// Gameplay layer of scene generation (owned by the level track, see the plan's file ownership table): room shells,
+    /// collision, sockets, goals, interactables, the player and every runtime controller. Looks come from the
+    /// <see cref="IRoomPartRenderer"/> of the level's style and from <see cref="ILevelStyle.Decorate"/> afterwards.
+    /// </summary>
+    public static class LevelGameplayBuilder
+    {
+        public const string LevelRootName = "Level";
+        public const string InteractablesRootName = "Interactables";
+        public const string PlayerSpawnName = "PlayerSpawn";
+        public const string RotationControllerName = "RoomRotation";
+        public const string PuzzleDirectorName = "PuzzleDirector";
+
+        public struct SharedAssets
+        {
+            public GameObject PlayerPrefab;
+            public PanelSettings HudPanelSettings;
+            public VisualTreeAsset HudUxml;
+        }
+
+        public static LevelBuildContext Build(LevelLayout level, TextAsset levelJson, SharedAssets shared, IRoomPartRenderer partRenderer)
+        {
+            var ctx = new LevelBuildContext { Level = level };
+            var levelRoot = new GameObject(LevelRootName).transform;
+            float eyeHeight = shared.PlayerPrefab.GetComponent<PlayerMotor>().Tuning.eyeHeight;
+            var connected = new HashSet<string>(level.connections.SelectMany(c => new[] { c.a, c.b }));
+            foreach (var room in level.rooms)
+            {
+                GameObject roomGo = GreyboxRoomBuilder.BuildWith(room, partRenderer, levelRoot, eyeHeight, connected);
+                ctx.Rooms[room.roomId] = roomGo.transform;
+                if (level.HasGoal && level.goal.roomId == room.roomId)
+                    ctx.Goals.Add((level.goal, room, BuildGoal(level.goal, room, roomGo.transform)));
+            }
+
+            var interactablesRoot = new GameObject(InteractablesRootName).transform;
+            foreach (var item in level.interactables)
+                ctx.Interactables.Add((item, BuildInteractable(item, interactablesRoot)));
+
+            Quaternion spawnRotation = Quaternion.Euler(0f, level.playerSpawn.yawDegrees, 0f);
+            var spawn = new GameObject(PlayerSpawnName);
+            spawn.transform.SetPositionAndRotation(level.playerSpawn.position, spawnRotation);
+
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(shared.PlayerPrefab);
+            var motor = player.GetComponent<PlayerMotor>();
+            player.transform.SetPositionAndRotation(
+                level.playerSpawn.position + Vector3.up * (motor.Tuning.height * 0.5f), spawnRotation);
+            ctx.PlayerCamera = player.GetComponentInChildren<Camera>();
+
+            if (level.rooms.Any(r => r.IsRotatable))
+                ctx.RotationPreview = BuildRotationController(motor);
+
+            ctx.Graph = BuildGraphRuntime(levelJson, motor);
+
+            var hud = new GameObject("HUD");
+            var document = hud.AddComponent<UIDocument>();
+            document.panelSettings = shared.HudPanelSettings;
+            document.visualTreeAsset = shared.HudUxml;
+            hud.AddComponent<HUDController>();
+            hud.AddComponent<ScannerView>();
+            hud.AddComponent<GameMenuView>();
+            return ctx;
+        }
+
+        /// <summary>
+        /// CONNECT and door traversal: the runtime graph reads the same level JSON the scene was generated from.
+        /// </summary>
+        static RoomGraphManager BuildGraphRuntime(TextAsset levelJson, PlayerMotor player)
+        {
+            var graph = new GameObject("RoomGraph").AddComponent<RoomGraphManager>();
+            graph.LevelJson = levelJson;
+            graph.Player = player;
+
+            var feedback = new GameObject("SpatialFeedback").AddComponent<SpatialFeedbackAudio>();
+
+            var traversal = new GameObject("DoorTraversal").AddComponent<DoorTraversalController>();
+            traversal.Graph = graph;
+            traversal.FeedbackAudio = feedback;
+
+            var connect = new GameObject("Connect").AddComponent<ConnectController>();
+            connect.Graph = graph;
+            connect.FeedbackAudio = feedback;
+
+            new GameObject("GazeDiscovery").AddComponent<SocketGazeDiscovery>().Graph = graph;
+
+            // Every level gets Reset Puzzle; completion only when the level has a goal.
+            var puzzle = new GameObject(PuzzleDirectorName).AddComponent<PuzzleDirector>();
+            puzzle.Graph = graph;
+            puzzle.Player = player;
+            puzzle.FeedbackAudio = feedback;
+            return graph;
+        }
+
+        /// <summary>
+        /// v1.1 §4.3 Goal_C trigger. Lives under the room's InteractionPoints, so it belongs to the shell like any
+        /// fixture; the pad, label and skylight are presentation.
+        /// </summary>
+        static GameObject BuildGoal(GoalLayout goal, RoomLayout room, Transform roomRoot)
+        {
+            Transform parent = roomRoot.Find(GreyboxRoomBuilder.InteractionPointsName);
+            var go = new GameObject($"{goal.id}_{room.roomId.Replace("Room_", "")}");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = goal.center;
+            var zone = go.AddComponent<GoalZone>();
+            zone.GoalId = go.name;
+            zone.Size = goal.size;
+            return go;
+        }
+
+        /// <summary>ROTATE verb for this scene: controller, preview lines and the placeholder rumble.</summary>
+        static RoomRotationPreview BuildRotationController(PlayerMotor player)
+        {
+            var go = new GameObject(RotationControllerName);
+            var preview = new GameObject("Preview").AddComponent<RoomRotationPreview>();
+            preview.transform.SetParent(go.transform, false);
+            var controller = go.AddComponent<RoomRotationController>();
+            controller.Player = player;
+            controller.Preview = preview;
+            controller.RotationAudio = go.AddComponent<RoomRotationAudio>();
+            return preview;
+        }
+
+        /// <summary>
+        /// Devices are solid: a unit BoxCollider scaled to the size. The toggle recolours its own renderer, so the
+        /// renderer exists here (empty); mesh and material are presentation.
+        /// </summary>
+        static GameObject BuildInteractable(InteractableLayout item, Transform parent)
+        {
+            var go = new GameObject(item.id);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = item.position + Vector3.up * (item.size.y * 0.5f);
+            go.transform.localScale = item.size;
+            go.AddComponent<MeshFilter>();
+            go.AddComponent<MeshRenderer>();
+            go.AddComponent<BoxCollider>();
+            go.AddComponent<DebugToggleInteractable>();
+            return go;
+        }
+    }
+}
