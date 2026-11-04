@@ -1,0 +1,25 @@
+{
+  "levelId": "Sandbox_Greybox_01",
+  "playerSpawn": {
+    "position": { "x": 0.0, "y": 0.0, "z": -3.5 },
+    "yawDegrees": 0.0
+  },
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 8.0, "y": 4.0, "z": 10.0 },
+      "wallThickness": 0.25,
+      "doors": [
+        {
+          "socketId": "Socket_A_01",
+          "wall": "North",
+          "offset": 0.0,
+          "width": 1.4,
+          "height": 2.4,
+          "frameThickness": 0.15
+        }
+      ]
+    }
+  ]
+}
