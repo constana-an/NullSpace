@@ -222,6 +222,47 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Walking_UpAFullHeightStep_HasNoForwardPop()
+        {
+            yield return LoadSandboxAndSettle();
+            PlayerMotor motor = Motor;
+            Transform eye = motor.GetComponentInChildren<Camera>().transform;
+            // 0.3 m step (the maximum) spanning z∈[-2,-1].
+            SpawnBlock(new Vector3(0f, 0f, -1.5f), new Vector3(3f, 0.3f, 1f));
+
+            // The body still gets pushed ~0.18 m forward on the step that climbs the edge (that is what reliably
+            // lands it on top), but the eye — what the player sees — never moves much faster than walking speed.
+            float savedScale = motor.Tuning.viewBobScale;
+            motor.Tuning.viewBobScale = 0f; // no lateral sway in the measurement
+            float worstEye = 0f, worstBody = 0f, peak = 0f;
+            try
+            {
+                Vector3 lastEye = eye.position, lastBody = motor.FeetPosition;
+                Press(m_Keyboard.wKey);
+                float end = Time.time + 1.5f;
+                while (Time.time < end)
+                {
+                    yield return null;
+                    float allowed = motor.Tuning.walkSpeed * Mathf.Min(Time.deltaTime, 0.1f);
+                    worstEye = Mathf.Max(worstEye, Vector3.ProjectOnPlane(eye.position - lastEye, Vector3.up).magnitude - allowed);
+                    worstBody = Mathf.Max(worstBody, Vector3.ProjectOnPlane(motor.FeetPosition - lastBody, Vector3.up).magnitude - allowed);
+                    peak = Mathf.Max(peak, motor.FeetPosition.y);
+                    lastEye = eye.position;
+                    lastBody = motor.FeetPosition;
+                }
+                Release(m_Keyboard.wKey);
+            }
+            finally
+            {
+                motor.Tuning.viewBobScale = savedScale;
+            }
+
+            Assert.AreEqual(0.3f, peak, PosTolerance, "climbed the step");
+            Assert.Greater(worstBody, 0.05f, "precondition: the body itself is pushed forward over the edge");
+            Assert.Less(worstEye, 0.03f, "the eye does not jump forward");
+        }
+
+        [UnityTest]
         public IEnumerator Walking_IsBlockedByLedgeAboveStepHeight()
         {
             yield return LoadSandboxAndSettle();

@@ -17,6 +17,12 @@ namespace NullSpace.Rooms
         public List<InteractableLayout> interactables = new List<InteractableLayout>();
         /// <summary>Initial DoorConnections (GDD 7.6). Sockets not listed start sealed.</summary>
         public List<ConnectionLayout> connections = new List<ConnectionLayout>();
+        /// <summary>Completion trigger (GDD 3.7: the puzzle checks the goal state, not the steps). Optional.</summary>
+        public GoalLayout goal = new GoalLayout();
+        /// <summary>Flat greybox signs (environment cues, GDD 4.2).</summary>
+        public List<SignLayout> signs = new List<SignLayout>();
+
+        public bool HasGoal => goal != null && !string.IsNullOrEmpty(goal.roomId);
 
         public static LevelLayout FromJson(string json)
         {
@@ -69,7 +75,49 @@ namespace NullSpace.Rooms
                 if (item.type != InteractableLayout.DebugToggleType)
                     throw new FormatException($"Interactable '{item.id}' has unknown type '{item.type}'.");
             }
+
+            if (HasGoal)
+            {
+                RoomLayout goalRoom = rooms.Find(r => r.roomId == goal.roomId);
+                if (goalRoom == null)
+                    throw new FormatException($"Goal names unknown room '{goal.roomId}'.");
+                if (goalRoom.IsRotatable)
+                    throw new FormatException($"Goal room '{goal.roomId}' must not be rotatable.");
+                if (goal.size.x <= 0f || goal.size.y <= 0f || goal.size.z <= 0f)
+                    throw new FormatException("Goal has non-positive size.");
+            }
+
+            signs ??= new List<SignLayout>();
+            foreach (SignLayout sign in signs)
+                if (string.IsNullOrEmpty(sign.text))
+                    throw new FormatException("Sign is missing 'text'.");
         }
+    }
+
+    /// <summary>The level's completion trigger: a box in a (non-rotatable) room. Stepping into it completes the puzzle.</summary>
+    [Serializable]
+    public class GoalLayout
+    {
+        public const string DefaultId = "Goal";
+
+        public string id = DefaultId;
+        public string roomId;
+        /// <summary>Bottom centre of the box in room-local space (origin = floor centre).</summary>
+        public Vector3 center;
+        public Vector3 size = new Vector3(2f, 2f, 2f);
+    }
+
+    /// <summary>A flat text sign (greybox placeholder for environment signage).</summary>
+    [Serializable]
+    public class SignLayout
+    {
+        public string text;
+        /// <summary>World position of the sign's centre.</summary>
+        public Vector3 position;
+        /// <summary>Yaw of the reader's view direction: 0 = read by someone looking toward +Z.</summary>
+        public float yawDegrees;
+        /// <summary>Approximate letter height in metres.</summary>
+        public float letterHeight = 0.18f;
     }
 
     [Serializable]
@@ -115,6 +163,8 @@ namespace NullSpace.Rooms
         /// <summary>ROTATE settings. The room is rotatable when <see cref="RotationLayout.allowedAxes"/> is non-empty.</summary>
         public RotationLayout rotation = new RotationLayout();
         public List<DoorLayout> doors = new List<DoorLayout>();
+        /// <summary>Glazed wall openings (v1.1 Q7): block the player, not the view. Never in rotatable rooms (§1.3.4).</summary>
+        public List<WindowLayout> windows = new List<WindowLayout>();
 
         public bool IsRotatable => rotation != null && rotation.allowedAxes != null && rotation.allowedAxes.Count > 0;
 
@@ -141,6 +191,12 @@ namespace NullSpace.Rooms
             doors ??= new List<DoorLayout>();
             foreach (var door in doors)
                 door.Validate(this);
+
+            windows ??= new List<WindowLayout>();
+            if (windows.Count > 0 && IsRotatable)
+                throw new FormatException($"Room '{roomId}': a rotatable room cannot have windows (§1.3.4).");
+            foreach (var window in windows)
+                window.Validate(this);
 
             foreach (WallSide side in new[] { WallSide.Floor, WallSide.Ceiling })
             {
@@ -307,6 +363,63 @@ namespace NullSpace.Rooms
                 throw new FormatException($"Door '{socketId}' does not fit on the {side} wall of '{room.roomId}'.");
             if (height + frameThickness > room.size.y)
                 throw new FormatException($"Door '{socketId}' is taller than the walls of '{room.roomId}'.");
+        }
+    }
+
+    /// <summary>A glazed opening in one of the four walls. Offsets follow the door convention.</summary>
+    [Serializable]
+    public class WindowLayout
+    {
+        /// <summary>"North" | "South" | "East" | "West".</summary>
+        public string wall;
+        /// <summary>Offset of the window centre along the wall (+X for North/South, +Z for East/West).</summary>
+        public float offset;
+        /// <summary>Sill height above the floor.</summary>
+        public float elevation = 1f;
+        /// <summary>Clear glass size inside the frame.</summary>
+        public float width = 3f;
+        public float height = 1.6f;
+        public float frameThickness = 0.1f;
+
+        public WallSide Side
+        {
+            get
+            {
+                if (Enum.TryParse(wall, true, out WallSide side) && side != WallSide.Ceiling && side != WallSide.Floor)
+                    return side;
+                throw new FormatException($"Window has invalid wall '{wall}' (North | South | East | West).");
+            }
+        }
+
+        /// <summary>Along-wall extent including the frame.</summary>
+        public float Min => offset - width * 0.5f - frameThickness;
+        public float Max => offset + width * 0.5f + frameThickness;
+        public float Bottom => elevation - frameThickness;
+        public float Top => elevation + height + frameThickness;
+
+        public void Validate(RoomLayout room)
+        {
+            WallSide side = Side;
+            if (width <= 0f || height <= 0f || frameThickness < 0f)
+                throw new FormatException($"Window on the {side} wall of '{room.roomId}' has invalid dimensions.");
+            float interiorLength = side == WallSide.North || side == WallSide.South ? room.size.x : room.size.z;
+            if (Mathf.Abs(offset) + width * 0.5f + frameThickness > interiorLength * 0.5f)
+                throw new FormatException($"Window on the {side} wall of '{room.roomId}' does not fit along the wall.");
+            if (Bottom < 0f || Top > room.size.y)
+                throw new FormatException($"Window on the {side} wall of '{room.roomId}' does not fit between floor and ceiling.");
+            foreach (DoorLayout door in room.doors)
+            {
+                if (door.IsHatch || door.Side != side) continue;
+                float half = door.width * 0.5f + door.frameThickness;
+                if (door.offset + half > Min && door.offset - half < Max)
+                    throw new FormatException($"Window on the {side} wall of '{room.roomId}' overlaps door '{door.socketId}'.");
+            }
+            foreach (WindowLayout other in room.windows)
+            {
+                if (other == this || other.Side != side) continue;
+                if (other.Min < Max && other.Max > Min)
+                    throw new FormatException($"Two windows overlap on the {side} wall of '{room.roomId}'.");
+            }
         }
     }
 

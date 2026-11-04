@@ -21,6 +21,8 @@ namespace NullSpace.Rooms
         /// <summary>Signal Red axis discs.</summary>
         public Material AxisDisc;
         public Material Lamp;
+        /// <summary>Window panes (transparent).</summary>
+        public Material Glass;
 
         public Material For(GreyboxPart part)
         {
@@ -29,7 +31,9 @@ namespace NullSpace.Rooms
                 case GreyboxPart.Floor: return Floor;
                 case GreyboxPart.Ceiling: return Wall;
                 case GreyboxPart.DoorFrame: return DoorFrame;
-                case GreyboxPart.DoorFrameFixed: return DoorFrameFixed;
+                case GreyboxPart.DoorFrameFixed:
+                case GreyboxPart.WindowFrame: return DoorFrameFixed;
+                case GreyboxPart.Glass: return Glass;
                 case GreyboxPart.Membrane: return Membrane;
                 case GreyboxPart.SafetyBand: return Band;
                 case GreyboxPart.Lamp: return Lamp;
@@ -99,12 +103,14 @@ namespace NullSpace.Rooms
                                     && connectedSockets.Contains(box.Name.Substring(MembranePrefix.Length));
                 Material mat = openMembrane ? materials.MembraneOpen : materials.For(box.Part);
                 if (mat != null) renderer.sharedMaterial = mat;
+                if (box.Part == GreyboxPart.Glass) renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
                 if (!box.HasCollider) continue;
                 var col = new GameObject(box.Name);
                 col.transform.SetParent(collision, false);
                 col.transform.localPosition = box.Center;
                 col.AddComponent<BoxCollider>().size = box.Size;
+                if (box.Part == GreyboxPart.Glass) col.AddComponent<WindowGlass>();
                 if (openMembrane) col.SetActive(false);
             }
 

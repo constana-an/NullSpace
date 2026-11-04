@@ -116,6 +116,17 @@ namespace NullSpace.Rooms
             ApplyMembrane(socketId, view);
         }
 
+        /// <summary>
+        /// Reset Puzzle: connections and discovery back to <paramref name="snapshot"/>; forced-solid hatches released.
+        /// </summary>
+        public void RestoreSnapshot(RoomGraph.Snapshot snapshot)
+        {
+            Graph.Restore(snapshot);
+            foreach (SocketView view in m_Sockets.Values) view.ForcedSolid = false;
+            RefreshMembranes();
+            PlayerRoom = player != null ? FindRoomContaining(player.transform.position) : null;
+        }
+
         public bool IsMembraneSolid(string socketId) =>
             m_Sockets.TryGetValue(socketId, out SocketView v) && v.MembraneCollider != null && v.MembraneCollider.activeSelf;
 

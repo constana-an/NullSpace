@@ -45,6 +45,12 @@ namespace NullSpace.Player
         /// <summary>Raised when the player touches ground after being airborne, with the impact speed (m/s, along -up).</summary>
         public event Action<float> Landed;
 
+        /// <summary>
+        /// Raised when a step-up moved the body farther forward than this step's own motion, with that extra (world).
+        /// The view layer eases it out so climbing a step does not look like a forward jump.
+        /// </summary>
+        public event Action<Vector3> SteppedUp;
+
         public Vector3 Velocity { get; private set; }
         public bool IsGrounded { get; private set; }
         public Vector3 GroundNormal { get; private set; }
@@ -287,10 +293,21 @@ namespace NullSpace.Player
             float remaining = horizontal.magnitude;
             if (tuning.stepHeight <= 0f || remaining < 1e-5f) return false;
             Vector3 direction = horizontal / remaining;
-            // The rounded bottom meets the ledge corner off to the side; advance far enough that the corner ends up
-            // under the capsule, otherwise it would "land" lower than it started. Costs a small forward pop.
-            float forward = Mathf.Max(remaining, Capsule.radius * 0.5f);
 
+            // The rounded bottom meets the ledge corner off to the side; advance far enough that the corner ends up
+            // under the capsule, otherwise it would "land" lower than it started (or hang on the corner at high frame
+            // rates). That costs a forward pop of up to radius/2; SteppedUp reports it so the view can hide it.
+            float forward = Mathf.Max(remaining, Capsule.radius * 0.5f);
+            if (!TryStepUpBy(position, direction, forward, up, out result)) return false;
+            float extra = Vector3.Dot(Vector3.ProjectOnPlane(result - position, up), direction) - remaining;
+            if (extra > 1e-4f) SteppedUp?.Invoke(direction * extra);
+            return true;
+        }
+
+        /// <summary>Up by the step height, <paramref name="forward"/> along the move, then down onto a walkable top.</summary>
+        bool TryStepUpBy(Vector3 position, Vector3 direction, float forward, Vector3 up, out Vector3 result)
+        {
+            result = position;
             float rise = tuning.stepHeight;
             if (CastCapsule(position, up, rise, out RaycastHit ceilingHit))
                 rise = Mathf.Max(0f, ceilingHit.distance - tuning.skinWidth);

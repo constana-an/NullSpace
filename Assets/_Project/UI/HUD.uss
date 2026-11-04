@@ -135,7 +135,7 @@
     opacity: 0;
 }
 
-/* Scanner (Tab / CONNECT): monospaced-looking list on the right. */
+/* Scanner (Tab / CONNECT): table on the right. */
 .layer--right {
     align-items: flex-end;
     justify-content: center;
@@ -143,7 +143,7 @@
 }
 
 .scanner {
-    min-width: 420px;
+    min-width: 500px;
     padding: 12px 16px;
     border-radius: 3px;
     border-left-width: 3px;
@@ -156,9 +156,155 @@
     visibility: visible;
 }
 
+/* Scanner: a table of fixed-width cells, so columns line up without a monospaced font. */
 .scanner-body {
+    flex-direction: column;
+}
+
+.scanner-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 22px;
+}
+
+.scanner-row--gap {
+    min-height: 10px;
+}
+
+.scanner-cell {
     color: rgb(245, 240, 231);
     font-size: 16px;
-    white-space: normal;
-    -unity-text-align: upper-left;
+    padding: 0;
+    margin: 0;
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.scanner-cell--title {
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+
+.scanner-cell--section {
+    margin-top: 2px;
+    color: rgb(233, 160, 142);
+    -unity-font-style: bold;
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+.scanner-cell--note {
+    color: rgb(233, 160, 142);
+    font-size: 14px;
+}
+
+.scanner-cell--red {
+    color: rgb(227, 78, 91);
+    -unity-font-style: bold;
+}
+
+.scanner-cell--selected {
+    color: rgb(227, 78, 91);
+    -unity-font-style: bold;
+}
+
+.scanner-col-marker { width: 18px; }
+.scanner-col-id { width: 64px; }
+.scanner-col-kind { width: 64px; }
+.scanner-col-class { width: 190px; }
+.scanner-col-link { width: 104px; }
+.scanner-col-link-a { width: 64px; }
+.scanner-col-link-arrow { width: 40px; -unity-text-align: middle-center; }
+
+/* First-minutes hints (move / scan). */
+.tutorial-hint {
+    margin-bottom: 12px;
+    padding: 6px 14px;
+    border-radius: 3px;
+    border-left-width: 3px;
+    border-left-color: rgb(245, 240, 231);
+    background-color: rgba(32, 36, 58, 0.7);
+    color: rgb(245, 240, 231);
+    font-size: 17px;
+    letter-spacing: 1px;
+    visibility: hidden;
+}
+
+.tutorial-hint--visible {
+    visibility: visible;
+}
+
+/* Pause menu and completion screen: drawn above the fade. */
+.menu-layer {
+    display: none;
+    background-color: rgba(12, 13, 22, 0.55);
+}
+
+.menu-layer--visible {
+    display: flex;
+}
+
+.menu {
+    min-width: 360px;
+    padding: 28px 36px;
+    border-radius: 3px;
+    border-left-width: 3px;
+    border-left-color: rgb(233, 160, 142);
+    background-color: rgba(32, 36, 58, 0.95);
+    align-items: stretch;
+}
+
+.menu--complete {
+    border-left-color: rgb(227, 78, 91);
+    min-width: 460px;
+}
+
+.menu-title {
+    color: rgb(245, 240, 231);
+    font-size: 30px;
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+    -unity-text-align: middle-center;
+    margin-bottom: 18px;
+}
+
+.menu-title--complete {
+    font-size: 36px;
+}
+
+.menu-stats {
+    color: rgb(233, 160, 142);
+    font-size: 17px;
+    -unity-text-align: middle-center;
+    margin-bottom: 18px;
+}
+
+.menu-button {
+    margin: 5px 0;
+    padding: 10px 16px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgb(245, 240, 231);
+    color: rgb(32, 36, 58);
+    font-size: 18px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+}
+
+.menu-button:hover {
+    background-color: rgb(233, 160, 142);
+}
+
+.menu-button:active {
+    background-color: rgb(227, 78, 91);
+    color: rgb(245, 240, 231);
+}
+
+.menu-keys {
+    margin-top: 14px;
+    color: rgb(245, 240, 231);
+    font-size: 14px;
+    opacity: 0.75;
+    -unity-text-align: middle-center;
 }

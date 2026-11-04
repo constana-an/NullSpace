@@ -433,3 +433,4 @@ MonoBehaviour:
   rotation: {fileID: 0}
   connect: {fileID: 0}
   traversal: {fileID: 0}
+  puzzle: {fileID: 0}

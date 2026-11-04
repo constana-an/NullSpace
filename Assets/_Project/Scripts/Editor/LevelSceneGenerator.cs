@@ -40,6 +40,9 @@ namespace NullSpace.EditorTools
         public const string PlayerSpawnName = "PlayerSpawn";
         public const string RotationControllerName = "RoomRotation";
         public const string PreviewLineShader = "NullSpace/SHD_PreviewLine";
+        public const string GlassShader = "NullSpace/SHD_Glass";
+        public const string PuzzleDirectorName = "PuzzleDirector";
+        public const string SignsRootName = "Signs";
 
         [MenuItem("NULL SPACE/Generate All Level Scenes")]
         public static void GenerateAllMenu()
@@ -114,6 +117,13 @@ namespace NullSpace.EditorTools
             {
                 GameObject roomGo = GreyboxRoomBuilder.Build(room, shared.Materials, levelRoot, eyeHeight, connected);
                 if (room.ceiling) AddRoomLight(roomGo.transform, room);
+                if (level.HasGoal && level.goal.roomId == room.roomId) BuildGoal(level.goal, room, roomGo.transform);
+            }
+
+            if (level.signs.Count > 0)
+            {
+                var signsRoot = new GameObject(SignsRootName).transform;
+                foreach (SignLayout sign in level.signs) BuildSign(sign, signsRoot);
             }
 
             var interactablesRoot = new GameObject(InteractablesRootName).transform;
@@ -143,6 +153,7 @@ namespace NullSpace.EditorTools
             document.visualTreeAsset = shared.HudUxml;
             hud.AddComponent<HUDController>();
             hud.AddComponent<ScannerView>();
+            hud.AddComponent<GameMenuView>();
 
             var lightGo = new GameObject("Directional Light");
             lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
@@ -178,6 +189,86 @@ namespace NullSpace.EditorTools
             var connect = new GameObject("Connect").AddComponent<ConnectController>();
             connect.Graph = graph;
             connect.FeedbackAudio = feedback;
+
+            new GameObject("GazeDiscovery").AddComponent<SocketGazeDiscovery>().Graph = graph;
+
+            // Every level gets Reset Puzzle; completion only when the level has a goal.
+            var puzzle = new GameObject(PuzzleDirectorName).AddComponent<PuzzleDirector>();
+            puzzle.Graph = graph;
+            puzzle.Player = player;
+            puzzle.FeedbackAudio = feedback;
+        }
+
+        /// <summary>
+        /// v1.1 §4.3 Goal_C: the EXIT floor pad (Unlit, glowing), its trigger box and the warm "skylight" above it.
+        /// Lives under the room's InteractionPoints, so it belongs to the shell like any fixture.
+        /// </summary>
+        static void BuildGoal(GoalLayout goal, RoomLayout room, Transform roomRoot)
+        {
+            Transform parent = roomRoot.Find(GreyboxRoomBuilder.InteractionPointsName);
+            var go = new GameObject($"{goal.id}_{room.roomId.Replace("Room_", "")}");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = goal.center;
+            var zone = go.AddComponent<GoalZone>();
+            zone.GoalId = go.name;
+            zone.Size = goal.size;
+
+            var pad = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            UnityEngine.Object.DestroyImmediate(pad.GetComponent<Collider>()); // paint on the floor, not a step
+            pad.name = "ExitPad";
+            pad.transform.SetParent(go.transform, false);
+            pad.transform.localPosition = Vector3.up * 0.004f;
+            pad.transform.localScale = new Vector3(goal.size.x, 0.006f, goal.size.z);
+            pad.GetComponent<Renderer>().sharedMaterial =
+                GetOrCreateUnlitMaterial("MAT_Greybox_ExitPad", Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.55f));
+            pad.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+            var label = new GameObject("ExitLabel");
+            label.transform.SetParent(go.transform, false);
+            label.transform.localPosition = Vector3.up * 0.012f;
+            // Lying on the pad, upright for someone coming from the east looking west (you enter C through C_01 on its
+            // east wall, facing west).
+            label.transform.localRotation = Quaternion.Euler(90f, -90f, 0f);
+            AddText(label, "EXIT", 0.5f, NullSpacePalette.Navy);
+
+            var skylight = new GameObject("Skylight");
+            skylight.transform.SetParent(go.transform, false);
+            skylight.transform.localPosition = Vector3.up * (room.size.y - 0.05f);
+            skylight.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var light = skylight.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.color = NullSpacePalette.Peach;
+            light.intensity = 6f;
+            light.range = room.size.y * 2.5f;
+            light.spotAngle = 70f;
+            light.innerSpotAngle = 35f;
+            light.shadows = LightShadows.None;
+        }
+
+        static void BuildSign(SignLayout sign, Transform parent)
+        {
+            var go = new GameObject($"Sign_{sign.text.Replace(' ', '_')}");
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(sign.position, Quaternion.Euler(0f, sign.yawDegrees, 0f));
+            AddText(go, sign.text, sign.letterHeight, NullSpacePalette.Navy);
+        }
+
+        /// <summary>
+        /// Greybox lettering: a legacy TextMesh (3D, not uGUI) with the built-in font. Readable from local −Z, i.e. by
+        /// a viewer looking along the object's +Z.
+        /// </summary>
+        static void AddText(GameObject go, string text, float letterHeight, Color color)
+        {
+            var mesh = go.AddComponent<TextMesh>();
+            mesh.text = text;
+            mesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            mesh.fontSize = 64;
+            mesh.characterSize = letterHeight / 6.4f; // ~ 1 unit per 10 font-size points
+            mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.alignment = TextAlignment.Center;
+            mesh.color = color;
+            go.GetComponent<MeshRenderer>().sharedMaterial = mesh.font.material;
+            go.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
         /// <summary>ROTATE verb for this scene: controller, preview lines and the placeholder rumble.</summary>
@@ -193,12 +284,15 @@ namespace NullSpace.EditorTools
             controller.RotationAudio = go.AddComponent<RoomRotationAudio>();
         }
 
-        static Material GetOrCreatePreviewLineMaterial()
+        static Material GetOrCreatePreviewLineMaterial() => GetOrCreateShaderMaterial("MAT_Preview_Line", PreviewLineShader);
+
+        /// <summary>A material on one of our hand-written shaders, keeping any values tweaked on the asset.</summary>
+        static Material GetOrCreateShaderMaterial(string name, string shaderName)
         {
-            string path = $"{MaterialsFolder}/MAT_Preview_Line.mat";
+            string path = $"{MaterialsFolder}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            Shader shader = Shader.Find(PreviewLineShader);
-            if (shader == null) throw new InvalidOperationException($"Shader '{PreviewLineShader}' not found.");
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null) throw new InvalidOperationException($"Shader '{shaderName}' not found.");
             if (mat == null)
             {
                 mat = new Material(shader);
@@ -295,6 +389,7 @@ namespace NullSpace.EditorTools
                 BandLine = GetOrCreateMaterial("MAT_Greybox_Navy", NullSpacePalette.Navy),
                 AxisDisc = GetOrCreateMaterial("MAT_Greybox_SignalRed", NullSpacePalette.SignalRed),
                 Lamp = GetOrCreateUnlitMaterial("MAT_Greybox_Lamp", NullSpacePalette.Ivory),
+                Glass = GetOrCreateShaderMaterial("MAT_Greybox_Glass", GlassShader),
             };
         }
 

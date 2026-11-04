@@ -46,7 +46,12 @@ namespace NullSpace.EditorTools
                 Debug.Log($"[BuildScript] {summary.result}: {summary.outputPath} " +
                           $"({summary.totalSize / (1024f * 1024f):F1} MB, {summary.totalTime.TotalSeconds:F0}s, " +
                           $"{summary.totalErrors} errors, {summary.totalWarnings} warnings)");
-                exitCode = summary.result == BuildResult.Succeeded ? 0 : 1;
+                // A "Succeeded" build with errors in the report is not usable: a dirty Library once produced
+                // thousands of TypeDB errors and a corrupt level0 that crashed on launch (CLAUDE.md, known pitfalls).
+                exitCode = summary.result == BuildResult.Succeeded && summary.totalErrors == 0 ? 0 : 1;
+                if (summary.result == BuildResult.Succeeded && summary.totalErrors > 0)
+                    Debug.LogError($"[BuildScript] Build reported {summary.totalErrors} errors; treating it as failed. " +
+                                   "If they are 'TypeDB ... already registered', reimport the Library.");
             }
             catch (Exception e)
             {

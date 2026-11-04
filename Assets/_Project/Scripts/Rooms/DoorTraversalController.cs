@@ -77,6 +77,20 @@ namespace NullSpace.Rooms
             FadeAlpha = 0f;
         }
 
+        /// <summary>
+        /// Reset Puzzle: forget arming and the last position (the player is about to be teleported). A transition
+        /// in progress is finished first so the player is never left in Stasis.
+        /// </summary>
+        public void ResetState()
+        {
+            if (State == TraversalState.Transitioning && !m_Applied) Apply();
+            State = TraversalState.Idle;
+            FadeAlpha = 0f;
+            m_Duration = 0f;
+            Arming.Clear();
+            m_HasLast = false;
+        }
+
         void Update()
         {
             if (player == null || graph == null || graph.Graph == null) return;

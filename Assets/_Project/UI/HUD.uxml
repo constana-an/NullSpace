@@ -16,12 +16,31 @@
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="rotate-layer" class="layer layer--bottom" picking-mode="Ignore">
+        <ui:Label name="tutorial-hint" class="tutorial-hint" picking-mode="Ignore" />
         <ui:Label name="rotate-hint" class="rotate-hint" picking-mode="Ignore" />
     </ui:VisualElement>
     <ui:VisualElement name="scanner-layer" class="layer layer--right" picking-mode="Ignore">
         <ui:VisualElement name="scanner" class="scanner" picking-mode="Ignore">
-            <ui:Label name="scanner-body" class="scanner-body" picking-mode="Ignore" />
+            <ui:VisualElement name="scanner-body" class="scanner-body" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />
+    <ui:VisualElement name="pause-layer" class="layer menu-layer" picking-mode="Ignore">
+        <ui:VisualElement class="menu" picking-mode="Ignore">
+            <ui:Label class="menu-title" text="PAUSED" picking-mode="Ignore" />
+            <ui:Button name="pause-resume" class="menu-button" text="RESUME" />
+            <ui:Button name="pause-reset" class="menu-button" text="RESET PUZZLE" />
+            <ui:Button name="pause-quit" class="menu-button" text="QUIT" />
+            <ui:Label name="pause-keys" class="menu-keys" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="complete-layer" class="layer menu-layer" picking-mode="Ignore">
+        <ui:VisualElement class="menu menu--complete" picking-mode="Ignore">
+            <ui:Label class="menu-title menu-title--complete" text="PROTOTYPE COMPLETE" picking-mode="Ignore" />
+            <ui:Label name="complete-stats" class="menu-stats" picking-mode="Ignore" />
+            <ui:Button name="complete-replay" class="menu-button" text="PLAY AGAIN" />
+            <ui:Button name="complete-quit" class="menu-button" text="QUIT" />
+            <ui:Label name="complete-keys" class="menu-keys" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
 </ui:UXML>

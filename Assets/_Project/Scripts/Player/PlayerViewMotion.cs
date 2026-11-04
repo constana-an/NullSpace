@@ -6,7 +6,8 @@ namespace NullSpace.Player
     /// <summary>
     /// Makes the first-person view feel carried by a walking body instead of a sliding camera:
     /// stride bob (footfall dip, sway over the planted foot, matching roll), strafe roll, a take-off crouch,
-    /// a spring landing dip with a slight nod, and smoothing of the step-up/step-down pop.
+    /// a spring landing dip with a slight nod, and smoothing of the step-up/step-down pop (both the rise and the small
+    /// forward push the motor needs to get over a ledge corner).
     ///
     /// Lives on "ViewRoot" between the body and the pitch pivot, so every offset is in body space and therefore
     /// follows any gravity up. It only moves the camera: collision, the interaction ray's aim (camera centre) and
@@ -48,6 +49,7 @@ namespace NullSpace.Player
         float m_StrafeRoll;
         float m_SmoothedHeight, m_HeightVelocity;
         Vector3 m_LastUp;
+        Vector3 m_StepLag; // world: how far the eye trails the body after a step-up's forward push
         bool m_HasHeight;
         bool m_WasGrounded;
 
@@ -57,12 +59,20 @@ namespace NullSpace.Player
         {
             motor.Jumped += OnJumped;
             motor.Landed += OnLanded;
+            motor.SteppedUp += OnSteppedUp;
         }
 
         void OnDisable()
         {
             motor.Jumped -= OnJumped;
             motor.Landed -= OnLanded;
+            motor.SteppedUp -= OnSteppedUp;
+        }
+
+        // The eye stays where it was and catches up over stepSmoothTime, like the step height.
+        void OnSteppedUp(Vector3 extra)
+        {
+            if (tuning.stepSmoothTime > 0f) m_StepLag -= extra;
         }
 
         void OnJumped() => Kick(tuning.jumpTakeoffDip);
@@ -112,9 +122,12 @@ namespace NullSpace.Player
             }
 
             float stepOffset = SmoothStepHeight(body.position, up, dt);
+            if (!motor.IsGrounded) m_StepLag = Vector3.zero;
+            m_StepLag *= tuning.stepSmoothTime > 0f ? Mathf.Exp(-dt / tuning.stepSmoothTime) : 0f;
+            Vector3 lag = body.InverseTransformDirection(m_StepLag);
 
             float scale = tuning.viewBobScale;
-            Offset = new Vector3(stride.x * scale, (stride.y + m_Dip) * scale + stepOffset, 0f);
+            Offset = new Vector3(stride.x * scale, (stride.y + m_Dip) * scale + stepOffset, 0f) + lag;
             Roll = (stride.z + m_StrafeRoll) * scale;
             float nod = -m_Dip * tuning.landingPitchPerMetre * scale;
 

@@ -1,14 +1,18 @@
 using System.Linq;
 using NullSpace.Core;
 using NullSpace.Player;
+using NullSpace.Puzzles;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace NullSpace.UI
 {
     /// <summary>Exploration HUD (GDD 5.3 / C-16): centre crosshair and a "[key] VERB" prompt for the current target;
-    /// ROTATE mode hint, rejection toasts (icon + text) and the reduced-motion fade (GDD v1.1 §1.5).
+    /// ROTATE mode hint, rejection toasts (icon + text) and the reduced-motion fade (GDD v1.1 §1.5); first-minutes hints
+    /// (move, then scan once a door has been spotted through a window, v1.1 §4.7 steps 1–2) and the reset / completion
+    /// fades.
     /// Key labels come from the active input binding (GDD v1.1 amendments B7: never hard-code keys in UI).
     /// Text is ASCII until the CJK font is in.</summary>
     [RequireComponent(typeof(UIDocument))]
@@ -19,16 +23,27 @@ namespace NullSpace.UI
         const string ToastInfoClass = "toast--info";
         const string HintVisibleClass = "rotate-hint--visible";
         const float ToastSeconds = 2.2f;
+        const string TutorialVisibleClass = "tutorial-hint--visible";
+        const float MoveHintDistance = 1.5f;
+        const float ScanHintSeconds = 12f;
 
         [SerializeField] InteractionController interaction;
         [SerializeField] PlayerInputController input;
         [SerializeField] RoomRotationController rotation;
         [SerializeField] ConnectController connect;
         [SerializeField] DoorTraversalController traversal;
+        [SerializeField] PuzzleDirector puzzle;
+        [SerializeField] SocketGazeDiscovery discovery;
 
-        Label m_Prompt, m_Hint, m_ToastText;
+        Label m_Prompt, m_Hint, m_ToastText, m_Tutorial;
         VisualElement m_Toast, m_Fade;
         float m_ToastUntil;
+        bool m_MoveHintDone;
+        Vector3 m_StartPosition;
+        float m_ScanHintUntil;
+
+        /// <summary>Current first-minutes hint, empty when hidden (for tests).</summary>
+        public string TutorialText { get; private set; } = "";
 
         /// <summary>Current toast text, empty when hidden (for tests).</summary>
         public string ToastText => Time.time < m_ToastUntil && m_ToastText != null ? m_ToastText.text : "";
@@ -41,6 +56,7 @@ namespace NullSpace.UI
             m_Toast = root.Q("toast");
             m_ToastText = root.Q<Label>("toast-text");
             m_Fade = root.Q("fade");
+            m_Tutorial = root.Q<Label>("tutorial-hint");
             ComfortSettings.RotationComfortChanged += OnComfortChanged;
         }
 
@@ -53,7 +69,13 @@ namespace NullSpace.UI
                 connect.Rejected -= OnConnectRejected;
                 connect.Connected -= OnConnected;
             }
-            if (traversal != null) traversal.Blocked -= OnBlocked;
+            if (traversal != null)
+            {
+                traversal.Blocked -= OnBlocked;
+                traversal.Traversed -= OnTraversed;
+            }
+            if (discovery != null) discovery.Discovered -= OnSpotted;
+            if (input != null) input.ScanToggled -= OnScan;
         }
 
         void Start()
@@ -69,7 +91,19 @@ namespace NullSpace.UI
                 connect.Connected += OnConnected;
             }
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
-            if (traversal != null) traversal.Blocked += OnBlocked;
+            if (traversal != null)
+            {
+                traversal.Blocked += OnBlocked;
+                traversal.Traversed += OnTraversed;
+            }
+            if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
+            if (discovery == null) discovery = FindAnyObjectByType<SocketGazeDiscovery>();
+            if (discovery != null) discovery.Discovered += OnSpotted;
+            if (input != null)
+            {
+                input.ScanToggled += OnScan;
+                m_StartPosition = input.transform.position;
+            }
         }
 
         void Update()
@@ -112,8 +146,43 @@ namespace NullSpace.UI
 
             if (m_Toast != null) m_Toast.EnableInClassList(ToastVisibleClass, Time.time < m_ToastUntil);
             if (m_Fade != null)
-                m_Fade.style.opacity = Mathf.Max(rotation != null ? rotation.FadeAlpha : 0f, traversal != null ? traversal.FadeAlpha : 0f);
+                m_Fade.style.opacity = Mathf.Max(rotation != null ? rotation.FadeAlpha : 0f,
+                    Mathf.Max(traversal != null ? traversal.FadeAlpha : 0f, puzzle != null ? puzzle.FadeAlpha : 0f));
+            UpdateTutorial(mode);
         }
+
+        void UpdateTutorial(RotateMode mode)
+        {
+            if (input == null) return;
+            if (!m_MoveHintDone && (input.transform.position - m_StartPosition).sqrMagnitude > MoveHintDistance * MoveHintDistance)
+                m_MoveHintDone = true;
+
+            bool busy = mode != RotateMode.Idle || (connect != null && connect.Mode != ConnectMode.Idle)
+                        || (puzzle != null && puzzle.BlocksInput);
+            string text = "";
+            if (!busy && Time.time < m_ScanHintUntil)
+                text = $"DOOR SPOTTED   [{Key("Scan")}] SCAN";
+            else if (!busy && !m_MoveHintDone)
+            {
+                string look = input.ActiveScheme == PlayerInputController.GamepadScheme ? Key("Look") : "MOUSE";
+                text = $"[{Key("Move")}] MOVE   [{look}] LOOK";
+            }
+            TutorialText = text;
+            if (m_Tutorial == null) return;
+            m_Tutorial.EnableInClassList(TutorialVisibleClass, text.Length > 0);
+            if (text.Length > 0) m_Tutorial.text = text;
+        }
+
+        void OnSpotted(string socketId)
+        {
+            ShowToast($"DISCOVERED {RoomGraphManager.ShortName(socketId)}", info: true);
+            m_ScanHintUntil = Time.time + ScanHintSeconds;
+        }
+
+        void OnScan() => m_ScanHintUntil = 0f;
+
+        // The scan hint belongs to the window it was spotted from.
+        void OnTraversed(string source, string target, TraversalResult result) => m_ScanHintUntil = 0f;
 
         string Key(string action) => input != null ? input.BindingLabel(action) : "?";
 

@@ -11,11 +11,15 @@ namespace NullSpace.Rooms
         /// <summary>Request refused: short low buzz.</summary>
         Reject,
         /// <summary>Passing through a door, under the fade.</summary>
-        Traverse
+        Traverse,
+        /// <summary>Puzzle solved: a slow rising major arpeggio.</summary>
+        Complete,
+        /// <summary>Reset Puzzle: a short falling pair.</summary>
+        Reset
     }
 
     /// <summary>
-    /// Placeholder CONNECT / traversal sounds synthesised at startup (GDD 5.4 until recordings exist). Same idea as
+    /// Placeholder CONNECT / traversal / puzzle sounds synthesised at startup (GDD 5.4 until recordings exist). Same idea as
     /// PlayerFootstepAudio and RoomRotationAudio: no audio assets, replace the clips later, keep the calls.
     /// </summary>
     [RequireComponent(typeof(AudioSource))]
@@ -43,6 +47,8 @@ namespace NullSpace.Rooms
                 Tones("Cue_Connect", 0.75f, new[] { 523f, 784f }, 0.28f, 0.35f),
                 Tones("Cue_Reject", 0.22f, new[] { 110f, 116f }, 0.1f, 0f),
                 Whoosh("Cue_Traverse", 0.35f),
+                Tones("Cue_Complete", 2.6f, new[] { 392f, 523f, 659f, 784f }, 0.9f, 0.22f),
+                Tones("Cue_Reset", 0.45f, new[] { 659f, 440f }, 0.12f, 0.12f),
             };
         }
 

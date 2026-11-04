@@ -1,4 +1,5 @@
 using NullSpace.Core;
+using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
 using UnityEngine;
@@ -10,6 +11,8 @@ namespace NullSpace.Player
     /// Reads the "Player" (and, in editor/dev builds, "Debug") action maps and forwards intents to the player
     /// components and the ROTATE verb (RoomRotationController). Never touches the room graph or geometry (GDD 7.4).
     /// While ROTATE is previewing or turning, movement, jump and interact are frozen; looking always works (§1.5).
+    /// Esc (when no mode is open) toggles the pause menu; Reset Puzzle goes to the PuzzleDirector. While the puzzle is
+    /// resetting or complete, or the game is paused, only Pause and Reset Puzzle are read.
     /// Works on a private copy of the actions asset so tests and multiple players never share enable state.
     /// </summary>
     [DefaultExecutionOrder(-100)]
@@ -28,6 +31,7 @@ namespace NullSpace.Player
         [SerializeField] RoomRotationController rotation;
         [SerializeField] ConnectController connect;
         [SerializeField] DoorTraversalController traversal;
+        [SerializeField] PuzzleDirector puzzle;
 
         public InputActionAsset Actions { get => actions; set => actions = value; }
         public PlayerMotor Motor { get => motor; set => motor = value; }
@@ -38,6 +42,7 @@ namespace NullSpace.Player
         public RoomRotationController Rotation { get => rotation; set => rotation = value; }
         public ConnectController Connect { get => connect; set => connect = value; }
         public DoorTraversalController Traversal { get => traversal; set => traversal = value; }
+        public PuzzleDirector Puzzle { get => puzzle; set => puzzle = value; }
 
         /// <summary>Scan (Tab) pressed: the scanner view toggles itself.</summary>
         public event System.Action ScanToggled;
@@ -80,7 +85,7 @@ namespace NullSpace.Player
 
         InputActionAsset m_Runtime;
         InputAction m_Move, m_Look, m_Jump, m_Interact, m_Confirm, m_Pause, m_CycleGravity, m_Respawn;
-        InputAction m_RotateMode, m_RotateExecute, m_RotateCycle, m_Cancel, m_CycleComfort, m_Scan, m_ConnectMode;
+        InputAction m_RotateMode, m_RotateExecute, m_RotateCycle, m_Cancel, m_CycleComfort, m_Scan, m_ConnectMode, m_ResetPuzzle;
         float m_LastCycleTime = float.NegativeInfinity;
         float m_LastStrafe;
 
@@ -101,6 +106,7 @@ namespace NullSpace.Player
             m_CycleComfort = player.FindAction("CycleComfort", true);
             m_Scan = player.FindAction("Scan", true);
             m_ConnectMode = player.FindAction("ConnectMode", true);
+            m_ResetPuzzle = player.FindAction("ResetPuzzle", true);
 
             InputActionMap debug = m_Runtime.FindActionMap("Debug");
             m_CycleGravity = debug?.FindAction("CycleGravity");
@@ -111,13 +117,24 @@ namespace NullSpace.Player
         {
             m_Runtime.FindActionMap("Player").Enable();
             if (Debug.isDebugBuild) m_Runtime.FindActionMap("Debug")?.Enable();
-            SetLookCaptured(true);
+            SetLookCaptured(!GamePause.IsPaused);
+            GamePause.Changed += OnPauseChanged;
         }
 
         void OnDisable()
         {
+            GamePause.Changed -= OnPauseChanged;
             m_Runtime.Disable();
             SetLookCaptured(false);
+        }
+
+        void OnPauseChanged(bool paused) => SetLookCaptured(!paused && (puzzle == null || !puzzle.IsComplete));
+
+        void OnPuzzleStateChanged(PuzzleState state)
+        {
+            // The completion screen has buttons: free the mouse. Back to play: capture it again.
+            if (state == PuzzleState.Complete) SetLookCaptured(false);
+            else if (state == PuzzleState.Playing && !GamePause.IsPaused) SetLookCaptured(true);
         }
 
         void Start()
@@ -125,11 +142,45 @@ namespace NullSpace.Player
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
+            if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
+            if (puzzle != null) puzzle.StateChanged += OnPuzzleStateChanged;
         }
 
         void OnDestroy()
         {
+            if (puzzle != null) puzzle.StateChanged -= OnPuzzleStateChanged;
             if (m_Runtime != null) Destroy(m_Runtime);
+        }
+
+        /// <summary>
+        /// Pause menu, completion screen and Reset Puzzle. Returns true when gameplay input is suspended this frame.
+        /// </summary>
+        bool UpdateMeta(bool modeOpen)
+        {
+            bool resetPressed = m_ResetPuzzle.WasPressedThisFrame();
+            if (GamePause.IsPaused)
+            {
+                if (m_Pause.WasPressedThisFrame()) GamePause.Resume();
+                else if (resetPressed && puzzle != null)
+                {
+                    GamePause.Resume();
+                    puzzle.RequestReset();
+                }
+                return true;
+            }
+            if (resetPressed && puzzle != null) puzzle.RequestReset();
+            if (puzzle != null && puzzle.BlocksInput)
+            {
+                // Completion screen: Jump also means "play again" (no mouse needed).
+                if (puzzle.IsComplete && m_Jump.WasPressedThisFrame()) puzzle.RequestReset();
+                return true;
+            }
+            if (!modeOpen && m_Pause.WasPressedThisFrame())
+            {
+                GamePause.Pause();
+                return true;
+            }
+            return false;
         }
 
         // GDD 7.10 states, by priority: Transitioning (frozen) > Rotate preview/rotating > Connect select > Idle.
@@ -141,6 +192,13 @@ namespace NullSpace.Player
             bool previewing = mode == RotateMode.Preview;
             bool connecting = connectMode != ConnectMode.Idle;
             bool backPressed = m_Pause.WasPressedThisFrame() || m_Cancel.WasPressedThisFrame();
+
+            if (UpdateMeta(previewing || connecting || mode == RotateMode.Rotating || transitioning))
+            {
+                motor.MoveInput = Vector2.zero;
+                m_LastStrafe = 0f;
+                return;
+            }
 
             // In a mode, Esc backs out of it instead of releasing the mouse.
             if (previewing && (backPressed || m_RotateMode.WasPressedThisFrame()))
@@ -154,7 +212,6 @@ namespace NullSpace.Player
                 else connect.Back();
                 connecting = connect.Mode != ConnectMode.Idle;
             }
-            else if (m_Pause.WasPressedThisFrame()) SetLookCaptured(false);
             else if (!LookCaptured && m_Confirm.WasPressedThisFrame()) SetLookCaptured(true);
 
             TrackScheme(m_Move);

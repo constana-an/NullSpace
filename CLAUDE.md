@@ -74,6 +74,8 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - 层级（GDD 7.5）：`RoomRoot/{Geometry, Collision, DoorSockets/Socket_*, GravityFrame, RotationPivot, InteractionPoints}`。Geometry 只有渲染器，Collision 只有简化 BoxCollider（GDD 8.2）。Socket 的 forward 指向房间外。
 - 纯几何计算在 `GreyboxRoomSolver`（无 GameObject，可单测）；实例化在 `GreyboxRoomBuilder`。
 - JSON 还支持 `"ceiling": true`（封顶，重力可变时必需，生成器会加一盏房间点光源）和关卡级 `interactables`（目前只有 `DebugToggle`）。
+- 房间级 `windows: [{wall, offset, elevation, width, height}]`（v1.1 Q7）：墙上开口 + Navy 框 + 玻璃（手写 `SHD_Glass`；碰撞体挂 `WindowGlass`，挡人不挡视线）。可旋转房间禁止开窗（§1.3.4），与门重叠会报错。
+- 关卡级 `goal: {roomId, center, size}`（center = 房间局部的底面中心，房间不可旋转）→ `InteractionPoints/Goal_<房间>`：`GoalZone` + 发光 EXIT 垫 + Peach 天窗聚光灯。关卡级 `signs`（TextMesh 灰盒标牌）。
 - 房间级 `gravity`（CellGravity，世界系，缺省 (0,−1,0)）和 `rotation: { allowedAxes: ["X"], initialQuarterTurns, safetyMargin }`（`allowedAxes` 非空 = 可旋转；校验 §1.3：只一根轴、轴 ⟂ 重力、立方体、必须封顶）。
 - 门 `wall` 可取 `Ceiling` / `Floor`（舱口，每块板最多一个）：`offset` 沿 +X、`offsetZ` 沿 +Z、`up` 用墙名给门的"上"（如 `"South"` = −Z）。门还有 `kind`（`Fixed` 缺省，Navy 框 / `Reconfigurable`，Signal Red 框）、`type`（SocketType，缺省 `Standard`）、`enabled`、`discovered`。关卡级 `connections: [{a, b}]` 是初始连接。
 - 每个 Socket 都有一层膜 `Membrane_<socketId>`（Geometry 里的渲染器 + Collision 里的碰撞体），状态由 RoomGraph 决定：已连接 = 亮色 Unlit 膜、无碰撞（穿过它就是穿门）；未连接 = 灰色实心。舱口框是四边环形，厚度与板齐平（内外都不凸出，保证立方体旋转后外包围盒不变，有测试）。
@@ -83,7 +85,7 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 
 - 层级（由 `PlayerRigBuilder` 代码生成 → `PF_Player.prefab`）：`Player`（CapsuleCollider、kinematic Rigidbody、PlayerGravity、PlayerMotor、PlayerRespawn、PlayerFootstepAudio、InteractionController、PlayerInputController）/ `ViewRoot`（眼高，PlayerViewMotion）/ `PlayerCamera`（Camera、AudioListener、PlayerCamera：俯仰）。
 - **"走路而不是平移"的手感层**：`PlayerViewMotion` 只动镜头，在身体空间里叠加步伐起伏（落脚最低）、左右摆、跟随横滚、侧移横滚、起跳下蹲、落地弹簧下沉加点头（随冲击速度）、上下台阶平滑。步频按行走距离推进（`stepLength`），并发出 `Footstep` 事件；`PlayerFootstepAudio` 用它播放程序合成的脚步声和落地声（占位，以后换录音）。`viewBobScale` = 0 关闭全部晃动（GDD 6.2 舒适性）。碰撞、交互射线方向和运动状态都不受影响。
-- `PlayerMotor` 事件：`Jumped`、`Landed(impactSpeed)`。
+- `PlayerMotor` 事件：`Jumped`、`Landed(impactSpeed)`、`SteppedUp(extraForward)`（上台阶时超出本步的前推，镜头层吃掉它）。
 - **Player 的 transform 原点 = 胶囊中心**，胶囊轴 = `transform.up`；`FeetPosition` 换算脚底。改重力时绕中心转身，不会把头甩进墙里。
 - `PlayerGravity` 只存方向（总是吸附到 6 个轴向），`PlayerMotor` 每步把身体 up 以 `upAlignSpeed` 转向它。所有移动、地面检测、跳跃都相对当前 up，不准写死 `Vector3.up`。
 - 运动：skin 收缩胶囊做 CapsuleCast 滑动碰撞 + 穿透修正 + 地面吸附 + 上台阶（≤ `stepHeight` 0.3 m，按接触点高度判定）；静止时离表面半个 skin（0.01 m）。碰撞查询靠引用跳过自身碰撞体，**不依赖 Layer**。
@@ -92,9 +94,9 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - 默认手感参数取 v1.1 §4.1 原型基准：走 4.0 m/s、重力 9.81、终端 20 m/s、跳跃顶点 1.1 m（可登 ≤ 1.0 m 的台面，有测试）、台阶 0.3 m。关卡尺寸按这些值设计。加速 20 / 减速 26 m/s²（约 0.2 s 起步、0.15 s 停下，避免"瞬间滑动"）。
 - 交互：相机中心射线，最近的非 trigger 碰撞体挡住射线；目标实现 `NullSpace.Core.IInteractable`（`Verb` 目前用 ASCII，等 CJK 字体就绪后再改）。
 - 输入：`PlayerInputController` 用 actions 资产的运行时副本；Debug 动作表只在 `Debug.isDebugBuild` 时启用。手柄绑定已预留（v1.1 B7，不是发布要求）；**UI 文案不写死按键**，用 `PlayerInputController.InteractLabel` 这类按当前设备方案取的绑定显示名。
-- 试玩按键：WASD 移动、鼠标视角、Space 跳、E 交互、Esc 释放鼠标（左键点击 Game 视图重新捕获）；手柄：左摇杆 / 右摇杆 / A 跳 / X 交互。
+- 试玩按键：WASD 移动、鼠标视角、Space 跳、E 交互、Esc 暂停菜单（继续 / Reset Puzzle / 退出，`GamePause` 让 timeScale = 0）、Backspace = Reset Puzzle；手柄：左摇杆 / 右摇杆 / A 跳 / X 交互 / Start 暂停 / L3 重置。
 - ROTATE：Q 进入/退出预览，滚轮或 A/D 切换 ±90°，R 或左键确认，Esc 或右键取消；T 循环舒适档（平滑/快速/减少运动）。手柄：LB / 十字键左右 / RB / B，十字键上 = 舒适档。
-- CONNECT：C 进入，准星对准红框门按 R / 左键 / E 选源，滚轮或 A/D 选目标，再按 R 连接；Esc / 右键退一步，再按 C 退出。Tab 开关扫描器。手柄：Y / 十字键左右 / RB / B，Select = 扫描器。调试：G 循环 6 个重力方向（只是调试工具，v1.1 B4 不把改重力做成玩家动词）、Backspace 回出生点。
+- CONNECT：C 进入，准星对准红框门按 R / 左键 / E 选源，滚轮或 A/D 选目标，再按 R 连接；Esc / 右键退一步，再按 C 退出。Tab 开关扫描器。手柄：Y / 十字键左右 / RB / B，Select = 扫描器。调试：G 循环 6 个重力方向（只是调试工具，v1.1 B4 不把改重力做成玩家动词）、F8 回出生点。
 - 手感参数全部在 `SO_Player_Default`（`PlayerTuning`）。Play 模式下改 ScriptableObject 会保留，这是调手感的主要方式。
 
 ## ROTATE（Sprint 2，v1.1 §1 方案 B）
@@ -166,6 +168,8 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 
 - **Library 损坏**：首次打开新工程时，若在导入未稳定时触发 `script recompile`，曾出现 URP / Core.Runtime 程序集从编译列表消失（`Shader.Find("Universal Render Pipeline/Lit")` 返回 null，ShaderGraph 报 `UniversalMetadata`）。修复：关闭 Editor → `rm -rf Library` → 批处理重新导入。
 - 批处理日志里的 `[Licensing::Client] Error: HandshakeResponse` 是无害噪声（另一个通道已成功）。
+- **构建"Succeeded"但 `totalErrors` 上万**（全是 `TypeDB: Class '…' was already registered`）：`Library` 缓存脏了，产出的 `level0` 损坏，构建版本一启动就崩溃（Player.log：`level0 is corrupted … Position out of bounds`）。清 `Library/Bee` 没用，要整个 Library 重新导入。`BuildScript` 现在把 `totalErrors > 0` 当失败；每次构建后都要实际启动（`-autoplay`）看 Player.log。
+- 重新导入 Library 时，**第一次批处理先跑生成器**（`GenerateAllBatch`），不要第一次就跑 `unity build` 或 `unity test`：Sprint 4 第一次直接用 build 导入，之后的 test 出现 URP / ShaderGraph 编辑器程序集丢失（`UnityEditor.Graphing` 找不到），和上面那条 Library 损坏是同一类问题。
 - `unity test` / `unity build` / `unity run` 会启动独立 Editor 进程，同一工程的 Editor 必须先关闭。
 - `capture game_view` 只能截 Editor；独立构建的窗口截图需要系统"屏幕录制"权限，目前通过 Player.log 验证。
 - `unity projects create` 会默认加入 Cinemachine 等包；本项目已移除 cinemachine / visualscripting / collab-proxy / multiplayer.center。
@@ -183,12 +187,22 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - 每次提交信息说明改动目的；已知问题记录为 Issue，不用临时 workaround 掩盖。
 - GDD 范围边界（11.1）：不做 FOLD、实时 Portal 渲染、战斗、NPC 等。
 
+## 原型关卡与谜题（Sprint 4，v1.1 §4）
+
+- `Prototype_01.json`：A 6×4×12（出生 (0,0,−4.5)，东窗）、B 8 m 立方体（z = 20，轴 X，B_01 南墙固定、B_02 天花板红框 offsetZ 2.75）、C 8×4×8（x = 9，西窗、东墙 C_01、EXIT 垫）。初始连接 A_01↔B_01。Build Settings 按字母序，构建默认打开它。
+- **PuzzleDirector**（场景 `PuzzleDirector`，每个关卡都有）：只验证目标状态（脚在 `GoalZone` 内即完成，不管操作顺序，GDD 3.7）。Reset Puzzle = 所有壳 `ResetPose()` + `RoomGraphManager.RestoreSnapshot`（关卡开始时 Start 里拍的快照：连接 + 已发现）+ 穿门状态清空 + 出生点，0.2 s 淡出/淡入，旋转或穿门进行中会等它结束。完成：提示音 → 1.5 s 淡黑 → `GameMenuView` 显示 PROTOTYPE COMPLETE（用时 / 旋转 / 连接数，再玩 = Reset）。日志行 `[PuzzleDirector] PuzzleComplete ...` 供试玩统计。
+- **注视发现** `SocketGazeDiscovery`：别的房间的门在准星下 0.3 s，且视线**穿过窗玻璃**、没有其他遮挡 → 已发现（隔着打开的门洞不算）。HUD 提示：开局"移动/视角"，看到门后"[Tab] SCAN"。
+- 扫描器是固定列宽的 UI Toolkit 表格（`scanner-col-*`），`ScannerView.Text` 保留纯文本供测试。
+- **构建自动通关** `-autoplay`（`PrototypeAutoplay`）：在构建里按 §4.7 主解驱动游戏组件走完全程并 Reset，Player.log 写 `[Autoplay] PASS/FAIL`，退出码 0/1。
+- 试玩包：`Documentation/Playtest/Playtest_Kit_v0.1.md`；验收：`Documentation/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（无远端，Issue 记在这里）。
+
 ## 当前状态
 
 - Sprint 0 完成：工程骨架、JSON → 灰盒房间生成器、macOS 构建。
 - Sprint 1 完成：自研 Kinematic PlayerMotor（6 轴 Up、上台阶）、PlayerCamera、Input System 映射（含预留手柄）、交互射线 + UI Toolkit HUD、步伐与跳跃手感层（PlayerViewMotion + 程序脚步声）、Sandbox 扩为 Room_A + Room_B，门改为 2.2 m 正方形。试玩反馈后：步伐晃动调低约 25%，鼠标 0.11°/count、摇杆 240°/s。
 - Sprint 2 完成：ROTATE 方案 B（数据、事务、Stasis、预览、1.2 s 动画、机械声占位、三档舒适性），`Sandbox_Rotation_01`。用户试玩反馈：效果不错。
 - Sprint 3 完成：RoomGraph + 替换语义 CONNECT、DoorTraversalSolver（§2.5 每种组合都有测试）、淡出淡入穿门、扫描器、CONNECT 声音和门框闪烁占位，`Sandbox_Connect_01`（A 枢纽、B 可旋转立方体、C、D 竖井房）。测试：84 个 EditMode + 34 个 PlayMode 全绿。
-- 待用户试玩：修订案 §7 假设 3（6 m/s 穿门上限、20 m/s 终端速度在竖井里的手感）、4（正方形门洞的辨识度），以及 CONNECT 流程是否顺手。
-- 已知：上台阶仍有约 0.18 m 的前向跳变；可移动物体还没有；"已发现"只靠进入房间（注视 0.3 s 发现、窗户未做）；扫描器是纯文本，字体非等宽，列不齐；没有 Reset Puzzle 按键（Graph 已有 Snapshot/Restore）。
-- 下一步：原型关卡 `Prototype_01`（§4：窗户、Goal 触发区、Reset Puzzle）。
+- Sprint 4 完成（首个原型验收）：`Prototype_01`（窗户、注视发现、PuzzleDirector、Goal、Reset Puzzle + 暂停菜单、完成画面）、机器人玩家 PlayMode 测试（主解、180° 替代解、§4.8 陷阱 1–4，每条都验证可恢复 + Reset）、扫描器表格化、上台阶前向跳变在镜头层消除（物理仍推进 0.175 m，`PlayerMotor.SteppedUp` → `PlayerViewMotion` 平滑追上）、`-autoplay` 构建验收。测试：EditMode + PlayMode 全绿（数字见验收文档）。
+- 待用户试玩：按试玩包找 3–5 人；修订案 §7 假设 1–5。
+- 已知：见 `Documentation/Issues.md`（B_02 offsetZ 2.75 而非 2.9、无结尾外部段、Windows 未实测等）。
+- 下一步：根据试玩结果调整，然后 Demo 关卡 01–03。

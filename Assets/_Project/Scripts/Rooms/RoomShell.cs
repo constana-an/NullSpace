@@ -37,6 +37,7 @@ namespace NullSpace.Rooms
         [SerializeField] RotationAxis axis;
         [SerializeField] float safetyMargin = RoomRotationMath.DefaultSafetyMargin;
         [SerializeField] int quarterTurns;
+        [SerializeField] int initialQuarterTurns;
         [SerializeField] Transform collisionRoot;
         [SerializeField] List<DoorOpening> doors = new List<DoorOpening>();
 
@@ -89,7 +90,28 @@ namespace NullSpace.Rooms
             collisionRoot = collision;
             doors = openings;
 
-            quarterTurns = rotatable ? RoomRotationMath.WrapQuarterTurns(layout.rotation.initialQuarterTurns) : 0;
+            initialQuarterTurns = rotatable ? RoomRotationMath.WrapQuarterTurns(layout.rotation.initialQuarterTurns) : 0;
+            PlaceAtQuarterTurns(initialQuarterTurns);
+        }
+
+        /// <summary>The pose the level starts in (Reset Puzzle returns here).</summary>
+        public int InitialQuarterTurns => initialQuarterTurns;
+
+        /// <summary>
+        /// Reset Puzzle (GDD 7.11): snaps the shell straight back to its initial pose, no animation, and syncs physics.
+        /// Refused while a rotation transaction is open.
+        /// </summary>
+        public bool ResetPose()
+        {
+            if (ActiveTransaction != null && ActiveTransaction.IsOpen) return false;
+            PlaceAtQuarterTurns(initialQuarterTurns);
+            Physics.SyncTransforms();
+            return true;
+        }
+
+        void PlaceAtQuarterTurns(int turns)
+        {
+            quarterTurns = RoomRotationMath.WrapQuarterTurns(turns);
             Quaternion rotation = Quaternion.identity;
             for (int i = 0; i < quarterTurns; i++)
                 rotation = RoomRotationMath.QuarterTurn(axis, +1) * rotation;

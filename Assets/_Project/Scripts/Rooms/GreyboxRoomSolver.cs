@@ -13,6 +13,10 @@ namespace NullSpace.Rooms
         DoorFrame,
         /// <summary>Frame of a Fixed socket (Navy).</summary>
         DoorFrameFixed,
+        /// <summary>Navy frame around a window (v1.1 Q7).</summary>
+        WindowFrame,
+        /// <summary>Window pane: solid for the player, see-through for the eye (and for gaze discovery).</summary>
+        Glass,
         /// <summary>
         /// Film in every opening, toggled at runtime from the RoomGraph (§2.3): sealed = solid grey; connected =
         /// Peach, no collision, crossing it is the traversal trigger.
@@ -84,6 +88,7 @@ namespace NullSpace.Rooms
         /// <summary>Eye height used to size the painted safety band (GDD v1.1 §4.1).</summary>
         public const float DefaultBandEyeHeight = 1.65f;
         const float MembraneThickness = 0.05f;
+        const float GlassThickness = 0.03f;
         const float PaintThickness = 0.006f;
         const float PaintLift = 0.002f;
         const float BandLineWidth = 0.06f;
@@ -405,13 +410,18 @@ namespace NullSpace.Rooms
             float h = room.size.y;
             Vector3 wallCenter = normal * normalDistance;
 
-            // Openings along the tangent, sorted, each with its top height.
-            var openings = new List<(float min, float max, float top, DoorLayout door)>();
+            // Openings along the tangent, sorted, each with its bottom (door: floor, window: below the sill) and top.
+            var openings = new List<(float min, float max, float bottom, float top, DoorLayout door, WindowLayout window)>();
             foreach (var door in room.doors)
             {
                 if (door.Side != side) continue; // hatches never match a wall side
                 float half = door.width * 0.5f + door.frameThickness;
-                openings.Add((door.offset - half, door.offset + half, door.height + door.frameThickness, door));
+                openings.Add((door.offset - half, door.offset + half, 0f, door.height + door.frameThickness, door, null));
+            }
+            foreach (var window in room.windows)
+            {
+                if (window.Side != side) continue;
+                openings.Add((window.Min, window.Max, window.Bottom, window.Top, null, window));
             }
             openings.Sort((a, b) => a.min.CompareTo(b.min));
 
@@ -421,11 +431,39 @@ namespace NullSpace.Rooms
             foreach (var o in openings)
             {
                 AddSegment(boxes, $"{prefix}_{segment++:00}", wallCenter, tangent, normal, cursor, o.min, 0f, h, t);
+                AddSegment(boxes, $"{prefix}_{segment++:00}_Sill", wallCenter, tangent, normal, o.min, o.max, 0f, o.bottom, t);
                 AddSegment(boxes, $"{prefix}_{segment++:00}_Lintel", wallCenter, tangent, normal, o.min, o.max, o.top, h, t);
-                AddDoorFrame(boxes, o.door, wallCenter, tangent, normal, t);
+                if (o.door != null) AddDoorFrame(boxes, o.door, wallCenter, tangent, normal, t);
+                else AddWindow(boxes, o.window, side, wallCenter, tangent, normal, t);
                 cursor = o.max;
             }
             AddSegment(boxes, $"{prefix}_{segment:00}", wallCenter, tangent, normal, cursor, length * 0.5f, 0f, h, t);
+        }
+
+        /// <summary>Navy frame (slightly deeper than the wall, like door frames) and a thin pane in the wall's centre plane.</summary>
+        static void AddWindow(List<BoxSpec> boxes, WindowLayout window, WallSide side, Vector3 wallCenter, Vector3 tangent,
+            Vector3 normal, float wallThickness)
+        {
+            float f = window.frameThickness;
+            float depth = wallThickness + 0.1f;
+            float w = window.width, hgt = window.height;
+            float midUp = window.elevation + hgt * 0.5f;
+            string prefix = $"Window_{side}_{window.offset:0.##}";
+            Vector3 Center(float along, float up) => wallCenter + tangent * along + Vector3.up * up;
+
+            if (f > 0f)
+            {
+                boxes.Add(new BoxSpec($"{prefix}_FrameL", GreyboxPart.WindowFrame,
+                    Center(window.offset - w * 0.5f - f * 0.5f, midUp), AxisSize(tangent, normal, f, hgt + 2f * f, depth)));
+                boxes.Add(new BoxSpec($"{prefix}_FrameR", GreyboxPart.WindowFrame,
+                    Center(window.offset + w * 0.5f + f * 0.5f, midUp), AxisSize(tangent, normal, f, hgt + 2f * f, depth)));
+                boxes.Add(new BoxSpec($"{prefix}_FrameBottom", GreyboxPart.WindowFrame,
+                    Center(window.offset, window.elevation - f * 0.5f), AxisSize(tangent, normal, w, f, depth)));
+                boxes.Add(new BoxSpec($"{prefix}_FrameTop", GreyboxPart.WindowFrame,
+                    Center(window.offset, window.elevation + hgt + f * 0.5f), AxisSize(tangent, normal, w, f, depth)));
+            }
+            boxes.Add(new BoxSpec($"{prefix}_Glass", GreyboxPart.Glass, Center(window.offset, midUp),
+                AxisSize(tangent, normal, w, hgt, GlassThickness)));
         }
 
         static void AddSegment(List<BoxSpec> boxes, string name, Vector3 wallCenter, Vector3 tangent, Vector3 normal,
