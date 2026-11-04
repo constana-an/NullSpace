@@ -4,6 +4,8 @@
 
 v1.1 已拍板（2026-11-03）：**Q1 = B** ROTATE 时世界与重力不动，房间壳绕玩家转；**Q2 = b** 玩家支持 6 轴 Up，但内容只在 06 结尾用侧向重力；**Q3** 门洞统一 2.2 m 正方形；**Q4** CONNECT 为替换语义。Q5–Q7 按默认推进。
 
+v0.2 已拍板（2026-11-04，见 `GDD_v1.1_amendments.md` §8、`Documentation/GDD/Levels_v0.2.md` §0.3）：WALL 出口速度上限 **8 m/s**（原 6）；空中转向只加速不刹车；箱子沿房间轴向推；03 瞭望间版、05 空中重连版、06 加箱子供电；美术与关卡**两个会话并行**（先做 S5 风格接口）。
+
 **工程位置**：`~/Dev/NullSpace`（2026-11-04 从 iCloud 同步的 `~/Documents/Claude/Projects/Null Space` 迁出，见 Issues #14）。**不要把工程放回任何 iCloud / Dropbox 等同步目录**；出现 `X 2.asset` 这类文件名就是同步冲突副本，要删。
 
 **分工**：所有开发由 AI 完成；用户负责指挥、试玩、做决策。需要登录账号、接受许可协议、或做取舍时，停下来问用户。
@@ -23,6 +25,8 @@ v1.1 已拍板（2026-11-03）：**Q1 = B** ROTATE 时世界与重力不动，�
 | 关卡 | **数据驱动**：房间、Socket、连接写在 JSON（`Assets/_Project/Data/Levels/`）或 ScriptableObject，由编辑器脚本生成场景；**不手改 .unity / .prefab** |
 | 平台 | macOS 优先（Universal：Intel + Apple Silicon）；Windows 构建模块已装，需在 Windows 机器实测 |
 | 版本控制 | Git + Git LFS（规则见 `.gitattributes`） |
+| UI 语言 | Vertical Slice 起**中英双语**（Unity Localization + CJK 字体，设置里切换） |
+| 声音素材 | **CC0** 素材库为主（来源、作者、许可记录到 `Documentation/ThirdPartyLicenses/`；**下载前先列清单请用户确认**），程序合成作为缺省回退 |
 
 ## 目录约定（GDD 8.1 + 补充）
 
@@ -205,6 +209,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - Sprint 2 完成：ROTATE 方案 B（数据、事务、Stasis、预览、1.2 s 动画、机械声占位、三档舒适性），`Sandbox_Rotation_01`。用户试玩反馈：效果不错。
 - Sprint 3 完成：RoomGraph + 替换语义 CONNECT、DoorTraversalSolver（§2.5 每种组合都有测试）、淡出淡入穿门、扫描器、CONNECT 声音和门框闪烁占位，`Sandbox_Connect_01`（A 枢纽、B 可旋转立方体、C、D 竖井房）。测试：84 个 EditMode + 34 个 PlayMode 全绿。
 - Sprint 4 完成（首个原型验收）：`Prototype_01`（窗户、注视发现、PuzzleDirector、Goal、Reset Puzzle + 暂停菜单、完成画面）、机器人玩家 PlayMode 测试（主解、180° 替代解、§4.8 陷阱 1–4，每条都验证可恢复 + Reset）、扫描器表格化、上台阶前向跳变在镜头层消除（物理仍推进 0.175 m，`PlayerMotor.SteppedUp` → `PlayerViewMotion` 平滑追上）、`-autoplay` 构建验收。测试：EditMode + PlayMode 全绿（数字见验收文档）。
-- 待用户试玩：按试玩包找 3–5 人；修订案 §7 假设 1–5。
+- 原型 v0.1 试玩通过；唯一明确反馈"美术太粗糙"。结果与修订案 §7 假设结论：`Documentation/Playtest/Playtest_Results_v0.1.md`（多数为"暂定通过"，假设 3 未验证）。
 - 已知：见 `Documentation/Issues.md`（B_02 offsetZ 2.75 而非 2.9、无结尾外部段、Windows 未实测等）。
-- 下一步：根据试玩结果调整，然后 Demo 关卡 01–03。
+- Vertical Slice v0.2 规划完成：六关纸面设计 `Documentation/GDD/Levels_v0.2.md`（系统能力编号 SYS-xx），计划 `Documentation/VerticalSlice_v0.2_Plan.md`（Sprint 5–12、并行方案、文件归属、美术"风格达标"标准）。
+- 下一步：**Sprint 5 风格接口**（生成器拆成 Gameplay / Presentation 两层、生成物不入库），然后 S6A 美术风格验证与 S6B 关卡流程 + 01–03 并行。
