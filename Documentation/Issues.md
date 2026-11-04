@@ -1,6 +1,6 @@
 # 已知问题（Issue 列表）
 
-仓库没有远端，Issue 暂时记在这里（GDD 9.4：已知问题要记录，不用临时 workaround 掩盖）。有了 GitHub 远端后逐条迁移。
+Issue 记在这里（GDD 9.4：已知问题要记录，不用临时 workaround 掩盖）。远端是私有仓库 `constana-an/NullSpace`（2026-11-04 起）；是否迁到 GitHub Issues 待定。
 
 | # | 状态 | 模块 | 问题 | 原因 / 备注 |
 |---|---|---|---|---|
@@ -17,4 +17,4 @@
 | 11 | 待观察 | Reset | Reset Puzzle 单击 Backspace 立即生效，没有确认 | GDD 3.7 要求"快速、可预测"；试玩时观察是否有人误触 |
 | 12 | 仅测试环境 | 测试 | `InputTestFixture` 里同一帧先 `Release(W)` 再 `Press(另一个键)`，W 会被当成仍按下 | 测试夹具按未处理的设备状态构造事件；真实设备不受影响。测试里松键后先等一会再按别的键 |
 | 13 | 说明 | 构建验收 | `-autoplay` 驱动的是游戏组件（移动意图、视角、CONNECT/ROTATE 控制器），不经过键鼠设备 | 设备输入链路由 PlayMode 测试（InputTestFixture 模拟键盘）覆盖；真人键鼠试玩由试玩包覆盖 |
-| 14 | **需要决策** | 工程位置 | 工程放在 iCloud 同步的 `~/Documents` 里，iCloud 会给频繁改写的文件生成 "名字 2" 冲突副本 | Sprint 4 构建损坏的根因：旧 `Library` 里有 264 个这类副本（如 `ScriptAssemblies/Unity.TextMeshPro 2.pdb`），导致程序集被重复登记（TypeDB 一万多条）和 `level0` 损坏。工程里还有：`Assets/_Project/ScriptableObjects/SO_Player_Default 2.asset`（Sprint 3 以前就已提交；是旧手感数值的副本，GUID 不同，无引用）、`ProjectSettings/* 2.asset`、`UserSettings/Layouts/* N.dwlt`、`Builds/macOS/NullSpace 2.app`。建议把工程移出 iCloud 同步目录（例如 `~/Dev/NullSpace`），再清理这些副本 |
+| 14 | 已解决（2026-11-04） | 工程位置 | 工程放在 iCloud 同步的 `~/Documents` 里，iCloud 会给频繁改写的文件生成 "名字 2" 冲突副本 | Sprint 4 构建损坏的根因：旧 `Library` 里有 264 个这类副本（如 `ScriptAssemblies/Unity.TextMeshPro 2.pdb`），导致程序集被重复登记（TypeDB 一万多条）和 `level0` 损坏。工程里还有：`Assets/_Project/ScriptableObjects/SO_Player_Default 2.asset`（Sprint 3 以前就已提交；是旧手感数值的副本，GUID 不同，无引用）、`ProjectSettings/* 2.asset`、`UserSettings/Layouts/* N.dwlt`、`Builds/macOS/NullSpace 2.app`。建议把工程移出 iCloud 同步目录（例如 `~/Dev/NullSpace`），再清理这些副本。**处理**：已迁到 `~/Dev/NullSpace`（复制时排除 Library、Builds 和所有 `* N.*` 副本），删除已提交的 `SO_Player_Default 2.asset`（确认无引用），全新导入 Library 后测试和构建重新验证 |
