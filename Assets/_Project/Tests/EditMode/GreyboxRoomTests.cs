@@ -48,7 +48,9 @@ namespace NullSpace.Tests.EditMode
                 Assert.IsTrue(boxes.Any(b => b.Part == GreyboxPart.Wall && b.Name.StartsWith($"Wall_{side}")), side);
             // North wall is split around the door: left, lintel, right.
             Assert.AreEqual(3, boxes.Count(b => b.Name.StartsWith("Wall_North")));
-            Assert.AreEqual(3, boxes.Count(b => b.Part == GreyboxPart.DoorFrame));
+            // Socket_A_01 is Fixed: Navy frame.
+            Assert.AreEqual(3, boxes.Count(b => b.Part == GreyboxPart.DoorFrameFixed));
+            Assert.AreEqual(1, boxes.Count(b => b.Part == GreyboxPart.Membrane), "every socket has a film");
         }
 
         [Test]
@@ -56,7 +58,9 @@ namespace NullSpace.Tests.EditMode
         {
             var room = SandboxRoom();
             var door = room.doors[0];
-            var solid = GreyboxRoomSolver.SolveBoxes(room).Where(b => b.Part != GreyboxPart.Floor).ToList();
+            // The membrane is toggled by the RoomGraph at runtime; the structure itself must leave the doorway open.
+            var solid = GreyboxRoomSolver.SolveBoxes(room)
+                .Where(b => b.Part != GreyboxPart.Floor && b.Part != GreyboxPart.Membrane).ToList();
             float northZ = room.size.z * 0.5f + room.wallThickness * 0.5f;
 
             // A point in the middle of the doorway intersects nothing.

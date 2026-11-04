@@ -9,7 +9,11 @@ namespace NullSpace.Rooms
         public Material Floor;
         public Material Wall;
         public Material DoorFrame;
+        public Material DoorFrameFixed;
+        /// <summary>Sealed socket film (grey, solid).</summary>
         public Material Membrane;
+        /// <summary>Connected socket film (Peach, walk-through trigger).</summary>
+        public Material MembraneOpen;
         /// <summary>Ivory safety band paint and the lamp.</summary>
         public Material Band;
         /// <summary>Navy band lines.</summary>
@@ -25,6 +29,7 @@ namespace NullSpace.Rooms
                 case GreyboxPart.Floor: return Floor;
                 case GreyboxPart.Ceiling: return Wall;
                 case GreyboxPart.DoorFrame: return DoorFrame;
+                case GreyboxPart.DoorFrameFixed: return DoorFrameFixed;
                 case GreyboxPart.Membrane: return Membrane;
                 case GreyboxPart.SafetyBand: return Band;
                 case GreyboxPart.Lamp: return Lamp;
@@ -57,9 +62,12 @@ namespace NullSpace.Rooms
         static Mesh s_CubeMesh;
         static Mesh s_CylinderMesh;
 
+        public const string MembranePrefix = "Membrane_";
+
         /// <param name="bandEyeHeight">Eye height the painted safety band is sized for (player tuning).</param>
+        /// <param name="connectedSockets">Sockets that start connected (open film); every other socket starts sealed.</param>
         public static GameObject Build(RoomLayout room, GreyboxMaterials materials, Transform parent = null,
-            float bandEyeHeight = GreyboxRoomSolver.DefaultBandEyeHeight)
+            float bandEyeHeight = GreyboxRoomSolver.DefaultBandEyeHeight, ICollection<string> connectedSockets = null)
         {
             var boxes = GreyboxRoomSolver.SolveBoxes(room, bandEyeHeight);
             var sockets = GreyboxRoomSolver.SolveSockets(room);
@@ -87,7 +95,9 @@ namespace NullSpace.Rooms
                 visual.transform.localScale = box.Size;
                 visual.AddComponent<MeshFilter>().sharedMesh = box.Part == GreyboxPart.AxisDisc ? GetCylinderMesh() : GetCubeMesh();
                 var renderer = visual.AddComponent<MeshRenderer>();
-                Material mat = materials.For(box.Part);
+                bool openMembrane = box.Part == GreyboxPart.Membrane && connectedSockets != null
+                                    && connectedSockets.Contains(box.Name.Substring(MembranePrefix.Length));
+                Material mat = openMembrane ? materials.MembraneOpen : materials.For(box.Part);
                 if (mat != null) renderer.sharedMaterial = mat;
 
                 if (!box.HasCollider) continue;
@@ -95,6 +105,7 @@ namespace NullSpace.Rooms
                 col.transform.SetParent(collision, false);
                 col.transform.localPosition = box.Center;
                 col.AddComponent<BoxCollider>().size = box.Size;
+                if (openMembrane) col.SetActive(false);
             }
 
             var openings = new List<DoorOpening>();

@@ -40,6 +40,9 @@
       ]
     }
   ],
+  "connections": [
+    { "a": "Socket_A_01", "b": "Socket_B_01" }
+  ],
   "interactables": [
     {
       "id": "DebugToggle_01",

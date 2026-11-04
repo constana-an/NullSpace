@@ -1,0 +1,62 @@
+{
+  "levelId": "Sandbox_Connect_01",
+  "playerSpawn": {
+    "position": { "x": 0.0, "y": 0.0, "z": -1.5 },
+    "yawDegrees": 0.0
+  },
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 8.0, "y": 4.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_A_01", "wall": "North", "offset": 0.0, "kind": "Reconfigurable" },
+        { "socketId": "Socket_A_02", "wall": "East", "offset": 0.0, "kind": "Reconfigurable" },
+        { "socketId": "Socket_A_03", "wall": "West", "offset": 0.0, "kind": "Fixed" }
+      ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": { "x": 0.0, "y": 0.0, "z": 24.0 },
+      "size": { "x": 8.0, "y": 8.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "rotation": { "allowedAxes": [ "X" ], "initialQuarterTurns": 0, "safetyMargin": 0.4 },
+      "doors": [
+        { "socketId": "Socket_B_01", "wall": "South", "offset": 0.0, "kind": "Fixed" },
+        { "socketId": "Socket_B_02", "wall": "Ceiling", "offset": 0.0, "offsetZ": 2.75, "up": "South", "kind": "Reconfigurable" }
+      ]
+    },
+    {
+      "roomId": "Room_C",
+      "position": { "x": 24.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 8.0, "y": 4.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_C_01", "wall": "West", "offset": 0.0, "kind": "Reconfigurable" },
+        { "socketId": "Socket_C_02", "wall": "North", "offset": 0.0, "kind": "Reconfigurable" }
+      ]
+    },
+    {
+      "roomId": "Room_D",
+      "position": { "x": -24.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 6.0, "y": 6.0, "z": 6.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_D_01", "wall": "Floor", "offset": 0.0, "offsetZ": 0.0, "up": "North", "kind": "Reconfigurable" },
+        { "socketId": "Socket_D_02", "wall": "Ceiling", "offset": 0.0, "offsetZ": 0.0, "up": "North", "kind": "Reconfigurable" },
+        { "socketId": "Socket_D_03", "wall": "East", "offset": 0.0, "kind": "Reconfigurable" }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_A_03", "b": "Socket_B_01" },
+    { "a": "Socket_A_01", "b": "Socket_C_01" },
+    { "a": "Socket_A_02", "b": "Socket_D_02" }
+  ],
+  "interactables": []
+}

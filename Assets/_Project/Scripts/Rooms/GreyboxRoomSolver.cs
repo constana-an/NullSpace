@@ -9,8 +9,14 @@ namespace NullSpace.Rooms
         Floor,
         Ceiling,
         Wall,
+        /// <summary>Frame of a Reconfigurable socket (Signal Red).</summary>
         DoorFrame,
-        /// <summary>Sealed (unconnected) socket: solid grey membrane in the opening (§2.3).</summary>
+        /// <summary>Frame of a Fixed socket (Navy).</summary>
+        DoorFrameFixed,
+        /// <summary>
+        /// Film in every opening, toggled at runtime from the RoomGraph (§2.3): sealed = solid grey; connected =
+        /// Peach, no collision, crossing it is the traversal trigger.
+        /// </summary>
         Membrane,
         /// <summary>Rotation safety band paint on the four faces around the axis (§1.5.2). Decor: no collider.</summary>
         SafetyBand,
@@ -100,7 +106,7 @@ namespace NullSpace.Rooms
             foreach (var door in room.doors)
             {
                 if (door.IsHatch) AddHatchFrame(room, door, boxes);
-                if (door.@sealed) AddMembrane(room, door, boxes);
+                AddMembrane(room, door, boxes);
             }
 
             if (room.IsRotatable) AddRotationMarkings(room, bandEyeHeight, boxes);
@@ -215,15 +221,18 @@ namespace NullSpace.Rooms
             Vector2 half = HatchHalfOpening(door);
             string prefix = $"DoorFrame_{door.socketId}";
 
-            boxes.Add(new BoxSpec($"{prefix}_South", GreyboxPart.DoorFrame,
+            boxes.Add(new BoxSpec($"{prefix}_South", FramePart(door),
                 new Vector3(c.x, y, c.z - half.y - f * 0.5f), new Vector3(2f * (half.x + f), depth, f)));
-            boxes.Add(new BoxSpec($"{prefix}_North", GreyboxPart.DoorFrame,
+            boxes.Add(new BoxSpec($"{prefix}_North", FramePart(door),
                 new Vector3(c.x, y, c.z + half.y + f * 0.5f), new Vector3(2f * (half.x + f), depth, f)));
-            boxes.Add(new BoxSpec($"{prefix}_West", GreyboxPart.DoorFrame,
+            boxes.Add(new BoxSpec($"{prefix}_West", FramePart(door),
                 new Vector3(c.x - half.x - f * 0.5f, y, c.z), new Vector3(f, depth, 2f * half.y)));
-            boxes.Add(new BoxSpec($"{prefix}_East", GreyboxPart.DoorFrame,
+            boxes.Add(new BoxSpec($"{prefix}_East", FramePart(door),
                 new Vector3(c.x + half.x + f * 0.5f, y, c.z), new Vector3(f, depth, 2f * half.y)));
         }
+
+        static GreyboxPart FramePart(DoorLayout door) =>
+            door.IsReconfigurable ? GreyboxPart.DoorFrame : GreyboxPart.DoorFrameFixed;
 
         static void AddMembrane(RoomLayout room, DoorLayout door, List<BoxSpec> boxes)
         {
@@ -444,11 +453,11 @@ namespace NullSpace.Rooms
 
             Vector3 Center(float along, float up) => wallCenter + tangent * along + Vector3.up * up;
 
-            boxes.Add(new BoxSpec($"{prefix}_JambL", GreyboxPart.DoorFrame,
+            boxes.Add(new BoxSpec($"{prefix}_JambL", FramePart(door),
                 Center(door.offset - halfClear - f * 0.5f, jambHeight * 0.5f), AxisSize(tangent, normal, f, jambHeight, depth)));
-            boxes.Add(new BoxSpec($"{prefix}_JambR", GreyboxPart.DoorFrame,
+            boxes.Add(new BoxSpec($"{prefix}_JambR", FramePart(door),
                 Center(door.offset + halfClear + f * 0.5f, jambHeight * 0.5f), AxisSize(tangent, normal, f, jambHeight, depth)));
-            boxes.Add(new BoxSpec($"{prefix}_Head", GreyboxPart.DoorFrame,
+            boxes.Add(new BoxSpec($"{prefix}_Head", FramePart(door),
                 Center(door.offset, door.height + f * 0.5f), AxisSize(tangent, normal, door.width, f, depth)));
         }
 

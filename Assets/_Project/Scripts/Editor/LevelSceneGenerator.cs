@@ -109,9 +109,10 @@ namespace NullSpace.EditorTools
         {
             var levelRoot = new GameObject(LevelRootName).transform;
             float eyeHeight = shared.PlayerPrefab.GetComponent<PlayerMotor>().Tuning.eyeHeight;
+            var connected = new HashSet<string>(level.connections.SelectMany(c => new[] { c.a, c.b }));
             foreach (var room in level.rooms)
             {
-                GameObject roomGo = GreyboxRoomBuilder.Build(room, shared.Materials, levelRoot, eyeHeight);
+                GameObject roomGo = GreyboxRoomBuilder.Build(room, shared.Materials, levelRoot, eyeHeight, connected);
                 if (room.ceiling) AddRoomLight(roomGo.transform, room);
             }
 
@@ -261,6 +262,8 @@ namespace NullSpace.EditorTools
                 Floor = GetOrCreateMaterial("MAT_Greybox_Salmon", NullSpacePalette.Salmon),
                 Wall = GetOrCreateMaterial("MAT_Greybox_Ivory", NullSpacePalette.Ivory),
                 DoorFrame = GetOrCreateMaterial("MAT_Greybox_SignalRed", NullSpacePalette.SignalRed),
+                DoorFrameFixed = GetOrCreateMaterial("MAT_Greybox_Navy", NullSpacePalette.Navy),
+                MembraneOpen = GetOrCreateMaterial("MAT_Greybox_MembraneOpen", NullSpacePalette.Peach, NullSpacePalette.Peach * 0.6f),
                 Membrane = GetOrCreateMaterial("MAT_Greybox_Membrane", NullSpacePalette.Membrane),
                 Band = GetOrCreateMaterial("MAT_Greybox_Ivory", NullSpacePalette.Ivory),
                 BandLine = GetOrCreateMaterial("MAT_Greybox_Navy", NullSpacePalette.Navy),

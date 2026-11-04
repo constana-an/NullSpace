@@ -27,7 +27,7 @@
           "width": 2.2,
           "height": 2.2,
           "frameThickness": 0.15,
-          "sealed": true
+          "kind": "Reconfigurable"
         }
       ]
     }

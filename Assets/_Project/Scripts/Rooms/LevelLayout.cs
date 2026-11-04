@@ -15,6 +15,8 @@ namespace NullSpace.Rooms
         public SpawnPoint playerSpawn = new SpawnPoint();
         public List<RoomLayout> rooms = new List<RoomLayout>();
         public List<InteractableLayout> interactables = new List<InteractableLayout>();
+        /// <summary>Initial DoorConnections (GDD 7.6). Sockets not listed start sealed.</summary>
+        public List<ConnectionLayout> connections = new List<ConnectionLayout>();
 
         public static LevelLayout FromJson(string json)
         {
@@ -47,6 +49,18 @@ namespace NullSpace.Rooms
                 }
             }
 
+            connections ??= new List<ConnectionLayout>();
+            var connected = new HashSet<string>();
+            foreach (var c in connections)
+            {
+                if (!socketIds.Contains(c.a) || !socketIds.Contains(c.b))
+                    throw new FormatException($"Connection {c.a} <-> {c.b} names an unknown socket.");
+                if (c.a == c.b)
+                    throw new FormatException($"Connection {c.a} <-> {c.b} connects a socket to itself.");
+                if (!connected.Add(c.a) || !connected.Add(c.b))
+                    throw new FormatException($"Connection {c.a} <-> {c.b}: a socket can only have one connection.");
+            }
+
             interactables ??= new List<InteractableLayout>();
             foreach (var item in interactables)
             {
@@ -56,6 +70,13 @@ namespace NullSpace.Rooms
                     throw new FormatException($"Interactable '{item.id}' has unknown type '{item.type}'.");
             }
         }
+    }
+
+    [Serializable]
+    public class ConnectionLayout
+    {
+        public string a;
+        public string b;
     }
 
     [Serializable]
@@ -204,8 +225,19 @@ namespace NullSpace.Rooms
         /// (§2.1). Wall doors always have up = +Y.
         /// </summary>
         public string up;
-        /// <summary>Unconnected sockets are sealed (§2.3): a grey membrane with collision fills the opening.</summary>
-        public bool @sealed;
+        /// <summary>
+        /// "Fixed" (Navy frame, its connection never changes) or "Reconfigurable" (Signal Red frame, CONNECT may
+        /// rewire it). GDD v1.1 B2.
+        /// </summary>
+        public string kind = DoorKinds.Fixed;
+        /// <summary>SocketType (GDD 7.6): only equal types can be connected. All prototype doors are "Standard".</summary>
+        public string type = "Standard";
+        /// <summary>IsEnabled (GDD 7.6): a disabled socket cannot be connected.</summary>
+        public bool enabled = true;
+        /// <summary>Starts in the scanner's "discovered" list (B2/B5). Otherwise discovered on entering its room.</summary>
+        public bool discovered;
+
+        public bool IsReconfigurable => string.Equals(kind, DoorKinds.Reconfigurable, StringComparison.OrdinalIgnoreCase);
         /// <summary>Clear opening width inside the frame. GDD v1.1 Q3: doors are a 2.2 m square so they stay passable in any 90° pose.</summary>
         public float width = StandardOpening;
         /// <summary>Clear opening height inside the frame.</summary>
@@ -251,6 +283,9 @@ namespace NullSpace.Rooms
             if (width <= 0f || height <= 0f || frameThickness < 0f)
                 throw new FormatException($"Door '{socketId}' has invalid dimensions.");
 
+            if (!string.Equals(kind, DoorKinds.Fixed, StringComparison.OrdinalIgnoreCase) && !IsReconfigurable)
+                throw new FormatException($"Door '{socketId}' has unknown kind '{kind}' (Fixed | Reconfigurable).");
+
             var side = Side;
             if (side == WallSide.Ceiling && !room.ceiling)
                 throw new FormatException($"Door '{socketId}' is in the ceiling of '{room.roomId}', which has none.");
@@ -273,5 +308,11 @@ namespace NullSpace.Rooms
             if (height + frameThickness > room.size.y)
                 throw new FormatException($"Door '{socketId}' is taller than the walls of '{room.roomId}'.");
         }
+    }
+
+    public static class DoorKinds
+    {
+        public const string Fixed = "Fixed";
+        public const string Reconfigurable = "Reconfigurable";
     }
 }

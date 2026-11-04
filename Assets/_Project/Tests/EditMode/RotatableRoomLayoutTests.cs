@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace NullSpace.Tests.EditMode
 {
-    /// <summary>Room JSON: CellGravity, rotation / allowedAxes, ceiling hatches, sealed membranes, §1.3 constraints.</summary>
+    /// <summary>Room JSON: CellGravity, rotation / allowedAxes, ceiling hatches, membranes, §1.3 constraints.</summary>
     public class RotatableRoomLayoutTests
     {
         const string RotationJson = LevelSceneGenerator.LevelsFolder + "/Sandbox_Rotation_01.json";
@@ -31,7 +31,7 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(new Vector3(0f, 4f, 0f), room.CellCenter);
             DoorLayout door = room.doors.Single();
             Assert.AreEqual(WallSide.Ceiling, door.Side);
-            Assert.IsTrue(door.@sealed);
+            Assert.IsTrue(door.IsReconfigurable);
             Assert.AreEqual(Vector3.back, door.LocalUp);
         }
 
@@ -41,7 +41,11 @@ namespace NullSpace.Tests.EditMode
             RoomLayout room = LevelLayout.FromJson(File.ReadAllText(GreyboxJson)).rooms[0];
             Assert.AreEqual(Vector3.down, room.gravity);
             Assert.IsFalse(room.IsRotatable);
-            Assert.IsFalse(room.doors[0].@sealed);
+            DoorLayout door = room.doors[0];
+            Assert.IsFalse(door.IsReconfigurable, "kind defaults to Fixed");
+            Assert.IsTrue(door.enabled);
+            Assert.IsFalse(door.discovered);
+            Assert.AreEqual("Standard", door.type);
         }
 
         [Test]

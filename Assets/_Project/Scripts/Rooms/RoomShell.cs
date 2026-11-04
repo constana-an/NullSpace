@@ -97,6 +97,38 @@ namespace NullSpace.Rooms
             transform.SetPositionAndRotation(RoomRotationMath.RootPositionFor(cellCenter, LocalPivot, rotation), rotation);
         }
 
+        /// <summary>A point on the current floor: the interior face the cell gravity points at.</summary>
+        public Vector3 FloorPoint
+        {
+            get
+            {
+                Vector3 d = LocalDown;
+                float half = 0.5f * (Mathf.Abs(d.x) * size.x + Mathf.Abs(d.y) * size.y + Mathf.Abs(d.z) * size.z);
+                return PivotWorld + cellGravity * half;
+            }
+        }
+
+        public bool TryGetDoor(string socketId, out DoorOpening door)
+        {
+            foreach (DoorOpening d in doors)
+            {
+                if (d.socketId != socketId) continue;
+                door = d;
+                return true;
+            }
+            door = default;
+            return false;
+        }
+
+        /// <summary>The door as it is in the world right now (category and threshold follow any ROTATE).</summary>
+        public DoorFrame GetDoorFrame(string socketId)
+        {
+            if (!TryGetDoor(socketId, out DoorOpening door))
+                throw new ArgumentException($"Room '{roomId}' has no socket '{socketId}'.");
+            return new DoorFrame(door.Center, door.socket.rotation, door.width, door.height, wallThickness,
+                cellGravity, FloorPoint);
+        }
+
         /// <summary>True if <paramref name="worldPoint"/> is inside the interior volume (shell frame).</summary>
         public bool Contains(Vector3 worldPoint)
         {
