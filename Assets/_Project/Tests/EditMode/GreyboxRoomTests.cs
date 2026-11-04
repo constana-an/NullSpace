@@ -145,7 +145,7 @@ namespace NullSpace.Tests.EditMode
         public void Layout_RejectsUnknownWall()
         {
             var room = SandboxRoom();
-            room.doors[0].wall = "Ceiling";
+            room.doors[0].wall = "Roof";
             Assert.Throws<FormatException>(() => room.Validate());
         }
     }

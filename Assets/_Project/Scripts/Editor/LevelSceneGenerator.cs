@@ -104,9 +104,10 @@ namespace NullSpace.EditorTools
         static void BuildLevelContents(LevelLayout level, SharedAssets shared)
         {
             var levelRoot = new GameObject(LevelRootName).transform;
+            float eyeHeight = shared.PlayerPrefab.GetComponent<PlayerMotor>().Tuning.eyeHeight;
             foreach (var room in level.rooms)
             {
-                GameObject roomGo = GreyboxRoomBuilder.Build(room, shared.Materials, levelRoot);
+                GameObject roomGo = GreyboxRoomBuilder.Build(room, shared.Materials, levelRoot, eyeHeight);
                 if (room.ceiling) AddRoomLight(roomGo.transform, room);
             }
 
@@ -151,7 +152,9 @@ namespace NullSpace.EditorTools
             var go = new GameObject("RoomLight");
             go.transform.SetParent(roomRoot, false);
             // Mid-height and soft: a light right under the ceiling blows out into a hotspot.
-            go.transform.localPosition = Vector3.up * (room.size.y * 0.6f);
+            // Rotatable rooms: hangs under the shell's lamp, so after a turn it lights from the side (GDD v1.1 §4.3, a
+            // cue to which way the room went). Real-time only: shells move (§1.7).
+            go.transform.localPosition = Vector3.up * (room.size.y * (room.IsRotatable ? 0.8f : 0.6f));
             var light = go.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = new Color(1f, 0.9f, 0.82f);
@@ -222,10 +225,15 @@ namespace NullSpace.EditorTools
                 Floor = GetOrCreateMaterial("MAT_Greybox_Salmon", NullSpacePalette.Salmon),
                 Wall = GetOrCreateMaterial("MAT_Greybox_Ivory", NullSpacePalette.Ivory),
                 DoorFrame = GetOrCreateMaterial("MAT_Greybox_SignalRed", NullSpacePalette.SignalRed),
+                Membrane = GetOrCreateMaterial("MAT_Greybox_Membrane", NullSpacePalette.Membrane),
+                Band = GetOrCreateMaterial("MAT_Greybox_Ivory", NullSpacePalette.Ivory),
+                BandLine = GetOrCreateMaterial("MAT_Greybox_Navy", NullSpacePalette.Navy),
+                AxisDisc = GetOrCreateMaterial("MAT_Greybox_SignalRed", NullSpacePalette.SignalRed),
+                Lamp = GetOrCreateMaterial("MAT_Greybox_Lamp", NullSpacePalette.Ivory, NullSpacePalette.Peach * 1.5f),
             };
         }
 
-        static Material GetOrCreateMaterial(string name, Color color)
+        static Material GetOrCreateMaterial(string name, Color color, Color? emission = null)
         {
             string path = $"{MaterialsFolder}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -239,6 +247,12 @@ namespace NullSpace.EditorTools
             }
             mat.SetColor("_BaseColor", color);
             mat.SetFloat("_Smoothness", 0.1f);
+            if (emission.HasValue)
+            {
+                mat.EnableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", emission.Value);
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
             EditorUtility.SetDirty(mat);
             return mat;
         }

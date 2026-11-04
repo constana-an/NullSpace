@@ -10,6 +10,8 @@ namespace NullSpace.Core
         public static readonly Color Salmon = FromHex(0xF0B5A4);
         public static readonly Color Ivory = FromHex(0xF5F0E7);
         public static readonly Color SignalRed = FromHex(0xE34E5B);
+        /// <summary>Sealed socket membrane (GDD v1.1 §2.3 "grey"): Navy lifted halfway to Ivory.</summary>
+        public static readonly Color Membrane = Color.Lerp(Navy, Ivory, 0.45f);
 
         static Color FromHex(int rgb)
         {
