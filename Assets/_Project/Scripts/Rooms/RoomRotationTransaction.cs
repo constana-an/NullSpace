@@ -52,7 +52,9 @@ namespace NullSpace.Rooms
         /// <summary>§1.5.1: standing in a door's trigger zone or on a hatch.</summary>
         InDoorway,
         /// <summary>§1.5.3: the shell's fixtures would overlap the occupant in the target pose.</summary>
-        TargetPoseBlocked
+        TargetPoseBlocked,
+        /// <summary>SYS-12: the shell's fixtures would land inside a movable object (passenger) in the target pose.</summary>
+        ObjectBlocked
     }
 
     public enum RotationTransactionState
@@ -78,6 +80,11 @@ namespace NullSpace.Rooms
     ///     original pose is restored before the exception propagates — the shell is never left half-updated.
     ///
     /// Occupants are never moved: the player and gravity keep their world pose (scheme B).
+    ///
+    /// SYS-12: every <see cref="IRotationPassenger"/> whose room is the shell is checked after the occupant rules
+    /// (<see cref="RotationRejection.ObjectBlocked"/>, <see cref="BlockingPassenger"/>). A validated transaction puts
+    /// those passengers in stasis at <see cref="Begin"/> and releases them on <see cref="Commit"/> or
+    /// <see cref="Rollback"/> (including Commit's failure path), so they never feel the shell sweep past.
     /// </summary>
     public sealed class RoomRotationTransaction
     {
@@ -89,6 +96,7 @@ namespace NullSpace.Rooms
         public const float DoorwayOuterDepth = 0.5f;
 
         static readonly Collider[] s_Overlaps = new Collider[32];
+        static readonly List<IRotationPassenger> s_Passengers = new List<IRotationPassenger>();
 
         public RoomShell Room { get; }
         public RotationAxis Axis { get; }
@@ -102,17 +110,24 @@ namespace NullSpace.Rooms
         public Quaternion TargetRotation { get; }
         public int TargetQuarterTurns { get; }
         public float Progress { get; private set; }
+        /// <summary>The passenger that caused <see cref="RotationRejection.ObjectBlocked"/>, else null.</summary>
+        public IRotationPassenger BlockingPassenger { get; }
+        /// <summary>Passengers this transaction put in stasis (empty once released).</summary>
+        public IReadOnlyList<IRotationPassenger> Passengers => m_Passengers;
 
         readonly int m_FromTurns;
+        readonly List<IRotationPassenger> m_Passengers = new List<IRotationPassenger>();
 
         public bool IsOpen => State == RotationTransactionState.Validated || State == RotationTransactionState.Animating;
 
-        RoomRotationTransaction(RoomShell room, RotationAxis axis, int direction, RotationRejection rejection)
+        RoomRotationTransaction(RoomShell room, RotationAxis axis, int direction, RotationRejection rejection,
+            IRotationPassenger blocker)
         {
             Room = room;
             Axis = axis;
             Direction = direction;
             Rejection = rejection;
+            BlockingPassenger = blocker;
             State = rejection == RotationRejection.None ? RotationTransactionState.Validated : RotationTransactionState.Rejected;
 
             Transform t = room.transform;
@@ -135,16 +150,25 @@ namespace NullSpace.Rooms
         /// <summary>Validates without starting anything (for HUD hints). Same rules as <see cref="Begin"/>.</summary>
         public static RotationRejection Check(RoomShell room, RotationAxis axis, int direction,
             IReadOnlyList<RotationOccupant> occupants)
+            => Check(room, axis, direction, occupants, out _);
+
+        /// <summary>
+        /// As <see cref="Check(RoomShell, RotationAxis, int, IReadOnlyList{RotationOccupant})"/>; on
+        /// <see cref="RotationRejection.ObjectBlocked"/> <paramref name="blocker"/> is the first blocking passenger.
+        /// Occupant rules come first (§1.5 order), then every passenger in the room (SYS-12).
+        /// </summary>
+        public static RotationRejection Check(RoomShell room, RotationAxis axis, int direction,
+            IReadOnlyList<RotationOccupant> occupants, out IRotationPassenger blocker)
         {
+            blocker = null;
             if (room == null || !room.IsRotatable) return RotationRejection.NotRotatable;
             if (axis != room.Axis) return RotationRejection.AxisNotAllowed;
             if (direction != 1 && direction != -1) return RotationRejection.InvalidDirection;
             if (room.ActiveTransaction != null) return RotationRejection.Busy;
-            if (occupants == null) return RotationRejection.None;
 
             Physics.SyncTransforms();
             Quaternion delta = RoomRotationMath.QuarterTurn(axis, direction);
-            foreach (RotationOccupant occupant in occupants)
+            foreach (RotationOccupant occupant in occupants ?? Array.Empty<RotationOccupant>())
             {
                 // Same order as §1.5's list, so the HUD names the first rule the player broke.
                 if (!room.Contains(occupant.Center)) return RotationRejection.OccupantOutsideRoom;
@@ -153,6 +177,17 @@ namespace NullSpace.Rooms
                     return RotationRejection.OutsideSafetyBand;
                 if (IsTargetPoseBlocked(room, delta, occupant)) return RotationRejection.TargetPoseBlocked;
             }
+
+            s_Passengers.Clear();
+            RotationPassengers.CollectIn(room, s_Passengers);
+            foreach (IRotationPassenger passenger in s_Passengers)
+            {
+                if (!IsPassengerBlocked(room, delta, passenger)) continue;
+                blocker = passenger;
+                s_Passengers.Clear();
+                return RotationRejection.ObjectBlocked;
+            }
+            s_Passengers.Clear();
             return RotationRejection.None;
         }
 
@@ -164,9 +199,13 @@ namespace NullSpace.Rooms
             IReadOnlyList<RotationOccupant> occupants = null)
         {
             if (room == null) throw new ArgumentNullException(nameof(room));
-            var transaction = new RoomRotationTransaction(room, axis, direction, Check(room, axis, direction, occupants));
+            RotationRejection rejection = Check(room, axis, direction, occupants, out IRotationPassenger blocker);
+            var transaction = new RoomRotationTransaction(room, axis, direction, rejection, blocker);
             if (transaction.State == RotationTransactionState.Validated)
+            {
                 room.ActiveTransaction = transaction;
+                transaction.HoldPassengers();
+            }
             return transaction;
         }
 
@@ -194,11 +233,13 @@ namespace NullSpace.Rooms
                 Restore();
                 State = RotationTransactionState.RolledBack;
                 Room.ActiveTransaction = null;
+                ReleasePassengers();
                 throw;
             }
             Progress = 1f;
             State = RotationTransactionState.Committed;
             Room.ActiveTransaction = null;
+            ReleasePassengers();
 
             try
             {
@@ -218,6 +259,45 @@ namespace NullSpace.Rooms
             Progress = 0f;
             State = RotationTransactionState.RolledBack;
             Room.ActiveTransaction = null;
+            ReleasePassengers();
+        }
+
+        /// <summary>SYS-12: phase stasis for every passenger in the room (ones already in stasis are left alone).</summary>
+        void HoldPassengers()
+        {
+            var inRoom = new List<IRotationPassenger>();
+            RotationPassengers.CollectIn(Room, inRoom);
+            foreach (IRotationPassenger passenger in inRoom)
+            {
+                if (passenger.InStasis) continue;
+                try
+                {
+                    passenger.EnterStasis();
+                    m_Passengers.Add(passenger);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                }
+            }
+        }
+
+        /// <summary>Gravity resumes after the shell is back in an exact pose; each passenger re-probes its ground.</summary>
+        void ReleasePassengers()
+        {
+            foreach (IRotationPassenger passenger in m_Passengers)
+            {
+                if (passenger is UnityEngine.Object o && o == null) continue;
+                try
+                {
+                    passenger.ExitStasis();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                }
+            }
+            m_Passengers.Clear();
         }
 
         void Restore()
@@ -280,6 +360,36 @@ namespace NullSpace.Rooms
             float radius = Mathf.Max(0.01f, occupant.Radius - OverlapTolerance);
 
             int count = Physics.OverlapCapsuleNonAlloc(p1, p2, radius, s_Overlaps, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (room.OwnsCollider(s_Overlaps[i])) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// SYS-12, same Δ⁻¹ trick as <see cref="IsTargetPoseBlocked"/>: the passenger's box (shrunk by
+        /// <see cref="OverlapTolerance"/> so a box resting on or against a surface does not count) is turned by Δ⁻¹
+        /// about the pivot and tested against all of the shell's current collision.
+        ///
+        /// Which colliders can actually hit: rotatable rooms are cubes turning by 90° about their centre on an
+        /// axis-aligned axis, which maps the interior cube onto itself and the slab region outside it onto itself.
+        /// A passenger is clamped inside the interior, so floor/wall/ceiling slabs, membranes (wall centre plane)
+        /// and hatch frames (flush with the slab) can never land in it. Only colliders reaching into the interior
+        /// can: fixtures (tray bars, blocks — the design case) and the 5 cm inner lip of wall door frames, which
+        /// would otherwise end up inside the box after the turn. Counting every shell collider (like the player
+        /// rule) is therefore exact, and needs no name filter.
+        /// </summary>
+        static bool IsPassengerBlocked(RoomShell room, Quaternion delta, IRotationPassenger passenger)
+        {
+            Quaternion inverse = Quaternion.Inverse(delta);
+            Vector3 pivot = room.PivotWorld;
+            Vector3 center = pivot + inverse * (passenger.Center - pivot);
+            Quaternion orientation = inverse * passenger.Orientation;
+            Vector3 half = passenger.HalfExtents - Vector3.one * OverlapTolerance;
+            half = Vector3.Max(half, Vector3.one * 0.005f);
+
+            int count = Physics.OverlapBoxNonAlloc(center, half, s_Overlaps, orientation, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
                 if (room.OwnsCollider(s_Overlaps[i])) return true;

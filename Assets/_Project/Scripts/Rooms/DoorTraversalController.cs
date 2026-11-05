@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NullSpace.Player;
+using NullSpace.Puzzles;
 using NullSpace.Spatial;
 using UnityEngine;
 
@@ -126,7 +127,8 @@ namespace NullSpace.Rooms
             foreach (DoorOpening door in room.Doors)
             {
                 string partner = graph.Graph.PartnerOf(door.socketId);
-                if (partner == null || !Arming.IsArmed(door.socketId)) continue;
+                // SYS-14: a connected but unpowered socket is a solid offline film, never a doorway.
+                if (partner == null || !graph.Graph.IsTraversable(door.socketId) || !Arming.IsArmed(door.socketId)) continue;
                 DoorFrame frame = room.GetDoorFrame(door.socketId);
                 if (!DoorTraversalSolver.HasCrossed(frame, previous, now, player.Velocity, radius)) continue;
                 Begin(door.socketId, partner, frame, previous, now);
@@ -228,7 +230,11 @@ namespace NullSpace.Rooms
             Vector3 half = Vector3.Max(halfExtents - Vector3.one * ExitBoxShrink, Vector3.one * 0.01f);
             int count = Physics.OverlapBoxNonAlloc(center, half, s_Overlaps, rotation, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
+            {
+                // SYS-15: a movable object sitting in the exit volume blocks the doorway just like room geometry.
+                if (s_Overlaps[i].GetComponent<MovableBody>() != null) return true;
                 if (room.OwnsCollider(s_Overlaps[i])) return true;
+            }
             return false;
         }
     }

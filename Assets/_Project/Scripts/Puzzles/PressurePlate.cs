@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+using NullSpace.Player;
+using NullSpace.Rooms;
+using UnityEngine;
+
+namespace NullSpace.Puzzles
+{
+    /// <summary>
+    /// SYS-14 pressure plate (S7B Phase 2A): lives on the tray plate anchor under the room's InteractionPoints, so it
+    /// turns with the shell. It is pressed while it faces "up" (its inward normal opposes the room's CellGravity) and
+    /// a MovableBody, or the player's feet, is inside the sensing volume above the plate surface
+    /// (inner × inner × <see cref="SenseDepth"/> m along the normal). Changes are debounced by
+    /// <see cref="PressurePlateMath.Debounce"/>. Plates power sockets through RoomGraphManager (OR per socket).
+    /// </summary>
+    [DefaultExecutionOrder(40)] // after the motor (0) and movable bodies (10); traversal (50) and HUD read the result
+    public class PressurePlate : MonoBehaviour
+    {
+        /// <summary>Sensing reach along the inward normal, from the wall surface into the room.</summary>
+        public const float SenseDepth = 0.4f;
+
+        [SerializeField] string id;
+        [SerializeField] List<string> powers = new List<string>();
+        [SerializeField] float inner = 1.6f;
+
+        public string Id => id;
+        /// <summary>Socket ids this plate powers (RoomGraphManager ORs every plate targeting the same socket).</summary>
+        public IReadOnlyList<string> Powers => powers;
+        public bool IsPressed { get; private set; }
+
+        /// <summary>Raised whenever IsPressed changes (after the debounce).</summary>
+        public event Action<PressurePlate, bool> Changed;
+
+        static readonly Collider[] s_Overlaps = new Collider[16];
+
+        float m_Timer;
+        RoomShell m_Room;
+        PlayerMotor m_Player;
+
+        /// <summary>Called by the level generator (edit mode).</summary>
+        public void Configure(string plateId, IList<string> powersSockets, float innerSize, PlayerMotor player)
+        {
+            id = plateId;
+            powers = new List<string>(powersSockets);
+            inner = innerSize;
+            m_Player = player;
+        }
+
+        void Start()
+        {
+            m_Room = GetComponentInParent<RoomShell>();
+            if (m_Player == null) m_Player = FindAnyObjectByType<PlayerMotor>();
+        }
+
+        void Update()
+        {
+            bool raw = ComputeRaw();
+            (bool state, float timer) = PressurePlateMath.Debounced(IsPressed, raw, m_Timer, Time.deltaTime);
+            m_Timer = timer;
+            if (state == IsPressed) return;
+            IsPressed = state;
+            Changed?.Invoke(this, state);
+        }
+
+        bool ComputeRaw()
+        {
+            if (m_Room == null || m_Player == null)
+                return false;
+            if (!PressurePlateMath.IsFloorFacing(transform.forward, m_Room.CellGravity))
+                return false;
+
+            Vector3 center = transform.position + transform.forward * (SenseDepth * 0.5f);
+            int count = Physics.OverlapBoxNonAlloc(center, new Vector3(inner * 0.5f, inner * 0.5f, SenseDepth * 0.5f),
+                s_Overlaps, transform.rotation, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                var body = s_Overlaps[i].GetComponent<MovableBody>();
+                if (body != null)
+                {
+                    if (!body.InStasis) return true;
+                    continue;
+                }
+                if (s_Overlaps[i].GetComponent<PlayerMotor>() != null && IsAbovePlate(m_Player.FeetPosition))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Feet inside the inner square, up to SenseDepth above the plate surface (plate-local space).</summary>
+        bool IsAbovePlate(Vector3 feet)
+        {
+            Vector3 local = transform.InverseTransformPoint(feet);
+            return Mathf.Abs(local.x) <= inner * 0.5f && Mathf.Abs(local.y) <= inner * 0.5f
+                   && local.z >= -0.05f && local.z <= SenseDepth;
+        }
+    }
+}

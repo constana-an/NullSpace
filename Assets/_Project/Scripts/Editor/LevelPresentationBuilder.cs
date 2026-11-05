@@ -135,11 +135,19 @@ namespace NullSpace.EditorTools
                 go.GetComponent<Renderer>().sharedMaterial = m_Materials.Wall;
             }
 
+            // SYS-10: movable objects are Navy boxes (gameplay builds collider + renderer; look is presentation).
+            foreach (var (_, go) in ctx.Objects)
+            {
+                go.GetComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                go.GetComponent<Renderer>().sharedMaterial = m_Materials.DoorFrameFixed;
+            }
+
             ctx.PlayerCamera.clearFlags = CameraClearFlags.SolidColor;
             ctx.PlayerCamera.backgroundColor = NullSpacePalette.Peach;
             if (ctx.RotationPreview != null) ctx.RotationPreview.LineMaterial = m_PreviewLine;
             ctx.Graph.MembraneSealed = m_Materials.Membrane;
             ctx.Graph.MembraneOpen = m_Materials.MembraneOpen;
+            ctx.Graph.MembraneOffline = GetOrCreateUnlitMaterial("MAT_Greybox_MembraneOffline", NullSpacePalette.Navy);
 
             var lightGo = new GameObject("Directional Light");
             lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);

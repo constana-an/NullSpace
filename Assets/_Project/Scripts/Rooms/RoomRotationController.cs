@@ -26,6 +26,9 @@ namespace NullSpace.Rooms
     ///    cell centre, and the player's world pose never changes. The animation follows
     ///    <see cref="ComfortSettings.Rotation"/>: smooth 1.2 s, fast 0.6 s, or reduced motion (fade, cut, fade).
     ///  - If this component is disabled mid-turn, the transaction rolls back to the exact original pose.
+    ///  - SYS-12: a movable box the shell's fixtures would land in rejects that direction
+    ///    (<see cref="RotationRejection.ObjectBlocked"/>; <see cref="LastBlocker"/> flashes red). Boxes in the room are
+    ///    held in phase stasis by the transaction itself while the shell turns, and released on commit or rollback.
     ///
     /// Input arrives from PlayerInputController; this class never reads devices.
     /// </summary>
@@ -55,6 +58,8 @@ namespace NullSpace.Rooms
         /// <summary>Selected direction, +1 or −1.</summary>
         public int Direction { get; private set; } = 1;
         public RotationRejection LastRejection { get; private set; }
+        /// <summary>SYS-12: the passenger (movable box) behind the last <see cref="RotationRejection.ObjectBlocked"/>, else null.</summary>
+        public IRotationPassenger LastBlocker { get; private set; }
         /// <summary>0 = clear, 1 = black (reduced-motion cut). The HUD draws it.</summary>
         public float FadeAlpha { get; private set; }
         /// <summary>Comfort mode of the running (or last) rotation.</summary>
@@ -69,6 +74,8 @@ namespace NullSpace.Rooms
         readonly RotationOccupant[] m_Occupants = new RotationOccupant[1];
         RoomRotationTransaction m_Transaction;
         bool m_AllowPlus, m_AllowMinus;
+        RotationRejection m_RejectPlus, m_RejectMinus;
+        IRotationPassenger m_BlockerPlus, m_BlockerMinus;
         float m_Elapsed;
         bool m_CutDone;
 
@@ -124,24 +131,29 @@ namespace NullSpace.Rooms
             RoomShell room = FindPlayerRoom();
             if (room == null)
             {
-                Reject(RotationRejection.NotRotatable, null);
+                Reject(RotationRejection.NotRotatable, null, null);
                 return false;
             }
 
             m_Occupants[0] = PlayerOccupant();
-            RotationRejection plus = RoomRotationTransaction.Check(room, room.Axis, +1, m_Occupants);
-            RotationRejection minus = RoomRotationTransaction.Check(room, room.Axis, -1, m_Occupants);
+            RotationRejection plus = RoomRotationTransaction.Check(room, room.Axis, +1, m_Occupants, out IRotationPassenger plusBlocker);
+            RotationRejection minus = RoomRotationTransaction.Check(room, room.Axis, -1, m_Occupants, out IRotationPassenger minusBlocker);
             if (plus != RotationRejection.None && minus != RotationRejection.None)
             {
-                Reject(plus, room);
+                Reject(plus, room, plusBlocker);
                 return false;
             }
+            m_RejectPlus = plus;
+            m_RejectMinus = minus;
+            m_BlockerPlus = plusBlocker;
+            m_BlockerMinus = minusBlocker;
 
             Room = room;
             m_AllowPlus = plus == RotationRejection.None;
             m_AllowMinus = minus == RotationRejection.None;
             Direction = m_AllowPlus ? 1 : -1;
             LastRejection = RotationRejection.None;
+            LastBlocker = null;
             StopFlash();
             SetMode(RotateMode.Preview);
             RefreshPreview();
@@ -155,7 +167,10 @@ namespace NullSpace.Rooms
             int other = -Direction;
             if (other > 0 ? !m_AllowPlus : !m_AllowMinus)
             {
-                Reject(RotationRejection.TargetPoseBlocked, Room);
+                // The reason found when the preview opened: the player's pose (§1.5.3) or a box (SYS-12).
+                RotationRejection reason = other > 0 ? m_RejectPlus : m_RejectMinus;
+                if (reason == RotationRejection.None) reason = RotationRejection.TargetPoseBlocked;
+                Reject(reason, Room, other > 0 ? m_BlockerPlus : m_BlockerMinus);
                 return;
             }
             Direction = other;
@@ -175,10 +190,11 @@ namespace NullSpace.Rooms
             var transaction = RoomRotationTransaction.Begin(Room, Room.Axis, Direction, m_Occupants);
             if (transaction.State != RotationTransactionState.Validated)
             {
-                Reject(transaction.Rejection, Room);
+                Reject(transaction.Rejection, Room, transaction.BlockingPassenger);
                 return false;
             }
 
+            // The transaction already put this room's passengers (boxes) in phase stasis (SYS-12).
             m_Transaction = transaction;
             preview.Hide();
             player.EnterStasis();
@@ -289,10 +305,22 @@ namespace NullSpace.Rooms
             ModeChanged?.Invoke(mode);
         }
 
-        void Reject(RotationRejection rejection, RoomShell room)
+        void Reject(RotationRejection rejection, RoomShell room, IRotationPassenger blocker)
         {
             LastRejection = rejection;
+            LastBlocker = rejection == RotationRejection.ObjectBlocked ? blocker : null;
             if (room != null) StartFlash(room);
+            if (LastBlocker != null && !(LastBlocker is UnityEngine.Object o && o == null))
+            {
+                try
+                {
+                    LastBlocker.ShowRotationBlocked();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                }
+            }
             Rejected?.Invoke(rejection);
         }
 

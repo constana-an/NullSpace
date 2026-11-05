@@ -233,6 +233,9 @@ namespace NullSpace.Puzzles
                 if (room != null && !room.ResetPose())
                     Debug.LogWarning($"[PuzzleDirector] {room.RoomId} was mid-rotation and kept its pose.");
             graph.RestoreSnapshot(m_Initial);
+            // SYS-16: movable objects back to their authored poses; plate states recompute from physics next frame.
+            foreach (MovableBody body in MovableBody.All)
+                if (body != null) body.ResetToInitial();
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
             m_Respawn.Respawn();

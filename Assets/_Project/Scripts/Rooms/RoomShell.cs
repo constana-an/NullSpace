@@ -18,6 +18,19 @@ namespace NullSpace.Rooms
         public Vector3 Center => socket.position + socket.up * (height * 0.5f);
     }
 
+    /// <summary>A fixture attached to the shell (SYS-13). Phase 2 (rotation × objects) reads these.</summary>
+    [Serializable]
+    public struct RoomFixture
+    {
+        public string Id;
+        public bool IsTray;
+        /// <summary>
+        /// Block: the fixture's collision box. Tray: the _Top bar's transform — the other bars are its siblings,
+        /// named Fixture_&lt;id&gt;_Bottom / _Left / _Right under the same Collision root. Everything turns with the shell.
+        /// </summary>
+        public Transform Transform;
+    }
+
     /// <summary>
     /// GDD v1.1 §1.1: the room root is the <b>shell</b> (geometry, collision, sockets, fixtures — all children turn
     /// together); the <b>cell</b> it sits in is fixed in the world and owns gravity and the rotation pivot.
@@ -40,6 +53,7 @@ namespace NullSpace.Rooms
         [SerializeField] int initialQuarterTurns;
         [SerializeField] Transform collisionRoot;
         [SerializeField] List<DoorOpening> doors = new List<DoorOpening>();
+        [SerializeField] List<RoomFixture> fixtures = new List<RoomFixture>();
 
         public string RoomId => roomId;
         /// <summary>Interior size (x, y, z) in the shell's own frame.</summary>
@@ -60,6 +74,8 @@ namespace NullSpace.Rooms
         public int QuarterTurns => quarterTurns;
         public Transform CollisionRoot => collisionRoot;
         public IReadOnlyList<DoorOpening> Doors => doors;
+        /// <summary>SYS-13 fixtures fixed to this shell (Block and Tray), filled by GreyboxRoomBuilder.</summary>
+        public IReadOnlyList<RoomFixture> Fixtures => fixtures;
 
         /// <summary>The room-local "down" right now: Q_room⁻¹ · G_cell (§1.2). This is what ROTATE changes.</summary>
         public Vector3 LocalDown => RoomRotationMath.LocalDown(transform.rotation, cellGravity);
@@ -74,7 +90,8 @@ namespace NullSpace.Rooms
         /// Called by GreyboxRoomBuilder. Places the shell in its initial pose around <paramref name="cellCenterWorld"/>.
         /// Rooms are laid out unrotated in the level, so world axes are the cell axes.
         /// </summary>
-        public void Configure(RoomLayout layout, Vector3 cellCenterWorld, Transform collision, List<DoorOpening> openings)
+        public void Configure(RoomLayout layout, Vector3 cellCenterWorld, Transform collision, List<DoorOpening> openings,
+            List<RoomFixture> fixtureList = null)
         {
             roomId = layout.roomId;
             size = layout.size;
@@ -89,6 +106,7 @@ namespace NullSpace.Rooms
             }
             collisionRoot = collision;
             doors = openings;
+            fixtures = fixtureList ?? new List<RoomFixture>();
 
             initialQuarterTurns = rotatable ? RoomRotationMath.WrapQuarterTurns(layout.rotation.initialQuarterTurns) : 0;
             PlaceAtQuarterTurns(initialQuarterTurns);

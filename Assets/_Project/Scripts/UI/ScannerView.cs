@@ -169,6 +169,14 @@ namespace NullSpace.UI
             string kind = info.IsReconfigurable ? "RED" : "FIXED";
             string cls = room != null ? ClassLabel(room.GetDoorFrame(socketId)) : "";
             string plain = $"{(marked ? ">" : " ")} {Short(socketId),-5} {kind,-5} {cls,-15} {link}" + (note != null ? $"  {note}" : "");
+
+            // SYS-14/17: an unpowered socket reads OFFLINE; a plate-controlled one names its source.
+            string offline = info.IsPowered ? null : "OFFLINE";
+            string source = graph.PoweredBy(socketId);
+            if (source != null) source = $"PLATE {source}";
+            if (offline != null) plain += $"  {offline}";
+            if (source != null) plain += $"  ({source})";
+
             var cells = new List<Cell>
             {
                 new Cell(marked ? ">" : "", "scanner-col-marker", "scanner-cell--selected"),
@@ -178,6 +186,8 @@ namespace NullSpace.UI
                 new Cell(link, "scanner-col-link"),
             };
             if (note != null) cells.Add(new Cell(note, null, "scanner-cell--note"));
+            if (offline != null) cells.Add(new Cell(offline, null, "scanner-cell--note"));
+            if (source != null) cells.Add(new Cell($"({source})", null, "scanner-cell--note"));
             m_Rows.Add(new Row(plain, cells.ToArray()));
         }
 

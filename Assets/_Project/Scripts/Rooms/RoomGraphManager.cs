@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NullSpace.Player;
+using NullSpace.Puzzles;
 using NullSpace.Spatial;
 using UnityEngine;
 
@@ -18,11 +19,14 @@ namespace NullSpace.Rooms
         [SerializeField] TextAsset levelJson;
         [SerializeField] Material membraneSealed;
         [SerializeField] Material membraneOpen;
+        [SerializeField] Material membraneOffline;
         [SerializeField] PlayerMotor player;
 
         public TextAsset LevelJson { get => levelJson; set => levelJson = value; }
         public Material MembraneSealed { get => membraneSealed; set => membraneSealed = value; }
         public Material MembraneOpen { get => membraneOpen; set => membraneOpen = value; }
+        /// <summary>SYS-14: dark Navy film of a connected but unpowered socket.</summary>
+        public Material MembraneOffline { get => membraneOffline; set => membraneOffline = value; }
         public PlayerMotor Player { get => player; set => player = value; }
 
         public RoomGraph Graph { get; private set; }
@@ -43,6 +47,18 @@ namespace NullSpace.Rooms
 
         readonly Dictionary<string, SocketView> m_Sockets = new Dictionary<string, SocketView>();
         readonly List<RoomShell> m_Rooms = new List<RoomShell>();
+        readonly List<PressurePlate> m_Plates = new List<PressurePlate>();
+
+        /// <summary>SYS-14: every pressure plate wired to a socket powering it (OR), or null when no plate controls it.</summary>
+        public string PoweredBy(string socketId)
+        {
+            foreach (PressurePlate plate in m_Plates)
+                foreach (string target in plate.Powers)
+                    if (target == socketId)
+                        return plate.Id != null && plate.Id.StartsWith("Plate_", StringComparison.Ordinal)
+                            ? plate.Id.Substring("Plate_".Length) : plate.Id;
+            return null;
+        }
 
         void Awake()
         {
@@ -70,6 +86,47 @@ namespace NullSpace.Rooms
                 }
             }
             RefreshMembranes();
+
+            // SYS-14 wiring: plates found in the scene power their sockets (OR over every plate targeting one).
+            m_Plates.AddRange(FindObjectsByType<PressurePlate>(FindObjectsSortMode.None));
+            foreach (PressurePlate plate in m_Plates)
+                plate.Changed += OnPlateChanged;
+            Graph.PoweredChanged += OnPoweredChanged;
+            RecomputePowered();
+        }
+
+        void OnDestroy()
+        {
+            foreach (PressurePlate plate in m_Plates)
+                if (plate != null) plate.Changed -= OnPlateChanged;
+            if (Graph != null) Graph.PoweredChanged -= OnPoweredChanged;
+        }
+
+        void OnPlateChanged(PressurePlate plate, bool pressed) => RecomputePowered();
+
+        void OnPoweredChanged(string socketId, bool powered)
+        {
+            if (m_Sockets.TryGetValue(socketId, out SocketView view))
+                ApplyMembrane(socketId, view);
+        }
+
+        void RecomputePowered()
+        {
+            foreach (DoorSocketInfo info in Graph.Sockets)
+            {
+                bool controlled = false, powered = false;
+                foreach (PressurePlate plate in m_Plates)
+                {
+                    foreach (string target in plate.Powers)
+                    {
+                        if (target != info.SocketId) continue;
+                        controlled = true;
+                        powered |= plate.IsPressed;
+                    }
+                }
+                // Sockets no plate controls keep the JSON-authored power value.
+                if (controlled) Graph.SetPowered(info.SocketId, powered);
+            }
         }
 
         void Update()
@@ -138,9 +195,15 @@ namespace NullSpace.Rooms
 
         void ApplyMembrane(string socketId, SocketView view)
         {
-            bool open = !Graph.IsSealed(socketId);
-            if (view.Membrane != null) view.Membrane.sharedMaterial = open ? membraneOpen : membraneSealed;
-            if (view.MembraneCollider != null) view.MembraneCollider.SetActive(!open || view.ForcedSolid);
+            // SYS-14/15: passable only when connected and both ends powered. A connected but unpowered socket stays a
+            // solid dark film; force-solid (the floor hatch you just climbed out of) keeps the open look, just solid.
+            bool traversable = !Graph.IsSealed(socketId) && Graph.IsTraversable(socketId);
+            bool open = traversable && !view.ForcedSolid;
+            Material material = Graph.IsSealed(socketId) ? membraneSealed
+                : traversable ? membraneOpen
+                : membraneOffline != null ? membraneOffline : membraneSealed;
+            if (view.Membrane != null) view.Membrane.sharedMaterial = material;
+            if (view.MembraneCollider != null) view.MembraneCollider.SetActive(!open);
         }
 
         /// <summary>"Socket_A_01" → "A_01" for UI.</summary>

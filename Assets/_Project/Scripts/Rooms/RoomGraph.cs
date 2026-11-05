@@ -24,8 +24,11 @@ namespace NullSpace.Rooms
         public string SocketType { get; }
         public bool IsEnabled { get; }
         public bool IsDiscovered { get; internal set; }
+        /// <summary>SYS-14: powered sockets can be traversed; an unpowered connected socket reads OFFLINE (film solid).</summary>
+        public bool IsPowered { get; internal set; }
 
-        public DoorSocketInfo(string socketId, string roomId, bool reconfigurable, string socketType, bool enabled, bool discovered)
+        public DoorSocketInfo(string socketId, string roomId, bool reconfigurable, string socketType, bool enabled,
+            bool discovered, bool powered = true)
         {
             SocketId = socketId;
             RoomId = roomId;
@@ -33,6 +36,7 @@ namespace NullSpace.Rooms
             SocketType = socketType ?? "";
             IsEnabled = enabled;
             IsDiscovered = discovered;
+            IsPowered = powered;
         }
     }
 
@@ -121,6 +125,8 @@ namespace NullSpace.Rooms
         public event Action<ConnectResult> ConnectionsChanged;
         /// <summary>Raised when a socket enters the discovered list.</summary>
         public event Action<DoorSocketInfo> SocketDiscovered;
+        /// <summary>SYS-14: raised when a socket's power state changes (id, new value).</summary>
+        public event Action<string, bool> PoweredChanged;
 
         public static RoomGraph FromLayout(LevelLayout level)
         {
@@ -133,7 +139,7 @@ namespace NullSpace.Rooms
                 {
                     node.m_SocketIds.Add(door.socketId);
                     graph.m_Sockets.Add(door.socketId, new DoorSocketInfo(door.socketId, room.roomId,
-                        door.IsReconfigurable, door.type, door.enabled, door.discovered));
+                        door.IsReconfigurable, door.type, door.enabled, door.discovered, door.powered));
                 }
             }
             // Initial edges are authored and already validated by LevelLayout; Fixed sockets may be connected here.
@@ -154,6 +160,28 @@ namespace NullSpace.Rooms
             socketId != null && m_Partner.TryGetValue(socketId, out string partner) ? partner : null;
 
         public bool IsSealed(string socketId) => PartnerOf(socketId) == null;
+
+        /// <summary>SYS-14: current power state; unknown id → false.</summary>
+        public bool IsPowered(string socketId) => Socket(socketId)?.IsPowered ?? false;
+
+        /// <summary>SYS-14: sets a socket's power state. Unknown id → ArgumentException; only an actual change returns
+        /// true and raises <see cref="PoweredChanged"/>. Connections are unaffected by power.</summary>
+        public bool SetPowered(string socketId, bool powered)
+        {
+            DoorSocketInfo info = Socket(socketId);
+            if (info == null) throw new ArgumentException($"RoomGraph has no socket '{socketId}'.", nameof(socketId));
+            if (info.IsPowered == powered) return false;
+            info.IsPowered = powered;
+            PoweredChanged?.Invoke(socketId, powered);
+            return true;
+        }
+
+        /// <summary>SYS-14/15: a socket can be walked through only when connected and both ends are powered.</summary>
+        public bool IsTraversable(string socketId)
+        {
+            string partner = PartnerOf(socketId);
+            return partner != null && IsPowered(socketId) && IsPowered(partner);
+        }
 
         public IEnumerable<DoorConnection> Connections
         {
@@ -235,13 +263,17 @@ namespace NullSpace.Rooms
             return result;
         }
 
-        /// <summary>Connections and discovery, for Reset Puzzle / checkpoints (GDD 7.11).</summary>
+        /// <summary>Connections, discovery and power, for Reset Puzzle / checkpoints (GDD 7.11, SYS-16).</summary>
         public Snapshot TakeSnapshot()
         {
             var discovered = new List<string>();
+            var powered = new List<string>();
             foreach (DoorSocketInfo info in m_Sockets.Values)
+            {
                 if (info.IsDiscovered) discovered.Add(info.SocketId);
-            return new Snapshot(new Dictionary<string, string>(m_Partner), discovered);
+                if (info.IsPowered) powered.Add(info.SocketId);
+            }
+            return new Snapshot(new Dictionary<string, string>(m_Partner), discovered, powered);
         }
 
         public void Restore(Snapshot snapshot)
@@ -249,7 +281,15 @@ namespace NullSpace.Rooms
             m_Partner.Clear();
             foreach (var pair in snapshot.Partners) m_Partner[pair.Key] = pair.Value;
             foreach (DoorSocketInfo info in m_Sockets.Values)
+            {
                 info.IsDiscovered = snapshot.Discovered.Contains(info.SocketId);
+                bool wantPowered = snapshot.Powered.Contains(info.SocketId);
+                if (info.IsPowered != wantPowered)
+                {
+                    info.IsPowered = wantPowered;
+                    PoweredChanged?.Invoke(info.SocketId, wantPowered);
+                }
+            }
             ConnectionsChanged?.Invoke(new ConnectResult(ConnectRejection.None));
         }
 
@@ -257,11 +297,13 @@ namespace NullSpace.Rooms
         {
             internal readonly Dictionary<string, string> Partners;
             internal readonly HashSet<string> Discovered;
+            internal readonly HashSet<string> Powered;
 
-            internal Snapshot(Dictionary<string, string> partners, List<string> discovered)
+            internal Snapshot(Dictionary<string, string> partners, List<string> discovered, List<string> powered)
             {
                 Partners = partners;
                 Discovered = new HashSet<string>(discovered);
+                Powered = new HashSet<string>(powered);
             }
         }
     }

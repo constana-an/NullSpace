@@ -100,6 +100,13 @@ namespace NullSpace.EditorTools
                 go.GetComponent<Renderer>().sharedMaterial = m_Mats.Wall;
             }
 
+            // SYS-10: movable objects read as Navy volumes (gameplay builds collider + renderer; look is presentation).
+            foreach (var (_, go) in ctx.Objects)
+            {
+                go.GetComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                go.GetComponent<Renderer>().sharedMaterial = m_Mats.FrameNavy;
+            }
+
             // Sun: Peach, from the south-east, low: long shafts through A's east window (C-6 / C-13).
             var sunGo = new GameObject(SunName);
             sunGo.transform.rotation = Quaternion.LookRotation(-TowardSun(s), Vector3.up);
@@ -138,6 +145,7 @@ namespace NullSpace.EditorTools
                 ctx.RotationPreview.LineMaterial = GetOrCreateMaterial("MAT_Preview_Line", GreyboxLevelStyle.PreviewLineShader);
             ctx.Graph.MembraneSealed = m_Mats.Membrane;
             ctx.Graph.MembraneOpen = m_Mats.MembraneOpen;
+            ctx.Graph.MembraneOffline = m_Mats.MembraneOffline;
 
             if (s.vista)
             {
@@ -486,6 +494,7 @@ namespace NullSpace.EditorTools
                 FrameNavy = Flat("Frame_Navy", navy, s, highlight: 0.12f, warm: false),
                 Membrane = Flat("Membrane_Sealed", NullSpacePalette.Membrane, s),
                 MembraneOpen = Flat("Membrane_Open", Color.Lerp(NullSpacePalette.Peach, ivory, 0.4f), s, emission: 1f),
+                MembraneOffline = Flat("Membrane_Offline", NullSpacePalette.Navy, s),
                 Band = Flat("Band_Ivory", ivory, s),
                 BandLine = Flat("BandLine_Navy", navy, s, highlight: 0.12f, warm: false),
                 AxisDisc = Flat("AxisDisc_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount, warm: false),

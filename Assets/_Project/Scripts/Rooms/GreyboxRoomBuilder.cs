@@ -39,6 +39,8 @@ namespace NullSpace.Rooms
                 case GreyboxPart.Lamp: return Lamp;
                 case GreyboxPart.BandLine: return BandLine;
                 case GreyboxPart.AxisDisc: return AxisDisc;
+                case GreyboxPart.Fixture:
+                case GreyboxPart.PlateSurface: return Wall; // SYS-13/14: fixtures render like the wall by default
                 default: return Wall;
             }
         }
@@ -89,7 +91,7 @@ namespace NullSpace.Rooms
             Transform socketRoot = CreateChild(root.transform, DoorSocketsName);
             CreateChild(root.transform, GravityFrameName);
             CreateChild(root.transform, RotationPivotName).localPosition = room.LocalPivot;
-            CreateChild(root.transform, InteractionPointsName);
+            Transform interaction = CreateChild(root.transform, InteractionPointsName);
             // Band paint and lines are grouped so the rotation feedback can flash them together.
             Transform band = room.IsRotatable ? CreateChild(geometry, SafetyBandName) : null;
 
@@ -119,9 +121,32 @@ namespace NullSpace.Rooms
                 openings.Add(new DoorOpening { socketId = socket.SocketId, socket = s, width = door.width, height = door.height });
             }
 
+            // SYS-13/14: a bare <plateId> anchor per tray plate under InteractionPoints (Phase 2 hangs PressurePlate
+            // on it; Phase 1 creates only the object, posed at the inner frame centre, facing the room) and the
+            // shell's fixture list for Phase 2's rotation × object checks.
+            var fixtures = new List<RoomFixture>(room.fixtures.Count);
+            foreach (var fixture in room.fixtures)
+            {
+                if (fixture.HasPlate)
+                {
+                    var tray =GreyboxRoomSolver.GetTrayGeometry(room, fixture);
+                    var plate = new GameObject(fixture.plate.id); // the id carries its own prefix (e.g. Plate_R_01)
+                    plate.transform.SetParent(interaction, false);
+                    plate.transform.localPosition = tray.InnerCenter;
+                    plate.transform.localRotation = Quaternion.LookRotation(tray.InwardNormal, Vector3.up);
+                }
+                string anchorName = fixture.IsTray ? $"Fixture_{fixture.id}_Top" : $"Fixture_{fixture.id}";
+                fixtures.Add(new RoomFixture
+                {
+                    Id = fixture.id,
+                    IsTray = fixture.IsTray,
+                    Transform = collision.Find(anchorName),
+                });
+            }
+
             // Last: Configure places the root around the cell centre (initial quarter turns), with all children built.
             Vector3 cellCenter = parent != null ? parent.TransformPoint(room.CellCenter) : room.CellCenter;
-            root.AddComponent<RoomShell>().Configure(room, cellCenter, collision, openings);
+            root.AddComponent<RoomShell>().Configure(room, cellCenter, collision, openings, fixtures);
             return root;
         }
 

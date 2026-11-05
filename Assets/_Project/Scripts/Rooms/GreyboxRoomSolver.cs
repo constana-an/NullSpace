@@ -22,6 +22,10 @@ namespace NullSpace.Rooms
         /// Peach, no collision, crossing it is the traversal trigger.
         /// </summary>
         Membrane,
+        /// <summary>SYS-13: a fixture fixed to the shell (a Block box or one bar of a Tray frame). Structure: BoxCollider.</summary>
+        Fixture,
+        /// <summary>SYS-14: pressure plate surface inside a tray, flush with the wall. Decor: no collider.</summary>
+        PlateSurface,
         /// <summary>Rotation safety band paint on the four faces around the axis (§1.5.2). Decor: no collider.</summary>
         SafetyBand,
         /// <summary>Navy lines on the band edges and along the axis. Decor: no collider.</summary>
@@ -58,8 +62,8 @@ namespace NullSpace.Rooms
 
         public Bounds Bounds => new Bounds(Center, Size);
 
-        /// <summary>Structure gets a BoxCollider under Collision; paint and fixtures without volume do not.</summary>
-        public bool HasCollider => Part <= GreyboxPart.Membrane;
+        /// <summary>Structure gets a BoxCollider under Collision; paint, lamps and plate surfaces do not.</summary>
+        public bool HasCollider => Part <= GreyboxPart.Membrane || Part == GreyboxPart.Fixture;
     }
 
     /// <summary>A door socket pose in room-local space. Forward points out of the room through the door.</summary>
@@ -114,6 +118,9 @@ namespace NullSpace.Rooms
                 AddMembrane(room, door, boxes);
             }
 
+            foreach (var fixture in room.fixtures)
+                AddFixture(room, fixture, boxes);
+
             if (room.IsRotatable) AddRotationMarkings(room, bandEyeHeight, boxes);
             return boxes;
         }
@@ -136,8 +143,19 @@ namespace NullSpace.Rooms
                     continue;
                 }
                 GetWallFrame(room, door.Side, out Vector3 tangent, out Vector3 wallNormal, out float normalDistance, out _);
-                Vector3 sill = tangent * door.offset + wallNormal * normalDistance;
-                sockets.Add(new SocketSpec(door.socketId, sill, Quaternion.LookRotation(wallNormal, Vector3.up)));
+                if (door.IsUprightFloorDoor)
+                {
+                    Vector3 sill = tangent * door.offset + wallNormal * normalDistance;
+                    sockets.Add(new SocketSpec(door.socketId, sill, Quaternion.LookRotation(wallNormal, Vector3.up)));
+                    continue;
+                }
+                // SYS-24: elevated / rotated wall doors. The opening centre C sits at elevation + half the opening
+                // box's vertical extent; the socket origin is the sill edge midpoint (C − up·height/2), up = LocalUp.
+                float verticalExtent = Mathf.Abs(door.LocalUp.y) > 0.5f ? door.height : door.width;
+                Vector3 center = tangent * door.offset + wallNormal * normalDistance
+                                 + Vector3.up * (door.elevation + verticalExtent * 0.5f);
+                sockets.Add(new SocketSpec(door.socketId, center - door.LocalUp * (door.height * 0.5f),
+                    Quaternion.LookRotation(wallNormal, door.LocalUp)));
             }
             return sockets;
         }
@@ -160,9 +178,10 @@ namespace NullSpace.Rooms
         }
 
         /// <summary>
-        /// The box a door cuts out of its wall or slab (opening plus frame), room-local. Used to keep paint off openings.
+        /// The box a door cuts out of its wall or slab (opening plus frame), room-local. Used to keep paint off
+        /// openings and to keep fixtures clear of doors.
         /// </summary>
-        static Bounds DoorCut(RoomLayout room, DoorLayout door)
+        public static Bounds DoorCut(RoomLayout room, DoorLayout door)
         {
             float t = room.wallThickness;
             float f = door.frameThickness;
@@ -172,9 +191,34 @@ namespace NullSpace.Rooms
                 return new Bounds(HatchCenter(room, door), new Vector3(2f * (half.x + f), t, 2f * (half.y + f)));
             }
             GetWallFrame(room, door.Side, out Vector3 tangent, out Vector3 normal, out float normalDistance, out _);
-            float top = door.height + f;
-            Vector3 center = tangent * door.offset + normal * normalDistance + Vector3.up * (top * 0.5f);
-            return new Bounds(center, AxisSize(tangent, normal, door.width + 2f * f, top, t));
+            if (door.IsUprightFloorDoor)
+            {
+                float top = door.height + f;
+                Vector3 center = tangent * door.offset + normal * normalDistance + Vector3.up * (top * 0.5f);
+                return new Bounds(center, AxisSize(tangent, normal, door.width + 2f * f, top, t));
+            }
+            var (minAlong, maxAlong, minVert, maxVert) = door.WallOpeningBox(room);
+            Vector3 generalCenter = tangent * door.offset + normal * normalDistance
+                                    + Vector3.up * ((minVert + maxVert) * 0.5f);
+            return new Bounds(generalCenter, AxisSize(tangent, normal, maxAlong - minAlong, maxVert - minVert, t));
+        }
+
+        /// <summary>Depth of the pre-door trigger zone in front of an opening; fixtures must not overlap it.</summary>
+        public const float DoorTriggerZoneDepth = 0.8f;
+
+        /// <summary>
+        /// <see cref="DoorCut"/> extended by <see cref="DoorTriggerZoneDepth"/> towards the room interior — the
+        /// space a player stands in just before stepping through the door.
+        /// </summary>
+        public static Bounds DoorTriggerZone(RoomLayout room, DoorLayout door)
+        {
+            Bounds cut = DoorCut(room, door);
+            Vector3 inward = -OutwardNormal(door);
+            Vector3 min = cut.min, max = cut.max;
+            if (inward.x > 0f) max.x += DoorTriggerZoneDepth; else if (inward.x < 0f) min.x -= DoorTriggerZoneDepth;
+            if (inward.y > 0f) max.y += DoorTriggerZoneDepth; else if (inward.y < 0f) min.y -= DoorTriggerZoneDepth;
+            if (inward.z > 0f) max.z += DoorTriggerZoneDepth; else if (inward.z < 0f) min.z -= DoorTriggerZoneDepth;
+            return new Bounds((min + max) * 0.5f, max - min);
         }
 
         static void AddSlab(RoomLayout room, WallSide side, List<BoxSpec> boxes)
@@ -239,6 +283,87 @@ namespace NullSpace.Rooms
         static GreyboxPart FramePart(DoorLayout door) =>
             door.IsReconfigurable ? GreyboxPart.DoorFrame : GreyboxPart.DoorFrameFixed;
 
+        const float PlateSurfaceThickness = 0.02f;
+
+        /// <summary>
+        /// A tray's frame bars and plate anchor in room-local space. The frame hugs the wall's inner surface and
+        /// reaches <see cref="FixtureLayout.depth"/> into the room; Top/Bottom bars span the full frame width
+        /// (inner + 2·rim), Left/Right bars the inner height, at the −/+ tangent sides.
+        /// </summary>
+        public readonly struct TrayGeometry
+        {
+            public readonly WallSide Face;
+            public readonly Vector3 Tangent;        // along-wall axis (+X on North/South, +Z on East/West)
+            public readonly Vector3 InwardNormal;   // wall inner normal, into the room
+            public readonly Vector3 InnerCenter;    // inner-frame centre, on the wall's inner surface plane
+            public readonly Vector3 TopCenter, BottomCenter, LeftCenter, RightCenter;
+            public readonly Vector3 HorizontalBarSize; // Top/Bottom: (inner + 2·rim) × rim × depth
+            public readonly Vector3 VerticalBarSize;   // Left/Right: rim × inner × depth
+            public readonly Vector3 PlateCenter;    // flush with the wall's inner surface, facing the room
+            public readonly Vector3 PlateSize;      // inner × inner, thin along the normal
+            public readonly Bounds TrayBounds;      // whole fixture AABB (frame reaching in from the wall)
+
+            public TrayGeometry(WallSide face, Vector3 tangent, Vector3 inwardNormal, Vector3 innerCenter,
+                float inner, float rim, float depth)
+            {
+                Face = face;
+                Tangent = tangent;
+                InwardNormal = inwardNormal;
+                InnerCenter = innerCenter;
+                float halfOffset = inner * 0.5f + rim * 0.5f;
+                Vector3 barBase = innerCenter + inwardNormal * (depth * 0.5f);
+                TopCenter = barBase + Vector3.up * halfOffset;
+                BottomCenter = barBase - Vector3.up * halfOffset;
+                LeftCenter = barBase - tangent * halfOffset;
+                RightCenter = barBase + tangent * halfOffset;
+                float frameWidth = inner + 2f * rim;
+                HorizontalBarSize = Abs(tangent) * frameWidth + Vector3.up * rim + Abs(inwardNormal) * depth;
+                VerticalBarSize = Abs(tangent) * rim + Vector3.up * inner + Abs(inwardNormal) * depth;
+                PlateCenter = innerCenter - inwardNormal * (PlateSurfaceThickness * 0.5f);
+                PlateSize = Abs(tangent) * inner + Vector3.up * inner + Abs(inwardNormal) * PlateSurfaceThickness;
+                TrayBounds = new Bounds(innerCenter + inwardNormal * (depth * 0.5f),
+                    Abs(tangent) * frameWidth + Vector3.up * frameWidth + Abs(inwardNormal) * depth);
+            }
+        }
+
+        /// <summary>Room-local geometry of a tray fixture (frame bars + plate anchor).</summary>
+        public static TrayGeometry GetTrayGeometry(RoomLayout room, FixtureLayout tray)
+        {
+            Vector3 s = room.size;
+            switch (tray.FaceSide)
+            {
+                case WallSide.North:
+                    return new TrayGeometry(WallSide.North, Vector3.right, Vector3.back,
+                        new Vector3(tray.center.x, tray.center.y, s.z * 0.5f), tray.inner, tray.rim, tray.depth);
+                case WallSide.South:
+                    return new TrayGeometry(WallSide.South, Vector3.right, Vector3.forward,
+                        new Vector3(tray.center.x, tray.center.y, -s.z * 0.5f), tray.inner, tray.rim, tray.depth);
+                case WallSide.East:
+                    return new TrayGeometry(WallSide.East, Vector3.forward, Vector3.left,
+                        new Vector3(s.x * 0.5f, tray.center.y, tray.center.x), tray.inner, tray.rim, tray.depth);
+                default:
+                    return new TrayGeometry(WallSide.West, Vector3.forward, Vector3.right,
+                        new Vector3(-s.x * 0.5f, tray.center.y, tray.center.x), tray.inner, tray.rim, tray.depth);
+            }
+        }
+
+        /// <summary>SYS-13: a Block box, a Tray's four bars and (SYS-14) the tray's plate surface.</summary>
+        static void AddFixture(RoomLayout room, FixtureLayout fixture, List<BoxSpec> boxes)
+        {
+            if (fixture.IsBlock)
+            {
+                boxes.Add(new BoxSpec($"Fixture_{fixture.id}", GreyboxPart.Fixture, fixture.center, fixture.size));
+                return;
+            }
+            var g = GetTrayGeometry(room, fixture);
+            boxes.Add(new BoxSpec($"Fixture_{fixture.id}_Top", GreyboxPart.Fixture, g.TopCenter, g.HorizontalBarSize));
+            boxes.Add(new BoxSpec($"Fixture_{fixture.id}_Bottom", GreyboxPart.Fixture, g.BottomCenter, g.HorizontalBarSize));
+            boxes.Add(new BoxSpec($"Fixture_{fixture.id}_Left", GreyboxPart.Fixture, g.LeftCenter, g.VerticalBarSize));
+            boxes.Add(new BoxSpec($"Fixture_{fixture.id}_Right", GreyboxPart.Fixture, g.RightCenter, g.VerticalBarSize));
+            if (fixture.HasPlate)
+                boxes.Add(new BoxSpec($"{fixture.plate.id}_Surface", GreyboxPart.PlateSurface, g.PlateCenter, g.PlateSize));
+        }
+
         static void AddMembrane(RoomLayout room, DoorLayout door, List<BoxSpec> boxes)
         {
             string name = $"Membrane_{door.socketId}";
@@ -250,9 +375,21 @@ namespace NullSpace.Rooms
                 return;
             }
             GetWallFrame(room, door.Side, out Vector3 tangent, out Vector3 normal, out float normalDistance, out _);
-            Vector3 center = tangent * door.offset + normal * normalDistance + Vector3.up * (door.height * 0.5f);
-            boxes.Add(new BoxSpec(name, GreyboxPart.Membrane, center,
-                AxisSize(tangent, normal, door.width, door.height, MembraneThickness)));
+            if (door.IsUprightFloorDoor)
+            {
+                Vector3 center = tangent * door.offset + normal * normalDistance + Vector3.up * (door.height * 0.5f);
+                boxes.Add(new BoxSpec(name, GreyboxPart.Membrane, center,
+                    AxisSize(tangent, normal, door.width, door.height, MembraneThickness)));
+                return;
+            }
+            // SYS-24: the film sits at the opening centre, its height running along the door's own up axis.
+            Vector3 u = door.LocalUp;
+            Vector3 v = Mathf.Abs(u.y) > 0.5f ? tangent : Vector3.up;
+            float verticalExtent = Mathf.Abs(u.y) > 0.5f ? door.height : door.width;
+            Vector3 filmCenter = tangent * door.offset + normal * normalDistance
+                                 + Vector3.up * (door.elevation + verticalExtent * 0.5f);
+            boxes.Add(new BoxSpec(name, GreyboxPart.Membrane, filmCenter,
+                Abs(u) * door.height + Abs(v) * door.width + Abs(normal) * MembraneThickness));
         }
 
         /// <summary>
@@ -415,27 +552,70 @@ namespace NullSpace.Rooms
             foreach (var door in room.doors)
             {
                 if (door.Side != side) continue; // hatches never match a wall side
-                float half = door.width * 0.5f + door.frameThickness;
-                openings.Add((door.offset - half, door.offset + half, 0f, door.height + door.frameThickness, door, null));
+                if (door.IsUprightFloorDoor)
+                {
+                    float half = door.width * 0.5f + door.frameThickness;
+                    openings.Add((door.offset - half, door.offset + half, 0f, door.height + door.frameThickness, door, null));
+                    continue;
+                }
+                // SYS-24: elevated / rotated doors cut their full wall-plane box (opening plus frame).
+                var (minAlong, maxAlong, minVert, maxVert) = door.WallOpeningBox(room);
+                openings.Add((minAlong, maxAlong, minVert, maxVert, door, null));
             }
             foreach (var window in room.windows)
             {
                 if (window.Side != side) continue;
                 openings.Add((window.Min, window.Max, window.Bottom, window.Top, null, window));
             }
-            openings.Sort((a, b) => a.min.CompareTo(b.min));
+            openings.Sort((a, b) =>
+            {
+                int byMin = a.min.CompareTo(b.min);
+                return byMin != 0 ? byMin : a.bottom.CompareTo(b.bottom);
+            });
 
             string prefix = $"Wall_{side}";
             int segment = 0;
             float cursor = -length * 0.5f;
-            foreach (var o in openings)
+            // Cut wall columns. Openings that share along-wall x (SYS-24 doors at the same offset with different
+            // elevations) form ONE column with several vertical holes: each hole keeps its own frame, and the piece
+            // above a hole runs to the next hole's bottom, so the wall between two doors stays closed. Columns with a
+            // single opening emit exactly the pieces the pre-SYS-24 code did, in the same order.
+            int index = 0;
+            while (index < openings.Count)
             {
-                AddSegment(boxes, $"{prefix}_{segment++:00}", wallCenter, tangent, normal, cursor, o.min, 0f, h, t);
-                AddSegment(boxes, $"{prefix}_{segment++:00}_Sill", wallCenter, tangent, normal, o.min, o.max, 0f, o.bottom, t);
-                AddSegment(boxes, $"{prefix}_{segment++:00}_Lintel", wallCenter, tangent, normal, o.min, o.max, o.top, h, t);
-                if (o.door != null) AddDoorFrame(boxes, o.door, wallCenter, tangent, normal, t);
-                else AddWindow(boxes, o.window, side, wallCenter, tangent, normal, t);
-                cursor = o.max;
+                float columnMax = openings[index].max;
+                int end = index + 1;
+                while (end < openings.Count && openings[end].min < columnMax)
+                {
+                    columnMax = Mathf.Max(columnMax, openings[end].max);
+                    end++;
+                }
+                float columnMin = openings[index].min;
+
+                AddSegment(boxes, $"{prefix}_{segment++:00}", wallCenter, tangent, normal, cursor, columnMin, 0f, h, t);
+
+                // The holes of one column cannot overlap (door/window overlap validation); sort bottom-up.
+                var holes = new List<(float bottom, float top, DoorLayout door, WindowLayout window)>(end - index);
+                for (int i = index; i < end; i++)
+                    holes.Add((openings[i].bottom, openings[i].top, openings[i].door, openings[i].window));
+                holes.Sort((a, b) => a.bottom.CompareTo(b.bottom));
+
+                for (int i = 0; i < holes.Count; i++)
+                {
+                    var hole = holes[i];
+                    if (i == 0)
+                        AddSegment(boxes, $"{prefix}_{segment++:00}_Sill", wallCenter, tangent, normal,
+                            columnMin, columnMax, 0f, hole.bottom, t);
+                    // Above the hole: up to the next hole's bottom (the wall between two stacked doors) or to the top.
+                    float aboveTo = i + 1 < holes.Count ? holes[i + 1].bottom : h;
+                    AddSegment(boxes, $"{prefix}_{segment++:00}_Lintel", wallCenter, tangent, normal,
+                        columnMin, columnMax, hole.top, aboveTo, t);
+                    if (hole.door != null) AddDoorFrame(boxes, hole.door, wallCenter, tangent, normal, t);
+                    else AddWindow(boxes, hole.window, side, wallCenter, tangent, normal, t);
+                }
+
+                cursor = columnMax;
+                index = end;
             }
             AddSegment(boxes, $"{prefix}_{segment:00}", wallCenter, tangent, normal, cursor, length * 0.5f, 0f, h, t);
         }
@@ -485,18 +665,42 @@ namespace NullSpace.Rooms
 
             // Frame is slightly deeper than the wall so it reads as a separate piece.
             float depth = wallThickness + 0.1f;
-            float jambHeight = door.height + f;
-            float halfClear = door.width * 0.5f;
             string prefix = $"DoorFrame_{door.socketId}";
 
-            Vector3 Center(float along, float up) => wallCenter + tangent * along + Vector3.up * up;
+            if (door.IsUprightFloorDoor)
+            {
+                float jambHeight = door.height + f;
+                float halfClear = door.width * 0.5f;
+                Vector3 Center(float along, float up) => wallCenter + tangent * along + Vector3.up * up;
+
+                boxes.Add(new BoxSpec($"{prefix}_JambL", FramePart(door),
+                    Center(door.offset - halfClear - f * 0.5f, jambHeight * 0.5f), AxisSize(tangent, normal, f, jambHeight, depth)));
+                boxes.Add(new BoxSpec($"{prefix}_JambR", FramePart(door),
+                    Center(door.offset + halfClear + f * 0.5f, jambHeight * 0.5f), AxisSize(tangent, normal, f, jambHeight, depth)));
+                boxes.Add(new BoxSpec($"{prefix}_Head", FramePart(door),
+                    Center(door.offset, door.height + f * 0.5f), AxisSize(tangent, normal, door.width, f, depth)));
+                return;
+            }
+
+            // SYS-24: the frame follows the door's own up axis — jambs run along up (nothing on the −up side, wall
+            // doors have no sill bar), the head closes the +up end. v is the in-wall axis across up.
+            Vector3 u = door.LocalUp;
+            Vector3 v = Mathf.Abs(u.y) > 0.5f ? tangent : Vector3.up;
+            float jambLength = door.height + f;
+            float verticalExtent = Mathf.Abs(u.y) > 0.5f ? door.height : door.width;
+            Vector3 openingCenter = wallCenter + tangent * door.offset
+                                    + Vector3.up * (door.elevation + verticalExtent * 0.5f);
+            Vector3 RotatedCenter(float du, float dv) => openingCenter + u * du + v * dv;
 
             boxes.Add(new BoxSpec($"{prefix}_JambL", FramePart(door),
-                Center(door.offset - halfClear - f * 0.5f, jambHeight * 0.5f), AxisSize(tangent, normal, f, jambHeight, depth)));
+                RotatedCenter(f * 0.5f, -(door.width * 0.5f + f * 0.5f)),
+                Abs(u) * jambLength + Abs(v) * f + Abs(normal) * depth));
             boxes.Add(new BoxSpec($"{prefix}_JambR", FramePart(door),
-                Center(door.offset + halfClear + f * 0.5f, jambHeight * 0.5f), AxisSize(tangent, normal, f, jambHeight, depth)));
+                RotatedCenter(f * 0.5f, door.width * 0.5f + f * 0.5f),
+                Abs(u) * jambLength + Abs(v) * f + Abs(normal) * depth));
             boxes.Add(new BoxSpec($"{prefix}_Head", FramePart(door),
-                Center(door.offset, door.height + f * 0.5f), AxisSize(tangent, normal, door.width, f, depth)));
+                RotatedCenter(door.height * 0.5f + f * 0.5f, 0f),
+                Abs(u) * f + Abs(v) * door.width + Abs(normal) * depth));
         }
 
         static Vector3 AxisSize(Vector3 tangent, Vector3 normal, float alongTangent, float height, float alongNormal)

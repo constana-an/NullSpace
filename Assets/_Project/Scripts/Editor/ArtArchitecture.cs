@@ -472,25 +472,7 @@ namespace NullSpace.EditorTools
             }
         }
 
-        /// <summary>The opening plus its frame, as a room-local box (same extents as the solver's door cut).</summary>
-        static Bounds DoorCutInner(RoomLayout room, DoorLayout d)
-        {
-            float f = d.frameThickness, t = room.wallThickness;
-            Vector3 s = room.size;
-            if (d.IsHatch)
-            {
-                Vector3 up = d.LocalUp;
-                float ax = (Mathf.Abs(up.x) > 0.5f ? d.height : d.width) * 0.5f + f;
-                float az = (Mathf.Abs(up.z) > 0.5f ? d.height : d.width) * 0.5f + f;
-                float y = d.Side == WallSide.Ceiling ? s.y + t * 0.5f : -t * 0.5f;
-                return new Bounds(new Vector3(d.offset, y, d.offsetZ), new Vector3(2f * ax, t, 2f * az));
-            }
-            Vector3 n = OutwardOf(d);
-            Vector3 tangent = Mathf.Abs(n.z) > 0.5f ? Vector3.right : Vector3.forward;
-            float dist = (Mathf.Abs(n.z) > 0.5f ? s.z : s.x) * 0.5f + t * 0.5f;
-            float top = d.height + f;
-            Vector3 centre = tangent * d.offset + n * dist + Vector3.up * (top * 0.5f);
-            return new Bounds(centre, Abs(tangent * (d.width + 2f * f) + Vector3.up * top + n * t));
-        }
+        /// <summary>The opening plus its frame, as a room-local box (the solver's door cut, SYS-24 aware).</summary>
+        static Bounds DoorCutInner(RoomLayout room, DoorLayout d) => GreyboxRoomSolver.DoorCut(room, d);
     }
 }

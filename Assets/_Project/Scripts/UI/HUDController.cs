@@ -328,6 +328,7 @@ namespace NullSpace.UI
                 case RotationRejection.OutsideSafetyBand: return "MOVE CLOSER TO THE AXIS";
                 case RotationRejection.InDoorway: return "STEP OUT OF THE DOORWAY";
                 case RotationRejection.TargetPoseBlocked: return "BLOCKED: THE ROOM WOULD HIT YOU";
+                case RotationRejection.ObjectBlocked: return "BOX IN THE WAY";
                 case RotationRejection.NotRotatable:
                 case RotationRejection.OccupantOutsideRoom: return "NOT IN A ROTATION CHAMBER";
                 default: return null;

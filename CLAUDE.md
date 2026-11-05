@@ -152,6 +152,10 @@ t(){ perl -e 'alarm shift; exec @ARGV' "$@" </dev/null; }   # 用法：t 60 unit
 
 > zsh 不做变量分词：不要把 `"editors --installed"` 这样的整串放进变量再展开。
 
+### 一键验证（agent 首选）
+
+`Tools/verify.sh`（生成 + EditMode）、`Tools/verify.sh play`（再加 PlayMode）、`FILTER=NullSpace.Tests.PlayMode.XxxTests Tools/verify.sh play-only`。带锁（多个 agent 可同时调用，自动排队），只输出失败摘要；退出码 0 全绿 / 1 编译或生成失败 / 2 测试失败。
+
 ### 批处理（Editor 必须关闭；CI/验收以此为准）
 
 ```bash
@@ -238,19 +242,14 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **构建自动通关** `-autoplay`（`PrototypeAutoplay`）：在构建里按 §4.7 主解驱动游戏组件走完全程并 Reset，Player.log 写 `[Autoplay] PASS/FAIL`，退出码 0/1。
 - 试玩包：`Documentation/Playtest/Playtest_Kit_v0.1.md`；验收：`Documentation/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（无远端，Issue 记在这里）。
 
-## 当前状态
+## 当前状态（快照，2026-11-05；每次里程碑覆盖重写，不要往下追加流水账）
 
-- Sprint 0 完成：工程骨架、JSON → 灰盒房间生成器、macOS 构建。
-- Sprint 1 完成：自研 Kinematic PlayerMotor（6 轴 Up、上台阶）、PlayerCamera、Input System 映射（含预留手柄）、交互射线 + UI Toolkit HUD、步伐与跳跃手感层（PlayerViewMotion + 程序脚步声）、Sandbox 扩为 Room_A + Room_B，门改为 2.2 m 正方形。试玩反馈后：步伐晃动调低约 25%，鼠标 0.11°/count、摇杆 240°/s。
-- Sprint 2 完成：ROTATE 方案 B（数据、事务、Stasis、预览、1.2 s 动画、机械声占位、三档舒适性），`Sandbox_Rotation_01`。用户试玩反馈：效果不错。
-- Sprint 3 完成：RoomGraph + 替换语义 CONNECT、DoorTraversalSolver（§2.5 每种组合都有测试）、淡出淡入穿门、扫描器、CONNECT 声音和门框闪烁占位，`Sandbox_Connect_01`（A 枢纽、B 可旋转立方体、C、D 竖井房）。测试：84 个 EditMode + 34 个 PlayMode 全绿。
-- Sprint 4 完成（首个原型验收）：`Prototype_01`（窗户、注视发现、PuzzleDirector、Goal、Reset Puzzle + 暂停菜单、完成画面）、机器人玩家 PlayMode 测试（主解、180° 替代解、§4.8 陷阱 1–4，每条都验证可恢复 + Reset）、扫描器表格化、上台阶前向跳变在镜头层消除（物理仍推进 0.175 m，`PlayerMotor.SteppedUp` → `PlayerViewMotion` 平滑追上）、`-autoplay` 构建验收。测试：EditMode + PlayMode 全绿（数字见验收文档）。
-- 原型 v0.1 试玩通过；唯一明确反馈"美术太粗糙"。结果与修订案 §7 假设结论：`Documentation/Playtest/Playtest_Results_v0.1.md`（多数为"暂定通过"，假设 3 未验证）。
-- 已知：见 `Documentation/Issues.md`（B_02 offsetZ 2.75 而非 2.9、无结尾外部段、Windows 未实测等）。
-- Vertical Slice v0.2 规划完成：六关纸面设计 `Documentation/GDD/Levels_v0.2.md`（系统能力编号 SYS-xx），计划 `Documentation/VerticalSlice_v0.2_Plan.md`（Sprint 5–12、并行方案、文件归属、美术"风格达标"标准）。
-- Sprint 5 完成（风格接口）：生成器拆成 Gameplay / Presentation 两层（`IRoomPartRenderer`、`ILevelStyle`、`LevelStyles.json`），生成物不入库，PlayMode 测试自行生成场景；四个场景的指纹与重构前逐对象一致。
-- S6A 完成：`Art_v1` 风格（手写平涂 / 描边 / 天空着色器、Blender 模块件），S1 通过（变体 B）。S6B 完成：主菜单、01 → 03 关间流程、存档、`abilities`、`[Playtest]` 日志、三关 JSON。
-- S6 试玩反馈（2026-11-05，"操作不行、美术简陋"）后插入 S6C 手感修复（输入卫生、设置菜单、灵敏度 0.22、减速 40）和 S6D `Art_v2`（建筑浮雕、窗外远景、暖色重配），01–03 与原型都用 `Art_v2`。复试通过（2026-11-05），见 `VerticalSlice_v0.2_Plan.md` §0。
-- 下一步：S7A（美术套件扩展）、S7B（物体与供电系统，关键路径）、S7C（只剩中英双语）。
-- Sprint 6B 完成（分支 `claude/s6b-levels-01-03-47cf3a`，未合入 main）：主菜单 + 01→03 关间流程 + 本地 JSON 存档 / 继续 / 选关、`abilities` + 锁形图标 + 按关首次提示、`[Playtest]` 日志、Level 01–03 JSON、`-autoplay` 跑 01→03→Prototype_01。测试：EditMode 108 + PlayMode 58 全绿；macOS 构建 0 错误；构建内 `-autoplay` 全 PASS。待用户 10 分钟灰盒试玩（计划 §7）。
-- Sprint 6C（手感修复，分支 `s6c-feel`，未合入 main）：输入卫生（所有不读输入的状态清移动与跳跃缓冲、失焦复位、关 IME）+ `[Playtest] input` 日志 + F3 面板、设置菜单（SYS-04 提前：灵敏度 / 反转 Y / FOV / 晃动 / 旋转舒适档）、默认灵敏度 0.22、减速 40。粘键根因在本机未复现，见 Issues #24；鼠标倍率见 #25。
+- **所在阶段**：Vertical Slice v0.2。Sprint 0–6（含 S6A 美术风格、S6B 关卡流程、S6C 手感修复、S6D Art_v2）**全部已合入 main**。历史细节看 `git log` 和 `Documentation/VerticalSlice_v0.2_Plan.md`，这里不重复。
+- **已有关卡**（`Assets/_Project/Data/Levels/`）：`Prototype_01`、`Level_01_Entry`、`Level_02_Rotation`、`Level_03_Connection`，以及沙盒 `Sandbox_Greybox_01` / `Sandbox_Rotation_01` / `Sandbox_Connect_01`。四个正式关都用 `Art_v2`（`LevelStyles.json`）。
+- **S7B 物体与供电（分支 `s7b-objects`，未合入、未提交）**：`fixtures`（Block / Tray + 压力板）、`objects`（1 m 箱子 `MovableBody`，推箱、按 CellGravity 下落、不出房间）、墙门 `elevation` / `up`（侧躺、倒立）/ `powered`、RoomGraph 供电（`IsPowered` / `SetPowered` / `IsTraversable`，未供电门实心不可穿越）、旋转 × 物体（`ObjectBlocked`、相位 Stasis、预览画固定装置落点）、Reset 与扫描器 `OFFLINE`。沙盒 `Sandbox_Objects_01`（关卡 04 布局，主解 / 替代解 / 陷阱 1–4 都有机器人测试）。契约与决策：`Documentation/Architecture/S7B_Objects_Design.md`。
+- **已有系统**：自研 PlayerMotor + 手感层、ROTATE（方案 B）、RoomGraph 替换语义 CONNECT、穿门求解器、扫描器、注视发现、PuzzleDirector / Reset、主菜单 + 01→03 流程 + 本地存档、`abilities` 提示、设置菜单（灵敏度 / 反转 Y / FOV / 晃动 / 旋转舒适档）、`[Playtest]` 日志、`-autoplay` 构建验收。
+- **验证状态**（s7b-objects，2026-11-05）：EditMode 300 + PlayMode 90 全绿；macOS 构建 0 错误；构建内 `-autoplay` 四关 PASS。S6 复试通过（2026-11-05）。
+- **尚未做**：S7B 的门框指示灯与电缆涂装（归 S7A）、美术套件扩展（S7A）、中英双语与字符串表（S7C，仅剩 SYS-05）、关卡 04–06、外部段与结尾、Windows 实测。
+- **下一步**：你试玩 `Sandbox_Objects_01`（推箱与托盘手感）→ 合入 S7B → S8B 关卡 04（基本就是把沙盒升级成正式关）、S7A / S7C 并行。需求见 `Documentation/GDD/Levels_v0.2.md`，任务拆分见计划文档 §2–§3。
+- **已知问题**：`Documentation/Issues.md`（近期重点：#23 旋转起始单帧卡顿、#25 真机鼠标灵敏度、#26 窗户都正对其他房间看不到街景）。
+- **工程位置**：只在 `~/Dev/NullSpace` 工作。`~/Documents/Claude/Projects/Null Space` 是已过期的旧副本（iCloud 会生成冲突副本破坏 Library，见 Issues #14），别在那里改。

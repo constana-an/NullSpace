@@ -1,4 +1,5 @@
 using System;
+using NullSpace.Puzzles;
 using NullSpace.Spatial;
 using UnityEngine;
 
@@ -219,7 +220,8 @@ namespace NullSpace.Player
             bool wasGroundedLastStep = IsGrounded;
             float impactSpeed = Mathf.Max(0f, -verticalSpeed);
             Vector3 displacement = (planar + up * verticalSpeed) * dt;
-            position = CollideAndSlide(position, displacement, up, wasGrounded && !jumped, ref velocity);
+            bool pushedBox = false;
+            position = CollideAndSlide(position, displacement, up, wasGrounded && !jumped, dt, ref velocity, ref pushedBox);
 
             if (wasGrounded && !jumped && Vector3.Dot(velocity, up) <= 0f
                 && CastCapsule(position, -up, tuning.groundSnapDistance, out RaycastHit snapHit)
@@ -357,8 +359,10 @@ namespace NullSpace.Player
             return true;
         }
 
-        Vector3 CollideAndSlide(Vector3 position, Vector3 displacement, Vector3 up, bool grounded, ref Vector3 velocity)
+        Vector3 CollideAndSlide(Vector3 position, Vector3 displacement, Vector3 up, bool grounded, float dt,
+            ref Vector3 velocity, ref bool pushedBox)
         {
+            MovableBody pushedBody = null; // the box this step pushed and actually moved (SYS-11)
             for (int i = 0; i < MaxSlideIterations; i++)
             {
                 float distance = displacement.magnitude;
@@ -375,6 +379,34 @@ namespace NullSpace.Player
                 position += direction * travel;
                 displacement = direction * (distance - travel);
 
+                // SYS-11 push: walking into a resting movable box slides it ahead of the player. Once per step, so a
+                // box can never outrun PushSpeed; without the flag the slide loop would push it once per iteration.
+                var movable = hit.collider.GetComponent<MovableBody>();
+                if (movable != null && !pushedBox && grounded && movable.IsGrounded && !movable.InStasis
+                    && Vector3.Dot(direction, hit.normal) < 0f)
+                {
+                    // Axis from the direction, not the remaining length: at tiny frame times the remainder is below PushAxis's
+                    // zero threshold even though the player is clearly walking into the box.
+                    Vector3 pushAxis = MovableBodyMath.PushAxis(direction, -m_Gravity.Up);
+                    if (pushAxis != Vector3.zero)
+                    {
+                        pushedBox = true;
+                        float moved = movable.TryPush(pushAxis, dt);
+                        if (moved > 0f) pushedBody = movable;
+                        float along = Vector3.Dot(velocity, pushAxis);
+                        if (Mathf.Abs(along) > MovableBodyMath.PushSpeed)
+                            velocity -= pushAxis * (along - Mathf.Sign(along) * MovableBodyMath.PushSpeed);
+                        // The player may not advance along the push axis farther than the box just did.
+                        float axisAmount = Vector3.Dot(displacement, pushAxis);
+                        if (axisAmount > 0f)
+                        {
+                            displacement -= pushAxis * axisAmount;
+                            displacement += pushAxis * Mathf.Min(axisAmount, moved);
+                        }
+                        continue;
+                    }
+                }
+
                 if (grounded && !IsWalkable(hit.normal, up) && TryStepUp(position, displacement, up, out Vector3 stepped))
                 {
                     position = stepped;
@@ -390,6 +422,9 @@ namespace NullSpace.Player
                 }
 
                 displacement = Vector3.ProjectOnPlane(displacement, normal);
+                // Catching up with a box we just pushed is not a wall: keep the walking speed (already capped to the
+                // push speed above), or the next step starts from ~0 and the push stalls.
+                if (pushedBody != null && movable == pushedBody) continue;
                 // Grounded contacts may redirect the displacement (up a ramp or a ledge corner) but must never turn
                 // into vertical velocity, or the player gets launched off the top like a ski jump.
                 if (Vector3.Dot(velocity, normal) < 0f)

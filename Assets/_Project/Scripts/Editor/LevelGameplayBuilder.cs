@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NullSpace.Core;
@@ -21,6 +22,8 @@ namespace NullSpace.EditorTools
         /// <summary>Goal trigger objects (under the room's InteractionPoints), with their layout and room.</summary>
         public readonly List<(GoalLayout goal, RoomLayout room, GameObject zone)> Goals = new List<(GoalLayout, RoomLayout, GameObject)>();
         public readonly List<(InteractableLayout layout, GameObject go)> Interactables = new List<(InteractableLayout, GameObject)>();
+        /// <summary>SYS-10 movable objects (root-level Objects/&lt;id&gt;), for the style to give a mesh and material.</summary>
+        public readonly List<(ObjectLayout layout, GameObject go)> Objects = new List<(ObjectLayout, GameObject)>();
         public Camera PlayerCamera;
         public RoomGraphManager Graph;
         /// <summary>Null when the level has no rotatable room.</summary>
@@ -87,6 +90,9 @@ namespace NullSpace.EditorTools
                 ctx.RotationPreview = BuildRotationController(motor);
 
             ctx.Graph = BuildGraphRuntime(levelJson, motor);
+
+            BuildObjects(level, ctx);
+            BuildPlates(level, ctx, motor);
 
             var hud = new GameObject("HUD");
             var document = hud.AddComponent<UIDocument>();
@@ -159,6 +165,56 @@ namespace NullSpace.EditorTools
             controller.Preview = preview;
             controller.RotationAudio = go.AddComponent<RoomRotationAudio>();
             return preview;
+        }
+
+        /// <summary>
+        /// SYS-10 movable objects at the scene root: Objects/&lt;id&gt;. World pose = room position + local bottom
+        /// centre + half size along up. Solid kinematic box (BoxCollider on a scaled unit cube, like devices); the
+        /// mesh and material are presentation, filled in by the level style's Decorate.
+        /// </summary>
+        static void BuildObjects(LevelLayout level, LevelBuildContext ctx)
+        {
+            if (level.objects.Count == 0) return;
+            var root = new GameObject("Objects").transform;
+            foreach (ObjectLayout obj in level.objects)
+            {
+                var go = new GameObject(obj.id);
+                go.transform.SetParent(root, false);
+                go.transform.position = ctx.Rooms[obj.roomId].position
+                                         + obj.position + Vector3.up * (obj.size * 0.5f);
+                go.transform.localScale = Vector3.one * obj.size;
+                var collider = go.AddComponent<BoxCollider>();
+                collider.size = Vector3.one;
+                var rigidbody = go.AddComponent<Rigidbody>();
+                rigidbody.isKinematic = true;
+                var body = go.AddComponent<MovableBody>();
+                body.Configure(obj.id, obj.size, ctx.Graph);
+                go.AddComponent<MeshFilter>();
+                go.AddComponent<MeshRenderer>();
+                ctx.Objects.Add((obj, go));
+            }
+        }
+
+        /// <summary>
+        /// SYS-14: a PressurePlate on each tray plate anchor (built by GreyboxRoomBuilder under the room's
+        /// InteractionPoints), wired to the sockets it powers.
+        /// </summary>
+        static void BuildPlates(LevelLayout level, LevelBuildContext ctx, PlayerMotor player)
+        {
+            foreach (RoomLayout room in level.rooms)
+            {
+                foreach (FixtureLayout fixture in room.fixtures)
+                {
+                    if (!fixture.HasPlate) continue;
+                    Transform anchor = ctx.Rooms[room.roomId]
+                        .Find($"{GreyboxRoomBuilder.InteractionPointsName}/{fixture.plate.id}");
+                    if (anchor == null)
+                        throw new InvalidOperationException(
+                            $"Level '{level.levelId}': plate anchor '{fixture.plate.id}' is missing in room '{room.roomId}'.");
+                    var plate = anchor.gameObject.AddComponent<PressurePlate>();
+                    plate.Configure(fixture.plate.id, fixture.plate.powers, fixture.inner, player);
+                }
+            }
         }
 
         /// <summary>

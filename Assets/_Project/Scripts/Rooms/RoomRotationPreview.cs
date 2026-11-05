@@ -10,6 +10,9 @@ namespace NullSpace.Rooms
     /// outline in its predicted pose plus an arc arrow from where the door is now to where it will be. The selected
     /// direction is drawn bold in Signal Red, the other faint Ivory. Only lines: the cube's outer shell looks the same
     /// in every pose, so the doors (and where they end up) are what tells the two directions apart.
+    ///
+    /// SYS-12: each fixture (block, tray bars) is also drawn as the outline of its collision boxes in the predicted
+    /// pose, so the player can see where a tray or ridge will land relative to a box that stays in place.
     /// </summary>
     public class RoomRotationPreview : MonoBehaviour
     {
@@ -25,8 +28,14 @@ namespace NullSpace.Rooms
         public Material LineMaterial { get => lineMaterial; set => lineMaterial = value; }
         public bool IsShowing => m_Used > 0;
 
+        static readonly string[] TrayBars = { "Top", "Bottom", "Left", "Right" };
+
         readonly List<LineRenderer> m_Pool = new List<LineRenderer>();
+        readonly List<BoxCollider> m_FixtureBoxes = new List<BoxCollider>();
         int m_Used;
+
+        /// <summary>Fixture outlines drawn by the last <see cref="Show"/> (one per collision box per direction).</summary>
+        public int FixtureOutlineCount { get; private set; }
 
         static Color Selected => NullSpacePalette.SignalRed;
         static Color Other => new Color(NullSpacePalette.Ivory.r, NullSpacePalette.Ivory.g, NullSpacePalette.Ivory.b, 0.5f);
@@ -36,6 +45,7 @@ namespace NullSpace.Rooms
         public void Show(RoomShell room, int selectedDirection, bool allowedPlus, bool allowedMinus)
         {
             Hide();
+            CollectFixtureBoxes(room, m_FixtureBoxes);
             Vector3 pivot = room.PivotWorld;
             Vector3 axis = room.AxisWorld;
             float half = room.Edge * 0.5f;
@@ -49,6 +59,12 @@ namespace NullSpace.Rooms
                 Color color = selected ? Selected : Other;
                 float width = selected ? SelectedWidth : OtherWidth;
                 Quaternion delta = RoomRotationMath.QuarterTurn(room.Axis, direction);
+
+                foreach (BoxCollider box in m_FixtureBoxes)
+                {
+                    Line(BoxOutline(box, pivot, delta), color, width);
+                    FixtureOutlineCount++;
+                }
 
                 foreach (DoorOpening door in room.Doors)
                 {
@@ -86,6 +102,42 @@ namespace NullSpace.Rooms
         {
             for (int i = 0; i < m_Used; i++) m_Pool[i].gameObject.SetActive(false);
             m_Used = 0;
+            FixtureOutlineCount = 0;
+        }
+
+        /// <summary>The collision boxes of every fixture on the shell (a block's box; a tray's four bars).</summary>
+        public static void CollectFixtureBoxes(RoomShell room, List<BoxCollider> into)
+        {
+            into.Clear();
+            foreach (RoomFixture fixture in room.Fixtures)
+            {
+                if (fixture.Transform == null) continue;
+                if (!fixture.IsTray)
+                {
+                    if (fixture.Transform.TryGetComponent(out BoxCollider block)) into.Add(block);
+                    continue;
+                }
+                Transform parent = fixture.Transform.parent;
+                foreach (string bar in TrayBars)
+                {
+                    Transform t = parent != null ? parent.Find($"Fixture_{fixture.Id}_{bar}") : null;
+                    if (t != null && t.TryGetComponent(out BoxCollider c)) into.Add(c);
+                }
+            }
+        }
+
+        /// <summary>
+        /// The 12 edges of <paramref name="box"/> turned by <paramref name="delta"/> about <paramref name="pivot"/>,
+        /// as one strip (a few vertical edges are traced twice).
+        /// </summary>
+        static Vector3[] BoxOutline(BoxCollider box, Vector3 pivot, Quaternion delta)
+        {
+            Transform t = box.transform;
+            Vector3 c = box.center, h = box.size * 0.5f;
+            Vector3 P(float x, float y, float z) => pivot + delta * (t.TransformPoint(c + Vector3.Scale(h, new Vector3(x, y, z))) - pivot);
+            Vector3 b0 = P(-1, -1, -1), b1 = P(1, -1, -1), b2 = P(1, -1, 1), b3 = P(-1, -1, 1);
+            Vector3 t0 = P(-1, 1, -1), t1 = P(1, 1, -1), t2 = P(1, 1, 1), t3 = P(-1, 1, 1);
+            return new[] { b0, b1, b2, b3, b0, t0, t1, b1, t1, t2, b2, t2, t3, b3, t3, t0 };
         }
 
         void Line(Vector3[] points, Color color, float width)

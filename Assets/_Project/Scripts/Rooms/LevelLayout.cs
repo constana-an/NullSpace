@@ -29,6 +29,8 @@ namespace NullSpace.Rooms
         public LevelAbilities abilities = new LevelAbilities();
         /// <summary>SYS-02 first-time HUD hints. Empty / missing = <see cref="LevelHint.Defaults"/>.</summary>
         public List<LevelHint> hints = new List<LevelHint>();
+        /// <summary>SYS-10 movable objects (S7B Phase 1: data + validation only; Phase 2 spawns them).</summary>
+        public List<ObjectLayout> objects = new List<ObjectLayout>();
 
         public bool HasGoal => goal != null && !string.IsNullOrEmpty(goal.roomId);
 
@@ -73,6 +75,33 @@ namespace NullSpace.Rooms
                     throw new FormatException($"Connection {c.a} <-> {c.b} connects a socket to itself.");
                 if (!connected.Add(c.a) || !connected.Add(c.b))
                     throw new FormatException($"Connection {c.a} <-> {c.b}: a socket can only have one connection.");
+            }
+
+            // SYS-14: plates power sockets (cross-room allowed, SYS-35); ids must be unique — they name scene objects.
+            var plateIds = new HashSet<string>();
+            foreach (var room in rooms)
+            {
+                foreach (var fixture in room.fixtures)
+                {
+                    if (!fixture.HasPlate) continue;
+                    if (!plateIds.Add(fixture.plate.id))
+                        throw new FormatException($"Level '{levelId}' has duplicate plate id '{fixture.plate.id}'.");
+                    fixture.plate.powers ??= new List<string>();
+                    foreach (string socketId in fixture.plate.powers)
+                    {
+                        if (!socketIds.Contains(socketId))
+                            throw new FormatException($"Plate '{fixture.plate.id}' powers unknown socket '{socketId}'.");
+                    }
+                }
+            }
+
+            objects ??= new List<ObjectLayout>();
+            var objectIds = new HashSet<string>();
+            foreach (var obj in objects)
+            {
+                obj.Validate(this);
+                if (!objectIds.Add(obj.id))
+                    throw new FormatException($"Level '{levelId}' has duplicate object id '{obj.id}'.");
             }
 
             interactables ??= new List<InteractableLayout>();
@@ -183,6 +212,8 @@ namespace NullSpace.Rooms
         public List<DoorLayout> doors = new List<DoorLayout>();
         /// <summary>Glazed wall openings (v1.1 Q7): block the player, not the view. Never in rotatable rooms (§1.3.4).</summary>
         public List<WindowLayout> windows = new List<WindowLayout>();
+        /// <summary>SYS-13 fixtures fixed to the shell (Block | Tray). Empty / missing = no fixtures (existing levels).</summary>
+        public List<FixtureLayout> fixtures = new List<FixtureLayout>();
 
         public bool IsRotatable => rotation != null && rotation.allowedAxes != null && rotation.allowedAxes.Count > 0;
 
@@ -215,6 +246,31 @@ namespace NullSpace.Rooms
                 throw new FormatException($"Room '{roomId}': a rotatable room cannot have windows (§1.3.4).");
             foreach (var window in windows)
                 window.Validate(this);
+
+            // SYS-24: two doors on the same wall must not overlap (same offset at different elevations is fine).
+            for (int i = 0; i < doors.Count; i++)
+            {
+                if (doors[i].IsHatch) continue;
+                for (int j = i + 1; j < doors.Count; j++)
+                {
+                    if (doors[j].IsHatch || doors[j].Side != doors[i].Side) continue;
+                    var a = doors[i].WallOpeningBox(this);
+                    var b = doors[j].WallOpeningBox(this);
+                    if (a.minAlong < b.maxAlong && a.maxAlong > b.minAlong
+                        && a.minVert < b.maxVert && a.maxVert > b.minVert)
+                        throw new FormatException(
+                            $"Room '{roomId}': doors '{doors[i].socketId}' and '{doors[j].socketId}' overlap on the {doors[i].Side} wall.");
+                }
+            }
+
+            fixtures ??= new List<FixtureLayout>();
+            var fixtureIds = new HashSet<string>();
+            foreach (var fixture in fixtures)
+            {
+                fixture.Validate(this);
+                if (!fixtureIds.Add(fixture.id))
+                    throw new FormatException($"Room '{roomId}' has duplicate fixture id '{fixture.id}'.");
+            }
 
             foreach (WallSide side in new[] { WallSide.Floor, WallSide.Ceiling })
             {
@@ -295,8 +351,15 @@ namespace NullSpace.Rooms
         /// <summary>Ceiling/Floor hatches only: offset of the hatch centre along +Z.</summary>
         public float offsetZ;
         /// <summary>
-        /// Ceiling/Floor hatches only: the door's "up" (from sill to lintel) as a wall name, e.g. "South" = −Z
-        /// (§2.1). Wall doors always have up = +Y.
+        /// SYS-24, wall doors only: height of the opening bounding box's lower edge above the floor (for an upright
+        /// door, the sill height). Default 0, the only pose existing levels use.
+        /// </summary>
+        public float elevation;
+        /// <summary>
+        /// The door's "up" (from sill to lintel) as a wall name, e.g. "South" = −Z. Hatches (Ceiling/Floor) require a
+        /// horizontal up (§2.1). Wall doors (SYS-24) may also use "Ceiling" (upright, default), "Floor" (inverted) or
+        /// an in-wall horizontal direction (side-lying): North/South walls use East/West, East/West walls use
+        /// North/South. Missing / empty = upright, exactly as before this field applied to wall doors.
         /// </summary>
         public string up;
         /// <summary>
@@ -310,6 +373,11 @@ namespace NullSpace.Rooms
         public bool enabled = true;
         /// <summary>Starts in the scanner's "discovered" list (B2/B5). Otherwise discovered on entering its room.</summary>
         public bool discovered;
+        /// <summary>
+        /// SYS-14 initial power state. Phase 2 (RoomGraph.SetPowered) consumes it; Phase 1 only parses and validates
+        /// it. Default true = every existing door stays powered.
+        /// </summary>
+        public bool powered = true;
 
         public bool IsReconfigurable => string.Equals(kind, DoorKinds.Reconfigurable, StringComparison.OrdinalIgnoreCase);
         /// <summary>Clear opening width inside the frame. GDD v1.1 Q3: doors are a 2.2 m square so they stay passable in any 90° pose.</summary>
@@ -330,12 +398,36 @@ namespace NullSpace.Rooms
 
         public bool IsHatch => Side == WallSide.Ceiling || Side == WallSide.Floor;
 
-        /// <summary>Door "up" in room-local space: +Y for wall doors, the horizontal <see cref="up"/> for hatches.</summary>
+        /// <summary>
+        /// A wall door standing upright on the floor: elevation 0 and up +Y. Every door in levels that predate SYS-24
+        /// is one; the solver keeps them on the legacy path so their scenes stay byte-identical.
+        /// </summary>
+        public bool IsUprightFloorDoor => !IsHatch && elevation == 0f && LocalUp == Vector3.up;
+
+        /// <summary>
+        /// Door "up" in room-local space (sill → lintel). Upright wall doors return +Y (the default when
+        /// <see cref="up"/> is missing); rotated wall doors (SYS-24) return their named direction; hatches return
+        /// their required horizontal direction.
+        /// </summary>
         public Vector3 LocalUp
         {
             get
             {
-                if (!IsHatch) return Vector3.up;
+                if (IsHatch)
+                {
+                    if (Enum.TryParse(up, true, out WallSide hatchSide))
+                    {
+                        switch (hatchSide)
+                        {
+                            case WallSide.North: return Vector3.forward;
+                            case WallSide.South: return Vector3.back;
+                            case WallSide.East: return Vector3.right;
+                            case WallSide.West: return Vector3.left;
+                        }
+                    }
+                    throw new FormatException($"Hatch '{socketId}' needs 'up' = North | South | East | West, got '{up}'.");
+                }
+                if (string.IsNullOrEmpty(up)) return Vector3.up;
                 if (Enum.TryParse(up, true, out WallSide side))
                 {
                     switch (side)
@@ -344,10 +436,39 @@ namespace NullSpace.Rooms
                         case WallSide.South: return Vector3.back;
                         case WallSide.East: return Vector3.right;
                         case WallSide.West: return Vector3.left;
+                        case WallSide.Ceiling: return Vector3.up;
+                        case WallSide.Floor: return Vector3.down;
                     }
                 }
-                throw new FormatException($"Hatch '{socketId}' needs 'up' = North | South | East | West, got '{up}'.");
+                throw new FormatException(
+                    $"Door '{socketId}' has invalid up '{up}' (North | South | East | West | Ceiling | Floor).");
             }
+        }
+
+        /// <summary>
+        /// Wall doors only: the opening's bounding box in the wall plane, including the frame — the box the wall cuts
+        /// away and paint avoids. Along = the offset axis (+X on North/South, +Z on East/West); vert = height above
+        /// the floor. Wall doors have no sill bar, so the frame does not extend to the −<see cref="LocalUp"/> side.
+        /// </summary>
+        public (float minAlong, float maxAlong, float minVert, float maxVert) WallOpeningBox(RoomLayout room)
+        {
+            if (IsHatch)
+                throw new FormatException($"Hatch '{socketId}' has no wall opening box; use the slab cut instead.");
+            Vector3 u = LocalUp;
+            Vector3 tangent = Side == WallSide.North || Side == WallSide.South ? Vector3.right : Vector3.forward;
+            bool verticalUp = Mathf.Abs(u.y) > 0.5f;
+            float along = verticalUp ? width : height;
+            float vert = verticalUp ? height : width;
+            float f = frameThickness;
+            float minAlong = offset - along * 0.5f - f;
+            float maxAlong = offset + along * 0.5f + f;
+            float minVert = elevation - f;
+            float maxVert = elevation + vert + f;
+            if (u.y > 0.5f) minVert += f;                            // upright: no bar below the sill
+            else if (u.y < -0.5f) maxVert -= f;                      // inverted: no bar above the top edge
+            else if (Vector3.Dot(u, tangent) > 0.5f) minAlong += f;  // side-lying: no bar on the −up side
+            else maxAlong -= f;
+            return (minAlong, maxAlong, minVert, maxVert);
         }
 
         public void Validate(RoomLayout room)
@@ -375,12 +496,37 @@ namespace NullSpace.Rooms
                 return;
             }
 
-            float interiorLength = side == WallSide.North || side == WallSide.South ? room.size.x : room.size.z;
-            float halfOpening = width * 0.5f + frameThickness;
-            if (Mathf.Abs(offset) + halfOpening > interiorLength * 0.5f)
+            // SYS-24: a wall door's up must lie in the wall plane (vertical, or along the wall).
+            if (!string.IsNullOrEmpty(up) && Enum.TryParse(up, true, out WallSide upSide))
+            {
+                bool inPlane = side == WallSide.North || side == WallSide.South
+                    ? upSide == WallSide.East || upSide == WallSide.West
+                      || upSide == WallSide.Ceiling || upSide == WallSide.Floor
+                    : upSide == WallSide.North || upSide == WallSide.South
+                      || upSide == WallSide.Ceiling || upSide == WallSide.Floor;
+                if (!inPlane)
+                    throw new FormatException(
+                        $"Door '{socketId}' on the {side} wall has up '{up}', which is not in the wall plane.");
+            }
+
+            if (IsUprightFloorDoor)
+            {
+                float interiorLength = side == WallSide.North || side == WallSide.South ? room.size.x : room.size.z;
+                float halfOpening = width * 0.5f + frameThickness;
+                if (Mathf.Abs(offset) + halfOpening > interiorLength * 0.5f)
+                    throw new FormatException($"Door '{socketId}' does not fit on the {side} wall of '{room.roomId}'.");
+                if (height + frameThickness > room.size.y)
+                    throw new FormatException($"Door '{socketId}' is taller than the walls of '{room.roomId}'.");
+                return;
+            }
+
+            var (minAlong, maxAlong, minVert, maxVert) = WallOpeningBox(room);
+            float wallLength = side == WallSide.North || side == WallSide.South ? room.size.x : room.size.z;
+            if (minAlong < -wallLength * 0.5f || maxAlong > wallLength * 0.5f)
                 throw new FormatException($"Door '{socketId}' does not fit on the {side} wall of '{room.roomId}'.");
-            if (height + frameThickness > room.size.y)
-                throw new FormatException($"Door '{socketId}' is taller than the walls of '{room.roomId}'.");
+            if (minVert < 0f || maxVert > room.size.y)
+                throw new FormatException(
+                    $"Door '{socketId}' (elevation {elevation}) does not fit between floor and ceiling of '{room.roomId}'.");
         }
     }
 
@@ -428,8 +574,16 @@ namespace NullSpace.Rooms
             foreach (DoorLayout door in room.doors)
             {
                 if (door.IsHatch || door.Side != side) continue;
-                float half = door.width * 0.5f + door.frameThickness;
-                if (door.offset + half > Min && door.offset - half < Max)
+                if (door.IsUprightFloorDoor)
+                {
+                    float half = door.width * 0.5f + door.frameThickness;
+                    if (door.offset + half > Min && door.offset - half < Max)
+                        throw new FormatException($"Window on the {side} wall of '{room.roomId}' overlaps door '{door.socketId}'.");
+                    continue;
+                }
+                // SYS-24: elevated / rotated doors check the full wall-plane box (opening plus frame, both axes).
+                var (minAlong, maxAlong, minVert, maxVert) = door.WallOpeningBox(room);
+                if (maxAlong > Min && minAlong < Max && maxVert > Bottom && minVert < Top)
                     throw new FormatException($"Window on the {side} wall of '{room.roomId}' overlaps door '{door.socketId}'.");
             }
             foreach (WindowLayout other in room.windows)
@@ -437,6 +591,157 @@ namespace NullSpace.Rooms
                 if (other == this || other.Side != side) continue;
                 if (other.Min < Max && other.Max > Min)
                     throw new FormatException($"Two windows overlap on the {side} wall of '{room.roomId}'.");
+            }
+        }
+    }
+
+    /// <summary>
+    /// SYS-13: a fixture fixed to the room shell (turns with it). "Block" is a solid box (a ridge, a platform);
+    /// "Tray" is a square frame mounted on a wall's inner surface that can hold a pressure plate. Geometry lives in
+    /// <see cref="GreyboxRoomSolver"/>; this class is the JSON-facing data plus validation.
+    /// </summary>
+    [Serializable]
+    public class FixtureLayout
+    {
+        public const string BlockType = "Block";
+        public const string TrayType = "Tray";
+
+        public string id;
+        /// <summary>"Block" | "Tray".</summary>
+        public string type;
+        /// <summary>Block: box centre in room-local space (origin = floor top surface centre).</summary>
+        public Vector3 center;
+        /// <summary>Block: full extents in metres.</summary>
+        public Vector3 size;
+        /// <summary>
+        /// Tray only: the wall the tray is mounted on, "North" | "South" | "East" | "West". <see cref="center"/>.x is
+        /// the offset along the wall (North/South: +X, East/West: +Z), <see cref="center"/>.y the inner frame's
+        /// centre height above the floor (center.z is ignored — the tray hugs the wall's inner surface).
+        /// </summary>
+        public string face;
+        /// <summary>Tray only: inner frame side length (square).</summary>
+        public float inner = 1.6f;
+        /// <summary>Tray only: frame bar thickness.</summary>
+        public float rim = 0.2f;
+        /// <summary>Tray only: how far the frame reaches into the room from the wall's inner surface.</summary>
+        public float depth = 0.6f;
+        /// <summary>Tray only, optional: pressure plate at the tray's inner bottom, flush with the wall (SYS-14).</summary>
+        public PlateLayout plate;
+        /// <summary>True for a Tray that really has a plate. JsonUtility instantiates a missing <see cref="plate"/> as a non-null empty object, so test this, not null.</summary>
+        public bool HasPlate => IsTray && plate != null && !string.IsNullOrEmpty(plate.id);
+
+        public bool IsTray => string.Equals(type, TrayType, StringComparison.OrdinalIgnoreCase);
+        public bool IsBlock => string.Equals(type, BlockType, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>The tray's wall; throws for blocks and for ceiling/floor faces.</summary>
+        public WallSide FaceSide
+        {
+            get
+            {
+                if (!IsTray)
+                    throw new FormatException($"Fixture '{id}' is a Block and has no face.");
+                if (Enum.TryParse(face, true, out WallSide side) && side != WallSide.Ceiling && side != WallSide.Floor)
+                    return side;
+                throw new FormatException($"Tray '{id}' has invalid face '{face}' (North | South | East | West).");
+            }
+        }
+
+        /// <summary>Room-local AABB of the whole fixture (block box / tray frame).</summary>
+        public Bounds GetBounds(RoomLayout room)
+            => IsBlock ? new Bounds(center, size) : GreyboxRoomSolver.GetTrayGeometry(room, this).TrayBounds;
+
+        public void Validate(RoomLayout room)
+        {
+            if (string.IsNullOrEmpty(id))
+                throw new FormatException($"A fixture in room '{room.roomId}' is missing 'id'.");
+            if (!IsBlock && !IsTray)
+                throw new FormatException($"Fixture '{id}' has unknown type '{type}' (Block | Tray).");
+            if (IsTray)
+            {
+                _ = FaceSide; // throws on invalid faces
+                if (inner <= 0f || rim <= 0f || depth <= 0f)
+                    throw new FormatException($"Tray '{id}' has invalid dimensions (inner {inner}, rim {rim}, depth {depth}).");
+                // plate presence is judged by HasPlate: a missing plate may arrive as an empty object (clarification 5).
+            }
+            else if (size.x <= 0f || size.y <= 0f || size.z <= 0f)
+            {
+                throw new FormatException($"Fixture '{id}' has non-positive size {size}.");
+            }
+
+            // Must be entirely inside the interior, so a rotatable cube's outer bounds never change.
+            Bounds bounds = GetBounds(room);
+            if (bounds.min.x < -room.size.x * 0.5f || bounds.max.x > room.size.x * 0.5f
+                || bounds.min.y < 0f || bounds.max.y > room.size.y
+                || bounds.min.z < -room.size.z * 0.5f || bounds.max.z > room.size.z * 0.5f)
+                throw new FormatException($"Fixture '{id}' must be entirely inside room '{room.roomId}'.");
+
+            foreach (DoorLayout door in room.doors)
+            {
+                Bounds zone = GreyboxRoomSolver.DoorTriggerZone(room, door);
+                if (bounds.min.x < zone.max.x && bounds.max.x > zone.min.x
+                    && bounds.min.y < zone.max.y && bounds.max.y > zone.min.y
+                    && bounds.min.z < zone.max.z && bounds.max.z > zone.min.z)
+                    throw new FormatException(
+                        $"Fixture '{id}' overlaps door '{door.socketId}' or its " +
+                        $"{GreyboxRoomSolver.DoorTriggerZoneDepth:0.##} m trigger zone in room '{room.roomId}'.");
+            }
+        }
+    }
+
+    /// <summary>SYS-14: a pressure plate in a tray; powers one or more sockets (cross-room allowed, SYS-35).</summary>
+    [Serializable]
+    public class PlateLayout
+    {
+        public string id;
+        /// <summary>Socket ids powered by this plate. Targets are validated against the whole level.</summary>
+        public List<string> powers = new List<string>();
+    }
+
+    /// <summary>
+    /// SYS-10 movable object (S7B Phase 1: data + validation only; Phase 2 spawns the MovableBody).
+    /// Currently only the cube "Box".
+    /// </summary>
+    [Serializable]
+    public class ObjectLayout
+    {
+        public const string BoxType = "Box";
+
+        public string id;
+        /// <summary>Currently only "Box".</summary>
+        public string type;
+        /// <summary>Room the object starts in.</summary>
+        public string roomId;
+        /// <summary>Room-local bottom centre (same convention as <see cref="GoalLayout.center"/>).</summary>
+        public Vector3 position;
+        /// <summary>Cube edge length in metres.</summary>
+        public float size = 1f;
+
+        public void Validate(LevelLayout level)
+        {
+            if (string.IsNullOrEmpty(id))
+                throw new FormatException("An object is missing 'id'.");
+            if (!string.Equals(type, BoxType, StringComparison.OrdinalIgnoreCase))
+                throw new FormatException($"Object '{id}' has unknown type '{type}' (Box).");
+            RoomLayout room = level.rooms.Find(r => r.roomId == roomId);
+            if (room == null)
+                throw new FormatException($"Object '{id}' names unknown room '{roomId}'.");
+            if (size <= 0f)
+                throw new FormatException($"Object '{id}' has non-positive size {size}.");
+
+            // Box must sit inside the interior (touching walls is fine) and clear of every fixture.
+            if (position.x - size * 0.5f < -room.size.x * 0.5f || position.x + size * 0.5f > room.size.x * 0.5f
+                || position.y < 0f || position.y + size > room.size.y
+                || position.z - size * 0.5f < -room.size.z * 0.5f || position.z + size * 0.5f > room.size.z * 0.5f)
+                throw new FormatException($"Object '{id}' must be entirely inside room '{roomId}'.");
+
+            var box = new Bounds(position + Vector3.up * (size * 0.5f), Vector3.one * size);
+            foreach (FixtureLayout fixture in room.fixtures)
+            {
+                Bounds fb = fixture.GetBounds(room);
+                if (box.min.x < fb.max.x && box.max.x > fb.min.x
+                    && box.min.y < fb.max.y && box.max.y > fb.min.y
+                    && box.min.z < fb.max.z && box.max.z > fb.min.z)
+                    throw new FormatException($"Object '{id}' overlaps fixture '{fixture.id}' in room '{roomId}'.");
             }
         }
     }

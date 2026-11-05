@@ -11,7 +11,7 @@ namespace NullSpace.EditorTools
     /// <summary>Materials of the art style, per role (all on SHD_Stylized_Flat except glass).</summary>
     public sealed class ArtMaterials
     {
-        public Material Floor, Wall, Ceiling, Exterior, FrameRed, FrameNavy, Glass, Membrane, MembraneOpen;
+        public Material Floor, Wall, Ceiling, Exterior, FrameRed, FrameNavy, Glass, Membrane, MembraneOpen, MembraneOffline;
         public Material Band, BandLine, AxisDisc, LampHousing, LampGlow, ExitGlow, SignPlate, SignLetters;
         /// <summary>Art_v2 exterior vista (null in Art_v1).</summary>
         public Material VistaNear, VistaMid, VistaMidBand, VistaFar, VistaGround;
@@ -103,6 +103,12 @@ namespace NullSpace.EditorTools
                 case GreyboxPart.BandLine:
                     b.Box(Vector3.zero, box.Size);
                     mats = new[] { m_Mats.BandLine };
+                    break;
+                case GreyboxPart.Fixture:
+                case GreyboxPart.PlateSurface:
+                    // SYS-13/14: no dedicated art yet — a plain wall-material box, never an error.
+                    b.Box(Vector3.zero, box.Size);
+                    mats = new[] { m_Mats.Wall };
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(box), box.Part, "No art for this part type.");
