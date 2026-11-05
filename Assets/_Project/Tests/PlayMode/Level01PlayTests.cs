@@ -106,6 +106,7 @@ namespace NullSpace.Tests.PlayMode
             yield return PushAgainst(new Vector3(5f, 0f, -3f), 3f, jump: true);
             Assert.AreEqual("Room_A", RoomName);
             Assert.Less(Motor.FeetPosition.x, -0.5f, "still west of the glass");
+            FaceToward(Motor.FeetPosition + Vector3.forward * 5f); // away from the glass: not stuck
             yield return AssertCanMove();
             yield return ResetByKey();
             AssertStartState();

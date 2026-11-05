@@ -18,3 +18,9 @@ Issue 记在这里（GDD 9.4：已知问题要记录，不用临时 workaround �
 | 12 | 仅测试环境 | 测试 | `InputTestFixture` 里同一帧先 `Release(W)` 再 `Press(另一个键)`，W 会被当成仍按下 | 测试夹具按未处理的设备状态构造事件；真实设备不受影响。测试里松键后先等一会再按别的键 |
 | 13 | 说明 | 构建验收 | `-autoplay` 驱动的是游戏组件（移动意图、视角、CONNECT/ROTATE 控制器），不经过键鼠设备 | 设备输入链路由 PlayMode 测试（InputTestFixture 模拟键盘）覆盖；真人键鼠试玩由试玩包覆盖 |
 | 14 | 已解决（2026-11-04） | 工程位置 | 工程放在 iCloud 同步的 `~/Documents` 里，iCloud 会给频繁改写的文件生成 "名字 2" 冲突副本 | Sprint 4 构建损坏的根因：旧 `Library` 里有 264 个这类副本（如 `ScriptAssemblies/Unity.TextMeshPro 2.pdb`），导致程序集被重复登记（TypeDB 一万多条）和 `level0` 损坏。工程里还有：`Assets/_Project/ScriptableObjects/SO_Player_Default 2.asset`（Sprint 3 以前就已提交；是旧手感数值的副本，GUID 不同，无引用）、`ProjectSettings/* 2.asset`、`UserSettings/Layouts/* N.dwlt`、`Builds/macOS/NullSpace 2.app`。建议把工程移出 iCloud 同步目录（例如 `~/Dev/NullSpace`），再清理这些副本。**处理**：已迁到 `~/Dev/NullSpace`（复制时排除 Library、Builds 和所有 `* N.*` 副本），删除已提交的 `SO_Player_Default 2.asset`（确认无引用），全新导入 Library 后测试和构建重新验证 |
+| 15 | 设计偏差（S6B） | Level 03 数据 | Levels_v0.2 §3.6 说储藏间 D "没有窗"，但 §3.2 / §3.3 要求 D 东墙有窗，且 D_01 要能从 H 隔两层窗被发现 | 按 §3.2 表实现（D 有东窗）；否则 D_01 无法被发现、§3.6 的"先连储藏间"错误路线也不成立。若要"死角感"，可以把 D 的窗改小或调暗 |
+| 16 | 设计偏差（S6B） | Level 01 数据 | §1.1 图上两条走廊之间写"0.75 m 虚空"，按 §1.2 原点 ±2.5、宽 4 m、墙厚 0.25 m 实际是 0.5 m | 以 §1.2 的数值为准（玻璃隔断看起来更像一整面墙，教学意图不变） |
+| 17 | 待定（S6B） | 关卡流程 | 01 / 02 通关后直接淡出进下一关，不显示用时 / 统计；只有 03（序列最后一关）停在完成画面 | 统计已写进 Player.log（`[Playtest] level_complete`）和存档（最佳用时）。如果试玩需要关间小结，再加一个关间画面 |
+| 18 | 说明（S6B） | 存档 | 存档在 `~/Library/Application Support/<公司>/<产品>/progress.json`；Editor 用 `progress-editor.json`，`-autoplay` 用 `progress-autoplay.json`（每次清空），PlayMode / EditMode 测试用临时文件 | 构建里想"从头玩"：主菜单 New Game 即可（已完成关卡在选关里保留）。暂无"清除存档"按钮（SYS-04 设置菜单时再加） |
+| 19 | 待定（S6B） | UI 文案 | 新加的菜单 / 提示 / 完成标题走 `UiText` 字符串键；原有 HUD 文案（toast、旋转/连接提示、扫描器）仍是代码里的英文常量 | S7C 接 Unity Localization 时一并迁入字符串表（键名约定见 `UiText.cs`） |
+| 20 | 说明（S6B） | 场景指纹 | 每个关卡场景多了 `LevelInfo`、`LevelFlow`、`PlaytestLog` 三个对象，生成列表里多了 `MainMenu` | 美术线 rebase 后做指纹对比时，这三个对象和 MainMenu 是关卡线新增，不是外观层改动 |
