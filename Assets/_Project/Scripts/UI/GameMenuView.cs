@@ -23,8 +23,12 @@ namespace NullSpace.UI
 
         VisualElement m_Pause, m_Complete;
         Label m_PauseKeys, m_CompleteKeys, m_Stats, m_CompleteTitle;
+        SettingsView m_Settings;
 
-        public bool PauseMenuVisible => GamePause.IsPaused;
+        /// <summary>The SYS-04 settings screen (opened from the pause menu).</summary>
+        public SettingsView Settings => m_Settings;
+        public bool SettingsOpen => m_Settings != null && m_Settings.IsOpen;
+        public bool PauseMenuVisible => GamePause.IsPaused && !SettingsOpen;
         /// <summary>Not shown when the level flow moves straight on to the next level (SYS-01).</summary>
         public bool CompleteScreenVisible => puzzle != null && puzzle.IsComplete && !GamePause.IsPaused
                                              && (flow == null || !flow.Advancing);
@@ -59,6 +63,43 @@ namespace NullSpace.UI
             Bind(root, "complete-quit", ChooseQuit);
             Bind(root, "pause-mainmenu", ChooseMainMenu);
             Bind(root, "complete-mainmenu", ChooseMainMenu);
+            SetText(root, "pause-settings", UiText.Get("pause.settings"));
+            Bind(root, "pause-settings", ChooseSettings);
+            m_Settings = new SettingsView(root);
+            m_Settings.Closed += OnSettingsClosed;
+            GamePause.BackHandler = HandleBack;
+            GamePause.Changed += OnPauseChanged;
+        }
+
+        void OnDisable()
+        {
+            GamePause.Changed -= OnPauseChanged;
+            if (GamePause.BackHandler == (System.Func<bool>)HandleBack) GamePause.BackHandler = null;
+        }
+
+        /// <summary>Pause menu: open the settings screen (the pause menu hides behind it).</summary>
+        public void ChooseSettings()
+        {
+            if (!GamePause.IsPaused || m_Settings == null) return;
+            m_Settings.Open(Key("Pause"));
+        }
+
+        bool HandleBack()
+        {
+            if (!SettingsOpen) return false;
+            m_Settings.Close();
+            return true;
+        }
+
+        void OnSettingsClosed() => m_Pause?.Q<Button>("pause-settings")?.Focus();
+
+        void OnPauseChanged(bool paused)
+        {
+            if (paused) return;
+            // Back to play: no sub-screen stays open and no hidden button keeps keyboard focus (UI navigation and
+            // Submit would otherwise still reach it).
+            m_Settings?.Close();
+            GetComponent<UIDocument>().rootVisualElement?.focusController?.focusedElement?.Blur();
         }
 
         static void SetText(VisualElement root, string name, string text)
@@ -73,6 +114,14 @@ namespace NullSpace.UI
             if (input == null) input = FindAnyObjectByType<PlayerInputController>();
             if (flow == null) flow = FindAnyObjectByType<LevelFlowDirector>();
             if (level == null) level = LevelInfo.Find();
+            if (m_Settings != null && input != null && input.Motor != null && input.Motor.Tuning != null)
+            {
+                PlayerTuning t = input.Motor.Tuning;
+                m_Settings.DefaultSensitivity = t.mouseSensitivity;
+                m_Settings.DefaultInvertY = t.invertY;
+                m_Settings.DefaultFieldOfView = t.fieldOfView;
+                m_Settings.DefaultViewBobScale = t.viewBobScale;
+            }
             if (m_CompleteTitle != null && level != null && level.InSequence)
                 m_CompleteTitle.text = LevelSequence.IsLast(level.LevelId)
                     ? $"{UiText.Get("complete.level", LevelSequence.Number(level.LevelId))}  -  {UiText.Get("complete.endOfDemo")}"

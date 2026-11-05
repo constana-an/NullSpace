@@ -1,0 +1,67 @@
+/* SYS-04 settings screen (S6C). Reuses .layer / .menu / .menu-title / .menu-button / .menu-keys from HUD.uss.
+   Colours follow NullSpacePalette (Navy 32,36,58 / Peach 233,160,142 / Ivory 245,240,231 / SignalRed 227,78,91). */
+
+.settings-instance {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.settings-layer {
+    display: none;
+    background-color: rgba(12, 13, 22, 0.55);
+}
+
+.settings-layer--visible {
+    display: flex;
+}
+
+.settings-panel {
+    min-width: 640px;
+}
+
+.settings-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 6px 0;
+}
+
+.settings-label {
+    width: 230px;
+    color: rgb(245, 240, 231);
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+.settings-slider {
+    flex-grow: 1;
+    margin: 0 12px;
+}
+
+.settings-toggle {
+    flex-grow: 1;
+    margin: 0 12px;
+}
+
+.settings-value {
+    width: 190px;
+    color: rgb(233, 160, 142);
+    font-size: 15px;
+    -unity-text-align: middle-right;
+}
+
+.settings-cycle {
+    flex-grow: 1;
+    margin: 0 0 0 12px;
+}
+
+.settings-slider #unity-tracker {
+    background-color: rgb(245, 240, 231);
+}
+
+.settings-slider #unity-dragger {
+    background-color: rgb(233, 160, 142);
+    border-color: rgb(227, 78, 91);
+}

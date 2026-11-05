@@ -1,4 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="Settings" src="Settings.uxml" />
     <Style src="HUD.uss" />
     <Style src="LevelFlow.uss" />
     <ui:VisualElement name="crosshair-layer" class="layer" picking-mode="Ignore">
@@ -39,6 +40,7 @@
             <ui:Label class="menu-title" text="PAUSED" picking-mode="Ignore" />
             <ui:Button name="pause-resume" class="menu-button" text="RESUME" />
             <ui:Button name="pause-reset" class="menu-button" text="RESET PUZZLE" />
+            <ui:Button name="pause-settings" class="menu-button" text="SETTINGS" />
             <ui:Button name="pause-mainmenu" class="menu-button" text="MAIN MENU" />
             <ui:Button name="pause-quit" class="menu-button" text="QUIT" />
             <ui:Label name="pause-keys" class="menu-keys" picking-mode="Ignore" />
@@ -54,4 +56,6 @@
             <ui:Label name="complete-keys" class="menu-keys" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:Instance template="Settings" name="settings" class="settings-instance" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;" />
+    <ui:Label name="debug-overlay" picking-mode="Ignore" style="display: none; position: absolute; left: 12px; top: 12px; padding: 8px 10px; background-color: rgba(32, 36, 58, 0.85); color: rgb(245, 240, 231); font-size: 13px; -unity-text-align: upper-left; white-space: normal;" />
 </ui:UXML>

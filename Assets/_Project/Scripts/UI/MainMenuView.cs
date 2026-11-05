@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NullSpace.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace NullSpace.UI
@@ -17,6 +18,11 @@ namespace NullSpace.UI
 
         VisualElement m_Main, m_Levels, m_LevelList;
         Button m_Continue;
+        SettingsView m_Settings;
+
+        /// <summary>The SYS-04 settings screen.</summary>
+        public SettingsView Settings => m_Settings;
+        public bool SettingsOpen => m_Settings != null && m_Settings.IsOpen;
         readonly List<Button> m_LevelButtons = new List<Button>();
 
         public bool ContinueAvailable => GameProgress.Current.HasContinue;
@@ -39,12 +45,16 @@ namespace NullSpace.UI
             SetText(root, "menu-new", "menu.newGame");
             SetText(root, "menu-select", "menu.levelSelect");
             SetText(root, "menu-quit", "menu.quit");
+            SetText(root, "menu-settings", "menu.settings");
             SetText(root, "menu-back", "menu.back");
             Bind(root, "menu-continue", ChooseContinue);
             Bind(root, "menu-new", ChooseNewGame);
             Bind(root, "menu-select", () => ShowLevelSelect(true));
             Bind(root, "menu-quit", ChooseQuit);
             Bind(root, "menu-back", () => ShowLevelSelect(false));
+            Bind(root, "menu-settings", OpenSettings);
+            m_Settings = new SettingsView(root);
+            m_Settings.Closed += OnSettingsClosed;
             Refresh();
             ShowLevelSelect(false);
 
@@ -93,6 +103,29 @@ namespace NullSpace.UI
                 m_LevelList.Add(button);
                 m_LevelButtons.Add(button);
             }
+        }
+
+        public void OpenSettings()
+        {
+            if (m_Settings == null) return;
+            m_Main?.EnableInClassList(HiddenClass, true);
+            m_Levels?.EnableInClassList(HiddenClass, true);
+            m_Settings.Open();
+        }
+
+        void OnSettingsClosed()
+        {
+            ShowLevelSelect(false);
+            m_Main?.Q<Button>("menu-settings")?.Focus();
+        }
+
+        void Update()
+        {
+            // Esc / gamepad B leaves the settings screen (the main menu has no gameplay input reader).
+            if (!SettingsOpen) return;
+            if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame))
+                m_Settings.Close();
         }
 
         public bool IsUnlocked(string levelId) => GameProgress.Current.IsUnlocked(levelId);

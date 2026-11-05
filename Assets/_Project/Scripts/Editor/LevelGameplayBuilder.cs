@@ -95,6 +95,7 @@ namespace NullSpace.EditorTools
             hud.AddComponent<HUDController>();
             hud.AddComponent<ScannerView>();
             hud.AddComponent<GameMenuView>();
+            hud.AddComponent<DebugOverlayView>();
             return ctx;
         }
 

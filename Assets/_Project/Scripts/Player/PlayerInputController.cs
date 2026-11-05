@@ -14,6 +14,13 @@ namespace NullSpace.Player
     /// Esc (when no mode is open) toggles the pause menu; Reset Puzzle goes to the PuzzleDirector. While the puzzle is
     /// resetting or complete, or the game is paused, only Pause and Reset Puzzle are read.
     /// Works on a private copy of the actions asset so tests and multiple players never share enable state.
+    ///
+    /// Input hygiene (S6C, Issues #24): whenever input is not being read (any <see cref="BlockReason"/>: pause,
+    /// completion / reset, door transition, ROTATE / CONNECT modes, app focus lost, this component disabled) the motor
+    /// gets <see cref="PlayerMotor.ClearInput"/> - zero move, no buffered jump - every frame, so a value read earlier
+    /// can never keep driving the body. Focus changes also reset the keyboard and the actions (Input System docs:
+    /// state that changed while unfocused is unknown). Every press / release of a Move key, every Move change and
+    /// every forced stop is written to Player.log as <c>[Playtest] input ...</c>.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public class PlayerInputController : MonoBehaviour
@@ -58,6 +65,22 @@ namespace NullSpace.Player
         /// <summary>When false the mouse is free (Esc); click in the game view to capture it again.</summary>
         public bool LookCaptured { get; private set; }
 
+        /// <summary>Why move input is not reaching the motor this frame ("" = it is). For the F3 overlay and tests.</summary>
+        public string BlockReason { get; private set; } = "";
+
+        /// <summary>The Move action's value this frame, whether or not it reached the motor.</summary>
+        public Vector2 RawMove { get; private set; }
+
+        /// <summary>Mouse delta read this frame (counts) and the turn it produced (degrees), for the F3 overlay.</summary>
+        public Vector2 LastLookCounts { get; private set; }
+        public Vector2 LastLookDegrees { get; private set; }
+
+        /// <summary>The application has focus, as far as this reader knows (OnApplicationFocus and the keyboard state).</summary>
+        public bool HasFocus => m_AppFocused && (Keyboard.current == null || Keyboard.current.enabled);
+
+        /// <summary>F3 (dev / debug builds, or <c>-devtools</c>): the debug overlay toggles itself.</summary>
+        public event System.Action DebugOverlayToggled;
+
         /// <summary>Control scheme of the device used most recently; drives on-screen key labels.</summary>
         public string ActiveScheme { get; private set; } = KeyboardMouseScheme;
 
@@ -94,8 +117,16 @@ namespace NullSpace.Player
         InputActionAsset m_Runtime;
         InputAction m_Move, m_Look, m_Jump, m_Interact, m_Confirm, m_Pause, m_CycleGravity, m_Respawn;
         InputAction m_RotateMode, m_RotateExecute, m_RotateCycle, m_Cancel, m_CycleComfort, m_Scan, m_ConnectMode, m_ResetPuzzle;
+        InputAction m_DebugOverlay;
         float m_LastCycleTime = float.NegativeInfinity;
         float m_LastStrafe;
+
+        bool m_AppFocused = true;
+        bool m_WasFocused = true;
+        string m_LoggedBlock = "";
+        Vector2 m_LoggedMove;
+        float m_DriftTime;
+        bool m_DriftLogged;
 
         void Awake()
         {
@@ -119,21 +150,51 @@ namespace NullSpace.Player
             InputActionMap debug = m_Runtime.FindActionMap("Debug");
             m_CycleGravity = debug?.FindAction("CycleGravity");
             m_Respawn = debug?.FindAction("Respawn");
+            m_DebugOverlay = debug?.FindAction("DebugOverlay");
         }
+
+        /// <summary>Dev tools (Debug action map: F3 overlay, G gravity, F8 respawn): debug builds or <c>-devtools</c>.</summary>
+        public static bool DevToolsEnabled =>
+            Debug.isDebugBuild || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-devtools") >= 0;
 
         void OnEnable()
         {
             m_Runtime.FindActionMap("Player").Enable();
-            if (Debug.isDebugBuild) m_Runtime.FindActionMap("Debug")?.Enable();
+            if (DevToolsEnabled) m_Runtime.FindActionMap("Debug")?.Enable();
             SetLookCaptured(!GamePause.IsPaused);
             GamePause.Changed += OnPauseChanged;
+            if (DisableIme) Keyboard.current?.SetIMEEnabled(false);
         }
+
+        /// <summary>
+        /// Gameplay never types text, so the OS input method (Chinese / Japanese IME, macOS press-and-hold accents) is
+        /// switched off for key events. <c>-keepIME</c> leaves it on (diagnostics: Issues #24).
+        /// </summary>
+        static bool DisableIme => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-keepIME") < 0;
 
         void OnDisable()
         {
             GamePause.Changed -= OnPauseChanged;
             m_Runtime.Disable();
             SetLookCaptured(false);
+            // Nobody reads input any more: the motor must not keep the last value (Issues #24).
+            Suspend("disabled");
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            // Players only. In the Editor the Input System already routes keyboard input by Game view focus, and a
+            // live Editor driven by tests is rarely the frontmost app; tests call NotifyFocusChanged instead.
+            if (Application.isEditor) return;
+            NotifyFocusChanged(focused);
+        }
+
+        /// <summary>Application focus changed (OnApplicationFocus; tests call it directly).</summary>
+        public void NotifyFocusChanged(bool focused)
+        {
+            if (m_AppFocused == focused) return;
+            m_AppFocused = focused;
+            Log($"focus={(focused ? "gained" : "lost")}");
         }
 
         void OnPauseChanged(bool paused) => SetLookCaptured(!paused && (puzzle == null || !puzzle.IsComplete));
@@ -153,6 +214,10 @@ namespace NullSpace.Player
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
             if (puzzle != null) puzzle.StateChanged += OnPuzzleStateChanged;
             if (m_Level == null) m_Level = LevelInfo.Find();
+            PlayerTuning t = motor.Tuning;
+            Log($"start screen={Screen.width}x{Screen.height} dpi={Screen.dpi:0} fullscreen={Screen.fullScreenMode} " +
+                $"ime={(DisableIme ? "off" : "on")} devtools={DevToolsEnabled} " +
+                GameSettings.Describe(t.mouseSensitivity, t.invertY, t.fieldOfView, t.viewBobScale));
         }
 
         bool Allowed(PlayerVerb verb) => LevelInfo.IsAllowed(m_Level, verb);
@@ -177,7 +242,7 @@ namespace NullSpace.Player
             bool resetPressed = m_ResetPuzzle.WasPressedThisFrame();
             if (GamePause.IsPaused)
             {
-                if (m_Pause.WasPressedThisFrame()) GamePause.Resume();
+                if (m_Pause.WasPressedThisFrame()) GamePause.Back();
                 else if (resetPressed && puzzle != null)
                 {
                     GamePause.Resume();
@@ -203,6 +268,31 @@ namespace NullSpace.Player
         // GDD 7.10 states, by priority: Transitioning (frozen) > Rotate preview/rotating > Connect select > Idle.
         void Update()
         {
+            LogMoveKeys();
+            Vector2 raw = m_Move.ReadValue<Vector2>();
+            RawMove = raw;
+            if ((raw - m_LoggedMove).sqrMagnitude > 1e-4f)
+            {
+                Log($"move=({raw.x:0.00},{raw.y:0.00}) control={m_Move.activeControl?.path ?? "none"}");
+                m_LoggedMove = raw;
+            }
+            LastLookCounts = Vector2.zero;
+            LastLookDegrees = Vector2.zero;
+
+            // Focus: lost = read nothing; regained = forget everything the devices claimed while we were away.
+            bool focused = HasFocus;
+            if (focused != m_WasFocused)
+            {
+                m_WasFocused = focused;
+                ResetInputState(focused ? "focus_regained" : "focus_lost");
+            }
+            if (!focused)
+            {
+                Suspend("unfocused");
+                return;
+            }
+            if (m_DebugOverlay != null && m_DebugOverlay.WasPressedThisFrame()) DebugOverlayToggled?.Invoke();
+
             RotateMode mode = rotation != null ? rotation.Mode : RotateMode.Idle;
             ConnectMode connectMode = connect != null ? connect.Mode : ConnectMode.Idle;
             bool transitioning = traversal != null && traversal.IsTransitioning;
@@ -212,8 +302,7 @@ namespace NullSpace.Player
 
             if (UpdateMeta(previewing || connecting || mode == RotateMode.Rotating || transitioning))
             {
-                motor.MoveInput = Vector2.zero;
-                m_LastStrafe = 0f;
+                Suspend(GamePause.IsPaused ? "paused" : puzzle != null && puzzle.BlocksInput ? "puzzle_" + puzzle.State : "paused");
                 return;
             }
 
@@ -236,19 +325,38 @@ namespace NullSpace.Player
             TrackScheme(m_Jump);
             TrackScheme(m_Interact);
 
-            Vector2 move = m_Move.ReadValue<Vector2>();
+            Vector2 move = raw;
             bool idle = mode == RotateMode.Idle && connectMode == ConnectMode.Idle && !transitioning;
-            motor.MoveInput = idle ? move : Vector2.zero;
-            if (idle && m_Jump.WasPressedThisFrame()) motor.RequestJump();
+            if (idle)
+            {
+                motor.MoveInput = move;
+                NoteReading();
+                if (m_Jump.WasPressedThisFrame()) motor.RequestJump();
+            }
+            else
+            {
+                // Modes read the strafe keys themselves (direction / target cycling); the body stays put.
+                ClearMotor(transitioning ? "transitioning" : mode != RotateMode.Idle ? "rotate_" + mode : "connect_" + connectMode);
+            }
             if (LookCaptured)
             {
                 Vector2 look = m_Look.ReadValue<Vector2>();
                 // Mouse gives a per-frame delta; a stick gives a rate.
+                float pitchBefore = playerCamera.Pitch;
                 if (m_Look.activeControl?.device is Gamepad)
-                    playerCamera.AddLookDegrees(look * (motor.Tuning.gamepadLookSpeed * Time.deltaTime));
+                {
+                    Vector2 degrees = look * (motor.Tuning.gamepadLookSpeed * Time.deltaTime);
+                    playerCamera.AddLookDegrees(degrees);
+                    LastLookDegrees = degrees;
+                }
                 else
+                {
                     playerCamera.AddLook(look);
+                    LastLookCounts = look;
+                    LastLookDegrees = look * playerCamera.MouseSensitivity;
+                }
             }
+            UpdateDriftWatch();
             if (idle && m_Interact.WasPressedThisFrame()) interaction.TryInteract();
 
             if (m_Scan.WasPressedThisFrame())
@@ -280,6 +388,106 @@ namespace NullSpace.Player
             }
             if (m_Respawn != null && m_Respawn.WasPressedThisFrame() && idle) respawn.Respawn();
         }
+
+        /// <summary>Input is not being read this frame: no move, no jump, no strafe edge; logged once per reason.</summary>
+        void Suspend(string reason)
+        {
+            m_LastStrafe = 0f;
+            ClearMotor(reason);
+        }
+
+        void ClearMotor(string reason)
+        {
+            if (motor == null) return;
+            Vector2 was = motor.MoveInput;
+            bool hadJump = motor.JumpBuffered;
+            motor.ClearInput();
+            if (reason != m_LoggedBlock || was.sqrMagnitude > 1e-6f || hadJump)
+            {
+                Log($"force move=0 reason={reason} was=({was.x:0.00},{was.y:0.00}) jump={(hadJump ? "cleared" : "none")} " +
+                    $"raw=({RawMove.x:0.00},{RawMove.y:0.00}) speed={motor.HorizontalSpeed:0.00}");
+                m_LoggedBlock = reason;
+            }
+            BlockReason = reason;
+        }
+
+        void NoteReading()
+        {
+            if (m_LoggedBlock.Length > 0)
+            {
+                Log($"resume after={m_LoggedBlock} raw=({RawMove.x:0.00},{RawMove.y:0.00})");
+                m_LoggedBlock = "";
+            }
+            BlockReason = "";
+        }
+
+        /// <summary>
+        /// Forgets device and action state (focus changes): soft-resets the keyboard (and mouse buttons) so a key whose
+        /// release happened in another app cannot stay down, and resets every action so no press is carried over.
+        /// </summary>
+        public void ResetInputState(string reason)
+        {
+            string held = DescribeHeldMoveKeys();
+            if (Keyboard.current != null && Keyboard.current.enabled) InputSystem.ResetDevice(Keyboard.current);
+            if (Mouse.current != null && Mouse.current.enabled) InputSystem.ResetDevice(Mouse.current);
+            foreach (InputAction action in m_Runtime) action.Reset();
+            Log($"reset reason={reason} held={held}");
+            Suspend(reason);
+            if (reason == "focus_regained" && DisableIme) Keyboard.current?.SetIMEEnabled(false);
+        }
+
+        /// <summary>The Move keys the keyboard reports as down, e.g. "S+D" ("-" for none).</summary>
+        string DescribeHeldMoveKeys()
+        {
+            string held = "";
+            foreach (InputControl control in m_Move.controls)
+                if (control is UnityEngine.InputSystem.Controls.ButtonControl button && button.isPressed)
+                    held += (held.Length > 0 ? "+" : "") + control.displayName;
+            return held.Length > 0 ? held : "-";
+        }
+
+        /// <summary>Device-level truth for the playtest log: every press and release of a key bound to Move.</summary>
+        void LogMoveKeys()
+        {
+            foreach (InputControl control in m_Move.controls)
+            {
+                if (!(control is UnityEngine.InputSystem.Controls.ButtonControl button)) continue;
+                if (button.wasPressedThisFrame) Log($"key={control.displayName} press {Pose()}");
+                if (button.wasReleasedThisFrame) Log($"key={control.displayName} release {Pose()}");
+            }
+        }
+
+        /// <summary>
+        /// Symptom detector: the body keeps sliding with no move input for 0.3 s (grounded deceleration stops it in
+        /// ~0.1 s). Logged once per episode with everything needed to tell lost input from physics.
+        /// </summary>
+        void UpdateDriftWatch()
+        {
+            bool sliding = motor.MoveInput.sqrMagnitude < 1e-6f && motor.HorizontalSpeed > 0.5f && !motor.InStasis;
+            if (!sliding)
+            {
+                m_DriftTime = 0f;
+                m_DriftLogged = false;
+                return;
+            }
+            m_DriftTime += Time.deltaTime;
+            if (m_DriftTime >= 0.3f && !m_DriftLogged)
+            {
+                m_DriftLogged = true;
+                Log($"drift {Pose()} grounded={motor.IsGrounded} for={m_DriftTime:0.00}s " +
+                    $"raw=({RawMove.x:0.00},{RawMove.y:0.00}) held={DescribeHeldMoveKeys()}");
+            }
+        }
+
+        string Pose()
+        {
+            if (motor == null) return "";
+            Vector3 feet = motor.FeetPosition;
+            return $"pos=({feet.x:0.00},{feet.y:0.00},{feet.z:0.00}) yaw={motor.transform.eulerAngles.y:0.0} speed={motor.HorizontalSpeed:0.00}";
+        }
+
+        static void Log(string message) =>
+            Debug.Log($"[Playtest] input {message} t={Time.unscaledTime:0.000}");
 
         void UpdateConnect(float strafe)
         {

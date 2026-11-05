@@ -1,4 +1,5 @@
 using System;
+using NullSpace.Core;
 using UnityEngine;
 
 namespace NullSpace.Player
@@ -126,7 +127,7 @@ namespace NullSpace.Player
             m_StepLag *= tuning.stepSmoothTime > 0f ? Mathf.Exp(-dt / tuning.stepSmoothTime) : 0f;
             Vector3 lag = body.InverseTransformDirection(m_StepLag);
 
-            float scale = tuning.viewBobScale;
+            float scale = GameSettings.ViewBobScale(tuning.viewBobScale);
             Offset = new Vector3(stride.x * scale, (stride.y + m_Dip) * scale + stepOffset, 0f) + lag;
             Roll = (stride.z + m_StrafeRoll) * scale;
             float nod = -m_Dip * tuning.landingPitchPerMetre * scale;

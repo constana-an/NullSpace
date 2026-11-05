@@ -110,13 +110,18 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - 运动：skin 收缩胶囊做 CapsuleCast 滑动碰撞 + 穿透修正 + 地面吸附 + 上台阶（≤ `stepHeight` 0.3 m，按接触点高度判定）；静止时离表面半个 skin（0.01 m）。碰撞查询靠引用跳过自身碰撞体，**不依赖 Layer**。
 - 运动不变量（都有测试覆盖，改动前先跑 PlayMode）：地面接触只改位移、**不产生竖直速度**；上升中的身体不算着地；穿透修正只改位置不改速度；判定着地的同一步就贴到地面（探针有几厘米余量，否则会"悬空落地"）。违反任意一条都会出现"台阶/斜坡把人弹飞""跳不起来"或落地镜头异常。
 - 测试注意：协程的 `yield return null` 在 Update 之后、LateUpdate 之前恢复，所以要被测试读取的表现逻辑放在晚序 `Update`（`DefaultExecutionOrder(100)`）而不是 LateUpdate；batch 模式帧极短，按时间等待，不要按帧数等待。
-- 默认手感参数取 v1.1 §4.1 原型基准：走 4.0 m/s、重力 9.81、终端 20 m/s、跳跃顶点 1.1 m（可登 ≤ 1.0 m 的台面，有测试）、台阶 0.3 m。关卡尺寸按这些值设计。加速 20 / 减速 26 m/s²（约 0.2 s 起步、0.15 s 停下，避免"瞬间滑动"）。
+- 默认手感参数取 v1.1 §4.1 原型基准：走 4.0 m/s、重力 9.81、终端 20 m/s、跳跃顶点 1.1 m（可登 ≤ 1.0 m 的台面，有测试）、台阶 0.3 m。关卡尺寸按这些值设计。加速 20 / 减速 40 m/s²（约 0.2 s 起步、0.1 s / 0.2 m 停下；S6C 前是 26，试玩读成"滑行"）。
 - 交互：相机中心射线，最近的非 trigger 碰撞体挡住射线；目标实现 `NullSpace.Core.IInteractable`（`Verb` 目前用 ASCII，等 CJK 字体就绪后再改）。
-- 输入：`PlayerInputController` 用 actions 资产的运行时副本；Debug 动作表只在 `Debug.isDebugBuild` 时启用。手柄绑定已预留（v1.1 B7，不是发布要求）；**UI 文案不写死按键**，用 `PlayerInputController.InteractLabel` 这类按当前设备方案取的绑定显示名。
-- 试玩按键：WASD 移动、鼠标视角、Space 跳、E 交互、Esc 暂停菜单（继续 / Reset Puzzle / 退出，`GamePause` 让 timeScale = 0）、Backspace = Reset Puzzle；手柄：左摇杆 / 右摇杆 / A 跳 / X 交互 / Start 暂停 / L3 重置。
+- **输入卫生（S6C，Issues #24，有测试 `InputHygienePlayTests`）**：任何"不读输入"的状态（暂停、完成 / 重置、穿门、ROTATE / CONNECT 模式、失焦、`PlayerInputController` 被禁用）每帧都调 `PlayerMotor.ClearInput()`（移动 = 0 + 清跳跃缓冲），原因在 `PlayerInputController.BlockReason`。新增"暂停 / 菜单 / 过场"类状态时，必须走 `Suspend(reason)`，不能只 `return`。失焦 / 回焦时复位键盘、鼠标和所有动作；构建里 `Keyboard.SetIMEEnabled(false)`（`-keepIME` 关掉）。`OnApplicationFocus` 只在构建里生效（Editor 由 Input System 按 Game 视图焦点处理），测试用 `NotifyFocusChanged` + `ScheduleFocusChangedEvent`。
+- 输入日志：Player.log 里 `[Playtest] input …`：`start`（分辨率、dpi、设置）、`key=S press/release`（带位置、朝向、速度）、`move=`、`force move=0 reason=…`、`resume after=…`、`focus=…`、`reset reason=…`、`drift`（无输入仍滑动 0.3 s 的症状探测）。
+- **F3 调试面板**（`DebugOverlayView`，HUD.uxml 的 `debug-overlay`）：原始 Move、motor 收到的 Move、水平速度、着地、阻断原因、焦点、鼠标 counts/帧与 counts/s、deg/帧与 deg/s、灵敏度。默认关；只在 Development / Debug 构建或带 `-devtools` 启动时可用（Debug 动作表：F3 / G / F8）。macOS 发布构建是 Release，试玩要看面板就 `open -n NullSpace.app --args -devtools`。
+- **设置（SYS-04，S6C 从 S7C 提前）**：`Core/GameSettings`（PlayerPrefs，改了立即生效、重启保留；没动过的项回落到 `PlayerTuning`，所以 `SO_Player_Default` 仍是设计默认值，`GameSettings.Default*` 常量必须与它一致，有 EditMode 测试）+ `UI/SettingsView`（`UI/Settings.uxml` 模板，被 MainMenu.uxml 和 HUD.uxml 实例化）：鼠标灵敏度（1–10 指数档，5 = 0.22°/count，每 2 档翻倍）、反转 Y、视野 60–100、镜头晃动 0–1、旋转舒适档、恢复默认。主菜单 SETTINGS / 暂停菜单 SETTINGS 打开；Esc 先关设置再恢复游戏（`GamePause.BackHandler`）。文案全走 `UiText`。读取方：`PlayerCamera.MouseSensitivity / InvertY / FieldOfView`、`PlayerViewMotion`（`GameSettings.ViewBobScale`）。测试夹具在 Setup 里 `GameSettings.ResetToDefaults(includeComfort: false)`，避免 Editor 里的 PlayerPrefs 影响断言。
+- 输入：`PlayerInputController` 用 actions 资产的运行时副本；Debug 动作表只在 `Debug.isDebugBuild` 或 `-devtools` 时启用。手柄绑定已预留（v1.1 B7，不是发布要求）；**UI 文案不写死按键**，用 `PlayerInputController.InteractLabel` 这类按当前设备方案取的绑定显示名。
+- 试玩按键：WASD 移动、鼠标视角、Space 跳、E 交互、Esc 暂停菜单（继续 / Reset Puzzle / 设置 / 主菜单 / 退出，`GamePause` 让 timeScale = 0；设置里 Esc 先回暂停菜单）、Backspace = Reset Puzzle、F3 调试面板（仅 dev 构建或 `-devtools`）；手柄：左摇杆 / 右摇杆 / A 跳 / X 交互 / Start 暂停 / L3 重置。
 - ROTATE：Q 进入/退出预览，滚轮或 A/D 切换 ±90°，R 或左键确认，Esc 或右键取消；T 循环舒适档（平滑/快速/减少运动）。手柄：LB / 十字键左右 / RB / B，十字键上 = 舒适档。
 - CONNECT：C 进入，准星对准红框门按 R / 左键 / E 选源，滚轮或 A/D 选目标，再按 R 连接；Esc / 右键退一步，再按 C 退出。Tab 开关扫描器。手柄：Y / 十字键左右 / RB / B，Select = 扫描器。调试：G 循环 6 个重力方向（只是调试工具，v1.1 B4 不把改重力做成玩家动词）、F8 回出生点。
 - 手感参数全部在 `SO_Player_Default`（`PlayerTuning`）。Play 模式下改 ScriptableObject 会保留，这是调手感的主要方式。
+- 鼠标（S6C 实测，Issues #25）：Input System 对 `Mouse.delta` 在 Editor 与构建里处理相同、与帧率无关；但 macOS 原生层给的 delta 是带加速的"点"，合成 CGEvent 增量进构建只剩约 0.245 倍。PlayMode 测试直接设 delta（1:1），所以测试里的灵敏度数字不代表真机手感，真机手感只能在构建里用 F3 面板确认。默认 0.22°/count（原 0.11）。
 
 ## ROTATE（Sprint 2，v1.1 §1 方案 B）
 
@@ -197,6 +202,10 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - 在 `InputTestFixture` 里用测试设备按 Esc 或滚轮，Input System 的 UI Toolkit 提供者（`InputSystemProvider`，UI 动作表的 Cancel/ScrollWheel）会抛 NullReferenceException。这是测试环境噪声，相关测试用 `LogAssert.ignoreFailingMessages`。
 - `capture game_view` 有时截不到 UI Toolkit HUD（Sprint 2 没截到，Sprint 3 截到了）；HUD 文本主要靠测试（`HUDController.ToastText`、`ScannerView.Text`）验证。
 - **PlayMode 测试进入 Play 模式后永远不动**（CPU 一直忙、日志停在 domain reload）：测试前置步骤里用 `NewSceneMode.Single` 开了新场景，把 Test Runner 自己的引导场景 `Assets/InitTestScene<guid>.unity` 换掉了，驱动测试的对象没了。生成器现在在已有已保存场景时用 Additive 生成并关闭；任何 `IPrebuildSetup` 都不要替换当前场景。批处理日志只在进程退出时才刷进 `~/Library/Logs/Unity/Editor.log`，所以 `unity test` 一律加 `--timeout`。被杀掉的运行会留下 `Assets/InitTestScene*`（已在 .gitignore），删掉即可。
+- **`pgrep -f "Unity -batchmode"` 会匹配到自己这条 shell 命令**（命令行里含这串字），误以为有 Unity 在跑。用 `pgrep -fl "^/Applications/Unity/Hub/Editor/.*Unity -batchmode"`。
+- **在构建里用 `-level Level_0x` 试玩 / 探针会改写用户存档**（`LevelFlowDirector` 开局 `MarkReached` 写 `progress.json` 的 `currentLevel`）。探针优先用沙盒 / Prototype_01；用了序列关卡要事后恢复 `currentLevel`。
+- 合成系统键鼠事件（Swift `CGEvent.post(tap: .cghidEventTap)`，本机已有辅助功能权限）可以驱动构建做输入探针；`postToPid` 发的键盘事件 Unity 收不到。只在构建是前台应用时发（否则会打进别的应用）；切到别的应用用 `open -a Finder`（`NSRunningApplication.activate` 在后台进程里不生效）。
+- `InputTestFixture.runtime` 是 internal：测试里模拟失焦用 `ScheduleFocusChangedEvent(false/true)`。测试运行时里失焦**不会**复位键盘状态（S6C A/B 实测：旧逻辑下失焦期间 MoveInput 仍是 (0,−1)），所以游戏侧必须自己清输入。
 - 生成器给 URP Lit 材质 `EnableKeyword("_EMISSION")` 在运行时不生效；需要"发光"的东西（已连接的膜、灯）用 `Universal Render Pipeline/Unlit`。
 
 ## 关卡流程、能力开关、试玩日志（Sprint 6B，SYS-01~03）
@@ -242,3 +251,4 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - Sprint 5 完成（风格接口）：生成器拆成 Gameplay / Presentation 两层（`IRoomPartRenderer`、`ILevelStyle`、`LevelStyles.json`），生成物不入库，PlayMode 测试自行生成场景；四个场景的指纹与重构前逐对象一致。
 - 下一步：S6A 美术风格验证与 S6B 关卡流程 + 01–03 并行（两个会话、两个 worktree）。
 - Sprint 6B 完成（分支 `claude/s6b-levels-01-03-47cf3a`，未合入 main）：主菜单 + 01→03 关间流程 + 本地 JSON 存档 / 继续 / 选关、`abilities` + 锁形图标 + 按关首次提示、`[Playtest]` 日志、Level 01–03 JSON、`-autoplay` 跑 01→03→Prototype_01。测试：EditMode 108 + PlayMode 58 全绿；macOS 构建 0 错误；构建内 `-autoplay` 全 PASS。待用户 10 分钟灰盒试玩（计划 §7）。
+- Sprint 6C（手感修复，分支 `s6c-feel`，未合入 main）：输入卫生（所有不读输入的状态清移动与跳跃缓冲、失焦复位、关 IME）+ `[Playtest] input` 日志 + F3 面板、设置菜单（SYS-04 提前：灵敏度 / 反转 Y / FOV / 晃动 / 旋转舒适档）、默认灵敏度 0.22、减速 40。粘键根因在本机未复现，见 Issues #24；鼠标倍率见 #25。
