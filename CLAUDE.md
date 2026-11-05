@@ -249,6 +249,8 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - 已知：见 `Documentation/Issues.md`（B_02 offsetZ 2.75 而非 2.9、无结尾外部段、Windows 未实测等）。
 - Vertical Slice v0.2 规划完成：六关纸面设计 `Documentation/GDD/Levels_v0.2.md`（系统能力编号 SYS-xx），计划 `Documentation/VerticalSlice_v0.2_Plan.md`（Sprint 5–12、并行方案、文件归属、美术"风格达标"标准）。
 - Sprint 5 完成（风格接口）：生成器拆成 Gameplay / Presentation 两层（`IRoomPartRenderer`、`ILevelStyle`、`LevelStyles.json`），生成物不入库，PlayMode 测试自行生成场景；四个场景的指纹与重构前逐对象一致。
-- 下一步：S6A 美术风格验证与 S6B 关卡流程 + 01–03 并行（两个会话、两个 worktree）。
+- S6A 完成：`Art_v1` 风格（手写平涂 / 描边 / 天空着色器、Blender 模块件），S1 通过（变体 B）。S6B 完成：主菜单、01 → 03 关间流程、存档、`abilities`、`[Playtest]` 日志、三关 JSON。
+- S6 试玩反馈（2026-11-05，"操作不行、美术简陋"）后插入 S6C 手感修复（输入卫生、设置菜单、灵敏度 0.22、减速 40）和 S6D `Art_v2`（建筑浮雕、窗外远景、暖色重配），01–03 与原型都用 `Art_v2`。复试通过（2026-11-05），见 `VerticalSlice_v0.2_Plan.md` §0。
+- 下一步：S7A（美术套件扩展）、S7B（物体与供电系统，关键路径）、S7C（只剩中英双语）。
 - Sprint 6B 完成（分支 `claude/s6b-levels-01-03-47cf3a`，未合入 main）：主菜单 + 01→03 关间流程 + 本地 JSON 存档 / 继续 / 选关、`abilities` + 锁形图标 + 按关首次提示、`[Playtest]` 日志、Level 01–03 JSON、`-autoplay` 跑 01→03→Prototype_01。测试：EditMode 108 + PlayMode 58 全绿；macOS 构建 0 错误；构建内 `-autoplay` 全 PASS。待用户 10 分钟灰盒试玩（计划 §7）。
 - Sprint 6C（手感修复，分支 `s6c-feel`，未合入 main）：输入卫生（所有不读输入的状态清移动与跳跃缓冲、失焦复位、关 IME）+ `[Playtest] input` 日志 + F3 面板、设置菜单（SYS-04 提前：灵敏度 / 反转 Y / FOV / 晃动 / 旋转舒适档）、默认灵敏度 0.22、减速 40。粘键根因在本机未复现，见 Issues #24；鼠标倍率见 #25。
