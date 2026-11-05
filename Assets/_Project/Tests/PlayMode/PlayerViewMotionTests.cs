@@ -24,6 +24,8 @@ namespace NullSpace.Tests.PlayMode
             base.Setup();
             m_Keyboard = InputSystem.AddDevice<Keyboard>();
             InputSystem.AddDevice<Mouse>();
+            // Player settings live in the Editor PlayerPrefs (S6C): run against the shipped defaults.
+            NullSpace.Core.GameSettings.ResetToDefaults(includeComfort: false);
         }
 
         static PlayerMotor Motor => Object.FindAnyObjectByType<PlayerMotor>();

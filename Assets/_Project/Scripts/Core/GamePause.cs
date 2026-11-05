@@ -14,6 +14,18 @@ namespace NullSpace.Core
         /// <summary>Raised with the new state.</summary>
         public static event Action<bool> Changed;
 
+        /// <summary>
+        /// A sub-screen of the pause menu (Settings) that takes the Back key first: returns true when it consumed it.
+        /// </summary>
+        public static Func<bool> BackHandler;
+
+        /// <summary>Pause key while paused: closes the open sub-screen, else resumes.</summary>
+        public static void Back()
+        {
+            if (BackHandler != null && BackHandler()) return;
+            Resume();
+        }
+
         public static void Pause() => Set(true);
         public static void Resume() => Set(false);
         public static void Toggle() => Set(!IsPaused);
@@ -32,6 +44,7 @@ namespace NullSpace.Core
         {
             IsPaused = false;
             Changed = null;
+            BackHandler = null;
             Time.timeScale = 1f;
         }
     }

@@ -1,0 +1,118 @@
+using System;
+using UnityEngine;
+
+namespace NullSpace.Core
+{
+    /// <summary>
+    /// SYS-04 player settings (Settings screen in the main menu and the pause menu), persisted in PlayerPrefs and
+    /// applied live: every reader asks for the current value each frame or listens to <see cref="Changed"/>.
+    ///
+    /// A setting the player never touched has no PlayerPrefs key and resolves to the fallback the caller passes in
+    /// (the <c>PlayerTuning</c> value, so SO_Player_Default stays the designer's default and play-mode tuning still
+    /// works). Screens without a player (main menu) use the <c>Default*</c> constants, which must match
+    /// SO_Player_Default (EditMode test). The rotation comfort mode lives in <see cref="ComfortSettings"/>.
+    /// </summary>
+    public static class GameSettings
+    {
+        const string SensitivityKey = "NullSpace.Settings.MouseSensitivity";
+        const string InvertYKey = "NullSpace.Settings.InvertY";
+        const string FovKey = "NullSpace.Settings.FieldOfView";
+        const string BobKey = "NullSpace.Settings.ViewBobScale";
+
+        /// <summary>Degrees of turn per mouse count (S6C default, see Issues.md "mouse sensitivity").</summary>
+        public const float DefaultMouseSensitivity = 0.22f;
+        public const bool DefaultInvertY = false;
+        public const float DefaultFieldOfView = 75f;
+        public const float DefaultViewBobScale = 1f;
+
+        public const float MinFieldOfView = 60f;
+        public const float MaxFieldOfView = 100f;
+
+        /// <summary>Sensitivity slider: 1..10, 5 = default, every 2 steps doubles (0.055 .. 1.24 deg/count).</summary>
+        public const float MinSensitivityScale = 1f;
+        public const float MaxSensitivityScale = 10f;
+        public const float DefaultSensitivityScale = 5f;
+
+        /// <summary>Raised after any setting changed (live apply).</summary>
+        public static event Action Changed;
+
+        /// <summary>Slider position (1..10) to degrees per count: exponential, so the range is wide and even.</summary>
+        public static float ScaleToSensitivity(float scale) =>
+            DefaultMouseSensitivity * Mathf.Pow(2f, (Mathf.Clamp(scale, MinSensitivityScale, MaxSensitivityScale) - DefaultSensitivityScale) * 0.5f);
+
+        public static float SensitivityToScale(float degreesPerCount) =>
+            Mathf.Clamp(DefaultSensitivityScale + 2f * Mathf.Log(Mathf.Max(1e-4f, degreesPerCount) / DefaultMouseSensitivity, 2f),
+                MinSensitivityScale, MaxSensitivityScale);
+
+        // --- Mouse sensitivity (degrees per count) ----------------------------------------------------------------
+
+        public static bool HasMouseSensitivity => PlayerPrefs.HasKey(SensitivityKey);
+
+        public static float MouseSensitivity(float fallback) =>
+            HasMouseSensitivity ? PlayerPrefs.GetFloat(SensitivityKey, fallback) : fallback;
+
+        public static void SetMouseSensitivity(float degreesPerCount)
+        {
+            PlayerPrefs.SetFloat(SensitivityKey, Mathf.Clamp(degreesPerCount, ScaleToSensitivity(MinSensitivityScale),
+                ScaleToSensitivity(MaxSensitivityScale)));
+            Save();
+        }
+
+        // --- Invert Y ---------------------------------------------------------------------------------------------
+
+        public static bool InvertY(bool fallback) => PlayerPrefs.HasKey(InvertYKey) ? PlayerPrefs.GetInt(InvertYKey) != 0 : fallback;
+
+        public static void SetInvertY(bool invert)
+        {
+            PlayerPrefs.SetInt(InvertYKey, invert ? 1 : 0);
+            Save();
+        }
+
+        // --- Field of view (vertical, degrees) --------------------------------------------------------------------
+
+        public static float FieldOfView(float fallback) =>
+            PlayerPrefs.HasKey(FovKey) ? Mathf.Clamp(PlayerPrefs.GetFloat(FovKey), MinFieldOfView, MaxFieldOfView) : fallback;
+
+        public static void SetFieldOfView(float degrees)
+        {
+            PlayerPrefs.SetFloat(FovKey, Mathf.Clamp(degrees, MinFieldOfView, MaxFieldOfView));
+            Save();
+        }
+
+        // --- View bob scale (0 = off, GDD 6.2 comfort) ------------------------------------------------------------
+
+        public static float ViewBobScale(float fallback) =>
+            PlayerPrefs.HasKey(BobKey) ? Mathf.Clamp01(PlayerPrefs.GetFloat(BobKey)) : fallback;
+
+        public static void SetViewBobScale(float scale)
+        {
+            PlayerPrefs.SetFloat(BobKey, Mathf.Clamp01(scale));
+            Save();
+        }
+
+        /// <summary>Forgets every override (back to SO_Player_Default); rotation comfort back to Smooth unless told not to.</summary>
+        public static void ResetToDefaults(bool includeComfort = true)
+        {
+            PlayerPrefs.DeleteKey(SensitivityKey);
+            PlayerPrefs.DeleteKey(InvertYKey);
+            PlayerPrefs.DeleteKey(FovKey);
+            PlayerPrefs.DeleteKey(BobKey);
+            if (includeComfort) ComfortSettings.Rotation = RotationComfort.Smooth;
+            Save();
+        }
+
+        static void Save()
+        {
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>One line for Player.log / the F3 overlay.</summary>
+        public static string Describe(float fallbackSensitivity, bool fallbackInvert, float fallbackFov, float fallbackBob) =>
+            $"sensitivity={MouseSensitivity(fallbackSensitivity):0.###} invertY={InvertY(fallbackInvert)} " +
+            $"fov={FieldOfView(fallbackFov):0} bob={ViewBobScale(fallbackBob):0.##} comfort={ComfortSettings.Rotation}";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Changed = null;
+    }
+}

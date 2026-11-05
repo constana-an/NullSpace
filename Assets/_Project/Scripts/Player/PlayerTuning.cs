@@ -22,8 +22,8 @@ namespace NullSpace.Player
         [Min(0f)] public float walkSpeed = 4f;
         [Tooltip("m/s² while input is held. 20 ≈ 0.2 s to full speed: a body getting going, not a camera sliding.")]
         [Min(0f)] public float groundAcceleration = 20f;
-        [Tooltip("m/s² when input is released (higher = stops faster).")]
-        [Min(0f)] public float groundDeceleration = 26f;
+        [Tooltip("m/s² when input is released (higher = stops faster). 40 = 0.1 s / 0.2 m from walking speed (S6C: 26 read as sliding).")]
+        [Min(0f)] public float groundDeceleration = 40f;
         [Range(0f, 89f)] public float maxSlopeAngle = 45f;
         [Tooltip("Ledges up to this height are climbed automatically while walking.")]
         [Range(0f, 0.6f)] public float stepHeight = 0.3f;
@@ -49,8 +49,9 @@ namespace NullSpace.Player
         [Min(5f)] public float respawnDistance = 60f;
 
         [Header("Camera")]
-        [Tooltip("Degrees per mouse count.")]
-        [Min(0f)] public float mouseSensitivity = 0.11f;
+        [Tooltip("Degrees per mouse count (macOS: per point of pointer motion). The Settings screen overrides it per player; " +
+                 "keep equal to GameSettings.DefaultMouseSensitivity. S6C: 0.11 -> 0.22.")]
+        [Min(0f)] public float mouseSensitivity = 0.22f;
         [Tooltip("Degrees per second at full right-stick deflection.")]
         [Min(0f)] public float gamepadLookSpeed = 240f;
         public bool invertY;

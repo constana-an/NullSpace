@@ -1,0 +1,37 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SYS-04 settings screen (S6C). Instanced by MainMenu.uxml and HUD.uxml; filled in by NullSpace.UI.SettingsView.
+         All copy comes from UiText keys at runtime; the text here is only what the UI Builder shows. -->
+    <Style src="Settings.uss" />
+    <ui:VisualElement name="settings-layer" class="layer settings-layer" picking-mode="Ignore">
+        <ui:VisualElement class="menu settings-panel">
+            <ui:Label name="settings-title" class="menu-title" text="SETTINGS" />
+            <ui:VisualElement class="settings-row">
+                <ui:Label name="settings-sensitivity-label" class="settings-label" text="MOUSE SENSITIVITY" />
+                <ui:Slider name="settings-sensitivity" class="settings-slider" low-value="1" high-value="10" value="5" />
+                <ui:Label name="settings-sensitivity-value" class="settings-value" text="5.0" />
+            </ui:VisualElement>
+            <ui:VisualElement class="settings-row">
+                <ui:Label name="settings-invert-label" class="settings-label" text="INVERT Y" />
+                <ui:Toggle name="settings-invert" class="settings-toggle" />
+                <ui:Label name="settings-invert-value" class="settings-value" text="OFF" />
+            </ui:VisualElement>
+            <ui:VisualElement class="settings-row">
+                <ui:Label name="settings-fov-label" class="settings-label" text="FIELD OF VIEW" />
+                <ui:Slider name="settings-fov" class="settings-slider" low-value="60" high-value="100" value="75" />
+                <ui:Label name="settings-fov-value" class="settings-value" text="75" />
+            </ui:VisualElement>
+            <ui:VisualElement class="settings-row">
+                <ui:Label name="settings-bob-label" class="settings-label" text="VIEW BOB" />
+                <ui:Slider name="settings-bob" class="settings-slider" low-value="0" high-value="1" value="1" />
+                <ui:Label name="settings-bob-value" class="settings-value" text="100%" />
+            </ui:VisualElement>
+            <ui:VisualElement class="settings-row">
+                <ui:Label name="settings-comfort-label" class="settings-label" text="ROTATION" />
+                <ui:Button name="settings-comfort" class="menu-button settings-cycle" text="SMOOTH" />
+            </ui:VisualElement>
+            <ui:Button name="settings-defaults" class="menu-button" text="RESET TO DEFAULTS" />
+            <ui:Button name="settings-back" class="menu-button" text="BACK" />
+            <ui:Label name="settings-keys" class="menu-keys" text="" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -39,6 +39,8 @@ namespace NullSpace.Tests.PlayMode
             base.Setup();
             m_Keyboard = InputSystem.AddDevice<Keyboard>();
             m_Mouse = InputSystem.AddDevice<Mouse>();
+            // Player settings live in the Editor PlayerPrefs (S6C): run against the shipped defaults.
+            GameSettings.ResetToDefaults(includeComfort: false);
             m_SavedComfort = ComfortSettings.Rotation;
             ComfortSettings.Rotation = RotationComfort.Fast;
             m_ProgressPath = Path.Combine(Path.GetTempPath(), $"nullspace-progress-{Guid.NewGuid():N}.json");

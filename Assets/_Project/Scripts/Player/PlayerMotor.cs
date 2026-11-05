@@ -100,6 +100,23 @@ namespace NullSpace.Player
             if (!InStasis) m_JumpRequestTime = m_Clock;
         }
 
+        /// <summary>A jump press is waiting in the buffer (<see cref="PlayerTuning.jumpBufferTime"/>).</summary>
+        public bool JumpBuffered => tuning != null && m_Clock - m_JumpRequestTime <= tuning.jumpBufferTime;
+
+        /// <summary>
+        /// No intent: zero move input and no buffered jump. Called whenever input is not being read (pause, menus,
+        /// focus loss, transitions, a disabled input reader), so the last value read can never keep driving the body.
+        /// Velocity is untouched: the body decelerates normally (ground) or keeps its momentum (air).
+        /// </summary>
+        public void ClearInput()
+        {
+            MoveInput = Vector2.zero;
+            m_JumpRequestTime = float.NegativeInfinity;
+        }
+
+        /// <summary>Speed in the plane perpendicular to the body up (m/s).</summary>
+        public float HorizontalSpeed => Vector3.ProjectOnPlane(Velocity, transform.up).magnitude;
+
         public void EnterStasis()
         {
             InStasis = true;

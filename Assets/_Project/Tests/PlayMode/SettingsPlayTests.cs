@@ -1,0 +1,88 @@
+using System.Collections;
+using NullSpace.Core;
+using NullSpace.UI;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace NullSpace.Tests.PlayMode
+{
+    /// <summary>
+    /// SYS-04 settings (S6C): reachable from the pause menu and the main menu, every value applies live to the running
+    /// player, Back (Esc) leaves the screen before it resumes the game, and the values survive a scene load.
+    /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class SettingsPlayTests : LevelRobotFixture
+    {
+        protected override string SceneName => "Level_01_Entry";
+
+        static MainMenuView MainMenu => Object.FindAnyObjectByType<MainMenuView>();
+
+        public override void TearDown()
+        {
+            GameSettings.ResetToDefaults(includeComfort: false);
+            base.TearDown();
+        }
+
+        [UnityTest]
+        public IEnumerator PauseMenu_Settings_ChangesApplyLive_EscBacksOutBeforeResuming()
+        {
+            LogAssert.ignoreFailingMessages = true; // Esc noise from the UI Toolkit input provider
+            yield return LoadAndSettle();
+            Assert.AreEqual(GameSettings.DefaultMouseSensitivity, Camera.MouseSensitivity, 1e-5f, "S6C default");
+
+            yield return Tap(m_Keyboard.escapeKey);
+            Assert.IsTrue(GamePause.IsPaused);
+            Menu.ChooseSettings();
+            Assert.IsTrue(Menu.SettingsOpen);
+            Assert.IsFalse(Menu.PauseMenuVisible, "the pause menu hides behind the settings screen");
+
+            Menu.Settings.SetSensitivityScale(7f);
+            Menu.Settings.SetFieldOfView(92f);
+            Menu.Settings.SetInvertY(true);
+            Menu.Settings.SetViewBobScale(0f);
+            Assert.AreEqual(GameSettings.DefaultMouseSensitivity * 2f, Camera.MouseSensitivity, 1e-4f, "sensitivity applies at once");
+            StringAssert.StartsWith("7.0", Menu.Settings.SensitivityText);
+            string comfortBefore = Menu.Settings.ComfortText;
+            Menu.Settings.CycleComfort();
+            Assert.AreNotEqual(comfortBefore, Menu.Settings.ComfortText, "rotation comfort cycles from the screen");
+
+            yield return Tap(m_Keyboard.escapeKey);
+            Assert.IsFalse(Menu.SettingsOpen, "Esc closes the settings screen...");
+            Assert.IsTrue(GamePause.IsPaused, "...and does not resume the game");
+            Assert.IsTrue(Menu.PauseMenuVisible);
+            yield return Tap(m_Keyboard.escapeKey);
+            Assert.IsFalse(GamePause.IsPaused);
+            yield return null;
+
+            Assert.AreEqual(92f, Camera.ViewCamera.fieldOfView, 0.01f, "field of view applied");
+            float yaw = Motor.transform.eulerAngles.y;
+            float pitch = Camera.Pitch;
+            Set(m_Mouse.delta, new Vector2(100f, 40f), queueEventOnly: true);
+            yield return WaitSeconds(0.2f);
+            Assert.AreEqual(100f * GameSettings.DefaultMouseSensitivity * 2f, Mathf.DeltaAngle(yaw, Motor.transform.eulerAngles.y), 0.5f,
+                "mouse turns by the new sensitivity");
+            Assert.Greater(Camera.Pitch, pitch, "inverted Y: mouse up looks down (positive pitch)");
+        }
+
+        [UnityTest]
+        public IEnumerator MainMenu_Settings_OpenAndClose_ValuesCarryIntoTheLevel()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            yield return SceneManager.LoadSceneAsync(LevelSequence.MainMenuScene, LoadSceneMode.Single);
+            yield return null;
+            MainMenu.OpenSettings();
+            Assert.IsTrue(MainMenu.SettingsOpen);
+            MainMenu.Settings.SetFieldOfView(64f);
+            MainMenu.Settings.SetSensitivityScale(3f);
+            yield return Tap(m_Keyboard.escapeKey);
+            Assert.IsFalse(MainMenu.SettingsOpen, "Esc leaves the settings screen in the main menu");
+
+            yield return LoadAndSettle();
+            yield return null;
+            Assert.AreEqual(64f, Camera.ViewCamera.fieldOfView, 0.01f);
+            Assert.AreEqual(GameSettings.DefaultMouseSensitivity / 2f, Camera.MouseSensitivity, 1e-4f);
+        }
+    }
+}

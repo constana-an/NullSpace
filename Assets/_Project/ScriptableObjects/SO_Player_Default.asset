@@ -18,7 +18,7 @@ MonoBehaviour:
   skinWidth: 0.02
   walkSpeed: 4
   groundAcceleration: 20
-  groundDeceleration: 26
+  groundDeceleration: 40
   maxSlopeAngle: 45
   stepHeight: 0.3
   groundSnapDistance: 0.3
@@ -30,7 +30,7 @@ MonoBehaviour:
   maxFallSpeed: 20
   upAlignSpeed: 360
   respawnDistance: 60
-  mouseSensitivity: 0.11
+  mouseSensitivity: 0.22
   gamepadLookSpeed: 240
   invertY: 0
   pitchLimit: 85
