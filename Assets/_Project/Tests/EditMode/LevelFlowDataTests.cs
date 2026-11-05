@@ -1,0 +1,203 @@
+using System;
+using System.IO;
+using System.Linq;
+using NullSpace.Core;
+using NullSpace.EditorTools;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace NullSpace.Tests.EditMode
+{
+    /// <summary>S6B data and flow rules: level JSON of 01–03 (Levels_v0.2 §1–3), abilities, progress save, build order.</summary>
+    public class LevelFlowDataTests
+    {
+        static LevelLayout Load(string levelId) =>
+            LevelLayout.FromJson(File.ReadAllText($"{LevelSceneGenerator.LevelsFolder}/{levelId}.json"));
+
+        string m_Path;
+
+        [SetUp]
+        public void SetUp()
+        {
+            m_Path = Path.Combine(Path.GetTempPath(), $"nullspace-progress-{Guid.NewGuid():N}.json");
+            GameProgress.FilePathOverride = m_Path;
+            GameProgress.Reload();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (File.Exists(m_Path)) File.Delete(m_Path);
+            GameProgress.FilePathOverride = null;
+            GameProgress.Reload();
+        }
+
+        [Test]
+        public void EverySequenceLevel_HasJson_AName_AndAGoal()
+        {
+            foreach (string id in LevelSequence.Levels)
+            {
+                LevelLayout level = Load(id);
+                Assert.AreEqual(id, level.levelId);
+                Assert.IsTrue(level.HasGoal, $"{id} has a goal");
+                Assert.IsTrue(UiText.Has("level." + id), $"{id} has a display name key");
+            }
+        }
+
+        [TestCase("Level_01_Entry", true, false, false)]
+        [TestCase("Level_02_Rotation", true, true, false)]
+        [TestCase("Level_03_Connection", true, false, true)]
+        public void Abilities_FollowTheLevelTable(string id, bool scan, bool rotate, bool connect)
+        {
+            LevelAbilities a = Load(id).abilities;
+            Assert.AreEqual(scan, a.scan);
+            Assert.AreEqual(rotate, a.rotate);
+            Assert.AreEqual(connect, a.connect);
+        }
+
+        [Test]
+        public void MissingAbilitiesAndHints_MeanEverythingEnabled_AndThePrototypeHints()
+        {
+            LevelLayout prototype = Load("Prototype_01");
+            Assert.IsTrue(prototype.abilities.scan && prototype.abilities.rotate && prototype.abilities.connect);
+            Assert.AreEqual(0, prototype.hints.Count);
+            var info = new GameObject("info").AddComponent<LevelInfo>();
+            try
+            {
+                Assert.AreEqual(new[] { HintTrigger.LevelStart, HintTrigger.DoorSpotted }, info.Hints.Select(h => h.Trigger).ToArray());
+                Assert.IsTrue(LevelInfo.IsAllowed(null, PlayerVerb.Rotate), "no LevelInfo = allowed");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(info.gameObject);
+            }
+        }
+
+        [Test]
+        public void HintForADisabledVerb_IsRejected()
+        {
+            string json = File.ReadAllText($"{LevelSceneGenerator.LevelsFolder}/Level_01_Entry.json")
+                .Replace("\"show\": \"Scan\"", "\"show\": \"Rotate\"");
+            Assert.Throws<FormatException>(() => LevelLayout.FromJson(json));
+        }
+
+        [Test]
+        public void Level01_TwoCorridors_FourAlignedWindowPairs_A02Sealed()
+        {
+            LevelLayout level = Load("Level_01_Entry");
+            RoomLayout a = level.rooms.Single(r => r.roomId == "Room_A"), b = level.rooms.Single(r => r.roomId == "Room_B");
+            Assert.AreEqual(new Vector3(4f, 4f, 20f), a.size);
+            Assert.AreEqual(new Vector3(-2.5f, 0f, 0f), a.position);
+            Assert.AreEqual(new Vector3(2.5f, 0f, 0f), b.position);
+            CollectionAssert.AreEqual(new[] { -8f, -3f, 2f, 7f }, a.windows.Select(w => w.offset).ToArray());
+            CollectionAssert.AreEqual(a.windows.Select(w => w.offset).ToArray(), b.windows.Select(w => w.offset).ToArray());
+            Assert.IsTrue(a.windows.All(w => w.Side == WallSide.East && w.elevation == 0.8f && w.width == 3f && w.height == 2f));
+            Assert.IsTrue(b.windows.All(w => w.Side == WallSide.West));
+            Assert.AreEqual(1, level.connections.Count);
+            Assert.AreEqual("Socket_A_01", level.connections[0].a);
+            Assert.AreEqual("Socket_B_01", level.connections[0].b);
+            Assert.IsTrue(level.rooms.SelectMany(r => r.doors).All(d => !d.IsReconfigurable), "01 has no red doors");
+            Assert.AreEqual(new Vector3(-2.5f, 0f, -8f), level.playerSpawn.position);
+        }
+
+        [Test]
+        public void Level02_RotatableCube_R02FixedCeilingHatchAlreadyLinkedToX()
+        {
+            LevelLayout level = Load("Level_02_Rotation");
+            RoomLayout r = level.rooms.Single(x => x.roomId == "Room_R");
+            Assert.IsTrue(r.IsRotatable);
+            Assert.AreEqual(RotationAxis.X, r.rotation.Axis);
+            Assert.AreEqual(new Vector3(0f, 0f, 16f), r.position);
+            DoorLayout r02 = r.doors.Single(d => d.socketId == "Socket_R_02");
+            Assert.AreEqual(WallSide.Ceiling, r02.Side);
+            Assert.AreEqual(2.75f, r02.offsetZ);
+            Assert.IsFalse(r02.IsReconfigurable);
+            Assert.IsTrue(level.connections.Any(c => c.a == "Socket_R_02" && c.b == "Socket_X_01"));
+            Assert.IsTrue(level.connections.Any(c => c.a == "Socket_A_01" && c.b == "Socket_R_01"));
+        }
+
+        [Test]
+        public void Level03_FourRedDoors_NoLinks_WindowsAsDesigned()
+        {
+            LevelLayout level = Load("Level_03_Connection");
+            Assert.AreEqual(0, level.connections.Count);
+            var doors = level.rooms.SelectMany(r => r.doors).ToList();
+            Assert.AreEqual(4, doors.Count);
+            Assert.IsTrue(doors.All(d => d.IsReconfigurable));
+            Assert.AreEqual(WallSide.North, doors.Single(d => d.socketId == "Socket_H_01").Side);
+            Assert.AreEqual(WallSide.East, doors.Single(d => d.socketId == "Socket_L_01").Side);
+            Assert.AreEqual(WallSide.West, doors.Single(d => d.socketId == "Socket_D_01").Side);
+            Assert.AreEqual(WallSide.North, doors.Single(d => d.socketId == "Socket_X_01").Side);
+            WallSide[] Windows(string id) => level.rooms.Single(r => r.roomId == id).windows.Select(w => w.Side).OrderBy(s => s).ToArray();
+            CollectionAssert.AreEquivalent(new[] { WallSide.East, WallSide.West }, Windows("Room_H"));
+            CollectionAssert.AreEquivalent(new[] { WallSide.West, WallSide.North }, Windows("Room_L"));
+            CollectionAssert.AreEquivalent(new[] { WallSide.South }, Windows("Room_X"));
+            CollectionAssert.AreEquivalent(new[] { WallSide.East }, Windows("Room_D"));
+        }
+
+        [Test]
+        public void Progress_ReachCompleteAndUnlock_SurviveAReload()
+        {
+            GameProgress p = GameProgress.Current;
+            Assert.IsFalse(p.HasContinue);
+            Assert.IsTrue(p.IsUnlocked("Level_01_Entry"));
+            Assert.IsFalse(p.IsUnlocked("Level_02_Rotation"));
+            Assert.IsFalse(p.IsUnlocked("Prototype_01"), "not in the sequence");
+
+            p.MarkReached("Level_01_Entry");
+            p.MarkCompleted("Level_01_Entry", 95f);
+            p.MarkCompleted("Level_01_Entry", 120f);
+            p.MarkReached("Prototype_01"); // ignored
+
+            GameProgress.Reload();
+            GameProgress q = GameProgress.Current;
+            Assert.AreNotSame(p, q);
+            Assert.AreEqual("Level_02_Rotation", q.CurrentLevel, "Continue moves on after a completion");
+            Assert.IsTrue(q.IsCompleted("Level_01_Entry"));
+            Assert.AreEqual(2, q.Record("Level_01_Entry").completions);
+            Assert.AreEqual(95f, q.Record("Level_01_Entry").bestSeconds, "best time kept");
+            Assert.IsTrue(q.IsUnlocked("Level_02_Rotation"));
+            Assert.IsFalse(q.IsUnlocked("Level_03_Connection"));
+
+            q.MarkCompleted("Level_03_Connection", 10f);
+            Assert.AreEqual("Level_03_Connection", q.CurrentLevel, "last level: Continue stays on it");
+        }
+
+        [Test]
+        public void Progress_CorruptFile_StartsFresh()
+        {
+            File.WriteAllText(m_Path, "{ not json");
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Could not read"));
+            GameProgress.Reload();
+            Assert.IsFalse(GameProgress.Current.HasContinue);
+        }
+
+        [Test]
+        public void BuildOrder_MainMenuFirst_ThenTheSequence_ThenEverythingElse()
+        {
+            string S(string id) => $"{LevelSceneGenerator.ScenesFolder}/{id}.unity";
+            var order = LevelSceneGenerator.BuildOrder(new[]
+            {
+                S("Level_02_Rotation"), S("Prototype_01"), S("Sandbox_Greybox_01"), S("Level_01_Entry"),
+                S(LevelSequence.MainMenuScene), S("Level_03_Connection"),
+            });
+            CollectionAssert.AreEqual(new[]
+            {
+                S("MainMenu"), S("Level_01_Entry"), S("Level_02_Rotation"), S("Level_03_Connection"),
+                S("Prototype_01"), S("Sandbox_Greybox_01"),
+            }, order);
+        }
+
+        [Test]
+        public void Sequence_NextAndNumbers()
+        {
+            Assert.AreEqual("Level_02_Rotation", LevelSequence.Next("Level_01_Entry"));
+            Assert.IsNull(LevelSequence.Next("Level_03_Connection"));
+            Assert.IsNull(LevelSequence.Next("Prototype_01"));
+            Assert.AreEqual("03", LevelSequence.Number("Level_03_Connection"));
+            Assert.IsTrue(LevelSequence.IsLast("Level_03_Connection"));
+        }
+    }
+}
