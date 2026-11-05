@@ -1,0 +1,157 @@
+using System.Globalization;
+using System.Linq;
+using NullSpace.Core;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using UnityEngine;
+
+namespace NullSpace.Puzzles
+{
+    /// <summary>
+    /// SYS-03 playtest log: one <c>[Playtest]</c> line in Player.log per spatial action, for counting what testers
+    /// tried. Format: <c>[Playtest] &lt;event&gt; level=&lt;id&gt; key=value …</c> (values without spaces, so the lines
+    /// split on whitespace). Events: level_start, rotate (ok / rejected), connect (ok / rejected), traverse
+    /// (ok / blocked), reset, level_complete. Locked verbs are logged by PlayerInputController.
+    /// Only listens; never changes game state.
+    /// </summary>
+    public class PlaytestLog : MonoBehaviour
+    {
+        public const string Prefix = "[Playtest]";
+
+        [SerializeField] PuzzleDirector puzzle;
+        [SerializeField] RoomGraphManager graph;
+        [SerializeField] RoomRotationController rotation;
+        [SerializeField] ConnectController connect;
+        [SerializeField] DoorTraversalController traversal;
+
+        public PuzzleDirector Puzzle { get => puzzle; set => puzzle = value; }
+
+        string m_Level;
+        float m_SceneStart;
+        float m_ElapsedBeforeReset;
+
+        /// <summary>Last line written (tests).</summary>
+        public string LastLine { get; private set; } = "";
+        public int LineCount { get; private set; }
+
+        void Start()
+        {
+            if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
+            if (graph == null) graph = FindAnyObjectByType<RoomGraphManager>();
+            if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
+            if (connect == null) connect = FindAnyObjectByType<ConnectController>();
+            if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
+            LevelInfo info = LevelInfo.Find();
+            m_Level = info != null && !string.IsNullOrEmpty(info.LevelId) ? info.LevelId : gameObject.scene.name;
+            m_SceneStart = Time.time;
+
+            if (rotation != null)
+            {
+                rotation.RotationCompleted += OnRotated;
+                rotation.Rejected += OnRotationRejected;
+            }
+            if (connect != null)
+            {
+                connect.Connected += OnConnected;
+                connect.Rejected += OnConnectRejected;
+            }
+            if (traversal != null)
+            {
+                traversal.Traversed += OnTraversed;
+                traversal.Blocked += OnBlocked;
+            }
+            if (puzzle != null)
+            {
+                puzzle.PuzzleReset += OnReset;
+                puzzle.Completed += OnCompleted;
+            }
+            Write("level_start", $"comfort={ComfortSettings.Rotation}");
+        }
+
+        void OnDestroy()
+        {
+            if (rotation != null)
+            {
+                rotation.RotationCompleted -= OnRotated;
+                rotation.Rejected -= OnRotationRejected;
+            }
+            if (connect != null)
+            {
+                connect.Connected -= OnConnected;
+                connect.Rejected -= OnConnectRejected;
+            }
+            if (traversal != null)
+            {
+                traversal.Traversed -= OnTraversed;
+                traversal.Blocked -= OnBlocked;
+            }
+            if (puzzle != null)
+            {
+                puzzle.PuzzleReset -= OnReset;
+                puzzle.Completed -= OnCompleted;
+            }
+        }
+
+        void Update()
+        {
+            if (puzzle != null && puzzle.State == PuzzleState.Playing) m_ElapsedBeforeReset = puzzle.ElapsedSeconds;
+        }
+
+        static string Dir(int direction) => direction > 0 ? "+90" : "-90";
+        static string F(float v) => v.ToString("F2", CultureInfo.InvariantCulture);
+        static string Short(string socketId) => string.IsNullOrEmpty(socketId) ? "-" : RoomGraphManager.ShortName(socketId);
+        static string Token(string text) => string.IsNullOrEmpty(text) ? "-" : text.Replace(' ', '_');
+
+        void OnRotated(RoomShell room) =>
+            Write("rotate", $"room={room.RoomId} dir={Dir(rotation.Direction)} comfort={rotation.ActiveComfort} " +
+                            $"turns={room.QuarterTurns} result=ok");
+
+        void OnRotationRejected(RotationRejection rejection)
+        {
+            string room = rotation.Room != null ? rotation.Room.RoomId : "-";
+            string dir = rotation.Mode == RotateMode.Preview ? Dir(rotation.Direction) : "-";
+            Write("rotate", $"room={room} dir={dir} comfort={ComfortSettings.Rotation} result=rejected reason={rejection}");
+        }
+
+        void OnConnected(ConnectResult result)
+        {
+            string sealedList = result.NewlySealed.Count > 0 ? string.Join(",", result.NewlySealed.Select(Short)) : "-";
+            Write("connect", $"source={Short(result.Added.SourceSocketId)} target={Short(result.Added.TargetSocketId)} " +
+                             $"result=ok sealed={sealedList}");
+        }
+
+        void OnConnectRejected(string message)
+        {
+            bool choosingTarget = connect.Mode == ConnectMode.SelectTarget;
+            string source = choosingTarget ? connect.Source : connect.AimedSocket;
+            string target = choosingTarget ? connect.Target : null;
+            Write("connect", $"source={Short(source)} target={Short(target)} result=rejected reason={Token(message)}");
+        }
+
+        void OnTraversed(string source, string target, TraversalResult result)
+        {
+            string sourceClass = "-";
+            if (graph != null && graph.RoomOf(source) != null) sourceClass = graph.FrameOf(source).Class.ToString();
+            Write("traverse", $"source={Short(source)} target={Short(target)} entry={sourceClass} " +
+                              $"exit={result.ExitCategory} compatible={(result.Compatible ? "true" : "false")} " +
+                              $"exitSpeed={F(result.Velocity.magnitude)} result=ok");
+        }
+
+        void OnBlocked(string socketId) => Write("traverse", $"target={Short(socketId)} result=blocked");
+
+        void OnReset() =>
+            Write("reset", $"n={puzzle.ResetCount} attemptTime={F(m_ElapsedBeforeReset)} total={F(Time.time - m_SceneStart)}");
+
+        void OnCompleted(GoalZone goal) =>
+            Write("level_complete", $"time={F(puzzle.CompletionSeconds)} total={F(Time.time - m_SceneStart)} " +
+                                    $"rotations={puzzle.Rotations} connects={puzzle.Connects} " +
+                                    $"traversals={puzzle.Traversals} resets={puzzle.ResetCount}");
+
+        void Write(string evt, string fields)
+        {
+            LastLine = $"{Prefix} {evt} level={m_Level} {fields}";
+            LineCount++;
+            Debug.Log(LastLine);
+        }
+    }
+}

@@ -199,6 +199,19 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **PlayMode 测试进入 Play 模式后永远不动**（CPU 一直忙、日志停在 domain reload）：测试前置步骤里用 `NewSceneMode.Single` 开了新场景，把 Test Runner 自己的引导场景 `Assets/InitTestScene<guid>.unity` 换掉了，驱动测试的对象没了。生成器现在在已有已保存场景时用 Additive 生成并关闭；任何 `IPrebuildSetup` 都不要替换当前场景。批处理日志只在进程退出时才刷进 `~/Library/Logs/Unity/Editor.log`，所以 `unity test` 一律加 `--timeout`。被杀掉的运行会留下 `Assets/InitTestScene*`（已在 .gitignore），删掉即可。
 - 生成器给 URP Lit 材质 `EnableKeyword("_EMISSION")` 在运行时不生效；需要"发光"的东西（已连接的膜、灯）用 `Universal Render Pipeline/Unlit`。
 
+## 关卡流程、能力开关、试玩日志（Sprint 6B，SYS-01~03）
+
+- **序列** `Core/LevelSequence`：`Level_01_Entry` → `Level_02_Rotation` → `Level_03_Connection`（以后加到 06）。Build Settings 由生成器写成：`MainMenu`（生成物，无 JSON）→ 序列关卡 → 其余场景（Prototype_01、沙盒，只用于测试和 `-level`）。
+- **主菜单** `UI/MainMenuView` + `UI/MainMenu.uxml`：继续（存档里的关卡）/ 新游戏 / 选关（已到达或前一关已完成）/ 退出。样式在 `UI/LevelFlow.uss`（不改 HUD.uss / Theme）。
+- **关间流程** `Puzzles/LevelFlowDirector`（每个关卡场景都有）：序列关卡开始时存为"继续"关卡；完成（PuzzleDirector 已淡黑）→ 存档 → `LevelFlow.LoadLevel(next)`，下一关 `PuzzleDirector.FadeIn` 0.6 s。最后一关停在完成画面（"LEVEL 03 COMPLETE - END OF DEMO"）。暂停菜单和完成画面都有 MAIN MENU。不在序列里的关卡行为与以前完全相同。
+- **存档** `Core/GameProgress`：`persistentDataPath/progress.json`（Editor 用 `progress-editor.json`），原子写入；测试用 `GameProgress.FilePathOverride` 指到临时文件（`LevelRobotFixture` 已处理）。
+- **能力开关** 关卡 JSON `abilities: {scan, rotate, connect}`（缺省全开）→ 场景对象 `LevelInfo`。`PlayerInputController` 拦截关闭的动词，发 `VerbLocked` → HUD 锁形图标（无文字，`HUDController.LockIconVisible`）。
+- **首次提示** 关卡 JSON `hints: [{on, show}]`，`on` ∈ LevelStart / DoorSpotted / RedDoorSpotted / FirstTraversal / EnterRotatableRoom，`show` ∈ Move / Scan / Rotate / Connect；每个触发一关一次，用过该动词即消失；不能提示被关闭的动词（校验报错）。缺省 = 原型行为（开局移动 + 隔窗看到门后提示扫描）。
+- **UI 文案** 新文案走 `Core/UiText` 字符串键（S7C 换成 Localization），按键名仍从绑定取。
+- **试玩日志** `Puzzles/PlaytestLog`：Player.log 里 `[Playtest] <event> level=<id> key=value…`，事件 level_start / rotate（dir、comfort、ok 或 rejected+reason）/ connect（source、target、ok+sealed 或 rejected+reason）/ traverse（entry 类别、exit 类别、compatible、exitSpeed，或 blocked）/ reset / level_complete（time、total、计数）；锁定动词 `[Playtest] locked verb=…`。
+- **`-autoplay`** `Puzzles/AutoplaySession`：不带 `-level` 时从主菜单 New Game 起，01 → 03 由关间流程自动衔接，各关跑主解（`LevelAutoplays.cs`，基类 `AutoplayRunner`），检查存档，再跑 Prototype_01；带 `-level X` 只跑 X。用独立存档 `progress-autoplay.json`。Player.log：每关 `[Autoplay] PASS <level>`，最后 `[Autoplay] PASS all N level run(s)`，退出码 0/1。
+- 关卡测试：`Level01/02/03PlayTests`（主解 + Levels_v0.2 每条错误路线 + Reset；03 视线约束用 `SocketGazeDiscovery.FindGazedSocket` 网格扫描）、`LevelFlowPlayTests`（主菜单 → 01→03 → 重启后继续；中途退出后继续）、EditMode `LevelFlowDataTests`。
+
 ## 每个 Sprint 的完成标准（GDD 9.4）
 
 - 目标 Mac 上可运行，不依赖 Editor 特殊状态（跑一次 macOS 构建）。
@@ -228,3 +241,4 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - Vertical Slice v0.2 规划完成：六关纸面设计 `Documentation/GDD/Levels_v0.2.md`（系统能力编号 SYS-xx），计划 `Documentation/VerticalSlice_v0.2_Plan.md`（Sprint 5–12、并行方案、文件归属、美术"风格达标"标准）。
 - Sprint 5 完成（风格接口）：生成器拆成 Gameplay / Presentation 两层（`IRoomPartRenderer`、`ILevelStyle`、`LevelStyles.json`），生成物不入库，PlayMode 测试自行生成场景；四个场景的指纹与重构前逐对象一致。
 - 下一步：S6A 美术风格验证与 S6B 关卡流程 + 01–03 并行（两个会话、两个 worktree）。
+- Sprint 6B 完成（分支 `claude/s6b-levels-01-03-47cf3a`，未合入 main）：主菜单 + 01→03 关间流程 + 本地 JSON 存档 / 继续 / 选关、`abilities` + 锁形图标 + 按关首次提示、`[Playtest]` 日志、Level 01–03 JSON、`-autoplay` 跑 01→03→Prototype_01。测试：EditMode 108 + PlayMode 58 全绿；macOS 构建 0 错误；构建内 `-autoplay` 全 PASS。待用户 10 分钟灰盒试玩（计划 §7）。

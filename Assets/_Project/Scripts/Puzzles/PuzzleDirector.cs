@@ -76,6 +76,19 @@ namespace NullSpace.Puzzles
         bool m_ResetPending;
         bool m_ResetApplied;
         float m_Elapsed;
+        float m_FadeInDuration, m_FadeInLeft;
+
+        /// <summary>
+        /// Level arrived from black (level-to-level flow, SYS-01): start fully faded and fade in over
+        /// <paramref name="seconds"/>. The player can already move while it clears.
+        /// </summary>
+        public void FadeIn(float seconds)
+        {
+            m_FadeInDuration = m_FadeInLeft = Mathf.Max(0.01f, seconds);
+            FadeAlpha = 1f;
+        }
+
+        public bool FadingIn => m_FadeInLeft > 0f;
 
         void Start()
         {
@@ -123,6 +136,11 @@ namespace NullSpace.Puzzles
             switch (State)
             {
                 case PuzzleState.Playing:
+                    if (m_FadeInLeft > 0f)
+                    {
+                        m_FadeInLeft = Mathf.Max(0f, m_FadeInLeft - Time.deltaTime);
+                        FadeAlpha = m_FadeInLeft / m_FadeInDuration;
+                    }
                     ElapsedSeconds += Time.deltaTime;
                     if (m_ResetPending && CanResetNow()) BeginReset(fromBlack: false);
                     else CheckGoals();
@@ -162,6 +180,7 @@ namespace NullSpace.Puzzles
 
         void BeginComplete(GoalZone goal)
         {
+            m_FadeInLeft = 0f;
             CompletionSeconds = ElapsedSeconds;
             CompletionCount++;
             CancelModes();
@@ -175,6 +194,7 @@ namespace NullSpace.Puzzles
 
         void BeginReset(bool fromBlack)
         {
+            m_FadeInLeft = 0f;
             m_ResetPending = false;
             CancelModes();
             player.EnterStasis();

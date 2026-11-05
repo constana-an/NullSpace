@@ -1,0 +1,210 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NullSpace.Core;
+using NullSpace.UI;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace NullSpace.Puzzles
+{
+    /// <summary>
+    /// <c>-autoplay</c> build verification (GDD 9.5, S6B). Without <c>-level</c>: from the main menu "New Game", play
+    /// every sequence level's main solution and let the level flow carry the run to the next level (01 → 02 → 03),
+    /// check the saved progress, then play Prototype_01 (main solution + Reset). With <c>-level X</c>: only X.
+    /// Uses its own save file so a test run never touches the player's progress. Writes <c>[Autoplay] PASS/FAIL</c>
+    /// lines to Player.log and quits with exit code 0 / 1. Tests start it with <see cref="Begin"/>.
+    /// </summary>
+    public class AutoplaySession : MonoBehaviour
+    {
+        public const string Argument = "-autoplay";
+        public const string ProgressFileName = "progress-autoplay.json";
+        const float LoadTimeout = 20f;
+        const float RunTimeout = 150f;
+
+        public bool? Passed { get; private set; }
+        public string FailReason { get; private set; }
+        public bool QuitWhenDone { get; set; }
+        public IReadOnlyList<string> Plan => m_Plan;
+        /// <summary>Levels whose run has passed, in order.</summary>
+        public IReadOnlyList<string> PassedLevels => m_PassedLevels;
+
+        List<string> m_Plan = new List<string>();
+        readonly List<string> m_PassedLevels = new List<string>();
+        bool m_StartFromMenu;
+        AutoplayRunner m_FinishedRunner;
+        float m_Started;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            if (Application.isEditor || Array.IndexOf(args, Argument) < 0) return;
+            GameProgress.FilePathOverride = Path.Combine(Application.persistentDataPath, ProgressFileName);
+            string requested = LevelCommandLine.Find(args);
+            List<string> plan = requested != null
+                ? new List<string> { requested }
+                : LevelSequence.Levels.Concat(new[] { PrototypeAutoplay.PrototypeLevelId }).ToList();
+            Begin(plan, startFromMenu: requested == null, freshProgress: true).QuitWhenDone = true;
+        }
+
+        /// <summary>
+        /// Starts a run over <paramref name="plan"/>. With <paramref name="startFromMenu"/> the first level is opened
+        /// from the main menu's New Game (the main menu must be the active scene); otherwise the run waits for it to be
+        /// loaded (e.g. by <c>-level</c>) and loads it itself if nobody does.
+        /// </summary>
+        public static AutoplaySession Begin(IEnumerable<string> plan, bool startFromMenu, bool freshProgress)
+        {
+            if (freshProgress)
+            {
+                try
+                {
+                    if (File.Exists(GameProgress.FilePath)) File.Delete(GameProgress.FilePath);
+                }
+                catch (IOException e)
+                {
+                    Debug.LogWarning($"[Autoplay] Could not clear {GameProgress.FilePath}: {e.Message}");
+                }
+                GameProgress.Reload();
+            }
+            var go = new GameObject("AutoplaySession");
+            DontDestroyOnLoad(go);
+            var session = go.AddComponent<AutoplaySession>();
+            session.m_Plan = plan.ToList();
+            session.m_StartFromMenu = startFromMenu;
+            Debug.Log($"[Autoplay] Session: {string.Join(" -> ", session.m_Plan)}");
+            return session;
+        }
+
+        void OnEnable() => AutoplayRunner.Finished += OnRunnerFinished;
+        void OnDisable() => AutoplayRunner.Finished -= OnRunnerFinished;
+        void OnRunnerFinished(AutoplayRunner runner) => m_FinishedRunner = runner;
+
+        IEnumerator Start()
+        {
+            m_Started = Time.realtimeSinceStartup;
+            yield return null;
+            yield return RunPlan();
+            if (!Passed.HasValue) Passed = true;
+            if (Passed == true)
+                Debug.Log($"[Autoplay] PASS all {m_PassedLevels.Count} level run(s) " +
+                          $"({string.Join(", ", m_PassedLevels)}) in {Time.realtimeSinceStartup - m_Started:F1}s");
+            else Debug.LogError($"[Autoplay] FAIL: {FailReason}");
+            if (QuitWhenDone)
+            {
+                yield return new WaitForSecondsRealtime(1f);
+                Application.Quit(Passed == true ? 0 : 1);
+            }
+        }
+
+        static string ActiveScene => SceneManager.GetActiveScene().name;
+
+        static IEnumerator UntilRealtime(Func<bool> condition, float timeout)
+        {
+            float end = Time.realtimeSinceStartup + timeout;
+            while (!condition() && Time.realtimeSinceStartup < end) yield return null;
+        }
+
+        bool Fail(string reason)
+        {
+            FailReason = reason;
+            Passed = false;
+            return false;
+        }
+
+        IEnumerator RunPlan()
+        {
+            for (int i = 0; i < m_Plan.Count; i++)
+            {
+                string level = m_Plan[i];
+                string previous = i > 0 ? m_Plan[i - 1] : null;
+                if (i == 0 && m_StartFromMenu)
+                {
+                    yield return UntilRealtime(() => FindAnyObjectByType<MainMenuView>() != null, LoadTimeout);
+                    var menu = FindAnyObjectByType<MainMenuView>();
+                    if (menu == null)
+                    {
+                        Fail($"main menu not found (active scene {ActiveScene})");
+                        yield break;
+                    }
+                    Debug.Log($"[Autoplay] Main menu: continue={(menu.ContinueAvailable ? menu.ContinueLevel : "none")} -> New Game");
+                    if (level != LevelSequence.First)
+                    {
+                        Fail($"a menu start must begin with {LevelSequence.First}, not {level}");
+                        yield break;
+                    }
+                    menu.ChooseNewGame();
+                }
+                else if (i == 0)
+                {
+                    yield return UntilRealtime(() => ActiveScene == level, 3f);
+                    if (ActiveScene != level) LevelFlow.LoadLevel(level, fadeIn: false);
+                }
+                else if (previous != null && LevelSequence.Next(previous) == level)
+                {
+                    Debug.Log($"[Autoplay] Waiting for the level flow to move on to {level}");
+                }
+                else LevelFlow.LoadLevel(level, fadeIn: false);
+
+                yield return UntilRealtime(() => ActiveScene == level && FindAnyObjectByType<PuzzleDirector>() != null, LoadTimeout);
+                if (ActiveScene != level)
+                {
+                    Fail($"{level} was not loaded (active scene {ActiveScene})");
+                    yield break;
+                }
+                Debug.Log($"[Autoplay] Level {level} loaded");
+                yield return null;
+
+                m_FinishedRunner = null;
+                AutoplayRunner runner = LevelAutoplays.Create(level);
+                if (runner == null)
+                {
+                    Fail($"no autoplay run for {level}");
+                    yield break;
+                }
+                yield return UntilRealtime(() => m_FinishedRunner != null, RunTimeout);
+                if (m_FinishedRunner == null)
+                {
+                    Fail($"{level}: run timed out");
+                    yield break;
+                }
+                if (m_FinishedRunner.Passed != true)
+                {
+                    Fail($"{level}: {m_FinishedRunner.FailReason}");
+                    yield break;
+                }
+                m_PassedLevels.Add(level);
+
+                if (LevelSequence.Contains(level) && LevelSequence.Next(level) == null)
+                {
+                    // The last level keeps its completion screen.
+                    yield return UntilRealtime(() => FindAnyObjectByType<PuzzleDirector>()?.IsComplete == true, 5f);
+                    var view = FindAnyObjectByType<GameMenuView>();
+                    if (view == null || !view.CompleteScreenVisible)
+                    {
+                        Fail($"{level}: completion screen not shown at the end of the sequence");
+                        yield break;
+                    }
+                    Debug.Log($"[Autoplay]    ok: completion screen \"{view.CompleteTitle}\"");
+                }
+            }
+
+            if (m_StartFromMenu && !CheckProgress()) yield break;
+        }
+
+        /// <summary>After 01 → 03: every level completed on disk, and Continue opens the last one.</summary>
+        bool CheckProgress()
+        {
+            GameProgress.Reload();
+            GameProgress progress = GameProgress.Current;
+            foreach (string level in m_Plan.Where(LevelSequence.Contains))
+                if (!progress.IsCompleted(level)) return Fail($"progress file does not record {level} as completed");
+            string last = m_Plan.Last(LevelSequence.Contains);
+            if (progress.CurrentLevel != last) return Fail($"Continue would open {progress.CurrentLevel}, expected {last}");
+            Debug.Log($"[Autoplay]    ok: progress saved ({GameProgress.FilePath}), Continue -> {progress.CurrentLevel}");
+            return true;
+        }
+    }
+}

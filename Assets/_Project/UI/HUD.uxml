@@ -1,10 +1,19 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="HUD.uss" />
+    <Style src="LevelFlow.uss" />
     <ui:VisualElement name="crosshair-layer" class="layer" picking-mode="Ignore">
         <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
     </ui:VisualElement>
     <ui:VisualElement name="prompt-layer" class="layer" picking-mode="Ignore">
         <ui:Label name="prompt" class="prompt" text="[E]" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement name="lock-layer" class="layer" picking-mode="Ignore">
+        <ui:VisualElement name="lock-icon" class="lock-icon" picking-mode="Ignore">
+            <ui:VisualElement class="lock-icon__shackle" picking-mode="Ignore" />
+            <ui:VisualElement class="lock-icon__body" picking-mode="Ignore">
+                <ui:VisualElement class="lock-icon__hole" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="toast-layer" class="layer layer--top" picking-mode="Ignore">
         <ui:VisualElement name="toast" class="toast" picking-mode="Ignore">
@@ -30,15 +39,17 @@
             <ui:Label class="menu-title" text="PAUSED" picking-mode="Ignore" />
             <ui:Button name="pause-resume" class="menu-button" text="RESUME" />
             <ui:Button name="pause-reset" class="menu-button" text="RESET PUZZLE" />
+            <ui:Button name="pause-mainmenu" class="menu-button" text="MAIN MENU" />
             <ui:Button name="pause-quit" class="menu-button" text="QUIT" />
             <ui:Label name="pause-keys" class="menu-keys" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="complete-layer" class="layer menu-layer" picking-mode="Ignore">
         <ui:VisualElement class="menu menu--complete" picking-mode="Ignore">
-            <ui:Label class="menu-title menu-title--complete" text="PROTOTYPE COMPLETE" picking-mode="Ignore" />
+            <ui:Label name="complete-title" class="menu-title menu-title--complete" text="PROTOTYPE COMPLETE" picking-mode="Ignore" />
             <ui:Label name="complete-stats" class="menu-stats" picking-mode="Ignore" />
             <ui:Button name="complete-replay" class="menu-button" text="PLAY AGAIN" />
+            <ui:Button name="complete-mainmenu" class="menu-button" text="MAIN MENU" />
             <ui:Button name="complete-quit" class="menu-button" text="QUIT" />
             <ui:Label name="complete-keys" class="menu-keys" picking-mode="Ignore" />
         </ui:VisualElement>

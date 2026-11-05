@@ -1,0 +1,84 @@
+/* SYS-01 / SYS-02 additions: lock icon for disabled verbs, and the main menu.
+   Colours follow NullSpacePalette (Navy 32,36,58 / Peach 233,160,142 / Salmon / Ivory 245,240,231 / SignalRed 227,78,91).
+   Kept apart from HUD.uss so the art track's theme work does not collide with it. */
+
+/* ---- lock icon (no text): drawn from boxes, sits just above the crosshair ---- */
+.lock-icon {
+    display: none;
+    width: 34px;
+    height: 44px;
+    margin-bottom: 120px;
+    align-items: center;
+}
+
+.lock-icon--visible {
+    display: flex;
+}
+
+.lock-icon__shackle {
+    width: 22px;
+    height: 20px;
+    border-width: 4px;
+    border-bottom-width: 0;
+    border-color: rgb(245, 240, 231);
+    border-top-left-radius: 11px;
+    border-top-right-radius: 11px;
+}
+
+.lock-icon__body {
+    width: 34px;
+    height: 24px;
+    border-radius: 3px;
+    background-color: rgb(227, 78, 91);
+    align-items: center;
+    justify-content: center;
+}
+
+.lock-icon__hole {
+    width: 6px;
+    height: 10px;
+    border-radius: 3px;
+    background-color: rgb(32, 36, 58);
+}
+
+/* ---- main menu ---- */
+.main-menu-root {
+    flex-grow: 1;
+    background-color: rgb(32, 36, 58);
+    align-items: center;
+    justify-content: center;
+}
+
+.main-menu-title {
+    color: rgb(245, 240, 231);
+    font-size: 64px;
+    -unity-font-style: bold;
+    letter-spacing: 18px;
+    -unity-text-align: middle-center;
+    margin-bottom: 6px;
+}
+
+.main-menu-subtitle {
+    color: rgb(233, 160, 142);
+    font-size: 16px;
+    letter-spacing: 6px;
+    -unity-text-align: middle-center;
+    margin-bottom: 36px;
+}
+
+.main-menu-panel {
+    min-width: 420px;
+    align-items: stretch;
+}
+
+.main-menu-panel--hidden {
+    display: none;
+}
+
+.menu-button:disabled {
+    opacity: 0.35;
+}
+
+.main-menu-level-locked {
+    opacity: 0.35;
+}

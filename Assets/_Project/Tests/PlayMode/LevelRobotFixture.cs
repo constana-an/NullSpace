@@ -1,0 +1,288 @@
+using System;
+using System.Collections;
+using System.IO;
+using NullSpace.Core;
+using NullSpace.Player;
+using NullSpace.Puzzles;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using NullSpace.UI;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace NullSpace.Tests.PlayMode
+{
+    /// <summary>
+    /// Shared "robot player" for the Demo levels (S6B): keyboard through the Input System for every verb, steering by
+    /// turning the camera like a mouse would (same approach as <see cref="PrototypePlayTests"/>). Progress is saved to a
+    /// temporary file per test so the tests never touch a real save.
+    /// Sequence levels move on to the next scene when completed, so error-route tests prove recovery by reaching the
+    /// state that leads to the goal, then Reset Puzzle and check the start state.
+    /// </summary>
+    public abstract class LevelRobotFixture : InputTestFixture
+    {
+        protected const float PosTolerance = 0.05f;
+
+        protected Keyboard m_Keyboard;
+        protected Mouse m_Mouse;
+        RotationComfort m_SavedComfort;
+        string m_ProgressPath;
+
+        protected abstract string SceneName { get; }
+
+        public override void Setup()
+        {
+            base.Setup();
+            m_Keyboard = InputSystem.AddDevice<Keyboard>();
+            m_Mouse = InputSystem.AddDevice<Mouse>();
+            m_SavedComfort = ComfortSettings.Rotation;
+            ComfortSettings.Rotation = RotationComfort.Fast;
+            m_ProgressPath = Path.Combine(Path.GetTempPath(), $"nullspace-progress-{Guid.NewGuid():N}.json");
+            GameProgress.FilePathOverride = m_ProgressPath;
+            GameProgress.Reload();
+        }
+
+        public override void TearDown()
+        {
+            GamePause.Resume();
+            ComfortSettings.Rotation = m_SavedComfort;
+            foreach (AutoplaySession s in Object.FindObjectsByType<AutoplaySession>(FindObjectsSortMode.None)) Object.Destroy(s.gameObject);
+            if (File.Exists(m_ProgressPath)) File.Delete(m_ProgressPath);
+            GameProgress.FilePathOverride = null;
+            GameProgress.Reload();
+            base.TearDown();
+        }
+
+        protected static PlayerMotor Motor => Object.FindAnyObjectByType<PlayerMotor>();
+        protected static PlayerCamera Camera => Motor.GetComponentInChildren<PlayerCamera>();
+        protected static RoomGraphManager Graph => Object.FindAnyObjectByType<RoomGraphManager>();
+        protected static RoomGraph G => Graph.Graph;
+        protected static DoorTraversalController Traversal => Object.FindAnyObjectByType<DoorTraversalController>();
+        protected static ConnectController Connect => Object.FindAnyObjectByType<ConnectController>();
+        protected static RoomRotationController Rotation => Object.FindAnyObjectByType<RoomRotationController>();
+        protected static PuzzleDirector Puzzle => Object.FindAnyObjectByType<PuzzleDirector>();
+        protected static HUDController Hud => Object.FindAnyObjectByType<HUDController>();
+        protected static ScannerView Scanner => Object.FindAnyObjectByType<ScannerView>();
+        protected static PlaytestLog Log => Object.FindAnyObjectByType<PlaytestLog>();
+        protected static GameMenuView Menu => Object.FindAnyObjectByType<GameMenuView>();
+        protected static string ActiveScene => SceneManager.GetActiveScene().name;
+        protected static string RoomName => Graph.PlayerRoom != null ? Graph.PlayerRoom.RoomId : "(none)";
+
+        protected IEnumerator LoadAndSettle()
+        {
+            yield return SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
+            yield return WaitSeconds(0.3f);
+            Assert.IsTrue(Motor.IsGrounded, "Player should start grounded");
+        }
+
+        protected static IEnumerator WaitSeconds(float seconds)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < end) yield return null;
+        }
+
+        protected static IEnumerator WaitUntil(Func<bool> condition, float timeout)
+        {
+            float end = Time.realtimeSinceStartup + timeout;
+            while (!condition() && Time.realtimeSinceStartup < end) yield return null;
+        }
+
+        protected IEnumerator Tap(ButtonControl key)
+        {
+            Press(key);
+            yield return null;
+            Release(key);
+            yield return null;
+        }
+
+        protected static void FaceToward(Vector3 point)
+        {
+            PlayerMotor motor = Motor;
+            Vector3 to = Vector3.ProjectOnPlane(point - motor.FeetPosition, motor.Up);
+            if (to.sqrMagnitude < 1e-6f) return;
+            Camera.AddLookDegrees(new Vector2(Vector3.SignedAngle(motor.transform.forward, to, motor.Up), 0f));
+        }
+
+        protected static IEnumerator AimAt(Vector3 point)
+        {
+            FaceToward(point);
+            yield return null;
+            PlayerCamera cam = Camera;
+            Vector3 d = point - cam.transform.position;
+            float horizontal = Vector3.ProjectOnPlane(d, Motor.Up).magnitude;
+            cam.SetPitch(-Mathf.Atan2(Vector3.Dot(d, Motor.Up), horizontal) * Mathf.Rad2Deg);
+            yield return null;
+        }
+
+        /// <summary>Crosshair on the door for longer than the gaze dwell; asserts it got discovered.</summary>
+        protected IEnumerator Discover(string socketId)
+        {
+            yield return AimAt(Graph.FrameOf(socketId).Center);
+            yield return WaitUntil(() => G.Socket(socketId).IsDiscovered, 2f);
+            Assert.IsTrue(G.Socket(socketId).IsDiscovered, $"{socketId} discovered by looking at it");
+            Camera.SetPitch(0f);
+        }
+
+        protected IEnumerator WalkTo(Vector3 target, float tolerance = 0.35f, float timeout = 8f)
+        {
+            Camera.SetPitch(0f);
+            Press(m_Keyboard.wKey);
+            float end = Time.realtimeSinceStartup + timeout;
+            while (Time.realtimeSinceStartup < end)
+            {
+                Vector3 to = Vector3.ProjectOnPlane(target - Motor.FeetPosition, Motor.Up);
+                if (to.magnitude < tolerance) break;
+                FaceToward(target);
+                yield return null;
+            }
+            Release(m_Keyboard.wKey);
+            yield return WaitSeconds(0.4f);
+            Assert.Less(Vector3.ProjectOnPlane(target - Motor.FeetPosition, Motor.Up).magnitude, tolerance + 0.4f,
+                $"reached {target} (at {Motor.FeetPosition})");
+        }
+
+        protected IEnumerator WalkThrough(Vector3 target, int count, float timeout = 8f)
+        {
+            Camera.SetPitch(0f);
+            Press(m_Keyboard.wKey);
+            float end = Time.realtimeSinceStartup + timeout;
+            while (Traversal.TraversalCount < count && Time.realtimeSinceStartup < end)
+            {
+                if (!Traversal.IsTransitioning) FaceToward(target);
+                yield return null;
+            }
+            yield return WaitSeconds(0.3f);
+            Release(m_Keyboard.wKey);
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual(count, Traversal.TraversalCount, $"went through a door toward {target}");
+        }
+
+        /// <summary>Holds W into <paramref name="toward"/> (jumping), and asserts nothing was crossed.</summary>
+        protected IEnumerator PushAgainst(Vector3 toward, float seconds, bool jump)
+        {
+            int traversals = Traversal.TraversalCount;
+            Camera.SetPitch(0f);
+            FaceToward(toward);
+            Press(m_Keyboard.wKey);
+            float end = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < end)
+            {
+                if (jump) yield return Tap(m_Keyboard.spaceKey);
+                yield return WaitSeconds(0.45f);
+            }
+            Release(m_Keyboard.wKey);
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual(traversals, Traversal.TraversalCount, "no door crossed");
+        }
+
+        protected IEnumerator ConnectByInput(string source, string target)
+        {
+            yield return AimAt(Graph.FrameOf(source).Center);
+            yield return Tap(m_Keyboard.cKey);
+            Assert.AreEqual(ConnectMode.SelectSource, Connect.Mode);
+            Assert.AreEqual(source, Connect.AimedSocket, "crosshair on the source");
+            yield return Tap(m_Keyboard.rKey);
+            Assert.AreEqual(ConnectMode.SelectTarget, Connect.Mode);
+            for (int i = 0; i < Connect.Targets.Count && Connect.Target != target; i++) yield return Tap(m_Keyboard.dKey);
+            Assert.AreEqual(target, Connect.Target);
+            yield return Tap(m_Keyboard.rKey);
+            Assert.AreEqual(ConnectMode.Idle, Connect.Mode);
+            Assert.AreEqual(target, G.PartnerOf(source), $"{source} linked to {target}");
+            Camera.SetPitch(0f);
+        }
+
+        protected IEnumerator RotateByInput(int direction)
+        {
+            Camera.SetPitch(0f);
+            yield return Tap(m_Keyboard.qKey);
+            Assert.AreEqual(RotateMode.Preview, Rotation.Mode, $"preview opened ({Rotation.LastRejection})");
+            if (Rotation.Direction != direction) yield return Tap(m_Keyboard.dKey);
+            Assert.AreEqual(direction, Rotation.Direction);
+            int before = Rotation.CompletedRotations;
+            yield return Tap(m_Keyboard.rKey);
+            yield return WaitUntil(() => Rotation.Mode == RotateMode.Idle, 4f);
+            Assert.AreEqual(before + 1, Rotation.CompletedRotations, "rotation committed");
+            yield return WaitSeconds(0.3f);
+        }
+
+        /// <summary>A verb the level disables: the key does nothing but show the lock icon (no text).</summary>
+        protected IEnumerator AssertLocked(ButtonControl key, PlayerVerb verb)
+        {
+            yield return Tap(key);
+            Assert.IsTrue(Hud.LockIconVisible, $"lock icon for {verb}");
+            Assert.AreEqual(verb, Hud.LastLockedVerb);
+            Assert.AreEqual("", Hud.ToastText, "lock feedback has no text");
+            Assert.AreEqual(ConnectMode.Idle, Connect.Mode);
+            if (Rotation != null) Assert.AreEqual(RotateMode.Idle, Rotation.Mode);
+        }
+
+        /// <summary>Walks onto the EXIT pad until the puzzle registers completion.</summary>
+        protected IEnumerator WalkOntoGoal()
+        {
+            Vector3 goal = Puzzle.Goals[0].transform.position;
+            PuzzleDirector puzzle = Puzzle;
+            Camera.SetPitch(0f);
+            Press(m_Keyboard.wKey);
+            float end = Time.realtimeSinceStartup + 8f;
+            while (puzzle.State == PuzzleState.Playing && Time.realtimeSinceStartup < end)
+            {
+                FaceToward(goal);
+                yield return null;
+            }
+            Release(m_Keyboard.wKey);
+            Assert.AreNotEqual(PuzzleState.Playing, puzzle.State, "stepping on the EXIT pad completes the level");
+        }
+
+        /// <summary>Completion of a sequence level that has a successor: fade out, then the next level fades in.</summary>
+        protected IEnumerator ExpectAdvanceTo(string nextLevel)
+        {
+            yield return WaitUntil(() => ActiveScene == nextLevel, 6f);
+            Assert.AreEqual(nextLevel, ActiveScene, "the level flow moved on");
+            yield return null;
+            Assert.IsTrue(Puzzle.FadingIn || Puzzle.FadeAlpha > 0f, "next level fades in from black");
+            yield return WaitUntil(() => !Puzzle.FadingIn, 2f);
+            Assert.AreEqual(0f, Puzzle.FadeAlpha, 1e-3f);
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+        }
+
+        protected IEnumerator ResetByKey()
+        {
+            int before = Puzzle.ResetCount;
+            yield return Tap(m_Keyboard.backspaceKey);
+            yield return WaitUntil(() => Puzzle.ResetCount > before && Puzzle.State == PuzzleState.Playing, 3f);
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+            StringAssert.Contains("[Playtest] reset", Log.LastLine);
+            yield return WaitSeconds(0.3f);
+        }
+
+        protected static void AssertAtSpawn(Vector3 feet, Vector3 forward)
+        {
+            PlayerMotor motor = Motor;
+            Assert.AreEqual(feet.x, motor.FeetPosition.x, PosTolerance);
+            Assert.AreEqual(feet.y, motor.FeetPosition.y, PosTolerance);
+            Assert.AreEqual(feet.z, motor.FeetPosition.z, PosTolerance);
+            Assert.Greater(Vector3.Dot(motor.transform.forward, forward), 0.999f, "facing the spawn direction");
+            Assert.AreEqual(Vector3.down, motor.GetComponent<PlayerGravity>().Down);
+            Assert.AreEqual(0f, Camera.Pitch, 0.01f);
+            Assert.IsFalse(motor.InStasis);
+            Assert.IsTrue(motor.IsGrounded);
+            Assert.AreEqual(ConnectMode.Idle, Connect.Mode);
+            if (Rotation != null) Assert.AreEqual(RotateMode.Idle, Rotation.Mode);
+        }
+
+        protected IEnumerator AssertCanMove()
+        {
+            Camera.SetPitch(0f);
+            Vector3 start = Motor.FeetPosition;
+            Press(m_Keyboard.wKey);
+            yield return WaitSeconds(0.4f);
+            Release(m_Keyboard.wKey);
+            Assert.Greater((Motor.FeetPosition - start).magnitude, 0.3f, "player can still move");
+            yield return WaitSeconds(0.3f);
+        }
+    }
+}

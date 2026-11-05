@@ -1,0 +1,51 @@
+{
+  "levelId": "Level_02_Rotation",
+  "playerSpawn": { "position": { "x": 0.0, "y": 0.0, "z": -2.0 }, "yawDegrees": 0.0 },
+  "abilities": { "scan": true, "rotate": true, "connect": false },
+  "hints": [
+    { "on": "LevelStart", "show": "Move" },
+    { "on": "EnterRotatableRoom", "show": "Rotate" }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 6.0, "y": 4.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_A_01", "wall": "North", "offset": 0.0, "kind": "Fixed" }
+      ]
+    },
+    {
+      "roomId": "Room_R",
+      "position": { "x": 0.0, "y": 0.0, "z": 16.0 },
+      "size": { "x": 8.0, "y": 8.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": { "x": 0.0, "y": -1.0, "z": 0.0 },
+      "rotation": { "allowedAxes": [ "X" ], "initialQuarterTurns": 0, "safetyMargin": 0.4 },
+      "doors": [
+        { "socketId": "Socket_R_01", "wall": "South", "offset": 0.0, "kind": "Fixed" },
+        { "socketId": "Socket_R_02", "wall": "Ceiling", "offset": 0.0, "offsetZ": 2.75, "up": "South", "kind": "Fixed" }
+      ]
+    },
+    {
+      "roomId": "Room_X",
+      "position": { "x": 14.0, "y": 0.0, "z": 16.0 },
+      "size": { "x": 8.0, "y": 4.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_X_01", "wall": "South", "offset": 0.0, "kind": "Fixed" }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_A_01", "b": "Socket_R_01" },
+    { "a": "Socket_R_02", "b": "Socket_X_01" }
+  ],
+  "goal": { "id": "Goal", "roomId": "Room_X", "center": { "x": 0.0, "y": 0.0, "z": 1.0 }, "size": { "x": 2.0, "y": 2.0, "z": 2.0 } },
+  "signs": [],
+  "interactables": []
+}

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
@@ -38,6 +39,9 @@ namespace NullSpace.EditorTools
         public const string PlayerSpawnName = "PlayerSpawn";
         public const string RotationControllerName = "RoomRotation";
         public const string PuzzleDirectorName = "PuzzleDirector";
+        public const string LevelInfoName = "LevelInfo";
+        public const string LevelFlowName = "LevelFlow";
+        public const string PlaytestLogName = "PlaytestLog";
 
         public struct SharedAssets
         {
@@ -49,6 +53,11 @@ namespace NullSpace.EditorTools
         public static LevelBuildContext Build(LevelLayout level, TextAsset levelJson, SharedAssets shared, IRoomPartRenderer partRenderer)
         {
             var ctx = new LevelBuildContext { Level = level };
+            // SYS-02: id, verb abilities and first-time hints, read by input, HUD and the level flow at runtime.
+            var info = new GameObject(LevelInfoName).AddComponent<LevelInfo>();
+            info.LevelId = level.levelId;
+            info.Abilities = new LevelAbilities { scan = level.abilities.scan, rotate = level.abilities.rotate, connect = level.abilities.connect };
+            info.Hints = level.hints.Select(h => new LevelHint { on = h.on, show = h.show }).ToList();
             var levelRoot = new GameObject(LevelRootName).transform;
             float eyeHeight = shared.PlayerPrefab.GetComponent<PlayerMotor>().Tuning.eyeHeight;
             var connected = new HashSet<string>(level.connections.SelectMany(c => new[] { c.a, c.b }));
@@ -115,6 +124,10 @@ namespace NullSpace.EditorTools
             puzzle.Graph = graph;
             puzzle.Player = player;
             puzzle.FeedbackAudio = feedback;
+
+            // SYS-01 level-to-level flow and progress; SYS-03 playtest log.
+            new GameObject(LevelFlowName).AddComponent<LevelFlowDirector>().Puzzle = puzzle;
+            new GameObject(PlaytestLogName).AddComponent<PlaytestLog>().Puzzle = puzzle;
             return graph;
         }
 

@@ -34,16 +34,35 @@ namespace NullSpace.UI
         [SerializeField] DoorTraversalController traversal;
         [SerializeField] PuzzleDirector puzzle;
         [SerializeField] SocketGazeDiscovery discovery;
+        [SerializeField] LevelInfo level;
+
+        const string LockVisibleClass = "lock-icon--visible";
+        const float LockSeconds = 1.2f;
+        const float VerbHintSeconds = 15f;
 
         Label m_Prompt, m_Hint, m_ToastText, m_Tutorial;
-        VisualElement m_Toast, m_Fade;
+        VisualElement m_Toast, m_Fade, m_Lock;
         float m_ToastUntil;
+        float m_LockUntil;
         bool m_MoveHintDone;
         Vector3 m_StartPosition;
-        float m_ScanHintUntil;
+
+        // SYS-02 first-time hints: each trigger fires once; the most recent one shows until used, superseded or timed out.
+        readonly System.Collections.Generic.List<LevelHint> m_Hints = new System.Collections.Generic.List<LevelHint>();
+        readonly System.Collections.Generic.HashSet<HintTrigger> m_Fired = new System.Collections.Generic.HashSet<HintTrigger>();
+        HintVerb? m_ActiveHint;
+        string m_ActiveKey;
+        float m_ActiveUntil;
+        bool m_ActiveClearsOnTraversal;
+        bool m_TraversalPending;
+        bool m_MoveHintEnabled;
 
         /// <summary>Current first-minutes hint, empty when hidden (for tests).</summary>
         public string TutorialText { get; private set; } = "";
+
+        /// <summary>Lock icon for a disabled verb is showing (SYS-02; icon only, no text).</summary>
+        public bool LockIconVisible => Time.time < m_LockUntil;
+        public PlayerVerb? LastLockedVerb { get; private set; }
 
         /// <summary>Current toast text, empty when hidden (for tests).</summary>
         public string ToastText => Time.time < m_ToastUntil && m_ToastText != null ? m_ToastText.text : "";
@@ -57,6 +76,7 @@ namespace NullSpace.UI
             m_ToastText = root.Q<Label>("toast-text");
             m_Fade = root.Q("fade");
             m_Tutorial = root.Q<Label>("tutorial-hint");
+            m_Lock = root.Q("lock-icon");
             ComfortSettings.RotationComfortChanged += OnComfortChanged;
         }
 
@@ -75,7 +95,11 @@ namespace NullSpace.UI
                 traversal.Traversed -= OnTraversed;
             }
             if (discovery != null) discovery.Discovered -= OnSpotted;
-            if (input != null) input.ScanToggled -= OnScan;
+            if (input != null)
+            {
+                input.ScanToggled -= OnScan;
+                input.VerbLocked -= OnVerbLocked;
+            }
         }
 
         void Start()
@@ -102,8 +126,20 @@ namespace NullSpace.UI
             if (input != null)
             {
                 input.ScanToggled += OnScan;
+                input.VerbLocked += OnVerbLocked;
                 m_StartPosition = input.transform.position;
             }
+            if (level == null) level = LevelInfo.Find();
+            m_Hints.AddRange(level != null ? level.Hints : LevelHint.Defaults());
+            m_MoveHintEnabled = m_Hints.Exists(h => h.Trigger == HintTrigger.LevelStart && h.Verb == HintVerb.Move);
+            if (rotation != null) rotation.ModeChanged += OnRotateModeChanged;
+            if (connect != null) connect.ModeChanged += OnConnectModeChanged;
+        }
+
+        void OnDestroy()
+        {
+            if (rotation != null) rotation.ModeChanged -= OnRotateModeChanged;
+            if (connect != null) connect.ModeChanged -= OnConnectModeChanged;
         }
 
         void Update()
@@ -145,6 +181,7 @@ namespace NullSpace.UI
             }
 
             if (m_Toast != null) m_Toast.EnableInClassList(ToastVisibleClass, Time.time < m_ToastUntil);
+            if (m_Lock != null) m_Lock.EnableInClassList(LockVisibleClass, LockIconVisible);
             if (m_Fade != null)
                 m_Fade.style.opacity = Mathf.Max(rotation != null ? rotation.FadeAlpha : 0f,
                     Mathf.Max(traversal != null ? traversal.FadeAlpha : 0f, puzzle != null ? puzzle.FadeAlpha : 0f));
@@ -157,32 +194,102 @@ namespace NullSpace.UI
             if (!m_MoveHintDone && (input.transform.position - m_StartPosition).sqrMagnitude > MoveHintDistance * MoveHintDistance)
                 m_MoveHintDone = true;
 
+            if (m_TraversalPending && (traversal == null || !traversal.IsTransitioning))
+            {
+                m_TraversalPending = false;
+                Fire(HintTrigger.FirstTraversal);
+            }
+            if (rotation != null && !m_Fired.Contains(HintTrigger.EnterRotatableRoom) && rotation.FindPlayerRoom() != null)
+                Fire(HintTrigger.EnterRotatableRoom);
+            if (m_ActiveHint.HasValue && Time.time >= m_ActiveUntil) m_ActiveHint = null;
+
             bool busy = mode != RotateMode.Idle || (connect != null && connect.Mode != ConnectMode.Idle)
                         || (puzzle != null && puzzle.BlocksInput);
             string text = "";
-            if (!busy && Time.time < m_ScanHintUntil)
-                text = $"DOOR SPOTTED   [{Key("Scan")}] SCAN";
-            else if (!busy && !m_MoveHintDone)
-            {
-                string look = input.ActiveScheme == PlayerInputController.GamepadScheme ? Key("Look") : "MOUSE";
-                text = $"[{Key("Move")}] MOVE   [{look}] LOOK";
-            }
+            if (!busy && m_ActiveHint.HasValue)
+                text = HintText(m_ActiveHint.Value, m_ActiveKey);
+            else if (!busy && m_MoveHintEnabled && !m_MoveHintDone)
+                text = HintText(HintVerb.Move, "hint.move");
             TutorialText = text;
             if (m_Tutorial == null) return;
             m_Tutorial.EnableInClassList(TutorialVisibleClass, text.Length > 0);
             if (text.Length > 0) m_Tutorial.text = text;
         }
 
+        string HintText(HintVerb verb, string key)
+        {
+            switch (verb)
+            {
+                case HintVerb.Move:
+                    string look = input.ActiveScheme == PlayerInputController.GamepadScheme ? Key("Look") : UiText.Get("hint.mouse");
+                    return UiText.Get("hint.move", Key("Move"), look);
+                case HintVerb.Scan: return UiText.Get(key, Key("Scan"));
+                case HintVerb.Rotate: return UiText.Get(key, Key("RotateMode"));
+                case HintVerb.Connect: return UiText.Get(key, Key("ConnectMode"));
+                default: return "";
+            }
+        }
+
+        /// <summary>Shows every hint listed for <paramref name="trigger"/> (once per level; disabled verbs never).</summary>
+        void Fire(HintTrigger trigger)
+        {
+            if (!m_Fired.Add(trigger)) return;
+            foreach (LevelHint hint in m_Hints)
+            {
+                if (hint.Trigger != trigger || hint.Verb == HintVerb.Move) continue;
+                if (!LevelInfo.IsAllowed(level, VerbOf(hint.Verb))) continue;
+                m_ActiveHint = hint.Verb;
+                m_ActiveKey = hint.Verb == HintVerb.Scan && trigger == HintTrigger.DoorSpotted ? "hint.scanSpotted"
+                    : hint.Verb == HintVerb.Scan ? "hint.scan"
+                    : hint.Verb == HintVerb.Rotate ? "hint.rotate" : "hint.connect";
+                m_ActiveUntil = Time.time + (hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
+                // A "door spotted" hint belongs to the window it was spotted from.
+                m_ActiveClearsOnTraversal = trigger == HintTrigger.DoorSpotted;
+            }
+        }
+
+        static PlayerVerb VerbOf(HintVerb verb) =>
+            verb == HintVerb.Rotate ? PlayerVerb.Rotate : verb == HintVerb.Connect ? PlayerVerb.Connect : PlayerVerb.Scan;
+
+        void ClearHint(HintVerb verb)
+        {
+            if (m_ActiveHint == verb) m_ActiveHint = null;
+        }
+
         void OnSpotted(string socketId)
         {
             ShowToast($"DISCOVERED {RoomGraphManager.ShortName(socketId)}", info: true);
-            m_ScanHintUntil = Time.time + ScanHintSeconds;
+            // Re-fires each time for the default scan hint (the prototype showed it on every sighting).
+            m_Fired.Remove(HintTrigger.DoorSpotted);
+            Fire(HintTrigger.DoorSpotted);
+            RoomGraphManager graph = connect != null ? connect.Graph : FindAnyObjectByType<RoomGraphManager>();
+            DoorSocketInfo info = graph != null ? graph.Graph.Socket(socketId) : null;
+            if (info != null && info.IsReconfigurable) Fire(HintTrigger.RedDoorSpotted);
         }
 
-        void OnScan() => m_ScanHintUntil = 0f;
+        void OnScan() => ClearHint(HintVerb.Scan);
 
-        // The scan hint belongs to the window it was spotted from.
-        void OnTraversed(string source, string target, TraversalResult result) => m_ScanHintUntil = 0f;
+        void OnTraversed(string source, string target, TraversalResult result)
+        {
+            if (m_ActiveClearsOnTraversal && m_ActiveHint.HasValue) m_ActiveHint = null;
+            if (!m_Fired.Contains(HintTrigger.FirstTraversal)) m_TraversalPending = true;
+        }
+
+        void OnRotateModeChanged(RotateMode mode)
+        {
+            if (mode != RotateMode.Idle) ClearHint(HintVerb.Rotate);
+        }
+
+        void OnConnectModeChanged(ConnectMode mode)
+        {
+            if (mode != ConnectMode.Idle) ClearHint(HintVerb.Connect);
+        }
+
+        void OnVerbLocked(PlayerVerb verb)
+        {
+            LastLockedVerb = verb;
+            m_LockUntil = Time.time + LockSeconds;
+        }
 
         string Key(string action) => input != null ? input.BindingLabel(action) : "?";
 
