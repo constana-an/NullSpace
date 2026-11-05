@@ -1,0 +1,251 @@
+using System;
+using NullSpace.Rendering;
+using NullSpace.Rooms;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace NullSpace.EditorTools
+{
+    /// <summary>Materials of the art style, per role (all on SHD_Stylized_Flat except glass).</summary>
+    public sealed class ArtMaterials
+    {
+        public Material Floor, Wall, Ceiling, FrameRed, FrameNavy, Glass, Membrane, MembraneOpen;
+        public Material Band, BandLine, AxisDisc, LampHousing, LampGlow, ExitGlow, SignPlate, SignLetters;
+    }
+
+    /// <summary>
+    /// Art style v1 part renderer (Sprint 6A). Same contract as <see cref="GreyboxPartRenderer"/>: one GameObject named
+    /// after the part, posed at the box centre and rotation (scale 1), with a MeshRenderer on itself and no collider.
+    /// Each part gets its own mesh assembled from the Blender kit (see <see cref="ArtKit"/>):
+    /// - walls / floor / ceiling: 2 × 2 m bevelled panels on a room-centred 2 m grid (cut into 1 m / 0.5 m fillers at
+    ///   edges and openings, so seams line up across a wall split by doors) over a backing slab;
+    /// - door / window frames: bevelled bars with the big bevel on the opening side; door heads add the lintel cap and
+    ///   the threshold strip (so the strip flashes with the frame); hatch rings stay flush with the slab;
+    /// - glass gets its mullions as a second sub-mesh; axis discs and the lamp are modules; paint and membranes are
+    ///   plain boxes (membranes are on the outline exclusion rendering layer).
+    /// </summary>
+    public sealed class ArtPartRenderer : IRoomPartRenderer
+    {
+        const float FrameMargin = 0.05f;
+        const float PanelMargin = 0.015f;
+
+        readonly ArtKit m_Kit;
+        readonly ArtMaterials m_Mats;
+
+        public int TrianglesRendered { get; private set; }
+
+        public ArtPartRenderer(ArtKit kit, ArtMaterials materials)
+        {
+            m_Kit = kit;
+            m_Mats = materials;
+        }
+
+        public void ResetCounter() => TrianglesRendered = 0;
+
+        public GameObject RenderPart(BoxSpec box, Transform parent, bool openMembrane)
+        {
+            var go = new GameObject(box.Name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = box.Center;
+            go.transform.localRotation = box.Rotation;
+
+            var b = new PartMeshBuilder();
+            Material[] mats;
+            switch (box.Part)
+            {
+                case GreyboxPart.Floor:
+                    Panels(b, box, 1);
+                    mats = new[] { m_Mats.Floor };
+                    break;
+                case GreyboxPart.Ceiling:
+                    Panels(b, box, 1);
+                    mats = new[] { m_Mats.Ceiling };
+                    break;
+                case GreyboxPart.Wall:
+                    Panels(b, box, box.Size.x < box.Size.z ? 0 : 2);
+                    mats = new[] { m_Mats.Wall };
+                    break;
+                case GreyboxPart.DoorFrame:
+                case GreyboxPart.DoorFrameFixed:
+                    Frame(b, box, isWindow: false);
+                    mats = new[] { box.Part == GreyboxPart.DoorFrame ? m_Mats.FrameRed : m_Mats.FrameNavy };
+                    break;
+                case GreyboxPart.WindowFrame:
+                    Frame(b, box, isWindow: true);
+                    mats = new[] { m_Mats.FrameNavy };
+                    break;
+                case GreyboxPart.Glass:
+                    Glass(b, box);
+                    mats = new[] { m_Mats.Glass, m_Mats.FrameNavy };
+                    break;
+                case GreyboxPart.AxisDisc:
+                    b.Add(m_Kit.Get("SM_AxisDisc"), Vector3.zero, AxisMap.Raw(Vector3.right), AxisMap.Raw(Vector3.up),
+                        AxisMap.Raw(Vector3.forward));
+                    mats = new[] { m_Mats.AxisDisc };
+                    break;
+                case GreyboxPart.Lamp:
+                    b.Add(m_Kit.Get("SM_Lamp"), Vector3.zero, AxisMap.Fitted(Vector3.right, box.Size.x, FrameMargin),
+                        AxisMap.Raw(Vector3.up), AxisMap.Fitted(Vector3.forward, box.Size.z, FrameMargin));
+                    mats = new[] { m_Mats.LampHousing, m_Mats.LampGlow };
+                    break;
+                case GreyboxPart.Membrane:
+                    b.Box(Vector3.zero, box.Size);
+                    mats = new[] { openMembrane ? m_Mats.MembraneOpen : m_Mats.Membrane };
+                    break;
+                case GreyboxPart.SafetyBand:
+                    b.Box(Vector3.zero, box.Size);
+                    mats = new[] { m_Mats.Band };
+                    break;
+                case GreyboxPart.BandLine:
+                    b.Box(Vector3.zero, box.Size);
+                    mats = new[] { m_Mats.BandLine };
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(box), box.Part, "No art for this part type.");
+            }
+
+            go.AddComponent<MeshFilter>().sharedMesh = b.Bake(box.Name);
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = mats;
+            TrianglesRendered += b.Triangles;
+            if (box.Part == GreyboxPart.Membrane)
+            {
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.renderingLayerMask |= OutlineRendererFeature.ExcludeRenderingLayer;
+            }
+            if (box.Part == GreyboxPart.SafetyBand || box.Part == GreyboxPart.BandLine)
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+            return go;
+        }
+
+        // ---------------------------------------------------------------------------------------------- panels
+
+        /// <summary>
+        /// Panels on the inner face of a structural box, normal axis k. Inner face: walls face the room centre (x/z = 0),
+        /// the floor faces up and the ceiling down.
+        /// </summary>
+        void Panels(PartMeshBuilder b, BoxSpec box, int k)
+        {
+            Vector3 c = box.Center, s = box.Size;
+            float inward = k == 1 ? (c.y < 0f ? 1f : -1f) : (c[k] > 0f ? -1f : 1f);
+            int u = k == 1 ? 0 : (k == 0 ? 2 : 0);
+            int v = k == 1 ? 2 : 1;
+            Vector3 nU = Axis(u), nV = Axis(v), nK = Axis(k) * inward;
+
+            float faceLocal = s[k] * 0.5f * inward;
+            float u0 = c[u] - s[u] * 0.5f, u1 = c[u] + s[u] * 0.5f;
+            float v0 = c[v] - s[v] * 0.5f, v1 = c[v] + s[v] * 0.5f;
+
+            foreach (var (a0, a1) in Cells(u0, u1))
+            foreach (var (b0, b1) in Cells(v0, v1))
+            {
+                float w = a1 - a0, h = b1 - b0;
+                ArtKit.Module panel = m_Kit.Get($"SM_Panel_{Nominal(w)}x{Nominal(h)}");
+                Vector3 origin = Vector3.zero;
+                origin[u] = (a0 + a1) * 0.5f - c[u];
+                origin[v] = (b0 + b1) * 0.5f - c[v];
+                origin[k] = faceLocal;
+                // Panel x along U, y along V, front (+Z) facing into the room; its body (z < 0) sits behind the face.
+                b.Add(panel, origin, AxisMap.Fitted(nU, w, PanelMargin), AxisMap.Fitted(nV, h, PanelMargin), AxisMap.Raw(nK));
+            }
+
+            // Backing slab: the box minus the panel layer, without its inner face (always behind panels).
+            Vector3 backingSize = s;
+            backingSize[k] = s[k] - ArtKit.PanelDepth;
+            Vector3 backingCenter = Vector3.zero;
+            backingCenter[k] = -inward * ArtKit.PanelDepth * 0.5f;
+            b.Box(backingCenter, backingSize, 0, nK);
+        }
+
+        /// <summary>Splits [from, to] at multiples of the panel grid (room-centred).</summary>
+        static System.Collections.Generic.IEnumerable<(float, float)> Cells(float from, float to)
+        {
+            float g = ArtKit.PanelGrid;
+            float a = from;
+            while (a < to - 1e-4f)
+            {
+                float next = Mathf.Min(to, (Mathf.Floor(a / g + 1e-4f) + 1f) * g);
+                if (next - a > 1e-4f) yield return (a, next);
+                a = next;
+            }
+        }
+
+        static string Nominal(float size) => size > 1.01f ? "2" : size > 0.51f ? "1" : "05";
+
+        static Vector3 Axis(int i) => i == 0 ? Vector3.right : i == 1 ? Vector3.up : Vector3.forward;
+
+        // ---------------------------------------------------------------------------------------------- frames
+
+        void Frame(PartMeshBuilder b, BoxSpec box, bool isWindow)
+        {
+            string name = box.Name;
+            Vector3 s = box.Size;
+            if (!isWindow && (name.EndsWith("_South") || name.EndsWith("_North") || name.EndsWith("_West") || name.EndsWith("_East")))
+            {
+                // Hatch ring (flush with the slab): long axis, opening side towards the hole.
+                bool alongX = name.EndsWith("_South") || name.EndsWith("_North");
+                Vector3 open = name.EndsWith("_South") ? Vector3.forward : name.EndsWith("_North") ? Vector3.back
+                    : name.EndsWith("_West") ? Vector3.right : Vector3.left;
+                Vector3 length = alongX ? Vector3.right : Vector3.forward;
+                float across = alongX ? s.z : s.x;
+                Bar(b, m_Kit.Get("SM_HatchRing_Bar"), Vector3.zero, open, across, length, alongX ? s.x : s.z, Vector3.up, s.y);
+                return;
+            }
+
+            // Wall frame: tangent = the horizontal axis that is not the wall normal.
+            bool vertical = name.EndsWith("_JambL") || name.EndsWith("_JambR") || name.EndsWith("_FrameL") || name.EndsWith("_FrameR");
+            ArtKit.Module bar = m_Kit.Get(isWindow ? "SM_WindowFrame_Bar" : (vertical ? "SM_DoorFrame_Jamb" : "SM_DoorFrame_Head"));
+            if (vertical)
+            {
+                // Jambs are deeper than wide: the wall normal is the larger horizontal size.
+                int tangent = s.x < s.z ? 0 : 2, normal = 2 - tangent;
+                bool left = name.EndsWith("L");
+                Vector3 open = Axis(tangent) * (left ? 1f : -1f);
+                Bar(b, bar, Vector3.zero, open, s[tangent], Vector3.up, s.y, Axis(normal), s[normal]);
+                return;
+            }
+
+            // Heads / window top and bottom: long along the tangent, the wall normal is the smaller horizontal size.
+            int t = s.x > s.z ? 0 : 2, n = 2 - t;
+            bool bottom = name.EndsWith("_FrameBottom");
+            Vector3 openDir = bottom ? Vector3.up : Vector3.down;
+            Bar(b, bar, Vector3.zero, openDir, s.y, Axis(t), s[t], Axis(n), s[n]);
+            if (isWindow || !name.EndsWith("_Head")) return;
+
+            // Lintel cap over both jambs (frame thickness f = head height) and the threshold strip at the floor.
+            float f = s.y;
+            ArtKit.Module cap = m_Kit.Get("SM_DoorFrame_HeadCap");
+            b.Add(cap, Vector3.up * (f * 0.5f - cap.Bounds.extents.x),
+                AxisMap.Raw(Vector3.up), AxisMap.Fitted(Axis(t), s[t] + 2f * f, 0.02f),
+                AxisMap.Fitted(Axis(n), s[n] + 0.05f, 0.02f));
+            ArtKit.Module sill = m_Kit.Get("SM_DoorFrame_Sill");
+            b.Add(sill, Vector3.up * (-box.Center.y + sill.Bounds.extents.x),
+                AxisMap.Raw(Vector3.up), AxisMap.Fitted(Axis(t), s[t], 0.01f), AxisMap.Fitted(Axis(n), s[n], 0.01f));
+        }
+
+        /// <summary>A kit bar: module x (opening side +x) → <paramref name="open"/>, y (length) → <paramref name="length"/>, z → depth.</summary>
+        static void Bar(PartMeshBuilder b, ArtKit.Module bar, Vector3 origin, Vector3 open, float across, Vector3 length,
+            float lengthSize, Vector3 depth, float depthSize)
+        {
+            b.Add(bar, origin, AxisMap.Fitted(open, across, FrameMargin), AxisMap.Fitted(length, lengthSize, FrameMargin),
+                AxisMap.Fitted(depth, depthSize, FrameMargin * 0.5f));
+        }
+
+        // ---------------------------------------------------------------------------------------------- glass
+
+        void Glass(PartMeshBuilder b, BoxSpec box)
+        {
+            Vector3 s = box.Size;
+            b.Box(Vector3.zero, s, 0);
+            // Two vertical glazing bars at the thirds (sub-mesh 1, Navy).
+            int normal = s.x < s.z ? 0 : 2, tangent = 2 - normal;
+            ArtKit.Module mullion = m_Kit.Get("SM_WindowFrame_Mullion");
+            foreach (float third in new[] { -1f / 6f, 1f / 6f })
+            {
+                Vector3 origin = Axis(tangent) * (s[tangent] * third);
+                b.Add(mullion, origin, AxisMap.Raw(Axis(tangent)), AxisMap.Fitted(Vector3.up, s.y, 0.02f),
+                    AxisMap.Raw(Axis(normal)), new[] { 1 });
+            }
+        }
+    }
+}

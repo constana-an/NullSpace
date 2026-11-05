@@ -1,4 +1,6 @@
 {
   "defaultStyle": "Greybox",
-  "levels": []
+  "levels": [
+    { "levelId": "Prototype_01", "style": "Art_v1" }
+  ]
 }

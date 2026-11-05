@@ -65,6 +65,7 @@ namespace NullSpace.EditorTools
             switch (name)
             {
                 case GreyboxStyleName: return new GreyboxLevelStyle();
+                case ArtLevelStyle.StyleName: return new ArtLevelStyle();
                 default: throw new ArgumentException($"Unknown level style '{name}' in {StylesPath}.");
             }
         }

@@ -1,5 +1,7 @@
-// Window pane (GDD v1.1 Q7): faint tint that thickens at grazing angles so the glass reads as a surface, while the
-// room behind it stays clearly visible. Unlit, alpha blended, both faces (seen from either room).
+// Window pane (GDD v1.1 Q7, Sprint 6A A5): faint tint that thickens at grazing angles so the glass reads as a
+// surface, plus two flat Ivory diagonal highlight streaks (graphic-novel glass) so the window never reads as a grey
+// frame. The room or sky behind stays clearly visible. Unlit, alpha blended, both faces (seen from either room).
+// Streaks are in the pane's object space: _StreakParams = (direction slope, width, gap, offset).
 Shader "NullSpace/SHD_Glass"
 {
     Properties
@@ -7,6 +9,8 @@ Shader "NullSpace/SHD_Glass"
         _BaseColor ("Tint", Color) = (0.96, 0.94, 0.91, 0.08)
         _RimColor ("Rim", Color) = (0.96, 0.94, 0.91, 0.45)
         _RimPower ("Rim Power", Range(0.5, 8)) = 3
+        _StreakColor ("Highlight streak", Color) = (0.96, 0.94, 0.91, 0)
+        _StreakParams ("Streak (slope, width, gap, offset)", Vector) = (0.8, 0.07, 0.16, 0.0)
     }
 
     SubShader
@@ -30,6 +34,8 @@ Shader "NullSpace/SHD_Glass"
                 half4 _BaseColor;
                 half4 _RimColor;
                 half _RimPower;
+                half4 _StreakColor;
+                float4 _StreakParams;
             CBUFFER_END
 
             struct Attributes
@@ -43,6 +49,8 @@ Shader "NullSpace/SHD_Glass"
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
                 float3 viewWS : TEXCOORD1;
+                float3 positionOS : TEXCOORD2;
+                float3 normalOS : TEXCOORD3;
             };
 
             Varyings Vert(Attributes input)
@@ -52,6 +60,8 @@ Shader "NullSpace/SHD_Glass"
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.viewWS = GetWorldSpaceViewDir(positionWS);
+                output.positionOS = input.positionOS.xyz;
+                output.normalOS = input.normalOS;
                 return output;
             }
 
@@ -59,7 +69,16 @@ Shader "NullSpace/SHD_Glass"
             {
                 half facing = abs(dot(normalize(input.normalWS), normalize(input.viewWS)));
                 half rim = pow(1.0h - facing, _RimPower);
-                return lerp(_BaseColor, _RimColor, rim);
+                half4 color = lerp(_BaseColor, _RimColor, rim);
+
+                // Along-pane coordinate: the horizontal object axis the pane's normal is not on.
+                float3 p = input.positionOS;
+                float along = abs(input.normalOS.x) > 0.5 ? p.z : p.x;
+                float diag = along + p.y * _StreakParams.x + _StreakParams.w;
+                float w = _StreakParams.y, gap = _StreakParams.z;
+                float streak = step(abs(diag), w) + step(abs(diag - (w + gap + w * 0.5)), w * 0.45);
+                color = lerp(color, _StreakColor, saturate(streak) * _StreakColor.a);
+                return color;
             }
             ENDHLSL
         }

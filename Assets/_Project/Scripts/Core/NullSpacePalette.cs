@@ -12,6 +12,11 @@ namespace NullSpace.Core
         public static readonly Color SignalRed = FromHex(0xE34E5B);
         /// <summary>Sealed socket membrane (GDD v1.1 §2.3 "grey"): Navy lifted halfway to Ivory.</summary>
         public static readonly Color Membrane = Color.Lerp(Navy, Ivory, 0.45f);
+        /// <summary>
+        /// Shadow-band target variant (Art Bible v0.2): Navy shifted towards violet, for the "Navy-violet" shadows of
+        /// C-1 / C-6. Not a sixth base colour: only ever used as the dark end of a shadow ramp.
+        /// </summary>
+        public static readonly Color NavyViolet = FromHex(0x2C2546);
 
         static Color FromHex(int rgb)
         {

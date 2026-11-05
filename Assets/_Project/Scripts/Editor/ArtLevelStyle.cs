@@ -1,0 +1,413 @@
+using System;
+using System.Linq;
+using NullSpace.Core;
+using NullSpace.Rendering;
+using NullSpace.Rooms;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace NullSpace.EditorTools
+{
+    /// <summary>
+    /// Art style v1 (Sprint 6A, ArtBible_v0.2): Blender kit modules on SHD_Stylized_Flat, a Peach sun through the
+    /// windows, Navy-violet flat shadows, shell-fixed shadowed lamp in rotatable rooms, SHD_Sky, Navy screen-space
+    /// outline (volume-driven), mesh glyph signs (single-sided) and a raised EXIT plinth.
+    /// Parameters: <see cref="LevelStyleSettings"/> asset <see cref="SettingsPath"/>; colours: <see cref="NullSpacePalette"/>.
+    /// Generated materials (MAT_Art_*) and the volume profile are build products (not committed).
+    /// </summary>
+    public sealed class ArtLevelStyle : ILevelStyle
+    {
+        public const string StyleName = "Art_v1";
+        public const string SettingsPath = "Assets/_Project/ScriptableObjects/SO_LevelStyle_Art_v1.asset";
+        public const string VolumeProfilePath = "Assets/Settings/ArtVolume_Profile.asset";
+        public const string RendererPath = "Assets/Settings/PC_Renderer.asset";
+        public const string FlatShader = "NullSpace/SHD_Stylized_Flat";
+        public const string SkyShader = "NullSpace/SHD_Sky";
+        public const string MaterialPrefix = "MAT_Art_";
+        public const string VolumeName = "ArtVolume";
+        public const string SunName = "Sun";
+
+        readonly ArtKit m_Kit = new ArtKit();
+        readonly ArtMaterials m_Mats;
+        readonly ArtPartRenderer m_Renderer;
+        readonly LevelStyleSettings m_Settings;
+
+        public ArtLevelStyle()
+        {
+            m_Settings = LoadOrCreateSettings();
+            m_Kit.Validate();
+            m_Mats = CreateMaterials(m_Settings);
+            m_Renderer = new ArtPartRenderer(m_Kit, m_Mats);
+            EnsureOutlineFeature();
+        }
+
+        public string Name => StyleName;
+        public IRoomPartRenderer PartRenderer => m_Renderer;
+
+        public static Vector3 TowardSun(LevelStyleSettings s)
+        {
+            float el = s.sunElevation * Mathf.Deg2Rad, az = s.sunAzimuthFromEast * Mathf.Deg2Rad;
+            return new Vector3(Mathf.Cos(el) * Mathf.Cos(az), Mathf.Sin(el), -Mathf.Cos(el) * Mathf.Sin(az)).normalized;
+        }
+
+        public void Decorate(LevelBuildContext ctx)
+        {
+            LevelStyleSettings s = m_Settings;
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                Transform root = ctx.Rooms[room.roomId];
+                if (room.ceiling) AddRoomLight(root, room, s);
+                AddRoomPlates(root, room);
+                Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{room.roomId}: {CountTriangles(root)} triangles");
+            }
+            foreach (var (goal, room, zone) in ctx.Goals) DecorateGoal(goal, room, zone.transform, s);
+
+            if (ctx.Level.signs.Count > 0)
+            {
+                var signsRoot = new GameObject(GreyboxLevelStyle.SignsRootName).transform;
+                foreach (SignLayout sign in ctx.Level.signs) BuildSign(sign, signsRoot);
+            }
+
+            foreach (var (_, go) in ctx.Interactables)
+            {
+                go.GetComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                go.GetComponent<Renderer>().sharedMaterial = m_Mats.Wall;
+            }
+
+            // Sun: Peach, from the south-east, low: long shafts through A's east window (C-6 / C-13).
+            var sunGo = new GameObject(SunName);
+            sunGo.transform.rotation = Quaternion.LookRotation(-TowardSun(s), Vector3.up);
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.5f);
+            sun.intensity = s.sunIntensity;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 1f;
+            var sunData = sun.GetUniversalAdditionalLightData();
+            sunData.usePipelineSettings = false;
+            sun.shadowBias = 0.05f;
+            sun.shadowNormalBias = 0.2f;
+
+            Material sky = GetOrCreateMaterial(MaterialPrefix + "Sky", SkyShader);
+            sky.SetVector("_SunDirection", TowardSun(s));
+            sky.SetColor("_ZenithColor", NullSpacePalette.Peach);
+            sky.SetColor("_HorizonColor", NullSpacePalette.Salmon);
+            sky.SetColor("_GroundColor", NullSpacePalette.Navy);
+            sky.SetColor("_SunColor", NullSpacePalette.Ivory);
+            sky.SetColor("_CloudColorA", NullSpacePalette.Ivory);
+            sky.SetColor("_CloudColorB", Color.Lerp(NullSpacePalette.Salmon, NullSpacePalette.Navy, 0.18f));
+            EditorUtility.SetDirty(sky);
+
+            RenderSettings.skybox = sky;
+            RenderSettings.sun = sun;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = ShadowTarget(s);
+            RenderSettings.fog = false;
+
+            ctx.PlayerCamera.clearFlags = CameraClearFlags.Skybox;
+            ctx.PlayerCamera.backgroundColor = NullSpacePalette.Peach;
+            ctx.PlayerCamera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            if (ctx.RotationPreview != null)
+                ctx.RotationPreview.LineMaterial = GetOrCreateMaterial("MAT_Preview_Line", GreyboxLevelStyle.PreviewLineShader);
+            ctx.Graph.MembraneSealed = m_Mats.Membrane;
+            ctx.Graph.MembraneOpen = m_Mats.MembraneOpen;
+
+            var volumeGo = new GameObject(VolumeName);
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 10f;
+            volume.sharedProfile = CreateVolumeProfile(s);
+        }
+
+        // ------------------------------------------------------------------------------------------ lights
+
+        static void AddRoomLight(Transform roomRoot, RoomLayout room, LevelStyleSettings s)
+        {
+            var go = new GameObject("RoomLight");
+            go.transform.SetParent(roomRoot, false);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.6f);
+            light.range = Mathf.Max(room.size.x, room.size.z) * 1.3f;
+            if (room.IsRotatable)
+            {
+                // Hangs just under the shell's lamp, so it turns with the shell: after a turn the light (and every
+                // shadow) comes from the side — itself a cue to where the room went (v1.1 §4.3). Real-time only (§1.7).
+                go.transform.localPosition = Vector3.up * (room.size.y - 0.35f);
+                light.intensity = s.rotatingLampIntensity;
+                light.shadows = LightShadows.Soft;
+                light.shadowStrength = 1f;
+                var data = light.GetUniversalAdditionalLightData();
+                data.usePipelineSettings = false;
+                light.shadowBias = 0.04f;
+                light.shadowNormalBias = 0.3f;
+                light.shadowNearPlane = 0.1f;
+            }
+            else
+            {
+                go.transform.localPosition = Vector3.up * (room.size.y * 0.75f);
+                light.intensity = s.roomLampIntensity;
+                light.shadows = LightShadows.None;
+            }
+        }
+
+        /// <summary>v1.1 §4.3: the EXIT plinth (raised Navy base, glowing Peach top, Navy glyphs) and the skylight.</summary>
+        void DecorateGoal(GoalLayout goal, RoomLayout room, Transform zone, LevelStyleSettings s)
+        {
+            var pad = new GameObject("ExitPad"); // a plinth for the eye; no collider (the goal is a trigger volume)
+            pad.transform.SetParent(zone, false);
+            var b = new PartMeshBuilder();
+            b.Add(m_Kit.Get("SM_ExitPlinth"), Vector3.zero, AxisMap.Fitted(Vector3.right, goal.size.x, 0.2f),
+                AxisMap.Raw(Vector3.up), AxisMap.Fitted(Vector3.forward, goal.size.z, 0.2f));
+            pad.AddComponent<MeshFilter>().sharedMesh = b.Bake("ExitPad");
+            var padRenderer = pad.AddComponent<MeshRenderer>();
+            padRenderer.sharedMaterials = new[] { m_Mats.FrameNavy, m_Mats.ExitGlow };
+            padRenderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            // Lying on the plinth, upright for someone entering C through C_01 on its east wall, facing west.
+            var label = new GameObject("ExitLabel");
+            label.transform.SetParent(zone, false);
+            var lb = new PartMeshBuilder();
+            float top = m_Kit.Get("SM_ExitPlinth").Bounds.max.y + 0.002f;
+            GlyphText.Add(lb, m_Kit, "EXIT", Vector3.up * top, Vector3.forward, Vector3.left, Vector3.up, 0.42f);
+            label.AddComponent<MeshFilter>().sharedMesh = lb.Bake("ExitLabel");
+            var labelRenderer = label.AddComponent<MeshRenderer>();
+            labelRenderer.sharedMaterial = m_Mats.SignPlate;
+            labelRenderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            var skylight = new GameObject("Skylight");
+            skylight.transform.SetParent(zone, false);
+            skylight.transform.localPosition = Vector3.up * (room.size.y - 0.05f);
+            skylight.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var light = skylight.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.color = NullSpacePalette.Peach;
+            light.intensity = s.skylightIntensity;
+            light.range = room.size.y * 2.5f;
+            light.spotAngle = 62f;
+            light.innerSpotAngle = 50f;
+            light.shadows = LightShadows.None;
+        }
+
+        // ------------------------------------------------------------------------------------------ signs
+
+        /// <summary>Mesh-glyph sign: Navy plate, Ivory letters, readable by a viewer looking along the sign's +Z.</summary>
+        void BuildSign(SignLayout sign, Transform parent)
+        {
+            var go = new GameObject($"Sign_{sign.text.Replace(' ', '_')}");
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(sign.position, Quaternion.Euler(0f, sign.yawDegrees, 0f));
+            BuildPlate(go, sign.text, sign.letterHeight);
+        }
+
+        void BuildPlate(GameObject go, string text, float letterHeight)
+        {
+            var b = new PartMeshBuilder();
+            float margin = letterHeight * 0.7f;
+            float w = GlyphText.Width(text, letterHeight) + 2f * margin, h = letterHeight + 2f * margin;
+            ArtKit.Module plate = m_Kit.Get("SM_SignPlate");
+            // Plate front (+Z of the module) faces the viewer at local -Z; plate back stays at local z >= 0.
+            b.Add(plate, Vector3.back * -0.0f, AxisMap.Fitted(Vector3.right, w, 0.01f), AxisMap.Fitted(Vector3.up, h, 0.01f),
+                AxisMap.Raw(Vector3.back));
+            GlyphText.Add(b, m_Kit, text, Vector3.back * (plate.Bounds.max.z + 0.002f), Vector3.right, Vector3.up,
+                Vector3.back, letterHeight, 1);
+            go.AddComponent<MeshFilter>().sharedMesh = b.Bake(go.name);
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterials = new[] { m_Mats.SignPlate, m_Mats.SignLetters };
+            r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        /// <summary>Room-ID plate ("A-01") above every wall door, inside, readable from the room (Issue #5).</summary>
+        void AddRoomPlates(Transform roomRoot, RoomLayout room)
+        {
+            Transform geometry = roomRoot.Find(GreyboxRoomBuilder.GeometryName);
+            Transform sockets = roomRoot.Find(GreyboxRoomBuilder.DoorSocketsName);
+            foreach (DoorLayout door in room.doors)
+            {
+                if (door.IsHatch) continue;
+                Transform socket = sockets.Find(door.socketId);
+                string[] parts = door.socketId.Split('_');
+                string text = parts.Length >= 3 ? $"{parts[1]}-{parts[2]}" : door.socketId;
+                var go = new GameObject($"RoomPlate_{door.socketId}");
+                go.transform.SetParent(geometry, false);
+                // Socket: origin = sill centre on the wall's centre plane, forward = out of the room.
+                Vector3 inward = -(socket.localRotation * Vector3.forward);
+                Vector3 pos = socket.localPosition + Vector3.up * (door.height + door.frameThickness + 0.45f)
+                              + inward * (room.wallThickness * 0.5f + 0.012f);
+                float spaceAbove = room.size.y - (door.height + door.frameThickness);
+                if (spaceAbove < 0.75f) pos.y = door.height * 0.5f; // no room above: beside the door instead
+                // Plate +Z = away from the viewer (into the wall): viewer looks along +Z, i.e. outwards.
+                go.transform.localPosition = pos;
+                go.transform.localRotation = Quaternion.LookRotation(-inward, Vector3.up);
+                BuildPlate(go, text, 0.22f);
+            }
+        }
+
+        static int CountTriangles(Transform root) =>
+            root.GetComponentsInChildren<MeshFilter>(true).Where(f => f.sharedMesh != null)
+                .Sum(f => (int)Enumerable.Range(0, f.sharedMesh.subMeshCount).Sum(i => (long)f.sharedMesh.GetIndexCount(i)) / 3);
+
+        // ------------------------------------------------------------------------------------------ materials
+
+        public static Color ShadowTarget(LevelStyleSettings s) =>
+            Color.Lerp(NullSpacePalette.Navy, NullSpacePalette.NavyViolet, s.shadowViolet);
+
+        static ArtMaterials CreateMaterials(LevelStyleSettings s)
+        {
+            Color ivory = NullSpacePalette.Ivory, navy = NullSpacePalette.Navy;
+            Color glow = Color.Lerp(NullSpacePalette.Peach, ivory, 0.55f);
+            var m = new ArtMaterials
+            {
+                Floor = Flat("Floor_Salmon", NullSpacePalette.Salmon, s),
+                Wall = Flat("Wall_Ivory", ivory, s),
+                Ceiling = Flat("Ceiling_Ivory", Color.Lerp(ivory, navy, s.ceilingDarken), s),
+                FrameRed = Flat("Frame_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f),
+                FrameNavy = Flat("Frame_Navy", navy, s, highlight: 0.12f),
+                Membrane = Flat("Membrane_Sealed", NullSpacePalette.Membrane, s),
+                MembraneOpen = Flat("Membrane_Open", Color.Lerp(NullSpacePalette.Peach, ivory, 0.4f), s, emission: 1f),
+                Band = Flat("Band_Ivory", ivory, s),
+                BandLine = Flat("BandLine_Navy", navy, s, highlight: 0.12f),
+                AxisDisc = Flat("AxisDisc_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f),
+                LampHousing = Flat("Lamp_Navy", navy, s, highlight: 0.12f),
+                LampGlow = Flat("Lamp_Glow", ivory, s, emission: 1f),
+                ExitGlow = Flat("Exit_Glow", glow, s, emission: 1f),
+                SignPlate = Flat("Sign_Navy", navy, s, emission: 1f),
+                SignLetters = Flat("Sign_Letters", ivory, s, emission: 1f),
+                Glass = GetOrCreateMaterial(MaterialPrefix + "Glass", GreyboxLevelStyle.GlassShader),
+            };
+            m.Glass.SetColor("_BaseColor", new Color(ivory.r, ivory.g, ivory.b, 0.06f));
+            m.Glass.SetColor("_RimColor", new Color(ivory.r, ivory.g, ivory.b, 0.35f));
+            m.Glass.SetColor("_StreakColor", new Color(ivory.r, ivory.g, ivory.b, 0.38f));
+            m.Glass.SetVector("_StreakParams", new Vector4(0.9f, 0.09f, 0.14f, -0.35f));
+            EditorUtility.SetDirty(m.Glass);
+            return m;
+        }
+
+        /// <summary>A SHD_Stylized_Flat material; shadow = palette colour pulled towards the shadow target.</summary>
+        static Material Flat(string role, Color baseColor, LevelStyleSettings s, float highlight = -1f, float emission = 0f)
+        {
+            Material mat = GetOrCreateMaterial(MaterialPrefix + role, FlatShader);
+            mat.SetColor("_BaseColor", baseColor);
+            mat.SetColor("_HighlightColor", NullSpacePalette.Ivory);
+            mat.SetFloat("_HighlightAmount", highlight >= 0f ? highlight : s.highlightAmount);
+            mat.SetFloat("_ShadeFromBase", 1f);
+            mat.SetColor("_ShadeTarget", ShadowTarget(s));
+            mat.SetFloat("_ShadeAmount", s.shadowAmount);
+            mat.SetColor("_ShadeColor", Color.Lerp(baseColor, ShadowTarget(s), s.shadowAmount));
+            mat.SetFloat("_BandMid", s.bandMid);
+            mat.SetFloat("_BandHigh", s.bandHigh);
+            mat.SetFloat("_BandSoftness", s.bandSoftness);
+            mat.SetFloat("_AmbientUp", s.ambientUp);
+            mat.SetFloat("_AmbientSide", s.ambientSide);
+            mat.SetFloat("_AmbientDown", s.ambientDown);
+            mat.SetFloat("_TintStrength", emission > 0f ? 0f : s.tintStrength);
+            mat.SetFloat("_EmissionStrength", emission);
+            mat.enableInstancing = false;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static Material GetOrCreateMaterial(string name, string shaderName)
+        {
+            string path = $"{GreyboxLevelStyle.MaterialsFolder}/{name}.mat";
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null) throw new InvalidOperationException($"Shader '{shaderName}' not found.");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.shader = shader;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        // ------------------------------------------------------------------------------------------ settings, volume, renderer
+
+        static LevelStyleSettings LoadOrCreateSettings()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<LevelStyleSettings>(SettingsPath);
+            if (settings != null) return settings;
+            settings = ScriptableObject.CreateInstance<LevelStyleSettings>();
+            AssetDatabase.CreateAsset(settings, SettingsPath);
+            AssetDatabase.SaveAssets();
+            return settings;
+        }
+
+        static VolumeProfile CreateVolumeProfile(LevelStyleSettings s)
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, VolumeProfilePath);
+            }
+            // Tonemapping off: the palette is authored in display colours and must arrive unshifted (S3).
+            var tonemapping = Override<Tonemapping>(profile);
+            tonemapping.mode.Override(TonemappingMode.None);
+            var vignette = Override<Vignette>(profile);
+            vignette.intensity.Override(s.vignette);
+            vignette.color.Override(NullSpacePalette.Navy);
+            vignette.smoothness.Override(0.45f);
+            var bloom = Override<Bloom>(profile);
+            bloom.intensity.Override(0f);
+            ApplyOutline(Override<NullSpaceOutline>(profile), s);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
+        public static void ApplyOutline(NullSpaceOutline o, LevelStyleSettings s)
+        {
+            o.enabled.Override(true);
+            o.width.Override(s.outlineWidth);
+            o.color.Override(NullSpacePalette.Navy);
+            o.depthThreshold.Override(s.outlineDepthThreshold);
+            o.normalThreshold.Override(s.outlineNormalThreshold);
+            o.fadeStart.Override(s.outlineFadeStart);
+            o.fadeEnd.Override(s.outlineFadeEnd);
+            o.farStrength.Override(s.outlineFarStrength);
+        }
+
+        static T Override<T>(VolumeProfile profile) where T : VolumeComponent
+        {
+            if (profile.TryGet(out T component)) return component;
+            component = profile.Add<T>(true);
+            component.name = typeof(T).Name;
+            AssetDatabase.AddObjectToAsset(component, profile);
+            return component;
+        }
+
+        /// <summary>Adds the outline feature to the PC renderer once (it is inert unless a volume enables it).</summary>
+        static void EnsureOutlineFeature()
+        {
+            var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath);
+            if (data == null) throw new InvalidOperationException($"{RendererPath} not found.");
+            if (data.rendererFeatures.Any(f => f is OutlineRendererFeature)) return;
+
+            var feature = ScriptableObject.CreateInstance<OutlineRendererFeature>();
+            feature.name = "NullSpaceOutline";
+            var so = new SerializedObject(feature);
+            so.FindProperty("shader").objectReferenceValue = Shader.Find(OutlineRendererFeature.ShaderName);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.AddObjectToAsset(feature, data);
+            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(feature, out _, out long localId);
+
+            var dataSo = new SerializedObject(data);
+            SerializedProperty features = dataSo.FindProperty("m_RendererFeatures");
+            SerializedProperty map = dataSo.FindProperty("m_RendererFeatureMap");
+            features.arraySize++;
+            features.GetArrayElementAtIndex(features.arraySize - 1).objectReferenceValue = feature;
+            map.arraySize++;
+            map.GetArrayElementAtIndex(map.arraySize - 1).longValue = localId;
+            dataSo.ApplyModifiedPropertiesWithoutUndo();
+            data.SetDirty();
+            EditorUtility.SetDirty(data);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[ArtLevelStyle] Added OutlineRendererFeature to " + RendererPath);
+        }
+    }
+}

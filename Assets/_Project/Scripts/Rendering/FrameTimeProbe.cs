@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NullSpace.Rooms;
+using UnityEngine;
+
+namespace NullSpace.Rendering
+{
+    /// <summary>
+    /// Frame-time log for the S7 performance criterion (VerticalSlice_v0.2_Plan §4.3): active in builds started with
+    /// <c>-frametimes</c> (or <c>-autoplay</c>). Samples are grouped by segment — the room the player camera is in, or
+    /// "Rotating" while a room shell turns — and summarised on quit as average fps and 1 % low.
+    /// <c>-novsync</c> turns vSync and the frame cap off so the numbers show headroom rather than the display rate.
+    /// Read-only towards gameplay: it only looks at <see cref="RoomShell"/> poses and the camera.
+    /// </summary>
+    public sealed class FrameTimeProbe : MonoBehaviour
+    {
+        const float WarmupSeconds = 1.5f;
+
+        readonly Dictionary<string, List<float>> m_Samples = new Dictionary<string, List<float>>();
+        readonly List<float> m_All = new List<float>();
+        float m_Started;
+        bool m_Reported;
+        RoomShell[] m_Rooms = Array.Empty<RoomShell>();
+        int m_SceneHandle = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            if (!args.Contains("-frametimes") && !args.Contains("-autoplay")) return;
+            if (args.Contains("-novsync"))
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+            }
+            var go = new GameObject(nameof(FrameTimeProbe));
+            DontDestroyOnLoad(go);
+            go.AddComponent<FrameTimeProbe>();
+        }
+
+        void Start()
+        {
+            m_Started = Time.realtimeSinceStartup;
+            Debug.Log($"[FrameTimes] start {Screen.width}x{Screen.height} vSync={QualitySettings.vSyncCount} " +
+                      $"target={Application.targetFrameRate} gpu={SystemInfo.graphicsDeviceName}");
+        }
+
+        void Update()
+        {
+            if (Time.realtimeSinceStartup - m_Started < WarmupSeconds) return;
+            int scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
+            if (scene != m_SceneHandle)
+            {
+                m_SceneHandle = scene;
+                m_Rooms = FindObjectsByType<RoomShell>(FindObjectsSortMode.None);
+            }
+            float dt = Time.unscaledDeltaTime;
+            m_All.Add(dt);
+            string segment = Segment();
+            if (!m_Samples.TryGetValue(segment, out List<float> list)) m_Samples[segment] = list = new List<float>();
+            list.Add(dt);
+        }
+
+        string Segment()
+        {
+            foreach (RoomShell room in m_Rooms)
+                if (room != null && room.ActiveTransaction != null) return "Rotating";
+            Camera cam = Camera.main;
+            if (cam == null) return "NoCamera";
+            Vector3 p = cam.transform.position;
+            foreach (RoomShell room in m_Rooms)
+                if (room != null && new Bounds(room.PivotWorld, room.Size + Vector3.one * 0.5f).Contains(p)) return room.RoomId;
+            return "Outside";
+        }
+
+        void OnApplicationQuit() => Report();
+        void OnDestroy() => Report();
+
+        void Report()
+        {
+            if (m_Reported) return;
+            m_Reported = true;
+            foreach (var pair in m_Samples.OrderBy(p => p.Key, StringComparer.Ordinal))
+                Debug.Log(Line(pair.Key, pair.Value));
+            Debug.Log(Line("ALL", m_All));
+        }
+
+        static string Line(string segment, List<float> samples)
+        {
+            if (samples.Count == 0) return $"[FrameTimes] segment={segment} frames=0";
+            float avg = samples.Average();
+            var sorted = samples.OrderByDescending(s => s).ToList();
+            int worst = Mathf.Max(1, sorted.Count / 100);
+            float low = sorted.Take(worst).Average();
+            return $"[FrameTimes] segment={segment} frames={samples.Count} avgMs={avg * 1000f:F2} avgFps={1f / avg:F1} " +
+                   $"low1%Fps={1f / low:F1} maxMs={sorted[0] * 1000f:F2}";
+        }
+    }
+}

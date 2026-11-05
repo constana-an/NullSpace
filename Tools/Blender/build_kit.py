@@ -37,7 +37,11 @@ def U2B(v):
     """Unity (x, y, z) -> Blender (x', y', z') such that the FBX export below lands back on (x, y, z) in Unity.
     Verified on import (ArtKit checks that SM_Panel_2x2 has its body behind z = 0)."""
     x, y, z = v
-    return (-x, -z, y)
+    return (x, z, y)
+
+
+# Whether U2B mirrors (det < 0): then Unity-front windings must be reversed to be Blender-front.
+U2B_MIRRORS = True
 
 
 # --------------------------------------------------------------------------------------------- mesh helpers
@@ -108,11 +112,10 @@ def to_blender(name, data, slots=1):
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
     bverts = [bm.verts.new(U2B(v)) for v in data.verts]
-    # Unity (left-handed) CCW-from-front == Blender (right-handed, after the mirror in U2B) CW-from-front:
-    # reverse the winding so Blender normals point to the front.
+    # Authored windings follow the right-hand rule towards the front; keep them unless U2B mirrors.
     for idx, mat in data.faces:
         try:
-            f = bm.faces.new([bverts[i] for i in reversed(idx)])
+            f = bm.faces.new([bverts[i] for i in (reversed(idx) if U2B_MIRRORS else idx)])
             f.material_index = mat
             f.smooth = False
         except ValueError:
