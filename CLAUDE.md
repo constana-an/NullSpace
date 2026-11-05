@@ -241,3 +241,4 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - Vertical Slice v0.2 规划完成：六关纸面设计 `Documentation/GDD/Levels_v0.2.md`（系统能力编号 SYS-xx），计划 `Documentation/VerticalSlice_v0.2_Plan.md`（Sprint 5–12、并行方案、文件归属、美术"风格达标"标准）。
 - Sprint 5 完成（风格接口）：生成器拆成 Gameplay / Presentation 两层（`IRoomPartRenderer`、`ILevelStyle`、`LevelStyles.json`），生成物不入库，PlayMode 测试自行生成场景；四个场景的指纹与重构前逐对象一致。
 - 下一步：S6A 美术风格验证与 S6B 关卡流程 + 01–03 并行（两个会话、两个 worktree）。
+- Sprint 6B 完成（分支 `claude/s6b-levels-01-03-47cf3a`，未合入 main）：主菜单 + 01→03 关间流程 + 本地 JSON 存档 / 继续 / 选关、`abilities` + 锁形图标 + 按关首次提示、`[Playtest]` 日志、Level 01–03 JSON、`-autoplay` 跑 01→03→Prototype_01。测试：EditMode 108 + PlayMode 58 全绿；macOS 构建 0 错误；构建内 `-autoplay` 全 PASS。待用户 10 分钟灰盒试玩（计划 §7）。
