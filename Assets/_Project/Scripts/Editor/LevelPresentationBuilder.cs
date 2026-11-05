@@ -55,7 +55,14 @@ namespace NullSpace.EditorTools
             return levelId =>
             {
                 string name = table.levels.FirstOrDefault(e => e.levelId == levelId)?.style ?? table.defaultStyle;
-                if (!cache.TryGetValue(name, out ILevelStyle style)) cache[name] = style = Create(name);
+                if (!cache.TryGetValue(name, out ILevelStyle style))
+                {
+                    // Art_v1 and Art_v2 write the same generated materials / volume profile: one per run.
+                    bool art = name == ArtLevelStyle.StyleName || name == ArtLevelStyle.StyleNameV2;
+                    if (art && cache.Keys.Any(k => k != name && (k == ArtLevelStyle.StyleName || k == ArtLevelStyle.StyleNameV2)))
+                        throw new InvalidOperationException($"{StylesPath}: Art_v1 and Art_v2 cannot be mixed in one generation run.");
+                    cache[name] = style = Create(name);
+                }
                 return style;
             };
         }
@@ -66,6 +73,7 @@ namespace NullSpace.EditorTools
             {
                 case GreyboxStyleName: return new GreyboxLevelStyle();
                 case ArtLevelStyle.StyleName: return new ArtLevelStyle();
+                case ArtLevelStyle.StyleNameV2: return new ArtLevelStyle(v2: true);
                 default: throw new ArgumentException($"Unknown level style '{name}' in {StylesPath}.");
             }
         }
