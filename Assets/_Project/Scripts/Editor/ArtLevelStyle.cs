@@ -58,7 +58,8 @@ namespace NullSpace.EditorTools
             foreach (RoomLayout room in ctx.Level.rooms)
             {
                 Transform root = ctx.Rooms[room.roomId];
-                if (room.ceiling) AddRoomLight(root, room, s);
+                if (room.ceiling) AddRoomLight(root, room, s, SunEntersThroughWindows(room, s) ? s.sunRoomLampFactor : 1f);
+                AddWindowShafts(root, room, s);
                 AddRoomPlates(root, room);
                 Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{room.roomId}: {CountTriangles(root)} triangles");
             }
@@ -123,20 +124,83 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------ lights
 
-        static void AddRoomLight(Transform roomRoot, RoomLayout room, LevelStyleSettings s)
+        static Vector3 Outward(WallSide side) =>
+            side == WallSide.East ? Vector3.right : side == WallSide.West ? Vector3.left
+            : side == WallSide.North ? Vector3.forward : Vector3.back;
+
+        /// <summary>
+        /// The sun's way into a room: a shadowed Peach spot just outside every sun-facing window, aimed in through it,
+        /// so the frame and glazing bars throw long stripes across the floor and the far wall (C-6). A real directional
+        /// shaft cannot do it here: rooms sit a couple of metres apart and the deep frames cut a low sun to a sliver.
+        /// </summary>
+        static void AddWindowShafts(Transform roomRoot, RoomLayout room, LevelStyleSettings s)
+        {
+            Vector3 toSun = TowardSun(s);
+            foreach (WindowLayout w in room.windows)
+            {
+                Vector3 outward = Outward(w.Side);
+                if (Vector3.Dot(outward, toSun) <= 0.1f) continue;
+                Vector3 tangent = Mathf.Abs(outward.x) > 0.5f ? Vector3.forward : Vector3.right;
+                Vector3 centre = outward * ((Mathf.Abs(outward.x) > 0.5f ? room.size.x : room.size.z) * 0.5f + room.wallThickness * 0.5f)
+                                 + tangent * w.offset + Vector3.up * (w.elevation + w.height * 0.5f);
+                // Towards the "sun" as seen from the window: up by shaftElevation, swung towards the real sun's side.
+                Vector3 side = Vector3.Dot(toSun, tangent) >= 0f ? tangent : -tangent;
+                float el = s.shaftElevation * Mathf.Deg2Rad, az = s.shaftAzimuth * Mathf.Deg2Rad;
+                Vector3 dir = (outward * Mathf.Cos(az) + side * Mathf.Sin(az)) * Mathf.Cos(el) + Vector3.up * Mathf.Sin(el);
+                var go = new GameObject($"WindowShaft_{w.Side}_{w.offset:0.##}");
+                go.transform.SetParent(roomRoot, false);
+                go.transform.localPosition = centre + dir.normalized * s.shaftDistance;
+                go.transform.localRotation = Quaternion.LookRotation(-dir, Vector3.up);
+                var light = go.AddComponent<Light>();
+                light.type = LightType.Spot;
+                light.color = Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.35f);
+                light.intensity = s.shaftIntensity;
+                light.range = Mathf.Max(room.size.x, room.size.z) * 1.6f;
+                light.spotAngle = 110f;
+                light.innerSpotAngle = 95f;
+                light.shadows = LightShadows.Soft;
+                light.shadowStrength = 1f;
+                var data = light.GetUniversalAdditionalLightData();
+                data.usePipelineSettings = false;
+                light.shadowBias = 0.03f;
+                light.shadowNormalBias = 0.2f;
+                light.shadowNearPlane = 0.2f;
+            }
+        }
+
+        static bool SunEntersThroughWindows(RoomLayout room, LevelStyleSettings s)
+        {
+            Vector3 toSun = TowardSun(s);
+            foreach (WindowLayout w in room.windows)
+            {
+                Vector3 outward = w.Side == WallSide.East ? Vector3.right : w.Side == WallSide.West ? Vector3.left
+                    : w.Side == WallSide.North ? Vector3.forward : Vector3.back;
+                if (Vector3.Dot(outward, toSun) > 0.1f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// A wide spot just under the ceiling pointing at the floor (the room's "lamp"): floor and lower walls catch the
+        /// mid band, ceilings and upper walls stay in the Navy shadow band. In rotatable rooms it hangs under the shell's
+        /// lamp and casts shadows, so after a turn the light (and every shadow) comes from the side — itself a cue to
+        /// where the room went (v1.1 §4.3). Real-time only: shells move (§1.7).
+        /// </summary>
+        static void AddRoomLight(Transform roomRoot, RoomLayout room, LevelStyleSettings s, float factor)
         {
             var go = new GameObject("RoomLight");
             go.transform.SetParent(roomRoot, false);
+            go.transform.localPosition = Vector3.up * (room.size.y - (room.IsRotatable ? 0.12f : 0.05f));
+            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             var light = go.AddComponent<Light>();
-            light.type = LightType.Point;
+            light.type = LightType.Spot;
             light.color = Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.6f);
-            light.range = Mathf.Max(room.size.x, room.size.z) * 1.3f;
+            light.spotAngle = s.lampSpotAngle;
+            light.innerSpotAngle = s.lampSpotAngle - 30f;
+            light.range = room.size.y * 2.2f;
+            light.intensity = (room.IsRotatable ? s.rotatingLampIntensity : s.roomLampIntensity) * factor;
             if (room.IsRotatable)
             {
-                // Hangs just under the shell's lamp, so it turns with the shell: after a turn the light (and every
-                // shadow) comes from the side — itself a cue to where the room went (v1.1 §4.3). Real-time only (§1.7).
-                go.transform.localPosition = Vector3.up * (room.size.y - 0.35f);
-                light.intensity = s.rotatingLampIntensity;
                 light.shadows = LightShadows.Soft;
                 light.shadowStrength = 1f;
                 var data = light.GetUniversalAdditionalLightData();
@@ -147,8 +211,6 @@ namespace NullSpace.EditorTools
             }
             else
             {
-                go.transform.localPosition = Vector3.up * (room.size.y * 0.75f);
-                light.intensity = s.roomLampIntensity;
                 light.shadows = LightShadows.None;
             }
         }
@@ -251,6 +313,13 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------ materials
 
+        public static Vector3 FillDirection(LevelStyleSettings s)
+        {
+            Vector3 h = TowardSun(s);
+            h.y = 0f;
+            return (h.normalized + Vector3.up * s.fillUp).normalized;
+        }
+
         public static Color ShadowTarget(LevelStyleSettings s) =>
             Color.Lerp(NullSpacePalette.Navy, NullSpacePalette.NavyViolet, s.shadowViolet);
 
@@ -260,16 +329,17 @@ namespace NullSpace.EditorTools
             Color glow = Color.Lerp(NullSpacePalette.Peach, ivory, 0.55f);
             var m = new ArtMaterials
             {
-                Floor = Flat("Floor_Salmon", NullSpacePalette.Salmon, s),
+                Floor = Flat("Floor_Salmon", NullSpacePalette.Salmon, s, shade: s.floorShadowAmount),
                 Wall = Flat("Wall_Ivory", ivory, s),
                 Ceiling = Flat("Ceiling_Ivory", Color.Lerp(ivory, navy, s.ceilingDarken), s),
-                FrameRed = Flat("Frame_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f),
+                Exterior = Flat("Exterior_Peach", Color.Lerp(NullSpacePalette.Peach, ivory, 0.45f), s, ambient: s.exteriorAmbient),
+                FrameRed = Flat("Frame_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount),
                 FrameNavy = Flat("Frame_Navy", navy, s, highlight: 0.12f),
                 Membrane = Flat("Membrane_Sealed", NullSpacePalette.Membrane, s),
                 MembraneOpen = Flat("Membrane_Open", Color.Lerp(NullSpacePalette.Peach, ivory, 0.4f), s, emission: 1f),
                 Band = Flat("Band_Ivory", ivory, s),
                 BandLine = Flat("BandLine_Navy", navy, s, highlight: 0.12f),
-                AxisDisc = Flat("AxisDisc_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f),
+                AxisDisc = Flat("AxisDisc_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount),
                 LampHousing = Flat("Lamp_Navy", navy, s, highlight: 0.12f),
                 LampGlow = Flat("Lamp_Glow", ivory, s, emission: 1f),
                 ExitGlow = Flat("Exit_Glow", glow, s, emission: 1f),
@@ -285,23 +355,32 @@ namespace NullSpace.EditorTools
             return m;
         }
 
+        /// <summary>Palette ramp step: mixes in sRGB (display colours), like the shader.</summary>
+        public static Color MixPerceptual(Color a, Color b, float t) => Color.Lerp(a, b, t);
+
         /// <summary>A SHD_Stylized_Flat material; shadow = palette colour pulled towards the shadow target.</summary>
-        static Material Flat(string role, Color baseColor, LevelStyleSettings s, float highlight = -1f, float emission = 0f)
+        static Material Flat(string role, Color baseColor, LevelStyleSettings s, float highlight = -1f, float emission = 0f,
+            float shade = -1f, float ambient = -1f)
         {
+            float shadeAmount = shade >= 0f ? shade : s.shadowAmount;
             Material mat = GetOrCreateMaterial(MaterialPrefix + role, FlatShader);
             mat.SetColor("_BaseColor", baseColor);
             mat.SetColor("_HighlightColor", NullSpacePalette.Ivory);
             mat.SetFloat("_HighlightAmount", highlight >= 0f ? highlight : s.highlightAmount);
             mat.SetFloat("_ShadeFromBase", 1f);
             mat.SetColor("_ShadeTarget", ShadowTarget(s));
-            mat.SetFloat("_ShadeAmount", s.shadowAmount);
-            mat.SetColor("_ShadeColor", Color.Lerp(baseColor, ShadowTarget(s), s.shadowAmount));
+            mat.SetFloat("_ShadeAmount", shadeAmount);
+            mat.SetColor("_ShadeColor", MixPerceptual(baseColor, ShadowTarget(s), shadeAmount));
+            mat.SetFloat("_FacetDarken", emission > 0f ? 0f : s.facetDarken);
+            mat.SetFloat("_LampCap", s.lampCap);
+            mat.SetVector("_FillDirection", FillDirection(s));
+            mat.SetFloat("_FillStrength", s.fillStrength);
             mat.SetFloat("_BandMid", s.bandMid);
             mat.SetFloat("_BandHigh", s.bandHigh);
             mat.SetFloat("_BandSoftness", s.bandSoftness);
-            mat.SetFloat("_AmbientUp", s.ambientUp);
-            mat.SetFloat("_AmbientSide", s.ambientSide);
-            mat.SetFloat("_AmbientDown", s.ambientDown);
+            mat.SetFloat("_AmbientUp", ambient >= 0f ? ambient : s.ambientUp);
+            mat.SetFloat("_AmbientSide", ambient >= 0f ? ambient : s.ambientSide);
+            mat.SetFloat("_AmbientDown", ambient >= 0f ? ambient : s.ambientDown);
             mat.SetFloat("_TintStrength", emission > 0f ? 0f : s.tintStrength);
             mat.SetFloat("_EmissionStrength", emission);
             mat.enableInstancing = false;

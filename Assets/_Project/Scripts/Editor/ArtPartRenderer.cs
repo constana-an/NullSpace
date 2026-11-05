@@ -9,7 +9,7 @@ namespace NullSpace.EditorTools
     /// <summary>Materials of the art style, per role (all on SHD_Stylized_Flat except glass).</summary>
     public sealed class ArtMaterials
     {
-        public Material Floor, Wall, Ceiling, FrameRed, FrameNavy, Glass, Membrane, MembraneOpen;
+        public Material Floor, Wall, Ceiling, Exterior, FrameRed, FrameNavy, Glass, Membrane, MembraneOpen;
         public Material Band, BandLine, AxisDisc, LampHousing, LampGlow, ExitGlow, SignPlate, SignLetters;
     }
 
@@ -55,15 +55,15 @@ namespace NullSpace.EditorTools
             {
                 case GreyboxPart.Floor:
                     Panels(b, box, 1);
-                    mats = new[] { m_Mats.Floor };
+                    mats = new[] { m_Mats.Floor, m_Mats.Exterior };
                     break;
                 case GreyboxPart.Ceiling:
                     Panels(b, box, 1);
-                    mats = new[] { m_Mats.Ceiling };
+                    mats = new[] { m_Mats.Ceiling, m_Mats.Exterior };
                     break;
                 case GreyboxPart.Wall:
                     Panels(b, box, box.Size.x < box.Size.z ? 0 : 2);
-                    mats = new[] { m_Mats.Wall };
+                    mats = new[] { m_Mats.Wall, m_Mats.Exterior };
                     break;
                 case GreyboxPart.DoorFrame:
                 case GreyboxPart.DoorFrameFixed:
@@ -149,12 +149,16 @@ namespace NullSpace.EditorTools
                 b.Add(panel, origin, AxisMap.Fitted(nU, w, PanelMargin), AxisMap.Fitted(nV, h, PanelMargin), AxisMap.Raw(nK));
             }
 
-            // Backing slab: the box minus the panel layer, without its inner face (always behind panels).
+            // Backing slab: the box minus the panel layer, without its inner face (always behind panels). Its outer face
+            // is the room's exterior (sub-mesh 1), seen through other rooms' windows.
             Vector3 backingSize = s;
             backingSize[k] = s[k] - ArtKit.PanelDepth;
             Vector3 backingCenter = Vector3.zero;
             backingCenter[k] = -inward * ArtKit.PanelDepth * 0.5f;
-            b.Box(backingCenter, backingSize, 0, nK);
+            b.Box(backingCenter, backingSize, 0, nK, -nK);
+            Vector3 outer = -nK * (s[k] * 0.5f);
+            Vector3 hu = nU * (s[u] * 0.5f), hv = nV * (s[v] * 0.5f);
+            b.Quad(outer - hu - hv, outer + hu - hv, outer + hu + hv, outer - hu + hv, -nK, 1);
         }
 
         /// <summary>Splits [from, to] at multiples of the panel grid (room-centred).</summary>

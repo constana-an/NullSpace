@@ -70,6 +70,7 @@ namespace NullSpace.Rendering
             public OutlinePass(Material material)
             {
                 m_Material = material;
+                requiresIntermediateTexture = true; // we read depth/normals and blend onto colour, never the backbuffer
                 profilingSampler = new ProfilingSampler("NullSpace Outline");
             }
 
@@ -116,7 +117,7 @@ namespace NullSpace.Rendering
                 }
 
                 float height = camera.cameraTargetDescriptor.height;
-                float halfWidthPx = Settings.width.value * (height / 1080f) * 0.5f;
+                float halfWidthPx = Settings.width.value * (height / 1080f);
                 m_Material.SetVector(s_Params, new Vector4(halfWidthPx, Settings.depthThreshold.value,
                     Mathf.Cos(Settings.normalThreshold.value * Mathf.Deg2Rad), 0f));
                 m_Material.SetVector(s_Fade, new Vector4(Settings.fadeStart.value,

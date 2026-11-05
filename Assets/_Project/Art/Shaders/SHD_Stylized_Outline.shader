@@ -24,7 +24,7 @@ Shader "NullSpace/SHD_Stylized_Outline"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl"
 
-            float4 _OutlineParams; // x: half width px, y: relative depth threshold, z: cos(normal threshold)
+            float4 _OutlineParams; // x: width px, y: relative depth threshold, z: cos(normal threshold)
             float4 _OutlineFade;   // x: start m, y: end m, z: far strength
             half4 _OutlineColor;
             TEXTURE2D(_OutlineMask);
@@ -47,7 +47,15 @@ Shader "NullSpace/SHD_Stylized_Outline"
             {
                 float depth;
                 float3 normal;
+                float id;
             };
+
+            void ReadNormal(float2 uv, out float3 n, out float id)
+            {
+                float4 raw = SAMPLE_TEXTURE2D_X_LOD(_CameraNormalsTexture, sampler_PointClamp, UnityStereoTransformScreenSpaceTex(uv), 0);
+                n = normalize(raw.xyz);
+                id = raw.w;
+            }
 
             float MaskAt(float2 uv)
             {
@@ -60,20 +68,28 @@ Shader "NullSpace/SHD_Stylized_Outline"
                 if (MaskAt(uv) > 0.5)
                     return center; // excluded neighbours never create an edge
                 s.depth = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
-                s.normal = SampleSceneNormals(uv);
+                ReadNormal(uv, s.normal, s.id);
                 return s;
             }
 
-            float EdgeAcross(Sample a, Sample b, Sample c, float threshold, float cosThreshold)
+            // One-sided edge test against one neighbour: the line lands on the near side of a silhouette and on the
+            // higher-id side of a crease between parts, so its width equals the sampling offset.
+            float EdgeTo(Sample c, Sample n, float threshold, float cosThreshold)
             {
-                float nearest = min(c.depth, min(a.depth, b.depth));
-                float second = abs(a.depth + b.depth - 2.0 * c.depth);
-                float jump = max(abs(a.depth - c.depth), abs(b.depth - c.depth));
-                float depthEdge = step(threshold * nearest, second) * step(threshold * 0.5 * nearest, jump);
-                float normalEdge = step(dot(a.normal, b.normal), cosThreshold);
-                // Normals of sky pixels are undefined: only trust the normal test where both sides are geometry.
-                normalEdge *= step(a.depth, 900.0) * step(b.depth, 900.0);
-                return max(depthEdge, normalEdge);
+                float depthEdge = step(threshold * c.depth, n.depth - c.depth);
+                float crease = step(dot(c.normal, n.normal), cosThreshold) * step(0.004, c.id - n.id);
+                crease *= step(c.depth, 900.0) * step(n.depth, 900.0);
+                return max(depthEdge, crease);
+            }
+
+            float EdgeAt(float2 uv, Sample c, float r)
+            {
+                float2 t = _ScreenSize.zw * r;
+                float e = EdgeTo(c, Fetch(uv + float2(t.x, 0), c), _OutlineParams.y, _OutlineParams.z);
+                e = max(e, EdgeTo(c, Fetch(uv - float2(t.x, 0), c), _OutlineParams.y, _OutlineParams.z));
+                e = max(e, EdgeTo(c, Fetch(uv + float2(0, t.y), c), _OutlineParams.y, _OutlineParams.z));
+                e = max(e, EdgeTo(c, Fetch(uv - float2(0, t.y), c), _OutlineParams.y, _OutlineParams.z));
+                return e;
             }
 
             half4 Frag(Varyings i) : SV_Target
@@ -83,21 +99,16 @@ Shader "NullSpace/SHD_Stylized_Outline"
 
                 Sample c;
                 c.depth = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
-                c.normal = SampleSceneNormals(uv);
+                ReadNormal(uv, c.normal, c.id);
 
                 float fade = saturate((c.depth - _OutlineFade.x) / (_OutlineFade.y - _OutlineFade.x));
                 float strength = lerp(1.0, _OutlineFade.z, fade);
-                float r = max(0.5, _OutlineParams.x * lerp(1.0, max(_OutlineFade.z, 0.5), fade));
-                float2 texel = _ScreenSize.zw * r;
-
-                Sample l = Fetch(uv - float2(texel.x, 0), c);
-                Sample rr = Fetch(uv + float2(texel.x, 0), c);
-                Sample d = Fetch(uv - float2(0, texel.y), c);
-                Sample u = Fetch(uv + float2(0, texel.y), c);
-
-                float edge = max(EdgeAcross(l, rr, c, _OutlineParams.y, _OutlineParams.z),
-                                 EdgeAcross(d, u, c, _OutlineParams.y, _OutlineParams.z));
-                // A pixel of open sky only gets the line when the edge is a silhouette of nearer geometry.
+                // Width in pixels (already scaled to the target height), thinner with distance. Fractional widths:
+                // full coverage up to floor(w), the remainder as partial coverage of the next pixel ring.
+                float w = max(1.0, _OutlineParams.x * lerp(1.0, max(_OutlineFade.z, 0.5), fade));
+                float lo = floor(w);
+                float edge = EdgeAt(uv, c, lo);
+                if (w - lo > 0.01) edge = max(edge, (w - lo) * EdgeAt(uv, c, lo + 1.0));
                 return half4(_OutlineColor.rgb, edge * strength * _OutlineColor.a);
             }
             ENDHLSL

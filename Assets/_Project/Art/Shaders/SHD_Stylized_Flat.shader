@@ -29,6 +29,10 @@ Shader "NullSpace/SHD_Stylized_Flat"
         _TintStrength ("Low-frequency tint", Range(0, 0.03)) = 0.025
         _TintScale ("Tint scale (1/m)", Float) = 0.21
         _EmissionStrength ("Emission (flat base)", Range(0, 1)) = 0
+        _FacetDarken ("Bevel facet darken", Range(0, 0.6)) = 0
+        _LampCap ("Max energy from lamps", Range(0, 3)) = 1.2
+        _FillDirection ("Sky fill direction (world, towards the light)", Vector) = (0, 0, -1, 0)
+        _FillStrength ("Sky fill energy", Range(0, 1)) = 0
     }
 
     SubShader
@@ -37,6 +41,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor;
@@ -55,7 +60,30 @@ Shader "NullSpace/SHD_Stylized_Flat"
             half _TintStrength;
             float _TintScale;
             half _EmissionStrength;
+            half _FacetDarken;
+            half _LampCap;
+            float4 _FillDirection;
+            half _FillStrength;
         CBUFFER_END
+
+        // Palette ramps are mixed perceptually (in sRGB), as the Art Bible defines them.
+        half3 MixPerceptual(half3 a, half3 b, half t)
+        {
+            #if UNITY_COLORSPACE_GAMMA
+            return lerp(a, b, t);
+            #else
+            return SRGBToLinear(lerp(LinearToSRGB(a), LinearToSRGB(b), t));
+            #endif
+        }
+
+        // Per-renderer id for the outline (normals alpha): creases inside one part (panel seams) are not lines.
+        half ObjectId()
+        {
+            float3 p = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23);
+            p = frac(p * 0.1031 + 0.37);
+            p += dot(p, p.yzx + 33.33);
+            return frac((p.x + p.y) * p.z) * 0.9 + 0.05;
+        }
         ENDHLSL
 
         Pass
@@ -91,6 +119,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
+                float3 normalOS : TEXCOORD2;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -103,6 +132,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.normalOS = input.normalOS;
                 return o;
             }
 
@@ -142,10 +172,16 @@ Shader "NullSpace/SHD_Stylized_Flat"
 
                 // Hemispheric ambient energy: up-facing surfaces catch more bounce than walls, ceilings none.
                 half ambient = n.y >= 0 ? lerp(_AmbientSide, _AmbientUp, n.y) : lerp(_AmbientSide, _AmbientDown, -n.y);
+                // Sky fill: planes facing the sun's side of the sky read a band lighter, as whole planes (graphic-novel
+                // planar lighting, C-1 / C-6). World space, so a turned room re-lights by its new orientation.
+                ambient += _FillStrength * saturate(dot(n, normalize(_FillDirection.xyz)));
 
                 float4 shadowCoord = TransformWorldToShadowCoord(positionWS);
                 Light mainLight = GetMainLight(shadowCoord);
                 half energy = ambient + LightEnergy(mainLight, n);
+                // Lamps and spots are capped (_LampCap) so only the core of a lamp pool reaches the light band; the
+                // sun is uncapped, so shafts through windows stay the brightest thing in a room.
+                half lamps = 0;
 
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;
@@ -157,24 +193,31 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 UNITY_LOOP for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
                 {
                     Light l = GetAdditionalLight(lightIndex, positionWS, shadowMask);
-                    energy += LightEnergy(l, n);
+                    lamps += LightEnergy(l, n);
                 }
                 #endif
                 uint pixelLightCount = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(pixelLightCount)
                     Light l = GetAdditionalLight(lightIndex, positionWS, shadowMask);
-                    energy += LightEnergy(l, n);
+                    lamps += LightEnergy(l, n);
                 LIGHT_LOOP_END
                 #endif
+                energy += min(lamps, _LampCap);
 
                 half3 baseColor = _BaseColor.rgb;
-                half3 shade = lerp(_ShadeColor.rgb, lerp(baseColor, _ShadeTarget.rgb, _ShadeAmount), _ShadeFromBase);
-                half3 sunlit = lerp(baseColor, _HighlightColor.rgb, _HighlightAmount);
+                half3 shade = lerp(_ShadeColor.rgb, MixPerceptual(baseColor, _ShadeTarget.rgb, _ShadeAmount), _ShadeFromBase);
+                half3 sunlit = MixPerceptual(baseColor, _HighlightColor.rgb, _HighlightAmount);
 
                 half s = _BandSoftness;
                 half toMid = smoothstep(_BandMid - s, _BandMid + s, energy);
                 half toHigh = smoothstep(_BandHigh - s, _BandHigh + s, energy);
                 half3 color = lerp(lerp(shade, baseColor, toMid), sunlit, toHigh);
+
+                // Bevel facets (normals off the part's own axes, e.g. the 2 cm panel seams) read a step darker. Object
+                // space, so a room shell caught mid-rotation does not darken as a whole.
+                float3 no = abs(normalize(input.normalOS));
+                half offAxis = saturate((1.0 - max(no.x, max(no.y, no.z))) / 0.25);
+                color = MixPerceptual(color, _ShadeTarget.rgb, offAxis * _FacetDarken);
 
                 float noise = ValueNoise(positionWS * _TintScale) * 2.0 - 1.0;
                 color *= 1.0 + noise * _TintStrength;
@@ -301,7 +344,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
 
             half4 NormalsFrag(Varyings input) : SV_Target
             {
-                return half4(NormalizeNormalPerPixel(input.normalWS), 0.0);
+                return half4(NormalizeNormalPerPixel(input.normalWS), ObjectId());
             }
             ENDHLSL
         }
