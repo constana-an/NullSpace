@@ -1,0 +1,53 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace NullSpace.Core
+{
+    /// <summary>
+    /// Scene changes between the main menu and the levels (SYS-01). Every load goes through here so pause is cleared
+    /// and the next level knows it should fade in from black (the level it came from has already faded out).
+    /// </summary>
+    public static class LevelFlow
+    {
+        public const float FadeInSeconds = 0.6f;
+
+        /// <summary>Set by a load that arrives from black; the next level's <c>LevelFlowDirector</c> takes it.</summary>
+        public static bool PendingFadeIn { get; private set; }
+
+        public static bool TakePendingFadeIn()
+        {
+            bool pending = PendingFadeIn;
+            PendingFadeIn = false;
+            return pending;
+        }
+
+        public static void LoadLevel(string levelId, bool fadeIn = true)
+        {
+            GamePause.Resume();
+            PendingFadeIn = fadeIn;
+            Debug.Log($"[LevelFlow] Loading {levelId}");
+            SceneManager.LoadScene(levelId);
+        }
+
+        public static void LoadMainMenu()
+        {
+            GamePause.Resume();
+            PendingFadeIn = false;
+            Debug.Log("[LevelFlow] Main menu");
+            SceneManager.LoadScene(LevelSequence.MainMenuScene);
+        }
+
+        /// <summary>New game: the first level (records of finished levels are kept for level select).</summary>
+        public static void NewGame() => LoadLevel(LevelSequence.First);
+
+        /// <summary>The saved level, or the first one when there is no save.</summary>
+        public static void Continue()
+        {
+            GameProgress progress = GameProgress.Current;
+            LoadLevel(progress.HasContinue ? progress.CurrentLevel : LevelSequence.First);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => PendingFadeIn = false;
+    }
+}

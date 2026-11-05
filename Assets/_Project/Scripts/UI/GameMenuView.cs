@@ -18,12 +18,18 @@ namespace NullSpace.UI
 
         [SerializeField] PuzzleDirector puzzle;
         [SerializeField] PlayerInputController input;
+        [SerializeField] LevelFlowDirector flow;
+        [SerializeField] LevelInfo level;
 
         VisualElement m_Pause, m_Complete;
-        Label m_PauseKeys, m_CompleteKeys, m_Stats;
+        Label m_PauseKeys, m_CompleteKeys, m_Stats, m_CompleteTitle;
 
         public bool PauseMenuVisible => GamePause.IsPaused;
-        public bool CompleteScreenVisible => puzzle != null && puzzle.IsComplete && !GamePause.IsPaused;
+        /// <summary>Not shown when the level flow moves straight on to the next level (SYS-01).</summary>
+        public bool CompleteScreenVisible => puzzle != null && puzzle.IsComplete && !GamePause.IsPaused
+                                             && (flow == null || !flow.Advancing);
+        /// <summary>The completion screen's title: "PROTOTYPE COMPLETE" outside the level sequence.</summary>
+        public string CompleteTitle => m_CompleteTitle != null ? m_CompleteTitle.text : "";
         /// <summary>The completion screen's stats line.</summary>
         public string StatsText
         {
@@ -43,17 +49,41 @@ namespace NullSpace.UI
             m_PauseKeys = root.Q<Label>("pause-keys");
             m_CompleteKeys = root.Q<Label>("complete-keys");
             m_Stats = root.Q<Label>("complete-stats");
+            m_CompleteTitle = root.Q<Label>("complete-title");
+            SetText(root, "pause-mainmenu", UiText.Get("pause.mainMenu"));
+            SetText(root, "complete-mainmenu", UiText.Get("pause.mainMenu"));
             Bind(root, "pause-resume", ChooseResume);
             Bind(root, "pause-reset", ChooseReset);
             Bind(root, "pause-quit", ChooseQuit);
             Bind(root, "complete-replay", ChoosePlayAgain);
             Bind(root, "complete-quit", ChooseQuit);
+            Bind(root, "pause-mainmenu", ChooseMainMenu);
+            Bind(root, "complete-mainmenu", ChooseMainMenu);
+        }
+
+        static void SetText(VisualElement root, string name, string text)
+        {
+            var element = root.Q<TextElement>(name);
+            if (element != null) element.text = text;
         }
 
         void Start()
         {
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
             if (input == null) input = FindAnyObjectByType<PlayerInputController>();
+            if (flow == null) flow = FindAnyObjectByType<LevelFlowDirector>();
+            if (level == null) level = LevelInfo.Find();
+            if (m_CompleteTitle != null && level != null && level.InSequence)
+                m_CompleteTitle.text = LevelSequence.IsLast(level.LevelId)
+                    ? $"{UiText.Get("complete.level", LevelSequence.Number(level.LevelId))}  -  {UiText.Get("complete.endOfDemo")}"
+                    : UiText.Get("complete.level", LevelSequence.Number(level.LevelId));
+        }
+
+        /// <summary>Pause menu / completion screen: back to the main menu (progress is already saved).</summary>
+        public void ChooseMainMenu()
+        {
+            Debug.Log("[GameMenu] Main menu");
+            LevelFlow.LoadMainMenu();
         }
 
         void OnDestroy()

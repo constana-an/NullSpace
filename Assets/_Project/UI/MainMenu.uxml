@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="HUD.uss" />
+    <Style src="LevelFlow.uss" />
+    <ui:VisualElement name="main-menu" class="main-menu-root">
+        <ui:Label name="menu-title" class="main-menu-title" text="NULL SPACE" />
+        <ui:Label name="menu-subtitle" class="main-menu-subtitle" text="VERTICAL SLICE" />
+        <ui:VisualElement name="menu-main" class="main-menu-panel">
+            <ui:Button name="menu-continue" class="menu-button" text="CONTINUE" />
+            <ui:Button name="menu-new" class="menu-button" text="NEW GAME" />
+            <ui:Button name="menu-select" class="menu-button" text="SELECT LEVEL" />
+            <ui:Button name="menu-quit" class="menu-button" text="QUIT" />
+        </ui:VisualElement>
+        <ui:VisualElement name="menu-levels" class="main-menu-panel main-menu-panel--hidden">
+            <ui:VisualElement name="menu-level-list" />
+            <ui:Button name="menu-back" class="menu-button" text="BACK" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

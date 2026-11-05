@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Rooms;
 using UnityEditor;
@@ -34,6 +35,8 @@ namespace NullSpace.EditorTools
         public const string HudUxmlPath = "Assets/_Project/UI/HUD.uxml";
         public const string HudThemePath = "Assets/_Project/UI/NullSpaceRuntimeTheme.tss";
         public const string HudPanelSettingsPath = "Assets/_Project/UI/PS_HUD.asset";
+        public const string MainMenuUxmlPath = "Assets/_Project/UI/MainMenu.uxml";
+        public static string MainMenuScenePath => $"{ScenesFolder}/{LevelSequence.MainMenuScene}.unity";
 
         [MenuItem("NULL SPACE/Generate All Level Scenes")]
         public static void GenerateAllMenu()
@@ -69,16 +72,74 @@ namespace NullSpace.EditorTools
             var generated = new List<string>();
             foreach (string jsonPath in Directory.GetFiles(LevelsFolder, "*.json").OrderBy(p => p))
                 generated.Add(GenerateScene(jsonPath.Replace('\\', '/'), shared, styleFor));
+            foreach (string levelId in LevelSequence.Levels)
+                if (!generated.Contains($"{ScenesFolder}/{levelId}.unity"))
+                    throw new FileNotFoundException($"LevelSequence lists '{levelId}' but there is no {LevelsFolder}/{levelId}.json.");
+            generated.Insert(0, GenerateMainMenu(shared.HudPanelSettings));
 
-            EditorBuildSettings.scenes = generated.Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
+            EditorBuildSettings.scenes = BuildOrder(generated).Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
             AssetDatabase.SaveAssets();
             return generated;
         }
 
+        /// <summary>
+        /// SYS-01 Build Settings order: MainMenu first (what a plain launch opens), then the player-facing sequence,
+        /// then every other level (Prototype_01, sandboxes: reachable with <c>-level</c> and from tests only).
+        /// </summary>
+        public static List<string> BuildOrder(IEnumerable<string> scenePaths)
+        {
+            var all = scenePaths.ToList();
+            var ordered = new List<string>();
+            void Take(string path)
+            {
+                if (all.Remove(path)) ordered.Add(path);
+            }
+            Take(MainMenuScenePath);
+            foreach (string levelId in LevelSequence.Levels) Take($"{ScenesFolder}/{levelId}.unity");
+            ordered.AddRange(all.OrderBy(p => p, StringComparer.Ordinal));
+            return ordered;
+        }
+
+        /// <summary>The MainMenu scene: a camera and the UI Toolkit menu. Not a level (no JSON).</summary>
+        static string GenerateMainMenu(PanelSettings panelSettings)
+        {
+            Scene previous = SceneManager.GetActiveScene();
+            bool additive = previous.IsValid() && !string.IsNullOrEmpty(previous.path);
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, additive ? NewSceneMode.Additive : NewSceneMode.Single);
+            SceneManager.SetActiveScene(scene);
+            try
+            {
+                var cameraGo = new GameObject("MenuCamera");
+                var camera = cameraGo.AddComponent<Camera>();
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = NullSpacePalette.Navy;
+                cameraGo.AddComponent<AudioListener>();
+
+                var menu = new GameObject("MainMenu");
+                var document = menu.AddComponent<UIDocument>();
+                document.panelSettings = panelSettings;
+                document.visualTreeAsset = Load<VisualTreeAsset>(MainMenuUxmlPath);
+                menu.AddComponent<NullSpace.UI.MainMenuView>();
+
+                Directory.CreateDirectory(ScenesFolder);
+                if (!EditorSceneManager.SaveScene(scene, MainMenuScenePath))
+                    throw new IOException($"Failed to save scene '{MainMenuScenePath}'.");
+            }
+            finally
+            {
+                if (additive)
+                {
+                    SceneManager.SetActiveScene(previous);
+                    EditorSceneManager.CloseScene(scene, removeScene: true);
+                }
+            }
+            return MainMenuScenePath;
+        }
+
         /// <summary>Scene paths <see cref="GenerateAll"/> would write, one per level JSON.</summary>
         public static IEnumerable<string> ExpectedScenePaths() =>
-            Directory.GetFiles(LevelsFolder, "*.json").OrderBy(p => p)
-                .Select(p => $"{ScenesFolder}/{LevelLayout.FromJson(File.ReadAllText(p)).levelId}.unity");
+            new[] { MainMenuScenePath }.Concat(Directory.GetFiles(LevelsFolder, "*.json").OrderBy(p => p)
+                .Select(p => $"{ScenesFolder}/{LevelLayout.FromJson(File.ReadAllText(p)).levelId}.unity"));
 
         static string GenerateScene(string jsonPath, LevelGameplayBuilder.SharedAssets shared, Func<string, ILevelStyle> styleFor)
         {

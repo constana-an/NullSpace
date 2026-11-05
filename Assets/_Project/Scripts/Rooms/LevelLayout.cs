@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NullSpace.Core;
 using NullSpace.Spatial;
 using UnityEngine;
 
@@ -21,6 +22,13 @@ namespace NullSpace.Rooms
         public GoalLayout goal = new GoalLayout();
         /// <summary>Flat greybox signs (environment cues, GDD 4.2).</summary>
         public List<SignLayout> signs = new List<SignLayout>();
+        /// <summary>
+        /// SYS-02: which verbs this level allows. Missing = all enabled (existing levels unchanged). Disabled verbs
+        /// show a lock icon when pressed.
+        /// </summary>
+        public LevelAbilities abilities = new LevelAbilities();
+        /// <summary>SYS-02 first-time HUD hints. Empty / missing = <see cref="LevelHint.Defaults"/>.</summary>
+        public List<LevelHint> hints = new List<LevelHint>();
 
         public bool HasGoal => goal != null && !string.IsNullOrEmpty(goal.roomId);
 
@@ -91,6 +99,16 @@ namespace NullSpace.Rooms
             foreach (SignLayout sign in signs)
                 if (string.IsNullOrEmpty(sign.text))
                     throw new FormatException("Sign is missing 'text'.");
+
+            abilities ??= new LevelAbilities();
+            hints ??= new List<LevelHint>();
+            foreach (LevelHint hint in hints)
+            {
+                _ = hint.Trigger; // throws on unknown values
+                if (hint.Verb == HintVerb.Rotate && !abilities.rotate || hint.Verb == HintVerb.Scan && !abilities.scan
+                    || hint.Verb == HintVerb.Connect && !abilities.connect)
+                    throw new FormatException($"Level '{levelId}' hints {hint.show}, which its abilities disable.");
+            }
         }
     }
 

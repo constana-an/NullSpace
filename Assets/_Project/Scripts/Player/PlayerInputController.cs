@@ -47,6 +47,14 @@ namespace NullSpace.Player
         /// <summary>Scan (Tab) pressed: the scanner view toggles itself.</summary>
         public event System.Action ScanToggled;
 
+        /// <summary>A verb this level disables (SYS-02 <c>abilities</c>) was pressed: the HUD shows a lock icon.</summary>
+        public event System.Action<PlayerVerb> VerbLocked;
+
+        /// <summary>The scene's level settings (abilities); null in scenes without one = everything allowed.</summary>
+        public LevelInfo Level { get => m_Level; set => m_Level = value; }
+
+        LevelInfo m_Level;
+
         /// <summary>When false the mouse is free (Esc); click in the game view to capture it again.</summary>
         public bool LookCaptured { get; private set; }
 
@@ -144,6 +152,15 @@ namespace NullSpace.Player
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
             if (puzzle != null) puzzle.StateChanged += OnPuzzleStateChanged;
+            if (m_Level == null) m_Level = LevelInfo.Find();
+        }
+
+        bool Allowed(PlayerVerb verb) => LevelInfo.IsAllowed(m_Level, verb);
+
+        void RaiseLocked(PlayerVerb verb)
+        {
+            Debug.Log($"[Playtest] locked verb={verb}");
+            VerbLocked?.Invoke(verb);
         }
 
         void OnDestroy()
@@ -234,10 +251,18 @@ namespace NullSpace.Player
             }
             if (idle && m_Interact.WasPressedThisFrame()) interaction.TryInteract();
 
-            if (m_Scan.WasPressedThisFrame()) ScanToggled?.Invoke();
+            if (m_Scan.WasPressedThisFrame())
+            {
+                if (Allowed(PlayerVerb.Scan)) ScanToggled?.Invoke();
+                else RaiseLocked(PlayerVerb.Scan);
+            }
 
-            if (idle && rotation != null && m_RotateMode.WasPressedThisFrame()) rotation.ToggleMode();
-            else if (idle && connect != null && m_ConnectMode.WasPressedThisFrame()) connect.Enter();
+            bool rotatePressed = idle && m_RotateMode.WasPressedThisFrame();
+            bool connectPressed = idle && m_ConnectMode.WasPressedThisFrame();
+            if (rotatePressed && !Allowed(PlayerVerb.Rotate)) RaiseLocked(PlayerVerb.Rotate);
+            else if (rotatePressed && rotation != null) rotation.ToggleMode();
+            else if (connectPressed && !Allowed(PlayerVerb.Connect)) RaiseLocked(PlayerVerb.Connect);
+            else if (connectPressed && connect != null) connect.Enter();
             else if (previewing) UpdateRotatePreview(move.x);
             else if (connecting && connectMode == connect.Mode) UpdateConnect(move.x);
             m_LastStrafe = move.x;

@@ -1,0 +1,53 @@
+{
+  "levelId": "Level_01_Entry",
+  "playerSpawn": { "position": { "x": -2.5, "y": 0.0, "z": -8.0 }, "yawDegrees": 0.0 },
+  "abilities": { "scan": true, "rotate": false, "connect": false },
+  "hints": [
+    { "on": "LevelStart", "show": "Move" },
+    { "on": "FirstTraversal", "show": "Scan" }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": { "x": -2.5, "y": 0.0, "z": 0.0 },
+      "size": { "x": 4.0, "y": 4.0, "z": 20.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_A_01", "wall": "North", "offset": 0.0, "kind": "Fixed" },
+        { "socketId": "Socket_A_02", "wall": "South", "offset": 0.0, "kind": "Fixed" }
+      ],
+      "windows": [
+        { "wall": "East", "offset": -8.0, "elevation": 0.8, "width": 3.0, "height": 2.0 },
+        { "wall": "East", "offset": -3.0, "elevation": 0.8, "width": 3.0, "height": 2.0 },
+        { "wall": "East", "offset": 2.0, "elevation": 0.8, "width": 3.0, "height": 2.0 },
+        { "wall": "East", "offset": 7.0, "elevation": 0.8, "width": 3.0, "height": 2.0 }
+      ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": { "x": 2.5, "y": 0.0, "z": 0.0 },
+      "size": { "x": 4.0, "y": 4.0, "z": 20.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_B_01", "wall": "South", "offset": 0.0, "kind": "Fixed" }
+      ],
+      "windows": [
+        { "wall": "West", "offset": -8.0, "elevation": 0.8, "width": 3.0, "height": 2.0 },
+        { "wall": "West", "offset": -3.0, "elevation": 0.8, "width": 3.0, "height": 2.0 },
+        { "wall": "West", "offset": 2.0, "elevation": 0.8, "width": 3.0, "height": 2.0 },
+        { "wall": "West", "offset": 7.0, "elevation": 0.8, "width": 3.0, "height": 2.0 }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_A_01", "b": "Socket_B_01" }
+  ],
+  "goal": { "id": "Goal", "roomId": "Room_B", "center": { "x": 0.0, "y": 0.0, "z": 7.5 }, "size": { "x": 2.0, "y": 2.0, "z": 2.0 } },
+  "signs": [
+    { "text": "A", "position": { "x": -2.5, "y": 3.15, "z": -9.97 }, "yawDegrees": 180.0, "letterHeight": 0.6 },
+    { "text": "B", "position": { "x": 2.5, "y": 3.15, "z": -9.97 }, "yawDegrees": 180.0, "letterHeight": 0.6 }
+  ],
+  "interactables": []
+}
