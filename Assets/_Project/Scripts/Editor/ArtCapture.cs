@@ -64,7 +64,7 @@ namespace NullSpace.EditorTools
                 if (args.Contains("-captureVariants"))
                 {
                     var settings = AssetDatabase.LoadAssetAtPath<LevelStyleSettings>(ArtLevelStyle.SettingsPath);
-                    foreach (float width in new[] { 1.5f, 2.0f })
+                    foreach (float width in new[] { 2.0f, 2.5f })
                     foreach (float violet in new[] { 0f, 1f })
                     {
                         string tag = $"w{width:0.0}_{(violet > 0f ? "violet" : "navy")}";
@@ -83,7 +83,7 @@ namespace NullSpace.EditorTools
                     profile.TryGet(out NullSpaceOutline outline);
                     Color old = outline.color.value;
                     float oldWidth = outline.width.value;
-                    foreach (float w in new[] { 1.5f, 1.75f, 2.0f })
+                    foreach (float w in new[] { 1.5f, 2.0f, 2.5f })
                     {
                         outline.color.Override(Color.magenta);
                         outline.width.Override(w);
@@ -135,6 +135,11 @@ namespace NullSpace.EditorTools
             {
                 var cam = go.AddComponent<Camera>();
                 cam.CopyFrom(player);
+                if (Environment.GetCommandLineArgs().Contains("-captureSolidBg"))
+                {
+                    cam.clearFlags = CameraClearFlags.SolidColor;
+                    cam.backgroundColor = Color.green; // diagnostics: shows cracks to the background
+                }
                 var data = go.AddComponent<UniversalAdditionalCameraData>();
                 data.renderPostProcessing = true;
                 data.antialiasing = AntialiasingMode.None;

@@ -64,7 +64,7 @@ namespace NullSpace.Rendering
         public float skylightIntensity = 14f;
 
         [Header("Outline (NullSpaceOutline volume)")]
-        [Range(0.5f, 4f)] public float outlineWidth = 1.75f;
+        [Range(0.5f, 4f)] public float outlineWidth = 2f;
         [Range(0.005f, 0.5f)] public float outlineDepthThreshold = 0.06f;
         [Range(10f, 89f)] public float outlineNormalThreshold = 55f;
         public float outlineFadeStart = 12f;

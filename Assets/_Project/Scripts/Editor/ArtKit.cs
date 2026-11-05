@@ -17,7 +17,7 @@ namespace NullSpace.EditorTools
     {
         public const string ModelsFolder = "Assets/_Project/Art/Models";
         public const float PanelGrid = 2f;
-        public const float PanelDepth = 0.05f;
+        public const float PanelDepth = 0.007f;
 
         public sealed class Module
         {

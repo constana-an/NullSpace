@@ -167,8 +167,14 @@ Shader "NullSpace/SHD_Stylized_Flat"
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                float3 n = normalize(input.normalWS);
                 float3 positionWS = input.positionWS;
+                // Light every facet with its part's dominant object-space axis, so bevels and seams share the band of
+                // the plane they belong to (planar, graphic-novel lighting) and are then darkened a step below it.
+                float3 no = normalize(input.normalOS);
+                float3 ao = abs(no);
+                float3 snapped = ao.x >= ao.y && ao.x >= ao.z ? float3(sign(no.x), 0, 0)
+                               : ao.y >= ao.z ? float3(0, sign(no.y), 0) : float3(0, 0, sign(no.z));
+                float3 n = normalize(TransformObjectToWorldNormal(snapped));
 
                 // Hemispheric ambient energy: up-facing surfaces catch more bounce than walls, ceilings none.
                 half ambient = n.y >= 0 ? lerp(_AmbientSide, _AmbientUp, n.y) : lerp(_AmbientSide, _AmbientDown, -n.y);
@@ -215,8 +221,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
 
                 // Bevel facets (normals off the part's own axes, e.g. the 2 cm panel seams) read a step darker. Object
                 // space, so a room shell caught mid-rotation does not darken as a whole.
-                float3 no = abs(normalize(input.normalOS));
-                half offAxis = saturate((1.0 - max(no.x, max(no.y, no.z))) / 0.25);
+                half offAxis = saturate((1.0 - max(ao.x, max(ao.y, ao.z))) / 0.25);
                 color = MixPerceptual(color, _ShadeTarget.rgb, offAxis * _FacetDarken);
 
                 float noise = ValueNoise(positionWS * _TintScale) * 2.0 - 1.0;

@@ -27,8 +27,9 @@ if "--" in sys.argv:
     if "--out" in extra:
         OUT = os.path.abspath(extra[extra.index("--out") + 1])
 
-SEAM_BEVEL = 0.01      # each panel edge: 1 cm 45° chamfer -> a 2 cm groove between two panels (C-10)
-PANEL_DEPTH = 0.05
+SEAM_BEVEL = 0.01      # each panel edge: 1 cm wide chamfer -> a 2 cm groove between two panels (C-10)
+SEAM_DEPTH = 0.007     # 35° off the face (not 45°: the facet must snap to the face's axis in SHD_Stylized_Flat)
+PANEL_DEPTH = SEAM_DEPTH  # the chamfer is the whole panel: the backing slab closes the groove bottoms
 FRAME_INNER_BEVEL = 0.035
 FRAME_EDGE_BEVEL = 0.01
 
@@ -148,24 +149,20 @@ def export(obj):
 # --------------------------------------------------------------------------------------------- modules
 
 def panel(w, h):
-    """Wall / floor / ceiling panel: front face at z = 0 with a SEAM_BEVEL chamfer on all four edges, body PANEL_DEPTH
-    deep behind it. No back face (always against the backing slab)."""
+    """Wall / floor / ceiling panel: front face at z = 0 with a SEAM_BEVEL × SEAM_DEPTH chamfer on all four edges, down to
+    z = -PANEL_DEPTH. No sides, no back: ArtKit closes it with the part's backing slab."""
     c = SEAM_BEVEL
-    d = PANEL_DEPTH
+    d = SEAM_DEPTH
     x0, x1, y0, y1 = -w / 2, w / 2, -h / 2, h / 2
     m = MeshData()
     # front
     m.quad((x0 + c, y0 + c, 0), (x1 - c, y0 + c, 0), (x1 - c, y1 - c, 0), (x0 + c, y1 - c, 0))
     # chamfers
-    m.quad((x0, y0, -c), (x1, y0, -c), (x1 - c, y0 + c, 0), (x0 + c, y0 + c, 0))      # bottom
-    m.quad((x0 + c, y1 - c, 0), (x1 - c, y1 - c, 0), (x1, y1, -c), (x0, y1, -c))      # top
-    m.quad((x0, y0, -c), (x0 + c, y0 + c, 0), (x0 + c, y1 - c, 0), (x0, y1, -c))      # left
-    m.quad((x1 - c, y0 + c, 0), (x1, y0, -c), (x1, y1, -c), (x1 - c, y1 - c, 0))      # right
-    # sides
-    m.quad((x0, y0, -d), (x1, y0, -d), (x1, y0, -c), (x0, y0, -c))
-    m.quad((x0, y1, -c), (x1, y1, -c), (x1, y1, -d), (x0, y1, -d))
-    m.quad((x0, y0, -d), (x0, y0, -c), (x0, y1, -c), (x0, y1, -d))
-    m.quad((x1, y0, -c), (x1, y0, -d), (x1, y1, -d), (x1, y1, -c))
+    m.quad((x0, y0, -d), (x1, y0, -d), (x1 - c, y0 + c, 0), (x0 + c, y0 + c, 0))      # bottom
+    m.quad((x0 + c, y1 - c, 0), (x1 - c, y1 - c, 0), (x1, y1, -d), (x0, y1, -d))      # top
+    m.quad((x0, y0, -d), (x0 + c, y0 + c, 0), (x0 + c, y1 - c, 0), (x0, y1, -d))      # left
+    m.quad((x1 - c, y0 + c, 0), (x1, y0, -d), (x1, y1, -d), (x1 - c, y1 - c, 0))      # right
+    # No side faces: between two panels they would coincide and z-fight along every groove bottom.
     return m
 
 

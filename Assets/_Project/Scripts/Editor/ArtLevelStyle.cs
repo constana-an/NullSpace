@@ -88,8 +88,9 @@ namespace NullSpace.EditorTools
             sun.shadowStrength = 1f;
             var sunData = sun.GetUniversalAdditionalLightData();
             sunData.usePipelineSettings = false;
-            sun.shadowBias = 0.05f;
-            sun.shadowNormalBias = 0.2f;
+            // Small biases: walls are 25 cm thick and meet at butt joints, large normal bias leaks light along corners.
+            sun.shadowBias = 0.02f;
+            sun.shadowNormalBias = 0.05f;
 
             Material sky = GetOrCreateMaterial(MaterialPrefix + "Sky", SkyShader);
             sky.SetVector("_SunDirection", TowardSun(s));
@@ -162,8 +163,8 @@ namespace NullSpace.EditorTools
                 light.shadowStrength = 1f;
                 var data = light.GetUniversalAdditionalLightData();
                 data.usePipelineSettings = false;
-                light.shadowBias = 0.03f;
-                light.shadowNormalBias = 0.2f;
+                light.shadowBias = 0.02f;
+                light.shadowNormalBias = 0.05f;
                 light.shadowNearPlane = 0.2f;
             }
         }
@@ -332,7 +333,7 @@ namespace NullSpace.EditorTools
                 Floor = Flat("Floor_Salmon", NullSpacePalette.Salmon, s, shade: s.floorShadowAmount),
                 Wall = Flat("Wall_Ivory", ivory, s),
                 Ceiling = Flat("Ceiling_Ivory", Color.Lerp(ivory, navy, s.ceilingDarken), s),
-                Exterior = Flat("Exterior_Peach", Color.Lerp(NullSpacePalette.Peach, ivory, 0.45f), s, ambient: s.exteriorAmbient),
+                Exterior = Flat("Exterior_Peach", Color.Lerp(NullSpacePalette.Peach, ivory, 0.6f), s, ambient: s.exteriorAmbient),
                 FrameRed = Flat("Frame_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount),
                 FrameNavy = Flat("Frame_Navy", navy, s, highlight: 0.12f),
                 Membrane = Flat("Membrane_Sealed", NullSpacePalette.Membrane, s),
