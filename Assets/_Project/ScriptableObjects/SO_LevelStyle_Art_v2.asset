@@ -30,7 +30,7 @@ MonoBehaviour:
   fillStrength: 0.5
   fillUp: 0
   sunElevation: 58
-  sunAzimuthFromEast: 38
+  sunAzimuthFromEast: 60
   sunIntensity: 5
   warmMid: 0.2
   warmHigh: 0.12

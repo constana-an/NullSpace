@@ -139,7 +139,11 @@ namespace NullSpace.EditorTools
             ctx.Graph.MembraneSealed = m_Mats.Membrane;
             ctx.Graph.MembraneOpen = m_Mats.MembraneOpen;
 
-            if (s.vista) ArtVista.Build(ctx.Level, m_Mats);
+            if (s.vista)
+            {
+                GameObject vista = ArtVista.Build(ctx.Level, m_Mats);
+                Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/Vista: {CountTriangles(vista.transform)} triangles");
+            }
 
             var volumeGo = new GameObject(VolumeName);
             var volume = volumeGo.AddComponent<Volume>();
@@ -438,7 +442,7 @@ namespace NullSpace.EditorTools
                 // Socket: origin = sill centre on the wall's centre plane, forward = out of the room.
                 Vector3 inward = -(socket.localRotation * Vector3.forward);
                 Vector3 pos = socket.localPosition + Vector3.up * (door.height + door.frameThickness + 0.45f)
-                              + inward * (room.wallThickness * 0.5f + 0.012f + (m_Architecture != null ? ArtArchitecture.PlateStandOff : 0f));
+                              + inward * (room.wallThickness * 0.5f + 0.012f + (m_Architecture != null && !room.IsRotatable ? ArtArchitecture.PlateStandOff : 0f));
                 float spaceAbove = room.size.y - (door.height + door.frameThickness);
                 if (spaceAbove < 0.75f) pos.y = door.height * 0.5f; // no room above: beside the door instead
                 // Plate +Z = away from the viewer (into the wall): viewer looks along +Z, i.e. outwards.

@@ -49,7 +49,7 @@ namespace NullSpace.EditorTools
         const float SurroundDepth = 0.06f;
         const float SillThickness = 0.05f;
         const float TrimWidth = 0.34f;
-        const float AxisFrameWidth = 0.20f;
+        const float AxisFrameWidth = 0.24f;
         const float FacadeDepth = 0.06f;
 
         /// <summary>How far room-ID plates must stand off the wall to sit on a door surround.</summary>
