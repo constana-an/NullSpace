@@ -1,0 +1,309 @@
+// NULL SPACE stylized flat surface (Sprint 6A, VerticalSlice_v0.2_Plan §4.2, GDD 5.1 / C.5).
+// Lambert from the main light + every additional light (with real-time shadows: rotatable rooms cannot be baked,
+// v1.1 §1.7) plus a small hemispheric "ambient energy", quantised into three bands:
+//   shadow  -> _ShadeColor   (palette colour pulled towards Navy-violet, never towards grey)
+//   mid     -> _BaseColor    (the surface's palette colour)
+//   sunlit  -> _BaseColor pulled towards _HighlightColor (Ivory) by _HighlightAmount
+// Gameplay recolours frames / bands with a MaterialPropertyBlock on _BaseColor; the shadow and highlight colours are
+// derived from it at runtime when _ShadeFromBase > 0, so a flashed frame keeps its banding.
+// A world-space low-frequency value tint (C-10 "slight colour variation", amplitude _TintStrength <= 3 %) breaks up
+// large walls. _EmissionStrength blends towards the flat _BaseColor (membranes, lamps, EXIT glow).
+// SRP Batcher compatible: every material property lives in UnityPerMaterial.
+Shader "NullSpace/SHD_Stylized_Flat"
+{
+    Properties
+    {
+        _BaseColor ("Base (mid band)", Color) = (0.96, 0.94, 0.91, 1)
+        _ShadeColor ("Shadow band", Color) = (0.30, 0.29, 0.40, 1)
+        _HighlightColor ("Sunlit target", Color) = (0.96, 0.94, 0.91, 1)
+        _HighlightAmount ("Sunlit blend", Range(0, 1)) = 0.4
+        _ShadeFromBase ("Derive shadow from base", Range(0, 1)) = 0
+        _ShadeTarget ("Shadow target (Navy-violet)", Color) = (0.125, 0.141, 0.227, 1)
+        _ShadeAmount ("Shadow blend", Range(0, 1)) = 0.62
+        _BandMid ("Shadow/mid threshold", Range(0, 2)) = 0.22
+        _BandHigh ("Mid/sunlit threshold", Range(0, 3)) = 0.85
+        _BandSoftness ("Band edge softness", Range(0.001, 0.2)) = 0.02
+        _AmbientUp ("Ambient energy (up-facing)", Range(0, 1)) = 0.12
+        _AmbientSide ("Ambient energy (walls)", Range(0, 1)) = 0.06
+        _AmbientDown ("Ambient energy (down-facing)", Range(0, 1)) = 0.0
+        _TintStrength ("Low-frequency tint", Range(0, 0.03)) = 0.025
+        _TintScale ("Tint scale (1/m)", Float) = 0.21
+        _EmissionStrength ("Emission (flat base)", Range(0, 1)) = 0
+    }
+
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+        CBUFFER_START(UnityPerMaterial)
+            half4 _BaseColor;
+            half4 _ShadeColor;
+            half4 _HighlightColor;
+            half _HighlightAmount;
+            half _ShadeFromBase;
+            half4 _ShadeTarget;
+            half _ShadeAmount;
+            half _BandMid;
+            half _BandHigh;
+            half _BandSoftness;
+            half _AmbientUp;
+            half _AmbientSide;
+            half _AmbientDown;
+            half _TintStrength;
+            float _TintScale;
+            half _EmissionStrength;
+        CBUFFER_END
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Back
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile _ _LIGHT_LAYERS
+            #pragma multi_compile_instancing
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings Vert(Attributes input)
+            {
+                Varyings o;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
+                o.positionCS = p.positionCS;
+                o.positionWS = p.positionWS;
+                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                return o;
+            }
+
+            // Smooth value noise, ~1 cycle per 1/_TintScale metres.
+            float Hash13(float3 p)
+            {
+                p = frac(p * 0.1031);
+                p += dot(p, p.zyx + 31.32);
+                return frac((p.x + p.y) * p.z);
+            }
+
+            float ValueNoise(float3 p)
+            {
+                float3 i = floor(p);
+                float3 f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float n000 = Hash13(i), n100 = Hash13(i + float3(1, 0, 0));
+                float n010 = Hash13(i + float3(0, 1, 0)), n110 = Hash13(i + float3(1, 1, 0));
+                float n001 = Hash13(i + float3(0, 0, 1)), n101 = Hash13(i + float3(1, 0, 1));
+                float n011 = Hash13(i + float3(0, 1, 1)), n111 = Hash13(i + float3(1, 1, 1));
+                return lerp(lerp(lerp(n000, n100, f.x), lerp(n010, n110, f.x), f.y),
+                            lerp(lerp(n001, n101, f.x), lerp(n011, n111, f.x), f.y), f.z);
+            }
+
+            half LightEnergy(Light light, float3 normalWS)
+            {
+                half ndl = saturate(dot(normalWS, light.direction));
+                half luma = dot(light.color, half3(0.2126h, 0.7152h, 0.0722h));
+                return ndl * light.distanceAttenuation * light.shadowAttenuation * luma;
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                float3 n = normalize(input.normalWS);
+                float3 positionWS = input.positionWS;
+
+                // Hemispheric ambient energy: up-facing surfaces catch more bounce than walls, ceilings none.
+                half ambient = n.y >= 0 ? lerp(_AmbientSide, _AmbientUp, n.y) : lerp(_AmbientSide, _AmbientDown, -n.y);
+
+                float4 shadowCoord = TransformWorldToShadowCoord(positionWS);
+                Light mainLight = GetMainLight(shadowCoord);
+                half energy = ambient + LightEnergy(mainLight, n);
+
+                #if defined(_ADDITIONAL_LIGHTS)
+                InputData inputData = (InputData)0;
+                inputData.positionWS = positionWS;
+                inputData.normalWS = n;
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                half4 shadowMask = half4(1, 1, 1, 1);
+                #if USE_CLUSTER_LIGHT_LOOP
+                UNITY_LOOP for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
+                {
+                    Light l = GetAdditionalLight(lightIndex, positionWS, shadowMask);
+                    energy += LightEnergy(l, n);
+                }
+                #endif
+                uint pixelLightCount = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(pixelLightCount)
+                    Light l = GetAdditionalLight(lightIndex, positionWS, shadowMask);
+                    energy += LightEnergy(l, n);
+                LIGHT_LOOP_END
+                #endif
+
+                half3 baseColor = _BaseColor.rgb;
+                half3 shade = lerp(_ShadeColor.rgb, lerp(baseColor, _ShadeTarget.rgb, _ShadeAmount), _ShadeFromBase);
+                half3 sunlit = lerp(baseColor, _HighlightColor.rgb, _HighlightAmount);
+
+                half s = _BandSoftness;
+                half toMid = smoothstep(_BandMid - s, _BandMid + s, energy);
+                half toHigh = smoothstep(_BandHigh - s, _BandHigh + s, energy);
+                half3 color = lerp(lerp(shade, baseColor, toMid), sunlit, toHigh);
+
+                float noise = ValueNoise(positionWS * _TintScale) * 2.0 - 1.0;
+                color *= 1.0 + noise * _TintStrength;
+
+                color = lerp(color, baseColor, _EmissionStrength);
+                return half4(color, 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex ShadowVert
+            #pragma fragment ShadowFrag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 _LightDirection;
+            float3 _LightPosition;
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            float4 ShadowVert(Attributes input) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+                #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                float3 lightDirectionWS = normalize(_LightPosition - positionWS);
+                #else
+                float3 lightDirectionWS = _LightDirection;
+                #endif
+                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS));
+                positionCS = ApplyShadowClamping(positionCS);
+                return positionCS;
+            }
+
+            half4 ShadowFrag() : SV_Target { return 0; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex DepthVert
+            #pragma fragment DepthFrag
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            float4 DepthVert(Attributes input) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                return TransformObjectToHClip(input.positionOS.xyz);
+            }
+
+            half DepthFrag() : SV_Target { return 0; }
+            ENDHLSL
+        }
+
+        // Feeds _CameraNormalsTexture for the outline (normal edges).
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex NormalsVert
+            #pragma fragment NormalsFrag
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 normalWS : TEXCOORD0;
+            };
+
+            Varyings NormalsVert(Attributes input)
+            {
+                Varyings o;
+                UNITY_SETUP_INSTANCE_ID(input);
+                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                return o;
+            }
+
+            half4 NormalsFrag(Varyings input) : SV_Target
+            {
+                return half4(NormalizeNormalPerPixel(input.normalWS), 0.0);
+            }
+            ENDHLSL
+        }
+    }
+}
