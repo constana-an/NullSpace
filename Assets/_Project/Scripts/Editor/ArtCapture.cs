@@ -15,10 +15,11 @@ namespace NullSpace.EditorTools
 {
     /// <summary>
     /// Fixed-camera screenshots for the art acceptance (VerticalSlice_v0.2_Plan §4.3 S1–S4, ArtBible_v0.2): the five
-    /// shots of S1 rendered off-screen at 1920 × 1080 from the generated Prototype_01 (no HUD), plus the
-    /// outline-width × shadow-colour variants and a short pan / rotation frame sequence for the flicker check.
-    /// CLI: -executeMethod NullSpace.EditorTools.ArtCapture.CaptureBatch -captureOut &lt;dir&gt; [-captureVariants]
-    ///      [-captureSequence] [-captureNoGenerate]
+    /// shots of S1 rendered off-screen at 1920 × 1080 from the generated Prototype_01 (no HUD), the fixed cameras in
+    /// levels 01–03 (<see cref="LevelShots"/>, S6D), plus the outline-width × shadow-colour variants and a short
+    /// pan / rotation frame sequence for the flicker check.
+    /// CLI: -executeMethod NullSpace.EditorTools.ArtCapture.CaptureBatch -captureOut &lt;dir&gt; [-captureSet proto|levels|all]
+    ///      [-captureVariants] [-captureSequence] [-captureLineProbe] [-captureNoGenerate]
     /// Shots only move a camera and (for the mid-rotation shot) the shell transform in the opened scene; nothing is saved.
     /// </summary>
     public static class ArtCapture
@@ -29,12 +30,16 @@ namespace NullSpace.EditorTools
         public struct Shot
         {
             public string Name;
+            /// <summary>Level id of the scene the shot is taken in (default Prototype_01).</summary>
+            public string Level;
             public Vector3 Eye;
             public float Yaw, Pitch; // pitch > 0 looks up
-            /// <summary>Degrees to turn Room_B about its axis for the shot (mid-rotation).</summary>
+            /// <summary>Degrees to turn <see cref="Room"/> (default Room_B) about its axis for the shot (mid-rotation).</summary>
             public float RoomBAngle;
+            public string Room;
         }
 
+        /// <summary>The five S1 shots in Prototype_01 (plan §4.3).</summary>
         public static readonly Shot[] Shots =
         {
             new Shot { Name = "1_A_spawn", Eye = new Vector3(-0.4f, 1.65f, -4.5f), Yaw = 8f, Pitch = 4f },
@@ -43,6 +48,27 @@ namespace NullSpace.EditorTools
             new Shot { Name = "4_B_mid_rotation", Eye = new Vector3(-1.2f, 1.65f, 17.6f), Yaw = 15f, Pitch = 12f, RoomBAngle = 45f },
             new Shot { Name = "5_C_exit", Eye = new Vector3(12.2f, 1.65f, 1.6f), Yaw = -100f, Pitch = -20f },
         };
+
+        /// <summary>Fixed cameras in the demo levels 01–03 (S6D: the style passes must hold there too).</summary>
+        public static readonly Shot[] LevelShots =
+        {
+            new Shot { Name = "L01_1_A_spawn", Level = "Level_01_Entry", Eye = new Vector3(-3.7f, 1.65f, -9.3f), Yaw = 14f, Pitch = 3f },
+            new Shot { Name = "L01_2_A_window_to_B", Level = "Level_01_Entry", Eye = new Vector3(-3.9f, 1.65f, -5.0f), Yaw = 36f, Pitch = 5f },
+            new Shot { Name = "L01_3_B_exit", Level = "Level_01_Entry", Eye = new Vector3(3.7f, 1.65f, -1.0f), Yaw = -8f, Pitch = -6f },
+            new Shot { Name = "L02_1_A_spawn", Level = "Level_02_Rotation", Eye = new Vector3(-2.3f, 1.65f, -3.4f), Yaw = 22f, Pitch = 6f },
+            new Shot { Name = "L02_2_R_ceiling_door", Level = "Level_02_Rotation", Eye = new Vector3(0.8f, 1.65f, 13.2f), Yaw = 5f, Pitch = 45f },
+            new Shot { Name = "L02_3_R_mid_rotation", Level = "Level_02_Rotation", Eye = new Vector3(-1.2f, 1.65f, 13.6f), Yaw = 15f, Pitch = 12f, RoomBAngle = 45f, Room = "Room_R" },
+            new Shot { Name = "L02_4_X_exit", Level = "Level_02_Rotation", Eye = new Vector3(11.0f, 1.65f, 12.9f), Yaw = 38f, Pitch = -14f },
+            new Shot { Name = "L03_1_H_window_to_L", Level = "Level_03_Connection", Eye = new Vector3(-3.3f, 1.65f, -3.2f), Yaw = 62f, Pitch = 4f },
+            new Shot { Name = "L03_2_L_window_to_X", Level = "Level_03_Connection", Eye = new Vector3(6.4f, 1.65f, -2.3f), Yaw = 14f, Pitch = 4f },
+            new Shot { Name = "L03_3_X_exit", Level = "Level_03_Connection", Eye = new Vector3(9.8f, 1.65f, 15.0f), Yaw = 200f, Pitch = -16f },
+            // Exterior vista (S6D ②): a diagonal view out of a window past the neighbouring room, and one up through a skylight.
+            new Shot { Name = "L03_4_L_window_vista", Level = "Level_03_Connection", Eye = new Vector3(7.0f, 1.65f, 1.8f), Yaw = 50f, Pitch = 8f },
+            new Shot { Name = "P6_A_skylight_vista", Eye = new Vector3(0.6f, 1.65f, -5.0f), Yaw = 15f, Pitch = 36f },
+        };
+
+        public static string ScenePathOf(string level) =>
+            $"Assets/_Project/Scenes/{(string.IsNullOrEmpty(level) ? "Prototype_01" : level)}.unity";
 
         public static void CaptureBatch()
         {
@@ -57,9 +83,17 @@ namespace NullSpace.EditorTools
                 string folder = Arg("-captureOut", "Screenshots/art");
                 if (!args.Contains("-captureNoGenerate")) LevelSceneGenerator.GenerateAll();
                 Directory.CreateDirectory(folder);
+                // -captureSet proto (default: the five S1 shots) | levels (01–03) | all
+                string set = Arg("-captureSet", "proto");
+                var shots = new List<Shot>();
+                if (set != "levels") shots.AddRange(Shots);
+                if (set == "levels" || set == "all") shots.AddRange(LevelShots);
+                foreach (var group in shots.GroupBy(sh => ScenePathOf(sh.Level)))
+                {
+                    EditorSceneManager.OpenScene(group.Key, OpenSceneMode.Single);
+                    foreach (Shot shot in group) Render(shot, Path.Combine(folder, shot.Name + ".png"));
+                }
                 EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-
-                foreach (Shot shot in Shots) Render(shot, Path.Combine(folder, shot.Name + ".png"));
 
                 if (args.Contains("-captureVariants"))
                 {
@@ -83,12 +117,16 @@ namespace NullSpace.EditorTools
                     profile.TryGet(out NullSpaceOutline outline);
                     Color old = outline.color.value;
                     float oldWidth = outline.width.value;
-                    foreach (float w in new[] { 1.5f, 2.0f, 2.5f })
+                    foreach (var group in shots.GroupBy(sh => ScenePathOf(sh.Level)))
                     {
-                        outline.color.Override(Color.magenta);
-                        outline.width.Override(w);
-                        foreach (Shot shot in Shots)
-                            Render(shot, Path.Combine(folder, $"lineprobe_w{w:0.00}_{shot.Name}.png"));
+                        EditorSceneManager.OpenScene(group.Key, OpenSceneMode.Single);
+                        foreach (float w in new[] { 1.5f, 2.0f, 2.5f })
+                        {
+                            outline.color.Override(Color.magenta);
+                            outline.width.Override(w);
+                            foreach (Shot shot in group)
+                                Render(shot, Path.Combine(folder, $"lineprobe_w{w:0.00}_{shot.Name}.png"));
+                        }
                     }
                     outline.color.Override(old);
                     outline.width.Override(oldWidth);
@@ -125,7 +163,8 @@ namespace NullSpace.EditorTools
         public static void Render(Shot shot, string path, int width = Width, int height = Height)
         {
             Camera player = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name == "PlayerCamera");
-            RoomShell roomB = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None).FirstOrDefault(r => r.RoomId == "Room_B");
+            string roomId = string.IsNullOrEmpty(shot.Room) ? "Room_B" : shot.Room;
+            RoomShell roomB = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None).FirstOrDefault(r => r.RoomId == roomId);
             Pose bPose = roomB != null ? new Pose(roomB.transform.position, roomB.transform.rotation) : default;
             if (roomB != null && shot.RoomBAngle != 0f)
                 roomB.transform.RotateAround(roomB.PivotWorld, roomB.AxisWorld, shot.RoomBAngle);

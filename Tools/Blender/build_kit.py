@@ -404,6 +404,66 @@ def glyph(ch):
 GLYPH_NAMES = {"-": "Dash", ">": "Greater", "<": "Less"}
 
 
+# --------------------------------------------------------------------------------------------- architecture (Art_v2)
+#
+# Relief modules for the presentation layer (ArtBible_v0.2 §10, S6D). All run along Y (length, stretched by ArtKit) and
+# have their back on z = 0 (against the wall / ceiling; ArtKit places them by that origin) with the relief towards +z.
+# Profiles are convex (so the end caps triangulate cleanly); stepped pieces are a stack of convex layers. Nothing stands
+# more than 0.10 m proud (plan §0 S6D: no collision needed for a 0.35 m capsule).
+
+def layered(layers, y0=-0.5, y1=0.5):
+    """layers: list of (x0, x1, z0, z1, chamfers(+x+z, -x+z, -x-z, +x-z)) convex profiles, each extruded along Y with caps."""
+    m = MeshData()
+    for x0, x1, z0, z1, ch in layers:
+        m.extrude_profile(chamfered_rect(x0, x1, z0, z1, ch), y0, y1)
+    return m
+
+
+def arch_pilaster():
+    """Pilaster shaft: 0.36 wide (x), 0.08 proud (z), front edges chamfered 2 cm (the facets read as two dark lines)."""
+    return layered([(-0.18, 0.18, 0.0, 0.08, (0.02, 0.02, 0.0, 0.0))])
+
+
+def arch_pilaster_base():
+    """Plinth block under a pilaster: 0.44 wide, 0.095 proud, 0.3 tall (y), top front edge chamfered."""
+    return layered([(-0.22, 0.22, 0.0, 0.095, (0.015, 0.015, 0.0, 0.0))], -0.15, 0.15)
+
+
+def arch_cornice():
+    """Stepped crown at the wall / ceiling joint. x = up (0.30 tall, centred), z = proud: 3 / 6 / 9 cm steps, each step's
+    lower front edge chamfered, so the crown reads as three lines under the outline."""
+    return layered([
+        (-0.15, 0.15, 0.0, 0.03, (0.0, 0.008, 0.0, 0.0)),
+        (-0.02, 0.15, 0.0, 0.06, (0.0, 0.012, 0.0, 0.0)),
+        (0.07, 0.15, 0.0, 0.09, (0.0, 0.015, 0.0, 0.0)),
+    ])
+
+
+def arch_belt():
+    """Belt course / dado rail: 0.12 tall (x = up), 0.045 proud, chamfered top and bottom front edges."""
+    return layered([(-0.06, 0.06, 0.0, 0.045, (0.02, 0.01, 0.0, 0.0))])
+
+
+def arch_beam():
+    """Ceiling beam: 0.22 wide (x), 0.10 deep below the ceiling (z), bottom edges chamfered."""
+    return layered([(-0.11, 0.11, 0.0, 0.10, (0.015, 0.015, 0.0, 0.0))])
+
+
+def arch_architrave():
+    """Door / window surround bar: 0.12 across (x, opening side +x), 0.06 proud; big chamfer on the opening side."""
+    return layered([(-0.06, 0.06, 0.0, 0.06, (0.025, 0.01, 0.0, 0.0))])
+
+
+def arch_sill():
+    """Window ledge: 0.05 thick (x = up), 0.09 proud, chamfered top front edge."""
+    return layered([(-0.025, 0.025, 0.0, 0.09, (0.012, 0.006, 0.0, 0.0))])
+
+
+def arch_trim():
+    """Flush edge trim for rotatable rooms: 0.16 wide, 0.02 proud (<= 0.03, every face can become the floor)."""
+    return layered([(-0.08, 0.08, 0.0, 0.02, (0.006, 0.006, 0.0, 0.0))])
+
+
 # --------------------------------------------------------------------------------------------- main
 
 def main():
@@ -428,6 +488,14 @@ def main():
         ("SM_Lamp", lamp(), 2),
         ("SM_ExitPlinth", exit_plinth(), 2),
         ("SM_SignPlate", sign_plate(), 1),
+        ("SM_Arch_Pilaster", arch_pilaster(), 1),
+        ("SM_Arch_PilasterBase", arch_pilaster_base(), 1),
+        ("SM_Arch_Cornice", arch_cornice(), 1),
+        ("SM_Arch_Belt", arch_belt(), 1),
+        ("SM_Arch_Beam", arch_beam(), 1),
+        ("SM_Arch_Architrave", arch_architrave(), 1),
+        ("SM_Arch_Sill", arch_sill(), 1),
+        ("SM_Arch_Trim", arch_trim(), 1),
     ]
     for ch in GLYPHS:
         modules.append((f"SM_Glyph_{GLYPH_NAMES.get(ch, ch)}", glyph(ch), 1))

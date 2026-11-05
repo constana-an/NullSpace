@@ -1,9 +1,9 @@
 {
   "defaultStyle": "Greybox",
   "levels": [
-    { "levelId": "Prototype_01", "style": "Art_v1" },
-    { "levelId": "Level_01_Entry", "style": "Art_v1" },
-    { "levelId": "Level_02_Rotation", "style": "Art_v1" },
-    { "levelId": "Level_03_Connection", "style": "Art_v1" }
+    { "levelId": "Prototype_01", "style": "Art_v2" },
+    { "levelId": "Level_01_Entry", "style": "Art_v2" },
+    { "levelId": "Level_02_Rotation", "style": "Art_v2" },
+    { "levelId": "Level_03_Connection", "style": "Art_v2" }
   ]
 }

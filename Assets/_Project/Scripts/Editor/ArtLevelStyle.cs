@@ -20,7 +20,9 @@ namespace NullSpace.EditorTools
     public sealed class ArtLevelStyle : ILevelStyle
     {
         public const string StyleName = "Art_v1";
+        public const string StyleNameV2 = "Art_v2";
         public const string SettingsPath = "Assets/_Project/ScriptableObjects/SO_LevelStyle_Art_v1.asset";
+        public const string SettingsPathV2 = "Assets/_Project/ScriptableObjects/SO_LevelStyle_Art_v2.asset";
         public const string VolumeProfilePath = "Assets/Settings/ArtVolume_Profile.asset";
         public const string RendererPath = "Assets/Settings/PC_Renderer.asset";
         public const string FlatShader = "NullSpace/SHD_Stylized_Flat";
@@ -33,17 +35,28 @@ namespace NullSpace.EditorTools
         readonly ArtMaterials m_Mats;
         readonly ArtPartRenderer m_Renderer;
         readonly LevelStyleSettings m_Settings;
+        readonly string m_Name;
+        readonly ArtArchitecture m_Architecture;
 
-        public ArtLevelStyle()
+        /// <summary>
+        /// Art_v1 (S6A, approved) or Art_v2 (S6D): the same pipeline; v2 switches on the architecture, the vista, the
+        /// large skylights and the value rebalance through its own settings asset. Both write the same MAT_Art_* materials
+        /// and volume profile, so one generation run uses one of them (<see cref="LevelPresentationBuilder"/> checks).
+        /// </summary>
+        public ArtLevelStyle(bool v2 = false)
         {
-            m_Settings = LoadOrCreateSettings();
+            m_Name = v2 ? StyleNameV2 : StyleName;
+            m_Settings = LoadOrCreateSettings(v2 ? SettingsPathV2 : SettingsPath);
             m_Kit.Validate();
             m_Mats = CreateMaterials(m_Settings);
             m_Renderer = new ArtPartRenderer(m_Kit, m_Mats);
+            m_Architecture = m_Settings.architecture ? new ArtArchitecture(m_Kit, m_Mats) : null;
             EnsureOutlineFeature();
         }
 
-        public string Name => StyleName;
+        public LevelStyleSettings Settings => m_Settings;
+
+        public string Name => m_Name;
         public IRoomPartRenderer PartRenderer => m_Renderer;
 
         public static Vector3 TowardSun(LevelStyleSettings s)
@@ -59,14 +72,17 @@ namespace NullSpace.EditorTools
             {
                 Transform root = ctx.Rooms[room.roomId];
                 // Rooms the sun reaches through a skylight get no lamp: the sun shafts are their key light (C-6 / C-14).
-                bool skylit = !room.IsRotatable && HasSkylight(room, ctx);
+                GoalLayout roomGoal = ctx.Goals.FirstOrDefault(g => g.room == room).goal;
+                Rect hole = default;
+                bool skylit = !room.IsRotatable && SkylightRect(room, roomGoal, out hole);
                 if (room.ceiling && !skylit) AddRoomLight(root, room, s, SunEntersThroughWindows(room, s) ? s.sunRoomLampFactor : 1f);
                 if (s.windowShafts) AddWindowShafts(root, room, s);
                 if (!room.IsRotatable)
                 {
-                    AddSkylight(root, room, ctx.Goals.FirstOrDefault(g => g.room == room).goal);
+                    AddSkylight(root, room, roomGoal);
                     AddBaseboards(root, room);
                 }
+                m_Architecture?.Build(root, room, ctx.Level.signs, skylit ? hole : (Rect?)null);
                 AddRoomPlates(root, room);
                 Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{room.roomId}: {CountTriangles(root)} triangles");
             }
@@ -122,6 +138,12 @@ namespace NullSpace.EditorTools
                 ctx.RotationPreview.LineMaterial = GetOrCreateMaterial("MAT_Preview_Line", GreyboxLevelStyle.PreviewLineShader);
             ctx.Graph.MembraneSealed = m_Mats.Membrane;
             ctx.Graph.MembraneOpen = m_Mats.MembraneOpen;
+
+            if (s.vista)
+            {
+                GameObject vista = ArtVista.Build(ctx.Level, m_Mats);
+                Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/Vista: {CountTriangles(vista.transform)} triangles");
+            }
 
             var volumeGo = new GameObject(VolumeName);
             var volume = volumeGo.AddComponent<Volume>();
@@ -234,13 +256,19 @@ namespace NullSpace.EditorTools
         /// room (the "天窗" of v1.1 §4.3), otherwise a 2 m strip along the long axis of rooms at least 8 m long.
         /// The ceiling collider is untouched (nobody can reach a 4 m ceiling; gaze rays use colliders, not meshes).
         /// </summary>
-        static bool HasSkylight(RoomLayout room, LevelBuildContext ctx) =>
-            SkylightRect(room, ctx.Goals.FirstOrDefault(g => g.room == room).goal, out _);
-
-        static bool SkylightRect(RoomLayout room, GoalLayout goal, out Rect hole)
+        bool SkylightRect(RoomLayout room, GoalLayout goal, out Rect hole)
         {
             hole = default;
             if (!room.ceiling || room.IsRotatable || room.doors.Any(d => d.Side == WallSide.Ceiling)) return false;
+            if (m_Settings.largeSkylights)
+            {
+                // Art_v2: a coffered glass roof over most of the ceiling (C-6), edges on the 0.5 m grid.
+                float Margin(float span) => m_Settings.skylightMargin + (span > 6.01f ? 0.5f : 0f);
+                float hx = room.size.x * 0.5f - Margin(room.size.x), hz = room.size.z * 0.5f - Margin(room.size.z);
+                if (hx < 0.75f || hz < 0.75f) return false;
+                hole = Rect.MinMaxRect(-hx, -hz, hx, hz);
+                return true;
+            }
             if (goal != null)
                 hole = new Rect(goal.center.x - goal.size.x * 0.5f, goal.center.z - goal.size.z * 0.5f, goal.size.x, goal.size.z);
             else if (room.size.z >= 8f && room.size.z >= room.size.x)
@@ -263,16 +291,31 @@ namespace NullSpace.EditorTools
 
             float t = room.wallThickness, y0 = room.size.y, y1 = room.size.y + t;
             var b = new PartMeshBuilder();
+            if (m_Settings.largeSkylights)
+            {
+                // Coffers: main beams on the 2 m grid, glazing bars on the odd metres, both ways (C-6 / C-7).
+                // Shallow bars at the top of the slab: they draw the grid without eating the sun patches.
+                const float barDepth = 0.12f;
+                float yc = y1 - barDepth * 0.5f;
+                float Bar(float at) => Mathf.Approximately(Mathf.Repeat(at, 2f), 0f) ? 0.16f : 0.06f;
+                for (float x = Mathf.Ceil(hole.xMin + 0.25f); x < hole.xMax - 0.24f; x += 1f)
+                    b.Box(new Vector3(x, yc, hole.center.y), new Vector3(Bar(x), barDepth, hole.height));
+                for (float z = Mathf.Ceil(hole.yMin + 0.25f); z < hole.yMax - 0.24f; z += 1f)
+                    b.Box(new Vector3(hole.center.x, yc - 0.002f, z), new Vector3(hole.width, barDepth - 0.004f, Bar(z)));
+            }
             bool alongZ = hole.height >= hole.width;
             float length = alongZ ? hole.height : hole.width, span = alongZ ? hole.width : hole.height;
             // Cross beams every metre, one spine along the length, a reveal lining the opening.
-            for (float d = Mathf.Ceil((alongZ ? hole.yMin : hole.xMin) + 0.5f); d < (alongZ ? hole.yMax : hole.xMax) - 0.01f; d += 1f)
+            if (!m_Settings.largeSkylights)
             {
-                Vector3 c = alongZ ? new Vector3(hole.center.x, (y0 + y1) * 0.5f, d) : new Vector3(d, (y0 + y1) * 0.5f, hole.center.y);
-                b.Box(c, alongZ ? new Vector3(span, t, BeamWidth) : new Vector3(BeamWidth, t, span));
+                for (float d = Mathf.Ceil((alongZ ? hole.yMin : hole.xMin) + 0.5f); d < (alongZ ? hole.yMax : hole.xMax) - 0.01f; d += 1f)
+                {
+                    Vector3 c = alongZ ? new Vector3(hole.center.x, (y0 + y1) * 0.5f, d) : new Vector3(d, (y0 + y1) * 0.5f, hole.center.y);
+                    b.Box(c, alongZ ? new Vector3(span, t, BeamWidth) : new Vector3(BeamWidth, t, span));
+                }
+                b.Box(new Vector3(hole.center.x, (y0 + y1) * 0.5f, hole.center.y),
+                    alongZ ? new Vector3(BeamWidth * 0.6f, t, length) : new Vector3(length, t, BeamWidth * 0.6f));
             }
-            b.Box(new Vector3(hole.center.x, (y0 + y1) * 0.5f, hole.center.y),
-                alongZ ? new Vector3(BeamWidth * 0.6f, t, length) : new Vector3(length, t, BeamWidth * 0.6f));
             float r = 0.06f;
             b.Box(new Vector3(hole.xMin + r * 0.5f, (y0 + y1) * 0.5f, hole.center.y), new Vector3(r, t, hole.height));
             b.Box(new Vector3(hole.xMax - r * 0.5f, (y0 + y1) * 0.5f, hole.center.y), new Vector3(r, t, hole.height));
@@ -399,7 +442,7 @@ namespace NullSpace.EditorTools
                 // Socket: origin = sill centre on the wall's centre plane, forward = out of the room.
                 Vector3 inward = -(socket.localRotation * Vector3.forward);
                 Vector3 pos = socket.localPosition + Vector3.up * (door.height + door.frameThickness + 0.45f)
-                              + inward * (room.wallThickness * 0.5f + 0.012f);
+                              + inward * (room.wallThickness * 0.5f + 0.012f + (m_Architecture != null && !room.IsRotatable ? ArtArchitecture.PlateStandOff : 0f));
                 float spaceAbove = room.size.y - (door.height + door.frameThickness);
                 if (spaceAbove < 0.75f) pos.y = door.height * 0.5f; // no room above: beside the door instead
                 // Plate +Z = away from the viewer (into the wall): viewer looks along +Z, i.e. outwards.
@@ -425,15 +468,19 @@ namespace NullSpace.EditorTools
         public static Color ShadowTarget(LevelStyleSettings s) =>
             Color.Lerp(NullSpacePalette.Navy, NullSpacePalette.NavyViolet, s.shadowViolet);
 
+        static float Or(float v, float fallback) => v >= 0f ? v : fallback;
+
         static ArtMaterials CreateMaterials(LevelStyleSettings s)
         {
             Color ivory = NullSpacePalette.Ivory, navy = NullSpacePalette.Navy;
             Color glow = Color.Lerp(NullSpacePalette.Peach, ivory, 0.55f);
             var m = new ArtMaterials
             {
-                Floor = Flat("Floor_Salmon", NullSpacePalette.Salmon, s, shade: s.floorShadowAmount),
-                Wall = Flat("Wall_Ivory", ivory, s),
-                Ceiling = Flat("Ceiling_Ivory", Color.Lerp(ivory, navy, s.ceilingDarken), s),
+                Floor = Flat("Floor_Salmon", Color.Lerp(NullSpacePalette.Salmon, ivory, s.floorIvory), s, shade: s.floorShadowAmount,
+                    highlight: Or(s.floorHighlightAmount, -1f), ambientUp: Or(s.floorAmbient, -1f), warmHigh: Or(s.floorWarmHigh, -1f),
+                    warmShade: s.floorWarmShade),
+                Wall = Flat("Wall_Ivory", ivory, s, shade: Or(s.wallShadowAmount, -1f), warmMid: Or(s.wallWarmMid, -1f), warmShade: s.wallWarmShade),
+                Ceiling = Flat("Ceiling_Ivory", Color.Lerp(ivory, navy, s.ceilingDarken), s, shade: Or(s.ceilingShadowAmount, -1f), warmShade: s.ceilingWarmShade),
                 Exterior = Flat("Exterior_Peach", Color.Lerp(NullSpacePalette.Peach, ivory, 0.6f), s, ambient: s.exteriorAmbient),
                 FrameRed = Flat("Frame_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount, warm: false),
                 FrameNavy = Flat("Frame_Navy", navy, s, highlight: 0.12f, warm: false),
@@ -449,10 +496,29 @@ namespace NullSpace.EditorTools
                 SignLetters = Flat("Sign_Letters", ivory, s, emission: 1f),
                 Glass = GetOrCreateMaterial(MaterialPrefix + "Glass", GreyboxLevelStyle.GlassShader),
             };
+            if (s.vista)
+            {
+                Color salmon = NullSpacePalette.Salmon, violet = NullSpacePalette.NavyViolet;
+                // Pure Salmon bases keep every derived band on a palette ramp (S3 audit); the mid ring's softer shadow is the
+                // aerial perspective.
+                m.VistaNear = Flat("Vista_Near", salmon, s, shade: 0.62f, highlight: 0.65f);
+                m.VistaMid = Flat("Vista_Mid", salmon, s, shade: 0.36f, highlight: 0.45f);
+                m.VistaMidBand = Flat("Vista_MidBand", Color.Lerp(salmon, violet, 0.55f), s, emission: 1f);
+                m.VistaFar = Flat("Vista_Far", Color.Lerp(salmon, violet, 0.32f), s, emission: 1f);
+                m.VistaGround = Flat("Vista_Ground", Color.Lerp(salmon, violet, 0.62f), s, emission: 1f);
+            }
             m.Glass.SetColor("_BaseColor", new Color(ivory.r, ivory.g, ivory.b, 0.06f));
             m.Glass.SetColor("_RimColor", new Color(ivory.r, ivory.g, ivory.b, 0.35f));
             m.Glass.SetColor("_StreakColor", new Color(ivory.r, ivory.g, ivory.b, 0.38f));
             m.Glass.SetVector("_StreakParams", new Vector4(0.9f, 0.09f, 0.14f, -0.35f));
+            if (s.architecture)
+            {
+                // Art_v2: warm glass (Peach tint, Peach→Ivory rim), so a view through two panes stays warm, not grey.
+                Color peach = NullSpacePalette.Peach, rim = Color.Lerp(peach, ivory, 0.5f);
+                m.Glass.SetColor("_BaseColor", new Color(peach.r, peach.g, peach.b, 0.05f));
+                m.Glass.SetColor("_RimColor", new Color(rim.r, rim.g, rim.b, 0.28f));
+                m.Glass.SetColor("_StreakColor", new Color(ivory.r, ivory.g, ivory.b, 0.32f));
+            }
             EditorUtility.SetDirty(m.Glass);
             return m;
         }
@@ -462,7 +528,7 @@ namespace NullSpace.EditorTools
 
         /// <summary>A SHD_Stylized_Flat material; shadow = palette colour pulled towards the shadow target.</summary>
         static Material Flat(string role, Color baseColor, LevelStyleSettings s, float highlight = -1f, float emission = 0f,
-            float shade = -1f, float ambient = -1f, bool warm = true)
+            float shade = -1f, float ambient = -1f, bool warm = true, float ambientUp = -1f, float warmMid = -1f, float warmHigh = -1f, float warmShade = 0f)
         {
             float shadeAmount = shade >= 0f ? shade : s.shadowAmount;
             Material mat = GetOrCreateMaterial(MaterialPrefix + role, FlatShader);
@@ -476,14 +542,15 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_FacetDarken", emission > 0f ? 0f : s.facetDarken);
             mat.SetFloat("_LampCap", s.lampCap);
             mat.SetColor("_WarmColor", NullSpacePalette.Peach);
-            mat.SetFloat("_WarmMid", warm ? s.warmMid : 0f);
-            mat.SetFloat("_WarmHigh", warm ? s.warmHigh : 0f);
+            mat.SetFloat("_WarmMid", warm ? Or(warmMid, s.warmMid) : 0f);
+            mat.SetFloat("_WarmHigh", warm ? Or(warmHigh, s.warmHigh) : 0f);
+            mat.SetFloat("_WarmShade", warm ? warmShade : 0f);
             mat.SetVector("_FillDirection", FillDirection(s));
             mat.SetFloat("_FillStrength", s.fillStrength);
             mat.SetFloat("_BandMid", s.bandMid);
             mat.SetFloat("_BandHigh", s.bandHigh);
             mat.SetFloat("_BandSoftness", s.bandSoftness);
-            mat.SetFloat("_AmbientUp", ambient >= 0f ? ambient : s.ambientUp);
+            mat.SetFloat("_AmbientUp", ambient >= 0f ? ambient : Or(ambientUp, s.ambientUp));
             mat.SetFloat("_AmbientSide", ambient >= 0f ? ambient : s.ambientSide);
             mat.SetFloat("_AmbientDown", ambient >= 0f ? ambient : s.ambientDown);
             mat.SetFloat("_TintStrength", emission > 0f ? 0f : s.tintStrength);
@@ -511,12 +578,12 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------ settings, volume, renderer
 
-        static LevelStyleSettings LoadOrCreateSettings()
+        static LevelStyleSettings LoadOrCreateSettings(string path)
         {
-            var settings = AssetDatabase.LoadAssetAtPath<LevelStyleSettings>(SettingsPath);
+            var settings = AssetDatabase.LoadAssetAtPath<LevelStyleSettings>(path);
             if (settings != null) return settings;
             settings = ScriptableObject.CreateInstance<LevelStyleSettings>();
-            AssetDatabase.CreateAsset(settings, SettingsPath);
+            AssetDatabase.CreateAsset(settings, path);
             AssetDatabase.SaveAssets();
             return settings;
         }

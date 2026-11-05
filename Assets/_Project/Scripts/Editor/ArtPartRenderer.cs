@@ -13,6 +13,8 @@ namespace NullSpace.EditorTools
     {
         public Material Floor, Wall, Ceiling, Exterior, FrameRed, FrameNavy, Glass, Membrane, MembraneOpen;
         public Material Band, BandLine, AxisDisc, LampHousing, LampGlow, ExitGlow, SignPlate, SignLetters;
+        /// <summary>Art_v2 exterior vista (null in Art_v1).</summary>
+        public Material VistaNear, VistaMid, VistaMidBand, VistaFar, VistaGround;
     }
 
     /// <summary>

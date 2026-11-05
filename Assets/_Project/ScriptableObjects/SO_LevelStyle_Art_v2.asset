@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75caa1f1e6e0442d2ba1bff89f0d2e0b, type: 3}
+  m_Name: SO_LevelStyle_Art_v2
+  m_EditorClassIdentifier: NullSpace.Runtime::NullSpace.Rendering.LevelStyleSettings
+  shadowAmount: 0.9
+  floorShadowAmount: 0.48
+  interactiveShadowAmount: 0.3
+  exteriorAmbient: 0.35
+  shadowViolet: 1
+  highlightAmount: 0.65
+  bandMid: 0.22
+  bandHigh: 0.85
+  bandSoftness: 0.015
+  ambientUp: 0.12
+  ambientSide: 0.05
+  ambientDown: 0
+  tintStrength: 0.025
+  facetDarken: 0.65
+  ceilingDarken: 0.12
+  fillStrength: 0.5
+  fillUp: 0
+  sunElevation: 58
+  sunAzimuthFromEast: 60
+  sunIntensity: 5
+  warmMid: 0.2
+  warmHigh: 0.12
+  windowShafts: 0
+  shaftElevation: 30
+  shaftAzimuth: 35
+  shaftIntensity: 14
+  shaftDistance: 1.5
+  roomLampIntensity: 20
+  sunRoomLampFactor: 0.6
+  rotatingLampIntensity: 22
+  lampSpotAngle: 80
+  lampCap: 1.1
+  skylightIntensity: 14
+  outlineWidth: 2
+  outlineDepthThreshold: 0.06
+  outlineNormalThreshold: 55
+  outlineFadeStart: 12
+  outlineFadeEnd: 45
+  outlineFarStrength: 0.45
+  vignette: 0.1
+  architecture: 1
+  vista: 1
+  largeSkylights: 1
+  skylightMargin: 1
+  wallShadowAmount: 0.62
+  ceilingShadowAmount: 0.72
+  floorHighlightAmount: 0.6
+  wallWarmMid: 0.2
+  wallWarmShade: 0.18
+  ceilingWarmShade: 0.15
+  floorWarmShade: 0
+  floorWarmHigh: 0.06
+  floorAmbient: -1
+  floorIvory: 0

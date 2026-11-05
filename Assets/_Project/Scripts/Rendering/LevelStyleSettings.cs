@@ -79,5 +79,30 @@ namespace NullSpace.Rendering
 
         [Header("Post")]
         [Range(0f, 1f)] public float vignette = 0.18f;
+
+        // Art_v2 (S6D "architectural feel", ArtBible_v0.2 §10). Defaults keep Art_v1 exactly as approved; a negative
+        // value means "use the shared value above".
+        [Header("Art_v2: architecture, vista, value rebalance")]
+        [Tooltip("Pilasters, cornice, belt course, door / window surrounds, ceiling beams, facade bands (presentation only).")]
+        public bool architecture = false;
+        [Tooltip("Distant brutalist blocks round the level, seen through windows and skylights.")]
+        public bool vista = false;
+        [Tooltip("Coffered glass roof over (almost) the whole ceiling of every closed, non-rotating room without a hatch.")]
+        public bool largeSkylights = false;
+        [Tooltip("Skylight edge margin (m) in rooms up to 6 m across; wider rooms add 0.5 m.")]
+        public float skylightMargin = 1f;
+        [Range(-1f, 1f)] public float wallShadowAmount = -1f;
+        [Range(-1f, 1f)] public float ceilingShadowAmount = -1f;
+        [Range(-1f, 1f)] public float floorHighlightAmount = -1f;
+        [Range(-1f, 0.6f)] public float wallWarmMid = -1f;
+        [Tooltip("Shadow band pulled towards Peach on walls / ceilings / floors (0 = Art_v1: shadows stay Navy-violet).")]
+        [Range(0f, 0.6f)] public float wallWarmShade = 0f;
+        [Range(0f, 0.6f)] public float ceilingWarmShade = 0f;
+        [Range(0f, 0.6f)] public float floorWarmShade = 0f;
+        [Range(-1f, 0.6f)] public float floorWarmHigh = -1f;
+        [Tooltip("Ambient energy on floors (<0: ambientUp). Above bandMid the unlit floor sits in the mid (base) band.")]
+        [Range(-1f, 1f)] public float floorAmbient = -1f;
+        [Tooltip("Floor base colour: Salmon pulled towards Ivory by this much (0 = Salmon, Art_v1).")]
+        [Range(0f, 1f)] public float floorIvory = 0f;
     }
 }
