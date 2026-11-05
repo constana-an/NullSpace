@@ -1,0 +1,63 @@
+/*
+ * NULL SPACE HUD theme v0.2 (Sprint 6A, ArtBible_v0.2 §6): colour and border pass only, no layout.
+ * Architectural panels: square corners, Navy fill, a 1 px Ivory hairline frame (the HUD's version of the Navy outline),
+ * Signal Red only as the accent of interactive / anomaly states. Every colour is a GDD 5.2 palette colour
+ * (Navy 32,36,58 / Peach 233,160,142 / Salmon 240,181,164 / Ivory 245,240,231 / Signal Red 227,78,91).
+ * Imported by NullSpaceRuntimeTheme.tss; selectors are prefixed with the document root so they win over HUD.uss
+ * without touching it.
+ */
+
+.unity-ui-document__root .crosshair {
+    border-radius: 0;
+    border-width: 2px;
+    border-color: rgb(32, 36, 58);
+    background-color: rgb(245, 240, 231);
+}
+
+.unity-ui-document__root .prompt,
+.unity-ui-document__root .toast,
+.unity-ui-document__root .rotate-hint,
+.unity-ui-document__root .tutorial-hint,
+.unity-ui-document__root .scanner,
+.unity-ui-document__root .menu {
+    border-radius: 0;
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-top-color: rgba(245, 240, 231, 0.28);
+    border-right-color: rgba(245, 240, 231, 0.28);
+    border-bottom-color: rgba(245, 240, 231, 0.28);
+    background-color: rgba(32, 36, 58, 0.92);
+    color: rgb(245, 240, 231);
+}
+
+.unity-ui-document__root .toast-icon {
+    border-radius: 0;
+}
+
+.unity-ui-document__root .fade {
+    background-color: rgb(32, 36, 58);
+}
+
+.unity-ui-document__root .menu-layer {
+    background-color: rgba(32, 36, 58, 0.6);
+}
+
+.unity-ui-document__root .menu-button {
+    border-radius: 0;
+    border-width: 1px;
+    border-color: rgb(32, 36, 58);
+    background-color: rgb(245, 240, 231);
+    color: rgb(32, 36, 58);
+}
+
+.unity-ui-document__root .menu-button:hover {
+    background-color: rgb(240, 181, 164);
+    border-color: rgb(32, 36, 58);
+}
+
+.unity-ui-document__root .menu-button:active {
+    background-color: rgb(227, 78, 91);
+    border-color: rgb(245, 240, 231);
+    color: rgb(245, 240, 231);
+}
