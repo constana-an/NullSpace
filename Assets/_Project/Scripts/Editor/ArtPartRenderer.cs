@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using NullSpace.Rendering;
 using NullSpace.Rooms;
 using UnityEngine;
@@ -121,58 +123,101 @@ namespace NullSpace.EditorTools
         // ---------------------------------------------------------------------------------------------- panels
 
         /// <summary>
-        /// Panels on the inner face of a structural box, normal axis k. Inner face: walls face the room centre (x/z = 0),
-        /// the floor faces up and the ceiling down.
+        /// Rebuilds a slab part's mesh with rectangular openings (room-local x/z rects) — the art style's skylights.
+        /// Visual only: the part's collider is untouched (the generator builds collision from the solver, not from this).
         /// </summary>
-        void Panels(PartMeshBuilder b, BoxSpec box, int k)
+        public Mesh BuildSlabWithHoles(BoxSpec box, IList<Rect> holesXZ)
+        {
+            var b = new PartMeshBuilder();
+            Panels(b, box, 1, holesXZ);
+            return b.Bake(box.Name);
+        }
+
+        /// <summary>
+        /// Panels on the inner face of a structural box, normal axis k. Inner face: walls face the room centre (x/z = 0),
+        /// the floor faces up and the ceiling down. Optional holes are rects in room-local (u, v) coordinates.
+        /// </summary>
+        void Panels(PartMeshBuilder b, BoxSpec box, int k, IList<Rect> holes = null)
         {
             Vector3 c = box.Center, s = box.Size;
             float inward = k == 1 ? (c.y < 0f ? 1f : -1f) : (c[k] > 0f ? -1f : 1f);
             int u = k == 1 ? 0 : (k == 0 ? 2 : 0);
             int v = k == 1 ? 2 : 1;
             Vector3 nU = Axis(u), nV = Axis(v), nK = Axis(k) * inward;
+            holes ??= Array.Empty<Rect>();
 
             float faceLocal = s[k] * 0.5f * inward;
             float u0 = c[u] - s[u] * 0.5f, u1 = c[u] + s[u] * 0.5f;
             float v0 = c[v] - s[v] * 0.5f, v1 = c[v] + s[v] * 0.5f;
+            var uCuts = holes.SelectMany(h => new[] { h.xMin, h.xMax }).ToList();
+            var vCuts = holes.SelectMany(h => new[] { h.yMin, h.yMax }).ToList();
 
-            foreach (var (a0, a1) in Cells(u0, u1))
-            foreach (var (b0, b1) in Cells(v0, v1))
+            foreach (var (a0, a1) in Cells(u0, u1, uCuts))
+            foreach (var (b0, b1) in Cells(v0, v1, vCuts))
             {
+                var mid = new Vector2((a0 + a1) * 0.5f, (b0 + b1) * 0.5f);
+                if (holes.Any(h => h.Contains(mid))) continue;
                 float w = a1 - a0, h = b1 - b0;
                 ArtKit.Module panel = m_Kit.Get($"SM_Panel_{Nominal(w)}x{Nominal(h)}");
                 Vector3 origin = Vector3.zero;
-                origin[u] = (a0 + a1) * 0.5f - c[u];
-                origin[v] = (b0 + b1) * 0.5f - c[v];
+                origin[u] = mid.x - c[u];
+                origin[v] = mid.y - c[v];
                 origin[k] = faceLocal;
                 // Panel x along U, y along V, front (+Z) facing into the room; its body (z < 0) sits behind the face.
                 b.Add(panel, origin, AxisMap.Fitted(nU, w, PanelMargin), AxisMap.Fitted(nV, h, PanelMargin), AxisMap.Raw(nK));
             }
 
-            // Backing slab: the box minus the panel layer. Its inner face sits behind the panels and closes the hairline
-            // cracks between them (without it the sky shows through as light lines); its outer face is the room's
-            // exterior (sub-mesh 1), seen through other rooms' windows.
-            Vector3 backingSize = s;
-            backingSize[k] = s[k] - ArtKit.PanelDepth;
-            Vector3 backingCenter = Vector3.zero;
-            backingCenter[k] = -inward * ArtKit.PanelDepth * 0.5f;
-            b.Box(backingCenter, backingSize, 0, -nK);
-            Vector3 outer = -nK * (s[k] * 0.5f);
-            Vector3 hu = nU * (s[u] * 0.5f), hv = nV * (s[v] * 0.5f);
-            b.Quad(outer - hu - hv, outer + hu - hv, outer + hu + hv, outer - hu + hv, -nK, 1);
+            // Backing slab: the box minus the panel layer (and minus the holes). Its inner face sits behind the panels
+            // and closes the hairline cracks between them (without it the sky shows through as light lines); its outer
+            // face is the room's exterior (sub-mesh 1), seen through other rooms' windows.
+            var pieces = new List<Rect> { Rect.MinMaxRect(u0, v0, u1, v1) };
+            foreach (Rect hole in holes)
+            {
+                var next = new List<Rect>();
+                foreach (Rect r in pieces) Subtract(r, hole, next);
+                pieces = next;
+            }
+            foreach (Rect r in pieces)
+            {
+                if (r.width < 1e-4f || r.height < 1e-4f) continue;
+                Vector3 size = Vector3.zero, center = Vector3.zero;
+                size[u] = r.width;
+                size[v] = r.height;
+                size[k] = s[k] - ArtKit.PanelDepth;
+                center[u] = r.center.x - c[u];
+                center[v] = r.center.y - c[v];
+                center[k] = -inward * ArtKit.PanelDepth * 0.5f;
+                b.Box(center, size, 0, -nK);
+                Vector3 outer = center - nK * (size[k] * 0.5f);
+                Vector3 hu = nU * (r.width * 0.5f), hv = nV * (r.height * 0.5f);
+                b.Quad(outer - hu - hv, outer + hu - hv, outer + hu + hv, outer - hu + hv, -nK, 1);
+            }
         }
 
-        /// <summary>Splits [from, to] at multiples of the panel grid (room-centred).</summary>
-        static System.Collections.Generic.IEnumerable<(float, float)> Cells(float from, float to)
+        static void Subtract(Rect r, Rect hole, List<Rect> result)
+        {
+            if (!r.Overlaps(hole))
+            {
+                result.Add(r);
+                return;
+            }
+            float yMin = Mathf.Max(r.yMin, hole.yMin), yMax = Mathf.Min(r.yMax, hole.yMax);
+            if (hole.yMin > r.yMin) result.Add(Rect.MinMaxRect(r.xMin, r.yMin, r.xMax, hole.yMin));
+            if (hole.yMax < r.yMax) result.Add(Rect.MinMaxRect(r.xMin, hole.yMax, r.xMax, r.yMax));
+            if (hole.xMin > r.xMin) result.Add(Rect.MinMaxRect(r.xMin, yMin, hole.xMin, yMax));
+            if (hole.xMax < r.xMax) result.Add(Rect.MinMaxRect(hole.xMax, yMin, r.xMax, yMax));
+        }
+
+        /// <summary>Splits [from, to] at multiples of the panel grid (room-centred) and at extra cut positions.</summary>
+        static IEnumerable<(float, float)> Cells(float from, float to, IList<float> cuts = null)
         {
             float g = ArtKit.PanelGrid;
-            float a = from;
-            while (a < to - 1e-4f)
-            {
-                float next = Mathf.Min(to, (Mathf.Floor(a / g + 1e-4f) + 1f) * g);
-                if (next - a > 1e-4f) yield return (a, next);
-                a = next;
-            }
+            var points = new List<float> { from, to };
+            for (float x = (Mathf.Floor(from / g) + 1f) * g; x < to - 1e-4f; x += g) points.Add(x);
+            if (cuts != null) points.AddRange(cuts.Where(x => x > from + 1e-4f && x < to - 1e-4f));
+            points = points.Distinct().OrderBy(x => x).ToList();
+            for (int i = 0; i + 1 < points.Count; i++)
+                if (points[i + 1] - points[i] > 1e-4f) yield return (points[i], points[i + 1]);
         }
 
         static string Nominal(float size) => size > 1.01f ? "2" : size > 0.51f ? "1" : "05";

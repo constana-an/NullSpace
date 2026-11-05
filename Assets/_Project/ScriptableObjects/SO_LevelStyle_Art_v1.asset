@@ -16,8 +16,8 @@ MonoBehaviour:
   floorShadowAmount: 0.72
   interactiveShadowAmount: 0.3
   exteriorAmbient: 0.35
-  shadowViolet: 0
-  highlightAmount: 0.45
+  shadowViolet: 1
+  highlightAmount: 0.65
   bandMid: 0.22
   bandHigh: 0.85
   bandSoftness: 0.015
@@ -25,13 +25,16 @@ MonoBehaviour:
   ambientSide: 0.05
   ambientDown: 0
   tintStrength: 0.025
-  facetDarken: 0.3
+  facetDarken: 0.65
   ceilingDarken: 0.12
   fillStrength: 0.5
-  fillUp: 0.2
-  sunElevation: 18
-  sunAzimuthFromEast: 72
+  fillUp: 0
+  sunElevation: 47
+  sunAzimuthFromEast: 38
   sunIntensity: 5
+  warmMid: 0.2
+  warmHigh: 0.12
+  windowShafts: 0
   shaftElevation: 30
   shaftAzimuth: 35
   shaftIntensity: 14
@@ -39,7 +42,7 @@ MonoBehaviour:
   roomLampIntensity: 20
   sunRoomLampFactor: 0.6
   rotatingLampIntensity: 22
-  lampSpotAngle: 110
+  lampSpotAngle: 80
   lampCap: 1.1
   skylightIntensity: 14
   outlineWidth: 2

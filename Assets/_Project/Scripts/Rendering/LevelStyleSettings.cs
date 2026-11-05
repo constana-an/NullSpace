@@ -20,8 +20,8 @@ namespace NullSpace.Rendering
         [Tooltip("Room exteriors (seen through windows) catch the sky: this much ambient energy on their walls.")]
         [Range(0f, 1f)] public float exteriorAmbient = 0.35f;
         [Tooltip("Shadow target: 0 = Navy, 1 = Navy-violet (Navy shifted towards violet).")]
-        [Range(0f, 1f)] public float shadowViolet = 0f;
-        [Range(0f, 1f)] public float highlightAmount = 0.45f;
+        [Range(0f, 1f)] public float shadowViolet = 1f;
+        [Range(0f, 1f)] public float highlightAmount = 0.65f;
         [Range(0f, 2f)] public float bandMid = 0.22f;
         [Range(0f, 3f)] public float bandHigh = 0.85f;
         [Range(0.001f, 0.2f)] public float bandSoftness = 0.015f;
@@ -30,22 +30,28 @@ namespace NullSpace.Rendering
         [Range(0f, 1f)] public float ambientDown = 0f;
         [Range(0f, 0.03f)] public float tintStrength = 0.025f;
         [Tooltip("Bevel facets (panel seams, frame bevels) pulled towards the shadow target by this much.")]
-        [Range(0f, 0.6f)] public float facetDarken = 0.3f;
+        [Range(0f, 0.6f)] public float facetDarken = 0.65f;
         [Tooltip("Ceiling = Ivory one step darker (towards Navy by this much).")]
         [Range(0f, 0.5f)] public float ceilingDarken = 0.12f;
 
         [Header("Sky fill (planar lighting)")]
         [Tooltip("Energy added to planes facing the sun's side of the sky (horizontal sun direction, slightly raised).")]
         [Range(0f, 1f)] public float fillStrength = 0.5f;
-        [Range(-1f, 1f)] public float fillUp = 0.2f;
+        [Range(-1f, 1f)] public float fillUp = 0f;
 
         [Header("Sun (Peach directional, through the windows)")]
-        public float sunElevation = 18f;
+        public float sunElevation = 47f;
         [Tooltip("Degrees from +X (east) towards -Z (south).")]
-        public float sunAzimuthFromEast = 72f;
+        public float sunAzimuthFromEast = 38f;
         public float sunIntensity = 5f;
 
+        [Header("Warm light (lit bands pulled towards Peach, C-6 / C-13)")]
+        [Range(0f, 0.6f)] public float warmMid = 0.2f;
+        [Range(0f, 0.6f)] public float warmHigh = 0.12f;
+
         [Header("Window shafts (sunlight through sun-facing windows, C-6 / C-13)")]
+        [Tooltip("Fake sun spots outside sun-facing windows; off when the real sun gets in (skylights, Art_v1 r2).")]
+        public bool windowShafts = false;
         [Tooltip("Shaft direction seen from the window: elevation and azimuth off the window normal (towards -Z).")]
         public float shaftElevation = 30f;
         public float shaftAzimuth = 35f;
@@ -58,7 +64,7 @@ namespace NullSpace.Rendering
         [Tooltip("Lamp factor for rooms the sun already enters through a window.")]
         [Range(0f, 1f)] public float sunRoomLampFactor = 0.6f;
         public float rotatingLampIntensity = 22f;
-        public float lampSpotAngle = 110f;
+        public float lampSpotAngle = 80f;
         [Tooltip("Max lighting energy lamps add (SHD_Stylized_Flat _LampCap): just above the light band threshold.")]
         public float lampCap = 1.1f;
         public float skylightIntensity = 14f;

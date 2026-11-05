@@ -33,6 +33,9 @@ Shader "NullSpace/SHD_Stylized_Flat"
         _LampCap ("Max energy from lamps", Range(0, 3)) = 1.2
         _FillDirection ("Sky fill direction (world, towards the light)", Vector) = (0, 0, -1, 0)
         _FillStrength ("Sky fill energy", Range(0, 1)) = 0
+        _WarmColor ("Warm light colour", Color) = (0.914, 0.627, 0.557, 1)
+        _WarmMid ("Warm tint (mid band)", Range(0, 0.6)) = 0
+        _WarmHigh ("Warm tint (lit band)", Range(0, 0.6)) = 0
     }
 
     SubShader
@@ -64,6 +67,9 @@ Shader "NullSpace/SHD_Stylized_Flat"
             half _LampCap;
             float4 _FillDirection;
             half _FillStrength;
+            half4 _WarmColor;
+            half _WarmMid;
+            half _WarmHigh;
         CBUFFER_END
 
         // Palette ramps are mixed perceptually (in sRGB), as the Art Bible defines them.
@@ -218,6 +224,8 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 half toMid = smoothstep(_BandMid - s, _BandMid + s, energy);
                 half toHigh = smoothstep(_BandHigh - s, _BandHigh + s, energy);
                 half3 color = lerp(lerp(shade, baseColor, toMid), sunlit, toHigh);
+                // Warm light: lit planes lean towards Peach (the dusk key light of C-6 / C-13), shadows stay Navy-violet.
+                color = MixPerceptual(color, _WarmColor.rgb, lerp(toMid * _WarmMid, _WarmHigh, toHigh));
 
                 // Bevel facets (normals off the part's own axes, e.g. the 2 cm panel seams) read a step darker. Object
                 // space, so a room shell caught mid-rotation does not darken as a whole.

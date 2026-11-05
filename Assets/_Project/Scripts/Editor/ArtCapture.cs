@@ -38,7 +38,7 @@ namespace NullSpace.EditorTools
         public static readonly Shot[] Shots =
         {
             new Shot { Name = "1_A_spawn", Eye = new Vector3(-0.4f, 1.65f, -4.5f), Yaw = 8f, Pitch = 4f },
-            new Shot { Name = "2_A_window_to_C", Eye = new Vector3(0.4f, 1.65f, -2.4f), Yaw = 58f, Pitch = 0f },
+            new Shot { Name = "2_A_window_to_C", Eye = new Vector3(-2.3f, 1.65f, -4.2f), Yaw = 48f, Pitch = 3f },
             new Shot { Name = "3_B_ceiling_door", Eye = new Vector3(0.8f, 1.65f, 17.2f), Yaw = 5f, Pitch = 48f },
             new Shot { Name = "4_B_mid_rotation", Eye = new Vector3(-1.2f, 1.65f, 17.6f), Yaw = 15f, Pitch = 12f, RoomBAngle = 45f },
             new Shot { Name = "5_C_exit", Eye = new Vector3(12.2f, 1.65f, 1.6f), Yaw = -100f, Pitch = -20f },

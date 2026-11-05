@@ -58,8 +58,15 @@ namespace NullSpace.EditorTools
             foreach (RoomLayout room in ctx.Level.rooms)
             {
                 Transform root = ctx.Rooms[room.roomId];
-                if (room.ceiling) AddRoomLight(root, room, s, SunEntersThroughWindows(room, s) ? s.sunRoomLampFactor : 1f);
-                AddWindowShafts(root, room, s);
+                // Rooms the sun reaches through a skylight get no lamp: the sun shafts are their key light (C-6 / C-14).
+                bool skylit = !room.IsRotatable && HasSkylight(room, ctx);
+                if (room.ceiling && !skylit) AddRoomLight(root, room, s, SunEntersThroughWindows(room, s) ? s.sunRoomLampFactor : 1f);
+                if (s.windowShafts) AddWindowShafts(root, room, s);
+                if (!room.IsRotatable)
+                {
+                    AddSkylight(root, room, ctx.Goals.FirstOrDefault(g => g.room == room).goal);
+                    AddBaseboards(root, room);
+                }
                 AddRoomPlates(root, room);
                 Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{room.roomId}: {CountTriangles(root)} triangles");
             }
@@ -216,6 +223,100 @@ namespace NullSpace.EditorTools
             }
         }
 
+        // ------------------------------------------------------------------------------------------ architecture
+
+        const float BeamWidth = 0.12f;
+        const float SkylightEdgeMargin = 2f;
+
+        /// <summary>
+        /// Visual skylight (C-6 / C-7 glass roof): an opening in the ceiling's mesh with Navy beams every metre and a
+        /// glass pane, so the real sun throws beam-striped shafts onto the floor and walls. Over the goal in the exit
+        /// room (the "天窗" of v1.1 §4.3), otherwise a 2 m strip along the long axis of rooms at least 8 m long.
+        /// The ceiling collider is untouched (nobody can reach a 4 m ceiling; gaze rays use colliders, not meshes).
+        /// </summary>
+        static bool HasSkylight(RoomLayout room, LevelBuildContext ctx) =>
+            SkylightRect(room, ctx.Goals.FirstOrDefault(g => g.room == room).goal, out _);
+
+        static bool SkylightRect(RoomLayout room, GoalLayout goal, out Rect hole)
+        {
+            hole = default;
+            if (!room.ceiling || room.IsRotatable || room.doors.Any(d => d.Side == WallSide.Ceiling)) return false;
+            if (goal != null)
+                hole = new Rect(goal.center.x - goal.size.x * 0.5f, goal.center.z - goal.size.z * 0.5f, goal.size.x, goal.size.z);
+            else if (room.size.z >= 8f && room.size.z >= room.size.x)
+                hole = Rect.MinMaxRect(-1f, -(room.size.z * 0.5f - SkylightEdgeMargin), 1f, room.size.z * 0.5f - SkylightEdgeMargin);
+            else if (room.size.x >= 8f)
+                hole = Rect.MinMaxRect(-(room.size.x * 0.5f - SkylightEdgeMargin), -1f, room.size.x * 0.5f - SkylightEdgeMargin, 1f);
+            else return false;
+            return true;
+        }
+
+        void AddSkylight(Transform roomRoot, RoomLayout room, GoalLayout goal)
+        {
+            if (!SkylightRect(room, goal, out Rect hole)) return;
+
+            Transform geometry = roomRoot.Find(GreyboxRoomBuilder.GeometryName);
+            Transform ceiling = geometry.Find("Ceiling");
+            if (ceiling == null) return;
+            BoxSpec box = GreyboxRoomSolver.SolveBoxes(room).First(b => b.Name == "Ceiling");
+            ceiling.GetComponent<MeshFilter>().sharedMesh = m_Renderer.BuildSlabWithHoles(box, new[] { hole });
+
+            float t = room.wallThickness, y0 = room.size.y, y1 = room.size.y + t;
+            var b = new PartMeshBuilder();
+            bool alongZ = hole.height >= hole.width;
+            float length = alongZ ? hole.height : hole.width, span = alongZ ? hole.width : hole.height;
+            // Cross beams every metre, one spine along the length, a reveal lining the opening.
+            for (float d = Mathf.Ceil((alongZ ? hole.yMin : hole.xMin) + 0.5f); d < (alongZ ? hole.yMax : hole.xMax) - 0.01f; d += 1f)
+            {
+                Vector3 c = alongZ ? new Vector3(hole.center.x, (y0 + y1) * 0.5f, d) : new Vector3(d, (y0 + y1) * 0.5f, hole.center.y);
+                b.Box(c, alongZ ? new Vector3(span, t, BeamWidth) : new Vector3(BeamWidth, t, span));
+            }
+            b.Box(new Vector3(hole.center.x, (y0 + y1) * 0.5f, hole.center.y),
+                alongZ ? new Vector3(BeamWidth * 0.6f, t, length) : new Vector3(length, t, BeamWidth * 0.6f));
+            float r = 0.06f;
+            b.Box(new Vector3(hole.xMin + r * 0.5f, (y0 + y1) * 0.5f, hole.center.y), new Vector3(r, t, hole.height));
+            b.Box(new Vector3(hole.xMax - r * 0.5f, (y0 + y1) * 0.5f, hole.center.y), new Vector3(r, t, hole.height));
+            b.Box(new Vector3(hole.center.x, (y0 + y1) * 0.5f, hole.yMin + r * 0.5f), new Vector3(hole.width, t, r));
+            b.Box(new Vector3(hole.center.x, (y0 + y1) * 0.5f, hole.yMax - r * 0.5f), new Vector3(hole.width, t, r));
+            b.Box(new Vector3(hole.center.x, y1 - 0.02f, hole.center.y), new Vector3(hole.width, 0.02f, hole.height), 1);
+
+            var go = new GameObject("Skylight");
+            go.transform.SetParent(geometry, false);
+            go.AddComponent<MeshFilter>().sharedMesh = b.Bake($"Skylight_{room.roomId}");
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = new[] { m_Mats.FrameNavy, m_Mats.Glass };
+        }
+
+        /// <summary>Navy skirting (踢脚, plan §4.2) along the foot of every wall segment that reaches the floor.</summary>
+        void AddBaseboards(Transform roomRoot, RoomLayout room)
+        {
+            const float height = 0.12f, proud = 0.02f;
+            var b = new PartMeshBuilder();
+            float hx = room.size.x * 0.5f, hz = room.size.z * 0.5f;
+            foreach (BoxSpec box in GreyboxRoomSolver.SolveBoxes(room))
+            {
+                if (box.Part != GreyboxPart.Wall || Mathf.Abs(box.Center.y - box.Size.y * 0.5f) > 1e-3f) continue;
+                bool normalX = box.Size.x < box.Size.z;
+                Vector3 c = box.Center;
+                if (normalX)
+                {
+                    float x = c.x > 0f ? hx - proud * 0.5f : -hx + proud * 0.5f;
+                    float z0 = Mathf.Max(c.z - box.Size.z * 0.5f, -hz), z1 = Mathf.Min(c.z + box.Size.z * 0.5f, hz);
+                    if (z1 - z0 > 0.01f) b.Box(new Vector3(x, height * 0.5f, (z0 + z1) * 0.5f), new Vector3(proud, height, z1 - z0));
+                }
+                else
+                {
+                    float z = c.z > 0f ? hz - proud * 0.5f : -hz + proud * 0.5f;
+                    float x0 = Mathf.Max(c.x - box.Size.x * 0.5f, -hx), x1 = Mathf.Min(c.x + box.Size.x * 0.5f, hx);
+                    if (x1 - x0 > 0.01f) b.Box(new Vector3((x0 + x1) * 0.5f, height * 0.5f, z), new Vector3(x1 - x0, height, proud));
+                }
+            }
+            var go = new GameObject("Baseboards");
+            go.transform.SetParent(roomRoot.Find(GreyboxRoomBuilder.GeometryName), false);
+            go.AddComponent<MeshFilter>().sharedMesh = b.Bake($"Baseboards_{room.roomId}");
+            go.AddComponent<MeshRenderer>().sharedMaterial = m_Mats.FrameNavy;
+        }
+
         /// <summary>v1.1 §4.3: the EXIT plinth (raised Navy base, glowing Peach top, Navy glyphs) and the skylight.</summary>
         void DecorateGoal(GoalLayout goal, RoomLayout room, Transform zone, LevelStyleSettings s)
         {
@@ -334,14 +435,14 @@ namespace NullSpace.EditorTools
                 Wall = Flat("Wall_Ivory", ivory, s),
                 Ceiling = Flat("Ceiling_Ivory", Color.Lerp(ivory, navy, s.ceilingDarken), s),
                 Exterior = Flat("Exterior_Peach", Color.Lerp(NullSpacePalette.Peach, ivory, 0.6f), s, ambient: s.exteriorAmbient),
-                FrameRed = Flat("Frame_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount),
-                FrameNavy = Flat("Frame_Navy", navy, s, highlight: 0.12f),
+                FrameRed = Flat("Frame_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount, warm: false),
+                FrameNavy = Flat("Frame_Navy", navy, s, highlight: 0.12f, warm: false),
                 Membrane = Flat("Membrane_Sealed", NullSpacePalette.Membrane, s),
                 MembraneOpen = Flat("Membrane_Open", Color.Lerp(NullSpacePalette.Peach, ivory, 0.4f), s, emission: 1f),
                 Band = Flat("Band_Ivory", ivory, s),
-                BandLine = Flat("BandLine_Navy", navy, s, highlight: 0.12f),
-                AxisDisc = Flat("AxisDisc_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount),
-                LampHousing = Flat("Lamp_Navy", navy, s, highlight: 0.12f),
+                BandLine = Flat("BandLine_Navy", navy, s, highlight: 0.12f, warm: false),
+                AxisDisc = Flat("AxisDisc_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount, warm: false),
+                LampHousing = Flat("Lamp_Navy", navy, s, highlight: 0.12f, warm: false),
                 LampGlow = Flat("Lamp_Glow", ivory, s, emission: 1f),
                 ExitGlow = Flat("Exit_Glow", glow, s, emission: 1f),
                 SignPlate = Flat("Sign_Navy", navy, s, emission: 1f),
@@ -361,7 +462,7 @@ namespace NullSpace.EditorTools
 
         /// <summary>A SHD_Stylized_Flat material; shadow = palette colour pulled towards the shadow target.</summary>
         static Material Flat(string role, Color baseColor, LevelStyleSettings s, float highlight = -1f, float emission = 0f,
-            float shade = -1f, float ambient = -1f)
+            float shade = -1f, float ambient = -1f, bool warm = true)
         {
             float shadeAmount = shade >= 0f ? shade : s.shadowAmount;
             Material mat = GetOrCreateMaterial(MaterialPrefix + role, FlatShader);
@@ -374,6 +475,9 @@ namespace NullSpace.EditorTools
             mat.SetColor("_ShadeColor", MixPerceptual(baseColor, ShadowTarget(s), shadeAmount));
             mat.SetFloat("_FacetDarken", emission > 0f ? 0f : s.facetDarken);
             mat.SetFloat("_LampCap", s.lampCap);
+            mat.SetColor("_WarmColor", NullSpacePalette.Peach);
+            mat.SetFloat("_WarmMid", warm ? s.warmMid : 0f);
+            mat.SetFloat("_WarmHigh", warm ? s.warmHigh : 0f);
             mat.SetVector("_FillDirection", FillDirection(s));
             mat.SetFloat("_FillStrength", s.fillStrength);
             mat.SetFloat("_BandMid", s.bandMid);
