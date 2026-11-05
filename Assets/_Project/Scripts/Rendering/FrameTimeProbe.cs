@@ -23,6 +23,7 @@ namespace NullSpace.Rendering
         bool m_Reported;
         RoomShell[] m_Rooms = Array.Empty<RoomShell>();
         int m_SceneHandle = -1;
+        int m_Spikes;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -60,6 +61,8 @@ namespace NullSpace.Rendering
             string segment = Segment();
             if (!m_Samples.TryGetValue(segment, out List<float> list)) m_Samples[segment] = list = new List<float>();
             list.Add(dt);
+            if (dt > 0.025f && m_Spikes++ < 20)
+                Debug.Log($"[FrameTimes] spike {dt * 1000f:F1}ms segment={segment} t={Time.realtimeSinceStartup - m_Started:F2}s frame={Time.frameCount}");
         }
 
         string Segment()

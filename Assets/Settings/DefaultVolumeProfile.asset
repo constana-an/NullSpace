@@ -468,6 +468,7 @@ MonoBehaviour:
   - {fileID: -6288072647309666549}
   - {fileID: 7518938298396184218}
   - {fileID: -1410297666881709256}
+  - {fileID: 2036221422590999827}
 --- !u!114 &853819529557874667
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -778,6 +779,43 @@ MonoBehaviour:
   contribution:
     m_OverrideState: 1
     m_Value: 0
+--- !u!114 &2036221422590999827
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b963f22f23d9c48b58dc4d46da80ca77, type: 3}
+  m_Name: NullSpaceOutline
+  m_EditorClassIdentifier: NullSpace.Runtime::NullSpace.Rendering.NullSpaceOutline
+  active: 1
+  enabled:
+    m_OverrideState: 1
+    m_Value: 0
+  width:
+    m_OverrideState: 1
+    m_Value: 1.75
+  color:
+    m_OverrideState: 1
+    m_Value: {r: 0.125, g: 0.141, b: 0.227, a: 1}
+  depthThreshold:
+    m_OverrideState: 1
+    m_Value: 0.06
+  normalThreshold:
+    m_OverrideState: 1
+    m_Value: 55
+  fadeStart:
+    m_OverrideState: 1
+    m_Value: 12
+  fadeEnd:
+    m_OverrideState: 1
+    m_Value: 45
+  farStrength:
+    m_OverrideState: 1
+    m_Value: 0.45
 --- !u!114 &3959858460715838825
 MonoBehaviour:
   m_ObjectHideFlags: 3

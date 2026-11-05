@@ -1,0 +1,57 @@
+[
+  {
+    "shot": "1_A_spawn.png",
+    "L_p10": 56.4,
+    "L_navy_plus10": 24.8,
+    "L_p90": 69.5,
+    "L_ivory_minus10": 85.0,
+    "S2": false,
+    "palette_share": 99.8,
+    "S3": true,
+    "line_px": 2.0
+  },
+  {
+    "shot": "2_A_window_to_C.png",
+    "L_p10": 53.9,
+    "L_navy_plus10": 24.8,
+    "L_p90": 68.9,
+    "L_ivory_minus10": 85.0,
+    "S2": false,
+    "palette_share": 99.8,
+    "S3": true,
+    "line_px": 1.5
+  },
+  {
+    "shot": "3_B_ceiling_door.png",
+    "L_p10": 54.7,
+    "L_navy_plus10": 24.8,
+    "L_p90": 67.8,
+    "L_ivory_minus10": 85.0,
+    "S2": false,
+    "palette_share": 100.0,
+    "S3": true,
+    "line_px": 6.0
+  },
+  {
+    "shot": "4_B_mid_rotation.png",
+    "L_p10": 59.2,
+    "L_navy_plus10": 24.8,
+    "L_p90": 68.4,
+    "L_ivory_minus10": 85.0,
+    "S2": false,
+    "palette_share": 100.0,
+    "S3": true,
+    "line_px": 6.0
+  },
+  {
+    "shot": "5_C_exit.png",
+    "L_p10": 57.5,
+    "L_navy_plus10": 24.8,
+    "L_p90": 67.5,
+    "L_ivory_minus10": 85.0,
+    "S2": false,
+    "palette_share": 99.9,
+    "S3": true,
+    "line_px": 2.5
+  }
+]
