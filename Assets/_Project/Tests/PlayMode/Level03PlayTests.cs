@@ -56,7 +56,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator MainSolution_ByInput_LinkToLookout_SpotExit_Relink_ToExit_ThenEndOfDemoScreen()
+        public IEnumerator MainSolution_ByInput_LinkToLookout_SpotExit_Relink_ToExit_ThenAdvanceToLevel04()
         {
             yield return LoadAndSettle();
             AssertStartState();
@@ -107,21 +107,14 @@ namespace NullSpace.Tests.PlayMode
             yield return WalkThrough(new Vector3(13f, 0f, 0f), 2);
             Assert.AreEqual("Room_X", RoomName);
 
-            // Last level of the sequence: the completion screen stays, with "main menu".
+            // Completing 03 unlocks 04 and the level flow opens it.
             yield return WalkOntoGoal();
-            yield return WaitUntil(() => Puzzle.IsComplete, 4f);
-            Assert.IsTrue(Menu.CompleteScreenVisible);
-            StringAssert.Contains("LEVEL 03 COMPLETE", Menu.CompleteTitle);
             Assert.AreEqual(2, Puzzle.Connects);
+            yield return ExpectAdvanceTo("Level_04_Gravity");
             GameProgress.Reload();
             Assert.IsTrue(GameProgress.Current.IsCompleted("Level_03_Connection"));
-            Assert.AreEqual("Level_03_Connection", GameProgress.Current.CurrentLevel);
-
-            int resets = Puzzle.ResetCount;
-            yield return Tap(m_Keyboard.spaceKey);
-            yield return WaitUntil(() => Puzzle.ResetCount > resets && Puzzle.State == PuzzleState.Playing, 3f);
-            yield return WaitSeconds(0.3f);
-            AssertStartState();
+            Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_04_Gravity"));
+            Assert.AreEqual("Level_04_Gravity", GameProgress.Current.CurrentLevel);
         }
 
         [UnityTest]

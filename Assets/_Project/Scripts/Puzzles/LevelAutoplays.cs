@@ -1,4 +1,5 @@
 using System.Collections;
+using NullSpace.Rooms;
 using NullSpace.Spatial;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ namespace NullSpace.Puzzles
                 case Level01Autoplay.Id: return go.AddComponent<Level01Autoplay>();
                 case Level02Autoplay.Id: return go.AddComponent<Level02Autoplay>();
                 case Level03Autoplay.Id: return go.AddComponent<Level03Autoplay>();
+                case Level04Autoplay.Id: return go.AddComponent<Level04Autoplay>();
                 case PrototypeAutoplay.PrototypeLevelId: return go.AddComponent<PrototypeAutoplay>();
             }
             Object.Destroy(go);
@@ -135,6 +137,117 @@ namespace NullSpace.Puzzles
             yield return CompleteOnGoal();
             if (Passed == false) yield break;
             Pass();
+        }
+    }
+
+    /// <summary>
+    /// Levels_v0.2 §4.8 main solution, the −90° route: E → R, ROTATE −90° (the shell sweeps past the box, which holds
+    /// its world pose), push the box south to world z = 12 then east to x = 1.5 (room-local (1.5, −2)), ROTATE +90°
+    /// back to 0°, ROTATE +90° again so the tray drops onto the box and Plate_R_01 powers R_02, walk north through
+    /// R_02 into X, EXIT pad. R is the 8 m cube at z = 14 (pivot (0,4,14)); world = room-local + (0,0,14). The box
+    /// only ever slides along world ±X / ±Z, so every walk and push target below is a world coordinate.
+    /// </summary>
+    public class Level04Autoplay : AutoplayRunner
+    {
+        public const string Id = "Level_04_Gravity";
+        public override string LevelId => Id;
+
+        static readonly Vector3 TrayTarget = new Vector3(1.5f, 0.5f, 12f);
+
+        MovableBody m_Box;
+        RoomShell m_RoomR;
+        PressurePlate m_Plate;
+
+        protected override IEnumerator Run()
+        {
+            yield return Wait(0.5f);
+            m_Box = GameObject.Find("Objects/Box_01")?.GetComponent<MovableBody>();
+            m_RoomR = m_Graph.RoomOf("Socket_R_02");
+            m_Plate = m_RoomR.transform.Find("InteractionPoints/Plate_R_01")?.GetComponent<PressurePlate>();
+            if (!Check(m_Box != null && m_Plate != null, "level has Box_01 and Plate_R_01")) yield break;
+            if (!Check(!m_Graph.Graph.IsPowered("Socket_R_02"), "R_02 starts offline")) yield break;
+
+            Step("1. E -> R through E_01");
+            yield return WalkThrough(new Vector3(0f, 0f, 12f), 1, 12f);
+            if (!Check(InRoom("Room_R"), $"arrived in Room_R (in {PlayerRoomId})")) yield break;
+            yield return WalkTo(new Vector3(0f, 0f, 12f), 0.1f, 8f);
+
+            Step("2. R: ROTATE -90 (S face down; the box stays in the world)");
+            Vector3 boxPose = m_Box.transform.position;
+            yield return Rotate(-1);
+            if (Passed == false) yield break;
+            if (!Check(m_RoomR.QuarterTurns == 3, "R at the -90 pose")) yield break;
+            if (!Check(Vector3.Distance(boxPose, m_Box.transform.position) < 0.02f,
+                    "box held its world pose while the shell swept past")) yield break;
+
+            Step("3. R: push the box south to world z = 12 (room-local z = -2)");
+            yield return WalkTo(new Vector3(-1.5f, 0f, 12f), 0.08f, 8f);
+            yield return WalkTo(new Vector3(-1.5f, 0f, 16.95f), 0.08f, 8f);
+            yield return WalkTo(new Vector3(-2.5f, 0f, 16.95f), 0.08f, 8f);
+            yield return PushBox(Vector3.back, new Vector3(-2.5f, 0.5f, 12f));
+            if (Passed == false) yield break;
+
+            Step("4. R: push the box east to world x = 1.5 (room-local (1.5, -2))");
+            yield return WalkTo(new Vector3(-3.45f, 0f, 12.95f), 0.08f, 8f);
+            yield return WalkTo(new Vector3(-3.45f, 0f, m_Box.transform.position.z), 0.08f, 8f);
+            yield return PushBox(Vector3.right, TrayTarget);
+            if (Passed == false) yield break;
+            yield return WalkTo(new Vector3(-1.5f, 0f, 12f), 0.1f, 8f);
+
+            Step("5. R: ROTATE +90 back to 0 (ridge returns to the floor, clear of the box)");
+            yield return Rotate(+1);
+            if (Passed == false) yield break;
+            if (!Check(m_RoomR.QuarterTurns == 0, "R back at the 0 pose")) yield break;
+            if (!Check(!m_Graph.Graph.IsPowered("Socket_R_02"), "R_02 still offline")) yield break;
+
+            Step("6. R: ROTATE +90; the tray drops onto the box and powers R_02");
+            yield return Rotate(+1);
+            if (Passed == false) yield break;
+            yield return Until(() => m_Box.IsGrounded && m_Plate.IsPressed, 3f);
+            if (!Check(m_Plate.IsPressed, "plate pressed under the boxed tray")) yield break;
+            if (!Check(m_Graph.Graph.IsPowered("Socket_R_02") && m_Graph.Graph.IsTraversable("Socket_R_02"),
+                    "R_02 powered and traversable")) yield break;
+            if (!Check(Vector3.Distance(new Vector3(TrayTarget.x, m_Box.transform.position.y, TrayTarget.z),
+                    m_Box.transform.position) < 0.15f, "box settled at the tray target")) yield break;
+
+            Step("7. R -> X through R_02");
+            yield return WalkTo(new Vector3(0f, 0f, 15f), 0.15f, 8f);
+            yield return WalkThrough(new Vector3(0f, 0f, 20f), 2, 12f);
+            if (!Check(InRoom("Room_X"), $"arrived in Room_X (in {PlayerRoomId})")) yield break;
+
+            Step("8. X: walk to the EXIT pad");
+            yield return CompleteOnGoal();
+            if (Passed == false) yield break;
+            Pass();
+        }
+
+        /// <summary>
+        /// Faces <paramref name="axis"/> and walks into the box until the box's projection on that axis reaches
+        /// <paramref name="target"/>. The motor's push hook (SYS-11) does the sliding, exactly as for a player.
+        /// The tray encloses any box centre within ±0.3 m of its target, so the assertions stay well inside that.
+        /// </summary>
+        IEnumerator PushBox(Vector3 axis, Vector3 target)
+        {
+            float end = Time.time + 10f;
+            while (Vector3.Dot(target - m_Box.transform.position, axis) > 0.09f && Time.time < end)
+            {
+                if (!m_Box.IsGrounded)
+                {
+                    Fail("box lost grounding while pushing");
+                    yield break;
+                }
+                float angle = TurnToward(axis);
+                m_Motor.MoveInput = Mathf.Abs(angle) < 30f ? Vector2.up : Vector2.zero;
+                yield return null;
+            }
+            m_Motor.MoveInput = Vector2.zero;
+            yield return Until(() => m_Motor.Velocity.magnitude < 0.05f, 1f);
+            yield return Wait(0.3f);
+            float along = Vector3.Dot(target - m_Box.transform.position, axis);
+            Vector3 lateral = Vector3.ProjectOnPlane(m_Box.transform.position - target, axis);
+            if (!Check(Mathf.Abs(along) < 0.2f,
+                    $"box reached {target} along the push axis (box at {m_Box.transform.position})")) yield break;
+            Check(lateral.magnitude < 0.15f, $"push stayed near a single room axis (lateral {lateral.magnitude:F3} m)");
         }
     }
 }

@@ -11,12 +11,12 @@ using Object = UnityEngine.Object;
 namespace NullSpace.Tests.PlayMode
 {
     /// <summary>
-    /// SYS-01 level flow: main menu → New Game → 01 → 02 → 03 in one go (played by the same robot runs the build's
-    /// <c>-autoplay</c> uses), progress on disk, "restart" (reload the save) → Continue; quitting mid-sequence;
+    /// SYS-01 level flow: main menu → New Game → 01 → 02 → 03 → 04 in one go (01–03 use the build's autoplay,
+    /// 04 uses keyboard input), progress on disk, "restart" (reload the save) → Continue; quitting mid-sequence;
     /// pause menu → main menu. Saves go to a temporary file (see <see cref="LevelRobotFixture"/>).
     /// </summary>
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
-    public class LevelFlowPlayTests : LevelRobotFixture
+    public class LevelFlowPlayTests : ObjectsRotationRobotFixture
     {
         protected override string SceneName => LevelSequence.MainMenuScene;
 
@@ -30,7 +30,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator FromMainMenu_NewGame_PlaysOneToThreeInOneGo_ThenAfterRestartContinueOpensThree()
+        public IEnumerator FromMainMenu_NewGame_PlaysOneToFourInOneGo_ThenAfterRestartContinueOpensFour()
         {
             LogAssert.ignoreFailingMessages = true;
             yield return LoadMenu();
@@ -39,13 +39,20 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(MainMenu.IsUnlocked("Level_02_Rotation"));
             Assert.IsFalse(MainMenu.ChooseLevel("Level_03_Connection"), "locked levels cannot be opened");
 
-            AutoplaySession session = AutoplaySession.Begin(LevelSequence.Levels, startFromMenu: true, freshProgress: false);
+            MainMenu.ChooseNewGame();
+            var autoplayLevels = new[] { "Level_01_Entry", "Level_02_Rotation", "Level_03_Connection" };
+            // Autoplay has no 04 runner yet. Keep its 01–03 routes, then finish 04 through the Input System.
+            // The full-sequence save assertions below include 04 after its input route completes.
+            AutoplaySession session = AutoplaySession.Begin(autoplayLevels, startFromMenu: false, freshProgress: false);
             yield return WaitUntil(() => session.Passed.HasValue, 300f);
             Assert.IsTrue(session.Passed == true, $"01 -> 03 run failed: {session.FailReason}");
-            CollectionAssert.AreEqual(LevelSequence.Levels, session.PassedLevels);
-            Assert.AreEqual("Level_03_Connection", ActiveScene);
-            Assert.IsTrue(Menu.CompleteScreenVisible, "end-of-sequence completion screen");
+            CollectionAssert.AreEqual(autoplayLevels, session.PassedLevels);
             Object.Destroy(session.gameObject);
+            yield return ExpectAdvanceTo("Level_04_Gravity");
+            yield return RunMainSolution(loadScene: false);
+            Assert.AreEqual("Level_04_Gravity", ActiveScene);
+            Assert.IsTrue(Menu.CompleteScreenVisible, "end-of-sequence completion screen");
+            StringAssert.Contains("LEVEL 04 COMPLETE", Menu.CompleteTitle);
 
             // "Quit and relaunch": drop the in-memory progress, back to the menu, which reads the file.
             Menu.ChooseMainMenu();
@@ -53,8 +60,8 @@ namespace NullSpace.Tests.PlayMode
             yield return null;
             GameProgress.Reload();
             Assert.IsTrue(MainMenu.ContinueAvailable);
-            Assert.AreEqual("Level_03_Connection", MainMenu.ContinueLevel);
-            StringAssert.Contains("THE CONNECTION", MainMenu.ContinueText);
+            Assert.AreEqual("Level_04_Gravity", MainMenu.ContinueLevel);
+            StringAssert.Contains("THE GRAVITY", MainMenu.ContinueText);
             foreach (string level in LevelSequence.Levels)
             {
                 Assert.IsTrue(MainMenu.IsUnlocked(level), $"{level} in level select");
@@ -62,8 +69,8 @@ namespace NullSpace.Tests.PlayMode
                 Assert.Greater(GameProgress.Current.Record(level).bestSeconds, 0f, "best time recorded");
             }
             MainMenu.ChooseContinue();
-            yield return WaitUntil(() => ActiveScene == "Level_03_Connection", 5f);
-            Assert.AreEqual("Level_03_Connection", ActiveScene);
+            yield return WaitUntil(() => ActiveScene == "Level_04_Gravity", 5f);
+            Assert.AreEqual("Level_04_Gravity", ActiveScene);
         }
 
         [UnityTest]

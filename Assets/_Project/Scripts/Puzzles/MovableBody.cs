@@ -25,6 +25,8 @@ namespace NullSpace.Puzzles
         const float SkinWidth = 0.01f;
         const float GroundProbeExtra = 0.05f;
         const float PushSweepLift = 0.02f;
+        /// <summary>Tallest lip a pushed box slides over (door-frame edges, 0.05 m). Steps (0.3 m) still block.</summary>
+        public const float MaxStepOver = 0.1f;
 
         static readonly List<MovableBody> s_All = new List<MovableBody>();
         /// <summary>Every live MovableBody (SYS-16 Reset iterates this).</summary>
@@ -171,15 +173,41 @@ namespace NullSpace.Puzzles
             // Sweep from slightly above the resting pose: the body rests within PhysX's contact offset of the floor,
             // so a sweep from the resting pose reports the floor as an initial overlap and never moves. The lift is far
             // below any obstacle worth stopping at (the step-free rule still holds: a 0.02 m lip is not a step).
-            Vector3 lift = Room != null ? -Room.CellGravity.normalized * PushSweepLift : Vector3.zero;
-            if (CastBox(from + lift, axis, distance, out RaycastHit hit))
-                distance = Mathf.Max(0f, hit.distance - SkinWidth);
-            if (distance < 1e-5f) return 0f;
-            Vector3 target = ClampToRoom(from + axis * distance);
+            Vector3 up = Room != null ? -Room.CellGravity.normalized : Vector3.up;
+            float flat = distance;
+            if (CastBox(from + up * PushSweepLift, axis, distance, out RaycastHit hit))
+                flat = Mathf.Max(0f, hit.distance - SkinWidth);
+            Vector3 target = from + axis * flat;
+            if (flat < distance - 1e-4f && TryStepOver(from, up, axis, distance, flat, out Vector3 stepped))
+                target = stepped;
+
+            target = ClampToRoom(target);
             float moved = Vector3.Dot(target - from, axis);
             if (moved <= 1e-5f) return 0f;
-            transform.position = from + axis * moved;
+            transform.position = target;
             return moved;
+        }
+
+        /// <summary>
+        /// Lips up to <see cref="MaxStepOver"/> (door-frame edges that become floor after a ROTATE) do not stop a box;
+        /// real steps (0.3 m) and the 0.6 m ridge still do (SYS-11). Sweeps again from above the lip and settles the
+        /// box onto whatever is below.
+        /// </summary>
+        bool TryStepOver(Vector3 from, Vector3 up, Vector3 axis, float distance, float flat, out Vector3 result)
+        {
+            result = default;
+            float rise = MaxStepOver + PushSweepLift;
+            if (CastBox(from, up, rise, out _)) return false; // no headroom
+            Vector3 high = from + up * rise;
+            float ahead = distance;
+            if (CastBox(high, axis, distance, out RaycastHit block))
+                ahead = Mathf.Max(0f, block.distance - SkinWidth);
+            if (ahead <= flat + 1e-4f) return false; // blocked just as much up there: a real obstacle
+            Vector3 over = high + axis * ahead;
+            if (!CastBox(over, -up, rise + SkinWidth, out RaycastHit ground) || Vector3.Dot(ground.normal, up) < 0.7f)
+                return false;
+            result = over - up * Mathf.Max(0f, ground.distance - SkinWidth);
+            return true;
         }
 
         /// <summary>Phase stasis (SYS-12): no gravity, no collision, world pose unchanged.</summary>

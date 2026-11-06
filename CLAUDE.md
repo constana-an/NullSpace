@@ -246,10 +246,11 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 
 - **所在阶段**：Vertical Slice v0.2。Sprint 0–6（含 S6A 美术风格、S6B 关卡流程、S6C 手感修复、S6D Art_v2）**全部已合入 main**。历史细节看 `git log` 和 `Documentation/VerticalSlice_v0.2_Plan.md`，这里不重复。
 - **已有关卡**（`Assets/_Project/Data/Levels/`）：`Prototype_01`、`Level_01_Entry`、`Level_02_Rotation`、`Level_03_Connection`，以及沙盒 `Sandbox_Greybox_01` / `Sandbox_Rotation_01` / `Sandbox_Connect_01`。四个正式关都用 `Art_v2`（`LevelStyles.json`）。
-- **S7B 物体与供电（分支 `s7b-objects`，未合入、未提交）**：`fixtures`（Block / Tray + 压力板）、`objects`（1 m 箱子 `MovableBody`，推箱、按 CellGravity 下落、不出房间）、墙门 `elevation` / `up`（侧躺、倒立）/ `powered`、RoomGraph 供电（`IsPowered` / `SetPowered` / `IsTraversable`，未供电门实心不可穿越）、旋转 × 物体（`ObjectBlocked`、相位 Stasis、预览画固定装置落点）、Reset 与扫描器 `OFFLINE`。沙盒 `Sandbox_Objects_01`（关卡 04 布局，主解 / 替代解 / 陷阱 1–4 都有机器人测试）。契约与决策：`Documentation/Architecture/S7B_Objects_Design.md`。
+- **S7B 物体与供电（分支 `s7b-objects` 已提交；S8B 在其上的 `s8b-level-04`，均未合入 main）**：`fixtures`（Block / Tray + 压力板）、`objects`（1 m 箱子 `MovableBody`，推箱、按 CellGravity 下落、不出房间）、墙门 `elevation` / `up`（侧躺、倒立）/ `powered`、RoomGraph 供电（`IsPowered` / `SetPowered` / `IsTraversable`，未供电门实心不可穿越）、旋转 × 物体（`ObjectBlocked`、相位 Stasis、预览画固定装置落点）、Reset 与扫描器 `OFFLINE`。沙盒 `Sandbox_Objects_01`（关卡 04 布局）。箱子能越过 ≤ 0.1 m 的小坎（门框转到地上形成的 5 cm 边，`MovableBody.MaxStepOver`），台阶 0.3 m / 矮墙 0.6 m 仍挡箱。
+- **S8B 关卡 04**：`Level_04_Gravity`（THE GRAVITY）接在 03 之后，是当前序列最后一关（完成画面 LEVEL 04 COMPLETE - END OF DEMO）；构建内 `-autoplay` 跑 01→04 + 原型；四姿态表、主解 / 替代解 / 陷阱 1–4、03→04 流程都有测试。契约与决策：`Documentation/Architecture/S7B_Objects_Design.md`。
 - **已有系统**：自研 PlayerMotor + 手感层、ROTATE（方案 B）、RoomGraph 替换语义 CONNECT、穿门求解器、扫描器、注视发现、PuzzleDirector / Reset、主菜单 + 01→03 流程 + 本地存档、`abilities` 提示、设置菜单（灵敏度 / 反转 Y / FOV / 晃动 / 旋转舒适档）、`[Playtest]` 日志、`-autoplay` 构建验收。
-- **验证状态**（s7b-objects，2026-11-05）：EditMode 300 + PlayMode 90 全绿；macOS 构建 0 错误；构建内 `-autoplay` 四关 PASS。S6 复试通过（2026-11-05）。
+- **验证状态**（s8b-level-04，2026-11-05）：EditMode 310 + PlayMode 97 全绿；macOS 构建 0 错误；构建内 `-autoplay` 五关 PASS。S6 复试通过（2026-11-05）。
 - **尚未做**：S7B 的门框指示灯与电缆涂装（归 S7A）、美术套件扩展（S7A）、中英双语与字符串表（S7C，仅剩 SYS-05）、关卡 04–06、外部段与结尾、Windows 实测。
-- **下一步**：你试玩 `Sandbox_Objects_01`（推箱与托盘手感）→ 合入 S7B → S8B 关卡 04（基本就是把沙盒升级成正式关）、S7A / S7C 并行。需求见 `Documentation/GDD/Levels_v0.2.md`，任务拆分见计划文档 §2–§3。
+- **下一步**：你试玩关卡 04（推箱与托盘手感，计划 §7）→ 合入 S7B + S8B → S9B 递归系统 + 关卡 05（关键路径），S7A / S7C 并行。需求见 `Documentation/GDD/Levels_v0.2.md`，任务拆分见计划文档 §2–§3。
 - **已知问题**：`Documentation/Issues.md`（近期重点：#23 旋转起始单帧卡顿、#25 真机鼠标灵敏度、#26 窗户都正对其他房间看不到街景）。
 - **工程位置**：只在 `~/Dev/NullSpace` 工作。`~/Documents/Claude/Projects/Null Space` 是已过期的旧副本（iCloud 会生成冲突副本破坏 Library，见 Issues #14），别在那里改。

@@ -30,6 +30,7 @@ namespace NullSpace.Core
             ["level.Level_01_Entry"] = "01  THE ENTRY",
             ["level.Level_02_Rotation"] = "02  THE ROTATION",
             ["level.Level_03_Connection"] = "03  THE CONNECTION",
+            ["level.Level_04_Gravity"] = "04  THE GRAVITY",
             // First-time hints (SYS-02); {0} = binding label
             ["hint.move"] = "[{0}] MOVE   [{1}] LOOK",
             ["hint.scanSpotted"] = "DOOR SPOTTED   [{0}] SCAN",

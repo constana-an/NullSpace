@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace NullSpace.Tests.EditMode
 {
-    /// <summary>S6B data and flow rules: level JSON of 01–03 (Levels_v0.2 §1–3), abilities, progress save, build order.</summary>
+    /// <summary>Data and flow rules: level JSON of 01–04 (Levels_v0.2 §1–4), abilities, progress save, build order.</summary>
     public class LevelFlowDataTests
     {
         static LevelLayout Load(string levelId) =>
@@ -49,6 +49,7 @@ namespace NullSpace.Tests.EditMode
         [TestCase("Level_01_Entry", true, false, false)]
         [TestCase("Level_02_Rotation", true, true, false)]
         [TestCase("Level_03_Connection", true, false, true)]
+        [TestCase("Level_04_Gravity", true, true, false)]
         public void Abilities_FollowTheLevelTable(string id, bool scan, bool rotate, bool connect)
         {
             LevelAbilities a = Load(id).abilities;
@@ -162,7 +163,12 @@ namespace NullSpace.Tests.EditMode
             Assert.IsFalse(q.IsUnlocked("Level_03_Connection"));
 
             q.MarkCompleted("Level_03_Connection", 10f);
-            Assert.AreEqual("Level_03_Connection", q.CurrentLevel, "last level: Continue stays on it");
+            GameProgress.Reload();
+            Assert.AreEqual("Level_04_Gravity", GameProgress.Current.CurrentLevel, "03 unlocks 04 for Continue");
+            Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_04_Gravity"));
+            GameProgress.Current.MarkCompleted("Level_04_Gravity", 12f);
+            GameProgress.Reload();
+            Assert.AreEqual("Level_04_Gravity", GameProgress.Current.CurrentLevel, "last level: Continue stays on it");
         }
 
         [Test]
@@ -181,11 +187,12 @@ namespace NullSpace.Tests.EditMode
             var order = LevelSceneGenerator.BuildOrder(new[]
             {
                 S("Level_02_Rotation"), S("Prototype_01"), S("Sandbox_Greybox_01"), S("Level_01_Entry"),
-                S(LevelSequence.MainMenuScene), S("Level_03_Connection"),
+                S("Level_04_Gravity"), S(LevelSequence.MainMenuScene), S("Level_03_Connection"),
             });
             CollectionAssert.AreEqual(new[]
             {
                 S("MainMenu"), S("Level_01_Entry"), S("Level_02_Rotation"), S("Level_03_Connection"),
+                S("Level_04_Gravity"),
                 S("Prototype_01"), S("Sandbox_Greybox_01"),
             }, order);
         }
@@ -194,10 +201,13 @@ namespace NullSpace.Tests.EditMode
         public void Sequence_NextAndNumbers()
         {
             Assert.AreEqual("Level_02_Rotation", LevelSequence.Next("Level_01_Entry"));
-            Assert.IsNull(LevelSequence.Next("Level_03_Connection"));
+            Assert.AreEqual("Level_04_Gravity", LevelSequence.Next("Level_03_Connection"));
+            Assert.IsNull(LevelSequence.Next("Level_04_Gravity"));
             Assert.IsNull(LevelSequence.Next("Prototype_01"));
             Assert.AreEqual("03", LevelSequence.Number("Level_03_Connection"));
-            Assert.IsTrue(LevelSequence.IsLast("Level_03_Connection"));
+            Assert.AreEqual("04", LevelSequence.Number("Level_04_Gravity"));
+            Assert.IsFalse(LevelSequence.IsLast("Level_03_Connection"));
+            Assert.IsTrue(LevelSequence.IsLast("Level_04_Gravity"));
         }
     }
 }
