@@ -389,7 +389,9 @@ namespace NullSpace.Player
                     // Axis from the direction, not the remaining length: at tiny frame times the remainder is below PushAxis's
                     // zero threshold even though the player is clearly walking into the box.
                     Vector3 pushAxis = MovableBodyMath.PushAxis(direction, -m_Gravity.Up);
-                    if (pushAxis != Vector3.zero)
+                    // Only push the face we are walking into: sliding along a side face (axis ⟂ the face normal) must
+                    // not drag the box along with us.
+                    if (pushAxis != Vector3.zero && Vector3.Dot(pushAxis, -hit.normal) > 0.9f) // 0.9: corner contacts (~0.71) don't push
                     {
                         pushedBox = true;
                         float moved = movable.TryPush(pushAxis, dt);

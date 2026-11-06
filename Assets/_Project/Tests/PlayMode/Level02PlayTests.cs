@@ -85,8 +85,8 @@ namespace NullSpace.Tests.PlayMode
             int before = Traversal.TraversalCount;
             Camera.SetPitch(0f);
             Press(m_Keyboard.wKey);
-            float end = Time.realtimeSinceStartup + 5f;
-            while (Traversal.TraversalCount == before && Time.realtimeSinceStartup < end)
+            float end = RobotClock.Now + 5f;
+            while (Traversal.TraversalCount == before && RobotClock.Now < end)
             {
                 if (!Traversal.IsTransitioning) FaceToward(new Vector3(0f, 0f, 13.25f));
                 yield return null;

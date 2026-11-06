@@ -1,0 +1,413 @@
+using System;
+using System.Collections.Generic;
+using NullSpace.Core;
+using NullSpace.Player;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace NullSpace.Puzzles
+{
+    public enum EndingState
+    {
+        /// <summary>Not started (every level has the object; only a <c>goal.ending</c> level uses it).</summary>
+        Idle,
+        /// <summary>The camera leaves the eye (first 0.5 s of the move). Reduced motion: the fade to black.</summary>
+        Detaching,
+        /// <summary>8 s crane shot: ~300 m back along the player's up, rolling to world-upright. Skipped on reduced motion.</summary>
+        PullingBack,
+        /// <summary>NULL SPACE + time / rotations / links; ~4 s or Confirm.</summary>
+        Title,
+        /// <summary>Finished: fading out, then the main menu loads.</summary>
+        Done
+    }
+
+    /// <summary>
+    /// SYS-33 ending sequence (Levels_v0.2 §6.8, S10B contract). <see cref="PuzzleDirector"/> calls <see cref="Begin"/>
+    /// when an ending goal is reached. Then:
+    ///  - input is locked (the puzzle is in <see cref="PuzzleState.Ending"/>, the body in Stasis);
+    ///  - the player camera is detached from the head and flown by this component (no Cinemachine): one smooth
+    ///    ease over <see cref="DetachSeconds"/> + <see cref="PullBackSeconds"/>, ~<see cref="PullBackDistance"/> m back
+    ///    along the player's up at <see cref="Begin"/>, always looking at the player's point, rolling so world +Y ends
+    ///    at the top of the screen (the building stands upright again);
+    ///  - the wind keeps blowing (own loop), every other audio source fades out (<see cref="OtherAudioVolume"/> is the
+    ///    hook a future music system reads);
+    ///  - the title (<c>EndingView</c>) shows NULL SPACE and the PuzzleDirector stats for ~<see cref="TitleSeconds"/>
+    ///    or until Confirm; progress is marked as all levels completed; fade out and back to the main menu.
+    /// Comfort "reduced motion": no camera move — fade to black, cut to the static far shot, title.
+    /// Runs on scaled time (the pause menu cannot open while the puzzle blocks input).
+    /// </summary>
+    [DefaultExecutionOrder(200)] // after the view layer: the camera pose written here is the final one each frame
+    public class EndingDirector : MonoBehaviour
+    {
+        public const float DetachSeconds = 0.5f;
+        public const float PullBackSeconds = 8f;
+        public const float PullBackDistance = 300f;
+        public const float TitleSeconds = 4f;
+        /// <summary>Confirm is ignored for this long after the title appears (no accidental skip).</summary>
+        public const float TitleConfirmDelay = 1f;
+        /// <summary>Reduced motion: fade to black, and the fade back in on the far shot.</summary>
+        public const float ReducedFadeSeconds = 0.5f;
+        /// <summary>Done: fade to black before the main menu loads.</summary>
+        public const float ExitFadeSeconds = 0.6f;
+        const float OtherAudioFadeSeconds = 2f;
+        const float WindLevel = 0.35f;
+        const float WindFadeSeconds = 1.5f;
+        const float MinFarClip = 2000f;
+
+        [SerializeField] PuzzleDirector puzzle;
+        [SerializeField] PlayerMotor player;
+        [SerializeField] bool loadMainMenuWhenDone = true;
+
+        public PuzzleDirector Puzzle { get => puzzle; set => puzzle = value; }
+        public PlayerMotor Player { get => player; set => player = value; }
+        /// <summary>Tests can keep the scene after <see cref="EndingState.Done"/>; the game always loads the menu.</summary>
+        public bool LoadMainMenuWhenDone { get => loadMainMenuWhenDone; set => loadMainMenuWhenDone = value; }
+
+        public EndingState State { get; private set; }
+        public bool IsActive => State != EndingState.Idle;
+        /// <summary>0..1 through the camera part (Detaching + PullingBack, or the reduced-motion fade); 1 from Title on.</summary>
+        public float Progress { get; private set; }
+        /// <summary>The comfort setting was "reduced motion" at <see cref="Begin"/>: fade + cut, no camera move.</summary>
+        public bool UsedReducedMotionPath { get; private set; }
+        /// <summary>0 = clear, 1 = black. Drawn by <c>EndingView</c>.</summary>
+        public float FadeAlpha { get; private set; }
+        /// <summary>Seconds spent in the current state.</summary>
+        public float StateSeconds { get; private set; }
+        /// <summary>Music hook: 1 → 0 as the ending starts; every non-wind source is scaled by it.</summary>
+        public float OtherAudioVolume { get; private set; } = 1f;
+        /// <summary>The ending's own wind loop, 0..1.</summary>
+        public float WindVolume { get; private set; }
+        /// <summary>The detached camera (the player's view camera) while the ending runs.</summary>
+        public Camera EndingCamera { get; private set; }
+        /// <summary>The point the camera keeps looking at (the player's feet at <see cref="Begin"/>).</summary>
+        public Vector3 FocusPoint { get; private set; }
+        /// <summary>The pull-back direction: the player's up at <see cref="Begin"/> (+X on the outside).</summary>
+        public Vector3 PullDirection { get; private set; }
+        /// <summary>The camera's distance from its start along <see cref="PullDirection"/>.</summary>
+        public float PullDistance { get; private set; }
+        /// <summary>Stats captured at Begin from the PuzzleDirector.</summary>
+        public float CompletionSeconds { get; private set; }
+        public int Rotations { get; private set; }
+        public int Connects { get; private set; }
+        public string StatsText => $"TIME {(int)(CompletionSeconds / 60f)}:{(int)(CompletionSeconds % 60f):00}    " +
+                                   $"ROTATIONS {Rotations}    LINKS {Connects}";
+
+        public event Action<EndingState> StateChanged;
+        /// <summary>Raised once on entering <see cref="EndingState.Done"/> (before the main menu loads).</summary>
+        public event Action Finished;
+
+        Vector3 m_CameraStart;
+        Quaternion m_RotationStart;
+        Vector3 m_StartHint;
+        bool m_Confirmed;
+        bool m_MenuRequested;
+        AudioSource m_Wind;
+        readonly Dictionary<AudioSource, (float baseVolume, float written)> m_Others =
+            new Dictionary<AudioSource, (float, float)>();
+        InputActionAsset m_Actions;
+        readonly List<InputAction> m_ConfirmActions = new List<InputAction>();
+        PlayerInputController m_Input;
+
+        void Start()
+        {
+            if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
+            if (player == null) player = FindAnyObjectByType<PlayerMotor>();
+        }
+
+        void OnDestroy()
+        {
+            m_ConfirmActions.Clear();
+            if (m_Actions != null) Destroy(m_Actions);
+        }
+
+        /// <summary>
+        /// Starts the sequence (PuzzleDirector, on reaching an ending goal). Returns false if it already ran or there is
+        /// no player camera.
+        /// </summary>
+        public bool Begin()
+        {
+            if (IsActive) return false;
+            if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
+            if (player == null) player = FindAnyObjectByType<PlayerMotor>();
+            if (player == null) return false;
+            var playerCamera = player.GetComponentInChildren<PlayerCamera>();
+            Camera camera = playerCamera != null && playerCamera.ViewCamera != null
+                ? playerCamera.ViewCamera
+                : player.GetComponentInChildren<Camera>();
+            if (camera == null) return false;
+
+            player.ClearInput();
+            player.EnterStasis();
+            if (puzzle != null)
+            {
+                CompletionSeconds = puzzle.CompletionSeconds;
+                Rotations = puzzle.Rotations;
+                Connects = puzzle.Connects;
+            }
+
+            EndingCamera = camera;
+            m_CameraStart = camera.transform.position;
+            m_RotationStart = camera.transform.rotation;
+            PullDirection = player.Up;
+            FocusPoint = player.FeetPosition;
+            m_StartHint = player.transform.forward;
+            // The camera now belongs to the ending: no view bob, no pitch, no body yaw moves it any more.
+            camera.transform.SetParent(null, worldPositionStays: true);
+            camera.farClipPlane = Mathf.Max(camera.farClipPlane, MinFarClip);
+
+            UsedReducedMotionPath = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
+            CaptureOtherAudio();
+            StartWind();
+            m_Input = player.GetComponent<PlayerInputController>();
+            Debug.Log($"[EndingDirector] Begin reducedMotion={UsedReducedMotionPath} up={PullDirection} " +
+                      $"focus={FocusPoint} {StatsText}");
+            SetState(EndingState.Detaching);
+            return true;
+        }
+
+        /// <summary>Title: skip to the main menu (Confirm / Jump / Interact; ignored for the first second).</summary>
+        public void Confirm()
+        {
+            if (State == EndingState.Title && StateSeconds >= TitleConfirmDelay) m_Confirmed = true;
+        }
+
+        void Update()
+        {
+            if (!IsActive) return;
+            float dt = Time.deltaTime;
+            StateSeconds += dt;
+            UpdateAudio(dt);
+            switch (State)
+            {
+                case EndingState.Detaching:
+                    if (UsedReducedMotionPath)
+                    {
+                        FadeAlpha = Mathf.Clamp01(StateSeconds / ReducedFadeSeconds);
+                        Progress = FadeAlpha;
+                        if (StateSeconds >= ReducedFadeSeconds)
+                        {
+                            CutToFarShot();
+                            EnterTitle();
+                        }
+                    }
+                    else
+                    {
+                        Progress = CameraTime / (DetachSeconds + PullBackSeconds);
+                        if (StateSeconds >= DetachSeconds) SetState(EndingState.PullingBack);
+                    }
+                    break;
+                case EndingState.PullingBack:
+                    Progress = Mathf.Clamp01(CameraTime / (DetachSeconds + PullBackSeconds));
+                    if (StateSeconds >= PullBackSeconds) EnterTitle();
+                    break;
+                case EndingState.Title:
+                    if (UsedReducedMotionPath) FadeAlpha = 1f - Mathf.Clamp01(StateSeconds / ReducedFadeSeconds);
+                    PollConfirm();
+                    if (m_Confirmed || StateSeconds >= TitleSeconds) EnterDone();
+                    break;
+                case EndingState.Done:
+                    FadeAlpha = Mathf.Max(FadeAlpha, Mathf.Clamp01(StateSeconds / ExitFadeSeconds));
+                    if (StateSeconds >= ExitFadeSeconds && !m_MenuRequested && loadMainMenuWhenDone)
+                    {
+                        m_MenuRequested = true;
+                        LevelFlow.LoadMainMenu();
+                    }
+                    break;
+            }
+        }
+
+        /// <summary>Seconds since the camera move started (Detaching + PullingBack).</summary>
+        float CameraTime => State == EndingState.Detaching ? StateSeconds
+                          : State == EndingState.PullingBack ? DetachSeconds + StateSeconds
+                          : DetachSeconds + PullBackSeconds;
+
+        void LateUpdate()
+        {
+            if (!IsActive || EndingCamera == null || UsedReducedMotionPath) return;
+            if (State != EndingState.Detaching && State != EndingState.PullingBack) return;
+            PoseCamera(CameraTime / (DetachSeconds + PullBackSeconds));
+        }
+
+        /// <summary>
+        /// The crane shot at normalised time <paramref name="x"/> (0..1). One smoothstep for the distance, so the
+        /// 0.5 s detach is its gentle start and the pull ends at rest; the aim at the player's point blends in over the
+        /// first ~3 s and the roll to world-upright over the middle of the move.
+        /// </summary>
+        void PoseCamera(float x)
+        {
+            x = Mathf.Clamp01(x);
+            float total = DetachSeconds + PullBackSeconds;
+            float t = x * total;
+            PullDistance = PullBackDistance * Smooth(x);
+            Vector3 position = m_CameraStart + PullDirection * PullDistance;
+            float aim = Smooth(Mathf.Clamp01(t / 3f));
+            float roll = Smooth(Mathf.Clamp01((t - 1.5f) / 6f));
+            Quaternion look = LookAtFocus(position, roll);
+            EndingCamera.transform.SetPositionAndRotation(position, Quaternion.Slerp(m_RotationStart, look, aim));
+        }
+
+        /// <summary>Reduced motion: the final frame of the crane shot, at once.</summary>
+        void CutToFarShot()
+        {
+            if (EndingCamera == null) return;
+            PullDistance = PullBackDistance;
+            Vector3 position = m_CameraStart + PullDirection * PullBackDistance;
+            EndingCamera.transform.SetPositionAndRotation(position, LookAtFocus(position, 1f));
+        }
+
+        /// <summary>Looks from <paramref name="position"/> at the focus; screen-up turns from the player's heading to world +Y.</summary>
+        Quaternion LookAtFocus(Vector3 position, float roll)
+        {
+            Vector3 look = FocusPoint - position;
+            if (look.sqrMagnitude < 1e-6f) look = -PullDirection;
+            look.Normalize();
+            Vector3 startHint = Vector3.ProjectOnPlane(m_StartHint, look);
+            if (startHint.sqrMagnitude < 1e-6f) startHint = Vector3.ProjectOnPlane(Vector3.up, look);
+            if (startHint.sqrMagnitude < 1e-6f) startHint = Vector3.ProjectOnPlane(Vector3.forward, look);
+            Vector3 endHint = Vector3.ProjectOnPlane(Vector3.up, look);
+            // Looking straight down world Y (an ending under normal gravity) has no "upright" roll: keep the heading.
+            if (endHint.sqrMagnitude < 1e-4f) endHint = startHint;
+            Vector3 hint = Vector3.Slerp(startHint.normalized, endHint.normalized, roll);
+            return Quaternion.LookRotation(look, hint);
+        }
+
+        static float Smooth(float x) => x * x * (3f - 2f * x);
+
+        void EnterTitle()
+        {
+            Progress = 1f;
+            if (!UsedReducedMotionPath)
+            {
+                FadeAlpha = 0f;
+                if (EndingCamera != null) PoseCamera(1f); // the exact end of the crane shot, held under the title
+            }
+            else CutToFarShot();
+            // The ending counts as clearing the game (sequence levels only: sandboxes never write the save).
+            LevelInfo level = LevelInfo.Find();
+            if (level != null && level.InSequence) GameProgress.Current.MarkGameCompleted();
+            EnableConfirmInput();
+            SetState(EndingState.Title);
+        }
+
+        void EnterDone()
+        {
+            Debug.Log($"[EndingDirector] Done ({(m_Confirmed ? "confirmed" : "timed out")}) -> main menu");
+            SetState(EndingState.Done);
+            Finished?.Invoke();
+        }
+
+        void SetState(EndingState state)
+        {
+            if (State == state) return;
+            State = state;
+            StateSeconds = 0f;
+            Debug.Log($"[EndingDirector] {state}");
+            StateChanged?.Invoke(state);
+        }
+
+        // --- Input (Title only) -----------------------------------------------------------------------------------
+
+        /// <summary>A private copy of the player's actions: Confirm / Jump / Interact skip the title.</summary>
+        void EnableConfirmInput()
+        {
+            if (m_Input == null || m_Input.Actions == null || m_Actions != null) return;
+            m_Actions = Instantiate(m_Input.Actions);
+            InputActionMap map = m_Actions.FindActionMap("Player");
+            if (map == null) return;
+            foreach (string name in new[] { "Confirm", "Jump", "Interact" })
+            {
+                InputAction action = map.FindAction(name);
+                if (action == null) continue;
+                action.Enable();
+                m_ConfirmActions.Add(action);
+            }
+        }
+
+        void PollConfirm()
+        {
+            foreach (InputAction action in m_ConfirmActions)
+                if (action.WasPressedThisFrame()) Confirm();
+        }
+
+        /// <summary>The key shown under the title, from the active bindings (B7: never hard-coded).</summary>
+        public string ContinueKeyLabel => m_Input != null ? m_Input.BindingLabel("Jump") : "";
+
+        // --- Audio ------------------------------------------------------------------------------------------------
+
+        void CaptureOtherAudio()
+        {
+            m_Others.Clear();
+            foreach (AudioSource source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+                if (source != null) m_Others[source] = (source.volume, source.volume);
+        }
+
+        void StartWind()
+        {
+            if (m_Wind != null) return;
+            m_Wind = gameObject.AddComponent<AudioSource>();
+            m_Wind.playOnAwake = false;
+            m_Wind.loop = true;
+            m_Wind.spatialBlend = 0f;
+            m_Wind.volume = 0f;
+            m_Wind.clip = SynthesizeWind();
+            m_Wind.Play();
+        }
+
+        void UpdateAudio(float dt)
+        {
+            OtherAudioVolume = Mathf.MoveTowards(OtherAudioVolume, 0f, dt / OtherAudioFadeSeconds);
+            float windTarget = State == EndingState.Done ? 0f : WindLevel;
+            float windRate = State == EndingState.Done ? WindLevel / ExitFadeSeconds : WindLevel / WindFadeSeconds;
+            WindVolume = Mathf.MoveTowards(WindVolume, windTarget, windRate * dt);
+            if (m_Wind != null) m_Wind.volume = WindVolume;
+
+            // Sources whose owners rewrite the volume every frame (e.g. FallFeedback) are re-based on the new value.
+            var keys = new List<AudioSource>(m_Others.Keys);
+            foreach (AudioSource source in keys)
+            {
+                if (source == null || source == m_Wind)
+                {
+                    m_Others.Remove(source);
+                    continue;
+                }
+                (float baseVolume, float written) = m_Others[source];
+                if (!Mathf.Approximately(source.volume, written)) baseVolume = source.volume;
+                float volume = baseVolume * OtherAudioVolume;
+                source.volume = volume;
+                m_Others[source] = (baseVolume, volume);
+            }
+        }
+
+        /// <summary>Placeholder wind: looped brown noise with slow gusts (same style as the other synth audio).</summary>
+        static AudioClip SynthesizeWind()
+        {
+            const int rate = 22050;
+            const float seconds = 4f;
+            int count = (int)(rate * seconds);
+            var data = new float[count];
+            var random = new System.Random(6106);
+            float brown = 0f, low = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)rate;
+                float gust = 0.65f + 0.22f * Mathf.Sin(2f * Mathf.PI * 0.25f * t) + 0.13f * Mathf.Sin(2f * Mathf.PI * 0.75f * t + 1.1f);
+                float white = (float)(random.NextDouble() * 2.0 - 1.0);
+                brown = Mathf.Clamp(brown + white * 0.04f, -1f, 1f) * 0.995f;
+                low += (brown - low) * 0.12f;
+                data[i] = low * gust * 1.6f;
+            }
+            // Crossfade the last 0.25 s into the start so the loop never clicks.
+            int fade = rate / 4;
+            for (int i = 0; i < fade; i++)
+            {
+                float w = i / (float)fade;
+                data[i] = data[i] * w + data[count - fade + i] * (1f - w);
+            }
+            var trimmed = new float[count - fade];
+            Array.Copy(data, trimmed, trimmed.Length);
+            var clip = AudioClip.Create("EndingWind", trimmed.Length, 1, rate, false);
+            clip.SetData(trimmed, 0);
+            return clip;
+        }
+    }
+}

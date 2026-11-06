@@ -15,7 +15,13 @@ namespace NullSpace.Puzzles
         /// <summary>Goal reached: completion cue and fade to black. Input frozen.</summary>
         Completing,
         /// <summary>"PROTOTYPE COMPLETE" is showing; Reset Puzzle replays.</summary>
-        Complete
+        Complete,
+        /// <summary>
+        /// S10B: an ending goal (<see cref="GoalZone.IsEnding"/>) was reached. Entered right after
+        /// <see cref="Completing"/> (so the level flow still records the completion); the <see cref="EndingDirector"/>
+        /// owns the camera, audio, title and the return to the main menu. No fade, no completion screen, no Reset.
+        /// </summary>
+        Ending
     }
 
     /// <summary>
@@ -37,6 +43,7 @@ namespace NullSpace.Puzzles
         [SerializeField] ConnectController connect;
         [SerializeField] DoorTraversalController traversal;
         [SerializeField] SpatialFeedbackAudio feedbackAudio;
+        [SerializeField] EndingDirector ending;
         [Tooltip("Reset: fade out, restore, fade in — each this long.")]
         [SerializeField, Min(0.01f)] float resetFadeDuration = 0.2f;
         [SerializeField, Min(0.01f)] float completeFadeDuration = 1.5f;
@@ -44,6 +51,10 @@ namespace NullSpace.Puzzles
         public RoomGraphManager Graph { get => graph; set => graph = value; }
         public PlayerMotor Player { get => player; set => player = value; }
         public SpatialFeedbackAudio FeedbackAudio { get => feedbackAudio; set => feedbackAudio = value; }
+        /// <summary>Plays the ending when an ending goal is reached (S10B, SYS-33). Every generated level has one.</summary>
+        public EndingDirector Ending { get => ending; set => ending = value; }
+        /// <summary>The ending sequence has taken over (an ending goal was reached).</summary>
+        public bool IsEnding => State == PuzzleState.Ending;
 
         public PuzzleState State { get; private set; }
         public bool IsComplete => State == PuzzleState.Complete;
@@ -97,6 +108,7 @@ namespace NullSpace.Puzzles
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
+            if (ending == null) ending = FindAnyObjectByType<EndingDirector>();
             m_Respawn = player.GetComponent<PlayerRespawn>();
             m_Camera = player.GetComponentInChildren<PlayerCamera>();
             m_Goals.AddRange(FindObjectsByType<GoalZone>(FindObjectsSortMode.None));
@@ -125,7 +137,7 @@ namespace NullSpace.Puzzles
         /// </summary>
         public void RequestReset()
         {
-            if (State == PuzzleState.Resetting || State == PuzzleState.Completing) return;
+            if (State == PuzzleState.Resetting || State == PuzzleState.Completing || State == PuzzleState.Ending) return;
             m_ResetPending = true;
         }
 
@@ -190,6 +202,14 @@ namespace NullSpace.Puzzles
                       $"rotations={Rotations} connects={Connects} traversals={Traversals} resets={ResetCount}");
             SetState(PuzzleState.Completing);
             Completed?.Invoke(goal);
+            if (goal.IsEnding && ending != null)
+            {
+                // S10B: no fade to the completion screen; the ending sequence takes the camera from here.
+                m_ResetPending = false;
+                FadeAlpha = 0f;
+                SetState(PuzzleState.Ending);
+                ending.Begin();
+            }
         }
 
         void BeginReset(bool fromBlack)

@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace NullSpace.Tests.EditMode
 {
-    /// <summary>Data and flow rules: level JSON of 01–05 (Levels_v0.2 §1–5), abilities, progress save, build order.</summary>
+    /// <summary>Data and flow rules: sequence level JSON, abilities, progress save, build order.</summary>
     public class LevelFlowDataTests
     {
         static LevelLayout Load(string levelId) =>
@@ -175,7 +175,16 @@ namespace NullSpace.Tests.EditMode
             GameProgress.Current.MarkCompleted("Level_05_Recursion", 15f);
             GameProgress.Reload();
             Assert.IsTrue(GameProgress.Current.IsCompleted("Level_05_Recursion"));
-            Assert.AreEqual("Level_05_Recursion", GameProgress.Current.CurrentLevel, "last level: Continue stays on it");
+            Assert.AreEqual(LevelSequence.Next("Level_05_Recursion"), GameProgress.Current.CurrentLevel,
+                "05 unlocks its successor for Continue");
+            Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_06_Outside"));
+            Assert.IsFalse(GameProgress.Current.IsCompleted("Level_06_Outside"));
+            foreach (string level in LevelSequence.Levels.Skip(LevelSequence.IndexOf("Level_05_Recursion") + 1))
+                GameProgress.Current.MarkCompleted(level, 16f);
+            GameProgress.Reload();
+            string last = LevelSequence.Levels[LevelSequence.Levels.Count - 1];
+            Assert.IsTrue(GameProgress.Current.IsCompleted(last));
+            Assert.AreEqual(last, GameProgress.Current.CurrentLevel, "last level: Continue stays on it");
         }
 
         [Test]
@@ -191,17 +200,13 @@ namespace NullSpace.Tests.EditMode
         public void BuildOrder_MainMenuFirst_ThenTheSequence_ThenEverythingElse()
         {
             string S(string id) => $"{LevelSceneGenerator.ScenesFolder}/{id}.unity";
-            var order = LevelSceneGenerator.BuildOrder(new[]
+            var sequence = LevelSequence.Levels.Select(S).ToArray();
+            var order = LevelSceneGenerator.BuildOrder(sequence.Reverse().Concat(new[]
             {
-                S("Level_02_Rotation"), S("Prototype_01"), S("Sandbox_Greybox_01"), S("Level_01_Entry"),
-                S("Level_05_Recursion"), S("Level_04_Gravity"), S(LevelSequence.MainMenuScene), S("Level_03_Connection"),
-            });
-            CollectionAssert.AreEqual(new[]
-            {
-                S("MainMenu"), S("Level_01_Entry"), S("Level_02_Rotation"), S("Level_03_Connection"),
-                S("Level_04_Gravity"), S("Level_05_Recursion"),
-                S("Prototype_01"), S("Sandbox_Greybox_01"),
-            }, order);
+                S("Prototype_01"), S("Sandbox_Greybox_01"), S(LevelSequence.MainMenuScene),
+            }));
+            CollectionAssert.AreEqual(new[] { S(LevelSequence.MainMenuScene) }.Concat(sequence)
+                .Concat(new[] { S("Prototype_01"), S("Sandbox_Greybox_01") }), order);
         }
 
         [Test]
@@ -210,14 +215,21 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual("Level_02_Rotation", LevelSequence.Next("Level_01_Entry"));
             Assert.AreEqual("Level_04_Gravity", LevelSequence.Next("Level_03_Connection"));
             Assert.AreEqual("Level_05_Recursion", LevelSequence.Next("Level_04_Gravity"));
-            Assert.IsNull(LevelSequence.Next("Level_05_Recursion"));
+            Assert.AreEqual("Level_06_Outside", LevelSequence.Next("Level_05_Recursion"));
             Assert.IsNull(LevelSequence.Next("Prototype_01"));
             Assert.AreEqual("03", LevelSequence.Number("Level_03_Connection"));
             Assert.AreEqual("04", LevelSequence.Number("Level_04_Gravity"));
             Assert.AreEqual("05", LevelSequence.Number("Level_05_Recursion"));
             Assert.IsFalse(LevelSequence.IsLast("Level_03_Connection"));
             Assert.IsFalse(LevelSequence.IsLast("Level_04_Gravity"));
-            Assert.IsTrue(LevelSequence.IsLast("Level_05_Recursion"));
+            for (int i = 0; i < LevelSequence.Levels.Count; i++)
+            {
+                string level = LevelSequence.Levels[i];
+                bool last = i == LevelSequence.Levels.Count - 1;
+                Assert.AreEqual(last ? null : LevelSequence.Levels[i + 1], LevelSequence.Next(level), level);
+                Assert.AreEqual((i + 1).ToString("00"), LevelSequence.Number(level), level);
+                Assert.AreEqual(last, LevelSequence.IsLast(level), level);
+            }
         }
     }
 }

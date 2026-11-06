@@ -17,6 +17,32 @@ using Object = UnityEngine.Object;
 namespace NullSpace.Tests.PlayMode
 {
     /// <summary>
+    /// Stall-tolerant clock for robot timeouts: unscaled frame time (so it runs while paused), but each frame counts at
+    /// most <see cref="Time.maximumDeltaTime"/>, like game time. A host stall (App Nap, sleep, a long hitch) is one huge
+    /// frame in which the game itself advances at most that much; with realtimeSinceStartup such a stall used to expire a
+    /// robot's timeout while the player had barely moved (S10B runs: 8 s / 0.5 m in H, 16 min / 1.4 s of push,
+    /// 8.8 s / 8 m in Prototype_01). Read it at least once per frame inside a wait loop.
+    /// </summary>
+    static class RobotClock
+    {
+        static float s_Now;
+        static int s_Frame = -1;
+
+        public static float Now
+        {
+            get
+            {
+                if (Time.frameCount != s_Frame)
+                {
+                    s_Frame = Time.frameCount;
+                    s_Now += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
+                }
+                return s_Now;
+            }
+        }
+    }
+
+    /// <summary>
     /// Shared "robot player" for the Demo levels (S6B): keyboard through the Input System for every verb, steering by
     /// turning the camera like a mouse would (same approach as <see cref="PrototypePlayTests"/>). Progress is saved to a
     /// temporary file per test so the tests never touch a real save.
@@ -81,16 +107,19 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(Motor.IsGrounded, "Player should start grounded");
         }
 
+        /// <summary>See <see cref="RobotClock"/>.</summary>
+        protected static float RobotTime => RobotClock.Now;
+
         protected static IEnumerator WaitSeconds(float seconds)
         {
-            float end = Time.realtimeSinceStartup + seconds;
-            while (Time.realtimeSinceStartup < end) yield return null;
+            float end = RobotTime + seconds;
+            while (RobotTime < end) yield return null;
         }
 
         protected static IEnumerator WaitUntil(Func<bool> condition, float timeout)
         {
-            float end = Time.realtimeSinceStartup + timeout;
-            while (!condition() && Time.realtimeSinceStartup < end) yield return null;
+            float end = RobotTime + timeout;
+            while (!condition() && RobotTime < end) yield return null;
         }
 
         protected IEnumerator Tap(ButtonControl key)
@@ -133,8 +162,8 @@ namespace NullSpace.Tests.PlayMode
         {
             Camera.SetPitch(0f);
             Press(m_Keyboard.wKey);
-            float end = Time.realtimeSinceStartup + timeout;
-            while (Time.realtimeSinceStartup < end)
+            float end = RobotTime + timeout;
+            while (RobotTime < end)
             {
                 Vector3 to = Vector3.ProjectOnPlane(target - Motor.FeetPosition, Motor.Up);
                 if (to.magnitude < tolerance) break;
@@ -151,8 +180,8 @@ namespace NullSpace.Tests.PlayMode
         {
             Camera.SetPitch(0f);
             Press(m_Keyboard.wKey);
-            float end = Time.realtimeSinceStartup + timeout;
-            while (Traversal.TraversalCount < count && Time.realtimeSinceStartup < end)
+            float end = RobotTime + timeout;
+            while (Traversal.TraversalCount < count && RobotTime < end)
             {
                 if (!Traversal.IsTransitioning) FaceToward(target);
                 yield return null;
@@ -170,8 +199,8 @@ namespace NullSpace.Tests.PlayMode
             Camera.SetPitch(0f);
             FaceToward(toward);
             Press(m_Keyboard.wKey);
-            float end = Time.realtimeSinceStartup + seconds;
-            while (Time.realtimeSinceStartup < end)
+            float end = RobotTime + seconds;
+            while (RobotTime < end)
             {
                 if (jump) yield return Tap(m_Keyboard.spaceKey);
                 yield return WaitSeconds(0.45f);
@@ -229,8 +258,8 @@ namespace NullSpace.Tests.PlayMode
             PuzzleDirector puzzle = Puzzle;
             Camera.SetPitch(0f);
             Press(m_Keyboard.wKey);
-            float end = Time.realtimeSinceStartup + 8f;
-            while (puzzle.State == PuzzleState.Playing && Time.realtimeSinceStartup < end)
+            float end = RobotTime + 8f;
+            while (puzzle.State == PuzzleState.Playing && RobotTime < end)
             {
                 FaceToward(goal);
                 yield return null;

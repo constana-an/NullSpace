@@ -1,0 +1,145 @@
+using System.Collections.Generic;
+using NullSpace.Puzzles;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace NullSpace.UI
+{
+    /// <summary>
+    /// SYS-33 ending UI (S10B), a layer added on top of the HUD document: the title (NULL SPACE + time / rotations /
+    /// links), the ending's fade, and the <see cref="ExteriorBounds"/> respawn fade. While the ending runs, every other
+    /// HUD layer is hidden (crosshair, hints, toasts) so the crane shot is clean. The key hint comes from the active
+    /// bindings (B7).
+    /// </summary>
+    [RequireComponent(typeof(UIDocument))]
+    public class EndingView : MonoBehaviour
+    {
+        const string ActiveClass = "ending-layer--active";
+        const string TitleVisibleClass = "ending-title-block--visible";
+
+        [SerializeField] VisualTreeAsset layout;
+        [SerializeField] EndingDirector ending;
+
+        public VisualTreeAsset Layout { get => layout; set => layout = value; }
+        public EndingDirector Ending { get => ending; set => ending = value; }
+
+        /// <summary>The title block is showing (Title / Done).</summary>
+        public bool TitleVisible { get; private set; }
+        public string TitleText => m_Title != null ? m_Title.text : "";
+        public string StatsText => m_Stats != null ? m_Stats.text : "";
+        /// <summary>The fade drawn this frame (ending or exterior respawn), 0..1.</summary>
+        public float FadeAlpha { get; private set; }
+
+        VisualElement m_Root, m_Layer, m_TitleBlock, m_Fade;
+        Label m_Title, m_Stats, m_Keys;
+        readonly List<ExteriorBounds> m_Bounds = new List<ExteriorBounds>();
+        bool m_HudHidden;
+
+        void OnEnable()
+        {
+            m_Root = GetComponent<UIDocument>().rootVisualElement;
+            if (m_Root == null) return;
+            VisualElement container;
+            if (layout != null)
+            {
+                container = layout.Instantiate();
+                container.name = "ending-root";
+                container.pickingMode = PickingMode.Ignore;
+                container.style.position = Position.Absolute;
+                container.style.left = container.style.top = container.style.right = container.style.bottom = 0;
+                m_Root.Add(container);
+            }
+            else container = BuildFallback(m_Root);
+            m_Layer = container.Q("ending-layer");
+            m_TitleBlock = container.Q("ending-title-block");
+            m_Fade = container.Q("ending-fade");
+            m_Title = container.Q<Label>("ending-title");
+            m_Stats = container.Q<Label>("ending-stats");
+            m_Keys = container.Q<Label>("ending-keys");
+            m_HudHidden = false;
+        }
+
+        void OnDisable()
+        {
+            m_Layer?.parent?.RemoveFromHierarchy();
+            m_Layer = null;
+        }
+
+        void Start()
+        {
+            if (ending == null) ending = FindAnyObjectByType<EndingDirector>();
+            m_Bounds.AddRange(FindObjectsByType<ExteriorBounds>(FindObjectsSortMode.None));
+        }
+
+        /// <summary>No UXML assigned (hand-built test scenes): the same named elements with inline styles.</summary>
+        static VisualElement BuildFallback(VisualElement root)
+        {
+            var container = new VisualElement { name = "ending-root", pickingMode = PickingMode.Ignore };
+            Fill(container);
+            var layer = new VisualElement { name = "ending-layer", pickingMode = PickingMode.Ignore };
+            layer.AddToClassList("ending-layer");
+            Fill(layer);
+            layer.style.alignItems = Align.Center;
+            layer.style.justifyContent = Justify.Center;
+            var block = new VisualElement { name = "ending-title-block", pickingMode = PickingMode.Ignore };
+            block.style.alignItems = Align.Center;
+            block.Add(new Label("NULL SPACE") { name = "ending-title", pickingMode = PickingMode.Ignore });
+            block.Add(new Label { name = "ending-stats", pickingMode = PickingMode.Ignore });
+            block.Add(new Label { name = "ending-keys", pickingMode = PickingMode.Ignore });
+            layer.Add(block);
+            var fade = new VisualElement { name = "ending-fade", pickingMode = PickingMode.Ignore };
+            Fill(fade);
+            fade.style.backgroundColor = new Color(0.047f, 0.051f, 0.086f);
+            fade.style.opacity = 0f;
+            layer.Add(fade);
+            container.Add(layer);
+            root.Add(container);
+            return container;
+        }
+
+        static void Fill(VisualElement e)
+        {
+            e.style.position = Position.Absolute;
+            e.style.left = e.style.top = e.style.right = e.style.bottom = 0;
+        }
+
+        void Update()
+        {
+            if (m_Layer == null) return;
+            bool endingActive = ending != null && ending.IsActive;
+            float boundsFade = 0f;
+            foreach (ExteriorBounds bounds in m_Bounds)
+                if (bounds != null) boundsFade = Mathf.Max(boundsFade, bounds.FadeAlpha);
+            FadeAlpha = Mathf.Max(boundsFade, endingActive ? ending.FadeAlpha : 0f);
+
+            bool active = endingActive || FadeAlpha > 0f;
+            m_Layer.EnableInClassList(ActiveClass, active);
+            m_Layer.style.display = active ? DisplayStyle.Flex : DisplayStyle.None; // also covers the fallback tree
+            if (m_Fade != null) m_Fade.style.opacity = FadeAlpha;
+
+            if (endingActive && !m_HudHidden) HideHud();
+
+            TitleVisible = endingActive && (ending.State == EndingState.Title || ending.State == EndingState.Done);
+            m_TitleBlock?.EnableInClassList(TitleVisibleClass, TitleVisible);
+            if (layout == null && m_TitleBlock != null) m_TitleBlock.style.opacity = TitleVisible ? 1f : 0f;
+            if (TitleVisible)
+            {
+                if (m_Stats != null) m_Stats.text = ending.StatsText;
+                if (m_Keys != null)
+                {
+                    string key = ending.ContinueKeyLabel;
+                    m_Keys.text = string.IsNullOrEmpty(key) ? "" : $"[{key}] continue";
+                }
+            }
+        }
+
+        /// <summary>Every other HUD layer (crosshair, hints, toasts, scanner) goes away for the cinematic.</summary>
+        void HideHud()
+        {
+            m_HudHidden = true;
+            VisualElement own = m_Layer.parent;
+            foreach (VisualElement child in m_Root.Children())
+                if (child != own) child.style.visibility = Visibility.Hidden;
+        }
+    }
+}

@@ -34,6 +34,8 @@ namespace NullSpace.Core
             public int version = Version;
             /// <summary>The level Continue opens: the last one started or the next one after a completion.</summary>
             public string currentLevel;
+            /// <summary>The ending (SYS-33) has played: every level counts as completed.</summary>
+            public bool gameCompleted;
             public List<LevelRecord> levels = new List<LevelRecord>();
         }
 
@@ -55,6 +57,8 @@ namespace NullSpace.Core
         Data m_Data = new Data();
 
         public string CurrentLevel => m_Data.currentLevel;
+        /// <summary>The ending (SYS-33) has played at least once.</summary>
+        public bool GameCompleted => m_Data.gameCompleted;
         public IReadOnlyList<LevelRecord> Levels => m_Data.levels;
 
         /// <summary>Continue is offered when the saved level is still in the sequence.</summary>
@@ -121,6 +125,18 @@ namespace NullSpace.Core
                 m_Data.currentLevel = next;
             }
             else m_Data.currentLevel = levelId;
+            Save();
+        }
+
+        /// <summary>
+        /// The ending finished (SYS-33): the game counts as cleared, so every sequence level is recorded as completed
+        /// (level select opens them all). Levels already recorded keep their counts and best times; a level never
+        /// finished in this save (e.g. reached through level select) is marked completed without a time.
+        /// </summary>
+        public void MarkGameCompleted()
+        {
+            m_Data.gameCompleted = true;
+            foreach (string levelId in LevelSequence.Levels) GetOrAdd(levelId).completed = true;
             Save();
         }
 

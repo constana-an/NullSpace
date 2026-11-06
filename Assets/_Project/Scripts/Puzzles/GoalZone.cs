@@ -11,9 +11,13 @@ namespace NullSpace.Puzzles
     {
         [SerializeField] string goalId = "Goal";
         [SerializeField] Vector3 size = new Vector3(2f, 2f, 2f);
+        [Tooltip("goal.ending (S10B): reaching it plays the EndingDirector sequence instead of the completion screen.")]
+        [SerializeField] bool isEnding;
 
         public string GoalId { get => goalId; set => goalId = value; }
         public Vector3 Size { get => size; set => size = value; }
+        /// <summary>The level's ending trigger (<c>GoalLayout.ending</c>): completion hands over to the EndingDirector.</summary>
+        public bool IsEnding { get => isEnding; set => isEnding = value; }
 
         /// <summary>World centre of the box.</summary>
         public Vector3 Center => transform.TransformPoint(Vector3.up * (size.y * 0.5f));

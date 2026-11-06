@@ -19,6 +19,7 @@ namespace NullSpace.Core
             "Level_03_Connection",
             "Level_04_Gravity",
             "Level_05_Recursion",
+            "Level_06_Outside",
         };
 
         public static IReadOnlyList<string> Levels => s_Levels;

@@ -38,8 +38,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotNull(transaction);
             CollectionAssert.Contains(transaction.Passengers, Box);
             int samples = 0;
-            float biggestAngle = 0f, end = Time.realtimeSinceStartup + 3f;
-            while (Rotation.Mode == RotateMode.Rotating && Time.realtimeSinceStartup < end)
+            float biggestAngle = 0f, end = RobotClock.Now + 3f;
+            while (Rotation.Mode == RotateMode.Rotating && RobotClock.Now < end)
             {
                 Assert.IsTrue(Box.InStasis);
                 Assert.IsTrue(Box.Visuals.IsPhased);

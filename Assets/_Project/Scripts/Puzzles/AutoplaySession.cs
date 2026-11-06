@@ -12,8 +12,8 @@ namespace NullSpace.Puzzles
 {
     /// <summary>
     /// <c>-autoplay</c> build verification (GDD 9.5, S6B). Without <c>-level</c>: from the main menu "New Game", play
-    /// every sequence level's main solution and let the level flow carry the run to the next level (01 → 02 → 03),
-    /// check the saved progress, then play Prototype_01 (main solution + Reset). With <c>-level X</c>: only X.
+    /// every sequence level's main solution and let the level flow carry the run to the next level (01 → … → 06; 06
+    /// ends in the SYS-33 ending, which returns to the main menu), check the saved progress, then play Prototype_01 (main solution + Reset). With <c>-level X</c>: only X.
     /// Uses its own save file so a test run never touches the player's progress. Writes <c>[Autoplay] PASS/FAIL</c>
     /// lines to Player.log and quits with exit code 0 / 1. Tests start it with <see cref="Begin"/>.
     /// </summary>
@@ -35,6 +35,7 @@ namespace NullSpace.Puzzles
         readonly List<string> m_PassedLevels = new List<string>();
         bool m_StartFromMenu;
         AutoplayRunner m_FinishedRunner;
+        bool m_EndingSeen;
         float m_Started;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -177,7 +178,21 @@ namespace NullSpace.Puzzles
                 }
                 m_PassedLevels.Add(level);
 
-                if (LevelSequence.Contains(level) && LevelSequence.Next(level) == null)
+                var ending = FindAnyObjectByType<EndingDirector>();
+                if (ending != null && ending.IsActive)
+                {
+                    // S10B: the ending (06) returns to the main menu by itself instead of a completion screen.
+                    m_EndingSeen = true;
+                    yield return UntilRealtime(() => ActiveScene == LevelSequence.MainMenuScene
+                                                     && FindAnyObjectByType<MainMenuView>() != null, LoadTimeout);
+                    if (ActiveScene != LevelSequence.MainMenuScene)
+                    {
+                        Fail($"{level}: the ending did not return to the main menu (active scene {ActiveScene})");
+                        yield break;
+                    }
+                    Debug.Log("[Autoplay]    ok: ending finished, main menu loaded");
+                }
+                else if (LevelSequence.Contains(level) && LevelSequence.Next(level) == null)
                 {
                     // The last level keeps its completion screen.
                     yield return UntilRealtime(() => FindAnyObjectByType<PuzzleDirector>()?.IsComplete == true, 5f);
@@ -203,7 +218,9 @@ namespace NullSpace.Puzzles
                 if (!progress.IsCompleted(level)) return Fail($"progress file does not record {level} as completed");
             string last = m_Plan.Last(LevelSequence.Contains);
             if (progress.CurrentLevel != last) return Fail($"Continue would open {progress.CurrentLevel}, expected {last}");
-            Debug.Log($"[Autoplay]    ok: progress saved ({GameProgress.FilePath}), Continue -> {progress.CurrentLevel}");
+            if (m_EndingSeen && !progress.GameCompleted) return Fail("the ending ran but the progress file does not record the game as completed");
+            Debug.Log($"[Autoplay]    ok: progress saved ({GameProgress.FilePath}), Continue -> {progress.CurrentLevel}" +
+                      (m_EndingSeen ? ", game completed" : ""));
             return true;
         }
     }

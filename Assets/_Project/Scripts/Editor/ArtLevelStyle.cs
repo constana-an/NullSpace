@@ -77,16 +77,22 @@ namespace NullSpace.EditorTools
                 bool skylit = !room.IsRotatable && SkylightRect(room, roomGoal, out hole);
                 if (room.ceiling && !skylit) AddRoomLight(root, room, s, SunEntersThroughWindows(room, s) ? s.sunRoomLampFactor : 1f);
                 if (s.windowShafts) AddWindowShafts(root, room, s);
-                if (!room.IsRotatable)
+                // S10B SYS-30: an exterior cell has no walls or ceiling, so no wall relief, baseboards or room plates.
+                if (!room.IsRotatable && !room.IsExterior)
                 {
                     AddSkylight(root, room, roomGoal);
                     AddBaseboards(root, room);
                 }
-                m_Architecture?.Build(root, room, ctx.Level.signs, skylit ? hole : (Rect?)null);
-                AddRoomPlates(root, room);
+                if (!room.IsExterior)
+                {
+                    m_Architecture?.Build(root, room, ctx.Level.signs, skylit ? hole : (Rect?)null);
+                    AddRoomPlates(root, room);
+                }
                 Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{room.roomId}: {CountTriangles(root)} triangles");
             }
-            foreach (var (goal, room, zone) in ctx.Goals) DecorateGoal(goal, room, zone.transform, s);
+            // An ending goal (SYS-33) is a trigger at the edge of the facade: no EXIT pad or skylight.
+            foreach (var (goal, room, zone) in ctx.Goals)
+                if (!goal.ending) DecorateGoal(goal, room, zone.transform, s);
 
             if (ctx.Level.signs.Count > 0)
             {

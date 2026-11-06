@@ -217,7 +217,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator MainSolution_VisitPAndT_Loop_RelinkInAir_LaunchAt8_LandOnLedge_CompleteLastLevel()
+        public IEnumerator MainSolution_VisitPAndT_Loop_RelinkInAir_LaunchAt8_LandOnLedge_AdvanceToSix()
         {
             yield return LoadAndSettle();
             foreach (string socket in new[] { Floor, Ceiling, Side })
@@ -244,15 +244,14 @@ namespace NullSpace.Tests.PlayMode
             AssertLaunch(8f, 0.05f);
             yield return ExpectLanding(platform: true);
             yield return WalkOntoGoal();
-            yield return WaitUntil(() => Puzzle.State == PuzzleState.Complete, 3f);
-            Assert.AreEqual(PuzzleState.Complete, Puzzle.State);
-            Assert.AreEqual("Level_05_Recursion", ActiveScene);
-            Assert.IsNull(Object.FindAnyObjectByType<LevelFlowDirector>().NextLevel);
-            Assert.IsTrue(Menu.CompleteScreenVisible, "05 keeps the final completion screen");
-            StringAssert.Contains("LEVEL 05 COMPLETE", Menu.CompleteTitle);
+            yield return ExpectAdvanceTo("Level_06_Outside");
+            Assert.IsFalse(Menu.CompleteScreenVisible, "06 starts playing after 05 completes");
+            Assert.AreEqual(LevelSequence.Next(ActiveScene), Object.FindAnyObjectByType<LevelFlowDirector>().NextLevel);
             GameProgress.Reload();
             Assert.IsTrue(GameProgress.Current.IsCompleted(SceneName));
-            Assert.AreEqual(SceneName, GameProgress.Current.CurrentLevel);
+            Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_06_Outside"));
+            Assert.IsFalse(GameProgress.Current.IsCompleted("Level_06_Outside"));
+            Assert.AreEqual("Level_06_Outside", GameProgress.Current.CurrentLevel);
         }
 
         [UnityTest]

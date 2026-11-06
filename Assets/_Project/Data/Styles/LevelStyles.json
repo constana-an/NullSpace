@@ -6,6 +6,7 @@
     { "levelId": "Level_02_Rotation", "style": "Art_v2" },
     { "levelId": "Level_03_Connection", "style": "Art_v2" },
     { "levelId": "Level_04_Gravity", "style": "Art_v2" },
-    { "levelId": "Level_05_Recursion", "style": "Art_v2" }
+    { "levelId": "Level_05_Recursion", "style": "Art_v2" },
+    { "levelId": "Level_06_Outside", "style": "Art_v2" }
   ]
 }

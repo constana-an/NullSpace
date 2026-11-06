@@ -83,6 +83,7 @@ namespace NullSpace.EditorTools
         {
             string before = ColliderSignature();
             style.Decorate(ctx);
+            PowerIndicatorDecor.Build(ctx); // S10B SYS-35: same lamps and signs in every style
             if (ColliderSignature() != before)
                 throw new InvalidOperationException($"Level style '{style.Name}' changed colliders in '{ctx.Level.levelId}'.");
         }
@@ -124,7 +125,9 @@ namespace NullSpace.EditorTools
         {
             foreach (RoomLayout room in ctx.Level.rooms)
                 if (room.ceiling) AddRoomLight(ctx.Rooms[room.roomId], room);
-            foreach (var (goal, room, zone) in ctx.Goals) DecorateGoal(goal, room, zone.transform);
+            // An ending goal (SYS-33) is a trigger at the edge of the facade: no EXIT pad or skylight.
+            foreach (var (goal, room, zone) in ctx.Goals)
+                if (!goal.ending) DecorateGoal(goal, room, zone.transform);
 
             if (ctx.Level.signs.Count > 0)
             {
@@ -262,6 +265,7 @@ namespace NullSpace.EditorTools
                 AxisDisc = GetOrCreateMaterial("MAT_Greybox_SignalRed", NullSpacePalette.SignalRed),
                 Lamp = GetOrCreateUnlitMaterial("MAT_Greybox_Lamp", NullSpacePalette.Ivory),
                 Glass = GetOrCreateShaderMaterial("MAT_Greybox_Glass", GlassShader),
+                PathTile = GetOrCreateUnlitMaterial("MAT_Greybox_PathTile", NullSpacePalette.Peach),
             };
         }
 
@@ -304,7 +308,7 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>Flat colour, unaffected by lighting: for things that should read as light sources.</summary>
-        static Material GetOrCreateUnlitMaterial(string name, Color color)
+        public static Material GetOrCreateUnlitMaterial(string name, Color color)
         {
             string path = $"{MaterialsFolder}/{name}.mat";
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
@@ -339,6 +343,97 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Smoothness", 0.1f);
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+    }
+
+    /// <summary>
+    /// S10B SYS-35 display, built after the level style for every style: a <see cref="PowerIndicator"/> lamp
+    /// <c>PowerLamp_&lt;socketId&gt;</c> on the inner face of the head of every plate-powered socket's frame (under the
+    /// room's DoorSockets, so it turns with the shell), and a sign <c>PowerSign_&lt;plateId&gt;</c> (door glyph + lamp of
+    /// the same look) on the tray's surface, 0.3 m outside the tray frame towards the face centre (under the room's
+    /// InteractionPoints). Renderers only, Unlit materials, no colliders.
+    /// </summary>
+    public static class PowerIndicatorDecor
+    {
+        public const float LampWidth = 0.5f, LampHeight = 0.1f, LampDepth = 0.04f;
+        public const float SignSize = 0.7f, SignGap = 0.3f, SignDepth = 0.02f;
+        const float WallFrameExtraDepth = 0.1f; // GreyboxRoomSolver: wall door frames are wall thickness + 0.1 deep
+
+        public static void Build(LevelBuildContext ctx)
+        {
+            LevelLayout level = ctx.Level;
+            var powered = new List<string>();
+            foreach (RoomLayout room in level.rooms)
+                foreach (FixtureLayout fixture in room.fixtures)
+                    if (fixture.HasPlate)
+                        foreach (string id in fixture.plate.powers)
+                            if (!powered.Contains(id)) powered.Add(id);
+            if (powered.Count == 0) return;
+
+            Material lit = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerLampOn", PowerIndicator.LitColor);
+            Material unlit = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerLampOff", PowerIndicator.UnlitColor);
+            Material board = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerSignBoard", NullSpacePalette.Ivory);
+            Material glyph = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerSignGlyph", NullSpacePalette.SignalRed);
+
+            foreach (string socketId in powered)
+            {
+                RoomLayout room = level.rooms.First(r => r.doors.Any(d => d.socketId == socketId));
+                DoorLayout door = room.doors.First(d => d.socketId == socketId);
+                Transform sockets = ctx.Rooms[room.roomId].Find(GreyboxRoomBuilder.DoorSocketsName);
+                Transform socket = sockets.Find(socketId);
+                float frameDepth = room.wallThickness + (door.IsHatch ? 0f : WallFrameExtraDepth);
+                // Socket space: x across, y = door up (sill -> lintel), z = out of the room.
+                Vector3 local = new Vector3(0f, door.height + door.frameThickness * 0.5f, -(frameDepth + LampDepth) * 0.5f);
+                GameObject lamp = Cube($"{PowerIndicator.LampPrefix}{socketId}", sockets,
+                    socket.localPosition + socket.localRotation * local, socket.localRotation,
+                    new Vector3(LampWidth, LampHeight, LampDepth), unlit);
+                lamp.AddComponent<PowerIndicator>().Configure(socketId, new[] { lamp.GetComponent<Renderer>() }, lit, unlit, door.powered);
+            }
+
+            foreach (RoomLayout room in level.rooms)
+            {
+                foreach (FixtureLayout fixture in room.fixtures)
+                {
+                    if (!fixture.HasPlate || fixture.plate.powers.Count == 0) continue;
+                    var g = GreyboxRoomSolver.GetTrayGeometry(room, fixture);
+                    float side = Vector3.Dot(g.InnerCenter, g.Tangent);
+                    Vector3 toward = side > 0f ? -g.Tangent : g.Tangent; // towards the middle of the face
+                    float reach = fixture.inner * 0.5f + fixture.rim + SignGap + SignSize * 0.5f;
+                    Transform parent = ctx.Rooms[room.roomId].Find(GreyboxRoomBuilder.InteractionPointsName);
+                    var sign = new GameObject($"{PowerIndicator.SignPrefix}{fixture.plate.id}").transform;
+                    sign.SetParent(parent, false);
+                    sign.localPosition = g.InnerCenter + toward * reach + g.InwardNormal * (SignDepth * 0.5f);
+                    // Sign space: x across, y = the tray's "up" in its face, +z into the surface.
+                    sign.localRotation = Quaternion.LookRotation(-g.InwardNormal, g.Vertical);
+
+                    float front = -(SignDepth * 0.5f + 0.01f);
+                    Cube("Board", sign, Vector3.zero, Quaternion.identity, new Vector3(SignSize, SignSize, SignDepth), board);
+                    Cube("Glyph_JambL", sign, new Vector3(-0.15f, -0.08f, front), Quaternion.identity, new Vector3(0.05f, 0.4f, 0.02f), glyph);
+                    Cube("Glyph_JambR", sign, new Vector3(0.15f, -0.08f, front), Quaternion.identity, new Vector3(0.05f, 0.4f, 0.02f), glyph);
+                    Cube("Glyph_Head", sign, new Vector3(0f, 0.145f, front), Quaternion.identity, new Vector3(0.35f, 0.05f, 0.02f), glyph);
+                    GameObject signLamp = Cube("Lamp", sign, new Vector3(0f, 0.215f, front), Quaternion.identity,
+                        new Vector3(0.22f, 0.045f, 0.03f), unlit);
+                    string target = fixture.plate.powers[0];
+                    bool initial = level.rooms.SelectMany(r => r.doors).First(d => d.socketId == target).powered;
+                    sign.gameObject.AddComponent<PowerIndicator>().Configure(target, new[] { signLamp.GetComponent<Renderer>() },
+                        lit, unlit, initial);
+                }
+            }
+        }
+
+        static GameObject Cube(string name, Transform parent, Vector3 localPosition, Quaternion localRotation, Vector3 scale,
+            Material material)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.transform.localRotation = localRotation;
+            go.transform.localScale = scale;
+            go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            return go;
         }
     }
 }

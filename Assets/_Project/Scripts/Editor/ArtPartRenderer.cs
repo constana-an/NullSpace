@@ -58,7 +58,9 @@ namespace NullSpace.EditorTools
             switch (box.Part)
             {
                 case GreyboxPart.Floor:
-                    Panels(b, box, 1);
+                    // S10B: an exterior room's slab lies on its gravity face, which may be a side face; the slab's
+                    // thinnest axis is its normal (always y for ordinary floors, so they are unchanged).
+                    Panels(b, box, ThinAxis(box.Size));
                     mats = new[] { m_Mats.Floor, m_Mats.Exterior };
                     break;
                 case GreyboxPart.Ceiling:
@@ -104,6 +106,15 @@ namespace NullSpace.EditorTools
                     b.Box(Vector3.zero, box.Size);
                     mats = new[] { m_Mats.BandLine };
                     break;
+                case GreyboxPart.Gatehouse:
+                    // S10B SYS-30: greybox block until the S10A building kit; exterior plaster on all faces.
+                    b.Box(Vector3.zero, box.Size);
+                    mats = new[] { m_Mats.Exterior };
+                    break;
+                case GreyboxPart.PathTile:
+                    b.Box(Vector3.zero, box.Size);
+                    mats = new[] { m_Mats.ExitGlow };
+                    break;
                 case GreyboxPart.Fixture:
                 case GreyboxPart.PlateSurface:
                     // SYS-13/14: no dedicated art yet — a plain wall-material box, never an error.
@@ -123,12 +134,14 @@ namespace NullSpace.EditorTools
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.renderingLayerMask |= OutlineRendererFeature.ExcludeRenderingLayer;
             }
-            if (box.Part == GreyboxPart.SafetyBand || box.Part == GreyboxPart.BandLine)
+            if (box.Part == GreyboxPart.SafetyBand || box.Part == GreyboxPart.BandLine || box.Part == GreyboxPart.PathTile)
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
             return go;
         }
 
         // ---------------------------------------------------------------------------------------------- panels
+
+        static int ThinAxis(Vector3 size) => size.y <= size.x && size.y <= size.z ? 1 : size.x <= size.z ? 0 : 2;
 
         /// <summary>
         /// Rebuilds a slab part's mesh with rectangular openings (room-local x/z rects) — the art style's skylights.

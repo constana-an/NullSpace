@@ -98,8 +98,8 @@ namespace NullSpace.Tests.PlayMode
             Camera.SetPitch(0f);
             FaceToward(Motor.FeetPosition + axis);
             Press(m_Keyboard.wKey);
-            float end = Time.realtimeSinceStartup + 6f;
-            while (Vector3.Dot(target - Box.transform.position, axis) > 0.065f && Time.realtimeSinceStartup < end)
+            float end = RobotTime + 6f;
+            while (Vector3.Dot(target - Box.transform.position, axis) > 0.065f && RobotTime < end)
             {
                 Assert.IsTrue(Box.IsGrounded, "box stays on the current world floor while pushing");
                 yield return null;
@@ -274,8 +274,8 @@ namespace NullSpace.Tests.PlayMode
             int before = Traversal.TraversalCount;
             FaceToward(new Vector3(0f, 0f, 20f));
             Press(m_Keyboard.wKey);
-            float end = Time.realtimeSinceStartup + 1f;
-            while (Time.realtimeSinceStartup < end)
+            float end = RobotTime + 1f;
+            while (RobotTime < end)
             {
                 yield return null;
                 AssertPower(false);
@@ -301,8 +301,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(Motor.IsGrounded, "standing on the offline hatch");
             int before = Traversal.TraversalCount;
             yield return Tap(m_Keyboard.spaceKey);
-            float peak = Motor.FeetPosition.y, end = Time.realtimeSinceStartup + 1.2f;
-            while (Time.realtimeSinceStartup < end)
+            float peak = Motor.FeetPosition.y, end = RobotTime + 1.2f;
+            while (RobotTime < end)
             {
                 yield return null;
                 peak = Mathf.Max(peak, Motor.FeetPosition.y);

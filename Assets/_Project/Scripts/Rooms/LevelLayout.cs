@@ -152,6 +152,11 @@ namespace NullSpace.Rooms
         /// <summary>Bottom centre of the box in room-local space (origin = floor centre).</summary>
         public Vector3 center;
         public Vector3 size = new Vector3(2f, 2f, 2f);
+        /// <summary>
+        /// S10B / SYS-33: completing this goal starts the ending sequence (EndingDirector) instead of the completion
+        /// screen. Default false. An exterior room may be the goal room.
+        /// </summary>
+        public bool ending;
     }
 
     /// <summary>A flat text sign (greybox placeholder for environment signage).</summary>
@@ -194,10 +199,24 @@ namespace NullSpace.Rooms
         public float yawDegrees;
     }
 
+    /// <summary>Values of <see cref="RoomLayout.type"/>.</summary>
+    public static class RoomTypes
+    {
+        public const string Room = "Room";
+        /// <summary>SYS-30: an outdoor cell — only the slab on the gravity side, a gatehouse behind every door.</summary>
+        public const string Exterior = "Exterior";
+    }
+
     [Serializable]
     public class RoomLayout
     {
         public string roomId;
+        /// <summary>
+        /// "Room" (default: six surfaces, walls with doors / windows) | "Exterior" (SYS-30: described in world axes like
+        /// any room, but only the slab on the face <see cref="gravity"/> points at is built; every door gets a gatehouse
+        /// outside the volume). Exterior rooms have no ceiling, rotation or windows.
+        /// </summary>
+        public string type = RoomTypes.Room;
         /// <summary>World position of the room pivot (centre of the floor's top surface) in its unrotated pose.</summary>
         public Vector3 position;
         /// <summary>Interior dimensions in metres: x = width, y = wall height, z = depth.</summary>
@@ -214,6 +233,16 @@ namespace NullSpace.Rooms
         public List<WindowLayout> windows = new List<WindowLayout>();
         /// <summary>SYS-13 fixtures fixed to the shell (Block | Tray). Empty / missing = no fixtures (existing levels).</summary>
         public List<FixtureLayout> fixtures = new List<FixtureLayout>();
+        /// <summary>
+        /// Exterior rooms only: glowing tile paths on the gravity slab (decor, no collision). Empty / missing = none.
+        /// </summary>
+        public List<PathLayout> paths = new List<PathLayout>();
+
+        /// <summary>SYS-30: <see cref="type"/> is "Exterior".</summary>
+        public bool IsExterior => string.Equals(type, RoomTypes.Exterior, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>Unit gravity snapped to its axis (validated to be one of the six axis directions).</summary>
+        public Vector3 GravityAxisDirection => GravityAxis.Snap(gravity);
 
         public bool IsRotatable => rotation != null && rotation.allowedAxes != null && rotation.allowedAxes.Count > 0;
 
@@ -234,14 +263,22 @@ namespace NullSpace.Rooms
             if (gravity.sqrMagnitude < 1e-6f || GravityAxis.Snap(gravity) != gravity.normalized)
                 throw new FormatException($"Room '{roomId}' gravity {gravity} must be one of the six axis directions.");
 
+            if (!string.IsNullOrEmpty(type) && !IsExterior
+                && !string.Equals(type, RoomTypes.Room, StringComparison.OrdinalIgnoreCase))
+                throw new FormatException($"Room '{roomId}' has unknown type '{type}' (Room | Exterior).");
+
             rotation ??= new RotationLayout();
+            windows ??= new List<WindowLayout>();
+            doors ??= new List<DoorLayout>();
+            paths ??= new List<PathLayout>();
+            if (IsExterior) ValidateExterior();
+            else if (paths.Count > 0)
+                throw new FormatException($"Room '{roomId}': paths are only supported in exterior rooms.");
             if (IsRotatable) ValidateRotation();
 
-            doors ??= new List<DoorLayout>();
             foreach (var door in doors)
                 door.Validate(this);
 
-            windows ??= new List<WindowLayout>();
             if (windows.Count > 0 && IsRotatable)
                 throw new FormatException($"Room '{roomId}': a rotatable room cannot have windows (§1.3.4).");
             foreach (var window in windows)
@@ -280,6 +317,29 @@ namespace NullSpace.Rooms
                 if (count > 1)
                     throw new FormatException($"Room '{roomId}' has {count} hatches in its {side}; at most one is supported.");
             }
+        }
+
+        // S10B SYS-30: an exterior cell is a slab on the gravity face plus gatehouses; doors sit on the faces beside it.
+        void ValidateExterior()
+        {
+            if (ceiling)
+                throw new FormatException($"Exterior room '{roomId}' cannot have a ceiling.");
+            if (IsRotatable)
+                throw new FormatException($"Exterior room '{roomId}' cannot be rotatable.");
+            if (windows.Count > 0)
+                throw new FormatException($"Exterior room '{roomId}' cannot have windows.");
+            Vector3 g = GravityAxisDirection;
+            foreach (DoorLayout door in doors)
+            {
+                if (door.IsHatch)
+                    throw new FormatException(
+                        $"Door '{door.socketId}' in exterior room '{roomId}': only wall doors (North | South | East | West) are allowed.");
+                if (Mathf.Abs(Vector3.Dot(GreyboxRoomSolver.OutwardNormal(door), g)) > 0.5f)
+                    throw new FormatException(
+                        $"Door '{door.socketId}' in exterior room '{roomId}' is on the gravity face or the face opposite it.");
+            }
+            foreach (PathLayout path in paths)
+                path.Validate(this);
         }
 
         // GDD v1.1 §1.3 hard constraints for rotatable rooms.
@@ -614,9 +674,10 @@ namespace NullSpace.Rooms
         /// <summary>Block: full extents in metres.</summary>
         public Vector3 size;
         /// <summary>
-        /// Tray only: the wall the tray is mounted on, "North" | "South" | "East" | "West". <see cref="center"/>.x is
-        /// the offset along the wall (North/South: +X, East/West: +Z), <see cref="center"/>.y the inner frame's
-        /// centre height above the floor (center.z is ignored — the tray hugs the wall's inner surface).
+        /// Tray only: the surface the tray is mounted on, "North" | "South" | "East" | "West" | "Ceiling" | "Floor".
+        /// Walls: <see cref="center"/>.x is the offset along the wall (North/South: +X, East/West: +Z), center.y the
+        /// inner frame's centre height above the floor (center.z ignored). Ceiling / Floor (S10B): center.x and
+        /// center.z are the inner frame centre (center.y ignored); Top/Bottom bars are on the +Z/−Z sides.
         /// </summary>
         public string face;
         /// <summary>Tray only: inner frame side length (square).</summary>
@@ -633,18 +694,22 @@ namespace NullSpace.Rooms
         public bool IsTray => string.Equals(type, TrayType, StringComparison.OrdinalIgnoreCase);
         public bool IsBlock => string.Equals(type, BlockType, StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>The tray's wall; throws for blocks and for ceiling/floor faces.</summary>
+        /// <summary>The tray's mounting surface; throws for blocks and unknown faces.</summary>
         public WallSide FaceSide
         {
             get
             {
                 if (!IsTray)
                     throw new FormatException($"Fixture '{id}' is a Block and has no face.");
-                if (Enum.TryParse(face, true, out WallSide side) && side != WallSide.Ceiling && side != WallSide.Floor)
+                if (Enum.TryParse(face, true, out WallSide side))
                     return side;
-                throw new FormatException($"Tray '{id}' has invalid face '{face}' (North | South | East | West).");
+                throw new FormatException(
+                    $"Tray '{id}' has invalid face '{face}' (North | South | East | West | Ceiling | Floor).");
             }
         }
+
+        /// <summary>S10B: mounted on the ceiling or the floor slab rather than a wall.</summary>
+        public bool IsHorizontalTray => IsTray && (FaceSide == WallSide.Ceiling || FaceSide == WallSide.Floor);
 
         /// <summary>Room-local AABB of the whole fixture (block box / tray frame).</summary>
         public Bounds GetBounds(RoomLayout room)
@@ -658,7 +723,8 @@ namespace NullSpace.Rooms
                 throw new FormatException($"Fixture '{id}' has unknown type '{type}' (Block | Tray).");
             if (IsTray)
             {
-                _ = FaceSide; // throws on invalid faces
+                if (FaceSide == WallSide.Ceiling && !room.ceiling)
+                    throw new FormatException($"Tray '{id}' is on the ceiling of '{room.roomId}', which has none.");
                 if (inner <= 0f || rim <= 0f || depth <= 0f)
                     throw new FormatException($"Tray '{id}' has invalid dimensions (inner {inner}, rim {rim}, depth {depth}).");
                 // plate presence is judged by HasPlate: a missing plate may arrive as an empty object (clarification 5).
@@ -742,6 +808,48 @@ namespace NullSpace.Rooms
                     && box.min.y < fb.max.y && box.max.y > fb.min.y
                     && box.min.z < fb.max.z && box.max.z > fb.min.z)
                     throw new FormatException($"Object '{id}' overlaps fixture '{fixture.id}' in room '{roomId}'.");
+            }
+        }
+    }
+
+    /// <summary>
+    /// S10B: a straight path of glowing square tiles on an exterior room's gravity slab (decor: no collider).
+    /// <see cref="from"/> / <see cref="to"/> are room-local points on the slab's inner surface; the path runs along
+    /// one room axis.
+    /// </summary>
+    [Serializable]
+    public class PathLayout
+    {
+        public string id;
+        public Vector3 from;
+        public Vector3 to;
+        /// <summary>Tile edge (and path width) in metres.</summary>
+        public float width = 1.2f;
+        /// <summary>Gap between tiles along the path.</summary>
+        public float gap = 0.3f;
+
+        public void Validate(RoomLayout room)
+        {
+            if (string.IsNullOrEmpty(id))
+                throw new FormatException($"A path in room '{room.roomId}' is missing 'id'.");
+            if (width <= 0f || gap < 0f)
+                throw new FormatException($"Path '{id}' has invalid width {width} / gap {gap}.");
+            Vector3 g = room.GravityAxisDirection;
+            Vector3 d = to - from;
+            if (d.magnitude < width)
+                throw new FormatException($"Path '{id}' is shorter than one tile.");
+            if (Mathf.Abs(Vector3.Dot(d.normalized, g)) > 1e-4f || GravityAxis.Snap(d) != d.normalized)
+                throw new FormatException($"Path '{id}' must run along one room axis on the gravity face.");
+            float surface = Vector3.Dot(room.LocalPivot, g) + 0.5f * Vector3.Dot(room.size, new Vector3(
+                Mathf.Abs(g.x), Mathf.Abs(g.y), Mathf.Abs(g.z)));
+            Vector3 half = room.size * 0.5f;
+            foreach (Vector3 p in new[] { from, to })
+            {
+                if (Mathf.Abs(Vector3.Dot(p, g) - surface) > 1e-3f)
+                    throw new FormatException($"Path '{id}': point {p} is not on the gravity face of '{room.roomId}'.");
+                Vector3 q = p - room.LocalPivot;
+                if (Mathf.Abs(q.x) > half.x + 1e-3f || Mathf.Abs(q.y) > half.y + 1e-3f || Mathf.Abs(q.z) > half.z + 1e-3f)
+                    throw new FormatException($"Path '{id}': point {p} is outside room '{room.roomId}'.");
             }
         }
     }

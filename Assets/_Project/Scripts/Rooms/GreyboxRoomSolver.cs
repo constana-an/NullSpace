@@ -33,7 +33,14 @@ namespace NullSpace.Rooms
         /// <summary>Signal Red disc where the axis meets the wall (§1.3.3). Decor: no collider, cylinder mesh.</summary>
         AxisDisc,
         /// <summary>Ceiling lamp fixed to the shell; becomes a wall lamp after a turn. Decor: no collider.</summary>
-        Lamp
+        Lamp,
+        /// <summary>
+        /// S10B SYS-30: solid greybox block behind an exterior room's door, outside the volume (3.2 × 3.2 door face,
+        /// 3 m deep along the outward normal). Structure: BoxCollider.
+        /// </summary>
+        Gatehouse,
+        /// <summary>S10B: one glowing tile of an exterior path (<see cref="PathLayout"/>). Decor: no collider.</summary>
+        PathTile
     }
 
     /// <summary>
@@ -63,7 +70,8 @@ namespace NullSpace.Rooms
         public Bounds Bounds => new Bounds(Center, Size);
 
         /// <summary>Structure gets a BoxCollider under Collision; paint, lamps and plate surfaces do not.</summary>
-        public bool HasCollider => Part <= GreyboxPart.Membrane || Part == GreyboxPart.Fixture;
+        public bool HasCollider => Part <= GreyboxPart.Membrane || Part == GreyboxPart.Fixture
+                                   || Part == GreyboxPart.Gatehouse;
     }
 
     /// <summary>A door socket pose in room-local space. Forward points out of the room through the door.</summary>
@@ -105,6 +113,12 @@ namespace NullSpace.Rooms
         {
             room.Validate();
             var boxes = new List<BoxSpec>();
+
+            if (room.IsExterior)
+            {
+                SolveExterior(room, boxes);
+                return boxes;
+            }
 
             AddSlab(room, WallSide.Floor, boxes);
             if (room.ceiling) AddSlab(room, WallSide.Ceiling, boxes);
@@ -158,6 +172,69 @@ namespace NullSpace.Rooms
                     Quaternion.LookRotation(wallNormal, door.LocalUp)));
             }
             return sockets;
+        }
+
+        /// <summary>Gatehouse face (both in-wall axes) and depth along the door's outward normal (S10B SYS-30).</summary>
+        public const float GatehouseFace = 3.2f, GatehouseDepth = 3f;
+        const float PathTileThickness = 0.02f;
+        const float PathTileLift = 0.002f;
+
+        /// <summary>
+        /// SYS-30 exterior cell: the slab on the gravity face only, then per door the usual frame and membrane plus a
+        /// solid gatehouse outside the volume; fixtures as usual; glowing path tiles on the slab.
+        /// Doors use the ordinary wall plane (face + t/2, as if a wall of thickness t stood on the face); the gatehouse
+        /// starts where that wall's outer surface would be (face + t), so the film shows in front of it and the frame
+        /// (t + 0.1 deep) is embedded 5 cm in it. Consequence: the capsule (r 0.35) cannot get its centre across the
+        /// film plane, so an exterior door is arrival-only (06 never departs from O_01).
+        /// </summary>
+        static void SolveExterior(RoomLayout room, List<BoxSpec> boxes)
+        {
+            float t = room.wallThickness;
+            Vector3 g = room.GravityAxisDirection;
+            Vector3 ag = Abs(g);
+            float extent = 0.5f * Vector3.Dot(room.size, ag);
+            Vector3 slabSize = Vector3.Scale(Vector3.one - ag, room.size + Vector3.one * (2f * t)) + ag * t;
+            boxes.Add(new BoxSpec("Floor", GreyboxPart.Floor, room.LocalPivot + g * (extent + t * 0.5f), slabSize));
+
+            foreach (DoorLayout door in room.doors)
+            {
+                GetWallFrame(room, door.Side, out Vector3 tangent, out Vector3 normal, out float normalDistance, out _);
+                AddDoorFrame(boxes, door, normal * normalDistance, tangent, normal, t);
+                AddMembrane(room, door, boxes);
+
+                Vector3 opening = OpeningCenter(room, door);
+                float face = 0.5f * Vector3.Dot(room.size, Abs(normal));
+                Vector3 inPlane = opening - normal * Vector3.Dot(opening, normal);
+                boxes.Add(new BoxSpec($"Gatehouse_{door.socketId}", GreyboxPart.Gatehouse,
+                    inPlane + normal * (face + t + GatehouseDepth * 0.5f),
+                    Abs(tangent) * GatehouseFace + Vector3.up * GatehouseFace + Abs(normal) * GatehouseDepth));
+            }
+
+            foreach (var fixture in room.fixtures)
+                AddFixture(room, fixture, boxes);
+
+            foreach (PathLayout path in room.paths)
+            {
+                Vector3 d = path.to - path.from;
+                float length = d.magnitude;
+                Vector3 dir = d / length;
+                int count = Mathf.Max(1, Mathf.FloorToInt((length + path.gap) / (path.width + path.gap) + 1e-4f));
+                Vector3 across = Abs(Vector3.Cross(dir, g));
+                Vector3 size = Abs(dir) * path.width + across * path.width + ag * PathTileThickness;
+                Vector3 lift = -g * (PathTileLift + PathTileThickness * 0.5f);
+                for (int i = 0; i < count; i++)
+                    boxes.Add(new BoxSpec($"{path.id}_{i:00}", GreyboxPart.PathTile,
+                        path.from + dir * (path.width * 0.5f + i * (path.width + path.gap)) + lift, size));
+            }
+        }
+
+        /// <summary>Room-local centre of a wall door's opening on the wall's centre plane.</summary>
+        public static Vector3 OpeningCenter(RoomLayout room, DoorLayout door)
+        {
+            if (door.IsHatch) return HatchCenter(room, door);
+            GetWallFrame(room, door.Side, out Vector3 tangent, out Vector3 normal, out float normalDistance, out _);
+            float verticalExtent = Mathf.Abs(door.LocalUp.y) > 0.5f ? door.height : door.width;
+            return tangent * door.offset + normal * normalDistance + Vector3.up * (door.elevation + verticalExtent * 0.5f);
         }
 
         /// <summary>Centre of a hatch opening on the slab's centre plane, room-local.</summary>
@@ -293,7 +370,8 @@ namespace NullSpace.Rooms
         public readonly struct TrayGeometry
         {
             public readonly WallSide Face;
-            public readonly Vector3 Tangent;        // along-wall axis (+X on North/South, +Z on East/West)
+            public readonly Vector3 Tangent;        // along-wall axis (+X on North/South, +Z on East/West; +X on Ceiling/Floor)
+            public readonly Vector3 Vertical;       // in-face axis of the Top bar (+Y on walls, +Z on Ceiling/Floor)
             public readonly Vector3 InwardNormal;   // wall inner normal, into the room
             public readonly Vector3 InnerCenter;    // inner-frame centre, on the wall's inner surface plane
             public readonly Vector3 TopCenter, BottomCenter, LeftCenter, RightCenter;
@@ -305,24 +383,30 @@ namespace NullSpace.Rooms
 
             public TrayGeometry(WallSide face, Vector3 tangent, Vector3 inwardNormal, Vector3 innerCenter,
                 float inner, float rim, float depth)
+                : this(face, tangent, Vector3.up, inwardNormal, innerCenter, inner, rim, depth) { }
+
+            public TrayGeometry(WallSide face, Vector3 tangent, Vector3 vertical, Vector3 inwardNormal, Vector3 innerCenter,
+                float inner, float rim, float depth)
             {
                 Face = face;
                 Tangent = tangent;
+                Vertical = vertical;
                 InwardNormal = inwardNormal;
                 InnerCenter = innerCenter;
                 float halfOffset = inner * 0.5f + rim * 0.5f;
                 Vector3 barBase = innerCenter + inwardNormal * (depth * 0.5f);
-                TopCenter = barBase + Vector3.up * halfOffset;
-                BottomCenter = barBase - Vector3.up * halfOffset;
+                TopCenter = barBase + vertical * halfOffset;
+                BottomCenter = barBase - vertical * halfOffset;
                 LeftCenter = barBase - tangent * halfOffset;
                 RightCenter = barBase + tangent * halfOffset;
                 float frameWidth = inner + 2f * rim;
-                HorizontalBarSize = Abs(tangent) * frameWidth + Vector3.up * rim + Abs(inwardNormal) * depth;
-                VerticalBarSize = Abs(tangent) * rim + Vector3.up * inner + Abs(inwardNormal) * depth;
+                Vector3 v = Abs(vertical);
+                HorizontalBarSize = Abs(tangent) * frameWidth + v * rim + Abs(inwardNormal) * depth;
+                VerticalBarSize = Abs(tangent) * rim + v * inner + Abs(inwardNormal) * depth;
                 PlateCenter = innerCenter - inwardNormal * (PlateSurfaceThickness * 0.5f);
-                PlateSize = Abs(tangent) * inner + Vector3.up * inner + Abs(inwardNormal) * PlateSurfaceThickness;
+                PlateSize = Abs(tangent) * inner + v * inner + Abs(inwardNormal) * PlateSurfaceThickness;
                 TrayBounds = new Bounds(innerCenter + inwardNormal * (depth * 0.5f),
-                    Abs(tangent) * frameWidth + Vector3.up * frameWidth + Abs(inwardNormal) * depth);
+                    Abs(tangent) * frameWidth + v * frameWidth + Abs(inwardNormal) * depth);
             }
         }
 
@@ -338,6 +422,12 @@ namespace NullSpace.Rooms
                 case WallSide.South:
                     return new TrayGeometry(WallSide.South, Vector3.right, Vector3.forward,
                         new Vector3(tray.center.x, tray.center.y, -s.z * 0.5f), tray.inner, tray.rim, tray.depth);
+                case WallSide.Ceiling:
+                    return new TrayGeometry(WallSide.Ceiling, Vector3.right, Vector3.forward, Vector3.down,
+                        new Vector3(tray.center.x, s.y, tray.center.z), tray.inner, tray.rim, tray.depth);
+                case WallSide.Floor:
+                    return new TrayGeometry(WallSide.Floor, Vector3.right, Vector3.forward, Vector3.up,
+                        new Vector3(tray.center.x, 0f, tray.center.z), tray.inner, tray.rim, tray.depth);
                 case WallSide.East:
                     return new TrayGeometry(WallSide.East, Vector3.forward, Vector3.left,
                         new Vector3(s.x * 0.5f, tray.center.y, tray.center.x), tray.inner, tray.rim, tray.depth);
@@ -446,7 +536,8 @@ namespace NullSpace.Rooms
                 new Vector3(LampSize, LampThickness, LampSize)));
         }
 
-        static Vector3 OutwardNormal(DoorLayout door)
+        /// <summary>Room-local outward normal of the wall or slab a door is in.</summary>
+        public static Vector3 OutwardNormal(DoorLayout door)
         {
             switch (door.Side)
             {

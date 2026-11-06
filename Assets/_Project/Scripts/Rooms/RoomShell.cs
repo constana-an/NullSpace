@@ -47,6 +47,7 @@ namespace NullSpace.Rooms
         [SerializeField] Vector3 cellGravity = Vector3.down;
         [SerializeField] Vector3 cellCenter;
         [SerializeField] bool rotatable;
+        [SerializeField] bool exterior;
         [SerializeField] RotationAxis axis;
         [SerializeField] float safetyMargin = RoomRotationMath.DefaultSafetyMargin;
         [SerializeField] int quarterTurns;
@@ -67,6 +68,8 @@ namespace NullSpace.Rooms
         public Vector3 PivotWorld => cellCenter;
         public Vector3 LocalPivot => new Vector3(0f, size.y * 0.5f, 0f);
         public bool IsRotatable => rotatable;
+        /// <summary>S10B SYS-30: an exterior cell (slab on the gravity face only, gatehouses behind its doors).</summary>
+        public bool IsExterior => exterior;
         public RotationAxis Axis => axis;
         public Vector3 AxisWorld => RoomRotationMath.AxisVector(axis);
         public float SafetyMargin => safetyMargin;
@@ -99,6 +102,7 @@ namespace NullSpace.Rooms
             cellGravity = layout.gravity.normalized;
             cellCenter = cellCenterWorld;
             rotatable = layout.IsRotatable;
+            exterior = layout.IsExterior;
             if (rotatable)
             {
                 axis = layout.rotation.Axis;

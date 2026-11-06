@@ -57,6 +57,10 @@ namespace NullSpace.Rooms
         readonly List<RoomShell> m_Rooms = new List<RoomShell>();
         readonly List<PressurePlate> m_Plates = new List<PressurePlate>();
         readonly HashSet<string> m_Touched = new HashSet<string>();
+        readonly List<PowerIndicator> m_Indicators = new List<PowerIndicator>();
+
+        /// <summary>S10B SYS-35: every power lamp and sign in the scene, kept in step with the graph's power state.</summary>
+        public IReadOnlyList<PowerIndicator> PowerIndicators => m_Indicators;
 
         /// <summary>SYS-14: every pressure plate wired to a socket powering it (OR), or null when no plate controls it.</summary>
         public string PoweredBy(string socketId)
@@ -101,7 +105,9 @@ namespace NullSpace.Rooms
             foreach (PressurePlate plate in m_Plates)
                 plate.Changed += OnPlateChanged;
             Graph.PoweredChanged += OnPoweredChanged;
+            m_Indicators.AddRange(FindObjectsByType<PowerIndicator>(FindObjectsInactive.Include, FindObjectsSortMode.None));
             RecomputePowered();
+            RefreshIndicators();
         }
 
         void OnDestroy()
@@ -117,6 +123,20 @@ namespace NullSpace.Rooms
         {
             if (m_Sockets.TryGetValue(socketId, out SocketView view))
                 ApplyMembrane(socketId, view);
+            // Traversability needs both ends powered, so the partner's membrane changes too (SYS-35: a plate in one
+            // room powering a socket elsewhere opens the door you actually walk through on this side).
+            string partner = Graph.PartnerOf(socketId);
+            if (partner != null && m_Sockets.TryGetValue(partner, out SocketView partnerView))
+                ApplyMembrane(partner, partnerView);
+            foreach (PowerIndicator indicator in m_Indicators)
+                if (indicator != null && indicator.SocketId == socketId) indicator.SetLit(powered);
+        }
+
+        /// <summary>S10B SYS-35: every indicator shows <see cref="RoomGraph.IsPowered"/> of its socket.</summary>
+        public void RefreshIndicators()
+        {
+            foreach (PowerIndicator indicator in m_Indicators)
+                if (indicator != null) indicator.SetLit(Graph.IsPowered(indicator.SocketId));
         }
 
         void RecomputePowered()
@@ -253,6 +273,7 @@ namespace NullSpace.Rooms
             Graph.Restore(snapshot);
             foreach (SocketView view in m_Sockets.Values) view.ForcedSolid = false;
             RefreshMembranes();
+            RefreshIndicators();
             PlayerRoom = player != null ? FindRoomContaining(player.transform.position) : null;
         }
 

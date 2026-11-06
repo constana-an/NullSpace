@@ -45,6 +45,9 @@ namespace NullSpace.EditorTools
         public const string LevelInfoName = "LevelInfo";
         public const string LevelFlowName = "LevelFlow";
         public const string PlaytestLogName = "PlaytestLog";
+        public const string EndingDirectorName = "EndingDirector";
+        /// <summary>SYS-33 title layer, added to the HUD document by <see cref="EndingView"/>.</summary>
+        public const string EndingUxmlPath = "Assets/_Project/UI/Ending.uxml";
 
         public struct SharedAssets
         {
@@ -68,6 +71,8 @@ namespace NullSpace.EditorTools
             {
                 GameObject roomGo = GreyboxRoomBuilder.BuildWith(room, partRenderer, levelRoot, eyeHeight, connected);
                 ctx.Rooms[room.roomId] = roomGo.transform;
+                // S10B: no walls outside — walking off the volume puts the player back at the last arrival.
+                if (room.IsExterior) roomGo.AddComponent<ExteriorBounds>();
                 if (level.HasGoal && level.goal.roomId == room.roomId)
                     ctx.Goals.Add((level.goal, room, BuildGoal(level.goal, room, roomGo.transform)));
             }
@@ -102,6 +107,9 @@ namespace NullSpace.EditorTools
             hud.AddComponent<ScannerView>();
             hud.AddComponent<GameMenuView>();
             hud.AddComponent<DebugOverlayView>();
+            var endingView = hud.AddComponent<EndingView>();
+            endingView.Layout = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(EndingUxmlPath);
+            if (endingView.Layout == null) Debug.LogWarning($"[LevelGameplayBuilder] {EndingUxmlPath} not found; the ending uses its fallback layout.");
             return ctx;
         }
 
@@ -137,6 +145,12 @@ namespace NullSpace.EditorTools
             puzzle.Player = player;
             puzzle.FeedbackAudio = feedback;
 
+            // SYS-33: every level has the ending director; only a goal with "ending": true starts it.
+            var ending = new GameObject(EndingDirectorName).AddComponent<EndingDirector>();
+            ending.Puzzle = puzzle;
+            ending.Player = player;
+            puzzle.Ending = ending;
+
             // SYS-01 level-to-level flow and progress; SYS-03 playtest log.
             new GameObject(LevelFlowName).AddComponent<LevelFlowDirector>().Puzzle = puzzle;
             new GameObject(PlaytestLogName).AddComponent<PlaytestLog>().Puzzle = puzzle;
@@ -156,6 +170,7 @@ namespace NullSpace.EditorTools
             var zone = go.AddComponent<GoalZone>();
             zone.GoalId = go.name;
             zone.Size = goal.size;
+            zone.IsEnding = goal.ending;
             return go;
         }
 

@@ -75,14 +75,14 @@ namespace NullSpace.Tests.PlayMode
 
         static IEnumerator WaitSeconds(float seconds)
         {
-            float end = Time.realtimeSinceStartup + seconds;
-            while (Time.realtimeSinceStartup < end) yield return null;
+            float end = RobotClock.Now + seconds;
+            while (RobotClock.Now < end) yield return null;
         }
 
         static IEnumerator WaitUntil(Func<bool> condition, float timeout)
         {
-            float end = Time.realtimeSinceStartup + timeout;
-            while (!condition() && Time.realtimeSinceStartup < end) yield return null;
+            float end = RobotClock.Now + timeout;
+            while (!condition() && RobotClock.Now < end) yield return null;
         }
 
         IEnumerator Tap(ButtonControl key)
@@ -119,8 +119,8 @@ namespace NullSpace.Tests.PlayMode
         {
             Camera.SetPitch(0f);
             Press(m_Keyboard.wKey);
-            float end = Time.realtimeSinceStartup + timeout;
-            while (Time.realtimeSinceStartup < end)
+            float end = RobotClock.Now + timeout;
+            while (RobotClock.Now < end)
             {
                 Vector3 to = Vector3.ProjectOnPlane(target - Motor.FeetPosition, Motor.Up);
                 if (to.magnitude < tolerance) break;
@@ -138,8 +138,8 @@ namespace NullSpace.Tests.PlayMode
         {
             Camera.SetPitch(0f);
             Press(m_Keyboard.wKey);
-            float end = Time.realtimeSinceStartup + timeout;
-            while (Traversal.TraversalCount < count && Time.realtimeSinceStartup < end)
+            float end = RobotClock.Now + timeout;
+            while (Traversal.TraversalCount < count && RobotClock.Now < end)
             {
                 if (!Traversal.IsTransitioning) FaceToward(target);
                 yield return null;
@@ -194,8 +194,8 @@ namespace NullSpace.Tests.PlayMode
             Vector3 goal = Puzzle.Goals[0].transform.position;
             Camera.SetPitch(0f);
             Press(m_Keyboard.wKey);
-            float end = Time.realtimeSinceStartup + 6f;
-            while (Puzzle.State == PuzzleState.Playing && Time.realtimeSinceStartup < end)
+            float end = RobotClock.Now + 6f;
+            while (Puzzle.State == PuzzleState.Playing && RobotClock.Now < end)
             {
                 FaceToward(goal);
                 yield return null;
@@ -345,8 +345,8 @@ namespace NullSpace.Tests.PlayMode
             // Walk onto it: fall, come out of C_01 upright (floor hatch → wall: incompatible, speed capped at 8 m/s).
             Camera.SetPitch(0f);
             Press(m_Keyboard.wKey);
-            float end = Time.realtimeSinceStartup + 5f;
-            while (Traversal.TraversalCount < 2 && Time.realtimeSinceStartup < end)
+            float end = RobotClock.Now + 5f;
+            while (Traversal.TraversalCount < 2 && RobotClock.Now < end)
             {
                 if (!Traversal.IsTransitioning) FaceToward(new Vector3(0f, 0f, 17.25f));
                 yield return null;

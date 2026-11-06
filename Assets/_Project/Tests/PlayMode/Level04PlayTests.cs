@@ -17,7 +17,7 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return ExpectAdvanceTo("Level_05_Recursion");
             Assert.IsFalse(Menu.CompleteScreenVisible, "05 starts playing after 04 completes");
-            Assert.IsNull(Object.FindAnyObjectByType<LevelFlowDirector>().NextLevel);
+            Assert.AreEqual(LevelSequence.Next(ActiveScene), Object.FindAnyObjectByType<LevelFlowDirector>().NextLevel);
             GameProgress.Reload();
             Assert.IsTrue(GameProgress.Current.IsCompleted("Level_04_Gravity"));
             Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_05_Recursion"));

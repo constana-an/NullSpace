@@ -1,0 +1,63 @@
+/* SYS-33 ending (S10B). Colours: GDD 5.2 — Navy #20243A, Peach #E9A08E, Ivory #F5F0E7. Opacity is driven from code. */
+
+.ending-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+
+.ending-layer--active {
+    display: flex;
+}
+
+.ending-title-block {
+    padding: 28px 56px;
+    border-radius: 3px;
+    background-color: rgba(32, 36, 58, 0.55);
+    align-items: center;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 1.2s;
+}
+
+.ending-title-block--visible {
+    opacity: 1;
+}
+
+.ending-title {
+    color: rgb(245, 240, 231);
+    font-size: 64px;
+    -unity-font-style: bold;
+    letter-spacing: 18px;
+    -unity-text-align: middle-center;
+    margin-bottom: 18px;
+}
+
+.ending-stats {
+    color: rgb(233, 160, 142);
+    font-size: 18px;
+    letter-spacing: 2px;
+    -unity-text-align: middle-center;
+    margin-bottom: 10px;
+}
+
+.ending-keys {
+    color: rgba(245, 240, 231, 0.7);
+    font-size: 14px;
+    -unity-text-align: middle-center;
+}
+
+.ending-fade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(12, 13, 22);
+    opacity: 0;
+}

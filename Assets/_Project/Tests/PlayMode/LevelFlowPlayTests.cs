@@ -41,7 +41,7 @@ namespace NullSpace.Tests.PlayMode
 
             MainMenu.ChooseNewGame();
             var autoplayLevels = new[] { "Level_01_Entry", "Level_02_Rotation", "Level_03_Connection" };
-            // Keep 01–03 autoplay and 04's established keyboard route; Level05PlayTests covers the final level.
+            // Keep 01–03 autoplay and 04's established keyboard route; Level05PlayTests covers the 05 → 06 handoff.
             AutoplaySession session = AutoplaySession.Begin(autoplayLevels, startFromMenu: false, freshProgress: false);
             yield return WaitUntil(() => session.Passed.HasValue, 300f);
             Assert.IsTrue(session.Passed == true, $"01 -> 03 run failed: {session.FailReason}");
@@ -62,11 +62,14 @@ namespace NullSpace.Tests.PlayMode
             StringAssert.Contains("THE RECURSION", MainMenu.ContinueText);
             foreach (string level in LevelSequence.Levels)
             {
-                Assert.IsTrue(MainMenu.IsUnlocked(level), $"{level} in level select");
-                bool completed = level != "Level_05_Recursion";
+                int index = LevelSequence.IndexOf(level);
+                int current = LevelSequence.IndexOf("Level_05_Recursion");
+                Assert.AreEqual(index <= current, MainMenu.IsUnlocked(level), $"{level} in level select");
+                bool completed = index < current;
                 Assert.AreEqual(completed, GameProgress.Current.IsCompleted(level), level);
                 if (completed) Assert.Greater(GameProgress.Current.Record(level).bestSeconds, 0f, "best time recorded");
             }
+            Assert.IsFalse(MainMenu.IsUnlocked("Level_06_Outside"), "06 stays locked until 05 is completed");
             MainMenu.ChooseContinue();
             yield return WaitUntil(() => ActiveScene == "Level_05_Recursion", 5f);
             Assert.AreEqual("Level_05_Recursion", ActiveScene);

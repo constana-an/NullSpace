@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Ending.uss" />
+    <ui:VisualElement name="ending-layer" class="ending-layer" picking-mode="Ignore">
+        <ui:VisualElement name="ending-title-block" class="ending-title-block" picking-mode="Ignore">
+            <ui:Label name="ending-title" class="ending-title" text="NULL SPACE" picking-mode="Ignore" />
+            <ui:Label name="ending-stats" class="ending-stats" picking-mode="Ignore" />
+            <ui:Label name="ending-keys" class="ending-keys" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="ending-fade" class="ending-fade" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>
