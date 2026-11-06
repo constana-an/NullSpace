@@ -15,6 +15,8 @@ namespace NullSpace.EditorTools
         public Material Band, BandLine, AxisDisc, LampHousing, LampGlow, ExitGlow, SignPlate, SignLetters;
         /// <summary>Art_v2 exterior vista (null in Art_v1).</summary>
         public Material VistaNear, VistaMid, VistaMidBand, VistaFar, VistaGround;
+        /// <summary>S7A parts: movable box, tray / plate, power lamps and cable, exterior path and facade windows.</summary>
+        public Material Crate, PlatePad, PowerLampOn, PowerLampOff, PowerCable, PathGlow, FacadeWindow;
     }
 
     /// <summary>
@@ -55,6 +57,7 @@ namespace NullSpace.EditorTools
 
             var b = new PartMeshBuilder();
             Material[] mats;
+            bool fallback = false;
             switch (box.Part)
             {
                 case GreyboxPart.Floor:
@@ -107,25 +110,37 @@ namespace NullSpace.EditorTools
                     mats = new[] { m_Mats.BandLine };
                     break;
                 case GreyboxPart.Gatehouse:
-                    // S10B SYS-30: greybox block until the S10A building kit; exterior plaster on all faces.
-                    b.Box(Vector3.zero, box.Size);
-                    mats = new[] { m_Mats.Exterior };
+                    // S10B SYS-30 / S7A: a plastered porch block with Navy arrises (no orientation needed).
+                    ArtObjects.Gatehouse(b, box.Size);
+                    mats = new[] { m_Mats.Exterior, m_Mats.FrameNavy };
                     break;
                 case GreyboxPart.PathTile:
+                    // S7A: a glowing Peach slab set in a Navy rim, flush (2 cm) so it can be walked on.
+                    ArtObjects.PathTile(b, box.Size);
+                    mats = new[] { m_Mats.PathGlow, m_Mats.FrameNavy };
+                    break;
+                case GreyboxPart.Fixture when IsTrayBar(box.Name):
+                    // Tray bars need the tray's orientation: ArtLevelStyle re-meshes them (ArtObjects.DecorateTrays).
+                    // Until then a plain box, marked so ArtMaterialAudit can tell if one was left behind.
                     b.Box(Vector3.zero, box.Size);
-                    mats = new[] { m_Mats.ExitGlow };
+                    mats = new[] { m_Mats.FrameNavy };
+                    fallback = true;
                     break;
                 case GreyboxPart.Fixture:
+                    // S7A: a Block (ledge / ridge) is a plastered volume with Navy arrises (C-6 platforms).
+                    ArtObjects.Block(b, box.Size);
+                    mats = new[] { m_Mats.Wall, m_Mats.FrameNavy };
+                    break;
                 case GreyboxPart.PlateSurface:
-                    // SYS-13/14: no dedicated art yet — a plain wall-material box, never an error.
-                    b.Box(Vector3.zero, box.Size);
-                    mats = new[] { m_Mats.Wall };
+                    // S7A: Peach pad, slightly proud of the tray floor, with a Navy box-sized target mark.
+                    ArtObjects.PlatePad(b, box.Size, box.Center);
+                    mats = new[] { m_Mats.PlatePad, m_Mats.FrameNavy };
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(box), box.Part, "No art for this part type.");
             }
 
-            go.AddComponent<MeshFilter>().sharedMesh = b.Bake(box.Name);
+            go.AddComponent<MeshFilter>().sharedMesh = b.Bake(fallback ? box.Name + FallbackMeshSuffix : box.Name);
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterials = mats;
             TrianglesRendered += b.Triangles;
@@ -134,10 +149,17 @@ namespace NullSpace.EditorTools
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.renderingLayerMask |= OutlineRendererFeature.ExcludeRenderingLayer;
             }
-            if (box.Part == GreyboxPart.SafetyBand || box.Part == GreyboxPart.BandLine || box.Part == GreyboxPart.PathTile)
+            if (box.Part == GreyboxPart.SafetyBand || box.Part == GreyboxPart.BandLine || box.Part == GreyboxPart.PathTile
+                || box.Part == GreyboxPart.PlateSurface)
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
             return go;
         }
+
+        /// <summary>Mesh-name suffix of a placeholder that a later step must replace (audited).</summary>
+        public const string FallbackMeshSuffix = "_Fallback";
+
+        static bool IsTrayBar(string name) =>
+            name.EndsWith("_Top") || name.EndsWith("_Bottom") || name.EndsWith("_Left") || name.EndsWith("_Right");
 
         // ---------------------------------------------------------------------------------------------- panels
 

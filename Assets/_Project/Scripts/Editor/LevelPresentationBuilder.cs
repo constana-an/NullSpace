@@ -83,7 +83,8 @@ namespace NullSpace.EditorTools
         {
             string before = ColliderSignature();
             style.Decorate(ctx);
-            PowerIndicatorDecor.Build(ctx); // S10B SYS-35: same lamps and signs in every style
+            // S10B SYS-35: lamps and signs at the same places in every style; S7A: a style may give them its own look.
+            PowerIndicatorDecor.Build(ctx, (style as IPowerIndicatorStyle)?.PowerIndicatorLook);
             if (ColliderSignature() != before)
                 throw new InvalidOperationException($"Level style '{style.Name}' changed colliders in '{ctx.Level.levelId}'.");
         }
@@ -347,33 +348,94 @@ namespace NullSpace.EditorTools
     }
 
     /// <summary>
+    /// S7A: a level style that draws the SYS-35 power lamps and signs itself. Placement (names, parents, poses, the
+    /// <see cref="PowerIndicator"/> wiring) stays in <see cref="PowerIndicatorDecor"/>; the look only adds renderers.
+    /// </summary>
+    public interface IPowerIndicatorStyle
+    {
+        IPowerIndicatorLook PowerIndicatorLook { get; }
+    }
+
+    public interface IPowerIndicatorLook
+    {
+        /// <summary>Material of a lit / unlit lamp (swapped onto the lamp renderers by <see cref="PowerIndicator"/>).</summary>
+        Material Lit { get; }
+        Material Unlit { get; }
+
+        /// <summary>
+        /// Gives the posed lamp object (socket space: x across, y = door up, z = out of the room; its back on the inner
+        /// face of the frame head) its look. Returns the lens renderer, which must be on <paramref name="lamp"/> itself
+        /// and carry a single material (it is swapped between <see cref="Lit"/> and <see cref="Unlit"/>).
+        /// </summary>
+        Renderer BuildLamp(GameObject lamp, DoorLayout door);
+
+        /// <summary>
+        /// Gives the posed sign (x across, y = the tray's up in its face, +z into the surface, origin
+        /// <see cref="PowerIndicatorDecor.SignDepth"/>/2 off the surface) its look; returns the lamp renderer (a child
+        /// named <c>Lamp</c>, single material).
+        /// </summary>
+        Renderer BuildSign(Transform sign, DoorLayout target);
+
+        /// <summary>Called once after every lamp and sign of the level exists (e.g. to draw the power cables).</summary>
+        void Finish(LevelBuildContext ctx);
+    }
+
+    /// <summary>
     /// S10B SYS-35 display, built after the level style for every style: a <see cref="PowerIndicator"/> lamp
     /// <c>PowerLamp_&lt;socketId&gt;</c> on the inner face of the head of every plate-powered socket's frame (under the
     /// room's DoorSockets, so it turns with the shell), and a sign <c>PowerSign_&lt;plateId&gt;</c> (door glyph + lamp of
     /// the same look) on the tray's surface, 0.3 m outside the tray frame towards the face centre (under the room's
-    /// InteractionPoints). Renderers only, Unlit materials, no colliders.
+    /// InteractionPoints). Renderers only, no colliders. Without a look (greybox): Unlit cubes.
     /// </summary>
     public static class PowerIndicatorDecor
     {
         public const float LampWidth = 0.5f, LampHeight = 0.1f, LampDepth = 0.04f;
         public const float SignSize = 0.7f, SignGap = 0.3f, SignDepth = 0.02f;
-        const float WallFrameExtraDepth = 0.1f; // GreyboxRoomSolver: wall door frames are wall thickness + 0.1 deep
+        public const float WallFrameExtraDepth = 0.1f; // GreyboxRoomSolver: wall door frames are wall thickness + 0.1 deep
 
-        public static void Build(LevelBuildContext ctx)
+        /// <summary>Sockets powered by any plate of the level, in first-mention order.</summary>
+        public static List<string> PoweredSockets(LevelLayout level)
         {
-            LevelLayout level = ctx.Level;
             var powered = new List<string>();
             foreach (RoomLayout room in level.rooms)
                 foreach (FixtureLayout fixture in room.fixtures)
                     if (fixture.HasPlate)
                         foreach (string id in fixture.plate.powers)
                             if (!powered.Contains(id)) powered.Add(id);
+            return powered;
+        }
+
+        /// <summary>Room-local pose of a sign (see <see cref="Build"/>): position, rotation.</summary>
+        public static (Vector3 position, Quaternion rotation) SignPose(RoomLayout room, FixtureLayout fixture)
+        {
+            var g = GreyboxRoomSolver.GetTrayGeometry(room, fixture);
+            float side = Vector3.Dot(g.InnerCenter, g.Tangent);
+            Vector3 toward = side > 0f ? -g.Tangent : g.Tangent; // towards the middle of the face
+            float reach = fixture.inner * 0.5f + fixture.rim + SignGap + SignSize * 0.5f;
+            // Sign space: x across, y = the tray's "up" in its face, +z into the surface.
+            return (g.InnerCenter + toward * reach + g.InwardNormal * (SignDepth * 0.5f),
+                Quaternion.LookRotation(-g.InwardNormal, g.Vertical));
+        }
+
+        public static void Build(LevelBuildContext ctx, IPowerIndicatorLook look = null)
+        {
+            LevelLayout level = ctx.Level;
+            List<string> powered = PoweredSockets(level);
             if (powered.Count == 0) return;
 
-            Material lit = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerLampOn", PowerIndicator.LitColor);
-            Material unlit = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerLampOff", PowerIndicator.UnlitColor);
-            Material board = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerSignBoard", NullSpacePalette.Ivory);
-            Material glyph = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerSignGlyph", NullSpacePalette.SignalRed);
+            Material lit, unlit, board = null, glyph = null;
+            if (look != null)
+            {
+                lit = look.Lit;
+                unlit = look.Unlit;
+            }
+            else
+            {
+                lit = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerLampOn", PowerIndicator.LitColor);
+                unlit = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerLampOff", PowerIndicator.UnlitColor);
+                board = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerSignBoard", NullSpacePalette.Ivory);
+                glyph = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_PowerSignGlyph", NullSpacePalette.SignalRed);
+            }
 
             foreach (string socketId in powered)
             {
@@ -384,10 +446,22 @@ namespace NullSpace.EditorTools
                 float frameDepth = room.wallThickness + (door.IsHatch ? 0f : WallFrameExtraDepth);
                 // Socket space: x across, y = door up (sill -> lintel), z = out of the room.
                 Vector3 local = new Vector3(0f, door.height + door.frameThickness * 0.5f, -(frameDepth + LampDepth) * 0.5f);
-                GameObject lamp = Cube($"{PowerIndicator.LampPrefix}{socketId}", sockets,
-                    socket.localPosition + socket.localRotation * local, socket.localRotation,
-                    new Vector3(LampWidth, LampHeight, LampDepth), unlit);
-                lamp.AddComponent<PowerIndicator>().Configure(socketId, new[] { lamp.GetComponent<Renderer>() }, lit, unlit, door.powered);
+                Vector3 position = socket.localPosition + socket.localRotation * local;
+                Renderer lens;
+                if (look == null)
+                {
+                    lens = Cube($"{PowerIndicator.LampPrefix}{socketId}", sockets, position, socket.localRotation,
+                        new Vector3(LampWidth, LampHeight, LampDepth), unlit).GetComponent<Renderer>();
+                }
+                else
+                {
+                    var lampGo = new GameObject($"{PowerIndicator.LampPrefix}{socketId}");
+                    lampGo.transform.SetParent(sockets, false);
+                    lampGo.transform.localPosition = position;
+                    lampGo.transform.localRotation = socket.localRotation;
+                    lens = look.BuildLamp(lampGo, door);
+                }
+                lens.gameObject.AddComponent<PowerIndicator>().Configure(socketId, new[] { lens }, lit, unlit, door.powered);
             }
 
             foreach (RoomLayout room in level.rooms)
@@ -395,30 +469,33 @@ namespace NullSpace.EditorTools
                 foreach (FixtureLayout fixture in room.fixtures)
                 {
                     if (!fixture.HasPlate || fixture.plate.powers.Count == 0) continue;
-                    var g = GreyboxRoomSolver.GetTrayGeometry(room, fixture);
-                    float side = Vector3.Dot(g.InnerCenter, g.Tangent);
-                    Vector3 toward = side > 0f ? -g.Tangent : g.Tangent; // towards the middle of the face
-                    float reach = fixture.inner * 0.5f + fixture.rim + SignGap + SignSize * 0.5f;
                     Transform parent = ctx.Rooms[room.roomId].Find(GreyboxRoomBuilder.InteractionPointsName);
                     var sign = new GameObject($"{PowerIndicator.SignPrefix}{fixture.plate.id}").transform;
                     sign.SetParent(parent, false);
-                    sign.localPosition = g.InnerCenter + toward * reach + g.InwardNormal * (SignDepth * 0.5f);
-                    // Sign space: x across, y = the tray's "up" in its face, +z into the surface.
-                    sign.localRotation = Quaternion.LookRotation(-g.InwardNormal, g.Vertical);
+                    (sign.localPosition, sign.localRotation) = SignPose(room, fixture);
 
-                    float front = -(SignDepth * 0.5f + 0.01f);
-                    Cube("Board", sign, Vector3.zero, Quaternion.identity, new Vector3(SignSize, SignSize, SignDepth), board);
-                    Cube("Glyph_JambL", sign, new Vector3(-0.15f, -0.08f, front), Quaternion.identity, new Vector3(0.05f, 0.4f, 0.02f), glyph);
-                    Cube("Glyph_JambR", sign, new Vector3(0.15f, -0.08f, front), Quaternion.identity, new Vector3(0.05f, 0.4f, 0.02f), glyph);
-                    Cube("Glyph_Head", sign, new Vector3(0f, 0.145f, front), Quaternion.identity, new Vector3(0.35f, 0.05f, 0.02f), glyph);
-                    GameObject signLamp = Cube("Lamp", sign, new Vector3(0f, 0.215f, front), Quaternion.identity,
-                        new Vector3(0.22f, 0.045f, 0.03f), unlit);
                     string target = fixture.plate.powers[0];
-                    bool initial = level.rooms.SelectMany(r => r.doors).First(d => d.socketId == target).powered;
-                    sign.gameObject.AddComponent<PowerIndicator>().Configure(target, new[] { signLamp.GetComponent<Renderer>() },
-                        lit, unlit, initial);
+                    DoorLayout targetDoor = level.rooms.SelectMany(r => r.doors).First(d => d.socketId == target);
+                    Renderer signLamp;
+                    if (look == null)
+                    {
+                        float front = -(SignDepth * 0.5f + 0.01f);
+                        Cube("Board", sign, Vector3.zero, Quaternion.identity, new Vector3(SignSize, SignSize, SignDepth), board);
+                        Cube("Glyph_JambL", sign, new Vector3(-0.15f, -0.08f, front), Quaternion.identity, new Vector3(0.05f, 0.4f, 0.02f), glyph);
+                        Cube("Glyph_JambR", sign, new Vector3(0.15f, -0.08f, front), Quaternion.identity, new Vector3(0.05f, 0.4f, 0.02f), glyph);
+                        Cube("Glyph_Head", sign, new Vector3(0f, 0.145f, front), Quaternion.identity, new Vector3(0.35f, 0.05f, 0.02f), glyph);
+                        signLamp = Cube("Lamp", sign, new Vector3(0f, 0.215f, front), Quaternion.identity,
+                            new Vector3(0.22f, 0.045f, 0.03f), unlit).GetComponent<Renderer>();
+                    }
+                    else
+                    {
+                        signLamp = look.BuildSign(sign, targetDoor);
+                    }
+                    sign.gameObject.AddComponent<PowerIndicator>().Configure(target, new[] { signLamp }, lit, unlit,
+                        targetDoor.powered);
                 }
             }
+            look?.Finish(ctx);
         }
 
         static GameObject Cube(string name, Transform parent, Vector3 localPosition, Quaternion localRotation, Vector3 scale,

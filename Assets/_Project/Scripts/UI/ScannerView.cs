@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
@@ -72,6 +73,7 @@ namespace NullSpace.UI
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             m_Panel = root.Q("scanner");
             m_Body = root.Q("scanner-body");
+            UiText.LanguageChanged += OnLanguageChanged;
         }
 
         void Start()
@@ -85,7 +87,11 @@ namespace NullSpace.UI
         void OnDestroy()
         {
             if (input != null) input.ScanToggled -= Toggle;
+            UiText.LanguageChanged -= OnLanguageChanged;
         }
+
+        /// <summary>The 0.15 s throttle would keep stale copy on screen after a language switch: re-render at once.</summary>
+        void OnLanguageChanged() => m_NextRefresh = 0f;
 
         void Toggle() => Open = !Open;
 
@@ -105,18 +111,18 @@ namespace NullSpace.UI
             m_Rows.Clear();
             RoomGraph g = graph.Graph;
             RoomShell room = graph.PlayerRoom;
-            Line($"SCANNER   {(room != null ? room.RoomId.ToUpperInvariant() : "--")}", "scanner-cell--title");
+            Line(UiText.Get("scanner.title", room != null ? room.RoomId.ToUpperInvariant() : "--"), "scanner-cell--title");
 
             if (connect != null && connect.Mode == ConnectMode.SelectSource)
-                Line($"CONNECT: aim at a red door, [{Key("RotateExecute")}] select", "scanner-cell--note");
+                Line(UiText.Get("scanner.aimSource", Key("RotateExecute")), "scanner-cell--note");
             else if (connect != null && connect.Mode == ConnectMode.SelectTarget)
-                Line($"CONNECT {Short(connect.Source)} to ...   [{Key("RotateCycle")}] choose  " +
-                     $"[{Key("RotateExecute")}] link  [{Key("Cancel")}] back", "scanner-cell--note");
+                Line(UiText.Get("scanner.chooseTarget", Short(connect.Source), Key("RotateCycle"),
+                    Key("RotateExecute"), Key("Cancel")), "scanner-cell--note");
 
             if (room != null)
             {
                 Gap();
-                Line("THIS ROOM", "scanner-cell--section");
+                Line(UiText.Get("scanner.thisRoom"), "scanner-cell--section");
                 foreach (DoorOpening door in room.Doors)
                 {
                     bool marked = door.socketId == connect?.AimedSocket || door.socketId == connect?.Source;
@@ -127,7 +133,7 @@ namespace NullSpace.UI
             if (connect != null && connect.Mode == ConnectMode.SelectTarget)
             {
                 Gap();
-                Line("TARGETS", "scanner-cell--section");
+                Line(UiText.Get("scanner.targets"), "scanner-cell--section");
                 for (int i = 0; i < connect.Targets.Count; i++)
                 {
                     string id = connect.Targets[i];
@@ -143,7 +149,7 @@ namespace NullSpace.UI
                 if (elsewhere.Count > 0)
                 {
                     Gap();
-                    Line("DISCOVERED", "scanner-cell--section");
+                    Line(UiText.Get("scanner.discovered"), "scanner-cell--section");
                     foreach (DoorSocketInfo s in elsewhere) SocketRow(g, s.SocketId, graph.RoomOf(s.SocketId), false, null);
                 }
             }
@@ -153,7 +159,7 @@ namespace NullSpace.UI
             if (links.Count > 0)
             {
                 Gap();
-                Line("LINKS", "scanner-cell--section");
+                Line(UiText.Get("scanner.links"), "scanner-cell--section");
                 foreach (var link in links)
                     m_Rows.Add(new Row($"  {link.a} <-> {link.b}", new Cell("", "scanner-col-marker"),
                         new Cell(link.a, "scanner-col-link-a"), new Cell("<->", "scanner-col-link-arrow"),
@@ -165,15 +171,17 @@ namespace NullSpace.UI
         {
             DoorSocketInfo info = g.Socket(socketId);
             string partner = g.PartnerOf(socketId);
-            string link = partner == null ? "SEALED" : g.Socket(partner).IsDiscovered ? $"-> {Short(partner)}" : "-> ?";
-            string kind = info.IsReconfigurable ? "RED" : "FIXED";
+            string link = partner == null
+                ? UiText.Get("scanner.sealed")
+                : g.Socket(partner).IsDiscovered ? UiText.Get("scanner.linked", Short(partner)) : "-> ?";
+            string kind = UiText.Get(info.IsReconfigurable ? "scanner.red" : "scanner.fixed");
             string cls = room != null ? ClassLabel(room.GetDoorFrame(socketId)) : "";
             string plain = $"{(marked ? ">" : " ")} {Short(socketId),-5} {kind,-5} {cls,-15} {link}" + (note != null ? $"  {note}" : "");
 
             // SYS-14/17: an unpowered socket reads OFFLINE; a plate-controlled one names its source.
-            string offline = info.IsPowered ? null : "OFFLINE";
+            string offline = info.IsPowered ? null : UiText.Get("scanner.offline");
             string source = graph.PoweredBy(socketId);
-            if (source != null) source = $"PLATE {source}";
+            if (source != null) source = UiText.Get("scanner.plate", source);
             if (offline != null) plain += $"  {offline}";
             if (source != null) plain += $"  ({source})";
 
@@ -226,10 +234,10 @@ namespace NullSpace.UI
         {
             switch (frame.Class)
             {
-                case DoorClass.LowWall: return "WALL";
-                case DoorClass.HighWall: return $"WALL {frame.Threshold:0.0}m UP";
-                case DoorClass.FloorHatch: return "FLOOR HATCH";
-                default: return "CEILING HATCH";
+                case DoorClass.LowWall: return UiText.Get("scanner.class.wall");
+                case DoorClass.HighWall: return UiText.Get("scanner.class.wallUp", frame.Threshold);
+                case DoorClass.FloorHatch: return UiText.Get("scanner.class.floorHatch");
+                default: return UiText.Get("scanner.class.ceilingHatch");
             }
         }
 

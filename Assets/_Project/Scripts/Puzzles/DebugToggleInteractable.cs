@@ -14,7 +14,7 @@ namespace NullSpace.Puzzles
         MaterialPropertyBlock m_Block;
 
         public bool IsOn => isOn;
-        public string Verb => isOn ? "SWITCH OFF" : "SWITCH ON";
+        public string Verb => UiText.Get(isOn ? "verb.switchOff" : "verb.switchOn");
         public bool CanInteract => enabled;
 
         void Awake() => Apply();

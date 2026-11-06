@@ -40,13 +40,7 @@ namespace NullSpace.UI
             m_Levels = root.Q("menu-levels");
             m_LevelList = root.Q("menu-level-list");
             m_Continue = root.Q<Button>("menu-continue");
-            SetText(root, "menu-title", "menu.title");
-            SetText(root, "menu-subtitle", "menu.subtitle");
-            SetText(root, "menu-new", "menu.newGame");
-            SetText(root, "menu-select", "menu.levelSelect");
-            SetText(root, "menu-quit", "menu.quit");
-            SetText(root, "menu-settings", "menu.settings");
-            SetText(root, "menu-back", "menu.back");
+            ApplyTexts(root);
             Bind(root, "menu-continue", ChooseContinue);
             Bind(root, "menu-new", ChooseNewGame);
             Bind(root, "menu-select", () => ShowLevelSelect(true));
@@ -55,12 +49,42 @@ namespace NullSpace.UI
             Bind(root, "menu-settings", OpenSettings);
             m_Settings = new SettingsView(root);
             m_Settings.Closed += OnSettingsClosed;
+            UiText.LanguageChanged += OnLanguageChanged;
             Refresh();
             ShowLevelSelect(false);
 
             GamePause.Resume();
             UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible = true;
+        }
+
+        void OnDestroy()
+        {
+            UiText.LanguageChanged -= OnLanguageChanged;
+            if (m_Settings != null)
+            {
+                m_Settings.Closed -= OnSettingsClosed;
+                m_Settings.Detach();
+            }
+        }
+
+        void OnLanguageChanged()
+        {
+            VisualElement root = GetComponent<UIDocument>().rootVisualElement;
+            ApplyTexts(root);
+            Refresh();
+        }
+
+        /// <summary>Static labels; re-applied when the language changes (S7C).</summary>
+        static void ApplyTexts(VisualElement root)
+        {
+            SetText(root, "menu-title", "menu.title");
+            SetText(root, "menu-subtitle", "menu.subtitle");
+            SetText(root, "menu-new", "menu.newGame");
+            SetText(root, "menu-select", "menu.levelSelect");
+            SetText(root, "menu-quit", "menu.quit");
+            SetText(root, "menu-settings", "menu.settings");
+            SetText(root, "menu-back", "menu.back");
         }
 
         static void SetText(VisualElement root, string name, string key)

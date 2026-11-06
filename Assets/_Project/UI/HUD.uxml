@@ -37,7 +37,7 @@
     <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />
     <ui:VisualElement name="pause-layer" class="layer menu-layer" picking-mode="Ignore">
         <ui:VisualElement class="menu" picking-mode="Ignore">
-            <ui:Label class="menu-title" text="PAUSED" picking-mode="Ignore" />
+            <ui:Label name="pause-title" class="menu-title" text="PAUSED" picking-mode="Ignore" />
             <ui:Button name="pause-resume" class="menu-button" text="RESUME" />
             <ui:Button name="pause-reset" class="menu-button" text="RESET PUZZLE" />
             <ui:Button name="pause-settings" class="menu-button" text="SETTINGS" />

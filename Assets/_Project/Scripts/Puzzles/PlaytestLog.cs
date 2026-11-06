@@ -120,12 +120,13 @@ namespace NullSpace.Puzzles
                              $"result=ok sealed={sealedList}");
         }
 
-        void OnConnectRejected(string message)
+        void OnConnectRejected(string key)
         {
             bool choosingTarget = connect.Mode == ConnectMode.SelectTarget;
             string source = choosingTarget ? connect.Source : connect.AimedSocket;
             string target = choosingTarget ? connect.Target : null;
-            Write("connect", $"source={Short(source)} target={Short(target)} result=rejected reason={Token(message)}");
+            // The payload is a UiText key (S7C); resolve it so the log line keeps human-readable copy.
+            Write("connect", $"source={Short(source)} target={Short(target)} result=rejected reason={Token(UiText.Get(key))}");
         }
 
         void OnTraversed(string source, string target, TraversalResult result)

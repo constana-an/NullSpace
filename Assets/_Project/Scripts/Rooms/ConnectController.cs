@@ -51,7 +51,8 @@ namespace NullSpace.Rooms
         public ConnectResult LastResult { get; private set; }
 
         public event Action<ConnectMode> ModeChanged;
-        /// <summary>Human-readable reason (ASCII until the CJK font is in).</summary>
+        /// <summary>The reason as a <see cref="UiText"/> key ("connect.reject.*"); subscribers resolve it in the
+        /// current language so the HUD toast retranslates on a language switch.</summary>
         public event Action<string> Rejected;
         public event Action<ConnectResult> Connected;
 
@@ -100,7 +101,7 @@ namespace NullSpace.Rooms
             if (Mode != ConnectMode.Idle) return false;
             if (CurrentRoom == null)
             {
-                Reject("NOT INSIDE A ROOM");
+                Reject("connect.reject.notInRoom");
                 return false;
             }
             Source = null;
@@ -154,18 +155,18 @@ namespace NullSpace.Rooms
         {
             if (AimedSocket == null)
             {
-                Reject("AIM AT A DOOR IN THIS ROOM");
+                Reject("connect.reject.aimDoor");
                 return;
             }
             DoorSocketInfo info = graph.Graph.Socket(AimedSocket);
             if (!info.IsReconfigurable)
             {
-                Reject(RejectionText(ConnectRejection.NotReconfigurable));
+                Reject(RejectionKey(ConnectRejection.NotReconfigurable));
                 return;
             }
             if (!info.IsEnabled)
             {
-                Reject(RejectionText(ConnectRejection.Disabled));
+                Reject(RejectionKey(ConnectRejection.Disabled));
                 return;
             }
 
@@ -176,7 +177,7 @@ namespace NullSpace.Rooms
             m_Targets.Sort(string.CompareOrdinal);
             if (m_Targets.Count == 0)
             {
-                Reject("NO DISCOVERED DOOR TO LINK TO");
+                Reject("connect.reject.noTargets");
                 return;
             }
 
@@ -192,7 +193,7 @@ namespace NullSpace.Rooms
             LastResult = result;
             if (!result.Succeeded)
             {
-                Reject(RejectionText(result.Rejection));
+                Reject(RejectionKey(result.Rejection));
                 return;
             }
             if (feedbackAudio != null) feedbackAudio.Play(SpatialCue.Connect);
@@ -291,19 +292,23 @@ namespace NullSpace.Rooms
             Rejected?.Invoke(message);
         }
 
-        public static string RejectionText(ConnectRejection rejection)
+        /// <summary>The <see cref="UiText"/> key for a rejection (the event and the scanner resolve it themselves).</summary>
+        public static string RejectionKey(ConnectRejection rejection)
         {
             switch (rejection)
             {
-                case ConnectRejection.NotReconfigurable: return "FIXED DOOR: CANNOT BE RECONFIGURED";
-                case ConnectRejection.PartnerFixed: return "LINKED TO A FIXED DOOR";
-                case ConnectRejection.Disabled: return "DOOR IS INACTIVE";
-                case ConnectRejection.IncompatibleType: return "DOOR TYPES DO NOT MATCH";
-                case ConnectRejection.NotDiscovered: return "TARGET NOT DISCOVERED";
-                case ConnectRejection.AlreadyConnected: return "ALREADY LINKED";
-                case ConnectRejection.SameSocket: return "A DOOR CANNOT LINK TO ITSELF";
-                default: return "CANNOT LINK";
+                case ConnectRejection.NotReconfigurable: return "connect.reject.notReconfigurable";
+                case ConnectRejection.PartnerFixed: return "connect.reject.partnerFixed";
+                case ConnectRejection.Disabled: return "connect.reject.disabled";
+                case ConnectRejection.IncompatibleType: return "connect.reject.incompatibleType";
+                case ConnectRejection.NotDiscovered: return "connect.reject.notDiscovered";
+                case ConnectRejection.AlreadyConnected: return "connect.reject.alreadyConnected";
+                case ConnectRejection.SameSocket: return "connect.reject.sameSocket";
+                default: return "connect.reject.cannotLink";
             }
         }
+
+        /// <summary>The rejection reason in the current language (scanner notes).</summary>
+        public static string RejectionText(ConnectRejection rejection) => UiText.Get(RejectionKey(rejection));
     }
 }

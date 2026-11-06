@@ -50,16 +50,5 @@ namespace NullSpace.Core
             Rotation = (RotationComfort)(((int)Rotation + 1) % 3);
             return Rotation;
         }
-
-        /// <summary>Short ASCII label for the HUD (CJK font not ready yet).</summary>
-        public static string Label(RotationComfort comfort)
-        {
-            switch (comfort)
-            {
-                case RotationComfort.Fast: return "FAST 0.6s";
-                case RotationComfort.ReducedMotion: return "REDUCED MOTION (fade)";
-                default: return "SMOOTH 1.2s";
-            }
-        }
     }
 }

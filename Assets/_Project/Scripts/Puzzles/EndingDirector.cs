@@ -89,8 +89,8 @@ namespace NullSpace.Puzzles
         public float CompletionSeconds { get; private set; }
         public int Rotations { get; private set; }
         public int Connects { get; private set; }
-        public string StatsText => $"TIME {(int)(CompletionSeconds / 60f)}:{(int)(CompletionSeconds % 60f):00}    " +
-                                   $"ROTATIONS {Rotations}    LINKS {Connects}";
+        public string StatsText => UiText.Get("complete.stats", (int)(CompletionSeconds / 60f),
+            (int)(CompletionSeconds % 60f), Rotations, Connects);
 
         public event Action<EndingState> StateChanged;
         /// <summary>Raised once on entering <see cref="EndingState.Done"/> (before the main menu loads).</summary>

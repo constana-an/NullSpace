@@ -390,3 +390,84 @@ python3 Tools/ArtAudit/make_sheets_v2.py --shots Screenshots/v2_final --before S
 ### 10.8 你要判断的（S1）
 
 请看 `img/v2/compare_v2.jpg`（与参考图）和 `img/v2/before_after_v2.jpg`（与 Art_v1）。我自己的判断：原型 A、01 的走廊、02 / 03 的出口房间已经和 C-6 / C-7 是同一类画面（玻璃顶格栅、Navy 柱梁、地面阳光格子、暖色为主）；最弱的是 8 m 立方体（规则只允许平浮雕）和"窗外一条街"式的远景（关卡布局里窗户都对着邻屋）。如果方向对，下一步可以：把 `floorShadowAmount` 再降（地面更浅）、给立方体加更多平面图形（例如 Signal Red 以外的 Navy 编号 / 箭头涂装）、和关卡线商量给某几扇窗留出朝外的视线。
+
+## 11. S7A parts：S7B–S10B 新部件的 Art_v2 外观（2026-11-06）
+
+> 契约：`Documentation/Architecture/S7_Art_I18n_Design.md` §S7A。只动外观层：**不加碰撞体、不改任何玩法几何**（`LevelPresentationBuilder.Decorate` 的碰撞签名检查 + `LevelSceneFingerprint` 证明，见 §11.5）。相位表现（`MovableBodyVisuals`）与递归膜（`SHD_RecursiveShaft`）保持原实现，未调色。
+
+### 11.1 文件
+
+| 文件 | 内容 |
+|---|---|
+| `Scripts/Editor/ArtObjects.cs`（新） | 各部件的网格配方（箱子、Block、托盘框、压力板、门房、小路砖）、托盘框重建、外部立面、旋转门框修正；`ArtPowerLook`：供电灯 / 指示牌 / 电缆 |
+| `Scripts/Editor/ArtPartRenderer.cs` | `Fixture` / `PlateSurface` / `Gatehouse` / `PathTile` 改用上面的配方；唯一的占位（托盘框，需要托盘朝向）网格名带 `_Fallback`，由 Decorate 替换并受审计 |
+| `Scripts/Editor/ArtLevelStyle.cs` | 新材质；箱子网格；`DecorateTrays` / `FixRotatedDoorFrames` / `BuildFacade` 挂接；实现 `IPowerIndicatorStyle` |
+| `Scripts/Editor/LevelPresentationBuilder.cs` | `PowerIndicatorDecor` 拆出 `IPowerIndicatorLook`：位置、命名、`PowerIndicator` 接线不变，风格只提供外观；没有外观时（灰盒）输出逐字节不变 |
+| `Art/Shaders/SHD_MembraneOffline.shader`（新） | 离线膜：手写 HLSL，Unlit，物体空间斜纹 + 边框；DepthOnly / DepthNormals 与 `SHD_RecursiveShaft` 相同 |
+| `Scripts/Editor/ArtMaterialAudit.cs` | 允许 `PowerCable_SignalRed` 用 Signal Red；审计 `_StripeColor`；新增 `AuditScenes`：扫描所有 Art 风格关卡场景的灰盒回退 |
+
+### 11.2 部件表
+
+截图：`Screenshots/S7A/*.png`（Editor `capture game_view`，1280 × 720，Play 模式下的独立机位，HUD 隐藏），文档内副本 `img/s7a/*.jpg`。
+
+| 部件 | 外观（Art_v2） | 材质（子网格顺序） | 尺寸规则 | 截图 |
+|---|---|---|---|---|
+| 可推箱子 `Objects/<id>`（SYS-10） | Peach 箱体内凹 1.5 cm，Navy 棱框 11 cm + 腰带一圈；箱子转动时腰带指示朝向 | `Frame_Navy`, `Crate_Peach` | 不超出碰撞盒；闪红 / 相位仍由 `MovableBodyVisuals` 通过 `_BaseColor` 统一着色 | `S7A_01_box` |
+| Block 固定装置（Ridge / Ledge） | 墙面灰泥体 + Navy 棱边（宽 = 最短边 / 5，6–12 cm，凸出 1 cm） | `Wall_Ivory`, `Frame_Navy` | 1 cm 浮雕，旋转房间也安全 | `S7A_01_box`（R 的 Ridge）、`S7A_07_block_ledge`（P 的 Ledge） |
+| 托盘框 `Fixture_<id>_Top/Bottom/Left/Right` | 浅色框（门框模块件，大倒角朝板），前沿外缘只有 3.5 cm Navy 细边——**刻意不用整圈 Navy**，否则 2 m 方框会被读成 Fixed 门框 | `Ceiling_Ivory`, `Frame_Navy` | 与碰撞盒一致 | `S7A_03_tray_plate_closeup`、`S7A_08` |
+| 压力板面 `<plateId>_Surface` | Peach 板 + Navy 1.04 m 方框（= 1 m 箱子的落点）+ 中心小方块："箱子放这里" | `Plate_Peach`（50 % 平涂，背光也保持 Peach）, `Frame_Navy` | 从托盘底面向房间凸出 1.9 cm：可旋转房间的安全带涂装 + 线（≤ 1.4 cm）铺满了托盘底，求解器不在托盘处裁剪安全带 | `S7A_03`、`S7A_08` |
+| 供电灯 `PowerLamp_<socketId>` | 门框顶条室内面上的 Navy 灯座（0.52 × 0.10）+ 灯片（0.44 × 0.065）；墙门在顶条下半（上半是门楣压顶） | 灯座 `Frame_Navy`；灯片 `PowerLamp_On`（Peach 自发光）/ `PowerLamp_Off`（Navy→Ivory 35 % 自发光，"死玻璃"） | 灯片仍是物体本身的单材质渲染器，`PowerIndicator.SetLit` 照常换材质 | `S7A_04`、`S7A_10` |
+| 指示牌 `PowerSign_<plateId>` | 房间编号牌的语言：Navy 牌（`SM_SignPlate`，单面）+ 门形图标（**被供电门的框色**：Fixed = Ivory、Reconfigurable = Signal Red）+ 同款灯片；子物体名 `Board`、`Glyph_JambL/JambR/Head`、`Lamp` 保持 S10B 契约 | `Sign_Navy`；`Sign_Letters` 或 `Frame_SignalRed`；灯片同上 | 牌背贴在托盘所在面上 | `S7A_02`、`S7A_05_power_lit_state`（强制全亮）、`S7A_08` |
+| 供电电缆 `PowerCable_<plateId>`（新） | Signal Red 6 cm 细条，贴面直角走线：同房间时从托盘框沿墙 / 天花板走到被供电门框顶条中点（最后 0.2 m 垂直插入顶条，正好在灯后）；跨房间时（06：Z 的板 → O_01）画到托盘旁的指示牌下 | `PowerCable_SignalRed` | 厚 4 mm；离面 3 mm，可旋转房间 16 mm（压在安全带线之上，仍 ≤ 2 cm）；候选路线按长度排序，避开门窗洞（+ 框 + 0.3 m，墙门上方 1 m 给编号牌）、其他托盘、指示牌、旋转房间的顶灯和轴心圆盘；找不到路线时退回到指示牌并打警告 | `S7A_02`、`S7A_04`、`S7A_08` |
+| 离线膜（`RoomGraphManager.MembraneOffline`） | 深 Navy + Navy→Ivory 16 % 斜纹（周期 0.32 m，静止：断电的门不动）+ 密封膜灰色（Navy→Ivory 45 %）6 cm 边框；物体空间，随壳转动不游移 | `Membrane_Offline`（`SHD_MembraneOffline`） | 仍在描边排除层 | `S7A_04`（舱口）、`S7A_06_offline_membrane_wall`（墙门） |
+| 外部立面（外部房间的 `Floor`） | 面板改用外墙灰泥；平面浮雕（≤ 1.4 cm）：Navy 外框 0.4 m（女儿墙 / 墙角）、每 4 m 一条 Navy 楼层线、每层每 3 m 一扇涂装窗（Navy 框 + 两根中梃 + 暮色玻璃 Navy→Peach 45 %），避开小路和门 / 门房 | `Exterior_Peach`；`Facade`：`Exterior_Peach`, `Frame_Navy`, `Facade_Window` | 无碰撞体，玩家直接走在上面 | `S7A_09_facade_path`、`S7A_11_exterior_wide` |
+| 门房 `Gatehouse_<socketId>` | 外墙灰泥方块 + 12 条 Navy 棱（14 cm 宽、凸出 3 cm），读作贴在立面上的门廊 | `Exterior_Peach`, `Frame_Navy` | 不需朝向信息；门框嵌入的那一面边距 0.35 m，棱不碰门框 | `S7A_10_gatehouse_door_lamp`、`S7A_11` |
+| 小路 `Path_*_NN` | Peach 自发光砖嵌在 8 cm Navy 边框里，厚度同玩法砖（2 cm） | `Path_Glow`（纯 Peach，区别于 EXIT 的 Peach→Ivory 55 %）, `Frame_Navy` | | `S7A_09`、`S7A_10`、`S7A_11` |
+
+**顺带修正（同属外观层）**：`ArtPartRenderer.Frame` 的门框配方假定门的 up = 世界 +Y。SYS-24 侧躺的墙门（06 `O_01` up = East、05 `P_02` up = North）因此把门楣压顶甩到顶条外 1.25 m、门槛条落到房间地面高度（第一版截图里 O_01 旁边那根悬空的红条）。`ArtObjects.FixRotatedDoorFrames` 按 Socket 自己的轴重建这三根框条；直立的门不经过它，01–03 / Prototype 输出不变。截图 `S7A_10`、`S7A_12_rotated_wall_door_P02`。
+
+### 11.3 色板与 Signal Red
+
+全部新材质都在色板色阶上（`ArtMaterialAudit` 报告）：`Crate_Peach` = Peach→Ivory 25 %；`Plate_Peach`、`Path_Glow`、`PowerLamp_On` = Peach；`PowerLamp_Off` = Navy→Ivory 35 %；`Facade_Window` = Navy→Peach 45 %；`Membrane_Offline` = Navy / Navy→Ivory 16 % / Navy→Ivory 45 %；`PowerCable_SignalRed` = Signal Red。
+
+Signal Red 的用途从"可重组门框、轴心圆盘"扩到**供电电路**：电缆（新角色 `PowerCable_SignalRed`，审计白名单）和指向 Reconfigurable 门的指示牌门形（复用 `Frame_SignalRed`）。理由：契约要求电缆是 Signal Red；电缆的终点就是可交互的红框门（或它的指示牌），读作"这块板驱动那扇门"。Fixed 门（04 的 R_02）的指示牌门形用 Ivory，所以红色仍只出现在可交互 / 异常的东西上。
+
+### 11.4 审计（`ArtMaterialAudit.AuditBatch`）
+
+新增 `AuditScenes`：对 `LevelStyles.json` 里所有 Art 风格关卡的生成场景，检查每个渲染器只用 `MAT_Art_*`（例外：`MAT_Preview_Line`）、不用内置图元网格（Cube / Sphere / …）、没有 `_Fallback` 占位网格、没有 TextMesh；`RoomGraphManager` 的四种膜材质和每个 `PowerIndicator` 的亮 / 灭材质都是 `MAT_Art_*`。
+
+| 代码 | 结果 |
+|---|---|
+| S7A 之前的美术代码（HEAD `10095ea`）+ 新审计 | **FAIL**：34 处灰盒回退（04 与 06 各 17：灯 / 牌是内置 Cube + `MAT_Greybox_*`，`PowerIndicator` 的亮灭材质是灰盒的，箱子是内置 Cube） |
+| S7A 之后 | **PASS**：32 个材质 0 问题；7 个 Art 场景（Prototype、01–06）0 处灰盒回退 |
+
+说明：旧代码里托盘 / 压力板 / 门房 / 小路是"墙面材质的普通方块"，按材质查不出来；现在 `ArtPartRenderer` 对每种部件都有明确外观，未知部件类型直接抛异常，唯一的占位网格带 `_Fallback` 标记并被审计。
+
+### 11.5 生成结果对比（`LevelSceneFingerprint`，HEAD 隔离副本 vs HEAD + S7A）
+
+| 场景 | 变化行数 | `Collision/` / Socket 行 |
+|---|---|---|
+| Level_01 / 02 / 03、Prototype_01、MainMenu、全部 5 个 Sandbox（含灰盒的 `Sandbox_Objects_01`，证明灰盒供电灯路径不变） | **0（逐字节一致）** | 0 |
+| Level_04_Gravity | 28：箱子网格 + 材质；Ridge、托盘四框、板面材质；灯（+ `Housing` 子物体）、牌的子物体网格 / 材质；新增 `PowerCable_Plate_R_01` | 0（`Objects/Box_01` 行里的 BoxCollider 字段不变） |
+| Level_05_Recursion | 2：Ledge 材质（P_02 门框只换网格，指纹按名字记录） | 0 |
+| Level_06_Outside | 55：箱子、Z 的托盘 / 板 / 牌 / 灯、`PowerCable_Plate_Z_01`、门房、13 块小路砖、立面材质 + 新 `Facade` | 0 |
+
+### 11.6 已知限制
+
+- 立面是一块面板（S10B 的外部单元），从背面看是平的外墙；真正的楼体 / 近景建筑属于 S10A。
+- 可旋转房间的安全带涂装不在托盘处裁剪（求解器行为），压力板因此抬高 1.9 cm 盖在上面；托盘框内侧能看到安全带被框截断。
+- 电缆走线是两面以内的直角路线；托盘和门在相对两面时退回到"画到指示牌"（会打警告，现有关卡没有这种情况）。
+- 门房没有朝向信息，12 条棱一视同仁；屋顶 / 檐口要等 S10A 的建筑件。
+
+### 11.7 截图
+
+| | |
+|---|---|
+| ![](img/s7a/S7A_01_box.jpg) 箱子 + Ridge（04 R） | ![](img/s7a/S7A_02_tray_plate_sign_cable.jpg) 托盘、指示牌、电缆走到 R_02（04 R） |
+| ![](img/s7a/S7A_03_tray_plate_closeup.jpg) 托盘框 + 压力板 | ![](img/s7a/S7A_04_power_lamp_offline_membrane.jpg) 舱口供电灯（灭）+ 离线膜 + 电缆终点 |
+| ![](img/s7a/S7A_05_power_lit_state.jpg) 亮灯状态（探针强制 `SetLit(true)`） | ![](img/s7a/S7A_06_offline_membrane_wall.jpg) 墙门离线膜（04 X_01） |
+| ![](img/s7a/S7A_07_block_ledge.jpg) Ledge（05 P） | ![](img/s7a/S7A_08_ceiling_tray_sign_crossroom_cable.jpg) 天花板托盘 + 跨房间电缆到牌（06 Z） |
+| ![](img/s7a/S7A_09_facade_path.jpg) 立面 + 小路 + O_01（玩家视角，重力 −X） | ![](img/s7a/S7A_10_gatehouse_door_lamp.jpg) 门房 + O_01 门框 + 供电灯 |
+| ![](img/s7a/S7A_11_exterior_wide.jpg) 外部全景（立面、小路、门房、H / V） | ![](img/s7a/S7A_12_rotated_wall_door_P02.jpg) 侧躺墙门 P_02 的门框修正（05） |
+
+自评（对照 §8 / §10.7 的 S3、S5 要点）：画面仍只有五色 + Navy-violet；新部件都有 Navy 描边轮廓；Signal Red 只出现在可交互门框、轴心圆盘和电缆 / 指向红门的牌上；EXIT 仍是唯一的 Peach→Ivory 发光平台（小路是纯 Peach、板是半平涂 Peach，都不发 EXIT 那种白光）；Fixed 门与托盘不再撞色（托盘只有 3.5 cm Navy 细边）。S2 指标没有为这些机位重算（它们不是 §10.5 的固定机位）。

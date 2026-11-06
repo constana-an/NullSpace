@@ -17,7 +17,7 @@ namespace NullSpace.EditorTools
     /// Parameters: <see cref="LevelStyleSettings"/> asset <see cref="SettingsPath"/>; colours: <see cref="NullSpacePalette"/>.
     /// Generated materials (MAT_Art_*) and the volume profile are build products (not committed).
     /// </summary>
-    public sealed class ArtLevelStyle : ILevelStyle
+    public sealed class ArtLevelStyle : ILevelStyle, IPowerIndicatorStyle
     {
         public const string StyleName = "Art_v1";
         public const string StyleNameV2 = "Art_v2";
@@ -27,6 +27,7 @@ namespace NullSpace.EditorTools
         public const string RendererPath = "Assets/Settings/PC_Renderer.asset";
         public const string FlatShader = "NullSpace/SHD_Stylized_Flat";
         public const string SkyShader = "NullSpace/SHD_Sky";
+        public const string MembraneOfflineShader = "NullSpace/SHD_MembraneOffline";
         public const string MaterialPrefix = "MAT_Art_";
         public const string VolumeName = "ArtVolume";
         public const string SunName = "Sun";
@@ -37,6 +38,7 @@ namespace NullSpace.EditorTools
         readonly LevelStyleSettings m_Settings;
         readonly string m_Name;
         readonly ArtArchitecture m_Architecture;
+        readonly ArtPowerLook m_PowerLook;
 
         /// <summary>
         /// Art_v1 (S6A, approved) or Art_v2 (S6D): the same pipeline; v2 switches on the architecture, the vista, the
@@ -51,6 +53,7 @@ namespace NullSpace.EditorTools
             m_Mats = CreateMaterials(m_Settings);
             m_Renderer = new ArtPartRenderer(m_Kit, m_Mats);
             m_Architecture = m_Settings.architecture ? new ArtArchitecture(m_Kit, m_Mats) : null;
+            m_PowerLook = new ArtPowerLook(m_Kit, m_Mats);
             EnsureOutlineFeature();
         }
 
@@ -58,6 +61,8 @@ namespace NullSpace.EditorTools
 
         public string Name => m_Name;
         public IRoomPartRenderer PartRenderer => m_Renderer;
+        /// <summary>S7A: SYS-35 lamps, signs and the Signal Red power cable (see <see cref="ArtPowerLook"/>).</summary>
+        public IPowerIndicatorLook PowerIndicatorLook => m_PowerLook;
 
         public static Vector3 TowardSun(LevelStyleSettings s)
         {
@@ -88,6 +93,10 @@ namespace NullSpace.EditorTools
                     m_Architecture?.Build(root, room, ctx.Level.signs, skylit ? hole : (Rect?)null);
                     AddRoomPlates(root, room);
                 }
+                // S7A: tray bars need the tray's orientation, so they are re-meshed here; an exterior cell's slab is a facade.
+                ArtObjects.DecorateTrays(root, room, m_Kit, m_Mats);
+                ArtObjects.FixRotatedDoorFrames(root, room, m_Kit);
+                if (room.IsExterior) ArtObjects.BuildFacade(root, room, m_Mats);
                 Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{room.roomId}: {CountTriangles(root)} triangles");
             }
             // An ending goal (SYS-33) is a trigger at the edge of the facade: no EXIT pad or skylight.
@@ -106,11 +115,12 @@ namespace NullSpace.EditorTools
                 go.GetComponent<Renderer>().sharedMaterial = m_Mats.Wall;
             }
 
-            // SYS-10: movable objects read as Navy volumes (gameplay builds collider + renderer; look is presentation).
-            foreach (var (_, go) in ctx.Objects)
+            // SYS-10 / S7A: movable objects are Peach crates in a Navy edge frame (gameplay builds collider + renderer;
+            // look is presentation). MovableBodyVisuals tints every sub-mesh through _BaseColor for flash / phase.
+            foreach (var (layout, go) in ctx.Objects)
             {
-                go.GetComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-                go.GetComponent<Renderer>().sharedMaterial = m_Mats.FrameNavy;
+                go.GetComponent<MeshFilter>().sharedMesh = ArtObjects.Crate($"Crate_{layout.id}");
+                go.GetComponent<Renderer>().sharedMaterials = new[] { m_Mats.FrameNavy, m_Mats.Crate };
             }
 
             // Sun: Peach, from the south-east, low: long shafts through A's east window (C-6 / C-13).
@@ -503,7 +513,7 @@ namespace NullSpace.EditorTools
                 FrameNavy = Flat("Frame_Navy", navy, s, highlight: 0.12f, warm: false),
                 Membrane = Flat("Membrane_Sealed", NullSpacePalette.Membrane, s),
                 MembraneOpen = Flat("Membrane_Open", Color.Lerp(NullSpacePalette.Peach, ivory, 0.4f), s, emission: 1f),
-                MembraneOffline = Flat("Membrane_Offline", NullSpacePalette.Navy, s),
+                MembraneOffline = GetOrCreateMaterial(MaterialPrefix + "Membrane_Offline", MembraneOfflineShader),
                 Band = Flat("Band_Ivory", ivory, s),
                 BandLine = Flat("BandLine_Navy", navy, s, highlight: 0.12f, warm: false),
                 AxisDisc = Flat("AxisDisc_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount, warm: false),
@@ -513,7 +523,20 @@ namespace NullSpace.EditorTools
                 SignPlate = Flat("Sign_Navy", navy, s, emission: 1f),
                 SignLetters = Flat("Sign_Letters", ivory, s, emission: 1f),
                 Glass = GetOrCreateMaterial(MaterialPrefix + "Glass", GreyboxLevelStyle.GlassShader),
+                // S7A parts (ArtBible §11).
+                Crate = Flat("Crate_Peach", Color.Lerp(NullSpacePalette.Peach, ivory, 0.25f), s),
+                PlatePad = Flat("Plate_Peach", NullSpacePalette.Peach, s, highlight: 0.3f, emission: 0.5f), // half flat: stays Peach in shade
+                PowerLampOn = Flat("PowerLamp_On", NullSpacePalette.Peach, s, emission: 1f),
+                PowerLampOff = Flat("PowerLamp_Off", Color.Lerp(navy, ivory, 0.35f), s, emission: 1f),
+                PowerCable = Flat("PowerCable_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount, warm: false),
+                PathGlow = Flat("Path_Glow", NullSpacePalette.Peach, s, emission: 1f),
+                FacadeWindow = Flat("Facade_Window", Color.Lerp(navy, NullSpacePalette.Peach, 0.45f), s, highlight: 0.35f, warm: false),
             };
+            // S7A offline film: dark Navy, Navy→Ivory hatching, a rim in the sealed-film grey (all palette ramps).
+            m.MembraneOffline.SetColor("_BaseColor", navy);
+            m.MembraneOffline.SetColor("_StripeColor", Color.Lerp(navy, ivory, 0.16f));
+            m.MembraneOffline.SetColor("_RimColor", NullSpacePalette.Membrane);
+            EditorUtility.SetDirty(m.MembraneOffline);
             if (s.vista)
             {
                 Color salmon = NullSpacePalette.Salmon, violet = NullSpacePalette.NavyViolet;

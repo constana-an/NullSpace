@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NullSpace.Core;
 using NullSpace.Player;
@@ -12,9 +13,8 @@ namespace NullSpace.UI
     /// <summary>Exploration HUD (GDD 5.3 / C-16): centre crosshair and a "[key] VERB" prompt for the current target;
     /// ROTATE mode hint, rejection toasts (icon + text) and the reduced-motion fade (GDD v1.1 §1.5); first-minutes hints
     /// (move, then scan once a door has been spotted through a window, v1.1 §4.7 steps 1–2) and the reset / completion
-    /// fades.
-    /// Key labels come from the active input binding (GDD v1.1 amendments B7: never hard-code keys in UI).
-    /// Text is ASCII until the CJK font is in.</summary>
+    /// fades. Key labels come from the active input binding (GDD v1.1 amendments B7: never hard-code keys in UI).
+    /// All copy comes from <see cref="UiText"/> keys (S7C); the visible toast re-renders on LanguageChanged.</summary>
     [RequireComponent(typeof(UIDocument))]
     public class HUDController : MonoBehaviour
     {
@@ -78,11 +78,13 @@ namespace NullSpace.UI
             m_Tutorial = root.Q<Label>("tutorial-hint");
             m_Lock = root.Q("lock-icon");
             ComfortSettings.RotationComfortChanged += OnComfortChanged;
+            UiText.LanguageChanged += OnLanguageChanged;
         }
 
         void OnDisable()
         {
             ComfortSettings.RotationComfortChanged -= OnComfortChanged;
+            UiText.LanguageChanged -= OnLanguageChanged;
             if (rotation != null) rotation.Rejected -= OnRejected;
             if (connect != null)
             {
@@ -152,7 +154,7 @@ namespace NullSpace.UI
                 var target = interaction != null && mode == RotateMode.Idle && !connecting ? interaction.CurrentTarget : null;
                 bool visible = target != null;
                 m_Prompt.EnableInClassList(VisibleClass, visible);
-                if (visible) m_Prompt.text = $"[{Key("Interact")}]  {target.Verb}";
+                if (visible) m_Prompt.text = UiText.Get("prompt.interact", Key("Interact"), target.Verb);
             }
 
             if (m_Hint != null)
@@ -163,20 +165,21 @@ namespace NullSpace.UI
                 if (connectMode == ConnectMode.SelectSource)
                 {
                     string aimed = connect.AimedSocket != null ? RoomGraphManager.ShortName(connect.AimedSocket) : "--";
-                    m_Hint.text = $"CONNECT  aim at a red door: {aimed}   [{Key("RotateExecute")}] select   [{Key("Cancel")}] cancel";
+                    m_Hint.text = UiText.Get("connect.aimSource", aimed, Key("RotateExecute"), Key("Cancel"));
                 }
                 else if (connectMode == ConnectMode.SelectTarget)
                 {
-                    m_Hint.text = $"CONNECT  {RoomGraphManager.ShortName(connect.Source)} -> {RoomGraphManager.ShortName(connect.Target)}   " +
-                                  $"[{Key("RotateCycle")}] choose   [{Key("RotateExecute")}] link   [{Key("Cancel")}] back";
+                    m_Hint.text = UiText.Get("connect.chooseTarget", RoomGraphManager.ShortName(connect.Source),
+                        RoomGraphManager.ShortName(connect.Target), Key("RotateCycle"), Key("RotateExecute"), Key("Cancel"));
                 }
                 else if (previewing)
                 {
                     string strafe = input != null ? input.StrafeLabel : "";
                     string cycle = Key("RotateCycle") + (strafe.Length > 0 ? $" / {strafe}" : "");
                     string direction = rotation.Direction > 0 ? "+90" : "-90";
-                    m_Hint.text = $"ROTATE {direction}   [{cycle}] switch   [{Key("RotateExecute")}] rotate   " +
-                                  $"[{Key("Cancel")}] cancel   ({ComfortSettings.Label(ComfortSettings.Rotation)}, [{Key("CycleComfort")}])";
+                    string comfort = UiText.Get("settings.comfort." + ComfortSettings.Rotation);
+                    m_Hint.text = UiText.Get("rotate.hint", direction, cycle, Key("RotateExecute"), Key("Cancel"),
+                        comfort, Key("CycleComfort"));
                 }
             }
 
@@ -258,7 +261,7 @@ namespace NullSpace.UI
 
         void OnSpotted(string socketId)
         {
-            ShowToast($"DISCOVERED {RoomGraphManager.ShortName(socketId)}", info: true);
+            ShowToast(info: true, () => UiText.Get("toast.discovered", RoomGraphManager.ShortName(socketId)));
             // Re-fires each time for the default scan hint (the prototype showed it on every sighting).
             m_Fired.Remove(HintTrigger.DoorSpotted);
             Fire(HintTrigger.DoorSpotted);
@@ -295,42 +298,66 @@ namespace NullSpace.UI
 
         void OnRejected(RotationRejection rejection)
         {
-            string text = RejectionText(rejection);
-            if (!string.IsNullOrEmpty(text)) ShowToast(text, info: false);
+            string key = RejectionKey(rejection);
+            if (key != null) ShowToast(info: false, () => UiText.Get(key));
         }
 
-        void OnConnectRejected(string message) => ShowToast(message, info: false);
+        void OnConnectRejected(string key) => ShowToast(info: false, () => UiText.Get(key));
 
         void OnConnected(ConnectResult result)
         {
-            string sealedNote = result.NewlySealed.Count > 0
-                ? $"   SEALED {string.Join(", ", result.NewlySealed.Select(RoomGraphManager.ShortName))}" : "";
-            ShowToast($"LINKED {RoomGraphManager.ShortName(result.Added.SourceSocketId)} <-> " +
-                      $"{RoomGraphManager.ShortName(result.Added.TargetSocketId)}{sealedNote}", info: true);
+            string a = RoomGraphManager.ShortName(result.Added.SourceSocketId);
+            string b = RoomGraphManager.ShortName(result.Added.TargetSocketId);
+            ShowToast(info: true, () =>
+            {
+                string sealedNote = result.NewlySealed.Count > 0
+                    ? "   " + UiText.Get("toast.sealed",
+                        string.Join(", ", result.NewlySealed.Select(RoomGraphManager.ShortName)))
+                    : "";
+                return UiText.Get("toast.linked", a, b) + sealedNote;
+            });
         }
 
-        void OnBlocked(string socketId) => ShowToast($"EXIT BLOCKED AT {RoomGraphManager.ShortName(socketId)}", info: false);
+        void OnBlocked(string socketId) =>
+            ShowToast(info: false, () => UiText.Get("toast.exitBlocked", RoomGraphManager.ShortName(socketId)));
 
-        void OnComfortChanged(RotationComfort comfort) => ShowToast($"ROTATION: {ComfortSettings.Label(comfort)}", info: true);
+        void OnComfortChanged(RotationComfort comfort) =>
+            ShowToast(info: true, () => UiText.Get("toast.rotation", UiText.Get("settings.comfort." + comfort)));
 
-        void ShowToast(string text, bool info)
+        void OnLanguageChanged()
+        {
+            // The toast outlives most copy: re-render the live one so a mid-toast language switch retranslates it.
+            if (Time.time < m_ToastUntil && m_ToastRender != null && m_ToastText != null)
+                m_ToastText.text = m_ToastRender();
+        }
+
+        Func<string> m_ToastRender;
+
+        void ShowToast(bool info, Func<string> render)
         {
             if (m_ToastText == null) return;
-            m_ToastText.text = text;
+            m_ToastRender = render;
+            m_ToastText.text = render();
             m_Toast.EnableInClassList(ToastInfoClass, info);
             m_ToastUntil = Time.time + ToastSeconds;
         }
 
         public static string RejectionText(RotationRejection rejection)
         {
+            string key = RejectionKey(rejection);
+            return key != null ? UiText.Get(key) : null;
+        }
+
+        static string RejectionKey(RotationRejection rejection)
+        {
             switch (rejection)
             {
-                case RotationRejection.OutsideSafetyBand: return "MOVE CLOSER TO THE AXIS";
-                case RotationRejection.InDoorway: return "STEP OUT OF THE DOORWAY";
-                case RotationRejection.TargetPoseBlocked: return "BLOCKED: THE ROOM WOULD HIT YOU";
-                case RotationRejection.ObjectBlocked: return "BOX IN THE WAY";
+                case RotationRejection.OutsideSafetyBand: return "rotate.reject.safetyBand";
+                case RotationRejection.InDoorway: return "rotate.reject.doorway";
+                case RotationRejection.TargetPoseBlocked: return "rotate.reject.blocked";
+                case RotationRejection.ObjectBlocked: return "rotate.reject.objectBlocked";
                 case RotationRejection.NotRotatable:
-                case RotationRejection.OccupantOutsideRoom: return "NOT IN A ROTATION CHAMBER";
+                case RotationRejection.OccupantOutsideRoom: return "rotate.reject.notRotatable";
                 default: return null;
             }
         }

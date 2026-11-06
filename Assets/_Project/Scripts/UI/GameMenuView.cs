@@ -41,7 +41,7 @@ namespace NullSpace.UI
             {
                 if (puzzle == null) return "";
                 float t = puzzle.CompletionSeconds;
-                return $"TIME {(int)(t / 60f)}:{(int)(t % 60f):00}    ROTATIONS {puzzle.Rotations}    LINKS {puzzle.Connects}";
+                return UiText.Get("complete.stats", (int)(t / 60f), (int)(t % 60f), puzzle.Rotations, puzzle.Connects);
             }
         }
 
@@ -54,8 +54,6 @@ namespace NullSpace.UI
             m_CompleteKeys = root.Q<Label>("complete-keys");
             m_Stats = root.Q<Label>("complete-stats");
             m_CompleteTitle = root.Q<Label>("complete-title");
-            SetText(root, "pause-mainmenu", UiText.Get("pause.mainMenu"));
-            SetText(root, "complete-mainmenu", UiText.Get("pause.mainMenu"));
             Bind(root, "pause-resume", ChooseResume);
             Bind(root, "pause-reset", ChooseReset);
             Bind(root, "pause-quit", ChooseQuit);
@@ -63,16 +61,44 @@ namespace NullSpace.UI
             Bind(root, "complete-quit", ChooseQuit);
             Bind(root, "pause-mainmenu", ChooseMainMenu);
             Bind(root, "complete-mainmenu", ChooseMainMenu);
-            SetText(root, "pause-settings", UiText.Get("pause.settings"));
             Bind(root, "pause-settings", ChooseSettings);
+            ApplyTexts(root);
             m_Settings = new SettingsView(root);
             m_Settings.Closed += OnSettingsClosed;
+            UiText.LanguageChanged += OnLanguageChanged;
             GamePause.BackHandler = HandleBack;
             GamePause.Changed += OnPauseChanged;
         }
 
+        /// <summary>Static pause / completion labels; re-applied when the language changes (S7C).</summary>
+        static void ApplyTexts(VisualElement root)
+        {
+            SetText(root, "pause-title", UiText.Get("pause.title"));
+            SetText(root, "pause-resume", UiText.Get("pause.resume"));
+            SetText(root, "pause-reset", UiText.Get("pause.reset"));
+            SetText(root, "pause-mainmenu", UiText.Get("pause.mainMenu"));
+            SetText(root, "pause-quit", UiText.Get("menu.quit"));
+            SetText(root, "pause-settings", UiText.Get("pause.settings"));
+            SetText(root, "complete-replay", UiText.Get("complete.replay"));
+            SetText(root, "complete-mainmenu", UiText.Get("pause.mainMenu"));
+            SetText(root, "complete-quit", UiText.Get("menu.quit"));
+        }
+
+        void OnLanguageChanged()
+        {
+            ApplyTexts(GetComponent<UIDocument>().rootVisualElement);
+            UpdateCompleteTitle();
+        }
+
         void OnDisable()
         {
+            UiText.LanguageChanged -= OnLanguageChanged;
+            if (m_Settings != null)
+            {
+                m_Settings.Closed -= OnSettingsClosed;
+                m_Settings.Detach();
+                m_Settings = null;
+            }
             GamePause.Changed -= OnPauseChanged;
             if (GamePause.BackHandler == (System.Func<bool>)HandleBack) GamePause.BackHandler = null;
         }
@@ -123,7 +149,16 @@ namespace NullSpace.UI
                 m_Settings.DefaultViewBobScale = t.viewBobScale;
             }
             if (m_CompleteTitle != null && level != null && level.InSequence)
-                m_CompleteTitle.text = LevelSequence.IsLast(level.LevelId)
+                UpdateCompleteTitle();
+        }
+
+        /// <summary>Sequence levels: "LEVEL 04 COMPLETE - END OF DEMO"; anything else: "PROTOTYPE COMPLETE".</summary>
+        void UpdateCompleteTitle()
+        {
+            if (m_CompleteTitle == null || level == null) return;
+            m_CompleteTitle.text = !level.InSequence
+                ? UiText.Get("complete.prototype")
+                : LevelSequence.IsLast(level.LevelId)
                     ? $"{UiText.Get("complete.level", LevelSequence.Number(level.LevelId))}  -  {UiText.Get("complete.endOfDemo")}"
                     : UiText.Get("complete.level", LevelSequence.Number(level.LevelId));
         }
@@ -173,12 +208,12 @@ namespace NullSpace.UI
             m_Complete?.EnableInClassList(VisibleClass, CompleteScreenVisible);
 
             if (PauseMenuVisible && m_PauseKeys != null)
-                m_PauseKeys.text = $"[{Key("Pause")}] resume    [{Key("ResetPuzzle")}] reset puzzle";
+                m_PauseKeys.text = UiText.Get("pause.keys", Key("Pause"), Key("ResetPuzzle"));
             if (CompleteScreenVisible)
             {
                 if (m_Stats != null) m_Stats.text = StatsText;
                 if (m_CompleteKeys != null)
-                    m_CompleteKeys.text = $"[{Key("ResetPuzzle")}] or [{Key("Jump")}] play again";
+                    m_CompleteKeys.text = UiText.Get("complete.keys", Key("ResetPuzzle"), Key("Jump"));
             }
         }
 

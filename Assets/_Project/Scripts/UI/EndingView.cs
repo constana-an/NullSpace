@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NullSpace.Core;
 using NullSpace.Puzzles;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -56,13 +57,22 @@ namespace NullSpace.UI
             m_Title = container.Q<Label>("ending-title");
             m_Stats = container.Q<Label>("ending-stats");
             m_Keys = container.Q<Label>("ending-keys");
+            if (m_Title != null) m_Title.text = UiText.Get("ending.title");
             m_HudHidden = false;
+            UiText.LanguageChanged += OnLanguageChanged;
         }
 
         void OnDisable()
         {
+            UiText.LanguageChanged -= OnLanguageChanged;
             m_Layer?.parent?.RemoveFromHierarchy();
             m_Layer = null;
+        }
+
+        void OnLanguageChanged()
+        {
+            if (m_Title != null) m_Title.text = UiText.Get("ending.title");
+            RenderTitleLines();
         }
 
         void Start()
@@ -83,7 +93,7 @@ namespace NullSpace.UI
             layer.style.justifyContent = Justify.Center;
             var block = new VisualElement { name = "ending-title-block", pickingMode = PickingMode.Ignore };
             block.style.alignItems = Align.Center;
-            block.Add(new Label("NULL SPACE") { name = "ending-title", pickingMode = PickingMode.Ignore });
+            block.Add(new Label(UiText.Get("ending.title")) { name = "ending-title", pickingMode = PickingMode.Ignore });
             block.Add(new Label { name = "ending-stats", pickingMode = PickingMode.Ignore });
             block.Add(new Label { name = "ending-keys", pickingMode = PickingMode.Ignore });
             layer.Add(block);
@@ -122,14 +132,18 @@ namespace NullSpace.UI
             TitleVisible = endingActive && (ending.State == EndingState.Title || ending.State == EndingState.Done);
             m_TitleBlock?.EnableInClassList(TitleVisibleClass, TitleVisible);
             if (layout == null && m_TitleBlock != null) m_TitleBlock.style.opacity = TitleVisible ? 1f : 0f;
-            if (TitleVisible)
+            if (TitleVisible) RenderTitleLines();
+        }
+
+        /// <summary>Stats and the confirm key hint, re-rendered on <see cref="UiText.LanguageChanged"/> too.</summary>
+        void RenderTitleLines()
+        {
+            if (ending == null) return;
+            if (m_Stats != null) m_Stats.text = ending.StatsText;
+            if (m_Keys != null)
             {
-                if (m_Stats != null) m_Stats.text = ending.StatsText;
-                if (m_Keys != null)
-                {
-                    string key = ending.ContinueKeyLabel;
-                    m_Keys.text = string.IsNullOrEmpty(key) ? "" : $"[{key}] continue";
-                }
+                string key = ending.ContinueKeyLabel;
+                m_Keys.text = string.IsNullOrEmpty(key) ? "" : UiText.Get("ending.keys", key);
             }
         }
 

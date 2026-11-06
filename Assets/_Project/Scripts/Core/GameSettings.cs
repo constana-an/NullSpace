@@ -18,6 +18,7 @@ namespace NullSpace.Core
         const string InvertYKey = "NullSpace.Settings.InvertY";
         const string FovKey = "NullSpace.Settings.FieldOfView";
         const string BobKey = "NullSpace.Settings.ViewBobScale";
+        const string LanguageKey = "NullSpace.Settings.Language";
 
         /// <summary>Degrees of turn per mouse count (S6C default, see Issues.md "mouse sensitivity").</summary>
         public const float DefaultMouseSensitivity = 0.22f;
@@ -35,6 +36,28 @@ namespace NullSpace.Core
 
         /// <summary>Raised after any setting changed (live apply).</summary>
         public static event Action Changed;
+
+        // --- UI language (S7C, surfaced through UiText.Language) ---------------------------------------------------
+
+        /// <summary>Default UI language: English.</summary>
+        public const UiLanguage DefaultLanguage = UiLanguage.English;
+
+        /// <summary>UI language persisted in PlayerPrefs. Not part of <see cref="ResetToDefaults"/>: it is a player
+        /// preference, not a tuning value, and survives "reset to defaults" and scene restarts. Set through
+        /// <see cref="UiText.Language"/> so views retranslate; the event is raised there, not here.</summary>
+        public static UiLanguage Language
+        {
+            get
+            {
+                int stored = PlayerPrefs.GetInt(LanguageKey, (int)DefaultLanguage);
+                return Enum.IsDefined(typeof(UiLanguage), stored) ? (UiLanguage)stored : DefaultLanguage;
+            }
+            set
+            {
+                PlayerPrefs.SetInt(LanguageKey, (int)value);
+                PlayerPrefs.Save();
+            }
+        }
 
         /// <summary>Slider position (1..10) to degrees per count: exponential, so the range is wide and even.</summary>
         public static float ScaleToSensitivity(float scale) =>

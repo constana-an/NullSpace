@@ -5,7 +5,15 @@
  * (Navy 32,36,58 / Peach 233,160,142 / Salmon 240,181,164 / Ivory 245,240,231 / Signal Red 227,78,91).
  * Imported by NullSpaceRuntimeTheme.tss; selectors are prefixed with the document root so they win over HUD.uss
  * without touching it.
+ *
+ * S7C: every text element renders in Null Space Sans SC (the subsetted Noto Sans SC, Assets/ThirdParty/NotoSansSC).
+ * -unity-font-definition inherits, so assigning it once on the document root covers HUD, scanner, menus and the
+ * ending title of every document that uses this theme (PS_HUD).
  */
+
+.unity-ui-document__root {
+    -unity-font-definition: url("project://database/Assets/ThirdParty/NotoSansSC/NullSpaceSansSC-Regular.ttf");
+}
 
 .unity-ui-document__root .crosshair {
     border-radius: 0;
