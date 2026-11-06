@@ -1,0 +1,26 @@
+{
+  "levelId": "Sandbox_Recursion_01",
+  "playerSpawn": {
+    "position": { "x": -1.9, "y": 0.0, "z": 0.0 },
+    "yawDegrees": 90.0
+  },
+  "abilities": { "scan": true, "rotate": false, "connect": true },
+  "rooms": [
+    {
+      "roomId": "Room_T",
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 6.0, "y": 14.0, "z": 6.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_T_01", "wall": "East", "offset": 0.0, "kind": "Reconfigurable" },
+        { "socketId": "Socket_T_02", "wall": "Floor", "offset": 0.0, "offsetZ": 0.0, "up": "South", "kind": "Reconfigurable" },
+        { "socketId": "Socket_T_03", "wall": "Ceiling", "offset": 0.0, "offsetZ": 0.0, "up": "South", "kind": "Reconfigurable" }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_T_02", "b": "Socket_T_03" }
+  ],
+  "interactables": []
+}

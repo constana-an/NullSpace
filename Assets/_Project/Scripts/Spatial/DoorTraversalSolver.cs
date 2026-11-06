@@ -140,7 +140,8 @@ namespace NullSpace.Spatial
         public const float WallExitDepth = 0.15f;
         public const float CeilingExitGap = 0.15f;
         public const float CeilingExitPitch = 35f;
-        public const float WallExitMaxSpeed = 6f;
+        /// <summary>SYS-25 / Levels_v0.2 §0.3 D4: only a long recursive fall reaches this cap (walk-in ≈ 4.5, jump-in ≈ 6.46).</summary>
+        public const float WallExitMaxSpeed = 8f;
         public const float CeilingExitMaxSpeed = 20f;
         public const float ExitBoxDepth = 1.0f;
         const float Skin = 0.01f;

@@ -124,6 +124,11 @@ namespace NullSpace.EditorTools
             connect.Graph = graph;
             connect.FeedbackAudio = feedback;
 
+            // SYS-26: wind + speed lines, every level.
+            var fallFeedback = new GameObject("FallFeedback").AddComponent<FallFeedback>();
+            fallFeedback.Player = player;
+            fallFeedback.Traversal = traversal;
+
             new GameObject("GazeDiscovery").AddComponent<SocketGazeDiscovery>().Graph = graph;
 
             // Every level gets Reset Puzzle; completion only when the level has a goal.

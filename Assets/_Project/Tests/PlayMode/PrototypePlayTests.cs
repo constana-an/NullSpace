@@ -342,7 +342,7 @@ namespace NullSpace.Tests.PlayMode
             yield return RotateByInput(+1);
             Assert.AreEqual(DoorClass.FloorHatch, Graph.FrameOf("Socket_B_02").Class, "180°: B_02 is a floor hatch near the south wall");
 
-            // Walk onto it: fall, come out of C_01 upright (floor hatch → wall: incompatible, speed capped at 6 m/s).
+            // Walk onto it: fall, come out of C_01 upright (floor hatch → wall: incompatible, speed capped at 8 m/s).
             Camera.SetPitch(0f);
             Press(m_Keyboard.wKey);
             float end = Time.realtimeSinceStartup + 5f;
@@ -354,7 +354,7 @@ namespace NullSpace.Tests.PlayMode
             Release(m_Keyboard.wKey);
             Assert.AreEqual(2, Traversal.TraversalCount);
             Assert.IsFalse(Traversal.LastResult.Compatible);
-            Assert.LessOrEqual(Motor.Velocity.magnitude, 6.01f);
+            Assert.LessOrEqual(Motor.Velocity.magnitude, 8.01f);
             yield return WaitSeconds(0.6f);
             Assert.AreEqual("Room_C", RoomName);
 

@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 namespace NullSpace.Tests.PlayMode
 {
     /// <summary>
-    /// SYS-01 level flow: main menu → New Game → 01 → 02 → 03 → 04 in one go (01–03 use the build's autoplay,
+    /// SYS-01 level flow: main menu → New Game → complete 01–04 → enter 05 (01–03 use the build's autoplay,
     /// 04 uses keyboard input), progress on disk, "restart" (reload the save) → Continue; quitting mid-sequence;
     /// pause menu → main menu. Saves go to a temporary file (see <see cref="LevelRobotFixture"/>).
     /// </summary>
@@ -30,7 +30,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator FromMainMenu_NewGame_PlaysOneToFourInOneGo_ThenAfterRestartContinueOpensFour()
+        public IEnumerator FromMainMenu_NewGame_PlaysOneToFourThenEntersFive_AfterRestartContinueOpensFive()
         {
             LogAssert.ignoreFailingMessages = true;
             yield return LoadMenu();
@@ -41,8 +41,7 @@ namespace NullSpace.Tests.PlayMode
 
             MainMenu.ChooseNewGame();
             var autoplayLevels = new[] { "Level_01_Entry", "Level_02_Rotation", "Level_03_Connection" };
-            // Autoplay has no 04 runner yet. Keep its 01–03 routes, then finish 04 through the Input System.
-            // The full-sequence save assertions below include 04 after its input route completes.
+            // Keep 01–03 autoplay and 04's established keyboard route; Level05PlayTests covers the final level.
             AutoplaySession session = AutoplaySession.Begin(autoplayLevels, startFromMenu: false, freshProgress: false);
             yield return WaitUntil(() => session.Passed.HasValue, 300f);
             Assert.IsTrue(session.Passed == true, $"01 -> 03 run failed: {session.FailReason}");
@@ -50,9 +49,8 @@ namespace NullSpace.Tests.PlayMode
             Object.Destroy(session.gameObject);
             yield return ExpectAdvanceTo("Level_04_Gravity");
             yield return RunMainSolution(loadScene: false);
-            Assert.AreEqual("Level_04_Gravity", ActiveScene);
-            Assert.IsTrue(Menu.CompleteScreenVisible, "end-of-sequence completion screen");
-            StringAssert.Contains("LEVEL 04 COMPLETE", Menu.CompleteTitle);
+            yield return ExpectAdvanceTo("Level_05_Recursion");
+            Assert.IsFalse(Menu.CompleteScreenVisible, "05 is playing, not completed");
 
             // "Quit and relaunch": drop the in-memory progress, back to the menu, which reads the file.
             Menu.ChooseMainMenu();
@@ -60,17 +58,18 @@ namespace NullSpace.Tests.PlayMode
             yield return null;
             GameProgress.Reload();
             Assert.IsTrue(MainMenu.ContinueAvailable);
-            Assert.AreEqual("Level_04_Gravity", MainMenu.ContinueLevel);
-            StringAssert.Contains("THE GRAVITY", MainMenu.ContinueText);
+            Assert.AreEqual("Level_05_Recursion", MainMenu.ContinueLevel);
+            StringAssert.Contains("THE RECURSION", MainMenu.ContinueText);
             foreach (string level in LevelSequence.Levels)
             {
                 Assert.IsTrue(MainMenu.IsUnlocked(level), $"{level} in level select");
-                Assert.IsTrue(GameProgress.Current.IsCompleted(level));
-                Assert.Greater(GameProgress.Current.Record(level).bestSeconds, 0f, "best time recorded");
+                bool completed = level != "Level_05_Recursion";
+                Assert.AreEqual(completed, GameProgress.Current.IsCompleted(level), level);
+                if (completed) Assert.Greater(GameProgress.Current.Record(level).bestSeconds, 0f, "best time recorded");
             }
             MainMenu.ChooseContinue();
-            yield return WaitUntil(() => ActiveScene == "Level_04_Gravity", 5f);
-            Assert.AreEqual("Level_04_Gravity", ActiveScene);
+            yield return WaitUntil(() => ActiveScene == "Level_05_Recursion", 5f);
+            Assert.AreEqual("Level_05_Recursion", ActiveScene);
         }
 
         [UnityTest]
@@ -120,11 +119,19 @@ namespace NullSpace.Tests.PlayMode
         [UnityTest]
         public IEnumerator Prototype_IsOutsideTheSequence_NothingIsSaved()
         {
+            // Unload the previous level before clearing this fixture's temporary save: its Start/flow callbacks
+            // must not repopulate progress while the prototype is loading.
+            yield return LoadMenu();
+            GameProgress.Current.Clear();
+            GameProgress.Reload();
+            Assert.IsFalse(GameProgress.Current.HasContinue);
             yield return SceneManager.LoadSceneAsync("Prototype_01", LoadSceneMode.Single);
             yield return WaitSeconds(0.3f);
             Assert.IsFalse(Object.FindAnyObjectByType<LevelInfo>().InSequence);
             Assert.IsNull(Object.FindAnyObjectByType<LevelFlowDirector>().NextLevel);
+            GameProgress.Reload();
             Assert.IsFalse(GameProgress.Current.HasContinue, "playing the prototype saves no progress");
+            Assert.IsEmpty(GameProgress.Current.Levels);
             StringAssert.Contains("PROTOTYPE COMPLETE", Menu.CompleteTitle);
         }
     }

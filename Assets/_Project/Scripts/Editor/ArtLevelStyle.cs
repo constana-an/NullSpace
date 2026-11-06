@@ -146,6 +146,9 @@ namespace NullSpace.EditorTools
             ctx.Graph.MembraneSealed = m_Mats.Membrane;
             ctx.Graph.MembraneOpen = m_Mats.MembraneOpen;
             ctx.Graph.MembraneOffline = m_Mats.MembraneOffline;
+            // SYS-22: self-loop film (endless shaft). Same shader as greybox, Art palette variant.
+            ctx.Graph.MembraneRecursive = GreyboxLevelStyle.ConfigureRecursiveShaft(
+                GetOrCreateMaterial(MaterialPrefix + "Membrane_Recursive", GreyboxLevelStyle.RecursiveShaftShader), s.architecture);
 
             if (s.vista)
             {

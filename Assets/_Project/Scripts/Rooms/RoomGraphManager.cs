@@ -20,7 +20,9 @@ namespace NullSpace.Rooms
         [SerializeField] Material membraneSealed;
         [SerializeField] Material membraneOpen;
         [SerializeField] Material membraneOffline;
+        [SerializeField] Material membraneRecursive;
         [SerializeField] PlayerMotor player;
+        [SerializeField] DoorTraversalController traversal;
 
         public TextAsset LevelJson { get => levelJson; set => levelJson = value; }
         public Material MembraneSealed { get => membraneSealed; set => membraneSealed = value; }
@@ -28,6 +30,10 @@ namespace NullSpace.Rooms
         /// <summary>SYS-14: dark Navy film of a connected but unpowered socket.</summary>
         public Material MembraneOffline { get => membraneOffline; set => membraneOffline = value; }
         public PlayerMotor Player { get => player; set => player = value; }
+        /// <summary>SYS-22: SHD_RecursiveShaft film for both ends of a self-loop link (falls back to the open film).</summary>
+        public Material MembraneRecursive { get => membraneRecursive; set => membraneRecursive = value; }
+        /// <summary>SYS-23: re-armed on connect. Found in the scene when not assigned.</summary>
+        public DoorTraversalController Traversal { get => traversal; set => traversal = value; }
 
         public RoomGraph Graph { get; private set; }
         /// <summary>Room the player is standing in (null between rooms).</summary>
@@ -43,11 +49,14 @@ namespace NullSpace.Rooms
             public GameObject MembraneCollider;
             public Renderer[] Frame;
             public bool ForcedSolid;
+            /// <summary>SYS-22: the recursive film was applied (re-checked every frame for self-loop links).</summary>
+            public bool Recursive;
         }
 
         readonly Dictionary<string, SocketView> m_Sockets = new Dictionary<string, SocketView>();
         readonly List<RoomShell> m_Rooms = new List<RoomShell>();
         readonly List<PressurePlate> m_Plates = new List<PressurePlate>();
+        readonly HashSet<string> m_Touched = new HashSet<string>();
 
         /// <summary>SYS-14: every pressure plate wired to a socket powering it (OR), or null when no plate controls it.</summary>
         public string PoweredBy(string socketId)
@@ -134,6 +143,25 @@ namespace NullSpace.Rooms
             if (player == null) return;
             PlayerRoom = FindRoomContaining(player.transform.position);
             if (PlayerRoom != null) Graph.DiscoverRoom(PlayerRoom.RoomId);
+            RefreshRecursive();
+        }
+
+        /// <summary>
+        /// SYS-22: a self-loop's frames are world poses (they change with ROTATE), so its look is re-checked each frame;
+        /// only the few sockets whose partner is in the same room cost anything.
+        /// </summary>
+        void RefreshRecursive()
+        {
+            foreach (var pair in m_Sockets)
+            {
+                SocketView view = pair.Value;
+                if (!view.Recursive)
+                {
+                    string partner = Graph.PartnerOf(pair.Key);
+                    if (partner == null || RoomOf(partner) != view.Room) continue;
+                }
+                if (IsRecursiveMembrane(pair.Key) != view.Recursive) ApplyMembrane(pair.Key, view);
+            }
         }
 
         public RoomShell FindRoomContaining(Vector3 point, float margin = 0f)
@@ -152,14 +180,58 @@ namespace NullSpace.Rooms
         public Renderer[] FrameRenderers(string socketId) =>
             m_Sockets.TryGetValue(socketId, out SocketView v) ? v.Frame : Array.Empty<Renderer>();
 
-        /// <summary>Validate-then-apply connect (replace semantics) and update the membranes in the same frame.</summary>
+        /// <summary>
+        /// Validate-then-apply connect (replace semantics) and update the membranes in the same frame. SYS-23: every
+        /// socket the change touched (the new pair, both ends of each removed link, the newly sealed) is re-armed and
+        /// loses its forced-solid state, so standing on the floor hatch you just came out of and relinking it opens
+        /// it under your feet. No grounded check: CONNECT works in mid-air.
+        /// </summary>
         public ConnectResult TryConnect(string sourceId, string targetId)
         {
             ConnectResult result = Graph.Connect(sourceId, targetId);
             if (!result.Succeeded) return result;
+
+            m_Touched.Clear();
+            m_Touched.Add(result.Added.SourceSocketId);
+            m_Touched.Add(result.Added.TargetSocketId);
+            foreach (DoorConnection removed in result.Removed)
+            {
+                m_Touched.Add(removed.SourceSocketId);
+                m_Touched.Add(removed.TargetSocketId);
+            }
+            foreach (string id in result.NewlySealed) m_Touched.Add(id);
+            foreach (string id in m_Touched)
+                if (id != null && m_Sockets.TryGetValue(id, out SocketView view)) view.ForcedSolid = false;
+            if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
+            if (traversal != null) traversal.Rearm(m_Touched);
+
             RefreshMembranes();
             Connected?.Invoke(result);
             return result;
+        }
+
+        /// <summary>
+        /// SYS-21 condition: <paramref name="sourceId"/> and <paramref name="targetId"/> are in the same room, their
+        /// world up vectors agree (dot &gt; 0.99) and the rigid map is gravity-compatible — a traversal between them is
+        /// applied seamlessly. Pure pose test (does not look at the graph).
+        /// </summary>
+        public bool IsSeamlessLink(string sourceId, string targetId)
+        {
+            if (sourceId == null || targetId == null || sourceId == targetId) return false;
+            RoomShell room = RoomOf(sourceId);
+            if (room == null || room != RoomOf(targetId)) return false;
+            DoorFrame a = room.GetDoorFrame(sourceId), b = room.GetDoorFrame(targetId);
+            return Vector3.Dot(a.Up, b.Up) > DoorTraversalSolver.CompatibleDot && DoorTraversalSolver.IsCompatible(a, b);
+        }
+
+        /// <summary>
+        /// SYS-22: <paramref name="socketId"/> is a passable end of a self-loop link (<see cref="IsSeamlessLink"/>), so its
+        /// membrane shows the endless shaft (<see cref="MembraneRecursive"/>) instead of the flat open film.
+        /// </summary>
+        public bool IsRecursiveMembrane(string socketId)
+        {
+            if (!m_Sockets.ContainsKey(socketId) || Graph.IsSealed(socketId) || !Graph.IsTraversable(socketId)) return false;
+            return IsSeamlessLink(socketId, Graph.PartnerOf(socketId));
         }
 
         /// <summary>
@@ -199,7 +271,9 @@ namespace NullSpace.Rooms
             // solid dark film; force-solid (the floor hatch you just climbed out of) keeps the open look, just solid.
             bool traversable = !Graph.IsSealed(socketId) && Graph.IsTraversable(socketId);
             bool open = traversable && !view.ForcedSolid;
+            view.Recursive = traversable && IsRecursiveMembrane(socketId);
             Material material = Graph.IsSealed(socketId) ? membraneSealed
+                : view.Recursive && membraneRecursive != null ? membraneRecursive
                 : traversable ? membraneOpen
                 : membraneOffline != null ? membraneOffline : membraneSealed;
             if (view.Membrane != null) view.Membrane.sharedMaterial = material;

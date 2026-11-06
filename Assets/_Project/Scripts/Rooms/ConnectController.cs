@@ -26,6 +26,8 @@ namespace NullSpace.Rooms
     public class ConnectController : MonoBehaviour
     {
         const float AimMargin = 0.3f;
+        /// <summary>Covers the half wall between the interior and a door's trigger plane.</summary>
+        const float EyeRoomMargin = 0.3f;
         const float FlashHz = 3f;
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -78,10 +80,25 @@ namespace NullSpace.Rooms
             else Exit();
         }
 
+        /// <summary>
+        /// The room CONNECT works in: the room the body is in, or else the one the eye is in. Falling through a floor
+        /// hatch puts the body centre under the floor for a few frames while the eye is still in the room (and a
+        /// SYS-21 self-loop jump happens on the eye), so mid-fall CONNECT never loses its room. Never exits the mode:
+        /// nothing in a traversal (seamless or not) changes the current step.
+        /// </summary>
+        public RoomShell CurrentRoom
+        {
+            get
+            {
+                if (graph.PlayerRoom != null || playerCamera == null) return graph.PlayerRoom;
+                return graph.FindRoomContaining(playerCamera.transform.position, EyeRoomMargin);
+            }
+        }
+
         public bool Enter()
         {
             if (Mode != ConnectMode.Idle) return false;
-            if (graph.PlayerRoom == null)
+            if (CurrentRoom == null)
             {
                 Reject("NOT INSIDE A ROOM");
                 return false;
@@ -195,8 +212,9 @@ namespace NullSpace.Rooms
         /// <summary>The nearest door of the current room whose opening (plus frame) is under the crosshair.</summary>
         public string FindAimedSocket()
         {
-            RoomShell room = graph.PlayerRoom;
-            if (room == null || playerCamera == null) return null;
+            if (playerCamera == null) return null;
+            RoomShell room = CurrentRoom;
+            if (room == null) return null;
             Vector3 origin = playerCamera.transform.position, dir = playerCamera.transform.forward;
 
             string best = null;

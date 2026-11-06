@@ -189,9 +189,10 @@ namespace NullSpace.Player
                 float accel = wish.sqrMagnitude > 0f ? tuning.groundAcceleration : tuning.groundDeceleration;
                 horizontal = Vector3.MoveTowards(horizontal, wish * tuning.walkSpeed, accel * dt);
             }
-            else if (wish.sqrMagnitude > 0f)
+            else
             {
-                horizontal = Vector3.MoveTowards(horizontal, wish * tuning.walkSpeed, tuning.airAcceleration * dt);
+                // SYS-20: airborne steering accelerates only, never brakes (AirControl handles the zero-wish case).
+                horizontal = AirControl.Step(horizontal, wish, tuning.walkSpeed, tuning.airAcceleration, dt);
             }
 
             if (wasGrounded && verticalSpeed <= 0f) verticalSpeed = 0f;

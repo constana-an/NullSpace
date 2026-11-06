@@ -1,0 +1,131 @@
+{
+  "levelId": "Level_05_Recursion",
+  "playerSpawn": {
+    "position": { "x": 0.0, "y": 0.0, "z": -2.0 },
+    "yawDegrees": 0.0
+  },
+  "abilities": { "scan": true, "rotate": false, "connect": true },
+  "hints": [
+    { "on": "LevelStart", "show": "Move" },
+    { "on": "RedDoorSpotted", "show": "Connect" }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_E",
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 8.0, "y": 4.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": { "x": 0.0, "y": -1.0, "z": 0.0 },
+      "doors": [
+        {
+          "socketId": "Socket_E_01",
+          "wall": "North",
+          "offset": 0.0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "discovered": true
+        },
+        {
+          "socketId": "Socket_E_02",
+          "wall": "East",
+          "offset": 0.0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "discovered": true
+        }
+      ]
+    },
+    {
+      "roomId": "Room_T",
+      "position": { "x": 0.0, "y": 0.0, "z": 12.0 },
+      "size": { "x": 6.0, "y": 14.0, "z": 6.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": { "x": 0.0, "y": -1.0, "z": 0.0 },
+      "doors": [
+        {
+          "socketId": "Socket_T_01",
+          "wall": "South",
+          "offset": 0.0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_T_02",
+          "wall": "Floor",
+          "offset": 0.0,
+          "offsetZ": 0.0,
+          "up": "South",
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Reconfigurable"
+        },
+        {
+          "socketId": "Socket_T_03",
+          "wall": "Ceiling",
+          "offset": 0.0,
+          "offsetZ": 0.0,
+          "up": "South",
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Reconfigurable"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_P",
+      "position": { "x": 14.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 18.0, "y": 16.0, "z": 6.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": { "x": 0.0, "y": -1.0, "z": 0.0 },
+      "doors": [
+        {
+          "socketId": "Socket_P_01",
+          "wall": "South",
+          "offset": -5.0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_P_02",
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 13.0,
+          "up": "North",
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Reconfigurable"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Ledge_P_01",
+          "type": "Block",
+          "center": { "x": 5.4, "y": 1.5, "z": 0.0 },
+          "size": { "x": 7.2, "y": 3.0, "z": 6.0 }
+        }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_E_01", "b": "Socket_T_01" },
+    { "a": "Socket_E_02", "b": "Socket_P_01" }
+  ],
+  "goal": { "id": "Goal", "roomId": "Room_P", "center": { "x": 5.0, "y": 3.0, "z": 0.0 }, "size": { "x": 2.0, "y": 2.0, "z": 2.0 } },
+  "signs": [],
+  "interactables": [],
+  "objects": []
+}

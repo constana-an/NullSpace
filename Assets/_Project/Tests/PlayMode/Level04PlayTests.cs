@@ -13,29 +13,30 @@ namespace NullSpace.Tests.PlayMode
     {
         protected override string SceneName => "Level_04_Gravity";
 
-        static void AssertLastLevelComplete()
+        IEnumerator AssertLevel04CompleteAndAdvance()
         {
-            Assert.AreEqual("Level_04_Gravity", ActiveScene);
-            Assert.IsTrue(Menu.CompleteScreenVisible, "04 is the last level; completion screen stays");
-            StringAssert.Contains("LEVEL 04 COMPLETE", Menu.CompleteTitle);
+            yield return ExpectAdvanceTo("Level_05_Recursion");
+            Assert.IsFalse(Menu.CompleteScreenVisible, "05 starts playing after 04 completes");
             Assert.IsNull(Object.FindAnyObjectByType<LevelFlowDirector>().NextLevel);
             GameProgress.Reload();
             Assert.IsTrue(GameProgress.Current.IsCompleted("Level_04_Gravity"));
-            Assert.AreEqual("Level_04_Gravity", GameProgress.Current.CurrentLevel);
+            Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_05_Recursion"));
+            Assert.IsFalse(GameProgress.Current.IsCompleted("Level_05_Recursion"));
+            Assert.AreEqual("Level_05_Recursion", GameProgress.Current.CurrentLevel);
         }
 
         [UnityTest]
         public IEnumerator MainSolution_Minus90_PushSouthThenEast_Plus90Twice_ReachGoalByInput()
         {
             yield return RunMainSolution();
-            AssertLastLevelComplete();
+            yield return AssertLevel04CompleteAndAdvance();
         }
 
         [UnityTest]
         public IEnumerator Alternative_Plus90Twice_PushAt180_Minus90_ReachGoalByInput()
         {
             yield return RunAlternativeSolution();
-            AssertLastLevelComplete();
+            yield return AssertLevel04CompleteAndAdvance();
         }
 
         [UnityTest]

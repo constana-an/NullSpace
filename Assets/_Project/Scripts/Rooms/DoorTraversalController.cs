@@ -20,6 +20,10 @@ namespace NullSpace.Rooms
     /// <see cref="DoorTraversalSolver"/> mapping on the black frame (gravity, pose, pitch, velocity together), and fades
     /// back in. No portal rendering. The exit socket is disarmed until the player is 1 m away; a floor hatch exit
     /// stays solid meanwhile. If the target's exit box is blocked, the crossing is refused and the player put back.
+    /// SYS-21: a gravity-compatible link between two sockets of the same room with the same world up (a self-loop, e.g.
+    /// a floor hatch linked to the ceiling hatch above it) is applied in the same frame with no Stasis, no fade and no
+    /// Transitioning state, so an endless fall through it is continuous. Such links trigger on the eye point instead of
+    /// the capsule centre, so the camera is inside the room on both sides of the jump.
     /// </summary>
     [DefaultExecutionOrder(50)] // after the motor has moved (0), before the view layer (100)
     public class DoorTraversalController : MonoBehaviour
@@ -46,6 +50,10 @@ namespace NullSpace.Rooms
         public float FadeAlpha { get; private set; }
         public int TraversalCount { get; private set; }
         public TraversalResult LastResult { get; private set; }
+        /// <summary>SYS-21: the last traversal was a same-frame self-loop jump (no Transitioning, Stasis or fade).</summary>
+        public bool LastTraversalSeamless { get; private set; }
+        /// <summary>SYS-21: number of seamless traversals (also counted in <see cref="TraversalCount"/>).</summary>
+        public int SeamlessCount { get; private set; }
         public DoorArming Arming { get; } = new DoorArming();
 
         /// <summary>(source socket, target socket, result) after the mapping is applied.</summary>
@@ -88,6 +96,7 @@ namespace NullSpace.Rooms
             State = TraversalState.Idle;
             FadeAlpha = 0f;
             m_Duration = 0f;
+            LastTraversalSeamless = false;
             Arming.Clear();
             m_HasLast = false;
         }
@@ -105,6 +114,8 @@ namespace NullSpace.Rooms
             Vector3 now = player.transform.position;
             UpdateArming(now);
             bool rotating = rotation != null && rotation.Mode == RotateMode.Rotating;
+            // Segment test (previous → now) on the trigger plane: a body at 20 m/s (0.33 m per 60 fps frame, more on a
+            // hitch) cannot skip it.
             if (m_HasLast && !player.InStasis && !rotating) TryTrigger(m_Last, now);
             m_Last = player.transform.position;
             m_HasLast = true;
@@ -115,14 +126,23 @@ namespace NullSpace.Rooms
             // The trigger plane is the wall's centre line, half a wall outside the interior: look rooms up with a margin.
             // Physically adjacent rooms can both match, so check every candidate.
             float radius = player.Tuning.radius;
+            Vector3 eye = EyeOffset;
             foreach (RoomShell room in graph.Rooms)
             {
-                if (room == null || !(room.Contains(previous, TriggerRoomMargin) || room.Contains(now, TriggerRoomMargin))) continue;
-                if (TryTriggerRoom(room, previous, now, radius)) return;
+                if (room == null) continue;
+                bool byBody = room.Contains(previous, TriggerRoomMargin) || room.Contains(now, TriggerRoomMargin);
+                // SYS-21 links trigger on the eye, which can still be in the room after the body has left it.
+                bool byEye = !byBody && (room.Contains(previous + eye, TriggerRoomMargin) || room.Contains(now + eye, TriggerRoomMargin));
+                if (!byBody && !byEye) continue;
+                if (TryTriggerRoom(room, previous, now, eye, radius, seamlessOnly: byEye)) return;
             }
         }
 
-        bool TryTriggerRoom(RoomShell room, Vector3 previous, Vector3 now, float radius)
+        /// <summary>Capsule centre → eye, along the body up (constant per tuning, so the trigger point never jitters
+        /// with the view bob).</summary>
+        Vector3 EyeOffset => player.Up * Mathf.Max(0f, player.Tuning.eyeHeight - player.Tuning.height * 0.5f);
+
+        bool TryTriggerRoom(RoomShell room, Vector3 previous, Vector3 now, Vector3 eye, float radius, bool seamlessOnly)
         {
             foreach (DoorOpening door in room.Doors)
             {
@@ -130,14 +150,21 @@ namespace NullSpace.Rooms
                 // SYS-14: a connected but unpowered socket is a solid offline film, never a doorway.
                 if (partner == null || !graph.Graph.IsTraversable(door.socketId) || !Arming.IsArmed(door.socketId)) continue;
                 DoorFrame frame = room.GetDoorFrame(door.socketId);
-                if (!DoorTraversalSolver.HasCrossed(frame, previous, now, player.Velocity, radius)) continue;
-                Begin(door.socketId, partner, frame, previous, now);
+                bool seamless = graph.IsSeamlessLink(door.socketId, partner);
+                if (seamlessOnly && !seamless) continue;
+                // SYS-21: the jump is a pure rigid map inside one room, so any body point may trigger it. The eye is
+                // used: when the centre crosses a floor hatch the eye is still in the room, but mapped to the ceiling
+                // hatch it would be above the roof for a few frames. Triggering on the eye keeps the camera inside the
+                // room on both sides (it lands just under the target plane, moving away from it).
+                Vector3 a = seamless ? previous + eye : previous, b = seamless ? now + eye : now;
+                if (!DoorTraversalSolver.HasCrossed(frame, a, b, player.Velocity, radius)) continue;
+                Begin(door.socketId, partner, frame, previous, now, seamless);
                 return true;
             }
             return false;
         }
 
-        void Begin(string sourceId, string targetId, DoorFrame source, Vector3 previous, Vector3 now)
+        void Begin(string sourceId, string targetId, DoorFrame source, Vector3 previous, Vector3 now, bool seamless)
         {
             RoomShell targetRoom = graph.RoomOf(targetId);
             DoorFrame target = targetRoom.GetDoorFrame(targetId);
@@ -167,6 +194,11 @@ namespace NullSpace.Rooms
             m_Source = sourceId;
             m_Target = targetId;
             m_Pending = result;
+            if (seamless && result.Compatible)
+            {
+                ApplySeamless();
+                return;
+            }
             m_Applied = false;
             m_Elapsed = 0f;
             m_Duration = result.Compatible ? compatibleFadeDuration : fadeDuration;
@@ -195,7 +227,32 @@ namespace NullSpace.Rooms
             player.ExitStasis();
             player.Place(r.Position, Quaternion.LookRotation(r.Forward, r.Up), r.Velocity);
             playerCamera.SetPitch(r.PitchDegrees);
+            LastTraversalSeamless = false;
+            Finish(r);
+            State = TraversalState.Idle; // fade-in is cosmetic: control returns now
+            Traversed?.Invoke(m_Source, m_Target, r);
+        }
 
+        /// <summary>
+        /// SYS-21: the self-loop jump, applied now (same frame, before the view layer and rendering). Gravity is
+        /// unchanged (same room); position, heading, pitch and velocity go through the rigid map, so the fall continues
+        /// at full speed. No Stasis, no fade, no Transitioning: CONNECT and every other mode carry on untouched.
+        /// </summary>
+        void ApplySeamless()
+        {
+            TraversalResult r = m_Pending;
+            if (Vector3.Dot(playerGravity.Down, -r.Up) < 0.999f) playerGravity.SetDown(-r.Up);
+            player.Place(r.Position, Quaternion.LookRotation(r.Forward, r.Up), r.Velocity);
+            playerCamera.SetPitch(r.PitchDegrees);
+            LastTraversalSeamless = true;
+            SeamlessCount++;
+            Finish(r);
+            Traversed?.Invoke(m_Source, m_Target, r);
+        }
+
+        /// <summary>Shared by both paths: exit disarm (§2.3), floor-exit forced solid, discovery, stats.</summary>
+        void Finish(TraversalResult r)
+        {
             Arming.Disarm(m_Target);
             if (r.ExitCategory == DoorCategory.Floor) graph.SetForcedSolid(m_Target, true);
             RoomShell targetRoom = graph.RoomOf(m_Target);
@@ -205,8 +262,16 @@ namespace NullSpace.Rooms
             m_Last = r.Position;
             LastResult = r;
             TraversalCount++;
-            State = TraversalState.Idle; // fade-in is cosmetic: control returns now
-            Traversed?.Invoke(m_Source, m_Target, r);
+        }
+
+        /// <summary>
+        /// SYS-23: forget the "just came out of it" state of <paramref name="socketIds"/> (called by
+        /// <see cref="RoomGraphManager.TryConnect"/> for every socket a connect touched).
+        /// </summary>
+        public void Rearm(ICollection<string> socketIds)
+        {
+            if (socketIds == null || socketIds.Count == 0 || Arming.Disarmed.Count == 0) return;
+            Arming.Update(id => socketIds.Contains(id) ? float.PositiveInfinity : 0f);
         }
 
         void UpdateArming(Vector3 position)

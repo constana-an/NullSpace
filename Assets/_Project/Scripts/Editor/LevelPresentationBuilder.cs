@@ -102,6 +102,9 @@ namespace NullSpace.EditorTools
         public const string MaterialsFolder = "Assets/_Project/Art/Materials";
         public const string PreviewLineShader = "NullSpace/SHD_PreviewLine";
         public const string GlassShader = "NullSpace/SHD_Glass";
+        /// <summary>SYS-22: film of a self-loop link (endless shaft, fake depth).</summary>
+        public const string RecursiveShaftShader = "NullSpace/SHD_RecursiveShaft";
+        public const string RecursiveMembraneMaterial = "MAT_Greybox_MembraneRecursive";
         public const string SignsRootName = "Signs";
 
         readonly GreyboxMaterials m_Materials;
@@ -148,6 +151,9 @@ namespace NullSpace.EditorTools
             ctx.Graph.MembraneSealed = m_Materials.Membrane;
             ctx.Graph.MembraneOpen = m_Materials.MembraneOpen;
             ctx.Graph.MembraneOffline = GetOrCreateUnlitMaterial("MAT_Greybox_MembraneOffline", NullSpacePalette.Navy);
+            // Referenced by RoomGraphManager in every scene, so the shader ships in builds without Always Included.
+            ctx.Graph.MembraneRecursive = ConfigureRecursiveShaft(
+                GetOrCreateShaderMaterial(RecursiveMembraneMaterial, RecursiveShaftShader), architecture: false);
 
             var lightGo = new GameObject("Directional Light");
             lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
@@ -259,8 +265,29 @@ namespace NullSpace.EditorTools
             };
         }
 
+        /// <summary>
+        /// SYS-22 palette for SHD_RecursiveShaft: Ivory / Salmon walls, Navy door-frame rings and depth, Peach strips and
+        /// vanishing-point light. Colours are always rewritten from <see cref="NullSpacePalette"/>; geometry values
+        /// (spacing, fog) keep any tweak made on the asset.
+        /// </summary>
+        public static Material ConfigureRecursiveShaft(Material mat, bool architecture)
+        {
+            Color ivory = NullSpacePalette.Ivory, peach = NullSpacePalette.Peach, navy = NullSpacePalette.Navy;
+            mat.SetColor("_WallColor", ivory);
+            mat.SetColor("_WallShade", architecture ? Color.Lerp(NullSpacePalette.Salmon, peach, 0.35f) : NullSpacePalette.Salmon);
+            mat.SetColor("_RingColor", navy);
+            mat.SetColor("_StripColor", peach);
+            mat.SetColor("_FogColor", architecture ? NullSpacePalette.NavyViolet : navy);
+            mat.SetColor("_GlowColor", Color.Lerp(peach, ivory, 0.25f));
+            Color film = Color.Lerp(peach, ivory, 0.4f);
+            mat.SetColor("_FilmColor", new Color(film.r, film.g, film.b, 0.08f));
+            mat.SetColor("_EdgeColor", Color.Lerp(peach, ivory, 0.4f));
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         /// <summary>A material on one of our hand-written shaders, keeping any values tweaked on the asset.</summary>
-        static Material GetOrCreateShaderMaterial(string name, string shaderName)
+        public static Material GetOrCreateShaderMaterial(string name, string shaderName)
         {
             string path = $"{MaterialsFolder}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);

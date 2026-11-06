@@ -84,7 +84,7 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(0.4f, r.Position.z, Eps);
         }
 
-        // --- §2.5 row 2: wall door lying on its side → upright wall: incompatible, ≤ 6 m/s ---------------------------
+        // --- §2.5 row 2 (SYS-25): wall door lying on its side → upright wall: incompatible, ≤ 8 m/s ------------------
 
         [Test]
         public void SidewaysWallToUpright_IsRedirectedAndCapped()
@@ -95,7 +95,7 @@ namespace NullSpace.Tests.EditMode
 
             Assert.IsFalse(r.Compatible);
             Assert.AreEqual(DoorCategory.Wall, r.ExitCategory);
-            AssertVector(new Vector3(0f, 0f, 6f), r.Velocity, "speed along n capped, into the room");
+            AssertVector(new Vector3(0f, 0f, 8f), r.Velocity, "speed along n capped, into the room");
             Assert.AreEqual(0f, r.PitchDegrees);
             Assert.GreaterOrEqual(FeetAbove(r, 0f), 0f, "feet not below the sill");
             Assert.LessOrEqual(FeetAbove(r, 0f) + Height, 2.2f + Eps, "head inside the opening");
@@ -103,7 +103,7 @@ namespace NullSpace.Tests.EditMode
             AssertUpIsMinusTargetGravity(r, WallSouthFar);
         }
 
-        // --- §2.5 row 3: falling through a floor hatch → wall door: fall speed becomes walking out, ≤ 6 m/s ---------
+        // --- §2.5 row 3 (SYS-25): falling through a floor hatch → wall door: fall speed becomes walking out, ≤ 8 m/s --
 
         [Test]
         public void FloorHatchToWall_FallSpeedBecomesHorizontal()
@@ -112,7 +112,7 @@ namespace NullSpace.Tests.EditMode
             TraversalResult r = DoorTraversalSolver.Solve(FloorHatch, WallSouthFar, body);
 
             Assert.IsFalse(r.Compatible);
-            AssertVector(new Vector3(0f, 0f, 6f), r.Velocity);
+            AssertVector(new Vector3(0f, 0f, 8f), r.Velocity);
             Assert.AreEqual(0f, r.PitchDegrees, "wall exit: level view");
             Assert.GreaterOrEqual(FeetAbove(r, 0f), 0f);
             AssertUpIsMinusTargetGravity(r, WallSouthFar);
