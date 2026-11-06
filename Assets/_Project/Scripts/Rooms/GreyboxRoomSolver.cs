@@ -510,6 +510,14 @@ namespace NullSpace.Rooms
                     Bounds cut = DoorCut(room, door);
                     holes.Add(FaceRect(cut, pivot, axis, across));
                 }
+                // Trays too: the band must not cover a tray's floor, or the pressure plate sits on top of the paint.
+                foreach (FixtureLayout fixture in room.fixtures)
+                {
+                    if (!fixture.IsTray) continue;
+                    TrayGeometry tray = GetTrayGeometry(room, fixture);
+                    if (Vector3.Dot(-tray.InwardNormal, normal) < 0.5f) continue;
+                    holes.Add(FaceRect(tray.TrayBounds, pivot, axis, across));
+                }
 
                 float paintDepth = half - PaintLift - PaintThickness * 0.5f;
                 AddPaint(boxes, $"Band_{face}", GreyboxPart.SafetyBand, new Rect(-half, -bandHalf, edge, 2f * bandHalf),

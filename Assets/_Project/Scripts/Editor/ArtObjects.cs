@@ -91,7 +91,7 @@ namespace NullSpace.EditorTools
 
         /// <summary>
         /// Pressure plate surface (SYS-14). The gameplay box lies just behind the tray floor (its room-facing face is
-        /// flush with the wall), so the pad grows from that face into the room: a Peach pad 1.9 cm proud (sub-mesh 0), a
+        /// flush with the wall), so the pad grows from that face into the room: a Peach pad 4 mm proud (sub-mesh 0), a
         /// Navy square outline the size of a 1 m box and a small Navy centre square 4 mm above the pad (sub-mesh 1) —
         /// "put the box here". <paramref name="center"/> is the part's room-local centre: the room-facing side is the
         /// one towards the room's middle (walls: towards 0; ceiling / floor slab: by the sign of y, as in Panels).
@@ -107,9 +107,9 @@ namespace NullSpace.EditorTools
                 s[k] = thickness;
                 b.Box(c, s, sub);
             }
-            // In a rotatable room the safety band paint and its lines cover the tray floor up to 1.4 cm proud (the solver
-            // does not clip the band around trays), so the pad starts above them.
-            const float lift = 0.015f;
+            // The safety band paint is clipped around trays (GreyboxRoomSolver.AddRotationMarkings), so the pad sits
+            // directly on the tray floor.
+            const float lift = 0f;
             Slab(Vector3.zero, size, 0f, lift + 0.004f, 0);
             const float mark = 1.04f, line = 0.05f;
             foreach (int along in new[] { u, v })

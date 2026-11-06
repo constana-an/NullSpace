@@ -197,6 +197,10 @@
 .scanner-cell--note {
     color: rgb(233, 160, 142);
     font-size: 14px;
+    /* Rejection notes can be longer than the panel (notably in Chinese): wrap instead of widening the panel. */
+    white-space: normal;
+    flex-shrink: 1;
+    min-width: 0;
 }
 
 .scanner-cell--red {
