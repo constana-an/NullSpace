@@ -5,7 +5,22 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 
 | 名称 | 来源 URL | 作者 | 版本 | 许可证 | 署名要求 | 修改情况 | 使用范围 | 可进公开仓库 |
 |---|---|---|---|---|---|---|---|---|
-| （暂无） | | | | | | | | |
+| Noto Sans SC（Null Space Sans SC 子集） | [Google Fonts](https://github.com/google/fonts/tree/a85815a42757630ce188fdad368c2dfc444d4773/ofl/notosanssc) | Adobe / Noto 项目 | a85815a42757630ce188fdad368c2dfc444d4773 | SIL OFL 1.1（不是 CC0） | 随字体保留版权与 OFL 全文；不要求在游戏画面署名 | 固定为 400 Regular、按字集子集化、改名 Null Space Sans SC | S7C：当前原型 UI Toolkit HUD、扫描器和菜单字体；中文显示验收 | 是，保留 OFL |
+| Kenney Interface Sounds | [作者发布页](https://opengameart.org/content/interface-sounds) / [官网](https://kenney.nl/assets/interface-sounds) | Kenney | 1.0（2020-02-11） | CC0 | 无强制署名；保留作者许可文件 | 只选用 3 个原始 OGG，未修改音频 | S8C：选择 select_001、确认 confirmation_001、拒绝 error_001；不替代机制核心声音 | 是 |
+
+## S7C / S8C 接入范围（2026-11-05）
+
+- 原型当前仍使用英文文案，本次接入字体和音效资源，不扩展为完整本地化实现。
+- 字体包只包含 `Assets/ThirdParty/NotoSansSC/NullSpaceSansSC-Regular.ttf`。完整上游字体仅用于本地子集化，不放进 Assets 或构建。字集包括可打印 ASCII、按键符号和 `UI_Font_Corpus.txt` 中的中文验收文本；它不是完整中文字库。后续确定双语文案表后，先更新字集，再重新生成子集。
+- 子集化：安装 Python `fonttools`，执行 `python Tools/subset_ui_font.py /本地路径/NotoSansSC-variable.ttf`。脚本会检查字形覆盖、静态字重和子集大小。保留 ASCII 是为了覆盖运行时房间编号、计数和设备按键名。
+- 菜单按钮悬停或取得焦点播放选择音，激活按钮播放确认音；CONNECT 的选源、切换目标和拒绝操作使用同一组界面音效。旋转重量感、连接共振、穿门、通关和重置仍使用项目原有声音。
+- `Assets/ThirdParty/` 保留两项资源的原始许可；`Assets/StreamingAssets/ThirdPartyNotices.txt` 随游戏分发版权和许可全文。
+
+**移植说明（2026-11-06）**：以上素材与许可文档原先只存在于已废弃的 `~/Documents/...` 旧副本（基于 Sprint 4 代码）。现已原样搬到 `~/Dev/NullSpace`；旧副本里的代码改动**没有照搬**，按当前架构在 S7C（字体 / 双语）和 S8C（界面音效）里重新接入。下面的"验收记录"是旧副本上的记录，新工程的验收以 S7C / S8C 为准。
+
+资源校验：上游 Noto Sans SC 版本为 `2.004-H2`，原始 TTF 的 SHA-256 为 `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da`；Kenney 原始 ZIP 为 `f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232`。本次用 fonttools 4.68.0 生成的字体包含 131 个 Unicode 码点，大小 25,572 字节；三段 OGG 共 21,809 字节。
+
+验收记录：2026-11-05，EditMode 92/92、PlayMode 45/45 通过。新增集成检查验证了 UI 的实际字体引用、中文验收字形、暂停时音效、菜单选择和确认音，以及连接共振仍使用原有声音。macOS 构建通过（0 errors，原有玻璃 Shader 警告 1 条），独立构建自动通关及重置 PASS（12.5 s）；包内许可文件与源文件一致。图形编辑器启动后退出，就绪检查未发现实例，因此中文界面截图验收未完成。
 
 ## 已评估但未采用
 
