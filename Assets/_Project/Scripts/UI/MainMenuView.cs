@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NullSpace.Audio;
 using NullSpace.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -96,7 +97,9 @@ namespace NullSpace.UI
         static void Bind(VisualElement root, string name, System.Action action)
         {
             var button = root.Q<Button>(name);
-            if (button != null) button.clicked += action;
+            if (button == null) return;
+            button.clicked += action;
+            UiSounds.Attach(button); // S8C: hover/focus tick + confirm on activation
         }
 
         void Refresh()
@@ -124,6 +127,7 @@ namespace NullSpace.UI
                 };
                 button.AddToClassList("menu-button");
                 button.SetEnabled(unlocked);
+                UiSounds.Attach(button);
                 m_LevelList.Add(button);
                 m_LevelButtons.Add(button);
             }

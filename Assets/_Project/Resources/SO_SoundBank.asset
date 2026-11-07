@@ -1,0 +1,168 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a876a976397342ca918a01de426da0b, type: 3}
+  m_Name: SO_SoundBank
+  m_EditorClassIdentifier: NullSpace.Runtime::NullSpace.Audio.SO_SoundBank
+  entries:
+  - id: 0
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_002.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_003.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_004.ogg
+    clips:
+    - {fileID: 8300000, guid: 5114999288bc145268d3f01cb08abe05, type: 3}
+    - {fileID: 8300000, guid: 2cb69ce509fb84187ac9cfa9a49582ed, type: 3}
+    - {fileID: 8300000, guid: 1908dd6e4573545c2aabd329bb3ce333, type: 3}
+    - {fileID: 8300000, guid: 79f0e46f6ceee4bc1b39cf379ee0cb89, type: 3}
+    - {fileID: 8300000, guid: 85dfc2a97235b489981d24946ae1d910, type: 3}
+  - id: 1
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactSoft_heavy_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactSoft_heavy_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactSoft_heavy_002.ogg
+    clips:
+    - {fileID: 8300000, guid: 23f51caa1fcf6426395369c1e10dcf21, type: 3}
+    - {fileID: 8300000, guid: 29cd34e88deb542aab55795d648b72d8, type: 3}
+    - {fileID: 8300000, guid: 76ef619bf8e6c4800b0e8570a29acb7a, type: 3}
+  - id: 2
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactMetal_heavy_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactMetal_heavy_001.ogg
+    clips:
+    - {fileID: 8300000, guid: 7a6d0877416f840b9b0681b2dac94f3a, type: 3}
+    - {fileID: 8300000, guid: b2db2b791bbb74449aae6da763504fa5, type: 3}
+  - id: 3
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactPlate_heavy_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactPlate_heavy_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactPlate_heavy_002.ogg
+    clips:
+    - {fileID: 8300000, guid: 7b2b9caa64cdc4486bd72af15923da0f, type: 3}
+    - {fileID: 8300000, guid: 308c59f36124247ab9307cf471eb2149, type: 3}
+    - {fileID: 8300000, guid: bbc769fd54e6247ca8fd14d3fe60660e, type: 3}
+  - id: 4
+    paths:
+    - Assets/ThirdParty/KenneySciFiSounds/engineCircular_000.ogg
+    - Assets/ThirdParty/KenneySciFiSounds/engineCircular_001.ogg
+    - Assets/ThirdParty/KenneySciFiSounds/engineCircular_002.ogg
+    clips:
+    - {fileID: 8300000, guid: c575efb12f1d74d5c9384def8e3c818e, type: 3}
+    - {fileID: 8300000, guid: 83f4d8ab714764fbc835e846325c509b, type: 3}
+    - {fileID: 8300000, guid: b8c24195f3f0b4f269bb981f544e0de4, type: 3}
+  - id: 5
+    paths:
+    - Assets/ThirdParty/KenneyInterfaceSounds/select_001.ogg
+    clips:
+    - {fileID: 8300000, guid: 9ae3113d8c17a44b182b30cdacb9918f, type: 3}
+  - id: 6
+    paths:
+    - Assets/ThirdParty/KenneySciFiSounds/forceField_000.ogg
+    - Assets/ThirdParty/KenneySciFiSounds/forceField_001.ogg
+    - Assets/ThirdParty/KenneySciFiSounds/forceField_002.ogg
+    - Assets/ThirdParty/KenneySciFiSounds/forceField_003.ogg
+    - Assets/ThirdParty/KenneySciFiSounds/forceField_004.ogg
+    clips:
+    - {fileID: 8300000, guid: 642b98850c48c4245a7f5f3278108a56, type: 3}
+    - {fileID: 8300000, guid: f9b327f33cbb343bfae12fbdbe9517c1, type: 3}
+    - {fileID: 8300000, guid: cb69042bc0348447fa6b45928f9f8c9d, type: 3}
+    - {fileID: 8300000, guid: 055aa67ac130e473cb9f45ae5e2564a1, type: 3}
+    - {fileID: 8300000, guid: a91d910bb9c6f4356b0dc52d663f338c, type: 3}
+  - id: 7
+    paths:
+    - Assets/ThirdParty/KenneySciFiSounds/doorClose_000.ogg
+    - Assets/ThirdParty/KenneySciFiSounds/doorClose_001.ogg
+    - Assets/ThirdParty/KenneySciFiSounds/doorClose_002.ogg
+    clips:
+    - {fileID: 8300000, guid: 3f405bc738b6546688839e3c29e90a94, type: 3}
+    - {fileID: 8300000, guid: de0785367a68240a4b2f9bb26ac0979e, type: 3}
+    - {fileID: 8300000, guid: e286a1b1704cf4956bde65a8cf46d07b, type: 3}
+  - id: 8
+    paths:
+    - Assets/ThirdParty/KenneyInterfaceSounds/error_001.ogg
+    clips:
+    - {fileID: 8300000, guid: 6c9985eddc9544fbea4d7fde93a05546, type: 3}
+  - id: 9
+    paths:
+    - Assets/ThirdParty/KenneySciFiSounds/doorOpen_000.ogg
+    - Assets/ThirdParty/KenneySciFiSounds/doorOpen_001.ogg
+    - Assets/ThirdParty/KenneySciFiSounds/doorOpen_002.ogg
+    clips:
+    - {fileID: 8300000, guid: 2f70a96046f2b414199ce3d95afbb380, type: 3}
+    - {fileID: 8300000, guid: 5674763ba68484b179a846f350e18f84, type: 3}
+    - {fileID: 8300000, guid: f3347e6d0454a4c2dbd179236650752c, type: 3}
+  - id: 10
+    paths:
+    - Assets/ThirdParty/KenneySciFiSounds/forceField_004.ogg
+    clips:
+    - {fileID: 8300000, guid: a91d910bb9c6f4356b0dc52d663f338c, type: 3}
+  - id: 11
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactPlate_medium_000.ogg
+    clips:
+    - {fileID: 8300000, guid: 6a65b5c8cdc574eaeb22b59dd39457a1, type: 3}
+  - id: 12
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactPlate_light_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactPlate_light_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactPlate_light_002.ogg
+    clips:
+    - {fileID: 8300000, guid: 61147fec51a3c4dbbacde575be8921b8, type: 3}
+    - {fileID: 8300000, guid: 6d9521e9198114912b1fe5af0c739709, type: 3}
+    - {fileID: 8300000, guid: ae30161f1313342408c7059bca5cfff0, type: 3}
+  - id: 13
+    paths: []
+    clips: []
+  - id: 14
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactSoft_heavy_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactSoft_heavy_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactSoft_heavy_002.ogg
+    clips:
+    - {fileID: 8300000, guid: 23f51caa1fcf6426395369c1e10dcf21, type: 3}
+    - {fileID: 8300000, guid: 29cd34e88deb542aab55795d648b72d8, type: 3}
+    - {fileID: 8300000, guid: 76ef619bf8e6c4800b0e8570a29acb7a, type: 3}
+  - id: 15
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactPlate_light_002.ogg
+    clips:
+    - {fileID: 8300000, guid: ae30161f1313342408c7059bca5cfff0, type: 3}
+  - id: 16
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactPlate_medium_001.ogg
+    clips:
+    - {fileID: 8300000, guid: 3473743298efe43b1a60e4d8642f769a, type: 3}
+  - id: 17
+    paths:
+    - Assets/ThirdParty/KenneyInterfaceSounds/select_001.ogg
+    clips:
+    - {fileID: 8300000, guid: 9ae3113d8c17a44b182b30cdacb9918f, type: 3}
+  - id: 18
+    paths:
+    - Assets/ThirdParty/KenneyInterfaceSounds/confirmation_001.ogg
+    clips:
+    - {fileID: 8300000, guid: 3aafbc3283ee74d4fa9cfa20e7c47bd7, type: 3}
+  - id: 19
+    paths:
+    - Assets/ThirdParty/KenneyUiAudio/click3.ogg
+    clips:
+    - {fileID: 8300000, guid: 5d243f3726b0e48df9cfadfec0e7c3ec, type: 3}
+  - id: 20
+    paths: []
+    clips: []
+  - id: 21
+    paths: []
+    clips: []
+  - id: 22
+    paths: []
+    clips: []

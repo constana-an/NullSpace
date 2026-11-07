@@ -1,3 +1,4 @@
+using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
@@ -179,7 +180,9 @@ namespace NullSpace.UI
         static void Bind(VisualElement root, string name, System.Action action)
         {
             var button = root.Q<Button>(name);
-            if (button != null) button.clicked += action;
+            if (button == null) return;
+            button.clicked += action;
+            UiSounds.Attach(button); // S8C: hover/focus tick + confirm on activation
         }
 
         public void ChooseResume() => GamePause.Resume();

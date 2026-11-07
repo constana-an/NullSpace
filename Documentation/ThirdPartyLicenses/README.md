@@ -7,6 +7,10 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 |---|---|---|---|---|---|---|---|---|
 | Noto Sans SC（Null Space Sans SC 子集） | [Google Fonts](https://github.com/google/fonts/tree/a85815a42757630ce188fdad368c2dfc444d4773/ofl/notosanssc) | Adobe / Noto 项目 | a85815a42757630ce188fdad368c2dfc444d4773 | SIL OFL 1.1（不是 CC0） | 随字体保留版权与 OFL 全文；不要求在游戏画面署名 | 固定为 400 Regular、按字集子集化、改名 Null Space Sans SC | S7C：全部 UI Toolkit 文本（HUD、扫描器、菜单、结尾）的中英双语字体；Theme.uss 经 `-unity-font-definition` 全量接入 | 是，保留 OFL |
 | Kenney Interface Sounds | [作者发布页](https://opengameart.org/content/interface-sounds) / [官网](https://kenney.nl/assets/interface-sounds) | Kenney | 1.0（2020-02-11） | CC0 | 无强制署名；保留作者许可文件 | 只选用 3 个原始 OGG，未修改音频 | S8C：选择 select_001、确认 confirmation_001、拒绝 error_001；不替代机制核心声音 | 是 |
+| Kenney Impact Sounds（选用 18 个） | [kenney.nl](https://kenney.nl/assets/impact-sounds) | Kenney | 1.0（2019-12-19） | CC0（包内 License.txt 原文） | 无强制署名 | 原始 OGG 未修改，仅挑选；原 zip SHA-256 `029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8` | S8C：footstep_concrete_000–004、impactSoft_heavy_000–002、impactPlate_heavy/light/medium、impactMetal_heavy_000–001 | 是 |
+| Kenney Sci-fi Sounds（选用 16 个） | [kenney.nl](https://kenney.nl/assets/sci-fi-sounds) | Kenney | 1.0（2020-10-11） | CC0 | 无强制署名 | 未修改，仅挑选；zip SHA-256 `119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04` | S8C：forceField_000–004、doorClose/doorOpen_000–002、engineCircular_000–002、spaceEngineLow_000–001 | 是 |
+| Kenney UI Audio（选用 4 个） | [kenney.nl](https://kenney.nl/assets/ui-audio) | Kenney | 未标版本 | CC0 | 无强制署名 | 未修改，仅挑选；zip SHA-256 `946fc23a63d535d693eb31b2eabb80c8c28d6351e2186b344ceb71b2cb1d5eb6` | S8C：click3、rollover1、rollover2、switch1（设置滑条 tick 等） | 是 |
+
 
 ## S7C / S8C 接入范围（2026-11-06）
 

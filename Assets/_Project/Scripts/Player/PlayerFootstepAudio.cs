@@ -1,12 +1,15 @@
+using NullSpace.Audio;
 using UnityEngine;
 
 namespace NullSpace.Player
 {
     /// <summary>
-    /// Placeholder footstep and landing sounds synthesised at startup (soft shoe on concrete: low-passed noise
-    /// scuff + low thump), so walking has a rhythm before real recordings exist (GDD 5.4). No audio assets needed.
+    /// Footstep and landing sounds (GDD 5.4, S8C: CC0-first). Each trigger prefers the Kenney clips in
+    /// <see cref="SoundBank"/> (footstep_concrete variants / impactSoft_heavy, volume following the impact speed)
+    /// routed through <see cref="SoundPlayer"/>; when the bank has no usable clip the original synthesised scuff +
+    /// thump is SoundPlayer's fallback (same pool, counters, LastId and [Audio] log), so behaviour without assets is
+    /// unchanged. The synth clips are only built if a fallback is ever needed.
     /// Footfalls come from <see cref="PlayerViewMotion.Footstep"/> so sound and head bob stay in sync.
-    /// Replace the clips with recorded ones later; the triggering stays the same.
     /// </summary>
     [RequireComponent(typeof(AudioSource))]
     public class PlayerFootstepAudio : MonoBehaviour
@@ -27,7 +30,7 @@ namespace NullSpace.Player
         public int PlayedCount { get; private set; }
 
         AudioSource m_Source;
-        AudioClip[] m_Steps;
+        AudioClip[] m_Steps;   // synth fallbacks, built on first need
         AudioClip m_Land;
         int m_LastVariant = -1;
 
@@ -36,7 +39,20 @@ namespace NullSpace.Player
             m_Source = GetComponent<AudioSource>();
             m_Source.playOnAwake = false;
             m_Source.spatialBlend = 0f;
+            AudioBus.Register(m_Source, AudioBusId.Sfx, 1f); // AudioBus owns the source volume
+        }
 
+        void OnDestroy()
+        {
+            AudioBus.Unregister(m_Source);
+            if (m_Steps != null)
+                foreach (AudioClip clip in m_Steps) if (clip != null) Destroy(clip);
+            if (m_Land != null) Destroy(m_Land);
+        }
+
+        void EnsureSynth()
+        {
+            if (m_Steps != null) return;
             var random = new System.Random(1234);
             m_Steps = new AudioClip[FootstepVariants];
             for (int i = 0; i < FootstepVariants; i++)
@@ -62,21 +78,22 @@ namespace NullSpace.Player
             if (variant >= m_LastVariant) variant++; // never the same clip twice in a row
             m_LastVariant = variant;
             float speedWeight = Mathf.Clamp01(motor.Velocity.magnitude / Mathf.Max(0.01f, tuning.walkSpeed));
-            Play(m_Steps[variant], tuning.footstepVolume * Mathf.Lerp(0.6f, 1f, speedWeight), Random.Range(0.92f, 1.08f));
+            float volume = tuning.footstepVolume * Mathf.Lerp(0.6f, 1f, speedWeight);
+            // S8C mapping: footstep_concrete_000–004 with ±5 % volume / pitch wobble.
+            float pitch = Random.Range(0.95f, 1.05f);
+            SoundPlayer.Play2D(SoundId.FootstepConcrete, volume * Random.Range(0.95f, 1.05f), pitch, AudioBusId.Sfx,
+                () => { EnsureSynth(); return m_Steps[variant]; });
+            PlayedCount++;
         }
 
         void OnLanded(float impactSpeed)
         {
             if (impactSpeed < MinLandingSpeed) return;
             float strength = Mathf.InverseLerp(MinLandingSpeed, 9f, impactSpeed);
-            Play(m_Land, tuning.landingVolume * Mathf.Lerp(0.5f, 1f, strength), Random.Range(0.95f, 1.05f));
-        }
-
-        void Play(AudioClip clip, float volume, float pitch)
-        {
-            if (volume <= 0f) return;
-            m_Source.pitch = pitch;
-            m_Source.PlayOneShot(clip, volume);
+            float volume = tuning.landingVolume * Mathf.Lerp(0.5f, 1f, strength);
+            float pitch = Random.Range(0.95f, 1.05f);
+            // S8C mapping: impactSoft_heavy, loudness following the impact speed.
+            SoundPlayer.Play2D(SoundId.LandSoft, volume, pitch, AudioBusId.Sfx, () => { EnsureSynth(); return m_Land; });
             PlayedCount++;
         }
 

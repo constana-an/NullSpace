@@ -19,6 +19,9 @@ namespace NullSpace.Core
         const string FovKey = "NullSpace.Settings.FieldOfView";
         const string BobKey = "NullSpace.Settings.ViewBobScale";
         const string LanguageKey = "NullSpace.Settings.Language";
+        const string MasterVolumeKey = "NullSpace.Settings.MasterVolume";
+        const string MusicVolumeKey = "NullSpace.Settings.MusicVolume";
+        const string EffectsVolumeKey = "NullSpace.Settings.EffectsVolume";
 
         /// <summary>Degrees of turn per mouse count (S6C default, see Issues.md "mouse sensitivity").</summary>
         public const float DefaultMouseSensitivity = 0.22f;
@@ -33,6 +36,36 @@ namespace NullSpace.Core
         public const float MinSensitivityScale = 1f;
         public const float MaxSensitivityScale = 10f;
         public const float DefaultSensitivityScale = 5f;
+
+        // --- Volumes (S8C, SYS-06: read through AudioBus.Effective) ----------------------------------------------
+
+        public const float DefaultMasterVolume = 1f;
+        public const float DefaultMusicVolume = 0.6f;
+        public const float DefaultEffectsVolume = 1f;
+
+        /// <summary>Everything multiplied together first: 0..1.</summary>
+        public static float MasterVolume => Volume(MasterVolumeKey, DefaultMasterVolume);
+        /// <summary>The Music setting governs the Ambient + Music buses (ambient layers, no melodic music).</summary>
+        public static float MusicVolume => Volume(MusicVolumeKey, DefaultMusicVolume);
+        /// <summary>The Effects setting governs the Sfx + Ui buses.</summary>
+        public static float EffectsVolume => Volume(EffectsVolumeKey, DefaultEffectsVolume);
+
+        public static bool HasMasterVolume => PlayerPrefs.HasKey(MasterVolumeKey);
+        public static bool HasMusicVolume => PlayerPrefs.HasKey(MusicVolumeKey);
+        public static bool HasEffectsVolume => PlayerPrefs.HasKey(EffectsVolumeKey);
+
+        public static void SetMasterVolume(float volume) => SetVolume(MasterVolumeKey, volume);
+        public static void SetMusicVolume(float volume) => SetVolume(MusicVolumeKey, volume);
+        public static void SetEffectsVolume(float volume) => SetVolume(EffectsVolumeKey, volume);
+
+        static float Volume(string key, float fallback) =>
+            PlayerPrefs.HasKey(key) ? Mathf.Clamp01(PlayerPrefs.GetFloat(key)) : fallback;
+
+        static void SetVolume(string key, float volume)
+        {
+            PlayerPrefs.SetFloat(key, Mathf.Clamp01(volume));
+            Save();
+        }
 
         /// <summary>Raised after any setting changed (live apply).</summary>
         public static event Action Changed;
@@ -120,6 +153,9 @@ namespace NullSpace.Core
             PlayerPrefs.DeleteKey(InvertYKey);
             PlayerPrefs.DeleteKey(FovKey);
             PlayerPrefs.DeleteKey(BobKey);
+            PlayerPrefs.DeleteKey(MasterVolumeKey);
+            PlayerPrefs.DeleteKey(MusicVolumeKey);
+            PlayerPrefs.DeleteKey(EffectsVolumeKey);
             if (includeComfort) ComfortSettings.Rotation = RotationComfort.Smooth;
             Save();
         }
@@ -133,7 +169,8 @@ namespace NullSpace.Core
         /// <summary>One line for Player.log / the F3 overlay.</summary>
         public static string Describe(float fallbackSensitivity, bool fallbackInvert, float fallbackFov, float fallbackBob) =>
             $"sensitivity={MouseSensitivity(fallbackSensitivity):0.###} invertY={InvertY(fallbackInvert)} " +
-            $"fov={FieldOfView(fallbackFov):0} bob={ViewBobScale(fallbackBob):0.##} comfort={ComfortSettings.Rotation}";
+            $"fov={FieldOfView(fallbackFov):0} bob={ViewBobScale(fallbackBob):0.##} comfort={ComfortSettings.Rotation} " +
+            $"master={MasterVolume:0.##} music={MusicVolume:0.##} effects={EffectsVolume:0.##}";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Changed = null;

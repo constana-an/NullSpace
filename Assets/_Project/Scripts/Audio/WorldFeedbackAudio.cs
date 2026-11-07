@@ -1,0 +1,259 @@
+using System.Collections.Generic;
+using NullSpace.Core;
+using NullSpace.Puzzles;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace NullSpace.Audio
+{
+    /// <summary>
+    /// S8C world-object feedback (contract §3): box push three-phase (BoxContact once when a push starts — debounced: it
+    /// re-arms only after the box has been neither pushed nor moving for 0.25 s, so one held push plays it once even
+    /// though the body's PushStarted / PushStopped events churn), a BoxScrape
+    /// loop whose loudness follows the push speed while it slides, BoxLand when a box lands hard) and the pressure
+    /// plate clicks (PlatePress / PlateRelease on the debounced flip). One DontDestroyOnLoad object created at
+    /// load; it subscribes to the <see cref="MovableBody"/> / <see cref="PressurePlate"/> events on every scene
+    /// load and unsubscribes from the old ones. BoxScrape has no clip in the bank (contract: synthesised band-passed
+    /// noise, generated here once); the contact / land / plate sounds prefer their Kenney clips.
+    /// </summary>
+    public sealed class WorldFeedbackAudio : MonoBehaviour
+    {
+        const string ObjectName = "WorldFeedbackAudio";
+        const float BoxLandMinSpeed = 2.5f;   // m/s of falling: below this a landing is silent
+        const float ScrapeMaxGain = 0.7f;
+        const float ScrapeEasePerSecond = 5f;
+        const float BoxContactRearmSeconds = 0.25f; // box must be unpushed and still this long before the next contact
+
+        static WorldFeedbackAudio s_Instance;
+
+        public static WorldFeedbackAudio Instance => s_Instance != null ? s_Instance : Create();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Bootstrap() => _ = Instance;
+
+        static WorldFeedbackAudio Create()
+        {
+            var go = new GameObject(ObjectName);
+            s_Instance = go.AddComponent<WorldFeedbackAudio>();
+            DontDestroyOnLoad(go);
+            return s_Instance;
+        }
+
+        readonly List<MovableBody> m_Bodies = new List<MovableBody>();
+        readonly List<PressurePlate> m_Plates = new List<PressurePlate>();
+        readonly Dictionary<MovableBody, float> m_LastActive = new Dictionary<MovableBody, float>(); // last time pushed or moving
+        readonly Dictionary<MovableBody, Vector3> m_LastPosition = new Dictionary<MovableBody, Vector3>();
+        SoundPlayer.Loop m_Scrape;
+        float m_ScrapeGain;
+        MovableBody m_ScrapeBody;
+        // Synthesised fallbacks: the scrape always (no bank clip, built up front — 4 s of samples is too much for a
+        // mid-push frame); the short knocks lazily, only if the bank ever lacks them.
+        AudioClip m_ScrapeClip, m_ContactClip, m_LandClip, m_PressClip, m_ReleaseClip;
+
+        void Awake() => m_ScrapeClip = SynthesizeScrape();
+
+        void OnEnable()
+        {
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            Rescan(); // re-enabled mid-scene: pick the current boxes / plates up again
+        }
+
+        void OnDisable()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            Cleanup();
+        }
+
+        void OnDestroy()
+        {
+            Cleanup();
+            foreach (AudioClip clip in new[] { m_ScrapeClip, m_ContactClip, m_LandClip, m_PressClip, m_ReleaseClip })
+                if (clip != null) Destroy(clip); // synthesised here, owned here
+            if (s_Instance == this) s_Instance = null;
+        }
+
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Rescan();
+
+        /// <summary>Drop every object subscription and the scrape loop (disable / destroy / before a rescan).</summary>
+        void Cleanup()
+        {
+            foreach (MovableBody body in m_Bodies)
+                if (body != null) Unsubscribe(body);
+            foreach (PressurePlate plate in m_Plates)
+                if (plate != null) plate.Changed -= OnPlateChanged;
+            m_Bodies.Clear();
+            m_Plates.Clear();
+            m_LastActive.Clear();
+            m_LastPosition.Clear();
+            m_ScrapeBody = null;
+            m_ScrapeGain = 0f;
+            if (m_Scrape != null && m_Scrape.IsPlaying) m_Scrape.Stop(0f);
+            m_Scrape = null;
+        }
+
+        void Rescan()
+        {
+            Cleanup();
+
+            foreach (MovableBody body in MovableBody.All)
+            {
+                if (body == null) continue;
+                body.PushStarted += OnPushStarted;
+                body.PushStopped += OnPushStopped;
+                body.Landed += OnBodyLanded;
+                m_Bodies.Add(body);
+            }
+            foreach (PressurePlate plate in FindObjectsByType<PressurePlate>(FindObjectsSortMode.None))
+            {
+                plate.Changed += OnPlateChanged;
+                m_Plates.Add(plate);
+            }
+        }
+
+        void Unsubscribe(MovableBody body)
+        {
+            body.PushStarted -= OnPushStarted;
+            body.PushStopped -= OnPushStopped;
+            body.Landed -= OnBodyLanded;
+        }
+
+        void OnPushStarted(MovableBody body)
+        {
+            // Contract §3 "once when a push starts": the body's push events can end and restart every few frames
+            // during one held push (363 contacts in one autoplay before this). The contact plays only when the box
+            // had been unpushed and at rest for BoxContactRearmSeconds; otherwise this is the same push and the
+            // scrape loop is the audible feedback.
+            bool rested = !m_LastActive.TryGetValue(body, out float active)
+                          || Time.unscaledTime - active >= BoxContactRearmSeconds;
+            m_LastActive[body] = Time.unscaledTime;
+            if (rested)
+            {
+                SoundPlayer.PlayAt(SoundId.BoxContact, body.transform.position, 0.7f,
+                    Random.Range(0.94f, 1.06f), AudioBusId.Sfx, () => m_ContactClip != null ? m_ContactClip : m_ContactClip = SynthesizeContact());
+            }
+            m_ScrapeBody = body;
+        }
+
+        void OnPushStopped(MovableBody body)
+        {
+            if (m_ScrapeBody == body) m_ScrapeBody = null;
+            m_LastActive[body] = Time.unscaledTime;
+        }
+
+        void OnBodyLanded(MovableBody body)
+        {
+            if (body.LastLandingSpeed < BoxLandMinSpeed) return;
+            float strength = Mathf.InverseLerp(BoxLandMinSpeed, 12f, body.LastLandingSpeed);
+            SoundPlayer.PlayAt(SoundId.BoxLand, body.transform.position, Mathf.Lerp(0.5f, 1f, strength),
+                Random.Range(0.95f, 1.05f), AudioBusId.Sfx, () => m_LandClip != null ? m_LandClip
+                    : m_LandClip = SynthTones.Knock("BoxLand_Synth", 0.35f, 58f, 0.11f, 900f, 0.03f, 0.45f, 3301));
+        }
+
+        void OnPlateChanged(PressurePlate plate, bool pressed)
+        {
+            SoundPlayer.PlayAt(pressed ? SoundId.PlatePress : SoundId.PlateRelease, plate.transform.position, 0.75f,
+                Random.Range(0.96f, 1.04f), AudioBusId.Sfx, pressed
+                    ? () => m_PressClip != null ? m_PressClip
+                        : m_PressClip = SynthTones.Knock("PlatePress_Synth", 0.16f, 180f, 0.04f, 2400f, 0.012f, 0.5f, 3302)
+                    : () => m_ReleaseClip != null ? m_ReleaseClip
+                        : m_ReleaseClip = SynthTones.Knock("PlateRelease_Synth", 0.14f, 240f, 0.03f, 3000f, 0.01f, 0.5f, 3303));
+        }
+
+        void Update()
+        {
+            // Debounce bookkeeping: a box that is being pushed or still moving (sliding, falling) is "active".
+            foreach (MovableBody b in m_Bodies)
+            {
+                if (b == null) continue;
+                Vector3 position = b.transform.position;
+                bool moved = m_LastPosition.TryGetValue(b, out Vector3 last) && (position - last).sqrMagnitude > 1e-8f;
+                m_LastPosition[b] = position;
+                if (b.IsBeingPushed || moved) m_LastActive[b] = Time.unscaledTime;
+            }
+
+            // Scrape loop follows the pushed box; gain is the push speed fraction (kept 2D: a pushed box is always
+            // right in front of the player, and the loop sources live on the SoundPlayer object).
+            // Paused (timeScale 0): the box cannot move and may never get its PushStopped, so fade the scrape out
+            // with the same unscaled easing; reading the real push resumes with the game.
+            MovableBody body = m_ScrapeBody;
+            if (body == null || !body.IsBeingPushed || GamePause.IsPaused || Time.timeScale <= 0f) body = null;
+            float target = body != null
+                ? Mathf.Clamp01(body.PushSpeed / MovableBodyMath.PushSpeed) * ScrapeMaxGain
+                : 0f;
+            m_ScrapeGain = Mathf.MoveTowards(m_ScrapeGain, target, ScrapeEasePerSecond * Time.unscaledDeltaTime);
+            if (m_ScrapeGain > 0.01f)
+            {
+                if (m_Scrape == null || !m_Scrape.IsPlaying)
+                    m_Scrape = SoundPlayer.PlayLoop(SoundId.BoxScrape, AudioBusId.Sfx, 1f, () => m_ScrapeClip);
+                m_Scrape?.SetGain(m_ScrapeGain);
+            }
+            else
+            {
+                // Below audibility with nothing pushing: the loop takes over the last 0.12 s fade-out on its own, so
+                // the easing state ends at exactly 0 (not a residual crumb that would restart nothing anyway).
+                if (target <= 0f) m_ScrapeGain = 0f;
+                if (m_Scrape != null && m_Scrape.IsPlaying) m_Scrape.Stop(0.12f); // letting go fades the scrape out
+            }
+        }
+
+        // --- Synthesis -----------------------------------------------------------------------------------------
+
+        /// <summary>Light knock for the synth fallback of a box being engaged: short filtered noise tap.</summary>
+        static AudioClip SynthesizeContact()
+        {
+            const float seconds = 0.09f;
+            int count = Mathf.CeilToInt(seconds * 44100);
+            var data = new float[count];
+            var random = new System.Random(5511);
+            float low = 0f, peak = 0f;
+            float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * 900f / 44100);
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / 44100f;
+                low += alpha * ((float)(random.NextDouble() * 2.0 - 1.0) - low);
+                data[i] = low * Mathf.Exp(-t / 0.018f);
+                peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+            }
+            float normalize = peak > 0f ? 0.7f / peak : 1f;
+            for (int i = 0; i < count; i++) data[i] *= normalize;
+            var clip = AudioClip.Create("BoxContact", count, 1, 44100, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        /// <summary>Band-passed noise loop (no clip exists for the scrape; contract §2). 4 s, crossfaded tail.</summary>
+        static AudioClip SynthesizeScrape()
+        {
+            const int rate = 44100;
+            const float seconds = 4f;
+            const int crossfade = rate / 2;
+            int count = Mathf.CeilToInt(seconds * rate) + crossfade; // trimmed back to 4 s below
+            var data = new float[count];
+            var random = new System.Random(8821);
+            float band = 0f, low = 0f;
+            float lowAlpha = 1f - Mathf.Exp(-2f * Mathf.PI * 1400f / rate);
+            float highAlpha = 1f - Mathf.Exp(-2f * Mathf.PI * 300f / rate);
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)rate;
+                float white = (float)(random.NextDouble() * 2.0 - 1.0);
+                low += highAlpha * (white - low);            // high-pass-ish body
+                band += lowAlpha * (low - band);             // band-pass around ~300–1400 Hz
+                float grain = 0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * 0.5f * t + 0.9f); // loop-periodic grit
+                data[i] = band * grain * 3f;
+            }
+            data = SynthLoop.Trim(data, crossfade);
+            count = data.Length;
+            float peak = 0f;
+            for (int i = 0; i < count; i++) peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+            float normalize = peak > 0f ? 0.8f / peak : 1f;
+            for (int i = 0; i < count; i++) data[i] *= normalize;
+            var clip = AudioClip.Create("BoxScrape", count, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => s_Instance = null;
+    }
+}

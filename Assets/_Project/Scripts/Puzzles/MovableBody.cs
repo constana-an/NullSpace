@@ -42,15 +42,26 @@ namespace NullSpace.Puzzles
         public RoomShell Room { get; private set; }
         public bool IsGrounded { get; private set; }
         public bool InStasis { get; private set; }
+        /// <summary>SYS-06: the player's push is moving the body right now (audio feedback).</summary>
+        public bool IsBeingPushed { get; private set; }
+        /// <summary>SYS-06: the body's speed from the most recent pushed step (m/s).</summary>
+        public float PushSpeed { get; private set; }
+        /// <summary>SYS-06: the fall speed the body landed with last (m/s; 0 if it never fell).</summary>
+        public float LastLandingSpeed { get; private set; }
         /// <summary>The graph is only needed to find the containing room; the generator wires it.</summary>
         public RoomGraphManager Graph { get; set; }
 
         /// <summary>Raised on the step the body lands after being airborne.</summary>
         public event Action<MovableBody> Landed;
+        /// <summary>SYS-06: raised on the first step the player's push actually moves the body.</summary>
+        public event Action<MovableBody> PushStarted;
+        /// <summary>SYS-06: raised when a push stops moving the body (the player let go or the box jammed).</summary>
+        public event Action<MovableBody> PushStopped;
 
         BoxCollider m_Box;
         MovableBodyVisuals m_Visuals;
         float m_FallSpeed;
+        int m_PushedFrame = -1;
         Vector3 m_InitialPosition;
         Quaternion m_InitialRotation;
         readonly RaycastHit[] m_Hits = new RaycastHit[16];
@@ -146,6 +157,7 @@ namespace NullSpace.Puzzles
                 float distance = m_FallSpeed * dt;
                 if (CastBox(center, down, distance + SkinWidth, out RaycastHit hit))
                 {
+                    LastLandingSpeed = m_FallSpeed;
                     center += down * Mathf.Max(0f, hit.distance - SkinWidth);
                     m_FallSpeed = 0f;
                     IsGrounded = true;
@@ -158,6 +170,8 @@ namespace NullSpace.Puzzles
 
             transform.position = ClampToRoom(center);
             if (IsGrounded && !wasGrounded) Landed?.Invoke(this);
+            // SYS-06: the motor pushes before this body's Update each frame; a frame without a push ends the push.
+            if (IsBeingPushed && Time.frameCount > m_PushedFrame) EndPush();
         }
 
         /// <summary>
@@ -185,7 +199,23 @@ namespace NullSpace.Puzzles
             float moved = Vector3.Dot(target - from, axis);
             if (moved <= 1e-5f) return 0f;
             transform.position = target;
+            // autoSyncTransforms is off: without this the collider lags the transform until the next physics step.
+            Physics.SyncTransforms();
+            if (!IsBeingPushed)
+            {
+                IsBeingPushed = true;
+                PushStarted?.Invoke(this);
+            }
+            PushSpeed = moved / dt;
+            m_PushedFrame = Time.frameCount;
             return moved;
+        }
+
+        void EndPush()
+        {
+            IsBeingPushed = false;
+            PushSpeed = 0f;
+            PushStopped?.Invoke(this);
         }
 
         /// <summary>
@@ -215,6 +245,7 @@ namespace NullSpace.Puzzles
         {
             InStasis = true;
             m_FallSpeed = 0f;
+            if (IsBeingPushed) EndPush();
             Visuals.SetPhased(true);
         }
 
@@ -235,6 +266,7 @@ namespace NullSpace.Puzzles
             m_FallSpeed = 0f;
             IsGrounded = false;
             InStasis = false;
+            if (IsBeingPushed) EndPush();
             Visuals.SetPhased(false);
             UpdateRoom();
             Physics.SyncTransforms();

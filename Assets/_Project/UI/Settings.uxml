@@ -26,6 +26,21 @@
                 <ui:Label name="settings-bob-value" class="settings-value" text="100%" />
             </ui:VisualElement>
             <ui:VisualElement class="settings-row">
+                <ui:Label name="settings-master-volume-label" class="settings-label" text="MASTER VOLUME" />
+                <ui:Slider name="settings-master-volume" class="settings-slider" low-value="0" high-value="1" value="1" />
+                <ui:Label name="settings-master-volume-value" class="settings-value" text="100%" />
+            </ui:VisualElement>
+            <ui:VisualElement class="settings-row">
+                <ui:Label name="settings-music-volume-label" class="settings-label" text="MUSIC" />
+                <ui:Slider name="settings-music-volume" class="settings-slider" low-value="0" high-value="1" value="0.6" />
+                <ui:Label name="settings-music-volume-value" class="settings-value" text="60%" />
+            </ui:VisualElement>
+            <ui:VisualElement class="settings-row">
+                <ui:Label name="settings-effects-volume-label" class="settings-label" text="EFFECTS" />
+                <ui:Slider name="settings-effects-volume" class="settings-slider" low-value="0" high-value="1" value="1" />
+                <ui:Label name="settings-effects-volume-value" class="settings-value" text="100%" />
+            </ui:VisualElement>
+            <ui:VisualElement class="settings-row">
                 <ui:Label name="settings-comfort-label" class="settings-label" text="ROTATION" />
                 <ui:Button name="settings-comfort" class="menu-button settings-cycle" text="SMOOTH" />
             </ui:VisualElement>

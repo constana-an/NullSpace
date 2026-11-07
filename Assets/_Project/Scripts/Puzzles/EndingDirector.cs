@@ -29,8 +29,10 @@ namespace NullSpace.Puzzles
     ///    ease over <see cref="DetachSeconds"/> + <see cref="PullBackSeconds"/>, ~<see cref="PullBackDistance"/> m back
     ///    along the player's up at <see cref="Begin"/>, always looking at the player's point, rolling so world +Y ends
     ///    at the top of the screen (the building stands upright again);
-    ///  - the wind keeps blowing (own loop), every other audio source fades out (<see cref="OtherAudioVolume"/> is the
-    ///    hook a future music system reads);
+    ///  - the wind keeps blowing (own loop, an independent unregistered source at <see cref="WindLevel"/>): S8C made
+    ///    the ducking an <see cref="Audio.AudioBus"/> concern — the <see cref="Audio.AmbientDirector"/> presses the
+    ///    Music and Ambient buses to 0 within 2 s of Detaching, and this wind is not on those buses, so it is never
+    ///    ducked;
     ///  - the title (<c>EndingView</c>) shows NULL SPACE and the PuzzleDirector stats for ~<see cref="TitleSeconds"/>
     ///    or until Confirm; progress is marked as all levels completed; fade out and back to the main menu.
     /// Comfort "reduced motion": no camera move — fade to black, cut to the static far shot, title.
@@ -49,7 +51,6 @@ namespace NullSpace.Puzzles
         public const float ReducedFadeSeconds = 0.5f;
         /// <summary>Done: fade to black before the main menu loads.</summary>
         public const float ExitFadeSeconds = 0.6f;
-        const float OtherAudioFadeSeconds = 2f;
         const float WindLevel = 0.35f;
         const float WindFadeSeconds = 1.5f;
         const float MinFarClip = 2000f;
@@ -73,9 +74,7 @@ namespace NullSpace.Puzzles
         public float FadeAlpha { get; private set; }
         /// <summary>Seconds spent in the current state.</summary>
         public float StateSeconds { get; private set; }
-        /// <summary>Music hook: 1 → 0 as the ending starts; every non-wind source is scaled by it.</summary>
-        public float OtherAudioVolume { get; private set; } = 1f;
-        /// <summary>The ending's own wind loop, 0..1.</summary>
+        /// <summary>The ending's own wind loop, 0..1. Independent of the AudioBus ducks, so it never fades with them.</summary>
         public float WindVolume { get; private set; }
         /// <summary>The detached camera (the player's view camera) while the ending runs.</summary>
         public Camera EndingCamera { get; private set; }
@@ -99,11 +98,11 @@ namespace NullSpace.Puzzles
         Vector3 m_CameraStart;
         Quaternion m_RotationStart;
         Vector3 m_StartHint;
+        float m_StartFieldOfView;
+        float m_CraneFieldOfView = -1f;
         bool m_Confirmed;
         bool m_MenuRequested;
         AudioSource m_Wind;
-        readonly Dictionary<AudioSource, (float baseVolume, float written)> m_Others =
-            new Dictionary<AudioSource, (float, float)>();
         InputActionAsset m_Actions;
         readonly List<InputAction> m_ConfirmActions = new List<InputAction>();
         PlayerInputController m_Input;
@@ -118,6 +117,7 @@ namespace NullSpace.Puzzles
         {
             m_ConfirmActions.Clear();
             if (m_Actions != null) Destroy(m_Actions);
+            if (m_Wind != null && m_Wind.clip != null) Destroy(m_Wind.clip); // synthesised here, owned here
         }
 
         /// <summary>
@@ -151,12 +151,13 @@ namespace NullSpace.Puzzles
             PullDirection = player.Up;
             FocusPoint = player.FeetPosition;
             m_StartHint = player.transform.forward;
+            m_StartFieldOfView = camera.fieldOfView;
+            m_CraneFieldOfView = -1f;
             // The camera now belongs to the ending: no view bob, no pitch, no body yaw moves it any more.
             camera.transform.SetParent(null, worldPositionStays: true);
             camera.farClipPlane = Mathf.Max(camera.farClipPlane, MinFarClip);
 
             UsedReducedMotionPath = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
-            CaptureOtherAudio();
             StartWind();
             m_Input = player.GetComponent<PlayerInputController>();
             Debug.Log($"[EndingDirector] Begin reducedMotion={UsedReducedMotionPath} up={PullDirection} " +
@@ -223,45 +224,85 @@ namespace NullSpace.Puzzles
 
         void LateUpdate()
         {
-            if (!IsActive || EndingCamera == null || UsedReducedMotionPath) return;
-            if (State != EndingState.Detaching && State != EndingState.PullingBack) return;
-            PoseCamera(CameraTime / (DetachSeconds + PullBackSeconds));
+            if (!IsActive || EndingCamera == null) return;
+            if (!UsedReducedMotionPath && (State == EndingState.Detaching || State == EndingState.PullingBack))
+                PoseCamera(CameraTime / (DetachSeconds + PullBackSeconds));
+            // PlayerCamera re-applies the settings FOV every LateUpdate (it runs earlier); keep the crane's lens until
+            // the scene unloads. Nothing is saved: the settings FOV is untouched.
+            if (m_CraneFieldOfView > 0f) EndingCamera.fieldOfView = m_CraneFieldOfView;
         }
 
         /// <summary>
-        /// The crane shot at normalised time <paramref name="x"/> (0..1). One smoothstep for the distance, so the
-        /// 0.5 s detach is its gentle start and the pull ends at rest; the aim at the player's point blends in over the
-        /// first ~3 s and the roll to world-upright over the middle of the move.
+        /// The crane shot at normalised time <paramref name="x"/> (0..1): <see cref="CranePose"/> with this run's start.
         /// </summary>
         void PoseCamera(float x)
         {
-            x = Mathf.Clamp01(x);
-            float total = DetachSeconds + PullBackSeconds;
-            float t = x * total;
-            PullDistance = PullBackDistance * Smooth(x);
-            Vector3 position = m_CameraStart + PullDirection * PullDistance;
-            float aim = Smooth(Mathf.Clamp01(t / 3f));
-            float roll = Smooth(Mathf.Clamp01((t - 1.5f) / 6f));
-            Quaternion look = LookAtFocus(position, roll);
-            EndingCamera.transform.SetPositionAndRotation(position, Quaternion.Slerp(m_RotationStart, look, aim));
+            Pose pose = CranePose(m_CameraStart, m_RotationStart, FocusPoint, PullDirection, m_StartHint, x, out float pulled);
+            PullDistance = pulled;
+            m_CraneFieldOfView = CraneFieldOfView(m_StartFieldOfView, x);
+            EndingCamera.transform.SetPositionAndRotation(pose.position, pose.rotation);
+            EndingCamera.fieldOfView = m_CraneFieldOfView;
         }
 
-        /// <summary>Reduced motion: the final frame of the crane shot, at once.</summary>
+        /// <summary>Reduced motion: the final frame of the crane shot (same pose and lens), at once.</summary>
         void CutToFarShot()
         {
             if (EndingCamera == null) return;
-            PullDistance = PullBackDistance;
-            Vector3 position = m_CameraStart + PullDirection * PullBackDistance;
-            EndingCamera.transform.SetPositionAndRotation(position, LookAtFocus(position, 1f));
+            PoseCamera(1f);
         }
 
-        /// <summary>Looks from <paramref name="position"/> at the focus; screen-up turns from the player's heading to world +Y.</summary>
-        Quaternion LookAtFocus(Vector3 position, float roll)
+        // ------------------------------------------------------------------ crane composition (S10A, option A)
+        /// <summary>Final lens (vertical FOV, degrees): the 48 m building fills about a third of the frame at ~370 m.</summary>
+        public const float CraneFinalFieldOfView = 27f;
+        /// <summary>
+        /// Final camera offset beyond the <see cref="PullBackDistance"/> pull along Up: <see cref="CraneRise"/> m up
+        /// world +Y and <see cref="CraneSide"/> m to the side (Cross(world up, Up)), for a high three-quarter view
+        /// looking down into the building's notch. Only when Up is horizontal (an exterior wall); otherwise straight out.
+        /// </summary>
+        public const float CraneRise = 125f, CraneSide = 130f;
+        /// <summary>The look target sinks this far down world Y from the feet, to the middle of the building.</summary>
+        public const float CraneAimDrop = 20f;
+
+        /// <summary>
+        /// The crane pose at normalised time <paramref name="x"/> (0..1). One smoothstep moves the camera along a straight
+        /// line from <paramref name="cameraStart"/> to its final offset (PullBackDistance along
+        /// <paramref name="pullDirection"/> + rise + side), so the 0.5 s detach is its gentle start and the move ends at
+        /// rest; the aim turns from <paramref name="rotationStart"/> to the target over the first 3 s, and screen-up turns
+        /// from <paramref name="startHint"/> to world +Y over 1.5–7.5 s (no roll at the end). Pure: also used by the
+        /// art capture and tests. <paramref name="pullDistance"/> = distance travelled along the pull direction.
+        /// </summary>
+        public static Pose CranePose(Vector3 cameraStart, Quaternion rotationStart, Vector3 focus, Vector3 pullDirection,
+            Vector3 startHint, float x, out float pullDistance)
         {
-            Vector3 look = FocusPoint - position;
-            if (look.sqrMagnitude < 1e-6f) look = -PullDirection;
+            x = Mathf.Clamp01(x);
+            float t = x * (DetachSeconds + PullBackSeconds);
+            float s = Smooth(x);
+            Vector3 n = pullDirection.normalized;
+            Vector3 side = Vector3.zero, rise = Vector3.zero;
+            if (Mathf.Abs(Vector3.Dot(n, Vector3.up)) < 0.5f)
+            {
+                side = Vector3.Cross(Vector3.up, n).normalized * CraneSide;
+                rise = Vector3.up * CraneRise;
+            }
+            pullDistance = PullBackDistance * s;
+            Vector3 position = cameraStart + n * pullDistance + (side + rise) * s;
+            Vector3 target = focus + (rise.sqrMagnitude > 0f ? Vector3.down * (CraneAimDrop * s) : Vector3.zero);
+            float aim = Smooth(Mathf.Clamp01(t / 3f));
+            float roll = Smooth(Mathf.Clamp01((t - 1.5f) / 6f));
+            return new Pose(position, Quaternion.Slerp(rotationStart, LookAt(position, target, n, startHint, roll), aim));
+        }
+
+        /// <summary>The crane's vertical FOV at normalised time <paramref name="x"/>: eases with the move to <see cref="CraneFinalFieldOfView"/>.</summary>
+        public static float CraneFieldOfView(float startFieldOfView, float x) =>
+            Mathf.Lerp(startFieldOfView, CraneFinalFieldOfView, Smooth(Mathf.Clamp01(x)));
+
+        /// <summary>Looks from <paramref name="position"/> at <paramref name="target"/>; screen-up turns from the heading to world +Y.</summary>
+        static Quaternion LookAt(Vector3 position, Vector3 target, Vector3 pullDirection, Vector3 heading, float roll)
+        {
+            Vector3 look = target - position;
+            if (look.sqrMagnitude < 1e-6f) look = -pullDirection;
             look.Normalize();
-            Vector3 startHint = Vector3.ProjectOnPlane(m_StartHint, look);
+            Vector3 startHint = Vector3.ProjectOnPlane(heading, look);
             if (startHint.sqrMagnitude < 1e-6f) startHint = Vector3.ProjectOnPlane(Vector3.up, look);
             if (startHint.sqrMagnitude < 1e-6f) startHint = Vector3.ProjectOnPlane(Vector3.forward, look);
             Vector3 endHint = Vector3.ProjectOnPlane(Vector3.up, look);
@@ -334,13 +375,6 @@ namespace NullSpace.Puzzles
 
         // --- Audio ------------------------------------------------------------------------------------------------
 
-        void CaptureOtherAudio()
-        {
-            m_Others.Clear();
-            foreach (AudioSource source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
-                if (source != null) m_Others[source] = (source.volume, source.volume);
-        }
-
         void StartWind()
         {
             if (m_Wind != null) return;
@@ -355,27 +389,14 @@ namespace NullSpace.Puzzles
 
         void UpdateAudio(float dt)
         {
-            OtherAudioVolume = Mathf.MoveTowards(OtherAudioVolume, 0f, dt / OtherAudioFadeSeconds);
+            // S8C: everything else is ducked by the AmbientDirector through AudioBus.SetDuck (Music + Ambient buses
+            // to 0 within 2 s of Detaching); this wind is deliberately off those buses and keeps its own fade.
             float windTarget = State == EndingState.Done ? 0f : WindLevel;
             float windRate = State == EndingState.Done ? WindLevel / ExitFadeSeconds : WindLevel / WindFadeSeconds;
             WindVolume = Mathf.MoveTowards(WindVolume, windTarget, windRate * dt);
-            if (m_Wind != null) m_Wind.volume = WindVolume;
-
-            // Sources whose owners rewrite the volume every frame (e.g. FallFeedback) are re-based on the new value.
-            var keys = new List<AudioSource>(m_Others.Keys);
-            foreach (AudioSource source in keys)
-            {
-                if (source == null || source == m_Wind)
-                {
-                    m_Others.Remove(source);
-                    continue;
-                }
-                (float baseVolume, float written) = m_Others[source];
-                if (!Mathf.Approximately(source.volume, written)) baseVolume = source.volume;
-                float volume = baseVolume * OtherAudioVolume;
-                source.volume = volume;
-                m_Others[source] = (baseVolume, volume);
-            }
+            // Off the ducked Music/Ambient buses, but still under the player's volume settings: master × the Music
+            // setting (which governs ambience). WindVolume stays the 0..WindLevel fade level.
+            if (m_Wind != null) m_Wind.volume = WindVolume * GameSettings.MasterVolume * GameSettings.MusicVolume;
         }
 
         /// <summary>Placeholder wind: looped brown noise with slow gusts (same style as the other synth audio).</summary>

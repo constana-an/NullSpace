@@ -1,3 +1,4 @@
+using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
@@ -10,8 +11,10 @@ namespace NullSpace.Rooms
     /// <summary>
     /// SYS-26 fall feedback (Levels_v0.2 §5.9), one scene object in every level. Reads the player's speed along the
     /// gravity direction and drives:
-    ///  - a procedural wind loop (placeholder in the same style as the other synth audio): volume 0 below 4 m/s,
-    ///    rising linearly to 1 at the 20 m/s terminal speed, with the playback pitch rising alongside;
+    ///  - a procedural wind loop (S8C: the synthesised FallWind — no bank clip; its audible level is the signal below
+    ///    multiplied by AudioBus.Effective(Sfx), so the Effects setting applies; the source is not registered because
+    ///    its level changes every frame): volume 0 below 4 m/s, rising linearly to 1 at the 20 m/s terminal speed,
+    ///    with the playback pitch rising alongside;
     ///  - the HUD speed lines (<see cref="SpeedLinesView"/>): 0 below 8 m/s, linear to 1 at 20 m/s, and pinned to 0
     ///    while the comfort setting is "reduced motion" (the fade-based rotation comfort, reused as the motion
     ///    comfort switch per the S9B contract).
@@ -58,6 +61,11 @@ namespace NullSpace.Rooms
             m_Source.clip = SynthesizeWindLoop();
         }
 
+        void OnDestroy()
+        {
+            if (m_Source != null && m_Source.clip != null) Destroy(m_Source.clip); // synthesised here, owned here
+        }
+
         void Start()
         {
             if (player == null) player = FindAnyObjectByType<PlayerMotor>();
@@ -90,9 +98,14 @@ namespace NullSpace.Rooms
                 AudioEasePerSecond * Time.unscaledDeltaTime);
             if (m_Source != null)
             {
-                m_Source.volume = m_AudioLevel;
+                // Unregistered (per-frame level): the bus factor still applies, the source stays the single writer.
+                m_Source.volume = m_AudioLevel * AudioBus.Effective(AudioBusId.Sfx);
                 m_Source.pitch = WindPitch;
-                if (m_AudioLevel > 0.004f && !m_Source.isPlaying) m_Source.Play();
+                if (m_AudioLevel > 0.004f && !m_Source.isPlaying)
+                {
+                    m_Source.Play();
+                    SoundPlayer.LogPlay(SoundId.FallWind, "synth", AudioBusId.Sfx); // contract §9, Development only
+                }
                 else if (m_AudioLevel <= 0.004f && m_Source.isPlaying) m_Source.Stop();
             }
             if (m_SpeedLines != null) m_SpeedLines.Intensity = SpeedLineIntensity;
@@ -104,7 +117,8 @@ namespace NullSpace.Rooms
         /// </summary>
         static AudioClip SynthesizeWindLoop()
         {
-            int count = Mathf.CeilToInt(LoopSeconds * SampleRate);
+            const int crossfade = SampleRate / 2;
+            int count = Mathf.CeilToInt(LoopSeconds * SampleRate) + crossfade; // trimmed back to LoopSeconds below
             var data = new float[count];
             var random = new System.Random(9182);
             float brown = 0f, low = 0f;
@@ -124,14 +138,9 @@ namespace NullSpace.Rooms
                 data[i] = gust * low * 6f;
             }
 
-            // Crossfade the tail into the head so the loop point is inaudible.
-            const int crossfade = SampleRate / 2;
-            for (int i = 0; i < crossfade; i++)
-            {
-                float f = i / (float)crossfade;
-                data[i] = data[i] * f + data[count - crossfade + i] * (1f - f);
-            }
-            for (int i = count - crossfade; i < count; i++) data[i] = data[i - (count - crossfade)];
+            // Crossfade the overflow tail into the head and drop it, so the loop point is inaudible.
+            data = NullSpace.Audio.SynthLoop.Trim(data, crossfade);
+            count = data.Length;
 
             float peak = 0f;
             for (int i = 0; i < count; i++) peak = Mathf.Max(peak, Mathf.Abs(data[i]));
