@@ -243,16 +243,16 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **构建自动通关** `-autoplay`（`PrototypeAutoplay`）：在构建里按 §4.7 主解驱动游戏组件走完全程并 Reset，Player.log 写 `[Autoplay] PASS/FAIL`，退出码 0/1。
 - v0.1 试玩包与验收（已归档）：`Documentation/Archive/v0.1/Playtest/Playtest_Kit_v0.1.md`、`Documentation/Archive/v0.1/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（Issue 记在这里；仓库有 `origin`，但 Issue 不走远端）。
 
-## 当前状态（快照，2026-11-06；每次里程碑覆盖重写，不要往下追加流水账）
+## 当前状态（快照，2026-11-07；每次里程碑覆盖重写，不要往下追加流水账）
 
-- **阶段**：Vertical Slice v0.2。S0–S10B、S7A / S7C 已合入 main（HEAD `ffacd84`）；**S8C 音频与 S10A 外部美术 + UI 主题已实现并验证，等待提交**；S11 整合待开（`Documentation/Architecture/S11_Integration_Plan.md`）。
-- **关卡**：主菜单 → `Level_01_Entry` … `Level_06_Outside`（THE OUTSIDE，含结尾）；另有 `Prototype_01` 和 5 个沙盒。六关 + 原型都用 `Art_v2`。
-- **系统**：自研 PlayerMotor + 手感层、ROTATE（方案 B）、RoomGraph 替换语义 CONNECT、穿门 / 6 轴重力、扫描器 + 注视发现、箱子 / 托盘 / 压板 / 供电、自环递归穿越、06 外部段 + 吊臂结尾镜头、Reset、存档、设置（含音量）、中英双语、`[Playtest]` 日志、构建内 `-autoplay`。
-- **S8C 音频**（契约 `Architecture/S8C_Audio_Design.md`）：运行时 `AudioBus`（Ambient/Music/Sfx/Ui + Master/Music/Effects 设置，**不用 AudioMixer 资产**）、`SoundPlayer` 池、`SoundBank`（`Resources/SO_SoundBank.asset`，Kenney CC0 素材优先，缺失回退程序合成）、`AmbientDirector` 环境层（低频持续音 + 风，06 结尾停）、三段空间反馈。素材登记见 `ThirdPartyLicenses/README.md`。Development 构建日志 `[Audio] play <id> clip=<name|synth> bus=<bus>`。
-- **S10A 外部美术**（契约 `Architecture/S10A_ExteriorArt_Design.md`，§9 为变更记录）：48 m 带凹口建筑（LOD0 6460 / LOD1 190 三角）、32 漂浮立方体、10 云片；结尾"吊臂镜头"（`EndingDirector.CranePose`，终点 FOV 27°、俯视、用户接受天空基本不入画）；扫描器 / 菜单主题（`ThemeScanner.uss`、`ThemeMenu.uss`；UXML 挂载的样式表优先于 `.tss` 主题，所以 `HUD.uss` 的 `.menu-button` 颜色已删）。
-- **验证状态**（2026-11-06，共享工作区合并后的树）：EditMode **481/481**、PlayMode **159/159**（新写的 XML）；macOS 构建 0 错误；构建内 `-autoplay` 七关 PASS（143.5 s，无异常）；场景指纹：01–05 / 原型 / 沙盒逐字节不变，06 只多外观行、0 条 Collision。06 在 1080p 平均 ≥ 250 fps（结尾偶发长帧未复现，S11 在空闲机器上复测）。
-- **近期根因**：`Trap1` 间歇失败 = `MovableBody.TryPush` 改 transform 后碰撞体滞后一个物理步（项目 `autoSyncTransforms` 关闭），已加 `Physics.SyncTransforms()`（Issue #32）；音频启动崩溃 = `AmbientDirector` 在 Awake 里经单例 getter 递归创建对象。**在 `RuntimeInitializeOnLoadMethod` / Awake 里不要经 `Instance` getter 创建对象。**
-- **已知问题**：`Documentation/Issues.md`。重点：#23 旋转起始单帧卡顿、#27 偶发长帧、#29 贴托盘框卡住、#30 / #31 测试时机（同帧判定断言）、#26 01–03 窗景；待体验取舍：#11 Reset 无确认、#17 关间统计画面、#28 06 箱子站位；#25 真机鼠标灵敏度；#9 Windows 实测（S12）。
-- **团队分工**：lead 写契约与验收；kimi 写实现（额度用完时由 Claude subagent 接手）；codex 写测试（跑不了 Unity，由 lead 用 `Tools/verify.sh` 跑）；Claude subagent 做难题。单工作区 + `verify.sh` 锁，**不用 git worktree**，各线文件归属不重叠。
-- **下一步**：提交 S8C / S10A（用户确认后）→ S11 整合：每关"情绪档"（外观 + 音频共用一张表）、Issue 复查、性能取证、全流程验收 → S12 外部试玩 + Windows。
+- **阶段**：Vertical Slice v0.2 之后的"章节化"。HEAD 已包含 S8C 音频、S10A 外部美术、S11 情绪档与稳定性、章节系统 v1、第 2 章机制（箱子穿门）、`Paper_v1` 切片。**用户已试玩新构建（含 06 通关与结尾，存档 `chaptersCompleted: ["ch1"]`），反馈"没问题"。**
+- **内容现状**：第 1 章（教程章）= 现有 6 关；第 2、3 章在 `Resources/Chapters.json` 里是空章（COMING SOON）。沙盒：`Sandbox_ObjectDoors_01`（第 2 章机制）、`Sandbox_Paper_01`（折纸风格切片，正在提升精致度）。
+- **用户的规划（权威，详见记忆与下列文档）**：每章 6–12 关，首发至少 3 章；第 1、2 章共用 Art_v2，第 3 章换风格（**折纸 D2**，不是换色，必须是新的建筑语言；`ArtBible/Chapter3_Paper_Direction.md`），之后每个大章换风格；**02 与 03 之间不加过渡关**；每章 = 教学关 → 2–3 条并行"翼"（每翼 2–3 个挑战关）→ 终章，**完成任意 2 条翼解锁终章**（`Architecture/ChallengeLevels_Plan.md`，§9 是章节系统 v2 草案）；第 1 章也加入门挑战翼，06 改作第 1 章终章；第 2 章不做可选目标。
+- **章节机制**：第 2 章 = 箱子穿门 + 有类型 / 尺寸的门（`Architecture/Ch2_ObjectTraversal_Design.md`，每关 `objectTraversal` 开关默认关，第 1 章永远关）；第 3 章 = FOLD 接缝 + 双轴旋转，折面行走只做时间盒试验（`Architecture/Ch3_Mechanics_Design.md`，草案待用户确认）。
+- **关卡设计工具**：`Tools/LevelSolver/`（纯连接 + 单向门的求解器原型；发现纯连接谜题很浅，单向门才让规划有代价）；第 1 章翼设计 `GDD/Chapter1_Wings_v0.1.md`（先导翼 B）。
+- **验证状态**（2026-11-07，HEAD 合并树，两次独立运行）：EditMode **2683/2683**、PlayMode **192/192**（约 23 分钟）；Release 构建 0 错误；构建内全序列 `-autoplay` 七关 PASS（144.5 s，1080p vSync 开平均 59.5 fps、1% low 31.5）；沙盒 `-autoplay` PASS。现有场景指纹：01 / 主菜单 / 原型 / 旧沙盒逐字节不变，02–06 只有外观行变化、0 条 Collision。
+- **系统**（新增部分）：运行时 `AudioBus` + `SoundPlayer` + `SoundBank`（Kenney CC0，缺失回退合成）、`AmbientDirector` 环境层按关卡情绪档；`Chapters` / `LevelStyleResolver`（章节风格优先）/ 章节标题卡 / 章末画面；`ObjectTraversal`（含自动推开出口盒里的箱子）；PC 档 vSync = 1。
+- **工作方式**：lead 写契约与验收；kimi 写实现（额度用完时 Claude subagent 接手）；codex 写测试（跑不了 Unity，也不能看图；有 `image_gen` 可出概念图，单次 2–5 分钟，用长超时）；Claude subagent 做美术与难题。**单工作区 + `Tools/verify.sh` 锁，不用 git worktree；多文件改动先写被依赖的数据 / 类型再写使用它的代码，持锁空闲时不要让工程处于编译不过的状态；关卡 JSON 落地前先隔离校验。**
+- **已知问题**：`Documentation/Issues.md`。开放：#9 Windows 实测（S12）、#22、#25 真机鼠标灵敏度、#28 06 箱子站位（用户 S11 试玩没提出问题，可降级）、#33 Level 05 偶发（两次全量均通过，观察）；已接受并带数字：旋转时偶发 23–35 ms 物理帧、首次着色器编译、关卡加载 120–200 ms。#26 按设计接受（第一次看到外面留给 06）。
+- **下一步**：① `Paper_v1` 精致度提升（M1 光与材质 → M2 浮雕 → M3 外景 → M4 膜透视，每个里程碑给用户看图）；② 第 1 章 B 翼挑战关落地（骨架已由求解器验证）与章节系统 v2（翼 / 解锁）；③ 第 3 章机制（FOLD + 双轴）契约冻结与实现；④ 关卡内检查点与扫描器规模；⑤ 外部试玩时请带 `Player.log`（上一轮 10 人均分约 7/10，主要反馈：画面单调、内容太短）。
 - **工程位置**：只在 `~/Dev/NullSpace` 工作；旧 iCloud 副本已废弃（Issue #14）。
