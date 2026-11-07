@@ -30,3 +30,35 @@ FOLD、实时 Portal、新关卡、新机制、新素材来源（音频只用已
 
 ## 5. 需要用户参与
 S11 末的整体观感试玩；#25 真机鼠标灵敏度。
+
+## 6. 每关情绪档（冻结契约，lead，2026-11-06）
+
+**目的**：C.10"避免每个房间同一构图"。同一关卡的外观与环境声用一个 `levelId` 对应；**视觉列归美术线，音频列归音频线，两张表分文件，互不改对方文件**。只影响外观 / 声音，不碰关卡 JSON、碰撞和玩法。
+
+### 6.1 数据文件
+| 文件 | 归属 | 读取者 |
+|---|---|---|
+| `Assets/_Project/Data/Styles/LevelMoods.json`（视觉） | 美术线 | `ArtLevelStyle` / `ArtVista`（生成时，Editor） |
+| `Assets/_Project/Resources/LevelAudioMoods.json`（音频，入 Resources） | 音频线 | `AmbientDirector`（运行时，按 `LevelInfo.LevelId`） |
+缺省：JSON 里没有的关卡 / 字段 = 现有行为（基线）。`Prototype_01` 与沙盒不写，保持不变。
+
+### 6.2 视觉列（`LevelMoods.json`：`{"levels":[{"levelId":..., 字段...}]}`，字段都可省略 = 用 `SO_LevelStyle_Art_v2` 的值）
+`sunElevation`、`sunAzimuthFromEast`、`sunIntensity`、`warmMid`、`warmHigh`、`roomLampIntensity`、`skylightIntensity`、`vistaDensity`（ArtVista 块数倍率，0.3–1.2）、`skylightScale`（天窗面积倍率，0.8–1.5，仅装饰孔洞 / 玻璃，不得改碰撞）、`outlineWidth`、`ambientUp`。只允许这些键（未知键 = 生成器报错）。
+
+### 6.3 音频列（`LevelAudioMoods.json`：`{"levels":[{"levelId":..., 字段...}]}`）
+`droneGain`（0..1，相对默认 0.5）、`droneHz`（基频 40–70）、`windGain`（0..1，相对 0.22）、`windCutoffHz`（400–2400）、`fadeInSeconds`（≥ 1）。仍遵守 S8C：无旋律、无节奏、循环精确 8 s 无缝、06 结尾仍停音乐层。切关 / 重开同一关不得重复叠加环境层（S8C 已有测试）。
+
+### 6.4 情绪意图（起点值，可调，但要保持这个排序感）
+| 关 | 感觉 | 视觉 | 音频 |
+|---|---|---|---|
+| 01 Entry | 清晨、安静 | 基线（sun 47° / 38°） | 基线 |
+| 02 Rotation | 更中性、更亮 | sun 高 55° / 方位 20°，vista 1.0 | 基线略亮（windCutoff ↑） |
+| 03 Connection | 午后长影 | sun 低 35° / 方位 60°，暖色 ↑ | drone 略低沉 |
+| 04 Gravity | 冷、暗、失重 | sunIntensity ↓（≈ 3.5）、暖 ↓、房灯 ↑、vistaDensity 0.7 | droneHz ≈ 45、droneGain ↑ |
+| 05 Recursion | 对比强、压抑 | sun 低 25° / 方位 90°、vistaDensity 0.6、outline 略粗 | droneHz ≈ 42、windGain ↑（下落感） |
+| 06 Outside | 全程高点：暖、开阔 | sunIntensity ↑（≈ 6）、暖 ↑、vistaDensity 1.0–1.2 | windGain ↑、drone 渐弱（结尾停） |
+
+### 6.5 验收
+- **美术**：`LevelMoods.json` 经 EditMode 校验（未知键 / 越界报错）；每关主房间第一眼关键帧截图（至少 01–06 各一张主房间，固定机位，放 `Documentation/ArtBible/img/s11/`），**两两平均亮度与主色相差有可测的阈值**（脚本给数；不得为区分而破坏 S2 明暗跨度、S3 色板、S4 轮廓）；每关 S2–S4 重跑，06 的 S2–S4 含结尾终点帧。`LevelSceneFingerprint` 对 01–06 只允许外观行变化，**0 条 Collision 变化**；Prototype / 沙盒逐字节不变。
+- **音频**：`LevelAudioMoods.json` EditMode 校验（范围）；PlayMode：进入各关 `AmbientDirector` 取到该关参数（`CurrentMoodLevelId` / 参数可读，接口自定，写进汇报）；`Drone`/`Wind` 循环仍精确 8 s；切关不叠加。
+- **Issue #26**：01–03 各至少一个房间的窗能看到街景 / 天空——在外观层 / 窗外远景范围内解决，若需要改关卡 JSON（窗的位置 / 朝向）先回报 lead，不得擅自改。
