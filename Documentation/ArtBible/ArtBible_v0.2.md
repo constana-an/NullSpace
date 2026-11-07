@@ -471,3 +471,120 @@ Signal Red 的用途从"可重组门框、轴心圆盘"扩到**供电电路**：
 | ![](img/s7a/S7A_11_exterior_wide.jpg) 外部全景（立面、小路、门房、H / V） | ![](img/s7a/S7A_12_rotated_wall_door_P02.jpg) 侧躺墙门 P_02 的门框修正（05） |
 
 自评（对照 §8 / §10.7 的 S3、S5 要点）：画面仍只有五色 + Navy-violet；新部件都有 Navy 描边轮廓；Signal Red 只出现在可交互门框、轴心圆盘和电缆 / 指向红门的牌上；EXIT 仍是唯一的 Peach→Ivory 发光平台（小路是纯 Peach、板是半平涂 Peach，都不发 EXIT 那种白光）；Fixed 门与托盘不再撞色（托盘只有 3.5 cm Navy 细边）。S2 指标没有为这些机位重算（它们不是 §10.5 的固定机位）。
+
+## 12. S10A：外部建筑、结尾关键帧与 UI 主题（2026-11-06）
+
+契约：`Documentation/Architecture/S10A_ExteriorArt_Design.md`。全部在外观层，无碰撞体、无阴影投射，只在有外部单元（`type: "Exterior"`）的关卡（目前只有 06）生成。
+
+### 12.1 文件
+
+| 文件 | 内容 |
+|---|---|
+| `Scripts/Editor/ArtExteriorBuilding.cs`（新） | `ExteriorVista` 根：`ExteriorBuilding`（2 级 LODGroup）、`FloatingCubes`、`CloudSlabs`；`TrimGatehouses`（门房檐口）；`TryPlan`（建筑位置，供远景避让） |
+| `Scripts/Editor/ArtVista.cs` | `LevelBounds` 包含建筑立方体；`EndingAvenue`（结尾镜头通道免建街区）；`GroundHeight`（06 的地面降到建筑底） |
+| `Scripts/Editor/ArtLevelStyle.cs` | 装饰阶段调用上面两者；云材质 `MAT_Art_Cloud_Ivory` / `MAT_Art_Cloud_Salmon`（平涂，色板内） |
+| `Scripts/Editor/ArtCapture.cs` | `-captureSet ending`：K1–K3 + 窗景 2 张；`EndingPose` 按 `EndingDirector` 的公开常量和公式复算机位；每张记录 LOD 级别与画面开销 |
+| `UI/ThemeScanner.uss`、`UI/ThemeMenu.uss`（新）、`UI/NullSpaceRuntimeTheme.tss` | 扫描器与菜单主题（见 12.6，有一处需要 C 线配合） |
+
+### 12.2 建筑：带凹口的 48 m 立方体
+
+- 立方体 x −34..14、y −25.75..22.25、z −8..40（48 m）。凹口 x 1.75..14、y −9..22.25、z 4.5..36，向 +X 与 +Y 开口：凹口后墙就是立面平面（立面板贴在它上面，板本身不动），门房立在后墙上，立面上沿之外是天空。
+- 室内房间 H、V 在立方体内部；Z（x −44..−36）在立方体 −X 面外 1.75 m，所有外部机位都被立方体挡住。面是单面（Cull Back），所以从房间里看出去立方体不可见，窗景照旧（见 12.4 的两张窗景）。
+- 无 z-fighting：凹口后墙（x = 1.75，法线 +X）与立面板背面（法线 −X）共面但方向相反；离房间外壳最近 0.25 m（凹口南墙 z = 4.5 对 H/V 北墙外表面 z ≤ 4.25）；立方体底面与 06 的远景地面同高，同样靠法线相反 + 背面剔除。
+- 立面模块与立面板一致：4 m 层高（世界 y ≡ 0 mod 4 处 Navy 层带）、1.4 × 2.2 m 窗、3 m 开间；顶部 Navy 檐口；凹口两侧墙用竖向分缝代替窗。门房加 Navy 顶盖与檐带（`Gatehouse_<socket>/GatehouseTrim`），前沿只伸出 6 cm，不碰门框（门框外沿到 4.35，檐带从 4.43 起）和膜。
+
+| | 三角形 | 内容 |
+|---|---|---|
+| LOD0 `ExteriorBuilding_LOD0` | **6 460**（预算 20 000） | 形体 + 层带（凸出 18 cm）+ 檐口 + 窗（玻璃 + 框）+ 凹口墙分缝；3 个子网格（Exterior / Navy / 窗） |
+| LOD1 `ExteriorBuilding_LOD1` | **190**（预算 2 000） | 形体 + 凹口 + 贴面层带色 |
+
+LOD 常量：`Lod0Transition = 0.40`、`Lod1Cull = 0.01`、`fadeMode = None`、`LODGroup.size` = 48.7 m（含凸出的层带）。
+
+**为什么是 0.40 不是 0.20**（lead 2026-11-06 裁定）：PC 画质档 `lodBias = 2`，Unity 用"相对高度 × lodBias"比较阈值。K3 机位（离 LOD 参考点 314 m）相对高度 0.1009：FOV 75 时 × 2 = 0.202，FOV 60（设置下限）时 0.277，都高于 0.20，会停在 LOD0。0.40 时三种 FOV 都落在 LOD1；在立面上（K1）是 3.40，V 的北窗是 2.39，都是 LOD0。（这是原 300 m 正后方机位的推导；改成 12.4 的新构图后，终点镜头 27° 让建筑占屏 39 %，实际选 LOD0（0.55），lead 认可。LOD1 只在更远、更广角的情况下出现。）
+
+### 12.3 漂浮立方体、云片与远景避让
+
+- `FloatingCube_00..31`（32 个，1–6 m，偏大，保证 300 m 外看得见）：在建筑中心外 40–200 m 的上半球，高于建筑顶 10 m，且要么完全在远景的避让范围内，要么高于 112 m（最高街区之上）。一个共享网格 + 远景三档材质（近 / 中 / 远），没有逐个材质实例。
+- `CloudSlab_00..09`（10 片，24–70 × 0.5–0.9 × 10–26 m）：顶面 Ivory、侧 / 底 Salmon→Ivory，平涂不受光。一半在建筑背后（立面平面之后）上空 44–70 m，从结尾镜头看在立方体上方，站在立面上的玩家看不到它们；另一半在 120–182 m 高的外圈。
+- `ArtVista`：避让范围包含建筑立方体；另有"结尾通道"`EndingAvenue`：沿结尾视线、从立方体背后 150 m 到终点相机外 40 m 不放街区（半宽 60 → 150 m，见 12.4）。没有它，后拉镜头会从街区中间穿过去，K3 只能看到一栋楼的墙。其他关卡没有外部单元，`LevelBounds` / 地面高度 / 随机序列都不变（指纹逐字节一致，见 12.5）。
+
+### 12.4 结尾关键帧与镜头构图（`ArtCapture -captureSet ending`，1920 × 1080）
+
+**镜头（用户选方案 A，2026-11-06；只改了 `EndingDirector` 的镜头部分）**：原来终点机位沿 Up 正后方 300 m、与立方体顶面同高，建筑只占约 115 px，凹口看起来像"嵌进去的一块立面"。现在：
+- 终点 = 起点 + Up·300 m（`PullDistance` 的定义和 300 m 都没变）+ 世界 +Y 抬高 `CraneRise` 125 m + 侧移 `CraneSide` 130 m（Cross(世界上, Up)，06 里是 −Z）。从高处、斜 3/4 角度俯视约 22°，凹口是立方体角上切掉的一块，能看到顶面、凹口两侧墙、后墙上的立面和门房。
+- 看向脚底下方 `CraneAimDrop` 20 m（建筑中部）。镜头从 75° 收到 `CraneFinalFieldOfView` 27°。位置、视野、瞄准点都用同一条 smoothstep 一起缓动，没有跳变；相机沿直线运动。
+- 横滚仍在 1.5–7.5 s 转到无横滚（相机 right·Y = 0）。因为有俯角，终点相机 up·Y = 0.915（原来 ≈ 1）。
+- 减少运动档直接切到同一个终点位姿和同一个视野。视野只改相机，不改设置；`PlayerCamera` 每帧会写回设置 FOV，所以 `EndingDirector.LateUpdate`（顺序 200）在结尾期间一直保持镜头 FOV。
+- 公式只有一份：`EndingDirector.CranePose(...)` / `CraneFieldOfView(...)`（public static，纯函数），`ArtCapture.EndingPose` / `EndingFieldOfView` 直接调用它们，所以截图、测试和游戏不会分叉。
+- 远景通道 `ArtVista.EndingAvenue` 改为沿实际视线的条带：从立方体后 150 m 起，经过立方体中心，到终点相机外 40 m；半宽在建筑处 60 m，到相机处放宽到 150 m，画框边上不贴着巨楼。
+
+焦点取 -autoplay 实测 `focus=(2.01, 19.95, 18.02)`，Up = +X，朝向 +Y。
+
+| 帧 | 时刻 | FOV | 建筑在 1080p 中的包围框 | 建筑 LOD |
+|---|---|---|---|---|
+| K1 | 门房前顺小路向上看（玩家视角） | 75° | 充满画面 | LOD0（3.40） |
+| K0 | t = 1.5 s，转向途中 | 71° | 充满画面 | LOD0 |
+| K2 | 沿 Up 拉出 100 m（x = 0.387） | 59° | 471 × 515 px（48 %） | LOD0 |
+| K2b | 拉出 200 m（中后段） | 43° | 353 × 382 px（35 %） | LOD0 |
+| K3 | 终点（300 m + 抬高 + 侧移，距焦点 351.5 m） | 27° | **393 × 422 px（39 %）** | LOD0（0.55；建筑占屏 1/3，显示 6 460 三角的 LOD0，lead 认可） |
+
+（包围框 = 立方体 8 个角的投影外接框。）`LogFrameCost` 视锥统计：K3 183 个 renderer、264 个子网格、29 种材质、27 194 个三角形（原机位 214 / 300 / 29 / 22 460；三角形变多是因为建筑现在显示 LOD0）。
+
+| | |
+|---|---|
+| ![](img/s10a/S10A_K1_gatehouse_path.jpg) K1 门房前看小路与天空 | ![](img/s10a/S10A_K0_pullback_aim.jpg) K0 转向途中 |
+| ![](img/s10a/S10A_K2_pullback_100m.jpg) K2 拉出 100 m | ![](img/s10a/S10A_K2b_pullback_200m.jpg) K2b 拉出 200 m |
+| ![](img/s10a/S10A_K3_end_300m.jpg) K3 终点：带凹口的立方体 + 云片 + 漂浮立方体 | ![](img/s10a/S10A_V_north_window.jpg) V 北窗：凹口、立面、O_01（红框），天窗里是天空 |
+| ![](img/s10a/S10A_H_east_window.jpg) H 东窗看 V | |
+
+### 12.5 不变量
+
+`LevelSceneFingerprint`（隔离副本：HEAD vs HEAD + S10A）：
+- Level_01..05、Prototype_01、MainMenu、全部 5 个 Sandbox：**逐字节一致**。
+- Level_06_Outside：+49 行，全部在 `ExteriorVista/**` 和 `Room_O/Geometry/Gatehouse_Socket_O_01/GatehouseTrim`；`Collision/` 行 0 变化；`ExteriorVista` 下没有 Collider。
+
+### 12.6 UI 主题（扫描器、菜单）
+
+- `ThemeScanner.uss`：Navy 面板 + Ivory 文字；Peach = 正常状态（分区标题、备注、连接列）；Signal Red = 可重配类型、选中行、`OFFLINE`（Ivory 字 Signal Red 底）、`BLOCKED`；离线行 id / 类别 / 连接变暗。新 class（`scanner-cell--offline` / `scanner-cell--blocked` / `scanner-row--offline`）由 lead 在 `ScannerView` 里加上。
+- `ThemeMenu.uss`：按钮是 Navy 底、Ivory 细框、Ivory 字；悬停反相为 Ivory 底 Navy 字；键盘 / 手柄焦点是 Signal Red 框；按下是 Signal Red 底。完成画面左边条 Signal Red，统计 Peach。
+- **UI Toolkit 优先级（以后做主题先看这条）**：UXML 上挂的样式表（`HUD.uss`、`LevelFlow.uss`）对它们设置过的属性总是压过面板主题（`.tss`），和选择器权重无关。用 `resolvedStyle` 探针确认过：主题能改按钮的 `border-color`，改不了 `background-color` / `color`。所以 S6A `Theme.uss` 里的按钮配色其实从来没生效过。
+- **`HUD.uss` 例外（lead 2026-11-06 批准）**：美术线从 `HUD.uss` 删掉了 6 条声明：`.menu-button` 的 `background-color` / `color` / `border-width: 0`、`:hover` 的 `background-color`、`:active` 的 `background-color` / `color`。除此之外 `HUD.uss` / `LevelFlow.uss` 都没动。按钮配色从此只在 `ThemeMenu.uss` 里。布局唯一的变化是按钮多了 1 px 边框（每个按钮高 +2 px）。
+
+| 改动前（只有主题，`HUD.uss` 未改） | 改动后（当前） |
+|---|---|
+| ![](img/s10a/S10A_UI_MainMenu.jpg) | ![](img/s10a/S10A_UI_MainMenu_preview.jpg) |
+| ![](img/s10a/S10A_UI_PauseMenu.jpg) | ![](img/s10a/S10A_UI_PauseMenu_preview.jpg) |
+| ![](img/s10a/S10A_UI_Scanner_Offline.jpg)（OFFLINE 标记已生效） | ![](img/s10a/S10A_UI_Scanner_Offline_preview.jpg) |
+| ![](img/s10a/S10A_UI_Complete.jpg) | ![](img/s10a/S10A_UI_Complete_preview.jpg) |
+
+UI 截图在 Editor Play 模式下用 `capture game_view` 拍（扫描器在 `Sandbox_Objects_01` 的 Room_R，R_02 未供电；完成画面在 Prototype_01）。
+
+### 12.7 性能
+
+构建内 `-autoplay -level Level_06_Outside`，1920 × 1080 窗口，vSync 关，M3（本机），`FrameTimeProbe`。构建来自隔离副本（HEAD + S10A），因为共享工作区当时有 C 线音频的崩溃（见 12.8）。`Outside` = 结尾相机脱离玩家之后，`Room_O` = 在立面上。
+
+| 运行 | `Room_O` 平均 / 1% low / 最长帧 | `Outside`（结尾拉远）平均 / 1% low / 最长帧 | 全关最长帧 |
+|---|---|---|---|
+| 1 | 336 fps / 60 fps / 178.6 ms | 399 fps / 35 fps / 1166 ms | 1172 ms |
+| 2 | 360 / 200 / 16.5 ms | 286 / 110 / 13.3 ms | 1171 ms（Room_H，开局 4 s） |
+| 3 | 351 / 189 / 16.9 ms | 403 / 180 / 25.3 ms | 64.8 ms（ROTATE 起始，已知 Issue #23） |
+
+- 外部和结尾段在第 2、3 次全程 ≥ 40 fps（最长帧 ≤ 25 ms），平均 285–400 fps，1% low ≥ 110 fps。
+- 第 1 次里 `Outside` 那个 1166 ms 发生在 t = 54.3 s，也就是结尾结束、切回主菜单场景的一帧。`Room_O` 178 ms 只出现一次，第 2、3 次没有复现。
+- 约 1.17 s 的单帧卡顿在三次里随机出现在不同房间（H / Z / 主菜单切换）。S10A 之前的构建也有（`Logs/autoplay-lead.log`，HEAD 时期：Room_A 1170 ms、Room_T 1171 ms），出现在 01–05 这些场景逐字节未变的关卡里，所以不是本 Sprint 的内容造成的。原因未查（疑似系统级卡顿或 GC），留给 S11 性能检查。
+- **新结尾镜头（12.4，27° 收镜头，建筑显示 LOD0）**，同样条件：
+  - 运行 1，机器空闲：`Outside` 平均 512 fps、1% low 328 fps、最长帧 7.1 ms；`Room_O` 363 / 214 fps / 15.6 ms。PASS。
+  - 运行 2、3：同时有 whisper-cli 转写（约 370 % CPU）和另一个 NullSpace 进程在跑，load average 13 → 25，全程帧数只有运行 1 的约 1/3。结尾最后 1–3 s（标题 → 回主菜单）出现 27–268 ms 卡顿，`Outside` 平均 105–210 fps。两次都 PASS。这两次不作为性能结论，S11 在空闲机器上复测。
+- 七关整套 `-autoplay`（同一构建）：`[Autoplay] PASS all 7 level run(s)`，06 用时 56.3 s，`EndingDirector Begin … focus=(2.01, 19.95, 18.03)`。
+
+### 12.8 实话：已知限制
+
+- K3 是俯视地面的构图，画面上方只剩一条天空；漂浮立方体和云片在建筑后上方。想要更多天空就得降低俯角，凹口就又看不清了，所以取了凹口。
+- 立方体是空心的单面壳：从房间里看出去它不存在（窗外仍是远景街区和天空），和结尾"整栋楼是个立方体"在逻辑上不一致；要做实心内景需要给每个窗做"窗外是楼"的处理，超出本 Sprint。
+- V 北窗正前方被凹口墙和立面填满，窗里看不到天空；天空在 V 的天窗里（Levels_v0.2 §6.6 第 5 步只要求看到 O_01，已满足）。
+- 漂浮立方体在 300 m 外只有 5–15 px，读起来是"空中的小点"，近处几个比较清楚。
+- 云片是硬边薄板，从立面上（重力 −X）看是竖着的板；已经全部挪到立面平面之后或很高的外圈，K1 里看不到。
+- 凹口侧墙的层带从玩家（Up = +X）的视角看是一排竖向壁柱，属于有意为之，但在 K1 右侧比较重。
+- 06 的远景地面降到 −25.75（为了让立方体落地），H / V 窗外的街区底部比其他关卡更深；结尾通道里没有街区，从 H / V 往 ±X 看远景稀了一些。
+- 真实 SetPass 没测（见 12.4）。帧率只在本机（M3）测过；构建是隔离副本的构建，共享工作区的构建在本 Sprint 收尾时因 C 线音频代码栈溢出崩溃（FMOD `createSound`），等 C 线修复后由 lead 复跑。
+- 偶发约 1.17 s 的单帧卡顿是 S10A 之前就有的（见 12.7），没有解决。

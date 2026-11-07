@@ -17,7 +17,7 @@ v0.2 已拍板（2026-11-04，见 `GDD_v1.1_amendments.md` §8、`Documentation/
 | 引擎 | Unity **6000.3.28f1**（6.3 LTS），`/Applications/Unity/Hub/Editor/6000.3.28f1` |
 | 渲染 | URP（`Assets/Settings/PC_RPAsset.asset`） |
 | 着色器 | **手写 HLSL + URP Renderer Feature（Render Graph API）**，**不用 Shader Graph**（覆盖 GDD 7.1） |
-| 输入 | 新版 Input System（Active Input Handling = Input System only）；动作表 `Assets/Settings/NullSpaceControls.inputactions`（也是 project-wide actions），按 GDD 6.1 绑定。暂无手柄绑定（GDD 附录 B 待定） |
+| 输入 | 新版 Input System（Active Input Handling = Input System only）；动作表 `Assets/Settings/NullSpaceControls.inputactions`（也是 project-wide actions），按 GDD 6.1 绑定。已含手柄绑定（见下文试玩按键；手柄不是发布要求，GDD v1.1 B7） |
 | 角色控制器 | **自研 Kinematic Motor**，不用 KCC 或其他第三方控制器（见 `Documentation/Architecture/ADR-001-Character-Controller.md`） |
 | UI | **UI Toolkit**（UXML/USS），**不用 uGUI**（ugui 包仅作为其他包的传递依赖存在，不要在项目代码中使用） |
 | 脚本后端 | **Mono**；暂不用 IL2CPP |
@@ -25,7 +25,7 @@ v0.2 已拍板（2026-11-04，见 `GDD_v1.1_amendments.md` §8、`Documentation/
 | 关卡 | **数据驱动**：房间、Socket、连接写在 JSON（`Assets/_Project/Data/Levels/`）或 ScriptableObject，由编辑器脚本生成场景；**不手改 .unity / .prefab** |
 | 平台 | macOS 优先（Universal：Intel + Apple Silicon）；Windows 构建模块已装，需在 Windows 机器实测 |
 | 版本控制 | Git + Git LFS（规则见 `.gitattributes`） |
-| UI 语言 | Vertical Slice 起**中英双语**（Unity Localization + CJK 字体，设置里切换） |
+| UI 语言 | Vertical Slice 起**中英双语**（自有 `UiText` + `Resources/UiStrings.json` 字符串表（不用 Unity Localization）+ CJK 字体子集，设置里切换） |
 | 声音素材 | **CC0** 素材库为主（来源、作者、许可记录到 `Documentation/ThirdPartyLicenses/`；**下载前先列清单请用户确认**），程序合成作为缺省回退 |
 
 ## 目录约定（GDD 8.1 + 补充）
@@ -214,15 +214,15 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 
 ## 关卡流程、能力开关、试玩日志（Sprint 6B，SYS-01~03）
 
-- **序列** `Core/LevelSequence`：`Level_01_Entry` → `Level_02_Rotation` → `Level_03_Connection`（以后加到 06）。Build Settings 由生成器写成：`MainMenu`（生成物，无 JSON）→ 序列关卡 → 其余场景（Prototype_01、沙盒，只用于测试和 `-level`）。
+- **序列** `Core/LevelSequence`：`Level_01_Entry` → … → `Level_06_Outside`（共 6 关；06 结尾由 `EndingDirector` 接管，回主菜单）。Build Settings 由生成器写成：`MainMenu`（生成物，无 JSON）→ 序列关卡 → 其余场景（Prototype_01、沙盒，只用于测试和 `-level`）。
 - **主菜单** `UI/MainMenuView` + `UI/MainMenu.uxml`：继续（存档里的关卡）/ 新游戏 / 选关（已到达或前一关已完成）/ 退出。样式在 `UI/LevelFlow.uss`（不改 HUD.uss / Theme）。
-- **关间流程** `Puzzles/LevelFlowDirector`（每个关卡场景都有）：序列关卡开始时存为"继续"关卡；完成（PuzzleDirector 已淡黑）→ 存档 → `LevelFlow.LoadLevel(next)`，下一关 `PuzzleDirector.FadeIn` 0.6 s。最后一关停在完成画面（"LEVEL 03 COMPLETE - END OF DEMO"）。暂停菜单和完成画面都有 MAIN MENU。不在序列里的关卡行为与以前完全相同。
+- **关间流程** `Puzzles/LevelFlowDirector`（每个关卡场景都有）：序列关卡开始时存为"继续"关卡；完成（PuzzleDirector 已淡黑）→ 存档 → `LevelFlow.LoadLevel(next)`，下一关 `PuzzleDirector.FadeIn` 0.6 s。最后一关（06）通关后由 `EndingDirector` 接管（后拉 + 标题 → 主菜单）。暂停菜单和完成画面都有 MAIN MENU。不在序列里的关卡行为与以前完全相同。
 - **存档** `Core/GameProgress`：`persistentDataPath/progress.json`（Editor 用 `progress-editor.json`），原子写入；测试用 `GameProgress.FilePathOverride` 指到临时文件（`LevelRobotFixture` 已处理）。
 - **能力开关** 关卡 JSON `abilities: {scan, rotate, connect}`（缺省全开）→ 场景对象 `LevelInfo`。`PlayerInputController` 拦截关闭的动词，发 `VerbLocked` → HUD 锁形图标（无文字，`HUDController.LockIconVisible`）。
 - **首次提示** 关卡 JSON `hints: [{on, show}]`，`on` ∈ LevelStart / DoorSpotted / RedDoorSpotted / FirstTraversal / EnterRotatableRoom，`show` ∈ Move / Scan / Rotate / Connect；每个触发一关一次，用过该动词即消失；不能提示被关闭的动词（校验报错）。缺省 = 原型行为（开局移动 + 隔窗看到门后提示扫描）。
-- **UI 文案** 新文案走 `Core/UiText` 字符串键（S7C 换成 Localization），按键名仍从绑定取。
+- **UI 文案** 新文案走 `Core/UiText` 字符串键（`Resources/UiStrings.json`，中英都要；新增中文后重建字体子集），按键名仍从绑定取。
 - **试玩日志** `Puzzles/PlaytestLog`：Player.log 里 `[Playtest] <event> level=<id> key=value…`，事件 level_start / rotate（dir、comfort、ok 或 rejected+reason）/ connect（source、target、ok+sealed 或 rejected+reason）/ traverse（entry 类别、exit 类别、compatible、exitSpeed，或 blocked）/ reset / level_complete（time、total、计数）；锁定动词 `[Playtest] locked verb=…`。
-- **`-autoplay`** `Puzzles/AutoplaySession`：不带 `-level` 时从主菜单 New Game 起，01 → 03 由关间流程自动衔接，各关跑主解（`LevelAutoplays.cs`，基类 `AutoplayRunner`），检查存档，再跑 Prototype_01；带 `-level X` 只跑 X。用独立存档 `progress-autoplay.json`。Player.log：每关 `[Autoplay] PASS <level>`，最后 `[Autoplay] PASS all N level run(s)`，退出码 0/1。
+- **`-autoplay`** `Puzzles/AutoplaySession`：不带 `-level` 时从主菜单 New Game 起，01 → 06 由关间流程自动衔接（06 跑到结尾回主菜单），各关跑主解（`LevelAutoplays.cs`，基类 `AutoplayRunner`），检查存档，再跑 Prototype_01；带 `-level X` 只跑 X。用独立存档 `progress-autoplay.json`。Player.log：每关 `[Autoplay] PASS <level>`，最后 `[Autoplay] PASS all N level run(s)`，退出码 0/1。
 - 关卡测试：`Level01/02/03PlayTests`（主解 + Levels_v0.2 每条错误路线 + Reset；03 视线约束用 `SocketGazeDiscovery.FindGazedSocket` 网格扫描）、`LevelFlowPlayTests`（主菜单 → 01→03 → 重启后继续；中途退出后继续）、EditMode `LevelFlowDataTests`。
 
 ## 每个 Sprint 的完成标准（GDD 9.4）
@@ -240,20 +240,18 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **注视发现** `SocketGazeDiscovery`：别的房间的门在准星下 0.3 s，且视线**穿过窗玻璃**、没有其他遮挡 → 已发现（隔着打开的门洞不算）。HUD 提示：开局"移动/视角"，看到门后"[Tab] SCAN"。
 - 扫描器是固定列宽的 UI Toolkit 表格（`scanner-col-*`），`ScannerView.Text` 保留纯文本供测试。
 - **构建自动通关** `-autoplay`（`PrototypeAutoplay`）：在构建里按 §4.7 主解驱动游戏组件走完全程并 Reset，Player.log 写 `[Autoplay] PASS/FAIL`，退出码 0/1。
-- 试玩包：`Documentation/Playtest/Playtest_Kit_v0.1.md`；验收：`Documentation/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（无远端，Issue 记在这里）。
+- 试玩包：`Documentation/Playtest/Playtest_Kit_v0.1.md`；验收：`Documentation/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（Issue 记在这里；仓库有 `origin`，但 Issue 不走远端）。
 
-## 当前状态（快照，2026-11-05；每次里程碑覆盖重写，不要往下追加流水账）
+## 当前状态（快照，2026-11-06；每次里程碑覆盖重写，不要往下追加流水账）
 
-- **所在阶段**：Vertical Slice v0.2。Sprint 0–6（含 S6A 美术风格、S6B 关卡流程、S6C 手感修复、S6D Art_v2）**全部已合入 main**。历史细节看 `git log` 和 `Documentation/VerticalSlice_v0.2_Plan.md`，这里不重复。
-- **已有关卡**（`Assets/_Project/Data/Levels/`）：`Prototype_01`、`Level_01_Entry`、`Level_02_Rotation`、`Level_03_Connection`，以及沙盒 `Sandbox_Greybox_01` / `Sandbox_Rotation_01` / `Sandbox_Connect_01`。四个正式关都用 `Art_v2`（`LevelStyles.json`）。
-- **S7B 物体与供电（已合入 main）**：`fixtures`（Block / Tray + 压力板）、`objects`（1 m 箱子 `MovableBody`，推箱、按 CellGravity 下落、不出房间）、墙门 `elevation` / `up`（侧躺、倒立）/ `powered`、RoomGraph 供电（`IsPowered` / `SetPowered` / `IsTraversable`，未供电门实心不可穿越）、旋转 × 物体（`ObjectBlocked`、相位 Stasis、预览画固定装置落点）、Reset 与扫描器 `OFFLINE`。沙盒 `Sandbox_Objects_01`（关卡 04 布局）。箱子能越过 ≤ 0.1 m 的小坎（门框转到地上形成的 5 cm 边，`MovableBody.MaxStepOver`），台阶 0.3 m / 矮墙 0.6 m 仍挡箱。
-- **S8B 关卡 04**：`Level_04_Gravity`（THE GRAVITY）接在 03 之后，是当前序列最后一关（完成画面 LEVEL 04 COMPLETE - END OF DEMO）；构建内 `-autoplay` 跑 01→04 + 原型；四姿态表、主解 / 替代解 / 陷阱 1–4、03→04 流程都有测试。契约与决策：`Documentation/Architecture/S7B_Objects_Design.md`。
-- **S9B 递归系统 + 关卡 05（已合入 main；05 试玩通过 2026-11-05，"感觉不错"）**：空中不刹车（`AirControl`）、墙门出口上限 8 m/s、自环无缝穿越（同房间同 up 的兼容穿越当帧平移，不淡黑、不打断 CONNECT；按眼睛位置触发）、递归膜 `SHD_RecursiveShaft`（自环两端）、改连后再武装、下落表现 `FallFeedback`（风声 + UI Toolkit 速度线，减少运动档关闭）。`Level_05_Recursion` 接在 04 之后，是当前最后一关；沙盒 `Sandbox_Recursion_01`。契约：`Documentation/Architecture/S9B_Recursion_Design.md`。
-- **S10B 外部 + 结尾 + 关卡 06（已合入 main，06 试玩通过）**：外部房间 `"type": "Exterior"`（只生成重力那面的立面板 + 门房，门房只能到达不能离开）、天花板 / 地面托盘、供电指示灯（`PowerLamp_<socket>` / `PowerSign_<plate>`）、跨房间供电时伙伴膜同步、`EndingDirector`（后拉 300 m + 转正 + NULL SPACE 标题 → 主菜单；减少运动档淡出直切）、`ExteriorBounds`（出界回到达点）。`Level_06_Outside` 是最后一关。推箱只推正对的面（`dot > 0.9`，擦角和侧滑不推）。机器人测试计时用 `RobotClock`（游戏帧时间，机器休眠不超时）。契约：`Documentation/Architecture/S10B_Exterior_Design.md`。
-- **S7C 中英双语 + S7A 美术套件（已合入 main，2026-11-06 用户确认）**：`UiText` 双语表 `Resources/UiStrings.json`（不用 Unity Localization，避免 Addressables），设置里切语言即时生效；全部 UI Toolkit 文本用 Null Space Sans SC 子集（**新增中文文案后必须跑 `Tools/subset_ui_font.py` 重建子集**，否则缺字；`FontCoverageTests` 会拦）。Art_v2 覆盖 S7B~S10B 所有新部件（箱子、托盘、压板、指示灯 / 牌、Signal Red 供电电缆、离线膜 `SHD_MembraneOffline`、外立面 / 门房 / 小路），`ArtMaterialAudit.AuditScenes` 零灰盒回退。契约：`Documentation/Architecture/S7_Art_I18n_Design.md`；部件表：ArtBible §11。
-- **已有系统**：自研 PlayerMotor + 手感层、ROTATE（方案 B）、RoomGraph 替换语义 CONNECT、穿门求解器、扫描器、注视发现、PuzzleDirector / Reset、主菜单 + 01→03 流程 + 本地存档、`abilities` 提示、设置菜单（灵敏度 / 反转 Y / FOV / 晃动 / 旋转舒适档）、`[Playtest]` 日志、`-autoplay` 构建验收。
-- **验证状态**（s9b-recursion，2026-11-05）：EditMode 353 + PlayMode 108 全绿；macOS 构建 0 错误；构建内 `-autoplay` 六关 PASS。S6 复试通过（2026-11-05）；01–04 试玩通过（2026-11-05，"四关都很好"）。
-- **尚未做**：S7B 的门框指示灯与电缆涂装（归 S7A）、美术套件扩展（S7A）、中英双语与字符串表（S7C，仅剩 SYS-05）、关卡 04–06、外部段与结尾、Windows 实测。
-- **下一步**：S8C 音频（Kenney 界面音效已在 `Assets/ThirdParty`）、S10A 外部建筑美术、扫描器 / 菜单 UI 主题 → S11 整合。需求见 `Documentation/GDD/Levels_v0.2.md`，任务拆分见计划文档 §2–§3。
-- **已知问题**：`Documentation/Issues.md`（近期重点：#23 旋转起始单帧卡顿、#25 真机鼠标灵敏度、#26 窗户都正对其他房间看不到街景）。
-- **工程位置**：只在 `~/Dev/NullSpace` 工作。`~/Documents/Claude/Projects/Null Space` 是已过期的旧副本（iCloud 会生成冲突副本破坏 Library，见 Issues #14），别在那里改。
+- **阶段**：Vertical Slice v0.2。S0–S10B、S7A / S7C 已合入 main（HEAD `ffacd84`）；**S8C 音频与 S10A 外部美术 + UI 主题已实现并验证，等待提交**；S11 整合待开（`Documentation/Architecture/S11_Integration_Plan.md`）。
+- **关卡**：主菜单 → `Level_01_Entry` … `Level_06_Outside`（THE OUTSIDE，含结尾）；另有 `Prototype_01` 和 5 个沙盒。六关 + 原型都用 `Art_v2`。
+- **系统**：自研 PlayerMotor + 手感层、ROTATE（方案 B）、RoomGraph 替换语义 CONNECT、穿门 / 6 轴重力、扫描器 + 注视发现、箱子 / 托盘 / 压板 / 供电、自环递归穿越、06 外部段 + 吊臂结尾镜头、Reset、存档、设置（含音量）、中英双语、`[Playtest]` 日志、构建内 `-autoplay`。
+- **S8C 音频**（契约 `Architecture/S8C_Audio_Design.md`）：运行时 `AudioBus`（Ambient/Music/Sfx/Ui + Master/Music/Effects 设置，**不用 AudioMixer 资产**）、`SoundPlayer` 池、`SoundBank`（`Resources/SO_SoundBank.asset`，Kenney CC0 素材优先，缺失回退程序合成）、`AmbientDirector` 环境层（低频持续音 + 风，06 结尾停）、三段空间反馈。素材登记见 `ThirdPartyLicenses/README.md`。Development 构建日志 `[Audio] play <id> clip=<name|synth> bus=<bus>`。
+- **S10A 外部美术**（契约 `Architecture/S10A_ExteriorArt_Design.md`，§9 为变更记录）：48 m 带凹口建筑（LOD0 6460 / LOD1 190 三角）、32 漂浮立方体、10 云片；结尾"吊臂镜头"（`EndingDirector.CranePose`，终点 FOV 27°、俯视、用户接受天空基本不入画）；扫描器 / 菜单主题（`ThemeScanner.uss`、`ThemeMenu.uss`；UXML 挂载的样式表优先于 `.tss` 主题，所以 `HUD.uss` 的 `.menu-button` 颜色已删）。
+- **验证状态**（2026-11-06，共享工作区合并后的树）：EditMode **481/481**、PlayMode **159/159**（新写的 XML）；macOS 构建 0 错误；构建内 `-autoplay` 七关 PASS（143.5 s，无异常）；场景指纹：01–05 / 原型 / 沙盒逐字节不变，06 只多外观行、0 条 Collision。06 在 1080p 平均 ≥ 250 fps（结尾偶发长帧未复现，S11 在空闲机器上复测）。
+- **近期根因**：`Trap1` 间歇失败 = `MovableBody.TryPush` 改 transform 后碰撞体滞后一个物理步（项目 `autoSyncTransforms` 关闭），已加 `Physics.SyncTransforms()`（Issue #32）；音频启动崩溃 = `AmbientDirector` 在 Awake 里经单例 getter 递归创建对象。**在 `RuntimeInitializeOnLoadMethod` / Awake 里不要经 `Instance` getter 创建对象。**
+- **已知问题**：`Documentation/Issues.md`。重点：#23 旋转起始单帧卡顿、#27 偶发长帧、#29 贴托盘框卡住、#30 / #31 测试时机（同帧判定断言）、#26 01–03 窗景；待体验取舍：#11 Reset 无确认、#17 关间统计画面、#28 06 箱子站位；#25 真机鼠标灵敏度；#9 Windows 实测（S12）。
+- **团队分工**：lead 写契约与验收；kimi 写实现（额度用完时由 Claude subagent 接手）；codex 写测试（跑不了 Unity，由 lead 用 `Tools/verify.sh` 跑）；Claude subagent 做难题。单工作区 + `verify.sh` 锁，**不用 git worktree**，各线文件归属不重叠。
+- **下一步**：提交 S8C / S10A（用户确认后）→ S11 整合：每关"情绪档"（外观 + 音频共用一张表）、Issue 复查、性能取证、全流程验收 → S12 外部试玩 + Windows。
+- **工程位置**：只在 `~/Dev/NullSpace` 工作；旧 iCloud 副本已废弃（Issue #14）。
