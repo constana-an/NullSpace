@@ -210,6 +210,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **在构建里用 `-level Level_0x` 试玩 / 探针会改写用户存档**（`LevelFlowDirector` 开局 `MarkReached` 写 `progress.json` 的 `currentLevel`）。探针优先用沙盒 / Prototype_01；用了序列关卡要事后恢复 `currentLevel`。
 - 合成系统键鼠事件（Swift `CGEvent.post(tap: .cghidEventTap)`，本机已有辅助功能权限）可以驱动构建做输入探针；`postToPid` 发的键盘事件 Unity 收不到。只在构建是前台应用时发（否则会打进别的应用）；切到别的应用用 `open -a Finder`（`NSRunningApplication.activate` 在后台进程里不生效）。
 - `InputTestFixture.runtime` 是 internal：测试里模拟失焦用 `ScheduleFocusChangedEvent(false/true)`。测试运行时里失焦**不会**复位键盘状态（S6C A/B 实测：旧逻辑下失焦期间 MoveInput 仍是 (0,−1)），所以游戏侧必须自己清输入。
+- **屏幕锁定 / 显示器休眠时带窗口的 `-autoplay` 会永远卡在 `level_start` 之后**（PC 档 `vSyncCount = 1` 之后，窗口不出帧 = vsync 挂起，Prototype_01 也一样；根因是显示器休眠，不是游戏代码）。跑构建内 autoplay 时用 `caffeinate -u`（或 `-batchmode -nographics -logFile <file>`）；Editor 里的 `verify.sh` 不受影响。
 - 生成器给 URP Lit 材质 `EnableKeyword("_EMISSION")` 在运行时不生效；需要"发光"的东西（已连接的膜、灯）用 `Universal Render Pipeline/Unlit`。
 
 ## 关卡流程、能力开关、试玩日志（Sprint 6B，SYS-01~03）
