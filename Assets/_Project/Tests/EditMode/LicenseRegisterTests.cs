@@ -1,0 +1,73 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace NullSpace.Tests.EditMode
+{
+    public class LicenseRegisterTests
+    {
+        const string Register = "Documentation/ThirdPartyLicenses/README.md";
+        // The approved selections, not every file potentially supplied by the upstream packs.
+        static readonly string[][] Packs =
+        {
+            new[] { "KenneyInterfaceSounds", "Kenney Interface Sounds", "select_001|confirmation_001|error_001" },
+            new[] { "KenneyImpactSounds", "Kenney Impact Sounds",
+                "footstep_concrete_00[0-4]|impactSoft_heavy_00[0-2]|impactPlate_(heavy|light)_00[0-2]|impactPlate_medium_00[01]|impactMetal_heavy_00[01]" },
+            new[] { "KenneySciFiSounds", "Kenney Sci-fi Sounds",
+                "forceField_00[0-4]|door(Close|Open)_00[0-2]|engineCircular_00[0-2]|spaceEngineLow_00[01]" },
+            new[] { "KenneyUiAudio", "Kenney UI Audio", "click3|rollover[12]|switch1" }
+        };
+
+        internal static void AssertRegisteredAudioPath(string path)
+        {
+            path = path.Replace('\\', '/');
+            string[] pack = Packs.SingleOrDefault(p => path.StartsWith("Assets/ThirdParty/" + p[0] + "/", StringComparison.Ordinal));
+            Assert.IsNotNull(pack, "audio outside the four approved Kenney directories: " + path);
+            Assert.IsTrue(File.Exists(path), path);
+            string row = File.ReadLines(Register).SingleOrDefault(line => line.StartsWith("| " + pack[1], StringComparison.Ordinal));
+            Assert.IsNotNull(row, "missing license registration row for " + path);
+            StringAssert.Contains("CC0", row);
+            Assert.IsTrue(Regex.IsMatch(Path.GetFileNameWithoutExtension(path), "^(" + pack[2] + ")$"),
+                "file outside the registered selection: " + path);
+            // Check the row's selected-use column, including its abbreviated impactPlate family notation.
+            string name = Path.GetFileNameWithoutExtension(path);
+            string family = Regex.Replace(name, "_\\d+$", "");
+            if (family.StartsWith("impactPlate_", StringComparison.Ordinal)) family = "impactPlate_heavy/light/medium";
+            if (family.StartsWith("door", StringComparison.Ordinal)) family = "doorClose/doorOpen";
+            Assert.IsTrue(row.Contains(name) || row.Contains(family), "no selected-use entry for " + path);
+        }
+
+        [Test]
+        public void DistributionNotices_ContainEveryKenneyLicenseInFull()
+        {
+            string notices = Normalize(File.ReadAllText("Assets/StreamingAssets/ThirdPartyNotices.txt"));
+            string[] directories = Directory.GetDirectories("Assets/ThirdParty", "Kenney*");
+            Assert.IsNotEmpty(directories);
+            foreach (string directory in directories)
+            {
+                string license = Path.Combine(directory, "License.txt");
+                Assert.IsTrue(File.Exists(license), license);
+                string original = Normalize(File.ReadAllText(license));
+                Assert.IsNotEmpty(original, license);
+                StringAssert.Contains(original, notices, "missing or altered license: " + license);
+            }
+        }
+
+        [Test]
+        public void Assets_ContainNoAudioOutsideRegisteredSelections()
+        {
+            string[] extensions = { ".ogg", ".wav", ".mp3", ".aif", ".aiff", ".flac", ".m4a", ".aac", ".wma", ".it", ".mod", ".s3m", ".xm" };
+            string[] disk = Directory.GetFiles("Assets", "*", SearchOption.AllDirectories)
+                .Where(path => extensions.Contains(Path.GetExtension(path).ToLowerInvariant())).ToArray();
+            string[] imported = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets" })
+                .Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            Assert.IsNotEmpty(disk, "audit must not silently pass an empty asset tree");
+            foreach (string path in disk.Concat(imported).Distinct()) AssertRegisteredAudioPath(path);
+        }
+
+        static string Normalize(string text) => text.Replace("\r\n", "\n").Replace("\r", "\n").Trim();
+    }
+}

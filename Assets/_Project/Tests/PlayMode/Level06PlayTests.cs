@@ -252,8 +252,14 @@ namespace NullSpace.Tests.PlayMode
                 else Assert.IsTrue(states.Contains(EndingState.PullingBack));
                 Assert.AreEqual(1f, ending.Progress, 0.001f);
                 Assert.AreEqual(EndingDirector.PullBackDistance, ending.PullDistance, 0.01f);
-                Assert.Greater(Vector3.Dot(ending.EndingCamera.transform.up, Vector3.up), 0.99f, "world-upright title shot");
+                Assert.AreEqual(0f, Vector3.Dot(ending.EndingCamera.transform.right, Vector3.up), 0.01f,
+                    "title shot has no roll");
+                Assert.Greater(Vector3.Dot(ending.EndingCamera.transform.up, Vector3.up), 0.8f,
+                    "title shot is not inverted");
                 yield return WaitSeconds(0.05f);
+                Assert.AreEqual(EndingState.Title, ending.State);
+                Assert.AreEqual(EndingDirector.CraneFinalFieldOfView, ending.EndingCamera.fieldOfView, 0.01f,
+                    "title holds the final crane lens on both motion paths");
                 EndingView view = Object.FindAnyObjectByType<EndingView>();
                 Assert.IsNotNull(view);
                 Assert.IsTrue(view.TitleVisible);
