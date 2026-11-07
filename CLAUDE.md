@@ -240,7 +240,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **注视发现** `SocketGazeDiscovery`：别的房间的门在准星下 0.3 s，且视线**穿过窗玻璃**、没有其他遮挡 → 已发现（隔着打开的门洞不算）。HUD 提示：开局"移动/视角"，看到门后"[Tab] SCAN"。
 - 扫描器是固定列宽的 UI Toolkit 表格（`scanner-col-*`），`ScannerView.Text` 保留纯文本供测试。
 - **构建自动通关** `-autoplay`（`PrototypeAutoplay`）：在构建里按 §4.7 主解驱动游戏组件走完全程并 Reset，Player.log 写 `[Autoplay] PASS/FAIL`，退出码 0/1。
-- 试玩包：`Documentation/Playtest/Playtest_Kit_v0.1.md`；验收：`Documentation/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（Issue 记在这里；仓库有 `origin`，但 Issue 不走远端）。
+- v0.1 试玩包与验收（已归档）：`Documentation/Archive/v0.1/Playtest/Playtest_Kit_v0.1.md`、`Documentation/Archive/v0.1/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（Issue 记在这里；仓库有 `origin`，但 Issue 不走远端）。
 
 ## 当前状态（快照，2026-11-06；每次里程碑覆盖重写，不要往下追加流水账）
 

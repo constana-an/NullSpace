@@ -4,7 +4,7 @@
 |---|---|
 | 对象 | `Prototype_01`（THE FIRST ANOMALY，GDD v1.1 §4），Sprint 4 |
 | 日期 | 2026-11-04 |
-| 验收人 | AI（自动化验证）；人工试玩待做，见 `Documentation/Playtest/Playtest_Kit_v0.1.md` |
+| 验收人 | AI（自动化验证）；人工试玩待做，见 `Documentation/Archive/v0.1/Playtest/Playtest_Kit_v0.1.md` |
 | 构建 | `Builds/macOS/NullSpace.app`（Universal，Mono，115.1 MB，0 errors），Unity 6000.3.28f1 |
 | 测试 | 批处理 EditMode **92 / 92 通过**，PlayMode **44 / 44 通过**（`--filter NullSpace`，结果在 `TestResults/`） |
 | 构建通关 | `-autoplay` 在构建版本里按 §4.7 主解走完全程并 Reset：**PASS**（12.8 s），Player.log 无 error / exception / warning |

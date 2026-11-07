@@ -3,7 +3,7 @@
 | 字段 | 内容 |
 |---|---|
 | 目标 | GDD 11.2 Vertical Slice v0.2：完整约 15 分钟 Demo，六个关卡，基础美术和音效 |
-| 进入条件 | 原型 v0.1 已通过验收和试玩（`Documentation/Playtest/Playtest_Results_v0.1.md`） |
+| 进入条件 | 原型 v0.1 已通过验收和试玩（`Documentation/Archive/v0.1/Playtest/Playtest_Results_v0.1.md`） |
 | 关卡设计 | `Documentation/GDD/Levels_v0.2.md`（系统能力编号 SYS-xx 出自那里） |
 | 日期 | 2026-11-04 起草 |
 | Sprint 编号 | 接着原型的 Sprint 0–4，从 Sprint 5 开始 |

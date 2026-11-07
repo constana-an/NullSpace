@@ -1,7 +1,7 @@
 # NULL SPACE 美术圣经 v0.2（Sprint 6A：风格验证；S6D：Art_v2"建筑感"）
 
 > 适用范围：`Prototype_01` 与 `Level_01`–`03` 现在用风格 **`Art_v2`**（§10，S6D）；`Art_v1`（§1–§9，S6A 第 2 轮，已通过 S1）原样保留、可复现。沙盒关卡仍是灰盒。按 `Data/Styles/LevelStyles.json` 逐关切换。
-> 依据：GDD v1.0 §5.1 / 5.2 / 附录 C，`VerticalSlice_v0.2_Plan.md` §0（S6D）/ §4，`Playtest_Results_v0.1.md` §2（A1–A8）。
+> 依据：GDD v1.0 §5.1 / 5.2 / 附录 C，`VerticalSlice_v0.2_Plan.md` §0（S6D）/ §4，`Documentation/Archive/v0.1/Playtest/Playtest_Results_v0.1.md` §2（A1–A8）。
 > 状态：Art_v1 **风格达标（S1 通过，2026-11-05）**，变体 **B（描边 2.0 px + 暗部 Navy-violet）**。之后 01–03 试玩反馈"美术仍然太简陋"，S6D 做了第 3 轮 `Art_v2`：建筑浮雕、窗外远景、整体提亮变暖（§10）。**Art_v2 的 S1 待你判断**（对照表 `img/v2/compare_v2.jpg`）；S2–S8 已重新验证（§10.7）。遗留：旋转开始时的单帧卡顿（Issue #23）。
 
 ## 1. 管线一览

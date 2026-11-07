@@ -3,7 +3,7 @@
 | 字段 | 内容 |
 |---|---|
 | 对象 | `Prototype_01`（THE FIRST ANOMALY），构建 `Builds/macOS/NullSpace.app`（Sprint 4） |
-| 试玩包 | `Documentation/Playtest/Playtest_Kit_v0.1.md` |
+| 试玩包 | `Documentation/Archive/v0.1/Playtest/Playtest_Kit_v0.1.md` |
 | 日期 | 2026-11-04 汇总 |
 | 数据来源 | 项目负责人的口头汇总："原型 v0.1 已经通过验收和试玩"；唯一的书面反馈是 **"美术有些太粗糙"** |
 | 缺失的数据 | 试玩人数、记录表（2.1–2.5）、访谈答案（第 3 节）、Player.log 的 `PuzzleComplete` 行都没有回收 |
@@ -50,7 +50,7 @@ GDD 1.6 成功标准：
 |---|---|---|
 | 1 无需口头解释即可理解 ROTATE / CONNECT | 暂定通过 | 同假设 2 |
 | 2 靠推理而不是随机试错解开首个谜题 | 暂定通过 | 没有记录是否看了预览线框 |
-| 3 空间变化在视觉、碰撞、位置、方向和重力上一致 | 通过 | 自动化验收 #4–#8、#11（`Prototype_v0.1_Acceptance.md`），试玩没有报告不一致 |
+| 3 空间变化在视觉、碰撞、位置、方向和重力上一致 | 通过 | 自动化验收 #4–#8、#11（`Documentation/Archive/v0.1/Prototype_v0.1_Acceptance.md`），试玩没有报告不一致 |
 | 4 15 分钟 Demo 有教学、组合、高潮与结尾 | 不适用 | v0.2 的目标 |
 | 5 目标 Mac 稳定运行，可构建 Windows 版 | Mac 通过；Windows 未验证 | Issue #9 |
 
