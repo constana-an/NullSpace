@@ -306,13 +306,18 @@ namespace NullSpace.Player
         /// Up, forward, down: climbs a ledge no higher than <see cref="PlayerTuning.stepHeight"/> with a walkable top.
         /// Returns false (and leaves the caller to slide along the obstacle) for walls, high ledges or no headroom.
         /// </summary>
-        bool TryStepUp(Vector3 position, Vector3 displacement, Vector3 up, out Vector3 result)
+        bool TryStepUp(Vector3 position, Vector3 displacement, Vector3 moveDirection, Vector3 up, out Vector3 result)
         {
             result = position;
-            Vector3 horizontal = Vector3.ProjectOnPlane(displacement, up);
-            float remaining = horizontal.magnitude;
-            if (tuning.stepHeight <= 0f || remaining < 1e-5f) return false;
-            Vector3 direction = horizontal / remaining;
+            if (tuning.stepHeight <= 0f) return false;
+            float remaining = Vector3.ProjectOnPlane(displacement, up).magnitude;
+            // Direction from this iteration's move, not from what is left of it after reaching the contact: the slide loop
+            // only casts moves of at least 1e-5 m, but the leftover past the contact can be anything down to zero. At
+            // batch-mode frame rates (~0.8 mm per step) about 1 approach in 70 ended with a leftover under 1e-5 m; the
+            // step-up was refused, the ledge edge was treated as a wall and the walk speed dropped to 0 (Issues #31).
+            Vector3 direction = Vector3.ProjectOnPlane(moveDirection, up);
+            if (direction.sqrMagnitude < 1e-6f) return false;
+            direction.Normalize();
 
             // The rounded bottom meets the ledge corner off to the side; advance far enough that the corner ends up
             // under the capsule, otherwise it would "land" lower than it started (or hang on the corner at high frame
@@ -410,7 +415,7 @@ namespace NullSpace.Player
                     }
                 }
 
-                if (grounded && !IsWalkable(hit.normal, up) && TryStepUp(position, displacement, up, out Vector3 stepped))
+                if (grounded && !IsWalkable(hit.normal, up) && TryStepUp(position, displacement, direction, up, out Vector3 stepped))
                 {
                     position = stepped;
                     break;

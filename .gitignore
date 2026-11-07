@@ -69,3 +69,7 @@ Thumbs.db
 /Assets/_Project/Art/Materials/MAT_Art_*
 /Assets/_Project/Art/Materials/MAT_Paper_*
 /Assets/Settings/ArtVolume_Profile*.asset*
+
+# Python caches from Tools/
+__pycache__/
+*.pyc

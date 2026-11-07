@@ -15,6 +15,12 @@ namespace NullSpace.Tests.PlayMode
     {
         protected override string SceneName => "Sandbox_Objects_01";
 
+        public override void TearDown()
+        {
+            Time.captureDeltaTime = 0f;
+            base.TearDown();
+        }
+
         [UnityTest]
         public IEnumerator Trap2_MisalignedBox_RejectsPlus90_FlashesAndToasts_ThenReset()
         {
@@ -72,6 +78,7 @@ namespace NullSpace.Tests.PlayMode
             Vector3 boxPosition = Box.transform.position, shellPosition = RoomR.transform.position;
             Quaternion boxRotation = Box.transform.rotation, shellRotation = RoomR.transform.rotation;
             int completed = Rotation.CompletedRotations;
+            Time.captureDeltaTime = 1f / 60f;
             yield return Tap(m_Keyboard.qKey);
             yield return Tap(m_Keyboard.rKey);
             var transaction = RoomR.ActiveTransaction;
@@ -100,6 +107,33 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitUntil(() => Box.IsGrounded, 1f);
             Assert.IsTrue(Box.IsGrounded);
             yield return ResetAndAssertInitial();
+        }
+
+        [UnityTest]
+        public IEnumerator RotatedShell_GroundedBox_DoesNotDriftForTenSeconds()
+        {
+            yield return LoadAndSettle();
+            yield return PlacePlayer(new Vector3(-1.5f, 0f, 14.5f));
+            yield return RotateByInput(+1);
+            Assert.AreEqual(1, RoomR.QuarterTurns);
+            Assert.Greater(Quaternion.Angle(Quaternion.identity, RoomR.transform.rotation), 89f);
+            yield return WaitUntil(() => Box.IsGrounded && !Box.InStasis, 2f);
+            Assert.IsTrue(Box.IsGrounded, "box settled before measuring drift");
+            Assert.IsFalse(Box.InStasis);
+            Assert.IsFalse(Box.IsBeingPushed);
+            Assert.AreSame(RoomR, Box.Room);
+
+            Vector3 position = Box.transform.position;
+            float end = RobotTime + 10f;
+            while (RobotTime < end)
+            {
+                yield return null;
+                Assert.IsTrue(Box.IsGrounded, "box stays resting during the observation");
+                Assert.IsFalse(Box.InStasis, "stasis must not hide drift");
+                Assert.IsFalse(Box.IsBeingPushed);
+                Assert.Less(Vector3.Distance(position, Box.transform.position), 1e-4f,
+                    $"resting box drifted in a rotated shell: start={position:F7}, now={Box.transform.position:F7}");
+            }
         }
 
         [UnityTest]

@@ -262,6 +262,56 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator RotatedDoorSill_TinyApproachOffsets_PreserveWalkingSpeed()
+        {
+            ComfortSettings.Rotation = RotationComfort.Fast;
+            yield return LoadAndSettle();
+            PlayerMotor motor = Motor;
+            RoomGraphManager graph = Graph;
+            graph.Graph.Discover("Socket_B_02"); // TryConnect requires both endpoints to be discovered.
+            graph.Graph.Discover("Socket_C_01");
+            Assert.IsTrue(graph.TryConnect("Socket_B_02", "Socket_C_01").Succeeded);
+            motor.Teleport(new Vector3(0f, 0f, 23f), Quaternion.identity);
+            yield return WaitSeconds(0.3f);
+            var rotation = Object.FindAnyObjectByType<RoomRotationController>();
+            Assert.IsTrue(rotation.RotateNow(+1), $"rotate rejected: {rotation.LastRejection}");
+            float end = RobotClock.Now + 4f;
+            while (rotation.Mode != RotateMode.Idle && RobotClock.Now < end) yield return null;
+            Assert.AreEqual(RotateMode.Idle, rotation.Mode);
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual(DoorClass.LowWall, graph.FrameOf("Socket_B_02").Class);
+
+            DoorTraversalController traversal = Traversal;
+            var input = motor.GetComponent<PlayerInputController>();
+            bool traversalEnabled = traversal.enabled, inputEnabled = input.enabled, motorEnabled = motor.enabled;
+            try
+            {
+                traversal.enabled = false;
+                input.enabled = false;
+                motor.enabled = false;
+                for (int i = 0; i < 200; i++)
+                {
+                    motor.Teleport(new Vector3(0f, 0f, 25f + i * 4e-6f), Quaternion.identity);
+                    motor.MoveInput = new Vector2(0f, 1f);
+                    for (int step = 0; step < 30; step++) motor.Simulate(1f / 60f);
+                    // Bound the loop so a motor stuck at the sill fails instead of hanging the runner.
+                    for (int step = 0; motor.transform.position.z < 28.125f && step < 10000; step++)
+                        motor.Simulate(0.0002f);
+                    string context = $"offset i={i}, center={motor.transform.position:F7}, speed={motor.HorizontalSpeed:F5}";
+                    Assert.GreaterOrEqual(motor.transform.position.z, 28.125f, context);
+                    Assert.Greater(motor.HorizontalSpeed, 3.9f, context);
+                }
+            }
+            finally
+            {
+                motor.ClearInput();
+                motor.enabled = motorEnabled;
+                input.enabled = inputEnabled;
+                traversal.enabled = traversalEnabled;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator FloorHatchLinkedToCeilingHatch_IsAnEndlessShaftKeepingSpeed()
         {
             yield return LoadAndSettle();

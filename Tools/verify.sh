@@ -18,12 +18,12 @@ FILTER="${FILTER:-NullSpace}"
 LOCK="Logs/.verify.lock"
 mkdir -p Logs TestResults
 
-# ---- lock (waits up to 40 min for another agent's run) ----
-for i in $(seq 1 240); do
+# ---- lock (waits up to 60 min for another agent's run) ----
+for i in $(seq 1 360); do
   if mkdir "$LOCK" 2>/dev/null; then break; fi
   if [ "$i" = 1 ]; then echo "[verify] waiting for another verify run (lock $LOCK, owner: $(cat "$LOCK/owner" 2>/dev/null))"; fi
   sleep 10
-  [ "$i" = 240 ] && { echo "[verify] lock timeout"; exit 3; }
+  [ "$i" = 360 ] && { echo "[verify] lock timeout"; exit 3; }
 done
 echo "$$ $(date +%H:%M:%S) $MODE" > "$LOCK/owner"
 trap 'rm -rf "$LOCK"' EXIT
@@ -48,6 +48,15 @@ sys.exit(0 if r.get('failed') in ('0', None) else 2)
 EOF
 }
 
+# The timeout above kills only the `unity` CLI; the Editor it started keeps running (outside the lock) and makes every
+# later Unity command on this project fail with "already open". Kill this project's leftover batch test Editor, if any.
+reap() {
+  local pids
+  pids=$(pgrep -f "Unity.app/Contents/MacOS/Unity -batchmode -runTests -projectPath $PWD( |$)")
+  if [ -n "$pids" ]; then echo "[verify] timed out: killing leftover test Editor $pids"; kill $pids; sleep 5; kill -9 $pids 2>/dev/null; fi
+  rm -f Assets/InitTestScene*.unity Assets/InitTestScene*.unity.meta
+}
+
 echo "[verify] generate"
 t 1500 unity run "$PWD" --editor-version 6000.3.28f1 -- -executeMethod NullSpace.EditorTools.LevelSceneGenerator.GenerateAllBatch -logFile Logs/generate.log >/dev/null 2>&1
 GEN=$?
@@ -63,11 +72,15 @@ echo "[verify] generate ok"
 
 RC=0
 if [ "$MODE" = edit ] || [ "$MODE" = play ]; then
+  rm -f TestResults/EditMode.xml # never summarise a previous run's results if this one writes none
   t 900 unity test "$PWD" --mode EditMode --filter "$FILTER" --output TestResults/EditMode.xml >/dev/null 2>&1
+  reap
   summary TestResults/EditMode.xml || RC=2
 fi
 if [ "$MODE" = play ] || [ "$MODE" = play-only ]; then
-  t 1200 unity test "$PWD" --mode PlayMode --filter "$FILTER" --output TestResults/PlayMode.xml >/dev/null 2>&1
+  rm -f TestResults/PlayMode.xml
+  t 2400 unity test "$PWD" --mode PlayMode --filter "$FILTER" --output TestResults/PlayMode.xml >/dev/null 2>&1
+  reap
   summary TestResults/PlayMode.xml || RC=2
 fi
 exit $RC
