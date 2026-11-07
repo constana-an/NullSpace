@@ -9,6 +9,7 @@
 如果用户想要的"尺寸"其实是别的意思（比如门洞真的有不同大小），告诉我，§1 的数据字段名会变，其余不变。
 
 ## 1. 数据（关卡 JSON，加法式，缺省 = 现有行为，所有现有关卡不用改）
+**关卡级开关（lead 裁定 2026-11-07，修正 §1 / §2 的矛盾）**：`LevelLayout.objectTraversal`（bool，缺省 `false`）。**为 false 时箱子穿门整套机制关闭**——门膜对箱子永远实心（现有 SYS-15 行为，第 1 章所有关卡、原型、旧沙盒都靠它：04 / 06 的陷阱 4、`ObjectsPlayTests.ConnectedSouthDoor_IsAlwaysSolidToBox` 等）。只有 `objectTraversal: true` 的关卡才启用 §2。校验：**任何门写了非缺省的 `passes` / `maxObjectSize` 而关卡 `objectTraversal` 不是 true → 报错**（避免静默无效）。第 1 章（含新增的入门挑战关）永远不设该开关。
 `DoorLayout`：`passes`（字符串，缺省 `"Both"`）、`maxObjectSize`（float，缺省 0 = 不限；有效范围 (0, 2.2]）。`ObjectLayout.size` 已存在；`type` 仍只有 `Box`（暂不加新物体类型）。
 校验：未知 `passes` 值报错；`maxObjectSize` 越界报错；`passes: "ObjectOnly"` 的门不得是玩家出生房间唯一的出口（Editor 警告，不是错误）。
 运行时：`DoorSocketInfo`（RoomGraph）加 `Passes` / `MaxObjectSize`；`RoomGraph` 暴露纯函数：
