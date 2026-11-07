@@ -1,0 +1,205 @@
+{
+  "shots": [
+    {
+      "shot": "S11_Level_01_Entry_spawn.png",
+      "meanL": 57.53,
+      "meanLab": [
+        57.53,
+        8.02,
+        -2.16
+      ],
+      "hue": 343.6,
+      "chromaShare": 0.964,
+      "warmth": -2.16,
+      "chroma": 8.31
+    },
+    {
+      "shot": "S11_Level_02_Rotation_spawn.png",
+      "meanL": 56.97,
+      "meanLab": [
+        56.97,
+        7.51,
+        -2.52
+      ],
+      "hue": 327.3,
+      "chromaShare": 0.685,
+      "warmth": -2.52,
+      "chroma": 7.92
+    },
+    {
+      "shot": "S11_Level_03_Connection_spawn.png",
+      "meanL": 52.67,
+      "meanLab": [
+        52.67,
+        8.62,
+        -2.93
+      ],
+      "hue": 338.1,
+      "chromaShare": 0.905,
+      "warmth": -2.93,
+      "chroma": 9.1
+    },
+    {
+      "shot": "S11_Level_04_Gravity_spawn.png",
+      "meanL": 69.6,
+      "meanLab": [
+        69.6,
+        4.5,
+        -0.41
+      ],
+      "hue": 329.0,
+      "chromaShare": 0.557,
+      "warmth": -0.41,
+      "chroma": 4.52
+    },
+    {
+      "shot": "S11_Level_05_Recursion_spawn.png",
+      "meanL": 47.43,
+      "meanLab": [
+        47.43,
+        8.68,
+        -5.6
+      ],
+      "hue": 323.1,
+      "chromaShare": 0.874,
+      "warmth": -5.6,
+      "chroma": 10.33
+    },
+    {
+      "shot": "S11_Level_06_Outside_spawn.png",
+      "meanL": 51.15,
+      "meanLab": [
+        51.15,
+        10.94,
+        -1.35
+      ],
+      "hue": 352.4,
+      "chromaShare": 0.983,
+      "warmth": -1.35,
+      "chroma": 11.02
+    }
+  ],
+  "pairs": [
+    {
+      "a": "S11_Level_01_Entry_spawn.png",
+      "b": "S11_Level_02_Rotation_spawn.png",
+      "dE": 0.79,
+      "dL": 0.56,
+      "dHue": 16.3,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_01_Entry_spawn.png",
+      "b": "S11_Level_03_Connection_spawn.png",
+      "dE": 4.66,
+      "dL": 4.86,
+      "dHue": 5.5,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_01_Entry_spawn.png",
+      "b": "S11_Level_04_Gravity_spawn.png",
+      "dE": 10.85,
+      "dL": 12.07,
+      "dHue": 14.6,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_01_Entry_spawn.png",
+      "b": "S11_Level_05_Recursion_spawn.png",
+      "dE": 10.27,
+      "dL": 10.1,
+      "dHue": 20.5,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_01_Entry_spawn.png",
+      "b": "S11_Level_06_Outside_spawn.png",
+      "dE": 6.7,
+      "dL": 6.38,
+      "dHue": 8.8,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_02_Rotation_spawn.png",
+      "b": "S11_Level_03_Connection_spawn.png",
+      "dE": 4.23,
+      "dL": 4.3,
+      "dHue": 10.8,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_02_Rotation_spawn.png",
+      "b": "S11_Level_04_Gravity_spawn.png",
+      "dE": 11.21,
+      "dL": 12.63,
+      "dHue": 1.7,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_02_Rotation_spawn.png",
+      "b": "S11_Level_05_Recursion_spawn.png",
+      "dE": 9.73,
+      "dL": 9.54,
+      "dHue": 4.2,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_02_Rotation_spawn.png",
+      "b": "S11_Level_06_Outside_spawn.png",
+      "dE": 6.51,
+      "dL": 5.82,
+      "dHue": 25.1,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_03_Connection_spawn.png",
+      "b": "S11_Level_04_Gravity_spawn.png",
+      "dE": 15.38,
+      "dL": 16.93,
+      "dHue": 9.1,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_03_Connection_spawn.png",
+      "b": "S11_Level_05_Recursion_spawn.png",
+      "dE": 5.62,
+      "dL": 5.24,
+      "dHue": 15.0,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_03_Connection_spawn.png",
+      "b": "S11_Level_06_Outside_spawn.png",
+      "dE": 2.89,
+      "dL": 1.52,
+      "dHue": 14.3,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_04_Gravity_spawn.png",
+      "b": "S11_Level_05_Recursion_spawn.png",
+      "dE": 20.73,
+      "dL": 22.17,
+      "dHue": 5.9,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_04_Gravity_spawn.png",
+      "b": "S11_Level_06_Outside_spawn.png",
+      "dE": 17.35,
+      "dL": 18.45,
+      "dHue": 23.4,
+      "T1": true
+    },
+    {
+      "a": "S11_Level_05_Recursion_spawn.png",
+      "b": "S11_Level_06_Outside_spawn.png",
+      "dE": 5.41,
+      "dL": 3.72,
+      "dHue": 29.3,
+      "T1": true
+    }
+  ],
+  "failures": []
+}
