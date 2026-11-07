@@ -1,0 +1,10 @@
+{
+  "levels": [
+    { "levelId": "Level_01_Entry" },
+    { "levelId": "Level_02_Rotation", "windCutoffHz": 560 },
+    { "levelId": "Level_03_Connection", "droneHz": 48 },
+    { "levelId": "Level_04_Gravity", "droneHz": 45, "droneGain": 0.62 },
+    { "levelId": "Level_05_Recursion", "droneHz": 42, "droneGain": 0.56, "windGain": 0.32 },
+    { "levelId": "Level_06_Outside", "droneGain": 0.38, "windGain": 0.34, "windCutoffHz": 520 }
+  ]
+}

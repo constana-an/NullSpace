@@ -11,7 +11,7 @@ namespace NullSpace.Puzzles
     /// SYS-03 playtest log: one <c>[Playtest]</c> line in Player.log per spatial action, for counting what testers
     /// tried. Format: <c>[Playtest] &lt;event&gt; level=&lt;id&gt; key=value …</c> (values without spaces, so the lines
     /// split on whitespace). Events: level_start, rotate (ok / rejected), connect (ok / rejected), traverse
-    /// (ok / blocked), reset, level_complete. Locked verbs are logged by PlayerInputController.
+    /// (ok / blocked), object_traverse (Ch2: ok / rejected), reset, level_complete. Locked verbs are logged by PlayerInputController.
     /// Only listens; never changes game state.
     /// </summary>
     public class PlaytestLog : MonoBehaviour
@@ -65,11 +65,15 @@ namespace NullSpace.Puzzles
                 puzzle.PuzzleReset += OnReset;
                 puzzle.Completed += OnCompleted;
             }
+            ObjectTraversal.Traversed += OnObjectTraversed;
+            ObjectTraversal.Rejected += OnObjectRejected;
             Write("level_start", $"comfort={ComfortSettings.Rotation}");
         }
 
         void OnDestroy()
         {
+            ObjectTraversal.Traversed -= OnObjectTraversed;
+            ObjectTraversal.Rejected -= OnObjectRejected;
             if (rotation != null)
             {
                 rotation.RotationCompleted -= OnRotated;
@@ -139,6 +143,17 @@ namespace NullSpace.Puzzles
         }
 
         void OnBlocked(string socketId) => Write("traverse", $"target={Short(socketId)} result=blocked");
+
+        // Ch2 §2: object_traverse id=<box> from=<sock> to=<sock> result=ok | result=rejected reason=blocked|toolarge|type
+        void OnObjectTraversed(MovableBody body, string source, string target) =>
+            Write("object_traverse", $"id={body.Id} from={Short(source)} to={Short(target)} result=ok");
+
+        void OnObjectRejected(MovableBody body, string source, string target, ObjectTraversalRejection reason)
+        {
+            string token = reason == ObjectTraversalRejection.ExitBlocked ? "blocked"
+                : reason == ObjectTraversalRejection.TooLarge ? "toolarge" : "type";
+            Write("object_traverse", $"id={body.Id} from={Short(source)} to={Short(target)} result=rejected reason={token}");
+        }
 
         void OnReset() =>
             Write("reset", $"n={puzzle.ResetCount} attemptTime={F(m_ElapsedBeforeReset)} total={F(Time.time - m_SceneStart)}");

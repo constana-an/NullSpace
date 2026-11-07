@@ -114,8 +114,9 @@ namespace NullSpace.Rooms
                 () => m_SealClip != null ? m_SealClip
                     : m_SealClip = SynthTones.Knock("Cue_Seal", 0.3f, 90f, 0.08f, 700f, 0.03f, 0.5f, 4401));
 
+        // S11 loudness pass: the pass clip (forceField, ~0.6 RMS) sat ~9 dB above the start / arrive clips (~0.2 RMS).
         void PlayTraversePhase(SoundId id) =>
-            SoundPlayer.Play2D(id, 0.7f, Random.Range(0.97f, 1.03f), AudioBusId.Sfx, id switch
+            SoundPlayer.Play2D(id, id == SoundId.TraversePass ? 0.3f : 0.7f, Random.Range(0.97f, 1.03f), AudioBusId.Sfx, id switch
             {
                 SoundId.TraverseStart => () => m_Clips[(int)SpatialCue.Traverse], // the original whoosh
                 SoundId.TraversePass => () => m_PassClip != null ? m_PassClip
@@ -154,7 +155,9 @@ namespace NullSpace.Rooms
                     break;
                 case SpatialCue.Connect:
                     // The bank forceField resonance layers over the existing synth rising swell (contract §2).
-                    SoundPlayer.Play2D(SoundId.ConnectCommit, 0.8f, 1f, AudioBusId.Sfx);
+                    // S11 loudness pass: forceField is ~0.6 RMS (3× the other cues' clips); 0.45 keeps it the
+                    // loudest feedback cue by ~4 dB instead of ~10 dB.
+                    SoundPlayer.Play2D(SoundId.ConnectCommit, 0.45f, 1f, AudioBusId.Sfx);
                     m_Source.PlayOneShot(m_Clips[(int)SpatialCue.Connect], 0.5f);
                     break;
                 case SpatialCue.Reject:

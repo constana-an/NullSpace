@@ -4,29 +4,50 @@ using System.Collections.Generic;
 namespace NullSpace.Core
 {
     /// <summary>
-    /// The player-facing level order (SYS-01, Levels_v0.2 §0.4). Prototype_01 and the sandboxes are in the build for
+    /// The player-facing level order (SYS-01, Levels_v0.2 §0.4; chapter-flattened per Chapters_Design §2): every
+    /// playable chapter's levels in chapter / in-chapter order. Prototype_01 and the sandboxes are in the build for
     /// tests and <c>-level</c>, but not in this list, so the menu, Continue and level-to-level flow never reach them.
     /// The generator writes Build Settings as: MainMenu, these levels in order, then every other level scene.
+    /// The API is unchanged from the hardcoded six-level era; the list now comes from <see cref="Chapters"/> and
+    /// re-flattens when a test overrides the chapter data. <see cref="Number"/> keeps the global "01"… log numbering;
+    /// chapter-aware display uses <see cref="NumberInChapter"/> ("1-03").
     /// </summary>
     public static class LevelSequence
     {
         public const string MainMenuScene = "MainMenu";
 
-        static readonly string[] s_Levels =
+        static string[] s_Levels = Flatten(Chapters.All);
+        static int s_Version = Chapters.Version;
+
+        static string[] Flatten(IReadOnlyList<ChapterInfo> chapters)
         {
-            "Level_01_Entry",
-            "Level_02_Rotation",
-            "Level_03_Connection",
-            "Level_04_Gravity",
-            "Level_05_Recursion",
-            "Level_06_Outside",
-        };
+            var list = new List<string>();
+            foreach (ChapterInfo chapter in chapters)
+                if (chapter.IsPlayable)
+                    for (int i = 0; i < chapter.Levels.Count; i++)
+                        list.Add(chapter.Levels[i]);
+            return list.ToArray();
+        }
 
-        public static IReadOnlyList<string> Levels => s_Levels;
+        static void EnsureFresh()
+        {
+            if (s_Version == Chapters.Version) return;
+            s_Version = Chapters.Version;
+            s_Levels = Flatten(Chapters.All);
+        }
 
-        public static string First => s_Levels[0];
+        public static IReadOnlyList<string> Levels
+        {
+            get { EnsureFresh(); return s_Levels; }
+        }
 
-        public static int IndexOf(string levelId) => Array.IndexOf(s_Levels, levelId);
+        public static string First => Levels[0];
+
+        public static int IndexOf(string levelId)
+        {
+            EnsureFresh();
+            return Array.IndexOf(s_Levels, levelId);
+        }
 
         public static bool Contains(string levelId) => IndexOf(levelId) >= 0;
 
@@ -39,11 +60,23 @@ namespace NullSpace.Core
 
         public static bool IsLast(string levelId) => IndexOf(levelId) == s_Levels.Length - 1;
 
-        /// <summary>"01", "02"… for display; "" outside the sequence.</summary>
+        /// <summary>"01", "02"… global numbering, kept for logs and tests; "" outside the sequence.</summary>
         public static string Number(string levelId)
         {
             int i = IndexOf(levelId);
             return i >= 0 ? (i + 1).ToString("00") : "";
+        }
+
+        /// <summary>
+        /// Chapter-aware display number ("1-03" = chapter 1, third level); "" outside every chapter. Menus, the HUD
+        /// and the completion screens show this; <see cref="Number"/> stays the global log index.
+        /// </summary>
+        public static string NumberInChapter(string levelId)
+        {
+            ChapterInfo chapter = Chapters.Of(levelId);
+            int i = Chapters.IndexInChapter(levelId);
+            if (chapter == null || i < 0) return "";
+            return $"{Chapters.NumberOf(chapter)}-{(i + 1):00}";
         }
 
         public static string DisplayName(string levelId) => UiText.Get("level." + levelId);

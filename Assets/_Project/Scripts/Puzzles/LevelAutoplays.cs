@@ -21,6 +21,7 @@ namespace NullSpace.Puzzles
                 case Level05Autoplay.Id: return go.AddComponent<Level05Autoplay>();
                 case Level06Autoplay.Id: return go.AddComponent<Level06Autoplay>();
                 case PrototypeAutoplay.PrototypeLevelId: return go.AddComponent<PrototypeAutoplay>();
+                case SandboxObjectDoorsAutoplay.Id: return go.AddComponent<SandboxObjectDoorsAutoplay>();
             }
             Object.Destroy(go);
             return null;

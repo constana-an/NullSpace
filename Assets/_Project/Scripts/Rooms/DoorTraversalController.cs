@@ -60,9 +60,28 @@ namespace NullSpace.Rooms
         public event Action<string, string, TraversalResult> Traversed;
         /// <summary>Raised with the target socket when its exit box is blocked.</summary>
         public event Action<string> Blocked;
+        /// <summary>
+        /// Ch2 §3: the player walked up to a connected, powered door whose pass rule stops players (an ObjectOnly end):
+        /// (socket, why). Raised once per approach; again only after the player has been 1 m clear of the opening.
+        /// </summary>
+        public event Action<string, PassBlock> PassRefused;
+        /// <summary>
+        /// Ch2 auto-nudge: (target socket, bodies) when objects in the player's exit box were moved clear so the player
+        /// could come through. Raised from the traversal's Begin (before the fade).
+        /// </summary>
+        public event Action<string, IReadOnlyList<MovableBody>> BodiesNudged;
+        /// <summary>Ch2 auto-nudge: the bodies moved by the last nudge (empty if none yet).</summary>
+        public IReadOnlyList<MovableBody> LastNudged => m_LastNudged;
+        /// <summary>Ch2 §3: the socket of the last <see cref="PassRefused"/> (null if none yet).</summary>
+        public string LastPassRefused { get; private set; }
 
         static readonly Collider[] s_Overlaps = new Collider[16];
         readonly List<string> m_WasDisarmed = new List<string>();
+        readonly HashSet<string> m_Refused = new HashSet<string>();
+        readonly List<MovableBody> m_Nudge = new List<MovableBody>();
+        readonly List<Vector3> m_NudgeFrom = new List<Vector3>();
+        readonly List<MovableBody> m_LastNudged = new List<MovableBody>();
+        readonly List<string> m_RefusedScratch = new List<string>();
         Vector3 m_Last;
         bool m_HasLast;
         float m_Elapsed, m_Duration;
@@ -98,6 +117,7 @@ namespace NullSpace.Rooms
             m_Duration = 0f;
             LastTraversalSeamless = false;
             Arming.Clear();
+            m_Refused.Clear();
             m_HasLast = false;
         }
 
@@ -117,6 +137,7 @@ namespace NullSpace.Rooms
             // Segment test (previous → now) on the trigger plane: a body at 20 m/s (0.33 m per 60 fps frame, more on a
             // hitch) cannot skip it.
             if (m_HasLast && !player.InStasis && !rotating) TryTrigger(m_Last, now);
+            if (!player.InStasis && State == TraversalState.Idle) CheckPassRefusals(player.transform.position);
             m_Last = player.transform.position;
             m_HasLast = true;
         }
@@ -149,6 +170,8 @@ namespace NullSpace.Rooms
                 string partner = graph.Graph.PartnerOf(door.socketId);
                 // SYS-14: a connected but unpowered socket is a solid offline film, never a doorway.
                 if (partner == null || !graph.Graph.IsTraversable(door.socketId) || !Arming.IsArmed(door.socketId)) continue;
+                // Ch2 §3: an ObjectOnly end is solid to the player (its film has a collider); never map through it.
+                if (graph.PlayerPassBlock(door.socketId) != PassBlock.None) continue;
                 DoorFrame frame = room.GetDoorFrame(door.socketId);
                 bool seamless = graph.IsSeamlessLink(door.socketId, partner);
                 if (seamlessOnly && !seamless) continue;
@@ -181,7 +204,7 @@ namespace NullSpace.Rooms
             };
 
             TraversalRejection rejection = DoorTraversalSolver.TrySolve(source, target, body,
-                (c, h, r) => IsExitBlocked(targetRoom, c, h, r), out TraversalResult result);
+                (c, h, r) => IsExitBlocked(targetRoom, targetId, c, h, r), out TraversalResult result);
             if (rejection == TraversalRejection.ExitBlocked)
             {
                 player.Place(previous, player.transform.rotation, Vector3.zero);
@@ -289,17 +312,93 @@ namespace NullSpace.Rooms
                 if (Arming.IsArmed(id)) graph.SetForcedSolid(id, false);
         }
 
-        static bool IsExitBlocked(RoomShell room, Vector3 center, Vector3 halfExtents, Quaternion rotation)
+        /// <summary>
+        /// Ch2 §3: the player is at a door that refuses players (body within 0.15 m of the wall's inner face along the
+        /// door normal, inside the opening rectangle) → <see cref="PassRefused"/> once; re-armed 1 m away.
+        /// </summary>
+        void CheckPassRefusals(Vector3 position)
+        {
+            const float Reach = 0.15f, Clear = 1f;
+            PlayerTuning tuning = player.Tuning;
+            if (m_Refused.Count > 0)
+            {
+                m_RefusedScratch.Clear();
+                foreach (string id in m_Refused)
+                    if (graph.RoomOf(id) == null || DistanceToFilm(graph.FrameOf(id), position, tuning) > Clear)
+                        m_RefusedScratch.Add(id);
+                foreach (string id in m_RefusedScratch) m_Refused.Remove(id);
+            }
+            RoomShell room = graph.PlayerRoom != null ? graph.PlayerRoom : graph.FindRoomContaining(position, TriggerRoomMargin);
+            if (room == null) return;
+            foreach (DoorOpening door in room.Doors)
+            {
+                if (m_Refused.Contains(door.socketId) || !graph.Graph.IsTraversable(door.socketId)) continue;
+                PassBlock why = graph.PlayerPassBlock(door.socketId);
+                if (why == PassBlock.None) continue;
+                if (DistanceToFilm(room.GetDoorFrame(door.socketId), position, tuning) > Reach) continue;
+                m_Refused.Add(door.socketId);
+                LastPassRefused = door.socketId;
+                PassRefused?.Invoke(door.socketId, why);
+            }
+        }
+
+        /// <summary>Gap between the player's body and the inner face of the door's wall / slab (0 when at or past it);
+        /// infinity outside the opening rectangle.</summary>
+        float DistanceToFilm(in DoorFrame frame, Vector3 position, PlayerTuning tuning)
+        {
+            Vector3 d = position - frame.Center;
+            if (Mathf.Abs(Vector3.Dot(d, frame.Right)) > frame.Width * 0.5f
+                || Mathf.Abs(Vector3.Dot(d, frame.Up)) > frame.Height * 0.5f)
+                return float.PositiveInfinity;
+            float along = Mathf.Abs(Vector3.Dot(player.Up, frame.Normal));
+            float extent = along * tuning.height * 0.5f + (1f - along) * tuning.radius;
+            float gap = -Vector3.Dot(d, frame.Normal) - frame.Thickness * 0.5f - extent; // from the inner face
+            return Mathf.Max(0f, gap);
+        }
+
+        /// <summary>
+        /// Exit box test for the player. Room geometry and fixtures always block. A movable object blocks too, except in
+        /// a level with <c>objectTraversal</c> (Ch2 auto-nudge): then every object in the exit box is moved clear
+        /// (<see cref="MovableBody.TryPlanNudge"/>, all or nothing) and the player is admitted; if one cannot be moved,
+        /// the exit is blocked as before and nothing moves.
+        /// </summary>
+        bool IsExitBlocked(RoomShell room, string targetId, Vector3 center, Vector3 halfExtents, Quaternion rotation)
         {
             // Shrunk so a box resting against the floor or the wall's inner face is not "blocked" by them.
             Vector3 half = Vector3.Max(halfExtents - Vector3.one * ExitBoxShrink, Vector3.one * 0.01f);
             int count = Physics.OverlapBoxNonAlloc(center, half, s_Overlaps, rotation, ~0, QueryTriggerInteraction.Ignore);
+            bool nudge = graph.ObjectTraversalEnabled;
+            m_Nudge.Clear();
             for (int i = 0; i < count; i++)
             {
                 // SYS-15: a movable object sitting in the exit volume blocks the doorway just like room geometry.
-                if (s_Overlaps[i].GetComponent<MovableBody>() != null) return true;
+                MovableBody body = s_Overlaps[i].GetComponent<MovableBody>();
+                if (body != null)
+                {
+                    if (!nudge) return true;
+                    if (!m_Nudge.Contains(body)) m_Nudge.Add(body);
+                    continue;
+                }
                 if (room.OwnsCollider(s_Overlaps[i])) return true;
             }
+            if (m_Nudge.Count == 0) return false;
+
+            DoorFrame door = room.GetDoorFrame(targetId);
+            m_NudgeFrom.Clear();
+            foreach (MovableBody body in m_Nudge)
+            {
+                // Planned one at a time against the boxes already moved, so two boxes never pick the same spot.
+                if (!body.TryPlanNudge(door, center, halfExtents, rotation, out Vector3 target))
+                {
+                    for (int i = m_NudgeFrom.Count - 1; i >= 0; i--) m_Nudge[i].UndoNudge(m_NudgeFrom[i]);
+                    return true;
+                }
+                m_NudgeFrom.Add(body.transform.position);
+                body.ApplyNudge(target);
+            }
+            m_LastNudged.Clear();
+            m_LastNudged.AddRange(m_Nudge);
+            BodiesNudged?.Invoke(targetId, m_LastNudged);
             return false;
         }
     }

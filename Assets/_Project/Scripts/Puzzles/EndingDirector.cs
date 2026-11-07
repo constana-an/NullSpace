@@ -34,7 +34,8 @@ namespace NullSpace.Puzzles
     ///    Music and Ambient buses to 0 within 2 s of Detaching, and this wind is not on those buses, so it is never
     ///    ducked;
     ///  - the title (<c>EndingView</c>) shows NULL SPACE and the PuzzleDirector stats for ~<see cref="TitleSeconds"/>
-    ///    or until Confirm; progress is marked as all levels completed; fade out and back to the main menu.
+    ///    or until Confirm; progress is saved by the level flow (the chapter counts as completed) and the scene
+    ///    fades back to the main menu.
     /// Comfort "reduced motion": no camera move — fade to black, cut to the static far shot, title.
     /// Runs on scaled time (the pause menu cannot open while the puzzle blocks input).
     /// </summary>
@@ -76,6 +77,7 @@ namespace NullSpace.Puzzles
         public float StateSeconds { get; private set; }
         /// <summary>The ending's own wind loop, 0..1. Independent of the AudioBus ducks, so it never fades with them.</summary>
         public float WindVolume { get; private set; }
+
         /// <summary>The detached camera (the player's view camera) while the ending runs.</summary>
         public Camera EndingCamera { get; private set; }
         /// <summary>The point the camera keeps looking at (the player's feet at <see cref="Begin"/>).</summary>
@@ -323,9 +325,8 @@ namespace NullSpace.Puzzles
                 if (EndingCamera != null) PoseCamera(1f); // the exact end of the crane shot, held under the title
             }
             else CutToFarShot();
-            // The ending counts as clearing the game (sequence levels only: sandboxes never write the save).
-            LevelInfo level = LevelInfo.Find();
-            if (level != null && level.InSequence) GameProgress.Current.MarkGameCompleted();
+            // Chapters_Design §3: the chapter (not the whole game) is marked complete when the show is over —
+            // LevelFlowDirector listens for Finished and records it on the way to the main menu.
             EnableConfirmInput();
             SetState(EndingState.Title);
         }

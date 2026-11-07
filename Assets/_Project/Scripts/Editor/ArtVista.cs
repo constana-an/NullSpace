@@ -29,8 +29,10 @@ namespace NullSpace.EditorTools
         public static float GroundHeight(LevelLayout level) =>
             ArtExteriorBuilding.TryPlan(level, out ArtExteriorBuilding.Plan plan) ? Mathf.Min(GroundY, plan.Cube.min.y) : GroundY;
 
-        public static GameObject Build(LevelLayout level, ArtMaterials mats)
+        /// <param name="density">S11 vistaDensity: multiplies the near / mid / far block counts (1 = unchanged, same blocks).</param>
+        public static GameObject Build(LevelLayout level, ArtMaterials mats, float density = 1f)
         {
+            int Count(int n) => Mathf.Max(1, Mathf.RoundToInt(n * density));
             Bounds bounds = LevelBounds(level);
             float groundY = GroundHeight(level);
             Vector3 c = bounds.center;
@@ -63,7 +65,7 @@ namespace NullSpace.EditorTools
 
             // Near ring: sunlit planes with Navy slab bands (sub-mesh 1), setbacks, the odd skybridge.
             var nearBlocks = new List<(Vector2 c, float w, float d, float h)>();
-            int nearCount = 16;
+            int nearCount = Count(16);
             for (int i = 0; i < nearCount; i++)
             {
                 float angle = (i + F(-0.3f, 0.3f)) / nearCount * Mathf.PI * 2f;
@@ -88,7 +90,7 @@ namespace NullSpace.EditorTools
                 near.Box(mid3 + Vector3.up * 1.4f, size + new Vector3(alongX ? 0f : 0.6f, -1.6f, alongX ? 0.6f : 0f), 1);
             }
 
-            int midCount = 22;
+            int midCount = Count(22);
             for (int i = 0; i < midCount; i++)
             {
                 float angle = (i + 0.5f + F(-0.35f, 0.35f)) / midCount * Mathf.PI * 2f;
@@ -97,7 +99,7 @@ namespace NullSpace.EditorTools
                 Tower(mid, p, w, d, h, rng, bands: true, groundY);
             }
 
-            int farCount = 30;
+            int farCount = Count(30);
             for (int i = 0; i < farCount; i++)
             {
                 float angle = (i + F(-0.4f, 0.4f)) / farCount * Mathf.PI * 2f;

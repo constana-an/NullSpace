@@ -91,6 +91,24 @@ namespace NullSpace.EditorTools
                     EditorApplication.Exit(0);
                     return;
                 }
+                if (set == "paper")
+                {
+                    CapturePaper(folder);
+                    EditorApplication.Exit(0);
+                    return;
+                }
+                if (set == "styles")
+                {
+                    CaptureStyleSamples(folder, Arg("-sampleStyle", "0ABC"));
+                    EditorApplication.Exit(0);
+                    return;
+                }
+                if (set == "moods")
+                {
+                    CaptureMoods(folder);
+                    EditorApplication.Exit(0);
+                    return;
+                }
                 var shots = new List<Shot>();
                 if (set != "levels") shots.AddRange(Shots);
                 if (set == "levels" || set == "all") shots.AddRange(LevelShots);
@@ -221,6 +239,204 @@ namespace NullSpace.EditorTools
             finally
             {
                 player.fieldOfView = playerFov;
+            }
+        }
+
+        // ------------------------------------------------------------------------------------------ S14 Paper_v1 slice
+
+        public const string PaperLevel = "Sandbox_Paper_01";
+
+        /// <summary>The four fixed S14 shots in Sandbox_Paper_01 and the gameplay objects whose legibility each one tests.</summary>
+        public static readonly (string name, Shot shot, string[] targets)[] PaperShots =
+        {
+            ("1_H_spawn", new Shot { Level = PaperLevel, Eye = new Vector3(0f, 1.65f, -1.5f), Yaw = 0f, Pitch = 4f },
+                new[] { "DoorFrame_Socket_H_01", "DoorFrame_Socket_H_02", "Membrane_Socket_H_01", "Membrane_Socket_H_02",
+                        "RoomPlate_Socket_H_01", "Box_01", "ExitPad", "ExitLabel" }),
+            ("2_R_mid_rotation", new Shot { Level = PaperLevel, Eye = new Vector3(-1.2f, 1.65f, 13.6f), Yaw = 15f, Pitch = 12f,
+                RoomBAngle = 45f, Room = "Room_R" },
+                new[] { "Band_", "BandLine_", "AxisDisc_", "DoorFrame_Socket_R_02", "Membrane_Socket_R_02" }),
+            ("3_door_wall", new Shot { Level = PaperLevel, Eye = new Vector3(2.9f, 1.65f, -3.2f), Yaw = -38f, Pitch = 2f },
+                new[] { "DoorFrame_Socket_H_01", "DoorFrame_Socket_H_02", "DoorFrame_Socket_H_03", "Membrane_Socket_H_01",
+                        "Membrane_Socket_H_02", "Membrane_Socket_H_03", "PowerLamp_Socket_H_03", "PowerSign_Plate_H_01",
+                        "PowerCable_", "Plate_H_01_Surface", "Fixture_Tray_H_01", "Box_01", "ExitPad" }),
+            ("4_window_vista", new Shot { Level = PaperLevel, Eye = new Vector3(1.2f, 1.65f, -0.4f), Yaw = 84f, Pitch = 7f },
+                new string[0]),
+        };
+
+        /// <summary>
+        /// S14: the four shots as <c>S14paper_&lt;shot&gt;.png</c>, plus for every legibility target a render with that
+        /// target's renderers hidden (<c>mask_&lt;shot&gt;__&lt;target&gt;.png</c>): the changed pixels are exactly the object,
+        /// and the hidden render gives what is behind it (Tools/ArtAudit/legibility.py turns the pairs into contrast).
+        /// </summary>
+        static void CapturePaper(string folder)
+        {
+            EditorSceneManager.OpenScene(ScenePathOf(PaperLevel), OpenSceneMode.Single);
+            // RoomGraphManager applies the offline film at runtime; show the same state in the edit-mode capture.
+            RoomGraphManager graph = UnityEngine.Object.FindAnyObjectByType<RoomGraphManager>();
+            LevelLayout paperLayout = LevelLayout.FromJson(File.ReadAllText($"Assets/_Project/Data/Levels/{PaperLevel}.json"));
+            foreach (RoomLayout room in paperLayout.rooms)
+            foreach (DoorLayout door in room.doors.Where(d => !d.powered))
+            {
+                GameObject film = GameObject.Find($"Membrane_{door.socketId}");
+                var fr = film != null ? film.GetComponent<MeshRenderer>() : null;
+                if (fr != null && graph != null && graph.MembraneOffline != null) fr.sharedMaterial = graph.MembraneOffline;
+            }
+            Renderer[] all = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var (name, shot, targets) in PaperShots)
+            {
+                Render(shot, Path.Combine(folder, $"S14paper_{name}.png"));
+                foreach (string target in targets)
+                {
+                    Renderer[] hit = all.Where(r => r.enabled && IsUnder(r.transform, target)).ToArray();
+                    if (hit.Length == 0)
+                    {
+                        Debug.LogWarning($"[ArtCapture] paper {name}: no renderer for '{target}'");
+                        continue;
+                    }
+                    foreach (Renderer r in hit) r.enabled = false;
+                    try
+                    {
+                        Render(shot, Path.Combine(folder, $"mask_{name}__{target.TrimEnd('_')}.png"));
+                    }
+                    finally
+                    {
+                        foreach (Renderer r in hit) r.enabled = true;
+                    }
+                }
+            }
+            int tris = all.Where(r => r.enabled).Select(r => r.GetComponent<MeshFilter>()).Where(f => f != null && f.sharedMesh != null)
+                .Sum(f => Enumerable.Range(0, f.sharedMesh.subMeshCount).Sum(i => (int)f.sharedMesh.GetIndexCount(i)) / 3);
+            Debug.Log($"[ArtCapture] paper: {all.Length} renderers, {tris} triangles in the scene");
+            foreach (string room in new[] { "Room_H", "Room_R" })
+            {
+                GameObject r = GameObject.Find(room);
+                if (r == null) continue;
+                int t = r.GetComponentsInChildren<MeshFilter>().Where(f => f.sharedMesh != null)
+                    .Sum(f => Enumerable.Range(0, f.sharedMesh.subMeshCount).Sum(i => (int)f.sharedMesh.GetIndexCount(i)) / 3);
+                Debug.Log($"[ArtCapture] paper: {room} {t} triangles");
+            }
+        }
+
+        static bool IsUnder(Transform t, string prefix)
+        {
+            for (; t != null; t = t.parent)
+                if (t.name.StartsWith(prefix, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        // ------------------------------------------------------------------------------------------ S12 style samples
+
+        /// <summary>The four fixed S12 shots (ArtBible §14): name, level, shot (eye / angles / optional room turn).</summary>
+        public static readonly (string name, string level, Shot shot)[] StyleShots =
+        {
+            ("1_L03_H_spawn", "Level_03_Connection", new Shot { Eye = new Vector3(0f, 1.65f, -1.5f), Yaw = 0f, Pitch = 6f }),
+            ("2_L02_R_mid_rotation", "Level_02_Rotation",
+                new Shot { Eye = new Vector3(-1.2f, 1.65f, 13.6f), Yaw = 15f, Pitch = 12f, RoomBAngle = 45f, Room = "Room_R" }),
+            // Level 06 Room_Z south wall: Z_01 Fixed (Navy frame, connected to H_01: open membrane) under Z_04 (Signal Red,
+            // sealed), the rotation safety band round the room.
+            ("3_L06_Z_fixed_vs_red", "Level_06_Outside", new Shot { Eye = new Vector3(-38.5f, 1.65f, 2.8f), Yaw = -167.6f, Pitch = 12f }),
+            ("4_L06_V_north_window", "Level_06_Outside", new Shot { Eye = new Vector3(9.6f, 1.65f, -1.6f), Yaw = -14f, Pitch = 6f }),
+        };
+
+        /// <summary>
+        /// S12 chapter-3 direction samples: every <see cref="StyleShots"/> shot for each requested direction
+        /// (<c>-sampleStyle</c>: any of 0 = current Art_v2, A, B, C), as <c>S12style_&lt;X&gt;_&lt;shot&gt;.png</c> plus a
+        /// <c>lineprobe_</c> copy (outline in pure magenta). Each variant reopens the scene, so a restyle never leaks.
+        /// </summary>
+        static void CaptureStyleSamples(string folder, string which)
+        {
+            foreach (char id in which)
+            {
+                StyleSamples.Direction d = id == '0' ? null : StyleSamples.Get(id);
+                if (id != '0' && d == null) throw new ArgumentException($"-sampleStyle: unknown direction '{id}'");
+                foreach (var group in StyleShots.GroupBy(sh => sh.level))
+                {
+                    EditorSceneManager.OpenScene(ScenePathOf(group.Key), OpenSceneMode.Single);
+                    if (d != null) StyleSamples.Apply(d);
+                    Volume volume = UnityEngine.Object.FindObjectsByType<Volume>(FindObjectsSortMode.None).FirstOrDefault();
+                    NullSpaceOutline outline = null;
+                    volume?.sharedProfile.TryGet(out outline);
+                    foreach (var (name, _, shot) in group)
+                    {
+                        string tag = id == '0' ? "0" : id.ToString();
+                        Render(shot, Path.Combine(folder, $"S12style_{tag}_{name}.png"));
+                        if (outline == null) continue;
+                        Color old = outline.color.value;
+                        outline.color.Override(Color.magenta);
+                        try
+                        {
+                            Render(shot, Path.Combine(folder, $"lineprobe_S12style_{tag}_{name}.png"));
+                        }
+                        finally
+                        {
+                            outline.color.Override(old);
+                        }
+                    }
+                }
+                Debug.Log($"[ArtCapture] style sample {(d != null ? d.Id + " " + d.Name : "0 current Art_v2")} done");
+            }
+        }
+
+        // ------------------------------------------------------------------------------------------ S11 level moods
+
+        public static readonly string[] MoodLevels =
+            { "Level_01_Entry", "Level_02_Rotation", "Level_03_Connection", "Level_04_Gravity", "Level_05_Recursion", "Level_06_Outside" };
+
+        /// <summary>
+        /// S11 W1 (§6.5): per level the main room's first look = the spawn point (eye 1.65 m, the JSON yaw, pitch 6° up),
+        /// as <c>S11_&lt;level&gt;_spawn.png</c>; Issue #26 window views; the Level 06 ending final frame; and for every shot
+        /// a <c>lineprobe_*</c> copy with the outline drawn pure magenta (S4 width, Tools/ArtAudit/line_width.py).
+        /// </summary>
+        static void CaptureMoods(string folder)
+        {
+            var shots = new List<(string level, string name, Pose pose, float fov)>();
+            foreach (string id in MoodLevels)
+            {
+                LevelLayout layout = LevelLayout.FromJson(File.ReadAllText($"Assets/_Project/Data/Levels/{id}.json"));
+                Vector3 eye = layout.playerSpawn.position + Vector3.up * EyeHeight;
+                shots.Add((id, $"S11_{id}_spawn", new Pose(eye, Quaternion.Euler(-6f, layout.playerSpawn.yawDegrees, 0f)), 75f));
+            }
+            // Issue #26: window views (01: A east window; 03: L north window over X; 02 has no wall windows: A's glass roof).
+            shots.Add(("Level_01_Entry", "S11_W26_L01_A_window", new Pose(new Vector3(-2.2f, 1.65f, -3.0f), Quaternion.Euler(-12f, 70f, 0f)), 75f));
+            shots.Add(("Level_02_Rotation", "S11_W26_L02_A_skylight", new Pose(new Vector3(0f, 1.65f, -2f), Quaternion.Euler(-55f, 0f, 0f)), 75f));
+            shots.Add(("Level_03_Connection", "S11_W26_L03_L_north_window", new Pose(new Vector3(8f, 1.65f, 0.6f), Quaternion.Euler(-16f, 0f, 0f)), 75f));
+            shots.Add(("Level_03_Connection", "S11_W26_L03_X_south_window", new Pose(new Vector3(8f, 1.65f, 10.4f), Quaternion.Euler(-16f, 180f, 0f)), 75f));
+            shots.Add(("Level_06_Outside", "S11_Level_06_Outside_ending_final",
+                EndingPose(EndingFeet, EndingUp, EndingHeading, 1f), EndingFieldOfView(1f)));
+
+            foreach (var group in shots.GroupBy(sh => sh.level))
+            {
+                EditorSceneManager.OpenScene(ScenePathOf(group.Key), OpenSceneMode.Single);
+                Camera player = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name == "PlayerCamera");
+                float playerFov = player.fieldOfView;
+                Volume volume = UnityEngine.Object.FindObjectsByType<Volume>(FindObjectsSortMode.None).FirstOrDefault();
+                NullSpaceOutline outline = null;
+                volume?.sharedProfile.TryGet(out outline);
+                Debug.Log($"[ArtCapture] {group.Key}: volume profile {(volume != null ? volume.sharedProfile.name : "none")}, " +
+                          $"outline width {(outline != null ? outline.width.value : 0f):0.00}");
+                try
+                {
+                    foreach (var (level, name, pose, fov) in group)
+                    {
+                        player.fieldOfView = fov;
+                        Render(pose, Path.Combine(folder, name + ".png"), Width, Height, 2000f);
+                        if (outline == null) continue;
+                        Color old = outline.color.value;
+                        outline.color.Override(Color.magenta);
+                        try
+                        {
+                            Render(pose, Path.Combine(folder, $"lineprobe_{name}.png"), Width, Height, 2000f);
+                        }
+                        finally
+                        {
+                            outline.color.Override(old);
+                        }
+                    }
+                }
+                finally
+                {
+                    player.fieldOfView = playerFov;
+                }
             }
         }
 

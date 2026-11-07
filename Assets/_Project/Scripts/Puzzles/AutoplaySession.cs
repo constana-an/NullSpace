@@ -12,8 +12,9 @@ namespace NullSpace.Puzzles
 {
     /// <summary>
     /// <c>-autoplay</c> build verification (GDD 9.5, S6B). Without <c>-level</c>: from the main menu "New Game", play
-    /// every sequence level's main solution and let the level flow carry the run to the next level (01 → … → 06; 06
-    /// ends in the SYS-33 ending, which returns to the main menu), check the saved progress, then play Prototype_01 (main solution + Reset). With <c>-level X</c>: only X.
+    /// every published chapter's levels in order and let the level flow carry the run to the next level (chapter
+    /// title cards are dismissed, chapter ends are confirmed), then Prototype_01 (main solution + Reset). With
+    /// <c>-level X</c>: only X.
     /// Uses its own save file so a test run never touches the player's progress. Writes <c>[Autoplay] PASS/FAIL</c>
     /// lines to Player.log and quits with exit code 0 / 1. Tests start it with <see cref="Begin"/>.
     /// </summary>
@@ -158,6 +159,15 @@ namespace NullSpace.Puzzles
                 Debug.Log($"[Autoplay] Level {level} loaded");
                 yield return null;
 
+                // A chapter's first level shows the title card; it never blocks input, but dismiss it so the run
+                // is deterministic (Chapters_Design §6).
+                var card = FindAnyObjectByType<ChapterView>();
+                if (card != null && card.IsShowing)
+                {
+                    Debug.Log($"[Autoplay]    ok: chapter card \"{card.CardText}\" skipped");
+                    card.Skip();
+                }
+
                 m_FinishedRunner = null;
                 AutoplayRunner runner = LevelAutoplays.Create(level);
                 if (runner == null)
@@ -192,6 +202,39 @@ namespace NullSpace.Puzzles
                     }
                     Debug.Log("[Autoplay]    ok: ending finished, main menu loaded");
                 }
+                else if (LevelSequence.Contains(level) && Chapters.Of(level) != null
+                         && Chapters.NextLevelInChapter(level) == null)
+                {
+                    // Chapter end without an ending goal: the chapter-complete screen; confirm it so the run moves on.
+                    yield return UntilRealtime(() =>
+                    {
+                        var v = FindAnyObjectByType<GameMenuView>();
+                        return v != null && v.ChapterCompleteVisible;
+                    }, 5f);
+                    var chapterView = FindAnyObjectByType<GameMenuView>();
+                    if (chapterView == null || !chapterView.ChapterCompleteVisible)
+                    {
+                        Fail($"{level}: chapter-complete screen not shown at the chapter end");
+                        yield break;
+                    }
+                    Debug.Log($"[Autoplay]    ok: chapter complete \"{chapterView.ChapterCompleteTitle}\"");
+                    ChapterInfo nextChapter = Chapters.NextChapter(Chapters.Of(level));
+                    if (nextChapter != null)
+                    {
+                        chapterView.ChooseChapterContinue();
+                    }
+                    else
+                    {
+                        chapterView.ChooseMainMenu();
+                        yield return UntilRealtime(() => ActiveScene == LevelSequence.MainMenuScene
+                                                         && FindAnyObjectByType<MainMenuView>() != null, LoadTimeout);
+                        if (ActiveScene != LevelSequence.MainMenuScene)
+                        {
+                            Fail($"{level}: the chapter end did not return to the main menu (active scene {ActiveScene})");
+                            yield break;
+                        }
+                    }
+                }
                 else if (LevelSequence.Contains(level) && LevelSequence.Next(level) == null)
                 {
                     // The last level keeps its completion screen.
@@ -209,7 +252,8 @@ namespace NullSpace.Puzzles
             if (m_StartFromMenu && !CheckProgress()) yield break;
         }
 
-        /// <summary>After 01 → 03: every level completed on disk, and Continue opens the last one.</summary>
+        /// <summary>After the full run: every level completed on disk, the last level's chapter marked complete,
+        /// and Continue opens the last level.</summary>
         bool CheckProgress()
         {
             GameProgress.Reload();
@@ -218,8 +262,12 @@ namespace NullSpace.Puzzles
                 if (!progress.IsCompleted(level)) return Fail($"progress file does not record {level} as completed");
             string last = m_Plan.Last(LevelSequence.Contains);
             if (progress.CurrentLevel != last) return Fail($"Continue would open {progress.CurrentLevel}, expected {last}");
+            ChapterInfo lastChapter = Chapters.Of(last);
+            if (lastChapter != null && !progress.IsChapterCompleted(lastChapter.Id))
+                return Fail($"progress file does not record chapter {lastChapter.Id} as completed");
             if (m_EndingSeen && !progress.GameCompleted) return Fail("the ending ran but the progress file does not record the game as completed");
             Debug.Log($"[Autoplay]    ok: progress saved ({GameProgress.FilePath}), Continue -> {progress.CurrentLevel}" +
+                      (lastChapter != null ? $", chapter {lastChapter.Id} completed" : "") +
                       (m_EndingSeen ? ", game completed" : ""));
             return true;
         }

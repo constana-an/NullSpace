@@ -8,28 +8,36 @@ using UnityEngine.UIElements;
 namespace NullSpace.UI
 {
     /// <summary>
-    /// Main menu (SYS-01, generated scene <c>MainMenu</c>): Continue (the saved level, GDD 7.11), New Game, level
-    /// select (levels reached or unlocked by finishing the one before) and Quit. All copy comes from
-    /// <see cref="UiText"/> keys. Buttons only call <see cref="LevelFlow"/>; tests call the Choose* methods.
+    /// Main menu (SYS-01, generated scene <c>MainMenu</c>; chapters per Chapters_Design §4): Continue (the saved
+    /// level, GDD 7.11), New Game, Chapters (per chapter: title, subtitle, n/m completion; an unpublished chapter
+    /// shows COMING SOON and cannot be entered — clicking a published one opens its level select, which keeps the
+    /// usual unlock rules and the "1-03" numbering), Settings and Quit. The next uncompleted chapter is highlighted.
+    /// All copy comes from <see cref="UiText"/> keys. Buttons only call <see cref="LevelFlow"/>; tests call the
+    /// Choose* methods.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class MainMenuView : MonoBehaviour
     {
         const string HiddenClass = "main-menu-panel--hidden";
+        const string NextChapterClass = "menu-chapter--next";
 
-        VisualElement m_Main, m_Levels, m_LevelList;
+        VisualElement m_Main, m_ChaptersPanel, m_ChapterList, m_Levels, m_LevelList;
+        Label m_LevelsTitle;
         Button m_Continue;
         SettingsView m_Settings;
+        ChapterInfo m_ShownChapter;
 
         /// <summary>The SYS-04 settings screen.</summary>
         public SettingsView Settings => m_Settings;
         public bool SettingsOpen => m_Settings != null && m_Settings.IsOpen;
         readonly List<Button> m_LevelButtons = new List<Button>();
+        readonly List<Button> m_ChapterButtons = new List<Button>();
 
         public bool ContinueAvailable => GameProgress.Current.HasContinue;
         /// <summary>The level Continue opens.</summary>
         public string ContinueLevel => ContinueAvailable ? GameProgress.Current.CurrentLevel : null;
         public bool LevelSelectOpen { get; private set; }
+        public bool ChaptersOpen { get; private set; }
         /// <summary>Text on the Continue button (for tests and screenshots).</summary>
         public string ContinueText => m_Continue != null ? m_Continue.text : "";
 
@@ -38,20 +46,25 @@ namespace NullSpace.UI
             GameProgress.Reload(); // the menu always shows what is on disk
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             m_Main = root.Q("menu-main");
+            m_ChaptersPanel = root.Q("menu-chapters-panel");
+            m_ChapterList = root.Q("menu-chapter-list");
             m_Levels = root.Q("menu-levels");
             m_LevelList = root.Q("menu-level-list");
+            m_LevelsTitle = root.Q<Label>("menu-levels-title");
             m_Continue = root.Q<Button>("menu-continue");
             ApplyTexts(root);
             Bind(root, "menu-continue", ChooseContinue);
             Bind(root, "menu-new", ChooseNewGame);
-            Bind(root, "menu-select", () => ShowLevelSelect(true));
+            Bind(root, "menu-chapters", () => ShowChapters(true));
             Bind(root, "menu-quit", ChooseQuit);
-            Bind(root, "menu-back", () => ShowLevelSelect(false));
+            Bind(root, "menu-back", () => ShowChapters(false));
+            Bind(root, "menu-back-levels", BackFromLevels);
             Bind(root, "menu-settings", OpenSettings);
             m_Settings = new SettingsView(root);
             m_Settings.Closed += OnSettingsClosed;
             UiText.LanguageChanged += OnLanguageChanged;
             Refresh();
+            ShowChapters(false);
             ShowLevelSelect(false);
 
             GamePause.Resume();
@@ -82,10 +95,11 @@ namespace NullSpace.UI
             SetText(root, "menu-title", "menu.title");
             SetText(root, "menu-subtitle", "menu.subtitle");
             SetText(root, "menu-new", "menu.newGame");
-            SetText(root, "menu-select", "menu.levelSelect");
+            SetText(root, "menu-chapters", "menu.chapters");
             SetText(root, "menu-quit", "menu.quit");
             SetText(root, "menu-settings", "menu.settings");
             SetText(root, "menu-back", "menu.back");
+            SetText(root, "menu-back-levels", "menu.back");
         }
 
         static void SetText(VisualElement root, string name, string key)
@@ -109,21 +123,78 @@ namespace NullSpace.UI
                 bool available = ContinueAvailable;
                 m_Continue.SetEnabled(available);
                 m_Continue.text = available
-                    ? UiText.Get("menu.continueLevel", LevelSequence.DisplayName(ContinueLevel))
+                    ? UiText.Get("menu.continueLevel", LevelLabel(ContinueLevel))
                     : UiText.Get("menu.continue");
                 m_Continue.Focus();
             }
+            if (ChaptersOpen) BuildChapterList();
+            if (LevelSelectOpen && m_ShownChapter != null) BuildLevelList(m_ShownChapter);
+        }
+
+        static string LevelLabel(string levelId) =>
+            $"{LevelSequence.NumberInChapter(levelId)}  {LevelSequence.DisplayName(levelId)}";
+
+        void BuildChapterList()
+        {
+            if (m_ChapterList == null) return;
+            m_ChapterList.Clear();
+            m_ChapterButtons.Clear();
+            Button nextButton = null;
+            foreach (ChapterInfo chapter in Chapters.All)
+            {
+                ChapterInfo captured = chapter;
+                var button = new Button(() => ChooseChapter(captured.Id))
+                {
+                    name = "menu-chapter-" + chapter.Id,
+                };
+                button.AddToClassList("menu-button");
+                button.AddToClassList("menu-chapter");
+                var title = new Label(UiText.Get(chapter.TitleKey));
+                title.AddToClassList("menu-chapter-name");
+                button.Add(title);
+                var sub = new Label(ChapterSubtitle(chapter));
+                sub.AddToClassList("menu-chapter-sub");
+                button.Add(sub);
+                if (!chapter.IsPlayable)
+                {
+                    button.SetEnabled(false);
+                }
+                else if (!GameProgress.Current.IsChapterCompleted(chapter.Id) && nextButton == null)
+                {
+                    // The chapter the player is headed for: highlighted and focused first.
+                    button.AddToClassList(NextChapterClass);
+                    nextButton = button;
+                }
+                UiSounds.Attach(button);
+                m_ChapterList.Add(button);
+                m_ChapterButtons.Add(button);
+            }
+            (nextButton ?? (m_ChapterButtons.Count > 0 ? m_ChapterButtons[0] : null))?.Focus();
+        }
+
+        static string ChapterSubtitle(ChapterInfo chapter)
+        {
+            if (!chapter.IsPlayable) return UiText.Get("chapter.comingSoon");
+            int done = 0;
+            foreach (string levelId in chapter.Levels)
+                if (GameProgress.Current.IsCompleted(levelId)) done++;
+            return $"{UiText.Get(chapter.SubtitleKey)}    {UiText.Get("chapter.progress", done, chapter.Levels.Count)}";
+        }
+
+        void BuildLevelList(ChapterInfo chapter)
+        {
             if (m_LevelList == null) return;
+            if (m_LevelsTitle != null) m_LevelsTitle.text = UiText.Get(chapter.TitleKey);
             m_LevelList.Clear();
             m_LevelButtons.Clear();
-            foreach (string levelId in LevelSequence.Levels)
+            foreach (string levelId in chapter.Levels)
             {
                 string id = levelId;
                 bool unlocked = IsUnlocked(id);
                 var button = new Button(() => ChooseLevel(id))
                 {
                     name = "menu-level-" + id,
-                    text = unlocked ? LevelSequence.DisplayName(id) : $"{LevelSequence.DisplayName(id)}  -  {UiText.Get("menu.locked")}",
+                    text = unlocked ? LevelLabel(id) : $"{LevelLabel(id)}  -  {UiText.Get("menu.locked")}",
                 };
                 button.AddToClassList("menu-button");
                 button.SetEnabled(unlocked);
@@ -131,12 +202,14 @@ namespace NullSpace.UI
                 m_LevelList.Add(button);
                 m_LevelButtons.Add(button);
             }
+            if (m_LevelButtons.Count > 0) m_LevelButtons[0].Focus();
         }
 
         public void OpenSettings()
         {
             if (m_Settings == null) return;
             m_Main?.EnableInClassList(HiddenClass, true);
+            m_ChaptersPanel?.EnableInClassList(HiddenClass, true);
             m_Levels?.EnableInClassList(HiddenClass, true);
             m_Settings.Open();
         }
@@ -144,6 +217,7 @@ namespace NullSpace.UI
         void OnSettingsClosed()
         {
             ShowLevelSelect(false);
+            ShowChapters(false);
             m_Main?.Q<Button>("menu-settings")?.Focus();
         }
 
@@ -158,12 +232,57 @@ namespace NullSpace.UI
 
         public bool IsUnlocked(string levelId) => GameProgress.Current.IsUnlocked(levelId);
 
+        /// <summary>Opens the chapter list (or closes it back to the main panel).</summary>
+        public void ShowChapters(bool open)
+        {
+            ChaptersOpen = open;
+            m_ChaptersPanel?.EnableInClassList(HiddenClass, !open);
+            m_Main?.EnableInClassList(HiddenClass, open);
+            if (!open) ShowLevelSelect(false);
+            else
+            {
+                BuildChapterList();
+                if (m_Levels != null) m_Levels.EnableInClassList(HiddenClass, true);
+            }
+        }
+
+        /// <summary>Level select of the chosen chapter; ignored for an unpublished chapter.</summary>
+        public bool ChooseChapter(string chapterId)
+        {
+            ChapterInfo chapter = Chapters.ById(chapterId);
+            if (chapter == null || !chapter.IsPlayable) return false;
+            m_ShownChapter = chapter;
+            ShowLevelSelect(true);
+            return true;
+        }
+
+        /// <summary>Opens the level-select panel of <see cref="m_ShownChapter"/> (kept for the existing tests).</summary>
         public void ShowLevelSelect(bool open)
         {
             LevelSelectOpen = open;
+            if (open && m_ShownChapter == null)
+                m_ShownChapter = FirstPlayableChapter();
             m_Main?.EnableInClassList(HiddenClass, open);
             m_Levels?.EnableInClassList(HiddenClass, !open);
-            if (open && m_LevelButtons.Count > 0) m_LevelButtons[0].Focus();
+            if (open)
+            {
+                if (m_ChaptersPanel != null) m_ChaptersPanel.EnableInClassList(HiddenClass, true);
+                if (m_ShownChapter != null) BuildLevelList(m_ShownChapter);
+            }
+        }
+
+        /// <summary>Level list → chapter list.</summary>
+        public void BackFromLevels()
+        {
+            ShowLevelSelect(false);
+            ShowChapters(true);
+        }
+
+        static ChapterInfo FirstPlayableChapter()
+        {
+            foreach (ChapterInfo chapter in Chapters.All)
+                if (chapter.IsPlayable) return chapter;
+            return null;
         }
 
         public void ChooseContinue()

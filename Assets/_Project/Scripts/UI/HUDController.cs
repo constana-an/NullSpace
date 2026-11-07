@@ -94,6 +94,7 @@ namespace NullSpace.UI
             if (traversal != null)
             {
                 traversal.Blocked -= OnBlocked;
+                traversal.PassRefused -= OnPassRefused;
                 traversal.Traversed -= OnTraversed;
             }
             if (discovery != null) discovery.Discovered -= OnSpotted;
@@ -120,6 +121,7 @@ namespace NullSpace.UI
             if (traversal != null)
             {
                 traversal.Blocked += OnBlocked;
+                traversal.PassRefused += OnPassRefused;
                 traversal.Traversed += OnTraversed;
             }
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
@@ -320,6 +322,10 @@ namespace NullSpace.UI
 
         void OnBlocked(string socketId) =>
             ShowToast(info: false, () => UiText.Get("toast.exitBlocked", RoomGraphManager.ShortName(socketId)));
+
+        // Chapter 2: the player was stopped by a box-only door (ObjectOnly).
+        void OnPassRefused(string socketId, PassBlock why) =>
+            ShowToast(info: false, () => UiText.Get("toast.boxOnly", RoomGraphManager.ShortName(socketId)));
 
         void OnComfortChanged(RotationComfort comfort) =>
             ShowToast(info: true, () => UiText.Get("toast.rotation", UiText.Get("settings.comfort." + comfort)));

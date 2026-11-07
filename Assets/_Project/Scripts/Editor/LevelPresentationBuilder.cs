@@ -23,45 +23,34 @@ namespace NullSpace.EditorTools
     }
 
     /// <summary>
-    /// Picks the style for each level from <see cref="StylesPath"/> (levelId → style name, falling back to the
-    /// file's default and then to Greybox). Styles are registered in <see cref="Create"/>.
+    /// Picks the style for each level through <see cref="LevelStyleResolver"/> (chapter style first, then the
+    /// LevelStyles.json per-level entry, its default, and Greybox). Styles are registered in <see cref="Create"/>.
     /// </summary>
     public static class LevelPresentationBuilder
     {
         public const string StylesPath = "Assets/_Project/Data/Styles/LevelStyles.json";
         public const string GreyboxStyleName = "Greybox";
 
-        [Serializable]
-        class StyleTable
-        {
-            public string defaultStyle = GreyboxStyleName;
-            public List<Entry> levels = new List<Entry>();
-
-            [Serializable]
-            public class Entry
-            {
-                public string levelId;
-                public string style;
-            }
-        }
-
-        /// <summary>Style name per levelId, read once per generation run.</summary>
+        /// <summary>Style name per levelId, resolved per generation run.</summary>
         public static Func<string, ILevelStyle> LoadStyles()
         {
-            StyleTable table = File.Exists(StylesPath)
-                ? JsonUtility.FromJson<StyleTable>(File.ReadAllText(StylesPath))
-                : new StyleTable();
             var cache = new Dictionary<string, ILevelStyle>();
+            // S11 W1: per-level visual moods (Data/Styles/LevelMoods.json, validated; a bad file fails the run).
+            Dictionary<string, LevelMood> moods = LevelMoods.Load();
             return levelId =>
             {
-                string name = table.levels.FirstOrDefault(e => e.levelId == levelId)?.style ?? table.defaultStyle;
-                if (!cache.TryGetValue(name, out ILevelStyle style))
+                // Chapters_Design §5: the chapter's style wins; LevelStyleResolver falls back to LevelStyles.json.
+                string name = LevelStyleResolver.StyleNameFor(levelId);
+                bool art = name == ArtLevelStyle.StyleName || name == ArtLevelStyle.StyleNameV2;
+                LevelMood mood = art && moods.TryGetValue(levelId, out LevelMood m) && !m.IsEmpty ? m : null;
+                string key = mood != null ? name + "|" + levelId : name;
+                if (!cache.TryGetValue(key, out ILevelStyle style))
                 {
                     // Art_v1 and Art_v2 write the same generated materials / volume profile: one per run.
-                    bool art = name == ArtLevelStyle.StyleName || name == ArtLevelStyle.StyleNameV2;
-                    if (art && cache.Keys.Any(k => k != name && (k == ArtLevelStyle.StyleName || k == ArtLevelStyle.StyleNameV2)))
+                    if (art && cache.Keys.Select(k => k.Split('|')[0])
+                            .Any(k => k != name && (k == ArtLevelStyle.StyleName || k == ArtLevelStyle.StyleNameV2)))
                         throw new InvalidOperationException($"{StylesPath}: Art_v1 and Art_v2 cannot be mixed in one generation run.");
-                    cache[name] = style = Create(name);
+                    cache[key] = style = mood != null ? new ArtLevelStyle(name == ArtLevelStyle.StyleNameV2, mood) : Create(name);
                 }
                 return style;
             };
@@ -74,6 +63,7 @@ namespace NullSpace.EditorTools
                 case GreyboxStyleName: return new GreyboxLevelStyle();
                 case ArtLevelStyle.StyleName: return new ArtLevelStyle();
                 case ArtLevelStyle.StyleNameV2: return new ArtLevelStyle(v2: true);
+                case PaperLevelStyle.StyleName: return new PaperLevelStyle();
                 default: throw new ArgumentException($"Unknown level style '{name}' in {StylesPath}.");
             }
         }

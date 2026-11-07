@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NullSpace.Core;
 using NullSpace.Puzzles;
 using NullSpace.UI;
@@ -27,6 +28,24 @@ namespace NullSpace.Tests.PlayMode
             yield return SceneManager.LoadSceneAsync(LevelSequence.MainMenuScene, LoadSceneMode.Single);
             yield return null;
             Assert.IsNotNull(MainMenu);
+        }
+
+        [UnityTest]
+        public IEnumerator Autoplay_FromNewGame_AllPublishedLevelsThenPrototype_PassesWithoutChapterUiStalling()
+        {
+            Chapters.OverrideForTests(null);
+            yield return LoadMenu();
+            var plan = LevelSequence.Levels.Concat(new[] { "Prototype_01" }).ToArray();
+            AutoplaySession session = AutoplaySession.Begin(plan, startFromMenu: true, freshProgress: true);
+            yield return WaitUntil(() => session.Passed.HasValue, 900f);
+            Assert.IsTrue(session.Passed == true, session.FailReason);
+            CollectionAssert.AreEqual(plan, session.PassedLevels);
+            GameProgress.Reload();
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch1"));
+            Assert.IsTrue(GameProgress.Current.GameCompleted);
+            foreach (string id in LevelSequence.Levels) Assert.IsTrue(GameProgress.Current.IsCompleted(id), id);
+            Assert.AreEqual("Level_06_Outside", GameProgress.Current.CurrentLevel);
+            Object.Destroy(session.gameObject);
         }
 
         [UnityTest]

@@ -56,6 +56,21 @@
             <ui:Label name="complete-keys" class="menu-keys" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:VisualElement name="chapter-complete-layer" class="layer menu-layer" picking-mode="Ignore">
+        <ui:VisualElement class="menu menu--complete" picking-mode="Ignore">
+            <ui:Label name="chapter-complete-title" class="menu-title menu-title--complete" text="CHAPTER 1 COMPLETE" picking-mode="Ignore" />
+            <ui:Label name="chapter-complete-subtitle" class="menu-subtitle" picking-mode="Ignore" />
+            <ui:Label name="chapter-complete-stats" class="menu-stats" picking-mode="Ignore" />
+            <ui:Button name="chapter-continue" class="menu-button" text="CONTINUE TO CHAPTER 2" />
+            <ui:Button name="chapter-mainmenu" class="menu-button" text="MAIN MENU" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="chapter-card" class="chapter-card" picking-mode="Ignore">
+        <ui:Label name="chapter-card-kicker" class="chapter-card-kicker" text="CHAPTER 1" picking-mode="Ignore" />
+        <ui:Label name="chapter-card-title" class="chapter-card-title" text="THE TUTORIAL" picking-mode="Ignore" />
+        <ui:Label name="chapter-card-subtitle" class="chapter-card-subtitle" text="" picking-mode="Ignore" />
+        <ui:Label name="chapter-card-skip" class="chapter-card-skip" text="" picking-mode="Ignore" />
+    </ui:VisualElement>
     <ui:Instance template="Settings" name="settings" class="settings-instance" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;" />
     <ui:Label name="debug-overlay" picking-mode="Ignore" style="display: none; position: absolute; left: 12px; top: 12px; padding: 8px 10px; background-color: rgba(32, 36, 58, 0.85); color: rgb(245, 240, 231); font-size: 13px; -unity-text-align: upper-left; white-space: normal;" />
 </ui:UXML>

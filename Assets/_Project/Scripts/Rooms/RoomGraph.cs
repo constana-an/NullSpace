@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace NullSpace.Rooms
 {
@@ -26,10 +27,16 @@ namespace NullSpace.Rooms
         public bool IsDiscovered { get; internal set; }
         /// <summary>SYS-14: powered sockets can be traversed; an unpowered connected socket reads OFFLINE (film solid).</summary>
         public bool IsPowered { get; internal set; }
+        /// <summary>Ch2 §1: which bodies may pass (<see cref="DoorPasses.Both"/> for every pre-chapter-2 door).</summary>
+        public DoorPasses Passes { get; }
+        /// <summary>Ch2 §1: largest object edge (m) allowed through; 0 = no limit.</summary>
+        public float MaxObjectSize { get; }
 
         public DoorSocketInfo(string socketId, string roomId, bool reconfigurable, string socketType, bool enabled,
-            bool discovered, bool powered = true)
+            bool discovered, bool powered = true, DoorPasses passes = DoorPasses.Both, float maxObjectSize = 0f)
         {
+            Passes = passes;
+            MaxObjectSize = maxObjectSize;
             SocketId = socketId;
             RoomId = roomId;
             IsReconfigurable = reconfigurable;
@@ -139,7 +146,8 @@ namespace NullSpace.Rooms
                 {
                     node.m_SocketIds.Add(door.socketId);
                     graph.m_Sockets.Add(door.socketId, new DoorSocketInfo(door.socketId, room.roomId,
-                        door.IsReconfigurable, door.type, door.enabled, door.discovered, door.powered));
+                        door.IsReconfigurable, door.type, door.enabled, door.discovered, door.powered,
+                        door.PassRule, door.maxObjectSize));
                 }
             }
             // Initial edges are authored and already validated by LevelLayout; Fixed sockets may be connected here.
@@ -181,6 +189,16 @@ namespace NullSpace.Rooms
         {
             string partner = PartnerOf(socketId);
             return partner != null && IsPowered(socketId) && IsPowered(partner);
+        }
+
+        /// <summary>
+        /// Ch2 §0.3: the pass rule for <paramref name="body"/> going through <paramref name="socketId"/> to its current
+        /// partner (both ends, strictest wins). <see cref="PassBlock.None"/> for a sealed or unknown socket.
+        /// </summary>
+        public PassBlock PassBlockAt(string socketId, BodyClass body, float objectSize)
+        {
+            DoorSocketInfo self = Socket(socketId), partner = Socket(PartnerOf(socketId));
+            return self == null || partner == null ? PassBlock.None : PassRules.Why(self, partner, body, objectSize);
         }
 
         public IEnumerable<DoorConnection> Connections
@@ -304,6 +322,78 @@ namespace NullSpace.Rooms
                 Partners = partners;
                 Discovered = new HashSet<string>(discovered);
                 Powered = new HashSet<string>(powered);
+            }
+        }
+    }
+
+    /// <summary>Ch2 §1 <c>passes</c>: which bodies a door lets through. Independent of SocketType (which decides links).</summary>
+    public enum DoorPasses
+    {
+        Both,
+        /// <summary>A narrow door: the player passes, objects are stopped.</summary>
+        PlayerOnly,
+        /// <summary>A gate: objects pass, the player meets a solid membrane.</summary>
+        ObjectOnly
+    }
+
+    /// <summary>What is trying to go through a door (Ch2 §1).</summary>
+    public enum BodyClass
+    {
+        Player,
+        Object
+    }
+
+    /// <summary>Why <see cref="PassRules.CanPass"/> said no (the scanner and the logs read it).</summary>
+    public enum PassBlock
+    {
+        None,
+        /// <summary>One end is PlayerOnly (for an object) or ObjectOnly (for the player).</summary>
+        TypeBlocked,
+        /// <summary>The object is larger than min(maxObjectSize) of the two ends.</summary>
+        TooLarge
+    }
+
+    /// <summary>
+    /// Ch2 §0.3 door pass rules, pure: a body goes from door <c>a</c> to door <c>b</c> only if <b>both</b> ends allow
+    /// its class, and an object's edge must be ≤ min(maxA, maxB) (0 = no limit). The type rule is checked first.
+    /// A null end counts as an unrestricted door.
+    /// </summary>
+    public static class PassRules
+    {
+        /// <summary>Slack on the size comparison (an authored 0.5 m box passes a 0.5 m door).</summary>
+        public const float SizeTolerance = 1e-4f;
+
+        public static bool CanPass(DoorSocketInfo a, DoorSocketInfo b, BodyClass body, float objectSize) =>
+            Why(a, b, body, objectSize) == PassBlock.None;
+
+        public static PassBlock Why(DoorSocketInfo a, DoorSocketInfo b, BodyClass body, float objectSize)
+        {
+            if (!Allows(a, body) || !Allows(b, body)) return PassBlock.TypeBlocked;
+            if (body == BodyClass.Object)
+            {
+                float limit = Limit(a, b);
+                if (limit > 0f && objectSize > limit + SizeTolerance) return PassBlock.TooLarge;
+            }
+            return PassBlock.None;
+        }
+
+        /// <summary>min(maxA, maxB) over the ends that set a limit; 0 = no limit.</summary>
+        public static float Limit(DoorSocketInfo a, DoorSocketInfo b)
+        {
+            float la = a != null ? a.MaxObjectSize : 0f, lb = b != null ? b.MaxObjectSize : 0f;
+            if (la <= 0f) return Mathf.Max(0f, lb);
+            if (lb <= 0f) return la;
+            return Mathf.Min(la, lb);
+        }
+
+        static bool Allows(DoorSocketInfo door, BodyClass body)
+        {
+            if (door == null) return true;
+            switch (door.Passes)
+            {
+                case DoorPasses.PlayerOnly: return body == BodyClass.Player;
+                case DoorPasses.ObjectOnly: return body == BodyClass.Object;
+                default: return true;
             }
         }
     }

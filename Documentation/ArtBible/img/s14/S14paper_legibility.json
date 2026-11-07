@@ -1,0 +1,262 @@
+[
+  {
+    "shot": "1_H_spawn",
+    "target": "Box_01",
+    "px": 129705,
+    "L_obj": 62.8,
+    "L_bg": 90.2,
+    "dL": 27.4,
+    "dE": 21.6,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "1_H_spawn",
+    "target": "DoorFrame_Socket_H_01",
+    "px": 40008,
+    "L_obj": 63.9,
+    "L_bg": 94.8,
+    "dL": 30.9,
+    "dE": 34.9,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "1_H_spawn",
+    "target": "DoorFrame_Socket_H_02",
+    "px": 58639,
+    "L_obj": 24.0,
+    "L_bg": 94.8,
+    "dL": 70.8,
+    "dE": 63.0,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "1_H_spawn",
+    "target": "ExitLabel",
+    "px": 3676,
+    "L_obj": 23.5,
+    "L_bg": 67.6,
+    "dL": 44.1,
+    "dE": 44.8,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "1_H_spawn",
+    "target": "ExitPad",
+    "px": 52827,
+    "L_obj": 67.6,
+    "L_bg": 92.2,
+    "dL": 24.6,
+    "dE": 23.4,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "1_H_spawn",
+    "target": "Membrane_Socket_H_01",
+    "px": 69647,
+    "L_obj": 60.4,
+    "L_bg": 64.1,
+    "dL": 3.7,
+    "dE": 27.5,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "1_H_spawn",
+    "target": "Membrane_Socket_H_02",
+    "px": 77867,
+    "L_obj": 73.4,
+    "L_bg": 24.0,
+    "dL": 49.5,
+    "dE": 52.0,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "1_H_spawn",
+    "target": "RoomPlate_Socket_H_01",
+    "px": 6982,
+    "L_obj": 24.0,
+    "L_bg": 94.8,
+    "dL": 70.9,
+    "dE": 63.0,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "2_R_mid_rotation",
+    "target": "AxisDisc",
+    "px": 40343,
+    "L_obj": 62.8,
+    "L_bg": 93.8,
+    "dL": 31.0,
+    "dE": 35.5,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "2_R_mid_rotation",
+    "target": "Band",
+    "px": 843023,
+    "L_obj": 68.7,
+    "L_bg": 94.0,
+    "dL": 25.4,
+    "dE": 20.5,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "2_R_mid_rotation",
+    "target": "BandLine",
+    "px": 21109,
+    "L_obj": 38.8,
+    "L_bg": 69.0,
+    "dL": 30.2,
+    "dE": 29.4,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "2_R_mid_rotation",
+    "target": "DoorFrame_Socket_R_02",
+    "px": 47376,
+    "L_obj": 63.8,
+    "L_bg": 69.2,
+    "dL": 5.4,
+    "dE": 36.6,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "2_R_mid_rotation",
+    "target": "Membrane_Socket_R_02",
+    "px": 15535,
+    "L_obj": 59.6,
+    "L_bg": 69.0,
+    "dL": 9.4,
+    "dE": 27.8,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "Box_01",
+    "px": 16691,
+    "L_obj": 63.9,
+    "L_bg": 90.8,
+    "dL": 26.9,
+    "dE": 21.4,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "DoorFrame_Socket_H_01",
+    "px": 14684,
+    "L_obj": 63.9,
+    "L_bg": 94.5,
+    "dL": 30.6,
+    "dE": 35.0,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "DoorFrame_Socket_H_02",
+    "px": 53410,
+    "L_obj": 24.0,
+    "L_bg": 94.5,
+    "dL": 70.5,
+    "dE": 62.9,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "DoorFrame_Socket_H_03",
+    "px": 72186,
+    "L_obj": 71.6,
+    "L_bg": 90.8,
+    "dL": 19.2,
+    "dE": 28.8,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "ExitPad",
+    "px": 57980,
+    "L_obj": 67.9,
+    "L_bg": 93.4,
+    "dL": 25.5,
+    "dE": 23.9,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "Fixture_Tray_H_01",
+    "px": 17667,
+    "L_obj": 24.0,
+    "L_bg": 89.4,
+    "dL": 65.5,
+    "dE": 60.5,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "Membrane_Socket_H_01",
+    "px": 25318,
+    "L_obj": 60.4,
+    "L_bg": 74.6,
+    "dL": 14.2,
+    "dE": 29.6,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "Membrane_Socket_H_02",
+    "px": 58922,
+    "L_obj": 73.4,
+    "L_bg": 24.0,
+    "dL": 49.5,
+    "dE": 52.0,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "Membrane_Socket_H_03",
+    "px": 123617,
+    "L_obj": 60.0,
+    "L_bg": 72.7,
+    "dL": 12.7,
+    "dE": 29.3,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "Plate_H_01_Surface",
+    "px": 10865,
+    "L_obj": 64.0,
+    "L_bg": 90.1,
+    "dL": 26.1,
+    "dE": 34.5,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "PowerCable",
+    "px": 2177,
+    "L_obj": 63.6,
+    "L_bg": 92.6,
+    "dL": 29.0,
+    "dE": 34.2,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "PowerLamp_Socket_H_03",
+    "px": 1329,
+    "L_obj": 37.2,
+    "L_bg": 62.5,
+    "dL": 25.2,
+    "dE": 40.2,
+    "verdict": "PASS"
+  },
+  {
+    "shot": "3_door_wall",
+    "target": "PowerSign_Plate_H_01",
+    "px": 4824,
+    "L_obj": 24.0,
+    "L_bg": 93.0,
+    "dL": 69.1,
+    "dE": 62.2,
+    "verdict": "PASS"
+  }
+]

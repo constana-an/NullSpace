@@ -188,6 +188,9 @@ namespace NullSpace.UI
             if (source != null) source = UiText.Get("scanner.plate", source);
             if (offline != null) plain += $"  {offline}";
             if (source != null) plain += $"  ({source})";
+            // Ch2 §3: the door's own pass rule (BOX ONLY / PLAYER ONLY / MAX 0.5 m).
+            string rule = PassLabel(info);
+            if (rule != null) plain += $"  {rule}";
 
             var cells = new List<Cell>
             {
@@ -200,6 +203,7 @@ namespace NullSpace.UI
             if (note != null) cells.Add(new Cell(note, null, "scanner-cell--blocked"));
             if (offline != null) cells.Add(new Cell(offline, null, "scanner-cell--offline"));
             if (source != null) cells.Add(new Cell($"({source})", null, "scanner-cell--note"));
+            if (rule != null) cells.Add(new Cell(rule, null, "scanner-cell--note"));
             m_Rows.Add(new Row(plain, offline != null ? "scanner-row--offline" : null, cells.ToArray()));
         }
 
@@ -233,6 +237,17 @@ namespace NullSpace.UI
                 }
                 m_Body.Add(line);
             }
+        }
+
+        /// <summary>Ch2 §3: "BOX ONLY" / "PLAYER ONLY" and "MAX 0.5 m" for this socket's own data; null for a plain door.</summary>
+        public static string PassLabel(DoorSocketInfo info)
+        {
+            if (info == null) return null;
+            string type = info.Passes == DoorPasses.ObjectOnly ? UiText.Get("scanner.boxOnly")
+                : info.Passes == DoorPasses.PlayerOnly ? UiText.Get("scanner.playerOnly") : null;
+            string size = info.MaxObjectSize > 0f ? UiText.Get("scanner.maxSize", info.MaxObjectSize) : null;
+            if (type != null && size != null) return $"{type}  {size}";
+            return type ?? size;
         }
 
         static string ClassLabel(DoorFrame frame)

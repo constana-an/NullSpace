@@ -82,3 +82,98 @@
 .main-menu-level-locked {
     opacity: 0.35;
 }
+
+/* ---- chapter card (entering a chapter's first level; LevelFlow.uss owns it, not HUD.uss) ---- */
+.chapter-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(12, 14, 24, 0.55);
+}
+
+.chapter-card--visible {
+    display: flex;
+}
+
+.chapter-card-kicker {
+    color: rgb(233, 160, 142);
+    font-size: 20px;
+    letter-spacing: 14px;
+    -unity-text-align: middle-center;
+    margin-bottom: 12px;
+}
+
+.chapter-card-title {
+    color: rgb(245, 240, 231);
+    font-size: 56px;
+    -unity-font-style: bold;
+    letter-spacing: 12px;
+    -unity-text-align: middle-center;
+}
+
+.chapter-card-subtitle {
+    color: rgb(245, 240, 231);
+    font-size: 16px;
+    letter-spacing: 5px;
+    -unity-text-align: middle-center;
+    margin-top: 12px;
+    opacity: 0.75;
+}
+
+.chapter-card-skip {
+    position: absolute;
+    bottom: 48px;
+    left: 0;
+    right: 0;
+    color: rgb(245, 240, 231);
+    font-size: 12px;
+    letter-spacing: 3px;
+    -unity-text-align: middle-center;
+    opacity: 0.5;
+}
+
+/* ---- chapter-complete screen (HUD.uxml chapter-complete-layer) ---- */
+.menu-subtitle {
+    color: rgb(233, 160, 142);
+    font-size: 18px;
+    letter-spacing: 4px;
+    -unity-text-align: middle-center;
+    margin-bottom: 8px;
+}
+
+/* ---- main menu: chapter list (Chapters_Design §4) ---- */
+.menu-chapter {
+    margin-bottom: 10px;
+    padding: 10px 16px 12px 16px;
+    border-left-width: 3px;
+    border-left-color: rgba(233, 160, 142, 0);
+    align-items: flex-start;
+}
+
+.menu-chapter--next {
+    border-left-color: rgb(233, 160, 142);
+}
+
+.menu-chapter:disabled {
+    opacity: 0.4;
+}
+
+.menu-chapter-name {
+    color: rgb(245, 240, 231);
+    font-size: 19px;
+    -unity-font-style: bold;
+    letter-spacing: 3px;
+}
+
+.menu-chapter-sub {
+    color: rgb(233, 160, 142);
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-top: 3px;
+    opacity: 0.85;
+}

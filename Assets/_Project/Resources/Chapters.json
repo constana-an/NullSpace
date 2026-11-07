@@ -1,0 +1,6 @@
+{"chapters":[
+  {"id":"ch1","titleKey":"chapter.ch1.title","subtitleKey":"chapter.ch1.subtitle","style":"Art_v2",
+   "levels":["Level_01_Entry","Level_02_Rotation","Level_03_Connection","Level_04_Gravity","Level_05_Recursion","Level_06_Outside"]},
+  {"id":"ch2","titleKey":"chapter.ch2.title","subtitleKey":"chapter.ch2.subtitle","style":"Art_v2","levels":[]},
+  {"id":"ch3","titleKey":"chapter.ch3.title","subtitleKey":"chapter.ch3.subtitle","style":"Art_v2","levels":[]}
+]}

@@ -36,6 +36,8 @@ namespace NullSpace.Rooms
         public DoorTraversalController Traversal { get => traversal; set => traversal = value; }
 
         public RoomGraph Graph { get; private set; }
+        /// <summary>Ch2 §1: the level's <c>objectTraversal</c> flag (false = membranes always solid to boxes, SYS-15).</summary>
+        public bool ObjectTraversalEnabled { get; private set; }
         /// <summary>Room the player is standing in (null between rooms).</summary>
         public RoomShell PlayerRoom { get; private set; }
 
@@ -54,6 +56,7 @@ namespace NullSpace.Rooms
         }
 
         readonly Dictionary<string, SocketView> m_Sockets = new Dictionary<string, SocketView>();
+        readonly Dictionary<Collider, string> m_MembraneColliders = new Dictionary<Collider, string>();
         readonly List<RoomShell> m_Rooms = new List<RoomShell>();
         readonly List<PressurePlate> m_Plates = new List<PressurePlate>();
         readonly HashSet<string> m_Touched = new HashSet<string>();
@@ -75,7 +78,9 @@ namespace NullSpace.Rooms
 
         void Awake()
         {
-            Graph = RoomGraph.FromLayout(LevelLayout.FromJson(levelJson.text));
+            LevelLayout layout = LevelLayout.FromJson(levelJson.text);
+            Graph = RoomGraph.FromLayout(layout);
+            ObjectTraversalEnabled = layout.objectTraversal;
             if (player == null) player = FindAnyObjectByType<PlayerMotor>();
 
             m_Rooms.AddRange(FindObjectsByType<RoomShell>(FindObjectsSortMode.None));
@@ -96,6 +101,9 @@ namespace NullSpace.Rooms
                         MembraneCollider = collision.Find(membraneName)?.gameObject,
                         Frame = frames.ToArray(),
                     };
+                    Transform membraneCollider = collision.Find(membraneName);
+                    if (membraneCollider != null && membraneCollider.TryGetComponent(out Collider c))
+                        m_MembraneColliders[c] = door.socketId;
                 }
             }
             RefreshMembranes();
@@ -277,6 +285,14 @@ namespace NullSpace.Rooms
             PlayerRoom = player != null ? FindRoomContaining(player.transform.position) : null;
         }
 
+        /// <summary>Ch2: the socket whose membrane <paramref name="collider"/> is, or null (objects ignore the membranes of
+        /// doors that are open for them).</summary>
+        public string MembraneSocketOf(Collider collider) =>
+            collider != null && m_MembraneColliders.TryGetValue(collider, out string id) ? id : null;
+
+        /// <summary>Ch2 §3: the player-side pass rule at <paramref name="socketId"/> (both ends; None when sealed).</summary>
+        public PassBlock PlayerPassBlock(string socketId) => Graph.PassBlockAt(socketId, BodyClass.Player, 0f);
+
         public bool IsMembraneSolid(string socketId) =>
             m_Sockets.TryGetValue(socketId, out SocketView v) && v.MembraneCollider != null && v.MembraneCollider.activeSelf;
 
@@ -291,7 +307,8 @@ namespace NullSpace.Rooms
             // SYS-14/15: passable only when connected and both ends powered. A connected but unpowered socket stays a
             // solid dark film; force-solid (the floor hatch you just climbed out of) keeps the open look, just solid.
             bool traversable = !Graph.IsSealed(socketId) && Graph.IsTraversable(socketId);
-            bool open = traversable && !view.ForcedSolid;
+            // Ch2 §3: an ObjectOnly end makes the film solid to the player (objects ignore it, see ObjectTraversal).
+            bool open = traversable && !view.ForcedSolid && PlayerPassBlock(socketId) == PassBlock.None;
             view.Recursive = traversable && IsRecursiveMembrane(socketId);
             Material material = Graph.IsSealed(socketId) ? membraneSealed
                 : view.Recursive && membraneRecursive != null ? membraneRecursive

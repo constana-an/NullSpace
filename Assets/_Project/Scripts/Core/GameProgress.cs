@@ -6,11 +6,15 @@ using UnityEngine;
 namespace NullSpace.Core
 {
     /// <summary>
-    /// Saved progress (GDD 7.11, SYS-01): which sequence levels were reached and completed, the level Continue opens,
-    /// and best times. A small JSON file in <see cref="Application.persistentDataPath"/>, written atomically
-    /// (temp file + move) every time something changes, so quitting at any moment keeps the last state.
+    /// Saved progress (GDD 7.11, SYS-01; chapters per Chapters_Design §3): which sequence levels were reached and
+    /// completed, which chapters are completed, the level Continue opens, and best times. A small JSON file in
+    /// <see cref="Application.persistentDataPath"/>, written atomically (temp file + move) every time something
+    /// changes, so quitting at any moment keeps the last state.
     /// The Editor uses its own file, so play-testing in the Editor never touches a build's save;
     /// tests and <c>-autoplay</c> point <see cref="FilePathOverride"/> somewhere else.
+    /// The format is additive-only: v1 files (no <c>chaptersCompleted</c>) load untouched and derive chapter
+    /// completion from their completed levels / legacy <c>gameCompleted</c> flag; a v2 file read by old code simply
+    /// ignores the new field. <see cref="GameCompleted"/> is derived: every published (playable) chapter completed.
     /// </summary>
     public sealed class GameProgress
     {
@@ -34,9 +38,11 @@ namespace NullSpace.Core
             public int version = Version;
             /// <summary>The level Continue opens: the last one started or the next one after a completion.</summary>
             public string currentLevel;
-            /// <summary>The ending (SYS-33) has played: every level counts as completed.</summary>
+            /// <summary>Legacy "the ending has played" flag; kept in sync so old builds reading this file see it too.</summary>
             public bool gameCompleted;
             public List<LevelRecord> levels = new List<LevelRecord>();
+            /// <summary>Chapters whose end has been reached (S chapters). Absent in v1 saves; derived on load.</summary>
+            public List<string> chaptersCompleted = new List<string>();
         }
 
         /// <summary>Tests and autoplay: save somewhere other than the player's file. Null = default location.</summary>
@@ -57,9 +63,24 @@ namespace NullSpace.Core
         Data m_Data = new Data();
 
         public string CurrentLevel => m_Data.currentLevel;
-        /// <summary>The ending (SYS-33) has played at least once.</summary>
-        public bool GameCompleted => m_Data.gameCompleted;
+        /// <summary>Every published chapter is completed (Chapters_Design §3); false while any published chapter is open.</summary>
+        public bool GameCompleted
+        {
+            get
+            {
+                bool anyPlayable = false;
+                foreach (ChapterInfo chapter in Chapters.All)
+                {
+                    if (!chapter.IsPlayable) continue;
+                    anyPlayable = true;
+                    if (!m_Data.chaptersCompleted.Contains(chapter.Id)) return false;
+                }
+                return anyPlayable;
+            }
+        }
         public IReadOnlyList<LevelRecord> Levels => m_Data.levels;
+        /// <summary>Ids of completed chapters (file order of <see cref="Chapters.All"/>, derived on load for old saves).</summary>
+        public IReadOnlyList<string> ChaptersCompleted => m_Data.chaptersCompleted;
 
         /// <summary>Continue is offered when the saved level is still in the sequence.</summary>
         public bool HasContinue => LevelSequence.Contains(m_Data.currentLevel);
@@ -76,7 +97,9 @@ namespace NullSpace.Core
                     if (data != null)
                     {
                         data.levels ??= new List<LevelRecord>();
+                        data.chaptersCompleted ??= new List<string>();
                         progress.m_Data = data;
+                        Migrate(progress.m_Data);
                     }
                 }
             }
@@ -88,17 +111,83 @@ namespace NullSpace.Core
             return progress;
         }
 
+        /// <summary>
+        /// v1 → v1+chapters, loss-free (Chapters_Design §3): the legacy ending flag completes every published chapter;
+        /// otherwise a published chapter whose levels are all completed counts as completed (the v1 ch1 case).
+        /// Nothing is rewritten here; the next Save persists the derived state.
+        /// </summary>
+        static void Migrate(Data data)
+        {
+            foreach (ChapterInfo chapter in Chapters.All)
+            {
+                if (!chapter.IsPlayable || data.chaptersCompleted.Contains(chapter.Id)) continue;
+                if (data.gameCompleted || AllLevelsCompleted(data, chapter))
+                    data.chaptersCompleted.Add(chapter.Id);
+            }
+            // Keep the legacy flag honest for old builds reading a migrated file: it mirrors the derived value.
+            bool anyPlayable = false, allDone = true;
+            foreach (ChapterInfo chapter in Chapters.All)
+            {
+                if (!chapter.IsPlayable) continue;
+                anyPlayable = true;
+                if (!data.chaptersCompleted.Contains(chapter.Id)) allDone = false;
+            }
+            data.gameCompleted = anyPlayable && allDone;
+        }
+
+        static bool AllLevelsCompleted(Data data, ChapterInfo chapter)
+        {
+            foreach (string levelId in chapter.Levels)
+                if (data.levels.Find(r => r.levelId == levelId)?.completed != true) return false;
+            return true;
+        }
+
         public LevelRecord Record(string levelId) => m_Data.levels.Find(r => r.levelId == levelId);
 
         public bool IsCompleted(string levelId) => Record(levelId)?.completed == true;
 
-        /// <summary>Level select: the first level, any level reached or completed, and the one after a completed level.</summary>
+        public bool IsChapterCompleted(string chapterId) =>
+            chapterId != null && m_Data.chaptersCompleted.Contains(chapterId);
+
+        /// <summary>
+        /// Level select: the first level of the first playable chapter, the first level of a chapter whose previous
+        /// playable chapter is completed, any level reached or completed, and the level after a completed one
+        /// (Chapters_Design §3: chapter gating, in-chapter rules as before).
+        /// </summary>
         public bool IsUnlocked(string levelId)
         {
             int i = LevelSequence.IndexOf(levelId);
             if (i < 0) return false;
-            if (i == 0 || Record(levelId) != null) return true;
-            return IsCompleted(LevelSequence.Levels[i - 1]);
+            ChapterInfo chapter = Chapters.Of(levelId);
+            if (chapter == null) return false;
+            int inChapter = Chapters.IndexInChapter(levelId);
+            if (inChapter == 0)
+            {
+                ChapterInfo firstPlayable = FirstPlayableChapter();
+                if (firstPlayable == null || chapter.Id == firstPlayable.Id) return true;
+                ChapterInfo previous = PreviousPlayableChapter(chapter);
+                return previous != null && IsChapterCompleted(previous.Id);
+            }
+            if (Record(levelId) != null) return true;
+            string previousLevel = chapter.Levels[inChapter - 1];
+            return IsCompleted(previousLevel);
+        }
+
+        static ChapterInfo FirstPlayableChapter()
+        {
+            foreach (ChapterInfo chapter in Chapters.All)
+                if (chapter.IsPlayable) return chapter;
+            return null;
+        }
+
+        static ChapterInfo PreviousPlayableChapter(ChapterInfo chapter)
+        {
+            int at = Chapters.NumberOf(chapter);
+            if (at <= 1) return null;
+            IReadOnlyList<ChapterInfo> all = Chapters.All;
+            for (int i = at - 2; i >= 0; i--)
+                if (all[i].IsPlayable) return all[i];
+            return null;
         }
 
         /// <summary>A sequence level was started: Continue now opens it.</summary>
@@ -125,18 +214,40 @@ namespace NullSpace.Core
                 m_Data.currentLevel = next;
             }
             else m_Data.currentLevel = levelId;
+            m_Data.gameCompleted = GameCompleted;
             Save();
         }
 
         /// <summary>
-        /// The ending finished (SYS-33): the game counts as cleared, so every sequence level is recorded as completed
-        /// (level select opens them all). Levels already recorded keep their counts and best times; a level never
-        /// finished in this save (e.g. reached through level select) is marked completed without a time.
+        /// A chapter end was reached (Chapters_Design §3): records the chapter and, as with the old ending flow, every
+        /// level in it (level select opens them all; records already finished keep their counts and best times).
+        /// Idempotent.
+        /// </summary>
+        public void MarkChapterCompleted(string chapterId)
+        {
+            ChapterInfo chapter = Chapters.ById(chapterId);
+            if (chapter == null)
+            {
+                Debug.LogWarning($"[Progress] Unknown chapter '{chapterId}'; nothing recorded.");
+                return;
+            }
+            if (!m_Data.chaptersCompleted.Contains(chapterId)) m_Data.chaptersCompleted.Add(chapterId);
+            foreach (string levelId in chapter.Levels) GetOrAdd(levelId).completed = true;
+            m_Data.gameCompleted = GameCompleted;
+            Save();
+        }
+
+        /// <summary>
+        /// Legacy "the ending has played" entry point, kept for old callers: completes every published chapter (and
+        /// their levels), so the derived <see cref="GameCompleted"/> turns true.
         /// </summary>
         public void MarkGameCompleted()
         {
-            m_Data.gameCompleted = true;
+            foreach (ChapterInfo chapter in Chapters.All)
+                if (chapter.IsPlayable && !m_Data.chaptersCompleted.Contains(chapter.Id))
+                    m_Data.chaptersCompleted.Add(chapter.Id);
             foreach (string levelId in LevelSequence.Levels) GetOrAdd(levelId).completed = true;
+            m_Data.gameCompleted = true;
             Save();
         }
 

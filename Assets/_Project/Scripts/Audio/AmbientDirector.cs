@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NullSpace.Core;
 using NullSpace.Puzzles;
 using UnityEngine;
@@ -16,6 +17,9 @@ namespace NullSpace.Audio
     /// Scene flow: on every scene load the ducks are reset and the layers resume (one instance, never stacked).
     /// When an ending starts, the Music and Ambient buses duck to 0 within 2 s (the ending's own wind is a
     /// separate unregistered source and keeps playing); back in the main menu the layers fade in again.
+    ///
+    /// S11 §6.3: each scene load also applies the level's mood from <see cref="LevelAudioMoods"/> (drone pitch /
+    /// gain, wind cutoff / gain, fade-in); unlisted levels, the menu and sandboxes keep the S8C baseline.
     /// </summary>
     public sealed class AmbientDirector : MonoBehaviour
     {
@@ -23,10 +27,7 @@ namespace NullSpace.Audio
         const int SampleRate = 44100;
         const float LoopSeconds = 8f;          // contract: >= 8 s seamless loops (length after the crossfade trim)
         const int LoopCrossfade = SampleRate / 2; // 0.5 s synthesised past the loop end, crossfaded into the head
-        const float FadeInSeconds = 2.5f;
         const float EndingDuckSeconds = 2f;
-        const float DroneLevel = 0.5f;
-        const float WindLevel = 0.22f;
         const float MenuSceneGainScale = 0.7f; // "main menu has a light ambient layer, quieter"
 
         public static AmbientDirector Instance => s_Instance != null ? s_Instance : Create();
@@ -62,9 +63,27 @@ namespace NullSpace.Audio
         /// <summary>The Music bus carries sound: the drone loop is playing (false after <see cref="StopMusicLayer"/>).</summary>
         public bool MusicLayerActive => IsPlaying && m_MusicOn;
 
+        /// <summary>S11 §6: the level whose mood table entry is applied; null = baseline (menu, unlisted level).</summary>
+        public string CurrentMoodLevelId => m_Mood.LevelId;
+        /// <summary>The mood in effect (gains, drone pitch, wind cutoff, fade-in).</summary>
+        public LevelAudioMood CurrentMood => m_Mood;
+        /// <summary>Drone fundamental of the playing loop (Hz; the mood value rounded to a whole cycle per 8 s).</summary>
+        public float DroneHz { get; private set; }
+        /// <summary>Wind bed low-pass centre of the playing loop (Hz).</summary>
+        public float WindCutoffHz { get; private set; }
+        /// <summary>Drone base level before fade, menu scale and bus factors (mood droneGain).</summary>
+        public float DroneGainTarget => m_Mood.DroneGain;
+        /// <summary>Wind bed base level before fade, menu scale and bus factors (mood windGain).</summary>
+        public float WindGainTarget => m_Mood.WindGain;
+
         AudioSource m_Music;   // drone, Music bus
         AudioSource m_Wind;    // wind bed, Ambient bus
-        AudioClip m_DroneClip, m_WindClip;
+        LevelAudioMood m_Mood = LevelAudioMood.Baseline;
+        AudioClip m_DroneClip, m_WindClip; // the loops currently on the sources (entries of the caches below)
+        // Synthesised loops per pitch / cutoff, built the first time a mood needs them (at a scene load, under the
+        // level fade) and kept, so going back to a level never synthesises again. Owned and destroyed here.
+        readonly Dictionary<int, AudioClip> m_DroneClips = new Dictionary<int, AudioClip>();
+        readonly Dictionary<int, AudioClip> m_WindClips = new Dictionary<int, AudioClip>();
         bool m_MusicOn = true;
         float m_Gain;                       // 0..1 fade-in state, shared by both layers
         EndingDirector m_Ending;
@@ -73,21 +92,19 @@ namespace NullSpace.Audio
 
         void Awake()
         {
-            m_DroneClip = SynthesizeDrone();
-            m_WindClip = SynthesizeWindBed();
-            m_Music = MakeSource("Drone", m_DroneClip);
-            m_Wind = MakeSource("WindBed", m_WindClip);
+            m_Music = MakeSource("Drone");
+            m_Wind = MakeSource("WindBed");
+            ApplyMood(); // the scene this director was created in
             PlayLayers();
         }
 
-        AudioSource MakeSource(string name, AudioClip clip)
+        AudioSource MakeSource(string name)
         {
             var go = new GameObject(name);
             // Awake runs during AddComponent, before s_Instance is assigned — use this instance, never the
             // Instance getter here, or Create() re-enters and recurses until the stack overflows.
             go.transform.SetParent(transform, false);
             var source = go.AddComponent<AudioSource>();
-            source.clip = clip;
             source.loop = true;
             source.spatialBlend = 0f;
             source.playOnAwake = false;
@@ -97,8 +114,8 @@ namespace NullSpace.Audio
         void OnDestroy()
         {
             if (s_Instance == this) s_Instance = null;
-            if (m_DroneClip != null) Destroy(m_DroneClip); // synthesised here, owned here
-            if (m_WindClip != null) Destroy(m_WindClip);
+            foreach (AudioClip clip in m_DroneClips.Values) if (clip != null) Destroy(clip); // synthesised here
+            foreach (AudioClip clip in m_WindClips.Values) if (clip != null) Destroy(clip);
         }
 
         void OnSceneLoaded()
@@ -106,7 +123,51 @@ namespace NullSpace.Audio
             AudioBus.ResetDucks();       // ducks are per-scene (the ending's fade must not leak into the menu)
             m_Ending = null;
             m_EndingDuckT = -1f;
+            ApplyMood();
             Resume();
+        }
+
+        /// <summary>
+        /// S11 §6.3: take the mood of the scene's level (<see cref="LevelInfo.LevelId"/>; baseline without one).
+        /// Gains just retarget. A different drone pitch / wind cutoff swaps the loop on the same two sources (never
+        /// a third source) and restarts the fade-in with the mood's fadeInSeconds; the same loops keep playing.
+        /// </summary>
+        void ApplyMood()
+        {
+            LevelInfo info = LevelInfo.Find();
+            m_Mood = LevelAudioMoods.For(info != null ? info.LevelId : null);
+            float droneHz = Mathf.Round(m_Mood.DroneHz * LoopSeconds) / LoopSeconds; // whole cycles per loop
+            float cutoff = Mathf.Round(m_Mood.WindCutoffHz);
+            bool swapped = SetClip(m_Music, Clip(m_DroneClips, Mathf.RoundToInt(droneHz * LoopSeconds),
+                () => SynthesizeDroneAt(droneHz)), SoundId.AmbientDrone, AudioBusId.Music);
+            swapped |= SetClip(m_Wind, Clip(m_WindClips, Mathf.RoundToInt(cutoff),
+                () => SynthesizeWindBedAt(cutoff)), SoundId.AmbientWind, AudioBusId.Ambient);
+            m_DroneClip = m_Music.clip;
+            m_WindClip = m_Wind.clip;
+            DroneHz = droneHz;
+            WindCutoffHz = cutoff;
+            if (swapped) m_Gain = 0f;
+        }
+
+        static AudioClip Clip(Dictionary<int, AudioClip> cache, int key, Func<AudioClip> make)
+        {
+            if (!cache.TryGetValue(key, out AudioClip clip) || clip == null) cache[key] = clip = make();
+            return clip;
+        }
+
+        /// <summary>Puts <paramref name="clip"/> on the source; a source that was playing another loop restarts it.</summary>
+        static bool SetClip(AudioSource source, AudioClip clip, SoundId id, AudioBusId bus)
+        {
+            if (source.clip == clip) return false;
+            bool wasPlaying = source.isPlaying;
+            bool hadClip = source.clip != null;
+            source.clip = clip;
+            if (wasPlaying)
+            {
+                source.Play();
+                SoundPlayer.LogPlay(id, "synth", bus); // contract §9: one line per playback trigger
+            }
+            return hadClip;
         }
 
         void PlayLayers()
@@ -189,24 +250,28 @@ namespace NullSpace.Audio
             }
 
             // --- per-frame levels ---------------------------------------------------------------------------------
-            m_Gain = Mathf.MoveTowards(m_Gain, 1f, Time.unscaledDeltaTime / FadeInSeconds);
+            m_Gain = Mathf.MoveTowards(m_Gain, 1f, Time.unscaledDeltaTime / m_Mood.FadeInSeconds);
             float sceneScale = SceneManager.GetActiveScene().name == LevelSequence.MainMenuScene
                 ? MenuSceneGainScale
                 : 1f;
             float level = m_Gain * sceneScale;
             if (m_Music != null)
-                m_Music.volume = DroneLevel * level * m_MusicFade * AudioBus.Effective(AudioBusId.Music);
+                m_Music.volume = m_Mood.DroneGain * level * m_MusicFade * AudioBus.Effective(AudioBusId.Music);
             if (m_Wind != null)
-                m_Wind.volume = WindLevel * level * AudioBus.Effective(AudioBusId.Ambient);
+                m_Wind.volume = m_Mood.WindGain * level * AudioBus.Effective(AudioBusId.Ambient);
         }
 
         // --- Synthesis -----------------------------------------------------------------------------------------
 
+        /// <summary>The baseline drone (52 Hz).</summary>
+        static AudioClip SynthesizeDrone() => SynthesizeDroneAt(LevelAudioMoods.DefaultDroneHz);
+
         /// <summary>
-        /// Low sustained drone: a 52 Hz fundamental with a soft second harmonic, amplitude drifting slowly
-        /// (loop-periodic LFOs, so the 8 s loop is seamless) over a quiet filtered-noise bed. No melody, no rhythm.
+        /// Low sustained drone: a <paramref name="hz"/> fundamental (whole cycles per 8 s) with a soft second
+        /// harmonic, amplitude drifting slowly (loop-periodic LFOs, so the 8 s loop is seamless) over a quiet
+        /// filtered-noise bed. No melody, no rhythm.
         /// </summary>
-        static AudioClip SynthesizeDrone()
+        static AudioClip SynthesizeDroneAt(float hz)
         {
             int count = Mathf.CeilToInt(LoopSeconds * SampleRate) + LoopCrossfade;
             var data = new float[count];
@@ -218,8 +283,8 @@ namespace NullSpace.Audio
                 // Loop-periodic drift: 0.125 Hz and 0.25 Hz are exact cycles over 8 s.
                 float drift = 0.7f + 0.2f * Mathf.Sin(2f * Mathf.PI * 0.125f * t)
                             + 0.1f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 1.3f);
-                float fundamental = Mathf.Sin(2f * Mathf.PI * 52f * t);
-                float harmonic = 0.35f * Mathf.Sin(2f * Mathf.PI * 104f * t + 0.4f);
+                float fundamental = Mathf.Sin(2f * Mathf.PI * hz * t);
+                float harmonic = 0.35f * Mathf.Sin(2f * Mathf.PI * 2f * hz * t + 0.4f);
                 float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * 240f / SampleRate);
                 low += alpha * ((float)(random.NextDouble() * 2.0 - 1.0) - low);
                 data[i] = drift * (0.5f * (fundamental + harmonic) + 0.18f * low);
@@ -227,8 +292,14 @@ namespace NullSpace.Audio
             return FinishLoop("AmbientDrone", data);
         }
 
-        /// <summary>Soft air bed: loop-periodic gusts over brown noise, same recipe as the other wind loops.</summary>
-        static AudioClip SynthesizeWindBed()
+        /// <summary>The baseline wind bed (420 Hz centre).</summary>
+        static AudioClip SynthesizeWindBed() => SynthesizeWindBedAt(LevelAudioMoods.DefaultWindCutoffHz);
+
+        /// <summary>
+        /// Soft air bed: loop-periodic gusts over brown noise, low-passed around <paramref name="cutoffHz"/> with a
+        /// ±43 % loop-periodic wander (the baseline 420 ± 180 Hz), same recipe as the other wind loops.
+        /// </summary>
+        static AudioClip SynthesizeWindBedAt(float cutoffHz)
         {
             int count = Mathf.CeilToInt(LoopSeconds * SampleRate) + LoopCrossfade;
             var data = new float[count];
@@ -239,7 +310,7 @@ namespace NullSpace.Audio
                 float t = i / (float)SampleRate;
                 float gust = 0.6f + 0.26f * Mathf.Sin(2f * Mathf.PI * 0.25f * t)
                            + 0.14f * Mathf.Sin(2f * Mathf.PI * 0.5f * t + 1.7f);
-                float cutoff = 420f + 180f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 0.6f);
+                float cutoff = cutoffHz * (1f + 0.43f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 0.6f));
                 float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * cutoff / SampleRate);
                 float white = (float)(random.NextDouble() * 2.0 - 1.0);
                 brown += 0.02f * (white - brown);

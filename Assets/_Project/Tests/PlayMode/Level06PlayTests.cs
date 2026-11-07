@@ -297,6 +297,53 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator ChapterEnd_MarksCh1OnlyAfterEndingFinished_LogsCompletion_AndReturnsToMenu()
+        {
+            Chapters.OverrideForTests(null);
+            var chapterEvents = new List<string>();
+            void Capture(string message, string stack, LogType type)
+            {
+                if (message.StartsWith("[Playtest] chapter_complete ")) chapterEvents.Add(message);
+            }
+            Application.logMessageReceived += Capture;
+            try
+            {
+                yield return MainRouteToOutside(); // existing Level06 real-input robot, including scene reload
+                EndingDirector ending = Ending;
+                ending.LoadMainMenuWhenDone = true;
+                int finished = 0;
+                ending.Finished += () => finished++;
+                Assert.IsFalse(GameProgress.Current.IsChapterCompleted("ch1"));
+                yield return WalkOntoGoal();
+                Assert.AreEqual(PuzzleState.Ending, Puzzle.State);
+                Assert.IsFalse(GameProgress.Current.IsChapterCompleted("ch1"), "goal alone must not complete the chapter");
+                yield return WaitUntil(() => Ending != null && Ending.State == EndingState.Title, 12f);
+                Assert.IsNotNull(Ending);
+                Assert.AreEqual(EndingState.Title, Ending.State);
+                Assert.IsFalse(GameProgress.Current.IsChapterCompleted("ch1"), "wait for Finished, including title");
+                Assert.IsEmpty(chapterEvents);
+                yield return WaitUntil(() => ActiveScene == LevelSequence.MainMenuScene
+                    && Object.FindAnyObjectByType<MainMenuView>() != null, 10f);
+                Assert.AreEqual(LevelSequence.MainMenuScene, ActiveScene);
+                Assert.IsNotNull(Object.FindAnyObjectByType<MainMenuView>());
+                Assert.AreEqual(1, finished);
+                GameProgress.Reload();
+                Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch1"));
+                CollectionAssert.AreEqual(new[] { "ch1" }, GameProgress.Current.ChaptersCompleted);
+                Assert.IsTrue(GameProgress.Current.GameCompleted, "ch2/ch3 are unpublished");
+                Assert.AreEqual(1, chapterEvents.Count);
+                StringAssert.Contains("chapter=ch1", chapterEvents[0]);
+                StringAssert.Contains("time=", chapterEvents[0]);
+                StringAssert.Contains("levels=6", chapterEvents[0]);
+            }
+            finally
+            {
+                Application.logMessageReceived -= Capture;
+                Chapters.OverrideForTests(null);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator MainSolution_KeyboardRoute_ArrivesUpX_EndsAfterCraneAndTitle()
         {
             yield return MainRouteToOutside();

@@ -191,6 +191,21 @@ namespace NullSpace.EditorTools
             else s.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
         }
 
+        /// <summary>
+        /// A triangle whose winding faces <paramref name="front"/> (geometric side) and whose three vertices carry the
+        /// shading normal <paramref name="normal"/> (S14 Paper_v1: flat faces shaded as tilted paper facets).
+        /// </summary>
+        public void Tri(Vector3 a, Vector3 b, Vector3 c, Vector3 front, Vector3 normal, int subMesh = 0)
+        {
+            int i = m_Vertices.Count;
+            m_Vertices.AddRange(new[] { a, b, c });
+            m_Normals.AddRange(new[] { normal, normal, normal });
+            bool flip = Vector3.Dot(Vector3.Cross(b - a, c - a), front) < 0f;
+            List<int> s = Sub(subMesh);
+            if (!flip) s.AddRange(new[] { i, i + 1, i + 2 });
+            else s.AddRange(new[] { i, i + 2, i + 1 });
+        }
+
         /// <summary>Axis-aligned box, optionally without some faces (Vector3 directions like Vector3.up).</summary>
         public void Box(Vector3 center, Vector3 size, int subMesh = 0, params Vector3[] skip)
         {

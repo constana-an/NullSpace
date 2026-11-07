@@ -61,6 +61,7 @@ namespace NullSpace.EditorTools
 
         public static List<string> GenerateAll()
         {
+            ChaptersValidation.Validate(); // chapter data is config: a bad file must fail generation, never ship a fallback
             SoundBankBuilder.Build(); // S8C: the bank is checked in, but a clean clone must survive generate → test → build
             var shared = new LevelGameplayBuilder.SharedAssets
             {

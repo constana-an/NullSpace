@@ -123,6 +123,7 @@ namespace NullSpace.Rooms
                 s.localRotation = socket.Rotation;
                 DoorLayout door = room.doors.Find(d => d.socketId == socket.SocketId);
                 openings.Add(new DoorOpening { socketId = socket.SocketId, socket = s, width = door.width, height = door.height });
+                AddGateSign(s, door, room.wallThickness);
             }
 
             // SYS-13/14: a bare <plateId> anchor per tray plate under InteractionPoints (Phase 2 hangs PressurePlate
@@ -152,6 +153,45 @@ namespace NullSpace.Rooms
             Vector3 cellCenter = parent != null ? parent.TransformPoint(room.CellCenter) : room.CellCenter;
             root.AddComponent<RoomShell>().Configure(room, cellCenter, collision, openings, fixtures);
             return root;
+        }
+
+        /// <summary>Name of the Ch2 greybox pass-rule marker under a socket (only for non-default doors).</summary>
+        public const string GateSignName = "GateSign";
+
+        /// <summary>
+        /// Ch2 §5 greybox placeholder: a text plate above the lintel, on the room side, readable from inside the room
+        /// ("BOX ONLY" / "PLAYER ONLY" / "MAX 0.5 m"). Child of the socket, so it turns with the shell. Plain doors get
+        /// nothing (existing scenes are unchanged). Renderer only, no collider. The art line replaces the look.
+        /// </summary>
+        static void AddGateSign(Transform socket, DoorLayout door, float wallThickness)
+        {
+            string text = GateSignText(door);
+            if (text == null) return;
+            var go = new GameObject(GateSignName);
+            go.transform.SetParent(socket, false);
+            go.transform.localPosition = new Vector3(0f, door.height + door.frameThickness + 0.22f, -(wallThickness * 0.5f + 0.02f));
+            go.transform.localRotation = Quaternion.identity; // read by someone looking out through the door (+Z)
+            var mesh = go.AddComponent<TextMesh>();
+            mesh.text = text;
+            mesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            mesh.fontSize = 64;
+            mesh.characterSize = 0.2f / 6.4f;
+            mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.alignment = TextAlignment.Center;
+            mesh.color = NullSpace.Core.NullSpacePalette.SignalRed;
+            var renderer = go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = mesh.font.material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>The greybox marker text for a door's pass rule, or null for a plain door.</summary>
+        public static string GateSignText(DoorLayout door)
+        {
+            string type = door.PassRule == DoorPasses.ObjectOnly ? "BOX ONLY"
+                : door.PassRule == DoorPasses.PlayerOnly ? "PLAYER ONLY" : null;
+            string size = door.maxObjectSize > 0f ? "MAX " + door.maxObjectSize.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture) + " m" : null;
+            if (type != null && size != null) return type + "\n" + size;
+            return type ?? size;
         }
 
         static void RenderPart(IRoomPartRenderer partRenderer, BoxSpec box, Transform parent, bool openMembrane)

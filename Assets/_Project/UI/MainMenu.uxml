@@ -8,13 +8,18 @@
         <ui:VisualElement name="menu-main" class="main-menu-panel">
             <ui:Button name="menu-continue" class="menu-button" text="CONTINUE" />
             <ui:Button name="menu-new" class="menu-button" text="NEW GAME" />
-            <ui:Button name="menu-select" class="menu-button" text="SELECT LEVEL" />
+            <ui:Button name="menu-chapters" class="menu-button" text="CHAPTERS" />
             <ui:Button name="menu-settings" class="menu-button" text="SETTINGS" />
             <ui:Button name="menu-quit" class="menu-button" text="QUIT" />
         </ui:VisualElement>
-        <ui:VisualElement name="menu-levels" class="main-menu-panel main-menu-panel--hidden">
-            <ui:VisualElement name="menu-level-list" />
+        <ui:VisualElement name="menu-chapters-panel" class="main-menu-panel main-menu-panel--hidden">
+            <ui:VisualElement name="menu-chapter-list" />
             <ui:Button name="menu-back" class="menu-button" text="BACK" />
+        </ui:VisualElement>
+        <ui:VisualElement name="menu-levels" class="main-menu-panel main-menu-panel--hidden">
+            <ui:Label name="menu-levels-title" class="main-menu-subtitle" text="" />
+            <ui:VisualElement name="menu-level-list" />
+            <ui:Button name="menu-back-levels" class="menu-button" text="BACK" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:Instance template="Settings" name="settings" class="settings-instance" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;" />

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using UnityEngine;
 
 namespace NullSpace.Puzzles
@@ -60,6 +61,9 @@ namespace NullSpace.Puzzles
 
         BoxCollider m_Box;
         MovableBodyVisuals m_Visuals;
+        ObjectTraversal m_Traversal;
+        int m_NoCrossingFrame = -1;
+        float m_PhaseUntil;
         float m_FallSpeed;
         int m_PushedFrame = -1;
         Vector3 m_InitialPosition;
@@ -86,6 +90,17 @@ namespace NullSpace.Puzzles
                 return m_Visuals;
             }
         }
+
+        /// <summary>Ch2 auto-nudge: times this body was moved out of a player's exit box.</summary>
+        public int NudgeCount { get; private set; }
+        /// <summary>Ch2 auto-nudge: world displacement of the last nudge (zero if never nudged).</summary>
+        public Vector3 LastNudge { get; private set; }
+
+        /// <summary>Ch2: door traversal state of this body (per-box arming, holds, counts).</summary>
+        public ObjectTraversal Traversal => m_Traversal ??= new ObjectTraversal(this);
+
+        /// <summary>Ch2: the last step may test door crossings (not in the frame a rotation released the body).</summary>
+        bool CrossingAllowed => Time.frameCount > m_NoCrossingFrame;
 
         void Awake()
         {
@@ -123,6 +138,11 @@ namespace NullSpace.Puzzles
 
         void Update()
         {
+            if (m_PhaseUntil > 0f && Time.time >= m_PhaseUntil)
+            {
+                m_PhaseUntil = 0f;
+                if (!InStasis) Visuals.SetPhased(false);
+            }
             if (InStasis) return;
             float dt = Mathf.Min(Time.deltaTime, MaxFrameDelta);
             int steps = Mathf.Max(1, Mathf.CeilToInt(dt / MaxSubStep));
@@ -137,7 +157,8 @@ namespace NullSpace.Puzzles
             if (Room == null) return;
 
             Vector3 down = Room.CellGravity.normalized;
-            Vector3 center = transform.position;
+            Vector3 start = transform.position;
+            Vector3 center = start;
             bool wasGrounded = IsGrounded;
 
             if (wasGrounded)
@@ -149,6 +170,12 @@ namespace NullSpace.Puzzles
                 {
                     m_FallSpeed = 0f;
                     center += down * Mathf.Max(0f, stay.distance - SkinWidth);
+                }
+                else if (Traversal.Enabled && RestsOnBoundary(center, down, start))
+                {
+                    // Ch2: nothing below but a membrane that is closed to this box (open hatch it may not pass).
+                    IsGrounded = true;
+                    m_FallSpeed = 0f;
                 }
             }
             else
@@ -165,10 +192,32 @@ namespace NullSpace.Puzzles
                 else
                 {
                     center += down * distance;
+                    // Ch2: the clamp stopped the fall (a hatch closed to this box): landed on its membrane.
+                    Vector3 held = ClampToRoom(center, start, out _);
+                    if (Traversal.Enabled && Vector3.Dot(center - held, down) > 1e-4f)
+                    {
+                        LastLandingSpeed = m_FallSpeed;
+                        m_FallSpeed = 0f;
+                        IsGrounded = true;
+                    }
                 }
             }
 
-            transform.position = ClampToRoom(center);
+            Vector3 next = ClampToRoom(center, start, out _);
+            if (CrossingAllowed && Traversal.TryCross(Room, start, next, out bool traversed, out Vector3 heldAt))
+            {
+                if (traversed)
+                {
+                    // ArriveAt moved the body into the target room; it falls there from the next step on.
+                    Traversal.UpdateArming(transform.position);
+                    if (IsBeingPushed && Time.frameCount > m_PushedFrame) EndPush();
+                    return;
+                }
+                next = heldAt; // exit blocked: stay in front of the door
+                m_FallSpeed = 0f;
+            }
+            transform.position = next;
+            Traversal.UpdateArming(next);
             if (IsGrounded && !wasGrounded) Landed?.Invoke(this);
             // SYS-06: the motor pushes before this body's Update each frame; a frame without a push ends the push.
             if (IsBeingPushed && Time.frameCount > m_PushedFrame) EndPush();
@@ -195,8 +244,15 @@ namespace NullSpace.Puzzles
             if (flat < distance - 1e-4f && TryStepOver(from, up, axis, distance, flat, out Vector3 stepped))
                 target = stepped;
 
-            target = ClampToRoom(target);
+            target = ClampToRoom(target, from, out string refused);
+            if (refused != null) Traversal.ReportRefused(refused);
             float moved = Vector3.Dot(target - from, axis);
+            if (CrossingAllowed && Traversal.TryCross(Room, from, target, out bool traversed, out Vector3 heldAt))
+            {
+                if (traversed) return Mathf.Max(0f, moved); // gone through the door (ArriveAt ended the push)
+                target = heldAt;
+                moved = Vector3.Dot(target - from, axis);
+            }
             if (moved <= 1e-5f) return 0f;
             transform.position = target;
             // autoSyncTransforms is off: without this the collider lags the transform until the next physics step.
@@ -254,6 +310,8 @@ namespace NullSpace.Puzzles
         {
             if (!InStasis) return;
             InStasis = false;
+            m_NoCrossingFrame = Time.frameCount; // Ch2 §2: door crossings are judged again from the next frame
+            m_PhaseUntil = 0f;
             m_FallSpeed = 0f;
             IsGrounded = false;
             Visuals.SetPhased(false);
@@ -267,9 +325,30 @@ namespace NullSpace.Puzzles
             IsGrounded = false;
             InStasis = false;
             if (IsBeingPushed) EndPush();
+            m_PhaseUntil = 0f;
             Visuals.SetPhased(false);
-            UpdateRoom();
+            Traversal.Clear();
+            // Ch2 §2: the box may be in another room now; Reset runs after the shells are back in pose, so the
+            // authored position is inside its initial room again.
+            RoomShell initialRoom = Graph != null ? Graph.FindRoomContaining(transform.position) : null;
+            if (initialRoom != null) Room = initialRoom;
             Physics.SyncTransforms();
+        }
+
+        /// <summary>
+        /// Ch2 §2: called by <see cref="ObjectTraversal"/> when the box comes out of a door: placed in the target
+        /// room's exit box, at rest (or still falling when the map kept gravity), shown phased for a moment.
+        /// </summary>
+        internal void ArriveAt(RoomShell room, Vector3 position, bool keepFallSpeed)
+        {
+            Room = room;
+            transform.position = position;
+            if (!keepFallSpeed) m_FallSpeed = 0f;
+            IsGrounded = false;
+            if (IsBeingPushed) EndPush();
+            Physics.SyncTransforms();
+            Visuals.SetPhased(true);
+            m_PhaseUntil = Time.time + ObjectTraversal.ArrivalPhaseSeconds;
         }
 
         void UpdateRoom()
@@ -279,18 +358,113 @@ namespace NullSpace.Puzzles
             if (room != null) Room = room;
         }
 
-        /// <summary>SYS-15: the body's box may never leave its room's interior (membranes are always solid to it).</summary>
-        Vector3 ClampToRoom(Vector3 center)
+        /// <summary>
+        /// SYS-15: the body's box stays inside its room's interior, except into the tunnel of a door that is open for it
+        /// (Ch2, <see cref="ObjectTraversal.Clamp"/>). <paramref name="from"/> is where the step started.
+        /// </summary>
+        Vector3 ClampToRoom(Vector3 center, Vector3 from, out string refused)
         {
+            refused = null;
             if (Room == null) return center;
+            return Traversal.Clamp(Room, center, from, out refused);
+        }
+
+        /// <summary>Ch2: the room clamp (not a collider) is what holds the box up — e.g. over a hatch closed to it.</summary>
+        bool RestsOnBoundary(Vector3 center, Vector3 down, Vector3 from)
+        {
+            Vector3 probe = center + down * (SkinWidth + GroundProbeExtra);
+            Vector3 held = ClampToRoom(probe, from, out _);
+            return Vector3.Dot(probe - held, down) > 1e-4f;
+        }
+
+        /// <summary>
+        /// Ch2 auto-nudge (lead ruling 2026-11-07): where this body would go to clear the player's exit box of
+        /// <paramref name="exitDoor"/> (box <paramref name="exitCenter"/> / <paramref name="exitHalfExtents"/> /
+        /// <paramref name="exitRotation"/>, before the 0.05 m shrink). Direction: the door's inward normal in the plane
+        /// ⟂ gravity (wall doors); for hatches (no horizontal inward) the door's up, −up, right, −right in that order.
+        /// Shift: the smallest multiple of <see cref="ObjectTraversal.NudgeStep"/> that clears the shrunk exit box, up to
+        /// <see cref="ObjectTraversal.MaxNudge"/>. A candidate needs a free swept path (walls, other boxes, the player,
+        /// fixtures — the same casts as a push), must stay inside the room interior, and a grounded body must still be
+        /// supported there (so never over an open hatch); an airborne body keeps falling. Nothing moves.
+        /// </summary>
+        public bool TryPlanNudge(in DoorFrame exitDoor, Vector3 exitCenter, Vector3 exitHalfExtents, Quaternion exitRotation,
+            out Vector3 target)
+        {
+            target = transform.position;
+            if (Room == null || InStasis) return false;
+            Vector3 down = Room.CellGravity.normalized;
+            Vector3 up = -down;
+            Vector3 c = transform.position;
             float half = size * 0.5f;
-            Vector3 halfExtents = Room.Size * 0.5f - Vector3.one * half;
+
+            Vector3 inward = Vector3.ProjectOnPlane(-exitDoor.Normal, down);
+            Vector3 u = Vector3.ProjectOnPlane(exitDoor.Up, down), r = Vector3.ProjectOnPlane(exitDoor.Right, down);
+            Vector3[] directions = inward.sqrMagnitude > 0.25f
+                ? new[] { inward.normalized }
+                : new[] { u.normalized, -u.normalized, r.normalized, -r.normalized };
+
+            foreach (Vector3 dir in directions)
+            {
+                if (dir.sqrMagnitude < 0.5f) continue;
+                float reach = Vector3.Dot(exitCenter - c, dir);
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector3 axis = exitRotation * (i == 0 ? Vector3.right : i == 1 ? Vector3.up : Vector3.forward);
+                    reach += Mathf.Abs(Vector3.Dot(axis, dir))
+                             * Mathf.Max(0.01f, exitHalfExtents[i] - ObjectTraversal.ExitBoxShrink);
+                }
+                float minShift = reach + half + 0.01f;
+                if (minShift <= 0f) return true; // already clear along this direction
+                for (float d = Mathf.Ceil(minShift / ObjectTraversal.NudgeStep - 1e-4f) * ObjectTraversal.NudgeStep;
+                     d <= ObjectTraversal.MaxNudge + 1e-4f; d += ObjectTraversal.NudgeStep)
+                {
+                    // Lifted like a push sweep: a resting box is within contact offset of the floor.
+                    Vector3 lift = IsGrounded ? up * PushSweepLift : Vector3.zero;
+                    if (CastBox(c + lift, dir, d, out _)) break; // the path is blocked; farther is blocked too
+                    Vector3 candidate = c + dir * d;
+                    if (!InsideInterior(candidate)) break;
+                    if (IsGrounded && !Supported(candidate, down)) continue;
+                    target = candidate;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Ch2 auto-nudge: move to a target from <see cref="TryPlanNudge"/> (shown phased for a moment).</summary>
+        public void ApplyNudge(Vector3 target)
+        {
+            LastNudge = target - transform.position;
+            transform.position = target;
+            if (IsBeingPushed) EndPush();
+            Physics.SyncTransforms();
+            NudgeCount++;
+            Visuals.SetPhased(true);
+            m_PhaseUntil = Time.time + ObjectTraversal.ArrivalPhaseSeconds;
+            Traversal.UpdateArming(target);
+        }
+
+        /// <summary>Ch2 auto-nudge: undo <see cref="ApplyNudge"/> when a later box of the same exit could not move.</summary>
+        internal void UndoNudge(Vector3 previous)
+        {
+            transform.position = previous;
+            Physics.SyncTransforms();
+            NudgeCount--;
+            LastNudge = Vector3.zero;
+        }
+
+        bool InsideInterior(Vector3 center)
+        {
+            Vector3 limit = Room.Size * 0.5f - Vector3.one * (size * 0.5f) + Vector3.one * 1e-4f;
             Vector3 local = Room.transform.InverseTransformPoint(center) - Room.LocalPivot;
-            Vector3 clamped = new Vector3(
-                Mathf.Clamp(local.x, -halfExtents.x, halfExtents.x),
-                Mathf.Clamp(local.y, -halfExtents.y, halfExtents.y),
-                Mathf.Clamp(local.z, -halfExtents.z, halfExtents.z));
-            return Room.transform.TransformPoint(clamped + Room.LocalPivot);
+            return Mathf.Abs(local.x) <= limit.x && Mathf.Abs(local.y) <= limit.y && Mathf.Abs(local.z) <= limit.z;
+        }
+
+        bool Supported(Vector3 center, Vector3 down)
+        {
+            if (CastBox(center, down, SkinWidth + GroundProbeExtra, out RaycastHit hit) && Mathf.Abs(Vector3.Dot(hit.normal, -down)) > 0.5f)
+                return true;
+            return Traversal.Enabled && RestsOnBoundary(center, down, center);
         }
 
         /// <summary>
@@ -309,10 +483,18 @@ namespace NullSpace.Puzzles
             {
                 RaycastHit hit = m_Hits[i];
                 if (hit.collider == Box || hit.distance >= best) continue;
+                if (IsOpenMembrane(hit.collider)) continue; // Ch2: a door open for this box is not a wall
                 best = hit.distance;
                 closest = hit;
             }
             return best < float.PositiveInfinity;
+        }
+
+        bool IsOpenMembrane(Collider collider)
+        {
+            if (Graph == null) return false;
+            string socketId = Graph.MembraneSocketOf(collider);
+            return socketId != null && Traversal.IsOpen(socketId);
         }
     }
 }

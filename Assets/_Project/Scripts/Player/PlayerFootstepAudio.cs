@@ -17,6 +17,7 @@ namespace NullSpace.Player
         const int SampleRate = 44100;
         const int FootstepVariants = 4;
         const float MinLandingSpeed = 1.5f;
+        const float LandSoftBankTrim = 0.6f;
 
         [SerializeField] PlayerTuning tuning;
         [SerializeField] PlayerMotor motor;
@@ -93,6 +94,9 @@ namespace NullSpace.Player
             float volume = tuning.landingVolume * Mathf.Lerp(0.5f, 1f, strength);
             float pitch = Random.Range(0.95f, 1.05f);
             // S8C mapping: impactSoft_heavy, loudness following the impact speed.
+            // S11 loudness pass: impactSoft_heavy is ~4× the footstep clips' RMS; trim the bank clip (not the synth,
+            // which was balanced against the synth steps) so a landing sits ~10 dB over a step, not ~15.
+            if (SoundBank.HasClips(SoundId.LandSoft)) volume *= LandSoftBankTrim;
             SoundPlayer.Play2D(SoundId.LandSoft, volume, pitch, AudioBusId.Sfx, () => { EnsureSynth(); return m_Land; });
             PlayedCount++;
         }

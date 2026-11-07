@@ -8,9 +8,13 @@ using UnityEngine.UIElements;
 namespace NullSpace.UI
 {
     /// <summary>
-    /// Pause menu (Esc: resume / Reset Puzzle / quit) and the completion screen ("PROTOTYPE COMPLETE": time, play
-    /// again, quit). Both sit above the HUD fade. The buttons only call <see cref="GamePause"/> and
-    /// <see cref="PuzzleDirector.RequestReset"/>; key hints come from the active bindings (B7).
+    /// Pause menu (Esc: resume / Reset Puzzle / quit) and the completion screens. Both sit above the HUD fade. A
+    /// level completed mid-chapter keeps the plain "LEVEL 1-03 COMPLETE" screen (time, play again, quit); a chapter
+    /// end without an ending goal shows the chapter-complete screen instead ("CHAPTER 1 COMPLETE", chapter title,
+    /// chapter totals, main menu — plus "continue to chapter n+1" when the next chapter is published). Prototype and
+    /// sandbox levels keep "PROTOTYPE COMPLETE". The buttons only call <see cref="GamePause"/> and
+    /// <see cref="PuzzleDirector.RequestReset"/>; key hints come from the active bindings (B7). Also hosts the
+    /// runtime-created <see cref="ChapterView"/> title card (generated scenes stay byte-identical).
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class GameMenuView : MonoBehaviour
@@ -22,19 +26,35 @@ namespace NullSpace.UI
         [SerializeField] LevelFlowDirector flow;
         [SerializeField] LevelInfo level;
 
-        VisualElement m_Pause, m_Complete;
+        VisualElement m_Pause, m_Complete, m_ChapterComplete;
         Label m_PauseKeys, m_CompleteKeys, m_Stats, m_CompleteTitle;
+        Label m_ChapterTitle, m_ChapterSubtitle, m_ChapterStats;
+        Button m_ChapterContinue;
         SettingsView m_Settings;
 
         /// <summary>The SYS-04 settings screen (opened from the pause menu).</summary>
         public SettingsView Settings => m_Settings;
         public bool SettingsOpen => m_Settings != null && m_Settings.IsOpen;
         public bool PauseMenuVisible => GamePause.IsPaused && !SettingsOpen;
+
+        bool CompletionBaseVisible => puzzle != null && puzzle.IsComplete && !GamePause.IsPaused
+                                      && (flow == null || !flow.Advancing);
+
         /// <summary>Not shown when the level flow moves straight on to the next level (SYS-01).</summary>
-        public bool CompleteScreenVisible => puzzle != null && puzzle.IsComplete && !GamePause.IsPaused
-                                             && (flow == null || !flow.Advancing);
+        public bool CompleteScreenVisible => CompletionBaseVisible
+                                             && (!InSequence || Chapters.NextLevelInChapter(level.LevelId) != null);
+
+        /// <summary>Chapter end without an ending goal: the chapter-complete screen (Chapters_Design §3).</summary>
+        public bool ChapterCompleteVisible => CompletionBaseVisible && InSequence
+                                              && Chapters.NextLevelInChapter(level.LevelId) == null
+                                              && Chapters.Of(level.LevelId) != null;
+
+        bool InSequence => level != null && level.InSequence;
+
         /// <summary>The completion screen's title: "PROTOTYPE COMPLETE" outside the level sequence.</summary>
         public string CompleteTitle => m_CompleteTitle != null ? m_CompleteTitle.text : "";
+        /// <summary>The chapter-complete screen's title (tests): "CHAPTER 1 COMPLETE".</summary>
+        public string ChapterCompleteTitle => m_ChapterTitle != null ? m_ChapterTitle.text : "";
         /// <summary>The completion screen's stats line.</summary>
         public string StatsText
         {
@@ -51,10 +71,15 @@ namespace NullSpace.UI
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             m_Pause = root.Q("pause-layer");
             m_Complete = root.Q("complete-layer");
+            m_ChapterComplete = root.Q("chapter-complete-layer");
             m_PauseKeys = root.Q<Label>("pause-keys");
             m_CompleteKeys = root.Q<Label>("complete-keys");
             m_Stats = root.Q<Label>("complete-stats");
             m_CompleteTitle = root.Q<Label>("complete-title");
+            m_ChapterTitle = root.Q<Label>("chapter-complete-title");
+            m_ChapterSubtitle = root.Q<Label>("chapter-complete-subtitle");
+            m_ChapterStats = root.Q<Label>("chapter-complete-stats");
+            m_ChapterContinue = root.Q<Button>("chapter-continue");
             Bind(root, "pause-resume", ChooseResume);
             Bind(root, "pause-reset", ChooseReset);
             Bind(root, "pause-quit", ChooseQuit);
@@ -63,6 +88,8 @@ namespace NullSpace.UI
             Bind(root, "pause-mainmenu", ChooseMainMenu);
             Bind(root, "complete-mainmenu", ChooseMainMenu);
             Bind(root, "pause-settings", ChooseSettings);
+            Bind(root, "chapter-continue", ChooseChapterContinue);
+            Bind(root, "chapter-mainmenu", ChooseMainMenu);
             ApplyTexts(root);
             m_Settings = new SettingsView(root);
             m_Settings.Closed += OnSettingsClosed;
@@ -83,6 +110,7 @@ namespace NullSpace.UI
             SetText(root, "complete-replay", UiText.Get("complete.replay"));
             SetText(root, "complete-mainmenu", UiText.Get("pause.mainMenu"));
             SetText(root, "complete-quit", UiText.Get("menu.quit"));
+            SetText(root, "chapter-mainmenu", UiText.Get("pause.mainMenu"));
         }
 
         void OnLanguageChanged()
@@ -141,6 +169,7 @@ namespace NullSpace.UI
             if (input == null) input = FindAnyObjectByType<PlayerInputController>();
             if (flow == null) flow = FindAnyObjectByType<LevelFlowDirector>();
             if (level == null) level = LevelInfo.Find();
+            if (GetComponent<ChapterView>() == null) gameObject.AddComponent<ChapterView>();
             if (m_Settings != null && input != null && input.Motor != null && input.Motor.Tuning != null)
             {
                 PlayerTuning t = input.Motor.Tuning;
@@ -153,15 +182,16 @@ namespace NullSpace.UI
                 UpdateCompleteTitle();
         }
 
-        /// <summary>Sequence levels: "LEVEL 04 COMPLETE - END OF DEMO"; anything else: "PROTOTYPE COMPLETE".</summary>
+        /// <summary>Sequence levels: "LEVEL 1-03 COMPLETE - END OF DEMO" on the global last level; chapter numbering
+        /// (Chapters_Design §4) everywhere else in the sequence; "PROTOTYPE COMPLETE" outside it.</summary>
         void UpdateCompleteTitle()
         {
             if (m_CompleteTitle == null || level == null) return;
             m_CompleteTitle.text = !level.InSequence
                 ? UiText.Get("complete.prototype")
                 : LevelSequence.IsLast(level.LevelId)
-                    ? $"{UiText.Get("complete.level", LevelSequence.Number(level.LevelId))}  -  {UiText.Get("complete.endOfDemo")}"
-                    : UiText.Get("complete.level", LevelSequence.Number(level.LevelId));
+                    ? $"{UiText.Get("complete.level", LevelSequence.NumberInChapter(level.LevelId))}  -  {UiText.Get("complete.endOfDemo")}"
+                    : UiText.Get("complete.level", LevelSequence.NumberInChapter(level.LevelId));
         }
 
         /// <summary>Pause menu / completion screen: back to the main menu (progress is already saved).</summary>
@@ -169,6 +199,16 @@ namespace NullSpace.UI
         {
             Debug.Log("[GameMenu] Main menu");
             LevelFlow.LoadMainMenu();
+        }
+
+        /// <summary>Chapter-complete screen: move on to the next published chapter's first level.</summary>
+        public void ChooseChapterContinue()
+        {
+            if (level == null || !level.InSequence) return;
+            ChapterInfo next = Chapters.NextChapter(Chapters.Of(level.LevelId));
+            if (next == null || next.Levels.Count == 0) return;
+            Debug.Log($"[GameMenu] Continue to chapter {next.Id}");
+            LevelFlow.LoadLevel(next.Levels[0]);
         }
 
         void OnDestroy()
@@ -209,6 +249,7 @@ namespace NullSpace.UI
         {
             m_Pause?.EnableInClassList(VisibleClass, PauseMenuVisible);
             m_Complete?.EnableInClassList(VisibleClass, CompleteScreenVisible);
+            m_ChapterComplete?.EnableInClassList(VisibleClass, ChapterCompleteVisible);
 
             if (PauseMenuVisible && m_PauseKeys != null)
                 m_PauseKeys.text = UiText.Get("pause.keys", Key("Pause"), Key("ResetPuzzle"));
@@ -217,6 +258,27 @@ namespace NullSpace.UI
                 if (m_Stats != null) m_Stats.text = StatsText;
                 if (m_CompleteKeys != null)
                     m_CompleteKeys.text = UiText.Get("complete.keys", Key("ResetPuzzle"), Key("Jump"));
+            }
+            if (ChapterCompleteVisible) UpdateChapterCompleteTexts();
+        }
+
+        void UpdateChapterCompleteTexts()
+        {
+            ChapterInfo chapter = Chapters.Of(level.LevelId);
+            if (chapter == null) return;
+            if (m_ChapterTitle != null) m_ChapterTitle.text = UiText.Get("chapter.complete", Chapters.NumberOf(chapter));
+            if (m_ChapterSubtitle != null) m_ChapterSubtitle.text = UiText.Get(chapter.TitleKey);
+            if (m_ChapterStats != null)
+            {
+                float t = LevelFlowDirector.ChapterSeconds;
+                m_ChapterStats.text = UiText.Get("complete.stats", (int)(t / 60f), (int)(t % 60f),
+                    LevelFlowDirector.ChapterRotations, LevelFlowDirector.ChapterConnects);
+            }
+            ChapterInfo next = Chapters.NextChapter(chapter);
+            if (m_ChapterContinue != null)
+            {
+                m_ChapterContinue.visible = next != null;
+                if (next != null) m_ChapterContinue.text = UiText.Get("chapter.continueNext", Chapters.NumberOf(next));
             }
         }
 

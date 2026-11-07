@@ -1,0 +1,230 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NullSpace.Core;
+using NullSpace.Puzzles;
+using NullSpace.UI;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
+
+namespace NullSpace.Tests.PlayMode
+{
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class ChaptersPlayTests : LevelRobotFixture
+    {
+        protected override string SceneName => LevelSequence.MainMenuScene;
+        static MainMenuView MainMenu => Object.FindAnyObjectByType<MainMenuView>();
+        readonly List<string> m_ChapterEvents = new List<string>();
+
+        public override void Setup()
+        {
+            base.Setup(); // temporary progress file + default English + Fast comfort
+            Chapters.OverrideForTests(null);
+            m_ChapterEvents.Clear();
+            Application.logMessageReceived += CaptureChapterEvent;
+        }
+
+        public override void TearDown()
+        {
+            Application.logMessageReceived -= CaptureChapterEvent;
+            Chapters.OverrideForTests(null);
+            base.TearDown();
+        }
+
+        void CaptureChapterEvent(string message, string stack, LogType type)
+        {
+            if (message.StartsWith("[Playtest] chapter_")) m_ChapterEvents.Add(message);
+        }
+
+        IEnumerator LoadMenu()
+        {
+            yield return SceneManager.LoadSceneAsync(LevelSequence.MainMenuScene, LoadSceneMode.Single);
+            yield return WaitUntil(() => MainMenu != null, 5f);
+            Assert.IsNotNull(MainMenu);
+            yield return WaitSeconds(0.1f);
+        }
+
+        static VisualElement Root(Component view) => view.GetComponent<UIDocument>().rootVisualElement;
+
+        [UnityTest]
+        public IEnumerator Menu_PublishedChapterOpensLevels_UnpublishedChaptersShowComingSoon_AndCannotOpen()
+        {
+            yield return LoadMenu();
+            MainMenu.ShowChapters(true);
+            Assert.IsTrue(MainMenu.ChaptersOpen);
+            foreach (ChapterInfo chapter in Chapters.All)
+            {
+                Button button = Root(MainMenu).Q<Button>("menu-chapter-" + chapter.Id);
+                Assert.IsNotNull(button, chapter.Id);
+                Assert.AreEqual(chapter.IsPlayable, button.enabledSelf, chapter.Id);
+                var labels = button.Query<Label>().ToList();
+                Assert.IsTrue(labels.Any(l => l.text == UiText.Get(chapter.TitleKey)), chapter.Id + " title");
+                if (!chapter.IsPlayable)
+                {
+                    Assert.IsTrue(labels.Any(l => l.text == "COMING SOON"), chapter.Id);
+                    Assert.IsFalse(MainMenu.ChooseChapter(chapter.Id));
+                    Assert.IsFalse(MainMenu.LevelSelectOpen, "empty chapter must leave the chapter list open");
+                    Assert.IsTrue(MainMenu.ChaptersOpen);
+                }
+                else Assert.IsTrue(labels.Any(l => l.text.Contains("0/6")), "fresh chapter progress");
+            }
+            Assert.IsFalse(MainMenu.ChooseChapter("unknown"));
+            Assert.IsTrue(MainMenu.ChooseChapter("ch1"));
+            Assert.IsTrue(MainMenu.LevelSelectOpen);
+            Assert.AreEqual(6, Root(MainMenu).Q("menu-level-list").Query<Button>().ToList().Count);
+            Assert.IsFalse(MainMenu.ChooseChapter("ch2"), "empty chapter cannot replace the existing level list");
+            Assert.IsTrue(MainMenu.LevelSelectOpen);
+            MainMenu.BackFromLevels();
+            Assert.IsFalse(MainMenu.LevelSelectOpen);
+            Assert.IsTrue(MainMenu.ChaptersOpen);
+            MainMenu.ShowChapters(false);
+            Assert.IsFalse(MainMenu.ChaptersOpen);
+            Assert.IsFalse(MainMenu.LevelSelectOpen);
+            Assert.AreEqual(LevelSequence.MainMenuScene, ActiveScene);
+        }
+
+        void AssertLevelButtons(int unlockedThrough)
+        {
+            for (int i = 0; i < LevelSequence.Levels.Count; i++)
+            {
+                string id = LevelSequence.Levels[i];
+                Button button = Root(MainMenu).Q<Button>("menu-level-" + id);
+                Assert.IsNotNull(button, id);
+                Assert.AreEqual(i <= unlockedThrough, MainMenu.IsUnlocked(id), id);
+                Assert.AreEqual(i <= unlockedThrough, button.enabledSelf, id + " button");
+                // Names have no embedded numeric prefix: the menu adds chapter numbering exactly once.
+                StringAssert.StartsWith($"1-{i + 1:00}  {LevelSequence.DisplayName(id)}", button.text);
+                if (i > unlockedThrough) StringAssert.Contains(UiText.Get("menu.locked"), button.text);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ChapterLevelSelect_KeepsFirstReachedCompletedAndNextUnlockRules_AfterReload()
+        {
+            yield return LoadMenu();
+            MainMenu.ShowChapters(true);
+            Assert.IsTrue(MainMenu.ChooseChapter("ch1"));
+            AssertLevelButtons(0);
+            Assert.IsFalse(MainMenu.ChooseLevel("Level_02_Rotation"));
+            Assert.AreEqual(LevelSequence.MainMenuScene, ActiveScene);
+
+            GameProgress.Current.MarkCompleted("Level_01_Entry", 12f);
+            yield return LoadMenu();
+            MainMenu.ChooseChapter("ch1");
+            AssertLevelButtons(1);
+            GameProgress.Current.MarkReached("Level_03_Connection");
+            yield return LoadMenu();
+            MainMenu.ChooseChapter("ch1");
+            AssertLevelButtons(2);
+            Assert.IsFalse(MainMenu.ChooseLevel("Level_04_Gravity"));
+            Assert.IsTrue(MainMenu.ChooseLevel("Level_03_Connection"), "reached level is selectable without completing 02");
+            yield return WaitUntil(() => ActiveScene == "Level_03_Connection" && Puzzle != null, 8f);
+            Assert.AreEqual("Level_03_Connection", ActiveScene);
+        }
+
+        [UnityTest]
+        public IEnumerator FirstLevel_ShowsChapterCard_LogsStart_AndSkipDismissesItBeforeHoldEnds()
+        {
+            yield return LoadMenu();
+            MainMenu.ChooseNewGame();
+            yield return WaitUntil(() => Object.FindAnyObjectByType<ChapterView>()?.IsShowing == true, 8f);
+            ChapterView card = Object.FindAnyObjectByType<ChapterView>();
+            Assert.IsNotNull(card);
+            Assert.IsTrue(card.IsShowing);
+            StringAssert.Contains("CHAPTER 1", card.CardText);
+            StringAssert.Contains("THE TUTORIAL", card.CardText);
+            Assert.IsTrue(m_ChapterEvents.Any(line => line.Contains("chapter_start ") && line.Contains("chapter=ch1")));
+            Assert.AreEqual(0f, LevelFlowDirector.ChapterSeconds);
+            Assert.AreEqual(0, LevelFlowDirector.ChapterRotations);
+            Assert.AreEqual(0, LevelFlowDirector.ChapterConnects);
+            card.Skip();
+            yield return WaitUntil(() => !card.IsShowing, 0.8f);
+            Assert.IsFalse(card.IsShowing, "Skip does not wait for the 2 s hold");
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+        }
+
+        static string SingleLevelChapters(bool nextPlayable) =>
+            "{\"chapters\":[" +
+            "{\"id\":\"ch1\",\"titleKey\":\"chapter.ch1.title\",\"subtitleKey\":\"chapter.ch1.subtitle\",\"style\":\"Art_v2\",\"levels\":[\"Level_01_Entry\"]}," +
+            "{\"id\":\"ch2\",\"titleKey\":\"chapter.ch2.title\",\"subtitleKey\":\"chapter.ch2.subtitle\",\"style\":\"Art_v2\",\"levels\":[" +
+            (nextPlayable ? "\"Level_02_Rotation\"" : "") + "]}]}";
+
+        IEnumerator CompleteSingleLevelChapter(bool nextPlayable)
+        {
+            // Dispose of the previous scene before injecting. Start caches the owning chapter in LevelFlowDirector,
+            // so the overridden config must be installed BEFORE reloading the level scene.
+            yield return LoadMenu();
+            Chapters.OverrideForTests(SingleLevelChapters(nextPlayable));
+            GameProgress.Current.Clear();
+            yield return SceneManager.LoadSceneAsync("Level_01_Entry", LoadSceneMode.Single);
+            yield return WaitSeconds(0.3f);
+            Assert.IsNull(Object.FindAnyObjectByType<LevelFlowDirector>().NextLevelInChapter);
+            ChapterView card = Object.FindAnyObjectByType<ChapterView>();
+            Assert.IsNotNull(card);
+            card.Skip();
+            AutoplayRunner runner = LevelAutoplays.Create("Level_01_Entry");
+            Assert.IsNotNull(runner);
+            yield return WaitUntil(() => runner.Passed.HasValue, 90f);
+            Assert.IsTrue(runner.Passed == true, runner.FailReason);
+            yield return WaitUntil(() => Menu != null && Menu.ChapterCompleteVisible, 5f);
+            Assert.IsTrue(Menu.ChapterCompleteVisible);
+            yield return WaitSeconds(0.1f); // GameMenuView.Update populates title/stats/button
+            Assert.IsFalse(Menu.CompleteScreenVisible);
+            Assert.AreEqual("CHAPTER 1 COMPLETE", Menu.ChapterCompleteTitle);
+            Assert.AreEqual("THE TUTORIAL", Root(Menu).Q<Label>("chapter-complete-subtitle").text);
+            Assert.IsTrue(Root(Menu).Q("chapter-complete-layer").ClassListContains("menu-layer--visible"));
+            Button next = Root(Menu).Q<Button>("chapter-continue");
+            Assert.IsNotNull(next);
+            Assert.AreEqual(nextPlayable, next.visible);
+            if (nextPlayable) Assert.AreEqual("CONTINUE TO CHAPTER 2", next.text);
+            Assert.AreEqual(Puzzle.CompletionSeconds, LevelFlowDirector.ChapterSeconds, 0.01f);
+            Assert.Greater(LevelFlowDirector.ChapterSeconds, 0f);
+            Assert.AreEqual(Puzzle.Rotations, LevelFlowDirector.ChapterRotations);
+            Assert.AreEqual(Puzzle.Connects, LevelFlowDirector.ChapterConnects);
+            Assert.AreEqual(UiText.Get("complete.stats", (int)(LevelFlowDirector.ChapterSeconds / 60f),
+                (int)(LevelFlowDirector.ChapterSeconds % 60f), LevelFlowDirector.ChapterRotations,
+                LevelFlowDirector.ChapterConnects), Root(Menu).Q<Label>("chapter-complete-stats").text);
+            string complete = m_ChapterEvents.Single(line => line.Contains("chapter_complete "));
+            StringAssert.Contains("chapter=ch1", complete);
+            StringAssert.Contains("time=", complete);
+            StringAssert.Contains("levels=1", complete);
+            GameProgress.Reload();
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch1"));
+            Assert.AreEqual(!nextPlayable, GameProgress.Current.GameCompleted);
+            Assert.AreEqual("Level_01_Entry", ActiveScene, "no automatic cross-chapter load");
+        }
+
+        [UnityTest]
+        public IEnumerator NonEndingChapterEnd_NextPublishedChapter_ContinueLoadsItsFirstLevel()
+        {
+            yield return CompleteSingleLevelChapter(nextPlayable: true);
+            Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_02_Rotation"));
+            Menu.ChooseChapterContinue();
+            yield return WaitUntil(() => ActiveScene == "Level_02_Rotation" && Puzzle != null, 8f);
+            Assert.AreEqual("Level_02_Rotation", ActiveScene);
+            yield return WaitUntil(() => Object.FindAnyObjectByType<ChapterView>()?.IsShowing == true, 3f);
+            Assert.IsTrue(Object.FindAnyObjectByType<ChapterView>().IsShowing);
+            StringAssert.Contains("CHAPTER 2", Object.FindAnyObjectByType<ChapterView>().CardText);
+            Assert.IsTrue(m_ChapterEvents.Any(line => line.Contains("chapter_start ") && line.Contains("chapter=ch2")));
+        }
+
+        [UnityTest]
+        public IEnumerator NonEndingChapterEnd_OnlyUnpublishedChapterRemains_ContinueDoesNothing_MainMenuWorks()
+        {
+            yield return CompleteSingleLevelChapter(nextPlayable: false);
+            Menu.ChooseChapterContinue();
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual("Level_01_Entry", ActiveScene);
+            Assert.IsTrue(Menu.ChapterCompleteVisible);
+            Menu.ChooseMainMenu();
+            yield return WaitUntil(() => ActiveScene == LevelSequence.MainMenuScene && MainMenu != null, 8f);
+            Assert.AreEqual(LevelSequence.MainMenuScene, ActiveScene);
+            Assert.IsNotNull(MainMenu);
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch1"));
+        }
+    }
+}

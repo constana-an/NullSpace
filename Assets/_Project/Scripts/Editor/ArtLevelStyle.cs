@@ -39,16 +39,31 @@ namespace NullSpace.EditorTools
         readonly string m_Name;
         readonly ArtArchitecture m_Architecture;
         readonly ArtPowerLook m_PowerLook;
+        readonly LevelMood m_Mood;
+        /// <summary>S11: suffix on every generated MAT_Art_* name (and the volume profile) of a level with its own mood.</summary>
+        readonly string m_Suffix;
+        /// <summary>Suffix used by <see cref="GetOrCreateMaterial"/>; set by the style instance that is generating.</summary>
+        static string s_Suffix = "";
 
         /// <summary>
         /// Art_v1 (S6A, approved) or Art_v2 (S6D): the same pipeline; v2 switches on the architecture, the vista, the
         /// large skylights and the value rebalance through its own settings asset. Both write the same MAT_Art_* materials
         /// and volume profile, so one generation run uses one of them (<see cref="LevelPresentationBuilder"/> checks).
         /// </summary>
-        public ArtLevelStyle(bool v2 = false)
+        /// <remarks>
+        /// S11 W1: with a <paramref name="mood"/> (Data/Styles/LevelMoods.json) this instance styles one level with the
+        /// mood's overrides on a copy of the settings; overrides that reach shader inputs (sun direction → fill / sky,
+        /// warmth, ambient, outline) get their own <c>MAT_Art_*_&lt;levelId&gt;</c> materials and volume profile, so levels
+        /// never share a changed material. Without a mood (or an empty one) it is exactly the shared Art style.
+        /// </remarks>
+        public ArtLevelStyle(bool v2 = false, LevelMood mood = null)
         {
             m_Name = v2 ? StyleNameV2 : StyleName;
-            m_Settings = LoadOrCreateSettings(v2 ? SettingsPathV2 : SettingsPath);
+            LevelStyleSettings baseline = LoadOrCreateSettings(v2 ? SettingsPathV2 : SettingsPath);
+            m_Mood = mood != null && !mood.IsEmpty ? mood : null;
+            m_Settings = m_Mood != null ? m_Mood.Apply(baseline) : baseline;
+            m_Suffix = m_Mood != null && m_Mood.ChangesSharedAssets ? "_" + m_Mood.LevelId : "";
+            s_Suffix = m_Suffix;
             m_Kit.Validate();
             m_Mats = CreateMaterials(m_Settings);
             m_Renderer = new ArtPartRenderer(m_Kit, m_Mats);
@@ -70,8 +85,12 @@ namespace NullSpace.EditorTools
             return new Vector3(Mathf.Cos(el) * Mathf.Cos(az), Mathf.Sin(el), -Mathf.Cos(el) * Mathf.Sin(az)).normalized;
         }
 
+        /// <summary>The level mood this instance applies (null = shared baseline).</summary>
+        public LevelMood Mood => m_Mood;
+
         public void Decorate(LevelBuildContext ctx)
         {
+            s_Suffix = m_Suffix;
             LevelStyleSettings s = m_Settings;
             foreach (RoomLayout room in ctx.Level.rooms)
             {
@@ -172,7 +191,7 @@ namespace NullSpace.EditorTools
 
             if (s.vista)
             {
-                GameObject vista = ArtVista.Build(ctx.Level, m_Mats);
+                GameObject vista = ArtVista.Build(ctx.Level, m_Mats, m_Mood?.VistaDensityOrDefault ?? 1f);
                 Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/Vista: {CountTriangles(vista.transform)} triangles");
             }
 
@@ -191,7 +210,7 @@ namespace NullSpace.EditorTools
             var volume = volumeGo.AddComponent<Volume>();
             volume.isGlobal = true;
             volume.priority = 10f;
-            volume.sharedProfile = CreateVolumeProfile(s);
+            volume.sharedProfile = CreateVolumeProfile(s, m_Suffix);
         }
 
         // ------------------------------------------------------------------------------------------ lights
@@ -308,6 +327,14 @@ namespace NullSpace.EditorTools
                 float Margin(float span) => m_Settings.skylightMargin + (span > 6.01f ? 0.5f : 0f);
                 float hx = room.size.x * 0.5f - Margin(room.size.x), hz = room.size.z * 0.5f - Margin(room.size.z);
                 if (hx < 0.75f || hz < 0.75f) return false;
+                // S11 skylightScale: area × scale (each side × √scale), on the 0.5 m grid, ≥ 0.5 m from the walls.
+                float k = Mathf.Sqrt(m_Mood?.SkylightScaleOrDefault ?? 1f);
+                if (!Mathf.Approximately(k, 1f))
+                {
+                    float Snap(float h, float span) => Mathf.Clamp(Mathf.Round(h * k * 2f) * 0.5f, 0.75f, span * 0.5f - 0.5f);
+                    hx = Snap(hx, room.size.x);
+                    hz = Snap(hz, room.size.z);
+                }
                 hole = Rect.MinMaxRect(-hx, -hz, hx, hz);
                 return true;
             }
@@ -618,6 +645,7 @@ namespace NullSpace.EditorTools
 
         static Material GetOrCreateMaterial(string name, string shaderName)
         {
+            if (s_Suffix.Length > 0 && name.StartsWith(MaterialPrefix)) name += s_Suffix;
             string path = $"{GreyboxLevelStyle.MaterialsFolder}/{name}.mat";
             Shader shader = Shader.Find(shaderName);
             if (shader == null) throw new InvalidOperationException($"Shader '{shaderName}' not found.");
@@ -644,13 +672,18 @@ namespace NullSpace.EditorTools
             return settings;
         }
 
-        static VolumeProfile CreateVolumeProfile(LevelStyleSettings s)
+        /// <summary>The volume profile path for a material suffix ("" = the shared <see cref="VolumeProfilePath"/>).</summary>
+        public static string VolumeProfilePathFor(string suffix) =>
+            string.IsNullOrEmpty(suffix) ? VolumeProfilePath : VolumeProfilePath.Replace(".asset", suffix + ".asset");
+
+        static VolumeProfile CreateVolumeProfile(LevelStyleSettings s, string suffix)
         {
-            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
+            string path = VolumeProfilePathFor(suffix);
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
             if (profile == null)
             {
                 profile = ScriptableObject.CreateInstance<VolumeProfile>();
-                AssetDatabase.CreateAsset(profile, VolumeProfilePath);
+                AssetDatabase.CreateAsset(profile, path);
             }
             // Tonemapping off: the palette is authored in display colours and must arrive unshifted (S3).
             var tonemapping = Override<Tonemapping>(profile);

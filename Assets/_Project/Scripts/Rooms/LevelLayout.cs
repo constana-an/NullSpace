@@ -10,7 +10,7 @@ namespace NullSpace.Rooms
     // Field names are the JSON keys; keep them camelCase and stable.
 
     [Serializable]
-    public class LevelLayout
+    public partial class LevelLayout
     {
         public string levelId;
         public SpawnPoint playerSpawn = new SpawnPoint();
@@ -31,6 +31,11 @@ namespace NullSpace.Rooms
         public List<LevelHint> hints = new List<LevelHint>();
         /// <summary>SYS-10 movable objects (S7B Phase 1: data + validation only; Phase 2 spawns them).</summary>
         public List<ObjectLayout> objects = new List<ObjectLayout>();
+        /// <summary>
+        /// Ch2 §1: boxes may go through connected doors (and doors may use <see cref="DoorLayout.passes"/> /
+        /// <see cref="DoorLayout.maxObjectSize"/>). Default false = SYS-15: membranes are always solid to objects.
+        /// </summary>
+        public bool objectTraversal;
 
         public bool HasGoal => goal != null && !string.IsNullOrEmpty(goal.roomId);
 
@@ -62,6 +67,9 @@ namespace NullSpace.Rooms
                 {
                     if (!socketIds.Add(door.socketId))
                         throw new FormatException($"Duplicate socketId '{door.socketId}'.");
+                    if (!objectTraversal && (door.PassRule != DoorPasses.Both || door.maxObjectSize != 0f))
+                        throw new FormatException(
+                            $"Door '{door.socketId}' sets passes / maxObjectSize, which need \"objectTraversal\": true on the level.");
                 }
             }
 
@@ -124,6 +132,8 @@ namespace NullSpace.Rooms
                     throw new FormatException("Goal has non-positive size.");
             }
 
+            WarnObjectOnlySpawnExit();
+
             signs ??= new List<SignLayout>();
             foreach (SignLayout sign in signs)
                 if (string.IsNullOrEmpty(sign.text))
@@ -138,6 +148,44 @@ namespace NullSpace.Rooms
                     || hint.Verb == HintVerb.Connect && !abilities.connect)
                     throw new FormatException($"Level '{levelId}' hints {hint.show}, which its abilities disable.");
             }
+        }
+    }
+
+    public partial class LevelLayout
+    {
+        /// <summary>
+        /// Ch2 §1 (Editor warning, not an error): an ObjectOnly door must not be the only way out of the player's
+        /// spawn room. Returns the warning text, or null.
+        /// </summary>
+        public string ObjectOnlySpawnExitWarning()
+        {
+            RoomLayout spawn = rooms?.Find(r => r != null && !r.IsRotatable && IsInside(r, playerSpawn.position))
+                               ?? rooms?.Find(r => r != null && IsInside(r, playerSpawn.position));
+            if (spawn == null || spawn.doors == null || spawn.doors.Count == 0) return null;
+            bool anyObjectOnly = false;
+            foreach (DoorLayout door in spawn.doors)
+            {
+                if (door.PassRule == DoorPasses.ObjectOnly) anyObjectOnly = true;
+                else return null; // another door can take the player out
+            }
+            return anyObjectOnly
+                ? $"Level '{levelId}': every door of spawn room '{spawn.roomId}' is ObjectOnly - the player cannot leave it."
+                : null;
+        }
+
+        static bool IsInside(RoomLayout room, Vector3 world)
+        {
+            Vector3 local = world - room.position;
+            return Mathf.Abs(local.x) <= room.size.x * 0.5f && local.y >= -0.01f && local.y <= room.size.y
+                   && Mathf.Abs(local.z) <= room.size.z * 0.5f;
+        }
+
+        void WarnObjectOnlySpawnExit()
+        {
+#if UNITY_EDITOR
+            string warning = ObjectOnlySpawnExitWarning();
+            if (warning != null) Debug.LogWarning(warning);
+#endif
         }
     }
 
@@ -438,6 +486,24 @@ namespace NullSpace.Rooms
         /// it. Default true = every existing door stays powered.
         /// </summary>
         public bool powered = true;
+        /// <summary>
+        /// Ch2 §1: which bodies may pass — "Both" (default), "PlayerOnly" or "ObjectOnly". Independent of
+        /// <see cref="type"/> (which decides what can be linked).
+        /// </summary>
+        public string passes = nameof(DoorPasses.Both);
+        /// <summary>Ch2 §1: largest object edge in metres that may pass; 0 (default) = no limit. Valid range (0, 2.2].</summary>
+        public float maxObjectSize;
+
+        /// <summary><see cref="passes"/> parsed; missing / empty = Both. Unknown values throw.</summary>
+        public DoorPasses PassRule
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(passes)) return DoorPasses.Both;
+                if (Enum.TryParse(passes, true, out DoorPasses rule) && Enum.IsDefined(typeof(DoorPasses), rule)) return rule;
+                throw new FormatException($"Door '{socketId}' has unknown passes '{passes}' (Both | PlayerOnly | ObjectOnly).");
+            }
+        }
 
         public bool IsReconfigurable => string.Equals(kind, DoorKinds.Reconfigurable, StringComparison.OrdinalIgnoreCase);
         /// <summary>Clear opening width inside the frame. GDD v1.1 Q3: doors are a 2.2 m square so they stay passable in any 90° pose.</summary>
@@ -540,6 +606,10 @@ namespace NullSpace.Rooms
 
             if (!string.Equals(kind, DoorKinds.Fixed, StringComparison.OrdinalIgnoreCase) && !IsReconfigurable)
                 throw new FormatException($"Door '{socketId}' has unknown kind '{kind}' (Fixed | Reconfigurable).");
+            _ = PassRule; // Ch2: throws on unknown values
+            if (maxObjectSize < 0f || maxObjectSize > StandardOpening)
+                throw new FormatException(
+                    $"Door '{socketId}' has maxObjectSize {maxObjectSize} (0 = no limit, otherwise (0, {StandardOpening}]).");
 
             var side = Side;
             if (side == WallSide.Ceiling && !room.ceiling)

@@ -9,6 +9,10 @@ S3 (palette): share of pixels within CIEDE2000 dE <= 10 of the palette ramps: ea
     sRGB towards Navy, Navy-violet and Ivory in 5 % steps (the "色阶" the shaders produce). Must be >= 90 %.
 Lines: median run length (px) of Navy outline pixels across horizontal/vertical scanlines, a rough width estimate.
 Needs numpy + Pillow only.
+
+--palette DARK,SHADE,LIGHT[,OTHER...]  (hex, e.g. 12202A,1E4B57,E8E0CC,6F8A8C,F2A541,E34E5B): judge against another
+    palette (S12 style samples): DARK replaces Navy (S2 dark end, ramp target, outline colour for line width), SHADE
+    replaces Navy-violet (ramp target), LIGHT replaces Ivory (S2 light end, ramp target); all colours are ramp bases.
 """
 import json
 import sys
@@ -121,9 +125,25 @@ def measure(path):
     }
 
 
+def use_palette(spec):
+    global PALETTE, NAVY_VIOLET
+    cols = [tuple(int(h.strip().lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) for h in spec.split(",")]
+    if len(cols) < 3:
+        raise SystemExit("--palette needs at least DARK,SHADE,LIGHT")
+    dark, shade, light = cols[0], cols[1], cols[2]
+    PALETTE = {"Navy": dark, "Ivory": light}
+    for i, c in enumerate(cols[3:]):
+        PALETTE[f"C{i}"] = c
+    NAVY_VIOLET = shade
+
+
 def main():
     args = sys.argv[1:]
     out = None
+    if "--palette" in args:
+        i = args.index("--palette")
+        use_palette(args[i + 1])
+        args = args[:i] + args[i + 2:]
     if "--json" in args:
         i = args.index("--json")
         out = args[i + 1]
