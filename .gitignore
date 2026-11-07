@@ -67,4 +67,4 @@ Thumbs.db
 # Test Runner bootstrap scene, left behind when a PlayMode run is killed
 /Assets/InitTestScene*
 /Assets/_Project/Art/Materials/MAT_Art_*
-/Assets/Settings/ArtVolume_Profile.asset*
+/Assets/Settings/ArtVolume_Profile*.asset*
