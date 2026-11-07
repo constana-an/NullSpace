@@ -287,22 +287,16 @@
 .menu-button {
     margin: 5px 0;
     padding: 10px 16px;
-    border-width: 0;
     border-radius: 3px;
-    background-color: rgb(245, 240, 231);
-    color: rgb(32, 36, 58);
     font-size: 18px;
     -unity-font-style: bold;
     letter-spacing: 2px;
 }
 
 .menu-button:hover {
-    background-color: rgb(233, 160, 142);
 }
 
 .menu-button:active {
-    background-color: rgb(227, 78, 91);
-    color: rgb(245, 240, 231);
 }
 
 .menu-keys {

@@ -96,7 +96,11 @@ namespace NullSpace.EditorTools
                 // S7A: tray bars need the tray's orientation, so they are re-meshed here; an exterior cell's slab is a facade.
                 ArtObjects.DecorateTrays(root, room, m_Kit, m_Mats);
                 ArtObjects.FixRotatedDoorFrames(root, room, m_Kit);
-                if (room.IsExterior) ArtObjects.BuildFacade(root, room, m_Mats);
+                if (room.IsExterior)
+                {
+                    ArtObjects.BuildFacade(root, room, m_Mats);
+                    ArtExteriorBuilding.TrimGatehouses(root, room, m_Mats);
+                }
                 Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{room.roomId}: {CountTriangles(root)} triangles");
             }
             // An ending goal (SYS-33) is a trigger at the edge of the facade: no EXIT pad or skylight.
@@ -170,6 +174,17 @@ namespace NullSpace.EditorTools
             {
                 GameObject vista = ArtVista.Build(ctx.Level, m_Mats);
                 Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/Vista: {CountTriangles(vista.transform)} triangles");
+            }
+
+            // S10A SYS-32: the building, floating cubes and cloud slabs round an exterior cell (contract S10A §1).
+            if (ArtExteriorBuilding.HasExterior(ctx.Level))
+            {
+                Color ivory = NullSpacePalette.Ivory;
+                Material cloudTop = Flat("Cloud_Ivory", ivory, s, emission: 1f);
+                Material cloudShade = Flat("Cloud_Salmon", Color.Lerp(NullSpacePalette.Salmon, ivory, 0.45f), s, emission: 1f);
+                GameObject exterior = ArtExteriorBuilding.Build(ctx.Level, m_Mats, cloudTop, cloudShade);
+                if (exterior != null)
+                    Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{ArtExteriorBuilding.RootName}: {CountTriangles(exterior.transform)} triangles (both LODs)");
             }
 
             var volumeGo = new GameObject(VolumeName);

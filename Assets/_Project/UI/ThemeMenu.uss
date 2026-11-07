@@ -1,0 +1,82 @@
+/*
+ * NULL SPACE menu theme (S10A, contract S10A_ExteriorArt_Design §5): main menu, pause menu, completion screen and the
+ * level list. Colour / border states only, no layout (border widths stay the 1 px Theme.uss sets, so states never shift).
+ * Buttons: Navy face with an Ivory hairline and Ivory label; hover inverts to Ivory with a Navy label; keyboard / gamepad
+ * focus is a Signal Red frame (the "you can act here" accent); pressed fills Signal Red. Peach = nominal status (subtitle,
+ * stats). Overrides the S6A button look in Theme.uss: the selectors add .unity-button so they outrank Theme.uss (same-
+ * specificity rules in an earlier-imported sheet were seen to win in a theme).
+ */
+
+.unity-ui-document__root .menu {
+    background-color: rgba(32, 36, 58, 0.96);
+    border-top-color: rgba(245, 240, 231, 0.28);
+    border-right-color: rgba(245, 240, 231, 0.28);
+    border-bottom-color: rgba(245, 240, 231, 0.28);
+    border-left-color: rgb(233, 160, 142);
+}
+
+.unity-ui-document__root .menu--complete {
+    border-left-color: rgb(227, 78, 91);
+}
+
+.unity-ui-document__root .menu-title {
+    color: rgb(245, 240, 231);
+}
+
+.unity-ui-document__root .menu-stats {
+    color: rgb(233, 160, 142);
+}
+
+.unity-ui-document__root .menu-keys {
+    color: rgb(240, 181, 164);
+}
+
+.unity-ui-document__root .menu-layer {
+    background-color: rgba(32, 36, 58, 0.62);
+}
+
+/* ---- buttons ---- */
+.unity-ui-document__root .menu-button.unity-button {
+    background-color: rgb(32, 36, 58);
+    border-color: rgba(245, 240, 231, 0.55);
+    color: rgb(245, 240, 231);
+}
+
+.unity-ui-document__root .menu-button.unity-button:hover {
+    background-color: rgb(245, 240, 231);
+    border-color: rgb(245, 240, 231);
+    color: rgb(32, 36, 58);
+}
+
+.unity-ui-document__root .menu-button.unity-button:focus {
+    border-color: rgb(227, 78, 91);
+}
+
+.unity-ui-document__root .menu-button.unity-button:hover:focus {
+    border-color: rgb(227, 78, 91);
+}
+
+.unity-ui-document__root .menu-button.unity-button:active {
+    background-color: rgb(227, 78, 91);
+    border-color: rgb(245, 240, 231);
+    color: rgb(245, 240, 231);
+}
+
+.unity-ui-document__root .menu-button.unity-button:disabled {
+    background-color: rgb(32, 36, 58);
+    border-color: rgba(245, 240, 231, 0.25);
+    color: rgba(245, 240, 231, 0.6);
+}
+
+/* ---- main menu ---- */
+.unity-ui-document__root .main-menu-root {
+    background-color: rgb(32, 36, 58);
+}
+
+.unity-ui-document__root .main-menu-title {
+    color: rgb(245, 240, 231);
+}
+
+.unity-ui-document__root .main-menu-subtitle {
+    color: rgb(233, 160, 142);
+}

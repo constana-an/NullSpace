@@ -1,0 +1,83 @@
+/*
+ * NULL SPACE scanner theme (S10A, contract S10A_ExteriorArt_Design §5): colour / border states only, no layout
+ * (no width, padding, margin or font-size changes; the fixed-width scanner-col-* table stays exactly as HUD.uss lays it out).
+ * Navy panel, Ivory text, Peach = nominal state (section heads, notes, links), Signal Red = emphasis and what you can act on
+ * (reconfigurable kind, the selected row marker, OFFLINE / BLOCKED). Palette: GDD 5.2 (see Theme.uss header).
+ * Imported by NullSpaceRuntimeTheme.tss after Theme.uss; selectors are prefixed with the document root so they win over HUD.uss.
+ */
+
+.unity-ui-document__root .scanner {
+    background-color: rgba(32, 36, 58, 0.94);
+    border-left-color: rgb(233, 160, 142);
+    border-top-color: rgba(245, 240, 231, 0.22);
+    border-right-color: rgba(245, 240, 231, 0.22);
+    border-bottom-color: rgba(245, 240, 231, 0.22);
+}
+
+/* Title: the room id, the strongest Ivory on the panel. */
+.unity-ui-document__root .scanner-cell--title {
+    color: rgb(245, 240, 231);
+}
+
+/* Section heads ("THIS ROOM", "TARGETS", ...): Peach, the panel's quiet structure. */
+.unity-ui-document__root .scanner-cell--section {
+    color: rgb(233, 160, 142);
+}
+
+/* Table body: Ivory ids, softer class / link columns so the eye lands on id + kind first. */
+.unity-ui-document__root .scanner-cell {
+    color: rgb(245, 240, 231);
+}
+
+.unity-ui-document__root .scanner-col-class {
+    color: rgba(245, 240, 231, 0.78);
+}
+
+.unity-ui-document__root .scanner-col-link,
+.unity-ui-document__root .scanner-col-link-a {
+    color: rgb(240, 181, 164);
+}
+
+.unity-ui-document__root .scanner-col-link-arrow {
+    color: rgb(233, 160, 142);
+}
+
+/* Notes (aim hints, plate source, OFFLINE until it has its own class): Peach = status text. */
+.unity-ui-document__root .scanner-cell--note {
+    color: rgb(233, 160, 142);
+}
+
+/* Reconfigurable kind: Signal Red, the only kind the player can re-link. */
+.unity-ui-document__root .scanner-cell--red {
+    color: rgb(227, 78, 91);
+}
+
+/* Selected source / target: Signal Red text on a faint Signal Red wash (marker and id cells). */
+.unity-ui-document__root .scanner-cell--selected {
+    color: rgb(227, 78, 91);
+    background-color: rgba(227, 78, 91, 0.14);
+}
+
+/*
+ * Proposed classes (not yet emitted by ScannerView; requested from the UI line): the rules are inert until a cell / row
+ * carries them.
+ *   scanner-cell--offline  the OFFLINE tag of an unpowered socket   → Ivory on Signal Red
+ *   scanner-cell--blocked  a BLOCKED / rejected note                 → Signal Red text
+ *   scanner-row--offline   the whole row of an unpowered socket      → dimmed
+ */
+.unity-ui-document__root .scanner-cell--offline {
+    color: rgb(245, 240, 231);
+    background-color: rgb(227, 78, 91);
+    -unity-font-style: bold;
+}
+
+.unity-ui-document__root .scanner-cell--blocked {
+    color: rgb(227, 78, 91);
+    -unity-font-style: bold;
+}
+
+.unity-ui-document__root .scanner-row--offline .scanner-col-id,
+.unity-ui-document__root .scanner-row--offline .scanner-col-class,
+.unity-ui-document__root .scanner-row--offline .scanner-col-link {
+    color: rgba(245, 240, 231, 0.5);
+}

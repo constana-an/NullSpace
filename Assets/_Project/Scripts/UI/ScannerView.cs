@@ -55,10 +55,14 @@ namespace NullSpace.UI
         {
             public readonly Cell[] Cells;
             public readonly string Plain;
+            public readonly string Style;
 
-            public Row(string plain, params Cell[] cells)
+            public Row(string plain, params Cell[] cells) : this(plain, null, cells) { }
+
+            public Row(string plain, string style, params Cell[] cells)
             {
                 Plain = plain;
+                Style = style;
                 Cells = cells;
             }
         }
@@ -193,10 +197,10 @@ namespace NullSpace.UI
                 new Cell(cls, "scanner-col-class"),
                 new Cell(link, "scanner-col-link"),
             };
-            if (note != null) cells.Add(new Cell(note, null, "scanner-cell--note"));
-            if (offline != null) cells.Add(new Cell(offline, null, "scanner-cell--note"));
+            if (note != null) cells.Add(new Cell(note, null, "scanner-cell--blocked"));
+            if (offline != null) cells.Add(new Cell(offline, null, "scanner-cell--offline"));
             if (source != null) cells.Add(new Cell($"({source})", null, "scanner-cell--note"));
-            m_Rows.Add(new Row(plain, cells.ToArray()));
+            m_Rows.Add(new Row(plain, offline != null ? "scanner-row--offline" : null, cells.ToArray()));
         }
 
         /// <summary>A single full-width cell.</summary>
@@ -218,6 +222,7 @@ namespace NullSpace.UI
                 var line = new VisualElement { pickingMode = PickingMode.Ignore };
                 line.AddToClassList("scanner-row");
                 if (row.Cells.Length == 0) line.AddToClassList("scanner-row--gap");
+                if (row.Style != null) line.AddToClassList(row.Style);
                 foreach (Cell cell in row.Cells)
                 {
                     var label = new Label(cell.Text) { pickingMode = PickingMode.Ignore };
