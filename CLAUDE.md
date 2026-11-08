@@ -246,15 +246,15 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **构建自动通关** `-autoplay`（`PrototypeAutoplay`）：在构建里按 §4.7 主解驱动游戏组件走完全程并 Reset，Player.log 写 `[Autoplay] PASS/FAIL`，退出码 0/1。
 - v0.1 试玩包与验收（已归档）：`Documentation/Archive/v0.1/Playtest/Playtest_Kit_v0.1.md`、`Documentation/Archive/v0.1/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（Issue 记在这里；仓库有 `origin`，但 Issue 不走远端）。
 
-## 当前状态（快照，2026-11-08；每次里程碑覆盖重写，不要往下追加流水账）
+## 当前状态（快照，2026-11-08 晚；每次里程碑覆盖重写，不要往下追加流水账）
 
-- **阶段**：章节化。已提交：S8C 音频、S10A 外部美术、S11 情绪档与稳定性、章节系统 v1 + **v2（翼 / 解锁 / 翼选择画面）**、第 2 章机制（箱子穿门）、**第 1 章 B 翼（`Level_C1_B1_BurnTheBridge`、`Level_C1_B2_TheRelay`，`wingsRequired: 1`）**、门框碰撞体与墙齐平（Issue #33，`BoxSpec.CollisionSize`）。
-- **内容现状**：第 1 章 = 教学 01–05 + B 翼 2 关 + 终章 06；第 2、3 章在 `Resources/Chapters.json` 里是空章。沙盒：`Sandbox_ObjectDoors_01`、`Sandbox_Paper_01`（折纸切片）。
-- **用户的规划（权威）**：每章 6–12 关，首发至少 3 章；第 1、2 章共用 Art_v2，第 3 章换风格（折纸 D2，新建筑语言，`ArtBible/Chapter3_Paper_Direction.md`）；02 与 03 之间不加过渡关；每章 = 教学关 → 2–3 条翼 → 终章，完成任意 2 条翼解锁终章（`Architecture/ChallengeLevels_Plan.md`、`Chapters_V2_Design.md`）；第 1 章 A、C 翼做完后 `wingsRequired` 改 2；第 2 章不做可选目标。
-- **章节机制**：第 2 章 = 箱子穿门 + 有类型 / 尺寸的门（`Ch2_ObjectTraversal_Design.md`）。**第 3 章排布已由用户确认（2026-11-08）**：教学 = FOLD；翼 A 双轴旋转；翼 B 光束供电；翼 C 剪（不可逆）；终章串联（`Ch3_Mechanics_Design.md` §1–§5）。**机制契约尚未写，是下一步。**
-- **折纸风格线（已提交 `99acf89`，用户评"暂时及格"，细节留待下一会话）**：Blender 房间编译器 v1（`Tools/Blender/hero/compile_room.py`、`vista_compile.py`，烘焙图集走 LFS，构建不需要 Blender）+ `CompiledPaperStyle` / `MembraneThroughView` / `SHD_Paper{Compiled,MembraneView,Vista,Sky}` + AgX LUT；`Sandbox_Paper_01` 东窗 5.4×2.6。v2 诊断见 `Hero_H2_H3_Report.md`「H3 v2」。仍有差距：天窗光柱边缘光、标签/箱子/膜仍是 Paper_v1 外观、炭灰门框噪点、玻璃窗棂重影、近景立方体偏平；编译器只支持不旋转 8×4×8、墙门、一个窗的房间。不用百分比自评，用逐项差异；改 `Tools/Blender/hero/*.py` 顶层脚本会使烘焙失效（回退 Paper_v1）。
-- **验证状态**（2026-11-08，提交 `91ee79b` 的合并树）：EditMode **2764/2764**、PlayMode **214/214**；Release 构建 0 错误；构建内 `-autoplay`（`-batchmode -nographics`）九关 PASS（180.5 s）；存档逐字节恢复。折纸线加入后 EditMode 仍 2764/2764，其他 16 个场景指纹逐字节不变。
-- **工作方式**：lead 写契约与验收；**codex 承担主要实现与测试（用户 2026-11-08：kimi 额度快用完，codex 有满额度账号；codex 跑不了 Unity、看不了图，由 lead / subagent 跑 verify.sh）**；kimi 只做小任务；Claude subagent 做美术与难题。单工作区 + `Tools/verify.sh` 锁，不用 git worktree；关卡 JSON 落地前先隔离校验；不改系统设置（不静音、不 `pmset`、不 `caffeinate`）；不推送远端。
-- **已知问题**：`Documentation/Issues.md`。开放：#9 Windows 实测、#22、#25 真机鼠标灵敏度、#28 06 箱子站位（可降级）。#33 已修复。
-- **下一步**：① 折纸精致度细节（光柱边缘光、标签/箱子实时版、编译器推广到别的房间、构建内帧率实测）；② 写第 3 章机制契约（FOLD、双轴、光束、剪）；③ 第 1 章 A / C 翼；④ 第 2 章关卡设计（教学 4 关 + 翼）；⑤ 关卡内检查点与扫描器规模；⑥ 外部试玩带 `Player.log`（上一轮 10 人均分约 7/10：画面单调、内容太短）。
+- **阶段**：章节化 + 第 3 章机制。已提交：章节系统 v2、第 1 章 B 翼、第 2 章机制（箱子穿门）、折纸线 S16 细节轮（`3a71351`）、**第 3 章四个机制的运行时**（契约 `Architecture/Ch3_Mechanics_Contract.md` 已冻结，P1 `9b345fc` 纯逻辑 → P2a FOLD `7c2c54a` → P2b 双轴 `b961195` → P2c 光束 `3a82998` → P2d 剪 `015f150`）。
+- **第 3 章机制（灰盒，可玩）**：FOLD（F / R3，折痕板 `kind:"Fold"`，`maxActiveFolds`，同房间可折，展开被占即拒绝）；双轴旋转（`allowedAxes` 1–2 根，预览里 V / 十字键下切轴，`RoomPose` 24 姿态，十字安全带）；光束（关卡 `sun` 世界系不动、壳上 `apertures` 随房间转、`Sensor` 固定装置经 `IPowerSource` 与压板 OR 供电、光穿已连接的门最多 4 次、玩家不挡光、开局无防抖）；剪（`kind:"Cut"` + 关卡 `cuts` 成对、紧贴不可旋转房间、按住交互 0.8 s、真开口不传送、Reset 恢复）。能力开关 `abilities.fold / cut` 缺省 false。沙盒：`Sandbox_{Fold,DualAxis,Beam,Cut}_01`（不在 Chapters.json）；`Sandbox_DualAxis_01` 不强制两轴（单靠门位做不到，翼 A 关卡要加约束 + 求解器）。
+- **内容现状**：第 1 章 = 教学 01–05 + B 翼 2 关 + 终章 06；第 2、3 章在 `Resources/Chapters.json` 里是空章。
+- **用户的规划（权威）**：每章 6–12 关，首发至少 3 章；第 1、2 章共用 Art_v2，第 3 章折纸 D2（`ArtBible/Chapter3_Paper_Direction.md`）；02 与 03 之间不加过渡关；每章 = 教学关 → 2–3 条翼 → 终章，完成任意 2 条翼解锁终章；第 1 章 A、C 翼做完后 `wingsRequired` 改 2；第 2 章不做可选目标。第 3 章：教学 = FOLD；翼 A 双轴；翼 B 光束；翼 C 剪；终章串联。
+- **折纸风格线**：编译器 v2（4–16 m 任意长宽、4 m 层高、多窗、地面舱口；不支持可旋转房、天花板舱口）；S16 对比图 `ArtBible/img/s16/S16_unity_vs_hero.jpg`（光柱边缘光、折纸箱、小标签、白膜、无窗棂重影已做）；剩余差距：大面墙 / 拱顶轻微斑驳、墙顶黑缝偏重、近景立方体偏平、托盘 / 灯 / 线缆 / EXIT 仍是 Paper_v1。帧时（M3）：720p 2.7 ms，原生 2880×1864 15.0 ms（填充率受限）。第 3 章机制的折纸外观（折痕板、折叠动画、光柱、感光板、剪口动画）尚未做。不用百分比自评。
+- **验证状态**（2026-11-08，`015f150`）：EditMode **2995/2995**、PlayMode **251/251**；Release 构建 0 错误；构建内 `-autoplay` 九关 PASS（180.4 s）；所有已有场景指纹逐字节不变（`Sandbox_Paper_01` 的 `PF_Player/ShadowProxy` 一行时有时无，是已知偶发）。
+- **工作方式**：lead 写契约与验收；**codex 承担主要实现与测试，在临时 git worktree（`../NullSpace-codex`，只写代码不跑 Unity）里工作，lead 以补丁合回主工作区再跑 `verify.sh`**；kimi 只做小任务；Claude subagent 做美术与难题。codex 测试的常见坑：同一帧多个键盘事件互相覆盖（每帧一个）、带防抖的状态首帧要正确、改可见性会打断反射式旧测试。不改系统设置；不推送远端。
+- **已知问题**：`Documentation/Issues.md`。开放：#9 Windows 实测、#22、#25 真机鼠标灵敏度、#28 06 箱子站位（可降级）。
+- **下一步**：① 用户试玩四个沙盒、看 S16 对比图后定手感与美术取舍；② 第 3 章机制的折纸外观（美术线）；③ 求解器扩展（FOLD / 剪 / 24 姿态 / 光束，契约 §7）；④ 第 3 章关卡设计（教学 3–4 关 → 3 翼 → 终章）；⑤ 第 1 章 A / C 翼；⑥ 第 2 章关卡设计；⑦ 检查点与扫描器规模；⑧ 外部试玩带 `Player.log`。
 - **工程位置**：只在 `~/Dev/NullSpace` 工作；旧 iCloud 副本已废弃（Issue #14）。
