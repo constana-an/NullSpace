@@ -1,0 +1,59 @@
+{
+  "levelId": "Sandbox_Paper_01",
+  "playerSpawn": {
+    "position": { "x": 0.0, "y": 0.0, "z": -1.5 },
+    "yawDegrees": 0.0
+  },
+  "abilities": { "scan": true, "rotate": true, "connect": true },
+  "rooms": [
+    {
+      "roomId": "Room_H",
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 8.0, "y": 4.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": { "x": 0.0, "y": -1.0, "z": 0.0 },
+      "windows": [
+        { "wall": "East", "offset": 0.0, "elevation": 0.25, "width": 5.4, "height": 2.6 }
+      ],
+      "doors": [
+        { "socketId": "Socket_H_01", "wall": "North", "offset": -2.0, "kind": "Reconfigurable" },
+        { "socketId": "Socket_H_02", "wall": "North", "offset": 2.0, "kind": "Fixed" },
+        { "socketId": "Socket_H_03", "wall": "West", "offset": -2.0, "kind": "Reconfigurable", "powered": false }
+      ],
+      "fixtures": [
+        {
+          "id": "Tray_H_01",
+          "type": "Tray",
+          "face": "West",
+          "center": { "x": 2.0, "y": 1.6, "z": 0.0 },
+          "inner": 1.6,
+          "rim": 0.2,
+          "depth": 0.6,
+          "plate": { "id": "Plate_H_01", "powers": [ "Socket_H_03" ] }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_R",
+      "position": { "x": 0.0, "y": 0.0, "z": 16.0 },
+      "size": { "x": 8.0, "y": 8.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": { "x": 0.0, "y": -1.0, "z": 0.0 },
+      "rotation": { "allowedAxes": [ "X" ], "initialQuarterTurns": 0, "safetyMargin": 0.4 },
+      "doors": [
+        { "socketId": "Socket_R_01", "wall": "South", "offset": 0.0, "kind": "Fixed" },
+        { "socketId": "Socket_R_02", "wall": "North", "offset": 0.0, "kind": "Reconfigurable" }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_H_02", "b": "Socket_R_01" }
+  ],
+  "goal": { "id": "Goal", "roomId": "Room_H", "center": { "x": 2.6, "y": 0.0, "z": 1.0 }, "size": { "x": 1.6, "y": 2.0, "z": 1.6 } },
+  "objects": [
+    { "id": "Box_01", "type": "Box", "roomId": "Room_H", "position": { "x": -2.0, "y": 0.0, "z": 1.5 }, "size": 1.0 }
+  ],
+  "interactables": []
+}

@@ -14,7 +14,8 @@ Verdict (fixed before measuring, ArtBible §16): PASS dE >= 20 ("at a glance"), 
 A target that covers fewer than 200 px is reported but not judged (too small to read anyway, say so).
 Membranes are judged against what surrounds the opening, not what is behind it: hiding a film reveals the view
 through the empty door (sky / the next room), which is not what the player compares it with. For targets starting
-with "Membrane" the background is a 24 px ring just outside the mask in the normal frame (frame + wall).
+with "Membrane" the background is a ring 110..150 px outside the mask in the normal frame: beyond the door frame
+(which is itself a legibility target), i.e. the wall the door sits in.
 """
 import glob
 import json
@@ -32,7 +33,7 @@ PASS, WEAK, MIN_PX = 20.0, 10.0, 200
 
 def dilate(mask, r):
     out = mask.copy()
-    step = 4
+    step = 6
     for dy in range(-r, r + 1, step):
         for dx in range(-r, r + 1, step):
             if dx * dx + dy * dy > r * r:
@@ -62,7 +63,7 @@ def main():
         if px > 0:
             lab_o = rgb_to_lab(normal[mask])
             if target.startswith("Membrane"):
-                ring = dilate(mask, 24) & ~mask
+                ring = dilate(mask, 150) & ~dilate(mask, 110)
                 lab_b = rgb_to_lab(normal[ring])
             else:
                 lab_b = rgb_to_lab(hidden[mask])

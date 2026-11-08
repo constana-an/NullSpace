@@ -1,10 +1,12 @@
 // NULL SPACE — SHD_PaperFacet (chapter 3 "Paper_v1", ArtBible §16). Hand-written URP HLSL.
 // High-key folded paper: every mesh facet is lit by its own (authored) normal, so a flat wall whose triangles carry
 // slightly tilted normals reads as folded paper without leaving the collision plane (S14 ±3 cm rule).
-// Light energy (hemispheric ambient + sun + capped lamps) is quantised into three soft bands:
-//   shadow -> _BaseColor mixed towards the cool _ShadeColor (blue-grey), mid -> _BaseColor, lit -> towards _LitColor.
-// No outline (the volume disables it for this style). A faint paper grain, and a distance haze towards _HazeColor so
-// the floating vista dissolves into the pale sky like the reference. _Emission keeps glows / accents flat.
+// v2 (S14 M1 fidelity): smooth light, not bands. Light energy (cool hemispheric ambient + warm sun + capped lamps) maps
+// through a soft ramp: shadow -> _BaseColor towards the cool _ShadeColor, lit -> towards the warm _LitColor.
+// Occlusion: (1) analytic room AO — every room mesh carries its room-local position (uv3) and the room's interior half
+// size (uv2), so floor/wall/ceiling seams and corners darken like bounced light would; (2) URP SSAO (paper renderer).
+// Paper: crisp fold creases from per-triangle barycentrics (uv1.xyz, uv1.w = ridge +1 / valley -1), a fine fibre grain
+// on the normal and in value. No outline. Distance haze for the vista. _Emission keeps glows / accents flat.
 Shader "NullSpace/SHD_PaperFacet"
 {
     Properties
@@ -23,12 +25,22 @@ Shader "NullSpace/SHD_PaperFacet"
         _LampCap ("Max lamp energy", Range(0, 3)) = 0.9
         _Grain ("Paper grain", Range(0, 0.1)) = 0.018
         _GrainScale ("Grain scale", Float) = 9
+        _Wrap ("Light wrap (soft terminator)", Range(0, 1)) = 0.45
+        _AOStrength ("Room AO strength", Range(0, 1)) = 0.55
+        _AORadius ("Room AO radius (m)", Float) = 0.9
+        _CreaseWidth ("Crease width (px)", Range(0, 4)) = 1.2
+        _CreaseStrength ("Crease contrast", Range(0, 1)) = 0.45
+        _Fiber ("Fibre normal", Range(0, 0.2)) = 0.04
+        _FillDir ("Sky fill direction (world)", Vector) = (-0.5, 0.35, -0.8, 0)
+        _FillStrength ("Sky fill strength", Range(0, 1)) = 0.35
         _HazeColor ("Haze colour", Color) = (0.82, 0.88, 0.95, 1)
         _HazeStart ("Haze start (m)", Float) = 40
         _HazeEnd ("Haze end (m)", Float) = 260
         _HazeAmount ("Haze amount", Range(0, 1)) = 0
         _Emission ("Flat / glow (0..1)", Range(0, 1)) = 0
         _EmissionBoost ("Glow boost", Range(1, 4)) = 1
+        _BakeScale ("Baked bounce scale", Range(0, 4)) = 1
+        _Bleed ("Baked colour bleed", Range(0, 1)) = 0.6
     }
 
     SubShader
@@ -60,6 +72,16 @@ Shader "NullSpace/SHD_PaperFacet"
             half _HazeAmount;
             half _Emission;
             half _EmissionBoost;
+            half _BakeScale;
+            half _Bleed;
+            half _Wrap;
+            half _AOStrength;
+            float _AORadius;
+            half _CreaseWidth;
+            half _CreaseStrength;
+            half _Fiber;
+            float4 _FillDir;
+            half _FillStrength;
         CBUFFER_END
 
         half3 MixPerceptual(half3 a, half3 b, half t)
@@ -89,6 +111,7 @@ Shader "NullSpace/SHD_PaperFacet"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile _ _LIGHT_LAYERS
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -97,6 +120,10 @@ Shader "NullSpace/SHD_PaperFacet"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float4 bary : TEXCOORD1;
+                float4 roomHalf : TEXCOORD2;   // w = 2: this vertex carries baked bounce light in COLOR (PaperBake)
+                float3 roomPos : TEXCOORD3;
+                half4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -105,6 +132,10 @@ Shader "NullSpace/SHD_PaperFacet"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
+                float4 bary : TEXCOORD2;
+                float4 roomHalf : TEXCOORD3;
+                float3 roomPos : TEXCOORD4;
+                half3 baked : TEXCOORD5;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -116,6 +147,10 @@ Shader "NullSpace/SHD_PaperFacet"
                 o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.bary = input.bary;
+                o.roomHalf = input.roomHalf;
+                o.roomPos = input.roomPos;
+                o.baked = input.roomHalf.w > 1.5 ? input.color.rgb : half3(-1, -1, -1);
                 return o;
             }
 
@@ -140,9 +175,21 @@ Shader "NullSpace/SHD_PaperFacet"
 
             half LightEnergy(Light light, float3 n)
             {
-                half ndl = saturate(dot(n, light.direction));
+                half ndl = saturate((dot(n, light.direction) + _Wrap) / (1.0 + _Wrap));
                 half luma = dot(light.color, half3(0.2126h, 0.7152h, 0.0722h));
                 return ndl * light.distanceAttenuation * light.shadowAttenuation * luma;
+            }
+
+            // Bounce-light occlusion of a box room: near a seam between two of the six interior planes it gets darker,
+            // more in corners. roomHalf = 0 (meshes outside rooms) disables it.
+            half RoomAO(float3 p, float3 h)
+            {
+                if (dot(h, h) < 1e-4) return 1.0;
+                float3 d = max(h - abs(p), 0.0);
+                float3 o = 1.0 - saturate(d / _AORadius);
+                o = o * o * (3.0 - 2.0 * o);
+                half occ = saturate(o.x * o.y + o.y * o.z + o.z * o.x);
+                return 1.0 - _AOStrength * occ;
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -150,17 +197,26 @@ Shader "NullSpace/SHD_PaperFacet"
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 positionWS = input.positionWS;
                 float3 n = normalize(input.normalWS);
+                // Paper fibre: a fine, directional jitter of the normal (a few degrees).
+                float3 fp = positionWS * float3(14.0, 3.0, 14.0);
+                float3 jit = float3(ValueNoise(fp), ValueNoise(fp + 17.3), ValueNoise(fp + 41.7)) - 0.5;
+                n = normalize(n + jit * _Fiber);
 
                 half ambient = n.y >= 0 ? lerp(_AmbientSide, _AmbientUp, n.y) : lerp(_AmbientSide, _AmbientDown, -n.y);
+                // Directional sky fill: planes turned towards the bright side of the sky read lighter, facet by facet —
+                // the main fold cue in the reference, which is mostly in soft shade.
+                ambient += _FillStrength * (dot(n, normalize(_FillDir.xyz)) * 0.5 + 0.5) - _FillStrength * 0.5;
+                ambient = max(ambient, 0.0);
                 float4 shadowCoord = TransformWorldToShadowCoord(positionWS);
                 Light mainLight = GetMainLight(shadowCoord);
-                half energy = ambient + LightEnergy(mainLight, n);
+                half sun = LightEnergy(mainLight, n);
                 half lamps = 0;
+                float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;
                 inputData.positionWS = positionWS;
                 inputData.normalWS = n;
-                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                inputData.normalizedScreenSpaceUV = screenUV;
                 half4 shadowMask = half4(1, 1, 1, 1);
                 #if USE_CLUSTER_LIGHT_LOOP
                 UNITY_LOOP for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
@@ -175,19 +231,55 @@ Shader "NullSpace/SHD_PaperFacet"
                     lamps += LightEnergy(l, n);
                 LIGHT_LOOP_END
                 #endif
-                energy += min(lamps, _LampCap);
+
+                // Occlusion: analytic room AO on the ambient, SSAO on ambient (and a little on direct light).
+                half roomAO = RoomAO(input.roomPos, input.roomHalf.xyz);
+                half3 bleed = half3(1, 1, 1);
+                if (input.baked.r >= 0)
+                {
+                    // Baked one-bounce sky + sun + lamp light (per vertex, PaperBake): replaces the analytic hemisphere
+                    // and most of the box AO; its hue tints the paper (warm floor bounce, orange next to frames).
+                    half3 gi = max(input.baked, 0) * _BakeScale;
+                    half gl = dot(gi, half3(0.2126h, 0.7152h, 0.0722h));
+                    half fill = _FillStrength * (dot(n, normalize(_FillDir.xyz)) * 0.5 + 0.5) - _FillStrength * 0.5;
+                    ambient = max(gl + fill, 0.0);
+                    roomAO = lerp(1.0, roomAO, 0.35);
+                    bleed = lerp(half3(1, 1, 1), clamp(gi / max(gl, 1e-3), 0.6, 1.6), _Bleed);
+                }
+                half ssaoIndirect = 1.0, ssaoDirect = 1.0;
+                #if defined(_SCREEN_SPACE_OCCLUSION)
+                AmbientOcclusionFactor aoFactor = GetScreenSpaceAmbientOcclusion(screenUV);
+                ssaoIndirect = aoFactor.indirectAmbientOcclusion;
+                ssaoDirect = aoFactor.directAmbientOcclusion;
+                #endif
+                half energy = ambient * roomAO * ssaoIndirect + (sun + min(lamps, _LampCap)) * ssaoDirect * lerp(1.0, roomAO, 0.35);
 
                 half3 baseColor = _BaseColor.rgb;
                 half3 shade = MixPerceptual(baseColor, _ShadeColor.rgb, _ShadeAmount);
                 half3 lit = MixPerceptual(baseColor, _LitColor.rgb, _LitAmount);
-                half s = _BandSoftness;
-                half toMid = smoothstep(_BandMid - s, _BandMid + s, energy);
-                half toHigh = smoothstep(_BandHigh - s, _BandHigh + s, energy);
-                half3 color = lerp(lerp(shade, baseColor, toMid), lit, toHigh);
+                // Smooth ramp (soft paper light): shadow up to _BandMid, base around it, lit by _BandHigh.
+                half tMid = smoothstep(0.0, max(_BandMid, 1e-3) * 2.0, energy);
+                half tHigh = smoothstep(_BandMid, _BandHigh + _BandSoftness, energy);
+                half3 color = lerp(lerp(shade, baseColor, tMid), lit, tHigh);
+
+                // Fold creases: a crisp line along each facet's edges, light on ridges, dark in valleys.
+                float sumB = input.bary.x + input.bary.y + input.bary.z;
+                if (sumB > 0.5)
+                {
+                    float3 b = input.bary.xyz;
+                    float3 w = fwidth(b) * _CreaseWidth;
+                    float3 e = 1.0 - smoothstep(w * 0.5, w * 1.5, b);
+                    half edge = max(e.x, max(e.y, e.z));
+                    // Valleys: a thin darker line; ridges: barely lighter (the planes themselves carry the fold).
+                    half3 creaseColor = input.bary.w >= 0 ? lerp(color, lit, 0.5) : MixPerceptual(color, _ShadeColor.rgb, 0.6);
+                    color = lerp(color, creaseColor, edge * _CreaseStrength * (input.bary.w >= 0 ? 0.4 : 1.0));
+                }
 
                 float grain = ValueNoise(positionWS * _GrainScale) * 2.0 - 1.0;
+                grain += (ValueNoise(fp * 0.6) - 0.5) * 0.8;
                 color *= 1.0 + grain * _Grain;
 
+                color *= lerp(half3(1, 1, 1), bleed, 1.0 - _Emission);
                 color = lerp(color, baseColor * _EmissionBoost, _Emission);
 
                 float dist = distance(positionWS, GetCameraPositionWS());

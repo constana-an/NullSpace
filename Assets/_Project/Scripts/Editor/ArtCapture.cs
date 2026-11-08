@@ -91,6 +91,20 @@ namespace NullSpace.EditorTools
                     EditorApplication.Exit(0);
                     return;
                 }
+                if (set == "paperseq")
+                {
+                    EditorSceneManager.OpenScene(ScenePathOf(PaperLevel), OpenSceneMode.Single);
+                    string seq = Path.Combine(folder, "seq");
+                    Directory.CreateDirectory(seq);
+                    for (int i = 0; i < 30; i++)
+                        Render(new Shot { Level = PaperLevel, Eye = new Vector3(-1.2f, 1.65f, 13.6f), Yaw = 15f, Pitch = 12f,
+                            RoomBAngle = 90f * i / 29f, Room = "Room_R" }, Path.Combine(seq, $"rot_{i:000}.png"), 960, 540);
+                    // Through the connected (open) vellum H_02 into R, straight and at a grazing angle.
+                    Render(new Shot { Level = PaperLevel, Eye = new Vector3(2f, 1.65f, 1.0f), Yaw = 0f, Pitch = 2f }, Path.Combine(folder, "through_vellum_straight.png"));
+                    Render(new Shot { Level = PaperLevel, Eye = new Vector3(-1.5f, 1.65f, 2.6f), Yaw = 55f, Pitch = 2f }, Path.Combine(folder, "through_vellum_grazing.png"));
+                    EditorApplication.Exit(0);
+                    return;
+                }
                 if (set == "paper")
                 {
                     CapturePaper(folder);
@@ -261,6 +275,8 @@ namespace NullSpace.EditorTools
                         "PowerCable_", "Plate_H_01_Surface", "Fixture_Tray_H_01", "Box_01", "ExitPad" }),
             ("4_window_vista", new Shot { Level = PaperLevel, Eye = new Vector3(1.2f, 1.65f, -0.4f), Yaw = 84f, Pitch = 7f },
                 new string[0]),
+            ("5_vault_up", new Shot { Level = PaperLevel, Eye = new Vector3(0.3f, 1.65f, -0.9f), Yaw = 10f, Pitch = 84f },
+                new string[0]),
         };
 
         /// <summary>
@@ -277,9 +293,10 @@ namespace NullSpace.EditorTools
             foreach (RoomLayout room in paperLayout.rooms)
             foreach (DoorLayout door in room.doors.Where(d => !d.powered))
             {
-                GameObject film = GameObject.Find($"Membrane_{door.socketId}");
-                var fr = film != null ? film.GetComponent<MeshRenderer>() : null;
-                if (fr != null && graph != null && graph.MembraneOffline != null) fr.sharedMaterial = graph.MembraneOffline;
+                // Two objects carry the film's name (Geometry renderer, Collision collider): pick the renderer.
+                foreach (MeshRenderer fr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                    if (fr.name == $"Membrane_{door.socketId}" && graph != null && graph.MembraneOffline != null)
+                        fr.sharedMaterial = graph.MembraneOffline;
             }
             Renderer[] all = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (var (name, shot, targets) in PaperShots)

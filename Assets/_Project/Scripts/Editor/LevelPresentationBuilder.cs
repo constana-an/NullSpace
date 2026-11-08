@@ -63,7 +63,7 @@ namespace NullSpace.EditorTools
                 case GreyboxStyleName: return new GreyboxLevelStyle();
                 case ArtLevelStyle.StyleName: return new ArtLevelStyle();
                 case ArtLevelStyle.StyleNameV2: return new ArtLevelStyle(v2: true);
-                case PaperLevelStyle.StyleName: return new PaperLevelStyle();
+                case PaperLevelStyle.StyleName: return new CompiledPaperStyle(new PaperLevelStyle());   // Paper_v1 + compiled rooms
                 default: throw new ArgumentException($"Unknown level style '{name}' in {StylesPath}.");
             }
         }

@@ -1,0 +1,183 @@
+"""H1b doors. Proud sculptural frames (user decision 2026-11-07: frames may stand ~0.3 m off the wall; the
+opening stays 2.2 m clear). Numbers the engine collider needs are in FRAME_SPEC (reported to the lead).
+
+Orange band (reconfigurable): per side a big sloped face from the wall (outer edge, paper edge 1.2 cm) up to a
+ridge, a flat lip at the ridge depth back to the opening edge, then the jamb face straight into the wall. Ridge
+depth varies per corner (twisted look), a tab folds out at the top-left corner, bright 4 mm ribbons on the folds.
+Charcoal frame (fixed): 0.42 m wide, 0.32 m proud block frame, bevelled edges, deep charcoal reveal.
+"""
+import math
+
+import bpy
+
+import layout as L
+from common import MeshBuf, V, box, link, text
+
+H = L.OPEN / 2
+FRAME_SPEC = {
+    "band": dict(proud_min=0.26, proud_max=0.34, widths="per door (layout.DOORS wl0/wl1/wr0/wr1/hl/hr)",
+                 solid="each jamb/head = a box from the wall plane to the lip (width = band width, depth = proud)"),
+    "heavy": dict(width=0.42, head=0.42, proud=0.32, solid="full block frame (3 boxes)"),
+    "opening_clear": 2.2,
+}
+
+
+def wbox(name, w, u0, u1, v0, v1, d0, d1, mat, bevel=0.0):
+    c = w.P((u0 + u1) / 2, (v0 + v1) / 2, (d0 + d1) / 2)
+    au, ao = V([abs(x) for x in w.U]), V([abs(x) for x in w.OUT])
+    size = au * abs(u1 - u0) + V((0, 0, abs(v1 - v0))) + ao * abs(d1 - d0)
+    ob = box(name, c, V([max(s, 1e-4) for s in size]), mat)
+    if bevel:
+        m = ob.modifiers.new("bevel", "BEVEL")
+        m.width, m.segments, m.harden_normals = bevel, 2, True
+    return ob
+
+
+def label(w, d, P, u, v, dd=-0.012):
+    wbox(f"Label_{d['id']}", w, u - 0.19, u + 0.19, v - 0.075, v + 0.075, dd, dd + 0.012, P["charcoal"][0])
+    rot = (math.pi / 2, 0, math.atan2(w.U.y, w.U.x))
+    text(f"LabelT_{d['id']}", d["id"].replace("_", "-"), w.P(u, v, dd - 0.003), rot, 0.085, P["edge"])
+
+
+def ribbon(mb, a, b, side, mat, wdt=0.004, lift=0.0008, toward=None):
+    """Bright paper edge: a thin strip from edge a-b toward `side` (a point on the face it lies on)."""
+    mid = (a + b) / 2
+    t = (b - a).normalized()
+    s = side - mid
+    s = (s - t * s.dot(t)).normalized() * wdt
+    n = t.cross(s).normalized() * lift
+    if toward is not None and n.dot(toward - mid) < 0:
+        n = -n
+    mb.poly([a + n, b + n, b + s + n, a + s + n], 0, toward=toward)
+
+
+def band(P, w, d):
+    c, D = d["c"], L.BAND_DEPTH
+    front = w.P(c, 1.1, -3.0)
+    o = [V(p) for p in L.door_outline(d)]                                  # BL, BR, TR, TL
+    inner = [V((c - H, 0)), V((c + H, 0)), V((c + H, L.OPEN)), V((c - H, L.OPEN))]
+    pr = d.get("proud", (0.26, 0.30, 0.34, 0.30))                         # ridge depth per corner
+    f = 0.68
+    R = [o[i].lerp(inner[i], f) for i in range(4)]
+    mb, edges = MeshBuf(f"Band_{d['id']}"), MeshBuf(f"BandEdge_{d['id']}")
+    Pq = lambda q, dd: w.P(q.x, q.y, dd)
+    for si, (a, b) in enumerate(((3, 0), (2, 3), (1, 2))):                 # left, head, right
+        OA, OB = Pq(o[a], -0.012), Pq(o[b], -0.012)
+        RA, RB = Pq(R[a], -pr[a]), Pq(R[b], -pr[b])
+        IA, IB = Pq(inner[a], -pr[a]), Pq(inner[b], -pr[b])
+        mb.poly([OA, OB, RB], si % 2, toward=front)                        # sloped face, folded on OA-RB
+        mb.poly([OA, RB, RA], 1 - si % 2 if si != 1 else 2, toward=front)
+        mb.poly([RA, RB, IB, IA], 1, toward=front)                         # flat lip
+        mb.poly([IA, IB, Pq(inner[b], D + 0.3), Pq(inner[a], D + 0.3)], 2, toward=w.P(c, 1.1, 0.0))   # jamb
+        mb.poly([OA, OB, Pq(o[b], 0.0), Pq(o[a], 0.0)], 2, away=w.P(c, 1.1, 0.0))                     # paper edge
+        ribbon(edges, RA, RB, (IA + IB) / 2, P["edge"], toward=front)
+        ribbon(edges, OA, RB, (OB + RB) / 2, P["edge"], wdt=0.003, toward=front)
+    for i in (0, 1):                                                       # bottom caps (sit on the floor)
+        mb.poly([Pq(o[i], 0.0), Pq(o[i], -0.012), Pq(R[i], -pr[i]), Pq(inner[i], -pr[i]), Pq(inner[i], 0.0)], 2,
+                normal_dir=(0, 0, -1))
+    # tab folded out over the top-left corner
+    tl = o[3]
+    T0, T1 = Pq(tl, -0.012), Pq(R[3], -pr[3])
+    tip = w.P(tl.x - 0.28, tl.y + 0.12, -0.16)
+    mb.poly([T0, T1, tip], 0, toward=front)
+    mb.poly([T0, tip, w.P(tl.x + 0.1, tl.y - 0.55, -0.01)], 2, toward=front)
+    ribbon(edges, T1, tip, T0, P["edge"], toward=front)
+    mb.build(P["orange"])
+    edges.build([P["edge_hi"]])
+    # reveal sill + head inside the wall
+    D2 = D + 0.3
+    sill = MeshBuf(f"Sill_{d['id']}")
+    sill.poly([w.P(c - H, 0, -0.3), w.P(c + H, 0, -0.3), w.P(c + H, 0, D2), w.P(c - H, 0, D2)], 0, normal_dir=(0, 0, 1))
+    sill.build(P["floor"])
+    head = MeshBuf(f"Head_{d['id']}")
+    head.poly([w.P(c - H, L.OPEN, -0.3), w.P(c + H, L.OPEN, -0.3), w.P(c + H, L.OPEN, D2), w.P(c - H, L.OPEN, D2)], 0,
+              normal_dir=(0, 0, -1))
+    head.build(P["orange"][2:])
+    return D, D2
+
+
+def plug(P, w, c, dm, state, did):
+    """Bake-only stand-in for the membrane (not exported): grey slab, or a softly lit vellum when connected."""
+    mat = P["plug_lit"] if state == "connected" else P["plug"]
+    mem = MeshBuf(f"BakePlug_{did}")
+    mem.poly([w.P(c - H, 0, dm), w.P(c + H, 0, dm), w.P(c + H, L.OPEN, dm), w.P(c - H, L.OPEN, dm)], 0,
+             toward=w.P(c, 1.1, -2))
+    mem.build([mat])
+
+
+def build_band_door(P, w, d, state, compile_mode=False):
+    D, D2 = band(P, w, d)
+    c = d["c"]
+    dm = D + 0.16
+    if compile_mode:
+        plug(P, w, c, dm, state, d["id"])
+        return
+    if state == "sealed":
+        wbox(f"Slab_{d['id']}", w, c - H, c + H, 0, L.OPEN, dm, dm + 0.04, P["slab"], bevel=0.004)
+    elif state == "connected":
+        import nest
+        membrane(P, w, c, dm, P["vellum_clear"], f"Membrane_{d['id']}")
+        nest.build(P, w, c, D2)
+    else:
+        wbox(f"Back_{d['id']}", w, c - H - 0.2, c + H + 0.2, -0.1, L.OPEN + 0.2, D2 + 0.6, D2 + 0.62, P["wall"][2])
+        membrane(P, w, c, dm, P["vellum_off"], f"Membrane_{d['id']}", glow=False)
+        ink = MeshBuf(f"Ink_{d['id']}")
+        for k in range(-3, 5):
+            u0, s, dash = c - H + k * 0.55, 0.0, True
+            while s < 3.2:
+                ln = 0.26 if dash else 0.05
+                pa, pb = V((u0 + s * 0.7, s * 0.7)), V((u0 + (s + ln) * 0.7, (s + ln) * 0.7))
+                if all(c - H < p.x < c + H and 0 < p.y < L.OPEN for p in (pa, pb)):
+                    n = V((-0.7, 0.7)).normalized() * 0.012
+                    ink.poly([w.P(*(pa - n), dm - 0.003), w.P(*(pb - n), dm - 0.003), w.P(*(pb + n), dm - 0.003),
+                              w.P(*(pa + n), dm - 0.003)], 0, toward=w.P(c, 1.1, -2))
+                s += ln + 0.07
+                dash = not dash
+        ink.build([P["charcoal"][0]])
+    label(w, d, P, c, 2.2 + max(d["hl"], d["hr"]) + 0.12 if d["id"] != "H_01" else 2.95)
+
+
+def membrane(P, w, c, dm, mat, name, glow=True):
+    mem = MeshBuf(name)
+    mem.poly([w.P(c - H, 0, dm), w.P(c + H, 0, dm), w.P(c + H, L.OPEN, dm), w.P(c - H, L.OPEN, dm)], 0,
+             toward=w.P(c, 1.1, -2))
+    mem.build([mat])
+    if glow:
+        g = 0.03
+        for nm, u0, u1, v0, v1 in (("L", c - H, c - H + g, 0, L.OPEN), ("R", c + H - g, c + H, 0, L.OPEN),
+                                   ("T", c - H, c + H, L.OPEN - g, L.OPEN), ("B", c - H, c + H, 0, g * 0.6)):
+            wbox(f"Glow_{name}_{nm}", w, u0, u1, v0, v1, dm - 0.01, dm + 0.005, P["glow"])
+
+
+def build_heavy_door(P, w, d, compile_mode=False):
+    c = d["c"]
+    fw, pr = FRAME_SPEC["heavy"]["width"], FRAME_SPEC["heavy"]["proud"]
+    ch, chl = P["charcoal"]
+    wbox(f"Frame_L_{d['id']}", w, c - H - fw, c - H, 0, L.OPEN + fw, -pr, 0.02, ch, bevel=0.008)
+    wbox(f"Frame_R_{d['id']}", w, c + H, c + H + fw, 0, L.OPEN + fw, -pr, 0.02, ch, bevel=0.008)
+    wbox(f"Frame_T_{d['id']}", w, c - H, c + H, L.OPEN, L.OPEN + fw, -pr, 0.02, chl, bevel=0.008)
+    R = 1.2
+    wbox(f"Reveal_L_{d['id']}", w, c - H - 0.04, c - H, 0, L.OPEN, 0.0, R, chl)
+    wbox(f"Reveal_R_{d['id']}", w, c + H, c + H + 0.04, 0, L.OPEN, 0.0, R, chl)
+    wbox(f"Reveal_T_{d['id']}", w, c - H - 0.04, c + H + 0.04, L.OPEN, L.OPEN + 0.04, 0.0, R, ch)
+    sill = MeshBuf(f"Sill_{d['id']}")
+    sill.poly([w.P(c - H, 0, -pr), w.P(c + H, 0, -pr), w.P(c + H, 0, R), w.P(c - H, 0, R)], 0, normal_dir=(0, 0, 1))
+    sill.build(P["floor"])
+    if compile_mode:
+        plug(P, w, c, 0.5, d.get("state", "connected"), d["id"])
+        return
+    membrane(P, w, c, 0.5, P["vellum"], "Membrane_H_02")
+    import nest
+    nest.proxy_room_r(P, w, c, R)
+    label(w, d, P, c, L.OPEN + fw + 0.14)
+
+
+def build(P, shot):
+    cm = shot == "compile"
+    for d in L.DOORS:
+        w = L.WALLS[d["wall"]]
+        if d["kind"] == "band":
+            state = "connected" if (d["id"] == "H_01" and shot.startswith("d")) else d["state"]
+            build_band_door(P, w, d, state, cm)
+        else:
+            build_heavy_door(P, w, d, cm)

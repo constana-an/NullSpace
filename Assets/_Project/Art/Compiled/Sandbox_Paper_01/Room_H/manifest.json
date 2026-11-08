@@ -1,0 +1,25 @@
+{
+ "levelId": "Sandbox_Paper_01",
+ "roomId": "Room_H",
+ "hash": "3f9bb9bf1e3b5ad02db1462a75d216175057436dc78e0bb1bc3e21041683ea8e",
+ "styleVersion": "paper-compiled-1",
+ "scriptVersion": "ea309ecc4f9ebfc82b341809eaf41960b9eb4c68458c17c308b40206a240766c",
+ "lightmap": 2048,
+ "samples": 1024,
+ "bakeSeconds": 606.4,
+ "denoiseSeconds": 3.0,
+ "totalSeconds": 612.5,
+ "triangles": 754,
+ "objects": [
+  "DoorFrame_Socket_H_01_Baked",
+  "DoorFrame_Socket_H_02_Baked",
+  "DoorFrame_Socket_H_03_Baked",
+  "Shell"
+ ],
+ "window": {
+  "wall": "E",
+  "width": 5.4,
+  "v0": 0.25,
+  "v1": 2.85
+ }
+}
