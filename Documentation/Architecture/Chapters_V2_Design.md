@@ -71,3 +71,11 @@ EditMode：`Chapters.ParseTable` 的 structure 各类错误（点名章 / 翼 / 
 
 ## 8. 验收（lead）
 `Tools/verify.sh play` 全绿；现有关卡场景指纹逐字节不变；现有 `Chapters.json`（ch1 `wings: []`）行为与 v1 一致；macOS 构建 0 错误；构建内 `-autoplay` 全序列 PASS；旧存档（备份的 `progress.json`）启动不丢进度；翼选择画面和分组选关的截图（用 `OverrideForTests` 构造）我来看。
+
+## 9. v2.1 multi-level finale（多关终章）
+
+- `structure.finale` 接受原有字符串，或按游玩顺序排列的 1–4 个关卡 id 数组。空字符串、空数组、空 id、重复 id、与教学或翼重叠的 id 均报错，消息包含章 id。第 1 章仍用 `"finale":"Level_06_Outside"`，不改现有章节数据，也不新增第 3 章关卡。
+- `ChapterInfo.FinaleLevels` 返回终章关卡列表；字符串对应单元素列表。`Finale` 保留为第 1 关入口，`LastFinale` 为最后一关，`IsFinaleLevel(id)` 判断是否属于终章；列表非空即 `HasStructure`。`Levels` 按教学 → 各翼声明顺序 → 终章顺序展平。
+- 终章共用原有翼完成门槛；门槛满足后，第 1 关可选，后续关卡在前一关完成后可选。终章内完成一关便直接进入下一关，只有最后一关完成才结束本章、解锁下一章；带 ending 的章末仍等演出结束后标记完成。第 1 章 06 的演出流程不变。
+- 翼选择画面保留一张 FINALE 卡，进入第 1 个未完成的终章关卡，全完成后从第 1 关重玩。继续游戏在保存位置属于终章时也选择第 1 个未完成关卡；全完成后保留保存位置。选关列表逐关显示，单关编号仍为 `1-F`，多关为 `1-F1`、`1-F2` 等。`-autoplay` 按顺序跑完全部终章关卡。
+- 存档版本和字段不变；加载时以最后一个终章关卡的完成记录推导章节完成，原有单关终章存档含义不变。EditMode 使用内存章节 JSON 和临时存档覆盖解析、解锁、流程回调、继续位置与 autoplay 路径；实际场景切换和演出仍由 lead 在 Unity 验证。

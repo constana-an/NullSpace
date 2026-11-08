@@ -198,7 +198,7 @@ namespace NullSpace.UI
                     foreach (string levelId in wing.Levels) AddLevelButton(levelId);
                 }
                 AddGroupHeader(UiText.Get("menu.levelGroup.finale"));
-                AddLevelButton(chapter.Finale);
+                foreach (string levelId in chapter.FinaleLevels) AddLevelButton(levelId);
             }
             else
             {

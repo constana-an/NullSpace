@@ -76,7 +76,7 @@ namespace NullSpace.Puzzles
                 int wingRuns = allWings ? chapter.Wings.Count : Math.Min(chapter.WingsRequired, chapter.Wings.Count);
                 for (int i = 0; i < wingRuns; i++)
                     plan.AddRange(chapter.Wings[i].Levels);
-                if (!string.IsNullOrEmpty(chapter.Finale)) plan.Add(chapter.Finale);
+                plan.AddRange(chapter.FinaleLevels);
             }
             plan.Add(PrototypeAutoplay.PrototypeLevelId);
             return plan;

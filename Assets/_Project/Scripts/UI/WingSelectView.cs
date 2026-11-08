@@ -148,7 +148,7 @@ namespace NullSpace.UI
             finaleBody.AddToClassList("wing-card__body");
             finaleBody.Add(WingLabel(UiText.Get("wingselect.finale"), "wing-card__title"));
             string finaleSub = finaleOpen
-                ? LevelSequence.DisplayName(m_Chapter.Finale)
+                ? LevelSequence.DisplayName(progress.FirstIncompleteFinale(m_Chapter) ?? m_Chapter.Finale)
                 : UiText.Get("wingselect.finaleLocked",
                     Mathf.Max(0, m_Chapter.WingsRequired - progress.CompletedWingCount(m_Chapter.Id)));
             finaleBody.Add(WingLabel(finaleSub, "wing-card__sub"));
@@ -213,13 +213,15 @@ namespace NullSpace.UI
             return true;
         }
 
-        /// <summary>Picks the finale; ignored while <see cref="GameProgress.IsFinaleUnlocked"/> is false.</summary>
+        /// <summary>Picks the first unfinished finale level (or replays from the first); ignored while locked.</summary>
         public bool ChooseFinale()
         {
             if (m_Chapter == null) return false;
-            if (!GameProgress.Current.IsFinaleUnlocked(m_Chapter.Id)) return false;
-            Debug.Log($"[WingSelect] Finale -> {m_Chapter.Finale}");
-            LevelFlow.LoadLevel(m_Chapter.Finale, fadeIn: true);
+            GameProgress progress = GameProgress.Current;
+            if (!progress.IsFinaleUnlocked(m_Chapter.Id)) return false;
+            string target = progress.FirstIncompleteFinale(m_Chapter) ?? m_Chapter.Finale;
+            Debug.Log($"[WingSelect] Finale -> {target}");
+            LevelFlow.LoadLevel(target, fadeIn: true);
             return true;
         }
 
@@ -227,7 +229,7 @@ namespace NullSpace.UI
         public bool ChooseLevel(string levelId)
         {
             if (m_Chapter == null || levelId == null) return false;
-            if (levelId == m_Chapter.Finale) return ChooseFinale();
+            if (m_Chapter.IsFinaleLevel(levelId)) return ChooseFinale();
             WingInfo wing = Chapters.WingOf(levelId);
             return wing != null && ChooseWing(wing.Id);
         }

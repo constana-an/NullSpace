@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using NullSpace.Core;
+using NullSpace.Puzzles;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -12,20 +14,24 @@ namespace NullSpace.Tests.EditMode
     {
         static readonly string[] Levels = { "t1", "t2", "t3", "b1", "b2", "c1", "a1", "finale" };
         static readonly string[] CopyKeys = { "chapter.ch1.title", "chapter.ch1.subtitle", "wing.title", "wing.subtitle" };
+        static readonly string[] Finales = { "f1", "f2", "f3" };
         string m_Path, m_PreviousPath;
 
         static string List(params string[] values) => "[" + string.Join(",", values.Select(v => "\"" + v + "\"")) + "]";
         static string Wing(string id, string letter, params string[] levels) =>
             "{\"id\":\"" + id + "\",\"letter\":\"" + letter + "\",\"titleKey\":\"wing.title\",\"subtitleKey\":\"wing.subtitle\",\"levels\":" + List(levels) + "}";
-        static string Structure(int required = 2, string teaching = null, string wings = null, string finale = "finale") =>
+        static string Structure(int required = 2, string teaching = null, string wings = null, string finale = "finale", string finaleJson = null) =>
             "{\"teaching\":" + (teaching ?? List("t1", "t2", "t3")) + ",\"wings\":[" +
             (wings ?? string.Join(",", Wing("w_b", "B", "b1", "b2"), Wing("w_c", "C", "c1"), Wing("w_a", "A", "a1"))) +
-            "],\"wingsRequired\":" + required + ",\"finale\":\"" + finale + "\"}";
+            "],\"wingsRequired\":" + required + ",\"finale\":" + (finaleJson ?? "\"" + finale + "\"") + "}";
         static string Chapter(string structure, string levels = null, string id = "ch1") =>
             "{\"id\":\"" + id + "\",\"titleKey\":\"chapter.ch1.title\",\"subtitleKey\":\"chapter.ch1.subtitle\",\"style\":\"Art_v2\",\"levels\":" +
             (levels ?? List(Levels)) + (structure == null ? "" : ",\"structure\":" + structure) + "}";
         static string Table(params string[] chapters) => "{\"chapters\":[" + string.Join(",", chapters) + "]}";
         static void Install(int required = 2) => Chapters.OverrideForTests(Table(Chapter(Structure(required))));
+        static string MultiFinaleChapter(int required = 2) =>
+            Chapter(Structure(required, finaleJson: List(Finales)),
+                List(Levels.Take(Levels.Length - 1).Concat(Finales).ToArray()));
 
         [SetUp]
         public void SetUp()
@@ -112,6 +118,8 @@ namespace NullSpace.Tests.EditMode
             CollectionAssert.AreEqual(new[] { "b1", "b2" }, wing.Levels);
             Assert.AreEqual(2, chapter.WingsRequired);
             Assert.AreEqual("finale", chapter.Finale);
+            Assert.AreEqual("finale", chapter.LastFinale);
+            CollectionAssert.AreEqual(new[] { "finale" }, chapter.FinaleLevels);
             CollectionAssert.AreEqual(Levels, chapter.Levels);
         }
 
@@ -155,6 +163,9 @@ namespace NullSpace.Tests.EditMode
             Assert.IsEmpty(chapter.Teaching);
             Assert.IsEmpty(chapter.Wings);
             Assert.IsNull(chapter.Finale);
+            Assert.IsNull(chapter.LastFinale);
+            Assert.IsEmpty(chapter.FinaleLevels);
+            Assert.IsFalse(chapter.IsFinaleLevel(null));
             Assert.AreEqual(0, chapter.WingsRequired);
             GameProgress progress = GameProgress.Current;
             Assert.IsTrue(progress.IsLevelUnlocked("t1"));
@@ -386,6 +397,226 @@ namespace NullSpace.Tests.EditMode
             Assert.IsFalse(p.IsLevelUnlocked("second"));
             Chapters.OverrideForTests(Table(Chapter(null, "[]")));
             Assert.IsFalse(p.GameCompleted, "no published chapters is not a completed game");
+        }
+
+        [Test]
+        public void ShippedCh1_StringFinaleStillMeansLevel06()
+        {
+            ChapterInfo chapter = Chapters.Parse(File.ReadAllText("Assets/_Project/Resources/Chapters.json"))["ch1"];
+            Assert.AreEqual("Level_06_Outside", chapter.Finale);
+            Assert.AreEqual(chapter.Finale, chapter.LastFinale);
+            CollectionAssert.AreEqual(new[] { chapter.Finale }, chapter.FinaleLevels);
+            Assert.IsTrue(chapter.IsFinaleLevel(chapter.Finale));
+            CollectionAssert.AreEqual(chapter.Teaching.Concat(chapter.Wings.SelectMany(w => w.Levels))
+                .Concat(chapter.FinaleLevels), chapter.Levels);
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void ArrayFinale_PreservesOrderAndCanonicalFlattening(int count)
+        {
+            string[] finales = new[] { "f1", "f2", "f3", "f4" }.Take(count).ToArray();
+            string[] expected = Levels.Take(Levels.Length - 1).Concat(finales).ToArray();
+            // The legacy levels field is a set check; structure determines the flattened traversal order.
+            Chapters.OverrideForTests(Table(Chapter(Structure(finaleJson: List(finales)), List(expected.Reverse().ToArray()))));
+            ChapterInfo chapter = Chapters.ById("ch1");
+            Assert.IsTrue(chapter.HasStructure);
+            CollectionAssert.AreEqual(finales, chapter.FinaleLevels);
+            CollectionAssert.AreEqual(expected, chapter.Levels);
+            CollectionAssert.AreEqual(expected, LevelSequence.Levels);
+            Assert.AreEqual(finales[0], chapter.Finale);
+            Assert.AreEqual(finales.Last(), chapter.LastFinale);
+            for (int i = 0; i < count; i++)
+            {
+                string id = finales[i];
+                Assert.IsTrue(chapter.IsFinaleLevel(id));
+                Assert.AreEqual(LevelRole.Finale, Chapters.RoleOf(id));
+                Assert.AreEqual(i + 1 < count ? finales[i + 1] : null, Chapters.NextLevel(id));
+                Assert.AreEqual(Chapters.NextLevel(id), Chapters.NextLevelInChapter(id));
+                Assert.IsFalse(Chapters.NeedsWingSelect(id));
+                Assert.IsNull(Chapters.WingOf(id));
+                Assert.AreEqual(count == 1 ? "1-F" : "1-F" + (i + 1), LevelSequence.DisplayNumber(id));
+            }
+            foreach (string id in new[] { null, "", "unknown", "t1", "b1" })
+                Assert.IsFalse(chapter.IsFinaleLevel(id), id);
+        }
+
+        [TestCase("[]")]
+        [TestCase("\"\"")]
+        [TestCase("\"  \"")]
+        [TestCase("[\"\"]")]
+        [TestCase("[\"f1\",\" \"]")]
+        [TestCase("[\"f1\",\"f1\"]")]
+        [TestCase("[\"f1\",\"t1\"]")]
+        [TestCase("[\"f1\",\"b1\"]")]
+        [TestCase("[\"f1\",\"absent\"]")]
+        [TestCase("[\"f1\",\"f2\",\"f3\",\"f4\",\"f5\"]")]
+        [TestCase("null")]
+        [TestCase("42")]
+        [TestCase("{}")]
+        [TestCase("[\"f1\",null]")]
+        [TestCase("[\"f1\",42]")]
+        public void InvalidFinale_NamesChapterAndFinale(string finaleJson)
+        {
+            string json = Table(Chapter(Structure(finaleJson: finaleJson),
+                List(Levels.Take(Levels.Length - 1).Concat(Finales).ToArray()), "multi_finale_chapter"));
+            FormatException error = Assert.Throws<FormatException>(() => Chapters.Parse(json));
+            StringAssert.Contains("multi_finale_chapter", error.Message);
+            StringAssert.Contains("finale", error.Message);
+        }
+
+        [Test]
+        public void EmptyFinale_IsInvalidEvenInAnOtherwiseEmptyStructure()
+        {
+            FormatException error = Assert.Throws<FormatException>(() =>
+                Chapters.Parse(Table(Chapter("{\"finale\":[]}", "[]", "empty_finale"))));
+            StringAssert.Contains("empty_finale", error.Message);
+            StringAssert.Contains("finale", error.Message);
+        }
+
+        [Test]
+        public void MultiFinale_GateAndLinearUnlocks_FlowCompletesOnlyAtLastFinale()
+        {
+            Chapters.OverrideForTests(Table(MultiFinaleChapter(), Chapter(null, List("next"), "ch2")));
+            GameProgress p = GameProgress.Current;
+            p.MarkReached("f2"); // A reached record must not bypass the gate or the previous finale level.
+            foreach (string id in Finales) Assert.IsFalse(p.IsLevelUnlocked(id), id);
+            foreach (string id in Chapters.ById("ch1").Teaching) p.MarkCompleted(id, 1f);
+            p.MarkCompleted("b1", 1f);
+            p.MarkCompleted("b2", 1f);
+            Assert.AreEqual(1, p.CompletedWingCount("ch1"));
+            foreach (string id in Finales) Assert.IsFalse(p.IsLevelUnlocked(id), id);
+            p.MarkCompleted("c1", 1f);
+            Assert.IsTrue(p.IsFinaleUnlocked("ch1"));
+            Assert.IsTrue(p.IsLevelUnlocked("f1"));
+            Assert.IsFalse(p.IsLevelUnlocked("f2"));
+            Assert.IsFalse(p.IsLevelUnlocked("f3"));
+
+            var go = new GameObject("multi finale flow");
+            go.SetActive(false); // No scene or live puzzle setup is needed for the completion callback.
+            MethodInfo reset = typeof(LevelFlowDirector).GetMethod("ResetStatics", BindingFlags.Static | BindingFlags.NonPublic);
+            reset.Invoke(null, null);
+            try
+            {
+                var info = go.AddComponent<LevelInfo>();
+                info.LevelId = "f1";
+                var flow = go.AddComponent<LevelFlowDirector>();
+                flow.Level = info;
+                flow.Puzzle = go.AddComponent<PuzzleDirector>();
+                typeof(LevelFlowDirector).GetField("m_Chapter", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(flow, Chapters.ById("ch1"));
+                MethodInfo completing = typeof(LevelFlowDirector).GetMethod("OnStateChanged", BindingFlags.Instance | BindingFlags.NonPublic);
+                MethodInfo endingFinished = typeof(LevelFlowDirector).GetMethod("OnEndingFinished", BindingFlags.Instance | BindingFlags.NonPublic);
+                for (int i = 0; i < Finales.Length; i++)
+                {
+                    info.LevelId = Finales[i];
+                    string next = i < 2 ? Finales[i + 1] : null;
+                    Assert.AreEqual(next, flow.AdvanceTarget);
+                    Assert.AreEqual(next, flow.NextLevelInChapter);
+                    Assert.IsFalse(flow.WingSelectPoint);
+                    completing.Invoke(flow, new object[] { PuzzleState.Completing });
+                    Assert.AreEqual(i < 2, flow.Advancing);
+                    Assert.AreEqual(next ?? "f3", p.CurrentLevel);
+                    Assert.AreEqual(i == 2, p.IsChapterCompleted("ch1"));
+                    Assert.AreEqual(i == 2, p.IsLevelUnlocked("next"));
+                    if (i < 2)
+                    {
+                        endingFinished.Invoke(flow, null);
+                        Assert.IsFalse(p.IsChapterCompleted("ch1"), "an intermediate finale cannot finish the chapter");
+                        Assert.IsTrue(p.IsLevelUnlocked(next));
+                        if (i == 0) Assert.IsFalse(p.IsLevelUnlocked("f3"));
+                    }
+                    GameProgress.Reload();
+                    p = GameProgress.Current;
+                    Assert.AreEqual(i == 2, p.IsChapterCompleted("ch1"), "reload must use LastFinale");
+                }
+                Assert.AreEqual(2, p.CompletedWingCount("ch1"));
+                Assert.IsFalse(p.IsCompleted("a1"), "optional wings keep their real records");
+                Assert.IsFalse(p.GameCompleted, "the next published chapter is still open");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                reset.Invoke(null, null);
+            }
+        }
+
+        [Test]
+        public void MultiFinale_FirstFinaleCompletedCannotBypassWingGateOrCompleteChapter()
+        {
+            Chapters.OverrideForTests(Table(MultiFinaleChapter()));
+            WriteLegacy("f1");
+            GameProgress p = GameProgress.Current;
+            Assert.IsFalse(p.IsChapterCompleted("ch1"));
+            Assert.IsFalse(p.GameCompleted);
+            Assert.IsFalse(p.IsFinaleUnlocked("ch1"));
+            foreach (string id in Finales) Assert.IsFalse(p.IsLevelUnlocked(id), id);
+        }
+
+        [Test]
+        public void MultiFinale_ContinueResumesFirstIncomplete_WithoutRewritingSaveOnLoad()
+        {
+            Chapters.OverrideForTests(Table(MultiFinaleChapter()));
+            WriteLegacy("t1", "t2", "t3", "b1", "b2", "c1", "f1");
+            string original = File.ReadAllText(m_Path);
+            GameProgress p = GameProgress.Current;
+            Assert.AreEqual("f2", p.CurrentLevel);
+            Assert.IsTrue(p.HasContinue);
+            Assert.IsFalse(p.IsChapterCompleted("ch1"));
+            Assert.IsFalse(p.GameCompleted);
+            Assert.AreEqual(original, File.ReadAllText(m_Path));
+            p.MarkCompleted("f2", 4f);
+            p.MarkReached("f1"); // Replaying an earlier finale still resumes the first incomplete one.
+            GameProgress.Reload();
+            p = GameProgress.Current;
+            Assert.AreEqual("f3", p.CurrentLevel);
+            Assert.IsFalse(p.IsChapterCompleted("ch1"));
+            LegacySave oldReader = JsonUtility.FromJson<LegacySave>(File.ReadAllText(m_Path));
+            Assert.AreEqual(1, oldReader.version);
+            Assert.AreEqual(2, p.Record("f1").completions);
+            Assert.AreEqual(12.5f, p.Record("f1").bestSeconds);
+            p.MarkCompleted("f3", 5f);
+            GameProgress.Reload();
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch1"));
+            Assert.IsTrue(GameProgress.Current.GameCompleted);
+            Assert.AreEqual("f3", GameProgress.Current.CurrentLevel, "a finished finale keeps the saved level");
+        }
+
+        [Test]
+        public void MultiFinale_LastFinaleRecordMigratesChapter_CompletionMarksEveryFinaleWithoutFabricatingWingRecords()
+        {
+            Chapters.OverrideForTests(Table(MultiFinaleChapter()));
+            WriteLegacy("f3");
+            GameProgress p = GameProgress.Current;
+            Assert.IsTrue(p.IsChapterCompleted("ch1"));
+            Assert.IsTrue(p.GameCompleted);
+            p.MarkChapterCompleted("ch1");
+            foreach (string id in Finales) Assert.IsTrue(p.IsCompleted(id), id);
+            Assert.AreEqual(2, p.Record("f3").completions);
+            Assert.AreEqual(12.5f, p.Record("f3").bestSeconds);
+            Assert.AreEqual(0, p.CompletedWingCount("ch1"));
+        }
+
+        [Test]
+        public void MultiFinale_WithoutWingsRunsStraightFromTeaching_AndAutoplayIncludesAllFinales()
+        {
+            string chapter = Chapter(Structure(0, List("t1"), "", finaleJson: List(Finales)),
+                List(new[] { "t1" }.Concat(Finales).ToArray()));
+            Chapters.OverrideForTests(Table(chapter));
+            Assert.AreEqual("f1", Chapters.NextLevel("t1"));
+            Assert.IsFalse(GameProgress.Current.IsLevelUnlocked("f1"));
+            GameProgress.Current.MarkCompleted("t1", 1f);
+            Assert.IsTrue(GameProgress.Current.IsLevelUnlocked("f1"));
+            Assert.IsFalse(GameProgress.Current.IsLevelUnlocked("f2"));
+            foreach (bool allWings in new[] { false, true })
+                CollectionAssert.AreEqual(new[] { "t1", "f1", "f2", "f3", "Prototype_01" }, AutoplaySession.BuildPlan(allWings));
+            Chapters.OverrideForTests(Table(MultiFinaleChapter(1), Chapter(null, List("next"), "ch2")));
+            CollectionAssert.AreEqual(new[] { "t1", "t2", "t3", "b1", "b2", "f1", "f2", "f3", "next", "Prototype_01" },
+                AutoplaySession.BuildPlan(false));
+            CollectionAssert.AreEqual(Levels.Take(Levels.Length - 1).Concat(Finales).Concat(new[] { "next", "Prototype_01" }),
+                AutoplaySession.BuildPlan(true));
         }
     }
 }

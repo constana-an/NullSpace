@@ -81,7 +81,8 @@ namespace NullSpace.Core
 
         /// <summary>
         /// The player-facing number of <paramref name="levelId"/> (Chapters_V2_Design §2): teaching keeps the
-        /// "1-03" form, wing levels use the wing letter ("1-B2"), the finale is "1-F". Chapters without a structure
+        /// "1-03" form, wing levels use the wing letter ("1-B2"), a single-level finale is "1-F" and a multi-level
+        /// finale uses "1-F1", "1-F2", etc. Chapters without a structure
         /// keep the v1 <see cref="NumberInChapter"/> form everywhere; "" outside every chapter.
         /// </summary>
         public static string DisplayNumber(string levelId)
@@ -90,7 +91,9 @@ namespace NullSpace.Core
             if (chapter == null) return "";
             if (!chapter.HasStructure) return NumberInChapter(levelId);
             int n = Chapters.NumberOf(chapter);
-            if (chapter.Finale == levelId) return $"{n}-F";
+            for (int i = 0; i < chapter.FinaleLevels.Count; i++)
+                if (chapter.FinaleLevels[i] == levelId)
+                    return chapter.FinaleLevels.Count == 1 ? $"{n}-F" : $"{n}-F{i + 1}";
             WingInfo wing = Chapters.WingOf(levelId);
             if (wing != null)
             {
