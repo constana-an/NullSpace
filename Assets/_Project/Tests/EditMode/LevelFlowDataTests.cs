@@ -175,12 +175,31 @@ namespace NullSpace.Tests.EditMode
             GameProgress.Current.MarkCompleted("Level_05_Recursion", 15f);
             GameProgress.Reload();
             Assert.IsTrue(GameProgress.Current.IsCompleted("Level_05_Recursion"));
-            Assert.AreEqual(LevelSequence.Next("Level_05_Recursion"), GameProgress.Current.CurrentLevel,
-                "05 unlocks its successor for Continue");
-            Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_06_Outside"));
-            Assert.IsFalse(GameProgress.Current.IsCompleted("Level_06_Outside"));
-            foreach (string level in LevelSequence.Levels.Skip(LevelSequence.IndexOf("Level_05_Recursion") + 1))
-                GameProgress.Current.MarkCompleted(level, 16f);
+            ChapterInfo chapter = Chapters.Of("Level_05_Recursion");
+            WingInfo wingB = chapter.Wings.Single(w => w.Id == "w_b");
+            Assert.AreEqual("Level_05_Recursion", GameProgress.Current.CurrentLevel,
+                "teaching end keeps Continue here until a wing is chosen");
+            Assert.IsNull(Chapters.NextLevel("Level_05_Recursion"));
+            Assert.IsTrue(Chapters.NeedsWingSelect("Level_05_Recursion"));
+            Assert.IsTrue(GameProgress.Current.IsUnlocked(wingB.Levels[0]));
+            Assert.IsFalse(GameProgress.Current.IsUnlocked(wingB.Levels[1]));
+            Assert.IsFalse(GameProgress.Current.IsUnlocked(chapter.Finale));
+            GameProgress.Current.MarkReached(wingB.Levels[0]);
+            GameProgress.Reload();
+            Assert.AreEqual(wingB.Levels[0], GameProgress.Current.CurrentLevel);
+            GameProgress.Current.MarkCompleted(wingB.Levels[0], 16f);
+            GameProgress.Reload();
+            Assert.AreEqual(Chapters.NextLevel(wingB.Levels[0]), GameProgress.Current.CurrentLevel);
+            Assert.IsTrue(GameProgress.Current.IsUnlocked(wingB.Levels[1]));
+            Assert.IsFalse(GameProgress.Current.IsUnlocked(chapter.Finale));
+            GameProgress.Current.MarkCompleted(wingB.Levels[1], 17f);
+            GameProgress.Reload();
+            Assert.AreEqual(wingB.Levels[1], GameProgress.Current.CurrentLevel, "wing end waits for selection");
+            Assert.IsTrue(GameProgress.Current.IsWingCompleted(chapter.Id, wingB.Id));
+            Assert.IsTrue(GameProgress.Current.IsUnlocked(chapter.Finale));
+            Assert.IsFalse(GameProgress.Current.IsCompleted(chapter.Finale));
+            GameProgress.Current.MarkReached(chapter.Finale);
+            GameProgress.Current.MarkCompleted(chapter.Finale, 18f);
             GameProgress.Reload();
             string last = LevelSequence.Levels[LevelSequence.Levels.Count - 1];
             Assert.IsTrue(GameProgress.Current.IsCompleted(last));
@@ -215,7 +234,15 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual("Level_02_Rotation", LevelSequence.Next("Level_01_Entry"));
             Assert.AreEqual("Level_04_Gravity", LevelSequence.Next("Level_03_Connection"));
             Assert.AreEqual("Level_05_Recursion", LevelSequence.Next("Level_04_Gravity"));
-            Assert.AreEqual("Level_06_Outside", LevelSequence.Next("Level_05_Recursion"));
+            ChapterInfo chapter = Chapters.Of("Level_05_Recursion");
+            WingInfo wingB = chapter.Wings.Single(w => w.Id == "w_b");
+            Assert.AreEqual("Level_C1_B1_BurnTheBridge", LevelSequence.Next("Level_05_Recursion"));
+            CollectionAssert.AreEqual(chapter.Teaching.Concat(chapter.Wings.SelectMany(w => w.Levels))
+                .Concat(new[] { chapter.Finale }), chapter.Levels);
+            CollectionAssert.AreEqual(Chapters.All.Where(c => c.IsPlayable).SelectMany(c => c.Levels), LevelSequence.Levels);
+            Assert.AreEqual(wingB.Levels[1], LevelSequence.Next(wingB.Levels[0]));
+            Assert.AreEqual(chapter.Finale, LevelSequence.Next(wingB.Levels[1]));
+            Assert.AreEqual("1-F", LevelSequence.DisplayNumber(chapter.Finale));
             Assert.IsNull(LevelSequence.Next("Prototype_01"));
             Assert.AreEqual("03", LevelSequence.Number("Level_03_Connection"));
             Assert.AreEqual("04", LevelSequence.Number("Level_04_Gravity"));

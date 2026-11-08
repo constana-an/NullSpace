@@ -11,16 +11,19 @@ using UnityEngine.SceneManagement;
 namespace NullSpace.Puzzles
 {
     /// <summary>
-    /// <c>-autoplay</c> build verification (GDD 9.5, S6B). Without <c>-level</c>: from the main menu "New Game", play
-    /// every published chapter's levels in order and let the level flow carry the run to the next level (chapter
-    /// title cards are dismissed, chapter ends are confirmed), then Prototype_01 (main solution + Reset). With
-    /// <c>-level X</c>: only X.
+    /// <c>-autoplay</c> build verification (GDD 9.5, S6B; wings per Chapters_V2_Design §5). Without <c>-level</c>:
+    /// from the main menu "New Game", play every published chapter's levels in order and let the level flow carry the
+    /// run to the next level (chapter title cards are dismissed, wing select screens are picked through, chapter ends
+    /// are confirmed). The shortest mandatory path of a structured chapter is its teaching levels, then the first
+    /// <c>wingsRequired</c> wings in declaration order, then the finale; <c>-allwings</c> runs every wing. The run
+    /// ends with Prototype_01 (main solution + Reset). With <c>-level X</c>: only X.
     /// Uses its own save file so a test run never touches the player's progress. Writes <c>[Autoplay] PASS/FAIL</c>
     /// lines to Player.log and quits with exit code 0 / 1. Tests start it with <see cref="Begin"/>.
     /// </summary>
     public class AutoplaySession : MonoBehaviour
     {
         public const string Argument = "-autoplay";
+        public const string AllWingsArgument = "-allwings";
         public const string ProgressFileName = "progress-autoplay.json";
         const float LoadTimeout = 20f;
         const float RunTimeout = 150f;
@@ -48,8 +51,35 @@ namespace NullSpace.Puzzles
             string requested = LevelCommandLine.Find(args);
             List<string> plan = requested != null
                 ? new List<string> { requested }
-                : LevelSequence.Levels.Concat(new[] { PrototypeAutoplay.PrototypeLevelId }).ToList();
+                : BuildPlan(Array.IndexOf(args, AllWingsArgument) >= 0);
             Begin(plan, startFromMenu: requested == null, freshProgress: true).QuitWhenDone = true;
+        }
+
+        /// <summary>
+        /// The full-run plan (Chapters_V2_Design §5): every published chapter in order — teaching levels, then the
+        /// first <c>wingsRequired</c> wings of structured chapters (<paramref name="allWings"/> takes every wing),
+        /// then the finale — and Prototype_01 last. Chapters without a structure keep their v1 flattened order, so
+        /// with no wings anywhere the plan is identical to the v1 one.
+        /// </summary>
+        public static List<string> BuildPlan(bool allWings)
+        {
+            var plan = new List<string>();
+            foreach (ChapterInfo chapter in Chapters.All)
+            {
+                if (!chapter.IsPlayable) continue;
+                if (!chapter.HasStructure)
+                {
+                    plan.AddRange(chapter.Levels);
+                    continue;
+                }
+                plan.AddRange(chapter.Teaching);
+                int wingRuns = allWings ? chapter.Wings.Count : Math.Min(chapter.WingsRequired, chapter.Wings.Count);
+                for (int i = 0; i < wingRuns; i++)
+                    plan.AddRange(chapter.Wings[i].Levels);
+                if (!string.IsNullOrEmpty(chapter.Finale)) plan.Add(chapter.Finale);
+            }
+            plan.Add(PrototypeAutoplay.PrototypeLevelId);
+            return plan;
         }
 
         /// <summary>
@@ -144,11 +174,36 @@ namespace NullSpace.Puzzles
                     yield return UntilRealtime(() => ActiveScene == level, 3f);
                     if (ActiveScene != level) LevelFlow.LoadLevel(level, fadeIn: false);
                 }
-                else if (previous != null && LevelSequence.Next(previous) == level)
+                else if (previous != null && Chapters.NextLevel(previous) == level)
                 {
                     Debug.Log($"[Autoplay] Waiting for the level flow to move on to {level}");
                 }
-                else LevelFlow.LoadLevel(level, fadeIn: false);
+                else
+                {
+                    // A wing-select point (teaching end / wing end) stops the flow: the wing select screen must
+                    // appear, and the wing holding the next planned level (or the finale) is picked through it.
+                    if (previous != null && Chapters.NeedsWingSelect(previous))
+                    {
+                        yield return UntilRealtime(() =>
+                        {
+                            var v = FindAnyObjectByType<WingSelectView>();
+                            return v != null && v.Visible;
+                        }, 10f);
+                        var wingSelect = FindAnyObjectByType<WingSelectView>();
+                        if (wingSelect == null || !wingSelect.Visible)
+                        {
+                            Fail($"{previous}: the wing select screen did not appear");
+                            yield break;
+                        }
+                        if (!wingSelect.ChooseLevel(level))
+                        {
+                            Fail($"{level}: the wing select screen cannot start it");
+                            yield break;
+                        }
+                        Debug.Log($"[Autoplay]    ok: wing select -> {level}");
+                    }
+                    else LevelFlow.LoadLevel(level, fadeIn: false);
+                }
 
                 yield return UntilRealtime(() => ActiveScene == level && FindAnyObjectByType<PuzzleDirector>() != null, LoadTimeout);
                 if (ActiveScene != level)

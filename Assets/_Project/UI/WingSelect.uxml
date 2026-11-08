@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Wings.uss" />
+    <ui:VisualElement name="wing-select-layer" class="layer menu-layer wing-select">
+        <ui:VisualElement class="menu wing-select-menu" picking-mode="Ignore">
+            <ui:Label name="wing-select-kicker" class="menu-subtitle wing-select-kicker" text="CHAPTER 1" picking-mode="Ignore" />
+            <ui:Label name="wing-select-title" class="menu-title wing-select-title" text="CHOOSE YOUR PATH" picking-mode="Ignore" />
+            <ui:VisualElement name="wing-select-cards" picking-mode="Ignore" />
+            <ui:Button name="wing-select-mainmenu" class="menu-button wing-select-mainmenu" text="MAIN MENU" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

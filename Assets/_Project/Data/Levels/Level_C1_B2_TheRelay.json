@@ -1,0 +1,247 @@
+{
+  "levelId": "Level_C1_B2_TheRelay",
+  "playerSpawn": {
+    "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": -1.0
+    },
+    "yawDegrees": 0.0
+  },
+  "abilities": {
+    "scan": true,
+    "rotate": false,
+    "connect": true
+  },
+  "hints": [
+    {
+      "on": "RedDoorSpotted",
+      "show": "Connect"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_S",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_S_01",
+          "wall": "South",
+          "offset": 0.0,
+          "kind": "Reconfigurable"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": 0.0,
+          "elevation": 0.8,
+          "width": 5.0,
+          "height": 2.4
+        }
+      ]
+    },
+    {
+      "roomId": "Room_W",
+      "position": {
+        "x": -9.0,
+        "y": 0.0,
+        "z": 9.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_W_01",
+          "wall": "East",
+          "offset": 0.0,
+          "kind": "Reconfigurable"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 3.0,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_N",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 18.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_N_01",
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 1.6,
+          "kind": "Reconfigurable"
+        },
+        {
+          "socketId": "Socket_N_02",
+          "wall": "North",
+          "offset": 0.0,
+          "kind": "Reconfigurable"
+        }
+      ],
+      "windows": []
+    },
+    {
+      "roomId": "Room_K",
+      "position": {
+        "x": 9.0,
+        "y": 0.0,
+        "z": 18.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_K_01",
+          "wall": "North",
+          "offset": -1.5,
+          "elevation": 1.6,
+          "kind": "Reconfigurable"
+        },
+        {
+          "socketId": "Socket_K_02",
+          "wall": "North",
+          "offset": 1.5,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 3.0,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_E",
+      "position": {
+        "x": 9.0,
+        "y": 0.0,
+        "z": 9.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_E_01",
+          "wall": "West",
+          "offset": 0.0,
+          "kind": "Reconfigurable"
+        },
+        {
+          "socketId": "Socket_E_02",
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 1.6,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": []
+    },
+    {
+      "roomId": "Room_X",
+      "position": {
+        "x": 20.0,
+        "y": 0.0,
+        "z": 18.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 4.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_X_01",
+          "wall": "East",
+          "offset": 0.0,
+          "kind": "Reconfigurable"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 3.0,
+          "height": 1.6
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_N_02",
+      "b": "Socket_K_01"
+    },
+    {
+      "a": "Socket_K_02",
+      "b": "Socket_E_02"
+    }
+  ],
+  "goal": {
+    "id": "Goal",
+    "roomId": "Room_X",
+    "center": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "size": {
+      "x": 2.0,
+      "y": 2.0,
+      "z": 2.0
+    }
+  },
+  "signs": [],
+  "interactables": []
+}

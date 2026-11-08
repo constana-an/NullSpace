@@ -54,17 +54,29 @@ namespace NullSpace.Rooms
         public readonly Vector3 Center;
         public readonly Vector3 Size;
         public readonly Quaternion Rotation;
+        /// <summary>
+        /// Size of the BoxCollider (same centre and rotation). Equals <see cref="Size"/> unless the visual piece is
+        /// deliberately larger than what the player collides with: door frames stand proud of the wall for the look,
+        /// but collide flush with it, so sliding along a wall into a doorway never catches on the frame's edge
+        /// (Issues #33). Renderers always use <see cref="Size"/>.
+        /// </summary>
+        public readonly Vector3 CollisionSize;
 
         public BoxSpec(string name, GreyboxPart part, Vector3 center, Vector3 size)
             : this(name, part, center, size, Quaternion.identity) { }
 
         public BoxSpec(string name, GreyboxPart part, Vector3 center, Vector3 size, Quaternion rotation)
+            : this(name, part, center, size, rotation, size) { }
+
+        public BoxSpec(string name, GreyboxPart part, Vector3 center, Vector3 size, Quaternion rotation,
+            Vector3 collisionSize)
         {
             Name = name;
             Part = part;
             Center = center;
             Size = size;
             Rotation = rotation;
+            CollisionSize = collisionSize;
         }
 
         public Bounds Bounds => new Bounds(Center, Size);
@@ -762,9 +774,15 @@ namespace NullSpace.Rooms
             float f = door.frameThickness;
             if (f <= 0f) return;
 
-            // Frame is slightly deeper than the wall so it reads as a separate piece.
+            // Frame is slightly deeper than the wall so it reads as a separate piece — visually only. Its collider is
+            // flush with the wall (same centre, wall-thick): a proud jamb edge wedges a capsule sliding along the wall
+            // into the doorway at a shallow angle (< ~31° off the wall normal for a 5 cm lip; Issues #33).
             float depth = wallThickness + 0.1f;
+            float collisionDepth = wallThickness;
             string prefix = $"DoorFrame_{door.socketId}";
+            Vector3 Flush(Vector3 size) => size - Abs(normal) * (depth - collisionDepth);
+            void AddFrame(string name, Vector3 center, Vector3 size) =>
+                boxes.Add(new BoxSpec(name, FramePart(door), center, size, Quaternion.identity, Flush(size)));
 
             if (door.IsUprightFloorDoor)
             {
@@ -772,12 +790,12 @@ namespace NullSpace.Rooms
                 float halfClear = door.width * 0.5f;
                 Vector3 Center(float along, float up) => wallCenter + tangent * along + Vector3.up * up;
 
-                boxes.Add(new BoxSpec($"{prefix}_JambL", FramePart(door),
-                    Center(door.offset - halfClear - f * 0.5f, jambHeight * 0.5f), AxisSize(tangent, normal, f, jambHeight, depth)));
-                boxes.Add(new BoxSpec($"{prefix}_JambR", FramePart(door),
-                    Center(door.offset + halfClear + f * 0.5f, jambHeight * 0.5f), AxisSize(tangent, normal, f, jambHeight, depth)));
-                boxes.Add(new BoxSpec($"{prefix}_Head", FramePart(door),
-                    Center(door.offset, door.height + f * 0.5f), AxisSize(tangent, normal, door.width, f, depth)));
+                AddFrame($"{prefix}_JambL", Center(door.offset - halfClear - f * 0.5f, jambHeight * 0.5f),
+                    AxisSize(tangent, normal, f, jambHeight, depth));
+                AddFrame($"{prefix}_JambR", Center(door.offset + halfClear + f * 0.5f, jambHeight * 0.5f),
+                    AxisSize(tangent, normal, f, jambHeight, depth));
+                AddFrame($"{prefix}_Head", Center(door.offset, door.height + f * 0.5f),
+                    AxisSize(tangent, normal, door.width, f, depth));
                 return;
             }
 
@@ -791,15 +809,12 @@ namespace NullSpace.Rooms
                                     + Vector3.up * (door.elevation + verticalExtent * 0.5f);
             Vector3 RotatedCenter(float du, float dv) => openingCenter + u * du + v * dv;
 
-            boxes.Add(new BoxSpec($"{prefix}_JambL", FramePart(door),
-                RotatedCenter(f * 0.5f, -(door.width * 0.5f + f * 0.5f)),
-                Abs(u) * jambLength + Abs(v) * f + Abs(normal) * depth));
-            boxes.Add(new BoxSpec($"{prefix}_JambR", FramePart(door),
-                RotatedCenter(f * 0.5f, door.width * 0.5f + f * 0.5f),
-                Abs(u) * jambLength + Abs(v) * f + Abs(normal) * depth));
-            boxes.Add(new BoxSpec($"{prefix}_Head", FramePart(door),
-                RotatedCenter(door.height * 0.5f + f * 0.5f, 0f),
-                Abs(u) * f + Abs(v) * door.width + Abs(normal) * depth));
+            AddFrame($"{prefix}_JambL", RotatedCenter(f * 0.5f, -(door.width * 0.5f + f * 0.5f)),
+                Abs(u) * jambLength + Abs(v) * f + Abs(normal) * depth);
+            AddFrame($"{prefix}_JambR", RotatedCenter(f * 0.5f, door.width * 0.5f + f * 0.5f),
+                Abs(u) * jambLength + Abs(v) * f + Abs(normal) * depth);
+            AddFrame($"{prefix}_Head", RotatedCenter(door.height * 0.5f + f * 0.5f, 0f),
+                Abs(u) * f + Abs(v) * door.width + Abs(normal) * depth);
         }
 
         static Vector3 AxisSize(Vector3 tangent, Vector3 normal, float alongTangent, float height, float alongNormal)

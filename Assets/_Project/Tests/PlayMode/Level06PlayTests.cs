@@ -212,6 +212,9 @@ namespace NullSpace.Tests.PlayMode
         IEnumerator FinishEnding(bool reduced)
         {
             EndingDirector ending = Ending;
+            ChapterInfo chapter = Chapters.Of(SceneName);
+            var wingRecords = chapter.Wings.SelectMany(w => w.Levels)
+                .ToDictionary(id => id, id => GameProgress.Current.IsCompleted(id));
             ending.LoadMainMenuWhenDone = false;
             var states = new List<EndingState>();
             int finished = 0;
@@ -281,11 +284,13 @@ namespace NullSpace.Tests.PlayMode
                     : new[] { EndingState.Detaching, EndingState.PullingBack, EndingState.Title, EndingState.Done }, states);
                 GameProgress.Reload();
                 Assert.IsTrue(GameProgress.Current.GameCompleted);
-                foreach (string level in LevelSequence.Levels)
-                {
+                foreach (string level in chapter.Teaching.Concat(new[] { chapter.Finale }))
                     Assert.IsTrue(GameProgress.Current.IsCompleted(level), level);
+                foreach (var record in wingRecords)
+                    Assert.AreEqual(record.Value, GameProgress.Current.IsCompleted(record.Key),
+                        record.Key + " ending preserves actual wing completion");
+                foreach (string level in chapter.Levels)
                     Assert.IsTrue(GameProgress.Current.IsUnlocked(level), level);
-                }
                 Assert.AreEqual(LevelSequence.Levels[LevelSequence.Levels.Count - 1], GameProgress.Current.CurrentLevel);
                 Assert.AreEqual(1, Puzzle.CompletionCount);
             }
@@ -334,7 +339,7 @@ namespace NullSpace.Tests.PlayMode
                 Assert.AreEqual(1, chapterEvents.Count);
                 StringAssert.Contains("chapter=ch1", chapterEvents[0]);
                 StringAssert.Contains("time=", chapterEvents[0]);
-                StringAssert.Contains("levels=6", chapterEvents[0]);
+                StringAssert.Contains($"levels={Chapters.ById("ch1").Levels.Count}", chapterEvents[0]);
             }
             finally
             {

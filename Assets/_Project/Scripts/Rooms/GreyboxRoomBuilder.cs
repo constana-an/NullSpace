@@ -110,7 +110,7 @@ namespace NullSpace.Rooms
                 var col = new GameObject(box.Name);
                 col.transform.SetParent(collision, false);
                 col.transform.localPosition = box.Center;
-                col.AddComponent<BoxCollider>().size = box.Size;
+                col.AddComponent<BoxCollider>().size = box.CollisionSize; // visual may be larger (door frames, #33)
                 if (box.Part == GreyboxPart.Glass) col.AddComponent<WindowGlass>();
                 if (openMembrane) col.SetActive(false);
             }

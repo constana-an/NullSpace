@@ -40,9 +40,12 @@ namespace NullSpace.UI
         bool CompletionBaseVisible => puzzle != null && puzzle.IsComplete && !GamePause.IsPaused
                                       && (flow == null || !flow.Advancing);
 
-        /// <summary>Not shown when the level flow moves straight on to the next level (SYS-01).</summary>
+        /// <summary>Not shown when the level flow moves straight on to the next level (SYS-01), nor at a wing-select
+        /// point, where the wing select screen takes over (Chapters_V2_Design §4).</summary>
         public bool CompleteScreenVisible => CompletionBaseVisible
-                                             && (!InSequence || Chapters.NextLevelInChapter(level.LevelId) != null);
+                                             && (!InSequence
+                                                 || (Chapters.NextLevelInChapter(level.LevelId) != null
+                                                     && (flow == null || !flow.WingSelectPoint)));
 
         /// <summary>Chapter end without an ending goal: the chapter-complete screen (Chapters_Design §3).</summary>
         public bool ChapterCompleteVisible => CompletionBaseVisible && InSequence
@@ -170,6 +173,7 @@ namespace NullSpace.UI
             if (flow == null) flow = FindAnyObjectByType<LevelFlowDirector>();
             if (level == null) level = LevelInfo.Find();
             if (GetComponent<ChapterView>() == null) gameObject.AddComponent<ChapterView>();
+            if (GetComponent<WingSelectView>() == null) gameObject.AddComponent<WingSelectView>();
             if (m_Settings != null && input != null && input.Motor != null && input.Motor.Tuning != null)
             {
                 PlayerTuning t = input.Motor.Tuning;
@@ -182,16 +186,17 @@ namespace NullSpace.UI
                 UpdateCompleteTitle();
         }
 
-        /// <summary>Sequence levels: "LEVEL 1-03 COMPLETE - END OF DEMO" on the global last level; chapter numbering
-        /// (Chapters_Design §4) everywhere else in the sequence; "PROTOTYPE COMPLETE" outside it.</summary>
+        /// <summary>Sequence levels: "LEVEL 1-03 COMPLETE - END OF DEMO" on the global last level; the chapter display
+        /// number (Chapters_V2_Design §2: teaching "1-03", wings "1-B2", finale "1-F") everywhere else in the
+        /// sequence; "PROTOTYPE COMPLETE" outside it.</summary>
         void UpdateCompleteTitle()
         {
             if (m_CompleteTitle == null || level == null) return;
             m_CompleteTitle.text = !level.InSequence
                 ? UiText.Get("complete.prototype")
                 : LevelSequence.IsLast(level.LevelId)
-                    ? $"{UiText.Get("complete.level", LevelSequence.NumberInChapter(level.LevelId))}  -  {UiText.Get("complete.endOfDemo")}"
-                    : UiText.Get("complete.level", LevelSequence.NumberInChapter(level.LevelId));
+                    ? $"{UiText.Get("complete.level", LevelSequence.DisplayNumber(level.LevelId))}  -  {UiText.Get("complete.endOfDemo")}"
+                    : UiText.Get("complete.level", LevelSequence.DisplayNumber(level.LevelId));
         }
 
         /// <summary>Pause menu / completion screen: back to the main menu (progress is already saved).</summary>
@@ -271,8 +276,13 @@ namespace NullSpace.UI
             if (m_ChapterStats != null)
             {
                 float t = LevelFlowDirector.ChapterSeconds;
-                m_ChapterStats.text = UiText.Get("complete.stats", (int)(t / 60f), (int)(t % 60f),
+                string stats = UiText.Get("complete.stats", (int)(t / 60f), (int)(t % 60f),
                     LevelFlowDirector.ChapterRotations, LevelFlowDirector.ChapterConnects);
+                // Chapters_V2_Design §3: wings never block chapter completion, but the screen lists their completion.
+                if (chapter.HasStructure && chapter.Wings.Count > 0)
+                    stats += "    " + UiText.Get("chapter.wingProgress",
+                        GameProgress.Current.CompletedWingCount(chapter.Id), chapter.Wings.Count);
+                m_ChapterStats.text = stats;
             }
             ChapterInfo next = Chapters.NextChapter(chapter);
             if (m_ChapterContinue != null)

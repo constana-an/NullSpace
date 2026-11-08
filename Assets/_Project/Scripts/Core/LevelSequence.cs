@@ -79,6 +79,30 @@ namespace NullSpace.Core
             return $"{Chapters.NumberOf(chapter)}-{(i + 1):00}";
         }
 
+        /// <summary>
+        /// The player-facing number of <paramref name="levelId"/> (Chapters_V2_Design §2): teaching keeps the
+        /// "1-03" form, wing levels use the wing letter ("1-B2"), the finale is "1-F". Chapters without a structure
+        /// keep the v1 <see cref="NumberInChapter"/> form everywhere; "" outside every chapter.
+        /// </summary>
+        public static string DisplayNumber(string levelId)
+        {
+            ChapterInfo chapter = Chapters.Of(levelId);
+            if (chapter == null) return "";
+            if (!chapter.HasStructure) return NumberInChapter(levelId);
+            int n = Chapters.NumberOf(chapter);
+            if (chapter.Finale == levelId) return $"{n}-F";
+            WingInfo wing = Chapters.WingOf(levelId);
+            if (wing != null)
+            {
+                for (int i = 0; i < wing.Levels.Count; i++)
+                    if (wing.Levels[i] == levelId) return $"{n}-{wing.Letter}{i + 1}";
+                return "";
+            }
+            for (int i = 0; i < chapter.Teaching.Count; i++)
+                if (chapter.Teaching[i] == levelId) return $"{n}-{(i + 1):00}";
+            return "";
+        }
+
         public static string DisplayName(string levelId) => UiText.Get("level." + levelId);
     }
 }

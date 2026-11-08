@@ -1,6 +1,14 @@
 {"chapters":[
   {"id":"ch1","titleKey":"chapter.ch1.title","subtitleKey":"chapter.ch1.subtitle","style":"Art_v2",
-   "levels":["Level_01_Entry","Level_02_Rotation","Level_03_Connection","Level_04_Gravity","Level_05_Recursion","Level_06_Outside"]},
+   "levels":["Level_01_Entry","Level_02_Rotation","Level_03_Connection","Level_04_Gravity","Level_05_Recursion",
+             "Level_C1_B1_BurnTheBridge","Level_C1_B2_TheRelay","Level_06_Outside"],
+   "structure":{
+     "teaching":["Level_01_Entry","Level_02_Rotation","Level_03_Connection","Level_04_Gravity","Level_05_Recursion"],
+     "wings":[
+       {"id":"w_b","letter":"B","titleKey":"wing.ch1.b.title","subtitleKey":"wing.ch1.b.subtitle",
+        "levels":["Level_C1_B1_BurnTheBridge","Level_C1_B2_TheRelay"]}],
+     "wingsRequired":1,
+     "finale":"Level_06_Outside"}},
   {"id":"ch2","titleKey":"chapter.ch2.title","subtitleKey":"chapter.ch2.subtitle","style":"Art_v2","levels":[]},
   {"id":"ch3","titleKey":"chapter.ch3.title","subtitleKey":"chapter.ch3.subtitle","style":"Art_v2","levels":[]}
 ]}

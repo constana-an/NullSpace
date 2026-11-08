@@ -28,7 +28,10 @@ namespace NullSpace.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            Chapters.OverrideForTests(null);
+            // v1 regressions use a fixed legacy table; shipped wings may be added concurrently.
+            Chapters.OverrideForTests(Table(ValidChapter.Replace("[\"Level_01_Entry\"]", "[\"" + string.Join("\",\"", OriginalLevels) + "\"]"),
+                ValidChapter.Replace("ch1", "ch2").Replace("\"Level_01_Entry\"", ""),
+                ValidChapter.Replace("ch1", "ch3").Replace("\"Level_01_Entry\"", "")));
             m_Language = UiText.Language;
             m_PreviousPath = GameProgress.FilePathOverride;
             m_Path = Path.Combine(Path.GetTempPath(), $"nullspace-chapters-{Guid.NewGuid():N}.json");
@@ -128,14 +131,16 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void ShippedChapters_Validate_AndFlattenToExactlyTheOriginalSixLevels()
+        public void ShippedChapters_Validate_ContainLegacyLevels_AndFlattenPublishedChapters()
         {
+            Chapters.OverrideForTests(null);
             Assert.DoesNotThrow(ChaptersValidation.Validate);
             var table = Chapters.Parse(File.ReadAllText(ChaptersValidation.ChaptersPath));
             CollectionAssert.AreEquivalent(new[] { "ch1", "ch2", "ch3" }, table.Keys);
             CollectionAssert.AreEqual(new[] { "ch1", "ch2", "ch3" }, Chapters.All.Select(c => c.Id));
-            CollectionAssert.AreEqual(OriginalLevels, table["ch1"].Levels);
-            CollectionAssert.AreEqual(table["ch1"].Levels, LevelSequence.Levels);
+            CollectionAssert.AreEqual(OriginalLevels, table["ch1"].Levels.Where(OriginalLevels.Contains));
+            CollectionAssert.AreEqual(Chapters.All.Where(c => c.IsPlayable).SelectMany(c => c.Levels), LevelSequence.Levels);
+            Assert.AreEqual(LevelSequence.Levels.Count, LevelSequence.Levels.Distinct().Count());
             Assert.IsTrue(table["ch1"].IsPlayable);
             foreach (string id in new[] { "ch2", "ch3" })
             {
@@ -145,7 +150,7 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void Sequence_AllLegacyApisAndChapterNumbers_KeepTheirContract()
+        public void Sequence_LegacyFixture_AllApisAndChapterNumbers_KeepTheirContract()
         {
             UiText.Language = UiLanguage.English;
             CollectionAssert.AreEqual(OriginalLevels, LevelSequence.Levels);
@@ -155,8 +160,8 @@ namespace NullSpace.Tests.EditMode
                 string id = OriginalLevels[i];
                 Assert.AreEqual(i, LevelSequence.IndexOf(id), id);
                 Assert.IsTrue(LevelSequence.Contains(id), id);
-                Assert.AreEqual(i == 5 ? null : OriginalLevels[i + 1], LevelSequence.Next(id), id);
-                Assert.AreEqual(i == 5, LevelSequence.IsLast(id), id);
+                Assert.AreEqual(i == OriginalLevels.Length - 1 ? null : OriginalLevels[i + 1], LevelSequence.Next(id), id);
+                Assert.AreEqual(i == OriginalLevels.Length - 1, LevelSequence.IsLast(id), id);
                 Assert.AreEqual((i + 1).ToString("00"), LevelSequence.Number(id), id);
                 Assert.AreEqual("1-" + (i + 1).ToString("00"), LevelSequence.NumberInChapter(id), id);
                 Assert.AreEqual(OriginalNames[i], LevelSequence.DisplayName(id), id);
@@ -182,6 +187,8 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void Override_RebuildsSequence_SkipsEmptyChapters_AndNullRestoresShippedData()
         {
+            Chapters.OverrideForTests(null);
+            string[] shippedLevels = LevelSequence.Levels.ToArray();
             Chapters.OverrideForTests(Table(ValidChapter,
                 ValidChapter.Replace("ch1", "ch2").Replace("\"Level_01_Entry\"", ""),
                 ValidChapter.Replace("ch1", "ch3").Replace("Level_01_Entry", "Level_02_Rotation")));
@@ -196,7 +203,7 @@ namespace NullSpace.Tests.EditMode
             Assert.IsNull(Chapters.NextChapter(null));
             Assert.AreEqual(0, Chapters.NumberOf(null));
             Chapters.OverrideForTests(null);
-            CollectionAssert.AreEqual(OriginalLevels, LevelSequence.Levels);
+            CollectionAssert.AreEqual(shippedLevels, LevelSequence.Levels);
         }
 
         [TestCase("Greybox")]
@@ -238,7 +245,7 @@ namespace NullSpace.Tests.EditMode
         {
             var legacy = new LegacySave
             {
-                version = 1, currentLevel = OriginalLevels[Math.Min(completed, 5)], gameCompleted = gameCompleted,
+                version = 1, currentLevel = OriginalLevels[Math.Min(completed, OriginalLevels.Length - 1)], gameCompleted = gameCompleted,
                 levels = OriginalLevels.Take(completed).Select((id, i) => new LegacyLevel
                 {
                     levelId = id, completed = true, completions = 2, bestSeconds = 20.5f + i,
@@ -260,7 +267,7 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(chapterDone, progress.IsChapterCompleted("ch1"));
             Assert.AreEqual(chapterDone, progress.GameCompleted);
             CollectionAssert.AreEqual(chapterDone ? new[] { "ch1" } : Array.Empty<string>(), progress.ChaptersCompleted);
-            Assert.AreEqual(OriginalLevels[Math.Min(count, 5)], progress.CurrentLevel);
+            Assert.AreEqual(OriginalLevels[Math.Min(count, OriginalLevels.Length - 1)], progress.CurrentLevel);
             Assert.AreEqual(count, progress.Levels.Count, "migration keeps the original records");
             for (int i = 0; i < count; i++)
             {
@@ -323,12 +330,14 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void ChapterCopy_HasActualEnglishAndChineseRows_AndFormatsInBothLanguages()
         {
+            Chapters.OverrideForTests(null);
             var copy = JsonUtility.FromJson<CopyTable>(File.ReadAllText(ChaptersValidation.UiStringsPath));
             var expected = new[]
             {
                 "menu.chapters", "chapter.comingSoon", "chapter.progress", "chapter.complete",
                 "chapter.continueNext", "chapter.cardKicker", "chapter.cardSkip",
-            }.Concat(Chapters.All.SelectMany(c => new[] { c.TitleKey, c.SubtitleKey })).ToArray();
+            }.Concat(Chapters.All.SelectMany(c => new[] { c.TitleKey, c.SubtitleKey }))
+                .Concat(Chapters.All.SelectMany(c => c.Wings).SelectMany(w => new[] { w.TitleKey, w.SubtitleKey })).Distinct().ToArray();
             foreach (string key in expected)
             {
                 var rows = copy.entries.Where(e => e.key == key).ToArray();

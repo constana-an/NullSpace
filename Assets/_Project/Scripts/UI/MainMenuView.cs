@@ -132,7 +132,7 @@ namespace NullSpace.UI
         }
 
         static string LevelLabel(string levelId) =>
-            $"{LevelSequence.NumberInChapter(levelId)}  {LevelSequence.DisplayName(levelId)}";
+            $"{LevelSequence.DisplayNumber(levelId)}  {LevelSequence.DisplayName(levelId)}";
 
         void BuildChapterList()
         {
@@ -187,22 +187,49 @@ namespace NullSpace.UI
             if (m_LevelsTitle != null) m_LevelsTitle.text = UiText.Get(chapter.TitleKey);
             m_LevelList.Clear();
             m_LevelButtons.Clear();
-            foreach (string levelId in chapter.Levels)
+            if (chapter.HasStructure)
             {
-                string id = levelId;
-                bool unlocked = IsUnlocked(id);
-                var button = new Button(() => ChooseLevel(id))
+                // Chapters_V2_Design §4: TEACHING / WING B / FINALE groups with the v2 display numbers.
+                AddGroupHeader(UiText.Get("menu.levelGroup.teaching"));
+                foreach (string levelId in chapter.Teaching) AddLevelButton(levelId);
+                foreach (WingInfo wing in chapter.Wings)
                 {
-                    name = "menu-level-" + id,
-                    text = unlocked ? LevelLabel(id) : $"{LevelLabel(id)}  -  {UiText.Get("menu.locked")}",
-                };
-                button.AddToClassList("menu-button");
-                button.SetEnabled(unlocked);
-                UiSounds.Attach(button);
-                m_LevelList.Add(button);
-                m_LevelButtons.Add(button);
+                    AddGroupHeader($"{UiText.Get("menu.levelGroup.wing", wing.Letter)}  ·  {UiText.Get(wing.TitleKey)}");
+                    foreach (string levelId in wing.Levels) AddLevelButton(levelId);
+                }
+                AddGroupHeader(UiText.Get("menu.levelGroup.finale"));
+                AddLevelButton(chapter.Finale);
+            }
+            else
+            {
+                foreach (string levelId in chapter.Levels) AddLevelButton(levelId);
             }
             if (m_LevelButtons.Count > 0) m_LevelButtons[0].Focus();
+        }
+
+        void AddGroupHeader(string text)
+        {
+            var header = new Label(text);
+            header.name = "menu-level-group";
+            header.AddToClassList("menu-level-group");
+            header.pickingMode = PickingMode.Ignore;
+            m_LevelList.Add(header);
+        }
+
+        void AddLevelButton(string levelId)
+        {
+            string id = levelId;
+            bool unlocked = IsUnlocked(id);
+            var button = new Button(() => ChooseLevel(id))
+            {
+                name = "menu-level-" + id,
+                text = unlocked ? LevelLabel(id) : $"{LevelLabel(id)}  -  {UiText.Get("menu.locked")}",
+            };
+            button.AddToClassList("menu-button");
+            button.SetEnabled(unlocked);
+            UiSounds.Attach(button);
+            m_LevelList.Add(button);
+            m_LevelButtons.Add(button);
         }
 
         public void OpenSettings()
@@ -230,7 +257,8 @@ namespace NullSpace.UI
                 m_Settings.Close();
         }
 
-        public bool IsUnlocked(string levelId) => GameProgress.Current.IsUnlocked(levelId);
+        /// <summary>All unlock rules go through <see cref="GameProgress.IsLevelUnlocked"/> (Chapters_V2_Design §2).</summary>
+        public bool IsUnlocked(string levelId) => GameProgress.Current.IsLevelUnlocked(levelId);
 
         /// <summary>Opens the chapter list (or closes it back to the main panel).</summary>
         public void ShowChapters(bool open)

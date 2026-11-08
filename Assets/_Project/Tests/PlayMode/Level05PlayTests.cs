@@ -1,10 +1,12 @@
 using System;
 using System.Collections;
+using System.Linq;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
+using NullSpace.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -56,12 +58,12 @@ namespace NullSpace.Tests.PlayMode
         static IEnumerator ObserveLoops(int loops)
         {
             int seamless = Traversal.SeamlessCount, traversals = Traversal.TraversalCount;
-            float end = Time.realtimeSinceStartup + 25f;
+            float end = RobotTime + 25f;
             do
             {
                 AssertSeamlessState();
                 yield return null;
-            } while (Traversal.SeamlessCount < seamless + loops && Time.realtimeSinceStartup < end);
+            } while (Traversal.SeamlessCount < seamless + loops && RobotTime < end);
             AssertSeamlessState();
             Assert.GreaterOrEqual(Traversal.SeamlessCount - seamless, loops, "seamless crossings before timeout");
             Assert.AreEqual(Traversal.SeamlessCount - seamless, Traversal.TraversalCount - traversals,
@@ -186,8 +188,8 @@ namespace NullSpace.Tests.PlayMode
             yield return ObserveLoops(2);
             Assert.IsTrue(Connect.Enter());
             int before = Traversal.SeamlessCount;
-            float end = Time.realtimeSinceStartup + 8f;
-            while (Traversal.SeamlessCount < before + 2 && Time.realtimeSinceStartup < end)
+            float end = RobotTime + 8f;
+            while (Traversal.SeamlessCount < before + 2 && RobotTime < end)
             {
                 AssertSeamlessState();
                 Assert.AreEqual(ConnectMode.SelectSource, Connect.Mode);
@@ -200,8 +202,8 @@ namespace NullSpace.Tests.PlayMode
             yield return SelectFloorSource(falling: true);
             Assert.IsTrue(Connect.SelectTarget(Side));
             before = Traversal.SeamlessCount;
-            end = Time.realtimeSinceStartup + 8f;
-            while (Traversal.SeamlessCount < before + 2 && Time.realtimeSinceStartup < end)
+            end = RobotTime + 8f;
+            while (Traversal.SeamlessCount < before + 2 && RobotTime < end)
             {
                 AssertSeamlessState();
                 Assert.AreEqual(ConnectMode.SelectTarget, Connect.Mode);
@@ -217,7 +219,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator MainSolution_VisitPAndT_Loop_RelinkInAir_LaunchAt8_LandOnLedge_AdvanceToSix()
+        public IEnumerator MainSolution_VisitPAndT_Loop_RelinkInAir_LaunchAt8_LandOnLedge_SelectWingB()
         {
             yield return LoadAndSettle();
             foreach (string socket in new[] { Floor, Ceiling, Side })
@@ -244,14 +246,24 @@ namespace NullSpace.Tests.PlayMode
             AssertLaunch(8f, 0.05f);
             yield return ExpectLanding(platform: true);
             yield return WalkOntoGoal();
-            yield return ExpectAdvanceTo("Level_06_Outside");
-            Assert.IsFalse(Menu.CompleteScreenVisible, "06 starts playing after 05 completes");
-            Assert.AreEqual(LevelSequence.Next(ActiveScene), Object.FindAnyObjectByType<LevelFlowDirector>().NextLevel);
+            yield return WaitUntil(() => Object.FindAnyObjectByType<WingSelectView>()?.Visible == true, 6f);
+            var wings = Object.FindAnyObjectByType<WingSelectView>();
+            Assert.IsNotNull(wings);
+            Assert.IsTrue(wings.Visible, "teaching ends at wing selection");
+            Assert.AreEqual(SceneName, ActiveScene, "05 stays loaded until a wing is chosen");
+            Assert.IsFalse(Menu.CompleteScreenVisible);
+            ChapterInfo chapter = Chapters.Of(SceneName);
+            WingInfo wingB = chapter.Wings.Single(w => w.Id == "w_b");
             GameProgress.Reload();
             Assert.IsTrue(GameProgress.Current.IsCompleted(SceneName));
-            Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_06_Outside"));
-            Assert.IsFalse(GameProgress.Current.IsCompleted("Level_06_Outside"));
-            Assert.AreEqual("Level_06_Outside", GameProgress.Current.CurrentLevel);
+            Assert.AreEqual(SceneName, GameProgress.Current.CurrentLevel, "Continue waits for a wing choice");
+            Assert.IsTrue(GameProgress.Current.IsUnlocked(wingB.Levels[0]));
+            Assert.IsFalse(GameProgress.Current.IsUnlocked(chapter.Finale), "required wing is unfinished");
+            Assert.IsTrue(wings.ChooseWing(wingB.Id));
+            yield return ExpectAdvanceTo(wingB.Levels[0]);
+            GameProgress.Reload();
+            Assert.AreEqual(wingB.Levels[0], GameProgress.Current.CurrentLevel);
+            Assert.IsFalse(GameProgress.Current.IsCompleted(wingB.Levels[0]));
         }
 
         [UnityTest]
@@ -330,8 +342,8 @@ namespace NullSpace.Tests.PlayMode
                     yield return ExpectNextSideExit();
                     Assert.IsTrue(launched);
                     AssertLaunch(8f, 0.05f);
-                    float end = Time.realtimeSinceStartup + 5f;
-                    while (!landed && Time.realtimeSinceStartup < end)
+                    float end = RobotTime + 5f;
+                    while (!landed && RobotTime < end)
                     {
                         Assert.AreEqual(8f, Motor.HorizontalSpeed, 0.05f, "air input preserves launch momentum");
                         if (holdW) Assert.Greater(Vector3.Dot(Motor.transform.forward, Vector3.right), 0.999f);

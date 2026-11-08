@@ -22,6 +22,7 @@ namespace NullSpace.Tests.PlayMode
     /// frame in which the game itself advances at most that much; with realtimeSinceStartup such a stall used to expire a
     /// robot's timeout while the player had barely moved (S10B runs: 8 s / 0.5 m in H, 16 min / 1.4 s of push,
     /// 8.8 s / 8 m in Prototype_01). Read it at least once per frame inside a wait loop.
+    /// Do not use wall-clock timeouts: machine sleep can make the clock jump and cause false failures.
     /// </summary>
     static class RobotClock
     {

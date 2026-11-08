@@ -177,3 +177,14 @@
     margin-top: 3px;
     opacity: 0.85;
 }
+
+/* ---- main menu: level-select group headers (Chapters_V2_Design §4: TEACHING / WING B / FINALE) ---- */
+.menu-level-group {
+    color: rgb(233, 160, 142);
+    font-size: 12px;
+    letter-spacing: 4px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    margin: 16px 0 6px 2px;
+    opacity: 0.9;
+}

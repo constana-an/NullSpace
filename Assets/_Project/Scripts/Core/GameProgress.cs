@@ -112,16 +112,19 @@ namespace NullSpace.Core
         }
 
         /// <summary>
-        /// v1 → v1+chapters, loss-free (Chapters_Design §3): the legacy ending flag completes every published chapter;
-        /// otherwise a published chapter whose levels are all completed counts as completed (the v1 ch1 case).
-        /// Nothing is rewritten here; the next Save persists the derived state.
+        /// v1 → v1+chapters, loss-free (Chapters_Design §3; Chapters_V2_Design §3): the legacy ending flag completes
+        /// every published chapter; a published chapter whose levels are all completed counts as completed (the v1 ch1
+        /// case); and a structured chapter whose finale is already in <c>completed</c> counts as completed too, its
+        /// wings staying unplayed optional content. Nothing is rewritten here; the next Save persists the derived state.
         /// </summary>
         static void Migrate(Data data)
         {
             foreach (ChapterInfo chapter in Chapters.All)
             {
                 if (!chapter.IsPlayable || data.chaptersCompleted.Contains(chapter.Id)) continue;
-                if (data.gameCompleted || AllLevelsCompleted(data, chapter))
+                if (data.gameCompleted || AllLevelsCompleted(data, chapter)
+                    || (chapter.HasStructure && !string.IsNullOrEmpty(chapter.Finale)
+                        && data.levels.Find(r => r.levelId == chapter.Finale)?.completed == true))
                     data.chaptersCompleted.Add(chapter.Id);
             }
             // Keep the legacy flag honest for old builds reading a migrated file: it mirrors the derived value.
@@ -149,29 +152,127 @@ namespace NullSpace.Core
         public bool IsChapterCompleted(string chapterId) =>
             chapterId != null && m_Data.chaptersCompleted.Contains(chapterId);
 
+        // ---- chapter structure v2 unlock rules (Chapters_V2_Design §3): the single entry point is IsLevelUnlocked ----
+
+        /// <summary>Every level of the wing is completed (Chapters_V2_Design §3); false for an unknown wing.</summary>
+        public bool IsWingCompleted(string chapterId, string wingId)
+        {
+            WingInfo wing = FindWing(chapterId, wingId);
+            if (wing == null) return false;
+            foreach (string levelId in wing.Levels)
+                if (!IsCompleted(levelId)) return false;
+            return true;
+        }
+
+        /// <summary>How many of the chapter's wings are fully completed (Chapters_V2_Design §3); 0 for an unknown chapter.</summary>
+        public int CompletedWingCount(string chapterId)
+        {
+            ChapterInfo chapter = Chapters.ById(chapterId);
+            if (chapter == null) return 0;
+            int done = 0;
+            foreach (WingInfo wing in chapter.Wings)
+                if (WingCompleted(wing)) done++;
+            return done;
+        }
+
+        /// <summary>
+        /// The chapter's finale is enterable (Chapters_V2_Design §3): it already is (or the chapter is complete, the
+        /// loss-free old-save reading), or enough wings are complete; with no wings the last teaching level completes
+        /// the chapter linearly, exactly as v1. Chapters without a structure have no finale: always false.
+        /// </summary>
+        public bool IsFinaleUnlocked(string chapterId)
+        {
+            ChapterInfo chapter = Chapters.ById(chapterId);
+            if (chapter == null || !chapter.HasStructure) return false;
+            if (IsChapterCompleted(chapter.Id) || IsCompleted(chapter.Finale)) return true;
+            if (chapter.Wings.Count == 0 || chapter.WingsRequired == 0)
+                return chapter.Teaching.Count > 0 && IsCompleted(chapter.Teaching[chapter.Teaching.Count - 1]);
+            return CompletedWingCount(chapter.Id) >= chapter.WingsRequired;
+        }
+
+        /// <summary>
+        /// Every unlock rule's single entry point (Chapters_V2_Design §2; menus and the flow both go through here).
+        /// Teaching levels run linearly inside the chapter, the first one following the chapter gate; the last
+        /// teaching level opens every wing at once; wings run linearly; the finale follows <see cref="IsFinaleUnlocked"/>.
+        /// Chapters without a structure keep the exact v1 rules.
+        /// </summary>
+        public bool IsLevelUnlocked(string levelId)
+        {
+            ChapterInfo chapter = Chapters.Of(levelId);
+            if (chapter == null || !chapter.IsPlayable) return false;
+            if (IsChapterCompleted(chapter.Id)) return true;
+            if (!chapter.HasStructure) return IsUnlockedLegacy(levelId, chapter);
+            switch (Chapters.RoleOf(levelId))
+            {
+                case LevelRole.Finale:
+                    return IsFinaleUnlocked(chapter.Id);
+                case LevelRole.Wing:
+                {
+                    WingInfo wing = Chapters.WingOf(levelId);
+                    for (int i = 0; i < wing.Levels.Count; i++)
+                    {
+                        if (wing.Levels[i] != levelId) continue;
+                        return i == 0
+                            ? chapter.Teaching.Count > 0 && IsCompleted(chapter.Teaching[chapter.Teaching.Count - 1])
+                            : Record(levelId) != null || IsCompleted(wing.Levels[i - 1]);
+                    }
+                    return false;
+                }
+                default:
+                {
+                    for (int i = 0; i < chapter.Teaching.Count; i++)
+                    {
+                        if (chapter.Teaching[i] != levelId) continue;
+                        return i == 0 ? FirstLevelUnlocked(chapter) : Record(levelId) != null || IsCompleted(chapter.Teaching[i - 1]);
+                    }
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>The v1 level-select rule, verbatim, for chapters without a structure.</summary>
+        bool IsUnlockedLegacy(string levelId, ChapterInfo chapter)
+        {
+            if (LevelSequence.IndexOf(levelId) < 0) return false;
+            int inChapter = Chapters.IndexInChapter(levelId);
+            if (inChapter == 0) return FirstLevelUnlocked(chapter);
+            if (Record(levelId) != null) return true;
+            return IsCompleted(chapter.Levels[inChapter - 1]);
+        }
+
+        /// <summary>The chapter's first level: always for the first playable chapter, otherwise once the previous
+        /// playable chapter is completed (v1 chapter gating).</summary>
+        bool FirstLevelUnlocked(ChapterInfo chapter)
+        {
+            ChapterInfo firstPlayable = FirstPlayableChapter();
+            if (firstPlayable == null || chapter.Id == firstPlayable.Id) return true;
+            ChapterInfo previous = PreviousPlayableChapter(chapter);
+            return previous != null && IsChapterCompleted(previous.Id);
+        }
+
+        WingInfo FindWing(string chapterId, string wingId)
+        {
+            ChapterInfo chapter = Chapters.ById(chapterId);
+            if (chapter == null || wingId == null) return null;
+            foreach (WingInfo wing in chapter.Wings)
+                if (wing.Id == wingId) return wing;
+            return null;
+        }
+
+        bool WingCompleted(WingInfo wing)
+        {
+            foreach (string levelId in wing.Levels)
+                if (!IsCompleted(levelId)) return false;
+            return true;
+        }
+
         /// <summary>
         /// Level select: the first level of the first playable chapter, the first level of a chapter whose previous
         /// playable chapter is completed, any level reached or completed, and the level after a completed one
-        /// (Chapters_Design §3: chapter gating, in-chapter rules as before).
+        /// (Chapters_Design §3: chapter gating, in-chapter rules as before). Kept for v1 callers; delegates to
+        /// <see cref="IsLevelUnlocked"/>, which is the single unlock-rule entry point.
         /// </summary>
-        public bool IsUnlocked(string levelId)
-        {
-            int i = LevelSequence.IndexOf(levelId);
-            if (i < 0) return false;
-            ChapterInfo chapter = Chapters.Of(levelId);
-            if (chapter == null) return false;
-            int inChapter = Chapters.IndexInChapter(levelId);
-            if (inChapter == 0)
-            {
-                ChapterInfo firstPlayable = FirstPlayableChapter();
-                if (firstPlayable == null || chapter.Id == firstPlayable.Id) return true;
-                ChapterInfo previous = PreviousPlayableChapter(chapter);
-                return previous != null && IsChapterCompleted(previous.Id);
-            }
-            if (Record(levelId) != null) return true;
-            string previousLevel = chapter.Levels[inChapter - 1];
-            return IsCompleted(previousLevel);
-        }
+        public bool IsUnlocked(string levelId) => IsLevelUnlocked(levelId);
 
         static ChapterInfo FirstPlayableChapter()
         {
@@ -207,7 +308,13 @@ namespace NullSpace.Core
             record.completed = true;
             record.completions++;
             if (record.bestSeconds <= 0f || seconds < record.bestSeconds) record.bestSeconds = seconds;
-            string next = LevelSequence.Next(levelId);
+            // Structured chapters follow the v2 "next" (teaching end and wing end hand over to the wing select
+            // screen, so Continue stays on the finished level until a wing is picked); unstructured chapters keep
+            // the v1 global-sequence successor.
+            ChapterInfo chapter = Chapters.Of(levelId);
+            string next = chapter != null && chapter.HasStructure
+                ? Chapters.NextLevel(levelId)
+                : LevelSequence.Next(levelId);
             if (next != null)
             {
                 GetOrAdd(next);
@@ -219,9 +326,11 @@ namespace NullSpace.Core
         }
 
         /// <summary>
-        /// A chapter end was reached (Chapters_Design §3): records the chapter and, as with the old ending flow, every
-        /// level in it (level select opens them all; records already finished keep their counts and best times).
-        /// Idempotent.
+        /// A chapter end was reached (Chapters_Design §3): records the chapter; as with the old ending flow, the
+        /// teaching levels and the finale count as completed so level select opens them (records already finished
+        /// keep their counts and best times). Wing levels keep their real records — an unplayed optional wing stays
+        /// unplayed, so the chapter-complete screen keeps true wing progress (Chapters_V2_Design §3). Chapters
+        /// without a structure keep the exact v1 behavior: every level is marked complete. Idempotent.
         /// </summary>
         public void MarkChapterCompleted(string chapterId)
         {
@@ -232,7 +341,15 @@ namespace NullSpace.Core
                 return;
             }
             if (!m_Data.chaptersCompleted.Contains(chapterId)) m_Data.chaptersCompleted.Add(chapterId);
-            foreach (string levelId in chapter.Levels) GetOrAdd(levelId).completed = true;
+            if (chapter.HasStructure)
+            {
+                foreach (string levelId in chapter.Teaching) GetOrAdd(levelId).completed = true;
+                if (!string.IsNullOrEmpty(chapter.Finale)) GetOrAdd(chapter.Finale).completed = true;
+            }
+            else
+            {
+                foreach (string levelId in chapter.Levels) GetOrAdd(levelId).completed = true;
+            }
             m_Data.gameCompleted = GameCompleted;
             Save();
         }

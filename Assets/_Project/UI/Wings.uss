@@ -1,0 +1,120 @@
+/* Chapters_V2_Design §4: the wing select screen (HUD.uxml instantiates WingSelect.uxml at runtime; the generated
+   scenes stay untouched). Colours follow NullSpacePalette (Navy 32,36,58 / Peach 233,160,142 / Ivory 245,240,231 /
+   SignalRed 227,78,91). Reuses the menu / menu-button / menu-layer classes from HUD.uss and LevelFlow.uss. */
+
+.wing-select-menu {
+    min-width: 560px;
+    align-items: stretch;
+}
+
+.wing-select-kicker {
+    margin-bottom: 2px;
+}
+
+.wing-select-title {
+    margin-bottom: 22px;
+}
+
+/* ---- wing cards ---- */
+.wing-card {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    border-left-width: 3px;
+    border-left-color: rgba(233, 160, 142, 0.25);
+    background-color: rgba(12, 14, 24, 0.35);
+}
+
+.wing-card:hover:enabled {
+    border-left-color: rgb(233, 160, 142);
+    background-color: rgba(12, 14, 24, 0.6);
+}
+
+.wing-card:disabled {
+    opacity: 0.4;
+}
+
+.wing-card--finale {
+    border-left-color: rgba(227, 78, 91, 0.55);
+}
+
+.wing-card__letter {
+    width: 52px;
+    color: rgb(233, 160, 142);
+    font-size: 30px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.wing-card--finale .wing-card__letter {
+    color: rgb(227, 78, 91);
+}
+
+.wing-card__body {
+    flex-grow: 1;
+    align-items: flex-start;
+}
+
+.wing-card__title {
+    color: rgb(245, 240, 231);
+    font-size: 19px;
+    -unity-font-style: bold;
+    letter-spacing: 3px;
+}
+
+.wing-card__sub {
+    color: rgb(233, 160, 142);
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-top: 3px;
+    opacity: 0.85;
+}
+
+.wing-card__state {
+    width: 96px;
+    align-items: flex-end;
+}
+
+.wing-card__progress {
+    color: rgb(245, 240, 231);
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+/* "completed" tick: two bars forming a check mark (no font glyph needed) */
+.wing-card__check {
+    display: none;
+    width: 22px;
+    height: 18px;
+    margin-right: 8px;
+}
+
+.wing-card--done .wing-card__check {
+    display: flex;
+}
+
+.wing-card__check-bar {
+    position: absolute;
+    background-color: rgb(233, 160, 142);
+}
+
+.wing-card__check-bar--short {
+    width: 9px;
+    height: 3px;
+    left: 1px;
+    top: 10px;
+    rotate: 45deg;
+}
+
+.wing-card__check-bar--long {
+    width: 18px;
+    height: 3px;
+    left: 6px;
+    top: 8px;
+    rotate: -48deg;
+}
+
+.wing-select-mainmenu {
+    margin-top: 14px;
+}

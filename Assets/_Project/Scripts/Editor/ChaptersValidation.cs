@@ -49,14 +49,20 @@ namespace NullSpace.EditorTools
             Dictionary<string, CopyEntry> copy = ReadCopyTable();
             Chapters.ParseTable(json, levelIds, LevelStyleResolver.StyleNames, copy.Keys.ToList());
 
-            // Bilingual copy: ParseTable checks existence only, both texts must be non-empty (S7C table rules).
+            // Bilingual copy: ParseTable checks existence only, both texts must be non-empty (S7C table rules);
+            // wing title/subtitle keys too (Chapters_V2_Design §1).
             try
             {
                 Chapters.OverrideForTests(json);
                 foreach (ChapterInfo chapter in Chapters.All)
                 {
-                    CheckCopy(chapter.TitleKey, chapter.Id, copy);
-                    CheckCopy(chapter.SubtitleKey, chapter.Id, copy);
+                    CheckCopy(chapter.TitleKey, $"chapter '{chapter.Id}'", copy);
+                    CheckCopy(chapter.SubtitleKey, $"chapter '{chapter.Id}'", copy);
+                    foreach (WingInfo wing in chapter.Wings)
+                    {
+                        CheckCopy(wing.TitleKey, $"chapter '{chapter.Id}' wing '{wing.Id}'", copy);
+                        CheckCopy(wing.SubtitleKey, $"chapter '{chapter.Id}' wing '{wing.Id}'", copy);
+                    }
                 }
             }
             finally
@@ -80,14 +86,14 @@ namespace NullSpace.EditorTools
             return map;
         }
 
-        static void CheckCopy(string key, string chapterId, Dictionary<string, CopyEntry> copy)
+        static void CheckCopy(string key, string context, Dictionary<string, CopyEntry> copy)
         {
             if (!copy.TryGetValue(key, out CopyEntry entry))
-                throw new FormatException($"Chapters: chapter '{chapterId}' key '{key}' is not in UiStrings.json.");
+                throw new FormatException($"Chapters: {context} key '{key}' is not in UiStrings.json.");
             if (string.IsNullOrWhiteSpace(entry.en))
-                throw new FormatException($"Chapters: chapter '{chapterId}' key '{key}' has an empty English text.");
+                throw new FormatException($"Chapters: {context} key '{key}' has an empty English text.");
             if (string.IsNullOrWhiteSpace(entry.zh))
-                throw new FormatException($"Chapters: chapter '{chapterId}' key '{key}' has an empty Chinese text.");
+                throw new FormatException($"Chapters: {context} key '{key}' has an empty Chinese text.");
         }
     }
 }

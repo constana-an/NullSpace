@@ -70,12 +70,12 @@ namespace NullSpace.Tests.PlayMode
                     Assert.IsFalse(MainMenu.LevelSelectOpen, "empty chapter must leave the chapter list open");
                     Assert.IsTrue(MainMenu.ChaptersOpen);
                 }
-                else Assert.IsTrue(labels.Any(l => l.text.Contains("0/6")), "fresh chapter progress");
+                else Assert.IsTrue(labels.Any(l => l.text.Contains("0/" + chapter.Levels.Count)), "fresh chapter progress");
             }
             Assert.IsFalse(MainMenu.ChooseChapter("unknown"));
             Assert.IsTrue(MainMenu.ChooseChapter("ch1"));
             Assert.IsTrue(MainMenu.LevelSelectOpen);
-            Assert.AreEqual(6, Root(MainMenu).Q("menu-level-list").Query<Button>().ToList().Count);
+            Assert.AreEqual(Chapters.ById("ch1").Levels.Count, Root(MainMenu).Q("menu-level-list").Query<Button>().ToList().Count);
             Assert.IsFalse(MainMenu.ChooseChapter("ch2"), "empty chapter cannot replace the existing level list");
             Assert.IsTrue(MainMenu.LevelSelectOpen);
             MainMenu.BackFromLevels();
@@ -97,7 +97,8 @@ namespace NullSpace.Tests.PlayMode
                 Assert.AreEqual(i <= unlockedThrough, MainMenu.IsUnlocked(id), id);
                 Assert.AreEqual(i <= unlockedThrough, button.enabledSelf, id + " button");
                 // Names have no embedded numeric prefix: the menu adds chapter numbering exactly once.
-                StringAssert.StartsWith($"1-{i + 1:00}  {LevelSequence.DisplayName(id)}", button.text);
+                string number = i == 5 ? "1-F" : $"1-{i + 1:00}";
+                StringAssert.StartsWith($"{number}  {LevelSequence.DisplayName(id)}", button.text);
                 if (i > unlockedThrough) StringAssert.Contains(UiText.Get("menu.locked"), button.text);
             }
         }
@@ -105,6 +106,11 @@ namespace NullSpace.Tests.PlayMode
         [UnityTest]
         public IEnumerator ChapterLevelSelect_KeepsFirstReachedCompletedAndNextUnlockRules_AfterReload()
         {
+            yield return LoadMenu();
+            // Fixed no-wing chapter: this regression must not depend on the shipped ch1 wing count.
+            const string teaching = "\"Level_01_Entry\",\"Level_02_Rotation\",\"Level_03_Connection\",\"Level_04_Gravity\",\"Level_05_Recursion\"";
+            Chapters.OverrideForTests("{\"chapters\":[{\"id\":\"ch1\",\"titleKey\":\"chapter.ch1.title\",\"subtitleKey\":\"chapter.ch1.subtitle\",\"style\":\"Art_v2\",\"levels\":[" + teaching + ",\"Level_06_Outside\"],\"structure\":{\"teaching\":[" + teaching + "],\"wings\":[],\"wingsRequired\":0,\"finale\":\"Level_06_Outside\"}}]}");
+            GameProgress.Current.Clear();
             yield return LoadMenu();
             MainMenu.ShowChapters(true);
             Assert.IsTrue(MainMenu.ChooseChapter("ch1"));

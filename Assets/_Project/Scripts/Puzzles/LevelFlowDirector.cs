@@ -5,12 +5,15 @@ using UnityEngine;
 namespace NullSpace.Puzzles
 {
     /// <summary>
-    /// Level-to-level flow inside a level scene (SYS-01; chapter-aware per Chapters_Design §3). For a level in
-    /// <see cref="LevelSequence"/>:
+    /// Level-to-level flow inside a level scene (SYS-01; chapter-aware per Chapters_Design §3, wings per
+    /// Chapters_V2_Design §3). For a level in <see cref="LevelSequence"/>:
     ///  - on start: saves it as the level Continue opens, and fades in when it was loaded from black; a chapter's
     ///    first level also starts a new chapter run (resets the chapter totals, logs <c>[Playtest] chapter_start</c>);
+    ///    a wing's first level starts a new wing run (<c>wing_start</c>);
     ///  - on completion (the PuzzleDirector has already faded to black): saves the result. The next level inside the
-    ///    chapter loads at once, as before. At a chapter end the flow stops: an ending goal hands the scene to the
+    ///    teaching or a wing loads at once, as before; completing the last teaching level or a wing's last level of a
+    ///    winged chapter stops at the wing select screen instead (<see cref="WingSelectPoint"/>), and a completed
+    ///    wing logs <c>wing_complete</c>. At a chapter end the flow stops: an ending goal hands the scene to the
     ///    <see cref="EndingDirector"/> (which marks the chapter complete when the show is over and returns to the
     ///    main menu); any other chapter end keeps the chapter-complete screen, whose buttons move on.
     /// Both chapter ends log <c>[Playtest] chapter_complete</c>. Prototype_01 and the sandboxes are not in the
@@ -32,18 +35,33 @@ namespace NullSpace.Puzzles
         /// <summary>The next level inside this level's chapter; null at a chapter end (or outside the sequence).</summary>
         public string NextLevelInChapter => level != null ? Chapters.NextLevelInChapter(level.LevelId) : null;
 
+        /// <summary>
+        /// The v2 flow target (Chapters_V2_Design §3): the next teaching level, the next wing level, the finale when
+        /// the chapter has no wings — or null, when completing this level hands over to the wing select screen
+        /// (teaching end / wing end of a winged chapter). Chapters without a structure keep the v1 in-chapter next.
+        /// </summary>
+        public string AdvanceTarget => level != null ? Chapters.NextLevel(level.LevelId) : null;
+
+        /// <summary>Completing this level shows the wing select screen (teaching end or wing end of a winged chapter).</summary>
+        public bool WingSelectPoint =>
+            level != null && level.InSequence && Chapters.NeedsWingSelect(level.LevelId);
+
         /// <summary>Completed and loading the next in-chapter level: no completion screen is shown.</summary>
         public bool Advancing { get; private set; }
 
         // Chapter totals: one run across the levels of a chapter, reset when a chapter starts (Chapters_Design §4
-        // shows them on the chapter-complete screen).
+        // shows them on the chapter-complete screen). Wing totals: one run across a wing's levels, reset when a
+        // wing's first level starts (Chapters_V2_Design §5 logs wing_start / wing_complete).
         static float s_ChapterSeconds;
         static int s_ChapterRotations;
         static int s_ChapterConnects;
+        static string s_WingId;
+        static float s_WingSeconds;
 
         public static float ChapterSeconds => s_ChapterSeconds;
         public static int ChapterRotations => s_ChapterRotations;
         public static int ChapterConnects => s_ChapterConnects;
+        public static float WingSeconds => s_WingSeconds;
 
         ChapterInfo m_Chapter;
 
@@ -62,6 +80,7 @@ namespace NullSpace.Puzzles
                 GameProgress.Current.MarkReached(level.LevelId);
                 m_Chapter = Chapters.Of(level.LevelId);
                 if (m_Chapter != null && Chapters.IndexInChapter(level.LevelId) == 0) BeginChapter();
+                if (m_Chapter != null) BeginWingIfNeeded();
             }
             if (ending != null) ending.Finished += OnEndingFinished;
         }
@@ -80,6 +99,17 @@ namespace NullSpace.Puzzles
             Debug.Log($"{PlaytestLog.Prefix} chapter_start level={level.LevelId} chapter={m_Chapter.Id}");
         }
 
+        // Chapters_V2_Design §5: entering a wing's first level starts a new wing run (and logs wing_start).
+        void BeginWingIfNeeded()
+        {
+            WingInfo wing = Chapters.WingOf(level.LevelId);
+            if (wing == null || wing.Levels.Count == 0 || wing.Levels[0] != level.LevelId) return;
+            if (s_WingId == wing.Id) return;
+            s_WingId = wing.Id;
+            s_WingSeconds = 0f;
+            Debug.Log($"{PlaytestLog.Prefix} wing_start level={level.LevelId} wing={wing.Id}");
+        }
+
         void OnStateChanged(PuzzleState state)
         {
             if (level == null || !level.InSequence) return;
@@ -89,17 +119,38 @@ namespace NullSpace.Puzzles
                 s_ChapterSeconds += puzzle.CompletionSeconds;
                 s_ChapterRotations += puzzle.Rotations;
                 s_ChapterConnects += puzzle.Connects;
+                // Wing totals: every completed wing level adds its time to the current wing run, which begins at the
+                // wing's first level (BeginWingIfNeeded) and survives a puzzle reset (Chapters_V2_Design §5).
+                WingInfo completedWing = m_Chapter != null ? Chapters.WingOf(level.LevelId) : null;
+                if (completedWing != null) s_WingSeconds += puzzle.CompletionSeconds;
                 bool chapterEnd = NextLevelInChapter == null;
-                Advancing = !chapterEnd && NextLevel != null;
+                // A wing-select point stops here: no auto-advance, the wing select screen takes over
+                // (Chapters_V2_Design §3). Everything else with a v2 next level advances as before.
+                Advancing = !chapterEnd && !WingSelectPoint && AdvanceTarget != null;
                 // An ending goal moves on to the EndingDirector right after this state; the chapter is marked
                 // complete when the show is over (OnEndingFinished), not here.
                 bool endingGoal = puzzle.Goals.Any(g => g != null && g.IsEnding);
                 if (chapterEnd && m_Chapter != null && !endingGoal) CompleteChapter();
+                CompleteWingIfNeeded();
             }
             else if (state == PuzzleState.Complete && Advancing)
             {
-                LevelFlow.LoadLevel(NextLevelInChapter, fadeIn: true);
+                LevelFlow.LoadLevel(AdvanceTarget, fadeIn: true);
             }
+        }
+
+        // Chapters_V2_Design §5: finishing a wing's last level logs wing_complete with the whole run's time
+        // (every wing level added its CompletionSeconds when completed; also when the wing is replayed).
+        void CompleteWingIfNeeded()
+        {
+            if (m_Chapter == null || !m_Chapter.HasStructure) return;
+            WingInfo wing = Chapters.WingOf(level.LevelId);
+            if (wing == null || wing.Levels.Count == 0 || wing.Levels[wing.Levels.Count - 1] != level.LevelId)
+                return;
+            if (!GameProgress.Current.IsWingCompleted(m_Chapter.Id, wing.Id)) return;
+            Debug.Log($"{PlaytestLog.Prefix} wing_complete level={level.LevelId} wing={wing.Id} " +
+                      $"time={s_WingSeconds:F2} levels={wing.Levels.Count}");
+            s_WingId = null;
         }
 
         void OnEndingFinished()
@@ -122,6 +173,8 @@ namespace NullSpace.Puzzles
             s_ChapterSeconds = 0f;
             s_ChapterRotations = 0;
             s_ChapterConnects = 0;
+            s_WingId = null;
+            s_WingSeconds = 0f;
         }
     }
 }

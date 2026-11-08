@@ -14,12 +14,25 @@ namespace NullSpace.Core
     {
         public ChapterInfo(string id, string titleKey, string subtitleKey, string style,
             IReadOnlyList<string> levels)
+            : this(id, titleKey, subtitleKey, style, levels, null, null, 0, null)
+        {
+        }
+
+        /// <summary>Structure-aware constructor (Chapters_V2_Design §1–2); a null <paramref name="finale"/> means no structure.</summary>
+        public ChapterInfo(string id, string titleKey, string subtitleKey, string style,
+            IReadOnlyList<string> levels,
+            IReadOnlyList<string> teaching, IReadOnlyList<WingInfo> wings, int wingsRequired, string finale)
         {
             Id = id;
             TitleKey = titleKey;
             SubtitleKey = subtitleKey;
             Style = style;
             Levels = levels ?? Array.Empty<string>();
+            HasStructure = !string.IsNullOrEmpty(finale);
+            Teaching = teaching ?? Array.Empty<string>();
+            Wings = wings ?? Array.Empty<WingInfo>();
+            WingsRequired = wingsRequired;
+            Finale = finale;
         }
 
         public string Id { get; }
@@ -29,18 +42,66 @@ namespace NullSpace.Core
         public string SubtitleKey { get; }
         /// <summary>Level style name (resolved by the editor's LevelStyleResolver; the runtime only carries it).</summary>
         public string Style { get; }
+        /// <summary>Every level of the chapter, flattened: teaching, then each wing in declaration order, then the finale.</summary>
         public IReadOnlyList<string> Levels { get; }
         /// <summary>False while the chapter lists no levels: not published, not enterable (contract §1).</summary>
         public bool IsPlayable => Levels.Count > 0;
+
+        // ---- chapter structure v2 (Chapters_V2_Design §1): teaching → parallel wings → finale ----
+        /// <summary>True when the chapter declares a <c>structure</c> block (teaching / wings / finale).</summary>
+        public bool HasStructure { get; }
+        /// <summary>The linear teaching levels; empty without structure.</summary>
+        public IReadOnlyList<string> Teaching { get; }
+        /// <summary>The parallel wings; empty without structure (or when none are declared yet).</summary>
+        public IReadOnlyList<WingInfo> Wings { get; }
+        /// <summary>How many wings must be completed to unlock the finale (0 = straight after teaching).</summary>
+        public int WingsRequired { get; }
+        /// <summary>The chapter's final level; null without structure.</summary>
+        public string Finale { get; }
+    }
+
+    /// <summary>The role a level plays inside its chapter (Chapters_V2_Design §2). Chapters without a structure
+    /// treat every level as <see cref="Teaching"/>; their last level is never a <see cref="Finale"/>.</summary>
+    public enum LevelRole
+    {
+        Teaching,
+        Wing,
+        Finale,
     }
 
     /// <summary>
-    /// Chapter table (Chapters_Design contract §1–2): <c>Resources/Chapters.json</c> at runtime, editable JSON in the
-    /// editor. <see cref="All"/> is the file order. Everything here is data-only: a missing or invalid file logs an
-    /// error and falls back to the shipped v0.2 six-level chapter, so a bad config can never keep the game from
-    /// starting (contract §2). Tests replace the data with <see cref="OverrideForTests"/>; <see cref="Parse"/> and
-    /// <see cref="ParseTable"/> are the pure entry points, throwing <see cref="FormatException"/> that names the
-    /// offending chapter and key.
+    /// One wing of a structured chapter (Chapters_V2_Design §1): a named, lettered sequence of challenge levels that
+    /// unlocks once the teaching is done. The letter drives the display number ("1-B2").
+    /// </summary>
+    public sealed class WingInfo
+    {
+        public WingInfo(string id, string letter, string titleKey, string subtitleKey, IReadOnlyList<string> levels)
+        {
+            Id = id;
+            Letter = letter;
+            TitleKey = titleKey;
+            SubtitleKey = subtitleKey;
+            Levels = levels ?? Array.Empty<string>();
+        }
+
+        public string Id { get; }
+        /// <summary>"A" / "B" / "C": unique inside the chapter, part of the wing levels' display number.</summary>
+        public string Letter { get; }
+        /// <summary>UiText key of the wing name.</summary>
+        public string TitleKey { get; }
+        /// <summary>UiText key of the wing subtitle.</summary>
+        public string SubtitleKey { get; }
+        /// <summary>The wing's levels in linear order.</summary>
+        public IReadOnlyList<string> Levels { get; }
+    }
+
+    /// <summary>
+    /// Chapter table (Chapters_Design contract §1–2, structure per Chapters_V2_Design §1–3):
+    /// <c>Resources/Chapters.json</c> at runtime, editable JSON in the editor. <see cref="All"/> is the file order.
+    /// Everything here is data-only: a missing or invalid file logs an error and falls back to the shipped v0.2
+    /// six-level chapter, so a bad config can never keep the game from starting (contract §2). Tests replace the
+    /// data with <see cref="OverrideForTests"/>; <see cref="Parse"/> and <see cref="ParseTable"/> are the pure entry
+    /// points, throwing <see cref="FormatException"/> that names the offending chapter and key.
     /// </summary>
     public static class Chapters
     {
@@ -56,6 +117,25 @@ namespace NullSpace.Core
         };
 
         [Serializable]
+        class WingDto
+        {
+            public string id;
+            public string letter;
+            public string titleKey;
+            public string subtitleKey;
+            public List<string> levels = new List<string>();
+        }
+
+        [Serializable]
+        class StructureDto
+        {
+            public List<string> teaching = new List<string>();
+            public List<WingDto> wings = new List<WingDto>();
+            public int wingsRequired;
+            public string finale;
+        }
+
+        [Serializable]
         class ChapterDto
         {
             public string id;
@@ -63,6 +143,7 @@ namespace NullSpace.Core
             public string subtitleKey;
             public string style;
             public List<string> levels = new List<string>();
+            public StructureDto structure;
         }
 
         [Serializable]
@@ -72,7 +153,13 @@ namespace NullSpace.Core
         }
 
         /// <summary>The known keys of a chapter object; anything else in the JSON is a FormatException.</summary>
-        static readonly string[] ChapterKeys = { "id", "titleKey", "subtitleKey", "style", "levels" };
+        static readonly string[] ChapterKeys = { "id", "titleKey", "subtitleKey", "style", "levels", "structure" };
+        /// <summary>The known keys of a chapter's structure object (Chapters_V2_Design §1).</summary>
+        static readonly string[] StructureKeys = { "teaching", "wings", "wingsRequired", "finale" };
+        /// <summary>The known keys of a wing object.</summary>
+        static readonly string[] WingKeys = { "id", "letter", "titleKey", "subtitleKey", "levels" };
+        /// <summary>The letters a wing may use; unique per chapter, they form the display number ("1-B2").</summary>
+        static readonly string[] WingLetters = { "A", "B", "C" };
 
         static IReadOnlyList<ChapterInfo> s_All;
         static Dictionary<string, ChapterInfo> s_ById = new Dictionary<string, ChapterInfo>();
@@ -121,6 +208,64 @@ namespace NullSpace.Core
             return chapter != null && i >= 0 && i + 1 < chapter.Levels.Count ? chapter.Levels[i + 1] : null;
         }
 
+        // ---- chapter structure v2 (Chapters_V2_Design §2–3) ----
+
+        /// <summary>
+        /// The role <paramref name="levelId"/> plays in its chapter. Chapters without a structure report
+        /// <see cref="LevelRole.Teaching"/> for every level; their last level is not a <see cref="LevelRole.Finale"/>.
+        /// </summary>
+        public static LevelRole RoleOf(string levelId)
+        {
+            ChapterInfo chapter = Of(levelId);
+            if (chapter == null || !chapter.HasStructure) return LevelRole.Teaching;
+            if (chapter.Finale == levelId) return LevelRole.Finale;
+            return WingOf(levelId) != null ? LevelRole.Wing : LevelRole.Teaching;
+        }
+
+        /// <summary>The wing owning <paramref name="levelId"/>; null when the level is in no wing (or no structure).</summary>
+        public static WingInfo WingOf(string levelId)
+        {
+            ChapterInfo chapter = Of(levelId);
+            if (chapter == null) return null;
+            foreach (WingInfo wing in chapter.Wings)
+                if (IndexIn(wing.Levels, levelId) >= 0) return wing;
+            return null;
+        }
+
+        /// <summary>
+        /// The v2 "next level" (Chapters_V2_Design §2): teaching runs linearly and hands the teaching end to the wing
+        /// select screen (null when wings exist, the finale when none do); wings run linearly and a wing end is null;
+        /// the finale is null. Chapters without a structure keep the v1 in-chapter next.
+        /// </summary>
+        public static string NextLevel(string levelId)
+        {
+            ChapterInfo chapter = Of(levelId);
+            if (chapter == null) return null;
+            if (!chapter.HasStructure) return NextLevelInChapter(levelId);
+            if (chapter.Finale == levelId) return null;
+            int teaching = IndexIn(chapter.Teaching, levelId);
+            if (teaching >= 0)
+                return teaching + 1 < chapter.Teaching.Count ? chapter.Teaching[teaching + 1]
+                    : chapter.Wings.Count > 0 ? null : chapter.Finale;
+            WingInfo wing = WingOf(levelId);
+            if (wing == null) return null;
+            int i = IndexIn(wing.Levels, levelId);
+            return i >= 0 && i + 1 < wing.Levels.Count ? wing.Levels[i + 1] : null;
+        }
+
+        /// <summary>
+        /// True when completing <paramref name="levelId"/> leads to the wing select screen: the chapter has wings and
+        /// the level is the last teaching level or the last level of a wing (Chapters_V2_Design §2).
+        /// </summary>
+        public static bool NeedsWingSelect(string levelId)
+        {
+            ChapterInfo chapter = Of(levelId);
+            if (chapter == null || !chapter.HasStructure || chapter.Wings.Count == 0) return false;
+            if (chapter.Teaching.Count > 0 && chapter.Teaching[chapter.Teaching.Count - 1] == levelId) return true;
+            WingInfo wing = WingOf(levelId);
+            return wing != null && wing.Levels.Count > 0 && wing.Levels[wing.Levels.Count - 1] == levelId;
+        }
+
         /// <summary>The next published chapter after <paramref name="chapter"/> in file order; null when none remains.</summary>
         public static ChapterInfo NextChapter(ChapterInfo chapter)
         {
@@ -134,7 +279,8 @@ namespace NullSpace.Core
 
         /// <summary>
         /// Pure structural validation and parse (no external data): unique non-empty ids, every level in exactly one
-        /// chapter, known keys only, non-empty title/subtitle/style. Throws <see cref="FormatException"/> naming the
+        /// chapter, known keys only (including the v2 <c>structure</c> block), non-empty title/subtitle/style, and the
+        /// full structure consistency rules of Chapters_V2_Design §1. Throws <see cref="FormatException"/> naming the
         /// chapter and key. The editor's fuller checks (level files exist, style names, bilingual copy keys) live in
         /// <see cref="ParseTable"/>.
         /// </summary>
@@ -143,8 +289,9 @@ namespace NullSpace.Core
         /// <summary>
         /// <see cref="Parse"/> plus, for every non-null argument, the external table checks: chapter levels must exist
         /// in <paramref name="knownLevelIds"/>, styles must be in <paramref name="knownStyleNames"/> and both copy
-        /// keys must be listed in <paramref name="knownCopyKeys"/> (bilingual non-emptiness is the caller's check).
-        /// Keyed by chapter id; <see cref="All"/> order is preserved by the internal ordered parse.
+        /// keys (chapter and wing title/subtitle) must be listed in <paramref name="knownCopyKeys"/> (bilingual
+        /// non-emptiness is the caller's check). Keyed by chapter id; <see cref="All"/> order is preserved by the
+        /// internal ordered parse.
         /// </summary>
         public static Dictionary<string, ChapterInfo> ParseTable(string json,
             IReadOnlyCollection<string> knownLevelIds,
@@ -206,19 +353,151 @@ namespace NullSpace.Core
                 {
                     if (string.IsNullOrWhiteSpace(levelId))
                         throw new FormatException($"Chapters: chapter '{dto.id}' lists an empty level id.");
-                    if (knownLevelIds != null && !Contains(knownLevelIds, levelId))
-                        throw new FormatException(
-                            $"Chapters: chapter '{dto.id}' level '{levelId}' has no Data/Levels/{levelId}.json.");
                     if (levelOwner.TryGetValue(levelId, out string owner))
                         throw new FormatException(
                             $"Chapters: level '{levelId}' is in both '{owner}' and '{dto.id}' (a level belongs to one chapter).");
                     levelOwner[levelId] = dto.id;
                 }
 
-                var info = new ChapterInfo(dto.id, dto.titleKey, dto.subtitleKey, dto.style, dto.levels.ToArray());
+                // Structure consistency (levels vs teaching/wings/finale) is checked before the on-disk level
+                // lookup, so a level missing from the structure is reported as the structure error it is
+                // (naming 'levels' and the level), not as a missing Data/Levels file.
+                StructureParts structure = ValidateStructure(dto, knownCopyKeys);
+                if (knownLevelIds != null)
+                    foreach (string levelId in dto.levels)
+                        if (!Contains(knownLevelIds, levelId))
+                            throw new FormatException(
+                                $"Chapters: chapter '{dto.id}' level '{levelId}' has no Data/Levels/{levelId}.json.");
+                var info = new ChapterInfo(dto.id, dto.titleKey, dto.subtitleKey, dto.style, dto.levels.ToArray(),
+                    structure.Teaching, structure.Wings, structure.WingsRequired, structure.Finale);
                 list.Add(info);
             }
             return list;
+        }
+
+        sealed class StructureParts
+        {
+            public string[] Teaching = Array.Empty<string>();
+            public WingInfo[] Wings = Array.Empty<WingInfo>();
+            public int WingsRequired;
+            public string Finale;
+        }
+
+        /// <summary>
+        /// The v2 structure rules (Chapters_V2_Design §1), every error naming the chapter and the wing id / key:
+        /// disjoint teaching / wings / finale covering exactly <c>levels</c>, unique non-empty wing ids and letters
+        /// ("A"/"B"/"C"), at least one level per wing, <c>wingsRequired</c> within 0..wings.Count, teaching required
+        /// when wings exist, and the finale inside <c>levels</c> but in no other part.
+        /// </summary>
+        static StructureParts ValidateStructure(ChapterDto dto, IReadOnlyCollection<string> knownCopyKeys)
+        {
+            var parts = new StructureParts();
+            StructureDto s = dto.structure;
+            if (s == null) return parts;
+
+            s.teaching ??= new List<string>();
+            s.wings ??= new List<WingDto>();
+            // JsonUtility instantiates an all-default StructureDto even for chapters without a "structure" key, so
+            // "no structure" arrives looking like an empty one; only a block that actually declares something counts.
+            if (s.teaching.Count == 0 && s.wings.Count == 0 && s.wingsRequired == 0 && string.IsNullOrEmpty(s.finale))
+                return parts;
+            parts.Finale = s.finale;
+            parts.WingsRequired = s.wingsRequired;
+
+            var structureLevels = new HashSet<string>();
+            // levelId -> owning place ("teaching" or a wing id), so a clash can name both places in the error.
+            var ownerByLevel = new Dictionary<string, string>();
+
+            foreach (string levelId in s.teaching)
+            {
+                if (string.IsNullOrWhiteSpace(levelId))
+                    throw new FormatException($"Chapters: chapter '{dto.id}' structure 'teaching' lists an empty level id.");
+                if (!structureLevels.Add(levelId))
+                    throw new FormatException(
+                        $"Chapters: chapter '{dto.id}' structure 'teaching' level '{levelId}' is listed twice.");
+                ownerByLevel[levelId] = "teaching";
+            }
+            foreach (string levelId in s.teaching)
+                if (!Contains(dto.levels, levelId))
+                    throw new FormatException(
+                        $"Chapters: chapter '{dto.id}' structure 'teaching' level '{levelId}' is not in the chapter's 'levels'.");
+
+            var wingIds = new HashSet<string>();
+            var letters = new HashSet<string>();
+            var wings = new List<WingInfo>();
+            foreach (WingDto wing in s.wings)
+            {
+                string at = string.IsNullOrWhiteSpace(wing.id) ? "a wing without an id" : $"wing '{wing.id}'";
+                if (string.IsNullOrWhiteSpace(wing.id))
+                    throw new FormatException($"Chapters: chapter '{dto.id}' has a wing with an empty 'id'.");
+                if (!wingIds.Add(wing.id))
+                    throw new FormatException($"Chapters: chapter '{dto.id}' wing '{wing.id}' is listed twice (ids must be unique).");
+                if (string.IsNullOrWhiteSpace(wing.letter))
+                    throw new FormatException($"Chapters: chapter '{dto.id}' {at} 'letter' is required (A, B or C).");
+                if (Array.IndexOf(WingLetters, wing.letter) < 0)
+                    throw new FormatException(
+                        $"Chapters: chapter '{dto.id}' {at} letter '{wing.letter}' is not one of {string.Join("/", WingLetters)}.");
+                if (!letters.Add(wing.letter))
+                    throw new FormatException($"Chapters: chapter '{dto.id}' {at} letter '{wing.letter}' is used twice (letters must be unique).");
+                if (string.IsNullOrWhiteSpace(wing.titleKey))
+                    throw new FormatException($"Chapters: chapter '{dto.id}' {at} 'titleKey' is required.");
+                if (string.IsNullOrWhiteSpace(wing.subtitleKey))
+                    throw new FormatException($"Chapters: chapter '{dto.id}' {at} 'subtitleKey' is required.");
+                if (knownCopyKeys != null && !Contains(knownCopyKeys, wing.titleKey))
+                    throw new FormatException($"Chapters: chapter '{dto.id}' {at} titleKey '{wing.titleKey}' is not in UiStrings.json.");
+                if (knownCopyKeys != null && !Contains(knownCopyKeys, wing.subtitleKey))
+                    throw new FormatException($"Chapters: chapter '{dto.id}' {at} subtitleKey '{wing.subtitleKey}' is not in UiStrings.json.");
+
+                wing.levels ??= new List<string>();
+                if (wing.levels.Count == 0)
+                    throw new FormatException($"Chapters: chapter '{dto.id}' {at} must list at least one level.");
+                foreach (string levelId in wing.levels)
+                {
+                    if (string.IsNullOrWhiteSpace(levelId))
+                        throw new FormatException($"Chapters: chapter '{dto.id}' {at} lists an empty level id.");
+                    if (ownerByLevel.TryGetValue(levelId, out string owner))
+                    {
+                        if (owner == wing.id)
+                            throw new FormatException(
+                                $"Chapters: chapter '{dto.id}' {at} level '{levelId}' is listed twice.");
+                        string where = owner == "teaching" ? "'teaching'" : $"wing '{owner}'";
+                        throw new FormatException(
+                            $"Chapters: chapter '{dto.id}' {at} level '{levelId}' is also in {where} (a level belongs to one place).");
+                    }
+                    ownerByLevel[levelId] = wing.id;
+                    structureLevels.Add(levelId);
+                    if (!Contains(dto.levels, levelId))
+                        throw new FormatException(
+                            $"Chapters: chapter '{dto.id}' {at} level '{levelId}' is not in the chapter's 'levels'.");
+                }
+                wings.Add(new WingInfo(wing.id, wing.letter, wing.titleKey, wing.subtitleKey, wing.levels.ToArray()));
+            }
+
+            if (s.wingsRequired < 0 || s.wingsRequired > s.wings.Count)
+                throw new FormatException(
+                    $"Chapters: chapter '{dto.id}' 'wingsRequired' is {s.wingsRequired} but must be between 0 and the number of wings ({s.wings.Count}).");
+            if (s.wings.Count > 0 && s.teaching.Count == 0)
+                throw new FormatException($"Chapters: chapter '{dto.id}' has wings, so structure 'teaching' needs at least one level.");
+            if (string.IsNullOrWhiteSpace(s.finale))
+                throw new FormatException($"Chapters: chapter '{dto.id}' structure 'finale' is required once 'structure' is used.");
+            if (!Contains(dto.levels, s.finale))
+                throw new FormatException($"Chapters: chapter '{dto.id}' structure finale '{s.finale}' is not in the chapter's 'levels'.");
+            if (s.teaching.Contains(s.finale))
+                throw new FormatException($"Chapters: chapter '{dto.id}' structure finale '{s.finale}' is also in 'teaching'.");
+            foreach (WingDto wing in s.wings)
+                if (wing.levels != null && wing.levels.Contains(s.finale))
+                    throw new FormatException($"Chapters: chapter '{dto.id}' structure finale '{s.finale}' is also in wing '{wing.id}'.");
+            if (!structureLevels.Add(s.finale))
+                throw new FormatException($"Chapters: chapter '{dto.id}' structure finale '{s.finale}' is listed twice.");
+
+            foreach (string levelId in dto.levels)
+                if (!structureLevels.Contains(levelId))
+                    throw new FormatException(
+                        $"Chapters: chapter '{dto.id}' level '{levelId}' is in 'levels' but not in the structure (teaching, wings or finale).");
+
+            parts.Teaching = s.teaching.ToArray();
+            parts.Wings = wings.ToArray();
+            return parts;
         }
 
         /// <summary>
@@ -287,21 +566,31 @@ namespace NullSpace.Core
             return false;
         }
 
+        static int IndexIn(IReadOnlyList<string> list, string value)
+        {
+            for (int i = 0; i < list.Count; i++)
+                if (list[i] == value) return i;
+            return -1;
+        }
+
         static string ChapterName(ChapterDto dto) =>
             string.IsNullOrWhiteSpace(dto.id) ? "a chapter without an id" : $"chapter '{dto.id}'";
 
         /// <summary>"chapter 'ch1'" when the i-th chapter object has a readable id, otherwise "chapter #n".</summary>
-        static string ChapterLabel(string json, int index)
-        {
-            var ids = System.Text.RegularExpressions.Regex.Matches(json, "\"id\"\\s*:\\s*\"([^\"]*)\"");
-            return index < ids.Count && ids[index].Groups[1].Value.Length > 0
-                ? $"chapter '{ids[index].Groups[1].Value}' (#{index + 1})"
+        static string ChapterLabel(IReadOnlyList<string> chapterIds, int index) =>
+            index < chapterIds.Count && chapterIds[index].Length > 0
+                ? $"chapter '{chapterIds[index]}' (#{index + 1})"
                 : $"chapter #{index + 1}";
-        }
+
+        /// <summary>"wing 'w_b'" when the w-th wing object has a readable id, otherwise "wing #n".</summary>
+        static string WingLabel(IReadOnlyList<string> wingIds, int index) =>
+            index < wingIds.Count && wingIds[index].Length > 0
+                ? $"wing '{wingIds[index]}'"
+                : $"wing #{index + 1}";
 
         // JsonUtility silently ignores unknown keys; the contract wants them reported. Chapters.json is a flat
-        // object inside a flat object, so a small string-aware walker is enough to collect every key and reject
-        // anything outside the schema.
+        // object with per-chapter objects and one nested structure (teaching/wings/finale), so a small string-aware
+        // walker collects every key and rejects anything outside the schema.
         static void RejectUnknownKeys(string json)
         {
             var keys = JsonObjectKeys.TopLevelKeys(json);
@@ -309,24 +598,55 @@ namespace NullSpace.Core
                 if (key != "chapters")
                     throw new FormatException($"Chapters: unknown key '{key}' in the root object.");
             for (int i = 0; i < keys.Chapters.Count; i++)
+            {
                 foreach (string key in keys.Chapters[i])
                     if (System.Array.IndexOf(ChapterKeys, key) < 0)
                         throw new FormatException(
-                            $"Chapters: {ChapterLabel(json, i)} has unknown key '{key}' (expected only: {string.Join(", ", ChapterKeys)}).");
+                            $"Chapters: {ChapterLabel(keys.ChapterIds, i)} has unknown key '{key}' (expected only: {string.Join(", ", ChapterKeys)}).");
+                if (keys.Structures.TryGetValue(i, out JsonObjectKeys.StructureKeys structure))
+                {
+                    foreach (string key in structure.Structure)
+                        if (System.Array.IndexOf(StructureKeys, key) < 0)
+                            throw new FormatException(
+                                $"Chapters: {ChapterLabel(keys.ChapterIds, i)} structure has unknown key '{key}' (expected only: {string.Join(", ", StructureKeys)}).");
+                    for (int w = 0; w < structure.Wings.Count; w++)
+                        foreach (string key in structure.Wings[w])
+                            if (System.Array.IndexOf(WingKeys, key) < 0)
+                                throw new FormatException(
+                                    $"Chapters: {ChapterLabel(keys.ChapterIds, i)} structure {WingLabel(structure.WingIds, w)} " +
+                                    $"has unknown key '{key}' (expected only: {string.Join(", ", WingKeys)}).");
+                }
+            }
         }
 
-        /// <summary>Minimal JSON walker: the root object's keys and one key list per array element of "chapters".</summary>
+        /// <summary>Minimal JSON walker: the root object's keys, one key list per chapter, and the keys of each
+        /// chapter's structure object and its wing objects.</summary>
         static class JsonObjectKeys
         {
             public struct Result
             {
                 public List<string> Top;
                 public List<List<string>> Chapters;
+                public List<string> ChapterIds;
+                public Dictionary<int, StructureKeys> Structures;
+            }
+
+            public class StructureKeys
+            {
+                public List<string> Structure = new List<string>();
+                public List<List<string>> Wings = new List<List<string>>();
+                public List<string> WingIds = new List<string>();
             }
 
             public static Result TopLevelKeys(string json)
             {
-                var result = new Result { Top = new List<string>(), Chapters = new List<List<string>>() };
+                var result = new Result
+                {
+                    Top = new List<string>(),
+                    Chapters = new List<List<string>>(),
+                    ChapterIds = new List<string>(),
+                    Structures = new Dictionary<int, StructureKeys>(),
+                };
                 int i = SkipWs(json, 0);
                 Expect(json, ref i, '{');
                 if (Peek(json, i) == '}') return result;
@@ -339,10 +659,14 @@ namespace NullSpace.Core
                     i = SkipWs(json, i);
                     if (key == "chapters" && Peek(json, i) == '[')
                     {
+                        int index = 0;
                         i++;
                         while (Peek(json, i) != ']')
                         {
-                            result.Chapters.Add(ReadObjectKeys(json, ref i));
+                            var capture = new StructureKeys();
+                            result.Chapters.Add(ReadObjectKeys(json, ref i, capture, ref result.Structures, index,
+                                result.ChapterIds, null));
+                            index++;
                             i = SkipWs(json, i);
                             if (Peek(json, i) == ',') i++;
                         }
@@ -360,7 +684,9 @@ namespace NullSpace.Core
                 return result;
             }
 
-            static List<string> ReadObjectKeys(string json, ref int i)
+            static List<string> ReadObjectKeys(string json, ref int i,
+                StructureKeys capture, ref Dictionary<int, StructureKeys> structures, int chapterIndex,
+                List<string> chapterIds, List<string> wingIds)
             {
                 var keys = new List<string>();
                 i = SkipWs(json, i);
@@ -368,11 +694,26 @@ namespace NullSpace.Core
                 if (Peek(json, i) == '}') return keys;
                 while (true)
                 {
-                    keys.Add(ReadString(json, ref i));
+                    string key = ReadString(json, ref i);
+                    keys.Add(key);
                     i = SkipWs(json, i);
                     Expect(json, ref i, ':');
                     i = SkipWs(json, i);
-                    i = SkipValue(json, i);
+                    if (key == "structure" && capture != null && Peek(json, i) == '{')
+                    {
+                        ReadStructureKeys(json, ref i, capture);
+                        structures[chapterIndex] = capture;
+                    }
+                    else if (key == "id" && Peek(json, i) == '"' && (chapterIds != null || wingIds != null))
+                    {
+                        string id = ReadString(json, ref i);
+                        if (chapterIds != null) chapterIds.Add(id);
+                        else wingIds.Add(id);
+                    }
+                    else
+                    {
+                        i = SkipValue(json, i);
+                    }
                     i = SkipWs(json, i);
                     if (Peek(json, i) == ',') { i++; continue; }
                     break;
@@ -380,6 +721,45 @@ namespace NullSpace.Core
                 Expect(json, ref i, '}');
                 return keys;
             }
+
+            static void ReadStructureKeys(string json, ref int i, StructureKeys capture)
+            {
+                Expect(json, ref i, '{');
+                if (Peek(json, i) == '}') { i++; return; }
+                while (true)
+                {
+                    string key = ReadString(json, ref i);
+                    capture.Structure.Add(key);
+                    i = SkipWs(json, i);
+                    Expect(json, ref i, ':');
+                    i = SkipWs(json, i);
+                    if (key == "wings" && Peek(json, i) == '[')
+                    {
+                        i++;
+                        while (Peek(json, i) != ']')
+                        {
+                            int before = capture.WingIds.Count;
+                            capture.Wings.Add(ReadObjectKeys(json, ref i, null, ref s_DummyStructures, -1, null,
+                                capture.WingIds));
+                            if (capture.WingIds.Count == before) capture.WingIds.Add("");
+                            i = SkipWs(json, i);
+                            if (Peek(json, i) == ',') i++;
+                        }
+                        Expect(json, ref i, ']');
+                    }
+                    else
+                    {
+                        i = SkipValue(json, i);
+                    }
+                    i = SkipWs(json, i);
+                    if (Peek(json, i) == ',') { i++; continue; }
+                    break;
+                }
+                Expect(json, ref i, '}');
+            }
+
+            // ReadObjectKeys with no capture target still wants a structures dictionary to (not) write into.
+            static Dictionary<int, StructureKeys> s_DummyStructures = new Dictionary<int, StructureKeys>();
 
             static int SkipValue(string json, int i)
             {
