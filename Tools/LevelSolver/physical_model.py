@@ -35,6 +35,8 @@ RADIUS = 0.35
 
 
 def v3(d):
+    if not isinstance(d, dict):
+        return np.asarray(d, float)
     return np.array([d.get('x', 0.0), d.get('y', 0.0), d.get('z', 0.0)], float)
 
 
@@ -47,6 +49,7 @@ UPVEC = {'North': (0, 0, 1), 'South': (0, 0, -1), 'East': (1, 0, 0), 'West': (-1
 
 class Door:
     def __init__(self, d, room):
+        self.raw = d
         self.sid = d['socketId']
         self.wall = d['wall']
         self.offset = d.get('offset', 0.0)
@@ -56,7 +59,7 @@ class Door:
         self.kind = d.get('kind', 'Fixed')
         self.w = d.get('width', 2.2)
         self.h = d.get('height', 2.2)
-        self.f = d.get('frameThickness', 0.15)
+        self.f = 0.0 if self.kind.lower() in ('fold', 'cut') else d.get('frameThickness', 0.15)
         self.room = room
         self.hatch = self.wall in ('Ceiling', 'Floor')
 
@@ -94,7 +97,7 @@ class Door:
         return mn_a, mx_a, mn_v, mx_v
 
     # --- DoorFrame (world) ---
-    def frame(self):
+    def frame(self, pose=None):
         r = self.room
         t = r.t
         n = np.array(NORMAL[self.wall], float)
@@ -109,30 +112,30 @@ class Door:
             vext = self.h if abs(u[1]) > 0.5 else self.w
             c = tangent * self.offset + n * nd + np.array([0, self.elevation + vext / 2, 0])
             up = u
+        from pose24 import ALL24
+        matrix = ALL24[r.pose if pose is None else pose]
+        up, n = matrix @ up, matrix @ n
         right = np.cross(up, n)
-        return dict(center=c + r.pos, normal=n, up=up, right=right, w=self.w, h=self.h, thickness=t)
+        return dict(center=r.world_point(c, pose), normal=n, up=up, right=right, w=self.w, h=self.h, thickness=t)
 
-    def door_class(self):
-        """DoorFrame.Class with gravity -Y (non-rotatable rooms)."""
-        if self.wall == 'Floor':
+    def door_class(self, pose=None):
+        """DoorFrame.Class from the current world frame and the cell gravity."""
+        fr = self.frame(pose)
+        facing = np.dot(fr['normal'], self.room.gravity)
+        if facing > 0.5:
             return 'FloorHatch'
-        if self.wall == 'Ceiling':
+        if facing < -0.5:
             return 'CeilingHatch'
-        fr = self.frame()
-        # lowest point of the opening = centre + gravity * vertical half extent; threshold above the floor (y = 0)
-        vhalf = abs(fr['up'][1]) * self.h / 2 + abs(fr['right'][1]) * self.w / 2
-        lowest = fr['center'][1] - vhalf - self.room.pos[1]
-        return 'LowWall' if lowest <= MAX_REACHABLE_THRESHOLD + 1e-6 else 'HighWall'
+        return 'LowWall' if self.threshold(pose) <= MAX_REACHABLE_THRESHOLD else 'HighWall'
 
-    def threshold(self):
-        if self.hatch:
-            return None
-        fr = self.frame()
-        vhalf = abs(fr['up'][1]) * self.h / 2 + abs(fr['right'][1]) * self.w / 2
-        return fr['center'][1] - vhalf - self.room.pos[1]
+    def threshold(self, pose=None):
+        fr = self.frame(pose)
+        g = self.room.gravity
+        vhalf = abs(np.dot(fr['up'], g)) * self.h / 2 + abs(np.dot(fr['right'], g)) * self.w / 2
+        return float(np.dot(fr['center'] + g * vhalf - self.room.floor_point(pose), -g))
 
-    def departable(self):
-        return self.door_class() in ('LowWall', 'FloorHatch')
+    def departable(self, pose=None):
+        return self.door_class(pose) in ('LowWall', 'FloorHatch')
 
 
 class Window:
@@ -168,9 +171,30 @@ class Room:
         self.size = v3(d['size'])
         self.t = d.get('wallThickness', 0.25)
         self.ceiling = d.get('ceiling', False)
+        from pose24 import initial
+        self.rotation = d.get('rotation') or {}
+        self.axes = tuple(a.upper() for a in self.rotation.get('allowedAxes', []))
+        self.pose = initial(self.rotation) if self.axes else 0
+        self.gravity = v3(d.get('gravity', [0, -1, 0]))
+        if not np.isfinite(self.gravity).all() or np.linalg.norm(self.gravity) == 0:
+            raise ValueError(f'{self.rid}: invalid cell gravity')
+        self.gravity = self.gravity / np.linalg.norm(self.gravity)
         self.doors = [Door(x, self) for x in d.get('doors', [])]
         self.windows = [Window(x) for x in d.get('windows', [])]
         self.raw = d
+
+    @property
+    def pivot(self):
+        return np.array([0, self.size[1] / 2, 0])
+
+    def world_point(self, local, pose=None):
+        from pose24 import ALL24
+        return self.pos + self.pivot + ALL24[self.pose if pose is None else pose] @ (np.asarray(local) - self.pivot)
+
+    def floor_point(self, pose=None):
+        from pose24 import ALL24
+        down = ALL24[self.pose if pose is None else pose].T @ self.gravity
+        return self.pos + self.pivot + self.gravity * (np.abs(down) @ self.size / 2)
 
     def outer_bounds(self):
         t = self.t
@@ -179,14 +203,16 @@ class Room:
         return lo, hi
 
     # ---- collision boxes, room-local then world: list of (kind, name, lo, hi); kind solid|glass|membrane
-    def boxes(self):
+    def boxes(self, pose=None):
         out = []
         t, s = self.t, self.size
 
         def add(kind, name, center, size, sid=None):
             c = np.asarray(center, float)
             z = np.abs(np.asarray(size, float))
-            out.append((kind, name, c - z / 2 + self.pos, c + z / 2 + self.pos, sid))
+            if np.any(z <= 0):
+                return
+            out.append((kind, name, c - z / 2, c + z / 2, sid))
 
         def axis_size(tangent, normal, a_t, height, a_n):
             return np.abs(tangent) * a_t + np.array([0, height, 0]) + np.abs(normal) * a_n
@@ -270,11 +296,35 @@ class Room:
                 cursor = cmax
                 i = j
             seg(cursor, length / 2, 0, h)
-        return out
+        # Greybox's frame CollisionSize is flush with the wall. Fold frames and
+        # aperture rims are visual only; Cut panels have the full wall thickness.
+        for door in self.doors:
+            if door.kind.lower() == 'cut':
+                for i, (kind, name, lo, hi, sid) in enumerate(out):
+                    if sid == door.sid:
+                        c = (lo + hi) / 2
+                        z = hi - lo + np.abs(NORMAL[door.wall]) * (t - MEMBRANE_T)
+                        out[i] = (kind, name, c - z / 2, c + z / 2, sid)
+        out.extend(self.fixture_boxes())
+        out = self._cut_apertures(out)
+        from pose24 import ALL24
+        matrix = ALL24[self.pose if pose is None else pose]
+        result = []
+        for kind, name, lo, hi, sid in out:
+            c = self.world_point((lo + hi) / 2, pose)
+            half = np.abs(matrix) @ ((hi - lo) / 2)
+            result.append((kind, name, c - half, c + half, sid))
+        return result
 
     def _door_frame(self, d, wc, tangent, normal, add, axis_size):
         f, t = d.f, self.t
-        depth = t + 0.1
+        depth = t
+        if d.kind.lower() in ('fold', 'cut') or f <= 0:
+            fr = d.frame(0)
+            c = fr['center'] - self.pos
+            z = np.abs(fr['right']) * d.w + np.abs(fr['up']) * d.h + np.abs(normal) * MEMBRANE_T
+            add('membrane', 'mem', c, z, d.sid)
+            return
         if d.upright_floor():
             jh = d.h + f
             hc = d.w / 2
@@ -309,6 +359,74 @@ class Room:
             add('solid', 'wframe', C(w.offset, w.elevation + w.h + f / 2), axis_size(tangent, normal, w.w, f, depth))
         add('glass', 'glass', C(w.offset, mid), axis_size(tangent, normal, w.w, w.h, GLASS_T))
 
+    def fixture_boxes(self):
+        """GreyboxRoomSolver.AddFixture/GetTrayGeometry; sensor paint has no collider."""
+        out = []
+        for f in self.raw.get('fixtures', []):
+            kind = f.get('type', 'Block').lower()
+            if kind == 'sensor':
+                continue
+            if kind == 'block':
+                c, size = v3(f['center']), v3(f['size'])
+                out.append(('solid', 'Fixture_' + f['id'], c - size / 2, c + size / 2, None))
+                continue
+            if kind != 'tray':
+                raise ValueError(f"Unknown fixture type {kind}")
+            side = f['face']
+            n = -np.array(NORMAL[side], float)
+            a = np.array(TANGENT.get(side, (1, 0, 0)), float)
+            b = np.array((0, 0, 1) if side in ('Floor', 'Ceiling') else (0, 1, 0), float)
+            raw = v3(f['center'])
+            c = self.pivot + np.array(NORMAL[side]) * self.size / 2
+            c += a * raw[0] + b * (raw[2] if side in ('Floor', 'Ceiling') else raw[1] - self.size[1] / 2)
+            inner, rim, depth = f.get('inner', 1.6), f.get('rim', .2), f.get('depth', .6)
+            for axis, across, length in ((b, a, inner + 2 * rim), (a, b, inner)):
+                size = np.abs(axis) * rim + np.abs(across) * length + np.abs(n) * depth
+                for sign in (-1, 1):
+                    center = c + n * depth / 2 + sign * axis * (inner + rim) / 2
+                    out.append(('solid', 'Fixture_' + f['id'], center - size / 2, center + size / 2, None))
+        return out
+
+    def aperture_center(self, aperture):
+        side = aperture['wall']
+        n = np.array(NORMAL[side], float)
+        a = np.array(TANGENT.get(side, (1, 0, 0)), float)
+        b = np.array((0, 0, 1) if side in ('Floor', 'Ceiling') else (0, 1, 0), float)
+        return (self.pivot + n * (self.size + self.t) / 2 + a * aperture.get('offset', 0)
+                + b * (aperture.get('offsetZ', 0) if side in ('Floor', 'Ceiling')
+                       else aperture.get('elevation', 0) - self.size[1] / 2))
+
+    def _cut_apertures(self, boxes):
+        for aperture in self.raw.get('apertures', []):
+            normal = np.abs(NORMAL[aperture['wall']])
+            center = self.aperture_center(aperture)
+            half = ((1 - normal) * aperture.get('size', 1.2) + normal * (self.t + .2)) / 2
+            h0, h1 = center - half, center + half
+            axes = [i for i in range(3) if not normal[i]]
+            a, b = axes
+            out = []
+            for kind, name, lo, hi, sid in boxes:
+                if name not in ('Floor', 'Ceiling') and not name.startswith(('Wall_', 'Aperture_')):
+                    out.append((kind, name, lo, hi, sid))
+                    continue
+                if np.any(hi < h0) or np.any(lo > h1):
+                    out.append((kind, name, lo, hi, sid))
+                    continue
+                x0, x1 = max(lo[a], h0[a]), min(hi[a], h1[a])
+                y0, y1 = max(lo[b], h0[b]), min(hi[b], h1[b])
+                if x1 - x0 < .001 or y1 - y0 < .001:
+                    out.append((kind, name, lo, hi, sid))
+                    continue
+                for l, r, bottom, top in ((lo[a], x0, lo[b], hi[b]), (x1, hi[a], lo[b], hi[b]),
+                                           (x0, x1, lo[b], y0), (x0, x1, y1, hi[b])):
+                    if r - l < .001 or top - bottom < .001:
+                        continue
+                    low, high = lo.copy(), hi.copy()
+                    low[a], high[a], low[b], high[b] = l, r, bottom, top
+                    out.append((kind, 'Aperture_' + name, low, high, sid))
+            boxes = out
+        return boxes
+
     def eye_points(self, guard):
         hx, hz = self.size[0] / 2 - RADIUS - 0.01, self.size[2] / 2 - RADIUS - 0.01
         step = 0.25 if guard else 0.5
@@ -336,7 +454,11 @@ class Room:
 
 class LevelModel:
     def __init__(self, path_or_dict):
-        d = json.load(open(path_or_dict)) if isinstance(path_or_dict, str) else path_or_dict
+        if isinstance(path_or_dict, (str, os.PathLike)):
+            with open(path_or_dict) as source:
+                d = json.load(source)
+        else:
+            d = path_or_dict
         self.d = d
         self.rooms = [Room(r) for r in d['rooms']]
         self.by_id = {r.rid: r for r in self.rooms}
