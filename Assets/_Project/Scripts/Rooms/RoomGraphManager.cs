@@ -50,6 +50,8 @@ namespace NullSpace.Rooms
             public Renderer Membrane;
             public GameObject MembraneCollider;
             public Renderer[] Frame;
+            public Renderer[] FoldPanel, FoldFrame;
+            public bool HeldClosed;
             public bool ForcedSolid;
             /// <summary>SYS-22: the recursive film was applied (re-checked every frame for self-loop links).</summary>
             public bool Recursive;
@@ -92,14 +94,24 @@ namespace NullSpace.Rooms
                 {
                     string membraneName = GreyboxRoomBuilder.MembranePrefix + door.socketId;
                     var frames = new List<Renderer>();
+                    var panels = new List<Renderer>();
+                    var foldFrames = new List<Renderer>();
                     foreach (Transform child in geometry)
+                    {
                         if (child.name.StartsWith($"DoorFrame_{door.socketId}_")) frames.Add(child.GetComponent<Renderer>());
+                        if (child.name == $"FoldPanel_{door.socketId}" || child.name.StartsWith($"FoldPanel_{door.socketId}_", StringComparison.Ordinal))
+                            panels.Add(child.GetComponent<Renderer>());
+                        if (child.name == $"FoldFrame_{door.socketId}" || child.name.StartsWith($"FoldFrame_{door.socketId}_", StringComparison.Ordinal))
+                            foldFrames.Add(child.GetComponent<Renderer>());
+                    }
                     m_Sockets[door.socketId] = new SocketView
                     {
                         Room = room,
                         Membrane = geometry.Find(membraneName)?.GetComponent<Renderer>(),
                         MembraneCollider = collision.Find(membraneName)?.gameObject,
                         Frame = frames.ToArray(),
+                        FoldPanel = panels.ToArray(),
+                        FoldFrame = foldFrames.ToArray(),
                     };
                     Transform membraneCollider = collision.Find(membraneName);
                     if (membraneCollider != null && membraneCollider.TryGetComponent(out Collider c))
@@ -114,6 +126,7 @@ namespace NullSpace.Rooms
             foreach (IPowerSource source in m_PowerSources)
                 source.ActiveChanged += OnPowerSourceChanged;
             Graph.PoweredChanged += OnPoweredChanged;
+            Graph.FoldsChanged += OnFoldsChanged;
             m_Indicators.AddRange(FindObjectsByType<PowerIndicator>(FindObjectsInactive.Include, FindObjectsSortMode.None));
             RecomputePowered();
             RefreshIndicators();
@@ -123,10 +136,53 @@ namespace NullSpace.Rooms
         {
             foreach (IPowerSource source in m_PowerSources)
                 if (!(source is UnityEngine.Object obj) || obj != null) source.ActiveChanged -= OnPowerSourceChanged;
-            if (Graph != null) Graph.PoweredChanged -= OnPoweredChanged;
+            if (Graph != null)
+            {
+                Graph.PoweredChanged -= OnPoweredChanged;
+                Graph.FoldsChanged -= OnFoldsChanged;
+            }
         }
 
         void OnPowerSourceChanged(IPowerSource source, bool active) => RecomputePowered();
+
+        void OnFoldsChanged(FoldResult result)
+        {
+            m_Touched.Clear();
+            m_Touched.Add(result.Added.SourceSocketId);
+            m_Touched.Add(result.Added.TargetSocketId);
+            foreach (DoorConnection edge in result.Unfolded)
+            {
+                m_Touched.Add(edge.SourceSocketId);
+                m_Touched.Add(edge.TargetSocketId);
+            }
+            foreach (string id in m_Touched)
+                if (m_Sockets.TryGetValue(id, out SocketView view)) view.ForcedSolid = false;
+            if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
+            if (traversal != null) traversal.Rearm(m_Touched);
+            RefreshMembranes(); // old doors close synchronously, before the next motor step
+        }
+
+        public Renderer[] FoldRenderers(string socketId)
+        {
+            if (socketId == null || !m_Sockets.TryGetValue(socketId, out SocketView view)) return Array.Empty<Renderer>();
+            var renderers = new List<Renderer>(view.FoldPanel);
+            renderers.AddRange(view.FoldFrame);
+            return renderers.ToArray();
+        }
+
+        public void SetHeldClosed(string socketId, bool held)
+        {
+            if (socketId == null || !m_Sockets.TryGetValue(socketId, out SocketView view) || view.HeldClosed == held) return;
+            view.HeldClosed = held;
+            RefreshMembranes();
+        }
+
+        public bool IsHeldClosed(string socketId) => socketId != null
+            && m_Sockets.TryGetValue(socketId, out SocketView view) && view.HeldClosed;
+
+        /// <summary>The graph is committed before FOLD's animation ends; neither body class may traverse a held end.</summary>
+        public bool IsTraversable(string socketId) => Graph.IsTraversable(socketId) && !IsHeldClosed(socketId)
+            && !IsHeldClosed(Graph.PartnerOf(socketId));
 
         void OnPoweredChanged(string socketId, bool powered)
         {
@@ -259,7 +315,7 @@ namespace NullSpace.Rooms
         /// </summary>
         public bool IsRecursiveMembrane(string socketId)
         {
-            if (!m_Sockets.ContainsKey(socketId) || Graph.IsSealed(socketId) || !Graph.IsTraversable(socketId)) return false;
+            if (!m_Sockets.ContainsKey(socketId) || Graph.IsSealed(socketId) || !IsTraversable(socketId)) return false;
             return IsSeamlessLink(socketId, Graph.PartnerOf(socketId));
         }
 
@@ -280,7 +336,11 @@ namespace NullSpace.Rooms
         public void RestoreSnapshot(RoomGraph.Snapshot snapshot)
         {
             Graph.Restore(snapshot);
-            foreach (SocketView view in m_Sockets.Values) view.ForcedSolid = false;
+            foreach (SocketView view in m_Sockets.Values)
+            {
+                view.ForcedSolid = false;
+                view.HeldClosed = false;
+            }
             RefreshMembranes();
             RefreshIndicators();
             PlayerRoom = player != null ? FindRoomContaining(player.transform.position) : null;
@@ -307,15 +367,22 @@ namespace NullSpace.Rooms
         {
             // SYS-14/15: passable only when connected and both ends powered. A connected but unpowered socket stays a
             // solid dark film; force-solid (the floor hatch you just climbed out of) keeps the open look, just solid.
-            bool traversable = !Graph.IsSealed(socketId) && Graph.IsTraversable(socketId);
+            bool sealedPanel = Graph.IsSealed(socketId) || IsHeldClosed(socketId);
+            bool traversable = !sealedPanel && IsTraversable(socketId);
             // Ch2 §3: an ObjectOnly end makes the film solid to the player (objects ignore it, see ObjectTraversal).
             bool open = traversable && !view.ForcedSolid && PlayerPassBlock(socketId) == PassBlock.None;
             view.Recursive = traversable && IsRecursiveMembrane(socketId);
-            Material material = Graph.IsSealed(socketId) ? membraneSealed
+            Material material = sealedPanel ? membraneSealed
                 : view.Recursive && membraneRecursive != null ? membraneRecursive
                 : traversable ? membraneOpen
                 : membraneOffline != null ? membraneOffline : membraneSealed;
-            if (view.Membrane != null) view.Membrane.sharedMaterial = material;
+            if (view.Membrane != null)
+            {
+                view.Membrane.sharedMaterial = material;
+                if (Graph.Socket(socketId).Kind == SocketKind.Fold) view.Membrane.enabled = !sealedPanel;
+            }
+            foreach (Renderer r in view.FoldPanel) if (r != null) r.enabled = sealedPanel;
+            foreach (Renderer r in view.FoldFrame) if (r != null) r.enabled = !sealedPanel;
             if (view.MembraneCollider != null) view.MembraneCollider.SetActive(!open);
         }
 

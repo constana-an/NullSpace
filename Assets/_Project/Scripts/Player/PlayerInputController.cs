@@ -37,6 +37,7 @@ namespace NullSpace.Player
         [Tooltip("Scene object; found at Start when left empty (the prefab cannot reference it).")]
         [SerializeField] RoomRotationController rotation;
         [SerializeField] ConnectController connect;
+        FoldController fold;
         [SerializeField] DoorTraversalController traversal;
         [SerializeField] PuzzleDirector puzzle;
 
@@ -48,6 +49,7 @@ namespace NullSpace.Player
         public PlayerRespawn Respawn { get => respawn; set => respawn = value; }
         public RoomRotationController Rotation { get => rotation; set => rotation = value; }
         public ConnectController Connect { get => connect; set => connect = value; }
+        public FoldController Fold { get => fold; set => fold = value; }
         public DoorTraversalController Traversal { get => traversal; set => traversal = value; }
         public PuzzleDirector Puzzle { get => puzzle; set => puzzle = value; }
 
@@ -117,7 +119,7 @@ namespace NullSpace.Player
         InputActionAsset m_Runtime;
         InputAction m_Move, m_Look, m_Jump, m_Interact, m_Confirm, m_Pause, m_CycleGravity, m_Respawn;
         InputAction m_RotateMode, m_RotateExecute, m_RotateCycle, m_Cancel, m_CycleComfort, m_Scan, m_ConnectMode, m_ResetPuzzle;
-        InputAction m_DebugOverlay;
+        InputAction m_DebugOverlay, m_FoldMode;
         float m_LastCycleTime = float.NegativeInfinity;
         float m_LastStrafe;
 
@@ -145,6 +147,7 @@ namespace NullSpace.Player
             m_CycleComfort = player.FindAction("CycleComfort", true);
             m_Scan = player.FindAction("Scan", true);
             m_ConnectMode = player.FindAction("ConnectMode", true);
+            m_FoldMode = player.FindAction("FoldMode", true);
             m_ResetPuzzle = player.FindAction("ResetPuzzle", true);
 
             InputActionMap debug = m_Runtime.FindActionMap("Debug");
@@ -210,6 +213,7 @@ namespace NullSpace.Player
         {
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
+            if (fold == null) fold = FindAnyObjectByType<FoldController>();
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
             if (puzzle != null) puzzle.StateChanged += OnPuzzleStateChanged;
@@ -295,12 +299,15 @@ namespace NullSpace.Player
 
             RotateMode mode = rotation != null ? rotation.Mode : RotateMode.Idle;
             ConnectMode connectMode = connect != null ? connect.Mode : ConnectMode.Idle;
+            FoldMode foldMode = fold != null ? fold.Mode : FoldMode.Idle;
+            bool selectingFold = foldMode == FoldMode.SelectSource || foldMode == FoldMode.SelectTarget;
+            bool folding = foldMode == FoldMode.Folding;
             bool transitioning = traversal != null && traversal.IsTransitioning;
             bool previewing = mode == RotateMode.Preview;
             bool connecting = connectMode != ConnectMode.Idle;
             bool backPressed = m_Pause.WasPressedThisFrame() || m_Cancel.WasPressedThisFrame();
 
-            if (UpdateMeta(previewing || connecting || mode == RotateMode.Rotating || transitioning))
+            if (UpdateMeta(previewing || connecting || selectingFold || folding || mode == RotateMode.Rotating || transitioning))
             {
                 Suspend(GamePause.IsPaused ? "paused" : puzzle != null && puzzle.BlocksInput ? "puzzle_" + puzzle.State : "paused");
                 return;
@@ -318,16 +325,28 @@ namespace NullSpace.Player
                 else connect.Back();
                 connecting = connect.Mode != ConnectMode.Idle;
             }
+            else if (selectingFold && !transitioning && mode == RotateMode.Idle
+                     && (backPressed || m_FoldMode.WasPressedThisFrame()))
+            {
+                if (m_FoldMode.WasPressedThisFrame()) fold.Exit();
+                else fold.Back();
+                selectingFold = fold.Mode == FoldMode.SelectSource || fold.Mode == FoldMode.SelectTarget;
+            }
             else if (!LookCaptured && m_Confirm.WasPressedThisFrame()) SetLookCaptured(true);
 
             TrackScheme(m_Move);
             TrackScheme(m_Look);
             TrackScheme(m_Jump);
             TrackScheme(m_Interact);
+            TrackScheme(m_FoldMode);
+            TrackScheme(m_ConnectMode);
+            TrackScheme(m_RotateExecute);
+            TrackScheme(m_RotateCycle);
 
             Vector2 move = raw;
-            bool idle = mode == RotateMode.Idle && connectMode == ConnectMode.Idle && !transitioning;
-            if (idle)
+            bool canMove = mode == RotateMode.Idle && connectMode == ConnectMode.Idle && !selectingFold && !transitioning;
+            bool idle = canMove && !folding;
+            if (canMove)
             {
                 motor.MoveInput = move;
                 NoteReading();
@@ -336,7 +355,9 @@ namespace NullSpace.Player
             else
             {
                 // Modes read the strafe keys themselves (direction / target cycling); the body stays put.
-                ClearMotor(transitioning ? "transitioning" : mode != RotateMode.Idle ? "rotate_" + mode : "connect_" + connectMode);
+                if (selectingFold && !transitioning && mode == RotateMode.Idle)
+                    Suspend("fold_" + foldMode, resetCycle: false);
+                else ClearMotor(transitioning ? "transitioning" : mode != RotateMode.Idle ? "rotate_" + mode : "connect_" + connectMode);
             }
             if (LookCaptured)
             {
@@ -359,20 +380,34 @@ namespace NullSpace.Player
             UpdateDriftWatch();
             if (idle && m_Interact.WasPressedThisFrame()) interaction.TryInteract();
 
-            if (m_Scan.WasPressedThisFrame())
+            if (!folding && m_Scan.WasPressedThisFrame())
             {
                 if (Allowed(PlayerVerb.Scan)) ScanToggled?.Invoke();
                 else RaiseLocked(PlayerVerb.Scan);
             }
 
             bool rotatePressed = idle && m_RotateMode.WasPressedThisFrame();
-            bool connectPressed = idle && m_ConnectMode.WasPressedThisFrame();
+            bool connectPressed = (idle || selectingFold) && !transitioning && mode == RotateMode.Idle
+                && m_ConnectMode.WasPressedThisFrame();
+            bool foldPressed = foldMode == FoldMode.Idle && (idle || connecting) && !folding && !transitioning && mode == RotateMode.Idle
+                && m_FoldMode.WasPressedThisFrame();
             if (rotatePressed && !Allowed(PlayerVerb.Rotate)) RaiseLocked(PlayerVerb.Rotate);
             else if (rotatePressed && rotation != null) rotation.ToggleMode();
             else if (connectPressed && !Allowed(PlayerVerb.Connect)) RaiseLocked(PlayerVerb.Connect);
-            else if (connectPressed && connect != null) connect.Enter();
+            else if (connectPressed && connect != null)
+            {
+                if (fold != null) fold.Exit();
+                connect.Enter();
+            }
+            else if (foldPressed && !Allowed(PlayerVerb.Fold)) RaiseLocked(PlayerVerb.Fold);
+            else if (foldPressed && fold != null)
+            {
+                if (connect != null) connect.Exit();
+                if (fold.Enter()) Suspend("fold_" + fold.Mode);
+            }
             else if (previewing) UpdateRotatePreview(move.x);
-            else if (connecting && connectMode == connect.Mode) UpdateConnect(move.x);
+            else if (!transitioning && connecting && connectMode == connect.Mode) UpdateConnect(move.x);
+            else if (!transitioning && selectingFold && foldMode == fold.Mode) UpdateFold(move.x);
             m_LastStrafe = move.x;
 
             if (m_CycleComfort.WasPressedThisFrame())
@@ -390,9 +425,10 @@ namespace NullSpace.Player
         }
 
         /// <summary>Input is not being read this frame: no move, no jump, no strafe edge; logged once per reason.</summary>
-        void Suspend(string reason)
+        void Suspend(string reason, bool resetCycle = true)
         {
-            m_LastStrafe = 0f;
+            // Selection still reads strafe edges, so it keeps that edge while clearing movement and jump.
+            if (resetCycle) m_LastStrafe = 0f;
             ClearMotor(reason);
         }
 
@@ -488,6 +524,15 @@ namespace NullSpace.Player
 
         static void Log(string message) =>
             Debug.Log($"[Playtest] input {message} t={Time.unscaledTime:0.000}");
+
+        void UpdateFold(float strafe)
+        {
+            int step = ReadCycleStep(strafe);
+            if (step != 0) fold.Cycle(step);
+            bool confirm = m_RotateExecute.WasPressedThisFrame() || m_Interact.WasPressedThisFrame()
+                || (LookCaptured && m_Confirm.WasPressedThisFrame());
+            if (confirm) fold.Confirm();
+        }
 
         void UpdateConnect(float strafe)
         {

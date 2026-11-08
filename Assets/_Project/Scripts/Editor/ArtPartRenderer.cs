@@ -137,7 +137,9 @@ namespace NullSpace.EditorTools
                     mats = new[] { m_Mats.PlatePad, m_Mats.FrameNavy };
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(box), box.Part, "No art for this part type.");
+                    b.Box(Vector3.zero, box.Size);
+                    mats = new[] { m_Mats.Wall };
+                    break;
             }
 
             go.AddComponent<MeshFilter>().sharedMesh = b.Bake(fallback ? box.Name + FallbackMeshSuffix : box.Name);

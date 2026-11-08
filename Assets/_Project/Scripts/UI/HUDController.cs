@@ -31,6 +31,8 @@ namespace NullSpace.UI
         [SerializeField] PlayerInputController input;
         [SerializeField] RoomRotationController rotation;
         [SerializeField] ConnectController connect;
+        FoldController m_Fold;
+        RoomGraphManager m_Graph;
         [SerializeField] DoorTraversalController traversal;
         [SerializeField] PuzzleDirector puzzle;
         [SerializeField] SocketGazeDiscovery discovery;
@@ -86,6 +88,11 @@ namespace NullSpace.UI
             ComfortSettings.RotationComfortChanged -= OnComfortChanged;
             UiText.LanguageChanged -= OnLanguageChanged;
             if (rotation != null) rotation.Rejected -= OnRejected;
+            if (m_Fold != null)
+            {
+                m_Fold.Rejected -= OnFoldRejected;
+                m_Fold.Folded -= OnFolded;
+            }
             if (connect != null)
             {
                 connect.Rejected -= OnConnectRejected;
@@ -112,6 +119,14 @@ namespace NullSpace.UI
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
             if (rotation != null) rotation.Rejected += OnRejected;
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
+            m_Graph = FindAnyObjectByType<RoomGraphManager>();
+            m_Fold = FindAnyObjectByType<FoldController>();
+            if (m_Fold != null)
+            {
+                m_Fold.Rejected += OnFoldRejected;
+                m_Fold.Folded += OnFolded;
+                m_Fold.ModeChanged += OnFoldModeChanged;
+            }
             if (connect != null)
             {
                 connect.Rejected += OnConnectRejected;
@@ -144,6 +159,7 @@ namespace NullSpace.UI
         {
             if (rotation != null) rotation.ModeChanged -= OnRotateModeChanged;
             if (connect != null) connect.ModeChanged -= OnConnectModeChanged;
+            if (m_Fold != null) m_Fold.ModeChanged -= OnFoldModeChanged;
         }
 
         void Update()
@@ -153,7 +169,7 @@ namespace NullSpace.UI
             if (m_Prompt != null)
             {
                 bool connecting = connect != null && connect.Mode != ConnectMode.Idle;
-                var target = interaction != null && mode == RotateMode.Idle && !connecting ? interaction.CurrentTarget : null;
+                var target = interaction != null && mode == RotateMode.Idle && !connecting && (m_Fold == null || m_Fold.Mode == FoldMode.Idle) ? interaction.CurrentTarget : null;
                 bool visible = target != null;
                 m_Prompt.EnableInClassList(VisibleClass, visible);
                 if (visible) m_Prompt.text = UiText.Get("prompt.interact", Key("Interact"), target.Verb);
@@ -163,7 +179,8 @@ namespace NullSpace.UI
             {
                 bool previewing = mode == RotateMode.Preview;
                 ConnectMode connectMode = connect != null ? connect.Mode : ConnectMode.Idle;
-                m_Hint.EnableInClassList(HintVisibleClass, previewing || connectMode != ConnectMode.Idle);
+                FoldMode foldMode = m_Fold != null ? m_Fold.Mode : FoldMode.Idle;
+                m_Hint.EnableInClassList(HintVisibleClass, previewing || connectMode != ConnectMode.Idle || foldMode != FoldMode.Idle);
                 if (connectMode == ConnectMode.SelectSource)
                 {
                     string aimed = connect.AimedSocket != null ? RoomGraphManager.ShortName(connect.AimedSocket) : "--";
@@ -174,6 +191,17 @@ namespace NullSpace.UI
                     m_Hint.text = UiText.Get("connect.chooseTarget", RoomGraphManager.ShortName(connect.Source),
                         RoomGraphManager.ShortName(connect.Target), Key("RotateCycle"), Key("RotateExecute"), Key("Cancel"));
                 }
+                else if (foldMode == FoldMode.SelectSource)
+                {
+                    m_Hint.text = UiText.Get("fold.aimSource", RoomGraphManager.ShortName(m_Fold.AimedPanel) ?? "--",
+                        Key("RotateExecute"), Key("Cancel"));
+                }
+                else if (foldMode == FoldMode.SelectTarget)
+                {
+                    m_Hint.text = UiText.Get("fold.chooseTarget", RoomGraphManager.ShortName(m_Fold.Source),
+                        RoomGraphManager.ShortName(m_Fold.Target), Key("RotateCycle"), Key("RotateExecute"), Key("Cancel"));
+                }
+                else if (foldMode == FoldMode.Folding) m_Hint.text = UiText.Get("fold.folding");
                 else if (previewing)
                 {
                     string strafe = input != null ? input.StrafeLabel : "";
@@ -206,10 +234,13 @@ namespace NullSpace.UI
             }
             if (rotation != null && !m_Fired.Contains(HintTrigger.EnterRotatableRoom) && rotation.FindPlayerRoom() != null)
                 Fire(HintTrigger.EnterRotatableRoom);
+            if (!m_Fired.Contains(HintTrigger.FoldPanelSpotted) && m_Graph != null && m_Graph.PlayerRoom != null
+                && m_Graph.PlayerRoom.Doors.Any(d => m_Graph.Graph.Socket(d.socketId).Kind == SocketKind.Fold))
+                Fire(HintTrigger.FoldPanelSpotted);
             if (m_ActiveHint.HasValue && Time.time >= m_ActiveUntil) m_ActiveHint = null;
 
             bool busy = mode != RotateMode.Idle || (connect != null && connect.Mode != ConnectMode.Idle)
-                        || (puzzle != null && puzzle.BlocksInput);
+                        || (m_Fold != null && m_Fold.Mode != FoldMode.Idle) || (puzzle != null && puzzle.BlocksInput);
             string text = "";
             if (!busy && m_ActiveHint.HasValue)
                 text = HintText(m_ActiveHint.Value, m_ActiveKey);
@@ -231,6 +262,7 @@ namespace NullSpace.UI
                 case HintVerb.Scan: return UiText.Get(key, Key("Scan"));
                 case HintVerb.Rotate: return UiText.Get(key, Key("RotateMode"));
                 case HintVerb.Connect: return UiText.Get(key, Key("ConnectMode"));
+                case HintVerb.Fold: return UiText.Get(key, Key("FoldMode"));
                 default: return "";
             }
         }
@@ -246,7 +278,7 @@ namespace NullSpace.UI
                 m_ActiveHint = hint.Verb;
                 m_ActiveKey = hint.Verb == HintVerb.Scan && trigger == HintTrigger.DoorSpotted ? "hint.scanSpotted"
                     : hint.Verb == HintVerb.Scan ? "hint.scan"
-                    : hint.Verb == HintVerb.Rotate ? "hint.rotate" : "hint.connect";
+                    : hint.Verb == HintVerb.Rotate ? "hint.rotate" : hint.Verb == HintVerb.Fold ? "hint.fold" : "hint.connect";
                 m_ActiveUntil = Time.time + (hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
                 // A "door spotted" hint belongs to the window it was spotted from.
                 m_ActiveClearsOnTraversal = trigger == HintTrigger.DoorSpotted;
@@ -254,7 +286,8 @@ namespace NullSpace.UI
         }
 
         static PlayerVerb VerbOf(HintVerb verb) =>
-            verb == HintVerb.Rotate ? PlayerVerb.Rotate : verb == HintVerb.Connect ? PlayerVerb.Connect : PlayerVerb.Scan;
+            verb == HintVerb.Rotate ? PlayerVerb.Rotate : verb == HintVerb.Connect ? PlayerVerb.Connect
+                : verb == HintVerb.Fold ? PlayerVerb.Fold : PlayerVerb.Scan;
 
         void ClearHint(HintVerb verb)
         {
@@ -270,6 +303,7 @@ namespace NullSpace.UI
             RoomGraphManager graph = connect != null ? connect.Graph : FindAnyObjectByType<RoomGraphManager>();
             DoorSocketInfo info = graph != null ? graph.Graph.Socket(socketId) : null;
             if (info != null && info.IsReconfigurable) Fire(HintTrigger.RedDoorSpotted);
+            if (info != null && info.Kind == SocketKind.Fold) Fire(HintTrigger.FoldPanelSpotted);
         }
 
         void OnScan() => ClearHint(HintVerb.Scan);
@@ -289,6 +323,16 @@ namespace NullSpace.UI
         {
             if (mode != ConnectMode.Idle) ClearHint(HintVerb.Connect);
         }
+
+        void OnFoldModeChanged(FoldMode mode)
+        {
+            if (mode != FoldMode.Idle) ClearHint(HintVerb.Fold);
+        }
+
+        void OnFoldRejected(FoldRejection reason) => ShowToast(info: false, () => UiText.Get(FoldController.RejectionKey(reason)));
+
+        void OnFolded(FoldResult result) => ShowToast(info: true, () => UiText.Get("toast.folded",
+            RoomGraphManager.ShortName(result.Added.SourceSocketId), RoomGraphManager.ShortName(result.Added.TargetSocketId)));
 
         void OnVerbLocked(PlayerVerb verb)
         {

@@ -36,7 +36,8 @@ namespace NullSpace.Rooms
             visual.transform.localScale = box.Size;
             visual.AddComponent<MeshFilter>().sharedMesh = box.Part == GreyboxPart.AxisDisc ? GetCylinderMesh() : GetCubeMesh();
             var renderer = visual.AddComponent<MeshRenderer>();
-            Material mat = openMembrane ? m_Materials.MembraneOpen : m_Materials.For(box.Part);
+            Material mat = box.Part == GreyboxPart.FoldPanel && box.Name.Contains("_Crease_")
+                ? m_Materials.FoldCrease : openMembrane ? m_Materials.MembraneOpen : m_Materials.For(box.Part);
             if (mat != null) renderer.sharedMaterial = mat;
             if (box.Part == GreyboxPart.Glass) renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return visual;

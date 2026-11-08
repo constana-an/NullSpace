@@ -25,7 +25,6 @@ namespace NullSpace.Rooms
     [DefaultExecutionOrder(-40)]
     public class ConnectController : MonoBehaviour
     {
-        const float AimMargin = 0.3f;
         /// <summary>Covers the half wall between the interior and a door's trigger plane.</summary>
         const float EyeRoomMargin = 0.3f;
         const float FlashHz = 3f;
@@ -214,28 +213,8 @@ namespace NullSpace.Rooms
         public string FindAimedSocket()
         {
             if (playerCamera == null) return null;
-            RoomShell room = CurrentRoom;
-            if (room == null) return null;
-            Vector3 origin = playerCamera.transform.position, dir = playerCamera.transform.forward;
-
-            string best = null;
-            float bestDistance = aimRange;
-            foreach (DoorOpening door in room.Doors)
-            {
-                DoorFrame frame = room.GetDoorFrame(door.socketId);
-                float denom = Vector3.Dot(dir, frame.Normal);
-                if (Mathf.Abs(denom) < 1e-3f) continue;
-                float t = Vector3.Dot(frame.Center - origin, frame.Normal) / denom;
-                if (t <= 0f || t >= bestDistance) continue;
-                Vector3 local = origin + dir * t - frame.Center;
-                if (Mathf.Abs(Vector3.Dot(local, frame.Right)) > frame.Width * 0.5f + AimMargin
-                    || Mathf.Abs(Vector3.Dot(local, frame.Up)) > frame.Height * 0.5f + AimMargin) continue;
-                // Something in between (a fixture) hides the door. The door's own wall starts about half a wall early.
-                if (Physics.Raycast(origin, dir, t - frame.Thickness - 0.05f, ~0, QueryTriggerInteraction.Ignore)) continue;
-                best = door.socketId;
-                bestDistance = t;
-            }
-            return best;
+            return SocketAim.FindAimed(playerCamera != null ? playerCamera.GetComponent<Camera>() : null,
+                CurrentRoom, _ => true, aimRange);
         }
 
         // The aimed / chosen doors' frames blink Signal Red ↔ Navy: no static palette colour stands out here (Ivory is the

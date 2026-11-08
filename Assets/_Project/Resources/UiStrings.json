@@ -134,6 +134,24 @@
     { "key": "connect.chooseTarget", "en": "CONNECT  {0} -> {1}   [{2}] choose   [{3}] link   [{4}] back", "zh": "连接  {0} -> {1}   [{2}] 切换   [{3}] 连接   [{4}] 返回" },
     { "key": "rotate.hint", "en": "ROTATE {0}   [{1}] switch   [{2}] rotate   [{3}] cancel   ({4}, [{5}])", "zh": "旋转 {0}   [{1}] 切换   [{2}] 旋转   [{3}] 取消   （{4}，[{5}]）" },
     { "key": "ending.title", "en": "NULL SPACE", "zh": "NULL SPACE" },
-    { "key": "ending.keys", "en": "[{0}] continue", "zh": "[{0}] 继续" }
+    { "key": "ending.keys", "en": "[{0}] continue", "zh": "[{0}] 继续" },
+    {"key": "fold.aimSource", "en": "FOLD: aim at a fold panel  {0}   [{1}] SELECT   [{2}] BACK", "zh": "折叠：瞄准折痕板  {0}   [{1}] 选择   [{2}] 返回"},
+    {"key": "fold.chooseTarget", "en": "FOLD: {0} -> {1}   [{2}] TARGET   [{3}] FOLD   [{4}] BACK", "zh": "折叠：{0} -> {1}   [{2}] 切换目标   [{3}] 折叠   [{4}] 返回"},
+    {"key": "fold.folding", "en": "FOLDING...", "zh": "正在折叠……"},
+    {"key": "hint.fold", "en": "[{0}] FOLD  -  open two fold panels into a connected doorway", "zh": "[{0}] 折叠：选两块折痕板，折成相连的门洞"},
+    {"key": "toast.folded", "en": "FOLDED {0} <-> {1}", "zh": "已折叠 {0} <-> {1}"},
+    {"key": "scanner.foldSource", "en": "Aim at a fold panel   [{0}] SELECT", "zh": "瞄准折痕板   [{0}] 选择"},
+    {"key": "scanner.foldTarget", "en": "FOLD {0}   [{1}] TARGET   [{2}] FOLD   [{3}] BACK", "zh": "折叠 {0}   [{1}] 切换目标   [{2}] 折叠   [{3}] 返回"},
+    {"key": "scanner.fold", "en": "FOLD", "zh": "FOLD"},
+    {"key": "scanner.flat", "en": "FLAT", "zh": "未折叠"},
+    {"key": "scanner.foldedTo", "en": "FOLDED TO {0}", "zh": "折叠至 {0}"},
+    {"key": "scanner.folds", "en": "ACTIVE FOLDS", "zh": "当前折痕"},
+    {"key": "scanner.foldPair", "en": "{0} <-> {1}", "zh": "{0} <-> {1}"},
+    {"key": "fold.reject.UnknownSocket", "en": "No fold panel in reach", "zh": "附近没有折痕板"},
+    {"key": "fold.reject.SameSocket", "en": "Choose two different panels", "zh": "请选择两块不同的折痕板"},
+    {"key": "fold.reject.NotFoldPanel", "en": "Aim at a fold panel", "zh": "请瞄准折痕板"},
+    {"key": "fold.reject.NotDiscovered", "en": "Discover another fold panel first", "zh": "请先发现另一块折痕板"},
+    {"key": "fold.reject.AlreadyFolded", "en": "These panels are already folded together", "zh": "这两块板已经折在一起"},
+    {"key": "fold.reject.Occupied", "en": "Doorway occupied", "zh": "门洞被占"}
   ]
 }

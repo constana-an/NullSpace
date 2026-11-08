@@ -100,7 +100,7 @@ namespace NullSpace.Puzzles
         public bool IsOpen(string socketId)
         {
             RoomGraph g = Graph;
-            if (!Enabled || socketId == null || !g.IsTraversable(socketId)) return false;
+            if (!Enabled || socketId == null || !m_Body.Graph.IsTraversable(socketId)) return false;
             if (!IsArmed(socketId) || IsHeld(socketId)) return false;
             return g.PassBlockAt(socketId, BodyClass.Object, m_Body.Size) == PassBlock.None;
         }

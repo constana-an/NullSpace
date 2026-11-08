@@ -62,7 +62,7 @@ namespace NullSpace.EditorTools
             // SYS-02: id, verb abilities and first-time hints, read by input, HUD and the level flow at runtime.
             var info = new GameObject(LevelInfoName).AddComponent<LevelInfo>();
             info.LevelId = level.levelId;
-            info.Abilities = new LevelAbilities { scan = level.abilities.scan, rotate = level.abilities.rotate, connect = level.abilities.connect };
+            info.Abilities = new LevelAbilities { scan = level.abilities.scan, rotate = level.abilities.rotate, connect = level.abilities.connect, fold = level.abilities.fold, cut = level.abilities.cut };
             info.Hints = level.hints.Select(h => new LevelHint { on = h.on, show = h.show }).ToList();
             var levelRoot = new GameObject(LevelRootName).transform;
             float eyeHeight = shared.PlayerPrefab.GetComponent<PlayerMotor>().Tuning.eyeHeight;
@@ -94,7 +94,7 @@ namespace NullSpace.EditorTools
             if (level.rooms.Any(r => r.IsRotatable))
                 ctx.RotationPreview = BuildRotationController(motor);
 
-            ctx.Graph = BuildGraphRuntime(levelJson, motor);
+            ctx.Graph = BuildGraphRuntime(levelJson, motor, level.rooms.Any(r => r.doors.Any(d => d.IsFold)));
 
             BuildObjects(level, ctx);
             BuildPlates(level, ctx, motor);
@@ -116,7 +116,7 @@ namespace NullSpace.EditorTools
         /// <summary>
         /// CONNECT and door traversal: the runtime graph reads the same level JSON the scene was generated from.
         /// </summary>
-        static RoomGraphManager BuildGraphRuntime(TextAsset levelJson, PlayerMotor player)
+        static RoomGraphManager BuildGraphRuntime(TextAsset levelJson, PlayerMotor player, bool hasFold)
         {
             var graph = new GameObject("RoomGraph").AddComponent<RoomGraphManager>();
             graph.LevelJson = levelJson;
@@ -131,6 +131,15 @@ namespace NullSpace.EditorTools
             var connect = new GameObject("Connect").AddComponent<ConnectController>();
             connect.Graph = graph;
             connect.FeedbackAudio = feedback;
+
+            if (hasFold)
+            {
+                var fold = new GameObject("Fold").AddComponent<FoldController>();
+                fold.Graph = graph;
+                fold.Player = player;
+                fold.PlayerCamera = player.GetComponentInChildren<PlayerCamera>();
+                fold.FeedbackAudio = feedback;
+            }
 
             // SYS-26: wind + speed lines, every level.
             var fallFeedback = new GameObject("FallFeedback").AddComponent<FallFeedback>();

@@ -170,7 +170,7 @@ namespace NullSpace.Rooms
                 if (graph.Graph.IsPhysical(door.socketId)) continue;
                 string partner = graph.Graph.PartnerOf(door.socketId);
                 // SYS-14: a connected but unpowered socket is a solid offline film, never a doorway.
-                if (partner == null || !graph.Graph.IsTraversable(door.socketId) || !Arming.IsArmed(door.socketId)) continue;
+                if (partner == null || !graph.IsTraversable(door.socketId) || !Arming.IsArmed(door.socketId)) continue;
                 // Ch2 §3: an ObjectOnly end is solid to the player (its film has a collider); never map through it.
                 if (graph.PlayerPassBlock(door.socketId) != PassBlock.None) continue;
                 DoorFrame frame = room.GetDoorFrame(door.socketId);
@@ -333,7 +333,7 @@ namespace NullSpace.Rooms
             if (room == null) return;
             foreach (DoorOpening door in room.Doors)
             {
-                if (m_Refused.Contains(door.socketId) || !graph.Graph.IsTraversable(door.socketId)) continue;
+                if (m_Refused.Contains(door.socketId) || !graph.IsTraversable(door.socketId)) continue;
                 PassBlock why = graph.PlayerPassBlock(door.socketId);
                 if (why == PassBlock.None) continue;
                 if (DistanceToFilm(room.GetDoorFrame(door.socketId), position, tuning) > Reach) continue;

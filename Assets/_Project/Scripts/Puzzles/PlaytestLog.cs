@@ -22,6 +22,7 @@ namespace NullSpace.Puzzles
         [SerializeField] RoomGraphManager graph;
         [SerializeField] RoomRotationController rotation;
         [SerializeField] ConnectController connect;
+        FoldController m_Fold;
         [SerializeField] DoorTraversalController traversal;
 
         public PuzzleDirector Puzzle { get => puzzle; set => puzzle = value; }
@@ -40,6 +41,12 @@ namespace NullSpace.Puzzles
             if (graph == null) graph = FindAnyObjectByType<RoomGraphManager>();
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
+            m_Fold = FindAnyObjectByType<FoldController>();
+            if (m_Fold != null)
+            {
+                m_Fold.Folded += OnFolded;
+                m_Fold.Rejected += OnFoldRejected;
+            }
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
             LevelInfo info = LevelInfo.Find();
             m_Level = info != null && !string.IsNullOrEmpty(info.LevelId) ? info.LevelId : gameObject.scene.name;
@@ -72,6 +79,11 @@ namespace NullSpace.Puzzles
 
         void OnDestroy()
         {
+            if (m_Fold != null)
+            {
+                m_Fold.Folded -= OnFolded;
+                m_Fold.Rejected -= OnFoldRejected;
+            }
             ObjectTraversal.Traversed -= OnObjectTraversed;
             ObjectTraversal.Rejected -= OnObjectRejected;
             if (rotation != null)
@@ -117,6 +129,16 @@ namespace NullSpace.Puzzles
             Write("rotate", $"room={room} dir={dir} comfort={ComfortSettings.Rotation} result=rejected reason={rejection}");
         }
 
+        void OnFolded(FoldResult result)
+        {
+            string unfolded = result.Unfolded.Count > 0 ? string.Join(",", result.Unfolded.Select(e =>
+                e.SourceSocketId + "-" + e.TargetSocketId)) : "-";
+            Write("fold", $"a={result.Added.SourceSocketId} b={result.Added.TargetSocketId} result=ok unfolded={unfolded}");
+        }
+
+        void OnFoldRejected(FoldRejection reason) => Write("fold",
+            $"a={m_Fold.Source ?? m_Fold.AimedPanel ?? "-"} b={m_Fold.Target ?? "-"} result=rejected reason={reason}");
+
         void OnConnected(ConnectResult result)
         {
             string sealedList = result.NewlySealed.Count > 0 ? string.Join(",", result.NewlySealed.Select(Short)) : "-";
@@ -160,7 +182,7 @@ namespace NullSpace.Puzzles
 
         void OnCompleted(GoalZone goal) =>
             Write("level_complete", $"time={F(puzzle.CompletionSeconds)} total={F(Time.time - m_SceneStart)} " +
-                                    $"rotations={puzzle.Rotations} connects={puzzle.Connects} " +
+                                    $"rotations={puzzle.Rotations} connects={puzzle.Connects} folds={puzzle.Folds} " +
                                     $"traversals={puzzle.Traversals} resets={puzzle.ResetCount}");
 
         void Write(string evt, string fields)

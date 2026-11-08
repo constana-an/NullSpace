@@ -25,11 +25,14 @@ namespace NullSpace.Rooms
         public Material Glass;
         /// <summary>S10B exterior path tiles (glowing Peach, Unlit). Null falls back to <see cref="Lamp"/>.</summary>
         public Material PathTile;
+        public Material FoldPanel, FoldFrame, FoldCrease;
 
         public Material For(GreyboxPart part)
         {
             switch (part)
             {
+                case GreyboxPart.FoldPanel: return FoldPanel != null ? FoldPanel : Wall;
+                case GreyboxPart.FoldFrame: return FoldFrame != null ? FoldFrame : DoorFrame;
                 case GreyboxPart.Floor: return Floor;
                 case GreyboxPart.Ceiling: return Wall;
                 case GreyboxPart.DoorFrame: return DoorFrame;
@@ -105,6 +108,16 @@ namespace NullSpace.Rooms
                 bool openMembrane = box.Part == GreyboxPart.Membrane && connectedSockets != null
                                     && connectedSockets.Contains(box.Name.Substring(MembranePrefix.Length));
                 RenderPart(partRenderer, box, isBand && band != null ? band : geometry, openMembrane);
+                if (box.Part == GreyboxPart.FoldPanel || box.Part == GreyboxPart.FoldFrame)
+                {
+                    string prefix = box.Part == GreyboxPart.FoldPanel ? "FoldPanel_" : "FoldFrame_";
+                    bool folded = room.doors.Exists(d => d.IsFold && connectedSockets != null
+                        && connectedSockets.Contains(d.socketId) && (box.Name == prefix + d.socketId
+                        || box.Name.StartsWith(prefix + d.socketId + "_", System.StringComparison.Ordinal)));
+                    geometry.Find(box.Name).GetComponent<Renderer>().enabled = box.Part == GreyboxPart.FoldFrame ? folded : !folded;
+                }
+                if (box.Part == GreyboxPart.Membrane && room.doors.Exists(d => d.IsFold && box.Name == MembranePrefix + d.socketId))
+                    geometry.Find(box.Name).GetComponent<Renderer>().enabled = openMembrane;
 
                 if (!box.HasCollider) continue;
                 var col = new GameObject(box.Name);

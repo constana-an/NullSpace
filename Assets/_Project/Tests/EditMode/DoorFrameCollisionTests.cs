@@ -18,7 +18,7 @@ namespace NullSpace.Tests.EditMode
                          SearchOption.AllDirectories).OrderBy(p => p))
             {
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
-                if (level.rooms.Any(r => r.doors.Any(d => !d.IsHatch && d.frameThickness > 0f)))
+                if (level.rooms.Any(r => r.doors.Any(d => !d.IsHatch && !d.IsFold && d.frameThickness > 0f)))
                     yield return new TestCaseData(path).SetName($"Frames_CollideFlush_KeepVisuals_{level.levelId}");
             }
         }
@@ -48,7 +48,7 @@ namespace NullSpace.Tests.EditMode
             {
                 List<BoxSpec> boxes = GreyboxRoomSolver.SolveBoxes(room);
                 var frames = boxes.Where(b => b.Name.StartsWith("DoorFrame_")).ToArray();
-                int expectedCount = room.doors.Sum(d => d.frameThickness <= 0f ? 0 : d.IsHatch ? 4 : 3);
+                int expectedCount = room.doors.Sum(d => d.frameThickness <= 0f || d.IsFold ? 0 : d.IsHatch ? 4 : 3); // Fold panels: FoldFrame_*, not DoorFrame_*
                 Assert.AreEqual(expectedCount, frames.Length, $"{level.levelId}/{room.roomId}: frame count");
                 if (frames.Length == 0) continue;
 

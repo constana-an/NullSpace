@@ -257,6 +257,9 @@ namespace NullSpace.EditorTools
                 Lamp = GetOrCreateUnlitMaterial("MAT_Greybox_Lamp", NullSpacePalette.Ivory),
                 Glass = GetOrCreateShaderMaterial("MAT_Greybox_Glass", GlassShader),
                 PathTile = GetOrCreateUnlitMaterial("MAT_Greybox_PathTile", NullSpacePalette.Peach),
+                FoldPanel = GetOrCreateMaterial("MAT_Greybox_Ivory", NullSpacePalette.Ivory),
+                FoldFrame = GetOrCreateMaterial("MAT_Greybox_FoldFrame", NullSpacePalette.Peach),
+                FoldCrease = GetOrCreateMaterial("MAT_Greybox_FoldCrease", Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Navy, 0.4f)),
             };
         }
 

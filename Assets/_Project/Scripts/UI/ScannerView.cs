@@ -27,11 +27,12 @@ namespace NullSpace.UI
 
         [SerializeField] RoomGraphManager graph;
         [SerializeField] ConnectController connect;
+        FoldController m_Fold;
         [SerializeField] PlayerInputController input;
 
         /// <summary>Toggled by the Scan action.</summary>
         public bool Open { get; set; }
-        public bool IsVisible => (Open || (connect != null && connect.Mode != ConnectMode.Idle)) && graph != null;
+        public bool IsVisible => (Open || (connect != null && connect.Mode != ConnectMode.Idle) || (m_Fold != null && m_Fold.Mode != FoldMode.Idle)) && graph != null;
         /// <summary>Plain text of the last render (for tests and logs).</summary>
         public string Text { get; private set; } = "";
 
@@ -84,6 +85,7 @@ namespace NullSpace.UI
         {
             if (graph == null) graph = FindAnyObjectByType<RoomGraphManager>();
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
+            m_Fold = FindAnyObjectByType<FoldController>();
             if (input == null) input = FindAnyObjectByType<PlayerInputController>();
             if (input != null) input.ScanToggled += Toggle;
         }
@@ -123,13 +125,19 @@ namespace NullSpace.UI
                 Line(UiText.Get("scanner.chooseTarget", Short(connect.Source), Key("RotateCycle"),
                     Key("RotateExecute"), Key("Cancel")), "scanner-cell--note");
 
+            if (m_Fold != null && m_Fold.Mode == FoldMode.SelectSource)
+                Line(UiText.Get("scanner.foldSource", Key("RotateExecute")), "scanner-cell--note");
+            else if (m_Fold != null && m_Fold.Mode == FoldMode.SelectTarget)
+                Line(UiText.Get("scanner.foldTarget", Short(m_Fold.Source), Key("RotateCycle"), Key("RotateExecute"), Key("Cancel")), "scanner-cell--note");
+
             if (room != null)
             {
                 Gap();
                 Line(UiText.Get("scanner.thisRoom"), "scanner-cell--section");
                 foreach (DoorOpening door in room.Doors)
                 {
-                    bool marked = door.socketId == connect?.AimedSocket || door.socketId == connect?.Source;
+                    bool marked = door.socketId == connect?.AimedSocket || door.socketId == connect?.Source
+                        || door.socketId == m_Fold?.AimedPanel || door.socketId == m_Fold?.Source;
                     SocketRow(g, door.socketId, room, marked, null);
                 }
             }
@@ -146,6 +154,18 @@ namespace NullSpace.UI
                     SocketRow(g, id, graph.RoomOf(id), i == connect.TargetIndex, note);
                 }
             }
+            else if (m_Fold != null && m_Fold.Mode == FoldMode.SelectTarget)
+            {
+                Gap();
+                Line(UiText.Get("scanner.targets"), "scanner-cell--section");
+                for (int i = 0; i < m_Fold.Targets.Count; i++)
+                {
+                    string id = m_Fold.Targets[i];
+                    FoldRejection check = g.CheckFold(m_Fold.Source, id, m_Fold.IsOccupied);
+                    string note = check == FoldRejection.None ? null : "(" + UiText.Get(FoldController.RejectionKey(check)) + ")";
+                    SocketRow(g, id, graph.RoomOf(id), i == m_Fold.TargetIndex, note);
+                }
+            }
             else
             {
                 var elsewhere = g.Sockets.Where(s => s.IsDiscovered && (room == null || s.RoomId != room.RoomId))
@@ -158,7 +178,8 @@ namespace NullSpace.UI
                 }
             }
 
-            var links = g.Connections.Where(c => g.Socket(c.SourceSocketId).IsDiscovered && g.Socket(c.TargetSocketId).IsDiscovered)
+            var links = g.Connections.Where(c => g.Socket(c.SourceSocketId).Kind != SocketKind.Fold
+                && g.Socket(c.SourceSocketId).IsDiscovered && g.Socket(c.TargetSocketId).IsDiscovered)
                 .Select(c => (a: Short(c.SourceSocketId), b: Short(c.TargetSocketId))).OrderBy(l => l.a).ToList();
             if (links.Count > 0)
             {
@@ -169,6 +190,14 @@ namespace NullSpace.UI
                         new Cell(link.a, "scanner-col-link-a"), new Cell("<->", "scanner-col-link-arrow"),
                         new Cell(link.b, "scanner-col-link-a")));
             }
+            var folds = g.ActiveFolds.Where(c => g.Socket(c.SourceSocketId).IsDiscovered && g.Socket(c.TargetSocketId).IsDiscovered);
+            if (folds.Any())
+            {
+                Gap();
+                Line(UiText.Get("scanner.folds"), "scanner-cell--section");
+                foreach (DoorConnection edge in folds)
+                    Line(UiText.Get("scanner.foldPair", Short(edge.SourceSocketId), Short(edge.TargetSocketId)), "scanner-cell--note");
+            }
         }
 
         void SocketRow(RoomGraph g, string socketId, RoomShell room, bool marked, string note)
@@ -178,7 +207,10 @@ namespace NullSpace.UI
             string link = partner == null
                 ? UiText.Get("scanner.sealed")
                 : g.Socket(partner).IsDiscovered ? UiText.Get("scanner.linked", Short(partner)) : "-> ?";
-            string kind = UiText.Get(info.IsReconfigurable ? "scanner.red" : "scanner.fixed");
+            if (info.Kind == SocketKind.Fold)
+                link = partner == null ? UiText.Get("scanner.flat") : UiText.Get("scanner.foldedTo",
+                    g.Socket(partner).IsDiscovered ? Short(partner) : "?");
+            string kind = UiText.Get(info.Kind == SocketKind.Fold ? "scanner.fold" : info.IsReconfigurable ? "scanner.red" : "scanner.fixed");
             string cls = room != null ? ClassLabel(room.GetDoorFrame(socketId)) : "";
             string plain = $"{(marked ? ">" : " ")} {Short(socketId),-5} {kind,-5} {cls,-15} {link}" + (note != null ? $"  {note}" : "");
 

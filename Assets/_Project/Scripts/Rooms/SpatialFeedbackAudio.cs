@@ -53,6 +53,7 @@ namespace NullSpace.Rooms
         AudioSource m_Source;
         AudioClip[] m_Clips;
         AudioClip m_SealClip, m_PassClip, m_ArriveClip; // fallbacks built on first need
+        AudioClip m_FoldClip, m_UnfoldClip;
         ConnectController m_Connect;
         DoorTraversalController m_Traversal;
         PuzzleDirector m_Puzzle;
@@ -95,7 +96,7 @@ namespace NullSpace.Rooms
             AudioBus.Unregister(m_Source);
             if (m_Clips != null)
                 foreach (AudioClip clip in m_Clips) if (clip != null) Destroy(clip);
-            foreach (AudioClip clip in new[] { m_SealClip, m_PassClip, m_ArriveClip })
+            foreach (AudioClip clip in new[] { m_SealClip, m_PassClip, m_ArriveClip, m_FoldClip, m_UnfoldClip })
                 if (clip != null) Destroy(clip);
         }
 
@@ -141,6 +142,38 @@ namespace NullSpace.Rooms
             if (m_Phase == TraversePhase.Started) PlayTraversePhase(SoundId.TraversePass);
             PlayTraversePhase(SoundId.TraverseArrive);
             m_Phase = TraversePhase.None;
+        }
+
+        public void PlayFold()
+        {
+            if (m_FoldClip == null) m_FoldClip = PaperSwish("Cue_Fold", false);
+            m_Source.PlayOneShot(m_FoldClip, 0.35f);
+        }
+
+        public void PlayUnfold()
+        {
+            if (m_UnfoldClip == null) m_UnfoldClip = PaperSwish("Cue_Unfold", true);
+            m_Source.PlayOneShot(m_UnfoldClip, 0.25f);
+        }
+
+        static AudioClip PaperSwish(string name, bool reverse)
+        {
+            int count = Mathf.CeilToInt(0.4f * SampleRate);
+            var data = new float[count];
+            var random = new System.Random(303);
+            float low = 0f, peak = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float progress = i / (float)count;
+                float noise = (float)(random.NextDouble() * 2.0 - 1.0);
+                low += 0.18f * (noise - low);
+                float envelope = Mathf.Pow(Mathf.Sin(progress * Mathf.PI), 2f);
+                float grain = 0.7f + 0.3f * Mathf.Sin(i * 0.009f);
+                float sample = (noise - low) * envelope * grain;
+                data[reverse ? count - 1 - i : i] = sample;
+                peak = Mathf.Max(peak, Mathf.Abs(sample));
+            }
+            return Finish(name, data, peak);
         }
 
         public void Play(SpatialCue cue)
