@@ -26,11 +26,14 @@ namespace NullSpace.Rooms
         /// <summary>S10B exterior path tiles (glowing Peach, Unlit). Null falls back to <see cref="Lamp"/>.</summary>
         public Material PathTile;
         public Material FoldPanel, FoldFrame, FoldCrease;
+        public Material ApertureFrame, SensorSurface;
 
         public Material For(GreyboxPart part)
         {
             switch (part)
             {
+                case GreyboxPart.ApertureFrame: return ApertureFrame != null ? ApertureFrame : FoldFrame;
+                case GreyboxPart.SensorSurface: return SensorSurface != null ? SensorSurface : Wall;
                 case GreyboxPart.FoldPanel: return FoldPanel != null ? FoldPanel : Wall;
                 case GreyboxPart.FoldFrame: return FoldFrame != null ? FoldFrame : DoorFrame;
                 case GreyboxPart.Floor: return Floor;
@@ -145,6 +148,7 @@ namespace NullSpace.Rooms
             var fixtures = new List<RoomFixture>(room.fixtures.Count);
             foreach (var fixture in room.fixtures)
             {
+                if (fixture.IsSensor) continue;
                 if (fixture.HasPlate)
                 {
                     var tray =GreyboxRoomSolver.GetTrayGeometry(room, fixture);
@@ -160,6 +164,14 @@ namespace NullSpace.Rooms
                     IsTray = fixture.IsTray,
                     Transform = collision.Find(anchorName),
                 });
+            }
+
+            foreach (ApertureLayout aperture in room.apertures)
+            {
+                Transform anchor = CreateChild(interaction, "Aperture_" + aperture.id);
+                anchor.localPosition = GreyboxRoomSolver.ApertureCenter(room, aperture);
+                Vector3 normal = FaceGeometry.Normal(aperture.Side);
+                anchor.localRotation = Quaternion.LookRotation(normal, Mathf.Abs(normal.y) > 0.5f ? Vector3.forward : Vector3.up);
             }
 
             // Last: Configure places the root around the cell centre (initial quarter turns), with all children built.

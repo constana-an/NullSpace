@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using NullSpace.Core;
 using NullSpace.Player;
+using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
 using UnityEngine;
@@ -140,6 +141,9 @@ namespace NullSpace.UI
                         || door.socketId == m_Fold?.AimedPanel || door.socketId == m_Fold?.Source;
                     SocketRow(g, door.socketId, room, marked, null);
                 }
+                foreach (LightSensor sensor in room.GetComponentsInChildren<LightSensor>())
+                    Line(UiText.Get(sensor.IsActive ? "scanner.lightOn" : "scanner.lightOff", sensor.Id,
+                        string.Join(", ", sensor.Powers.Select(Short))), "scanner-cell--note");
             }
 
             if (connect != null && connect.Mode == ConnectMode.SelectTarget)
@@ -217,7 +221,8 @@ namespace NullSpace.UI
             // SYS-14/17: an unpowered socket reads OFFLINE; a plate-controlled one names its source.
             string offline = info.IsPowered ? null : UiText.Get("scanner.offline");
             string source = graph.PoweredBy(socketId);
-            if (source != null) source = UiText.Get("scanner.plate", source);
+            if (source != null) source = UiText.Get(graph.Rooms.Any(r => r.Sensors.Any(s => s.Id == source))
+                ? "scanner.sensorSource" : "scanner.plate", source);
             if (offline != null) plain += $"  {offline}";
             if (source != null) plain += $"  ({source})";
             // Ch2 §3: the door's own pass rule (BOX ONLY / PLAYER ONLY / MAX 0.5 m).

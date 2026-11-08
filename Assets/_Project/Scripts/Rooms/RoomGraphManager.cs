@@ -67,13 +67,13 @@ namespace NullSpace.Rooms
         /// <summary>S10B SYS-35: every power lamp and sign in the scene, kept in step with the graph's power state.</summary>
         public IReadOnlyList<PowerIndicator> PowerIndicators => m_Indicators;
 
-        /// <summary>SYS-14: every pressure plate wired to a socket powering it (OR), or null when no plate controls it.</summary>
+        /// <summary>First source controlling a socket, or null. Legacy plate labels omit Plate_; sensor ids stay intact.</summary>
         public string PoweredBy(string socketId)
         {
             foreach (IPowerSource source in m_PowerSources)
                 foreach (string target in source.Powers)
                     if (target == socketId)
-                        return source.Id != null && source.Id.StartsWith("Plate_", StringComparison.Ordinal)
+                        return source is PressurePlate && source.Id != null && source.Id.StartsWith("Plate_", StringComparison.Ordinal)
                             ? source.Id.Substring("Plate_".Length) : source.Id;
             return null;
         }
@@ -120,9 +120,9 @@ namespace NullSpace.Rooms
             }
             RefreshMembranes();
 
-            // SYS-14 wiring: plates found in the scene power their sockets (OR over every plate targeting one).
-            // Keep the existing plate enumeration order; additional source types can register here in P2c.
+            // Keep the existing plate order; sensors join the same per-socket OR.
             m_PowerSources.AddRange(FindObjectsByType<PressurePlate>(FindObjectsSortMode.None));
+            m_PowerSources.AddRange(FindObjectsByType<LightSensor>(FindObjectsSortMode.None));
             foreach (IPowerSource source in m_PowerSources)
                 source.ActiveChanged += OnPowerSourceChanged;
             Graph.PoweredChanged += OnPoweredChanged;
@@ -204,7 +204,8 @@ namespace NullSpace.Rooms
                 if (indicator != null) indicator.SetLit(Graph.IsPowered(indicator.SocketId));
         }
 
-        void RecomputePowered()
+        /// <summary>Refresh source-controlled sockets, including after a snapshot restores power without a source edge.</summary>
+        public void RecomputePowered()
         {
             foreach (DoorSocketInfo info in Graph.Sockets)
             {
@@ -218,7 +219,7 @@ namespace NullSpace.Rooms
                         powered |= source.IsActive;
                     }
                 }
-                // Sockets no plate controls keep the JSON-authored power value.
+                // Sockets no source controls keep the JSON-authored power value.
                 if (controlled) Graph.SetPowered(info.SocketId, powered);
             }
         }

@@ -1,0 +1,252 @@
+{
+  "levelId": "Sandbox_Beam_01",
+  "sun": {
+    "direction": {
+      "x": 0.35,
+      "y": -1,
+      "z": 0.2
+    }
+  },
+  "playerSpawn": {
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": -16.5
+    },
+    "yawDegrees": 0
+  },
+  "abilities": {
+    "scan": true,
+    "rotate": true,
+    "connect": false,
+    "fold": false
+  },
+  "hints": [
+    {
+      "on": "LevelStart",
+      "show": "Move"
+    },
+    {
+      "on": "EnterRotatableRoom",
+      "show": "Rotate"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": -14
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_A_01",
+          "wall": "North"
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Sky_A",
+          "wall": "Ceiling",
+          "offset": -2,
+          "size": 1.2,
+          "offsetZ": -1
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "A_Floor",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": -0.55625,
+            "y": 0,
+            "z": -0.175
+          },
+          "powers": [
+            "Socket_A_01"
+          ]
+        }
+      ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 8,
+        "z": 8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_B_01",
+          "wall": "South"
+        },
+        {
+          "socketId": "Socket_B_02",
+          "wall": "Ceiling",
+          "offsetZ": 2.75,
+          "up": "South"
+        }
+      ],
+      "rotation": {
+        "allowedAxes": [
+          "X"
+        ],
+        "initialQuarterTurns": 0,
+        "safetyMargin": 0.4
+      },
+      "apertures": [
+        {
+          "id": "Sky_B_Top",
+          "wall": "Ceiling",
+          "offset": -2.5,
+          "size": 1.2,
+          "offsetZ": -1.5
+        },
+        {
+          "id": "Sky_B_South",
+          "wall": "South",
+          "offset": -2.5,
+          "size": 1.2,
+          "elevation": 4
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "B_Pose",
+          "type": "Sensor",
+          "face": "North",
+          "center": {
+            "x": 0.34375,
+            "y": 5.625,
+            "z": 4
+          },
+          "powers": [
+            "Socket_B_02"
+          ]
+        }
+      ]
+    },
+    {
+      "roomId": "Room_C",
+      "position": {
+        "x": 14,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_C_01",
+          "wall": "West"
+        },
+        {
+          "socketId": "Socket_C_02",
+          "wall": "East"
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Sky_C_Link",
+          "wall": "Ceiling",
+          "offset": 3.1,
+          "size": 1.2,
+          "offsetZ": 0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_D",
+      "position": {
+        "x": 28,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_D_01",
+          "wall": "West"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "D_Far",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": -3.58,
+            "y": 0,
+            "z": 0.825
+          },
+          "powers": [
+            "Socket_C_02"
+          ]
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_A_01",
+      "b": "Socket_B_01"
+    },
+    {
+      "a": "Socket_B_02",
+      "b": "Socket_C_01"
+    },
+    {
+      "a": "Socket_C_02",
+      "b": "Socket_D_01"
+    }
+  ],
+  "objects": [
+    {
+      "id": "Box_A",
+      "type": "Box",
+      "roomId": "Room_A",
+      "position": {
+        "x": -2.5,
+        "y": 0,
+        "z": -0.3
+      },
+      "size": 1
+    }
+  ],
+  "goal": {
+    "roomId": "Room_D",
+    "center": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 2,
+      "y": 1,
+      "z": 2
+    }
+  }
+}

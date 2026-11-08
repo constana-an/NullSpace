@@ -1,5 +1,8 @@
 {
   "entries": [
+    { "key": "scanner.lightOn", "en": "LIGHT ●  {0}  powers {1}", "zh": "感光 ●  {0}  供电：{1}" },
+    { "key": "scanner.lightOff", "en": "LIGHT ○  {0}  powers {1}", "zh": "感光 ○  {0}  供电：{1}" },
+    { "key": "scanner.sensorSource", "en": "SENSOR {0}", "zh": "感光板 {0}" },
     { "key": "rotate.axis", "en": "AXIS {0}   [{1}] SWITCH AXIS", "zh": "当前轴 {0}   [{1}] 切换轴" },
     { "key": "menu.title", "en": "NULL SPACE", "zh": "NULL SPACE" },
     { "key": "menu.subtitle", "en": "VERTICAL SLICE  -  GREYBOX", "zh": "垂直切片  -  灰盒" },

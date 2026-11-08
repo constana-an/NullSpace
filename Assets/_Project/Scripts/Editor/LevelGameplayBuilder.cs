@@ -98,6 +98,7 @@ namespace NullSpace.EditorTools
 
             BuildObjects(level, ctx);
             BuildPlates(level, ctx, motor);
+            BuildBeams(level, ctx);
 
             var hud = new GameObject("HUD");
             var document = hud.AddComponent<UIDocument>();
@@ -244,6 +245,25 @@ namespace NullSpace.EditorTools
                     plate.Configure(fixture.plate.id, fixture.plate.powers, fixture.inner, player);
                 }
             }
+        }
+
+        static void BuildBeams(LevelLayout level, LevelBuildContext ctx)
+        {
+            foreach (Transform root in ctx.Rooms.Values)
+            {
+                RoomShell shell = root.GetComponent<RoomShell>();
+                foreach (RoomSensor sensor in shell.Sensors)
+                {
+                    Transform surface = root.Find($"{GreyboxRoomBuilder.GeometryName}/Sensor_{sensor.Id}");
+                    surface.gameObject.AddComponent<LightSensor>().Configure(shell, sensor,
+                        GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_SensorOff", NullSpacePalette.Ivory),
+                        GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_SensorLit", NullSpacePalette.Peach * 3f));
+                }
+            }
+            if (!level.rooms.Any(r => r.apertures.Count > 0)) return;
+            Material material = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Greybox_LightBeam", "NullSpace/SHD_LightBeam");
+            material.SetColor("_BaseColor", new Color(NullSpacePalette.Peach.r, NullSpacePalette.Peach.g, NullSpacePalette.Peach.b, 0.22f));
+            new GameObject("LightBeams").AddComponent<LightBeamSystem>().Configure(ctx.Graph, level.sun.direction, material);
         }
 
         /// <summary>

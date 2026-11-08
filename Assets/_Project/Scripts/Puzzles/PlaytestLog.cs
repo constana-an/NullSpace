@@ -23,6 +23,7 @@ namespace NullSpace.Puzzles
         [SerializeField] RoomRotationController rotation;
         [SerializeField] ConnectController connect;
         FoldController m_Fold;
+        LightSensor[] m_Sensors;
         [SerializeField] DoorTraversalController traversal;
 
         public PuzzleDirector Puzzle { get => puzzle; set => puzzle = value; }
@@ -74,11 +75,15 @@ namespace NullSpace.Puzzles
             }
             ObjectTraversal.Traversed += OnObjectTraversed;
             ObjectTraversal.Rejected += OnObjectRejected;
+            m_Sensors = FindObjectsByType<LightSensor>(FindObjectsSortMode.None);
+            foreach (LightSensor sensor in m_Sensors) sensor.ActiveChanged += OnBeam;
             Write("level_start", $"comfort={ComfortSettings.Rotation}");
         }
 
         void OnDestroy()
         {
+            if (m_Sensors != null)
+                foreach (LightSensor sensor in m_Sensors) if (sensor != null) sensor.ActiveChanged -= OnBeam;
             if (m_Fold != null)
             {
                 m_Fold.Folded -= OnFolded;
@@ -181,6 +186,8 @@ namespace NullSpace.Puzzles
 
         void OnReset() =>
             Write("reset", $"n={puzzle.ResetCount} attemptTime={F(m_ElapsedBeforeReset)} total={F(Time.time - m_SceneStart)}");
+
+        void OnBeam(IPowerSource sensor, bool active) => Write("beam", $"sensor={sensor.Id} lit={(active ? 1 : 0)}");
 
         void OnCompleted(GoalZone goal) =>
             Write("level_complete", $"time={F(puzzle.CompletionSeconds)} total={F(Time.time - m_SceneStart)} " +

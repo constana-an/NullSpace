@@ -5,6 +5,22 @@ using UnityEngine;
 
 namespace NullSpace.Rooms
 {
+    [Serializable]
+    public struct RoomAperture
+    {
+        public string Id;
+        public Vector3 LocalCenter, LocalOutwardNormal;
+        public float Size;
+    }
+
+    [Serializable]
+    public struct RoomSensor
+    {
+        public string Id;
+        public Vector3 LocalCenter, LocalNormal;
+        public List<string> Powers;
+    }
+
     /// <summary>A door opening on the shell, for doorway checks. The socket transform turns with the shell.</summary>
     [Serializable]
     public struct DoorOpening
@@ -58,6 +74,8 @@ namespace NullSpace.Rooms
         [SerializeField] Transform collisionRoot;
         [SerializeField] List<DoorOpening> doors = new List<DoorOpening>();
         [SerializeField] List<RoomFixture> fixtures = new List<RoomFixture>();
+        [SerializeField] List<RoomAperture> apertures = new List<RoomAperture>();
+        [SerializeField] List<RoomSensor> sensors = new List<RoomSensor>();
 
         public string RoomId => roomId;
         /// <summary>Interior size (x, y, z) in the shell's own frame.</summary>
@@ -85,6 +103,8 @@ namespace NullSpace.Rooms
         public IReadOnlyList<DoorOpening> Doors => doors;
         /// <summary>SYS-13 fixtures fixed to this shell (Block and Tray), filled by GreyboxRoomBuilder.</summary>
         public IReadOnlyList<RoomFixture> Fixtures => fixtures;
+        public IReadOnlyList<RoomAperture> Apertures => apertures;
+        public IReadOnlyList<RoomSensor> Sensors => sensors;
 
         /// <summary>The room-local "down" right now: Q_room⁻¹ · G_cell (§1.2). This is what ROTATE changes.</summary>
         public Vector3 LocalDown => RoomRotationMath.LocalDown(transform.rotation, cellGravity);
@@ -118,6 +138,14 @@ namespace NullSpace.Rooms
             collisionRoot = collision;
             doors = openings;
             fixtures = fixtureList ?? new List<RoomFixture>();
+            apertures.Clear();
+            foreach (ApertureLayout aperture in layout.apertures)
+                apertures.Add(new RoomAperture { Id = aperture.id, LocalCenter = GreyboxRoomSolver.ApertureCenter(layout, aperture),
+                    LocalOutwardNormal = FaceGeometry.Normal(aperture.Side), Size = aperture.size });
+            sensors.Clear();
+            foreach (FixtureLayout sensor in layout.fixtures)
+                if (sensor.IsSensor) sensors.Add(new RoomSensor { Id = sensor.id, LocalCenter = sensor.center,
+                    LocalNormal = -FaceGeometry.Normal(sensor.FaceSide), Powers = new List<string>(sensor.powers) });
 
             initialQuarterTurns = rotatable ? RoomRotationMath.WrapQuarterTurns(layout.rotation.initialQuarterTurns) : 0;
             RoomPose initial = rotatable ? layout.rotation.InitialPose : RoomPose.Identity;

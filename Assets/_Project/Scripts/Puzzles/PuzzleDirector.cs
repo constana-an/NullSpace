@@ -271,6 +271,8 @@ namespace NullSpace.Puzzles
             if (m_Camera != null) m_Camera.SetPitch(0f);
             Physics.SyncTransforms();
 
+            FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
+
             m_ResetApplied = true;
             ResetCount++;
             ElapsedSeconds = 0f;

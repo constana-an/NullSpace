@@ -79,7 +79,7 @@ namespace NullSpace.Tests.EditMode
                     .GetField("m_PowerSources", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(manager);
                 sources.Add(a);
                 sources.Add(b);
-                MethodInfo recompute = typeof(RoomGraphManager).GetMethod("RecomputePowered", BindingFlags.Instance | BindingFlags.NonPublic);
+                MethodInfo recompute = typeof(RoomGraphManager).GetMethod("RecomputePowered", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                 recompute.Invoke(manager, null);
                 Assert.AreEqual(first || second, graph.IsPowered("Controlled"));
                 Assert.IsTrue(graph.IsPowered("UncontrolledOn"));

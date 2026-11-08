@@ -246,6 +246,8 @@ namespace NullSpace.EditorTools
             {
                 Floor = GetOrCreateMaterial("MAT_Greybox_Salmon", NullSpacePalette.Salmon),
                 Wall = GetOrCreateMaterial("MAT_Greybox_Ivory", NullSpacePalette.Ivory),
+                ApertureFrame = GetOrCreateMaterial("MAT_Greybox_Peach", NullSpacePalette.Peach),
+                SensorSurface = GetOrCreateMaterial("MAT_Greybox_Ivory", NullSpacePalette.Ivory),
                 DoorFrame = GetOrCreateMaterial("MAT_Greybox_SignalRed", NullSpacePalette.SignalRed),
                 DoorFrameFixed = GetOrCreateMaterial("MAT_Greybox_Navy", NullSpacePalette.Navy),
                 // Unlit so the linked film reads as light against the lit warm walls (a lit Peach blended into them).

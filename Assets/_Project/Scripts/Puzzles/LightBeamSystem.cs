@@ -1,0 +1,150 @@
+using System;
+using System.Collections.Generic;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace NullSpace.Puzzles
+{
+    [DefaultExecutionOrder(45)]
+    public class LightBeamSystem : MonoBehaviour
+    {
+        [SerializeField] RoomGraphManager graph;
+        [SerializeField] Vector3 sunDirection = Vector3.down;
+        [SerializeField] Material beamMaterial;
+        readonly List<BeamTrace> m_Traces = new List<BeamTrace>();
+        readonly List<LightSensor> m_Sensors = new List<LightSensor>();
+        readonly List<GameObject> m_Visuals = new List<GameObject>();
+        readonly List<Mesh> m_Meshes = new List<Mesh>();
+        readonly HashSet<string> m_Lit = new HashSet<string>();
+        PhysicsBeamWorld m_World;
+        bool m_Started;
+        public IReadOnlyList<BeamTrace> Traces => m_Traces;
+        public event Action Recomputed;
+
+        public void Configure(RoomGraphManager manager, Vector3 sun, Material material)
+        { graph = manager; sunDirection = sun.normalized; beamMaterial = material; }
+
+        void Start()
+        {
+            if (graph == null) graph = FindAnyObjectByType<RoomGraphManager>();
+            m_Sensors.AddRange(FindObjectsByType<LightSensor>(FindObjectsSortMode.None));
+            m_World = new PhysicsBeamWorld(graph, m_Sensors);
+            foreach (RoomShell room in graph.Rooms) room.Rotated += OnRotated;
+            m_Started = true;
+            // Level start: no debounce, so beam-powered doors never flash OFFLINE for the first 0.1 s.
+            Recompute(immediate: true);
+        }
+
+        void FixedUpdate() => Evaluate(Time.fixedDeltaTime, false);
+        void OnRotated(RoomShell _) => Recompute();
+
+        /// <summary>Reset may bypass debounce after restoring all poses, objects and the graph snapshot.</summary>
+        public void Recompute(bool immediate = false) => Evaluate(0f, immediate);
+
+        void Evaluate(float dt, bool immediate)
+        {
+            if (!m_Started) return;
+            foreach (RoomShell room in graph.Rooms)
+                if (room.ActiveTransaction != null && room.ActiveTransaction.IsOpen) return;
+            Physics.SyncTransforms();
+            m_Traces.Clear(); m_Lit.Clear();
+            int visualIndex = 0;
+            foreach (RoomShell room in graph.Rooms)
+                foreach (RoomAperture aperture in room.Apertures)
+                {
+                    if (!LightBeamSolver.ApertureAdmits(room.transform.TransformDirection(aperture.LocalOutwardNormal), sunDirection)) continue;
+                    BeamTrace trace = LightBeamSolver.Trace(room.transform.TransformPoint(aperture.LocalCenter), sunDirection, m_World);
+                    m_Traces.Add(trace);
+                    if (trace.LitSensor != null) m_Lit.Add(trace.LitSensor);
+                    for (int i = 0; i < trace.Segments.Count; i++)
+                        DrawSegment(ref visualIndex, $"LightBeam_{aperture.Id}_{i}", trace.Segments[i]);
+                    if (trace.Segments.Count > 0)
+                        DrawSpot(ref visualIndex, $"LightBeam_{aperture.Id}_Hit", trace);
+                }
+            for (int i = visualIndex; i < m_Visuals.Count; i++) m_Visuals[i].SetActive(false);
+            foreach (LightSensor sensor in m_Sensors)
+                if (sensor != null) sensor.Sample(m_Lit.Contains(sensor.Id), dt, immediate);
+            graph.RecomputePowered(); // snapshot restore can change power without changing the sensor's lit state
+            Recomputed?.Invoke();
+        }
+
+        GameObject Visual(ref int index, string objectName, bool spot)
+        {
+            if (index == m_Visuals.Count)
+            {
+                var go = new GameObject(objectName);
+                go.transform.SetParent(transform, false);
+                Mesh mesh = CreateMesh(spot);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = beamMaterial;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                m_Visuals.Add(go); m_Meshes.Add(mesh);
+            }
+            GameObject visual = m_Visuals[index++];
+            // Pool slots may change from a prism to a spot as the number of door hops changes.
+            bool wasSpot = visual.GetComponent<MeshFilter>().sharedMesh.vertexCount == 4;
+            if (wasSpot != spot)
+            {
+                int slot = index - 1;
+                Destroy(m_Meshes[slot]);
+                m_Meshes[slot] = CreateMesh(spot);
+                visual.GetComponent<MeshFilter>().sharedMesh = m_Meshes[slot];
+            }
+            visual.name = objectName; visual.SetActive(true);
+            return visual;
+        }
+
+        void DrawSegment(ref int index, string objectName, BeamSegment segment)
+        {
+            Vector3 delta = segment.To - segment.From;
+            GameObject go = Visual(ref index, objectName, false);
+            go.transform.SetPositionAndRotation((segment.From + segment.To) * 0.5f,
+                delta.sqrMagnitude > 1e-8f ? Quaternion.LookRotation(delta) : Quaternion.identity);
+            go.transform.localScale = new Vector3(0.3f, 0.3f, delta.magnitude);
+        }
+
+        void DrawSpot(ref int index, string objectName, BeamTrace trace)
+        {
+            BeamSegment last = trace.Segments[trace.Segments.Count - 1];
+            Vector3 dir = (last.To - last.From).normalized;
+            if (!m_World.Raycast(last.From, dir, Vector3.Distance(last.From, last.To) + 0.02f, out BeamHit hit)) return;
+            GameObject go = Visual(ref index, objectName, true);
+            go.transform.SetPositionAndRotation(hit.Point + hit.Normal * 0.012f, Quaternion.LookRotation(hit.Normal));
+            go.transform.localScale = Vector3.one * 0.38f;
+        }
+
+        static Mesh CreateMesh(bool spot)
+        {
+            var vertices = new List<Vector3>(); var uv = new List<Vector2>(); var triangles = new List<int>();
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                int i = vertices.Count;
+                vertices.AddRange(new[] { a, b, c, d });
+                uv.AddRange(new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up });
+                triangles.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+            }
+            if (spot) Quad(new Vector3(-0.5f,-0.5f,0), new Vector3(0.5f,-0.5f,0), new Vector3(0.5f,0.5f,0), new Vector3(-0.5f,0.5f,0));
+            else
+                for (int side = 0; side < 4; side++)
+                {
+                    Quaternion turn = Quaternion.AngleAxis(side * 90f, Vector3.forward);
+                    Quad(turn * new Vector3(-0.5f,-0.5f,-0.5f), turn * new Vector3(0.5f,-0.5f,-0.5f),
+                        turn * new Vector3(0.5f,-0.5f,0.5f), turn * new Vector3(-0.5f,-0.5f,0.5f));
+                }
+            var mesh = new Mesh { name = spot ? "LightBeam_HitMesh" : "LightBeam_PrismMesh" };
+            mesh.SetVertices(vertices); mesh.SetUVs(0, uv); mesh.SetTriangles(triangles, 0); mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        void OnDestroy()
+        {
+            if (m_Started && graph != null)
+                foreach (RoomShell room in graph.Rooms) if (room != null) room.Rotated -= OnRotated;
+            foreach (Mesh mesh in m_Meshes) if (mesh != null) Destroy(mesh);
+        }
+    }
+}

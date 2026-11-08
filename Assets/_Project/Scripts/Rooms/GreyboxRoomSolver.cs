@@ -42,7 +42,9 @@ namespace NullSpace.Rooms
         /// <summary>S10B: one glowing tile of an exterior path (<see cref="PathLayout"/>). Decor: no collider.</summary>
         PathTile,
         FoldPanel,
-        FoldFrame
+        FoldFrame,
+        ApertureFrame,
+        SensorSurface
     }
 
     /// <summary>
@@ -131,6 +133,7 @@ namespace NullSpace.Rooms
             if (room.IsExterior)
             {
                 SolveExterior(room, boxes);
+                foreach (ApertureLayout aperture in room.apertures) AddAperture(room, aperture, boxes);
                 return boxes;
             }
 
@@ -151,6 +154,7 @@ namespace NullSpace.Rooms
                 AddFixture(room, fixture, boxes);
 
             if (room.IsRotatable) AddRotationMarkings(room, bandEyeHeight, boxes);
+            foreach (ApertureLayout aperture in room.apertures) AddAperture(room, aperture, boxes);
             return boxes;
         }
 
@@ -462,6 +466,14 @@ namespace NullSpace.Rooms
         /// <summary>SYS-13: a Block box, a Tray's four bars and (SYS-14) the tray's plate surface.</summary>
         static void AddFixture(RoomLayout room, FixtureLayout fixture, List<BoxSpec> boxes)
         {
+            if (fixture.IsSensor)
+            {
+                Vector3 n = -FaceGeometry.Normal(fixture.FaceSide);
+                boxes.Add(new BoxSpec($"Sensor_{fixture.id}", GreyboxPart.SensorSurface,
+                    fixture.center + n * 0.003f,
+                    (Vector3.one - Abs(n)) * FixtureLayout.SensorDiameter + Abs(n) * 0.006f));
+                return;
+            }
             if (fixture.IsBlock)
             {
                 boxes.Add(new BoxSpec($"Fixture_{fixture.id}", GreyboxPart.Fixture, fixture.center, fixture.size));
@@ -474,6 +486,55 @@ namespace NullSpace.Rooms
             boxes.Add(new BoxSpec($"Fixture_{fixture.id}_Right", GreyboxPart.Fixture, g.RightCenter, g.VerticalBarSize));
             if (fixture.HasPlate)
                 boxes.Add(new BoxSpec($"{fixture.plate.id}_Surface", GreyboxPart.PlateSurface, g.PlateCenter, g.PlateSize));
+        }
+
+        public static Vector3 ApertureCenter(RoomLayout room, ApertureLayout aperture)
+        {
+            Vector3 n = FaceGeometry.Normal(aperture.Side);
+            Vector3 tangent = aperture.Side == WallSide.East || aperture.Side == WallSide.West ? Vector3.forward : Vector3.right;
+            Vector3 vertical = Mathf.Abs(n.y) > 0.5f ? Vector3.forward : Vector3.up;
+            return FaceGeometry.InnerCenter(room, aperture.Side) + n * (room.wallThickness * 0.5f)
+                + tangent * aperture.offset + vertical * (Mathf.Abs(n.y) > 0.5f ? aperture.offsetZ : aperture.elevation - room.size.y * 0.5f);
+        }
+
+        // Subtract only on aperture-bearing faces. The legacy solver's order and float operations are untouched.
+        static void AddAperture(RoomLayout room, ApertureLayout aperture, List<BoxSpec> boxes)
+        {
+            Vector3 n = FaceGeometry.Normal(aperture.Side), an = Abs(n);
+            Vector3 a = Mathf.Abs(n.x) > 0.5f ? Vector3.forward : Vector3.right;
+            Vector3 b = Mathf.Abs(n.y) > 0.5f ? Vector3.forward : Vector3.up;
+            Vector3 c = ApertureCenter(room, aperture);
+            var hole = new Bounds(c, (Vector3.one - an) * aperture.size + an * (room.wallThickness + 0.2f));
+            var cut = new List<BoxSpec>();
+            foreach (BoxSpec box in boxes)
+            {
+                bool facePart = box.Part == GreyboxPart.Floor || box.Part == GreyboxPart.Ceiling || box.Part == GreyboxPart.Wall
+                    || box.Part == GreyboxPart.SafetyBand || box.Part == GreyboxPart.BandLine || box.Part == GreyboxPart.Lamp;
+                if (!facePart || !box.Bounds.Intersects(hole)) { cut.Add(box); continue; }
+                float a0 = Vector3.Dot(box.Bounds.min, a), a1 = Vector3.Dot(box.Bounds.max, a);
+                float b0 = Vector3.Dot(box.Bounds.min, b), b1 = Vector3.Dot(box.Bounds.max, b);
+                float x0 = Mathf.Max(a0, Vector3.Dot(hole.min, a)), x1 = Mathf.Min(a1, Vector3.Dot(hole.max, a));
+                float y0 = Mathf.Max(b0, Vector3.Dot(hole.min, b)), y1 = Mathf.Min(b1, Vector3.Dot(hole.max, b));
+                if (x1 - x0 < MinSegment || y1 - y0 < MinSegment) { cut.Add(box); continue; }
+                void Piece(int i, float l, float r, float low, float high)
+                {
+                    if (r - l < MinSegment || high - low < MinSegment) return;
+                    Vector3 center = an * Vector3.Dot(box.Center, an) + a * ((l + r) * 0.5f) + b * ((low + high) * 0.5f);
+                    Vector3 size = an * Vector3.Dot(box.Size, an) + a * (r - l) + b * (high - low);
+                    cut.Add(new BoxSpec($"Aperture_{aperture.id}_{box.Name}_{i}", box.Part, center, size));
+                }
+                Piece(0, a0, x0, b0, b1); Piece(1, x1, a1, b0, b1);
+                Piece(2, x0, x1, b0, y0); Piece(3, x0, x1, y1, b1);
+            }
+            boxes.Clear(); boxes.AddRange(cut);
+            const float rim = 0.04f;
+            foreach (int sign in new[] { -1, 1 })
+            {
+                boxes.Add(new BoxSpec($"ApertureFrame_{aperture.id}_{(sign < 0 ? "Left" : "Right")}", GreyboxPart.ApertureFrame,
+                    c + a * (sign * (aperture.size + rim) * 0.5f), a * rim + b * (aperture.size + 2f * rim) + an * room.wallThickness));
+                boxes.Add(new BoxSpec($"ApertureFrame_{aperture.id}_{(sign < 0 ? "Bottom" : "Top")}", GreyboxPart.ApertureFrame,
+                    c + b * (sign * (aperture.size + rim) * 0.5f), a * aperture.size + b * rim + an * room.wallThickness));
+            }
         }
 
         static void AddFoldParts(RoomLayout room, DoorLayout door, List<BoxSpec> boxes)
@@ -565,6 +626,11 @@ namespace NullSpace.Rooms
                 // Trays too: the band must not cover a tray's floor, or the pressure plate sits on top of the paint.
                 foreach (FixtureLayout fixture in room.fixtures)
                 {
+                    if (fixture.IsSensor && Vector3.Dot(FaceGeometry.Normal(fixture.FaceSide), normal) > 0.5f)
+                    {
+                        holes.Add(FaceRect(fixture.GetBounds(room), pivot, axis, across));
+                        continue;
+                    }
                     if (!fixture.IsTray) continue;
                     TrayGeometry tray = GetTrayGeometry(room, fixture);
                     if (Vector3.Dot(-tray.InwardNormal, normal) < 0.5f) continue;
@@ -614,6 +680,11 @@ namespace NullSpace.Rooms
                         holes.Add(FaceRect(DoorCut(room, door), pivot, a, d));
                 foreach (FixtureLayout fixture in room.fixtures)
                 {
+                    if (fixture.IsSensor && Vector3.Dot(FaceGeometry.Normal(fixture.FaceSide), normal) > 0.5f)
+                    {
+                        holes.Add(FaceRect(fixture.GetBounds(room), pivot, a, d));
+                        continue;
+                    }
                     if (!fixture.IsTray) continue;
                     TrayGeometry tray = GetTrayGeometry(room, fixture);
                     if (Vector3.Dot(-tray.InwardNormal, normal) > 0.5f)
