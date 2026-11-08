@@ -1,6 +1,9 @@
 // Paper-level vista, near / mid layer (Tools/Blender/hero/vista_compile.py Near.fbx): open cube rooms lit like the
 // Cycles panorama they sit in front of: albedo (vertex colour, sRGB) x (sun with wrap + hemispheric sky), then the same
 // camera-distance haze as the panorama (d0 / k / colour). Units match the Cycles bake (sun 9 W/m^2 -> 9/pi).
+// Baked path (_Baked = 1, vista_compile.py NearLight.exr on UV0): light = baked + _AmbientAdd instead of the analytic
+// sun / sky (the bake has the sun shadows inside the open cubes; the add lifts the backlit faces and the enclosed box
+// rims that bake to 0).
 // Hand-written HLSL for URP (project rule: no Shader Graph).
 Shader "NullSpace/SHD_PaperVista"
 {
@@ -15,6 +18,9 @@ Shader "NullSpace/SHD_PaperVista"
         _HazeStart ("Haze start (m)", Float) = 15
         _HazeK ("Haze distance (m)", Float) = 430
         _Exposure ("Exposure", Float) = 1
+        _LightMap ("Baked light (linear HDR, UV0)", 2D) = "white" {}
+        _Baked ("Use baked light (0/1)", Float) = 0
+        _AmbientAdd ("Baked path: added sky fill (linear)", Vector) = (0.30, 0.33, 0.38, 1)
         _PaperLut ("Display LUT (Blender AgX MHC)", 2D) = "white" {}
         _LutEV ("Exposure (EV, = Blender view exposure)", Float) = 0.25
     }
@@ -43,14 +49,19 @@ Shader "NullSpace/SHD_PaperVista"
                 float _HazeK;
                 half _Exposure;
                 float _LutEV;
+                float4 _LightMap_ST;
+                float _Baked;
+                half4 _AmbientAdd;
             CBUFFER_END
-            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
+            TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
                 half3 albedo : TEXCOORD2;
+                float2 uv : TEXCOORD3;
             };
             Varyings Vert(Attributes i)
             {
@@ -59,6 +70,7 @@ Shader "NullSpace/SHD_PaperVista"
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 o.albedo = SRGBToLinear(i.color.rgb);
+                o.uv = i.uv;
                 return o;
             }
             half4 Frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
@@ -68,6 +80,8 @@ Shader "NullSpace/SHD_PaperVista"
                 half ndl = saturate((dot(n, l) + _Wrap) / (1 + _Wrap));
                 half3 amb = lerp(_GroundAmbient.rgb, _SkyAmbient.rgb, n.y * 0.5h + 0.5h);
                 half3 c = i.albedo * (_SunColor.rgb * _SunRadiance * ndl + amb);
+                if (_Baked > 0.5)
+                    c = i.albedo * (SAMPLE_TEXTURE2D(_LightMap, sampler_LightMap, i.uv).rgb + _AmbientAdd.rgb);
                 float d = distance(i.positionWS, GetCameraPositionWS());
                 half f = 1 - exp(-max(d - _HazeStart, 0) / _HazeK);
                 c = lerp(c, _HazeColor.rgb, f) * _Exposure;

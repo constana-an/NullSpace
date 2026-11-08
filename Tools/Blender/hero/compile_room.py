@@ -1,6 +1,11 @@
 """Blender room compiler v1 (chapter-3 paper rooms): level JSON + roomId -> baked room for Unity.
 
   Blender -b --factory-startup -P Tools/Blender/hero/compile_room.py -- <level.json> <roomId> [--res 2048] [--samples 128]
+        [--frame-samples N (default 4 x samples)] [--out <dir>]   (default Assets/_Project/Art/Compiled/<levelId>/<roomId>; use a scratch dir for tests)
+
+Supported rooms (v2, layout.load raises otherwise): non-rotating, 4 m high, sides 4-16 m (any x by z), wall doors on
+any wall (fixed = charcoal frame, reconfigurable = orange band), any number of wall windows, floor hatches (flush
+ring + short reveal), and nothing inside the vault space (8 m above the floor, 0.9 m around the walls).
 
 Writes Assets/_Project/Art/Compiled/<levelId>/<roomId>/ :
   Room.fbx       objects "Shell" + "DoorFrame_<socketId>_Baked" (room-local, metres); UV0 = lightmap atlas;
@@ -21,14 +26,17 @@ ROOT = os.path.abspath(os.path.join(HERE, "../../.."))
 sys.path.insert(0, HERE)
 
 import bpy  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
-STYLE_VERSION = "paper-compiled-1"
+STYLE_VERSION = "paper-compiled-1"   # = CompiledPaperStyle.StyleVersion
 
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:]
     LEVEL_JSON, ROOM_ID = os.path.abspath(argv[0]), argv[1]
     RES = int(argv[argv.index("--res") + 1]) if "--res" in argv else 2048
     SAMPLES = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 128
+    OUT = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else None
+    FRAME_SAMPLES = int(argv[argv.index("--frame-samples") + 1]) if "--frame-samples" in argv else SAMPLES * 4
     # bake rays leaving a surface count as camera rays in Cycles: without this the world's camera-only sky boost
     # (materials.sky camera_strength) would light the bake ~2x brighter and flatten every fold
     sys.argv = [sys.argv[0], "--", "compile", "/tmp/_unused.png", "--skycam", "0.45"]
@@ -60,10 +68,34 @@ def albedo_hex(mat):
     return mat.get("albedo", "#808080")
 
 
+# lightmap texel density per object (linear, x the smart-project default): the skylight shaft's fill-lit edges and
+# the dark charcoal frames (little denoise help on small dark islands) get more texels; everything else 1
+TEXEL = (("SkyShaft", 2.6), ("Frame_", 1.7), ("Reveal_", 1.5), ("HatchRing_", 1.6), ("Band_", 1.25),
+         ("BandEdge_", 8.0), ("HatchEdge_", 8.0))   # 3-4 mm white ribbons: below one texel at x1 (baked as dark lines)
+
+
+def flatten_fine_grain():
+    """The hero materials' fine paper grain is a ~9 mm bump (materials._grain, Distance 0.002): below the ~7 mm
+    lightmap texel it bakes into static speckle (the charcoal / orange "noise" of H3 v2). The bake keeps only the
+    60 cm cockle; Unity adds the fibre at screen resolution (SHD_PaperCompiled)."""
+    for m in bpy.data.materials:
+        if m.node_tree:
+            for n in m.node_tree.nodes:
+                if n.bl_idname == "ShaderNodeBump" and abs(n.inputs["Distance"].default_value - 0.002) < 1e-6:
+                    n.inputs["Strength"].default_value = 0.0
+
+
+KEEP_THICKNESS = ("Vault", "SkyShaft")
+
+
+def texel_of(name):
+    return next((f for p, f in TEXEL if name.startswith(p)), 1.0)
+
+
 def main():
     t0 = time.time()
     level, room = L.load(LEVEL_JSON, ROOM_ID)
-    out = os.path.join(ROOT, "Assets/_Project/Art/Compiled", level["levelId"], ROOM_ID)
+    out = OUT or os.path.join(ROOT, "Assets/_Project/Art/Compiled", level["levelId"], ROOM_ID)
     os.makedirs(out, exist_ok=True)
     bh = build_hero
     sc = bh.common.reset(False)
@@ -75,21 +107,27 @@ def main():
     import doors
     import vista
     doors.build(P, "compile")
-    if L.WINDOW["wall"]:
-        vista.window(P)
+    for i, W in enumerate(L.WINDOWS):
+        vista.window(P, W, i)
     bh.lights(sc)
-    # the exterior exists in game (near cubes + panorama): bake with it so the sky is occluded the same way
+    # the exterior exists in game (near cubes + panorama): bake with it so the sky is occluded the same way.
+    # populate() works in level space; the room is built at its own origin, so shift the exterior by -position
     import vista_compile
+    before = set(bpy.data.objects)
     vista_compile.populate(level)
+    rp = room["position"]
+    shift = Vector((-rp["x"], -rp["z"], -rp["y"]))
+    for o in set(bpy.data.objects) - before:
+        o.location += shift
     occluders = {o for o in bpy.data.objects if o.type == "MESH" and o.data.name.startswith(("VNear", "VFar"))}
 
     meshes = [o for o in bpy.data.objects if o.type == "MESH" and o not in occluders]
     plugs = [o for o in meshes if o.name.startswith("BakePlug_")]
     groups = {"Shell": []}
-    for d in L.DOORS:
+    for d in L.DOORS + L.HATCHES:
         groups[f"DoorFrame_{d['socket']}_Baked"] = []
     allowed = ("Floor", "Walls", "Vault", "SkyShaft", "Band_", "BandEdge_", "Head_", "Sill_", "Frame_", "Reveal_",
-               "WindowSplay", "WinFrame_")
+               "WindowSplay", "WinFrame_", "HatchRing_", "HatchEdge_")
     stray = [o.name for o in meshes if o not in plugs and not o.name.startswith(allowed)]
     if stray:
         raise RuntimeError(f"compile_room: unexpected objects in the room build: {stray}")
@@ -101,6 +139,9 @@ def main():
             if o.name in (f"Band_{d['id']}", f"BandEdge_{d['id']}") or (
                     o.name.startswith("Frame_") and o.name.endswith("_" + d["id"])):
                 key = f"DoorFrame_{d['socket']}_Baked"
+        for hc in L.HATCHES:
+            if o.name in (f"HatchRing_{hc['id']}", f"HatchEdge_{hc['id']}"):
+                key = f"DoorFrame_{hc['socket']}_Baked"
         groups[key].append(o)
     import bmesh
     finals = []
@@ -109,8 +150,13 @@ def main():
             continue
         for o in objs:
             for m in list(o.modifiers):
-                if m.type == "SOLIDIFY":
+                # the vault / shaft keep their paper thickness: the fill light's edge glows in the skylight shaft
+                # exist only with the thin shell (H3 v2 item 1: baking the single-sided sheets lost them)
+                if m.type == "SOLIDIFY" and not o.name.startswith(KEEP_THICKNESS):
                     o.modifiers.remove(m)
+            if o.type == "MESH":   # texel density tag (survives convert / join / the bmesh round trip)
+                at = o.data.attributes.new("Texel", "FLOAT", "FACE")
+                at.data.foreach_set("value", [texel_of(o.name)] * len(o.data.polygons))
         bpy.ops.object.select_all(action="DESELECT")
         for o in objs:
             o.select_set(True)
@@ -130,8 +176,11 @@ def main():
                 keep[key(me0.vertices[me0.loops[li].vertex_index].co, p.center)] = me0.corner_normals[li].vector.copy()
         bm = bmesh.new()
         bm.from_mesh(me0)
+        def in_hatch(c):   # a hatch's reveal goes below the floor on purpose
+            g = L.OPEN / 2 + 0.31
+            return any(abs(c.x - hc["cx"]) < g and abs(c.y - hc["cy"]) < g for hc in L.HATCHES)
         hidden = [f for f in bm.faces if (f.normal.z < -0.99 and f.calc_center_median().z < 0.05)
-                  or f.calc_center_median().z < -0.001]
+                  or (f.calc_center_median().z < -0.001 and not in_hatch(f.calc_center_median()))]
         bmesh.ops.delete(bm, geom=hidden, context="FACES")
         bm.to_mesh(me0)
         bm.free()
@@ -163,6 +212,22 @@ def main():
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(30), island_margin=0.0, area_weight=1.0,
                              correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for o in finals:   # per-object texel density: scale the tagged islands (pack_islands keeps relative sizes)
+        me = o.data
+        tex = [1.0] * len(me.polygons)
+        if "Texel" in me.attributes:
+            me.attributes["Texel"].data.foreach_get("value", tex)
+        uv = me.uv_layers.active.data
+        for p, f in zip(me.polygons, tex):
+            if f > 0 and abs(f - 1.0) > 1e-6:
+                for li in p.loop_indices:
+                    uv[li].uv = uv[li].uv * f
+        if "Texel" in me.attributes:
+            me.attributes.remove(me.attributes["Texel"])
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.pack_islands(rotate=True, margin=0.006)
     bpy.ops.object.mode_set(mode="OBJECT")
     img = bpy.data.images.new("Light", RES, RES, alpha=False, float_buffer=True)
@@ -172,10 +237,43 @@ def main():
             n.image = img
             m.node_tree.nodes.active = n
     tb = time.time()
+    flatten_fine_grain()
+    sc.cycles.use_adaptive_sampling = False   # adaptive stopping left speckle on the small charcoal islands
     bake = sc.render.bake
     bake.use_pass_direct, bake.use_pass_indirect, bake.use_pass_color = True, True, False
     bake.margin = 16
     bpy.ops.object.bake(type="DIFFUSE")
+    # second pass: the door frames (orange bands, charcoal frames, hatch rings) at FRAME_SAMPLES. They are lit mostly
+    # by bounce light, and at 1024 spp the denoiser still left blotches on them (H3 v2 "charcoal speckle"); they are
+    # a small part of the atlas, so 4x samples costs little. Merged by the pass's coverage (alpha); margin 4 px stays
+    # inside the 12 px island gaps, so it never overwrites a neighbouring island.
+    frames = [o for o in finals if o.name.startswith("DoorFrame_")]
+    if frames and FRAME_SAMPLES > SAMPLES:
+        img2 = bpy.data.images.new("LightFrames", RES, RES, alpha=True, float_buffer=True)
+        img2.pixels.foreach_set([0.0] * (RES * RES * 4))
+        for o in frames:
+            for m in o.data.materials:
+                n = m.node_tree.nodes.new("ShaderNodeTexImage")
+                n.image = img2
+                m.node_tree.nodes.active = n
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in frames:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = frames[0]
+        sc.cycles.samples = FRAME_SAMPLES
+        bake.margin = 4
+        bpy.ops.object.bake(type="DIFFUSE")
+        import numpy as np
+        a = np.empty(RES * RES * 4, dtype=np.float32)
+        b = np.empty(RES * RES * 4, dtype=np.float32)
+        img.pixels.foreach_get(a)
+        img2.pixels.foreach_get(b)
+        a, b = a.reshape(-1, 4), b.reshape(-1, 4)
+        cover = b[:, 3] > 0.5
+        a[cover, :3] = b[cover, :3]
+        img.pixels.foreach_set(a.ravel())
+        img.update()
+        sc.cycles.samples = SAMPLES
     bake_s = time.time() - tb
     ims = sc.render.image_settings
     ims.file_format, ims.color_depth, ims.exr_codec = "OPEN_EXR", "16", "ZIP"
@@ -197,10 +295,12 @@ def main():
                              colors_type="SRGB", path_mode="STRIP", use_custom_props=False)
     tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in finals}
     manifest = dict(levelId=level["levelId"], roomId=ROOM_ID, hash=room_hash(LEVEL_JSON, ROOM_ID),
-                    styleVersion=STYLE_VERSION, scriptVersion=script_version(), lightmap=RES, samples=SAMPLES,
+                    styleVersion=STYLE_VERSION, scriptVersion=script_version(), lightmap=RES, samples=SAMPLES, frameSamples=FRAME_SAMPLES,
                     bakeSeconds=round(bake_s, 1), denoiseSeconds=round(denoise_s, 1), totalSeconds=round(time.time() - t0, 1),
                     triangles=sum(tris.values()), objects=sorted(tris),
-                    window=dict(wall=L.WINDOW["wall"], width=L.WINDOW["w"], v0=L.WINDOW["v0"], v1=L.WINDOW["v1"]))
+                    size=dict(x=L.RX, z=L.RY), texel=dict(TEXEL),
+                    windows=[dict(wall=w["wall"], width=w["w"], v0=w["v0"], v1=w["v1"]) for w in L.WINDOWS],
+                    hatches=[h["socket"] for h in L.HATCHES])
     with open(os.path.join(out, "manifest.json"), "w") as f:
         json.dump(manifest, f, indent=1)
     print("COMPILED", json.dumps(manifest))

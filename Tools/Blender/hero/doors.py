@@ -172,8 +172,57 @@ def build_heavy_door(P, w, d, compile_mode=False):
     label(w, d, P, c, L.OPEN + fw + 0.14)
 
 
+HATCH_RING, HATCH_REVEAL = 0.3, 0.3
+
+
+def build_hatch(P, hc, compile_mode=True):
+    """Floor hatch (compiler v2): a flush frame ring (top 4 mm above the floor, inside the +-3 cm rule) round the
+    2.2 m opening and a short reveal down to the membrane plane. Orange ring with a centre fold (shading normals
+    tilted toward the opening, the floor stays flat) for reconfigurable hatches, charcoal ring for fixed ones."""
+    from mathutils import Matrix
+    x, y, h, g = hc["cx"], hc["cy"], H, H + HATCH_RING
+    top = 0.004
+    band = hc["kind"] == "band"
+    mats = P["orange"] if band else P["charcoal"]
+    dark = 2 if band else 1
+    ring, edge = MeshBuf(f"HatchRing_{hc['id']}"), MeshBuf(f"HatchEdge_{hc['id']}")
+    inner = [V((x - h, y - h, top)), V((x + h, y - h, top)), V((x + h, y + h, top)), V((x - h, y + h, top))]
+    outer = [V((x - g, y - g, top)), V((x + g, y - g, top)), V((x + g, y + g, top)), V((x - g, y + g, top))]
+    mid = [a.lerp(b, 0.55) for a, b in zip(inner, outer)]
+    c = V((x, y, 0.0))
+    for k in range(4):
+        a, b = k, (k + 1) % 4
+        side = ((inner[a] + inner[b]) / 2 - c)
+        side.z = 0
+        side.normalize()
+        if band:   # two facets per side: the inner one dips toward the hole, the outer one toward the room
+            n_in = (Matrix.Rotation(math.radians(-14), 3, side.cross(V((0, 0, 1)))) @ V((0, 0, 1))).normalized()
+            n_out = (Matrix.Rotation(math.radians(9), 3, side.cross(V((0, 0, 1)))) @ V((0, 0, 1))).normalized()
+            ring.poly([inner[a], inner[b], mid[b], mid[a]], k % 2, normal_dir=(0, 0, 1), shade=n_in)
+            ring.poly([mid[a], mid[b], outer[b], outer[a]], 1 - k % 2 if k != 1 else 2, normal_dir=(0, 0, 1), shade=n_out)
+            ribbon(edge, mid[a], mid[b], (inner[a] + inner[b]) / 2, P["edge"], toward=V((x, y, 2.0)))
+        else:
+            ring.poly([inner[a], inner[b], outer[b], outer[a]], 0 if k % 2 else 1, normal_dir=(0, 0, 1))
+        # paper edge round the outside, and the reveal down to the membrane plane
+        ring.poly([outer[a], outer[b], V((outer[b].x, outer[b].y, 0)), V((outer[a].x, outer[a].y, 0))], dark,
+                  away=V((x, y, 0.0)))
+        ring.poly([inner[a], inner[b], V((inner[b].x, inner[b].y, -HATCH_REVEAL)),
+                   V((inner[a].x, inner[a].y, -HATCH_REVEAL))], dark, toward=V((x, y, -0.1)))
+    ring.build(mats)
+    if band:
+        edge.build([P["edge_hi"]])
+    if compile_mode:
+        mem = MeshBuf(f"BakePlug_{hc['id']}")
+        z = -0.125
+        mem.poly([V((x - h, y - h, z)), V((x + h, y - h, z)), V((x + h, y + h, z)), V((x - h, y + h, z))], 0,
+                 normal_dir=(0, 0, 1))
+        mem.build([P["plug_lit"] if hc["state"] == "connected" else P["plug"]])
+
+
 def build(P, shot):
     cm = shot == "compile"
+    for hc in getattr(L, "HATCHES", []):
+        build_hatch(P, hc, cm)
     for d in L.DOORS:
         w = L.WALLS[d["wall"]]
         if d["kind"] == "band":

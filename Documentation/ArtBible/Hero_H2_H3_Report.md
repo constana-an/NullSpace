@@ -260,3 +260,70 @@ The v2 dark end in (a) is lower than Blender's because Paper_v1's dark slabs, la
 - **Light that changes with game state** (opening a door, ROTATE): the bake is static. State-driven changes stay real-time (membrane glow, lamps); a rotatable room bakes in shell space with shell-fixed lights.
 
 Gates after v2: EditMode 2764 / 2764. Fingerprint pair (one snapshot, base = only these changes reverted): 16 / 17 levels byte-identical; Sandbox_Paper_01 33 presentation lines, 0 Collision.
+
+## S16: paper detail pass (2026-11-07)
+
+Images: `img/s16/` (Blender-side engine-equivalent previews: `preview_compiled.py` / `preview_room.py` / `preview_vista.py` render the compiled assets exactly as `SHD_PaperCompiled` / `SHD_PaperVista` compute them, through Blender's AgX view = the Unity LUT). Unity frames of these changes still need a Unity run (the tree was being edited by the gameplay line during this pass).
+
+### 1. Skylight shaft edge glow (H3 v2 "what remains" 1): fixed in the bake
+- **Cause** (ablation in `S16_shaft_ablation.jpg`): not texel density. The compiler removed the vault / shaft `SOLIDIFY` (1 cm paper thickness) before baking. Rendering the compile scene with and without it: with it the fill light's edge glows and the white mouth appear (= hero); without it they vanish and the faces round the mouth turn beige. Subsurface / sheen / specular off: no change.
+- **Fix**: `compile_room.py` keeps the thickness on `Vault` / `SkyShaft` through bake and export (`KEEP_THICKNESS`). Room_H: 754 → 983 triangles.
+- Side effect, also closer to the hero: the dark slit creases at the wall tops now read (they were flat single sheets).
+- Plus per-object lightmap texel density (`TEXEL`: shaft ×2.6, charcoal frames ×1.7, reveals ×1.5, hatch rings ×1.6, bands ×1.25, linear) and adaptive sampling off for the bake.
+
+### 2. Real-time props in compiled levels (CompiledPaperStyle.Restyle, compiled levels only)
+- **Box**: the hero's folded paper box: every face folded into 4 triangles (X fold, 1.5 % deep), blue-grey `#93A3BB` / `#7E8FA9` on alternate folds, light ridge lines on every fold (SHD_PaperFacet creases), no dark frame. Same renderer, new mesh over the same bounds; `_BaseColor` still drives MovableBodyVisuals' flash / phase tint.
+- **Labels**: Paper_v1 plates × 0.4 (was × 0.6): ~0.2 m high, letters ~9 cm (hero tag 0.15 m, letters 8.5 cm).
+- **Offline membrane**: the hero's light grey vellum `#A3A7AE` with sparse charcoal dashes (Paper_v1: darker bluish grey, dense dot-dash).
+- **Connected membrane** (through-view): whiter vellum (`_Vellum` 0.95/0.97/1, `_See` 0.74) and a wider white edge glow, toward the hero's glowing sheet; the partner-room view stays.
+- **Sealed**: unchanged since v2 (`#8A8D92` grey slab).
+
+### 3. Smaller gaps
+- **Charcoal / orange speckle**: sampling noise that the (unguided) denoiser turns into blotches on the frames, which are lit mostly by bounce light (checked: it scales with the sample count; Cycles' shadow-terminator offsets change nothing). Fix: a second bake pass for the `DoorFrame_*` objects only at 4× samples (`--frame-samples`, default 4096 when the room has 1024), merged into the atlas by the pass's coverage before denoising; plus frames ×1.7 texels and adaptive sampling off. Also, for the bake only, the hero materials' ~9 mm fine paper bump is zeroed (it is below the 7 mm texel; Unity adds its own fibre at screen resolution).
+- **White fold ribbons on the orange bands** (3–4 mm strips) baked as dark lines at ×1 texel; now ×8 (`BandEdge_`, `HatchEdge_`).
+- **Glass mullion ghosting**: Paper_v1's glass object keeps its name / renderer but gets a plain box mesh over the same bounds (no mullion sub-meshes) in compiled rooms.
+- **Near vista cubes** (`S16_vista.jpg`): `vista_compile.py` now also bakes the near layer's light (`NearLight.exr`, 1024², 512 spp + OIDN, 15 s, same sun / sky / far cubes as the panorama; thin faces up to ×4 texels), and `SHD_PaperVista` has a baked path (`albedo × (baked + _AmbientAdd)`, then the same haze + LUT).
+  **Result: not better.** It adds soft gradation inside the open cubes, but seen through the east loggia the cubes are backlit by the game sun (the hero vista shot used its own front-lit sun), so the baked version is flatter and greyer than the H3 v2 analytic shader, and no closer to the hero. Recommendation: keep the analytic look as default (one-line switch in `CompiledPaperStyle.ApplyVista`, `_Baked` = 0); the baked path stays available. The real gap to the hero here is the light direction, which is a scene decision (sun from the west / south would front-light this view but changes the room bake), not a shader one.
+- **Determinism bug** found on the way: `room_shell._wall_top_us` seeded its RNG with Python's `hash(str)`, which is randomised per process, so every compile run produced different walls / vault. Seeded from the wall key now; two runs are byte-identical (geometry dump).
+
+### 4. Compiler v2: what is supported now
+| | v1 | v2 |
+|---|---|---|
+| room size | 8 × 4 × 8 only | any x × z from 4 to 16 m, height 4 m |
+| windows | one | any number of wall windows (`WindowSplay_<i>`, `WinFrame_*_<i>`) |
+| doors | wall doors | wall doors on any wall; **floor hatches** (flush ring, top 4 mm above the floor; orange folded ring with ridge for reconfigurable, charcoal ring for fixed; 0.3 m reveal; part of `DoorFrame_<socket>_Baked`) |
+| not supported (raises) | — | rotatable rooms, heights ≠ 4 m, ceiling hatches (the vault occupies that space), any room inside the vault space (8 m above the floor, 0.9 m round the walls) |
+| exterior during the bake | level-space (only correct for a room at the origin) | shifted by the room position |
+
+- Long / short walls: the hero's fold lines and V slits are scaled along the wall; ring C of the vault scales with the plan, the skylight mouth and shaft scale with the shorter side (stay square); walls ≥ 11 m get two mid points in ring B; floors ≥ 64 m² get extra floor hubs (≈ 1 per 8 m²).
+- **Room_H is unchanged by the generalisation**: a per-object vertex / face / normal dump of the built room is byte-identical before and after (after the determinism fix).
+- Tested in a scratch level (not in the repo): 6 × 4 × 12 with one window, two floor hatches (reconfigurable + fixed) and wall doors on S / E; 8 × 4 × 8 with two windows (E + S); 12 × 4 × 8 with a 5.4 m loggia and three doors.
+- Unity side: the axis solve uses the head bar of a wall door, or for a hatch the centre of Paper_v1's hatch bars (it had no head bar and would have failed the room).
+- Bigger rooms need a bigger lightmap for the same texel size: 2048 is right up to ~8 × 8; use `--res 4096` (22 MB GPU) or accept softer light above that.
+- `compile_room.py --out <dir>` / `vista_compile.py --out <dir>` write somewhere else (tests).
+
+### Unity results (CompiledRoomCapture, same four poses as H3)
+`img/s16/S16_unity_vs_hero.jpg` (hero | Unity H3 v2 | Unity S16). Engine-equivalent Blender previews: `S16_bake_vs_hero.jpg`, `S16_shaft_ablation.jpg`, `S16_vista.jpg`, `S16_compiler_v2_rooms.jpg`.
+
+| Shot | What changed (S16) | Gap that remains |
+|---|---|---|
+| a | small label tags; hero folded box (blue-grey, X folds, no dark frame); clean charcoal / orange frames with white fold ribbons; dark slit creases at the wall tops (as in the hero) | the slit wedges at the wall tops are heavier / blacker than the hero's; faint mottling on some big wall / vault faces (the paper thickness faces take ~15 % of the atlas, so the rest has fewer texels); tray, lamp, cable, EXIT are still Paper_v1 designs; H_03 shows as a plain grey slab in this capture (the offline vellum restyle applies only when the graph marks it offline) |
+| b | shaft edge glows and the white mouth, stepped ledges lit, dark slit creases bottom-left | some vault faces still read slightly warmer / beiger than the hero (H3 v2 item 4, not addressed) |
+| c | no mullion ghost lines (plain pane) | the near cubes are still flatter than the hero; the baked-light option did not help (backlit by the game sun), so the analytic look stays the default |
+| d | whiter vellum and edge glow on the through-view membrane; less grain on the charcoal frame | the frame still shows some grain at close range; the membrane is still dominated by the blue through-view, while the hero's is a glowing white sheet (different design target) |
+
+### Gates
+- EditMode **2940 / 2940** (`Tools/verify.sh`).
+- Fingerprints: the 16 other levels are byte-identical to the lead's P1 dump. Sandbox_Paper_01 vs the v2 dump differs in 5 presentation lines: 3 label scales 0.6 → 0.4, the glass mesh, the box mesh. **0 Collision lines.** A 6th line, `PF_Player/ShadowProxy` (`AddPlayerShadow`, v2), appears in some runs of the same tree and not in others: a pre-existing flake, not fixed here.
+- macOS Release build: 142.8 MB, 0 errors.
+
+### Frame time (macOS Release, Apple M3, `-level Sandbox_Paper_01 -frametimes -novsync`, spawn view, 25 s after a 1.5 s warm-up)
+| Resolution | avg | p50 | p95 | max |
+|---|---|---|---|---|
+| 1280 × 720 windowed | 2.74 ms (365 fps) | 2.79 ms | 3.59 ms | 11.9 ms |
+| 2880 × 1864 native fullscreen | 15.04 ms (66 fps) | 14.94 ms | 15.67 ms | 20.0 ms |
+
+- Native is just inside the 16.7 ms budget. The time scales with the pixel count (5.8× the pixels, 5.5× the time), so it is GPU fill-bound. A Retina render scale of ~0.75 would give comfortable headroom.
+- A first 720p run measured p95 41 ms while Cycles bakes were using the GPU at the same time. Discarded; the clean rerun is above.
+- `FrameTimeProbe` (Rendering, opt-in `-frametimes`) now also logs p50 / p95 and one line per second.
+- Only the spawn view was measured: the probe does not move the camera, and gameplay code is not this line's.

@@ -6,8 +6,9 @@ Writes Assets/_Project/Art/Compiled/<levelId>/Vista/:
   Pano.exr     equirectangular HDR (linear) of the FAR layers (> 110 m: lattice clusters, scatter, haze, sky), from the
                level centre -> Unity skybox (Skybox/Panoramic). No parallax needed at that distance.
   Near.fbx     the NEAR / MID layer (25-110 m): open-fronted cube rooms facing the level, charcoal door frames / grey
-               slabs on their back walls; per-face albedo in vertex colour -> real geometry with SHD_PaperVista
-               (sun + sky + distance haze matched to the panorama).
+               slabs on their back walls; per-face albedo in vertex colour, UV0 = NearLight atlas -> real geometry
+               with SHD_PaperVista (baked light x albedo + distance haze matched to the panorama).
+  NearLight.exr  lighting only (diffuse direct + indirect, sun shadows inside the open cubes) for Near.fbx.
   manifest.json  hash (same rule as rooms, roomId = "Vista"), counts, timings.
 """
 import json
@@ -30,6 +31,9 @@ if __name__ == "__main__":
     LEVEL_JSON = os.path.abspath(argv[0])
     PANO = int(argv[argv.index("--pano") + 1]) if "--pano" in argv else 4096
     SAMPLES = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 128
+    NEAR_RES = int(argv[argv.index("--near-res") + 1]) if "--near-res" in argv else 1024
+    NEAR_SAMPLES = int(argv[argv.index("--near-samples") + 1]) if "--near-samples" in argv else 512
+    OUT = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else None
     sys.argv = [sys.argv[0], "--", "vista_compile", "/tmp/_unused.png"]
 import build_hero  # noqa: E402
 import compile_room  # noqa: E402  (hash helpers only; its main() runs only under -P)
@@ -96,11 +100,75 @@ def populate(level):
     return near, eye
 
 
+def bake_near(sc, ob, out):
+    """Lighting-only lightmap for the joined near layer (same sun / sky / far cubes as the panorama)."""
+    import subprocess
+    import materials as M
+    # bake rays count as camera rays: the sky must light the bake at its plain strength (see compile_room.py)
+    for n in sc.world.node_tree.nodes:
+        if n.bl_idname == "ShaderNodeMapRange" and n.inputs["To Max"].is_linked is False and \
+                any(lk.from_node.bl_idname == "ShaderNodeLightPath" for lk in n.inputs["Value"].links):
+            n.inputs["To Max"].default_value = n.inputs["To Min"].default_value
+    # plain diffuse paper for the bake (the hazed materials mix in camera-distance emission)
+    tint = {"X_paper": "#F2F1EE", "X_char": "#3E3F44", "X_grey": "#8D9096"}
+    me = ob.data
+    for i, m in enumerate(list(me.materials)):
+        key = next((k for k in tint if m.name.startswith(k)), "X_paper")
+        me.materials[i] = M.paper("Bake_" + key, tint[key], grain=0.0, tint_var=0.0)
+    while len(me.uv_layers):
+        me.uv_layers.remove(me.uv_layers[0])
+    me.uv_layers.new(name="Lightmap")
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(30), island_margin=0.0, area_weight=1.0,
+                             correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    # every box face is its own island (90 deg apart): thin faces (wall rims, frames) get more texels, else their
+    # 1-2 texel islands bleed dark into outlines the hero does not have
+    uv = me.uv_layers.active.data
+    for p in me.polygons:
+        vs = [me.vertices[i].co for i in p.vertices]
+        if len(vs) != 4:
+            continue
+        short = min((vs[1] - vs[0]).length, (vs[2] - vs[1]).length) * ob.scale.x   # mesh is in near[0]'s scaled space
+        f = max(1.0, min(4.0, 0.9 / max(short, 1e-3)))
+        if f > 1.0:
+            for li in p.loop_indices:
+                uv[li].uv = uv[li].uv * f
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=True, margin=0.004)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    img = bpy.data.images.new("NearLight", NEAR_RES, NEAR_RES, alpha=False, float_buffer=True)
+    for m in me.materials:
+        n = m.node_tree.nodes.new("ShaderNodeTexImage")
+        n.image = img
+        m.node_tree.nodes.active = n
+    sc.cycles.samples = NEAR_SAMPLES
+    sc.cycles.use_adaptive_sampling = False
+    bake = sc.render.bake
+    bake.use_pass_direct, bake.use_pass_indirect, bake.use_pass_color = True, True, False
+    bake.margin = 8
+    tb = time.time()
+    bpy.ops.object.bake(type="DIFFUSE")
+    ims = sc.render.image_settings
+    ims.file_format, ims.color_depth, ims.exr_codec = "OPEN_EXR", "16", "ZIP"
+    path = os.path.join(out, "NearLight.exr")
+    img.save_render(path, scene=sc)
+    subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", "-P", os.path.join(HERE, "tools", "denoise_exr.py"),
+                    "--", path, path], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return time.time() - tb
+
+
 def main():
     t0 = time.time()
     with open(LEVEL_JSON) as f:
         level = json.load(f)
-    out = os.path.join(ROOT, "Assets/_Project/Art/Compiled", level["levelId"], "Vista")
+    out = OUT or os.path.join(ROOT, "Assets/_Project/Art/Compiled", level["levelId"], "Vista")
     os.makedirs(out, exist_ok=True)
     sc = build_hero.common.reset(False)
     sc.cycles.samples = SAMPLES
@@ -149,6 +217,8 @@ def main():
         rgb = [int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4)]
         for li in p.loop_indices:
             col.data[li].color_srgb = (*rgb, 1.0)
+    # 3) bake the near layer's light (H3 v2 item 6: the analytic shader had no shadows inside the open cubes)
+    bake_s = bake_near(sc, ob, out)
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
     bpy.ops.export_scene.fbx(filepath=os.path.join(out, "Near.fbx"), use_selection=True,
@@ -160,7 +230,8 @@ def main():
     manifest = dict(levelId=level["levelId"], roomId="Vista", hash=compile_room.room_hash(LEVEL_JSON, "Vista"),
                     styleVersion=compile_room.STYLE_VERSION, scriptVersion=compile_room.script_version(),
                     pano=[PANO, PANO // 2], samples=SAMPLES, panoSeconds=round(pano_s, 1), nearRooms=len(near),
-                    nearTriangles=tris, farObjects=n_far, eye=eye_unity, haze="#C2D7F2",
+                    nearTriangles=tris, farObjects=n_far, nearLightmap=NEAR_RES, nearSamples=NEAR_SAMPLES,
+                    nearBakeSeconds=round(bake_s, 1), eye=eye_unity, haze="#C2D7F2",
                     totalSeconds=round(time.time() - t0, 1))
     with open(os.path.join(out, "manifest.json"), "w") as f:
         json.dump(manifest, f, indent=1)

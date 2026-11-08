@@ -1,25 +1,42 @@
 {
  "levelId": "Sandbox_Paper_01",
  "roomId": "Room_H",
- "hash": "3f9bb9bf1e3b5ad02db1462a75d216175057436dc78e0bb1bc3e21041683ea8e",
+ "hash": "77d45b37be6bfce65558065bd38d9770f703942d8d1f1df98136a2467e62d302",
  "styleVersion": "paper-compiled-1",
- "scriptVersion": "ea309ecc4f9ebfc82b341809eaf41960b9eb4c68458c17c308b40206a240766c",
+ "scriptVersion": "f5fa41a94f92aa3883aa50bc40aa6eae0b8179d3c38b4c91a64a51755a65b0c9",
  "lightmap": 2048,
  "samples": 1024,
- "bakeSeconds": 606.4,
- "denoiseSeconds": 3.0,
- "totalSeconds": 612.5,
- "triangles": 754,
+ "frameSamples": 4096,
+ "bakeSeconds": 617.1,
+ "denoiseSeconds": 2.3,
+ "totalSeconds": 622.1,
+ "triangles": 983,
  "objects": [
   "DoorFrame_Socket_H_01_Baked",
   "DoorFrame_Socket_H_02_Baked",
   "DoorFrame_Socket_H_03_Baked",
   "Shell"
  ],
- "window": {
-  "wall": "E",
-  "width": 5.4,
-  "v0": 0.25,
-  "v1": 2.85
- }
+ "size": {
+  "x": 8.0,
+  "z": 8.0
+ },
+ "texel": {
+  "SkyShaft": 2.6,
+  "Frame_": 1.7,
+  "Reveal_": 1.5,
+  "HatchRing_": 1.6,
+  "Band_": 1.25,
+  "BandEdge_": 8.0,
+  "HatchEdge_": 8.0
+ },
+ "windows": [
+  {
+   "wall": "E",
+   "width": 5.4,
+   "v0": 0.25,
+   "v1": 2.85
+  }
+ ],
+ "hatches": []
 }

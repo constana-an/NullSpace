@@ -13,8 +13,8 @@ OPEN = 2.2
 
 
 class Wall:
-    def __init__(self, key, origin, U, OUT):
-        self.key, self.o, self.U, self.OUT = key, V(origin), V(U), V(OUT)
+    def __init__(self, key, origin, U, OUT, length=8.0):
+        self.key, self.o, self.U, self.OUT, self.length = key, V(origin), V(U), V(OUT), length
 
     def P(self, u, v, d=0.0):
         return self.o + self.U * u + V((0, 0, v)) + self.OUT * d
@@ -24,13 +24,26 @@ class Wall:
         return -self.OUT
 
 
-WALLS = {
-    "N": Wall("N", (-4, 4, 0), (1, 0, 0), (0, 1, 0)),
-    "E": Wall("E", (4, 4, 0), (0, -1, 0), (1, 0, 0)),
-    "S": Wall("S", (4, -4, 0), (-1, 0, 0), (0, -1, 0)),
-    "W": Wall("W", (-4, -4, 0), (0, 1, 0), (-1, 0, 0)),
-}
+RX, RY = 8.0, 8.0       # interior extents along Blender x (= Unity x) and Blender y (= Unity z, North)
+WALLS = {}
 ORDER = ["N", "E", "S", "W"]          # perimeter loop; wall k ends where wall k+1 starts
+
+
+def set_size(rx, ry):
+    """Room interior rx (x) by ry (North) metres; the walls run left->right as seen from inside."""
+    global RX, RY
+    RX, RY = float(rx), float(ry)
+    hx, hy = RX / 2, RY / 2
+    WALLS.clear()
+    WALLS.update({
+        "N": Wall("N", (-hx, hy, 0), (1, 0, 0), (0, 1, 0), RX),
+        "E": Wall("E", (hx, hy, 0), (0, -1, 0), (1, 0, 0), RY),
+        "S": Wall("S", (hx, -hy, 0), (-1, 0, 0), (0, -1, 0), RX),
+        "W": Wall("W", (-hx, -hy, 0), (0, 1, 0), (-1, 0, 0), RY),
+    })
+
+
+set_size(ROOM, ROOM)
 
 # corner fold: recessed vertical crease at each corner, half-width along each wall (bottom, top) and apex depth
 CORNER_W0, CORNER_W1 = 0.12, 0.30
@@ -47,6 +60,8 @@ DOORS = [
 ]
 BAND_DEPTH = 0.34       # band inner edge recessed this far behind the plane (into the reveal)
 WINDOW = dict(wall="E", c=4.0, v0=1.0, v1=2.6, w=3.0, splay=(0.36, 0.30, 0.26, 0.30), depth=0.30)
+WINDOWS = [WINDOW]      # compiler v2: any number of wall windows (WINDOW = the first, kept for the hero scripts)
+HATCHES = []            # compiler v2: floor hatches, dict(id, socket, kind band|heavy, cx, cy, up)
 TRAY = dict(wall="W", c=6.0, v=1.6, inner=1.6, rim=0.2, depth=0.6)
 BOX = dict(center=(-2.0, 1.5, 0.0), size=1.0)
 EXIT = dict(center=(2.6, 1.0, 0.0), size=1.6)
@@ -70,8 +85,8 @@ def door_outline(d):
     return [(c - h - w, 0.0), (c + h + w, 0.0), (c + h + w, OPEN + hd), (c - h - w, OPEN + hd)]
 
 
-def window_outline():
-    w = WINDOW
+def window_outline(w=None):
+    w = WINDOW if w is None else w
     sl, sb, sr, st = w["splay"]
     h = w["w"] / 2
     c = w["c"]
@@ -86,8 +101,7 @@ def slit_outline(s):
 
 def holes(key):
     out = [door_outline(d) for d in DOORS if d["wall"] == key]
-    if WINDOW["wall"] == key:
-        out.append(window_outline())
+    out += [window_outline(w) for w in WINDOWS if w["wall"] == key]
     out += [slit_outline(s) for s in SLITS.get(key, [])]
     return out
 
@@ -96,65 +110,104 @@ def holes(key):
 BAND_PRESETS = [dict(wl0=0.30, wl1=0.44, wr0=0.58, wr1=0.36, hl=0.60, hr=0.40),
                 dict(wl0=0.52, wl1=0.36, wr0=0.30, wr1=0.46, hl=0.38, hr=0.62)]
 WALL_OF = {"North": "N", "East": "E", "South": "S", "West": "W"}
+# hand-placed V slits of the 8 m hero walls (u, apex, top half width, crease depth); scaled to other wall lengths
+HERO_SLITS = {k: list(v) for k, v in SLITS.items()}
+MIN_SIDE, MAX_SIDE = 4.0, 16.0
+# the vault rises to ~7.9 m above the floor and ~0.8 m outside the wall planes: nothing may sit there
+VAULT_TOP, VAULT_OUT = 8.0, 0.9
 
 
 def wall_u(wall_key, offset):
     """Data offset (North/South along +X, East/West along +Z, Unity) -> u along our wall (left->right inside)."""
-    h = ROOM / 2
+    h = WALLS[wall_key].length / 2
     return {"N": h + offset, "S": h - offset, "W": h + offset, "E": h - offset}[wall_key]
 
 
+def _window_from(w):
+    v0, v1 = w["elevation"], w["elevation"] + w["height"]
+    side = 0.42 if w["width"] > 4.0 else 0.36
+    key = WALL_OF[w["wall"]]
+    return dict(wall=key, c=wall_u(key, w.get("offset", 0.0)), v0=v0, v1=v1, w=w["width"],
+                splay=(side, max(0.0, min(0.30, v0 - 0.12)), side * 0.85, max(0.0, min(0.30, WALL_TOP - 0.06 - v1))),
+                depth=0.30)
+
+
+def _check_clear_above(level, room):
+    """The vault needs the space above the room (to VAULT_TOP) and a VAULT_OUT margin around the walls."""
+    p, s = room["position"], room["size"]
+    lo = (p["x"] - s["x"] / 2 - VAULT_OUT, p["y"] + s["y"], p["z"] - s["z"] / 2 - VAULT_OUT)
+    hi = (p["x"] + s["x"] / 2 + VAULT_OUT, p["y"] + VAULT_TOP, p["z"] + s["z"] / 2 + VAULT_OUT)
+    for o in level["rooms"]:
+        if o is room:
+            continue
+        q, t = o["position"], o["size"]
+        olo = (q["x"] - t["x"] / 2, q["y"], q["z"] - t["z"] / 2)
+        ohi = (q["x"] + t["x"] / 2, q["y"] + t["y"], q["z"] + t["z"] / 2)
+        if all(olo[i] < hi[i] - 1e-3 and ohi[i] > lo[i] + 1e-3 for i in range(3)):
+            raise ValueError(f"{room['roomId']}: room {o['roomId']} sits in the vault space above it "
+                             f"(needs {VAULT_TOP} m clear above the floor and {VAULT_OUT} m around the walls)")
+
+
 def load(level_path, room_id):
-    """Replace DOORS / WINDOW / TRAY / SLITS from the level JSON (compiler v1: 8 x 4 x 8 rooms, wall doors only)."""
+    """Replace size / DOORS / WINDOWS / HATCHES / SLITS from the level JSON.
+
+    Compiler v2 supports: non-rotating rooms, height 4 m, sides 4-16 m (any x by z), wall doors on any wall,
+    any number of wall windows, floor hatches. Not supported (raises): rotatable rooms, other heights, ceiling
+    hatches (the vault occupies the space above), a room stacked inside the vault space."""
     import json
     global WINDOW, TRAY
     with open(level_path) as f:
         level = json.load(f)
     room = next(r for r in level["rooms"] if r["roomId"] == room_id)
     s = room["size"]
-    if (s["x"], s["y"], s["z"]) != (8.0, 4.0, 8.0) or room.get("rotation", {}).get("allowedAxes"):
-        raise ValueError(f"compiler v1 supports non-rotating 8x4x8 rooms only, got {room_id} {s}")
+    if room.get("rotation", {}).get("allowedAxes"):
+        raise ValueError(f"compiler: {room_id} is rotatable (bake in shell space is not implemented)")
+    if abs(s["y"] - H_COLL) > 1e-6:
+        raise ValueError(f"compiler: {room_id} height {s['y']} m; only {H_COLL} m rooms are supported")
+    if not (MIN_SIDE <= s["x"] <= MAX_SIDE and MIN_SIDE <= s["z"] <= MAX_SIDE):
+        raise ValueError(f"compiler: {room_id} sides {s['x']} x {s['z']} m outside {MIN_SIDE}-{MAX_SIDE} m")
+    _check_clear_above(level, room)
+    set_size(s["x"], s["z"])
     connected = {c[k] for c in level.get("connections", []) for k in ("a", "b")}
     DOORS.clear()
+    HATCHES.clear()
     bands = 0
     for d in room["doors"]:
-        if d["wall"] not in WALL_OF:
-            raise ValueError(f"{d['socketId']}: hatches are not supported by compiler v1")
-        door = dict(id=d["socketId"].replace("Socket_", ""), socket=d["socketId"], wall=WALL_OF[d["wall"]],
-                    c=wall_u(WALL_OF[d["wall"]], d.get("offset", 0.0)),
-                    state="connected" if d["socketId"] in connected else
-                    ("offline" if d.get("powered", True) is False else "sealed"))
-        if d.get("kind", "Fixed") == "Reconfigurable":
+        state = ("connected" if d["socketId"] in connected else
+                 ("offline" if d.get("powered", True) is False else "sealed"))
+        kind = "band" if d.get("kind", "Fixed") == "Reconfigurable" else "heavy"
+        if d["wall"] == "Ceiling":
+            raise ValueError(f"{d['socketId']}: ceiling hatches are not supported (the vault occupies that space)")
+        if d["wall"] == "Floor":
+            up = {"North": (0, 1), "South": (0, -1), "East": (1, 0), "West": (-1, 0)}[d.get("up", "North")]
+            HATCHES.append(dict(id=d["socketId"].replace("Socket_", ""), socket=d["socketId"], kind=kind, state=state,
+                                cx=d.get("offset", 0.0), cy=d.get("offsetZ", 0.0), up=up))
+            continue
+        key = WALL_OF[d["wall"]]
+        door = dict(id=d["socketId"].replace("Socket_", ""), socket=d["socketId"], wall=key,
+                    c=wall_u(key, d.get("offset", 0.0)), state=state)
+        if kind == "band":
             door.update(kind="band", **BAND_PRESETS[bands % 2])
             bands += 1
         else:
             door.update(kind="heavy", w=0.46, head=0.46)
         DOORS.append(door)
-    wins = room.get("windows", [])
-    if len(wins) > 1:
-        raise ValueError("compiler v1: one window per room")
-    if wins:
-        w = wins[0]
-        v0, v1 = w["elevation"], w["elevation"] + w["height"]
-        side = 0.42 if w["width"] > 4.0 else 0.36
-        WINDOW = dict(wall=WALL_OF[w["wall"]], c=wall_u(WALL_OF[w["wall"]], w.get("offset", 0.0)),
-                      v0=v0, v1=v1, w=w["width"],
-                      splay=(side, max(0.0, min(0.30, v0 - 0.12)), side * 0.85, max(0.0, min(0.30, WALL_TOP - 0.06 - v1))),
-                      depth=0.30)
-    else:
-        WINDOW = dict(wall=None, c=0, v0=0, v1=0, w=0, splay=(0, 0, 0, 0), depth=0)
-    # slits: keep the hand-placed ones that stay clear of every opening (+0.35 m), else none on that wall
-    for key in list(SLITS):
+    WINDOWS.clear()
+    WINDOWS.extend(_window_from(w) for w in room.get("windows", []))
+    WINDOW = WINDOWS[0] if WINDOWS else dict(wall=None, c=0, v0=0, v1=0, w=0, splay=(0, 0, 0, 0), depth=0)
+    # slits: the hero's hand-placed ones, scaled along longer / shorter walls; keep those clear of every opening
+    for key in ORDER:
+        k = WALLS[key].length / ROOM
         keep = []
-        for sl in SLITS[key]:
-            u, hw = sl[0], sl[2]
-            clear = True
-            for poly in [door_outline(d) for d in DOORS if d["wall"] == key] + (
-                    [window_outline()] if WINDOW["wall"] == key else []):
+        for (u, apex, hw, dtop) in HERO_SLITS.get(key, []):
+            u = u * k
+            clear = 0.6 < u - hw and u + hw < WALLS[key].length - 0.6
+            for poly in [door_outline(d) for d in DOORS if d["wall"] == key] + [
+                    window_outline(w) for w in WINDOWS if w["wall"] == key]:
                 lo, hi = min(p[0] for p in poly), max(p[0] for p in poly)
                 if u + hw > lo - 0.35 and u - hw < hi + 0.35:
                     clear = False
             if clear:
-                keep.append(sl)
+                keep.append((u, apex, hw, dtop))
         SLITS[key] = keep
     return level, room

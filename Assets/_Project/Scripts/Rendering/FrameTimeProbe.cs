@@ -24,6 +24,9 @@ namespace NullSpace.Rendering
         RoomShell[] m_Rooms = Array.Empty<RoomShell>();
         int m_SceneHandle = -1;
         int m_Spikes;
+        int m_Second;
+        float m_SecSum, m_SecMax;
+        int m_SecFrames;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -61,6 +64,18 @@ namespace NullSpace.Rendering
             string segment = Segment();
             if (!m_Samples.TryGetValue(segment, out List<float> list)) m_Samples[segment] = list = new List<float>();
             list.Add(dt);
+            int sec = Mathf.FloorToInt(Time.realtimeSinceStartup - m_Started);
+            if (sec != m_Second && m_SecFrames > 0)
+            {
+                // one line per second: shows whether slow frames are a burst (loading, focus) or sustained (GPU cost)
+                Debug.Log($"[FrameTimes] sec={m_Second} frames={m_SecFrames} avgMs={m_SecSum / m_SecFrames * 1000f:F2} maxMs={m_SecMax * 1000f:F1} focus={Application.isFocused}");
+                m_SecSum = m_SecMax = 0f;
+                m_SecFrames = 0;
+            }
+            m_Second = sec;
+            m_SecSum += dt;
+            m_SecMax = Mathf.Max(m_SecMax, dt);
+            m_SecFrames++;
             if (dt > 0.025f && m_Spikes++ < 20)
                 Debug.Log($"[FrameTimes] spike {dt * 1000f:F1}ms segment={segment} t={Time.realtimeSinceStartup - m_Started:F2}s frame={Time.frameCount}");
         }
@@ -96,8 +111,10 @@ namespace NullSpace.Rendering
             var sorted = samples.OrderByDescending(s => s).ToList();
             int worst = Mathf.Max(1, sorted.Count / 100);
             float low = sorted.Take(worst).Average();
+            float p95 = sorted[Mathf.Min(sorted.Count - 1, sorted.Count / 20)];
+            float p50 = sorted[sorted.Count / 2];
             return $"[FrameTimes] segment={segment} frames={samples.Count} avgMs={avg * 1000f:F2} avgFps={1f / avg:F1} " +
-                   $"low1%Fps={1f / low:F1} maxMs={sorted[0] * 1000f:F2}";
+                   $"p50Ms={p50 * 1000f:F2} p95Ms={p95 * 1000f:F2} low1%Fps={1f / low:F1} maxMs={sorted[0] * 1000f:F2}";
         }
     }
 }

@@ -14,14 +14,16 @@ from doors import wbox
 
 
 # ---------------------------------------------------------------------------------------------- window
-def window(P):
-    w = L.WALLS[L.WINDOW["wall"]]
-    W = L.WINDOW
+def window(P, W=None, idx=0):
+    """One wall window (W = a layout.WINDOWS entry; default the first). idx > 0 suffixes the object names."""
+    W = L.WINDOW if W is None else W
+    w = L.WALLS[W["wall"]]
+    sfx = f"_{idx}" if idx else ""
     c, h, v0, v1, D = W["c"], W["w"] / 2, W["v0"], W["v1"], W["depth"]
-    o = [V(p) for p in L.window_outline()]                    # BL, BR, TR, TL
+    o = [V(p) for p in L.window_outline(W)]                   # BL, BR, TR, TL
     inner = [V((c - h, v0)), V((c + h, v0)), V((c + h, v1)), V((c - h, v1))]
     front = w.P(c, (v0 + v1) / 2, -2.5)
-    mb = MeshBuf("WindowSplay")
+    mb = MeshBuf("WindowSplay" + sfx)
     for si, (a, b) in enumerate(((0, 1), (1, 2), (2, 3), (3, 0))):
         oa, ob, ia, ib = o[a], o[b], inner[a], inner[b]
         ca, cb = oa.lerp(ia, 0.5), ob.lerp(ib, 0.5)
@@ -40,7 +42,7 @@ def window(P):
     f = 0.035   # thin paper frame + one mullion
     for nm, u0, u1, a0, a1 in (("L", c - h, c - h + f, v0, v1), ("R", c + h - f, c + h, v0, v1),
                                ("T", c - h, c + h, v1 - f, v1), ("B", c - h, c + h, v0, v0 + f)):
-        wbox(f"WinFrame_{nm}", w, u0, u1, a0, a1, D - 0.01, D + 0.03, P["edge"])
+        wbox(f"WinFrame_{nm}{sfx}", w, u0, u1, a0, a1, D - 0.01, D + 0.03, P["edge"])
 
 
 # ---------------------------------------------------------------------------------------------- cube rooms

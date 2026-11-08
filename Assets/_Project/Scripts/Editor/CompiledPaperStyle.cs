@@ -84,6 +84,12 @@ namespace NullSpace.EditorTools
             Material open = ctx.Graph.MembraneOpen;
             foreach (Renderer r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (r.name.StartsWith(GreyboxRoomBuilder.MembranePrefix) && r.sharedMaterial == open) r.sharedMaterial = view;
+            // hero: the connected membrane is a glowing white vellum sheet (the through-view stays behind it)
+            view.SetColor("_Vellum", new Color(0.95f, 0.97f, 1f));
+            view.SetFloat("_See", 0.74f);
+            view.SetColor("_EdgeColor", new Color(0.96f, 0.98f, 1f));
+            view.SetFloat("_EdgeGlow", 3f);
+            view.SetFloat("_EdgeWidth", 0.045f);
             ctx.Graph.MembraneOpen = view;
             var tv = new GameObject(MembraneThroughView.ObjectName).AddComponent<MembraneThroughView>();
             tv.Graph = ctx.Graph;
@@ -115,20 +121,92 @@ namespace NullSpace.EditorTools
             foreach (Renderer r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (r.sharedMaterial == sealedOld) r.sharedMaterial = sealedNew;
             ctx.Graph.MembraneSealed = sealedNew;
-            foreach (var (_, go) in ctx.Objects)
+            // box: the hero's folded paper box (blue-grey, an X fold on every face, no dark frame). Same renderer,
+            // new mesh over the same bounds; the Paper_v1 facet shader keeps _BaseColor, so MovableBodyVisuals'
+            // blocked flash / phase tint still apply.
+            Material crateMat = null, crateDark = null;
+            foreach (var (layout, go) in ctx.Objects)
             {
                 var r = go.GetComponent<Renderer>();
-                var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++)
+                var mf = go.GetComponent<MeshFilter>();
+                Material src = r.sharedMaterials[r.sharedMaterials.Length - 1];
+                if (crateMat == null)
                 {
-                    mats[i] = CopyAsset(mats[i], $"MAT_Paper_Compiled_Crate{i}");
-                    mats[i].SetColor("_BaseColor", i == 0 ? new Color(0.25f, 0.26f, 0.29f) : new Color(0.58f, 0.64f, 0.73f));
+                    crateMat = CopyAsset(src, "MAT_Paper_Compiled_Crate1");
+                    crateMat.SetColor("_BaseColor", Hex("93A3BB"));     // hero P_box
+                    crateDark = CopyAsset(src, "MAT_Paper_Compiled_Crate0");
+                    crateDark.SetColor("_BaseColor", Hex("7E8FA9"));    // hero P_box_d
                 }
-                r.sharedMaterials = mats;
+                mf.sharedMesh = FoldedBox(mf.sharedMesh.bounds, $"PaperCompiledBox_{layout.id}");
+                r.sharedMaterials = new[] { crateDark, crateMat };
             }
+            // offline membrane: the hero's grey vellum with charcoal dashes (Paper_v1's was darker and bluer)
+            if (ctx.Graph.MembraneOffline != null)
+            {
+                Material offOld = ctx.Graph.MembraneOffline;
+                Material offNew = CopyAsset(offOld, "MAT_Paper_Compiled_Offline");
+                offNew.SetColor("_BaseColor", Hex("A3A7AE"));
+                offNew.SetFloat("_Alpha", 0.92f);
+                offNew.SetFloat("_DashWidth", 0.024f);
+                offNew.SetFloat("_DashSpacing", 0.55f);
+                foreach (Renderer r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (r.sharedMaterial == offOld) r.sharedMaterial = offNew;
+                ctx.Graph.MembraneOffline = offNew;
+            }
+            // labels: the hero's small charcoal tags (0.38 x 0.15 m) instead of Paper_v1's 0.5 m-high plates
             foreach (RoomLayout room in compiled)
                 foreach (Transform t in ctx.Rooms[room.roomId].GetComponentsInChildren<Transform>(true))
-                    if (t.name.StartsWith("RoomPlate_", StringComparison.Ordinal)) t.localScale *= 0.6f;
+                    if (t.name.StartsWith("RoomPlate_", StringComparison.Ordinal)) t.localScale *= LabelScale;
+        }
+
+        /// <summary>Door label scale in compiled rooms (Paper_v1 plate 0.5 m high -> ~0.2 m, letters 0.22 -> 0.09 m).</summary>
+        public const float LabelScale = 0.4f;
+
+        static Color Hex(string hex) => ColorUtility.TryParseHtmlString("#" + hex, out Color c) ? c : Color.magenta;
+
+        /// <summary>
+        /// The hero box (Tools/Blender/hero/props.py look): every face folded into four triangles meeting 1.5 % inside
+        /// the face centre, alternate triangles on sub-mesh 0 (darker) / 1, flat normals so each fold reads.
+        /// </summary>
+        static Mesh FoldedBox(Bounds b, string name)
+        {
+            Vector3 c = b.center, e = b.extents;
+            var v = new List<Vector3>();
+            var n = new List<Vector3>();
+            var bary = new List<Vector4>();   // SHD_PaperFacet crease lines (uv1, w >= 0 = ridge: light paper edges)
+            var sub = new[] { new List<int>(), new List<int>() };
+            for (int axis = 0; axis < 3; axis++)
+            for (int sg = -1; sg <= 1; sg += 2)
+            {
+                Vector3 nn = Vector3.zero;
+                nn[axis] = sg;
+                Vector3 u = Vector3.zero, w = Vector3.zero;
+                u[(axis + 1) % 3] = e[(axis + 1) % 3];
+                w[(axis + 2) % 3] = e[(axis + 2) % 3];
+                Vector3 o = c + Vector3.Scale(nn, e);
+                Vector3 mid = o - nn * (0.015f * e[axis] * 2f);
+                Vector3[] q = { o - u - w, o + u - w, o + u + w, o - u + w };
+                for (int k = 0; k < 4; k++)
+                {
+                    Vector3 a = q[k], bb = q[(k + 1) % 4];
+                    Vector3 fn = Vector3.Cross(bb - a, mid - a).normalized;
+                    if (Vector3.Dot(fn, nn) < 0f) { (a, bb) = (bb, a); fn = -fn; }
+                    int i0 = v.Count;
+                    v.AddRange(new[] { a, bb, mid });
+                    n.AddRange(new[] { fn, fn, fn });
+                    bary.AddRange(new[] { new Vector4(1, 0, 0, 1), new Vector4(0, 1, 0, 1), new Vector4(0, 0, 1, 1) });
+                    // Unity: (a, b, c) faces the viewer when Cross(b - a, c - a) points at it (= fn, outward)
+                    sub[(k + axis) % 2].AddRange(new[] { i0, i0 + 1, i0 + 2 });
+                }
+            }
+            var mesh = new Mesh { name = name, subMeshCount = 2 };
+            mesh.SetVertices(v);
+            mesh.SetNormals(n);
+            mesh.SetUVs(1, bary);
+            mesh.SetTriangles(sub[0], 0);
+            mesh.SetTriangles(sub[1], 1);
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         static Material CopyAsset(Material src, string name)
@@ -143,6 +221,12 @@ namespace NullSpace.EditorTools
         /// <summary>FBX axis fix-up found on the last compiled room (the vista is exported the same way).</summary>
         static Matrix4x4 s_AxisFix = Matrix4x4.identity;
 
+        /// <summary>
+        /// Use the baked near-layer light (NearLight.exr) instead of the analytic sun / sky. Off: through the east
+        /// loggia the game sun backlights the cubes and the baked look came out flatter than the analytic one
+        /// (S16_vista.jpg); kept for a front-lit level / the director's call.
+        /// </summary>
+        public const bool VistaBakedLight = false;
         public const string VistaRootName = "CompiledVista";
         public const string VistaShader = "NullSpace/SHD_PaperVista";
         /// <summary>Skybox/Panoramic rotation that puts the Cycles panorama's +X (Blender) on Unity +X.</summary>
@@ -182,6 +266,11 @@ namespace NullSpace.EditorTools
             mat.SetColor("_SkyAmbient", new Color(0.68f, 0.74f, 0.84f));
             mat.SetColor("_GroundAmbient", new Color(0.56f, 0.6f, 0.66f));
             mat.SetFloat("_SunRadiance", 2.86f);
+            // baked near-layer light (vista_compile.py NearLight.exr): sun shadows inside the open cubes (H3 v2 item 6)
+            var nearLight = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/NearLight.exr");
+            mat.SetTexture("_LightMap", nearLight);
+            mat.SetFloat("_Baked", VistaBakedLight && nearLight != null ? 1f : 0f);
+            mat.SetVector("_AmbientAdd", new Vector4(0.30f, 0.33f, 0.38f, 1f));   // linear (Vector: no sRGB conversion)
             SetLut(mat);
             var root = new GameObject(VistaRootName).transform;
             foreach (MeshFilter f in near.GetComponentsInChildren<MeshFilter>(true))
@@ -232,10 +321,9 @@ namespace NullSpace.EditorTools
                 foreach (MeshFilter f in frames)
                 {
                     string socket = f.name.Substring("DoorFrame_".Length, f.name.Length - "DoorFrame_".Length - BakedFrameSuffix.Length);
-                    Transform head = geometry.Find($"DoorFrame_{socket}_Head");
-                    if (head == null) { err += 100f; continue; }
+                    if (!FrameReference(geometry, socket, out Vector3 reference)) { err += 100f; continue; }
                     Vector3 c = m.MultiplyPoint3x4(LocalOf(f).MultiplyPoint3x4(f.sharedMesh.bounds.center));
-                    err += (c - head.localPosition).magnitude;   // 3D: a frame's centre sits ~1 m below its head bar
+                    err += (c - reference).magnitude;   // 3D: a wall frame's centre sits ~1 m below its head bar
                 }
                 if (err < bestErr) { bestErr = err; best = m; }
             }
@@ -262,7 +350,10 @@ namespace NullSpace.EditorTools
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.name.EndsWith("_Glass") && r.TryGetComponent(out MeshFilter gf) && gf.sharedMesh != null)
                 {
-                    r.sharedMaterials = Enumerable.Repeat(glass, Math.Max(1, gf.sharedMesh.subMeshCount)).ToArray();
+                    // Paper_v1's glass carries mullion sub-meshes that ghost through the clean pane: same object, a
+                    // plain box over the same bounds instead (presentation only; the WindowGlass collider is separate)
+                    gf.sharedMesh = PaneMesh(gf.sharedMesh.bounds, $"PaperCompiledPane_{room.roomId}_{r.name}");
+                    r.sharedMaterials = new[] { glass };
                     var block = new MaterialPropertyBlock();
                     block.SetVector("_HalfExtents", gf.sharedMesh.bounds.extents);
                     r.SetPropertyBlock(block);
@@ -284,6 +375,27 @@ namespace NullSpace.EditorTools
             return true;
         }
 
+        /// <summary>
+        /// Where Paper_v1 put a socket's frame (room-local): the head bar of a wall door, else (floor hatch: four bars
+        /// named _North/_South/_East/_West, no head) the centre of all its DoorFrame_&lt;socket&gt;_* parts.
+        /// </summary>
+        static bool FrameReference(Transform geometry, string socket, out Vector3 reference)
+        {
+            Transform head = geometry.Find($"DoorFrame_{socket}_Head");
+            if (head != null) { reference = head.localPosition; return true; }
+            string prefix = $"DoorFrame_{socket}_";
+            Vector3 sum = Vector3.zero;
+            int n = 0;
+            foreach (Transform t in geometry)
+                if (t.name.StartsWith(prefix, StringComparison.Ordinal) && !t.name.EndsWith(BakedFrameSuffix))
+                {
+                    sum += t.localPosition;
+                    n++;
+                }
+            reference = n > 0 ? sum / n : Vector3.zero;
+            return n > 0;
+        }
+
         /// <summary>TRS from a matrix that may be mirrored (negative determinant: the mirror goes into scale.x).</summary>
         static void SetLocal(Transform t, Matrix4x4 m)
         {
@@ -300,6 +412,36 @@ namespace NullSpace.EditorTools
                 t.localRotation = m.rotation;
                 t.localScale = m.lossyScale;
             }
+        }
+
+        static Mesh PaneMesh(Bounds b, string name)
+        {
+            Vector3 c = b.center, e = b.extents;
+            var v = new List<Vector3>();
+            var n = new List<Vector3>();
+            var tris = new List<int>();
+            for (int axis = 0; axis < 3; axis++)
+            for (int sg = -1; sg <= 1; sg += 2)
+            {
+                Vector3 nn = Vector3.zero;
+                nn[axis] = sg;
+                Vector3 u = Vector3.zero, w = Vector3.zero;
+                u[(axis + 1) % 3] = e[(axis + 1) % 3];
+                w[(axis + 2) % 3] = e[(axis + 2) % 3];
+                Vector3 o = c + Vector3.Scale(nn, e);
+                int i0 = v.Count;
+                v.AddRange(new[] { o - u - w, o + u - w, o + u + w, o - u + w });
+                n.AddRange(new[] { nn, nn, nn, nn });
+                // Unity: (a, b, c) faces the viewer when Cross(b - a, c - a) points at it; Cross(u, w) = +axis
+                if (sg > 0) tris.AddRange(new[] { i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3 });
+                else tris.AddRange(new[] { i0, i0 + 2, i0 + 1, i0, i0 + 3, i0 + 2 });
+            }
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(v);
+            mesh.SetNormals(n);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         static Matrix4x4 LocalOf(MeshFilter f)
