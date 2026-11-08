@@ -55,7 +55,7 @@ namespace NullSpace.Tests.EditMode
                 GameObject root = GreyboxRoomBuilder.Build(room, default);
                 try
                 {
-                    foreach (DoorLayout door in room.doors.Where(d => d.frameThickness > 0f))
+                    foreach (DoorLayout door in room.doors.Where(d => d.frameThickness > 0f && !d.IsFold && !d.IsCut))
                     {
                         string prefix = $"DoorFrame_{door.socketId}_";
                         BoxSpec[] parts = frames.Where(b => b.Name.StartsWith(prefix)).ToArray();

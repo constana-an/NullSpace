@@ -533,7 +533,8 @@ namespace NullSpace.Tests.EditMode
         {
             foreach (string path in Directory.GetFiles("Assets/_Project/Data/Levels", "*.json"))
             {
-                if (Array.IndexOf(Ch3Sandboxes, Path.GetFileNameWithoutExtension(path)) >= 0) continue; // chapter-3 levels opt in
+                string id = Path.GetFileNameWithoutExtension(path);
+                if (Array.IndexOf(Ch3Sandboxes, id) >= 0 || id.StartsWith("Level_C3_")) continue; // chapter-3 levels opt in
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 Assert.IsFalse(level.abilities.Allows(PlayerVerb.Fold), path);
                 Assert.IsFalse(level.abilities.Allows(PlayerVerb.Cut), path);

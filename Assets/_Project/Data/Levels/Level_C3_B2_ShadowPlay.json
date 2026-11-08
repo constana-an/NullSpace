@@ -1,0 +1,223 @@
+{
+  "levelId": "Level_C3_B2_ShadowPlay",
+  "sun": {
+    "direction": {
+      "x": 0.5,
+      "y": -1,
+      "z": 0.5
+    }
+  },
+  "objects": [],
+  "signs": [],
+  "maxActiveFolds": 1,
+  "playerSpawn": {
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": -1.5
+    },
+    "yawDegrees": 0
+  },
+  "abilities": {
+    "scan": true,
+    "rotate": false,
+    "connect": true,
+    "fold": true,
+    "cut": false
+  },
+  "hints": [
+    {
+      "on": "RedDoorSpotted",
+      "show": "Connect"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_H",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_H_f1",
+          "wall": "North",
+          "kind": "Fold"
+        },
+        {
+          "socketId": "Socket_H_01",
+          "wall": "West",
+          "kind": "Reconfigurable"
+        },
+        {
+          "socketId": "Socket_H_02",
+          "wall": "South",
+          "kind": "Fixed",
+          "elevation": 1.6
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": -0.5,
+          "elevation": 0.6,
+          "width": 4,
+          "height": 2.8
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Sky_H",
+          "wall": "Ceiling",
+          "offset": -1.5125,
+          "offsetZ": 2.6125,
+          "size": 1.2
+        }
+      ]
+    },
+    {
+      "roomId": "Room_T",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": -14
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_T_f1",
+          "wall": "South",
+          "kind": "Fold",
+          "elevation": 1.6
+        },
+        {
+          "socketId": "Socket_T_01",
+          "wall": "West",
+          "kind": "Reconfigurable"
+        },
+        {
+          "socketId": "Socket_T_02",
+          "wall": "East",
+          "kind": "Fixed",
+          "powered": false
+        }
+      ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": {
+        "x": 14,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_B_f1",
+          "wall": "West",
+          "kind": "Fold",
+          "elevation": 1.6
+        },
+        {
+          "socketId": "Socket_B_01",
+          "wall": "North",
+          "kind": "Fixed",
+          "offset": 2.5
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Sensor_B",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": -2.775,
+            "y": 0,
+            "z": -1.35
+          },
+          "powers": [
+            "Socket_T_02"
+          ]
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": -2.25,
+          "elevation": 0.15,
+          "width": 1.6,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_X",
+      "position": {
+        "x": 14,
+        "y": 0,
+        "z": -14
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_X_01",
+          "wall": "West",
+          "kind": "Fixed"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_H_f1",
+      "b": "Socket_T_f1"
+    },
+    {
+      "a": "Socket_B_01",
+      "b": "Socket_H_02"
+    },
+    {
+      "a": "Socket_T_02",
+      "b": "Socket_X_01"
+    }
+  ],
+  "goal": {
+    "roomId": "Room_X",
+    "center": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 2,
+      "y": 1,
+      "z": 2
+    }
+  }
+}
