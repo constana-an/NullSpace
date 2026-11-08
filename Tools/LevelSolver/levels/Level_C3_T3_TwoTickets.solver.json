@@ -1,0 +1,29 @@
+{
+  "boxSpots": {
+    "Box_K": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_K",
+          "center": [
+            0,
+            0.5,
+            -1
+          ]
+        },
+        "plate": {
+          "room": "Room_K",
+          "center": [
+            0,
+            0.5,
+            2
+          ],
+          "plates": [
+            "Plate_K"
+          ]
+        }
+      }
+    }
+  },
+  "notes": "Floor tray lip is 0.06 m, below MovableBody.MaxStepOver 0.1 m. Push 1 m box north from z=-1 to z=2; plate overlaps its bottom 0.4 m. Verify settling/contact in Unity. Box never traverses a door."
+}

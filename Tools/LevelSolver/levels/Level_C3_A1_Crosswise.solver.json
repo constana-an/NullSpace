@@ -1,0 +1,29 @@
+{
+  "boxSpots": {
+    "Box_P": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_P",
+          "center": [
+            -1,
+            0.4,
+            1
+          ]
+        },
+        "plate": {
+          "room": "Room_P",
+          "center": [
+            1,
+            0.4,
+            1
+          ],
+          "plates": [
+            "Plate_P"
+          ]
+        }
+      }
+    }
+  },
+  "notes": "Box stays in P. Push +X for 2 m across the 0.05 m tray rim (MovableBody.MaxStepOver = 0.1 m), then settle on the floor plate; verify the push in Unity. No door or fold object traversal."
+}

@@ -1,0 +1,196 @@
+{
+  "levelId": "Level_C3_B1_LightRoute",
+  "sun": {
+    "direction": {
+      "x": 0.5,
+      "y": -1,
+      "z": 0.5
+    }
+  },
+  "objects": [],
+  "signs": [],
+  "playerSpawn": {
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": -14
+    },
+    "yawDegrees": 270
+  },
+  "abilities": {
+    "scan": true,
+    "rotate": true,
+    "connect": true,
+    "fold": false,
+    "cut": false
+  },
+  "hints": [
+    {
+      "on": "EnterRotatableRoom",
+      "show": "Rotate"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_D",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": -14
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_D_01",
+          "wall": "South",
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_D_02",
+          "wall": "West",
+          "kind": "Reconfigurable",
+          "elevation": 0.6
+        },
+        {
+          "socketId": "Socket_D_03",
+          "wall": "East",
+          "kind": "Fixed",
+          "powered": false
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Sensor_D",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": -3.275,
+            "y": 0,
+            "z": -0.85
+          },
+          "powers": [
+            "Socket_D_03"
+          ]
+        }
+      ]
+    },
+    {
+      "roomId": "Room_S",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 8,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_S_01",
+          "wall": "South",
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_S_02",
+          "wall": "Ceiling",
+          "kind": "Reconfigurable",
+          "offset": 1,
+          "offsetZ": 2.75,
+          "up": "South"
+        }
+      ],
+      "rotation": {
+        "allowedAxes": [
+          "X"
+        ],
+        "initialQuarterTurns": 0,
+        "safetyMargin": 0.4
+      },
+      "apertures": [
+        {
+          "id": "Sky_S_South",
+          "wall": "South",
+          "offset": -2.4375,
+          "elevation": 4.6875,
+          "size": 0.6
+        },
+        {
+          "id": "Sky_S_Top",
+          "wall": "Ceiling",
+          "offset": -2,
+          "offsetZ": -2,
+          "size": 0.6
+        },
+        {
+          "id": "Sky_S_North",
+          "wall": "North",
+          "offset": -2,
+          "elevation": 4,
+          "size": 0.6
+        },
+        {
+          "id": "Sky_S_Bottom",
+          "wall": "Floor",
+          "offset": -2,
+          "offsetZ": 0,
+          "size": 0.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_X",
+      "position": {
+        "x": 14,
+        "y": 0,
+        "z": -14
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_X_01",
+          "wall": "West",
+          "kind": "Fixed"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_D_01",
+      "b": "Socket_S_01"
+    },
+    {
+      "a": "Socket_D_03",
+      "b": "Socket_X_01"
+    }
+  ],
+  "goal": {
+    "roomId": "Room_X",
+    "center": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 2,
+      "y": 1,
+      "z": 2
+    }
+  }
+}

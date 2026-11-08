@@ -1,0 +1,29 @@
+{
+  "boxSpots": {
+    "Box_U": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_U",
+          "center": [
+            -2,
+            0.5,
+            1.5
+          ]
+        },
+        "plate": {
+          "room": "Room_U",
+          "center": [
+            2,
+            0.5,
+            1.5
+          ],
+          "plates": [
+            "Plate_U"
+          ]
+        }
+      }
+    }
+  },
+  "notes": "Same-room east/west push; 0.25 m ridge excludes the box from the floor cut. Tray lip is 0.02 m. Player occupancy and continuous pushing need Unity review."
+}

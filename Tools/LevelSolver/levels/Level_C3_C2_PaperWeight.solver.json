@@ -1,0 +1,45 @@
+{
+  "boxSpots": {
+    "Box_A": {
+      "start": "above_bad",
+      "spots": {
+        "above_bad": {
+          "room": "Room_A",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "above_good": {
+          "room": "Room_B",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "plate": {
+          "room": "Room_P",
+          "center": [
+            0,
+            0.5,
+            0
+          ],
+          "plates": [
+            "Plate_P"
+          ]
+        },
+        "store": {
+          "room": "Room_S",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "notes": "above_bad and above_good are directly over their floor cuts. Stock solver has no autonomous falling: its box via Cut action moves player and box together. In the game opening a cut under the box forces a fall (A->S fatal; B->P powers exit), even if the player stays upstairs. See Levels_C3_C_v0.2.md for explicit transition audit and Unity checks. There are no object Fold paths to lower rooms."
+}
