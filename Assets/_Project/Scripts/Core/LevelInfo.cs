@@ -9,12 +9,13 @@ namespace NullSpace.Core
     {
         Scan,
         Rotate,
-        Connect
+        Connect,
+        Fold,
+        Cut
     }
 
     /// <summary>
-    /// Level JSON <c>abilities</c> (Levels_v0.2 §0.4, SYS-02). Every verb defaults to enabled, so a level without the
-    /// key behaves exactly as before. A disabled verb shows a lock icon when pressed and is never hinted.
+    /// Level JSON abilities. Original verbs default on; chapter 3 verbs opt in. A disabled verb is never hinted.
     /// </summary>
     [Serializable]
     public class LevelAbilities
@@ -22,6 +23,8 @@ namespace NullSpace.Core
         public bool scan = true;
         public bool rotate = true;
         public bool connect = true;
+        public bool fold;
+        public bool cut;
 
         public bool Allows(PlayerVerb verb)
         {
@@ -30,6 +33,8 @@ namespace NullSpace.Core
                 case PlayerVerb.Scan: return scan;
                 case PlayerVerb.Rotate: return rotate;
                 case PlayerVerb.Connect: return connect;
+                case PlayerVerb.Fold: return fold;
+                case PlayerVerb.Cut: return cut;
                 default: return true;
             }
         }
@@ -47,7 +52,9 @@ namespace NullSpace.Core
         /// <summary>The first door traversal has finished.</summary>
         FirstTraversal,
         /// <summary>The player stands in a rotatable room for the first time.</summary>
-        EnterRotatableRoom
+        EnterRotatableRoom,
+        FoldPanelSpotted,
+        CutLineSpotted
     }
 
     /// <summary>What a hint teaches.</summary>
@@ -56,7 +63,9 @@ namespace NullSpace.Core
         Move,
         Scan,
         Rotate,
-        Connect
+        Connect,
+        Fold,
+        Cut
     }
 
     /// <summary>Level JSON <c>hints: [{ "on": "FirstTraversal", "show": "Scan" }]</c>. Each fires once per level.</summary>

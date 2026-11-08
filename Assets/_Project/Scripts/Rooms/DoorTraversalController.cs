@@ -167,6 +167,7 @@ namespace NullSpace.Rooms
         {
             foreach (DoorOpening door in room.Doors)
             {
+                if (graph.Graph.IsPhysical(door.socketId)) continue;
                 string partner = graph.Graph.PartnerOf(door.socketId);
                 // SYS-14: a connected but unpowered socket is a solid offline film, never a doorway.
                 if (partner == null || !graph.Graph.IsTraversable(door.socketId) || !Arming.IsArmed(door.socketId)) continue;

@@ -66,10 +66,12 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void Rotatable_RejectsMoreThanOneAxis()
+        public void Rotatable_AcceptsTwoAxes_RejectsMoreThanTwo()
         {
             RoomLayout room = RotationRoom();
             room.rotation.allowedAxes = new List<string> { "X", "Z" };
+            Assert.DoesNotThrow(() => room.Validate());
+            room.rotation.allowedAxes.Add("Y");
             Assert.Throws<FormatException>(() => room.Validate());
         }
 

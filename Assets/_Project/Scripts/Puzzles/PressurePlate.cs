@@ -14,7 +14,7 @@ namespace NullSpace.Puzzles
     /// <see cref="PressurePlateMath.Debounce"/>. Plates power sockets through RoomGraphManager (OR per socket).
     /// </summary>
     [DefaultExecutionOrder(40)] // after the motor (0) and movable bodies (10); traversal (50) and HUD read the result
-    public class PressurePlate : MonoBehaviour
+    public class PressurePlate : MonoBehaviour, IPowerSource
     {
         /// <summary>Sensing reach along the inward normal, from the wall surface into the room.</summary>
         public const float SenseDepth = 0.4f;
@@ -27,6 +27,8 @@ namespace NullSpace.Puzzles
         /// <summary>Socket ids this plate powers (RoomGraphManager ORs every plate targeting the same socket).</summary>
         public IReadOnlyList<string> Powers => powers;
         public bool IsPressed { get; private set; }
+        public bool IsActive => IsPressed;
+        public event Action<IPowerSource, bool> ActiveChanged;
 
         /// <summary>Raised whenever IsPressed changes (after the debounce).</summary>
         public event Action<PressurePlate, bool> Changed;
@@ -59,6 +61,7 @@ namespace NullSpace.Puzzles
             m_Timer = timer;
             if (state == IsPressed) return;
             IsPressed = state;
+            ActiveChanged?.Invoke(this, state);
             Changed?.Invoke(this, state);
         }
 

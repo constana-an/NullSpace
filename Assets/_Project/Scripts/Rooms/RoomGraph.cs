@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace NullSpace.Rooms
 {
+    public enum SocketKind { Fixed, Reconfigurable, Fold, Cut }
+
     /// <summary>A room node (GDD 7.6). Rotation state and gravity live on the RoomShell at runtime.</summary>
     public sealed class RoomNode
     {
@@ -20,7 +22,8 @@ namespace NullSpace.Rooms
         public string SocketId { get; }
         public string RoomId { get; }
         /// <summary>Only Reconfigurable sockets (Signal Red frame) may be rewired (B2).</summary>
-        public bool IsReconfigurable { get; }
+        public bool IsReconfigurable => Kind == SocketKind.Reconfigurable;
+        public SocketKind Kind { get; }
         /// <summary>SocketType: only equal types connect.</summary>
         public string SocketType { get; }
         public bool IsEnabled { get; }
@@ -34,16 +37,39 @@ namespace NullSpace.Rooms
 
         public DoorSocketInfo(string socketId, string roomId, bool reconfigurable, string socketType, bool enabled,
             bool discovered, bool powered = true, DoorPasses passes = DoorPasses.Both, float maxObjectSize = 0f)
+            : this(socketId, roomId, reconfigurable ? SocketKind.Reconfigurable : SocketKind.Fixed,
+                socketType, enabled, discovered, powered, passes, maxObjectSize) { }
+
+        public DoorSocketInfo(string socketId, string roomId, SocketKind kind, string socketType, bool enabled,
+            bool discovered, bool powered = true, DoorPasses passes = DoorPasses.Both, float maxObjectSize = 0f)
         {
             Passes = passes;
             MaxObjectSize = maxObjectSize;
             SocketId = socketId;
             RoomId = roomId;
-            IsReconfigurable = reconfigurable;
+            Kind = kind;
             SocketType = socketType ?? "";
             IsEnabled = enabled;
             IsDiscovered = discovered;
             IsPowered = powered;
+        }
+    }
+
+    public enum FoldRejection { None, UnknownSocket, SameSocket, NotFoldPanel, NotDiscovered, AlreadyFolded, Occupied }
+    public enum CutRejection { None, UnknownSocket, NotCutPanel, AlreadyCut }
+
+    public sealed class FoldResult
+    {
+        public FoldRejection Rejection { get; }
+        public DoorConnection Added { get; }
+        public IReadOnlyList<DoorConnection> Unfolded { get; }
+        public bool Succeeded => Rejection == FoldRejection.None;
+
+        internal FoldResult(FoldRejection rejection, DoorConnection added = default, List<DoorConnection> unfolded = null)
+        {
+            Rejection = rejection;
+            Added = added;
+            Unfolded = (unfolded ?? new List<DoorConnection>()).AsReadOnly();
         }
     }
 
@@ -124,6 +150,14 @@ namespace NullSpace.Rooms
         readonly Dictionary<string, DoorSocketInfo> m_Sockets = new Dictionary<string, DoorSocketInfo>();
         // Partner map, stored both ways.
         readonly Dictionary<string, string> m_Partner = new Dictionary<string, string>();
+        readonly Dictionary<string, string> m_CutPartners = new Dictionary<string, string>();
+        readonly HashSet<string> m_Cut = new HashSet<string>();
+        readonly List<DoorConnection> m_ActiveFolds = new List<DoorConnection>();
+
+        public int MaxActiveFolds { get; private set; } = 1;
+        public IReadOnlyList<DoorConnection> ActiveFolds => m_ActiveFolds.AsReadOnly();
+        public event Action<FoldResult> FoldsChanged;
+        public event Action<string, string> CutsChanged;
 
         public IReadOnlyCollection<RoomNode> Rooms => m_Rooms.Values;
         public IReadOnlyCollection<DoorSocketInfo> Sockets => m_Sockets.Values;
@@ -137,7 +171,7 @@ namespace NullSpace.Rooms
 
         public static RoomGraph FromLayout(LevelLayout level)
         {
-            var graph = new RoomGraph();
+            var graph = new RoomGraph { MaxActiveFolds = level.maxActiveFolds };
             foreach (RoomLayout room in level.rooms)
             {
                 var node = new RoomNode(room.roomId);
@@ -146,7 +180,9 @@ namespace NullSpace.Rooms
                 {
                     node.m_SocketIds.Add(door.socketId);
                     graph.m_Sockets.Add(door.socketId, new DoorSocketInfo(door.socketId, room.roomId,
-                        door.IsReconfigurable, door.type, door.enabled, door.discovered, door.powered,
+                        door.IsFold ? SocketKind.Fold : door.IsCut ? SocketKind.Cut
+                            : door.IsReconfigurable ? SocketKind.Reconfigurable : SocketKind.Fixed,
+                        door.type, door.enabled, door.discovered, door.powered,
                         door.PassRule, door.maxObjectSize));
                 }
             }
@@ -155,7 +191,15 @@ namespace NullSpace.Rooms
             {
                 graph.m_Partner[c.a] = c.b;
                 graph.m_Partner[c.b] = c.a;
+                if (graph.Socket(c.a).Kind == SocketKind.Fold)
+                    graph.m_ActiveFolds.Add(new DoorConnection(c.a, c.b));
             }
+            if (level.cuts != null)
+                foreach (ConnectionLayout pair in level.cuts)
+                {
+                    graph.m_CutPartners.Add(pair.a, pair.b);
+                    graph.m_CutPartners.Add(pair.b, pair.a);
+                }
             return graph;
         }
 
@@ -168,6 +212,80 @@ namespace NullSpace.Rooms
             socketId != null && m_Partner.TryGetValue(socketId, out string partner) ? partner : null;
 
         public bool IsSealed(string socketId) => PartnerOf(socketId) == null;
+
+        /// <summary>Whether the authored Cut pair has been opened (not merely whether its kind is Cut).</summary>
+        public bool IsCut(string socketId) => socketId != null && m_Cut.Contains(socketId);
+        public bool IsPhysical(string socketId) => IsCut(socketId);
+        public string CutPartnerOf(string socketId) => socketId != null && m_CutPartners.TryGetValue(socketId, out string id) ? id : null;
+
+        public CutRejection Cut(string socketId)
+        {
+            DoorSocketInfo socket = Socket(socketId);
+            if (socket == null) return CutRejection.UnknownSocket;
+            string partner = CutPartnerOf(socketId);
+            if (socket.Kind != SocketKind.Cut || partner == null) return CutRejection.NotCutPanel;
+            if (IsCut(socketId)) return CutRejection.AlreadyCut;
+            m_Cut.Add(socketId);
+            m_Cut.Add(partner);
+            m_Partner[socketId] = partner;
+            m_Partner[partner] = socketId;
+            CutsChanged?.Invoke(socketId, partner);
+            ConnectionsChanged?.Invoke(new ConnectResult(ConnectRejection.None, new DoorConnection(socketId, partner)));
+            return CutRejection.None;
+        }
+
+        /// <summary>Old folds to remove, in replacement order then oldest-first eviction order. Does not mutate.</summary>
+        public IReadOnlyList<DoorConnection> PlanFold(string a, string b)
+        {
+            var removed = new List<DoorConnection>();
+            foreach (DoorConnection edge in m_ActiveFolds)
+                if (edge.Involves(a) || edge.Involves(b)) removed.Add(edge);
+            foreach (DoorConnection edge in m_ActiveFolds)
+            {
+                if (m_ActiveFolds.Count - removed.Count + 1 <= MaxActiveFolds) break;
+                if (!removed.Contains(edge)) removed.Add(edge);
+            }
+            return removed.AsReadOnly();
+        }
+
+        public FoldRejection CheckFold(string a, string b, Func<string, bool> isOccupied = null)
+        {
+            DoorSocketInfo source = Socket(a), target = Socket(b);
+            if (source == null || target == null) return FoldRejection.UnknownSocket;
+            if (a == b) return FoldRejection.SameSocket;
+            if (source.Kind != SocketKind.Fold || target.Kind != SocketKind.Fold) return FoldRejection.NotFoldPanel;
+            if (!source.IsDiscovered || !target.IsDiscovered) return FoldRejection.NotDiscovered;
+            if (PartnerOf(a) == b) return FoldRejection.AlreadyFolded;
+            if (isOccupied != null)
+                foreach (DoorConnection edge in PlanFold(a, b))
+                    foreach (string id in new[] { edge.SourceSocketId, edge.TargetSocketId })
+                        if (id != a && id != b && isOccupied(id)) return FoldRejection.Occupied;
+            return FoldRejection.None;
+        }
+
+        public FoldResult Fold(string a, string b, Func<string, bool> isOccupied = null)
+        {
+            FoldRejection rejection = CheckFold(a, b, isOccupied);
+            if (rejection != FoldRejection.None) return new FoldResult(rejection);
+            var removed = new List<DoorConnection>(PlanFold(a, b));
+            var sealedSockets = new List<string>();
+            foreach (DoorConnection edge in removed)
+            {
+                m_Partner.Remove(edge.SourceSocketId);
+                m_Partner.Remove(edge.TargetSocketId);
+                m_ActiveFolds.Remove(edge);
+                foreach (string id in new[] { edge.SourceSocketId, edge.TargetSocketId })
+                    if (id != a && id != b) sealedSockets.Add(id);
+            }
+            var added = new DoorConnection(a, b);
+            m_Partner[a] = b;
+            m_Partner[b] = a;
+            m_ActiveFolds.Add(added);
+            var result = new FoldResult(FoldRejection.None, added, removed);
+            FoldsChanged?.Invoke(result);
+            ConnectionsChanged?.Invoke(new ConnectResult(ConnectRejection.None, added, removed, sealedSockets));
+            return result;
+        }
 
         /// <summary>SYS-14: current power state; unknown id → false.</summary>
         public bool IsPowered(string socketId) => Socket(socketId)?.IsPowered ?? false;
@@ -291,13 +409,18 @@ namespace NullSpace.Rooms
                 if (info.IsDiscovered) discovered.Add(info.SocketId);
                 if (info.IsPowered) powered.Add(info.SocketId);
             }
-            return new Snapshot(new Dictionary<string, string>(m_Partner), discovered, powered);
+            return new Snapshot(new Dictionary<string, string>(m_Partner), discovered, powered,
+                new List<DoorConnection>(m_ActiveFolds), new HashSet<string>(m_Cut));
         }
 
         public void Restore(Snapshot snapshot)
         {
             m_Partner.Clear();
             foreach (var pair in snapshot.Partners) m_Partner[pair.Key] = pair.Value;
+            m_ActiveFolds.Clear();
+            m_ActiveFolds.AddRange(snapshot.Folds);
+            m_Cut.Clear();
+            m_Cut.UnionWith(snapshot.Cut);
             foreach (DoorSocketInfo info in m_Sockets.Values)
             {
                 info.IsDiscovered = snapshot.Discovered.Contains(info.SocketId);
@@ -316,12 +439,17 @@ namespace NullSpace.Rooms
             internal readonly Dictionary<string, string> Partners;
             internal readonly HashSet<string> Discovered;
             internal readonly HashSet<string> Powered;
+            internal readonly List<DoorConnection> Folds;
+            internal readonly HashSet<string> Cut;
 
-            internal Snapshot(Dictionary<string, string> partners, List<string> discovered, List<string> powered)
+            internal Snapshot(Dictionary<string, string> partners, List<string> discovered, List<string> powered,
+                List<DoorConnection> folds, HashSet<string> cut)
             {
                 Partners = partners;
                 Discovered = new HashSet<string>(discovered);
                 Powered = new HashSet<string>(powered);
+                Folds = folds;
+                Cut = cut;
             }
         }
     }

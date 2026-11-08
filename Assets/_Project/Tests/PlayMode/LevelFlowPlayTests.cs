@@ -30,7 +30,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotNull(MainMenu);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(900000)] // nine levels ≈ 155 s game time; the default 180 s realtime cap failed under CPU load
         public IEnumerator Autoplay_FromNewGame_AllPublishedLevelsThenPrototype_PassesWithoutChapterUiStalling()
         {
             Chapters.OverrideForTests(null);

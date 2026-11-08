@@ -18,6 +18,9 @@ namespace NullSpace.Rooms
         public List<InteractableLayout> interactables = new List<InteractableLayout>();
         /// <summary>Initial DoorConnections (GDD 7.6). Sockets not listed start sealed.</summary>
         public List<ConnectionLayout> connections = new List<ConnectionLayout>();
+        public int maxActiveFolds = 1;
+        public List<ConnectionLayout> cuts = new List<ConnectionLayout>();
+        public SunLayout sun = new SunLayout();
         /// <summary>Completion trigger (GDD 3.7: the puzzle checks the goal state, not the steps). Optional.</summary>
         public GoalLayout goal = new GoalLayout();
         /// <summary>Flat greybox signs (environment cues, GDD 4.2).</summary>
@@ -51,6 +54,12 @@ namespace NullSpace.Rooms
 
         public void Validate()
         {
+            try { ValidateContents(); }
+            catch (FormatException e) { throw new FormatException($"Level '{levelId}': {e.Message}", e); }
+        }
+
+        void ValidateContents()
+        {
             if (string.IsNullOrEmpty(levelId))
                 throw new FormatException("Level is missing 'levelId'.");
             if (rooms == null || rooms.Count == 0)
@@ -58,23 +67,37 @@ namespace NullSpace.Rooms
 
             var roomIds = new HashSet<string>();
             var socketIds = new HashSet<string>();
+            var sockets = new Dictionary<string, (RoomLayout room, DoorLayout door)>();
+            var apertureIds = new HashSet<string>();
             foreach (var room in rooms)
             {
-                room.Validate();
+                try { room.Validate(); }
+                catch (FormatException e) { throw new FormatException($"Room '{room.roomId}': {e.Message}", e); }
                 if (!roomIds.Add(room.roomId))
                     throw new FormatException($"Duplicate roomId '{room.roomId}'.");
                 foreach (var door in room.doors)
                 {
                     if (!socketIds.Add(door.socketId))
                         throw new FormatException($"Duplicate socketId '{door.socketId}'.");
+                    sockets.Add(door.socketId, (room, door));
                     if (!objectTraversal && (door.PassRule != DoorPasses.Both || door.maxObjectSize != 0f))
                         throw new FormatException(
                             $"Door '{door.socketId}' sets passes / maxObjectSize, which need \"objectTraversal\": true on the level.");
                 }
+                foreach (ApertureLayout aperture in room.apertures)
+                    if (!apertureIds.Add(aperture.id))
+                        throw new FormatException($"Duplicate aperture id '{aperture.id}'.");
             }
 
+            if (maxActiveFolds < 1 || maxActiveFolds > 4)
+                throw new FormatException($"maxActiveFolds {maxActiveFolds} must be in [1, 4].");
+            sun ??= new SunLayout();
+            if (sun.direction.sqrMagnitude == 0f) sun.direction = Vector3.down;
+            if (Mathf.Abs(Vector3.Dot(sun.direction.normalized, Vector3.up)) < 0.2f)
+                throw new FormatException("Sun direction must not be horizontal (|dot(direction, up)| must be >= 0.2).");
             connections ??= new List<ConnectionLayout>();
             var connected = new HashSet<string>();
+            int initialFolds = 0;
             foreach (var c in connections)
             {
                 if (!socketIds.Contains(c.a) || !socketIds.Contains(c.b))
@@ -83,7 +106,15 @@ namespace NullSpace.Rooms
                     throw new FormatException($"Connection {c.a} <-> {c.b} connects a socket to itself.");
                 if (!connected.Add(c.a) || !connected.Add(c.b))
                     throw new FormatException($"Connection {c.a} <-> {c.b}: a socket can only have one connection.");
+                DoorLayout a = sockets[c.a].door, b = sockets[c.b].door;
+                if (a.IsCut || b.IsCut)
+                    throw new FormatException($"Connection '{c.a}' <-> '{c.b}': Cut sockets cannot appear in connections.");
+                if (a.IsFold != b.IsFold)
+                    throw new FormatException($"Connection '{c.a}' <-> '{c.b}': Fold sockets can only connect to Fold sockets.");
+                if (a.IsFold && ++initialFolds > maxActiveFolds)
+                    throw new FormatException($"Connection '{c.a}' <-> '{c.b}': initial folds exceed maxActiveFolds {maxActiveFolds}.");
             }
+            ValidateCuts(sockets);
 
             // SYS-14: plates power sockets (cross-room allowed, SYS-35); ids must be unique — they name scene objects.
             var plateIds = new HashSet<string>();
@@ -91,15 +122,16 @@ namespace NullSpace.Rooms
             {
                 foreach (var fixture in room.fixtures)
                 {
+                    if (fixture.IsSensor)
+                    {
+                        fixture.powers ??= new List<string>();
+                        ValidatePowerTargets(fixture.id, fixture.powers, sockets);
+                    }
                     if (!fixture.HasPlate) continue;
                     if (!plateIds.Add(fixture.plate.id))
                         throw new FormatException($"Level '{levelId}' has duplicate plate id '{fixture.plate.id}'.");
                     fixture.plate.powers ??= new List<string>();
-                    foreach (string socketId in fixture.plate.powers)
-                    {
-                        if (!socketIds.Contains(socketId))
-                            throw new FormatException($"Plate '{fixture.plate.id}' powers unknown socket '{socketId}'.");
-                    }
+                    ValidatePowerTargets(fixture.plate.id, fixture.plate.powers, sockets);
                 }
             }
 
@@ -145,9 +177,59 @@ namespace NullSpace.Rooms
             {
                 _ = hint.Trigger; // throws on unknown values
                 if (hint.Verb == HintVerb.Rotate && !abilities.rotate || hint.Verb == HintVerb.Scan && !abilities.scan
-                    || hint.Verb == HintVerb.Connect && !abilities.connect)
+                    || hint.Verb == HintVerb.Connect && !abilities.connect
+                    || hint.Verb == HintVerb.Fold && !abilities.fold || hint.Verb == HintVerb.Cut && !abilities.cut)
                     throw new FormatException($"Level '{levelId}' hints {hint.show}, which its abilities disable.");
             }
+        }
+
+        static void ValidatePowerTargets(string id, List<string> targets,
+            Dictionary<string, (RoomLayout room, DoorLayout door)> sockets)
+        {
+            foreach (string target in targets)
+            {
+                if (target == null || !sockets.TryGetValue(target, out var socket))
+                    throw new FormatException($"Power source '{id}' powers unknown socket '{target}'.");
+                if (socket.door.IsFold || socket.door.IsCut)
+                    throw new FormatException($"Power source '{id}' cannot power Fold / Cut socket '{target}'.");
+            }
+        }
+
+        void ValidateCuts(Dictionary<string, (RoomLayout room, DoorLayout door)> sockets)
+        {
+            cuts ??= new List<ConnectionLayout>();
+            var paired = new HashSet<string>();
+            foreach (ConnectionLayout pair in cuts)
+            {
+                string label = $"Cut pair '{pair.a}' <-> '{pair.b}'";
+                if (pair.a == null || pair.b == null || !sockets.TryGetValue(pair.a, out var a)
+                    || !sockets.TryGetValue(pair.b, out var b))
+                    throw new FormatException($"{label} names an unknown socket.");
+                if (!a.door.IsCut || !b.door.IsCut)
+                    throw new FormatException($"{label} must contain two Cut sockets.");
+                if (pair.a == pair.b || !paired.Add(pair.a) || !paired.Add(pair.b))
+                    throw new FormatException($"{label}: every Cut socket must occur in exactly one pair.");
+                if (a.room.IsRotatable || b.room.IsRotatable)
+                    throw new FormatException($"{label}: both rooms must be non-rotatable.");
+                if (a.room.GravityAxisDirection != b.room.GravityAxisDirection)
+                    throw new FormatException($"{label}: both rooms must have the same gravity.");
+                Vector3 na = GreyboxRoomSolver.OutwardNormal(a.door), nb = GreyboxRoomSolver.OutwardNormal(b.door);
+                Vector3 ca = a.room.position + GreyboxRoomSolver.OpeningCenter(a.room, a.door);
+                Vector3 cb = b.room.position + GreyboxRoomSolver.OpeningCenter(b.room, b.door);
+                const float tolerance = 1e-3f;
+                if ((na + nb).magnitude > tolerance || (a.door.LocalUp - b.door.LocalUp).magnitude > tolerance)
+                    throw new FormatException($"{label}: outward normals must be opposite and door up directions identical.");
+                float distance = (a.room.wallThickness + b.room.wallThickness) * 0.5f;
+                if ((cb - ca - na * distance).magnitude > tolerance)
+                    throw new FormatException($"{label}: opening centres must align, separated along the normal by {distance} m.");
+                Vector3 outerA = ca + na * (a.room.wallThickness * 0.5f);
+                Vector3 outerB = cb + nb * (b.room.wallThickness * 0.5f);
+                if ((outerA - outerB).magnitude > tolerance)
+                    throw new FormatException($"{label}: outer wall surfaces must touch.");
+            }
+            foreach (var socket in sockets)
+                if (socket.Value.door.IsCut && !paired.Contains(socket.Key))
+                    throw new FormatException($"Cut socket '{socket.Key}' must occur in exactly one cuts pair.");
         }
     }
 
@@ -279,7 +361,8 @@ namespace NullSpace.Rooms
         public List<DoorLayout> doors = new List<DoorLayout>();
         /// <summary>Glazed wall openings (v1.1 Q7): block the player, not the view. Never in rotatable rooms (§1.3.4).</summary>
         public List<WindowLayout> windows = new List<WindowLayout>();
-        /// <summary>SYS-13 fixtures fixed to the shell (Block | Tray). Empty / missing = no fixtures (existing levels).</summary>
+        public List<ApertureLayout> apertures = new List<ApertureLayout>();
+        /// <summary>Fixtures fixed to the shell (Block | Tray | Sensor). Empty / missing = no fixtures.</summary>
         public List<FixtureLayout> fixtures = new List<FixtureLayout>();
         /// <summary>
         /// Exterior rooms only: glowing tile paths on the gravity slab (decor, no collision). Empty / missing = none.
@@ -316,13 +399,17 @@ namespace NullSpace.Rooms
                 throw new FormatException($"Room '{roomId}' has unknown type '{type}' (Room | Exterior).");
 
             rotation ??= new RotationLayout();
+            rotation.initialTurns ??= new List<string>();
             windows ??= new List<WindowLayout>();
+            apertures ??= new List<ApertureLayout>();
             doors ??= new List<DoorLayout>();
             paths ??= new List<PathLayout>();
             if (IsExterior) ValidateExterior();
             else if (paths.Count > 0)
                 throw new FormatException($"Room '{roomId}': paths are only supported in exterior rooms.");
             if (IsRotatable) ValidateRotation();
+            else if (rotation.initialTurns != null && rotation.initialTurns.Count > 0)
+                throw new FormatException($"Room '{roomId}': initialTurns requires an allowed rotation axis.");
 
             foreach (var door in doors)
                 door.Validate(this);
@@ -331,6 +418,8 @@ namespace NullSpace.Rooms
                 throw new FormatException($"Room '{roomId}': a rotatable room cannot have windows (§1.3.4).");
             foreach (var window in windows)
                 window.Validate(this);
+            foreach (var aperture in apertures)
+                aperture.Validate(this);
 
             // SYS-24: two doors on the same wall must not overlap (same offset at different elevations is fine).
             for (int i = 0; i < doors.Count; i++)
@@ -393,11 +482,16 @@ namespace NullSpace.Rooms
         // GDD v1.1 §1.3 hard constraints for rotatable rooms.
         void ValidateRotation()
         {
-            if (rotation.allowedAxes.Count != 1)
-                throw new FormatException($"Room '{roomId}': exactly one rotation axis is allowed in this version (§1.3.3).");
-            RotationAxis axis = rotation.Axis;
-            if (!RoomRotationMath.IsPerpendicularToGravity(axis, gravity))
-                throw new FormatException($"Room '{roomId}': rotation axis {axis} must be perpendicular to gravity {gravity} (§1.3.1).");
+            if (rotation.allowedAxes.Count > 2)
+                throw new FormatException($"Room '{roomId}': one or two distinct rotation axes are allowed.");
+            var axes = rotation.Axes;
+            foreach (RotationAxis axis in axes)
+                if (!RoomRotationMath.IsPerpendicularToGravity(axis, gravity))
+                    throw new FormatException($"Room '{roomId}': rotation axis {axis} must be perpendicular to gravity {gravity} (§1.3.1).");
+            if (axes.Count == 2 && (axes[0] == axes[1] || Mathf.Abs(Vector3.Dot(
+                    RoomRotationMath.AxisVector(axes[0]), RoomRotationMath.AxisVector(axes[1]))) > 1e-3f))
+                throw new FormatException($"Room '{roomId}': rotation axes must be distinct and perpendicular.");
+            _ = rotation.InitialPose;
             if (!Mathf.Approximately(size.x, size.y) || !Mathf.Approximately(size.y, size.z))
                 throw new FormatException($"Room '{roomId}': a rotatable room must be a cube, got {size} (§1.3.2).");
             if (!ceiling)
@@ -410,26 +504,74 @@ namespace NullSpace.Rooms
     [Serializable]
     public class RotationLayout
     {
-        /// <summary>World (cell) axes the shell may turn about: "X" | "Y" | "Z". Exactly one in this version.</summary>
+        /// <summary>One or two world (cell) axes: "X" | "Y" | "Z". Empty = non-rotatable.</summary>
         public List<string> allowedAxes = new List<string>();
         /// <summary>Starting pose: this many +90° turns about the allowed axis.</summary>
         public int initialQuarterTurns;
+        public List<string> initialTurns = new List<string>();
         /// <summary>
         /// Rotation safety band (§1.5.2): the eye must be within <c>edge/2 − safetyMargin</c> of the axis.
         /// 0.4 m keeps the swept walls clear of the camera.
         /// </summary>
         public float safetyMargin = RoomRotationMath.DefaultSafetyMargin;
 
+        public IReadOnlyList<RotationAxis> Axes
+        {
+            get
+            {
+                var axes = new List<RotationAxis>();
+                if (allowedAxes != null)
+                    foreach (string value in allowedAxes)
+                    {
+                        if (!Enum.TryParse(value, true, out RotationAxis axis)
+                            || !string.Equals(value, axis.ToString(), StringComparison.OrdinalIgnoreCase))
+                            throw new FormatException($"Unknown rotation axis '{value}'.");
+                        axes.Add(axis);
+                    }
+                return axes.AsReadOnly();
+            }
+        }
+
         public RotationAxis Axis
         {
             get
             {
-                if (allowedAxes == null || allowedAxes.Count == 0)
-                    throw new FormatException("Room has no rotation axis.");
-                if (Enum.TryParse(allowedAxes[0], true, out RotationAxis axis))
-                    return axis;
-                throw new FormatException($"Unknown rotation axis '{allowedAxes[0]}'.");
+                var axes = Axes;
+                return axes.Count > 0 ? axes[0] : throw new FormatException("Room has no rotation axis.");
             }
+        }
+
+        public RoomPose InitialPose
+        {
+            get
+            {
+                RoomPose pose = RoomPose.Identity;
+                if (initialTurns != null && initialTurns.Count > 0)
+                {
+                    if (initialQuarterTurns != 0)
+                        throw new FormatException("initialTurns and non-zero initialQuarterTurns are mutually exclusive.");
+                    var axes = Axes;
+                    foreach (string step in initialTurns)
+                    {
+                        if (step == null || step.Length != 2 || (step[1] != '+' && step[1] != '-')
+                            || !Enum.TryParse(step.Substring(0, 1), true, out RotationAxis axis)
+                            || !string.Equals(step.Substring(0, 1), axis.ToString(), StringComparison.OrdinalIgnoreCase)
+                            || !ContainsAxis(axes, axis))
+                            throw new FormatException($"Invalid initialTurns step '{step}': use an allowed axis followed by + or -.");
+                        pose = pose.Turn(axis, step[1] == '+' ? 1 : -1);
+                    }
+                }
+                else if (initialQuarterTurns != 0)
+                    for (int i = 0; i < RoomRotationMath.WrapQuarterTurns(initialQuarterTurns); i++)
+                        pose = pose.Turn(Axis, 1);
+                return pose;
+            }
+        }
+
+        static bool ContainsAxis(IReadOnlyList<RotationAxis> axes, RotationAxis axis)
+        {
+            foreach (RotationAxis value in axes) if (value == axis) return true;
+            return false;
         }
     }
 
@@ -506,6 +648,8 @@ namespace NullSpace.Rooms
         }
 
         public bool IsReconfigurable => string.Equals(kind, DoorKinds.Reconfigurable, StringComparison.OrdinalIgnoreCase);
+        public bool IsFold => string.Equals(kind, DoorKinds.Fold, StringComparison.OrdinalIgnoreCase);
+        public bool IsCut => string.Equals(kind, DoorKinds.Cut, StringComparison.OrdinalIgnoreCase);
         /// <summary>Clear opening width inside the frame. GDD v1.1 Q3: doors are a 2.2 m square so they stay passable in any 90° pose.</summary>
         public float width = StandardOpening;
         /// <summary>Clear opening height inside the frame.</summary>
@@ -604,9 +748,12 @@ namespace NullSpace.Rooms
             if (width <= 0f || height <= 0f || frameThickness < 0f)
                 throw new FormatException($"Door '{socketId}' has invalid dimensions.");
 
-            if (!string.Equals(kind, DoorKinds.Fixed, StringComparison.OrdinalIgnoreCase) && !IsReconfigurable)
-                throw new FormatException($"Door '{socketId}' has unknown kind '{kind}' (Fixed | Reconfigurable).");
+            if (!string.Equals(kind, DoorKinds.Fixed, StringComparison.OrdinalIgnoreCase) && !IsReconfigurable && !IsFold && !IsCut)
+                throw new FormatException($"Door '{socketId}' has unknown kind '{kind}' (Fixed | Reconfigurable | Fold | Cut).");
             _ = PassRule; // Ch2: throws on unknown values
+            if ((IsFold || IsCut) && (!Mathf.Approximately(width, StandardOpening)
+                || !Mathf.Approximately(height, StandardOpening) || !powered || PassRule != DoorPasses.Both || maxObjectSize != 0f))
+                throw new FormatException($"Door '{socketId}': Fold / Cut panels must be 2.2 m square, powered, passes Both, maxObjectSize 0.");
             if (maxObjectSize < 0f || maxObjectSize > StandardOpening)
                 throw new FormatException(
                     $"Door '{socketId}' has maxObjectSize {maxObjectSize} (0 = no limit, otherwise (0, {StandardOpening}]).");
@@ -657,6 +804,92 @@ namespace NullSpace.Rooms
             if (minVert < 0f || maxVert > room.size.y)
                 throw new FormatException(
                     $"Door '{socketId}' (elevation {elevation}) does not fit between floor and ceiling of '{room.roomId}'.");
+        }
+    }
+
+    [Serializable]
+    public class SunLayout
+    {
+        public Vector3 direction = Vector3.down;
+    }
+
+    /// <summary>An unglazed square opening. Wall elevation is its centre, unlike a door/window sill.</summary>
+    [Serializable]
+    public class ApertureLayout
+    {
+        public string id;
+        public string wall;
+        public float offset;
+        public float offsetZ;
+        public float elevation;
+        public float size = 1.2f;
+
+        public WallSide Side => Enum.TryParse(wall, true, out WallSide side) && Enum.IsDefined(typeof(WallSide), side)
+            ? side : throw new FormatException($"Aperture '{id}' has invalid wall '{wall}'.");
+
+        internal Rect FaceRect => new Rect(offset - size * 0.5f,
+            (Side == WallSide.Ceiling || Side == WallSide.Floor ? offsetZ : elevation) - size * 0.5f, size, size);
+
+        public void Validate(RoomLayout room)
+        {
+            if (string.IsNullOrEmpty(id)) throw new FormatException($"Aperture in room '{room.roomId}' is missing 'id'.");
+            WallSide side = Side;
+            if (size < 0.6f || size > 2.2f)
+                throw new FormatException($"Aperture '{id}' size must be in [0.6, 2.2].");
+            if (side == WallSide.Ceiling && !room.ceiling)
+                throw new FormatException($"Aperture '{id}' is in the ceiling of '{room.roomId}', which has none.");
+            Rect rect = FaceRect;
+            if (!FaceGeometry.Fits(room, side, rect))
+                throw new FormatException($"Aperture '{id}' must fit inside the {side} face of '{room.roomId}'.");
+            foreach (DoorLayout door in room.doors)
+                if (door.Side == side && rect.Overlaps(FaceGeometry.Project(side, GreyboxRoomSolver.DoorCut(room, door))))
+                    throw new FormatException($"Aperture '{id}' overlaps door '{door.socketId}'.");
+            foreach (WindowLayout window in room.windows)
+                if (window.Side == side && rect.Overlaps(Rect.MinMaxRect(window.Min, window.Bottom, window.Max, window.Top)))
+                    throw new FormatException($"Aperture '{id}' overlaps a window in room '{room.roomId}'.");
+            foreach (ApertureLayout other in room.apertures)
+                if (other != this && other.Side == side && rect.Overlaps(other.FaceRect))
+                    throw new FormatException($"Apertures '{id}' and '{other.id}' overlap.");
+        }
+    }
+
+    /// <summary>Shared face-plane coordinates: walls use along-wall/height, slabs use X/Z.</summary>
+    internal static class FaceGeometry
+    {
+        internal static Vector3 Normal(WallSide side)
+        {
+            switch (side)
+            {
+                case WallSide.North: return Vector3.forward;
+                case WallSide.South: return Vector3.back;
+                case WallSide.East: return Vector3.right;
+                case WallSide.West: return Vector3.left;
+                case WallSide.Ceiling: return Vector3.up;
+                default: return Vector3.down;
+            }
+        }
+
+        internal static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
+
+        internal static Vector3 InnerCenter(RoomLayout room, WallSide side)
+        {
+            Vector3 n = Normal(side);
+            return room.LocalPivot + Vector3.Scale(n, room.size) * 0.5f;
+        }
+
+        internal static Rect Project(WallSide side, Bounds bounds)
+        {
+            if (side == WallSide.Ceiling || side == WallSide.Floor)
+                return Rect.MinMaxRect(bounds.min.x, bounds.min.z, bounds.max.x, bounds.max.z);
+            bool alongX = side == WallSide.North || side == WallSide.South;
+            return Rect.MinMaxRect(alongX ? bounds.min.x : bounds.min.z, bounds.min.y,
+                alongX ? bounds.max.x : bounds.max.z, bounds.max.y);
+        }
+
+        internal static bool Fits(RoomLayout room, WallSide side, Rect rect)
+        {
+            Rect face = Project(side, new Bounds(room.LocalPivot, room.size));
+            return rect.xMin >= face.xMin && rect.xMax <= face.xMax && rect.yMin >= face.yMin && rect.yMax <= face.yMax;
         }
     }
 
@@ -735,6 +968,8 @@ namespace NullSpace.Rooms
     {
         public const string BlockType = "Block";
         public const string TrayType = "Tray";
+        public const string SensorType = "Sensor";
+        public const float SensorDiameter = 0.8f;
 
         public string id;
         /// <summary>"Block" | "Tray".</summary>
@@ -758,23 +993,26 @@ namespace NullSpace.Rooms
         public float depth = 0.6f;
         /// <summary>Tray only, optional: pressure plate at the tray's inner bottom, flush with the wall (SYS-14).</summary>
         public PlateLayout plate;
+        /// <summary>Sensor only: socket ids powered while lit.</summary>
+        public List<string> powers = new List<string>();
         /// <summary>True for a Tray that really has a plate. JsonUtility instantiates a missing <see cref="plate"/> as a non-null empty object, so test this, not null.</summary>
         public bool HasPlate => IsTray && plate != null && !string.IsNullOrEmpty(plate.id);
 
         public bool IsTray => string.Equals(type, TrayType, StringComparison.OrdinalIgnoreCase);
         public bool IsBlock => string.Equals(type, BlockType, StringComparison.OrdinalIgnoreCase);
+        public bool IsSensor => string.Equals(type, SensorType, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>The tray's mounting surface; throws for blocks and unknown faces.</summary>
         public WallSide FaceSide
         {
             get
             {
-                if (!IsTray)
+                if (!IsTray && !IsSensor)
                     throw new FormatException($"Fixture '{id}' is a Block and has no face.");
-                if (Enum.TryParse(face, true, out WallSide side))
+                if (Enum.TryParse(face, true, out WallSide side) && Enum.IsDefined(typeof(WallSide), side))
                     return side;
                 throw new FormatException(
-                    $"Tray '{id}' has invalid face '{face}' (North | South | East | West | Ceiling | Floor).");
+                    $"Fixture '{id}' has invalid face '{face}' (North | South | East | West | Ceiling | Floor).");
             }
         }
 
@@ -783,14 +1021,20 @@ namespace NullSpace.Rooms
 
         /// <summary>Room-local AABB of the whole fixture (block box / tray frame).</summary>
         public Bounds GetBounds(RoomLayout room)
-            => IsBlock ? new Bounds(center, size) : GreyboxRoomSolver.GetTrayGeometry(room, this).TrayBounds;
+            => IsSensor ? new Bounds(center, (Vector3.one - FaceGeometry.Abs(FaceGeometry.Normal(FaceSide))) * SensorDiameter)
+                : IsBlock ? new Bounds(center, size) : GreyboxRoomSolver.GetTrayGeometry(room, this).TrayBounds;
 
         public void Validate(RoomLayout room)
         {
             if (string.IsNullOrEmpty(id))
                 throw new FormatException($"A fixture in room '{room.roomId}' is missing 'id'.");
-            if (!IsBlock && !IsTray)
-                throw new FormatException($"Fixture '{id}' has unknown type '{type}' (Block | Tray).");
+            if (!IsBlock && !IsTray && !IsSensor)
+                throw new FormatException($"Fixture '{id}' has unknown type '{type}' (Block | Tray | Sensor).");
+            if (IsSensor)
+            {
+                ValidateSensor(room);
+                return;
+            }
             if (IsTray)
             {
                 if (FaceSide == WallSide.Ceiling && !room.ceiling)
@@ -821,6 +1065,25 @@ namespace NullSpace.Rooms
                         $"Fixture '{id}' overlaps door '{door.socketId}' or its " +
                         $"{GreyboxRoomSolver.DoorTriggerZoneDepth:0.##} m trigger zone in room '{room.roomId}'.");
             }
+        }
+
+        void ValidateSensor(RoomLayout room)
+        {
+            WallSide side = FaceSide;
+            Vector3 normal = FaceGeometry.Normal(side);
+            if (side == WallSide.Ceiling && !room.ceiling)
+                throw new FormatException($"Sensor fixture '{id}' is on the ceiling of '{room.roomId}', which has none.");
+            if (Mathf.Abs(Vector3.Dot(center - FaceGeometry.InnerCenter(room, side), normal)) > 1e-3f)
+                throw new FormatException($"Sensor fixture '{id}' must lie on the {side} inner surface of '{room.roomId}'.");
+            Rect rect = FaceGeometry.Project(side, GetBounds(room));
+            if (!FaceGeometry.Fits(room, side, rect))
+                throw new FormatException($"Sensor fixture '{id}' must fit inside the {side} face of '{room.roomId}'.");
+            foreach (DoorLayout door in room.doors)
+                if (door.Side == side && rect.Overlaps(FaceGeometry.Project(side, GreyboxRoomSolver.DoorCut(room, door))))
+                    throw new FormatException($"Sensor fixture '{id}' overlaps door '{door.socketId}'.");
+            foreach (ApertureLayout aperture in room.apertures)
+                if (aperture.Side == side && rect.Overlaps(aperture.FaceRect))
+                    throw new FormatException($"Sensor fixture '{id}' overlaps aperture '{aperture.id}'.");
         }
     }
 
@@ -928,5 +1191,7 @@ namespace NullSpace.Rooms
     {
         public const string Fixed = "Fixed";
         public const string Reconfigurable = "Reconfigurable";
+        public const string Fold = "Fold";
+        public const string Cut = "Cut";
     }
 }

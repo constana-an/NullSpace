@@ -58,7 +58,7 @@ namespace NullSpace.Rooms
         readonly Dictionary<string, SocketView> m_Sockets = new Dictionary<string, SocketView>();
         readonly Dictionary<Collider, string> m_MembraneColliders = new Dictionary<Collider, string>();
         readonly List<RoomShell> m_Rooms = new List<RoomShell>();
-        readonly List<PressurePlate> m_Plates = new List<PressurePlate>();
+        readonly List<IPowerSource> m_PowerSources = new List<IPowerSource>();
         readonly HashSet<string> m_Touched = new HashSet<string>();
         readonly List<PowerIndicator> m_Indicators = new List<PowerIndicator>();
 
@@ -68,11 +68,11 @@ namespace NullSpace.Rooms
         /// <summary>SYS-14: every pressure plate wired to a socket powering it (OR), or null when no plate controls it.</summary>
         public string PoweredBy(string socketId)
         {
-            foreach (PressurePlate plate in m_Plates)
-                foreach (string target in plate.Powers)
+            foreach (IPowerSource source in m_PowerSources)
+                foreach (string target in source.Powers)
                     if (target == socketId)
-                        return plate.Id != null && plate.Id.StartsWith("Plate_", StringComparison.Ordinal)
-                            ? plate.Id.Substring("Plate_".Length) : plate.Id;
+                        return source.Id != null && source.Id.StartsWith("Plate_", StringComparison.Ordinal)
+                            ? source.Id.Substring("Plate_".Length) : source.Id;
             return null;
         }
 
@@ -109,9 +109,10 @@ namespace NullSpace.Rooms
             RefreshMembranes();
 
             // SYS-14 wiring: plates found in the scene power their sockets (OR over every plate targeting one).
-            m_Plates.AddRange(FindObjectsByType<PressurePlate>(FindObjectsSortMode.None));
-            foreach (PressurePlate plate in m_Plates)
-                plate.Changed += OnPlateChanged;
+            // Keep the existing plate enumeration order; additional source types can register here in P2c.
+            m_PowerSources.AddRange(FindObjectsByType<PressurePlate>(FindObjectsSortMode.None));
+            foreach (IPowerSource source in m_PowerSources)
+                source.ActiveChanged += OnPowerSourceChanged;
             Graph.PoweredChanged += OnPoweredChanged;
             m_Indicators.AddRange(FindObjectsByType<PowerIndicator>(FindObjectsInactive.Include, FindObjectsSortMode.None));
             RecomputePowered();
@@ -120,12 +121,12 @@ namespace NullSpace.Rooms
 
         void OnDestroy()
         {
-            foreach (PressurePlate plate in m_Plates)
-                if (plate != null) plate.Changed -= OnPlateChanged;
+            foreach (IPowerSource source in m_PowerSources)
+                if (!(source is UnityEngine.Object obj) || obj != null) source.ActiveChanged -= OnPowerSourceChanged;
             if (Graph != null) Graph.PoweredChanged -= OnPoweredChanged;
         }
 
-        void OnPlateChanged(PressurePlate plate, bool pressed) => RecomputePowered();
+        void OnPowerSourceChanged(IPowerSource source, bool active) => RecomputePowered();
 
         void OnPoweredChanged(string socketId, bool powered)
         {
@@ -152,13 +153,13 @@ namespace NullSpace.Rooms
             foreach (DoorSocketInfo info in Graph.Sockets)
             {
                 bool controlled = false, powered = false;
-                foreach (PressurePlate plate in m_Plates)
+                foreach (IPowerSource source in m_PowerSources)
                 {
-                    foreach (string target in plate.Powers)
+                    foreach (string target in source.Powers)
                     {
                         if (target != info.SocketId) continue;
                         controlled = true;
-                        powered |= plate.IsPressed;
+                        powered |= source.IsActive;
                     }
                 }
                 // Sockets no plate controls keep the JSON-authored power value.
