@@ -1,0 +1,130 @@
+{
+  "levelId": "Sandbox_DualAxis_01",
+  "playerSpawn": {
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": -15.5
+    },
+    "yawDegrees": 0
+  },
+  "abilities": {
+    "scan": true,
+    "rotate": true,
+    "connect": false
+  },
+  "hints": [
+    {
+      "on": "LevelStart",
+      "show": "Move"
+    },
+    {
+      "on": "EnterRotatableRoom",
+      "show": "Rotate"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": -14
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_A_01",
+          "wall": "North"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 8,
+        "z": 8
+      },
+      "ceiling": true,
+      "gravity": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "rotation": {
+        "allowedAxes": [
+          "X",
+          "Z"
+        ],
+        "initialTurns": [],
+        "safetyMargin": 0.4
+      },
+      "doors": [
+        {
+          "socketId": "Socket_B_01",
+          "wall": "South"
+        },
+        {
+          "socketId": "Socket_B_02",
+          "wall": "North",
+          "offset": -2.75,
+          "elevation": 2.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_C",
+      "position": {
+        "x": 14,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_C_01",
+          "wall": "West"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_A_01",
+      "b": "Socket_B_01"
+    },
+    {
+      "a": "Socket_B_02",
+      "b": "Socket_C_01"
+    }
+  ],
+  "goal": {
+    "roomId": "Room_C",
+    "center": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 2,
+      "y": 1,
+      "z": 2
+    }
+  }
+}

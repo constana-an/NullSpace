@@ -210,6 +210,8 @@ namespace NullSpace.UI
                     string comfort = UiText.Get("settings.comfort." + ComfortSettings.Rotation);
                     m_Hint.text = UiText.Get("rotate.hint", direction, cycle, Key("RotateExecute"), Key("Cancel"),
                         comfort, Key("CycleComfort"));
+                    if (rotation.Room.Axes.Count > 1)
+                        m_Hint.text = UiText.Get("rotate.axis", rotation.SelectedAxis, Key("RotateAxis")) + "\n" + m_Hint.text;
                 }
             }
 

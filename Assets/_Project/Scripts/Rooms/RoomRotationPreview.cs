@@ -33,6 +33,14 @@ namespace NullSpace.Rooms
         readonly List<LineRenderer> m_Pool = new List<LineRenderer>();
         readonly List<BoxCollider> m_FixtureBoxes = new List<BoxCollider>();
         int m_Used;
+        IReadOnlyList<RotationAxis> m_Axes;
+        RotationAxis m_SelectedAxis;
+
+        public void SetAxes(IReadOnlyList<RotationAxis> axes, RotationAxis selected)
+        {
+            m_Axes = axes;
+            m_SelectedAxis = selected;
+        }
 
         /// <summary>Fixture outlines drawn by the last <see cref="Show"/> (one per collision box per direction).</summary>
         public int FixtureOutlineCount { get; private set; }
@@ -47,9 +55,19 @@ namespace NullSpace.Rooms
             Hide();
             CollectFixtureBoxes(room, m_FixtureBoxes);
             Vector3 pivot = room.PivotWorld;
-            Vector3 axis = room.AxisWorld;
+            IReadOnlyList<RotationAxis> axes = m_Axes ?? room.Axes;
+            RotationAxis selectedAxis = m_Axes == null ? room.Axis : m_SelectedAxis;
+            Vector3 axis = RoomRotationMath.AxisVector(selectedAxis);
             float half = room.Edge * 0.5f;
-            Line(new[] { pivot - axis * half, pivot + axis * half }, AxisColor, OtherWidth);
+            foreach (RotationAxis candidate in axes)
+            {
+                Vector3 lineAxis = RoomRotationMath.AxisVector(candidate);
+                bool selected = candidate == selectedAxis;
+                Color color = AxisColor;
+                if (!selected) color.a = 0.2f;
+                Line(new[] { pivot - lineAxis * half, pivot + lineAxis * half }, color,
+                    selected && axes.Count > 1 ? SelectedWidth : OtherWidth);
+            }
 
             // Draw the unselected direction first so the selected one sits on top.
             foreach (int direction in new[] { -selectedDirection, selectedDirection })
@@ -58,7 +76,7 @@ namespace NullSpace.Rooms
                 bool selected = direction == selectedDirection;
                 Color color = selected ? Selected : Other;
                 float width = selected ? SelectedWidth : OtherWidth;
-                Quaternion delta = RoomRotationMath.QuarterTurn(room.Axis, direction);
+                Quaternion delta = RoomRotationMath.QuarterTurn(selectedAxis, direction);
 
                 foreach (BoxCollider box in m_FixtureBoxes)
                 {
@@ -85,7 +103,7 @@ namespace NullSpace.Rooms
                         Vector3 start = center + right * edge;
                         var arc = new Vector3[ArcSegments + 1];
                         for (int i = 0; i <= ArcSegments; i++)
-                            arc[i] = pivot + RoomRotationMath.PartialTurn(room.Axis, direction, i / (float)ArcSegments) * (start - pivot);
+                            arc[i] = pivot + RoomRotationMath.PartialTurn(selectedAxis, direction, i / (float)ArcSegments) * (start - pivot);
                         Line(arc, color, width);
 
                         Vector3 tip = arc[ArcSegments];

@@ -7,6 +7,15 @@
             "id": "4bf9edcb-55b7-484e-8e2d-c47bdd15a2cb",
             "actions": [
                 {
+                    "name": "RotateAxis",
+                    "type": "Button",
+                    "id": "1f1a92c5-cb78-4bdf-a75d-a7f2f7aade27",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Move",
                     "type": "Value",
                     "id": "b8898e25-6545-49eb-96e2-190f9cb47a1d",
@@ -143,6 +152,28 @@
                 }
             ],
             "bindings": [
+                {
+                    "name": "",
+                    "id": "9a1ebe48-4a54-4b49-864e-0256c42ef750",
+                    "path": "<Gamepad>/dpad/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "RotateAxis",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "24606b9a-d65b-4bdb-a9f7-b62818314af1",
+                    "path": "<Keyboard>/v",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "RotateAxis",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
                 {
                     "name": "WASD",
                     "id": "e61b3253-3a35-4b72-a11a-e330fc6a6229",

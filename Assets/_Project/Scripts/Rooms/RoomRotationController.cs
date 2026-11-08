@@ -57,6 +57,7 @@ namespace NullSpace.Rooms
         public RoomShell Room { get; private set; }
         /// <summary>Selected direction, +1 or −1.</summary>
         public int Direction { get; private set; } = 1;
+        public RotationAxis SelectedAxis { get; private set; }
         public RotationRejection LastRejection { get; private set; }
         /// <summary>SYS-12: the passenger (movable box) behind the last <see cref="RotationRejection.ObjectBlocked"/>, else null.</summary>
         public IRotationPassenger LastBlocker { get; private set; }
@@ -69,6 +70,7 @@ namespace NullSpace.Rooms
         public event Action<RotateMode> ModeChanged;
         public event Action<RotationRejection> Rejected;
         public event Action<RoomShell> RotationCompleted;
+        public event Action<RotationAxis> AxisChanged;
 
         readonly List<RoomShell> m_Rooms = new List<RoomShell>();
         readonly RotationOccupant[] m_Occupants = new RotationOccupant[1];
@@ -135,29 +137,48 @@ namespace NullSpace.Rooms
                 return false;
             }
 
-            m_Occupants[0] = PlayerOccupant();
-            RotationRejection plus = RoomRotationTransaction.Check(room, room.Axis, +1, m_Occupants, out IRotationPassenger plusBlocker);
-            RotationRejection minus = RoomRotationTransaction.Check(room, room.Axis, -1, m_Occupants, out IRotationPassenger minusBlocker);
-            if (plus != RotationRejection.None && minus != RotationRejection.None)
+            SelectedAxis = room.Axes[0];
+            CheckDirections(room);
+            if (!m_AllowPlus && !m_AllowMinus)
             {
-                Reject(plus, room, plusBlocker);
+                Reject(m_RejectPlus, room, m_BlockerPlus);
                 return false;
             }
-            m_RejectPlus = plus;
-            m_RejectMinus = minus;
-            m_BlockerPlus = plusBlocker;
-            m_BlockerMinus = minusBlocker;
 
             Room = room;
-            m_AllowPlus = plus == RotationRejection.None;
-            m_AllowMinus = minus == RotationRejection.None;
             Direction = m_AllowPlus ? 1 : -1;
             LastRejection = RotationRejection.None;
             LastBlocker = null;
             StopFlash();
+            AxisChanged?.Invoke(SelectedAxis);
             SetMode(RotateMode.Preview);
             RefreshPreview();
             return true;
+        }
+
+        void CheckDirections(RoomShell room)
+        {
+            m_Occupants[0] = PlayerOccupant();
+            m_RejectPlus = RoomRotationTransaction.Check(room, SelectedAxis, +1, m_Occupants, out m_BlockerPlus);
+            m_RejectMinus = RoomRotationTransaction.Check(room, SelectedAxis, -1, m_Occupants, out m_BlockerMinus);
+            m_AllowPlus = m_RejectPlus == RotationRejection.None;
+            m_AllowMinus = m_RejectMinus == RotationRejection.None;
+        }
+
+        /// <summary>V / D-pad down in preview. Axes are fixed in the world, regardless of the shell's pose.</summary>
+        public void CycleAxis()
+        {
+            if (Mode != RotateMode.Preview || Room.Axes.Count < 2) return;
+            SelectedAxis = SelectedAxis == Room.Axes[0] ? Room.Axes[1] : Room.Axes[0];
+            CheckDirections(Room);
+            if (Direction > 0 ? !m_AllowPlus && m_AllowMinus : !m_AllowMinus && m_AllowPlus)
+                Direction = -Direction;
+            LastRejection = RotationRejection.None;
+            LastBlocker = null;
+            StopFlash();
+            AxisChanged?.Invoke(SelectedAxis);
+            RefreshPreview();
+            if (!m_AllowPlus && !m_AllowMinus) Reject(m_RejectPlus, Room, m_BlockerPlus);
         }
 
         /// <summary>Scroll / A·D: switch to the other direction if its target pose is clear.</summary>
@@ -187,7 +208,7 @@ namespace NullSpace.Rooms
         {
             if (Mode != RotateMode.Preview) return false;
             m_Occupants[0] = PlayerOccupant();
-            var transaction = RoomRotationTransaction.Begin(Room, Room.Axis, Direction, m_Occupants);
+            var transaction = RoomRotationTransaction.Begin(Room, SelectedAxis, Direction, m_Occupants);
             if (transaction.State != RotationTransactionState.Validated)
             {
                 Reject(transaction.Rejection, Room, transaction.BlockingPassenger);
@@ -296,7 +317,11 @@ namespace NullSpace.Rooms
 
         void RefreshPreview()
         {
-            if (preview != null) preview.Show(Room, Direction, m_AllowPlus, m_AllowMinus);
+            if (preview != null)
+            {
+                preview.SetAxes(Room.Axes, SelectedAxis);
+                preview.Show(Room, Direction, m_AllowPlus, m_AllowMinus);
+            }
         }
 
         void SetMode(RotateMode mode)

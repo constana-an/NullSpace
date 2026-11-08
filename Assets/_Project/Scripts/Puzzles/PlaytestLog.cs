@@ -120,13 +120,15 @@ namespace NullSpace.Puzzles
 
         void OnRotated(RoomShell room) =>
             Write("rotate", $"room={room.RoomId} dir={Dir(rotation.Direction)} comfort={rotation.ActiveComfort} " +
-                            $"turns={room.QuarterTurns} result=ok");
+                            $"turns={room.QuarterTurns} result=ok axis={rotation.SelectedAxis} pose={room.Pose.Index}");
 
         void OnRotationRejected(RotationRejection rejection)
         {
-            string room = rotation.Room != null ? rotation.Room.RoomId : "-";
+            RoomShell shell = rotation.Room != null ? rotation.Room : rotation.FindPlayerRoom();
+            string room = shell != null ? shell.RoomId : "-";
             string dir = rotation.Mode == RotateMode.Preview ? Dir(rotation.Direction) : "-";
-            Write("rotate", $"room={room} dir={dir} comfort={ComfortSettings.Rotation} result=rejected reason={rejection}");
+            Write("rotate", $"room={room} dir={dir} comfort={ComfortSettings.Rotation} result=rejected reason={rejection} " +
+                $"axis={rotation.SelectedAxis} pose={(shell != null ? shell.Pose.Index : -1)}");
         }
 
         void OnFolded(FoldResult result)

@@ -119,7 +119,7 @@ namespace NullSpace.Player
         InputActionAsset m_Runtime;
         InputAction m_Move, m_Look, m_Jump, m_Interact, m_Confirm, m_Pause, m_CycleGravity, m_Respawn;
         InputAction m_RotateMode, m_RotateExecute, m_RotateCycle, m_Cancel, m_CycleComfort, m_Scan, m_ConnectMode, m_ResetPuzzle;
-        InputAction m_DebugOverlay, m_FoldMode;
+        InputAction m_DebugOverlay, m_FoldMode, m_RotateAxis;
         float m_LastCycleTime = float.NegativeInfinity;
         float m_LastStrafe;
 
@@ -141,6 +141,7 @@ namespace NullSpace.Player
             m_Confirm = player.FindAction("Confirm", true);
             m_Pause = player.FindAction("Pause", true);
             m_RotateMode = player.FindAction("RotateMode", true);
+            m_RotateAxis = player.FindAction("RotateAxis", true);
             m_RotateExecute = player.FindAction("RotateExecute", true);
             m_RotateCycle = player.FindAction("RotateCycle", true);
             m_Cancel = player.FindAction("Cancel", true);
@@ -342,6 +343,7 @@ namespace NullSpace.Player
             TrackScheme(m_ConnectMode);
             TrackScheme(m_RotateExecute);
             TrackScheme(m_RotateCycle);
+            if (previewing) TrackScheme(m_RotateAxis);
 
             Vector2 move = raw;
             bool canMove = mode == RotateMode.Idle && connectMode == ConnectMode.Idle && !selectingFold && !transitioning;
@@ -559,6 +561,7 @@ namespace NullSpace.Player
 
         void UpdateRotatePreview(float strafe)
         {
+            if (m_RotateAxis.WasPressedThisFrame()) rotation.CycleAxis();
             // Scroll wheel (one notch → one switch; trackpads send streams, hence the repeat delay), D-pad, or the
             // strafe keys pressed this frame.
             if (ReadCycleStep(strafe) != 0) rotation.CycleDirection();

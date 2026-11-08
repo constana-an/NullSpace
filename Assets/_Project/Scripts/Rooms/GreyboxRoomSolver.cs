@@ -536,6 +536,11 @@ namespace NullSpace.Rooms
         /// </summary>
         static void AddRotationMarkings(RoomLayout room, float eyeHeight, List<BoxSpec> boxes)
         {
+            if (room.rotation.Axes.Count > 1)
+            {
+                AddDualAxisRotationMarkings(room, eyeHeight, boxes);
+                return;
+            }
             float edge = room.size.x;
             float half = edge * 0.5f;
             Vector3 pivot = room.LocalPivot;
@@ -587,6 +592,66 @@ namespace NullSpace.Rooms
                     new Vector3(AxisDiscDiameter, AxisDiscThickness * 0.5f, AxisDiscDiameter), discRotation));
             }
 
+            boxes.Add(new BoxSpec("Lamp", GreyboxPart.Lamp, new Vector3(0f, room.size.y - LampThickness * 0.5f, 0f),
+                new Vector3(LampSize, LampThickness, LampSize)));
+        }
+
+        // Three centre great-circle bands leave two crossing strips on every face, in every cube pose.
+        static void AddDualAxisRotationMarkings(RoomLayout room, float eyeHeight, List<BoxSpec> boxes)
+        {
+            float edge = room.size.x, half = edge * 0.5f;
+            float bandHalf = Mathf.Max(0f,
+                RoomRotationMath.BandHalfWidth(edge, room.rotation.safetyMargin, eyeHeight) - RoomRotationMath.BandPaintInset);
+            Vector3 pivot = room.LocalPivot;
+            foreach (Vector3 normal in new[] { Vector3.up, Vector3.down, Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+            {
+                Vector3 a = Mathf.Abs(normal.y) > 0.5f ? Vector3.right : Vector3.up;
+                Vector3 d = Vector3.Cross(normal, a);
+                string face = FaceName(normal);
+                var holes = new List<Rect>();
+                foreach (DoorLayout door in room.doors)
+                    if (Vector3.Dot(OutwardNormal(door), normal) > 0.5f)
+                        holes.Add(FaceRect(DoorCut(room, door), pivot, a, d));
+                foreach (FixtureLayout fixture in room.fixtures)
+                {
+                    if (!fixture.IsTray) continue;
+                    TrayGeometry tray = GetTrayGeometry(room, fixture);
+                    if (Vector3.Dot(-tray.InwardNormal, normal) > 0.5f)
+                        holes.Add(FaceRect(tray.TrayBounds, pivot, a, d));
+                }
+
+                var along = new Rect(-half, -bandHalf, edge, 2f * bandHalf);
+                var across = new Rect(-bandHalf, -half, 2f * bandHalf, edge);
+                Vector3 faceCenter = pivot + normal * (half - PaintLift - PaintThickness * 0.5f);
+                AddPaint(boxes, $"Band_{face}_A", GreyboxPart.SafetyBand, along, holes,
+                    faceCenter, a, d, normal, PaintThickness);
+                var crossHoles = new List<Rect>(holes) { along };
+                AddPaint(boxes, $"Band_{face}_B", GreyboxPart.SafetyBand, across, crossHoles,
+                    faceCenter, a, d, normal, PaintThickness);
+                foreach (float offset in new[] { -bandHalf, 0f, bandHalf })
+                {
+                    string name = offset < 0f ? "Neg" : offset > 0f ? "Pos" : "Axis";
+                    var aHoles = new List<Rect>(holes);
+                    var dHoles = new List<Rect>(holes);
+                    if (offset != 0f) { aHoles.Add(across); dHoles.Add(along); }
+                    Vector3 lineCenter = faceCenter - normal * PaintThickness;
+                    AddPaint(boxes, $"BandLine_{face}_A_{name}", GreyboxPart.BandLine,
+                        new Rect(-half, offset - BandLineWidth * 0.5f, edge, BandLineWidth), aHoles,
+                        lineCenter, a, d, normal, PaintThickness);
+                    AddPaint(boxes, $"BandLine_{face}_B_{name}", GreyboxPart.BandLine,
+                        new Rect(offset - BandLineWidth * 0.5f, -half, BandLineWidth, edge), dHoles,
+                        lineCenter, a, d, normal, PaintThickness);
+                }
+            }
+            foreach (RotationAxis rotationAxis in room.rotation.Axes)
+            {
+                Vector3 axis = RoomRotationMath.AxisVector(rotationAxis);
+                Quaternion rotation = Quaternion.FromToRotation(Vector3.up, axis);
+                foreach (float sign in new[] { 1f, -1f })
+                    boxes.Add(new BoxSpec($"AxisDisc_{rotationAxis}_{(sign > 0f ? "Pos" : "Neg")}", GreyboxPart.AxisDisc,
+                        pivot + axis * (sign * (half - AxisDiscThickness * 0.5f)),
+                        new Vector3(AxisDiscDiameter, AxisDiscThickness * 0.5f, AxisDiscDiameter), rotation));
+            }
             boxes.Add(new BoxSpec("Lamp", GreyboxPart.Lamp, new Vector3(0f, room.size.y - LampThickness * 0.5f, 0f),
                 new Vector3(LampSize, LampThickness, LampSize)));
         }

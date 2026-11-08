@@ -49,6 +49,9 @@ namespace NullSpace.Rooms
         [SerializeField] bool rotatable;
         [SerializeField] bool exterior;
         [SerializeField] RotationAxis axis;
+        [SerializeField] List<RotationAxis> axes = new List<RotationAxis>();
+        [SerializeField] int poseIndex;
+        [SerializeField] int initialPoseIndex;
         [SerializeField] float safetyMargin = RoomRotationMath.DefaultSafetyMargin;
         [SerializeField] int quarterTurns;
         [SerializeField] int initialQuarterTurns;
@@ -71,10 +74,13 @@ namespace NullSpace.Rooms
         /// <summary>S10B SYS-30: an exterior cell (slab on the gravity face only, gatehouses behind its doors).</summary>
         public bool IsExterior => exterior;
         public RotationAxis Axis => axis;
+        public IReadOnlyList<RotationAxis> Axes => axes;
+        public RoomPose Pose => RoomPose.All24[poseIndex];
+        public RoomPose InitialPose => RoomPose.All24[initialPoseIndex];
         public Vector3 AxisWorld => RoomRotationMath.AxisVector(axis);
         public float SafetyMargin => safetyMargin;
-        /// <summary>Net +90° turns about <see cref="Axis"/> from the unrotated pose, 0..3.</summary>
-        public int QuarterTurns => quarterTurns;
+        /// <summary>Single axis: legacy net +90° turns, 0..3. Dual axis: -1; use <see cref="Pose"/>.</summary>
+        public int QuarterTurns => axes.Count > 1 ? -1 : quarterTurns;
         public Transform CollisionRoot => collisionRoot;
         public IReadOnlyList<DoorOpening> Doors => doors;
         /// <summary>SYS-13 fixtures fixed to this shell (Block and Tray), filled by GreyboxRoomBuilder.</summary>
@@ -103,6 +109,7 @@ namespace NullSpace.Rooms
             cellCenter = cellCenterWorld;
             rotatable = layout.IsRotatable;
             exterior = layout.IsExterior;
+            axes = rotatable ? new List<RotationAxis>(layout.rotation.Axes) : new List<RotationAxis>();
             if (rotatable)
             {
                 axis = layout.rotation.Axis;
@@ -113,11 +120,21 @@ namespace NullSpace.Rooms
             fixtures = fixtureList ?? new List<RoomFixture>();
 
             initialQuarterTurns = rotatable ? RoomRotationMath.WrapQuarterTurns(layout.rotation.initialQuarterTurns) : 0;
-            PlaceAtQuarterTurns(initialQuarterTurns);
+            RoomPose initial = rotatable ? layout.rotation.InitialPose : RoomPose.Identity;
+            initialPoseIndex = initial.Index;
+            if (axes.Count == 1 && layout.rotation.initialTurns != null && layout.rotation.initialTurns.Count > 0)
+            {
+                initialQuarterTurns = 0;
+                foreach (string turn in layout.rotation.initialTurns)
+                    initialQuarterTurns += turn[1] == '+' ? 1 : -1;
+                initialQuarterTurns = RoomRotationMath.WrapQuarterTurns(initialQuarterTurns);
+            }
+            if (axes.Count > 1) PlaceAtPose(initial);
+            else PlaceAtQuarterTurns(initialQuarterTurns);
         }
 
         /// <summary>The pose the level starts in (Reset Puzzle returns here).</summary>
-        public int InitialQuarterTurns => initialQuarterTurns;
+        public int InitialQuarterTurns => axes.Count > 1 ? -1 : initialQuarterTurns;
 
         /// <summary>
         /// Reset Puzzle (GDD 7.11): snaps the shell straight back to its initial pose, no animation, and syncs physics.
@@ -126,7 +143,8 @@ namespace NullSpace.Rooms
         public bool ResetPose()
         {
             if (ActiveTransaction != null && ActiveTransaction.IsOpen) return false;
-            PlaceAtQuarterTurns(initialQuarterTurns);
+            if (axes.Count > 1) PlaceAtPose(InitialPose);
+            else PlaceAtQuarterTurns(initialQuarterTurns);
             Physics.SyncTransforms();
             return true;
         }
@@ -139,6 +157,13 @@ namespace NullSpace.Rooms
                 rotation = RoomRotationMath.QuarterTurn(axis, +1) * rotation;
             rotation = RoomRotationMath.SnapToAxisAligned(rotation);
             transform.SetPositionAndRotation(RoomRotationMath.RootPositionFor(cellCenter, LocalPivot, rotation), rotation);
+            poseIndex = RoomPose.FromRotation(rotation).Index;
+        }
+
+        void PlaceAtPose(RoomPose pose)
+        {
+            poseIndex = pose.Index;
+            transform.SetPositionAndRotation(RoomRotationMath.RootPositionFor(cellCenter, LocalPivot, pose.Rotation), pose.Rotation);
         }
 
         /// <summary>A point on the current floor: the interior face the cell gravity points at.</summary>
@@ -194,6 +219,7 @@ namespace NullSpace.Rooms
         {
             transform.SetPositionAndRotation(position, rotation);
             quarterTurns = RoomRotationMath.WrapQuarterTurns(turns);
+            poseIndex = RoomPose.FromRotation(rotation).Index;
         }
 
         internal void RaiseRotated() => Rotated?.Invoke(this);

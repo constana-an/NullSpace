@@ -108,6 +108,7 @@ namespace NullSpace.Rooms
         public Quaternion FromRotation { get; }
         public Vector3 TargetPosition { get; }
         public Quaternion TargetRotation { get; }
+        public RoomPose TargetPose { get; }
         public int TargetQuarterTurns { get; }
         public float Progress { get; private set; }
         /// <summary>The passenger that caused <see cref="RotationRejection.ObjectBlocked"/>, else null.</summary>
@@ -134,16 +135,19 @@ namespace NullSpace.Rooms
             FromPosition = t.position;
             FromRotation = t.rotation;
             m_FromTurns = room.QuarterTurns;
+            TargetPose = room.Pose.Turn(axis, direction);
             Predict(room, axis, direction, out Vector3 position, out Quaternion rotation);
             TargetPosition = position;
             TargetRotation = rotation;
-            TargetQuarterTurns = RoomRotationMath.WrapQuarterTurns(m_FromTurns + (direction > 0 ? 1 : -1));
+            TargetQuarterTurns = room.Axes.Count > 1 ? -1
+                : RoomRotationMath.WrapQuarterTurns(m_FromTurns + (direction > 0 ? 1 : -1));
         }
 
         /// <summary>The exact shell pose one quarter turn from now. Pure; used by the preview too.</summary>
         public static void Predict(RoomShell room, RotationAxis axis, int direction, out Vector3 position, out Quaternion rotation)
         {
-            rotation = RoomRotationMath.SnapToAxisAligned(RoomRotationMath.QuarterTurn(axis, direction) * room.transform.rotation);
+            rotation = room.Axes.Count > 1 ? room.Pose.Turn(axis, direction).Rotation
+                : RoomRotationMath.SnapToAxisAligned(RoomRotationMath.QuarterTurn(axis, direction) * room.transform.rotation);
             position = RoomRotationMath.RootPositionFor(room.PivotWorld, room.LocalPivot, rotation);
         }
 
@@ -162,7 +166,9 @@ namespace NullSpace.Rooms
         {
             blocker = null;
             if (room == null || !room.IsRotatable) return RotationRejection.NotRotatable;
-            if (axis != room.Axis) return RotationRejection.AxisNotAllowed;
+            bool allowed = false;
+            foreach (RotationAxis candidate in room.Axes) if (candidate == axis) allowed = true;
+            if (!allowed) return RotationRejection.AxisNotAllowed;
             if (direction != 1 && direction != -1) return RotationRejection.InvalidDirection;
             if (room.ActiveTransaction != null) return RotationRejection.Busy;
 
@@ -173,7 +179,7 @@ namespace NullSpace.Rooms
                 // Same order as §1.5's list, so the HUD names the first rule the player broke.
                 if (!room.Contains(occupant.Center)) return RotationRejection.OccupantOutsideRoom;
                 if (IsInDoorway(room, occupant)) return RotationRejection.InDoorway;
-                if (!RoomRotationMath.IsInSafetyBand(occupant.Eye, room.PivotWorld, room.AxisWorld, room.Edge, room.SafetyMargin))
+                if (!RoomRotationMath.IsInSafetyBand(occupant.Eye, room.PivotWorld, RoomRotationMath.AxisVector(axis), room.Edge, room.SafetyMargin))
                     return RotationRejection.OutsideSafetyBand;
                 if (IsTargetPoseBlocked(room, delta, occupant)) return RotationRejection.TargetPoseBlocked;
             }

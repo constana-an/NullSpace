@@ -1,5 +1,6 @@
 {
   "entries": [
+    { "key": "rotate.axis", "en": "AXIS {0}   [{1}] SWITCH AXIS", "zh": "当前轴 {0}   [{1}] 切换轴" },
     { "key": "menu.title", "en": "NULL SPACE", "zh": "NULL SPACE" },
     { "key": "menu.subtitle", "en": "VERTICAL SLICE  -  GREYBOX", "zh": "垂直切片  -  灰盒" },
     { "key": "menu.continue", "en": "CONTINUE", "zh": "继续" },
