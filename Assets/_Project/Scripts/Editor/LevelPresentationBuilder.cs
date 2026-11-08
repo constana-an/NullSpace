@@ -75,8 +75,29 @@ namespace NullSpace.EditorTools
             style.Decorate(ctx);
             // S10B SYS-35: lamps and signs at the same places in every style; S7A: a style may give them its own look.
             PowerIndicatorDecor.Build(ctx, (style as IPowerIndicatorStyle)?.PowerIndicatorLook);
+            ApplyWorldTextMaterial();
             if (ColliderSignature() != before)
                 throw new InvalidOperationException($"Level style '{style.Name}' changed colliders in '{ctx.Level.levelId}'.");
+        }
+
+        public const string WorldTextMaterialName = "MAT_Greybox_WorldText";
+
+        /// <summary>
+        /// Every TextMesh in the level (EXIT label, signs, gate plates; gameplay and style alike) gets the depth-tested
+        /// lettering material. The font's own material uses the GUI text shader, which ignores depth outside IMGUI, so
+        /// lettering showed through walls. <see cref="NullSpace.Rendering.WorldTextFont"/> keeps the atlas live at runtime.
+        /// </summary>
+        static void ApplyWorldTextMaterial()
+        {
+            var texts = UnityEngine.Object.FindObjectsByType<TextMesh>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (texts.Length == 0) return;
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(WorldTextMaterialName, NullSpace.Rendering.WorldTextFont.ShaderName);
+            foreach (TextMesh text in texts)
+            {
+                if (text.font == null) continue;
+                if (mat.mainTexture == null) mat.mainTexture = text.font.material.mainTexture;
+                text.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            }
         }
 
         static string ColliderSignature()
