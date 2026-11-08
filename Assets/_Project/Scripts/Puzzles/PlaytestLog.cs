@@ -73,6 +73,7 @@ namespace NullSpace.Puzzles
                 puzzle.PuzzleReset += OnReset;
                 puzzle.Completed += OnCompleted;
             }
+            if (graph != null) graph.Graph.CutsChanged += OnCut;
             ObjectTraversal.Traversed += OnObjectTraversed;
             ObjectTraversal.Rejected += OnObjectRejected;
             m_Sensors = FindObjectsByType<LightSensor>(FindObjectsSortMode.None);
@@ -89,6 +90,7 @@ namespace NullSpace.Puzzles
                 m_Fold.Folded -= OnFolded;
                 m_Fold.Rejected -= OnFoldRejected;
             }
+            if (graph != null) graph.Graph.CutsChanged -= OnCut;
             ObjectTraversal.Traversed -= OnObjectTraversed;
             ObjectTraversal.Rejected -= OnObjectRejected;
             if (rotation != null)
@@ -187,11 +189,13 @@ namespace NullSpace.Puzzles
         void OnReset() =>
             Write("reset", $"n={puzzle.ResetCount} attemptTime={F(m_ElapsedBeforeReset)} total={F(Time.time - m_SceneStart)}");
 
+        void OnCut(string a, string b) => Write("cut", $"a={a} b={b}");
+
         void OnBeam(IPowerSource sensor, bool active) => Write("beam", $"sensor={sensor.Id} lit={(active ? 1 : 0)}");
 
         void OnCompleted(GoalZone goal) =>
             Write("level_complete", $"time={F(puzzle.CompletionSeconds)} total={F(Time.time - m_SceneStart)} " +
-                                    $"rotations={puzzle.Rotations} connects={puzzle.Connects} folds={puzzle.Folds} " +
+                                    $"rotations={puzzle.Rotations} connects={puzzle.Connects} folds={puzzle.Folds} cuts={puzzle.Cuts} " +
                                     $"traversals={puzzle.Traversals} resets={puzzle.ResetCount}");
 
         void Write(string evt, string fields)

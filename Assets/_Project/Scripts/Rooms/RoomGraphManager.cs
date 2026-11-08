@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
 using NullSpace.Spatial;
@@ -50,15 +52,32 @@ namespace NullSpace.Rooms
             public Renderer Membrane;
             public GameObject MembraneCollider;
             public Renderer[] Frame;
-            public Renderer[] FoldPanel, FoldFrame;
+            public Renderer[] FoldPanel, FoldFrame, CutPanel, CutEdge;
+            public GameObject CutCollider;
             public bool HeldClosed;
             public bool ForcedSolid;
             /// <summary>SYS-22: the recursive film was applied (re-checked every frame for self-loop links).</summary>
             public bool Recursive;
         }
 
+        public const float CutAnimationSeconds = 0.6f;
+        public ICutAnimator Animator { get; set; }
+        readonly Dictionary<Renderer, Material[]> m_CutMaterials = new Dictionary<Renderer, Material[]>();
+        readonly List<Material> m_CutFades = new List<Material>();
+
+        sealed class FadeCutAnimator : ICutAnimator
+        {
+            readonly RoomGraphManager m_Owner;
+            public FadeCutAnimator(RoomGraphManager owner) => m_Owner = owner;
+            public void Play(string socketId, float seconds)
+            {
+                if (seconds > 0f) m_Owner.StartCoroutine(m_Owner.FadeCut(socketId, seconds));
+            }
+        }
+
         readonly Dictionary<string, SocketView> m_Sockets = new Dictionary<string, SocketView>();
         readonly Dictionary<Collider, string> m_MembraneColliders = new Dictionary<Collider, string>();
+        bool m_HasCuts;
         readonly List<RoomShell> m_Rooms = new List<RoomShell>();
         readonly List<IPowerSource> m_PowerSources = new List<IPowerSource>();
         readonly HashSet<string> m_Touched = new HashSet<string>();
@@ -82,6 +101,7 @@ namespace NullSpace.Rooms
         {
             LevelLayout layout = LevelLayout.FromJson(levelJson.text);
             Graph = RoomGraph.FromLayout(layout);
+            m_HasCuts = layout.cuts.Count > 0;
             ObjectTraversalEnabled = layout.objectTraversal;
             if (player == null) player = FindAnyObjectByType<PlayerMotor>();
 
@@ -96,8 +116,14 @@ namespace NullSpace.Rooms
                     var frames = new List<Renderer>();
                     var panels = new List<Renderer>();
                     var foldFrames = new List<Renderer>();
+                    var cutPanels = new List<Renderer>();
+                    var cutEdges = new List<Renderer>();
                     foreach (Transform child in geometry)
                     {
+                        if (child.name == $"CutPanel_{door.socketId}" || child.name.StartsWith($"CutPanel_{door.socketId}_", StringComparison.Ordinal))
+                            cutPanels.AddRange(child.GetComponentsInChildren<Renderer>(true));
+                        if (child.name.StartsWith($"CutEdge_{door.socketId}_", StringComparison.Ordinal))
+                            cutEdges.AddRange(child.GetComponentsInChildren<Renderer>(true));
                         if (child.name.StartsWith($"DoorFrame_{door.socketId}_")) frames.Add(child.GetComponent<Renderer>());
                         if (child.name == $"FoldPanel_{door.socketId}" || child.name.StartsWith($"FoldPanel_{door.socketId}_", StringComparison.Ordinal))
                             panels.Add(child.GetComponent<Renderer>());
@@ -112,13 +138,18 @@ namespace NullSpace.Rooms
                         Frame = frames.ToArray(),
                         FoldPanel = panels.ToArray(),
                         FoldFrame = foldFrames.ToArray(),
+                        CutPanel = cutPanels.ToArray(),
+                        CutEdge = cutEdges.ToArray(),
+                        CutCollider = collision.Find($"CutPanel_{door.socketId}")?.gameObject,
                     };
                     Transform membraneCollider = collision.Find(membraneName);
                     if (membraneCollider != null && membraneCollider.TryGetComponent(out Collider c))
                         m_MembraneColliders[c] = door.socketId;
                 }
             }
+            if (Animator == null) Animator = new FadeCutAnimator(this);
             RefreshMembranes();
+            RestoreCutPanels();
 
             // Keep the existing plate order; sensors join the same per-socket OR.
             m_PowerSources.AddRange(FindObjectsByType<PressurePlate>(FindObjectsSortMode.None));
@@ -127,6 +158,7 @@ namespace NullSpace.Rooms
                 source.ActiveChanged += OnPowerSourceChanged;
             Graph.PoweredChanged += OnPoweredChanged;
             Graph.FoldsChanged += OnFoldsChanged;
+            Graph.CutsChanged += OnCutsChanged;
             m_Indicators.AddRange(FindObjectsByType<PowerIndicator>(FindObjectsInactive.Include, FindObjectsSortMode.None));
             RecomputePowered();
             RefreshIndicators();
@@ -134,13 +166,110 @@ namespace NullSpace.Rooms
 
         void OnDestroy()
         {
+            RestoreCutMaterials();
             foreach (IPowerSource source in m_PowerSources)
                 if (!(source is UnityEngine.Object obj) || obj != null) source.ActiveChanged -= OnPowerSourceChanged;
             if (Graph != null)
             {
                 Graph.PoweredChanged -= OnPoweredChanged;
                 Graph.FoldsChanged -= OnFoldsChanged;
+                Graph.CutsChanged -= OnCutsChanged;
             }
+        }
+
+        void OnCutsChanged(string a, string b)
+        {
+            foreach (string id in new[] { a, b })
+            {
+                if (!m_Sockets.TryGetValue(id, out SocketView view)) continue;
+                if (view.CutCollider != null)
+                {
+                    view.CutCollider.GetComponent<Collider>().enabled = false;
+                    view.CutCollider.SetActive(false);
+                }
+                StartCoroutine(AnimateCut(id, view));
+            }
+            Physics.SyncTransforms();
+        }
+
+        IEnumerator AnimateCut(string id, SocketView view)
+        {
+            float seconds = ComfortSettings.Rotation == RotationComfort.ReducedMotion ? 0f : CutAnimationSeconds;
+            Animator?.Play(id, seconds);
+            if (seconds > 0f) yield return new WaitForSeconds(seconds);
+            foreach (Renderer r in view.CutPanel) if (r != null) r.enabled = false;
+            foreach (Renderer r in view.CutEdge) if (r != null) r.enabled = true;
+        }
+
+        IEnumerator FadeCut(string id, float seconds)
+        {
+            var fades = new List<(Material material, string property, Color color)>();
+            var copies = new Dictionary<Material, Material>();
+            foreach (Renderer renderer in m_Sockets[id].CutPanel)
+            {
+                if (renderer == null) continue;
+                Material[] originals = renderer.sharedMaterials;
+                m_CutMaterials[renderer] = originals;
+                var materials = new Material[originals.Length];
+                for (int i = 0; i < originals.Length; i++)
+                {
+                    Material original = originals[i];
+                    if (original == null) continue;
+                    if (copies.TryGetValue(original, out Material copy)) { materials[i] = copy; continue; }
+                    var mat = materials[i] = new Material(original);
+                    copies.Add(original, mat);
+                    m_CutFades.Add(mat);
+                    // URP Lit/Unlit defaults; unknown paper shaders may simply ignore these properties.
+                    if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+                    if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                    if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
+                    mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    mat.SetOverrideTag("RenderType", "Transparent");
+                    mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                    string property = mat.HasProperty("_BaseColor") ? "_BaseColor" : mat.HasProperty("_Color") ? "_Color" : null;
+                    if (property != null) fades.Add((mat, property, mat.GetColor(property)));
+                }
+                renderer.sharedMaterials = materials;
+            }
+            float elapsed = 0f;
+            while (elapsed < seconds)
+            {
+                float alpha = 1f - elapsed / seconds;
+                foreach (var fade in fades)
+                {
+                    Color color = fade.color;
+                    color.a *= alpha;
+                    fade.material.SetColor(fade.property, color);
+                }
+                yield return null;
+                elapsed += Time.deltaTime;
+            }
+        }
+
+        void RestoreCutMaterials()
+        {
+            foreach (var pair in m_CutMaterials) if (pair.Key != null) pair.Key.sharedMaterials = pair.Value;
+            m_CutMaterials.Clear();
+            foreach (Material mat in m_CutFades) if (mat != null) Destroy(mat);
+            m_CutFades.Clear();
+        }
+
+        void RestoreCutPanels()
+        {
+            foreach (var pair in m_Sockets)
+            {
+                bool cut = Graph.IsCut(pair.Key);
+                SocketView view = pair.Value;
+                if (view.CutCollider != null)
+                {
+                    view.CutCollider.GetComponent<Collider>().enabled = !cut;
+                    view.CutCollider.SetActive(!cut);
+                }
+                foreach (Renderer r in view.CutPanel) if (r != null) r.enabled = !cut;
+                foreach (Renderer r in view.CutEdge) if (r != null) r.enabled = cut;
+            }
+            Physics.SyncTransforms();
         }
 
         void OnPowerSourceChanged(IPowerSource source, bool active) => RecomputePowered();
@@ -227,7 +356,7 @@ namespace NullSpace.Rooms
         void Update()
         {
             if (player == null) return;
-            PlayerRoom = FindRoomContaining(player.transform.position);
+            PlayerRoom = FindRoomContaining(player.transform.position, m_HasCuts ? 0.6f : 0f);
             if (PlayerRoom != null) Graph.DiscoverRoom(PlayerRoom.RoomId);
             RefreshRecursive();
         }
@@ -253,8 +382,20 @@ namespace NullSpace.Rooms
         public RoomShell FindRoomContaining(Vector3 point, float margin = 0f)
         {
             foreach (RoomShell room in m_Rooms)
-                if (room != null && room.Contains(point, margin)) return room;
-            return null;
+                if (room != null && room.Contains(point)) return room;
+            RoomShell nearest = null;
+            float best = float.PositiveInfinity;
+            foreach (RoomShell room in m_Rooms)
+            {
+                if (room == null || !room.Contains(point, margin)) continue;
+                Vector3 local = room.transform.InverseTransformPoint(point) - room.LocalPivot;
+                Vector3 delta = Vector3.Max(Vector3.zero, new Vector3(Mathf.Abs(local.x), Mathf.Abs(local.y), Mathf.Abs(local.z)) - room.Size * 0.5f);
+                float distance = delta.sqrMagnitude;
+                if (distance < best || (distance == best && nearest != null
+                    && string.CompareOrdinal(room.RoomId, nearest.RoomId) < 0))
+                { nearest = room; best = distance; }
+            }
+            return nearest;
         }
 
         public IReadOnlyList<RoomShell> Rooms => m_Rooms;
@@ -336,7 +477,10 @@ namespace NullSpace.Rooms
         /// </summary>
         public void RestoreSnapshot(RoomGraph.Snapshot snapshot)
         {
+            StopAllCoroutines();
+            RestoreCutMaterials();
             Graph.Restore(snapshot);
+            RestoreCutPanels();
             foreach (SocketView view in m_Sockets.Values)
             {
                 view.ForcedSolid = false;

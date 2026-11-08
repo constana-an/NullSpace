@@ -42,6 +42,7 @@ namespace NullSpace.Puzzles
         [SerializeField] RoomRotationController rotation;
         [SerializeField] ConnectController connect;
         FoldController m_Fold;
+        CutInteraction m_Cut;
         [SerializeField] DoorTraversalController traversal;
         [SerializeField] SpatialFeedbackAudio feedbackAudio;
         [SerializeField] EndingDirector ending;
@@ -75,6 +76,7 @@ namespace NullSpace.Puzzles
         public int Rotations { get; private set; }
         public int Connects { get; private set; }
         public int Folds { get; private set; }
+        public int Cuts { get; private set; }
         public int Traversals { get; private set; }
 
         public event Action<PuzzleState> StateChanged;
@@ -110,6 +112,7 @@ namespace NullSpace.Puzzles
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
             m_Fold = FindAnyObjectByType<FoldController>();
+            m_Cut = FindAnyObjectByType<CutInteraction>();
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
             if (ending == null) ending = FindAnyObjectByType<EndingDirector>();
             m_Respawn = player.GetComponent<PlayerRespawn>();
@@ -120,6 +123,7 @@ namespace NullSpace.Puzzles
             m_Initial = graph.Graph.TakeSnapshot();
             graph.Connected += OnConnected;
             graph.Graph.FoldsChanged += OnFolded;
+            graph.Graph.CutsChanged += OnCut;
             if (rotation != null) rotation.RotationCompleted += OnRotated;
             if (traversal != null) traversal.Traversed += OnTraversed;
         }
@@ -130,6 +134,7 @@ namespace NullSpace.Puzzles
             {
                 graph.Connected -= OnConnected;
                 graph.Graph.FoldsChanged -= OnFolded;
+                graph.Graph.CutsChanged -= OnCut;
             }
             if (rotation != null) rotation.RotationCompleted -= OnRotated;
             if (traversal != null) traversal.Traversed -= OnTraversed;
@@ -137,6 +142,7 @@ namespace NullSpace.Puzzles
 
         void OnConnected(ConnectResult _) => Connects++;
         void OnFolded(FoldResult _) => Folds++;
+        void OnCut(string a, string b) => Cuts++;
         void OnRotated(RoomShell _) => Rotations++;
         void OnTraversed(string a, string b, TraversalResult r) => Traversals++;
 
@@ -147,6 +153,7 @@ namespace NullSpace.Puzzles
         public void RequestReset()
         {
             if (State == PuzzleState.Resetting || State == PuzzleState.Completing || State == PuzzleState.Ending) return;
+            m_Cut?.CancelHold();
             m_ResetPending = true;
         }
 
@@ -276,7 +283,7 @@ namespace NullSpace.Puzzles
             m_ResetApplied = true;
             ResetCount++;
             ElapsedSeconds = 0f;
-            Rotations = Connects = Folds = Traversals = 0;
+            Rotations = Connects = Folds = Cuts = Traversals = 0;
             Debug.Log($"[PuzzleDirector] Reset Puzzle #{ResetCount}");
             PuzzleReset?.Invoke();
         }
@@ -286,6 +293,7 @@ namespace NullSpace.Puzzles
             if (rotation != null && rotation.Mode == RotateMode.Preview) rotation.Cancel();
             if (connect != null && connect.Mode != ConnectMode.Idle) connect.Exit();
             if (m_Fold != null) m_Fold.ResetState();
+            m_Cut?.CancelHold();
         }
 
         void SetState(PuzzleState state)

@@ -38,6 +38,7 @@ namespace NullSpace.Player
         [SerializeField] RoomRotationController rotation;
         [SerializeField] ConnectController connect;
         FoldController fold;
+        CutInteraction cut;
         [SerializeField] DoorTraversalController traversal;
         [SerializeField] PuzzleDirector puzzle;
 
@@ -215,6 +216,7 @@ namespace NullSpace.Player
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
             if (fold == null) fold = FindAnyObjectByType<FoldController>();
+            cut = GetComponent<CutInteraction>();
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
             if (puzzle != null) puzzle.StateChanged += OnPuzzleStateChanged;
@@ -348,6 +350,16 @@ namespace NullSpace.Player
             Vector2 move = raw;
             bool canMove = mode == RotateMode.Idle && connectMode == ConnectMode.Idle && !selectingFold && !transitioning;
             bool idle = canMove && !folding;
+            if (cut != null)
+            {
+                bool cutAvailable = idle && (puzzle == null || !puzzle.ResetPending);
+                cut.RefreshAim(cutAvailable);
+                bool cutPressed = idle && m_Interact.WasPressedThisFrame() && cut.AimedCut != null;
+                if (cutPressed && !Allowed(PlayerVerb.Cut)) RaiseLocked(PlayerVerb.Cut);
+                if (cutAvailable && Allowed(PlayerVerb.Cut)) cut.Tick(cutPressed, m_Interact.IsPressed());
+                else cut.CancelHold();
+                if (cut.IsHolding) { canMove = false; idle = false; }
+            }
             if (canMove)
             {
                 motor.MoveInput = move;
@@ -357,7 +369,8 @@ namespace NullSpace.Player
             else
             {
                 // Modes read the strafe keys themselves (direction / target cycling); the body stays put.
-                if (selectingFold && !transitioning && mode == RotateMode.Idle)
+                if (cut != null && cut.IsHolding) Suspend("cut_hold");
+                else if (selectingFold && !transitioning && mode == RotateMode.Idle)
                     Suspend("fold_" + foldMode, resetCycle: false);
                 else ClearMotor(transitioning ? "transitioning" : mode != RotateMode.Idle ? "rotate_" + mode : "connect_" + connectMode);
             }
@@ -380,7 +393,7 @@ namespace NullSpace.Player
                 }
             }
             UpdateDriftWatch();
-            if (idle && m_Interact.WasPressedThisFrame()) interaction.TryInteract();
+            if (idle && m_Interact.WasPressedThisFrame() && (cut == null || cut.AimedCut == null)) interaction.TryInteract();
 
             if (!folding && m_Scan.WasPressedThisFrame())
             {
@@ -429,6 +442,7 @@ namespace NullSpace.Player
         /// <summary>Input is not being read this frame: no move, no jump, no strafe edge; logged once per reason.</summary>
         void Suspend(string reason, bool resetCycle = true)
         {
+            if (reason != "cut_hold" && cut != null) { cut.CancelHold(); cut.RefreshAim(false); }
             // Selection still reads strafe edges, so it keeps that edge while clearing movement and jump.
             if (resetCycle) m_LastStrafe = 0f;
             ClearMotor(reason);

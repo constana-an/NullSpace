@@ -182,7 +182,7 @@ namespace NullSpace.UI
                 }
             }
 
-            var links = g.Connections.Where(c => g.Socket(c.SourceSocketId).Kind != SocketKind.Fold
+            var links = g.Connections.Where(c => g.Socket(c.SourceSocketId).Kind != SocketKind.Fold && g.Socket(c.SourceSocketId).Kind != SocketKind.Cut
                 && g.Socket(c.SourceSocketId).IsDiscovered && g.Socket(c.TargetSocketId).IsDiscovered)
                 .Select(c => (a: Short(c.SourceSocketId), b: Short(c.TargetSocketId))).OrderBy(l => l.a).ToList();
             if (links.Count > 0)
@@ -214,7 +214,10 @@ namespace NullSpace.UI
             if (info.Kind == SocketKind.Fold)
                 link = partner == null ? UiText.Get("scanner.flat") : UiText.Get("scanner.foldedTo",
                     g.Socket(partner).IsDiscovered ? Short(partner) : "?");
-            string kind = UiText.Get(info.Kind == SocketKind.Fold ? "scanner.fold" : info.IsReconfigurable ? "scanner.red" : "scanner.fixed");
+            if (info.Kind == SocketKind.Cut) link = g.IsCut(socketId)
+                ? UiText.Get("scanner.cutOpen") : UiText.Get("scanner.cutSealed");
+            string kind = UiText.Get(info.Kind == SocketKind.Cut ? (g.IsCut(socketId) ? "scanner.cutDone" : "scanner.cut")
+                : info.Kind == SocketKind.Fold ? "scanner.fold" : info.IsReconfigurable ? "scanner.red" : "scanner.fixed");
             string cls = room != null ? ClassLabel(room.GetDoorFrame(socketId)) : "";
             string plain = $"{(marked ? ">" : " ")} {Short(socketId),-5} {kind,-5} {cls,-15} {link}" + (note != null ? $"  {note}" : "");
 

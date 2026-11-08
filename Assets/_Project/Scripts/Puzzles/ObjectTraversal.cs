@@ -100,7 +100,9 @@ namespace NullSpace.Puzzles
         public bool IsOpen(string socketId)
         {
             RoomGraph g = Graph;
-            if (!Enabled || socketId == null || !m_Body.Graph.IsTraversable(socketId)) return false;
+            if (g == null || socketId == null || !m_Body.Graph.IsTraversable(socketId)) return false;
+            if (g.IsPhysical(socketId)) return true;
+            if (!Enabled) return false;
             if (!IsArmed(socketId) || IsHeld(socketId)) return false;
             return g.PassBlockAt(socketId, BodyClass.Object, m_Body.Size) == PassBlock.None;
         }
@@ -140,11 +142,11 @@ namespace NullSpace.Puzzles
             Vector3 fromLocal = shell.InverseTransformPoint(from) - room.LocalPivot;
             RoomGraph g = Graph;
 
-            if (g != null && Enabled)
+            if (g != null)
             {
                 foreach (DoorOpening door in room.Doors)
                 {
-                    if (door.socket == null) continue;
+                    if (door.socket == null || (!Enabled && !g.IsPhysical(door.socketId))) continue;
                     DoorFrame frame = room.GetDoorFrame(door.socketId);
                     if (!Fits(frame, center, m_Body.Size)) continue;
                     Vector3 n = shell.InverseTransformDirection(frame.Normal);
@@ -203,7 +205,7 @@ namespace NullSpace.Puzzles
             if (!Enabled || room == null) return false;
             foreach (DoorOpening door in room.Doors)
             {
-                if (door.socket == null || !IsOpen(door.socketId)) continue;
+                if (door.socket == null || g.IsPhysical(door.socketId) || !IsOpen(door.socketId)) continue;
                 DoorFrame frame = room.GetDoorFrame(door.socketId);
                 Vector3 n = frame.Normal;
                 float before = Vector3.Dot(from - frame.Center, n);

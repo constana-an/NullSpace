@@ -1,0 +1,240 @@
+{
+  "levelId": "Sandbox_Cut_01",
+  "playerSpawn": {
+    "position": {
+      "x": 1.5,
+      "y": 0,
+      "z": 0
+    },
+    "yawDegrees": 90
+  },
+  "objectTraversal": true,
+  "abilities": {
+    "scan": true,
+    "rotate": false,
+    "connect": false,
+    "fold": false,
+    "cut": true
+  },
+  "hints": [
+    {
+      "on": "LevelStart",
+      "show": "Move"
+    },
+    {
+      "on": "CutLineSpotted",
+      "show": "Cut"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_A_01",
+          "wall": "East",
+          "offset": 0,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_A_02",
+          "wall": "North",
+          "offset": 0,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 2.5,
+          "elevation": 0.8,
+          "width": 1.2,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": {
+        "x": 8.5,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_B_01",
+          "wall": "West",
+          "offset": 0,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_B_02",
+          "wall": "North",
+          "offset": 0,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 2.5,
+          "elevation": 0.8,
+          "width": 1.2,
+          "height": 1.8
+        },
+        {
+          "wall": "North",
+          "offset": 2.5,
+          "elevation": 0.8,
+          "width": 1.2,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_C",
+      "position": {
+        "x": 8.5,
+        "y": 0,
+        "z": 8.5
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_C_01",
+          "wall": "South",
+          "offset": 0,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": 2.5,
+          "elevation": 0.8,
+          "width": 1.2,
+          "height": 1.8
+        },
+        {
+          "wall": "West",
+          "offset": 0,
+          "elevation": 0.8,
+          "width": 2.8,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_D",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 8.5
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_D_01",
+          "wall": "South",
+          "offset": 0,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0,
+          "elevation": 0.8,
+          "width": 2.8,
+          "height": 1.8
+        },
+        {
+          "wall": "North",
+          "offset": 0,
+          "elevation": 0.8,
+          "width": 3.5,
+          "height": 1.8
+        }
+      ]
+    }
+  ],
+  "cuts": [
+    {
+      "a": "Socket_A_01",
+      "b": "Socket_B_01"
+    },
+    {
+      "a": "Socket_B_02",
+      "b": "Socket_C_01"
+    },
+    {
+      "a": "Socket_A_02",
+      "b": "Socket_D_01"
+    }
+  ],
+  "connections": [],
+  "goal": {
+    "roomId": "Room_C",
+    "center": {
+      "x": 0,
+      "y": 0,
+      "z": 1.8
+    },
+    "size": {
+      "x": 2.2,
+      "y": 2,
+      "z": 2.2
+    }
+  },
+  "signs": [
+    {
+      "text": "EXIT?",
+      "position": {
+        "x": 3.98,
+        "y": 2.8,
+        "z": 0
+      },
+      "yawDegrees": 90
+    },
+    {
+      "text": "VIEW",
+      "position": {
+        "x": 0,
+        "y": 2.8,
+        "z": 3.98
+      },
+      "yawDegrees": 0
+    }
+  ]
+}

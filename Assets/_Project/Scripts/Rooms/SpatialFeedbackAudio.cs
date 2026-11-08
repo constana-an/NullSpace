@@ -53,7 +53,7 @@ namespace NullSpace.Rooms
         AudioSource m_Source;
         AudioClip[] m_Clips;
         AudioClip m_SealClip, m_PassClip, m_ArriveClip; // fallbacks built on first need
-        AudioClip m_FoldClip, m_UnfoldClip;
+        AudioClip m_FoldClip, m_UnfoldClip, m_CutClip;
         ConnectController m_Connect;
         DoorTraversalController m_Traversal;
         PuzzleDirector m_Puzzle;
@@ -96,7 +96,7 @@ namespace NullSpace.Rooms
             AudioBus.Unregister(m_Source);
             if (m_Clips != null)
                 foreach (AudioClip clip in m_Clips) if (clip != null) Destroy(clip);
-            foreach (AudioClip clip in new[] { m_SealClip, m_PassClip, m_ArriveClip, m_FoldClip, m_UnfoldClip })
+            foreach (AudioClip clip in new[] { m_SealClip, m_PassClip, m_ArriveClip, m_FoldClip, m_UnfoldClip, m_CutClip })
                 if (clip != null) Destroy(clip);
         }
 
@@ -142,6 +142,28 @@ namespace NullSpace.Rooms
             if (m_Phase == TraversePhase.Started) PlayTraversePhase(SoundId.TraversePass);
             PlayTraversePhase(SoundId.TraverseArrive);
             m_Phase = TraversePhase.None;
+        }
+
+        public void PlayCut()
+        {
+            if (m_CutClip == null)
+            {
+                int count = Mathf.CeilToInt(0.6f * SampleRate);
+                var samples = new float[count];
+                var random = new System.Random(403);
+                float low = 0f, peak = 0f;
+                for (int i = 0; i < count; i++)
+                {
+                    float p = i / (float)count;
+                    float noise = (float)(random.NextDouble() * 2.0 - 1.0);
+                    low += 0.12f * (noise - low);
+                    float pulse = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(p * Mathf.PI * 8f)), 3f);
+                    samples[i] = (noise - low) * pulse * (1f - p);
+                    peak = Mathf.Max(peak, Mathf.Abs(samples[i]));
+                }
+                m_CutClip = Finish("Cue_Cut", samples, peak);
+            }
+            m_Source.PlayOneShot(m_CutClip, 0.3f);
         }
 
         public void PlayFold()

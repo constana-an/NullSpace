@@ -21,7 +21,10 @@ namespace NullSpace.Player
 
         public IInteractable CurrentTarget { get; private set; }
 
-        void Update() => CurrentTarget = Probe();
+        public float TargetDistance { get; private set; } = float.PositiveInfinity;
+        public void RefreshTarget() => CurrentTarget = Probe();
+
+        void Update() => RefreshTarget();
 
         public bool TryInteract()
         {
@@ -33,6 +36,7 @@ namespace NullSpace.Player
 
         IInteractable Probe()
         {
+            TargetDistance = float.PositiveInfinity;
             int count = Physics.RaycastNonAlloc(viewOrigin.position, viewOrigin.forward, m_Hits, tuning.interactDistance,
                 ~0, QueryTriggerInteraction.Ignore);
 
@@ -47,7 +51,9 @@ namespace NullSpace.Player
 
             if (nearest == null) return null;
             var interactable = nearest.GetComponentInParent<IInteractable>();
-            return interactable != null && interactable.CanInteract ? interactable : null;
+            if (interactable == null || !interactable.CanInteract) return null;
+            TargetDistance = best;
+            return interactable;
         }
     }
 }

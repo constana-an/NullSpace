@@ -44,7 +44,8 @@ namespace NullSpace.Rooms
         FoldPanel,
         FoldFrame,
         ApertureFrame,
-        SensorSurface
+        SensorSurface,
+        CutPanel
     }
 
     /// <summary>
@@ -87,7 +88,7 @@ namespace NullSpace.Rooms
 
         /// <summary>Structure gets a BoxCollider under Collision; paint, lamps and plate surfaces do not.</summary>
         public bool HasCollider => Part <= GreyboxPart.Membrane || Part == GreyboxPart.Fixture
-                                   || Part == GreyboxPart.Gatehouse;
+                                   || Part == GreyboxPart.Gatehouse || Part == GreyboxPart.CutPanel;
     }
 
     /// <summary>A door socket pose in room-local space. Forward points out of the room through the door.</summary>
@@ -146,7 +147,8 @@ namespace NullSpace.Rooms
             foreach (var door in room.doors)
             {
                 if (door.IsHatch) AddHatchFrame(room, door, boxes);
-                AddMembrane(room, door, boxes);
+                if (door.IsCut) AddCutParts(room, door, boxes);
+                else AddMembrane(room, door, boxes);
                 if (door.IsFold) AddFoldParts(room, door, boxes);
             }
 
@@ -219,9 +221,11 @@ namespace NullSpace.Rooms
             {
                 GetWallFrame(room, door.Side, out Vector3 tangent, out Vector3 normal, out float normalDistance, out _);
                 AddDoorFrame(boxes, door, normal * normalDistance, tangent, normal, t);
-                AddMembrane(room, door, boxes);
+                if (door.IsCut) AddCutParts(room, door, boxes);
+                else AddMembrane(room, door, boxes);
                 if (door.IsFold) AddFoldParts(room, door, boxes);
 
+                if (door.IsCut) continue; // physical openings have no exterior arrival gatehouse
                 Vector3 opening = OpeningCenter(room, door);
                 float face = 0.5f * Vector3.Dot(room.size, Abs(normal));
                 Vector3 inPlane = opening - normal * Vector3.Dot(opening, normal);
@@ -281,7 +285,7 @@ namespace NullSpace.Rooms
         public static Bounds DoorCut(RoomLayout room, DoorLayout door)
         {
             float t = room.wallThickness;
-            float f = door.IsFold ? 0f : door.frameThickness;
+            float f = door.IsFold || door.IsCut ? 0f : door.frameThickness;
             if (door.IsHatch)
             {
                 Vector2 half = HatchHalfOpening(door);
@@ -294,7 +298,7 @@ namespace NullSpace.Rooms
                 Vector3 center = tangent * door.offset + normal * normalDistance + Vector3.up * (top * 0.5f);
                 return new Bounds(center, AxisSize(tangent, normal, door.width + 2f * f, top, t));
             }
-            if (door.IsFold)
+            if (door.IsFold || door.IsCut)
             {
                 Vector3 up = door.LocalUp;
                 Vector3 across = Vector3.Cross(up, normal);
@@ -366,7 +370,7 @@ namespace NullSpace.Rooms
         static void AddHatchFrame(RoomLayout room, DoorLayout door, List<BoxSpec> boxes)
         {
             float f = door.frameThickness;
-            if (door.IsFold || f <= 0f) return;
+            if (door.IsFold || door.IsCut || f <= 0f) return;
             float depth = room.wallThickness;
             Vector3 c = HatchCenter(room, door);
             float y = c.y;
@@ -534,6 +538,59 @@ namespace NullSpace.Rooms
                     c + a * (sign * (aperture.size + rim) * 0.5f), a * rim + b * (aperture.size + 2f * rim) + an * room.wallThickness));
                 boxes.Add(new BoxSpec($"ApertureFrame_{aperture.id}_{(sign < 0 ? "Bottom" : "Top")}", GreyboxPart.ApertureFrame,
                     c + b * (sign * (aperture.size + rim) * 0.5f), a * aperture.size + b * rim + an * room.wallThickness));
+            }
+        }
+
+        static void AddCutParts(RoomLayout room, DoorLayout door, List<BoxSpec> boxes)
+        {
+            Vector3 normal = OutwardNormal(door), up = door.LocalUp;
+            Vector3 right = Vector3.Cross(up, normal), c = OpeningCenter(room, door);
+            Vector3 n = Abs(normal), u = Abs(up), r = Abs(right);
+            float t = room.wallThickness;
+            string name = $"CutPanel_{door.socketId}";
+            boxes.Add(new BoxSpec(name, GreyboxPart.CutPanel, c, r * door.width + u * door.height + n * t));
+            for (int face = -1; face <= 1; face += 2)
+            {
+                Vector3 surface = c + normal * (face * (t * 0.5f + 0.003f));
+                for (int sign = -1; sign <= 1; sign += 2)
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float along = (i - 3.5f) * 0.25f;
+                        boxes.Add(new BoxSpec($"{name}_DashH_{face}_{sign}_{i}", GreyboxPart.BandLine,
+                            surface + up * (sign * (door.height * 0.5f - 0.035f)) + right * along,
+                            r * 0.15f + u * 0.025f + n * 0.006f));
+                        boxes.Add(new BoxSpec($"{name}_DashV_{face}_{sign}_{i}", GreyboxPart.BandLine,
+                            surface + right * (sign * (door.width * 0.5f - 0.035f)) + up * along,
+                            r * 0.025f + u * 0.15f + n * 0.006f));
+                    }
+                // A small pair of crossed blades and two square handle loops, built from Navy paint.
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    for (int step = 0; step < 6; step++)
+                        boxes.Add(new BoxSpec($"{name}_ScissorsBlade_{face}_{sign}_{step}", GreyboxPart.BandLine,
+                            surface + up * (step * 0.035f - 0.04f) + right * (sign * step * 0.018f),
+                            r * 0.028f + u * 0.05f + n * 0.006f));
+                    Vector3 handle = surface - up * 0.15f + right * (sign * 0.08f);
+                    for (int edge = -1; edge <= 1; edge += 2)
+                    {
+                        boxes.Add(new BoxSpec($"{name}_ScissorsH_{face}_{sign}_{edge}", GreyboxPart.BandLine,
+                            handle + up * (edge * 0.045f), r * 0.09f + u * 0.018f + n * 0.006f));
+                        boxes.Add(new BoxSpec($"{name}_ScissorsV_{face}_{sign}_{edge}", GreyboxPart.BandLine,
+                            handle + right * (edge * 0.045f), r * 0.018f + u * 0.09f + n * 0.006f));
+                    }
+                }
+                for (int sign = -1; sign <= 1; sign += 2)
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float along = (i - 3.5f) * 0.27f;
+                        float rag = i % 2 == 0 ? 0.015f : 0.035f;
+                        boxes.Add(new BoxSpec($"CutEdge_{door.socketId}_H_{face}_{sign}_{i}", GreyboxPart.SensorSurface,
+                            surface + up * (sign * (door.height * 0.5f + rag)) + right * along,
+                            r * 0.18f + u * 0.03f + n * 0.012f));
+                        boxes.Add(new BoxSpec($"CutEdge_{door.socketId}_V_{face}_{sign}_{i}", GreyboxPart.SensorSurface,
+                            surface + right * (sign * (door.width * 0.5f + rag)) + up * along,
+                            r * 0.03f + u * 0.18f + n * 0.012f));
+                    }
             }
         }
 
@@ -836,14 +893,14 @@ namespace NullSpace.Rooms
                 if (door.Side != side) continue; // hatches never match a wall side
                 if (door.IsUprightFloorDoor)
                 {
-                    float frame = door.IsFold ? 0f : door.frameThickness;
+                    float frame = door.IsFold || door.IsCut ? 0f : door.frameThickness;
                     float half = door.width * 0.5f + frame;
                     openings.Add((door.offset - half, door.offset + half, 0f, door.height + frame, door, null));
                     continue;
                 }
                 // SYS-24: elevated / rotated doors cut their full wall-plane box (opening plus frame).
                 var (minAlong, maxAlong, minVert, maxVert) = door.WallOpeningBox(room);
-                if (door.IsFold)
+                if (door.IsFold || door.IsCut)
                 {
                     float along = Mathf.Abs(door.LocalUp.y) > 0.5f ? door.width : door.height;
                     float vertical = Mathf.Abs(door.LocalUp.y) > 0.5f ? door.height : door.width;
@@ -951,7 +1008,7 @@ namespace NullSpace.Rooms
             Vector3 normal, float wallThickness)
         {
             float f = door.frameThickness;
-            if (door.IsFold || f <= 0f) return;
+            if (door.IsFold || door.IsCut || f <= 0f) return;
 
             // Frame is slightly deeper than the wall so it reads as a separate piece — visually only. Its collider is
             // flush with the wall (same centre, wall-thick): a proud jamb edge wedges a capsule sliding along the wall

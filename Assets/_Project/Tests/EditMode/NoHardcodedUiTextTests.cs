@@ -25,7 +25,7 @@ namespace NullSpace.Tests.EditMode
             var paths = new HashSet<string>(Directory.GetFiles(Scripts + "UI", "*.cs", SearchOption.AllDirectories));
             foreach (string path in new[]
             {
-                "Rooms/ConnectController.cs", "Rooms/FoldController.cs", "Rooms/RoomRotationController.cs", "Rooms/DoorTraversalController.cs",
+                "Rooms/CutInteraction.cs", "Rooms/ConnectController.cs", "Rooms/FoldController.cs", "Rooms/RoomRotationController.cs", "Rooms/DoorTraversalController.cs",
                 "Puzzles/EndingDirector.cs", "Puzzles/PuzzleDirector.cs", "Puzzles/DebugToggleInteractable.cs",
                 "Player/InteractionController.cs", "Core/ComfortSettings.cs"
             }) paths.Add(Scripts + path);

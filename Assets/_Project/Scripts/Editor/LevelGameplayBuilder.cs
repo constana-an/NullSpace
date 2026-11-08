@@ -96,6 +96,11 @@ namespace NullSpace.EditorTools
 
             ctx.Graph = BuildGraphRuntime(levelJson, motor, level.rooms.Any(r => r.doors.Any(d => d.IsFold)));
 
+            if (level.rooms.Any(r => r.doors.Any(d => d.IsCut)))
+            {
+                var cut = player.AddComponent<CutInteraction>();
+                cut.Graph = ctx.Graph;
+            }
             BuildObjects(level, ctx);
             BuildPlates(level, ctx, motor);
             BuildBeams(level, ctx);

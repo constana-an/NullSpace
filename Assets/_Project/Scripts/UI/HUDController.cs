@@ -32,6 +32,8 @@ namespace NullSpace.UI
         [SerializeField] RoomRotationController rotation;
         [SerializeField] ConnectController connect;
         FoldController m_Fold;
+        CutInteraction m_Cut;
+        VisualElement m_CutRing;
         RoomGraphManager m_Graph;
         [SerializeField] DoorTraversalController traversal;
         [SerializeField] PuzzleDirector puzzle;
@@ -79,6 +81,13 @@ namespace NullSpace.UI
             m_Fade = root.Q("fade");
             m_Tutorial = root.Q<Label>("tutorial-hint");
             m_Lock = root.Q("lock-icon");
+            if (m_CutRing == null)
+            {
+                m_CutRing = new VisualElement { name = "cut-progress", pickingMode = PickingMode.Ignore };
+                m_CutRing.AddToClassList("cut-progress");
+                m_CutRing.generateVisualContent += DrawCutProgress;
+            }
+            root.Q("crosshair-layer")?.Add(m_CutRing);
             ComfortSettings.RotationComfortChanged += OnComfortChanged;
             UiText.LanguageChanged += OnLanguageChanged;
         }
@@ -87,6 +96,7 @@ namespace NullSpace.UI
         {
             ComfortSettings.RotationComfortChanged -= OnComfortChanged;
             UiText.LanguageChanged -= OnLanguageChanged;
+            if (m_Cut != null) m_Cut.CutDone -= OnCut;
             if (rotation != null) rotation.Rejected -= OnRejected;
             if (m_Fold != null)
             {
@@ -121,6 +131,8 @@ namespace NullSpace.UI
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
             m_Graph = FindAnyObjectByType<RoomGraphManager>();
             m_Fold = FindAnyObjectByType<FoldController>();
+            m_Cut = FindAnyObjectByType<CutInteraction>();
+            if (m_Cut != null) m_Cut.CutDone += OnCut;
             if (m_Fold != null)
             {
                 m_Fold.Rejected += OnFoldRejected;
@@ -170,9 +182,13 @@ namespace NullSpace.UI
             {
                 bool connecting = connect != null && connect.Mode != ConnectMode.Idle;
                 var target = interaction != null && mode == RotateMode.Idle && !connecting && (m_Fold == null || m_Fold.Mode == FoldMode.Idle) ? interaction.CurrentTarget : null;
-                bool visible = target != null;
+                bool cutting = m_Cut != null && m_Cut.AimedCut != null && mode == RotateMode.Idle && !connecting
+                    && (m_Fold == null || m_Fold.Mode == FoldMode.Idle) && !GamePause.IsPaused
+                    && (puzzle == null || !puzzle.BlocksInput) && (traversal == null || !traversal.IsTransitioning);
+                bool visible = target != null || cutting;
                 m_Prompt.EnableInClassList(VisibleClass, visible);
-                if (visible) m_Prompt.text = UiText.Get("prompt.interact", Key("Interact"), target.Verb);
+                if (cutting) m_Prompt.text = UiText.Get("cut.hold", Key("Interact"));
+                else if (target != null) m_Prompt.text = UiText.Get("prompt.interact", Key("Interact"), target.Verb);
             }
 
             if (m_Hint != null)
@@ -220,6 +236,7 @@ namespace NullSpace.UI
             if (m_Fade != null)
                 m_Fade.style.opacity = Mathf.Max(rotation != null ? rotation.FadeAlpha : 0f,
                     Mathf.Max(traversal != null ? traversal.FadeAlpha : 0f, puzzle != null ? puzzle.FadeAlpha : 0f));
+            m_CutRing?.MarkDirtyRepaint();
             UpdateTutorial(mode);
         }
 
@@ -239,10 +256,13 @@ namespace NullSpace.UI
             if (!m_Fired.Contains(HintTrigger.FoldPanelSpotted) && m_Graph != null && m_Graph.PlayerRoom != null
                 && m_Graph.PlayerRoom.Doors.Any(d => m_Graph.Graph.Socket(d.socketId).Kind == SocketKind.Fold))
                 Fire(HintTrigger.FoldPanelSpotted);
+            if (!m_Fired.Contains(HintTrigger.CutLineSpotted) && m_Graph != null && m_Graph.PlayerRoom != null
+                && m_Graph.PlayerRoom.Doors.Any(d => m_Graph.Graph.Socket(d.socketId).Kind == SocketKind.Cut
+                    && !m_Graph.Graph.IsCut(d.socketId))) Fire(HintTrigger.CutLineSpotted);
             if (m_ActiveHint.HasValue && Time.time >= m_ActiveUntil) m_ActiveHint = null;
 
             bool busy = mode != RotateMode.Idle || (connect != null && connect.Mode != ConnectMode.Idle)
-                        || (m_Fold != null && m_Fold.Mode != FoldMode.Idle) || (puzzle != null && puzzle.BlocksInput);
+                        || (m_Fold != null && m_Fold.Mode != FoldMode.Idle) || (puzzle != null && puzzle.BlocksInput) || (m_Cut != null && m_Cut.IsHolding);
             string text = "";
             if (!busy && m_ActiveHint.HasValue)
                 text = HintText(m_ActiveHint.Value, m_ActiveKey);
@@ -265,6 +285,7 @@ namespace NullSpace.UI
                 case HintVerb.Rotate: return UiText.Get(key, Key("RotateMode"));
                 case HintVerb.Connect: return UiText.Get(key, Key("ConnectMode"));
                 case HintVerb.Fold: return UiText.Get(key, Key("FoldMode"));
+                case HintVerb.Cut: return UiText.Get(key, Key("Interact"));
                 default: return "";
             }
         }
@@ -280,7 +301,8 @@ namespace NullSpace.UI
                 m_ActiveHint = hint.Verb;
                 m_ActiveKey = hint.Verb == HintVerb.Scan && trigger == HintTrigger.DoorSpotted ? "hint.scanSpotted"
                     : hint.Verb == HintVerb.Scan ? "hint.scan"
-                    : hint.Verb == HintVerb.Rotate ? "hint.rotate" : hint.Verb == HintVerb.Fold ? "hint.fold" : "hint.connect";
+                    : hint.Verb == HintVerb.Rotate ? "hint.rotate" : hint.Verb == HintVerb.Fold ? "hint.fold"
+                    : hint.Verb == HintVerb.Cut ? "hint.cut" : "hint.connect";
                 m_ActiveUntil = Time.time + (hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
                 // A "door spotted" hint belongs to the window it was spotted from.
                 m_ActiveClearsOnTraversal = trigger == HintTrigger.DoorSpotted;
@@ -289,7 +311,7 @@ namespace NullSpace.UI
 
         static PlayerVerb VerbOf(HintVerb verb) =>
             verb == HintVerb.Rotate ? PlayerVerb.Rotate : verb == HintVerb.Connect ? PlayerVerb.Connect
-                : verb == HintVerb.Fold ? PlayerVerb.Fold : PlayerVerb.Scan;
+                : verb == HintVerb.Fold ? PlayerVerb.Fold : verb == HintVerb.Cut ? PlayerVerb.Cut : PlayerVerb.Scan;
 
         void ClearHint(HintVerb verb)
         {
@@ -325,6 +347,24 @@ namespace NullSpace.UI
         {
             if (mode != ConnectMode.Idle) ClearHint(HintVerb.Connect);
         }
+
+        void DrawCutProgress(MeshGenerationContext context)
+        {
+            if (m_Cut == null || !m_Cut.IsHolding) return;
+            var painter = context.painter2D;
+            Vector2 center = m_CutRing.contentRect.center;
+            painter.lineWidth = 3f;
+            painter.strokeColor = NullSpacePalette.Navy;
+            painter.BeginPath();
+            painter.Arc(center, 20f, Angle.Degrees(0f), Angle.Degrees(360f));
+            painter.Stroke();
+            painter.strokeColor = NullSpacePalette.Ivory;
+            painter.BeginPath();
+            painter.Arc(center, 20f, Angle.Degrees(-90f), Angle.Degrees(-90f + 360f * m_Cut.HoldProgress));
+            painter.Stroke();
+        }
+
+        void OnCut(string a, string b) => ClearHint(HintVerb.Cut);
 
         void OnFoldModeChanged(FoldMode mode)
         {

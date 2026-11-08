@@ -36,6 +36,7 @@ namespace NullSpace.Rooms
                 case GreyboxPart.SensorSurface: return SensorSurface != null ? SensorSurface : Wall;
                 case GreyboxPart.FoldPanel: return FoldPanel != null ? FoldPanel : Wall;
                 case GreyboxPart.FoldFrame: return FoldFrame != null ? FoldFrame : DoorFrame;
+                case GreyboxPart.CutPanel: return Wall;
                 case GreyboxPart.Floor: return Floor;
                 case GreyboxPart.Ceiling: return Wall;
                 case GreyboxPart.DoorFrame: return DoorFrame;
@@ -121,6 +122,9 @@ namespace NullSpace.Rooms
                 }
                 if (box.Part == GreyboxPart.Membrane && room.doors.Exists(d => d.IsFold && box.Name == MembranePrefix + d.socketId))
                     geometry.Find(box.Name).GetComponent<Renderer>().enabled = openMembrane;
+
+                if (box.Name.StartsWith("CutEdge_", System.StringComparison.Ordinal))
+                    geometry.Find(box.Name).GetComponent<Renderer>().enabled = false;
 
                 if (!box.HasCollider) continue;
                 var col = new GameObject(box.Name);
