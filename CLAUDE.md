@@ -246,16 +246,15 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **构建自动通关** `-autoplay`（`PrototypeAutoplay`）：在构建里按 §4.7 主解驱动游戏组件走完全程并 Reset，Player.log 写 `[Autoplay] PASS/FAIL`，退出码 0/1。
 - v0.1 试玩包与验收（已归档）：`Documentation/Archive/v0.1/Playtest/Playtest_Kit_v0.1.md`、`Documentation/Archive/v0.1/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（Issue 记在这里；仓库有 `origin`，但 Issue 不走远端）。
 
-## 当前状态（快照，2026-11-07；每次里程碑覆盖重写，不要往下追加流水账）
+## 当前状态（快照，2026-11-08；每次里程碑覆盖重写，不要往下追加流水账）
 
-- **阶段**：Vertical Slice v0.2 之后的"章节化"。HEAD 已包含 S8C 音频、S10A 外部美术、S11 情绪档与稳定性、章节系统 v1、第 2 章机制（箱子穿门）、`Paper_v1` 切片。**用户已试玩新构建（含 06 通关与结尾，存档 `chaptersCompleted: ["ch1"]`），反馈"没问题"。**
-- **内容现状**：第 1 章（教程章）= 现有 6 关；第 2、3 章在 `Resources/Chapters.json` 里是空章（COMING SOON）。沙盒：`Sandbox_ObjectDoors_01`（第 2 章机制）、`Sandbox_Paper_01`（折纸风格切片，正在提升精致度）。
-- **用户的规划（权威，详见记忆与下列文档）**：每章 6–12 关，首发至少 3 章；第 1、2 章共用 Art_v2，第 3 章换风格（**折纸 D2**，不是换色，必须是新的建筑语言；`ArtBible/Chapter3_Paper_Direction.md`），之后每个大章换风格；**02 与 03 之间不加过渡关**；每章 = 教学关 → 2–3 条并行"翼"（每翼 2–3 个挑战关）→ 终章，**完成任意 2 条翼解锁终章**（`Architecture/ChallengeLevels_Plan.md`，§9 是章节系统 v2 草案）；第 1 章也加入门挑战翼，06 改作第 1 章终章；第 2 章不做可选目标。
-- **章节机制**：第 2 章 = 箱子穿门 + 有类型 / 尺寸的门（`Architecture/Ch2_ObjectTraversal_Design.md`，每关 `objectTraversal` 开关默认关，第 1 章永远关）；第 3 章 = FOLD 接缝 + 双轴旋转，折面行走只做时间盒试验（`Architecture/Ch3_Mechanics_Design.md`，草案待用户确认）。
-- **关卡设计工具**：`Tools/LevelSolver/`（纯连接 + 单向门的求解器原型；发现纯连接谜题很浅，单向门才让规划有代价）；第 1 章翼设计 `GDD/Chapter1_Wings_v0.1.md`（先导翼 B）。
-- **验证状态**（2026-11-07，HEAD 合并树，两次独立运行）：EditMode **2683/2683**、PlayMode **192/192**（约 23 分钟）；Release 构建 0 错误；构建内全序列 `-autoplay` 七关 PASS（144.5 s，1080p vSync 开平均 59.5 fps、1% low 31.5）；沙盒 `-autoplay` PASS。现有场景指纹：01 / 主菜单 / 原型 / 旧沙盒逐字节不变，02–06 只有外观行变化、0 条 Collision。
-- **系统**（新增部分）：运行时 `AudioBus` + `SoundPlayer` + `SoundBank`（Kenney CC0，缺失回退合成）、`AmbientDirector` 环境层按关卡情绪档；`Chapters` / `LevelStyleResolver`（章节风格优先）/ 章节标题卡 / 章末画面；`ObjectTraversal`（含自动推开出口盒里的箱子）；PC 档 vSync = 1。
-- **工作方式**：lead 写契约与验收；kimi 写实现（额度用完时 Claude subagent 接手）；codex 写测试（跑不了 Unity，也不能看图；有 `image_gen` 可出概念图，单次 2–5 分钟，用长超时）；Claude subagent 做美术与难题。**单工作区 + `Tools/verify.sh` 锁，不用 git worktree；多文件改动先写被依赖的数据 / 类型再写使用它的代码，持锁空闲时不要让工程处于编译不过的状态；关卡 JSON 落地前先隔离校验。**
-- **已知问题**：`Documentation/Issues.md`。开放：#9 Windows 实测（S12）、#22、#25 真机鼠标灵敏度、#28 06 箱子站位（用户 S11 试玩没提出问题，可降级）、#33 Level 05 偶发（两次全量均通过，观察）；已接受并带数字：旋转时偶发 23–35 ms 物理帧、首次着色器编译、关卡加载 120–200 ms。#26 按设计接受（第一次看到外面留给 06）。
-- **下一步**：① `Paper_v1` 精致度提升（M1 光与材质 → M2 浮雕 → M3 外景 → M4 膜透视，每个里程碑给用户看图）；② 第 1 章 B 翼挑战关落地（骨架已由求解器验证）与章节系统 v2（翼 / 解锁）；③ 第 3 章机制（FOLD + 双轴）契约冻结与实现；④ 关卡内检查点与扫描器规模；⑤ 外部试玩时请带 `Player.log`（上一轮 10 人均分约 7/10，主要反馈：画面单调、内容太短）。
+- **阶段**：章节化。已提交：S8C 音频、S10A 外部美术、S11 情绪档与稳定性、章节系统 v1 + **v2（翼 / 解锁 / 翼选择画面）**、第 2 章机制（箱子穿门）、**第 1 章 B 翼（`Level_C1_B1_BurnTheBridge`、`Level_C1_B2_TheRelay`，`wingsRequired: 1`）**、门框碰撞体与墙齐平（Issue #33，`BoxSpec.CollisionSize`）。
+- **内容现状**：第 1 章 = 教学 01–05 + B 翼 2 关 + 终章 06；第 2、3 章在 `Resources/Chapters.json` 里是空章。沙盒：`Sandbox_ObjectDoors_01`、`Sandbox_Paper_01`（折纸切片）。
+- **用户的规划（权威）**：每章 6–12 关，首发至少 3 章；第 1、2 章共用 Art_v2，第 3 章换风格（折纸 D2，新建筑语言，`ArtBible/Chapter3_Paper_Direction.md`）；02 与 03 之间不加过渡关；每章 = 教学关 → 2–3 条翼 → 终章，完成任意 2 条翼解锁终章（`Architecture/ChallengeLevels_Plan.md`、`Chapters_V2_Design.md`）；第 1 章 A、C 翼做完后 `wingsRequired` 改 2；第 2 章不做可选目标。
+- **章节机制**：第 2 章 = 箱子穿门 + 有类型 / 尺寸的门（`Ch2_ObjectTraversal_Design.md`）。**第 3 章排布已由用户确认（2026-11-08）**：教学 = FOLD；翼 A 双轴旋转；翼 B 光束供电；翼 C 剪（不可逆）；终章串联（`Ch3_Mechanics_Design.md` §1–§5）。**机制契约尚未写，是下一步。**
+- **折纸风格线（未提交，进行中）**：Blender 房间编译器 v1（`Tools/Blender/hero/compile_room.py`、`vista_compile.py`，烘焙图集走 LFS，构建不需要 Blender）+ `CompiledPaperStyle` / `MembraneThroughView` / `SHD_Paper{Compiled,MembraneView,Vista}`，`Sandbox_Paper_01.json`（东窗 5.4×2.6、窗台 0.25）。用户看过对比图（`ArtBible/img/s15/H3_unity_vs_blender.jpg`）：Blender 80–90 分，Unity 只有 40–60 分，**不够**；paper-hero 正在做逐项差异诊断和 `_v2` 对比图。提交时 `PC_RPAsset.asset` 与 `PC_Renderer_Paper.asset` 必须同一提交。不用百分比自评，用逐项差异。
+- **验证状态**（2026-11-08，提交 `91ee79b` 的合并树）：EditMode **2764/2764**、PlayMode **214/214**；Release 构建 0 错误；构建内 `-autoplay`（`-batchmode -nographics`）九关 PASS（180.5 s）；存档逐字节恢复。折纸线加入后 EditMode 仍 2764/2764，其他 16 个场景指纹逐字节不变。
+- **工作方式**：lead 写契约与验收；kimi 写实现；codex 写测试（跑不了 Unity）；Claude subagent 做美术与难题。单工作区 + `Tools/verify.sh` 锁，不用 git worktree；关卡 JSON 落地前先隔离校验；不改系统设置（不静音、不 `pmset`、不 `caffeinate`）；不推送远端。
+- **已知问题**：`Documentation/Issues.md`。开放：#9 Windows 实测、#22、#25 真机鼠标灵敏度、#28 06 箱子站位（可降级）。#33 已修复。
+- **下一步**：① 折纸精致度（差异诊断 → 修复 → 用户看图）；② 写第 3 章机制契约（FOLD、双轴、光束、剪）；③ 第 1 章 A / C 翼；④ 第 2 章关卡设计（教学 4 关 + 翼）；⑤ 关卡内检查点与扫描器规模；⑥ 外部试玩带 `Player.log`（上一轮 10 人均分约 7/10：画面单调、内容太短）。
 - **工程位置**：只在 `~/Dev/NullSpace` 工作；旧 iCloud 副本已废弃（Issue #14）。
