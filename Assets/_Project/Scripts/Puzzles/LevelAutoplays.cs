@@ -24,6 +24,15 @@ namespace NullSpace.Puzzles
                 case SandboxObjectDoorsAutoplay.Id: return go.AddComponent<SandboxObjectDoorsAutoplay>();
                 case LevelC1B1Autoplay.Id: return go.AddComponent<LevelC1B1Autoplay>();
                 case LevelC1B2Autoplay.Id: return go.AddComponent<LevelC1B2Autoplay>();
+                case LevelC3T1Autoplay.Id: return go.AddComponent<LevelC3T1Autoplay>();
+                case LevelC3T2Autoplay.Id: return go.AddComponent<LevelC3T2Autoplay>();
+                case LevelC3T3Autoplay.Id: return go.AddComponent<LevelC3T3Autoplay>();
+                case LevelC3A1Autoplay.Id: return go.AddComponent<LevelC3A1Autoplay>();
+                case LevelC3A2Autoplay.Id: return go.AddComponent<LevelC3A2Autoplay>();
+                case LevelC3B1Autoplay.Id: return go.AddComponent<LevelC3B1Autoplay>();
+                case LevelC3B2Autoplay.Id: return go.AddComponent<LevelC3B2Autoplay>();
+                case LevelC3C1Autoplay.Id: return go.AddComponent<LevelC3C1Autoplay>();
+                case LevelC3C2Autoplay.Id: return go.AddComponent<LevelC3C2Autoplay>();
             }
             Object.Destroy(go);
             return null;
