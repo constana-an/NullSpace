@@ -32,8 +32,16 @@ namespace NullSpace.Puzzles
             {
                 Vector3? point = C3CAutoplay.BestGazePoint(gaze, m_Graph.FrameOf("Socket_X_r"), m_Camera.transform.position, "Socket_X_r");
                 if (!Check(point.HasValue, $"X_r has a real window sightline from {m_Camera.transform.position}")) yield break;
-                yield return Aim(point.Value);
-                yield return Until(() => m_Graph.Graph.Socket("Socket_X_r").IsDiscovered, 1.5f);
+                // This window patch is narrower than Aim's 0.5-degree yaw tolerance. Keep correcting through dwell.
+                float end = Time.time + 2f;
+                while (!m_Graph.Graph.Socket("Socket_X_r").IsDiscovered && Time.time < end)
+                {
+                    Vector3 to = point.Value - m_Camera.transform.position;
+                    Vector3 flat = Vector3.ProjectOnPlane(to, m_Motor.Up);
+                    TurnToward(flat);
+                    m_Camera.SetPitch(-Mathf.Atan2(Vector3.Dot(to, m_Motor.Up), flat.magnitude) * Mathf.Rad2Deg);
+                    yield return null;
+                }
             }
             m_Camera.SetPitch(0f);
             Check(m_Graph.Graph.Socket("Socket_X_r").IsDiscovered, "X_r discovered by gaze through glass");

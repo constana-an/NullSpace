@@ -403,7 +403,8 @@ namespace NullSpace.Tests.PlayMode
             foreach (string socket in sockets)
             {
                 string label = ScannerView.PassLabel(G.Socket(socket));
-                string row = Scanner.Text.Split('\n').Single(l => !l.Contains("<->") && l.Contains(socket.Substring("Socket_".Length) + " "));
+                string row = Scanner.Text.Split('\n').Single(l => !l.Contains("<->")
+                    && l.TrimStart(' ', '>').StartsWith(socket.Substring("Socket_".Length) + " ", StringComparison.Ordinal));
                 StringAssert.Contains(label, row, socket + " scanner rule matches generated door");
             }
             Scanner.Open = false;
@@ -677,8 +678,62 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(Plate("Plate_P1").IsPressed || Plate("Plate_P2").IsPressed);
             Assert.IsFalse(G.IsPowered("Socket_H_gate") || G.IsPowered("Socket_G_exit"));
             yield return Cross("Socket_H_walk", "Room_R");
-            // The motor stays on the floor. The top box loses support during this push and must resume on landing.
-            yield return Push(top, new Vector3(-16f, top.Size * 0.5f, 1.5f));
+            MovableBody support = Box(smallOnTop ? "Box_Big" : "Box_Small");
+            Vector3 supportStart = support.transform.position;
+            Vector3 topStart = top.transform.position;
+            if (smallOnTop)
+            {
+                // The south faces coincide. Jump onto the big box's exposed north shelf, then push south.
+                yield return Drive(new Vector3(-14f, 0f, 1.5f));
+                yield return Drive(new Vector3(-16f, 0f, 1.5f));
+                Vector3 shelf = supportStart + Vector3.up * (support.Size * 0.5f)
+                    + Vector3.forward * (support.Size * 0.5f - 0.1f);
+                yield return Drive(new Vector3(shelf.x, 0f, supportStart.z + support.Size * 0.5f + 0.55f));
+                FaceToward(shelf);
+                Motor.RequestJump();
+                yield return ObjectPushRobot.WalkTo(Motor, Camera, shelf, 0.02f, Time.time + 4f);
+                yield return WaitUntil(() => Motor.IsGrounded, 3f);
+                Assert.IsTrue(Motor.IsGrounded, "land on the support before pushing; airborne contact cannot push");
+                Assert.AreEqual(shelf.y, Motor.FeetPosition.y, 0.025f, "standing on the exposed north shelf");
+            }
+            else
+            {
+                // The big top box overhangs the support to the north. Contact that exposed west face from the floor.
+                yield return Drive(new Vector3(-14f, 0f, 1.5f));
+                yield return Drive(new Vector3(-17.2f, 0f, 1.5f));
+                Vector3 stance = new Vector3(-17.05f, 0f, supportStart.z + support.Size * 0.5f + Motor.Tuning.radius + 0.08f);
+                yield return Drive(new Vector3(-17.2f, 0f, stance.z));
+                yield return ObjectPushRobot.WalkTo(Motor, Camera, stance, 0.005f, Time.time + 4f);
+                Assert.Less(Vector3.ProjectOnPlane(stance - Motor.FeetPosition, Motor.Up).magnitude, 0.025f,
+                    "contact the overhang without touching the small support");
+            }
+
+            // Stop when support is lost, so the player does not follow the small box off the shelf and land on it.
+            Vector3 axis = smallOnTop ? Vector3.back : Vector3.right;
+            bool pushed = false;
+            Vector3 released;
+            float end = RobotTime + 6f;
+            try
+            {
+                while (top.IsGrounded && RobotTime < end)
+                {
+                    float angle = ObjectPushRobot.TurnToward(Motor, Camera, axis);
+                    Motor.MoveInput = Mathf.Abs(angle) < 5f ? Vector2.up : Vector2.zero;
+                    pushed |= top.IsBeingPushed;
+                    yield return null;
+                }
+                released = top.transform.position;
+            }
+            finally { Motor.ClearInput(); }
+            Assert.IsTrue(pushed && !top.IsGrounded, "the grounded player pushed the upper box off its support");
+            float clearance = (top.Size + support.Size) * 0.5f + Vector3.Dot(supportStart - topStart, axis);
+            Assert.Greater(Vector3.Dot(released - topStart, axis), clearance - 0.021f, "move beyond the support edge, allowing box skin");
+            yield return WaitUntil(() => top.IsGrounded, 5f);
+            yield return WaitSeconds(0.4f);
+            Assert.Less(Vector3.ProjectOnPlane(top.transform.position - released, Motor.Up).magnitude, 0.061f, "horizontal release drift during the fall");
+            Assert.Less(Vector3.ProjectOnPlane(Vector3.ProjectOnPlane(top.transform.position - topStart, Motor.Up), axis).magnitude,
+                0.011f, "only the chosen horizontal push axis moved");
+            Assert.Less(Vector3.Distance(supportStart, support.transform.position), 0.011f, "push the upper box, leaving its support in place");
             Assert.AreEqual(top.Size * 0.5f, top.transform.position.y, 0.025f);
             Assert.IsTrue(top.IsGrounded);
             Assert.AreEqual(1, top.Traversal.TraversalCount, "pushing off a stack is gravity, not another door traversal");

@@ -212,6 +212,9 @@ namespace NullSpace.Tests.PlayMode
                 else
                 {
                     Assert.AreEqual(2.99f, arrival.y, 0.02f, "ceiling exit, before the gravity fall");
+                    Assert.AreEqual(exit.Center.x, arrival.x, 0.02f, "hatch push stays on the X centreline");
+                    Assert.AreEqual(exit.Center.z - 0.6f, arrival.z, 0.02f,
+                        "box loses floor support at the south fit limit; the compatible map preserves Z");
                 }
                 yield return WaitUntil(() => Box.IsGrounded, 4f);
                 Assert.IsTrue(Box.IsGrounded, "box settles after crossing");
@@ -254,7 +257,13 @@ namespace NullSpace.Tests.PlayMode
                     Motor.MoveInput = !Traversal.IsTransitioning && Mathf.Abs(angle) < 10f ? Vector2.up * 0.5f : Vector2.zero;
                     yield return null;
                 }
-                while (RoomName == room && !Motor.IsGrounded && Motor.FeetPosition.x < exit.Center.x + 1.5f && RobotTime < end)
+                Motor.ClearInput();
+                // RoomGraphManager runs before traversal; wait through the slab gap before reading its room cache.
+                yield return WaitUntil(() => RoomName == room && !Traversal.IsTransitioning, 4f);
+                Assert.AreEqual(before + 1, Traversal.TraversalCount);
+                Assert.AreEqual(room, RoomName, $"hatch arrival; feet={Motor.FeetPosition}");
+                end = RobotTime + 4f;
+                while (!Motor.IsGrounded && Motor.FeetPosition.x < exit.Center.x + 1.5f && RobotTime < end)
                 { FaceToward(Motor.FeetPosition + Vector3.right); Motor.MoveInput = Vector2.up; yield return null; }
             }
             finally { Motor.ClearInput(); }
@@ -625,7 +634,7 @@ namespace NullSpace.Tests.PlayMode
             yield return Go(new Vector3(2f, 4f, -2.6f));
             yield return Go(new Vector3(0f, 4f, -2.6f));
             yield return Send("Socket_U_h1", "Socket_L_c", "Room_L", hatch: true);
-            BoxOnPlate(new Vector3(0f, 0.5f, 1.5f));
+            BoxOnPlate(new Vector3(0f, 0.5f, 0.9f));
             yield return Power(true, "Socket_L_exit", "Socket_X_entry");
         }
 
@@ -644,7 +653,7 @@ namespace NullSpace.Tests.PlayMode
             yield return Go(new Vector3(14f, 4f, -3.4f));
             yield return Send("Socket_V_h2", "Socket_P_c", "Room_P", hatch: true);
             Assert.AreEqual(14f, Box.transform.position.x, 0.12f);
-            Assert.AreEqual(1.5f, Box.transform.position.z, 0.31f, "named empty-room landing, same centre tolerance as tray");
+            Assert.AreEqual(0.9f, Box.transform.position.z, 0.02f, "empty-room landing preserves the south-edge hatch entry");
             yield return Power(false, "Socket_L_exit", "Socket_X_entry");
         }
 
@@ -665,8 +674,8 @@ namespace NullSpace.Tests.PlayMode
             yield return PushTo(Vector3.left, new Vector3(0f, 0.5f, -2.3f));
             yield return Go(new Vector3(1.5f, 0f, -3.4f));
             yield return Go(new Vector3(0f, 0f, -3.4f));
-            yield return PushTo(Vector3.forward, new Vector3(0f, 0.5f, 1.5f));
-            BoxOnPlate(new Vector3(0f, 0.5f, 1.5f));
+            yield return PushTo(Vector3.forward, new Vector3(0f, 0.5f, 0.9f));
+            BoxOnPlate(new Vector3(0f, 0.5f, 0.9f));
             yield return Go(new Vector3(1.5f, 0f, 0f));
             yield return Power(true, "Socket_L_exit", "Socket_X_entry");
         }
@@ -817,10 +826,10 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return LoadRobot();
             yield return Go(new Vector3(3.36f, 4f, 1.5f));
-            GlassRay(Camera.transform.position, new Vector3(14f, 0.025f, 1.5f));
+            GlassRay(Camera.transform.position, new Vector3(14f, 0.025f, 0.9f));
             yield return Cross("Socket_U_side", "Room_V");
             yield return Go(new Vector3(10.36f, 4f, 1.5f));
-            GlassRay(Camera.transform.position, new Vector3(0f, 0.025f, 1.5f));
+            GlassRay(Camera.transform.position, new Vector3(0f, 0.025f, 0.9f));
             Assert.IsFalse(Plate.IsPressed);
             yield return ResetInitial();
         }

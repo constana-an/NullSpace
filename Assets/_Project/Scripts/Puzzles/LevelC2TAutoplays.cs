@@ -127,7 +127,7 @@ namespace NullSpace.Puzzles
 
         protected IEnumerator DropPlayer(string socket, string room)
         {
-            DoorFrame frame = m_Graph.FrameOf(socket);
+            DoorFrame frame = m_Graph.FrameOf(socket), exit = m_Graph.FrameOf(m_Graph.Graph.PartnerOf(socket));
             // Enter west-to-east with momentum, so the ceiling arrival clears a box under the hatch.
             yield return Go(new Vector3(frame.Center.x - 1.8f, m_Motor.FeetPosition.y, m_Motor.FeetPosition.z));
             yield return Go(frame.Center - Vector3.right * 1.8f);
@@ -143,14 +143,19 @@ namespace NullSpace.Puzzles
                     m_Motor.MoveInput = !m_Traversal.IsTransitioning && Mathf.Abs(angle) < 10f ? Vector2.up * 0.5f : Vector2.zero;
                     yield return null;
                 }
-                while (InRoom(room) && !m_Motor.IsGrounded && m_Motor.FeetPosition.x < frame.Center.x + 1.5f && Time.time < end)
+                m_Motor.ClearInput();
+                // The traversal applies after RoomGraphManager.Update; the body can also still be above the ceiling.
+                yield return Until(() => InRoom(room) && !m_Traversal.IsTransitioning, 4f);
+                if (!Check(m_Traversal.TraversalCount == before + 1 && InRoom(room),
+                        $"{socket} mapped into {room}; feet={m_Motor.FeetPosition}")) yield break;
+                end = Time.time + 4f;
+                while (!m_Motor.IsGrounded && m_Motor.FeetPosition.x < exit.Center.x + 1.5f && Time.time < end)
                 { TurnToward(Vector3.right); m_Motor.MoveInput = Vector2.up; yield return null; }
             }
             finally { m_Motor.ClearInput(); }
             yield return Until(() => InRoom(room) && m_Motor.IsGrounded, 4f);
             if (!Check(m_Traversal.TraversalCount == before + 1 && InRoom(room) && m_Motor.IsGrounded,
                     socket + " player landed in " + room)) yield break;
-            DoorFrame exit = m_Graph.FrameOf(m_Graph.Graph.PartnerOf(socket));
             yield return Go(new Vector3(exit.Center.x + 1.5f, exit.FloorPoint.y, exit.Center.z));
             Check(Mathf.Abs(m_Motor.FeetPosition.y - exit.FloorPoint.y - 0.01f) < 0.05f,
                 $"player landed on lower floor beside the box; feet={m_Motor.FeetPosition}");
@@ -223,12 +228,12 @@ namespace NullSpace.Puzzles
             Step("1. Inspect P's empty floor, then V's window onto Plate_L, and return to U");
             yield return Go(new Vector3(3.36f, 4f, 1.5f));
             if (Passed == false) yield break;
-            yield return Aim(new Vector3(14f, 0.025f, 1.5f));
+            yield return Aim(new Vector3(14f, 0.025f, 0.9f));
             yield return Wait(0.3f);
             yield return Cross("Socket_U_side", "Room_V");
             yield return Go(new Vector3(10.36f, 4f, 1.5f));
             if (Passed == false) yield break;
-            yield return Aim(new Vector3(0f, 0.025f, 1.5f));
+            yield return Aim(new Vector3(0f, 0.025f, 0.9f));
             yield return Wait(0.3f);
             yield return Cross("Socket_V_side", "Room_U");
             yield return Go(new Vector3(2f, 4f, -2.6f));
@@ -236,7 +241,7 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             Step("2. Push +Z into U_h1; wait for the box to land and power L's exit");
             yield return DropBox("Socket_U_h1", "Room_L");
-            if (Passed == false || !BoxOnPlate(new Vector3(0f, 0.5f, 1.5f))) yield break;
+            if (Passed == false || !BoxOnPlate(new Vector3(0f, 0.5f, 0.9f))) yield break;
             yield return SustainedPower("Socket_L_exit", "Socket_X_entry");
             if (Passed == false) yield break;
             Step("3. Follow west-to-east through the hatch; walk around the tray to EXIT");

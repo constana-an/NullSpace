@@ -40,7 +40,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsEmpty(Box.Traversal.Disarmed);
         }
 
-        protected IEnumerator Walk(Vector3 feet, float tolerance = 0.06f)
+        protected IEnumerator Walk(Vector3 feet, float tolerance = 0.06f, bool land = false)
         {
             bool enabled = Input.enabled;
             Input.enabled = false;
@@ -48,6 +48,13 @@ namespace NullSpace.Tests.PlayMode
             {
                 Camera.SetPitch(0f);
                 yield return ObjectPushRobot.WalkTo(Motor, Camera, feet, tolerance, Time.time + 12f);
+                if (land)
+                {
+                    // Reaching x/z in mid-air cannot brake the arrival velocity; assert only after a ground approach.
+                    yield return WaitUntil(() => Motor.IsGrounded && Motor.HorizontalSpeed < 0.05f, 4f);
+                    Assert.IsTrue(Motor.IsGrounded && Motor.HorizontalSpeed < 0.05f, "arrival landed and stopped before correcting position");
+                    yield return ObjectPushRobot.WalkTo(Motor, Camera, feet, tolerance, Time.time + 12f);
+                }
             }
             finally { Motor.ClearInput(); Input.enabled = enabled; }
             Assert.Less(Vector3.ProjectOnPlane(feet - Motor.FeetPosition, Motor.Up).magnitude, tolerance + 0.12f,
@@ -207,13 +214,11 @@ namespace NullSpace.Tests.PlayMode
             finally { Motor.ClearInput(); Input.enabled = enabled; }
             Assert.AreEqual(before + 1, Traversal.TraversalCount, source + " crossed exactly once");
             Assert.AreEqual(destination, RoomName);
-            if (clearFeet.HasValue) yield return Walk(clearFeet.Value);
+            if (clearFeet.HasValue) yield return Walk(clearFeet.Value, land: land);
             if (land)
             {
                 yield return WaitUntil(() => Motor.IsGrounded, 4f);
                 Assert.IsTrue(Motor.IsGrounded);
-                // Airborne momentum can carry the player past a horizontal target before landing.
-                if (clearFeet.HasValue) yield return Walk(clearFeet.Value);
             }
         }
 
@@ -937,7 +942,7 @@ namespace NullSpace.Tests.PlayMode
             else
             {
                 Assert.AreEqual(before, Traversal.TraversalCount);
-                yield return Walk(new Vector3(-4f, 4f, -1.6f));
+                yield return Walk(new Vector3(-4f, 4f, -1.6f), land: true);
                 yield return WaitUntil(() => Motor.IsGrounded, 3f);
                 Assert.AreEqual(4.01f, Motor.FeetPosition.y, 0.05f);
                 yield return ResetInitial();
