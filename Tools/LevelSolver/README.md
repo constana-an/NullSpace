@@ -259,8 +259,9 @@ sidecar 顶层写 `"model": "ch2"` 才启用本节规则。没有 sidecar，或 
 `room` 和壳局部单位 `normal`。
 
 状态在原字段后增加 `disarmed`（按 `box_ids` 排列的未武装门集合）和
-`player`。箱子到达后目标门只对它解除武装。箱子移动、落地或 nudge 后，
-按门洞矩形的距离计算再武装：
+`player`。箱子到达后目标门只对它解除武装。每次结算都按门的当前世界位姿
+和箱心到门洞矩形的距离计算再武装，包括箱子移动、落地、nudge，以及旋转
+提交后箱子世界位置不变的情况：
 
 ```text
 DistanceToOpening(boxCenter) - size/2 > 0.5 m

@@ -232,6 +232,8 @@ class Ch2Model:
     def settle_box(self, state, bid, rid, center, disarmed, events):
         seen = set()
         while True:
+            # A rotated opening can move away from a world-stationary box.
+            disarmed = self.rearm(state, bid, center, disarmed)
             key = rid, tuple(np.round(center, 6)), frozenset(disarmed)
             if key in seen:
                 raise ValueError(f'{bid}: automatic fall cycle has no settled state')
@@ -240,8 +242,7 @@ class Ch2Model:
             if refusal:
                 events.append(refusal)
             if sid is None:
-                if not np.allclose(center, landed, atol=1e-7, rtol=0):
-                    disarmed = self.rearm(state, bid, landed, disarmed)
+                disarmed = self.rearm(state, bid, landed, disarmed)
                 return self.place(state, bid, self.match(bid, rid, landed), disarmed)
             b = self.l.partners(state)[sid]
             target = self.l.frame(state, b)

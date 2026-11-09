@@ -272,6 +272,35 @@ class Ch2TransferTests(unittest.TestCase):
 
 
 class Ch2RotationArmingTests(unittest.TestCase):
+    def test_rotation_rearms_stationary_delivered_box(self):
+        # Levels_C2_F_v0.2.md §3.2: enter by another door, then rotate B.
+        raw, side = wall_case()
+        b = raw['rooms'][1]
+        b.update(size=[8, 8, 8], rotation={'allowedAxes': ['X']}, ceiling=True)
+        raw['rooms'][0]['doors'].append(door('aw', 'East'))
+        b['doors'].append(door('bw', 'East'))
+        raw['connections'].append(dict(a='aw', b='bw'))
+        l = Level(raw, side)
+        s = l.initial()
+        for move in (('box-via', 'box', 'a', 'b'), ('traverse', 'aw', 'bw')):
+            r = l.replay(s, move)
+            self.assertTrue(r.accepted, r.reason)
+            s = r.state
+        self.assertEqual(s.disarmed, (frozenset({'b'}),))
+        center = l.ch2.position('box', s.boxes[0])
+        self.assertLessEqual(distance_to_opening(l.frame(s, 'b'), center) - .5, .5)
+        r = l.replay(s, ('rotate', 'B', 'X+'))
+        self.assertTrue(r.accepted, r.reason)
+        self.assertEqual(r.state.boxes, s.boxes)
+        np.testing.assert_array_equal(l.ch2.position('box', r.state.boxes[0]), center)
+        self.assertFalse(r.events)
+        self.assertAlmostEqual(distance_to_opening(l.frame(r.state, 'b'), center) - .5, 7.125)
+        self.assertEqual(r.state.disarmed, (frozenset(),))
+        # Returning the opening near the box must not disarm it again.
+        back = l.replay(r.state, ('rotate', 'B', 'X-'))
+        self.assertTrue(back.accepted, back.reason)
+        self.assertEqual(back.state.disarmed, (frozenset(),))
+
     def test_rotation_auto_drop_player_stays_and_world_fixed(self):
         l = Level(*rotation_case())
         r = l.replay(l.initial(), ('rotate', 'A', 'X+'))
