@@ -48,6 +48,8 @@ namespace NullSpace.Tests.PlayMode
             m_BoxPoses.Clear();
             foreach (RoomShell room in Graph.Rooms) m_RoomPoses.Add(room.RoomId, (room.transform.position, room.transform.rotation));
             foreach (MovableBody box in MovableBody.All) m_BoxPoses.Add(box.Id, (box.transform.position, box.transform.rotation));
+            Assert.AreEqual(0, Puzzle.Folds + Puzzle.Cuts + Puzzle.Connects + Puzzle.Rotations + Puzzle.Traversals,
+                "no puzzle actions at level start");
         }
 
         protected IEnumerator DriveTo(Vector3 feet)
@@ -160,8 +162,25 @@ namespace NullSpace.Tests.PlayMode
             DoorFrame frame = Graph.FrameOf(socket);
             string room = RoomName;
             int before = Traversal.TraversalCount;
-            // Compatible wall arrivals can stop on the sill inside the wall thickness. Walk into the room first.
-            yield return DriveTo(frame.Center - frame.Normal * 1.8f);
+            // Arrival momentum may already have carried the player off the sill.
+            if (Vector3.Dot(Motor.FeetPosition - frame.FloorPoint, -frame.Gravity) > 0.3f)
+            {
+                Vector3 inward = frame.Center - frame.Normal * 1.8f;
+                Camera.SetPitch(0f);
+                float end = RobotTime + 4f;
+                try
+                {
+                    while (Vector3.Dot(Motor.FeetPosition - frame.FloorPoint, -frame.Gravity) > 0.05f && RobotTime < end)
+                    {
+                        Vector3 to = Vector3.ProjectOnPlane(inward - Motor.FeetPosition, Motor.Up);
+                        FaceToward(inward);
+                        Motor.MoveInput = to.magnitude < 0.08f ? Vector2.zero
+                            : new Vector2(0f, Mathf.Clamp(to.magnitude / 0.8f, 0.25f, 1f));
+                        yield return null;
+                    }
+                }
+                finally { Motor.ClearInput(); }
+            }
             yield return WaitUntil(() => Motor.IsGrounded, 4f);
             Assert.AreEqual(before, Traversal.TraversalCount, socket + ": walking inward must not traverse again");
             Assert.AreEqual(room, RoomName, socket + ": walking off the sill stays in the arrival room");
@@ -232,7 +251,6 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsTrue(G.Sockets.All(s => !Graph.IsHeldClosed(s.SocketId)));
                 Assert.IsFalse(Traversal.IsTransitioning);
                 Assert.AreEqual(0, Traversal.Arming.Disarmed.Count);
-                Assert.AreEqual(0, Puzzle.Folds + Puzzle.Cuts + Puzzle.Connects + Puzzle.Rotations + Puzzle.Traversals);
                 if (m_BoxPoses.Count > 0)
                 {
                     Assert.IsFalse(KeyPlate.IsPressed);
@@ -284,6 +302,7 @@ namespace NullSpace.Tests.PlayMode
             var lines = new List<string>();
             int[] counts = null;
             var puzzle = Puzzle;
+            int[] before = { puzzle.Folds, puzzle.Connects, puzzle.Traversals, puzzle.Cuts, puzzle.Rotations };
             void Finished(AutoplayRunner run)
             {
                 if (run.LevelId != SceneName) return;
@@ -306,7 +325,8 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsNotNull(counts, "PASS requires PuzzleDirector completion");
                 int connects = SceneName == LevelC3T3Autoplay.Id ? 1 : 0;
                 int traversals = connects == 1 ? 5 : 2;
-                CollectionAssert.AreEqual(new[] { 2, connects, traversals, 0, 0 }, counts);
+                CollectionAssert.AreEqual(new[] { 2, connects, traversals, 0, 0 }, counts.Zip(before, (after, start) => after - start),
+                    "main-solution action counts");
                 foreach (string verb in new[] { "fold", "connect", "traverse" })
                 {
                     string[] events = lines.Where(l => l.StartsWith("[Playtest] " + verb + " ")).ToArray();

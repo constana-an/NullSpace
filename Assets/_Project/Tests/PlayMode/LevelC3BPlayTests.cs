@@ -59,6 +59,12 @@ namespace NullSpace.Tests.PlayMode
             m_Sockets = G.Sockets.ToDictionary(s => s.SocketId,
                 s => (G.PartnerOf(s.SocketId), authoredDiscovery.Contains(s.SocketId), s.IsPowered, Graph.IsMembraneSolid(s.SocketId)));
             m_Folds = G.ActiveFolds.ToArray();
+            Assert.AreEqual(0, Puzzle.Rotations, "no rotations at level start");
+            Assert.AreEqual(0, Puzzle.Connects, "no connects at level start");
+            Assert.AreEqual(0, Puzzle.Folds, "no folds at level start");
+            Assert.AreEqual(0, Puzzle.Cuts, "no cuts at level start");
+            Assert.AreEqual(0, Puzzle.Traversals, "no puzzle traversals at level start");
+            Assert.AreEqual(0, Traversal.TraversalCount, "no controller traversals at level start");
             AssertInitialState();
         }
 
@@ -71,7 +77,7 @@ namespace NullSpace.Tests.PlayMode
                 Assert.Less(Quaternion.Angle(m_Rooms[room.RoomId].rotation, room.transform.rotation), 0.01f, room.RoomId + " reset orientation");
                 Assert.IsNull(room.ActiveTransaction);
             }
-            Assert.AreEqual(InitialPairs.Length / 2, G.Connections.Count());
+            Assert.AreEqual(InitialPairs.Length / 2, G.Connections.Count(), "initial connection count restored");
             foreach (DoorSocketInfo s in G.Sockets)
             {
                 var initial = m_Sockets[s.SocketId];
@@ -85,16 +91,10 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsFalse(G.IsCut(s.SocketId));
             }
             CollectionAssert.AreEqual(m_Folds, G.ActiveFolds, "initial fold order restored");
-            Assert.AreEqual(0, Object.FindObjectsByType<MovableBody>(FindObjectsSortMode.None).Length);
+            Assert.AreEqual(0, Object.FindObjectsByType<MovableBody>(FindObjectsSortMode.None).Length, "B levels still have no boxes after reset");
             Assert.IsFalse(Sensor(SensorId).IsActive, "reset recomputes the dark sensor on the black frame");
-            Assert.AreEqual(0, Puzzle.Rotations);
-            Assert.AreEqual(0, Puzzle.Connects);
-            Assert.AreEqual(0, Puzzle.Folds);
-            Assert.AreEqual(0, Puzzle.Cuts);
-            Assert.AreEqual(0, Puzzle.Traversals);
-            Assert.AreEqual(0, Traversal.TraversalCount);
-            Assert.AreEqual(ConnectMode.Idle, Connect.Mode);
-            if (Fold != null) Assert.AreEqual(FoldMode.Idle, Fold.Mode);
+            Assert.AreEqual(ConnectMode.Idle, Connect.Mode, "CONNECT mode idle after reset");
+            if (Fold != null) Assert.AreEqual(FoldMode.Idle, Fold.Mode, "FOLD mode idle after reset");
         }
 
         protected IEnumerator ResetAndAssertInitial()
@@ -257,6 +257,8 @@ namespace NullSpace.Tests.PlayMode
             int rotations = -1, connects = -1, folds = -1, cuts = -1;
             bool completed = false;
             PuzzleDirector puzzle = Puzzle;
+            int rotationsBefore = puzzle.Rotations, connectsBefore = puzzle.Connects,
+                foldsBefore = puzzle.Folds, cutsBefore = puzzle.Cuts;
             int resets = puzzle.ResetCount;
             void OnCross(string a, string b, TraversalResult result) { crossed.Add(a + ">" + b); Assert.IsTrue(result.Compatible); }
             void OnBeam()
@@ -271,7 +273,8 @@ namespace NullSpace.Tests.PlayMode
                 verdict = runner.Passed;
                 reason = runner.FailReason;
                 completed = puzzle.CompletionCount > 0 && puzzle.State != PuzzleState.Playing;
-                rotations = puzzle.Rotations; connects = puzzle.Connects; folds = puzzle.Folds; cuts = puzzle.Cuts;
+                rotations = puzzle.Rotations - rotationsBefore; connects = puzzle.Connects - connectsBefore;
+                folds = puzzle.Folds - foldsBefore; cuts = puzzle.Cuts - cutsBefore;
                 Assert.AreEqual(resets, puzzle.ResetCount, "main solution does not Reset");
             }
             DoorTraversalController traversal = Traversal;

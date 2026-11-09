@@ -156,6 +156,17 @@ t(){ perl -e 'alarm shift; exec @ARGV' "$@" </dev/null; }   # 用法：t 60 unit
 
 `Tools/verify.sh`（生成 + EditMode）、`Tools/verify.sh play`（再加 PlayMode）、`FILTER=NullSpace.Tests.PlayMode.XxxTests Tools/verify.sh play-only`。带锁（多个 agent 可同时调用，自动排队），只输出失败摘要；退出码 0 全绿 / 1 编译或生成失败 / 2 测试失败。
 
+**分级测试（2026-11-09 用户要求；全量 PlayMode 已近 50 分钟，不要每轮都跑）**：
+
+| 改动 | 跑什么 |
+|---|---|
+| 只加关卡 JSON / 该关自己的机器人测试 | `PLAY=LevelC3A Tools/verify.sh smoke`（EditMode 全部 + 冒烟集 + 名字以该前缀开头的 PlayMode 类，约 5 分钟） |
+| 改了某个机制的代码 | 上面 + 该机制的测试类（`PLAY=` 或 `FILTER=… play-only`） |
+| 改了共享运行时（PlayerMotor、穿门、RoomGraph、关卡流程、生成器） | `Tools/verify.sh play`（全量） |
+| 里程碑（打包给用户试玩、阶段结束） | 全量 + 构建 + 构建内 `-autoplay` |
+
+冒烟集写在 `verify.sh` 的 `SMOKE=`；PlayMode 过滤用正则（`;` 分隔的列表会跑出 0 项）。
+
 ### 批处理（Editor 必须关闭；CI/验收以此为准）
 
 ```bash
@@ -251,6 +262,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **阶段**：章节化 + 第 3 章机制。已提交：章节系统 v2、第 1 章 B 翼、第 2 章机制（箱子穿门）、折纸线 S16 细节轮（`3a71351`）、**第 3 章四个机制的运行时**（契约 `Architecture/Ch3_Mechanics_Contract.md` 已冻结，P1 `9b345fc` 纯逻辑 → P2a FOLD `7c2c54a` → P2b 双轴 `b961195` → P2c 光束 `3a82998` → P2d 剪 `015f150`）。
 - **第 3 章机制（灰盒，可玩）**：FOLD（F / R3，折痕板 `kind:"Fold"`，`maxActiveFolds`，同房间可折，展开被占即拒绝）；双轴旋转（`allowedAxes` 1–2 根，预览里 V / 十字键下切轴，`RoomPose` 24 姿态，十字安全带）；光束（关卡 `sun` 世界系不动、壳上 `apertures` 随房间转、`Sensor` 固定装置经 `IPowerSource` 与压板 OR 供电、光穿已连接的门最多 4 次、玩家不挡光、开局无防抖）；剪（`kind:"Cut"` + 关卡 `cuts` 成对、紧贴不可旋转房间、按住交互 0.8 s、真开口不传送、Reset 恢复）。能力开关 `abilities.fold / cut` 缺省 false。沙盒：`Sandbox_{Fold,DualAxis,Beam,Cut}_01`（不在 Chapters.json）；`Sandbox_DualAxis_01` 不强制两轴（单靠门位做不到，翼 A 关卡要加约束 + 求解器）。
 - **内容现状**：第 1 章 = 教学 01–05 + B 翼 2 关 + 终章 06；第 2、3 章在 `Resources/Chapters.json` 里是空章。
+- **第 3 章关卡（2026-11-09）**：共 12 关 = 教学 T1–T3（FOLD）+ 翼 A/B/C 各 2 关 + 终章 3 关（顺序游玩；任意 2 翼解锁）。概念 `GDD/Levels_C3_v0.1.md`，细设 `GDD/c3/Levels_C3_{T,A,B,C}_v0.2.md`。已有 9 关进 `Data/Levels/Level_C3_*`（求解器 v2 证明 + 机器人测试 `LevelC3{T,A,B,C}PlayTests` 全过），**尚未接入 Chapters.json**；终章 F1–F3 未设计。章节 v2.1 支持 `finale` 数组。求解器 v2：`Tools/LevelSolver/solve.py`（24 姿态、FOLD、剪、光束、箱子 sidecar `levels/<id>.solver.json`，`--forbid`）。世界文字用 `SHD_WorldText`（有深度，EXIT 不再透视）。
 - **用户的规划（权威）**：每章 6–12 关，首发至少 3 章；第 1、2 章共用 Art_v2，第 3 章折纸 D2（`ArtBible/Chapter3_Paper_Direction.md`）；02 与 03 之间不加过渡关；每章 = 教学关 → 2–3 条翼 → 终章，完成任意 2 条翼解锁终章；第 1 章 A、C 翼做完后 `wingsRequired` 改 2；第 2 章不做可选目标。第 3 章：教学 = FOLD；翼 A 双轴；翼 B 光束；翼 C 剪；终章串联。
 - **折纸风格线**：编译器 v2（4–16 m 任意长宽、4 m 层高、多窗、地面舱口；不支持可旋转房、天花板舱口）；S16 对比图 `ArtBible/img/s16/S16_unity_vs_hero.jpg`（光柱边缘光、折纸箱、小标签、白膜、无窗棂重影已做）；剩余差距：大面墙 / 拱顶轻微斑驳、墙顶黑缝偏重、近景立方体偏平、托盘 / 灯 / 线缆 / EXIT 仍是 Paper_v1。帧时（M3）：720p 2.7 ms，原生 2880×1864 15.0 ms（填充率受限）。第 3 章机制的折纸外观（折痕板、折叠动画、光柱、感光板、剪口动画）尚未做。不用百分比自评。
 - **验证状态**（2026-11-08，`015f150`）：EditMode **2995/2995**、PlayMode **251/251**；Release 构建 0 错误；构建内 `-autoplay` 九关 PASS（180.4 s）；所有已有场景指纹逐字节不变（`Sandbox_Paper_01` 的 `PF_Player/ShadowProxy` 一行时有时无，是已知偶发）。

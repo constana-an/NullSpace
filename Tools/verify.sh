@@ -6,6 +6,10 @@
 #   Tools/verify.sh play       generate + EditMode + PlayMode
 #   Tools/verify.sh play-only  generate + PlayMode
 #   FILTER=NullSpace.Tests.PlayMode.ObjectsPlayTests Tools/verify.sh play-only   (narrow the PlayMode run)
+#   Tools/verify.sh smoke      generate + EditMode (all) + PlayMode smoke set (~5 min of fast core tests)
+#   PLAY=LevelC3A Tools/verify.sh smoke   smoke + the PlayMode classes whose name starts with LevelC3A
+#   Tiered policy (CLAUDE.md): new level content -> smoke + its own tests; one mechanic -> smoke + that mechanic's
+#   tests; shared runtime (motor, traversal, RoomGraph, flow, generator) or a milestone -> full `play`.
 #
 # Exit code: 0 = all green; 1 = compile error / generator exception; 2 = test failures; 3 = lock timeout.
 # Requires the Unity Editor for this project to be closed.
@@ -15,6 +19,9 @@ export PATH="$HOME/.unity/bin:$PATH" UNITY_NON_INTERACTIVE=1 UNITY_NO_BANNER=1 U
 t(){ perl -e 'alarm shift; exec @ARGV' "$@" </dev/null; }
 MODE="${1:-edit}"
 FILTER="${FILTER:-NullSpace}"
+# Fast core PlayMode classes (2026-11-09 timings, ~4 min): movement, traversal, rotation, connect, boxes, each ch3 mechanic.
+SMOKE="PlayerMovementTests|InputHygienePlayTests|DoorFrameSlidePlayTests|ConnectTraversalPlayTests|RoomRotationPlayTests|ObjectsPlayTests|FoldPlayTests|DualAxisPlayTests|LightBeamPlayTests|CutPlayTests|ChaptersV2PlayTests|GreyboxScenePlayTests"
+PLAY="${PLAY:-}"
 LOCK="Logs/.verify.lock"
 mkdir -p Logs TestResults
 
@@ -71,15 +78,20 @@ fi
 echo "[verify] generate ok"
 
 RC=0
-if [ "$MODE" = edit ] || [ "$MODE" = play ]; then
+if [ "$MODE" = edit ] || [ "$MODE" = play ] || [ "$MODE" = smoke ]; then
+  EFILTER="$FILTER"; [ "$MODE" = smoke ] && EFILTER=NullSpace
   rm -f TestResults/EditMode.xml # never summarise a previous run's results if this one writes none
-  t 900 unity test "$PWD" --mode EditMode --filter "$FILTER" --output TestResults/EditMode.xml >/dev/null 2>&1
+  t 900 unity test "$PWD" --mode EditMode --filter "$EFILTER" --output TestResults/EditMode.xml >/dev/null 2>&1
   reap
   summary TestResults/EditMode.xml || RC=2
 fi
-if [ "$MODE" = play ] || [ "$MODE" = play-only ]; then
+if [ "$MODE" = smoke ]; then
+  PF="$SMOKE"; [ -n "$PLAY" ] && PF="$PF|$PLAY[A-Za-z0-9_]*"
+  FILTER="^NullSpace\.Tests\.PlayMode\.($PF)\."
+fi
+if [ "$MODE" = play ] || [ "$MODE" = play-only ] || [ "$MODE" = smoke ]; then
   rm -f TestResults/PlayMode.xml
-  t 2400 unity test "$PWD" --mode PlayMode --filter "$FILTER" --output TestResults/PlayMode.xml >/dev/null 2>&1
+  t 4800 unity test "$PWD" --mode PlayMode --filter "$FILTER" --output TestResults/PlayMode.xml >/dev/null 2>&1
   reap
   summary TestResults/PlayMode.xml || RC=2
 fi
