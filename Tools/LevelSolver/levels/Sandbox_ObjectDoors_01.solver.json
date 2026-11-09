@@ -1,0 +1,205 @@
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_Big": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_A",
+          "center": [
+            -2.5,
+            0.5,
+            2.5
+          ]
+        },
+        "B_exit": {
+          "room": "Room_B",
+          "center": [
+            -2.6,
+            0.5,
+            -3.49
+          ]
+        },
+        "B_clear": {
+          "room": "Room_B",
+          "center": [
+            -2.6,
+            0.5,
+            -2.49
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "start",
+          "via": "Socket_A_01"
+        }
+      ]
+    },
+    "Box_Small": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_A",
+          "center": [
+            2.5,
+            0.25,
+            -2.5
+          ]
+        },
+        "C_exit": {
+          "room": "Room_C",
+          "center": [
+            -3.74,
+            0.25,
+            0
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "start",
+          "via": "Socket_A_02"
+        }
+      ]
+    },
+    "Box_Large": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_A",
+          "center": [
+            3,
+            0.5,
+            2.5
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "start",
+          "via": "Socket_A_06"
+        }
+      ]
+    },
+    "Box_Gate": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_A",
+          "center": [
+            -3,
+            0.5,
+            0
+          ]
+        },
+        "D_exit": {
+          "room": "Room_D",
+          "center": [
+            3.49,
+            0.5,
+            0
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "start",
+          "via": "Socket_A_03"
+        }
+      ]
+    },
+    "Box_Plug": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_C",
+          "center": [
+            0,
+            0.5,
+            -3
+          ]
+        }
+      },
+      "pushes": []
+    },
+    "Box_Rot": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_R",
+          "center": [
+            0,
+            0.5,
+            -2.9
+          ]
+        },
+        "C_exit": {
+          "room": "Room_C",
+          "center": [
+            0,
+            0.5,
+            3.49
+          ]
+        }
+      },
+      "pushes": []
+    },
+    "Box_Loop": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_E",
+          "center": [
+            1.5,
+            0.5,
+            0
+          ]
+        },
+        "E_exit": {
+          "room": "Room_E",
+          "center": [
+            -3.49,
+            0.5,
+            0
+          ]
+        },
+        "E_clear": {
+          "room": "Room_E",
+          "center": [
+            -2.5,
+            0.5,
+            0
+          ]
+        },
+        "E_return": {
+          "room": "Room_E",
+          "center": [
+            3.49,
+            0.5,
+            0
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "start",
+          "via": "Socket_E_02"
+        },
+        {
+          "from": "E_exit",
+          "via": "Socket_E_03"
+        },
+        {
+          "from": "E_exit",
+          "to": "E_clear"
+        },
+        {
+          "from": "E_clear",
+          "to": "E_exit"
+        }
+      ]
+    }
+  },
+  "notes": "Ideal flat-floor geometry from the runtime mapping; discrete pushing paths and contact tolerances still need robot validation. Player remains at room scale; seven-box acceptance uses replay beyond the goal room."
+}

@@ -31,6 +31,10 @@ def format_move(move):
         return f'rotate {short(args[0])} {args[1]}'
     if verb in ('fold', 'connect'):
         return f'{verb} {short(args[0])} {short(args[1])}'
+    if verb == 'box-via':
+        return f'box-via {args[0]} {short(args[1])}->{short(args[2]) if args[2] else "<sealed>"}'
+    if verb == 'walk':
+        return f'walk {args[0]}->{args[1]}'
     if verb == 'box':
         suffix = f' via {short(args[3])}->{short(args[4])}' if len(args) > 3 else ''
         return f'box {args[0]} {args[1]}->{args[2]}' + suffix
@@ -177,6 +181,12 @@ class Level:
         self.frame_cache = {}
         self.collision_cache = {}
         self.power_cache = {}
+        self.ch2 = None
+        if sidecar.get('model') == 'ch2':
+            if set(self.box_ids) - sidecar.get('boxSpots', {}).keys():
+                raise ValueError('ch2 requires explicit boxSpots for every box')
+            from ch2_model import Ch2Model
+            self.ch2 = Ch2Model(self)
 
     def edges(self, state):
         return state.links | frozenset(state.folds) | state.cuts
@@ -226,8 +236,13 @@ class Level:
         from pose24 import initial
         poses = tuple(initial(r.rotation) if r.axes else 0 for r in self.rooms.values())
         discovered = frozenset(s for s, d in self.doors.items() if d.raw.get('discovered'))
-        return self.enter(State(self.start, frozenset(self.initial_links), discovered, poses,
-                                tuple(self.initial_folds), frozenset(), tuple(self.start_spots)))
+        state = self.enter(State(self.start, frozenset(self.initial_links), discovered, poses,
+                                 tuple(self.initial_folds), frozenset(), tuple(self.start_spots)))
+        if self.ch2:
+            from ch2_model import Ch2State
+            state = Ch2State(*state, tuple(frozenset() for _ in self.box_ids), self.ch2.player_start)
+            state = self.ch2.settle(state, [])
+        return state
 
     def frame(self, state, sid):
         d = self.doors[sid]
@@ -247,6 +262,8 @@ class Level:
                 for pid, data in self.sidecar.get('plates', {}).items():
                     if f'{bid}:{spot}' in data.get('spots', []):
                         active.add(pid)
+            if self.ch2:
+                active = {pid for pid in active if pid not in self.ch2.plate_frames or self.ch2.plate_up(state, pid)}
             powered = {s for s, d in self.doors.items() if self.kind[s] in ('fold', 'cut')
                        or (s not in self.controlled and d.raw.get('powered', True))}
             powered.update(t for pid in active for t in self.sources.get(pid, ()))
@@ -254,6 +271,11 @@ class Level:
         return self.power_cache[key]
 
     def traversable(self, state, a, b, body='player', size=0, moving_box=None):
+        if self.ch2:
+            if body == 'player':
+                return self.replay(state, ('traverse', a, b)).accepted
+            return (self.ch2.pass_reason(state, a, b, body, size) is None
+                    and not self.ch2.exit_blockers(state, b, moving_box))
         powered = self.powered(state)
         if a not in powered or b not in powered:
             return False
@@ -289,20 +311,33 @@ class Level:
                 return False
         return True
 
+    def replay(self, state, move):
+        """Ch2 scene replay, including failed attempts; Reset is never a BFS edge."""
+        if not self.ch2:
+            raise ValueError('Replay requires model: ch2')
+        return self.ch2.attempt(state, move)
+
     def moves(self, state):
+        if self.ch2:
+            yield from self.ch2.transitions(state)[0]
+        else:
+            yield from self.legacy_moves(state)
+
+    def legacy_moves(self, state, graph_only=False):
         partners = self.partners(state)
-        for a in self.by_room[state.room]:
-            b = partners.get(a)
-            if b and self.traversable(state, a, b):
-                yield ('traverse', a, b), self.enter(state._replace(room=self.doors[b].room.rid))
-        room = self.rooms[state.room]
-        if self.abilities['rotate']:
-            i = self.room_index[state.room]
-            for axis in room.axes:
-                for direction in (1, -1):
-                    poses = list(state.poses)
-                    poses[i] = turn(poses[i], axis, direction)
-                    yield ('rotate', state.room, axis + ('+' if direction == 1 else '-')), self.enter(state._replace(poses=tuple(poses)))
+        if not graph_only:
+            for a in self.by_room[state.room]:
+                b = partners.get(a)
+                if b and self.traversable(state, a, b):
+                    yield ('traverse', a, b), self.enter(state._replace(room=self.doors[b].room.rid))
+            room = self.rooms[state.room]
+            if self.abilities['rotate']:
+                i = self.room_index[state.room]
+                for axis in room.axes:
+                    for direction in (1, -1):
+                        poses = list(state.poses)
+                        poses[i] = turn(poses[i], axis, direction)
+                        yield ('rotate', state.room, axis + ('+' if direction == 1 else '-')), self.enter(state._replace(poses=tuple(poses)))
         for verb, kind in (('connect', 'reconfigurable'), ('fold', 'fold')):
             if not self.abilities[verb]:
                 continue
@@ -331,6 +366,8 @@ class Level:
                 local = [s for s in edge if self.doors[s].room.rid == state.room]
                 if local:
                     yield ('cut', local[0]), state._replace(cuts=state.cuts | {edge})
+        if graph_only:
+            return
         for i, (bid, old) in enumerate(zip(self.box_ids, state.boxes)):
             if self.spots[bid][old]['room'] != state.room:
                 continue
@@ -353,6 +390,17 @@ class Level:
 def parse_forbid(spec, level):
     parts = spec.split(':')
     verb = parts[0].lower()
+    if verb == 'box-via':
+        if len(parts) not in (2, 3):
+            raise ValueError('Use box-via:SOCKET or box-via:BOX:SOCKET')
+        if short(parts[-1]) not in {short(s) for s in level.doors}:
+            raise ValueError(f'Unknown socket: {parts[-1]}')
+        if len(parts) == 3 and parts[1] not in level.box_ids:
+            raise ValueError(f'Unknown box: {parts[1]}')
+        return lambda move: (move[0] == 'box-via' and (len(parts) == 2 or move[1] == parts[1])
+                             and short(parts[-1]) in {short(s) for s in move[2:4] if s}) or (
+                             move[0] == 'box' and len(move) == 6 and (len(parts) == 2 or move[1] == parts[1])
+                             and short(parts[-1]) in {short(s) for s in move[4:6]})
     if verb not in ('traverse', 'rotate', 'fold', 'cut', 'connect', 'box'):
         raise ValueError(f'Unknown forbidden verb: {spec}')
     if verb == 'rotate' and len(parts) > 1:
@@ -368,7 +416,7 @@ def parse_forbid(spec, level):
             raise ValueError(f'Unknown socket / box: {spec}')
 
     def matches(move):
-        if move[0] != verb:
+        if move[0] != verb and not (verb == 'box' and move[0] == 'box-via'):
             return False
         if len(parts) == 1:
             return True
@@ -384,7 +432,19 @@ def parse_forbid(spec, level):
 def manual_flags(level, solution):
     state, last_arrival, flags = level.initial(), None, []
     for step, move in enumerate(solution, 1):
-        next_state = next(ns for mv, ns in level.moves(state) if mv == move)
+        if level.ch2:
+            outcome = level.replay(state, move)
+            next_state = outcome.state
+            if move[0] in ('box', 'box-via'):
+                flags.append({'step': step, 'reason': 'declared pushing path and push side: robot review required'})
+            if move[0] == 'walk':
+                flags.append({'step': step, 'reason': 'declared player exit-anchor path: robot review required'})
+            if move[0] == 'rotate':
+                flags.append({'step': step, 'reason': 'player rotation safety band and doorway occupancy: manual review'})
+            if any('arrival' in e or 'nudge' in e for e in outcome.events):
+                flags.append({'step': step, 'reason': 'ideal box landing/nudge snapshot: contact and timing require robot review'})
+        else:
+            next_state = next(ns for mv, ns in level.moves(state) if mv == move)
         if move[0] == 'traverse':
             last_arrival = move[2]
             a, b = move[1:]
@@ -402,12 +462,18 @@ def manual_flags(level, solution):
 def analyze(level, max_solutions=None, cap=None, forbid=None):
     predicate = parse_forbid(forbid, level) if forbid else lambda move: False
 
+    rejected_by_state = {}
+
     class Filtered:
         goal = level.goal
         initial = level.initial
 
         @staticmethod
         def moves(state):
+            if level.ch2:
+                accepted, rejected = level.ch2.transitions(state, predicate)
+                rejected_by_state[state] = rejected
+                return accepted
             return ((mv, ns) for mv, ns in level.moves(state) if not predicate(mv))
 
     start, order, succ, dist, back = explore(Filtered(), cap)
@@ -440,7 +506,7 @@ def analyze(level, max_solutions=None, cap=None, forbid=None):
                                                    transitions=0, example_from=ids[state], example_to=ids[ns],
                                                    example_from_state=state_json(state)))
                 row['transitions'] += 1
-    return dict(start=level.start, goal=level.goal, initial_state=state_json(start),
+    result = dict(start=level.start, goal=level.goal, initial_state=state_json(start),
                 pose_rooms=level.room_order, box_ids=level.box_ids,
                 states=len(order), complete=True, solvable=shortest is not None,
                 shortest_length=shortest, shortest_solution_count=counts.get(start, 0),
@@ -449,11 +515,20 @@ def analyze(level, max_solutions=None, cap=None, forbid=None):
                 manual_review=[dict(solution=i + 1, flags=manual_flags(level, sol)) for i, sol in enumerate(solutions)],
                 dead_state_count=len(dead), dead_states=[dict(id=ids[s], **state_json(s)) for s in dead],
                 death_frontier=list(frontier.values()), warnings=list(level.warnings))
+    if level.ch2:
+        result['model'] = 'ch2'
+        result['rejections'] = [dict(state=ids[st], move=format_move(row['action']),
+                                     **{k: v for k, v in row.items() if k != 'action'})
+                                for st, rows in rejected_by_state.items() for row in rows]
+    return result
 
 
 def state_json(state):
-    return dict(room=state.room, links=sorted(state.links), discovered=sorted(state.discovered), poses=state.poses,
+    result = dict(room=state.room, links=sorted(state.links), discovered=sorted(state.discovered), poses=state.poses,
                 folds=state.folds, cuts=sorted(state.cuts), boxes=state.boxes)
+    if hasattr(state, 'disarmed'):
+        result.update(disarmed=[sorted(s) for s in state.disarmed], player=state.player)
+    return result
 
 
 def report(result):

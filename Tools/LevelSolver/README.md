@@ -1,6 +1,7 @@
 # NULL SPACE level solver v2
 
-Offline Python + numpy solver for `Ch3_Mechanics_Contract.md` §7. No Unity,
+Offline Python + numpy solver for `Ch3_Mechanics_Contract.md` §7 and opt-in
+Chapter 2 object traversal. No Unity,
 network, or game JSON changes are needed. The C# runtime is the reference.
 
 ```sh
@@ -47,7 +48,9 @@ Forbid forms accept full ids or omit `Room_` / `Socket_`:
 | `fold:A_03:B_02`, `connect:A_01:B_01` | Never make that unordered pair |
 | `cut:A_E` | Never cut the pair containing A_E, from either side |
 | `traverse:A_01` or `traverse:A_01:B_01` | Never traverse that socket/pair |
-| `box:Box_A` | Never move that box |
+| `box:Box_A` | Never move that box, including Ch2 transfers, automatic falls and nudges |
+| `box-via:A_01` | No box may cross A_01 at either end |
+| `box-via:Box_A:A_01` | Box_A may not cross A_01 at either end |
 
 Exit status: **0** if baseline and every requested experiment are solvable;
 **3** if any is unsolvable; **2** for bad input or a reached state cap. A cap
@@ -63,7 +66,7 @@ minute per C1B fixture; graph exploration itself is much cheaper.
 
 ## Exact rules within the room abstraction
 
-State is `(room, CONNECT links, discovered sockets, poses, ordered folds,
+The legacy state is `(room, CONNECT links, discovered sockets, poses, ordered folds,
 cut pairs, box spots)`. Every action has cost 1, including walking through an
 opened Cut pair. Goal-room states terminate play. Thus Cut's documented **two
 cuts and zero teleport traversals** are **four abstract actions** here: two cuts
@@ -121,16 +124,16 @@ Goal states are terminal, as in the older tools.
 
 ## Abstractions requiring designer review
 
-* Player position, walking distance, jump paths, speed, falling time, collision
+* Except for optional Ch2 exit anchors below, player position, walking distance, jump paths, speed, falling time, collision
   sweeps, landings, ledges and in-room connected regions are absent. Reaching
   the goal room is the goal, not standing on its exact goal box. ROTATE ignores
-  safety bands, trigger occupancy and overlap rejection. Gravity-first arrival
+  player safety bands and trigger occupancy; Ch2 adds box overlap rejection. Gravity-first arrival
   is accepted only with a clear exit box; its later landing remains unverified.
 * FOLD occupancy is ignored. Every listed fold is flagged for manual review;
   unfolding the most recent arrival panel gets an additional explicit flag.
   Moving clear before folding is free at room scale. Box or player panel
   occupancy, including the Fold sandbox's demonstration crate, needs play review.
-* Boxes move freely between declared same-room spots; no pushing paths,
+* In the legacy model, boxes move freely between declared same-room spots; no pushing paths,
   settling, tray capture, passenger motion, swept-volume or spot occupancy
   checks are made. A carry requires both a player-passable and box-passable
   connected departure and atomically moves player + box to the destination
@@ -138,7 +141,7 @@ Goal states are terminal, as in the older tools.
   absent. Declared spots and their connecting paths must be checked by hand.
 * Player-held plates are ignored. Spot→plate membership is designer input,
   not a contact/force simulation. Membership applies at every pose; rotating
-  trays require review and cannot establish Level 04's physical shortest proof.
+  trays require review in the legacy model and cannot establish Level 04's physical shortest proof.
 * Gaze is sampled, not continuous. It assumes the player can reach each sampled
   eye position and ignores movable boxes for gaze. CLAIM seals every membrane;
   graph-dependent discoveries through newly opened membranes may be omitted.
@@ -186,6 +189,176 @@ Plate power targets normally come from JSON fixtures. Top-level sidecar
 `powers` supplies or replaces a plate's mapping when needed. Source membership
 uses OR across boxes. The Beam sandbox sidecar supplies start/blocking/clear
 spots from its solution document; the shortest route leaves its box alone.
+
+## 第 2 章：显式启用箱子穿门
+
+sidecar 顶层写 `"model": "ch2"` 才启用本节规则。没有 sidecar，或 sidecar
+没有这个标记，都沿用原模型：动作顺序、同行搬运、输出字段和统计不变。
+第 3 章现有 sidecar 不迁移。关卡 JSON 的 `objectTraversal: true` 仍是箱子
+穿门和玩家入场 nudge 的开关，单独写这个开关不会切换求解器模型。
+
+新模型要求每只箱子都有 `boxSpots`。`center` 仍为相对房间 JSON 位置的
+世界轴箱心坐标。以下例子假定两间房宽、深各 8 m，A_01 在北墙，B_01
+在南墙，两端 offset 均为 0，箱子边长 1 m：
+
+```json
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_A": {
+      "start": "store",
+      "spots": {
+        "store": {"room": "Room_A", "center": [1, 0.5, 2]},
+        "approach": {"room": "Room_A", "center": [0, 0.5, 2]},
+        "B_exit": {"room": "Room_B", "center": [0, 0.5, -3.49], "plates": ["Plate_B"]},
+        "B_clear": {"room": "Room_B", "center": [0, 0.5, -2.49]}
+      },
+      "pushes": [
+        {"from": "store", "to": "approach", "poses": {"Room_A": [0]}},
+        {"from": "approach", "via": "Socket_A_01"},
+        {"from": "B_exit", "to": "B_clear"}
+      ]
+    }
+  },
+  "plates": {
+    "Plate_B": {"room": "Room_B", "normal": [0, 1, 0], "powers": ["Socket_A_02"]}
+  }
+}
+```
+
+`pushes` 是有向图，不自动补反向边。每条边必须指定 `from`，并在 `to`
+和 `via` 中选一个：
+
+* `to` 只连接同房间 spot，产生 `box BOX OLD->NEW`。未声明的 spot 之间
+  不能推行。落点被固定物、箱子或已登记的玩家占用时拒绝。
+* `via` 声明从该 spot 推向源门的路径，产生 `box-via BOX SOURCE->TARGET`。
+  目标由当前连接决定。检查两端连接、供电、passes、尺寸、门洞适配、每箱
+  武装状态及出口占用。**只移动箱子，玩家留在源房间**；玩家随后单独
+  `traverse`。新模型不生成旧的同行搬运合并动作。
+* `poses` 可把房间限制在指定 `pose24` 索引；可列出多个房间。可选
+  `playerSpots` 列表限制玩家推行侧。不写时，路径声明承诺玩家在源房间内
+  能到达推行侧。路径需要改变横向偏移时，先声明对齐门洞的中间 spot。
+* 同房间的门对也必须走 `via`。普通 `to` 边只证明已验收的推行路径，
+  不能拿它代替跨门搬运或跨越不可推行的坎。
+
+`via` 将源 spot 的箱心沿门法线投到穿越平面，保留横向偏移；然后执行
+`ObjectTraversal.ExitPosition` 刚性映射和夹取。横向各减 `size/2`，深度
+下界为 `size/2 + 0.01 m`，上界为 `max(下界, 1 - size/2)`。之后沿目标
+房间的固定重力落到第一个支撑面。落稳位置必须在 0.001 m 内唯一匹配
+该箱子在目标房间的已声明 spot；缺少或存在多个匹配会报输入错误。
+不允许从目标房间的任意 spot 中自由选落点。到达瞬间的世界坐标保存在
+重放结果 `events[].arrival`，落稳位置保存在新状态的 `boxes`。
+
+每个主动动作后都执行不计步数的落地结算，直到箱位和供电稳定。
+箱子完整适配已连接、两端供电且允许它通过的地面舱口时自动穿越。
+断连、断电、不允许箱子、尺寸不符、未武装或出口被占的舱口仍提供支撑。
+旋转先用目标壳碰撞盒检查世界位置不变的箱子，按运行时每侧缩小
+0.015 m；压箱则以 `ObjectBlocked` 拒绝。提交后重新落地，可能自动掉箱。
+哪些 spot 能压住哪块板仍由 sidecar 声明，但只有板面法线与 `-gravity` 点积 > 0.99 时
+才供电。法线默认来自 Tray fixture 的 face；自定义板必须在 sidecar 声明
+`room` 和壳局部单位 `normal`。
+
+状态在原字段后增加 `disarmed`（按 `box_ids` 排列的未武装门集合）和
+`player`。箱子到达后目标门只对它解除武装。箱子移动、落地或 nudge 后，
+按门洞矩形的距离计算再武装：
+
+```text
+DistanceToOpening(boxCenter) - size/2 > 0.5 m
+```
+
+严格大于才重新武装；侧向远离和法向远离都算，不以门心距离代替。
+CONNECT 只改连接；箱位不被拉回，压板随当前姿态、当前箱位重算。
+
+### 入场占用和 nudge
+
+箱子入场遇到固定物、其他箱子或已登记的玩家，一律 `ExitBlocked`。
+玩家入场在 `objectTraversal=true` 时才规划 nudge。墙门只向水平内侧推；
+舱口依次尝试 up、−up、right、−right。选最小的 0.25 m 倍数位移，最多
+1.5 m；检查扫掠路径、室内边界和落地后的支撑。候选位置必须精确匹配
+已声明 spot；缺少 nudge spot 会拒绝，并在 JSON 的 `rejections[].detail`
+说明位置。不会为凑到某个 spot 而跳过运行时首先选中的可行位置。
+多箱按 box ID 顺序逐个规划；任一失败就撤销全部移动。实际 PhysX
+重叠枚举顺序和连续接触仍需机器人验收。
+
+玩家默认只有房间状态，此时不验证玩家是否堵住箱子出口，结果含明确
+警告。需要证明这一点时，可登记有限的地面出口锚点：
+
+```json
+{
+  "playerSpots": {
+    "A_clear": {"room": "Room_A", "center": [0, 0.9, 0]},
+    "A_exit": {"room": "Room_A", "center": [-3.5, 0.9, 0]},
+    "B_clear": {"room": "Room_B", "center": [1.5, 0.9, -3]}
+  },
+  "playerStart": "A_clear",
+  "playerArrivals": {"Socket_B_01": "B_clear"},
+  "playerMoves": [
+    {"from": "A_clear", "to": "A_exit"},
+    {"from": "A_exit", "to": "A_clear"}
+  ]
+}
+```
+
+玩家锚点为世界轴包围盒，`center` 是盒心，默认 `half: [0.35, 0.9, 0.35]`，
+可按重力方向设置。`playerArrivals` 按目标 socket 指定落稳后的锚点，
+未指定的到达仍回到只有房间的状态。`playerMoves` 是验收过的步行边，
+产生计 1 步的 `walk FROM->TO`，检查终点占用，也支持 `poses`。
+这些锚点仅处理出口占用和推行侧，不支持箱顶、台面和跳跃区域。
+
+### 拒绝、forbid、重放与死状态
+
+新模型 JSON 增加 `model: "ch2"` 和 `rejections`，逐项包含源 BFS 状态 ID、
+动作、原因及可选 detail。类型优先于尺寸拒绝；常见原因包括 `TypeBlocked`、
+`TooLarge`、`ExitBlocked`、`ObjectBlocked`、`DoesNotFit`、`Disarmed`、
+`NotConnected`、`Unpowered`。拒绝不生成 BFS 边，不计一次失败操作。
+重放接口也返回相同原因：
+
+```python
+level = Level("Assets/_Project/Data/Levels/Sandbox_ObjectDoors_01.json")
+state = level.initial()
+result = level.replay(state, ("box-via", "Box_Gate", "Socket_A_03", "Socket_D_01"))
+assert result.accepted and result.state.room == state.room
+assert result.events[0]["target"] == "Socket_D_01"
+reset = level.replay(result.state, ("reset",)).state
+assert reset == level.initial()
+```
+
+解序列的 `manual_review` 标出已声明推行／步行路径、箱子落地或 nudge
+的接触与时序，以及旋转时仍未模拟的玩家安全带和门口占用。
+
+`--forbid box`、`box:BOX` 同时排除推行、独立穿门、自动落地／穿越和 nudge。
+`box-via:SOCKET` / `box-via:BOX:SOCKET` 检查穿越任一端，既覆盖显式
+`box-via`，也覆盖旋转、改连、推行后结算触发的自动穿越。若主动动作
+包含被禁止的自动穿越，则整条动作边被过滤；不把门变成实心或人为生成
+新的停留状态。旧模型的同行搬运同样支持新的 `box-via` forbid。
+
+重放可在目标房间后继续，普通 BFS 仍到目标房就终止。`reset` 仅供重放，
+不加入默认 BFS。死状态仍是完整可达图中无法再到达目标的状态，包含
+每箱武装和可选玩家锚点；教学关应断言 `complete=true` 且
+`dead_state_count=0`。测试同时检查零死局教学夹具和送错箱后的真实死局，
+避免用 Reset 隐藏死状态。关卡概念稿中的 11 关还没有具体布局，本次
+不声称已证明三关正式教学关零死局。
+
+新版加载校验 `maxObjectSize`：0 表示不限，否则范围为 (0, 2.2]；未知
+passes 报错；`objectTraversal=false` 时非缺省 passes / maxObjectSize 报错。
+为保留旧 sidecar 的输入兼容性，新增的尺寸范围和开关组合校验只在
+`model: "ch2"` 下执行；旧模型原有的 passes 校验保持原样。
+
+### 沙盒验收和抽象边界
+
+`levels/Sandbox_ObjectDoors_01.solver.json` 声明七只箱子的理想平地落点、
+推行边、nudge spot 和自环再武装路径。`test_seven_box_autoplay_scene_replay`
+按 C# autoplay 顺序检查 R_02 旋转掉箱、小箱过 0.5 m 门、Plug 堵出口、
+ObjectOnly 送箱且人留 A、Big 送到 B 后玩家跟随触发 nudge、PlayerOnly
+通人，以及进 E 后继续完成一次自环。拒绝和最终箱位逐步断言，不改沙盒
+关卡 JSON。该 sidecar 是离线几何参考，还没有 Unity 机器人落点验收。
+
+本模型仍不复制 PlayerMotor 或 PhysX：推行侧与连续推行路径由边声明；
+跳跃、台阶、箱顶、逐帧碰撞、落地耗时、旋转提交当帧、1 秒重试、相位、
+压板 debounce 和瞬态供电交给机器人测试。箱子按 ID 顺序结算到静态
+快照，不能证明多箱同时运动的时序。静态落地按轴对齐支撑面理想接触
+计算，不复现 PhysX skin/contact offset。玩家锚点也不是胶囊运动模拟。
+仅能证明本离散模型内的解和死状态，不能替代运行时可玩性验收。
 
 ## Fixture checks and legacy tools
 

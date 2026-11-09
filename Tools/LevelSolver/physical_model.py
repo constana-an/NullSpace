@@ -47,6 +47,41 @@ UPVEC = {'North': (0, 0, 1), 'South': (0, 0, -1), 'East': (1, 0, 0), 'West': (-1
          'Ceiling': (0, 1, 0), 'Floor': (0, -1, 0)}
 
 
+def opening_fits(frame, center, size):
+    """ObjectTraversal.Fits: lateral 1 mm tolerance, separate from pass-rule slack."""
+    d = np.asarray(center) - frame['center']
+    return (abs(np.dot(d, frame['right'])) <= frame['w'] / 2 - size / 2 + .001
+            and abs(np.dot(d, frame['up'])) <= frame['h'] / 2 - size / 2 + .001)
+
+
+def object_exit_position(source, target, center, size):
+    """ObjectTraversal.ExitPosition, including the 1 cm inward skin."""
+    from beam_model import rigid_rotation
+    mapped = target['center'] + rigid_rotation(source, target) @ (np.asarray(center) - source['center'])
+    inner = target['center'] - target['normal'] * target['thickness'] / 2
+    d, half = mapped - inner, size / 2
+    a = np.clip(np.dot(d, target['right']), -max(0., target['w'] / 2 - half), max(0., target['w'] / 2 - half))
+    b = np.clip(np.dot(d, target['up']), -max(0., target['h'] / 2 - half), max(0., target['h'] / 2 - half))
+    depth = np.clip(np.dot(d, -target['normal']), half + .01, max(half + .01, 1. - half))
+    return inner + target['right'] * a + target['up'] * b - target['normal'] * depth
+
+
+def distance_to_opening(frame, center):
+    """DoorTraversalSolver.DistanceToOpening for a point (the box centre)."""
+    d = np.asarray(center) - frame['center']
+    x = max(0., abs(np.dot(d, frame['right'])) - frame['w'] / 2)
+    y = max(0., abs(np.dot(d, frame['up'])) - frame['h'] / 2)
+    return float(np.sqrt(x * x + y * y + np.dot(d, frame['normal']) ** 2))
+
+
+def exit_box(frame):
+    """World AABB of GetExitBox, shrunk 5 cm on each door-local axis."""
+    center = frame['center'] - frame['normal'] * (frame['thickness'] / 2 + .5)
+    half = (np.abs(frame['right']) * max(.01, frame['w'] / 2 - .05)
+            + np.abs(frame['up']) * max(.01, frame['h'] / 2 - .05) + np.abs(frame['normal']) * .45)
+    return center, half
+
+
 class Door:
     def __init__(self, d, room):
         self.raw = d
