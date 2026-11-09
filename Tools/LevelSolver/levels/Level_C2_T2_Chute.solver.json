@@ -1,0 +1,487 @@
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_01": {
+      "start": "U_store",
+      "spots": {
+        "U_store": {
+          "room": "Room_U",
+          "center": [
+            0,
+            0.5,
+            -1.5
+          ]
+        },
+        "U_drop": {
+          "room": "Room_U",
+          "center": [
+            0,
+            0.5,
+            1.5
+          ]
+        },
+        "U_turn": {
+          "room": "Room_U",
+          "center": [
+            0,
+            0.5,
+            -2.3
+          ]
+        },
+        "U_e_exit": {
+          "room": "Room_U",
+          "center": [
+            3.49,
+            0.5,
+            -2.3
+          ]
+        },
+        "U_e_clear": {
+          "room": "Room_U",
+          "center": [
+            2.49,
+            0.5,
+            -2.3
+          ]
+        },
+        "V_exit": {
+          "room": "Room_V",
+          "center": [
+            -3.49,
+            0.5,
+            -2.3
+          ]
+        },
+        "V_clear": {
+          "room": "Room_V",
+          "center": [
+            -2.49,
+            0.5,
+            -2.3
+          ]
+        },
+        "V_turn": {
+          "room": "Room_V",
+          "center": [
+            0,
+            0.5,
+            -2.3
+          ]
+        },
+        "V_drop": {
+          "room": "Room_V",
+          "center": [
+            0,
+            0.5,
+            1.5
+          ]
+        },
+        "L_plate": {
+          "room": "Room_L",
+          "center": [
+            0,
+            0.5,
+            1.5
+          ],
+          "plates": [
+            "Plate_L"
+          ]
+        },
+        "L_turn": {
+          "room": "Room_L",
+          "center": [
+            0,
+            0.5,
+            -2.3
+          ]
+        },
+        "L_e_exit": {
+          "room": "Room_L",
+          "center": [
+            3.49,
+            0.5,
+            -2.3
+          ]
+        },
+        "L_e_clear": {
+          "room": "Room_L",
+          "center": [
+            2.49,
+            0.5,
+            -2.3
+          ]
+        },
+        "P_drop": {
+          "room": "Room_P",
+          "center": [
+            0,
+            0.5,
+            1.5
+          ]
+        },
+        "P_turn": {
+          "room": "Room_P",
+          "center": [
+            0,
+            0.5,
+            -2.3
+          ]
+        },
+        "P_exit": {
+          "room": "Room_P",
+          "center": [
+            -3.49,
+            0.5,
+            -2.3
+          ]
+        },
+        "P_clear": {
+          "room": "Room_P",
+          "center": [
+            -2.49,
+            0.5,
+            -2.3
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "U_store",
+          "to": "U_drop"
+        },
+        {
+          "from": "U_drop",
+          "to": "U_store"
+        },
+        {
+          "from": "U_store",
+          "to": "U_turn"
+        },
+        {
+          "from": "U_turn",
+          "to": "U_store"
+        },
+        {
+          "from": "U_turn",
+          "to": "U_e_clear"
+        },
+        {
+          "from": "U_e_clear",
+          "to": "U_turn"
+        },
+        {
+          "from": "U_e_clear",
+          "to": "U_e_exit"
+        },
+        {
+          "from": "U_e_exit",
+          "to": "U_e_clear"
+        },
+        {
+          "from": "V_exit",
+          "to": "V_clear"
+        },
+        {
+          "from": "V_clear",
+          "to": "V_exit"
+        },
+        {
+          "from": "V_clear",
+          "to": "V_turn"
+        },
+        {
+          "from": "V_turn",
+          "to": "V_clear"
+        },
+        {
+          "from": "V_turn",
+          "to": "V_drop"
+        },
+        {
+          "from": "V_drop",
+          "to": "V_turn"
+        },
+        {
+          "from": "L_plate",
+          "to": "L_turn"
+        },
+        {
+          "from": "L_turn",
+          "to": "L_plate"
+        },
+        {
+          "from": "L_turn",
+          "to": "L_e_clear"
+        },
+        {
+          "from": "L_e_clear",
+          "to": "L_turn"
+        },
+        {
+          "from": "L_e_clear",
+          "to": "L_e_exit"
+        },
+        {
+          "from": "L_e_exit",
+          "to": "L_e_clear"
+        },
+        {
+          "from": "P_drop",
+          "to": "P_turn"
+        },
+        {
+          "from": "P_turn",
+          "to": "P_drop"
+        },
+        {
+          "from": "P_turn",
+          "to": "P_clear"
+        },
+        {
+          "from": "P_clear",
+          "to": "P_turn"
+        },
+        {
+          "from": "P_clear",
+          "to": "P_exit"
+        },
+        {
+          "from": "P_exit",
+          "to": "P_clear"
+        },
+        {
+          "from": "U_e_clear",
+          "via": "Socket_U_side"
+        },
+        {
+          "from": "V_clear",
+          "via": "Socket_V_side"
+        },
+        {
+          "from": "L_e_clear",
+          "via": "Socket_L_side"
+        },
+        {
+          "from": "P_clear",
+          "via": "Socket_P_side"
+        }
+      ]
+    }
+  },
+  "playerSpots": {
+    "U_clear": {
+      "room": "Room_U",
+      "center": [
+        2,
+        0.9,
+        0
+      ]
+    },
+    "V_clear": {
+      "room": "Room_V",
+      "center": [
+        2,
+        0.9,
+        -1.5
+      ]
+    },
+    "L_clear": {
+      "room": "Room_L",
+      "center": [
+        2,
+        0.9,
+        -1.5
+      ]
+    },
+    "P_clear": {
+      "room": "Room_P",
+      "center": [
+        2,
+        0.9,
+        -1.5
+      ]
+    },
+    "X_clear": {
+      "room": "Room_X",
+      "center": [
+        2,
+        0.9,
+        -1.5
+      ]
+    },
+    "U_side_arr": {
+      "room": "Room_U",
+      "center": [
+        3.5,
+        0.9,
+        -2.3
+      ]
+    },
+    "U_return_arr": {
+      "room": "Room_U",
+      "center": [
+        0,
+        2.5,
+        -3.5
+      ]
+    },
+    "V_side_arr": {
+      "room": "Room_V",
+      "center": [
+        -3.5,
+        0.9,
+        -2.3
+      ]
+    },
+    "L_side_arr": {
+      "room": "Room_L",
+      "center": [
+        3.5,
+        0.9,
+        -2.3
+      ]
+    },
+    "L_return_arr": {
+      "room": "Room_L",
+      "center": [
+        -3.5,
+        1.7,
+        -2.3
+      ]
+    },
+    "L_exit_arr": {
+      "room": "Room_L",
+      "center": [
+        -2,
+        0.9,
+        3.5
+      ]
+    },
+    "P_side_arr": {
+      "room": "Room_P",
+      "center": [
+        -3.5,
+        0.9,
+        -2.3
+      ]
+    },
+    "X_entry_arr": {
+      "room": "Room_X",
+      "center": [
+        3.5,
+        0.9,
+        0
+      ]
+    },
+    "L_c_arr": {
+      "room": "Room_L",
+      "center": [
+        1.5,
+        0.9,
+        1.5
+      ]
+    },
+    "P_c_arr": {
+      "room": "Room_P",
+      "center": [
+        1.5,
+        0.9,
+        1.5
+      ]
+    }
+  },
+  "playerStart": "U_clear",
+  "playerArrivals": {
+    "Socket_U_h1": "U_clear",
+    "Socket_U_side": "U_side_arr",
+    "Socket_U_return": "U_return_arr",
+    "Socket_V_h2": "V_clear",
+    "Socket_V_side": "V_side_arr",
+    "Socket_L_c": "L_c_arr",
+    "Socket_L_side": "L_side_arr",
+    "Socket_L_return": "L_return_arr",
+    "Socket_L_exit": "L_exit_arr",
+    "Socket_P_c": "P_c_arr",
+    "Socket_P_side": "P_side_arr",
+    "Socket_X_entry": "X_entry_arr"
+  },
+  "playerMoves": [
+    {
+      "from": "U_side_arr",
+      "to": "U_clear"
+    },
+    {
+      "from": "U_clear",
+      "to": "U_side_arr"
+    },
+    {
+      "from": "U_return_arr",
+      "to": "U_clear"
+    },
+    {
+      "from": "V_side_arr",
+      "to": "V_clear"
+    },
+    {
+      "from": "V_clear",
+      "to": "V_side_arr"
+    },
+    {
+      "from": "L_side_arr",
+      "to": "L_clear"
+    },
+    {
+      "from": "L_clear",
+      "to": "L_side_arr"
+    },
+    {
+      "from": "L_return_arr",
+      "to": "L_clear"
+    },
+    {
+      "from": "L_clear",
+      "to": "L_return_arr"
+    },
+    {
+      "from": "L_exit_arr",
+      "to": "L_clear"
+    },
+    {
+      "from": "L_clear",
+      "to": "L_exit_arr"
+    },
+    {
+      "from": "P_side_arr",
+      "to": "P_clear"
+    },
+    {
+      "from": "P_clear",
+      "to": "P_side_arr"
+    },
+    {
+      "from": "X_entry_arr",
+      "to": "X_clear"
+    },
+    {
+      "from": "X_clear",
+      "to": "X_entry_arr"
+    },
+    {
+      "from": "L_c_arr",
+      "to": "L_clear"
+    },
+    {
+      "from": "L_clear",
+      "to": "L_c_arr"
+    },
+    {
+      "from": "P_c_arr",
+      "to": "P_clear"
+    },
+    {
+      "from": "P_clear",
+      "to": "P_c_arr"
+    }
+  ],
+  "notes": "箱心为房间原点相对世界轴坐标。to 边双向逐条列出，via 只移动箱子；步行锚点只验证出口占用，不模拟连续推行。各路径与落点见详细稿，需机器人验收。 T2 天花板到达锚点约定为落地并向 +X 让开 1.5 m 的安全点；需机器人验证空中侧移。U_return_arr 在 1.6 m 门槛上，通往 U_clear 的 walk 包含走离门槛落地。 L_return 门槛 0.8 m，玩家空手跳上即可；1 m 箱子不能越过此门槛，因此未声明返程门的箱子 via。 U/V 地板舱口反向到达在本布局不可达（源为天花板），仅填同房间 clear 映射以完整登记；高位 U_return_arr 只允许落地到 U_clear，不声明地面反向爬上 1.6 m 门槛。"
+}

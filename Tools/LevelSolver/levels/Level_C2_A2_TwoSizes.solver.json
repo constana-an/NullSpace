@@ -1,0 +1,511 @@
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_Big": {
+      "start": "near",
+      "spots": {
+        "near": {
+          "room": "Room_H",
+          "center": [
+            3,
+            0.5,
+            -2.5
+          ]
+        },
+        "turn": {
+          "room": "Room_H",
+          "center": [
+            -2.5,
+            0.5,
+            -2.5
+          ]
+        },
+        "hub": {
+          "room": "Room_H",
+          "center": [
+            -2.5,
+            0.5,
+            0
+          ]
+        },
+        "bypass": {
+          "room": "Room_H",
+          "center": [
+            3,
+            0.5,
+            3
+          ]
+        },
+        "far": {
+          "room": "Room_H",
+          "center": [
+            -2.5,
+            0.5,
+            3
+          ]
+        },
+        "man": {
+          "room": "Room_H",
+          "center": [
+            -4,
+            0.5,
+            0
+          ]
+        },
+        "R_drop": {
+          "room": "Room_R",
+          "center": [
+            0,
+            0.5,
+            -0.6000000000000001
+          ]
+        },
+        "R_turn": {
+          "room": "Room_R",
+          "center": [
+            0,
+            0.5,
+            1.5
+          ]
+        },
+        "R_launch": {
+          "room": "Room_R",
+          "center": [
+            2,
+            0.5,
+            1.5
+          ]
+        },
+        "P2_plate": {
+          "room": "Room_P2",
+          "center": [
+            0,
+            0.52,
+            3.49
+          ],
+          "plates": [
+            "Plate_P2"
+          ]
+        },
+        "R_drop_stack": {
+          "room": "Room_R",
+          "center": [
+            0,
+            1.0,
+            -0.6000000000000001
+          ]
+        },
+        "R_turn_stack": {
+          "room": "Room_R",
+          "center": [
+            0,
+            1.0,
+            1.5
+          ]
+        },
+        "R_launch_stack": {
+          "room": "Room_R",
+          "center": [
+            2,
+            1.0,
+            1.5
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "near",
+          "to": "turn"
+        },
+        {
+          "from": "turn",
+          "to": "near"
+        },
+        {
+          "from": "turn",
+          "to": "hub"
+        },
+        {
+          "from": "hub",
+          "to": "turn"
+        },
+        {
+          "from": "hub",
+          "to": "far"
+        },
+        {
+          "from": "far",
+          "to": "hub"
+        },
+        {
+          "from": "hub",
+          "to": "man"
+        },
+        {
+          "from": "man",
+          "to": "hub"
+        },
+        {
+          "from": "near",
+          "to": "bypass"
+        },
+        {
+          "from": "bypass",
+          "to": "near"
+        },
+        {
+          "from": "bypass",
+          "to": "far"
+        },
+        {
+          "from": "far",
+          "to": "bypass"
+        },
+        {
+          "from": "R_drop",
+          "to": "R_turn"
+        },
+        {
+          "from": "R_turn",
+          "to": "R_drop"
+        },
+        {
+          "from": "R_turn",
+          "to": "R_launch"
+        },
+        {
+          "from": "R_launch",
+          "to": "R_turn"
+        },
+        {
+          "from": "near",
+          "via": "Socket_H_near"
+        },
+        {
+          "from": "far",
+          "via": "Socket_H_far"
+        },
+        {
+          "from": "man",
+          "via": "Socket_H_walk"
+        },
+        {
+          "from": "R_launch",
+          "via": "Socket_R_send"
+        },
+        {
+          "from": "R_drop_stack",
+          "to": "R_turn_stack"
+        },
+        {
+          "from": "R_turn_stack",
+          "to": "R_drop_stack"
+        },
+        {
+          "from": "R_turn_stack",
+          "to": "R_launch_stack"
+        },
+        {
+          "from": "R_launch_stack",
+          "to": "R_turn_stack"
+        },
+        {
+          "from": "R_launch_stack",
+          "via": "Socket_R_send"
+        }
+      ]
+    },
+    "Box_Small": {
+      "start": "far",
+      "spots": {
+        "near": {
+          "room": "Room_H",
+          "center": [
+            3,
+            0.25,
+            -2.5
+          ]
+        },
+        "turn": {
+          "room": "Room_H",
+          "center": [
+            -2.5,
+            0.25,
+            -2.5
+          ]
+        },
+        "hub": {
+          "room": "Room_H",
+          "center": [
+            -2.5,
+            0.25,
+            0
+          ]
+        },
+        "bypass": {
+          "room": "Room_H",
+          "center": [
+            3,
+            0.25,
+            3
+          ]
+        },
+        "far": {
+          "room": "Room_H",
+          "center": [
+            -2.5,
+            0.25,
+            3
+          ]
+        },
+        "man": {
+          "room": "Room_H",
+          "center": [
+            -4,
+            0.25,
+            0
+          ]
+        },
+        "R_drop": {
+          "room": "Room_R",
+          "center": [
+            0,
+            0.25,
+            -0.8500000000000001
+          ]
+        },
+        "R_turn": {
+          "room": "Room_R",
+          "center": [
+            0,
+            0.25,
+            1.5
+          ]
+        },
+        "R_launch": {
+          "room": "Room_R",
+          "center": [
+            2,
+            0.25,
+            1.5
+          ]
+        },
+        "P2_plate": {
+          "room": "Room_P2",
+          "center": [
+            0,
+            0.27,
+            3.74
+          ],
+          "plates": [
+            "Plate_P2"
+          ]
+        },
+        "P1_plate": {
+          "room": "Room_P1",
+          "center": [
+            3.74,
+            0.27,
+            -2.5
+          ],
+          "plates": [
+            "Plate_P1"
+          ]
+        },
+        "R_drop_stack": {
+          "room": "Room_R",
+          "center": [
+            0,
+            1.25,
+            -0.8500000000000001
+          ]
+        },
+        "R_turn_stack": {
+          "room": "Room_R",
+          "center": [
+            0,
+            1.25,
+            1.5
+          ]
+        },
+        "R_launch_stack": {
+          "room": "Room_R",
+          "center": [
+            2,
+            1.25,
+            1.5
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "near",
+          "to": "turn"
+        },
+        {
+          "from": "turn",
+          "to": "near"
+        },
+        {
+          "from": "turn",
+          "to": "hub"
+        },
+        {
+          "from": "hub",
+          "to": "turn"
+        },
+        {
+          "from": "hub",
+          "to": "far"
+        },
+        {
+          "from": "far",
+          "to": "hub"
+        },
+        {
+          "from": "hub",
+          "to": "man"
+        },
+        {
+          "from": "man",
+          "to": "hub"
+        },
+        {
+          "from": "near",
+          "to": "bypass"
+        },
+        {
+          "from": "bypass",
+          "to": "near"
+        },
+        {
+          "from": "bypass",
+          "to": "far"
+        },
+        {
+          "from": "far",
+          "to": "bypass"
+        },
+        {
+          "from": "R_drop",
+          "to": "R_turn"
+        },
+        {
+          "from": "R_turn",
+          "to": "R_drop"
+        },
+        {
+          "from": "R_turn",
+          "to": "R_launch"
+        },
+        {
+          "from": "R_launch",
+          "to": "R_turn"
+        },
+        {
+          "from": "near",
+          "via": "Socket_H_near"
+        },
+        {
+          "from": "far",
+          "via": "Socket_H_far"
+        },
+        {
+          "from": "man",
+          "via": "Socket_H_walk"
+        },
+        {
+          "from": "R_launch",
+          "via": "Socket_R_send"
+        },
+        {
+          "from": "R_drop_stack",
+          "to": "R_turn_stack"
+        },
+        {
+          "from": "R_turn_stack",
+          "to": "R_drop_stack"
+        },
+        {
+          "from": "R_turn_stack",
+          "to": "R_launch_stack"
+        },
+        {
+          "from": "R_launch_stack",
+          "to": "R_turn_stack"
+        },
+        {
+          "from": "R_launch_stack",
+          "via": "Socket_R_send"
+        }
+      ]
+    }
+  },
+  "notes": "H 内两箱共用可逆轴向推行网，东侧旁路允许两箱错身，R 的 stack 点覆盖两箱误投时的叠落及推离后落稳，靠近 H_near 的是大箱。R_receive 仅进 R 后发现；天花板落箱，非旋转掉箱。两板位于目标门出口盒的重力落点投影中，箱子底在 0.02 m 盘沿，感应区有大面积覆盖。R 内可绕箱换边，门槛前无障碍。MAN 支路显式列出两箱的失败尝试；类型拒绝不生成状态。安全玩家锚点与全部箱子落点分离；不证明任意连续推法。",
+  "playerSpots": {
+    "H_clear": {
+      "room": "Room_H",
+      "center": [
+        -5.5,
+        0.9,
+        0
+      ]
+    },
+    "R_clear": {
+      "room": "Room_R",
+      "center": [
+        3.5,
+        0.9,
+        -2.5
+      ]
+    },
+    "P1_clear": {
+      "room": "Room_P1",
+      "center": [
+        0,
+        0.9,
+        0
+      ]
+    },
+    "P2_clear": {
+      "room": "Room_P2",
+      "center": [
+        0,
+        0.9,
+        0
+      ]
+    },
+    "G_clear": {
+      "room": "Room_G",
+      "center": [
+        0,
+        0.9,
+        3.5
+      ]
+    },
+    "X_clear": {
+      "room": "Room_X",
+      "center": [
+        0,
+        0.9,
+        3.5
+      ]
+    }
+  },
+  "playerStart": "H_clear",
+  "playerArrivals": {
+    "Socket_H_near": "H_clear",
+    "Socket_H_far": "H_clear",
+    "Socket_H_walk": "H_clear",
+    "Socket_H_gate": "H_clear",
+    "Socket_R_walk": "R_clear",
+    "Socket_R_receive": "R_clear",
+    "Socket_R_send": "R_clear",
+    "Socket_P1_receive": "P1_clear",
+    "Socket_P2_receive": "P2_clear",
+    "Socket_G_entry": "G_clear",
+    "Socket_G_exit": "G_clear",
+    "Socket_X_entry": "X_clear"
+  },
+  "playerMoves": []
+}

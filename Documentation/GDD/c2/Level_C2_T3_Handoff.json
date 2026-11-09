@@ -1,0 +1,215 @@
+{
+  "levelId": "Level_C2_T3_Handoff",
+  "playerSpawn": {
+    "position": {
+      "x": 2,
+      "y": 0,
+      "z": -2
+    },
+    "yawDegrees": 270
+  },
+  "objectTraversal": true,
+  "abilities": {
+    "scan": true,
+    "rotate": false,
+    "connect": true,
+    "fold": false,
+    "cut": false
+  },
+  "hints": [
+    {
+      "on": "LevelStart",
+      "show": "Scan"
+    },
+    {
+      "on": "RedDoorSpotted",
+      "show": "Connect"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_H",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_H_r",
+          "wall": "North",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Reconfigurable"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0,
+          "elevation": 0.3,
+          "width": 3.6,
+          "height": 3,
+          "frameThickness": 0.1
+        },
+        {
+          "wall": "East",
+          "offset": 0,
+          "elevation": 0.3,
+          "width": 3.6,
+          "height": 3,
+          "frameThickness": 0.1
+        }
+      ],
+      "fixtures": []
+    },
+    {
+      "roomId": "Room_K",
+      "position": {
+        "x": -12,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_K_r",
+          "wall": "North",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Reconfigurable"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0,
+          "elevation": 0.3,
+          "width": 3.6,
+          "height": 3,
+          "frameThickness": 0.1
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Tray_K",
+          "type": "Tray",
+          "face": "Floor",
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0.5
+          },
+          "inner": 1.6,
+          "rim": 0.1,
+          "depth": 0.02,
+          "plate": {
+            "id": "Plate_K",
+            "powers": [
+              "Socket_X_r"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_X",
+      "position": {
+        "x": 12,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_X_r",
+          "wall": "North",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Reconfigurable",
+          "powered": false
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0,
+          "elevation": 0.3,
+          "width": 3.6,
+          "height": 3,
+          "frameThickness": 0.1
+        }
+      ],
+      "fixtures": []
+    }
+  ],
+  "connections": [],
+  "objects": [
+    {
+      "id": "Box_01",
+      "type": "Box",
+      "roomId": "Room_H",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 1.5
+      },
+      "size": 1
+    }
+  ],
+  "goal": {
+    "roomId": "Room_X",
+    "center": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 2,
+      "y": 2,
+      "z": 2
+    }
+  },
+  "signs": [],
+  "interactables": []
+}

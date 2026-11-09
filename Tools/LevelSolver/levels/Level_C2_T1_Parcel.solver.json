@@ -1,0 +1,223 @@
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_01": {
+      "start": "S_store",
+      "spots": {
+        "S_store": {
+          "room": "Room_S",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "S_exit": {
+          "room": "Room_S",
+          "center": [
+            0,
+            0.5,
+            -3.49
+          ]
+        },
+        "S_clear": {
+          "room": "Room_S",
+          "center": [
+            0,
+            0.5,
+            -2.49
+          ]
+        },
+        "H_exit": {
+          "room": "Room_H",
+          "center": [
+            0,
+            0.5,
+            3.49
+          ]
+        },
+        "H_clear": {
+          "room": "Room_H",
+          "center": [
+            0,
+            0.5,
+            2.49
+          ]
+        },
+        "H_turn": {
+          "room": "Room_H",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "H_plate": {
+          "room": "Room_H",
+          "center": [
+            2,
+            0.5,
+            0
+          ],
+          "plates": [
+            "Plate_H"
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "S_exit",
+          "to": "S_clear"
+        },
+        {
+          "from": "S_clear",
+          "to": "S_exit"
+        },
+        {
+          "from": "S_clear",
+          "to": "S_store"
+        },
+        {
+          "from": "S_store",
+          "to": "S_clear"
+        },
+        {
+          "from": "H_exit",
+          "to": "H_clear"
+        },
+        {
+          "from": "H_clear",
+          "to": "H_exit"
+        },
+        {
+          "from": "H_clear",
+          "to": "H_turn"
+        },
+        {
+          "from": "H_turn",
+          "to": "H_clear"
+        },
+        {
+          "from": "H_turn",
+          "to": "H_plate"
+        },
+        {
+          "from": "H_plate",
+          "to": "H_turn"
+        },
+        {
+          "from": "S_store",
+          "via": "Socket_S_store"
+        },
+        {
+          "from": "S_clear",
+          "via": "Socket_S_store"
+        },
+        {
+          "from": "H_clear",
+          "via": "Socket_H_store"
+        }
+      ]
+    }
+  },
+  "playerSpots": {
+    "H_clear": {
+      "room": "Room_H",
+      "center": [
+        2,
+        0.9,
+        -2
+      ]
+    },
+    "H_store_arr": {
+      "room": "Room_H",
+      "center": [
+        0,
+        0.9,
+        3.5
+      ]
+    },
+    "H_exit_arr": {
+      "room": "Room_H",
+      "center": [
+        3.5,
+        0.9,
+        -2
+      ]
+    },
+    "S_clear": {
+      "room": "Room_S",
+      "center": [
+        2,
+        0.9,
+        0
+      ]
+    },
+    "S_store_arr": {
+      "room": "Room_S",
+      "center": [
+        0,
+        0.9,
+        -3.5
+      ]
+    },
+    "X_clear": {
+      "room": "Room_X",
+      "center": [
+        0,
+        0.9,
+        0
+      ]
+    },
+    "X_entry_arr": {
+      "room": "Room_X",
+      "center": [
+        -3.5,
+        0.9,
+        0
+      ]
+    }
+  },
+  "playerStart": "H_clear",
+  "playerArrivals": {
+    "Socket_H_store": "H_store_arr",
+    "Socket_H_exit": "H_exit_arr",
+    "Socket_S_store": "S_store_arr",
+    "Socket_X_entry": "X_entry_arr"
+  },
+  "playerMoves": [
+    {
+      "from": "H_store_arr",
+      "to": "H_clear"
+    },
+    {
+      "from": "H_clear",
+      "to": "H_store_arr"
+    },
+    {
+      "from": "H_exit_arr",
+      "to": "H_clear"
+    },
+    {
+      "from": "H_clear",
+      "to": "H_exit_arr"
+    },
+    {
+      "from": "S_store_arr",
+      "to": "S_clear"
+    },
+    {
+      "from": "S_clear",
+      "to": "S_store_arr"
+    },
+    {
+      "from": "X_entry_arr",
+      "to": "X_clear"
+    },
+    {
+      "from": "X_clear",
+      "to": "X_entry_arr"
+    }
+  ],
+  "notes": "箱心为房间原点相对世界轴坐标。to 边双向逐条列出，via 只移动箱子；步行锚点只验证出口占用，不模拟连续推行。各路径与落点见详细稿，需机器人验收。"
+}
