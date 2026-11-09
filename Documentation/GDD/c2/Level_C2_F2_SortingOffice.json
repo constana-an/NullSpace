@@ -1,0 +1,597 @@
+{
+  "levelId": "Level_C2_F2_SortingOffice",
+  "playerSpawn": {
+    "position": {
+      "x": 1.5,
+      "y": 0,
+      "z": -2.5
+    },
+    "yawDegrees": 0
+  },
+  "objectTraversal": true,
+  "abilities": {
+    "scan": true,
+    "rotate": true,
+    "connect": true,
+    "fold": false,
+    "cut": false
+  },
+  "hints": [
+    {
+      "on": "LevelStart",
+      "show": "Scan"
+    },
+    {
+      "on": "EnterRotatableRoom",
+      "show": "Rotate"
+    },
+    {
+      "on": "RedDoorSpotted",
+      "show": "Connect"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_I",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_I_E",
+          "wall": "East",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "passes": "ObjectOnly"
+        },
+        {
+          "socketId": "Socket_I_W",
+          "wall": "West",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "elevation": 0.3,
+          "passes": "ObjectOnly"
+        },
+        {
+          "socketId": "Socket_I_next",
+          "wall": "North",
+          "offset": 2,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "powered": false
+        }
+      ],
+      "windows": [],
+      "fixtures": [
+        {
+          "id": "Ridge_I",
+          "type": "Block",
+          "center": {
+            "x": 0,
+            "y": 0.125,
+            "z": 0
+          },
+          "size": {
+            "x": 0.25,
+            "y": 0.25,
+            "z": 8
+          }
+        },
+        {
+          "id": "Tray_I",
+          "type": "Tray",
+          "face": "Floor",
+          "center": {
+            "x": -3.49,
+            "y": 0,
+            "z": 0
+          },
+          "inner": 0.8,
+          "rim": 0.1,
+          "depth": 0.02,
+          "plate": {
+            "id": "Plate_I",
+            "powers": [
+              "Socket_I_next",
+              "Socket_E_in"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_E",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 12
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_E_in",
+          "wall": "South",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "powered": false
+        },
+        {
+          "socketId": "Socket_E_R",
+          "wall": "North",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_E_V",
+          "wall": "East",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [],
+      "fixtures": []
+    },
+    {
+      "roomId": "Room_R",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 24
+      },
+      "size": {
+        "x": 8,
+        "y": 8,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_R_in",
+          "wall": "South",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_R_drop",
+          "wall": "North",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "elevation": 2.9,
+          "passes": "ObjectOnly"
+        }
+      ],
+      "windows": [],
+      "fixtures": [],
+      "rotation": {
+        "allowedAxes": [
+          "X"
+        ],
+        "initialQuarterTurns": 0,
+        "safetyMargin": 0.4
+      }
+    },
+    {
+      "roomId": "Room_S",
+      "position": {
+        "x": 12,
+        "y": 0,
+        "z": 24
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_S_recv",
+          "wall": "Ceiling",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "up": "North",
+          "offsetZ": 1.5
+        },
+        {
+          "socketId": "Socket_S_box",
+          "wall": "East",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "passes": "ObjectOnly"
+        },
+        {
+          "socketId": "Socket_S_man",
+          "wall": "South",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "passes": "PlayerOnly"
+        }
+      ],
+      "windows": [],
+      "fixtures": []
+    },
+    {
+      "roomId": "Room_V",
+      "position": {
+        "x": 12,
+        "y": 0,
+        "z": 12
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_V_E",
+          "wall": "West",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_V_S",
+          "wall": "North",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "passes": "PlayerOnly"
+        },
+        {
+          "socketId": "Socket_V_L",
+          "wall": "East",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "passes": "PlayerOnly"
+        }
+      ],
+      "windows": [],
+      "fixtures": []
+    },
+    {
+      "roomId": "Room_L",
+      "position": {
+        "x": 24,
+        "y": 0,
+        "z": 12
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_L_recv",
+          "wall": "Ceiling",
+          "offset": 2,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "up": "North",
+          "offsetZ": -1.2
+        },
+        {
+          "socketId": "Socket_L_E",
+          "wall": "East",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Reconfigurable"
+        },
+        {
+          "socketId": "Socket_L_W",
+          "wall": "West",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Reconfigurable",
+          "elevation": 0.3,
+          "passes": "ObjectOnly"
+        },
+        {
+          "socketId": "Socket_L_man",
+          "wall": "South",
+          "offset": 2,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Fixed",
+          "passes": "PlayerOnly"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": 0,
+          "elevation": 0.3,
+          "width": 3.6,
+          "height": 3,
+          "frameThickness": 0.1
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Ridge_L",
+          "type": "Block",
+          "center": {
+            "x": 0,
+            "y": 0.125,
+            "z": 0
+          },
+          "size": {
+            "x": 0.25,
+            "y": 0.25,
+            "z": 8
+          }
+        },
+        {
+          "id": "Tray_L",
+          "type": "Tray",
+          "face": "Floor",
+          "center": {
+            "x": -3.49,
+            "y": 0,
+            "z": 0
+          },
+          "inner": 0.8,
+          "rim": 0.1,
+          "depth": 0.02,
+          "plate": {
+            "id": "Plate_L",
+            "powers": [
+              "Socket_X_in"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_X",
+      "position": {
+        "x": 24,
+        "y": 0,
+        "z": 24
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_X_in",
+          "wall": "South",
+          "offset": 0,
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15,
+          "kind": "Reconfigurable",
+          "powered": false,
+          "discovered": false
+        }
+      ],
+      "windows": [],
+      "fixtures": []
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_I_E",
+      "b": "Socket_I_W"
+    },
+    {
+      "a": "Socket_I_next",
+      "b": "Socket_E_in"
+    },
+    {
+      "a": "Socket_E_R",
+      "b": "Socket_R_in"
+    },
+    {
+      "a": "Socket_E_V",
+      "b": "Socket_V_E"
+    },
+    {
+      "a": "Socket_R_drop",
+      "b": "Socket_S_recv"
+    },
+    {
+      "a": "Socket_S_box",
+      "b": "Socket_L_recv"
+    },
+    {
+      "a": "Socket_V_S",
+      "b": "Socket_S_man"
+    },
+    {
+      "a": "Socket_V_L",
+      "b": "Socket_L_man"
+    }
+  ],
+  "objects": [
+    {
+      "id": "Box_Intro",
+      "type": "Box",
+      "roomId": "Room_I",
+      "position": {
+        "x": 2,
+        "y": 0,
+        "z": 0
+      },
+      "size": 1
+    },
+    {
+      "id": "Box_Parcel",
+      "type": "Box",
+      "roomId": "Room_R",
+      "position": {
+        "x": 2,
+        "y": 0,
+        "z": 0
+      },
+      "size": 1
+    }
+  ],
+  "goal": {
+    "roomId": "Room_X",
+    "center": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 2,
+      "y": 2,
+      "z": 2
+    }
+  },
+  "signs": [
+    {
+      "text": "E -> W / [BOX]",
+      "position": {
+        "x": 3.8,
+        "y": 2.6,
+        "z": 0
+      },
+      "yawDegrees": 90
+    },
+    {
+      "text": "1 ROTATE / 2 BOX / 3 LOOP",
+      "position": {
+        "x": 0,
+        "y": 2.6,
+        "z": 15.8
+      },
+      "yawDegrees": 0
+    },
+    {
+      "text": "[BOX]",
+      "position": {
+        "x": 15.8,
+        "y": 2.6,
+        "z": 24
+      },
+      "yawDegrees": 90
+    },
+    {
+      "text": "[MAN]",
+      "position": {
+        "x": 12,
+        "y": 2.6,
+        "z": 20.2
+      },
+      "yawDegrees": 180
+    },
+    {
+      "text": "E -> W / THEN EXIT",
+      "position": {
+        "x": 27.8,
+        "y": 2.6,
+        "z": 12
+      },
+      "yawDegrees": 90
+    }
+  ]
+}

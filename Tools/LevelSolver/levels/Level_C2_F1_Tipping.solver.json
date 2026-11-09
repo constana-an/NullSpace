@@ -1,0 +1,166 @@
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_Intro": {
+      "start": "A_start",
+      "spots": {
+        "A_start": {
+          "room": "Room_A",
+          "center": [
+            0,
+            0.5,
+            2
+          ]
+        },
+        "PA_plate": {
+          "room": "Room_PA",
+          "center": [
+            0,
+            0.5,
+            -0.6
+          ],
+          "plates": [
+            "Plate_A"
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "A_start",
+          "via": "Socket_A_box"
+        }
+      ]
+    },
+    "Box_Parcel": {
+      "start": "B_mark",
+      "spots": {
+        "B_mark": {
+          "room": "Room_B",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "R_recv": {
+          "room": "Room_R",
+          "center": [
+            -2,
+            0.5,
+            0.8
+          ]
+        },
+        "R_mark": {
+          "room": "Room_R",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "P_plate": {
+          "room": "Room_P",
+          "center": [
+            0,
+            0.5,
+            0
+          ],
+          "plates": [
+            "Plate_P"
+          ]
+        },
+        "R_align": {
+          "room": "Room_R",
+          "center": [
+            0,
+            0.5,
+            0.8
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "R_recv",
+          "to": "R_align"
+        },
+        {
+          "from": "R_align",
+          "to": "R_recv"
+        },
+        {
+          "from": "R_align",
+          "to": "R_mark"
+        },
+        {
+          "from": "R_mark",
+          "to": "R_align"
+        }
+      ]
+    }
+  },
+  "notes": "箱心使用房间相对的世界轴坐标，不随壳转。A 引入的板在天花板出口盒的重力投影下方；B 和 R 自动落箱。R 接收口 offsetZ=0.8，转到地面时与原落点错开。机器人须检查两段轴向推行、玩家安全锚点、旋转后的实际地面、压板接触及 Reset。",
+  "playerSpots": {
+    "A_clear": {
+      "room": "Room_A",
+      "center": [
+        1.5,
+        0.9,
+        -1.5
+      ]
+    },
+    "B_clear": {
+      "room": "Room_B",
+      "center": [
+        1.5,
+        0.9,
+        -1.5
+      ]
+    },
+    "R_clear": {
+      "room": "Room_R",
+      "center": [
+        1.5,
+        0.9,
+        -1.5
+      ]
+    },
+    "X_clear": {
+      "room": "Room_X",
+      "center": [
+        1.5,
+        0.9,
+        -1.5
+      ]
+    },
+    "PA_clear": {
+      "room": "Room_PA",
+      "center": [
+        2,
+        0.9,
+        -2
+      ]
+    },
+    "P_clear": {
+      "room": "Room_P",
+      "center": [
+        2,
+        0.9,
+        -2
+      ]
+    }
+  },
+  "playerStart": "A_clear",
+  "playerArrivals": {
+    "Socket_B_in": "B_clear",
+    "Socket_A_next": "A_clear",
+    "Socket_R_recv": "R_clear",
+    "Socket_B_drop": "B_clear",
+    "Socket_X_in": "X_clear",
+    "Socket_R_exit": "R_clear",
+    "Socket_A_box": "A_clear",
+    "Socket_PA_in": "PA_clear",
+    "Socket_R_box": "R_clear",
+    "Socket_P_in": "P_clear"
+  },
+  "playerMoves": []
+}

@@ -1,0 +1,215 @@
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_Intro": {
+      "start": "I_east",
+      "spots": {
+        "I_east": {
+          "room": "Room_I",
+          "center": [
+            2,
+            0.5,
+            0
+          ]
+        },
+        "I_plate": {
+          "room": "Room_I",
+          "center": [
+            -3.49,
+            0.52,
+            0
+          ],
+          "plates": [
+            "Plate_I"
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "I_east",
+          "via": "Socket_I_E"
+        }
+      ]
+    },
+    "Box_Parcel": {
+      "start": "R_store",
+      "spots": {
+        "R_store": {
+          "room": "Room_R",
+          "center": [
+            2,
+            0.5,
+            0
+          ]
+        },
+        "R_mark": {
+          "room": "Room_R",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "S_recv": {
+          "room": "Room_S",
+          "center": [
+            0,
+            0.5,
+            1.5
+          ]
+        },
+        "S_align": {
+          "room": "Room_S",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "L_recv": {
+          "room": "Room_L",
+          "center": [
+            2,
+            0.5,
+            -1.8
+          ]
+        },
+        "L_align": {
+          "room": "Room_L",
+          "center": [
+            2,
+            0.5,
+            0
+          ]
+        },
+        "L_plate": {
+          "room": "Room_L",
+          "center": [
+            -3.49,
+            0.52,
+            0
+          ],
+          "plates": [
+            "Plate_L"
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "R_store",
+          "to": "R_mark"
+        },
+        {
+          "from": "R_mark",
+          "to": "R_store"
+        },
+        {
+          "from": "S_recv",
+          "to": "S_align"
+        },
+        {
+          "from": "S_align",
+          "to": "S_recv"
+        },
+        {
+          "from": "S_align",
+          "via": "Socket_S_box"
+        },
+        {
+          "from": "L_recv",
+          "to": "L_align"
+        },
+        {
+          "from": "L_align",
+          "to": "L_recv"
+        },
+        {
+          "from": "L_align",
+          "via": "Socket_L_E"
+        }
+      ]
+    }
+  },
+  "notes": "0.25 m 矮坎挡箱但允许玩家跨越。I_W/L_W 门槛0.3 m，使0.02 m浅盘避开门触发区；1 m箱子落在0.8 m内边的框上，箱心y=0.52。S 顶口落点z=1.5、L 顶口落点z=-1.8，需分别对齐东门。I 的固定 BOX 自环只有送箱这一项推进任务。机器人须核对盘框支撑、压板、再武装、推行侧、玩家锚点及不能越坎。",
+  "playerSpots": {
+    "I_clear": {
+      "room": "Room_I",
+      "center": [
+        1.5,
+        0.9,
+        -2.5
+      ]
+    },
+    "E_clear": {
+      "room": "Room_E",
+      "center": [
+        1.5,
+        0.9,
+        -1.5
+      ]
+    },
+    "R_clear": {
+      "room": "Room_R",
+      "center": [
+        1.5,
+        0.9,
+        -1.5
+      ]
+    },
+    "S_clear": {
+      "room": "Room_S",
+      "center": [
+        1.5,
+        0.9,
+        -2
+      ]
+    },
+    "V_clear": {
+      "room": "Room_V",
+      "center": [
+        1.5,
+        0.9,
+        -1.5
+      ]
+    },
+    "L_clear": {
+      "room": "Room_L",
+      "center": [
+        1,
+        0.9,
+        -2.75
+      ]
+    },
+    "X_clear": {
+      "room": "Room_X",
+      "center": [
+        1.5,
+        0.9,
+        -1.5
+      ]
+    }
+  },
+  "playerStart": "I_clear",
+  "playerArrivals": {
+    "Socket_E_in": "E_clear",
+    "Socket_I_next": "I_clear",
+    "Socket_R_in": "R_clear",
+    "Socket_E_R": "E_clear",
+    "Socket_V_E": "V_clear",
+    "Socket_E_V": "E_clear",
+    "Socket_S_man": "S_clear",
+    "Socket_V_S": "V_clear",
+    "Socket_L_man": "L_clear",
+    "Socket_V_L": "V_clear",
+    "Socket_X_in": "X_clear",
+    "Socket_L_E": "L_clear",
+    "Socket_I_E": "I_clear",
+    "Socket_I_W": "I_clear",
+    "Socket_R_drop": "R_clear",
+    "Socket_S_recv": "S_clear",
+    "Socket_S_box": "S_clear",
+    "Socket_L_recv": "L_clear",
+    "Socket_L_W": "L_clear"
+  },
+  "playerMoves": []
+}
