@@ -33,6 +33,17 @@ namespace NullSpace.Puzzles
                 case LevelC3B2Autoplay.Id: return go.AddComponent<LevelC3B2Autoplay>();
                 case LevelC3C1Autoplay.Id: return go.AddComponent<LevelC3C1Autoplay>();
                 case LevelC3C2Autoplay.Id: return go.AddComponent<LevelC3C2Autoplay>();
+                case LevelC2T1Autoplay.Id: return go.AddComponent<LevelC2T1Autoplay>();
+                case LevelC2T2Autoplay.Id: return go.AddComponent<LevelC2T2Autoplay>();
+                case LevelC2T3Autoplay.Id: return go.AddComponent<LevelC2T3Autoplay>();
+                case LevelC2A1Autoplay.Id: return go.AddComponent<LevelC2A1Autoplay>();
+                case LevelC2A2Autoplay.Id: return go.AddComponent<LevelC2A2Autoplay>();
+                case LevelC2B1Autoplay.Id: return go.AddComponent<LevelC2B1Autoplay>();
+                case LevelC2B2Autoplay.Id: return go.AddComponent<LevelC2B2Autoplay>();
+                case LevelC2C1Autoplay.Id: return go.AddComponent<LevelC2C1Autoplay>();
+                case LevelC2C2Autoplay.Id: return go.AddComponent<LevelC2C2Autoplay>();
+                case LevelC2F1Autoplay.Id: return go.AddComponent<LevelC2F1Autoplay>();
+                case LevelC2F2Autoplay.Id: return go.AddComponent<LevelC2F2Autoplay>();
             }
             Object.Destroy(go);
             return null;
