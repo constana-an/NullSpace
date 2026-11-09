@@ -28,6 +28,7 @@ namespace NullSpace.Tests.PlayMode
         Dictionary<string, (Vector3 position, Quaternion rotation)> m_Rooms;
         Dictionary<string, (string partner, bool known, bool powered, bool solid)> m_Sockets;
         DoorConnection[] m_Folds;
+        string m_SpawnRoomId;
 
         protected static LightSensor Sensor(string id) => Object.FindObjectsByType<LightSensor>(FindObjectsSortMode.None).Single(s => s.Id == id);
 
@@ -50,14 +51,18 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(G.Sockets.Any(s => s.Kind == SocketKind.Cut || G.IsCut(s.SocketId)), "B levels have no cuts");
             Assert.IsNotNull(Beams);
             Assert.AreEqual(0, Beams.GetComponentsInChildren<Collider>(true).Length, "beam visuals cannot obstruct movement");
+            // PuzzleDirector.Start snapshots authored discovery before RoomGraphManager.Update discovers the spawn room.
+            var authoredDiscovery = new HashSet<string>(LevelLayout.FromJson(Graph.LevelJson.text).rooms
+                .SelectMany(r => r.doors).Where(d => d.discovered).Select(d => d.socketId));
+            m_SpawnRoomId = RoomName;
             m_Rooms = Graph.Rooms.ToDictionary(r => r.RoomId, r => (r.transform.position, r.transform.rotation));
             m_Sockets = G.Sockets.ToDictionary(s => s.SocketId,
-                s => (G.PartnerOf(s.SocketId), s.IsDiscovered, s.IsPowered, Graph.IsMembraneSolid(s.SocketId)));
+                s => (G.PartnerOf(s.SocketId), authoredDiscovery.Contains(s.SocketId), s.IsPowered, Graph.IsMembraneSolid(s.SocketId)));
             m_Folds = G.ActiveFolds.ToArray();
             AssertInitialState();
         }
 
-        void AssertInitialState()
+        void AssertInitialState(bool blackFrame = false)
         {
             foreach (RoomShell room in Graph.Rooms)
             {
@@ -71,7 +76,9 @@ namespace NullSpace.Tests.PlayMode
             {
                 var initial = m_Sockets[s.SocketId];
                 Assert.AreEqual(initial.partner, G.PartnerOf(s.SocketId), s.SocketId + " reset partner");
-                Assert.AreEqual(initial.known, s.IsDiscovered, s.SocketId + " reset discovery");
+                bool known = initial.known || (!blackFrame && s.RoomId == m_SpawnRoomId);
+                Assert.AreEqual(known, s.IsDiscovered,
+                    s.SocketId + (blackFrame ? " reset discovery at Start snapshot" : " reset discovery after spawn-room Update"));
                 Assert.AreEqual(initial.powered, s.IsPowered, s.SocketId + " reset power");
                 Assert.AreEqual(initial.solid, Graph.IsMembraneSolid(s.SocketId), s.SocketId + " reset membrane");
                 Assert.IsFalse(Graph.IsHeldClosed(s.SocketId), s.SocketId + " released fold hold");
@@ -94,7 +101,7 @@ namespace NullSpace.Tests.PlayMode
         {
             PuzzleDirector puzzle = Puzzle;
             bool observed = false;
-            void OnReset() { observed = true; AssertInitialState(); }
+            void OnReset() { observed = true; AssertInitialState(blackFrame: true); }
             puzzle.PuzzleReset += OnReset;
             try { yield return ResetByKey(); }
             finally { puzzle.PuzzleReset -= OnReset; }
@@ -197,9 +204,14 @@ namespace NullSpace.Tests.PlayMode
                 Assert.AreEqual(highArrival, arrivedThrough);
                 Assert.Greater(arrivalFeet, 1.3f, highArrival + " actually arrived above the floor before dropping");
             }
+            DoorFrame arrival = Graph.FrameOf(arrivedThrough);
+            // Compatible wall arrivals keep their mapped position; walk inside before testing the floor, not the sill.
+            yield return WalkTo(arrival.InnerCenter - arrival.Normal * 1.3f, 0.15f, 4f);
             yield return WaitUntil(() => Motor.IsGrounded, 3f);
-            Assert.IsTrue(Motor.IsGrounded, "arrival must land without sticking to the frame");
-            Assert.AreEqual(0.01f, Motor.FeetPosition.y, 0.05f, "arrival landed on the room floor");
+            Assert.AreEqual(room, RoomName, source + " stayed in the landing room after leaving the sill");
+            Assert.IsTrue(Motor.IsGrounded, $"{arrivedThrough} must land after walking inside (feet={Motor.FeetPosition})");
+            Assert.AreEqual(0.01f, Vector3.Dot(Motor.FeetPosition - arrival.FloorPoint, -arrival.Gravity), 0.05f,
+                $"{arrivedThrough} landed on the room floor after leaving the sill (feet={Motor.FeetPosition}, floor={arrival.FloorPoint})");
         }
 
         protected IEnumerator HighDoorCannotDepart(string socket)

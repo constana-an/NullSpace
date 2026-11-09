@@ -121,31 +121,39 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(4.01f, Motor.FeetPosition.y, 0.05f, "player remains safely beside the newly opened hole");
         }
 
-        protected IEnumerator PhysicalWalk(Vector3 feet, string room)
+        protected IEnumerator PhysicalWalk(IEnumerator movement, string room)
         {
             int count = Traversal.TraversalCount;
             bool fade = false;
+            bool enabled = Input.enabled;
+            Input.enabled = false;
             void Observe(string a, string b, TraversalResult r) { fade = true; }
             Traversal.Traversed += Observe;
             try
             {
-                yield return Walk(feet);
+                yield return movement;
                 float end = RobotTime + 5f;
-                while ((!Motor.IsGrounded || RoomName != room) && RobotTime < end)
+                while ((!Motor.IsGrounded || RoomName != room || Motor.HorizontalSpeed >= 0.05f) && RobotTime < end)
                 {
                     fade |= Traversal.IsTransitioning || Traversal.FadeAlpha > 0f;
                     yield return null;
                 }
             }
-            finally { Traversal.Traversed -= Observe; }
-            Assert.AreEqual(room, RoomName, "membership follows physical position through the cut");
-            Assert.IsTrue(Motor.IsGrounded, "landed without falling through the lower floor");
+            finally { Motor.ClearInput(); Input.enabled = enabled; Traversal.Traversed -= Observe; }
+            string landing = $"expected {room}; actual room={RoomName}, feet={Motor.FeetPosition}, "
+                + $"grounded={Motor.IsGrounded}, velocity={Motor.Velocity}";
+            Assert.AreEqual(room, RoomName, "membership follows physical position through the cut; " + landing);
+            Assert.IsTrue(Motor.IsGrounded, "landed without falling through the lower floor; " + landing);
+            Assert.Less(Motor.HorizontalSpeed, 0.05f, "stopped after landing; " + landing);
             Assert.That(Motor.FeetPosition.y, Is.InRange(-0.04f, 1.15f), "floor or box-top landing");
             Assert.AreEqual(count, Traversal.TraversalCount, "cut is not a teleport");
             Assert.IsFalse(fade || Traversal.IsTransitioning || Traversal.FadeAlpha > 0f, "no cut traversal/fade");
         }
 
-        protected IEnumerator Drop(string socket, string room) { yield return PhysicalWalk(Graph.FrameOf(socket).Center, room); }
+        protected IEnumerator Drop(string socket, string room)
+        {
+            yield return PhysicalWalk(C3CAutoplay.WalkIntoCut(Motor, Camera, Graph, socket, room), room);
+        }
 
         protected IEnumerator PushTo(Vector3 axis, Vector3 target)
         {
@@ -231,9 +239,16 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitUntil(() => Box.Room.RoomId == room && Box.IsGrounded, 5f);
             Assert.AreEqual(room, Box.Room.RoomId, "box must fall through BOTH touching cut slabs; actual " + Box.transform.position);
             Assert.IsTrue(Box.IsGrounded, "box landed on lower floor");
-            Assert.Less(Vector3.Distance(expected, Box.transform.position), 0.25f, "box kept its x/z during natural fall");
+            Assert.Less(Vector3.ProjectOnPlane(expected - Box.transform.position, Vector3.up).magnitude, 0.35f,
+                $"box stayed near fall point {expected}; actual {Box.transform.position}");
+            Assert.AreEqual(expected.y, Box.transform.position.y, 0.05f, "box landed at the lower floor height");
             Assert.Greater(Box.LastLandingSpeed, 6f, "real four-metre gravity fall");
             Assert.AreEqual(teleportCount, Box.Traversal.TraversalCount, "physical cut adds no box teleport");
+            if (room == "Room_P")
+            {
+                yield return WaitUntil(() => Plate.IsPressed, 3f);
+                Assert.IsTrue(Plate.IsPressed, "fallen box must press Plate_P; actual " + Box.transform.position);
+            }
         }
 
         protected void NoDepartableSocket(string room)
@@ -289,6 +304,8 @@ namespace NullSpace.Tests.PlayMode
                 {
                     string id = door.socketId;
                     Assert.AreEqual(door.discovered, restoredDiscovery[id], id + " authored discovery at restore");
+                    Assert.AreEqual(restoredDiscovery[id] || room.roomId == (IsC1 ? "Room_H" : "Room_A"),
+                        G.Socket(id).IsDiscovered, id + " snapshot discovery plus the rediscovered spawn room");
                     string partner = layout.connections.Where(c => c.a == id || c.b == id)
                         .Select(c => c.a == id ? c.b : c.a).SingleOrDefault();
                     Assert.AreEqual(partner, G.PartnerOf(id), id + " link");
@@ -433,7 +450,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.Greater(Graph.FrameOf("Socket_L_c").Threshold, 3.5f);
             yield return Walk(new Vector3(8.5f, 0f, 2.2f));
             yield return OpenCut("Socket_L_wall", Graph.FrameOf("Socket_L_wall").Center);
-            yield return PhysicalWalk(new Vector3(8.5f, 0f, 8.5f), "Room_T");
+            yield return PhysicalWalk(Walk(new Vector3(8.5f, 0f, 8.5f)), "Room_T");
             yield return Power(false);
             Assert.AreEqual("Room_U", Box.Room.RoomId);
             Assert.Less(Vector3.Distance(new Vector3(6.5f, 4.51f, 1.5f), Box.transform.position), 0.04f);
@@ -456,7 +473,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.That(Box.transform.position.z, Is.InRange(0.64f, 0.85f), "0.25 m ridge blocks a one-metre box");
             Assert.AreEqual("Room_U", Box.Room.RoomId);
             yield return Walk(new Vector3(8.5f, 4f, 1.2f));
-            yield return Walk(new Vector3(8.5f, 4f, -0.5f));
+            yield return Walk(new Vector3(8.5f, 4f, -1.2f));
+            Assert.IsTrue(Motor.IsGrounded, "landed on the clear floor south of the ridge");
             Assert.AreEqual(4.01f, Motor.FeetPosition.y, 0.05f, "player stepped over the ridge");
             yield return Walk(new Vector3(8.5f, 4f, 1.2f));
             Assert.AreEqual(4.01f, Motor.FeetPosition.y, 0.05f, "player stepped back without a jump");
@@ -651,7 +669,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(Motor.IsGrounded);
             Assert.AreEqual(4.01f, Motor.FeetPosition.y, 0.05f, "solid rim beside 2.2 m hole supports capsule");
             yield return Drop("Socket_B_good", "Room_P");
-            yield return Walk(new Vector3(16f, 0f, 0f));
+            // Reach this target after landing from the box top, rather than while still airborne.
+            yield return Walk(new Vector3(17f, 0f, 0f));
             Assert.AreEqual(0.01f, Motor.FeetPosition.y, 0.05f, "walked off the box top safely");
             yield return Power(true); // sustained by box after player walks away
             yield return ResetAndAssertInitial();

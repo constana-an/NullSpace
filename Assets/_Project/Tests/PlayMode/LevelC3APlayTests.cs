@@ -24,12 +24,16 @@ namespace NullSpace.Tests.PlayMode
         protected static PressurePlate Plate => Object.FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single(p => p.Id == "Plate_P");
         Dictionary<string, (Vector3 position, Quaternion rotation)> m_RoomStarts;
         Dictionary<string, (Vector3 position, Quaternion rotation)> m_BoxStarts;
+        HashSet<string> m_AuthoredDiscovery;
 
         protected IEnumerator LoadChapter()
         {
             yield return LoadAndSettle();
             m_RoomStarts = Graph.Rooms.ToDictionary(r => r.RoomId, r => (r.transform.position, r.transform.rotation));
             m_BoxStarts = MovableBody.All.ToDictionary(b => b.Id, b => (b.transform.position, b.transform.rotation));
+            // PuzzleDirector.Start snapshots the authored graph before Update discovers the spawn room.
+            m_AuthoredDiscovery = new HashSet<string>(LevelLayout.FromJson(Graph.LevelJson.text).rooms
+                .SelectMany(r => r.doors).Where(d => d.discovered).Select(d => d.socketId));
             AssertInitial();
         }
 
@@ -50,8 +54,9 @@ namespace NullSpace.Tests.PlayMode
             {
                 Assert.IsFalse(G.IsCut(socket.SocketId), socket.SocketId + " starts uncut");
                 Assert.IsFalse(Graph.IsHeldClosed(socket.SocketId), socket.SocketId + " has no fold animation hold");
-                Assert.AreEqual(socket.SocketId == (crosswise ? "Socket_E_01" : "Socket_E_f1"), socket.IsDiscovered,
-                    socket.SocketId + " discovery restored (T_f1 still requires real gaze in A-2)");
+                bool discovered = m_AuthoredDiscovery.Contains(socket.SocketId) || (!blackFrame && socket.RoomId == "Room_E");
+                Assert.AreEqual(discovered, socket.IsDiscovered,
+                    socket.SocketId + (blackFrame ? " authored discovery on reset black frame" : " authored discovery plus spawn-room discovery"));
                 bool powered = !crosswise || (socket.SocketId != "Socket_T_03" && socket.SocketId != "Socket_X_01");
                 Assert.AreEqual(powered, G.IsPowered(socket.SocketId), socket.SocketId + " initial power");
                 Assert.AreEqual(!pairs.Contains(socket.SocketId) || !powered, Graph.IsMembraneSolid(socket.SocketId),
@@ -229,8 +234,19 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(before + 1, Traversal.TraversalCount, source + " traversed exactly once");
             Assert.AreEqual(room, RoomName, source + " destination; blocked arrival or fall outside the room");
             Assert.IsTrue(Motor.IsGrounded, source + " landed without a ledge obstruction");
-            Assert.AreEqual(Graph.FrameOf(targetId).FloorPoint.y + 0.01f, Motor.FeetPosition.y, 0.05f,
-                targetId + " landed on the intended room floor");
+            DoorFrame arrival = Graph.FrameOf(targetId);
+            float supportY = arrival.FloorPoint.y;
+            if (arrival.Class == DoorClass.FloorHatch)
+            {
+                // The disarmed hatch supports the player on its thin film inside the rotated floor slab.
+                RoomShell destination = Graph.Rooms.Single(r => r.RoomId == room);
+                var membrane = destination.transform.Find("Collision/Membrane_" + targetId).GetComponent<BoxCollider>();
+                Assert.IsTrue(membrane.enabled && membrane.gameObject.activeInHierarchy, targetId + " arrival membrane supports the player");
+                supportY = membrane.bounds.max.y;
+            }
+            Assert.AreEqual(supportY + 0.01f, Motor.FeetPosition.y, 0.05f,
+                $"{targetId} landed on its {(arrival.Class == DoorClass.FloorHatch ? "arrival membrane" : "room floor")}; " +
+                $"support y={supportY:F3}, pose={Graph.PlayerRoom.Pose.Index}, feet={Motor.FeetPosition}");
             yield return WaitSeconds(0.3f);
             Assert.AreEqual(before + 1, Traversal.TraversalCount, "landing does not re-enter the exit");
             Assert.AreEqual(room, RoomName);

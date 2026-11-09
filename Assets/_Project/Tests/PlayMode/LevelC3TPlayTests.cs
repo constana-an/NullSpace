@@ -9,6 +9,7 @@ using NullSpace.Rooms;
 using NullSpace.Spatial;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -23,12 +24,23 @@ namespace NullSpace.Tests.PlayMode
         protected static PressurePlate KeyPlate => Object.FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single(p => p.Id == "Plate_K");
 
         LevelLayout m_Layout;
+        readonly Dictionary<string, bool> m_InitialDiscovery = new Dictionary<string, bool>();
         readonly Dictionary<string, (Vector3 position, Quaternion rotation)> m_RoomPoses = new Dictionary<string, (Vector3, Quaternion)>();
         readonly Dictionary<string, (Vector3 position, Quaternion rotation)> m_BoxPoses = new Dictionary<string, (Vector3, Quaternion)>();
 
         protected IEnumerator LoadRobot()
         {
-            yield return LoadAndSettle();
+            // sceneLoaded runs after Awake and before Start / Update: the same discovery state PuzzleDirector snapshots.
+            m_InitialDiscovery.Clear();
+            void CaptureInitialDiscovery(Scene scene, LoadSceneMode mode)
+            {
+                if (scene.name != SceneName) return;
+                foreach (var socket in G.Sockets) m_InitialDiscovery.Add(socket.SocketId, socket.IsDiscovered);
+            }
+            SceneManager.sceneLoaded += CaptureInitialDiscovery;
+            try { yield return LoadAndSettle(); }
+            finally { SceneManager.sceneLoaded -= CaptureInitialDiscovery; }
+            Assert.AreEqual(G.Sockets.Count(), m_InitialDiscovery.Count, "captured every socket before level Start");
             Motor.GetComponent<PlayerInputController>().enabled = false;
             Motor.ClearInput();
             m_Layout = LevelLayout.FromJson(Graph.LevelJson.text);
@@ -82,9 +94,12 @@ namespace NullSpace.Tests.PlayMode
 
         protected IEnumerator MakeConnect(string source, string target)
         {
+            Assert.AreEqual(G.Socket(source).RoomId, RoomName, source + " must be in the player's room before CONNECT");
             yield return AimAt(Graph.FrameOf(source).Center);
             Assert.IsTrue(Connect.Enter());
-            Assert.AreEqual(source, Connect.AimedSocket);
+            yield return null; // Like ConnectFromAim: Enter changes mode; Update refreshes AimedSocket.
+            Assert.AreEqual(source, Connect.AimedSocket,
+                $"CONNECT aim in {RoomName}, feet={Motor.FeetPosition}, eye={Camera.transform.position}");
             Connect.Confirm();
             Assert.IsTrue(Connect.SelectTarget(target));
             Connect.Confirm();
@@ -140,6 +155,19 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(Motor.IsGrounded, $"arrival must land in {room}, actual feet={Motor.FeetPosition}");
         }
 
+        protected IEnumerator WalkOffSill(string socket)
+        {
+            DoorFrame frame = Graph.FrameOf(socket);
+            string room = RoomName;
+            int before = Traversal.TraversalCount;
+            // Compatible wall arrivals can stop on the sill inside the wall thickness. Walk into the room first.
+            yield return DriveTo(frame.Center - frame.Normal * 1.8f);
+            yield return WaitUntil(() => Motor.IsGrounded, 4f);
+            Assert.AreEqual(before, Traversal.TraversalCount, socket + ": walking inward must not traverse again");
+            Assert.AreEqual(room, RoomName, socket + ": walking off the sill stays in the arrival room");
+            Assert.IsTrue(Motor.IsGrounded, socket + $": must land after leaving the sill, feet={Motor.FeetPosition}");
+        }
+
         protected IEnumerator HighPanelCannotDepart(string socket, float floorY)
         {
             DoorFrame frame = Graph.FrameOf(socket);
@@ -179,7 +207,8 @@ namespace NullSpace.Tests.PlayMode
                 AssertRestoredSpace();
                 foreach (var room in m_Layout.rooms)
                 foreach (var door in room.doors)
-                    Assert.AreEqual(door.discovered, G.Socket(door.socketId).IsDiscovered, door.socketId + " authored discovery on black frame");
+                    Assert.AreEqual(m_InitialDiscovery[door.socketId], G.Socket(door.socketId).IsDiscovered,
+                        door.socketId + " level-Start discovery snapshot on black frame");
             }
             puzzle.PuzzleReset += OnReset;
             int count = puzzle.ResetCount;
@@ -197,8 +226,8 @@ namespace NullSpace.Tests.PlayMode
                 string spawnRoom = Graph.PlayerRoom.RoomId;
                 foreach (var room in m_Layout.rooms)
                 foreach (var door in room.doors)
-                    Assert.AreEqual(door.discovered || room.roomId == spawnRoom, G.Socket(door.socketId).IsDiscovered,
-                        door.socketId + " only spawn-room discovery returns after Reset");
+                    Assert.AreEqual(m_InitialDiscovery[door.socketId] || room.roomId == spawnRoom, G.Socket(door.socketId).IsDiscovered,
+                        door.socketId + " Reset restores the Start snapshot, then rediscovers the spawn room");
                 Assert.AreEqual(FoldMode.Idle, Fold.Mode);
                 Assert.IsTrue(G.Sockets.All(s => !Graph.IsHeldClosed(s.SocketId)));
                 Assert.IsFalse(Traversal.IsTransitioning);
@@ -386,7 +415,9 @@ namespace NullSpace.Tests.PlayMode
             yield return MakeFold("Socket_H_f1", "Socket_P_f1");
             yield return CrossPanel("Socket_H_f1", "Room_P");
             Assert.IsTrue(Traversal.LastResult.Compatible);
-            Assert.AreEqual(0.01f, Motor.FeetPosition.y, 0.05f, "P high arrival falls to the actual floor");
+            yield return WalkOffSill("Socket_P_f1");
+            Assert.AreEqual(0.01f, Motor.FeetPosition.y, 0.05f,
+                $"P arrival lands on the floor after walking off the 1.6 m sill, feet={Motor.FeetPosition}");
             yield return HighPanelCannotDepart("Socket_P_f1", 0f);
             Assert.AreEqual("Room_P", RoomName);
             yield return SeeFrom(new Vector3(8.36f, 0f, -3.64f), "Socket_X_f1");
@@ -507,7 +538,9 @@ namespace NullSpace.Tests.PlayMode
             yield return CrossPanel("Socket_L_f1", "Room_S");
             yield return HighPanelCannotDepart("Socket_S_f1", 0f);
             yield return CrossPanel("Socket_S_01", "Room_L");
-            Assert.AreEqual(0.01f, Motor.FeetPosition.y, 0.05f);
+            yield return WalkOffSill("Socket_L_01");
+            Assert.AreEqual(0.01f, Motor.FeetPosition.y, 0.05f,
+                $"Fixed return lands on L's floor after walking off the 1.6 m sill, feet={Motor.FeetPosition}");
             Assert.AreEqual(-3.6f, Motor.FeetPosition.z, 0.15f, "fixed return misses the still-open floor hatch");
             Assert.AreEqual("Socket_L_01", G.PartnerOf("Socket_S_01"));
             yield return DriveTo(new Vector3(0f, 0f, -3.8f));
@@ -567,7 +600,9 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(origin, RoomName);
             yield return MakeFold(source, "Socket_K_f1");
             yield return CrossPanel(source, "Room_T");
-            Assert.AreEqual(5.01f, Motor.FeetPosition.y, 0.06f, "fatal landing is in T, not the lower key room K");
+            yield return WalkOffSill("Socket_K_f1");
+            Assert.AreEqual(5.01f, Motor.FeetPosition.y, 0.06f,
+                $"after walking off the 6.6 m sill, fatal landing is on T's 5 m floor above K, feet={Motor.FeetPosition}");
             Assert.AreEqual(1, Graph.PlayerRoom.Doors.Count);
             Assert.IsTrue(Graph.PlayerRoom.Doors.All(d => Graph.FrameOf(d.socketId).Class == DoorClass.HighWall), "T has no low door or floor hatch to depart");
             Assert.AreEqual(0, Graph.PlayerRoom.GetComponentsInChildren<WindowGlass>().Length, "no window to discover a new escape route");

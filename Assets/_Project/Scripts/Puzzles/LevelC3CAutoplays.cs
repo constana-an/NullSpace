@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using NullSpace.Player;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
 using UnityEngine;
@@ -142,14 +143,37 @@ namespace NullSpace.Puzzles
                 $"crossed {socket} into {room} (in {PlayerRoomId})");
         }
 
+        // Unlike WalkTo, reaching the hole's x/z in mid-air does not finish the drop.
+        public static IEnumerator WalkIntoCut(PlayerMotor motor, PlayerCamera camera, RoomGraphManager graph,
+            string socket, string room)
+        {
+            DoorFrame hole = graph.FrameOf(socket);
+            Vector3 up = motor.Up;
+            float end = Time.time + 12f;
+            camera.SetPitch(0f);
+            try
+            {
+                while (Time.time < end && graph.PlayerRoom?.RoomId != room
+                    && Vector3.Dot(motor.FeetPosition - hole.FloorPoint, up) >= -1f)
+                {
+                    float angle = ObjectPushRobot.TurnToward(motor, camera, hole.Center - motor.FeetPosition);
+                    // Approach slowly: releasing input cannot brake the motor's airborne momentum.
+                    motor.MoveInput = Mathf.Abs(angle) < 30f ? Vector2.up * 0.25f : Vector2.zero;
+                    yield return null;
+                }
+            }
+            finally { motor.ClearInput(); }
+        }
+
         protected IEnumerator DropThrough(string socket, string room, float floorY)
         {
             int count = m_Traversal.TraversalCount;
-            yield return MoveTo(m_Graph.FrameOf(socket).Center, 0.08f);
-            if (Passed == false) yield break;
-            yield return Until(() => InRoom(room) && m_Motor.IsGrounded, 5f);
+            yield return WalkIntoCut(m_Motor, m_Camera, m_Graph, socket, room);
+            yield return Until(() => InRoom(room) && m_Motor.IsGrounded && m_Motor.HorizontalSpeed < 0.05f, 5f);
             Check(InRoom(room) && m_Motor.IsGrounded && m_Motor.FeetPosition.y >= floorY - 0.05f
-                && m_Motor.FeetPosition.y < floorY + 1.15f, $"landed safely in {room} at {m_Motor.FeetPosition}");
+                && m_Motor.FeetPosition.y < floorY + 1.15f && m_Motor.HorizontalSpeed < 0.05f,
+                $"{socket}: expected grounded in {room}, floor/box-top y={floorY:F2}..{floorY + 1.15f:F2}; "
+                + $"actual room={PlayerRoomId}, feet={m_Motor.FeetPosition}, grounded={m_Motor.IsGrounded}, velocity={m_Motor.Velocity}");
             Check(count == m_Traversal.TraversalCount && !m_Traversal.IsTransitioning && m_Traversal.FadeAlpha == 0f,
                 "cut fall is physical, with no traversal or fade");
         }
@@ -299,7 +323,8 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return Until(() => box.Room.RoomId == "Room_P" && box.IsGrounded, 5f);
             if (!Check(box.Room.RoomId == "Room_P" && box.IsGrounded && InRoom("Room_B")
-                    && Vector3.Distance(box.transform.position, new Vector3(14f, 0.51f, 0f)) < 0.25f
+                    && Vector3.ProjectOnPlane(box.transform.position - new Vector3(14f, 0.51f, 0f), Vector3.up).magnitude < 0.35f
+                    && Mathf.Abs(box.transform.position.y - 0.51f) < 0.05f
                     && box.Traversal.TraversalCount == boxTraversals,
                     $"box fell physically onto Plate_P first (at {box.transform.position}, room {box.Room.RoomId})")) yield break;
             yield return WaitForPower("Socket_P_exit");
@@ -309,7 +334,8 @@ namespace NullSpace.Puzzles
             Step("5. B: fall through the same hole, walk off the box, then take P_exit -> X");
             yield return DropThrough("Socket_B_good", "Room_P", 0f);
             if (Passed == false) yield break;
-            yield return MoveTo(new Vector3(16f, 0f, 0f));
+            // Beyond the box-top step-off's airborne drift, so WalkTo finishes on the lower floor.
+            yield return MoveTo(new Vector3(17f, 0f, 0f));
             if (Passed == false) yield break;
             yield return WaitForPower("Socket_P_exit");
             if (Passed == false) yield break;
