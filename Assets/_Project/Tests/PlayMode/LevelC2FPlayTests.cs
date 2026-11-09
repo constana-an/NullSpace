@@ -22,6 +22,9 @@ namespace NullSpace.Tests.PlayMode
         protected static SocketGazeDiscovery Gaze => Object.FindAnyObjectByType<SocketGazeDiscovery>();
         protected static PlayerInputController Input => Motor.GetComponent<PlayerInputController>();
         protected static string RoomNear => Graph.FindRoomContaining(Motor.transform.position, 0.6f)?.RoomId;
+        static string PlayerState => $"position={Motor.transform.position:F3}, feet={Motor.FeetPosition:F3}, "
+            + $"PlayerRoom={RoomName}, TraversalCount={Traversal.TraversalCount}, IsTransitioning={Traversal.IsTransitioning}, "
+            + $"grounded={Motor.IsGrounded}, speed={Motor.HorizontalSpeed:F3}, fade={Traversal.FadeAlpha:F3}";
         protected bool IsF1 => SceneName == LevelC2F1Autoplay.Id;
         LevelLayout m_Layout;
         readonly Dictionary<string, bool> m_Discovery = new Dictionary<string, bool>();
@@ -56,7 +59,7 @@ namespace NullSpace.Tests.PlayMode
             Camera.SetPitch(0f);
             yield return ObjectPushRobot.WalkTo(Motor, Camera, feet, tolerance, Time.time + 12f);
             Assert.Less(Vector3.ProjectOnPlane(feet - Motor.FeetPosition, Motor.Up).magnitude, tolerance + 0.1f,
-                $"walk to {feet}, actual {Motor.FeetPosition}");
+                $"walk to {feet}; {PlayerState}");
         }
 
         protected IEnumerator Drive(Vector3 axis, float seconds, bool jump = false)
@@ -98,19 +101,29 @@ namespace NullSpace.Tests.PlayMode
             }
             finally { Motor.ClearInput(); }
             yield return WaitUntil(() => Traversal.TraversalCount == before + 1 && !Traversal.IsTransitioning, 5f);
-            Assert.AreEqual(before + 1, Traversal.TraversalCount, socket + " crossed exactly once");
-            Assert.AreEqual(room, RoomName);
+            Assert.AreEqual(before + 1, Traversal.TraversalCount, $"{socket} crossed exactly once into {room}; {PlayerState}");
+            Assert.IsFalse(Traversal.IsTransitioning, $"{socket} transition ended; {PlayerState}");
             DoorFrame exit = Graph.FrameOf(target);
-            if (exit.Category == DoorCategory.Wall && Vector3.Dot(Motor.FeetPosition - exit.FloorPoint, Motor.Up) > 0.3f)
-                yield return Walk(exit.Center - exit.Normal * 1.8f);
+            // Match the autoplay: leave the wall tunnel before asking RoomGraphManager for the current room.
+            // A longer straight walk from L_man would push the parcel under L_recv.
+            if (exit.Category == DoorCategory.Wall)
+                yield return Walk(exit.Center - exit.Normal * 0.8f);
             yield return WaitUntil(() => Motor.IsGrounded, 5f);
-            Assert.IsTrue(Motor.IsGrounded, "landed before walking away from the arrival");
+            Assert.IsTrue(Motor.IsGrounded, $"landed before walking away from {socket}; {PlayerState}");
             yield return Walk(safe);
-            yield return WaitUntil(() => Motor.IsGrounded && Motor.HorizontalSpeed < 0.05f, 4f);
-            Assert.IsTrue(Motor.IsGrounded);
+            float stable = 0f;
+            end = Time.time + 4f;
+            while (stable < 0.2f && Time.time < end)
+            {
+                yield return null;
+                stable = RoomName == room && Motor.IsGrounded && Motor.HorizontalSpeed < 0.05f && !Traversal.IsTransitioning
+                    ? stable + Time.deltaTime : 0f;
+            }
+            Assert.GreaterOrEqual(stable, 0.2f, $"{socket} arrival stable in {room} for 0.2 game seconds; {PlayerState}");
+            Assert.AreEqual(before + 1, Traversal.TraversalCount, $"{socket} did not cross again while settling; {PlayerState}");
             Assert.AreEqual(0.01f, Vector3.Dot(Motor.FeetPosition - Graph.RoomOf(target).FloorPoint, Motor.Up), 0.06f,
-                "safe spot uses actual posed floor, not the initial JSON origin");
-            Assert.AreEqual(room, RoomName);
+                $"safe spot uses actual posed floor, not the initial JSON origin; {PlayerState}");
+            Assert.AreEqual(room, RoomName, $"{socket} settled at the safe spot; {PlayerState}");
         }
 
         protected IEnumerator Turn(int direction, Vector3 safe)
@@ -345,7 +358,7 @@ namespace NullSpace.Tests.PlayMode
                 if (IsF1) go.AddComponent<LevelC2F1Autoplay>();
                 else go.AddComponent<LevelC2F2Autoplay>();
                 yield return WaitUntil(() => verdict.HasValue, 300f);
-                Assert.AreEqual(true, verdict, failure);
+                Assert.AreEqual(true, verdict, $"{failure}; {PlayerState}");
                 Assert.IsTrue(goalInside && complete && logged, "GoalZone, Completed event and PuzzleComplete log all required");
                 CollectionAssert.AreEqual(IsF1 ? new[] { 3, 1, 3 } : new[] { 2, 2, 8 }, counts);
                 if (IsF1)
@@ -732,8 +745,11 @@ namespace NullSpace.Tests.PlayMode
             yield return Land(Parcel, "Room_L", new Vector3(26f, 0.505f, 10.2f));
             Assert.IsTrue(Parcel.Traversal.IsArmed("Socket_L_recv"));
             yield return Power("Plate_L", false);
+            Vector3 parked = Parcel.transform.position;
             yield return Cross("Socket_S_man", "Room_V", new Vector3(13.5f, 0f, 10.5f));
             yield return Cross("Socket_V_L", "Room_L", SafeL);
+            Assert.LessOrEqual(Vector3.Distance(parked, Parcel.transform.position), 0.06f,
+                "MAN arrival leaves the parcel's landing unchanged, actual " + Parcel.transform.position);
             Assert.Less(Motor.FeetPosition.z, 9.5f, "MAN arrival leaves the northward ceiling drop clear");
         }
 

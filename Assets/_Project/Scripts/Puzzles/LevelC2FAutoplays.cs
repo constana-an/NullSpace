@@ -10,13 +10,16 @@ namespace NullSpace.Puzzles
     public abstract class C2FAutoplay : AutoplayRunner
     {
         protected MovableBody Box(string id) => MovableBody.All.SingleOrDefault(b => b.Id == id);
+        protected string PlayerState => $"position={m_Motor.transform.position:F3}, feet={m_Motor.FeetPosition:F3}, "
+            + $"PlayerRoom={PlayerRoomId}, TraversalCount={m_Traversal.TraversalCount}, IsTransitioning={m_Traversal.IsTransitioning}, "
+            + $"grounded={m_Motor.IsGrounded}, speed={m_Motor.HorizontalSpeed:F3}, fade={m_Traversal.FadeAlpha:F3}";
 
         protected IEnumerator Go(Vector3 feet, float tolerance = 0.06f)
         {
             m_Camera.SetPitch(0f);
             yield return WalkTo(feet, tolerance, 12f);
             Check(Vector3.ProjectOnPlane(feet - m_Motor.FeetPosition, m_Motor.Up).magnitude < tolerance + 0.1f,
-                $"reached {feet}, actual {m_Motor.FeetPosition}");
+                $"reached {feet}; {PlayerState}");
         }
 
         protected IEnumerator Cross(string source, string room, Vector3 safeFeet)
@@ -42,18 +45,32 @@ namespace NullSpace.Puzzles
             }
             m_Motor.ClearInput();
             yield return Until(() => m_Traversal.TraversalCount == before + 1 && !m_Traversal.IsTransitioning, 5f);
-            if (!Check(m_Traversal.TraversalCount == before + 1 && InRoom(room), $"{source} crossed once into {room}")) yield break;
+            if (!Check(m_Traversal.TraversalCount == before + 1 && !m_Traversal.IsTransitioning,
+                    $"{source} crossed exactly once, expected count={before + 1}, room={room}; {PlayerState}")) yield break;
             DoorFrame exit = m_Graph.FrameOf(target);
-            // A high-wall arrival can land on the sill. Walk inward before waiting for the room's floor.
-            if (exit.Category == DoorCategory.Wall && Vector3.Dot(m_Motor.FeetPosition - exit.FloorPoint, m_Motor.Up) > 0.3f)
-                yield return Go(exit.Center - exit.Normal * 1.8f);
+            // Compatible wall exits keep the rigid pose in the wall tunnel; PlayerRoom can still be null.
+            // Walk inward at low sills too, before checking room membership or waiting to leave a high sill.
+            // Stop short of L_recv's parcel (L_man faces it), then take the safe waypoint around it.
+            if (exit.Category == DoorCategory.Wall)
+            {
+                yield return Go(exit.Center - exit.Normal * 0.8f);
+                if (Passed == false) yield break;
+            }
             yield return Until(() => m_Motor.IsGrounded, 5f);
+            if (!Check(m_Motor.IsGrounded, $"landed after {source}; {PlayerState}")) yield break;
             yield return Go(safeFeet);
             if (Passed == false) yield break;
-            yield return Until(() => m_Motor.IsGrounded && m_Motor.HorizontalSpeed < 0.05f, 4f);
+            float stable = 0f;
+            end = Time.time + 4f;
+            while (stable < 0.2f && Time.time < end)
+            {
+                yield return null;
+                stable = InRoom(room) && m_Motor.IsGrounded && m_Motor.HorizontalSpeed < 0.05f && !m_Traversal.IsTransitioning
+                    ? stable + Time.deltaTime : 0f;
+            }
             float height = Vector3.Dot(m_Motor.FeetPosition - m_Graph.RoomOf(target).FloorPoint, m_Motor.Up);
-            Check(InRoom(room) && m_Motor.IsGrounded && Mathf.Abs(height - 0.01f) < 0.06f,
-                $"safe floor after {source}, feet={m_Motor.FeetPosition}, floor height={height}");
+            Check(stable >= 0.2f && m_Traversal.TraversalCount == before + 1 && Mathf.Abs(height - 0.01f) < 0.06f,
+                $"safe floor after {source}, expected room={room}, count={before + 1}, floor height={height}, stable={stable:F3}s; {PlayerState}");
         }
 
         protected IEnumerator PushTo(MovableBody box, Vector3 axis, Vector3 center)
@@ -230,10 +247,13 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return Send(parcel, "Socket_S_box", "Room_L", new Vector3(26f, 0.505f, 10.2f));
             if (Passed == false) yield break;
+            Vector3 parked = parcel.transform.position;
             yield return Cross("Socket_S_man", "Room_V", new Vector3(13.5f, 0f, 10.5f));
             if (Passed == false) yield break;
             yield return Cross("Socket_V_L", "Room_L", new Vector3(25f, 0f, 9.25f));
             if (Passed == false) yield break;
+            if (!Check(Vector3.Distance(parked, parcel.transform.position) <= 0.06f,
+                    $"MAN arrival leaves parcel at {parked:F3}, actual={parcel.transform.position:F3}; {PlayerState}")) yield break;
 
             Step("4. L: discover X through the north window, connect E-W, align north 1.8 m and loop");
             yield return SeeExit(new Vector3(25.5f, 0f, 8.7f));
