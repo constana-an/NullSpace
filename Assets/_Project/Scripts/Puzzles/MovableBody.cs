@@ -335,6 +335,42 @@ namespace NullSpace.Puzzles
             Physics.SyncTransforms();
         }
 
+        /// <summary>Undo preserves the kinematic fall velocity and containing room; traversal holds are cleared.</summary>
+        public readonly struct Snapshot
+        {
+            internal readonly Vector3 Position, LastNudge;
+            internal readonly Quaternion Rotation;
+            internal readonly RoomShell Room;
+            internal readonly float FallSpeed, LandingSpeed;
+            internal readonly bool Grounded;
+            internal readonly int Nudges;
+            internal Snapshot(MovableBody body)
+            {
+                Position = body.transform.position; Rotation = body.transform.rotation; Room = body.Room;
+                FallSpeed = body.m_FallSpeed; Grounded = body.IsGrounded; LandingSpeed = body.LastLandingSpeed;
+                Nudges = body.NudgeCount; LastNudge = body.LastNudge;
+            }
+        }
+
+        public Snapshot TakeSnapshot() => new Snapshot(this);
+
+        public void RestoreSnapshot(Snapshot snapshot)
+        {
+            transform.SetPositionAndRotation(snapshot.Position, snapshot.Rotation);
+            Room = snapshot.Room;
+            m_FallSpeed = snapshot.FallSpeed;
+            IsGrounded = snapshot.Grounded;
+            LastLandingSpeed = snapshot.LandingSpeed;
+            NudgeCount = snapshot.Nudges;
+            LastNudge = snapshot.LastNudge;
+            InStasis = false;
+            if (IsBeingPushed) EndPush();
+            m_PhaseUntil = 0f;
+            m_NoCrossingFrame = Time.frameCount;
+            Visuals.SetPhased(false);
+            Traversal.Clear();
+        }
+
         /// <summary>
         /// Ch2 §2: called by <see cref="ObjectTraversal"/> when the box comes out of a door: placed in the target
         /// room's exit box, at rest (or still falling when the map kept gravity), shown phased for a moment.

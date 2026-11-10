@@ -72,6 +72,8 @@ namespace NullSpace.Puzzles
             {
                 puzzle.PuzzleReset += OnReset;
                 puzzle.Completed += OnCompleted;
+                puzzle.Undone += OnUndone;
+                puzzle.UndoRejected += OnUndoRejected;
             }
             if (graph != null) graph.Graph.CutsChanged += OnCut;
             ObjectTraversal.Traversed += OnObjectTraversed;
@@ -112,6 +114,8 @@ namespace NullSpace.Puzzles
             {
                 puzzle.PuzzleReset -= OnReset;
                 puzzle.Completed -= OnCompleted;
+                puzzle.Undone -= OnUndone;
+                puzzle.UndoRejected -= OnUndoRejected;
             }
         }
 
@@ -189,6 +193,9 @@ namespace NullSpace.Puzzles
         void OnReset() =>
             Write("reset", $"n={puzzle.ResetCount} attemptTime={F(m_ElapsedBeforeReset)} total={F(Time.time - m_SceneStart)}");
 
+        void OnUndone() => Write("undo", $"depth={puzzle.UndoDepth} kind={puzzle.LastUndoKind}");
+        void OnUndoRejected() => WriteLine($"{Prefix} undo rejected reason=empty");
+
         void OnCut(string a, string b) => Write("cut", $"a={a} b={b}");
 
         void OnBeam(IPowerSource sensor, bool active) => Write("beam", $"sensor={sensor.Id} lit={(active ? 1 : 0)}");
@@ -200,7 +207,12 @@ namespace NullSpace.Puzzles
 
         void Write(string evt, string fields)
         {
-            LastLine = $"{Prefix} {evt} level={m_Level} {fields}";
+            WriteLine($"{Prefix} {evt} level={m_Level} {fields}");
+        }
+
+        void WriteLine(string line)
+        {
+            LastLine = line;
             LineCount++;
             Debug.Log(LastLine);
         }

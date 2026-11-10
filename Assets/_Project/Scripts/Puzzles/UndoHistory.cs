@@ -1,0 +1,71 @@
+using System.Collections.Generic;
+using NullSpace.Player;
+using NullSpace.Rooms;
+using UnityEngine;
+
+namespace NullSpace.Puzzles
+{
+    /// <summary>Per-level restore points, newest first on pop. Only committed actions enter the history.</summary>
+    public sealed class UndoHistory
+    {
+        public const int Capacity = 32;
+        readonly List<RestorePoint> m_Points = new List<RestorePoint>();
+        public int Count => m_Points.Count;
+
+        public void Push(RestorePoint point)
+        {
+            if (m_Points.Count == Capacity) m_Points.RemoveAt(0);
+            m_Points.Add(point);
+        }
+
+        public bool TryPop(out RestorePoint point)
+        {
+            point = null;
+            if (m_Points.Count == 0) return false;
+            int last = m_Points.Count - 1;
+            point = m_Points[last];
+            m_Points.RemoveAt(last);
+            return true;
+        }
+
+        public void Clear() => m_Points.Clear();
+
+        public readonly struct ActionCounters
+        {
+            public readonly int Rotations, Connects, Folds, Cuts, Traversals;
+            public ActionCounters(int rotations, int connects, int folds, int cuts, int traversals)
+            {
+                Rotations = rotations; Connects = connects; Folds = folds; Cuts = cuts; Traversals = traversals;
+            }
+        }
+
+        public sealed class RestorePoint
+        {
+            public string Kind;
+            public RoomGraph.Snapshot Graph;
+            public readonly Dictionary<RoomShell, RoomShell.Snapshot> Rooms = new Dictionary<RoomShell, RoomShell.Snapshot>();
+            public readonly Dictionary<MovableBody, MovableBody.Snapshot> Bodies = new Dictionary<MovableBody, MovableBody.Snapshot>();
+            public Vector3 PlayerPosition, GravityDown;
+            public Quaternion PlayerRotation;
+            public float Pitch;
+            public ActionCounters Counters;
+
+            public static RestorePoint Capture(string kind, RoomGraphManager graph, PlayerMotor player,
+                PlayerCamera camera, ActionCounters counters)
+            {
+                var point = new RestorePoint
+                {
+                    Kind = kind, Graph = graph.Graph.TakeSnapshot(), Counters = counters,
+                    PlayerPosition = player.transform.position, PlayerRotation = player.transform.rotation,
+                    GravityDown = player.GetComponent<PlayerGravity>().Down,
+                    Pitch = camera != null ? camera.Pitch : 0f
+                };
+                foreach (RoomShell room in graph.Rooms)
+                    if (room != null) point.Rooms.Add(room, room.TakeSnapshot());
+                foreach (MovableBody body in MovableBody.All)
+                    if (body != null) point.Bodies.Add(body, body.TakeSnapshot());
+                return point;
+            }
+        }
+    }
+}

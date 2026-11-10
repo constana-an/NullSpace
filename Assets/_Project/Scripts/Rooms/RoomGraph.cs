@@ -159,6 +159,9 @@ namespace NullSpace.Rooms
         public event Action<FoldResult> FoldsChanged;
         public event Action<string, string> CutsChanged;
 
+        /// <summary>Validated action, immediately before mutation; rejected requests never raise this.</summary>
+        public event Action<string> ActionApplying;
+
         public IReadOnlyCollection<RoomNode> Rooms => m_Rooms.Values;
         public IReadOnlyCollection<DoorSocketInfo> Sockets => m_Sockets.Values;
 
@@ -225,6 +228,7 @@ namespace NullSpace.Rooms
             string partner = CutPartnerOf(socketId);
             if (socket.Kind != SocketKind.Cut || partner == null) return CutRejection.NotCutPanel;
             if (IsCut(socketId)) return CutRejection.AlreadyCut;
+            ActionApplying?.Invoke("cut");
             m_Cut.Add(socketId);
             m_Cut.Add(partner);
             m_Partner[socketId] = partner;
@@ -267,6 +271,7 @@ namespace NullSpace.Rooms
         {
             FoldRejection rejection = CheckFold(a, b, isOccupied);
             if (rejection != FoldRejection.None) return new FoldResult(rejection);
+            ActionApplying?.Invoke("fold");
             var removed = new List<DoorConnection>(PlanFold(a, b));
             var sealedSockets = new List<string>();
             foreach (DoorConnection edge in removed)
@@ -373,6 +378,8 @@ namespace NullSpace.Rooms
         {
             ConnectRejection rejection = CheckConnect(sourceId, targetId);
             if (rejection != ConnectRejection.None) return new ConnectResult(rejection);
+
+            ActionApplying?.Invoke("connect");
 
             // Work out the whole change first, then apply it in one go.
             var removed = new List<DoorConnection>();

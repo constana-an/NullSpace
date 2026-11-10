@@ -115,6 +115,30 @@ namespace NullSpace.Rooms
         /// <summary>Raised after a rotation commits (never on rejection or rollback).</summary>
         public event Action<RoomShell> Rotated;
 
+        /// <summary>Validated rotation, before either the shell or its passengers change state.</summary>
+        public event Action<RoomShell> RotationStarting;
+
+        public readonly struct Snapshot
+        {
+            internal readonly Vector3 Position;
+            internal readonly Quaternion Rotation;
+            internal readonly int Turns;
+            internal Snapshot(RoomShell room)
+            {
+                Position = room.transform.position; Rotation = room.transform.rotation; Turns = room.quarterTurns;
+            }
+        }
+
+        public Snapshot TakeSnapshot() => new Snapshot(this);
+
+        /// <summary>Undo uses the same exact-pose application as a committed rotation.</summary>
+        public void RestoreSnapshot(Snapshot snapshot)
+        {
+            if (ActiveTransaction != null && ActiveTransaction.IsOpen)
+                throw new InvalidOperationException("Cannot restore a shell during a rotation.");
+            ApplyPose(snapshot.Position, snapshot.Rotation, snapshot.Turns);
+        }
+
         /// <summary>
         /// Called by GreyboxRoomBuilder. Places the shell in its initial pose around <paramref name="cellCenterWorld"/>.
         /// Rooms are laid out unrotated in the level, so world axes are the cell axes.
@@ -251,5 +275,6 @@ namespace NullSpace.Rooms
         }
 
         internal void RaiseRotated() => Rotated?.Invoke(this);
+        internal void RaiseRotationStarting() => RotationStarting?.Invoke(this);
     }
 }

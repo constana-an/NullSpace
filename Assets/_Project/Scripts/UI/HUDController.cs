@@ -94,6 +94,11 @@ namespace NullSpace.UI
 
         void OnDisable()
         {
+            if (puzzle != null)
+            {
+                puzzle.Undone -= OnUndone;
+                puzzle.UndoRejected -= OnUndoRejected;
+            }
             ComfortSettings.RotationComfortChanged -= OnComfortChanged;
             UiText.LanguageChanged -= OnLanguageChanged;
             if (m_Cut != null) m_Cut.CutDone -= OnCut;
@@ -152,6 +157,11 @@ namespace NullSpace.UI
                 traversal.Traversed += OnTraversed;
             }
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
+            if (puzzle != null)
+            {
+                puzzle.Undone += OnUndone;
+                puzzle.UndoRejected += OnUndoRejected;
+            }
             if (discovery == null) discovery = FindAnyObjectByType<SocketGazeDiscovery>();
             if (discovery != null) discovery.Discovered += OnSpotted;
             if (input != null)
@@ -391,6 +401,9 @@ namespace NullSpace.UI
         }
 
         void OnConnectRejected(string key) => ShowToast(info: false, () => UiText.Get(key));
+
+        void OnUndone() => ShowToast(info: true, () => UiText.Get("hud.undo.done"));
+        void OnUndoRejected() => ShowToast(info: false, () => UiText.Get("hud.undo.none"));
 
         void OnConnected(ConnectResult result)
         {

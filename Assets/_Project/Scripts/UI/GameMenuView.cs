@@ -84,6 +84,7 @@ namespace NullSpace.UI
             m_ChapterStats = root.Q<Label>("chapter-complete-stats");
             m_ChapterContinue = root.Q<Button>("chapter-continue");
             Bind(root, "pause-resume", ChooseResume);
+            Bind(root, "pause-undo", ChooseUndo);
             Bind(root, "pause-reset", ChooseReset);
             Bind(root, "pause-quit", ChooseQuit);
             Bind(root, "complete-replay", ChoosePlayAgain);
@@ -106,6 +107,7 @@ namespace NullSpace.UI
         {
             SetText(root, "pause-title", UiText.Get("pause.title"));
             SetText(root, "pause-resume", UiText.Get("pause.resume"));
+            SetText(root, "pause-undo", UiText.Get("pause.undo"));
             SetText(root, "pause-reset", UiText.Get("pause.reset"));
             SetText(root, "pause-mainmenu", UiText.Get("pause.mainMenu"));
             SetText(root, "pause-quit", UiText.Get("menu.quit"));
@@ -232,6 +234,13 @@ namespace NullSpace.UI
 
         public void ChooseResume() => GamePause.Resume();
 
+        public void ChooseUndo()
+        {
+            if (puzzle == null || !puzzle.CanUndo) return;
+            GamePause.Resume();
+            puzzle.RequestUndo();
+        }
+
         public void ChooseReset()
         {
             GamePause.Resume();
@@ -253,11 +262,13 @@ namespace NullSpace.UI
         void Update()
         {
             m_Pause?.EnableInClassList(VisibleClass, PauseMenuVisible);
+            m_Pause?.Q<Button>("pause-undo")?.SetEnabled(puzzle != null && puzzle.CanUndo);
             m_Complete?.EnableInClassList(VisibleClass, CompleteScreenVisible);
             m_ChapterComplete?.EnableInClassList(VisibleClass, ChapterCompleteVisible);
 
             if (PauseMenuVisible && m_PauseKeys != null)
-                m_PauseKeys.text = UiText.Get("pause.keys", Key("Pause"), Key("ResetPuzzle"));
+                m_PauseKeys.text = UiText.Get("pause.keys", Key("Pause"), Key("ResetPuzzle"))
+                    + "    " + UiText.Get("pause.undoKey", Key("Undo"));
             if (CompleteScreenVisible)
             {
                 if (m_Stats != null) m_Stats.text = StatsText;

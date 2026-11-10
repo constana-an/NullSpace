@@ -120,7 +120,7 @@ namespace NullSpace.Player
         InputActionAsset m_Runtime;
         InputAction m_Move, m_Look, m_Jump, m_Interact, m_Confirm, m_Pause, m_CycleGravity, m_Respawn;
         InputAction m_RotateMode, m_RotateExecute, m_RotateCycle, m_Cancel, m_CycleComfort, m_Scan, m_ConnectMode, m_ResetPuzzle;
-        InputAction m_DebugOverlay, m_FoldMode, m_RotateAxis;
+        InputAction m_DebugOverlay, m_FoldMode, m_RotateAxis, m_Undo;
         float m_LastCycleTime = float.NegativeInfinity;
         float m_LastStrafe;
 
@@ -151,6 +151,7 @@ namespace NullSpace.Player
             m_ConnectMode = player.FindAction("ConnectMode", true);
             m_FoldMode = player.FindAction("FoldMode", true);
             m_ResetPuzzle = player.FindAction("ResetPuzzle", true);
+            m_Undo = player.FindAction("Undo", true);
 
             InputActionMap debug = m_Runtime.FindActionMap("Debug");
             m_CycleGravity = debug?.FindAction("CycleGravity");
@@ -247,6 +248,8 @@ namespace NullSpace.Player
         bool UpdateMeta(bool modeOpen)
         {
             bool resetPressed = m_ResetPuzzle.WasPressedThisFrame();
+            bool undoPressed = !modeOpen && m_Undo.WasPressedThisFrame();
+            if (m_Undo.WasPressedThisFrame()) TrackScheme(m_Undo);
             if (GamePause.IsPaused)
             {
                 if (m_Pause.WasPressedThisFrame()) GamePause.Back();
@@ -254,6 +257,11 @@ namespace NullSpace.Player
                 {
                     GamePause.Resume();
                     puzzle.RequestReset();
+                }
+                else if (undoPressed && puzzle != null)
+                {
+                    GamePause.Resume();
+                    puzzle.RequestUndo();
                 }
                 return true;
             }
@@ -268,6 +276,11 @@ namespace NullSpace.Player
             {
                 GamePause.Pause();
                 return true;
+            }
+            if (!resetPressed && undoPressed && puzzle != null)
+            {
+                puzzle.RequestUndo();
+                if (puzzle.ResetPending) return true;
             }
             return false;
         }

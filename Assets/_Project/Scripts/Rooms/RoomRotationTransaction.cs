@@ -209,6 +209,7 @@ namespace NullSpace.Rooms
             var transaction = new RoomRotationTransaction(room, axis, direction, rejection, blocker);
             if (transaction.State == RotationTransactionState.Validated)
             {
+                room.RaiseRotationStarting();
                 room.ActiveTransaction = transaction;
                 transaction.HoldPassengers();
             }
