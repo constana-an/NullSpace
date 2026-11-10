@@ -1,0 +1,144 @@
+{
+  "levels": [
+    {
+      "levelId": "Level_01_Entry",
+      "parMoves": 0,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_02_Rotation",
+      "parMoves": 1,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_03_Connection",
+      "parMoves": 2,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_04_Gravity",
+      "parMoves": 3,
+      "source": "autoplay"
+    },
+    {
+      "levelId": "Level_05_Recursion",
+      "parMoves": 2,
+      "source": "autoplay"
+    },
+    {
+      "levelId": "Level_06_Outside",
+      "parMoves": 4,
+      "source": "autoplay"
+    },
+    {
+      "levelId": "Level_C1_B1_BurnTheBridge",
+      "parMoves": 3,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C1_B2_TheRelay",
+      "parMoves": 3,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C2_A1_BoxOnly",
+      "parMoves": 1,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C2_A2_TwoSizes",
+      "parMoves": 1,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C2_B1_Dump",
+      "parMoves": 1,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C2_B2_TwoTurns",
+      "parMoves": 3,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C2_C1_Conveyor",
+      "parMoves": 0,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C2_C2_DoubleBack",
+      "parMoves": 2,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C2_F1_Tipping",
+      "parMoves": 4,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C2_F2_SortingOffice",
+      "parMoves": 4,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C2_T1_Parcel",
+      "parMoves": 0,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C2_T2_Chute",
+      "parMoves": 0,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C2_T3_Handoff",
+      "parMoves": 2,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C3_A1_Crosswise",
+      "parMoves": 3,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C3_A2_Gimbal",
+      "parMoves": 5,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C3_B1_LightRoute",
+      "parMoves": 2,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C3_B2_ShadowPlay",
+      "parMoves": 2,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C3_C1_MeasureTwice",
+      "parMoves": 3,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C3_C2_PaperWeight",
+      "parMoves": 2,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C3_T1_FirstCrease",
+      "parMoves": 2,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C3_T2_SelfFold",
+      "parMoves": 2,
+      "source": "autoplay"
+    },
+    {
+      "levelId": "Level_C3_T3_TwoTickets",
+      "parMoves": 3,
+      "source": "solver"
+    }
+  ]
+}

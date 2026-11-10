@@ -48,6 +48,8 @@ namespace NullSpace.Puzzles
 
         /// <summary>Completed and loading the next in-chapter level: no completion screen is shown.</summary>
         public bool Advancing { get; private set; }
+        /// <summary>This run improved either saved best (including the first recorded result).</summary>
+        public bool RecordImproved { get; private set; }
 
         // Chapter totals: one run across the levels of a chapter, reset when a chapter starts (Chapters_Design §4
         // shows them on the chapter-complete screen). Wing totals: one run across a wing's levels, reset when a
@@ -115,7 +117,12 @@ namespace NullSpace.Puzzles
             if (level == null || !level.InSequence) return;
             if (state == PuzzleState.Completing)
             {
-                GameProgress.Current.MarkCompleted(level.LevelId, puzzle.CompletionSeconds);
+                int moves = puzzle.Rotations + puzzle.Connects + puzzle.Folds + puzzle.Cuts;
+                GameProgress.LevelRecord previous = GameProgress.Current.Record(level.LevelId);
+                RecordImproved = previous == null || previous.bestSeconds <= 0f
+                    || puzzle.CompletionSeconds < previous.bestSeconds
+                    || previous.bestMoves < 0 || moves < previous.bestMoves;
+                GameProgress.Current.MarkCompleted(level.LevelId, puzzle.CompletionSeconds, moves);
                 s_ChapterSeconds += puzzle.CompletionSeconds;
                 s_ChapterRotations += puzzle.Rotations;
                 s_ChapterConnects += puzzle.Connects;
@@ -137,6 +144,7 @@ namespace NullSpace.Puzzles
             {
                 LevelFlow.LoadLevel(AdvanceTarget, fadeIn: true);
             }
+            else if (state == PuzzleState.Playing) RecordImproved = false;
         }
 
         // Chapters_V2_Design §5: finishing a wing's last level logs wing_complete with the whole run's time

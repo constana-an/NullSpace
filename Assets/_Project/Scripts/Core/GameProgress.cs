@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace NullSpace.Core
@@ -30,6 +31,8 @@ namespace NullSpace.Core
             public int completions;
             /// <summary>Best completion time in seconds (time since the level started or was last reset); 0 = none.</summary>
             public float bestSeconds;
+            /// <summary>Fewest rotations + connects + folds + cuts; -1 = no recorded move count.</summary>
+            public int bestMoves = -1;
         }
 
         [Serializable]
@@ -110,7 +113,13 @@ namespace NullSpace.Core
             {
                 if (File.Exists(path))
                 {
-                    var data = JsonUtility.FromJson<Data>(File.ReadAllText(path));
+                    // JsonUtility can zero missing nested scalar fields instead of running initializers.
+                    // Records are flat objects: make absence explicit before deserializing, preserving real zeroes.
+                    string json = Regex.Replace(File.ReadAllText(path), @"\{[^{}]*\}", record =>
+                        Regex.IsMatch(record.Value, @"""levelId""\s*:")
+                        && !Regex.IsMatch(record.Value, @"""bestMoves""\s*:")
+                            ? record.Value.Insert(1, "\"bestMoves\":-1,") : record.Value);
+                    var data = JsonUtility.FromJson<Data>(json);
                     if (data != null)
                     {
                         data.levels ??= new List<LevelRecord>();
@@ -326,12 +335,17 @@ namespace NullSpace.Core
 
         /// <summary>A sequence level was completed in <paramref name="seconds"/>: Continue moves on to the next one.</summary>
         public void MarkCompleted(string levelId, float seconds)
+            => MarkCompleted(levelId, seconds, -1);
+
+        /// <summary>Records independent minima for completion time and counted moves (-1 leaves moves unknown).</summary>
+        public void MarkCompleted(string levelId, float seconds, int moves)
         {
             if (!LevelSequence.Contains(levelId)) return;
             LevelRecord record = GetOrAdd(levelId);
             record.completed = true;
             record.completions++;
             if (record.bestSeconds <= 0f || seconds < record.bestSeconds) record.bestSeconds = seconds;
+            if (moves >= 0 && (record.bestMoves < 0 || moves < record.bestMoves)) record.bestMoves = moves;
             // Structured chapters follow the v2 "next" (teaching end and wing end hand over to the wing select
             // screen, so Continue stays on the finished level until a wing is picked); unstructured chapters keep
             // the v1 global-sequence successor.

@@ -397,3 +397,32 @@ Tests cover the four sandboxes, pose and door tables, beam obstruction/hops,
 wrong-pose power, box blocking/carrying, FOLD order, irreversible cuts, OR power,
 forbids, death frontiers, exact counts versus listing limits, caps, CLI exits,
 legacy entrypoints, and the supported old-level shortest lengths.
+
+## Moves/par export
+
+```sh
+python3 Tools/LevelSolver/export_pars.py
+python3 Tools/LevelSolver/export_pars.py --check
+```
+
+These commands use the interpreter with numpy described above. The exporter
+includes every `Chapters.json` level plus every authored `Level_C2_*` and
+`Level_C3_*` JSON. It writes `Assets/_Project/Resources/LevelPars.json` only
+after every level succeeds. `--check` returns 1 for a missing/stale file and
+never rewrites it; model/input errors return 2.
+
+Par uses 0–1 BFS over `solve.Level` and its sidecars. Only `rotate`, `connect`,
+`fold`, and `cut` cost one; walking, pushing, and traversals cost zero, matching
+`PuzzleDirector`'s counters. This minimizes moves across all model routes,
+rather than counting verbs along a shortest abstract-step route. A search cap
+or an unexpected unsolvable level fails the export, rather than inventing par.
+
+Explicit autoplay fallbacks cover Level 04 (pose-dependent tray capture),
+Level 05 (ballistic ledge and reconnect), Level 06 (exterior), and C3 T2
+(self-fold to an elevated ledge). The room model cannot establish their gameplay
+minimum. Their values count successful verb commits in the handwritten main
+autoplay routes, with `source: autoplay`; walking, retries, and rejected actions
+do not count. The exporter prints solver vs autoplay counts and flags every
+solver result below its authored main route. See [PARS.md](PARS.md) for the
+shipped comparison and implementation/verification report. The underlying
+solver's abstraction boundaries above still apply.

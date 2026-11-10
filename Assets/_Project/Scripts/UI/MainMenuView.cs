@@ -40,6 +40,13 @@ namespace NullSpace.UI
         public bool ChaptersOpen { get; private set; }
         /// <summary>Text on the Continue button (for tests and screenshots).</summary>
         public string ContinueText => m_Continue != null ? m_Continue.text : "";
+        /// <summary>Rendered level-row copy, including saved bests, for tests.</summary>
+        public string RowText(string levelId)
+        {
+            Button row = m_LevelButtons.Find(button => button.name == "menu-level-" + levelId);
+            return row == null ? "" : string.Join("  ", row.Query<Label>().ToList().ConvertAll(label => label.text));
+        }
+        public string ChapterParText => m_LevelList?.Q<Label>("menu-par-progress")?.text ?? "";
 
         void OnEnable()
         {
@@ -178,7 +185,19 @@ namespace NullSpace.UI
             int done = 0;
             foreach (string levelId in chapter.Levels)
                 if (GameProgress.Current.IsCompleted(levelId)) done++;
-            return $"{UiText.Get(chapter.SubtitleKey)}    {UiText.Get("chapter.progress", done, chapter.Levels.Count)}";
+            return $"{UiText.Get(chapter.SubtitleKey)}    {UiText.Get("chapter.progress", done, chapter.Levels.Count)}\n{ParProgress(chapter)}";
+        }
+
+        static string ParProgress(ChapterInfo chapter)
+        {
+            int reached = 0;
+            foreach (string id in chapter.Levels)
+            {
+                GameProgress.LevelRecord record = GameProgress.Current.Record(id);
+                if (record?.completed == true && record.bestMoves >= 0
+                    && LevelPars.TryGetPar(id, out int par) && record.bestMoves <= par) reached++;
+            }
+            return UiText.Get("menu.parProgress", reached, chapter.Levels.Count);
         }
 
         void BuildLevelList(ChapterInfo chapter)
@@ -187,6 +206,7 @@ namespace NullSpace.UI
             if (m_LevelsTitle != null) m_LevelsTitle.text = UiText.Get(chapter.TitleKey);
             m_LevelList.Clear();
             m_LevelButtons.Clear();
+            AddGroupHeader(ParProgress(chapter), "menu-par-progress");
             if (chapter.HasStructure)
             {
                 // Chapters_V2_Design §4: TEACHING / WING B / FINALE groups with the v2 display numbers.
@@ -207,10 +227,10 @@ namespace NullSpace.UI
             if (m_LevelButtons.Count > 0) m_LevelButtons[0].Focus();
         }
 
-        void AddGroupHeader(string text)
+        void AddGroupHeader(string text, string name = "menu-level-group")
         {
             var header = new Label(text);
-            header.name = "menu-level-group";
+            header.name = name;
             header.AddToClassList("menu-level-group");
             header.pickingMode = PickingMode.Ignore;
             m_LevelList.Add(header);
@@ -223,9 +243,35 @@ namespace NullSpace.UI
             var button = new Button(() => ChooseLevel(id))
             {
                 name = "menu-level-" + id,
-                text = unlocked ? LevelLabel(id) : $"{LevelLabel(id)}  -  {UiText.Get("menu.locked")}",
             };
             button.AddToClassList("menu-button");
+            button.AddToClassList("menu-level-row");
+            button.Add(new Label(unlocked ? LevelLabel(id) : $"{LevelLabel(id)}  -  {UiText.Get("menu.locked")}"));
+            GameProgress.LevelRecord record = GameProgress.Current.Record(id);
+            if (record?.completed == true)
+            {
+                var stats = new VisualElement();
+                stats.AddToClassList("menu-level-bests");
+                string none = UiText.Get("menu.noRecord");
+                string time = record.bestSeconds > 0f
+                    ? $"{(int)(record.bestSeconds / 60f)}:{(int)(record.bestSeconds % 60f):00}" : none;
+                bool hasPar = LevelPars.TryGetPar(id, out int par);
+                var label = new Label(UiText.Get("menu.bestTime", time) + "    "
+                    + UiText.Get("menu.bestMoves", record.bestMoves >= 0 ? record.bestMoves.ToString() : none,
+                        hasPar ? par.ToString() : none));
+                stats.Add(label);
+                bool reached = hasPar && record.bestMoves >= 0 && record.bestMoves <= par;
+                var marker = new VisualElement
+                {
+                    name = "menu-level-par-marker",
+                    tooltip = UiText.Get(reached ? "menu.parReached" : "menu.parNotReached"),
+                    pickingMode = PickingMode.Ignore,
+                };
+                marker.AddToClassList("menu-par-marker");
+                marker.EnableInClassList("menu-par-marker--reached", reached);
+                stats.Add(marker);
+                button.Add(stats);
+            }
             button.SetEnabled(unlocked);
             UiSounds.Attach(button);
             m_LevelList.Add(button);

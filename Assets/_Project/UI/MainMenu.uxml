@@ -16,9 +16,9 @@
             <ui:VisualElement name="menu-chapter-list" />
             <ui:Button name="menu-back" class="menu-button" text="BACK" />
         </ui:VisualElement>
-        <ui:VisualElement name="menu-levels" class="main-menu-panel main-menu-panel--hidden">
+        <ui:VisualElement name="menu-levels" class="main-menu-panel main-menu-panel--hidden menu-levels-panel">
             <ui:Label name="menu-levels-title" class="main-menu-subtitle" text="" />
-            <ui:VisualElement name="menu-level-list" />
+            <ui:ScrollView name="menu-level-list" class="menu-level-list" mode="Vertical" />
             <ui:Button name="menu-back-levels" class="menu-button" text="BACK" />
         </ui:VisualElement>
     </ui:VisualElement>

@@ -29,6 +29,7 @@ namespace NullSpace.UI
         VisualElement m_Pause, m_Complete, m_ChapterComplete;
         Label m_PauseKeys, m_CompleteKeys, m_Stats, m_CompleteTitle;
         Label m_ChapterTitle, m_ChapterSubtitle, m_ChapterStats;
+        Label m_NewBest;
         Button m_ChapterContinue;
         SettingsView m_Settings;
 
@@ -58,6 +59,9 @@ namespace NullSpace.UI
         public string CompleteTitle => m_CompleteTitle != null ? m_CompleteTitle.text : "";
         /// <summary>The chapter-complete screen's title (tests): "CHAPTER 1 COMPLETE".</summary>
         public string ChapterCompleteTitle => m_ChapterTitle != null ? m_ChapterTitle.text : "";
+        /// <summary>A completion record improved in time or moves; empty for ties and unsaved levels.</summary>
+        public string NewBestText => puzzle != null && flow != null && flow.RecordImproved
+            ? UiText.Get("complete.newBest") : "";
         /// <summary>The completion screen's stats line.</summary>
         public string StatsText
         {
@@ -65,7 +69,13 @@ namespace NullSpace.UI
             {
                 if (puzzle == null) return "";
                 float t = puzzle.CompletionSeconds;
-                return UiText.Get("complete.stats", (int)(t / 60f), (int)(t % 60f), puzzle.Rotations, puzzle.Connects);
+                string stats = UiText.Get("complete.stats", (int)(t / 60f), (int)(t % 60f), puzzle.Rotations, puzzle.Connects);
+                if (level != null && LevelPars.TryGetPar(level.LevelId, out int par))
+                    stats += "\n" + UiText.Get("complete.moves", puzzle.Rotations + puzzle.Connects + puzzle.Folds + puzzle.Cuts, par);
+                GameProgress.LevelRecord record = level != null ? GameProgress.Current.Record(level.LevelId) : null;
+                if (record != null && record.bestSeconds > 0f)
+                    stats += "\n" + UiText.Get("complete.bestTime", (int)(record.bestSeconds / 60f), (int)(record.bestSeconds % 60f));
+                return stats;
             }
         }
 
@@ -78,6 +88,18 @@ namespace NullSpace.UI
             m_PauseKeys = root.Q<Label>("pause-keys");
             m_CompleteKeys = root.Q<Label>("complete-keys");
             m_Stats = root.Q<Label>("complete-stats");
+            if (m_Stats != null)
+            {
+                m_Stats.AddToClassList("complete-level-stats");
+                m_NewBest = root.Q<Label>("complete-new-best");
+                if (m_NewBest == null)
+                {
+                    m_NewBest = new Label { name = "complete-new-best", pickingMode = PickingMode.Ignore };
+                    m_NewBest.AddToClassList("complete-new-best");
+                    m_Stats.parent.Insert(m_Stats.parent.IndexOf(m_Stats) + 1, m_NewBest);
+                }
+                m_NewBest.visible = false;
+            }
             m_CompleteTitle = root.Q<Label>("complete-title");
             m_ChapterTitle = root.Q<Label>("chapter-complete-title");
             m_ChapterSubtitle = root.Q<Label>("chapter-complete-subtitle");
@@ -272,6 +294,11 @@ namespace NullSpace.UI
             if (CompleteScreenVisible)
             {
                 if (m_Stats != null) m_Stats.text = StatsText;
+                if (m_NewBest != null)
+                {
+                    m_NewBest.text = NewBestText;
+                    m_NewBest.visible = m_NewBest.text.Length > 0;
+                }
                 if (m_CompleteKeys != null)
                     m_CompleteKeys.text = UiText.Get("complete.keys", Key("ResetPuzzle"), Key("Jump"));
             }
