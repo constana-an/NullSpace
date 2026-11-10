@@ -162,6 +162,10 @@ namespace NullSpace.EditorTools
 
             ctx.PlayerCamera.clearFlags = CameraClearFlags.SolidColor;
             ctx.PlayerCamera.backgroundColor = NullSpacePalette.Peach;
+            // Step 1: greybox levels get the same SMAA as the art styles (edges only; no volume, so no other post effect).
+            var cameraData = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(ctx.PlayerCamera);
+            cameraData.renderPostProcessing = true;
+            ArtLevelStyle.ConfigureAntialiasing(cameraData);
             if (ctx.RotationPreview != null) ctx.RotationPreview.LineMaterial = m_PreviewLine;
             ctx.Graph.MembraneSealed = m_Materials.Membrane;
             ctx.Graph.MembraneOpen = m_Materials.MembraneOpen;
