@@ -243,6 +243,13 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>
+        /// Step 1 menu backdrop: a dusk-mauve painted feature wall (Navy pulled 30 % towards Salmon) behind the menu column,
+        /// dark enough for Ivory text without a scrim; banded like every other Art surface.
+        /// </summary>
+        public Material FeatureWall() =>
+            Flat("Wall_Feature_Dusk", Color.Lerp(NullSpacePalette.Navy, NullSpacePalette.Salmon, 0.3f), m_Settings, highlight: 0.15f);
+
+        /// <summary>
         /// Step 1 main-menu backdrop (<see cref="ArtMenuBackdrop"/>): the per-room dressing of <see cref="Decorate"/> that
         /// needs no gameplay context (skylight, baseboards, architecture, plates, rotated frames), then sun, sky, camera
         /// and volume, and optionally the exterior vista. No lamps or window shafts: the menu must stay cheap.

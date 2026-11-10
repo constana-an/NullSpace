@@ -1040,6 +1040,14 @@ lead + 用户看 M2：“和 M1 几乎看不出区别；9 cm / 11 cm 的深度�
 - 文字可读性：`ThemeMenu.uss` 给菜单根节点加一张生成的椭圆 Navy 遮罩图（`Art/Textures/TEX_MenuScrim.png`，中心 60% 透明度），标题加 Navy 文字阴影。根节点原来的不透明 Navy 来自 `MainMenu.uxml` 里挂的 `LevelFlow.uss`——UXML 上挂的样式表无论选择器多具体都压过主题样式表，所以 16% 的 Navy 薄纱由 `Rendering/MenuBackdropVeil.cs`（在菜单相机上）以内联样式设置；没有背景的菜单仍是不透明 Navy。
 - 开发副标题（"VERTICAL SLICE - GREYBOX"）用 `#menu-subtitle { display: none; }` 隐藏，没有替换文案（等用户定）。字符串表那行没改：`UiStringsTests` 要求每行中英都非空。
 
+### 17.3b 菜单构图第二轮（menu2，lead 反馈：标题压在象牙色墙上读不清、按钮挡住立方体和发光门、椭圆遮罩像墙上的污渍）
+
+- 去掉椭圆遮罩（`TEX_MenuScrim.png` 删除）。改成"建筑上的暗面"：大厅东墙刷成暗色的黄昏紫灰装饰墙（`MAT_Art_Wall_Feature_Dusk`，Navy 向 Salmon 拉 30%，照常分档着色；`ArtLevelStyle.FeatureWall`），菜单列放在它上面。
+- 布局：标题 + 按钮列（以及章节列表 / 关卡列表）离开中心，左缘在宽度 63% 处、左对齐。`LevelFlow.uss` 挂在 `MainMenu.uxml` 上，压过主题样式表，所以由 `Rendering/MenuBackdropLayout.cs`（原 MenuBackdropVeil，在菜单相机上）用内联样式设置：根节点 align-items flex-start + padding-left 63% + 16% Navy 薄纱，标题文字左对齐。设置界面打开时把标题隐藏（设置面板是居中的遮罩层，标题会从旁边露出来）。没有背景的菜单仍是原来的居中不透明样式。没有改 LevelFlow.uss / MainMenu.uxml / MainMenuView。
+- 镜头：眼睛 (3.3, 1.7, −5.2)、偏航 −8°、推轨 (−0.2, 0.04, 0.6)；西墙大窗移到 offset 3，立方体沿新视线放到 (−13, 0.4, 13.1)。整个 48 s 路径上，左边三分之二里始终能看到窗外翻转的立方体和发光门 M-01，菜单列始终落在暗墙上。
+- 标题对比度（WCAG，象牙色 vs 标题框内非文字像素的 95 分位亮度，Play 模式 1920 × 1080，开局后 4 / 14 / 24 / 34 / 44 s 五帧）：7.8 / 6.5 / 5.5 / 6.5 / 7.3（背景中位亮度 0.024）。99 分位那一档恒为 0.438，是文字自身的抗锯齿边缘像素，不随帧变化。
+- 子界面（`Screenshots/step1/menu2/`）：章节列表、关卡列表（两行行项在编辑器存档没有成绩时只显示一行）、设置都在背景上截了图，都可读。翼选择界面不在主菜单里（它是关卡 HUD 里的 WingSelect），所以没有背景问题，本轮没截。
+
 ### 17.4 帧时间
 
 构建内 `FrameTimeProbe`（`-frametimes -novsync`，Release，Apple M3，2880 × 1864 原生全屏，每次 25 s，取第 5 s 起每秒平均的均值）。注意：测量时主工程和另一个 worktree 各有一个 Unity Editor 在运行并占用 GPU，同一配置重复测量的离散度约 ±1.5 ms，所以只信交替进行的多轮结果。"前" = 主工程里 dd4b6c6 的构建。

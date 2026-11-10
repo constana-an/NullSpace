@@ -11,7 +11,7 @@ namespace NullSpace.EditorTools
     /// A sunlit hall with the coffered glass roof (skylight stripes on the floor and the west wall), a glowing open
     /// doorway, and through a west window a free-standing rotatable cube (Signal Red door frame, safety band) that turns
     /// slowly about its horizontal axis, the game's ROTATE verb as a motif. <see cref="MenuCameraDrift"/> moves the
-    /// menu camera slowly through the hall and turns the cube; <see cref="MenuBackdropVeil"/> makes the menu's root panel
+    /// menu camera slowly through the hall and turns the cube; <see cref="MenuBackdropLayout"/> makes the menu's root panel
     /// translucent so the backdrop shows through.
     /// Rooms come from <see cref="Layout"/> (level JSON syntax, validated like a level) and are built by the same room
     /// builder and Art part renderer as the levels; then every collider and gameplay component is stripped, so the menu
@@ -24,6 +24,7 @@ namespace NullSpace.EditorTools
         public const string HallId = "Room_M";
         public const string CubeId = "Room_Q";
         public const string OpenSocket = "Socket_M_01";
+        public const string FeatureWallName = "Wall_East_00";
 
         /// <summary>The backdrop rooms, in level-JSON syntax (never a level: not in Data/Levels, no gameplay).</summary>
         public const string Layout = @"{
@@ -40,12 +41,12 @@ namespace NullSpace.EditorTools
         { ""socketId"": ""Socket_M_01"", ""wall"": ""North"", ""offset"": -1.0, ""kind"": ""Fixed"" }
       ],
       ""windows"": [
-        { ""wall"": ""West"", ""offset"": 1.0, ""elevation"": 0.6, ""width"": 5.0, ""height"": 2.8 }
+        { ""wall"": ""West"", ""offset"": 3.0, ""elevation"": 0.6, ""width"": 5.0, ""height"": 2.8 }
       ]
     },
     {
       ""roomId"": ""Room_Q"",
-      ""position"": { ""x"": -15.0, ""y"": 0.7, ""z"": 9.0 },
+      ""position"": { ""x"": -13.0, ""y"": 0.4, ""z"": 13.1 },
       ""size"": { ""x"": 4.0, ""y"": 4.0, ""z"": 4.0 },
       ""wallThickness"": 0.25,
       ""ceiling"": true,
@@ -61,9 +62,9 @@ namespace NullSpace.EditorTools
 }";
 
         /// <summary>Camera base pose and drift (see <see cref="MenuCameraDrift"/>).</summary>
-        public static readonly Vector3 EyePosition = new Vector3(2.7f, 1.7f, -4.9f);
-        public const float EyeYaw = -33f, EyePitch = 0.5f;
-        public static readonly Vector3 Dolly = new Vector3(-0.45f, 0.05f, 0.7f);
+        public static readonly Vector3 EyePosition = new Vector3(3.3f, 1.7f, -5.2f);
+        public const float EyeYaw = -8f, EyePitch = 1f;
+        public static readonly Vector3 Dolly = new Vector3(-0.2f, 0.04f, 0.6f);
 
         /// <summary>Builds the backdrop into the active scene and configures <paramref name="camera"/> for it.</summary>
         public static GameObject Build(Camera camera)
@@ -78,6 +79,10 @@ namespace NullSpace.EditorTools
                     connectedSockets: new[] { OpenSocket }).transform;
 
             style.DecorateBackdrop(level, id => rooms[id], camera, vista: false, root.transform);
+            // The menu column (MenuBackdropLayout) sits over the hall's east wall: paint it as a dark feature wall.
+            Material feature = style.FeatureWall();
+            var eastWall = rooms[HallId].Find($"{GreyboxRoomBuilder.GeometryName}/{FeatureWallName}").GetComponent<Renderer>();
+            eastWall.sharedMaterials = Enumerable.Repeat(feature, eastWall.sharedMaterials.Length).ToArray();
             Strip(root);
 
             camera.fieldOfView = 62f;
@@ -93,7 +98,7 @@ namespace NullSpace.EditorTools
             drift.turningPivot = cube.position + cube.LocalPivot;
             drift.turningAxis = Vector3.forward;
             drift.ApplyPose(0f);
-            camera.gameObject.AddComponent<MenuBackdropVeil>();
+            camera.gameObject.AddComponent<MenuBackdropLayout>();
             return root;
         }
 

@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace NullSpace.Tests.EditMode
 {
-    /// <summary>Step 1 main-menu backdrop (ArtMenuBackdrop + MenuCameraDrift + MenuBackdropVeil).</summary>
+    /// <summary>Step 1 main-menu backdrop (ArtMenuBackdrop + MenuCameraDrift + MenuBackdropLayout).</summary>
     public class MenuBackdropTests
     {
         GameObject m_Camera, m_Root;
@@ -53,7 +53,7 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual("SubpixelMorphologicalAntiAliasing", data.GetType().GetProperty("antialiasing").GetValue(data).ToString());
             Assert.AreEqual(true, data.GetType().GetProperty("renderPostProcessing").GetValue(data));
             Assert.IsNotNull(m_Camera.GetComponent<MenuCameraDrift>());
-            Assert.IsNotNull(m_Camera.GetComponent<MenuBackdropVeil>());
+            Assert.IsNotNull(m_Camera.GetComponent<MenuBackdropLayout>());
         }
 
         [Test]

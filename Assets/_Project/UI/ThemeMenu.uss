@@ -82,16 +82,10 @@
 }
 
 /* ---- step 1: main menu over the live 3D backdrop (ArtMenuBackdrop) ----
- * A soft elliptical Navy scrim (TEX_MenuScrim, generated, peak 60 % alpha at the centre) behind the title and the button
- * column keeps the text readable over the sunlit hall. The root's colour itself cannot be changed here: LevelFlow.uss is
- * attached in MainMenu.uxml and outranks theme sheets regardless of specificity, so MenuBackdropVeil (on the menu camera)
- * sets the light Navy veil inline. The development subtitle is hidden (no tagline until one is chosen); the title takes
- * its spacing. Layout rules here are the exception to "colour states only" above: they only exist for the backdrop. */
-.unity-ui-document__root .main-menu-root {
-    background-image: url("../Art/Textures/TEX_MenuScrim.png");
-    -unity-background-scale-mode: stretch-to-fill;
-}
-
+ * No scrim: the menu column sits off-centre over the hall's shadowed east wall (MenuBackdropLayout, on the menu camera,
+ * sets the column and a light Navy veil inline, because LevelFlow.uss is attached in MainMenu.uxml and outranks theme
+ * sheets). The title keeps a soft Navy shadow; the development subtitle is hidden (no tagline until one is chosen) and
+ * the title takes its spacing. Layout rules here are the exception to "colour states only" above. */
 .unity-ui-document__root .main-menu-root .main-menu-title {
     text-shadow: 0 2px 10px rgba(32, 36, 58, 0.85);
     margin-bottom: 46px;
