@@ -117,6 +117,12 @@ namespace NullSpace.EditorTools
                     EditorApplication.Exit(0);
                     return;
                 }
+                if (set == "step1")
+                {
+                    CaptureStep1(folder, args.Contains("-captureSequence"), args.Contains("-capturePerf"));
+                    EditorApplication.Exit(0);
+                    return;
+                }
                 if (set == "moods")
                 {
                     CaptureMoods(folder);
@@ -554,6 +560,170 @@ namespace NullSpace.EditorTools
             }
         }
 
+        /// <summary>Step-1 quick wins (AA, sun-patch edge, menu backdrop): fixed before / after poses in Art_v2 levels.</summary>
+        public static readonly Shot[] Step1Shots =
+        {
+            new Shot { Name = "L02_spawn", Level = "Level_02_Rotation", Eye = new Vector3(0f, 1.65f, -2.0f), Yaw = 0f, Pitch = 4f },
+            new Shot { Name = "L02_spawn_floor", Level = "Level_02_Rotation", Eye = new Vector3(-2.3f, 1.65f, -3.4f), Yaw = 22f, Pitch = -18f },
+            new Shot { Name = "L02_mid_rotation", Level = "Level_02_Rotation", Eye = new Vector3(-1.2f, 1.65f, 13.6f), Yaw = 15f, Pitch = 12f, RoomBAngle = 45f, Room = "Room_R" },
+            new Shot { Name = "L03_spawn", Level = "Level_03_Connection", Eye = new Vector3(0f, 1.65f, -1.5f), Yaw = 0f, Pitch = 2f },
+            new Shot { Name = "L01_corridor", Level = "Level_01_Entry", Eye = new Vector3(-2.5f, 1.65f, -8.0f), Yaw = 0f, Pitch = 2f },
+        };
+
+        /// <summary>
+        /// -captureSet step1: <see cref="Step1Shots"/> at 1920 × 1080; with -captureSequence a 24-frame slow strafe over the
+        /// Level_02 sun patches (shadow-edge crawl check); with -capturePerf an edit-mode render + GPU sync timing per shot
+        /// (see <see cref="TimeCamera"/>), logged as <c>[ArtCapture] perf</c>.
+        /// </summary>
+        public static void CaptureStep1(string folder, bool sequence, bool perf)
+        {
+            foreach (var group in Step1Shots.GroupBy(sh => ScenePathOf(sh.Level)))
+            {
+                EditorSceneManager.OpenScene(group.Key, OpenSceneMode.Single);
+                foreach (Shot shot in group)
+                {
+                    Render(shot, Path.Combine(folder, shot.Name + ".png"));
+                    if (perf) TimeShot(shot);
+                }
+            }
+            if (sequence)
+            {
+                EditorSceneManager.OpenScene(ScenePathOf("Level_02_Rotation"), OpenSceneMode.Single);
+                string seq = Path.Combine(folder, "seq");
+                Directory.CreateDirectory(seq);
+                for (int i = 0; i < 24; i++)
+                {
+                    float t = i / 23f;
+                    Render(new Shot { Level = "Level_02_Rotation", Eye = new Vector3(-2.3f + t * 0.35f, 1.65f, -3.4f + t * 0.12f),
+                        Yaw = 22f + t * 3f, Pitch = -18f }, Path.Combine(seq, $"shadow_{i:000}.png"), 1280, 720);
+                }
+            }
+            CaptureMenu(folder, perf);
+        }
+
+        /// <summary>The MainMenu backdrop as the menu camera sees it at a few times (no UI: UI Toolkit draws on top).</summary>
+        static void CaptureMenu(string folder, bool perf)
+        {
+            string path = LevelSceneGenerator.MainMenuScenePath;
+            if (!File.Exists(path)) return;
+            EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            Camera menu = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).FirstOrDefault();
+            if (menu == null) return;
+            var drift = menu.GetComponent<MenuCameraDrift>();
+            foreach (float t in new[] { 0f, 4f, 30f })
+            {
+                if (drift != null) drift.ApplyPose(t);
+                RenderCamera(menu, Path.Combine(folder, $"menu_backdrop_t{t:00}.png"), Width, Height);
+                if (drift == null) break;
+            }
+            if (perf) TimeCamera(menu, "menu");
+        }
+
+        static void TimeShot(Shot shot)
+        {
+            Camera player = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name == "PlayerCamera");
+            Vector3 p0 = player.transform.position;
+            Quaternion r0 = player.transform.rotation;
+            player.transform.SetPositionAndRotation(shot.Eye, Quaternion.Euler(-shot.Pitch, shot.Yaw, 0f));
+            try { TimeCamera(player, shot.Name); }
+            finally { player.transform.SetPositionAndRotation(p0, r0); }
+        }
+
+        /// <summary>
+        /// Render + GPU completion wall time, interleaved A/B with the camera's post AA on and off (other Editors may
+        /// share the GPU, so only same-session interleaved numbers are compared): 5 rounds × 40 frames per mode at
+        /// 1920 × 1080, and at 2880 × 1864 (M3 Air native) for the menu; logs the median of the per-round medians.
+        /// </summary>
+        static void TimeCamera(Camera source, string name)
+        {
+            var data = source.GetUniversalAdditionalCameraData();
+            AntialiasingMode aa = data.antialiasing;
+            var sizes = name == "menu" ? new[] { (Width, Height), (2880, 1864) } : new[] { (Width, Height) };
+            try
+            {
+                foreach (var (w, h) in sizes)
+                {
+                    var on = new List<double>();
+                    var off = new List<double>();
+                    for (int round = 0; round < 5; round++)
+                    {
+                        data.antialiasing = aa;
+                        on.Add(MedianFrameMs(source, w, h));
+                        data.antialiasing = AntialiasingMode.None;
+                        off.Add(MedianFrameMs(source, w, h));
+                    }
+                    double Median(List<double> l) { l.Sort(); return l[l.Count / 2]; }
+                    Debug.Log($"[ArtCapture] perf {name} {w}x{h} aa={aa} medianMs={Median(on):F2} | aa=None medianMs={Median(off):F2}");
+                }
+            }
+            finally { data.antialiasing = aa; }
+        }
+
+        static double MedianFrameMs(Camera source, int width, int height)
+        {
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+            RenderTexture previous = source.targetTexture;
+            bool enabled = source.enabled;
+            source.targetTexture = rt;
+            source.enabled = false;
+            try
+            {
+                for (int i = 0; i < 8; i++) RenderAndSync(source, rt);
+                const int frames = 40;
+                var samples = new List<double>(frames);
+                var watch = new System.Diagnostics.Stopwatch();
+                for (int i = 0; i < frames; i++)
+                {
+                    watch.Restart();
+                    RenderAndSync(source, rt);
+                    samples.Add(watch.Elapsed.TotalMilliseconds);
+                }
+                samples.Sort();
+                return samples[frames / 2];
+            }
+            finally
+            {
+                source.targetTexture = previous;
+                source.enabled = enabled;
+                rt.Release();
+                UnityEngine.Object.DestroyImmediate(rt);
+            }
+        }
+
+        static void RenderAndSync(Camera cam, RenderTexture rt)
+        {
+            cam.Render();
+            AsyncGPUReadback.Request(rt, 0, 0, 1, 0, 1, 0, 1).WaitForCompletion();
+        }
+
+        static void RenderCamera(Camera source, string path, int width, int height)
+        {
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+            RenderTexture previous = source.targetTexture;
+            bool enabled = source.enabled;
+            source.targetTexture = rt;
+            source.enabled = false;
+            try
+            {
+                source.Render();
+                source.Render();
+                RenderTexture.active = rt;
+                var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                tex.Apply();
+                RenderTexture.active = null;
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+            }
+            finally
+            {
+                source.targetTexture = previous;
+                source.enabled = enabled;
+                rt.Release();
+                UnityEngine.Object.DestroyImmediate(rt);
+            }
+        }
+
         /// <summary>Camera pan in A and a full 90° turn of B in 1/60 steps (2 s each) for the flicker review.</summary>
         static void Sequences(string folder)
         {
@@ -600,7 +770,10 @@ namespace NullSpace.EditorTools
                 }
                 var data = go.AddComponent<UniversalAdditionalCameraData>();
                 data.renderPostProcessing = true;
-                data.antialiasing = AntialiasingMode.None;
+                // Same post AA as the player camera (step 1: Art styles use SMAA), so captures show what the game shows.
+                var playerData = player.GetUniversalAdditionalCameraData();
+                data.antialiasing = playerData.antialiasing;
+                data.antialiasingQuality = playerData.antialiasingQuality;
                 go.transform.SetPositionAndRotation(pose.position, pose.rotation);
                 if (farClip > 0f) cam.farClipPlane = Mathf.Max(cam.farClipPlane, farClip);
                 var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };

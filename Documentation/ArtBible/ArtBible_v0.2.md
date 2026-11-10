@@ -1011,3 +1011,56 @@ lead + 用户看 M2：“和 M1 几乎看不出区别；9 cm / 11 cm 的深度�
 2. 墙上的深缝在这个沙盒里只开出 2 道（门、窗、门框带、托盘占掉了大部分墙），所以墙远看仍像带斜面的平板。需要更大的墙面或更少的开口才能体现。
 3. 门框带是矩形外轮廓（只靠深度变化和不对称宽度显得"斜"）；参考图的橙带外轮廓本身是斜的梯形。
 4. 整体色调偏冷偏蓝；参考图是暖白纸 + 冷影。冷影加深之后暖色只剩日斑。
+
+## 17. Step 1 quick wins（第 1 章 Art_v2，2026-11-10）
+
+三件事：抗锯齿、日斑阴影边、主菜单 3D 背景。图：`Screenshots/step1/`（主工程拷贝在 `Screenshots/step1_art/`），总表 `step1_art_before_after.jpg`，200% 裁切 `crop_*.png`。前后图来自 `ArtCapture -captureSet step1`（同一组固定机位，1920 × 1080）。
+
+### 17.1 抗锯齿：SMAA High（相机后处理）
+
+- 选择：**SMAA，质量 High**，设在 Art 风格的玩家相机（`ArtLevelStyle.ConfigureAntialiasing`，Decorate 里调用）和主菜单相机上。`PC_RPAsset` 不动（MSAA 仍关）。
+- 为什么不是 MSAA：描边是全屏逐像素的后处理（深度 + 法线二阶差分，`step` 二值），MSAA 只对几何边缘多采样，描边本身仍是锯齿；而且描边遮罩目标是单采样，开 MSAA 还要改遮罩与深度附件。SMAA 在描边合成之后做，几何边和 2 px Navy 描边一起平滑；没有历史帧，旋转房间和穿门淡入淡出不拖影（所以不用 TAA）。FXAA 会把大面平涂的边缘糊掉，不选。
+- 范围：只有 Art_v1 / Art_v2 关卡和主菜单。Greybox（目前第 2、3 章的关卡）与 Paper_v1（已认可的外观）不变：它们的相机不经过 Art 风格代码；Greybox 要开只需在 `GreyboxLevelStyle` 加同一行（`LevelPresentationBuilder.cs`，不在本线的修改范围）。
+- `ArtCapture` 的离屏相机现在复制玩家相机的 AA 设置，截图与游戏一致。
+
+### 17.2 日斑阴影边：去掉"鲑鱼色光晕"
+
+- 根因：`SHD_Stylized_Flat` 把 PCF 软阴影的衰减（0→1 的半影斜坡，7×7 tent）直接乘进光能量，再量化成三档（暗 / 中 / 亮）。半影里的能量必然穿过"中档"阈值，于是每块日斑外面都围一圈中档颜色（地面上是深鲑鱼色）；这一圈的宽度等于半影里能量落在两个阈值之间的那段，半影尾部正是阴影贴图纹素台阶最明显的地方，所以边缘呈锯齿 / 波浪。
+- 修复（只改着色器，不动阴影设置）：
+  1. 每盏灯的阴影先做 **crisp cut**：`smoothstep(0.42, 0.58, shadowAttenuation)`。0.5 等值线最接近真实阴影边，也最稳定；斜坡约为半影的 1/6（近处 1–2 px，远处亚像素，交给 SMAA）。
+  2. **按边缘分两次量化**：完全受光 / 完全在影的灯正常累加；阴影边正好穿过当前像素的灯只计入"高"能量，像素颜色 = `lerp(Band(低能量), Band(高能量), 覆盖率)`。边缘像素在两档颜色之间混合，不会再经过中间档，也就没有光晕。适用于太阳和所有附加灯（窗光聚光灯、旋转房间灯）。
+  3. 试过但没采用：用 `fwidth` 求斜坡宽度（2×2 像素块的导数让长直边出现小锯齿）；只在半影里多做 4 次 URP 软阴影查找来放宽滤波（纹素级的毛边变成更大的软鼓包，更难看）。
+- 稳定性：`seq/shadow_*.png`（24 帧慢速平移，1280 × 720）逐帧形状一致，没有爬行 / 闪烁（阴影级联本身是稳定拟合）。
+- 附带变化：Level 01 走廊右侧地面原来那几道由窗光聚光灯半影形成的鲑鱼色短划线消失了（它们本身就是同一种光晕）。
+
+### 17.3 主菜单 3D 背景
+
+- `Editor/ArtMenuBackdrop.cs`（`GenerateMainMenu` 只加一行调用）：用关卡 JSON 语法写的两间房（不在 `Data/Levels`，生成时同样经过 `LevelLayout` 校验），用关卡同一套房间生成器 + Art 零件渲染器建出来：8 × 4 × 12 m 的大厅（Art_v2 格栅玻璃天窗，地面和墙上是天窗格的日光条纹；北墙一扇已连接的发光门 M-01；西墙 5 m 宽大窗），窗外 13 m 处悬着一个 4 m 可旋转立方体（红框门、安全带），绕水平 Z 轴 3°/s 慢慢翻转——ROTATE 这个动词本身做主题。之后删掉所有碰撞体和 NullSpace 组件，菜单场景里只有渲染器、一盏带阴影的太阳和 Art 体积（描边、无色调映射）。没有房间灯和窗光聚光灯（为了便宜）。外景 vista 关闭（近处的楼块会把窗外的立方体挡住）。
+- `Rendering/MenuCameraDrift.cs`：相机位姿是时间的纯函数——48 s 一个来回的慢推轨（±0.45 m x、±0.7 m z），加上 23/29/31/37 s 周期互质的小幅位置 / 偏航（±2.5°）/ 俯仰（±0.8°）摆动，不会看出循环；用 unscaled time。设置里的"镜头晃动"（`GameSettings.ViewBobScale`）= 0 时相机静止（立方体仍转）。
+- 文字可读性：`ThemeMenu.uss` 给菜单根节点加一张生成的椭圆 Navy 遮罩图（`Art/Textures/TEX_MenuScrim.png`，中心 60% 透明度），标题加 Navy 文字阴影。根节点原来的不透明 Navy 来自 `MainMenu.uxml` 里挂的 `LevelFlow.uss`——UXML 上挂的样式表无论选择器多具体都压过主题样式表，所以 16% 的 Navy 薄纱由 `Rendering/MenuBackdropVeil.cs`（在菜单相机上）以内联样式设置；没有背景的菜单仍是不透明 Navy。
+- 开发副标题（"VERTICAL SLICE - GREYBOX"）用 `#menu-subtitle { display: none; }` 隐藏，没有替换文案（等用户定）。字符串表那行没改：`UiStringsTests` 要求每行中英都非空。
+
+### 17.4 帧时间
+
+构建内 `FrameTimeProbe`（`-frametimes -novsync`，Release，Apple M3，2880 × 1864 原生全屏，每次 25 s，取第 5 s 起每秒平均的均值）。注意：测量时主工程和另一个 worktree 各有一个 Unity Editor 在运行并占用 GPU，同一配置重复测量的离散度约 ±1.5 ms，所以只信交替进行的多轮结果。"前" = 主工程里 dd4b6c6 的构建。
+
+| 场景 | 前 | 后 |
+|---|---|---|
+| 主菜单，vSync 关 | 2.1 ms（纯 Navy 平面） | 13.1 ms（≈ 76 fps） |
+| 主菜单，vSync 开 | — | 60 / 60 帧每秒，最长帧 17.6 ms，无尖峰 |
+| Prototype_01 出生点，3 轮交替（前 / 后无 AA / 后 SMAA） | 14.8 / 15.6 / 15.0 | 14.9 / 16.1 / 15.6 ； 16.7 / 14.7 / 14.4 |
+
+结论：SMAA + 着色器改动的开销在测量噪声以内（< ~1 ms）；菜单在原生分辨率下比 16.7 ms 预算还有约 3.6 ms 余量。新增 `-aa none|fxaa|smaa-low|smaa-medium|smaa-high`（FrameTimeProbe）可在同一构建里切换 AA 做对比。Editor 里的离屏计时（`-capturePerf`）在多 Editor 共用 GPU 时噪声太大，只作参考。
+
+### 17.5 实话：还不够好的地方
+
+1. 阴影边：光晕没了，但长直边上仍能看到阴影贴图纹素级的细小毛边（近处约 1 cm）。根治要提高主光阴影分辨率（4096）或减少级联，这是全局设置，会让 Paper_v1 的软阴影变硬，本轮没动。
+2. 墙面浮雕 / 门框周边在远处或掠射角下的描边呈虚线状断续（深度二阶差分在浅浮雕上时有时无）。这是描边算法的问题，AA 解决不了；菜单画面右侧门框周围最明显。
+3. 菜单：天花格栅占了画面上部近一半，标题压在格栅上，靠遮罩和文字阴影保证可读，构图上偏"忙"；立方体外表面颜色偏浅，远看和天空对比不够强。菜单 13 ms 的成本主要是全屏的平涂着色 + 4 级联阴影 + 描边 + SMAA，M3 Air 长时间被动散热降频后余量会变小，没有做长时间测试。
+4. Greybox 关卡（第 2、3 章当前所有关卡）仍无抗锯齿。
+
+### 17.6 不变量与测试
+
+- 场景指纹（`LevelSceneFingerprint`，前后各 41 个场景）：所有场景的 `Collision/` 行逐字节不变；除 MainMenu（新背景，81 行）外所有场景的指纹完全不变（AA 和着色器改动不进指纹）。
+- `Tools/verify.sh smoke`：EditMode 3068/3068（含新的 `MenuBackdropTests` 3 项、`PresentationContractTests`），PlayMode 冒烟 104/104；载入主菜单的 PlayMode 类（LevelFlow / ChaptersV2 / Chapters / Settings / Language / AmbientMood）22/22。
+- Release 构建成功、0 错误；构建内主菜单与 Prototype_01 都跑过 `-frametimes`。

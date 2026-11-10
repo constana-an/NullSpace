@@ -116,6 +116,7 @@ namespace NullSpace.EditorTools
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = NullSpacePalette.Navy;
                 cameraGo.AddComponent<AudioListener>();
+                ArtMenuBackdrop.Build(camera); // step 1: live Art_v2 backdrop + camera drift (art-owned)
 
                 var menu = new GameObject("MainMenu");
                 var document = menu.AddComponent<UIDocument>();

@@ -146,6 +146,51 @@ namespace NullSpace.EditorTools
                 go.GetComponent<Renderer>().sharedMaterials = new[] { m_Mats.FrameNavy, m_Mats.Crate };
             }
 
+            BuildSunAndSky(ctx.PlayerCamera);
+            if (ctx.RotationPreview != null)
+                ctx.RotationPreview.LineMaterial = GetOrCreateMaterial("MAT_Preview_Line", GreyboxLevelStyle.PreviewLineShader);
+            ctx.Graph.MembraneSealed = m_Mats.Membrane;
+            ctx.Graph.MembraneOpen = m_Mats.MembraneOpen;
+            ctx.Graph.MembraneOffline = m_Mats.MembraneOffline;
+            // SYS-22: self-loop film (endless shaft). Same shader as greybox, Art palette variant.
+            ctx.Graph.MembraneRecursive = GreyboxLevelStyle.ConfigureRecursiveShaft(
+                GetOrCreateMaterial(MaterialPrefix + "Membrane_Recursive", GreyboxLevelStyle.RecursiveShaftShader), s.architecture);
+
+            if (s.vista)
+            {
+                GameObject vista = ArtVista.Build(ctx.Level, m_Mats, m_Mood?.VistaDensityOrDefault ?? 1f);
+                Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/Vista: {CountTriangles(vista.transform)} triangles");
+            }
+
+            // S10A SYS-32: the building, floating cubes and cloud slabs round an exterior cell (contract S10A §1).
+            if (ArtExteriorBuilding.HasExterior(ctx.Level))
+            {
+                Color ivory = NullSpacePalette.Ivory;
+                Material cloudTop = Flat("Cloud_Ivory", ivory, s, emission: 1f);
+                Material cloudShade = Flat("Cloud_Salmon", Color.Lerp(NullSpacePalette.Salmon, ivory, 0.45f), s, emission: 1f);
+                GameObject exterior = ArtExteriorBuilding.Build(ctx.Level, m_Mats, cloudTop, cloudShade);
+                if (exterior != null)
+                    Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{ArtExteriorBuilding.RootName}: {CountTriangles(exterior.transform)} triangles (both LODs)");
+            }
+
+            BuildVolume();
+        }
+
+        /// <summary>
+        /// Step 1 anti-aliasing for the Art styles: SMAA (High) as camera post AA. It smooths geometry edges and the
+        /// screen-space outline alike (the outline is a per-pixel full-screen pass, so MSAA would leave it jagged and
+        /// would need multisampled outline targets); no history, so no ghosting on room rotations or door fades.
+        /// </summary>
+        public static void ConfigureAntialiasing(UniversalAdditionalCameraData cameraData)
+        {
+            cameraData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            cameraData.antialiasingQuality = AntialiasingQuality.High;
+        }
+
+        /// <summary>The sun, sky, flat ambient and the camera's clear / post / AA setup (levels and the menu backdrop).</summary>
+        Light BuildSunAndSky(Camera camera)
+        {
+            LevelStyleSettings s = m_Settings;
             // Sun: Peach, from the south-east, low: long shafts through A's east window (C-6 / C-13).
             var sunGo = new GameObject(SunName);
             sunGo.transform.rotation = Quaternion.LookRotation(-TowardSun(s), Vector3.up);
@@ -177,40 +222,52 @@ namespace NullSpace.EditorTools
             RenderSettings.ambientLight = ShadowTarget(s);
             RenderSettings.fog = false;
 
-            ctx.PlayerCamera.clearFlags = CameraClearFlags.Skybox;
-            ctx.PlayerCamera.backgroundColor = NullSpacePalette.Peach;
-            ctx.PlayerCamera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
-            if (ctx.RotationPreview != null)
-                ctx.RotationPreview.LineMaterial = GetOrCreateMaterial("MAT_Preview_Line", GreyboxLevelStyle.PreviewLineShader);
-            ctx.Graph.MembraneSealed = m_Mats.Membrane;
-            ctx.Graph.MembraneOpen = m_Mats.MembraneOpen;
-            ctx.Graph.MembraneOffline = m_Mats.MembraneOffline;
-            // SYS-22: self-loop film (endless shaft). Same shader as greybox, Art palette variant.
-            ctx.Graph.MembraneRecursive = GreyboxLevelStyle.ConfigureRecursiveShaft(
-                GetOrCreateMaterial(MaterialPrefix + "Membrane_Recursive", GreyboxLevelStyle.RecursiveShaftShader), s.architecture);
+            camera.clearFlags = CameraClearFlags.Skybox;
+            camera.backgroundColor = NullSpacePalette.Peach;
+            var cameraData = camera.GetUniversalAdditionalCameraData();
+            cameraData.renderPostProcessing = true;
+            ConfigureAntialiasing(cameraData);
+            return sun;
+        }
 
-            if (s.vista)
-            {
-                GameObject vista = ArtVista.Build(ctx.Level, m_Mats, m_Mood?.VistaDensityOrDefault ?? 1f);
-                Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/Vista: {CountTriangles(vista.transform)} triangles");
-            }
-
-            // S10A SYS-32: the building, floating cubes and cloud slabs round an exterior cell (contract S10A §1).
-            if (ArtExteriorBuilding.HasExterior(ctx.Level))
-            {
-                Color ivory = NullSpacePalette.Ivory;
-                Material cloudTop = Flat("Cloud_Ivory", ivory, s, emission: 1f);
-                Material cloudShade = Flat("Cloud_Salmon", Color.Lerp(NullSpacePalette.Salmon, ivory, 0.45f), s, emission: 1f);
-                GameObject exterior = ArtExteriorBuilding.Build(ctx.Level, m_Mats, cloudTop, cloudShade);
-                if (exterior != null)
-                    Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{ArtExteriorBuilding.RootName}: {CountTriangles(exterior.transform)} triangles (both LODs)");
-            }
-
+        /// <summary>The global Art volume (tonemapping off, vignette, outline).</summary>
+        GameObject BuildVolume()
+        {
+            LevelStyleSettings s = m_Settings;
             var volumeGo = new GameObject(VolumeName);
             var volume = volumeGo.AddComponent<Volume>();
             volume.isGlobal = true;
             volume.priority = 10f;
             volume.sharedProfile = CreateVolumeProfile(s, m_Suffix);
+            return volumeGo;
+        }
+
+        /// <summary>
+        /// Step 1 main-menu backdrop (<see cref="ArtMenuBackdrop"/>): the per-room dressing of <see cref="Decorate"/> that
+        /// needs no gameplay context (skylight, baseboards, architecture, plates, rotated frames), then sun, sky, camera
+        /// and volume, and optionally the exterior vista. No lamps or window shafts: the menu must stay cheap.
+        /// </summary>
+        /// <param name="parent">Receives the sun, the vista and the volume (the menu scene's backdrop root).</param>
+        public void DecorateBackdrop(LevelLayout level, Func<string, Transform> roomRoot, Camera camera, bool vista, Transform parent)
+        {
+            s_Suffix = m_Suffix;
+            foreach (RoomLayout room in level.rooms)
+            {
+                Transform root = roomRoot(room.roomId);
+                Rect hole = default;
+                bool skylit = !room.IsRotatable && SkylightRect(room, null, out hole);
+                if (!room.IsRotatable)
+                {
+                    AddSkylight(root, room, null);
+                    AddBaseboards(root, room);
+                }
+                m_Architecture?.Build(root, room, level.signs, skylit ? hole : (Rect?)null);
+                AddRoomPlates(root, room);
+                ArtObjects.FixRotatedDoorFrames(root, room, m_Kit);
+            }
+            BuildSunAndSky(camera).transform.SetParent(parent, true);
+            if (vista && m_Settings.vista) ArtVista.Build(level, m_Mats, m_Mood?.VistaDensityOrDefault ?? 1f).transform.SetParent(parent, true);
+            BuildVolume().transform.SetParent(parent, true);
         }
 
         // ------------------------------------------------------------------------------------------ lights

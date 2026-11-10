@@ -165,11 +165,57 @@ Shader "NullSpace/SHD_Stylized_Flat"
                             lerp(lerp(n001, n101, f.x), lerp(n011, n111, f.x), f.y), f.z);
             }
 
+            // Unshadowed energy of one light (shadow handled by AccumulateLight).
             half LightEnergy(Light light, float3 normalWS)
             {
                 half ndl = saturate(dot(normalWS, light.direction));
                 half luma = dot(light.color, half3(0.2126h, 0.7152h, 0.0722h));
-                return ndl * light.distanceAttenuation * light.shadowAttenuation * luma;
+                return ndl * light.distanceAttenuation * luma;
+            }
+
+            // Step 1: crisp shadow edge. The filtered (PCF) attenuation is cut at 0.5, where its contour is closest to
+            // the true shadow boundary and steadiest under camera motion, with a narrow fixed ramp (about a sixth of the
+            // PCF penumbra: a 1–2 px edge up close, sub-pixel far away, where SMAA takes over). Before, the raw penumbra
+            // ramp went straight into the bands, so every sun patch got a wobbly mid-band rim wherever the ramp crossed
+            // the thresholds (the "salmon halo" around skylight stripes). A screen-derivative (fwidth) ramp was tried:
+            // its 2 × 2-quad granularity scalloped long edges; a wider penumbra-only filter only turned the shadow-map
+            // texel serration into larger soft bumps.
+            half CrispShadow(half attenuation)
+            {
+                return smoothstep(0.42h, 0.58h, attenuation);
+            }
+
+            // Edge-aware light sum: lights fully lit / fully shadowed at this pixel go into both energies; a light whose
+            // crisp shadow edge crosses the pixel goes only into the "hi" energy and its coverage into the blend weight,
+            // so an edge pixel blends the two band colours instead of stepping through an intermediate band.
+            struct LightSum
+            {
+                half lo;
+                half hi;
+                half edgeEnergy;
+                half edgeCovered;
+            };
+
+            void AccumulateLight(inout LightSum sum, half energy, half shadowAttenuation)
+            {
+                half c = CrispShadow(shadowAttenuation);
+                half on = step(0.999h, c);
+                half partial = (1.0h - on) * step(0.001h, c);
+                sum.lo += energy * on;
+                sum.hi += energy * (on + partial);
+                sum.edgeEnergy += energy * partial;
+                sum.edgeCovered += energy * partial * c;
+            }
+
+            half3 BandColor(half energy, half3 shade, half3 baseColor, half3 sunlit)
+            {
+                half s = _BandSoftness;
+                half toMid = smoothstep(_BandMid - s, _BandMid + s, energy);
+                half toHigh = smoothstep(_BandHigh - s, _BandHigh + s, energy);
+                half3 color = lerp(lerp(shade, baseColor, toMid), sunlit, toHigh);
+                // Warm light: lit planes lean towards Peach (the dusk key light of C-6 / C-13), shadows stay Navy-violet.
+                // Art_v2: shadows lean warm too (_WarmShade, 0 in Art_v1), so a shaded wall reads mauve, not slate (C-6).
+                return MixPerceptual(color, _WarmColor.rgb, lerp(lerp(_WarmShade, _WarmMid, toMid), _WarmHigh, toHigh));
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -192,10 +238,11 @@ Shader "NullSpace/SHD_Stylized_Flat"
 
                 float4 shadowCoord = TransformWorldToShadowCoord(positionWS);
                 Light mainLight = GetMainLight(shadowCoord);
-                half energy = ambient + LightEnergy(mainLight, n);
-                // Lamps and spots are capped (_LampCap) so only the core of a lamp pool reaches the light band; the
-                // sun is uncapped, so shafts through windows stay the brightest thing in a room.
-                half lamps = 0;
+                // The sun is uncapped, so shafts through windows stay the brightest thing in a room; lamps and spots are
+                // capped (_LampCap) so only the core of a lamp pool reaches the light band.
+                LightSum sun = (LightSum)0;
+                AccumulateLight(sun, LightEnergy(mainLight, n), mainLight.shadowAttenuation);
+                LightSum lamps = (LightSum)0;
 
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;
@@ -207,28 +254,27 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 UNITY_LOOP for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
                 {
                     Light l = GetAdditionalLight(lightIndex, positionWS, shadowMask);
-                    lamps += LightEnergy(l, n);
+                    AccumulateLight(lamps, LightEnergy(l, n), l.shadowAttenuation);
                 }
                 #endif
                 uint pixelLightCount = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(pixelLightCount)
                     Light l = GetAdditionalLight(lightIndex, positionWS, shadowMask);
-                    lamps += LightEnergy(l, n);
+                    AccumulateLight(lamps, LightEnergy(l, n), l.shadowAttenuation);
                 LIGHT_LOOP_END
                 #endif
-                energy += min(lamps, _LampCap);
+
+                half energyLo = ambient + sun.lo + min(lamps.lo, _LampCap);
+                half energyHi = ambient + sun.hi + min(lamps.hi, _LampCap);
+                half edgeEnergy = sun.edgeEnergy + lamps.edgeEnergy;
+                half coverage = edgeEnergy > 1e-4h ? (sun.edgeCovered + lamps.edgeCovered) / edgeEnergy : 0.0h;
 
                 half3 baseColor = _BaseColor.rgb;
                 half3 shade = lerp(_ShadeColor.rgb, MixPerceptual(baseColor, _ShadeTarget.rgb, _ShadeAmount), _ShadeFromBase);
                 half3 sunlit = MixPerceptual(baseColor, _HighlightColor.rgb, _HighlightAmount);
-
-                half s = _BandSoftness;
-                half toMid = smoothstep(_BandMid - s, _BandMid + s, energy);
-                half toHigh = smoothstep(_BandHigh - s, _BandHigh + s, energy);
-                half3 color = lerp(lerp(shade, baseColor, toMid), sunlit, toHigh);
-                // Warm light: lit planes lean towards Peach (the dusk key light of C-6 / C-13), shadows stay Navy-violet.
-                // Art_v2: shadows lean warm too (_WarmShade, 0 in Art_v1), so a shaded wall reads mauve, not slate (C-6).
-                color = MixPerceptual(color, _WarmColor.rgb, lerp(lerp(_WarmShade, _WarmMid, toMid), _WarmHigh, toHigh));
+                half3 color = BandColor(energyLo, shade, baseColor, sunlit);
+                UNITY_BRANCH if (coverage > 0.0h)
+                    color = lerp(color, BandColor(energyHi, shade, baseColor, sunlit), coverage);
 
                 // Bevel facets (normals off the part's own axes, e.g. the 2 cm panel seams) read a step darker. Object
                 // space, so a room shell caught mid-rotation does not darken as a whole.

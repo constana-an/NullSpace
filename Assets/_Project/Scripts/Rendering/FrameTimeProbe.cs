@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NullSpace.Rooms;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace NullSpace.Rendering
 {
@@ -11,6 +12,8 @@ namespace NullSpace.Rendering
     /// <c>-frametimes</c> (or <c>-autoplay</c>). Samples are grouped by segment — the room the player camera is in, or
     /// "Rotating" while a room shell turns — and summarised on quit as average fps and 1 % low.
     /// <c>-novsync</c> turns vSync and the frame cap off so the numbers show headroom rather than the display rate.
+    /// <c>-aa none|fxaa|smaa-low|smaa-medium|smaa-high</c> (step 1) overrides the post AA of every camera in each loaded
+    /// scene, so AA cost can be measured inside one build.
     /// Read-only towards gameplay: it only looks at <see cref="RoomShell"/> poses and the camera.
     /// </summary>
     public sealed class FrameTimeProbe : MonoBehaviour
@@ -27,6 +30,7 @@ namespace NullSpace.Rendering
         int m_Second;
         float m_SecSum, m_SecMax;
         int m_SecFrames;
+        string m_AaOverride;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -46,6 +50,9 @@ namespace NullSpace.Rendering
         void Start()
         {
             m_Started = Time.realtimeSinceStartup;
+            string[] args = Environment.GetCommandLineArgs();
+            int aa = Array.IndexOf(args, "-aa");
+            if (aa >= 0 && aa + 1 < args.Length) m_AaOverride = args[aa + 1];
             Debug.Log($"[FrameTimes] start {Screen.width}x{Screen.height} vSync={QualitySettings.vSyncCount} " +
                       $"target={Application.targetFrameRate} gpu={SystemInfo.graphicsDeviceName}");
         }
@@ -58,6 +65,7 @@ namespace NullSpace.Rendering
             {
                 m_SceneHandle = scene;
                 m_Rooms = FindObjectsByType<RoomShell>(FindObjectsSortMode.None);
+                ApplyAaOverride();
             }
             float dt = Time.unscaledDeltaTime;
             m_All.Add(dt);
@@ -78,6 +86,23 @@ namespace NullSpace.Rendering
             m_SecFrames++;
             if (dt > 0.025f && m_Spikes++ < 20)
                 Debug.Log($"[FrameTimes] spike {dt * 1000f:F1}ms segment={segment} t={Time.realtimeSinceStartup - m_Started:F2}s frame={Time.frameCount}");
+        }
+
+        void ApplyAaOverride()
+        {
+            if (string.IsNullOrEmpty(m_AaOverride)) return;
+            AntialiasingMode mode = m_AaOverride == "none" ? AntialiasingMode.None
+                : m_AaOverride == "fxaa" ? AntialiasingMode.FastApproximateAntialiasing
+                : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            AntialiasingQuality quality = m_AaOverride == "smaa-low" ? AntialiasingQuality.Low
+                : m_AaOverride == "smaa-medium" ? AntialiasingQuality.Medium : AntialiasingQuality.High;
+            foreach (Camera cam in FindObjectsByType<Camera>(FindObjectsSortMode.None))
+            {
+                var data = cam.GetUniversalAdditionalCameraData();
+                data.antialiasing = mode;
+                data.antialiasingQuality = quality;
+            }
+            Debug.Log($"[FrameTimes] aa override {m_AaOverride} -> {mode}/{quality}");
         }
 
         string Segment()
