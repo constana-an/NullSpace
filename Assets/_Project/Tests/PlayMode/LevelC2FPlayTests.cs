@@ -140,10 +140,10 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.3f);
         }
 
-        protected IEnumerator Link(string source, string target)
+        protected IEnumerator Link(string source, string target, Vector3? aim = null)
         {
             Assert.AreEqual(G.Socket(source).RoomId, RoomName);
-            yield return AimAt(Graph.FrameOf(source).Center);
+            yield return AimAt(aim ?? Graph.FrameOf(source).Center);
             Assert.IsTrue(Connect.Enter());
             yield return null;
             Assert.AreEqual(source, Connect.AimedSocket);
@@ -553,7 +553,9 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(1f);
             Assert.AreEqual("Room_R", Parcel.Room.RoomId);
             Assert.IsTrue(Parcel.IsGrounded);
-            yield return Link("Socket_R_box", "Socket_P_in");
+            // The parcel covers the sealed hatch's centre; aim at its exposed near corner.
+            DoorFrame hatch = Graph.FrameOf("Socket_R_box");
+            yield return Link("Socket_R_box", "Socket_P_in", hatch.Center + (hatch.Right - hatch.Up) * 0.85f);
             yield return Land(Parcel, "Room_P", new Vector3(24f, 0.505f, 12f));
             yield return Power("Plate_P");
             Assert.AreEqual(PassBlock.TypeBlocked, Graph.PlayerPassBlock("Socket_R_box"));
@@ -675,10 +677,14 @@ namespace NullSpace.Tests.PlayMode
             }
             finally { Motor.ClearInput(); }
             yield return Land(Parcel, "Room_P", new Vector3(24f, 0.505f, 12f), 0.65f);
-            yield return Power("Plate_P");
+            yield return Power("Plate_P", true, 2f);
             Vector3 offset = Parcel.transform.position - new Vector3(24f, 0.505f, 12f);
-            Assert.LessOrEqual(Mathf.Abs(offset.x) + 0.5f, 0.81f, "alternative must keep the whole box inside the 1.6 m inner");
-            Assert.LessOrEqual(Mathf.Abs(offset.z) + 0.5f, 0.81f,
+            float innerHalf = LevelLayout.FromJson(Graph.LevelJson.text).rooms.Single(r => r.roomId == "Room_P")
+                .fixtures.Single(f => f.id == "Tray_P").inner * 0.5f;
+            Assert.Greater(Mathf.Abs(offset.z), 0.3f, "exercise the continuous off-centre fall, without spot snapping");
+            Assert.AreEqual(0.505f, Parcel.transform.position.y, 0.01f, "box rests on the floor inside the tray, not its 0.02 m rim");
+            Assert.LessOrEqual(Mathf.Abs(offset.x) + Parcel.Size * 0.5f, innerHalf + 0.01f, "whole box inside the actual tray inner");
+            Assert.LessOrEqual(Mathf.Abs(offset.z) + Parcel.Size * 0.5f, innerHalf + 0.01f,
                 "turn-before-push is unverified if the box rests on the tray rim; actual " + Parcel.transform.position);
             yield return ResetInitial();
         }
@@ -942,12 +948,19 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return LoadRobot();
             yield return EnterL();
+            Vector3 beforeEarlyExit = Parcel.transform.position;
             yield return SeeX(new Vector3(25.5f, 0f, 8.7f));
             yield return Link("Socket_L_E", "Socket_X_in");
             yield return Power("Plate_L", false);
             Assert.IsTrue(Graph.IsMembraneSolid("Socket_L_E"));
-            yield return CannotCross("Socket_L_E");
+            // Approach and leave the east door around the parcel's north-west side.
             yield return Walk(SafeL);
+            yield return Walk(new Vector3(24.75f, 0f, 11.5f));
+            yield return CannotCross("Socket_L_E");
+            yield return Walk(new Vector3(24.75f, 0f, 12f));
+            yield return Walk(SafeL);
+            Assert.LessOrEqual(Vector3.Distance(beforeEarlyExit, Parcel.transform.position), 0.06f,
+                "offline exit attempt leaves the parcel ready for the full 1.8 m alignment, actual " + Parcel.transform.position);
             yield return LoopL();
             Assert.IsFalse(Parcel.Traversal.IsArmed("Socket_L_W"));
             Assert.IsTrue(Intro.Traversal.IsArmed("Socket_L_W"));

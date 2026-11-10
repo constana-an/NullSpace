@@ -245,7 +245,8 @@ namespace NullSpace.Tests.PlayMode
         {
             DoorFrame frame = Graph.FrameOf(socket), exit = Graph.FrameOf(G.PartnerOf(socket));
             yield return Go(new Vector3(frame.Center.x - 1.8f, frame.FloorPoint.y, Motor.FeetPosition.z));
-            yield return Go(frame.Center - Vector3.right * 1.8f);
+            // z=2 clears the box's north edge (1.4) by more than the capsule radius (0.35).
+            yield return Go(frame.Center + Vector3.forward * 0.5f - Vector3.right * 1.8f);
             // Half-speed entry keeps the capsule centre inside the hatch when it crosses the slab plane.
             int before = Traversal.TraversalCount;
             float end = RobotTime + 8f;
@@ -263,16 +264,19 @@ namespace NullSpace.Tests.PlayMode
                 Assert.AreEqual(before + 1, Traversal.TraversalCount);
                 Assert.AreEqual(room, RoomName, $"hatch arrival; feet={Motor.FeetPosition}");
                 end = RobotTime + 4f;
-                while (!Motor.IsGrounded && Motor.FeetPosition.x < exit.Center.x + 1.5f && RobotTime < end)
+                // Neither a box-top contact nor reaching X in mid-air finishes the floor approach.
+                while (RobotTime < end && (Motor.FeetPosition.x < exit.Center.x + 1.5f
+                    || !Motor.IsGrounded || Mathf.Abs(Motor.FeetPosition.y - exit.FloorPoint.y - 0.01f) >= 0.05f))
                 { FaceToward(Motor.FeetPosition + Vector3.right); Motor.MoveInput = Vector2.up; yield return null; }
             }
             finally { Motor.ClearInput(); }
             Assert.AreEqual(before + 1, Traversal.TraversalCount);
             Assert.AreEqual(room, RoomName);
-            yield return WaitUntil(() => Motor.IsGrounded, 4f);
+            yield return WaitUntil(() => Motor.IsGrounded && Motor.Velocity.magnitude < 0.05f, 4f);
             Assert.IsTrue(Motor.IsGrounded);
             Assert.AreEqual(exit.FloorPoint.y + 0.01f, Motor.FeetPosition.y, 0.05f,
                 "lateral arrival reaches FLOOR, without relying on a landing on the box");
+            Assert.Less(Motor.Velocity.magnitude, 0.05f, "stop on the floor before walking to the arrival anchor");
             yield return Go(new Vector3(exit.Center.x + 1.5f, exit.FloorPoint.y, exit.Center.z));
             Assert.AreEqual(exit.FloorPoint.y + 0.01f, Motor.FeetPosition.y, 0.05f);
             Assert.Less(Vector3.ProjectOnPlane(Motor.FeetPosition - new Vector3(exit.Center.x + 1.5f, exit.FloorPoint.y, exit.Center.z), Motor.Up).magnitude, 0.22f);
@@ -698,16 +702,30 @@ namespace NullSpace.Tests.PlayMode
                 if (target == "Socket_U_return") arrivalY = Motor.FeetPosition.y;
             }
             Traversal.Traversed += Arrive;
-            try { yield return Cross("Socket_L_return", "Room_U", jump: true, settle: leaveSill); }
+            try { yield return Cross("Socket_L_return", "Room_U", jump: true, settle: false); }
             finally { Traversal.Traversed -= Arrive; }
             Assert.GreaterOrEqual(arrivalY, 5.59f, "arrived above the 1.6 m upper sill");
             if (!leaveSill) Assert.GreaterOrEqual(Motor.FeetPosition.y, 5.59f, "Reset begins at the high arrival sill");
             if (leaveSill)
             {
-                yield return Go(new Vector3(0f, 4f, -2f));
-                yield return WaitUntil(() => Motor.IsGrounded, 4f);
+                // The initial box occupies x=[-0.5,0.5], z=[-2,-1]. Leave its side before stopping.
+                float end = RobotTime + 4f;
+                try
+                {
+                    while (RobotTime < end && (Motor.FeetPosition.x < 1.5f || !Motor.IsGrounded
+                        || Mathf.Abs(Motor.FeetPosition.y - 4.01f) >= 0.05f))
+                    {
+                        float angle = ObjectPushRobot.TurnToward(Motor, Camera, Vector3.right);
+                        Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
+                        yield return null;
+                    }
+                }
+                finally { Motor.ClearInput(); }
+                yield return WaitUntil(() => Motor.IsGrounded && Motor.Velocity.magnitude < 0.05f, 4f);
                 Assert.IsTrue(Motor.IsGrounded);
                 Assert.AreEqual(4.01f, Motor.FeetPosition.y, 0.05f, "actually left high sill and landed on U floor");
+                Assert.Less(Motor.Velocity.magnitude, 0.05f, "stopped beside the initial box");
+                yield return Go(new Vector3(1.5f, 4f, -2.6f));
             }
         }
 

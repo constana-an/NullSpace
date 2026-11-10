@@ -128,9 +128,9 @@ namespace NullSpace.Puzzles
         protected IEnumerator DropPlayer(string socket, string room)
         {
             DoorFrame frame = m_Graph.FrameOf(socket), exit = m_Graph.FrameOf(m_Graph.Graph.PartnerOf(socket));
-            // Enter west-to-east with momentum, so the ceiling arrival clears a box under the hatch.
+            // Enter west-to-east north of the landed box (box north edge z=1.4; capsule radius 0.35).
             yield return Go(new Vector3(frame.Center.x - 1.8f, m_Motor.FeetPosition.y, m_Motor.FeetPosition.z));
-            yield return Go(frame.Center - Vector3.right * 1.8f);
+            yield return Go(frame.Center + Vector3.forward * 0.5f - Vector3.right * 1.8f);
             if (Passed == false) yield break;
             // Half-speed entry keeps the capsule centre inside the hatch when it crosses the slab plane.
             int before = m_Traversal.TraversalCount;
@@ -149,13 +149,22 @@ namespace NullSpace.Puzzles
                 if (!Check(m_Traversal.TraversalCount == before + 1 && InRoom(room),
                         $"{socket} mapped into {room}; feet={m_Motor.FeetPosition}")) yield break;
                 end = Time.time + 4f;
-                while (!m_Motor.IsGrounded && m_Motor.FeetPosition.x < exit.Center.x + 1.5f && Time.time < end)
-                { TurnToward(Vector3.right); m_Motor.MoveInput = Vector2.up; yield return null; }
+                // Grounded can mean the box top; reaching X while airborne must not end the floor approach.
+                while (Time.time < end && (m_Motor.FeetPosition.x < exit.Center.x + 1.5f
+                    || !m_Motor.IsGrounded || Mathf.Abs(m_Motor.FeetPosition.y - exit.FloorPoint.y - 0.01f) >= 0.05f))
+                {
+                    float angle = TurnToward(Vector3.right);
+                    m_Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
+                    yield return null;
+                }
             }
             finally { m_Motor.ClearInput(); }
-            yield return Until(() => InRoom(room) && m_Motor.IsGrounded, 4f);
-            if (!Check(m_Traversal.TraversalCount == before + 1 && InRoom(room) && m_Motor.IsGrounded,
-                    socket + " player landed in " + room)) yield break;
+            // Stop on the floor before WalkTo: zero input preserves airborne momentum.
+            yield return Until(() => InRoom(room) && m_Motor.IsGrounded && m_Motor.Velocity.magnitude < 0.05f, 4f);
+            if (!Check(m_Traversal.TraversalCount == before + 1 && InRoom(room) && m_Motor.IsGrounded
+                    && Mathf.Abs(m_Motor.FeetPosition.y - exit.FloorPoint.y - 0.01f) < 0.05f
+                    && m_Motor.Velocity.magnitude < 0.05f,
+                    $"{socket} player stopped on {room} floor; feet={m_Motor.FeetPosition}")) yield break;
             yield return Go(new Vector3(exit.Center.x + 1.5f, exit.FloorPoint.y, exit.Center.z));
             Check(Mathf.Abs(m_Motor.FeetPosition.y - exit.FloorPoint.y - 0.01f) < 0.05f,
                 $"player landed on lower floor beside the box; feet={m_Motor.FeetPosition}");
