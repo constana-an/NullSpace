@@ -98,8 +98,8 @@ namespace NullSpace.Tests.PlayMode
                 Assert.AreEqual(i <= unlockedThrough, button.enabledSelf, id + " button");
                 // Names have no embedded numeric prefix: the menu adds chapter numbering exactly once.
                 string number = i == 5 ? "1-F" : $"1-{i + 1:00}";
-                StringAssert.StartsWith($"{number}  {LevelSequence.DisplayName(id)}", button.text);
-                if (i > unlockedThrough) StringAssert.Contains(UiText.Get("menu.locked"), button.text);
+                StringAssert.StartsWith($"{number}  {LevelSequence.DisplayName(id)}", button.Q<Label>().text);
+                if (i > unlockedThrough) StringAssert.Contains(UiText.Get("menu.locked"), button.Q<Label>().text);
             }
         }
 

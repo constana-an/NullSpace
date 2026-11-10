@@ -260,10 +260,10 @@ namespace NullSpace.Tests.PlayMode
             for (int i = 0; i < ids.Length; i++)
             {
                 Button button = list.Q<Button>("menu-level-" + ids[i]);
-                StringAssert.StartsWith(numbers[i] + "  " + LevelSequence.DisplayName(ids[i]), button.text);
+                StringAssert.StartsWith(numbers[i] + "  " + LevelSequence.DisplayName(ids[i]), button.Q<Label>().text);
                 Assert.AreEqual(i == 0, button.enabledSelf, ids[i]);
                 Assert.AreEqual(GameProgress.Current.IsLevelUnlocked(ids[i]), MainMenu.IsUnlocked(ids[i]));
-                if (i != 0) StringAssert.Contains("LOCKED", button.text);
+                if (i != 0) StringAssert.Contains("LOCKED", button.Q<Label>().text);
             }
             Assert.IsFalse(MainMenu.ChooseLevel(Finale));
             GameProgress.Current.MarkCompleted(Teaching, 1f);
