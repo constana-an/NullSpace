@@ -175,7 +175,9 @@ namespace NullSpace.Puzzles
                 Mathf.Clamp(local.z, min.z, max.z));
             // Inside: the point untouched (the round trip through a rotated shell is not exact; Issues #29).
             if (clamped.x == local.x && clamped.y == local.y && clamped.z == local.z) return center;
-            return shell.TransformPoint(clamped + room.LocalPivot);
+            // Clamped: move only by the correction, so the untouched axes keep their world value (a full round trip
+            // drifts a box resting on a boundary of a rotated room by ~1e-6 m per step, centimetres per minute).
+            return center + shell.TransformVector(clamped - local);
         }
 
         /// <summary>Flash + Reject + event for a door whose pass rule stopped the box (at most once per

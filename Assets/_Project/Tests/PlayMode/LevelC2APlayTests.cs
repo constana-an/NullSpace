@@ -691,8 +691,19 @@ namespace NullSpace.Tests.PlayMode
                 yield return Drive(new Vector3(shelf.x, 0f, supportStart.z + support.Size * 0.5f + 0.55f));
                 FaceToward(shelf);
                 Motor.RequestJump();
-                yield return ObjectPushRobot.WalkTo(Motor, Camera, shelf, 0.02f, Time.time + 4f);
-                yield return WaitUntil(() => Motor.IsGrounded, 3f);
+                yield return WaitUntil(() => !Motor.IsGrounded, 1f);
+                Assert.IsFalse(Motor.IsGrounded, "leave the floor before approaching the movable support");
+                // WalkTo eases its input for ground travel; use a full W press in air and let the top box stop us.
+                float landingEnd = RobotTime + 3f;
+                try
+                {
+                    while (!Motor.IsGrounded && RobotTime < landingEnd)
+                    {
+                        Motor.MoveInput = Vector2.up;
+                        yield return null;
+                    }
+                }
+                finally { Motor.ClearInput(); }
                 Assert.IsTrue(Motor.IsGrounded, "land on the support before pushing; airborne contact cannot push");
                 Assert.AreEqual(shelf.y, Motor.FeetPosition.y, 0.025f, "standing on the exposed north shelf");
             }
