@@ -28,6 +28,10 @@ namespace NullSpace.EditorTools
         public const string FlatShader = "NullSpace/SHD_Stylized_Flat";
         public const string SkyShader = "NullSpace/SHD_Sky";
         public const string MembraneOfflineShader = "NullSpace/SHD_MembraneOffline";
+        /// <summary>Step 1: connected film with the partner room's through-view (MembraneThroughView, PartnerDoor mode).</summary>
+        public const string MembraneViewShader = "NullSpace/SHD_MembraneView";
+        /// <summary>Step 1: through-view cubemap edge; fills the screen at a seamless crossing, so close to screen density.</summary>
+        public const int ThroughViewCubeSize = 1024;
         public const string MaterialPrefix = "MAT_Art_";
         public const string VolumeName = "ArtVolume";
         public const string SunName = "Sun";
@@ -152,6 +156,12 @@ namespace NullSpace.EditorTools
             ctx.Graph.MembraneSealed = m_Mats.Membrane;
             ctx.Graph.MembraneOpen = m_Mats.MembraneOpen;
             ctx.Graph.MembraneOffline = m_Mats.MembraneOffline;
+            // Step 1: open films show the partner room (cubemap captured at the partner door), so a seamless crossing
+            // reads as walking through a doorway rather than a cut.
+            var throughView = new GameObject(MembraneThroughView.ObjectName).AddComponent<MembraneThroughView>();
+            throughView.Graph = ctx.Graph;
+            throughView.Mode = MembraneThroughView.CaptureMode.PartnerDoor;
+            throughView.CubeSize = ThroughViewCubeSize;
             // SYS-22: self-loop film (endless shaft). Same shader as greybox, Art palette variant.
             ctx.Graph.MembraneRecursive = GreyboxLevelStyle.ConfigureRecursiveShaft(
                 GetOrCreateMaterial(MaterialPrefix + "Membrane_Recursive", GreyboxLevelStyle.RecursiveShaftShader), s.architecture);
@@ -618,7 +628,7 @@ namespace NullSpace.EditorTools
                 FrameRed = Flat("Frame_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount, warm: false),
                 FrameNavy = Flat("Frame_Navy", navy, s, highlight: 0.12f, warm: false),
                 Membrane = Flat("Membrane_Sealed", NullSpacePalette.Membrane, s),
-                MembraneOpen = Flat("Membrane_Open", Color.Lerp(NullSpacePalette.Peach, ivory, 0.4f), s, emission: 1f),
+                MembraneOpen = MembraneView(Color.Lerp(NullSpacePalette.Peach, ivory, 0.4f)),
                 MembraneOffline = GetOrCreateMaterial(MaterialPrefix + "Membrane_Offline", MembraneOfflineShader),
                 Band = Flat("Band_Ivory", ivory, s),
                 BandLine = Flat("BandLine_Navy", navy, s, highlight: 0.12f, warm: false),
@@ -668,6 +678,27 @@ namespace NullSpace.EditorTools
             }
             EditorUtility.SetDirty(m.Glass);
             return m;
+        }
+
+        /// <summary>
+        /// Step 1: the connected film (SHD_MembraneView). Without a through-view (cube not captured yet) it is the old
+        /// glowing open film in <paramref name="film"/>; with one, the partner room under a Peach tint and a glowing Peach
+        /// edge at a distance, clear within 1.6 m so a seamless crossing matches the room behind it.
+        /// </summary>
+        static Material MembraneView(Color film)
+        {
+            Material mat = GetOrCreateMaterial(MaterialPrefix + "Membrane_Open", MembraneViewShader);
+            mat.SetColor("_BaseColor", film);
+            mat.SetColor("_EdgeColor", Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.25f));
+            mat.SetFloat("_See", 0.72f);
+            mat.SetFloat("_Tint", 0.3f);
+            mat.SetFloat("_ClearNear", 1.6f);
+            mat.SetFloat("_ClearFar", 4.5f);
+            mat.SetFloat("_EdgeGlow", 1.6f);
+            mat.SetFloat("_EdgeWidth", 0.06f);
+            mat.SetFloat("_Sheen", 0.25f);
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         /// <summary>Palette ramp step: mixes in sRGB (display colours), like the shader.</summary>

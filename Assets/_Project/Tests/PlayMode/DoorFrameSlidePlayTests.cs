@@ -143,8 +143,10 @@ namespace NullSpace.Tests.PlayMode
                     Assert.AreEqual(partner, crossedTarget, Context());
                     Assert.IsFalse(traversal.IsTransitioning || motor.InStasis, Context());
                     Assert.AreEqual(0f, traversal.FadeAlpha, 0.001f, Context() + ": both fades finished within budget");
-                    // RoomGraph.Update runs before the traversal apply; let its room lookup observe the new pose.
-                    yield return null;
+                    // Step 1: a compatible crossing is applied in the frame it happens (no fade), with the body centre on
+                    // the target's wall centre plane, so the room lookup sees it once the centre clears the wall slab.
+                    float roomBy = RobotClock.Now + 0.5f;
+                    while (graph.PlayerRoom != graph.RoomOf(partner) && RobotClock.Now < roomBy) yield return null;
                     Assert.AreSame(graph.RoomOf(partner), graph.PlayerRoom, Context());
                     Assert.AreEqual(resets, puzzle.ResetCount, Context());
                     Assert.IsFalse(puzzle.ResetPending || puzzle.BlocksInput, Context());

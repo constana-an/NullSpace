@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
 using NullSpace.Spatial;
@@ -10,20 +11,27 @@ namespace NullSpace.Rooms
     public enum TraversalState
     {
         Idle,
-        /// <summary>GDD 7.10: fading out through a door; movement and spatial operations frozen.</summary>
+        /// <summary>GDD 7.10: an incompatible (re-orienting) crossing in progress; movement and spatial operations
+        /// frozen. Compatible crossings never enter it (step 1: they are applied in the frame they happen).</summary>
         Transitioning
     }
 
     /// <summary>
     /// Door traversal for the player (GDD 7.9 / v1.1 §2): watches the player cross the plane of a connected, armed
-    /// socket; then fades out (0.15 s, 0.08 s when gravity-compatible) with the player in Stasis, applies the
-    /// <see cref="DoorTraversalSolver"/> mapping on the black frame (gravity, pose, pitch, velocity together), and fades
-    /// back in. No portal rendering. The exit socket is disarmed until the player is 1 m away; a floor hatch exit
-    /// stays solid meanwhile. If the target's exit box is blocked, the crossing is refused and the player put back.
-    /// SYS-21: a gravity-compatible link between two sockets of the same room with the same world up (a self-loop, e.g.
-    /// a floor hatch linked to the ceiling hatch above it) is applied in the same frame with no Stasis, no fade and no
-    /// Transitioning state, so an endless fall through it is continuous. Such links trigger on the eye point instead of
-    /// the capsule centre, so the camera is inside the room on both sides of the jump.
+    /// socket and applies the <see cref="DoorTraversalSolver"/> mapping (gravity, pose, pitch, velocity together). No
+    /// portal rendering. The exit socket is disarmed until the player is 1 m away; a floor hatch exit stays solid
+    /// meanwhile. If the target's exit box is blocked, the crossing is refused and the player put back.
+    /// <para>Seamless (step 1, generalising SYS-21): a gravity-compatible crossing (the rigid door-to-door map already
+    /// keeps the player's up) is applied in the same frame, before the view layer and rendering: no Stasis, no
+    /// Transitioning state, no veil; velocity, heading, pitch and input carry straight through, and every mode (CONNECT
+    /// included) carries on. It triggers on the eye: for a wall door the eye and the capsule centre are at the same
+    /// depth, but through a hatch the eye trails the centre by ~0.75 m, and mapped from the centre it would sit above the
+    /// target ceiling for a few frames. Triggering on the eye keeps the camera inside a room on both sides of the jump
+    /// (it lands on the target's centre plane, moving away from it). The opening test still uses the capsule centre, so a
+    /// jump through a wall door is not refused because the eye is high in the opening.</para>
+    /// <para>Incompatible crossings (gravity / up change) keep a short Transitioning with the player in Stasis, hidden by
+    /// a veil in the open membrane's colour (<see cref="VeilAlpha"/>: 0.15 s in, swap at full cover, 0.15 s out) — it
+    /// reads as passing through the film rather than a black blink. <see cref="FadeAlpha"/> (the HUD's black) stays 0.</para>
     /// </summary>
     [DefaultExecutionOrder(50)] // after the motor has moved (0), before the view layer (100)
     public class DoorTraversalController : MonoBehaviour
@@ -37,23 +45,29 @@ namespace NullSpace.Rooms
         [SerializeField] PlayerGravity playerGravity;
         [SerializeField] RoomRotationController rotation;
         [SerializeField] SpatialFeedbackAudio feedbackAudio;
-        [Tooltip("v1.1 §2.4 step 4.")]
+        [Tooltip("v1.1 §2.4 step 4: veil in / out for an incompatible crossing.")]
         [SerializeField, Min(0.01f)] float fadeDuration = 0.15f;
-        [SerializeField, Min(0.01f)] float compatibleFadeDuration = 0.08f;
 
         public RoomGraphManager Graph { get => graph; set => graph = value; }
         public SpatialFeedbackAudio FeedbackAudio { get => feedbackAudio; set => feedbackAudio = value; }
 
         public TraversalState State { get; private set; }
         public bool IsTransitioning => State == TraversalState.Transitioning;
-        /// <summary>0 = clear, 1 = black. The HUD draws it.</summary>
+        /// <summary>0 = clear, 1 = black. The HUD draws it. Door crossings no longer go black (step 1): always 0, kept for
+        /// the HUD and existing readers.</summary>
         public float FadeAlpha { get; private set; }
+        /// <summary>Incompatible crossing cover in the open membrane's colour: 0 = clear, 1 = full (the swap frame).</summary>
+        public float VeilAlpha { get; private set; }
         public int TraversalCount { get; private set; }
         public TraversalResult LastResult { get; private set; }
-        /// <summary>SYS-21: the last traversal was a same-frame self-loop jump (no Transitioning, Stasis or fade).</summary>
+        /// <summary>The last traversal was applied in the same frame (gravity-compatible: no Transitioning, Stasis, fade
+        /// or veil). Includes SYS-21 self-loops.</summary>
         public bool LastTraversalSeamless { get; private set; }
-        /// <summary>SYS-21: number of seamless traversals (also counted in <see cref="TraversalCount"/>).</summary>
+        /// <summary>SYS-21: number of seamless self-loop jumps (both ends in one room; also counted in
+        /// <see cref="TraversalCount"/>). Kept to its original meaning: robots read it as "the endless fall looped".</summary>
         public int SeamlessCount { get; private set; }
+        /// <summary>Step 1: number of seamless (same-frame) traversals of any kind, self-loops included.</summary>
+        public int SeamlessPassCount { get; private set; }
         public DoorArming Arming { get; } = new DoorArming();
 
         /// <summary>(source socket, target socket, result) after the mapping is applied.</summary>
@@ -84,6 +98,7 @@ namespace NullSpace.Rooms
         readonly List<string> m_RefusedScratch = new List<string>();
         Vector3 m_Last;
         bool m_HasLast;
+        TraversalVeil m_Veil;
         float m_Elapsed, m_Duration;
         bool m_Applied;
         string m_Source, m_Target;
@@ -99,10 +114,16 @@ namespace NullSpace.Rooms
 
         void OnDisable()
         {
-            // Never leave the player frozen behind a black screen.
+            // Never leave the player frozen behind a veil.
             if (State == TraversalState.Transitioning && !m_Applied) Apply();
             State = TraversalState.Idle;
             FadeAlpha = 0f;
+            SetVeil(0f);
+        }
+
+        void OnDestroy()
+        {
+            if (m_Veil != null) m_Veil.Dispose();
         }
 
         /// <summary>
@@ -114,6 +135,7 @@ namespace NullSpace.Rooms
             if (State == TraversalState.Transitioning && !m_Applied) Apply();
             State = TraversalState.Idle;
             FadeAlpha = 0f;
+            SetVeil(0f);
             m_Duration = 0f;
             LastTraversalSeamless = false;
             Arming.Clear();
@@ -125,7 +147,7 @@ namespace NullSpace.Rooms
         {
             if (player == null || graph == null || graph.Graph == null) return;
 
-            if (m_Duration > 0f && (State == TraversalState.Transitioning || FadeAlpha > 0f))
+            if (m_Duration > 0f && (State == TraversalState.Transitioning || VeilAlpha > 0f))
             {
                 AdvanceFade();
                 if (State == TraversalState.Transitioning) return;
@@ -152,7 +174,7 @@ namespace NullSpace.Rooms
             {
                 if (room == null) continue;
                 bool byBody = room.Contains(previous, TriggerRoomMargin) || room.Contains(now, TriggerRoomMargin);
-                // SYS-21 links trigger on the eye, which can still be in the room after the body has left it.
+                // Seamless crossings trigger on the eye, which can still be in the room after the body has left it.
                 bool byEye = !byBody && (room.Contains(previous + eye, TriggerRoomMargin) || room.Contains(now + eye, TriggerRoomMargin));
                 if (!byBody && !byEye) continue;
                 if (TryTriggerRoom(room, previous, now, eye, radius, seamlessOnly: byEye)) return;
@@ -173,22 +195,24 @@ namespace NullSpace.Rooms
                 if (partner == null || !graph.IsTraversable(door.socketId) || !Arming.IsArmed(door.socketId)) continue;
                 // Ch2 §3: an ObjectOnly end is solid to the player (its film has a collider); never map through it.
                 if (graph.PlayerPassBlock(door.socketId) != PassBlock.None) continue;
+                RoomShell partnerRoom = graph.RoomOf(partner);
+                if (partnerRoom == null) continue;
                 DoorFrame frame = room.GetDoorFrame(door.socketId);
-                bool seamless = graph.IsSeamlessLink(door.socketId, partner);
+                bool seamless = DoorTraversalSolver.IsCompatible(frame, partnerRoom.GetDoorFrame(partner));
                 if (seamlessOnly && !seamless) continue;
-                // SYS-21: the jump is a pure rigid map inside one room, so any body point may trigger it. The eye is
-                // used: when the centre crosses a floor hatch the eye is still in the room, but mapped to the ceiling
-                // hatch it would be above the roof for a few frames. Triggering on the eye keeps the camera inside the
-                // room on both sides (it lands just under the target plane, moving away from it).
-                Vector3 a = seamless ? previous + eye : previous, b = seamless ? now + eye : now;
-                if (!DoorTraversalSolver.HasCrossed(frame, a, b, player.Velocity, radius)) continue;
-                Begin(door.socketId, partner, frame, previous, now, seamless);
+                // Seamless: the map is rigid for every body point, so the eye may trigger it (see the class remarks);
+                // the opening test stays on the capsule centre (offset −eye from the trigger point).
+                bool crossed = seamless
+                    ? DoorTraversalSolver.HasCrossed(frame, previous + eye, now + eye, player.Velocity, radius, -eye)
+                    : DoorTraversalSolver.HasCrossed(frame, previous, now, player.Velocity, radius);
+                if (!crossed) continue;
+                Begin(door.socketId, partner, frame, previous, now);
                 return true;
             }
             return false;
         }
 
-        void Begin(string sourceId, string targetId, DoorFrame source, Vector3 previous, Vector3 now, bool seamless)
+        void Begin(string sourceId, string targetId, DoorFrame source, Vector3 previous, Vector3 now)
         {
             RoomShell targetRoom = graph.RoomOf(targetId);
             DoorFrame target = targetRoom.GetDoorFrame(targetId);
@@ -218,14 +242,19 @@ namespace NullSpace.Rooms
             m_Source = sourceId;
             m_Target = targetId;
             m_Pending = result;
-            if (seamless && result.Compatible)
+            if (result.Compatible)
             {
                 ApplySeamless();
                 return;
             }
             m_Applied = false;
             m_Elapsed = 0f;
-            m_Duration = result.Compatible ? compatibleFadeDuration : fadeDuration;
+            m_Duration = fadeDuration;
+            // Freeze on the door plane, not up to a frame's travel past it: the camera stays in the doorway, in front of
+            // the film (drawn on the wall's outer face), instead of out in the gap between rooms under the veil.
+            float before = Vector3.Dot(previous - source.Center, source.Normal), after = Vector3.Dot(now - source.Center, source.Normal);
+            if (before < 0f && after > 0f)
+                player.Place(Vector3.Lerp(previous, now, before / (before - after)), player.transform.rotation, player.Velocity);
             player.EnterStasis();
             State = TraversalState.Transitioning;
             if (feedbackAudio != null) feedbackAudio.Play(SpatialCue.Traverse);
@@ -236,14 +265,27 @@ namespace NullSpace.Rooms
             m_Elapsed += Time.deltaTime;
             if (!m_Applied)
             {
-                FadeAlpha = Mathf.Clamp01(m_Elapsed / m_Duration);
+                SetVeil(TraversalVeil.CoverIn(m_Elapsed / m_Duration));
                 if (m_Elapsed >= m_Duration) Apply();
                 return;
             }
-            FadeAlpha = 1f - Mathf.Clamp01((m_Elapsed - m_Duration) / m_Duration);
+            SetVeil(TraversalVeil.CoverOut((m_Elapsed - m_Duration) / m_Duration));
         }
 
-        /// <summary>On the black frame: gravity, pose, view and velocity as one update (GDD 7.8 / 7.9).</summary>
+        void SetVeil(float alpha)
+        {
+            VeilAlpha = alpha;
+            if (alpha <= 0f && m_Veil == null) return;
+            if (m_Veil == null)
+            {
+                Camera cam = playerCamera != null ? playerCamera.GetComponent<Camera>() : null;
+                if (cam == null) return;
+                m_Veil = new TraversalVeil(cam, graph != null ? graph.MembraneOpen : null);
+            }
+            m_Veil.Set(alpha);
+        }
+
+        /// <summary>On the fully veiled frame: gravity, pose, view and velocity as one update (GDD 7.8 / 7.9).</summary>
         void Apply()
         {
             TraversalResult r = m_Pending;
@@ -258,19 +300,25 @@ namespace NullSpace.Rooms
         }
 
         /// <summary>
-        /// SYS-21: the self-loop jump, applied now (same frame, before the view layer and rendering). Gravity is
-        /// unchanged (same room); position, heading, pitch and velocity go through the rigid map, so the fall continues
-        /// at full speed. No Stasis, no fade, no Transitioning: CONNECT and every other mode carry on untouched.
+        /// A compatible crossing (SYS-21 self-loops included), applied now: same frame, before the view layer and
+        /// rendering. Gravity only changes if the player's own was off the source cell's; position, heading, pitch and
+        /// velocity go through the rigid map, so a walk keeps its stride and a fall keeps its speed. No Stasis, no
+        /// veil, no Transitioning: input, CONNECT and every other mode carry on untouched. One soft cue (the bank's
+        /// traverse pass) replaces the three-phase transition sound — not for self-loops, which repeat every second
+        /// in an endless fall.
         /// </summary>
         void ApplySeamless()
         {
             TraversalResult r = m_Pending;
+            bool selfLoop = graph.RoomOf(m_Source) == graph.RoomOf(m_Target);
             if (Vector3.Dot(playerGravity.Down, -r.Up) < 0.999f) playerGravity.SetDown(-r.Up);
             player.Place(r.Position, Quaternion.LookRotation(r.Forward, r.Up), r.Velocity);
             playerCamera.SetPitch(r.PitchDegrees);
             LastTraversalSeamless = true;
-            SeamlessCount++;
+            SeamlessPassCount++;
+            if (selfLoop) SeamlessCount++;
             Finish(r);
+            if (!selfLoop && feedbackAudio != null) feedbackAudio.PlaySeamlessPass();
             Traversed?.Invoke(m_Source, m_Target, r);
         }
 
@@ -401,6 +449,79 @@ namespace NullSpace.Rooms
             m_LastNudged.AddRange(m_Nudge);
             BodiesNudged?.Invoke(targetId, m_LastNudged);
             return false;
+        }
+    }
+
+    /// <summary>
+    /// Step 1: the cover of an incompatible crossing — a camera-facing quad just past the near plane in the open
+    /// membrane's colour, closing from the screen edges in (a soft iris, no camera motion, so it also suits reduced
+    /// motion). Shader <c>Resources/SHD_TraversalVeil</c> (Resources so builds include it without a scene reference).
+    /// Created on first use, hidden at 0.
+    /// </summary>
+    sealed class TraversalVeil
+    {
+        public const string ShaderResource = "SHD_TraversalVeil";
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), Cover = Shader.PropertyToID("_Cover");
+
+        readonly Camera m_Camera;
+        readonly GameObject m_Go;
+        readonly Material m_Material;
+        readonly MeshRenderer m_Renderer;
+
+        /// <summary>Ease in (accelerating): the edges close first, the centre last.</summary>
+        public static float CoverIn(float t) { t = Mathf.Clamp01(t); return t * t; }
+        /// <summary>Ease out from full cover: the room shows almost at once, the edges clear last.</summary>
+        public static float CoverOut(float t) { t = 1f - Mathf.Clamp01(t); return t * t; }
+
+        public TraversalVeil(Camera camera, Material membrane)
+        {
+            m_Camera = camera;
+            Shader shader = Resources.Load<Shader>(ShaderResource);
+            if (shader == null) return;
+            m_Material = new Material(shader) { name = "TraversalVeil", hideFlags = HideFlags.DontSave };
+            Color color = membrane != null && membrane.HasProperty("_BaseColor") ? membrane.GetColor("_BaseColor")
+                : Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.4f);
+            color.a = 1f;
+            m_Material.SetColor(BaseColor, color);
+            m_Go = new GameObject("TraversalVeil") { hideFlags = HideFlags.DontSave, layer = camera.gameObject.layer };
+            m_Go.transform.SetParent(camera.transform, false);
+            var mesh = new Mesh { name = "TraversalVeil", hideFlags = HideFlags.DontSave };
+            mesh.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f), new Vector3(0.5f, -0.5f, 0f) };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 2f);
+            m_Go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            m_Renderer = m_Go.AddComponent<MeshRenderer>();
+            m_Renderer.sharedMaterial = m_Material;
+            m_Renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            m_Renderer.receiveShadows = false;
+            m_Renderer.renderingLayerMask |= 1u << 1; // OutlineRendererFeature.ExcludeRenderingLayer (no outline on it)
+            m_Renderer.enabled = false;
+        }
+
+        public void Set(float alpha)
+        {
+            if (m_Renderer == null) return;
+            bool on = alpha > 0f;
+            m_Renderer.enabled = on;
+            if (!on) return;
+            m_Material.SetFloat(Cover, alpha);
+            // Just past the near plane, oversized so view roll and bob never show its edge.
+            float z = m_Camera.nearClipPlane * 1.5f;
+            float h = 2.5f * z * Mathf.Tan(m_Camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            m_Go.transform.localPosition = new Vector3(0f, 0f, z);
+            m_Go.transform.localRotation = Quaternion.identity;
+            m_Go.transform.localScale = new Vector3(h * Mathf.Max(1f, m_Camera.aspect), h, 1f);
+        }
+
+        public void Dispose()
+        {
+            if (m_Go != null)
+            {
+                Mesh mesh = m_Go.GetComponent<MeshFilter>().sharedMesh;
+                UnityEngine.Object.Destroy(m_Go);
+                if (mesh != null) UnityEngine.Object.Destroy(mesh);
+            }
+            if (m_Material != null) UnityEngine.Object.Destroy(m_Material);
         }
     }
 }

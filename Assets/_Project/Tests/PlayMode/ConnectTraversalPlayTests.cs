@@ -108,7 +108,9 @@ namespace NullSpace.Tests.PlayMode
             bool saw = false;
 
             yield return WalkUntilTraversed(3f, 1, s => saw = s);
-            Assert.IsTrue(saw, "Passed through the Transitioning state");
+            // Step 1: compatible crossings are seamless (no Transitioning state; SeamlessTraversalPlayTests).
+            Assert.IsFalse(saw, "a compatible crossing never enters Transitioning");
+            Assert.IsTrue(Traversal.LastTraversalSeamless);
             Assert.IsTrue(Traversal.LastResult.Compatible, "upright wall → upright wall");
 
             // A_01 faces north, C_01 faces west: you come out of C_01 heading east, on its inner side.

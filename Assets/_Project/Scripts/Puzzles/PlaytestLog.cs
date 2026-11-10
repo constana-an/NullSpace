@@ -174,6 +174,7 @@ namespace NullSpace.Puzzles
             if (graph != null && graph.RoomOf(source) != null) sourceClass = graph.FrameOf(source).Class.ToString();
             Write("traverse", $"source={Short(source)} target={Short(target)} entry={sourceClass} " +
                               $"exit={result.ExitCategory} compatible={(result.Compatible ? "true" : "false")} " +
+                              $"seamless={(traversal != null && traversal.LastTraversalSeamless ? "true" : "false")} " +
                               $"exitSpeed={F(result.Velocity.magnitude)} result=ok");
         }
 

@@ -195,15 +195,29 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(0L, allocated, "per-frame SetGain must not allocate an iterator for its sources");
         }
 
+
+        /// <summary>
+        /// Step 1: compatible crossings (E_01 → R_01) are seamless with a single pass cue, so the three-phase transition
+        /// is exercised on the incompatible X_01 (west wall) → R_02 (ceiling hatch) link: power R_02 and stand in X.
+        /// </summary>
+        static IEnumerator AtIncompatibleDoor()
+        {
+            G.SetPowered("Socket_R_02", true);
+            yield return PlacePlayer(new Vector3(12.5f, 0f, 14f));
+        }
+
+        static readonly Vector3 BeyondX01 = new Vector3(8f, 0f, 14f);
+
         // Pause synchronously on Start: no batch-mode long frame can advance the controller past Pass first.
         IEnumerator StartCrossingPaused(AudioPlaybackTrace trace)
         {
+            yield return AtIncompatibleDoor();
             void PauseAtStart(string line, string stack, LogType type)
             {
                 if (line.StartsWith("[Audio] play TraverseStart ", StringComparison.Ordinal)) GamePause.Pause();
             }
             Application.logMessageReceived += PauseAtStart;
-            FaceToward(new Vector3(0f, 0f, 12f));
+            FaceToward(BeyondX01);
             Press(m_Keyboard.wKey);
             try { yield return WaitUntil(() => trace.Contains(SoundId.TraverseStart), 8f); }
             finally

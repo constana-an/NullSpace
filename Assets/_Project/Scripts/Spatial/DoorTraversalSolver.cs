@@ -178,6 +178,17 @@ namespace NullSpace.Spatial
         /// by the radius, while moving outward.
         /// </summary>
         public static bool HasCrossed(in DoorFrame door, Vector3 previous, Vector3 current, Vector3 velocity, float radius)
+            => HasCrossed(door, previous, current, velocity, radius, Vector3.zero);
+
+        /// <summary>
+        /// Step 1 seamless trigger: the plane test on one body point (the eye: <paramref name="previous"/> →
+        /// <paramref name="current"/>), the opening test on another (<paramref name="openingOffset"/> from it, e.g. the
+        /// capsule centre). For a wall door the two points are at the same depth, so the crossing instant is the same;
+        /// testing the opening on the centre keeps a jump through the door from being refused because the eye is high in
+        /// the opening.
+        /// </summary>
+        public static bool HasCrossed(in DoorFrame door, Vector3 previous, Vector3 current, Vector3 velocity, float radius,
+            Vector3 openingOffset)
         {
             Vector3 n = door.Normal;
             float before = Vector3.Dot(previous - door.Center, n);
@@ -186,7 +197,7 @@ namespace NullSpace.Spatial
             if (Vector3.Dot(velocity, n) <= 0f) return false;
 
             float t = before / (before - after);
-            Vector3 hit = Vector3.Lerp(previous, current, t) - door.Center;
+            Vector3 hit = Vector3.Lerp(previous, current, t) + openingOffset - door.Center;
             return Mathf.Abs(Vector3.Dot(hit, door.Right)) <= door.Width * 0.5f - radius
                    && Mathf.Abs(Vector3.Dot(hit, door.Up)) <= door.Height * 0.5f - radius;
         }

@@ -40,7 +40,7 @@ namespace NullSpace.Rooms
     public class SpatialFeedbackAudio : MonoBehaviour
     {
         const int SampleRate = 44100;
-        const float TraversePassAlpha = 0.5f; // the pass plays once the traversal fade-out is half dark
+        const float TraversePassAlpha = 0.5f; // the pass plays once the traversal cover (veil) is half closed
 
         enum TraversePhase { None, Started, Passed }
 
@@ -144,6 +144,19 @@ namespace NullSpace.Rooms
             m_Phase = TraversePhase.None;
         }
 
+        /// <summary>
+        /// Step 1: a seamless (same-frame, no veil) door crossing — the bank's traverse pass alone, softer than in the
+        /// three-phase transition, no start whoosh or arrival chime. Leaves the transition phase untouched.
+        /// </summary>
+        public void PlaySeamlessPass()
+        {
+            PlayedCount++;
+            LastCue = SpatialCue.Traverse;
+            SoundPlayer.Play2D(SoundId.TraversePass, 0.22f, Random.Range(0.97f, 1.03f), AudioBusId.Sfx,
+                () => m_PassClip != null ? m_PassClip
+                    : m_PassClip = Tones("Cue_TraversePass", 0.25f, new[] { 196f }, 0.08f, 0f));
+        }
+
         public void PlayCut()
         {
             if (m_CutClip == null)
@@ -242,7 +255,8 @@ namespace NullSpace.Rooms
                 CancelTraverse();
                 return;
             }
-            if (m_Phase == TraversePhase.Started && m_Traversal.FadeAlpha >= TraversePassAlpha)
+            // Step 1: incompatible crossings cover with the membrane-coloured veil instead of the black fade.
+            if (m_Phase == TraversePhase.Started && Mathf.Max(m_Traversal.FadeAlpha, m_Traversal.VeilAlpha) >= TraversePassAlpha)
             {
                 PlayTraversePhase(SoundId.TraversePass);
                 m_Phase = TraversePhase.Passed;

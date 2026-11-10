@@ -148,14 +148,49 @@ namespace NullSpace.Tests.PlayMode
             }
         }
 
+
+        /// <summary>
+        /// Step 1: compatible crossings (E_01 → R_01) are seamless with a single pass cue, so the three-phase transition
+        /// is exercised on the incompatible X_01 (west wall) → R_02 (ceiling hatch) link: power R_02 and stand in X.
+        /// </summary>
+        static IEnumerator AtIncompatibleDoor()
+        {
+            G.SetPowered("Socket_R_02", true);
+            yield return PlacePlayer(new Vector3(12.5f, 0f, 14f));
+        }
+
+        static readonly Vector3 BeyondX01 = new Vector3(8f, 0f, 14f);
+
         [UnityTest]
         public IEnumerator Traversal_RealCrossing_PlaysAllThreePhasesInOrder()
+        {
+            yield return LoadAndSettle();
+            yield return AtIncompatibleDoor();
+            using (var trace = new AudioPlaybackTrace())
+            {
+                // Assert at the arrival: the 8 m drop from R_02 lands hard right after, and the trace records a
+                // landing by SoundPlayer.LastId, which LandSoft does not update.
+                FaceToward(BeyondX01);
+                Press(m_Keyboard.wKey);
+                yield return WaitUntil(() => Traversal.TraversalCount == 1, 8f);
+                Release(m_Keyboard.wKey);
+                Assert.AreEqual(1, Traversal.TraversalCount);
+                Assert.IsFalse(Traversal.LastResult.Compatible);
+                trace.AssertSequence(SoundId.TraverseStart, SoundId.TraversePass, SoundId.TraverseArrive);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Traversal_SeamlessCrossing_PlaysOnlyTheSoftPass()
         {
             yield return LoadAndSettle();
             using (var trace = new AudioPlaybackTrace())
             {
                 yield return WalkThrough(new Vector3(0f, 0f, 12f), 1);
-                trace.AssertSequence(SoundId.TraverseStart, SoundId.TraversePass, SoundId.TraverseArrive);
+                Assert.IsTrue(Traversal.LastTraversalSeamless);
+                trace.AssertPlayed(SoundId.TraversePass);
+                Assert.IsFalse(trace.Contains(SoundId.TraverseStart) || trace.Contains(SoundId.TraverseArrive),
+                    "no transition phases on a seamless crossing");
             }
         }
 
