@@ -31,6 +31,10 @@ namespace NullSpace.EditorTools
 
         readonly Dictionary<string, Module> m_Modules = new Dictionary<string, Module>();
 
+        /// <summary>True if the kit has a module of this name (<see cref="Get"/> would not throw).</summary>
+        public bool Has(string name) =>
+            m_Modules.ContainsKey(name) || AssetDatabase.LoadAllAssetsAtPath($"{ModelsFolder}/{name}.fbx").OfType<Mesh>().Any();
+
         public Module Get(string name)
         {
             if (m_Modules.TryGetValue(name, out Module m)) return m;
@@ -251,6 +255,14 @@ namespace NullSpace.EditorTools
                 case '<': return "SM_Glyph_Less";
                 default: return $"SM_Glyph_{char.ToUpperInvariant(ch)}";
             }
+        }
+
+        /// <summary>True if every character of <paramref name="text"/> is a space or has a glyph module in the kit.</summary>
+        public static bool Supports(ArtKit kit, string text)
+        {
+            foreach (char ch in text)
+                if (ch != ' ' && (char.IsControl(ch) || ch == '/' || ch == '\\' || !kit.Has(ModuleName(ch)))) return false;
+            return true;
         }
 
         public static float Width(string text, float height)

@@ -31,6 +31,7 @@ namespace NullSpace.EditorTools
         public const string MembraneOfflineShader = "NullSpace/SHD_MembraneOffline";
         /// <summary>Step 1: connected film with the partner room's through-view (MembraneThroughView, PartnerDoor mode).</summary>
         public const string MembraneViewShader = "NullSpace/SHD_MembraneView";
+        public const string CablePulseShader = "NullSpace/SHD_CablePulse";
         /// <summary>Step 1: through-view cubemap edge; fills the screen at a seamless crossing, so close to screen density.</summary>
         public const int ThroughViewCubeSize = 1024;
         public const string MaterialPrefix = "MAT_Art_";
@@ -608,6 +609,14 @@ namespace NullSpace.EditorTools
         /// <summary>Mesh-glyph sign: Navy plate, Ivory letters, readable by a viewer looking along the sign's +Z.</summary>
         void BuildSign(SignLayout sign, Transform parent)
         {
+            if (!GlyphText.Supports(m_Kit, sign.text))
+            {
+                // The glyph kit is A-Z, 0-9, dash, < and >. Anything else (punctuation, line breaks, CJK) keeps the
+                // greybox TextMesh sign instead of failing the whole generation.
+                Debug.LogWarning($"[ArtLevelStyle] sign '{sign.text.Replace("\n", " ")}' has characters the glyph kit lacks; greybox lettering used.");
+                GreyboxLevelStyle.BuildSign(sign, parent);
+                return;
+            }
             var go = new GameObject($"Sign_{sign.text.Replace(' ', '_')}");
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(sign.position, Quaternion.Euler(0f, sign.yawDegrees, 0f));
@@ -712,6 +721,15 @@ namespace NullSpace.EditorTools
                 PathGlow = Flat("Path_Glow", NullSpacePalette.Peach, s, emission: 1f),
                 FacadeWindow = Flat("Facade_Window", Color.Lerp(navy, NullSpacePalette.Peach, 0.45f), s, highlight: 0.35f, warm: false),
             };
+            // Step 2D: powered-cable overlay, Peach towards Ivory (additive on the Signal Red cable).
+            m.PowerCablePulse = GetOrCreateMaterial(MaterialPrefix + "PowerCable_Pulse", CablePulseShader);
+            m.PowerCablePulse.SetColor("_BaseColor", Color.Lerp(NullSpacePalette.Peach, ivory, 0.35f));
+            m.PowerCablePulse.SetFloat("_Spacing", 1.6f);
+            m.PowerCablePulse.SetFloat("_Length", 0.22f);
+            m.PowerCablePulse.SetFloat("_Speed", 1.2f);
+            m.PowerCablePulse.SetFloat("_Strength", 0.9f);
+            m.PowerCablePulse.SetFloat("_Rest", 0.12f);
+            EditorUtility.SetDirty(m.PowerCablePulse);
             // S7A offline film: dark Navy, Navy→Ivory hatching, a rim in the sealed-film grey (all palette ramps).
             m.MembraneOffline.SetColor("_BaseColor", navy);
             m.MembraneOffline.SetColor("_StripeColor", Color.Lerp(navy, ivory, 0.16f));

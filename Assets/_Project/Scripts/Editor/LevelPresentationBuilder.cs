@@ -224,7 +224,7 @@ namespace NullSpace.EditorTools
             light.shadows = LightShadows.None;
         }
 
-        static void BuildSign(SignLayout sign, Transform parent)
+        internal static void BuildSign(SignLayout sign, Transform parent)
         {
             var go = new GameObject($"Sign_{sign.text.Replace(' ', '_')}");
             go.transform.SetParent(parent, false);

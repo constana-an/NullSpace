@@ -17,6 +17,8 @@ namespace NullSpace.EditorTools
         public Material VistaNear, VistaMid, VistaMidBand, VistaFar, VistaGround;
         /// <summary>S7A parts: movable box, tray / plate, power lamps and cable, exterior path and facade windows.</summary>
         public Material Crate, PlatePad, PowerLampOn, PowerLampOff, PowerCable, PathGlow, FacadeWindow;
+        /// <summary>Step 2D: additive travelling-dash overlay of a powered cable (null = the style has none).</summary>
+        public Material PowerCablePulse;
     }
 
     /// <summary>

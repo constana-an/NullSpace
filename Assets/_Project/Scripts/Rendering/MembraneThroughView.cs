@@ -29,9 +29,10 @@ namespace NullSpace.Rendering
     /// and has no cube yet is captured whole (six faces) in that same frame, at most one per frame, so it never shows the
     /// plain open film for the six frames a face-by-face capture would take; and while a movable body moves in the room
     /// behind the nearest visible film of the player's room, only the cube faces that body covers (old and new place) are
-    /// re-rendered into that film's live cube, at most <see cref="MotionFaceBudget"/> faces a frame (one while a regular
-    /// capture is also stepping), so the box moves in the film instead of freezing and jumping. Steady state: at most two
-    /// extra face renders a frame; the CONNECT frame: six.</para>
+    /// re-rendered into that film's live cube, all of them in the frame the body moved (a face left for the next frame
+    /// shows the box torn along the cube-face boundary, one half a frame behind), so the box moves in the film instead of
+    /// freezing and jumping. A box usually covers one to three faces (six only within its own radius of the capture
+    /// point); the CONNECT frame: six.</para>
     /// </summary>
     [DefaultExecutionOrder(200)]
     public sealed class MembraneThroughView : MonoBehaviour
@@ -116,8 +117,11 @@ namespace NullSpace.Rendering
         /// <summary>Partner socket whose cube the motion refresh last updated (null before any).</summary>
         public string LastMotionSocket { get; private set; }
 
-        /// <summary>Most cube faces the motion refresh renders in one frame.</summary>
-        public const int MotionFaceBudget = 2;
+        /// <summary>
+        /// Most cube faces the motion refresh renders in one frame: every face the moving bodies cover. Not fewer: with a
+        /// budget of two, a box across three faces was drawn torn along the face boundary (step 2 sequence shots).
+        /// </summary>
+        public const int MotionFaceBudget = 6;
 
         /// <summary>True when <paramref name="socketId"/>'s film currently shows its partner room.</summary>
         public bool HasViewFor(string socketId)
@@ -301,7 +305,7 @@ namespace NullSpace.Rendering
             bool pending = false;
             foreach (string w in m_Wanted) pending |= !Fresh(w);
             // Boxes moving behind the film the player is looking through: refresh just the faces they cover.
-            if (!transitioning && !immediate) RefreshMoving(pending || m_JobKey != null ? 1 : MotionFaceBudget);
+            if (!transitioning && !immediate) RefreshMoving(MotionFaceBudget);
             else TrackBodies();
             if (!dirty && !pending && !moving && m_JobKey == null) return;
             // First pass renders everything wanted at once (level start, under the fade-in); later one face a frame
@@ -369,7 +373,7 @@ namespace NullSpace.Rendering
 
         /// <summary>
         /// Re-renders, into the live cube of the nearest visible film of the player's room, the faces covered by bodies
-        /// that moved in that film's partner room since last frame (at most <paramref name="budget"/> faces; the rest wait
+        /// that moved in that film's partner room since last frame (at most <paramref name="budget"/> faces, normally all of them; any rest waits
         /// for the next frames). Faces of other cubes stay as they are until the body comes to rest (CheckBodies).
         /// </summary>
         void RefreshMoving(int budget)

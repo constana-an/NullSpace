@@ -464,8 +464,12 @@ namespace NullSpace.EditorTools
             var box = new RoomBox(room);
             float lift = room.IsRotatable ? CableLiftRotatable : CableLift;
             var b = new PartMeshBuilder();
+            var pulseVerts = new List<Vector3>();
+            var pulseUvs = new List<Vector2>();
+            var pulseTris = new List<int>();
             foreach (List<Vector3> route in routes)
             {
+                float along = 0f; // metres from the plate end of this route
                 for (int i = 0; i + 1 < route.Count; i++)
                 {
                     Vector3 p = route[i], q = route[i + 1];
@@ -474,7 +478,10 @@ namespace NullSpace.EditorTools
                     if (d.magnitude < 1e-4f) continue;
                     Vector3 dir = d.normalized, across = Vector3.Cross(n, dir);
                     Vector3 size = Abs(dir) * (d.magnitude + CableWidth) + Abs(across) * CableWidth + Abs(n) * CableThickness;
-                    b.Box((p + q) * 0.5f - n * (lift + CableThickness * 0.5f), size);
+                    Vector3 centre = (p + q) * 0.5f - n * (lift + CableThickness * 0.5f);
+                    b.Box(centre, size);
+                    AddPulseBox(pulseVerts, pulseUvs, pulseTris, centre, size, p, dir, along);
+                    along += d.magnitude;
                 }
             }
             var go = new GameObject($"{CablePrefix}{fixture.plate.id}");
@@ -483,6 +490,43 @@ namespace NullSpace.EditorTools
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = m_Mats.PowerCable;
             r.shadowCastingMode = ShadowCastingMode.Off;
+
+            // Step 2D: the same boxes again with uv.x = distance along the route, drawn additively while the plate is
+            // pressed (Rendering/CablePulse). A child of the cable, so it turns with a rotatable shell.
+            if (m_Mats.PowerCablePulse == null || pulseVerts.Count == 0) return;
+            var pulse = new GameObject($"{NullSpace.Rendering.CablePulse.Prefix}{fixture.plate.id}");
+            pulse.transform.SetParent(go.transform, false);
+            var mesh = new Mesh { name = pulse.name };
+            mesh.SetVertices(pulseVerts);
+            mesh.SetUVs(0, pulseUvs);
+            mesh.SetTriangles(pulseTris, 0);
+            mesh.RecalculateBounds();
+            pulse.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var pr = pulse.AddComponent<MeshRenderer>();
+            pr.sharedMaterial = m_Mats.PowerCablePulse;
+            pr.shadowCastingMode = ShadowCastingMode.Off;
+            pr.receiveShadows = false;
+            pulse.AddComponent<NullSpace.Rendering.CablePulse>().Configure(fixture.plate.id, pr);
+        }
+
+        static readonly int[] s_BoxTris =
+        {
+            0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5,
+        };
+
+        /// <summary>An axis-aligned box (8 corners) whose uv.x is the distance along the cable at each corner.</summary>
+        static void AddPulseBox(List<Vector3> verts, List<Vector2> uvs, List<int> tris, Vector3 centre, Vector3 size,
+            Vector3 segmentStart, Vector3 dir, float alongAtStart)
+        {
+            int first = verts.Count;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = centre + Vector3.Scale(size * 0.5f,
+                    new Vector3((i & 1) != 0 ? 1f : -1f, (i & 2) != 0 ? 1f : -1f, (i & 4) != 0 ? 1f : -1f));
+                verts.Add(corner);
+                uvs.Add(new Vector2(alongAtStart + Vector3.Dot(corner - segmentStart, dir), 0f));
+            }
+            foreach (int t in s_BoxTris) tris.Add(first + t);
         }
 
         static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
