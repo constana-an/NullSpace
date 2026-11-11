@@ -185,6 +185,9 @@ namespace NullSpace.EditorTools
                     Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{ArtExteriorBuilding.RootName}: {CountTriangles(exterior.transform)} triangles (both LODs)");
             }
 
+            // Step 2D: the level's number, wall-size, where Data/Styles/LevelNumerals.json puts it.
+            ArtLevelNumeral.Build(ctx, Flat("Numeral_Dusk", Color.Lerp(NullSpacePalette.Navy, NullSpacePalette.Salmon, 0.3f), s, highlight: 0.15f));
+
             // Step 2A trial: baked indirect light for the rooms named in NULLSPACE_ART_BAKE_ROOMS (off by default).
             ArtBake.Apply(ctx, s, m_Mats);
 

@@ -1,0 +1,12 @@
+{
+  "numerals": [
+    { "levelId": "Level_01_Entry", "roomId": "Room_A", "wall": "West", "offset": -2.0, "text": "01", "height": 1.7 },
+    { "levelId": "Level_02_Rotation", "roomId": "Room_A", "wall": "West", "offset": 1.9, "text": "02", "height": 1.7 },
+    { "levelId": "Level_03_Connection", "roomId": "Room_H", "wall": "South", "offset": -1.9, "text": "03", "height": 1.7 },
+    { "levelId": "Level_04_Gravity", "roomId": "Room_E", "wall": "West", "offset": 1.9, "text": "04", "height": 1.7 },
+    { "levelId": "Level_05_Recursion", "roomId": "Room_E", "wall": "West", "offset": 1.9, "text": "05", "height": 1.7 },
+    { "levelId": "Level_06_Outside", "roomId": "Room_H", "wall": "West", "offset": 1.9, "text": "06", "height": 1.7 },
+    { "levelId": "Level_C1_B1_BurnTheBridge", "roomId": "Room_H", "wall": "South", "offset": -1.9, "text": "B1", "height": 1.7 },
+    { "levelId": "Level_C1_B2_TheRelay", "roomId": "Room_S", "wall": "West", "offset": 1.5, "text": "B2", "height": 1.4 }
+  ]
+}

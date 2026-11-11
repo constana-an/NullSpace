@@ -142,6 +142,7 @@ namespace NullSpace.EditorTools
             mesh = r.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
             film = r.name.StartsWith("Membrane_");   // sealed, or showing another room: never an opening to the sky
             if (mesh == null || !mesh.isReadable || mesh.vertexCount == 0) return false;
+            if (r.name == ArtLevelNumeral.ObjectName) return false; // paint on the wall: neither occluder nor bounce
             Material[] mats = r.sharedMaterials;
             return film || (mats.Length > 0 && !mats.Any(m => m == null || m.renderQueue >= 2450));
         }
