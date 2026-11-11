@@ -282,7 +282,7 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.3f);
             var scanner = Object.FindAnyObjectByType<ScannerView>();
             Assert.IsTrue(scanner.IsVisible);
-            StringAssert.Contains("C_01", scanner.Text);
+            StringAssert.Contains("C-1", scanner.Text);
             StringAssert.Contains("SEALED", scanner.Text);
             Assert.AreEqual("", Hud.TutorialText, "scan hint gone once used");
             yield return Tap(m_Keyboard.tabKey);
@@ -473,7 +473,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.Less(Motor.FeetPosition.z, 24.2f, "stopped at the film");
             yield return Tap(m_Keyboard.tabKey);
             yield return WaitSeconds(0.3f);
-            StringAssert.Contains("B_02  RED   WALL", Object.FindAnyObjectByType<ScannerView>().Text);
+            StringAssert.Contains("B-2   RED   WALL", Object.FindAnyObjectByType<ScannerView>().Text);
             StringAssert.Contains("SEALED", Object.FindAnyObjectByType<ScannerView>().Text);
             yield return Tap(m_Keyboard.tabKey);
 

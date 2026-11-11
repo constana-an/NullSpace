@@ -578,8 +578,7 @@ namespace NullSpace.EditorTools
             {
                 if (door.IsHatch) continue;
                 Transform socket = sockets.Find(door.socketId);
-                string[] parts = door.socketId.Split('_');
-                string text = parts.Length >= 3 ? $"{parts[1]}-{parts[2]}" : door.socketId;
+                string text = NameplateDecor.DisplayName(room, door.socketId); // same name as the scanner (no id hints)
                 var go = new GameObject($"RoomPlate_{door.socketId}");
                 go.transform.SetParent(geometry, false);
                 // Socket: origin = sill centre on the wall's centre plane, forward = out of the room.
@@ -588,6 +587,9 @@ namespace NullSpace.EditorTools
                               + inward * (room.wallThickness * 0.5f + 0.012f + (m_Architecture != null && !room.IsRotatable ? ArtArchitecture.PlateStandOff : 0f));
                 float spaceAbove = room.size.y - (door.height + door.frameThickness);
                 if (spaceAbove < 0.75f) pos.y = door.height * 0.5f; // no room above: beside the door instead
+                // The nameplate keeps only its "→ partner" line, above this plate (or below it when the plate is beside).
+                NameplateDecor.ShowLinkOnly(socket, spaceAbove < 0.75f ? door.height * 0.5f - 0.45f
+                    : door.height + door.frameThickness + 0.45f + 0.5f);
                 // Plate +Z = away from the viewer (into the wall): viewer looks along +Z, i.e. outwards.
                 go.transform.localPosition = pos;
                 go.transform.localRotation = Quaternion.LookRotation(-inward, Vector3.up);

@@ -427,7 +427,7 @@ namespace NullSpace.Tests.PlayMode
             yield return LoadRobot();
             Scanner.Open = true;
             yield return WaitSeconds(0.25f);
-            StringAssert.Contains("L_E <-> L_W", Scanner.Text);
+            StringAssert.Contains("L-1 <-> L-2", Scanner.Text);
             Assert.IsFalse(Graph.Rooms.SelectMany(r => r.GetComponentsInChildren<WindowGlass>()).Any(), "C1 has no window discovery shortcut");
             yield return Loop();
             yield return Walk(new Vector3(-4.44f, 0f, 0f));
@@ -879,7 +879,7 @@ namespace NullSpace.Tests.PlayMode
             yield return ConnectByInput(West, East);
             Scanner.Open = true;
             yield return WaitSeconds(0.25f);
-            Assert.IsTrue(Scanner.Text.Contains("H_r <-> H_r2") || Scanner.Text.Contains("H_r2 <-> H_r"));
+            Assert.IsTrue(Scanner.Text.Contains("H-1 <-> H-2") || Scanner.Text.Contains("H-2 <-> H-1"));
             yield return Walk(new Vector3(4.3f, 4f, -1.6f));
             yield return Walk(new Vector3(4.3f, 4f, 0f));
             Vector3 arrivalFeet = Vector3.zero;

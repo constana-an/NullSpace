@@ -126,7 +126,8 @@ namespace NullSpace.Puzzles
 
         static string Dir(int direction) => direction > 0 ? "+90" : "-90";
         static string F(float v) => v.ToString("F2", CultureInfo.InvariantCulture);
-        static string Short(string socketId) => string.IsNullOrEmpty(socketId) ? "-" : RoomGraphManager.ShortName(socketId);
+        static string Short(string socketId) => string.IsNullOrEmpty(socketId) ? "-"
+            : socketId.StartsWith("Socket_", System.StringComparison.Ordinal) ? socketId.Substring("Socket_".Length) : socketId;
         static string Token(string text) => string.IsNullOrEmpty(text) ? "-" : text.Replace(' ', '_');
 
         void OnRotated(RoomShell room) =>

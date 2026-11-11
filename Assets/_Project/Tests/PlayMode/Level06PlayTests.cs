@@ -489,7 +489,7 @@ namespace NullSpace.Tests.PlayMode
                 // PlayerRoom is none; the traversal's own lookup uses a 0.6 m margin. Give the push-back a moment.
                 yield return WaitSeconds(0.5f);
                 Assert.AreEqual("Room_H", Graph.FindRoomContaining(Motor.transform.position, 0.6f)?.RoomId);
-                StringAssert.Contains("EXIT BLOCKED AT Z_01", Hud.ToastText);
+                StringAssert.Contains("EXIT BLOCKED AT Z-1", Hud.ToastText);
                 StringAssert.Contains("target=Z_01 result=blocked", Log.LastLine);
             }
             finally
@@ -508,7 +508,7 @@ namespace NullSpace.Tests.PlayMode
             AssertPower(false);
             yield return Tap(m_Keyboard.tabKey);
             yield return WaitSeconds(0.2f);
-            string outsideRow = Scanner.Text.Split('\n').Single(line => line.Contains("O_01") && line.Contains("RED"));
+            string outsideRow = Scanner.Text.Split('\n').Single(line => line.Contains("O-1") && line.Contains("RED"));
             StringAssert.Contains("OFFLINE", outsideRow);
             StringAssert.Contains("PLATE Z_01", outsideRow);
             yield return ResetAndAssertInitial();

@@ -76,6 +76,7 @@ namespace NullSpace.EditorTools
                 if (level.HasGoal && level.goal.roomId == room.roomId)
                     ctx.Goals.Add((level.goal, room, BuildGoal(level.goal, room, roomGo.transform)));
             }
+            DoorNameplate.SeedLinks(levelRoot, level); // 2026-11-10: door names + initial link (kept live at runtime)
 
             var interactablesRoot = new GameObject(InteractablesRootName).transform;
             foreach (var item in level.interactables)

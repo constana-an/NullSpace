@@ -63,8 +63,8 @@ namespace NullSpace.Tests.PlayMode
             yield return Tap(m_Keyboard.tabKey);
             yield return WaitSeconds(0.3f);
             Assert.IsTrue(Scanner.IsVisible);
-            StringAssert.Contains("B_01  FIXED", Scanner.Text);
-            StringAssert.Contains("A_01 <-> B_01", Scanner.Text);
+            StringAssert.Contains("B-1   FIXED", Scanner.Text);
+            StringAssert.Contains("A-1 <-> B-1", Scanner.Text);
             Assert.AreEqual("", Hud.TutorialText, "scan hint gone once used");
             yield return Tap(m_Keyboard.tabKey);
 
@@ -87,7 +87,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(Graph.IsMembraneSolid("Socket_A_02"));
             yield return Tap(m_Keyboard.tabKey);
             yield return WaitSeconds(0.3f);
-            StringAssert.Contains("A_02  FIXED", Scanner.Text);
+            StringAssert.Contains("A-2   FIXED", Scanner.Text);
             StringAssert.Contains("SEALED", Scanner.Text);
             yield return Tap(m_Keyboard.tabKey);
 

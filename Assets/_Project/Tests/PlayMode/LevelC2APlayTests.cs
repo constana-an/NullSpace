@@ -404,7 +404,7 @@ namespace NullSpace.Tests.PlayMode
             {
                 string label = ScannerView.PassLabel(G.Socket(socket));
                 string row = Scanner.Text.Split('\n').Single(l => !l.Contains("<->")
-                    && l.TrimStart(' ', '>').StartsWith(socket.Substring("Socket_".Length) + " ", StringComparison.Ordinal));
+                    && l.TrimStart(' ', '>').StartsWith(RoomGraphManager.ShortName(socket) + " ", StringComparison.Ordinal));
                 StringAssert.Contains(label, row, socket + " scanner rule matches generated door");
             }
             Scanner.Open = false;

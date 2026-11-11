@@ -180,7 +180,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(graph.IsMembraneSolid("Socket_C_01"), "old partner's membrane is solid again");
             Assert.IsFalse(graph.IsMembraneSolid("Socket_D_01"), "new link is open");
             Assert.AreEqual(SpatialCue.Connect, Object.FindAnyObjectByType<SpatialFeedbackAudio>().LastCue);
-            StringAssert.StartsWith("LINKED A_01 <-> D_01", Object.FindAnyObjectByType<HUDController>().ToastText);
+            StringAssert.StartsWith("LINKED A-1 <-> D-1", Object.FindAnyObjectByType<HUDController>().ToastText);
             Assert.Less(motor.Velocity.magnitude, 0.01f, "no walking while connecting");
 
             // Walk north through A_01: wall → floor hatch. Stand on D_01 at rest, heading = its u (North).
@@ -352,14 +352,14 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.3f);
             Assert.IsTrue(scanner.IsVisible);
             StringAssert.Contains("ROOM_A", scanner.Text);
-            StringAssert.Contains("A_01", scanner.Text);
+            StringAssert.Contains("A-1", scanner.Text);
             StringAssert.Contains("-> ?", scanner.Text, "partner not discovered yet");
-            StringAssert.DoesNotContain("C_01", scanner.Text);
+            StringAssert.DoesNotContain("C-1", scanner.Text);
 
             yield return WalkUntilTraversed(3f);
             yield return WaitSeconds(0.3f);
             StringAssert.Contains("ROOM_C", scanner.Text);
-            StringAssert.Contains("A_01 <-> C_01", scanner.Text, "link known once both ends are discovered");
+            StringAssert.Contains("A-1 <-> C-1", scanner.Text, "link known once both ends are discovered");
 
             yield return Tap(m_Keyboard.tabKey);
             Assert.IsFalse(scanner.IsVisible);

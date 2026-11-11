@@ -66,11 +66,11 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Universal Render Pipeline/Unlit",Sensor("A_Floor").GetComponent<Renderer>().sharedMaterial.shader.name);
             yield return Tap(m_Keyboard.tabKey);
             yield return WaitSeconds(.2f);
-            StringAssert.Contains(UiText.Get("scanner.lightOn","A_Floor","A_01"),Scanner.Text);
+            StringAssert.Contains(UiText.Get("scanner.lightOn","A_Floor","A-1"),Scanner.Text);
             StringAssert.DoesNotContain("B_Pose",Scanner.Text);
             UiText.Language = UiLanguage.Chinese;
             yield return null;
-            StringAssert.Contains(UiText.Get("scanner.lightOn","A_Floor","A_01"),Scanner.Text);
+            StringAssert.Contains(UiText.Get("scanner.lightOn","A_Floor","A-1"),Scanner.Text);
         }
 
         [UnityTest]

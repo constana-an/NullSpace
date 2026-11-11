@@ -399,7 +399,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.Greater(blocked, 0, "exit box occupied by MovableBody rejects the crossing");
             Assert.AreEqual("Socket_R_01", target);
             Assert.AreEqual(0, Traversal.TraversalCount);
-            StringAssert.Contains("EXIT BLOCKED AT R_01", Hud.ToastText);
+            StringAssert.Contains("EXIT BLOCKED AT R-1", Hud.ToastText);
             StringAssert.Contains("target=R_01 result=blocked", Log.LastLine);
             PlaceBox(InitialBox);
             yield return WalkThrough(new Vector3(0f, 0f, 12f), 1);
@@ -429,7 +429,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Room_E", RoomName);
         }
 
-        static string ScannerDoorLine() => Scanner.Text.Split('\n').FirstOrDefault(line => line.TrimStart().StartsWith("R_02 "));
+        static string ScannerDoorLine() => Scanner.Text.Split('\n').FirstOrDefault(line => line.TrimStart().StartsWith("R-2 "));
 
         [UnityTest]
         public IEnumerator Scanner_R02ShowsOfflineAndPlateSource_PoweredRowRemovesOffline()

@@ -97,9 +97,9 @@ namespace NullSpace.Tests.PlayMode
             StringAssert.Contains("sealed=H_01", Log.LastLine);
             yield return Tap(m_Keyboard.tabKey);
             yield return WaitSeconds(0.3f);
-            StringAssert.Contains("L_01  RED", Scanner.Text);
-            StringAssert.Contains("-> X_01", Scanner.Text);
-            StringAssert.Contains("H_01  RED", Scanner.Text);
+            StringAssert.Contains("L-1   RED", Scanner.Text);
+            StringAssert.Contains("-> X-1", Scanner.Text);
+            StringAssert.Contains("H-1   RED", Scanner.Text);
             StringAssert.Contains("SEALED", Scanner.Text);
             yield return Tap(m_Keyboard.tabKey);
 

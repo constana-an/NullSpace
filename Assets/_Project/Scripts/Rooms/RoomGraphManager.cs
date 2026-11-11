@@ -38,6 +38,7 @@ namespace NullSpace.Rooms
         public DoorTraversalController Traversal { get => traversal; set => traversal = value; }
 
         public RoomGraph Graph { get; private set; }
+        static Dictionary<string, string> s_DisplayNames = new Dictionary<string, string>();
         /// <summary>Ch2 §1: the level's <c>objectTraversal</c> flag (false = membranes always solid to boxes, SYS-15).</summary>
         public bool ObjectTraversalEnabled { get; private set; }
         /// <summary>Room the player is standing in (null between rooms).</summary>
@@ -101,6 +102,7 @@ namespace NullSpace.Rooms
         {
             LevelLayout layout = LevelLayout.FromJson(levelJson.text);
             Graph = RoomGraph.FromLayout(layout);
+            s_DisplayNames = DoorLabels.DisplayNames(layout);
             m_HasCuts = layout.cuts.Count > 0;
             ObjectTraversalEnabled = layout.objectTraversal;
             if (player == null) player = FindAnyObjectByType<PlayerMotor>();
@@ -166,6 +168,7 @@ namespace NullSpace.Rooms
 
         void OnDestroy()
         {
+            s_DisplayNames.Clear();
             RestoreCutMaterials();
             foreach (IPowerSource source in m_PowerSources)
                 if (!(source is UnityEngine.Object obj) || obj != null) source.ActiveChanged -= OnPowerSourceChanged;
@@ -531,8 +534,9 @@ namespace NullSpace.Rooms
             if (view.MembraneCollider != null) view.MembraneCollider.SetActive(!open);
         }
 
-        /// <summary>"Socket_A_01" → "A_01" for UI.</summary>
+        /// <summary>The loaded level's spoiler-free name; unknown ids retain the legacy prefix-only fallback.</summary>
         public static string ShortName(string socketId) =>
-            socketId != null && socketId.StartsWith("Socket_") ? socketId.Substring("Socket_".Length) : socketId;
+            socketId != null && s_DisplayNames.TryGetValue(socketId, out string name) ? name
+            : socketId != null && socketId.StartsWith("Socket_") ? socketId.Substring("Socket_".Length) : socketId;
     }
 }

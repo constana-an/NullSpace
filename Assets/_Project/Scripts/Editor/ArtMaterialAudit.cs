@@ -92,6 +92,7 @@ namespace NullSpace.EditorTools
                     foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                     {
                         renderers++;
+                        if (IsNameplate(r.transform)) continue;
                         string where = $"{levelId}: {PathOf(r.transform)}";
                         foreach (Material m in r.sharedMaterials)
                             if (!IsArtMaterial(m)) problems.Add($"{where} uses {(m == null ? "no material" : m.name)}");
@@ -102,7 +103,7 @@ namespace NullSpace.EditorTools
                         else if (mesh != null && mesh.name.EndsWith(ArtPartRenderer.FallbackMeshSuffix)) problems.Add($"{where} is a placeholder ({mesh.name})");
                     }
                     foreach (TextMesh t in root.GetComponentsInChildren<TextMesh>(true))
-                        problems.Add($"{levelId}: {PathOf(t.transform)} is a greybox TextMesh");
+                        if (!IsNameplate(t.transform)) problems.Add($"{levelId}: {PathOf(t.transform)} is a greybox TextMesh");
                     foreach (RoomGraphManager g in root.GetComponentsInChildren<RoomGraphManager>(true))
                         foreach (var (name, m) in new[] { ("Sealed", g.MembraneSealed), ("Open", g.MembraneOpen),
                                      ("Offline", g.MembraneOffline), ("Recursive", g.MembraneRecursive) })
@@ -121,6 +122,13 @@ namespace NullSpace.EditorTools
             }
             return problems;
         }
+
+        /// <summary>
+        /// Door nameplates (2026-11-10 user request: every door shows its name and partner, in every style) are a
+        /// legibility layer, not a greybox fallback; they keep the shared depth-tested lettering until the art line
+        /// gives them a styled look.
+        /// </summary>
+        static bool IsNameplate(Transform t) => t.GetComponentInParent<DoorNameplate>(true) != null;
 
         static bool IsArtMaterial(Material m) =>
             m != null && (m.name.StartsWith(ArtLevelStyle.MaterialPrefix) || AllowedOtherMaterials.Contains(m.name));

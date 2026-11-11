@@ -136,6 +136,10 @@ namespace NullSpace.Rooms
             }
 
             var openings = new List<DoorOpening>();
+            // Names are room-local ("<room>-<n>"), so the room alone fixes them; initial links need the whole level and
+            // are seeded by LevelGameplayBuilder (DoorNameplate.SeedLinks), then kept live by DoorNameplate at runtime.
+            var labelLevel = new LevelLayout { levelId = room.roomId, rooms = new List<RoomLayout> { room } };
+            var displayNames = DoorLabels.DisplayNames(labelLevel);
             foreach (var socket in sockets)
             {
                 Transform s = CreateChild(socketRoot, socket.SocketId);
@@ -144,6 +148,7 @@ namespace NullSpace.Rooms
                 DoorLayout door = room.doors.Find(d => d.socketId == socket.SocketId);
                 openings.Add(new DoorOpening { socketId = socket.SocketId, socket = s, width = door.width, height = door.height });
                 AddGateSign(s, door, room.wallThickness);
+                AddNameplate(s, room, door, displayNames);
             }
 
             // SYS-13/14: a bare <plateId> anchor per tray plate under InteractionPoints (Phase 2 hangs PressurePlate
@@ -186,6 +191,64 @@ namespace NullSpace.Rooms
 
         /// <summary>Name of the Ch2 greybox pass-rule marker under a socket (only for non-default doors).</summary>
         public const string GateSignName = "GateSign";
+
+        public const string NameplateName = "Nameplate";
+        public const string NameplateNameLine = "Name", NameplateLinkLine = "Link";
+        /// <summary>Nameplate block (board) size and letter heights, metres (2026-11-10 playtest: readable across a room).</summary>
+        public const float NameplateWidth = 1.3f, NameplateHeight = 0.9f, NameplateNameSize = 0.4f, NameplateLinkSize = 0.26f;
+
+        static void AddNameplate(Transform socket, RoomLayout room, DoorLayout door,
+            Dictionary<string, string> names)
+        {
+            if (door.IsCut) return;
+            float y = door.height + door.frameThickness + 0.35f;
+            string gate = GateSignText(door);
+            if (gate != null)
+            {
+                int lines = gate.Split('\n').Length;
+                y = Mathf.Max(y, door.height + door.frameThickness + 0.22f + lines * 0.1f + 0.15f);
+            }
+
+            // Distance from the sill to each face edge along door-up, including offset hatches and rotated doors.
+            Vector3 up = door.LocalUp;
+            float extent = Vector3.Dot(room.size * 0.5f, new Vector3(Mathf.Abs(up.x), Mathf.Abs(up.y), Mathf.Abs(up.z)));
+            float sill = Vector3.Dot(socket.localPosition - room.LocalPivot, up);
+            float farEdge = extent - sill, below = extent + sill;
+            float x = 0f;
+            bool above = y + NameplateHeight <= farEdge - 0.1f;
+            if (!above)
+            {
+                if (below >= NameplateHeight + 0.1f) y = -(NameplateHeight * 0.5f + 0.05f);
+                else { x = door.width * 0.5f + door.frameThickness + NameplateWidth * 0.5f + 0.1f; y = door.height * 0.5f; }
+            }
+
+            Transform plate = CreateChild(socket, NameplateName);
+            plate.localPosition = new Vector3(x, y, -(room.wallThickness * 0.5f + 0.02f));
+            plate.localRotation = Quaternion.identity;
+            // Above: block bottom at y. Below/beside: block centred on the position. The style layer adds the board.
+            float centre = above ? NameplateHeight * 0.5f : 0f;
+            AddNameplateText(plate, NameplateNameLine, names[door.socketId], NameplateNameSize, centre + 0.16f);
+            TextMesh link = AddNameplateText(plate, NameplateLinkLine, DoorNameplate.Unlinked, NameplateLinkSize, centre - 0.2f);
+            plate.gameObject.AddComponent<DoorNameplate>().Configure(door.socketId, link);
+        }
+
+        static TextMesh AddNameplateText(Transform plate, string name, string text, float height, float y)
+        {
+            Transform line = CreateChild(plate, name);
+            line.localPosition = new Vector3(0f, y, 0f);
+            var mesh = line.gameObject.AddComponent<TextMesh>();
+            mesh.text = text;
+            mesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            mesh.fontSize = 64;
+            mesh.characterSize = height / 6.4f;
+            mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.alignment = TextAlignment.Center;
+            mesh.color = NullSpace.Core.NullSpacePalette.Navy;
+            var renderer = line.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = mesh.font.material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return mesh;
+        }
 
         /// <summary>
         /// Ch2 §5 greybox placeholder: a text plate above the lintel, on the room side, readable from inside the room

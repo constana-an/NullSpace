@@ -865,8 +865,8 @@ namespace NullSpace.Tests.PlayMode
             yield return See(new Vector3(-3.14f, 0f, -3.64f), "Socket_X_r");
             Scanner.Open = true;
             yield return WaitSeconds(0.2f);
-            StringAssert.Contains("K_r", Scanner.Text);
-            StringAssert.Contains("X_r", Scanner.Text);
+            StringAssert.Contains("K-1", Scanner.Text);
+            StringAssert.Contains("X-1", Scanner.Text);
             yield return Go(new Vector3(2f, 0f, 2f));
         }
 

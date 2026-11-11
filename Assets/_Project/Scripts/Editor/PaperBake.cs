@@ -55,7 +55,8 @@ namespace NullSpace.EditorTools
                 {
                     if (!(r is MeshRenderer) || !r.enabled || !r.gameObject.activeInHierarchy) continue;
                     if (r.name.StartsWith("Membrane_")) continue;   // films change state at runtime: treat as open
-                    Mesh mesh = r.GetComponent<MeshFilter>()?.sharedMesh;
+                    // TextMesh lettering (door nameplates) has a MeshRenderer but no MeshFilter; ?. on a missing component throws.
+                    Mesh mesh = r.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
                     if (mesh == null || !mesh.isReadable || mesh.vertexCount == 0) continue;
                     Material[] mats = r.sharedMaterials;
                     if (mats.Length == 0 || mats.Any(m => m == null || m.renderQueue >= 2450)) continue;   // glass, vellum

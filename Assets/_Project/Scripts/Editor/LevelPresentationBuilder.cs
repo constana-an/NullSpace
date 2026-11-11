@@ -73,6 +73,7 @@ namespace NullSpace.EditorTools
         {
             string before = ColliderSignature();
             style.Decorate(ctx);
+            NameplateDecor.Build();
             // S10B SYS-35: lamps and signs at the same places in every style; S7A: a style may give them its own look.
             PowerIndicatorDecor.Build(ctx, (style as IPowerIndicatorStyle)?.PowerIndicatorLook);
             ApplyWorldTextMaterial();
@@ -407,6 +408,64 @@ namespace NullSpace.EditorTools
     /// the same look) on the tray's surface, 0.3 m outside the tray frame towards the face centre (under the room's
     /// InteractionPoints). Renderers only, no colliders. Without a look (greybox): Unlit cubes.
     /// </summary>
+    /// <summary>
+    /// Door nameplates (2026-11-10 playtest: "every door shows its name and what it links to"). The gameplay builder makes
+    /// the two text lines under every non-Cut socket; here every style gets the same legible look: a Navy board with Ivory
+    /// lettering. A style that already has its own door plate (Art, Paper) calls <see cref="ShowLinkOnly"/> first: its plate
+    /// carries the name, the nameplate keeps only the "→ partner" line (Navy, no board) just above it.
+    /// </summary>
+    public static class NameplateDecor
+    {
+        public const string BoardName = "Board";
+
+        public static void Build()
+        {
+            Material board = null;
+            foreach (DoorNameplate plate in UnityEngine.Object.FindObjectsByType<DoorNameplate>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Transform name = plate.transform.Find(GreyboxRoomBuilder.NameplateNameLine);
+                Transform link = plate.transform.Find(GreyboxRoomBuilder.NameplateLinkLine);
+                if (name == null || link == null || plate.transform.Find(BoardName) != null) continue;
+                if (!name.gameObject.activeSelf)
+                {
+                    link.GetComponent<TextMesh>().color = NullSpacePalette.Navy;
+                    continue;
+                }
+                if (board == null) board = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_NameplateBoard", NullSpacePalette.Navy);
+                name.GetComponent<TextMesh>().color = NullSpacePalette.Ivory;
+                link.GetComponent<TextMesh>().color = NullSpacePalette.Ivory;
+                // Board centre between the two lines, just behind the letters (+Z = into the wall).
+                float centre = (name.localPosition.y + link.localPosition.y) * 0.5f + 0.02f;
+                var go = new GameObject(BoardName);
+                go.transform.SetParent(plate.transform, false);
+                go.transform.localPosition = new Vector3(0f, centre, 0.012f);
+                go.transform.localScale = new Vector3(GreyboxRoomBuilder.NameplateWidth, GreyboxRoomBuilder.NameplateHeight, 0.01f);
+                go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = board;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+        }
+
+        /// <summary>
+        /// For a style with its own door plate: hide the nameplate's name line and put the link line at
+        /// <paramref name="linkY"/> (socket space, along door-up) above the style's plate.
+        /// </summary>
+        public static void ShowLinkOnly(Transform socket, float linkY)
+        {
+            Transform plate = socket.Find(GreyboxRoomBuilder.NameplateName);
+            if (plate == null) return;
+            plate.Find(GreyboxRoomBuilder.NameplateNameLine).gameObject.SetActive(false);
+            Transform link = plate.Find(GreyboxRoomBuilder.NameplateLinkLine);
+            link.localPosition = Vector3.zero;
+            plate.localPosition = new Vector3(0f, linkY, plate.localPosition.z);
+        }
+
+        /// <summary>The player-facing name of a door (same as the scanner): room-local "&lt;room&gt;-&lt;n&gt;".</summary>
+        public static string DisplayName(RoomLayout room, string socketId) =>
+            DoorLabels.DisplayNames(new LevelLayout { levelId = room.roomId, rooms = new System.Collections.Generic.List<RoomLayout> { room } })[socketId];
+    }
+
     public static class PowerIndicatorDecor
     {
         public const float LampWidth = 0.5f, LampHeight = 0.1f, LampDepth = 0.04f;

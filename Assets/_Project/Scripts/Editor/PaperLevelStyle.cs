@@ -1027,13 +1027,14 @@ namespace NullSpace.EditorTools
             {
                 if (door.IsHatch) continue;
                 Transform socket = sockets.Find(door.socketId);
-                string[] parts = door.socketId.Split('_');
-                string text = parts.Length >= 3 ? $"{parts[1]}-{parts[2]}" : door.socketId;
+                string text = NameplateDecor.DisplayName(room, door.socketId); // same name as the scanner (no id hints)
                 var go = new GameObject($"RoomPlate_{door.socketId}");
                 go.transform.SetParent(geometry, false);
                 Vector3 inward = -(socket.localRotation * Vector3.forward);
                 Vector3 pos = socket.localPosition + Vector3.up * (door.height + 0.75f) + inward * (room.wallThickness * 0.5f + 0.012f);
-                if (room.size.y - (door.height + 0.75f) < 0.4f) pos.y = door.height * 0.5f;
+                bool besideDoor = room.size.y - (door.height + 0.75f) < 0.4f;
+                if (besideDoor) pos.y = door.height * 0.5f;
+                NameplateDecor.ShowLinkOnly(socket, besideDoor ? door.height * 0.5f - 0.45f : door.height + 0.75f + 0.5f);
                 go.transform.localPosition = pos;
                 go.transform.localRotation = Quaternion.LookRotation(-inward, Vector3.up);
                 var b = new PartMeshBuilder();
