@@ -9,6 +9,20 @@
         "levels":["Level_C1_B1_BurnTheBridge","Level_C1_B2_TheRelay"]}],
      "wingsRequired":1,
      "finale":"Level_06_Outside"}},
-  {"id":"ch2","titleKey":"chapter.ch2.title","subtitleKey":"chapter.ch2.subtitle","style":"Art_v2","levels":[]},
+  {"id":"ch2","titleKey":"chapter.ch2.title","subtitleKey":"chapter.ch2.subtitle","style":"Art_v2",
+   "levels":["Level_C2_T1_Parcel","Level_C2_T2_Chute","Level_C2_T3_Handoff",
+             "Level_C2_A1_BoxOnly","Level_C2_A2_TwoSizes","Level_C2_B1_Dump","Level_C2_B2_TwoTurns",
+             "Level_C2_C1_Conveyor","Level_C2_C2_DoubleBack","Level_C2_F1_Tipping","Level_C2_F2_SortingOffice"],
+   "structure":{
+     "teaching":["Level_C2_T1_Parcel","Level_C2_T2_Chute","Level_C2_T3_Handoff"],
+     "wings":[
+       {"id":"w_a","letter":"A","titleKey":"wing.ch2.a.title","subtitleKey":"wing.ch2.a.subtitle",
+        "levels":["Level_C2_A1_BoxOnly","Level_C2_A2_TwoSizes"]},
+       {"id":"w_b","letter":"B","titleKey":"wing.ch2.b.title","subtitleKey":"wing.ch2.b.subtitle",
+        "levels":["Level_C2_B1_Dump","Level_C2_B2_TwoTurns"]},
+       {"id":"w_c","letter":"C","titleKey":"wing.ch2.c.title","subtitleKey":"wing.ch2.c.subtitle",
+        "levels":["Level_C2_C1_Conveyor","Level_C2_C2_DoubleBack"]}],
+     "wingsRequired":2,
+     "finale":["Level_C2_F1_Tipping","Level_C2_F2_SortingOffice"]}},
   {"id":"ch3","titleKey":"chapter.ch3.title","subtitleKey":"chapter.ch3.subtitle","style":"Art_v2","levels":[]}
 ]}

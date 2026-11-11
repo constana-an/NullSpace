@@ -142,7 +142,8 @@ namespace NullSpace.Tests.EditMode
             CollectionAssert.AreEqual(Chapters.All.Where(c => c.IsPlayable).SelectMany(c => c.Levels), LevelSequence.Levels);
             Assert.AreEqual(LevelSequence.Levels.Count, LevelSequence.Levels.Distinct().Count());
             Assert.IsTrue(table["ch1"].IsPlayable);
-            foreach (string id in new[] { "ch2", "ch3" })
+            Assert.IsTrue(table["ch2"].IsPlayable, "ch2 published 2026-11-11");
+            foreach (string id in new[] { "ch3" })
             {
                 Assert.IsEmpty(table[id].Levels, id);
                 Assert.IsFalse(table[id].IsPlayable, id);

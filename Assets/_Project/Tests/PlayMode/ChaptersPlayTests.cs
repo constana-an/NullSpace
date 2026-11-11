@@ -76,7 +76,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(MainMenu.ChooseChapter("ch1"));
             Assert.IsTrue(MainMenu.LevelSelectOpen);
             Assert.AreEqual(Chapters.ById("ch1").Levels.Count, Root(MainMenu).Q("menu-level-list").Query<Button>().ToList().Count);
-            Assert.IsFalse(MainMenu.ChooseChapter("ch2"), "empty chapter cannot replace the existing level list");
+            Assert.IsFalse(MainMenu.ChooseChapter("ch3"), "empty chapter cannot replace the existing level list");
             Assert.IsTrue(MainMenu.LevelSelectOpen);
             MainMenu.BackFromLevels();
             Assert.IsFalse(MainMenu.LevelSelectOpen);

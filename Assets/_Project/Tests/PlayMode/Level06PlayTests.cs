@@ -335,7 +335,7 @@ namespace NullSpace.Tests.PlayMode
                 GameProgress.Reload();
                 Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch1"));
                 CollectionAssert.AreEqual(new[] { "ch1" }, GameProgress.Current.ChaptersCompleted);
-                Assert.IsTrue(GameProgress.Current.GameCompleted, "ch2/ch3 are unpublished");
+                Assert.IsFalse(GameProgress.Current.GameCompleted, "ch2 is published (2026-11-11); only ch1 is completed");
                 Assert.AreEqual(1, chapterEvents.Count);
                 StringAssert.Contains("chapter=ch1", chapterEvents[0]);
                 StringAssert.Contains("time=", chapterEvents[0]);
