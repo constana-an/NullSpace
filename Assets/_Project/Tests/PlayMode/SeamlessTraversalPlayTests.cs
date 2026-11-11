@@ -400,5 +400,89 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.3f);
             Assert.IsTrue(view.HasViewFor("Socket_B_01"), "looking back, B_01 shows A");
         }
+
+        static IEnumerator WaitUntilIdle(MembraneThroughView view, float timeout = 2f)
+        {
+            float end = Time.time + timeout;
+            while (view.Capturing && Time.time < end) yield return null;
+            Assert.IsFalse(view.Capturing, "through-view captures settle");
+        }
+
+        /// <summary>
+        /// Step 2: a film of the player's room that CONNECT opens shows its partner room from the frame of the connection
+        /// (its cube is captured whole in that frame), not the plain open film for the six frames a face-by-face capture
+        /// takes. Prototype_01: player in B, B_02 (ceiling hatch) ↔ C_01.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ArtThroughView_NewlyConnectedFilm_ShowsPartnerFromTheConnectFrame()
+        {
+            yield return Load("Prototype_01");
+            var view = Object.FindAnyObjectByType<MembraneThroughView>();
+            Assert.IsNotNull(view, "Art_v2 levels have a through-view");
+            RoomGraphManager graph = Graph;
+            Motor.Teleport(new Vector3(0f, 0f, 20f), Quaternion.identity);
+            yield return WaitSeconds(0.3f);
+            Assert.AreSame(graph.RoomOf("Socket_B_02"), graph.PlayerRoom, "in B");
+            yield return WaitUntilIdle(view);
+            Assert.IsFalse(view.HasViewFor("Socket_B_02"), "sealed before the CONNECT");
+
+            int immediate = view.ImmediateCaptureCount;
+            graph.Graph.Discover("Socket_C_01");
+            Assert.IsTrue(graph.TryConnect("Socket_B_02", "Socket_C_01").Succeeded);
+            yield return null; // one LateUpdate after the connection
+            Assert.IsTrue(view.HasViewFor("Socket_B_02"), "B_02 shows C from the CONNECT frame");
+            Assert.AreEqual(immediate + 1, view.ImmediateCaptureCount, "one whole-cube capture, once");
+            yield return WaitSeconds(0.2f);
+            Assert.AreEqual(immediate + 1, view.ImmediateCaptureCount, "no further immediate captures");
+            Assert.IsTrue(view.HasViewFor("Socket_B_02"));
+        }
+
+        /// <summary>
+        /// Step 2: a box moving in the partner room behind the film the player looks at is re-rendered into that film's
+        /// cube while it moves (only the faces it covers, never more than the budget a frame), and nothing is re-rendered
+        /// for it once it stops. Prototype_01: player at the spawn facing A_01, a box in B moving sideways.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ArtThroughView_MovingBoxBehindTheFilm_IsRefreshedWithinBudget()
+        {
+            Assume.That(SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null,
+                "the motion refresh is off without a graphics device (-nographics)");
+            yield return Load("Prototype_01");
+            var view = Object.FindAnyObjectByType<MembraneThroughView>();
+            Assert.IsNotNull(view, "Art_v2 levels have a through-view");
+            yield return WaitUntilIdle(view);
+            Assert.IsTrue(view.HasViewFor("Socket_A_01"), "A_01 shows B");
+
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                box.name = "ThroughViewTestBox";
+                box.transform.position = new Vector3(-1f, 1.5f, 19f);
+                var body = box.AddComponent<NullSpace.Puzzles.MovableBody>();
+                body.EnterStasis(); // moved by hand below, no simulation
+                yield return null;
+                int before = view.MotionFaceRenders;
+                yield return null;
+                Assert.AreEqual(before, view.MotionFaceRenders, "a box that has not moved is not re-rendered");
+
+                float end = Time.time + 0.5f;
+                while (Time.time < end)
+                {
+                    box.transform.position += new Vector3(0.03f, 0f, 0f);
+                    int prev = view.MotionFaceRenders;
+                    yield return null;
+                    Assert.LessOrEqual(view.MotionFaceRenders - prev, MembraneThroughView.MotionFaceBudget, "face budget a frame");
+                }
+                Assert.Greater(view.MotionFaceRenders, before, "the moving box was re-rendered into A_01's view");
+                Assert.AreEqual("Socket_B_01", view.LastMotionSocket);
+
+                yield return WaitSeconds(0.2f); // faces still owed for the last moves drain
+                int still = view.MotionFaceRenders;
+                yield return WaitSeconds(0.3f);
+                Assert.AreEqual(still, view.MotionFaceRenders, "nothing re-rendered for a box at rest");
+                Assert.IsTrue(view.HasViewFor("Socket_A_01"));
+            }
+            finally { Object.Destroy(box); }
+        }
     }
 }

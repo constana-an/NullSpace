@@ -314,6 +314,13 @@ namespace NullSpace.EditorTools
         public Material FeatureWall() =>
             Flat("Wall_Feature_Dusk", Color.Lerp(NullSpacePalette.Navy, NullSpacePalette.Salmon, 0.3f), m_Settings, highlight: 0.15f);
 
+        /// <summary>Step 2 leftovers: the feature wall's inlaid panels (two close dusk tones) and its thin Peach light line.</summary>
+        public Material FeaturePanel(bool light) =>
+            Flat(light ? "Wall_Feature_PanelLight" : "Wall_Feature_PanelDark",
+                Color.Lerp(NullSpacePalette.NavyViolet, NullSpacePalette.Salmon, light ? 0.3f : 0.17f), m_Settings, emission: 1f);
+
+        public Material FeatureGlow() => Flat("Wall_Feature_Glow", Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.2f), m_Settings, emission: 1f);
+
         /// <summary>
         /// Step 1 main-menu backdrop (<see cref="ArtMenuBackdrop"/>): the per-room dressing of <see cref="Decorate"/> that
         /// needs no gameplay context (skylight, baseboards, architecture, plates, rotated frames), then sun, sky, camera

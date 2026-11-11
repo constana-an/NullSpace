@@ -83,6 +83,7 @@ namespace NullSpace.EditorTools
             Material feature = style.FeatureWall();
             var eastWall = rooms[HallId].Find($"{GreyboxRoomBuilder.GeometryName}/{FeatureWallName}").GetComponent<Renderer>();
             eastWall.sharedMaterials = Enumerable.Repeat(feature, eastWall.sharedMaterials.Length).ToArray();
+            BuildFeaturePanels(rooms[HallId], level.rooms.First(r => r.roomId == HallId), style);
             Strip(root);
 
             camera.fieldOfView = 62f;
@@ -100,6 +101,44 @@ namespace NullSpace.EditorTools
             drift.ApplyPose(0f);
             camera.gameObject.AddComponent<MenuBackdropLayout>();
             return root;
+        }
+
+        public const string FeaturePanelsName = "FeaturePanels";
+
+        /// <summary>
+        /// The feature wall under the menu column was one flat dusk plane. Inlaid panels in two close dusk tones (three
+        /// courses, staggered joints) and one thin Peach light line at dado height that runs towards the doorway give
+        /// it a surface without adding contrast behind the menu text. Renderers only.
+        /// </summary>
+        static void BuildFeaturePanels(Transform hall, RoomLayout room, ArtLevelStyle style)
+        {
+            var b = new PartMeshBuilder();
+            float x = room.size.x * 0.5f - 0.07f, half = room.size.z * 0.5f - 0.35f;
+            (float y0, float y1, float width, float shift)[] courses =
+            {
+                (0.32f, 0.98f, 2.4f, 0f), (1.16f, 2.52f, 1.6f, 0.8f), (2.62f, 3.62f, 2.4f, 1.2f),
+            };
+            const float gap = 0.07f;
+            for (int c = 0; c < courses.Length; c++)
+            {
+                var (y0, y1, width, shift) = courses[c];
+                int k = 0;
+                for (float z = -half - shift; z < half; z += width, k++)
+                {
+                    float z0 = Mathf.Max(z, -half) + gap * 0.5f, z1 = Mathf.Min(z + width, half) - gap * 0.5f;
+                    if (z1 - z0 < 0.3f) continue;
+                    int tone = (k + c) % 2;
+                    b.Quad(new Vector3(x, y0, z0), new Vector3(x, y0, z1), new Vector3(x, y1, z1), new Vector3(x, y1, z0), Vector3.left, tone);
+                }
+            }
+            float lx = x - 0.12f;   // proud of the pilasters, so the line runs unbroken to the doorway wall
+            b.Quad(new Vector3(lx, 1.05f, -half), new Vector3(lx, 1.05f, half), new Vector3(lx, 1.09f, half), new Vector3(lx, 1.09f, -half), Vector3.left, 2);
+            var go = new GameObject(FeaturePanelsName);
+            go.transform.SetParent(hall.Find(GreyboxRoomBuilder.GeometryName), false);
+            go.AddComponent<MeshFilter>().sharedMesh = b.Bake(FeaturePanelsName);
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterials = new[] { style.FeaturePanel(false), style.FeaturePanel(true), style.FeatureGlow() };
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         /// <summary>Removes colliders and every gameplay / room component: the backdrop is renderers, lights and the volume.</summary>

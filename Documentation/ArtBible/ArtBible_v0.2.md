@@ -1073,6 +1073,14 @@ lead + 用户看 M2：“和 M1 几乎看不出区别；9 cm / 11 cm 的深度�
 - `Tools/verify.sh smoke`：EditMode 3068/3068（含新的 `MenuBackdropTests` 3 项、`PresentationContractTests`），PlayMode 冒烟 104/104；载入主菜单的 PlayMode 类（LevelFlow / ChaptersV2 / Chapters / Settings / Language / AmbientMood）22/22。
 - Release 构建成功、0 错误；构建内主菜单与 Prototype_01 都跑过 `-frametimes`。
 
+### 17.7 无缝穿门的透视膜：刷新策略（step 2，2026-11-11）
+
+- 背景：Art_v2 的已连接膜显示对面房间，图像来自在对面门的中心面、眼高处拍的立方体贴图（`Rendering/MembraneThroughView.cs`，PartnerDoor 模式）。原来开局在淡入下一次拍全，之后**每帧只渲一个面**，六个面拍完才整张换上。由此有两个问题：① CONNECT 后新连上的膜在六帧里没有贴图，显示普通发光膜（前面若有别的立方体正在拍，要等更久）；② 对面房间的箱子只在**停下来**（两次相隔 0.25 s 的位置签名相同）之后才触发重拍，所以箱子移动时膜里的箱子不动，停下后再跳过去。
+- ① 修复：玩家所在房间的膜在本帧变成"已连接 / 可通过"且还没有任何立方体时，**同一帧整张拍完**（六个面），每帧最多一张，这一帧不再推进逐面拍摄；穿门遮罩（Transitioning）期间不做。对面那一端的膜（邻接房间、半尺寸）仍走逐面拍摄。
+- ② 修复：每帧比较所有 `MovableBody` 的位姿；有箱子在动时，在玩家房间里**主相机看得到的、最近的那张膜**对应的对面房间里，只重渲箱子（旧位置 + 新位置的包围球）覆盖到的立方体面，直接写进正在显示的立方体（再生成 mip）。每帧最多 2 个面（同时有逐面拍摄在进行时最多 1 个），没渲完的面记账，下一帧接着渲；箱子停下后不再渲。若这张立方体正好在逐面重拍，就渲进那张拍摄中的临时贴图，换上时不会退回旧位置。其他膜（邻接房间、看不见的膜）仍在箱子停下后整张重拍。无图形设备（`-nographics`）时不做这一步。
+- 成本：平时每帧最多 2 次额外的单面渲染（原来 1 次）；CONNECT 那一帧一次 6 面（与开局同一条路径）。单面 1024² 约是原生 2880 × 1864 主画面像素的 1/5。
+- 测试：EditMode `ThroughViewFaceMaskTests`（包围球 → 立方体面，不会漏面）；PlayMode `SeamlessTraversalPlayTests.ArtThroughView_NewlyConnectedFilm_ShowsPartnerFromTheConnectFrame`（CONNECT 后下一次 LateUpdate 膜已有画面、只整拍一次）、`ArtThroughView_MovingBoxBehindTheFilm_IsRefreshedWithinBudget`（箱子移动时 A_01 的立方体被重渲、每帧不超预算、停下后不再渲）。
+
 ## 18. Step 2：Art_v2 烘焙光照与 06 结尾城市（2026-11-11）
 
 ### 18.1 烘焙光照（2A，用户在 G1 选了路线 b：Blender 光照贴图）

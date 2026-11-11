@@ -21,10 +21,17 @@ namespace NullSpace.Rendering
     /// and ceiling from any eye point, and objects inside the room are exact from the capture point, so the residual
     /// error at the crossing comes only from the eye's offset from the capture point. Only the cubes the player can need
     /// soon are kept (films of the current room at full size, those of the rooms one door away at half size), all at once
-    /// at level start (under the fade-in), afterwards one cube face per frame with the finished cube swapped in whole, so
-    /// no frame pays for more than one extra camera render. Also refreshed when a captured room's films change look (CONNECT, power, forced-solid), when its
+    /// at level start (under the fade-in), afterwards one cube face per frame with the finished cube swapped in whole.
+    /// Also refreshed when a captured room's films change look (CONNECT, power, forced-solid), when its
     /// pose settles, and when the movable boxes in it come to rest somewhere else. While a room rotates, its films'
     /// remaps follow it every frame. Each film also gets its fold data (outer face) and centre plane for the shader.</para>
+    /// <para>Two exceptions to one-face-a-frame (step 2): a film of the player's room that becomes connected / passable
+    /// and has no cube yet is captured whole (six faces) in that same frame, at most one per frame, so it never shows the
+    /// plain open film for the six frames a face-by-face capture would take; and while a movable body moves in the room
+    /// behind the nearest visible film of the player's room, only the cube faces that body covers (old and new place) are
+    /// re-rendered into that film's live cube, at most <see cref="MotionFaceBudget"/> faces a frame (one while a regular
+    /// capture is also stepping), so the box moves in the film instead of freezing and jumping. Steady state: at most two
+    /// extra face renders a frame; the CONNECT frame: six.</para>
     /// </summary>
     [DefaultExecutionOrder(200)]
     public sealed class MembraneThroughView : MonoBehaviour
@@ -102,6 +109,15 @@ namespace NullSpace.Rendering
         public int CaptureCount { get; private set; }
         /// <summary>Wall-clock milliseconds of the last capture (CPU side of the six-face render).</summary>
         public float LastCaptureMs { get; private set; }
+        /// <summary>Whole-cube captures made in the frame a film became connected (for tests and the cost report).</summary>
+        public int ImmediateCaptureCount { get; private set; }
+        /// <summary>Single cube faces re-rendered because a movable body moved behind a film (tests, cost report).</summary>
+        public int MotionFaceRenders { get; private set; }
+        /// <summary>Partner socket whose cube the motion refresh last updated (null before any).</summary>
+        public string LastMotionSocket { get; private set; }
+
+        /// <summary>Most cube faces the motion refresh renders in one frame.</summary>
+        public const int MotionFaceBudget = 2;
 
         /// <summary>True when <paramref name="socketId"/>'s film currently shows its partner room.</summary>
         public bool HasViewFor(string socketId)
@@ -236,10 +252,16 @@ namespace NullSpace.Rendering
         void UpdatePartnerDoor()
         {
             bool dirty = false;
+            m_NewlyOpen.Clear();
             foreach (SocketEntry s in m_Sockets)
             {
                 string p = Traversable(s.Socket) ? PartnerOf(s.Socket) : null;
-                if (!m_Partners.TryGetValue(s.Socket, out string old) || old != p) { m_Partners[s.Socket] = p; dirty = true; }
+                if (!m_Partners.TryGetValue(s.Socket, out string old) || old != p)
+                {
+                    m_Partners[s.Socket] = p;
+                    dirty = true;
+                    if (p != null) m_NewlyOpen.Add(s);
+                }
                 // A film in a captured room changed look (CONNECT, power, forced-solid): that room's cubes are stale.
                 Material m = s.Membrane.sharedMaterial;
                 if (m != s.LastMaterial)
@@ -273,12 +295,195 @@ namespace NullSpace.Rendering
             if (playerRoom != null && playerRoom != m_LastPlayerRoom) { m_LastPlayerRoom = playerRoom; dirty = true; }
 
             if (dirty) ComputeWanted();
+            bool transitioning = m_Traversal != null && m_Traversal.IsTransitioning;
+            // A film that just became connected in the player's room: whole cube now (once), not over the next six frames.
+            bool immediate = !transitioning && CaptureCount > 0 && CaptureNewlyOpen();
             bool pending = false;
             foreach (string w in m_Wanted) pending |= !Fresh(w);
+            // Boxes moving behind the film the player is looking through: refresh just the faces they cover.
+            if (!transitioning && !immediate) RefreshMoving(pending || m_JobKey != null ? 1 : MotionFaceBudget);
+            else TrackBodies();
             if (!dirty && !pending && !moving && m_JobKey == null) return;
-            // First pass renders everything wanted at once (level start, under the fade-in); later one face a frame.
-            bool transitioning = m_Traversal != null && m_Traversal.IsTransitioning;
-            ApplyPartnerDoor(transitioning ? 0 : CaptureCount == 0 ? int.MaxValue : 1);
+            // First pass renders everything wanted at once (level start, under the fade-in); later one face a frame
+            // (none in a frame that already paid for an immediate capture).
+            ApplyPartnerDoor(transitioning || immediate ? 0 : CaptureCount == 0 ? int.MaxValue : 1);
+        }
+
+        readonly List<SocketEntry> m_NewlyOpen = new List<SocketEntry>();
+
+        /// <summary>
+        /// Captures, whole and now, the cube of one film of the player's room that became connected / passable this
+        /// frame and has no cube to show yet. Returns true if it captured (that frame then renders nothing else).
+        /// </summary>
+        bool CaptureNewlyOpen()
+        {
+            foreach (SocketEntry s in m_NewlyOpen)
+            {
+                if (s.Room != m_LastPlayerRoom) continue;
+                string p = m_Partners[s.Socket];
+                if (!m_Wanted.Contains(p) || !m_BySocket.TryGetValue(p, out SocketEntry o) || o.Room == s.Room) continue;
+                if (o.Room.ActiveTransaction != null) continue; // never capture a room mid-turn
+                if (m_Cubes.TryGetValue(p, out Cube c) && c.Texture != null) continue; // has a look to keep meanwhile
+                if (m_JobKey == p) AbortJob();
+                Capture(p);
+                ImmediateCaptureCount++;
+                return true; // at most one whole cube a frame; any other falls back to one face a frame
+            }
+            return false;
+        }
+
+        // ------------------------------------------------------------------------------------------ moving bodies
+
+        readonly Dictionary<MovableBody, Pose> m_BodyPoses = new Dictionary<MovableBody, Pose>();
+        readonly Dictionary<MovableBody, Pose> m_BodyPosesNext = new Dictionary<MovableBody, Pose>();
+        readonly List<Vector4> m_Movers = new List<Vector4>(); // centre (xyz) + radius (w), old and new place
+        readonly Plane[] m_Frustum = new Plane[6];
+        string m_MotionKey;
+        int m_MotionMask, m_MotionCursor;
+
+        /// <summary>
+        /// Pose of every live movable body against last frame's; fills <see cref="m_Movers"/> with the bounding spheres of
+        /// the old and new place of each one that moved. A body seen for the first time has not moved.
+        /// </summary>
+        void TrackBodies()
+        {
+            m_Movers.Clear();
+            m_BodyPosesNext.Clear();
+            IReadOnlyList<MovableBody> all = MovableBody.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                MovableBody b = all[i];
+                if (b == null) continue;
+                Transform t = b.transform;
+                var pose = new Pose(t.position, t.rotation);
+                m_BodyPosesNext[b] = pose;
+                if (!m_BodyPoses.TryGetValue(b, out Pose was) || (was.position == pose.position && was.rotation == pose.rotation))
+                    continue;
+                float r = b.Size * 0.8661f * Mathf.Max(t.lossyScale.x, Mathf.Max(t.lossyScale.y, t.lossyScale.z)) + 0.05f;
+                m_Movers.Add(new Vector4(was.position.x, was.position.y, was.position.z, r));
+                m_Movers.Add(new Vector4(pose.position.x, pose.position.y, pose.position.z, r));
+            }
+            m_BodyPoses.Clear();
+            foreach (var pair in m_BodyPosesNext) m_BodyPoses[pair.Key] = pair.Value;
+        }
+
+        /// <summary>
+        /// Re-renders, into the live cube of the nearest visible film of the player's room, the faces covered by bodies
+        /// that moved in that film's partner room since last frame (at most <paramref name="budget"/> faces; the rest wait
+        /// for the next frames). Faces of other cubes stay as they are until the body comes to rest (CheckBodies).
+        /// </summary>
+        void RefreshMoving(int budget)
+        {
+            TrackBodies();
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return; // -nographics
+            int mask = 0;
+            string key = m_Movers.Count > 0 ? MotionFocus(out mask) : null;
+            if (key != null)
+            {
+                if (m_MotionKey != null && m_MotionKey != key && m_MotionMask != 0) MarkDirty(m_MotionKey);
+                if (m_MotionKey != key) m_MotionMask = 0;
+                m_MotionKey = key;
+                m_MotionMask |= mask;
+            }
+            if (m_MotionKey == null || m_MotionMask == 0) return;
+            if (!m_Cubes.TryGetValue(m_MotionKey, out Cube cube) || cube.Texture == null
+                || !m_BySocket.TryGetValue(m_MotionKey, out SocketEntry partner) || partner.Room.ActiveTransaction != null)
+            {
+                m_MotionKey = null;
+                m_MotionMask = 0;
+                return;
+            }
+
+            int render = 0;
+            for (int i = 0; i < 6 && budget > 0; i++)
+            {
+                int face = (m_MotionCursor + i) % 6;
+                if ((m_MotionMask & (1 << face)) == 0) continue;
+                render |= 1 << face;
+                budget--;
+            }
+            if (render == 0) return;
+            m_MotionCursor = (m_MotionCursor + 1) % 6;
+            m_MotionMask &= ~render;
+
+            int size = cube.Texture.width;
+            // Rendering into the running capture of the same cube keeps its already-rendered faces current too, so the
+            // swap at its end does not bring back an older pose of the box.
+            bool intoJob = m_JobKey == m_MotionKey && m_JobTemp != null && m_JobSize == size && m_JobPos == cube.CapturePos;
+            RenderTexture temp = intoJob ? m_JobTemp : RenderTexture.GetTemporary(CaptureDescriptor(size, cube.Texture.graphicsFormat));
+            bool was = partner.Membrane.enabled;
+            partner.Membrane.enabled = false;
+            Render(cube.CapturePos, temp, render, count: false);
+            partner.Membrane.enabled = was;
+            for (int face = 0; face < 6; face++)
+            {
+                if ((render & (1 << face)) == 0) continue;
+                Graphics.CopyTexture(temp, face, 0, cube.Texture, face, 0);
+                MotionFaceRenders++;
+            }
+            cube.Texture.GenerateMips();
+            if (!intoJob) RenderTexture.ReleaseTemporary(temp);
+            LastMotionSocket = m_MotionKey;
+        }
+
+        /// <summary>
+        /// The partner socket of the nearest film of the player's room that the main camera can see, whose cube is
+        /// current (captured from where it would be captured now) and whose partner room has a moving body; and the cube
+        /// faces those bodies cover. Null if none.
+        /// </summary>
+        string MotionFocus(out int mask)
+        {
+            mask = 0;
+            Camera cam = Camera.main;
+            if (cam == null && m_Player != null) cam = m_Player.GetComponentInChildren<Camera>();
+            if (cam == null || m_LastPlayerRoom == null) return null;
+            GeometryUtility.CalculateFrustumPlanes(cam, m_Frustum);
+            Vector3 eye = cam.transform.position;
+            string best = null;
+            float bestDistance = float.PositiveInfinity;
+            foreach (SocketEntry s in m_Sockets)
+            {
+                if (s.Room != m_LastPlayerRoom || !s.Membrane.enabled) continue;
+                m_Partners.TryGetValue(s.Socket, out string p);
+                if (p == null || !m_BySocket.TryGetValue(p, out SocketEntry o) || o.Room == s.Room) continue;
+                if (!m_Cubes.TryGetValue(p, out Cube c) || c.Texture == null || o.Room.ActiveTransaction != null) continue;
+                if (!GeometryUtility.TestPlanesAABB(m_Frustum, s.Membrane.bounds)) continue;
+                int faces = 0;
+                foreach (Vector4 m in m_Movers)
+                    if (o.Room.Contains((Vector3)m, m.w)) faces |= FaceMask((Vector3)m - c.CapturePos, m.w);
+                if (faces == 0) continue;
+                if ((CapturePoint(o) - c.CapturePos).sqrMagnitude > 1e-6f) continue; // stale pose: the regular capture fixes it
+                float distance = (s.Membrane.bounds.center - eye).sqrMagnitude;
+                if (distance >= bestDistance) continue;
+                bestDistance = distance;
+                best = p;
+                mask = faces;
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Cube faces (bit = <see cref="CubemapFace"/> index) whose 90-degree view pyramid from the capture point meets a
+        /// sphere at <paramref name="d"/> (relative to the capture point) of radius <paramref name="r"/>. Conservative.
+        /// </summary>
+        public static int FaceMask(Vector3 d, float r)
+        {
+            if (d.sqrMagnitude <= r * r) return 63;
+            float k = -r * 1.41421356f; // side planes (axis +- tangent) / sqrt(2), so the sphere's reach scales by sqrt(2)
+            float ax = Mathf.Abs(d.x), ay = Mathf.Abs(d.y), az = Mathf.Abs(d.z);
+            int mask = 0;
+            if (d.x - ay >= k && d.x - az >= k) mask |= 1 << (int)CubemapFace.PositiveX;
+            if (-d.x - ay >= k && -d.x - az >= k) mask |= 1 << (int)CubemapFace.NegativeX;
+            if (d.y - ax >= k && d.y - az >= k) mask |= 1 << (int)CubemapFace.PositiveY;
+            if (-d.y - ax >= k && -d.y - az >= k) mask |= 1 << (int)CubemapFace.NegativeY;
+            if (d.z - ax >= k && d.z - ay >= k) mask |= 1 << (int)CubemapFace.PositiveZ;
+            if (-d.z - ax >= k && -d.z - ay >= k) mask |= 1 << (int)CubemapFace.NegativeZ;
+            return mask;
+        }
+
+        void MarkDirty(string partnerSocket)
+        {
+            if (m_Cubes.TryGetValue(partnerSocket, out Cube c)) c.Dirty = true;
         }
 
         bool Traversable(string socket) => graph != null && graph.Graph != null && !graph.Graph.IsSealed(socket)
@@ -573,7 +778,9 @@ namespace NullSpace.Rendering
             return rt;
         }
 
-        void Render(Vector3 position, RenderTexture target, int faceMask = 63)
+        /// <param name="count">False for the motion refresh's single faces: they are not cube captures (CaptureCount,
+        /// LastCaptureMs) and must not change the first-pass test (CaptureCount == 0).</param>
+        void Render(Vector3 position, RenderTexture target, int faceMask = 63, bool count = true)
         {
             if (m_Capture == null)
             {
@@ -594,6 +801,7 @@ namespace NullSpace.Rendering
             m_Capture.transform.position = position;
             float start = Time.realtimeSinceStartup;
             m_Capture.RenderToCubemap(target, faceMask);
+            if (!count) return;
             LastCaptureMs = (Time.realtimeSinceStartup - start) * 1000f;
             CaptureCount++;
         }
