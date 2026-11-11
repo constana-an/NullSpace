@@ -257,16 +257,16 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **构建自动通关** `-autoplay`（`PrototypeAutoplay`）：在构建里按 §4.7 主解驱动游戏组件走完全程并 Reset，Player.log 写 `[Autoplay] PASS/FAIL`，退出码 0/1。
 - v0.1 试玩包与验收（已归档）：`Documentation/Archive/v0.1/Playtest/Playtest_Kit_v0.1.md`、`Documentation/Archive/v0.1/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（Issue 记在这里；仓库有 `origin`，但 Issue 不走远端）。
 
-## 当前状态（快照，2026-11-08 晚；每次里程碑覆盖重写，不要往下追加流水账）
+## 当前状态（快照，2026-11-10 晚；每次里程碑覆盖重写，不要往下追加流水账）
 
 - **阶段**：章节化 + 第 3 章机制。已提交：章节系统 v2、第 1 章 B 翼、第 2 章机制（箱子穿门）、折纸线 S16 细节轮（`3a71351`）、**第 3 章四个机制的运行时**（契约 `Architecture/Ch3_Mechanics_Contract.md` 已冻结，P1 `9b345fc` 纯逻辑 → P2a FOLD `7c2c54a` → P2b 双轴 `b961195` → P2c 光束 `3a82998` → P2d 剪 `015f150`）。
 - **第 3 章机制（灰盒，可玩）**：FOLD（F / R3，折痕板 `kind:"Fold"`，`maxActiveFolds`，同房间可折，展开被占即拒绝）；双轴旋转（`allowedAxes` 1–2 根，预览里 V / 十字键下切轴，`RoomPose` 24 姿态，十字安全带）；光束（关卡 `sun` 世界系不动、壳上 `apertures` 随房间转、`Sensor` 固定装置经 `IPowerSource` 与压板 OR 供电、光穿已连接的门最多 4 次、玩家不挡光、开局无防抖）；剪（`kind:"Cut"` + 关卡 `cuts` 成对、紧贴不可旋转房间、按住交互 0.8 s、真开口不传送、Reset 恢复）。能力开关 `abilities.fold / cut` 缺省 false。沙盒：`Sandbox_{Fold,DualAxis,Beam,Cut}_01`（不在 Chapters.json）；`Sandbox_DualAxis_01` 不强制两轴（单靠门位做不到，翼 A 关卡要加约束 + 求解器）。
 - **内容现状**：第 1 章 = 教学 01–05 + B 翼 2 关 + 终章 06；第 2、3 章在 `Resources/Chapters.json` 里是空章。
-- **第 3 章关卡（2026-11-09）**：共 12 关 = 教学 T1–T3（FOLD）+ 翼 A/B/C 各 2 关 + 终章 3 关（顺序游玩；任意 2 翼解锁）。概念 `GDD/Levels_C3_v0.1.md`，细设 `GDD/c3/Levels_C3_{T,A,B,C}_v0.2.md`。已有 9 关进 `Data/Levels/Level_C3_*`（求解器 v2 证明 + 机器人测试 `LevelC3{T,A,B,C}PlayTests` 全过），**尚未接入 Chapters.json**；终章 F1–F3 未设计。章节 v2.1 支持 `finale` 数组。求解器 v2：`Tools/LevelSolver/solve.py`（24 姿态、FOLD、剪、光束、箱子 sidecar `levels/<id>.solver.json`，`--forbid`）。世界文字用 `SHD_WorldText`（有深度，EXIT 不再透视）。
+- **第 3 章关卡（2026-11-10）**：共 12 关 = 教学 T1–T3（FOLD）+ 翼 A/B/C 各 2 关 + 终章 3 关（顺序游玩；任意 2 翼解锁）。概念 `GDD/Levels_C3_v0.1.md`，细设 `GDD/c3/Levels_C3_{T,A,B,C}_v0.2.md`。9 关在 `Data/Levels/Level_C3_*`（求解器 v2 证明 + 机器人 `LevelC3{T,A,B,C}PlayTests`），用户已试玩（`Tools/playtest_c3.sh <n>` 开关），**尚未接入 Chapters.json**；终章 F1–F3 未设计。第 2 章由另一会话做（11 关已入库，`Tools/playtest_c2.sh`）。
 - **用户的规划（权威）**：每章 6–12 关，首发至少 3 章；第 1、2 章共用 Art_v2，第 3 章折纸 D2（`ArtBible/Chapter3_Paper_Direction.md`）；02 与 03 之间不加过渡关；每章 = 教学关 → 2–3 条翼 → 终章，完成任意 2 条翼解锁终章；第 1 章 A、C 翼做完后 `wingsRequired` 改 2；第 2 章不做可选目标。第 3 章：教学 = FOLD；翼 A 双轴；翼 B 光束；翼 C 剪；终章串联。
 - **折纸风格线**：编译器 v2（4–16 m 任意长宽、4 m 层高、多窗、地面舱口；不支持可旋转房、天花板舱口）；S16 对比图 `ArtBible/img/s16/S16_unity_vs_hero.jpg`（光柱边缘光、折纸箱、小标签、白膜、无窗棂重影已做）；剩余差距：大面墙 / 拱顶轻微斑驳、墙顶黑缝偏重、近景立方体偏平、托盘 / 灯 / 线缆 / EXIT 仍是 Paper_v1。帧时（M3）：720p 2.7 ms，原生 2880×1864 15.0 ms（填充率受限）。第 3 章机制的折纸外观（折痕板、折叠动画、光柱、感光板、剪口动画）尚未做。不用百分比自评。
-- **验证状态**（2026-11-08，`015f150`）：EditMode **2995/2995**、PlayMode **251/251**；Release 构建 0 错误；构建内 `-autoplay` 九关 PASS（180.4 s）；所有已有场景指纹逐字节不变（`Sandbox_Paper_01` 的 `PF_Player/ShadowProxy` 一行时有时无，是已知偶发）。
-- **工作方式**：lead 写契约与验收；**codex 承担主要实现与测试，在临时 git worktree（`../NullSpace-codex`，只写代码不跑 Unity）里工作，lead 以补丁合回主工作区再跑 `verify.sh`**；kimi 只做小任务；Claude subagent 做美术与难题。codex 测试的常见坑：同一帧多个键盘事件互相覆盖（每帧一个）、带防抖的状态首帧要正确、改可见性会打断反射式旧测试。不改系统设置；不推送远端。
+- **验证状态**（2026-11-10，`a75168a`）：EditMode **3191/3191**；PlayMode 全量（3 分片约 8 分钟）**420/423**，失败 = #34（C2A2 堆箱偶发）+ #36（C3C2 / C3T2 在固定步长时钟下确定性失败，构建内 autoplay 却通过，待查）；Release 构建 0 错误。
+- **工作方式**：lead 写契约与验收、本地提交（逐个写路径，**不要 `git add -A`**：同一工作区有多个会话，曾把别人未测的改动扫进自己的提交）；不推送远端（用户点头才推）。外部代理：**codex 额度已用完（2026-11-10）**；**Antigravity CLI `agy` 可用**（`agy -p "<prompt>" --mode accept-edits`，在临时 worktree 里用，按 codex 的补丁流程合回，是否能跑 Unity 未验证，先当不能）；kimi 只做小任务；Claude subagent 做美术、难题和改测试。不改系统设置。
 - **已知问题**：`Documentation/Issues.md`。开放：#9 Windows 实测、#22、#25 真机鼠标灵敏度、#28 06 箱子站位（可降级）。
-- **下一步**：① 用户试玩四个沙盒、看 S16 对比图后定手感与美术取舍；② 第 3 章机制的折纸外观（美术线）；③ 求解器扩展（FOLD / 剪 / 24 姿态 / 光束，契约 §7）；④ 第 3 章关卡设计（教学 3–4 关 → 3 翼 → 终章）；⑤ 第 1 章 A / C 翼；⑥ 第 2 章关卡设计；⑦ 检查点与扫描器规模；⑧ 外部试玩带 `Player.log`。
+- **下一步**：① 第 3 章终章 F1–F3（概念 → 用户确认 → 求解器 → 机器人 → 试玩）；② 把第 3 章 9 关接入 `Chapters.json`（teaching / wings / `wingsRequired: 2` / `finale` 数组）；③ #36；④ 第 3 章机制的折纸外观；⑤ 第 1 章 A / C 翼；⑥ 检查点与扫描器规模；⑦ 外部试玩。门牌（`DoorNameplate`，名字 `<房间>-<序号>`，`DoorLabels`）已做，扫描器 / 提示同名；新关卡的 socketId 可以随便起，玩家看不到。
 - **工程位置**：只在 `~/Dev/NullSpace` 工作；旧 iCloud 副本已废弃（Issue #14）。
