@@ -108,7 +108,7 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - **Player 的 transform 原点 = 胶囊中心**，胶囊轴 = `transform.up`；`FeetPosition` 换算脚底。改重力时绕中心转身，不会把头甩进墙里。
 - `PlayerGravity` 只存方向（总是吸附到 6 个轴向），`PlayerMotor` 每步把身体 up 以 `upAlignSpeed` 转向它。所有移动、地面检测、跳跃都相对当前 up，不准写死 `Vector3.up`。
 - 运动：skin 收缩胶囊做 CapsuleCast 滑动碰撞 + 穿透修正 + 地面吸附 + 上台阶（≤ `stepHeight` 0.3 m，按接触点高度判定）；静止时离表面半个 skin（0.01 m）。碰撞查询靠引用跳过自身碰撞体，**不依赖 Layer**。
-- 运动不变量（都有测试覆盖，改动前先跑 PlayMode）：地面接触只改位移、**不产生竖直速度**；上升中的身体不算着地；穿透修正只改位置不改速度；判定着地的同一步就贴到地面（探针有几厘米余量，否则会"悬空落地"）。违反任意一条都会出现"台阶/斜坡把人弹飞""跳不起来"或落地镜头异常。
+- 运动不变量（都有测试覆盖，改动前先跑 PlayMode）：地面接触只改位移、**不产生竖直速度**；上升中的身体不算着地；穿透修正只改位置不改速度；判定着地的同一步就贴到地面（探针有几厘米余量，否则会"悬空落地"）；空中接触只能减速、**不能增加上升速度**（否则箱沿 / 台沿把人抛起，按住前进能爬上比跳跃更高的箱堆，#34）。违反任意一条都会出现"台阶/斜坡把人弹飞""跳不起来"或落地镜头异常。
 - 测试注意：协程的 `yield return null` 在 Update 之后、LateUpdate 之前恢复，所以要被测试读取的表现逻辑放在晚序 `Update`（`DefaultExecutionOrder(100)`）而不是 LateUpdate；batch 模式帧极短，按时间等待，不要按帧数等待。
 - 默认手感参数取 v1.1 §4.1 原型基准：走 4.0 m/s、重力 9.81、终端 20 m/s、跳跃顶点 1.1 m（可登 ≤ 1.0 m 的台面，有测试）、台阶 0.3 m。关卡尺寸按这些值设计。加速 20 / 减速 40 m/s²（约 0.2 s 起步、0.1 s / 0.2 m 停下；S6C 前是 26，试玩读成"滑行"）。
 - 交互：相机中心射线，最近的非 trigger 碰撞体挡住射线；目标实现 `NullSpace.Core.IInteractable`（`Verb` 目前用 ASCII，等 CJK 字体就绪后再改）。
@@ -136,7 +136,7 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - **RoomGraph**（纯 C#，`Rooms/RoomGraph.cs`）：节点、Socket（kind/type/enabled/discovered）、双向连接。`Connect` 先验证（启用、两端都是 Reconfigurable、类型相同、都已发现、未相连、被切断的旧伙伴不能是 Fixed）再整体应用**替换语义**：两端旧连接断开，旧伙伴变密封。拒绝时图不变。Snapshot/Restore 给 Reset Puzzle 用。
 - **RoomGraphManager**（场景 `RoomGraph`）：从生成场景用的同一份关卡 JSON（TextAsset）建图；维护膜状态；玩家所在房间的 Socket 自动"已发现"。所有改连接都走 `TryConnect`，UI 不直接改图。
 - **DoorTraversalSolver**（纯数学，`Spatial/`）：刚性映射 + 180° Flip、重力兼容判定、"重力优先"重定向、出口盒、穿越判定、再武装。`DoorFrame` 从 Socket 当前世界位姿 + CellGravity 实时算类别（LowWall / HighWall / FloorHatch / CeilingHatch）和门槛高度，所以 ROTATE 之后自动正确。
-- **DoorTraversalController**：玩家胶囊中心越过已连接、已武装 Socket 的门洞平面（墙中心面）→ Transitioning（Stasis + 淡出 0.15 s，兼容时 0.08 s）→ 黑帧里一次性设重力、位姿、俯仰、速度 → 淡入（淡入期间已可操作）。出口 Socket 解除武装，直到玩家身体离开**门洞矩形** 1 m（不是离中心 1 m，否则 2.2 m 舱口会在脚下重新打开）；FLOOR 出口期间舱口膜强制实心。出口盒被占时拒绝并把玩家放回。房间查找带 0.6 m 余量（触发面在墙中心，内表面外 t/2）。
+- **DoorTraversalController**：玩家胶囊中心越过已连接、已武装 Socket 的门洞平面（墙中心面）→ **重力兼容的穿越是无缝的**（2026-11-10）：同一帧内应用刚性映射，没有淡黑、没有 Stasis、不进 Transitioning，速度 / 朝向 / 俯仰 / 输入原样带过去（日志 `seamless=true`，`SeamlessPassCount`）；Art_v2 的膜用立方体贴图显示对面房间（`SHD_MembraneView`、`MembraneThroughView`）。**要改重力的穿越**仍走 Transitioning：Stasis + 0.15 s 遮罩（`SHD_TraversalVeil`）→ 遮罩里一次性设重力、位姿、俯仰、速度 → 淡入（淡入期间已可操作）。出口再武装：**舱口出口**解除武装，直到玩家身体离开**门洞矩形** 1 m（不是离中心 1 m，否则 2.2 m 舱口会在脚下重新打开），FLOOR 出口期间舱口膜强制实心；**墙门出口保持武装**（膜没有碰撞，解除武装会让转身走回的玩家掉进房间之间的缝，#38；到达时身体在平面内侧且向内运动，不会来回弹）。出口盒被占时拒绝并把玩家放回。房间查找带 0.6 m 余量（触发面在墙中心，内表面外 t/2）。
 - **ConnectController**：C 进入；准星对准当前房间的门（射线与门洞平面求交 + 遮挡检测）→ 确认选源（必须红框）→ 在"已发现"的红框门里切换目标 → 确认后交给 `TryConnect`。被选中的门框红/Navy 闪烁；连接成功两端闪烁 + 合成提示音。
 - **扫描器** `ScannerView`（Tab，CONNECT 时自动打开）：当前房间的 Socket（类型、实时类别、连接）、其他已发现 Socket、两端都已发现的连接（B5 部分图）。
 - **状态优先级**（`PlayerInputController`，GDD 7.10）：Transitioning（全冻结）> ROTATE 预览/旋转 > CONNECT 选择 > Idle。
@@ -156,7 +156,7 @@ t(){ perl -e 'alarm shift; exec @ARGV' "$@" </dev/null; }   # 用法：t 60 unit
 
 `Tools/verify.sh`（生成 + EditMode）、`Tools/verify.sh play`（再加 PlayMode）、`FILTER=NullSpace.Tests.PlayMode.XxxTests Tools/verify.sh play-only`。带锁（多个 agent 可同时调用，自动排队），只输出失败摘要；退出码 0 全绿 / 1 编译或生成失败 / 2 测试失败。
 
-**分级测试（2026-11-09 用户要求；全量 PlayMode 已近 50 分钟，不要每轮都跑）**：
+**分级测试（2026-11-09 用户要求）**：全量 `Tools/verify.sh play` 现在约 5 分钟（2026-11-10，Issue #35：`NULLSPACE_TEST_FPS=60` 固定步长 + 3 个并行分片 `../NullSpace-shardN`；`SHARDS=1` 单进程约 6 分钟 PlayMode）。测试里要"真实时间"用 `Core/GameClock`，强制步长后用 `TestRunClock.Restore()` 复原。新内容仍先跑小集合：
 
 | 改动 | 跑什么 |
 |---|---|
@@ -257,7 +257,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **构建自动通关** `-autoplay`（`PrototypeAutoplay`）：在构建里按 §4.7 主解驱动游戏组件走完全程并 Reset，Player.log 写 `[Autoplay] PASS/FAIL`，退出码 0/1。
 - v0.1 试玩包与验收（已归档）：`Documentation/Archive/v0.1/Playtest/Playtest_Kit_v0.1.md`、`Documentation/Archive/v0.1/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（Issue 记在这里；仓库有 `origin`，但 Issue 不走远端）。
 
-## 当前状态（快照，2026-11-10 晚；每次里程碑覆盖重写，不要往下追加流水账）
+## 当前状态（快照，2026-11-11；每次里程碑覆盖重写，不要往下追加流水账）
 
 - **阶段**：章节化 + 第 3 章机制。已提交：章节系统 v2、第 1 章 B 翼、第 2 章机制（箱子穿门）、折纸线 S16 细节轮（`3a71351`）、**第 3 章四个机制的运行时**（契约 `Architecture/Ch3_Mechanics_Contract.md` 已冻结，P1 `9b345fc` 纯逻辑 → P2a FOLD `7c2c54a` → P2b 双轴 `b961195` → P2c 光束 `3a82998` → P2d 剪 `015f150`）。
 - **第 3 章机制（灰盒，可玩）**：FOLD（F / R3，折痕板 `kind:"Fold"`，`maxActiveFolds`，同房间可折，展开被占即拒绝）；双轴旋转（`allowedAxes` 1–2 根，预览里 V / 十字键下切轴，`RoomPose` 24 姿态，十字安全带）；光束（关卡 `sun` 世界系不动、壳上 `apertures` 随房间转、`Sensor` 固定装置经 `IPowerSource` 与压板 OR 供电、光穿已连接的门最多 4 次、玩家不挡光、开局无防抖）；剪（`kind:"Cut"` + 关卡 `cuts` 成对、紧贴不可旋转房间、按住交互 0.8 s、真开口不传送、Reset 恢复）。能力开关 `abilities.fold / cut` 缺省 false。沙盒：`Sandbox_{Fold,DualAxis,Beam,Cut}_01`（不在 Chapters.json）；`Sandbox_DualAxis_01` 不强制两轴（单靠门位做不到，翼 A 关卡要加约束 + 求解器）。
@@ -265,8 +265,8 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **第 3 章关卡（2026-11-10）**：共 12 关 = 教学 T1–T3（FOLD）+ 翼 A/B/C 各 2 关 + 终章 3 关（顺序游玩；任意 2 翼解锁）。概念 `GDD/Levels_C3_v0.1.md`，细设 `GDD/c3/Levels_C3_{T,A,B,C}_v0.2.md`。9 关在 `Data/Levels/Level_C3_*`（求解器 v2 证明 + 机器人 `LevelC3{T,A,B,C}PlayTests`），用户已试玩（`Tools/playtest_c3.sh <n>` 开关），**尚未接入 Chapters.json**；终章 F1–F3 未设计。第 2 章由另一会话做（11 关已入库，`Tools/playtest_c2.sh`）。
 - **用户的规划（权威）**：每章 6–12 关，首发至少 3 章；第 1、2 章共用 Art_v2，第 3 章折纸 D2（`ArtBible/Chapter3_Paper_Direction.md`）；02 与 03 之间不加过渡关；每章 = 教学关 → 2–3 条翼 → 终章，完成任意 2 条翼解锁终章；第 1 章 A、C 翼做完后 `wingsRequired` 改 2；第 2 章不做可选目标。第 3 章：教学 = FOLD；翼 A 双轴；翼 B 光束；翼 C 剪；终章串联。
 - **折纸风格线**：编译器 v2（4–16 m 任意长宽、4 m 层高、多窗、地面舱口；不支持可旋转房、天花板舱口）；S16 对比图 `ArtBible/img/s16/S16_unity_vs_hero.jpg`（光柱边缘光、折纸箱、小标签、白膜、无窗棂重影已做）；剩余差距：大面墙 / 拱顶轻微斑驳、墙顶黑缝偏重、近景立方体偏平、托盘 / 灯 / 线缆 / EXIT 仍是 Paper_v1。帧时（M3）：720p 2.7 ms，原生 2880×1864 15.0 ms（填充率受限）。第 3 章机制的折纸外观（折痕板、折叠动画、光柱、感光板、剪口动画）尚未做。不用百分比自评。
-- **验证状态**（2026-11-10，`a75168a`）：EditMode **3191/3191**；PlayMode 全量（3 分片约 8 分钟）**420/423**，失败 = #34（C2A2 堆箱偶发）+ #36（C3C2 / C3T2 在固定步长时钟下确定性失败，构建内 autoplay 却通过，待查）；Release 构建 0 错误。
+- **验证状态**（2026-11-11，`f761cd7`）：EditMode **3191/3191**；PlayMode 全量（3 分片，墙钟约 3 分钟）**426/426**（#34、#36 已修，见 Issues）；Release 构建 0 错误；构建内 `-batchmode -nographics -autoplay` 9 关 PASS、0 异常。
 - **工作方式**：lead 写契约与验收、本地提交（逐个写路径，**不要 `git add -A`**：同一工作区有多个会话，曾把别人未测的改动扫进自己的提交）；不推送远端（用户点头才推）。外部代理：**codex 额度已用完（2026-11-10）**；**Antigravity CLI `agy` 可用**（`agy -p "<prompt>" --mode accept-edits`，在临时 worktree 里用，按 codex 的补丁流程合回，是否能跑 Unity 未验证，先当不能）；kimi 只做小任务；Claude subagent 做美术、难题和改测试。不改系统设置。
 - **已知问题**：`Documentation/Issues.md`。开放：#9 Windows 实测、#22、#25 真机鼠标灵敏度、#28 06 箱子站位（可降级）。
-- **下一步**：① 第 3 章终章 F1–F3（概念 → 用户确认 → 求解器 → 机器人 → 试玩）；② 把第 3 章 9 关接入 `Chapters.json`（teaching / wings / `wingsRequired: 2` / `finale` 数组）；③ #36；④ 第 3 章机制的折纸外观；⑤ 第 1 章 A / C 翼；⑥ 检查点与扫描器规模；⑦ 外部试玩。门牌（`DoorNameplate`，名字 `<房间>-<序号>`，`DoorLabels`）已做，扫描器 / 提示同名；新关卡的 socketId 可以随便起，玩家看不到。
+- **下一步**：① 第 3 章终章 F1–F3（概念 → 用户确认 → 求解器 → 机器人 → 试玩）；② 把第 3 章 9 关接入 `Chapters.json`（teaching / wings / `wingsRequired: 2` / `finale` 数组）；③ #37 推轴随帧率变化（低优先）；④ 第 3 章机制的折纸外观；⑤ 第 1 章 A / C 翼；⑥ 检查点与扫描器规模；⑦ 外部试玩。门牌（`DoorNameplate`，名字 `<房间>-<序号>`，`DoorLabels`）已做，扫描器 / 提示同名；新关卡的 socketId 可以随便起，玩家看不到。
 - **工程位置**：只在 `~/Dev/NullSpace` 工作；旧 iCloud 副本已废弃（Issue #14）。
