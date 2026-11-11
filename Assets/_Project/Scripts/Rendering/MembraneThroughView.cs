@@ -261,9 +261,9 @@ namespace NullSpace.Rendering
                 dirty = true;
             }
 
-            if (Time.unscaledTime >= m_NextBodyCheck)
+            if (NullSpace.Core.GameClock.UnscaledTime >= m_NextBodyCheck)
             {
-                m_NextBodyCheck = Time.unscaledTime + 0.25f;
+                m_NextBodyCheck = NullSpace.Core.GameClock.UnscaledTime + 0.25f;
                 CheckBodies();
             }
 

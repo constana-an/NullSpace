@@ -710,6 +710,7 @@ namespace NullSpace.Rooms
             Quaternion discRotation = Quaternion.FromToRotation(Vector3.up, axis);
             foreach (float sign in new[] { 1f, -1f })
             {
+                if (AxisDiscBlocked(room, axis * sign)) continue;
                 boxes.Add(new BoxSpec(sign > 0f ? "AxisDisc_Pos" : "AxisDisc_Neg", GreyboxPart.AxisDisc,
                     pivot + axis * (sign * (half - AxisDiscThickness * 0.5f)),
                     new Vector3(AxisDiscDiameter, AxisDiscThickness * 0.5f, AxisDiscDiameter), discRotation));
@@ -776,12 +777,39 @@ namespace NullSpace.Rooms
                 Vector3 axis = RoomRotationMath.AxisVector(rotationAxis);
                 Quaternion rotation = Quaternion.FromToRotation(Vector3.up, axis);
                 foreach (float sign in new[] { 1f, -1f })
-                    boxes.Add(new BoxSpec($"AxisDisc_{rotationAxis}_{(sign > 0f ? "Pos" : "Neg")}", GreyboxPart.AxisDisc,
+                    if (!AxisDiscBlocked(room, axis * sign))
+                        boxes.Add(new BoxSpec($"AxisDisc_{rotationAxis}_{(sign > 0f ? "Pos" : "Neg")}", GreyboxPart.AxisDisc,
                         pivot + axis * (sign * (half - AxisDiscThickness * 0.5f)),
                         new Vector3(AxisDiscDiameter, AxisDiscThickness * 0.5f, AxisDiscDiameter), rotation));
             }
             boxes.Add(new BoxSpec("Lamp", GreyboxPart.Lamp, new Vector3(0f, room.size.y - LampThickness * 0.5f, 0f),
                 new Vector3(LampSize, LampThickness, LampSize)));
+        }
+
+        /// <summary>
+        /// A Signal Red axis disc is left out where it would overlap a door opening (or a sensor / tray) on that face:
+        /// a red dot floating in a centred doorway reads as a door marking (2026-11-10 playtest). The rotation preview
+        /// still draws the axis.
+        /// </summary>
+        static bool AxisDiscBlocked(RoomLayout room, Vector3 normal)
+        {
+            float half = room.size.x * 0.5f;
+            Vector3 n = Abs(normal);
+            var disc = new Bounds(room.LocalPivot + normal * half,
+                (Vector3.one - n) * (AxisDiscDiameter + 0.1f) + n * (room.wallThickness * 2f + 0.2f));
+            foreach (DoorLayout door in room.doors)
+                if (Vector3.Dot(OutwardNormal(door), normal) > 0.5f && DoorCut(room, door).Intersects(disc)) return true;
+            foreach (FixtureLayout fixture in room.fixtures)
+            {
+                if (fixture.IsSensor && Vector3.Dot(FaceGeometry.Normal(fixture.FaceSide), normal) > 0.5f
+                    && fixture.GetBounds(room).Intersects(disc)) return true;
+                if (fixture.IsTray)
+                {
+                    TrayGeometry tray = GetTrayGeometry(room, fixture);
+                    if (Vector3.Dot(-tray.InwardNormal, normal) > 0.5f && tray.TrayBounds.Intersects(disc)) return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Room-local outward normal of the wall or slab a door is in.</summary>

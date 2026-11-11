@@ -31,7 +31,7 @@ namespace NullSpace.Rooms
         {
             var visual = new GameObject(box.Name);
             visual.transform.SetParent(parent, false);
-            visual.transform.localPosition = box.Center;
+            visual.transform.localPosition = box.Part == GreyboxPart.PlateSurface ? ProudPlateCenter(box) : box.Center;
             visual.transform.localRotation = box.Rotation;
             visual.transform.localScale = box.Size;
             visual.AddComponent<MeshFilter>().sharedMesh = box.Part == GreyboxPart.AxisDisc ? GetCylinderMesh() : GetCubeMesh();
@@ -41,6 +41,23 @@ namespace NullSpace.Rooms
             if (mat != null) renderer.sharedMaterial = mat;
             if (box.Part == GreyboxPart.Glass) renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return visual;
+        }
+
+        /// <summary>Visual lift of a plate surface above the face it lies in (render only; the solver box stays flush).</summary>
+        public const float PlateLift = 0.002f;
+
+        /// <summary>
+        /// The solver's plate box is flush with the face (its room-side face coplanar with the floor / wall surface),
+        /// which z-fights in the greybox look. Move it along its thin axis towards the room so that face sits
+        /// <see cref="PlateLift"/> proud. The plate lies inside the face slab, so "towards the room" is towards the
+        /// room-local origin along that axis (floor: +y; ceiling: −y; walls: towards x / z = 0).
+        /// </summary>
+        public static Vector3 ProudPlateCenter(BoxSpec box)
+        {
+            Vector3 s = box.Size, c = box.Center; // the solver box spans [-thickness, 0] into the slab
+            int axis = s.x <= s.y && s.x <= s.z ? 0 : s.y <= s.z ? 1 : 2;
+            c[axis] += c[axis] < 0f ? PlateLift : -PlateLift;
+            return c;
         }
 
         static Mesh GetCylinderMesh()

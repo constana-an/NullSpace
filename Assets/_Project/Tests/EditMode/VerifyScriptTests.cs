@@ -20,7 +20,8 @@ namespace NullSpace.Tests.EditMode
                     @"--output\s+(?:""(?<path>[^""]+)""|'(?<path>[^']+)'|(?<path>\S+))");
                 Assert.IsTrue(output.Success, $"missing result path: {run.Value}");
                 string result = output.Groups["path"].Value;
-                StringAssert.EndsWith(".xml", result);
+                // A literal path must be an .xml; a shell variable (run_play's "$3") is checked by the rm rule below.
+                if (!result.StartsWith("$")) StringAssert.EndsWith(".xml", result);
 
                 // Ignore blank lines and comments, but require removal immediately before this invocation.
                 string previous = "";
