@@ -210,7 +210,7 @@ namespace NullSpace.Audio
             float t = 0f;
             while (t < seconds && m_Music != null)
             {
-                t += Time.unscaledDeltaTime;
+                t += NullSpace.Core.GameClock.UnscaledDeltaTime;
                 float k = 1f - Mathf.Clamp01(t / seconds);
                 // Keep the bus math consistent: write through the same formula as Update, with the fade factor.
                 m_MusicFade = k;
@@ -229,7 +229,7 @@ namespace NullSpace.Audio
             // --- ending duck (contract: Music / Ambient buses to 0 within 2 s of Detaching) ----------------------
             if (m_Ending == null)
             {
-                m_FindCooldown -= Time.unscaledDeltaTime;
+                m_FindCooldown -= NullSpace.Core.GameClock.UnscaledDeltaTime;
                 if (m_FindCooldown <= 0f)
                 {
                     m_FindCooldown = 0.5f;
@@ -243,14 +243,14 @@ namespace NullSpace.Audio
                     m_EndingDuckT = 0f;
                     StopMusicLayer(EndingDuckSeconds); // reduced-motion / fade-out branches stop the layer too
                 }
-                m_EndingDuckT += Time.unscaledDeltaTime;
+                m_EndingDuckT += NullSpace.Core.GameClock.UnscaledDeltaTime;
                 float duck = 1f - Mathf.Clamp01(m_EndingDuckT / EndingDuckSeconds);
                 AudioBus.SetDuck(AudioBusId.Music, duck);
                 AudioBus.SetDuck(AudioBusId.Ambient, duck);
             }
 
             // --- per-frame levels ---------------------------------------------------------------------------------
-            m_Gain = Mathf.MoveTowards(m_Gain, 1f, Time.unscaledDeltaTime / m_Mood.FadeInSeconds);
+            m_Gain = Mathf.MoveTowards(m_Gain, 1f, NullSpace.Core.GameClock.UnscaledDeltaTime / m_Mood.FadeInSeconds);
             float sceneScale = SceneManager.GetActiveScene().name == LevelSequence.MainMenuScene
                 ? MenuSceneGainScale
                 : 1f;

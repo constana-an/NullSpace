@@ -126,7 +126,7 @@ namespace NullSpace.Puzzles
             else Debug.LogError($"[Autoplay] FAIL: {FailReason}");
             if (QuitWhenDone)
             {
-                yield return new WaitForSecondsRealtime(1f);
+                yield return NullSpace.Core.GameClock.WaitUnscaled(1f);
                 Application.Quit(Passed == true ? 0 : 1);
             }
         }

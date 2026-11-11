@@ -552,7 +552,7 @@ namespace NullSpace.Player
         }
 
         static void Log(string message) =>
-            Debug.Log($"[Playtest] input {message} t={Time.unscaledTime:0.000}");
+            Debug.Log($"[Playtest] input {message} t={NullSpace.Core.GameClock.UnscaledTime:0.000}");
 
         void UpdateFold(float strafe)
         {
@@ -577,9 +577,9 @@ namespace NullSpace.Player
         {
             if (Mathf.Abs(strafe) >= StrafeThreshold && Mathf.Abs(m_LastStrafe) < StrafeThreshold) return strafe > 0f ? 1 : -1;
             float cycle = m_RotateCycle.ReadValue<float>();
-            if (Mathf.Abs(cycle) > 0.1f && Time.unscaledTime - m_LastCycleTime >= CycleRepeatDelay)
+            if (Mathf.Abs(cycle) > 0.1f && NullSpace.Core.GameClock.UnscaledTime - m_LastCycleTime >= CycleRepeatDelay)
             {
-                m_LastCycleTime = Time.unscaledTime;
+                m_LastCycleTime = NullSpace.Core.GameClock.UnscaledTime;
                 // Wheel down (negative) moves down the list.
                 return cycle > 0f ? -1 : 1;
             }

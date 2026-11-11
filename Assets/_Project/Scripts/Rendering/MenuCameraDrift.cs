@@ -48,7 +48,7 @@ namespace NullSpace.Rendering
             m_HaveTurnBase = true;
         }
 
-        void LateUpdate() => ApplyPose(Time.unscaledTime, GameSettings.ViewBobScale(1f));
+        void LateUpdate() => ApplyPose(NullSpace.Core.GameClock.UnscaledTime, GameSettings.ViewBobScale(1f));
 
         /// <summary>Applies the pose at time <paramref name="t"/> (seconds) with full motion (captures, tests).</summary>
         public void ApplyPose(float t) => ApplyPose(t, 1f);

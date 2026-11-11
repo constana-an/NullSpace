@@ -3,13 +3,23 @@
 # Serialised with a lock so several agents can call it without starting two Unity processes on this project.
 #
 #   Tools/verify.sh            generate + EditMode
-#   Tools/verify.sh play       generate + EditMode + PlayMode
+#   Tools/verify.sh play       generate + EditMode + PlayMode without the [Exhaustive] robot tests (core + main solutions)
+#   Tools/verify.sh full       the same with every [Exhaustive] test: the release gate (milestones, shared runtime)
 #   Tools/verify.sh play-only  generate + PlayMode
 #   FILTER=NullSpace.Tests.PlayMode.ObjectsPlayTests Tools/verify.sh play-only   (narrow the PlayMode run)
-#   Tools/verify.sh smoke      generate + EditMode (all) + PlayMode smoke set (~5 min of fast core tests)
+#   EXHAUSTIVE=LevelC2 Tools/verify.sh play   also run the [Exhaustive] tests of classes matching that regex (a chapter)
+#   Tools/verify.sh smoke      generate + EditMode (all) + PlayMode smoke set (fast core tests)
 #   PLAY=LevelC3A Tools/verify.sh smoke   smoke + the PlayMode classes whose name starts with LevelC3A
 #   Tiered policy (CLAUDE.md): new level content -> smoke + its own tests; one mechanic -> smoke + that mechanic's
-#   tests; shared runtime (motor, traversal, RoomGraph, flow, generator) or a milestone -> full `play`.
+#   tests; shared runtime (motor, traversal, RoomGraph, flow, generator) -> `play`; a milestone -> `full`.
+#
+# Speed (Issue #35):
+#   NULLSPACE_TEST_FPS (default 60)  PlayMode runs fixed-step: every frame is 1/60 s of game time, as fast as the
+#                                    machine steps it (Tests/PlayMode/TestRunClock.cs). 0 = real time.
+#   SHARDS (default 3 for play/full with no FILTER, else 1)  PlayMode is split by class into balanced shards
+#                                    (Tools/test_shards.py) that run in parallel, shard 1 here and the others in
+#                                    sibling copies ../NullSpace-shardN (rsync of this tree + their own Library).
+#   Every run also runs the level solver's Python tests (wrong routes are proved there, not walked by robots).
 #
 # Exit code: 0 = all green; 1 = compile error / generator exception; 2 = test failures; 3 = lock timeout.
 # Requires the Unity Editor for this project to be closed.
@@ -22,6 +32,13 @@ FILTER="${FILTER:-NullSpace}"
 # Fast core PlayMode classes (2026-11-09 timings, ~4 min): movement, traversal, rotation, connect, boxes, each ch3 mechanic.
 SMOKE="PlayerMovementTests|InputHygienePlayTests|DoorFrameSlidePlayTests|ConnectTraversalPlayTests|RoomRotationPlayTests|ObjectsPlayTests|FoldPlayTests|DualAxisPlayTests|LightBeamPlayTests|CutPlayTests|ChaptersV2PlayTests|GreyboxScenePlayTests"
 PLAY="${PLAY:-}"
+export NULLSPACE_TEST_FPS="${NULLSPACE_TEST_FPS:-60}"
+EXHAUSTIVE="${EXHAUSTIVE:-}"
+if [ "$MODE" = full ]; then MODE=play; EXHAUSTIVE='.*'; fi
+export NULLSPACE_TEST_EXHAUSTIVE="$EXHAUSTIVE"
+if [ -z "${SHARDS:-}" ]; then
+  SHARDS=1; [ "$MODE" = play ] && [ "$FILTER" = NullSpace ] && SHARDS=3
+fi
 LOCK="Logs/.verify.lock"
 mkdir -p Logs TestResults
 
@@ -42,7 +59,7 @@ try:
     r = ET.parse(sys.argv[1]).getroot()
 except Exception as e:
     print(f"[verify] no results file ({e})"); sys.exit(1)
-print(f"[verify] {sys.argv[1]}: total {r.get('total')} passed {r.get('passed')} failed {r.get('failed')}")
+print(f"[verify] {sys.argv[1]}: total {r.get('total')} passed {r.get('passed')} failed {r.get('failed')} skipped {r.get('skipped')} ({float(r.get('duration') or 0):.0f} s)")
 for c in r.iter('test-case'):
     if c.get('result') == 'Failed':
         m = c.find('.//message'); st = c.find('.//stack-trace')
@@ -62,6 +79,17 @@ reap() {
   pids=$(pgrep -f "Unity.app/Contents/MacOS/Unity -batchmode -runTests -projectPath $PWD( |$)")
   if [ -n "$pids" ]; then echo "[verify] timed out: killing leftover test Editor $pids"; kill $pids; sleep 5; kill -9 $pids 2>/dev/null; fi
   rm -f Assets/InitTestScene*.unity Assets/InitTestScene*.unity.meta
+}
+
+# ---- level solver tests (pure Python, ~2.5 min): run beside Unity, reported at the end ----
+SOLVER_PID=""
+if ls Tools/LevelSolver/tests/test_*.py >/dev/null 2>&1; then
+  (cd Tools/LevelSolver && python3 -m unittest discover -s tests -q) >Logs/solver-tests.log 2>&1 & SOLVER_PID=$!
+fi
+solver_report() {
+  [ -z "$SOLVER_PID" ] && return 0
+  if wait "$SOLVER_PID"; then echo "[verify] solver tests: $(grep -E '^Ran ' Logs/solver-tests.log)"; return 0; fi
+  echo "[verify] SOLVER TESTS FAILED (Logs/solver-tests.log):"; grep -E "^(FAIL|ERROR):|^Ran |^FAILED" Logs/solver-tests.log | head -20; return 2
 }
 
 echo "[verify] generate"
@@ -89,10 +117,44 @@ if [ "$MODE" = smoke ]; then
   PF="$SMOKE"; [ -n "$PLAY" ] && PF="$PF|$PLAY[A-Za-z0-9_]*"
   FILTER="^NullSpace\.Tests\.PlayMode\.($PF)\."
 fi
+# One PlayMode shard: $1 = project dir, $2 = filter, $3 = results xml (absolute or relative to this tree).
+run_play() {
+  rm -f "$3"
+  t 4800 unity test "$1" --mode PlayMode --filter "$2" --output "$3" >/dev/null 2>&1
+}
+# Sibling copy of this working tree for shard $1 (uncommitted changes included). Its Library starts as an APFS clone.
+sync_shard() {
+  local dir="$PWD-shard$1"
+  mkdir -p "$dir"
+  if [ ! -d "$dir/Library" ]; then echo "[verify] shard $1: cloning Library to $dir"; cp -cR Library "$dir/Library"; fi
+  rsync -a --delete --exclude 'InitTestScene*' --exclude '__pycache__' Assets Packages ProjectSettings Tools "$dir/" || return 1
+  mkdir -p "$dir/Logs"
+}
+
 if [ "$MODE" = play ] || [ "$MODE" = play-only ] || [ "$MODE" = smoke ]; then
-  rm -f TestResults/PlayMode.xml
-  t 4800 unity test "$PWD" --mode PlayMode --filter "$FILTER" --output TestResults/PlayMode.xml >/dev/null 2>&1
-  reap
-  summary TestResults/PlayMode.xml || RC=2
+  START=$(date +%s)
+  if [ "$SHARDS" -le 1 ]; then
+    run_play "$PWD" "$FILTER" TestResults/PlayMode.xml
+    reap
+    summary TestResults/PlayMode.xml || RC=2
+  else
+    PLAN=$(python3 Tools/test_shards.py plan "$SHARDS" 2>Logs/shard-plan.log) || { echo "[verify] shard plan failed"; exit 1; }
+    echo "[verify] PlayMode in $SHARDS shards ($(cat Logs/shard-plan.log)); fixed step fps=$NULLSPACE_TEST_FPS; exhaustive='$EXHAUSTIVE'"
+    PIDS=""; N=0; RESULTS=""
+    while IFS= read -r F; do
+      N=$((N+1)); OUT="$PWD/TestResults/PlayMode-shard$N.xml"; RESULTS="$RESULTS $OUT"
+      if [ "$N" = 1 ]; then F1="$F"; OUT1="$OUT"; continue; fi
+      sync_shard "$N" || { echo "[verify] shard $N sync failed"; exit 1; }
+      run_play "$PWD-shard$N" "$F" "$OUT" & PIDS="$PIDS $!"
+    done <<< "$PLAN"
+    run_play "$PWD" "$F1" "$OUT1"
+    wait $PIDS
+    reap
+    for N in $(seq 2 "$SHARDS"); do (cd "$PWD-shard$N" && reap); done
+    for R in $RESULTS; do summary "$R" || RC=2; done
+    [ "$RC" = 0 ] && [ "$EXHAUSTIVE" = '.*' ] && python3 Tools/test_shards.py record $RESULTS
+  fi
+  echo "[verify] PlayMode wall time $(( $(date +%s) - START )) s"
 fi
+solver_report || RC=2
 exit $RC

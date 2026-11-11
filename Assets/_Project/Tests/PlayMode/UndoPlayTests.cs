@@ -21,7 +21,7 @@ namespace NullSpace.Tests.PlayMode
 
         public override void TearDown()
         {
-            Time.captureDeltaTime = 0f;
+            TestRunClock.Restore();
             base.TearDown();
         }
 

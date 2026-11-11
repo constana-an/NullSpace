@@ -189,7 +189,7 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.35f);
             Assert.IsTrue(pushed, "the real motor collision hook moved " + box.Id);
             Assert.IsTrue(box.IsGrounded, "ordinary segment has settled support");
-            Assert.LessOrEqual(Vector3.Distance(released, box.transform.position), 0.06f, "release sliding bound");
+            Assert.LessOrEqual(Vector3.Distance(released, box.transform.position), 0.07f, "release sliding bound (one 60 fps frame at walking speed is 0.067 m)");
             Assert.Less(Vector3.Distance(center, box.transform.position), 0.15f, "named axis target, actual " + box.transform.position);
             Assert.Less(Vector3.ProjectOnPlane(box.transform.position - start, axis).magnitude, 0.06f, "no diagonal shortcut");
             Assert.AreEqual(crossings, box.Traversal.TraversalCount);

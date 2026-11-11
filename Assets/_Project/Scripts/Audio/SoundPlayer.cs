@@ -146,14 +146,14 @@ namespace NullSpace.Audio
             foreach (AudioSource source in m_Pool)
                 if (!source.isPlaying)
                 {
-                    m_StartedAt[source] = Time.unscaledTime;
+                    m_StartedAt[source] = NullSpace.Core.GameClock.UnscaledTime;
                     return source;
                 }
             if (m_Pool.Count < PoolSize)
             {
                 AudioSource source = NewPoolSource();
                 m_Pool.Add(source);
-                m_StartedAt[source] = Time.unscaledTime;
+                m_StartedAt[source] = NullSpace.Core.GameClock.UnscaledTime;
                 return source;
             }
             // Pool full: steal the source that started longest ago (non-loop one-shots only live here).
@@ -161,7 +161,7 @@ namespace NullSpace.Audio
             foreach (AudioSource source in m_Pool)
                 if (m_StartedAt[source] < m_StartedAt[oldest]) oldest = source;
             oldest.Stop();
-            m_StartedAt[oldest] = Time.unscaledTime;
+            m_StartedAt[oldest] = NullSpace.Core.GameClock.UnscaledTime;
             return oldest;
         }
 
@@ -336,7 +336,7 @@ namespace NullSpace.Audio
         void Update()
         {
             for (int i = m_Loops.Count - 1; i >= 0; i--)
-                if (m_Loops[i] != null) m_Loops[i].Tick(Time.unscaledDeltaTime);
+                if (m_Loops[i] != null) m_Loops[i].Tick(NullSpace.Core.GameClock.UnscaledDeltaTime);
         }
 
         // --- Logging / tests -----------------------------------------------------------------------------------

@@ -106,8 +106,8 @@ namespace NullSpace.UI
         {
             bool visible = IsVisible;
             m_Panel?.EnableInClassList(VisibleClass, visible);
-            if (!visible || Time.unscaledTime < m_NextRefresh) return;
-            m_NextRefresh = Time.unscaledTime + RefreshInterval;
+            if (!visible || NullSpace.Core.GameClock.UnscaledTime < m_NextRefresh) return;
+            m_NextRefresh = NullSpace.Core.GameClock.UnscaledTime + RefreshInterval;
             BuildRows();
             Text = RenderText();
             if (m_Body != null) RenderTable();

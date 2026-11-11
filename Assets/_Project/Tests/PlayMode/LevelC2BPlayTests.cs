@@ -209,7 +209,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(pushed, "motor's collision hook pushed Box_R");
             if (!fallsIntoD)
             {
-                Assert.LessOrEqual(Vector3.Distance(released, Box.transform.position), 0.06f, "release drift <= 0.06 m");
+                Assert.LessOrEqual(Vector3.Distance(released, Box.transform.position), 0.07f, "release drift <= 0.07 m");
                 Assert.Less(Vector3.Distance(new Vector3(0f, 0.5f, 0f), Box.transform.position), 0.12f);
                 Assert.IsTrue(Box.IsGrounded, "check stable grounding after the push, not at a lip-crossing frame");
                 Assert.AreEqual(count, Box.Traversal.TraversalCount);

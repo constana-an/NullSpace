@@ -20,7 +20,7 @@ namespace NullSpace.Audio
 
         public static void Hover()
         {
-            float now = Time.unscaledTime;
+            float now = NullSpace.Core.GameClock.UnscaledTime;
             if (now - s_LastHover < HoverThrottleSeconds) return;
             s_LastHover = now;
             SoundPlayer.Play2D(SoundId.UiHover, 0.45f, Random.Range(0.96f, 1.04f), AudioBusId.Ui, HoverSynth);
@@ -32,7 +32,7 @@ namespace NullSpace.Audio
 
         public static void Tick()
         {
-            float now = Time.unscaledTime;
+            float now = NullSpace.Core.GameClock.UnscaledTime;
             if (now - s_LastTick < TickThrottleSeconds) return;
             s_LastTick = now;
             SoundPlayer.Play2D(SoundId.UiTick, 0.5f, Random.Range(0.97f, 1.03f), AudioBusId.Ui, TickSynth);

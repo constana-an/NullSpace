@@ -95,7 +95,7 @@ namespace NullSpace.Rooms
             SpeedLineIntensity = hidden || reducedMotion ? 0f : Mathf.InverseLerp(SpeedLineStartSpeed, FullSpeed, fallSpeed);
 
             m_AudioLevel = Mathf.MoveTowards(m_AudioLevel, WindVolume * MasterVolume,
-                AudioEasePerSecond * Time.unscaledDeltaTime);
+                AudioEasePerSecond * NullSpace.Core.GameClock.UnscaledDeltaTime);
             if (m_Source != null)
             {
                 // Unregistered (per-frame level): the bus factor still applies, the source stays the single writer.

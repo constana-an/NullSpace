@@ -124,8 +124,8 @@ namespace NullSpace.Audio
             // had been unpushed and at rest for BoxContactRearmSeconds; otherwise this is the same push and the
             // scrape loop is the audible feedback.
             bool rested = !m_LastActive.TryGetValue(body, out float active)
-                          || Time.unscaledTime - active >= BoxContactRearmSeconds;
-            m_LastActive[body] = Time.unscaledTime;
+                          || NullSpace.Core.GameClock.UnscaledTime - active >= BoxContactRearmSeconds;
+            m_LastActive[body] = NullSpace.Core.GameClock.UnscaledTime;
             if (rested)
             {
                 SoundPlayer.PlayAt(SoundId.BoxContact, body.transform.position, 0.7f,
@@ -137,7 +137,7 @@ namespace NullSpace.Audio
         void OnPushStopped(MovableBody body)
         {
             if (m_ScrapeBody == body) m_ScrapeBody = null;
-            m_LastActive[body] = Time.unscaledTime;
+            m_LastActive[body] = NullSpace.Core.GameClock.UnscaledTime;
         }
 
         void OnBodyLanded(MovableBody body)
@@ -168,7 +168,7 @@ namespace NullSpace.Audio
                 Vector3 position = b.transform.position;
                 bool moved = m_LastPosition.TryGetValue(b, out Vector3 last) && (position - last).sqrMagnitude > 1e-8f;
                 m_LastPosition[b] = position;
-                if (b.IsBeingPushed || moved) m_LastActive[b] = Time.unscaledTime;
+                if (b.IsBeingPushed || moved) m_LastActive[b] = NullSpace.Core.GameClock.UnscaledTime;
             }
 
             // Scrape loop follows the pushed box; gain is the push speed fraction (kept 2D: a pushed box is always
@@ -180,7 +180,7 @@ namespace NullSpace.Audio
             float target = body != null
                 ? Mathf.Clamp01(body.PushSpeed / MovableBodyMath.PushSpeed) * ScrapeMaxGain
                 : 0f;
-            m_ScrapeGain = Mathf.MoveTowards(m_ScrapeGain, target, ScrapeEasePerSecond * Time.unscaledDeltaTime);
+            m_ScrapeGain = Mathf.MoveTowards(m_ScrapeGain, target, ScrapeEasePerSecond * NullSpace.Core.GameClock.UnscaledDeltaTime);
             if (m_ScrapeGain > 0.01f)
             {
                 if (m_Scrape == null || !m_Scrape.IsPlaying)

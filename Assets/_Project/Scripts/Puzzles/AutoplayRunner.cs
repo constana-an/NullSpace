@@ -61,7 +61,7 @@ namespace NullSpace.Puzzles
             if (m_Input != null && QuitWhenDone) m_Input.enabled = true;
             if (QuitWhenDone)
             {
-                yield return new WaitForSecondsRealtime(1f);
+                yield return NullSpace.Core.GameClock.WaitUnscaled(1f);
                 Application.Quit(Passed == true ? 0 : 1);
             }
         }

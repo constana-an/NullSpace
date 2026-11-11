@@ -36,7 +36,8 @@ namespace NullSpace.Tests.PlayMode
                 if (Time.frameCount != s_Frame)
                 {
                     s_Frame = Time.frameCount;
-                    s_Now += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
+                    // Fixed-step runs (TestRunClock): GameClock steps with the game, one fixed step per frame.
+                    s_Now += Mathf.Min(GameClock.UnscaledDeltaTime, Time.maximumDeltaTime);
                 }
                 return s_Now;
             }
@@ -64,6 +65,7 @@ namespace NullSpace.Tests.PlayMode
         public override void Setup()
         {
             base.Setup();
+            TestRunClock.Restore(); // in case an earlier test left its own frame step behind
             m_Keyboard = InputSystem.AddDevice<Keyboard>();
             m_Mouse = InputSystem.AddDevice<Mouse>();
             // Player settings live in the Editor PlayerPrefs (S6C): run against the shipped defaults.

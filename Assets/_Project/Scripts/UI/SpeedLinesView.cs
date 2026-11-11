@@ -62,12 +62,12 @@ namespace NullSpace.UI
         {
             if (m_Lines == null) return;
             float rate = Intensity > m_Displayed ? AttackPerSecond : ReleasePerSecond;
-            m_Displayed = Mathf.MoveTowards(m_Displayed, Mathf.Clamp01(Intensity), rate * Time.unscaledDeltaTime);
+            m_Displayed = Mathf.MoveTowards(m_Displayed, Mathf.Clamp01(Intensity), rate * NullSpace.Core.GameClock.UnscaledDeltaTime);
             bool visible = m_Displayed > 0.004f;
             m_Lines.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             if (!visible) return;
             m_Lines.style.opacity = m_Displayed * masterOpacity;
-            m_Angle = (m_Angle + DegreesPerSecond * Time.unscaledDeltaTime) % 360f;
+            m_Angle = (m_Angle + DegreesPerSecond * NullSpace.Core.GameClock.UnscaledDeltaTime) % 360f;
             m_Lines.style.rotate = new StyleRotate(new Rotate(new Angle(m_Angle, AngleUnit.Degree)));
         }
 

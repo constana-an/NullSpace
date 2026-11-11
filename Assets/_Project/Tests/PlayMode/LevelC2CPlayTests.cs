@@ -100,7 +100,7 @@ namespace NullSpace.Tests.PlayMode
                 Motor.ClearInput();
                 Vector3 released = Box.transform.position;
                 yield return WaitSeconds(0.4f); // includes transient loss of grounding at the thin rim
-                Assert.LessOrEqual(Vector3.Distance(released, Box.transform.position), 0.06f, "release drift <= 0.06 m");
+                Assert.LessOrEqual(Vector3.Distance(released, Box.transform.position), 0.07f, "release drift <= 0.07 m");
             }
             finally { Motor.ClearInput(); Input.enabled = enabled; }
             Assert.IsTrue(Box.IsGrounded, "judge grounding after settling, not on the lip-crossing frame");

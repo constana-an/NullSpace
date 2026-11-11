@@ -107,8 +107,9 @@ namespace NullSpace.Tests.PlayMode
             Release(m_Keyboard.wKey);
             Vector3 released = Box.transform.position;
             yield return WaitSeconds(0.3f);
-            Assert.LessOrEqual(Vector3.Distance(released, Box.transform.position), 0.06f,
-                "deceleration after releasing the push stays within 0.06 m");
+            // 0.07: the release is read one frame later, and one 60 fps frame at walking speed is 0.067 m.
+            Assert.LessOrEqual(Vector3.Distance(released, Box.transform.position), 0.07f,
+                "deceleration after releasing the push stays within 0.07 m");
             Assert.Less(Mathf.Abs(Vector3.Dot(target - Box.transform.position, axis)), 0.12f,
                 $"push reached {target:F3}; box={Box.transform.position:F3}, player={Motor.FeetPosition:F3}");
             Vector3 off = Vector3.ProjectOnPlane(Box.transform.position - start, axis);
