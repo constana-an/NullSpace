@@ -82,10 +82,10 @@ namespace NullSpace.EditorTools
                 if (t.name == ArtEndingCity.RootName) excluded.Add(t);
             List<MeshRenderer> all = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
                 .Where(r => r.gameObject.scene == scene && r.enabled && !excluded.Any(e => r.transform.IsChildOf(e)))
-                .OrderBy(r => HierarchyPath(r.transform), StringComparer.Ordinal).ToList();
+                .OrderBy(r => HierarchyPath(r.transform), StringComparer.Ordinal).ThenBy(r => SiblingPath(r.transform), StringComparer.Ordinal).ToList();
             List<Light> lamps = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
                 .Where(l => l.gameObject.scene == scene && l.enabled && l.type != LightType.Directional)
-                .OrderBy(l => HierarchyPath(l.transform), StringComparer.Ordinal).ToList();
+                .OrderBy(l => HierarchyPath(l.transform), StringComparer.Ordinal).ThenBy(l => SiblingPath(l.transform), StringComparer.Ordinal).ToList();
             var targetMats = new HashSet<Material>(new[] { mats.Floor, mats.Wall, mats.Ceiling, mats.FrameNavy }.Where(m => m != null));
 
             int applied = 0, exported = 0;
@@ -98,7 +98,7 @@ namespace NullSpace.EditorTools
                     List<MeshFilter> targets = root.GetComponentsInChildren<MeshFilter>(false)
                         .Where(f => f.sharedMesh != null && f.sharedMesh.isReadable && f.TryGetComponent(out MeshRenderer mr) && mr.enabled
                                     && mr.sharedMaterials.Any(targetMats.Contains) && !f.name.StartsWith("Membrane_"))
-                        .OrderBy(f => HierarchyPath(f.transform), StringComparer.Ordinal).ToList();
+                        .OrderBy(f => HierarchyPath(f.transform), StringComparer.Ordinal).ThenBy(f => SiblingPath(f.transform), StringComparer.Ordinal).ToList();
                     if (targets.Count == 0) continue;
 
                     Unwrap(targets, targetMats, world, out string targetsJson, out int res, out float density, out int charts);
@@ -134,6 +134,18 @@ namespace NullSpace.EditorTools
         {
             var sb = new StringBuilder(t.name);
             for (Transform p = t.parent; p != null; p = p.parent) sb.Insert(0, p.name + "/");
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// Tie-break for objects with the same <see cref="HierarchyPath"/> (two signs with the same text): the sibling
+        /// indices from the root down. Without it their order, and so the room's input hash, changed from run to run
+        /// (Level_C2_A2_TwoSizes: bakes matched in one generation and were STALE in the next).
+        /// </summary>
+        static string SiblingPath(Transform t)
+        {
+            var sb = new StringBuilder();
+            for (Transform p = t; p != null; p = p.parent) sb.Insert(0, p.GetSiblingIndex().ToString("D5") + "/");
             return sb.ToString();
         }
 
