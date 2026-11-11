@@ -485,8 +485,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Room_L", RoomName);
             Assert.IsTrue(Motor.IsGrounded, context + ": no-input arrival must land on Ledge_L");
             Assert.AreEqual(3.21f, Motor.FeetPosition.y, 0.06f,
-                context + $": fell off Ledge_L (x=[2,5], y=3.2), feet={Motor.FeetPosition}; check hatch lateral mapping / widen ledge toward west");
-            Assert.That(Motor.FeetPosition.x, Is.InRange(2f, 4.66f), context + ": arrival remains over the ledge");
+                context + $": fell off Ledge_L (x=[0.5,5], y=3.2), feet={Motor.FeetPosition}");
+            Assert.That(Motor.FeetPosition.x, Is.InRange(0.5f, 4.66f), context + $": stays over the ledge, feet={Motor.FeetPosition}");
         }
 
         // No fatal entries are documented for T2. This checks the physical elevator and repeats the main after Reset.
@@ -534,7 +534,11 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitUntil(() => Traversal.TraversalCount > before, 3f);
             Assert.AreEqual(before + 1, Traversal.TraversalCount, "high ledge exit box must not report ExitBlocked");
             Assert.AreEqual(DoorTraversalSolver.WallExitMaxSpeed, Traversal.LastResult.Velocity.magnitude, 0.001f);
+            // Where the player ends up, not where they first touch down: an 8 m/s arrival lands still moving at 8 m/s
+            // and brakes for ~0.75 m (with Ledge_L x=[2,5] it landed near the edge and slid off).
             yield return WaitUntil(() => Motor.IsGrounded, 4f);
+            yield return WaitUntil(() => !Motor.IsGrounded || Motor.HorizontalSpeed < 0.01f, 2f);
+            yield return WaitSeconds(0.3f);
             AssertOnLedge("8 m/s exit, hatch offsetZ=" + lateral);
             Assert.AreEqual(Vector2.zero, Motor.MoveInput);
         }

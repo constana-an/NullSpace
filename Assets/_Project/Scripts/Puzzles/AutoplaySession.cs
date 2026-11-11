@@ -139,6 +139,12 @@ namespace NullSpace.Puzzles
             while (!condition() && Time.realtimeSinceStartup < end) yield return null;
         }
 
+        static IEnumerator UntilGameClock(Func<bool> condition, float timeout)
+        {
+            float end = NullSpace.Core.GameClock.UnscaledTime + timeout;
+            while (!condition() && NullSpace.Core.GameClock.UnscaledTime < end) yield return null;
+        }
+
         bool Fail(string reason)
         {
             FailReason = reason;
@@ -171,7 +177,10 @@ namespace NullSpace.Puzzles
                 }
                 else if (i == 0)
                 {
-                    yield return UntilRealtime(() => ActiveScene == level, 3f);
+                    // A grace period for -level to load it, in game frames (GameClock): on wall-clock time a fixed-step
+                    // test run (captureFramerate) played ~150 game seconds while waiting here and timed out before
+                    // the level was even loaded. The load / run timeouts below are hang guards and stay on real time.
+                    yield return UntilGameClock(() => ActiveScene == level, 3f);
                     if (ActiveScene != level) LevelFlow.LoadLevel(level, fadeIn: false);
                 }
                 else if (previous != null && Chapters.NextLevel(previous) == level)

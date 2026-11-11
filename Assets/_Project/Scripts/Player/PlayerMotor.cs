@@ -437,8 +437,19 @@ namespace NullSpace.Player
                 // into vertical velocity, or the player gets launched off the top like a ski jump.
                 if (Vector3.Dot(velocity, normal) < 0f)
                 {
+                    float rising = Vector3.Dot(velocity, up);
                     velocity = Vector3.ProjectOnPlane(velocity, normal);
                     if (grounded) velocity = Vector3.ProjectOnPlane(velocity, up);
+                    else
+                    {
+                        // Airborne, the same rule: a contact may take speed away but never add upward speed. A box or
+                        // ledge edge below the capsule's lower sphere centre has an up-tilted normal, and projecting
+                        // onto it turned forward air speed into lift — a ski jump off the edge, or with forward held
+                        // against it, a climb up a face taller than the jump (#34: onto a 0.5 m box stacked on a 1 m
+                        // one). The lift grew with the step length, so 60 fps climbed where ~1000 fps did not.
+                        float limit = Mathf.Max(rising, 0f), after = Vector3.Dot(velocity, up);
+                        if (after > limit) velocity -= up * (after - limit);
+                    }
                 }
             }
             return position;

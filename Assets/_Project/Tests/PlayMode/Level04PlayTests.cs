@@ -68,10 +68,21 @@ namespace NullSpace.Tests.PlayMode
         {
             AutoplaySession session = AutoplaySession.Begin(new[] { "Level_03_Connection" },
                 startFromMenu: false, freshProgress: false);
-            yield return WaitUntil(() => session.Passed.HasValue, 150f);
-            Assert.IsTrue(session.Passed == true, session.FailReason);
-            CollectionAssert.AreEqual(new[] { "Level_03_Connection" }, session.PassedLevels);
-            Object.Destroy(session.gameObject);
+            try
+            {
+                yield return WaitUntil(() => session.Passed.HasValue, 150f);
+                Assert.IsTrue(session.Passed == true, $"autoplay Passed={session.Passed?.ToString() ?? "(unfinished)"}: {session.FailReason}");
+                CollectionAssert.AreEqual(new[] { "Level_03_Connection" }, session.PassedLevels);
+            }
+            finally
+            {
+                // Never leave a session (and its level runner) alive for the next test: a runner killed by the next
+                // scene load reports "scene unloaded before the run finished" as an error there.
+                Object.Destroy(session.gameObject);
+                if (session.Passed != true)
+                    foreach (AutoplayRunner runner in Object.FindObjectsByType<AutoplayRunner>(UnityEngine.FindObjectsSortMode.None))
+                        Object.Destroy(runner.gameObject);
+            }
             yield return ExpectAdvanceTo("Level_04_Gravity");
             AssertInitialState();
             GameProgress.Reload();

@@ -239,8 +239,8 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return Cross("Socket_L_f1", "Room_L");
             if (Passed == false) yield break;
-            if (!Check(Mathf.Abs(m_Motor.FeetPosition.y - 3.21f) < 0.08f && m_Motor.FeetPosition.x >= 2f,
-                    $"self-fold landed on Ledge_L, x=[2,5], top=3.2 (at {m_Motor.FeetPosition})")) yield break;
+            if (!Check(Mathf.Abs(m_Motor.FeetPosition.y - 3.21f) < 0.08f && m_Motor.FeetPosition.x >= 0.5f,
+                    $"self-fold landed on Ledge_L, x=[0.5,5], top=3.2 (at {m_Motor.FeetPosition})")) yield break;
 
             Step("2. L ledge: discover X at the high window, clear the exit, replace the elevator");
             yield return DiscoverFrom(new Vector3(2.5f, 3.2f, -4.4f), "Socket_X_f1");

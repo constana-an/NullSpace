@@ -661,6 +661,11 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return LoadAndSettle();
             yield return BoxToB();
+            // Round the box to the cut stance: BoxToB leaves the player against its north face, and the straight line to
+            // (16, -2) walks SSE into that face, which pushes the box south (0.7 m at 60 fps; it then rests on the hole's
+            // rim). Walking east along the face first never pushes it (side contact).
+            yield return Walk(new Vector3(15.5f, 4f, 0.9f));
+            Assert.AreEqual(0f, Box.transform.position.z, 0.1f, "box still on the centreline before the cut");
             yield return FloorCut("Socket_B_good", new Vector3(16f, 4f, -2f));
             yield return BoxLands("Room_P", new Vector3(14f, 0.51f, 0f), 1);
             yield return Power(true);
