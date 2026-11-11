@@ -262,5 +262,71 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(2, Puzzle.Rotations);
             Assert.AreEqual(0, Puzzle.Connects);
         }
+
+        /// <summary>
+        /// Walk-back fall after a veiled crossing: a +90° turn about Z stands B_02 on its side at the foot of the north
+        /// wall (sill 0.15 m, door up horizontal), so C_01 → B_02 is an incompatible wall → wall crossing. Easing in from
+        /// C, turning round as soon as control returns and walking back must cross B_02 back into C (a wall exit stays
+        /// armed) — never step out of B's opening into the void. Fixed 60 fps step.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator VeiledWallCrossing_WalkingStraightBack_ReturnsThroughTheExit_At60Fps()
+        {
+            Time.captureDeltaTime = 1f / 60f;
+            try
+            {
+                yield return LoadAndSettle();
+                yield return PlaceInCube(new Vector3(0f, 0f, -0.5f));
+                yield return TurnByInput(RotationAxis.Z);
+                DoorFrame exit = Graph.FrameOf("Socket_B_02"), entry = Graph.FrameOf("Socket_C_01");
+                Assert.AreEqual(DoorClass.LowWall, exit.Class, $"B_02 on its side at the foot of the wall (sill {exit.Threshold:F2})");
+                Assert.IsFalse(DoorTraversalSolver.IsCompatible(entry, exit), "C_01 → B_02 re-orients: a veiled crossing");
+
+                Vector3 start = entry.InnerCenter - entry.Normal * 2f;
+                start.y = 0f;
+                Motor.Teleport(start, Quaternion.LookRotation(entry.Normal, Vector3.up));
+                Traversal.ResetState();
+                yield return WaitSeconds(0.3f);
+                Assert.AreEqual("Room_C", RoomName);
+
+                // Easing in: 1 cm short of the plane at 1.5 m/s, no input (it crosses at under 1 m/s). A 4 m/s walk-in
+                // arrives in the air over the 0.15 m sill and, air control never braking, drifts past the old 1 m
+                // re-arm distance before landing, which hid the hole.
+                PlayerMotor motor = Motor;
+                Vector3 centre = entry.Center - entry.Normal * 0.01f;
+                centre.y = motor.transform.position.y;
+                motor.Place(centre, Quaternion.LookRotation(entry.Normal, Vector3.up), entry.Normal * 1.5f);
+                try
+                {
+                    yield return WaitUntil(() => Traversal.TraversalCount == 1 && !Traversal.IsTransitioning, 4f);
+                    Assert.AreEqual(1, Traversal.TraversalCount, "crossed C_01");
+                    Assert.IsFalse(Traversal.LastTraversalSeamless);
+                    Assert.AreEqual(DoorCategory.Wall, Traversal.LastResult.ExitCategory);
+                    Assert.IsTrue(Traversal.Arming.IsArmed("Socket_B_02"), "a wall exit stays armed");
+
+                    // Control is back: turn round at once and keep walking.
+                    motor.transform.rotation = Quaternion.LookRotation(-motor.transform.forward, motor.Up);
+                    Press(m_Keyboard.wKey);
+                    float end = RobotTime + 4f, settle = float.PositiveInfinity;
+                    while (RobotTime < end && RobotTime < settle)
+                    {
+                        yield return null;
+                        Vector3 p = motor.transform.position;
+                        Assert.IsNotNull(Graph.FindRoomContaining(p, 0.6f), $"body outside every room at {p} (walked out of B_02)");
+                        Assert.LessOrEqual(Traversal.TraversalCount, 2, "no ping-pong at the door plane");
+                        if (Traversal.TraversalCount == 2 && !Traversal.IsTransitioning && float.IsPositiveInfinity(settle))
+                            settle = RobotTime + 0.5f;
+                    }
+                }
+                finally { Release(m_Keyboard.wKey); }
+                Assert.AreEqual(2, Traversal.TraversalCount, "walked straight back through B_02");
+                Assert.IsFalse(Traversal.LastTraversalSeamless);
+                yield return WaitSeconds(0.4f);
+                Assert.AreEqual("Room_C", RoomName);
+                Assert.IsTrue(motor.IsGrounded);
+                Assert.AreEqual(0f, motor.FeetPosition.y, PosTolerance);
+            }
+            finally { TestRunClock.Restore(); }
+        }
     }
 }

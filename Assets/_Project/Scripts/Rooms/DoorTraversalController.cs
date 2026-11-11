@@ -19,8 +19,9 @@ namespace NullSpace.Rooms
     /// <summary>
     /// Door traversal for the player (GDD 7.9 / v1.1 §2): watches the player cross the plane of a connected, armed
     /// socket and applies the <see cref="DoorTraversalSolver"/> mapping (gravity, pose, pitch, velocity together). No
-    /// portal rendering. The exit socket is disarmed until the player is 1 m away; a floor hatch exit stays solid
-    /// meanwhile. If the target's exit box is blocked, the crossing is refused and the player put back.
+    /// portal rendering. A hatch exit socket is disarmed until the player is 1 m away (a floor hatch exit stays solid
+    /// meanwhile); a wall exit stays armed, so turning straight round walks back through it (see <c>Finish</c>). If the
+    /// target's exit box is blocked, the crossing is refused and the player put back.
     /// <para>Seamless (step 1, generalising SYS-21): a gravity-compatible crossing (the rigid door-to-door map already
     /// keeps the player's up) is applied in the same frame, before the view layer and rendering: no Stasis, no
     /// Transitioning state, no veil; velocity, heading, pitch and input carry straight through, and every mode (CONNECT
@@ -114,8 +115,11 @@ namespace NullSpace.Rooms
 
         void OnDisable()
         {
-            // Never leave the player frozen behind a veil.
-            if (State == TraversalState.Transitioning && !m_Applied) Apply();
+            // Never leave the player frozen behind a veil. On a scene unload the player may already be destroyed (the
+            // unload order is arbitrary): then there is nobody to release.
+            if (State == TraversalState.Transitioning && !m_Applied && player != null && playerGravity != null && playerCamera != null
+                && graph != null)
+                Apply();
             State = TraversalState.Idle;
             FadeAlpha = 0f;
             SetVeil(0f);
@@ -322,10 +326,17 @@ namespace NullSpace.Rooms
             Traversed?.Invoke(m_Source, m_Target, r);
         }
 
-        /// <summary>Shared by both paths: exit disarm (§2.3), floor-exit forced solid, discovery, stats.</summary>
+        /// <summary>Shared by both paths: exit disarm (§2.3, hatches only), floor-exit forced solid, discovery, stats.</summary>
         void Finish(TraversalResult r)
         {
-            Arming.Disarm(m_Target);
+            // §2.3 re-arm, wall exits excepted: a wall exit's film has no collider, so a disarmed one let a player who
+            // turned straight round walk out through the opening into the gap between rooms and fall out of the world.
+            // A wall exit can stay armed: the body arrives on the room side of the plane (seamless: the trigger point is
+            // mapped onto the plane, at or behind it; veiled: radius + 0.15 m inside) moving inward, and the trigger
+            // needs a crossing of the plane while moving outward, so only actually walking back takes it back — no
+            // ping-pong. Hatch exits keep the 1 m rule: a floor exit stands the player on its film (forced solid until
+            // re-armed), a ceiling exit drops them away from it.
+            if (r.ExitCategory != DoorCategory.Wall) Arming.Disarm(m_Target);
             if (r.ExitCategory == DoorCategory.Floor) graph.SetForcedSolid(m_Target, true);
             RoomShell targetRoom = graph.RoomOf(m_Target);
             if (targetRoom != null) graph.Graph.DiscoverRoom(targetRoom.RoomId);

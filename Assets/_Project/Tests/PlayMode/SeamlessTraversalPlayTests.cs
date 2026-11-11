@@ -8,6 +8,7 @@ using NullSpace.Spatial;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -27,19 +28,17 @@ namespace NullSpace.Tests.PlayMode
         const string Source = "Socket_A_01", Target = "Socket_C_01";
 
         Keyboard m_Keyboard;
-        float m_SavedCapture;
 
         public override void Setup()
         {
             base.Setup();
             m_Keyboard = InputSystem.AddDevice<Keyboard>();
-            m_SavedCapture = Time.captureDeltaTime;
             GameSettings.ResetToDefaults(includeComfort: false);
         }
 
         public override void TearDown()
         {
-            Time.captureDeltaTime = m_SavedCapture;
+            TestRunClock.Restore();
             base.TearDown();
         }
 
@@ -176,8 +175,76 @@ namespace NullSpace.Tests.PlayMode
                 string.Join("\n", lines));
         }
 
+        /// <summary>
+        /// Walk-back fall (step 1): walks through A_01 at 60 fps and reverses at once — turning round and holding W, or
+        /// backing off with S. A wall exit stays armed, so the reversal crosses C_01 back into A (seamless) instead of
+        /// walking out of C's opening into the gap between rooms (the film has no collider). Every frame the body is
+        /// inside a room (with the wall's margin); it ends standing in A. Then a walk past 1 m and back still works.
+        /// </summary>
+        IEnumerator WalkThroughThenStraightBack(bool turnRound)
+        {
+            Time.captureDeltaTime = 1f / 60f;
+            PlayerMotor motor = Motor;
+            DoorTraversalController traversal = Traversal;
+            RoomGraphManager graph = Graph;
+            Press(m_Keyboard.wKey);
+            float through = Time.time + 4f;
+            while (traversal.TraversalCount == 0 && Time.time < through) yield return null;
+            Assert.AreEqual(1, traversal.TraversalCount, "crossed A_01");
+            Assert.IsTrue(traversal.LastTraversalSeamless);
+            Assert.IsTrue(traversal.Arming.IsArmed(Target), "a wall exit stays armed");
+            Assert.IsTrue(traversal.Arming.IsArmed(Source));
+
+            ButtonControl key = m_Keyboard.wKey;
+            if (turnRound)
+                motor.transform.rotation = Quaternion.LookRotation(-motor.transform.forward, motor.Up);
+            else
+            {
+                key = m_Keyboard.sKey;
+                Release(m_Keyboard.wKey);
+                yield return null; // one keyboard event per frame
+                Press(key);
+            }
+            float end = Time.time + 3f, settle = float.PositiveInfinity;
+            try
+            {
+                while (Time.time < end && Time.time < settle)
+                {
+                    yield return null;
+                    Vector3 p = motor.transform.position;
+                    Assert.IsNotNull(graph.FindRoomContaining(p, 0.6f), $"body outside every room at {p} (fell out through the exit)");
+                    Assert.Greater(motor.FeetPosition.y, -0.05f, $"falling at {p}");
+                    Assert.LessOrEqual(traversal.TraversalCount, 2, "no ping-pong at the door plane");
+                    if (traversal.TraversalCount == 2 && float.IsPositiveInfinity(settle)) settle = Time.time + 0.5f;
+                }
+            }
+            finally { Release(key); }
+            Assert.AreEqual(2, traversal.TraversalCount, "walked straight back through C_01");
+            Assert.IsTrue(traversal.LastTraversalSeamless);
+            yield return WaitSeconds(0.3f);
+            Assert.AreSame(graph.RoomOf(Source), graph.PlayerRoom, "back in A");
+            Assert.IsTrue(motor.IsGrounded);
+            Assert.AreEqual(0f, motor.FeetPosition.y, 0.02f);
+            Assert.Less(Depth(graph.FrameOf(Source), motor.transform.position), 0f, "on A's side of A_01");
+        }
+
         [UnityTest]
-        public IEnumerator WalkingBackImmediately_RespectsRearm_ThenReturnsSeamlessly()
+        public IEnumerator WalkingBackImmediately_TurningRound_ReturnsThroughTheExit_At60Fps()
+        {
+            yield return Load();
+            yield return WalkThroughThenStraightBack(turnRound: true);
+        }
+
+        [UnityTest]
+        public IEnumerator WalkingBackImmediately_BackingOff_ReturnsThroughTheExit_At60Fps()
+        {
+            yield return Load();
+            yield return WalkThroughThenStraightBack(turnRound: false);
+        }
+
+        /// <summary>Stopping inside the exit and walking back later also goes back through it, seamlessly.</summary>
+        [UnityTest]
+        public IEnumerator StoppingInTheExit_ThenWalkingBack_ReturnsSeamlessly()
         {
             yield return Load();
             Press(m_Keyboard.wKey);
@@ -185,26 +252,11 @@ namespace NullSpace.Tests.PlayMode
             while (Traversal.TraversalCount == 0 && Time.time < through) yield return null;
             Release(m_Keyboard.wKey);
             Assert.AreEqual(1, Traversal.TraversalCount);
-            Assert.IsTrue(Traversal.LastTraversalSeamless);
-            Assert.IsFalse(Traversal.Arming.IsArmed(Target), "exit disarmed");
-
-            // Reverse at once: still within 1 m of the opening, so C_01 does not take us straight back.
-            Press(m_Keyboard.sKey);
-            yield return WaitSeconds(0.15f);
-            Release(m_Keyboard.sKey);
-            yield return WaitSeconds(0.2f);
-            Assert.AreEqual(1, Traversal.TraversalCount, "no bounce back through the exit");
-
-            // Walk in past 1 m: re-armed. Turn round and walk back west: a seamless crossing back into A.
-            Motor.transform.rotation = Quaternion.LookRotation(Vector3.right, Vector3.up);
-            Press(m_Keyboard.wKey);
-            yield return WaitSeconds(0.6f);
-            Release(m_Keyboard.wKey);
             yield return WaitSeconds(0.4f);
-            Assert.IsTrue(Traversal.Arming.IsArmed(Target), "re-armed 1 m from the opening");
+            Assert.AreEqual(1, Traversal.TraversalCount, "no bounce back through the exit while stopping");
+            Assert.AreSame(Graph.RoomOf(Target), Graph.PlayerRoom);
+
             Motor.transform.rotation = Quaternion.LookRotation(Vector3.left, Vector3.up);
-            Vector3 lateral = Motor.transform.position;
-            Motor.Teleport(new Vector3(lateral.x, 0f, 0f), Motor.transform.rotation);
             Press(m_Keyboard.wKey);
             float end = Time.time + 3f;
             while (Traversal.TraversalCount < 2 && Time.time < end)
@@ -212,10 +264,11 @@ namespace NullSpace.Tests.PlayMode
                 yield return null;
                 Assert.IsFalse(Traversal.IsTransitioning);
             }
-            Release(m_Keyboard.wKey);
             Assert.AreEqual(2, Traversal.TraversalCount, "walked back through C_01");
             Assert.IsTrue(Traversal.LastTraversalSeamless);
             Assert.Greater(Vector3.Dot(Motor.transform.forward, Vector3.back), 0.99f, "out of A_01 heading south");
+            yield return WaitSeconds(0.3f); // a few steps clear of the doorway
+            Release(m_Keyboard.wKey);
             yield return WaitSeconds(0.3f);
             Assert.AreSame(Graph.RoomOf(Source), Graph.PlayerRoom);
         }
