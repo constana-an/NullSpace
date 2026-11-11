@@ -122,7 +122,8 @@ namespace NullSpace.EditorTools
                 var document = menu.AddComponent<UIDocument>();
                 document.panelSettings = panelSettings;
                 document.visualTreeAsset = Load<VisualTreeAsset>(MainMenuUxmlPath);
-                menu.AddComponent<NullSpace.UI.MainMenuView>();
+                menu.AddComponent<NullSpace.UI.MainMenuView>().Actions =
+                    Load<UnityEngine.InputSystem.InputActionAsset>(InputActionsPath); // step 5: key rebinding in the menu
 
                 Directory.CreateDirectory(ScenesFolder);
                 if (!EditorSceneManager.SaveScene(scene, MainMenuScenePath))

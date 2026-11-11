@@ -134,6 +134,8 @@ namespace NullSpace.Player
         void Awake()
         {
             m_Runtime = Instantiate(actions);
+            InputBindings.Load(m_Runtime); // step 5: the player's rebound keys
+            InputBindings.Changed += ReloadBindings;
             InputActionMap player = m_Runtime.FindActionMap("Player", true);
             m_Move = player.FindAction("Move", true);
             m_Look = player.FindAction("Look", true);
@@ -236,8 +238,14 @@ namespace NullSpace.Player
             VerbLocked?.Invoke(verb);
         }
 
+        void ReloadBindings()
+        {
+            if (m_Runtime != null) InputBindings.Load(m_Runtime);
+        }
+
         void OnDestroy()
         {
+            InputBindings.Changed -= ReloadBindings;
             if (puzzle != null) puzzle.StateChanged -= OnPuzzleStateChanged;
             if (m_Runtime != null) Destroy(m_Runtime);
         }

@@ -169,7 +169,7 @@ namespace NullSpace.UI
         bool HandleBack()
         {
             if (!SettingsOpen) return false;
-            m_Settings.Close();
+            m_Settings.Back(); // ends a key capture first (step 5), else closes
             return true;
         }
 

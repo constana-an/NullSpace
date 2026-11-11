@@ -18,6 +18,11 @@ namespace NullSpace.UI
     [RequireComponent(typeof(UIDocument))]
     public class MainMenuView : MonoBehaviour
     {
+        /// <summary>Step 5: the actions asset the settings screen rebinds (the menu has no player to take it from).
+        /// Set by the scene generator.</summary>
+        [SerializeField] InputActionAsset actions;
+        public InputActionAsset Actions { get => actions; set => actions = value; }
+
         const string HiddenClass = "main-menu-panel--hidden";
         const string NextChapterClass = "menu-chapter--next";
 
@@ -68,6 +73,7 @@ namespace NullSpace.UI
             Bind(root, "menu-back-levels", BackFromLevels);
             Bind(root, "menu-settings", OpenSettings);
             m_Settings = new SettingsView(root);
+            if (actions != null) m_Settings.BindingsSource = () => actions;
             m_Settings.Closed += OnSettingsClosed;
             UiText.LanguageChanged += OnLanguageChanged;
             Refresh();
@@ -300,7 +306,7 @@ namespace NullSpace.UI
             if (!SettingsOpen) return;
             if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame))
-                m_Settings.Close();
+                m_Settings.Back(); // ends a key capture first (step 5), else closes
         }
 
         /// <summary>All unlock rules go through <see cref="GameProgress.IsLevelUnlocked"/> (Chapters_V2_Design §2).</summary>

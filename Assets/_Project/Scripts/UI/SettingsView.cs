@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
 using NullSpace.Audio;
 using NullSpace.Core;
+using NullSpace.Player;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 using UnityEngine.UIElements;
 
 namespace NullSpace.UI
@@ -12,12 +16,18 @@ namespace NullSpace.UI
     /// <see cref="GameSettings"/> / <see cref="ComfortSettings"/> / <see cref="UiText"/> at once (PlayerPrefs, applied
     /// live); nothing is "applied" on close. All copy comes from <see cref="UiText"/> keys.
     ///
+    /// Step 5: three pages (GAME / DISPLAY / AUDIO) behind a tab bar; the DISPLAY page writes
+    /// <see cref="DisplaySettings"/> (window mode, resolution, vSync, frame cap), applied at once in builds.
+    ///
     /// Defaults shown for untouched settings are the player's <c>PlayerTuning</c> values when a player exists, else
     /// the <c>GameSettings.Default*</c> constants (kept equal to SO_Player_Default by an EditMode test).
     /// </summary>
     public sealed class SettingsView
     {
         const string VisibleClass = "settings-layer--visible";
+        const string PageVisibleClass = "settings-page--visible", TabActiveClass = "is-active";
+        /// <summary>Page ids in tab order (element names <c>settings-tab-*</c> / <c>settings-page-*</c>).</summary>
+        public static readonly string[] PageNames = { "game", "display", "audio", "controls" };
 
         readonly VisualElement m_Layer;
         readonly Slider m_Sensitivity, m_Fov, m_Bob, m_MasterVolume, m_MusicVolume, m_EffectsVolume;
@@ -25,6 +35,21 @@ namespace NullSpace.UI
         readonly Label m_SensitivityValue, m_FovValue, m_BobValue, m_InvertValue, m_MasterVolumeValue,
             m_MusicVolumeValue, m_EffectsVolumeValue, m_Keys;
         readonly Button m_Comfort, m_Language, m_Back, m_Defaults;
+        readonly Button m_DisplayMode, m_ResolutionPrev, m_ResolutionNext, m_VSync, m_FrameCap;
+        readonly Label m_ResolutionValue;
+        // CONTROLS page (step 5): one row per InputBindings slot, built in code.
+        readonly VisualElement m_ControlsList;
+        readonly Label m_ControlsNote;
+        readonly Dictionary<string, Button> m_BindButtons = new Dictionary<string, Button>();
+        readonly Dictionary<string, Label> m_BindLabels = new Dictionary<string, Label>();
+        InputActionAsset m_Bindings;
+        IDisposable m_Listener;
+        string m_Capturing, m_NoteKey;
+        object[] m_NoteArgs;
+        int m_CaptureEndedFrame = -1;
+        readonly Button[] m_Tabs = new Button[PageNames.Length];
+        readonly VisualElement[] m_Pages = new VisualElement[PageNames.Length];
+        readonly Action[] m_TabClicks = new Action[PageNames.Length];
         // Every callback this view installs, kept so Detach removes exactly these (no anonymous leftovers when a
         // new SettingsView is built on the same UI tree).
         readonly EventCallback<ChangeEvent<float>> m_OnSensitivity, m_OnFov, m_OnBob, m_OnMaster, m_OnMusic, m_OnEffects;
@@ -49,6 +74,35 @@ namespace NullSpace.UI
         public string ComfortText => m_Comfort?.text ?? "";
         /// <summary>The language cycle button's label (for tests and screenshots).</summary>
         public string LanguageText => m_Language?.text ?? "";
+        /// <summary>The page showing (one of <see cref="PageNames"/>).</summary>
+        public string Page { get; private set; } = PageNames[0];
+        public string DisplayModeText => m_DisplayMode?.text ?? "";
+        public string ResolutionText => m_ResolutionValue?.text ?? "";
+        public string VSyncText => m_VSync?.text ?? "";
+        public string FrameCapText => m_FrameCap?.text ?? "";
+        /// <summary>The slot waiting for a key press (null when not listening).</summary>
+        public string CapturingSlot => m_Capturing;
+        public bool IsCapturing => m_Capturing != null;
+        /// <summary>The message under the key list (swap / refusal), for tests and screenshots.</summary>
+        public string ControlsNote => m_ControlsNote?.text ?? "";
+        /// <summary>The key shown for a slot of <see cref="InputBindings.Slots"/>.</summary>
+        public string BindingText(string slotId) => m_BindButtons.TryGetValue(slotId, out Button b) ? b.text : "";
+        /// <summary>
+        /// Where the actions asset comes from: the player's when there is one, else the project-wide actions (main
+        /// menu). The view edits a private copy and stores the result through <see cref="InputBindings.Save"/>.
+        /// </summary>
+        public Func<InputActionAsset> BindingsSource = DefaultBindingsSource;
+
+        static InputActionAsset DefaultBindingsSource()
+        {
+            var input = UnityEngine.Object.FindAnyObjectByType<PlayerInputController>();
+            return input != null && input.Actions != null ? input.Actions : InputSystem.actions;
+        }
+
+        /// <summary>The resolutions the DISPLAY page steps through; tests may replace it (the Editor has one mode).</summary>
+        public Func<IReadOnlyList<Vector2Int>> ResolutionOptions = DisplaySettings.AvailableResolutions;
+        /// <summary>What the screen shows now, the starting point when no resolution was ever chosen.</summary>
+        public Func<Vector2Int> CurrentResolution = DisplaySettings.CurrentResolution;
 
         public SettingsView(VisualElement root)
         {
@@ -73,6 +127,23 @@ namespace NullSpace.UI
             m_Comfort = m_Layer.Q<Button>("settings-comfort");
             m_Language = m_Layer.Q<Button>("settings-language");
             m_Back = m_Layer.Q<Button>("settings-back");
+            m_DisplayMode = m_Layer.Q<Button>("settings-display-mode");
+            m_ResolutionPrev = m_Layer.Q<Button>("settings-resolution-prev");
+            m_ResolutionNext = m_Layer.Q<Button>("settings-resolution-next");
+            m_ResolutionValue = m_Layer.Q<Label>("settings-resolution-value");
+            m_VSync = m_Layer.Q<Button>("settings-vsync");
+            m_FrameCap = m_Layer.Q<Button>("settings-frame-cap");
+            m_ControlsList = m_Layer.Q("settings-controls-list");
+            m_ControlsNote = m_Layer.Q<Label>("settings-controls-note");
+            BuildControlRows();
+            for (int i = 0; i < PageNames.Length; i++)
+            {
+                string page = PageNames[i];
+                m_Tabs[i] = m_Layer.Q<Button>($"settings-tab-{page}");
+                m_Pages[i] = m_Layer.Q($"settings-page-{page}");
+                m_TabClicks[i] = () => ShowPage(page);
+                if (m_Tabs[i] != null) { m_Tabs[i].clicked += m_TabClicks[i]; UiSounds.Attach(m_Tabs[i]); }
+            }
 
             ApplyTexts();
             UiText.LanguageChanged += OnLanguageChanged;
@@ -110,9 +181,28 @@ namespace NullSpace.UI
             if (m_Comfort != null) { m_Comfort.clicked += CycleComfort; UiSounds.Attach(m_Comfort); }
             if (m_Language != null) { m_Language.clicked += CycleLanguage; UiSounds.Attach(m_Language); }
             if (m_Back != null) { m_Back.clicked += Close; UiSounds.Attach(m_Back); }
+            Wire(m_DisplayMode, CycleDisplayMode);
+            Wire(m_ResolutionPrev, PreviousResolution);
+            Wire(m_ResolutionNext, NextResolution);
+            Wire(m_VSync, ToggleVSync);
+            Wire(m_FrameCap, CycleFrameCap);
             m_Defaults = m_Layer.Q<Button>("settings-defaults");
             if (m_Defaults != null) { m_Defaults.clicked += ResetToDefaults; UiSounds.Attach(m_Defaults); }
             m_Layer.EnableInClassList(VisibleClass, false);
+        }
+
+        static void Wire(Button button, Action click)
+        {
+            if (button == null) return;
+            button.clicked += click;
+            UiSounds.Attach(button);
+        }
+
+        static void Unwire(Button button, Action click)
+        {
+            if (button == null) return;
+            button.clicked -= click;
+            UiSounds.Detach(button);
         }
 
         /// <summary>S8C volume sliders: 0..1, live through GameSettings, tick while dragging (works in pause).</summary>
@@ -147,6 +237,19 @@ namespace NullSpace.UI
             if (m_Language != null) { m_Language.clicked -= CycleLanguage; UiSounds.Detach(m_Language); }
             if (m_Back != null) { m_Back.clicked -= Close; UiSounds.Detach(m_Back); }
             if (m_Defaults != null) { m_Defaults.clicked -= ResetToDefaults; UiSounds.Detach(m_Defaults); }
+            Unwire(m_DisplayMode, CycleDisplayMode);
+            Unwire(m_ResolutionPrev, PreviousResolution);
+            Unwire(m_ResolutionNext, NextResolution);
+            Unwire(m_VSync, ToggleVSync);
+            Unwire(m_FrameCap, CycleFrameCap);
+            for (int i = 0; i < PageNames.Length; i++) Unwire(m_Tabs[i], m_TabClicks[i]);
+            CancelCapture();
+            foreach (Button b in m_BindButtons.Values) UiSounds.Detach(b);
+            m_ControlsList?.Clear();
+            m_BindButtons.Clear();
+            m_BindLabels.Clear();
+            if (m_Bindings != null) UnityEngine.Object.Destroy(m_Bindings);
+            m_Bindings = null;
         }
 
         /// <summary>Every static label, re-applied on <see cref="UiText.LanguageChanged"/>.</summary>
@@ -162,6 +265,15 @@ namespace NullSpace.UI
             SetText("settings-music-volume-label", "settings.musicVolume");
             SetText("settings-effects-volume-label", "settings.effectsVolume");
             SetText("settings-comfort-label", "settings.comfort");
+            SetText("settings-tab-game", "settings.tab.game");
+            SetText("settings-tab-display", "settings.tab.display");
+            SetText("settings-tab-audio", "settings.tab.audio");
+            SetText("settings-tab-controls", "settings.tab.controls");
+            foreach (var pair in m_BindLabels) pair.Value.text = UiText.Get($"settings.bind.{pair.Key}");
+            SetText("settings-display-mode-label", "settings.displayMode");
+            SetText("settings-resolution-label", "settings.resolution");
+            SetText("settings-vsync-label", "settings.vsync");
+            SetText("settings-frame-cap-label", "settings.frameCap");
             SetText("settings-defaults", "settings.defaults");
             SetText("settings-back", "settings.back");
             if (m_Keys != null)
@@ -182,15 +294,27 @@ namespace NullSpace.UI
             IsOpen = true;
             m_BackKeyLabel = backKeyLabel;
             ApplyTexts();
-            Refresh();
+            ShowPage(PageNames[0]);
             m_Layer.EnableInClassList(VisibleClass, true);
             m_Sensitivity?.Focus();
             Debug.Log($"[Settings] open {Describe()}");
         }
 
+        /// <summary>
+        /// Back (Esc / gamepad B) from the owning menu: while a key is being captured it only ends the capture (and the
+        /// Esc that cancelled a capture this frame does not also close the screen); otherwise closes.
+        /// </summary>
+        public void Back()
+        {
+            if (IsCapturing) { CancelCapture(); return; }
+            if (m_CaptureEndedFrame == Time.frameCount) return;
+            Close();
+        }
+
         public void Close()
         {
             if (!IsOpen) return;
+            CancelCapture();
             IsOpen = false;
             m_Layer?.EnableInClassList(VisibleClass, false);
             m_Layer?.focusController?.focusedElement?.Blur();
@@ -198,7 +322,23 @@ namespace NullSpace.UI
             Closed?.Invoke();
         }
 
-        public string Describe() => GameSettings.Describe(DefaultSensitivity, DefaultInvertY, DefaultFieldOfView, DefaultViewBobScale);
+        public string Describe() => GameSettings.Describe(DefaultSensitivity, DefaultInvertY, DefaultFieldOfView, DefaultViewBobScale)
+                                    + " " + DisplaySettings.Describe();
+
+        /// <summary>Shows one page (a name from <see cref="PageNames"/>; anything else is ignored).</summary>
+        public void ShowPage(string page)
+        {
+            if (m_Layer == null || Array.IndexOf(PageNames, page) < 0) return;
+            CancelCapture();
+            if (page != Page) SetNote(null);
+            Page = page;
+            for (int i = 0; i < PageNames.Length; i++)
+            {
+                m_Pages[i]?.EnableInClassList(PageVisibleClass, PageNames[i] == page);
+                m_Tabs[i]?.EnableInClassList(TabActiveClass, PageNames[i] == page);
+            }
+            Refresh();
+        }
 
         // --- Changes (controls and tests) ---------------------------------------------------------------------
 
@@ -256,9 +396,162 @@ namespace NullSpace.UI
             UiText.Language = UiText.Language == UiLanguage.English ? UiLanguage.Chinese : UiLanguage.English;
         }
 
+        // --- Display (step 5) ---------------------------------------------------------------------------------
+
+        public void CycleDisplayMode()
+        {
+            DisplaySettings.SetMode(DisplaySettings.Mode == DisplayMode.Fullscreen ? DisplayMode.Windowed : DisplayMode.Fullscreen);
+            Refresh();
+        }
+
+        public void NextResolution() => StepResolution(+1);
+        public void PreviousResolution() => StepResolution(-1);
+
+        void StepResolution(int direction)
+        {
+            Vector2Int now = DisplaySettings.Resolution(CurrentResolution());
+            Vector2Int next = DisplaySettings.StepResolution(ResolutionOptions(), now, direction);
+            if (next != now) DisplaySettings.SetResolution(next);
+            Refresh();
+        }
+
+        public void ToggleVSync()
+        {
+            DisplaySettings.SetVSync(!DisplaySettings.VSync);
+            Refresh();
+        }
+
+        public void CycleFrameCap()
+        {
+            DisplaySettings.SetFrameCap(DisplaySettings.NextFrameCap(DisplaySettings.FrameCap));
+            Refresh();
+        }
+
+        // --- Controls (step 5) --------------------------------------------------------------------------------
+
+        // USS class prefix, kept out of whole literals: GameSettingsTests reads every quoted settings-dash string in
+        // this file as an element name that Settings.uxml must contain.
+        const string Css = "settings";
+
+        void BuildControlRows()
+        {
+            if (m_ControlsList == null) return;
+            foreach (InputBindings.Slot slot in InputBindings.Slots)
+            {
+                string id = slot.Id;
+                var row = new VisualElement();
+                row.AddToClassList($"{Css}-row");
+                row.AddToClassList($"{Css}-bind-row");
+                var label = new Label { name = $"settings-bind-label-{id}" };
+                label.AddToClassList($"{Css}-label");
+                var button = new Button { name = $"settings-bind-{id}" };
+                button.AddToClassList("menu-button");
+                button.AddToClassList($"{Css}-cycle");
+                button.clicked += () => BeginCapture(id);
+                UiSounds.Attach(button);
+                row.Add(label);
+                row.Add(button);
+                m_ControlsList.Add(row);
+                m_BindLabels[id] = label;
+                m_BindButtons[id] = button;
+            }
+        }
+
+        /// <summary>The private copy the page edits, with the stored overrides loaded.</summary>
+        InputActionAsset Bindings()
+        {
+            if (m_Bindings != null) return m_Bindings;
+            InputActionAsset source = BindingsSource?.Invoke();
+            if (source == null) return null;
+            m_Bindings = UnityEngine.Object.Instantiate(source);
+            InputBindings.Load(m_Bindings);
+            return m_Bindings;
+        }
+
+        /// <summary>Starts waiting for the key to bind <paramref name="slotId"/> to (the next key or mouse button).</summary>
+        public void BeginCapture(string slotId)
+        {
+            CancelCapture();
+            if (!m_BindButtons.ContainsKey(slotId) || Bindings() == null) return;
+            m_Capturing = slotId;
+            SetNote("settings.bind.listening", UiText.Get($"settings.bind.{slotId}"));
+            m_Listener = InputSystem.onAnyButtonPress.Call(OnAnyButton);
+            Refresh();
+        }
+
+        void OnAnyButton(InputControl control)
+        {
+            if (!IsCapturing) return;
+            if (control.device is Keyboard keyboard && control == keyboard.escapeKey) { CancelCapture(); return; }
+            string path = InputBindings.PathFor(control);
+            if (path == null) return; // gamepad and other devices: keep waiting
+            Capture(path);
+        }
+
+        /// <summary>Gives the waiting slot the key at <paramref name="path"/> (e.g. <c>&lt;Keyboard&gt;/f</c>): bound,
+        /// swapped with the slot that had it, or refused (reserved / not a key). Ends the capture either way.</summary>
+        public InputBindings.Result Capture(string path)
+        {
+            if (!IsCapturing) return InputBindings.Result.NotFound;
+            string slotId = m_Capturing;
+            EndCapture();
+            InputActionAsset asset = Bindings();
+            InputBindings.Result result = InputBindings.TryRebind(asset, slotId, path, out string swapped);
+            switch (result)
+            {
+                case InputBindings.Result.Bound:
+                case InputBindings.Result.Swapped:
+                    InputBindings.Save(asset);
+                    if (swapped != null) SetNote("settings.bind.swapped", UiText.Get($"settings.bind.{slotId}"), UiText.Get($"settings.bind.{swapped}"));
+                    else SetNote(null);
+                    Debug.Log($"[Settings] bind {slotId}={path} result={result} swapped={swapped ?? "-"}");
+                    break;
+                case InputBindings.Result.Reserved:
+                    SetNote("settings.bind.reserved");
+                    break;
+                case InputBindings.Result.Unchanged:
+                    SetNote(null);
+                    break;
+                default:
+                    SetNote("settings.bind.unsupported");
+                    break;
+            }
+            Refresh();
+            return result;
+        }
+
+        public void CancelCapture()
+        {
+            if (!IsCapturing) return;
+            EndCapture();
+            SetNote(null);
+            Refresh();
+        }
+
+        void EndCapture()
+        {
+            m_Capturing = null;
+            m_CaptureEndedFrame = Time.frameCount;
+            m_Listener?.Dispose();
+            m_Listener = null;
+        }
+
+        void SetNote(string key, params object[] args)
+        {
+            m_NoteKey = key;
+            m_NoteArgs = args;
+            if (m_ControlsNote != null) m_ControlsNote.text = key == null ? "" : UiText.Get(key, args);
+        }
+
+        /// <summary>Everything back to its default, on every page (display and key bindings included).</summary>
         public void ResetToDefaults()
         {
+            CancelCapture();
             GameSettings.ResetToDefaults();
+            DisplaySettings.ResetToDefaults();
+            InputBindings.ResetToDefaults();
+            if (m_Bindings != null) InputBindings.Load(m_Bindings);
+            SetNote(null);
             Refresh();
         }
 
@@ -301,6 +594,22 @@ namespace NullSpace.UI
 
                 if (m_Comfort != null) m_Comfort.text = UiText.Get("settings.comfort." + ComfortSettings.Rotation);
                 if (m_Language != null) m_Language.text = UiText.Get("settings.lang." + UiText.Language);
+
+                if (m_DisplayMode != null) m_DisplayMode.text = UiText.Get("settings.displayMode." + DisplaySettings.Mode);
+                Vector2Int size = DisplaySettings.Resolution(CurrentResolution());
+                if (m_ResolutionValue != null) m_ResolutionValue.text = UiText.Get("settings.resolutionValue", size.x, size.y);
+                if (m_VSync != null) m_VSync.text = UiText.Get(DisplaySettings.VSync ? "settings.on" : "settings.off");
+                if (m_BindButtons.Count > 0 && Page == "controls")
+                {
+                    InputActionAsset asset = Bindings();
+                    foreach (InputBindings.Slot slot in InputBindings.Slots)
+                        if (m_BindButtons.TryGetValue(slot.Id, out Button b))
+                            b.text = slot.Id == m_Capturing ? UiText.Get("settings.bind.press")
+                                : asset != null ? InputBindings.Display(asset, slot).ToUpperInvariant() : "";
+                    if (m_ControlsNote != null) m_ControlsNote.text = m_NoteKey == null ? "" : UiText.Get(m_NoteKey, m_NoteArgs);
+                }
+                if (m_FrameCap != null)
+                    m_FrameCap.text = DisplaySettings.FrameCap == 0 ? UiText.Get("settings.frameCap.off") : UiText.Get("settings.frameCapValue", DisplaySettings.FrameCap);
             }
             finally
             {

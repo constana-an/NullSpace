@@ -20,6 +20,7 @@
 
 .settings-panel {
     min-width: 640px;
+    width: 760px; /* fixed: the pages differ in content width and the panel must not move when the tab changes */
 }
 
 .settings-row {
@@ -64,4 +65,71 @@
 .settings-slider #unity-dragger {
     background-color: rgb(233, 160, 142);
     border-color: rgb(227, 78, 91);
+}
+
+/* Step 5: pages. One page shows at a time; the panel keeps the height of the tallest (GAME, six rows). */
+.settings-tabs {
+    flex-direction: row;
+    margin: 0 0 10px 0;
+}
+
+.settings-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 4px;
+    opacity: 0.55;
+}
+
+.settings-tab.is-active {
+    opacity: 1;
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(233, 160, 142);
+}
+
+.settings-page {
+    display: none;
+    min-height: 276px;
+}
+
+.settings-page--visible {
+    display: flex;
+}
+
+.settings-step {
+    width: 56px;
+    margin: 0 0 0 12px;
+}
+
+.settings-step-value {
+    flex-grow: 1;
+    color: rgb(233, 160, 142);
+    font-size: 16px;
+    letter-spacing: 2px;
+    -unity-text-align: middle-center;
+}
+
+/* Step 5 CONTROLS page: the key list scrolls inside the page's fixed height. */
+.settings-controls-scroll {
+    height: 236px;
+}
+
+.settings-bind-row {
+    margin: 1px 0;
+}
+
+.settings-bind-row .menu-button {
+    margin: 1px 0 1px 12px;
+    padding: 3px 12px;
+    font-size: 14px;
+}
+
+.settings-bind-row .settings-label {
+    font-size: 14px;
+}
+
+.settings-controls-note {
+    height: 28px;
+    color: rgb(233, 160, 142);
+    font-size: 14px;
+    -unity-text-align: middle-center;
 }

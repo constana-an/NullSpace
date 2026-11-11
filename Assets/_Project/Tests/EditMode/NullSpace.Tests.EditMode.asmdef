@@ -4,6 +4,7 @@
     "references": [
         "NullSpace.Runtime",
         "NullSpace.Editor",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

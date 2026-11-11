@@ -1,52 +1,88 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- SYS-04 settings screen (S6C). Instanced by MainMenu.uxml and HUD.uxml; filled in by NullSpace.UI.SettingsView.
+    <!-- SYS-04 settings screen (S6C; step 5: GAME / DISPLAY / AUDIO pages). Instanced by MainMenu.uxml and HUD.uxml; filled in by NullSpace.UI.SettingsView.
          All copy comes from UiText keys at runtime; the text here is only what the UI Builder shows. -->
     <Style src="Settings.uss" />
     <ui:VisualElement name="settings-layer" class="layer settings-layer" picking-mode="Ignore">
         <ui:VisualElement class="menu settings-panel">
             <ui:Label name="settings-title" class="menu-title" text="SETTINGS" />
-            <ui:VisualElement class="settings-row">
-                <ui:Label name="settings-sensitivity-label" class="settings-label" text="MOUSE SENSITIVITY" />
-                <ui:Slider name="settings-sensitivity" class="settings-slider" low-value="1" high-value="10" value="5" />
-                <ui:Label name="settings-sensitivity-value" class="settings-value" text="5.0" />
+            <ui:VisualElement class="settings-tabs">
+                <ui:Button name="settings-tab-game" class="menu-button settings-tab is-active" text="GAME" />
+                <ui:Button name="settings-tab-display" class="menu-button settings-tab" text="DISPLAY" />
+                <ui:Button name="settings-tab-audio" class="menu-button settings-tab" text="AUDIO" />
+                <ui:Button name="settings-tab-controls" class="menu-button settings-tab" text="CONTROLS" />
             </ui:VisualElement>
+            <ui:VisualElement name="settings-page-game" class="settings-page settings-page--visible">
             <ui:VisualElement class="settings-row">
-                <ui:Label name="settings-invert-label" class="settings-label" text="INVERT Y" />
-                <ui:Toggle name="settings-invert" class="settings-toggle" />
-                <ui:Label name="settings-invert-value" class="settings-value" text="OFF" />
+                    <ui:Label name="settings-sensitivity-label" class="settings-label" text="MOUSE SENSITIVITY" />
+                    <ui:Slider name="settings-sensitivity" class="settings-slider" low-value="1" high-value="10" value="5" />
+                    <ui:Label name="settings-sensitivity-value" class="settings-value" text="5.0" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-invert-label" class="settings-label" text="INVERT Y" />
+                    <ui:Toggle name="settings-invert" class="settings-toggle" />
+                    <ui:Label name="settings-invert-value" class="settings-value" text="OFF" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-fov-label" class="settings-label" text="FIELD OF VIEW" />
+                    <ui:Slider name="settings-fov" class="settings-slider" low-value="60" high-value="100" value="75" />
+                    <ui:Label name="settings-fov-value" class="settings-value" text="75" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-bob-label" class="settings-label" text="VIEW BOB" />
+                    <ui:Slider name="settings-bob" class="settings-slider" low-value="0" high-value="1" value="1" />
+                    <ui:Label name="settings-bob-value" class="settings-value" text="100%" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-comfort-label" class="settings-label" text="ROTATION" />
+                    <ui:Button name="settings-comfort" class="menu-button settings-cycle" text="SMOOTH" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-language-label" class="settings-label" text="LANGUAGE" />
+                    <ui:Button name="settings-language" class="menu-button settings-cycle" text="ENGLISH" />
+                </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement name="settings-page-display" class="settings-page">
             <ui:VisualElement class="settings-row">
-                <ui:Label name="settings-fov-label" class="settings-label" text="FIELD OF VIEW" />
-                <ui:Slider name="settings-fov" class="settings-slider" low-value="60" high-value="100" value="75" />
-                <ui:Label name="settings-fov-value" class="settings-value" text="75" />
+                    <ui:Label name="settings-display-mode-label" class="settings-label" text="DISPLAY MODE" />
+                    <ui:Button name="settings-display-mode" class="menu-button settings-cycle" text="FULLSCREEN" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-resolution-label" class="settings-label" text="RESOLUTION" />
+                    <ui:Button name="settings-resolution-prev" class="menu-button settings-step" text="&lt;" />
+                    <ui:Label name="settings-resolution-value" class="settings-step-value" text="1920 x 1080" />
+                    <ui:Button name="settings-resolution-next" class="menu-button settings-step" text="&gt;" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-vsync-label" class="settings-label" text="VSYNC" />
+                    <ui:Button name="settings-vsync" class="menu-button settings-cycle" text="ON" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-frame-cap-label" class="settings-label" text="FRAME RATE CAP" />
+                    <ui:Button name="settings-frame-cap" class="menu-button settings-cycle" text="UNLIMITED" />
+                </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement name="settings-page-audio" class="settings-page">
             <ui:VisualElement class="settings-row">
-                <ui:Label name="settings-bob-label" class="settings-label" text="VIEW BOB" />
-                <ui:Slider name="settings-bob" class="settings-slider" low-value="0" high-value="1" value="1" />
-                <ui:Label name="settings-bob-value" class="settings-value" text="100%" />
+                    <ui:Label name="settings-master-volume-label" class="settings-label" text="MASTER VOLUME" />
+                    <ui:Slider name="settings-master-volume" class="settings-slider" low-value="0" high-value="1" value="1" />
+                    <ui:Label name="settings-master-volume-value" class="settings-value" text="100%" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-music-volume-label" class="settings-label" text="MUSIC" />
+                    <ui:Slider name="settings-music-volume" class="settings-slider" low-value="0" high-value="1" value="0.6" />
+                    <ui:Label name="settings-music-volume-value" class="settings-value" text="60%" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-effects-volume-label" class="settings-label" text="EFFECTS" />
+                    <ui:Slider name="settings-effects-volume" class="settings-slider" low-value="0" high-value="1" value="1" />
+                    <ui:Label name="settings-effects-volume-value" class="settings-value" text="100%" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="settings-row">
-                <ui:Label name="settings-master-volume-label" class="settings-label" text="MASTER VOLUME" />
-                <ui:Slider name="settings-master-volume" class="settings-slider" low-value="0" high-value="1" value="1" />
-                <ui:Label name="settings-master-volume-value" class="settings-value" text="100%" />
-            </ui:VisualElement>
-            <ui:VisualElement class="settings-row">
-                <ui:Label name="settings-music-volume-label" class="settings-label" text="MUSIC" />
-                <ui:Slider name="settings-music-volume" class="settings-slider" low-value="0" high-value="1" value="0.6" />
-                <ui:Label name="settings-music-volume-value" class="settings-value" text="60%" />
-            </ui:VisualElement>
-            <ui:VisualElement class="settings-row">
-                <ui:Label name="settings-effects-volume-label" class="settings-label" text="EFFECTS" />
-                <ui:Slider name="settings-effects-volume" class="settings-slider" low-value="0" high-value="1" value="1" />
-                <ui:Label name="settings-effects-volume-value" class="settings-value" text="100%" />
-            </ui:VisualElement>
-            <ui:VisualElement class="settings-row">
-                <ui:Label name="settings-comfort-label" class="settings-label" text="ROTATION" />
-                <ui:Button name="settings-comfort" class="menu-button settings-cycle" text="SMOOTH" />
-            </ui:VisualElement>
-            <ui:VisualElement class="settings-row">
-                <ui:Label name="settings-language-label" class="settings-label" text="LANGUAGE" />
-                <ui:Button name="settings-language" class="menu-button settings-cycle" text="ENGLISH" />
+            <ui:VisualElement name="settings-page-controls" class="settings-page">
+                <ui:ScrollView name="settings-controls-scroll" class="settings-controls-scroll">
+                    <ui:VisualElement name="settings-controls-list" />
+                </ui:ScrollView>
+                <ui:Label name="settings-controls-note" class="settings-controls-note" text="" />
             </ui:VisualElement>
             <ui:Button name="settings-defaults" class="menu-button" text="RESET TO DEFAULTS" />
             <ui:Button name="settings-back" class="menu-button" text="BACK" />
