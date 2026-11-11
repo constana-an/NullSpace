@@ -1,0 +1,20 @@
+{
+ "level": "Prototype_01",
+ "room": "Room_B",
+ "hash": "72c659a69bc5edbc6bf0cdc113eecd0c",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 15.83,
+ "mean": [
+  0.00434640608727932,
+  0.0026216835249215364,
+  0.0019437705632299185
+ ],
+ "coverage": 0.6649055480957031,
+ "bakeSeconds": 19.7,
+ "denoiseSeconds": 0.7,
+ "totalSeconds": 20.6,
+ "targetTriangles": 2059,
+ "occluderTriangles": 4564
+}

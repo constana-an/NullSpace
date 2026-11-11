@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NullSpace.Core;
 using NullSpace.Rendering;
@@ -168,7 +169,7 @@ namespace NullSpace.EditorTools
 
             if (s.vista)
             {
-                GameObject vista = ArtVista.Build(ctx.Level, m_Mats, m_Mood?.VistaDensityOrDefault ?? 1f);
+                GameObject vista = BuildVista(ctx.Level, s);
                 Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/Vista: {CountTriangles(vista.transform)} triangles");
             }
 
@@ -183,7 +184,61 @@ namespace NullSpace.EditorTools
                     Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{ArtExteriorBuilding.RootName}: {CountTriangles(exterior.transform)} triangles (both LODs)");
             }
 
+            // Step 2A trial: baked indirect light for the rooms named in NULLSPACE_ART_BAKE_ROOMS (off by default).
+            ArtBake.Apply(ctx, s, m_Mats);
+
             BuildVolume();
+        }
+
+        /// <summary>
+        /// The vista. Step 2C: round an exterior building (the ending level) the blocks get distance haze towards the
+        /// sky's horizon colour and <see cref="ArtEndingCity"/> adds the city floor, skyline and ground shadows; every
+        /// other level's vista is unchanged (its materials are not touched).
+        /// </summary>
+        GameObject BuildVista(LevelLayout level, LevelStyleSettings s)
+        {
+            float density = m_Mood?.VistaDensityOrDefault ?? 1f;
+            if (!ArtExteriorBuilding.TryPlan(level, out _)) return ArtVista.Build(level, m_Mats, density);
+
+            Color salmon = NullSpacePalette.Salmon, violet = NullSpacePalette.NavyViolet, ivory = NullSpacePalette.Ivory;
+            Material Hazed(Material mat)
+            {
+                mat.EnableKeyword("_DISTANCE_HAZE");
+                mat.SetColor("_HazeColor", salmon);   // SHD_Sky _HorizonColor
+                mat.SetVector("_HazeParams", new Vector4(ArtEndingCity.HazeStart, ArtEndingCity.HazeEnd, 1f, 0f));
+                EditorUtility.SetDirty(mat);
+                return mat;
+            }
+            Color ground = Color.Lerp(salmon, violet, 0.62f);
+            var city = new ArtEndingCity.Materials
+            {
+                Low = Hazed(Flat("City_Low", Color.Lerp(salmon, violet, 0.18f), s, shade: 0.6f, highlight: 0.3f)),
+                Plaza = Hazed(Flat("City_Plaza", Color.Lerp(salmon, violet, 0.3f), s, emission: 1f)),
+                Tower = Hazed(Flat("City_Tower", salmon, s, shade: 0.5f, highlight: 0.6f)),
+                TowerBand = Hazed(Flat("City_TowerBand", Color.Lerp(salmon, violet, 0.6f), s, emission: 1f)),
+                Line = Hazed(Flat("City_Line", ivory, s, emission: 1f)),
+                Shadow = Hazed(Flat("City_Shadow", Color.Lerp(ground, violet, 0.5f), s, emission: 1f)),
+                Ground = Hazed(Flat("City_Ground", ground, s, emission: 1f)),
+            };
+            // Hazed copies of the vista materials for this level only (the shared ones serve every other level).
+            ArtMaterials m = m_Mats;
+            (Material near, Material mid, Material midBand, Material far, Material groundMat) kept = (m.VistaNear, m.VistaMid, m.VistaMidBand, m.VistaFar, m.VistaGround);
+            m.VistaNear = Hazed(Flat("City_VistaNear", salmon, s, shade: 0.62f, highlight: 0.65f));
+            m.VistaMid = Hazed(Flat("City_VistaMid", salmon, s, shade: 0.36f, highlight: 0.45f));
+            m.VistaMidBand = Hazed(Flat("City_VistaMidBand", Color.Lerp(salmon, violet, 0.55f), s, emission: 1f));
+            m.VistaFar = Hazed(Flat("City_VistaFar", Color.Lerp(salmon, violet, 0.32f), s, emission: 1f));
+            m.VistaGround = city.Ground;
+            try
+            {
+                var placed = new List<(Rect rect, float top)>();
+                GameObject vista = ArtVista.Build(level, m, density, placed);
+                ArtEndingCity.Build(level, vista.transform, city, TowardSun(s), placed);
+                return vista;
+            }
+            finally
+            {
+                (m.VistaNear, m.VistaMid, m.VistaMidBand, m.VistaFar, m.VistaGround) = kept;
+            }
         }
 
         /// <summary>
@@ -283,7 +338,7 @@ namespace NullSpace.EditorTools
                 ArtObjects.FixRotatedDoorFrames(root, room, m_Kit);
             }
             BuildSunAndSky(camera).transform.SetParent(parent, true);
-            if (vista && m_Settings.vista) ArtVista.Build(level, m_Mats, m_Mood?.VistaDensityOrDefault ?? 1f).transform.SetParent(parent, true);
+            if (vista && m_Settings.vista) BuildVista(level, m_Settings).transform.SetParent(parent, true);
             BuildVolume().transform.SetParent(parent, true);
         }
 
@@ -735,6 +790,10 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_AmbientDown", ambient >= 0f ? ambient : s.ambientDown);
             mat.SetFloat("_TintStrength", emission > 0f ? 0f : s.tintStrength);
             mat.SetFloat("_EmissionStrength", emission);
+            // Step 2A: baked-light overlay, switched on per material by ArtBake (0 = the shader's old output).
+            mat.SetFloat("_BakeShade", 0f);
+            mat.SetFloat("_BakeLift", 0f);
+            mat.SetFloat("_BakeWarm", 0f);
             mat.enableInstancing = false;
             EditorUtility.SetDirty(mat);
             return mat;

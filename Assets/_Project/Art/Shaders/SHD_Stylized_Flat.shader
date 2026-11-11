@@ -29,6 +29,9 @@ Shader "NullSpace/SHD_Stylized_Flat"
         _TintStrength ("Low-frequency tint", Range(0, 0.03)) = 0.025
         _TintScale ("Tint scale (1/m)", Float) = 0.21
         _EmissionStrength ("Emission (flat base)", Range(0, 1)) = 0
+        // Step 2C: distance haze (the ending city), keyword _DISTANCE_HAZE. x = start (m), y = end (m), z = max.
+        _HazeColor ("Haze colour", Color) = (0.94, 0.71, 0.64, 1)
+        _HazeParams ("Haze start / end / max", Vector) = (400, 1500, 1, 0)
         _FacetDarken ("Bevel facet darken", Range(0, 0.6)) = 0
         _LampCap ("Max energy from lamps", Range(0, 3)) = 1.2
         _FillDirection ("Sky fill direction (world, towards the light)", Vector) = (0, 0, -1, 0)
@@ -37,6 +40,12 @@ Shader "NullSpace/SHD_Stylized_Flat"
         _WarmMid ("Warm tint (mid band)", Range(0, 0.6)) = 0
         _WarmHigh ("Warm tint (lit band)", Range(0, 0.6)) = 0
         _WarmShade ("Warm tint (shadow band)", Range(0, 0.6)) = 0
+        // Step 2A baked indirect light (ArtBake): with _BAKED_LIGHTMAP, _BakeTex on uv1 holds sky + bounce light
+        // relative to the room's mean (1 = typical surface, neutral colour).
+        _BakeShade ("Baked: occluded -> shadow target", Range(0, 1)) = 0
+        _BakeLift ("Baked: open -> highlight", Range(0, 1)) = 0
+        _BakeWarm ("Baked: warm bounce -> warm colour", Range(0, 1)) = 0
+        [NoScaleOffset] _BakeTex ("Baked light (uv1)", 2D) = "white" {}
     }
 
     SubShader
@@ -64,6 +73,8 @@ Shader "NullSpace/SHD_Stylized_Flat"
             half _TintStrength;
             float _TintScale;
             half _EmissionStrength;
+            half4 _HazeColor;
+            float4 _HazeParams;
             half _FacetDarken;
             half _LampCap;
             float4 _FillDirection;
@@ -72,7 +83,13 @@ Shader "NullSpace/SHD_Stylized_Flat"
             half _WarmMid;
             half _WarmHigh;
             half _WarmShade;
+            half _BakeShade;
+            half _BakeLift;
+            half _BakeWarm;
         CBUFFER_END
+
+        TEXTURE2D(_BakeTex);
+        SAMPLER(sampler_BakeTex);
 
         // Palette ramps are mixed perceptually (in sRGB), as the Art Bible defines them.
         half3 MixPerceptual(half3 a, half3 b, half t)
@@ -112,6 +129,8 @@ Shader "NullSpace/SHD_Stylized_Flat"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile _ _LIGHT_LAYERS
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _BAKED_LIGHTMAP
+            #pragma shader_feature_local _DISTANCE_HAZE
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -119,6 +138,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float2 uv1 : TEXCOORD1;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -128,6 +148,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
                 float3 normalOS : TEXCOORD2;
+                float2 bakeUV : TEXCOORD3;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -141,6 +162,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 o.positionWS = p.positionWS;
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.normalOS = input.normalOS;
+                o.bakeUV = input.uv1;
                 return o;
             }
 
@@ -281,10 +303,32 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 half offAxis = saturate((1.0 - max(ao.x, max(ao.y, ao.z))) / 0.25);
                 color = MixPerceptual(color, _ShadeTarget.rgb, offAxis * _FacetDarken);
 
+                // Step 2A: baked indirect + sky light, relative to the room's mean. Occluded places (corners, under
+                // frames and cornices) lean to the shadow target, open ones a little to the highlight, and where the
+                // bounce is warmer than the mean (next to sun patches) to the warm colour. Smooth, over the bands.
+                #if defined(_BAKED_LIGHTMAP)
+                {
+                    half3 bakedLight = SAMPLE_TEXTURE2D(_BakeTex, sampler_BakeTex, input.bakeUV).rgb;
+                    half bl = dot(bakedLight, half3(0.2126h, 0.7152h, 0.0722h));
+                    color = MixPerceptual(color, _ShadeTarget.rgb, _BakeShade * saturate(1.0h - bl));
+                    color = MixPerceptual(color, _HighlightColor.rgb, _BakeLift * saturate(bl - 1.0h));
+                    // Only clearly warm bounce (next to a sunlit floor) tints: a faint room-wide warmth would wash out the
+                    // cool shadow side of the colour script.
+                    half warmth = saturate(((bakedLight.r - bakedLight.b) / max(bl, 0.05h) - 0.15h) * 2.5h) * saturate(bl);
+                    color = MixPerceptual(color, _WarmColor.rgb, _BakeWarm * warmth);
+                }
+                #endif
+
                 float noise = ValueNoise(positionWS * _TintScale) * 2.0 - 1.0;
                 color *= 1.0 + noise * _TintStrength;
 
                 color = lerp(color, baseColor, _EmissionStrength);
+                #if defined(_DISTANCE_HAZE)
+                {
+                    float hazeT = saturate((distance(positionWS, _WorldSpaceCameraPos) - _HazeParams.x) / max(_HazeParams.y - _HazeParams.x, 1.0));
+                    color = lerp(color, _HazeColor.rgb, half(hazeT * (2.0 - hazeT) * _HazeParams.z));
+                }
+                #endif
                 return half4(color, 1);
             }
             ENDHLSL

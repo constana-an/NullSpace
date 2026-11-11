@@ -1,0 +1,20 @@
+{
+ "level": "Level_06_Outside",
+ "room": "Room_H",
+ "hash": "3906e9dcb0df0e7027497bc90cfe8f61",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 15.17,
+ "mean": [
+  0.013143831863999367,
+  0.003218519501388073,
+  0.0019248422468081117
+ ],
+ "coverage": 0.8242340087890625,
+ "bakeSeconds": 21.0,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 22.3,
+ "targetTriangles": 3027,
+ "occluderTriangles": 28246
+}

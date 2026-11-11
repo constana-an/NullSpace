@@ -123,6 +123,12 @@ namespace NullSpace.EditorTools
                     EditorApplication.Exit(0);
                     return;
                 }
+                if (set == "step2" || set == "step2h")
+                {
+                    CaptureStep2(folder, roomOnly: set == "step2h");
+                    EditorApplication.Exit(0);
+                    return;
+                }
                 if (set == "moods")
                 {
                     CaptureMoods(folder);
@@ -601,7 +607,71 @@ namespace NullSpace.EditorTools
             CaptureMenu(folder, perf);
         }
 
+        // ------------------------------------------------------------------------------------------ step 2 baked light
+
+        /// <summary>Step 2A single-room test: fixed poses in Level_03_Connection Room_H (baseline / route a / route b).</summary>
+        public static readonly Shot[] Step2RoomShots =
+        {
+            new Shot { Name = "H1_spawn", Level = "Level_03_Connection", Eye = new Vector3(0f, 1.65f, -1.5f), Yaw = 0f, Pitch = 2f },
+            new Shot { Name = "H2_corner_window", Level = "Level_03_Connection", Eye = new Vector3(-2.6f, 1.65f, -2.6f), Yaw = 48f, Pitch = 1f },
+            new Shot { Name = "H3_door_foot", Level = "Level_03_Connection", Eye = new Vector3(1.7f, 1.05f, 1.5f), Yaw = -22f, Pitch = -10f },
+            new Shot { Name = "H4_ceiling_corner", Level = "Level_03_Connection", Eye = new Vector3(-0.5f, 1.65f, 0.5f), Yaw = 130f, Pitch = 32f },
+        };
+
+        /// <summary>
+        /// -captureSet step2: the spawn view (eye 1.65 m, JSON yaw, 4° up) of every level on an Art style in
+        /// LevelStyles.json as <c>spawn_&lt;level&gt;.png</c>, plus <see cref="Step2RoomShots"/>; -captureSet step2h: only
+        /// the room shots (per bake variant). 1920 × 1080, no HUD.
+        /// </summary>
+        static void CaptureStep2(string folder, bool roomOnly)
+        {
+            if (!roomOnly) CaptureStep2Rooms(folder);
+            if (!roomOnly)
+            {
+                foreach (string id in Directory.GetFiles("Assets/_Project/Data/Levels", "*.json").Select(Path.GetFileNameWithoutExtension)
+                             .Where(l => LevelStyleResolver.StyleNameFor(l) == ArtLevelStyle.StyleNameV2).OrderBy(l => l, StringComparer.Ordinal))
+                {
+                    LevelLayout layout = LevelLayout.FromJson(File.ReadAllText($"Assets/_Project/Data/Levels/{id}.json"));
+                    EditorSceneManager.OpenScene(ScenePathOf(id), OpenSceneMode.Single);
+                    Render(new Pose(layout.playerSpawn.position + Vector3.up * EyeHeight,
+                        Quaternion.Euler(-4f, layout.playerSpawn.yawDegrees, 0f)), Path.Combine(folder, $"spawn_{id}.png"), Width, Height, 0f);
+                }
+            }
+            foreach (var group in Step2RoomShots.GroupBy(sh => ScenePathOf(sh.Level)))
+            {
+                EditorSceneManager.OpenScene(group.Key, OpenSceneMode.Single);
+                foreach (Shot shot in group) Render(shot, Path.Combine(folder, shot.Name + ".png"));
+            }
+        }
+
         /// <summary>The MainMenu backdrop as the menu camera sees it at a few times (no UI: UI Toolkit draws on top).</summary>
+        /// <summary>
+        /// Two views of every baked room (all Art_v2 levels, exterior cells skipped): from two opposite corners at eye
+        /// height towards the middle of the room, <c>room_&lt;level&gt;_&lt;room&gt;_a/b.png</c>. Between them every wall,
+        /// corner and door of the room is on screen (door readability in the darkest corner, rotatable rooms).
+        /// </summary>
+        static void CaptureStep2Rooms(string folder)
+        {
+            foreach (string id in Directory.GetFiles("Assets/_Project/Data/Levels", "*.json").Select(Path.GetFileNameWithoutExtension)
+                         .Where(l => LevelStyleResolver.StyleNameFor(l) == ArtLevelStyle.StyleNameV2).OrderBy(l => l, StringComparer.Ordinal))
+            {
+                LevelLayout layout = LevelLayout.FromJson(File.ReadAllText($"Assets/_Project/Data/Levels/{id}.json"));
+                EditorSceneManager.OpenScene(ScenePathOf(id), OpenSceneMode.Single);
+                foreach (RoomLayout room in layout.rooms.Where(r => !r.IsExterior))
+                {
+                    float hx = Mathf.Max(room.size.x * 0.5f - 0.8f, 0.3f), hz = Mathf.Max(room.size.z * 0.5f - 0.8f, 0.3f);
+                    Vector3 target = room.position + new Vector3(0f, Mathf.Min(1.5f, room.size.y * 0.4f), 0f);
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float sign = k == 0 ? -1f : 1f;
+                        Vector3 eye = room.position + new Vector3(sign * hx, EyeHeight, sign * hz);
+                        Render(new Pose(eye, Quaternion.LookRotation((target - eye).normalized, Vector3.up)),
+                            Path.Combine(folder, $"room_{id}_{room.roomId}_{(k == 0 ? "a" : "b")}.png"), Width, Height, 0f);
+                    }
+                }
+            }
+        }
+
         static void CaptureMenu(string folder, bool perf)
         {
             string path = LevelSceneGenerator.MainMenuScenePath;

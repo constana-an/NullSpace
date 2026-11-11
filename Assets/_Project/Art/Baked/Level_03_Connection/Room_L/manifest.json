@@ -1,0 +1,20 @@
+{
+ "level": "Level_03_Connection",
+ "room": "Room_L",
+ "hash": "5c4c8f7c3a9d3c982fa93d9ea0842de6",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 18.35,
+ "mean": [
+  0.061622925102710724,
+  0.024521930143237114,
+  0.01841999962925911
+ ],
+ "coverage": 0.8324470520019531,
+ "bakeSeconds": 35.2,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 36.3,
+ "targetTriangles": 2442,
+ "occluderTriangles": 14844
+}

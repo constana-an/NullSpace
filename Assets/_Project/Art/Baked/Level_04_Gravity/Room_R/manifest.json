@@ -1,0 +1,20 @@
+{
+ "level": "Level_04_Gravity",
+ "room": "Room_R",
+ "hash": "a0659f45e05021f8561e399b47a1b5a2",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 15.04,
+ "mean": [
+  0.004400776699185371,
+  0.002651366638019681,
+  0.0019712601788342
+ ],
+ "coverage": 0.726226806640625,
+ "bakeSeconds": 8.8,
+ "denoiseSeconds": 0.7,
+ "totalSeconds": 9.8,
+ "targetTriangles": 2502,
+ "occluderTriangles": 4982
+}

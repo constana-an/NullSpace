@@ -1,0 +1,20 @@
+{
+ "level": "Level_02_Rotation",
+ "room": "Room_R",
+ "hash": "7741a260c3999b52534f427887c6830e",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 15.83,
+ "mean": [
+  0.004315893165767193,
+  0.0026150818448513746,
+  0.0019381903111934662
+ ],
+ "coverage": 0.6800765991210938,
+ "bakeSeconds": 8.7,
+ "denoiseSeconds": 0.7,
+ "totalSeconds": 9.6,
+ "targetTriangles": 2139,
+ "occluderTriangles": 4558
+}

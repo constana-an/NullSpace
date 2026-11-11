@@ -1,0 +1,20 @@
+{
+ "level": "Level_05_Recursion",
+ "room": "Room_T",
+ "hash": "0a2762ae60530b2da4cde56fc13fcb00",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 13.08,
+ "mean": [
+  0.030190428718924522,
+  0.01173514686524868,
+  0.008903387933969498
+ ],
+ "coverage": 0.815277099609375,
+ "bakeSeconds": 23.8,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 25.2,
+ "targetTriangles": 3024,
+ "occluderTriangles": 14552
+}

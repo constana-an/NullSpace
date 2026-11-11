@@ -1,0 +1,20 @@
+{
+ "level": "Level_C1_B2_TheRelay",
+ "room": "Room_E",
+ "hash": "a32a8927a9f2b8dd26242e1f54ccd9ef",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 19,
+ "mean": [
+  0.08211447298526764,
+  0.030792145058512688,
+  0.02320512942969799
+ ],
+ "coverage": 0.8202552795410156,
+ "bakeSeconds": 16.1,
+ "denoiseSeconds": 0.7,
+ "totalSeconds": 17.1,
+ "targetTriangles": 2146,
+ "occluderTriangles": 18810
+}

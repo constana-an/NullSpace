@@ -1,0 +1,20 @@
+{
+ "level": "Level_C1_B1_BurnTheBridge",
+ "room": "Room_A",
+ "hash": "abbc56247d0e652cf8c530ac6995ac76",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 19.3,
+ "mean": [
+  0.03464116156101227,
+  0.0120340371504426,
+  0.00931715127080679
+ ],
+ "coverage": 0.8487167358398438,
+ "bakeSeconds": 19.8,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 20.9,
+ "targetTriangles": 2242,
+ "occluderTriangles": 21094
+}

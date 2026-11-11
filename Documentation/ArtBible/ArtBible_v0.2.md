@@ -1072,3 +1072,41 @@ lead + 用户看 M2：“和 M1 几乎看不出区别；9 cm / 11 cm 的深度�
 - 场景指纹（`LevelSceneFingerprint`，前后各 41 个场景）：所有场景的 `Collision/` 行逐字节不变；除 MainMenu（新背景，81 行）外所有场景的指纹完全不变（AA 和着色器改动不进指纹）。
 - `Tools/verify.sh smoke`：EditMode 3068/3068（含新的 `MenuBackdropTests` 3 项、`PresentationContractTests`），PlayMode 冒烟 104/104；载入主菜单的 PlayMode 类（LevelFlow / ChaptersV2 / Chapters / Settings / Language / AmbientMood）22/22。
 - Release 构建成功、0 错误；构建内主菜单与 Prototype_01 都跑过 `-frametimes`。
+
+## 18. Step 2：Art_v2 烘焙光照与 06 结尾城市（2026-11-11）
+
+### 18.1 烘焙光照（2A，用户在 G1 选了路线 b：Blender 光照贴图）
+
+目标：建筑语言不变，只加柔和的间接光和遮蔽（墙角、门框窗框下变暗，靠近受光地面的墙带一点暖色）。太阳和灯的直接光仍是实时、分色阶的。
+
+管线（`Editor/ArtBake.cs` + `Tools/Blender/art_bake/`）：
+
+1. 生成场景时 `ArtBake.Apply`（`ArtLevelStyle.Decorate` 末尾）给每间非外景房的 Floor / Wall / Ceiling / FrameNavy 面做确定性的图块展开，写进网格的 uv2：按面的主轴平面投影、共享角点合并成块、稀疏块（环形、L 形、格栅）贪心重长成紧凑小块（`SparseFill` 0.75）、同一纹素密度的货架式排布（2 纹素留边）。被面板盖住的底板面（3 cm 内有同向表面遮住 ≥ 80 %）不进图集。图集取满足每米 ≥ 12 纹素的最小尺寸（512² → 1024² → 2048²）。
+2. 烘焙输入（目标面 + UV、全关卡不透明三角形按反照率分组、太阳、天空渐变、灯）算 `Hash128`。可旋转房只用壳自己的灯和自己的面（太阳、天空为 0），所以结果跟着壳转仍然正确。06 的结尾城市（`EndingCity`）不进烘焙输入。
+3. `Tools/Blender/art_bake/bake_all.sh`：带 `NULLSPACE_ART_BAKE_EXPORT=<目录>` 跑一次生成器，导出所有"没有匹配烘焙"的房间；`bake_room.py`（Cycles 512 采样，漫反射直接 + 间接 减去 关掉天空后的直接光，OIDN 降噪，按房间均值归一）写 `Assets/_Project/Art/Baked/<关卡>/<房间>/{Light.exr, manifest.json}`。
+4. 之后正常生成：哈希匹配的房间拿到每房间的材质副本（`MAT_…_Baked_<关卡>_<房间>`，关键字 `_BAKED_LIGHTMAP`）；不匹配的房间保持未烘焙外观并打一条 `[ArtBake] … STALE` 警告。**改了关卡 JSON、外观层几何或风格参数后要重跑 `bake_all.sh`**（只重烘过期的房间）。
+5. `NULLSPACE_ART_BAKE_OFF=1`：生成时不套烘焙（出前后对比图、指纹对比用）。
+
+着色器（`SHD_Stylized_Flat`）：烘焙值是相对照度（1 = 房间平均）。低于 1 → 向 `_ShadeTarget` 混（`_BakeShade` 0.62）；高于 1 → 向高光色混（`_BakeLift` 0.1）；明显偏暖的反弹光（(R−B)/亮度 > 0.15）→ 向 Peach 混（`_BakeWarm` 0.5）。阈值是为了不把整面阴影侧的墙染暖（第一轮没有阈值，冷暖对比被冲淡）。
+
+规模：33 间房（9 关，外景格不烘），30 间 512²、3 间 1024²（01 的两间长廊、05 的 P 房），每米 13–24 纹素，EXR 共 26 MB，构建 149 → 169 MB。单间烘焙约半分钟（Apple GPU）。
+
+密度的取舍（用户 2026-11-11 看三联图后选了小图版）：第一版每米 24–49 纹素（30 间 1024²、3 间 2048²），EXR 77 MB、构建 +62 MB；正常距离下两版分不出来，而第 2 章会走同一条管线，体积按房间数线性增长。窄墙板上放大能看到的轻微明暗斑块两版都有，不是密度造成的（未处理）。
+
+验证：烘焙关 / 开两套场景指纹，41 个场景的 `Collision/` 行逐字节相同；只有 9 个 Art_v2 关卡的指纹有差别（材质名和网格顶点数）。对比图在 `Screenshots/step2/rollout2/`（每关出生点 + 每间房两个对角机位）。
+
+### 18.2 可旋转立方体内部（2B）：取消
+
+用户 2026-11-11：六个面长得一样不是问题，玩家靠面上的门和装置分辨朝向。不做。
+
+### 18.3 06 结尾城市（2C，用户确认了概念方向和第一版）
+
+`Editor/ArtEndingCity.cs`，只在关卡有外景建筑方案时生成（`Level_06_Outside`），挂在 `Vista/EndingCity` 下，其他关卡的窗外景色不变：
+
+- 建筑脚下的广场（两圈铺装线）和沿后拉方向的引道（带枕条）。
+- 街区：44 m 网格、12 m 街道，每 6 列 / 7 行一条大街，一成是小广场，其余是 1 / 2 / 4 栋矮楼（4–17 m）。
+- 天际线：64 个候选位上的三段退台塔楼（带楼板线、女儿墙、塔冠），避开广场、引道、镜头通道和已有的 vista 楼。06 的最外圈 vista 楼也加了楼板线。
+- 投影：每个体块的平面轮廓沿背光方向按 高度 / tan(太阳高度角) 扫出，平铺在地面上（不用实时阴影）。太阳沿用关卡设置。
+- 远景雾：`SHD_Stylized_Flat` 关键字 `_DISTANCE_HAZE`（`_HazeColor` = 天空的地平线色 Salmon，380 m 起、1500 m 满），只开在 06 的城市和 vista 材质（`MAT_Art_City_*`）上；地面延伸到远裁剪面之外，所以看不到地面的尽头。
+
+只有渲染器，没有碰撞体；镜头路径和时长没动。概念稿脚本：`Tools/Blender/concepts/ending_exterior_concept.py`。

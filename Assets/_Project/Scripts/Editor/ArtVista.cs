@@ -29,8 +29,9 @@ namespace NullSpace.EditorTools
         public static float GroundHeight(LevelLayout level) =>
             ArtExteriorBuilding.TryPlan(level, out ArtExteriorBuilding.Plan plan) ? Mathf.Min(GroundY, plan.Cube.min.y) : GroundY;
 
+        /// <param name="placed">Step 2C: receives every block's footprint (XZ) and top (world y), for <see cref="ArtEndingCity"/>.</param>
         /// <param name="density">S11 vistaDensity: multiplies the near / mid / far block counts (1 = unchanged, same blocks).</param>
-        public static GameObject Build(LevelLayout level, ArtMaterials mats, float density = 1f)
+        public static GameObject Build(LevelLayout level, ArtMaterials mats, float density = 1f, List<(Rect rect, float top)> placed = null)
         {
             int Count(int n) => Mathf.Max(1, Mathf.RoundToInt(n * density));
             Bounds bounds = LevelBounds(level);
@@ -73,6 +74,7 @@ namespace NullSpace.EditorTools
                 if (!Place(angle, r + Clearance + F(6f, 26f), w, d, out Vector2 p)) continue;
                 nearBlocks.Add((p, w, d, h));
                 Tower(near, p, w, d, h, rng, bands: true, groundY);
+                placed?.Add((new Rect(p.x - w * 0.5f, p.y - d * 0.5f, w, d), h));
             }
             for (int i = 0; i + 1 < nearBlocks.Count; i += 3)
             {
@@ -97,6 +99,7 @@ namespace NullSpace.EditorTools
                 float w = F(14f, 32f), d = F(14f, 32f), h = F(22f, 60f);
                 if (!Place(angle, r + Clearance + F(45f, 80f), w, d, out Vector2 p)) continue;
                 Tower(mid, p, w, d, h, rng, bands: true, groundY);
+                placed?.Add((new Rect(p.x - w * 0.5f, p.y - d * 0.5f, w, d), h));
             }
 
             int farCount = Count(30);
@@ -105,12 +108,13 @@ namespace NullSpace.EditorTools
                 float angle = (i + F(-0.4f, 0.4f)) / farCount * Mathf.PI * 2f;
                 float w = F(20f, 45f), d = F(20f, 45f), h = F(18f, 75f);
                 if (!Place(angle, r + Clearance + F(120f, 190f), w, d, out Vector2 p)) continue;
-                Tower(far, p, w, d, h, rng, bands: false, groundY);
+                Tower(far, p, w, d, h, rng, bands: placed != null, groundY);   // step 2C: the ending city reads its far ring up close
+                placed?.Add((new Rect(p.x - w * 0.5f, p.y - d * 0.5f, w, d), h));
             }
 
             Emit(root, "Vista_Near", near, new[] { mats.VistaNear, mats.FrameNavy });
             Emit(root, "Vista_Mid", mid, new[] { mats.VistaMid, mats.VistaMidBand });
-            Emit(root, "Vista_Far", far, new[] { mats.VistaFar });
+            Emit(root, "Vista_Far", far, placed != null ? new[] { mats.VistaFar, mats.VistaMidBand } : new[] { mats.VistaFar });
 
             var ground = new PartMeshBuilder();
             float g = r + 600f;
