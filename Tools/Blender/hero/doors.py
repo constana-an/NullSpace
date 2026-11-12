@@ -18,6 +18,7 @@ FRAME_SPEC = {
     "band": dict(proud_min=0.26, proud_max=0.34, widths="per door (layout.DOORS wl0/wl1/wr0/wr1/hl/hr)",
                  solid="each jamb/head = a box from the wall plane to the lip (width = band width, depth = proud)"),
     "heavy": dict(width=0.42, head=0.42, proud=0.32, solid="full block frame (3 boxes)"),
+    "plain": dict(width="layout.PLAIN_W", proud=0.012, solid="none beyond the wall (fold panel / cut line own the opening)"),
     "opening_clear": 2.2,
 }
 
@@ -172,6 +173,24 @@ def build_heavy_door(P, w, d, compile_mode=False):
     label(w, d, P, c, L.OPEN + fw + 0.14)
 
 
+def build_plain_door(P, w, d, compile_mode=False):
+    """Chapter 3 fold / cut door: no frame of its own (the engine draws the fold panel or the cut marks in the
+    opening). A thin paper reveal round the opening, 1.2 cm proud, and the jambs / head lining the wall thickness,
+    so the hole reads as cut into the paper. Same object names as the heavy frame (Frame_* group into the baked
+    DoorFrame_<socket>_Baked object the engine aligns on)."""
+    c, fw, pr, R = d["c"], d["w"], FRAME_SPEC["plain"]["proud"], 0.25
+    edge = P["edge"]
+    wbox(f"Frame_L_{d['id']}", w, c - H - fw, c - H, 0, L.OPEN + fw, -pr, 0.0, edge)
+    wbox(f"Frame_R_{d['id']}", w, c + H, c + H + fw, 0, L.OPEN + fw, -pr, 0.0, edge)
+    wbox(f"Frame_T_{d['id']}", w, c - H, c + H, L.OPEN, L.OPEN + fw, -pr, 0.0, edge)
+    wall = P["wall"][1] if isinstance(P["wall"], list) else P["wall"]
+    wbox(f"Reveal_L_{d['id']}", w, c - H - 0.02, c - H, 0, L.OPEN, 0.0, R, wall)
+    wbox(f"Reveal_R_{d['id']}", w, c + H, c + H + 0.02, 0, L.OPEN, 0.0, R, wall)
+    wbox(f"Reveal_T_{d['id']}", w, c - H - 0.02, c + H + 0.02, L.OPEN, L.OPEN + 0.02, 0.0, R, wall)
+    if compile_mode:
+        plug(P, w, c, 0.125, d.get("state", "sealed"), d["id"])
+
+
 HATCH_RING, HATCH_REVEAL = 0.3, 0.3
 
 
@@ -228,5 +247,7 @@ def build(P, shot):
         if d["kind"] == "band":
             state = "connected" if (d["id"] == "H_01" and shot.startswith("d")) else d["state"]
             build_band_door(P, w, d, state, cm)
+        elif d["kind"] == "plain":
+            build_plain_door(P, w, d, cm)
         else:
             build_heavy_door(P, w, d, cm)

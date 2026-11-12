@@ -1,26 +1,26 @@
 {
  "levelId": "Sandbox_Paper_01",
  "roomId": "Vista",
- "hash": "6b815485a9f7f9dd44001ea31f208826f7c2fa54eb5cbd16c1275fa27c3e5894",
+ "hash": "86e64987c4c5b93b2500c49f68cf687ef835c17f2d75279768d6292f385b1514",
  "styleVersion": "paper-compiled-1",
- "scriptVersion": "f5fa41a94f92aa3883aa50bc40aa6eae0b8179d3c38b4c91a64a51755a65b0c9",
+ "scriptVersion": "8e8d9491407143919e8075ae459752e3589a1325290edfb7c930a4192cc48995",
  "pano": [
   4096,
   2048
  ],
  "samples": 128,
- "panoSeconds": 87.6,
+ "panoSeconds": 73.0,
  "nearRooms": 70,
  "nearTriangles": 9231,
  "farObjects": 4169,
  "nearLightmap": 1024,
  "nearSamples": 512,
- "nearBakeSeconds": 15.4,
+ "nearBakeSeconds": 13.6,
  "eye": [
   0.0,
   1.7000000476837158,
   8.0
  ],
  "haze": "#C2D7F2",
- "totalSeconds": 104.7
+ "totalSeconds": 87.9
 }

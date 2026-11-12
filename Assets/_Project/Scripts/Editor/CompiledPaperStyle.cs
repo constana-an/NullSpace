@@ -377,7 +377,8 @@ namespace NullSpace.EditorTools
 
         /// <summary>
         /// Where Paper_v1 put a socket's frame (room-local): the head bar of a wall door, else (floor hatch: four bars
-        /// named _North/_South/_East/_West, no head) the centre of all its DoorFrame_&lt;socket&gt;_* parts.
+        /// named _North/_South/_East/_West, no head) the centre of all its DoorFrame_&lt;socket&gt;_* parts, else
+        /// (chapter 3 fold / cut door) the fold panel or the centre of the cut marks.
         /// </summary>
         static bool FrameReference(Transform geometry, string socket, out Vector3 reference)
         {
@@ -392,6 +393,20 @@ namespace NullSpace.EditorTools
                     sum += t.localPosition;
                     n++;
                 }
+            if (n == 0)
+            {
+                // Chapter 3 fold / cut doors have no DoorFrame parts: the fold panel fills the opening, or the cut
+                // marks ring it. Their centre is the opening centre (the compiler's plain reveal centres there too).
+                Transform panel = geometry.Find($"FoldPanel_{socket}");
+                if (panel != null) { reference = panel.localPosition; return true; }
+                string cut = $"CutEdge_{socket}_";
+                foreach (Transform t in geometry)
+                    if (t.name.StartsWith(cut, StringComparison.Ordinal))
+                    {
+                        sum += t.localPosition;
+                        n++;
+                    }
+            }
             reference = n > 0 ? sum / n : Vector3.zero;
             return n > 0;
         }

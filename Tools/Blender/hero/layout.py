@@ -49,7 +49,8 @@ set_size(ROOM, ROOM)
 CORNER_W0, CORNER_W1 = 0.12, 0.30
 CORNER_D0, CORNER_D1 = 0.10, 0.34
 
-# doors. kind: band = orange folded reconfigurable band; heavy = charcoal fixed frame.
+# doors. kind: band = orange folded reconfigurable band; heavy = charcoal fixed frame; plain = fold / cut door
+# (chapter 3): opening with a thin paper reveal only.
 # band widths: left bottom/top, right bottom/top, head height above the opening at left/right (slanted trapezoid)
 DOORS = [
     dict(id="H_01", wall="N", c=2.0, kind="band", state="sealed",
@@ -58,6 +59,7 @@ DOORS = [
     dict(id="H_03", wall="W", c=2.0, kind="band", state="offline",
          wl0=0.52, wl1=0.36, wr0=0.30, wr1=0.46, hl=0.38, hr=0.62),
 ]
+PLAIN_W = 0.07          # chapter 3 fold / cut doors: paper reveal width round the opening
 BAND_DEPTH = 0.34       # band inner edge recessed this far behind the plane (into the reveal)
 WINDOW = dict(wall="E", c=4.0, v0=1.0, v1=2.6, w=3.0, splay=(0.36, 0.30, 0.26, 0.30), depth=0.30)
 WINDOWS = [WINDOW]      # compiler v2: any number of wall windows (WINDOW = the first, kept for the hero scripts)
@@ -176,6 +178,9 @@ def load(level_path, room_id):
         state = ("connected" if d["socketId"] in connected else
                  ("offline" if d.get("powered", True) is False else "sealed"))
         kind = "band" if d.get("kind", "Fixed") == "Reconfigurable" else "heavy"
+        # chapter 3: a fold panel / cut line is the door itself (orange marks drawn in the engine); the wall only
+        # gets a clean opening with a thin paper reveal. A charcoal frame would read as "fixed door".
+        plain = d.get("kind") in ("Fold", "Cut") and d["wall"] not in ("Floor", "Ceiling")
         if d["wall"] == "Ceiling":
             raise ValueError(f"{d['socketId']}: ceiling hatches are not supported (the vault occupies that space)")
         if d["wall"] == "Floor":
@@ -186,7 +191,9 @@ def load(level_path, room_id):
         key = WALL_OF[d["wall"]]
         door = dict(id=d["socketId"].replace("Socket_", ""), socket=d["socketId"], wall=key,
                     c=wall_u(key, d.get("offset", 0.0)), state=state)
-        if kind == "band":
+        if plain:
+            door.update(kind="plain", w=PLAIN_W, head=PLAIN_W)
+        elif kind == "band":
             door.update(kind="band", **BAND_PRESETS[bands % 2])
             bands += 1
         else:
