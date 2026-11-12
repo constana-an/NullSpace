@@ -85,7 +85,7 @@ TEXEL = (("SkyShaft", 2.6), ("Frame_", 1.7), ("Reveal_", 1.5), ("HatchRing_", 1.
 
 
 AUTO_SIZES = (256, 512, 1024, 2048)
-MARGIN_PX = 3.0   # texels of padding between islands, whatever the atlas size
+MARGIN_PX = 3.0   # texels of padding between islands, whatever the atlas size (the fill pass extends each island into its gap)
 
 
 def pack(margin_px, res):
@@ -192,7 +192,7 @@ def bake_coverage(sc, finals, res):
     return (cov[:, :, :3] != 0).any(axis=-1)
 
 
-def fill_invalid_texels(img, covered, res, iterations=8):
+def fill_invalid_texels(img, covered, res, iterations=16):
     """Fill invalid texels from valid neighbours to prevent dark in-game streaks.
 
     Valid texels are face-covered with luminance >= 2% of median covered luminance.
