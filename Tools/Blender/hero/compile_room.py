@@ -144,6 +144,116 @@ def dark_world(sc):
     sc.world = w
 
 
+def bake_coverage(sc, finals, res):
+    """Find which atlas texels lie on a face via a 1-sample NORMAL bake with margin 0.
+
+    Geometry covered by other faces (e.g. wall slabs under the folded vault, floor under
+    the wall feet) receives no light and bakes near-black. In the game, bilinear filtering
+    and mipmapping pull those black neighbouring texels into visible edges, showing dark
+    streaks and smudges along wall tops and feet. Cycles itself marks all face-covered
+    texels with non-zero values so covered black texels and gap bleed can be fixed.
+    """
+    import numpy as np
+    cov_img = bpy.data.images.new("Coverage", res, res, alpha=True, float_buffer=True)
+    cov_img.pixels.foreach_set([0.0] * (res * res * 4))
+
+    saved_active = {}
+    for o in finals:
+        for m in o.data.materials:
+            if m and m.node_tree and m.node_tree.nodes.active:
+                act = m.node_tree.nodes.active
+                if act not in saved_active:
+                    saved_active[act] = act.image
+                act.image = cov_img
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in finals:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = finals[0]
+
+    prev_samples = sc.cycles.samples
+    sc.cycles.samples = 1
+    bake = sc.render.bake
+    prev_margin, prev_clear = bake.margin, bake.use_clear
+    bake.margin = 0
+    bake.use_clear = False
+    bpy.ops.object.bake(type="NORMAL")
+    bake.margin, bake.use_clear = prev_margin, prev_clear
+    sc.cycles.samples = prev_samples
+
+    for act, orig_img in saved_active.items():
+        act.image = orig_img
+
+    cov = np.empty(res * res * 4, dtype=np.float32)
+    cov_img.pixels.foreach_get(cov)
+    bpy.data.images.remove(cov_img)
+
+    cov = cov.reshape(res, res, 4)
+    return (cov[:, :, :3] != 0).any(axis=-1)
+
+
+def fill_invalid_texels(img, covered, res, iterations=8):
+    """Fill invalid texels from valid neighbours to prevent dark in-game streaks.
+
+    Valid texels are face-covered with luminance >= 2% of median covered luminance.
+    Invalid texels (covered black texels and outside-island gaps from the bake margin)
+    are repeatedly replaced with the average of their valid 8-neighbours using whole-array
+    numpy operations. This removes dark rims and black wedges before saving and denoising.
+    """
+    import numpy as np
+
+    raw = np.empty(res * res * 4, dtype=np.float32)
+    img.pixels.foreach_get(raw)
+    arr = raw.reshape(res, res, 4)
+    rgb = arr[:, :, :3]
+
+    lum = rgb.mean(axis=-1)
+    covered_lum = lum[covered]
+    med = float(np.median(covered_lum)) if covered_lum.size > 0 else 0.0
+    threshold = 0.02 * med
+
+    valid = covered & (lum >= threshold)
+    init_valid = valid.copy()
+
+    shifts = [(-1, -1), (-1, 0), (-1, 1),
+              ( 0, -1),          ( 0, 1),
+              ( 1, -1), ( 1, 0), ( 1, 1)]
+
+    h, w = res, res
+    for _ in range(iterations):
+        pad_val = np.pad(valid, ((1, 1), (1, 1)), mode="constant", constant_values=False)
+        masked_rgb = np.where(valid[..., None], rgb, 0.0)
+        pad_rgb = np.pad(masked_rgb, ((1, 1), (1, 1), (0, 0)), mode="constant", constant_values=0.0)
+
+        count = np.zeros((h, w), dtype=np.int32)
+        sum_rgb = np.zeros((h, w, 3), dtype=np.float32)
+        for dy, dx in shifts:
+            count += pad_val[1 + dy : 1 + dy + h, 1 + dx : 1 + dx + w]
+            sum_rgb += pad_rgb[1 + dy : 1 + dy + h, 1 + dx : 1 + dx + w]
+
+        update = (~valid) & (count > 0)
+        if not update.any():
+            break
+        rgb[update] = sum_rgb[update] / count[update, None]
+        valid[update] = True
+
+    arr[:, :, :3] = rgb
+    img.pixels.foreach_set(arr.ravel())
+    img.update()
+
+    total = float(res * res)
+    cov_frac = float(covered.sum() / total)
+    inv_cov_frac = float((covered & ~init_valid).sum() / total)
+    filled_frac = float((valid & ~init_valid).sum() / total)
+    left_frac = float((covered & ~valid).sum() / total)
+
+    print(f"FILL covered {cov_frac:.2f} invalid-covered {inv_cov_frac:.2f} "
+          f"filled {filled_frac:.2f} left {left_frac:.2f}")
+
+    return dict(covered=round(cov_frac, 2), invalidCovered=round(inv_cov_frac, 2),
+                filled=round(filled_frac, 2), left=round(left_frac, 2))
+
+
 def main():
     global RES, SAMPLES, FRAME_SAMPLES   # RES and the sample counts are settled once the atlas is packed
     t0 = time.time()
@@ -346,6 +456,9 @@ def main():
         img.pixels.foreach_set(a.ravel())
         img.update()
         sc.cycles.samples = SAMPLES
+    # invalid texel fill: coverage pass + 8-neighbourhood iterative fill
+    covered = bake_coverage(sc, finals, RES)
+    fill = fill_invalid_texels(img, covered, RES)
     bake_s = time.time() - tb
     ims = sc.render.image_settings
     ims.file_format, ims.color_depth, ims.exr_codec = "OPEN_EXR", "16", "ZIP"
@@ -369,6 +482,7 @@ def main():
     manifest = dict(levelId=level["levelId"], roomId=ROOM_ID, hash=room_hash(LEVEL_JSON, ROOM_ID),
                     styleVersion=STYLE_VERSION, scriptVersion=script_version(), lightmap=RES,
                     texelsPerMetre=round(density, 1), samples=SAMPLES, frameSamples=FRAME_SAMPLES,
+                    fill=fill,
                     bakeSeconds=round(bake_s, 1), denoiseSeconds=round(denoise_s, 1), totalSeconds=round(time.time() - t0, 1),
                     triangles=sum(tris.values()), objects=sorted(tris),
                     size=dict(x=L.RX, z=L.RY), texel=dict(TEXEL),
