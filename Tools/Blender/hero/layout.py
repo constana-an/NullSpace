@@ -39,6 +39,20 @@ class Wall:
         return -self.OUT
 
 
+class Raised:
+    """A wall seen from a door whose threshold is `e` metres above the floor (JSON `elevation`): the door builders
+    keep working with v = 0 at the threshold."""
+
+    def __init__(self, wall, e):
+        self.wall, self.e = wall, e
+
+    def P(self, u, v, d=0.0):
+        return self.wall.P(u, v + self.e, d)
+
+    def __getattr__(self, name):
+        return getattr(self.wall, name)
+
+
 RX, RY = 8.0, 8.0       # interior extents along Blender x (= Unity x) and Blender y (= Unity z, North)
 WALLS = {}
 ORDER = ["N", "E", "S", "W"]          # perimeter loop; wall k ends where wall k+1 starts
@@ -119,7 +133,7 @@ def slit_outline(s):
 
 
 def holes(key):
-    out = [door_outline(d) for d in DOORS if d["wall"] == key]
+    out = [[(u, v + d.get("e", 0.0)) for u, v in door_outline(d)] for d in DOORS if d["wall"] == key]
     out += [window_outline(w) for w in WINDOWS if w["wall"] == key]
     out += [slit_outline(s) for s in SLITS.get(key, [])]
     return out
@@ -168,6 +182,35 @@ def _check_clear_above(level, room):
         if all(olo[i] < hi[i] - 1e-3 and ohi[i] > lo[i] + 1e-3 for i in range(3)):
             return False
     return True
+
+
+def _door_top(d):
+    """Highest point of a wall door's surround above the floor (threshold + opening + head; band tab included)."""
+    head = max(d["hl"], d["hr"]) + 0.12 if d["kind"] == "band" else d["head"]
+    return d.get("e", 0.0) + OPEN + head
+
+
+def _fit_raised_doors():
+    """A raised door (elevation) can reach above WALL_TOP, where a vault room's walls fold back. Raise the flat wall
+    band to clear it (up to just under the vault's ring B, 4.2 m + H_SHIFT), and if the head still does not fit, clip
+    it (`head_clip`; band doors also drop the corner tab). Rooms without raised doors are untouched."""
+    global WALL_TOP
+    raised = [d for d in DOORS if d.get("e", 0.0) > 0.0]
+    if not raised:
+        return
+    cap = H_COLL if FLAT_CEILING else min(H_COLL, 4.2 + H_SHIFT) - 0.05
+    need = max(_door_top(d) for d in raised) + 0.05
+    if need > WALL_TOP:
+        WALL_TOP = min(cap, need)
+    for d in raised:
+        room = WALL_TOP - (d["e"] + OPEN) - 0.03
+        if _door_top(d) > WALL_TOP - 0.02:
+            d["head_clip"] = max(0.05, room)
+            if d["kind"] == "band":
+                d["hl"], d["hr"] = min(d["hl"], room), min(d["hr"], room)
+            else:
+                d["head"] = min(d["head"], room)
+                d["w"] = d["w"] if d["kind"] != "plain" else min(d["w"], room)
 
 
 def load(level_path, room_id):
@@ -226,6 +269,8 @@ def load(level_path, room_id):
         key = WALL_OF[d["wall"]]
         door = dict(id=d["socketId"].replace("Socket_", ""), socket=d["socketId"], wall=key,
                     c=wall_u(key, d.get("offset", 0.0)), state=state)
+        if d.get("elevation", 0.0):
+            door["e"] = float(d["elevation"])   # threshold above the floor
         if plain_wall:
             door.update(kind="plain", w=PLAIN_W, head=PLAIN_W)
         elif kind == "band":
@@ -240,6 +285,7 @@ def load(level_path, room_id):
     FLAT_CEILING = ROTATABLE or has_ceiling_hatch or not _check_clear_above(level, room)
     if FLAT_CEILING:
         WALL_TOP = H_COLL
+    _fit_raised_doors()
     WINDOWS.clear()
     WINDOWS.extend(_window_from(w) for w in room.get("windows", []))
     WINDOW = WINDOWS[0] if WINDOWS else dict(wall=None, c=0, v0=0, v1=0, w=0, splay=(0, 0, 0, 0), depth=0)

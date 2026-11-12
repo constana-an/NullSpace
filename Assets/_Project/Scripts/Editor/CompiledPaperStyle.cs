@@ -547,7 +547,10 @@ namespace NullSpace.EditorTools
 
         public Material CreateMaterial()
         {
-            string path = $"Assets/_Project/Art/Materials/MAT_Paper_Compiled_{Path.GetFileName(Folder)}.mat";
+            // one material per level AND room: several levels have a Room_H / Room_X, and a shared asset name made every
+            // level's room show the lightmap of whichever level was generated last (black / white blotches)
+            string level = Path.GetFileName(Path.GetDirectoryName(Folder));
+            string path = $"Assets/_Project/Art/Materials/MAT_Paper_Compiled_{level}_{Path.GetFileName(Folder)}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             Shader shader = Shader.Find(CompiledPaperStyle.ShellShader) ?? throw new InvalidOperationException(CompiledPaperStyle.ShellShader);
             if (mat == null)

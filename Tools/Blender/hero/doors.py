@@ -76,8 +76,12 @@ def band(P, w, d):
     for i in (0, 1):                                                       # bottom caps (sit on the floor)
         mb.poly([Pq(o[i], 0.0), Pq(o[i], -0.012), Pq(R[i], -pr[i]), Pq(inner[i], -pr[i]), Pq(inner[i], 0.0)], 2,
                 normal_dir=(0, 0, -1))
-    # tab folded out over the top-left corner
+    # tab folded out over the top-left corner (not on a raised door whose head was clipped under the wall top)
     tl = o[3]
+    if "head_clip" in d:
+        mb.build(P["orange"])
+        edges.build([P["edge_hi"]])
+        return _band_reveal(P, w, d, c, D)
     T0, T1 = Pq(tl, -0.012), Pq(R[3], -pr[3])
     tip = w.P(tl.x - 0.28, tl.y + 0.12, -0.16)
     mb.poly([T0, T1, tip], 0, toward=front)
@@ -85,6 +89,10 @@ def band(P, w, d):
     ribbon(edges, T1, tip, T0, P["edge"], toward=front)
     mb.build(P["orange"])
     edges.build([P["edge_hi"]])
+    return _band_reveal(P, w, d, c, D)
+
+
+def _band_reveal(P, w, d, c, D):
     # reveal sill + head inside the wall
     D2 = D + 0.3
     sill = MeshBuf(f"Sill_{d['id']}")
@@ -154,9 +162,10 @@ def build_heavy_door(P, w, d, compile_mode=False):
     c = d["c"]
     fw, pr = FRAME_SPEC["heavy"]["width"], FRAME_SPEC["heavy"]["proud"]
     ch, chl = P["charcoal"]
-    wbox(f"Frame_L_{d['id']}", w, c - H - fw, c - H, 0, L.OPEN + fw, -pr, 0.02, ch, bevel=0.008)
-    wbox(f"Frame_R_{d['id']}", w, c + H, c + H + fw, 0, L.OPEN + fw, -pr, 0.02, ch, bevel=0.008)
-    wbox(f"Frame_T_{d['id']}", w, c - H, c + H, L.OPEN, L.OPEN + fw, -pr, 0.02, chl, bevel=0.008)
+    hd = min(fw, d.get("head_clip", fw))   # a raised door near the wall top gets a thinner head (layout._fit_raised_doors)
+    wbox(f"Frame_L_{d['id']}", w, c - H - fw, c - H, 0, L.OPEN + hd, -pr, 0.02, ch, bevel=0.008)
+    wbox(f"Frame_R_{d['id']}", w, c + H, c + H + fw, 0, L.OPEN + hd, -pr, 0.02, ch, bevel=0.008)
+    wbox(f"Frame_T_{d['id']}", w, c - H, c + H, L.OPEN, L.OPEN + hd, -pr, 0.02, chl, bevel=0.008)
     R = 1.2
     wbox(f"Reveal_L_{d['id']}", w, c - H - 0.04, c - H, 0, L.OPEN, 0.0, R, chl)
     wbox(f"Reveal_R_{d['id']}", w, c + H, c + H + 0.04, 0, L.OPEN, 0.0, R, chl)
@@ -258,6 +267,8 @@ def build(P, shot):
         build_hatch(P, hc, cm, ceiling=True)
     for d in L.DOORS:
         w = L.WALLS[d["wall"]]
+        if d.get("e", 0.0):
+            w = L.Raised(w, d["e"])
         if d["kind"] == "band":
             state = "connected" if (d["id"] == "H_01" and shot.startswith("d")) else d["state"]
             build_band_door(P, w, d, state, cm)
