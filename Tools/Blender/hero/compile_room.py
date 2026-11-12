@@ -49,6 +49,10 @@ if __name__ == "__main__":
     OUT = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else None
     FRAME_SAMPLES = int(argv[argv.index("--frame-samples") + 1]) if "--frame-samples" in argv else 0
     SUN_ARG = argv[argv.index("--sun") + 1] if "--sun" in argv else "realtime"
+    # shading: bake with the tilted facet normals (the hero look, needs ~50 texels/m); flat: bake with each face's own
+    # normal, so the lightmap only holds smooth light; the facet look then comes from the per-face albedo tones and the
+    # real-time sun, which still uses the tilted normals exported in the FBX
+    BAKE_NORMALS = argv[argv.index("--bake-normals") + 1] if "--bake-normals" in argv else "flat"
     # bake rays leaving a surface count as camera rays in Cycles: without this the world's camera-only sky boost
     # (materials.sky camera_strength) would light the bake ~2x brighter and flatten every fold
     sys.argv = [sys.argv[0], "--", "compile", "/tmp/_unused.png", "--skycam", "0.45"]
@@ -134,6 +138,45 @@ KEEP_THICKNESS = ("Vault", "SkyShaft")
 
 def texel_of(name):
     return next((f for p, f in TEXEL if name.startswith(p)), 1.0)
+
+
+def soften_skylight_fill():
+    """The hero's "SkylightFill" area light (2.4 m disk at a fixed 6.9 m) is baked, and at ~10 texels per metre the fairly
+    sharp shadows it throws from the skylight shaft came out as blocky dark patches (Screenshots/c3_paper/rooms/
+    rtsun_BA.jpg). Compiled rooms get it as a disk the size of the shaft mouth, at the mouth (shifted with the vault for
+    taller rooms; at a fixed 6.9 m it sat inside an 8 m room), same power: same light, much softer shadow edges.
+    A flat-ceiling room has no shaft: the light would only sit above the ceiling, cost samples and add noise, so it is
+    switched off there."""
+    fill = bpy.data.objects.get("SkylightFill")
+    if fill is None:
+        return
+    if L.FLAT_CEILING:
+        fill.hide_render = True
+        fill.data.energy = 0.0
+        return
+    sm = min(L.RX, L.RY) / L.ROOM
+    fill.data.size = 2.0 * 1.55 * sm * 0.95           # vault ring D (the shaft mouth): half 1.55 m x the room's scale
+    fill.location = (0.0, 0.0, 6.45 + L.H_SHIFT - 0.05)
+
+
+def set_face_normals(finals):
+    """Replace every corner's custom (tilted) normal by its face's own normal for the bake; returns what to restore."""
+    saved = {}
+    for o in finals:
+        me = o.data
+        saved[o.name] = [tuple(l.normal) for l in me.loops]
+        flat = [None] * len(me.loops)
+        for p in me.polygons:
+            for li in p.loop_indices:
+                flat[li] = tuple(p.normal)
+        me.normals_split_custom_set(flat)
+    return saved
+
+
+def restore_normals(finals, saved):
+    for o in finals:
+        if o.name in saved:
+            o.data.normals_split_custom_set(saved[o.name])
 
 
 def dark_world(sc):
@@ -388,6 +431,7 @@ def main():
         dark_world(sc)
     else:
         bh.lights(sc)
+        soften_skylight_fill()
         # the exterior exists in game (near cubes + panorama): bake with it so the sky is occluded the same way.
         # populate() works in level space; the room is built at its own origin, so shift the exterior by -position
         import vista_compile
@@ -528,11 +572,14 @@ def main():
     explicit = SAMPLES > 0
     if not explicit:
         SAMPLES = int(min(4096, 128 * (2048 / RES) ** 2))
+        if L.FLAT_CEILING or L.ROTATABLE:   # no skylight: lantern / window light only, darker and noisier -> 2x
+            SAMPLES = int(min(8192, SAMPLES * 2))
     if FRAME_SAMPLES <= 0:
         FRAME_SAMPLES = SAMPLES * 4 if explicit else SAMPLES
     sc.cycles.samples = SAMPLES
     print(f"ATLAS {RES} density {density:.1f} texels/m (target {DENSITY if not RES_ARG.isdigit() else 'fixed'}), "
           f"samples {SAMPLES} / frames {FRAME_SAMPLES}")
+    saved_normals = set_face_normals(finals) if BAKE_NORMALS == "flat" else None
     img = bpy.data.images.new("Light", RES, RES, alpha=False, float_buffer=True)
     for o in finals:
         for m in o.data.materials:
@@ -598,6 +645,8 @@ def main():
     subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", "-P", os.path.join(HERE, "tools", "denoise_exr.py"),
                     "--", light, light], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     denoise_s = time.time() - td
+    if saved_normals is not None:   # the FBX keeps the tilted facet normals (the real-time sun uses them)
+        restore_normals(finals, saved_normals)
     # export (room-local metres; Unity's importer axis fix-up is checked by the Unity side against the sockets)
     bpy.ops.object.select_all(action="DESELECT")
     for o in finals:
@@ -609,7 +658,7 @@ def main():
     tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in finals}
     manifest = dict(levelId=level["levelId"], roomId=ROOM_ID, hash=room_hash(LEVEL_JSON, ROOM_ID),
                     styleVersion=STYLE_VERSION, scriptVersion=script_version(), lightmap=RES,
-                    texelsPerMetre=round(density, 1), samples=SAMPLES, frameSamples=FRAME_SAMPLES,
+                    texelsPerMetre=round(density, 1), bakeNormals=BAKE_NORMALS, samples=SAMPLES, frameSamples=FRAME_SAMPLES,
                     sun=dict(mode=sun_mode, irradiance=[round(c, 4) for c in irr], travel=[round(c, 4) for c in travel]),
                     fill=fill,
                     bakeSeconds=round(bake_s, 1), denoiseSeconds=round(denoise_s, 1), totalSeconds=round(time.time() - t0, 1),
