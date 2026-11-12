@@ -1,14 +1,28 @@
-"""Room H as in Data/Levels/Sandbox_Paper_01.json, in wall-local (u, v, d) terms.
+"""Room layout from a level JSON (Data/Levels/*.json), in wall-local (u, v, d) terms.
 
 Each wall: u runs left->right as seen from inside, v up, d = depth INTO the wall (positive = behind the collision
-plane, away from the room). Collision planes are the box faces of the 8 x 4 x 8 room; nothing here sits more than
-3 cm in front of a plane below 3 m (door frame lip: 5 cm inside the 0.15 m frame-collider band only).
+plane, away from the room). Collision planes are the box faces of the room; nothing here sits more than
+3 cm in front of a plane below WALL_TOP (door frame lip: 5 cm inside the 0.15 m frame-collider band only).
+
+Compiler v3 supports: non-rotating rooms, height 3.5-8 m, sides 4-16 m (any x by z), wall doors on any wall
+(fixed = charcoal frame, reconfigurable = orange band, fold/cut = plain paper reveal), any number of wall windows,
+floor hatches (flush ring + short reveal) and ceiling hatches (flush ring + short reveal + bake plug).
+
+When the room has a ceiling hatch, or when the vault space above is blocked by another room, the room gets a flat
+paper ceiling (no vault, no skylight shaft) with a ceiling lantern for bake lighting. Otherwise the room gets the
+standard folded vault + skylight shaft.
+
+Walls are flat (relief <= 2.5 cm) up to WALL_TOP = height - 1.0 (3.0 for a 4 m room); above, geometry may go
+behind the wall planes. The vault / shaft ring heights are shifted up by (height - 4.0) from the hero room's
+values. Rotatable rooms are not supported (they still raise).
 """
 from common import V
 
 ROOM = 8.0
 H_COLL = 4.0
 WALL_TOP = 3.0          # walls are flat (<= 2.5 cm relief) up to here; above, everything may go deep
+H_SHIFT = 0.0           # height shift: H_COLL - 4.0 (zero for the hero 4 m room)
+FLAT_CEILING = False    # True when the room gets a flat ceiling instead of the vault
 OPEN = 2.2
 
 
@@ -64,6 +78,8 @@ BAND_DEPTH = 0.34       # band inner edge recessed this far behind the plane (in
 WINDOW = dict(wall="E", c=4.0, v0=1.0, v1=2.6, w=3.0, splay=(0.36, 0.30, 0.26, 0.30), depth=0.30)
 WINDOWS = [WINDOW]      # compiler v2: any number of wall windows (WINDOW = the first, kept for the hero scripts)
 HATCHES = []            # compiler v2: floor hatches, dict(id, socket, kind band|heavy, cx, cy, up)
+CEILING_HATCHES = []    # compiler v3: ceiling hatches, dict(id, socket, kind band|heavy|plain, cx, cy, up)
+HATCH_RING_W = {"band": 0.3, "heavy": 0.3, "plain": 0.07}   # frame ring width round a 2.2 m hatch opening, by kind
 TRAY = dict(wall="W", c=6.0, v=1.6, inner=1.6, rim=0.2, depth=0.6)
 BOX = dict(center=(-2.0, 1.5, 0.0), size=1.0)
 EXIT = dict(center=(2.6, 1.0, 0.0), size=1.6)
@@ -115,6 +131,7 @@ WALL_OF = {"North": "N", "East": "E", "South": "S", "West": "W"}
 # hand-placed V slits of the 8 m hero walls (u, apex, top half width, crease depth); scaled to other wall lengths
 HERO_SLITS = {k: list(v) for k, v in SLITS.items()}
 MIN_SIDE, MAX_SIDE = 4.0, 16.0
+MIN_HEIGHT, MAX_HEIGHT = 3.5, 8.0
 # the vault rises to ~7.9 m above the floor and ~0.8 m outside the wall planes: nothing may sit there
 VAULT_TOP, VAULT_OUT = 8.0, 0.9
 
@@ -135,10 +152,12 @@ def _window_from(w):
 
 
 def _check_clear_above(level, room):
-    """The vault needs the space above the room (to VAULT_TOP) and a VAULT_OUT margin around the walls."""
+    """The vault needs the space above the room (to VAULT_TOP + H_SHIFT) and a VAULT_OUT margin around the walls.
+    Returns True if clear, False if blocked (instead of raising, so the caller can fall back to a flat ceiling)."""
     p, s = room["position"], room["size"]
+    vault_top = VAULT_TOP + H_SHIFT
     lo = (p["x"] - s["x"] / 2 - VAULT_OUT, p["y"] + s["y"], p["z"] - s["z"] / 2 - VAULT_OUT)
-    hi = (p["x"] + s["x"] / 2 + VAULT_OUT, p["y"] + VAULT_TOP, p["z"] + s["z"] / 2 + VAULT_OUT)
+    hi = (p["x"] + s["x"] / 2 + VAULT_OUT, p["y"] + vault_top, p["z"] + s["z"] / 2 + VAULT_OUT)
     for o in level["rooms"]:
         if o is room:
             continue
@@ -146,52 +165,65 @@ def _check_clear_above(level, room):
         olo = (q["x"] - t["x"] / 2, q["y"], q["z"] - t["z"] / 2)
         ohi = (q["x"] + t["x"] / 2, q["y"] + t["y"], q["z"] + t["z"] / 2)
         if all(olo[i] < hi[i] - 1e-3 and ohi[i] > lo[i] + 1e-3 for i in range(3)):
-            raise ValueError(f"{room['roomId']}: room {o['roomId']} sits in the vault space above it "
-                             f"(needs {VAULT_TOP} m clear above the floor and {VAULT_OUT} m around the walls)")
+            return False
+    return True
 
 
 def load(level_path, room_id):
-    """Replace size / DOORS / WINDOWS / HATCHES / SLITS from the level JSON.
+    """Replace size / DOORS / WINDOWS / HATCHES / CEILING_HATCHES / SLITS from the level JSON.
 
-    Compiler v2 supports: non-rotating rooms, height 4 m, sides 4-16 m (any x by z), wall doors on any wall,
-    any number of wall windows, floor hatches. Not supported (raises): rotatable rooms, other heights, ceiling
-    hatches (the vault occupies the space above), a room stacked inside the vault space."""
+    Compiler v3 supports: non-rotating rooms, height 3.5-8 m, sides 4-16 m (any x by z), wall doors on any wall,
+    any number of wall windows, floor hatches (with plain ring for Fold/Cut kinds), ceiling hatches (flat ceiling
+    with ceiling lantern). Not supported (raises): rotatable rooms, heights outside 3.5-8 m."""
     import json
-    global WINDOW, TRAY
+    global WINDOW, TRAY, H_COLL, WALL_TOP, H_SHIFT, FLAT_CEILING
     with open(level_path) as f:
         level = json.load(f)
     room = next(r for r in level["rooms"] if r["roomId"] == room_id)
     s = room["size"]
     if room.get("rotation", {}).get("allowedAxes"):
         raise ValueError(f"compiler: {room_id} is rotatable (bake in shell space is not implemented)")
-    if abs(s["y"] - H_COLL) > 1e-6:
-        raise ValueError(f"compiler: {room_id} height {s['y']} m; only {H_COLL} m rooms are supported")
+    if not (MIN_HEIGHT - 1e-6 <= s["y"] <= MAX_HEIGHT + 1e-6):
+        raise ValueError(f"compiler: {room_id} height {s['y']} m; only {MIN_HEIGHT}-{MAX_HEIGHT} m rooms are supported")
     if not (MIN_SIDE <= s["x"] <= MAX_SIDE and MIN_SIDE <= s["z"] <= MAX_SIDE):
         raise ValueError(f"compiler: {room_id} sides {s['x']} x {s['z']} m outside {MIN_SIDE}-{MAX_SIDE} m")
-    _check_clear_above(level, room)
+    H_COLL = s["y"]
+    WALL_TOP = H_COLL - 1.0
+    H_SHIFT = H_COLL - 4.0
     set_size(s["x"], s["z"])
     connected = {c[k] for c in level.get("connections", []) for k in ("a", "b")}
     DOORS.clear()
     HATCHES.clear()
+    CEILING_HATCHES.clear()
     bands = 0
+    has_ceiling_hatch = False
     for d in room["doors"]:
         state = ("connected" if d["socketId"] in connected else
                  ("offline" if d.get("powered", True) is False else "sealed"))
-        kind = "band" if d.get("kind", "Fixed") == "Reconfigurable" else "heavy"
+        raw_kind = d.get("kind", "Fixed")
+        kind = "band" if raw_kind == "Reconfigurable" else "heavy"
         # chapter 3: a fold panel / cut line is the door itself (orange marks drawn in the engine); the wall only
         # gets a clean opening with a thin paper reveal. A charcoal frame would read as "fixed door".
-        plain = d.get("kind") in ("Fold", "Cut") and d["wall"] not in ("Floor", "Ceiling")
+        plain_wall = raw_kind in ("Fold", "Cut") and d["wall"] not in ("Floor", "Ceiling")
+        plain_hatch = raw_kind in ("Fold", "Cut")
         if d["wall"] == "Ceiling":
-            raise ValueError(f"{d['socketId']}: ceiling hatches are not supported (the vault occupies that space)")
-        if d["wall"] == "Floor":
+            has_ceiling_hatch = True
+            hatch_kind = "plain" if plain_hatch else kind
             up = {"North": (0, 1), "South": (0, -1), "East": (1, 0), "West": (-1, 0)}[d.get("up", "North")]
-            HATCHES.append(dict(id=d["socketId"].replace("Socket_", ""), socket=d["socketId"], kind=kind, state=state,
-                                cx=d.get("offset", 0.0), cy=d.get("offsetZ", 0.0), up=up))
+            CEILING_HATCHES.append(dict(id=d["socketId"].replace("Socket_", ""), socket=d["socketId"],
+                                        kind=hatch_kind, state=state,
+                                        cx=d.get("offset", 0.0), cy=d.get("offsetZ", 0.0), up=up))
+            continue
+        if d["wall"] == "Floor":
+            hatch_kind = "plain" if plain_hatch else kind
+            up = {"North": (0, 1), "South": (0, -1), "East": (1, 0), "West": (-1, 0)}[d.get("up", "North")]
+            HATCHES.append(dict(id=d["socketId"].replace("Socket_", ""), socket=d["socketId"], kind=hatch_kind,
+                                state=state, cx=d.get("offset", 0.0), cy=d.get("offsetZ", 0.0), up=up))
             continue
         key = WALL_OF[d["wall"]]
         door = dict(id=d["socketId"].replace("Socket_", ""), socket=d["socketId"], wall=key,
                     c=wall_u(key, d.get("offset", 0.0)), state=state)
-        if plain:
+        if plain_wall:
             door.update(kind="plain", w=PLAIN_W, head=PLAIN_W)
         elif kind == "band":
             door.update(kind="band", **BAND_PRESETS[bands % 2])
@@ -199,6 +231,11 @@ def load(level_path, room_id):
         else:
             door.update(kind="heavy", w=0.46, head=0.46)
         DOORS.append(door)
+    # Vault or flat ceiling: flat if the room has a ceiling hatch, or if another room sits in the vault space.
+    # A flat-ceiling room has flat walls (and its V slits) all the way up to the ceiling.
+    FLAT_CEILING = has_ceiling_hatch or not _check_clear_above(level, room)
+    if FLAT_CEILING:
+        WALL_TOP = H_COLL
     WINDOWS.clear()
     WINDOWS.extend(_window_from(w) for w in room.get("windows", []))
     WINDOW = WINDOWS[0] if WINDOWS else dict(wall=None, c=0, v0=0, v1=0, w=0, splay=(0, 0, 0, 0), depth=0)

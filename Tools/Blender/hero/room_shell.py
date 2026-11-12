@@ -1,4 +1,4 @@
-"""Walls (0 - 3 m), corner folds, V slits, floor. Returns ring A (the wall-top loop at z = 3) for the vault."""
+"""Walls (0 - WALL_TOP), corner folds, V slits, floor, flat ceiling. Returns ring A (the wall-top loop) for the vault."""
 import random
 
 from mathutils.geometry import delaunay_2d_cdt
@@ -181,7 +181,7 @@ def build_floor(P, tilted=False, tilt=8.0):
             t = (k + (rnd.uniform(-0.25, 0.25) if k else 0)) / n
             outer.append({0: (-hx + L.RX * t, -hy), 1: (hx, -hy + L.RY * t),
                           2: (hx - L.RX * t, hy), 3: (-hx, hy - L.RY * t)}[side])
-    holes = [hatch_outline(hc, 0.3) for hc in L.HATCHES]     # the hatch frame ring owns 0.3 m round the opening
+    holes = [hatch_outline(hc, L.HATCH_RING_W[hc["kind"]]) for hc in L.HATCHES]   # the ring owns this much
     hubs = [p for p in _hubs(hx, hy) if not any(point_in_poly(p, hp) for hp in
                                                  [hatch_outline(hc, 0.6) for hc in L.HATCHES])]
     verts, tris = _cdt(outer, holes, hubs)
@@ -206,3 +206,50 @@ def build_floor(P, tilted=False, tilt=8.0):
         for t in bt:
             mb.poly([V((bv[i].x, bv[i].y, -0.002)) for i in t], 1, normal_dir=(0, 0, 1))
     return mb.build(P["floor"])
+
+
+LANTERN = 1.6           # flat-ceiling rooms: square soft lantern under the ceiling (the bake's light source)
+CEIL_OUT = 0.45         # the flat ceiling runs this far beyond the wall planes (caps the deep corner folds / slits)
+
+
+def lantern_centre():
+    """Room centre, or the free quadrant centre farthest from every ceiling hatch (0.5 m clear of each opening)."""
+    hx, hy = L.RX / 2, L.RY / 2
+    keep = L.OPEN / 2 + 0.5 + LANTERN / 2
+    cands = [(0.0, 0.0), (hx / 2, hy / 2), (-hx / 2, hy / 2), (-hx / 2, -hy / 2), (hx / 2, -hy / 2)]
+
+    def clear(c):
+        return min([max(abs(c[0] - h["cx"]), abs(c[1] - h["cy"])) for h in L.CEILING_HATCHES] or [99.0])
+    ok = [c for c in cands if clear(c) >= keep]
+    return ok[0] if ok else max(cands, key=clear)
+
+
+def build_ceiling(P, energy=260.0):
+    """Flat-ceiling rooms (ceiling hatch, or no room for the vault): a paper ceiling at the room height facing down,
+    folded like the floor (shading tilt only, the surface stays flat), with the ceiling hatch openings cut out and
+    a soft square area light under it as the bake's light source (no skylight in these rooms)."""
+    import math
+    import bpy
+    rnd = random.Random(11)
+    hx, hy = L.RX / 2 + CEIL_OUT, L.RY / 2 + CEIL_OUT
+    z = L.H_COLL
+    outer = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    holes = [hatch_outline(hc, L.HATCH_RING_W[hc["kind"]]) for hc in L.CEILING_HATCHES]
+    hubs = [p for p in _hubs(L.RX / 2, L.RY / 2) if not any(point_in_poly(p, hp) for hp in
+                                                            [hatch_outline(hc, 0.6) for hc in L.CEILING_HATCHES])]
+    verts, tris = _cdt(outer, holes, hubs)
+    tones = _tones(tris, (0.5, 0.5), 91)
+    mb = MeshBuf("CeilingFlat")
+    for ti, (t, tone) in enumerate(zip(tris, tones)):
+        pts = [V((verts[i].x, verts[i].y, z - 0.001 - 0.003 * ((ti * 37) % 5) / 4)) for i in t]
+        mb.poly(pts, tone, normal_dir=(0, 0, -1), tilt=7.0, seed=ti * 29 + 5)
+    ob = mb.build(P["vault"])
+    light = bpy.data.lights.new("CeilingLantern", "AREA")
+    light.shape, light.size, light.energy = "SQUARE", LANTERN, energy
+    light.color = (0.93, 0.96, 1.0)
+    lo = bpy.data.objects.new("CeilingLantern", light)
+    bpy.context.scene.collection.objects.link(lo)
+    cx, cy = lantern_centre()
+    lo.location = (cx, cy, z - 0.15)
+    lo.rotation_euler = (0.0, 0.0, math.radians(rnd.uniform(-6, 6)))   # area lights face -Z by default
+    return ob

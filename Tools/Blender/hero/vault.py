@@ -76,7 +76,12 @@ def _scaled(ring, sx, sy):
 
 def build_vault(P, ringA):
     """Rings C / D and the shaft are designed for the 8 x 8 hero room and scaled to the room's plan (ring C along
-    each axis, the skylight mouth and shaft uniformly by the shorter side, so the shaft stays square)."""
+    each axis, the skylight mouth and shaft uniformly by the shorter side, so the shaft stays square). Every height is
+    shifted by the room's height - 4 m (layout.H_SHIFT, 0 for 4 m rooms). Flat-ceiling rooms (layout.FLAT_CEILING)
+    get room_shell.build_ceiling instead and return (ceiling, None)."""
+    if L.FLAT_CEILING:
+        import room_shell
+        return room_shell.build_ceiling(P), None
     mb = MeshBuf("Vault")
     sx, sy = L.RX / L.ROOM, L.RY / L.ROOM
     sm = min(sx, sy)
@@ -84,26 +89,26 @@ def build_vault(P, ringA):
     for wi, key in enumerate(L.ORDER):
         w = L.WALLS[key]
         prev = L.WALLS[L.ORDER[(wi - 1) % 4]]
-        ringB.append(w.P(0.0, 4.55) + (w.OUT + prev.OUT) * 0.55)       # corner
+        ringB.append(w.P(0.0, 4.55 + L.H_SHIFT) + (w.OUT + prev.OUT) * 0.55)       # corner
         n = w.length
         if n < 11.0:
-            ringB.append(w.P(n / 2 + (0.6 if wi % 2 else -0.6), 4.2, 0.75))   # mid-side, off-centre for asymmetry
+            ringB.append(w.P(n / 2 + (0.6 if wi % 2 else -0.6), 4.2 + L.H_SHIFT, 0.75))   # mid-side, off-centre for asymmetry
         else:   # long wall: two mid points, alternating height
-            ringB.append(w.P(n / 3 + (0.4 if wi % 2 else -0.4), 4.25, 0.75))
-            ringB.append(w.P(2 * n / 3 + (0.4 if wi % 2 else -0.4), 4.4, 0.7))
+            ringB.append(w.P(n / 3 + (0.4 if wi % 2 else -0.4), 4.25 + L.H_SHIFT, 0.75))
+            ringB.append(w.P(2 * n / 3 + (0.4 if wi % 2 else -0.4), 4.4 + L.H_SHIFT, 0.7))
     ringA = _sorted_cw(ringA)
     ringB = _sorted_cw(ringB, _ang(ringA[0]))
     inward = lambda a, b, c: ROOM_C
     stitch(mb, ringA, ringB, inward, 0)
-    ringC = _scaled(square(2.75, 5.7, 24, 1, dz=(0.0, 0.18, -0.1, 0.12)), sx, sy)
-    ringD = _scaled(square(1.55, 6.45, 45 + 8), sm, sm)
+    ringC = _scaled(square(2.75, 5.7 + L.H_SHIFT, 24, 1, dz=(0.0, 0.18, -0.1, 0.12)), sx, sy)
+    ringD = _scaled(square(1.55, 6.45 + L.H_SHIFT, 45 + 8), sm, sm)
     look = lambda a, b, c: V((0, 0, 1.5))
     stitch(mb, ringB, _sorted_cw(ringC), look, 1)
     stitch(mb, _sorted_cw(ringC), _sorted_cw(ringD), look, 0)
     # stepped shaft: ledge (horizontal, facing down) + riser (facing the axis), alternate twist
     shaft_mb = MeshBuf("SkyShaft")
     lower = ringD
-    z, half, rot = 6.45, 1.55 * sm, 53.0
+    z, half, rot = 6.45 + L.H_SHIFT, 1.55 * sm, 53.0
     for step in range(3):
         half_in = half * 0.8
         rot_in = rot + (28 if step % 2 == 0 else -28)

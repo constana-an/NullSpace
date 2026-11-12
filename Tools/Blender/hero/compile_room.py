@@ -3,9 +3,10 @@
   Blender -b --factory-startup -P Tools/Blender/hero/compile_room.py -- <level.json> <roomId> [--res 2048] [--samples 128]
         [--frame-samples N (default 4 x samples)] [--out <dir>]   (default Assets/_Project/Art/Compiled/<levelId>/<roomId>; use a scratch dir for tests)
 
-Supported rooms (v2, layout.load raises otherwise): non-rotating, 4 m high, sides 4-16 m (any x by z), wall doors on
-any wall (fixed = charcoal frame, reconfigurable = orange band), any number of wall windows, floor hatches (flush
-ring + short reveal), and nothing inside the vault space (8 m above the floor, 0.9 m around the walls).
+Supported rooms (v3, layout.load raises otherwise): non-rotating, 3.5-8 m high, sides 4-16 m (any x by z), wall doors on
+any wall (fixed = charcoal frame, reconfigurable = orange band, fold / cut = plain paper reveal), any number of wall
+windows, floor and ceiling hatches. A room with a ceiling hatch, or with another room in the vault space above it,
+gets a flat paper ceiling lit by a soft lantern instead of the vault and skylight.
 
 Writes Assets/_Project/Art/Compiled/<levelId>/<roomId>/ :
   Room.fbx       objects "Shell" + "DoorFrame_<socketId>_Baked" (room-local, metres); UV0 = lightmap atlas;
@@ -124,9 +125,9 @@ def main():
     meshes = [o for o in bpy.data.objects if o.type == "MESH" and o not in occluders]
     plugs = [o for o in meshes if o.name.startswith("BakePlug_")]
     groups = {"Shell": []}
-    for d in L.DOORS + L.HATCHES:
+    for d in L.DOORS + L.HATCHES + L.CEILING_HATCHES:
         groups[f"DoorFrame_{d['socket']}_Baked"] = []
-    allowed = ("Floor", "Walls", "Vault", "SkyShaft", "Band_", "BandEdge_", "Head_", "Sill_", "Frame_", "Reveal_",
+    allowed = ("Floor", "Walls", "Vault", "CeilingFlat", "SkyShaft", "Band_", "BandEdge_", "Head_", "Sill_", "Frame_", "Reveal_",
                "WindowSplay", "WinFrame_", "HatchRing_", "HatchEdge_")
     stray = [o.name for o in meshes if o not in plugs and not o.name.startswith(allowed)]
     if stray:
@@ -139,7 +140,7 @@ def main():
             if o.name in (f"Band_{d['id']}", f"BandEdge_{d['id']}") or (
                     o.name.startswith("Frame_") and o.name.endswith("_" + d["id"])):
                 key = f"DoorFrame_{d['socket']}_Baked"
-        for hc in L.HATCHES:
+        for hc in L.HATCHES + L.CEILING_HATCHES:
             if o.name in (f"HatchRing_{hc['id']}", f"HatchEdge_{hc['id']}"):
                 key = f"DoorFrame_{hc['socket']}_Baked"
         groups[key].append(o)
