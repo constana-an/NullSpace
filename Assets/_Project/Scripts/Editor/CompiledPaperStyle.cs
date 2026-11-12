@@ -371,7 +371,9 @@ namespace NullSpace.EditorTools
                 go.AddComponent<MeshFilter>().sharedMesh = f.sharedMesh;
                 var r = go.AddComponent<MeshRenderer>();
                 r.sharedMaterials = Enumerable.Repeat(mat, Math.Max(1, f.sharedMesh.subMeshCount)).ToArray();   // one per Blender material slot
-                r.shadowCastingMode = ShadowCastingMode.Off;   // the bake holds the room's own shadows
+                // baked-sun bakes hold the room's own sun shadows; realtime-sun bakes leave them to the shadow map,
+                // so the shell casts (the shader's ShadowCaster pass is two-sided: the paper is single-sided)
+                r.shadowCastingMode = asset.RealtimeSun ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 r.receiveShadows = true;
             }
             return true;
@@ -524,6 +526,10 @@ namespace NullSpace.EditorTools
         public GameObject Model;
         public Texture2D Light;
         public string Hash;
+        /// <summary>compile_room.py --sun realtime: the sun's direct light is drawn in real time, not in the lightmap.</summary>
+        public bool RealtimeSun;
+        /// <summary>Sun direct irradiance in lightmap units (energy x colour / pi, linear); zero for baked-sun bakes.</summary>
+        public Vector3 SunIrradiance;
 
         public static string FolderOf(string levelId, string roomId) => $"{CompiledPaperStyle.CompiledFolder}/{levelId}/{roomId}";
 
@@ -542,6 +548,12 @@ namespace NullSpace.EditorTools
             var light = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/Light.exr");
             if (model == null || light == null) { why = "manifest without Room.fbx / Light.exr"; return false; }
             room = new CompiledRoom { Folder = folder, Model = model, Light = light, Hash = manifest.hash };
+            // older manifests have no "sun": JsonUtility gives an all-default instance (mode empty) = baked sun
+            if (manifest.sun != null && manifest.sun.mode == "realtime" && manifest.sun.irradiance != null && manifest.sun.irradiance.Length == 3)
+            {
+                room.RealtimeSun = true;
+                room.SunIrradiance = new Vector3(manifest.sun.irradiance[0], manifest.sun.irradiance[1], manifest.sun.irradiance[2]);
+            }
             return true;
         }
 
@@ -564,7 +576,8 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_FibreScale", 0.55f);
             mat.SetFloat("_FibreAmount", 0.045f);
             mat.SetFloat("_Exposure", 1f);
-            mat.SetFloat("_ShadowStrength", 0.45f);
+            mat.SetFloat("_ShadowStrength", RealtimeSun ? 0f : 0.45f);
+            mat.SetVector("_SunIrradiance", RealtimeSun ? (Vector4)SunIrradiance : Vector4.zero);
             CompiledPaperStyle.SetLut(mat);
             EditorUtility.SetDirty(mat);
             return mat;
@@ -603,6 +616,15 @@ namespace NullSpace.EditorTools
         public sealed class ManifestData
         {
             public string hash;
+            public SunData sun;
+        }
+
+        [Serializable]
+        public sealed class SunData
+        {
+            public string mode;
+            public float[] irradiance;
+            public float[] travel;
         }
     }
 
