@@ -6,7 +6,8 @@
 Supported rooms (v3, layout.load raises otherwise): non-rotating, 3.5-8 m high, sides 4-16 m (any x by z), wall doors on
 any wall (fixed = charcoal frame, reconfigurable = orange band, fold / cut = plain paper reveal), any number of wall
 windows, floor and ceiling hatches. A room with a ceiling hatch, or with another room in the vault space above it,
-gets a flat paper ceiling lit by a soft lantern instead of the vault and skylight.
+gets a flat paper ceiling lit by a soft lantern instead of the vault and skylight. A rotatable room (cube) compiles
+closed and is baked with its lantern only (no sun / sky / exterior), so the bake stays right as the shell turns.
 
 Writes Assets/_Project/Art/Compiled/<levelId>/<roomId>/ :
   Room.fbx       objects "Shell" + "DoorFrame_<socketId>_Baked" (room-local, metres); UV0 = lightmap atlas;
@@ -93,6 +94,16 @@ def texel_of(name):
     return next((f for p, f in TEXEL if name.startswith(p)), 1.0)
 
 
+def dark_world(sc):
+    """Black world (no sky light): rotatable cubes are lit by their own lantern only."""
+    w = bpy.data.worlds.new("Dark")
+    w.use_nodes = True
+    bg = w.node_tree.nodes.get("Background")
+    bg.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1.0)
+    bg.inputs["Strength"].default_value = 0.0
+    sc.world = w
+
+
 def main():
     t0 = time.time()
     level, room = L.load(LEVEL_JSON, ROOM_ID)
@@ -110,16 +121,21 @@ def main():
     doors.build(P, "compile")
     for i, W in enumerate(L.WINDOWS):
         vista.window(P, W, i)
-    bh.lights(sc)
-    # the exterior exists in game (near cubes + panorama): bake with it so the sky is occluded the same way.
-    # populate() works in level space; the room is built at its own origin, so shift the exterior by -position
-    import vista_compile
-    before = set(bpy.data.objects)
-    vista_compile.populate(level)
-    rp = room["position"]
-    shift = Vector((-rp["x"], -rp["z"], -rp["y"]))
-    for o in set(bpy.data.objects) - before:
-        o.location += shift
+    if L.ROTATABLE:
+        # closed cube baked in its own space: only its lantern (build_ceiling), no sun / sky / exterior, so the bake
+        # is right in every pose the shell turns to
+        dark_world(sc)
+    else:
+        bh.lights(sc)
+        # the exterior exists in game (near cubes + panorama): bake with it so the sky is occluded the same way.
+        # populate() works in level space; the room is built at its own origin, so shift the exterior by -position
+        import vista_compile
+        before = set(bpy.data.objects)
+        vista_compile.populate(level)
+        rp = room["position"]
+        shift = Vector((-rp["x"], -rp["z"], -rp["y"]))
+        for o in set(bpy.data.objects) - before:
+            o.location += shift
     occluders = {o for o in bpy.data.objects if o.type == "MESH" and o.data.name.startswith(("VNear", "VFar"))}
 
     meshes = [o for o in bpy.data.objects if o.type == "MESH" and o not in occluders]

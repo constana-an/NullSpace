@@ -14,7 +14,7 @@ standard folded vault + skylight shaft.
 
 Walls are flat (relief <= 2.5 cm) up to WALL_TOP = height - 1.0 (3.0 for a 4 m room); above, geometry may go
 behind the wall planes. The vault / shaft ring heights are shifted up by (height - 4.0) from the hero room's
-values. Rotatable rooms are not supported (they still raise).
+values. Rotatable rooms (cubes only) compile closed and self-lit (see load).
 """
 from common import V
 
@@ -23,6 +23,7 @@ H_COLL = 4.0
 WALL_TOP = 3.0          # walls are flat (<= 2.5 cm relief) up to here; above, everything may go deep
 H_SHIFT = 0.0           # height shift: H_COLL - 4.0 (zero for the hero 4 m room)
 FLAT_CEILING = False    # True when the room gets a flat ceiling instead of the vault
+ROTATABLE = False       # rotatable cube: closed (flat ceiling, no slits / windows), lit only by its own lantern
 OPEN = 2.2
 
 
@@ -174,15 +175,17 @@ def load(level_path, room_id):
 
     Compiler v3 supports: non-rotating rooms, height 3.5-8 m, sides 4-16 m (any x by z), wall doors on any wall,
     any number of wall windows, floor hatches (with plain ring for Fold/Cut kinds), ceiling hatches (flat ceiling
-    with ceiling lantern). Not supported (raises): rotatable rooms, heights outside 3.5-8 m."""
+    with ceiling lantern). Rotatable rooms must be cubes; they compile closed (flat ceiling, no slits) and are baked in the shell's own
+    space with only their lantern, so the bake turns with the shell. Not supported (raises): heights outside 3.5-8 m."""
     import json
-    global WINDOW, TRAY, H_COLL, WALL_TOP, H_SHIFT, FLAT_CEILING
+    global WINDOW, TRAY, H_COLL, WALL_TOP, H_SHIFT, FLAT_CEILING, ROTATABLE
     with open(level_path) as f:
         level = json.load(f)
     room = next(r for r in level["rooms"] if r["roomId"] == room_id)
     s = room["size"]
-    if room.get("rotation", {}).get("allowedAxes"):
-        raise ValueError(f"compiler: {room_id} is rotatable (bake in shell space is not implemented)")
+    ROTATABLE = bool(room.get("rotation", {}).get("allowedAxes"))
+    if ROTATABLE and not (abs(s["x"] - s["y"]) < 1e-6 and abs(s["x"] - s["z"]) < 1e-6):
+        raise ValueError(f"compiler: {room_id} is rotatable but not a cube ({s['x']} x {s['y']} x {s['z']} m)")
     if not (MIN_HEIGHT - 1e-6 <= s["y"] <= MAX_HEIGHT + 1e-6):
         raise ValueError(f"compiler: {room_id} height {s['y']} m; only {MIN_HEIGHT}-{MAX_HEIGHT} m rooms are supported")
     if not (MIN_SIDE <= s["x"] <= MAX_SIDE and MIN_SIDE <= s["z"] <= MAX_SIDE):
@@ -233,7 +236,8 @@ def load(level_path, room_id):
         DOORS.append(door)
     # Vault or flat ceiling: flat if the room has a ceiling hatch, or if another room sits in the vault space.
     # A flat-ceiling room has flat walls (and its V slits) all the way up to the ceiling.
-    FLAT_CEILING = has_ceiling_hatch or not _check_clear_above(level, room)
+    # A rotatable cube is always closed: any face may end up as the floor, and it carries its own lamp.
+    FLAT_CEILING = ROTATABLE or has_ceiling_hatch or not _check_clear_above(level, room)
     if FLAT_CEILING:
         WALL_TOP = H_COLL
     WINDOWS.clear()
@@ -253,5 +257,5 @@ def load(level_path, room_id):
                     clear = False
             if clear:
                 keep.append((u, apex, hw, dtop))
-        SLITS[key] = keep
+        SLITS[key] = [] if ROTATABLE else keep   # a cube face may become the floor: no deep slits
     return level, room

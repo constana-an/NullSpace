@@ -67,7 +67,9 @@ namespace NullSpace.EditorTools
             var compiled = new List<RoomLayout>();
             foreach (RoomLayout room in ctx.Level.rooms)
             {
-                if (room.IsRotatable || room.IsExterior) continue;
+                // Rotatable rooms too (compiler: closed cube lit by the shell's own lantern, baked in shell-local space, so
+                // the bake turns with the shell). A room without a compiled bake keeps Paper_v1 as before.
+                if (room.IsExterior) continue;
                 if (!CompiledRoom.TryLoad(ctx.Level.levelId, room.roomId, out CompiledRoom asset, out string why))
                 {
                     if (why != null) Debug.LogWarning($"[CompiledPaperStyle] {ctx.Level.levelId}/{room.roomId}: {why}; Paper_v1 shell kept.");

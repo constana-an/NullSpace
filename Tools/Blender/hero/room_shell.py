@@ -244,6 +244,8 @@ def build_ceiling(P, energy=260.0):
         pts = [V((verts[i].x, verts[i].y, z - 0.001 - 0.003 * ((ti * 37) % 5) / 4)) for i in t]
         mb.poly(pts, tone, normal_dir=(0, 0, -1), tilt=7.0, seed=ti * 29 + 5)
     ob = mb.build(P["vault"])
+    if L.ROTATABLE:   # the only light in a closed cube (no sun, no sky): brighter, like the engine's shell lamp
+        energy *= 2.4
     light = bpy.data.lights.new("CeilingLantern", "AREA")
     light.shape, light.size, light.energy = "SQUARE", LANTERN, energy
     light.color = (0.93, 0.96, 1.0)

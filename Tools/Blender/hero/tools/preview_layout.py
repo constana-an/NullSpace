@@ -46,14 +46,18 @@ def main():
     doors.build(P, "compile")
     for i, W in enumerate(L.WINDOWS):
         vista.window(P, W, i)
-    bh.lights(sc)
-    import vista_compile
-    before = set(bpy.data.objects)
-    vista_compile.populate(level)
-    rp = room["position"]
-    shift = Vector((-rp["x"], -rp["z"], -rp["y"]))
-    for o in set(bpy.data.objects) - before:
-        o.location += shift
+    if L.ROTATABLE:
+        import compile_room
+        compile_room.dark_world(sc)
+    else:
+        bh.lights(sc)
+        import vista_compile
+        before = set(bpy.data.objects)
+        vista_compile.populate(level)
+        rp = room["position"]
+        shift = Vector((-rp["x"], -rp["z"], -rp["y"]))
+        for o in set(bpy.data.objects) - before:
+            o.location += shift
     sc.view_settings.exposure = 0.25
     eye = (0.0, 0.0, 1.65)
     views = {"N": (0.0, 10.0, 1.65), "E": (10.0, 0.0, 1.65), "S": (0.0, -10.0, 1.65), "W": (-10.0, 0.0, 1.65)}
