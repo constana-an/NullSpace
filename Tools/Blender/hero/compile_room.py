@@ -1,6 +1,7 @@
 """Blender room compiler v1 (chapter-3 paper rooms): level JSON + roomId -> baked room for Unity.
 
-  Blender -b --factory-startup -P Tools/Blender/hero/compile_room.py -- <level.json> <roomId> [--res 2048] [--samples 128]
+  Blender -b --factory-startup -P Tools/Blender/hero/compile_room.py -- <level.json> <roomId> [--res auto|N]
+        [--density 24] [--samples 128]
         [--frame-samples N (default 4 x samples)] [--out <dir>]   (default Assets/_Project/Art/Compiled/<levelId>/<roomId>; use a scratch dir for tests)
 
 Supported rooms (v3, layout.load raises otherwise): non-rotating, 3.5-8 m high, sides 4-16 m (any x by z), wall doors on
@@ -35,10 +36,17 @@ STYLE_VERSION = "paper-compiled-1"   # = CompiledPaperStyle.StyleVersion
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:]
     LEVEL_JSON, ROOM_ID = os.path.abspath(argv[0]), argv[1]
-    RES = int(argv[argv.index("--res") + 1]) if "--res" in argv else 2048
-    SAMPLES = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 128
+    # --res N fixes the lightmap size; --res auto (default) picks the smallest of AUTO_SIZES that gives the base
+    # surfaces at least --density texels per metre (user decision 2026-11-11: one chapter must not cost 450 MB)
+    RES_ARG = argv[argv.index("--res") + 1] if "--res" in argv else "auto"
+    RES = 0 if RES_ARG == "auto" else int(RES_ARG)
+    DENSITY = float(argv[argv.index("--density") + 1]) if "--density" in argv else 10.0
+    # samples: given, or (default) scaled so every atlas size costs the same as 2048 x 128 samples. A small atlas
+    # baked with few samples shows the noise as big blotches (one texel covers more paper); 512 x 2048 samples is
+    # cleaner than 2048 x 128 (step 3 comparison, Screenshots/c3_paper/res, 2026-11-11)
+    SAMPLES = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 0
     OUT = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else None
-    FRAME_SAMPLES = int(argv[argv.index("--frame-samples") + 1]) if "--frame-samples" in argv else SAMPLES * 4
+    FRAME_SAMPLES = int(argv[argv.index("--frame-samples") + 1]) if "--frame-samples" in argv else 0
     # bake rays leaving a surface count as camera rays in Cycles: without this the world's camera-only sky boost
     # (materials.sky camera_strength) would light the bake ~2x brighter and flatten every fold
     sys.argv = [sys.argv[0], "--", "compile", "/tmp/_unused.png", "--skycam", "0.45"]
@@ -76,6 +84,38 @@ TEXEL = (("SkyShaft", 2.6), ("Frame_", 1.7), ("Reveal_", 1.5), ("HatchRing_", 1.
          ("BandEdge_", 8.0), ("HatchEdge_", 8.0))   # 3-4 mm white ribbons: below one texel at x1 (baked as dark lines)
 
 
+AUTO_SIZES = (256, 512, 1024, 2048)
+MARGIN_PX = 3.0   # texels of padding between islands, whatever the atlas size
+
+
+def pack(margin_px, res):
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=True, margin=margin_px / res)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def base_density_factor(finals, base_faces):
+    """Texels per metre per atlas texel on the base (texel weight 1) faces: sqrt(UV area / world area)."""
+    import math
+    uv_area = world = 0.0
+    for o in finals:
+        me, idx = o.data, base_faces.get(o.name, [])
+        uv = me.uv_layers.active.data
+        s = o.matrix_world.to_scale()
+        k = abs(s.x * s.y * s.z) ** (2.0 / 3.0)
+        for i in idx:
+            p = me.polygons[i]
+            pts = [uv[li].uv for li in p.loop_indices]
+            a = 0.0
+            for j in range(1, len(pts) - 1):
+                a += abs((pts[j] - pts[0]).cross(pts[j + 1] - pts[0])) / 2
+            uv_area += a
+            world += p.area * k
+    return math.sqrt(uv_area / world) if world > 0 else 0.0
+
+
 def flatten_fine_grain():
     """The hero materials' fine paper grain is a ~9 mm bump (materials._grain, Distance 0.002): below the ~7 mm
     lightmap texel it bakes into static speckle (the charcoal / orange "noise" of H3 v2). The bake keeps only the
@@ -105,13 +145,14 @@ def dark_world(sc):
 
 
 def main():
+    global RES, SAMPLES, FRAME_SAMPLES   # RES and the sample counts are settled once the atlas is packed
     t0 = time.time()
     level, room = L.load(LEVEL_JSON, ROOM_ID)
     out = OUT or os.path.join(ROOT, "Assets/_Project/Art/Compiled", level["levelId"], ROOM_ID)
     os.makedirs(out, exist_ok=True)
     bh = build_hero
     sc = bh.common.reset(False)
-    sc.cycles.samples = SAMPLES
+    sc.cycles.samples = SAMPLES or 128   # set again once the atlas size is known
     P = bh.materials.palette()
     bh.room_shell.build_floor(P)
     _, ringA = bh.room_shell.build_walls(P)
@@ -230,11 +271,13 @@ def main():
     bpy.ops.uv.smart_project(angle_limit=math.radians(30), island_margin=0.0, area_weight=1.0,
                              correct_aspect=True, scale_to_bounds=False)
     bpy.ops.object.mode_set(mode="OBJECT")
+    base_faces = {}
     for o in finals:   # per-object texel density: scale the tagged islands (pack_islands keeps relative sizes)
         me = o.data
         tex = [1.0] * len(me.polygons)
         if "Texel" in me.attributes:
             me.attributes["Texel"].data.foreach_get("value", tex)
+        base_faces[o.name] = [i for i, f in enumerate(tex) if abs(f - 1.0) <= 1e-6]
         uv = me.uv_layers.active.data
         for p, f in zip(me.polygons, tex):
             if f > 0 and abs(f - 1.0) > 1e-6:
@@ -242,11 +285,23 @@ def main():
                     uv[li].uv = uv[li].uv * f
         if "Texel" in me.attributes:
             me.attributes.remove(me.attributes["Texel"])
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, margin=0.006)
-    bpy.ops.object.mode_set(mode="OBJECT")
+    if RES:
+        pack(MARGIN_PX, RES)
+    else:   # trial pack at 1024, pick the size, repack with that size's padding
+        pack(MARGIN_PX, 1024)
+        k = base_density_factor(finals, base_faces)
+        RES = next((r for r in AUTO_SIZES if r * k >= DENSITY), AUTO_SIZES[-1])
+        if RES != 1024:
+            pack(MARGIN_PX, RES)
+    density = RES * base_density_factor(finals, base_faces)
+    explicit = SAMPLES > 0
+    if not explicit:
+        SAMPLES = int(min(4096, 128 * (2048 / RES) ** 2))
+    if FRAME_SAMPLES <= 0:
+        FRAME_SAMPLES = SAMPLES * 4 if explicit else SAMPLES
+    sc.cycles.samples = SAMPLES
+    print(f"ATLAS {RES} density {density:.1f} texels/m (target {DENSITY if not RES_ARG.isdigit() else 'fixed'}), "
+          f"samples {SAMPLES} / frames {FRAME_SAMPLES}")
     img = bpy.data.images.new("Light", RES, RES, alpha=False, float_buffer=True)
     for o in finals:
         for m in o.data.materials:
@@ -312,7 +367,8 @@ def main():
                              colors_type="SRGB", path_mode="STRIP", use_custom_props=False)
     tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in finals}
     manifest = dict(levelId=level["levelId"], roomId=ROOM_ID, hash=room_hash(LEVEL_JSON, ROOM_ID),
-                    styleVersion=STYLE_VERSION, scriptVersion=script_version(), lightmap=RES, samples=SAMPLES, frameSamples=FRAME_SAMPLES,
+                    styleVersion=STYLE_VERSION, scriptVersion=script_version(), lightmap=RES,
+                    texelsPerMetre=round(density, 1), samples=SAMPLES, frameSamples=FRAME_SAMPLES,
                     bakeSeconds=round(bake_s, 1), denoiseSeconds=round(denoise_s, 1), totalSeconds=round(time.time() - t0, 1),
                     triangles=sum(tris.values()), objects=sorted(tris),
                     size=dict(x=L.RX, z=L.RY), texel=dict(TEXEL),
