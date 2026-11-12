@@ -20,6 +20,7 @@ Collision is never here: LevelGameplayBuilder owns it. Membranes, box, tray, EXI
 """
 import hashlib
 import json
+import math
 import os
 import sys
 import time
@@ -47,6 +48,7 @@ if __name__ == "__main__":
     SAMPLES = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 0
     OUT = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else None
     FRAME_SAMPLES = int(argv[argv.index("--frame-samples") + 1]) if "--frame-samples" in argv else 0
+    SUN_ARG = argv[argv.index("--sun") + 1] if "--sun" in argv else "realtime"
     # bake rays leaving a surface count as camera rays in Cycles: without this the world's camera-only sky boost
     # (materials.sky camera_strength) would light the bake ~2x brighter and flatten every fold
     sys.argv = [sys.argv[0], "--", "compile", "/tmp/_unused.png", "--skycam", "0.45"]
@@ -254,6 +256,114 @@ def fill_invalid_texels(img, covered, res, iterations=16):
                 filled=round(filled_frac, 2), left=round(left_frac, 2))
 
 
+def subtract_sun_direct(sc, finals, res, img, samples, sun_ob):
+    """Bake and subtract the sun's direct lighting pass from the diffuse lightmap.
+
+    At ~10 texels per metre, sharp sun shadows bake into blocky smears.
+    By subtracting sun direct light, the game can draw sharp real-time sun shadows
+    while the lightmap retains sky light, fill lights, and all bounce light.
+    """
+    import numpy as np
+
+    # Every light except the sun disabled (and restored afterwards)
+    saved_lights = []
+    for ob in bpy.data.objects:
+        if ob.type == "LIGHT" and ob != sun_ob:
+            saved_lights.append((ob, ob.hide_render, ob.data.energy))
+            ob.hide_render = True
+            ob.data.energy = 0.0
+    saved_sun_hide = sun_ob.hide_render
+    sun_ob.hide_render = False
+
+    # World strength 0 (and restored afterwards)
+    saved_world_links = []
+    saved_world_strength = 0.0
+    bg = sc.world.node_tree.nodes.get("Background") if (sc.world and getattr(sc.world, "node_tree", None)) else None
+    if bg:
+        saved_world_strength = bg.inputs["Strength"].default_value
+        for link in list(sc.world.node_tree.links):
+            if link.to_socket == bg.inputs["Strength"]:
+                saved_world_links.append((link.from_socket, link.to_socket))
+                sc.world.node_tree.links.remove(link)
+        bg.inputs["Strength"].default_value = 0.0
+
+    # Second pass bake settings
+    bake = sc.render.bake
+    prev_direct = bake.use_pass_direct
+    prev_indirect = bake.use_pass_indirect
+    prev_color = bake.use_pass_color
+    prev_margin = bake.margin
+    prev_samples = sc.cycles.samples
+
+    bake.use_pass_direct = True
+    bake.use_pass_indirect = False
+    bake.use_pass_color = False
+    bake.margin = 16
+    sc.cycles.samples = max(64, samples // 8)
+
+    # Float image for sun direct only
+    sun_img = bpy.data.images.new("SunDirect", res, res, alpha=False, float_buffer=True)
+
+    unique_mats = {m for o in finals for m in o.data.materials if m and m.node_tree}
+    sun_nodes = []
+    for m in unique_mats:
+        prev_act = m.node_tree.nodes.active
+        n = m.node_tree.nodes.new("ShaderNodeTexImage")
+        n.image = sun_img
+        m.node_tree.nodes.active = n
+        sun_nodes.append((m, n, prev_act))
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in finals:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = finals[0]
+
+    bpy.ops.object.bake(type="DIFFUSE")
+
+    # Light = max(full - sunDirect, 0) per channel
+    full = np.empty(res * res * 4, dtype=np.float32)
+    sun_dir = np.empty(res * res * 4, dtype=np.float32)
+    img.pixels.foreach_get(full)
+    sun_img.pixels.foreach_get(sun_dir)
+
+    full_arr = full.reshape(res, res, 4)
+    sun_arr = sun_dir.reshape(res, res, 4)
+
+    orig_rgb = full_arr[:, :, :3].copy()
+    full_arr[:, :, :3] = np.maximum(orig_rgb - sun_arr[:, :, :3], 0.0)
+    removed = orig_rgb - full_arr[:, :, :3]
+    subtracted_mean = float(removed.mean())
+
+    img.pixels.foreach_set(full_arr.ravel())
+    img.update()
+
+    # Restore materials and clean up sun_img
+    for m, n, prev_act in sun_nodes:
+        m.node_tree.nodes.remove(n)
+        if prev_act:
+            m.node_tree.nodes.active = prev_act
+    bpy.data.images.remove(sun_img)
+
+    # Restore bake settings, world, and lights
+    bake.use_pass_direct = prev_direct
+    bake.use_pass_indirect = prev_indirect
+    bake.use_pass_color = prev_color
+    bake.margin = prev_margin
+    sc.cycles.samples = prev_samples
+
+    if bg:
+        bg.inputs["Strength"].default_value = saved_world_strength
+        for from_sock, to_sock in saved_world_links:
+            sc.world.node_tree.links.new(from_sock, to_sock)
+
+    for ob, hr, en in saved_lights:
+        ob.hide_render = hr
+        ob.data.energy = en
+    sun_ob.hide_render = saved_sun_hide
+
+    return subtracted_mean
+
+
 def main():
     global RES, SAMPLES, FRAME_SAMPLES   # RES and the sample counts are settled once the atlas is packed
     t0 = time.time()
@@ -287,6 +397,18 @@ def main():
         shift = Vector((-rp["x"], -rp["z"], -rp["y"]))
         for o in set(bpy.data.objects) - before:
             o.location += shift
+    sun_ob = bpy.data.objects.get("Sun")
+    sun_mode = "baked" if (SUN_ARG == "baked" or L.ROTATABLE or not sun_ob) else "realtime"
+    if sun_ob and sun_ob.type == "LIGHT":
+        bpy.context.view_layer.update()
+        sun_light = sun_ob.data
+        irr = [float(sun_light.energy * c / math.pi) for c in sun_light.color[:3]]
+        mat = sun_ob.matrix_world.to_3x3()
+        tr = (mat @ Vector((0, 0, -1))).normalized()
+        travel = [float(tr.x), float(tr.y), float(tr.z)]
+    else:
+        irr = [0.0, 0.0, 0.0]
+        travel = [0.0, 0.0, 0.0]
     occluders = {o for o in bpy.data.objects if o.type == "MESH" and o.data.name.startswith(("VNear", "VFar"))}
 
     meshes = [o for o in bpy.data.objects if o.type == "MESH" and o not in occluders]
@@ -371,7 +493,6 @@ def main():
         me.uv_layers.new(name="Lightmap")
         finals.append(ob)
     # one atlas for all objects
-    import math
     bpy.ops.object.select_all(action="DESELECT")
     for o in finals:
         o.select_set(True)
@@ -456,6 +577,13 @@ def main():
         img.pixels.foreach_set(a.ravel())
         img.update()
         sc.cycles.samples = SAMPLES
+    if sun_mode == "realtime" and sun_ob:
+        subtracted_mean = subtract_sun_direct(sc, finals, RES, img, SAMPLES, sun_ob)
+        print(f"SUN realtime irradiance {irr[0]:.4f} {irr[1]:.4f} {irr[2]:.4f} subtracted mean {subtracted_mean:.4f}")
+    elif L.ROTATABLE or not sun_ob:
+        print("SUN baked (no sun)")
+    else:
+        print("SUN baked")
     # invalid texel fill: coverage pass + 8-neighbourhood iterative fill
     covered = bake_coverage(sc, finals, RES)
     fill = fill_invalid_texels(img, covered, RES)
@@ -482,6 +610,7 @@ def main():
     manifest = dict(levelId=level["levelId"], roomId=ROOM_ID, hash=room_hash(LEVEL_JSON, ROOM_ID),
                     styleVersion=STYLE_VERSION, scriptVersion=script_version(), lightmap=RES,
                     texelsPerMetre=round(density, 1), samples=SAMPLES, frameSamples=FRAME_SAMPLES,
+                    sun=dict(mode=sun_mode, irradiance=[round(c, 4) for c in irr], travel=[round(c, 4) for c in travel]),
                     fill=fill,
                     bakeSeconds=round(bake_s, 1), denoiseSeconds=round(denoise_s, 1), totalSeconds=round(time.time() - t0, 1),
                     triangles=sum(tris.values()), objects=sorted(tris),
