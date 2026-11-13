@@ -1,0 +1,37 @@
+{
+ "levelId": "Level_C3_B2_ShadowPlay",
+ "roomId": "Room_X",
+ "hash": "0ae7acfac4ad00515cc968a9d38f62524a3dc5c7c1cc2d43d8f49df2de42a1a1",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "lightmap": 1024,
+ "texelsPerMetre": 54.0,
+ "triangles": 7238,
+ "rotatable": false,
+ "skylight": null,
+ "beams": 4,
+ "lamp": [
+  -2.25,
+  -2.5
+ ],
+ "props": [
+  "lamp",
+  "poster",
+  "clock"
+ ],
+ "furniture": [
+  "Plant_X",
+  "Crates_X",
+  "Bench_X"
+ ],
+ "openings": [
+  "Socket_X_01"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 4,
+  "z": 8.0
+ },
+ "bakeSeconds": 5.1,
+ "totalSeconds": 5.8
+}

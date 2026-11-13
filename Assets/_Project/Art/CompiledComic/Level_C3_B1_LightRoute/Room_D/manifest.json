@@ -1,0 +1,39 @@
+{
+ "levelId": "Level_C3_B1_LightRoute",
+ "roomId": "Room_D",
+ "hash": "16a4f4c63018d10863ce9631761310d4c0b173a04c0ffa09699b697be56ed091",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "lightmap": 1024,
+ "texelsPerMetre": 53.3,
+ "triangles": 7320,
+ "rotatable": false,
+ "skylight": null,
+ "beams": 4,
+ "lamp": [
+  1.75,
+  2.25
+ ],
+ "props": [
+  "lamp",
+  "poster",
+  "clock"
+ ],
+ "furniture": [
+  "Plant_D",
+  "Crates_D",
+  "Bench_D"
+ ],
+ "openings": [
+  "Socket_D_01",
+  "Socket_D_02",
+  "Socket_D_03"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 4,
+  "z": 8.0
+ },
+ "bakeSeconds": 5.2,
+ "totalSeconds": 5.9
+}

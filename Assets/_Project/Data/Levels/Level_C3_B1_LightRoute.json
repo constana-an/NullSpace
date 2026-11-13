@@ -77,6 +77,51 @@
           "powers": [
             "Socket_D_03"
           ]
+        },
+        {
+          "id": "Plant_D",
+          "type": "Block",
+          "look": "plant",
+          "center": {
+            "x": -3.45,
+            "y": 0.75,
+            "z": 3.45
+          },
+          "size": {
+            "x": 0.9,
+            "y": 1.5,
+            "z": 0.9
+          }
+        },
+        {
+          "id": "Crates_D",
+          "type": "Block",
+          "look": "crates",
+          "center": {
+            "x": 3.45,
+            "y": 0.8,
+            "z": 3.45
+          },
+          "size": {
+            "x": 0.95,
+            "y": 1.6,
+            "z": 0.95
+          }
+        },
+        {
+          "id": "Bench_D",
+          "type": "Block",
+          "look": "bench",
+          "center": {
+            "x": 0.0,
+            "y": 0.2,
+            "z": 3.7
+          },
+          "size": {
+            "x": 2.4,
+            "y": 0.4,
+            "z": 0.5
+          }
         }
       ]
     },
@@ -166,6 +211,53 @@
           "socketId": "Socket_X_01",
           "wall": "West",
           "kind": "Fixed"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Plant_X",
+          "type": "Block",
+          "look": "plant",
+          "center": {
+            "x": 3.45,
+            "y": 0.75,
+            "z": 3.45
+          },
+          "size": {
+            "x": 0.9,
+            "y": 1.5,
+            "z": 0.9
+          }
+        },
+        {
+          "id": "Crates_X",
+          "type": "Block",
+          "look": "crates",
+          "center": {
+            "x": 3.45,
+            "y": 0.8,
+            "z": -3.45
+          },
+          "size": {
+            "x": 0.95,
+            "y": 1.6,
+            "z": 0.95
+          }
+        },
+        {
+          "id": "Bench_X",
+          "type": "Block",
+          "look": "bench",
+          "center": {
+            "x": 0.0,
+            "y": 0.2,
+            "z": -3.7
+          },
+          "size": {
+            "x": 2.4,
+            "y": 0.4,
+            "z": 0.5
+          }
         }
       ]
     }
