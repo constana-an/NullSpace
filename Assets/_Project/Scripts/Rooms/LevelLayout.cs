@@ -979,6 +979,14 @@ namespace NullSpace.Rooms
         /// <summary>Block: full extents in metres.</summary>
         public Vector3 size;
         /// <summary>
+        /// Block only, optional: what a compiled art style draws inside the block's box (<see cref="Looks"/>: bench,
+        /// crates, plant, shelf). Visual only: gameplay always keeps the plain box collider. Missing / empty = a plain block.
+        /// </summary>
+        public string look;
+        /// <summary>The allowed <see cref="look"/> values.</summary>
+        public static readonly string[] Looks = { "bench", "crates", "plant", "shelf" };
+        public bool HasLook => !string.IsNullOrEmpty(look);
+        /// <summary>
         /// Tray only: the surface the tray is mounted on, "North" | "South" | "East" | "West" | "Ceiling" | "Floor".
         /// Walls: <see cref="center"/>.x is the offset along the wall (North/South: +X, East/West: +Z), center.y the
         /// inner frame's centre height above the floor (center.z ignored). Ceiling / Floor (S10B): center.x and
@@ -1030,6 +1038,17 @@ namespace NullSpace.Rooms
                 throw new FormatException($"A fixture in room '{room.roomId}' is missing 'id'.");
             if (!IsBlock && !IsTray && !IsSensor)
                 throw new FormatException($"Fixture '{id}' has unknown type '{type}' (Block | Tray | Sensor).");
+            if (HasLook)
+            {
+                if (!IsBlock)
+                    throw new FormatException($"Fixture '{id}' in room '{room.roomId}' has a 'look' but only Block fixtures can have one.");
+                if (Array.IndexOf(Looks, look) < 0)
+                    throw new FormatException(
+                        $"Fixture '{id}' in room '{room.roomId}' has unknown look '{look}' ({string.Join(" | ", Looks)}).");
+                if (room.IsRotatable)
+                    throw new FormatException(
+                        $"Fixture '{id}' in room '{room.roomId}' has a look, but furniture is not allowed in a rotatable room (it turns).");
+            }
             if (IsSensor)
             {
                 ValidateSensor(room);

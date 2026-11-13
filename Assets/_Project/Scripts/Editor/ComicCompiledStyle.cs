@@ -18,8 +18,10 @@ namespace NullSpace.EditorTools
     /// manifest hash = level JSON + room + style + compiler scripts) shows the compiled shell (walls, dado, checker
     /// floor with tile joints, beams, skylight well, window frames with mullions, props, baked room-space light) instead
     /// of Comic_v1's real-time shell. A room without a fresh asset keeps Comic_v1.
-    /// Gameplay renderers stay real-time with Comic_v1's look (fold panels and frames, membranes, door frames, sensors,
-    /// beams, boxes, EXIT pad, nameplates, safety bands); this style only hides the shell pieces it replaces.
+    /// Gameplay renderers stay real-time with Comic_v1's look (membranes, sensors, beams, boxes, EXIT pad, nameplates);
+    /// doors, hatches, fold panels and safety bands get the Comic_v3 treatment of <see cref="ComicDoorDecor"/> (wooden
+    /// leaves, casings, paper fold sheets, a band that only shows when it flashes). Level-JSON Block fixtures with a
+    /// "look" are drawn as furniture by the compiled shell (their plain box renderer is hidden; the collider stays).
     /// Not in LevelStyles.json: selected with <c>NULLSPACE_STYLE_OVERRIDE=&lt;levelId&gt;=Comic_v2</c>.
     /// Presentation only: never a collider (LevelPresentationBuilder checks).
     /// </summary>
@@ -67,6 +69,7 @@ namespace NullSpace.EditorTools
         public void Decorate(LevelBuildContext ctx)
         {
             m_Inner.Decorate(ctx);
+            int doors = ComicDoorDecor.Apply(ctx, m_Inner.Mat);
             var compiled = new List<string>();
             foreach (RoomLayout room in ctx.Level.rooms)
             {
@@ -80,7 +83,7 @@ namespace NullSpace.EditorTools
             }
             bool exterior = ApplyExterior(ctx.Level.levelId);
             if (compiled.Count > 0) RestyleLettering(ctx);
-            Debug.Log($"[ComicCompiledStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior}");
+            Debug.Log($"[ComicCompiledStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior}, {doors} wooden doors");
         }
 
         /// <summary>The compiled desert (Exterior.fbx, level space) under a root at the world origin; no colliders.</summary>
@@ -241,18 +244,13 @@ namespace NullSpace.EditorTools
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (Replaced(r)) { r.enabled = false; hidden++; }
 
-            if (room.IsRotatable)
+            // furniture: the compiled room draws a model inside each listed Block's box; the Block's plain box renderer
+            // goes (its collider, under Collision, is gameplay and stays)
+            int furniture = 0;
+            foreach (string id in asset.Furniture ?? Array.Empty<string>())
             {
-                // the safety band stays real-time (it flashes red on a rejected turn) but as hatching over the face colours
-                Material band = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "BandHatch", BandShader);
-                band.SetColor("_BaseColor", ComicLevelStyle.Navy);
-                band.SetFloat("_Alpha", 0.16f);
-                band.SetFloat("_Spacing", 0.5f);
-                band.SetFloat("_Width", 0.2f);
-                Transform bands = geometry.Find(GreyboxRoomBuilder.SafetyBandName);
-                if (bands != null)
-                    foreach (Renderer r in bands.GetComponentsInChildren<Renderer>(true))
-                        if (r.name.StartsWith("Band_", StringComparison.Ordinal)) r.sharedMaterial = band;
+                Transform block = geometry.Find($"Fixture_{id}");
+                if (block != null && block.TryGetComponent(out Renderer br)) { br.enabled = false; furniture++; }
             }
 
             var go = new GameObject(ShellName);
@@ -263,7 +261,7 @@ namespace NullSpace.EditorTools
             renderer.sharedMaterial = asset.CreateMaterial();
             renderer.shadowCastingMode = ShadowCastingMode.Off;   // closed rooms: the world key light must still reach real-time objects
             renderer.receiveShadows = true;
-            Debug.Log($"[ComicCompiledStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris), axis fix {best.rotation.eulerAngles} x{best.lossyScale.x}, worst opening error {bestErr:F3} m, {hidden} Comic_v1 renderers hidden");
+            Debug.Log($"[ComicCompiledStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris), axis fix {best.rotation.eulerAngles} x{best.lossyScale.x}, worst opening error {bestErr:F3} m, {hidden} Comic_v1 renderers hidden, {furniture} furniture blocks drawn by the shell");
             return true;
         }
 
@@ -301,6 +299,8 @@ namespace NullSpace.EditorTools
         public GameObject Model;
         public Texture2D LightMask;
         public string Hash;
+        /// <summary>Block fixture ids the compiled shell draws as furniture (manifest "furniture").</summary>
+        public string[] Furniture;
 
         public static string FolderOf(string levelId, string roomId) => $"{ComicCompiledStyle.CompiledFolder}/{levelId}/{roomId}";
 
@@ -322,7 +322,7 @@ namespace NullSpace.EditorTools
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/Room.fbx");
             var light = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/Light.png");
             if (model == null || light == null) { why = "manifest without Room.fbx / Light.png"; return false; }
-            room = new ComicCompiledRoom { Folder = folder, Model = model, LightMask = light, Hash = manifest.hash };
+            room = new ComicCompiledRoom { Folder = folder, Model = model, LightMask = light, Hash = manifest.hash, Furniture = manifest.furniture };
             return true;
         }
 
@@ -373,6 +373,7 @@ namespace NullSpace.EditorTools
         public sealed class ManifestData
         {
             public string hash;
+            public string[] furniture;
         }
     }
 

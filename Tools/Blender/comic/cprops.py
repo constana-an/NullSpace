@@ -9,7 +9,8 @@ Placement rule (presentation layer, no colliders, walkable space unchanged):
   * every door (its nameplate, gate sign, power lamp), window, aperture and fold / cut panel keeps a clear margin;
     walls next to raised doors or ledges keep their whole height clear;
   * rotating rooms (any face may become the floor): only flat things (<= 2 cm) on every face, nothing hanging.
-Floor furniture (bench, crates, plant pot of the concept) would need colliders: not here (see the compiler report).
+Floor furniture (bench, crates, potted plant, shelf of the concept) is drawn only for level-JSON Block fixtures with a
+"look" (place_furniture): the Block is the gameplay collider, the model is fitted inside its box (checked).
 """
 import math
 import random
@@ -71,10 +72,10 @@ def place(ctx, bufs):
 
     order = sorted(spaces, key=lambda k: -spaces[k].wall.length)
     if ctx["rotatable"]:
-        # flat only: a poster on two faces, a clock face painted flat on a third
+        # flat only: ONE poster (a landmark: which wall is which after a turn), a clock face painted flat on another
         posters = []
         for k in order:
-            if len(posters) == 2:
+            if len(posters) == 1:
                 break
             u = spaces[k].best(1.3, 1.1, 2.3)
             if u is not None:
@@ -266,3 +267,136 @@ def _wall_rot(sp):
     U = sp.wall.U.normalized()
     OUT = sp.wall.OUT.normalized()
     return Matrix((U, OUT, V((0, 0, 1)))).transposed()
+
+
+# ------------------------------------------------------------------------------------------------ floor furniture
+
+def block_box(f):
+    """Room-local (Blender x, y, z) min / max of a Block fixture (JSON: x, y = up, z = north)."""
+    c, sz = f["center"], f["size"]
+    lo = V((c["x"] - sz["x"] / 2, c["z"] - sz["z"] / 2, c["y"] - sz["y"] / 2))
+    hi = V((c["x"] + sz["x"] / 2, c["z"] + sz["z"] / 2, c["y"] + sz["y"] / 2))
+    return lo, hi
+
+
+LOOKS = ("bench", "crates", "plant", "shelf")   # = FixtureLayout.Looks
+
+
+def place_furniture(fixtures, buf, rotatable, where):
+    """Draws every Block with a look; returns their ids. Same rules as FixtureLayout.Validate (raises, naming the
+    level / room / fixture): looks only on Blocks, known looks only, none in a rotatable room."""
+    out = []
+    for f in fixtures:
+        look = f.get("look")
+        if not look:
+            continue
+        if f.get("type", "Block") != "Block":
+            raise ValueError(f"{where}: fixture {f.get('id')} has a look but is not a Block")
+        if look not in LOOKS:
+            raise ValueError(f"{where}: fixture {f.get('id')} has unknown look '{look}' ({' | '.join(LOOKS)})")
+        if rotatable:
+            raise ValueError(f"{where}: fixture {f.get('id')}: no furniture in a rotatable room")
+        lo, hi = block_box(f)
+        {"bench": bench, "crates": crates, "plant": potted_plant, "shelf": standing_shelf}[look](buf, lo, hi)
+        out.append(f["id"])
+    return out
+
+
+def _axes(lo, hi):
+    """(long axis vector, short axis vector, long length, short length) of a footprint."""
+    sx, sy = hi.x - lo.x, hi.y - lo.y
+    if sx >= sy:
+        return V((1, 0, 0)), V((0, 1, 0)), sx, sy
+    return V((0, 1, 0)), V((1, 0, 0)), sy, sx
+
+
+def _abs(v):
+    return V((abs(v.x), abs(v.y), abs(v.z)))
+
+
+def bench(buf, lo, hi):
+    """Concept G_1 bench: a thick wooden plank on two chunky navy legs, a navy stretcher between them."""
+    c = (lo + hi) / 2
+    a, b, la, lb = _axes(lo, hi)
+    h = hi.z - lo.z
+    plank = min(0.08, h * 0.25)
+    G.box(buf, V((c.x, c.y, hi.z - plank / 2)), _abs(a) * la + _abs(b) * lb + V((0, 0, plank)), "shelf")
+    leg_h = h - plank
+    for s in (-1, 1):
+        p = c + a * (s * (la / 2 - min(0.3, la * 0.14)))
+        G.box(buf, V((p.x, p.y, lo.z + leg_h / 2)), _abs(a) * 0.14 + _abs(b) * (lb - 0.08) + V((0, 0, leg_h)), "frame",
+              skip=("+z",))
+    G.box(buf, V((c.x, c.y, lo.z + leg_h * 0.45)), _abs(a) * (la - 2 * min(0.3, la * 0.14)) + _abs(b) * 0.05 + V((0, 0, 0.06)),
+          "frame")
+
+
+def _crate(buf, center_bottom, size, height, keys=("crate", "crate_band")):
+    cx, cy, z0 = center_bottom
+    c = V((cx, cy, z0 + height / 2))
+    G.box(buf, c, V((size.x, size.y, height)), keys[0])
+    e = 0.008   # bands 8 mm proud (inside the 1 cm furniture tolerance)
+    G.box(buf, V((cx, cy, z0 + height * 0.62)), V((size.x + 2 * e, size.y + 2 * e, 0.07)), keys[1], skip=("+z", "-z"))
+    G.box(buf, V((cx, cy, z0 + height * 0.22)), V((size.x + 2 * e, size.y + 2 * e, 0.05)), keys[1], skip=("+z", "-z"))
+    # a lid rim (top) with a slightly inset top board
+    G.box(buf, V((cx, cy, z0 + height + 0.004)), V((size.x - 0.12, size.y - 0.12, 0.008)), keys[1], skip=("-z",))
+
+
+def crates(buf, lo, hi):
+    """Concept G_1 crate stack: two crates of the box's full footprint, the upper one a little narrower and shifted
+    (both inside the Block), wrapped with dark bands."""
+    c = (lo + hi) / 2
+    h = hi.z - lo.z
+    foot = V((hi.x - lo.x, hi.y - lo.y, 0))
+    h0 = round(h * 0.5, 4)
+    _crate(buf, (c.x, c.y, lo.z), foot - V((0.012, 0.012, 0)), h0)
+    top = V((foot.x * 0.86, foot.y * 0.86, 0))
+    dx, dy = (foot.x - top.x) / 2 - 0.006, -((foot.y - top.y) / 2 - 0.006)
+    _crate(buf, (c.x + dx, c.y + dy, lo.z + h0), top, h - h0)
+
+
+def potted_plant(buf, lo, hi):
+    """Concept G_1 / G_2 plant: a teal pot with a navy rim and a big round bush of overlapping flat-toned blobs, every
+    vertex inside the box."""
+    c = (lo + hi) / 2
+    r = min(hi.x - lo.x, hi.y - lo.y) / 2
+    h = hi.z - lo.z
+    pot_h, pot_r = min(0.5, h * 0.3), r * 0.64
+    G.cylinder(buf, V((c.x, c.y, lo.z)), (0, 0, 1), pot_r, pot_h, "pot_teal", segments=20, caps=(False, True),
+               smooth=True, cap_key="crate_band")
+    G.cylinder(buf, V((c.x, c.y, lo.z + pot_h - 0.07)), (0, 0, 1), pot_r + 0.008, 0.07, "frame", segments=20,
+               caps=(False, False), smooth=True)
+    # one lumpy bush on the pot (concept: a cluster wider than the pot, sitting on its rim): a ring of three blobs
+    # low, two higher, one crown touching the box top; every blob stays inside the footprint
+    top, sq = hi.z, 0.9
+    rr = r * 0.97
+    bush_h = top - (lo.z + pot_h)
+    rb = min(rr * 0.66, bush_h * 0.3)
+    blobs = [(0.0, 0.0, top - rb * 1.05 * sq, rb * 1.05, "leaves")]
+    for k in range(3):
+        a = math.radians(30 + 120 * k)
+        blobs.append((math.cos(a), math.sin(a), lo.z + pot_h + rb * 0.8, rb, "leaves_b" if k != 1 else "leaves"))
+    for k in range(2):
+        a = math.radians(100 + 180 * k)
+        blobs.append((math.cos(a) * 0.8, math.sin(a) * 0.8, lo.z + pot_h + bush_h * 0.55, rb, "leaves"))
+    for (ux, uy, z, rad, key) in blobs:
+        dd = max(0.0, rr - rad)
+        G.blob(buf, V((c.x + ux * dd, c.y + uy * dd, z)), rad, key, squash=sq)
+
+
+def standing_shelf(buf, lo, hi):
+    """An open wooden shelf unit (two sides, top, three boards) holding small crates; navy plinth."""
+    c = (lo + hi) / 2
+    a, b, la, lb = _axes(lo, hi)
+    h = hi.z - lo.z
+    t = 0.05
+    for s in (-1, 1):
+        p = c + a * (s * (la / 2 - t / 2))
+        G.box(buf, V((p.x, p.y, lo.z + h / 2)), _abs(a) * t + _abs(b) * lb + V((0, 0, h)), "shelf")
+    G.box(buf, V((c.x, c.y, lo.z + 0.05)), _abs(a) * (la - 2 * t) + _abs(b) * (lb - 0.04) + V((0, 0, 0.1)), "frame")
+    levels = [0.1 + (h - 0.1 - t) * k / 3 for k in range(1, 4)]
+    for z in levels:
+        G.box(buf, V((c.x, c.y, lo.z + z + t / 2)), _abs(a) * (la - 2 * t) + _abs(b) * lb + V((0, 0, t)), "shelf")
+    for k, z in enumerate([0.1] + levels[:-1]):
+        s = min(lb * 0.8, 0.3)
+        p = c + a * ((-0.25 + 0.3 * k) * (la - 2 * t) * 0.5)
+        _crate(buf, (p.x, p.y, lo.z + z + (t if k else 0.0)), V((s, s, 0)), min(s, levels[0] - 0.12))

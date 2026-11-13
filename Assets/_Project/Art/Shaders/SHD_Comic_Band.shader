@@ -2,7 +2,8 @@
 // over the compiled face colours instead of an opaque cream sheet, so the six face colours stay readable in every pose.
 // _BaseColor is the hatch colour: RoomRotationController's rejection flash sets it to Signal Red through a property
 // block, so the band still flashes red. Hatching is in the paint slab's own plane (object space): it turns with the shell.
-// Transparent, no depth / normals: no ink lines of its own (the navy band lines already edge it).
+// Transparent, no depth / normals: no ink lines of its own. _BaseColor.a scales the opacity: Comic_v3 sets it to 0 on the
+// band fill, so the band only shows while the rejection flash (an opaque Signal Red) is on.
 Shader "NullSpace/SHD_Comic_Band"
 {
     Properties
@@ -71,7 +72,7 @@ Shader "NullSpace/SHD_Comic_Band"
                 float f = abs(frac(t) - 0.5) * 2.0;            // 0 at a stripe centre, 1 between
                 float w = max(fwidth(t) * 2.0, 1e-4);
                 half stripe = saturate((_Width - f) / w + 0.5);
-                return half4(_BaseColor.rgb, stripe * _Alpha);
+                return half4(_BaseColor.rgb, stripe * _Alpha * _BaseColor.a);
             }
             ENDHLSL
         }

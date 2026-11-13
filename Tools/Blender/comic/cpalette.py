@@ -1,8 +1,8 @@
 """Chapter 3 comic (ligne claire, concept G) palette for the comic room compiler.
 
 Colours are display (sRGB) hex values, from Tools/Blender/c3_style_G_ligneclaire.py where the concept has them
-(ArtBible/Chapter3_Comic_Direction.md). Faces the concept does not show (South wall, the extra faces of a rotating
-cube) get colours from the same warm / sky family, all different so a turned room stays readable.
+(ArtBible/Chapter3_Comic_Direction.md). Rotating cubes use the same face colours as the other rooms (N / S cream, E / W sky blue); a turned room is read
+from its structure (checker floor face, dado, painted beam stripes, one poster), not from extra hues.
 
 Every key has an outline id (1..31): the Unity comic edge pass draws an ink line wherever the id changes between two
 neighbouring pixels at the same depth (colour boundaries), so neighbouring regions must have different ids.
@@ -14,12 +14,14 @@ PAL = {
     "wall_s": "#F3E6C4",      # cream (Comic_v1 / the concept's warm walls; peach read as mauve in shade)
     "wall_e": "#AED8EA",      # sky blue (concept side walls)
     "wall_w": "#AED8EA",
-    # rotating cube: six different faces
+    # rotating cube (Comic_v3, user 2026-11-13: six face colours were too rich): the same concept palette as every
+    # other room of the chapter. Orientation comes from structure, not hues: the initial floor face is the checker,
+    # the dado runs only along the four initial walls, the initial ceiling carries flat painted beam stripes.
     "rot_n": "#F3E6C4",       # cream
-    "rot_s": "#F4C9A8",       # apricot
+    "rot_s": "#F3E6C4",       # cream
     "rot_e": "#AED8EA",       # sky blue
-    "rot_w": "#BFE0C2",       # mint
-    "rot_c": "#D8CCEA",       # lilac (ceiling of the cube)
+    "rot_w": "#AED8EA",       # sky blue
+    "rot_c": "#F6EED6",       # = ceiling
     "dado": "#3E9E9A",        # teal band
     "floor_a": "#E3A94B",     # ochre
     "floor_b": "#F1DCAA",     # pale ochre
@@ -48,6 +50,7 @@ PAL = {
     "leaves": "#6FAE4E",
     "leaves_b": "#5E9A42",
     "pot": "#D9733F",
+    "pot_teal": "#2F7F86",    # floor plant pot (concept G_1 / G_2)
     "clock_face": "#FBF5E4",
     "ink": "#1D1B20",
     "pipe": "#8FB3C9",
@@ -78,6 +81,7 @@ ID.update({
     "chalk": ID["clock_face"], "map_land": ID["poster_ground"], "map_sea": ID["poster_sky"], "rug": ID["dado"],
     "sand": ID["floor_a"], "mesa": ID["poster_mesa"], "mesa_b": ID["crate"], "mesa_cap": ID["poster_ground"],
     "mesa_far": ID["ceiling"],
+    "pot_teal": ID["pipe"],   # floor pots never touch the high pipe run
 })
 assert max(ID.values()) <= 31, "outline ids are 1..31"
 for k in PAL:

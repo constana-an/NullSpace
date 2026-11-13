@@ -40,9 +40,11 @@ namespace NullSpace.EditorTools
             public string TurnRoom;
             public Vector3 TurnAxis;
             public float TurnDegrees;
+            /// <summary>Comic doors (ComicDoorLeaves) posed open / closed for the shot, whatever the level's start state.</summary>
+            public string[] Opened, Closed;
         }
 
-        /// <summary>Comic_v2 evidence shots per level (Screenshots/c3_comic_v2).</summary>
+        /// <summary>Comic_v2 / v3 evidence shots per level (Screenshots/c3_comic_v3: wooden doors, quiet cube, furniture).</summary>
         public static ComicShot[] ShotsFor(string level, string style)
         {
             if (style != ComicCompiledStyle.StyleName) return Shots;
@@ -54,24 +56,27 @@ namespace NullSpace.EditorTools
                         TurnRoom = "Room_T", TurnAxis = Vector3.right, TurnDegrees = 90f },
                     new ComicShot { Name = "A1_T_after_turn_Z90", Eye = new Vector3(-2.6f, 1.65f, -3.0f), Yaw = 28f, Pitch = 14f,
                         TurnRoom = "Room_T", TurnAxis = Vector3.forward, TurnDegrees = 90f },
-                    new ComicShot { Name = "A1_E_overview", Eye = new Vector3(3.0f, 1.65f, -17.4f), Yaw = -30f, Pitch = 6f },
+                    new ComicShot { Name = "A1_T_wide_before", Eye = new Vector3(2.9f, 1.65f, -3.2f), Yaw = -38f, Pitch = 22f },
+                    new ComicShot { Name = "A1_T_wide_after_Z90", Eye = new Vector3(2.9f, 1.65f, -3.2f), Yaw = -38f, Pitch = 22f,
+                        TurnRoom = "Room_T", TurnAxis = Vector3.forward, TurnDegrees = -90f },
+                    new ComicShot { Name = "A1_E_overview_G1", Eye = new Vector3(-2.6f, 1.65f, -17.3f), Yaw = 22f, Pitch = 6f },
+                    new ComicShot { Name = "A1_E_door_open", Eye = new Vector3(-0.6f, 1.55f, -15.6f), Yaw = 8f, Pitch = 6f },
+                    new ComicShot { Name = "A1_E_door_closed", Eye = new Vector3(-0.6f, 1.55f, -15.6f), Yaw = 8f, Pitch = 6f,
+                        Closed = new[] { "Socket_E_01" } },
+                    new ComicShot { Name = "A1_X_door_closed_G2", Eye = new Vector3(0.4f, 1.55f, 15.6f), Yaw = 180f, Pitch = 6f },
+                    new ComicShot { Name = "A1_X_overview", Eye = new Vector3(-2.4f, 1.65f, 11.0f), Yaw = 32f, Pitch = 6f },
                 };
             return new[]
             {
-                // G_1 analogue: Room_P from its south-east corner, the north door wall ahead (window + fold door P-2),
-                // the west wall with its narrow window on the left, beams overhead.
-                new ComicShot { Name = "1_P_overview_G1", Eye = new Vector3(14.9f, 1.65f, -3.4f), Yaw = -28f, Pitch = 8f },
-                // G_2 analogue: Room_P's north wall face-on.
+                new ComicShot { Name = "1_H_overview_G1", Eye = new Vector3(-3.3f, 1.65f, -3.4f), Yaw = 58f, Pitch = 6f },
                 new ComicShot { Name = "2_P_door_wall_G2", Eye = new Vector3(12f, 1.55f, -2.2f), Yaw = 0f, Pitch = 8f },
-                new ComicShot { Name = "3_H_overview", Eye = new Vector3(2.9f, 1.65f, -3.4f), Yaw = -55f, Pitch = 7f },
-                new ComicShot { Name = "4_X_exit", Eye = new Vector3(15.3f, 1.65f, 8.7f), Yaw = -38f, Pitch = 9f },
+                new ComicShot { Name = "3_P_overview", Eye = new Vector3(9.0f, 1.65f, 3.0f), Yaw = 128f, Pitch = 8f },
+                new ComicShot { Name = "4_X_overview", Eye = new Vector3(9.0f, 1.65f, 15.0f), Yaw = 135f, Pitch = 9f },
                 new ComicShot { Name = "5_P_after_fold", Eye = new Vector3(12f, 1.55f, -2.2f), Yaw = 0f, Pitch = 8f,
                     Folded = new[] { "Socket_X_f1", "Socket_P_f2" } },
-                new ComicShot { Name = "6_X_after_fold", Eye = new Vector3(13.2f, 1.65f, 10.2f), Yaw = -15f, Pitch = 2f,
-                    Folded = new[] { "Socket_X_f1", "Socket_P_f2" } },
-                // Out of Room_P's north window (offset -2): the flat desert, mesas and sky.
-                new ComicShot { Name = "7_P_window_desert", Eye = new Vector3(11.6f, 1.75f, 2.9f), Yaw = -42f, Pitch = 3f },
-                new ComicShot { Name = "8_H_window_out", Eye = new Vector3(2.6f, 1.65f, -3.0f), Yaw = 30f, Pitch = 4f },
+                new ComicShot { Name = "6_H_bench_window", Eye = new Vector3(-0.4f, 1.65f, -2.2f), Yaw = 68f, Pitch = 10f },
+                new ComicShot { Name = "7_H_fold_panel", Eye = new Vector3(-0.8f, 1.6f, 0.6f), Yaw = -100f, Pitch = 4f },
+                new ComicShot { Name = "8_X_exit_furniture", Eye = new Vector3(11.0f, 1.65f, 8.9f), Yaw = 60f, Pitch = 10f },
             };
         }
 
@@ -151,6 +156,7 @@ namespace NullSpace.EditorTools
                 using (new FoldScope(shot.Folded))
                 using (new CrateScope(shot.Crate))
                 using (new TurnScope(shot.TurnRoom, shot.TurnAxis, shot.TurnDegrees))
+                using (new DoorScope(shot.Opened, shot.Closed))
                 {
                     var s = new ArtCapture.Shot { Name = shot.Name, Level = level, Eye = shot.Eye, Yaw = shot.Yaw, Pitch = shot.Pitch };
                     ArtCapture.Render(s, Path.Combine(folder, shot.Name + ".png"));
@@ -189,6 +195,32 @@ namespace NullSpace.EditorTools
                     r.enabled = enabled;
                     r.sharedMaterial = mat;
                 }
+            }
+        }
+
+        /// <summary>Poses comic door leaves for a shot ("Socket_X" = open, "Socket_X@0.4" = that far open).</summary>
+        sealed class DoorScope : IDisposable
+        {
+            readonly List<(NullSpace.Rendering.ComicDoorLeaves d, float k)> m_Kept = new List<(NullSpace.Rendering.ComicDoorLeaves, float)>();
+
+            public DoorScope(string[] opened, string[] closed)
+            {
+                var doors = UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.ComicDoorLeaves>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                void Pose(string spec, float k)
+                {
+                    string id = spec;
+                    int at = spec.IndexOf('@');
+                    if (at >= 0) { id = spec.Substring(0, at); k = float.Parse(spec.Substring(at + 1), System.Globalization.CultureInfo.InvariantCulture); }
+                    foreach (var d in doors)
+                        if (d.socketId == id) { m_Kept.Add((d, d.Openness)); d.SetOpen(k); }
+                }
+                foreach (string spec in opened ?? Array.Empty<string>()) Pose(spec, 1f);
+                foreach (string spec in closed ?? Array.Empty<string>()) Pose(spec, 0f);
+            }
+
+            public void Dispose()
+            {
+                foreach (var (d, k) in m_Kept) d.SetOpen(k);
             }
         }
 

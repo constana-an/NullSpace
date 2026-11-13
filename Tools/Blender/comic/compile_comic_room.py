@@ -158,10 +158,14 @@ def build_shell(R, B):
     checker = lambda u, v: "floor_a" if (int(u // tx) + int(v // ty)) % 2 == 0 else "floor_b"
     G.grid(shell, (-hx, -hy, 0), (1, 0, 0), (0, 1, 0), 2 * hx, 2 * hy, fh, checker, (0, 0, 1),
            ucuts=[i * tx for i in range(1, nx)], vcuts=[j * ty for j in range(1, ny)])
-    # ceiling
+    # ceiling (a rotating cube: flat painted beam stripes instead of beams, so its ceiling face stays recognisable
+    # after a turn without relief)
     ch = [(x0 + hx, x1 + hx, y0 + hy, y1 + hy) for (x0, x1, y0, y1) in R.ceil_holes]
     ck = R.face_key("C")
-    G.grid(shell, (-hx, -hy, H), (1, 0, 0), (0, 1, 0), 2 * hx, 2 * hy, ch, lambda u, v: ck, (0, 0, -1))
+    stripes = rot_beam_stripes(R) if R.rot else []
+    vcuts = [v for (a, b) in stripes for v in (a, b)]
+    G.grid(shell, (-hx, -hy, H), (1, 0, 0), (0, 1, 0), 2 * hx, 2 * hy, ch,
+           lambda u, v: "beam" if any(a < v < b for (a, b) in stripes) else ck, (0, 0, -1), vcuts=vcuts)
     # walls (inside): face colour above the dado, teal band below
     for key in L.ORDER:
         w = R.walls[key]
@@ -207,6 +211,17 @@ def build_shell(R, B):
     bh = [(x0 + hx + t, x1 + hx + t, y0 + hy + t, y1 + hy + t) for (x0, x1, y0, y1) in R.floor_holes]
     G.grid(flat, (-hx - t, -hy - t, -t), (1, 0, 0), (0, 1, 0), 2 * (hx + t), 2 * (hy + t), bh,
            lambda u, v: "ext_roof", (0, 0, -1), mode=P.WORLD)
+
+
+def rot_beam_stripes(R):
+    """Painted beam stripes (v ranges from the -y edge) on a rotating cube's initial ceiling: the beam spacing of the
+    fixed rooms, flat."""
+    n = max(2, round(2 * R.hy / 2.0))
+    out = []
+    for i in range(n):
+        y = (i + 0.5) * 2 * R.hy / n
+        out.append((y - BEAM_W / 2, y + BEAM_W / 2))
+    return out
 
 
 def _wl(w, along, depth, up):
@@ -396,6 +411,11 @@ def check_clearance(R, B, eps=1e-3):
     for v in B["beams"].verts:
         if v.z < 2.6 - eps:
             bad.append(("beams", "below 2.6 m", tuple(round(c, 3) for c in v)))
+    # furniture: drawn inside its Block's box (the gameplay collider), at most 1 cm outside it
+    boxes = [cprops.block_box(f) for f in R.fixtures if f.get("type") == "Block" and f.get("look")]
+    for v in B["furniture"].verts:
+        if not any(all(lo[i] - 0.01 - eps <= v[i] <= hi[i] + 0.01 + eps for i in range(3)) for (lo, hi) in boxes):
+            bad.append(("furniture", "outside its block box", tuple(round(c, 3) for c in v)))
     if bad:
         raise RuntimeError(f"compile_comic_room {R.id}: props break the clearance rule: {bad[:6]} (+{max(0, len(bad) - 6)})")
 
@@ -540,19 +560,21 @@ def main():
     R = Room(level, room)
     # props = hanging things (the only casters for the room key light: a lamp's shadow on the floor); wallprops =
     # wall-mounted things and window frames (cast for the lamp only: a key shadow under a shelf ran 1.6 m down the wall)
-    B = {k: G.Buf(k) for k in ("shell", "beams", "props", "wallprops", "flat")}
+    B = {k: G.Buf(k) for k in ("shell", "beams", "props", "wallprops", "furniture", "flat")}
     build_shell(R, B)
     beams = build_beams(R, B)
     ctx = prop_context(R, beams)
     placed = cprops.place(ctx, B)
+    furniture = cprops.place_furniture(R.fixtures, B["furniture"], R.rot, f"{level['levelId']}/{R.id}")
     lamp_pos = cprops.lamp_light_point(ctx["lamp"], R.H, ctx["lamp_drop"]) if ctx.get("lamp") else None
     check_clearance(R, B)
     objs = {k: b.build() for k, b in B.items() if not b.empty()}
-    baked = [objs[k] for k in ("shell", "beams", "props", "wallprops") if k in objs]
+    baked = [objs[k] for k in ("shell", "beams", "props", "wallprops", "furniture") if k in objs]
     res, got, area = unwrap(baked, density)
     print(f"ATLAS {res} density {got:.1f} texels/m area {area:.0f} m2")
     tb = time.time()
-    mask = bake_mask(baked, {objs["props"]} if "props" in objs else set(), res, lamp_pos)
+    # key-light casters: hanging props (a lamp's shadow on the floor) and floor furniture (its hard shadow)
+    mask = bake_mask(baked, {objs[k] for k in ("props", "furniture") if k in objs}, res, lamp_pos)
     bake_s = time.time() - tb
     import numpy as np
     write_png(os.path.join(out, "Light.png"), (np.clip(mask, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1])
@@ -592,6 +614,7 @@ def main():
                     texelsPerMetre=round(got, 1), triangles=tris, rotatable=R.rot,
                     skylight=list(R.skylight) if R.skylight else None, beams=len(beams),
                     lamp=list(ctx["lamp"]) if ctx.get("lamp") else None, props=[p[0] for p in placed],
+                    furniture=furniture,
                     openings=[o[0] for o in R.openings],
                     size=dict(x=L.RX, y=L.H_COLL, z=L.RY), bakeSeconds=round(bake_s, 1),
                     totalSeconds=round(time.time() - t0, 1))

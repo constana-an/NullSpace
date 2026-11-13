@@ -48,6 +48,7 @@ namespace NullSpace.EditorTools
         public static readonly Color SensorRing = Hex("#F2C53D"), SensorEye = Hex("#FFF3B8"), ShaftTint = Hex("#FFF09A");
         public static readonly Color Crate = Hex("#D99A4E"), Bench = Hex("#B8743C"), MembraneRim = Hex("#BFEDEB"), MembraneCore = Hex("#FFFFF4");
         public static readonly Color MembraneRing = Hex("#8FD6D6"), Patch = Hex("#FADC7C"), SkylightSky = Hex("#BFE6EE");
+        public static readonly Color DoorWood = Hex("#E2AE6A"), DoorPanel = Hex("#C98A42"), Paper = Hex("#FBF5E4"), PaperFold = Hex("#E7D7B4");
 
         readonly Dictionary<string, Material> m_Mats = new Dictionary<string, Material>();
         int m_NextId;
@@ -83,6 +84,13 @@ namespace NullSpace.EditorTools
             open.SetColor("_RingColor", MembraneRing);
             open.SetFloat("_TileSize", 0.32f); // rim width (m)
             Toon("MembraneOffline", Navy, unlit: true);
+            // Comic_v3 doors (ComicDoorDecor): wooden leaves (raised panels in the alt tone), fold sheets of paper (the
+            // folded half in the alt tone), casings in Navy / Signal Red with a wooden lining (alt) facing the opening.
+            float wood = NextId(), panel = NextId(), paper = NextId(), paperFold = NextId();
+            ToonIds("DoorWood", DoorWood, DoorPanel, wood, panel);
+            ToonIds("Paper", Paper, PaperFold, paper, paperFold);
+            ToonIds("CasingNavy", Navy, DoorPanel, m_Mats["FrameNavy"].GetFloat("_ComicId"), panel);
+            ToonIds("CasingRed", Red, DoorPanel, m_Mats["FrameRed"].GetFloat("_ComicId"), panel);
 
             Material glass = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Glass", ShaftShader);
             glass.SetColor("_Color", new Color(1f, 1f, 1f, 0.06f));
@@ -116,6 +124,21 @@ namespace NullSpace.EditorTools
             float id = NextId();
             mat.SetFloat("_ComicId", id);
             mat.SetFloat("_AltId", alt.HasValue && !sameAltId ? NextId() : id);
+            m_Mats[key] = mat;
+            return mat;
+        }
+
+        Material ToonIds(string key, Color color, Color alt, float id, float altId)
+        {
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + key, ToonShader);
+            mat.SetColor("_BaseColor", color);
+            mat.SetColor("_AltColor", alt);
+            mat.SetFloat("_Mode", 0f);
+            mat.SetFloat("_TileSize", TileSize);
+            mat.SetFloat("_Unlit", 0f);
+            mat.SetFloat("_ShadeThreshold", 0.1f);
+            mat.SetFloat("_ComicId", id);
+            mat.SetFloat("_AltId", altId);
             m_Mats[key] = mat;
             return mat;
         }

@@ -114,6 +114,53 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(1f, level.objects[0].size, Eps);
         }
 
+        // Comic_v2 furniture: a Block's optional "look" is visual only (the collider is still the plain box).
+        [Test]
+        public void Json_BlockLookParsesAndDefaultsToNone()
+        {
+            const string json = @"{
+              ""levelId"":""Looks"",
+              ""rooms"":[{""roomId"":""Room_H"",""size"":{""x"":8,""y"":4,""z"":8},""ceiling"":true,""fixtures"": [
+                  {""id"":""Bench_H"",""type"":""Block"",""look"":""bench"",""center"":{""x"":3,""y"":0.2},""size"":{""x"":0.5,""y"":0.4,""z"":2}},
+                  {""id"":""Plain_H"",""type"":""Block"",""center"":{""x"":-3,""y"":0.5},""size"":{""x"":1,""y"":1,""z"":1}}
+                ]}]
+            }";
+            LevelLayout level = LevelLayout.FromJson(json);
+            Assert.AreEqual("bench", level.rooms[0].fixtures[0].look);
+            Assert.IsTrue(level.rooms[0].fixtures[0].HasLook);
+            Assert.IsFalse(level.rooms[0].fixtures[1].HasLook);
+        }
+
+        [TestCase("sofa", false, "unknown look 'sofa'")]
+        [TestCase("Bench", false, "unknown look 'Bench'")]
+        [TestCase("bench", true, "not allowed in a rotatable room")]
+        public void Json_RejectsBadLook_NamingLevelRoomAndFixture(string look, bool rotatable, string expected)
+        {
+            string json = @"{
+              ""levelId"":""BadLook"",
+              ""rooms"":[{""roomId"":""Room_Q"",""size"":{""x"":8,""y"":8,""z"":8},""ceiling"":true,"
+                + (rotatable ? @"""rotation"":{""allowedAxes"":[""X""]}," : "") + @"""fixtures"": [
+                  {""id"":""Thing_Q"",""type"":""Block"",""look"":""" + look + @""",""center"":{""x"":3,""y"":0.2},""size"":{""x"":0.5,""y"":0.4,""z"":2}}
+                ]}]
+            }";
+            var e = Assert.Throws<FormatException>(() => LevelLayout.FromJson(json));
+            StringAssert.Contains("Level 'BadLook'", e.Message);
+            StringAssert.Contains("Room_Q", e.Message);
+            StringAssert.Contains("Thing_Q", e.Message);
+            StringAssert.Contains(expected, e.Message);
+        }
+
+        [Test]
+        public void Room_RejectsLookOnATray()
+        {
+            RoomLayout room = EmptyRoom(rotatable: false);
+            FixtureLayout tray = Tray();
+            tray.look = "crates";
+            room.fixtures.Add(tray);
+            var e = Assert.Throws<FormatException>(() => room.Validate());
+            StringAssert.Contains("only Block fixtures", e.Message);
+        }
+
         // S7B RoomLayout.Validate: the entire fixture, including Tray rims and depth, stays indoors.
         [TestCase(-4f, 0.5f, 0f)]
         [TestCase(4f, 0.5f, 0f)]

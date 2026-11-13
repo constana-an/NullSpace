@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C3_T1_FirstCrease",
  "roomId": "Room_X",
- "hash": "e7e0632e125afdcebceb38b4f41e65ba6e4b74abeb40a847430e38e6c3646239",
+ "hash": "445abcd663233a00896df564dc997344e98113e53a99a0cc54e137d2ed6efac6",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "68bd149a2a448b510d4068f3352bb389337b85a471480c8e21f1008b4b9d9797",
+ "scriptVersion": "d72227b9ea84846a491e659ab310e510eeba097df272a147a26b6f5671e63803",
  "lightmap": 1024,
- "texelsPerMetre": 54.4,
- "triangles": 1670,
+ "texelsPerMetre": 49.3,
+ "triangles": 2368,
  "rotatable": false,
  "skylight": [
   -0.979999985128184,
@@ -24,6 +24,11 @@
   "clock",
   "plant"
  ],
+ "furniture": [
+  "Crates_X",
+  "Plant_X",
+  "Bench_X"
+ ],
  "openings": [
   "Socket_X_f1"
  ],
@@ -32,6 +37,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 4.9,
- "totalSeconds": 5.6
+ "bakeSeconds": 5.3,
+ "totalSeconds": 6.5
 }
