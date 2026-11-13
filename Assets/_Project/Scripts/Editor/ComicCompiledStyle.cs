@@ -22,7 +22,7 @@ namespace NullSpace.EditorTools
     /// doors, hatches, fold panels and safety bands get the Comic_v3 treatment of <see cref="ComicDoorDecor"/> (wooden
     /// leaves, casings, paper fold sheets, a band that only shows when it flashes). Level-JSON Block fixtures with a
     /// "look" are drawn as furniture by the compiled shell (their plain box renderer is hidden; the collider stays).
-    /// Not in LevelStyles.json: selected with <c>NULLSPACE_STYLE_OVERRIDE=&lt;levelId&gt;=Comic_v2</c>.
+    /// Chapter 3's style in Resources/Chapters.json (2026-11-13); NULLSPACE_STYLE_OVERRIDE can still force it per level.
     /// Presentation only: never a collider (LevelPresentationBuilder checks).
     /// </summary>
     public sealed class ComicCompiledStyle : ILevelStyle

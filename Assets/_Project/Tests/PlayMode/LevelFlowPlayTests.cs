@@ -30,21 +30,22 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotNull(MainMenu);
         }
 
-        [UnityTest, Timeout(900000)] // nine levels ≈ 155 s game time; the default 180 s realtime cap failed under CPU load
+        [UnityTest, Timeout(2400000)] // 29 runs since ch3 (ch1 8 + ch2 11 + ch3 9 + Prototype_01); the default 180 s cap failed under CPU load
         public IEnumerator Autoplay_FromNewGame_AllPublishedLevelsThenPrototype_PassesWithoutChapterUiStalling()
         {
             Chapters.OverrideForTests(null);
             yield return LoadMenu();
             var plan = LevelSequence.Levels.Concat(new[] { "Prototype_01" }).ToArray();
             AutoplaySession session = AutoplaySession.Begin(plan, startFromMenu: true, freshProgress: true);
-            yield return WaitUntil(() => session.Passed.HasValue, 900f);
+            yield return WaitUntil(() => session.Passed.HasValue, 1800f);   // 29 runs since ch3 (was 20)
             Assert.IsTrue(session.Passed == true, session.FailReason);
             CollectionAssert.AreEqual(plan, session.PassedLevels);
             GameProgress.Reload();
             Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch1"));
             Assert.IsTrue(GameProgress.Current.GameCompleted);
             foreach (string id in LevelSequence.Levels) Assert.IsTrue(GameProgress.Current.IsCompleted(id), id);
-            Assert.AreEqual("Level_06_Outside", GameProgress.Current.CurrentLevel);
+            // Continue opens the last published level (06 until ch2 shipped, now the end of the last chapter)
+            Assert.AreEqual(LevelSequence.Levels.Last(), GameProgress.Current.CurrentLevel);
             Object.Destroy(session.gameObject);
         }
 

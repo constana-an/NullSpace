@@ -342,15 +342,18 @@ namespace NullSpace.EditorTools
                 foreach (var (w, h) in new[] { (1920, 1080), (2880, 1864) })
                 {
                     var rounds = new List<double>();
-                    for (int round = 0; round < 5; round++) rounds.Add(MedianFrameMs(player, w, h));
+                    var all = new List<double>();
+                    for (int round = 0; round < 5; round++) rounds.Add(MedianFrameMs(player, w, h, all));
                     rounds.Sort();
-                    Debug.Log($"[ComicCapture] perf {shot.Name} {w}x{h} medianMs={rounds[rounds.Count / 2]:F2} (rounds {string.Join(" ", rounds.Select(x => x.ToString("F2")))})");
+                    all.Sort();
+                    double p95 = all[Mathf.Min(all.Count - 1, (int)Math.Ceiling(all.Count * 0.95) - 1)];
+                    Debug.Log($"[ComicCapture] perf {shot.Name} {w}x{h} medianMs={rounds[rounds.Count / 2]:F2} p95Ms={p95:F2} maxMs={all[all.Count - 1]:F2} (rounds {string.Join(" ", rounds.Select(x => x.ToString("F2")))})");
                 }
             }
             finally { player.transform.SetPositionAndRotation(p0, r0); }
         }
 
-        static double MedianFrameMs(Camera source, int width, int height)
+        static double MedianFrameMs(Camera source, int width, int height, List<double> allSamples = null)
         {
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
             RenderTexture previous = source.targetTexture;
@@ -369,6 +372,7 @@ namespace NullSpace.EditorTools
                     RenderAndSync(source, rt);
                     samples.Add(watch.Elapsed.TotalMilliseconds);
                 }
+                allSamples?.AddRange(samples);
                 samples.Sort();
                 return samples[frames / 2];
             }

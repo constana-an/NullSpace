@@ -22,6 +22,9 @@ namespace NullSpace.EditorTools
         static readonly string[] KnownStyleNames =
         {
             GreyboxStyleName, ArtLevelStyle.StyleName, ArtLevelStyle.StyleNameV2,
+            // chapter 3 comic (ArtBible/Chapter3_Comic_Direction.md): Comic_v2 = Comic_v1 + Blender-compiled rooms;
+            // a room whose compiled asset is missing or stale falls back to Comic_v1 with a warning
+            ComicLevelStyle.StyleName, ComicCompiledStyle.StyleName,
         };
 
         /// <summary>The style names LevelPresentationBuilder can build (Chapters.json validation, contract §1).</summary>

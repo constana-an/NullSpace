@@ -24,5 +24,8 @@
         "levels":["Level_C2_C1_Conveyor","Level_C2_C2_DoubleBack"]}],
      "wingsRequired":2,
      "finale":["Level_C2_F1_Tipping","Level_C2_F2_SortingOffice"]}},
-  {"id":"ch3","titleKey":"chapter.ch3.title","subtitleKey":"chapter.ch3.subtitle","style":"Art_v2","levels":[]}
+  {"id":"ch3","titleKey":"chapter.ch3.title","subtitleKey":"chapter.ch3.subtitle","style":"Comic_v2",
+   "levels":["Level_C3_T1_FirstCrease","Level_C3_T2_SelfFold","Level_C3_T3_TwoTickets",
+             "Level_C3_A1_Crosswise","Level_C3_A2_Gimbal","Level_C3_B1_LightRoute","Level_C3_B2_ShadowPlay",
+             "Level_C3_C1_MeasureTwice","Level_C3_C2_PaperWeight"]}
 ]}
