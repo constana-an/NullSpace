@@ -111,7 +111,9 @@ namespace NullSpace.Tests.EditMode
                             Assert.AreEqual("LegacyRuntime", line.font.name, where);
                         }
                         Assert.AreEqual(Quaternion.identity, plate.localRotation, where);
-                        Assert.AreEqual(-(room.wallThickness * 0.5f + 0.02f), plate.localPosition.z, 1e-5f, where);
+                        // On the wall's room face, or stood off with a style's plates (Art: on the raised door surround).
+                        Assert.That(plate.localPosition.z, Is.InRange(-(room.wallThickness * 0.5f + 0.02f + ArtArchitecture.PlateStandOff) - 1e-5f,
+                            -(room.wallThickness * 0.5f + 0.02f) + 1e-5f), where);
                     }
             }
             finally { if (opened) EditorSceneManager.CloseScene(scene, removeScene: true); }

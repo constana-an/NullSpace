@@ -76,6 +76,7 @@ namespace NullSpace.EditorTools
             NameplateDecor.Build();
             // S10B SYS-35: lamps and signs at the same places in every style; S7A: a style may give them its own look.
             PowerIndicatorDecor.Build(ctx, (style as IPowerIndicatorStyle)?.PowerIndicatorLook);
+            DoorLabelLayout.Arrange(ctx); // last: sees every label the style and the level placed
             ApplyWorldTextMaterial();
             if (ColliderSignature() != before)
                 throw new InvalidOperationException($"Level style '{style.Name}' changed colliders in '{ctx.Level.levelId}'.");
@@ -451,19 +452,341 @@ namespace NullSpace.EditorTools
         /// For a style with its own door plate: hide the nameplate's name line and put the link line at
         /// <paramref name="linkY"/> (socket space, along door-up) above the style's plate.
         /// </summary>
-        public static void ShowLinkOnly(Transform socket, float linkY)
+        /// <summary>
+        /// Like <see cref="ShowLinkOnly(Transform, float, float)"/>, but the link line sits on the same row as the style's
+        /// plate, left-aligned <paramref name="leftX"/> to the right of the door's centre line at height <paramref name="rowY"/>
+        /// (one 0.5 m row instead of two: fits over a level sign in a 4 m room).
+        /// </summary>
+        public static void ShowLinkBeside(Transform socket, float leftX, float rowY, float standOff)
+        {
+            ShowLinkOnly(socket, rowY, standOff);
+            Transform plate = socket.Find(GreyboxRoomBuilder.NameplateName);
+            if (plate == null) return;
+            Transform link = plate.Find(GreyboxRoomBuilder.NameplateLinkLine);
+            link.localPosition = new Vector3(leftX, 0f, 0f);
+            TextMesh text = link.GetComponent<TextMesh>();
+            text.anchor = TextAnchor.MiddleLeft;
+            text.alignment = TextAlignment.Left;
+        }
+
+        public static void ShowLinkOnly(Transform socket, float linkY, float standOff = 0f)
         {
             Transform plate = socket.Find(GreyboxRoomBuilder.NameplateName);
             if (plate == null) return;
             plate.Find(GreyboxRoomBuilder.NameplateNameLine).gameObject.SetActive(false);
             Transform link = plate.Find(GreyboxRoomBuilder.NameplateLinkLine);
             link.localPosition = Vector3.zero;
-            plate.localPosition = new Vector3(0f, linkY, plate.localPosition.z);
+            plate.localPosition = new Vector3(0f, linkY, plate.localPosition.z - standOff);
         }
 
         /// <summary>The player-facing name of a door (same as the scanner): room-local "&lt;room&gt;-&lt;n&gt;".</summary>
         public static string DisplayName(RoomLayout room, string socketId) =>
             DoorLabels.DisplayNames(new LevelLayout { levelId = room.roomId, rooms = new System.Collections.Generic.List<RoomLayout> { room } })[socketId];
+    }
+
+    /// <summary>
+    /// Playtest 2026-11-12: the lettering above a wall door came from four places that never looked at each other
+    /// (the pass-rule gate sign, a style's room plate, the nameplate's link line, the level's own <c>signs</c>), so in
+    /// 4 m rooms they were drawn on top of each other. Runs last in <see cref="LevelPresentationBuilder.Decorate"/>:
+    /// for every wall door the generated labels form one block (gate sign at the bottom, name plate + link above) that
+    /// goes straight above the lintel if it fits there, else above whatever already hangs there, else beside the door
+    /// at eye height; failing that the gate sign stays above and the name block goes beside. The level's own signs,
+    /// other doors, windows, power signs and numerals are obstacles and never move. Only moves within the wall plane
+    /// (socket x / y), so depth, facing and colliders are untouched.
+    /// </summary>
+    public static class DoorLabelLayout
+    {
+        public const float Gap = 0.06f, EdgeMargin = 0.08f, EyeHeight = 1.7f;
+
+        struct Rect2
+        {
+            public float xMin, xMax, yMin, yMax;
+            public Rect2(float x0, float x1, float y0, float y1) { xMin = x0; xMax = x1; yMin = y0; yMax = y1; }
+            public float W => xMax - xMin;
+            public float H => yMax - yMin;
+            public Rect2 Moved(float dx, float dy) => new Rect2(xMin + dx, xMax + dx, yMin + dy, yMax + dy);
+            public bool Overlaps(Rect2 o, float pad) =>
+                xMin < o.xMax + pad && o.xMin < xMax + pad && yMin < o.yMax + pad && o.yMin < yMax + pad;
+            public bool Inside(Rect2 o, float margin) =>
+                xMin >= o.xMin + margin && xMax <= o.xMax - margin && yMin >= o.yMin + margin && yMax <= o.yMax - margin;
+            public static Rect2 Union(Rect2 a, Rect2 b) =>
+                new Rect2(Mathf.Min(a.xMin, b.xMin), Mathf.Max(a.xMax, b.xMax), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.yMax, b.yMax));
+        }
+
+        /// <summary>A rigid set of transforms moved together, with its renderers' extent in socket space.</summary>
+        sealed class Unit
+        {
+            public readonly List<Transform> Parts = new List<Transform>();
+            public readonly List<Rect2> Pieces = new List<Rect2>();
+            public Rect2 Rect;
+            public bool Valid;
+        }
+
+        public static bool IsLabel(Transform t)
+        {
+            for (Transform p = t; p != null; p = p.parent)
+            {
+                string n = p.name;
+                if (n == GreyboxRoomBuilder.NameplateName || n == GreyboxRoomBuilder.GateSignName || n == ArtLevelNumeral.ObjectName
+                    || n.StartsWith(PowerIndicator.SignPrefix, StringComparison.Ordinal) || n.StartsWith("RoomPlate_", StringComparison.Ordinal)
+                    || n.StartsWith("Sign_", StringComparison.Ordinal))
+                    return true;
+            }
+            return t.TryGetComponent(out TextMesh _);
+        }
+
+        static bool InPlane(Transform socket, Bounds b, out Rect2 rect)
+        {
+            rect = default;
+            Vector3 c = b.center, e = b.extents;
+            float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 p = socket.InverseTransformPoint(c + Vector3.Scale(e, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1)));
+                x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x);
+                y0 = Mathf.Min(y0, p.y); y1 = Mathf.Max(y1, p.y);
+                z0 = Mathf.Min(z0, p.z); z1 = Mathf.Max(z1, p.z);
+            }
+            rect = new Rect2(x0, x1, y0, y1);
+            // On this wall: thin across the wall and within half a metre of its centre plane (room side or frame).
+            return z1 - z0 < 0.3f && z1 > -0.6f && z0 < 0.3f;
+        }
+
+        static Rect2 PointsRect(Transform socket, IEnumerable<Vector3> world)
+        {
+            var r = new Rect2(float.MaxValue, float.MinValue, float.MaxValue, float.MinValue);
+            foreach (Vector3 w in world)
+            {
+                Vector3 p = socket.InverseTransformPoint(w);
+                r = new Rect2(Mathf.Min(r.xMin, p.x), Mathf.Max(r.xMax, p.x), Mathf.Min(r.yMin, p.y), Mathf.Max(r.yMax, p.y));
+            }
+            return r;
+        }
+
+        static void AddRenderers(Unit unit, Transform socket, Transform t)
+        {
+            if (t == null || !t.gameObject.activeInHierarchy) return;
+            unit.Parts.Add(t);
+            foreach (Renderer r in t.GetComponentsInChildren<Renderer>(false))
+            {
+                if (!r.enabled || (r.TryGetComponent(out TextMesh tm) && string.IsNullOrWhiteSpace(tm.text))) continue;
+                InPlane(socket, r.bounds, out Rect2 rect);
+                unit.Pieces.Add(rect);
+                unit.Rect = unit.Valid ? Rect2.Union(unit.Rect, rect) : rect;
+                unit.Valid = true;
+            }
+        }
+
+        static void Move(Unit unit, Transform socket, float dx, float dy)
+        {
+            if (!unit.Valid || (Mathf.Abs(dx) < 1e-5f && Mathf.Abs(dy) < 1e-5f)) return;
+            Vector3 delta = socket.TransformVector(new Vector3(dx, dy, 0f));
+            foreach (Transform t in unit.Parts) t.position += delta;
+            unit.Rect = unit.Rect.Moved(dx, dy);
+        }
+
+        /// <summary>
+        /// True when one of the level's signs hangs over this door (its column, up to 1.6 m above the lintel) and
+        /// carries every line of the gate sign's text ("BOX ONLY" under a "P1 / BOX ONLY" sign).
+        /// </summary>
+        static bool RepeatedByLevelSign(Transform root, Transform socket, DoorLayout door, Transform gateSign)
+        {
+            if (!gateSign.TryGetComponent(out TextMesh gateText) || string.IsNullOrWhiteSpace(gateText.text)) return false;
+            string[] lines = gateText.text.Split('\n').Select(l => l.Trim().Replace(' ', '_')).Where(l => l.Length > 0).ToArray();
+            float half = door.width * 0.5f + door.frameThickness + ColumnSurround, lintel = door.height + door.frameThickness;
+            foreach (Renderer r in root.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Renderer>(false)))
+            {
+                Transform sign = r.transform;
+                while (sign != null && !sign.name.StartsWith("Sign_", StringComparison.Ordinal)) sign = sign.parent;
+                if (sign == null || !InPlane(socket, r.bounds, out Rect2 rect)) continue;
+                if (rect.xMax < -half || rect.xMin > half || rect.yMin < lintel - 0.05f || rect.yMin > lintel + 1.6f) continue;
+                string text = sign.name.Substring(5) + (sign.TryGetComponent(out TextMesh tm) ? "|" + tm.text.Replace(' ', '_') : "");
+                if (lines.All(l => text.Contains(l))) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Clear wall each side of a door frame above the lintel (the Art door surround; pilasters start beyond).</summary>
+        public const float ColumnSurround = 0.30f;
+
+        public static void Arrange(LevelBuildContext ctx)
+        {
+            if (Environment.GetEnvironmentVariable("NULLSPACE_DOORLABELS_OFF") == "1") return; // before/after captures only
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (!ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
+                Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
+                if (sockets == null) continue;
+                foreach (DoorLayout door in room.doors)
+                {
+                    if (door.IsHatch || door.IsCut) continue;
+                    Transform socket = sockets.Find(door.socketId);
+                    if (socket != null) ArrangeDoor(ctx, room, root, geometry, socket, door);
+                }
+            }
+        }
+
+        static void ArrangeDoor(LevelBuildContext ctx, RoomLayout room, Transform root, Transform geometry, Transform socket, DoorLayout door)
+        {
+            Transform gateSign = socket.Find(GreyboxRoomBuilder.GateSignName);
+            if (gateSign != null && RepeatedByLevelSign(root, socket, door, gateSign))
+                gateSign.gameObject.SetActive(false); // the level's own sign over this door already says it
+            TextMesh link = socket.Find($"{GreyboxRoomBuilder.NameplateName}/{GreyboxRoomBuilder.NameplateLinkLine}")?.GetComponent<TextMesh>();
+            if (link != null && !link.gameObject.activeInHierarchy) link = null;
+            string widest = DoorNameplate.LinkText(DoorLabels.DisplayNames(ctx.Level).Values.OrderByDescending(n => n.Length).FirstOrDefault() ?? "");
+
+            // Measure the units, the link line at its widest (any door of the level may become the partner at runtime).
+            Unit gate = null, name = null;
+            void Measure()
+            {
+                gate = new Unit();
+                AddRenderers(gate, socket, gateSign);
+                string kept = link != null ? link.text : null;
+                if (link != null) link.text = widest;
+                name = new Unit();
+                AddRenderers(name, socket, socket.Find(GreyboxRoomBuilder.NameplateName));
+                if (geometry != null) AddRenderers(name, socket, geometry.Find($"RoomPlate_{door.socketId}"));
+                if (link != null) link.text = kept;
+            }
+            Measure();
+            if (!gate.Valid && !name.Valid) return;
+            var mine = new HashSet<Transform>(gate.Parts.Concat(name.Parts));
+
+            // The wall face in socket space (the room's inner box projected on the door plane).
+            Vector3 h = room.size * 0.5f;
+            var corners = new List<Vector3>();
+            for (int i = 0; i < 8; i++)
+                corners.Add(root.TransformPoint(new Vector3((i & 1) == 0 ? -h.x : h.x, (i & 2) == 0 ? 0f : room.size.y, (i & 4) == 0 ? -h.z : h.z)));
+            Rect2 wall = PointsRect(socket, corners);
+
+            var obstacles = new List<Rect2>();
+            foreach (Renderer r in root.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Renderer>(false)))
+            {
+                if (!r.enabled || mine.Any(m => r.transform.IsChildOf(m)) || !IsLabel(r.transform)) continue;
+                if (r.TryGetComponent(out TextMesh tm) && string.IsNullOrWhiteSpace(tm.text)) continue;
+                if (InPlane(socket, r.bounds, out Rect2 rect)) obstacles.Add(rect);
+            }
+            // Door openings with their frames (this one included), and windows, on this wall.
+            foreach (Transform other in socket.parent)
+            {
+                DoorLayout d = room.doors.FirstOrDefault(x => x.socketId == other.name);
+                if (d == null || d.IsHatch) continue;
+                Vector3 local = socket.InverseTransformPoint(other.position);
+                if (Mathf.Abs(local.z) > 0.3f || Vector3.Dot(other.forward, socket.forward) < 0.9f) continue;
+                float hw = d.width * 0.5f + d.frameThickness;
+                obstacles.Add(PointsRect(socket, new[]
+                {
+                    other.TransformPoint(new Vector3(-hw, 0f, 0f)), other.TransformPoint(new Vector3(hw, d.height + d.frameThickness, 0f)),
+                }));
+            }
+            foreach (WindowLayout w in room.windows)
+            {
+                float a0 = w.Min, a1 = w.Max, y0 = w.elevation - w.frameThickness, y1 = w.elevation + w.height + w.frameThickness;
+                Vector3 P(float along, float y) => root.TransformPoint(
+                    w.Side == WallSide.North ? new Vector3(along, y, h.z) : w.Side == WallSide.South ? new Vector3(along, y, -h.z)
+                    : w.Side == WallSide.East ? new Vector3(h.x, y, along) : new Vector3(-h.x, y, along));
+                Vector3 c = socket.InverseTransformPoint(P((a0 + a1) * 0.5f, (y0 + y1) * 0.5f));
+                if (Mathf.Abs(c.z) > 0.3f) continue;
+                obstacles.Add(PointsRect(socket, new[] { P(a0, y0), P(a1, y1) }));
+            }
+
+            // Already clear of everything (most doors): leave the style's own placement alone.
+            // (Piece by piece: a style may put a unit's parts apart, e.g. plate beside and link above a rotated door.)
+            if (!gate.Pieces.Concat(name.Pieces).Any(p => obstacles.Any(o => o.Overlaps(p, 0f)))
+                && !gate.Pieces.Any(g => name.Pieces.Any(n => n.Overlaps(g, 0f))))
+                return;
+
+            float lintel = door.height + door.frameThickness;
+            float side = door.width * 0.5f + door.frameThickness + 2f * Gap + 0.01f;
+            // Above the lintel the labels stay in the door's column (Art: pilasters stand just outside the surround).
+            float column = door.width * 0.5f + door.frameThickness + ColumnSurround + 0.01f;
+            bool Free(Rect2 r) => r.Inside(wall, EdgeMargin) && !obstacles.Any(o => o.Overlaps(r, Gap));
+            bool InColumn(Rect2 r) => r.xMin >= -column && r.xMax <= column;
+            void Place(Unit u, float cx, float bottom)
+            {
+                if (u.Valid) Move(u, socket, cx - (u.Rect.xMin + u.Rect.xMax) * 0.5f, bottom - u.Rect.yMin);
+            }
+            // Bottoms to try above the lintel: right on it, then just above each obstacle in the door's column.
+            IEnumerable<float> Bottoms(float width, float cx) => new[] { lintel + Gap + 0.01f }.Concat(obstacles
+                .Where(o => o.xMin < cx + width * 0.5f + Gap && o.xMax > cx - width * 0.5f - Gap && o.yMax > lintel)
+                .Select(o => o.yMax + Gap + 0.01f).OrderBy(y => y));
+            // Beside the frame: centred near eye height, clamped to stay above the floor.
+            IEnumerable<float> SideCentres(float width) => new[] { side + width * 0.5f, -(side + width * 0.5f) };
+            IEnumerable<float> SideBottoms(float height) =>
+                new[] { EyeHeight - height * 0.5f, lintel - height, 0.6f, lintel + Gap }.Select(y => Mathf.Max(0.3f, y));
+
+            // One block: gate sign at the bottom, name block above. phase 0 = above the lintel, 1 = beside, 2 = split.
+            bool Solve(int phase)
+            {
+                float gateH = gate.Valid ? gate.Rect.H : 0f, nameH = name.Valid ? name.Rect.H : 0f;
+                float blockH = gateH + nameH + (gate.Valid && name.Valid ? Gap : 0f);
+                float blockW = Mathf.Max(gate.Valid ? gate.Rect.W : 0f, name.Valid ? name.Rect.W : 0f);
+                Rect2 Block(float cx, float bottom) => new Rect2(cx - blockW * 0.5f, cx + blockW * 0.5f, bottom, bottom + blockH);
+                bool PlaceBlock(float cx, float bottom)
+                {
+                    Place(gate, cx, bottom);
+                    Place(name, cx, bottom + (gate.Valid ? gateH + Gap : 0f));
+                    return true;
+                }
+                if (phase == 0)
+                {
+                    // Centred on the door, then slid beside whatever hangs above the door.
+                    var centres = new List<float> { 0f };
+                    foreach (Rect2 o in obstacles.Where(o => o.yMin > lintel - 0.01f && o.xMin < side && o.xMax > -side))
+                    {
+                        centres.Add(o.xMax + Gap + 0.01f + blockW * 0.5f);
+                        centres.Add(o.xMin - Gap - 0.01f - blockW * 0.5f);
+                    }
+                    foreach (float cx in centres.OrderBy(Mathf.Abs))
+                        foreach (float bottom in Bottoms(blockW, cx))
+                            if (InColumn(Block(cx, bottom)) && Free(Block(cx, bottom))) return PlaceBlock(cx, bottom);
+                    return false;
+                }
+                if (phase == 1)
+                {
+                    foreach (float cx in SideCentres(blockW))
+                        foreach (float bottom in SideBottoms(blockH))
+                            if (Free(Block(cx, bottom))) return PlaceBlock(cx, bottom);
+                    return false;
+                }
+                // Split: the gate sign keeps the lintel, the name block goes beside.
+                if (!gate.Valid || !name.Valid) return false;
+                Rect2 Sized(Unit u, float cx, float bottom) => new Rect2(cx - u.Rect.W * 0.5f, cx + u.Rect.W * 0.5f, bottom, bottom + u.Rect.H);
+                foreach (float gb in Bottoms(gate.Rect.W, 0f))
+                {
+                    if (!InColumn(Sized(gate, 0f, gb)) || !Free(Sized(gate, 0f, gb))) continue;
+                    obstacles.Add(Sized(gate, 0f, gb));
+                    foreach (float cx in SideCentres(name.Rect.W))
+                        foreach (float nb in SideBottoms(name.Rect.H))
+                            if (Free(Sized(name, cx, nb))) { Place(gate, 0f, gb); Place(name, cx, nb); return true; }
+                    obstacles.RemoveAt(obstacles.Count - 1);
+                }
+                return false;
+            }
+
+            // A style may put the link on the plate's row (Art); stacking it above the plate is the narrower fallback.
+            bool row = link != null && link.anchor == TextAnchor.MiddleLeft;
+            Vector3 rowLink = link != null ? link.transform.localPosition : Vector3.zero;
+            void Shape(bool asRow)
+            {
+                if (!row) return;
+                link.anchor = asRow ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
+                link.alignment = asRow ? TextAlignment.Left : TextAlignment.Center;
+                link.transform.localPosition = asRow ? rowLink : new Vector3(0f, 0.45f, 0f);
+                Measure();
+            }
+            for (int phase = 0; phase < 3; phase++)
+            {
+                Shape(true);
+                if (Solve(phase)) return;
+                if (!row) continue;
+                Shape(false);
+                if (Solve(phase)) return;
+            }
+            Shape(true);
+            Debug.LogWarning($"[DoorLabelLayout] {ctx.Level.levelId}/{door.socketId}: no free wall space for the door's labels; left in place.");
+        }
     }
 
     public static class PowerIndicatorDecor

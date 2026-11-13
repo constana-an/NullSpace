@@ -657,17 +657,27 @@ namespace NullSpace.EditorTools
                 go.transform.SetParent(geometry, false);
                 // Socket: origin = sill centre on the wall's centre plane, forward = out of the room.
                 Vector3 inward = -(socket.localRotation * Vector3.forward);
+                float standOff = m_Architecture != null && !room.IsRotatable ? ArtArchitecture.PlateStandOff : 0f;
                 Vector3 pos = socket.localPosition + Vector3.up * (door.height + door.frameThickness + 0.45f)
-                              + inward * (room.wallThickness * 0.5f + 0.012f + (m_Architecture != null && !room.IsRotatable ? ArtArchitecture.PlateStandOff : 0f));
+                              + inward * (room.wallThickness * 0.5f + 0.012f + standOff);
                 float spaceAbove = room.size.y - (door.height + door.frameThickness);
                 if (spaceAbove < 0.75f) pos.y = door.height * 0.5f; // no room above: beside the door instead
-                // The nameplate keeps only its "→ partner" line, above this plate (or below it when the plate is beside).
-                NameplateDecor.ShowLinkOnly(socket, spaceAbove < 0.75f ? door.height * 0.5f - 0.45f
-                    : door.height + door.frameThickness + 0.45f + 0.5f);
+                // The nameplate keeps only its "→ partner" line: on the plate's row just right of it (upright doors), or
+                // above it (or below it when the plate is beside) for doors turned on their side.
+                const float letters = 0.22f;
+                float plateHalf = GlyphText.Width(text, letters) * 0.5f + letters * 0.7f;
+                if (door.LocalUp == Vector3.up)
+                    NameplateDecor.ShowLinkBeside(socket, plateHalf + 0.08f, pos.y - socket.localPosition.y, standOff);
+                else
+                    NameplateDecor.ShowLinkOnly(socket, spaceAbove < 0.75f ? door.height * 0.5f - 0.45f
+                        : door.height + door.frameThickness + 0.45f + 0.5f, standOff);
+                // The greybox gate lettering stands off with the plates, or the raised door surround hides it.
+                Transform gate = socket.Find(GreyboxRoomBuilder.GateSignName);
+                if (gate != null) gate.localPosition += Vector3.back * standOff;
                 // Plate +Z = away from the viewer (into the wall): viewer looks along +Z, i.e. outwards.
                 go.transform.localPosition = pos;
                 go.transform.localRotation = Quaternion.LookRotation(-inward, Vector3.up);
-                BuildPlate(go, text, 0.22f);
+                BuildPlate(go, text, letters);
             }
         }
 

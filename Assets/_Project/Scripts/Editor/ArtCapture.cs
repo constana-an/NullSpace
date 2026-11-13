@@ -39,6 +39,15 @@ namespace NullSpace.EditorTools
             public string Room;
         }
 
+        /// <summary>Doors whose labels used to overlap (playtest 2026-11-12), see <c>-captureSet doorlabels</c>.</summary>
+        public static readonly Shot[] DoorLabelShots =
+        {
+            new Shot { Name = "c2a1_H_north", Level = "Level_C2_A1_BoxOnly", Eye = new Vector3(0f, 1.65f, 0.5f), Yaw = 0f, Pitch = 14f },
+            new Shot { Name = "c2a2_H_west", Level = "Level_C2_A2_TwoSizes", Eye = new Vector3(-1.5f, 1.65f, 0f), Yaw = 270f, Pitch = 14f },
+            new Shot { Name = "c2a2_R_east", Level = "Level_C2_A2_TwoSizes", Eye = new Vector3(-17f, 1.65f, -0.5f), Yaw = 90f, Pitch = 12f },
+            new Shot { Name = "l01_A_south", Level = "Level_01_Entry", Eye = new Vector3(-2.5f, 1.65f, -5f), Yaw = 180f, Pitch = 16f },
+        };
+
         /// <summary>The five S1 shots in Prototype_01 (plan §4.3).</summary>
         public static readonly Shot[] Shots =
         {
@@ -102,6 +111,17 @@ namespace NullSpace.EditorTools
                     // Through the connected (open) vellum H_02 into R, straight and at a grazing angle.
                     Render(new Shot { Level = PaperLevel, Eye = new Vector3(2f, 1.65f, 1.0f), Yaw = 0f, Pitch = 2f }, Path.Combine(folder, "through_vellum_straight.png"));
                     Render(new Shot { Level = PaperLevel, Eye = new Vector3(-1.5f, 1.65f, 2.6f), Yaw = 55f, Pitch = 2f }, Path.Combine(folder, "through_vellum_grazing.png"));
+                    EditorApplication.Exit(0);
+                    return;
+                }
+                if (set == "doorlabels")
+                {
+                    // Playtest 2026-11-12: lettering around wall doors (DoorLabelLayout). NULLSPACE_DOORLABELS_OFF=1 = before.
+                    foreach (Shot shot in DoorLabelShots)
+                    {
+                        EditorSceneManager.OpenScene(ScenePathOf(shot.Level), OpenSceneMode.Single);
+                        Render(shot, Path.Combine(folder, shot.Name + ".png"), 1280, 720);
+                    }
                     EditorApplication.Exit(0);
                     return;
                 }
