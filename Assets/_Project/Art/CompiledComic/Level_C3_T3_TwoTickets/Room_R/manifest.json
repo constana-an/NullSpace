@@ -1,0 +1,40 @@
+{
+ "levelId": "Level_C3_T3_TwoTickets",
+ "roomId": "Room_R",
+ "hash": "6ae33afc3d715f62629e4575b53395e2bb2642303d7f0a89d88539d579772a9a",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "lightmap": 1024,
+ "texelsPerMetre": 42.0,
+ "triangles": 7622,
+ "rotatable": false,
+ "skylight": [
+  0.48000002974363243,
+  -0.7999999950427281
+ ],
+ "beams": 3,
+ "lamp": [
+  1.75,
+  2.5
+ ],
+ "props": [
+  "lamp",
+  "poster",
+  "clock"
+ ],
+ "furniture": [
+  "Plant_R",
+  "Crates_R"
+ ],
+ "openings": [
+  "Socket_R_f1",
+  "Socket_R_01"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 8,
+  "z": 8.0
+ },
+ "bakeSeconds": 5.0,
+ "totalSeconds": 6.0
+}

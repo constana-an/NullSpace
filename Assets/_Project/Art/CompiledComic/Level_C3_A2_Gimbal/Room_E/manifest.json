@@ -1,0 +1,39 @@
+{
+ "levelId": "Level_C3_A2_Gimbal",
+ "roomId": "Room_E",
+ "hash": "b905d2cb03b873a49f0df995b035aa29f830199bc448e0c1a0fed4ab16273d95",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "lightmap": 1024,
+ "texelsPerMetre": 56.0,
+ "triangles": 7380,
+ "rotatable": false,
+ "skylight": [
+  -0.23999998512818377,
+  0.08000000247863592
+ ],
+ "beams": 0,
+ "lamp": [
+  -2.25,
+  -2.5
+ ],
+ "props": [
+  "lamp",
+  "poster",
+  "clock"
+ ],
+ "furniture": [
+  "Plant_E",
+  "Bench_E"
+ ],
+ "openings": [
+  "Socket_E_f1"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 4,
+  "z": 8.0
+ },
+ "bakeSeconds": 4.3,
+ "totalSeconds": 5.7
+}

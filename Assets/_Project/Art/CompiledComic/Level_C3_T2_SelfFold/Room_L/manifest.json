@@ -1,0 +1,42 @@
+{
+ "levelId": "Level_C3_T2_SelfFold",
+ "roomId": "Room_L",
+ "hash": "92e3ea1d0f80b5eab9f0240040a0c7a7a5b37a769c9c8bffdbdedcb61e81a4b2",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "lightmap": 2048,
+ "texelsPerMetre": 72.3,
+ "triangles": 7836,
+ "rotatable": false,
+ "skylight": [
+  0.24000002974363244,
+  -0.5599999950427281
+ ],
+ "beams": 4,
+ "lamp": [
+  -0.5,
+  2.75
+ ],
+ "props": [
+  "lamp",
+  "poster",
+  "clock"
+ ],
+ "furniture": [
+  "Plant_L",
+  "Bench_L",
+  "Crates_L"
+ ],
+ "openings": [
+  "Socket_L_f2",
+  "Socket_L_01",
+  "Socket_L_f1"
+ ],
+ "size": {
+  "x": 10.0,
+  "y": 8,
+  "z": 10.0
+ },
+ "bakeSeconds": 11.1,
+ "totalSeconds": 12.9
+}

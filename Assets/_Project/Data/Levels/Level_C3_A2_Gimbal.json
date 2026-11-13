@@ -52,6 +52,38 @@
           "width": 6,
           "height": 3.4
         }
+      ],
+      "fixtures": [
+        {
+          "id": "Plant_E",
+          "type": "Block",
+          "look": "plant",
+          "center": {
+            "x": -3.45,
+            "y": 0.75,
+            "z": 3.45
+          },
+          "size": {
+            "x": 0.9,
+            "y": 1.5,
+            "z": 0.9
+          }
+        },
+        {
+          "id": "Bench_E",
+          "type": "Block",
+          "look": "bench",
+          "center": {
+            "x": 0.6,
+            "y": 0.2,
+            "z": 3.7
+          },
+          "size": {
+            "x": 2.4,
+            "y": 0.4,
+            "z": 0.5
+          }
+        }
       ]
     },
     {
@@ -134,6 +166,53 @@
           "width": 3,
           "height": 2.8
         }
+      ],
+      "fixtures": [
+        {
+          "id": "Plant_O",
+          "type": "Block",
+          "look": "plant",
+          "center": {
+            "x": -3.45,
+            "y": 0.75,
+            "z": 3.45
+          },
+          "size": {
+            "x": 0.9,
+            "y": 1.5,
+            "z": 0.9
+          }
+        },
+        {
+          "id": "Crates_O",
+          "type": "Block",
+          "look": "crates",
+          "center": {
+            "x": 3.45,
+            "y": 0.8,
+            "z": -3.45
+          },
+          "size": {
+            "x": 0.95,
+            "y": 1.6,
+            "z": 0.95
+          }
+        },
+        {
+          "id": "Bench_O",
+          "type": "Block",
+          "look": "bench",
+          "center": {
+            "x": 0.6,
+            "y": 0.2,
+            "z": 3.7
+          },
+          "size": {
+            "x": 2.4,
+            "y": 0.4,
+            "z": 0.5
+          }
+        }
       ]
     },
     {
@@ -155,6 +234,53 @@
           "socketId": "Socket_X_f1",
           "wall": "West",
           "kind": "Fold"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Plant_X",
+          "type": "Block",
+          "look": "plant",
+          "center": {
+            "x": 3.45,
+            "y": 0.75,
+            "z": 3.45
+          },
+          "size": {
+            "x": 0.9,
+            "y": 1.5,
+            "z": 0.9
+          }
+        },
+        {
+          "id": "Crates_X",
+          "type": "Block",
+          "look": "crates",
+          "center": {
+            "x": 3.45,
+            "y": 0.8,
+            "z": -3.45
+          },
+          "size": {
+            "x": 0.95,
+            "y": 1.6,
+            "z": 0.95
+          }
+        },
+        {
+          "id": "Bench_X",
+          "type": "Block",
+          "look": "bench",
+          "center": {
+            "x": 0.0,
+            "y": 0.2,
+            "z": -3.7
+          },
+          "size": {
+            "x": 2.4,
+            "y": 0.4,
+            "z": 0.5
+          }
         }
       ]
     }
