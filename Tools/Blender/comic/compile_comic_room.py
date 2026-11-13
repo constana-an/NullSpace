@@ -118,7 +118,9 @@ class Room:
                 self.wall_holes[key].append((u - s / 2, u + s / 2, v - s / 2, v + s / 2, "aperture"))
         # Comic_v1 skylight (same rule and position as ComicLevelStyle.AddSkylightShaft, so the real-time shaft fits)
         self.skylight = None
-        if room.get("ceiling") and not self.rot and not any(d["wall"] == "Ceiling" for d in room["doors"]):
+        # Comic_v4: no decorative skylight in a light-beam level (the gameplay beam is the only shaft)
+        beams = "sun" in level and any(r.get("apertures") for r in level["rooms"])   # = ComicBeamDecor.HasBeams
+        if room.get("ceiling") and not self.rot and not beams and not any(d["wall"] == "Ceiling" for d in room["doors"]):
             px, pz = self.patch_center()
             drop = self.H / -SHAFT_TRAVEL_UNITY.y
             sx = px - SHAFT_TRAVEL_UNITY.x * drop
@@ -362,12 +364,6 @@ def prop_context(R, beams):
         lamp.sort(key=lambda p: math.hypot(p[0] - target.x, p[1] - target.y))
         ctx["lamp"] = lamp[0]
         ctx["lamp_drop"] = max(0.45, min(1.0, R.H - 3.0))
-    plant = [p for p in cands if ok(p[0], p[1], 0.42, 0.3) and abs(p[0]) > hx - 1.0 and abs(p[1]) > hy - 1.0]
-    if ctx.get("lamp"):
-        plant = [p for p in plant if math.hypot(p[0] - ctx["lamp"][0], p[1] - ctx["lamp"][1]) > 2.5]
-    if plant:
-        plant.sort(key=lambda p: (-math.hypot(p[0] - sky[0], p[1] - sky[1])))
-        ctx["plant"] = plant[0]
     return ctx
 
 

@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C3_A1_Crosswise",
  "roomId": "Room_T",
- "hash": "3565d00e264292e23386634d8a5e112c655197ed9216596401d61bf4b66273af",
+ "hash": "18f368ed28e945e59a58e1c66861077d0cb81afae3ab34e89eca903074eede12",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "d72227b9ea84846a491e659ab310e510eeba097df272a147a26b6f5671e63803",
+ "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
  "lightmap": 1024,
  "texelsPerMetre": 42.4,
  "triangles": 516,
@@ -28,5 +28,5 @@
   "z": 8.0
  },
  "bakeSeconds": 1.2,
- "totalSeconds": 1.6
+ "totalSeconds": 1.5
 }

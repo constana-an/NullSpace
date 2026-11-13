@@ -161,7 +161,8 @@ namespace NullSpace.EditorTools
                 if (room.ceiling && !room.IsRotatable && !room.doors.Any(d => d.Side == WallSide.Ceiling))
                 {
                     Vector3 patch = PatchCenter(ctx, room);
-                    AddSkylightShaft(geometry, room, patch);
+                    // Comic_v4: in a light-beam level the gameplay beam is the only shaft (ComicBeamDecor)
+                    if (!ComicBeamDecor.HasBeams(ctx.Level)) AddSkylightShaft(geometry, room, patch);
                     AddBeams(geometry, room, patch);
                 }
             }
@@ -440,7 +441,7 @@ namespace NullSpace.EditorTools
         // ------------------------------------------------------------------------------------------ parts
 
         /// <summary>One renderer per solved part (contract: same name, same pose, no collider).</summary>
-        sealed class ComicPartRenderer : IRoomPartRenderer
+        internal sealed class ComicPartRenderer : IRoomPartRenderer
         {
             readonly ComicLevelStyle m_Style;
             static readonly Dictionary<int, Mesh> s_SplitMeshes = new Dictionary<int, Mesh>();
@@ -501,7 +502,7 @@ namespace NullSpace.EditorTools
 
             /// <summary>A unit cube whose part below the dado (room-local y) carries the alt vertex colour, or null if
             /// the wall piece lies wholly above it.</summary>
-            static Mesh WallMesh(BoxSpec box)
+            internal static Mesh WallMesh(BoxSpec box)
             {
                 if (box.Rotation != Quaternion.identity) return null;
                 float bottom = box.Center.y - box.Size.y * 0.5f, top = box.Center.y + box.Size.y * 0.5f;

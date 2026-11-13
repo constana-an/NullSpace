@@ -31,7 +31,11 @@ namespace NullSpace.EditorTools
     {
         public const string LeavesPrefix = "ComicDoor_";
         public const float LeafThickness = 0.045f, LeafRecess = 0.03f, OpenDegrees = 90f;
-        public const float TickLength = 0.55f, AxisDiscScale = 0.6f;
+        /// <summary>Leaf swing (s): the membrane is drawn once the leaves are fully open (user 2026-11-13: ~0.4 s).</summary>
+        public const float SwingSeconds = 0.4f, VestibuleDepth = 1.3f;
+        /// <summary>Safety band edge stripe: width on each of the two faces at a cube edge, lift off the face (m).</summary>
+        public const float EdgeStripeWidth = 0.06f, EdgeStripeLift = 0.004f;
+        public const string EdgeStripePrefix = "BandEdge_";
 
         public static int Apply(LevelBuildContext ctx, Func<string, Material> mat)
         {
@@ -48,7 +52,7 @@ namespace NullSpace.EditorTools
                     Transform s = sockets.Find(door.socketId);
                     if (s == null) continue;
                     if (door.IsFold) { FoldSheet(geometry, s, room, door, mat); continue; }
-                    if (door.IsCut) continue;
+                    if (door.IsCut) { CutSheet(geometry, s, room, door, mat); continue; }
                     Casing(geometry, s, room, door, mat);
                     bool open = !initial.IsSealed(door.socketId) && initial.IsTraversable(door.socketId);
                     Leaves(geometry, s, room, door, mat, open);
@@ -154,7 +158,38 @@ namespace NullSpace.EditorTools
             anim.socketId = door.socketId;
             anim.hinges = hinges.ToArray();
             anim.openDegrees = angles.ToArray();
+            anim.seconds = SwingSeconds;
+            Transform film = geometry.Find(GreyboxRoomBuilder.MembranePrefix + door.socketId);
+            anim.membrane = film != null ? film.GetComponent<Renderer>() : null;
+            anim.vestibule = Vestibule(root.transform, door, room, mat("MembraneOffline"));
             anim.SetOpen(open ? 1f : 0f);
+        }
+
+        /// <summary>
+        /// The dark passage the leaves swing into (socket space, beyond the wall's outer face): five inward-facing
+        /// flat navy faces, a little larger than the opening so the open leaves lie along its sides. Drawn only while
+        /// the leaves move (<see cref="ComicDoorLeaves"/>): closed, the leaves hide it; open, the membrane does.
+        /// </summary>
+        static Renderer Vestibule(Transform root, DoorLayout door, RoomLayout room, Material navy)
+        {
+            float t = room.wallThickness, hw = door.width * 0.5f + 0.06f, h = door.height + 0.04f;
+            float z0 = t * 0.5f + 0.002f, z1 = z0 + VestibuleDepth;
+            var b = new MeshBuild(1);
+            Vector3 c = new Vector3(0f, h * 0.5f - 0.02f, (z0 + z1) * 0.5f);
+            float d = (z1 - z0) * 0.5f;
+            b.Quad(0, new Vector3(0f, c.y, z1), new Vector3(hw, 0f, 0f), new Vector3(0f, h * 0.5f, 0f), Vector3.back, false);
+            b.Quad(0, new Vector3(-hw, c.y, c.z), new Vector3(0f, 0f, d), new Vector3(0f, h * 0.5f, 0f), Vector3.right, false);
+            b.Quad(0, new Vector3(hw, c.y, c.z), new Vector3(0f, 0f, d), new Vector3(0f, h * 0.5f, 0f), Vector3.left, false);
+            b.Quad(0, new Vector3(0f, -0.02f, c.z), new Vector3(hw, 0f, 0f), new Vector3(0f, 0f, d), Vector3.up, false);
+            b.Quad(0, new Vector3(0f, h - 0.02f, c.z), new Vector3(hw, 0f, 0f), new Vector3(0f, 0f, d), Vector3.down, false);
+            var go = new GameObject($"{LeavesPrefix}{door.socketId}_Vestibule");
+            go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = b.Build($"Comic_Vestibule_{door.socketId}");
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = navy;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return r;
         }
 
         static readonly Dictionary<string, Mesh> s_Leaves = new Dictionary<string, Mesh>();
@@ -259,12 +294,101 @@ namespace NullSpace.EditorTools
             cr.shadowCastingMode = ShadowCastingMode.Off;
         }
 
+        // ------------------------------------------------------------------------------------------ cut sheet
+
+        public const float CutDashLength = 0.16f, CutDashGap = 0.1f, CutDashInset = 0.16f, CutInk = 0.035f;
+
+        /// <summary>
+        /// Comic_v4 cut panels: a paper sheet over the opening (room face) with a dashed ink cut line round it and a
+        /// Signal-red pair of scissors on the line (the panel is a thing you act on, as the fold sheet's red corner).
+        /// Named <c>CutPanel_&lt;socket&gt;_*</c>, so RoomGraphManager hides them with the panel once it is cut; the
+        /// solver's panel box, dashes and scissors keep their names but no longer draw. The opened edge
+        /// (<c>CutEdge_&lt;socket&gt;_*</c>, shown once cut) becomes cut paper: the sheet's cream, inked.
+        /// </summary>
+        static void CutSheet(Transform geometry, Transform s, RoomLayout room, DoorLayout door, Func<string, Material> mat)
+        {
+            string id = door.socketId;
+            foreach (Transform piece in geometry.Cast<Transform>().ToList())
+            {
+                if (piece.name == $"CutPanel_{id}" || piece.name.StartsWith($"CutPanel_{id}_", StringComparison.Ordinal)) Hide(piece);
+                else if (piece.name.StartsWith($"CutEdge_{id}_", StringComparison.Ordinal) && piece.TryGetComponent(out Renderer er))
+                    er.sharedMaterial = mat("Paper");
+            }
+            var (o, r) = SocketFrame(geometry, s);
+            float t = room.wallThickness, w = door.width, h = door.height;
+            Vector3 centre = o + (r * Vector3.up) * (h * 0.5f);
+            float zf = -t * 0.5f - 0.004f;
+
+            var sheet = new MeshBuild(1);
+            sheet.Quad(0, new Vector3(0f, 0f, zf), new Vector3(w * 0.5f, 0f, 0f), new Vector3(0f, h * 0.5f, 0f), Vector3.back, false);
+            Part(geometry, $"CutPanel_{id}_Sheet", centre, r, sheet.Build($"Comic_CutSheet_{id}"), mat("Paper"));
+
+            // dashed line: a rectangle inset from the edge, dashes centred on each side
+            var dash = new MeshBuild(1);
+            float zl = zf - 0.003f, hx = w * 0.5f - CutDashInset, hy = h * 0.5f - CutDashInset;
+            void Side(Vector3 a, Vector3 b)
+            {
+                float len = (b - a).magnitude;
+                int n = Mathf.Max(1, Mathf.FloorToInt((len + CutDashGap) / (CutDashLength + CutDashGap)));
+                float used = n * CutDashLength + (n - 1) * CutDashGap, start = (len - used) * 0.5f;
+                Vector3 dir = (b - a) / len;
+                for (int i = 0; i < n; i++)
+                {
+                    Vector3 c = a + dir * (start + i * (CutDashLength + CutDashGap) + CutDashLength * 0.5f);
+                    Vector3 size = new Vector3(Mathf.Abs(dir.x) > 0.5f ? CutDashLength : CutInk, Mathf.Abs(dir.y) > 0.5f ? CutDashLength : CutInk, 0.004f);
+                    dash.Box(0, new Vector3(c.x, c.y, zl), size, false);
+                }
+            }
+            Side(new Vector3(-hx, hy, 0f), new Vector3(hx, hy, 0f));
+            Side(new Vector3(-hx, -hy, 0f), new Vector3(hx, -hy, 0f));
+            Side(new Vector3(-hx, -hy, 0f), new Vector3(-hx, hy, 0f));
+            Side(new Vector3(hx, -hy, 0f), new Vector3(hx, hy, 0f));
+            Part(geometry, $"CutPanel_{id}_Dashes", centre, r, dash.Build($"Comic_CutDashes_{id}"), mat("Ink"));
+
+            // scissors on the top line, near the left corner: two ring handles and two crossed blades
+            var sc = new MeshBuild(1);
+            Vector3 pivot = new Vector3(-hx + 0.5f, hy, zl - 0.002f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                // blade: a long thin triangle from the pivot toward +x, opening by ±12°
+                float ang = side * 12f * Mathf.Deg2Rad;
+                Vector3 along = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0f), across = new Vector3(-along.y, along.x, 0f);
+                sc.Tri(0, pivot - along * 0.05f + across * 0.035f, pivot - along * 0.05f - across * 0.035f, pivot + along * 0.36f, Vector3.back, false);
+                // handle ring behind the pivot (an octagon ring of quads)
+                Vector3 hc = pivot - along * 0.2f + across * (side * 0.03f);
+                const int seg = 10;
+                for (int i = 0; i < seg; i++)
+                {
+                    float a0 = 2f * Mathf.PI * i / seg, a1 = 2f * Mathf.PI * (i + 1) / seg;
+                    Vector3 Ring(float rr, float aa) => hc + new Vector3(Mathf.Cos(aa) * rr, Mathf.Sin(aa) * rr * 0.8f, 0f);
+                    Vector3 p0 = Ring(0.11f, a0), p1 = Ring(0.11f, a1), p2 = Ring(0.065f, a1), p3 = Ring(0.065f, a0);
+                    sc.Tri(0, p0, p1, p2, Vector3.back, false);
+                    sc.Tri(0, p0, p2, p3, Vector3.back, false);
+                }
+            }
+            Part(geometry, $"CutPanel_{id}_Scissors", centre, r, sc.Build($"Comic_CutScissors_{id}"), mat("FrameRed"));
+        }
+
+        static void Part(Transform geometry, string name, Vector3 position, Quaternion rotation, Mesh mesh, Material material)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(geometry, false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = rotation;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = material;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
         // ------------------------------------------------------------------------------------------ safety band
 
         /// <summary>
-        /// The band fill draws nothing until RoomRotationController's rejection flash sets its colour (alpha 1); the
-        /// band edge lines keep only ticks where they meet the face edges; the centre lines are dropped. Renderers and
-        /// names stay under SafetyBand, so the flash still finds them.
+        /// Comic_v4 (user 2026-11-13): the band fill draws nothing until RoomRotationController's rejection flash sets
+        /// its colour (alpha 1); every solver band line (edges and centre) is gone; instead a thin continuous stripe
+        /// runs along the twelve cube edges (on both faces at each edge, interrupted at door / panel / aperture
+        /// openings), quiet translucent navy. The stripes live under SafetyBand, so the same lookup flashes them red.
+        /// The Signal Red axis discs are not drawn (kept as empty stubs: names unchanged).
         /// </summary>
         static void QuietBand(Transform geometry, RoomLayout room)
         {
@@ -275,51 +399,120 @@ namespace NullSpace.EditorTools
             fill.SetFloat("_Alpha", 0.45f);
             fill.SetFloat("_Spacing", 0.5f);
             fill.SetFloat("_Width", 1f);
-            Material tick = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "BandTick", ComicCompiledStyle.BandShader);
-            tick.SetColor("_BaseColor", ComicLevelStyle.Navy);
-            tick.SetFloat("_Alpha", 0.55f);
-            tick.SetFloat("_Spacing", 0.5f);
-            tick.SetFloat("_Width", 1f);
-            float half = room.size.x * 0.5f;
-            Vector3 pivot = room.LocalPivot;
-            int fills = 0, ticks = 0, dropped = 0;
-            var report = new System.Text.StringBuilder();
+            Material stripe = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "BandEdge", ComicCompiledStyle.BandShader);
+            stripe.SetColor("_BaseColor", ComicLevelStyle.Navy);
+            stripe.SetFloat("_Alpha", 0.9f);
+            stripe.SetFloat("_Spacing", 1000f);   // one solid stripe: no hatch period
+            stripe.SetFloat("_Width", 1f);
+            int fills = 0, dropped = 0;
             foreach (Renderer r in band.GetComponentsInChildren<Renderer>(true))
             {
-                if (r.name.StartsWith("Band_", StringComparison.Ordinal)) { r.sharedMaterial = fill; fills++; continue; }
-                if (!r.name.StartsWith("BandLine_", StringComparison.Ordinal)) continue;
-                r.sharedMaterial = tick;
-                if (r.name.Contains("_Axis")) { Hide(r.transform); dropped++; continue; }
-                Transform p = r.transform;
-                Vector3 local = band.InverseTransformPoint(p.position) - pivot; // band is at the geometry origin
-                Vector3 size = p.localScale;
-                int k = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
-                float c0 = local[k] - size[k] * 0.5f, c1 = local[k] + size[k] * 0.5f;
-                var keep = new List<(float, float)>();
-                foreach (var (lo, hi) in new[] { (-half, -half + TickLength), (half - TickLength, half) })
+                // band paint split round an aperture is named Aperture_<id>_Band_* / Aperture_<id>_BandLine_*
+                if (r.name.Contains("Band_")) { r.sharedMaterial = fill; fills++; continue; }
+                if (!r.name.Contains("BandLine_")) continue;
+                r.sharedMaterial = stripe;
+                Hide(r.transform);
+                dropped++;
+            }
+
+            // openings on the cube faces (geometry space, room at its initial pose): door / fold / cut frames,
+            // membranes, aperture frames, expanded a little
+            var holes = new List<Bounds>();
+            foreach (Renderer r in geometry.GetComponentsInChildren<Renderer>(true))
+            {
+                string n = r.name;
+                if (n.Contains("Band")) continue;   // band paint, not an opening
+                if (!(n.StartsWith("DoorFrame_", StringComparison.Ordinal) || n.StartsWith("FoldFrame_", StringComparison.Ordinal)
+                      || n.StartsWith("CutFrame_", StringComparison.Ordinal) || n.StartsWith(GreyboxRoomBuilder.MembranePrefix, StringComparison.Ordinal)
+                      || (n.StartsWith("Aperture_", StringComparison.Ordinal) && !n.Contains("_Wall_") && !n.Contains("_Floor") && !n.Contains("_Ceiling"))))
+                    continue;
+                if (!r.TryGetComponent(out MeshFilter mf) || mf.sharedMesh == null) continue;
+                Bounds lb = mf.sharedMesh.bounds;
+                var hb = new Bounds(geometry.InverseTransformPoint(r.transform.TransformPoint(lb.center)), Vector3.zero);
+                for (int i = 0; i < 8; i++)
                 {
-                    float a = Mathf.Max(lo, c0), b2 = Mathf.Min(hi, c1);
-                    if (b2 - a > 1e-3f) keep.Add(((a - local[k]) / size[k], (b2 - local[k]) / size[k]));
+                    Vector3 corner = lb.center + Vector3.Scale(lb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    hb.Encapsulate(geometry.InverseTransformPoint(r.transform.TransformPoint(corner)));
                 }
-                if (report.Length < 1500) report.Append($" {r.name}:k{k} [{c0:0.00},{c1:0.00}] keep{keep.Count};");
-                if (keep.Count == 0) { Hide(r.transform); dropped++; continue; }
-                ticks++;
-                var mb = new MeshBuild(1);
-                foreach (var (a, b2) in keep)
+                hb.Expand(0.12f);
+                holes.Add(hb);
+            }
+
+            float half = room.size.x * 0.5f;
+            Vector3 pivot = room.LocalPivot;
+            int stripes = 0;
+            var report = new System.Text.StringBuilder();
+            for (int c = 0; c < 3; c++)                    // the edge runs along axis c
+            {
+                int a = (c + 1) % 3, b2 = (c + 2) % 3;
+                foreach (int sa in new[] { -1, 1 })
+                foreach (int sb in new[] { -1, 1 })
                 {
-                    Vector3 c = Vector3.zero; c[k] = (a + b2) * 0.5f;
-                    Vector3 sz = Vector3.one; sz[k] = b2 - a;
-                    mb.Box(0, c, sz, false);
+                    // two flat strips: one on the face normal to a, one on the face normal to b2
+                    foreach (var (face, faceSign, across, acrossSign) in new[] { (a, sa, b2, sb), (b2, sb, a, sa) })
+                    {
+                        var spans = new List<(float, float)> { (-half, half) };
+                        Vector3 probe = pivot;
+                        probe[face] += faceSign * half;
+                        probe[across] += acrossSign * (half - EdgeStripeWidth * 0.5f);
+                        foreach (Bounds hb in holes)
+                        {
+                            if (Mathf.Abs(probe[face] - hb.center[face]) > hb.extents[face] + 0.05f) continue;
+                            if (Mathf.Abs(probe[across] - hb.center[across]) > hb.extents[across] + EdgeStripeWidth) continue;
+                            spans = Subtract(spans, hb.min[c] - pivot[c], hb.max[c] - pivot[c]);
+                        }
+                        var mb = new MeshBuild(1);
+                        int pieces = 0;
+                        foreach (var (lo, hi) in spans)
+                        {
+                            if (hi - lo < 0.05f) continue;
+                            Vector3 centre = pivot, size = Vector3.zero;
+                            centre[face] += faceSign * (half - EdgeStripeLift);
+                            centre[across] += acrossSign * (half - EdgeStripeLift - EdgeStripeWidth * 0.5f);
+                            centre[c] += (lo + hi) * 0.5f;
+                            size[face] = 0.002f;
+                            size[across] = EdgeStripeWidth;
+                            size[c] = hi - lo;
+                            mb.Box(0, centre, size, false);
+                            pieces++;
+                        }
+                        if (report.Length < 2000) report.Append($" {"XYZ"[c]}{sa}{sb}@{"XYZ"[face]}:{spans.Sum(x => x.Item2 - x.Item1):0.0}m/{pieces}");
+                        if (pieces == 0) continue;
+                        string axisName = "XYZ"[c].ToString();
+                        var go = new GameObject($"{EdgeStripePrefix}{axisName}_{(sa < 0 ? "N" : "P")}{(sb < 0 ? "N" : "P")}_{"XYZ"[face]}");
+                        go.transform.SetParent(geometry, false);   // built in geometry space,
+                        go.transform.SetParent(band, true);        // then kept under SafetyBand (the flash lookup)
+                        go.AddComponent<MeshFilter>().sharedMesh = mb.Build($"Comic_BandEdge_{room.roomId}_{go.name}");
+                        var mr = go.AddComponent<MeshRenderer>();
+                        mr.sharedMaterial = stripe;
+                        mr.shadowCastingMode = ShadowCastingMode.Off;
+                        mr.receiveShadows = false;
+                        stripes++;
+                    }
                 }
-                r.GetComponent<MeshFilter>().sharedMesh = mb.Build($"Comic_BandTick_{r.name}");
             }
             // the shell lamp tile at the ceiling centre would sit on a ceiling hatch / fold panel there: drop it then
             if (room.doors.Any(d => d.Side == WallSide.Ceiling))
                 foreach (Transform lamp in geometry.Cast<Transform>().Where(x => x.name == "Lamp").ToList()) Hide(lamp);
-            // the Signal Red axis discs stay (they mark the turning axes) but smaller: one accent, not a red blotch
+            int discs = 0;
             foreach (Transform disc in geometry.Cast<Transform>().Where(x => x.name.StartsWith("AxisDisc_", StringComparison.Ordinal)))
-                disc.localScale = new Vector3(disc.localScale.x * AxisDiscScale, disc.localScale.y, disc.localScale.z * AxisDiscScale);
-            Debug.Log($"[ComicDoorDecor] {room.roomId}: safety band {fills} fills flash-only, {ticks} edge ticks, {dropped} lines dropped;{report}");
+            {
+                Hide(disc);
+                discs++;
+            }
+            Debug.Log($"[ComicDoorDecor] {room.roomId}: safety band {fills} fills flash-only, {dropped} lines dropped, {stripes} edge stripes ({holes.Count} openings cut), {discs} axis discs hidden;{report}");
+        }
+
+        static List<(float, float)> Subtract(List<(float, float)> spans, float lo, float hi)
+        {
+            var o = new List<(float, float)>();
+            foreach (var (a, b) in spans)
+            {
+                if (hi <= a || lo >= b) { o.Add((a, b)); continue; }
+                if (lo > a) o.Add((a, lo));
+                if (hi < b) o.Add((hi, b));
+            }
+            return o;
         }
 
         // ------------------------------------------------------------------------------------------ helpers

@@ -70,6 +70,7 @@ namespace NullSpace.EditorTools
         {
             m_Inner.Decorate(ctx);
             int doors = ComicDoorDecor.Apply(ctx, m_Inner.Mat);
+            var (shafts, sensors) = ComicBeamDecor.Apply(ctx, m_Inner);
             var compiled = new List<string>();
             foreach (RoomLayout room in ctx.Level.rooms)
             {
@@ -81,9 +82,37 @@ namespace NullSpace.EditorTools
                 }
                 if (Apply(ctx.Rooms[room.roomId], room, asset)) compiled.Add(room.roomId);
             }
+            int plinths = RestylePlainBlocks(ctx);
             bool exterior = ApplyExterior(ctx.Level.levelId);
             if (compiled.Count > 0) RestyleLettering(ctx);
-            Debug.Log($"[ComicCompiledStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior}, {doors} wooden doors");
+            Debug.Log($"[ComicCompiledStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior}, {doors} wooden doors, {shafts} beam systems, {sensors} sensor rings, {plinths} plain blocks restyled");
+        }
+
+        /// <summary>
+        /// Comic_v4: Block fixtures without a furniture look (ledges, ridges: architecture, not furniture) read as part of
+        /// the room: cream sides with the teal dado band up to the room's dado height (a flat brown slab read as a prop).
+        /// Their collider is untouched.
+        /// </summary>
+        int RestylePlainBlocks(LevelBuildContext ctx)
+        {
+            int n = 0;
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (room.IsExterior || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
+                foreach (FixtureLayout f in room.fixtures)
+                {
+                    if (f.HasLook || f.IsSensor || f.IsTray) continue;
+                    Transform block = geometry != null ? geometry.Find($"Fixture_{f.id}") : null;
+                    if (block == null || !block.TryGetComponent(out MeshRenderer mr) || !block.TryGetComponent(out MeshFilter mf)) continue;
+                    Mesh split = ComicLevelStyle.ComicPartRenderer.WallMesh(
+                        new BoxSpec(block.name, GreyboxPart.Fixture, block.localPosition, block.localScale));
+                    if (split != null) mf.sharedMesh = split;
+                    mr.sharedMaterial = m_Inner.Mat("WallCream");
+                    n++;
+                }
+            }
+            return n;
         }
 
         /// <summary>The compiled desert (Exterior.fbx, level space) under a root at the world origin; no colliders.</summary>
@@ -188,7 +217,39 @@ namespace NullSpace.EditorTools
                 Transform label = zone.transform.Find("ExitLabel");
                 if (label == null || !label.TryGetComponent(out TextMesh _)) continue;
                 Glyphs(label, set, 0.4f, exitLetter, 0f);
+                // concept G_2: an arrow above the letters (the letters move down to make room)
+                Transform glyphs = label.Find(GlyphObjectName);
+                if (glyphs != null) glyphs.localPosition += new Vector3(0f, -0.22f, 0f);
+                var arrow = new GameObject(ExitArrowName);
+                arrow.transform.SetParent(label, false);
+                arrow.AddComponent<MeshFilter>().sharedMesh = ExitArrowMesh();
+                var ar = arrow.AddComponent<MeshRenderer>();
+                ar.sharedMaterial = exitLetter;
+                ar.shadowCastingMode = ShadowCastingMode.Off;
             }
+        }
+
+        public const string ExitArrowName = "ComicExitArrow";
+        static Mesh s_ExitArrow;
+
+        /// <summary>A flat arrow in the label's text plane (x right, y up the text, facing -z), above the letters.</summary>
+        static Mesh ExitArrowMesh()
+        {
+            if (s_ExitArrow != null) return s_ExitArrow;
+            const float y0 = 0.08f, y1 = 0.44f, tip = 0.7f, shaft = 0.035f, head = 0.15f;
+            var v = new List<Vector3>
+            {
+                new Vector3(-shaft, y0, 0f), new Vector3(shaft, y0, 0f), new Vector3(shaft, y1, 0f), new Vector3(-shaft, y1, 0f),
+                new Vector3(-head, y1, 0f), new Vector3(head, y1, 0f), new Vector3(0f, tip, 0f),
+            };
+            s_ExitArrow = new Mesh { name = "Comic_ExitArrow" };
+            s_ExitArrow.SetVertices(v);
+            s_ExitArrow.SetNormals(Enumerable.Repeat(Vector3.back, v.Count).ToList());
+            s_ExitArrow.SetColors(Enumerable.Repeat(new Color(0f, 0f, 0f, 1f), v.Count).ToList());
+            // both windings: the label's handedness is not worth betting on
+            s_ExitArrow.SetTriangles(new[] { 0, 2, 1, 0, 3, 2, 4, 6, 5, 0, 1, 2, 0, 2, 3, 4, 5, 6 }, 0);
+            s_ExitArrow.RecalculateBounds();
+            return s_ExitArrow;
         }
 
         /// <summary>Hides a TextMesh and draws its text with the bold glyph set (child, just in front of the board).</summary>

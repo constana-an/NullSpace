@@ -109,10 +109,18 @@ namespace NullSpace.EditorTools
                     int i = Array.IndexOf(args, key);
                     return i >= 0 && i + 1 < args.Length ? args[i + 1] : fallback;
                 }
-                string level = Arg("-comicLevel", DefaultLevel);
                 string style = Arg("-comicStyle", ComicLevelStyle.StyleName);
-                if (!args.Contains("-comicNoGenerate")) GenerateOne(level, true, style);
-                Run(Arg("-captureOut", "Screenshots/c3_comic_unity"), !args.Contains("-comicNoPerf"), level, ShotsFor(level, style));
+                string shotsDir = Arg("-comicShotsDir", null);
+                // -comicLevel a,b,c with -comicShotsDir <dir> (shots in <dir>/<levelId>.json, images in <out>/<levelId>/)
+                foreach (string level in Arg("-comicLevel", DefaultLevel).Split(','))
+                {
+                    if (!args.Contains("-comicNoGenerate")) GenerateOne(level, true, style);
+                    string shotFile = shotsDir != null ? Path.Combine(shotsDir, level + ".json") : Arg("-comicShots", null);
+                    ComicShot[] shots = shotFile != null ? LoadShots(shotFile) : ShotsFor(level, style);
+                    string outDir = Arg("-captureOut", "Screenshots/c3_comic_unity");
+                    if (shotsDir != null) outDir = Path.Combine(outDir, level);
+                    Run(outDir, !args.Contains("-comicNoPerf"), level, shots);
+                }
                 EditorApplication.Exit(0);
             }
             catch (Exception e)
@@ -120,6 +128,34 @@ namespace NullSpace.EditorTools
                 Debug.LogException(e);
                 EditorApplication.Exit(1);
             }
+        }
+
+        [Serializable]
+        sealed class ShotFile { public ShotData[] shots; }
+
+        [Serializable]
+        sealed class ShotData
+        {
+            public string name;
+            public Vector3 eye;
+            public float yaw, pitch;
+            public string[] folded, opened, closed;
+            public string turnRoom;
+            public Vector3 turnAxis;
+            public float turnDegrees;
+        }
+
+        /// <summary>Shots from a JSON file: {"shots": [{"name", "eye": {x,y,z}, "yaw", "pitch", "opened": ["Socket_X@0.5"], ...}]}.</summary>
+        public static ComicShot[] LoadShots(string path)
+        {
+            var file = JsonUtility.FromJson<ShotFile>(File.ReadAllText(path));
+            return file.shots.Select(d => new ComicShot
+            {
+                Name = d.name, Eye = d.eye, Yaw = d.yaw, Pitch = d.pitch,
+                Folded = d.folded != null && d.folded.Length > 0 ? d.folded : null,
+                Opened = d.opened, Closed = d.closed,
+                TurnRoom = string.IsNullOrEmpty(d.turnRoom) ? null : d.turnRoom, TurnAxis = d.turnAxis, TurnDegrees = d.turnDegrees,
+            }).ToArray();
         }
 
         /// <summary>Generates one level's scene with the comic style (the env override is set for this process).</summary>
@@ -151,6 +187,10 @@ namespace NullSpace.EditorTools
         {
             Directory.CreateDirectory(folder);
             EditorSceneManager.OpenScene(ArtCapture.ScenePathOf(level), OpenSceneMode.Single);
+            // edit mode: no Start(), so pose every comic door once (membrane / vestibule drawing follows the pose)
+            foreach (var d in UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.ComicDoorLeaves>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                d.SetOpen(d.Openness);
+            StartBeams();
             foreach (ComicShot shot in shots ?? Shots)
             {
                 using (new FoldScope(shot.Folded))
@@ -163,6 +203,28 @@ namespace NullSpace.EditorTools
                     if (perf && shot.Folded == null && shot.Crate == null && shot.TurnRoom == null) TimeShot(shot);
                 }
             }
+        }
+
+        /// <summary>
+        /// Light-beam levels in edit mode: runs the graph's Awake, the beam system's Start and the comic shaft's Start
+        /// (reflection), so the level-start beam is traced and drawn for the shots. The scene is not saved afterwards.
+        /// </summary>
+        static void StartBeams()
+        {
+            var system = UnityEngine.Object.FindAnyObjectByType<NullSpace.Puzzles.LightBeamSystem>();
+            if (system == null) return;
+            const BindingFlags f = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+            try
+            {
+                var graph = UnityEngine.Object.FindAnyObjectByType<RoomGraphManager>();
+                graph.GetType().GetMethod("Awake", f)?.Invoke(graph, null);
+                Physics.SyncTransforms();
+                system.GetType().GetMethod("Start", f)?.Invoke(system, null);
+                var shaft = system.GetComponent<NullSpace.Rendering.ComicBeamShaft>();
+                if (shaft != null) shaft.GetType().GetMethod("Start", f)?.Invoke(shaft, null);
+                Debug.Log($"[ComicCapture] beams traced in edit mode: {system.Traces.Count} traces, {(shaft != null ? shaft.ShaftCount : -1)} comic shafts");
+            }
+            catch (Exception e) { Debug.LogWarning($"[ComicCapture] edit-mode beam start failed: {e}"); }
         }
 
         /// <summary>Shows sockets in the folded state the way RoomGraphManager.ApplyMembrane does (renderers only).</summary>
