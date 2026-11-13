@@ -121,7 +121,7 @@ class Room:
         # Comic_v4: no decorative skylight in a light-beam level (the gameplay beam is the only shaft)
         beams = "sun" in level and any(r.get("apertures") for r in level["rooms"])   # = ComicBeamDecor.HasBeams
         if room.get("ceiling") and not self.rot and not beams and not any(d["wall"] == "Ceiling" for d in room["doors"]):
-            px, pz = self.patch_center()
+            px, pz = self.choose_patch()
             drop = self.H / -SHAFT_TRAVEL_UNITY.y
             sx = px - SHAFT_TRAVEL_UNITY.x * drop
             sz = pz - SHAFT_TRAVEL_UNITY.z * drop
@@ -141,6 +141,68 @@ class Room:
             if x0 <= px < x1 and z0 <= pz < z1:   # Rect.Contains: min inclusive, max exclusive
                 px = x0 - 0.1
         return px, pz
+
+    def choose_patch(self):
+        """Comic_v4 (gap 1): where the decorative shaft lands. Of the 0.25 m grid spots whose patch and skylight fit the
+        room (0.9 m margin) and stay clear of the goal (0.6 m) and of fixtures (0.3 m), the one whose shaft (the
+        floor-plan segment patch -> skylight) keeps at least 1.6 m (or as far as possible) from every doorway's approach line (opening
+        centre -> room centre, wall doors of any kind and floor hatches): the shaft never stands between the room and a
+        door. Ties go to the spot nearest the Comic_v1 default. Unity reads the result from the manifest."""
+        default = self.patch_center()
+        s = self.room["size"]
+        hx, hz = s["x"] / 2, s["z"] / 2
+        drop = self.H / -SHAFT_TRAVEL_UNITY.y
+        dx, dz = -SHAFT_TRAVEL_UNITY.x * drop, -SHAFT_TRAVEL_UNITY.z * drop   # sky = patch + (dx, dz)
+        approaches = []
+        for d in L.DOORS:
+            c = self.walls[d["wall"]].P(d["c"], 0, 0)
+            approaches.append(((c.x, c.y), (0.0, 0.0)))
+        for hc in L.HATCHES:
+            approaches.append(((hc["cx"], hc["cy"]), (0.0, 0.0)))
+        rects = []
+        for f in self.room.get("fixtures", []):
+            c = f["center"]
+            if f.get("type", "Block") == "Block":
+                sz = f["size"]
+                rects.append((c["x"] - sz["x"] / 2 - 0.3, c["x"] + sz["x"] / 2 + 0.3, c["z"] - sz["z"] / 2 - 0.3, c["z"] + sz["z"] / 2 + 0.3))
+            else:
+                h = 1.2
+                rects.append((c["x"] - h, c["x"] + h, c["z"] - h, c["z"] + h))
+        g = self.level.get("goal")
+        if g and g.get("roomId") == self.id:
+            c, sz = g["center"], g["size"]
+            rects.append((c["x"] - sz["x"] / 2 - 0.6, c["x"] + sz["x"] / 2 + 0.6, c["z"] - sz["z"] / 2 - 0.6, c["z"] + sz["z"] / 2 + 0.6))
+
+        def seg_dist(a0, a1, b0, b1):
+            def pt_seg(p, q0, q1):
+                vx, vy = q1[0] - q0[0], q1[1] - q0[1]
+                ll = vx * vx + vy * vy
+                t = 0.0 if ll < 1e-9 else max(0.0, min(1.0, ((p[0] - q0[0]) * vx + (p[1] - q0[1]) * vy) / ll))
+                return math.hypot(p[0] - q0[0] - t * vx, p[1] - q0[1] - t * vy)
+
+            def cross(o, a, b):
+                return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+            if (cross(a0, a1, b0) > 0) != (cross(a0, a1, b1) > 0) and (cross(b0, b1, a0) > 0) != (cross(b0, b1, a1) > 0):
+                return 0.0
+            return min(pt_seg(a0, b0, b1), pt_seg(a1, b0, b1), pt_seg(b0, a0, a1), pt_seg(b1, a0, a1))
+
+        best, best_key = default, None
+        m = 0.9
+        for i in range(-int(hx * 4), int(hx * 4) + 1):
+            for j in range(-int(hz * 4), int(hz * 4) + 1):
+                px, pz = i * 0.25, j * 0.25
+                sx, sz2 = px + dx, pz + dz
+                if max(abs(px), abs(sx)) > hx - m or max(abs(pz), abs(sz2)) > hz - m:
+                    continue
+                if any(x0 < px + SKY_HALF and px - SKY_HALF < x1 and z0 < pz + SKY_HALF and pz - SKY_HALF < z1 for (x0, x1, z0, z1) in rects):
+                    continue
+                # capped at 1.6 m: clear of every door approach is enough; then the spot nearest the default wins, so
+                # the shaft stays near the middle of the room (concept G_1) instead of being pushed into a corner
+                score = min([seg_dist((px, pz), (sx, sz2), a, b) for (a, b) in approaches] + [1.6])
+                key = (round(score, 2), -round(math.hypot(px - default[0], pz - default[1]), 2))
+                if best_key is None or key > best_key:
+                    best, best_key = (px, pz), key
+        return best
 
     def face_key(self, side):
         if self.rot:

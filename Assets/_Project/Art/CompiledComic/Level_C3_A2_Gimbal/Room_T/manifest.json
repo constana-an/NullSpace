@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C3_A2_Gimbal",
  "roomId": "Room_T",
- "hash": "1438c168a503fe3ef8b72c3ad8b8851810cde5f72ac27897d16f6b4ddd7f4cf6",
+ "hash": "ebcb5a543f01ae50a27ce0b7843a9113f69c805aa4a0c165476982b0ae7a13c9",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "scriptVersion": "4eb052aa30a1f60c120c21e2f7c42e2687060e5a64ab81a05008de8736ae6341",
  "lightmap": 1024,
  "texelsPerMetre": 42.4,
  "triangles": 526,

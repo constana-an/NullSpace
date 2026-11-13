@@ -1,18 +1,18 @@
 {
  "levelId": "Level_C3_C2_PaperWeight",
  "roomId": "Room_A",
- "hash": "63996b4ea3999b48cbd74a06b8bbda554d324a14a8e6bab109fbc37b30fd67bf",
+ "hash": "55784d5495e96046dc9db432fd022cffd7dd714e5e6bc6bf53265226092bbb4d",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "scriptVersion": "4eb052aa30a1f60c120c21e2f7c42e2687060e5a64ab81a05008de8736ae6341",
  "lightmap": 1024,
- "texelsPerMetre": 53.3,
- "triangles": 872,
+ "texelsPerMetre": 54.5,
+ "triangles": 866,
  "rotatable": false,
  "skylight": [
-  -0.23999998512818377,
-  0.08000000247863592
+  -1.5299999851281838,
+  -0.629999997521364
  ],
- "beams": 4,
+ "beams": 3,
  "lamp": [
   2.25,
   2.25
@@ -32,6 +32,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 4.3,
- "totalSeconds": 5.5
+ "bakeSeconds": 4.4,
+ "totalSeconds": 5.0
 }

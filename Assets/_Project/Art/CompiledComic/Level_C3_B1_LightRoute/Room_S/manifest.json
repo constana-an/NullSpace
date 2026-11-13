@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C3_B1_LightRoute",
  "roomId": "Room_S",
- "hash": "e75870383ed5bb66f6d9a0e238485f629304333070f467ff493f334d45f3505b",
+ "hash": "03265078b5b9c3645ebdd7d41c224d338b3674bd9ead2347eff44b57bd3f4510",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "scriptVersion": "4eb052aa30a1f60c120c21e2f7c42e2687060e5a64ab81a05008de8736ae6341",
  "lightmap": 1024,
  "texelsPerMetre": 42.4,
  "triangles": 718,

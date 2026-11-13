@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C3_B2_ShadowPlay",
  "roomId": "Room_T",
- "hash": "0589d898227e68a030d350e28a0ef4c577197d11dee9286863f09f64d63fdb35",
+ "hash": "a4c88c041e7740112c163e6a00a7d8e5d72c385f64dcced7583cfc05c558f51f",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "scriptVersion": "4eb052aa30a1f60c120c21e2f7c42e2687060e5a64ab81a05008de8736ae6341",
  "lightmap": 1024,
  "texelsPerMetre": 54.0,
  "triangles": 7152,
@@ -32,6 +32,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 5.1,
- "totalSeconds": 5.9
+ "bakeSeconds": 5.3,
+ "totalSeconds": 6.0
 }

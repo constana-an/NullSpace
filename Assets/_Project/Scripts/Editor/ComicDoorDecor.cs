@@ -296,7 +296,7 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------ cut sheet
 
-        public const float CutDashLength = 0.16f, CutDashGap = 0.1f, CutDashInset = 0.16f, CutInk = 0.035f;
+        public const float CutDashLength = 0.18f, CutDashGap = 0.1f, CutDashInset = 0.16f, CutInk = 0.05f;
 
         /// <summary>
         /// Comic_v4 cut panels: a paper sheet over the opening (room face) with a dashed ink cut line round it and a
@@ -312,7 +312,7 @@ namespace NullSpace.EditorTools
             {
                 if (piece.name == $"CutPanel_{id}" || piece.name.StartsWith($"CutPanel_{id}_", StringComparison.Ordinal)) Hide(piece);
                 else if (piece.name.StartsWith($"CutEdge_{id}_", StringComparison.Ordinal) && piece.TryGetComponent(out Renderer er))
-                    er.sharedMaterial = mat("Paper");
+                    er.sharedMaterial = PaperUnlit(mat);
             }
             var (o, r) = SocketFrame(geometry, s);
             float t = room.wallThickness, w = door.width, h = door.height;
@@ -321,7 +321,7 @@ namespace NullSpace.EditorTools
 
             var sheet = new MeshBuild(1);
             sheet.Quad(0, new Vector3(0f, 0f, zf), new Vector3(w * 0.5f, 0f, 0f), new Vector3(0f, h * 0.5f, 0f), Vector3.back, false);
-            Part(geometry, $"CutPanel_{id}_Sheet", centre, r, sheet.Build($"Comic_CutSheet_{id}"), mat("Paper"));
+            Part(geometry, $"CutPanel_{id}_Sheet", centre, r, sheet.Build($"Comic_CutSheet_{id}"), PaperUnlit(mat));
 
             // dashed line: a rectangle inset from the edge, dashes centred on each side
             var dash = new MeshBuild(1);
@@ -347,26 +347,37 @@ namespace NullSpace.EditorTools
 
             // scissors on the top line, near the left corner: two ring handles and two crossed blades
             var sc = new MeshBuild(1);
-            Vector3 pivot = new Vector3(-hx + 0.5f, hy, zl - 0.002f);
+            // Comic_v4 gap 5: about 1 m long, so it reads from across the room (was 0.6 m)
+            Vector3 pivot = new Vector3(-hx + 0.78f, hy, zl - 0.002f);
             foreach (int side in new[] { -1, 1 })
             {
                 // blade: a long thin triangle from the pivot toward +x, opening by ±12°
                 float ang = side * 12f * Mathf.Deg2Rad;
                 Vector3 along = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0f), across = new Vector3(-along.y, along.x, 0f);
-                sc.Tri(0, pivot - along * 0.05f + across * 0.035f, pivot - along * 0.05f - across * 0.035f, pivot + along * 0.36f, Vector3.back, false);
+                sc.Tri(0, pivot - along * 0.08f + across * 0.06f, pivot - along * 0.08f - across * 0.06f, pivot + along * 0.6f, Vector3.back, false);
                 // handle ring behind the pivot (an octagon ring of quads)
-                Vector3 hc = pivot - along * 0.2f + across * (side * 0.03f);
+                Vector3 hc = pivot - along * 0.3f + across * (side * 0.05f);
                 const int seg = 10;
                 for (int i = 0; i < seg; i++)
                 {
                     float a0 = 2f * Mathf.PI * i / seg, a1 = 2f * Mathf.PI * (i + 1) / seg;
                     Vector3 Ring(float rr, float aa) => hc + new Vector3(Mathf.Cos(aa) * rr, Mathf.Sin(aa) * rr * 0.8f, 0f);
-                    Vector3 p0 = Ring(0.11f, a0), p1 = Ring(0.11f, a1), p2 = Ring(0.065f, a1), p3 = Ring(0.065f, a0);
+                    Vector3 p0 = Ring(0.17f, a0), p1 = Ring(0.17f, a1), p2 = Ring(0.1f, a1), p3 = Ring(0.1f, a0);
                     sc.Tri(0, p0, p1, p2, Vector3.back, false);
                     sc.Tri(0, p0, p2, p3, Vector3.back, false);
                 }
             }
             Part(geometry, $"CutPanel_{id}_Scissors", centre, r, sc.Build($"Comic_CutScissors_{id}"), mat("FrameRed"));
+        }
+
+        /// <summary>Comic_v4 gap 4: paper is always the lit cream (a cut sheet in a ceiling read grey-lavender in shade).</summary>
+        static Material PaperUnlit(Func<string, Material> mat)
+        {
+            Material paper = mat("Paper");
+            Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "PaperUnlit", ComicLevelStyle.ToonShader);
+            m.CopyPropertiesFromMaterial(paper);
+            m.SetFloat("_Unlit", 1f);
+            return m;
         }
 
         static void Part(Transform geometry, string name, Vector3 position, Quaternion rotation, Mesh mesh, Material material)

@@ -89,7 +89,7 @@ namespace NullSpace.EditorTools
 
         /// <summary>
         /// Concentric rings in a unit cube's face plane normal to axis <paramref name="thin"/> (both faces, so it reads
-        /// whichever way the cube points): outer ring (base), pale band (alt), eye (base); a thin rim round the edge.
+        /// whichever way the cube points), reaching twice the sensor's radius: gold / pale / gold / pale / gold eye.
         /// </summary>
         static Mesh RingMesh(int thin)
         {
@@ -100,7 +100,9 @@ namespace NullSpace.EditorTools
             var col = new List<Color>();
             var tris = new List<int>();
             const int seg = 48;
-            var bands = new[] { (0.5f, 0.36f, false), (0.36f, 0.2f, true), (0.2f, 0f, false) };
+            // Comic_v4 gap 3: a G_2-sized target (1.6 m across: two gold rings and a gold eye with pale bands between)
+            // round the 0.8 m sensor; the sensor itself is the inner pale band and eye (radius 0.5 in this mesh)
+            var bands = new[] { (1f, 0.86f, false), (0.86f, 0.62f, true), (0.62f, 0.5f, false), (0.5f, 0.22f, true), (0.22f, 0f, false) };
             foreach (int side in new[] { 1, -1 })
             {
                 Vector3 normal = Vector3.zero;

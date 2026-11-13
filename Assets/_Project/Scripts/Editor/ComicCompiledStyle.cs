@@ -80,7 +80,13 @@ namespace NullSpace.EditorTools
                     if (why != null) Debug.LogWarning($"[ComicCompiledStyle] {ctx.Level.levelId}/{room.roomId}: {why}; Comic_v1 room kept.");
                     continue;
                 }
-                if (Apply(ctx.Rooms[room.roomId], room, asset)) compiled.Add(room.roomId);
+                if (Apply(ctx.Rooms[room.roomId], room, asset))
+                {
+                    compiled.Add(room.roomId);
+                    // the real-time shaft follows the skylight the compiler placed (Comic_v4: kept off door approaches)
+                    if (asset.Skylight.HasValue)
+                        m_Inner.MoveSkylightShaft(ctx.Rooms[room.roomId].Find(GreyboxRoomBuilder.GeometryName), room, asset.Skylight.Value);
+                }
             }
             int plinths = RestylePlainBlocks(ctx);
             bool exterior = ApplyExterior(ctx.Level.levelId);
@@ -96,6 +102,11 @@ namespace NullSpace.EditorTools
         int RestylePlainBlocks(LevelBuildContext ctx)
         {
             int n = 0;
+            // Comic_v4 gap 4: the wall cream with a low shade threshold, so the vertical sides read like the (baked, lit)
+            // walls instead of the grey-lavender shade tone
+            Material plinth = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "PlinthCream", ComicLevelStyle.ToonShader);
+            plinth.CopyPropertiesFromMaterial(m_Inner.Mat("WallCream"));
+            plinth.SetFloat("_ShadeThreshold", -0.6f);
             foreach (RoomLayout room in ctx.Level.rooms)
             {
                 if (room.IsExterior || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
@@ -108,7 +119,9 @@ namespace NullSpace.EditorTools
                     Mesh split = ComicLevelStyle.ComicPartRenderer.WallMesh(
                         new BoxSpec(block.name, GreyboxPart.Fixture, block.localPosition, block.localScale));
                     if (split != null) mf.sharedMesh = split;
-                    mr.sharedMaterial = m_Inner.Mat("WallCream");
+                    mr.sharedMaterial = plinth;
+                    // the toon shader ignores receiveShadows: a casting block self-shadows its sides into the shade tone
+                    mr.shadowCastingMode = ShadowCastingMode.Off;
                     n++;
                 }
             }
@@ -362,6 +375,8 @@ namespace NullSpace.EditorTools
         public string Hash;
         /// <summary>Block fixture ids the compiled shell draws as furniture (manifest "furniture").</summary>
         public string[] Furniture;
+        /// <summary>The compiled skylight's centre (room-local x, z), or null when the room has none.</summary>
+        public Vector2? Skylight;
 
         public static string FolderOf(string levelId, string roomId) => $"{ComicCompiledStyle.CompiledFolder}/{levelId}/{roomId}";
 
@@ -383,7 +398,8 @@ namespace NullSpace.EditorTools
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/Room.fbx");
             var light = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/Light.png");
             if (model == null || light == null) { why = "manifest without Room.fbx / Light.png"; return false; }
-            room = new ComicCompiledRoom { Folder = folder, Model = model, LightMask = light, Hash = manifest.hash, Furniture = manifest.furniture };
+            room = new ComicCompiledRoom { Folder = folder, Model = model, LightMask = light, Hash = manifest.hash, Furniture = manifest.furniture,
+                Skylight = manifest.skylight != null && manifest.skylight.Length == 2 ? new Vector2(manifest.skylight[0], manifest.skylight[1]) : (Vector2?)null };
             return true;
         }
 
@@ -435,6 +451,8 @@ namespace NullSpace.EditorTools
         {
             public string hash;
             public string[] furniture;
+            /// <summary>Skylight centre (room-local x, z) the compiler chose, or empty: no skylight.</summary>
+            public float[] skylight;
         }
     }
 

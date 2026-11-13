@@ -1,18 +1,18 @@
 {
  "levelId": "Level_C3_T1_FirstCrease",
  "roomId": "Room_H",
- "hash": "06913f640b58970c820979330812c07fdcc6146c0f5a668f2c41bf13c37bc684",
+ "hash": "5d6bb01489a2954e205c5401264d163481f12617f709273f2e997943b958d617",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "scriptVersion": "4eb052aa30a1f60c120c21e2f7c42e2687060e5a64ab81a05008de8736ae6341",
  "lightmap": 1024,
- "texelsPerMetre": 52.2,
- "triangles": 7464,
+ "texelsPerMetre": 53.0,
+ "triangles": 7458,
  "rotatable": false,
  "skylight": [
-  -0.23999998512818377,
-  0.08000000247863592
+  -0.2799999851281838,
+  1.620000002478636
  ],
- "beams": 4,
+ "beams": 3,
  "lamp": [
   -2.25,
   -2.5
@@ -35,6 +35,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 6.1,
- "totalSeconds": 7.5
+ "bakeSeconds": 5.0,
+ "totalSeconds": 5.9
 }
