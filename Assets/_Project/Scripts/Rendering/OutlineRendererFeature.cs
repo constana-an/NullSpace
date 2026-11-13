@@ -14,6 +14,8 @@ namespace NullSpace.Rendering
     ///    onto the camera colour before transparents (so glass tints lines behind it and the HUD is never outlined).
     /// Settings come from the <see cref="NullSpaceOutline"/> volume component; when it is inactive nothing is
     /// enqueued and no normals prepass is requested.
+    /// Comic edges (<see cref="NullSpaceOutline.comicEdges"/>, chapter 3 trial): an extra R8 ink mask is filled from
+    /// renderers with a <c>NullSpaceInkMask</c> pass (the light shaft), and the edge pass is compiled with _COMIC_EDGES.
     /// </summary>
     public sealed class OutlineRendererFeature : ScriptableRendererFeature
     {
@@ -58,6 +60,9 @@ namespace NullSpace.Rendering
             static readonly int s_Fade = Shader.PropertyToID("_OutlineFade");
             static readonly int s_Color = Shader.PropertyToID("_OutlineColor");
             static readonly int s_Mask = Shader.PropertyToID("_OutlineMask");
+            static readonly int s_InkMask = Shader.PropertyToID("_InkMask");
+            static readonly ShaderTagId s_InkTag = new ShaderTagId("NullSpaceInkMask");
+            const string ComicKeyword = "_COMIC_EDGES";
 
             static readonly List<ShaderTagId> s_Tags = new List<ShaderTagId>
             {
@@ -83,6 +88,8 @@ namespace NullSpace.Rendering
             {
                 public Material material;
                 public TextureHandle mask;
+                public TextureHandle ink;
+                public bool comic;
             }
 
             public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
@@ -116,25 +123,57 @@ namespace NullSpace.Rendering
                     builder.SetRenderFunc((MaskData d, RasterGraphContext ctx) => ctx.cmd.DrawRendererList(d.list));
                 }
 
+                bool comic = Settings.comicEdges.value;
+                TextureHandle ink = TextureHandle.nullHandle;
+                if (comic)
+                {
+                    desc.name = "_InkMask";
+                    ink = renderGraph.CreateTexture(desc);
+                    using (var builder = renderGraph.AddRasterRenderPass<MaskData>("NullSpace Ink Mask", out var data, profilingSampler))
+                    {
+                        var draw = RenderingUtils.CreateDrawingSettings(s_InkTag, rendering, camera, lights, SortingCriteria.CommonTransparent);
+                        var filter = new FilteringSettings(RenderQueueRange.all);
+                        data.list = renderGraph.CreateRendererList(new RendererListParams(rendering.cullResults, draw, filter));
+                        builder.UseRendererList(data.list);
+                        builder.SetRenderAttachment(ink, 0, AccessFlags.Write);
+                        builder.SetRenderAttachmentDepth(resources.activeDepthTexture, AccessFlags.Read);
+                        builder.SetRenderFunc((MaskData d, RasterGraphContext ctx) => ctx.cmd.DrawRendererList(d.list));
+                    }
+                }
+
                 float height = camera.cameraTargetDescriptor.height;
                 float halfWidthPx = Settings.width.value * (height / 1080f);
                 m_Material.SetVector(s_Params, new Vector4(halfWidthPx, Settings.depthThreshold.value,
                     Mathf.Cos(Settings.normalThreshold.value * Mathf.Deg2Rad), 0f));
                 m_Material.SetVector(s_Fade, new Vector4(Settings.fadeStart.value,
                     Mathf.Max(Settings.fadeEnd.value, Settings.fadeStart.value + 0.01f), Settings.farStrength.value, 0f));
-                m_Material.SetColor(s_Color, Settings.color.value);
+                // _OutlineColor is not a declared material property, so SetColor passes it through unconverted: the
+                // Art styles' line colour has always been the sRGB value read as linear (a lighter navy, tuned that
+                // way). Comic ink must be the palette's display colour, so it is converted here, in comic mode only.
+                Color lineColor = Settings.color.value;
+                if (comic && QualitySettings.activeColorSpace == ColorSpace.Linear) lineColor = lineColor.linear;
+                m_Material.SetColor(s_Color, lineColor);
 
                 using (var builder = renderGraph.AddRasterRenderPass<EdgeData>("NullSpace Outline Edges", out var data, profilingSampler))
                 {
                     data.material = m_Material;
                     data.mask = mask;
+                    data.ink = ink;
+                    data.comic = comic;
                     builder.UseTexture(mask, AccessFlags.Read);
+                    if (comic) builder.UseTexture(ink, AccessFlags.Read);
                     if (resources.cameraDepthTexture.IsValid()) builder.UseTexture(resources.cameraDepthTexture, AccessFlags.Read);
                     if (resources.cameraNormalsTexture.IsValid()) builder.UseTexture(resources.cameraNormalsTexture, AccessFlags.Read);
                     builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.ReadWrite);
                     builder.SetRenderFunc((EdgeData d, RasterGraphContext ctx) =>
                     {
                         d.material.SetTexture(s_Mask, d.mask);
+                        if (d.comic)
+                        {
+                            d.material.EnableKeyword(ComicKeyword);
+                            d.material.SetTexture(s_InkMask, d.ink);
+                        }
+                        else d.material.DisableKeyword(ComicKeyword);
                         ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 0, MeshTopology.Triangles, 3);
                     });
                 }

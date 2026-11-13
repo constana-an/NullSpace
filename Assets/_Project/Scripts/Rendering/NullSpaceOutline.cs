@@ -25,6 +25,8 @@ namespace NullSpace.Rendering
         public MinFloatParameter fadeEnd = new MinFloatParameter(45f, 0f);
         [Tooltip("Opacity and width factor reached at fadeEnd.")]
         public ClampedFloatParameter farStrength = new ClampedFloatParameter(0.45f, 0f, 1f);
+        [Tooltip("Chapter 3 comic (Comic_v1): line every crease, every id (colour) boundary and the ink mask (light shaft).")]
+        public BoolParameter comicEdges = new BoolParameter(false);
 
         public bool IsActive() => active && enabled.value && width.value > 0f;
     }

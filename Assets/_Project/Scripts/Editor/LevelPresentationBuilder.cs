@@ -40,7 +40,7 @@ namespace NullSpace.EditorTools
             return levelId =>
             {
                 // Chapters_Design §5: the chapter's style wins; LevelStyleResolver falls back to LevelStyles.json.
-                string name = LevelStyleResolver.StyleNameFor(levelId);
+                string name = StyleOverride(levelId) ?? LevelStyleResolver.StyleNameFor(levelId);
                 bool art = name == ArtLevelStyle.StyleName || name == ArtLevelStyle.StyleNameV2;
                 LevelMood mood = art && moods.TryGetValue(levelId, out LevelMood m) && !m.IsEmpty ? m : null;
                 string key = mood != null ? name + "|" + levelId : name;
@@ -56,6 +56,25 @@ namespace NullSpace.EditorTools
             };
         }
 
+        /// <summary>
+        /// Trial looks without touching LevelStyles.json / Chapters.json: the environment variable
+        /// <c>NULLSPACE_STYLE_OVERRIDE</c> = <c>levelId=Style[,levelId=Style…]</c> (e.g.
+        /// <c>Level_C3_T1_FirstCrease=Comic_v1</c>) wins for the listed levels in this generation run only.
+        /// </summary>
+        public const string StyleOverrideVariable = "NULLSPACE_STYLE_OVERRIDE";
+
+        public static string StyleOverride(string levelId)
+        {
+            string raw = Environment.GetEnvironmentVariable(StyleOverrideVariable);
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            foreach (string pair in raw.Split(','))
+            {
+                string[] kv = pair.Split('=');
+                if (kv.Length == 2 && kv[0].Trim() == levelId && kv[1].Trim().Length > 0) return kv[1].Trim();
+            }
+            return null;
+        }
+
         static ILevelStyle Create(string name)
         {
             switch (name)
@@ -64,6 +83,7 @@ namespace NullSpace.EditorTools
                 case ArtLevelStyle.StyleName: return new ArtLevelStyle();
                 case ArtLevelStyle.StyleNameV2: return new ArtLevelStyle(v2: true);
                 case PaperLevelStyle.StyleName: return new CompiledPaperStyle(new PaperLevelStyle());   // Paper_v1 + compiled rooms
+                case ComicLevelStyle.StyleName: return new ComicLevelStyle();   // chapter 3 comic trial (env override only)
                 default: throw new ArgumentException($"Unknown level style '{name}' in {StylesPath}.");
             }
         }
