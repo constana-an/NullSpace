@@ -1,0 +1,35 @@
+{
+ "levelId": "Level_C3_C2_PaperWeight",
+ "roomId": "Room_S",
+ "hash": "815eee39bd2be458dde8f2e2e9c78e54120d6370248f7e7eb0f59ef0b3d1e6a5",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "lightmap": 1024,
+ "texelsPerMetre": 56.5,
+ "triangles": 7202,
+ "rotatable": false,
+ "skylight": null,
+ "beams": 2,
+ "lamp": [
+  -2.5,
+  2.0
+ ],
+ "props": [
+  "lamp",
+  "poster"
+ ],
+ "furniture": [
+  "Plant_S",
+  "Crates_S"
+ ],
+ "openings": [
+  "Socket_S_bad"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 3.5,
+  "z": 8.0
+ },
+ "bakeSeconds": 5.0,
+ "totalSeconds": 6.2
+}

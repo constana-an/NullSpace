@@ -1,0 +1,39 @@
+{
+ "levelId": "Level_C3_C1_MeasureTwice",
+ "roomId": "Room_X",
+ "hash": "c15bac093a752a4252cdc6d7168fe4832d1180d21a10498b785debc5faccdc74",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "87aaec3894ce7c3e8a62ec6e62de6b786180696d4d79faf40fa80f4c46e653f9",
+ "lightmap": 1024,
+ "texelsPerMetre": 56.1,
+ "triangles": 7180,
+ "rotatable": false,
+ "skylight": [
+  -1.069999986987161,
+  0.19000000216880641
+ ],
+ "beams": 3,
+ "lamp": [
+  -2.25,
+  -2.5
+ ],
+ "props": [
+  "lamp",
+  "poster"
+ ],
+ "furniture": [
+  "Plant_X",
+  "Crates_X",
+  "Bench_X"
+ ],
+ "openings": [
+  "Socket_X_entry"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 3.5,
+  "z": 8.0
+ },
+ "bakeSeconds": 5.3,
+ "totalSeconds": 6.8
+}
