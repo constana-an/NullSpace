@@ -1,0 +1,31 @@
+{
+ "levelId": "Level_C3_A1_Crosswise",
+ "roomId": "Room_T",
+ "hash": "2a7e4911b8ef191e03cde5b51f79065c9b00507e3d74080f1f19da70170de33b",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "68bd149a2a448b510d4068f3352bb389337b85a471480c8e21f1008b4b9d9797",
+ "lightmap": 1024,
+ "texelsPerMetre": 42.4,
+ "triangles": 400,
+ "rotatable": true,
+ "skylight": null,
+ "beams": 0,
+ "lamp": null,
+ "props": [
+  "poster",
+  "poster"
+ ],
+ "openings": [
+  "Socket_T_01",
+  "Socket_T_02",
+  "Socket_T_03",
+  "Socket_T_f1"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 8,
+  "z": 8.0
+ },
+ "bakeSeconds": 1.5,
+ "totalSeconds": 1.9
+}

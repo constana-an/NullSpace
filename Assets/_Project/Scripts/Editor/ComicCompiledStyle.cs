@@ -1,0 +1,414 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using NullSpace.Rooms;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace NullSpace.EditorTools
+{
+    /// <summary>
+    /// Chapter 3 comic look v2 (ArtBible/Chapter3_Comic_Direction.md, concept G_1 / G_2): Comic_v1 plus rooms modelled
+    /// in Blender by the comic room compiler (Tools/Blender/comic/compile_comic_room.py). Comic_v1 decorates the level
+    /// unchanged; then every room that has a fresh compiled asset (Art/CompiledComic/&lt;levelId&gt;/&lt;roomId&gt;,
+    /// manifest hash = level JSON + room + style + compiler scripts) shows the compiled shell (walls, dado, checker
+    /// floor with tile joints, beams, skylight well, window frames with mullions, props, baked room-space light) instead
+    /// of Comic_v1's real-time shell. A room without a fresh asset keeps Comic_v1.
+    /// Gameplay renderers stay real-time with Comic_v1's look (fold panels and frames, membranes, door frames, sensors,
+    /// beams, boxes, EXIT pad, nameplates, safety bands); this style only hides the shell pieces it replaces.
+    /// Not in LevelStyles.json: selected with <c>NULLSPACE_STYLE_OVERRIDE=&lt;levelId&gt;=Comic_v2</c>.
+    /// Presentation only: never a collider (LevelPresentationBuilder checks).
+    /// </summary>
+    public sealed class ComicCompiledStyle : ILevelStyle
+    {
+        public const string StyleName = "Comic_v2";
+        public const string StyleVersion = "comic-compiled-1";          // = compile_comic_room.py STYLE_VERSION
+        public const string CompiledFolder = "Assets/_Project/Art/CompiledComic";
+        public const string ScriptsRoot = "Tools/Blender";
+        /// <summary>= compile_comic_room.py ROOM_SCRIPTS (their text is part of the room hash).</summary>
+        public static readonly string[] RoomScripts =
+        {
+            "comic/cgeom.py", "comic/compile_comic_room.py", "comic/cpalette.py", "comic/cprops.py", "hero/common.py", "hero/layout.py",
+        };
+        /// <summary>= compile_comic_exterior.py EXTERIOR_SCRIPTS.</summary>
+        public static readonly string[] ExteriorScripts = { "comic/cgeom.py", "comic/compile_comic_exterior.py", "comic/cpalette.py" };
+        public const string ExteriorRootName = "ComicExterior";
+        public const string ShellShader = "NullSpace/SHD_Comic_Compiled";
+        public const string BandShader = "NullSpace/SHD_Comic_Band";
+        public const string ShellName = "ComicShell";
+        public const string MarkerPrefix = "Opening_";
+
+        /// <summary>Comic_v1 renderers a compiled room replaces (gameplay renderers are never in this list).</summary>
+        static bool Replaced(Renderer r)
+        {
+            string n = r.name;
+            if (n.EndsWith("_Glass", StringComparison.Ordinal)) return false;
+            if (n.StartsWith("Wall_", StringComparison.Ordinal) || n == "Floor" || n.StartsWith("Floor_", StringComparison.Ordinal)
+                || n == "Ceiling" || n.StartsWith("Ceiling_", StringComparison.Ordinal)) return true;
+            if (n.StartsWith("Comic_Beam_", StringComparison.Ordinal) || n == "Comic_SkylightCut" || n == "Comic_SkylightSky") return true;
+            if (n.StartsWith("Window_", StringComparison.Ordinal) && n.Contains("_Frame")) return true;
+            // aperture cuts of the shell (GreyboxRoomSolver.AddAperture: Aperture_<id>_<piece>_<i>)
+            if (n.StartsWith("Aperture_", StringComparison.Ordinal)
+                && (n.Contains("_Wall_") || n.Contains("_Floor") || n.Contains("_Ceiling"))) return true;
+            return false;
+        }
+
+        readonly ComicLevelStyle m_Inner;
+
+        public ComicCompiledStyle(ComicLevelStyle inner) => m_Inner = inner;
+
+        public string Name => StyleName;
+        public IRoomPartRenderer PartRenderer => m_Inner.PartRenderer;
+
+        public void Decorate(LevelBuildContext ctx)
+        {
+            m_Inner.Decorate(ctx);
+            var compiled = new List<string>();
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (room.IsExterior) continue;
+                if (!ComicCompiledRoom.TryLoad(ctx.Level.levelId, room.roomId, out ComicCompiledRoom asset, out string why))
+                {
+                    if (why != null) Debug.LogWarning($"[ComicCompiledStyle] {ctx.Level.levelId}/{room.roomId}: {why}; Comic_v1 room kept.");
+                    continue;
+                }
+                if (Apply(ctx.Rooms[room.roomId], room, asset)) compiled.Add(room.roomId);
+            }
+            bool exterior = ApplyExterior(ctx.Level.levelId);
+            if (compiled.Count > 0) RestyleLettering(ctx);
+            Debug.Log($"[ComicCompiledStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior}");
+        }
+
+        /// <summary>The compiled desert (Exterior.fbx, level space) under a root at the world origin; no colliders.</summary>
+        static bool ApplyExterior(string levelId)
+        {
+            string folder = $"{CompiledFolder}/{levelId}/Exterior";
+            if (!File.Exists($"{folder}/manifest.json")) return false;
+            string hash = JsonUtility.FromJson<ComicCompiledRoom.ManifestData>(File.ReadAllText($"{folder}/manifest.json")).hash;
+            if (hash != ComicCompiledRoom.ExteriorHashOf($"{LevelSceneGenerator.LevelsFolder}/{levelId}.json"))
+            {
+                Debug.LogWarning($"[ComicCompiledStyle] {levelId}: stale exterior (re-run compile_level.sh); none shown.");
+                return false;
+            }
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/Exterior.fbx");
+            if (model == null) return false;
+            MeshFilter[] parts = model.GetComponentsInChildren<MeshFilter>(true);
+            MeshFilter body = parts.FirstOrDefault(p => p.name == "Exterior");
+            if (body == null) return false;
+            Matrix4x4 fix = AxisFix(parts, new List<(MeshFilter, Vector3)>(), out float err);
+            if (err > 0.05f) { Debug.LogWarning($"[ComicCompiledStyle] {levelId}: exterior axis markers off by {err:F3} m; none shown."); return false; }
+            var go = new GameObject(ExteriorRootName);
+            SetLocal(go.transform, fix * LocalOf(body));
+            go.AddComponent<MeshFilter>().sharedMesh = body.sharedMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{ComicLevelStyle.MaterialPrefix}Compiled_Exterior", ShellShader);
+            mat.SetTexture("_LightMask", Texture2D.whiteTexture);
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return true;
+        }
+
+        /// <summary>
+        /// FBX axis fix-up: the rotation (+ mirror) that puts every reference marker where it belongs, including the two
+        /// axis markers (Axis_X at (1, 0.5, 0), Axis_Z at (0, 0.5, 1)) that make it unambiguous. err = worst miss (m).
+        /// </summary>
+        static Matrix4x4 AxisFix(MeshFilter[] parts, List<(MeshFilter marker, Vector3 reference)> references, out float bestErr)
+        {
+            foreach (var (axisName, expected) in new[] { ("Axis_X", new Vector3(1f, 0.5f, 0f)), ("Axis_Z", new Vector3(0f, 0.5f, 1f)) })
+            {
+                MeshFilter axis = parts.FirstOrDefault(p => p.name == axisName);
+                if (axis != null) references.Add((axis, expected));
+            }
+            Matrix4x4 best = Matrix4x4.identity;
+            bestErr = float.MaxValue;
+            foreach (float mirror in new[] { 1f, -1f })
+            foreach (int tilt in new[] { 0, -90, 90 })
+            foreach (int turn in new[] { 0, 90, 180, 270 })
+            {
+                Matrix4x4 m = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(tilt, 0f, 0f),
+                    new Vector3(mirror, 1f, 1f));
+                float err = 0f;
+                foreach (var (marker, reference) in references)
+                    err = Mathf.Max(err, (m.MultiplyPoint3x4(LocalOf(marker).MultiplyPoint3x4(marker.sharedMesh.bounds.center)) - reference).magnitude);
+                if (err < bestErr - 1e-4f) { bestErr = err; best = m; }
+            }
+            if (references.Count == 0) bestErr = float.MaxValue;
+            return best;
+        }
+
+        public const string GlyphsPath = CompiledFolder + "/_Glyphs/ComicGlyphs.json";
+        public const string GlyphObjectName = "ComicGlyphs";
+        public const float NameCap = 0.26f, LinkCap = 0.15f, PlateDepth = 0.016f;
+
+        /// <summary>
+        /// Concept plates (G_1 / G_2 "H-1"): bold dark letters on a cream board sized to the text, the board's outline
+        /// inked by the comic edge pass (its id differs from the wall); letters share the board's id (no line round each
+        /// letter). The EXIT pad gets the same bold letters. TextMeshes stay the text source (ComicGlyphText).
+        /// </summary>
+        void RestyleLettering(LevelBuildContext ctx)
+        {
+            var set = AssetDatabase.LoadAssetAtPath<TextAsset>(GlyphsPath);
+            if (set == null) { Debug.LogWarning($"[ComicCompiledStyle] {GlyphsPath} missing: Comic_v1 lettering kept."); return; }
+            Material plate = m_Inner.Mat("Plate");
+            Material letter = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "PlateLetter", ComicLevelStyle.ToonShader);
+            letter.CopyPropertiesFromMaterial(plate);
+            letter.SetColor("_BaseColor", ComicLevelStyle.Letter);
+            letter.SetColor("_AltColor", ComicLevelStyle.Letter);
+            Material pad = m_Inner.Mat("ExitPad");
+            Material exitLetter = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "ExitLetter", ComicLevelStyle.ToonShader);
+            exitLetter.CopyPropertiesFromMaterial(pad);
+            exitLetter.SetColor("_BaseColor", ComicLevelStyle.ExitLetter);
+            exitLetter.SetColor("_AltColor", ComicLevelStyle.ExitLetter);
+            exitLetter.SetFloat("_Unlit", 1f);
+
+            foreach (DoorNameplate np in UnityEngine.Object.FindObjectsByType<DoorNameplate>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Transform name = np.transform.Find(GreyboxRoomBuilder.NameplateNameLine);
+                Transform link = np.transform.Find(GreyboxRoomBuilder.NameplateLinkLine);
+                Transform board = np.transform.Find(NameplateDecor.BoardName);
+                if (name == null || link == null || board == null || !name.gameObject.activeSelf) continue;
+                float centre = (name.localPosition.y + link.localPosition.y) * 0.5f;
+                name.localPosition = new Vector3(name.localPosition.x, centre + 0.11f, name.localPosition.z);
+                link.localPosition = new Vector3(link.localPosition.x, centre - 0.15f, link.localPosition.z);
+                float w = Mathf.Max(Glyphs(name, set, NameCap, letter), Glyphs(link, set, LinkCap, letter));
+                board.localPosition = new Vector3(0f, centre - 0.01f, 0.012f);
+                board.localScale = new Vector3(Mathf.Max(0.8f, w + 0.32f), 0.62f, PlateDepth);
+                board.GetComponent<Renderer>().sharedMaterial = plate;
+            }
+            foreach (var (_, _, zone) in ctx.Goals)
+            {
+                Transform label = zone.transform.Find("ExitLabel");
+                if (label == null || !label.TryGetComponent(out TextMesh _)) continue;
+                Glyphs(label, set, 0.4f, exitLetter, 0f);
+            }
+        }
+
+        /// <summary>Hides a TextMesh and draws its text with the bold glyph set (child, just in front of the board).</summary>
+        static float Glyphs(Transform line, TextAsset set, float cap, Material mat, float z = 0.0035f)
+        {
+            var text = line.GetComponent<TextMesh>();
+            line.GetComponent<MeshRenderer>().enabled = false;
+            // the hidden TextMesh is only the text source now; keep the boarded-plate colour contract (DoorLabelsTests)
+            if (line.parent != null && line.parent.Find(NameplateDecor.BoardName) != null) text.color = NullSpace.Core.NullSpacePalette.Ivory;
+            var go = new GameObject(GlyphObjectName);
+            go.transform.SetParent(line, false);
+            go.transform.localPosition = new Vector3(0f, 0f, z);
+            go.AddComponent<MeshFilter>();
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            var g = go.AddComponent<NullSpace.Rendering.ComicGlyphText>();
+            g.Configure(set, text, cap);
+            return g.Width;
+        }
+
+        static bool Apply(Transform root, RoomLayout room, ComicCompiledRoom asset)
+        {
+            Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
+            Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
+            MeshFilter[] parts = asset.Model.GetComponentsInChildren<MeshFilter>(true);
+            MeshFilter shell = parts.FirstOrDefault(p => p.name == "Shell");
+            List<MeshFilter> markers = parts.Where(p => p.name.StartsWith(MarkerPrefix, StringComparison.Ordinal)).ToList();
+            if (shell == null || markers.Count == 0)
+            {
+                Debug.LogWarning($"[ComicCompiledStyle] {room.roomId}: Room.fbx has no Shell / opening markers; Comic_v1 room kept.");
+                return false;
+            }
+            var references = new List<(MeshFilter marker, Vector3 reference)>();
+            foreach (MeshFilter m in markers)
+            {
+                string id = m.name.Substring(MarkerPrefix.Length);
+                Transform s = sockets != null ? sockets.Find(id) : null;
+                DoorLayout door = room.doors.Find(d => d.socketId == id);
+                if (s == null || door == null) continue;
+                Vector3 world = s.position + s.up * (door.height * 0.5f) - s.forward * (room.wallThickness * 0.5f + 0.01f);
+                references.Add((m, geometry.InverseTransformPoint(world)));
+            }
+            int openings = references.Count;
+            Matrix4x4 best = AxisFix(parts, references, out float bestErr);
+            if (openings == 0 || bestErr > 0.05f)
+            {
+                Debug.LogWarning($"[ComicCompiledStyle] {room.roomId}: openings do not match the sockets (worst {bestErr:F3} m over {references.Count}); Comic_v1 room kept.");
+                return false;
+            }
+
+            int hidden = 0;
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+                if (Replaced(r)) { r.enabled = false; hidden++; }
+
+            if (room.IsRotatable)
+            {
+                // the safety band stays real-time (it flashes red on a rejected turn) but as hatching over the face colours
+                Material band = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "BandHatch", BandShader);
+                band.SetColor("_BaseColor", ComicLevelStyle.Navy);
+                band.SetFloat("_Alpha", 0.16f);
+                band.SetFloat("_Spacing", 0.5f);
+                band.SetFloat("_Width", 0.2f);
+                Transform bands = geometry.Find(GreyboxRoomBuilder.SafetyBandName);
+                if (bands != null)
+                    foreach (Renderer r in bands.GetComponentsInChildren<Renderer>(true))
+                        if (r.name.StartsWith("Band_", StringComparison.Ordinal)) r.sharedMaterial = band;
+            }
+
+            var go = new GameObject(ShellName);
+            go.transform.SetParent(geometry, false);
+            SetLocal(go.transform, best * LocalOf(shell));
+            go.AddComponent<MeshFilter>().sharedMesh = shell.sharedMesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = asset.CreateMaterial();
+            renderer.shadowCastingMode = ShadowCastingMode.Off;   // closed rooms: the world key light must still reach real-time objects
+            renderer.receiveShadows = true;
+            Debug.Log($"[ComicCompiledStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris), axis fix {best.rotation.eulerAngles} x{best.lossyScale.x}, worst opening error {bestErr:F3} m, {hidden} Comic_v1 renderers hidden");
+            return true;
+        }
+
+        static Matrix4x4 LocalOf(MeshFilter f)
+        {
+            Matrix4x4 m = Matrix4x4.identity;
+            for (Transform t = f.transform; t != null && t.parent != null; t = t.parent)
+                m = Matrix4x4.TRS(t.localPosition, t.localRotation, t.localScale) * m;
+            return m;
+        }
+
+        /// <summary>TRS from a matrix that may be mirrored (negative determinant: the mirror goes into scale.x).</summary>
+        static void SetLocal(Transform t, Matrix4x4 m)
+        {
+            t.localPosition = m.GetColumn(3);
+            if (m.determinant < 0f)
+            {
+                Matrix4x4 u = m * Matrix4x4.Scale(new Vector3(-1f, 1f, 1f));
+                t.localRotation = u.rotation;
+                Vector3 sc = u.lossyScale;
+                t.localScale = new Vector3(-sc.x, sc.y, sc.z);
+            }
+            else
+            {
+                t.localRotation = m.rotation;
+                t.localScale = m.lossyScale;
+            }
+        }
+    }
+
+    /// <summary>One compiled comic room on disk: manifest + model + light mask, validated against the current inputs.</summary>
+    public sealed class ComicCompiledRoom
+    {
+        public string Folder;
+        public GameObject Model;
+        public Texture2D LightMask;
+        public string Hash;
+
+        public static string FolderOf(string levelId, string roomId) => $"{ComicCompiledStyle.CompiledFolder}/{levelId}/{roomId}";
+
+        /// <summary>False with why == null when the room simply has no compiled asset.</summary>
+        public static bool TryLoad(string levelId, string roomId, out ComicCompiledRoom room, out string why)
+        {
+            room = null;
+            why = null;
+            string folder = FolderOf(levelId, roomId);
+            string manifestPath = $"{folder}/manifest.json";
+            if (!File.Exists(manifestPath)) return false;
+            var manifest = JsonUtility.FromJson<ManifestData>(File.ReadAllText(manifestPath));
+            string expected = HashOf($"{LevelSceneGenerator.LevelsFolder}/{levelId}.json", roomId);
+            if (manifest.hash != expected)
+            {
+                why = $"stale compiled room (manifest {Short(manifest.hash)}, inputs {Short(expected)}): re-run Tools/Blender/comic/compile_level.sh";
+                return false;
+            }
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/Room.fbx");
+            var light = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/Light.png");
+            if (model == null || light == null) { why = "manifest without Room.fbx / Light.png"; return false; }
+            room = new ComicCompiledRoom { Folder = folder, Model = model, LightMask = light, Hash = manifest.hash };
+            return true;
+        }
+
+        public Material CreateMaterial()
+        {
+            string level = Path.GetFileName(Path.GetDirectoryName(Folder));
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{ComicLevelStyle.MaterialPrefix}Compiled_{level}_{Path.GetFileName(Folder)}",
+                ComicCompiledStyle.ShellShader);
+            mat.SetTexture("_LightMask", LightMask);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static string Short(string h) => string.IsNullOrEmpty(h) ? "-" : h.Substring(0, Math.Min(10, h.Length));
+
+        static byte[] Lf(string path) => Encoding.UTF8.GetBytes(File.ReadAllText(path).Replace("\r\n", "\n"));
+
+        /// <summary>= compile_comic_room.py room_hash: sha256(level JSON (LF) \n roomId \n style \n script version).</summary>
+        public static string HashOf(string levelJsonPath, string roomId) => HashOf(levelJsonPath, roomId, ComicCompiledStyle.RoomScripts);
+
+        /// <summary>= compile_comic_exterior.py ext_hash.</summary>
+        public static string ExteriorHashOf(string levelJsonPath) => HashOf(levelJsonPath, "Exterior", ComicCompiledStyle.ExteriorScripts);
+
+        static string HashOf(string levelJsonPath, string roomId, string[] scripts)
+        {
+            using var sha = SHA256.Create();
+            var data = new List<byte>(Lf(levelJsonPath));
+            data.AddRange(Encoding.UTF8.GetBytes($"\n{roomId}\n{ComicCompiledStyle.StyleVersion}\n{ScriptVersion(scripts)}"));
+            return Hex(sha.ComputeHash(data.ToArray()));
+        }
+
+        public static string ScriptVersion(string[] scripts)
+        {
+            using var sha = SHA256.Create();
+            var data = new List<byte>();
+            foreach (string rel in scripts)
+            {
+                data.AddRange(Encoding.UTF8.GetBytes(Path.GetFileName(rel) + "\n"));
+                data.AddRange(Lf($"{ComicCompiledStyle.ScriptsRoot}/{rel}"));
+                data.Add((byte)'\n');
+            }
+            return Hex(sha.ComputeHash(data.ToArray()));
+        }
+
+        static string Hex(byte[] b) => string.Concat(b.Select(x => x.ToString("x2")));
+
+        [Serializable]
+        public sealed class ManifestData
+        {
+            public string hash;
+        }
+    }
+
+    /// <summary>Import settings for compiled comic rooms: no materials / colliders, file normals, linear light masks.</summary>
+    public sealed class ComicCompiledImport : AssetPostprocessor
+    {
+        bool Compiled => assetPath.StartsWith(ComicCompiledStyle.CompiledFolder + "/", StringComparison.Ordinal);
+
+        void OnPreprocessModel()
+        {
+            if (!Compiled) return;
+            var mi = (ModelImporter)assetImporter;
+            mi.materialImportMode = ModelImporterMaterialImportMode.None;
+            mi.importAnimation = false;
+            mi.importCameras = false;
+            mi.importLights = false;
+            mi.addCollider = false;
+            mi.isReadable = false;
+            mi.weldVertices = false;
+            mi.importNormals = ModelImporterNormals.Import;
+            mi.importTangents = ModelImporterTangents.None;
+            mi.generateSecondaryUV = false;
+            mi.meshCompression = ModelImporterMeshCompression.Off;
+            mi.optimizeMeshVertices = false;
+        }
+
+        void OnPreprocessTexture()
+        {
+            if (!Compiled) return;
+            var ti = (TextureImporter)assetImporter;
+            ti.sRGBTexture = false;
+            ti.mipmapEnabled = true;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            ti.filterMode = FilterMode.Bilinear;
+            ti.maxTextureSize = 4096;
+            ti.textureCompression = TextureImporterCompression.CompressedHQ;
+        }
+    }
+}

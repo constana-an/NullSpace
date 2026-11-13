@@ -35,6 +35,44 @@ namespace NullSpace.EditorTools
             /// <summary>Capture-only crate (not in the level, no collider), to show the hard cast shadow rule in a
             /// level without movable objects. Bottom centre, world.</summary>
             public Vector3? Crate;
+            /// <summary>Capture-only room turn: rotate this room's root about its cell centre (renderers follow; the
+            /// compiled room's baked tones are in room space, so they turn with it).</summary>
+            public string TurnRoom;
+            public Vector3 TurnAxis;
+            public float TurnDegrees;
+        }
+
+        /// <summary>Comic_v2 evidence shots per level (Screenshots/c3_comic_v2).</summary>
+        public static ComicShot[] ShotsFor(string level, string style)
+        {
+            if (style != ComicCompiledStyle.StyleName) return Shots;
+            if (level == "Level_C3_A1_Crosswise")
+                return new[]
+                {
+                    new ComicShot { Name = "A1_T_before_turn", Eye = new Vector3(-2.6f, 1.65f, -3.0f), Yaw = 28f, Pitch = 14f },
+                    new ComicShot { Name = "A1_T_after_turn_X90", Eye = new Vector3(-2.6f, 1.65f, -3.0f), Yaw = 28f, Pitch = 14f,
+                        TurnRoom = "Room_T", TurnAxis = Vector3.right, TurnDegrees = 90f },
+                    new ComicShot { Name = "A1_T_after_turn_Z90", Eye = new Vector3(-2.6f, 1.65f, -3.0f), Yaw = 28f, Pitch = 14f,
+                        TurnRoom = "Room_T", TurnAxis = Vector3.forward, TurnDegrees = 90f },
+                    new ComicShot { Name = "A1_E_overview", Eye = new Vector3(3.0f, 1.65f, -17.4f), Yaw = -30f, Pitch = 6f },
+                };
+            return new[]
+            {
+                // G_1 analogue: Room_P from its south-east corner, the north door wall ahead (window + fold door P-2),
+                // the west wall with its narrow window on the left, beams overhead.
+                new ComicShot { Name = "1_P_overview_G1", Eye = new Vector3(14.9f, 1.65f, -3.4f), Yaw = -28f, Pitch = 8f },
+                // G_2 analogue: Room_P's north wall face-on.
+                new ComicShot { Name = "2_P_door_wall_G2", Eye = new Vector3(12f, 1.55f, -2.2f), Yaw = 0f, Pitch = 8f },
+                new ComicShot { Name = "3_H_overview", Eye = new Vector3(2.9f, 1.65f, -3.4f), Yaw = -55f, Pitch = 7f },
+                new ComicShot { Name = "4_X_exit", Eye = new Vector3(15.3f, 1.65f, 8.7f), Yaw = -38f, Pitch = 9f },
+                new ComicShot { Name = "5_P_after_fold", Eye = new Vector3(12f, 1.55f, -2.2f), Yaw = 0f, Pitch = 8f,
+                    Folded = new[] { "Socket_X_f1", "Socket_P_f2" } },
+                new ComicShot { Name = "6_X_after_fold", Eye = new Vector3(13.2f, 1.65f, 10.2f), Yaw = -15f, Pitch = 2f,
+                    Folded = new[] { "Socket_X_f1", "Socket_P_f2" } },
+                // Out of Room_P's north window (offset -2): the flat desert, mesas and sky.
+                new ComicShot { Name = "7_P_window_desert", Eye = new Vector3(11.6f, 1.75f, 2.9f), Yaw = -42f, Pitch = 3f },
+                new ComicShot { Name = "8_H_window_out", Eye = new Vector3(2.6f, 1.65f, -3.0f), Yaw = 30f, Pitch = 4f },
+            };
         }
 
         public static readonly ComicShot[] Shots =
@@ -67,8 +105,9 @@ namespace NullSpace.EditorTools
                     return i >= 0 && i + 1 < args.Length ? args[i + 1] : fallback;
                 }
                 string level = Arg("-comicLevel", DefaultLevel);
-                if (!args.Contains("-comicNoGenerate")) GenerateOne(level);
-                Run(Arg("-captureOut", "Screenshots/c3_comic_unity"), !args.Contains("-comicNoPerf"), level);
+                string style = Arg("-comicStyle", ComicLevelStyle.StyleName);
+                if (!args.Contains("-comicNoGenerate")) GenerateOne(level, true, style);
+                Run(Arg("-captureOut", "Screenshots/c3_comic_unity"), !args.Contains("-comicNoPerf"), level, ShotsFor(level, style));
                 EditorApplication.Exit(0);
             }
             catch (Exception e)
@@ -80,13 +119,13 @@ namespace NullSpace.EditorTools
 
         /// <summary>Generates one level's scene with the comic style (the env override is set for this process).</summary>
         /// <param name="comic">false: the level's normal style (fingerprint baseline), the override is cleared.</param>
-        public static string GenerateOne(string levelId, bool comic = true)
+        public static string GenerateOne(string levelId, bool comic = true, string style = ComicLevelStyle.StyleName)
         {
             string current = Environment.GetEnvironmentVariable(LevelPresentationBuilder.StyleOverrideVariable);
             if (!comic) Environment.SetEnvironmentVariable(LevelPresentationBuilder.StyleOverrideVariable, null);
             else if (LevelPresentationBuilder.StyleOverride(levelId) == null)
                 Environment.SetEnvironmentVariable(LevelPresentationBuilder.StyleOverrideVariable,
-                    (string.IsNullOrEmpty(current) ? "" : current + ",") + levelId + "=" + ComicLevelStyle.StyleName);
+                    (string.IsNullOrEmpty(current) ? "" : current + ",") + levelId + "=" + style);
             Type gen = typeof(LevelSceneGenerator);
             const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
             var shared = new LevelGameplayBuilder.SharedAssets
@@ -103,18 +142,19 @@ namespace NullSpace.EditorTools
             return scene;
         }
 
-        public static void Run(string folder, bool perf, string level = DefaultLevel)
+        public static void Run(string folder, bool perf, string level = DefaultLevel, ComicShot[] shots = null)
         {
             Directory.CreateDirectory(folder);
             EditorSceneManager.OpenScene(ArtCapture.ScenePathOf(level), OpenSceneMode.Single);
-            foreach (ComicShot shot in Shots)
+            foreach (ComicShot shot in shots ?? Shots)
             {
                 using (new FoldScope(shot.Folded))
                 using (new CrateScope(shot.Crate))
+                using (new TurnScope(shot.TurnRoom, shot.TurnAxis, shot.TurnDegrees))
                 {
                     var s = new ArtCapture.Shot { Name = shot.Name, Level = level, Eye = shot.Eye, Yaw = shot.Yaw, Pitch = shot.Pitch };
                     ArtCapture.Render(s, Path.Combine(folder, shot.Name + ".png"));
-                    if (perf && shot.Folded == null && shot.Crate == null) TimeShot(shot);
+                    if (perf && shot.Folded == null && shot.Crate == null && shot.TurnRoom == null) TimeShot(shot);
                 }
             }
         }
@@ -149,6 +189,30 @@ namespace NullSpace.EditorTools
                     r.enabled = enabled;
                     r.sharedMaterial = mat;
                 }
+            }
+        }
+
+        sealed class TurnScope : IDisposable
+        {
+            readonly Transform m_Root;
+            readonly Vector3 m_Position;
+            readonly Quaternion m_Rotation;
+
+            public TurnScope(string roomId, Vector3 axis, float degrees)
+            {
+                if (string.IsNullOrEmpty(roomId)) return;
+                m_Root = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .Select(r => r.transform).FirstOrDefault(t => t.name == roomId);
+                if (m_Root == null) return;
+                m_Position = m_Root.position;
+                m_Rotation = m_Root.rotation;
+                Transform pivot = m_Root.Find(GreyboxRoomBuilder.RotationPivotName);
+                m_Root.RotateAround(pivot != null ? pivot.position : m_Root.position, axis, degrees);
+            }
+
+            public void Dispose()
+            {
+                if (m_Root != null) m_Root.SetPositionAndRotation(m_Position, m_Rotation);
             }
         }
 

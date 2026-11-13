@@ -1,0 +1,37 @@
+{
+ "levelId": "Level_C3_A1_Crosswise",
+ "roomId": "Room_X",
+ "hash": "e1d40ba94a235ff5d6b5f813223144c6aebff5c309a3049ced1c7ddd52dc8bd7",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "68bd149a2a448b510d4068f3352bb389337b85a471480c8e21f1008b4b9d9797",
+ "lightmap": 1024,
+ "texelsPerMetre": 53.8,
+ "triangles": 1528,
+ "rotatable": false,
+ "skylight": [
+  -0.979999985128184,
+  0.08000000247863592
+ ],
+ "beams": 4,
+ "lamp": [
+  2.5,
+  -2.25
+ ],
+ "props": [
+  "lamp",
+  "shelf",
+  "poster",
+  "clock",
+  "plant"
+ ],
+ "openings": [
+  "Socket_X_01"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 4,
+  "z": 8.0
+ },
+ "bakeSeconds": 4.4,
+ "totalSeconds": 5.4
+}
