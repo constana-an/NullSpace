@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C3_T2_SelfFold",
  "roomId": "Room_L",
- "hash": "a447a5fa604e8ab625471f46c1f3ad83c8004161bec5e14fd307e62c25f93a09",
+ "hash": "7b209eaa2e89b65d6185e3724c06f0dcfa096e6705e32a8499f9a39995fcd297",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "635a1af7b82c3cadcde2d40f01e50f338499767a7d3f73cd43d37a5817b804da",
+ "scriptVersion": "209d8a2f04d8941764842c5018f95263cfaca55b2c860439eb19ea1e542b7d1c",
  "lightmap": 1024,
  "texelsPerMetre": 38.9,
  "triangles": 7736,

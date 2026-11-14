@@ -19,6 +19,8 @@ strong contrast with Art_v2 of chapters 1–2; cheap in URP.
 
 1. **One uniform black contour** (ink `#1D1B20`) on every silhouette, crease and material boundary; constant screen width.
 2. **Flat fills with exactly one shade step** (lit / shade, shade is a cooler lavender-tinted darker tone). No gradients, no texture noise, no PBR gloss.
+   Shade = lit × (0.79, 0.80, 0.93); compiled crates use half that step (`cpalette.SHADE_DEPTH`, 2026-11-13) so their
+   shaded side stays wood, not brown.
 3. **Cast shadows are flat hard-edged shapes** (thresholded, no soft penumbra).
 4. **Light shaft = flat pale-yellow wedge with its own outline**, its floor patch a flat yellow shape. It must be the clearest thing in the room (beam puzzles).
 5. **Signal red `#D0352C` is reserved** for Reconfigurable door frames and game-critical red. Fixed frames / mullions are navy `#27406F`.

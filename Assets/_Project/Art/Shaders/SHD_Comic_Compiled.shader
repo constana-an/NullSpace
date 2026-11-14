@@ -6,7 +6,8 @@
 // Exactly one shade step, as SHD_Comic_Toon: lit = baked key above _KeyThreshold or baked lamp above _LampThreshold
 // (mode 0), always lit (mode 1: plates, sky, bulbs), or N.L of the world key light (mode 2: the outside of the box).
 // The bake is in room space, so a rotating room keeps its tones after it turns. Real-time objects' hard shadows from
-// the world key light (crates) are cut into the lit tone as well. Shade = albedo x _ShadeMul in display space.
+// the world key light (crates) are cut into the lit tone as well. Shade = albedo x lerp(1, _ShadeMul, depth) in display
+// space, depth = vertex colour alpha (1 = the full step; compiled crates 0.5: cpalette.SHADE_DEPTH).
 // The threshold is anti-aliased over one pixel (fwidth), so a baked shadow edge stays a clean line.
 // DepthNormals writes the outline id into the normals alpha for the comic edge pass (colour boundaries get ink).
 // SRP Batcher compatible.
@@ -76,7 +77,7 @@ Shader "NullSpace/SHD_Comic_Compiled"
                 float3 normalWS : TEXCOORD1;
                 float2 uv : TEXCOORD2;
                 nointerpolation float mode : TEXCOORD3;
-                half3 albedo : TEXCOORD4;   // display (sRGB) values
+                half4 albedo : TEXCOORD4;   // rgb display (sRGB) values, a = shade depth
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -91,7 +92,7 @@ Shader "NullSpace/SHD_Comic_Compiled"
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.uv = input.uv0;
                 o.mode = input.uv1.y;
-                o.albedo = input.color.rgb;
+                o.albedo = input.color;
                 return o;
             }
 
@@ -120,8 +121,8 @@ Shader "NullSpace/SHD_Comic_Compiled"
                     float ndl = dot(normalize(input.normalWS), mainLight.direction);
                     lit = step(_WorldThreshold, ndl);
                 }
-                half3 shade = input.albedo * _ShadeMul.rgb;
-                half3 display = lerp(shade, input.albedo, lit);
+                half3 shade = input.albedo.rgb * lerp(1.0, _ShadeMul.rgb, input.albedo.a);
+                half3 display = lerp(shade, input.albedo.rgb, lit);
                 #if UNITY_COLORSPACE_GAMMA
                 return half4(display, 1);
                 #else

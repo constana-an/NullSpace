@@ -211,6 +211,12 @@ namespace NullSpace.EditorTools
             exitLetter.SetColor("_BaseColor", ComicLevelStyle.ExitLetter);
             exitLetter.SetColor("_AltColor", ComicLevelStyle.ExitLetter);
             exitLetter.SetFloat("_Unlit", 1f);
+            // the arrow gets its own outline (Comic_v4 polish): an id below the pad's, so the edge pass draws the line on the
+            // pad side of the boundary and the slim shaft keeps its fill (the plate id: plates never touch the pad)
+            Material exitArrow = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "ExitArrow", ComicLevelStyle.ToonShader);
+            exitArrow.CopyPropertiesFromMaterial(exitLetter);
+            exitArrow.SetFloat("_ComicId", plate.GetFloat("_ComicId"));
+            exitArrow.SetFloat("_AltId", plate.GetFloat("_ComicId"));
 
             foreach (DoorNameplate np in UnityEngine.Object.FindObjectsByType<DoorNameplate>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
@@ -238,7 +244,7 @@ namespace NullSpace.EditorTools
                 arrow.transform.SetParent(label, false);
                 arrow.AddComponent<MeshFilter>().sharedMesh = ExitArrowMesh();
                 var ar = arrow.AddComponent<MeshRenderer>();
-                ar.sharedMaterial = exitLetter;
+                ar.sharedMaterial = exitArrow;
                 ar.shadowCastingMode = ShadowCastingMode.Off;
             }
         }

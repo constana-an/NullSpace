@@ -91,6 +91,9 @@ namespace NullSpace.EditorTools
             ToonIds("Paper", Paper, PaperFold, paper, paperFold);
             ToonIds("CasingNavy", Navy, DoorPanel, m_Mats["FrameNavy"].GetFloat("_ComicId"), panel);
             ToonIds("CasingRed", Red, DoorPanel, m_Mats["FrameRed"].GetFloat("_ComicId"), panel);
+            // Comic_v4 polish: the swing vestibule (ComicDoorDecor.Vestibule) is navy like MembraneOffline (its back face)
+            // but its sides (base) and floor / ceiling (alt) carry their own ids, so its inner corners are inked.
+            ToonIds("Vestibule", Navy, Navy, NextId(), NextId()).SetFloat("_Unlit", 1f);
 
             Material glass = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Glass", ShaftShader);
             glass.SetColor("_Color", new Color(1f, 1f, 1f, 0.06f));

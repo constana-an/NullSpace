@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C3_T1_FirstCrease",
  "roomId": "Room_H",
- "hash": "406cf75a3ae2073dbf13697f87b7d94a957bf033c1b24b0ef40009ef9ef20d73",
+ "hash": "702a57b5e0d47993fdadd07c5275d90a61c40ad5f6abab2356d362d44e30694e",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "635a1af7b82c3cadcde2d40f01e50f338499767a7d3f73cd43d37a5817b804da",
+ "scriptVersion": "209d8a2f04d8941764842c5018f95263cfaca55b2c860439eb19ea1e542b7d1c",
  "lightmap": 1024,
  "texelsPerMetre": 56.3,
  "triangles": 7364,
@@ -31,6 +31,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 5.7,
- "totalSeconds": 6.5
+ "bakeSeconds": 4.5,
+ "totalSeconds": 5.2
 }

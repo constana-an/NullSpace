@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C3_C1_MeasureTwice",
  "roomId": "Room_L",
- "hash": "a61f8dcd95df26aab861ea3fcb36c2e69f2d22d5990fb87668d17fbbd7c503ef",
+ "hash": "87224a2858eed624e80d1e04a66d85997b1a20a11d330be1660adf233cd43f66",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "635a1af7b82c3cadcde2d40f01e50f338499767a7d3f73cd43d37a5817b804da",
+ "scriptVersion": "209d8a2f04d8941764842c5018f95263cfaca55b2c860439eb19ea1e542b7d1c",
  "lightmap": 1024,
  "texelsPerMetre": 63.5,
  "triangles": 460,
@@ -27,6 +27,6 @@
   "y": 3.5,
   "z": 8.0
  },
- "bakeSeconds": 3.9,
- "totalSeconds": 4.5
+ "bakeSeconds": 3.7,
+ "totalSeconds": 4.3
 }

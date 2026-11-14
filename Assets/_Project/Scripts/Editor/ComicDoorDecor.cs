@@ -161,7 +161,7 @@ namespace NullSpace.EditorTools
             anim.seconds = SwingSeconds;
             Transform film = geometry.Find(GreyboxRoomBuilder.MembranePrefix + door.socketId);
             anim.membrane = film != null ? film.GetComponent<Renderer>() : null;
-            anim.vestibule = Vestibule(root.transform, door, room, mat("MembraneOffline"));
+            anim.vestibule = Vestibule(root.transform, door, room, mat("MembraneOffline"), mat("Vestibule"));
             anim.SetOpen(open ? 1f : 0f);
         }
 
@@ -169,24 +169,26 @@ namespace NullSpace.EditorTools
         /// The dark passage the leaves swing into (socket space, beyond the wall's outer face): five inward-facing
         /// flat navy faces, a little larger than the opening so the open leaves lie along its sides. Drawn only while
         /// the leaves move (<see cref="ComicDoorLeaves"/>): closed, the leaves hide it; open, the membrane does.
+        /// Three outline ids so every inner corner is inked: back = <paramref name="back"/> (submesh 0), sides =
+        /// <paramref name="walls"/>' base id, floor / ceiling = its alt id (submesh 1).
         /// </summary>
-        static Renderer Vestibule(Transform root, DoorLayout door, RoomLayout room, Material navy)
+        static Renderer Vestibule(Transform root, DoorLayout door, RoomLayout room, Material back, Material walls)
         {
             float t = room.wallThickness, hw = door.width * 0.5f + 0.06f, h = door.height + 0.04f;
             float z0 = t * 0.5f + 0.002f, z1 = z0 + VestibuleDepth;
-            var b = new MeshBuild(1);
+            var b = new MeshBuild(2);
             Vector3 c = new Vector3(0f, h * 0.5f - 0.02f, (z0 + z1) * 0.5f);
             float d = (z1 - z0) * 0.5f;
             b.Quad(0, new Vector3(0f, c.y, z1), new Vector3(hw, 0f, 0f), new Vector3(0f, h * 0.5f, 0f), Vector3.back, false);
-            b.Quad(0, new Vector3(-hw, c.y, c.z), new Vector3(0f, 0f, d), new Vector3(0f, h * 0.5f, 0f), Vector3.right, false);
-            b.Quad(0, new Vector3(hw, c.y, c.z), new Vector3(0f, 0f, d), new Vector3(0f, h * 0.5f, 0f), Vector3.left, false);
-            b.Quad(0, new Vector3(0f, -0.02f, c.z), new Vector3(hw, 0f, 0f), new Vector3(0f, 0f, d), Vector3.up, false);
-            b.Quad(0, new Vector3(0f, h - 0.02f, c.z), new Vector3(hw, 0f, 0f), new Vector3(0f, 0f, d), Vector3.down, false);
+            b.Quad(1, new Vector3(-hw, c.y, c.z), new Vector3(0f, 0f, d), new Vector3(0f, h * 0.5f, 0f), Vector3.right, false);
+            b.Quad(1, new Vector3(hw, c.y, c.z), new Vector3(0f, 0f, d), new Vector3(0f, h * 0.5f, 0f), Vector3.left, false);
+            b.Quad(1, new Vector3(0f, -0.02f, c.z), new Vector3(hw, 0f, 0f), new Vector3(0f, 0f, d), Vector3.up, true);
+            b.Quad(1, new Vector3(0f, h - 0.02f, c.z), new Vector3(hw, 0f, 0f), new Vector3(0f, 0f, d), Vector3.down, true);
             var go = new GameObject($"{LeavesPrefix}{door.socketId}_Vestibule");
             go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = b.Build($"Comic_Vestibule_{door.socketId}");
             var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = navy;
+            r.sharedMaterials = new[] { back, walls };
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
             return r;

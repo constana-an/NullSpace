@@ -87,6 +87,15 @@ assert max(ID.values()) <= 31, "outline ids are 1..31"
 for k in PAL:
     assert k in ID, f"palette key {k} has no outline id"
 
+# Shade depth per key (vertex colour alpha in the export; missing = 1, the full shade step). The shade tone is
+# albedo x lerp(1, _ShadeMul, depth): still exactly one shade step, derived from the lit colour like every other
+# prop, but shallower where a saturated mid-tone would darken to near-brown. Crates (Comic_v4 polish, 2026-11-13):
+# the full step turned the #D99A4E wood into #AB7B47 brown on the shaded side of a corner stack.
+SHADE_DEPTH = {
+    "crate": 0.5,
+    "crate_band": 0.5,
+}
+
 # Surface modes (UV1.y in the export): how the Unity shader lights a face.
 BAKED = 0      # lit / shade from the baked light mask (room-fixed key + lamp)
 UNLIT = 1      # always the lit tone (plates, sky, lamp bulb)

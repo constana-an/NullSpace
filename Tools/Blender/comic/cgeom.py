@@ -66,10 +66,11 @@ class Buf:
         idl = me.uv_layers.new(name="Id")      # x = outline id / 32, y = surface mode
         for fi, p in enumerate(me.polygons):
             c = P.rgb(self.keys[fi])
+            depth = P.SHADE_DEPTH.get(self.keys[fi], 1.0)
             oid = P.ID[self.keys[fi]] / 32.0
             p.use_smooth = self.smooth[fi]
             for li in p.loop_indices:
-                col.data[li].color_srgb = (*c, 1.0)
+                col.data[li].color_srgb = (*c, depth)   # alpha = shade depth (cpalette.SHADE_DEPTH)
                 idl.data[li].uv = (oid, float(self.modes[fi]))
                 ids.data[li].uv = (0.0, 0.0)
         me.uv_layers.active = ids
