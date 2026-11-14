@@ -206,9 +206,15 @@ namespace NullSpace.Rooms
                 if (seamlessOnly && !seamless) continue;
                 // Seamless: the map is rigid for every body point, so the eye may trigger it (see the class remarks);
                 // the opening test stays on the capsule centre (offset −eye from the trigger point).
+                // Issues #39: through a hatch (door normal along the body's up) the body drops with its rounded end
+                // first and keeps any run-in speed, so its axis can legitimately be beyond W/2 − radius when the trigger
+                // point crosses the slab plane (the hemisphere slides under the far edge). Only the axis has to be
+                // inside the clear opening there: a body whose axis is outside it cannot have passed the solid slab.
+                // Wall doors keep the radius margin (their jambs hold the centre inside it anyway).
+                float openingRadius = DoorTraversalSolver.IsHatchFor(frame, player.Up) ? 0f : radius;
                 bool crossed = seamless
-                    ? DoorTraversalSolver.HasCrossed(frame, previous + eye, now + eye, player.Velocity, radius, -eye)
-                    : DoorTraversalSolver.HasCrossed(frame, previous, now, player.Velocity, radius);
+                    ? DoorTraversalSolver.HasCrossed(frame, previous + eye, now + eye, player.Velocity, openingRadius, -eye)
+                    : DoorTraversalSolver.HasCrossed(frame, previous, now, player.Velocity, openingRadius);
                 if (!crossed) continue;
                 Begin(door.socketId, partner, frame, previous, now);
                 return true;

@@ -181,6 +181,12 @@ namespace NullSpace.Spatial
             => HasCrossed(door, previous, current, velocity, radius, Vector3.zero);
 
         /// <summary>
+        /// True when the door's plane is (near-)perpendicular to the body's up: a floor or ceiling hatch for this body.
+        /// Issues #39: such crossings test the opening on the capsule axis without the radius margin.
+        /// </summary>
+        public static bool IsHatchFor(in DoorFrame door, Vector3 bodyUp) => Mathf.Abs(Vector3.Dot(door.Normal, bodyUp)) > 0.5f;
+
+        /// <summary>
         /// Step 1 seamless trigger: the plane test on one body point (the eye: <paramref name="previous"/> →
         /// <paramref name="current"/>), the opening test on another (<paramref name="openingOffset"/> from it, e.g. the
         /// capsule centre). For a wall door the two points are at the same depth, so the crossing instant is the same;
