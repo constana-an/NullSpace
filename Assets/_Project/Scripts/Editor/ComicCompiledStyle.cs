@@ -84,8 +84,9 @@ namespace NullSpace.EditorTools
                 {
                     compiled.Add(room.roomId);
                     // the real-time shaft follows the skylight the compiler placed (Comic_v4: kept off door approaches)
-                    if (asset.Skylight.HasValue)
-                        m_Inner.MoveSkylightShaft(ctx.Rooms[room.roomId].Find(GreyboxRoomBuilder.GeometryName), room, asset.Skylight.Value);
+                    Transform geometry = ctx.Rooms[room.roomId].Find(GreyboxRoomBuilder.GeometryName);
+                    if (asset.Skylight.HasValue) m_Inner.MoveSkylightShaft(geometry, room, asset.Skylight.Value);
+                    else ComicLevelStyle.RemoveSkylightShaft(geometry);   // no valid spot: no decorative shaft here
                 }
             }
             int plinths = RestylePlainBlocks(ctx);

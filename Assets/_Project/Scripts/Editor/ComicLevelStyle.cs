@@ -267,14 +267,21 @@ namespace NullSpace.EditorTools
         public void MoveSkylightShaft(Transform geometry, RoomLayout room, Vector2 sky)
         {
             if (geometry == null || geometry.Find("Comic_Shaft") == null) return;
-            foreach (string n in new[] { "Comic_Shaft", "Comic_ShaftPatch", "Comic_SkylightCut", "Comic_SkylightSky" })
-                for (Transform t = geometry.Find(n); t != null; t = geometry.Find(n)) UnityEngine.Object.DestroyImmediate(t.gameObject);
+            RemoveSkylightShaft(geometry);
             float drop = room.size.y / -ShaftTravel.y;
             var patch = new Vector3(sky.x + ShaftTravel.x * drop, 0f, sky.y + ShaftTravel.z * drop);
             AddSkylightShaft(geometry, room, patch);
             // the compiled shell models the skylight itself (as ComicCompiledStyle hides these when it applies)
             foreach (string n in new[] { "Comic_SkylightCut", "Comic_SkylightSky" })
                 if (geometry.Find(n) is Transform t && t.TryGetComponent(out Renderer r)) r.enabled = false;
+        }
+
+        /// <summary>Removes the real-time decorative shaft, its patch and skylight caps (presentation only).</summary>
+        public static void RemoveSkylightShaft(Transform geometry)
+        {
+            if (geometry == null) return;
+            foreach (string n in new[] { "Comic_Shaft", "Comic_ShaftPatch", "Comic_SkylightCut", "Comic_SkylightSky" })
+                for (Transform t = geometry.Find(n); t != null; t = geometry.Find(n)) UnityEngine.Object.DestroyImmediate(t.gameObject);
         }
 
         /// <summary>Ceiling beams across the room (x), clear of the skylight; above 3.6 m, decor only.</summary>

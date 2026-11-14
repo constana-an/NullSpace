@@ -118,10 +118,13 @@ class Room:
                 self.wall_holes[key].append((u - s / 2, u + s / 2, v - s / 2, v + s / 2, "aperture"))
         # Comic_v1 skylight (same rule and position as ComicLevelStyle.AddSkylightShaft, so the real-time shaft fits)
         self.skylight = None
+        chosen = None
         # Comic_v4: no decorative skylight in a light-beam level (the gameplay beam is the only shaft)
         beams = "sun" in level and any(r.get("apertures") for r in level["rooms"])   # = ComicBeamDecor.HasBeams
         if room.get("ceiling") and not self.rot and not beams and not any(d["wall"] == "Ceiling" for d in room["doors"]):
-            px, pz = self.choose_patch()
+            chosen = self.choose_patch()
+        if chosen is not None:
+            px, pz = chosen
             drop = self.H / -SHAFT_TRAVEL_UNITY.y
             sx = px - SHAFT_TRAVEL_UNITY.x * drop
             sz = pz - SHAFT_TRAVEL_UNITY.z * drop
@@ -143,22 +146,45 @@ class Room:
         return px, pz
 
     def choose_patch(self):
-        """Comic_v4 (gap 1): where the decorative shaft lands. Of the 0.25 m grid spots whose patch and skylight fit the
-        room (0.9 m margin) and stay clear of the goal (0.6 m) and of fixtures (0.3 m), the one whose shaft (the
-        floor-plan segment patch -> skylight) keeps at least 1.6 m (or as far as possible) from every doorway's approach line (opening
-        centre -> room centre, wall doors of any kind and floor hatches): the shaft never stands between the room and a
-        door. Ties go to the spot nearest the Comic_v1 default. Unity reads the result from the manifest."""
+        """Comic_v4: where the decorative shaft lands, or None (no decorative shaft in this room).
+
+        Candidates: a 0.25 m grid of patch spots whose patch and skylight squares sit 0.9 m inside the room and clear of
+        the goal (0.6 m) and fixtures (0.3 m). A candidate is valid only if the slanted shaft column (the skylight square
+        at every height, from the patch on the floor to the skylight in the ceiling) crosses no sightline from any
+        viewpoint to any opening: viewpoints = a 3 x 3 grid 0.8 m in from the walls (corners, wall midpoints, centre) at eye height (1.65 m),
+        plus a spot 1.2 m inside every wall door; openings = every wall door of any kind (fixed / reconfigurable /
+        fold / cut panels), every window and every floor hatch, sampled over their whole rectangle. It must also stay
+        1 m (in plan) from every viewpoint but the centre, so it never fills an overview camera. Of the valid spots, the one nearest
+        the Comic_v1 default wins (the shaft stays near the middle, concept G_1). Unity reads the result from the
+        manifest; None means the room has no decorative shaft."""
         default = self.patch_center()
         s = self.room["size"]
-        hx, hz = s["x"] / 2, s["z"] / 2
-        drop = self.H / -SHAFT_TRAVEL_UNITY.y
+        hx, hz, H = s["x"] / 2, s["z"] / 2, self.H
+        drop = H / -SHAFT_TRAVEL_UNITY.y
         dx, dz = -SHAFT_TRAVEL_UNITY.x * drop, -SHAFT_TRAVEL_UNITY.z * drop   # sky = patch + (dx, dz)
-        approaches = []
-        for d in L.DOORS:
-            c = self.walls[d["wall"]].P(d["c"], 0, 0)
-            approaches.append(((c.x, c.y), (0.0, 0.0)))
-        for hc in L.HATCHES:
-            approaches.append(((hc["cx"], hc["cy"]), (0.0, 0.0)))
+        eye = 1.65
+        # a 3 x 3 grid 0.8 m in from the walls (corners, wall midpoints, centre = index 4) at eye height
+        views = [(gx * (hx - 0.8), gz * (hz - 0.8), eye) for gx in (-1, 0, 1) for gz in (-1, 0, 1)]
+        for key in L.ORDER:
+            w = self.walls[key]
+            for (u0, u1, v0, v1, kind) in self.wall_holes[key]:
+                if kind == "door" and v0 < 0.5:
+                    q = w.P((u0 + u1) / 2, 0, -1.2)
+                    views.append((q.x, q.y, eye))
+        targets = []   # 3D sample points on every opening
+        for key in L.ORDER:
+            w = self.walls[key]
+            for (u0, u1, v0, v1, kind) in self.wall_holes[key]:
+                if kind == "aperture":
+                    continue
+                for a in range(5):
+                    for b in range(3):
+                        q = w.P(u0 + (u1 - u0) * a / 4, v0 + (v1 - v0) * b / 2, 0)
+                        targets.append((q.x, q.y, q.z))
+        for (x0, x1, y0, y1) in self.floor_holes:
+            for a in range(3):
+                for b in range(3):
+                    targets.append((x0 + (x1 - x0) * a / 2, y0 + (y1 - y0) * b / 2, 0.0))
         rects = []
         for f in self.room.get("fixtures", []):
             c = f["center"]
@@ -172,21 +198,29 @@ class Room:
         if g and g.get("roomId") == self.id:
             c, sz = g["center"], g["size"]
             rects.append((c["x"] - sz["x"] / 2 - 0.6, c["x"] + sz["x"] / 2 + 0.6, c["z"] - sz["z"] / 2 - 0.6, c["z"] + sz["z"] / 2 + 0.6))
+        half = SKY_HALF + 0.15
+        steps = 24
 
-        def seg_dist(a0, a1, b0, b1):
-            def pt_seg(p, q0, q1):
-                vx, vy = q1[0] - q0[0], q1[1] - q0[1]
-                ll = vx * vx + vy * vy
-                t = 0.0 if ll < 1e-9 else max(0.0, min(1.0, ((p[0] - q0[0]) * vx + (p[1] - q0[1]) * vy) / ll))
-                return math.hypot(p[0] - q0[0] - t * vx, p[1] - q0[1] - t * vy)
+        def blocks(px, pz):
+            for n, (vx, vy, vz) in enumerate(views):
+                # corner / arrival viewpoints (not the centre): keep 1 m between the eye and the shaft column in plan
+                t = max(0.0, min(1.0, ((vx - px) * dx + (vy - pz) * dz) / (dx * dx + dz * dz)))
+                ex = max(0.0, abs(vx - px - t * dx) - SKY_HALF)
+                ey = max(0.0, abs(vy - pz - t * dz) - SKY_HALF)
+                if n != 4 and math.hypot(ex, ey) < 1.0:
+                    return True
+                for (tx, ty, tz) in targets:
+                    for k in range(1, steps):
+                        f = k / steps
+                        x, y, z = vx + (tx - vx) * f, vy + (ty - vy) * f, vz + (tz - vz) * f
+                        if z < 0 or z > H:
+                            continue
+                        r = z / H
+                        if abs(x - (px + dx * r)) < half and abs(y - (pz + dz * r)) < half:
+                            return True
+            return False
 
-            def cross(o, a, b):
-                return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-            if (cross(a0, a1, b0) > 0) != (cross(a0, a1, b1) > 0) and (cross(b0, b1, a0) > 0) != (cross(b0, b1, a1) > 0):
-                return 0.0
-            return min(pt_seg(a0, b0, b1), pt_seg(a1, b0, b1), pt_seg(b0, a0, a1), pt_seg(b1, a0, a1))
-
-        best, best_key = default, None
+        cands = []
         m = 0.9
         for i in range(-int(hx * 4), int(hx * 4) + 1):
             for j in range(-int(hz * 4), int(hz * 4) + 1):
@@ -196,13 +230,11 @@ class Room:
                     continue
                 if any(x0 < px + SKY_HALF and px - SKY_HALF < x1 and z0 < pz + SKY_HALF and pz - SKY_HALF < z1 for (x0, x1, z0, z1) in rects):
                     continue
-                # capped at 1.6 m: clear of every door approach is enough; then the spot nearest the default wins, so
-                # the shaft stays near the middle of the room (concept G_1) instead of being pushed into a corner
-                score = min([seg_dist((px, pz), (sx, sz2), a, b) for (a, b) in approaches] + [1.6])
-                key = (round(score, 2), -round(math.hypot(px - default[0], pz - default[1]), 2))
-                if best_key is None or key > best_key:
-                    best, best_key = (px, pz), key
-        return best
+                cands.append((round(math.hypot(px - default[0], pz - default[1]), 3), px, pz))
+        for (_, px, pz) in sorted(cands):
+            if not blocks(px, pz):
+                return (px, pz)
+        return None
 
     def face_key(self, side):
         if self.rot:
