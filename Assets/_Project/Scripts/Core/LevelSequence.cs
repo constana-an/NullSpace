@@ -5,8 +5,9 @@ namespace NullSpace.Core
 {
     /// <summary>
     /// The player-facing level order (SYS-01, Levels_v0.2 §0.4; chapter-flattened per Chapters_Design §2): every
-    /// playable chapter's levels in chapter / in-chapter order. Prototype_01 and the sandboxes are in the build for
-    /// tests and <c>-level</c>, but not in this list, so the menu, Continue and level-to-level flow never reach them.
+    /// playable chapter's levels in chapter / in-chapter order. Prototype_01 and the sandboxes are in Build Settings for
+    /// tests and <c>-level</c>, but not in this list, so the menu, Continue and level-to-level flow never reach them
+    /// (Release players leave the sandboxes out: BuildScript.PlayerScenes; Development players keep them).
     /// The generator writes Build Settings as: MainMenu, these levels in order, then every other level scene.
     /// The API is unchanged from the hardcoded six-level era; the list now comes from <see cref="Chapters"/> and
     /// re-flattens when a test overrides the chapter data. <see cref="Number"/> keeps the global "01"… log numbering;

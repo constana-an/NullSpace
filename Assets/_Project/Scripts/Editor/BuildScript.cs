@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
@@ -42,7 +44,7 @@ namespace NullSpace.EditorTools
                     : development ? DevelopmentOutputPath : MacOutputPath;
                 var options = new BuildPlayerOptions
                 {
-                    scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                    scenes = PlayerScenes(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path), development),
                     locationPathName = output,
                     target = BuildTarget.StandaloneOSX,
                     targetGroup = BuildTargetGroup.Standalone,
@@ -51,6 +53,8 @@ namespace NullSpace.EditorTools
                 if (options.scenes.Length == 0)
                     throw new InvalidOperationException("No scenes in build settings.");
 
+                Debug.Log($"[BuildScript] {(development ? "Development" : "Release")}: {options.scenes.Length} scenes" +
+                          (development ? "" : " (sandboxes left out)"));
                 BuildReport report = BuildPipeline.BuildPlayer(options);
                 BuildSummary summary = report.summary;
                 Debug.Log($"[BuildScript] {summary.result}: {summary.outputPath} " +
@@ -79,5 +83,20 @@ namespace NullSpace.EditorTools
         /// </summary>
         public static BuildOptions PlayerOptions(bool development) =>
             development ? BuildOptions.Development : BuildOptions.CompressWithLz4HC;
+
+        /// <summary>Scenes whose name starts with this are mechanism sandboxes: Editor, tests and Development builds only.</summary>
+        public const string SandboxPrefix = "Sandbox_";
+
+        /// <summary>
+        /// The scenes a player build contains, in Build Settings order. Release leaves out the sandboxes (and so every
+        /// asset only they use, e.g. Art/Compiled/Sandbox_Paper_01); MainMenu, the chapter levels and Prototype_01 (the
+        /// last run of the chained <c>-autoplay</c> acceptance) stay. Development builds keep everything, so
+        /// <c>-level Sandbox_X</c> still works there.
+        /// </summary>
+        public static string[] PlayerScenes(IEnumerable<string> buildSettingsScenes, bool development) =>
+            buildSettingsScenes.Where(p => development || !IsSandbox(p)).ToArray();
+
+        public static bool IsSandbox(string scenePath) =>
+            Path.GetFileNameWithoutExtension(scenePath).StartsWith(SandboxPrefix, StringComparison.Ordinal);
     }
 }

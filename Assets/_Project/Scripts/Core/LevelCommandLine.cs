@@ -6,7 +6,8 @@ namespace NullSpace.Core
 {
     /// <summary>
     /// Playtest helper for standalone builds: <c>-level &lt;levelId&gt;</c> opens that generated scene instead of the
-    /// first one in Build Settings, e.g. <c>open -n NullSpace.app --args -level Sandbox_Rotation_01</c>.
+    /// first one in Build Settings, e.g. <c>open -n NullSpace.app --args -level Prototype_01</c>. Sandbox_* scenes are only
+    /// in Development players (<c>-developmentBuild</c>); Release leaves them out.
     /// Ignored in the Editor.
     /// </summary>
     public static class LevelCommandLine
