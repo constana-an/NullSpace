@@ -143,15 +143,14 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(LevelSequence.Levels.Count, LevelSequence.Levels.Distinct().Count());
             Assert.IsTrue(table["ch1"].IsPlayable);
             Assert.IsTrue(table["ch2"].IsPlayable, "ch2 published 2026-11-11");
-            // ch3 published 2026-11-13 as a linear list (teaching, wings A / B / C); its finale F1-F3 is not designed
-            // yet, so it has no structure block until then
+            // ch3 published 2026-11-13 as a linear list; structured 2026-11-14 once its finale F1-F3 existed
             Assert.IsTrue(table["ch3"].IsPlayable, "ch3 published 2026-11-13");
-            Assert.IsFalse(table["ch3"].HasStructure, "ch3 stays linear until the finale exists");
+            Assert.IsTrue(table["ch3"].HasStructure, "ch3 = teaching, wings A / B / C, 3-level finale");
             CollectionAssert.AreEqual(new[]
             {
                 "Level_C3_T1_FirstCrease", "Level_C3_T2_SelfFold", "Level_C3_T3_TwoTickets", "Level_C3_A1_Crosswise",
                 "Level_C3_A2_Gimbal", "Level_C3_B1_LightRoute", "Level_C3_B2_ShadowPlay", "Level_C3_C1_MeasureTwice",
-                "Level_C3_C2_PaperWeight",
+                "Level_C3_C2_PaperWeight", "Level_C3_F1_SunTumbler", "Level_C3_F2_LightCut", "Level_C3_F3_Origami",
             }, table["ch3"].Levels);
             Assert.AreEqual("Comic_v2", table["ch3"].Style);
         }

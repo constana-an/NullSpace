@@ -27,5 +27,17 @@
   {"id":"ch3","titleKey":"chapter.ch3.title","subtitleKey":"chapter.ch3.subtitle","style":"Comic_v2",
    "levels":["Level_C3_T1_FirstCrease","Level_C3_T2_SelfFold","Level_C3_T3_TwoTickets",
              "Level_C3_A1_Crosswise","Level_C3_A2_Gimbal","Level_C3_B1_LightRoute","Level_C3_B2_ShadowPlay",
-             "Level_C3_C1_MeasureTwice","Level_C3_C2_PaperWeight"]}
+             "Level_C3_C1_MeasureTwice","Level_C3_C2_PaperWeight",
+             "Level_C3_F1_SunTumbler","Level_C3_F2_LightCut","Level_C3_F3_Origami"],
+   "structure":{
+     "teaching":["Level_C3_T1_FirstCrease","Level_C3_T2_SelfFold","Level_C3_T3_TwoTickets"],
+     "wings":[
+       {"id":"w_a","letter":"A","titleKey":"wing.ch3.a.title","subtitleKey":"wing.ch3.a.subtitle",
+        "levels":["Level_C3_A1_Crosswise","Level_C3_A2_Gimbal"]},
+       {"id":"w_b","letter":"B","titleKey":"wing.ch3.b.title","subtitleKey":"wing.ch3.b.subtitle",
+        "levels":["Level_C3_B1_LightRoute","Level_C3_B2_ShadowPlay"]},
+       {"id":"w_c","letter":"C","titleKey":"wing.ch3.c.title","subtitleKey":"wing.ch3.c.subtitle",
+        "levels":["Level_C3_C1_MeasureTwice","Level_C3_C2_PaperWeight"]}],
+     "wingsRequired":2,
+     "finale":["Level_C3_F1_SunTumbler","Level_C3_F2_LightCut","Level_C3_F3_Origami"]}}
 ]}
