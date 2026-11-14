@@ -16,7 +16,7 @@ namespace NullSpace.EditorTools
     /// in Blender by the comic room compiler (Tools/Blender/comic/compile_comic_room.py). Comic_v1 decorates the level
     /// unchanged; then every room that has a fresh compiled asset (Art/CompiledComic/&lt;levelId&gt;/&lt;roomId&gt;,
     /// manifest hash = level JSON + room + style + compiler scripts) shows the compiled shell (walls, dado, checker
-    /// floor with tile joints, beams, skylight well, window frames with mullions, props, baked room-space light) instead
+    /// floor with tile joints, lit cream ceiling, skylight well, window frames with mullions, props, baked room-space light) instead
     /// of Comic_v1's real-time shell. A room without a fresh asset keeps Comic_v1.
     /// Gameplay renderers stay real-time with Comic_v1's look (membranes, sensors, beams, boxes, EXIT pad, nameplates);
     /// doors, hatches, fold panels and safety bands get the Comic_v3 treatment of <see cref="ComicDoorDecor"/> (wooden
@@ -51,7 +51,7 @@ namespace NullSpace.EditorTools
             if (n.EndsWith("_Glass", StringComparison.Ordinal)) return false;
             if (n.StartsWith("Wall_", StringComparison.Ordinal) || n == "Floor" || n.StartsWith("Floor_", StringComparison.Ordinal)
                 || n == "Ceiling" || n.StartsWith("Ceiling_", StringComparison.Ordinal)) return true;
-            if (n.StartsWith("Comic_Beam_", StringComparison.Ordinal) || n == "Comic_SkylightCut" || n == "Comic_SkylightSky") return true;
+            if (n == "Comic_SkylightCut" || n == "Comic_SkylightSky") return true;
             if (n.StartsWith("Window_", StringComparison.Ordinal) && n.Contains("_Frame")) return true;
             // aperture cuts of the shell (GreyboxRoomSolver.AddAperture: Aperture_<id>_<piece>_<i>)
             if (n.StartsWith("Aperture_", StringComparison.Ordinal)

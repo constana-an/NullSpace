@@ -63,7 +63,7 @@ class WallSpace:
 
 
 def place(ctx, bufs):
-    """ctx: dict from the compiler (walls, height, rotatable, beams, ceiling holes, lamp spot, seed)."""
+    """ctx: dict from the compiler (walls, height, rotatable, ceiling holes, lamp spot, seed)."""
     rnd = random.Random(ctx["seed"])
     spaces = ctx["spaces"]
     props, hanging = bufs["wallprops"], bufs["props"]

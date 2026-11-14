@@ -55,7 +55,6 @@ OPEN = 2.2
 KEY = V((0.18, -0.22, 1.0)).normalized()
 SHAFT_TRAVEL_UNITY = V((-0.18, -1.0, 0.22)).normalized()
 SKY_HALF = 0.5
-BEAM_W, BEAM_D = 0.26, 0.34
 # lamp: G = 0.5 where the lamp's N.L / d^2 equals that of a face it looks straight at from LAMP_REACH metres
 LAMP_REACH = 1.6
 
@@ -254,14 +253,13 @@ def build_shell(R, B):
     checker = lambda u, v: "floor_a" if (int(u // tx) + int(v // ty)) % 2 == 0 else "floor_b"
     G.grid(shell, (-hx, -hy, 0), (1, 0, 0), (0, 1, 0), 2 * hx, 2 * hy, fh, checker, (0, 0, 1),
            ucuts=[i * tx for i in range(1, nx)], vcuts=[j * ty for j in range(1, ny)])
-    # ceiling (a rotating cube: flat painted beam stripes instead of beams, so its ceiling face stays recognisable
-    # after a turn without relief)
+    # ceiling: plain lit cream #F6EED6, no beams and (in a rotating cube) no painted stripes; only the ink line at the
+    # wall edge (user 2026-11-13 after the chapter 3 playtest: "the ceiling beams are ugly", variant A). UNLIT, so the
+    # ceiling never falls into the grey-lavender shade tone. A turned cube is read from the dado (initial walls only)
+    # and the checker floor face.
     ch = [(x0 + hx, x1 + hx, y0 + hy, y1 + hy) for (x0, x1, y0, y1) in R.ceil_holes]
     ck = R.face_key("C")
-    stripes = rot_beam_stripes(R) if R.rot else []
-    vcuts = [v for (a, b) in stripes for v in (a, b)]
-    G.grid(shell, (-hx, -hy, H), (1, 0, 0), (0, 1, 0), 2 * hx, 2 * hy, ch,
-           lambda u, v: "beam" if any(a < v < b for (a, b) in stripes) else ck, (0, 0, -1), vcuts=vcuts)
+    G.grid(shell, (-hx, -hy, H), (1, 0, 0), (0, 1, 0), 2 * hx, 2 * hy, ch, lambda u, v: ck, (0, 0, -1), mode=P.UNLIT)
     # walls (inside): face colour above the dado, teal band below
     for key in L.ORDER:
         w = R.walls[key]
@@ -309,17 +307,6 @@ def build_shell(R, B):
            lambda u, v: "ext_roof", (0, 0, -1), mode=P.WORLD)
 
 
-def rot_beam_stripes(R):
-    """Painted beam stripes (v ranges from the -y edge) on a rotating cube's initial ceiling: the beam spacing of the
-    fixed rooms, flat."""
-    n = max(2, round(2 * R.hy / 2.0))
-    out = []
-    for i in range(n):
-        y = (i + 0.5) * 2 * R.hy / n
-        out.append((y - BEAM_W / 2, y + BEAM_W / 2))
-    return out
-
-
 def _wl(w, along, depth, up):
     return (along, depth, up)
 
@@ -346,33 +333,9 @@ def window_frame(buf, w, rect, t):
     G.box(buf, w.P((u0 + u1) / 2, v0 - 0.02, -0.01), (width + 0.3, 0.02, 0.04), "frame", rot=R, skip=("+y",))
 
 
-def build_beams(R, B):
-    if R.rot or not R.room.get("ceiling") or R.H < 3.4:
-        return []
-    hx, hy, H = R.hx, R.hy, R.H
-    n = max(2, round(2 * hy / 2.0))
-    ys = [-hy + (i + 0.5) * 2 * hy / n for i in range(n)]
-    out = []
-    for y in ys:
-        if any(y0 - 0.25 < y + BEAM_W / 2 and y - BEAM_W / 2 < y1 + 0.25 for (x0, x1, y0, y1) in R.ceil_holes):
-            continue
-        bad = False
-        for key in ("E", "W"):   # a raised door whose head reaches the beams
-            w = R.walls[key]
-            for (u0, u1, v0, v1, kind) in R.wall_holes[key]:
-                p0, p1 = w.P(u0, 0).y, w.P(u1, 0).y
-                if min(p0, p1) - 0.2 < y + BEAM_W / 2 and y - BEAM_W / 2 < max(p0, p1) + 0.2 and v1 > H - BEAM_D - 0.15:
-                    bad = True
-        if bad:
-            continue
-        G.box(B["beams"], (0, y, H - BEAM_D / 2), (2 * hx, BEAM_W, BEAM_D), "beam", skip=("+z", "+x", "-x"))
-        out.append(y)
-    return out
-
-
 # ------------------------------------------------------------------------------------------------ props context
 
-def prop_context(R, beams):
+def prop_context(R):
     H = R.H
     spaces = {}
     for key in L.ORDER:
@@ -398,20 +361,14 @@ def prop_context(R, beams):
                     sp.block(min(us) - 0.5, max(us) + 0.5, 0.0, H)
                 _ = pts
         spaces[key] = sp
-    # beams end on the East / West walls
-    for y in beams:
-        for key in ("E", "W"):
-            w = R.walls[key]
-            u = (V((0, y, 0)) - w.o).dot(w.U)
-            spaces[key].block(u - 0.3, u + 0.3, H - BEAM_D - 0.1, H)
     raised = [k for k in L.ORDER if any(v0 > 0.5 for (_, _, v0, _, kind) in R.wall_holes[k] if kind == "door")]
     ctx = dict(spaces=spaces, height=H, rotatable=R.rot, seed=sum(ord(c) for c in R.id + R.level["levelId"]))
     if R.rot:
         return ctx
-    # ceiling spots: away from the skylight, holes, raised-door walls, ledges, beams; between beams
+    # ceiling spots: away from the skylight, holes, raised-door walls, ledges
     hx, hy = R.hx, R.hy
 
-    def ok(x, y, clear, beam_clear=0.35):
+    def ok(x, y, clear):
         if abs(x) > hx - clear or abs(y) > hy - clear:
             return False
         for (x0, x1, y0, y1) in R.ceil_holes:
@@ -428,9 +385,6 @@ def prop_context(R, beams):
                 c, s = f["center"], f["size"]
                 if abs(x - c["x"]) < s["x"] / 2 + 1.0 and abs(y - c["z"]) < s["z"] / 2 + 1.0:
                     return False
-        for b in beams:
-            if abs(y - b) < BEAM_W / 2 + beam_clear:
-                return False
         return True
 
     cands = [(x * 0.25, y * 0.25) for x in range(-int(hx * 4), int(hx * 4) + 1) for y in range(-int(hy * 4), int(hy * 4) + 1)]
@@ -467,7 +421,7 @@ def check_clearance(R, B, eps=1e-3):
     """The presentation-layer rule, checked on every prop vertex (raises): no colliders exist for any of this, so
     nothing may reach into walkable space.
       wall props: below RELIEF_TOP at most FLAT_RELIEF (2 cm) in front of a wall (or inside the wall / outside the box);
-      hanging props and beams: lowest point >= 2.6 m;
+      hanging props: lowest point >= 2.6 m;
       rotating rooms: every prop vertex within 2 cm of a face;
       no prop vertex inside a door opening's walk-through volume (opening rect, 1.2 m into the room)."""
     hx, hy, H = R.hx, R.hy, R.H
@@ -498,9 +452,6 @@ def check_clearance(R, B, eps=1e-3):
                 for (u0, u1, v0, v1, kind) in R.wall_holes[wk]:
                     if kind == "door" and u0 - 0.05 < u < u1 + 0.05 and v0 - 0.05 < v.z < v1 + 0.05 and 0 < d_in < 1.2:
                         bad.append((key, f"in door opening on {wk}", tuple(round(c, 3) for c in v)))
-    for v in B["beams"].verts:
-        if v.z < 2.6 - eps:
-            bad.append(("beams", "below 2.6 m", tuple(round(c, 3) for c in v)))
     # furniture: drawn inside its Block's box (the gameplay collider), at most 1 cm outside it
     boxes = [cprops.block_box(f) for f in R.fixtures if f.get("type") == "Block" and f.get("look")]
     for v in B["furniture"].verts:
@@ -650,16 +601,15 @@ def main():
     R = Room(level, room)
     # props = hanging things (the only casters for the room key light: a lamp's shadow on the floor); wallprops =
     # wall-mounted things and window frames (cast for the lamp only: a key shadow under a shelf ran 1.6 m down the wall)
-    B = {k: G.Buf(k) for k in ("shell", "beams", "props", "wallprops", "furniture", "flat")}
+    B = {k: G.Buf(k) for k in ("shell", "props", "wallprops", "furniture", "flat")}
     build_shell(R, B)
-    beams = build_beams(R, B)
-    ctx = prop_context(R, beams)
+    ctx = prop_context(R)
     placed = cprops.place(ctx, B)
     furniture = cprops.place_furniture(R.fixtures, B["furniture"], R.rot, f"{level['levelId']}/{R.id}")
     lamp_pos = cprops.lamp_light_point(ctx["lamp"], R.H, ctx["lamp_drop"]) if ctx.get("lamp") else None
     check_clearance(R, B)
     objs = {k: b.build() for k, b in B.items() if not b.empty()}
-    baked = [objs[k] for k in ("shell", "beams", "props", "wallprops", "furniture") if k in objs]
+    baked = [objs[k] for k in ("shell", "props", "wallprops", "furniture") if k in objs]
     res, got, area = unwrap(baked, density)
     print(f"ATLAS {res} density {got:.1f} texels/m area {area:.0f} m2")
     tb = time.time()
@@ -702,7 +652,7 @@ def main():
     manifest = dict(levelId=level["levelId"], roomId=room_id, hash=room_hash(level_json, room_id),
                     styleVersion=STYLE_VERSION, scriptVersion=script_version(), lightmap=res,
                     texelsPerMetre=round(got, 1), triangles=tris, rotatable=R.rot,
-                    skylight=list(R.skylight) if R.skylight else None, beams=len(beams),
+                    skylight=list(R.skylight) if R.skylight else None,
                     lamp=list(ctx["lamp"]) if ctx.get("lamp") else None, props=[p[0] for p in placed],
                     furniture=furniture,
                     openings=[o[0] for o in R.openings],

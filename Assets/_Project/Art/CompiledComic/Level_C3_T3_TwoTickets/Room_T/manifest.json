@@ -1,18 +1,17 @@
 {
  "levelId": "Level_C3_T3_TwoTickets",
  "roomId": "Room_T",
- "hash": "59b83a8e1d0b62b33c2f4856f4bd7551d978250d6396a0af0c9035f9f87fbded",
+ "hash": "01f8b732c7b195d8cb3b4475d78b726071f616ba8ee0fc0882dd56ce9eaf3e18",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "9788dbb988dddba0558621815f93ca2063de7480c2320bc6fe76db93227646b4",
+ "scriptVersion": "635a1af7b82c3cadcde2d40f01e50f338499767a7d3f73cd43d37a5817b804da",
  "lightmap": 1024,
- "texelsPerMetre": 56.3,
- "triangles": 7268,
+ "texelsPerMetre": 58.3,
+ "triangles": 7256,
  "rotatable": false,
  "skylight": [
   1.9700000148718162,
   -1.629999997521364
  ],
- "beams": 2,
  "lamp": [
   -2.25,
   2.25
@@ -34,6 +33,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 5.3,
- "totalSeconds": 5.9
+ "bakeSeconds": 4.7,
+ "totalSeconds": 5.3
 }

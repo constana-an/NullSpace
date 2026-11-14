@@ -42,7 +42,7 @@ namespace NullSpace.EditorTools
 
         public static readonly Color Ink = Hex("#1D1B20");
         public static readonly Color WallCream = Hex("#F3E6C4"), WallSky = Hex("#AED8EA"), Dado = Hex("#3E9E9A");
-        public static readonly Color FloorA = Hex("#E3A94B"), FloorB = Hex("#F1DCAA"), Ceiling = Hex("#F6EED6"), Beam = Hex("#C98A42");
+        public static readonly Color FloorA = Hex("#E3A94B"), FloorB = Hex("#F1DCAA"), Ceiling = Hex("#F6EED6");
         public static readonly Color Red = Hex("#D0352C"), Navy = Hex("#27406F"), Plate = Hex("#FBF5E4"), Letter = Hex("#1E2846");
         public static readonly Color ExitTeal = Hex("#2F8F83"), ExitLetter = Hex("#FBF5E4"), Seal = Hex("#E9C98C"), Cut = Hex("#E8D3A2");
         public static readonly Color SensorRing = Hex("#F2C53D"), SensorEye = Hex("#FFF3B8"), ShaftTint = Hex("#FFF09A");
@@ -59,8 +59,8 @@ namespace NullSpace.EditorTools
             Toon("WallCream", WallCream, alt: Dado);
             Toon("WallSky", WallSky, alt: Dado);
             Toon("Floor", FloorA, alt: FloorB, mode: 1, sameAltId: true).SetColor("_RingColor", Color.Lerp(FloorA, Hex("#7A5426"), 0.6f));
-            Toon("Ceiling", Ceiling);
-            Toon("Beam", Beam);
+            // lit cream, never the shade tone; no ceiling beams (user 2026-11-13, ceiling variant A)
+            Toon("Ceiling", Ceiling, unlit: true);
             Toon("FrameRed", Red);
             Toon("FrameNavy", Navy);
             Toon("Seal", Seal);
@@ -163,7 +163,6 @@ namespace NullSpace.EditorTools
                     Vector3 patch = PatchCenter(ctx, room);
                     // Comic_v4: in a light-beam level the gameplay beam is the only shaft (ComicBeamDecor)
                     if (!ComicBeamDecor.HasBeams(ctx.Level)) AddSkylightShaft(geometry, room, patch);
-                    AddBeams(geometry, room, patch);
                 }
             }
 
@@ -282,20 +281,6 @@ namespace NullSpace.EditorTools
             if (geometry == null) return;
             foreach (string n in new[] { "Comic_Shaft", "Comic_ShaftPatch", "Comic_SkylightCut", "Comic_SkylightSky" })
                 for (Transform t = geometry.Find(n); t != null; t = geometry.Find(n)) UnityEngine.Object.DestroyImmediate(t.gameObject);
-        }
-
-        /// <summary>Ceiling beams across the room (x), clear of the skylight; above 3.6 m, decor only.</summary>
-        void AddBeams(Transform geometry, RoomLayout room, Vector3 patch)
-        {
-            float skyZ = patch.z - ShaftTravel.z * (room.size.y / -ShaftTravel.y);
-            const float depth = 0.34f, width = 0.3f;
-            for (int i = 0; i < 4; i++)
-            {
-                float z = (i - 1.5f) * room.size.z / 4f;
-                if (Mathf.Abs(z - skyZ) < 0.62f + width * 0.5f) continue;
-                Box(geometry, $"Comic_Beam_{i}", new Vector3(0f, room.size.y - depth * 0.5f, z),
-                    new Vector3(room.size.x, depth, width), m_Mats["Beam"]);
-            }
         }
 
         void DecorateGoal(GoalLayout goal, Transform zone)

@@ -1,22 +1,22 @@
 {
  "levelId": "Level_C3_B2_ShadowPlay",
  "roomId": "Room_T",
- "hash": "9fcc5e6a57235eb573cf563f9100203e5809d80d6eace45863e1a12631499883",
+ "hash": "9dbf7601ea49c1c29dbbaf3994c4e26fbc30c12e6c285561e3d2d95cccfe3f35",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "9788dbb988dddba0558621815f93ca2063de7480c2320bc6fe76db93227646b4",
+ "scriptVersion": "635a1af7b82c3cadcde2d40f01e50f338499767a7d3f73cd43d37a5817b804da",
  "lightmap": 1024,
- "texelsPerMetre": 54.0,
- "triangles": 7152,
+ "texelsPerMetre": 57.8,
+ "triangles": 7256,
  "rotatable": false,
  "skylight": null,
- "beams": 4,
  "lamp": [
   1.75,
   2.5
  ],
  "props": [
   "lamp",
-  "poster"
+  "poster",
+  "clock"
  ],
  "furniture": [
   "Plant_T",
@@ -32,6 +32,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 5.5,
- "totalSeconds": 6.3
+ "bakeSeconds": 4.8,
+ "totalSeconds": 5.5
 }

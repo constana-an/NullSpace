@@ -24,6 +24,10 @@ strong contrast with Art_v2 of chapters 1–2; cheap in URP.
 5. **Signal red `#D0352C` is reserved** for Reconfigurable door frames and game-critical red. Fixed frames / mullions are navy `#27406F`.
 6. Membrane: two flat tones (pale cyan rim `#BFEDEB`, white core `#FFFFF4`).
 7. Exterior through windows: flat Moebius-like desert with stepped mesas and a two-tone sky.
+8. **Ceiling: no beams.** The ceiling is plain cream `#F6EED6`, drawn unlit (never the grey-lavender shade tone), with only
+   the ink line where it meets the walls. Decided 2026-11-13 after the first chapter 3 playtest ("the ceiling beams are
+   ugly"; variants compared in `Screenshots/c3_comic_v4/ceiling/options.jpg`, the user chose A). Rotating cubes get no
+   painted mark on their ceiling either.
 
 ## Palette (from the concept script)
 
@@ -31,14 +35,16 @@ strong contrast with Art_v2 of chapters 1–2; cheap in URP.
 |---|---|---|---|
 | North wall cream | `#F3E6C4` | Side walls sky blue | `#AED8EA` |
 | Dado teal | `#3E9E9A` | Floor ochre / pale ochre (checker) | `#E3A94B` / `#F1DCAA` |
-| Ceiling | `#F6EED6` | Beams | `#C98A42` |
+| Ceiling (unlit, no beams) | `#F6EED6` | | |
 | Accent red | `#D0352C` | Navy frames | `#27406F` |
 | Plate / letters | `#FBF5E4` / `#1E2846` | EXIT teal / letters | `#2F8F83` / `#FBF5E4` |
 | Sensor ring / eye | `#F2C53D` / `#FFF3B8` | Shaft tint | `#FFF09A` |
 | Crate / band | `#D99A4E` / `#8E5A2E` | Leaves | `#6FAE4E` |
 
-Because chapter 3 rooms rotate on two axes, a later step assigns wall colours per room face (not per world direction) so
-every face stays distinguishable; the concept only shows one orientation.
+Rotating cubes use the same concept palette as every other room (Comic_v3, 2026-11-13: six face colours were too rich).
+A turned cube is read from structure, not hues: the checker floor stays on the initial floor face, the teal dado runs only
+along the four initial walls, and one framed picture hangs on one wall. (The flat painted ceiling stripes that were a cue
+until 2026-11-13 are gone with the ceiling beams, rule 8.)
 
 ## Next
 

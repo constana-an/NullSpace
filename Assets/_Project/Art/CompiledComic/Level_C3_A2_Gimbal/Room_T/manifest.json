@@ -1,15 +1,14 @@
 {
  "levelId": "Level_C3_A2_Gimbal",
  "roomId": "Room_T",
- "hash": "ef8c703109f6c0e41d17c9f4ec3dea432f61c3b3f67bb97431346d55a5c3c10e",
+ "hash": "0a0b8439dc59c1918328c89d97df9d157a25709ce21a4ceee56f3c79b92fc7c3",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "9788dbb988dddba0558621815f93ca2063de7480c2320bc6fe76db93227646b4",
+ "scriptVersion": "635a1af7b82c3cadcde2d40f01e50f338499767a7d3f73cd43d37a5817b804da",
  "lightmap": 1024,
  "texelsPerMetre": 42.4,
- "triangles": 526,
+ "triangles": 482,
  "rotatable": true,
  "skylight": null,
- "beams": 0,
  "lamp": null,
  "props": [
   "poster",
@@ -25,6 +24,6 @@
   "y": 8,
   "z": 8.0
  },
- "bakeSeconds": 1.2,
+ "bakeSeconds": 1.3,
  "totalSeconds": 5.0
 }
