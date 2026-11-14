@@ -463,7 +463,8 @@ namespace NullSpace.EditorTools
         }
     }
 
-    /// <summary>Import settings for compiled comic rooms: no materials / colliders, file normals, linear light masks.</summary>
+    /// <summary>Import settings for compiled comic rooms: no materials / colliders, file normals, linear one-channel BC4
+    /// light masks.</summary>
     public sealed class ComicCompiledImport : AssetPostprocessor
     {
         bool Compiled => assetPath.StartsWith(ComicCompiledStyle.CompiledFolder + "/", StringComparison.Ordinal);
@@ -486,6 +487,16 @@ namespace NullSpace.EditorTools
             mi.optimizeMeshVertices = false;
         }
 
+        /// <summary>
+        /// Design thresholds of the baked light mask (SHD_Comic_Compiled: lit = key above 0.12 OR lamp above 0.5).
+        /// </summary>
+        public const float KeyThreshold = 0.12f, LampThreshold = 0.5f;
+
+        /// <summary>Bumped when the light-mask encoding changes, so every compiled mask is re-imported.</summary>
+        public override uint GetVersion() => 2;
+
+        static bool IsLightMask(string path) => path.EndsWith("/Light.png", StringComparison.Ordinal);
+
         void OnPreprocessTexture()
         {
             if (!Compiled) return;
@@ -496,6 +507,48 @@ namespace NullSpace.EditorTools
             ti.filterMode = FilterMode.Bilinear;
             ti.maxTextureSize = 4096;
             ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            if (!IsLightMask(assetPath)) return;
+            // One channel (see OnPostprocessTexture) → BC4, 4 bits per texel: half of BC7 / BC5 at the same resolution.
+            TextureImporterPlatformSettings ps = ti.GetPlatformTextureSettings("Standalone");
+            ps.overridden = true;
+            ps.maxTextureSize = 4096;
+            ps.format = TextureImporterFormat.BC4;
+            ps.textureCompression = TextureImporterCompression.CompressedHQ;
+            ti.SetPlatformTextureSettings(ps);
         }
+
+        /// <summary>
+        /// The shader only needs "key above its threshold OR lamp above its threshold", so the light mask's R (key) and
+        /// G (lamp) are folded into one channel whose 0.5 level is exactly that boundary: each channel is remapped
+        /// piecewise-linearly so its threshold lands on 0.5, then the larger one is kept. Linear on either side of the
+        /// boundary, so the shader's one-pixel anti-aliasing of the 0.5 crossing (fwidth) draws the same edge.
+        /// Runs per mip level, after Unity filtered the mips from the source RG and before it compresses.
+        /// </summary>
+        void OnPostprocessTexture(Texture2D texture)
+        {
+            if (!Compiled || !IsLightMask(assetPath)) return;
+            for (int mip = 0; mip < texture.mipmapCount; mip++)
+            {
+                Color32[] px = texture.GetPixels32(mip);
+                for (int i = 0; i < px.Length; i++)
+                {
+                    byte v = FoldLightMask(px[i].r, px[i].g);
+                    px[i] = new Color32(v, v, v, 255);
+                }
+                texture.SetPixels32(px, mip);
+            }
+            texture.Apply(updateMipmaps: false);
+        }
+
+        /// <summary>One-channel light mask value (0..255): above 127.5 ⇔ key &gt; <see cref="KeyThreshold"/> or lamp &gt;
+        /// <see cref="LampThreshold"/>.</summary>
+        public static byte FoldLightMask(byte key, byte lamp)
+        {
+            float v = Math.Max(Remap(key / 255f, KeyThreshold), Remap(lamp / 255f, LampThreshold));
+            return (byte)Math.Round(Math.Clamp(v, 0f, 1f) * 255f);
+        }
+
+        static float Remap(float v, float threshold) =>
+            v <= threshold ? 0.5f * v / threshold : 0.5f + 0.5f * (v - threshold) / (1f - threshold);
     }
 }

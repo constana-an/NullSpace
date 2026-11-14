@@ -1,9 +1,11 @@
 // Chapter 3 compiled comic room (Comic_v2: Tools/Blender/comic/compile_comic_room.py, Editor/ComicCompiledStyle.cs).
 // The Blender compiler models the room (walls, dado, checker floor, beams, frames, props) with:
 //   vertex colour  = flat albedo, sRGB bytes (FBX vertex colours are not converted by Unity: linearised here)
-//   UV0            = light-mask atlas: _LightMask R = room-fixed key light (N.L, hard shadows from props), G = lamp
+//   UV0            = light-mask atlas. The compiler writes R = room-fixed key light (N.L, hard shadows from props),
+//                    G = lamp; the importer (ComicCompiledImport) folds them into one BC4 channel whose 0.5 level is
+//                    "key above 0.12 or lamp above 0.5", so only .r is read here
 //   UV1            = (outline id / 32, surface mode)
-// Exactly one shade step, as SHD_Comic_Toon: lit = baked key above _KeyThreshold or baked lamp above _LampThreshold
+// Exactly one shade step, as SHD_Comic_Toon: lit = folded light mask above 0.5 (baked key or lamp above its threshold)
 // (mode 0), always lit (mode 1: plates, sky, bulbs), or N.L of the world key light (mode 2: the outside of the box).
 // The bake is in room space, so a rotating room keeps its tones after it turns. Real-time objects' hard shadows from
 // the world key light (crates) are cut into the lit tone as well. Shade = albedo x lerp(1, _ShadeMul, depth) in display
@@ -15,9 +17,7 @@ Shader "NullSpace/SHD_Comic_Compiled"
 {
     Properties
     {
-        _LightMask ("Light mask (R key, G lamp)", 2D) = "white" {}
-        _KeyThreshold ("Key lit above", Range(0, 1)) = 0.12
-        _LampThreshold ("Lamp lit above", Range(0, 1.01)) = 0.5
+        _LightMask ("Light mask (R: lit above 0.5)", 2D) = "white" {}
         _WorldThreshold ("World N.L lit above (mode 2)", Range(-1, 1)) = 0.1
         _ShadeMul ("Shade multiplier (display values)", Vector) = (0.79, 0.80, 0.93, 1)
         _ReceiveWorldShadows ("Cut real-time shadows into the lit tone", Range(0, 1)) = 1
@@ -33,8 +33,6 @@ Shader "NullSpace/SHD_Comic_Compiled"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _LightMask_ST;
-            half _KeyThreshold;
-            half _LampThreshold;
             half _WorldThreshold;
             float4 _ShadeMul;
             half _ReceiveWorldShadows;
@@ -111,8 +109,8 @@ Shader "NullSpace/SHD_Comic_Compiled"
                 Light mainLight = GetMainLight(shadowCoord);
                 if (input.mode < 0.5)
                 {
-                    half2 m = SAMPLE_TEXTURE2D(_LightMask, sampler_LightMask, input.uv).rg;
-                    lit = max(Above(m.r, _KeyThreshold), Above(m.g, _LampThreshold));
+                    half m = SAMPLE_TEXTURE2D(_LightMask, sampler_LightMask, input.uv).r;
+                    lit = Above(m, 0.5);
                     half world = lerp(1.0, step(0.5, mainLight.shadowAttenuation), _ReceiveWorldShadows);
                     lit *= world;
                 }
