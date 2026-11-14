@@ -227,6 +227,15 @@ namespace NullSpace.Tests.PlayMode
             yield return ResetAndAssertInitial();
         }
 
+        // Issues #39 regression at the level scale: pose 4, full-speed run into T_f, then the dark hall.
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Fatal_DarkPose4_FullSpeedHatchRunIn_DropsThroughToDarkHall()
+        {
+            yield return StartLevel();
+            yield return Fatal("FatalDarkDrop4");
+            Assert.AreEqual("Room_X", RoomName);
+        }
+
         [UnityTest, Timeout(900000)]
         public IEnumerator Fatal_FloorDecoyIntoPitK_ResetThenMain()
         {

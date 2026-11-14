@@ -139,12 +139,8 @@ namespace NullSpace.Puzzles
         /// <summary>Capture / probe aid: pass right before the last door into the goal room (solved state, beams on).</summary>
         public bool StopBeforeExit { get; set; }
 
-        /// <summary>
-        /// When true (default), floor-hatch crossings creep in at a quarter speed. A full-speed run into a floor fold
-        /// hatch of a rotated cube can fall past the traversal trigger at some frame timings (Issues #39), so the
-        /// drivers step in the way a careful player would.
-        /// </summary>
-        public bool SlowHatchApproach { get; set; } = true;
+        /// <summary>When true, floor-hatch crossings creep in at a quarter speed (default: walk in like a player).</summary>
+        public bool SlowHatchApproach { get; set; }
 
         protected IEnumerator Cross(string source, string destinationRoom, Vector3? landFeet = null)
         {
@@ -489,10 +485,8 @@ namespace NullSpace.Puzzles
         public const string Id = "Level_C3_F3_Origami";
         public override string LevelId => Id;
         public static readonly Vector3 CubeSafe = new Vector3(1.9f, 0f, 1.9f);
-        /// <summary>
-        /// The dark pose used by the documented "FatalDarkDrop" route: Z+ Z+ (pose 10). Pose 4 (X+ X+) also leaves T_f
-        /// dark underfoot, but a full-speed run into the hatch there falls past the traversal trigger (reported).
-        /// </summary>
+        /// <summary>The dark pose used by the documented "FatalDarkDrop" route: Z+ Z+ (pose 10). "FatalDarkDrop4" uses
+        /// X+ X+ (the Issues #39 repro pose).</summary>
         public const int DarkPose = 10;
 
         protected override IEnumerator Run()
