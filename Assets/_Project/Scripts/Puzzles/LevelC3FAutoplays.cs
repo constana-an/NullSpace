@@ -136,8 +136,15 @@ namespace NullSpace.Puzzles
         /// Walks into a departable wall door or stops over a floor hatch and falls in. Gravity-first arrivals are
         /// steered toward <paramref name="landFeet"/> while airborne so the body cannot drift back into the opening.
         /// </summary>
-        /// <summary>When true, hatch crossings creep in at a quarter speed instead of walking in at full speed.</summary>
-        public bool SlowHatchApproach { get; set; }
+        /// <summary>Capture / probe aid: pass right before the last door into the goal room (solved state, beams on).</summary>
+        public bool StopBeforeExit { get; set; }
+
+        /// <summary>
+        /// When true (default), floor-hatch crossings creep in at a quarter speed. A full-speed run into a floor fold
+        /// hatch of a rotated cube can fall past the traversal trigger at some frame timings (Issues #39), so the
+        /// drivers step in the way a careful player would.
+        /// </summary>
+        public bool SlowHatchApproach { get; set; } = true;
 
         protected IEnumerator Cross(string source, string destinationRoom, Vector3? landFeet = null)
         {
@@ -348,6 +355,7 @@ namespace NullSpace.Puzzles
             yield return Cross("Socket_T_01", "Room_D", At("Room_D", -1.5f, -1.5f));
             if (Passed == false) yield break;
 
+            if (StopBeforeExit) { Pass(); yield break; }
             Step("5. D_03 -> X, onto EXIT");
             yield return Cross("Socket_D_03", "Room_X");
             if (Passed == false) yield break;
@@ -462,6 +470,7 @@ namespace NullSpace.Puzzles
             yield return DropThroughCut("Socket_B_c", "Room_B2");
             if (Passed == false) yield break;
 
+            if (StopBeforeExit) { Pass(); yield break; }
             Step("6. B2_x -> X, onto EXIT");
             yield return Cross("Socket_B2_x", "Room_X");
             if (Passed == false) yield break;
@@ -600,6 +609,7 @@ namespace NullSpace.Puzzles
                 yield break;
             }
 
+            if (StopBeforeExit) { Pass(); yield break; }
             Step("9. X_g -> Z, onto EXIT");
             yield return Cross("Socket_X_g", "Room_Z");
             if (Passed == false) yield break;

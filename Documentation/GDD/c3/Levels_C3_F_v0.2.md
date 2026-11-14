@@ -506,7 +506,26 @@ dead-states=156
 | F-2 | 7（含引入 H、G；A2 只在失误时进入） | 11 | 4 | 168 / 18 | 2 | fold、cut、connect、box、cut:A_w |
 | F-3 | 8（含侦察房 S；K 只在失误时进入） | 15 | 48 | 1275 / 692 | 4 | rotate:T:X、rotate:T:Z、fold、connect、cut、connect:E_r:S_r |
 
-## 5. 下一步（用户确认后，阶段 2）
+## 5. 阶段 2 落地（2026-11-14）
+1. 三关 JSON 进 `Data/Levels`，生成器与 `LevelLayout.Validate` 实跑通过（离线检查覆盖不到的规则以此为准）。
+2. 自动通关 `Scripts/Puzzles/LevelC3FAutoplays.cs`（已登记到 `LevelAutoplays`，构建内 `-autoplay` 会跑）：每个驱动有 `Route`，`Main` 是主解，其余是文档里的致命族，走到死局后由 `VerifyDeadState` 检查"所有能出发的门都只通向死区、死区里没有能出发的红门 / 折痕板"再判通过。
+3. PlayMode 机器人 `Tests/PlayMode/LevelC3FPlayTests.cs`（9 项）：F-1 主解 + 姿态 1 诱惑后 Reset 再主解；F-2 主解 + 两族致命 + Reset（再主解）；F-3 主解 + 四族致命（暗姿态那一条同时覆盖第 2、4 族）+ Reset（再主解）。
+4. `Chapters.json` 第 3 章改为 teaching T1–T3 / wings A、B、C / `wingsRequired: 2` / finale F1–F3；`UiStrings` 加三关名与翼标题；UI 字体子集重建。
+5. 连环画编译：三关所有房间 + 外景（`Art/CompiledComic/Level_C3_F*`）。
+
+## 6. Unity 复核结论（阶段 1 的"需要 Unity 复核"清单）
+| 项 | 结论 |
+|---|---|
+| 重力优先到达（F-1 三处；F-3 E_f→T_f 墙门到天花板舱口） | 机器人全部落地成功；F-1 主解 4 次旋转 + 1 次连接，F-3 从 T 顶板落进 8 m 立方体（同 A-2）正常 |
+| 4–8 m 跳落（F-2 B_c；F-3 T_f→R、R_r→Q、Q_c→X） | 全部是物理落地，落稳后能继续操作；剪口跳落不产生穿门、不淡黑 |
+| FOLD 占用 | 机器人在折之前先离开板面，没有出现"门洞被占"拒绝；F-3 在姿态 12 折 T_f↔R_f 时站在 (1.9,1.9)，离板面 > 1 m |
+| 推箱（F-2） | 从花上沿 −Z 推 2 m 一次成功，推开后两道光柱都不被挡，Sensor_G 亮、G_r 通电 |
+| F-2 的 8 m 高固定厅 G | 编译器正常支持（`Room_G` 8×8×8，非旋转），两道光柱在连环画里清楚 |
+| F-3 瞭望台可读性 | 见 `Screenshots/c3_finale/overview.jpg`：T 顶面的折痕板（奶油色虚线方块）清楚；Q 屋顶的红框舱口小但可辨；S 的红门在窗下方 |
+| **新发现（运行时，已报告 lead，Issues #39）** | 全速跑进旋转立方体里的地面折痕舱口，偶尔越过穿门判定掉出关卡（`PlayerRespawn` 送回出生点，状态保留，不卡死）。F-3 姿态 4（X+ X+）在固定 60 fps 下每次复现；Editor 实时帧率下主解姿态 12 也失败过 1/2；慢慢走进去（0.25 输入）则稳定。属于共享穿门代码，未改。机器人进地面舱口改为慢走；文档的"暗姿态"致命路线改用姿态 10（Z+ Z+）验证 |
+| 美术小问题 | Q 的装饰吊灯与天花板红框舱口 Q_r 的边框有接触（连环画编译器放吊灯时没避开天花板舱口），不影响玩法 |
+
+## 7. 原阶段 2 清单（已完成，见 §5）
 1. JSON 进 `Data/Levels`、生成场景、`LevelLayout.Validate` 实跑（离线检查覆盖不到的规则以 Unity 为准）。
 2. `LevelAutoplays` 主解 + PlayMode 机器人：每关主解 + 每族致命路线 + Reset。
 3. `Chapters.json` 第 3 章改为 teaching / wings / `wingsRequired: 2` / `finale` 三关。
