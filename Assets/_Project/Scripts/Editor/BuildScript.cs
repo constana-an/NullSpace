@@ -8,7 +8,7 @@ using UnityEngine;
 namespace NullSpace.EditorTools
 {
     /// <summary>
-    /// CLI: -executeMethod NullSpace.EditorTools.BuildScript.BuildMacOS [-developmentBuild]
+    /// CLI: -executeMethod NullSpace.EditorTools.BuildScript.BuildMacOS [-developmentBuild] [-buildOutput &lt;path.app&gt;]
     /// Regenerates level scenes from JSON first so the build always reflects the data.
     /// </summary>
     public static class BuildScript
@@ -33,14 +33,20 @@ namespace NullSpace.EditorTools
 
                 // -developmentBuild (opt-in, profiling / probes): Development player next to the release one, so a
                 // profiling build never replaces the build being play-tested.
-                bool development = Environment.GetCommandLineArgs().Contains("-developmentBuild");
+                string[] args = Environment.GetCommandLineArgs();
+                bool development = args.Contains("-developmentBuild");
+                // -buildOutput: build somewhere else (e.g. a size comparison), so a play-test running from
+                // Builds/macOS is not replaced underneath.
+                int outIndex = Array.IndexOf(args, "-buildOutput");
+                string output = outIndex >= 0 && outIndex + 1 < args.Length ? args[outIndex + 1]
+                    : development ? DevelopmentOutputPath : MacOutputPath;
                 var options = new BuildPlayerOptions
                 {
                     scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
-                    locationPathName = development ? DevelopmentOutputPath : MacOutputPath,
+                    locationPathName = output,
                     target = BuildTarget.StandaloneOSX,
                     targetGroup = BuildTargetGroup.Standalone,
-                    options = development ? BuildOptions.Development : BuildOptions.None,
+                    options = PlayerOptions(development),
                 };
                 if (options.scenes.Length == 0)
                     throw new InvalidOperationException("No scenes in build settings.");
@@ -65,5 +71,13 @@ namespace NullSpace.EditorTools
             if (exitOnFinish)
                 EditorApplication.Exit(exitCode);
         }
+
+        /// <summary>
+        /// Release players are LZ4HC-compressed: the data is mostly flat BC blocks and scene data (300.9 → 165.4 MB,
+        /// level loads unchanged at about 0.1 s). Development builds stay uncompressed so profiling / probe builds are
+        /// as fast to produce as possible.
+        /// </summary>
+        public static BuildOptions PlayerOptions(bool development) =>
+            development ? BuildOptions.Development : BuildOptions.CompressWithLz4HC;
     }
 }
