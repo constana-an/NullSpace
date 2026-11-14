@@ -1,0 +1,26 @@
+{
+  "boxSpots": {
+    "Box_G": {
+      "start": "on_sensor",
+      "spots": {
+        "on_sensor": {
+          "room": "Room_G",
+          "center": [
+            1.0,
+            0.5,
+            1.0
+          ]
+        },
+        "aside": {
+          "room": "Room_G",
+          "center": [
+            1.0,
+            0.5,
+            -1.0
+          ]
+        }
+      }
+    }
+  },
+  "notes": "Box_G starts on Sensor_G (blocks shaft Sky_G_1). Push 2 m toward -Z (player on the +Z side). Verify push path in Unity."
+}
