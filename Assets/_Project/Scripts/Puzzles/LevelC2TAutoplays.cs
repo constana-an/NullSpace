@@ -26,12 +26,18 @@ namespace NullSpace.Puzzles
             yield return Go(feet);
             if (Passed == false) yield break;
             var gaze = FindAnyObjectByType<SocketGazeDiscovery>();
-            for (int i = 0; i < 3 && !m_Graph.Graph.Socket(socket).IsDiscovered; i++)
+            // Issues #40: a narrow glazed patch (H -> X_r) can be missed after the turn while the view motion settles,
+            // so re-aim from the current eye until the live crosshair ray really gazes the socket, then wait on the
+            // dwell condition rather than a fixed time per attempt.
+            bool LiveRayGazes() => gaze.FindGazedSocket(m_Camera.transform.position, m_Camera.transform.forward) == socket;
+            for (int i = 0; i < 6 && !m_Graph.Graph.Socket(socket).IsDiscovered; i++)
             {
                 Vector3? point = C3TAutoplay.GazePoint(gaze, m_Graph.FrameOf(socket), m_Camera.transform.position, socket);
                 if (!Check(point.HasValue, socket + " has a standing ray through glass")) yield break;
                 yield return Aim(point.Value);
-                yield return Until(() => m_Graph.Graph.Socket(socket).IsDiscovered, 1.5f);
+                yield return Until(LiveRayGazes, 0.5f);
+                if (!LiveRayGazes()) continue;
+                yield return Until(() => m_Graph.Graph.Socket(socket).IsDiscovered || !LiveRayGazes(), gaze.DwellSeconds + 1.5f);
             }
             m_Camera.SetPitch(0f);
             Check(m_Graph.Graph.Socket(socket).IsDiscovered, socket + " discovered by dwell");
