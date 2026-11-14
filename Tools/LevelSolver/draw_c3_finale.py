@@ -151,8 +151,8 @@ if __name__ == '__main__':
          [('上层（y = 0）', lambda R: R.pos[1] >= 0, 1.35), ('下层（y = −4，A、B 正下方）', lambda R: R.pos[1] < 0, 1)],
          notes=['A2（坑）在 A 正下方，B2（感光板 + 出口）在 B 正下方；两间下层房都无法回到上层。'], figsize=(16, 9.5))
     draw(D + 'Level_C3_F3_Origami.json', I + 'C3_F3_Origami_topdown.png', 'F-3 ORIGAMI（折纸 → 连环画）俯视图 · 主解完成时（T 姿态 12，T_f↔R_f 已折，R_r↔Q_r 已连，Q_c 已剪）',
-         [('Room_E', '1 瞭望台 y=20'), ('Room_T', '2 立方体：3 转'), ('Room_R', '3 R：CONNECT'), ('Room_Q', '4 Q：剪东墙'), ('Room_X', '5 大厅：跳下'), ('Room_Z', '6 EXIT')],
+         [('Room_E', '1 瞭望台 y=20'), ('Room_S', '2 侦察房：看 R 的屋顶'), ('Room_T', '3 立方体：3 转'), ('Room_R', '4 R：CONNECT'), ('Room_Q', '5 Q：剪东墙'), ('Room_X', '6 大厅：跳下'), ('Room_Z', '7 EXIT')],
          dict(poses={'Room_T': 12}, edges=[('Socket_T_f', 'Socket_R_f'), ('Socket_R_r', 'Socket_Q_r')], cuts=[('Socket_Q_c', 'Socket_X_c')]),
          [('主视图（K 在 Q 正下方，另见右图）', lambda R: R.rid != 'Room_K', 1.6), ('Q 下方的坑 K（y = 4）', lambda R: R.rid in ('Room_K',), 0.5)],
-         notes=['高度：E 地板 y=20（俯瞰其他房顶）；T 地板 y=8，顶面 16.25；R、Q 地板 y=8；X 大厅地板 y=4、高 8 m（Q 的东墙剪口通向 X 西墙离地 4 m 处）；K 在 Q 正下方 y=4。'],
+         notes=['高度：E 地板 y=20（俯瞰其他房顶）；S 地板 y=12（窗看 R 的屋顶）；T 地板 y=8，顶面 16.25；R 地板 y=0（躲在 T 身后，E 看不到）；Q 地板 y=8；X 大厅地板 y=4、高 8 m（Q 的东墙剪口通向 X 西墙离地 4 m 处）；K 在 Q 正下方 y=4。'],
          figsize=(17, 10))

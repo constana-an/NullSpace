@@ -1,0 +1,240 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NullSpace.Puzzles;
+using NullSpace.Rooms;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace NullSpace.Tests.PlayMode
+{
+    /// <summary>
+    /// Chapter-3 finale robots (Levels_C3_F_v0.2): the documented main solution, every documented fatal family
+    /// driven into its verified dead state, and Reset back to the authored initial state (then the main solution
+    /// again where it matters). The drivers live in <see cref="LevelC3F1Autoplay"/> etc. so -autoplay builds run the
+    /// same steps.
+    /// </summary>
+    public abstract class LevelC3FPlayTests : LevelRobotFixture
+    {
+        protected abstract Vector3 Spawn { get; }
+        protected abstract Vector3 SpawnForward { get; }
+        protected abstract C3FAutoplay AddRunner(GameObject go);
+
+        Dictionary<string, (Vector3 position, Quaternion rotation)> m_Rooms;
+        Dictionary<string, (string partner, bool powered)> m_Sockets;
+        Dictionary<string, Vector3> m_Boxes;
+        DoorConnection[] m_Folds;
+
+        protected IEnumerator StartLevel()
+        {
+            yield return LoadAndSettle();
+            AssertAtSpawn(Spawn, SpawnForward);
+            m_Rooms = Graph.Rooms.ToDictionary(r => r.RoomId, r => (r.transform.position, r.transform.rotation));
+            m_Sockets = G.Sockets.ToDictionary(s => s.SocketId, s => (G.PartnerOf(s.SocketId), s.IsPowered));
+            m_Boxes = MovableBody.All.ToDictionary(b => b.Id, b => b.transform.position);
+            m_Folds = G.ActiveFolds.ToArray();
+            Assert.IsFalse(G.Sockets.Any(s => G.IsCut(s.SocketId)), "no cut is open at level start");
+            Assert.AreEqual(0, Puzzle.Rotations + Puzzle.Connects + Puzzle.Folds + Puzzle.Cuts, "no verbs at level start");
+            foreach (RoomShell room in Graph.Rooms) Assert.AreEqual(room.InitialPose, room.Pose, room.RoomId);
+        }
+
+        void AssertInitialState()
+        {
+            foreach (RoomShell room in Graph.Rooms)
+            {
+                Assert.AreEqual(room.InitialPose, room.Pose, room.RoomId + " reset pose");
+                Assert.Less(Vector3.Distance(m_Rooms[room.RoomId].position, room.transform.position), 1e-4f, room.RoomId + " reset position");
+                Assert.Less(Quaternion.Angle(m_Rooms[room.RoomId].rotation, room.transform.rotation), 0.01f, room.RoomId + " reset orientation");
+            }
+            foreach (DoorSocketInfo s in G.Sockets)
+            {
+                Assert.AreEqual(m_Sockets[s.SocketId].partner, G.PartnerOf(s.SocketId), s.SocketId + " reset partner");
+                Assert.AreEqual(m_Sockets[s.SocketId].powered, s.IsPowered, s.SocketId + " reset power");
+                Assert.IsFalse(G.IsCut(s.SocketId), s.SocketId + " reset cut");
+                Assert.IsFalse(Graph.IsHeldClosed(s.SocketId), s.SocketId + " fold hold released");
+            }
+            CollectionAssert.AreEqual(m_Folds, G.ActiveFolds, "initial folds restored");
+            foreach (MovableBody b in MovableBody.All)
+                Assert.Less(Vector3.Distance(m_Boxes[b.Id], b.transform.position), 0.05f, b.Id + " reset position");
+            foreach (LightSensor sensor in Object.FindObjectsByType<LightSensor>(FindObjectsSortMode.None))
+            {
+                bool authoredLit = m_Sockets.Any(kv => sensor.Powers.Contains(kv.Key) && kv.Value.powered);
+                Assert.AreEqual(authoredLit, sensor.IsActive, sensor.Id + " reset light");
+            }
+        }
+
+        protected IEnumerator ResetAndAssertInitial()
+        {
+            yield return ResetByKey();
+            yield return WaitSeconds(0.3f);
+            AssertInitialState();
+            AssertAtSpawn(Spawn, SpawnForward);
+        }
+
+        /// <summary>Runs a route of the level's autoplay driver; returns when it finished, asserting PASS.</summary>
+        protected IEnumerator RunRoute(string route, bool expectDead, bool expectComplete)
+        {
+            bool? verdict = null;
+            string reason = "no verdict before 300 game seconds";
+            bool dead = false;
+            void OnFinished(AutoplayRunner runner)
+            {
+                if (runner.LevelId != SceneName) return;
+                verdict = runner.Passed;
+                reason = runner.FailReason;
+                dead = ((C3FAutoplay)runner).ReachedDeadState;
+            }
+            int resets = Puzzle.ResetCount;
+            AutoplayRunner.Finished += OnFinished;
+            var go = new GameObject("C3F_Robot_" + route);
+            try
+            {
+                C3FAutoplay runner = AddRunner(go);
+                runner.Route = route;
+                yield return WaitUntil(() => verdict.HasValue, 300f);
+                Assert.AreEqual(true, verdict, route + ": " + reason);
+                Assert.AreEqual(expectDead, dead, route + " dead state");
+                Assert.AreEqual(resets, Puzzle.ResetCount, route + " never Resets");
+                if (expectComplete)
+                    Assert.Greater(Puzzle.CompletionCount, 0, "PASS requires PuzzleDirector to register the goal");
+                else
+                    Assert.AreEqual(PuzzleState.Playing, Puzzle.State, route + " must not complete the level");
+            }
+            finally
+            {
+                AutoplayRunner.Finished -= OnFinished;
+                if (go != null) Object.Destroy(go);
+                // AutoplayRunner disables the player's input for its run; hand the controls back (Reset by key).
+                var input = Motor.GetComponent<NullSpace.Player.PlayerInputController>();
+                if (input != null) input.enabled = true;
+            }
+            yield return WaitSeconds(0.2f);
+        }
+
+        protected IEnumerator Main() => RunRoute("Main", false, true);
+        protected IEnumerator Fatal(string route) => RunRoute(route, true, false);
+    }
+
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class LevelC3F1PlayTests : LevelC3FPlayTests
+    {
+        protected override string SceneName => LevelC3F1Autoplay.Id;
+        protected override Vector3 Spawn => new Vector3(-28f, 0f, -15f);
+        protected override Vector3 SpawnForward => Vector3.forward;
+        protected override C3FAutoplay AddRunner(GameObject go) => go.AddComponent<LevelC3F1Autoplay>();
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Main_TwoIntroCubes_ZminusXminus_Connect_Completes()
+        {
+            yield return StartLevel();
+            yield return Main();
+            Assert.AreEqual(4, Puzzle.Rotations, "IA Z-, IB X-, T Z- X-");
+            Assert.AreEqual(1, Puzzle.Connects);
+            Assert.AreEqual(0, Puzzle.Folds + Puzzle.Cuts);
+        }
+
+        // §1.5: no fatal route. The single-axis temptation (pose 1) lights the red door but strands the player;
+        // Reset restores everything, then the main solution still completes.
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Temptation_PoseOne_StrandsButRecoverable_ResetThenMain()
+        {
+            yield return StartLevel();
+            yield return RunRoute("TemptPose1", false, false);
+            Assert.AreEqual("Room_T", RoomName);
+            yield return ResetAndAssertInitial();
+            yield return Main();
+        }
+    }
+
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class LevelC3F2PlayTests : LevelC3FPlayTests
+    {
+        protected override string SceneName => LevelC3F2Autoplay.Id;
+        protected override Vector3 Spawn => new Vector3(-9.5f, 0f, 0f);
+        protected override Vector3 SpawnForward => Vector3.right;
+        protected override C3FAutoplay AddRunner(GameObject go) => go.AddComponent<LevelC3F2Autoplay>();
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Main_CutPushConnectCutFoldCutDrop_Completes()
+        {
+            yield return StartLevel();
+            Assert.AreEqual(1, G.MaxActiveFolds);
+            yield return Main();
+            Assert.AreEqual(1, Puzzle.Connects);
+            Assert.AreEqual(1, Puzzle.Folds);
+            Assert.AreEqual(3, Puzzle.Cuts, "H_c, A_w, B_c");
+            Assert.AreEqual(0, Puzzle.Rotations);
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Fatal_LightIntoA_JumpIntoPitA2_ResetRestores()
+        {
+            yield return StartLevel();
+            yield return Fatal("FatalPit");
+            Assert.AreEqual("Room_A2", RoomName);
+            yield return ResetAndAssertInitial();
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Fatal_JumpIntoB2BeforeLight_ResetThenMain()
+        {
+            yield return StartLevel();
+            yield return Fatal("FatalEarlyDrop");
+            Assert.AreEqual("Room_B2", RoomName);
+            yield return ResetAndAssertInitial();
+            yield return Main();
+        }
+    }
+
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class LevelC3F3PlayTests : LevelC3FPlayTests
+    {
+        protected override string SceneName => LevelC3F3Autoplay.Id;
+        protected override Vector3 Spawn => new Vector3(-18f, 20f, 0f);
+        protected override Vector3 SpawnForward => Vector3.right;
+        protected override C3FAutoplay AddRunner(GameObject go) => go.AddComponent<LevelC3F3Autoplay>();
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Main_ScoutThenRelayTheBeamDown_Completes()
+        {
+            yield return StartLevel();
+            Assert.IsFalse(G.Socket("Socket_R_f").IsDiscovered, "R's roof panel is hidden from the overlook");
+            yield return Main();
+            Assert.AreEqual(3, Puzzle.Rotations);
+            Assert.AreEqual(2, Puzzle.Connects, "E_r -> S_r scouting, R_r -> Q_r for the light");
+            Assert.AreEqual(2, Puzzle.Folds);
+            Assert.AreEqual(1, Puzzle.Cuts);
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Fatal_ConnectOverlookToQ_WalkIn_ResetRestores()
+        {
+            yield return StartLevel();
+            yield return Fatal("FatalEarlyQ");
+            Assert.AreEqual("Room_Q", RoomName);
+            yield return ResetAndAssertInitial();
+        }
+
+        // Covers fatal families 2 (drop R -> Q with no light) and 4 (jump into the dark hall).
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Fatal_DarkPoseDropThenDarkHall_ResetRestores()
+        {
+            yield return StartLevel();
+            yield return Fatal("FatalDarkDrop");
+            Assert.AreEqual("Room_X", RoomName);
+            yield return ResetAndAssertInitial();
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Fatal_FloorDecoyIntoPitK_ResetThenMain()
+        {
+            yield return StartLevel();
+            yield return Fatal("FatalPit");
+            Assert.AreEqual("Room_K", RoomName);
+            yield return ResetAndAssertInitial();
+            yield return Main();
+        }
+    }
+}

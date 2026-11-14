@@ -4,7 +4,7 @@
 |---|---|
 | 关卡 | F-1 SUN TUMBLER（日晷翻转）、F-2 LIGHT CUT（光剪）、F-3 ORIGAMI（折纸，美术改为连环画 G） |
 | 基线 | `../Levels_C3_v0.1.md` §终章（用户已确认方向：12 关、终章 3 关、任意 2 翼解锁）；`../../Architecture/Ch3_Mechanics_Contract.md`（冻结）；格式与质量线参照 `Levels_C3_{T,A,B,C}_v0.2.md`；美术 `../../ArtBible/Chapter3_Comic_Direction.md` |
-| 状态 | 2026-11-13，**阶段 1：只做设计，等用户确认**。JSON 草案在本目录；没有放进 `Data/Levels`、没有机器人测试、没有改 `Chapters.json`。未运行 Unity |
+| 状态 | 2026-11-13 阶段 1 设计，用户 2026-11-14 确认（含 4 处概念改动），并要求给 F-3 加侦察房（§3.10）。阶段 2 已落地：JSON 在 `Data/Levels`、机器人 `LevelC3FPlayTests`、自动通关 `LevelC3FAutoplays`、`Chapters.json` 第 3 章改为结构化章节；Unity 复核结论见 §6 |
 | 交付 | `Level_C3_F1_SunTumbler.json`、`Level_C3_F2_LightCut.json`、`Level_C3_F3_Origami.json`；`img/C3_F{1,2,3}_*_topdown.png`；求解器 sidecar `Tools/LevelSolver/levels/Level_C3_F2_LightCut.solver.json`；辅助脚本 `Tools/LevelSolver/check_c3_extra.py`（第 3 章字段的离线检查）、`Tools/LevelSolver/draw_c3_finale.py`（出图） |
 | 时长目标 | F-1、F-2：约等于翼第二关，熟手 2–3 分钟、首次 4–6 分钟；F-3：熟手约 4–5 分钟。**都是设计预算，没有实测** |
 
@@ -41,7 +41,7 @@ FOLD 是教学关内容，所有玩家都会；CONNECT、旋转是第 1 章内�
 | F-2 | 光进这排房间前先过折痕；你只能靠剪口和 CONNECT 移动 | 保留。所有折痕板都在高墙上（门槛 1.6），只给光用；玩家靠红门和剪口走 | — |
 | F-2 | 引入：剪墙房、推箱房 | 保留，箱子房兼日光厅（花给红门供电） | 少一间纯过道 |
 | F-3 | 三段：双轴 → 折痕 → 剪 | **一束光从天窗一路往下传**：立方体天窗 → 折痕 → 红门（CONNECT）→ 剪口 → 大厅的花；玩家跟着光一层层往下走 | 四个动词都必须用，而且都在同一条光路上；"串成一条路"按字面实现。CONNECT 在 v0.1 的三段里没有位置，这里成为光路的一环 |
-| F-3 | 8–10 间房 | **7 间**（玩家实际走 6 间，K 只在失误时进入） | 每间房都承担判断；凑到 8–10 间只会加走路。若用户要更长，最自然的加法是在 E 和 T 之间加一间"侦察房"（见 §3.10） |
+| F-3 | 8–10 间房 | **8 间**（含侦察房 S；K 只在失误时进入） | 用户 2026-11-14 要求加侦察房：R 的屋顶从瞭望台看不到，必须先 CONNECT 到 S 看一眼再回来（CONNECT 的第二个用途，§3.10） |
 | F-3 | 奇观：白色纸立方体，光从剪口射进来照亮 EXIT | 改为连环画大厅（§3.9） | 第 3 章美术 2026-11-13 改为 G 连环画，折纸 D2 放弃 |
 
 ### 0.4 验证口径与命令
@@ -53,7 +53,7 @@ export PATH="/opt/miniconda3/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
 python3 Tools/LevelSolver/check_c3_extra.py Documentation/GDD/c3/Level_C3_F{1_SunTumbler,2_LightCut,3_Origami}.json
 python3 Tools/LevelSolver/solve.py Documentation/GDD/c3/Level_C3_F1_SunTumbler.json --forbid rotate:T:X --forbid rotate:T:Z --forbid connect --forbid rotate:IA:Z --forbid rotate:IB:X
 python3 Tools/LevelSolver/solve.py Documentation/GDD/c3/Level_C3_F2_LightCut.json --forbid fold --forbid cut --forbid connect --forbid box --forbid cut:A_w
-python3 Tools/LevelSolver/solve.py Documentation/GDD/c3/Level_C3_F3_Origami.json --forbid rotate:T:X --forbid rotate:T:Z --forbid fold --forbid connect --forbid cut
+python3 Tools/LevelSolver/solve.py Documentation/GDD/c3/Level_C3_F3_Origami.json --forbid rotate:T:X --forbid rotate:T:Z --forbid fold --forbid connect --forbid cut --forbid connect:E_r:S_r
 python3 Tools/LevelSolver/physical_model.py Documentation/GDD/c3/Level_C3_F3_Origami.json   # 视线表
 python3 Tools/LevelSolver/draw_c3_finale.py                                                  # 重新出图
 ```
@@ -342,20 +342,21 @@ dead-states=32
 
 | 房间 | 原点 / 尺寸 | 作用 |
 |---|---|---|
-| E | (−16,20,0) / 8×4×8 | **瞭望台**，出生 (−18,20,0) 朝东。东墙大窗（6×3.4，洞底 0.2）俯瞰其他房顶；西墙折痕板 E_f（低）；南墙红门 E_r（低） |
+| E | (−16,20,0) / 8×4×8 | **瞭望台**，出生 (−18,20,0) 朝东。东墙大窗（6×3.4，洞底 0.2）俯瞰其他房顶；西墙折痕板 E_f（低）；南墙红门 E_r（低，先连侦察房，失误时也是 R 的回程） |
+| S | (−2,12,−16) / 8×4×8 | **侦察房**：北墙红门 S_r（低，从 E 的窗看得见）；东墙大窗（6×3.4，洞底 0.2）看得见 R 的屋顶。家具：植物（西南角）、木箱（西北角） |
 | T | (0,8,0) / 8 m 双轴立方体 | 顶面折痕板 T_f（ceiling (0,1.5)，up South）；天窗 Sky_T_N（北墙 offset 2.5，洞心高 3）、Sky_T_W（西墙 offset −0.5，洞心高 6）。**没有别的门**：进出都靠 T_f |
-| R | (12,8,−10) / 8×4×8 | 中继房：天花板折痕板 R_f (−1.5,−1.5)，up East；地面红门 R_r (0.5,0.5)，up East |
+| R | (14,0,−2) / 8×4×8 | 中继房（地板 y=0，**躲在 T 后面，E 看不到它的屋顶**）：天花板折痕板 R_f (−1.5,−1.5)，up East；地面红门 R_r (0.5,0.5)，up East |
 | Q | (12,8,10) / 8×4×8 | 剪口房：天花板红门 Q_r (2.5,−1)，up East；东墙剪口 Q_c（offset 0.5，低）→ 大厅 X；地面剪口 Q_k (−1.5,−1.5) → 坑 K |
 | K | (12,4,10) / 8×3.5×8 | 坑：只有天花板剪口 K_k |
 | X | (22.5,4,10) / **12×8×12 大厅** | 西墙剪口 X_c（洞底 4，与 Q_c 背靠背）；花 Sensor_X (−3.85,0,3.25) 给东墙 X_g 供电 |
-| Z | (36,4,10) / 6×4×6 | EXIT 小间：西墙 Z_01（固定连 X_g）；EXIT 垫 (0,0,0) |
+| Z | (36,4,10) / 6×4×6 | EXIT 小间：西墙 Z_01（固定连 X_g）；EXIT 垫 (0,0,0)；两株植物（东侧两角） |
 
-剪口对：Q_c↔X_c（Q 地板比 X 地板高 4 m，Q 东墙外表面 = X 西墙外表面 x=16.25）、Q_k↔K_k（上下紧贴，规则同 C-1）。初始连接只有 X_g↔Z_01。红门 E_r、R_r、Q_r；折痕板 E_f、T_f、R_f。
-家具：E 植物、长椅；X 两株植物、两条长椅、一摞木箱（四角和南北墙边，避开光柱和落脚点，见 §3.9）。T 不放（可旋转）；R、Q、K、Z 不放（R、Q 的地面都是谜题面）。
+剪口对：Q_c↔X_c（Q 地板比 X 地板高 4 m，Q 东墙外表面 = X 西墙外表面 x=16.25）、Q_k↔K_k（上下紧贴，规则同 C-1）。初始连接只有 X_g↔Z_01。红门 E_r、S_r、R_r、Q_r；折痕板 E_f、T_f、R_f。
+家具：E 植物、长椅；X 两株植物、两条长椅、一摞木箱（四角和南北墙边，避开光柱和落脚点，见 §3.9）。S 植物、木箱；Z 两株植物。T 不放（可旋转）；R、Q、K 不放（R、Q 的地面都是谜题面）。
 
 ### 3.2 光路（主解完成时，`beam_model.trace` 原样）
 ```text
-Sky_T_N (−4.12,13.0,−2.5) → T_f (−1.56,7.88,0.06) → [折痕] R_f → R 地面的 R_r (12.56,7.88,−9.31)
+Sky_T_N (−4.12,13.0,−2.5) → T_f (−1.56,7.88,0.06) → [折痕] R_f → R 地面的 R_r (14.56,−0.12,−1.31)
 → [红门] Q_r → Q 东墙的 Q_c，离地 1.0 m (16.12,9.0,10.75) → [剪口] 大厅 X → (18.62,4.01,13.25) = Sensor_X，偏差 0.03
 ```
 跳数 3（折痕、红门、剪口）≤ 4。为了让光每过一环都像"继续往下掉"，T_f（姿态 12 时朝上方向 = 东）、R_f、R_r、Q_r 的 `up` 都写成 East，刚性映射是恒等，光的方向始终是太阳方向。
@@ -367,7 +368,7 @@ Sky_T_N (−4.12,13.0,−2.5) → T_f (−1.56,7.88,0.06) → [折痕] R_f → R
 |---|---|---|---|---|
 | 0 | — | CeilingHatch | Sky_T_W → 壳 | — |
 | **19** | **Z−** | HighWall | **Sky_T_W → T_f** | —（板在墙上，人下不去；光经 R 打在 R 西墙） |
-| 4 | X+ X+ | **FloorHatch** | 两束都落在壳上 | — |
+| 4 | X+ X+ | **FloorHatch** | 两束都落在壳上 | —（Unity 复核见 §6.3） |
 | 10 | Z+ Z+ | **FloorHatch** | 不进光 | — |
 | 15 | X+ Z+ X+ | **FloorHatch** | Sky_T_W → 壳 | — |
 | **12** | **X+ Z− X+** | **FloorHatch** | **Sky_T_N → T_f** | **Sensor_X** |
@@ -378,83 +379,102 @@ Sky_T_N (−4.12,13.0,−2.5) → T_f (−1.56,7.88,0.06) → [折痕] R_f → R
 
 ### 3.4 视线表（`physical_model.py` 原样）
 ```text
-  Room_E   sees: Socket_T_f, Socket_R_f, Socket_Q_r
+Gaze visibility (room -> door in another room):
+  Room_E   sees: Socket_S_r, Socket_T_f, Socket_Q_r
+      Socket_S_r: witness eye (-14.14, 21.65, -0.64) dir (0.69, -0.40, -0.60); 17% of tested (eye, target) rays clear
       Socket_T_f: witness eye (-16.14, 21.65, -3.64) dir (0.90, -0.29, 0.32); 37% of tested (eye, target) rays clear
-      Socket_R_f: witness eye (-15.64, 21.65, -1.64) dir (0.89, -0.33, -0.30); 27% of tested (eye, target) rays clear
       Socket_Q_r: witness eye (-16.14, 21.65, -3.14) dir (0.88, -0.28, 0.38); 25% of tested (eye, target) rays clear
-  Room_T / R / Q / K / X / Z   sees: -
+  Room_S   sees: Socket_R_f   AMBIGUOUS: Socket_R_r, Socket_Q_r
+      Socket_R_f: witness eye (0.36, 13.65, -19.64) dir (0.59, -0.43, 0.68); 14% of tested (eye, target) rays clear
+  Room_T   sees: -
+  Room_R   sees: -
+  Room_Q   sees: -
+  Room_K   sees: -
+  Room_X   sees: -
+  Room_Z   sees: -
 ```
-没有 AMBIGUOUS。E 的窗是整关的"地图"：从 y=20 往下看，T 的顶面（虚线折痕板）、R 的屋顶（虚线折痕板）、Q 的屋顶（红框舱口）三样都在视野里，玩家一开局就能规划光路。R_r、Q_c、Q_k 在进入所在房间时发现。
+| 必需发现 | 怎么发现 |
+|---|---|
+| T_f、Q_r、S_r | 在 E 窗前注视（CLAIM visible） |
+| R_f | **只能**在 S 的窗前注视；E 的视线被立方体 T 挡住（CLAIM、GUARD 都看不到） |
+| R_r、Q_c、Q_k | 进入所在房间时发现 |
 
-### 3.5 主解（12 步）
+S 看 Q_r、R_r 的两条 AMBIGUOUS（透过打开的膜斜看）按 hidden 处理；Q_r 早在 E 已发现，R_r 进 R 时发现，不影响任何必需发现。E 的窗仍是"地图"：T 的顶面（虚线折痕板）、Q 的屋顶（红框舱口）、S 的红门一开局都在视野里；R 被 T 挡住，要去 S 看。
+
+### 3.5 主解（15 步）
 
 | 步 | 动作 | 玩家读到的变化 |
 |---|---|---|
-| 0 | 在 E 窗前看：T 顶上一块虚线板、R 顶上一块虚线板、Q 顶上一扇红框舱口 | 三块屋顶 = 光要走的三站 |
-| 1–2 | FOLD E_f ↔ T_f，走进去（从 T 顶板落进 8 m 立方体） | 两束天窗光柱；头顶是进来的板 |
-| 3–5 | T 转 X+、Z−、X+（姿态 12） | 北墙天窗的光柱正落在脚下的折痕板上 |
-| 6 | FOLD T_f ↔ R_f（替换掉 E_f↔T_f；回瞭望台的路关上） | 板打开，光柱穿过去 |
-| 7 | T_f → R_f（跟光一起掉进 R） | R 里光从天花板落下，正打在地面的红框舱口 R_r 上 |
-| 8 | CONNECT R_r ↔ Q_r（Q_r 在 E 时已看到） | 光穿过红门进 Q |
-| 9 | R_r → Q_r（掉进 Q） | Q 里光柱打在东墙的虚线剪口上；地上还有一块虚线剪口（诱饵） |
-| 10 | 剪 Q_c | 墙开了，外面是 8 m 高的大厅，光柱斜射进去落在花上，远处出口门亮 |
-| 11 | Q_c → X_c（从 4 m 高的墙洞跳进大厅） | 单程 |
-| 12 | X_g → Z_01 | 走到 EXIT 垫 |
+| 0 | 在 E 窗前看：T 顶上一块虚线板、Q 顶上一扇红框舱口、远处侦察房的红门 | R 的屋顶被立方体挡住 |
+| 1–3 | CONNECT E_r ↔ S_r，走进 S，在东窗看到 R 顶上的虚线板，走回 E | 侦察：光的第二站在立方体后面 |
+| 4–5 | FOLD E_f ↔ T_f，走进去（从 T 顶板落进 8 m 立方体） | 两束天窗光柱；头顶是进来的板 |
+| 6–8 | T 转 X+、Z−、X+（姿态 12） | 北墙天窗的光柱正落在脚下的折痕板上 |
+| 9 | FOLD T_f ↔ R_f（替换掉 E_f↔T_f；回瞭望台的路关上） | 板打开，光柱穿过去 |
+| 10 | T_f → R_f（跟光一起掉进 R） | R 里光从天花板落下，正打在地面的红框舱口 R_r 上 |
+| 11 | CONNECT R_r ↔ Q_r（Q_r 在 E 时已看到；替换 E_r↔S_r 不影响） | 光穿过红门进 Q |
+| 12 | R_r → Q_r（掉进 Q） | Q 里光柱打在东墙的虚线剪口上；地上还有一块虚线剪口（诱饵） |
+| 13 | 剪 Q_c | 墙开了，外面是 8 m 高的大厅，光柱斜射进去落在花上，远处出口门亮 |
+| 14 | Q_c → X_c（从 4 m 高的墙洞跳进大厅） | 单程 |
+| 15 | X_g → Z_01 | 走到 EXIT 垫 |
 
-16 条等长最短解：4 种三转法 × FOLD T_f↔R_f 插在第 0、1、2、3 次转动之后。
+48 条等长最短解：4 种三转法 × FOLD T_f↔R_f 插在三次转动前后的 4 个位置 × 侦察与进立方体的若干等长顺序。
 
-### 3.6 致命路线（death frontier，求解器原样四族）
+### 3.6 致命路线（death frontier，求解器原样五条 = 四族）
 
 | # | 动作 | 为什么死 |
 |---|---|---|
-| 1 | 开局在 E 把 E_r 连到 Q_r 就走进去（第 2 步，25 条转移） | Q_r 在 Q 的天花板，只进不出；Q 只能往下走（剪进大厅或坑），光链没接上，大厅出口门不亮 |
-| 2 | 光还没流到 R_r 就从 R_r 掉进 Q（第 4 步起，14 条转移；例如直接 FOLD E_f↔R_f 进 R，或 T 不在姿态 12） | 同上：Q 和下面的房间都回不了上层 |
-| 3 | 在 Q 剪开地面 Q_k 跳进坑 K（4 条转移） | K 封闭；"剪地板往下走"是翼 C 的直觉，这里是错的——光打的是东墙 |
-| 4 | 光没进大厅就剪开 Q_c 跳进 X（2 条转移） | X 只有通向 EXIT 的门，花不亮门就不开 |
+| 1 | 把 Q_r 连到 E_r（在 E，第 2 步，31 条转移）或 S_r（在 S，第 4 步，25 条转移）就走进去 | Q_r 在 Q 的天花板，只进不出；Q 只能往下走（剪进大厅或坑），光链没接上，大厅出口门不亮。侦察房没有带来新的死法，只是同一族多了一个起点 |
+| 2 | 光还没流到 R_r 就从 R_r 掉进 Q（第 7 步起，23 条转移；例如 T 停在 4、10、15 这些"板在脚下但没光"的姿态） | 同上：Q 和下面的房间都回不了上层 |
+| 3 | 在 Q 剪开地面 Q_k 跳进坑 K（8 条转移） | K 封闭；"剪地板往下走"是翼 C 的直觉，这里是错的——光打的是东墙 |
+| 4 | 光没进大厅就剪开 Q_c 跳进 X（4 条转移） | X 只有通向 EXIT 的门，花不亮门就不开 |
 
-完整图 624 个状态，dead-states 318（多数是这四族之后的后续状态）。
-**不致命**：在 R 里发现没有光（T 姿态不对）——R_r 可以连回 E_r，从舱口掉回瞭望台，再 FOLD E_f↔T_f 进立方体重来；T 里转错——随便转；把光折到 R 但人还没进 T——再折一次。
+完整图 1275 个状态，dead-states 692（多数是这四族之后的后续状态）。
+**不致命**：在 R 里发现没有光（T 姿态不对）——R_r 可以连回 E_r，从舱口掉回瞭望台，再 FOLD E_f↔T_f 进立方体重来；T 里转错——随便转；侦察完不回 E——S_r 连着 E_r，随时可回。
 
 ### 3.7 Reset
-恢复：T 回姿态 0；连接只剩 X_g↔Z_01；无折痕；剪口全合上（Q_c、Q_k）；发现集合回到出生房（E 窗前会重新发现三块屋顶）；出生点 E。四族致命路线都靠 Reset 恢复。
+恢复：T 回姿态 0；连接只剩 X_g↔Z_01；无折痕；剪口全合上（Q_c、Q_k）；发现集合回到出生房（E 窗前会重新发现 T_f、Q_r、S_r，R_f 要重新去 S 看）；出生点 E。四族致命路线都靠 Reset 恢复。
 
-### 3.8 forbid 证明（原样，已去掉逐步复核标注）
+### 3.8 forbid 证明（原样，已去掉逐步复核标注和重复的 AMBIGUOUS 注记）
 ```text
-start=Room_E goal=Room_Z states=624
-solvable=True shortest=12 shortest-solutions=16
-  #1: fold E_f T_f | traverse E_f->T_f | rotate T X+ | rotate T Z- | rotate T X+ | fold T_f R_f | traverse T_f->R_f | connect R_r Q_r | traverse R_r->Q_r | cut Q_c | traverse Q_c->X_c | traverse X_g->Z_01
-  #4: fold E_f T_f | traverse E_f->T_f | rotate T X- | rotate T Z+ | rotate T X- | fold T_f R_f | traverse T_f->R_f | connect R_r Q_r | traverse R_r->Q_r | cut Q_c | traverse Q_c->X_c | traverse X_g->Z_01
-  #7: fold E_f T_f | traverse E_f->T_f | rotate T Z+ | rotate T X- | rotate T Z+ | fold T_f R_f | traverse T_f->R_f | connect R_r Q_r | traverse R_r->Q_r | cut Q_c | traverse Q_c->X_c | traverse X_g->Z_01
-  #10: fold E_f T_f | traverse E_f->T_f | rotate T Z- | rotate T X+ | rotate T Z- | fold T_f R_f | traverse T_f->R_f | connect R_r Q_r | traverse R_r->Q_r | cut Q_c | traverse Q_c->X_c | traverse X_g->Z_01
-  #13: fold E_f T_f | traverse E_f->T_f | fold T_f R_f | rotate T X+ | rotate T Z- | rotate T X+ | traverse T_f->R_f | connect R_r Q_r | traverse R_r->Q_r | cut Q_c | traverse Q_c->X_c | traverse X_g->Z_01
-  （其余 11 条只是 FOLD T_f↔R_f 在三次转动之间的位置不同，略）
-dead-states=318
-  death frontier: step 2 in Room_E: traverse E_r->Q_r (25 transitions; state 1->4)
-  death frontier: step 4 in Room_R: traverse R_r->Q_r (14 transitions; state 16->38)
-  death frontier: step 11 in Room_Q: traverse Q_k->K_k (4 transitions; state 415->486)
-  death frontier: step 12 in Room_Q: traverse Q_c->X_c (2 transitions; state 482->534)
+start=Room_E goal=Room_Z states=1275
+solvable=True shortest=15 shortest-solutions=48
+  #1: connect E_r S_r | traverse E_r->S_r | traverse S_r->E_r | fold E_f T_f | traverse E_f->T_f | rotate T X+ | rotate T Z- | rotate T X+ | fold T_f R_f | traverse T_f->R_f | connect R_r Q_r | traverse R_r->Q_r | cut Q_c | traverse Q_c->X_c | traverse X_g->Z_01
+  #2: connect E_r S_r | traverse E_r->S_r | traverse S_r->E_r | fold E_f T_f | traverse E_f->T_f | rotate T X+ | rotate T Z- | fold T_f R_f | rotate T X+ | traverse T_f->R_f | connect R_r Q_r | traverse R_r->Q_r | cut Q_c | traverse Q_c->X_c | traverse X_g->Z_01
+  #3: connect E_r S_r | traverse E_r->S_r | traverse S_r->E_r | fold E_f T_f | traverse E_f->T_f | rotate T X+ | fold T_f R_f | rotate T Z- | rotate T X+ | traverse T_f->R_f | connect R_r Q_r | traverse R_r->Q_r | cut Q_c | traverse Q_c->X_c | traverse X_g->Z_01
+  #4: connect E_r S_r | traverse E_r->S_r | traverse S_r->E_r | fold E_f T_f | traverse E_f->T_f | rotate T X- | rotate T Z+ | rotate T X- | fold T_f R_f | traverse T_f->R_f | connect R_r Q_r | traverse R_r->Q_r | cut Q_c | traverse Q_c->X_c | traverse X_g->Z_01
+  solution listing truncated by --max-solutions (count is exact)
+dead-states=692
+  death frontier: step 2 in Room_E: traverse E_r->Q_r (31 transitions; state 1->4)
+  death frontier: step 4 in Room_S: traverse S_r->Q_r (25 transitions; state 15->37)
+  death frontier: step 7 in Room_R: traverse R_r->Q_r (23 transitions; state 126->178)
+  death frontier: step 14 in Room_Q: traverse Q_k->K_k (8 transitions; state 850->995)
+  death frontier: step 15 in Room_Q: traverse Q_c->X_c (4 transitions; state 989->1101)
 --forbid rotate:T:X:
-start=Room_E goal=Room_Z states=210
+start=Room_E goal=Room_Z states=459
 solvable=False shortest=None shortest-solutions=0
-dead-states=210
+dead-states=459
 --forbid rotate:T:Z:
-start=Room_E goal=Room_Z states=210
+start=Room_E goal=Room_Z states=459
 solvable=False shortest=None shortest-solutions=0
-dead-states=210
+dead-states=459
 --forbid fold:
-start=Room_E goal=Room_Z states=10
+start=Room_E goal=Room_Z states=39
 solvable=False shortest=None shortest-solutions=0
-dead-states=10
+dead-states=39
 --forbid connect:
-start=Room_E goal=Room_Z states=69
+start=Room_E goal=Room_Z states=30
 solvable=False shortest=None shortest-solutions=0
-dead-states=69
+dead-states=30
 --forbid cut:
-start=Room_E goal=Room_Z states=335
+start=Room_E goal=Room_Z states=648
 solvable=False shortest=None shortest-solutions=0
-dead-states=335
+dead-states=648
+--forbid connect:E_r:S_r:
+start=Room_E goal=Room_Z states=156
+solvable=False shortest=None shortest-solutions=0
+dead-states=156
 ```
-旋转两根轴、FOLD、CONNECT、剪全部必需。
+旋转两根轴、FOLD、CONNECT、剪全部必需；`connect:E_r:S_r` 不可解证明侦察是必需的（不侦察就发现不了 R_f，没法把光折进 R）。
 
 ### 3.9 奇观（连环画版，替换 v0.1 的"白色纸立方体"）
 大厅 X（12×8×12）是本章最后一个画面，按 `Chapter3_Comic_Direction.md` 的规则：
@@ -464,8 +484,11 @@ dead-states=335
 - 瞭望台 E 的窗景同样重要：编译后的连环画房顶要画出 T、R 的虚线折痕板和 Q 的红框舱口（A-2 的 E 看 T 顶板已有先例），否则开局规划不了。
 - 外景（窗外的平涂沙漠台地）只在 E 的窗里出现；X 没有窗，免得分走对光柱的注意。
 
-### 3.10 规模说明与可选加长
-7 间房（K 只在失误时进入），熟手估计 4–5 分钟：开局规划 + 三转立方体是主要思考时间，后面三环每环都要"看光落在哪"再动手，并且都有一条致命的"过早往下跳"。低于概念估计的 8–10 间。若用户要更长，建议在 E 与 T 之间加一间"侦察房"（例如 R 的屋顶不从 E 可见，必须先经红门去 R 看一眼再回来），这会给 CONNECT 第二个用途；本稿不做，等用户决定。
+### 3.10 规模与侦察房（2026-11-14 用户要求）
+8 间房（K 只在失误时进入）。侦察房 S 的做法：把 R 挪到立方体 T 后面（地板 y=0），E 的视线被 T 挡住，R 屋顶的折痕板 R_f 只能从 S 的窗看到；S 由 CONNECT E_r↔S_r 到达。效果：
+- CONNECT 有了第二个用途（侦察），并且 `--forbid connect:E_r:S_r` 不可解，侦察是必需的；
+- 没有新的捷径：S 里没有折痕板、只有一扇红门；最短解从 12 步变 15 步，多出来的正是"连过去、看、走回来"；
+- 没有新的死法：唯一新增的 death frontier 是"从 S 把 S_r 连到 Q_r 走进去"，与第 1 族（过早进 Q）相同，已并入 §3.6。
 
 ### 3.11 需要 Unity 复核
 - 从 T 顶板落进 8 m 立方体（A-2 同款）；从 T_f 掉进 R（4 m）、从 R_r 掉进 Q（4 m）、从 Q_c 跳进 X（4 m）的落地。
@@ -481,7 +504,7 @@ dead-states=335
 |---|---|---|---|---|---|---|
 | F-1 | 6（含 2 间引入立方体） | 11 | 4 | 1369 / 0 | 0 | rotate:T:X、rotate:T:Z、connect、rotate:IA:Z、rotate:IB:X |
 | F-2 | 7（含引入 H、G；A2 只在失误时进入） | 11 | 4 | 168 / 18 | 2 | fold、cut、connect、box、cut:A_w |
-| F-3 | 7（K 只在失误时进入） | 12 | 16 | 624 / 318 | 4 | rotate:T:X、rotate:T:Z、fold、connect、cut |
+| F-3 | 8（含侦察房 S；K 只在失误时进入） | 15 | 48 | 1275 / 692 | 4 | rotate:T:X、rotate:T:Z、fold、connect、cut、connect:E_r:S_r |
 
 ## 5. 下一步（用户确认后，阶段 2）
 1. JSON 进 `Data/Levels`、生成场景、`LevelLayout.Validate` 实跑（离线检查覆盖不到的规则以 Unity 为准）。

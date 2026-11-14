@@ -101,6 +101,69 @@
       ]
     },
     {
+      "roomId": "Room_S",
+      "position": {
+        "x": -2,
+        "y": 12,
+        "z": -16
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_S_r",
+          "wall": "North",
+          "kind": "Reconfigurable"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0,
+          "elevation": 0.2,
+          "width": 6,
+          "height": 3.4
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Plant_S",
+          "type": "Block",
+          "look": "plant",
+          "center": {
+            "x": -3.45,
+            "y": 0.75,
+            "z": -3.45
+          },
+          "size": {
+            "x": 0.9,
+            "y": 1.5,
+            "z": 0.9
+          }
+        },
+        {
+          "id": "Crates_S",
+          "type": "Block",
+          "look": "crates",
+          "center": {
+            "x": -3.45,
+            "y": 0.8,
+            "z": 3.45
+          },
+          "size": {
+            "x": 0.95,
+            "y": 1.6,
+            "z": 0.95
+          }
+        }
+      ]
+    },
+    {
       "roomId": "Room_T",
       "position": {
         "x": 0,
@@ -152,9 +215,9 @@
     {
       "roomId": "Room_R",
       "position": {
-        "x": 12,
-        "y": 8,
-        "z": -10
+        "x": 14,
+        "y": 0,
+        "z": -2
       },
       "size": {
         "x": 8,
@@ -383,6 +446,38 @@
         {
           "socketId": "Socket_Z_01",
           "wall": "West"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Plant_Z1",
+          "type": "Block",
+          "look": "plant",
+          "center": {
+            "x": 2.45,
+            "y": 0.75,
+            "z": 2.45
+          },
+          "size": {
+            "x": 0.9,
+            "y": 1.5,
+            "z": 0.9
+          }
+        },
+        {
+          "id": "Plant_Z2",
+          "type": "Block",
+          "look": "plant",
+          "center": {
+            "x": 2.45,
+            "y": 0.75,
+            "z": -2.45
+          },
+          "size": {
+            "x": 0.9,
+            "y": 1.5,
+            "z": 0.9
+          }
         }
       ]
     }

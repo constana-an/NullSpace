@@ -126,6 +126,21 @@
       "source": "solver"
     },
     {
+      "levelId": "Level_C3_F1_SunTumbler",
+      "parMoves": 5,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C3_F2_LightCut",
+      "parMoves": 5,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C3_F3_Origami",
+      "parMoves": 8,
+      "source": "solver"
+    },
+    {
       "levelId": "Level_C3_T1_FirstCrease",
       "parMoves": 2,
       "source": "solver"
