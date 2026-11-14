@@ -1,0 +1,38 @@
+{
+ "levelId": "Level_C3_F1_SunTumbler",
+ "roomId": "Room_D",
+ "hash": "99320d4160fbd5f7cb332dc9840cf1e3cb187f08da7403ec974d2f2d13af4bb5",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "209d8a2f04d8941764842c5018f95263cfaca55b2c860439eb19ea1e542b7d1c",
+ "lightmap": 1024,
+ "texelsPerMetre": 57.2,
+ "triangles": 7210,
+ "rotatable": false,
+ "skylight": null,
+ "lamp": [
+  -2.5,
+  2.0
+ ],
+ "props": [
+  "lamp",
+  "poster"
+ ],
+ "furniture": [
+  "Plant_D",
+  "Crates_D",
+  "Bench_D"
+ ],
+ "openings": [
+  "Socket_D_01",
+  "Socket_D_02",
+  "Socket_D_03",
+  "Socket_D_red"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 4,
+  "z": 8.0
+ },
+ "bakeSeconds": 7.6,
+ "totalSeconds": 9.7
+}

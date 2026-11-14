@@ -1,0 +1,32 @@
+{
+ "levelId": "Level_C3_F2_LightCut",
+ "roomId": "Room_B2",
+ "hash": "f91903e4b4854ffafce0ae1730ae49680a19ceded6b98a404f71e025d6137ccf",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "209d8a2f04d8941764842c5018f95263cfaca55b2c860439eb19ea1e542b7d1c",
+ "lightmap": 1024,
+ "texelsPerMetre": 63.4,
+ "triangles": 460,
+ "rotatable": false,
+ "skylight": null,
+ "lamp": [
+  2.75,
+  2.5
+ ],
+ "props": [
+  "lamp",
+  "poster"
+ ],
+ "furniture": [],
+ "openings": [
+  "Socket_B2_x",
+  "Socket_B2_c"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 3.5,
+  "z": 8.0
+ },
+ "bakeSeconds": 5.2,
+ "totalSeconds": 7.0
+}

@@ -1,0 +1,29 @@
+{
+ "levelId": "Level_C3_F1_SunTumbler",
+ "roomId": "Room_IB",
+ "hash": "2d4b944530b466ec7a546a45264972df4d484af56bbd8e819647d5546a94cdb7",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "209d8a2f04d8941764842c5018f95263cfaca55b2c860439eb19ea1e542b7d1c",
+ "lightmap": 1024,
+ "texelsPerMetre": 42.4,
+ "triangles": 436,
+ "rotatable": true,
+ "skylight": null,
+ "lamp": null,
+ "props": [
+  "poster",
+  "clock"
+ ],
+ "furniture": [],
+ "openings": [
+  "Socket_IB_01",
+  "Socket_IB_02"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 8,
+  "z": 8.0
+ },
+ "bakeSeconds": 2.2,
+ "totalSeconds": 4.3
+}

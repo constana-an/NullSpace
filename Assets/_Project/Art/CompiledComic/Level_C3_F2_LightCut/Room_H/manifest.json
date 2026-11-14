@@ -1,0 +1,36 @@
+{
+ "levelId": "Level_C3_F2_LightCut",
+ "roomId": "Room_H",
+ "hash": "430e0c5544664b50ab748629e0f9013b151523d7c00454c170ab2fc083c5ecd2",
+ "styleVersion": "comic-compiled-1",
+ "scriptVersion": "209d8a2f04d8941764842c5018f95263cfaca55b2c860439eb19ea1e542b7d1c",
+ "lightmap": 1024,
+ "texelsPerMetre": 57.7,
+ "triangles": 7214,
+ "rotatable": false,
+ "skylight": null,
+ "lamp": [
+  2.25,
+  2.5
+ ],
+ "props": [
+  "lamp",
+  "poster",
+  "clock"
+ ],
+ "furniture": [
+  "Plant_H",
+  "Bench_H",
+  "Crates_H"
+ ],
+ "openings": [
+  "Socket_H_c"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 4,
+  "z": 8.0
+ },
+ "bakeSeconds": 13.1,
+ "totalSeconds": 16.2
+}
