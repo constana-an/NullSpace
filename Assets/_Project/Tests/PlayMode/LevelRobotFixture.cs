@@ -51,6 +51,17 @@ namespace NullSpace.Tests.PlayMode
     /// Sequence levels move on to the next scene when completed, so error-route tests prove recovery by reaching the
     /// state that leads to the goal, then Reset Puzzle and check the start state.
     /// </summary>
+    /// <summary>
+    /// The test drives the player into a really dead state on purpose, so the stuck detector may report it
+    /// (<see cref="LevelRobotFixture"/> fails every other test in which it fires). Give the reason.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Method)]
+    public sealed class AllowStuckAttribute : NUnit.Framework.PropertyAttribute
+    {
+        public const string Key = "AllowStuck";
+        public AllowStuckAttribute(string why) : base(Key, why) { }
+    }
+
     public abstract class LevelRobotFixture : InputTestFixture
     {
         protected const float PosTolerance = 0.05f;
@@ -75,6 +86,7 @@ namespace NullSpace.Tests.PlayMode
             m_ProgressPath = Path.Combine(Path.GetTempPath(), $"nullspace-progress-{Guid.NewGuid():N}.json");
             GameProgress.FilePathOverride = m_ProgressPath;
             GameProgress.Reload();
+            StuckDetector.ResetRecord();
         }
 
         public override void TearDown()
@@ -85,7 +97,12 @@ namespace NullSpace.Tests.PlayMode
             if (File.Exists(m_ProgressPath)) File.Delete(m_ProgressPath);
             GameProgress.FilePathOverride = null;
             GameProgress.Reload();
+            int episodes = StuckDetector.EpisodeCount;
+            string last = StuckDetector.LastEpisode;
             base.TearDown();
+            // Stuck-hint guard (2026-11-14): robots walk solvable states unless the test says otherwise.
+            if (episodes > 0 && !TestContext.CurrentContext.Test.Properties.ContainsKey(AllowStuckAttribute.Key))
+                Assert.Fail($"The stuck hint fired {episodes}x in a test that never traps the player: {last}");
         }
 
         protected static PlayerMotor Motor => Object.FindAnyObjectByType<PlayerMotor>();

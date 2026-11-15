@@ -24,6 +24,11 @@ namespace NullSpace.Puzzles
         /// <summary>Quit the application when done (single-level runs in a build); tests leave it off.</summary>
         public bool QuitWhenDone { get; set; }
         public abstract string LevelId { get; }
+        /// <summary>
+        /// Stuck-hint guard (2026-11-14): unless set, the run fails the moment <see cref="StuckDetector"/> reports the
+        /// player trapped — a main solution must never look stuck. Fatal-route drivers set it.
+        /// </summary>
+        public bool AllowStuck { get; set; }
         public float RunSeconds => Time.time - m_Started;
 
         /// <summary>Raised once with the verdict (before a completed level unloads).</summary>
@@ -39,6 +44,13 @@ namespace NullSpace.Puzzles
         PlayerInputController m_Input;
         float m_Started;
         bool m_Reported;
+        bool m_GuardingStuck;
+
+        void OnStuck(StuckDetector detector)
+        {
+            if (AllowStuck || Passed.HasValue) return;
+            Fail("stuck hint fired during the run: " + StuckDetector.LastEpisode);
+        }
 
         IEnumerator Start()
         {
@@ -53,6 +65,8 @@ namespace NullSpace.Puzzles
             m_Input = m_Motor.GetComponent<PlayerInputController>();
             if (m_Input != null) m_Input.enabled = false; // the autoplay is the only source of intent
             m_Started = Time.time;
+            StuckDetector.StuckBegan += OnStuck;
+            m_GuardingStuck = true;
             Debug.Log($"[Autoplay] Starting {LevelId} main-solution run");
             yield return Run();
             if (!Passed.HasValue) Fail("run ended without a verdict");
@@ -71,6 +85,7 @@ namespace NullSpace.Puzzles
         /// <summary>Marks the run passed now (e.g. on reaching the goal, before the next level loads).</summary>
         protected void Pass()
         {
+            if (Passed == false) { Report(); return; } // a guard (stuck hint) already failed the run
             Passed = true;
             Report();
         }
@@ -92,6 +107,7 @@ namespace NullSpace.Puzzles
 
         void OnDestroy()
         {
+            if (m_GuardingStuck) StuckDetector.StuckBegan -= OnStuck;
             // Unloaded mid-run (e.g. the level moved on before the verdict): that is a failure, not silence.
             if (!Passed.HasValue)
             {

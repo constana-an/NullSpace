@@ -68,6 +68,7 @@ namespace NullSpace.Tests.PlayMode
         protected IEnumerator ResetAndAssertInitial()
         {
             yield return ResetByKey();
+            AssertNoStuckPrompt();
             yield return WaitSeconds(0.3f);
             AssertInitialState();
             AssertAtSpawn(Spawn, SpawnForward);
@@ -111,6 +112,30 @@ namespace NullSpace.Tests.PlayMode
                 if (input != null) input.enabled = true;
             }
             yield return WaitSeconds(0.2f);
+        }
+
+        /// <summary>
+        /// Stuck hint (2026-11-14): within ~4 s of a verified dead state the HUD says "no way out, press [reset]" with
+        /// the bound key, logs it once, and names the player's room.
+        /// </summary>
+        protected IEnumerator ExpectStuckPrompt(string room)
+        {
+            yield return WaitUntil(() => Hud.StuckPromptVisible, 4f);
+            StuckDetector detector = StuckDetector.Active;
+            Assert.IsNotNull(detector, "level has a stuck detector");
+            Assert.IsTrue(Hud.StuckPromptVisible, $"stuck prompt within 4 s in {room} (stuck={detector.IsStuck}, " +
+                $"verdict: {detector.LastVerdict?.Reason}, reach {string.Join(",", detector.LastVerdict?.Reachable ?? new HashSet<string>())})");
+            Assert.AreEqual(room, detector.StuckRoom);
+            Assert.AreEqual(1, detector.PromptCount, "[Playtest] stuck logged once");
+            string key = Motor.GetComponent<NullSpace.Player.PlayerInputController>().BindingLabel("ResetPuzzle");
+            StringAssert.Contains("[" + key + "]", Hud.StuckPromptText, "the reset key comes from the binding");
+        }
+
+        protected static void AssertNoStuckPrompt()
+        {
+            Assert.IsFalse(Hud.StuckPromptVisible, "stuck prompt hidden after Reset");
+            Assert.IsFalse(StuckDetector.Active.IsStuck, "not stuck at the start");
+            Assert.IsFalse(StuckDetector.Active.PromptVisible);
         }
 
         protected IEnumerator Main() => RunRoute("Main", false, true);
@@ -168,21 +193,23 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(0, Puzzle.Rotations);
         }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("pit A2: only a ceiling cut")]
         public IEnumerator Fatal_LightIntoA_JumpIntoPitA2_ResetRestores()
         {
             yield return StartLevel();
             yield return Fatal("FatalPit");
             Assert.AreEqual("Room_A2", RoomName);
+            yield return ExpectStuckPrompt("Room_A2");
             yield return ResetAndAssertInitial();
         }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("dark B2: its exit is powered by a sensor no beam can reach")]
         public IEnumerator Fatal_JumpIntoB2BeforeLight_ResetThenMain()
         {
             yield return StartLevel();
             yield return Fatal("FatalEarlyDrop");
             Assert.AreEqual("Room_B2", RoomName);
+            yield return ExpectStuckPrompt("Room_B2");
             yield return ResetAndAssertInitial();
             yield return Main();
         }
@@ -208,40 +235,45 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(1, Puzzle.Cuts);
         }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("Q with no light chain: X's exit can never be powered")]
         public IEnumerator Fatal_ConnectOverlookToQ_WalkIn_ResetRestores()
         {
             yield return StartLevel();
             yield return Fatal("FatalEarlyQ");
             Assert.AreEqual("Room_Q", RoomName);
+            yield return ExpectStuckPrompt("Room_Q");
             yield return ResetAndAssertInitial();
         }
 
         // Covers fatal families 2 (drop R -> Q with no light) and 4 (jump into the dark hall).
-        [UnityTest, Timeout(900000)]
+        // The hint already appears in Q (no beam can ever reach the hall from there) and stays on in X.
+        [UnityTest, Timeout(900000), AllowStuck("dark pose: no beam can reach the hall from Q or X; 4 m cut above X, unpowered exit")]
         public IEnumerator Fatal_DarkPoseDropThenDarkHall_ResetRestores()
         {
             yield return StartLevel();
             yield return Fatal("FatalDarkDrop");
             Assert.AreEqual("Room_X", RoomName);
+            yield return ExpectStuckPrompt("Room_X");
             yield return ResetAndAssertInitial();
         }
 
         // Issues #39 regression at the level scale: pose 4, full-speed run into T_f, then the dark hall.
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("dark pose: no beam can reach the hall from Q or X; 4 m cut above X, unpowered exit")]
         public IEnumerator Fatal_DarkPose4_FullSpeedHatchRunIn_DropsThroughToDarkHall()
         {
             yield return StartLevel();
             yield return Fatal("FatalDarkDrop4");
             Assert.AreEqual("Room_X", RoomName);
+            yield return ExpectStuckPrompt("Room_X");
         }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("pit K: only a ceiling cut")]
         public IEnumerator Fatal_FloorDecoyIntoPitK_ResetThenMain()
         {
             yield return StartLevel();
             yield return Fatal("FatalPit");
             Assert.AreEqual("Room_K", RoomName);
+            yield return ExpectStuckPrompt("Room_K");
             yield return ResetAndAssertInitial();
             yield return Main();
         }

@@ -44,8 +44,9 @@ namespace NullSpace.UI
         const float LockSeconds = 1.2f;
         const float VerbHintSeconds = 15f;
 
-        Label m_Prompt, m_Hint, m_ToastText, m_Tutorial;
-        VisualElement m_Toast, m_Fade, m_Lock;
+        Label m_Prompt, m_Hint, m_ToastText, m_Tutorial, m_StuckText;
+        VisualElement m_Toast, m_Fade, m_Lock, m_Stuck;
+        const string StuckVisibleClass = "stuck-hint--visible";
         float m_ToastUntil;
         float m_LockUntil;
         bool m_MoveHintDone;
@@ -68,6 +69,11 @@ namespace NullSpace.UI
         public bool LockIconVisible => Time.time < m_LockUntil;
         public PlayerVerb? LastLockedVerb { get; private set; }
 
+        /// <summary>"No way out · press [reset]" is showing (<see cref="StuckDetector.PromptVisible"/>; tests).</summary>
+        public bool StuckPromptVisible { get; private set; }
+        /// <summary>The stuck prompt's text, empty when hidden (tests).</summary>
+        public string StuckPromptText => StuckPromptVisible && m_StuckText != null ? m_StuckText.text : "";
+
         /// <summary>Current toast text, empty when hidden (for tests).</summary>
         public string ToastText => Time.time < m_ToastUntil && m_ToastText != null ? m_ToastText.text : "";
 
@@ -81,6 +87,8 @@ namespace NullSpace.UI
             m_Fade = root.Q("fade");
             m_Tutorial = root.Q<Label>("tutorial-hint");
             m_Lock = root.Q("lock-icon");
+            m_Stuck = root.Q("stuck-hint");
+            m_StuckText = root.Q<Label>("stuck-hint-text");
             if (m_CutRing == null)
             {
                 m_CutRing = new VisualElement { name = "cut-progress", pickingMode = PickingMode.Ignore };
@@ -243,11 +251,22 @@ namespace NullSpace.UI
 
             if (m_Toast != null) m_Toast.EnableInClassList(ToastVisibleClass, Time.time < m_ToastUntil);
             if (m_Lock != null) m_Lock.EnableInClassList(LockVisibleClass, LockIconVisible);
+            UpdateStuck();
             if (m_Fade != null)
                 m_Fade.style.opacity = Mathf.Max(rotation != null ? rotation.FadeAlpha : 0f,
                     Mathf.Max(traversal != null ? traversal.FadeAlpha : 0f, puzzle != null ? puzzle.FadeAlpha : 0f));
             m_CutRing?.MarkDirtyRepaint();
             UpdateTutorial(mode);
+        }
+
+        void UpdateStuck()
+        {
+            StuckDetector detector = StuckDetector.Active;
+            bool visible = detector != null && detector.PromptVisible && (puzzle == null || !puzzle.BlocksInput)
+                           && !GamePause.IsPaused;
+            StuckPromptVisible = visible;
+            if (visible && m_StuckText != null) m_StuckText.text = UiText.Get("hud.stuck", Key("ResetPuzzle"));
+            if (m_Stuck != null) m_Stuck.EnableInClassList(StuckVisibleClass, visible);
         }
 
         void UpdateTutorial(RotateMode mode)

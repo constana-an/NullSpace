@@ -316,3 +316,56 @@
     margin-left: -24px;
     margin-top: -24px;
 }
+
+/* Stuck hint (2026-11-14): persistent until Reset or the state changes; styled like the rejection toast
+   (Navy panel, Signal Red edge, icon + text, never colour alone). Sits below the toast row. */
+.stuck-layer {
+    padding-top: 176px;
+}
+
+.stuck-hint {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 16px 8px 10px;
+    border-radius: 3px;
+    background-color: rgba(32, 36, 58, 0.88);
+    border-left-width: 3px;
+    border-left-color: rgb(227, 78, 91);
+    visibility: hidden;
+}
+
+.stuck-hint--visible {
+    visibility: visible;
+}
+
+/* A ring with a counter-clockwise tick: "start over". */
+.stuck-hint__icon {
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    border-radius: 13px;
+    border-width: 2px;
+    border-color: rgb(227, 78, 91);
+    border-top-color: rgba(0, 0, 0, 0);
+    align-items: center;
+    justify-content: center;
+}
+
+.stuck-hint__arrow {
+    position: absolute;
+    left: 1px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border-left-width: 2px;
+    border-top-width: 2px;
+    border-color: rgb(245, 240, 231);
+    rotate: -45deg;
+}
+
+.stuck-hint__text {
+    color: rgb(245, 240, 231);
+    font-size: 20px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}

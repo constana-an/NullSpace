@@ -16,7 +16,12 @@ namespace NullSpace.Puzzles
     public abstract class C3FAutoplay : AutoplayRunner
     {
         /// <summary>"Main" or a level-specific fatal route name.</summary>
-        public string Route { get; set; } = "Main";
+        public string Route
+        {
+            get => m_Route;
+            set { m_Route = value; AllowStuck = value != null && value.StartsWith("Fatal"); }
+        }
+        string m_Route = "Main";
         /// <summary>Set when a fatal route reaches and verifies its dead state.</summary>
         public bool ReachedDeadState { get; private set; }
 

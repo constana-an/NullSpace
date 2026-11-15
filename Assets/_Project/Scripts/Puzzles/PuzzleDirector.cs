@@ -133,6 +133,8 @@ namespace NullSpace.Puzzles
             m_Respawn = player.GetComponent<PlayerRespawn>();
             m_Camera = player.GetComponentInChildren<PlayerCamera>();
             m_Goals.AddRange(FindObjectsByType<GoalZone>(FindObjectsSortMode.None));
+            // Stuck hint (2026-11-14): judged at runtime from the live level, no scene data.
+            if (GetComponent<StuckDetector>() == null) gameObject.AddComponent<StuckDetector>();
 
             // Start runs before any Update, so this is the authored state: initial links, initial discovery only.
             m_Initial = graph.Graph.TakeSnapshot();

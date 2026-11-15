@@ -36,7 +36,7 @@ namespace NullSpace.Tests.PlayMode
             new[] { "Socket_H_01", "Socket_A_01" },
         };
 
-        [UnityTest]
+        [UnityTest, AllowStuck("A: a high red door and a red ceiling hatch only")]
         public IEnumerator DecoyAndBurnBridge_HighDoorsCannotDepart_ResetRestoresLinksAndDiscovery()
         {
             yield return LoadAndSettle();

@@ -1,0 +1,374 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using NullSpace.Core;
+using NullSpace.Player;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using UnityEngine;
+
+namespace NullSpace.Puzzles
+{
+    /// <summary>
+    /// "You're stuck, reset" (2026-11-14): decides whether the player is provably trapped (<see cref="StuckSolver"/>) and,
+    /// after <see cref="PromptDelaySeconds"/> of being stuck, raises <see cref="PromptVisible"/> for the HUD.
+    ///
+    /// Only state-changing events trigger an evaluation: level start, traversal, CONNECT / FOLD / cut (any graph link
+    /// change), power changes, a committed rotation, a box crossing a door, Reset / Undo and the player's room changing
+    /// (a fall through a cut). Each event schedules one evaluation <see cref="SettleSeconds"/> later, when the player is
+    /// standing and nothing is mid-transition, so beams and sensor debounce have caught up. The prompt re-checks once
+    /// before it appears. Added at runtime by <see cref="PuzzleDirector"/> (no scene or level data change).
+    /// </summary>
+    [DefaultExecutionOrder(70)]
+    public class StuckDetector : MonoBehaviour
+    {
+        public const float SettleSeconds = 0.3f;
+        public const float PromptDelaySeconds = 3f;
+        /// <summary>Highest wall-door sill (above the standing surface) treated as reachable: jump apex 1.1 m + margin.</summary>
+        public const float WallReach = 1.3f;
+        /// <summary>A ceiling opening counts as departable when it is this close above the standing surface.</summary>
+        public const float CeilingReach = 3.4f;
+        const float SampleStep = 0.25f;
+
+        /// <summary>The detector of the loaded level (null in menus).</summary>
+        public static StuckDetector Active { get; private set; }
+        /// <summary>Raised when a settled evaluation first finds the player stuck (robot guards listen to this).</summary>
+        public static event Action<StuckDetector> StuckBegan;
+        /// <summary>Raised when the HUD prompt appears: detector, room id, puzzle seconds.</summary>
+        public static event Action<StuckDetector, string, float> PromptShown;
+        /// <summary>Stuck episodes since <see cref="ResetRecord"/> (test guard).</summary>
+        public static int EpisodeCount { get; private set; }
+        public static string LastEpisode { get; private set; } = "";
+        public static void ResetRecord()
+        {
+            EpisodeCount = 0;
+            LastEpisode = "";
+        }
+
+        public bool IsStuck { get; private set; }
+        public bool PromptVisible { get; private set; }
+        public string StuckRoom { get; private set; }
+        public StuckVerdict LastVerdict { get; private set; }
+        public int EvaluationCount { get; private set; }
+        public int PromptCount { get; private set; }
+        /// <summary>An evaluation is scheduled.</summary>
+        public bool Pending => m_Dirty;
+
+        RoomGraphManager m_Graph;
+        PlayerMotor m_Player;
+        PlayerGravity m_Gravity;
+        DoorTraversalController m_Traversal;
+        RoomRotationController m_Rotation;
+        PuzzleDirector m_Puzzle;
+        LightBeamSystem m_Beams;
+        string m_Goal;
+        string m_LevelId;
+        readonly Dictionary<string, float> m_Stand = new Dictionary<string, float>();
+        readonly HashSet<string> m_Unjudgeable = new HashSet<string>();
+        readonly Dictionary<string, int> m_Openings = new Dictionary<string, int>();
+        readonly HashSet<string> m_Controlled = new HashSet<string>();
+        PressurePlate[] m_Plates = new PressurePlate[0];
+        LightSensor[] m_Sensors = new LightSensor[0];
+        bool m_Ready, m_Dirty;
+        float m_DueTime, m_StuckSince;
+        RoomShell m_LastRoom;
+
+        void OnEnable() => Active = this;
+
+        void OnDisable()
+        {
+            if (Active == this) Active = null;
+        }
+
+        void Start()
+        {
+            m_Graph = FindAnyObjectByType<RoomGraphManager>();
+            m_Puzzle = GetComponent<PuzzleDirector>();
+            if (m_Puzzle == null) m_Puzzle = FindAnyObjectByType<PuzzleDirector>();
+            m_Player = m_Graph != null && m_Graph.Player != null ? m_Graph.Player : FindAnyObjectByType<PlayerMotor>();
+            if (m_Graph == null || m_Player == null || m_Graph.LevelJson == null) { enabled = false; return; }
+            m_Gravity = m_Player.GetComponent<PlayerGravity>();
+            m_Traversal = FindAnyObjectByType<DoorTraversalController>();
+            m_Rotation = FindAnyObjectByType<RoomRotationController>();
+            m_Beams = FindAnyObjectByType<LightBeamSystem>();
+            LevelInfo info = LevelInfo.Find();
+            m_LevelId = info != null && !string.IsNullOrEmpty(info.LevelId) ? info.LevelId : gameObject.scene.name;
+
+            LevelLayout layout = LevelLayout.FromJson(m_Graph.LevelJson.text);
+            m_Goal = layout.HasGoal ? layout.goal.roomId : null;
+            foreach (RoomLayout room in layout.rooms)
+            {
+                bool sideways = (room.GravityAxisDirection - Vector3.down).sqrMagnitude > 1e-4f;
+                if (room.IsExterior || !room.ceiling || sideways) m_Unjudgeable.Add(room.roomId);
+                m_Openings[room.roomId] = (room.windows?.Count ?? 0) + (room.apertures?.Count ?? 0);
+                m_Stand[room.roomId] = StandHeight(room, sideways);
+            }
+            m_Plates = FindObjectsByType<PressurePlate>(FindObjectsSortMode.None);
+            m_Sensors = FindObjectsByType<LightSensor>(FindObjectsSortMode.None);
+            foreach (PressurePlate plate in m_Plates) m_Controlled.UnionWith(plate.Powers);
+            foreach (LightSensor sensor in m_Sensors) m_Controlled.UnionWith(sensor.Powers);
+
+            m_Graph.Graph.ConnectionsChanged += OnConnections;
+            m_Graph.Graph.PoweredChanged += OnPowered;
+            foreach (RoomShell room in m_Graph.Rooms) if (room != null) room.Rotated += OnRotated;
+            if (m_Traversal != null) m_Traversal.Traversed += OnTraversed;
+            if (m_Puzzle != null)
+            {
+                m_Puzzle.PuzzleReset += OnReset;
+                m_Puzzle.Undone += OnUndone;
+            }
+            ObjectTraversal.Traversed += OnObjectTraversed;
+            m_Ready = true;
+            MarkDirty(); // level start
+        }
+
+        void OnDestroy()
+        {
+            if (!m_Ready) return;
+            if (m_Graph != null && m_Graph.Graph != null)
+            {
+                m_Graph.Graph.ConnectionsChanged -= OnConnections;
+                m_Graph.Graph.PoweredChanged -= OnPowered;
+                foreach (RoomShell room in m_Graph.Rooms) if (room != null) room.Rotated -= OnRotated;
+            }
+            if (m_Traversal != null) m_Traversal.Traversed -= OnTraversed;
+            if (m_Puzzle != null)
+            {
+                m_Puzzle.PuzzleReset -= OnReset;
+                m_Puzzle.Undone -= OnUndone;
+            }
+            ObjectTraversal.Traversed -= OnObjectTraversed;
+        }
+
+        /// <summary>
+        /// Highest surface the player can climb onto from the floor: blocks and wall trays, each within one jump of
+        /// the last. Unknown frames (sideways gravity) with any fixture count as unbounded.
+        /// </summary>
+        static float StandHeight(RoomLayout room, bool sideways)
+        {
+            var tops = new List<float>();
+            if (room.fixtures != null)
+                foreach (FixtureLayout f in room.fixtures)
+                {
+                    if (f.IsBlock) tops.Add(f.center.y + f.size.y * 0.5f);
+                    else if (f.IsTray) tops.Add(f.IsHorizontalTray ? 0.5f : f.center.y + f.inner * 0.5f + f.rim);
+                }
+            if (tops.Count == 0) return 0f;
+            if (sideways) return float.PositiveInfinity;
+            tops.Sort();
+            float stand = 0f;
+            foreach (float top in tops)
+                if (top <= stand + WallReach) stand = Mathf.Max(stand, top);
+            return stand;
+        }
+
+        void OnConnections(ConnectResult _) => MarkDirty();
+        void OnPowered(string socketId, bool powered) => MarkDirty();
+        void OnRotated(RoomShell _) => MarkDirty();
+        void OnTraversed(string a, string b, TraversalResult r) => MarkDirty();
+        void OnObjectTraversed(MovableBody body, string a, string b) => MarkDirty();
+        void OnUndone() => Clear();
+        void OnReset() => Clear();
+
+        /// <summary>Reset / Undo: the prompt goes away at once; the new state is judged after it settles.</summary>
+        void Clear()
+        {
+            IsStuck = false;
+            PromptVisible = false;
+            StuckRoom = null;
+            MarkDirty();
+        }
+
+        void MarkDirty()
+        {
+            m_Dirty = true;
+            m_DueTime = Time.time + SettleSeconds;
+        }
+
+        /// <summary>Not a moment to judge: transition, rotation, airborne, paused, puzzle not playing.</summary>
+        bool Busy =>
+            (m_Puzzle != null && (m_Puzzle.State != PuzzleState.Playing || m_Puzzle.ResetPending))
+            || (m_Traversal != null && m_Traversal.IsTransitioning)
+            || (m_Rotation != null && m_Rotation.Mode == RotateMode.Rotating)
+            || m_Player.InStasis || !m_Player.IsGrounded || GamePause.IsPaused;
+
+        void Update()
+        {
+            if (!m_Ready) return;
+            if (m_Puzzle != null && m_Puzzle.State != PuzzleState.Playing)
+            {
+                // Resetting / completing / ending: nothing to say.
+                if (IsStuck || PromptVisible) { IsStuck = false; PromptVisible = false; StuckRoom = null; }
+                if (m_Puzzle.State == PuzzleState.Resetting) MarkDirty();
+                return;
+            }
+            RoomShell room = m_Graph.PlayerRoom;
+            if (room != m_LastRoom)
+            {
+                m_LastRoom = room;
+                MarkDirty();
+            }
+            if (Busy) return;
+            if (m_Dirty && Time.time >= m_DueTime) Evaluate();
+            if (IsStuck && !PromptVisible && Time.time - m_StuckSince >= PromptDelaySeconds)
+            {
+                Evaluate(); // confirm on the current state before telling the player
+                if (IsStuck)
+                {
+                    PromptVisible = true;
+                    PromptCount++;
+                    float after = m_Puzzle != null ? m_Puzzle.ElapsedSeconds : Time.timeSinceLevelLoad;
+                    Debug.Log($"{PlaytestLog.Prefix} stuck level={m_LevelId} room={StuckRoom} " +
+                              $"after={after.ToString("F2", CultureInfo.InvariantCulture)} " +
+                              $"held={(Time.time - m_StuckSince).ToString("F2", CultureInfo.InvariantCulture)}");
+                    PromptShown?.Invoke(this, StuckRoom, after);
+                }
+            }
+        }
+
+        /// <summary>Runs the check now on the current state (tests and the prompt confirmation call this).</summary>
+        public StuckVerdict Evaluate()
+        {
+            m_Dirty = false;
+            EvaluationCount++;
+            StuckVerdict verdict = StuckSolver.Evaluate(BuildWorld());
+            LastVerdict = verdict;
+            if (verdict.Stuck)
+            {
+                StuckRoom = m_Graph.PlayerRoom != null ? m_Graph.PlayerRoom.RoomId : null; // follows the player
+                if (!IsStuck)
+                {
+                    IsStuck = true;
+                    m_StuckSince = Time.time;
+                    EpisodeCount++;
+                    LastEpisode = $"{m_LevelId} room={StuckRoom} t={Time.time:F1} ({verdict.Reason})";
+                    Debug.Log($"[Stuck] {LastEpisode}");
+                    StuckBegan?.Invoke(this);
+                }
+            }
+            else
+            {
+                IsStuck = false;
+                PromptVisible = false;
+                StuckRoom = null;
+            }
+            return verdict;
+        }
+
+        /// <summary>Snapshot of the live level for <see cref="StuckSolver"/>.</summary>
+        public StuckWorld BuildWorld()
+        {
+            var world = new StuckWorld
+            {
+                PlayerRoom = m_Graph.PlayerRoom != null ? m_Graph.PlayerRoom.RoomId : null,
+                GoalRoom = m_Goal
+            };
+            if (m_Graph.PlayerRoom != null && m_Gravity != null
+                && Vector3.Dot(m_Gravity.Down, m_Graph.PlayerRoom.CellGravity.normalized) < 0.99f)
+                world.Unjudgeable = "player gravity differs from the room's";
+
+            foreach (RoomShell room in m_Graph.Rooms)
+            {
+                if (room == null) continue;
+                world.Rooms[room.RoomId] = new StuckRoom
+                {
+                    Id = room.RoomId,
+                    Rotatable = room.IsRotatable,
+                    Unjudgeable = m_Unjudgeable.Contains(room.RoomId) || room.IsExterior,
+                    HasApertures = room.Apertures.Count > 0,
+                    ExteriorOpenings = m_Openings.TryGetValue(room.RoomId, out int n) ? n : 1
+                };
+            }
+
+            RoomGraph g = m_Graph.Graph;
+            foreach (DoorSocketInfo info in g.Sockets)
+            {
+                RoomShell room = m_Graph.RoomOf(info.SocketId);
+                world.Sockets[info.SocketId] = new StuckSocket
+                {
+                    Id = info.SocketId,
+                    RoomId = room != null ? room.RoomId : info.RoomId,
+                    Kind = info.Kind,
+                    Type = info.SocketType,
+                    Enabled = info.IsEnabled,
+                    Partner = g.PartnerOf(info.SocketId),
+                    CutPartner = g.CutPartnerOf(info.SocketId),
+                    IsCut = g.IsCut(info.SocketId),
+                    Powered = info.IsPowered,
+                    PowerControlled = m_Controlled.Contains(info.SocketId),
+                    Departable = room == null || Departable(room, room.GetDoorFrame(info.SocketId))
+                };
+            }
+
+            var beamLit = new HashSet<string>();
+            if (m_Beams != null)
+                foreach (BeamTrace trace in m_Beams.Traces)
+                {
+                    if (trace.LitSensor != null) beamLit.Add(trace.LitSensor);
+                    world.Traces.Add(TraceRooms(trace));
+                }
+            foreach (PressurePlate plate in m_Plates)
+            {
+                if (plate == null) continue;
+                RoomShell room = plate.GetComponentInParent<RoomShell>();
+                world.PowerSources.Add(new StuckPowerSource
+                {
+                    Id = plate.Id, RoomId = room != null ? room.RoomId : null, IsPlate = true,
+                    Active = plate.IsActive || room == null, Powers = plate.Powers
+                });
+            }
+            foreach (LightSensor sensor in m_Sensors)
+            {
+                if (sensor == null) continue;
+                world.PowerSources.Add(new StuckPowerSource
+                {
+                    Id = sensor.Id, RoomId = sensor.Room != null ? sensor.Room.RoomId : null,
+                    Active = sensor.IsActive || beamLit.Contains(sensor.Id) || sensor.Room == null, Powers = sensor.Powers
+                });
+            }
+            foreach (MovableBody body in MovableBody.All)
+            {
+                if (body == null) continue;
+                RoomShell room = m_Graph.FindRoomContaining(body.transform.position, 0.6f);
+                world.BoxRooms.Add(room != null ? room.RoomId : null);
+            }
+            return world;
+        }
+
+        bool Departable(RoomShell room, DoorFrame frame)
+        {
+            if (room.IsRotatable) return true;
+            float stand = m_Stand.TryGetValue(room.RoomId, out float s) ? s : float.PositiveInfinity;
+            switch (frame.Class)
+            {
+                case DoorClass.LowWall:
+                case DoorClass.FloorHatch:
+                    return true;
+                case DoorClass.HighWall:
+                    return frame.Threshold <= stand + WallReach;
+                default:
+                    return frame.Threshold <= stand + CeilingReach;
+            }
+        }
+
+        /// <summary>Rooms a beam passes through, in order, sampled along each segment (cuts are real openings).</summary>
+        List<string> TraceRooms(BeamTrace trace)
+        {
+            var rooms = new List<string>();
+            foreach (BeamSegment segment in trace.Segments)
+            {
+                float length = Vector3.Distance(segment.From, segment.To);
+                int steps = Mathf.Max(1, Mathf.CeilToInt(length / SampleStep));
+                for (int i = 0; i <= steps; i++)
+                {
+                    Vector3 p = Vector3.Lerp(segment.From, segment.To, i / (float)steps);
+                    string id = null;
+                    foreach (RoomShell room in m_Graph.Rooms)
+                        if (room != null && room.Contains(p, room.WallThickness * 0.5f + 0.002f)) { id = room.RoomId; break; }
+                    if (rooms.Count == 0 || rooms[rooms.Count - 1] != id) rooms.Add(id);
+                }
+            }
+            return rooms;
+        }
+    }
+}

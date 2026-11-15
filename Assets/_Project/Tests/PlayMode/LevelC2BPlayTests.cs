@@ -580,7 +580,7 @@ namespace NullSpace.Tests.PlayMode
             }
         }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("P: only a ceiling door; its plate powers doors elsewhere")]
         public IEnumerator Fatal_PlayerDropsPWithBoxStillR_CannotReturn_Reset() { yield return PTrap(false); }
 
         [UnityTest, Timeout(900000)]

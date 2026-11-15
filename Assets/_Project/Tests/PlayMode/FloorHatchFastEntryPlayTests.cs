@@ -166,7 +166,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         // A plain (red, non-fold) floor hatch in a fixed room, seamless to a ceiling hatch: R_r -> Q_r.
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("drops into F3's Q with no light chain (no beam can reach the hall)")]
         public IEnumerator RedFloorHatch_FixedRoom_FullSpeed_AllAnglesAndFrameSteps()
         {
             yield return Load();

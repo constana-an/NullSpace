@@ -696,11 +696,11 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator MainSolution_HighDoorDropRewireAndGoal_Completes()
         { yield return LoadRobot(); yield return MainRun(); }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("D: a 3.5 m room whose only door is in the ceiling")]
         public IEnumerator Fatal_PlayerFallsIntoD_NoLocalSourceOrReturn_ResetThenMain()
         { yield return FatalPlayer(false); }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("D: a 3.5 m room whose only door is in the ceiling")]
         public IEnumerator Fatal_PlayerFallsIntoD_EvenWithBoxPower_ResetThenMain()
         { yield return FatalPlayer(true); }
 

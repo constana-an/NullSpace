@@ -583,15 +583,15 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator Main_TwoFoldsOneConnectFiveTraversals_Completes()
         { yield return LoadRobot(); yield return RunMain(); }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("T: its fold panel sits 1.6 m up, blocks too tall to climb")]
         public IEnumerator FatalFromR_HighCompartmentHasNoDeparture_ResetThenMainCompletes()
         { yield return FatalRoute("Room_R"); }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("T: its fold panel sits 1.6 m up, blocks too tall to climb")]
         public IEnumerator FatalFromH_HighCompartmentHasNoDeparture_ResetThenMainCompletes()
         { yield return FatalRoute("Room_H"); }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("T: its fold panel sits 1.6 m up, blocks too tall to climb")]
         public IEnumerator FatalFromV_HighCompartmentHasNoDeparture_ResetBoxAndPowerThenMainCompletes()
         { yield return FatalRoute("Room_V"); }
 

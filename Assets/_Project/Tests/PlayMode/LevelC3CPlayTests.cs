@@ -438,7 +438,7 @@ namespace NullSpace.Tests.PlayMode
             yield return MainRun();
         }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("L/T: ceiling cut overhead, T's exit stays unpowered")]
         public IEnumerator Fatal_UnpreparedUDrop_TExitOffline_ResetThenMain()
         {
             yield return LoadAndSettle();
@@ -595,7 +595,7 @@ namespace NullSpace.Tests.PlayMode
             yield return MainRun();
         }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("store S: only a ceiling cut, blocks too tall to climb")]
         public IEnumerator Fatal_F3_BoxSafeInB_PlayerDropsIntoStore_NoLocalFold_ResetThenMain()
         {
             yield return LoadAndSettle();
