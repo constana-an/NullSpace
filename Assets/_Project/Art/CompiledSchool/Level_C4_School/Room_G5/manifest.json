@@ -1,0 +1,54 @@
+{
+ "levelId": "Level_C4_School",
+ "roomId": "Room_G5",
+ "hash": "cdaefde21b6e10da3e9e8eb8255ac0a2cf17c0b7d70f4754200dda303abafa67",
+ "styleVersion": "school-compiled-1",
+ "scriptVersion": "d8ad78285bfba835fdc5ea6cfdd8285cc6d1b04d17bd82de50098f50a06c4bdf",
+ "lightmap": 1024,
+ "texelsPerMetre": 30.0,
+ "triangles": 2488,
+ "floor": 5,
+ "dadoSet": "A",
+ "windows": [
+  {
+   "name": "Window_North_-12.75",
+   "look": "open"
+  },
+  {
+   "name": "Window_North_-4.25",
+   "look": "open"
+  },
+  {
+   "name": "Window_North_4.25",
+   "look": "open"
+  },
+  {
+   "name": "Window_North_12.75",
+   "look": "open"
+  },
+  {
+   "name": "Window_South_6.25",
+   "look": "glazed"
+  }
+ ],
+ "furniture": [],
+ "lamps": 8,
+ "blackboard": null,
+ "missingGlyphs": [],
+ "openings": [
+  "Socket_G5_s1",
+  "Socket_G5_s2",
+  "Socket_G5_s3",
+  "Socket_G5_s4",
+  "Socket_G5_e",
+  "Socket_G5_w"
+ ],
+ "size": {
+  "x": 33.5,
+  "y": 4.0,
+  "z": 3.0
+ },
+ "samples": 2048,
+ "bakeSeconds": 94.1,
+ "totalSeconds": 94.2
+}

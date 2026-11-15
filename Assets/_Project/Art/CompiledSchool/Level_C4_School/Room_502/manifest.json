@@ -1,0 +1,46 @@
+{
+ "levelId": "Level_C4_School",
+ "roomId": "Room_502",
+ "hash": "982e20fbec8e76134cb4ab54d9ae43de15a097dd35662ce6e261b1afc2213d78",
+ "styleVersion": "school-compiled-1",
+ "scriptVersion": "d8ad78285bfba835fdc5ea6cfdd8285cc6d1b04d17bd82de50098f50a06c4bdf",
+ "lightmap": 512,
+ "texelsPerMetre": 20.5,
+ "triangles": 2062,
+ "floor": 5,
+ "dadoSet": "A",
+ "windows": [
+  {
+   "name": "Window_North_2",
+   "look": "frosted"
+  },
+  {
+   "name": "Window_South_-2",
+   "look": "glazed"
+  }
+ ],
+ "furniture": [],
+ "lamps": 5,
+ "blackboard": "W",
+ "missingGlyphs": [
+  "创",
+  "勤",
+  "团",
+  "奋",
+  "求"
+ ],
+ "openings": [
+  "Socket_502_n",
+  "Socket_502_fH",
+  "Socket_502_fL",
+  "Socket_502_cE"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 4.0,
+  "z": 8.0
+ },
+ "samples": 2048,
+ "bakeSeconds": 26.8,
+ "totalSeconds": 27.4
+}
