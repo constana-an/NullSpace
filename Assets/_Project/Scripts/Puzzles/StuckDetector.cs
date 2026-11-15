@@ -115,6 +115,7 @@ namespace NullSpace.Puzzles
             if (m_Puzzle != null)
             {
                 m_Puzzle.PuzzleReset += OnReset;
+                m_Puzzle.ZoneReset += OnZoneReset;
                 m_Puzzle.Undone += OnUndone;
             }
             ObjectTraversal.Traversed += OnObjectTraversed;
@@ -135,6 +136,7 @@ namespace NullSpace.Puzzles
             if (m_Puzzle != null)
             {
                 m_Puzzle.PuzzleReset -= OnReset;
+                m_Puzzle.ZoneReset -= OnZoneReset;
                 m_Puzzle.Undone -= OnUndone;
             }
             ObjectTraversal.Traversed -= OnObjectTraversed;
@@ -169,6 +171,7 @@ namespace NullSpace.Puzzles
         void OnObjectTraversed(MovableBody body, string a, string b) => MarkDirty();
         void OnUndone() => Clear();
         void OnReset() => Clear();
+        void OnZoneReset(string _) => Clear();
 
         /// <summary>Reset / Undo: the prompt goes away at once; the new state is judged after it settles.</summary>
         void Clear()

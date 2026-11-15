@@ -1,0 +1,128 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace NullSpace.Core
+{
+    /// <summary>
+    /// Ch4 §1: the one in-level checkpoint file, <c>checkpoint.json</c> next to <c>progress.json</c> (the Editor uses
+    /// <c>checkpoint-editor.json</c>). Kept out of the progress file because <see cref="GameProgress.Load"/> patches flat
+    /// records with a regex. When <see cref="GameProgress.FilePathOverride"/> is set (tests, <c>-autoplay</c>) the path is
+    /// derived from it (<c>&lt;progress name&gt;.checkpoint.json</c>), so each test and autoplay run gets its own file and
+    /// never touches the player's. Writes are atomic (temp file + move, as in <see cref="GameProgress"/>).
+    /// A wrong level, a stale layout hash, an empty, unreadable or corrupt file all make <see cref="TryLoad"/> return
+    /// false with one warning: the level then starts from the beginning. Nothing here ever throws into the game.
+    /// </summary>
+    public static class CheckpointStore
+    {
+        public const string FileName = "checkpoint.json";
+        public const string EditorFileName = "checkpoint-editor.json";
+        public const string OverrideSuffix = ".checkpoint.json";
+
+        [Serializable]
+        class Header
+        {
+            public string levelId;
+            public string layoutHash;
+        }
+
+        static readonly HashSet<string> s_Warned = new HashSet<string>();
+
+        public static string FilePath
+        {
+            get
+            {
+                string progress = GameProgress.FilePathOverride;
+                if (!string.IsNullOrEmpty(progress))
+                {
+                    string directory = Path.GetDirectoryName(progress) ?? "";
+                    return Path.Combine(directory, Path.GetFileNameWithoutExtension(progress) + OverrideSuffix);
+                }
+                return Path.Combine(Application.persistentDataPath, Application.isEditor ? EditorFileName : FileName);
+            }
+        }
+
+        /// <summary>A checkpoint file exists (any level).</summary>
+        public static bool Exists => File.Exists(FilePath);
+
+        /// <summary>
+        /// The stored snapshot JSON when the file belongs to <paramref name="levelId"/> and was written for the same
+        /// level data (<paramref name="layoutHash"/>). No file: false, silently. Anything else wrong: false and a warning.
+        /// </summary>
+        public static bool TryLoad(string levelId, string layoutHash, out string json)
+        {
+            json = null;
+            string path = FilePath;
+            try
+            {
+                if (!File.Exists(path)) return false;
+                string text = File.ReadAllText(path);
+                if (string.IsNullOrWhiteSpace(text)) return Warn(path, "the file is empty");
+                Header header;
+                try { header = JsonUtility.FromJson<Header>(text); }
+                catch (Exception e) { return Warn(path, "the file is not valid JSON: " + e.Message); }
+                if (header == null || string.IsNullOrEmpty(header.levelId) || string.IsNullOrEmpty(header.layoutHash))
+                    return Warn(path, "the file has no level id or layout hash");
+                if (header.levelId != levelId)
+                    return Warn(path, $"it belongs to level '{header.levelId}', not '{levelId}'");
+                if (header.layoutHash != layoutHash)
+                    return Warn(path, $"level '{levelId}' data changed since it was saved");
+                json = text;
+                return true;
+            }
+            catch (Exception e)
+            {
+                return Warn(path, "the file could not be read: " + e.Message);
+            }
+        }
+
+        /// <summary>Atomically replaces the checkpoint file. Failures are logged, never thrown.</summary>
+        public static void Save(string json)
+        {
+            string path = FilePath;
+            try
+            {
+                string directory = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+                string temp = path + ".tmp";
+                File.WriteAllText(temp, json ?? "");
+                if (File.Exists(path)) File.Delete(path);
+                File.Move(temp, path);
+                s_Warned.Remove(path);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[Checkpoint] Could not save {path}: {e.Message}");
+            }
+        }
+
+        /// <summary>Removes the checkpoint (level completed, New Game, restart level). Failures are logged.</summary>
+        public static void Clear()
+        {
+            string path = FilePath;
+            try
+            {
+                if (File.Exists(path)) File.Delete(path);
+                if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[Checkpoint] Could not delete {path}: {e.Message}");
+            }
+            s_Warned.Remove(path);
+        }
+
+        /// <summary>One warning per file and reason; the caller starts the level from the beginning.</summary>
+        static bool Warn(string path, string reason)
+        {
+            if (s_Warned.Add(path + "|" + reason))
+                Debug.LogWarning($"[Checkpoint] Ignoring {path}: {reason}. Starting from the beginning of the level.");
+            return false;
+        }
+
+        // Domain reload may be off in the Editor.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => s_Warned.Clear();
+    }
+}

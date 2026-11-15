@@ -265,7 +265,8 @@ namespace NullSpace.UI
             bool visible = detector != null && detector.PromptVisible && (puzzle == null || !puzzle.BlocksInput)
                            && !GamePause.IsPaused;
             StuckPromptVisible = visible;
-            if (visible && m_StuckText != null) m_StuckText.text = UiText.Get("hud.stuck", Key("ResetPuzzle"));
+            if (visible && m_StuckText != null) m_StuckText.text = UiText.Get(
+                puzzle != null && puzzle.HasZones ? "hud.stuckZone" : "hud.stuck", Key("ResetPuzzle")); // Ch4 §2.3
             if (m_Stuck != null) m_Stuck.EnableInClassList(StuckVisibleClass, visible);
         }
 

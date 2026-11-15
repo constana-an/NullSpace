@@ -83,7 +83,11 @@ namespace NullSpace.Rooms
             m_Traversal = FindAnyObjectByType<DoorTraversalController>();
             if (m_Traversal != null) m_Traversal.Traversed += OnTraversed;
             m_Puzzle = FindAnyObjectByType<PuzzleDirector>();
-            if (m_Puzzle != null) m_Puzzle.PuzzleReset += CancelTraverse;
+            if (m_Puzzle != null)
+            {
+                m_Puzzle.PuzzleReset += CancelTraverse;
+                m_Puzzle.ZoneReset += OnZoneReset;
+            }
         }
 
         void OnDisable() => CancelTraverse();
@@ -92,7 +96,11 @@ namespace NullSpace.Rooms
         {
             if (m_Connect != null) m_Connect.Connected -= OnConnectFinished;
             if (m_Traversal != null) m_Traversal.Traversed -= OnTraversed;
-            if (m_Puzzle != null) m_Puzzle.PuzzleReset -= CancelTraverse;
+            if (m_Puzzle != null)
+            {
+                m_Puzzle.PuzzleReset -= CancelTraverse;
+                m_Puzzle.ZoneReset -= OnZoneReset;
+            }
             AudioBus.Unregister(m_Source);
             if (m_Clips != null)
                 foreach (AudioClip clip in m_Clips) if (clip != null) Destroy(clip);
@@ -101,6 +109,7 @@ namespace NullSpace.Rooms
         }
 
         void CancelTraverse() => m_Phase = TraversePhase.None;
+        void OnZoneReset(string _) => CancelTraverse();
 
         void OnConnectFinished(ConnectResult result)
         {

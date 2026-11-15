@@ -151,6 +151,40 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void ZoneWithoutCheckpoint_IsRejected()
+        {
+            LevelLayout level = Level();
+            Assert.DoesNotThrow(level.Validate);
+            ZoneById(level, "B").checkpoints.Clear();
+            AssertRejected(level, "Zone 'B'", "no checkpoint");
+        }
+
+        [Test]
+        public void CheckpointInRotatableRoom_IsRejected()
+        {
+            LevelLayout level = Level();
+            RoomLayout a2 = RoomById(level, "Room_A2");
+            a2.size = new Vector3(6f, 6f, 6f);
+            a2.ceiling = true;
+            a2.rotation = new RotationLayout { allowedAxes = new List<string> { "X" } };
+            Assert.DoesNotThrow(level.Validate);
+            ZoneById(level, "A").checkpoints[0].roomId = "Room_A2";
+            AssertRejected(level, "cp_a", "zone 'A'", "Room_A2", "rotatable");
+        }
+
+        [Test]
+        public void CheckpointInRoomWithOtherGravity_IsRejected()
+        {
+            LevelLayout level = Level();
+            RoomLayout a2 = RoomById(level, "Room_A2");
+            a2.gravity = Vector3.left;
+            a2.ceiling = true;
+            Assert.DoesNotThrow(level.Validate);
+            ZoneById(level, "A").checkpoints[0].roomId = "Room_A2";
+            AssertRejected(level, "cp_a", "zone 'A'", "Room_A2", "gravity -Y");
+        }
+
+        [Test]
         public void CheckpointNonPositiveSize_IsRejected()
         {
             LevelLayout level = Level();
@@ -237,7 +271,7 @@ namespace NullSpace.Tests.EditMode
             LevelLayout level = Level();
             ZoneById(level, "B").rooms.Remove("Room_B1");
             ZoneById(level, "A").rooms.Add("Room_B1");
-            ZoneById(level, "B").checkpoints.Clear();
+            ZoneById(level, "B").checkpoints[0].roomId = "Room_B2"; // zone B keeps a checkpoint (S3 rule)
             level.connections.RemoveAt(1); // the fixed A1_X <-> B1_X link would now be inside zone A anyway
             level.connections.RemoveAt(1); // B1_F <-> B2_F would now cross zones
             level.cuts[0].zone = null;

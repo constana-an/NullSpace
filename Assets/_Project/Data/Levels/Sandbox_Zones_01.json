@@ -225,7 +225,8 @@
             "id": "Plate_Annex",
             "powers": [
               "Socket_Annex_p",
-              "Socket_Gate_p"
+              "Socket_Gate_p",
+              "Socket_Pit_out"
             ]
           }
         }
@@ -397,7 +398,8 @@
         {
           "socketId": "Socket_Pit_out",
           "wall": "West",
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "powered": false
         }
       ]
     },

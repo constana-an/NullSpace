@@ -31,6 +31,18 @@ namespace NullSpace.UI
         Label m_ChapterTitle, m_ChapterSubtitle, m_ChapterStats;
         Label m_NewBest;
         Button m_ChapterContinue;
+        // Ch4: "restart level" (levels with zones only; second click confirms). Created at runtime next to reset.
+        Button m_Restart;
+        bool m_RestartArmed;
+
+        /// <summary>Ch4: the level has zones: reset means "this zone" and the pause menu offers restart level.</summary>
+        public bool ZonedLevel => puzzle != null && puzzle.HasZones;
+        /// <summary>Ch4: the restart-level button is shown (pause menu of a level with zones).</summary>
+        public bool RestartVisible => PauseMenuVisible && ZonedLevel;
+        /// <summary>Ch4: restart was clicked once; the next click restarts the level.</summary>
+        public bool RestartArmed => m_RestartArmed;
+        /// <summary>Ch4: the restart button's current text (tests).</summary>
+        public string RestartText => m_Restart != null ? m_Restart.text : "";
         SettingsView m_Settings;
 
         /// <summary>The SYS-04 settings screen (opened from the pause menu).</summary>
@@ -108,6 +120,16 @@ namespace NullSpace.UI
             Bind(root, "pause-resume", ChooseResume);
             Bind(root, "pause-undo", ChooseUndo);
             Bind(root, "pause-reset", ChooseReset);
+            m_Restart = root.Q<Button>("pause-restart");
+            Button reset = root.Q<Button>("pause-reset");
+            if (m_Restart == null && reset != null)
+            {
+                m_Restart = new Button { name = "pause-restart" };
+                foreach (string cls in reset.GetClasses()) m_Restart.AddToClassList(cls);
+                reset.parent.Insert(reset.parent.IndexOf(reset) + 1, m_Restart);
+                m_Restart.style.display = DisplayStyle.None;
+            }
+            Bind(root, "pause-restart", ChooseRestart);
             Bind(root, "pause-quit", ChooseQuit);
             Bind(root, "complete-replay", ChoosePlayAgain);
             Bind(root, "complete-quit", ChooseQuit);
@@ -131,6 +153,7 @@ namespace NullSpace.UI
             SetText(root, "pause-resume", UiText.Get("pause.resume"));
             SetText(root, "pause-undo", UiText.Get("pause.undo"));
             SetText(root, "pause-reset", UiText.Get("pause.reset"));
+            SetText(root, "pause-restart", UiText.Get("pause.restart"));
             SetText(root, "pause-mainmenu", UiText.Get("pause.mainMenu"));
             SetText(root, "pause-quit", UiText.Get("menu.quit"));
             SetText(root, "pause-settings", UiText.Get("pause.settings"));
@@ -177,6 +200,7 @@ namespace NullSpace.UI
 
         void OnPauseChanged(bool paused)
         {
+            DisarmRestart();
             if (paused) return;
             // Back to play: no sub-screen stays open and no hidden button keeps keyboard focus (UI navigation and
             // Submit would otherwise still reach it).
@@ -266,7 +290,31 @@ namespace NullSpace.UI
         public void ChooseReset()
         {
             GamePause.Resume();
-            if (puzzle != null) puzzle.RequestReset();
+            if (puzzle != null) puzzle.RequestPlayerReset(); // Ch4: the current zone in levels with zones
+        }
+
+        /// <summary>
+        /// Ch4 §2.1 pause menu "restart level" (levels with zones): the first click arms it (the button asks for a
+        /// second click), the second restarts the whole level and clears the checkpoint. Closing the menu disarms it.
+        /// </summary>
+        public void ChooseRestart()
+        {
+            if (puzzle == null || !ZonedLevel || !GamePause.IsPaused) return;
+            if (!m_RestartArmed)
+            {
+                m_RestartArmed = true;
+                if (m_Restart != null) m_Restart.text = UiText.Get("pause.restartConfirm");
+                return;
+            }
+            DisarmRestart();
+            GamePause.Resume();
+            puzzle.RequestRestart();
+        }
+
+        void DisarmRestart()
+        {
+            m_RestartArmed = false;
+            if (m_Restart != null) m_Restart.text = UiText.Get("pause.restart");
         }
 
         public void ChoosePlayAgain()
@@ -285,11 +333,17 @@ namespace NullSpace.UI
         {
             m_Pause?.EnableInClassList(VisibleClass, PauseMenuVisible);
             m_Pause?.Q<Button>("pause-undo")?.SetEnabled(puzzle != null && puzzle.CanUndo);
+            if (m_Restart != null)
+            {
+                bool zoned = ZonedLevel;
+                m_Restart.style.display = zoned ? DisplayStyle.Flex : DisplayStyle.None;
+                if (zoned && m_Pause != null) SetText(m_Pause, "pause-reset", UiText.Get("pause.resetZone"));
+            }
             m_Complete?.EnableInClassList(VisibleClass, CompleteScreenVisible);
             m_ChapterComplete?.EnableInClassList(VisibleClass, ChapterCompleteVisible);
 
             if (PauseMenuVisible && m_PauseKeys != null)
-                m_PauseKeys.text = UiText.Get("pause.keys", Key("Pause"), Key("ResetPuzzle"))
+                m_PauseKeys.text = UiText.Get(ZonedLevel ? "pause.keysZone" : "pause.keys", Key("Pause"), Key("ResetPuzzle"))
                     + "    " + UiText.Get("pause.undoKey", Key("Undo"));
             if (CompleteScreenVisible)
             {

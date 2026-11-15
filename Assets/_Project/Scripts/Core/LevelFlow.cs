@@ -38,7 +38,11 @@ namespace NullSpace.Core
         }
 
         /// <summary>New game: the first level (records of finished levels are kept for level select).</summary>
-        public static void NewGame() => LoadLevel(LevelSequence.First);
+        public static void NewGame()
+        {
+            CheckpointStore.Clear(); // Ch4 §1: a new game never resumes an in-level checkpoint
+            LoadLevel(LevelSequence.First);
+        }
 
         /// <summary>The saved level, or the first one when there is no save.</summary>
         public static void Continue()

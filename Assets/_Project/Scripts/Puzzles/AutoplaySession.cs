@@ -94,6 +94,7 @@ namespace NullSpace.Puzzles
                 try
                 {
                     if (File.Exists(GameProgress.FilePath)) File.Delete(GameProgress.FilePath);
+                    CheckpointStore.Clear(); // Ch4: a fresh run never resumes a checkpoint
                 }
                 catch (IOException e)
                 {

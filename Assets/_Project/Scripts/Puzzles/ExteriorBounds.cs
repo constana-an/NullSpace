@@ -61,7 +61,11 @@ namespace NullSpace.Puzzles
             m_Gravity = player.GetComponent<PlayerGravity>();
             m_Camera = player.GetComponentInChildren<PlayerCamera>();
             if (traversal != null) traversal.Traversed += OnTraversed;
-            if (puzzle != null) puzzle.PuzzleReset += OnPuzzleReset;
+            if (puzzle != null)
+            {
+                puzzle.PuzzleReset += OnPuzzleReset;
+                puzzle.ZoneReset += OnZoneReset;
+            }
             // A level that starts outside: the spawn is the first arrival.
             if (Room.Contains(player.transform.position)) RecordArrival();
         }
@@ -69,7 +73,11 @@ namespace NullSpace.Puzzles
         void OnDestroy()
         {
             if (traversal != null) traversal.Traversed -= OnTraversed;
-            if (puzzle != null) puzzle.PuzzleReset -= OnPuzzleReset;
+            if (puzzle != null)
+            {
+                puzzle.PuzzleReset -= OnPuzzleReset;
+                puzzle.ZoneReset -= OnZoneReset;
+            }
         }
 
         void OnTraversed(string source, string target, TraversalResult result)
@@ -78,6 +86,8 @@ namespace NullSpace.Puzzles
             if (arrived == Room) RecordArrival();          // Traversed fires after the body is placed
             else if (arrived != null) PlayerInside = false; // left through a door
         }
+
+        void OnZoneReset(string _) => OnPuzzleReset();
 
         void OnPuzzleReset()
         {

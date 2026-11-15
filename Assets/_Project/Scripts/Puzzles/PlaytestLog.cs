@@ -71,6 +71,7 @@ namespace NullSpace.Puzzles
             if (puzzle != null)
             {
                 puzzle.PuzzleReset += OnReset;
+                puzzle.ZoneReset += OnZoneReset;
                 puzzle.Completed += OnCompleted;
                 puzzle.Undone += OnUndone;
                 puzzle.UndoRejected += OnUndoRejected;
@@ -113,6 +114,7 @@ namespace NullSpace.Puzzles
             if (puzzle != null)
             {
                 puzzle.PuzzleReset -= OnReset;
+                puzzle.ZoneReset -= OnZoneReset;
                 puzzle.Completed -= OnCompleted;
                 puzzle.Undone -= OnUndone;
                 puzzle.UndoRejected -= OnUndoRejected;
@@ -194,6 +196,9 @@ namespace NullSpace.Puzzles
 
         void OnReset() =>
             Write("reset", $"n={puzzle.ResetCount} attemptTime={F(m_ElapsedBeforeReset)} total={F(Time.time - m_SceneStart)}");
+
+        void OnZoneReset(string zone) =>
+            Write("zone_reset", $"zone={zone} n={puzzle.ZoneResetCount} time={F(puzzle.ElapsedSeconds)} total={F(Time.time - m_SceneStart)}");
 
         void OnUndone() => Write("undo", $"depth={puzzle.UndoDepth} kind={puzzle.LastUndoKind}");
         void OnUndoRejected() => WriteLine($"{Prefix} undo rejected reason=empty");

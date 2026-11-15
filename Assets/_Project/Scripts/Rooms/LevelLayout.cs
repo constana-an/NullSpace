@@ -402,7 +402,11 @@ namespace NullSpace.Rooms
                 if (!zoneOfRoom.ContainsKey(room.roomId))
                     throw new FormatException($"Room '{room.roomId}' is in no zone; every room must be in exactly one zone.");
 
-            // Checkpoints: unique ids, in a room of their own zone, volume and spawn inside that room.
+            // Checkpoints: unique ids, in a room of their own zone, volume and spawn inside that room. Every zone has
+            // one (its first is the zone-reset landing spot); a checkpoint room is fixed and has gravity −Y.
+            foreach (ZoneLayout zone in zones)
+                if (zone.checkpoints.Count == 0)
+                    throw new FormatException($"Zone '{zone.id}' has no checkpoint; every zone needs at least one.");
             foreach (ZoneLayout zone in zones)
                 foreach (CheckpointLayout checkpoint in zone.checkpoints)
                 {
@@ -416,6 +420,11 @@ namespace NullSpace.Rooms
                     if (zoneOfRoom[checkpoint.roomId] != zone.id)
                         throw new FormatException(
                             $"{label} is in room '{checkpoint.roomId}', which belongs to zone '{zoneOfRoom[checkpoint.roomId]}'.");
+                    if (room.IsRotatable)
+                        throw new FormatException($"{label} is in rotatable room '{checkpoint.roomId}'; checkpoints need a fixed room.");
+                    if (room.GravityAxisDirection != Vector3.down)
+                        throw new FormatException(
+                            $"{label} is in room '{checkpoint.roomId}' with gravity {room.GravityAxisDirection}; checkpoints need gravity -Y.");
                     Vector3 c = checkpoint.center, sz = checkpoint.size;
                     if (sz.x <= 0f || sz.y <= 0f || sz.z <= 0f)
                         throw new FormatException($"{label} has non-positive size {sz}.");

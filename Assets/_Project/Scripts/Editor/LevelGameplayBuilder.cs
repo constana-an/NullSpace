@@ -105,6 +105,8 @@ namespace NullSpace.EditorTools
             BuildObjects(level, ctx);
             BuildPlates(level, ctx, motor);
             BuildBeams(level, ctx);
+            // Ch4 §1: checkpoints and zone tracking, only in levels with zones (other scenes stay byte-identical).
+            if (level.HasZones) new GameObject(CheckpointDirector.ObjectName).AddComponent<CheckpointDirector>();
 
             var hud = new GameObject("HUD");
             var document = hud.AddComponent<UIDocument>();

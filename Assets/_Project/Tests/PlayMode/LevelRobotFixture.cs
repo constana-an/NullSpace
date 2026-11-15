@@ -86,6 +86,7 @@ namespace NullSpace.Tests.PlayMode
             m_ProgressPath = Path.Combine(Path.GetTempPath(), $"nullspace-progress-{Guid.NewGuid():N}.json");
             GameProgress.FilePathOverride = m_ProgressPath;
             GameProgress.Reload();
+            CheckpointStore.Clear(); // Ch4: the checkpoint path follows the per-test progress path; never inherit one
             StuckDetector.ResetRecord();
         }
 
@@ -95,6 +96,9 @@ namespace NullSpace.Tests.PlayMode
             ComfortSettings.Rotation = m_SavedComfort;
             foreach (AutoplaySession s in Object.FindObjectsByType<AutoplaySession>(FindObjectsSortMode.None)) Object.Destroy(s.gameObject);
             if (File.Exists(m_ProgressPath)) File.Delete(m_ProgressPath);
+            // Ch4: no checkpoint may be written after the override is gone (the scene lives until the next load).
+            foreach (CheckpointDirector d in Object.FindObjectsByType<CheckpointDirector>(FindObjectsSortMode.None)) d.enabled = false;
+            CheckpointStore.Clear(); // still the per-test path here
             GameProgress.FilePathOverride = null;
             GameProgress.Reload();
             int episodes = StuckDetector.EpisodeCount;

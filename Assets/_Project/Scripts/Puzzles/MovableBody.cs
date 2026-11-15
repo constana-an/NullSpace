@@ -134,6 +134,32 @@ namespace NullSpace.Puzzles
             m_InitialPosition = transform.position;
             m_InitialRotation = transform.rotation;
             UpdateRoom();
+            HomeRoom = Room;
+        }
+
+        /// <summary>Ch4 §0.2: the room the body started in; its zone is the body's "home" zone (zone reset sends it back).</summary>
+        public RoomShell HomeRoom { get; private set; }
+        /// <summary>Authored pose (world), where <see cref="ResetToInitial"/> puts the body.</summary>
+        public Vector3 InitialPosition => m_InitialPosition;
+        public Quaternion InitialRotation => m_InitialRotation;
+
+        /// <summary>
+        /// Ch4 §1 checkpoint load: puts the body at a saved world pose inside <paramref name="room"/>, at rest; the next
+        /// step re-probes the ground. Like <see cref="ResetToInitial"/> otherwise (stasis, push, traversal holds cleared).
+        /// </summary>
+        public void PlaceSaved(Vector3 position, Quaternion rotation, RoomShell room)
+        {
+            transform.SetPositionAndRotation(position, rotation);
+            if (room != null) Room = room;
+            m_FallSpeed = 0f;
+            IsGrounded = false;
+            InStasis = false;
+            if (IsBeingPushed) EndPush();
+            m_PhaseUntil = 0f;
+            m_NoCrossingFrame = Time.frameCount;
+            Visuals.SetPhased(false);
+            Traversal.Clear();
+            Physics.SyncTransforms();
         }
 
         void Update()

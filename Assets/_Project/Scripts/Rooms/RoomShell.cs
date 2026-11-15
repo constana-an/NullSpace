@@ -201,6 +201,31 @@ namespace NullSpace.Rooms
             return true;
         }
 
+        /// <summary>
+        /// Ch4 §1 checkpoint load: snaps the shell to a saved pose, no animation, and syncs physics. Dual-axis rooms use
+        /// <paramref name="poseIndex"/> (<see cref="RoomPose.Index"/>, 0–23); single-axis rooms use
+        /// <paramref name="quarterTurns"/>. Refused (exception) while a rotation is open or for an out-of-range pose.
+        /// </summary>
+        public void PlaceSavedPose(int poseIndex, int quarterTurns)
+        {
+            if (ActiveTransaction != null && ActiveTransaction.IsOpen)
+                throw new InvalidOperationException("Cannot place a shell during a rotation.");
+            if (!rotatable)
+            {
+                if (poseIndex != RoomPose.Identity.Index)
+                    throw new FormatException($"Room '{roomId}' is not rotatable but the saved pose is {poseIndex}.");
+                return;
+            }
+            if (axes.Count > 1)
+            {
+                if (poseIndex < 0 || poseIndex >= RoomPose.All24.Count)
+                    throw new FormatException($"Room '{roomId}': saved pose {poseIndex} is out of range.");
+                PlaceAtPose(RoomPose.All24[poseIndex]);
+            }
+            else PlaceAtQuarterTurns(quarterTurns);
+            Physics.SyncTransforms();
+        }
+
         void PlaceAtQuarterTurns(int turns)
         {
             quarterTurns = RoomRotationMath.WrapQuarterTurns(turns);

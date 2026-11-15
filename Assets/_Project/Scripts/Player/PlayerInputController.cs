@@ -264,7 +264,7 @@ namespace NullSpace.Player
                 else if (resetPressed && puzzle != null)
                 {
                     GamePause.Resume();
-                    puzzle.RequestReset();
+                    puzzle.RequestPlayerReset(); // Ch4: the current zone in levels with zones
                 }
                 else if (undoPressed && puzzle != null)
                 {
@@ -273,7 +273,7 @@ namespace NullSpace.Player
                 }
                 return true;
             }
-            if (resetPressed && puzzle != null) puzzle.RequestReset();
+            if (resetPressed && puzzle != null) puzzle.RequestPlayerReset();
             if (puzzle != null && puzzle.BlocksInput)
             {
                 // Completion screen: Jump also means "play again" (no mouse needed).

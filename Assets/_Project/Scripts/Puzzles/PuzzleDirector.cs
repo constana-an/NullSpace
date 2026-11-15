@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
@@ -92,8 +93,25 @@ namespace NullSpace.Puzzles
 
         public event Action<PuzzleState> StateChanged;
         public event Action<GoalZone> Completed;
-        /// <summary>Raised on the black frame once everything is back at the start.</summary>
+        /// <summary>Raised on the black frame once everything is back at the start (whole-level reset only).</summary>
         public event Action PuzzleReset;
+
+        /// <summary>
+        /// Ch4 §2: raised on the black frame once a zone reset has been applied (zone id). A zone reset does NOT raise
+        /// <see cref="PuzzleReset"/>: that event means "the whole level is back at its start" (ResetCount, the playtest
+        /// <c>reset</c> line, completion statistics), which a zone reset is not. Listeners that only need "the world
+        /// jumped, drop transient state" subscribe to both (StuckDetector, SpatialFeedbackAudio, ExteriorBounds).
+        /// </summary>
+        public event Action<string> ZoneReset;
+
+        /// <summary>Ch4: the level has zones (reset key and pause menu reset the current zone; restart is separate).</summary>
+        public bool HasZones => graph != null && graph.Graph != null && graph.Graph.HasZones;
+        /// <summary>Ch4: zone resets applied in this level (not counted in <see cref="ResetCount"/>).</summary>
+        public int ZoneResetCount { get; private set; }
+        /// <summary>Ch4: the zone of the last applied zone reset (tests).</summary>
+        public string LastZoneReset { get; private set; }
+        /// <summary>Ch4: the zone a queued zone reset will restore; null for a whole-level reset or nothing queued.</summary>
+        public string PendingZone => m_ResetPending ? m_ResetZone : null;
 
         readonly List<GoalZone> m_Goals = new List<GoalZone>();
         RoomGraph.Snapshot m_Initial;
@@ -107,6 +125,10 @@ namespace NullSpace.Puzzles
         UndoHistory.RestorePoint m_RotationPoint, m_UndoPoint;
         RoomShell m_RotationRoom;
         bool m_UndoPending;
+        // Ch4: zone data (only parsed for levels with zones) and the queued zone reset (null = whole level).
+        LevelLayout m_Layout;
+        CheckpointDirector m_Checkpoints;
+        string m_ResetZone;
 
         /// <summary>
         /// Level arrived from black (level-to-level flow, SYS-01): start fully faded and fade in over
@@ -149,6 +171,11 @@ namespace NullSpace.Puzzles
             }
             if (rotation != null) rotation.RotationCompleted += OnRotated;
             if (traversal != null) traversal.Traversed += OnTraversed;
+            if (graph.Graph.HasZones)
+            {
+                m_Layout = LevelLayout.FromJson(graph.LevelJson.text);
+                m_Checkpoints = FindAnyObjectByType<CheckpointDirector>();
+            }
         }
 
         void OnDestroy()
@@ -226,6 +253,40 @@ namespace NullSpace.Puzzles
             m_RotationRoom = null;
             m_UndoPending = false;
             m_ResetPending = true;
+            m_ResetZone = null;
+        }
+
+        /// <summary>
+        /// Ch4 §2.1: reset only the player's current zone (<see cref="CheckpointDirector.CurrentZone"/>: the zone of the
+        /// player's room, or the last one while in no room) to its level-start state; the player lands on the zone's
+        /// first checkpoint. Same fade and wait-for-rotation/traversal flow as <see cref="RequestReset"/>. Discovery and
+        /// puzzle time are kept. Without zones (or with no known zone) this is <see cref="RequestReset"/>; on the
+        /// completion screen too ("play again"). Never downgrades a queued whole-level reset.
+        /// </summary>
+        public void RequestZoneReset()
+        {
+            string zone = m_Checkpoints != null ? m_Checkpoints.CurrentZone : null;
+            if (!HasZones || zone == null || State == PuzzleState.Complete) { RequestReset(); return; }
+            if (State == PuzzleState.Resetting || State == PuzzleState.Completing || State == PuzzleState.Ending) return;
+            if (m_ResetPending && m_ResetZone == null) return;
+            RequestReset();
+            m_ResetZone = zone;
+        }
+
+        /// <summary>Ch4: the reset key / pause-menu reset: the current zone in levels with zones, else the whole level.</summary>
+        public void RequestPlayerReset()
+        {
+            if (HasZones) RequestZoneReset();
+            else RequestReset();
+        }
+
+        /// <summary>Ch4 §2.1 "restart level": today's whole-level reset plus clearing the checkpoint file.</summary>
+        public void RequestRestart()
+        {
+            if (State == PuzzleState.Resetting || State == PuzzleState.Completing || State == PuzzleState.Ending) return;
+            CheckpointStore.Clear(); // the CheckpointDirector forgets its last save on PuzzleReset
+            Debug.Log("[PuzzleDirector] Restart level (checkpoint cleared)");
+            RequestReset();
         }
 
         /// <summary>A reset or undo is queued; held interactions must not start before it is applied.</summary>
@@ -350,6 +411,14 @@ namespace NullSpace.Puzzles
         void ApplyReset()
         {
             FadeAlpha = 1f;
+            if (m_UndoPoint == null && m_ResetZone != null)
+            {
+                string zone = m_ResetZone;
+                m_ResetZone = null;
+                ApplyZoneReset(zone);
+                m_ResetApplied = true;
+                return;
+            }
             if (m_UndoPoint != null)
             {
                 foreach (var pair in m_UndoPoint.Rooms)
@@ -401,6 +470,75 @@ namespace NullSpace.Puzzles
             Debug.Log($"[PuzzleDirector] Reset Puzzle #{ResetCount}");
             PuzzleReset?.Invoke();
         }
+
+        /// <summary>
+        /// Ch4 §2.1 on the black frame, in Reset's order: the zone's rotatable rooms to their initial pose, the zone's
+        /// sockets to the level-start links / folds / cuts / power, boxes whose home is the zone to their authored pose
+        /// (wherever they are), traversal state cleared, the player on the zone's first checkpoint, physics synced, power
+        /// and beams recomputed. Discovery, puzzle time and counters are kept; Undo was cleared by the request.
+        /// </summary>
+        void ApplyZoneReset(string zone)
+        {
+            foreach (RoomShell room in graph.Rooms)
+                if (room != null && graph.ZoneOfRoom(room.RoomId) == zone && !room.ResetPose())
+                    Debug.LogWarning($"[PuzzleDirector] {room.RoomId} was mid-rotation and kept its pose.");
+            graph.ResetSockets(graph.Graph.SocketsInZone(zone), m_Initial);
+            foreach (MovableBody body in MovableBody.All)
+                if (body != null && body.HomeRoom != null && graph.ZoneOfRoom(body.HomeRoom.RoomId) == zone)
+                    body.ResetToInitial();
+            if (traversal != null) traversal.ResetState();
+            player.ExitStasis();
+            PlaceAtCheckpoint(m_Layout?.Zone(zone)?.checkpoints?.Count > 0 ? m_Layout.Zone(zone).checkpoints[0] : null);
+            Physics.SyncTransforms();
+            graph.RecomputePowered();
+            FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
+
+            ZoneResetCount++;
+            LastZoneReset = zone;
+            Debug.Log($"[PuzzleDirector] Zone reset {zone} #{ZoneResetCount}");
+            ZoneReset?.Invoke(zone);
+        }
+
+        /// <summary>Feet on a checkpoint's spawn (room-local → world; checkpoint rooms never rotate), gravity −Y, pitch 0.</summary>
+        void PlaceAtCheckpoint(CheckpointLayout checkpoint)
+        {
+            if (checkpoint == null) { m_Respawn.Respawn(); if (m_Camera != null) m_Camera.SetPitch(0f); return; }
+            RoomLayout room = m_Layout.rooms.Find(r => r.roomId == checkpoint.roomId);
+            Vector3 feet = room.position + checkpoint.spawn;
+            player.GetComponent<PlayerGravity>().SetDown(Vector3.down);
+            player.Teleport(feet, Quaternion.Euler(0f, checkpoint.yaw, 0f));
+            player.ClearInput();
+            if (m_Camera != null) m_Camera.SetPitch(0f);
+        }
+
+        /// <summary>
+        /// Ch4 §1.1 checkpoint load at level start (called by <see cref="CheckpointDirector"/> after this director's
+        /// Start took the initial snapshot): in Reset's order — shells → graph → boxes (<see cref="WorldSnapshot.Apply"/>)
+        /// → traversal state → player on <paramref name="checkpoint"/> → <see cref="Physics.SyncTransforms"/> → power
+        /// and beams recomputed at once. Undo history cleared; puzzle time and counters restored from the snapshot.
+        /// Throws (and changes nothing) when the snapshot does not fit this level.
+        /// </summary>
+        internal void RestoreCheckpoint(WorldSnapshot snapshot, CheckpointLayout checkpoint)
+        {
+            if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+            if (checkpoint == null) throw new ArgumentNullException(nameof(checkpoint));
+            snapshot.Apply(graph, MovableBody.All, m_Initial);
+            if (traversal != null) traversal.ResetState();
+            player.ExitStasis();
+            PlaceAtCheckpoint(checkpoint);
+            Physics.SyncTransforms();
+            graph.RecomputePowered();
+            FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
+            m_Undo.Clear();
+            m_RotationPoint = m_UndoPoint = null;
+            m_RotationRoom = null;
+            ElapsedSeconds = Mathf.Max(0f, snapshot.elapsedSeconds);
+            RestoreCounters(new UndoHistory.ActionCounters(snapshot.rotations, snapshot.connects, snapshot.folds,
+                snapshot.cuts, snapshot.traversals));
+        }
+
+        /// <summary>Puzzle time and counters, for a checkpoint save.</summary>
+        internal UndoHistory.ActionCounters Counters => new UndoHistory.ActionCounters(Rotations, Connects, Folds, Cuts, Traversals);
 
         void RestoreCounters(UndoHistory.ActionCounters counters)
         {
