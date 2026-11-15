@@ -406,6 +406,23 @@ adds `zone_scope` (rooms, goal, exits, assumptions, frozen boxes). With ch2 side
 `LevelLayout.ValidateZones`, plus: each zone has at least one checkpoint, in a non-rotatable -Y room of that zone) and no
 longer needs them stripped; Fold / Cut socket kinds are accepted without projection.
 
+### Chapter 4 rule extensions X1 / X2 (Ch4_BigLevel_Systems_Design.md section 6)
+
+* **X1 always-open doorway** — a `cuts` pair with `"open": true`. It is in `state.cuts` from the initial state, needs no
+  `abilities.cut`, never yields a `cut` action, and `zone-reset` keeps it (the pair is re-added to the cuts of the reset
+  state). Light, player and boxes treat it exactly like an opened cut pair. Errors (as in C#): `open` on a connection; an
+  open pair whose rooms are in different zones. `check_level_json.py` checks the same two rules.
+* **X2 `sun.occlusion: true`** — `beam_model.SunRoom` / `sun_occluded` port `Spatial/SunOcclusion.cs` line for line: an
+  admitting aperture emits only if the line from its centre toward the sun crosses no other room's shell (outer box minus
+  interior, in the room's own frame for its current pose) except entirely inside one opening prism: apertures, windows,
+  opened cut pairs / open doorways (`open`), connected doors only where the line leaves the room (`in`, the reverse of the
+  beam rule that maps departures), unconnected doors never. No ceiling = open top. The verdict depends on poses, edges and
+  cuts, which are already the light cache key. `BeamModel.emitting(poses, edges, cuts)` lists the emitting apertures.
+  Without the flag no shell model is built (results byte-identical). `check_level_json.py`: the flag must be a bool and
+  exterior rooms are refused with it.
+* `tests/test_ch4_extensions.py` mirrors the C# `Ch4ExtensionTests` geometry case by case and checks `Sandbox_Shaft_01`
+  (open doorway lights SIDE, Sky_Under dark until OverW_c is cut, Sky_Above threads the cube in pose 0 only).
+
 ## Fixture checks and legacy tools
 
 | Fixture | Shortest abstract actions | Shortest sequences |

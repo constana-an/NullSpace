@@ -96,12 +96,16 @@ class Level:
             used.update((a, b))
             if 'cut' in (self.kind[a], self.kind[b]) or ((self.kind[a] == 'fold') != (self.kind[b] == 'fold')):
                 raise ValueError(f'Invalid kinds in initial connection {a}, {b}')
+            if c.get('open'):
+                raise ValueError(f"Connection {a}, {b} sets 'open', which only cuts pairs use")
             if self.kind[a] == 'fold':
                 self.initial_folds.append(pair(a, b))
             else:
                 self.initial_links.add(pair(a, b))
         self.max_folds = self.raw.get('maxActiveFolds', 1)
         self.cut_pairs = tuple(pair(c['a'], c['b']) for c in self.raw.get('cuts', []))
+        # Ch4 X1: "open": true pairs are open from the start, in every state (initial, zone reset); never a cut action.
+        self.open_pairs = frozenset(pair(c['a'], c['b']) for c in self.raw.get('cuts', []) if c.get('open'))
         self._init_zones(zone_scope, zone_reset)
         if not 1 <= self.max_folds <= 4 or (not self.has_zones and len(self.initial_folds) > self.max_folds):
             raise ValueError('Invalid maxActiveFolds / initial fold count')
@@ -241,6 +245,8 @@ class Level:
             zone = c.get('zone') or self.socket_zone.get(c['a'])
             if zone not in self.zone_index:
                 raise ValueError(f"Cut pair {c['a']}, {c['b']}: unknown zone {zone!r}")
+            if c.get('open') and self.zone_of_room[self.doors[c['a']].room.rid] != self.zone_of_room[self.doors[c['b']].room.rid]:
+                raise ValueError(f"Open doorway {c['a']}, {c['b']} crosses zones")
             self.socket_zone[c['a']] = self.socket_zone[c['b']] = zone
         if zone_reset:
             for zid, cps in self.zone_checkpoints.items():
@@ -368,7 +374,7 @@ class Level:
         folds = [e for e in self.initial_folds if e[0] in sockets or e[1] in sockets]
         folds += [e for e in state.folds if e[0] not in sockets and e[1] not in sockets and partner.get(e[0]) == e[1]]
         fold_set = set(folds)
-        cuts = frozenset(e for e in state.cuts if e[0] not in sockets and e[1] not in sockets)
+        cuts = frozenset(e for e in state.cuts if e[0] not in sockets and e[1] not in sockets) | self.open_pairs
         links = frozenset(pair(a, b) for a, b in partner.items() if a < b and pair(a, b) not in fold_set and pair(a, b) not in cuts)
         boxes = tuple(self.start_spots[i] if self.zone_of_room[self.spots[bid][self.start_spots[i]]['room']] == zone else spot
                       for i, (bid, spot) in enumerate(zip(self.box_ids, state.boxes)))
@@ -425,7 +431,7 @@ class Level:
         poses = tuple(initial(r.rotation) if r.axes else 0 for r in self.rooms.values())
         discovered = frozenset(s for s, d in self.doors.items() if d.raw.get('discovered'))
         state = self.enter(State(self.start, frozenset(self.initial_links), discovered, poses,
-                                 self.canonical_folds(self.initial_folds), frozenset(), tuple(self.start_spots)))
+                                 self.canonical_folds(self.initial_folds), self.open_pairs, tuple(self.start_spots)))
         if self.ch2:
             from ch2_model import Ch2State
             state = Ch2State(*state, tuple(frozenset() for _ in self.box_ids), self.ch2.player_start)

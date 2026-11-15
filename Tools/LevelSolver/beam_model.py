@@ -1,7 +1,7 @@
 """Centre-ray port of LightBeamSolver and PhysicsBeamWorld (no Unity dependency)."""
 from dataclasses import dataclass
 import numpy as np
-from physical_model import NORMAL, v3
+from physical_model import NORMAL, TANGENT, UPVEC, v3
 from pose24 import ALL24
 
 MAX_DOOR_HOPS = 4
@@ -145,6 +145,107 @@ def trace(origin, direction, world):
     return Trace(segments, None, hops)
 
 
+# ---- Ch4 X2: sun occlusion (port of Spatial/SunOcclusion.cs) ----
+SUN_EPS = 1e-4
+
+
+def _clip(lo, hi, origin, direction):
+    """Slab clip of the infinite line origin + t*direction against [lo, hi]: (t0, t1) or None."""
+    t0, t1 = -np.inf, np.inf
+    for k in range(3):
+        o, d = origin[k], direction[k]
+        if abs(d) < 1e-9:
+            if o < lo[k] or o > hi[k]:
+                return None
+            continue
+        a, b = (lo[k] - o) / d, (hi[k] - o) / d
+        if a > b:
+            a, b = b, a
+        t0, t1 = max(t0, a), min(t1, b)
+        if t0 > t1:
+            return None
+    return t0, t1
+
+
+class SunRoom:
+    """A room's shell in its own frame: outer box, interior (open top without a ceiling) and opening prisms
+    (socket id or None, lo, hi, outward normal): apertures, windows, doors (clear opening x wall depth)."""
+    def __init__(self, room):
+        t, s = room.t, room.size
+        self.rid, self.room = room.rid, room
+        self.outer = (np.array([-s[0] / 2 - t, -t, -s[2] / 2 - t]),
+                      np.array([s[0] / 2 + t, s[1] + (t if room.ceiling else 0), s[2] / 2 + t]))
+        # Without a ceiling the outer box ends at the wall tops (= the interior top), so the top is open.
+        self.inner = (np.array([-s[0] / 2, 0., -s[2] / 2]), np.array([s[0] / 2, s[1], s[2] / 2]))
+        self.openings = []
+
+        def add(sid, center, size, normal):
+            half = np.abs(np.asarray(size, float)) / 2
+            self.openings.append((sid, center - half, center + half, np.asarray(normal, float)))
+        for a in room.raw.get('apertures', []):
+            n = np.array(NORMAL[a['wall']], float)
+            add(None, room.aperture_center(a), (1 - np.abs(n)) * a.get('size', 1.2) + np.abs(n) * t, n)
+        for w in room.windows:
+            n, tangent = np.array(NORMAL[w.wall], float), np.array(TANGENT[w.wall], float)
+            nd = (s[2] / 2 + t / 2) if w.wall in ('North', 'South') else (s[0] / 2 + t / 2)
+            add(None, tangent * w.offset + n * nd + np.array([0, w.elevation + w.h / 2, 0]),
+                tangent * w.w + np.array([0, w.h, 0]) + np.abs(n) * t, n)
+        for d in room.doors:
+            n, up = np.array(NORMAL[d.wall], float), d.local_up()
+            if d.hatch:
+                c = np.array([d.offset, s[1] + t / 2 if d.wall == 'Ceiling' else -t / 2, d.offsetZ])
+            else:
+                tangent = np.array(TANGENT[d.wall], float)
+                nd = (s[2] / 2 + t / 2) if d.wall in ('North', 'South') else (s[0] / 2 + t / 2)
+                c = tangent * d.offset + n * nd + np.array([0, d.elevation + (d.h if abs(up[1]) > .5 else d.w) / 2, 0])
+            right = np.cross(up, n)
+            add(d.sid, c, np.abs(right) * d.w + np.abs(up) * d.h + np.abs(n) * t, n)
+
+    def _covered(self, origin, direction, a, b, door_state):
+        pa, pb = origin + direction * a, origin + direction * b
+        for sid, lo, hi, normal in self.openings:
+            if not (np.all(pa >= lo - SUN_EPS) and np.all(pa <= hi + SUN_EPS)
+                    and np.all(pb >= lo - SUN_EPS) and np.all(pb <= hi + SUN_EPS)):
+                continue
+            if sid is None:
+                return True
+            state = door_state(sid)
+            if state == 'open' or (state == 'in' and np.dot(direction, normal) > 0):
+                return True
+        return False
+
+    def blocks(self, origin, direction, door_state):
+        """Ray already local (unit direction toward the sun)."""
+        outer = _clip(*self.outer, origin, direction)
+        if outer is None:
+            return False
+        t0, t1 = max(outer[0], 0.), outer[1]
+        if t1 - t0 <= SUN_EPS:
+            return False
+        inner = _clip(*self.inner, origin, direction)
+        if inner is None or inner[1] - inner[0] <= SUN_EPS:
+            return not self._covered(origin, direction, t0, t1, door_state)
+        s0, s1 = max(inner[0], t0), max(inner[1], t0)
+        if s0 - t0 > SUN_EPS and not self._covered(origin, direction, t0, s0, door_state):
+            return True
+        return t1 - s1 > SUN_EPS and not self._covered(origin, direction, s1, t1, door_state)
+
+
+def sun_occluded(sun_rooms, aperture_rid, origin, sun, poses, door_state):
+    """First room (level order) whose shell blocks the line from origin toward the sun, or None.
+    door_state(sid) -> 'open' (physical) | 'in' (connected: open where the line leaves the room) | 'closed'."""
+    toward = -unit(sun)
+    for sr, pose in zip(sun_rooms, poses):
+        if sr.rid == aperture_rid:
+            continue
+        r = sr.room
+        matrix = ALL24[pose]
+        local = r.pivot + matrix.T @ (np.asarray(origin, float) - r.pos - r.pivot)
+        if sr.blocks(local, unit(matrix.T @ toward), door_state):
+            return sr.rid
+    return None
+
+
 class BeamModel:
     def __init__(self, physical, box_geometry):
         self.model = physical
@@ -154,6 +255,9 @@ class BeamModel:
         self.sun = unit(v3((physical.d.get('sun') or {}).get('direction', [0, -1, 0])))
         if not np.any(self.sun):
             self.sun = np.array([0., -1., 0.])
+        # Ch4 X2: only levels with sun.occlusion build shell models; others trace exactly as before.
+        self.occlusion = bool((physical.d.get('sun') or {}).get('occlusion', False))
+        self.sun_rooms = [SunRoom(r) for r in physical.rooms] if self.occlusion else []
 
     def geometry(self, poses):
         if poses not in self.geometry_cache:
@@ -169,7 +273,7 @@ class BeamModel:
                 for a in room.raw.get('apertures', []):
                     normal = matrix @ np.array(NORMAL[a['wall']], float)
                     if aperture_admits(normal, self.sun):
-                        apertures.append(room.world_point(room.aperture_center(a), pose))
+                        apertures.append((room.rid, a['id'], room.world_point(room.aperture_center(a), pose)))
             self.geometry_cache[poses] = boxes, doors, sensors, apertures
         return self.geometry_cache[poses]
 
@@ -180,6 +284,22 @@ class BeamModel:
             partners = {a: b for edge in edges for a, b in (edge, edge[::-1])}
             physical = {s for edge in cuts for s in edge}
             world = BeamWorld(boxes + self.box_geometry(placements), doors, partners, sensors, physical)
-            self.cache[key] = frozenset(t.lit_sensor for origin in apertures
+            origins = [p for rid, aid, p in apertures
+                       if not self.occlusion or self.occluded(poses, partners, physical, rid, p) is None]
+            self.cache[key] = frozenset(t.lit_sensor for origin in origins
                                         if (t := trace(origin, self.sun, world)).lit_sensor is not None)
         return self.cache[key]
+
+    def occluded(self, poses, partners, physical, rid, origin):
+        """X2: the blocking room for an admitting aperture of room rid at origin, or None."""
+        def state(sid):
+            return 'open' if sid in physical else 'in' if sid in partners else 'closed'
+        return sun_occluded(self.sun_rooms, rid, origin, self.sun, poses, state)
+
+    def emitting(self, poses, edges, cuts):
+        """Ids of the apertures that emit a beam (admit the sun and, with occlusion, see it)."""
+        _, _, _, apertures = self.geometry(poses)
+        partners = {a: b for edge in edges for a, b in (edge, edge[::-1])}
+        physical = {s for edge in cuts for s in edge}
+        return [aid for rid, aid, p in apertures
+                if not self.occlusion or self.occluded(poses, partners, physical, rid, p) is None]

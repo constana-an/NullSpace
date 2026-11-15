@@ -37,7 +37,7 @@ def draw(path, out, title, route, light_state, panels, notes=(), sun_xy=(0.05, 0
     b_, doors, sens, aps = L.beams.geometry(poses)
     partners = {a: b for e in edges + cuts for a, b in (e, e[::-1])}
     w = BeamWorld(b_ + L.box_geometry(boxes), doors, partners, sens, {s for e in cuts for s in e})
-    traces = [trace(o, L.beams.sun, w) for o in aps]
+    traces = [trace(o, L.beams.sun, w) for _, _, o in aps]
     fig, axes = plt.subplots(1, len(panels), figsize=figsize, squeeze=False, gridspec_kw={'width_ratios': [p[2] if len(p) > 2 else 1 for p in panels]})
     for ax, panel in zip(axes[0], panels):
         ptitle, keep = panel[0], panel[1]

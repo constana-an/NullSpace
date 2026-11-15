@@ -18,6 +18,8 @@ objectTraversal is on; initial folds within each zone's maxActiveFolds; cross-zo
 power graph (plate / sensor in X powering a socket in Y) is acyclic; room outer boxes may touch but not overlap by more than
 1 mm. Without zones, `zone` on a connection / cut pair is an error (as in C#). Fold / Cut socket kinds are accepted
 (geometry is checked exactly as for Fixed; no projection needed).
+Chapter 4 S6: X1 `"open": true` only on cuts pairs (an open doorway may not cross zones); X2 `sun.occlusion` is a bool
+and does not support exterior rooms.
 Not checked (needs Unity): JsonUtility parsing quirks, LevelStyles/Chapters registration, generator output,
 lighting / performance, art presentation contract.
 Usage: python3 check_level_json.py <level.json> [...]"""
@@ -325,8 +327,10 @@ def check_zones(level, rooms, socks):
             if sid not in socks:
                 raise Err(f"Level '{lid}': Cut pair '{pr['a']}' <-> '{pr['b']}' names unknown socket '{sid}'.")
         za, zb = zone_of_room[socks[pr['a']][0]['roomId']], zone_of_room[socks[pr['b']][0]['roomId']]
-        label = f"Level '{lid}': Cut pair '{pr['a']}' (zone '{za}') <-> '{pr['b']}' (zone '{zb}')"
+        label = f"Level '{lid}': {'Open doorway' if pr.get('open') else 'Cut pair'} '{pr['a']}' (zone '{za}') <-> '{pr['b']}' (zone '{zb}')"
         zone = pr.get('zone')
+        if pr.get('open') and za != zb:
+            raise Err(f"{label} crosses zones; an open doorway must join two rooms of one zone.")
         if za != zb:
             if not zone:
                 raise Err(f'{label} crosses zones and must set "zone" to \'{za}\' or \'{zb}\'.')
@@ -384,12 +388,21 @@ def check(level):
         ka, kb = (g(socks[x][1], 'kind', 'Fixed').lower() for x in (a, b))
         if 'cut' in (ka, kb):
             raise Err(f"Connection '{a}' <-> '{b}': Cut sockets cannot appear in connections.")
+        if c.get('open'):
+            raise Err(f"Level '{level.get('levelId')}': Connection '{a}' <-> '{b}' sets 'open', which only cuts pairs use.")
         if (ka == 'fold') != (kb == 'fold'):
             raise Err(f"Connection '{a}' <-> '{b}': Fold sockets can only connect to Fold sockets.")
     if not 1 <= g(level, 'maxActiveFolds', 1) <= 4:
         raise Err(f"Level '{level.get('levelId')}': maxActiveFolds {level.get('maxActiveFolds')} must be in [1, 4].")
     if not isinstance(g(level, 'culling', False), bool):
         raise Err(f"Level '{level.get('levelId')}': 'culling' must be true or false.")
+    sun = level.get('sun') or {}
+    if not isinstance(g(sun, 'occlusion', False), bool):
+        raise Err(f"Level '{level.get('levelId')}': 'sun.occlusion' must be true or false.")
+    if g(sun, 'occlusion', False):
+        for r in rooms:
+            if g(r, 'type', 'Room').lower() == 'exterior':
+                raise Err(f"Level '{level.get('levelId')}': sun.occlusion does not support exterior room '{r['roomId']}'.")
     check_zones(level, rooms, socks)
     goal = level.get('goal') or {}
     if goal.get('roomId'):
