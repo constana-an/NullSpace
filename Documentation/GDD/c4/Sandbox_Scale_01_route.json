@@ -1,0 +1,142 @@
+{
+  "levelId": "Sandbox_Scale_01",
+  "start": {
+    "roomId": "Room_F1_Cor"
+  },
+  "note": "Leave each room through the listed socket; the door connects to the next entry (the arrival room is the next step's roomId). Final arrival = goal room Room_F1_C6.",
+  "goalRoomId": "Room_F1_C6",
+  "steps": [
+    {
+      "roomId": "Room_F1_Cor",
+      "leave": "Socket_F1_Cor_w"
+    },
+    {
+      "roomId": "Room_F1_Sh",
+      "leave": "Socket_F1_Sh_u"
+    },
+    {
+      "roomId": "Room_F2_Sh",
+      "leave": "Socket_F2_Sh_e"
+    },
+    {
+      "roomId": "Room_F2_Cor",
+      "leave": "Socket_F2_Cor_s2"
+    },
+    {
+      "roomId": "Room_F2_C2",
+      "leave": "Socket_F2_C2_n"
+    },
+    {
+      "roomId": "Room_F2_Cor",
+      "leave": "Socket_F2_Cor_w"
+    },
+    {
+      "roomId": "Room_F2_Sh",
+      "leave": "Socket_F2_Sh_u"
+    },
+    {
+      "roomId": "Room_F3_Sh",
+      "leave": "Socket_F3_Sh_e"
+    },
+    {
+      "roomId": "Room_F3_Cor",
+      "leave": "Socket_F3_Cor_s4"
+    },
+    {
+      "roomId": "Room_F3_C4",
+      "leave": "Socket_F3_C4_n"
+    },
+    {
+      "roomId": "Room_F3_Cor",
+      "leave": "Socket_F3_Cor_w"
+    },
+    {
+      "roomId": "Room_F3_Sh",
+      "leave": "Socket_F3_Sh_u"
+    },
+    {
+      "roomId": "Room_F4_Sh",
+      "leave": "Socket_F4_Sh_e"
+    },
+    {
+      "roomId": "Room_F4_Cor",
+      "leave": "Socket_F4_Cor_s2"
+    },
+    {
+      "roomId": "Room_F4_C2",
+      "leave": "Socket_F4_C2_n"
+    },
+    {
+      "roomId": "Room_F4_Cor",
+      "leave": "Socket_F4_Cor_w"
+    },
+    {
+      "roomId": "Room_F4_Sh",
+      "leave": "Socket_F4_Sh_u"
+    },
+    {
+      "roomId": "Room_F5_Sh",
+      "leave": "Socket_F5_Sh_e"
+    },
+    {
+      "roomId": "Room_F5_Cor",
+      "leave": "Socket_F5_Cor_s4"
+    },
+    {
+      "roomId": "Room_F5_C4",
+      "leave": "Socket_F5_C4_n"
+    },
+    {
+      "roomId": "Room_F5_Cor",
+      "leave": "Socket_F5_Cor_w"
+    },
+    {
+      "roomId": "Room_F5_Sh",
+      "leave": "Socket_F5_Sh_u"
+    },
+    {
+      "roomId": "Room_F6_Sh",
+      "leave": "Socket_F6_Sh_e"
+    },
+    {
+      "roomId": "Room_F6_Cor",
+      "leave": "Socket_F6_Cor_s5"
+    },
+    {
+      "roomId": "Room_F6_C5",
+      "leave": "Socket_F6_C5_n"
+    },
+    {
+      "roomId": "Room_F6_Cor",
+      "leave": "Socket_F6_Cor_w"
+    },
+    {
+      "roomId": "Room_F6_Sh",
+      "leave": "Socket_F6_Sh_d"
+    },
+    {
+      "roomId": "Room_F5_Sh",
+      "leave": "Socket_F5_Sh_d"
+    },
+    {
+      "roomId": "Room_F4_Sh",
+      "leave": "Socket_F4_Sh_d"
+    },
+    {
+      "roomId": "Room_F3_Sh",
+      "leave": "Socket_F3_Sh_d"
+    },
+    {
+      "roomId": "Room_F2_Sh",
+      "leave": "Socket_F2_Sh_d"
+    },
+    {
+      "roomId": "Room_F1_Sh",
+      "leave": "Socket_F1_Sh_e"
+    },
+    {
+      "roomId": "Room_F1_Cor",
+      "leave": "Socket_F1_Cor_s6"
+    }
+  ]
+}
