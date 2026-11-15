@@ -39,6 +39,13 @@ namespace NullSpace.Rooms
         /// <see cref="DoorLayout.maxObjectSize"/>). Default false = SYS-15: membranes are always solid to objects.
         /// </summary>
         public bool objectTraversal;
+        /// <summary>
+        /// Ch4 §0: puzzle-state zones. Missing / empty = one implicit zone, exactly the pre-chapter-4 behaviour (no
+        /// zone validation, level-wide <see cref="maxActiveFolds"/>).
+        /// </summary>
+        public List<ZoneLayout> zones = new List<ZoneLayout>();
+        /// <summary>Ch4 §4: bake the room visibility table for this level (data only until the culling step).</summary>
+        public bool culling;
 
         public bool HasGoal => goal != null && !string.IsNullOrEmpty(goal.roomId);
 
@@ -111,10 +118,14 @@ namespace NullSpace.Rooms
                     throw new FormatException($"Connection '{c.a}' <-> '{c.b}': Cut sockets cannot appear in connections.");
                 if (a.IsFold != b.IsFold)
                     throw new FormatException($"Connection '{c.a}' <-> '{c.b}': Fold sockets can only connect to Fold sockets.");
-                if (a.IsFold && ++initialFolds > maxActiveFolds)
+                if (a.IsFold && !HasZones && ++initialFolds > maxActiveFolds)
                     throw new FormatException($"Connection '{c.a}' <-> '{c.b}': initial folds exceed maxActiveFolds {maxActiveFolds}.");
             }
             ValidateCuts(sockets);
+            if (!HasZones)
+                foreach (ConnectionLayout c in connections)
+                    if (!string.IsNullOrEmpty(c.zone))
+                        throw new FormatException($"Connection '{c.a}' <-> '{c.b}' sets 'zone', which only cuts pairs use.");
 
             // SYS-14: plates power sockets (cross-room allowed, SYS-35); ids must be unique — they name scene objects.
             var plateIds = new HashSet<string>();
@@ -163,6 +174,8 @@ namespace NullSpace.Rooms
                 if (goal.size.x <= 0f || goal.size.y <= 0f || goal.size.z <= 0f)
                     throw new FormatException("Goal has non-positive size.");
             }
+
+            if (HasZones) ValidateZones(sockets);
 
             WarnObjectOnlySpawnExit();
 
@@ -227,6 +240,11 @@ namespace NullSpace.Rooms
                 if ((outerA - outerB).magnitude > tolerance)
                     throw new FormatException($"{label}: outer wall surfaces must touch.");
             }
+            if (!HasZones)
+                foreach (ConnectionLayout pair in cuts)
+                    if (!string.IsNullOrEmpty(pair.zone))
+                        throw new FormatException(
+                            $"Cut pair '{pair.a}' <-> '{pair.b}' sets zone '{pair.zone}' but the level has no zones.");
             foreach (var socket in sockets)
                 if (socket.Value.door.IsCut && !paired.Contains(socket.Key))
                     throw new FormatException($"Cut socket '{socket.Key}' must occur in exactly one cuts pair.");
@@ -271,6 +289,304 @@ namespace NullSpace.Rooms
         }
     }
 
+    /// <summary>
+    /// Ch4 §0: zones. A level that lists <see cref="zones"/> partitions its rooms; puzzle state (red-door links, folds,
+    /// cuts) never crosses a zone, so one zone can be reset alone. Only power and light flow between zones, and the
+    /// zone power graph must be acyclic. Levels without zones skip all of this.
+    /// </summary>
+    public partial class LevelLayout
+    {
+        /// <summary>Slack for the room overlap check (X3): boxes may touch.</summary>
+        public const float RoomOverlapTolerance = 1e-3f;
+
+        /// <summary>The level lists at least one zone.</summary>
+        public bool HasZones => zones != null && zones.Count > 0;
+
+        /// <summary>Zone id of <paramref name="roomId"/>; null without zones or for an unknown room.</summary>
+        public string ZoneOf(string roomId)
+        {
+            if (!HasZones || roomId == null) return null;
+            foreach (ZoneLayout zone in zones)
+                if (zone?.rooms != null && zone.rooms.Contains(roomId)) return zone.id;
+            return null;
+        }
+
+        /// <summary>The zone with id <paramref name="zoneId"/>, or null.</summary>
+        public ZoneLayout Zone(string zoneId)
+        {
+            if (!HasZones || zoneId == null) return null;
+            foreach (ZoneLayout zone in zones)
+                if (zone != null && zone.id == zoneId) return zone;
+            return null;
+        }
+
+        /// <summary>
+        /// The zone a cuts pair belongs to: its explicit <see cref="ConnectionLayout.zone"/>, else the zone of the room
+        /// of <see cref="ConnectionLayout.a"/>. Null without zones.
+        /// </summary>
+        public string CutZoneOf(ConnectionLayout pair)
+        {
+            if (!HasZones || pair == null) return null;
+            if (!string.IsNullOrEmpty(pair.zone)) return pair.zone;
+            foreach (RoomLayout room in rooms)
+                foreach (DoorLayout door in room.doors)
+                    if (door.socketId == pair.a) return ZoneOf(room.roomId);
+            return null;
+        }
+
+        /// <summary>
+        /// World-space outer box of a room's solid shell in its authored pose (X3): the interior grown by the wall
+        /// thickness on the four walls, the floor slab below and the ceiling slab above (if any), exactly as
+        /// <see cref="GreyboxRoomSolver"/> lays them out. A rotatable room is a cube with a ceiling, so this box is its
+        /// pose-independent outer cube. Exterior rooms: the open volume plus the gravity slab (which overhangs by the
+        /// wall thickness on the other axes); their gatehouses are not included. Door / window frames' renderers
+        /// stand 5 cm proud of the wall (their colliders are flush) and are not included either.
+        /// </summary>
+        public static Bounds OuterBounds(RoomLayout room)
+        {
+            float t = room.wallThickness;
+            Vector3 s = room.size;
+            Vector3 min, max;
+            if (room.IsExterior)
+            {
+                Vector3 g = room.GravityAxisDirection;
+                Vector3 ag = FaceGeometry.Abs(g);
+                Vector3 grow = Vector3.Scale(Vector3.one - ag, Vector3.one * t);
+                min = new Vector3(-s.x * 0.5f, 0f, -s.z * 0.5f) - grow;
+                max = new Vector3(s.x * 0.5f, s.y, s.z * 0.5f) + grow;
+                Vector3 slab = g * t;
+                min = Vector3.Min(min, min + slab);
+                max = Vector3.Max(max, max + slab);
+            }
+            else
+            {
+                min = new Vector3(-s.x * 0.5f - t, -t, -s.z * 0.5f - t);
+                max = new Vector3(s.x * 0.5f + t, s.y + (room.ceiling ? t : 0f), s.z * 0.5f + t);
+            }
+            var bounds = new Bounds();
+            bounds.SetMinMax(room.position + min, room.position + max);
+            return bounds;
+        }
+
+        void ValidateZones(Dictionary<string, (RoomLayout room, DoorLayout door)> sockets)
+        {
+            var roomById = new Dictionary<string, RoomLayout>();
+            foreach (RoomLayout room in rooms) roomById[room.roomId] = room;
+
+            // Zone ids, caps, membership: every room in exactly one zone.
+            var zoneIds = new HashSet<string>();
+            var zoneOfRoom = new Dictionary<string, string>();
+            var checkpointIds = new HashSet<string>();
+            foreach (ZoneLayout zone in zones)
+            {
+                if (zone == null || string.IsNullOrEmpty(zone.id))
+                    throw new FormatException("A zone is missing 'id'.");
+                if (!zoneIds.Add(zone.id))
+                    throw new FormatException($"Duplicate zone id '{zone.id}'.");
+                if (zone.maxActiveFolds < 1 || zone.maxActiveFolds > 4)
+                    throw new FormatException($"Zone '{zone.id}': maxActiveFolds {zone.maxActiveFolds} must be in [1, 4].");
+                zone.rooms ??= new List<string>();
+                zone.checkpoints ??= new List<CheckpointLayout>();
+                foreach (string roomId in zone.rooms)
+                {
+                    if (roomId == null || !roomById.ContainsKey(roomId))
+                        throw new FormatException($"Zone '{zone.id}' names unknown room '{roomId}'.");
+                    if (zoneOfRoom.TryGetValue(roomId, out string other))
+                        throw new FormatException(other == zone.id
+                            ? $"Zone '{zone.id}' lists room '{roomId}' twice."
+                            : $"Room '{roomId}' is in zone '{other}' and zone '{zone.id}'; every room must be in exactly one zone.");
+                    zoneOfRoom.Add(roomId, zone.id);
+                }
+            }
+            foreach (RoomLayout room in rooms)
+                if (!zoneOfRoom.ContainsKey(room.roomId))
+                    throw new FormatException($"Room '{room.roomId}' is in no zone; every room must be in exactly one zone.");
+
+            // Checkpoints: unique ids, in a room of their own zone, volume and spawn inside that room.
+            foreach (ZoneLayout zone in zones)
+                foreach (CheckpointLayout checkpoint in zone.checkpoints)
+                {
+                    if (checkpoint == null || string.IsNullOrEmpty(checkpoint.id))
+                        throw new FormatException($"Zone '{zone.id}' has a checkpoint without 'id'.");
+                    string label = $"Checkpoint '{checkpoint.id}' in zone '{zone.id}'";
+                    if (!checkpointIds.Add(checkpoint.id))
+                        throw new FormatException($"Duplicate checkpoint id '{checkpoint.id}' (zone '{zone.id}').");
+                    if (checkpoint.roomId == null || !roomById.TryGetValue(checkpoint.roomId, out RoomLayout room))
+                        throw new FormatException($"{label} names unknown room '{checkpoint.roomId}'.");
+                    if (zoneOfRoom[checkpoint.roomId] != zone.id)
+                        throw new FormatException(
+                            $"{label} is in room '{checkpoint.roomId}', which belongs to zone '{zoneOfRoom[checkpoint.roomId]}'.");
+                    Vector3 c = checkpoint.center, sz = checkpoint.size;
+                    if (sz.x <= 0f || sz.y <= 0f || sz.z <= 0f)
+                        throw new FormatException($"{label} has non-positive size {sz}.");
+                    if (!InsideInterior(room, c.x - sz.x * 0.5f, c.x + sz.x * 0.5f, c.y, c.y + sz.y,
+                            c.z - sz.z * 0.5f, c.z + sz.z * 0.5f))
+                        throw new FormatException($"{label}: its volume must be inside room '{room.roomId}'.");
+                    Vector3 p = checkpoint.spawn;
+                    if (!InsideInterior(room, p.x, p.x, p.y, p.y, p.z, p.z))
+                        throw new FormatException($"{label}: its spawn {p} must be inside room '{room.roomId}'.");
+                }
+
+            // Initial links: red-red and fold-fold stay inside a zone; a fixed link may cross zones, but with
+            // objectTraversal only as a player-only door (boxes belong to the zone they start in).
+            var initialFolds = new Dictionary<string, int>();
+            foreach (ConnectionLayout c in connections)
+            {
+                var a = sockets[c.a];
+                var b = sockets[c.b];
+                string za = zoneOfRoom[a.room.roomId], zb = zoneOfRoom[b.room.roomId];
+                string label = $"Connection '{c.a}' (zone '{za}') <-> '{c.b}' (zone '{zb}')";
+                if (!string.IsNullOrEmpty(c.zone))
+                    throw new FormatException($"{label} sets 'zone', which only cuts pairs use.");
+                if (a.door.IsFold)
+                {
+                    if (za != zb) throw new FormatException($"{label}: Fold sockets can only fold within one zone.");
+                    initialFolds.TryGetValue(za, out int count);
+                    initialFolds[za] = ++count;
+                    int cap = Zone(za).maxActiveFolds;
+                    if (count > cap)
+                        throw new FormatException($"{label}: initial folds in zone '{za}' exceed its maxActiveFolds {cap}.");
+                }
+                else if (a.door.IsReconfigurable && b.door.IsReconfigurable)
+                {
+                    if (za != zb) throw new FormatException($"{label}: Reconfigurable sockets can only link within one zone.");
+                }
+                else if (za != zb && objectTraversal
+                         && (a.door.PassRule != DoorPasses.PlayerOnly || b.door.PassRule != DoorPasses.PlayerOnly))
+                    throw new FormatException(
+                        $"{label}: a fixed link between zones must be passes PlayerOnly at both ends (objectTraversal is on).");
+            }
+
+            // Cut pairs belong to one zone; a pair between two zones names which.
+            foreach (ConnectionLayout pair in cuts)
+            {
+                string za = zoneOfRoom[sockets[pair.a].room.roomId], zb = zoneOfRoom[sockets[pair.b].room.roomId];
+                string label = $"Cut pair '{pair.a}' (zone '{za}') <-> '{pair.b}' (zone '{zb}')";
+                if (za != zb)
+                {
+                    if (string.IsNullOrEmpty(pair.zone))
+                        throw new FormatException($"{label} crosses zones and must set \"zone\" to '{za}' or '{zb}'.");
+                    if (pair.zone != za && pair.zone != zb)
+                        throw new FormatException($"{label} sets zone '{pair.zone}', which must be '{za}' or '{zb}'.");
+                }
+                else if (!string.IsNullOrEmpty(pair.zone) && pair.zone != za)
+                    throw new FormatException($"{label} sets zone '{pair.zone}', but both rooms are in zone '{za}'.");
+            }
+
+            // Power flows one way between zones: plate / sensor in zone X powering a socket in zone Y = edge X -> Y.
+            var edges = new Dictionary<string, SortedSet<string>>();
+            foreach (ZoneLayout zone in zones) edges[zone.id] = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (RoomLayout room in rooms)
+                foreach (FixtureLayout fixture in room.fixtures)
+                {
+                    List<string> targets = fixture.IsSensor ? fixture.powers : fixture.HasPlate ? fixture.plate.powers : null;
+                    if (targets == null) continue;
+                    string from = zoneOfRoom[room.roomId];
+                    foreach (string target in targets)
+                    {
+                        string to = zoneOfRoom[sockets[target].room.roomId];
+                        if (to != from) edges[from].Add(to);
+                    }
+                }
+            string cycle = FindCycle(edges);
+            if (cycle != null)
+                throw new FormatException($"Power between zones forms a cycle: {cycle}.");
+
+            // X3: no two rooms' outer boxes may intersect (touching is fine).
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                Bounds a = OuterBounds(rooms[i]);
+                for (int j = i + 1; j < rooms.Count; j++)
+                {
+                    Bounds b = OuterBounds(rooms[j]);
+                    const float tol = RoomOverlapTolerance;
+                    if (a.min.x < b.max.x - tol && b.min.x < a.max.x - tol
+                        && a.min.y < b.max.y - tol && b.min.y < a.max.y - tol
+                        && a.min.z < b.max.z - tol && b.min.z < a.max.z - tol)
+                        throw new FormatException(
+                            $"Rooms '{rooms[i].roomId}' (zone '{zoneOfRoom[rooms[i].roomId]}') and '{rooms[j].roomId}' " +
+                            $"(zone '{zoneOfRoom[rooms[j].roomId]}') overlap: outer boxes {a.min}-{a.max} and {b.min}-{b.max}.");
+                }
+            }
+        }
+
+        static bool InsideInterior(RoomLayout room, float minX, float maxX, float minY, float maxY, float minZ, float maxZ)
+        {
+            const float eps = 1e-4f;
+            Vector3 h = room.size * 0.5f;
+            return minX >= -h.x - eps && maxX <= h.x + eps && minY >= -eps && maxY <= room.size.y + eps
+                   && minZ >= -h.z - eps && maxZ <= h.z + eps;
+        }
+
+        /// <summary>A cycle in the zone power graph as "A -> B -> A", or null. Deterministic (ordinal order).</summary>
+        static string FindCycle(Dictionary<string, SortedSet<string>> edges)
+        {
+            var state = new Dictionary<string, int>(); // 0 new, 1 on stack, 2 done
+            var stack = new List<string>();
+            var keys = new List<string>(edges.Keys);
+            keys.Sort(StringComparer.Ordinal);
+            string Visit(string node)
+            {
+                state[node] = 1;
+                stack.Add(node);
+                foreach (string next in edges[node])
+                {
+                    state.TryGetValue(next, out int s);
+                    if (s == 1)
+                    {
+                        var path = stack.GetRange(stack.IndexOf(next), stack.Count - stack.IndexOf(next));
+                        path.Add(next);
+                        return string.Join(" -> ", path);
+                    }
+                    if (s == 0)
+                    {
+                        string found = Visit(next);
+                        if (found != null) return found;
+                    }
+                }
+                stack.RemoveAt(stack.Count - 1);
+                state[node] = 2;
+                return null;
+            }
+            foreach (string key in keys)
+            {
+                state.TryGetValue(key, out int s);
+                if (s != 0) continue;
+                string found = Visit(key);
+                if (found != null) return found;
+            }
+            return null;
+        }
+    }
+
+    /// <summary>Ch4 §0.1: a zone of rooms. Its first checkpoint is also its reset landing spot.</summary>
+    [Serializable]
+    public class ZoneLayout
+    {
+        public string id;
+        /// <summary>UiText key of the zone's display name (scanner / zone banner). Optional.</summary>
+        public string nameKey;
+        public List<string> rooms = new List<string>();
+        /// <summary>Fold cap of this zone (the level-wide <see cref="LevelLayout.maxActiveFolds"/> is unused with zones).</summary>
+        public int maxActiveFolds = 1;
+        public List<CheckpointLayout> checkpoints = new List<CheckpointLayout>();
+    }
+
+    /// <summary>Ch4 §1: a checkpoint: a trigger volume plus the spawn pose used when loading / zone-resetting.</summary>
+    [Serializable]
+    public class CheckpointLayout
+    {
+        public string id;
+        public string roomId;
+        /// <summary>Room-local bottom centre of the trigger volume (same convention as <see cref="GoalLayout.center"/>).</summary>
+        public Vector3 center;
+        public Vector3 size;
+        /// <summary>Room-local feet position of the spawn pose.</summary>
+        public Vector3 spawn;
+        /// <summary>Spawn yaw in degrees (0 = looking toward +Z), like <see cref="SpawnPoint.yawDegrees"/>.</summary>
+        public float yaw;
+    }
+
     /// <summary>The level's completion trigger: a box in a (non-rotatable) room. Stepping into it completes the puzzle.</summary>
     [Serializable]
     public class GoalLayout
@@ -307,6 +623,11 @@ namespace NullSpace.Rooms
     {
         public string a;
         public string b;
+        /// <summary>
+        /// Ch4 §0.2, <c>cuts</c> pairs only: the zone the pair belongs to. Required when its two rooms are in different
+        /// zones (a cut through a floor between zones); optional otherwise (then it must name the rooms' zone).
+        /// </summary>
+        public string zone;
     }
 
     [Serializable]

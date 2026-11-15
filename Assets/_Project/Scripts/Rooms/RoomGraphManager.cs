@@ -72,11 +72,15 @@ namespace NullSpace.Rooms
             public FadeCutAnimator(RoomGraphManager owner) => m_Owner = owner;
             public void Play(string socketId, float seconds)
             {
-                if (seconds > 0f) m_Owner.StartCoroutine(m_Owner.FadeCut(socketId, seconds));
+                if (seconds > 0f) m_Owner.m_FadeRoutines[socketId] = m_Owner.StartCoroutine(m_Owner.FadeCut(socketId, seconds));
             }
         }
 
         readonly Dictionary<string, SocketView> m_Sockets = new Dictionary<string, SocketView>();
+        // Ch4 zone reset stops only the cut animations of the sockets it restores.
+        readonly Dictionary<string, Coroutine> m_CutRoutines = new Dictionary<string, Coroutine>();
+        readonly Dictionary<string, Coroutine> m_FadeRoutines = new Dictionary<string, Coroutine>();
+        readonly Dictionary<string, string> m_RoomZone = new Dictionary<string, string>();
         readonly Dictionary<Collider, string> m_MembraneColliders = new Dictionary<Collider, string>();
         bool m_HasCuts;
         readonly List<RoomShell> m_Rooms = new List<RoomShell>();
@@ -105,6 +109,8 @@ namespace NullSpace.Rooms
             s_DisplayNames = DoorLabels.DisplayNames(layout);
             m_HasCuts = layout.cuts.Count > 0;
             ObjectTraversalEnabled = layout.objectTraversal;
+            if (layout.HasZones)
+                foreach (RoomLayout room in layout.rooms) m_RoomZone[room.roomId] = layout.ZoneOf(room.roomId);
             if (player == null) player = FindAnyObjectByType<PlayerMotor>();
 
             m_Rooms.AddRange(FindObjectsByType<RoomShell>(FindObjectsSortMode.None));
@@ -190,7 +196,7 @@ namespace NullSpace.Rooms
                     view.CutCollider.GetComponent<Collider>().enabled = false;
                     view.CutCollider.SetActive(false);
                 }
-                StartCoroutine(AnimateCut(id, view));
+                m_CutRoutines[id] = StartCoroutine(AnimateCut(id, view));
             }
             Physics.SyncTransforms();
         }
@@ -258,10 +264,11 @@ namespace NullSpace.Rooms
             m_CutFades.Clear();
         }
 
-        void RestoreCutPanels()
+        void RestoreCutPanels(ICollection<string> only = null)
         {
             foreach (var pair in m_Sockets)
             {
+                if (only != null && !only.Contains(pair.Key)) continue;
                 bool cut = Graph.IsCut(pair.Key);
                 SocketView view = pair.Value;
                 if (view.CutCollider != null)
@@ -481,6 +488,8 @@ namespace NullSpace.Rooms
         public void RestoreSnapshot(RoomGraph.Snapshot snapshot)
         {
             StopAllCoroutines();
+            m_CutRoutines.Clear();
+            m_FadeRoutines.Clear();
             RestoreCutMaterials();
             Graph.Restore(snapshot);
             RestoreCutPanels();
@@ -489,6 +498,59 @@ namespace NullSpace.Rooms
                 view.ForcedSolid = false;
                 view.HeldClosed = false;
             }
+            RefreshMembranes();
+            RefreshIndicators();
+            PlayerRoom = player != null ? FindRoomContaining(player.transform.position) : null;
+        }
+
+        /// <summary>Ch4: the zone of <paramref name="roomId"/>; null when the level has no zones.</summary>
+        public string ZoneOfRoom(string roomId) =>
+            roomId != null && m_RoomZone.TryGetValue(roomId, out string zone) ? zone : null;
+
+        /// <summary>Ch4: the zone of <paramref name="socketId"/> (<see cref="RoomGraph.ZoneOf"/>); null without zones.</summary>
+        public string ZoneOf(string socketId) => Graph?.ZoneOf(socketId);
+
+        /// <summary>
+        /// Ch4 §2 zone reset: <see cref="RoomGraph.ResetSockets"/> plus the scene side for those sockets only (cut
+        /// panels and their running cut animations, forced-solid / held-closed films), like <see cref="RestoreSnapshot"/>
+        /// does for the whole level. Discovery and every other socket are left alone. Cut animations played by a custom
+        /// <see cref="Animator"/> are not stopped (as with <see cref="RestoreSnapshot"/>).
+        /// </summary>
+        public void ResetSockets(IEnumerable<string> socketIds, RoomGraph.Snapshot initial)
+        {
+            if (socketIds == null) throw new ArgumentNullException(nameof(socketIds));
+            var set = new HashSet<string>();
+            foreach (string id in socketIds)
+                if (id != null) set.Add(id);
+            foreach (string id in new List<string>(set))
+            {
+                string cutPartner = Graph.CutPartnerOf(id);
+                if (cutPartner != null) set.Add(cutPartner);
+            }
+            foreach (string id in set)
+            {
+                if (m_CutRoutines.TryGetValue(id, out Coroutine routine) && routine != null) StopCoroutine(routine);
+                if (m_FadeRoutines.TryGetValue(id, out Coroutine fade) && fade != null) StopCoroutine(fade);
+                m_CutRoutines.Remove(id);
+                m_FadeRoutines.Remove(id);
+                if (!m_Sockets.TryGetValue(id, out SocketView view)) continue;
+                foreach (Renderer renderer in view.CutPanel)
+                {
+                    if (renderer == null || !m_CutMaterials.TryGetValue(renderer, out Material[] originals)) continue;
+                    foreach (Material copy in renderer.sharedMaterials)
+                        if (copy != null && m_CutFades.Remove(copy)) Destroy(copy);
+                    renderer.sharedMaterials = originals;
+                    m_CutMaterials.Remove(renderer);
+                }
+            }
+            Graph.ResetSockets(set, initial);
+            RestoreCutPanels(set);
+            foreach (string id in set)
+                if (m_Sockets.TryGetValue(id, out SocketView view))
+                {
+                    view.ForcedSolid = false;
+                    view.HeldClosed = false;
+                }
             RefreshMembranes();
             RefreshIndicators();
             PlayerRoom = player != null ? FindRoomContaining(player.transform.position) : null;

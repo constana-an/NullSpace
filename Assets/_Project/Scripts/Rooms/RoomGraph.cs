@@ -55,7 +55,9 @@ namespace NullSpace.Rooms
         }
     }
 
-    public enum FoldRejection { None, UnknownSocket, SameSocket, NotFoldPanel, NotDiscovered, AlreadyFolded, Occupied }
+    /// <summary>Why a fold was refused. Ch4: <see cref="OtherZone"/> = the two panels are in different zones (appended last
+    /// so existing numeric values never shift).</summary>
+    public enum FoldRejection { None, UnknownSocket, SameSocket, NotFoldPanel, NotDiscovered, AlreadyFolded, Occupied, OtherZone }
     public enum CutRejection { None, UnknownSocket, NotCutPanel, AlreadyCut }
 
     public sealed class FoldResult
@@ -114,7 +116,9 @@ namespace NullSpace.Rooms
         PartnerFixed,
         IncompatibleType,
         NotDiscovered,
-        AlreadyConnected
+        AlreadyConnected,
+        /// <summary>Ch4 §0.2: red doors only link within one zone (appended last: numeric values never shift).</summary>
+        OtherZone
     }
 
     /// <summary>What a successful connect changed: the new edge and the edges it replaced.</summary>
@@ -153,8 +157,37 @@ namespace NullSpace.Rooms
         readonly Dictionary<string, string> m_CutPartners = new Dictionary<string, string>();
         readonly HashSet<string> m_Cut = new HashSet<string>();
         readonly List<DoorConnection> m_ActiveFolds = new List<DoorConnection>();
+        // Ch4 §0: zone of every socket (cut sockets: their pair's zone) and per-zone fold caps; empty without zones.
+        readonly Dictionary<string, string> m_SocketZone = new Dictionary<string, string>();
+        readonly Dictionary<string, int> m_ZoneMaxFolds = new Dictionary<string, int>();
 
+        /// <summary>Level-wide fold cap. With zones the per-zone cap (<see cref="MaxActiveFoldsIn"/>) applies instead.</summary>
         public int MaxActiveFolds { get; private set; } = 1;
+
+        /// <summary>Ch4 §0: the level has zones (sockets know their zone; links / folds stay inside one).</summary>
+        public bool HasZones => m_ZoneMaxFolds.Count > 0;
+
+        /// <summary>
+        /// Ch4 §0: the zone a socket belongs to; null without zones or for an unknown id. A cut socket belongs to its
+        /// pair's zone (<see cref="LevelLayout.CutZoneOf"/>), which for a pair between two zones may differ from its
+        /// room's zone.
+        /// </summary>
+        public string ZoneOf(string socketId) =>
+            socketId != null && m_SocketZone.TryGetValue(socketId, out string zone) ? zone : null;
+
+        /// <summary>Ch4: the fold cap of <paramref name="zoneId"/>; the level-wide cap without zones / unknown zone.</summary>
+        public int MaxActiveFoldsIn(string zoneId) =>
+            zoneId != null && m_ZoneMaxFolds.TryGetValue(zoneId, out int cap) ? cap : MaxActiveFolds;
+
+        /// <summary>Ch4: every socket whose <see cref="ZoneOf"/> is <paramref name="zoneId"/> (ordinal order).</summary>
+        public List<string> SocketsInZone(string zoneId)
+        {
+            var ids = new List<string>();
+            foreach (var pair in m_SocketZone)
+                if (pair.Value == zoneId) ids.Add(pair.Key);
+            ids.Sort(StringComparer.Ordinal);
+            return ids;
+        }
         public IReadOnlyList<DoorConnection> ActiveFolds => m_ActiveFolds.AsReadOnly();
         public event Action<FoldResult> FoldsChanged;
         public event Action<string, string> CutsChanged;
@@ -203,6 +236,23 @@ namespace NullSpace.Rooms
                     graph.m_CutPartners.Add(pair.a, pair.b);
                     graph.m_CutPartners.Add(pair.b, pair.a);
                 }
+            if (level.HasZones)
+            {
+                foreach (ZoneLayout zone in level.zones)
+                    graph.m_ZoneMaxFolds[zone.id] = zone.maxActiveFolds;
+                foreach (RoomLayout room in level.rooms)
+                {
+                    string zone = level.ZoneOf(room.roomId);
+                    foreach (DoorLayout door in room.doors) graph.m_SocketZone[door.socketId] = zone;
+                }
+                if (level.cuts != null)
+                    foreach (ConnectionLayout pair in level.cuts)
+                    {
+                        string zone = level.CutZoneOf(pair);
+                        graph.m_SocketZone[pair.a] = zone;
+                        graph.m_SocketZone[pair.b] = zone;
+                    }
+            }
             return graph;
         }
 
@@ -244,6 +294,26 @@ namespace NullSpace.Rooms
             var removed = new List<DoorConnection>();
             foreach (DoorConnection edge in m_ActiveFolds)
                 if (edge.Involves(a) || edge.Involves(b)) removed.Add(edge);
+            if (HasZones)
+            {
+                // Ch4: the cap and the oldest-first eviction count only the folds of a's zone.
+                string zone = ZoneOf(a);
+                int cap = MaxActiveFoldsIn(zone), active = 0, removedHere = 0;
+                foreach (DoorConnection edge in m_ActiveFolds)
+                    if (ZoneOf(edge.SourceSocketId) == zone)
+                    {
+                        active++;
+                        if (removed.Contains(edge)) removedHere++;
+                    }
+                foreach (DoorConnection edge in m_ActiveFolds)
+                {
+                    if (active - removedHere + 1 <= cap) break;
+                    if (ZoneOf(edge.SourceSocketId) != zone || removed.Contains(edge)) continue;
+                    removed.Add(edge);
+                    removedHere++;
+                }
+                return removed.AsReadOnly();
+            }
             foreach (DoorConnection edge in m_ActiveFolds)
             {
                 if (m_ActiveFolds.Count - removed.Count + 1 <= MaxActiveFolds) break;
@@ -258,6 +328,7 @@ namespace NullSpace.Rooms
             if (source == null || target == null) return FoldRejection.UnknownSocket;
             if (a == b) return FoldRejection.SameSocket;
             if (source.Kind != SocketKind.Fold || target.Kind != SocketKind.Fold) return FoldRejection.NotFoldPanel;
+            if (ZoneOf(a) != ZoneOf(b)) return FoldRejection.OtherZone;
             if (!source.IsDiscovered || !target.IsDiscovered) return FoldRejection.NotDiscovered;
             if (PartnerOf(a) == b) return FoldRejection.AlreadyFolded;
             if (isOccupied != null)
@@ -360,6 +431,7 @@ namespace NullSpace.Rooms
             if (!source.IsEnabled || !target.IsEnabled) return ConnectRejection.Disabled;
             if (!source.IsReconfigurable || !target.IsReconfigurable) return ConnectRejection.NotReconfigurable;
             if (source.SocketType != target.SocketType) return ConnectRejection.IncompatibleType;
+            if (ZoneOf(sourceId) != ZoneOf(targetId)) return ConnectRejection.OtherZone;
             if (!source.IsDiscovered || !target.IsDiscovered) return ConnectRejection.NotDiscovered;
             if (PartnerOf(sourceId) == targetId) return ConnectRejection.AlreadyConnected;
             foreach (string id in new[] { sourceId, targetId })
@@ -439,6 +511,160 @@ namespace NullSpace.Rooms
                 }
             }
             ConnectionsChanged?.Invoke(new ConnectResult(ConnectRejection.None));
+        }
+
+        /// <summary>
+        /// Ch4 §2 zone reset: restores the links, fold order, cut state and power of the given sockets to
+        /// <paramref name="initial"/>; every other socket and ALL discovery are left as they are. A cut pair is restored
+        /// when either of its sockets is listed. Restored folds keep their initial relative order and count as older
+        /// than the folds left alone. Pass a zone-closed set (<see cref="SocketsInZone"/>): links and folds never cross
+        /// zones, so no socket outside the set changes. (For an open set, an initial partner outside the set is
+        /// re-linked too and its current partner sealed.) Raises the same events as <see cref="Restore"/>:
+        /// <see cref="PoweredChanged"/> per socket whose power changed, then one empty <see cref="ConnectionsChanged"/>.
+        /// </summary>
+        public void ResetSockets(IEnumerable<string> socketIds, Snapshot initial)
+        {
+            if (socketIds == null) throw new ArgumentNullException(nameof(socketIds));
+            if (initial == null) throw new ArgumentNullException(nameof(initial));
+            var set = new HashSet<string>();
+            foreach (string id in socketIds)
+                if (id != null && m_Sockets.ContainsKey(id)) set.Add(id);
+            foreach (string id in new List<string>(set))
+            {
+                string cutPartner = CutPartnerOf(id);
+                if (cutPartner != null) set.Add(cutPartner);
+            }
+
+            // Links: drop every current link touching the set, then re-add the initial ones.
+            foreach (string id in set)
+                if (m_Partner.TryGetValue(id, out string partner))
+                {
+                    m_Partner.Remove(id);
+                    if (m_Partner.TryGetValue(partner, out string back) && back == id) m_Partner.Remove(partner);
+                }
+            foreach (string id in set)
+            {
+                if (!initial.Partners.TryGetValue(id, out string partner)) continue;
+                if (m_Partner.TryGetValue(partner, out string current) && current != id)
+                {
+                    m_Partner.Remove(current);
+                    m_Partner.Remove(partner);
+                }
+                m_Partner[id] = partner;
+                m_Partner[partner] = id;
+            }
+
+            // Folds: restored ones first (initial order), then the untouched ones in their current order.
+            var folds = new List<DoorConnection>();
+            foreach (DoorConnection edge in initial.Folds)
+                if (set.Contains(edge.SourceSocketId) || set.Contains(edge.TargetSocketId)) folds.Add(edge);
+            foreach (DoorConnection edge in m_ActiveFolds)
+                if (!set.Contains(edge.SourceSocketId) && !set.Contains(edge.TargetSocketId)
+                    && m_Partner.TryGetValue(edge.SourceSocketId, out string p) && p == edge.TargetSocketId)
+                    folds.Add(edge);
+            m_ActiveFolds.Clear();
+            m_ActiveFolds.AddRange(folds);
+
+            // Cuts and power of the set; discovery untouched.
+            foreach (string id in set)
+            {
+                if (initial.Cut.Contains(id)) m_Cut.Add(id); else m_Cut.Remove(id);
+            }
+            var ordered = new List<string>(set);
+            ordered.Sort(StringComparer.Ordinal);
+            foreach (string id in ordered)
+            {
+                DoorSocketInfo info = m_Sockets[id];
+                bool wantPowered = initial.Powered.Contains(id);
+                if (info.IsPowered == wantPowered) continue;
+                info.IsPowered = wantPowered;
+                PoweredChanged?.Invoke(id, wantPowered);
+            }
+            ConnectionsChanged?.Invoke(new ConnectResult(ConnectRejection.None));
+        }
+
+        /// <summary>Ch4 §1: a snapshot as plain, stably ordered id lists (JsonUtility round-trips it).</summary>
+        public SnapshotData Export(Snapshot snapshot)
+        {
+            if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+            var data = new SnapshotData();
+            foreach (var pair in snapshot.Partners)
+                if (string.CompareOrdinal(pair.Key, pair.Value) < 0)
+                    data.links.Add(new SnapshotLink { a = pair.Key, b = pair.Value });
+            data.links.Sort((x, y) => string.CompareOrdinal(x.a, y.a));
+            foreach (DoorConnection edge in snapshot.Folds)
+                data.folds.Add(new SnapshotLink { a = edge.SourceSocketId, b = edge.TargetSocketId });
+            data.cut.AddRange(snapshot.Cut);
+            data.cut.Sort(StringComparer.Ordinal);
+            data.discovered.AddRange(snapshot.Discovered);
+            data.discovered.Sort(StringComparer.Ordinal);
+            data.powered.AddRange(snapshot.Powered);
+            data.powered.Sort(StringComparer.Ordinal);
+            return data;
+        }
+
+        /// <summary>
+        /// Ch4 §1: the inverse of <see cref="Export"/>, checked against this graph. Unknown socket ids, a socket in two
+        /// links, a fold that is not a link, or a cut socket whose pair partner is not cut throw
+        /// <see cref="FormatException"/> (callers treat that like a corrupt checkpoint).
+        /// </summary>
+        public Snapshot Import(SnapshotData data)
+        {
+            if (data == null) throw new ArgumentNullException(nameof(data));
+            void Known(string id, string what)
+            {
+                if (id == null || !m_Sockets.ContainsKey(id))
+                    throw new FormatException($"Snapshot {what} names unknown socket '{id}'.");
+            }
+            var partners = new Dictionary<string, string>();
+            foreach (SnapshotLink link in data.links ?? new List<SnapshotLink>())
+            {
+                Known(link.a, "link"); Known(link.b, "link");
+                if (link.a == link.b || partners.ContainsKey(link.a) || partners.ContainsKey(link.b))
+                    throw new FormatException($"Snapshot link {link.a} <-> {link.b} reuses a socket.");
+                partners[link.a] = link.b;
+                partners[link.b] = link.a;
+            }
+            var folds = new List<DoorConnection>();
+            foreach (SnapshotLink fold in data.folds ?? new List<SnapshotLink>())
+            {
+                if (fold.a == null || !partners.TryGetValue(fold.a, out string p) || p != fold.b)
+                    throw new FormatException($"Snapshot fold {fold.a} <-> {fold.b} is not a link.");
+                folds.Add(new DoorConnection(fold.a, fold.b));
+            }
+            var cut = new HashSet<string>();
+            foreach (string id in data.cut ?? new List<string>()) { Known(id, "cut"); cut.Add(id); }
+            foreach (string id in cut)
+                if (!cut.Contains(CutPartnerOf(id) ?? ""))
+                    throw new FormatException($"Snapshot cuts '{id}' but not its pair partner.");
+            var discovered = new List<string>();
+            foreach (string id in data.discovered ?? new List<string>()) { Known(id, "discovered"); discovered.Add(id); }
+            var powered = new List<string>();
+            foreach (string id in data.powered ?? new List<string>()) { Known(id, "powered"); powered.Add(id); }
+            return new Snapshot(partners, discovered, powered, folds, cut);
+        }
+
+        /// <summary>One link of <see cref="SnapshotData"/>.</summary>
+        [Serializable]
+        public sealed class SnapshotLink
+        {
+            public string a;
+            public string b;
+        }
+
+        /// <summary>
+        /// Ch4 §1: serializable form of a <see cref="Snapshot"/>: links (each a &lt; b ordinal, sorted), folds in their
+        /// eviction order (oldest first), cut sockets, discovered and powered sockets (sorted). Callers recompute power
+        /// from plates / light after applying, as after a Reset.
+        /// </summary>
+        [Serializable]
+        public sealed class SnapshotData
+        {
+            public List<SnapshotLink> links = new List<SnapshotLink>();
+            public List<SnapshotLink> folds = new List<SnapshotLink>();
+            public List<string> cut = new List<string>();
+            public List<string> discovered = new List<string>();
+            public List<string> powered = new List<string>();
         }
 
         public sealed class Snapshot

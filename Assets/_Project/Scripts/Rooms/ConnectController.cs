@@ -283,6 +283,7 @@ namespace NullSpace.Rooms
                 case ConnectRejection.NotDiscovered: return "connect.reject.notDiscovered";
                 case ConnectRejection.AlreadyConnected: return "connect.reject.alreadyConnected";
                 case ConnectRejection.SameSocket: return "connect.reject.sameSocket";
+                case ConnectRejection.OtherZone: return "connect.reject.otherZone";
                 default: return "connect.reject.cannotLink";
             }
         }

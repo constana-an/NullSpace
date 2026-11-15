@@ -202,6 +202,7 @@
     { "key": "connect.reject.alreadyConnected", "en": "ALREADY LINKED", "zh": "已经连接" },
     { "key": "connect.reject.sameSocket", "en": "A DOOR CANNOT LINK TO ITSELF", "zh": "门不能连接自己" },
     { "key": "connect.reject.cannotLink", "en": "CANNOT LINK", "zh": "无法连接" },
+    { "key": "connect.reject.otherZone", "en": "DOORS IN ANOTHER ZONE CANNOT LINK", "zh": "不能连接另一部分的门" },
     { "key": "scanner.title", "en": "SCANNER   {0}", "zh": "扫描器   {0}" },
     { "key": "scanner.aimSource", "en": "CONNECT: aim at a red door, [{0}] select", "zh": "连接：瞄准红框门，[{0}] 选择" },
     { "key": "scanner.chooseTarget", "en": "CONNECT {0} to ...   [{1}] choose  [{2}] link  [{3}] back", "zh": "连接 {0} 到 ...   [{1}] 切换  [{2}] 连接  [{3}] 返回" },
@@ -244,6 +245,7 @@
     {"key": "fold.reject.NotFoldPanel", "en": "Aim at a fold panel", "zh": "请瞄准折痕板"},
     {"key": "fold.reject.NotDiscovered", "en": "Discover another fold panel first", "zh": "请先发现另一块折痕板"},
     {"key": "fold.reject.AlreadyFolded", "en": "These panels are already folded together", "zh": "这两块板已经折在一起"},
-    {"key": "fold.reject.Occupied", "en": "Doorway occupied", "zh": "门洞被占"}
+    {"key": "fold.reject.Occupied", "en": "Doorway occupied", "zh": "门洞被占"},
+    {"key": "fold.reject.OtherZone", "en": "Target panel is in another zone", "zh": "目标折痕板在另一部分"}
   ]
 }
