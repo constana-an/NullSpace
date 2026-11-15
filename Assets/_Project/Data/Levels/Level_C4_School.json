@@ -399,6 +399,12 @@
           "socketId": "Socket_G1_e",
           "wall": "East",
           "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G1_lt",
+          "wall": "South",
+          "offset": 15.0,
+          "kind": "Fixed"
         }
       ],
       "windows": [
@@ -611,7 +617,7 @@
         {
           "socketId": "Socket_G2_lt",
           "wall": "South",
-          "offset": 13.0,
+          "offset": 10.5,
           "kind": "Fixed"
         }
       ],
@@ -2141,14 +2147,25 @@
           "X",
           "Z"
         ],
-        "safetyMargin": 0.4
+        "safetyMargin": 0.4,
+        "initialTurns": [
+          "X-",
+          "Z+"
+        ]
       },
       "doors": [
         {
-          "socketId": "Socket_LT_n",
+          "socketId": "Socket_LT_u",
           "wall": "North",
+          "offset": -2.5,
           "kind": "Fixed",
           "elevation": 4.1
+        },
+        {
+          "socketId": "Socket_LT_f",
+          "wall": "North",
+          "offset": 2.0,
+          "kind": "Fixed"
         }
       ],
       "apertures": [
@@ -2647,7 +2664,7 @@
       "b": "Socket_N3G_rS"
     },
     {
-      "a": "Socket_LT_n",
+      "a": "Socket_LT_u",
       "b": "Socket_G2_lt"
     },
     {
@@ -2657,6 +2674,10 @@
     {
       "a": "Socket_SHAFT_c1",
       "b": "Socket_Q1_r"
+    },
+    {
+      "a": "Socket_LT_f",
+      "b": "Socket_G1_lt"
     },
     {
       "a": "Socket_LOBBY_x",
