@@ -184,6 +184,37 @@ class SunOcclusionTests(unittest.TestCase):
         CJ.check(d)
 
 
+class SidewaysGravityCheckerTests(unittest.TestCase):
+    """check_level_json accepts the six axis gravities in levels with zones (as LevelLayout does) and keeps the old
+    -Y-only rule for levels without zones. Sandbox_Shaft_01 (a valid level with a -X shaft) used to be rejected."""
+
+    @staticmethod
+    def level(gravity, zones=True):
+        d = two_rooms(zones=zones)
+        for r in d['rooms']:
+            r['doors'] = []
+        d['cuts'] = []
+        d['rooms'][1]['gravity'] = gravity
+        if zones:  # checkpoints need a -Y room: one zone, checkpoint in A
+            d['zones'] = [dict(d['zones'][0], rooms=['Room_A', 'Room_B'])]
+        return d
+
+    def test_shaft_sandbox_passes(self):
+        CJ.check(json.loads(SHAFT.read_text()))
+
+    def test_axis_gravity_with_zones_passes(self):
+        for g in (v(-1, 0, 0), v(0, 0, 1), v(0, 1, 0)):
+            CJ.check(self.level(g))
+
+    def test_without_zones_only_minus_y(self):
+        with self.assertRaisesRegex(CJ.Err, 'only models gravity -Y'):
+            CJ.check(self.level(v(-1, 0, 0), zones=False))
+
+    def test_non_axis_gravity_fails(self):
+        with self.assertRaisesRegex(CJ.Err, 'six axis directions'):
+            CJ.check(self.level(v(1, -1, 0)))
+
+
 class ShaftSandboxTests(unittest.TestCase):
     """Sandbox_Shaft_01 (Documentation/GDD/c4/Sandbox_Shaft_01_notes.md): the facts its PlayMode robots rely on."""
 

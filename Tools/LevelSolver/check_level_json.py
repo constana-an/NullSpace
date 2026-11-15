@@ -3,7 +3,7 @@
 connect-only levels, plus checks the C# code does not do but the generator implicitly needs.
 
 Mirrors (Scripts/Rooms/LevelLayout.cs): levelId / rooms present, unique roomId / socketId, room size and wall
-thickness > 0, gravity = -Y here, passes/maxObjectSize need objectTraversal, connections (known sockets, no self,
+thickness > 0, gravity = -Y here (any axis direction in levels with zones), passes/maxObjectSize need objectTraversal, connections (known sockets, no self,
 one connection per socket), goal room exists / not rotatable / positive size, hints don't show disabled verbs,
 door kind, ceiling door needs a ceiling, hatch fits + 'up' horizontal + at most one per slab, wall-door 'up' in
 the wall plane, upright door fits along the wall and below the ceiling, elevated door box inside the wall, doors on
@@ -132,7 +132,10 @@ def win_ext(wd):
     return off - w / 2 - f, off + w / 2 + f, el - f, el + h + f
 
 
-def check_room(room):
+AXES = ([1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1])
+
+
+def check_room(room, zoned=False):
     rid = room.get('roomId')
     if not rid:
         raise Err("Room is missing 'roomId'.")
@@ -142,7 +145,13 @@ def check_room(room):
     if g(room, 'wallThickness', 0.25) <= 0:
         raise Err(f"Room '{rid}' has non-positive wallThickness.")
     grav = vec(room, 'gravity', (0, -1, 0))
-    if grav != [0, -1, 0]:
+    if zoned:
+        # Chapter 4 levels (with zones) may have sideways-gravity rooms (the shaft of Sandbox_Shaft_01 / Level_C4_School);
+        # LevelLayout accepts any of the six axis directions. Door / window / hatch geometry here is room-local, so it
+        # does not depend on gravity; checkpoints still require -Y rooms (checked with the zones).
+        if [float(c) for c in grav] not in [[float(c) for c in a] for a in AXES]:
+            raise Err(f"Room '{rid}' gravity {grav} must be one of the six axis directions.")
+    elif grav != [0, -1, 0]:
         raise Err(f"Room '{rid}': this checker only models gravity -Y (got {grav}).")
     rot = room.get('rotation') or {}
     rotatable = bool(rot.get('allowedAxes'))
@@ -362,7 +371,7 @@ def check(level):
         raise Err("Level has no rooms.")
     rids, sids, socks = set(), set(), {}
     for r in rooms:
-        check_room(r)
+        check_room(r, zoned=bool(level.get('zones')))
         if r['roomId'] in rids:
             raise Err(f"Duplicate roomId '{r['roomId']}'.")
         rids.add(r['roomId'])

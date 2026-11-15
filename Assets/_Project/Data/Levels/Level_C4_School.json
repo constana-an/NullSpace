@@ -1,0 +1,2556 @@
+{
+  "levelId": "Level_C4_School",
+  "sun": {
+    "direction": {
+      "x": 0.5,
+      "y": -1.0,
+      "z": 0.5
+    },
+    "occlusion": true
+  },
+  "playerSpawn": {
+    "position": {
+      "x": 0.0,
+      "y": 16.0,
+      "z": -2.0
+    },
+    "yawDegrees": 0
+  },
+  "abilities": {
+    "scan": true,
+    "rotate": true,
+    "connect": true,
+    "fold": true,
+    "cut": true
+  },
+  "hints": [
+    {
+      "on": "LevelStart",
+      "show": "Scan"
+    }
+  ],
+  "objectTraversal": false,
+  "culling": true,
+  "maxActiveFolds": 1,
+  "objects": [],
+  "signs": [],
+  "rooms": [
+    {
+      "roomId": "Room_101",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_101_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_102",
+      "position": {
+        "x": 8.5,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_102_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_103",
+      "position": {
+        "x": 17.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_103_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_G1",
+      "position": {
+        "x": 12.75,
+        "y": 0.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 33.5,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_G1_s1",
+          "wall": "South",
+          "offset": -15.25,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G1_s2",
+          "wall": "South",
+          "offset": -6.75,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G1_s3",
+          "wall": "South",
+          "offset": 1.75,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G1_w",
+          "wall": "West",
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_G1_e",
+          "wall": "East",
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": -12.75,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": -4.25,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": 4.25,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": 12.75,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        }
+      ]
+    },
+    {
+      "roomId": "Room_201",
+      "position": {
+        "x": 0.0,
+        "y": 4.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_201_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_202",
+      "position": {
+        "x": 8.5,
+        "y": 4.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_202_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_203",
+      "position": {
+        "x": 17.0,
+        "y": 4.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_203_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_G2",
+      "position": {
+        "x": 12.75,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 33.5,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_G2_s1",
+          "wall": "South",
+          "offset": -15.25,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G2_s2",
+          "wall": "South",
+          "offset": -6.75,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G2_s3",
+          "wall": "South",
+          "offset": 1.75,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G2_w",
+          "wall": "West",
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_G2_lt",
+          "wall": "South",
+          "offset": 13.0,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": -12.75,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": -4.25,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": 4.25,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": 12.75,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        }
+      ]
+    },
+    {
+      "roomId": "Room_301",
+      "position": {
+        "x": 0.0,
+        "y": 8.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_301_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_302",
+      "position": {
+        "x": 8.5,
+        "y": 8.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_302_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_303",
+      "position": {
+        "x": 17.0,
+        "y": 8.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_303_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_304",
+      "position": {
+        "x": 25.5,
+        "y": 8.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_304_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Gap_304T",
+          "wall": "Ceiling",
+          "offset": 0.5625,
+          "offsetZ": -0.5,
+          "size": 0.6
+        },
+        {
+          "id": "Gap_304B",
+          "wall": "Floor",
+          "offset": 2.4375,
+          "offsetZ": 1.375,
+          "size": 0.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_G3",
+      "position": {
+        "x": 12.75,
+        "y": 8.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 33.5,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_G3_s1",
+          "wall": "South",
+          "offset": -15.25,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G3_s2",
+          "wall": "South",
+          "offset": -6.75,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G3_s3",
+          "wall": "South",
+          "offset": 1.75,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G3_s4",
+          "wall": "South",
+          "offset": 10.25,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_G3_e",
+          "wall": "East",
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G3_w",
+          "wall": "West",
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_G3_br",
+          "wall": "North",
+          "offset": -6.25,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": -12.75,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": -2.7,
+          "elevation": 1.1,
+          "width": 3.9,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": 4.25,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": 12.75,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        }
+      ]
+    },
+    {
+      "roomId": "Room_401",
+      "position": {
+        "x": 0.0,
+        "y": 12.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_401_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_402",
+      "position": {
+        "x": 8.5,
+        "y": 12.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_402_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_403",
+      "position": {
+        "x": 17.0,
+        "y": 12.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_403_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_403_cC",
+          "wall": "Ceiling",
+          "offset": -2.75,
+          "kind": "Cut",
+          "offsetZ": -1.6,
+          "up": "North"
+        },
+        {
+          "socketId": "Socket_403_rF",
+          "wall": "Floor",
+          "offset": -0.875,
+          "kind": "Reconfigurable",
+          "offsetZ": 1.6,
+          "up": "North"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_404",
+      "position": {
+        "x": 25.5,
+        "y": 12.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_404_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_404_rC",
+          "wall": "Ceiling",
+          "offset": -1.4375,
+          "kind": "Reconfigurable",
+          "offsetZ": -1.9,
+          "up": "North"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Gap_404B",
+          "wall": "Floor",
+          "offset": 0.4375,
+          "offsetZ": -0.625,
+          "size": 0.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_G4",
+      "position": {
+        "x": 12.75,
+        "y": 12.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 33.5,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_G4_s1",
+          "wall": "South",
+          "offset": -15.25,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G4_s2",
+          "wall": "South",
+          "offset": -6.75,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G4_s3",
+          "wall": "South",
+          "offset": 1.75,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G4_s4",
+          "wall": "South",
+          "offset": 10.25,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G4_e",
+          "wall": "East",
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G4_w",
+          "wall": "West",
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": -12.75,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": -4.25,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": 4.25,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "North",
+          "offset": 12.75,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        }
+      ]
+    },
+    {
+      "roomId": "Room_501",
+      "position": {
+        "x": 0.0,
+        "y": 16.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 4.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_501_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.5
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.5
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.7,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_502",
+      "position": {
+        "x": 8.5,
+        "y": 16.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 4.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_502_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_502_fH",
+          "wall": "East",
+          "offset": -2.25,
+          "kind": "Fold",
+          "elevation": 1.5
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.5
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.5
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.7,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Sky_502",
+          "wall": "Ceiling",
+          "offset": 3.25,
+          "offsetZ": -3.125,
+          "size": 0.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_503",
+      "position": {
+        "x": 17.0,
+        "y": 16.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 4.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_503_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_503_fH",
+          "wall": "West",
+          "offset": -2.25,
+          "kind": "Fold",
+          "elevation": 1.5
+        },
+        {
+          "socketId": "Socket_503_cF",
+          "wall": "Floor",
+          "offset": -2.75,
+          "kind": "Cut",
+          "offsetZ": -1.6,
+          "up": "North"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.5
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.5
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.7,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_504",
+      "position": {
+        "x": 25.5,
+        "y": 16.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 4.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_504_n",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.5
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.5
+        },
+        {
+          "wall": "North",
+          "offset": 2.0,
+          "elevation": 2.7,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_G5",
+      "position": {
+        "x": 12.75,
+        "y": 16.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 33.5,
+        "y": 4.0,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_G5_s1",
+          "wall": "South",
+          "offset": -15.25,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G5_s2",
+          "wall": "South",
+          "offset": -6.75,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G5_s3",
+          "wall": "South",
+          "offset": 1.75,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_G5_s4",
+          "wall": "South",
+          "offset": 10.25,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G5_e",
+          "wall": "East",
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_G5_w",
+          "wall": "West",
+          "kind": "Fixed",
+          "elevation": 1.5
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": -12.75,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.6
+        },
+        {
+          "wall": "North",
+          "offset": -4.25,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.6
+        },
+        {
+          "wall": "North",
+          "offset": 4.25,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.6
+        },
+        {
+          "wall": "North",
+          "offset": 12.75,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_T3",
+      "position": {
+        "x": 32.0,
+        "y": 8.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 4.0,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_T3_w",
+          "wall": "West",
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 1.2,
+          "width": 1.6,
+          "height": 1.2
+        }
+      ]
+    },
+    {
+      "roomId": "Room_T4",
+      "position": {
+        "x": 32.0,
+        "y": 12.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 4.0,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_T4_w",
+          "wall": "West",
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 1.2,
+          "width": 1.6,
+          "height": 1.2
+        }
+      ]
+    },
+    {
+      "roomId": "Room_T5",
+      "position": {
+        "x": 32.0,
+        "y": 16.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 4.0,
+        "y": 4.0,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_T5_w",
+          "wall": "West",
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 1.2,
+          "width": 1.6,
+          "height": 1.2
+        }
+      ]
+    },
+    {
+      "roomId": "Room_SHAFT",
+      "position": {
+        "x": -6.5,
+        "y": 0.0,
+        "z": 2.0
+      },
+      "size": {
+        "x": 4.0,
+        "y": 20.5,
+        "z": 4.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": -1.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_SHAFT_q1",
+          "wall": "North",
+          "offset": -0.7,
+          "kind": "Fixed",
+          "elevation": 0.15,
+          "up": "East"
+        },
+        {
+          "socketId": "Socket_SHAFT_q2",
+          "wall": "North",
+          "offset": -0.7,
+          "kind": "Fixed",
+          "elevation": 4.15,
+          "up": "East"
+        },
+        {
+          "socketId": "Socket_SHAFT_q3",
+          "wall": "North",
+          "offset": -0.7,
+          "kind": "Fixed",
+          "elevation": 8.15,
+          "up": "East"
+        },
+        {
+          "socketId": "Socket_SHAFT_q4",
+          "wall": "North",
+          "offset": -0.7,
+          "kind": "Fixed",
+          "elevation": 12.15,
+          "up": "East"
+        },
+        {
+          "socketId": "Socket_SHAFT_q5",
+          "wall": "North",
+          "offset": -0.7,
+          "kind": "Fixed",
+          "elevation": 17.65,
+          "up": "East"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_Q1",
+      "position": {
+        "x": -6.5,
+        "y": 0.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 4.0,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_Q1_s",
+          "wall": "South",
+          "offset": -0.75,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Q1_e",
+          "wall": "East",
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 1.6,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_Q2",
+      "position": {
+        "x": -6.5,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 4.0,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_Q2_s",
+          "wall": "South",
+          "offset": -0.75,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Q2_e",
+          "wall": "East",
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 1.6,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_Q3",
+      "position": {
+        "x": -6.5,
+        "y": 8.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 4.0,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_Q3_s",
+          "wall": "South",
+          "offset": -0.75,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Q3_e",
+          "wall": "East",
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 1.6,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_Q4",
+      "position": {
+        "x": -6.5,
+        "y": 12.0,
+        "z": 6.0
+      },
+      "size": {
+        "x": 4.0,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_Q4_s",
+          "wall": "South",
+          "offset": -0.75,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Q4_e",
+          "wall": "East",
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 1.6,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_Q5",
+      "position": {
+        "x": -6.5,
+        "y": 17.5,
+        "z": 6.0
+      },
+      "size": {
+        "x": 4.0,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_Q5_s",
+          "wall": "South",
+          "offset": -0.75,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Q5_e",
+          "wall": "East",
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 1.6,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LT",
+      "position": {
+        "x": 25.75,
+        "y": -0.1,
+        "z": 0.0
+      },
+      "size": {
+        "x": 7.7,
+        "y": 7.7,
+        "z": 7.7
+      },
+      "wallThickness": 0.15,
+      "ceiling": true,
+      "rotation": {
+        "allowedAxes": [
+          "X",
+          "Z"
+        ],
+        "safetyMargin": 0.4
+      },
+      "doors": [
+        {
+          "socketId": "Socket_LT_n",
+          "wall": "North",
+          "kind": "Fixed",
+          "elevation": 4.1
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Hole_LTT",
+          "wall": "Ceiling",
+          "offset": 2.2875,
+          "offsetZ": 1.475,
+          "size": 0.6
+        },
+        {
+          "id": "Hole_LTE",
+          "wall": "East",
+          "offset": 3.1125,
+          "elevation": 4.5,
+          "size": 0.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LT1",
+      "position": {
+        "x": 25.75,
+        "y": 0.0,
+        "z": -5.25
+      },
+      "size": {
+        "x": 7.5,
+        "y": 3.5,
+        "z": 2.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 5.0,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LT2",
+      "position": {
+        "x": 25.75,
+        "y": 4.0,
+        "z": -5.25
+      },
+      "size": {
+        "x": 7.5,
+        "y": 3.5,
+        "z": 2.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 5.0,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOBBY",
+      "position": {
+        "x": 36.0,
+        "y": 0.0,
+        "z": 3.0
+      },
+      "size": {
+        "x": 12.0,
+        "y": 7.5,
+        "z": 14.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_LOBBY_w",
+          "wall": "West",
+          "offset": 3.0,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_LOBBY_x",
+          "wall": "South",
+          "kind": "Fixed",
+          "powered": false
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.3125,
+          "elevation": 3.25,
+          "width": 1.6,
+          "height": 1.5
+        },
+        {
+          "wall": "North",
+          "offset": -3.0,
+          "elevation": 1.0,
+          "width": 4.0,
+          "height": 2.2
+        },
+        {
+          "wall": "North",
+          "offset": 3.0,
+          "elevation": 4.6,
+          "width": 4.0,
+          "height": 2.2
+        },
+        {
+          "wall": "East",
+          "offset": -4.0,
+          "elevation": 1.0,
+          "width": 3.0,
+          "height": 5.6
+        },
+        {
+          "wall": "East",
+          "offset": 3.0,
+          "elevation": 1.0,
+          "width": 3.0,
+          "height": 5.6
+        },
+        {
+          "wall": "South",
+          "offset": -3.5,
+          "elevation": 1.0,
+          "width": 3.0,
+          "height": 5.6
+        },
+        {
+          "wall": "South",
+          "offset": 4.0,
+          "elevation": 1.0,
+          "width": 3.0,
+          "height": 5.6
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Sensor_LOBBY",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": -4.125,
+            "y": 0.0,
+            "z": 2.3125
+          },
+          "powers": [
+            "Socket_LOBBY_x",
+            "Socket_GATE_n"
+          ]
+        }
+      ]
+    },
+    {
+      "roomId": "Room_GATE",
+      "position": {
+        "x": 36.0,
+        "y": 0.0,
+        "z": -6.5
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 4.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_GATE_n",
+          "wall": "North",
+          "kind": "Fixed",
+          "powered": false
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 5.0,
+          "height": 2.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_BR3",
+      "position": {
+        "x": 6.5,
+        "y": 8.0,
+        "z": 13.75
+      },
+      "size": {
+        "x": 3.0,
+        "y": 3.5,
+        "z": 11.5
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_BR3_s",
+          "wall": "South",
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_BR3_n",
+          "wall": "North",
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 10.0,
+          "height": 1.9
+        },
+        {
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "width": 10.0,
+          "height": 1.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_N3G",
+      "position": {
+        "x": 17.0,
+        "y": 8.0,
+        "z": 21.5
+      },
+      "size": {
+        "x": 25.0,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_N3G_br",
+          "wall": "South",
+          "offset": -10.5,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_N3G_n1",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_N3G_n2",
+          "wall": "North",
+          "offset": 6.0,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -6.95,
+          "elevation": 1.1,
+          "width": 3.9,
+          "height": 2.1
+        },
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        },
+        {
+          "wall": "South",
+          "offset": 8.5,
+          "elevation": 1.1,
+          "width": 7.0,
+          "height": 2.1
+        }
+      ]
+    },
+    {
+      "roomId": "Room_N301",
+      "position": {
+        "x": 17.0,
+        "y": 8.0,
+        "z": 27.5
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_N301_s",
+          "wall": "South",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 5.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "roomId": "Room_N302",
+      "position": {
+        "x": 25.5,
+        "y": 8.0,
+        "z": 27.5
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_N302_s",
+          "wall": "South",
+          "offset": -2.5,
+          "kind": "Cut"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 5.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_SHAFT_q1",
+      "b": "Socket_Q1_s"
+    },
+    {
+      "a": "Socket_Q1_e",
+      "b": "Socket_G1_w"
+    },
+    {
+      "a": "Socket_SHAFT_q2",
+      "b": "Socket_Q2_s"
+    },
+    {
+      "a": "Socket_Q2_e",
+      "b": "Socket_G2_w"
+    },
+    {
+      "a": "Socket_SHAFT_q3",
+      "b": "Socket_Q3_s"
+    },
+    {
+      "a": "Socket_Q3_e",
+      "b": "Socket_G3_w"
+    },
+    {
+      "a": "Socket_SHAFT_q4",
+      "b": "Socket_Q4_s"
+    },
+    {
+      "a": "Socket_Q4_e",
+      "b": "Socket_G4_w"
+    },
+    {
+      "a": "Socket_SHAFT_q5",
+      "b": "Socket_Q5_s"
+    },
+    {
+      "a": "Socket_Q5_e",
+      "b": "Socket_G5_w"
+    },
+    {
+      "a": "Socket_502_fH",
+      "b": "Socket_503_fH"
+    },
+    {
+      "a": "Socket_403_rF",
+      "b": "Socket_404_rC"
+    },
+    {
+      "a": "Socket_LT_n",
+      "b": "Socket_G2_lt"
+    },
+    {
+      "a": "Socket_LOBBY_x",
+      "b": "Socket_GATE_n"
+    }
+  ],
+  "cuts": [
+    {
+      "a": "Socket_101_n",
+      "b": "Socket_G1_s1",
+      "open": true
+    },
+    {
+      "a": "Socket_102_n",
+      "b": "Socket_G1_s2",
+      "open": true
+    },
+    {
+      "a": "Socket_103_n",
+      "b": "Socket_G1_s3",
+      "open": true
+    },
+    {
+      "a": "Socket_201_n",
+      "b": "Socket_G2_s1",
+      "open": true
+    },
+    {
+      "a": "Socket_202_n",
+      "b": "Socket_G2_s2",
+      "open": true
+    },
+    {
+      "a": "Socket_203_n",
+      "b": "Socket_G2_s3",
+      "open": true
+    },
+    {
+      "a": "Socket_301_n",
+      "b": "Socket_G3_s1",
+      "open": true
+    },
+    {
+      "a": "Socket_302_n",
+      "b": "Socket_G3_s2",
+      "open": true
+    },
+    {
+      "a": "Socket_303_n",
+      "b": "Socket_G3_s3",
+      "open": true
+    },
+    {
+      "a": "Socket_401_n",
+      "b": "Socket_G4_s1",
+      "open": true
+    },
+    {
+      "a": "Socket_402_n",
+      "b": "Socket_G4_s2",
+      "open": true
+    },
+    {
+      "a": "Socket_403_n",
+      "b": "Socket_G4_s3",
+      "open": true
+    },
+    {
+      "a": "Socket_404_n",
+      "b": "Socket_G4_s4",
+      "open": true
+    },
+    {
+      "a": "Socket_501_n",
+      "b": "Socket_G5_s1",
+      "open": true
+    },
+    {
+      "a": "Socket_502_n",
+      "b": "Socket_G5_s2",
+      "open": true
+    },
+    {
+      "a": "Socket_504_n",
+      "b": "Socket_G5_s4",
+      "open": true
+    },
+    {
+      "a": "Socket_G3_e",
+      "b": "Socket_T3_w",
+      "open": true
+    },
+    {
+      "a": "Socket_G4_e",
+      "b": "Socket_T4_w",
+      "open": true
+    },
+    {
+      "a": "Socket_G5_e",
+      "b": "Socket_T5_w",
+      "open": true
+    },
+    {
+      "a": "Socket_503_cF",
+      "b": "Socket_403_cC",
+      "zone": "A"
+    },
+    {
+      "a": "Socket_G1_e",
+      "b": "Socket_LOBBY_w",
+      "open": true
+    },
+    {
+      "a": "Socket_G3_br",
+      "b": "Socket_BR3_s",
+      "open": true
+    },
+    {
+      "a": "Socket_BR3_n",
+      "b": "Socket_N3G_br",
+      "open": true
+    },
+    {
+      "a": "Socket_N301_s",
+      "b": "Socket_N3G_n1",
+      "open": true
+    },
+    {
+      "a": "Socket_N302_s",
+      "b": "Socket_N3G_n2",
+      "open": true
+    }
+  ],
+  "goal": {
+    "roomId": "Room_GATE",
+    "center": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "size": {
+      "x": 2.0,
+      "y": 2.0,
+      "z": 2.0
+    }
+  },
+  "zones": [
+    {
+      "id": "A",
+      "rooms": [
+        "Room_501",
+        "Room_502",
+        "Room_503",
+        "Room_504",
+        "Room_G5",
+        "Room_T5"
+      ],
+      "maxActiveFolds": 1,
+      "checkpoints": [
+        {
+          "id": "cp_a",
+          "roomId": "Room_501",
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.0
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.5,
+            "z": 2.5
+          },
+          "spawn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.0
+          },
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "rooms": [
+        "Room_401",
+        "Room_402",
+        "Room_403",
+        "Room_404",
+        "Room_G4",
+        "Room_T4"
+      ],
+      "maxActiveFolds": 1,
+      "checkpoints": [
+        {
+          "id": "cp_b",
+          "roomId": "Room_403",
+          "center": {
+            "x": -2.75,
+            "y": 0.0,
+            "z": -1.6
+          },
+          "size": {
+            "x": 2.4,
+            "y": 2.5,
+            "z": 2.2
+          },
+          "spawn": {
+            "x": -2.75,
+            "y": 0.0,
+            "z": -1.6
+          },
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "rooms": [
+        "Room_301",
+        "Room_302",
+        "Room_303",
+        "Room_304",
+        "Room_G3",
+        "Room_T3",
+        "Room_BR3",
+        "Room_N3G",
+        "Room_N301",
+        "Room_N302"
+      ],
+      "maxActiveFolds": 1,
+      "checkpoints": [
+        {
+          "id": "cp_e",
+          "roomId": "Room_G3",
+          "center": {
+            "x": -14.5,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.5,
+            "z": 2.5
+          },
+          "spawn": {
+            "x": -14.5,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "rooms": [
+        "Room_LT",
+        "Room_LT1",
+        "Room_LT2",
+        "Room_201",
+        "Room_202",
+        "Room_203",
+        "Room_G2"
+      ],
+      "maxActiveFolds": 1,
+      "checkpoints": [
+        {
+          "id": "cp_c",
+          "roomId": "Room_G2",
+          "center": {
+            "x": 14.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.5,
+            "z": 2.5
+          },
+          "spawn": {
+            "x": 14.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "id": "L",
+      "rooms": [
+        "Room_LOBBY",
+        "Room_101",
+        "Room_102",
+        "Room_103",
+        "Room_G1",
+        "Room_GATE"
+      ],
+      "maxActiveFolds": 1,
+      "checkpoints": [
+        {
+          "id": "cp_l",
+          "roomId": "Room_LOBBY",
+          "center": {
+            "x": -4.0,
+            "y": 0.0,
+            "z": 5.5
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.5,
+            "z": 2.5
+          },
+          "spawn": {
+            "x": -4.0,
+            "y": 0.0,
+            "z": 5.5
+          },
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "rooms": [
+        "Room_SHAFT",
+        "Room_Q1",
+        "Room_Q2",
+        "Room_Q3",
+        "Room_Q4",
+        "Room_Q5"
+      ],
+      "maxActiveFolds": 1,
+      "checkpoints": [
+        {
+          "id": "cp_d",
+          "roomId": "Room_Q4",
+          "center": {
+            "x": 0.5,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.5,
+            "y": 2.5,
+            "z": 2.0
+          },
+          "spawn": {
+            "x": 0.5,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "yaw": 90
+        }
+      ]
+    }
+  ],
+  "progressLamps": [
+    {
+      "roomId": "Room_Q1",
+      "face": "West",
+      "center": {
+        "x": -2.0,
+        "y": 2.6,
+        "z": 0.0
+      }
+    },
+    {
+      "roomId": "Room_Q2",
+      "face": "West",
+      "center": {
+        "x": -2.0,
+        "y": 2.6,
+        "z": 0.0
+      }
+    },
+    {
+      "roomId": "Room_Q3",
+      "face": "West",
+      "center": {
+        "x": -2.0,
+        "y": 2.6,
+        "z": 0.0
+      }
+    },
+    {
+      "roomId": "Room_Q4",
+      "face": "West",
+      "center": {
+        "x": -2.0,
+        "y": 2.6,
+        "z": 0.0
+      }
+    },
+    {
+      "roomId": "Room_Q5",
+      "face": "West",
+      "center": {
+        "x": -2.0,
+        "y": 2.6,
+        "z": 0.0
+      }
+    },
+    {
+      "roomId": "Room_LOBBY",
+      "face": "South",
+      "center": {
+        "x": 0.0,
+        "y": 3.2,
+        "z": -7.0
+      }
+    }
+  ]
+}
