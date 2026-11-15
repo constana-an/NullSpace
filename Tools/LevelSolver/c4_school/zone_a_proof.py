@@ -196,11 +196,35 @@ def aim_rules(table):
 
 
 
+# ------------------------------------------------------------------ portal clearance and exit boxes (Issue #43)
+def clearance_rows(path=LEVEL):
+    """portal_clearance.table rows for zone A's teleport doors (departable poses only)."""
+    import portal_clearance
+    data = LevelModel(src(path)).d
+    return [r for r in portal_clearance.table(data) if r['room'] in ZONE_ROOMS]
+
+
+def exit_box_free(path, sid):
+    """(free, blockers): is the arrival exit box of socket `sid` (GetExitBox shrunk 5 cm, as solve.py checks it)
+    clear of every collider of its room (walls, fixtures, glass; this socket's own membrane aside)?"""
+    import physical_model as pm
+    model = LevelModel(src(path))
+    d = model.doors[sid]
+    centre, half = pm.exit_box(d.frame())
+    hits = [name for kind, name, lo, hi, s in d.room.boxes()
+            if s != sid and np.all(centre - half < hi - 1e-6) and np.all(centre + half > lo + 1e-6)]
+    return not hits, hits
+
+
 # ------------------------------------------------------------------ search with aim rules and re-entry
-def make_level(blocked=frozenset(), return_route=False, zone_reset=False, path=LEVEL):
+def make_level(blocked=frozenset(), return_route=False, zone_reset=False, path=LEVEL, physical=True):
     """A zone-A solve.Level whose moves follow the aim rules. Options live in `level.zone_a` and may be changed between
-    runs (`configure`); the expensive gaze / light caches are kept."""
+    runs (`configure`); the expensive gaze / light caches are kept. `physical` (default on, = solve.py
+    `--physical-doors`): departures through doors that portal_clearance.py finds blocked by a neighbour are refused."""
     level = solve.Level(src(path), zone_scope=dict(SCOPE), zone_reset=zone_reset)
+    if physical:
+        import portal_clearance
+        portal_clearance.apply_physical_filter(level, level.raw)
     base = level.legacy_moves
     scope = level.scope_rooms
     level.zone_a = dict(blocked=frozenset(blocked), return_route=return_route)

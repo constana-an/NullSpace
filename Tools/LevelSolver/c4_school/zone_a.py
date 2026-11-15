@@ -40,14 +40,20 @@ BOARD_FRONT = {'id': 'Board_503_Front', 'type': 'Block', 'center': {'x': -3.05, 
                'size': {'x': 0.2, 'y': 3.0, 'z': 3.75}}
 BOARD_RETURN = {'id': 'Board_503_Return', 'type': 'Block', 'center': {'x': -3.55, 'y': 2.5, 'z': -0.4},
                 'size': {'x': 0.9, 'y': 3.0, 'z': 0.3}}
+LOW_OFFSET = 2.0           # low fold panels: 502 / 503 South wall, x local +2.0 (the east south window's place)
 PARTITION_Z = 1.5          # partition cut centre along the 502 / 503 wall (z); keeps clear of the high fold z -3.35..-1.15
 
 
 def apply(z):
     from .common import door, window
     z.lock('503')                                     # 503's corridor door: locked (sealed Fixed pair)
-    z.add_door('502', door(S('502', 'fL'), 'West', 0.0, 'Fold'))
-    z.add_door('503', door(S('503', 'fL'), 'East', 0.0, 'Fold'))
+    # Low fold pair on the two classrooms' south (exterior) walls, in place of the east one of each room's two south
+    # windows: nothing stands behind an exterior wall, so the capsule can reach the trigger plane (Issue #43; v0.2 had
+    # them on the 501 / 504 party walls, which could never be left).
+    for rid in ('502', '503'):
+        r = z.room(rid)
+        r['windows'] = [w for w in r['windows'] if not (w['wall'] == 'South' and w['offset'] == LOW_OFFSET)]
+        z.add_door(rid, door(S(rid, 'fL'), 'South', LOW_OFFSET, 'Fold'))
     a = z.add_door('502', door(S('502', 'cE'), 'East', PARTITION_Z, 'Cut'))
     b = z.add_door('503', door(S('503', 'cW'), 'West', PARTITION_Z, 'Cut'))
     z.cut(a, b)
