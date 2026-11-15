@@ -2,9 +2,13 @@
 """Generates Assets/_Project/Data/Levels/Level_C4_School.json, the chapter-4 skeleton (stage 3 part 1).
 Design: Documentation/GDD/c4/Level_C4_School_v0.2_Master.md. Deterministic: same output bytes on every run.
 
-The JSON is exactly this script's output. Zone designers change the parameters below (or add their zone's interior in
-`zone_interiors`), re-run, and re-check with `trace_c4_school.py`. Positions on the light trunk are *derived* from a few
-parameters by following the sun ray (function `trunk`), so moving one trunk opening moves every opening below it.
+The JSON is exactly this script's output. This file owns the **interface** (room boxes, cross-zone doors, trunk openings,
+sun, checkpoints, zone order) and the generic building (classroom doorways, shaft doors, toilets, bridge). Each zone's
+free content lives in its own module `c4_school/zone_<z>.py` (API: `c4_school/context.py`); the modules run after the
+building, in zone order, and `check_zone` rejects any change outside the module's zone or to an interface value. Zone
+designers edit only their module, re-run, and re-check with `trace_c4_school.py`. Positions on the light trunk are
+*derived* from a few parameters by following the sun ray (function `trunk`), so moving one trunk opening moves every
+opening below it (lead only).
 
 Usage (repo root, numpy interpreter):
   /opt/miniconda3/bin/python3 Tools/LevelSolver/gen_c4_school.py          # write the JSON (runs the self-check first)
@@ -27,26 +31,11 @@ sys.path.insert(0, str(HERE))
 LEVEL_ID = 'Level_C4_School'
 LEVEL_PATH = ROOT / f'Assets/_Project/Data/Levels/{LEVEL_ID}.json'
 
-# ------------------------------------------------------------------ building constants
-T = 0.25                    # wall / slab thickness
-PITCH = 4.0                 # storey pitch
-H = 3.5                     # interior height, storeys 1-4
-H5 = 4.0                    # interior height, storey 5 (top floor: room for the one-way ledge door and a longer beam)
-BAY = 8.5                   # classroom pitch (8 m interior + 2 walls)
-CLASS = 8.0                 # classroom interior width / depth
-BAYS = [0.0, 8.5, 17.0, 25.5]   # classroom centres x (bay 0 .. bay 3)
-BLOCK_W, BLOCK_E = -4.25, 29.75  # outer x extent of the south block (bays 0-3)
-GAL_Z, GAL_D = 6.0, 3.0     # gallery (外廊) centre z and interior depth: outer z [4.25, 7.75]
-CORE_X = -6.5               # west core (shaft + anterooms) centre x: outer x [-8.75, -4.25]
-SUN = (0.5, -1.0, 0.5)      # afternoon sun: per metre of drop the light goes 0.5 m east and 0.5 m north
-
-
-def Y(storey):
-    return PITCH * (storey - 1)
-
-
-def HT(storey):
-    return H5 if storey == 5 else H
+from c4_school.common import (T, PITCH, H, H5, BAY, CLASS, BAYS, BLOCK_W, BLOCK_E, GAL_Z, GAL_D, GAL_X, CORE_X,  # noqa: E402,F401
+                              SUN, CLASS_DOOR_X, HIGH_WIN, ROOM_PREFIX, Y, HT, V, R, door, window, S, RID,
+                              split_window, Level)
+from c4_school import load_all  # noqa: E402
+from c4_school.context import ZoneContext, snapshot, check_zone  # noqa: E402
 
 
 # ------------------------------------------------------------------ trunk parameters (see master doc section 5)
@@ -115,110 +104,6 @@ def trunk():
     return r
 
 
-# ------------------------------------------------------------------ JSON helpers
-def V(x=0.0, y=0.0, z=0.0):
-    return {'x': round(float(x), 6), 'y': round(float(y), 6), 'z': round(float(z), 6)}
-
-
-def R(v):
-    return round(float(v), 6)
-
-
-def door(sid, wall, offset=0.0, kind='Fixed', **extra):
-    d = {'socketId': sid, 'wall': wall}
-    if offset:
-        d['offset'] = R(offset)
-    d['kind'] = kind
-    for k, v in extra.items():
-        d[k] = R(v) if isinstance(v, float) else v
-    return d
-
-
-def window(wall, offset, elevation, width, height):
-    return {'wall': wall, 'offset': R(offset), 'elevation': R(elevation), 'width': R(width), 'height': R(height)}
-
-
-def S(room, tag):
-    return f'Socket_{room}_{tag}'
-
-
-ROOM_PREFIX = 'Room_'
-
-
-def RID(short):
-    return ROOM_PREFIX + short
-
-
-class Level:
-    def __init__(self):
-        self.rooms = {}
-        self.order = []
-        self.connections = []
-        self.cuts = []
-
-    def room(self, short, pos, size, *, t=T, ceiling=True, gravity=None, rotation=None):
-        r = {'roomId': RID(short), 'position': V(*pos), 'size': V(*size), 'wallThickness': t, 'ceiling': ceiling}
-        if gravity:
-            r['gravity'] = V(*gravity)
-        if rotation:
-            r['rotation'] = rotation
-        r['doors'] = []
-        r['windows'] = []
-        r['apertures'] = []
-        r['fixtures'] = []
-        self.rooms[short] = r
-        self.order.append(short)
-        return r
-
-    def add_door(self, short, d):
-        self.rooms[short]['doors'].append(d)
-        return d['socketId']
-
-    def link(self, a, b):
-        self.connections.append({'a': a, 'b': b})
-
-    def doorway(self, ra, wa, oa, rb, wb, ob, tag_a='o', tag_b='o', **extra):
-        """X1 always-open doorway between two touching rooms of one zone (a cuts pair with open:true)."""
-        a = self.add_door(ra, door(S(ra, tag_a), wa, oa, 'Cut', **extra))
-        b = self.add_door(rb, door(S(rb, tag_b), wb, ob, 'Cut', **extra))
-        self.cuts.append({'a': a, 'b': b, 'open': True})
-
-    def fixed_pair(self, ra, wa, oa, rb, wb, ob, tag_a, tag_b, connect=True, extra_a=None, extra_b=None):
-        a = self.add_door(ra, door(S(ra, tag_a), wa, oa, 'Fixed', **(extra_a or {})))
-        b = self.add_door(rb, door(S(rb, tag_b), wb, ob, 'Fixed', **(extra_b or {})))
-        if connect:
-            self.link(a, b)
-        return a, b
-
-    def dump(self):
-        out = []
-        for short in self.order:
-            r = dict(self.rooms[short])
-            for k in ('windows', 'apertures', 'fixtures'):
-                if not r[k]:
-                    del r[k]
-            out.append(r)
-        return out
-
-
-def split_window(wall_len, center, width, avoid, gap=0.25):
-    """Pieces of a window (centre, width) on a wall, cut around door spans `avoid` [(lo, hi)] (frames included)."""
-    lo, hi = center - width / 2, center + width / 2
-    pieces = [(lo, hi)]
-    for a, b in avoid:
-        nxt = []
-        for p, q in pieces:
-            if b + gap <= p or a - gap >= q:
-                nxt.append((p, q))
-                continue
-            if a - gap - 0.1 > p + 0.6:
-                nxt.append((p, a - gap - 0.1))
-            if b + gap + 0.1 < q - 0.6:
-                nxt.append((b + gap + 0.1, q))
-        pieces = nxt
-    return [((p + q) / 2, q - p) for p, q in pieces]
-
-
 # ------------------------------------------------------------------ the building
 ZONES = [  # JSON order = progress-lamp order (light order first; D never receives light)
     ('A', ['501', '502', '503', '504', 'G5', 'T5']),
@@ -253,13 +138,16 @@ ZONE_NAMES = {
     'C': ('阶梯教室', 'Lecture Theatre'), 'L': ('大厅', 'Main Hall'), 'D': ('竖井', 'Shaft'),
 }
 
-CLASS_DOOR_X = -2.5         # classroom north-wall doorway (local x): front door by the blackboard
-HIGH_WIN = (2.0, 2.4)       # classroom corridor-side high window (offset, width); sill 2.2
+# Trunk sockets: interface doors even though both ends lie in one zone (their links are zone content).
+TRUNK_SOCKETS = ('Socket_502_fH', 'Socket_503_fH', 'Socket_503_cF', 'Socket_403_cC', 'Socket_403_rF', 'Socket_404_rC')
+INTERFACE_FIXTURES = ('Sensor_LOBBY',)
+EXIT_SOCKETS = ('Socket_LOBBY_x', 'Socket_GATE_n')     # powered by the sensor: interface
 
 
 def build():
     L = Level()
     tr = trunk()
+    zone_rooms = {z: list(rooms) for z, rooms in ZONES}
 
     # ---------------- classrooms + galleries, storeys 1-5
     for k in range(1, 6):
@@ -271,18 +159,12 @@ def build():
             r['windows'].append(window('South', -2.0, 0.9, 3.0, h - 1.5))
             r['windows'].append(window('South', 2.0, 0.9, 3.0, h - 1.5))
             r['windows'].append(window('North', HIGH_WIN[0], h - 1.3, HIGH_WIN[1], 0.9))
-        gx = (BLOCK_W + BLOCK_E) / 2
         glen = BLOCK_E - BLOCK_W - 2 * T
-        g = L.room(f'G{k}', (gx, y, GAL_Z), (glen, h, GAL_D))
-        # classroom doorways (open) - per-zone exceptions are the zone designers' (see zone_interiors)
+        L.room(f'G{k}', (GAL_X, y, GAL_Z), (glen, h, GAL_D))
+        # generic classroom doorways (open); zones lock / change them in their modules (z.lock)
         for i in range(n_bays):
-            short = f'{k}0{i + 1}'
-            if short in LOCKED:
-                L.fixed_pair(short, 'North', CLASS_DOOR_X, f'G{k}', 'South', BAYS[i] + CLASS_DOOR_X - gx,
-                             'n', f's{i + 1}', connect=False)
-            else:
-                L.doorway(short, 'North', CLASS_DOOR_X, f'G{k}', 'South', BAYS[i] + CLASS_DOOR_X - gx,
-                          tag_a='n', tag_b=f's{i + 1}')
+            L.doorway(f'{k}0{i + 1}', 'North', CLASS_DOOR_X, f'G{k}', 'South', BAYS[i] + CLASS_DOOR_X - GAL_X,
+                      tag_a='n', tag_b=f's{i + 1}')
 
     # ---------------- east end: toilets (3F-5F) over the lobby
     for k in (3, 4, 5):
@@ -298,7 +180,8 @@ def build():
         qy = Y(k) + (1.5 if k == 5 else 0.0)          # Q5 is raised: a 1.5 m ledge above G5 (one-way into zone A)
         q = L.room(f'Q{k}', (CORE_X, qy, GAL_Z), (4.0, H, GAL_D))
         q['windows'].append(window('West', 0.0, 1.0, 1.6, 1.6))
-        # Shaft door: north wall, lying on its side ('up' East) so its sill is 0.2 m above the shaft's floor (west wall).
+        # Generic shaft door (zone D's default = stub D1): north wall, lying on its side ('up' East) so its sill is
+        # 0.2 m above the shaft's floor (west wall).
         a = L.add_door('SHAFT', door(S('SHAFT', f'q{k}'), 'North', -0.7, 'Fixed', elevation=qy + 0.15, up='East'))
         b = L.add_door(f'Q{k}', door(S(f'Q{k}', 's'), 'South', -0.75, 'Fixed'))
         L.link(a, b)
@@ -306,13 +189,12 @@ def build():
         ga = {'elevation': 1.5} if k == 5 else None
         L.fixed_pair(f'Q{k}', 'East', 0.0, f'G{k}', 'West', 0.0, 'e', 'w', extra_b=ga)
 
-    # ---------------- trunk openings
+    # ---------------- trunk openings (their initial links are zone content: stubs A1 / B1 in zone_a / zone_b)
     sky = tr['sky']
     L.rooms['502']['apertures'].append({'id': 'Sky_502', 'wall': 'Ceiling', 'offset': R(sky[0] - BAYS[1]),
                                         'offsetZ': R(sky[2]), 'size': GRILLE})
     L.add_door('502', door(S('502', 'fH'), 'East', FOLD_Z, 'Fold', elevation=FOLD_E))
     L.add_door('503', door(S('503', 'fH'), 'West', FOLD_Z, 'Fold', elevation=FOLD_E))
-    L.link(S('502', 'fH'), S('503', 'fH'))          # STUB A1: the trunk fold, pre-folded (A's cap = 1)
     c = tr['cut503']
     cut_x = float(np.clip(c[0] - BAYS[2], -2.75, 2.75))
     cut_z = c[2] + CUT_DZ
@@ -326,24 +208,20 @@ def build():
     b4 = tr['hatch404']
     L.add_door('404', door(S('404', 'rC'), 'Ceiling', b4[0] - BAYS[3] - (h3[0] - BAYS[2] - hx), 'Reconfigurable',
                            offsetZ=R(b4[2] + HATCH_DZ), up='North'))
-    L.link(S('403', 'rF'), S('404', 'rC'))          # STUB B1: the trunk link, pre-connected
     for rid, key, wall, base in (('404', 'gap404', 'Floor', BAYS[3]), ('304', 'gap304t', 'Ceiling', BAYS[3]),
                                  ('304', 'gap304b', 'Floor', BAYS[3])):
         p = tr[key]
         L.rooms[rid]['apertures'].append({'id': f'Gap_{rid}{"T" if wall == "Ceiling" else "B"}', 'wall': wall,
                                           'offset': R(p[0] - base), 'offsetZ': R(p[2]), 'size': GRILLE})
 
-    # ---------------- the cube (lecture theatre, zone C) + its projection bay
+    # ---------------- the cube (lecture theatre, zone C) + its projection bay (doors / initialTurns: zone_c)
     cube = L.room('LT', (CUBE_X, CUBE_Y, CUBE_Z), (CUBE_S, CUBE_S, CUBE_S), t=CUBE_T,
-                  rotation={'allowedAxes': ['X', 'Z'], 'safetyMargin': 0.4})        # STUB C1: starts threading (pose 0)
+                  rotation={'allowedAxes': ['X', 'Z'], 'safetyMargin': 0.4})
     ct, ce = tr['cube_top'], tr['cube_exit']
     cube['apertures'].append({'id': 'Hole_LTT', 'wall': 'Ceiling', 'offset': R(ct[0] - CUBE_X), 'offsetZ': R(ct[2] - CUBE_Z),
                               'size': GRILLE})
     cube['apertures'].append({'id': 'Hole_LTE', 'wall': 'East', 'offset': R(ce[2] - CUBE_Z), 'elevation': R(ce[1] - CUBE_Y),
                               'size': GRILLE})
-    # Stub door: north wall at the 2F level, to the 2F gallery (a high door in pose 0; C designs the real set).
-    L.fixed_pair('LT', 'North', 0.0, 'G2', 'South', CUBE_X - (BLOCK_W + BLOCK_E) / 2, 'n', 'lt',
-                 extra_a={'elevation': 4.1})
     for k, short in ((1, 'LT1'), (2, 'LT2')):
         bay = L.room(short, (CUBE_X, Y(k), -5.25), (7.5, H, 2.0))
         bay['windows'].append(window('South', 0.0, 1.0, 5.0, 1.6))
@@ -368,22 +246,11 @@ def build():
     L.doorway('G1', 'East', 0.0, 'LOBBY', 'West', GAL_Z - lz, tag_a='e', tag_b='w')
     s = tr['sensor']
     lob['fixtures'].append({'id': 'Sensor_LOBBY', 'type': 'Sensor', 'face': 'Floor', 'center': V(s[0] - lx, 0.0, s[2] - lz),
-                            'powers': [S('LOBBY', 'x'), S('GATE', 'n')]})
+                            'powers': list(EXIT_SOCKETS)})
     gate = L.room('GATE', (lx, 0.0, -6.5), (8.0, H, 4.0))
     gate['windows'].append(window('South', 0.0, 0.9, 5.0, 2.0))
-    L.fixed_pair('LOBBY', 'South', 0.0, 'GATE', 'North', 0.0, 'x', 'n', extra_a={'powered': False},
-                 extra_b={'powered': False})
-
-    # ---------------- gallery outer windows (外廊 parapet + openings), cut around doors on the same wall
-    for k in range(1, 6):
-        g = L.rooms[f'G{k}']
-        h = HT(k)
-        glen = g['size']['x']
-        avoid = [(d.get('offset', 0) - 1.25, d.get('offset', 0) + 1.25) for d in g['doors'] if d['wall'] == 'North']
-        for bx in BAYS:
-            c0 = bx - (BLOCK_W + BLOCK_E) / 2
-            for c, w in split_window(glen, c0, 7.0, avoid):
-                g['windows'].append(window('North', c, 1.1, w, h - 1.4))
+    exit_pair = L.fixed_pair('LOBBY', 'South', 0.0, 'GATE', 'North', 0.0, 'x', 'n', connect=False,
+                             extra_a={'powered': False}, extra_b={'powered': False})
 
     # ---------------- bridge (连廊) and the north block's third floor (zone E)
     y3 = Y(3)
@@ -391,46 +258,47 @@ def build():
     br = L.room('BR3', (br_x, y3, 13.75), (3.0, H, 11.5))
     br['windows'].append(window('West', 0.0, 1.0, 10.0, 1.9))
     br['windows'].append(window('East', 0.0, 1.0, 10.0, 1.9))
-    ngx = (4.25 + 29.75) / 2
-    ng = L.room('N3G', (ngx, y3, 21.5), (25.0, H, 3.0))
+    L.room('N3G', (NG_X, y3, 21.5), (25.0, H, 3.0))
     n1 = L.room('N301', (17.0, y3, 27.5), (8.0, H, 8.0))
     n2 = L.room('N302', (25.5, y3, 27.5), (8.0, H, 8.0))
     for n in (n1, n2):
         n['windows'].append(window('North', 0.0, 0.9, 5.0, 2.0))
         n['windows'].append(window('South', HIGH_WIN[0], 2.2, HIGH_WIN[1], 0.9))
-    L.doorway('G3', 'North', br_x - (BLOCK_W + BLOCK_E) / 2, 'BR3', 'South', 0.0, tag_a='br', tag_b='s')
-    L.doorway('BR3', 'North', 0.0, 'N3G', 'South', br_x - ngx, tag_a='n', tag_b='br')
-    L.doorway('N301', 'South', CLASS_DOOR_X, 'N3G', 'North', 17.0 + CLASS_DOOR_X - ngx, tag_a='s', tag_b='n1')
-    L.doorway('N302', 'South', CLASS_DOOR_X, 'N3G', 'North', 25.5 + CLASS_DOOR_X - ngx, tag_a='s', tag_b='n2')
-    avoid = [(d.get('offset', 0) - 1.25, d.get('offset', 0) + 1.25) for d in ng['doors'] if d['wall'] == 'South']
-    for c0 in (8.5 - ngx, 17.0 - ngx, 25.5 - ngx):
-        for c, w in split_window(25.0, c0, 7.0, avoid):
-            ng['windows'].append(window('South', c, 1.1, w, 2.1))
+    L.doorway('G3', 'North', br_x - GAL_X, 'BR3', 'South', 0.0, tag_a='br', tag_b='s')
+    L.doorway('BR3', 'North', 0.0, 'N3G', 'South', br_x - NG_X, tag_a='n', tag_b='br')
+    L.doorway('N301', 'South', CLASS_DOOR_X, 'N3G', 'North', 17.0 + CLASS_DOOR_X - NG_X, tag_a='s', tag_b='n1')
+    L.doorway('N302', 'South', CLASS_DOOR_X, 'N3G', 'North', 25.5 + CLASS_DOOR_X - NG_X, tag_a='s', tag_b='n2')
 
-    # ---------------- G3 now has its bridge doorway: re-cut its windows
-    g3 = L.rooms['G3']
-    g3['windows'] = [w for w in g3['windows'] if w['wall'] != 'North']
-    avoid = [(d.get('offset', 0) - 1.25, d.get('offset', 0) + 1.25) for d in g3['doors'] if d['wall'] == 'North']
-    for bx in BAYS:
-        for c, w in split_window(33.5, bx - (BLOCK_W + BLOCK_E) / 2, 7.0, avoid):
-            g3['windows'].append(window('North', c, 1.1, w, H - 1.4))
+    # ---------------- zone modules (free content), each checked against the interface
+    apply_zones(L, zone_rooms, tr)
+    L.link(*exit_pair)                                # the exit pair (interface), after the zones' links
+
+    # ---------------- parapet openings (外廊 G1-G5 north, N3G south), cut around the doors on that wall
+    for k in range(1, 6):
+        g = L.rooms[f'G{k}']
+        for c0 in (bx - GAL_X for bx in BAYS):
+            for c, w in split_window(g['size']['x'], c0, 7.0, door_spans(g, 'North')):
+                g['windows'].append(window('North', c, 1.1, w, HT(k) - 1.4))
+    ng = L.rooms['N3G']
+    for c0 in (8.5 - NG_X, 17.0 - NG_X, 25.5 - NG_X):
+        for c, w in split_window(25.0, c0, 7.0, door_spans(ng, 'South')):
+            ng['windows'].append(window('South', c, 1.1, w, 2.1))
 
     # ---------------- zones, checkpoints, lamps, goal, spawn
     def cp(cid, room, cx, cz, sx=3.0, sz=2.5, yaw=0):
         return {'id': cid, 'roomId': RID(room), 'center': V(cx, 0, cz), 'size': V(sx, 2.5, sz), 'spawn': V(cx, 0, cz),
                 'yaw': yaw}
-    gx = (BLOCK_W + BLOCK_E) / 2
     land = (cut_x, cut_z)                                   # where a player dropping through the 503 cut lands in 403
     checkpoints = {
         'A': [cp('cp_a', '501', 0.0, -2.0)],
         'B': [cp('cp_b', '403', land[0], land[1], 2.4, 2.2)],
-        'E': [cp('cp_e', 'G3', -1.75 - gx, 0.0)],
-        'C': [cp('cp_c', 'G2', 26.75 - gx, 0.0, yaw=180)],
+        'E': [cp('cp_e', 'G3', -1.75 - GAL_X, 0.0)],
+        'C': [cp('cp_c', 'G2', 26.75 - GAL_X, 0.0, yaw=180)],
         'L': [cp('cp_l', 'LOBBY', -4.0, 5.5, yaw=90)],
         'D': [cp('cp_d', 'Q4', 0.5, 0.0, 2.5, 2.0, yaw=90)],
     }
-    zones = [{'id': z, 'rooms': [RID(r) for r in rooms], 'maxActiveFolds': 1, 'checkpoints': checkpoints[z]}
-             for z, rooms in ZONES]
+    zones = [{'id': z, 'rooms': [RID(r) for r in zone_rooms[z]], 'maxActiveFolds': 1, 'checkpoints': checkpoints[z]}
+             for z, _ in ZONES]
     lamps = [{'roomId': RID(f'Q{k}'), 'face': 'West', 'center': V(-2.0, 2.6, 0.0)} for k in range(1, 6)]
     lamps.append({'roomId': RID('LOBBY'), 'face': 'South', 'center': V(0.0, 3.2, -ld / 2)})
 
@@ -439,12 +307,12 @@ def build():
         'sun': {'direction': V(*SUN), 'occlusion': True},
         'playerSpawn': {'position': V(0.0, Y(5), -2.0), 'yawDegrees': 0},
         'abilities': {'scan': True, 'rotate': True, 'connect': True, 'fold': True, 'cut': True},
-        'hints': [{'on': 'LevelStart', 'show': 'Scan'}],
+        'hints': [{'on': 'LevelStart', 'show': 'Scan'}] + L.hints,
         'objectTraversal': False,
         'culling': True,
         'maxActiveFolds': 1,
-        'objects': [],
-        'signs': [],
+        'objects': L.objects,
+        'signs': L.signs,
         'rooms': L.dump(),
         'connections': L.connections,
         'cuts': L.cuts,
@@ -455,8 +323,49 @@ def build():
     return level, tr
 
 
-# Rooms whose corridor door is locked in the skeleton (a sealed Fixed pair). Zone designers own this list.
-LOCKED = {'503', '304'}
+NG_X = (4.25 + 29.75) / 2   # north gallery centre x
+
+
+def door_spans(room, wall):
+    """Along-wall spans (frames included) of a room's doors on one wall."""
+    return [(d.get('offset', 0) - 1.25, d.get('offset', 0) + 1.25) for d in room['doors'] if d['wall'] == wall]
+
+
+def interface_sockets(L, zone_rooms):
+    """Doors no zone module may change: the trunk, the exit pair, and both ends of every cross-zone link / cut."""
+    zone_of = {r: z for z, rooms in zone_rooms.items() for r in rooms}
+    out = set(TRUNK_SOCKETS) | set(EXIT_SOCKETS)
+    for c in L.connections + L.cuts:
+        if zone_of[L.room_of_socket(c['a'])] != zone_of[L.room_of_socket(c['b'])]:
+            out.update((c['a'], c['b']))
+    return sorted(out)
+
+
+def apply_zones(L, zone_rooms, tr):
+    """Run every zone module in zone order; raise SystemExit with all violations if one touched anything not its own."""
+    modules = load_all()
+    protected = interface_sockets(L, zone_rooms)
+    errs = []
+    for z, _ in ZONES:
+        mod = modules[z]
+        if getattr(mod, 'ZONE', None) != z:
+            errs.append(f'{mod.__name__}: ZONE must be {z!r}')
+            continue
+        before = snapshot(L)
+        mod.apply(ZoneContext(L, z, zone_rooms, tr))
+        errs += check_zone(before, L, z, zone_rooms, protected, INTERFACE_FIXTURES)
+    # Master §3 row D guarantee: Q3, Q4, Q5 keep a linked Fixed door to the shaft.
+    kinds = {d['socketId']: (s, d['kind']) for s, r in L.rooms.items() for d in r['doors']}
+    for k in (3, 4, 5):
+        ok = any({kinds[c['a']][0], kinds[c['b']][0]} == {'SHAFT', f'Q{k}'}
+                 and kinds[c['a']][1] == kinds[c['b']][1] == 'Fixed' for c in L.connections)
+        if not ok:
+            errs.append(f'zone D: Q{k} has no linked Fixed door to the shaft (master §3 row D guarantee)')
+    if errs:
+        print('ZONE MODULE CHECK FAILED:')
+        for e in errs:
+            print('  -', e)
+        sys.exit(1)
 
 
 def main():
