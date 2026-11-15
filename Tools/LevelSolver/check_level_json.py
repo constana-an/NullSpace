@@ -20,6 +20,8 @@ power graph (plate / sensor in X powering a socket in Y) is acyclic; room outer 
 (geometry is checked exactly as for Fixed; no projection needed).
 Chapter 4 S6: X1 `"open": true` only on cuts pairs (an open doorway may not cross zones); X2 `sun.occlusion` is a bool
 and does not support exterior rooms.
+Portal-door clearance (zoned `Level_*` levels, portal_clearance.py): a departable teleport door must leave room for
+the capsule to reach its trigger plane (another room's shell or a sealable membrane right behind it is an error).
 Not checked (needs Unity): JsonUtility parsing quirks, LevelStyles/Chapters registration, generator output,
 lighting / performance, art presentation contract.
 Usage: python3 check_level_json.py <level.json> [...]"""
@@ -362,6 +364,49 @@ def check_zones(level, rooms, socks):
         raise Err(f"Level '{lid}': Power between zones forms a cycle: {cycle}.")
 
 
+# Portal-door clearance (portal_clearance.py; chapter 4 stage 3 audit, 2026-11-15). Applies to shipped zoned levels
+# (`Level_*` with `zones`): a teleport door that is departable but whose opening backs onto another room's shell (or onto
+# a membrane that is sealed whenever the door is linked elsewhere) can never be left. Rotatable rooms are reported per
+# pose by portal_clearance.table() and are not errors here (a cube door that faces a wall in some poses is a design
+# choice, see Zone_C_v0.2.md §4). Sandbox_Scale_01 (a zoned measurement sandbox, no puzzle) is out of scope: its 18 red
+# classroom doors back onto the corridor wall, and no test walks them.
+#
+# PORTAL_CLEARANCE_PENDING: known violations awaiting a design decision (Documentation/Issues.md #43); reported as
+# warnings so the generator's self-check stays usable. Remove an entry once its fix lands; a new violation is an error.
+# PORTAL_CLEARANCE_ACCEPTED: doors deliberately never left by the player (reason required).
+PORTAL_CLEARANCE_PENDING = {
+    ('Level_C4_School', 'Socket_502_fL'): 'A low fold: backs onto 501 east wall (#43)',
+    ('Level_C4_School', 'Socket_503_fL'): 'A low fold: backs onto 504 west wall (#43)',
+    ('Level_C4_School', 'Socket_BR3_rN'): 'E skybridge red pair back to back: sealed partner blocks (#43)',
+    ('Level_C4_School', 'Socket_N3G_rS'): 'E skybridge red pair back to back: sealed partner blocks (#43)',
+    ('Level_C4_School', 'Socket_403_rF'): 'B floor hatch on 303 ceiling; light-only once B reset lands outside 403 (#43)',
+}
+PORTAL_CLEARANCE_ACCEPTED = {}
+
+
+def check_portal_clearance(level, warnings):
+    """Raises Err for a blocked departure of a non-rotatable room's teleport door in a zoned `Level_*` level."""
+    lid = level.get('levelId', '?')
+    if not level.get('zones') or not lid.startswith('Level_'):
+        return
+    import os
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import portal_clearance as PC   # numpy; only zoned levels need it
+    rot = {r['roomId'] for r in level.get('rooms') or [] if (r.get('rotation') or {}).get('allowedAxes')}
+    for r in PC.violations(level):
+        if r['room'] in rot:
+            continue
+        key = (lid, r['socket'])
+        if key in PORTAL_CLEARANCE_ACCEPTED:
+            continue
+        if key in PORTAL_CLEARANCE_PENDING:
+            warnings.append(f"portal clearance (pending: {PORTAL_CLEARANCE_PENDING[key]}): {PC.describe(lid, r)}")
+            continue
+        raise Err(PC.describe(lid, r))
+
+
 def check(level):
     warnings = []
     if not level.get('levelId'):
@@ -413,6 +458,7 @@ def check(level):
             if g(r, 'type', 'Room').lower() == 'exterior':
                 raise Err(f"Level '{level.get('levelId')}': sun.occlusion does not support exterior room '{r['roomId']}'.")
     check_zones(level, rooms, socks)
+    check_portal_clearance(level, warnings)
     goal = level.get('goal') or {}
     if goal.get('roomId'):
         groom = next((r for r in rooms if r['roomId'] == goal['roomId']), None)
