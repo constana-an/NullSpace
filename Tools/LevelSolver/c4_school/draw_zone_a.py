@@ -84,6 +84,9 @@ def main():
                 arrowprops=dict(arrowstyle='-', color='#555', lw=0.7))
     ax.annotate('外廊一侧的窗（窗台 1.0）\n从 G5 看得见 503 的低折痕板', (19.0, 4.15), (23.5, 8.6), fontsize=8,
                 arrowprops=dict(arrowstyle='-', color=WIN, lw=0.7))
+    ax.annotate('v0.3：低折痕对在南外墙（替换东侧南窗）\n背后是室外，人能走出去（#43）', (19.0, -4.3), (27.5, -6.3),
+                fontsize=8, color=FOLD, ha='center', arrowprops=dict(arrowstyle='-', color=FOLD, lw=0.8))
+    ax.annotate('', (10.5, -4.3), (24.0, -6.0), arrowprops=dict(arrowstyle='-', color=FOLD, lw=0.6, ls=':'))
     ax.annotate('从 Q5 进来：1.5 m 高台，只下不上', (-4.35, 6.0), (-4.2, 8.9), fontsize=8,
                 arrowprops=dict(arrowstyle='->', color=EDGE, lw=0.8))
     # beam (plan projection)
@@ -91,7 +94,7 @@ def main():
     ax.plot([sky[0], hit[0]], [sky[2], hit[2]], color=SUN, lw=2.2)
     ax.plot([out[0], cut[0]], [out[2], cut[2]], color=SUN, lw=2.2)
     ax.plot(cut[0], cut[2], 'o', color=SUN, ms=6, mec=EDGE)
-    ax.text(sky[0] - 0.3, sky[2] - 0.7, '天窗 Sky_502', fontsize=7.5, ha='right')
+    ax.text(sky[0] - 0.3, sky[2] + 0.5, '天窗 Sky_502', fontsize=7.5, ha='right')
     ax.plot(0, -2, marker='^', color='#2E8B57', ms=10)
     ax.set_xlim(-5.5, 35)
     ax.set_ylim(-7.2, 9.6)

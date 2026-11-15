@@ -7,7 +7,9 @@ wall, offset -2.25, sill 1.5); 503 floor cut Socket_503_cF (cross-zone pair with
 
 Zone content (this module):
   * 503's corridor door stays locked (sealed Fixed pair, stub A3 kept as the real design).
-  * Low fold pair: Socket_502_fL (502 West wall, sill 0) and Socket_503_fL (503 East wall, sill 0).
+  * Low fold pair: Socket_502_fL / Socket_503_fL on the 502 / 503 South (exterior) walls, offset +2.0, sill 0, each in
+    place of the room's east south window (v0.3, Issue #43: v0.2's 502 West / 503 East panels backed onto 501 / 504
+    and could never be left; an exterior wall has nothing behind it, clearance 0.64 m).
   * Partition cut: Socket_502_cE (502 East wall) / Socket_503_cW (503 West wall), offset 1.5 (z 0.4..2.6), sill 0.
     Cuttable from either side (a cut that can be walked through from 502 can always be aimed from 502).
   * The 503 display board (展板, two Blocks): stands 0.85-1.05 m in front of 503's west wall, from 1.0 m above the
@@ -40,14 +42,20 @@ BOARD_FRONT = {'id': 'Board_503_Front', 'type': 'Block', 'center': {'x': -3.05, 
                'size': {'x': 0.2, 'y': 3.0, 'z': 3.75}}
 BOARD_RETURN = {'id': 'Board_503_Return', 'type': 'Block', 'center': {'x': -3.55, 'y': 2.5, 'z': -0.4},
                 'size': {'x': 0.9, 'y': 3.0, 'z': 0.3}}
+LOW_OFFSET = 2.0           # low fold panels: 502 / 503 South wall, x local +2.0 (the east south window's place)
 PARTITION_Z = 1.5          # partition cut centre along the 502 / 503 wall (z); keeps clear of the high fold z -3.35..-1.15
 
 
 def apply(z):
     from .common import door, window
     z.lock('503')                                     # 503's corridor door: locked (sealed Fixed pair)
-    z.add_door('502', door(S('502', 'fL'), 'West', 0.0, 'Fold'))
-    z.add_door('503', door(S('503', 'fL'), 'East', 0.0, 'Fold'))
+    # Low fold pair on the two classrooms' south (exterior) walls, in place of the east one of each room's two south
+    # windows: nothing stands behind an exterior wall, so the capsule can reach the trigger plane (Issue #43; v0.2 had
+    # them on the 501 / 504 party walls, which could never be left).
+    for rid in ('502', '503'):
+        r = z.room(rid)
+        r['windows'] = [w for w in r['windows'] if not (w['wall'] == 'South' and w['offset'] == LOW_OFFSET)]
+        z.add_door(rid, door(S(rid, 'fL'), 'South', LOW_OFFSET, 'Fold'))
     a = z.add_door('502', door(S('502', 'cE'), 'East', PARTITION_Z, 'Cut'))
     b = z.add_door('503', door(S('503', 'cW'), 'West', PARTITION_Z, 'Cut'))
     z.cut(a, b)
