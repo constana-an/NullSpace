@@ -10,8 +10,8 @@ Design "让箱子接班" (one circuit, two sources):
   * Circuit doors (powered: false, both ends listed by both sources): Socket_401_e <-> Socket_402_w (prep-room door) and
     Socket_403_n <-> Socket_G4_s3 (403's corridor door). Sources: Sensor_402 (floor of 402, lit when 403_rF is linked to
     402's red ceiling hatch Socket_402_rC) OR Plate_401 (floor tray at the back of a cabinet alcove in 401).
-  * Box_B401 (1.2 m: too tall to climb, too wide to squeeze past) starts in the mouth of the alcove (1.5 m wide, cabinets
-    2.2 m tall); it can only be pushed deeper, onto the plate. No box position is a dead end.
+  * Box_B401 (1.4 m: too tall to climb onto (jump apex 1.1 m), too wide to squeeze past) starts in the mouth of the alcove
+    (1.7 m wide, cabinets 2.2 m tall); it can only be pushed deeper, onto the plate. No box position is a dead end.
   * A partition window 403 West / 402 East lets the player see 402's red hatch from the landing spot. When there is no
     light at all (zone A changed after the drop), 403 -> 402 via the hatch (drop) -> G4 is a light-independent way out.
 
@@ -25,7 +25,7 @@ ZONE = 'B'
 STUBBED = False
 
 BOX = 'Box_B401'
-BOX_SIZE = 1.2
+BOX_SIZE = 1.4
 SENSOR = 'Sensor_402'
 PLATE = 'Plate_401'
 CIRCUIT = [S('401', 'e'), S('402', 'w'), S('403', 'n'), S('G4', 's3')]
@@ -34,12 +34,12 @@ CIRCUIT = [S('401', 'e'), S('402', 'w'), S('403', 'n'), S('G4', 's3')]
 # share 'up' North (identity map), so the beam leaves 402_rC at (x, z - 0.6) and drops 3.625 m: +1.8125 in x and z.
 HATCH402 = (1.5, -1.0)
 SENSOR402 = (HATCH402[0] + 1.8125, HATCH402[1] - 0.6 + 1.8125)
-# 401 alcove (401-local): interior z in [ALC_Z - 0.75, ALC_Z + 0.75], x from the west wall (-4) to ALC_X1.
-ALC_Z, ALC_X1, CAB_D, CAB_H = -1.5, -0.8, 0.6, 2.2
+# 401 alcove (401-local): interior z in [ALC_Z - ALC_HW, ALC_Z + ALC_HW], x from the west wall (-4) to ALC_X1.
+ALC_Z, ALC_HW, ALC_X1, CAB_D, CAB_H = -1.5, 0.85, -0.6, 0.6, 2.2
 BOX_START = (-1.5, ALC_Z)           # bottom centre, 401-local: fully inside the alcove mouth
 BOX_MID = (-2.5, ALC_Z)
-BOX_PLATE = (-3.4, ALC_Z)           # against the west wall, on the plate
-TRAY_INNER, TRAY_RIM = 1.3, 0.05
+BOX_PLATE = (-3.3, ALC_Z)           # against the west wall, on the plate
+TRAY_INNER, TRAY_RIM = 1.5, 0.05
 
 SOLVED = {'links': [(S('403', 'rF'), S('404', 'rC'))],
           'boxes': {BOX: (RID('401'), (BOX_PLATE[0], 0.0, BOX_PLATE[1]))}}
@@ -52,7 +52,7 @@ SIDECAR = {
         'plate': {'room': RID('401'), 'center': [BOX_PLATE[0], BOX_SIZE / 2, BOX_PLATE[1]], 'plates': [PLATE]},
     }}},
     'notes_B': 'Box_B401 moves only along -x inside the 401 alcove (pushes mouth->mid->plate, never back: the player '
-               'cannot get behind a 1.2 m box in a 1.5 m alcove between 2.2 m cabinets). The legacy model lets a box jump '
+               'cannot get behind (or onto) a 1.4 m box in a 1.7 m alcove between 2.2 m cabinets). The legacy model lets a box jump '
                'between any two spots of its room; the extra reverse moves only add states, never remove dead ones.',
 }
 
@@ -80,7 +80,7 @@ def apply(z):
     # ---- 401: cabinet alcove against the west wall, plate at its back, the box in its mouth
     length = ALC_X1 + 4.0
     for side in (-1, 1):
-        zc = ALC_Z + side * (0.75 + CAB_D / 2)
+        zc = ALC_Z + side * (ALC_HW + CAB_D / 2)
         z.fixture('401', {'id': f'Cabinet_401_{"N" if side > 0 else "S"}', 'type': 'Block', 'look': 'shelf',
                           'center': V(-4.0 + length / 2, CAB_H / 2, zc), 'size': V(length, CAB_H, CAB_D)})
     z.fixture('401', {'id': 'Tray_401', 'type': 'Tray', 'face': 'Floor',
