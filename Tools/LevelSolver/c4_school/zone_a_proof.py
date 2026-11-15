@@ -45,6 +45,17 @@ RETURN_ROOM = 'Room_G5'
 ZONE_CUTS = ('Socket_502_cE', 'Socket_503_cF')     # zone A's real (closed at start) cut pairs, one socket each
 
 
+def src(path):
+    """A level source for LevelModel / solve.Level: a JSON dict (e.g. gen_c4_school.build()[0]) or a path."""
+    return path if isinstance(path, dict) else str(path)
+
+
+def generated_level():
+    """The level dict straight from the generator (zone modules included), without writing the JSON."""
+    import gen_c4_school
+    return gen_c4_school.build()[0]
+
+
 # ------------------------------------------------------------------ aim table
 def eye_points(model, room, step):
     """Eye positions (world) the player can reach in `room`: standing cells whose capsule overlaps no solid box of the
@@ -160,7 +171,7 @@ def aim(model, sid, verb, step=0.1, eyes_cache=None, open_cuts=()):
 
 def aim_table(path=LEVEL, step=0.1):
     """{socket: (verb, room, aimable, best distance, witness eye, eye count)} for every fold / cut socket of zone A."""
-    model = LevelModel(str(path))
+    model = LevelModel(src(path))
     cache = {}
     rows = {}
     opened = {s for c in model.d.get('cuts', []) if c.get('open') for s in (c['a'], c['b'])}
@@ -175,7 +186,7 @@ def aim_table(path=LEVEL, step=0.1):
 
 def hood_worst_case(path=LEVEL, step=0.1):
     """503_fH from 503 with the partition cut open: the hole adds standing positions and removes the panels."""
-    model = LevelModel(str(path))
+    model = LevelModel(src(path))
     return aim(model, 'Socket_503_fH', 'fold', step, None, open_cuts=('Socket_502_cE', 'Socket_503_cW'))
 
 
@@ -189,7 +200,7 @@ def aim_rules(table):
 def make_level(blocked=frozenset(), return_route=False, zone_reset=False, path=LEVEL):
     """A zone-A solve.Level whose moves follow the aim rules. Options live in `level.zone_a` and may be changed between
     runs (`configure`); the expensive gaze / light caches are kept."""
-    level = solve.Level(str(path), zone_scope=dict(SCOPE), zone_reset=zone_reset)
+    level = solve.Level(src(path), zone_scope=dict(SCOPE), zone_reset=zone_reset)
     base = level.legacy_moves
     scope = level.scope_rooms
     level.zone_a = dict(blocked=frozenset(blocked), return_route=return_route)
@@ -260,7 +271,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--aim-step', type=float, default=0.1)
     ap.add_argument('--level', default=str(LEVEL))
+    ap.add_argument('--generated', action='store_true', help='use gen_c4_school.build() instead of the JSON file')
     args = ap.parse_args(argv)
+    if args.generated:
+        args.level = generated_level()
     table = aim_table(args.level, args.aim_step)
     print(f'== aim table (eye grid {args.aim_step} m; reachable standing + jump eyes; SocketAim rules)')
     for sid, (verb, rid, ok, dist, wit, n) in table.items():
