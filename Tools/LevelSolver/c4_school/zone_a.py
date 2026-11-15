@@ -1,25 +1,66 @@
-"""Zone A · 五楼 / 5th Floor (rooms 501-504, G5, T5). Design: Level_C4_School_v0.2_Master.md §2.1, §3 row A.
+"""Zone A · 五楼 / 5th Floor (rooms 501-504, G5, T5). Design: Documentation/GDD/c4/zones/Zone_A_v0.2.md
+(master §2.1, §3 row A; deviation from the master's "cabinets in 502" explained there, §1).
 
 Interface (main generator, do not re-create): Sky_502; high fold panels Socket_502_fH / Socket_503_fH (East / West
 wall, offset -2.25, sill 1.5); 503 floor cut Socket_503_cF (cross-zone pair with 403's ceiling, zone A); G5 west door
-(sill 1.5, from Q5). Free: low fold pair, the 502/503 partition cut (must not cover z in [-3.5, -1.0]), cabinets, the 503
-door, 504 / T5; zone maxActiveFolds stays 1.
+(sill 1.5, from Q5). Zone cap maxActiveFolds = 1 (generator).
 
-Exit condition (solve.py): --zone A --zone-exit Socket_503_cF --zone-goal-light Socket_503_cF
+Zone content (this module):
+  * 503's corridor door stays locked (sealed Fixed pair, stub A3 kept as the real design).
+  * Low fold pair: Socket_502_fL (502 West wall, sill 0) and Socket_503_fL (503 East wall, sill 0).
+  * Partition cut: Socket_502_cE (502 East wall) / Socket_503_cW (503 West wall), offset 1.5 (z 0.4..2.6), sill 0.
+    Cuttable from either side (a cut that can be walked through from 502 can always be aimed from 502).
+  * The 503 display board (展板, two Blocks): stands 0.85-1.05 m in front of 503's west wall, from 1.0 m above the
+    floor to the ceiling, plus a return board at its north end. The beam from the high fold passes under it to the
+    floor cut; the player cannot see / aim at Socket_503_fH from anywhere in 503, and nobody can arrive through
+    503_fH (its exit box overlaps the board). So the light fold can only be made from 502 (aim proof:
+    zone_a_proof.py), and after it the player needs a permanent way into 503: the partition cut.
+  * 503's corridor-side window is lowered (sill 1.0) so the low panel and the floor cut can be seen (and the low panel
+    discovered) from G5 before entering 503.
+  * 504 storeroom: a stack of crates (scenery). T5: washroom (scenery). 501: start classroom (empty).
+  * Hints: FoldPanelSpotted -> Fold, CutLineSpotted -> Cut (zone A is where both verbs are first met).
+
+Exit condition (solve.py): --zone A --zone-exit Socket_503_cF --zone-goal-light Socket_503_cF, with the aim rules
+of zone_a_proof.AIM_RULES (plain solve.py does not model aiming; see zone_a_proof.py).
 Initial-state rule (tracer): the beam stops in Room_502.
 """
 from .common import S
 
 ZONE = 'A'
-STUBBED = True          # A1: the trunk fold is pre-folded in the authored initial state
+STUBBED = False
 
 SOLVED = {
-    'links': [(S('502', 'fH'), S('503', 'fH'))],      # the trunk fold
-    'cuts': [(S('503', 'cF'), 'Socket_403_cC')],      # the 503 floor cut (cross-zone; never pre-cut)
+    'links': [(S('502', 'fH'), S('503', 'fH'))],      # the trunk fold (the low fold is replaced by it)
+    'cuts': [(S('502', 'cE'), S('503', 'cW')),        # the partition cut (the player's permanent way into 503)
+             (S('503', 'cF'), 'Socket_403_cC')],      # the 503 floor cut (cross-zone)
 }
-PREVIEW = {'unlinks': [S('502', 'fH')]}               # intended start: trunk fold not folded
+
+# 503 display board (room-local of 503: origin = floor-top centre, x east, z north; west wall inner face x = -4).
+BOARD_FRONT = {'id': 'Board_503_Front', 'type': 'Block', 'center': {'x': -3.05, 'y': 2.5, 'z': -2.125},
+               'size': {'x': 0.2, 'y': 3.0, 'z': 3.75}}
+BOARD_RETURN = {'id': 'Board_503_Return', 'type': 'Block', 'center': {'x': -3.55, 'y': 2.5, 'z': -0.4},
+                'size': {'x': 0.9, 'y': 3.0, 'z': 0.3}}
+PARTITION_Z = 1.5          # partition cut centre along the 502 / 503 wall (z); keeps clear of the high fold z -3.35..-1.15
 
 
 def apply(z):
-    z.lock('503')                                     # stub A3: the 503 corridor door is a sealed Fixed pair
-    z.link(S('502', 'fH'), S('503', 'fH'))            # stub A1: the trunk fold, pre-folded (A's cap = 1)
+    from .common import door, window
+    z.lock('503')                                     # 503's corridor door: locked (sealed Fixed pair)
+    z.add_door('502', door(S('502', 'fL'), 'West', 0.0, 'Fold'))
+    z.add_door('503', door(S('503', 'fL'), 'East', 0.0, 'Fold'))
+    a = z.add_door('502', door(S('502', 'cE'), 'East', PARTITION_Z, 'Cut'))
+    b = z.add_door('503', door(S('503', 'cW'), 'West', PARTITION_Z, 'Cut'))
+    z.cut(a, b)
+    z.fixture('503', dict(BOARD_FRONT))
+    z.fixture('503', dict(BOARD_RETURN))
+    # 503 corridor-side window: the generic high window (sill 2.7) becomes a normal one (sill 1.0), same span.
+    r503 = z.room('503')
+    r503['windows'] = [w for w in r503['windows'] if w['wall'] != 'North']
+    z.window('503', 'North', 2.0, 1.0, 2.4, 1.6)
+    # ... and the matching pane in G5's south wall (the two walls touch; gaze needs glass in both).
+    g5 = z.room('G5')
+    z.window('G5', 'South', 17.0 + 2.0 - g5['position']['x'], 1.0, 2.4, 1.6)
+    z.fixture('504', {'id': 'Crates_504', 'type': 'Block', 'look': 'crates',
+                      'center': {'x': 2.6, 'y': 0.6, 'z': -2.6}, 'size': {'x': 2.0, 'y': 1.2, 'z': 2.0}})
+    z.hint('FoldPanelSpotted', 'Fold')
+    z.hint('CutLineSpotted', 'Cut')
