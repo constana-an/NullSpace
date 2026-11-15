@@ -1,17 +1,18 @@
 diff --git a/Tools/LevelSolver/gen_c4_school.py b/Tools/LevelSolver/gen_c4_school.py
-index 2084b4a..a72e973 100644
+index 2084b4a..90c23ab 100644
 --- a/Tools/LevelSolver/gen_c4_school.py
 +++ b/Tools/LevelSolver/gen_c4_school.py
-@@ -271,7 +271,12 @@ def build():
+@@ -271,7 +271,13 @@ def build():
  
      # ---------------- zone modules (free content), each checked against the interface
      apply_zones(L, zone_rooms, tr)
 -    L.link(*exit_pair)                                # the exit pair (interface), after the zones' links
 +    # interface: the lecture theatre's front door (zone C cube <-> zone L 1F gallery), spec exported by zone_c
 +    from c4_school import zone_c as _zc
-+    g = dict(_zc.G1_DOOR)
-+    L.add_door(g.pop('room'), door(g.pop('socketId'), g.pop('wall'), g.pop('offset'), g.pop('kind'), **g))
-+    L.link(*_zc.CROSS_LINK)
++    if any(d['socketId'] == _zc.CROSS_LINK[0] for d in L.rooms['LT']['doors']):   # tests may swap zone C's content
++        g = dict(_zc.G1_DOOR)
++        L.add_door(g.pop('room'), door(g.pop('socketId'), g.pop('wall'), g.pop('offset'), g.pop('kind'), **g))
++        L.link(*_zc.CROSS_LINK)
 +    L.link(*exit_pair)                               # the exit pair (interface), after the zones' links
  
      # ---------------- parapet openings (外廊 G1-G5 north, N3G south), cut around the doors on that wall
