@@ -42,7 +42,7 @@ def format_move(move):
 
 
 class Level:
-    def __init__(self, path_or_dict, sidecar=None):
+    def __init__(self, path_or_dict, sidecar=None, zone_scope=None, zone_reset=False):
         self.physical = LevelModel(str(path_or_dict) if isinstance(path_or_dict, Path) else path_or_dict)
         self.raw = self.physical.d
         self.rooms = self.physical.by_id
@@ -101,9 +101,17 @@ class Level:
             else:
                 self.initial_links.add(pair(a, b))
         self.max_folds = self.raw.get('maxActiveFolds', 1)
-        if not 1 <= self.max_folds <= 4 or len(self.initial_folds) > self.max_folds:
-            raise ValueError('Invalid maxActiveFolds / initial fold count')
         self.cut_pairs = tuple(pair(c['a'], c['b']) for c in self.raw.get('cuts', []))
+        self._init_zones(zone_scope, zone_reset)
+        if not 1 <= self.max_folds <= 4 or (not self.has_zones and len(self.initial_folds) > self.max_folds):
+            raise ValueError('Invalid maxActiveFolds / initial fold count')
+        if self.has_zones:
+            counts = {}
+            for a, _ in self.initial_folds:
+                zone = self.socket_zone[a]
+                counts[zone] = counts.get(zone, 0) + 1
+                if counts[zone] > self.zone_cap[zone]:
+                    raise ValueError(f'Initial folds in zone {zone} exceed its maxActiveFolds {self.zone_cap[zone]}')
         cuts_used = set()
         for a, b in self.cut_pairs:
             if a == b or a not in self.doors or b not in self.doors or any(self.kind[s] != 'cut' or s in cuts_used for s in (a, b)):
@@ -152,11 +160,13 @@ class Level:
                 if data.get('room') not in self.rooms or v3(data['center']).shape != (3,) or not np.isfinite(v3(data['center'])).all():
                     raise ValueError(f'{bid}:{spot}: invalid room / center')
         self.sources = {}
+        self.source_room = {}
         for room in self.rooms.values():
             for f in room.raw.get('fixtures', []):
                 source = f if f.get('type', '').lower() == 'sensor' else f.get('plate')
                 if source:
                     self.sources[source['id']] = tuple(source.get('powers') or [])
+                    self.source_room[source['id']] = room.rid
         for pid, data in sidecar.get('plates', {}).items():
             if 'powers' in data:
                 self.sources[pid] = tuple(data['powers'])
@@ -181,12 +191,190 @@ class Level:
         self.frame_cache = {}
         self.collision_cache = {}
         self.power_cache = {}
+        self._apply_scope()
         self.ch2 = None
         if sidecar.get('model') == 'ch2':
             if set(self.box_ids) - sidecar.get('boxSpots', {}).keys():
                 raise ValueError('ch2 requires explicit boxSpots for every box')
             from ch2_model import Ch2Model
             self.ch2 = Ch2Model(self)
+            if self.zone_scope or self.zone_reset:
+                raise ValueError('--zone / --zone-reset are not supported with model: ch2 sidecars')
+
+    # ---- Chapter 4 zones (Ch4_BigLevel_Systems_Design.md section 0; RoomGraph.cs is the reference) ----
+
+    def _init_zones(self, zone_scope, zone_reset):
+        zones = self.raw.get('zones') or []
+        self.has_zones = bool(zones)
+        self.zone_scope = zone_scope
+        self.zone_reset = bool(zone_reset)
+        self.zone_of_room, self.zone_cap, self.zone_rooms, self.socket_zone = {}, {}, {}, {}
+        self.zone_index, self.zone_checkpoints = {}, {}
+        if not self.has_zones:
+            if zone_scope or zone_reset:
+                raise ValueError('--zone / --zone-reset need a level with zones')
+            return
+        for z in zones:
+            zid = z.get('id')
+            if not zid or zid in self.zone_index:
+                raise ValueError(f'Zone id missing or duplicate: {zid!r}')
+            cap = z.get('maxActiveFolds', 1)
+            if not 1 <= cap <= 4:
+                raise ValueError(f'Zone {zid}: maxActiveFolds {cap} must be in [1, 4]')
+            self.zone_index[zid] = len(self.zone_index)
+            self.zone_cap[zid] = cap
+            self.zone_rooms[zid] = tuple(z.get('rooms') or [])
+            self.zone_checkpoints[zid] = list(z.get('checkpoints') or [])
+            for rid in self.zone_rooms[zid]:
+                if rid not in self.rooms:
+                    raise ValueError(f'Zone {zid} names unknown room {rid}')
+                if rid in self.zone_of_room:
+                    raise ValueError(f'Room {rid} is in zone {self.zone_of_room[rid]} and zone {zid}')
+                self.zone_of_room[rid] = zid
+        for rid in self.rooms:
+            if rid not in self.zone_of_room:
+                raise ValueError(f'Room {rid} is in no zone')
+        for sid, d in self.doors.items():
+            self.socket_zone[sid] = self.zone_of_room[d.room.rid]
+        # A cut pair belongs to its explicit zone, else the zone of the room of the pair's (authored) a.
+        for c in self.raw.get('cuts', []):
+            zone = c.get('zone') or self.socket_zone.get(c['a'])
+            if zone not in self.zone_index:
+                raise ValueError(f"Cut pair {c['a']}, {c['b']}: unknown zone {zone!r}")
+            self.socket_zone[c['a']] = self.socket_zone[c['b']] = zone
+        if zone_reset:
+            for zid, cps in self.zone_checkpoints.items():
+                if not cps or cps[0].get('roomId') not in self.zone_rooms[zid]:
+                    raise ValueError(f'Zone {zid}: --zone-reset needs a first checkpoint inside the zone')
+
+    def zone_sockets(self, zone):
+        return sorted(sid for sid, z in self.socket_zone.items() if z == zone)
+
+    def fold_zone_key(self, edge):
+        return self.zone_index[self.socket_zone[edge[0]]]
+
+    def apply_fold(self, folds, a, b):
+        """Fold creation order after folding a-b: replaced edges go first, then the oldest-first eviction."""
+        if not self.has_zones:
+            folds = tuple(e for e in folds if a not in e and b not in e)
+            return (folds + (pair(a, b),))[-self.max_folds:]
+        zone = self.socket_zone[a]
+        folds = [e for e in folds if a not in e and b not in e]
+        own = [e for e in folds if self.socket_zone[e[0]] == zone]
+        excess = len(own) + 1 - self.zone_cap[zone]
+        if excess > 0:
+            evicted = set(own[:excess])
+            folds = [e for e in folds if e not in evicted]
+        folds.append(pair(a, b))
+        return self.canonical_folds(folds)
+
+    def canonical_folds(self, folds):
+        # Creation order only matters inside a zone, so keep zones grouped (stable): fewer duplicate states.
+        return tuple(sorted(folds, key=self.fold_zone_key)) if self.has_zones else tuple(folds)
+
+    def _apply_scope(self):
+        self.goal_rooms = {self.goal}
+        self.scope_rooms = None
+        self.exit_sockets = frozenset()
+        self.forced_on = self.forced_off = frozenset()
+        self.frozen_boxes = frozenset()
+        scope = self.zone_scope
+        if not scope:
+            return
+        zone = scope['zone']
+        if zone not in self.zone_index:
+            raise ValueError(f'Unknown zone: {zone}')
+        rooms = set(self.zone_rooms[zone])
+        checkpoints = self.zone_checkpoints[zone]
+        if not checkpoints or checkpoints[0].get('roomId') not in rooms:
+            raise ValueError(f'Zone {zone} has no first checkpoint inside the zone')
+        self.start = checkpoints[0]['roomId']
+        def resolve(name, universe, what):
+            if name in universe:
+                return name
+            matches = [n for n in universe if short(n) == short(name)]
+            if len(matches) != 1:
+                raise ValueError(f'Unknown {what}: {name}')
+            return matches[0]
+
+        goal = scope.get('goal')
+        goal = resolve(goal, self.rooms, 'room') if goal else (self.goal if self.goal in rooms else None)
+        if goal is None:
+            raise ValueError(f'Level goal {self.goal} is not in zone {zone}: give --zone-goal ROOM')
+        if goal not in rooms:
+            raise ValueError(f'--zone-goal {goal} is not in zone {zone}')
+        self.goal = goal
+        self.scope_rooms = frozenset(rooms)
+        self.goal_rooms = {goal}
+        initial_partner = {}
+        for edge in self.initial_links | set(self.initial_folds):
+            initial_partner.update({edge[0]: edge[1], edge[1]: edge[0]})
+        for a, b in self.cut_pairs:
+            initial_partner.setdefault(a, b), initial_partner.setdefault(b, a)
+        exits = set()
+        for sid in scope.get('exits', ()):
+            sid = resolve(sid, self.doors, 'socket')
+            partner = initial_partner.get(sid)
+            if self.doors[sid].room.rid not in rooms or partner is None or self.doors[partner].room.rid in rooms:
+                raise ValueError(f'--zone-exit {sid} must be a zone socket whose fixed link / cut partner lies outside zone {zone}')
+            exits.add(sid)
+        self.exit_sockets = frozenset(exits)
+        on = frozenset(resolve(sid, self.doors, 'socket') for sid in scope.get('powered', ()))
+        off = frozenset(resolve(sid, self.doors, 'socket') for sid in scope.get('unpowered', ()))
+        if on & off:
+            raise ValueError(f'--assume lists {sorted(on & off)} as both powered and unpowered')
+        self.forced_on, self.forced_off = on, off
+        self.frozen_boxes = frozenset(i for i, bid in enumerate(self.box_ids)
+                                      if self.spots[bid][self.start_spots[i]]['room'] not in rooms)
+        # Sockets of the zone controlled by a plate / sensor outside it must be assumed; otherwise they stay unpowered.
+        outside = {t for pid, targets in self.sources.items() if self.source_room.get(pid, next(iter(rooms))) not in rooms
+                   for t in targets if self.doors[t].room.rid in rooms}
+        missing = sorted(outside - on - off)
+        if missing:
+            self.warnings.append(f'zone {zone}: sockets powered from outside the zone and not named by --assume are '
+                                 f'treated as unpowered: {missing}')
+
+    def is_goal(self, state):
+        if self.scope_rooms is not None and state.room not in self.scope_rooms:
+            return True  # left through a --zone-exit door
+        return state.room in self.goal_rooms
+
+    def zone_reset_state(self, state, zone):
+        """RoomGraph.ResetSockets + the zone's rooms, boxes and player landing; discovery is kept."""
+        sockets = set(self.zone_sockets(zone))
+        poses = list(state.poses)
+        from pose24 import initial as initial_pose
+        for rid in self.zone_rooms[zone]:
+            room = self.rooms[rid]
+            poses[self.room_index[rid]] = initial_pose(room.rotation) if room.axes else 0
+        partner = self.partners(state)
+        init_partner = {}
+        for edge in self.initial_links | set(self.initial_folds):
+            init_partner.update({edge[0]: edge[1], edge[1]: edge[0]})
+        for sid in sorted(sockets):
+            if sid in partner:
+                other = partner.pop(sid)
+                if partner.get(other) == sid:
+                    del partner[other]
+        for sid in sorted(sockets):
+            other = init_partner.get(sid)
+            if other is None:
+                continue
+            current = partner.get(other)
+            if current is not None and current != sid:
+                partner.pop(current, None)
+                partner.pop(other, None)
+            partner[sid], partner[other] = other, sid
+        folds = [e for e in self.initial_folds if e[0] in sockets or e[1] in sockets]
+        folds += [e for e in state.folds if e[0] not in sockets and e[1] not in sockets and partner.get(e[0]) == e[1]]
+        fold_set = set(folds)
+        cuts = frozenset(e for e in state.cuts if e[0] not in sockets and e[1] not in sockets)
+        links = frozenset(pair(a, b) for a, b in partner.items() if a < b and pair(a, b) not in fold_set and pair(a, b) not in cuts)
+        boxes = tuple(self.start_spots[i] if self.zone_of_room[self.spots[bid][self.start_spots[i]]['room']] == zone else spot
+                      for i, (bid, spot) in enumerate(zip(self.box_ids, state.boxes)))
+        landing = self.zone_checkpoints[zone][0]['roomId']
+        return self.enter(state._replace(room=landing, links=links, poses=tuple(poses),
+                                         folds=self.canonical_folds(folds), cuts=cuts, boxes=boxes))
 
     def edges(self, state):
         return state.links | frozenset(state.folds) | state.cuts
@@ -237,7 +425,7 @@ class Level:
         poses = tuple(initial(r.rotation) if r.axes else 0 for r in self.rooms.values())
         discovered = frozenset(s for s, d in self.doors.items() if d.raw.get('discovered'))
         state = self.enter(State(self.start, frozenset(self.initial_links), discovered, poses,
-                                 tuple(self.initial_folds), frozenset(), tuple(self.start_spots)))
+                                 self.canonical_folds(self.initial_folds), frozenset(), tuple(self.start_spots)))
         if self.ch2:
             from ch2_model import Ch2State
             state = Ch2State(*state, tuple(frozenset() for _ in self.box_ids), self.ch2.player_start)
@@ -264,9 +452,16 @@ class Level:
                         active.add(pid)
             if self.ch2:
                 active = {pid for pid in active if pid not in self.ch2.plate_frames or self.ch2.plate_up(state, pid)}
+            if self.scope_rooms is not None:
+                # Zone isolation: only plates / sensors inside the zone count; outside influence is assumed.
+                active = {pid for pid in active if self.source_room.get(pid, next(iter(self.scope_rooms))) in self.scope_rooms}
             powered = {s for s, d in self.doors.items() if self.kind[s] in ('fold', 'cut')
                        or (s not in self.controlled and d.raw.get('powered', True))}
             powered.update(t for pid in active for t in self.sources.get(pid, ()))
+            if self.scope_rooms is not None:
+                powered.update(s for s, d in self.doors.items() if d.room.rid not in self.scope_rooms)
+                powered |= self.forced_on
+                powered -= self.forced_off
             self.power_cache[key] = frozenset(powered)
         return self.power_cache[key]
 
@@ -328,6 +523,8 @@ class Level:
         if not graph_only:
             for a in self.by_room[state.room]:
                 b = partners.get(a)
+                if b and self.scope_rooms is not None and self.doors[b].room.rid not in self.scope_rooms and a not in self.exit_sockets:
+                    continue
                 if b and self.traversable(state, a, b):
                     yield ('traverse', a, b), self.enter(state._replace(room=self.doors[b].room.rid))
             room = self.rooms[state.room]
@@ -347,6 +544,8 @@ class Level:
                 for b in sorted(state.discovered):
                     if b == a or self.kind[b] != kind or partners.get(a) == b:
                         continue
+                    if self.has_zones and self.socket_zone[a] != self.socket_zone[b]:
+                        continue  # RoomGraph OtherZone
                     if verb == 'connect':
                         da, db = self.doors[a].raw, self.doors[b].raw
                         if not da.get('enabled', True) or not db.get('enabled', True) or da.get('type', 'Standard') != db.get('type', 'Standard'):
@@ -356,12 +555,12 @@ class Level:
                         links = frozenset(e for e in state.links if a not in e and b not in e) | {pair(a, b)}
                         yield (verb, a, b), state._replace(links=links)
                     else:
-                        folds = tuple(e for e in state.folds if a not in e and b not in e)
-                        folds = (folds + (pair(a, b),))[-self.max_folds:]
-                        yield (verb, a, b), state._replace(folds=folds)
+                        yield (verb, a, b), state._replace(folds=self.apply_fold(state.folds, a, b))
         if self.abilities['cut']:
             for edge in self.cut_pairs:
                 if edge in state.cuts:
+                    continue
+                if self.zone_scope and self.socket_zone[edge[0]] != self.zone_scope['zone']:
                     continue
                 local = [s for s in edge if self.doors[s].room.rid == state.room]
                 if local:
@@ -369,7 +568,7 @@ class Level:
         if graph_only:
             return
         for i, (bid, old) in enumerate(zip(self.box_ids, state.boxes)):
-            if self.spots[bid][old]['room'] != state.room:
+            if self.spots[bid][old]['room'] != state.room or i in self.frozen_boxes:
                 continue
             for new, data in sorted(self.spots[bid].items()):
                 if new == old:
@@ -381,10 +580,17 @@ class Level:
                 elif self.raw.get('objectTraversal'):
                     for a in self.by_room[state.room]:
                         b = partners.get(a)
+                        if self.scope_rooms is not None and data['room'] not in self.scope_rooms and a not in self.exit_sockets:
+                            continue
                         if (b and self.doors[b].room.rid == data['room']
                                 and self.traversable(state, a, b, moving_box=bid)
                                 and self.traversable(state, a, b, 'object', self.objects[bid].get('size', 1), moving_box=bid)):
                             yield ('box', bid, old, new, a, b), self.enter(state._replace(room=data['room'], boxes=tuple(placements)))
+        if self.zone_reset:
+            zone = self.zone_of_room[state.room]
+            reset = self.zone_reset_state(state, zone)
+            if reset != state:
+                yield ('zone-reset', zone), reset
 
 
 def parse_forbid(spec, level):
@@ -401,6 +607,10 @@ def parse_forbid(spec, level):
                              and short(parts[-1]) in {short(s) for s in move[2:4] if s}) or (
                              move[0] == 'box' and len(move) == 6 and (len(parts) == 2 or move[1] == parts[1])
                              and short(parts[-1]) in {short(s) for s in move[4:6]})
+    if verb == 'zone-reset':
+        if len(parts) > 2 or (len(parts) == 2 and parts[1] not in level.zone_index):
+            raise ValueError('Use zone-reset or zone-reset:ZONE')
+        return lambda move: move[0] == 'zone-reset' and (len(parts) == 1 or move[1] == parts[1])
     if verb not in ('traverse', 'rotate', 'fold', 'cut', 'connect', 'box'):
         raise ValueError(f'Unknown forbidden verb: {spec}')
     if verb == 'rotate' and len(parts) > 1:
@@ -467,6 +677,7 @@ def analyze(level, max_solutions=None, cap=None, forbid=None):
     class Filtered:
         goal = level.goal
         initial = level.initial
+        is_goal = staticmethod(level.is_goal)
 
         @staticmethod
         def moves(state):
@@ -487,7 +698,7 @@ def analyze(level, max_solutions=None, cap=None, forbid=None):
         stack = [(start, [])]
         while stack and (max_solutions is None or len(solutions) < max_solutions):
             state, path = stack.pop()
-            if state.room == level.goal:
+            if level.is_goal(state):
                 solutions.append(path)
                 continue
             for mv, ns in reversed(succ[state]):
@@ -515,12 +726,48 @@ def analyze(level, max_solutions=None, cap=None, forbid=None):
                 manual_review=[dict(solution=i + 1, flags=manual_flags(level, sol)) for i, sol in enumerate(solutions)],
                 dead_state_count=len(dead), dead_states=[dict(id=ids[s], **state_json(s)) for s in dead],
                 death_frontier=list(frontier.values()), warnings=list(level.warnings))
+    if level.zone_reset:
+        result.update(zone_reset_analysis(level, start, order, succ, back))
+    if level.zone_scope:
+        scope = level.zone_scope
+        result['zone_scope'] = dict(zone=scope['zone'], rooms=sorted(level.scope_rooms), goal=level.goal,
+                                    exits=sorted(level.exit_sockets), assume_powered=sorted(level.forced_on),
+                                    assume_unpowered=sorted(level.forced_off), frozen_boxes=[level.box_ids[i] for i in sorted(level.frozen_boxes)])
     if level.ch2:
         result['model'] = 'ch2'
         result['rejections'] = [dict(state=ids[st], move=format_move(row['action']),
                                      **{k: v for k, v in row.items() if k != 'action'})
                                 for st, rows in rejected_by_state.items() for row in rows]
     return result
+
+
+def zone_reset_analysis(level, start, order, succ, back):
+    """States dead without any zone reset but alive when resets are allowed ('recoverable by zone reset')."""
+    plain = {st: [ns for mv, ns in succ[st] if mv[0] != 'zone-reset'] for st in order}
+    reach, queue = {start}, [start]
+    while queue:
+        st = queue.pop()
+        for ns in plain[st]:
+            if ns not in reach:
+                reach.add(ns)
+                queue.append(ns)
+    rev = {}
+    for st, outs in plain.items():
+        for ns in outs:
+            rev.setdefault(ns, []).append(st)
+    plain_back = {st: 0 for st in order if level.is_goal(st)}
+    queue = list(plain_back)
+    for st in queue:
+        for prev in rev.get(st, ()):
+            if prev not in plain_back:
+                plain_back[prev] = plain_back[st] + 1
+                queue.append(prev)
+    dead = [st for st in order if st in reach and st not in plain_back]
+    return dict(zone_reset=True, states_without_zone_reset=len(reach),
+                solvable_without_zone_reset=start in plain_back,
+                shortest_length_without_zone_reset=plain_back.get(start),
+                dead_without_zone_reset_count=len(dead),
+                recoverable_by_zone_reset_count=sum(1 for st in dead if st in back))
 
 
 def state_json(state):
@@ -541,6 +788,13 @@ def report(result):
     if result['solutions_truncated']:
         print('  solution listing truncated by --max-solutions (count is exact)')
     print(f"dead-states={result['dead_state_count']}")
+    if 'zone_scope' in result:
+        sc = result['zone_scope']
+        print(f"zone-scope: {sc['zone']} rooms={len(sc['rooms'])} goal={sc['goal']} exits={sc['exits']}")
+    if result.get('zone_reset'):
+        print(f"zone-reset: states-without-reset={result['states_without_zone_reset']} "
+              f"solvable-without-reset={result['solvable_without_zone_reset']} shortest-without-reset={result['shortest_length_without_zone_reset']} "
+              f"dead-without-reset={result['dead_without_zone_reset_count']} recoverable-by-zone-reset={result['recoverable_by_zone_reset_count']}")
     for row in result['death_frontier']:
         print(f"  death frontier: step {row['earliest_step']} in {row['room']}: {row['move']} ({row['transitions']} transitions; state {row['example_from']}->{row['example_to']})")
     for warning in result['warnings']:
@@ -554,11 +808,26 @@ def main(argv=None):
     parser.add_argument('--max-solutions', type=int, default=None, help='Default: list every shortest solution')
     parser.add_argument('--cap', type=int)
     parser.add_argument('--json', dest='output')
+    parser.add_argument('--zone-reset', action='store_true', help='Allow the zone-reset action (levels with zones)')
+    parser.add_argument('--zone', help='Solve one zone in isolation')
+    parser.add_argument('--zone-goal', help='Goal room for --zone (default: the level goal if it is in the zone)')
+    parser.add_argument('--zone-exit', action='append', default=[], help='Cross-zone door that ends a --zone search successfully')
+    parser.add_argument('--assume', action='append', default=[], help='powered=SOCKET,... or unpowered=SOCKET,... (with --zone)')
     args = parser.parse_args(argv)
     if (args.cap is not None and args.cap < 1) or (args.max_solutions is not None and args.max_solutions < 0):
         parser.error('cap must be positive; max-solutions must be nonnegative')
     try:
-        level = Level(args.level)
+        scope = None
+        if args.zone:
+            scope = dict(zone=args.zone, goal=args.zone_goal, exits=list(args.zone_exit), powered=[], unpowered=[])
+            for item in args.assume:
+                key, _, ids = item.partition('=')
+                if key not in ('powered', 'unpowered') or not ids:
+                    raise ValueError('Use --assume powered=ID,ID or --assume unpowered=ID,ID')
+                scope[key].extend(x for x in ids.split(',') if x)
+        elif args.zone_goal or args.zone_exit or args.assume:
+            raise ValueError('--zone-goal / --zone-exit / --assume need --zone')
+        level = Level(args.level, zone_scope=scope, zone_reset=args.zone_reset)
         result = analyze(level, args.max_solutions, args.cap)
         report(result)
         result['forbid_results'] = {}

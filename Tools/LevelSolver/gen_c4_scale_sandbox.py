@@ -11,7 +11,7 @@ ceiling, so the outer box of a room is x/z +- (size/2 + t) and y in [pos.y - t, 
 3.5 + 2t = 4.0 = floor pitch, so stacked floors touch exactly; classrooms at pitch 8 + 2t = 8.5 touch side by side.
 
 Usage: /opt/miniconda3/bin/python3 Tools/LevelSolver/gen_c4_scale_sandbox.py   (run from the repo root)
-The `zones` / `culling` keys are not known to the offline checkers: the self-check runs them on a stripped copy.
+The offline checker (`check_level_json.py`) understands `zones` / `culling` / cut-pair `zone` itself: the self-check calls it on the level as is.
 `self_check` is importable (Sandbox_Zones_01 was validated with it too)."""
 import copy
 import json
@@ -265,8 +265,8 @@ def opening_center_world(r, d):
 
 def self_check(level, label='level', quiet=False):
     """Returns a list of error strings (empty = OK). Mirrors the LevelLayout rules that matter here plus the
-    zone rules of Ch4_BigLevel_Systems_Design.md section 0.2, then runs the offline checkers on a copy with the
-    unknown keys (zones, culling, cut `zone`) stripped."""
+    zone rules of Ch4_BigLevel_Systems_Design.md section 0.2, then runs the offline checkers on the level as is
+    (check_level_json understands zones / culling / cut `zone` and the Fold / Cut socket kinds)."""
     errs = []
     rooms = level['rooms']
     by_room = {r['roomId']: r for r in rooms}
@@ -392,24 +392,19 @@ def self_check(level, label='level', quiet=False):
             and 0 <= sp[1] - r['position']['y'] < r['size']['y']]
     if len(home) != 1:
         errs.append(f'spawn is in rooms {home}')
-    # offline checkers on a stripped / projected copy
+    # offline checkers on the level as is
     try:
         import check_level_json as CJ
         import check_c3_extra as CX
-        stripped = copy.deepcopy(level)
-        for k in ('zones', 'culling'):
-            stripped.pop(k, None)
-        for pr in stripped.get('cuts', []):
-            pr.pop('zone', None)
         try:
-            home_c, warns = CJ.check(CX.projected(stripped))
+            home_c, warns = CJ.check(level)
         except Exception as e:  # check_level_json.Err
             errs.append(f'check_level_json: {e}')
             warns = []
-        for e in CX.check(stripped):
+        for e in CX.check(level):
             errs.append(f'check_c3_extra: {e}')
         if not quiet:
-            print(f'  {label}: check_level_json OK (projection Fold/Cut->Fixed, zones/culling stripped), spawn room {home_c if not errs else "?"}')
+            print(f'  {label}: check_level_json OK (zones / culling / cut zone included), spawn room {home_c if not errs else "?"}')
             for w in warns:
                 print(f'     warning: {w}')
             print(f'  {label}: check_c3_extra {"OK" if not any(e.startswith("check_c3_extra") for e in errs) else "FAILED"}')

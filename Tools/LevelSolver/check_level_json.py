@@ -11,13 +11,21 @@ one wall don't overlap, window fits along / between floor and ceiling, window vs
 only, as in C#), windows on one wall don't overlap (along only), rotatable rooms have no windows.
 Extra: room outer boxes (walls included) must not overlap; spawn inside the start room interior; goal box inside
 the goal room; all doors Standard type; no Fixed<->Fixed initial link of a red door (warn).
+Chapter 4 (ports of LevelLayout.ValidateZones + the level-wide `zones` / `culling` / cut-pair `zone` keys): every room in
+exactly one zone; each zone has >= 1 checkpoint, in a non-rotatable -Y room of that zone, volume + spawn inside the room
+interior; same-zone red<->red and fold<->fold initial links; cross-zone fixed links PlayerOnly at both ends when
+objectTraversal is on; initial folds within each zone's maxActiveFolds; cross-zone cut pairs name their zone; the zone
+power graph (plate / sensor in X powering a socket in Y) is acyclic; room outer boxes may touch but not overlap by more than
+1 mm. Without zones, `zone` on a connection / cut pair is an error (as in C#). Fold / Cut socket kinds are accepted
+(geometry is checked exactly as for Fixed; no projection needed).
 Not checked (needs Unity): JsonUtility parsing quirks, LevelStyles/Chapters registration, generator output,
 lighting / performance, art presentation contract.
 Usage: python3 check_level_json.py <level.json> [...]"""
 import json, sys
 
-HINT_TRIGGERS = {'LevelStart', 'DoorSpotted', 'RedDoorSpotted', 'FirstTraversal', 'EnterRotatableRoom'}
-HINT_SHOWS = {'Move', 'Scan', 'Rotate', 'Connect'}
+HINT_TRIGGERS = {'LevelStart', 'DoorSpotted', 'RedDoorSpotted', 'FirstTraversal', 'EnterRotatableRoom',
+                 'FoldPanelSpotted', 'CutLineSpotted'}
+HINT_SHOWS = {'Move', 'Scan', 'Rotate', 'Connect', 'Fold', 'Cut'}
 WALLS = {'North', 'South', 'East', 'West', 'Ceiling', 'Floor'}
 
 
@@ -82,7 +90,7 @@ def check_door(room, door):
     w, h, f = g(door, 'width', 2.2), g(door, 'height', 2.2), g(door, 'frameThickness', 0.15)
     if w <= 0 or h <= 0 or f < 0:
         raise Err(f"Door '{sid}' has invalid dimensions.")
-    if g(door, 'kind', 'Fixed').lower() not in ('fixed', 'reconfigurable'):
+    if g(door, 'kind', 'Fixed').lower() not in ('fixed', 'reconfigurable', 'fold', 'cut'):
         raise Err(f"Door '{sid}' has unknown kind.")
     wall = door.get('wall')
     if wall not in WALLS:
@@ -192,6 +200,155 @@ def outer_box(room):
     return ([p[0] - s[0] / 2 - t, p[1] - t, p[2] - s[2] / 2 - t], [p[0] + s[0] / 2 + t, p[1] + top, p[2] + s[2] / 2 + t])
 
 
+def _inside_interior(room, lo, hi):
+    """LevelLayout.InsideInterior (eps 1e-4): room-local box lo..hi inside the interior."""
+    size, eps = vec(room, 'size'), 1e-4
+    return (lo[0] >= -size[0] / 2 - eps and hi[0] <= size[0] / 2 + eps and lo[1] >= -eps and hi[1] <= size[1] + eps
+            and lo[2] >= -size[2] / 2 - eps and hi[2] <= size[2] / 2 + eps)
+
+
+def zone_power_cycle(edges):
+    """First cycle in the zone power graph as 'A -> B -> A' (ordinal order, as in LevelLayout.FindCycle), or None."""
+    state, stack = {}, []
+
+    def visit(node):
+        state[node] = 1
+        stack.append(node)
+        for nxt in sorted(edges[node]):
+            if state.get(nxt, 0) == 1:
+                path = stack[stack.index(nxt):] + [nxt]
+                return ' -> '.join(path)
+            if state.get(nxt, 0) == 0:
+                found = visit(nxt)
+                if found:
+                    return found
+        stack.pop()
+        state[node] = 2
+        return None
+
+    for key in sorted(edges):
+        if state.get(key, 0) == 0:
+            found = visit(key)
+            if found:
+                return found
+    return None
+
+
+def check_zones(level, rooms, socks):
+    """Ports of LevelLayout.ValidateZones plus the S1 clarifications (>= 1 checkpoint per zone, checkpoint rooms
+    non-rotatable and -Y). socks: socketId -> (room, door). Raises Err; messages name the level and the zone."""
+    lid = level.get('levelId', '?')
+    zones = level.get('zones') or []
+    cuts = level.get('cuts') or []
+    connections = level.get('connections') or []
+    if not zones:
+        for c in connections:
+            if c.get('zone'):
+                raise Err(f"Level '{lid}': Connection '{c['a']}' <-> '{c['b']}' sets 'zone', which only cuts pairs use.")
+        for c in cuts:
+            if c.get('zone'):
+                raise Err(f"Level '{lid}': Cut pair '{c['a']}' <-> '{c['b']}' sets zone '{c['zone']}' but the level has no zones.")
+        return
+    by_id = {r['roomId']: r for r in rooms}
+    zone_ids, zone_of_room, cp_ids = set(), {}, set()
+    for z in zones:
+        zid = z.get('id')
+        if not zid:
+            raise Err(f"Level '{lid}': A zone is missing 'id'.")
+        if zid in zone_ids:
+            raise Err(f"Level '{lid}': Duplicate zone id '{zid}'.")
+        zone_ids.add(zid)
+        cap = g(z, 'maxActiveFolds', 1)
+        if not 1 <= cap <= 4:
+            raise Err(f"Level '{lid}': Zone '{zid}': maxActiveFolds {cap} must be in [1, 4].")
+        for rid in z.get('rooms') or []:
+            if rid not in by_id:
+                raise Err(f"Level '{lid}': Zone '{zid}' names unknown room '{rid}'.")
+            if rid in zone_of_room:
+                other = zone_of_room[rid]
+                raise Err(f"Level '{lid}': Zone '{zid}' lists room '{rid}' twice." if other == zid else
+                          f"Level '{lid}': Room '{rid}' is in zone '{other}' and zone '{zid}'; every room must be in exactly one zone.")
+            zone_of_room[rid] = zid
+    for r in rooms:
+        if r['roomId'] not in zone_of_room:
+            raise Err(f"Level '{lid}': Room '{r['roomId']}' is in no zone; every room must be in exactly one zone.")
+    for z in zones:
+        zid = z['id']
+        if not z.get('checkpoints'):
+            raise Err(f"Level '{lid}': Zone '{zid}' has no checkpoint; every zone needs at least one.")
+        for cp in z['checkpoints']:
+            if not cp.get('id'):
+                raise Err(f"Level '{lid}': Zone '{zid}' has a checkpoint without 'id'.")
+            label = f"Level '{lid}': Checkpoint '{cp['id']}' in zone '{zid}'"
+            if cp['id'] in cp_ids:
+                raise Err(f"Level '{lid}': Duplicate checkpoint id '{cp['id']}' (zone '{zid}').")
+            cp_ids.add(cp['id'])
+            room = by_id.get(cp.get('roomId'))
+            if room is None:
+                raise Err(f"{label} names unknown room '{cp.get('roomId')}'.")
+            if zone_of_room[room['roomId']] != zid:
+                raise Err(f"{label} is in room '{room['roomId']}', which belongs to zone '{zone_of_room[room['roomId']]}'.")
+            if (room.get('rotation') or {}).get('allowedAxes'):
+                raise Err(f"{label}: room '{room['roomId']}' is rotatable; checkpoints need a non-rotatable room.")
+            if vec(room, 'gravity', (0, -1, 0)) != [0, -1, 0]:
+                raise Err(f"{label}: room '{room['roomId']}' does not have -Y gravity.")
+            c, sz = vec(cp, 'center'), vec(cp, 'size')
+            if min(sz) <= 0:
+                raise Err(f"{label} has non-positive size {sz}.")
+            if not _inside_interior(room, [c[0] - sz[0] / 2, c[1], c[2] - sz[2] / 2], [c[0] + sz[0] / 2, c[1] + sz[1], c[2] + sz[2] / 2]):
+                raise Err(f"{label}: its volume must be inside room '{room['roomId']}'.")
+            p = vec(cp, 'spawn')
+            if not _inside_interior(room, p, p):
+                raise Err(f"{label}: its spawn {p} must be inside room '{room['roomId']}'.")
+    caps = {z['id']: g(z, 'maxActiveFolds', 1) for z in zones}
+    folds = {}
+    for c in connections:
+        (ra, da), (rb, db) = socks[c['a']], socks[c['b']]
+        za, zb = zone_of_room[ra['roomId']], zone_of_room[rb['roomId']]
+        label = f"Level '{lid}': Connection '{c['a']}' (zone '{za}') <-> '{c['b']}' (zone '{zb}')"
+        ka, kb = g(da, 'kind', 'Fixed').lower(), g(db, 'kind', 'Fixed').lower()
+        if c.get('zone'):
+            raise Err(f"{label} sets 'zone', which only cuts pairs use.")
+        if ka == 'fold':
+            if za != zb:
+                raise Err(f"{label}: Fold sockets can only fold within one zone.")
+            folds[za] = folds.get(za, 0) + 1
+            if folds[za] > caps[za]:
+                raise Err(f"{label}: initial folds in zone '{za}' exceed its maxActiveFolds {caps[za]}.")
+        elif ka == 'reconfigurable' and kb == 'reconfigurable':
+            if za != zb:
+                raise Err(f"{label}: Reconfigurable sockets can only link within one zone.")
+        elif za != zb and level.get('objectTraversal') and not all(g(d, 'passes', 'Both').lower() == 'playeronly' for d in (da, db)):
+            raise Err(f"{label}: a fixed link between zones must be passes PlayerOnly at both ends (objectTraversal is on).")
+    for pr in cuts:
+        for sid in (pr['a'], pr['b']):
+            if sid not in socks:
+                raise Err(f"Level '{lid}': Cut pair '{pr['a']}' <-> '{pr['b']}' names unknown socket '{sid}'.")
+        za, zb = zone_of_room[socks[pr['a']][0]['roomId']], zone_of_room[socks[pr['b']][0]['roomId']]
+        label = f"Level '{lid}': Cut pair '{pr['a']}' (zone '{za}') <-> '{pr['b']}' (zone '{zb}')"
+        zone = pr.get('zone')
+        if za != zb:
+            if not zone:
+                raise Err(f'{label} crosses zones and must set "zone" to \'{za}\' or \'{zb}\'.')
+            if zone not in (za, zb):
+                raise Err(f"{label} sets zone '{zone}', which must be '{za}' or '{zb}'.")
+        elif zone and zone != za:
+            raise Err(f"{label} sets zone '{zone}', but both rooms are in zone '{za}'.")
+    edges = {z['id']: set() for z in zones}
+    for r in rooms:
+        for f in r.get('fixtures') or []:
+            targets = f.get('powers') if f.get('type', '').lower() == 'sensor' else (f.get('plate') or {}).get('powers')
+            for t in targets or []:
+                if t not in socks:
+                    raise Err(f"Level '{lid}': {f.get('id')} powers unknown socket '{t}'.")
+                src, dst = zone_of_room[r['roomId']], zone_of_room[socks[t][0]['roomId']]
+                if src != dst:
+                    edges[src].add(dst)
+    cycle = zone_power_cycle(edges)
+    if cycle:
+        raise Err(f"Level '{lid}': Power between zones forms a cycle: {cycle}.")
+
+
 def check(level):
     warnings = []
     if not level.get('levelId'):
@@ -224,6 +381,16 @@ def check(level):
         if a in used or b in used:
             raise Err(f"Connection {a} <-> {b}: a socket can only have one connection.")
         used |= {a, b}
+        ka, kb = (g(socks[x][1], 'kind', 'Fixed').lower() for x in (a, b))
+        if 'cut' in (ka, kb):
+            raise Err(f"Connection '{a}' <-> '{b}': Cut sockets cannot appear in connections.")
+        if (ka == 'fold') != (kb == 'fold'):
+            raise Err(f"Connection '{a}' <-> '{b}': Fold sockets can only connect to Fold sockets.")
+    if not 1 <= g(level, 'maxActiveFolds', 1) <= 4:
+        raise Err(f"Level '{level.get('levelId')}': maxActiveFolds {level.get('maxActiveFolds')} must be in [1, 4].")
+    if not isinstance(g(level, 'culling', False), bool):
+        raise Err(f"Level '{level.get('levelId')}': 'culling' must be true or false.")
+    check_zones(level, rooms, socks)
     goal = level.get('goal') or {}
     if goal.get('roomId'):
         groom = next((r for r in rooms if r['roomId'] == goal['roomId']), None)
@@ -246,9 +413,14 @@ def check(level):
             raise Err(f"Hint shows {hnt['show']}, which the abilities disable.")
     # extra: outer boxes must not overlap
     boxes = [(r['roomId'], outer_box(r)) for r in rooms]
+    tol = 1e-3 if level.get('zones') else 1e-6  # LevelLayout.RoomOverlapTolerance applies with zones
     for i, (ra, (alo, ahi)) in enumerate(boxes):
         for rb, (blo, bhi) in boxes[i + 1:]:
-            if all(alo[k] < bhi[k] - 1e-6 and ahi[k] > blo[k] + 1e-6 for k in range(3)):
+            if all(alo[k] < bhi[k] - tol and ahi[k] > blo[k] + tol for k in range(3)):
+                if level.get('zones'):
+                    zo = {rid: z['id'] for z in level['zones'] for rid in z.get('rooms') or []}
+                    raise Err(f"Level '{level.get('levelId')}': Rooms '{ra}' (zone '{zo.get(ra)}') and '{rb}' (zone '{zo.get(rb)}') "
+                              f"overlap: outer boxes {alo}-{ahi} and {blo}-{bhi}.")
                 raise Err(f"Rooms '{ra}' and '{rb}' overlap (outer boxes incl. walls).")
     # spawn inside a room interior (with the capsule radius)
     sp = vec(level.get('playerSpawn') or {}, 'position')

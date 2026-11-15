@@ -361,6 +361,51 @@ ObjectOnly 送箱且人留 A、Big 送到 B 后玩家跟随触发 nudge、Player
 计算，不复现 PhysX skin/contact offset。玩家锚点也不是胶囊运动模拟。
 仅能证明本离散模型内的解和死状态，不能替代运行时可玩性验收。
 
+## Chapter 4: zones (`zones` in the level JSON)
+
+A level with `zones` follows `LevelLayout.cs` / `RoomGraph.cs` (Ch4_BigLevel_Systems_Design.md section 0). Levels
+without `zones` take exactly the old code paths (outputs are byte-identical; checked on C3 F1/F2/F3, C2 T1, C1 B1).
+
+* **Same-zone only:** CONNECT needs both sockets in one zone (`OtherZone`), FOLD likewise. A socket's zone is its room's
+  zone; both sockets of a cut pair belong to the pair's `zone` if given, else the zone of the room of the pair's `a`
+  (not of the lexicographically smaller socket).
+* **Fold cap per zone:** each zone's `maxActiveFolds` (default 1) counts only that zone's folds; replaced edges leave
+  first, then the oldest fold of that zone is evicted. The level-wide `maxActiveFolds` is ignored (still range-checked).
+  Initial folds above a zone's cap are an input error. Fold creation order is kept per zone (zones stay grouped in the
+  state tuple so interleavings do not make duplicate states).
+
+```text
+solve.py LEVEL.json --zone-reset
+solve.py LEVEL.json --zone Z2 [--zone-goal ROOM] [--zone-exit SOCKET ...] [--assume powered=S,S] [--assume unpowered=S,S]
+```
+
+**`--zone-reset`** (off by default; needs zones) adds the action `zone-reset ZONE`, available in any room of that zone
+(cost 1, never a no-op edge). It mirrors `RoomGraph.ResetSockets` plus the zone's rooms: the zone's rotatable rooms go to
+their initial pose; the zone's sockets (and cut pairs, by pair zone) return to their initial links / folds / cut state
+(an initial partner outside the zone is re-linked and its current partner sealed, as in C#); boxes whose *initial* room is
+in the zone return to their initial spot wherever they are; the player moves to the room of the zone's first
+checkpoint; discovery is kept (the landing room's sockets are discovered on arrival). Dead means "no path to the
+goal even with zone resets". The result adds `zone_reset`, `states_without_zone_reset` (reachable using no reset),
+`solvable_without_zone_reset`, `shortest_length_without_zone_reset`, `dead_without_zone_reset_count` (states reachable
+without any reset that cannot reach the goal without one) and `recoverable_by_zone_reset_count` (those of them that can
+with resets). `--forbid zone-reset[:ZONE]` works as for the other verbs. Not available with `model: "ch2"` sidecars.
+
+**`--zone ZONE`** solves one zone alone. Only its rooms move: start = room of the zone's first checkpoint (discovery
+starts from the authored flags plus that room); goal = `--zone-goal` (must be in the zone) or the level goal if it is in
+the zone; rotation, CONNECT, FOLD and boxes act inside the zone (boxes whose initial room is outside are frozen at their
+spots, but still block / press plates); cut pairs are available only if the pair belongs to this zone. The rest of the
+level stays as geometry at its initial pose, so light and gaze still see it. Leaving the zone: a door to another room is
+a wall unless named by `--zone-exit SOCKET` (a socket of the zone whose fixed link / cut partner is outside); crossing
+an exit door ends the search successfully, like reaching the goal. Power: plates / sensors outside the zone are ignored;
+sockets they power must be set with `--assume powered=...` / `unpowered=...` (full ids or without `Socket_`; an assumed
+socket is forced on / off, also against in-zone sources); an unnamed outside-controlled socket is unpowered and the run
+prints a model note. Sockets outside the zone count as powered (so exit doors open) unless assumed unpowered. The result
+adds `zone_scope` (rooms, goal, exits, assumptions, frozen boxes). With ch2 sidecars `--zone` is refused.
+
+`check_level_json.py` knows the zone keys: it validates `zones` / `culling` / cut-pair `zone` (rules of
+`LevelLayout.ValidateZones`, plus: each zone has at least one checkpoint, in a non-rotatable -Y room of that zone) and no
+longer needs them stripped; Fold / Cut socket kinds are accepted without projection.
+
 ## Fixture checks and legacy tools
 
 | Fixture | Shortest abstract actions | Shortest sequences |

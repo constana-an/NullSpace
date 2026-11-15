@@ -24,13 +24,14 @@ class TooManyStates(Exception):
 
 def explore(level, cap=None):
     s0 = level.initial()
+    is_goal = getattr(level, 'is_goal', None) or (lambda st: st[0] == level.goal)
     dist = {s0: 0}
     order = [s0]
     succ = {}
     dq = deque([s0])
     while dq:
         st = dq.popleft()
-        if st[0] == level.goal:
+        if is_goal(st):
             succ[st] = []
             continue
         out = list(level.moves(st))
@@ -47,7 +48,7 @@ def explore(level, cap=None):
     for a, out in succ.items():
         for _, b in out:
             rev.setdefault(b, []).append(a)
-    back = {st: 0 for st in order if st[0] == level.goal}
+    back = {st: 0 for st in order if is_goal(st)}
     dq = deque(back)
     while dq:
         b = dq.popleft()
