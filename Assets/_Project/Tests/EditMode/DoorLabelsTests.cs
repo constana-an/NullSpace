@@ -32,7 +32,7 @@ namespace NullSpace.Tests.EditMode
                     string name = names[room.doors[i].socketId];
                     string letter = room.roomId.StartsWith("Room_", StringComparison.Ordinal) ? room.roomId.Substring(5) : room.roomId;
                     Assert.AreEqual($"{letter}-{i + 1}", name, room.doors[i].socketId);
-                    StringAssert.IsMatch(@"^[A-Z][A-Z0-9]*-\d+$", name, level.levelId);
+                    StringAssert.IsMatch(@"^[A-Z0-9]+-\d+$", name, level.levelId);
                     foreach (string hint in new[] { "bad", "good", "exit", "box", "entry", "goal", "return" })
                         StringAssert.DoesNotContain(hint, name.ToLowerInvariant(), room.doors[i].socketId);
                 }

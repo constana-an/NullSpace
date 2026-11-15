@@ -13,7 +13,7 @@
     {
       "id": "Box_Annex",
       "type": "Box",
-      "roomId": "Room_Annex",
+      "roomId": "Room_ANNEX",
       "position": {
         "x": 2.5,
         "y": 0,
@@ -41,7 +41,7 @@
   "hints": [],
   "rooms": [
     {
-      "roomId": "Room_Hub",
+      "roomId": "Room_HUB",
       "position": {
         "x": 0,
         "y": 0,
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "roomId": "Room_Gate",
+      "roomId": "Room_GATE",
       "position": {
         "x": -8.5,
         "y": 0,
@@ -113,7 +113,7 @@
       ]
     },
     {
-      "roomId": "Room_Lab",
+      "roomId": "Room_LAB",
       "position": {
         "x": 0,
         "y": 0,
@@ -162,7 +162,7 @@
       ]
     },
     {
-      "roomId": "Room_Annex",
+      "roomId": "Room_ANNEX",
       "position": {
         "x": 8.5,
         "y": 0,
@@ -232,7 +232,7 @@
       ]
     },
     {
-      "roomId": "Room_Cube",
+      "roomId": "Room_CUBE",
       "position": {
         "x": 0,
         "y": 0,
@@ -262,7 +262,7 @@
       ]
     },
     {
-      "roomId": "Room_Entry",
+      "roomId": "Room_E3",
       "position": {
         "x": 18,
         "y": 0,
@@ -308,7 +308,7 @@
       ]
     },
     {
-      "roomId": "Room_Beam",
+      "roomId": "Room_BEAM",
       "position": {
         "x": 18,
         "y": 0,
@@ -372,7 +372,7 @@
       ]
     },
     {
-      "roomId": "Room_Pit",
+      "roomId": "Room_PIT",
       "position": {
         "x": 8.5,
         "y": -4,
@@ -402,7 +402,7 @@
       ]
     },
     {
-      "roomId": "Room_Goal",
+      "roomId": "Room_X3",
       "position": {
         "x": 26.5,
         "y": 0,
@@ -471,7 +471,7 @@
     }
   ],
   "goal": {
-    "roomId": "Room_Goal",
+    "roomId": "Room_X3",
     "center": {
       "x": 0,
       "y": 0,
@@ -488,13 +488,13 @@
       "id": "Z1",
       "nameKey": "zone.sandbox.z1",
       "rooms": [
-        "Room_Hub"
+        "Room_HUB"
       ],
       "maxActiveFolds": 1,
       "checkpoints": [
         {
           "id": "cp_z1",
-          "roomId": "Room_Hub",
+          "roomId": "Room_HUB",
           "center": {
             "x": 0,
             "y": 0,
@@ -518,16 +518,16 @@
       "id": "Z2",
       "nameKey": "zone.sandbox.z2",
       "rooms": [
-        "Room_Gate",
-        "Room_Lab",
-        "Room_Annex",
-        "Room_Cube"
+        "Room_GATE",
+        "Room_LAB",
+        "Room_ANNEX",
+        "Room_CUBE"
       ],
       "maxActiveFolds": 1,
       "checkpoints": [
         {
           "id": "cp_z2",
-          "roomId": "Room_Gate",
+          "roomId": "Room_GATE",
           "center": {
             "x": 0,
             "y": 0,
@@ -551,16 +551,16 @@
       "id": "Z3",
       "nameKey": "zone.sandbox.z3",
       "rooms": [
-        "Room_Entry",
-        "Room_Beam",
-        "Room_Pit",
-        "Room_Goal"
+        "Room_E3",
+        "Room_BEAM",
+        "Room_PIT",
+        "Room_X3"
       ],
       "maxActiveFolds": 1,
       "checkpoints": [
         {
           "id": "cp_z3",
-          "roomId": "Room_Entry",
+          "roomId": "Room_E3",
           "center": {
             "x": 0,
             "y": 0,

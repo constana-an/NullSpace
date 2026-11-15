@@ -526,7 +526,7 @@ namespace NullSpace.Tests.EditMode
             Assert.IsTrue(level.abilities.Allows(PlayerVerb.Cut));
         }
 
-        static readonly string[] Ch3Sandboxes = { "Sandbox_Fold_01", "Sandbox_DualAxis_01", "Sandbox_Beam_01", "Sandbox_Cut_01" };
+        static readonly string[] Ch3Sandboxes = { "Sandbox_Fold_01", "Sandbox_DualAxis_01", "Sandbox_Beam_01", "Sandbox_Cut_01", "Sandbox_Zones_01", "Sandbox_Scale_01" };
 
         [Test]
         public void ExistingLevels_ValidateAndKeepOriginalAbilities_NewFieldsStayInactive()
@@ -534,7 +534,7 @@ namespace NullSpace.Tests.EditMode
             foreach (string path in Directory.GetFiles("Assets/_Project/Data/Levels", "*.json"))
             {
                 string id = Path.GetFileNameWithoutExtension(path);
-                if (Array.IndexOf(Ch3Sandboxes, id) >= 0 || id.StartsWith("Level_C3_")) continue; // chapter-3 levels opt in
+                if (Array.IndexOf(Ch3Sandboxes, id) >= 0 || id.StartsWith("Level_C3_") || id.StartsWith("Level_C4_")) continue; // chapter-3 levels opt in
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 Assert.IsFalse(level.abilities.Allows(PlayerVerb.Fold), path);
                 Assert.IsFalse(level.abilities.Allows(PlayerVerb.Cut), path);

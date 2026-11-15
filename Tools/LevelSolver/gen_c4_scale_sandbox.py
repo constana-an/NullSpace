@@ -85,7 +85,7 @@ def room(rid, pos, size, doors, windows=None, apertures=None, fixtures=None, rot
 # ---------------------------------------------------------------- build
 
 def rid(f, tag):
-    return f'Room_F{f}_{tag}'
+    return f'Room_F{f}{tag.upper()}'   # door labels must match [A-Z0-9]+ (DoorLabelsTests)
 
 
 def sid(f, tag):
@@ -219,7 +219,7 @@ def build_route():
     step(1, 'Cor', 'Cor_s6')
     return {'levelId': 'Sandbox_Scale_01', 'start': {'roomId': rid(1, 'Cor')},
             'note': 'Leave each room through the listed socket; the door connects to the next entry (the arrival '
-                    'room is the next step\'s roomId). Final arrival = goal room Room_F1_C6.',
+                    'room is the next step\'s roomId). Final arrival = goal room Room_F1C6.',
             'goalRoomId': rid(1, 'C6'), 'steps': steps}
 
 
@@ -465,7 +465,7 @@ def main():
             errs.append(f"route step {i}: expected to be in {cur}, step says {st['roomId']}")
         if sock_room.get(st['leave']) != st['roomId']:
             errs.append(f"route step {i}: socket {st['leave']} is not in {st['roomId']}")
-        floors_seen.add(st['roomId'].split('_')[1])
+        floors_seen.add(st['roomId'][5:7])
         nxt = conn.get(st['leave'])
         if nxt is None:
             errs.append(f"route step {i}: socket {st['leave']} is not connected")
