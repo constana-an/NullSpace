@@ -283,7 +283,7 @@ namespace NullSpace.EditorTools
 
         /// <summary>
         /// Ch4 §5.1: each <c>progressLamps</c> entry becomes <c>ProgressLamp_&lt;i&gt;</c> under the room's Geometry: a
-        /// Navy back plate and one Unlit lamp per zone (JSON order) along the wall, against the wall's inner surface
+        /// Navy back plate and one Unlit lamp per zone (JSON order; only the row's <c>zones</c> when given) along the wall, against the wall's inner surface
         /// (the lamp's coordinate along the wall normal is ignored). Renderers only, never a collider.
         /// </summary>
         static void BuildProgressLamps(LevelLayout level, LevelBuildContext ctx)
@@ -294,10 +294,13 @@ namespace NullSpace.EditorTools
             Material lit = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_ProgressLampLit", NullSpacePalette.Peach * 2.5f);
             Material plate = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_ProgressLampPlate", NullSpacePalette.Navy);
             Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-            string[] zones = level.zones.Select(z => z.id).ToArray();
+            string[] allZones = level.zones.Select(z => z.id).ToArray();
             for (int i = 0; i < level.progressLamps.Count; i++)
             {
                 ProgressLampLayout layout = level.progressLamps[i];
+                // Optional per-row zone list (validated): shown in the level's zone order; absent = every zone.
+                string[] zones = layout.zones != null && layout.zones.Count > 0
+                    ? allZones.Where(z => layout.zones.Contains(z)).ToArray() : allZones;
                 RoomLayout room = level.Room(layout.roomId);
                 Transform geometry = ctx.Rooms[room.roomId].Find(GreyboxRoomBuilder.GeometryName);
                 Vector3 inward, local = layout.center;

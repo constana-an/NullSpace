@@ -338,15 +338,32 @@ namespace NullSpace.Rooms
         /// <summary>The room with id <paramref name="roomId"/>, or null.</summary>
         public RoomLayout Room(string roomId) => roomId == null ? null : rooms?.Find(r => r != null && r.roomId == roomId);
 
-        /// <summary>Ch4 §5.1: every lamp names a fixed room and a wall, sits inside the room, and needs zones.</summary>
+        /// <summary>
+        /// Ch4 §5.1: every lamp names a fixed room and a wall, sits inside the room, and needs zones; its optional zone list
+        /// names known zones, each once.
+        /// </summary>
         void ValidateProgressLamps()
         {
             progressLamps ??= new List<ProgressLampLayout>();
             if (progressLamps.Count == 0) return;
             if (!HasZones)
                 throw new FormatException($"Level '{levelId}': progressLamps need zones.");
-            foreach (ProgressLampLayout lamp in progressLamps)
+            var zoneIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (ZoneLayout zone in zones) if (zone != null) zoneIds.Add(zone.id);
+            for (int i = 0; i < progressLamps.Count; i++)
             {
+                ProgressLampLayout lamp = progressLamps[i];
+                if (lamp?.zones != null && lamp.zones.Count > 0)
+                {
+                    var seen = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (string zone in lamp.zones)
+                    {
+                        if (zone == null || !zoneIds.Contains(zone))
+                            throw new FormatException($"Level '{levelId}': progress lamp {i} (room '{lamp.roomId}') names unknown zone '{zone}'.");
+                        if (!seen.Add(zone))
+                            throw new FormatException($"Level '{levelId}': progress lamp {i} (room '{lamp.roomId}') lists zone '{zone}' twice.");
+                    }
+                }
                 RoomLayout room = lamp != null ? Room(lamp.roomId) : null;
                 if (room == null)
                     throw new FormatException($"Level '{levelId}': progress lamp names unknown room '{lamp?.roomId}'.");
@@ -650,6 +667,11 @@ namespace NullSpace.Rooms
         /// <summary>The wall the row hangs on: North | South | East | West.</summary>
         public string face;
         public Vector3 center;
+        /// <summary>
+        /// Optional: the zones this row shows (ids of <see cref="LevelLayout.zones"/>), in the level's zone order whatever
+        /// the order here. Empty / absent = every zone (e.g. a level can leave out a zone the light never reaches).
+        /// </summary>
+        public List<string> zones = new List<string>();
 
         public WallSide Side => Enum.TryParse(face, true, out WallSide side) && Enum.IsDefined(typeof(WallSide), side)
             ? side : (WallSide)(-1);

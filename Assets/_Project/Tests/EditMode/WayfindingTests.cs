@@ -4,7 +4,9 @@ using System.IO;
 using System.Linq;
 using NullSpace.Core;
 using NullSpace.EditorTools;
+using NullSpace.Puzzles;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using NullSpace.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -209,6 +211,53 @@ namespace NullSpace.Tests.EditMode
                 l.connections.RemoveAll(c => c.a.EndsWith("_F", StringComparison.Ordinal)); // level-wide fold cap 1
                 l.progressLamps.Add(new ProgressLampLayout { roomId = "Room_A1", face = "North", center = Vector3.up });
             }, "need zones");
+        }
+
+        [Test]
+        public void ProgressLamps_OptionalZoneList_IsValidated()
+        {
+            ProgressLampLayout Lamp(params string[] zones) => new ProgressLampLayout
+                { roomId = "Room_A1", face = "North", center = Vector3.up, zones = new List<string>(zones) };
+            Expect(l => l.progressLamps.Add(Lamp()), null);
+            Expect(l => l.progressLamps.Add(Lamp("B")), null);
+            Expect(l => l.progressLamps.Add(Lamp("B", "A")), null);
+            Expect(l => { l.progressLamps.Add(Lamp()); l.progressLamps.Add(Lamp("Q")); },
+                $"Level '{ZoneTestLevels.LevelId}': progress lamp 1 (room 'Room_A1') names unknown zone 'Q'");
+            Expect(l => l.progressLamps.Add(Lamp("A", "A")), "progress lamp 0 (room 'Room_A1') lists zone 'A' twice");
+
+            LevelLayout json = LevelLayout.FromJson(File.ReadAllText(LevelSceneGenerator.LevelsFolder + "/Sandbox_Zones_01.json"));
+            Assert.IsEmpty(json.progressLamps[0].zones, "absent key = every zone");
+            LevelLayout school = LevelLayout.FromJson(File.ReadAllText(LevelSceneGenerator.LevelsFolder + "/Level_C4_School.json"));
+            Assert.IsTrue(school.progressLamps.Count > 0);
+            foreach (ProgressLampLayout lamp in school.progressLamps)
+                CollectionAssert.AreEqual(new[] { "A", "B", "E", "C", "L" }, lamp.zones, "the shaft (D) never gets light");
+        }
+
+        [Test]
+        public void ZoneProgress_CreditsEveryRoomAlongASegment()
+        {
+            // Three stacked rooms (y 0-4 = R1 / zone Z1, 4-8 = R2 / Z2, 8-12 = R3 / Z3) and one off to the side (R4 / Z4).
+            string RoomAt(Vector3 p) => Mathf.Abs(p.x) > 2f ? (p.x > 6f && p.x < 10f ? "R4" : null)
+                : p.y < 0f ? null : p.y < 4f ? "R1" : p.y < 8f ? "R2" : p.y < 12f ? "R3" : null;
+            string ZoneOf(string room) => room == null ? null : "Z" + room.Substring(1);
+            var zones = new HashSet<string>();
+            // A segment starting high in R3 that runs down through grilles to R1's floor: one segment, three rooms.
+            ZoneProgress.AddZonesAlong(new BeamSegment { From = new Vector3(0f, 11f, 0f), To = new Vector3(0.5f, 0.1f, 0.5f), RoomId = "R3" },
+                RoomAt, ZoneOf, zones);
+            CollectionAssert.AreEquivalent(new[] { "Z1", "Z2", "Z3" }, zones);
+
+            // A room crossed for just over one sample step is still credited; the origin room always counts.
+            zones.Clear();
+            ZoneProgress.AddZonesAlong(new BeamSegment { From = new Vector3(5.9f, 4f, 0f), To = new Vector3(6.3f, 4f, 0f), RoomId = "R2" },
+                RoomAt, ZoneOf, zones);
+            CollectionAssert.AreEquivalent(new[] { "Z2", "Z4" }, zones);
+
+            // Outside every room / zero-length segments add only the origin room's zone.
+            zones.Clear();
+            ZoneProgress.AddZonesAlong(new BeamSegment { From = new Vector3(20f, 1f, 0f), To = new Vector3(20f, 1f, 0f), RoomId = null },
+                RoomAt, ZoneOf, zones);
+            Assert.IsEmpty(zones);
+            Assert.LessOrEqual(ZoneProgress.SampleStep, 0.25f);
         }
 
         static void Expect(Action<LevelLayout> change, string message)

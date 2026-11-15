@@ -8,7 +8,9 @@ namespace NullSpace.Puzzles
 {
     /// <summary>
     /// Ch4 §5.1 / §8.1: which zones the level's light beams pass through right now. A zone is reached when a segment
-    /// of any <see cref="LightBeamSystem.Traces"/> lies in one of its rooms. Recomputed whenever the beam system
+    /// of any <see cref="LightBeamSystem.Traces"/> passes through one of its rooms: every room along the segment counts,
+    /// not only the room at its origin (a segment runs on through floor grilles and small holes without splitting;
+    /// sampled every <see cref="SampleStep"/> m with the beam world's own room test, <see cref="AddZonesAlong"/>). Recomputed whenever the beam system
     /// recomputes (rotation, every physics step, reset, checkpoint load); <see cref="Changed"/> fires only when the set
     /// differs. Generated only in levels with zones (scene object <c>ZoneProgress</c>); without light beams nothing is
     /// ever reached.
@@ -56,6 +58,36 @@ namespace NullSpace.Puzzles
             Recompute();
         }
 
+        /// <summary>Same room test as <see cref="PhysicsBeamWorld.RoomAt"/> (shell box + half a wall).</summary>
+        string RoomAt(Vector3 p)
+        {
+            foreach (RoomShell room in m_Graph.Rooms)
+                if (room.Contains(p, room.WallThickness * 0.5f + 0.002f)) return room.RoomId;
+            return null;
+        }
+
+        /// <summary>Spacing of the samples <see cref="AddZonesAlong"/> takes along a segment, in metres.</summary>
+        public const float SampleStep = 0.25f;
+
+        /// <summary>
+        /// Adds to <paramref name="into"/> the zone of every room the segment passes through: its origin room
+        /// (<see cref="BeamSegment.RoomId"/>) and the room at each sample, spaced at most <see cref="SampleStep"/> m
+        /// from <see cref="BeamSegment.From"/> to <see cref="BeamSegment.To"/> (both ends included). Pure logic.
+        /// </summary>
+        public static void AddZonesAlong(BeamSegment segment, Func<Vector3, string> roomAt, Func<string, string> zoneOfRoom,
+            ISet<string> into)
+        {
+            string zone = zoneOfRoom(segment.RoomId);
+            if (zone != null) into.Add(zone);
+            float length = Vector3.Distance(segment.From, segment.To);
+            int steps = Mathf.Max(1, Mathf.CeilToInt(length / SampleStep));
+            for (int i = 0; i <= steps; i++)
+            {
+                zone = zoneOfRoom(roomAt(Vector3.Lerp(segment.From, segment.To, i / (float)steps)));
+                if (zone != null) into.Add(zone);
+            }
+        }
+
         void OnDestroy()
         {
             if (m_Beams != null) m_Beams.Recomputed -= Recompute;
@@ -68,10 +100,7 @@ namespace NullSpace.Puzzles
             if (m_Beams != null)
                 foreach (BeamTrace trace in m_Beams.Traces)
                     foreach (BeamSegment segment in trace.Segments)
-                    {
-                        string zone = m_Graph.ZoneOfRoom(segment.RoomId);
-                        if (zone != null) m_Scratch.Add(zone);
-                    }
+                        AddZonesAlong(segment, RoomAt, m_Graph.ZoneOfRoom, m_Scratch);
             if (m_Scratch.SetEquals(m_Reached)) return;
             (m_Reached, m_Scratch) = (m_Scratch, m_Reached);
             ChangeCount++;

@@ -299,8 +299,9 @@ def build():
     }
     zones = [{'id': z, 'rooms': [RID(r) for r in zone_rooms[z]], 'maxActiveFolds': 1, 'checkpoints': checkpoints[z]}
              for z, _ in ZONES]
-    lamps = [{'roomId': RID(f'Q{k}'), 'face': 'West', 'center': V(-2.0, 2.6, 0.0)} for k in range(1, 6)]
-    lamps.append({'roomId': RID('LOBBY'), 'face': 'South', 'center': V(0.0, 3.2, -ld / 2)})
+    lit_zones = [z for z, _ in ZONES if z != 'D']           # the shaft never receives light: its lamp would never light
+    lamps = [{'roomId': RID(f'Q{k}'), 'face': 'West', 'center': V(-2.0, 2.6, 0.0), 'zones': lit_zones} for k in range(1, 6)]
+    lamps.append({'roomId': RID('LOBBY'), 'face': 'South', 'center': V(0.0, 3.2, -ld / 2), 'zones': lit_zones})
 
     level = {
         'levelId': LEVEL_ID,
