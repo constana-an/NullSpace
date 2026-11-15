@@ -6,7 +6,7 @@
 | 依据 | 总图 `../Level_C4_School_v0.2_Master.md` §2.1、§3 A 行、§4；概念稿 §4 A、§8 |
 | 数据 | `Tools/LevelSolver/c4_school/zone_a.py`（本区内容，`STUBBED = False`）；关卡 JSON 由 `gen_c4_school.py` 生成（本分支未提交 JSON，由 lead 重新生成） |
 | 证明工具 | `solve.py`（房间图搜索）、`Tools/LevelSolver/c4_school/zone_a_proof.py`（**本区新增**：瞄准表 + 带瞄准规则 / 回程路线的搜索）、`trace_c4_school.py`（光路） |
-| 测试 | `Tools/LevelSolver/tests/test_c4_zone_a.py`（18 项；全部搜索都带物理门过滤） |
+| 测试 | `Tools/LevelSolver/tests/test_c4_zone_a.py`（18 项，约 60 秒，其中共用的 setUpClass 约 50 秒——瞄准表 + 生成 + 本区物理门剖面；单项都在 5 秒以内；全部搜索都带物理门过滤） |
 | 图 | `../img/C4_zone_a.png`（平面 + 502/503 剖面，`c4_school/draw_zone_a.py` 从生成的关卡画） |
 | 状态 | v0.2 2026-11-15 设计 + 离线证明；**v0.3 2026-11-15 修 Issue #43（低折痕对出不去）**，全部证明在 `--physical-doors` 口径下重跑；Unity 未跑 |
 
@@ -129,16 +129,16 @@ v0.3 中凡是说"低折痕"的地方都指南墙上的这一对；正文中 v0.
 `solve.py` 不模拟瞄准。`zone_a_proof.py` 用求解器同一套盒子几何，按 `SocketAim` 规则（门洞平面交点在 宽/2+0.3、高/2+0.3 以内；FOLD 20 m、CUT 3 m；射线到"距离 − 墙厚 − 0.05"之间不碰任何碰撞体），对**走得到的**位置取样：胶囊 r 0.35、高 1.8、眼高 1.65，从房间的落地门洞前泛洪（4 邻接），每个位置再加跳起的两个眼高（2.2、2.75）。
 
 ```
-$ python3 Tools/LevelSolver/c4_school/zone_a_proof.py --generated --aim-step 0.1
-  Socket_502_cE      cut  from 502  AIMABLE     nearest 0.49 m   [16175 eyes]
-  Socket_502_fH      fold from 502  AIMABLE     nearest 0.50 m   [16175 eyes]
-  Socket_502_fL      fold from 502  AIMABLE     nearest 0.49 m   [16175 eyes]
-  Socket_503_cF      cut  from 503  AIMABLE     nearest 1.78 m   [14886 eyes]
-  Socket_503_cW      cut  from 503  AIMABLE     nearest 0.49 m   [14886 eyes]
-  Socket_503_fH      fold from 503  not aimable  [14886 eyes]
-  Socket_503_fL      fold from 503  AIMABLE     nearest 0.49 m   [14997 eyes]   ← v0.3：南墙，e.g. eye (18.16, 17.65, −3.64)
+$ python3 Tools/LevelSolver/c4_school/zone_a_proof.py --generated --aim-step 0.1      # v0.3，带物理门过滤
+  Socket_502_cE      cut  from 502  AIMABLE     nearest 0.49 m   [16286 eyes]
+  Socket_502_fH      fold from 502  AIMABLE     nearest 0.50 m   [16286 eyes]
+  Socket_502_fL      fold from 502  AIMABLE     nearest 0.49 m   [16286 eyes]   ← 南墙，e.g. eye (9.66, 17.65, −3.64)
+  Socket_503_cF      cut  from 503  AIMABLE     nearest 1.78 m   [14997 eyes]
+  Socket_503_cW      cut  from 503  AIMABLE     nearest 0.49 m   [14997 eyes]
+  Socket_503_fH      fold from 503  not aimable  [14997 eyes]
+  Socket_503_fL      fold from 503  AIMABLE     nearest 0.49 m   [14997 eyes]   ← 南墙，e.g. eye (18.16, 17.65, −3.64)
   AIM_RULES (never a FOLD source / never CUT from its own room): ['Socket_503_fH']
-  Socket_503_fH with the partition cut open (panels gone, eyes also in the hole): not aimable [15894 eyes]
+  Socket_503_fH with the partition cut open (panels gone, eyes also in the hole): not aimable [16005 eyes]
 ```
 另跑过 0.05 m 网格：503_fH 不可瞄（59 328 个眼位；隔墙剪开时 63 141 个，含站在洞里）。对照：去掉两块展板后 503_fH 可瞄（`test_without_the_board_the_high_panel_is_aimable`）。
 
@@ -147,7 +147,7 @@ $ python3 Tools/LevelSolver/c4_school/zone_a_proof.py --generated --aim-step 0.1
 ### 4.2 带瞄准规则的区域搜索（无回程、无区域重置）
 ```
 -- baseline
-   states=645 solvable=True shortest=9 solutions=2 dead=36
+   states=645 solvable=True shortest=9 solutions=2 dead=36          ← v0.3 与 v0.2 相同
    #1: traverse 501_n->G5_s1 | traverse G5_s2->502_n | cut 502_cE | traverse 502_cE->503_cW | traverse 503_cW->502_cE
        | fold 502_fH 503_fH | traverse 502_cE->503_cW | cut 503_cF | traverse 503_cF->403_cC
    #2: …同上，但先剪地面再回 502 折

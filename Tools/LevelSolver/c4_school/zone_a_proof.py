@@ -197,11 +197,35 @@ def aim_rules(table):
 
 
 # ------------------------------------------------------------------ portal clearance and exit boxes (Issue #43)
+def _zone_doors(rooms):
+    """portal_clearance._candidate_doors restricted to `rooms` (the full-level audit takes minutes; the search only
+    ever departs from zone A's rooms, and the exit cut is a real opening)."""
+    import portal_clearance as pc
+    full = pc._candidate_doors
+
+    def only(level, model):
+        return (d for d in full(level, model) if d.room.rid in rooms)
+    return pc, full, only
+
+
+def apply_physical_filter(level, rooms=ZONE_ROOMS):
+    """portal_clearance.apply_physical_filter (= solve.py --physical-doors), profiled for `rooms` only."""
+    pc, full, only = _zone_doors(set(rooms))
+    pc._candidate_doors = only
+    try:
+        return pc.apply_physical_filter(level, level.raw)
+    finally:
+        pc._candidate_doors = full
+
+
 def clearance_rows(path=LEVEL):
     """portal_clearance.table rows for zone A's teleport doors (departable poses only)."""
-    import portal_clearance
-    data = LevelModel(src(path)).d
-    return [r for r in portal_clearance.table(data) if r['room'] in ZONE_ROOMS]
+    pc, full, only = _zone_doors(set(ZONE_ROOMS))
+    pc._candidate_doors = only
+    try:
+        return pc.table(LevelModel(src(path)).d)
+    finally:
+        pc._candidate_doors = full
 
 
 def exit_box_free(path, sid):
@@ -223,8 +247,7 @@ def make_level(blocked=frozenset(), return_route=False, zone_reset=False, path=L
     `--physical-doors`): departures through doors that portal_clearance.py finds blocked by a neighbour are refused."""
     level = solve.Level(src(path), zone_scope=dict(SCOPE), zone_reset=zone_reset)
     if physical:
-        import portal_clearance
-        portal_clearance.apply_physical_filter(level, level.raw)
+        apply_physical_filter(level)
     base = level.legacy_moves
     scope = level.scope_rooms
     level.zone_a = dict(blocked=frozenset(blocked), return_route=return_route)

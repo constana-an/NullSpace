@@ -1,4 +1,5 @@
-"""Level_C4_School zone A (5F): pins Documentation/GDD/c4/zones/Zone_A_v0.2.md.
+"""Level_C4_School zone A (5F): pins Documentation/GDD/c4/zones/Zone_A_v0.2.md (v0.3 content: low fold pair on the
+south exterior walls, Issue #43). Every search applies the physical-door filter (= solve.py --physical-doors).
 
 The level is built in memory by gen_c4_school.build() (zone modules included), so the test does not depend on the
 committed JSON being regenerated. Aim facts come from c4_school/zone_a_proof.py (SocketAim rules on the solver's box
@@ -100,6 +101,45 @@ class ZoneA(unittest.TestCase):
         poses = tuple(r.pose for r in model.rooms)
         self.assertIn('Socket_403_cC', beams.reached(poses, links | cut, cut, ()))
         self.assertNotIn('Socket_503_cF', beams.reached(poses, opened, opened, ()))
+
+    # ---------------------------------------------------------------- portal clearance (Issue #43) and exit boxes
+    def test_low_fold_pair_is_on_the_south_exterior_walls(self):
+        rooms = {r['roomId']: r for r in self.data['rooms']}
+        for rid, sid in (('Room_502', 'Socket_502_fL'), ('Room_503', 'Socket_503_fL')):
+            d = next(d for d in rooms[rid]['doors'] if d['socketId'] == sid)
+            self.assertEqual((d['wall'], d.get('offset'), d.get('elevation', 0)), ('South', 2.0, 0))
+            south = [w['offset'] for w in rooms[rid]['windows'] if w['wall'] == 'South']
+            self.assertEqual(south, [-2.0])                     # the east south window gave way to the panel
+
+    def test_every_departable_teleport_door_of_zone_a_can_be_left(self):
+        rows = Z.clearance_rows(self.data)
+        self.assertEqual(sorted(r['socket'] for r in rows), ['Socket_502_fL', 'Socket_503_fL'])
+        for r in rows:
+            self.assertGreater(r['clearance'], 0.5, r['socket'])   # 0.64 m: nothing behind an exterior wall
+
+    def test_v02_party_wall_panels_could_not_be_left(self):
+        # Control: the v0.2 positions (502 West / 503 East) back onto 501 / 504; with the physical filter the first-
+        # reaction line breaks at the traversal.
+        data = copy.deepcopy(self.data)
+        rooms = {r['roomId']: r for r in data['rooms']}
+        for rid, sid, wall in (('Room_502', 'Socket_502_fL', 'West'), ('Room_503', 'Socket_503_fL', 'East')):
+            d = next(d for d in rooms[rid]['doors'] if d['socketId'] == sid)
+            d['wall'] = wall
+            d.pop('offset', None)
+        rows = {r['socket']: r for r in Z.clearance_rows(data)}
+        self.assertLessEqual(rows['Socket_502_fL']['clearance'], 0)
+        self.assertLessEqual(rows['Socket_503_fL']['clearance'], 0)
+
+    def test_fold_exit_boxes(self):
+        for sid in ('Socket_502_fL', 'Socket_503_fL', 'Socket_502_fH'):
+            self.assertEqual(Z.exit_box_free(self.data, sid), (True, []), sid)
+        self.assertEqual(Z.exit_box_free(self.data, 'Socket_503_fH'), (False, ['Fixture_Board_503_Front']))
+
+    def test_low_fold_is_walkable_both_ways(self):
+        lvl = self.level
+        st = path_moves(lvl, START + [('fold', 'Socket_502_fL', 'Socket_503_fL'), tr('502_fL', '503_fL')])
+        self.assertEqual(st.room, 'Room_503')
+        self.assertIn(tr('503_fL', '502_fL'), dict(lvl.moves(st)))
 
     # ---------------------------------------------------------------- main solution
     def test_shortest_solution(self):
