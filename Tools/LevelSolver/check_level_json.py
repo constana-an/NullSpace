@@ -374,10 +374,11 @@ def check_zones(level, rooms, socks):
 # PORTAL_CLEARANCE_PENDING: known violations awaiting a design decision (Documentation/Issues.md #43); reported as
 # warnings so the generator's self-check stays usable. Remove an entry once its fix lands; a new violation is an error.
 # PORTAL_CLEARANCE_ACCEPTED: doors deliberately never left by the player (reason required).
-PORTAL_CLEARANCE_PENDING = {
-    ('Level_C4_School', 'Socket_403_rF'): 'B floor hatch on 303 ceiling; light-only once B reset lands outside 403 (#43)',
+PORTAL_CLEARANCE_PENDING = {}
+PORTAL_CLEARANCE_ACCEPTED = {
+    # B v0.3: the floor hatch sits on 303's ceiling; only the beam uses it. A dark 403 is left by Box_B404 on Plate_404.
+    ('Level_C4_School', 'Socket_403_rF'): 'light-only',
 }
-PORTAL_CLEARANCE_ACCEPTED = {}
 
 
 def check_portal_clearance(level, warnings):

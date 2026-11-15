@@ -14,7 +14,7 @@ LEVEL = ROOT / 'Assets/_Project/Data/Levels/Level_C4_School.json'
 OUT = ROOT / 'Documentation/GDD/c4/img/C4_zone_B_plan.png'
 plt.rcParams['font.sans-serif'] = ['PingFang SC', 'Heiti SC', 'Arial Unicode MS', 'DejaVu Sans']
 
-NAMES = {'401': '401 准备室', '402': '402 化学实验室', '403': '403 落点间', '404': '404 仪器室', 'G4': 'G4 四楼外廊',
+NAMES = {'401': '401 准备室', '402': '402 化学实验室', '403': '403 物理实验室', '404': '404 仪器室', 'G4': 'G4 四楼外廊',
          'T4': 'T4', 'Q4': 'Q4 前室'}
 
 
@@ -41,7 +41,8 @@ def main():
                 red = dr['kind'] == 'Reconfigurable'
                 ax.add_patch(Rectangle((cx - 1.1, cz - 1.1), 2.2, 2.2, fill=False, ec='#d22' if red else '#888',
                                        lw=2, ls='-' if wall == 'Floor' else '--'))
-                ax.text(cx, cz - 0.15, sid[7:] + ('\n(地面，人下不去)' if wall == 'Floor' else '\n(天花板)'), ha='center',
+                lx = cx + (2.3 if sid == 'Socket_403_cC' else 0)   # 403_cC: beside the hatch, clear of the cp_b star
+                ax.text(lx, cz - 0.15, sid[7:] + ('\n(地面，人下不去)' if wall == 'Floor' else '\n(天花板)'), ha='center',
                         fontsize=7, color='#d22' if red else '#666')
                 continue
             if sid in open_s:

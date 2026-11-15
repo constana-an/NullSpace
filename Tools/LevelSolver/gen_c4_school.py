@@ -119,7 +119,7 @@ ZONES = [  # JSON order = progress-lamp order (light order first; D never receiv
 DISPLAY = {
     '501': ('五(1)班', 'Class 5-1'), '502': ('五(2)班', 'Class 5-2'), '503': ('五(3)班', 'Class 5-3'),
     '504': ('杂物间', 'Storeroom'), 'G5': ('五楼外廊', '5F Gallery'), 'T5': ('五楼卫生间', '5F Washroom'),
-    '401': ('准备室', 'Prep Room'), '402': ('化学实验室', 'Chemistry Lab'), '403': ('落点间', 'Landing Room'),
+    '401': ('准备室', 'Prep Room'), '402': ('化学实验室', 'Chemistry Lab'), '403': ('物理实验室', 'Physics Lab'),
     '404': ('仪器室', 'Instrument Room'), 'G4': ('四楼外廊', '4F Gallery'), 'T4': ('四楼卫生间', '4F Washroom'),
     '301': ('三(1)班', 'Class 3-1'), '302': ('三(2)班', 'Class 3-2'), '303': ('三(3)班', 'Class 3-3'),
     '304': ('锁着的教室', 'Locked Classroom'), 'G3': ('三楼外廊', '3F Gallery'), 'T3': ('三楼卫生间', '3F Washroom'),

@@ -53,6 +53,17 @@
       "size": 1.4
     },
     {
+      "id": "Box_B404",
+      "type": "Box",
+      "roomId": "Room_404",
+      "position": {
+        "x": -1.6,
+        "y": 0.0,
+        "z": -1.85
+      },
+      "size": 1.4
+    },
+    {
       "id": "Box_E304",
       "type": "Box",
       "roomId": "Room_304",
@@ -1308,6 +1319,85 @@
           "offset": 0.4375,
           "offsetZ": -0.625,
           "size": 0.6
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Cabinet_404_S",
+          "type": "Block",
+          "look": "shelf",
+          "center": {
+            "x": -0.675,
+            "y": 1.1,
+            "z": -2.9
+          },
+          "size": {
+            "x": 4.45,
+            "y": 2.2,
+            "z": 0.6
+          }
+        },
+        {
+          "id": "Rail_404_N",
+          "type": "Block",
+          "center": {
+            "x": -0.675,
+            "y": 0.125,
+            "z": -1.04
+          },
+          "size": {
+            "x": 4.45,
+            "y": 0.25,
+            "z": 0.12
+          }
+        },
+        {
+          "id": "Curb_404_W",
+          "type": "Block",
+          "center": {
+            "x": -2.6,
+            "y": 0.125,
+            "z": -1.85
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.25,
+            "z": 1.5
+          }
+        },
+        {
+          "id": "Curb_404_E",
+          "type": "Block",
+          "center": {
+            "x": 1.25,
+            "y": 0.125,
+            "z": -1.85
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.25,
+            "z": 1.5
+          }
+        },
+        {
+          "id": "Tray_404",
+          "type": "Tray",
+          "face": "Floor",
+          "center": {
+            "x": 0.25,
+            "y": 0.0,
+            "z": -1.85
+          },
+          "inner": 0.8,
+          "rim": 0.05,
+          "depth": 0.02,
+          "plate": {
+            "id": "Plate_404",
+            "powers": [
+              "Socket_403_n",
+              "Socket_G4_s3"
+            ]
+          }
         }
       ]
     },

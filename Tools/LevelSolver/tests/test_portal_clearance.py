@@ -33,11 +33,13 @@ class SchoolAuditTests(unittest.TestCase):
     def blocked(self, sid):
         return sorted({r['pose'] for r in self.rows[sid] if r['clearance'] <= 0})
 
-    def test_static_violations_are_exactly_the_pending_list(self):
+    def test_static_violations_are_exactly_the_listed_ones(self):
         rot = {r['roomId'] for r in SCHOOL['rooms'] if (r.get('rotation') or {}).get('allowedAxes')}
         found = {r['socket'] for r in PC.violations(SCHOOL) if r['room'] not in rot}
-        pending = {s for (lid, s) in CJ.PORTAL_CLEARANCE_PENDING if lid == 'Level_C4_School'}
-        self.assertEqual(found, pending)
+        listed = {s for (lid, s) in {**CJ.PORTAL_CLEARANCE_PENDING, **CJ.PORTAL_CLEARANCE_ACCEPTED}
+                  if lid == 'Level_C4_School'}
+        self.assertEqual(found, listed)
+        self.assertEqual(found, {'Socket_403_rF'})
 
     def test_named_blockers(self):
         cases = {'Socket_403_rF': 'Room_303'}
@@ -81,10 +83,10 @@ class RuleTests(unittest.TestCase):
         self.assertIn('blocked by Room_', msg)
         self.assertIn('clearance', msg)
 
-    def test_school_passes_with_pending_warnings(self):
+    def test_school_passes_without_warnings(self):
         home, warnings = CJ.check(copy.deepcopy(SCHOOL))
         self.assertEqual(home, 'Room_501')
-        self.assertEqual(sum('portal clearance (pending' in w for w in warnings), len(CJ.PORTAL_CLEARANCE_PENDING))
+        self.assertEqual(sum('portal clearance (pending' in w for w in warnings), 0)
 
     def test_unzoned_and_sandbox_levels_are_out_of_scope(self):
         for name in ('Sandbox_Scale_01', 'Level_03_Connection'):
@@ -107,12 +109,11 @@ class RuleTests(unittest.TestCase):
             with self.subTest(sid=sid):
                 self.assertGreater(min(r['clearance'] for r in rows[sid]), 0.3)
 
-    # End state: the A and B fixes (separate worktrees) empty the known list. Until both are merged this is an expected
-    # failure; once the list is empty it passes as an "unexpected success", which fails the run: then delete the
-    # decorator (and the list entries' tests above keep the list honest in the meantime).
-    @unittest.expectedFailure
+    # End state of the stage 3 audit (Issue #43): nothing pending; the only blocked static door is accepted (403_rF).
     def test_known_list_is_empty(self):
         self.assertEqual(CJ.PORTAL_CLEARANCE_PENDING, {})
+        self.assertEqual(set(CJ.PORTAL_CLEARANCE_ACCEPTED), {('Level_C4_School', 'Socket_403_rF')})
+        self.assertTrue(all(CJ.PORTAL_CLEARANCE_ACCEPTED.values()), 'every accepted door needs a reason')
 
     def test_floor_hatch_over_a_gap_is_clear(self):
         """Control: the cube's floor-hatch poses (nothing below the cube) are departable."""
