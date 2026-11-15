@@ -1469,7 +1469,8 @@
         },
         {
           "socketId": "Socket_502_fL",
-          "wall": "West",
+          "wall": "South",
+          "offset": 2.0,
           "kind": "Fold"
         },
         {
@@ -1483,13 +1484,6 @@
         {
           "wall": "South",
           "offset": -2.0,
-          "elevation": 0.9,
-          "width": 3.0,
-          "height": 2.5
-        },
-        {
-          "wall": "South",
-          "offset": 2.0,
           "elevation": 0.9,
           "width": 3.0,
           "height": 2.5
@@ -1550,7 +1544,8 @@
         },
         {
           "socketId": "Socket_503_fL",
-          "wall": "East",
+          "wall": "South",
+          "offset": 2.0,
           "kind": "Fold"
         },
         {
@@ -1564,13 +1559,6 @@
         {
           "wall": "South",
           "offset": -2.0,
-          "elevation": 0.9,
-          "width": 3.0,
-          "height": 2.5
-        },
-        {
-          "wall": "South",
-          "offset": 2.0,
           "elevation": 0.9,
           "width": 3.0,
           "height": 2.5

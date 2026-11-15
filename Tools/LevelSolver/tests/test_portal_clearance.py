@@ -40,7 +40,7 @@ class SchoolAuditTests(unittest.TestCase):
         self.assertEqual(found, pending)
 
     def test_named_blockers(self):
-        cases = {'Socket_502_fL': 'Room_501', 'Socket_503_fL': 'Room_504', 'Socket_403_rF': 'Room_303'}
+        cases = {'Socket_403_rF': 'Room_303'}
         for sid, room in cases.items():
             with self.subTest(sid=sid):
                 (r,) = self.rows[sid]
@@ -100,20 +100,12 @@ class RuleTests(unittest.TestCase):
                 (r,) = rows[sid]
                 self.assertGreater(r['clearance'], 0.3)          # membrane of the other door counted as solid
 
-    def test_proposed_zone_a_fix_clears_the_rule(self):
-        """v0.3 §6.3 #3 (assigned to the zone A fix designer): the low fold pair on the exterior south walls."""
-        fixed = copy.deepcopy(SCHOOL)
-        rooms = {r['roomId']: r for r in fixed['rooms']}
-        for rid, sid in (('Room_502', 'Socket_502_fL'), ('Room_503', 'Socket_503_fL')):
-            r = rooms[rid]
-            d = next((d for d in r['doors'] if d['socketId'] == sid), None)
-            if d is None:
-                self.skipTest('zone A fix already merged')
-            d['wall'], d['offset'] = 'South', 2.0
-            r['windows'] = [w for w in r['windows'] if not (w['wall'] == 'South' and w['offset'] == 2.0)]
-        left = {r['socket'] for r in PC.violations(fixed) if r['room'] != 'Room_LT'}
-        self.assertNotIn('Socket_502_fL', left)
-        self.assertNotIn('Socket_503_fL', left)
+    def test_zone_a_low_folds_are_clear(self):
+        """Zone A v0.3 (77be750): the low fold pair sits on the exterior south walls."""
+        rows = by_socket(PC.table(SCHOOL))
+        for sid in ('Socket_502_fL', 'Socket_503_fL'):
+            with self.subTest(sid=sid):
+                self.assertGreater(min(r['clearance'] for r in rows[sid]), 0.3)
 
     # End state: the A and B fixes (separate worktrees) empty the known list. Until both are merged this is an expected
     # failure; once the list is empty it passes as an "unexpected success", which fails the run: then delete the

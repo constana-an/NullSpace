@@ -375,8 +375,6 @@ def check_zones(level, rooms, socks):
 # warnings so the generator's self-check stays usable. Remove an entry once its fix lands; a new violation is an error.
 # PORTAL_CLEARANCE_ACCEPTED: doors deliberately never left by the player (reason required).
 PORTAL_CLEARANCE_PENDING = {
-    ('Level_C4_School', 'Socket_502_fL'): 'A low fold: backs onto 501 east wall (#43)',
-    ('Level_C4_School', 'Socket_503_fL'): 'A low fold: backs onto 504 west wall (#43)',
     ('Level_C4_School', 'Socket_403_rF'): 'B floor hatch on 303 ceiling; light-only once B reset lands outside 403 (#43)',
 }
 PORTAL_CLEARANCE_ACCEPTED = {}
