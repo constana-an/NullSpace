@@ -26,6 +26,9 @@
             <ui:Label name="toast-text" class="toast-text" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:VisualElement name="zone-banner-layer" class="layer zone-banner-layer" picking-mode="Ignore">
+        <ui:Label name="zone-banner" class="zone-banner" picking-mode="Ignore" />
+    </ui:VisualElement>
     <ui:VisualElement name="stuck-layer" class="layer layer--top stuck-layer" picking-mode="Ignore">
         <ui:VisualElement name="stuck-hint" class="stuck-hint" picking-mode="Ignore">
             <ui:VisualElement class="stuck-hint__icon" picking-mode="Ignore">
@@ -41,6 +44,7 @@
     <ui:VisualElement name="scanner-layer" class="layer layer--right" picking-mode="Ignore">
         <ui:VisualElement name="scanner" class="scanner" picking-mode="Ignore">
             <ui:VisualElement name="scanner-body" class="scanner-body" picking-mode="Ignore" />
+            <ui:VisualElement name="scanner-map" class="scanner-map" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />

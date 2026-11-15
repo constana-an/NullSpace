@@ -74,6 +74,25 @@ namespace NullSpace.UI
         /// <summary>The stuck prompt's text, empty when hidden (tests).</summary>
         public string StuckPromptText => StuckPromptVisible && m_StuckText != null ? m_StuckText.text : "";
 
+        // Ch4 §5.2 zone banner.
+        const float ZoneBannerSeconds = 2f;
+        const float ZoneBannerFade = 0.4f;
+        const string ZoneBannerVisibleClass = "zone-banner--visible";
+        Label m_ZoneBanner;
+        CheckpointDirector m_Checkpoints;
+        LevelNames m_ZoneNames;
+        string m_BannerZone;
+        float m_BannerStart = float.NegativeInfinity;
+
+        /// <summary>The zone banner is up (2 s after entering a zone; tests).</summary>
+        public bool ZoneBannerVisible => m_BannerZone != null && Time.time - m_BannerStart < ZoneBannerSeconds;
+        /// <summary>The zone banner's text, empty when hidden (tests).</summary>
+        public string ZoneBannerText => ZoneBannerVisible && m_ZoneNames != null ? m_ZoneNames.ZoneName(m_BannerZone) : "";
+        /// <summary>Banner opacity (fades in / out; reduced motion: on / off only).</summary>
+        public float ZoneBannerOpacity { get; private set; }
+        /// <summary>Banners shown so far (one per zone entry; tests).</summary>
+        public int ZoneBannerCount { get; private set; }
+
         /// <summary>Current toast text, empty when hidden (for tests).</summary>
         public string ToastText => Time.time < m_ToastUntil && m_ToastText != null ? m_ToastText.text : "";
 
@@ -89,6 +108,7 @@ namespace NullSpace.UI
             m_Lock = root.Q("lock-icon");
             m_Stuck = root.Q("stuck-hint");
             m_StuckText = root.Q<Label>("stuck-hint-text");
+            m_ZoneBanner = root.Q<Label>("zone-banner");
             if (m_CutRing == null)
             {
                 m_CutRing = new VisualElement { name = "cut-progress", pickingMode = PickingMode.Ignore };
@@ -128,6 +148,7 @@ namespace NullSpace.UI
                 traversal.Traversed -= OnTraversed;
             }
             if (discovery != null) discovery.Discovered -= OnSpotted;
+            if (m_Checkpoints != null) m_Checkpoints.ZoneEntered -= OnZoneEntered;
             if (input != null)
             {
                 input.ScanToggled -= OnScan;
@@ -183,6 +204,33 @@ namespace NullSpace.UI
             m_MoveHintEnabled = m_Hints.Exists(h => h.Trigger == HintTrigger.LevelStart && h.Verb == HintVerb.Move);
             if (rotation != null) rotation.ModeChanged += OnRotateModeChanged;
             if (connect != null) connect.ModeChanged += OnConnectModeChanged;
+            // Ch4 §5.2: zone banner, only in levels with zones (they have a CheckpointDirector).
+            m_Checkpoints = FindAnyObjectByType<CheckpointDirector>();
+            if (m_Checkpoints != null && m_Graph != null && m_Graph.LevelJson != null)
+            {
+                m_ZoneNames = new LevelNames(LevelLayout.FromJson(m_Graph.LevelJson.text));
+                m_Checkpoints.ZoneEntered += OnZoneEntered;
+            }
+            else m_Checkpoints = null;
+        }
+
+        void OnZoneEntered(string zone)
+        {
+            m_BannerZone = zone;
+            m_BannerStart = Time.time;
+            ZoneBannerCount++;
+        }
+
+        void UpdateZoneBanner()
+        {
+            if (m_ZoneBanner == null) return;
+            bool visible = ZoneBannerVisible;
+            float t = Time.time - m_BannerStart;
+            ZoneBannerOpacity = !visible ? 0f : ComfortSettings.Rotation == RotationComfort.ReducedMotion ? 1f
+                : Mathf.Clamp01(Mathf.Min(t / ZoneBannerFade, (ZoneBannerSeconds - t) / ZoneBannerFade));
+            m_ZoneBanner.EnableInClassList(ZoneBannerVisibleClass, visible);
+            m_ZoneBanner.style.opacity = ZoneBannerOpacity;
+            if (visible) m_ZoneBanner.text = ZoneBannerText; // follows a language switch
         }
 
         void OnDestroy()
@@ -252,6 +300,7 @@ namespace NullSpace.UI
             if (m_Toast != null) m_Toast.EnableInClassList(ToastVisibleClass, Time.time < m_ToastUntil);
             if (m_Lock != null) m_Lock.EnableInClassList(LockVisibleClass, LockIconVisible);
             UpdateStuck();
+            UpdateZoneBanner();
             if (m_Fade != null)
                 m_Fade.style.opacity = Mathf.Max(rotation != null ? rotation.FadeAlpha : 0f,
                     Mathf.Max(traversal != null ? traversal.FadeAlpha : 0f, puzzle != null ? puzzle.FadeAlpha : 0f));

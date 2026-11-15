@@ -68,8 +68,11 @@ def window(wall, offset, elevation=1.0, width=2.0, height=1.6):
     return {'wall': wall, 'offset': offset, 'elevation': elevation, 'width': width, 'height': height}
 
 
-def room(rid, pos, size, doors, windows=None, apertures=None, fixtures=None, rotation=None):
-    r = {'roomId': rid, 'position': pos, 'size': size, 'wallThickness': T, 'ceiling': True}
+def room(rid, pos, size, doors, windows=None, apertures=None, fixtures=None, rotation=None, name_key=None):
+    r = {'roomId': rid}
+    if name_key:
+        r['nameKey'] = name_key   # Ch4 S5: display name in the scanner location line (UiStrings.json)
+    r.update({'position': pos, 'size': size, 'wallThickness': T, 'ceiling': True})
     if rotation:
         r['rotation'] = rotation
     r['doors'] = doors
@@ -140,7 +143,8 @@ def build():
                 cdoors.append(door(sid(f, f'Cor_f{len([d for d in cdoors if d["socketId"].startswith(sid(f, "Cor_f"))])}'),
                                    'North', off, kind='Fold', elevation=FOLD_ELEV))
         corr_apertures = None
-        rooms.append(room(rid(f, 'Cor'), V(COR_CX, y, COR_CZ), V(COR_X, H, COR_D), cdoors, apertures=corr_apertures))
+        rooms.append(room(rid(f, 'Cor'), V(COR_CX, y, COR_CZ), V(COR_X, H, COR_D), cdoors, apertures=corr_apertures,
+                          name_key=f'room.scale.f{f}cor'))
         zone_rooms.append(rid(f, 'Cor'))
 
         # --- shaft
@@ -149,7 +153,7 @@ def build():
             sdoors.append(door(sid(f, 'Sh_d'), 'South', 0.0, passes='PlayerOnly'))
         if f < FLOORS:
             sdoors.append(door(sid(f, 'Sh_u'), 'North', 0.0, passes='PlayerOnly'))
-        rooms.append(room(rid(f, 'Sh'), V(SHAFT_CX, y, COR_CZ), V(SHAFT, H, SHAFT), sdoors))
+        rooms.append(room(rid(f, 'Sh'), V(SHAFT_CX, y, COR_CZ), V(SHAFT, H, SHAFT), sdoors, name_key=f'room.scale.f{f}sh'))
         zone_rooms.append(rid(f, 'Sh'))
         connections.append({'a': sid(f, 'Sh_e'), 'b': sid(f, 'Cor_w')})
         if f < FLOORS:
@@ -163,14 +167,15 @@ def build():
                           [door(sid(f, 'Cube_r0'), 'South', 0.0, kind='Reconfigurable'),
                            door(sid(f, 'Cube_r1'), 'North', 0.0, kind='Reconfigurable')],
                           apertures=cube_apertures,
-                          rotation={'allowedAxes': ['X'], 'initialQuarterTurns': 0, 'safetyMargin': 0.4}))
+                          rotation={'allowedAxes': ['X'], 'initialQuarterTurns': 0, 'safetyMargin': 0.4},
+                          name_key=f'room.scale.f{f}cube'))
         zone_rooms.append(rid(f, 'Cube'))
         # initial red links: cube <-> corridor, cube <-> classroom 1, corridor <-> classroom 3; Cor_r2 / C5_r stay open
         connections.append({'a': sid(f, 'Cube_r0'), 'b': sid(f, 'Cor_r0')})
         connections.append({'a': sid(f, 'Cube_r1'), 'b': sid(f, 'C1_r')})
         connections.append({'a': sid(f, 'Cor_r1'), 'b': sid(f, 'C3_r')})
 
-        zones.append({'id': f'Z{f}', 'nameKey': f'zone.sandbox.z{f}', 'rooms': zone_rooms, 'maxActiveFolds': 1,
+        zones.append({'id': f'Z{f}', 'nameKey': f'zone.scale.f{f}', 'rooms': zone_rooms, 'maxActiveFolds': 1,
                       'checkpoints': [{'id': f'cp_z{f}', 'roomId': rid(f, 'Cor'), 'center': V(-4.0, 0.0, 0.0),
                                        'size': V(3.0, 2.5, 3.0), 'spawn': V(-4.0, 0.0, 0.0), 'yaw': 0}]})
 

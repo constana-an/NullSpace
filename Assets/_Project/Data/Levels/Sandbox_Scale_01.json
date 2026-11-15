@@ -448,6 +448,7 @@
     },
     {
       "roomId": "Room_F1COR",
+      "nameKey": "room.scale.f1cor",
       "position": {
         "x": 25.5,
         "y": 0.0,
@@ -556,6 +557,7 @@
     },
     {
       "roomId": "Room_F1SH",
+      "nameKey": "room.scale.f1sh",
       "position": {
         "x": -6.5,
         "y": 0.0,
@@ -584,6 +586,7 @@
     },
     {
       "roomId": "Room_F1CUBE",
+      "nameKey": "room.scale.f1cube",
       "position": {
         "x": 4.0,
         "y": 0.0,
@@ -902,6 +905,7 @@
     },
     {
       "roomId": "Room_F2COR",
+      "nameKey": "room.scale.f2cor",
       "position": {
         "x": 25.5,
         "y": 4.0,
@@ -1010,6 +1014,7 @@
     },
     {
       "roomId": "Room_F2SH",
+      "nameKey": "room.scale.f2sh",
       "position": {
         "x": -6.5,
         "y": 4.0,
@@ -1044,6 +1049,7 @@
     },
     {
       "roomId": "Room_F2CUBE",
+      "nameKey": "room.scale.f2cube",
       "position": {
         "x": 14.0,
         "y": 4.0,
@@ -1362,6 +1368,7 @@
     },
     {
       "roomId": "Room_F3COR",
+      "nameKey": "room.scale.f3cor",
       "position": {
         "x": 25.5,
         "y": 8.0,
@@ -1470,6 +1477,7 @@
     },
     {
       "roomId": "Room_F3SH",
+      "nameKey": "room.scale.f3sh",
       "position": {
         "x": -6.5,
         "y": 8.0,
@@ -1504,6 +1512,7 @@
     },
     {
       "roomId": "Room_F3CUBE",
+      "nameKey": "room.scale.f3cube",
       "position": {
         "x": 24.0,
         "y": 8.0,
@@ -1831,6 +1840,7 @@
     },
     {
       "roomId": "Room_F4COR",
+      "nameKey": "room.scale.f4cor",
       "position": {
         "x": 25.5,
         "y": 12.0,
@@ -1939,6 +1949,7 @@
     },
     {
       "roomId": "Room_F4SH",
+      "nameKey": "room.scale.f4sh",
       "position": {
         "x": -6.5,
         "y": 12.0,
@@ -1973,6 +1984,7 @@
     },
     {
       "roomId": "Room_F4CUBE",
+      "nameKey": "room.scale.f4cube",
       "position": {
         "x": 34.0,
         "y": 12.0,
@@ -2300,6 +2312,7 @@
     },
     {
       "roomId": "Room_F5COR",
+      "nameKey": "room.scale.f5cor",
       "position": {
         "x": 25.5,
         "y": 16.0,
@@ -2408,6 +2421,7 @@
     },
     {
       "roomId": "Room_F5SH",
+      "nameKey": "room.scale.f5sh",
       "position": {
         "x": -6.5,
         "y": 16.0,
@@ -2442,6 +2456,7 @@
     },
     {
       "roomId": "Room_F5CUBE",
+      "nameKey": "room.scale.f5cube",
       "position": {
         "x": 44.0,
         "y": 16.0,
@@ -2873,6 +2888,7 @@
     },
     {
       "roomId": "Room_F6COR",
+      "nameKey": "room.scale.f6cor",
       "position": {
         "x": 25.5,
         "y": 20.0,
@@ -2985,6 +3001,7 @@
     },
     {
       "roomId": "Room_F6SH",
+      "nameKey": "room.scale.f6sh",
       "position": {
         "x": -6.5,
         "y": 20.0,
@@ -3013,6 +3030,7 @@
     },
     {
       "roomId": "Room_F6CUBE",
+      "nameKey": "room.scale.f6cube",
       "position": {
         "x": 54.0,
         "y": 20.0,
@@ -3358,7 +3376,7 @@
   "zones": [
     {
       "id": "Z1",
-      "nameKey": "zone.sandbox.z1",
+      "nameKey": "zone.scale.f1",
       "rooms": [
         "Room_F1C0",
         "Room_F1C1",
@@ -3397,7 +3415,7 @@
     },
     {
       "id": "Z2",
-      "nameKey": "zone.sandbox.z2",
+      "nameKey": "zone.scale.f2",
       "rooms": [
         "Room_F2C0",
         "Room_F2C1",
@@ -3436,7 +3454,7 @@
     },
     {
       "id": "Z3",
-      "nameKey": "zone.sandbox.z3",
+      "nameKey": "zone.scale.f3",
       "rooms": [
         "Room_F3C0",
         "Room_F3C1",
@@ -3475,7 +3493,7 @@
     },
     {
       "id": "Z4",
-      "nameKey": "zone.sandbox.z4",
+      "nameKey": "zone.scale.f4",
       "rooms": [
         "Room_F4C0",
         "Room_F4C1",
@@ -3514,7 +3532,7 @@
     },
     {
       "id": "Z5",
-      "nameKey": "zone.sandbox.z5",
+      "nameKey": "zone.scale.f5",
       "rooms": [
         "Room_F5C0",
         "Room_F5C1",
@@ -3553,7 +3571,7 @@
     },
     {
       "id": "Z6",
-      "nameKey": "zone.sandbox.z6",
+      "nameKey": "zone.scale.f6",
       "rooms": [
         "Room_F6C0",
         "Room_F6C1",

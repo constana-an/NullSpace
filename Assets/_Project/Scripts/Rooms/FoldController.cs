@@ -132,8 +132,11 @@ namespace NullSpace.Rooms
                 UpdateAim();
                 if (AimedPanel == null) { Reject(FoldRejection.NotFoldPanel); return; }
                 m_Targets.Clear();
+                // Ch4 §3.2: with zones only the source's own zone is listed (the graph would reject the others anyway).
+                string zone = graph.Graph.HasZones ? graph.Graph.ZoneOf(AimedPanel) : null;
                 foreach (DoorSocketInfo s in graph.Graph.Sockets)
-                    if (s.Kind == SocketKind.Fold && s.IsDiscovered && s.SocketId != AimedPanel) m_Targets.Add(s.SocketId);
+                    if (s.Kind == SocketKind.Fold && s.IsDiscovered && s.SocketId != AimedPanel
+                        && (zone == null || graph.Graph.ZoneOf(s.SocketId) == zone)) m_Targets.Add(s.SocketId);
                 m_Targets.Sort(StringComparer.Ordinal);
                 if (m_Targets.Count == 0) { Reject(FoldRejection.NotDiscovered, AimedPanel); return; }
                 Source = AimedPanel;

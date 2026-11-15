@@ -42,6 +42,7 @@
   "rooms": [
     {
       "roomId": "Room_HUB",
+      "nameKey": "room.sandbox.hub",
       "position": {
         "x": 0,
         "y": 0,
@@ -114,6 +115,7 @@
     },
     {
       "roomId": "Room_LAB",
+      "nameKey": "room.sandbox.lab",
       "position": {
         "x": 0,
         "y": 0,
@@ -234,6 +236,16 @@
     },
     {
       "roomId": "Room_CUBE",
+      "nameKey": "room.sandbox.cube",
+      "apertures": [
+        {
+          "id": "Sky_Cube",
+          "wall": "Ceiling",
+          "offset": 0,
+          "offsetZ": 0,
+          "size": 0.6
+        }
+      ],
       "position": {
         "x": 0,
         "y": 0,
@@ -310,6 +322,7 @@
     },
     {
       "roomId": "Room_BEAM",
+      "nameKey": "room.sandbox.beam",
       "position": {
         "x": 18,
         "y": 0,
@@ -485,6 +498,17 @@
       "z": 2
     }
   },
+  "progressLamps": [
+    {
+      "roomId": "Room_HUB",
+      "face": "East",
+      "center": {
+        "x": 0,
+        "y": 3.0,
+        "z": 0
+      }
+    }
+  ],
   "zones": [
     {
       "id": "Z1",

@@ -107,6 +107,13 @@ namespace NullSpace.EditorTools
             BuildBeams(level, ctx);
             // Ch4 §1: checkpoints and zone tracking, only in levels with zones (other scenes stay byte-identical).
             if (level.HasZones) new GameObject(CheckpointDirector.ObjectName).AddComponent<CheckpointDirector>();
+            // Ch4 §5: wayfinding (light progress per zone, visited rooms for the floor plan, progress lamps), zoned only.
+            if (level.HasZones)
+            {
+                new GameObject(ZoneProgress.ObjectName).AddComponent<ZoneProgress>();
+                new GameObject(RoomVisitLog.ObjectName).AddComponent<RoomVisitLog>();
+                BuildProgressLamps(level, ctx);
+            }
 
             var hud = new GameObject("HUD");
             var document = hud.AddComponent<UIDocument>();
@@ -272,6 +279,63 @@ namespace NullSpace.EditorTools
             Material material = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Greybox_LightBeam", "NullSpace/SHD_LightBeam");
             material.SetColor("_BaseColor", new Color(NullSpacePalette.Peach.r, NullSpacePalette.Peach.g, NullSpacePalette.Peach.b, 0.22f));
             new GameObject("LightBeams").AddComponent<LightBeamSystem>().Configure(ctx.Graph, level.sun.direction, material);
+        }
+
+        /// <summary>
+        /// Ch4 §5.1: each <c>progressLamps</c> entry becomes <c>ProgressLamp_&lt;i&gt;</c> under the room's Geometry: a
+        /// Navy back plate and one Unlit lamp per zone (JSON order) along the wall, against the wall's inner surface
+        /// (the lamp's coordinate along the wall normal is ignored). Renderers only, never a collider.
+        /// </summary>
+        static void BuildProgressLamps(LevelLayout level, LevelBuildContext ctx)
+        {
+            if (level.progressLamps.Count == 0) return;
+            const float Pitch = 0.45f, Lamp = 0.3f, Depth = 0.06f, Proud = 0.04f;
+            Material off = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_ProgressLampOff", Color.Lerp(NullSpacePalette.Navy, NullSpacePalette.Ivory, 0.3f));
+            Material lit = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_ProgressLampLit", NullSpacePalette.Peach * 2.5f);
+            Material plate = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_ProgressLampPlate", NullSpacePalette.Navy);
+            Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            string[] zones = level.zones.Select(z => z.id).ToArray();
+            for (int i = 0; i < level.progressLamps.Count; i++)
+            {
+                ProgressLampLayout layout = level.progressLamps[i];
+                RoomLayout room = level.Room(layout.roomId);
+                Transform geometry = ctx.Rooms[room.roomId].Find(GreyboxRoomBuilder.GeometryName);
+                Vector3 inward, local = layout.center;
+                switch (layout.Side)
+                {
+                    case WallSide.North: inward = Vector3.back; local.z = room.size.z * 0.5f; break;
+                    case WallSide.South: inward = Vector3.forward; local.z = -room.size.z * 0.5f; break;
+                    case WallSide.East: inward = Vector3.left; local.x = room.size.x * 0.5f; break;
+                    default: inward = Vector3.right; local.x = -room.size.x * 0.5f; break;
+                }
+                var row = new GameObject($"ProgressLamp_{i}");
+                row.transform.SetParent(geometry, false);
+                row.transform.localPosition = local;
+                row.transform.localRotation = Quaternion.LookRotation(inward, Vector3.up);
+                float width = zones.Length * Pitch + 0.15f;
+                Part(row.transform, $"ProgressLamp_{i}_Plate", new Vector3(0f, 0f, Proud * 0.5f), new Vector3(width, Lamp + 0.2f, Proud), cube, plate);
+                var renderers = new Renderer[zones.Length];
+                for (int k = 0; k < zones.Length; k++)
+                {
+                    float x = (k - (zones.Length - 1) * 0.5f) * Pitch;
+                    renderers[k] = Part(row.transform, $"ProgressLamp_{i}_{zones[k]}", new Vector3(x, 0f, Proud + Depth * 0.5f),
+                        new Vector3(Lamp, Lamp, Depth), cube, off);
+                }
+                row.AddComponent<ProgressLamp>().Configure(zones, renderers, off, lit);
+            }
+        }
+
+        static Renderer Part(Transform parent, string name, Vector3 position, Vector3 scale, Mesh mesh, Material material)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = scale;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return renderer;
         }
 
         /// <summary>

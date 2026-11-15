@@ -84,3 +84,9 @@ Hub_z2↔Gate_in、Hub_z3↔Entry_in（跨区，两端 PlayerOnly）；Gate_out�
 
 ## 离线检查输出
 见提交说明：`gen_c4_scale_sandbox.self_check`（outer 盒不相交、每间房恰一个区域、socket id 唯一、连接引用存在、跨区连接 = Fixed + 两端 PlayerOnly、跨区剪口带 `zone`、剪口对几何贴合 + 法线相反 + up 相同、感光板在天窗正下方）+ `check_level_json`（Fold/Cut→Fixed 投影、去掉 `zones`）+ `check_c3_extra`：全部 OK。
+
+## S5 指路数据（2026-11-15）
+- 区域名 `zone.sandbox.z1/z2/z3` = 大厅 / 北翼 / 东翼（Hub / North Wing / East Wing）；房间名 `nameKey`：HUB 门厅、LAB 实验室、CUBE 旋转室、BEAM 日光室（其余房间显示短代号，如 GATE、E3）。
+- `progressLamps`：Room_HUB 东墙（通往 Z3 的门上方，局部 y = 3.0）一排 3 盏灯，按 Z1、Z2、Z3 顺序；开局 Z2、Z3 亮。
+- 天窗 `Sky_Cube`（Room_CUBE 天花板正中，0.6 m）：S5 加的，让 Z2 的“光到没到”随立方体姿态变（转 X±90° 后天窗朝侧面、不进光 → Z2 灯灭；区域重置 Z2 后恢复）。`Sky_Beam` 的光柱始终在日光室内（Z3），箱子挡住它也只是让光停在同一间房，Z3 仍算“到了”。
+- 测试：`WayfindingPlayTests`（位置行、区域名提示、`ZoneProgress` 与进度灯、平面图页、存档点记住去过的房间）。

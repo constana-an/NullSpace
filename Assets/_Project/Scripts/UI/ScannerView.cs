@@ -31,8 +31,23 @@ namespace NullSpace.UI
         FoldController m_Fold;
         [SerializeField] PlayerInputController input;
 
+        /// <summary>Ch4 §3.2: rows shown at most in a level with zones; the last one then reads "… N more".</summary>
+        public const int MaxRows = 24;
+
         /// <summary>Toggled by the Scan action.</summary>
         public bool Open { get; set; }
+        /// <summary>Ch4 §5.2: list or floor-plan page (only levels with zones have the plan).</summary>
+        public ScannerPage Page { get; set; }
+        /// <summary>The level has zones: location line, zone-grouped lists, row cap, floor plan (Ch4 §3.2 / §5.2).</summary>
+        public bool Zoned => m_Names != null;
+        /// <summary>The floor plan is on screen (map page, scanner visible, no CONNECT / FOLD selection).</summary>
+        public bool ShowingMap => Zoned && Page == ScannerPage.Map && IsVisible && !VerbActive;
+        /// <summary>Rows of the last render (gaps included).</summary>
+        public int RowCount { get; private set; }
+        /// <summary>Plain text of the last floor plan (<see cref="FloorPlanModel.Plan.Text"/>); empty when not shown.</summary>
+        public string MapText { get; private set; } = "";
+        /// <summary>The last floor plan painted (tests).</summary>
+        public FloorPlanModel.Plan Plan { get; private set; }
         public bool IsVisible => (Open || (connect != null && connect.Mode != ConnectMode.Idle) || (m_Fold != null && m_Fold.Mode != FoldMode.Idle)) && graph != null;
         /// <summary>Plain text of the last render (for tests and logs).</summary>
         public string Text { get; private set; } = "";
@@ -74,11 +89,25 @@ namespace NullSpace.UI
         float m_NextRefresh;
         readonly List<Row> m_Rows = new List<Row>();
 
+        // Ch4: zoned levels only.
+        LevelNames m_Names;
+        LevelLayout m_Layout;
+        ZoneProgress m_Progress;
+        RoomVisitLog m_Visits;
+        CheckpointDirector m_Checkpoints;
+        FloorPlanView m_Map;
+        int m_SelectedStorey = -1;
+        int m_LastPlayerStorey = -1;
+
+        bool VerbActive => (connect != null && connect.Mode != ConnectMode.Idle) || (m_Fold != null && m_Fold.Mode != FoldMode.Idle);
+
         void OnEnable()
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             m_Panel = root.Q("scanner");
             m_Body = root.Q("scanner-body");
+            VisualElement mapHost = root.Q("scanner-map");
+            if (mapHost != null && m_Map == null) m_Map = new FloorPlanView(mapHost);
             UiText.LanguageChanged += OnLanguageChanged;
         }
 
@@ -89,26 +118,66 @@ namespace NullSpace.UI
             m_Fold = FindAnyObjectByType<FoldController>();
             if (input == null) input = FindAnyObjectByType<PlayerInputController>();
             if (input != null) input.ScanToggled += Toggle;
+            if (graph != null && graph.LevelJson != null)
+            {
+                LevelLayout layout = LevelLayout.FromJson(graph.LevelJson.text);
+                if (layout.HasZones)
+                {
+                    m_Layout = layout;
+                    m_Names = new LevelNames(layout);
+                    m_Progress = FindAnyObjectByType<ZoneProgress>();
+                    m_Visits = FindAnyObjectByType<RoomVisitLog>();
+                    m_Checkpoints = FindAnyObjectByType<CheckpointDirector>();
+                    if (input != null) input.ScanCycled += OnCycle;
+                }
+            }
         }
 
         void OnDestroy()
         {
             if (input != null) input.ScanToggled -= Toggle;
+            if (input != null) input.ScanCycled -= OnCycle;
             UiText.LanguageChanged -= OnLanguageChanged;
         }
 
         /// <summary>The 0.15 s throttle would keep stale copy on screen after a language switch: re-render at once.</summary>
         void OnLanguageChanged() => m_NextRefresh = 0f;
 
-        void Toggle() => Open = !Open;
+        /// <summary>
+        /// Scan pressed. Without zones: open / close as always. With zones (Ch4 §5.2, "Tab again for the next page"):
+        /// closed → list → floor plan → closed; while a CONNECT / FOLD selection holds the list, it just opens / closes.
+        /// </summary>
+        public void Toggle()
+        {
+            if (!Zoned) { Open = !Open; return; }
+            if (!Open) { Open = true; Page = ScannerPage.List; }
+            else if (Page == ScannerPage.List && !VerbActive) { Page = ScannerPage.Map; m_SelectedStorey = -1; }
+            else { Open = false; Page = ScannerPage.List; }
+            m_NextRefresh = 0f;
+        }
+
+        /// <summary>RotateCycle on the floor plan: +1 = one storey up.</summary>
+        public void OnCycle(int step)
+        {
+            if (!ShowingMap || Plan == null || Plan.Storeys.Count == 0) return;
+            int current = m_SelectedStorey >= 0 ? m_SelectedStorey : Plan.Storey;
+            m_SelectedStorey = Mathf.Clamp(current + step, 0, Plan.Storeys.Count - 1);
+            m_NextRefresh = 0f;
+        }
 
         void Update()
         {
             bool visible = IsVisible;
             m_Panel?.EnableInClassList(VisibleClass, visible);
+            bool map = ShowingMap;
+            m_Map?.SetVisible(map);
+            if (!map) MapText = "";
+            if (map) m_Map?.Tick();
             if (!visible || NullSpace.Core.GameClock.UnscaledTime < m_NextRefresh) return;
             m_NextRefresh = NullSpace.Core.GameClock.UnscaledTime + RefreshInterval;
-            BuildRows();
+            if (Zoned) BuildZonedRows(map);
+            else BuildRows();
+            RowCount = m_Rows.Count;
             Text = RenderText();
             if (m_Body != null) RenderTable();
         }
@@ -202,6 +271,198 @@ namespace NullSpace.UI
                 foreach (DoorConnection edge in folds)
                     Line(UiText.Get("scanner.foldPair", Short(edge.SourceSocketId), Short(edge.TargetSocketId)), "scanner-cell--note");
             }
+        }
+
+        // ---------------- Ch4 §3.2 / §5.2: levels with zones ----------------
+
+        string CurrentZone(RoomShell room) =>
+            room != null ? graph.ZoneOfRoom(room.RoomId) : m_Checkpoints != null ? m_Checkpoints.CurrentZone : null;
+
+        /// <summary>"Zone name · room name" (the scanner's location line and its title).</summary>
+        public string LocationText()
+        {
+            if (!Zoned || graph == null) return "";
+            RoomShell room = graph.PlayerRoom;
+            string zone = CurrentZone(room);
+            return UiText.Get("scanner.location", zone != null ? m_Names.ZoneName(zone) : "--",
+                room != null ? m_Names.RoomName(room.RoomId) : "--");
+        }
+
+        /// <summary>"Sunlight: reaches …" (spoiler-free: zone names only); null when the level has no light beams.</summary>
+        public string SunText()
+        {
+            if (m_Progress == null || !m_Progress.HasBeams) return null;
+            List<string> reached = m_Progress.ReachedZones();
+            if (reached.Count == 0) return UiText.Get("scanner.sunNone");
+            return UiText.Get("scanner.sun", string.Join(UiText.Get("scanner.separator"), reached.Select(m_Names.ZoneName)));
+        }
+
+        void BuildZonedRows(bool map)
+        {
+            m_Rows.Clear();
+            RoomGraph g = graph.Graph;
+            RoomShell room = graph.PlayerRoom;
+            string zone = CurrentZone(room);
+            Line(LocationText(), "scanner-cell--title");
+            string sun = SunText();
+            if (sun != null) Line(sun, "scanner-cell--note");
+
+            if (map)
+            {
+                BuildPlan(room);
+                Line(UiText.Get("scanner.map.storey", Plan.Storey + 1, Plan.Storeys.Count), "scanner-cell--section");
+                Line(UiText.Get("scanner.map.hint", Key("Scan"), Key("RotateCycle")), "scanner-cell--note");
+                return;
+            }
+            Plan = null;
+
+            if (connect != null && connect.Mode == ConnectMode.SelectSource)
+                Line(UiText.Get("scanner.aimSource", Key("RotateExecute")), "scanner-cell--note");
+            else if (connect != null && connect.Mode == ConnectMode.SelectTarget)
+                Line(UiText.Get("scanner.chooseTarget", Short(connect.Source), Key("RotateCycle"),
+                    Key("RotateExecute"), Key("Cancel")), "scanner-cell--note");
+            if (m_Fold != null && m_Fold.Mode == FoldMode.SelectSource)
+                Line(UiText.Get("scanner.foldSource", Key("RotateExecute")), "scanner-cell--note");
+            else if (m_Fold != null && m_Fold.Mode == FoldMode.SelectTarget)
+                Line(UiText.Get("scanner.foldTarget", Short(m_Fold.Source), Key("RotateCycle"), Key("RotateExecute"), Key("Cancel")), "scanner-cell--note");
+            if (!VerbActive) Line(UiText.Get("scanner.mapHintList", Key("Scan")), "scanner-cell--note");
+
+            if (room != null)
+            {
+                Gap();
+                Line(UiText.Get("scanner.thisRoom"), "scanner-cell--section");
+                foreach (DoorOpening door in room.Doors)
+                {
+                    bool marked = door.socketId == connect?.AimedSocket || door.socketId == connect?.Source
+                        || door.socketId == m_Fold?.AimedPanel || door.socketId == m_Fold?.Source;
+                    SocketRow(g, door.socketId, room, marked, null);
+                }
+                foreach (LightSensor sensor in room.GetComponentsInChildren<LightSensor>())
+                    Line(UiText.Get(sensor.IsActive ? "scanner.lightOn" : "scanner.lightOff", sensor.Id,
+                        string.Join(", ", sensor.Powers.Select(Short))), "scanner-cell--note");
+            }
+
+            if (connect != null && connect.Mode == ConnectMode.SelectTarget)
+            {
+                Gap();
+                Line(UiText.Get("scanner.targets"), "scanner-cell--section");
+                for (int i = 0; i < connect.Targets.Count; i++)
+                {
+                    string id = connect.Targets[i];
+                    ConnectRejection check = g.CheckConnect(connect.Source, id);
+                    string note = check == ConnectRejection.None ? null : $"({ConnectController.RejectionText(check)})";
+                    SocketRow(g, id, graph.RoomOf(id), i == connect.TargetIndex, note);
+                }
+            }
+            else if (m_Fold != null && m_Fold.Mode == FoldMode.SelectTarget)
+            {
+                Gap();
+                Line(UiText.Get("scanner.targets"), "scanner-cell--section");
+                for (int i = 0; i < m_Fold.Targets.Count; i++)
+                {
+                    string id = m_Fold.Targets[i];
+                    FoldRejection check = g.CheckFold(m_Fold.Source, id, m_Fold.IsOccupied);
+                    string note = check == FoldRejection.None ? null : "(" + UiText.Get(FoldController.RejectionKey(check)) + ")";
+                    SocketRow(g, id, graph.RoomOf(id), i == m_Fold.TargetIndex, note);
+                }
+            }
+            else
+            {
+                // This zone's discovered sockets elsewhere, grouped by room (level order); other zones: one count line.
+                var elsewhere = g.Sockets.Where(s => s.IsDiscovered && (room == null || s.RoomId != room.RoomId)).ToList();
+                var mine = elsewhere.Where(s => g.ZoneOf(s.SocketId) == zone).ToList();
+                var others = m_Names.Zones.Where(z => z != zone)
+                    .Select(z => (zone: z, count: elsewhere.Count(s => g.ZoneOf(s.SocketId) == z))).Where(z => z.count > 0).ToList();
+                if (mine.Count > 0 || others.Count > 0)
+                {
+                    Gap();
+                    Line(UiText.Get("scanner.discovered"), "scanner-cell--section");
+                    foreach (RoomLayout layoutRoom in m_Layout.rooms)
+                    {
+                        var sockets = mine.Where(s => s.RoomId == layoutRoom.roomId).OrderBy(s => s.SocketId, System.StringComparer.Ordinal).ToList();
+                        if (sockets.Count == 0) continue;
+                        Line(m_Names.RoomName(layoutRoom.roomId), "scanner-cell--room");
+                        foreach (DoorSocketInfo s in sockets) SocketRow(g, s.SocketId, graph.RoomOf(s.SocketId), false, null);
+                    }
+                    foreach (var other in others)
+                        Line(UiText.Get("scanner.zoneSummary", m_Names.ZoneName(other.zone), other.count), "scanner-cell--note");
+                }
+            }
+
+            bool InZone(string socketId) => g.ZoneOf(socketId) == zone;
+            var links = g.Connections.Where(c => g.Socket(c.SourceSocketId).Kind != SocketKind.Fold && g.Socket(c.SourceSocketId).Kind != SocketKind.Cut
+                && g.Socket(c.SourceSocketId).IsDiscovered && g.Socket(c.TargetSocketId).IsDiscovered
+                && (InZone(c.SourceSocketId) || InZone(c.TargetSocketId)))
+                .Select(c => (a: Short(c.SourceSocketId), b: Short(c.TargetSocketId))).OrderBy(l => l.a).ToList();
+            if (links.Count > 0)
+            {
+                Gap();
+                Line(UiText.Get("scanner.links"), "scanner-cell--section");
+                foreach (var link in links)
+                    m_Rows.Add(new Row($"  {link.a} <-> {link.b}", new Cell("", "scanner-col-marker"),
+                        new Cell(link.a, "scanner-col-link-a"), new Cell("<->", "scanner-col-link-arrow"),
+                        new Cell(link.b, "scanner-col-link-a")));
+            }
+            var folds = g.ActiveFolds.Where(c => g.Socket(c.SourceSocketId).IsDiscovered && g.Socket(c.TargetSocketId).IsDiscovered
+                && (InZone(c.SourceSocketId) || InZone(c.TargetSocketId))).ToList();
+            if (folds.Count > 0)
+            {
+                Gap();
+                Line(UiText.Get("scanner.folds"), "scanner-cell--section");
+                foreach (DoorConnection edge in folds)
+                    Line(UiText.Get("scanner.foldPair", Short(edge.SourceSocketId), Short(edge.TargetSocketId)), "scanner-cell--note");
+            }
+            CapRows();
+        }
+
+        /// <summary>At most <see cref="MaxRows"/> rows: the last one says how many non-empty rows were cut.</summary>
+        void CapRows()
+        {
+            if (m_Rows.Count <= MaxRows) return;
+            int hidden = 0;
+            for (int i = MaxRows - 1; i < m_Rows.Count; i++) if (m_Rows[i].Cells.Length > 0) hidden++;
+            m_Rows.RemoveRange(MaxRows - 1, m_Rows.Count - (MaxRows - 1));
+            Line(UiText.Get("scanner.more", hidden), "scanner-cell--note");
+        }
+
+        void BuildPlan(RoomShell current)
+        {
+            RoomGraph g = graph.Graph;
+            var rooms = new List<FloorPlanModel.RoomInput>();
+            foreach (RoomLayout r in m_Layout.rooms)
+                rooms.Add(new FloorPlanModel.RoomInput
+                {
+                    RoomId = r.roomId, Label = LevelNames.ShortRoomId(r.roomId), ZoneId = m_Names.ZoneOf(r.roomId),
+                    MinX = r.position.x - r.size.x * 0.5f, MaxX = r.position.x + r.size.x * 0.5f,
+                    MinZ = r.position.z - r.size.z * 0.5f, MaxZ = r.position.z + r.size.z * 0.5f,
+                    FloorY = r.position.y, Height = r.size.y
+                });
+            var discoveredRooms = new HashSet<string>(g.Sockets.Where(s => s.IsDiscovered).Select(s => s.RoomId));
+            var visited = m_Visits != null ? new HashSet<string>(m_Visits.Visited) : new HashSet<string>();
+            if (current != null) visited.Add(current.RoomId);
+            var doors = new List<FloorPlanModel.DoorInput>();
+            if (current != null)
+                foreach (DoorOpening door in current.Doors)
+                {
+                    string partner = g.PartnerOf(door.socketId);
+                    if (partner == null) continue;
+                    DoorFrame frame = current.GetDoorFrame(door.socketId);
+                    RoomShell partnerRoom = graph.RoomOf(partner);
+                    doors.Add(new FloorPlanModel.DoorInput
+                    {
+                        Label = Short(door.socketId), RoomId = current.RoomId, Position = frame.Center, Outward = frame.Normal,
+                        PartnerLabel = g.Socket(partner).IsDiscovered ? Short(partner) : "?",
+                        PartnerRoomId = partnerRoom != null ? partnerRoom.RoomId : null,
+                        PartnerPosition = partnerRoom != null ? partnerRoom.GetDoorFrame(partner).Center : Vector3.zero
+                    });
+                }
+            PlayerMotor player = graph.Player;
+            float feet = player != null ? player.FeetPosition.y : 0f;
+            int playerStorey = FloorPlanModel.StoreyAt(FloorPlanModel.Storeys(rooms), feet);
+            if (playerStorey != m_LastPlayerStorey) { m_LastPlayerStorey = playerStorey; m_SelectedStorey = -1; }
+            Plan = FloorPlanModel.Build(rooms, m_Names.Zones, visited, discoveredRooms, current?.RoomId, feet, m_SelectedStorey, doors);
+            MapText = Plan.Text;
+            m_Map?.Show(Plan);
         }
 
         void SocketRow(RoomGraph g, string socketId, RoomShell room, bool marked, string note)
@@ -304,5 +565,12 @@ namespace NullSpace.UI
         static string Short(string socketId) => RoomGraphManager.ShortName(socketId);
 
         string Key(string action) => input != null ? input.BindingLabel(action) : "?";
+    }
+
+    /// <summary>Ch4 §5.2 scanner pages.</summary>
+    public enum ScannerPage
+    {
+        List,
+        Map
     }
 }

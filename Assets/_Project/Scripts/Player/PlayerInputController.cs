@@ -57,6 +57,12 @@ namespace NullSpace.Player
         /// <summary>Scan (Tab) pressed: the scanner view toggles itself.</summary>
         public event System.Action ScanToggled;
 
+        /// <summary>
+        /// Ch4 §5.2: RotateCycle (wheel / D-pad left-right) while no verb mode reads it: +1 = wheel up / right. The
+        /// scanner's floor plan steps storeys with it; nothing else listens, so idle play is unchanged.
+        /// </summary>
+        public event System.Action<int> ScanCycled;
+
         /// <summary>A verb this level disables (SYS-02 <c>abilities</c>) was pressed: the HUD shows a lock icon.</summary>
         public event System.Action<PlayerVerb> VerbLocked;
 
@@ -122,6 +128,7 @@ namespace NullSpace.Player
         InputAction m_RotateMode, m_RotateExecute, m_RotateCycle, m_Cancel, m_CycleComfort, m_Scan, m_ConnectMode, m_ResetPuzzle;
         InputAction m_DebugOverlay, m_FoldMode, m_RotateAxis, m_Undo;
         float m_LastCycleTime = float.NegativeInfinity;
+        float m_LastScanCycleTime = float.NegativeInfinity;
         float m_LastStrafe;
 
         bool m_AppFocused = true;
@@ -444,6 +451,15 @@ namespace NullSpace.Player
             else if (previewing) UpdateRotatePreview(move.x);
             else if (!transitioning && connecting && connectMode == connect.Mode) UpdateConnect(move.x);
             else if (!transitioning && selectingFold && foldMode == fold.Mode) UpdateFold(move.x);
+            else if (idle && ScanCycled != null)
+            {
+                float cycle = m_RotateCycle.ReadValue<float>();
+                if (Mathf.Abs(cycle) > 0.1f && NullSpace.Core.GameClock.UnscaledTime - m_LastScanCycleTime >= CycleRepeatDelay)
+                {
+                    m_LastScanCycleTime = NullSpace.Core.GameClock.UnscaledTime;
+                    ScanCycled(cycle > 0f ? 1 : -1);
+                }
+            }
             m_LastStrafe = move.x;
 
             if (m_CycleComfort.WasPressedThisFrame())

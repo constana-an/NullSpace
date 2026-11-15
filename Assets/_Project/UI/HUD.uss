@@ -213,6 +213,49 @@
     -unity-font-style: bold;
 }
 
+/* Ch4 §3.2: a room heading inside the zone's discovered list. */
+.scanner-cell--room {
+    margin-top: 2px;
+    color: rgb(245, 240, 231);
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+
+/* Ch4 §5.2 floor plan page: painted with Painter2D (FloorPlanView); room ids are absolute labels on top. */
+.scanner-map {
+    display: none;
+    width: 520px;
+    height: 340px;
+    margin-top: 8px;
+    border-width: 1px;
+    border-color: rgba(245, 240, 231, 0.25);
+    overflow: hidden;
+}
+
+.scanner-map--visible {
+    display: flex;
+}
+
+.scanner-map-label {
+    position: absolute;
+    width: 80px;
+    height: 18px;
+    color: rgb(245, 240, 231);
+    font-size: 12px;
+    -unity-text-align: middle-center;
+    padding: 0;
+    margin: 0;
+}
+
+.scanner-map-label--current {
+    -unity-font-style: bold;
+    font-size: 14px;
+}
+
+.scanner-map-label--stub {
+    color: rgb(233, 160, 142);
+}
+
 .scanner-col-marker { width: 18px; }
 .scanner-col-id { width: 64px; }
 .scanner-col-kind { width: 64px; }
@@ -368,4 +411,27 @@
     font-size: 20px;
     -unity-font-style: bold;
     letter-spacing: 1px;
+}
+
+/* Ch4 §5.2 zone banner: the zone's name fades in at the top for 2 s when the player enters it. */
+.zone-banner-layer {
+    justify-content: flex-start;
+    padding-top: 48px;
+}
+
+.zone-banner {
+    padding: 8px 28px;
+    border-radius: 3px;
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(233, 160, 142);
+    background-color: rgba(32, 36, 58, 0.75);
+    color: rgb(245, 240, 231);
+    font-size: 26px;
+    letter-spacing: 3px;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.zone-banner--visible {
+    visibility: visible;
 }

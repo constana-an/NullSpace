@@ -170,8 +170,11 @@ namespace NullSpace.Rooms
             }
 
             m_Targets.Clear();
+            // Ch4 §3.2: with zones only the source's own zone is listed (the graph would reject the others anyway).
+            string zone = graph.Graph.HasZones ? graph.Graph.ZoneOf(AimedSocket) : null;
             foreach (DoorSocketInfo socket in graph.Graph.Sockets)
-                if (socket.IsDiscovered && socket.IsReconfigurable && socket.SocketId != AimedSocket)
+                if (socket.IsDiscovered && socket.IsReconfigurable && socket.SocketId != AimedSocket
+                    && (zone == null || graph.Graph.ZoneOf(socket.SocketId) == zone))
                     m_Targets.Add(socket.SocketId);
             m_Targets.Sort(string.CompareOrdinal);
             if (m_Targets.Count == 0)

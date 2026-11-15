@@ -46,6 +46,11 @@ namespace NullSpace.Rooms
         public List<ZoneLayout> zones = new List<ZoneLayout>();
         /// <summary>Ch4 §4: bake the room visibility table for this level (data only until the culling step).</summary>
         public bool culling;
+        /// <summary>
+        /// Ch4 §5.1 progress lamps: a row of lamps (one per zone, JSON order) lit while the sunlight reaches that zone.
+        /// Missing / empty = none. Requires <see cref="zones"/>.
+        /// </summary>
+        public List<ProgressLampLayout> progressLamps = new List<ProgressLampLayout>();
 
         public bool HasGoal => goal != null && !string.IsNullOrEmpty(goal.roomId);
 
@@ -176,6 +181,7 @@ namespace NullSpace.Rooms
             }
 
             if (HasZones) ValidateZones(sockets);
+            ValidateProgressLamps();
 
             WarnObjectOnlySpawnExit();
 
@@ -318,6 +324,32 @@ namespace NullSpace.Rooms
             foreach (ZoneLayout zone in zones)
                 if (zone != null && zone.id == zoneId) return zone;
             return null;
+        }
+
+        /// <summary>The room with id <paramref name="roomId"/>, or null.</summary>
+        public RoomLayout Room(string roomId) => roomId == null ? null : rooms?.Find(r => r != null && r.roomId == roomId);
+
+        /// <summary>Ch4 §5.1: every lamp names a fixed room and a wall, sits inside the room, and needs zones.</summary>
+        void ValidateProgressLamps()
+        {
+            progressLamps ??= new List<ProgressLampLayout>();
+            if (progressLamps.Count == 0) return;
+            if (!HasZones)
+                throw new FormatException($"Level '{levelId}': progressLamps need zones.");
+            foreach (ProgressLampLayout lamp in progressLamps)
+            {
+                RoomLayout room = lamp != null ? Room(lamp.roomId) : null;
+                if (room == null)
+                    throw new FormatException($"Level '{levelId}': progress lamp names unknown room '{lamp?.roomId}'.");
+                if (room.IsRotatable || room.IsExterior)
+                    throw new FormatException($"Level '{levelId}': progress lamp in room '{room.roomId}' needs a fixed indoor room.");
+                WallSide side = lamp.Side;
+                if (side == WallSide.Ceiling || side == WallSide.Floor || !Enum.IsDefined(typeof(WallSide), side))
+                    throw new FormatException($"Level '{levelId}': progress lamp in room '{room.roomId}' has face '{lamp.face}' (North | South | East | West).");
+                Vector3 c = lamp.center, s = room.size;
+                if (Mathf.Abs(c.x) > s.x * 0.5f || Mathf.Abs(c.z) > s.z * 0.5f || c.y < 0f || c.y > s.y)
+                    throw new FormatException($"Level '{levelId}': progress lamp in room '{room.roomId}' is outside the room ({c}).");
+            }
         }
 
         /// <summary>
@@ -596,6 +628,22 @@ namespace NullSpace.Rooms
         public float yaw;
     }
 
+    /// <summary>
+    /// Ch4 §5.1: a progress lamp row on the inside of a wall. <see cref="center"/> is room-local (origin = floor top
+    /// centre); the row runs along the wall and its lamps face into the room. One lamp per zone, in JSON order.
+    /// </summary>
+    [Serializable]
+    public class ProgressLampLayout
+    {
+        public string roomId;
+        /// <summary>The wall the row hangs on: North | South | East | West.</summary>
+        public string face;
+        public Vector3 center;
+
+        public WallSide Side => Enum.TryParse(face, true, out WallSide side) && Enum.IsDefined(typeof(WallSide), side)
+            ? side : (WallSide)(-1);
+    }
+
     /// <summary>The level's completion trigger: a box in a (non-rotatable) room. Stepping into it completes the puzzle.</summary>
     [Serializable]
     public class GoalLayout
@@ -671,6 +719,11 @@ namespace NullSpace.Rooms
     public class RoomLayout
     {
         public string roomId;
+        /// <summary>
+        /// Ch4 §3.1: optional UiText key of the room's display name (scanner location line). Missing = the short id
+        /// (<c>Room_</c> prefix removed). Door labels keep using the short id.
+        /// </summary>
+        public string nameKey;
         /// <summary>
         /// "Room" (default: six surfaces, walls with doors / windows) | "Exterior" (SYS-30: described in world axes like
         /// any room, but only the slab on the face <see cref="gravity"/> points at is built; every door gets a gatehouse

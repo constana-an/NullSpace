@@ -127,6 +127,7 @@ namespace NullSpace.Puzzles
                 Volume volume = m_Volumes.Find(v => v.Layout.id == snapshot.checkpointId);
                 if (volume == null) throw new FormatException($"unknown checkpoint '{snapshot.checkpointId}'");
                 m_Puzzle.RestoreCheckpoint(snapshot, volume.Layout);
+                FindAnyObjectByType<RoomVisitLog>()?.Restore(snapshot.visited); // Ch4 §5.2 floor plan
                 LastCheckpoint = LoadedCheckpoint = volume.Layout.id;
                 CurrentZone = volume.Zone;
                 snapshot.Bind(Layout);
@@ -214,6 +215,8 @@ namespace NullSpace.Puzzles
         {
             WorldSnapshot snapshot = WorldSnapshot.Capture(m_Graph, MovableBody.All, Layout, LevelId, LayoutHash,
                 volume.Layout.id, volume.Zone, m_Puzzle.ElapsedSeconds, m_Puzzle.Counters);
+            RoomVisitLog visits = FindAnyObjectByType<RoomVisitLog>();
+            if (visits != null) snapshot.visited = visits.Export();
             CheckpointStore.Save(snapshot.ToJson());
             LastCheckpoint = volume.Layout.id;
             LastSaved = snapshot;

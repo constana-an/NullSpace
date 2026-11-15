@@ -53,6 +53,11 @@ namespace NullSpace.Puzzles
         public RoomGraph.SnapshotData graph = new RoomGraph.SnapshotData();
         public List<RoomPoseData> rooms = new List<RoomPoseData>();
         public List<BoxData> boxes = new List<BoxData>();
+        /// <summary>
+        /// Ch4 §5.2: rooms the player has stood in (the scanner's floor plan draws them). Not puzzle state: not in
+        /// <see cref="StateText"/>, not touched by <see cref="Apply"/>; <see cref="RoomVisitLog"/> restores it.
+        /// </summary>
+        public List<string> visited = new List<string>();
 
         // Zone lookup for StateText(zoneId): filled by Capture / Bind from the level layout; never serialized.
         [NonSerialized] Dictionary<string, string> m_SocketZone;
@@ -154,6 +159,7 @@ namespace NullSpace.Puzzles
             snapshot.graph.powered ??= new List<string>();
             snapshot.rooms ??= new List<RoomPoseData>();
             snapshot.boxes ??= new List<BoxData>();
+            snapshot.visited ??= new List<string>();
             return snapshot;
         }
 
