@@ -127,6 +127,13 @@ def cross_section(ax, data):
     ax.grid(alpha=.15)
 
 
+# room labels moved off the beam / flags / hatches (plan only; room-centre otherwise)
+LABEL_AT = {'501': (0.0, 1.6), '403': (19.2, -3.0), '404': (27.6, 2.4), '304': (22.9, -2.6), '402': (8.5, 2.2), '401': (1.0, 2.2)}
+# key objects of the zone designs (fixture / object id -> short tag); other Block fixtures are drawn untagged
+KEY_TAGS = {'Board_503_Front': '展板', 'Hoarding_G3': '围挡', 'Box_B401': '箱', 'Tray_401': '压板',
+            'Box_E304': '箱', 'Cabinet_401_N': '', 'Cabinet_401_S': ''}
+
+
 def plan(ax, data, k):
     y0, y1 = G.Y(k) - 0.25, G.Y(k) + 3.75 + (0.5 if k == 5 else 0)
     for short, r in data.rooms.items():
@@ -146,7 +153,8 @@ def plan(ax, data, k):
         elif short == 'SHAFT':
             ax.text(cx, cz, 'SHAFT', ha='center', va='center', fontsize=5.5)
         else:
-            ax.text(cx, cz, label(short, data), ha='center', va='center', fontsize=6.5)
+            lx, lz = LABEL_AT.get(short, (cx, cz))
+            ax.text(lx, lz, label(short, data), ha='center', va='center', fontsize=6.5)
         p, s, t = v(r['position']), v(r['size']), r.get('wallThickness', .25)
         # windows
         for w in r.get('windows', []):
@@ -187,9 +195,31 @@ def plan(ax, data, k):
                 ax.add_patch(Rectangle((p[0] + a['offset'] - .3, p[2] + a.get('offsetZ', 0) - .3), .6, .6, color=SUN,
                                        ec='#7a5a00', lw=0.8, zorder=5))
         for f in r.get('fixtures', []):
+            if f['type'] == 'Block':
+                c, sz = v(f['center']), v(f['size'])
+                ax.add_patch(Rectangle((p[0] + c[0] - sz[0] / 2, p[2] + c[2] - sz[2] / 2), sz[0], sz[2], facecolor='#8a8a8a',
+                                       edgecolor='#333', lw=0.6, zorder=6))
+            elif f['type'] == 'Tray':
+                w = f.get('inner', 1.6)
+                ax.add_patch(Rectangle((p[0] + f['center']['x'] - w / 2, p[2] + f['center']['z'] - w / 2), w, w,
+                                       facecolor='none', edgecolor='#7a3d00', lw=1.0, ls=':', zorder=6))
+            tag = KEY_TAGS.get(f['id'])
+            if tag:
+                ax.text(p[0] + f['center']['x'], p[2] + f['center']['z'] - (1.6 if f['id'] == 'Tray_401' else 0) + (2.2 if f['id'] == 'Hoarding_G3' else 0),
+                        tag, ha='center', va='center', fontsize=6, color='#222', zorder=11,
+                        bbox=dict(boxstyle='round,pad=0.15', fc='white', ec='none', alpha=0.8))
             if f['type'] == 'Sensor':
                 ax.add_patch(plt.Circle((p[0] + f['center']['x'], p[2] + f['center']['z']), 0.4, color='#ff8a00',
                                         ec='#7a3d00', zorder=6))
+    for o in data.d.get('objects') or []:
+        r = data.rooms[o['roomId'][5:]]
+        if data.storey(r) != k:
+            continue
+        q, h = v(r['position']) + v(o['position']), o.get('size', 1.0) / 2
+        ax.add_patch(Rectangle((q[0] - h, q[2] - h), 2 * h, 2 * h, facecolor='#b07a3a', edgecolor='#4a2f10', lw=0.8,
+                               zorder=7))
+        ax.text(q[0] + h + 0.9, q[2] - h - 0.6, KEY_TAGS.get(o['id'], ''), fontsize=6, zorder=11,
+                bbox=dict(boxstyle='round,pad=0.15', fc='white', ec='none', alpha=0.8))
     # beam inside this storey
     for a, b in data.beam:
         lo_y, hi_y = min(a[1], b[1]), max(a[1], b[1])
@@ -244,7 +274,8 @@ def main():
                 Line2D([0], [0], color=WIN, lw=2.2, label='窗 / 外廊开口'),
                 Patch(facecolor=SUN, edgecolor='#7a5a00', label='天窗 / 格栅 / 小孔'),
                 Line2D([0], [0], color=SUN, lw=2.6, label='光（本层内的一段）'),
-                Patch(facecolor='#18A058', label='存档点')]
+                Patch(facecolor='#18A058', label='存档点'), Patch(facecolor='#8a8a8a', edgecolor='#333', label='家具 / 展板 / 围挡（挡人）'),
+                Patch(facecolor='#b07a3a', edgecolor='#4a2f10', label='箱子（开局位置）')]
     fig.legend(handles=handles, loc='lower center', ncol=5, fontsize=9, frameon=False)
     fig.suptitle('Level_C4_School 各层平面（x 向东，z 向北；由关卡 JSON 生成）', fontsize=13)
     fig.tight_layout(rect=(0, 0.04, 1, 0.985))

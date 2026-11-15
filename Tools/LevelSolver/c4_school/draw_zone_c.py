@@ -18,14 +18,14 @@ NAMES = {'LT': '阶梯教室 LT（立方体，姿态 0）', 'LT1': 'LT1 器材�
          'G2': 'G2 二楼外廊', '304': '304', 'G3': 'G3', '203': '203', '103': '103', 'LOBBY': '大厅'}
 
 
-def box(ax, r, axes, fc, label):
+def box(ax, r, axes, fc, label, dx=0.0):
     p, s, t = r['position'], r['size'], r.get('wallThickness', 0.25)
     a, b = axes
     lo_a, w_a = p[a] - s[a] / 2 - t, s[a] + 2 * t
     lo_y, h = p['y'] - t, s['y'] + 2 * t
     ax.add_patch(Rectangle((lo_a, lo_y), w_a, h, fc='#8a8f99', ec='#223', lw=1))
     ax.add_patch(Rectangle((p[a] - s[a] / 2, p['y']), s[a], s['y'], fc=fc, ec='none'))
-    ax.text(p[a], p['y'] + s['y'] - 0.5, label, ha='center', va='top', fontsize=9)
+    ax.text(p[a] + dx, p['y'] + s['y'] - 0.5, label, ha='center', va='top', fontsize=9)
 
 
 def main():
@@ -34,7 +34,8 @@ def main():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 7.5), gridspec_kw={'width_ratios': [1.1, 1]})
     # --- section looking east (horizontal axis = z, south left)
     for short in ('LT1', 'LT2', 'LT', 'G1', 'G2', '304', 'G3'):
-        box(ax1, rooms[short], ('z', 'y'), '#fbf7ee' if short != 'LT' else '#fff3d6', NAMES[short])
+        box(ax1, rooms[short], ('z', 'y'), '#fbf7ee' if short != 'LT' else '#fff3d6', NAMES[short],
+            dx=-1.7 if short == 'LT' else 0.0)   # cube title left of the beam
     lt = rooms['LT']
     for dr in lt['doors']:
         e = dr.get('elevation', 0.0)
