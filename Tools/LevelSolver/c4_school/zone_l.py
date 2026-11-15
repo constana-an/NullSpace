@@ -61,4 +61,5 @@ def apply(z):
     z.sign(sign('LOBBY', '安全出口 EXIT', 36.0, 2.7, -3.95, 180.0, 0.2))
     # building directory on the east wall between the windows, above the bench, read looking east
     z.sign(sign('LOBBY', DIRECTORY, 41.95, 2.4, 2.5, 90.0, 0.14))
-    z.sign(sign('101', '传达室', -2.5, 2.55, 4.55, 0.0, 0.16))      # inside the porter's room, above its door (read looking north)
+    # door plate of the porter's room, on the gallery side above its door (101 door at world x -2.5), read looking south
+    z.sign(sign('G1', '传达室 101', -2.5, 2.65, 4.55, 180.0, 0.16))
