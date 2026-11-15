@@ -42,8 +42,8 @@ class Data:
         self.rooms = {r['roomId'][5:]: r for r in self.d['rooms']}
         self.zone = {rid[5:]: z['id'] for z in self.d['zones'] for rid in z['rooms']}
         tk = Trunk(LEVEL)
-        poses, edges, cuts = tk.state()
-        _, traces, _ = tk.run(poses, edges, cuts)
+        import c4_school
+        _, traces, _ = tk.run(*tk.solved_state(c4_school.load_all()))
         self.beam = traces['Sky_502'].segments
         self.links = {c['a']: c['b'] for c in self.d['connections']} | {c['b']: c['a'] for c in self.d['connections']}
         self.cps = [(z['id'], c) for z in self.d['zones'] for c in z['checkpoints']]

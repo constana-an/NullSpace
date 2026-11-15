@@ -4,15 +4,17 @@ the evidence quoted in Documentation/GDD/c4/Level_C4_School_v0.2_Master.md secti
 
   1. the solved trunk: every segment, the room it starts in, hops, total length, the lit sensor;
   2. the margin from the beam to the edge of every opening it passes (on both faces of a slab / wall);
-  3. which apertures emit (with sun.occlusion only Sky_502 may);
-  4. where the beam stops when one stub at a time is put back to its unsolved state;
-  5. the cube's 24 poses: emitting apertures, lit sensor, where the beam ends.
+  3. per light zone (A, B, E, C): that zone as authored with every other zone solved -> where the beam stops; it must
+     not reach a downstream zone (nor the sensor). Stubbed zones also show their PREVIEW (the intended start);
+  4. the authored initial state (every zone as authored): only Sky_502 emits and the beam stops in Room_502;
+  5. the cube's 24 poses (all other state solved): emitting apertures, lit sensor, where the beam ends.
 
-"Solved" = the JSON as generated (its stubs are already in the solved configuration) plus the one action the JSON cannot
-pre-apply: cutting the cross-zone pair 503 floor / 403 ceiling (an open doorway may not cross zones, rule X1).
+"Solved" = the JSON plus every zone module's declared SOLVED configuration (c4_school/zone_*.py: links, unlinks, cuts,
+poses, boxes; format in c4_school/context.py). Rows 3 and 4 fail hard only for zones whose module says STUBBED = False;
+while a zone is stubbed its rows report "pending".
 Usage: /opt/miniconda3/bin/python3 Tools/LevelSolver/trace_c4_school.py [level.json]
-Exit 0 if the solved trunk lights Sensor_LOBBY with <= 4 hops, <= 60 m, only Sky_502 emitting in every cube pose
-reachable, and exactly one cube pose threading; else 1."""
+Exit 0 if the solved trunk lights Sensor_LOBBY with <= 4 hops, <= 60 m, only Sky_502 emitting in every cube pose,
+exactly one cube pose threading, and no unstubbed zone fails rows 3 / 4; else 1."""
 import json
 import sys
 from pathlib import Path
@@ -23,11 +25,14 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 from beam_model import BeamModel, BeamWorld, trace, MAX_DOOR_HOPS, MAX_LENGTH  # noqa: E402
-from physical_model import LevelModel, NORMAL  # noqa: E402
+from physical_model import LevelModel, NORMAL, v3  # noqa: E402
 from pose24 import ALL24, turn  # noqa: E402
+import c4_school  # noqa: E402
 
 LEVEL = ROOT / 'Assets/_Project/Data/Levels/Level_C4_School.json'
-TRUNK_CUT = ('Socket_503_cF', 'Socket_403_cC')
+LIGHT_ZONES = ('A', 'B', 'E', 'C')     # zones with an initial-state obligation, in light order (L is the end)
+LIGHT_ORDER = ('A', 'B', 'E', 'C', 'L')
+FIRST_STOP = 'Room_502'
 SENSOR = 'Sensor_LOBBY'
 CUBE = 'Room_LT'
 
@@ -37,6 +42,9 @@ def pair(a, b):
 
 
 class Trunk:
+    """State = (poses, links, cuts, boxes): links = CONNECT / FOLD pairs, cuts = physical openings (open doorways and cut
+    pairs), boxes = {box id: (lo, hi)} world AABBs of loose boxes (they block light)."""
+
     def __init__(self, path):
         self.d = json.loads(Path(path).read_text())
         self.model = LevelModel(self.d)
@@ -44,24 +52,96 @@ class Trunk:
         self.rooms = self.model.rooms
         self.index = {r.rid: i for i, r in enumerate(self.rooms)}
         self.poses0 = tuple(r.pose for r in self.rooms)
-        self.links = {pair(c['a'], c['b']) for c in self.d['connections']}
-        self.open_cuts = {pair(c['a'], c['b']) for c in self.d['cuts'] if c.get('open')}
+        self.links = frozenset(pair(c['a'], c['b']) for c in self.d['connections'])
+        self.open_cuts = frozenset(pair(c['a'], c['b']) for c in self.d['cuts'] if c.get('open'))
+        self.box_size = {o['id']: o.get('size', 1.0) for o in self.d.get('objects', []) if o.get('type', 'Box') == 'Box'}
+        self.boxes0 = {o['id']: self.box_aabb(o['roomId'], v3(o['position']), o.get('size', 1.0))
+                       for o in self.d.get('objects', []) if o.get('type', 'Box') == 'Box'}
+        self.zone_rooms = {z['id']: set(z['rooms']) for z in self.d.get('zones', [])}
 
-    def state(self, *, cut=True, drop_links=(), poses=None):
-        cuts = set(self.open_cuts) | ({pair(*TRUNK_CUT)} if cut else set())
-        links = {e for e in self.links if not any(s in e for s in drop_links)}
-        return (poses or self.poses0), frozenset(links | cuts), frozenset(cuts)
+    def box_aabb(self, rid, bottom_local, size):
+        c = self.model.by_id[rid].pos + np.asarray(bottom_local, float)
+        h = size / 2
+        return c + np.array([-h, 0, -h]), c + np.array([h, size, h])
 
-    def run(self, poses, edges, cuts, extra_boxes=()):
-        boxes, doors, sensors, apertures = self.beams.geometry(poses)
+    def authored(self):
+        return self.poses0, self.links, self.open_cuts, dict(self.boxes0)
+
+    def apply(self, state, cfg):
+        """State with one zone configuration (SOLVED / PREVIEW dict) applied."""
+        poses, links, cuts, boxes = state
+        links, boxes, poses = set(links), dict(boxes), list(poses)
+        for sid in cfg.get('unlinks', ()):
+            links = {e for e in links if sid not in e}
+        for a, b in cfg.get('links', ()):
+            links = {e for e in links if a not in e and b not in e} | {pair(a, b)}
+        cuts = frozenset(cuts) | {pair(a, b) for a, b in cfg.get('cuts', ())}
+        for rid, p in cfg.get('poses', {}).items():
+            if not isinstance(p, int):
+                q = 0
+                for t in p:
+                    q = turn(q, t[0], 1 if t[1] == '+' else -1)
+                p = q
+            poses[self.index[rid]] = p
+        for bid, where in cfg.get('boxes', {}).items():
+            if where is None:
+                boxes.pop(bid, None)
+            else:
+                rid, bottom = where
+                boxes[bid] = self.box_aabb(rid, bottom, self.box_size.get(bid, 1.0))
+        return tuple(poses), frozenset(links), frozenset(cuts), boxes
+
+    def solved_state(self, mods, authored_zone=None, preview=False):
+        """Authored JSON + every zone's SOLVED, except `authored_zone` (left as authored, or + its PREVIEW)."""
+        st = self.authored()
+        for z, m in mods.items():
+            if z == authored_zone:
+                if preview:
+                    st = self.apply(st, getattr(m, 'PREVIEW', {}))
+            else:
+                st = self.apply(st, m.SOLVED)
+        return st
+
+    def run(self, poses, links, cuts, boxes=None):
+        boxes = boxes or {}
+        geo, doors, sensors, apertures = self.beams.geometry(poses)
+        edges = frozenset(links) | frozenset(cuts)
         partners = {a: b for e in edges for a, b in (e, e[::-1])}
-        world = BeamWorld(list(boxes) + list(extra_boxes), doors, partners, sensors, {s for e in cuts for s in e})
+        extra = [('solid', bid, lo, hi, None) for bid, (lo, hi) in sorted(boxes.items())]
+        world = BeamWorld(list(geo) + extra, doors, partners, sensors, {s for e in cuts for s in e})
         emitting = self.beams.emitting(poses, edges, cuts)
         traces = {}
         for rid, aid, origin in apertures:
             if aid in emitting:
                 traces[aid] = trace(origin, self.beams.sun, world)
         return emitting, traces, doors
+
+    def zone_row(self, mods, zone, preview=False):
+        """Zone authored (or its PREVIEW), every other zone solved: where the beam stops and whether that is legal."""
+        e, trs, _ = self.run(*self.solved_state(mods, zone, preview))
+        t = trs.get('Sky_502')
+        stop = t.segments[-1][1] if t else None
+        stop_room = self.room_at(stop) if t else None
+        downstream = set().union(*(self.zone_rooms[z] for z in LIGHT_ORDER[LIGHT_ORDER.index(zone) + 1:]))
+        lit = t.lit_sensor if t else None
+        ok = sorted(e) == ['Sky_502'] and lit is None and stop_room not in downstream
+        if zone == LIGHT_ORDER[0]:
+            ok = ok and stop_room == FIRST_STOP          # master §13: the authored start holds the light in 502
+        return dict(zone=zone, emit=sorted(e), stop=stop, stop_room=stop_room, lit=lit, ok=ok)
+
+    def initial_check(self, mods):
+        """Authored initial state: only Sky_502 emits, the beam stops in Room_502; per-zone rows for unstubbed zones."""
+        e, trs, _ = self.run(*self.authored())
+        t = trs.get('Sky_502')
+        stop = t.segments[-1][1] if t else None
+        stop_room = self.room_at(stop) if t else None
+        emit_ok = sorted(e) == ['Sky_502']
+        beam_ok = stop_room == FIRST_STOP
+        pending = [z for z in LIGHT_ZONES if mods[z].STUBBED]
+        failed = [z for z in LIGHT_ZONES if not mods[z].STUBBED and not self.zone_row(mods, z)['ok']]
+        hard = (not emit_ok) or bool(failed) or (not beam_ok and not pending)
+        return dict(emit=sorted(e), emit_ok=emit_ok, stop=stop, stop_room=stop_room, beam_ok=beam_ok,
+                    pending=pending, failed_zones=failed, hard_fail=hard)
 
     def room_at(self, p):
         for r in self.rooms:
@@ -141,10 +221,12 @@ def fmt(p):
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else LEVEL
     tk = Trunk(path)
+    mods = c4_school.load_all()
     ok = True
-    poses, edges, cuts = tk.state()
-    emitting, traces, doors = tk.run(poses, edges, cuts)
-    print(f'== 1. solved trunk ({Path(path).name}; stubs as authored + cut {TRUNK_CUT[0]} / {TRUNK_CUT[1]})')
+    solved = tk.solved_state(mods)
+    poses, links, cuts, boxes = solved
+    emitting, traces, doors = tk.run(*solved)
+    print(f'== 1. solved trunk ({Path(path).name}; authored + every zone module\'s SOLVED)')
     print(f'emitting apertures: {sorted(emitting)}')
     tr = traces.get('Sky_502')
     if tr is None:
@@ -197,31 +279,47 @@ def main():
             crossed.append(f'{sid} ({mg:+.2f})')
     print(f'  other door planes the beam meets within 0.3 m of their opening: {crossed or "none"}')
 
-    print('== 3/4. one stub at a time back to its unsolved state: where the beam stops')
-    cube_i = tk.index[CUBE]
-    cases = [
-        ('A1 fold 502/503 not folded', dict(drop_links=('Socket_502_fH',))),
-        ('A2 floor 503/403 not cut', dict(cut=False)),
-        ('B1 red 403/404 not connected', dict(drop_links=('Socket_403_rF',))),
-        ('C1 cube in pose X+ Z+', dict(poses=poses[:cube_i] + (turn(turn(0, 'X', 1), 'Z', 1),) + poses[cube_i + 1:])),
-    ]
-    g = next(a for a in tk.model.by_id['Room_304'].raw['apertures'] if a['id'] == 'Gap_304B')
-    r304 = tk.model.by_id['Room_304']
-    gc = r304.world_point(r304.aperture_center(g), 0)
-    box = ('solid', 'Box_E_stub', gc + np.array([-.5, .125, -.5]), gc + np.array([.5, 1.125, .5]), None)
-    cases.insert(3, ('E1 1 m box on Gap_304B', dict(extra=[box])))
-    for label, kw in cases:
-        extra = kw.pop('extra', ())
-        e, trs, _ = tk.run(*tk.state(**kw), extra_boxes=extra)
-        t = trs.get('Sky_502')
-        stop = t.segments[-1][1] if t else None
-        print(f'  {label:<32} emit {sorted(e)}  stops {fmt(stop)} in {tk.room_at(stop)}  lit {t.lit_sensor if t else None}')
+    print('== 3. per light zone: the zone as authored, every other zone solved (must not light downstream zones)')
+    for z in LIGHT_ZONES:
+        rows = [('authored', tk.zone_row(mods, z))]
+        if mods[z].STUBBED and getattr(mods[z], 'PREVIEW', None):
+            rows.append(('PREVIEW', tk.zone_row(mods, z, preview=True)))
+        for label, row in rows:
+            if row['ok']:
+                status = 'ok'
+            elif label == 'PREVIEW':
+                status = 'preview leaks (the intended start would not hold the light)'
+            else:
+                status = 'pending (stubbed)' if mods[z].STUBBED else 'FAIL'
+            print(f'  {z} {label:<8} emit {row["emit"]}  stops {fmt(row["stop"])} in {row["stop_room"]:<11} '
+                  f'lit {row["lit"]}  {status}')
+            if label == 'authored' and not row['ok'] and not mods[z].STUBBED:
+                ok = False
+
+    print('== 4. authored initial state (every zone as authored): only Sky_502 emits, the beam stops in Room_502')
+    init = tk.initial_check(mods)
+    print(f'  emit {init["emit"]}  stops {fmt(init["stop"])} in {init["stop_room"]}')
+    if init['hard_fail']:
+        ok = False
+        why = []
+        if not init['emit_ok']:
+            why.append('apertures other than Sky_502 emit')
+        if init['failed_zones']:
+            why.append(f'unstubbed zone(s) {", ".join(init["failed_zones"])} let the light through (row 3)')
+        if not init['beam_ok'] and not init['pending']:
+            why.append('the beam does not stop in Room_502')
+        print('  FAILED: ' + '; '.join(why))
+    elif not init['beam_ok']:
+        print(f'  pending: zones {", ".join(init["pending"])} still stubbed')
+    else:
+        print('  ok' + (f' (zones {", ".join(init["pending"])} still flagged STUBBED)' if init['pending'] else ''))
 
     print('== 5. cube poses (all other state solved)')
     threading = []
+    cube_i = tk.index[CUBE]
     for p in range(24):
         ps = poses[:cube_i] + (p,) + poses[cube_i + 1:]
-        e, trs, _ = tk.run(ps, edges, cuts)
+        e, trs, _ = tk.run(ps, links, cuts, boxes)
         t = trs.get('Sky_502')
         lit = {aid: tt.lit_sensor for aid, tt in trs.items() if tt.lit_sensor}
         stop = t.segments[-1][1]
@@ -233,7 +331,8 @@ def main():
     print(f'  threading poses: {threading}')
     if len(threading) != 1:
         ok = False
-    print('RESULT', 'OK' if ok else 'FAILED')
+    pend = f' (pending: zones {", ".join(init["pending"])} still stubbed)' if init['pending'] and ok else ''
+    print('RESULT', ('OK' + pend) if ok else 'FAILED')
     sys.exit(0 if ok else 1)
 
 
