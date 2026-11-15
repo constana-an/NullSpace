@@ -27,13 +27,166 @@
     {
       "on": "LevelStart",
       "show": "Scan"
+    },
+    {
+      "on": "FoldPanelSpotted",
+      "show": "Fold"
+    },
+    {
+      "on": "CutLineSpotted",
+      "show": "Cut"
     }
   ],
   "objectTraversal": false,
   "culling": true,
   "maxActiveFolds": 1,
-  "objects": [],
-  "signs": [],
+  "objects": [
+    {
+      "id": "Box_B401",
+      "type": "Box",
+      "roomId": "Room_401",
+      "position": {
+        "x": -1.5,
+        "y": 0.0,
+        "z": -1.5
+      },
+      "size": 1.4
+    },
+    {
+      "id": "Box_E304",
+      "type": "Box",
+      "roomId": "Room_304",
+      "position": {
+        "x": 2.4375,
+        "y": 0.0,
+        "z": 1.375
+      },
+      "size": 1.0
+    }
+  ],
+  "signs": [
+    {
+      "roomId": "Room_G1",
+      "text": "安全出口 EXIT →",
+      "position": {
+        "x": -1.0,
+        "y": 2.95,
+        "z": 6.0
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.2
+    },
+    {
+      "roomId": "Room_G1",
+      "text": "安全出口 EXIT →",
+      "position": {
+        "x": 12.75,
+        "y": 2.95,
+        "z": 6.0
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.2
+    },
+    {
+      "roomId": "Room_G1",
+      "text": "安全出口 EXIT →",
+      "position": {
+        "x": 26.0,
+        "y": 2.95,
+        "z": 6.0
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.2
+    },
+    {
+      "roomId": "Room_LOBBY",
+      "text": "安全出口 EXIT",
+      "position": {
+        "x": 36.0,
+        "y": 2.7,
+        "z": -3.95
+      },
+      "yawDegrees": 180.0,
+      "letterHeight": 0.2
+    },
+    {
+      "roomId": "Room_LOBBY",
+      "text": "教学楼 楼层索引 / DIRECTORY\n5F  五年级 501-503 · 杂物间\n4F  实验室 401-404\n3F  三年级 301-304 · 连廊→北楼\n2F  二年级 201-203 · 阶梯教室\n1F  一年级 102-103 · 传达室 · 大厅\n楼梯间放学后上锁 · 竖井在西端",
+      "position": {
+        "x": 41.95,
+        "y": 2.4,
+        "z": 2.5
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.14
+    },
+    {
+      "roomId": "Room_G1",
+      "text": "传达室 101",
+      "position": {
+        "x": -2.5,
+        "y": 2.65,
+        "z": 4.55
+      },
+      "yawDegrees": 180.0,
+      "letterHeight": 0.16
+    },
+    {
+      "roomId": "Room_Q1",
+      "text": "1F 一楼\n101-103 · 大厅 / 出口",
+      "position": {
+        "x": -4.55,
+        "y": 2.85,
+        "z": 6.0
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.16
+    },
+    {
+      "roomId": "Room_Q2",
+      "text": "2F 二楼\n201-203 · 阶梯教室",
+      "position": {
+        "x": -4.55,
+        "y": 6.85,
+        "z": 6.0
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.16
+    },
+    {
+      "roomId": "Room_Q3",
+      "text": "3F 三楼\n301-304 · 连廊 / 北楼",
+      "position": {
+        "x": -4.55,
+        "y": 10.85,
+        "z": 6.0
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.16
+    },
+    {
+      "roomId": "Room_Q4",
+      "text": "4F 四楼\n401-404 · 实验室",
+      "position": {
+        "x": -4.55,
+        "y": 14.85,
+        "z": 6.0
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.16
+    },
+    {
+      "roomId": "Room_Q5",
+      "text": "5F 五楼\n501-504",
+      "position": {
+        "x": -4.55,
+        "y": 20.35,
+        "z": 6.0
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.16
+    }
+  ],
   "rooms": [
     {
       "roomId": "Room_101",
@@ -78,6 +231,37 @@
           "elevation": 2.2,
           "width": 2.4,
           "height": 0.9
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Desk_101",
+          "type": "Block",
+          "center": {
+            "x": 2.0,
+            "y": 0.4,
+            "z": 3.2
+          },
+          "size": {
+            "x": 2.4,
+            "y": 0.8,
+            "z": 0.9
+          }
+        },
+        {
+          "id": "Shelf_101",
+          "type": "Block",
+          "center": {
+            "x": -3.65,
+            "y": 1.0,
+            "z": -1.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 2.0,
+            "z": 2.4
+          },
+          "look": "shelf"
         }
       ]
     },
@@ -620,19 +804,19 @@
           "wall": "North",
           "offset": -2.5,
           "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_304_r",
+          "wall": "South",
+          "offset": 2.0,
+          "kind": "Reconfigurable",
+          "elevation": 1.0
         }
       ],
       "windows": [
         {
           "wall": "South",
           "offset": -2.0,
-          "elevation": 0.9,
-          "width": 3.0,
-          "height": 2.0
-        },
-        {
-          "wall": "South",
-          "offset": 2.0,
           "elevation": 0.9,
           "width": 3.0,
           "height": 2.0
@@ -720,6 +904,13 @@
       ],
       "windows": [
         {
+          "wall": "South",
+          "offset": 14.75,
+          "elevation": 2.2,
+          "width": 2.4,
+          "height": 0.9
+        },
+        {
           "wall": "North",
           "offset": -12.75,
           "elevation": 1.1,
@@ -747,6 +938,22 @@
           "width": 7.0,
           "height": 2.1
         }
+      ],
+      "fixtures": [
+        {
+          "id": "Hoarding_G3",
+          "type": "Block",
+          "center": {
+            "x": 11.975,
+            "y": 1.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.25,
+            "y": 3.5,
+            "z": 3.0
+          }
+        }
       ]
     },
     {
@@ -768,7 +975,14 @@
           "socketId": "Socket_401_n",
           "wall": "North",
           "offset": -2.5,
-          "kind": "Cut"
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_401_e",
+          "wall": "East",
+          "offset": 1.5,
+          "kind": "Fixed",
+          "powered": false
         }
       ],
       "windows": [
@@ -792,6 +1006,60 @@
           "elevation": 2.2,
           "width": 2.4,
           "height": 0.9
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Cabinet_401_S",
+          "type": "Block",
+          "look": "shelf",
+          "center": {
+            "x": -2.3,
+            "y": 1.1,
+            "z": -2.65
+          },
+          "size": {
+            "x": 3.4,
+            "y": 2.2,
+            "z": 0.6
+          }
+        },
+        {
+          "id": "Cabinet_401_N",
+          "type": "Block",
+          "look": "shelf",
+          "center": {
+            "x": -2.3,
+            "y": 1.1,
+            "z": -0.35
+          },
+          "size": {
+            "x": 3.4,
+            "y": 2.2,
+            "z": 0.6
+          }
+        },
+        {
+          "id": "Tray_401",
+          "type": "Tray",
+          "face": "Floor",
+          "center": {
+            "x": -3.15,
+            "y": 0.0,
+            "z": -1.5
+          },
+          "inner": 1.5,
+          "rim": 0.05,
+          "depth": 0.02,
+          "plate": {
+            "id": "Plate_401",
+            "powers": [
+              "Socket_401_e",
+              "Socket_402_w",
+              "Socket_403_n",
+              "Socket_G4_s3"
+            ]
+          }
         }
       ]
     },
@@ -815,6 +1083,21 @@
           "wall": "North",
           "offset": -2.5,
           "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_402_w",
+          "wall": "West",
+          "offset": 1.5,
+          "kind": "Fixed",
+          "powered": false
+        },
+        {
+          "socketId": "Socket_402_rC",
+          "wall": "Ceiling",
+          "offset": 1.5,
+          "kind": "Reconfigurable",
+          "offsetZ": -1.0,
+          "up": "North"
         }
       ],
       "windows": [
@@ -838,6 +1121,31 @@
           "elevation": 2.2,
           "width": 2.4,
           "height": 0.9
+        },
+        {
+          "wall": "East",
+          "offset": -1.0,
+          "elevation": 1.0,
+          "width": 2.0,
+          "height": 1.6
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Sensor_402",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": 3.3125,
+            "y": 0.0,
+            "z": 0.2125
+          },
+          "powers": [
+            "Socket_401_e",
+            "Socket_402_w",
+            "Socket_403_n",
+            "Socket_G4_s3"
+          ]
         }
       ]
     },
@@ -860,7 +1168,8 @@
           "socketId": "Socket_403_n",
           "wall": "North",
           "offset": -2.5,
-          "kind": "Cut"
+          "kind": "Fixed",
+          "powered": false
         },
         {
           "socketId": "Socket_403_cC",
@@ -877,6 +1186,12 @@
           "kind": "Reconfigurable",
           "offsetZ": 1.6,
           "up": "North"
+        },
+        {
+          "socketId": "Socket_403_e",
+          "wall": "East",
+          "offset": 2.0,
+          "kind": "Cut"
         }
       ],
       "windows": [
@@ -900,6 +1215,13 @@
           "elevation": 2.2,
           "width": 2.4,
           "height": 0.9
+        },
+        {
+          "wall": "West",
+          "offset": -1.0,
+          "elevation": 1.0,
+          "width": 2.0,
+          "height": 1.6
         }
       ]
     },
@@ -922,7 +1244,7 @@
           "socketId": "Socket_404_n",
           "wall": "North",
           "offset": -2.5,
-          "kind": "Cut"
+          "kind": "Fixed"
         },
         {
           "socketId": "Socket_404_rC",
@@ -931,6 +1253,12 @@
           "kind": "Reconfigurable",
           "offsetZ": -1.9,
           "up": "North"
+        },
+        {
+          "socketId": "Socket_404_w",
+          "wall": "West",
+          "offset": 2.0,
+          "kind": "Cut"
         }
       ],
       "windows": [
@@ -985,7 +1313,7 @@
           "socketId": "Socket_G4_s1",
           "wall": "South",
           "offset": -15.25,
-          "kind": "Cut"
+          "kind": "Fixed"
         },
         {
           "socketId": "Socket_G4_s2",
@@ -997,13 +1325,14 @@
           "socketId": "Socket_G4_s3",
           "wall": "South",
           "offset": 1.75,
-          "kind": "Cut"
+          "kind": "Fixed",
+          "powered": false
         },
         {
           "socketId": "Socket_G4_s4",
           "wall": "South",
           "offset": 10.25,
-          "kind": "Cut"
+          "kind": "Fixed"
         },
         {
           "socketId": "Socket_G4_e",
@@ -1120,6 +1449,17 @@
           "offset": -2.25,
           "kind": "Fold",
           "elevation": 1.5
+        },
+        {
+          "socketId": "Socket_502_fL",
+          "wall": "West",
+          "kind": "Fold"
+        },
+        {
+          "socketId": "Socket_502_cE",
+          "wall": "East",
+          "offset": 1.5,
+          "kind": "Cut"
         }
       ],
       "windows": [
@@ -1190,6 +1530,17 @@
           "kind": "Cut",
           "offsetZ": -1.6,
           "up": "North"
+        },
+        {
+          "socketId": "Socket_503_fL",
+          "wall": "East",
+          "kind": "Fold"
+        },
+        {
+          "socketId": "Socket_503_cW",
+          "wall": "West",
+          "offset": 1.5,
+          "kind": "Cut"
         }
       ],
       "windows": [
@@ -1210,9 +1561,39 @@
         {
           "wall": "North",
           "offset": 2.0,
-          "elevation": 2.7,
+          "elevation": 1.0,
           "width": 2.4,
-          "height": 0.9
+          "height": 1.6
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Board_503_Front",
+          "type": "Block",
+          "center": {
+            "x": -3.05,
+            "y": 2.5,
+            "z": -2.125
+          },
+          "size": {
+            "x": 0.2,
+            "y": 3.0,
+            "z": 3.75
+          }
+        },
+        {
+          "id": "Board_503_Return",
+          "type": "Block",
+          "center": {
+            "x": -3.55,
+            "y": 2.5,
+            "z": -0.4
+          },
+          "size": {
+            "x": 0.9,
+            "y": 3.0,
+            "z": 0.3
+          }
         }
       ]
     },
@@ -1259,6 +1640,23 @@
           "elevation": 2.7,
           "width": 2.4,
           "height": 0.9
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Crates_504",
+          "type": "Block",
+          "look": "crates",
+          "center": {
+            "x": 2.6,
+            "y": 0.6,
+            "z": -2.6
+          },
+          "size": {
+            "x": 2.0,
+            "y": 1.2,
+            "z": 2.0
+          }
         }
       ]
     },
@@ -1314,6 +1712,13 @@
         }
       ],
       "windows": [
+        {
+          "wall": "South",
+          "offset": 6.25,
+          "elevation": 1.0,
+          "width": 2.4,
+          "height": 1.6
+        },
         {
           "wall": "North",
           "offset": -12.75,
@@ -1458,22 +1863,6 @@
       },
       "doors": [
         {
-          "socketId": "Socket_SHAFT_q1",
-          "wall": "North",
-          "offset": -0.7,
-          "kind": "Fixed",
-          "elevation": 0.15,
-          "up": "East"
-        },
-        {
-          "socketId": "Socket_SHAFT_q2",
-          "wall": "North",
-          "offset": -0.7,
-          "kind": "Fixed",
-          "elevation": 4.15,
-          "up": "East"
-        },
-        {
           "socketId": "Socket_SHAFT_q3",
           "wall": "North",
           "offset": -0.7,
@@ -1496,6 +1885,43 @@
           "kind": "Fixed",
           "elevation": 17.65,
           "up": "East"
+        },
+        {
+          "socketId": "Socket_SHAFT_r2",
+          "wall": "South",
+          "offset": -0.7,
+          "kind": "Reconfigurable",
+          "elevation": 4.15,
+          "up": "East"
+        },
+        {
+          "socketId": "Socket_SHAFT_c2",
+          "wall": "East",
+          "kind": "Reconfigurable",
+          "elevation": 4.65
+        },
+        {
+          "socketId": "Socket_SHAFT_r1",
+          "wall": "South",
+          "offset": -0.7,
+          "kind": "Reconfigurable",
+          "elevation": 0.15,
+          "up": "East"
+        },
+        {
+          "socketId": "Socket_SHAFT_c1",
+          "wall": "East",
+          "kind": "Reconfigurable",
+          "elevation": 0.65
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": 0.0,
+          "elevation": 0.4,
+          "width": 3.4,
+          "height": 6.6
         }
       ]
     },
@@ -1515,15 +1941,14 @@
       "ceiling": true,
       "doors": [
         {
-          "socketId": "Socket_Q1_s",
-          "wall": "South",
-          "offset": -0.75,
-          "kind": "Fixed"
-        },
-        {
           "socketId": "Socket_Q1_e",
           "wall": "East",
           "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Q1_r",
+          "wall": "North",
+          "kind": "Reconfigurable"
         }
       ],
       "windows": [
@@ -1532,7 +1957,14 @@
           "offset": 0.0,
           "elevation": 1.0,
           "width": 1.6,
-          "height": 1.6
+          "height": 1.2
+        },
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 0.4,
+          "width": 3.4,
+          "height": 2.6
         }
       ]
     },
@@ -1552,15 +1984,14 @@
       "ceiling": true,
       "doors": [
         {
-          "socketId": "Socket_Q2_s",
-          "wall": "South",
-          "offset": -0.75,
-          "kind": "Fixed"
-        },
-        {
           "socketId": "Socket_Q2_e",
           "wall": "East",
           "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Q2_r",
+          "wall": "North",
+          "kind": "Reconfigurable"
         }
       ],
       "windows": [
@@ -1569,7 +2000,14 @@
           "offset": 0.0,
           "elevation": 1.0,
           "width": 1.6,
-          "height": 1.6
+          "height": 1.2
+        },
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 0.4,
+          "width": 3.4,
+          "height": 2.6
         }
       ]
     },
@@ -1606,7 +2044,7 @@
           "offset": 0.0,
           "elevation": 1.0,
           "width": 1.6,
-          "height": 1.6
+          "height": 1.2
         }
       ]
     },
@@ -1643,7 +2081,7 @@
           "offset": 0.0,
           "elevation": 1.0,
           "width": 1.6,
-          "height": 1.6
+          "height": 1.2
         }
       ]
     },
@@ -1680,7 +2118,7 @@
           "offset": 0.0,
           "elevation": 1.0,
           "width": 1.6,
-          "height": 1.6
+          "height": 1.2
         }
       ]
     },
@@ -1873,6 +2311,81 @@
             "Socket_LOBBY_x",
             "Socket_GATE_n"
           ]
+        },
+        {
+          "id": "Bench_LOBBY_1",
+          "type": "Block",
+          "center": {
+            "x": 5.55,
+            "y": 0.225,
+            "z": -0.5
+          },
+          "size": {
+            "x": 0.7,
+            "y": 0.45,
+            "z": 2.4
+          },
+          "look": "bench"
+        },
+        {
+          "id": "Bench_LOBBY_2",
+          "type": "Block",
+          "center": {
+            "x": 5.55,
+            "y": 0.225,
+            "z": 5.9
+          },
+          "size": {
+            "x": 0.7,
+            "y": 0.45,
+            "z": 1.8
+          },
+          "look": "bench"
+        },
+        {
+          "id": "Plant_LOBBY_SE",
+          "type": "Block",
+          "center": {
+            "x": 5.35,
+            "y": 0.6,
+            "z": -6.35
+          },
+          "size": {
+            "x": 0.8,
+            "y": 1.2,
+            "z": 0.8
+          },
+          "look": "plant"
+        },
+        {
+          "id": "Plant_LOBBY_SW",
+          "type": "Block",
+          "center": {
+            "x": -5.35,
+            "y": 0.6,
+            "z": -6.35
+          },
+          "size": {
+            "x": 0.8,
+            "y": 1.2,
+            "z": 0.8
+          },
+          "look": "plant"
+        },
+        {
+          "id": "Shelf_LOBBY_N",
+          "type": "Block",
+          "center": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 6.65
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.0,
+            "z": 0.6
+          },
+          "look": "shelf"
         }
       ]
     },
@@ -1929,9 +2442,9 @@
           "kind": "Cut"
         },
         {
-          "socketId": "Socket_BR3_n",
+          "socketId": "Socket_BR3_rN",
           "wall": "North",
-          "kind": "Cut"
+          "kind": "Reconfigurable"
         }
       ],
       "windows": [
@@ -1967,12 +2480,6 @@
       "ceiling": true,
       "doors": [
         {
-          "socketId": "Socket_N3G_br",
-          "wall": "South",
-          "offset": -10.5,
-          "kind": "Cut"
-        },
-        {
           "socketId": "Socket_N3G_n1",
           "wall": "North",
           "offset": -2.5,
@@ -1983,6 +2490,12 @@
           "wall": "North",
           "offset": 6.0,
           "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_N3G_rS",
+          "wall": "South",
+          "offset": -10.5,
+          "kind": "Reconfigurable"
         }
       ],
       "windows": [
@@ -2090,16 +2603,8 @@
   ],
   "connections": [
     {
-      "a": "Socket_SHAFT_q1",
-      "b": "Socket_Q1_s"
-    },
-    {
       "a": "Socket_Q1_e",
       "b": "Socket_G1_w"
-    },
-    {
-      "a": "Socket_SHAFT_q2",
-      "b": "Socket_Q2_s"
     },
     {
       "a": "Socket_Q2_e",
@@ -2130,16 +2635,28 @@
       "b": "Socket_G5_w"
     },
     {
-      "a": "Socket_502_fH",
-      "b": "Socket_503_fH"
+      "a": "Socket_403_n",
+      "b": "Socket_G4_s3"
     },
     {
-      "a": "Socket_403_rF",
-      "b": "Socket_404_rC"
+      "a": "Socket_401_e",
+      "b": "Socket_402_w"
+    },
+    {
+      "a": "Socket_BR3_rN",
+      "b": "Socket_N3G_rS"
     },
     {
       "a": "Socket_LT_n",
       "b": "Socket_G2_lt"
+    },
+    {
+      "a": "Socket_SHAFT_c2",
+      "b": "Socket_Q2_r"
+    },
+    {
+      "a": "Socket_SHAFT_c1",
+      "b": "Socket_Q1_r"
     },
     {
       "a": "Socket_LOBBY_x",
@@ -2193,23 +2710,8 @@
       "open": true
     },
     {
-      "a": "Socket_401_n",
-      "b": "Socket_G4_s1",
-      "open": true
-    },
-    {
       "a": "Socket_402_n",
       "b": "Socket_G4_s2",
-      "open": true
-    },
-    {
-      "a": "Socket_403_n",
-      "b": "Socket_G4_s3",
-      "open": true
-    },
-    {
-      "a": "Socket_404_n",
-      "b": "Socket_G4_s4",
       "open": true
     },
     {
@@ -2258,11 +2760,6 @@
       "open": true
     },
     {
-      "a": "Socket_BR3_n",
-      "b": "Socket_N3G_br",
-      "open": true
-    },
-    {
       "a": "Socket_N301_s",
       "b": "Socket_N3G_n1",
       "open": true
@@ -2270,6 +2767,15 @@
     {
       "a": "Socket_N302_s",
       "b": "Socket_N3G_n2",
+      "open": true
+    },
+    {
+      "a": "Socket_502_cE",
+      "b": "Socket_503_cW"
+    },
+    {
+      "a": "Socket_403_e",
+      "b": "Socket_404_w",
       "open": true
     }
   ],

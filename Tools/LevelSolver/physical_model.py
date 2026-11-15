@@ -463,6 +463,30 @@ class Room:
         return boxes
 
     def eye_points(self, guard):
+        g = np.asarray(self.gravity, float)
+        axis = int(np.argmax(np.abs(g)))
+        if not self.axes and not (axis == 1 and g[1] < 0) and abs(abs(g[axis]) - 1) < 1e-9:
+            # Fixed room with sideways (or +Y) cell gravity, e.g. the chapter 4 shaft: the eye grid lies above the face
+            # the player stands on, not above the room's -Y floor (first written as c4_school/gravity_gaze.py).
+            lo = np.array([-self.size[0] / 2, 0.0, -self.size[2] / 2])
+            hi = np.array([self.size[0] / 2, self.size[1], self.size[2] / 2])
+            step = 0.25 if guard else 0.5
+            heights = [1.65, 2.2, 2.75, 3.3] if guard else [EYE]
+            others = [a for a in range(3) if a != axis]
+            grids = []
+            for a in others:
+                a0, a1 = lo[a] + RADIUS + 0.01, hi[a] - RADIUS - 0.01
+                grids.append(np.unique(np.concatenate([np.arange(a0, a1 + 1e-6, step), [a0, a1]])))
+            floor = lo[axis] if g[axis] < 0 else hi[axis]
+            up = -np.sign(g[axis])
+            pts = []
+            for u in grids[0]:
+                for v in grids[1]:
+                    for h in heights:
+                        q = np.zeros(3)
+                        q[others[0]], q[others[1]], q[axis] = u, v, floor + up * h
+                        pts.append(q)
+            return np.array(pts) + self.pos
         hx, hz = self.size[0] / 2 - RADIUS - 0.01, self.size[2] / 2 - RADIUS - 0.01
         step = 0.25 if guard else 0.5
         xs = np.arange(-hx, hx + 1e-6, step)

@@ -136,6 +136,14 @@ class Level:
         if sidecar is None:
             path = Path(__file__).parent / 'levels' / (self.raw.get('levelId', '') + '.solver.json')
             sidecar = json.loads(path.read_text()) if path.is_file() else {}
+            if not path.is_file() and self.raw.get('levelId') == 'Level_C4_School':
+                # The school's sidecar is declared per zone module (c4_school/zone_*.py SIDECAR), not in one file;
+                # entries for boxes this variant of the level does not have (tests swap zone modules) are dropped.
+                from c4_school.sidecar import merged
+                sidecar = merged()
+                ids = {o['id'] for o in self.raw.get('objects', [])}
+                if 'boxSpots' in sidecar:
+                    sidecar['boxSpots'] = {k: v for k, v in sidecar['boxSpots'].items() if k in ids}
         elif isinstance(sidecar, (str, Path)):
             sidecar = json.loads(Path(sidecar).read_text())
         self.sidecar = sidecar

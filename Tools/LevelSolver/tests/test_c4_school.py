@@ -129,20 +129,19 @@ class TracerStateTests(unittest.TestCase):
         for z, row in rows.items():
             self.assertTrue(row['ok'], z)
 
-    def test_authored_initial_state_is_pending_while_stubbed(self):
+    def test_authored_initial_state_holds_the_light_in_502(self):
         res = self.tk.initial_check(self.mods)
-        self.assertFalse(res['beam_ok'])                # the stubs let the light through to 503's floor
-        self.assertEqual(res['pending'], ['A', 'B', 'E', 'C'])
+        self.assertTrue(res['beam_ok'])                 # zone A is authored: the light stops on 502's east wall
+        self.assertEqual(res['pending'], [z for z in TR.LIGHT_ZONES if self.mods[z].STUBBED])
         self.assertFalse(res['hard_fail'])
 
     def test_unstubbed_zone_that_leaks_light_is_a_hard_failure(self):
-        mods = dict(self.mods)
-        fake = types.SimpleNamespace(**{k: v for k, v in vars(self.mods['B']).items() if not k.startswith('__')})
-        fake.STUBBED = False                            # B claims to be done but still pre-connects the trunk link
-        mods['B'] = fake
-        row = self.tk.zone_row(mods, 'B')
+        tk = TR.Trunk(TR.LEVEL)                         # B authored with the trunk hatch pre-linked to 404: light leaks to E
+        tk.links = tk.links | {TR.pair('Socket_403_rF', 'Socket_404_rC')}
+        self.assertFalse(self.mods['B'].STUBBED)
+        row = tk.zone_row(self.mods, 'B')
         self.assertFalse(row['ok'])
-        res = self.tk.initial_check(mods)
+        res = tk.initial_check(self.mods)
         self.assertTrue(res['hard_fail'])
         self.assertIn('B', res['failed_zones'])
 
@@ -174,7 +173,7 @@ class ZoneSolverTests(unittest.TestCase):
         no_b1, _ = build_with('B', lambda z: None)                       # B starts with the trunk hatch unlinked
         goal = dict(goal_light=['Gap_404B'])
         self.assertFalse(self.solve(no_b1, 'B', **goal)['solvable'], 'without an assumption no light reaches 403')
-        for assume in (dict(assume_cuts=['503_cF:403_cC']), dict(assume_beams=[self.entry['B']]),
+        for assume in (dict(assume_cuts=['503_cF:403_cC'], assume_links=['502_fH:503_fH']), dict(assume_beams=[self.entry['B']]),
                        dict(assume_beams=['403_cC' + self.entry['B']])):
             with self.subTest(assume):
                 r = self.solve(no_b1, 'B', **goal, **assume)
@@ -183,8 +182,8 @@ class ZoneSolverTests(unittest.TestCase):
         # The opening-centre form starts at the cut's centre, 0.6 m off the trunk: it misses the red hatch (by design of
         # the trunk), which is why the tracer prints exact entry points.
         self.assertFalse(self.solve(no_b1, 'B', assume_beams=['403_cC'], **goal)['solvable'])
-        # Light that reaches Gap_404B also reaches its sensor further down only if the rest is solved: name the sensor
-        r = self.solve(no_b1, 'B', goal_light=['Sensor_LOBBY'], assume_cuts=['503_cF'])
+        # The same light, named by the next opening downstream (304's ceiling grille; E's box stops it below that)
+        r = self.solve(no_b1, 'B', goal_light=['Gap_304T'], assume_cuts=['503_cF'], assume_links=['502_fH:503_fH'])
         self.assertTrue(r['solvable'])
 
     def test_upstream_stubs_need_matching_assumptions(self):

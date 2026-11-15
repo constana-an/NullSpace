@@ -284,6 +284,11 @@ def build():
         for c, w in split_window(25.0, c0, 7.0, door_spans(ng, 'South')):
             ng['windows'].append(window('South', c, 1.1, w, 2.1))
 
+    # NOTE (lead, 2026-11-15): a classroom's corridor-side high window faces the gallery's own solid south wall (two
+    # separate 0.25 m walls), so it is blind unless a zone cuts the matching gallery window itself (A: 503, E: 304).
+    # Cutting them all was tried and reverted: it lets 404's ceiling hatch and 503's high fold panel be gazed from the
+    # galleries, which changes the proven solutions of zones A and B. Stage 4 renders the blind ones as frosted transoms.
+
     # ---------------- zones, checkpoints, lamps, goal, spawn
     def cp(cid, room, cx, cz, sx=3.0, sz=2.5, yaw=0):
         return {'id': cid, 'roomId': RID(room), 'center': V(cx, 0, cz), 'size': V(sx, 2.5, sz), 'spawn': V(cx, 0, cz),
