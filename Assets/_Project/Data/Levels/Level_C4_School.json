@@ -2454,12 +2454,12 @@
       "position": {
         "x": 6.5,
         "y": 8.0,
-        "z": 13.75
+        "z": 13.5
       },
       "size": {
         "x": 3.0,
         "y": 3.5,
-        "z": 11.5
+        "z": 11.0
       },
       "wallThickness": 0.25,
       "ceiling": true,
@@ -2478,14 +2478,14 @@
       "windows": [
         {
           "wall": "West",
-          "offset": 0.0,
+          "offset": 0.25,
           "elevation": 1.0,
           "width": 10.0,
           "height": 1.9
         },
         {
           "wall": "East",
-          "offset": 0.0,
+          "offset": 0.25,
           "elevation": 1.0,
           "width": 10.0,
           "height": 1.9

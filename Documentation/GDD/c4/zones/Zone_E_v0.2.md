@@ -58,8 +58,8 @@
 | 304 高窗 | — | 304 北墙 | offset 2.0，窗台 2.2，2.4 × 0.9 | x 26.3–28.7，y 10.2–11.1 | 生成器原有 |
 | G3 配套窗 | — | G3 南墙 | offset 14.75，窗台 2.2，2.4 × 0.9 | 同上 | 本稿新增（§1.3 #4） |
 | 施工围挡 | `Hoarding_G3` | G3 | 中心 (11.975, 1.75, 0)，0.25 × 3.5 × 3.0 | x 24.6–24.85，地面到顶棚、外廊满宽 | Block。离 304 教室门的触发区 ≥ 0.35 m |
-| 连廊红门 | `Socket_BR3_rN` | BR3 北墙 | offset 0 | (6.5, 8, 19.625) | Reconfigurable，开局连 `N3G_rS` |
-| 北楼外廊红门 | `Socket_N3G_rS` | N3G 南墙 | offset −10.5 | (6.5, 8, 19.875) | Reconfigurable，开局连 `BR3_rN`（替换原常开门洞 `BR3_n / N3G_br`） |
+| 连廊红门 | `Socket_BR3_rN` | BR3 北墙 | offset 0 | (6.5, 8, 19.125) | Reconfigurable，开局连 `N3G_rS`（连廊 2026-11-15 缩短 0.5 m，见 §12） |
+| 北楼外廊红门 | `Socket_N3G_rS` | N3G 南墙 | offset −10.5 | (6.5, 8, 19.875) | Reconfigurable，开局连 `BR3_rN`（替换生成器在这一端放的固定门对 `BR3_n / N3G_br`；原为常开门洞） |
 | 箱子 | `Box_E304` | 304 | 底面中心 (2.4375, 0, 1.375) | (27.94, 8, 1.375) | 1 m，开局正压在 `Gap_304B` 上 |
 | 顶孔 / 格栅 | `Gap_304T` / `Gap_304B` | 304 天花板 / 地面 | (0.5625, −0.5) / (2.4375, 1.375) | — | 主干接口，未动 |
 | 存档点 | `cp_e` | G3 | (−14.5, 0, 0) | G3 西头 | 接口，未动 |
@@ -203,7 +203,7 @@ RESULT OK (pending: zones A, B, C still stubbed)
 - 区域重置后从 `cp_e` 可解（见 §5.4）。
 
 ## 8. 时间预算（设计预算，不是实测）
-步行：G3 西头 → 连廊口 9 m、连廊 11.5 m、北楼外廊到东段 ~18 m、回程 ~40 m，合计约 80 m ≈ 20 s。看 / 发现：在北楼找到光柱并对准红框 30–60 s。CONNECT 两次（含扫描器）约 30 s。304 里推箱子、跳出 15 s。三楼走到头、读围挡 20 s。合计 **约 2–2.5 分钟**，在总图 3 分钟预算内。
+步行：G3 西头 → 连廊口 9 m、连廊 11 m、北楼外廊到东段 ~18 m、回程 ~40 m，合计约 80 m ≈ 20 s。看 / 发现：在北楼找到光柱并对准红框 30–60 s。CONNECT 两次（含扫描器）约 30 s。304 里推箱子、跳出 15 s。三楼走到头、读围挡 20 s。合计 **约 2–2.5 分钟**，在总图 3 分钟预算内。
 
 ## 9. 证明到哪一步 / Unity 里要查的
 | 项 | 状态 |
@@ -229,3 +229,34 @@ RESULT OK (pending: zones A, B, C still stubbed)
 - **北楼外廊 N3G**：南面通长开口正对南楼北立面：三层外廊 + 304 高窗（里面一道斜光柱，下端照在箱子上——从北楼看不到箱子本身，只看到光柱上段）、四楼五楼外廊、屋顶。东头尽端墙、西头接连廊红门。
 - **N301 / N302**：北窗 5 m 宽对校外（北面是阶段 4 的远景：围墙、街道、居民楼）；南高窗对外廊。
 - 围挡：蓝白施工围挡板 + "卫生间维修 暂停使用"标牌，挡住 G3 东头约 5 m。
+
+## 12. 2026-11-15 修订：连廊缩短 0.5 m（阶段 3 汇总审计，Issue #43）
+
+**问题**：连廊北端的红门对 `BR3_rN` / `N3G_rS` 原本背靠背（两面墙外表面相贴）。传送门的触发面在墙中心面，人要出门，胶囊前沿得伸出墙外表面 0.225 m；任一扇改连 304 时，另一扇没连着、膜是实心的，正好挡在这 0.225 m 里——人从连廊或北楼都出不去，304 进不去，本区不可解（`portal_clearance.py`：余量 −0.135 m；`solve.py --physical-doors`：880 个状态全死）。
+
+**修法（lead 批准的接口改动）**：连廊北端缩短 0.5 m（`BR3` 位置 z 13.75 → 13.5、进深 11.5 → 11.0，室内 z 8.0–19.0；南端和通 G3 的门洞不动；两侧长窗世界位置不变，offset +0.25）。连廊与北楼外廊之间留 0.5 m 缝（同立方体西面）。生成器在这一端放的是连好的固定门对（常开门洞要求两面墙相贴），本区照旧把它换成红门对。红门对仍正对（同 x = 6.5），两扇相连时是一次 0.75 m 的直线平移，无缝。
+
+**复核**：
+- 门洞背后空间：两扇红门在任何连接状态下余量 0.365 m（另一扇的膜按实心算）；304 南墙红门 0.94 m。
+- 求解器：结果与本稿 §5 相同（见下方 §12.1）。
+- 视线：北楼外廊站着看得见、南楼一侧看不见（§12.1）。
+- 光：`trace_c4_school.py` `RESULT OK`（连廊不在光路上）。
+- 图 `../img/C4_zone_e.png` 已按新数据重画。
+
+### 12.1 修订后的工具结果（2026-11-15）
+```
+$ python3 Tools/LevelSolver/sight_c4_zone_e.py
+  Room_G3    AMBIGUOUS (GUARD only)
+  Room_N3G   VISIBLE   witness eye [21.86  9.65 22.64]
+  Room_N301  AMBIGUOUS (GUARD only)
+  Room_N302  AMBIGUOUS (GUARD only)
+  hidden from the other 35 rooms
+  Room_G3 west of x = 24.25 (reachable), GUARD eyes 1.65-3.3 m every 0.25 m: 0 eye(s) see it
+$ solve.py … --zone E --assume-beam @26.1274,11.4953,-0.4351 --zone-goal-light Gap_304B --zone-goal Room_G3 --zone-reset --physical-doors
+  states=4976 shortest=8 shortest-solutions=15 dead-states=0 dead-without-reset=0
+$ 同上 --zone-goal Room_304
+  states=2416 shortest=5 shortest-solutions=5 dead-states=0 dead-without-reset=0
+$ portal_clearance.py：Socket_BR3_rN / Socket_N3G_rS 余量 0.365 m（任何连接状态）；Socket_304_r 0.94 m
+$ tests/test_c4_zone_e.py：7 项 OK；trace_c4_school.py：RESULT OK
+```
+与修订前（§4.2、§5）逐项相同；`--physical-doors`（按真实门洞）现在也与抽象模型相同（修订前：880 个状态，不可解）。

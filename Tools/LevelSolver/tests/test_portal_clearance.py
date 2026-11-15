@@ -40,8 +40,7 @@ class SchoolAuditTests(unittest.TestCase):
         self.assertEqual(found, pending)
 
     def test_named_blockers(self):
-        cases = {'Socket_502_fL': 'Room_501', 'Socket_503_fL': 'Room_504', 'Socket_403_rF': 'Room_303',
-                 'Socket_BR3_rN': 'Room_N3G', 'Socket_N3G_rS': 'Room_BR3'}
+        cases = {'Socket_502_fL': 'Room_501', 'Socket_503_fL': 'Room_504', 'Socket_403_rF': 'Room_303'}
         for sid, room in cases.items():
             with self.subTest(sid=sid):
                 (r,) = self.rows[sid]
@@ -85,7 +84,7 @@ class RuleTests(unittest.TestCase):
     def test_school_passes_with_pending_warnings(self):
         home, warnings = CJ.check(copy.deepcopy(SCHOOL))
         self.assertEqual(home, 'Room_501')
-        self.assertEqual(sum('portal clearance (pending' in w for w in warnings), 5)
+        self.assertEqual(sum('portal clearance (pending' in w for w in warnings), len(CJ.PORTAL_CLEARANCE_PENDING))
 
     def test_unzoned_and_sandbox_levels_are_out_of_scope(self):
         for name in ('Sandbox_Scale_01', 'Level_03_Connection'):
@@ -93,24 +92,35 @@ class RuleTests(unittest.TestCase):
                 level = json.loads((LEVELS / f'{name}.json').read_text())
                 CJ.check(level)
 
-    def test_proposed_fixes_clear_the_rule(self):
-        """§6.1 proposals: BR3 0.5 m shorter at its north end (E), the low fold pair on the exterior south walls (A)."""
+    def test_skybridge_red_pair_is_clear_in_any_link_state(self):
+        """Zone E fix (2026-11-15): BR3 ends 0.5 m short of N3G; neither red door backs onto the other's film."""
+        rows = by_socket(PC.table(SCHOOL))
+        for sid in ('Socket_BR3_rN', 'Socket_N3G_rS'):
+            with self.subTest(sid=sid):
+                (r,) = rows[sid]
+                self.assertGreater(r['clearance'], 0.3)          # membrane of the other door counted as solid
+
+    def test_proposed_zone_a_fix_clears_the_rule(self):
+        """v0.3 §6.3 #3 (assigned to the zone A fix designer): the low fold pair on the exterior south walls."""
         fixed = copy.deepcopy(SCHOOL)
         rooms = {r['roomId']: r for r in fixed['rooms']}
-        br = rooms['Room_BR3']
-        br['position']['z'] -= 0.25
-        br['size']['z'] -= 0.5
-        for w in br['windows']:
-            w['offset'] += 0.25
-            w['width'] -= 0.5
         for rid, sid in (('Room_502', 'Socket_502_fL'), ('Room_503', 'Socket_503_fL')):
             r = rooms[rid]
-            d = next(d for d in r['doors'] if d['socketId'] == sid)
+            d = next((d for d in r['doors'] if d['socketId'] == sid), None)
+            if d is None:
+                self.skipTest('zone A fix already merged')
             d['wall'], d['offset'] = 'South', 2.0
             r['windows'] = [w for w in r['windows'] if not (w['wall'] == 'South' and w['offset'] == 2.0)]
-        rot = {'Room_LT'}
-        left = {r['socket'] for r in PC.violations(fixed) if r['room'] not in rot}
-        self.assertEqual(left, {'Socket_403_rF'})   # B: light-only hatch (fix = zone-reset landing, not geometry)
+        left = {r['socket'] for r in PC.violations(fixed) if r['room'] != 'Room_LT'}
+        self.assertNotIn('Socket_502_fL', left)
+        self.assertNotIn('Socket_503_fL', left)
+
+    # End state: the A and B fixes (separate worktrees) empty the known list. Until both are merged this is an expected
+    # failure; once the list is empty it passes as an "unexpected success", which fails the run: then delete the
+    # decorator (and the list entries' tests above keep the list honest in the meantime).
+    @unittest.expectedFailure
+    def test_known_list_is_empty(self):
+        self.assertEqual(CJ.PORTAL_CLEARANCE_PENDING, {})
 
     def test_floor_hatch_over_a_gap_is_clear(self):
         """Control: the cube's floor-hatch poses (nothing below the cube) are departable."""

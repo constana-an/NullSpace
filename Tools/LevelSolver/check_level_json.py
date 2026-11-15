@@ -377,8 +377,6 @@ def check_zones(level, rooms, socks):
 PORTAL_CLEARANCE_PENDING = {
     ('Level_C4_School', 'Socket_502_fL'): 'A low fold: backs onto 501 east wall (#43)',
     ('Level_C4_School', 'Socket_503_fL'): 'A low fold: backs onto 504 west wall (#43)',
-    ('Level_C4_School', 'Socket_BR3_rN'): 'E skybridge red pair back to back: sealed partner blocks (#43)',
-    ('Level_C4_School', 'Socket_N3G_rS'): 'E skybridge red pair back to back: sealed partner blocks (#43)',
     ('Level_C4_School', 'Socket_403_rF'): 'B floor hatch on 303 ceiling; light-only once B reset lands outside 403 (#43)',
 }
 PORTAL_CLEARANCE_ACCEPTED = {}

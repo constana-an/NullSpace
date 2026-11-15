@@ -12,7 +12,8 @@ Design ("回头看"):
     (G3's east end, in front of 304's high window, is closed by a full-height hoarding Block, Hoarding_G3: 东头卫生间
     维修); from the north gallery N3G the line through N3G's opening, G3's parapet opening and 304's high window rises
     onto the top half of that door (gaze discovery needs glass; three panes).
-  * The bridge's far end is a red pair: Socket_BR3_rN (bridge north wall) <-> Socket_N3G_rS (north gallery south wall),
+  * The bridge's far end is a red pair (the bridge stops 0.5 m short of N3G since 2026-11-15, Issue #43: back to back,
+    the sealed film of one door blocked leaving through the other): Socket_BR3_rN (bridge north wall) <-> Socket_N3G_rS (north gallery south wall),
     linked at the start. To make a door into 304 the player must re-link one end of the bridge (CONNECT replaces): from
     the north gallery (then the bridge is cut until re-linked) or from the bridge (then the north wing is cut off, which
     is no longer needed).

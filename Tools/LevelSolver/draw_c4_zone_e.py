@@ -71,7 +71,7 @@ def main():
         ax.add_patch(Rectangle((p[0] - s[0] / 2 - t, p[2] - s[2] / 2 - t), s[0] + 2 * t, s[2] + 2 * t, fc='#F2C9D9',
                                ec=EDGE, lw=1.0, zorder=1))
         ax.add_patch(Rectangle((p[0] - s[0] / 2, p[2] - s[2] / 2), s[0], s[2], fc='#FBEFF4', ec='none', zorder=1))
-        ax.text(p[0], p[2], NAMES[short], ha='center', va='center', fontsize=8, zorder=6)
+        ax.text(p[0] - (2.6 if short == '304' else 0), p[2], NAMES[short], ha='center', va='center', fontsize=8, zorder=6)
         half = {'North': (0, 1), 'South': (0, -1), 'East': (1, 0), 'West': (-1, 0)}
         for w in r.get('windows', []):
             nx, nz = half[w['wall']]
@@ -102,7 +102,8 @@ def main():
             if red:
                 lab = dr['socketId'][7:] + ('  (sill %.1f)' % dr['elevation'] if dr.get('elevation') else '')
                 ax.annotate(lab, ((p[0] + off) if nx == 0 else xc, zc if nx == 0 else p[2] + off), fontsize=8,
-                            color=RED, xytext=(4, -12 if nz < 0 else 6), textcoords='offset points', zorder=7)
+                            color=RED, xytext={'Socket_BR3_rN': (-58, -10), 'Socket_N3G_rS': (36, 7)}.get(
+                                dr['socketId'], (4, -12 if nz < 0 else 6)), textcoords='offset points', zorder=7)
         for f in r.get('fixtures', []):
             if f['type'] == 'Block':
                 c, sz = v(f['center']) + p, v(f['size'])

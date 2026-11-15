@@ -255,9 +255,13 @@ def build():
     # ---------------- bridge (连廊) and the north block's third floor (zone E)
     y3 = Y(3)
     br_x = 6.5
-    br = L.room('BR3', (br_x, y3, 13.75), (3.0, H, 11.5))
-    br['windows'].append(window('West', 0.0, 1.0, 10.0, 1.9))
-    br['windows'].append(window('East', 0.0, 1.0, 10.0, 1.9))
+    # Interior z 8.0-19.0: the bridge stops 0.5 m short of the north gallery (Issue #43, stage 3 audit). A teleport door
+    # whose wall backs onto another room cannot be left (the capsule pokes 0.225 m past the outer face before its centre
+    # reaches the trigger plane); zone E's red pair at this end is linked elsewhere half the time, and the sealed film of
+    # the other door would block it. Windows keep their world place (z 8.75-18.75).
+    br = L.room('BR3', (br_x, y3, 13.5), (3.0, H, 11.0))
+    br['windows'].append(window('West', 0.25, 1.0, 10.0, 1.9))
+    br['windows'].append(window('East', 0.25, 1.0, 10.0, 1.9))
     L.room('N3G', (NG_X, y3, 21.5), (25.0, H, 3.0))
     n1 = L.room('N301', (17.0, y3, 27.5), (8.0, H, 8.0))
     n2 = L.room('N302', (25.5, y3, 27.5), (8.0, H, 8.0))
@@ -265,7 +269,8 @@ def build():
         n['windows'].append(window('North', 0.0, 0.9, 5.0, 2.0))
         n['windows'].append(window('South', HIGH_WIN[0], 2.2, HIGH_WIN[1], 0.9))
     L.doorway('G3', 'North', br_x - GAL_X, 'BR3', 'South', 0.0, tag_a='br', tag_b='s')
-    L.doorway('BR3', 'North', 0.0, 'N3G', 'South', br_x - NG_X, tag_a='n', tag_b='br')
+    # across the 0.5 m gap: a linked Fixed pair (an open doorway must join touching walls); zone E replaces it
+    L.fixed_pair('BR3', 'North', 0.0, 'N3G', 'South', br_x - NG_X, 'n', 'br')
     L.doorway('N301', 'South', CLASS_DOOR_X, 'N3G', 'North', 17.0 + CLASS_DOOR_X - NG_X, tag_a='s', tag_b='n1')
     L.doorway('N302', 'South', CLASS_DOOR_X, 'N3G', 'North', 25.5 + CLASS_DOOR_X - NG_X, tag_a='s', tag_b='n2')
 
