@@ -9,7 +9,6 @@
     { "levelId": "Level_05_Recursion", "style": "Art_v2" },
     { "levelId": "Level_06_Outside", "style": "Art_v2" },
     { "levelId": "Level_C1_B1_BurnTheBridge", "style": "Art_v2" },
-    { "levelId": "Level_C1_B2_TheRelay", "style": "Art_v2" },
-    { "levelId": "Sandbox_Paper_01", "style": "Paper_v1" }
+    { "levelId": "Level_C1_B2_TheRelay", "style": "Art_v2" }
   ]
 }
