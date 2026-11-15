@@ -116,6 +116,34 @@ class Trunk:
                 traces[aid] = trace(origin, self.beams.sun, world)
         return emitting, traces, doors
 
+    def entry_points(self, segments, poses):
+        """{zone: a point on the solved beam for solve.py --zone Z --assume-beam @x,y,z}: the first 0.05 m sample in the
+        interior of one of the zone's rooms; when that room is rotatable (the cube), the last sample before it that is
+        outside every collider, so the zone's own shell (its holes) is still tested in every pose."""
+        out = {}
+        zone_of = {rid: z for z, rooms in self.zone_rooms.items() for rid in rooms}
+        geo = self.beams.geometry(poses)[0]
+        lo = np.array([g[2] for g in geo])
+        hi = np.array([g[3] for g in geo])
+        pts = []
+        for a, b in segments:
+            n = max(1, int(np.linalg.norm(b - a) / 0.05))
+            pts += [a + (b - a) * (k / n) for k in range(n + 1)]
+        for i, p in enumerate(pts):
+            for r in self.rooms:
+                z = zone_of.get(r.rid)
+                inner_lo = r.pos + np.array([-r.size[0] / 2, 0, -r.size[2] / 2])
+                inner_hi = r.pos + np.array([r.size[0] / 2, r.size[1], r.size[2] / 2])
+                if z in out or z is None or r.axes or not (np.all(p > inner_lo) and np.all(p < inner_hi)):
+                    if z and z not in out and r.axes and np.all(p > inner_lo - r.t) and np.all(p < inner_hi + r.t):
+                        j = i - 1
+                        while j > 0 and np.any(np.all((pts[j] >= lo) & (pts[j] <= hi), axis=1)):
+                            j -= 1
+                        out[z] = pts[j]
+                    continue
+                out[z] = p
+        return out
+
     def zone_row(self, mods, zone, preview=False):
         """Zone authored (or its PREVIEW), every other zone solved: where the beam stops and whether that is legal."""
         e, trs, _ = self.run(*self.solved_state(mods, zone, preview))
@@ -248,6 +276,12 @@ def main():
     sc = lob.pos + np.array([sensor['center']['x'], 0, sensor['center']['z']])
     print(f'  sensor centre {fmt(sc)}, beam lands {fmt(end)}, miss {np.linalg.norm((end - sc)[[0, 2]]):.3f} m (radius 0.4)')
 
+    entries = tk.entry_points(tr.segments, poses)
+    print('  zone entry points (solve.py --zone Z --assume-beam @x,y,z):')
+    for z in LIGHT_ORDER:
+        if z in entries:
+            p = entries[z]
+            print(f'    {z}: --assume-beam @{p[0]:.4f},{p[1]:.4f},{p[2]:.4f}')
     print('== 2. margins: beam to the nearest edge of each opening it passes (both faces)')
     segs = tr.segments
     rows = []

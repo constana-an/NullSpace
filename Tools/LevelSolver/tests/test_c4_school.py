@@ -16,16 +16,21 @@ import trace_c4_school as TR  # noqa: E402
 from c4_school.common import S  # noqa: E402
 
 
-def build_with(zone, apply):
-    """Build the level with one zone module's apply() replaced; violations print and raise SystemExit."""
+def build_with(zone, apply=None, **more):
+    """Build the level with zone modules' apply() replaced (build_with('A', f) or build_with(None, A=f, B=g));
+    violations print and raise SystemExit."""
     real = c4_school.load_all
+    swaps = dict(more)
+    if zone:
+        swaps[zone] = apply
 
     def fake():
         mods = real()
-        m = types.ModuleType(mods[zone].__name__)
-        m.__dict__.update({k: v for k, v in vars(mods[zone]).items() if not k.startswith('__')})
-        m.apply = apply
-        mods[zone] = m
+        for z, fn in swaps.items():
+            m = types.ModuleType(mods[z].__name__)
+            m.__dict__.update({k: v for k, v in vars(mods[z]).items() if not k.startswith('__')})
+            m.apply = fn
+            mods[z] = m
         return mods
     GEN.load_all = fake
     try:
@@ -140,6 +145,91 @@ class TracerStateTests(unittest.TestCase):
         res = self.tk.initial_check(mods)
         self.assertTrue(res['hard_fail'])
         self.assertIn('B', res['failed_zones'])
+
+
+
+def lock_503(z):
+    z.lock('503')
+
+
+class ZoneSolverTests(unittest.TestCase):
+    """solve.py --assume-* / --zone-goal-pose / --zone-goal-light on Level_C4_School variants with stubs removed."""
+
+    @classmethod
+    def setUpClass(cls):
+        tk = TR.Trunk(TR.LEVEL)
+        st = tk.solved_state(c4_school.load_all())
+        _, traces, _ = tk.run(*st)
+        cls.entry = {z: '@' + ','.join(f'{c:.4f}' for c in p)
+                     for z, p in tk.entry_points(traces['Sky_502'].segments, st[0]).items()}
+
+    @staticmethod
+    def solve(level, zone, **scope):
+        from solve import Level, analyze
+        base = dict(zone=zone, goal=None, exits=[], powered=[], unpowered=[])
+        base.update(scope)
+        return analyze(Level(level, zone_scope=base), max_solutions=1)
+
+    def test_zone_b_light_enters_through_the_503_cut(self):
+        no_b1, _ = build_with('B', lambda z: None)                       # B starts with the trunk hatch unlinked
+        goal = dict(goal_light=['Gap_404B'])
+        self.assertFalse(self.solve(no_b1, 'B', **goal)['solvable'], 'without an assumption no light reaches 403')
+        for assume in (dict(assume_cuts=['503_cF:403_cC']), dict(assume_beams=[self.entry['B']]),
+                       dict(assume_beams=['403_cC' + self.entry['B']])):
+            with self.subTest(assume):
+                r = self.solve(no_b1, 'B', **goal, **assume)
+                self.assertTrue(r['solvable'])
+                self.assertIn('connect 404_rC 403_rF', ' '.join(r['solutions'][0]))
+        # The opening-centre form starts at the cut's centre, 0.6 m off the trunk: it misses the red hatch (by design of
+        # the trunk), which is why the tracer prints exact entry points.
+        self.assertFalse(self.solve(no_b1, 'B', assume_beams=['403_cC'], **goal)['solvable'])
+        # Light that reaches Gap_404B also reaches its sensor further down only if the rest is solved: name the sensor
+        r = self.solve(no_b1, 'B', goal_light=['Sensor_LOBBY'], assume_cuts=['503_cF'])
+        self.assertTrue(r['solvable'])
+
+    def test_upstream_stubs_need_matching_assumptions(self):
+        lvl, _ = build_with(None, A=lock_503, B=lambda z: None)          # A's trunk fold not folded, B unlinked
+        goal = dict(goal_light=['Gap_404B'])
+        self.assertFalse(self.solve(lvl, 'B', assume_cuts=['503_cF'], **goal)['solvable'])
+        self.assertTrue(self.solve(lvl, 'B', assume_cuts=['503_cF'], assume_links=['502_fH:503_fH'], **goal)['solvable'])
+        self.assertTrue(self.solve(lvl, 'B', assume_beams=[self.entry['B']], **goal)['solvable'])
+
+    def test_zone_goal_pose_needs_both_axes_from_a_two_axis_start(self):
+        def c(z):
+            z.initial_turns('LT', ['X+', 'Z+'])
+            z.fixed_pair('LT', 'North', 0.0, 'G2', 'South', 25.75 - GEN.GAL_X, 'n', 'lt', extra_a={'elevation': 4.1})
+        lvl, _ = build_with('C', c)
+        r = self.solve(lvl, 'C', goal_poses=['LT:0'])
+        self.assertTrue(r['solvable'])
+        moves = ' '.join(r['solutions'][0])
+        self.assertIn('rotate LT X', moves)
+        self.assertIn('rotate LT Z', moves)
+        # Stub C2's only door is high in pose 0: threading strands the player inside (master §2.4: C must add a door).
+        both = self.solve(lvl, 'C', goal_poses=['LT:0'], goal='Room_G2')
+        self.assertFalse(both['solvable'])
+        light = self.solve(lvl, 'C', goal_light=['Hole_LTE'], assume_beams=[self.entry['C']])
+        self.assertTrue(light['solvable'])
+        self.assertEqual(light['shortest_length'], r['shortest_length'])
+        lobby = self.solve(lvl, 'C', goal_light=['Sensor_LOBBY'], assume_beams=[self.entry['C']])
+        self.assertEqual(lobby['shortest_length'], r['shortest_length'])
+
+    def test_zone_l_needs_the_upstream_beam(self):
+        lvl, _ = build_with(None)
+        self.assertFalse(self.solve(lvl, 'L')['solvable'])
+        r = self.solve(lvl, 'L', assume_beams=[self.entry['L']])
+        self.assertEqual(r['shortest_length'], 1)
+
+    def test_bad_assumptions_are_rejected(self):
+        from solve import Level
+        lvl, _ = build_with(None)
+        base = dict(zone='B', goal=None, exits=[], powered=[], unpowered=[], goal_light=['Gap_404B'])
+        for bad in (dict(assume_links=['403_rF:404_rC']),          # inside the zone
+                    dict(assume_cuts=['403_rF']),                    # not a cut
+                    dict(assume_beams=['@1,2']),                     # bad point
+                    dict(goal_poses=['403:0']),                      # not rotatable
+                    dict(goal_light=['Nope'])):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                Level(lvl, zone_scope={**base, **bad})
 
 
 if __name__ == '__main__':

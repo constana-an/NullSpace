@@ -5,7 +5,7 @@ door, the north-block / bridge red doors, the box (must start on Gap_304B), whet
 doors and windows (no low window in 304's north wall). The gallery parapet openings (G3 north, N3G south) are cut
 around doors by the main generator after this module runs.
 
-Exit condition (solve.py): --zone E --assume-beam Gap_304T --zone-goal Room_304 --zone-goal-light Gap_304B
+Exit condition (solve.py): --zone E --assume-beam @<E entry point> --zone-goal Room_304 --zone-goal-light Gap_304B
 Initial-state rule (tracer): with zones A and B solved, the beam stops in a zone-E room (on the box in 304).
 """
 from .common import RID

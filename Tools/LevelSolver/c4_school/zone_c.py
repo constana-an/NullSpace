@@ -4,7 +4,7 @@ Interface: LT box (7.7 cube, shell 0.15, allowedAxes X and Z), Hole_LTT / Hole_L
 G2 west door (from Q2). Free: LT's initialTurns (one of the 17 poses that need both axes), the cube's doors (cross-zone
 only Fixed), 201-203. New holes in the cube need a tracer re-run (threading unique, no stray light).
 
-Exit condition (solve.py): --zone C --assume-beam Gap_304B --zone-goal-pose LT:0 --zone-goal Room_G2
+Exit condition (solve.py): --zone C --assume-beam @<C entry point> --zone-goal-pose LT:0 --zone-goal Room_G2
                            (or --zone-goal-light Hole_LTE instead of the pose)
 Initial-state rule (tracer): with A, B, E solved, the beam does not leave the cube (Sensor_LOBBY unlit).
 """

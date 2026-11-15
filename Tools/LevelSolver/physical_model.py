@@ -505,24 +505,26 @@ class LevelModel:
         self.hi = np.array([b[3] for b in self.boxes])
         self.kind = np.array([0 if b[0] == 'solid' else (1 if b[0] == 'glass' else 2) for b in self.boxes])
 
-    def ray_hits(self, O, D, L):
+    def ray_hits(self, O, D, L, mask=None):
         """O, D: (N,3); L: (N,). Returns (blocked_solid, blocked_membrane, glass) boolean arrays: does the segment
-        [0, L] hit any solid / membrane / glass box."""
+        [0, L] hit any solid / membrane / glass box. `mask` restricts the boxes considered (exact when every box it
+        drops lies outside the segments' bounding box)."""
+        lo, hi, kind = (self.lo, self.hi, self.kind) if mask is None else (self.lo[mask], self.hi[mask], self.kind[mask])
         with np.errstate(divide='ignore', invalid='ignore'):
             inv = 1.0 / D
-        t1 = (self.lo[None, :, :] - O[:, None, :]) * inv[:, None, :]
-        t2 = (self.hi[None, :, :] - O[:, None, :]) * inv[:, None, :]
+        t1 = (lo[None, :, :] - O[:, None, :]) * inv[:, None, :]
+        t2 = (hi[None, :, :] - O[:, None, :]) * inv[:, None, :]
         # parallel axes: inside slab -> (-inf, inf), outside -> empty
         par = (D[:, None, :] == 0)
-        inside = (O[:, None, :] >= self.lo[None]) & (O[:, None, :] <= self.hi[None])
+        inside = (O[:, None, :] >= lo[None]) & (O[:, None, :] <= hi[None])
         tmin_ax = np.where(par, np.where(inside, -np.inf, np.inf), np.minimum(t1, t2))
         tmax_ax = np.where(par, np.where(inside, np.inf, -np.inf), np.maximum(t1, t2))
         tmin = tmin_ax.max(axis=2)
         tmax = tmax_ax.min(axis=2)
         hit = (tmin <= tmax) & (tmax >= 0) & (tmin <= L[:, None])
-        solid = (hit & (self.kind[None] == 0)).any(axis=1)
-        mem = (hit & (self.kind[None] == 2)).any(axis=1)
-        glass = (hit & (self.kind[None] == 1)).any(axis=1)
+        solid = (hit & (kind[None] == 0)).any(axis=1)
+        mem = (hit & (kind[None] == 2)).any(axis=1)
+        glass = (hit & (kind[None] == 1)).any(axis=1)
         return solid, mem, glass
 
     def target_points(self, door, guard):
@@ -554,10 +556,14 @@ class LevelModel:
         if not ok.any():
             return (False, None) if want_witness else False
         E, D, stop = E[ok], D[ok], stop[ok]
+        # Only boxes overlapping the bounding box of all eye and target points can meet a sight segment (exact cull).
+        hull_lo = np.minimum(eyes.min(axis=0), tgts.min(axis=0)) - 1e-6
+        hull_hi = np.maximum(eyes.max(axis=0), tgts.max(axis=0)) + 1e-6
+        mask = np.all(self.lo <= hull_hi, axis=1) & np.all(self.hi >= hull_lo, axis=1)
         good = np.zeros(len(E), bool)
         CH = 4000
         for i in range(0, len(E), CH):
-            solid, mem, glass = self.ray_hits(E[i:i + CH], D[i:i + CH], stop[i:i + CH])
+            solid, mem, glass = self.ray_hits(E[i:i + CH], D[i:i + CH], stop[i:i + CH], mask)
             blocked = solid | (mem if not guard else False)
             good[i:i + CH] = glass & ~blocked
         if want_witness:

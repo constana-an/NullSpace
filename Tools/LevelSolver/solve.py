@@ -284,6 +284,8 @@ class Level:
         self.exit_sockets = frozenset()
         self.forced_on = self.forced_off = frozenset()
         self.frozen_boxes = frozenset()
+        self.assumed_links, self.assumed_folds, self.assumed_cuts = frozenset(), frozenset(), frozenset()
+        self.assumed_beams, self.goal_poses, self.goal_light = (), (), frozenset()
         scope = self.zone_scope
         if not scope:
             return
@@ -303,15 +305,18 @@ class Level:
                 raise ValueError(f'Unknown {what}: {name}')
             return matches[0]
 
+        self._apply_goal_conditions(scope, rooms, resolve)
         goal = scope.get('goal')
-        goal = resolve(goal, self.rooms, 'room') if goal else (self.goal if self.goal in rooms else None)
-        if goal is None:
+        state_goal = bool(self.goal_poses or self.goal_light)
+        goal = resolve(goal, self.rooms, 'room') if goal else (None if state_goal else self.goal if self.goal in rooms else None)
+        if goal is None and not state_goal:
             raise ValueError(f'Level goal {self.goal} is not in zone {zone}: give --zone-goal ROOM')
-        if goal not in rooms:
+        if goal is not None and goal not in rooms:
             raise ValueError(f'--zone-goal {goal} is not in zone {zone}')
         self.goal = goal
         self.scope_rooms = frozenset(rooms)
-        self.goal_rooms = {goal}
+        # None = no room required (only --zone-goal-pose / --zone-goal-light, optionally reached via --zone-exit).
+        self.goal_rooms = {goal} if goal else None
         initial_partner = {}
         for edge in self.initial_links | set(self.initial_folds):
             initial_partner.update({edge[0]: edge[1], edge[1]: edge[0]})
@@ -330,6 +335,7 @@ class Level:
         if on & off:
             raise ValueError(f'--assume lists {sorted(on & off)} as both powered and unpowered')
         self.forced_on, self.forced_off = on, off
+        self._apply_assumptions(scope, zone, rooms, resolve)
         self.frozen_boxes = frozenset(i for i, bid in enumerate(self.box_ids)
                                       if self.spots[bid][self.start_spots[i]]['room'] not in rooms)
         # Sockets of the zone controlled by a plate / sensor outside it must be assumed; otherwise they stay unpowered.
@@ -340,9 +346,103 @@ class Level:
             self.warnings.append(f'zone {zone}: sockets powered from outside the zone and not named by --assume are '
                                  f'treated as unpowered: {missing}')
 
+    def _apply_goal_conditions(self, scope, rooms, resolve):
+        """--zone-goal-pose ROOM:POSE and --zone-goal-light ID (sensor, aperture or socket the light must reach)."""
+        from pose24 import ALL24
+        poses = []
+        for spec in scope.get('goal_poses', ()):
+            rid, sep, pose = spec.rpartition(':')
+            if not sep or not rid:
+                raise ValueError(f'--zone-goal-pose {spec}: use ROOM:POSE (pose index 0-23 or turns like X+,Z+)')
+            rid = resolve(rid, self.rooms, 'room')
+            if not self.rooms[rid].axes:
+                raise ValueError(f'--zone-goal-pose {spec}: {rid} is not rotatable')
+            if pose.strip().lstrip('-').isdigit():
+                index = int(pose)
+            else:
+                index = 0
+                for t in (x.strip() for x in pose.replace(' ', ',').split(',') if x.strip()):
+                    if len(t) != 2 or t[0] not in 'XYZ' or t[1] not in '+-':
+                        raise ValueError(f'--zone-goal-pose {spec}: bad turn {t!r}')
+                    index = turn(index, t[0], 1 if t[1] == '+' else -1)
+            if not 0 <= index < len(ALL24):
+                raise ValueError(f'--zone-goal-pose {spec}: pose index must be 0-23')
+            poses.append((self.room_index[rid], index))
+        self.goal_poses = tuple(poses)
+        ids = set()
+        sensors = {f['id'] for r in self.rooms.values() for f in r.raw.get('fixtures', [])
+                   if f.get('type', '').lower() == 'sensor'}
+        apertures = {a['id'] for r in self.rooms.values() for a in r.raw.get('apertures', [])}
+        for name in scope.get('goal_light', ()):
+            ids.add(resolve(name, sensors | apertures | set(self.doors), 'sensor / aperture / socket'))
+        self.goal_light = frozenset(ids)
+
+    def _apply_assumptions(self, scope, zone, rooms, resolve):
+        """--assume-link A:B, --assume-cut PAIR, --assume-beam ID[@x,y,z] | @x,y,z (zone mode only)."""
+        links, folds, cuts = set(), set(), set()
+        for spec in scope.get('assume_links', ()):
+            a, sep, b = spec.partition(':')
+            if not sep:
+                raise ValueError(f'--assume-link {spec}: use SOCKET:SOCKET')
+            a, b = resolve(a, self.doors, 'socket'), resolve(b, self.doors, 'socket')
+            if a == b or any(self.doors[x].room.rid in rooms for x in (a, b)):
+                raise ValueError(f'--assume-link {a}:{b}: both sockets must lie outside zone {zone}')
+            kinds = {self.kind[a], self.kind[b]}
+            if 'cut' in kinds or ('fold' in kinds and kinds != {'fold'}):
+                raise ValueError(f'--assume-link {a}:{b}: kinds {sorted(kinds)} cannot be linked (cuts: --assume-cut)')
+            (folds if kinds == {'fold'} else links).add(pair(a, b))
+        for spec in scope.get('assume_cuts', ()):
+            a, sep, b = spec.partition(':')
+            a = resolve(a, self.doors, 'socket')
+            edge = next((e for e in self.cut_pairs if a in e), None)
+            if edge is None or (sep and pair(a, resolve(b, self.doors, 'socket')) != edge):
+                raise ValueError(f'--assume-cut {spec}: not a cut pair')
+            if self.socket_zone[edge[0]] == zone:
+                raise ValueError(f'--assume-cut {spec}: the pair belongs to zone {zone}; cut it in the search instead')
+            cuts.add(edge)
+        used = [s for e in links | folds for s in e]
+        if len(used) != len(set(used)):
+            raise ValueError('--assume-link uses a socket twice')
+        self.assumed_links, self.assumed_folds, self.assumed_cuts = frozenset(links), frozenset(folds), frozenset(cuts)
+        beams = []
+        apertures = {a['id']: (r, a) for r in self.rooms.values() for a in r.raw.get('apertures', [])}
+        for spec in scope.get('assume_beams', ()):
+            name, _, point = spec.partition('@')
+            if point:
+                try:
+                    p = np.array([float(x) for x in point.split(',')])
+                except ValueError:
+                    p = None
+                if p is None or p.shape != (3,):
+                    raise ValueError(f'--assume-beam {spec}: point must be @x,y,z (world)')
+                beams.append((spec, lambda poses, p=p: p))
+            elif name in apertures or any(short(n) == short(name) for n in apertures):
+                aid = resolve(name, apertures, 'aperture')
+                room, ap = apertures[aid]
+                i = self.room_index[room.rid]
+                beams.append((spec, lambda poses, room=room, ap=ap, i=i: room.world_point(room.aperture_center(ap), poses[i])))
+            else:
+                sid = resolve(name, self.doors, 'aperture / socket')
+                d = self.doors[sid]
+                i = self.room_index[d.room.rid]
+                beams.append((spec, lambda poses, d=d, i=i: d.frame(poses[i])['center']))
+        self.assumed_beams = tuple(spec for spec, _ in beams)
+        if beams:
+            self.beams.injected = [f for _, f in beams]
+            self.has_beams = True
+
+    def light_reached(self, state):
+        return self.beams.reached(state.poses, self.edges(state), state.cuts, state.boxes) if self.has_beams else frozenset()
+
     def is_goal(self, state):
+        if self.goal_poses and any(state.poses[i] != p for i, p in self.goal_poses):
+            return False
+        if self.goal_light and not self.goal_light <= self.light_reached(state):
+            return False
         if self.scope_rooms is not None and state.room not in self.scope_rooms:
             return True  # left through a --zone-exit door
+        if self.goal_rooms is None:
+            return not self.exit_sockets  # state goals only: anywhere in the zone, unless an exit is also required
         return state.room in self.goal_rooms
 
     def zone_reset_state(self, state, zone):
@@ -414,6 +514,11 @@ class Level:
                 for sid, door in self.doors.items():
                     if door.room is room:
                         continue
+                    # --zone: only the zone's red / fold sockets can ever be a CONNECT / FOLD target, so discovering any
+                    # other socket by gaze cannot change a move; skipping them is a speed-up for big levels.
+                    if self.scope_rooms is not None and (door.room.rid not in self.scope_rooms
+                                                         or self.kind[sid] not in ('reconfigurable', 'fold')):
+                        continue
                     if self.physical.visible(room, door, False):
                         visible.add(sid)
                     elif self.physical.visible(room, door, True):
@@ -430,8 +535,14 @@ class Level:
         from pose24 import initial
         poses = tuple(initial(r.rotation) if r.axes else 0 for r in self.rooms.values())
         discovered = frozenset(s for s, d in self.doors.items() if d.raw.get('discovered'))
-        state = self.enter(State(self.start, frozenset(self.initial_links), discovered, poses,
-                                 self.canonical_folds(self.initial_folds), self.open_pairs, tuple(self.start_spots)))
+        links, folds = set(self.initial_links), list(self.initial_folds)
+        for edge in self.assumed_links | self.assumed_folds:   # --assume-link: replaces the sockets' partners
+            links = {e for e in links if not set(e) & set(edge)}
+            folds = [e for e in folds if not set(e) & set(edge)]
+        links |= self.assumed_links
+        folds += sorted(self.assumed_folds)
+        state = self.enter(State(self.start, frozenset(links), discovered, poses,
+                                 self.canonical_folds(folds), self.open_pairs | self.assumed_cuts, tuple(self.start_spots)))
         if self.ch2:
             from ch2_model import Ch2State
             state = Ch2State(*state, tuple(frozenset() for _ in self.box_ids), self.ch2.player_start)
@@ -738,7 +849,11 @@ def analyze(level, max_solutions=None, cap=None, forbid=None):
         scope = level.zone_scope
         result['zone_scope'] = dict(zone=scope['zone'], rooms=sorted(level.scope_rooms), goal=level.goal,
                                     exits=sorted(level.exit_sockets), assume_powered=sorted(level.forced_on),
-                                    assume_unpowered=sorted(level.forced_off), frozen_boxes=[level.box_ids[i] for i in sorted(level.frozen_boxes)])
+                                    assume_unpowered=sorted(level.forced_off), frozen_boxes=[level.box_ids[i] for i in sorted(level.frozen_boxes)],
+                                    assume_links=sorted(map(list, level.assumed_links | level.assumed_folds)),
+                                    assume_cuts=sorted(map(list, level.assumed_cuts)), assume_beams=list(level.assumed_beams),
+                                    goal_poses=[[level.room_order[i], p] for i, p in level.goal_poses],
+                                    goal_light=sorted(level.goal_light))
     if level.ch2:
         result['model'] = 'ch2'
         result['rejections'] = [dict(state=ids[st], move=format_move(row['action']),
@@ -797,6 +912,9 @@ def report(result):
     if 'zone_scope' in result:
         sc = result['zone_scope']
         print(f"zone-scope: {sc['zone']} rooms={len(sc['rooms'])} goal={sc['goal']} exits={sc['exits']}")
+        extra = {k: sc[k] for k in ('goal_poses', 'goal_light', 'assume_links', 'assume_cuts', 'assume_beams') if sc.get(k)}
+        if extra:
+            print('zone-scope: ' + ' '.join(f'{k.replace("_", "-")}={v}' for k, v in extra.items()))
     if result.get('zone_reset'):
         print(f"zone-reset: states-without-reset={result['states_without_zone_reset']} "
               f"solvable-without-reset={result['solvable_without_zone_reset']} shortest-without-reset={result['shortest_length_without_zone_reset']} "
@@ -819,20 +937,29 @@ def main(argv=None):
     parser.add_argument('--zone-goal', help='Goal room for --zone (default: the level goal if it is in the zone)')
     parser.add_argument('--zone-exit', action='append', default=[], help='Cross-zone door that ends a --zone search successfully')
     parser.add_argument('--assume', action='append', default=[], help='powered=SOCKET,... or unpowered=SOCKET,... (with --zone)')
+    parser.add_argument('--assume-link', action='append', default=[], help='A:B link / fold outside the zone, present from the start (with --zone)')
+    parser.add_argument('--assume-cut', action='append', default=[], help='Cut pair of another zone (one socket or A:B), open from the start (with --zone)')
+    parser.add_argument('--assume-beam', action='append', default=[], help='ID[@x,y,z] or @x,y,z: a sun-direction beam passes there (with --zone)')
+    parser.add_argument('--zone-goal-pose', action='append', default=[], help='ROOM:POSE (index 0-23 or turns X+,Z+) must hold (with --zone)')
+    parser.add_argument('--zone-goal-light', action='append', default=[], help='Sensor lit / aperture or socket the light passes (with --zone)')
     args = parser.parse_args(argv)
     if (args.cap is not None and args.cap < 1) or (args.max_solutions is not None and args.max_solutions < 0):
         parser.error('cap must be positive; max-solutions must be nonnegative')
     try:
         scope = None
         if args.zone:
-            scope = dict(zone=args.zone, goal=args.zone_goal, exits=list(args.zone_exit), powered=[], unpowered=[])
+            scope = dict(zone=args.zone, goal=args.zone_goal, exits=list(args.zone_exit), powered=[], unpowered=[],
+                         assume_links=list(args.assume_link), assume_cuts=list(args.assume_cut),
+                         assume_beams=list(args.assume_beam), goal_poses=list(args.zone_goal_pose),
+                         goal_light=list(args.zone_goal_light))
             for item in args.assume:
                 key, _, ids = item.partition('=')
                 if key not in ('powered', 'unpowered') or not ids:
                     raise ValueError('Use --assume powered=ID,ID or --assume unpowered=ID,ID')
                 scope[key].extend(x for x in ids.split(',') if x)
-        elif args.zone_goal or args.zone_exit or args.assume:
-            raise ValueError('--zone-goal / --zone-exit / --assume need --zone')
+        elif (args.zone_goal or args.zone_exit or args.assume or args.assume_link or args.assume_cut or args.assume_beam
+              or args.zone_goal_pose or args.zone_goal_light):
+            raise ValueError('--zone-goal* / --zone-exit / --assume* need --zone')
         level = Level(args.level, zone_scope=scope, zone_reset=args.zone_reset)
         result = analyze(level, args.max_solutions, args.cap)
         report(result)

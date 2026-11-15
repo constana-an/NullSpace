@@ -377,6 +377,7 @@ without `zones` take exactly the old code paths (outputs are byte-identical; che
 ```text
 solve.py LEVEL.json --zone-reset
 solve.py LEVEL.json --zone Z2 [--zone-goal ROOM] [--zone-exit SOCKET ...] [--assume powered=S,S] [--assume unpowered=S,S]
+          [--assume-link A:B] [--assume-cut PAIR] [--assume-beam ID@x,y,z] [--zone-goal-pose ROOM:POSE] [--zone-goal-light ID]
 ```
 
 **`--zone-reset`** (off by default; needs zones) adds the action `zone-reset ZONE`, available in any room of that zone
@@ -401,6 +402,38 @@ sockets they power must be set with `--assume powered=...` / `unpowered=...` (fu
 socket is forced on / off, also against in-zone sources); an unnamed outside-controlled socket is unpowered and the run
 prints a model note. Sockets outside the zone count as powered (so exit doors open) unless assumed unpowered. The result
 adds `zone_scope` (rooms, goal, exits, assumptions, frozen boxes). With ch2 sidecars `--zone` is refused.
+
+### Zone assumptions and state goals (Level_C4_School, master §11 Q6)
+
+All need `--zone`. Goal conditions combine with AND; the location part is `--zone-goal ROOM`, else leaving through a
+`--zone-exit`, else (when only state goals are given) anywhere in the zone.
+
+| Flag | Meaning |
+| --- | --- |
+| `--assume-link A:B` | A CONNECT / FOLD pair outside the zone (both sockets outside) is present from the start, for light and play; it replaces the sockets' authored partners. Fold-kind pairs go to the folds. |
+| `--assume-cut PAIR` | A cut pair of another zone (`A` or `A:B`; may touch the zone, e.g. 503 / 403) is open from the start. |
+| `--assume-beam ID@x,y,z` / `@x,y,z` / `ID` | A sun-direction beam passes the world point (ID is a label); bare `ID` = the centre of that aperture / socket at its room's current pose. Fresh hop / length budget, no occlusion test, ignores colliders containing the point. Prefer the exact points `trace_c4_school.py` prints under "zone entry points": trunk openings are deliberately off-centre (the 503 cut is 0.6 m from the beam), so a centre ray can miss. |
+| `--zone-goal-pose ROOM:POSE` | A rotatable room is in pose `POSE` (pose24 index 0-23, or turns from identity like `X+,Z+`). |
+| `--zone-goal-light ID` | The light lights sensor `ID`, or passes aperture `ID` (crosses its mid-plane inside the square) or door socket `ID` (either side of a hop or cut). |
+
+Zone exit conditions (master §3), as run on the stubbed skeleton (2026-11-15). The `@` points are this skeleton's
+entry points; re-read them from `trace_c4_school.py` after any trunk change. In each zone the beam assumption can also be
+written as the upstream zones' edges (e.g. B: `--assume-cut 503_cF:403_cC --assume-link 502_fH:503_fH`), which is exact
+only while those zones' solved state is that set of edges.
+
+```sh
+S="python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Level_C4_School.json"
+$S --zone A --zone-exit 503_cF --zone-goal-light 503_cF                 # light falls through the cut, player jumps after it (today: unsolvable, 503 has no way in: A adds the low fold)
+$S --zone B --assume-beam @14.3316,15.4619,-0.7934 --zone-goal-light Gap_404B          # today: trivially solved (stub B1)
+$S --zone E --assume-beam @26.1274,11.4953,-0.4351 --zone-goal Room_304 --zone-goal-light Gap_304B   # today: unsolvable (304 locked, no red doors; the box needs sidecar spots)
+$S --zone C --assume-beam @27.9874,7.7752,1.4249 --zone-goal-pose LT:0 --zone-goal Room_G2       # or --zone-goal-light Sensor_LOBBY; today: trivial (stub C1)
+$S --zone L --assume-beam @30.0110,3.7281,3.4485                        # level goal GATE via the sensor-powered exit pair: 1 move
+$S --zone D --zone-goal Room_Q1                                         # today: 2 moves through the shaft (stub D1)
+```
+
+In `--zone` mode gaze samples only the zone's red / fold sockets (no other socket can be a CONNECT / FOLD target there),
+and `LevelModel.visible` culls boxes outside the sight segments' bounding box (exact); a zone run of the school takes
+seconds instead of minutes.
 
 `check_level_json.py` knows the zone keys: it validates `zones` / `culling` / cut-pair `zone` (rules of
 `LevelLayout.ValidateZones`, plus: each zone has at least one checkpoint, in a non-rotatable -Y room of that zone) and no

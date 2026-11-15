@@ -5,8 +5,8 @@ Interface: 403 ceiling cut (A's), 403 floor red hatch Socket_403_rF, 404 ceiling
 sensor + plate), boxes, B's initial connections — **the initial state must not link 403_rF to 404_rC**.
 Stub B2: rooms 401-404 keep the generic classroom doorways (change them here, e.g. z.lock / z.remove_door).
 
-Exit condition (solve.py): --zone B --assume-cut 503_cF:403_cC --assume-link 502_fH:503_fH --zone-goal-light Gap_404B
-                           (or --assume-beam 403_cC instead of the two assumptions)
+Exit condition (solve.py): --zone B --assume-beam @<B entry point> --zone-goal-light Gap_404B
+                           (entry points: trace_c4_school.py; or --assume-cut 503_cF:403_cC --assume-link 502_fH:503_fH)
 Initial-state rule (tracer): with zone A solved, the beam stops in a zone-B room.
 """
 from .common import S

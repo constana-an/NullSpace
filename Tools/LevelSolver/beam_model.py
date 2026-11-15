@@ -48,6 +48,7 @@ class Trace:
     segments: list
     lit_sensor: str = None
     hops: int = 0
+    passed: tuple = ()      # door socket ids the beam passed through (entry and exit side)
 
 
 class BeamWorld:
@@ -124,7 +125,7 @@ def aperture_admits(normal, sun):
 
 def trace(origin, direction, world):
     origin, direction = np.asarray(origin, float), unit(direction)
-    remaining, hops, segments = MAX_LENGTH, 0, []
+    remaining, hops, segments, passed = MAX_LENGTH, 0, [], []
     while remaining > 0 and np.dot(direction, direction) > 0:
         hit = world.raycast(origin, direction, remaining)
         distance = min(max(hit.distance, 0), remaining) if hit else remaining
@@ -134,15 +135,16 @@ def trace(origin, direction, world):
             break
         if hit.kind == 'sensor':
             lit = hit.id if np.dot(unit(hit.normal), -direction) > FACING_THRESHOLD else None
-            return Trace(segments, lit, hops)
+            return Trace(segments, lit, hops, tuple(passed))
         if remaining <= 0 or hit.kind != 'door' or hops >= MAX_DOOR_HOPS:
             break
         mapped = world.pass_door(hit.id, hit.point, direction)
         if mapped is None:
             break
         hops += 1
+        passed.extend((hit.id, world.partners[hit.id]))
         origin, direction = mapped
-    return Trace(segments, None, hops)
+    return Trace(segments, None, hops, tuple(passed))
 
 
 # ---- Ch4 X2: sun occlusion (port of Spatial/SunOcclusion.cs) ----
@@ -258,6 +260,10 @@ class BeamModel:
         # Ch4 X2: only levels with sun.occlusion build shell models; others trace exactly as before.
         self.occlusion = bool((physical.d.get('sun') or {}).get('occlusion', False))
         self.sun_rooms = [SunRoom(r) for r in physical.rooms] if self.occlusion else []
+        # Solver assumption (--assume-beam): extra beam origins, each a function poses -> world point. They are traced
+        # in the sun direction from that point with fresh hop / length budgets and no occlusion test.
+        self.injected = []
+        self.reached_cache = {}
 
     def geometry(self, poses):
         if poses not in self.geometry_cache:
@@ -284,11 +290,54 @@ class BeamModel:
             partners = {a: b for edge in edges for a, b in (edge, edge[::-1])}
             physical = {s for edge in cuts for s in edge}
             world = BeamWorld(boxes + self.box_geometry(placements), doors, partners, sensors, physical)
-            origins = [p for rid, aid, p in apertures
-                       if not self.occlusion or self.occluded(poses, partners, physical, rid, p) is None]
-            self.cache[key] = frozenset(t.lit_sensor for origin in origins
-                                        if (t := trace(origin, self.sun, world)).lit_sensor is not None)
+            self.cache[key] = frozenset(t.lit_sensor for t in self._traces(poses, partners, physical, world, apertures)
+                                        if t.lit_sensor is not None)
         return self.cache[key]
+
+    def _traces(self, poses, partners, physical, world, apertures):
+        origins = [p for rid, aid, p in apertures
+                   if not self.occlusion or self.occluded(poses, partners, physical, rid, p) is None]
+        origins += [f(poses) for f in self.injected]
+        return [trace(origin, self.sun, world) for origin in origins]
+
+    def reached(self, poses, edges, cuts, placements):
+        """Ids the light reaches: lit sensors, door sockets it passes (both sides) and apertures it crosses (emitting
+        apertures included). Used by solve.py's --zone-goal-light."""
+        key = poses, frozenset(edges), frozenset(cuts), placements
+        if key not in self.reached_cache:
+            boxes, doors, sensors, apertures = self.geometry(poses)
+            partners = {a: b for edge in edges for a, b in (edge, edge[::-1])}
+            physical = {s for edge in cuts for s in edge}
+            world = BeamWorld(boxes + self.box_geometry(placements), doors, partners, sensors, physical)
+            ids = set()
+            planes = self.aperture_planes(poses)
+            for t in self._traces(poses, partners, physical, world, apertures):
+                if t.lit_sensor:
+                    ids.add(t.lit_sensor)
+                ids.update(t.passed)
+                for aid, c, n, axes, half in planes:
+                    for a, b in t.segments:
+                        da, db = np.dot(a - c, n), np.dot(b - c, n)
+                        if da * db > 0 or abs(da - db) < 1e-12 and abs(da) > 1e-6:
+                            continue
+                        p = a if abs(da - db) < 1e-12 else a + (b - a) * (da / (da - db))
+                        if all(abs(np.dot(p - c, ax)) <= half + 1e-6 for ax in axes):
+                            ids.add(aid)
+                            break
+            self.reached_cache[key] = frozenset(ids)
+        return self.reached_cache[key]
+
+    def aperture_planes(self, poses):
+        """(id, world centre, world normal, two in-plane axes, half size) of every aperture at these poses."""
+        out = []
+        for room, pose in zip(self.model.rooms, poses):
+            matrix = ALL24[pose]
+            for a in room.raw.get('apertures', []):
+                n_local = np.array(NORMAL[a['wall']], float)
+                axes = [matrix @ e for e in np.eye(3) if abs(np.dot(e, n_local)) < .5]
+                out.append((a['id'], room.world_point(room.aperture_center(a), pose), matrix @ n_local, axes,
+                            a.get('size', 1.2) / 2))
+        return out
 
     def occluded(self, poses, partners, physical, rid, origin):
         """X2: the blocking room for an admitting aperture of room rid at origin, or None."""
