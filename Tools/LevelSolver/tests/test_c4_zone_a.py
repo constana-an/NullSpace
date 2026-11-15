@@ -73,6 +73,17 @@ class ZoneA(unittest.TestCase):
         r503['fixtures'] = [f for f in r503['fixtures'] if not f['id'].startswith('Board_503')]
         self.assertTrue(Z.aim(LevelModel(data), 'Socket_503_fH', 'fold', 0.2)[0])
 
+    def test_nobody_arrives_through_the_high_panel(self):
+        # The board overlaps 503_fH's exit box (0.05-0.95 m in front of the wall), so a fold 502_fL - 503_fH cannot
+        # drop the player into the slot behind the board.
+        lvl = self.level
+        st = lvl.initial()
+        st = st._replace(room='Room_502', discovered=frozenset(set(st.discovered).union(
+            {'Socket_502_fL', 'Socket_502_fH', 'Socket_503_fL', 'Socket_503_fH'})))
+        for target, ok in (('Socket_503_fH', False), ('Socket_503_fL', True)):
+            s2 = st._replace(folds=lvl.apply_fold(st.folds, 'Socket_502_fL', target))
+            self.assertEqual(('traverse', 'Socket_502_fL', target) in dict(lvl.moves(s2)), ok, target)
+
     def test_gaze_from_the_gallery(self):
         m = LevelModel(self.data)
         g5 = m.by_id['Room_G5']
