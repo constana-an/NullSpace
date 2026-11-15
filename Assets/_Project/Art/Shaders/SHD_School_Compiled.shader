@@ -1,0 +1,221 @@
+// Chapter 4 compiled school room (School_v1: Tools/Blender/school/compile_school_room.py, Editor/SchoolLevelStyle.cs).
+// Vertex layout written by the Blender compiler (sgeom.py):
+//   COLOR      tint, sRGB bytes (FBX vertex colours are not converted by Unity: linearised here)
+//   TEXCOORD0  metric texture coordinates (already divided by the texture's metres per repeat)
+//   TEXCOORD1  light-map atlas (Light.exr: linear half-float irradiance from Cycles: sun, sky, room lamps, bounce)
+//   TEXCOORD2  x = texture id (0..6 = _Tex0.._Tex6, 7 = none), y = surface mode
+// Modes: 0 baked = albedo x light map; 1 emissive = albedo x _Emissive (lamp tubes, EXIT boxes);
+//        2 unlit = albedo x _UnlitLight (far exterior: its tint already carries a simple sun term; the sky dome).
+// Albedo = texture x tint (both linear). The room is fully baked: no real-time light or shadow is read (contract §3),
+// so the result is the same whichever rooms are culled. A filmic curve (Narkowicz ACES fit) maps the HDR result
+// after _Exposure; real-time gameplay objects keep their own (untonemapped) look.
+// SRP Batcher compatible.
+Shader "NullSpace/SHD_School_Compiled"
+{
+    Properties
+    {
+        [NoScaleOffset] _Light ("Light map (linear HDR)", 2D) = "white" {}
+        [NoScaleOffset] _Tex0 ("Terrazzo", 2D) = "white" {}
+        [NoScaleOffset] _Tex1 ("Plaster", 2D) = "white" {}
+        [NoScaleOffset] _Tex2 ("Dado paint", 2D) = "white" {}
+        [NoScaleOffset] _Tex3 ("Facade tile", 2D) = "white" {}
+        [NoScaleOffset] _Tex4 ("Ceiling", 2D) = "white" {}
+        [NoScaleOffset] _Tex5 ("Desk wood", 2D) = "white" {}
+        [NoScaleOffset] _Tex6 ("Blackboard", 2D) = "white" {}
+        _Exposure ("Exposure", Range(0.1, 8)) = 1.6
+        _Emissive ("Emissive multiplier (mode 1)", Range(0, 20)) = 4
+        _UnlitLight ("Light for unlit surfaces (mode 2)", Range(0, 4)) = 1
+        _Saturation ("Saturation after the curve", Range(0, 2)) = 1
+    }
+
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+
+        CBUFFER_START(UnityPerMaterial)
+            half _Exposure;
+            half _Emissive;
+            half _UnlitLight;
+            half _Saturation;
+        CBUFFER_END
+        TEXTURE2D(_Light); SAMPLER(sampler_Light);
+        TEXTURE2D(_Tex0); SAMPLER(sampler_Tex0);
+        TEXTURE2D(_Tex1);
+        TEXTURE2D(_Tex2);
+        TEXTURE2D(_Tex3);
+        TEXTURE2D(_Tex4);
+        TEXTURE2D(_Tex5);
+        TEXTURE2D(_Tex6);
+        ENDHLSL
+
+        Pass
+        {
+            Name "SchoolCompiledForward"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Back
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_fog
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float4 color : COLOR;
+                float2 uv0 : TEXCOORD0;
+                float2 uv1 : TEXCOORD1;
+                float2 uv2 : TEXCOORD2;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uvTex : TEXCOORD0;
+                float2 uvLight : TEXCOORD1;
+                nointerpolation float2 id : TEXCOORD2;
+                half3 tint : TEXCOORD3;
+                half fog : TEXCOORD4;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings Vert(Attributes input)
+            {
+                Varyings o;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
+                o.positionCS = p.positionCS;
+                o.uvTex = input.uv0;
+                o.uvLight = input.uv1;
+                o.id = input.uv2;
+                #if UNITY_COLORSPACE_GAMMA
+                o.tint = input.color.rgb;
+                #else
+                o.tint = SRGBToLinear(input.color.rgb);
+                #endif
+                o.fog = ComputeFogFactor(p.positionCS.z);
+                return o;
+            }
+
+            half3 Albedo(float id, float2 uv)
+            {
+                // one texture per face (the id is constant over a face): a branch, not seven samples
+                [branch] if (id < 0.5) return SAMPLE_TEXTURE2D(_Tex0, sampler_Tex0, uv).rgb;
+                [branch] if (id < 1.5) return SAMPLE_TEXTURE2D(_Tex1, sampler_Tex0, uv).rgb;
+                [branch] if (id < 2.5) return SAMPLE_TEXTURE2D(_Tex2, sampler_Tex0, uv).rgb;
+                [branch] if (id < 3.5) return SAMPLE_TEXTURE2D(_Tex3, sampler_Tex0, uv).rgb;
+                [branch] if (id < 4.5) return SAMPLE_TEXTURE2D(_Tex4, sampler_Tex0, uv).rgb;
+                [branch] if (id < 5.5) return SAMPLE_TEXTURE2D(_Tex5, sampler_Tex0, uv).rgb;
+                [branch] if (id < 6.5) return SAMPLE_TEXTURE2D(_Tex6, sampler_Tex0, uv).rgb;
+                return half3(1, 1, 1);
+            }
+
+            half3 Filmic(half3 x)
+            {
+                // Narkowicz 2015 ACES fit, linear in / linear out
+                const half a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+                return saturate((x * (a * x + b)) / (x * (c * x + d) + e));
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                half3 albedo = Albedo(input.id.x, input.uvTex) * input.tint;
+                half3 lit;
+                if (input.id.y < 0.5)
+                    lit = albedo * SAMPLE_TEXTURE2D(_Light, sampler_Light, input.uvLight).rgb;
+                else if (input.id.y < 1.5)
+                    lit = albedo * _Emissive;
+                else
+                    lit = albedo * _UnlitLight;
+                half3 c = Filmic(lit * _Exposure);
+                half l = dot(c, half3(0.2126, 0.7152, 0.0722));
+                c = lerp(l.xxx, c, _Saturation);
+                c = MixFog(c, input.fog);
+                return half4(c, 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex DepthVert
+            #pragma fragment DepthFrag
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            float4 DepthVert(Attributes input) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                return TransformObjectToHClip(input.positionOS.xyz);
+            }
+
+            half DepthFrag() : SV_Target { return 0; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex NormalsVert
+            #pragma fragment NormalsFrag
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 normalWS : TEXCOORD0;
+            };
+
+            Varyings NormalsVert(Attributes input)
+            {
+                Varyings o;
+                UNITY_SETUP_INSTANCE_ID(input);
+                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                return o;
+            }
+
+            half4 NormalsFrag(Varyings input) : SV_Target
+            {
+                return half4(NormalizeNormalPerPixel(input.normalWS), 0);
+            }
+            ENDHLSL
+        }
+    }
+}

@@ -25,6 +25,8 @@ namespace NullSpace.EditorTools
             // chapter 3 comic (ArtBible/Chapter3_Comic_Direction.md): Comic_v2 = Comic_v1 + Blender-compiled rooms;
             // a room whose compiled asset is missing or stale falls back to Comic_v1 with a warning
             ComicLevelStyle.StyleName, ComicCompiledStyle.StyleName,
+            // chapter 4 school (ArtBible/Chapter4_School_Direction.md): Greybox + Blender-compiled, light-baked rooms
+            SchoolLevelStyle.StyleName,
         };
 
         /// <summary>The style names LevelPresentationBuilder can build (Chapters.json validation, contract §1).</summary>
