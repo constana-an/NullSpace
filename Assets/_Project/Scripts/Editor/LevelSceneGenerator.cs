@@ -162,6 +162,7 @@ namespace NullSpace.EditorTools
             {
                 LevelBuildContext ctx = LevelGameplayBuilder.Build(level, Load<TextAsset>(jsonPath), shared, style.PartRenderer);
                 LevelPresentationBuilder.Decorate(style, ctx);
+                RoomVisibilityBake.Bake(level); // Ch4 §4: only levels with "culling": true get the table
 
                 Directory.CreateDirectory(ScenesFolder);
                 if (!EditorSceneManager.SaveScene(scene, scenePath))
