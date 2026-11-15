@@ -140,7 +140,7 @@ $ python3 Tools/LevelSolver/c4_school/zone_a_proof.py --generated --aim-step 0.1
   AIM_RULES (never a FOLD source / never CUT from its own room): ['Socket_503_fH']
   Socket_503_fH with the partition cut open (panels gone, eyes also in the hole): not aimable [16005 eyes]
 ```
-另跑过 0.05 m 网格：503_fH 不可瞄（59 328 个眼位；隔墙剪开时 63 141 个，含站在洞里）。对照：去掉两块展板后 503_fH 可瞄（`test_without_the_board_the_high_panel_is_aimable`）。
+另跑过 0.05 m 网格（v0.3 重跑）：503_fH 不可瞄（59 547 个眼位；隔墙剪开时 63 360 个，含站在洞里）；其余六块板都可瞄，地面剪口最近 1.77 m。对照：去掉两块展板后 503_fH 可瞄（`test_without_the_board_the_high_panel_is_aimable`）。
 
 注视（`physical_model.visible`，CLAIM / GUARD）：G5 → 503_fL **visible**（低折痕开局可折）；G5 → 503_fH **hidden**（GUARD 也看不到，含跳起眼高和门洞内）；502 / 501 / 504 看不到 503 的任何板。
 
