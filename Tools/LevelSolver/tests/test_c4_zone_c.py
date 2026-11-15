@@ -88,7 +88,7 @@ class ZoneCSolverTests(unittest.TestCase):
         self.assertNotIn(pose, orbit)
 
     def test_main_solution(self):
-        r = analyze(self.lv, max_solutions=5, forbid='zone-reset:L')
+        r = analyze(self.lv, max_solutions=5)
         self.assertTrue(r['solvable'])
         self.assertEqual(r['shortest_length'], 4)
         self.assertEqual(r['shortest_solution_count'], 1)
@@ -96,12 +96,16 @@ class ZoneCSolverTests(unittest.TestCase):
                          'traverse G2_lt->LT_u | rotate LT Z- | rotate LT X+ | traverse LT_f->G1_lt')
 
     def test_zero_dead_states(self):
-        # zone-reset L (pressing Reset while standing in G1) lands in the lobby, which the zone model cannot walk back
-        # from (LOBBY -> G1 -> F is outside the zone); in the game it can. So L's reset is excluded here.
+        # Until 2026-11-15 zone mode also offered zone L's reset while the player stood in G1 (outside the scope, after
+        # leaving through F without the goal pose): it landed in the lobby, outside the model, and counted 88 artefact
+        # dead states, all in Room_LOBBY (820 states, 0 dead without it). solve.py now offers only the scoped zone's
+        # reset; the 820 states below are the same set, and `zone-reset:L` is no longer a move at all.
         for physical in (False, True):
             with self.subTest(physical=physical):
-                r = analyze(zone_level(physical, **GOAL), max_solutions=0, forbid='zone-reset:L')
+                r = analyze(zone_level(physical, **GOAL), max_solutions=0)
                 self.assertTrue(r['solvable'])
+                if not physical:
+                    self.assertEqual(r['states'], 820)
                 self.assertEqual(r['shortest_length'], 4)
                 self.assertEqual(r['dead_state_count'], 0)
                 self.assertEqual(r['dead_without_zone_reset_count'], 0)

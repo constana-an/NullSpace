@@ -711,7 +711,10 @@ class Level:
                                 and self.traversable(state, a, b, moving_box=bid)
                                 and self.traversable(state, a, b, 'object', self.objects[bid].get('size', 1), moving_box=bid)):
                             yield ('box', bid, old, new, a, b), self.enter(state._replace(room=data['room'], boxes=tuple(placements)))
-        if self.zone_reset:
+        # --zone: only the scoped zone can be reset. After leaving through a --zone-exit without meeting the goal the
+        # player stands in another zone, whose reset would land on that zone's checkpoint, outside the model, with no
+        # way back (zone C: a reset of L from G1 put the player in the lobby: 88 artefact "dead" states).
+        if self.zone_reset and (self.scope_rooms is None or state.room in self.scope_rooms):
             zone = self.zone_of_room[state.room]
             reset = self.zone_reset_state(state, zone)
             if reset != state:
@@ -950,6 +953,8 @@ def main(argv=None):
     parser.add_argument('--assume-beam', action='append', default=[], help='ID[@x,y,z] or @x,y,z: a sun-direction beam passes there (with --zone)')
     parser.add_argument('--zone-goal-pose', action='append', default=[], help='ROOM:POSE (index 0-23 or turns X+,Z+) must hold (with --zone)')
     parser.add_argument('--zone-goal-light', action='append', default=[], help='Sensor lit / aperture or socket the light passes (with --zone)')
+    parser.add_argument('--physical-doors', action='store_true',
+                        help='Refuse player departures that portal_clearance.py finds blocked by a neighbour room in that state')
     args = parser.parse_args(argv)
     if (args.cap is not None and args.cap < 1) or (args.max_solutions is not None and args.max_solutions < 0):
         parser.error('cap must be positive; max-solutions must be nonnegative')
@@ -969,6 +974,9 @@ def main(argv=None):
               or args.zone_goal_pose or args.zone_goal_light):
             raise ValueError('--zone-goal* / --zone-exit / --assume* need --zone')
         level = Level(args.level, zone_scope=scope, zone_reset=args.zone_reset)
+        if args.physical_doors:
+            import portal_clearance
+            portal_clearance.apply_physical_filter(level, json.loads(Path(args.level).read_text()))
         result = analyze(level, args.max_solutions, args.cap)
         report(result)
         result['forbid_results'] = {}

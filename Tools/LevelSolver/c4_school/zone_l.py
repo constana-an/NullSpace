@@ -63,3 +63,6 @@ def apply(z):
     z.sign(sign('LOBBY', DIRECTORY, 41.95, 2.4, 2.5, 90.0, 0.14))
     # door plate of the porter's room, on the gallery side above its door (101 door at world x -2.5), read looking south
     z.sign(sign('G1', '传达室 101', -2.5, 2.65, 4.55, 180.0, 0.16))
+    # plate above the lecture theatre's front door F (cross-zone Fixed link LT_f <-> G1_lt, G1 south wall at world
+    # x 27.75, frame top y 2.35), read looking south; tells a player who reaches G1 from the hall where it leads
+    z.sign(sign('G1', '阶梯教室 前门', 27.75, 2.65, 4.55, 180.0, 0.16))

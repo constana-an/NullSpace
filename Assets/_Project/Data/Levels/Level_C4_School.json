@@ -132,6 +132,17 @@
       "letterHeight": 0.16
     },
     {
+      "roomId": "Room_G1",
+      "text": "阶梯教室 前门",
+      "position": {
+        "x": 27.75,
+        "y": 2.65,
+        "z": 4.55
+      },
+      "yawDegrees": 180.0,
+      "letterHeight": 0.16
+    },
+    {
       "roomId": "Room_Q1",
       "text": "1F 一楼\n101-103 · 大厅 / 出口",
       "position": {

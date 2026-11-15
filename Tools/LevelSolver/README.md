@@ -416,20 +416,32 @@ All need `--zone`. Goal conditions combine with AND; the location part is `--zon
 | `--zone-goal-pose ROOM:POSE` | A rotatable room is in pose `POSE` (pose24 index 0-23, or turns from identity like `X+,Z+`). |
 | `--zone-goal-light ID` | The light lights sensor `ID`, or passes aperture `ID` (crosses its mid-plane inside the square) or door socket `ID` (either side of a hop or cut). |
 
-Zone exit conditions (master §3), as run on the stubbed skeleton (2026-11-15). The `@` points are this skeleton's
-entry points; re-read them from `trace_c4_school.py` after any trunk change. In each zone the beam assumption can also be
-written as the upstream zones' edges (e.g. B: `--assume-cut 503_cF:403_cC --assume-link 502_fH:503_fH`), which is exact
-only while those zones' solved state is that set of edges.
+Zone exit conditions — final (stage 3, 2026-11-15; design doc `Documentation/GDD/c4/Level_C4_School_v0.3.md`). The
+`@` points are the entry points `trace_c4_school.py` prints under "zone entry points"; re-read them after any trunk change.
+Zones B and E need the box sidecar: `python3 Tools/LevelSolver/c4_school/sidecar.py` writes
+`levels/Level_C4_School.solver.json` (generated; do not commit it), or pass `sidecar=c4_school.sidecar.merged()` in Python.
+Add `--physical-doors` to any line to refuse departures through doors that `portal_clearance.py` finds blocked by a
+neighbour room in that state (Issue #43; today it makes zone E unsolvable and B's no-light run dead, see v0.3 §6).
 
 ```sh
 S="python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Level_C4_School.json"
-$S --zone A --zone-exit 503_cF --zone-goal-light 503_cF                 # light falls through the cut, player jumps after it (today: unsolvable, 503 has no way in: A adds the low fold)
-$S --zone B --assume-beam @14.3316,15.4619,-0.7934 --zone-goal-light Gap_404B          # today: trivially solved (stub B1)
-$S --zone E --assume-beam @26.1274,11.4953,-0.4351 --zone-goal Room_304 --zone-goal-light Gap_304B   # today: unsolvable (304 locked, no red doors; the box needs sidecar spots)
-$S --zone C --assume-beam @27.9874,7.7752,1.4249 --zone-goal-pose LT:0 --zone-goal Room_G2       # or --zone-goal-light Sensor_LOBBY; today: trivial (stub C1)
-$S --zone L --assume-beam @30.0110,3.7281,3.4485                        # level goal GATE via the sensor-powered exit pair: 1 move
-$S --zone D --zone-goal Room_Q1                                         # today: 2 moves through the shaft (stub D1)
+python3 Tools/LevelSolver/c4_school/zone_a_proof.py      # A, authoritative: aim rules + return route (solve.py has no aim
+                                                        # model: `$S --zone A --zone-exit 503_cF --zone-goal-light 503_cF`
+                                                        # finds a 7-step shortcut the 503 display board makes impossible)
+$S --zone B --assume-beam @14.3316,15.4619,-0.7934 --zone-goal-light Gap_404B --zone-goal Room_G4 --zone-reset   # 11 moves
+$S --zone B --zone-goal Room_G4 --zone-reset                                                                      # no light: 3 moves (hatch fall; blocked physically)
+$S --zone E --assume-beam @26.1274,11.4953,-0.4351 --zone-goal-light Gap_304B --zone-goal Room_G3 --zone-reset   # 8 moves
+$S --zone C --assume-beam @27.9874,7.7752,1.4249 --zone-goal-pose LT:0 --zone-exit Socket_LT_f --zone-reset       # 4 moves
+$S --zone L --assume-beam @30.0110,3.7281,3.4485 --zone-reset                                                     # 1 move
+$S --zone D --zone-goal Room_Q1 --zone-reset                                                                      # 3 moves
+$S --zone D --zone-goal Room_Q2 --zone-reset                                                                      # 3 moves
 ```
+
+`--zone-reset` in zone mode offers only the scoped zone's reset. (Before 2026-11-15 it also offered the reset of whatever
+zone the player stood in after leaving through a `--zone-exit` without meeting the goal; for zone C that was L's reset
+from G1, which landed in the lobby outside the model and showed as 88 artefact dead states.) Zone D runs through
+`solve.py` directly now that `physical_model.Room.eye_points` puts the eye grid on a sideways-gravity room's floor
+(`c4_school/gravity_gaze.py` was the first version).
 
 In `--zone` mode gaze samples only the zone's red / fold sockets (no other socket can be a CONNECT / FOLD target there),
 and `LevelModel.visible` culls boxes outside the sight segments' bounding box (exact); a zone run of the school takes
