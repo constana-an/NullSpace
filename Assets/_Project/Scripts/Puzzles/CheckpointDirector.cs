@@ -28,6 +28,10 @@ namespace NullSpace.Puzzles
     ///    (<see cref="LevelFlow.NewGame"/>).
     ///  - After a zone reset the landing checkpoint saves the reset state (even if it was the last one saved).
     ///  - <see cref="CurrentZone"/>: zone of the player's room; the last known zone while in no room.
+    ///  - <b>Fall-out respawn</b> (Ch4 S6): falling more than <see cref="FallOutMargin"/> outside the level's outer box
+    ///    puts the player on the last checkpoint reached (stood on while settled, or loaded) in <see cref="CurrentZone"/>,
+    ///    else that zone's first checkpoint. Only the player moves: no world state is reset and nothing is saved there
+    ///    and then (a save can follow once the player stands settled on a checkpoint that is not the last saved one).
     /// </summary>
     [DefaultExecutionOrder(65)] // Start after PuzzleDirector (60) took the initial snapshot; Update after its reset step
     public class CheckpointDirector : MonoBehaviour
@@ -35,6 +39,8 @@ namespace NullSpace.Puzzles
         public const string ObjectName = "CheckpointDirector";
         /// <summary>Feet are tested this far above the sole (same as the goal check).</summary>
         const float FeetLift = 0.05f;
+        /// <summary>Fall-out distance outside the union of all rooms' outer boxes, metres (about 2 s of falling).</summary>
+        public const float FallOutMargin = 20f;
 
         sealed class Volume
         {
@@ -57,6 +63,12 @@ namespace NullSpace.Puzzles
         public int SaveCount { get; private set; }
         /// <summary>The snapshot written by the last save (tests compare its <see cref="WorldSnapshot.StateText"/>).</summary>
         public WorldSnapshot LastSaved { get; private set; }
+        /// <summary>Fall-out respawns so far (tests).</summary>
+        public int FallOutCount { get; private set; }
+        /// <summary>The checkpoint the last fall-out respawn used.</summary>
+        public string LastFallOutCheckpoint { get; private set; }
+        /// <summary>Last checkpoint reached in a zone (stood on while settled, or loaded); null if none yet.</summary>
+        public string ReachedIn(string zone) => zone != null && m_Reached.TryGetValue(zone, out string id) ? id : null;
 
         /// <summary>A checkpoint was written (checkpoint id).</summary>
         public event Action<string> Saved;
@@ -73,6 +85,8 @@ namespace NullSpace.Puzzles
         DoorTraversalController m_Traversal;
         RoomRotationController m_Rotation;
         readonly List<Volume> m_Volumes = new List<Volume>();
+        readonly Dictionary<string, string> m_Reached = new Dictionary<string, string>();
+        PlayerRespawn m_Respawn;
         bool m_Ready;
 
         void Start()
@@ -104,6 +118,18 @@ namespace NullSpace.Puzzles
             m_Puzzle.Completed += OnCompleted;
             m_Puzzle.PuzzleReset += OnPuzzleReset;
             m_Puzzle.ZoneReset += OnZoneReset;
+            m_Respawn = m_Player.GetComponent<PlayerRespawn>();
+            if (m_Respawn != null)
+            {
+                var area = new Bounds();
+                for (int i = 0; i < Layout.rooms.Count; i++)
+                {
+                    Bounds outer = LevelLayout.OuterBounds(Layout.rooms[i]);
+                    if (i == 0) area = outer; else area.Encapsulate(outer);
+                }
+                m_Respawn.SetLevelArea(area, FallOutMargin);
+                m_Respawn.FellOutHandler = OnFellOut;
+            }
             m_Ready = true;
 
             if (!TryLoadStored()) ForgetSaved();
@@ -113,6 +139,7 @@ namespace NullSpace.Puzzles
         void OnDestroy()
         {
             if (!m_Ready || m_Puzzle == null) return;
+            if (m_Respawn != null && m_Respawn.FellOutHandler == (Func<bool>)OnFellOut) m_Respawn.FellOutHandler = null;
             m_Puzzle.Completed -= OnCompleted;
             m_Puzzle.PuzzleReset -= OnPuzzleReset;
             m_Puzzle.ZoneReset -= OnZoneReset;
@@ -130,6 +157,7 @@ namespace NullSpace.Puzzles
                 FindAnyObjectByType<RoomVisitLog>()?.Restore(snapshot.visited); // Ch4 §5.2 floor plan
                 LastCheckpoint = LoadedCheckpoint = volume.Layout.id;
                 CurrentZone = volume.Zone;
+                m_Reached[volume.Zone] = volume.Layout.id;
                 snapshot.Bind(Layout);
                 LastSaved = snapshot;
                 Debug.Log($"{PlaytestLog.Prefix} checkpoint_load level={LevelId} id={volume.Layout.id} zone={volume.Zone} " +
@@ -154,7 +182,11 @@ namespace NullSpace.Puzzles
             LastCheckpoint = m_Ready ? VolumeAtFeet()?.Layout.id : null;
         }
 
-        void OnPuzzleReset() => ForgetSaved();
+        void OnPuzzleReset()
+        {
+            m_Reached.Clear();
+            ForgetSaved();
+        }
 
         /// <summary>
         /// A zone reset lands the player on the zone's first checkpoint: that checkpoint saves the reset state once the
@@ -207,8 +239,31 @@ namespace NullSpace.Puzzles
             }
             Volume inside = VolumeAtFeet();
             InsideCheckpoint = inside?.Layout.id;
-            if (inside == null || inside.Layout.id == LastCheckpoint || Busy) return;
+            if (inside == null || Busy) return;
+            m_Reached[inside.Zone] = inside.Layout.id;
+            if (inside.Layout.id == LastCheckpoint) return;
             Save(inside);
+        }
+
+        /// <summary>
+        /// <see cref="PlayerRespawn.FellOutHandler"/>: back onto the current zone's last reached checkpoint (else its first
+        /// one). Deferred (true, nothing done) while a reset or traversal transition is running; those place the player.
+        /// </summary>
+        bool OnFellOut()
+        {
+            if (!m_Ready || !enabled) return false;
+            if (m_Puzzle.ResetPending || (m_Traversal != null && m_Traversal.IsTransitioning) || m_Player.InStasis) return true;
+            string zone = CurrentZone;
+            ZoneLayout zoneLayout = zone != null ? Layout.Zone(zone) : null;
+            if (zoneLayout == null || zoneLayout.checkpoints.Count == 0) return false;
+            string reached = ReachedIn(zone);
+            CheckpointLayout checkpoint = zoneLayout.checkpoints.Find(c => c.id == reached) ?? zoneLayout.checkpoints[0];
+            m_Puzzle.PlaceAtCheckpoint(checkpoint);
+            Physics.SyncTransforms();
+            FallOutCount++;
+            LastFallOutCheckpoint = checkpoint.id;
+            Debug.Log($"{PlaytestLog.Prefix} respawn level={LevelId} zone={zone} checkpoint={checkpoint.id} reason=fell_out");
+            return true;
         }
 
         void Save(Volume volume)

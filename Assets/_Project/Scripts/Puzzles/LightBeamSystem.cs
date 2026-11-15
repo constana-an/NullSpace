@@ -19,8 +19,15 @@ namespace NullSpace.Puzzles
         readonly List<Mesh> m_Meshes = new List<Mesh>();
         readonly HashSet<string> m_Lit = new HashSet<string>();
         PhysicsBeamWorld m_World;
+        SunOcclusion m_Occlusion;
+        readonly Dictionary<string, RoomShell> m_RoomById = new Dictionary<string, RoomShell>();
+        readonly HashSet<string> m_Occluded = new HashSet<string>();
         bool m_Started;
         public IReadOnlyList<BeamTrace> Traces => m_Traces;
+        /// <summary>Ch4 X2: sun-facing apertures that the last evaluation found blocked by another room (ids).</summary>
+        public IReadOnlyCollection<string> OccludedApertures => m_Occluded;
+        /// <summary>Ch4 X2: the level has <c>sun.occlusion: true</c>.</summary>
+        public bool OcclusionEnabled => m_Occlusion != null;
         public event Action Recomputed;
 
         public void Configure(RoomGraphManager manager, Vector3 sun, Material material)
@@ -32,6 +39,12 @@ namespace NullSpace.Puzzles
             m_Sensors.AddRange(FindObjectsByType<LightSensor>(FindObjectsSortMode.None));
             m_World = new PhysicsBeamWorld(graph, m_Sensors);
             foreach (RoomShell room in graph.Rooms) room.Rotated += OnRotated;
+            // Ch4 X2: only levels with sun.occlusion build the layout model; everything else behaves exactly as before.
+            if (graph.Layout != null && graph.Layout.sun != null && graph.Layout.sun.occlusion)
+            {
+                m_Occlusion = SunOcclusion.FromLayout(graph.Layout);
+                foreach (RoomShell room in graph.Rooms) m_RoomById[room.RoomId] = room;
+            }
             m_Started = true;
             // Level start: no debounce, so beam-powered doors never flash OFFLINE for the first 0.1 s.
             Recompute(immediate: true);
@@ -49,13 +62,19 @@ namespace NullSpace.Puzzles
             foreach (RoomShell room in graph.Rooms)
                 if (room.ActiveTransaction != null && room.ActiveTransaction.IsOpen) return;
             Physics.SyncTransforms();
-            m_Traces.Clear(); m_Lit.Clear();
+            m_Traces.Clear(); m_Lit.Clear(); m_Occluded.Clear();
             int visualIndex = 0;
             foreach (RoomShell room in graph.Rooms)
                 foreach (RoomAperture aperture in room.Apertures)
                 {
                     if (!LightBeamSolver.ApertureAdmits(room.transform.TransformDirection(aperture.LocalOutwardNormal), sunDirection)) continue;
-                    BeamTrace trace = LightBeamSolver.Trace(room.transform.TransformPoint(aperture.LocalCenter), sunDirection, m_World);
+                    Vector3 origin = room.transform.TransformPoint(aperture.LocalCenter);
+                    if (m_Occlusion != null && m_Occlusion.IsOccluded(room.RoomId, origin, sunDirection, WorldToLocal, SunDoorState, out _))
+                    {
+                        m_Occluded.Add(aperture.Id);
+                        continue;
+                    }
+                    BeamTrace trace = LightBeamSolver.Trace(origin, sunDirection, m_World);
                     m_Traces.Add(trace);
                     if (trace.LitSensor != null) m_Lit.Add(trace.LitSensor);
                     for (int i = 0; i < trace.Segments.Count; i++)
@@ -68,6 +87,18 @@ namespace NullSpace.Puzzles
                 if (sensor != null) sensor.Sample(m_Lit.Contains(sensor.Id), dt, immediate);
             graph.RecomputePowered(); // snapshot restore can change power without changing the sensor's lit state
             Recomputed?.Invoke();
+        }
+
+        Matrix4x4 WorldToLocal(string roomId) => m_RoomById[roomId].transform.worldToLocalMatrix;
+
+        /// <summary>X2 door states, with the same rule as <see cref="PhysicsBeamWorld"/>: power never gates light.</summary>
+        SunOpeningState SunDoorState(string socketId)
+        {
+            RoomGraph g = graph.Graph;
+            if (g.IsPhysical(socketId)) return SunOpeningState.Open;
+            string partner = g.PartnerOf(socketId);
+            return partner != null && !graph.IsHeldClosed(socketId) && !graph.IsHeldClosed(partner)
+                ? SunOpeningState.LightInOnly : SunOpeningState.Closed;
         }
 
         GameObject Visual(ref int index, string objectName, bool spot)

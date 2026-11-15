@@ -479,6 +479,11 @@ namespace NullSpace.UI
                 ? UiText.Get("scanner.cutOpen") : UiText.Get("scanner.cutSealed");
             string kind = UiText.Get(info.Kind == SocketKind.Cut ? (g.IsCut(socketId) ? "scanner.cutDone" : "scanner.cut")
                 : info.Kind == SocketKind.Fold ? "scanner.fold" : info.IsReconfigurable ? "scanner.red" : "scanner.fixed");
+            if (g.IsOpenDoorway(socketId)) // Ch4 X1: a plain opening, never a verb target
+            {
+                kind = UiText.Get("scanner.opening");
+                link = UiText.Get("scanner.openWay");
+            }
             string cls = room != null ? ClassLabel(room.GetDoorFrame(socketId)) : "";
             string plain = $"{(marked ? ">" : " ")} {Short(socketId),-5} {kind,-5} {cls,-15} {link}" + (note != null ? $"  {note}" : "");
 

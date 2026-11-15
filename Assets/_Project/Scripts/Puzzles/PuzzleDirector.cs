@@ -500,7 +500,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Feet on a checkpoint's spawn (room-local → world; checkpoint rooms never rotate), gravity −Y, pitch 0.</summary>
-        void PlaceAtCheckpoint(CheckpointLayout checkpoint)
+        internal void PlaceAtCheckpoint(CheckpointLayout checkpoint)
         {
             if (checkpoint == null) { m_Respawn.Respawn(); if (m_Camera != null) m_Camera.SetPitch(0f); return; }
             RoomLayout room = m_Layout.rooms.Find(r => r.roomId == checkpoint.roomId);

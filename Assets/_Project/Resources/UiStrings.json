@@ -6,6 +6,8 @@
     {"key": "scanner.cutDone", "en": "CUT ✓", "zh": "剪口 ✓"},
     {"key": "scanner.cutSealed", "en": "uncut", "zh": "未剪开"},
     {"key": "scanner.cutOpen", "en": "open", "zh": "已剪开"},
+    {"key": "scanner.opening", "en": "OPEN", "zh": "门洞"},
+    {"key": "scanner.openWay", "en": "walk through", "zh": "直通"},
     { "key": "scanner.lightOn", "en": "LIGHT ●  {0}  powers {1}", "zh": "感光 ●  {0}  供电：{1}" },
     { "key": "scanner.lightOff", "en": "LIGHT ○  {0}  powers {1}", "zh": "感光 ○  {0}  供电：{1}" },
     { "key": "scanner.sensorSource", "en": "SENSOR {0}", "zh": "感光板 {0}" },

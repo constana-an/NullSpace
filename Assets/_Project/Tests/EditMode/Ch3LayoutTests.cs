@@ -526,7 +526,7 @@ namespace NullSpace.Tests.EditMode
             Assert.IsTrue(level.abilities.Allows(PlayerVerb.Cut));
         }
 
-        static readonly string[] Ch3Sandboxes = { "Sandbox_Fold_01", "Sandbox_DualAxis_01", "Sandbox_Beam_01", "Sandbox_Cut_01", "Sandbox_Zones_01", "Sandbox_Scale_01" };
+        static readonly string[] Ch3Sandboxes = { "Sandbox_Fold_01", "Sandbox_DualAxis_01", "Sandbox_Beam_01", "Sandbox_Cut_01", "Sandbox_Zones_01", "Sandbox_Scale_01", "Sandbox_Shaft_01" };
 
         [Test]
         public void ExistingLevels_ValidateAndKeepOriginalAbilities_NewFieldsStayInactive()
@@ -540,6 +540,7 @@ namespace NullSpace.Tests.EditMode
                 Assert.IsFalse(level.abilities.Allows(PlayerVerb.Cut), path);
                 Assert.AreEqual(1, level.maxActiveFolds, path);
                 Assert.AreEqual(Vector3.down, level.sun.direction, path);
+                Assert.IsFalse(level.sun.occlusion, path);
                 Assert.IsEmpty(level.cuts, path);
                 foreach (RoomLayout room in level.rooms) Assert.IsEmpty(room.apertures, path);
             }

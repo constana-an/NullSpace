@@ -107,6 +107,10 @@ namespace NullSpace.Rooms
             if (sun.direction.sqrMagnitude == 0f) sun.direction = Vector3.down;
             if (Mathf.Abs(Vector3.Dot(sun.direction.normalized, Vector3.up)) < 0.2f)
                 throw new FormatException("Sun direction must not be horizontal (|dot(direction, up)| must be >= 0.2).");
+            if (sun.occlusion)
+                foreach (RoomLayout room in rooms)
+                    if (room.IsExterior)
+                        throw new FormatException($"sun.occlusion does not support exterior room '{room.roomId}'.");
             connections ??= new List<ConnectionLayout>();
             var connected = new HashSet<string>();
             int initialFolds = 0;
@@ -121,6 +125,8 @@ namespace NullSpace.Rooms
                 DoorLayout a = sockets[c.a].door, b = sockets[c.b].door;
                 if (a.IsCut || b.IsCut)
                     throw new FormatException($"Connection '{c.a}' <-> '{c.b}': Cut sockets cannot appear in connections.");
+                if (c.open)
+                    throw new FormatException($"Connection '{c.a}' <-> '{c.b}' sets 'open', which only cuts pairs use.");
                 if (a.IsFold != b.IsFold)
                     throw new FormatException($"Connection '{c.a}' <-> '{c.b}': Fold sockets can only connect to Fold sockets.");
                 if (a.IsFold && !HasZones && ++initialFolds > maxActiveFolds)
@@ -220,8 +226,9 @@ namespace NullSpace.Rooms
             var paired = new HashSet<string>();
             foreach (ConnectionLayout pair in cuts)
             {
-                string label = $"Cut pair '{pair.a}' <-> '{pair.b}'";
-                if (pair.a == null || pair.b == null || !sockets.TryGetValue(pair.a, out var a)
+                string label = pair != null && pair.open
+                    ? $"Open doorway (cuts pair, open) '{pair.a}' <-> '{pair.b}'" : $"Cut pair '{pair?.a}' <-> '{pair?.b}'";
+                if (pair == null || pair.a == null || pair.b == null || !sockets.TryGetValue(pair.a, out var a)
                     || !sockets.TryGetValue(pair.b, out var b))
                     throw new FormatException($"{label} names an unknown socket.");
                 if (!a.door.IsCut || !b.door.IsCut)
@@ -245,6 +252,8 @@ namespace NullSpace.Rooms
                 Vector3 outerB = cb + nb * (b.room.wallThickness * 0.5f);
                 if ((outerA - outerB).magnitude > tolerance)
                     throw new FormatException($"{label}: outer wall surfaces must touch.");
+                a.door.m_OpenDoorway = pair.open;
+                b.door.m_OpenDoorway = pair.open;
             }
             if (!HasZones)
                 foreach (ConnectionLayout pair in cuts)
@@ -502,7 +511,9 @@ namespace NullSpace.Rooms
             foreach (ConnectionLayout pair in cuts)
             {
                 string za = zoneOfRoom[sockets[pair.a].room.roomId], zb = zoneOfRoom[sockets[pair.b].room.roomId];
-                string label = $"Cut pair '{pair.a}' (zone '{za}') <-> '{pair.b}' (zone '{zb}')";
+                string label = $"{(pair.open ? "Open doorway" : "Cut pair")} '{pair.a}' (zone '{za}') <-> '{pair.b}' (zone '{zb}')";
+                if (pair.open && za != zb)
+                    throw new FormatException($"{label} crosses zones; an open doorway must join two rooms of one zone.");
                 if (za != zb)
                 {
                     if (string.IsNullOrEmpty(pair.zone))
@@ -685,6 +696,12 @@ namespace NullSpace.Rooms
         /// zones (a cut through a floor between zones); optional otherwise (then it must name the rooms' zone).
         /// </summary>
         public string zone;
+        /// <summary>
+        /// Ch4 X1, <c>cuts</c> pairs only: an always-open doorway. The pair is open from the start (no panel, no cut
+        /// interaction, no <c>abilities.cut</c> needed) and no reset closes it. Same adjacency rules as a cut pair; with
+        /// zones both rooms must be in one zone. Default false = an ordinary cut pair.
+        /// </summary>
+        public bool open;
     }
 
     [Serializable]
@@ -1033,6 +1050,12 @@ namespace NullSpace.Rooms
         public bool IsReconfigurable => string.Equals(kind, DoorKinds.Reconfigurable, StringComparison.OrdinalIgnoreCase);
         public bool IsFold => string.Equals(kind, DoorKinds.Fold, StringComparison.OrdinalIgnoreCase);
         public bool IsCut => string.Equals(kind, DoorKinds.Cut, StringComparison.OrdinalIgnoreCase);
+        /// <summary>
+        /// Ch4 X1: a Cut socket whose <c>cuts</c> pair has <c>"open": true</c> — a real opening from the start (no panel,
+        /// never cut, never closed). Set by <see cref="LevelLayout.Validate"/>; not a JSON key.
+        /// </summary>
+        public bool IsOpenDoorway => IsCut && m_OpenDoorway;
+        [NonSerialized] internal bool m_OpenDoorway;
         /// <summary>Clear opening width inside the frame. GDD v1.1 Q3: doors are a 2.2 m square so they stay passable in any 90° pose.</summary>
         public float width = StandardOpening;
         /// <summary>Clear opening height inside the frame.</summary>
@@ -1194,6 +1217,11 @@ namespace NullSpace.Rooms
     public class SunLayout
     {
         public Vector3 direction = Vector3.down;
+        /// <summary>
+        /// Ch4 X2: a skylight lets the sun in only if the line from its centre toward the sun is not blocked by another
+        /// room's shell (<see cref="NullSpace.Spatial.SunOcclusion"/>). Default false = every sun-facing skylight shines (Ch3).
+        /// </summary>
+        public bool occlusion;
     }
 
     /// <summary>An unglazed square opening. Wall elevation is its centre, unlike a door/window sill.</summary>

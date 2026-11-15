@@ -147,7 +147,8 @@ namespace NullSpace.Rooms
             foreach (var door in room.doors)
             {
                 if (door.IsHatch) AddHatchFrame(room, door, boxes);
-                if (door.IsCut) AddCutParts(room, door, boxes);
+                if (door.IsOpenDoorway) AddOpenDoorwayFrame(room, door, boxes);
+                else if (door.IsCut) AddCutParts(room, door, boxes);
                 else AddMembrane(room, door, boxes);
                 if (door.IsFold) AddFoldParts(room, door, boxes);
             }
@@ -221,7 +222,8 @@ namespace NullSpace.Rooms
             {
                 GetWallFrame(room, door.Side, out Vector3 tangent, out Vector3 normal, out float normalDistance, out _);
                 AddDoorFrame(boxes, door, normal * normalDistance, tangent, normal, t);
-                if (door.IsCut) AddCutParts(room, door, boxes);
+                if (door.IsOpenDoorway) AddOpenDoorwayFrame(room, door, boxes);
+                else if (door.IsCut) AddCutParts(room, door, boxes);
                 else AddMembrane(room, door, boxes);
                 if (door.IsFold) AddFoldParts(room, door, boxes);
 
@@ -538,6 +540,27 @@ namespace NullSpace.Rooms
                     c + a * (sign * (aperture.size + rim) * 0.5f), a * rim + b * (aperture.size + 2f * rim) + an * room.wallThickness));
                 boxes.Add(new BoxSpec($"ApertureFrame_{aperture.id}_{(sign < 0 ? "Bottom" : "Top")}", GreyboxPart.ApertureFrame,
                     c + b * (sign * (aperture.size + rim) * 0.5f), a * aperture.size + b * rim + an * room.wallThickness));
+            }
+        }
+
+        /// <summary>
+        /// Ch4 X1 always-open doorway: no panel, dashes or torn edges, just a Navy trim (BandLine paint, no collider)
+        /// lining the opening on the wall's full depth, like a door frame. The hole is the Cut opening itself
+        /// (<see cref="DoorCut"/> has no frame margin for Cut sockets), so collision is the same as a cut-open pair.
+        /// </summary>
+        static void AddOpenDoorwayFrame(RoomLayout room, DoorLayout door, List<BoxSpec> boxes)
+        {
+            Vector3 normal = OutwardNormal(door), up = door.LocalUp;
+            Vector3 right = Vector3.Cross(up, normal), c = OpeningCenter(room, door);
+            Vector3 n = Abs(normal), u = Abs(up), r = Abs(right);
+            float t = room.wallThickness;
+            const float bar = 0.06f;
+            foreach (int sign in new[] { -1, 1 })
+            {
+                boxes.Add(new BoxSpec($"OpenFrame_{door.socketId}_{(sign < 0 ? "Left" : "Right")}", GreyboxPart.BandLine,
+                    c + right * (sign * (door.width - bar) * 0.5f), r * bar + u * door.height + n * t));
+                boxes.Add(new BoxSpec($"OpenFrame_{door.socketId}_{(sign < 0 ? "Bottom" : "Top")}", GreyboxPart.BandLine,
+                    c + up * (sign * (door.height - bar) * 0.5f), r * (door.width - 2f * bar) + u * bar + n * t));
             }
         }
 

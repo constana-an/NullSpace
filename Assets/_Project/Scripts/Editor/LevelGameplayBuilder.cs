@@ -97,7 +97,7 @@ namespace NullSpace.EditorTools
 
             ctx.Graph = BuildGraphRuntime(levelJson, motor, level.rooms.Any(r => r.doors.Any(d => d.IsFold)));
 
-            if (level.rooms.Any(r => r.doors.Any(d => d.IsCut)))
+            if (level.rooms.Any(r => r.doors.Any(d => d.IsCut && !d.IsOpenDoorway))) // X1: open doorways need no cutting
             {
                 var cut = player.AddComponent<CutInteraction>();
                 cut.Graph = ctx.Graph;

@@ -27,6 +27,8 @@ namespace NullSpace.Rooms
         [SerializeField] DoorTraversalController traversal;
 
         public TextAsset LevelJson { get => levelJson; set => levelJson = value; }
+        /// <summary>The validated layout parsed from <see cref="LevelJson"/> in Awake (null before).</summary>
+        public LevelLayout Layout { get; private set; }
         public Material MembraneSealed { get => membraneSealed; set => membraneSealed = value; }
         public Material MembraneOpen { get => membraneOpen; set => membraneOpen = value; }
         /// <summary>SYS-14: dark Navy film of a connected but unpowered socket.</summary>
@@ -105,6 +107,7 @@ namespace NullSpace.Rooms
         void Awake()
         {
             LevelLayout layout = LevelLayout.FromJson(levelJson.text);
+            Layout = layout;
             Graph = RoomGraph.FromLayout(layout);
             s_DisplayNames = DoorLabels.DisplayNames(layout);
             m_HasCuts = layout.cuts.Count > 0;

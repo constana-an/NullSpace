@@ -156,6 +156,8 @@ namespace NullSpace.Rooms
         readonly Dictionary<string, string> m_Partner = new Dictionary<string, string>();
         readonly Dictionary<string, string> m_CutPartners = new Dictionary<string, string>();
         readonly HashSet<string> m_Cut = new HashSet<string>();
+        // Ch4 X1: sockets of "open": true cuts pairs. Always cut and linked; no restore / reset / import un-cuts them.
+        readonly HashSet<string> m_Open = new HashSet<string>();
         readonly List<DoorConnection> m_ActiveFolds = new List<DoorConnection>();
         // Ch4 §0: zone of every socket (cut sockets: their pair's zone) and per-zone fold caps; empty without zones.
         readonly Dictionary<string, string> m_SocketZone = new Dictionary<string, string>();
@@ -235,7 +237,11 @@ namespace NullSpace.Rooms
                 {
                     graph.m_CutPartners.Add(pair.a, pair.b);
                     graph.m_CutPartners.Add(pair.b, pair.a);
+                    if (!pair.open) continue;
+                    graph.m_Open.Add(pair.a);
+                    graph.m_Open.Add(pair.b);
                 }
+            graph.KeepOpenDoorways();
             if (level.HasZones)
             {
                 foreach (ZoneLayout zone in level.zones)
@@ -269,6 +275,19 @@ namespace NullSpace.Rooms
         /// <summary>Whether the authored Cut pair has been opened (not merely whether its kind is Cut).</summary>
         public bool IsCut(string socketId) => socketId != null && m_Cut.Contains(socketId);
         public bool IsPhysical(string socketId) => IsCut(socketId);
+        /// <summary>Ch4 X1: one side of an always-open doorway (a <c>cuts</c> pair with <c>"open": true</c>).</summary>
+        public bool IsOpenDoorway(string socketId) => socketId != null && m_Open.Contains(socketId);
+
+        /// <summary>Open doorways are cut and linked in every state, whatever a snapshot or reset says.</summary>
+        void KeepOpenDoorways()
+        {
+            foreach (string id in m_Open)
+            {
+                string partner = m_CutPartners[id];
+                m_Cut.Add(id);
+                m_Partner[id] = partner;
+            }
+        }
         public string CutPartnerOf(string socketId) => socketId != null && m_CutPartners.TryGetValue(socketId, out string id) ? id : null;
 
         public CutRejection Cut(string socketId)
@@ -500,6 +519,7 @@ namespace NullSpace.Rooms
             m_ActiveFolds.AddRange(snapshot.Folds);
             m_Cut.Clear();
             m_Cut.UnionWith(snapshot.Cut);
+            KeepOpenDoorways();
             foreach (DoorSocketInfo info in m_Sockets.Values)
             {
                 info.IsDiscovered = snapshot.Discovered.Contains(info.SocketId);
@@ -570,6 +590,7 @@ namespace NullSpace.Rooms
             {
                 if (initial.Cut.Contains(id)) m_Cut.Add(id); else m_Cut.Remove(id);
             }
+            KeepOpenDoorways();
             var ordered = new List<string>(set);
             ordered.Sort(StringComparer.Ordinal);
             foreach (string id in ordered)
@@ -637,6 +658,14 @@ namespace NullSpace.Rooms
             foreach (string id in cut)
                 if (!cut.Contains(CutPartnerOf(id) ?? ""))
                     throw new FormatException($"Snapshot cuts '{id}' but not its pair partner.");
+            foreach (string id in m_Open) // X1: an open doorway is open in every state
+            {
+                string partner = m_CutPartners[id];
+                if (partners.TryGetValue(id, out string linked) && linked != partner)
+                    throw new FormatException($"Snapshot links open doorway '{id}' to '{linked}'.");
+                cut.Add(id);
+                partners[id] = partner;
+            }
             var discovered = new List<string>();
             foreach (string id in data.discovered ?? new List<string>()) { Known(id, "discovered"); discovered.Add(id); }
             var powered = new List<string>();

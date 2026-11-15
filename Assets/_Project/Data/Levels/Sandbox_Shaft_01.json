@@ -1,0 +1,549 @@
+{
+  "levelId": "Sandbox_Shaft_01",
+  "sun": {
+    "direction": {
+      "x": 1,
+      "y": -1,
+      "z": 0
+    },
+    "occlusion": true
+  },
+  "playerSpawn": {
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": -2.5
+    },
+    "yawDegrees": 0
+  },
+  "abilities": {
+    "scan": true,
+    "rotate": true,
+    "connect": true,
+    "fold": false,
+    "cut": true
+  },
+  "objects": [
+    {
+      "id": "Box_Ante",
+      "type": "Box",
+      "roomId": "Room_ANTE",
+      "position": {
+        "x": 1.0,
+        "y": 0,
+        "z": 0
+      },
+      "size": 1
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_ANTE",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "apertures": [
+        {
+          "id": "Sky_Ante",
+          "wall": "Ceiling",
+          "offset": 1.875,
+          "offsetZ": 0,
+          "size": 1.2
+        }
+      ],
+      "doors": [
+        {
+          "socketId": "Socket_Ante_o",
+          "wall": "East",
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_Ante_s",
+          "wall": "West",
+          "kind": "Fixed",
+          "offset": 2.0
+        },
+        {
+          "socketId": "Socket_Ante_u",
+          "wall": "South",
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Ante_n",
+          "wall": "North",
+          "kind": "Fixed"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_SIDE",
+      "position": {
+        "x": 8.5,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "fixtures": [
+        {
+          "id": "Sensor_Side",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": -2.5,
+            "y": 0,
+            "z": 0
+          },
+          "powers": [
+            "Socket_Top_e"
+          ]
+        }
+      ],
+      "doors": [
+        {
+          "socketId": "Socket_Side_o",
+          "wall": "West",
+          "kind": "Cut"
+        },
+        {
+          "socketId": "Socket_Side_e",
+          "wall": "East",
+          "kind": "Fixed"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_SHAFT",
+      "position": {
+        "x": -12,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 4,
+        "y": 12,
+        "z": 4
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": {
+        "x": -1,
+        "y": 0,
+        "z": 0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_Shaft_a",
+          "wall": "South",
+          "kind": "Fixed",
+          "offset": -0.7,
+          "elevation": 1.0,
+          "up": "East"
+        },
+        {
+          "socketId": "Socket_Shaft_b",
+          "wall": "North",
+          "kind": "Fixed",
+          "offset": -0.7,
+          "elevation": 8.5
+        }
+      ]
+    },
+    {
+      "roomId": "Room_TOP",
+      "position": {
+        "x": -24,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_Top_s",
+          "wall": "South",
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Top_e",
+          "wall": "East",
+          "kind": "Fixed",
+          "powered": false
+        }
+      ]
+    },
+    {
+      "roomId": "Room_UNDER",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": -20
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "apertures": [
+        {
+          "id": "Sky_Under",
+          "wall": "Ceiling",
+          "offset": -2.0,
+          "offsetZ": 0,
+          "size": 1.2
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Sensor_Under",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": 2.125,
+            "y": 0,
+            "z": 0
+          },
+          "powers": [
+            "Socket_Under_e"
+          ]
+        }
+      ],
+      "doors": [
+        {
+          "socketId": "Socket_Under_n",
+          "wall": "North",
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Under_w",
+          "wall": "West",
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Under_e",
+          "wall": "East",
+          "kind": "Fixed",
+          "powered": false
+        }
+      ]
+    },
+    {
+      "roomId": "Room_OVER",
+      "position": {
+        "x": 0,
+        "y": 4.5,
+        "z": -20
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "apertures": [
+        {
+          "id": "Gap_Over",
+          "wall": "Floor",
+          "offset": -2.25,
+          "offsetZ": 0,
+          "size": 1.2
+        }
+      ],
+      "doors": [
+        {
+          "socketId": "Socket_Over_c",
+          "wall": "West",
+          "kind": "Cut",
+          "elevation": 0.2
+        },
+        {
+          "socketId": "Socket_Over_n",
+          "wall": "North",
+          "kind": "Fixed"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_OVERW",
+      "position": {
+        "x": -8.5,
+        "y": 4.5,
+        "z": -20
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "apertures": [
+        {
+          "id": "Sky_OverW",
+          "wall": "Ceiling",
+          "offset": 2.0,
+          "offsetZ": 0,
+          "size": 1.2
+        }
+      ],
+      "doors": [
+        {
+          "socketId": "Socket_OverW_c",
+          "wall": "East",
+          "kind": "Cut",
+          "elevation": 0.2
+        },
+        {
+          "socketId": "Socket_OverW_s",
+          "wall": "South",
+          "kind": "Fixed"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_CUBE",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
+      "size": {
+        "x": 6,
+        "y": 6,
+        "z": 6
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "rotation": {
+        "allowedAxes": [
+          "X",
+          "Z"
+        ],
+        "initialTurns": [
+          "X+"
+        ],
+        "safetyMargin": 0.4
+      },
+      "apertures": [
+        {
+          "id": "Sky_CubeT",
+          "wall": "Ceiling",
+          "offset": -1.0,
+          "offsetZ": 0.5,
+          "size": 0.6
+        },
+        {
+          "id": "Sky_CubeE",
+          "wall": "East",
+          "offset": 0.5,
+          "elevation": 2.0,
+          "size": 0.6
+        }
+      ],
+      "doors": []
+    },
+    {
+      "roomId": "Room_ABOVE",
+      "position": {
+        "x": -2,
+        "y": 6.5,
+        "z": 20
+      },
+      "size": {
+        "x": 12,
+        "y": 4,
+        "z": 8
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "apertures": [
+        {
+          "id": "Gap_Above",
+          "wall": "Floor",
+          "offset": 0.75,
+          "offsetZ": 0.5,
+          "size": 0.6
+        },
+        {
+          "id": "Sky_Above",
+          "wall": "Ceiling",
+          "offset": -3.5,
+          "offsetZ": 0.5,
+          "size": 1.2
+        }
+      ],
+      "doors": [
+        {
+          "socketId": "Socket_Above_s",
+          "wall": "South",
+          "kind": "Fixed"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_Ante_s",
+      "b": "Socket_Shaft_a"
+    },
+    {
+      "a": "Socket_Shaft_b",
+      "b": "Socket_Top_s"
+    },
+    {
+      "a": "Socket_Top_e",
+      "b": "Socket_Side_e"
+    },
+    {
+      "a": "Socket_Ante_u",
+      "b": "Socket_Under_n"
+    },
+    {
+      "a": "Socket_Under_w",
+      "b": "Socket_OverW_s"
+    },
+    {
+      "a": "Socket_Under_e",
+      "b": "Socket_Over_n"
+    },
+    {
+      "a": "Socket_Ante_n",
+      "b": "Socket_Above_s"
+    }
+  ],
+  "cuts": [
+    {
+      "a": "Socket_Ante_o",
+      "b": "Socket_Side_o",
+      "open": true
+    },
+    {
+      "a": "Socket_OverW_c",
+      "b": "Socket_Over_c"
+    }
+  ],
+  "goal": {
+    "roomId": "Room_SIDE",
+    "center": {
+      "x": 3,
+      "y": 0,
+      "z": 3
+    },
+    "size": {
+      "x": 1.5,
+      "y": 2,
+      "z": 1.5
+    }
+  },
+  "zones": [
+    {
+      "id": "Z1",
+      "nameKey": "zone.sandbox.z1",
+      "rooms": [
+        "Room_ANTE",
+        "Room_SIDE",
+        "Room_SHAFT",
+        "Room_TOP",
+        "Room_UNDER",
+        "Room_OVER",
+        "Room_OVERW"
+      ],
+      "maxActiveFolds": 1,
+      "checkpoints": [
+        {
+          "id": "cp_ante",
+          "roomId": "Room_ANTE",
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": -2.5
+          },
+          "size": {
+            "x": 3,
+            "y": 2.5,
+            "z": 2.5
+          },
+          "spawn": {
+            "x": 0,
+            "y": 0,
+            "z": -2.5
+          },
+          "yaw": 0
+        },
+        {
+          "id": "cp_top",
+          "roomId": "Room_TOP",
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": -2.75
+          },
+          "size": {
+            "x": 3,
+            "y": 2.5,
+            "z": 2.5
+          },
+          "spawn": {
+            "x": 0,
+            "y": 0,
+            "z": -2.25
+          },
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "Z2",
+      "nameKey": "zone.sandbox.z2",
+      "rooms": [
+        "Room_CUBE",
+        "Room_ABOVE"
+      ],
+      "maxActiveFolds": 1,
+      "checkpoints": [
+        {
+          "id": "cp_above",
+          "roomId": "Room_ABOVE",
+          "center": {
+            "x": -4,
+            "y": 0,
+            "z": -1
+          },
+          "size": {
+            "x": 2.5,
+            "y": 2.5,
+            "z": 2.5
+          },
+          "spawn": {
+            "x": -4,
+            "y": 0,
+            "z": -1
+          },
+          "yaw": 0
+        }
+      ]
+    }
+  ]
+}
