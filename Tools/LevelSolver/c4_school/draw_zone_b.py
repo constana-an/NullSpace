@@ -41,7 +41,7 @@ def main():
                 red = dr['kind'] == 'Reconfigurable'
                 ax.add_patch(Rectangle((cx - 1.1, cz - 1.1), 2.2, 2.2, fill=False, ec='#d22' if red else '#888',
                                        lw=2, ls='-' if wall == 'Floor' else '--'))
-                ax.text(cx, cz - 0.15, sid[7:] + ('\n(地面)' if wall == 'Floor' else '\n(天花板)'), ha='center',
+                ax.text(cx, cz - 0.15, sid[7:] + ('\n(地面，人下不去)' if wall == 'Floor' else '\n(天花板)'), ha='center',
                         fontsize=7, color='#d22' if red else '#666')
                 continue
             if sid in open_s:
@@ -56,27 +56,33 @@ def main():
         for f in r.get('fixtures', []):
             c = f['center']
             if f['type'] == 'Block':
+                low = f['size']['y'] <= 0.3          # rails / curbs the player steps over
                 ax.add_patch(Rectangle((p['x'] + c['x'] - f['size']['x'] / 2, p['z'] + c['z'] - f['size']['z'] / 2),
-                                       f['size']['x'], f['size']['z'], fc='#9a8a70', ec='#554'))
+                                       f['size']['x'], f['size']['z'], fc='#d8cdb5' if low else '#9a8a70',
+                                       ec='#998' if low else '#554'))
             elif f['type'] == 'Tray':
                 h = f['inner'] / 2 + f['rim']
                 ax.add_patch(Rectangle((p['x'] + c['x'] - h, p['z'] + c['z'] - h), 2 * h, 2 * h, fc='#fc6', ec='#a70'))
-                ax.text(p['x'] + c['x'], p['z'] + c['z'] - 1.1, '压板', ha='center', fontsize=8)
+                ax.text(p['x'] + c['x'], p['z'] + c['z'] + h + 0.1, f['plate']['id'], ha='center', fontsize=7)
             elif f['type'] == 'Sensor':
                 ax.add_patch(Circle((p['x'] + c['x'], p['z'] + c['z']), 0.4, fc='#ffe14d', ec='#a80'))
                 ax.text(p['x'] + c['x'], p['z'] + c['z'] - 0.85, '感光板', ha='center', fontsize=8)
         for a in r.get('apertures', []):
             ax.add_patch(Rectangle((p['x'] + a['offset'] - .3, p['z'] + a['offsetZ'] - .3), .6, .6, fc='#222'))
             ax.text(p['x'] + a['offset'] + .45, p['z'] + a['offsetZ'] - .2, a['id'], fontsize=7)
+    # push directions (room-local x from -> to; the 404 track is two-way)
+    pushes = {'Box_B401': (-1.0, -3.1, '->'), 'Box_B404': (-1.0, 0.45, '<->')}
     for o in d['objects']:
-        if o['roomId'] in ('Room_401',):
+        if o['id'] in pushes:
             r = rooms[o['roomId'][5:]]['position']
             h = o['size'] / 2
-            ax.add_patch(Rectangle((r['x'] + o['position']['x'] - h, r['z'] + o['position']['z'] - h), 2 * h, 2 * h,
-                                   fc='#c84', ec='#520', lw=1.5))
-            ax.annotate('', xy=(r['x'] - 3.1, r['z'] - 1.5), xytext=(r['x'] - 1.0, r['z'] - 1.5),
-                        arrowprops=dict(arrowstyle='->', color='#520', lw=1.5))
-            ax.text(r['x'] - 1.5, r['z'] - 2.6, f"{o['id']} {o['size']} m", ha='center', fontsize=8)
+            ox, oz = r['x'] + o['position']['x'], r['z'] + o['position']['z']
+            ax.add_patch(Rectangle((ox - h, oz - h), 2 * h, 2 * h, fc='#c84', ec='#520', lw=1.5, alpha=0.85))
+            a, b, style = pushes[o['id']]
+            ax.annotate('', xy=(r['x'] + b, oz), xytext=(r['x'] + a, oz),
+                        arrowprops=dict(arrowstyle=style, color='#520', lw=1.5))
+            ax.text(ox, oz - 1.15 - (0.35 if o['id'] == 'Box_B404' else 0), f"{o['id']} {o['size']} m",
+                    ha='center', fontsize=8)
     # beam marks
     ax.plot([14.125, 16.125], [-1.0, 1.0], color='#fb0', lw=3)
     ax.plot([10.0, 11.81], [-1.6, 0.21], color='#fb0', lw=3, ls=':')
@@ -85,10 +91,11 @@ def main():
         r = rooms[cp['roomId'][5:]]['position']
         ax.plot(r['x'] + cp['center']['x'], r['z'] + cp['center']['z'], marker='*', ms=16, color='#2a2')
         ax.text(r['x'] + cp['center']['x'] - 0.4, r['z'] + cp['center']['z'] - 0.9, 'cp_b', fontsize=8, color='#2a2')
-    leg = [('#f4f1ea', '常开门洞'), ('#e90', '电路门（感光板 或 压板）'), ('#555', '锁着的门'), ('#36c', '固定门（通）'),
-           ('#6ab', '窗'), ('#fb0', '光（实线 403；点线 连 402 时；虚线 连 404 时）')]
+    leg = [('#f4f1ea', '常开门洞'), ('#e90', '电路门（P1: 感光板 或 401 压板；P2 另加 404 压板）'), ('#555', '锁着的门'),
+           ('#36c', '固定门（通）'), ('#6ab', '窗'), ('#d8cdb5', '0.25 m 导轨 / 端挡（人可跨过）'),
+           ('#fb0', '光（实线 403；点线 连 402 时；虚线 连 404 时）')]
     for i, (c, t) in enumerate(leg):
-        ax.plot([], [], color=c, lw=6 if i < 5 else 3, label=t)
+        ax.plot([], [], color=c, lw=6 if i < 6 else 3, label=t)
     ax.legend(loc='lower center', bbox_to_anchor=(0.5, -0.2), ncol=3, fontsize=9, frameon=False)
     ax.set_xlim(-9.5, 35)
     ax.set_ylim(-4.8, 8.2)
