@@ -7,7 +7,9 @@ wall, offset -2.25, sill 1.5); 503 floor cut Socket_503_cF (cross-zone pair with
 
 Zone content (this module):
   * 503's corridor door stays locked (sealed Fixed pair, stub A3 kept as the real design).
-  * Low fold pair: Socket_502_fL (502 West wall, sill 0) and Socket_503_fL (503 East wall, sill 0).
+  * Low fold pair: Socket_502_fL / Socket_503_fL on the 502 / 503 South (exterior) walls, offset +2.0, sill 0, each in
+    place of the room's east south window (v0.3, Issue #43: v0.2's 502 West / 503 East panels backed onto 501 / 504
+    and could never be left; an exterior wall has nothing behind it, clearance 0.64 m).
   * Partition cut: Socket_502_cE (502 East wall) / Socket_503_cW (503 West wall), offset 1.5 (z 0.4..2.6), sill 0.
     Cuttable from either side (a cut that can be walked through from 502 can always be aimed from 502).
   * The 503 display board (展板, two Blocks): stands 0.85-1.05 m in front of 503's west wall, from 1.0 m above the
