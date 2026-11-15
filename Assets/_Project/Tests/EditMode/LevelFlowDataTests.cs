@@ -201,9 +201,10 @@ namespace NullSpace.Tests.EditMode
             GameProgress.Current.MarkReached(chapter.Finale);
             GameProgress.Current.MarkCompleted(chapter.Finale, 18f);
             GameProgress.Reload();
-            string last = LevelSequence.Levels[LevelSequence.Levels.Count - 1];
+            // The chapter's last level (not the global sequence's: ch2 follows since 2026-11-11).
+            string last = chapter.FinaleLevels[chapter.FinaleLevels.Count - 1];
             Assert.IsTrue(GameProgress.Current.IsCompleted(last));
-            Assert.AreEqual(last, GameProgress.Current.CurrentLevel, "last level: Continue stays on it");
+            Assert.AreEqual(last, GameProgress.Current.CurrentLevel, "chapter's last level: Continue stays on it");
         }
 
         [Test]

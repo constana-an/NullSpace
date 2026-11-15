@@ -112,7 +112,9 @@ namespace NullSpace.Tests.EditMode
             Assert.IsFalse(ArtExteriorBuilding.TryPlan(level, out _), levelId);
             Assert.IsNull(ArtVista.EndingAvenue(level), levelId + " must not gain an ending avenue");
             Assert.AreEqual(-14f, ArtVista.GroundHeight(level), 1e-6f, levelId + " ground height");
-            bool art = ArtMaterialAudit.ArtLevels().Contains(levelId);
+            // Chapter style wins over LevelStyles.json (LevelStyleResolver), e.g. ch2 levels are Art_v2 via Chapters.json.
+            string style = LevelStyleResolver.StyleNameFor(levelId);
+            bool art = style == ArtLevelStyle.StyleName || style == ArtLevelStyle.StyleNameV2;
             InScene(levelId, scene =>
             {
                 GameObject[] roots = scene.GetRootGameObjects();
