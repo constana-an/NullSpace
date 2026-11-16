@@ -143,7 +143,7 @@ def main():
     data = json.load(open(os.path.join(ROOT, f"Assets/_Project/Data/Levels/{level}.json")))
     pos = {r["roomId"]: r["position"] for r in data["rooms"]}
     for rid in rooms:
-        d = os.path.join(ROOT, "Assets/_Project/Art/CompiledSchool", level, rid)
+        d = os.environ.get("PREVIEW_DIR") or os.path.join(ROOT, "Assets/_Project/Art/CompiledSchool", level, rid)
         bpy.ops.import_scene.fbx(filepath=os.path.join(d, "Exterior.fbx" if rid == "Exterior" else "Room.fbx"))
         mat = material(d, rid)
         for o in bpy.context.selected_objects:

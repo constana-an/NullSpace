@@ -35,8 +35,10 @@ namespace NullSpace.EditorTools
         /// <summary>= Tools/Blender/school/shash.py ROOM_SCRIPTS (their text is part of the room hash).</summary>
         public static readonly string[] RoomScripts =
         {
-            "school/compile_school_room.py", "school/sgeom.py", "school/shash.py", "school/slayout.py", "school/spalette.py",
+            "school/compile_school_room.py", "school/sfurniture.py", "school/sgeom.py", "school/shash.py", "school/slayout.py", "school/spalette.py",
         };
+        /// <summary>= shash.py FURNITURE_MANIFEST: facings, board walls and slogans the compiled rooms read (hashed).</summary>
+        public const string FurnitureManifest = "Documentation/GDD/c4/Furniture_v0.1.json";
         /// <summary>= shash.py EXTERIOR_SCRIPTS.</summary>
         public static readonly string[] ExteriorScripts = new[] { "school/compile_school_exterior.py" }.Concat(RoomScripts).ToArray();
         /// <summary>= spalette.TEXTURES order (shader _Tex0.._Tex6).</summary>
@@ -47,7 +49,15 @@ namespace NullSpace.EditorTools
         public const string MarkerPrefix = "Opening_";
         public const string MaterialPrefix = "MAT_Art_School_";   // generated (MAT_Art_* is git-ignored)
         /// <summary>Exposure before the filmic curve (SHD_School_Compiled), set on every generated material.</summary>
-        public const float Exposure = 1.3f;
+        public const float Exposure = 1.6f;
+        public const float ExteriorExposure = 0.85f;
+        /// <summary>Daytime: the battens are off in the bake; their tube faces glow only a little.</summary>
+        public const float TubeGlow = 1.6f;
+        /// <summary>Toward the sun (world), set from the level at the start of <see cref="Decorate"/> (shader haze / sky glow).</summary>
+        internal static Vector3 SunToward = new Vector3(-0.5f, 1f, -0.5f).normalized;
+        /// <summary>Daytime fill for the real-time gameplay objects (boxes, panels): Greybox's room point lights are dimmed
+        /// to this, so they read as lit by the same soft daylight as the baked rooms instead of a hot lamp.</summary>
+        public const float RoomLightIntensity = 0.35f;
         /// <summary>Sun colour / intensity for the real-time objects (boxes, plates): the bake uses the level sun.</summary>
         static readonly Color SunColour = new Color(1f, 0.93f, 0.84f);
 
@@ -72,6 +82,9 @@ namespace NullSpace.EditorTools
 
         public void Decorate(LevelBuildContext ctx)
         {
+            Vector3 sun = ctx.Level.sun != null && ctx.Level.sun.direction.sqrMagnitude > 1e-6f ? ctx.Level.sun.direction.normalized
+                : new Vector3(0.5f, -1f, 0.5f).normalized;
+            SunToward = -sun;
             m_Inner.Decorate(ctx);
             var compiled = new List<string>();
             foreach (RoomLayout room in ctx.Level.rooms)
@@ -101,12 +114,18 @@ namespace NullSpace.EditorTools
                 l.transform.rotation = Quaternion.LookRotation(sun, Vector3.up);
                 l.shadows = LightShadows.None;
                 l.color = SunColour;
-                l.intensity = 1.1f;
+                l.intensity = 0.9f;
+            }
+            // Greybox hangs one point light per room ("RoomLight"); daytime: dim it so boxes and panels are not lamp-lit
+            foreach (Transform room in ctx.Rooms.Values)
+            {
+                Transform rl = room.Find("RoomLight");
+                if (rl != null && rl.TryGetComponent(out Light pl)) pl.intensity = RoomLightIntensity;
             }
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.62f, 0.68f, 0.76f);
-            RenderSettings.ambientEquatorColor = new Color(0.62f, 0.60f, 0.56f);
-            RenderSettings.ambientGroundColor = new Color(0.36f, 0.34f, 0.31f);
+            RenderSettings.ambientSkyColor = new Color(0.66f, 0.70f, 0.76f);
+            RenderSettings.ambientEquatorColor = new Color(0.60f, 0.58f, 0.54f);
+            RenderSettings.ambientGroundColor = new Color(0.42f, 0.40f, 0.36f);
             ctx.PlayerCamera.clearFlags = CameraClearFlags.SolidColor;
             ctx.PlayerCamera.backgroundColor = new Color(0.72f, 0.80f, 0.88f);
         }
@@ -187,6 +206,8 @@ namespace NullSpace.EditorTools
             go.AddComponent<MeshFilter>().sharedMesh = body.sharedMesh;
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = SchoolCompiledRoom.Material($"{MaterialPrefix}Compiled_{levelId}_Exterior", light);
+            // sun-lit white tile outdoors saturates at the interior exposure; the exterior sits a stop lower
+            r.sharedMaterial.SetFloat("_Exposure", ExteriorExposure);
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
             return true;
@@ -296,6 +317,9 @@ namespace NullSpace.EditorTools
             Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(name, SchoolLevelStyle.ShellShader);
             mat.SetTexture("_Light", light);
             mat.SetFloat("_Exposure", SchoolLevelStyle.Exposure);
+            mat.SetFloat("_Emissive", SchoolLevelStyle.TubeGlow);
+            mat.SetFloat("_Saturation", 0.85f);   // the filmic curve deepens saturation in the shade (dado read emerald)
+            mat.SetVector("_SunDir", SchoolLevelStyle.SunToward);
             for (int i = 0; i < SchoolLevelStyle.TextureNames.Length; i++)
             {
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{SchoolLevelStyle.TexturesFolder}/TEX_School_{SchoolLevelStyle.TextureNames[i]}.png");
@@ -328,8 +352,16 @@ namespace NullSpace.EditorTools
         {
             using var sha = SHA256.Create();
             var data = new List<byte>(Lf(levelJsonPath));
-            data.AddRange(Encoding.UTF8.GetBytes($"\n{roomId}\n{SchoolLevelStyle.StyleVersion}\n{ScriptVersion(scripts)}"));
+            data.AddRange(Encoding.UTF8.GetBytes($"\n{roomId}\n{SchoolLevelStyle.StyleVersion}\n{ScriptVersion(scripts)}\n{DataVersion()}"));
             return Hex(sha.ComputeHash(data.ToArray()));
+        }
+
+        /// <summary>= shash.py data_version: sha256 of the furniture manifest (LF), or of nothing when absent.</summary>
+        public static string DataVersion()
+        {
+            using var sha = SHA256.Create();
+            string path = SchoolLevelStyle.FurnitureManifest;
+            return Hex(sha.ComputeHash(File.Exists(path) ? Lf(path) : Array.Empty<byte>()));
         }
 
         public static string ScriptVersion(string[] scripts)

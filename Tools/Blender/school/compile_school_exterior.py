@@ -195,12 +195,14 @@ def far_things(far, sun_to, level):
         h = 3.0 * rng.choice((6, 7, 8, 11))
         key = "far_block" if i % 2 else "far_block2"
         U.box((cx, cz, GROUND_Y + h / 2), (sx, sz, h), key)
-        # window rows on all four faces (2 cm proud)
-        for s in (-1, 1):
+        # punched windows (1.3 x 1.4 m every 3.2 m, 2 cm proud), not continuous bands: bands read as blinds
+        for s_ in (-1, 1):
             for fl in range(int(h / 3.0)):
                 y = GROUND_Y + 1.0 + fl * 3.0
-                U.quad((cx - sx / 2 + 0.8, cz + s * (sz / 2 + 0.02), y), (sx - 1.6, 0, 0), (0, 0, 1.2), "far_window", (0, s, 0))
-                U.quad((cx + s * (sx / 2 + 0.02), cz - sz / 2 + 0.8, y), (0, sz - 1.6, 0), (0, 0, 1.2), "far_window", (s, 0, 0))
+                for k in range(int((sx - 1.6) / 3.2)):
+                    U.quad((cx - sx / 2 + 1.2 + k * 3.2, cz + s_ * (sz / 2 + 0.02), y), (1.3, 0, 0), (0, 0, 1.4), "far_window", (0, s_, 0))
+                for k in range(int((sz - 1.6) / 3.2)):
+                    U.quad((cx + s_ * (sx / 2 + 0.02), cz - sz / 2 + 1.2 + k * 3.2, y), (0, 1.3, 0), (0, 0, 1.4), "far_window", (s_, 0, 0))
 
 
 def sky_dome(sky, sun_to):
@@ -215,7 +217,7 @@ def sky_dome(sky, sun_to):
                    for (a, b) in ((a0, b0), (a0, b1), (a1, b1), (a1, b0))]
             t = max(0.0, min(1.0, ((a0 + a1) / 2) / math.radians(60))) ** 0.7
             c = tuple(hor[k] + (top[k] - hor[k]) * t for k in range(3))
-            sky.poly(pts, ("rgb", c, P.FLAT), normal=-(pts[0] + pts[2]) / 2, mode=P.UNLIT)
+            sky.poly(pts, ("rgb", c, P.FLAT), normal=-(pts[0] + pts[2]) / 2, mode=P.SKY)
 
 
 def check_outside_rooms(bufs, rooms):

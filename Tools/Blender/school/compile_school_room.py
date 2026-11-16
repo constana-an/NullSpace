@@ -37,6 +37,7 @@ sys.path.insert(0, HERE)
 import bpy  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
+import sfurniture as F  # noqa: E402
 import sgeom as G  # noqa: E402
 import shash as H  # noqa: E402
 import slayout as L  # noqa: E402
@@ -44,7 +45,6 @@ import spalette as P  # noqa: E402
 
 V = Vector
 STYLE_VERSION = H.STYLE_VERSION          # = SchoolLevelStyle.StyleVersion
-FONT = os.path.join(ROOT, "Assets/ThirdParty/NotoSansSC/NullSpaceSansSC-Regular.ttf")
 
 DADO = 1.2           # dado height (contract: 1.2 m, a darker line on top)
 DADO_LINE = 0.04
@@ -65,6 +65,17 @@ def script_version():
 
 def room_hash(level_json, room_id):
     return H.input_hash(level_json, room_id)
+
+
+FURNITURE_MANIFEST = os.path.join(ROOT, H.FURNITURE_MANIFEST)
+
+
+def load_furniture_manifest():
+    """{roomId: {kind, boardWall, backWall, slogan, items: [{id, look, faces, ...}]}} or {} when absent."""
+    if not os.path.exists(FURNITURE_MANIFEST):
+        return {}
+    with open(FURNITURE_MANIFEST, encoding="utf-8") as f:
+        return json.load(f).get("rooms", {})
 
 
 def sun_travel(level):
@@ -216,108 +227,155 @@ def free_walls(R):
     return sorted([k for k in L.ORDER if not R.wall_holes[k]], key=lambda k: -R.walls[k].length)
 
 
-def text_mesh(buf, w, text, u_centre, v_base, cap, key, depth=0.004, mode=P.BAKED):
-    """Flat letters from the repository's CJK font subset on a wall (u centred, v = baseline). Returns missing chars."""
-    font = bpy.data.fonts.load(FONT, check_existing=True)
-
-    def signature(ch):
-        cu = bpy.data.curves.new("probe", "FONT")
-        cu.body = ch
-        cu.font = font
-        ob = bpy.data.objects.new("probe", cu)
-        bpy.context.scene.collection.objects.link(ob)
-        me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-        sig = (len(me.vertices), tuple(round(sum(v.co[i] for v in me.vertices), 3) for i in range(2)))
-        bpy.data.objects.remove(ob)
-        return sig
-    tofu = signature("\ue000")      # a private-use code point: the font's missing-glyph box
-    missing = sorted(ch for ch in set(text) if not ch.isspace() and (signature(ch) == tofu or signature(ch)[0] == 0))
-    if missing:
-        return missing   # never draw boxes: the caller reports the missing characters
-    cu = bpy.data.curves.new("text", "FONT")
-    cu.body = text
-    cu.font = font
-    cu.size = 1.0
-    cu.align_x = "CENTER"
-    cu.fill_mode = "FRONT"
-    cu.resolution_u = 4
-    ob = bpy.data.objects.new("text", cu)
-    bpy.context.scene.collection.objects.link(ob)
-    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    me.calc_loop_triangles()
-    ys = [v.co.y for v in me.vertices] or [0, 1]
-    scale = cap / max(1e-3, max(ys) - min(ys))
-    y0 = min(ys)
-    n = V(w.OUT) * -1
-    for tri in me.loop_triangles:
-        pts = [w.P(u_centre + me.vertices[i].co.x * scale, v_base + (me.vertices[i].co.y - y0) * scale, -depth)
-               for i in tri.vertices]
-        buf.poly(pts, key, n, mode, (V(w.U), V((0, 0, 1))))
-    bpy.data.objects.remove(ob)
-    return missing
+WALL_KEY = {"North": "N", "East": "E", "South": "S", "West": "W"}
 
 
-def classroom_props(R, B, report):
-    """Blackboard + chalk tray + motto + clock on a wall without openings; a notice board on the opposite wall."""
-    walls = free_walls(R)
-    if not walls:
-        report["blackboard"] = None
-        return
-    key = "W" if "W" in walls else walls[0]
+def wall_spans(R, key, v0, v1, margin=0.35):
+    """Free stretches (u0, u1) of a wall between heights v0 and v1 (openings plus a margin cut out)."""
     w = R.walls[key]
-    rot = G.wall_rot(w)
-    c = w.length / 2
-    p = B["props"]
-    bw, b0, b1 = min(4.2, w.length - 2.0), 0.95, 2.15
-    G.box(p, w.P(c, (b0 + b1) / 2, -0.012), (bw, 0.024, b1 - b0), "board", rot=rot, skip=("+y",))
+    span = [(0.3, w.length - 0.3)]
+    for h in R.wall_holes[key]:
+        if h["v0"] < v1 and h["v1"] > v0:
+            span = _cut(span, h["u0"] - margin, h["u1"] + margin)
+    return span
+
+
+def board_box(p, w, rot, c, bw, b0, b1, surface="board"):
+    """A wall-hung board (<= 3 cm proud): surface, aluminium frame, chalk tray."""
+    G.box(p, w.P(c, (b0 + b1) / 2, -0.012), (bw, 0.024, b1 - b0), surface, rot=rot, skip=("+y",))
     for (a0, a1, c0, c1) in ((-bw / 2 - 0.04, bw / 2 + 0.04, b1, b1 + 0.04), (-bw / 2 - 0.04, bw / 2 + 0.04, b0 - 0.04, b0),
                              (-bw / 2 - 0.04, -bw / 2, b0, b1), (bw / 2, bw / 2 + 0.04, b0, b1)):
         G.box(p, w.P(c + (a0 + a1) / 2, (c0 + c1) / 2, -0.014), (a1 - a0, 0.028, c1 - c0), "board_frame", rot=rot, skip=("+y",))
-    G.box(p, w.P(c, b0 - 0.07, -0.014), (bw, 0.028, 0.025), "board_frame", rot=rot, skip=("+y",))   # chalk tray (<= 3 cm)
-    # chalk scribbles: a few short strokes (no words: the board is decoration, not a puzzle hint)
-    import random
-    rng = random.Random(sum(map(ord, R.id)))
-    for _ in range(9):
-        u = c + rng.uniform(-bw / 2 + 0.4, bw / 2 - 0.9)
-        v = rng.uniform(b0 + 0.25, b1 - 0.2)
-        G.box(p, w.P(u + 0.25, v, -0.025), (rng.uniform(0.25, 0.6), 0.002, 0.012), "chalk", rot=rot, skip=("+y",))
-    motto = "勤奋 求实 团结 创新"
-    missing = text_mesh(p, w, motto, c, b1 + 0.38, 0.2, "motto")
-    report["motto"] = motto
-    report["missingGlyphs"] = sorted(set(report.get("missingGlyphs", [])) | set(missing))
+    G.box(p, w.P(c, b0 - 0.07, -0.014), (bw, 0.028, 0.025), "board_frame", rot=rot, skip=("+y",))   # chalk tray
+
+
+# chalk on the front board: housekeeping, never puzzle content (the board is decoration, not a hint)
+FRONT_CHALK = [("11月15日  星期日", 0.11, (-0.47, 0.80)), ("值日生：第三组", 0.1, (-0.47, 0.60)),
+               ("今日作业", 0.11, (0.08, 0.80)), ("1. 数学练习册 第23页", 0.09, (0.08, 0.60)),
+               ("2. 背诵课文第三段", 0.09, (0.08, 0.43))]
+
+
+def front_board(R, B, report, key):
+    """Front blackboard with chalk writing, the motto 止於至善 above it (calligraphy outlines) and a clock."""
+    w = R.walls[key]
+    rot = G.wall_rot(w)
+    p = B["props"]
+    spans = [s for s in wall_spans(R, key, 0.9, min(R.H, 3.4)) if s[1] - s[0] >= 2.6]
+    if not spans:
+        report["blackboard"] = None
+        return
+    a, b = max(spans, key=lambda s: s[1] - s[0])
+    c = (a + b) / 2
+    bw, b0, b1 = min(4.2, b - a - 0.4), 0.95, 2.15
+    board_box(p, w, rot, c, bw, b0, b1)
+    for (text, cap, (fu, fv)) in FRONT_CHALK:
+        width = sum(1.0 if ord(ch) > 0x2E80 else 0.55 for ch in text) * cap
+        u = c + fu * bw + width / 2      # left-aligned at fu
+        F.text_on_wall(B["decal"], w, text, u, b0 + (b1 - b0) * fv, cap, "chalk", depth=0.0255)
+    # motto: dark brown-red calligraphy (never the signal red)
+    mh = 0.3 if R.H >= 3.9 else 0.26
+    mw, paths = F.motto_on_wall(B["decal"], w, c, b1 + 0.22, mh, "motto")
+    report["motto"] = dict(text="止於至善", source="SEU_Motto/motto_horizontal.svg", paths=paths, width=round(mw, 2))
     # clock above the motto
-    G.disc(p, w.P(c, b1 + 1.05, -0.022), V(w.OUT) * -1, 0.17, "clock_face")
-    for k in range(16):
-        a = 2 * math.pi * k / 16
-        G.box(p, w.P(c + 0.185 * math.cos(a), b1 + 1.05 + 0.185 * math.sin(a), -0.012), (0.075, 0.024, 0.03), "clock_rim",
-              rot=rot @ Matrix.Rotation(a + math.pi / 2, 3, "Y"), skip=("+y",))
-    G.box(p, w.P(c, b1 + 1.05 + 0.05, -0.024), (0.012, 0.004, 0.11), "clock_rim", rot=rot, skip=("+y",))
-    G.box(p, w.P(c + 0.035, b1 + 1.05, -0.025), (0.08, 0.004, 0.012), "clock_rim", rot=rot, skip=("+y",))
+    cz = b1 + 0.22 + mh + 0.36
+    if cz + 0.2 < R.H - 0.1:
+        G.disc(p, w.P(c, cz, -0.022), V(w.OUT) * -1, 0.17, "clock_face")
+        for k in range(16):
+            ang = 2 * math.pi * k / 16
+            G.box(p, w.P(c + 0.185 * math.cos(ang), cz + 0.185 * math.sin(ang), -0.012), (0.075, 0.024, 0.03), "clock_rim",
+                  rot=rot @ Matrix.Rotation(ang + math.pi / 2, 3, "Y"), skip=("+y",))
+        G.box(p, w.P(c, cz + 0.05, -0.024), (0.012, 0.004, 0.11), "clock_rim", rot=rot, skip=("+y",))
+        G.box(p, w.P(c + 0.035, cz, -0.025), (0.08, 0.004, 0.012), "clock_rim", rot=rot, skip=("+y",))
     report["blackboard"] = key
-    # back wall: a cork notice board with pinned sheets (the class's "blackboard newspaper" wall)
-    back = {"N": "S", "S": "N", "E": "W", "W": "E"}[key]
-    if back in walls or back not in [h for h in L.ORDER]:
-        pass
-    wb = R.walls[back]
-    span = [(0.6, wb.length - 0.6)]
-    for h in R.wall_holes[back]:
-        if h["v0"] < 2.3:
-            span = [(a, b) for (a, b) in _cut(span, h["u0"] - 0.4, h["u1"] + 0.4)]
-    span = [s for s in span if s[1] - s[0] >= 1.6]
-    if span:
-        a, b = max(span, key=lambda s: s[1] - s[0])
-        cw = min(3.0, b - a)
-        cu = (a + b) / 2
-        rb = G.wall_rot(wb)
-        G.box(p, wb.P(cu, 1.75, -0.01), (cw, 0.02, 1.0), "notice", rot=rb, skip=("+y",))
-        for (a0, a1, c0, c1) in ((-cw / 2 - 0.03, cw / 2 + 0.03, 2.25, 2.28), (-cw / 2 - 0.03, cw / 2 + 0.03, 1.22, 1.25),
-                                 (-cw / 2 - 0.03, -cw / 2, 1.25, 2.25), (cw / 2, cw / 2 + 0.03, 1.25, 2.25)):
-            G.box(p, wb.P(cu + (a0 + a1) / 2, (c0 + c1) / 2, -0.012), (a1 - a0, 0.024, c1 - c0), "notice_frame", rot=rb, skip=("+y",))
-        for k in range(int(cw / 0.42)):
-            u = cu - cw / 2 + 0.25 + k * 0.42
-            v = 1.75 + rng.uniform(-0.2, 0.2)
-            G.box(p, wb.P(u, v, -0.022), (0.3, 0.003, 0.42), "paper", rot=rb, skip=("+y",))
-        report["noticeBoard"] = back
+
+
+def back_board(R, B, report, key, slogan):
+    """黑板报 on the back wall: a blackboard with a coloured chalk title, chalk-ruled panels and lines of small text,
+    and the class slogan above it in gold letters on a wine-red board (not the signal red)."""
+    w = R.walls[key]
+    rot = G.wall_rot(w)
+    p = B["props"]
+    spans = [s for s in wall_spans(R, key, 0.9, 3.0) if s[1] - s[0] >= 2.2]
+    if not spans:
+        return False
+    a, b = max(spans, key=lambda s: s[1] - s[0])
+    c = (a + b) / 2
+    bw, b0, b1 = min(3.6, b - a - 0.4), 0.95, 2.25
+    board_box(p, w, rot, c, bw, b0, b1)
+    F.text_on_wall(B["decal"], w, "学习园地", c - bw / 2 + 0.55, b1 - 0.27, 0.17, "chalk_yellow", depth=0.0255, bold=True)
+    import random
+    rng = random.Random(sum(map(ord, R.id)) + 7)
+    cols = ("chalk_pink", "chalk_blue", "chalk_yellow", "chalk")
+    panels = [(-bw / 2 + 0.08, -bw / 2 + 1.1, b0 + 0.08, b1 - 0.36), (-bw / 2 + 1.2, bw / 2 - 1.2, b0 + 0.08, b1 - 0.1),
+              (bw / 2 - 1.1, bw / 2 - 0.08, b0 + 0.08, b1 - 0.1)]
+    for i, (u0, u1, v0, v1) in enumerate(panels):
+        if u1 - u0 < 0.3:
+            continue
+        k = cols[i % len(cols)]
+        for (x0, x1, y0, y1) in ((u0, u1, v1 - 0.012, v1), (u0, u1, v0, v0 + 0.012), (u0, u0 + 0.012, v0, v1), (u1 - 0.012, u1, v0, v1)):
+            G.box(B["decal"], w.P(c + (x0 + x1) / 2, (y0 + y1) / 2, -0.0255), (x1 - x0, 0.002, y1 - y0), k, rot=rot, skip=("+y",))
+        for line in range(int((v1 - v0 - 0.2) / 0.09)):
+            y = v1 - 0.12 - line * 0.09
+            ln = (u1 - u0 - 0.16) * rng.uniform(0.55, 0.95)
+            G.box(B["decal"], w.P(c + u0 + 0.08 + ln / 2, y, -0.0255), (ln, 0.002, 0.018), "chalk", rot=rot, skip=("+y",))
+    if slogan:
+        strip(R, B, w, rot, c, slogan, 2.45)
+    report["backBoard"] = key
+    return True
+
+
+def strip(R, B, w, rot, c, slogan, v0):
+    """Gold letters on a wine-red board (slogan strip), sized to the text."""
+    p = B["props"]
+    cap = 0.2
+    width = sum(1.0 if ord(ch) > 0x2E80 else 0.55 for ch in slogan) * cap * 1.02 + 0.35
+    hgt = cap + 0.16
+    if v0 + hgt > R.H - 0.25:
+        v0 = R.H - 0.25 - hgt
+    G.box(p, w.P(c, v0 + hgt / 2, -0.008), (width, 0.016, hgt), "slogan_board", rot=rot, skip=("+y",))
+    F.text_on_wall(B["decal"], w, slogan, c, v0 + 0.08, cap, "slogan_gold", depth=0.018, bold=True)
+
+
+def plaque(R, B, report, slogan):
+    """Rooms without boards (prep, store, specimen): the slogan as a white plate with dark red letters at 1.7 m."""
+    best = None
+    for key in L.ORDER:
+        for (a, b) in wall_spans(R, key, 1.3, 2.2):
+            if best is None or b - a > best[2] - best[1]:
+                best = (key, a, b)
+    if best is None:
+        return
+    key, a, b = best
+    w = R.walls[key]
+    rot = G.wall_rot(w)
+    p = B["props"]
+    cap = 0.13
+    width = sum(1.0 if ord(ch) > 0x2E80 else 0.55 for ch in slogan) * cap + 0.3
+    if width > b - a:
+        return
+    c = (a + b) / 2
+    G.box(p, w.P(c, 1.75, -0.006), (width, 0.012, cap + 0.14), "plaque", rot=rot, skip=("+y",))
+    F.text_on_wall(B["decal"], w, slogan, c, 1.75 - cap / 2, cap, "plaque_text", depth=0.014, bold=True)
+    report["plaque"] = key
+
+
+def room_lettering(R, B, report, info):
+    """Boards, motto and slogans from the furniture manifest (Documentation/GDD/c4/Furniture_v0.1.json); rooms the
+    manifest does not list keep the P1 rule (a blackboard on the longest wall without openings)."""
+    if info is None:
+        if not R.gallery and min(R.rx, R.ry) >= 6.0:
+            walls = free_walls(R)
+            if walls:
+                front_board(R, B, report, "W" if "W" in walls else walls[0])
+        return
+    report["kind"] = info.get("kind")
+    slogan = info.get("slogan")
+    if info.get("boardWall"):
+        front_board(R, B, report, WALL_KEY[info["boardWall"]])
+    if info.get("backWall") and back_board(R, B, report, WALL_KEY[info["backWall"]], slogan):
+        return
+    if slogan:
+        plaque(R, B, report, slogan)
 
 
 def _cut(spans, a, b):
@@ -457,7 +515,7 @@ def check_clearance(R, B, eps=1e-3):
     hanging things (more than 3 cm from every wall) at least 2.6 m up; nothing inside a door's walk-through volume."""
     hx, hy, H = R.hx, R.hy, R.H
     bad = []
-    for key in ("props",):
+    for key in ("props", "decal"):
         for v in B[key].verts:
             wall_d = min(v.x + hx, hx - v.x, v.y + hy, hy - v.y)
             floor_d = v.z
@@ -538,12 +596,13 @@ def albedo_material():
     return m
 
 
-SUN_STRENGTH = 6.5      # W/m2 (Blender sun) at normal incidence
-SKY_TOP = (0.30, 0.45, 0.80)
-SKY_HORIZON = (0.72, 0.78, 0.86)
-SKY_STRENGTH = 0.7
+SUN_STRENGTH = 9.0      # W/m2 (Blender sun) at normal incidence: the sun patch is the brightest thing in a room
+SUN_COLOUR = (1.0, 0.88, 0.72)
+SKY_TOP = (0.18, 0.36, 0.90)
+SKY_HORIZON = (0.62, 0.70, 0.82)
+SKY_STRENGTH = 0.45
 GROUND = (0.22, 0.21, 0.19)
-LAMP_POWER = 22.0       # W per batten (area light)
+LAMP_POWER = 0.0        # daytime: battens off (the tube face is a dim emissive in Unity)
 
 
 def setup_world(sc):
@@ -605,12 +664,12 @@ def bake(targets, occluders, level, R, lamp_lights, res, samples):
         o.data.materials.append(mat)
     sun = bpy.data.lights.new("Sun", "SUN")
     sun.energy = SUN_STRENGTH
-    sun.color = (1.0, 0.93, 0.82)
+    sun.color = SUN_COLOUR
     sun.angle = math.radians(0.6)
     so = bpy.data.objects.new("Sun", sun)
     so.rotation_euler = sun_travel(level).to_track_quat("-Z", "Y").to_euler()
     sc.collection.objects.link(so)
-    for i, (pos, size) in enumerate(lamp_lights):
+    for i, (pos, size) in enumerate(lamp_lights if LAMP_POWER > 0 else []):
         ld = bpy.data.lights.new(f"Batten{i}", "AREA")
         ld.shape = "RECTANGLE"
         ld.size, ld.size_y = size
@@ -676,6 +735,23 @@ def bake(targets, occluders, level, R, lamp_lights, res, samples):
     covered = light[..., 0] >= 0
     valid = covered & (back < 0.08)
     out = np.where(valid[..., None], light, 0.0).astype(np.float32)
+    # edge-preserving smoothing of the Monte Carlo noise (2 passes, 3 x 3, valid texels only): neighbours count less
+    # the more their brightness differs, so sun-patch edges stay sharp while the low indirect light loses its mottling
+    lum = out.mean(axis=2)
+    for _ in range(2):
+        acc = np.zeros_like(out)
+        wsum = np.zeros_like(lum)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                nb = np.roll(np.roll(out, dy, 0), dx, 1)
+                nv = np.roll(np.roll(valid, dy, 0), dx, 1)
+                nl = nb.mean(axis=2)
+                wgt = nv * np.exp(-((nl - lum) / (0.15 * lum + 0.03)) ** 2)
+                acc += nb * wgt[..., None]
+                wsum += wgt
+        sm = acc / np.maximum(wsum, 1e-6)[..., None]
+        out = np.where(valid[..., None], sm, 0.0).astype(np.float32)
+        lum = out.mean(axis=2)
     w = valid.astype(np.float32)
     invalid_in = int((covered & ~valid).sum())
     # dilate valid texels outwards (8-neighbour mean), 10 rings: refills invalid edge texels and makes the margin
@@ -711,6 +787,8 @@ def save_exr(img, path):
 
 
 def unwrap(objs, density):
+    """Smart-project the light-map UVs, then pack into the smallest power-of-two atlas whose packed density reaches 80 %
+    of the target (many small furniture islands pack loosely, so the size is found by packing, not from the area)."""
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)
@@ -725,20 +803,71 @@ def unwrap(objs, density):
     res = 256
     while res < 4096 and res * res * 0.6 < area * density ** 2:
         res *= 2
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin=6.0 / res)
-    bpy.ops.object.mode_set(mode="OBJECT")
-    uv_area = 0.0
-    for o in objs:
-        uv = o.data.uv_layers["Light"].data
-        for p in o.data.polygons:
-            pts = [uv[li].uv for li in p.loop_indices]
-            for j in range(1, len(pts) - 1):
-                uv_area += abs((pts[j] - pts[0]).cross(pts[j + 1] - pts[0])) / 2
-    got = res * math.sqrt(uv_area / area) if area > 0 else 0
-    return res, got, area
+    while True:
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.select_all(action="SELECT")
+        bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin=6.0 / res)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        uv_area = 0.0
+        for o in objs:
+            uv = o.data.uv_layers["Light"].data
+            for p in o.data.polygons:
+                pts = [uv[li].uv for li in p.loop_indices]
+                for j in range(1, len(pts) - 1):
+                    uv_area += abs((pts[j] - pts[0]).cross(pts[j + 1] - pts[0])) / 2
+        got = res * math.sqrt(uv_area / area) if area > 0 else 0
+        if got >= 0.8 * density or res >= 4096:
+            return res, got, area
+        res *= 2
+
+
+def transfer_light_uv(decal, surfaces):
+    """Lettering and chalk strokes are far smaller than a light-map texel: as their own atlas islands they baked black.
+    They are not baked; each corner takes the light-map UV of the nearest point on the surface behind it (the board,
+    plate or wall it is painted on), interpolated barycentrically."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils.geometry import barycentric_transform
+    trees = []
+    for o in surfaces:
+        me = o.data
+        me.calc_loop_triangles()
+        tri_of = {}
+        for t in me.loop_triangles:
+            tri_of.setdefault(t.polygon_index, []).append(t)
+        trees.append((BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get()), me, tri_of))
+    uv = decal.data.uv_layers["Light"].data
+    for poly in decal.data.polygons:
+        for li in poly.loop_indices:
+            p = decal.data.vertices[decal.data.loops[li].vertex_index].co
+            best = None
+            for (tree, me, tri_of) in trees:
+                hit = tree.find_nearest(p)
+                if hit[0] is not None and (best is None or hit[3] < best[0]):
+                    best = (hit[3], hit[0], hit[2], me, tri_of)
+            if best is None:
+                continue
+            _, loc, face, me, tri_of = best
+            luv = me.uv_layers["Light"].data
+            # the polygon's BVH index is a polygon index (FromObject builds on evaluated polygons; meshes here are
+            # unmodified, so indices match)
+            tris = tri_of.get(face, [])
+            chosen = None
+            for t in tris:
+                a, b, c = (me.vertices[i].co for i in t.vertices)
+                w_ = barycentric_transform(loc, a, b, c, V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)))
+                if min(w_) > -1e-3:
+                    chosen = (t, w_)
+                    break
+            if chosen is None and tris:
+                t = tris[0]
+                a, b, c = (me.vertices[i].co for i in t.vertices)
+                chosen = (t, barycentric_transform(loc, a, b, c, V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))))
+            if chosen is None:
+                continue
+            t, w_ = chosen
+            u = sum((luv[t.loops[k]].uv * w_[k] for k in range(3)), V((0.0, 0.0)))
+            uv[li].uv = u
 
 
 def main():
@@ -755,17 +884,20 @@ def main():
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     report = {}
-    B = {k: G.Buf(k, R.pos) for k in ("shell", "props", "furniture", "glow")}
+    B = {k: G.Buf(k, R.pos) for k in ("shell", "props", "furniture", "glow", "decal")}
     others, occ = neighbour_shells(level, R)
     build_shell(R, B, others)
-    if not R.gallery and min(R.rx, R.ry) >= 6.0:
-        classroom_props(R, B, report)
+    furniture_info = load_furniture_manifest().get(R.id)
+    room_lettering(R, B, report, furniture_info)
     display_boards(R, B, report)
+    report["furniture"] = report.get("furniture", []) + F.place_furniture(R, B["furniture"], furniture_info, report)
     lamp_lights = lamps(R, B, level, report)
     check_clearance(R, B)
     objs = {k: b.build() for k, b in B.items() if not b.empty()}
-    baked = [objs[k] for k in ("shell", "props", "furniture") if k in objs]
+    baked = [objs[k] for k in ("shell", "props", "furniture") if k in objs]   # "decal" and "glow" are not baked
     res, got, area = unwrap(baked, density)
+    if "decal" in objs:
+        transfer_light_uv(objs["decal"], baked)
     print(f"ATLAS {res} density {got:.1f} texels/m area {area:.0f} m2")
     occ_obj = occ.build() if not occ.empty() else None
     tb = time.time()
@@ -814,7 +946,9 @@ def main():
                     styleVersion=STYLE_VERSION, scriptVersion=script_version(), lightmap=res,
                     texelsPerMetre=round(got, 1), triangles=tris, floor=R.floor_no, dadoSet=P.DADO_SET,
                     windows=windows, furniture=report.get("furniture", []), lamps=report.get("lamps", 0),
-                    blackboard=report.get("blackboard"), missingGlyphs=report.get("missingGlyphs", []),
+                    blackboard=report.get("blackboard"), kind=report.get("kind"), backBoard=report.get("backBoard"),
+                    plaque=report.get("plaque"), motto=report.get("motto"),
+                    furnitureFacingFallback=report.get("furnitureFacingFallback", []),
                     openings=[o[0] for o in R.openings], size=dict(x=R.rx, y=R.H, z=R.ry),
                     samples=samples, bakeSeconds=round(bake_s, 1), totalSeconds=round(time.time() - t0, 1))
     with open(os.path.join(out, "manifest.json"), "w") as f:

@@ -95,7 +95,7 @@ class Buf:
             c = P.tint(key)
             a = P.albedo_linear(key)
             t = P.tex(key)
-            s = 1.0 / P.metres(t)
+            s = 1.0 / P.metres_for(key)
             A, B = self.uvax[fi]
             for li in p.loop_indices:
                 w = V(self.verts[me.loops[li].vertex_index]) + self.offset

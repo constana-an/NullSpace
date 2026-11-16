@@ -13,7 +13,8 @@ run() { lockf -k "$LOCK" perl -e 'alarm 3600; exec @ARGV' "$BLENDER" -b --factor
 if [ $# -gt 0 ]; then ROOMS="$*"; else
   ROOMS=$(python3 -c "import json,sys; print(' '.join(r['roomId'] for r in json.load(open(sys.argv[1]))['rooms'] if not r.get('rotation',{}).get('allowedAxes')))" "$JSON")
 fi
-ARGS=(--density "${SCHOOL_DENSITY:-16}" --samples "${SCHOOL_SAMPLES:-2048}")
+python3 Tools/Blender/school/font_instances.py || { echo "lettering sources missing (LocalFonts/)"; exit 1; }
+ARGS=(--density "${SCHOOL_DENSITY:-16}" --samples "${SCHOOL_SAMPLES:-4096}")
 for R in $ROOMS; do
   run Tools/Blender/school/compile_school_room.py -- "$JSON" "$R" "${ARGS[@]}" 2>&1 | grep -E "^(COMPILED|ATLAS|BAKE|Error|Traceback)|rror:" || { echo "compile failed: $R"; exit 1; }
 done
