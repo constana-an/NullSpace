@@ -41,7 +41,7 @@ def main():
         t = r['wallThickness']
         ax.add_patch(Rectangle((x - sx / 2 - t, z - sz / 2 - t), sx + 2 * t, sz + 2 * t, fc='#D8D8DC', ec='none'))
         ax.add_patch(Rectangle((x - sx / 2, z - sz / 2), sx, sz, fc='#EEF6EE', ec=EDGE, lw=0.6))
-        name = {'501': '501 五(1)班\n起点 cp_a', '502': '502 五(2)班\n天窗 + 光', '503': '503 五(3)班\n门锁着',
+        name = {'501': '501 高三(1)班\n起点 cp_a', '502': '502 高三(2)班\n天窗 + 光', '503': '503 高三(3)班\n门锁着',
                 '504': '504 杂物间', 'G5': 'G5 五楼外廊', 'T5': 'T5'}[short]
         ax.text(x + (1.2 if short == '503' else 0), z + (2.6 if short in ('501', '502', '503', '504') else 0.9), name,
                 ha='center', va='center', fontsize=9)

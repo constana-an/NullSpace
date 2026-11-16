@@ -30,7 +30,7 @@ plt.rcParams['font.family'] = font_manager.FontProperties(fname=FONT).get_name()
 plt.rcParams['axes.unicode_minus'] = False
 RED, WIN, OPEN, EDGE, SUN, EYE = '#D0352C', '#3C8DD8', '#8A8A8A', '#2B2B33', '#E8A800', '#2E8B57'
 E_ROOMS = ['301', '302', '303', '304', 'G3', 'T3', 'BR3', 'N3G', 'N301', 'N302']
-NAMES = {'301': '三(1)班', '302': '三(2)班', '303': '三(3)班', '304': '304 锁着的教室', 'G3': 'G3 三楼外廊',
+NAMES = {'301': '高二(1)班', '302': '高二(2)班', '303': '高二(3)班', '304': '304 锁着的教室', 'G3': 'G3 三楼外廊',
          'T3': 'T3 卫生间\n(维修)', 'BR3': 'BR3\n连廊', 'N3G': 'N3G 北楼外廊', 'N301': 'N301 生物实验室',
          'N302': 'N302 标本室'}
 TARGET = 'Socket_304_r'

@@ -118,19 +118,19 @@ ZONES = [  # JSON order = progress-lamp order (light order first; D never receiv
 # Display names (Chinese / English) for the master doc, the diagrams and later nameKeys (not written to the JSON yet:
 # nameKeys must exist in Resources/UiStrings.json with CJK font coverage, which is the UI line's job).
 DISPLAY = {
-    '501': ('五(1)班', 'Class 5-1'), '502': ('五(2)班', 'Class 5-2'), '503': ('五(3)班', 'Class 5-3'),
+    '501': ('高三(1)班', 'Class 12-1'), '502': ('高三(2)班', 'Class 12-2'), '503': ('高三(3)班', 'Class 12-3'),
     '504': ('杂物间', 'Storeroom'), 'G5': ('五楼外廊', '5F Gallery'), 'T5': ('五楼卫生间', '5F Washroom'),
     '401': ('准备室', 'Prep Room'), '402': ('化学实验室', 'Chemistry Lab'), '403': ('物理实验室', 'Physics Lab'),
     '404': ('仪器室', 'Instrument Room'), 'G4': ('四楼外廊', '4F Gallery'), 'T4': ('四楼卫生间', '4F Washroom'),
-    '301': ('三(1)班', 'Class 3-1'), '302': ('三(2)班', 'Class 3-2'), '303': ('三(3)班', 'Class 3-3'),
+    '301': ('高二(1)班', 'Class 11-1'), '302': ('高二(2)班', 'Class 11-2'), '303': ('高二(3)班', 'Class 11-3'),
     '304': ('锁着的教室', 'Locked Classroom'), 'G3': ('三楼外廊', '3F Gallery'), 'T3': ('三楼卫生间', '3F Washroom'),
     'BR3': ('连廊', 'Skybridge'), 'N3G': ('北楼外廊', 'North Gallery'), 'N301': ('生物实验室', 'Biology Lab'),
     'N302': ('标本室', 'Specimen Room'),
     'LT': ('阶梯教室', 'Lecture Theatre'), 'LT1': ('器材室', 'Equipment Room'), 'LT2': ('放映室', 'Projection Room'),
-    '201': ('二(1)班', 'Class 2-1'), '202': ('二(2)班', 'Class 2-2'), '203': ('二(3)班', 'Class 2-3'),
+    '201': ('高一(1)班', 'Class 10-1'), '202': ('高一(2)班', 'Class 10-2'), '203': ('高一(3)班', 'Class 10-3'),
     'G2': ('二楼外廊', '2F Gallery'),
-    'LOBBY': ('大厅', 'Main Hall'), '101': ('传达室', 'Porter\'s Room'), '102': ('一(1)班', 'Class 1-1'),
-    '103': ('一(2)班', 'Class 1-2'), 'G1': ('一楼外廊', '1F Gallery'), 'GATE': ('门廊', 'Porch'),
+    'LOBBY': ('大厅', 'Main Hall'), '101': ('传达室', 'Porter\'s Room'), '102': ('高一(4)班', 'Class 10-4'),
+    '103': ('高一(5)班', 'Class 10-5'), 'G1': ('一楼外廊', '1F Gallery'), 'GATE': ('门廊', 'Porch'),
     'SHAFT': ('竖井', 'Shaft'), 'Q1': ('一楼前室', '1F Landing'), 'Q2': ('二楼前室', '2F Landing'),
     'Q3': ('三楼前室', '3F Landing'), 'Q4': ('四楼前室', '4F Landing'), 'Q5': ('五楼前室', '5F Landing'),
 }

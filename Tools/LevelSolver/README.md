@@ -420,6 +420,9 @@ Zone exit conditions — final (stage 3, 2026-11-15; design doc `Documentation/G
 `@` points are the entry points `trace_c4_school.py` prints under "zone entry points"; re-read them after any trunk change.
 Zones B and E need the box sidecar: `python3 Tools/LevelSolver/c4_school/sidecar.py` writes
 `levels/Level_C4_School.solver.json` (generated; do not commit it), or pass `sidecar=c4_school.sidecar.merged()` in Python.
+**Delete that file before running the test suite**: while it exists, `tests/test_c4_school.py` (`ZoneSolverTests`, which
+build the level with zone B's content swapped out) fails with `Unknown sidecar boxes: ['Box_B401', 'Box_B404']`, because
+`solve.Level` loads the file by default.
 Add `--physical-doors` to any line to refuse departures through doors that `portal_clearance.py` finds blocked by a
 neighbour room in that state (Issue #43; today it makes zone E unsolvable and B's no-light run dead, see v0.3 §6).
 
