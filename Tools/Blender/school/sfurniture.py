@@ -404,8 +404,8 @@ def _nonzero_tris(text, f):
             n = len(bp)
             for i in range(n):
                 p0, p1, p2, p3 = bp[i].co, bp[i].handle_right, bp[(i + 1) % n].handle_left, bp[(i + 1) % n].co
-                for k in range(4):
-                    t = k / 4
+                for k in range(3):
+                    t = k / 3
                     q = (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3
                     pts.append((q.x, q.y))
         area = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts))) / 2

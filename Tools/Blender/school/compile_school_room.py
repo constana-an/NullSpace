@@ -705,13 +705,13 @@ def albedo_material():
 # Afternoon sun, exposed for the room (director, P1c review: "too dark"): the sun patch stays the brightest thing,
 # but the sky and the lit battens fill the room so white walls and the terrazzo read light (patch : shaded wall
 # about 10 : 1 in the bake; SHD_School_Compiled then exposes the shaded wall to a light grey).
-SUN_STRENGTH = 11.0     # W/m2 (Blender sun) at normal incidence
-SUN_COLOUR = (1.0, 0.90, 0.76)
+SUN_STRENGTH = 14.0     # W/m2 (Blender sun) at normal incidence
+SUN_COLOUR = (1.0, 0.80, 0.56)   # warm afternoon: the patch must stay warm after the tone curve
 SKY_TOP = (0.30, 0.48, 0.90)
 SKY_HORIZON = (0.80, 0.85, 0.92)
-SKY_STRENGTH = 2.6
+SKY_STRENGTH = 2.2
 GROUND = (0.45, 0.43, 0.40)
-LAMP_POWER = 8.0       # W per batten: the lights are on, as in a real classroom in the afternoon
+LAMP_POWER = 6.0       # W per batten: the lights are on, as in a real classroom in the afternoon
 
 
 def setup_world(sc):

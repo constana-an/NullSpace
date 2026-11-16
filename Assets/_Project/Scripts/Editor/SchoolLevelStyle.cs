@@ -49,7 +49,7 @@ namespace NullSpace.EditorTools
         public const string MarkerPrefix = "Opening_";
         public const string MaterialPrefix = "MAT_Art_School_";   // generated (MAT_Art_* is git-ignored)
         /// <summary>Exposure before the filmic curve (SHD_School_Compiled), set on every generated material.</summary>
-        public const float Exposure = 1.9f;
+        public const float Exposure = 1.8f;
         public const float ExteriorExposure = 0.6f;
         /// <summary>Daytime: the battens are off in the bake; their tube faces glow only a little.</summary>
         public const float TubeGlow = 1.6f;

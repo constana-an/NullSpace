@@ -45,7 +45,7 @@ KEYS = {
     "brass": (FLAT, "#8A7650"),
     "plaster": (TEX["Plaster"], "#FFFFFF"),
     "reveal": (TEX["Plaster"], "#F2EFE8"),
-    "ceiling": (TEX["Ceiling"], "#FFFFFF"),
+    "ceiling": (TEX["Ceiling"], "#E6E5E0"),      # distemper a shade below the walls, so the ceiling reads as a plane
     "skirting": (FLAT, "#3E4A46"),
     "steel": (FLAT, "#6F9F94"),          # painted steel window frames (concept #7FA9A0, a touch deeper)
     "sill": (TEX["Terrazzo"], "#D8D3C6", 0.45),
