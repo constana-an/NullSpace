@@ -437,6 +437,8 @@ $S --zone D --zone-goal Room_Q1 --zone-reset                                    
 $S --zone D --zone-goal Room_Q2 --zone-reset                                                                      # 3 moves
 ```
 
+Furniture (2026-11-15): `c4_school/furniture.py` adds 182 school furniture Blocks (kind = id prefix, e.g. `SchoolDesk_302_W07`; doc `Documentation/GDD/c4/Furniture_v0.1.md`) after the zone modules; items that meet a keep-out (door volumes, hatches / apertures + 0.5 m, checkpoints, windows, per-room plan boxes) are dropped. The solver sees them as solids for light and gaze but does not model standing on them: `tests/test_c4_furniture.py` checks floor walking, beam clearance (>= 0.3 m in every traced state) and the reach rules. All proofs above are unchanged by it. `gen_c4_school.py` also writes the art manifest `Documentation/GDD/c4/Furniture_v0.1.json` (`--check` compares it); `python3 Tools/LevelSolver/c4_school/furniture.py` prints per-room counts.
+
 `--zone-reset` in zone mode offers only the scoped zone's reset. (Before 2026-11-15 it also offered the reset of whatever
 zone the player stood in after leaving through a `--zone-exit` without meeting the goal; for zone C that was L's reset
 from G1, which landed in the lobby outside the model and showed as 88 artefact dead states.) Zone D runs through

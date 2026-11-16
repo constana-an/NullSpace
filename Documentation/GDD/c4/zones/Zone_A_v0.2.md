@@ -321,3 +321,6 @@ RESULT OK (pending: zones B, E, C still stubbed)
 | 7 | **跨区依赖**：A 区"提前跳下不致命"依赖 B 区保证无光时 403 出得去（§7） | B 区重做时把它写成 B 的验收项（`solve.py --zone B --zone-goal Room_G4 --zone-reset --physical-doors` 可解），总图 §4 记一笔 |
 | 8 | `check_level_json.PORTAL_CLEARANCE_PENDING` 里 A 区两项要删（v0.3 后不再违规；不删也只是多两条无用条目，但 `tests/test_portal_clearance.py` 的三项会失败） | 见报告里的 diff：删两行 pending；`test_named_blockers` 删 502_fL / 503_fL 两项；`test_school_passes_with_pending_warnings` 5 → 3；`test_proposed_fixes_clear_the_rule` 不用改（已经是 v0.3 位置，改写是幂等的） |
 | 6 | 503 北窗改低、G5 南墙加窗：动的是本区房间的 `windows`（非接口键） | 无需改动；只是提醒：其他教室的"朝外廊高窗"后面是外廊的实心南墙，看不进去，若别的区要靠它们注视，也要在外廊南墙开对应的窗 |
+
+## 附：家具（2026-11-15）
+502：讲台 + 讲桌 + 6 张课桌，只在西半部；东边 2.1 m 全空，x ≥ 0.5 且 z ≤ 1.0 也空着，所有桌面离高折痕板 fH 的门洞 > 3.5 m（不能从桌子上跳进 fH）。503：只在东边 1.2 m 放讲台、讲桌、一叠桌子（1.5 m）；光束、剪口、G5 视线、展板都不碰。504：叠桌 5 叠。501：存档点盒内全空。`zone_a_proof.py` 的瞄准结论和全部搜索结果不变，只是视点数变少。详见 `../Furniture_v0.1.md` §5。
