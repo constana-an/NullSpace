@@ -92,6 +92,9 @@ namespace NullSpace.EditorTools
                               || id.StartsWith("crates", StringComparison.OrdinalIgnoreCase) || id.StartsWith("Desk", StringComparison.Ordinal) ? plywood
                             : id.StartsWith("Hoarding", StringComparison.Ordinal) ? hoarding : steel;
                     }
+                    // skylight / aperture frame bars (gameplay parts, kept): their faces lay exactly in the shell's
+                    // reveal planes and flickered; 3 mm proud on every side puts the bar in front
+                    if (n.StartsWith("ApertureFrame_", StringComparison.Ordinal)) r.transform.localScale += Vector3.one * 0.006f;
                     if (m == null) continue;
                     r.sharedMaterial = m;
                     r.shadowCastingMode = ShadowCastingMode.Off;
@@ -103,6 +106,7 @@ namespace NullSpace.EditorTools
                     if (door.IsFold || door.IsCut) continue;
                     Transform s = sockets.Find(door.socketId);
                     if (s == null) continue;
+                    SeatFrame(geometry, s, room, door);
                     bool open = !initial.IsSealed(door.socketId) && initial.IsTraversable(door.socketId);
                     Leaves(geometry, s, room, door, door.IsReconfigurable ? redLeaf : wood, metal, open);
                     doors++;
@@ -123,6 +127,46 @@ namespace NullSpace.EditorTools
         }
 
         // ------------------------------------------------------------------------------------------ doors
+
+        /// <summary>
+        /// Door-frame bars against the compiled shell without coplanar faces (they shimmered when the view turned):
+        /// the shell lines a door hole with reveal faces exactly on the opening's edge, where the base frame bars'
+        /// inner faces are, and two rooms back to back each bring a frame 5 cm proud of the wall, so the two frames
+        /// overlapped over 10 cm. Each bar's inner face moves 4 mm into the opening (in front of the reveal); a wall
+        /// door's frame stops 1 mm short of the wall's outer face (never inside the neighbour's); a hatch ring sits
+        /// 2 mm inside its slab (the shell's floor / ceiling covers it). Renderers only: colliders are not touched.
+        /// </summary>
+        static void SeatFrame(Transform geometry, Transform s, RoomLayout room, DoorLayout door)
+        {
+            const float Lip = 0.004f;
+            Vector3 n = geometry.InverseTransformDirection(s.forward), up = geometry.InverseTransformDirection(s.up);
+            Vector3 centre = geometry.InverseTransformPoint(s.position) + up * (door.height * 0.5f);
+            Vector3 across = Vector3.Cross(n, up);
+            string prefix = $"DoorFrame_{door.socketId}_";
+            foreach (Transform bar in geometry)
+            {
+                if (!bar.name.StartsWith(prefix, StringComparison.Ordinal) || bar.GetComponent<Renderer>() == null) continue;
+                Vector3 c = bar.localPosition, size = bar.localScale;
+                foreach ((Vector3 axis, float half) in new[] { (up, door.height * 0.5f), (across, door.width * 0.5f) })
+                {
+                    float d = Vector3.Dot(c - centre, axis);
+                    if (Mathf.Abs(d) < half - 0.01f) continue;         // the bar spans the opening on this axis
+                    size += Abs(axis) * Lip;
+                    c -= axis * (Mathf.Sign(d) * Lip * 0.5f);
+                }
+                if (door.IsHatch) size -= Abs(n) * 0.004f;
+                else
+                {
+                    const float Trim = 0.051f;                          // 5 cm proud outside -> 1 mm inside the wall
+                    size -= Abs(n) * Trim;
+                    c -= n * (Trim * 0.5f);
+                }
+                bar.localPosition = c;
+                bar.localScale = size;
+            }
+        }
+
+        static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
 
         static void Leaves(Transform geometry, Transform s, RoomLayout room, DoorLayout door, Material leaf, Material metal, bool open)
         {
@@ -217,9 +261,11 @@ namespace NullSpace.EditorTools
                         int s = m_V.Count;
                         m_V.AddRange(new[] { P(0, 0), P(1, 0), P(1, 1), P(0, 1) });
                         for (int k = 0; k < 4; k++) m_N.Add(n);
-                        bool ccw = Vector3.Dot(Vector3.Cross(m_V[s + 1] - m_V[s], m_V[s + 2] - m_V[s]), n) > 0f;
-                        // Unity front faces wind clockwise seen from the front
-                        m_T[sub].AddRange(ccw ? new[] { s, s + 2, s + 1, s, s + 3, s + 2 } : new[] { s, s + 1, s + 2, s, s + 2, s + 3 });
+                        // A Unity triangle (a, b, c) faces the side Cross(b - a, c - a) points to. This test was the wrong
+                        // way round: every leaf was inside out (its inner faces showed, and the inside of the bottom
+                        // face lay in the threshold plane and fought the floor whenever the view turned).
+                        bool front = Vector3.Dot(Vector3.Cross(m_V[s + 1] - m_V[s], m_V[s + 2] - m_V[s]), n) > 0f;
+                        m_T[sub].AddRange(front ? new[] { s, s + 1, s + 2, s, s + 2, s + 3 } : new[] { s, s + 2, s + 1, s, s + 3, s + 2 });
                     }
             }
 
