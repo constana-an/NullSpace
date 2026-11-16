@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C4_School",
  "roomId": "Room_G5",
- "hash": "cdaefde21b6e10da3e9e8eb8255ac0a2cf17c0b7d70f4754200dda303abafa67",
+ "hash": "c5025aecc564d1adb0b942a75164120a39ae6a872306d1cf626e93f2a010972a",
  "styleVersion": "school-compiled-1",
- "scriptVersion": "d8ad78285bfba835fdc5ea6cfdd8285cc6d1b04d17bd82de50098f50a06c4bdf",
+ "scriptVersion": "25463c5c5a63ea5896360c61fbbf936b565a2bd1883ce4bd08190f662e4afc94",
  "lightmap": 1024,
  "texelsPerMetre": 30.0,
  "triangles": 2488,
@@ -34,7 +34,11 @@
  "furniture": [],
  "lamps": 8,
  "blackboard": null,
- "missingGlyphs": [],
+ "kind": null,
+ "backBoard": null,
+ "plaque": null,
+ "motto": null,
+ "furnitureFacingFallback": [],
  "openings": [
   "Socket_G5_s1",
   "Socket_G5_s2",
@@ -48,7 +52,7 @@
   "y": 4.0,
   "z": 3.0
  },
- "samples": 2048,
- "bakeSeconds": 94.1,
- "totalSeconds": 94.2
+ "samples": 4096,
+ "bakeSeconds": 191.9,
+ "totalSeconds": 192.1
 }

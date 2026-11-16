@@ -1,0 +1,53 @@
+{
+ "levelId": "Level_C4_School",
+ "roomId": "Room_N301",
+ "hash": "ff46bac0dae7de7fe6ee31aa2c625071dea91ea235dd242667abadc14ae94aad",
+ "styleVersion": "school-compiled-1",
+ "scriptVersion": "25463c5c5a63ea5896360c61fbbf936b565a2bd1883ce4bd08190f662e4afc94",
+ "lightmap": 512,
+ "texelsPerMetre": 13.7,
+ "triangles": 21603,
+ "floor": 3,
+ "dadoSet": "A",
+ "windows": [
+  {
+   "name": "Window_North_0",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_South_2",
+   "look": "glazed"
+  }
+ ],
+ "furniture": [
+  "SchoolPodium_N301_E01",
+  "SchoolLectern_N301_E01",
+  "LabBench_N301_W01",
+  "LabBench_N301_W02",
+  "LabBench_N301_W03",
+  "LabBench_N301_W04"
+ ],
+ "lamps": 6,
+ "blackboard": "W",
+ "kind": "lab",
+ "backBoard": "E",
+ "plaque": null,
+ "motto": {
+  "text": "止於至善",
+  "source": "SEU_Motto/motto_horizontal.svg",
+  "paths": 17,
+  "width": 1.11
+ },
+ "furnitureFacingFallback": [],
+ "openings": [
+  "Socket_N301_s"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 3.5,
+  "z": 8.0
+ },
+ "samples": 4096,
+ "bakeSeconds": 36.6,
+ "totalSeconds": 43.7
+}

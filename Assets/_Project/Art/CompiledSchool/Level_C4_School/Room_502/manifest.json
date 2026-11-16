@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C4_School",
  "roomId": "Room_502",
- "hash": "982e20fbec8e76134cb4ab54d9ae43de15a097dd35662ce6e261b1afc2213d78",
+ "hash": "8f3d606cb5e59aebf369e4af831d6c8980b6b7a32458bca2882a28c8410d42e6",
  "styleVersion": "school-compiled-1",
- "scriptVersion": "d8ad78285bfba835fdc5ea6cfdd8285cc6d1b04d17bd82de50098f50a06c4bdf",
+ "scriptVersion": "25463c5c5a63ea5896360c61fbbf936b565a2bd1883ce4bd08190f662e4afc94",
  "lightmap": 512,
- "texelsPerMetre": 20.5,
- "triangles": 2062,
+ "texelsPerMetre": 14.4,
+ "triangles": 21569,
  "floor": 5,
  "dadoSet": "A",
  "windows": [
@@ -19,16 +19,28 @@
    "look": "glazed"
   }
  ],
- "furniture": [],
+ "furniture": [
+  "SchoolPodium_502_E01",
+  "SchoolLectern_502_E01",
+  "SchoolDesk_502_W01",
+  "SchoolDesk_502_W02",
+  "SchoolDesk_502_W03",
+  "SchoolDesk_502_W04",
+  "SchoolDesk_502_W05",
+  "SchoolDesk_502_W06"
+ ],
  "lamps": 5,
  "blackboard": "W",
- "missingGlyphs": [
-  "创",
-  "勤",
-  "团",
-  "奋",
-  "求"
- ],
+ "kind": "classroom",
+ "backBoard": null,
+ "plaque": "W",
+ "motto": {
+  "text": "止於至善",
+  "source": "SEU_Motto/motto_horizontal.svg",
+  "paths": 17,
+  "width": 1.28
+ },
+ "furnitureFacingFallback": [],
  "openings": [
   "Socket_502_n",
   "Socket_502_fH",
@@ -40,7 +52,7 @@
   "y": 4.0,
   "z": 8.0
  },
- "samples": 2048,
- "bakeSeconds": 26.8,
- "totalSeconds": 27.4
+ "samples": 4096,
+ "bakeSeconds": 30.8,
+ "totalSeconds": 37.8
 }

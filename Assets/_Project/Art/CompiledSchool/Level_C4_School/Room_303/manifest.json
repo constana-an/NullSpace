@@ -1,0 +1,67 @@
+{
+ "levelId": "Level_C4_School",
+ "roomId": "Room_303",
+ "hash": "4cddd3725b4edaccda6093e7318f08b476d6c3bbc8e530e265fdbe5df4e8c3ac",
+ "styleVersion": "school-compiled-1",
+ "scriptVersion": "25463c5c5a63ea5896360c61fbbf936b565a2bd1883ce4bd08190f662e4afc94",
+ "lightmap": 1024,
+ "texelsPerMetre": 28.3,
+ "triangles": 27057,
+ "floor": 3,
+ "dadoSet": "A",
+ "windows": [
+  {
+   "name": "Window_North_2",
+   "look": "frosted"
+  },
+  {
+   "name": "Window_South_-2",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_South_2",
+   "look": "glazed"
+  }
+ ],
+ "furniture": [
+  "SchoolPodium_303_E01",
+  "SchoolLectern_303_E01",
+  "SchoolDesk_303_W01",
+  "SchoolDesk_303_W02",
+  "SchoolDesk_303_W03",
+  "SchoolDesk_303_W04",
+  "SchoolDesk_303_W05",
+  "SchoolDesk_303_W06",
+  "SchoolDesk_303_W07",
+  "SchoolDesk_303_W08",
+  "SchoolDesk_303_W09",
+  "SchoolDesk_303_W10",
+  "SchoolDesk_303_W11",
+  "SchoolDesk_303_W12",
+  "SchoolDesk_303_W13",
+  "SchoolDesk_303_W14"
+ ],
+ "lamps": 6,
+ "blackboard": "W",
+ "kind": "classroom",
+ "backBoard": "E",
+ "plaque": null,
+ "motto": {
+  "text": "止於至善",
+  "source": "SEU_Motto/motto_horizontal.svg",
+  "paths": 17,
+  "width": 1.11
+ },
+ "furnitureFacingFallback": [],
+ "openings": [
+  "Socket_303_n"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 3.5,
+  "z": 8.0
+ },
+ "samples": 4096,
+ "bakeSeconds": 124.3,
+ "totalSeconds": 133.8
+}
