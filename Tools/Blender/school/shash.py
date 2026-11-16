@@ -12,7 +12,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 STYLE_VERSION = "school-compiled-1"     # = SchoolLevelStyle.StyleVersion
 ROOM_SCRIPTS = ["school/compile_school_room.py", "school/sfurniture.py", "school/sgeom.py", "school/shash.py",
-                "school/slayout.py", "school/spalette.py"]
+                "school/slayout.py", "school/smodels.py", "school/spalette.py"]
 # data the compiled rooms read besides the level JSON (facings, board walls, slogans); hashed like a script.
 # The lettering SOURCES (LocalFonts/) are not hashed: the texts are (in the scripts and this manifest), so machines
 # without LocalFonts can still validate committed assets.

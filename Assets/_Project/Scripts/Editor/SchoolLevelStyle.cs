@@ -35,7 +35,7 @@ namespace NullSpace.EditorTools
         /// <summary>= Tools/Blender/school/shash.py ROOM_SCRIPTS (their text is part of the room hash).</summary>
         public static readonly string[] RoomScripts =
         {
-            "school/compile_school_room.py", "school/sfurniture.py", "school/sgeom.py", "school/shash.py", "school/slayout.py", "school/spalette.py",
+            "school/compile_school_room.py", "school/sfurniture.py", "school/sgeom.py", "school/shash.py", "school/slayout.py", "school/smodels.py", "school/spalette.py",
         };
         /// <summary>= shash.py FURNITURE_MANIFEST: facings, board walls and slogans the compiled rooms read (hashed).</summary>
         public const string FurnitureManifest = "Documentation/GDD/c4/Furniture_v0.1.json";
@@ -49,8 +49,8 @@ namespace NullSpace.EditorTools
         public const string MarkerPrefix = "Opening_";
         public const string MaterialPrefix = "MAT_Art_School_";   // generated (MAT_Art_* is git-ignored)
         /// <summary>Exposure before the filmic curve (SHD_School_Compiled), set on every generated material.</summary>
-        public const float Exposure = 1.6f;
-        public const float ExteriorExposure = 0.85f;
+        public const float Exposure = 1.9f;
+        public const float ExteriorExposure = 0.6f;
         /// <summary>Daytime: the battens are off in the bake; their tube faces glow only a little.</summary>
         public const float TubeGlow = 1.6f;
         /// <summary>Toward the sun (world), set from the level at the start of <see cref="Decorate"/> (shader haze / sky glow).</summary>
@@ -395,14 +395,15 @@ namespace NullSpace.EditorTools
         }
     }
 
-    /// <summary>Import settings for compiled school rooms (no materials / colliders, file normals, linear HDR BC6H light
+    /// <summary>Import settings for compiled school rooms (no materials / colliders, file normals, every UV channel:
+    /// UV1 / UV3 carry the per-vertex light of the fine parts, linear HDR BC6H light
     /// maps) and the school textures (sRGB, repeat, trilinear + anisotropic).</summary>
     public sealed class SchoolCompiledImport : AssetPostprocessor
     {
         bool Compiled => assetPath.StartsWith(SchoolLevelStyle.CompiledFolder + "/", StringComparison.Ordinal);
         bool Texture => assetPath.StartsWith(SchoolLevelStyle.TexturesFolder + "/", StringComparison.Ordinal);
 
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         void OnPreprocessModel()
         {
@@ -414,7 +415,7 @@ namespace NullSpace.EditorTools
             mi.importLights = false;
             mi.addCollider = false;
             mi.isReadable = false;
-            mi.weldVertices = false;
+            mi.weldVertices = true;      // lossless (identical attributes only): the fine models share corners
             mi.importNormals = ModelImporterNormals.Import;
             mi.importTangents = ModelImporterTangents.None;
             mi.generateSecondaryUV = false;

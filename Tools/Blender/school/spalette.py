@@ -10,13 +10,14 @@ TEXTURES = [   # (name, metres per repeat, mean sRGB grey of the texture for the
     ("DadoPaint", 1.5, 0.92),
     ("FacadeTile", 1.2, 0.88),
     ("Ceiling", 2.0, 0.93),
-    ("DeskWood", 1.0, 0.70),
+    ("DeskWood", 1.0, 0.76),
     ("Blackboard", 4.0, 0.25),
 ]
 TEX = {name: i for i, (name, _, _) in enumerate(TEXTURES)}
 FLAT = 7   # no texture: tint only
 
-BAKED, EMISSIVE, UNLIT, SKY = 0, 1, 2, 3   # surface modes (UV2.y): baked light / glows / far things (hazed) / sky dome
+# surface modes (UV2.y): light-map / glows / far things (hazed) / sky dome / light baked per vertex (fine parts)
+BAKED, EMISSIVE, UNLIT, SKY, VERTEX = 0, 1, 2, 3, 4
 
 
 def srgb(h):
@@ -61,19 +62,34 @@ KEYS = {
     "notice": (FLAT, "#C7B48E"),         # cork notice board
     "notice_frame": (FLAT, "#6B5442"),
     "paper": (FLAT, "#F5F2E8"),
-    "desk_wood": (TEX["DeskWood"], "#F2DCC0"),
-    "desk_steel": (FLAT, "#3D5B55"),
-    "podium_top": (TEX["DeskWood"], "#C99A6E"),
-    "podium_side": (FLAT, "#5A6660"),
-    "nosing": (FLAT, "#9AA2A0"),
-    "lectern": (TEX["DeskWood"], "#B98552"),
-    "lectern_top": (TEX["DeskWood"], "#D7AE80"),
+    "desk_wood": (TEX["DeskWood"], "#FFFFFF"),     # light honey wood (the texture carries the colour)
+    "desk_box": (TEX["DeskWood"], "#EBD9C0"),
+    "desk_steel": (FLAT, "#4E7268"),               # painted steel tube, the concept's green
+    "rubber": (FLAT, "#2B2B2A"),
+    "podium_top": (TEX["DeskWood"], "#D9B48C"),
+    "podium_nosing": (TEX["DeskWood"], "#C9A078"),
+    "podium_side": (FLAT, "#6E5A48"),
+    "nosing": (FLAT, "#A9AEAC"),
+    "lectern": (TEX["DeskWood"], "#DDB48A"),
+    "lectern_top": (TEX["DeskWood"], "#EFD2AC"),
+    "lectern_trim": (TEX["DeskWood"], "#CFA378"),
+    "chalk_box": (FLAT, "#C9B48A"),
+    "felt": (FLAT, "#3A3F4A"),
+    "lab_door": (FLAT, "#EDEDE6"),
+    "cabinet_back": (FLAT, "#E4E2D6"),
+    "bottle_green": (FLAT, "#5C8A6A"),
+    "bottle_cap": (FLAT, "#33302C"),
+    "sash": (FLAT, "#7FA9A0"),
+    "handle": (FLAT, "#2F3533"),
+    "clock_tick": (FLAT, "#1F2224"),
+    "alu": (FLAT, "#B9BEBD"),
+    "eraser_wood": (TEX["DeskWood"], "#D9B48C"),
     "lectern_line": (FLAT, "#5B4636"),
     "lectern_dark": (FLAT, "#3A2E26"),
     "lab_cab": (FLAT, "#E2E2DA"),
     "lab_plinth": (FLAT, "#3A3F3E"),
     "lab_top": (FLAT, "#24282B"),
-    "lab_sink": (FLAT, "#566068"),
+    "lab_sink": (FLAT, "#C4CACA"),
     "cabinet": (FLAT, "#C8CCC4"),
     "cabinet_door": (FLAT, "#BCC1B8"),
     "cab_glass": (FLAT, "#8DA3A5"),
@@ -103,6 +119,10 @@ KEYS = {
     "glass_dark": (FLAT, "#4E6E80"),
     "trunk": (FLAT, "#6A5A48"),
     "leaf": (FLAT, "#5E7F3E"),
+    "leaf2": (FLAT, "#6F9048"),
+    "leaf3": (FLAT, "#4E7038"),
+    "far_band": (FLAT, "#B9B2A4"),
+    "door_wood": (FLAT, "#7A5236"),
     "wall_grey": (FLAT, "#B8B4AA"),
     "far_block": (FLAT, "#D9D2C4"),
     "far_block2": (FLAT, "#C9BFAE"),

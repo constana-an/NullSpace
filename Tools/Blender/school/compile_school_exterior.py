@@ -29,6 +29,7 @@ from mathutils import Vector  # noqa: E402
 
 import compile_school_room as C  # noqa: E402
 import sgeom as G  # noqa: E402
+import smodels as M  # noqa: E402
 import shash as H  # noqa: E402
 import slayout as L  # noqa: E402
 import spalette as P  # noqa: E402
@@ -82,6 +83,39 @@ class Unlit:
 
     def quad(self, o, a, b, key, normal):
         self.buf.quad(o, a, b, fake_lit(key, normal, self.sun_to), normal, mode=P.UNLIT)
+
+
+def relight(tmp, far, sun_to):
+    """Moves the faces of a scratch Buf into the far buffer, each tinted by its own sun term (unlit)."""
+    for fi, face in enumerate(tmp.faces):
+        pts = [tmp.verts[i] for i in face]
+        n = V((0, 0, 0))
+        for k in range(1, len(pts) - 1):
+            n += (pts[k] - pts[0]).cross(pts[k + 1] - pts[0])
+        if n.length < 1e-12:
+            continue
+        far.poly(pts, fake_lit(tmp.keys[fi], n, sun_to), n, P.UNLIT)
+
+
+def tree(far, sun_to, x, z, rng):
+    """A street tree: tapered trunk, a fork of branches, a crown of lumpy balls (leaf tints vary per ball)."""
+    tmp = G.Buf("tree")
+    xf = M.Xf((x, z, GROUND_Y))
+    h = rng.uniform(2.6, 3.6)
+    M.cyl(tmp, xf, (0, 0, 0), (0, 0, h), 0.17, "trunk", r1=0.11, seg=7, ring=2.0, caps=(False, False))
+    r = rng.uniform(1.5, 2.1)
+    top = V((0, 0, h))
+    balls = [(V((0, 0, r * 0.75)), 1.0)]
+    n = rng.randint(4, 5)
+    for k in range(n):
+        a = 2 * math.pi * (k + rng.uniform(-0.2, 0.2)) / n
+        balls.append((V((math.cos(a) * r * 0.62, math.sin(a) * r * 0.62, r * rng.uniform(0.25, 0.6))), rng.uniform(0.62, 0.8)))
+    for i, (c, k) in enumerate(balls):
+        if i > 0:
+            M.cyl(tmp, xf, top - V((0, 0, 0.3)), top + c * 0.8, 0.06, "trunk", r1=0.03, seg=5, ring=2.0, caps=(False, False))
+        key = ("leaf", "leaf2", "leaf3")[rng.randrange(3)]
+        M.blob(tmp, xf, top + c, r * k, lambda n_, key=key: key, seed=rng.uniform(0, 9), squash=0.82, detail=1)
+    relight(tmp, far, sun_to)
 
 
 def ground(near, far, rooms, sun_to):
@@ -147,9 +181,14 @@ def north_wing(near, rooms):
                lambda u, v: "plaster" if v > 1.45 else ("rgb", P.dado(f + 1), P.TEX["DadoPaint"]), (0, -1, 0),
                vcuts=[1.45])
         for u in (2.0, 6.0, 10.5, 14.5, 19.0, 23.0):
-            near.quad((x0 + u, zg1 + 0.12, y0 + 1.3), (2.4, 0, 0), (0, 0, 1.5), "glass_dark", (0, -1, 0))
+            near.quad((x0 + u, zg1 + 0.12, y0 + 1.3), (2.4, 0, 0), (0, 0, 1.5), "glass_blue", (0, -1, 0))
+            for k in range(4):      # steel frame and mullions in front of the glass
+                near.quad((x0 + u + 0.8 * k - 0.025 + (0.025 if k == 0 else 0) - (0.025 if k == 3 else 0), zg1 + 0.1, y0 + 1.3),
+                          (0.05, 0, 0), (0, 0, 1.5), "steel", (0, -1, 0))
+            for zz in (1.3, 2.3, 2.75):
+                near.quad((x0 + u, zg1 + 0.1, y0 + zz), (2.4, 0, 0), (0, 0, 0.05), "steel", (0, -1, 0))
         for u in (4.6, 13.1, 21.6):
-            near.quad((x0 + u, zg1 + 0.1, y0 + 0.25), (1.1, 0, 0), (0, 0, 2.2), "notice_frame", (0, -1, 0))
+            near.quad((x0 + u, zg1 + 0.1, y0 + 0.25), (1.1, 0, 0), (0, 0, 2.2), "door_wood", (0, -1, 0))
         # gallery floor slab + ceiling (underside of the next slab)
         G.box(near, ((x0 + x1) / 2, (zg0 + zg1) / 2, y0 + 0.125), (x1 - x0, zg1 - zg0, 0.25), "terrazzo", skip=("-z",))
         G.box(near, ((x0 + x1) / 2, (zg0 + zg1) / 2, y1 - 0.15), (x1 - x0, zg1 - zg0, 0.3), "ceiling", skip=("+z",))
@@ -180,14 +219,12 @@ def far_things(far, sun_to, level):
     # trees: round crowns on trunks, along the playground and the street
     spots = [(x, -36.5) for x in range(-40, 72, 7)] + [(x, -9.5) for x in (-12, -4, 36, 44, 52)] + \
             [(-41.5, z) for z in range(-30, 66, 8)] + [(71.5, z) for z in range(-30, 66, 8)] + [(x, 67) for x in range(-40, 72, 8)]
+    rooms = boxes_of(level)
     for (x, z) in spots:
-        h = rng.uniform(3.5, 5.0)
-        U.box((x, z, GROUND_Y + h / 2), (0.3, 0.3, h), "trunk")
-        r = rng.uniform(1.4, 2.0)
-        bm = G.Buf("tmp")
-        G.disc(bm, (0, 0, 0), (0, 0, 1), 1, "leaf")
-        for k in range(3):
-            U.box((x, z, GROUND_Y + h + r * (0.4 + 0.5 * k) - 0.3), (2 * r * (1 - 0.22 * k), 2 * r * (1 - 0.22 * k), r * 0.75), "leaf")
+        # a crown reaches about 3 m: no tree within that of any room (the check below would raise)
+        if any(lo.x - 3.2 < x < hi.x + 3.2 and lo.y - 3.2 < z < hi.y + 3.2 for (_, lo, hi) in rooms):
+            continue
+        tree(far, sun_to, x, z, rng)
     # housing blocks outside the wall: 6-7 storeys, window rows
     blocks = [(-80, -60, 30, 22), (-20, -75, 40, 20), (45, -78, 36, 24), (105, -20, 24, 40), (110, 40, 26, 36),
               (-90, 20, 22, 44), (0, 105, 50, 22), (70, 110, 40, 22), (-70, 95, 30, 22)]
@@ -195,6 +232,15 @@ def far_things(far, sun_to, level):
         h = 3.0 * rng.choice((6, 7, 8, 11))
         key = "far_block" if i % 2 else "far_block2"
         U.box((cx, cz, GROUND_Y + h / 2), (sx, sz, h), key)
+        # roof: a parapet band, a stair bulkhead and a water tank; storey lines on the walls
+        U.box((cx, cz, GROUND_Y + h + 0.35), (sx + 0.3, sz + 0.3, 0.7), "far_band")
+        U.box((cx - sx * 0.25, cz, GROUND_Y + h + 1.9), (4.0, 5.0, 2.4), key)
+        U.box((cx + sx * 0.2, cz + sz * 0.15, GROUND_Y + h + 1.5), (2.4, 2.4, 1.6), "far_band")
+        for fl in range(1, int(h / 3.0)):
+            y = GROUND_Y + fl * 3.0
+            for s_ in (-1, 1):
+                U.quad((cx - sx / 2, cz + s_ * (sz / 2 + 0.03), y - 0.12), (sx, 0, 0), (0, 0, 0.24), "far_band", (0, s_, 0))
+                U.quad((cx + s_ * (sx / 2 + 0.03), cz - sz / 2, y - 0.12), (0, sz, 0), (0, 0, 0.24), "far_band", (s_, 0, 0))
         # punched windows (1.3 x 1.4 m every 3.2 m, 2 cm proud), not continuous bands: bands read as blinds
         for s_ in (-1, 1):
             for fl in range(int(h / 3.0)):
@@ -207,7 +253,7 @@ def far_things(far, sun_to, level):
 
 def sky_dome(sky, sun_to):
     """A low-poly dome (unlit), colour by elevation: hazy horizon to blue zenith."""
-    rings, segs = 10, 36
+    rings, segs = 32, 48
     top, hor = P.srgb("#6E9FD8"), P.srgb("#D9E4EE")
     for i in range(rings):
         a0, a1 = math.radians(-6 + 96 * i / rings), math.radians(-6 + 96 * (i + 1) / rings)

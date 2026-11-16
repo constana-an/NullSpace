@@ -181,7 +181,7 @@ def gen_ceiling(size):
 
 
 def gen_wood(size):
-    """TEX_School_DeskWood.png: 1m orange-tan plywood desk top with straight grain along x."""
+    """TEX_School_DeskWood.png: 1m light honey beech / plywood desk top with straight grain along x."""
     fine_grain = pnoise(size, 0.8, 601, scale_x=0.015, scale_y=3.0)
 
     y = np.arange(size, dtype=np.float32)[:, None]
@@ -199,8 +199,8 @@ def gen_wood(size):
     wood_pattern = 0.55 * fine_grain + 0.35 * bands + 0.25 * color_var
     wood_pattern = wood_pattern / np.std(wood_pattern)
 
-    base = np.array([205.0, 150.0, 85.0])
-    val = base + wood_pattern[:, :, None] * np.array([16.0, 14.0, 10.0])
+    base = np.array([226.0, 192.0, 140.0])
+    val = base + wood_pattern[:, :, None] * np.array([11.0, 11.0, 9.0])
     return Image.fromarray(np.clip(val, 0, 255).astype(np.uint8))
 
 

@@ -119,9 +119,9 @@ class TestGenTextures(unittest.TestCase):
         diff_ceiling = np.abs(np.mean(arr_ceiling, axis=(0, 1)) - np.array([240.0, 240.0, 236.0]))
         self.assertTrue(np.all(diff_ceiling <= 14.0), f"Ceiling mean colour diff {diff_ceiling} > 14")
 
-        # DeskWood: within 14 of (205, 150, 85)
+        # DeskWood: within 14 of (226, 192, 140), light honey wood
         arr_wood = np.asarray(Image.open(os.path.join(self.out1, "TEX_School_DeskWood.png")), dtype=np.float64)
-        diff_wood = np.abs(np.mean(arr_wood, axis=(0, 1)) - np.array([205.0, 150.0, 85.0]))
+        diff_wood = np.abs(np.mean(arr_wood, axis=(0, 1)) - np.array([226.0, 192.0, 140.0]))
         self.assertTrue(np.all(diff_wood <= 14.0), f"DeskWood mean colour diff {diff_wood} > 14")
 
         # Blackboard: within 14 of (40, 62, 50)

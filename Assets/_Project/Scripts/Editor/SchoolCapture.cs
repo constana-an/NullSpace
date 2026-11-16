@@ -23,24 +23,29 @@ namespace NullSpace.EditorTools
     public static class SchoolCapture
     {
         public const string DefaultLevel = "Level_C4_School";
-        public const string DefaultOut = "Screenshots/c4_school/p1c";
+        public const string DefaultOut = "Screenshots/c4_school/p1d";
 
-        /// <summary>Pilot shots (Room_502, 503, G5, 304, 303, 501), world space.</summary>
+        /// <summary>Pilot shots (P1d: Room_303, 502, 503, 304, G5, 501), world space.</summary>
         public static readonly ComicCapture.ComicShot[] PilotShots =
         {
-            new ComicCapture.ComicShot { Name = "1_502_blackboard", Eye = new Vector3(11.7f, 17.65f, 2.7f), Yaw = 252f, Pitch = 3f },
-            new ComicCapture.ComicShot { Name = "2_502_south_windows_sun", Eye = new Vector3(11.2f, 17.65f, 1.4f), Yaw = 222f, Pitch = -16f },
-            new ComicCapture.ComicShot { Name = "3_503_display_board", Eye = new Vector3(20.2f, 17.65f, 1.8f), Yaw = 248f, Pitch = 2f },
-            new ComicCapture.ComicShot { Name = "4_G5_along_gallery", Eye = new Vector3(27.5f, 17.65f, 6.2f), Yaw = 268f, Pitch = 0f },
-            new ComicCapture.ComicShot { Name = "5_G5_over_courtyard", Eye = new Vector3(17.0f, 17.65f, 7.1f), Yaw = 8f, Pitch = -30f },
-            new ComicCapture.ComicShot { Name = "6_502_beam_on_fold_board", Eye = new Vector3(6.6f, 17.65f, -0.8f), Yaw = 100f, Pitch = 10f },
-            new ComicCapture.ComicShot { Name = "7_304_red_door", Eye = new Vector3(23.5f, 9.65f, 2.6f), Yaw = 150f, Pitch = 6f },
-            new ComicCapture.ComicShot { Name = "8_G5_courtyard_framed", Eye = new Vector3(17.0f, 17.65f, 4.8f), Yaw = 4f, Pitch = -6f },
-            // P1c: a fully furnished ordinary classroom (303) and the senior-year slogan (501)
-            new ComicCapture.ComicShot { Name = "9_303_back_to_board", Eye = new Vector3(20.6f, 9.65f, 1.4f), Yaw = 268f, Pitch = 3f },
-            new ComicCapture.ComicShot { Name = "10_303_podium_to_back", Eye = new Vector3(13.9f, 9.85f, 0.6f), Yaw = 90f, Pitch = 6f },
-            new ComicCapture.ComicShot { Name = "11_303_motto_close", Eye = new Vector3(15.0f, 9.65f, 0.0f), Yaw = 270f, Pitch = 24f },
-            new ComicCapture.ComicShot { Name = "12_501_slogan", Eye = new Vector3(-1.2f, 17.65f, 0.4f), Yaw = 90f, Pitch = 10f },
+            new ComicCapture.ComicShot { Name = "01_303_classroom", Eye = new Vector3(20.3f, 9.65f, 3.0f), Yaw = 245f, Pitch = -6f },
+            new ComicCapture.ComicShot { Name = "02_303_desk_close", Eye = new Vector3(16.3f, 9.3f, 0.9f), Yaw = 215f, Pitch = -24f },
+            new ComicCapture.ComicShot { Name = "03_303_window_close", Eye = new Vector3(16.0f, 9.65f, -1.8f), Yaw = 172f, Pitch = 2f },
+            new ComicCapture.ComicShot { Name = "04_303_podium_board", Eye = new Vector3(16.8f, 9.65f, 0.8f), Yaw = 278f, Pitch = 0f },
+            new ComicCapture.ComicShot { Name = "05_303_back_wall", Eye = new Vector3(14.2f, 9.85f, 0.6f), Yaw = 90f, Pitch = 6f },
+            new ComicCapture.ComicShot { Name = "06_303_clock_motto", Eye = new Vector3(15.0f, 9.65f, 0.0f), Yaw = 270f, Pitch = 24f },
+            new ComicCapture.ComicShot { Name = "07_502_blackboard", Eye = new Vector3(11.7f, 17.65f, 2.7f), Yaw = 252f, Pitch = 3f },
+            new ComicCapture.ComicShot { Name = "08_502_south_windows_sun", Eye = new Vector3(11.2f, 17.65f, 1.4f), Yaw = 222f, Pitch = -16f },
+            new ComicCapture.ComicShot { Name = "09_502_beam_fold_board", Eye = new Vector3(6.6f, 17.65f, -0.8f), Yaw = 100f, Pitch = 10f },
+            new ComicCapture.ComicShot { Name = "10_503_display", Eye = new Vector3(20.2f, 17.65f, 1.8f), Yaw = 248f, Pitch = 2f },
+            new ComicCapture.ComicShot { Name = "11_503_podium_stack", Eye = new Vector3(17.5f, 17.65f, -1.5f), Yaw = 70f, Pitch = -4f },
+            new ComicCapture.ComicShot { Name = "12_304_red_door", Eye = new Vector3(23.5f, 9.65f, 2.6f), Yaw = 150f, Pitch = 6f },
+            new ComicCapture.ComicShot { Name = "13_304_board", Eye = new Vector3(27.5f, 9.65f, 1.5f), Yaw = 265f, Pitch = 0f },
+            new ComicCapture.ComicShot { Name = "14_G5_along_gallery", Eye = new Vector3(27.5f, 17.65f, 6.2f), Yaw = 268f, Pitch = 0f },
+            new ComicCapture.ComicShot { Name = "15_G5_over_courtyard", Eye = new Vector3(17.0f, 17.65f, 7.1f), Yaw = 8f, Pitch = -30f },
+            new ComicCapture.ComicShot { Name = "16_G5_courtyard_framed", Eye = new Vector3(17.0f, 17.65f, 4.8f), Yaw = 4f, Pitch = -6f },
+            new ComicCapture.ComicShot { Name = "17_G5_trees_far", Eye = new Vector3(2.0f, 17.65f, 6.6f), Yaw = 300f, Pitch = -8f },
+            new ComicCapture.ComicShot { Name = "18_501_slogan", Eye = new Vector3(-1.2f, 17.65f, 0.4f), Yaw = 90f, Pitch = 10f },
         };
 
         public static void CaptureBatch()

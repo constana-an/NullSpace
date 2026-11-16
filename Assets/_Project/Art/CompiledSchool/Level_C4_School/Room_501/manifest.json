@@ -1,12 +1,19 @@
 {
  "levelId": "Level_C4_School",
  "roomId": "Room_501",
- "hash": "d1049429ed3bb4b240b6882fddb163135091317b242198a50436fabd3b5116c4",
+ "hash": "8e12644a9b47b5ae124a75b1ececb410f48704cf0c3ce3fb7ee6fa3caf267cf7",
  "styleVersion": "school-compiled-1",
- "scriptVersion": "25463c5c5a63ea5896360c61fbbf936b565a2bd1883ce4bd08190f662e4afc94",
- "lightmap": 1024,
- "texelsPerMetre": 30.0,
- "triangles": 24031,
+ "scriptVersion": "c607c489d7ecad828cf61566a2b458b2a6716d02cc8924f1a1cdfa6bd40dda80",
+ "lightmap": 512,
+ "texelsPerMetre": 24.2,
+ "triangles": 65778,
+ "partTriangles": {
+  "shell": 1044,
+  "props": 20176,
+  "furniture": 23740,
+  "glow": 192,
+  "decal": 20626
+ },
  "floor": 5,
  "dadoSet": "A",
  "windows": [
@@ -42,6 +49,7 @@
  "kind": "classroom",
  "backBoard": "E",
  "plaque": null,
+ "banner": null,
  "motto": {
   "text": "止於至善",
   "source": "SEU_Motto/motto_horizontal.svg",
@@ -57,7 +65,7 @@
   "y": 4.0,
   "z": 8.0
  },
- "samples": 4096,
- "bakeSeconds": 141.2,
- "totalSeconds": 149.5
+ "samples": 2048,
+ "bakeSeconds": 76.7,
+ "totalSeconds": 85.7
 }

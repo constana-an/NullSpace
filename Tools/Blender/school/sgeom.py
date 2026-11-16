@@ -7,6 +7,9 @@ Blender object with:
   UV "Tex"   (UV0) = metric texture coordinates (metres / the texture's metres per repeat)
   UV "Light" (UV1) = light-map atlas (filled by the compiler's unwrap)
   UV "Id"    (UV2) = (texture id, surface mode)
+  UV "VL"    (UV3) = (blue of the vertex light, 0): faces in mode VERTEX carry their baked light per corner, red and
+                     green in UV "Light" (they have no atlas island), blue here (filled by the compiler's vertex bake)
+Faces may be smooth-shaded (cylinders, lathes, tubes): the bake then sees a round surface.
 Coordinates: Blender x = Unity x, Blender y = Unity z (North), Blender z = Unity y (up). Room-local.
 Planar grids with rectangular holes keep every cell edge on shared grid lines (no T-junctions inside a plane).
 """
@@ -34,7 +37,7 @@ def _axes(n):
 class Buf:
     def __init__(self, name, world_offset=(0.0, 0.0, 0.0)):
         self.name = name
-        self.verts, self.faces, self.keys, self.modes, self.uvax = [], [], [], [], []
+        self.verts, self.faces, self.keys, self.modes, self.uvax, self.smooth = [], [], [], [], [], []
         self._index = {}
         # texture coordinates are taken in level space, so neighbouring rooms' terrazzo lines up
         self.offset = V(world_offset)
@@ -48,7 +51,7 @@ class Buf:
             self._index[key] = i
         return i
 
-    def poly(self, pts, key, normal=None, mode=P.BAKED, uvax=None):
+    def poly(self, pts, key, normal=None, mode=P.BAKED, uvax=None, smooth=False):
         pts = [V(p) for p in pts]
         n = V((0, 0, 0))
         for k in range(1, len(pts) - 1):
@@ -65,6 +68,7 @@ class Buf:
         self.keys.append(key)
         self.modes.append(mode)
         self.uvax.append(uvax or _axes(n))
+        self.smooth.append(smooth)
 
     def quad(self, o, a, b, key, normal=None, mode=P.BAKED, uvax=None):
         o, a, b = V(o), V(a), V(b)
@@ -90,6 +94,8 @@ class Buf:
         tex = me.uv_layers.new(name="Tex")
         light = me.uv_layers.new(name="Light")
         ids = me.uv_layers.new(name="Id")
+        me.uv_layers.new(name="VL")
+        me.polygons.foreach_set("use_smooth", self.smooth)
         for fi, p in enumerate(me.polygons):
             key = self.keys[fi]
             c = P.tint(key)

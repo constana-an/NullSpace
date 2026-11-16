@@ -4,9 +4,12 @@
 //   TEXCOORD0  metric texture coordinates (already divided by the texture's metres per repeat)
 //   TEXCOORD1  light-map atlas (Light.exr: linear half-float irradiance from Cycles: sun, sky, room lamps, bounce)
 //   TEXCOORD2  x = texture id (0..6 = _Tex0.._Tex6, 7 = none), y = surface mode
+//   TEXCOORD3  x = blue of the per-vertex light (mode 4; its red and green are in TEXCOORD1)
 // Modes: 0 baked = albedo x light map; 1 emissive = albedo x _Emissive (lamp tubes, EXIT boxes);
 //        2 unlit = albedo x _UnlitLight (far exterior: its tint already carries a simple sun term);
-//        3 sky = the dome's vertex colour + a warm glow toward the sun (no haze).
+//        3 sky = the dome's vertex colour + a warm glow toward the sun (no haze);
+//        4 vertex-lit = albedo x light baked per vertex (fine parts: furniture, window bars, lamps, frames; their faces
+//          are smaller than a light-map texel).
 // Texture detail: albedo = lerp(texture average (lowest mip), texture, _Detail[id]) so plaster / paint mottling can be
 // toned down without regenerating the textures. The dado paint (id 2) gets a small grazing-angle sheen (semi-gloss
 // oil paint) scaled by its baked light. Distance haze (modes 0 and 2, beyond _HazeStart) pales the far field, warmer
@@ -95,13 +98,14 @@ Shader "NullSpace/SHD_School_Compiled"
                 float2 uv0 : TEXCOORD0;
                 float2 uv1 : TEXCOORD1;
                 float2 uv2 : TEXCOORD2;
+                float2 uv3 : TEXCOORD3;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                float2 uvTex : TEXCOORD0;
+                float3 uvTex : TEXCOORD0;     // z = blue of the vertex light
                 float2 uvLight : TEXCOORD1;
                 nointerpolation float2 id : TEXCOORD2;
                 half3 tint : TEXCOORD3;
@@ -120,7 +124,7 @@ Shader "NullSpace/SHD_School_Compiled"
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
-                o.uvTex = input.uv0;
+                o.uvTex = float3(input.uv0, input.uv3.x);
                 o.uvLight = input.uv1;
                 o.id = input.uv2;
                 #if UNITY_COLORSPACE_GAMMA
@@ -161,14 +165,14 @@ Shader "NullSpace/SHD_School_Compiled"
                 float dist = length(toCam);
                 float3 view = toCam / max(dist, 1e-4);
                 float3 toSun = normalize(_SunDir.xyz);
-                if (input.id.y > 2.5)
+                if (input.id.y > 2.5 && input.id.y < 3.5)
                 {
                     // sky dome: vertex colour + a soft warm glow round the sun
                     half glow = pow(saturate(dot(-view, toSun)), 6.0);
                     half3 sky = input.tint * _UnlitLight + _HazeSunColor.rgb * glow * 0.35;
                     return half4(Filmic(sky * _Exposure), 1);
                 }
-                half3 albedo = Albedo(input.id.x, input.uvTex) * input.tint;
+                half3 albedo = Albedo(input.id.x, input.uvTex.xy) * input.tint;
                 half3 lit;
                 if (input.id.y < 0.5)
                 {
@@ -180,6 +184,8 @@ Shader "NullSpace/SHD_School_Compiled"
                         lit += f * _Sheen * light * 0.25;
                     }
                 }
+                else if (input.id.y > 3.5)
+                    lit = albedo * max(half3(input.uvLight.x, input.uvLight.y, input.uvTex.z), 0.0);
                 else if (input.id.y < 1.5)
                     lit = albedo * _Emissive;
                 else

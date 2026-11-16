@@ -11,7 +11,10 @@ Collision is never here.
 Writes <out>/ :
   Room.fbx       object "Shell" (room-local metres; Blender x = Unity x, Blender y = Unity z, up = Unity y):
                    vertex colour = tint (sRGB), UV0 = metric texture coordinates, UV1 = light-map atlas,
-                   UV2 = (texture id, surface mode 0 baked / 1 emissive / 2 unlit)
+                   UV2 = (texture id, surface mode 0 light-mapped / 1 emissive / 2 unlit / 4 vertex-lit),
+                   UV3.x = blue of the vertex light (mode 4: red, green are in UV1). Walls, floor, ceiling and the
+                   boards' writing surfaces are light-mapped; furniture, windows, lamps, frames are fine models
+                   (smodels.py) lit per vertex
                  plus "Opening_<socketId>" marker quads and "Axis_X" / "Axis_Z" markers (FBX axis check in Unity)
   Light.exr      half-float irradiance (Cycles: the level's sun + sky + the room's lamps + bounce light), linear;
                  the shader multiplies albedo (texture x tint) by it. Neighbouring rooms are in the bake as hollow
@@ -39,6 +42,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 
 import sfurniture as F  # noqa: E402
 import sgeom as G  # noqa: E402
+import smodels as M  # noqa: E402
 import shash as H  # noqa: E402
 import slayout as L  # noqa: E402
 import spalette as P  # noqa: E402
@@ -50,6 +54,7 @@ DADO = 1.2           # dado height (contract: 1.2 m, a darker line on top)
 DADO_LINE = 0.04
 RELIEF = 0.03        # max relief below 3 m
 HANG_MIN = 2.6
+VERTEX_LIT = ("props", "furniture")     # buffers of fine parts, lit per vertex
 BRASS_STEP = 1.0     # terrazzo brass grid (m)
 BRASS_W = 0.008
 FRAME_DEPTH = 0.05   # steel window frame depth (centred in the wall)
@@ -193,31 +198,65 @@ def gallery_coping(buf, w, h, t):
 
 
 def window_frame(buf, R, w, h):
-    """Steel window in the middle of the wall: perimeter frame, mullions about every 0.75 m, a transom; frosted
-    corridor windows get an opaque pane. Open gallery bays get nothing (the parapet coping is on the outside pass)."""
+    """Steel window (钢窗) in the middle of the wall: an outer frame, mullions about every 0.75 m, a transom with
+    fixed top lights, and under it one casement sash per bay (its own frame set toward the room, a glazing bar,
+    two hinges and a lever handle). High corridor windows are fixed lights; frosted ones get opaque panes. An
+    interior sill nosing (2.8 cm, relief rule) under windows that start below 2 m. Open gallery bays get nothing
+    (their parapet coping is on the outside pass). Bars touch, they do not run through each other (vertex light)."""
     if h["look"] == "open":
         return
-    rot = G.wall_rot(w)
+    xf = M.Xf(w.o, w.U, w.OUT, (0, 0, 1))        # x = along the wall, y = depth outward from the inner face, z = up
     u0, u1, v0, v1 = h["u0"], h["u1"], h["v0"], h["v1"]
     d = R.t / 2
-    f = 0.05     # perimeter bar
-    m = 0.035    # mullion
-    fd = FRAME_DEPTH
-    for (a0, a1, b0, b1) in ((u0, u1, v0, v0 + f), (u0, u1, v1 - f, v1), (u0, u0 + f, v0, v1), (u1 - f, u1, v0, v1)):
-        G.box(buf, w.P((a0 + a1) / 2, (b0 + b1) / 2, d), (a1 - a0, fd, b1 - b0), "steel", rot=rot)
+    f, m, fd = 0.045, 0.04, FRAME_DEPTH
     width, height = u1 - u0, v1 - v0
+
+    def bar(a0, a1, b0, b1, key="steel", dc=d, dd=fd, r=0.004, skip=()):
+        M.rbox(buf, xf, (a0, dc - dd / 2, b0), (a1, dc + dd / 2, b1), key, r=r, cell=(0.7, None, 0.7), skip=skip)
+    bar(u0, u1, v0, v0 + f)
+    bar(u0, u1, v1 - f, v1)
+    bar(u0, u0 + f, v0 + f, v1 - f, skip=("-z", "+z"))
+    bar(u1 - f, u1, v0 + f, v1 - f, skip=("-z", "+z"))
     n = max(1, round(width / 0.75))
-    for i in range(1, n):
-        u = u0 + width * i / n
-        G.box(buf, w.P(u, (v0 + v1) / 2, d), (m, fd * 0.8, height - 2 * f), "steel", rot=rot)
+    edges = [u0 + f + (width - 2 * f) * i / n for i in range(n + 1)]
+    vt = None
     if height > 1.2:
-        G.box(buf, w.P((u0 + u1) / 2, v1 - min(0.6, height * 0.28), d), (width - 2 * f, fd * 0.8, m), "steel", rot=rot)
-    elif height > 0.6:
-        G.box(buf, w.P((u0 + u1) / 2, (v0 + v1) / 2, d), (width - 2 * f, fd * 0.8, m), "steel", rot=rot)
+        vt = v1 - min(0.6, height * 0.28)
+        bar(u0 + f, u1 - f, vt - m / 2, vt + m / 2, skip=("-x", "+x"))
+    spans = [(v0 + f, vt - m / 2), (vt + m / 2, v1 - f)] if vt else [(v0 + f, v1 - f)]
+    for i in range(1, n):
+        for (b0, b1) in spans:
+            bar(edges[i] - m / 2, edges[i] + m / 2, b0, b1, skip=("-z", "+z"))
+    if vt:
+        s, sd, sy = 0.032, 0.036, d - 0.014      # sash bars, set 14 mm toward the room
+        for i in range(n):
+            a0 = edges[i] + (m / 2 if i > 0 else 0) + 0.004
+            a1 = edges[i + 1] - (m / 2 if i < n - 1 else 0) - 0.004
+            b0, b1 = v0 + f + 0.004, vt - m / 2 - 0.004
+            bar(a0, a1, b0, b0 + s, "sash", sy, sd, 0.003)
+            bar(a0, a1, b1 - s, b1, "sash", sy, sd, 0.003)
+            bar(a0, a0 + s, b0 + s, b1 - s, "sash", sy, sd, 0.003, ("-z", "+z"))
+            bar(a1 - s, a1, b0 + s, b1 - s, "sash", sy, sd, 0.003, ("-z", "+z"))
+            if b1 - b0 > 1.0:
+                mid = (b0 + b1) / 2
+                bar(a0 + s, a1 - s, mid - 0.009, mid + 0.009, "sash", sy, 0.022, 0.002, ("-x", "+x"))
+            hinge_left = i % 2 == 0
+            yi = sy - sd / 2                      # the sash's room-side face
+            hu = (a0 + s / 2) if hinge_left else (a1 - s / 2)
+            for hz in (b0 + 0.16, b1 - 0.16):
+                M.cyl(buf, xf, (hu, yi - 0.006, hz - 0.03), (hu, yi - 0.006, hz + 0.03), 0.006, "sash", seg=8, ring=1.0)
+            lu = (a1 - s / 2) if hinge_left else (a0 + s / 2)
+            lz = b0 + min(0.75, (b1 - b0) * 0.45)
+            M.rbox(buf, xf, (lu - 0.009, yi - 0.005, lz - 0.035), (lu + 0.009, yi, lz + 0.035), "handle", r=0.002, skip=("+y",))
+            M.tube(buf, xf, [(lu, yi - 0.005, lz), (lu, yi - 0.024, lz), (lu, yi - 0.024, lz - 0.085)], 0.0045, "handle",
+                   seg=6, bend=0.01, caps=(False, True))
     if h["look"] == "frosted":
         for side in (-1, 1):
-            G.box(buf, w.P((u0 + u1) / 2, (v0 + v1) / 2, d + side * 0.006), (width - 2 * f, 0.004, height - 2 * f),
-                  "frosted", rot=rot, skip=("+y",) if side < 0 else ("-y",))
+            M.plate(buf, xf, (u0 + f, d + side * 0.006, v0 + f), (width - 2 * f, 0, 0), (0, 0, height - 2 * f), "frosted",
+                    normal=(0, side, 0), mode=P.UNLIT)     # back-lit by the corridor: its own soft glow
+    if v0 < 2.0:
+        M.rbox(buf, xf, (u0 - 0.05, -0.028, v0 - 0.04), (u1 + 0.05, 0.0, v0), "sill", r=0.008, seg=2, cell=(0.4, None, None),
+               skip=("+y",))
 
 
 # ------------------------------------------------------------------------------------------------ props
@@ -240,19 +279,53 @@ def wall_spans(R, key, v0, v1, margin=0.35):
     return span
 
 
-def board_box(p, w, rot, c, bw, b0, b1, surface="board"):
-    """A wall-hung board (<= 3 cm proud): surface, aluminium frame, chalk tray."""
-    G.box(p, w.P(c, (b0 + b1) / 2, -0.012), (bw, 0.024, b1 - b0), surface, rot=rot, skip=("+y",))
-    for (a0, a1, c0, c1) in ((-bw / 2 - 0.04, bw / 2 + 0.04, b1, b1 + 0.04), (-bw / 2 - 0.04, bw / 2 + 0.04, b0 - 0.04, b0),
-                             (-bw / 2 - 0.04, -bw / 2, b0, b1), (bw / 2, bw / 2 + 0.04, b0, b1)):
-        G.box(p, w.P(c + (a0 + a1) / 2, (c0 + c1) / 2, -0.014), (a1 - a0, 0.028, c1 - c0), "board_frame", rot=rot, skip=("+y",))
-    G.box(p, w.P(c, b0 - 0.07, -0.014), (bw, 0.028, 0.025), "board_frame", rot=rot, skip=("+y",))   # chalk tray
+def board_box(B, w, c, bw, b0, b1, surface="board", seed=0):
+    """A wall-hung board (<= 3 cm proud): the writing surface (light-mapped), an aluminium frame with eased edges,
+    a chalk tray with a lip, chalk sticks and an eraser lying in it."""
+    xf = M.wall_xf(w)                       # x = along the wall, y = into the room, z = up
+    p = B["props"]
+    B["shell"].quad(w.P(c - bw / 2 - 0.005, b0 - 0.005, -0.014), V(w.U) * (bw + 0.01), V((0, 0, b1 - b0 + 0.01)), surface, V(w.OUT) * -1)
+    fw, fd = 0.045, 0.026
+    for (z0, z1) in ((b1, b1 + fw), (b0 - fw, b0)):
+        M.rbox(p, xf, (c - bw / 2 - fw, 0, z0), (c + bw / 2 + fw, fd, z1), "alu", r=0.005, seg=2, cell=(0.5, None, None), skip=("-y",))
+    for (x0, x1) in ((c - bw / 2 - fw, c - bw / 2), (c + bw / 2, c + bw / 2 + fw)):
+        M.rbox(p, xf, (x0, 0, b0), (x1, fd, b1), "alu", r=0.005, seg=2, cell=(None, None, 0.5), skip=("-y", "-z", "+z"))
+    tz = b0 - fw - 0.02                      # tray: a ledge and a front lip
+    M.rbox(p, xf, (c - bw / 2, 0, tz), (c + bw / 2, 0.03, tz + 0.01), "alu", r=0.002, cell=(0.5, None, None), skip=("-y",))
+    M.rbox(p, xf, (c - bw / 2, 0.026, tz + 0.01), (c + bw / 2, 0.03, tz + 0.02), "alu", r=0.001, cell=(0.5, None, None), skip=("-z",))
+    import random
+    rng = random.Random(seed)
+    for key in ("chalk", "chalk", "chalk_yellow", "chalk_pink", "chalk"):
+        x = c + rng.uniform(-bw / 2 + 0.15, bw / 2 - 0.5)
+        ln = rng.uniform(0.035, 0.075)
+        M.cyl(p, xf, (x, 0.012, tz + 0.0147), (x + ln, 0.012 + rng.uniform(-0.004, 0.004), tz + 0.0147), 0.0045, key, seg=6, ring=1.0)
+    ex = c + bw / 2 - 0.3
+    M.rbox(p, xf, (ex, 0.003, tz + 0.01), (ex + 0.11, 0.025, tz + 0.02), "felt", r=0.002, skip=("-z",))
+    M.rbox(p, xf, (ex, 0.003, tz + 0.02), (ex + 0.11, 0.025, tz + 0.034), "eraser_wood", r=0.003, skip=("-z",))
+
+
+def wall_clock(p, w, c, cz, hour=3, minute=40):
+    """A round wall clock: lathed rim and bezel, face, twelve hour marks, two hands, a centre cap."""
+    xf = M.wall_xf(w)
+    M.lathe(p, xf, (c, 0, cz), (0, 1, 0), [(0.205, 0.0), (0.205, 0.026), (0.197, 0.04), (0.18, 0.04), (0.172, 0.028), (0.09, 0.028),
+                                           (0.0125, 0.028)], "clock_rim", seg=40, keys={4: "clock_face", 5: "clock_face"})
+    for k in range(12):
+        ang = 2 * math.pi * k / 12
+        fr = xf.at((c, 0.0296, cz), x=(math.sin(ang), 0, math.cos(ang)), y=(0, 1, 0), z=(math.cos(ang), 0, -math.sin(ang)))
+        wdt = 0.013 if k % 3 == 0 else 0.006
+        M.plate(p, fr, (0.132, 0, -wdt / 2), (0.028 if k % 3 == 0 else 0.02, 0, 0), (0, 0, wdt), "clock_tick", normal=(0, 1, 0))
+    for (ang, ln, wdt, y) in ((2 * math.pi * ((hour % 12) + minute / 60) / 12, 0.085, 0.014, 0.031),
+                              (2 * math.pi * minute / 60, 0.125, 0.009, 0.0325)):
+        fr = xf.at((c, y, cz), x=(math.sin(ang), 0, math.cos(ang)), y=(0, 1, 0), z=(math.cos(ang), 0, -math.sin(ang)))
+        M.plate(p, fr, (0.014, 0, -wdt / 2), (ln - 0.014, 0, 0), (0, 0, wdt), "clock_tick", normal=(0, 1, 0))
+    M.lathe(p, xf, (c, 0.028, cz), (0, 1, 0), [(0.012, 0.0), (0.012, 0.006), (0.0, 0.008)], "clock_tick", seg=12)
 
 
 # chalk on the front board: housekeeping, never puzzle content (the board is decoration, not a hint)
-FRONT_CHALK = [("11月15日  星期日", 0.11, (-0.47, 0.80)), ("值日生：第三组", 0.1, (-0.47, 0.60)),
-               ("今日作业", 0.11, (0.08, 0.80)), ("1. 数学练习册 第23页", 0.09, (0.08, 0.60)),
-               ("2. 背诵课文第三段", 0.09, (0.08, 0.43))]
+# (text, cap height m, (left edge as a fraction of the board width from its centre, baseline as a fraction of its height))
+FRONT_CHALK = [("11月15日  星期日", 0.17, (-0.47, 0.78)), ("值日生：第三组", 0.14, (-0.47, 0.56)),
+               ("今日作业", 0.19, (0.04, 0.76)), ("1. 数学练习册 第23页", 0.13, (0.04, 0.52)),
+               ("2. 背诵课文第三段", 0.13, (0.04, 0.32))]
 
 
 def front_board(R, B, report, key):
@@ -267,7 +340,7 @@ def front_board(R, B, report, key):
     a, b = max(spans, key=lambda s: s[1] - s[0])
     c = (a + b) / 2
     bw, b0, b1 = min(4.2, b - a - 0.4), 0.95, 2.15
-    board_box(p, w, rot, c, bw, b0, b1)
+    board_box(B, w, c, bw, b0, b1, seed=sum(map(ord, R.id)))
     for (text, cap, (fu, fv)) in FRONT_CHALK:
         width = sum(1.0 if ord(ch) > 0x2E80 else 0.55 for ch in text) * cap
         u = c + fu * bw + width / 2      # left-aligned at fu
@@ -279,13 +352,7 @@ def front_board(R, B, report, key):
     # clock above the motto
     cz = b1 + 0.22 + mh + 0.36
     if cz + 0.2 < R.H - 0.1:
-        G.disc(p, w.P(c, cz, -0.022), V(w.OUT) * -1, 0.17, "clock_face")
-        for k in range(16):
-            ang = 2 * math.pi * k / 16
-            G.box(p, w.P(c + 0.185 * math.cos(ang), cz + 0.185 * math.sin(ang), -0.012), (0.075, 0.024, 0.03), "clock_rim",
-                  rot=rot @ Matrix.Rotation(ang + math.pi / 2, 3, "Y"), skip=("+y",))
-        G.box(p, w.P(c, cz + 0.05, -0.024), (0.012, 0.004, 0.11), "clock_rim", rot=rot, skip=("+y",))
-        G.box(p, w.P(c + 0.035, cz, -0.025), (0.08, 0.004, 0.012), "clock_rim", rot=rot, skip=("+y",))
+        wall_clock(p, w, c, cz)
     report["blackboard"] = key
 
 
@@ -301,7 +368,7 @@ def back_board(R, B, report, key, slogan):
     a, b = max(spans, key=lambda s: s[1] - s[0])
     c = (a + b) / 2
     bw, b0, b1 = min(3.6, b - a - 0.4), 0.95, 2.25
-    board_box(p, w, rot, c, bw, b0, b1)
+    board_box(B, w, c, bw, b0, b1, seed=sum(map(ord, R.id)) + 3)
     F.text_on_wall(B["decal"], w, "学习园地", c - bw / 2 + 0.55, b1 - 0.27, 0.17, "chalk_yellow", depth=0.0255, bold=True)
     import random
     rng = random.Random(sum(map(ord, R.id)) + 7)
@@ -325,15 +392,40 @@ def back_board(R, B, report, key, slogan):
 
 
 def strip(R, B, w, rot, c, slogan, v0):
-    """Gold letters on a wine-red board (slogan strip), sized to the text."""
+    """Gold letters on a wine-red board with a thin gold edge (slogan strip), sized to the text."""
     p = B["props"]
+    xf = M.wall_xf(w)
     cap = 0.2
     width = sum(1.0 if ord(ch) > 0x2E80 else 0.55 for ch in slogan) * cap * 1.02 + 0.35
     hgt = cap + 0.16
     if v0 + hgt > R.H - 0.25:
         v0 = R.H - 0.25 - hgt
-    G.box(p, w.P(c, v0 + hgt / 2, -0.008), (width, 0.016, hgt), "slogan_board", rot=rot, skip=("+y",))
+    # light-mapped (the lettering on it takes the light of the surface behind it)
+    G.box(B["shell"], w.P(c, v0 + hgt / 2, -0.008), (width, 0.016, hgt), "slogan_board", rot=rot, skip=("+y",))
+    for (z0, z1) in ((v0 + 0.018, v0 + 0.024), (v0 + hgt - 0.024, v0 + hgt - 0.018)):
+        M.plate(B["decal"], xf, (c - width / 2 + 0.02, 0.0165, z0), (width - 0.04, 0, 0), (0, 0, z1 - z0), "slogan_gold", normal=(0, 1, 0))
     F.text_on_wall(B["decal"], w, slogan, c, v0 + 0.08, cap, "slogan_gold", depth=0.018, bold=True)
+    return width
+
+
+def banner(R, B, report, slogan, board_wall):
+    """Classrooms whose back wall is taken by gameplay (502): the slogan strip hangs above 2.6 m on the widest free
+    stretch of another wall (the wall opposite the blackboard first), clear of every opening."""
+    cap = 0.2
+    width = sum(1.0 if ord(ch) > 0x2E80 else 0.55 for ch in slogan) * cap * 1.02 + 0.35
+    opposite = {"W": "E", "E": "W", "N": "S", "S": "N"}.get(board_wall)
+    order = ([opposite] if opposite else []) + [k for k in L.ORDER if k not in (board_wall, opposite)]
+    top = R.H - 0.2
+    for key in order:
+        spans = [s_ for s_ in wall_spans(R, key, 2.55, top, margin=0.25) if s_[1] - s_[0] >= width + 0.2]
+        if not spans:
+            continue
+        a, b = max(spans, key=lambda s_: s_[1] - s_[0])
+        w = R.walls[key]
+        strip(R, B, w, G.wall_rot(w), (a + b) / 2, slogan, 2.64)
+        report["banner"] = key
+        return True
+    return False
 
 
 def plaque(R, B, report, slogan):
@@ -347,14 +439,13 @@ def plaque(R, B, report, slogan):
         return
     key, a, b = best
     w = R.walls[key]
-    rot = G.wall_rot(w)
     p = B["props"]
     cap = 0.13
     width = sum(1.0 if ord(ch) > 0x2E80 else 0.55 for ch in slogan) * cap + 0.3
     if width > b - a:
         return
     c = (a + b) / 2
-    G.box(p, w.P(c, 1.75, -0.006), (width, 0.012, cap + 0.14), "plaque", rot=rot, skip=("+y",))
+    G.box(B["shell"], w.P(c, 1.75, -0.006), (width, 0.012, cap + 0.14), "plaque", rot=G.wall_rot(w), skip=("+y",))
     F.text_on_wall(B["decal"], w, slogan, c, 1.75 - cap / 2, cap, "plaque_text", depth=0.014, bold=True)
     report["plaque"] = key
 
@@ -374,8 +465,12 @@ def room_lettering(R, B, report, info):
         front_board(R, B, report, WALL_KEY[info["boardWall"]])
     if info.get("backWall") and back_board(R, B, report, WALL_KEY[info["backWall"]], slogan):
         return
+    if slogan and info.get("boardWall") and banner(R, B, report, slogan, WALL_KEY[info["boardWall"]]):
+        return
     if slogan:
         plaque(R, B, report, slogan)
+        if "plaque" not in report:
+            banner(R, B, report, slogan, None)
 
 
 def _cut(spans, a, b):
@@ -407,7 +502,7 @@ def display_boards(R, B, report):
         thin = 0 if size.x < size.y else 1      # axis of the board's thickness (Blender x or y)
         core = V(size)
         core[thin] -= 0.012                     # posters sit on the core, inside the block box
-        G.box(fb, ctr, core, "notice_frame")
+        M.rbox(fb, M.Xf(), tuple(ctr - core / 2), tuple(ctr + core / 2), "notice_frame", r=0.004, cell=(0.3, 0.3, 0.3))
         along = 1 - thin
         # poster panels on both faces, 4 mm proud, inside the block box (shrink the frame box by 6 mm)
         for side in (-1, 1):
@@ -423,7 +518,11 @@ def display_boards(R, B, report):
                 sz[thin] = 0.003
                 sz[along] = size[along] / cnt - 0.12
                 sz.z = min(1.6, size.z - 0.5)
-                G.box(fb, pos, sz, "paper" if k % 2 == 0 else "notice")
+                nrm = [0, 0, 0]
+                nrm[thin] = side
+                keep = ("+" if side > 0 else "-") + "xy"[thin]
+                M.rbox(fb, M.Xf(), tuple(pos - sz / 2), tuple(pos + sz / 2), "paper" if k % 2 == 0 else "notice", r=0.0,
+                       cell=(0.3, 0.3, 0.3), skip=tuple(n_ for n_ in ("+x", "-x", "+y", "-y", "+z", "-z") if n_ != keep))
         drawn.append(f["id"])
     report["furniture"] = drawn
     return drawn
@@ -493,19 +592,26 @@ def lamps(R, B, level, report):
     for ((x, y), along_x) in spots:
         if not clear(x, y, along_x):
             continue
-        ln = 1.25
-        sz = (ln, 0.16, 0.06) if along_x else (0.16, ln, 0.06)
-        G.box(p, (x, y, zb), sz, "lamp_body", skip=("-z",))
-        tube = (ln - 0.06, 0.1) if along_x else (0.1, ln - 0.06)
-        g.quad((x - tube[0] / 2, y - tube[1] / 2, zb - 0.031), (tube[0], 0, 0), (0, tube[1], 0), "tube", (0, 0, -1), mode=P.EMISSIVE)
-        # side lips of the batten (below the body) so the tube reads as recessed
+        ln = 1.26
+        xf = M.Xf((x, y, zb), (1, 0, 0) if along_x else (0, 1, 0), (0, 1, 0) if along_x else (-1, 0, 0), (0, 0, 1))
+        hl = ln / 2
+        M.rbox(p, xf, (-hl, -0.07, 0.0), (hl, 0.07, 0.05), "lamp_body", r=0.006, cell=(0.32, None, None))
         for s in (-1, 1):
-            off = (0, s * 0.075, -0.045) if along_x else (s * 0.075, 0, -0.045)
-            G.box(p, (x + off[0], y + off[1], zb + off[2]), (ln, 0.01, 0.03) if along_x else (0.01, ln, 0.03), "lamp_body")
-        for s in (-0.45, 0.45):
-            rx, ry = (x + s * ln, y) if along_x else (x, y + s * ln)
-            G.cylinder(p, (rx, ry, zb + 0.03), (0, 0, 1), 0.006, H - zb - 0.03, "lamp_rod", segments=6, caps=(False, False))
-        lights.append(((x, y, zb - 0.035), tube))
+            # reflector wings (both sides drawn), tube holders, the tube itself (emissive)
+            for nz in (1, -1):
+                M.plate(p, xf, (-hl, s * 0.07, 0.0), (ln, 0, 0), (0, s * 0.055, -0.032), "lamp_body", cell=0.32,
+                        normal=(0, s * 0.5 * nz, nz))
+            for e in (-1, 1):
+                M.rbox(p, xf, (e * (hl - 0.012) - 0.012, s * 0.04 - 0.014, -0.034), (e * (hl - 0.012) + 0.012, s * 0.04 + 0.014, 0.0),
+                       "lamp_body", r=0.002, skip=("+z",))
+            M.cyl(g, xf, (-hl + 0.024, s * 0.04, -0.018), (hl - 0.024, s * 0.04, -0.018), 0.013, "tube", seg=8, ring=2.0,
+                  caps=(False, False), mode=P.EMISSIVE)
+        for s in (-0.42, 0.42):
+            top = H - zb
+            M.cyl(p, xf, (s * ln, 0, 0.05), (s * ln, 0, top - 0.022), 0.005, "lamp_rod", seg=6, ring=0.5, caps=(False, False))
+            M.lathe(p, xf, (s * ln, 0, top), (0, 0, -1), [(0.032, 0.0), (0.032, 0.008), (0.012, 0.022), (0.0, 0.022)], "lamp_body", seg=12)
+        tube = (ln - 0.06, 0.1) if along_x else (0.1, ln - 0.06)
+        lights.append(((x, y, zb - 0.04), tube))
     report["lamps"] = len(lights)
     return lights
 
@@ -596,13 +702,16 @@ def albedo_material():
     return m
 
 
-SUN_STRENGTH = 9.0      # W/m2 (Blender sun) at normal incidence: the sun patch is the brightest thing in a room
-SUN_COLOUR = (1.0, 0.88, 0.72)
-SKY_TOP = (0.18, 0.36, 0.90)
-SKY_HORIZON = (0.62, 0.70, 0.82)
-SKY_STRENGTH = 0.45
-GROUND = (0.22, 0.21, 0.19)
-LAMP_POWER = 0.0        # daytime: battens off (the tube face is a dim emissive in Unity)
+# Afternoon sun, exposed for the room (director, P1c review: "too dark"): the sun patch stays the brightest thing,
+# but the sky and the lit battens fill the room so white walls and the terrazzo read light (patch : shaded wall
+# about 10 : 1 in the bake; SHD_School_Compiled then exposes the shaded wall to a light grey).
+SUN_STRENGTH = 11.0     # W/m2 (Blender sun) at normal incidence
+SUN_COLOUR = (1.0, 0.90, 0.76)
+SKY_TOP = (0.30, 0.48, 0.90)
+SKY_HORIZON = (0.80, 0.85, 0.92)
+SKY_STRENGTH = 2.6
+GROUND = (0.45, 0.43, 0.40)
+LAMP_POWER = 8.0       # W per batten: the lights are on, as in a real classroom in the afternoon
 
 
 def setup_world(sc):
@@ -634,7 +743,41 @@ def setup_world(sc):
     sc.world = w
 
 
-def bake(targets, occluders, level, R, lamp_lights, res, samples):
+def bake_vertex_light(vobjs):
+    """Cycles light (direct + indirect, no albedo) to the face corners of the fine-part objects, then into their UVs:
+    red, green -> "Light" (those faces have no atlas island), blue -> "VL" (SHD_School_Compiled mode 4)."""
+    import numpy as np
+    sc = bpy.context.scene
+    bk = sc.render.bake
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in vobjs:
+        me = o.data
+        vl = me.color_attributes.new("VLc", "FLOAT_COLOR", "CORNER")
+        me.color_attributes.active_color = vl
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = vobjs[0]
+    bk.target = "VERTEX_COLORS"
+    bk.use_pass_direct, bk.use_pass_indirect, bk.use_pass_color = True, True, False
+    bpy.ops.object.bake(type="DIFFUSE")
+    bk.target = "IMAGE_TEXTURES"
+    stats = []
+    for o in vobjs:
+        me = o.data
+        n = len(me.loops)
+        c = np.empty(n * 4, np.float32)
+        me.color_attributes["VLc"].data.foreach_get("color", c)
+        c = np.nan_to_num(c.reshape(n, 4)[:, :3], nan=0.0, posinf=0.0, neginf=0.0)
+        me.uv_layers["Light"].data.foreach_set("uv", c[:, :2].ravel())
+        b = np.zeros((n, 2), np.float32)
+        b[:, 0] = c[:, 2]
+        me.uv_layers["VL"].data.foreach_set("uv", b.ravel())
+        me.color_attributes.remove(me.color_attributes["VLc"])
+        stats.append((o.name, n, float(c.mean()), float(np.percentile(c.mean(axis=1), 50)), float(c.max())))
+    for (name, n, mean, med, mx) in stats:
+        print(f"BAKE vertex {name}: corners {n} mean {mean:.3f} median {med:.3f} max {mx:.2f}")
+
+
+def bake(targets, occluders, level, R, lamp_lights, res, samples, vertex_objs=()):
     import numpy as np
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
@@ -659,7 +802,7 @@ def bake(targets, occluders, level, R, lamp_lights, res, samples):
     texn = mat.node_tree.nodes.new("ShaderNodeTexImage")
     texn.image = img
     mat.node_tree.nodes.active = texn
-    for o in targets + occluders:
+    for o in targets + occluders + list(vertex_objs):
         o.data.materials.clear()
         o.data.materials.append(mat)
     sun = bpy.data.lights.new("Sun", "SUN")
@@ -701,6 +844,12 @@ def bake(targets, occluders, level, R, lamp_lights, res, samples):
         img.pixels.foreach_get(px)
         return px.reshape(res, res, 4)[..., :3].copy()
     light = run(True, True)
+    if vertex_objs:
+        bake_vertex_light(list(vertex_objs))
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in targets:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = targets[0]
     # validity pass: the share of each texel's hemisphere that sees a back face. Edge texels whose bake point fell just
     # outside their face (inside a wall's thickness) see the room's walls from behind; their light is wrong (black
     # or sky-bright blobs along corners) and is replaced from valid neighbours below.
@@ -722,7 +871,7 @@ def bake(targets, occluders, level, R, lamp_lights, res, samples):
     t2 = nt.nodes.new("ShaderNodeTexImage")
     t2.image = img
     nt.nodes.active = t2
-    for o in targets + occluders + [go]:
+    for o in targets + occluders + [go] + list(vertex_objs):
         o.data.materials.clear()
         o.data.materials.append(bf)
     for ob in sc.objects:
@@ -770,8 +919,9 @@ def bake(targets, occluders, level, R, lamp_lights, res, samples):
     rgba = np.ones((res, res, 4), np.float32)
     rgba[..., :3] = out
     img.pixels.foreach_set(rgba.ravel())
-    print(f"BAKE max {out.max():.3f} mean {out[valid].mean():.4f} p99 {np.percentile(out[valid], 99):.3f} "
-          f"covered {int(covered.sum())} invalid {invalid_in}")
+    lv = out[valid].mean(axis=1)
+    print(f"BAKE max {out.max():.3f} mean {lv.mean():.4f} p10 {np.percentile(lv, 10):.3f} p50 {np.percentile(lv, 50):.3f} "
+          f"p90 {np.percentile(lv, 90):.3f} p99 {np.percentile(lv, 99):.3f} covered {int(covered.sum())} invalid {invalid_in}")
     return img
 
 
@@ -893,15 +1043,21 @@ def main():
     report["furniture"] = report.get("furniture", []) + F.place_furniture(R, B["furniture"], furniture_info, report)
     lamp_lights = lamps(R, B, level, report)
     check_clearance(R, B)
+    for k in VERTEX_LIT:      # fine parts: light per vertex (their faces are smaller than a light-map texel)
+        B[k].modes = [P.VERTEX if m == P.BAKED else m for m in B[k].modes]
     objs = {k: b.build() for k, b in B.items() if not b.empty()}
-    baked = [objs[k] for k in ("shell", "props", "furniture") if k in objs]   # "decal" and "glow" are not baked
+    part_tris = {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in objs.items()}
+    baked = [objs["shell"]]                                    # light-mapped; "decal" and "glow" are not baked
+    vertex_lit = [objs[k] for k in VERTEX_LIT if k in objs]
+    for o in vertex_lit:
+        o.data.set_sharp_from_angle(angle=math.radians(50))    # between smooth faces only (lathe profile corners)
     res, got, area = unwrap(baked, density)
     if "decal" in objs:
         transfer_light_uv(objs["decal"], baked)
     print(f"ATLAS {res} density {got:.1f} texels/m area {area:.0f} m2")
     occ_obj = occ.build() if not occ.empty() else None
     tb = time.time()
-    img = bake(baked, [occ_obj] if occ_obj else [], level, R, lamp_lights, res, samples)
+    img = bake(baked, [occ_obj] if occ_obj else [], level, R, lamp_lights, res, samples, vertex_lit)
     bake_s = time.time() - tb
     save_exr(img, os.path.join(out, "Light.exr"))
     if occ_obj:
@@ -944,10 +1100,10 @@ def main():
     windows = [dict(name=h["name"], look=h["look"]) for k in L.ORDER for h in R.wall_holes[k] if h["kind"] == "window"]
     manifest = dict(levelId=level["levelId"], roomId=room_id, hash=room_hash(level_json, room_id),
                     styleVersion=STYLE_VERSION, scriptVersion=script_version(), lightmap=res,
-                    texelsPerMetre=round(got, 1), triangles=tris, floor=R.floor_no, dadoSet=P.DADO_SET,
+                    texelsPerMetre=round(got, 1), triangles=tris, partTriangles=part_tris, floor=R.floor_no, dadoSet=P.DADO_SET,
                     windows=windows, furniture=report.get("furniture", []), lamps=report.get("lamps", 0),
                     blackboard=report.get("blackboard"), kind=report.get("kind"), backBoard=report.get("backBoard"),
-                    plaque=report.get("plaque"), motto=report.get("motto"),
+                    plaque=report.get("plaque"), banner=report.get("banner"), motto=report.get("motto"),
                     furnitureFacingFallback=report.get("furnitureFacingFallback", []),
                     openings=[o[0] for o in R.openings], size=dict(x=R.rx, y=R.H, z=R.ry),
                     samples=samples, bakeSeconds=round(bake_s, 1), totalSeconds=round(time.time() - t0, 1))

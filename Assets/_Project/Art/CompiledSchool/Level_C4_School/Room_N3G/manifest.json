@@ -1,12 +1,17 @@
 {
  "levelId": "Level_C4_School",
  "roomId": "Room_N3G",
- "hash": "054f2840ef623f9a275a8a53c66f8e809e925cb0d568d1dfbcd87bb8a361cfc8",
+ "hash": "bb0e4ea45b917ba1d604f2a9d8772fdf912ae826df86aef74c6fe6d7e24fbb7c",
  "styleVersion": "school-compiled-1",
- "scriptVersion": "25463c5c5a63ea5896360c61fbbf936b565a2bd1883ce4bd08190f662e4afc94",
+ "scriptVersion": "c607c489d7ecad828cf61566a2b458b2a6716d02cc8924f1a1cdfa6bd40dda80",
  "lightmap": 512,
- "texelsPerMetre": 16.8,
- "triangles": 1772,
+ "texelsPerMetre": 17.4,
+ "triangles": 12150,
+ "partTriangles": {
+  "shell": 1280,
+  "props": 10678,
+  "glow": 192
+ },
  "floor": 3,
  "dadoSet": "A",
  "windows": [
@@ -29,6 +34,7 @@
  "kind": null,
  "backBoard": null,
  "plaque": null,
+ "banner": null,
  "motto": null,
  "furnitureFacingFallback": [],
  "openings": [
@@ -41,7 +47,7 @@
   "y": 3.5,
   "z": 3.0
  },
- "samples": 4096,
- "bakeSeconds": 62.2,
- "totalSeconds": 62.5
+ "samples": 2048,
+ "bakeSeconds": 48.7,
+ "totalSeconds": 49.1
 }
