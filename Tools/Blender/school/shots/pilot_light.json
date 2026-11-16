@@ -1,0 +1,8 @@
+{"shots":[
+{"name":"01_303_classroom","eye":{"x":20.3,"y":9.65,"z":3.0},"yaw":245,"pitch":-6},
+{"name":"02_303_desk_close","eye":{"x":16.3,"y":9.3,"z":0.9},"yaw":215,"pitch":-24},
+{"name":"05_303_back_wall","eye":{"x":14.2,"y":9.85,"z":0.6},"yaw":90,"pitch":6},
+{"name":"07_502_blackboard","eye":{"x":11.7,"y":17.65,"z":2.7},"yaw":252,"pitch":3},
+{"name":"08_502_south_windows_sun","eye":{"x":11.2,"y":17.65,"z":1.4},"yaw":222,"pitch":-16},
+{"name":"19_303_sun_on_desks","eye":{"x":19.6,"y":9.65,"z":0.2},"yaw":215,"pitch":-18}
+]}
