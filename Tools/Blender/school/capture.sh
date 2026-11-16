@@ -13,5 +13,5 @@ trap 'rm -rf "$LOCK"' EXIT
 perl -e 'alarm shift; exec @ARGV' 1800 unity run "$PWD" --editor-version 6000.3.28f1 -- \
   -executeMethod NullSpace.EditorTools.SchoolCapture.CaptureBatch -logFile Logs/school-capture.log "$@" </dev/null
 RC=$?
-grep -E "\[SchoolLevelStyle\]|\[SchoolCapture\]|\[ComicCapture\] beams|error CS|Exception" Logs/school-capture.log | cut -c1-300 | head -60
+grep -E "\[SchoolLabels\]|\[SchoolLevelStyle\] Level|base room kept|\[SchoolCapture\] [0-9]|\[ComicCapture\] beams|error CS|Exception" Logs/school-capture.log | cut -c1-300 | head -60
 exit $RC

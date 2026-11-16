@@ -61,6 +61,7 @@ KEYS = {
     "clock_rim": (FLAT, "#2A2D30"),
     "notice": (FLAT, "#C7B48E"),         # cork notice board
     "notice_frame": (FLAT, "#6B5442"),
+    "stand_panel": (FLAT, "#C6D0C2"),   # 503 display stand: pale grey-green painted board
     "paper": (FLAT, "#F5F2E8"),
     "desk_wood": (TEX["DeskWood"], "#FFFFFF"),     # light honey wood (the texture carries the colour)
     "desk_box": (TEX["DeskWood"], "#EBD9C0"),

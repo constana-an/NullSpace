@@ -6,6 +6,7 @@ centre (the room pivot). Each wall: u runs left -> right as seen from inside, v 
 the room (same convention as hero/layout.py, which this replaces because that one caps rooms at 16 m).
 """
 import json
+import os
 import math
 
 OPEN = 2.2
@@ -67,6 +68,7 @@ class Room:
         self.gravity = (float(g.get("x", 0.0)), float(g.get("z", 0.0)), float(g.get("y", 0.0)))   # Blender axes
         self.side_gravity = abs(self.gravity[2]) < 0.5
         self.gallery = self.id in GALLERIES
+        self.visual_only = []      # boxes of furniture parts that may stand outside their collision block (legs)
         self.walls = walls_for(self.rx, self.ry)
         self.wall_holes = {k: [] for k in ORDER}    # dict(u0, u1, v0, v1, kind, ...)
         self.floor_holes, self.ceil_holes = [], []  # dict(x0, x1, y0, y1, kind, socket)
@@ -118,7 +120,32 @@ class Room:
                 self.wall_holes[key].append(dict(u0=u - sz / 2, u1=u + sz / 2, v0=v - sz / 2, v1=v + sz / 2,
                                                  kind="aperture", socket=a["id"]))
         self.fixtures = room.get("fixtures", [])
+        self.label_zones = {k: [] for k in ORDER}   # dict(u0, u1, v0, v1, name): Unity's nameplates, signs, lamp rows
         self.floor_no = floor_number(self.pos[2])
+
+    def load_labels(self, path):
+        """Label boxes exported by Unity (SchoolObjects.ExportLabels, world Unity axes) -> zones on this room's walls.
+        Not hashed: they follow from the level JSON. The turning cube has none (its labels turn with it)."""
+        if self.rot or not os.path.exists(path):
+            return 0
+        with open(path, encoding="utf-8") as f:
+            rows = [r for r in json.load(f)["labels"] if r["room"] == self.id]
+        n = 0
+        for r in rows:
+            lo = (r["min"][0] - self.pos[0], r["min"][2] - self.pos[1], r["min"][1] - self.pos[2])
+            hi = (r["max"][0] - self.pos[0], r["max"][2] - self.pos[1], r["max"][1] - self.pos[2])
+            c = tuple((a + b) / 2 for a, b in zip(lo, hi))
+            half = tuple((b - a) / 2 for a, b in zip(lo, hi))
+            for key in ORDER:
+                w = self.walls[key]
+                rel = tuple(c[i] - w.o[i] for i in range(3))
+                d_in = -sum(rel[i] * w.OUT[i] for i in range(3))
+                u = sum(rel[i] * w.U[i] for i in range(3))
+                hu = sum(abs(w.U[i]) * half[i] for i in range(3))
+                if -0.08 < d_in < 0.2 and -hu < u < w.length + hu:
+                    self.label_zones[key].append(dict(u0=u - hu, u1=u + hu, v0=lo[2], v1=hi[2], name=r["name"]))
+                    n += 1
+        return n
 
     def holes_uv(self, key):
         return [(h["u0"], h["u1"], h["v0"], h["v1"]) for h in self.wall_holes[key]]

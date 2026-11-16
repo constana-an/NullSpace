@@ -23,7 +23,7 @@ namespace NullSpace.EditorTools
     public static class SchoolCapture
     {
         public const string DefaultLevel = "Level_C4_School";
-        public const string DefaultOut = "Screenshots/c4_school/p1d";
+        public const string DefaultOut = "Screenshots/c4_school/p3";
 
         /// <summary>Pilot shots (P1d: Room_303, 502, 503, 304, G5, 501), world space.</summary>
         public static readonly ComicCapture.ComicShot[] PilotShots =
@@ -78,6 +78,7 @@ namespace NullSpace.EditorTools
             EditorSceneManager.OpenScene(ArtCapture.ScenePathOf(level), OpenSceneMode.Single);
             StartBeams();
             LevelLayout layout = LevelLayout.FromJson(File.ReadAllText($"{LevelSceneGenerator.LevelsFolder}/{level}.json"));
+            SchoolObjects.ExportLabels(layout);
             var visibility = UnityEngine.Object.FindAnyObjectByType<NullSpace.Rendering.RoomVisibility>();
             RoomShell[] shells = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (ComicCapture.ComicShot shot in shots)

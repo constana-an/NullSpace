@@ -285,6 +285,9 @@ def wall_spans(R, key, v0, v1, margin=0.35):
     for h in R.wall_holes[key]:
         if h["v0"] < v1 and h["v1"] > v0:
             span = _cut(span, h["u0"] - margin, h["u1"] + margin)
+    for z in R.label_zones[key]:           # nameplates, signs, progress lamps (Unity's own labels)
+        if z["v0"] < v1 + 0.08 and z["v1"] > v0 - 0.08:
+            span = _cut(span, z["u0"] - 0.12, z["u1"] + 0.12)
     return span
 
 
@@ -463,11 +466,7 @@ def room_lettering(R, B, report, info):
     """Boards, motto and slogans from the furniture manifest (Documentation/GDD/c4/Furniture_v0.1.json); rooms the
     manifest does not list keep the P1 rule (a blackboard on the longest wall without openings)."""
     if info is None:
-        if R.rot:      # the lecture theatre cube: a blackboard tells which wall is which after a turn (no clock)
-            walls = free_walls(R)
-            if walls:
-                front_board(R, B, report, "W" if "W" in walls else walls[0], clock=False)
-        return
+        return         # no manifest entry (corridors, the cube: six faces alike, director 2026-11-16): no boards
     report["kind"] = info.get("kind")
     slogan = info.get("slogan")
     if info.get("boardWall"):
@@ -511,8 +510,25 @@ def display_boards(R, B, report):
         thin = 0 if size.x < size.y else 1      # axis of the board's thickness (Blender x or y)
         core = V(size)
         core[thin] -= 0.012                     # posters sit on the core, inside the block box
-        M.rbox(fb, M.Xf(), tuple(ctr - core / 2), tuple(ctr + core / 2), "notice_frame", r=0.004, cell=(0.3, 0.3, 0.3))
+        M.rbox(fb, M.Xf(), tuple(ctr - core / 2), tuple(ctr + core / 2), "stand_panel", r=0.004, cell=(0.3, 0.3, 0.3))
         along = 1 - thin
+        # floor-standing (director 2026-11-16: it read as a cupboard hanging in the air): a steel post under each
+        # end, down to a foot plate. Posts are visual only (the block starts 1 m up: the beam passes under it).
+        if lo.z > 0.2:
+            for end in (0, 1):
+                pc = V(ctr)
+                pc[along] = lo[along] + 0.035 if end == 0 else hi[along] - 0.035
+                if any(o is not f and o["id"].startswith("Board_") and max(o["size"]["x"], o["size"]["z"]) > size[along]
+                       and abs(pc.x - o["center"]["x"]) <= o["size"]["x"] / 2 + 0.05 and abs(pc.y - o["center"]["z"]) <= o["size"]["z"] / 2 + 0.05
+                       for o in R.fixtures if "center" in o):
+                    continue           # the other board's end stands here
+                pl, ph = V((pc.x - 0.025, pc.y - 0.025, 0.012)), V((pc.x + 0.025, pc.y + 0.025, lo.z))
+                M.rbox(fb, M.Xf(), tuple(pl), tuple(ph), "desk_steel", r=0.004, cell=(None, None, 0.25), skip=("+z", "-z"))
+                fl, fh = V((pc.x - 0.03, pc.y - 0.03, 0.0)), V((pc.x + 0.03, pc.y + 0.03, 0.012))
+                fl[thin] -= 0.11
+                fh[thin] += 0.11
+                M.rbox(fb, M.Xf(), tuple(fl), tuple(fh), "desk_steel", r=0.003, skip=("-z",))
+                R.visual_only.append((fl - V((0.006, 0.006, 0.006)), V((fh.x, fh.y, lo.z)) + V((0.006, 0.006, 0.006))))
         # poster panels on both faces, 4 mm proud, inside the block box (shrink the frame box by 6 mm)
         for side in (-1, 1):
             n = V((0, 0, 0))
@@ -643,7 +659,8 @@ def flush_lamps(R, B, report):
         if R.side_gravity and V(w.OUT).dot(V(R.gravity)) > -0.5:
             continue
         faces.append((V(w.P(w.length / 2, H / 2, 0)), V(w.U), V((0, 0, 1)), V(w.OUT) * -1, (w.length / 2, H / 2),
-                      [(h["u0"] - w.length / 2, h["u1"] - w.length / 2, h["v0"] - H / 2, h["v1"] - H / 2) for h in R.wall_holes[key]]))
+                      [(h["u0"] - w.length / 2, h["u1"] - w.length / 2, h["v0"] - H / 2, h["v1"] - H / 2)
+                       for h in R.wall_holes[key] + R.label_zones[key]]))
     lights = []
     p, g = B["props"], B["glow"]
     for (o, tx, ty, n, (ex, ey), holes) in faces:
@@ -663,6 +680,22 @@ def flush_lamps(R, B, report):
             lights.append((tuple(xf.P((0, 0, 0.03))), (1.14, 0.22), tuple(n)))
     report["lamps"] = len(lights)
     return lights
+
+
+def label_hits(R, B):
+    """Unity labels (nameplates, signs, lamp rows) that some wall prop or lettering of this room reaches into."""
+    hits = set()
+    for key in L.ORDER:
+        w = R.walls[key]
+        for z in R.label_zones[key]:
+            for name in ("props", "decal", "furniture"):
+                for v in B[name].verts:
+                    rel = V(v) - V(w.o)
+                    u, d_in = rel.dot(V(w.U)), -rel.dot(V(w.OUT))
+                    if z["u0"] < u < z["u1"] and z["v0"] < v.z < z["v1"] and -0.05 < d_in < (0.6 if name == "furniture" else 0.1):
+                        hits.add(f"{z['name']} ({name})")
+                        break
+    return sorted(hits)
 
 
 def check_clearance(R, B, eps=1e-3):
@@ -689,7 +722,7 @@ def check_clearance(R, B, eps=1e-3):
                             and RELIEF < d_in < 1.2:
                         bad.append(("props", f"in door opening {h['socket']}", tuple(round(c, 3) for c in v)))
     for v in B["furniture"].verts:
-        ok = False
+        ok = any(all(a[i] <= v[i] <= b[i] for i in range(3)) for (a, b) in R.visual_only)
         for f in R.fixtures:
             if "center" not in f or "size" not in f:
                 continue       # sensors, trays and other fixtures without a box
@@ -1084,6 +1117,7 @@ def main():
     samples = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 2048
     t0 = time.time()
     level, R = L.load(level_json, room_id)
+    R.load_labels(os.path.join(os.path.dirname(os.path.abspath(__file__)), "labels", level["levelId"] + ".json"))
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(
         ROOT, "Assets/_Project/Art/CompiledSchool", level["levelId"], room_id)
     os.makedirs(out, exist_ok=True)
@@ -1098,6 +1132,10 @@ def main():
     report["furniture"] = report.get("furniture", []) + F.place_furniture(R, B["furniture"], furniture_info, report)
     lamp_lights = lamps(R, B, level, report)
     check_clearance(R, B)
+    hits = label_hits(R, B)
+    report["labelHits"] = hits
+    if hits:
+        print("LABEL HITS " + R.id + ": " + ", ".join(hits))
     for k in VERTEX_LIT:      # fine parts: light per vertex (their faces are smaller than a light-map texel)
         B[k].modes = [P.VERTEX if m == P.BAKED else m for m in B[k].modes]
     objs = {k: b.build() for k, b in B.items() if not b.empty()}

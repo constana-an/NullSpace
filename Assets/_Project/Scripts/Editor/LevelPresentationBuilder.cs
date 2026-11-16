@@ -440,6 +440,8 @@ namespace NullSpace.EditorTools
     public static class NameplateDecor
     {
         public const string BoardName = "Board";
+        /// <summary>A style's own plate behind the two lines (School_v1: white enamel, Navy lettering): no greybox board.</summary>
+        public const string StylePlateName = "StylePlate";
 
         public static void Build()
         {
@@ -448,7 +450,7 @@ namespace NullSpace.EditorTools
             {
                 Transform name = plate.transform.Find(GreyboxRoomBuilder.NameplateNameLine);
                 Transform link = plate.transform.Find(GreyboxRoomBuilder.NameplateLinkLine);
-                if (name == null || link == null || plate.transform.Find(BoardName) != null) continue;
+                if (name == null || link == null || plate.transform.Find(BoardName) != null || plate.transform.Find(StylePlateName) != null) continue;
                 if (!name.gameObject.activeSelf)
                 {
                     link.GetComponent<TextMesh>().color = NullSpacePalette.Navy;

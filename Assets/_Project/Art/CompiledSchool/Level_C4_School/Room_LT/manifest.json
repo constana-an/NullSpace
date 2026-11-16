@@ -1,34 +1,28 @@
 {
  "levelId": "Level_C4_School",
  "roomId": "Room_LT",
- "hash": "cbf6b631c33d5dd4dd2b336b474963ac4b8148ec2cc5b225fdb827977ec272f5",
+ "hash": "3aab7c7785134333f147b09b127b3ca518aa4e884cf8c7b259071a934ea197a4",
  "styleVersion": "school-compiled-1",
- "scriptVersion": "85a9c826c0472ca869e91f11f32b528aed481e7b77b82d9e0730f326997ec6cb",
+ "scriptVersion": "ef09f3c137f09e98c5461471f88d6c61b71f1541a9cd640892889b8fa544b8bc",
  "lightmap": 512,
  "texelsPerMetre": 21.4,
- "triangles": 17740,
+ "triangles": 2050,
  "partTriangles": {
-  "shell": 1176,
-  "props": 3012,
-  "glow": 12,
-  "decal": 13540
+  "shell": 1174,
+  "props": 864,
+  "glow": 12
  },
  "floor": 1,
  "dadoSet": "A",
  "windows": [],
  "furniture": [],
  "lamps": 6,
- "blackboard": "W",
+ "blackboard": null,
  "kind": null,
  "backBoard": null,
  "plaque": null,
  "banner": null,
- "motto": {
-  "text": "止於至善",
-  "source": "SEU_Motto/motto_horizontal.svg",
-  "paths": 17,
-  "width": 1.28
- },
+ "motto": null,
  "furnitureFacingFallback": [],
  "openings": [
   "Socket_LT_u",
@@ -40,6 +34,6 @@
   "z": 7.7
  },
  "samples": 2048,
- "bakeSeconds": 57.1,
- "totalSeconds": 62.0
+ "bakeSeconds": 55.7,
+ "totalSeconds": 56.1
 }

@@ -1,16 +1,16 @@
 {
  "levelId": "Level_C4_School",
  "roomId": "Room_SHAFT",
- "hash": "1ad4654e01bbf0c3674b4b54c2bfe68a51e1c8907c8e707d8736d88a93436741",
+ "hash": "529c31b2f2bfe3767b87aa6b959e08161d2fa18678e33c4eb70195901e6d4f0c",
  "styleVersion": "school-compiled-1",
- "scriptVersion": "85a9c826c0472ca869e91f11f32b528aed481e7b77b82d9e0730f326997ec6cb",
+ "scriptVersion": "ef09f3c137f09e98c5461471f88d6c61b71f1541a9cd640892889b8fa544b8bc",
  "lightmap": 512,
  "texelsPerMetre": 19.5,
- "triangles": 9458,
+ "triangles": 9166,
  "partTriangles": {
   "shell": 552,
-  "props": 8896,
-  "glow": 10
+  "props": 8608,
+  "glow": 6
  },
  "floor": 1,
  "dadoSet": "A",
@@ -21,7 +21,7 @@
   }
  ],
  "furniture": [],
- "lamps": 5,
+ "lamps": 3,
  "blackboard": null,
  "kind": null,
  "backBoard": null,
@@ -44,6 +44,6 @@
   "z": 4.0
  },
  "samples": 2048,
- "bakeSeconds": 37.4,
- "totalSeconds": 38.3
+ "bakeSeconds": 41.6,
+ "totalSeconds": 42.4
 }
