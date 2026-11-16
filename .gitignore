@@ -73,3 +73,6 @@ Thumbs.db
 # Python caches from Tools/
 __pycache__/
 *.pyc
+
+# local-only font / lettering sources for compile-time glyph outlines (never shipped as files)
+/LocalFonts/

@@ -40,7 +40,7 @@ Editor/SchoolLevelStyle.cs（ILevelStyle "School_v1"）：先让基础实时风�
 4. **可旋转立方体（Room_LT）**：在立方体空间里烘焙，只用固定在壳上的灯；六面可以相同（用户早先定过"六面相同不是问题"），但要保留能认朝向的东西（阶梯教室：黑板墙、阶梯线条画在墙上、座位不建模或只贴在一面）。两个 0.6 m 光孔和孔框要清楚。
 5. **侧向重力竖井（Room_SHAFT）**：按它自己的重力装修（"地面"是西墙），楼层大字按竖井重力贴。
 6. **贴图**：程序生成（`Tools/Blender/school/gen_textures.py`，numpy + Pillow，无下载、无第三方许可），放 `Assets/_Project/Art/Textures/School/`。要用下载的素材必须先问用户。
-7. **文字**：门牌、标牌、楼层号、黑板字用网格字形（参考 `compile_comic_glyphs.py` 的做法）或贴图；字体只能用仓库里已有许可的字体子集；缺字要报出来，不要静默换字体。
+7. **文字**：门牌、标牌、楼层号、黑板标语、黑板报用网格字形（参考 `compile_comic_glyphs.py` 的做法）。字形来源只在本机（`LocalFonts/`，不入库、不进构建，登记在 `ThirdPartyLicenses/README.md`）：标语等 = `LocalFonts/NotoSansSC/NotoSansSC-wght.ttf`（上游完整可变字体，取 Regular / Bold 实例）；**校训「止於至善」= `LocalFonts/SEU_Motto/motto_horizontal.svg`（东南大学版集王羲之字，四个字的路径直接转网格，不带任何校徽校名）**。编译产物（字形网格）入库，所以没有 `LocalFonts/` 的机器仍能生成和构建；源缺失时编译器报错，不静默换字体。
 8. **Blender 调用**一律：`lockf -k /private/tmp/claude-501/-Users-shijiean-Dev-NullSpace/ec6a3163-28a5-41f0-9022-fc5073cfe0f2/scratchpad/blender.lock perl -e 'alarm 3600; exec @ARGV' /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P <脚本> -- <参数>`。Unity 一律走 `Tools/verify.sh`（带锁）。
 9. **体积**：光照图按每米 ≥ 12 纹素的最小图集；关注 Release 构建体积（现 150.5 MB），每步报增量。
 10. **不动第 3 章**：`Tools/Blender/comic/**`、`hero/**`、`Comic*.cs`、第 3 章资产只读；需要的函数复制到 `school/` 或以只读方式 import（import 的脚本要进哈希清单）。
@@ -65,4 +65,5 @@ Editor/SchoolLevelStyle.cs（ILevelStyle "School_v1"）：先让基础实时风�
 
 ## 5. 记录
 
+- 2026-11-15（P1 后）用户：「大致可以，但还是不像学校」→ 教室必须有课桌椅、讲台、黑板、中国式标语（关卡线加家具 `GDD/c4/Furniture_v0.1.md`）；墙裙色 = A 套（1F #7E9AAE、2F #C9A66B、3F #8FA87A、4F #B98378、5F #5F9E80）；校训 = 止于至善，用东南大学版集王羲之字；第 4 章标题 = 止于至善。
 - 2026-11-15：阶段 3 验收通过，进入阶段 4。用户同意：连廊与北楼之间 0.5 m 缝画成门斗 / 伸缩缝；构建内帧时在本阶段用真实房间量。
