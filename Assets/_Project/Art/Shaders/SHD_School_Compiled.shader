@@ -17,6 +17,7 @@
 // Albedo = texture x tint (both linear). The room is fully baked: no real-time light or shadow is read (contract §3),
 // so the result is the same whichever rooms are culled. A filmic curve (Narkowicz ACES fit) maps the HDR result
 // after _Exposure; real-time gameplay objects keep their own (untonemapped) look.
+// Outdoor surfaces of a room (facade tile, texture id 3) are scaled by _FacadeLight = exterior exposure / the room's.
 // SRP Batcher compatible.
 Shader "NullSpace/SHD_School_Compiled"
 {
@@ -34,6 +35,7 @@ Shader "NullSpace/SHD_School_Compiled"
         _Emissive ("Emissive multiplier (mode 1)", Range(0, 20)) = 4
         _UnlitLight ("Light for unlit surfaces (mode 2)", Range(0, 4)) = 1
         _Saturation ("Saturation after the curve", Range(0, 2)) = 1
+        _FacadeLight ("Light scale of facade tile (texture id 3)", Range(0.05, 2)) = 1
         _Detail0 ("Texture detail ids 0-3", Vector) = (1, 0.35, 0.3, 1)
         _Detail1 ("Texture detail ids 4-6", Vector) = (0.5, 1, 1, 1)
         _Sheen ("Dado sheen", Range(0, 1)) = 0.35
@@ -57,6 +59,7 @@ Shader "NullSpace/SHD_School_Compiled"
             half _Emissive;
             half _UnlitLight;
             half _Saturation;
+            half _FacadeLight;
             float4 _Detail0;
             float4 _Detail1;
             half _Sheen;
@@ -178,6 +181,9 @@ Shader "NullSpace/SHD_School_Compiled"
                 {
                     half3 light = SAMPLE_TEXTURE2D(_Light, sampler_Light, input.uvLight).rgb;
                     lit = albedo * light;
+                    // facade tile is only ever outdoors: a room's outside faces are exposed like the exterior, not
+                    // like its interior (white tile in the sun saturates at the interior exposure)
+                    if (input.id.x > 2.5 && input.id.x < 3.5) lit *= _FacadeLight;
                     if (input.id.x > 1.5 && input.id.x < 2.5)
                     {
                         half f = pow(1.0 - saturate(dot(normalize(input.normalWS), view)), 4.0);

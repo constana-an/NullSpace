@@ -1,17 +1,22 @@
-"""School exterior compiler (chapter 4, School_v1, P1 minimal): the courtyard, the north wing around the level's
-north-wing rooms, the playground, a perimeter wall, trees, distant housing and the sky, so views out of windows and
-the open galleries are not a void.
+"""School exterior compiler (chapter 4, School_v1, P4): everything outside the level's rooms, so views out of windows
+and the open galleries read as a school: the courtyard (paving, planted beds, flag platform, table-tennis tables,
+notice boards), the north wing round the level's north-wing rooms, dressing on the teaching block's courtyard front
+(slab bands, rainwater pipes, roof parapet), the bridge's columns and expansion joint, the playground (oval track,
+pitch, ball court), a perimeter wall, trees, distant housing and the sky.
 
   Blender -b --factory-startup -P Tools/Blender/school/compile_school_exterior.py -- <level.json> [--samples 1024]
         (writes Assets/_Project/Art/CompiledSchool/<levelId>/Exterior/{Exterior.fbx, Light.exr, manifest.json})
 
 Level space (Blender x = Unity x, Blender y = Unity z, Blender z = Unity y). Same vertex layout as the rooms
-(sgeom.py). Two kinds of surface:
-  baked (mode 0)  the near ground and the north-wing massing: Cycles bake with the level sun, sky and every room as a
-                  solid occluder box (so the teaching block's shadow falls across the courtyard)
-  unlit (mode 2)  far ground, playground, wall, trees, housing, sky dome: the tint already carries a simple sun term
+(sgeom.py). Three kinds of surface:
+  baked (mode 0)   the near ground and the massing: Cycles bake with the level sun, sky and every room as a solid
+                   occluder box (so the teaching block's shadow falls across the courtyard)
+  vertex (mode 4)  fine near parts (window bars, joint lines, pipes, kerbs, hedges, tables, the flag pole): light
+                   baked per vertex, as the rooms' furniture
+  unlit (mode 2)   far ground, playground, wall, street trees, housing, sky dome: the tint carries a simple sun term
 Nothing is placed inside any room's box (walls included): checked, raises. The north-wing massing is cut around the
-real rooms of the north wing (N3G, N301, N302) and the bridge (BR3).
+real rooms of the north wing (N3G, N301, N302) and the bridge (BR3). Only this file changes the exterior's hash:
+exterior-only tints live here (rgbk), not in spalette.py, which is hashed into all 41 rooms.
 """
 import json
 import math
@@ -98,12 +103,262 @@ def relight(tmp, far, sun_to):
 
 
 def tree(far, sun_to, x, z, rng):
-    """A street tree: tapered trunk, a fork of branches, a crown of lumpy balls (leaf tints vary per ball)."""
+    """A street tree, unlit with a simple sun term."""
     tmp = G.Buf("tree")
-    xf = M.Xf((x, z, GROUND_Y))
-    h = rng.uniform(2.6, 3.6)
-    M.cyl(tmp, xf, (0, 0, 0), (0, 0, h), 0.17, "trunk", r1=0.11, seg=7, ring=2.0, caps=(False, False))
-    r = rng.uniform(1.5, 2.1)
+    tree_into(tmp, x, z, rng)
+    relight(tmp, far, sun_to)
+
+
+def rgbk(hexs, tex=P.FLAT):
+    """A palette key local to the exterior (spalette.py is hashed into every room: not touched for exterior tints)."""
+    return ("rgb", P.srgb(hexs), tex)
+
+
+TERRA = rgbk("#B08572", P.TEX["FacadeTile"])    # muted terracotta tile (not the gameplay signal red)
+GLASS = rgbk("#86BCC4")                           # blue-green glass
+JOINT = rgbk("#A4A8A3")                           # tile joint / drip lines
+PAVE_A = rgbk("#C9C4B8", P.TEX["Terrazzo"])
+PAVE_B = rgbk("#BDB7AB", P.TEX["Terrazzo"])
+GROUND_NEAR = rgbk("#6E6A64")                     # cement yard, baked: in full sun it must stay a mid grey
+GROUND_FAR = rgbk("#B8B4AC")                      # the same yard past the baked square (unlit sun term is weaker)
+HEDGE = rgbk("#86A85C")
+HEDGE_TOP = rgbk("#9BBB6A")
+LEAVES = (rgbk("#8DB05A"), rgbk("#9CBF66"), rgbk("#7FA24E"))
+DOOR_DARK = rgbk("#5E3F2A")
+SHED = rgbk("#6F9BAA")
+PATH = rgbk("#A29D93")
+KERB = rgbk("#D6D2C8")
+CONCRETE = rgbk("#BEBAAF")
+POLE = rgbk("#DCDEDC")
+COURT = rgbk("#4F8A72")
+BOARD_ROOF = rgbk("#4E7268")
+SHEETS = [rgbk(h) for h in ("#F1E9D2", "#DCE8F0", "#F3DDBF", "#E3EEDD", "#F6F3EA")]
+COURTYARD = (-4.25, 29.75, 7.75, 19.75)          # x0, x1, y0, y1 between the two blocks
+
+
+def clear_of(rooms, lo, hi, eps=0.02):
+    """True when the box lo..hi does not reach into any room's outer box."""
+    for (_, rl, rh) in rooms:
+        if all(lo[i] < rh[i] - eps and hi[i] > rl[i] + eps for i in range(3)):
+            return False
+    return True
+
+
+def bx(buf, lo, hi, key, rooms=None, **kw):
+    lo, hi = V(lo), V(hi)
+    if rooms is not None and not clear_of(rooms, lo, hi):
+        return False
+    G.box(buf, (lo + hi) / 2, hi - lo, key, **kw)
+    return True
+
+
+def move(tmp, dst, mode):
+    """Moves the faces of a scratch Buf into another buffer with one surface mode."""
+    for fi, face in enumerate(tmp.faces):
+        dst.poly([tmp.verts[i] for i in face], tmp.keys[fi], None, mode, tmp.uvax[fi], tmp.smooth[fi])
+
+
+def ground(near, far, rooms, sun_to):
+    """Near ground (baked): x [-40, 70], z [-34, 64] minus room footprints at ground level; two-tone paving slabs in
+    the courtyard, a path along the south front. Far ground (unlit) out to 400 m."""
+    x0, x1, y0, y1 = -40.0, 70.0, -34.0, 64.0
+    holes = []
+    for (_, lo, hi) in rooms:
+        if lo.z < 1.0:
+            holes.append((lo.x - x0, hi.x - x0, lo.y - y0, hi.y - y0))
+    cx0, cx1, cy0, cy1 = COURTYARD
+    cuts_u = [u for h in holes for u in h[:2]] + [x * 5.0 - x0 for x in range(-7, 14)] + \
+             [cx0 + 2.0 * i - x0 for i in range(18)]
+    cuts_v = [v for h in holes for v in h[2:]] + [z * 5.0 - y0 for z in range(-6, 13)] + \
+             [cy0 + 2.0 * i - y0 for i in range(7)] + [-9.0 - y0, -4.25 - y0]
+
+    def key(u, v):
+        x, z = u + x0, v + y0
+        if cx0 < x < cx1 and cy0 < z < cy1:
+            return PAVE_A if (int((x - cx0) // 2.0) + int((z - cy0) // 2.0)) % 2 == 0 else PAVE_B
+        if -10.0 < x < 45.0 and -9.0 < z < -4.25:
+            return PATH
+        return GROUND_NEAR
+    # overlapping holes would leave a cell twice cut: grid() drops any cell whose centre is in any hole
+    G.grid(near, (x0, y0, GROUND_Y), (1, 0, 0), (0, 1, 0), x1 - x0, y1 - y0, holes, key, (0, 0, 1),
+           ucuts=cuts_u, vcuts=cuts_v)
+    U = Unlit(far, sun_to)
+    R = 400.0
+    for (a0, a1, b0, b1) in ((-R, x0, -R, R), (x1, R, -R, R), (x0, x1, -R, y0), (x0, x1, y1, R)):
+        U.quad((a0, b0, GROUND_Y - 0.02), (a1 - a0, 0, 0), (0, b1 - b0, 0), GROUND_FAR, (0, 0, 1))
+
+
+def stadium(cx, cy, a, r, n=14):
+    """Outline of a running-track shape: two straights of half-length a, two half circles of radius r."""
+    pts = []
+    for k in range(n + 1):
+        t = -math.pi / 2 + math.pi * k / n
+        pts.append((cx + a + r * math.cos(t), cy + r * math.sin(t)))
+    for k in range(n + 1):
+        t = math.pi / 2 + math.pi * k / n
+        pts.append((cx - a + r * math.cos(t), cy + r * math.sin(t)))
+    return pts
+
+
+def playground(far, sun_to):
+    """South of the school: an oval red track (5 lanes) round a grass field with pitch lines and two goals, a ball
+    court with hoops to the east. Unlit (open ground in full sun)."""
+    U = Unlit(far, sun_to)
+    up = (0, 0, 1)
+    cx, cy, a = 19.0, -22.5, 21.0
+
+    def flat(pts, z, key):
+        far.poly([(x, y, GROUND_Y + z) for (x, y) in pts], fake_lit(key, up, sun_to), up, P.UNLIT)
+
+    def ring(r0, r1, z, key):
+        o, i = stadium(cx, cy, a, r1), stadium(cx, cy, a, r0)
+        for k in range(len(o)):
+            j = (k + 1) % len(o)
+            flat([i[k], o[k], o[j], i[j]], z, key)
+    r_in, lane = 6.2, 0.95
+    ring(r_in, r_in + 5 * lane, 0.03, "track")
+    for k in range(6):
+        ring(r_in + k * lane - 0.03, r_in + k * lane + 0.03, 0.06, "lane")
+    flat(stadium(cx, cy, a, r_in - 0.03), 0.03, "grass")
+    # pitch lines: touch lines, half-way line, centre circle, two goals
+    w, h = 17.5, 5.0
+    for (x0_, y0_, sx, sy) in ((cx - w, cy - h, 2 * w, 0.08), (cx - w, cy + h - 0.08, 2 * w, 0.08), (cx - w, cy - h, 0.08, 2 * h),
+                               (cx + w - 0.08, cy - h, 0.08, 2 * h), (cx - 0.04, cy - h, 0.08, 2 * h)):
+        U.quad((x0_, y0_, GROUND_Y + 0.06), (sx, 0, 0), (0, sy, 0), "lane", up)
+    n = 20
+    for k in range(n):
+        t0, t1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        flat([(cx + 1.8 * math.cos(t0), cy + 1.8 * math.sin(t0)), (cx + 1.88 * math.cos(t0), cy + 1.88 * math.sin(t0)),
+              (cx + 1.88 * math.cos(t1), cy + 1.88 * math.sin(t1)), (cx + 1.8 * math.cos(t1), cy + 1.8 * math.sin(t1))], 0.06, "lane")
+    tmp = G.Buf("goals")
+    for s_ in (-1, 1):
+        gx = cx + s_ * w
+        M.tube(tmp, M.Xf((gx, cy, GROUND_Y)), [(0, -1.5, 0), (0, -1.5, 2.0), (0, 1.5, 2.0), (0, 1.5, 0)], 0.05, POLE, seg=5, bend=0.05)
+    # ball court east of the track: green surface, white lines, two hoops
+    bx0, bx1, by0, by1 = 53.0, 68.0, -33.0, -7.0
+    U.quad((bx0, by0, GROUND_Y + 0.03), (bx1 - bx0, 0, 0), (0, by1 - by0, 0), COURT, up)
+    for (x0_, y0_, sx, sy) in ((bx0 + 0.5, by0 + 0.5, bx1 - bx0 - 1.0, 0.08), (bx0 + 0.5, by1 - 0.58, bx1 - bx0 - 1.0, 0.08),
+                               (bx0 + 0.5, by0 + 0.5, 0.08, by1 - by0 - 1.0), (bx1 - 0.58, by0 + 0.5, 0.08, by1 - by0 - 1.0),
+                               (bx0 + 0.5, (by0 + by1) / 2 - 0.04, bx1 - bx0 - 1.0, 0.08)):
+        U.quad((x0_, y0_, GROUND_Y + 0.06), (sx, 0, 0), (0, sy, 0), "lane", up)
+    for s_ in (-1, 1):
+        hy_ = (by0 + by1) / 2 + s_ * ((by1 - by0) / 2 - 0.3)
+        xf = M.Xf(((bx0 + bx1) / 2, hy_, GROUND_Y))
+        M.tube(tmp, xf, [(0, 0, 0), (0, 0, 2.9), (0, -s_ * 1.0, 3.2)], 0.07, POLE, seg=5, bend=0.3)
+        M.rbox(tmp, xf, (-0.9, -s_ * 1.0 - 0.03, 2.8), (0.9, -s_ * 1.0 + 0.03, 3.85), "lane", r=0.0)
+    relight(tmp, far, sun_to)
+
+
+def main_block(near, fine, level, rooms):
+    """Dressing hung on the teaching block's courtyard front, all of it OUTSIDE the room boxes: projecting slab-edge
+    bands at every floor line, rainwater pipes down three piers, a roof parapet with a coping."""
+    front = 7.75                                   # north face of the galleries (Blender y)
+    n = 0
+    for f in range(1, 5):
+        z = 4.0 * f
+        for (xa, xb) in ((-8.75, -4.25), (-4.25, 4.75), (4.75, 8.25), (8.25, 29.75), (29.75, 34.25)):
+            n += bool(bx(near, (xa, front, z - 0.45), (xb, front + 0.08, z + 0.05), "facade_band", rooms, skip=("-y",)))
+            if clear_of(rooms, V((xa, front, z - 0.5)), V((xb, front + 0.1, z - 0.45))):
+                fine.quad((xa, front + 0.085, z - 0.2), (xb - xa, 0, 0), (0, 0, 0.02), JOINT, (0, 1, 0))
+    for x in (3.9, 12.75, 21.25):
+        M.cyl(fine, M.Xf((x, front + 0.2, GROUND_Y)), (0, 0, 0), (0, 0, 20.3 - GROUND_Y), 0.055, JOINT, seg=6, ring=2.0)
+        for z in (3.0, 7.0, 11.0, 15.0, 19.0):     # brackets back to the wall
+            M.rbox(fine, M.Xf((x, front + 0.085, z)), (-0.02, 0, -0.02), (0.02, 0.07, 0.02), JOINT, r=0.0)
+    # roof parapet + coping round the classroom range (the stair tower at the west end is taller)
+    top, xa, xb, ya, yb = 20.25, -4.25, 34.25, -4.25, 7.75
+    for (lo, hi) in (((xa, yb - 0.24, top), (xb, yb, top + 0.9)), ((xa, ya, top), (xb, ya + 0.24, top + 0.9)),
+                     ((xa, ya + 0.24, top), (xa + 0.24, yb - 0.24, top + 0.9)), ((xb - 0.24, ya + 0.24, top), (xb, yb - 0.24, top + 0.9))):
+        bx(near, lo, hi, "outer", rooms, skip=("-z",))
+    bx(near, (xa - 0.05, yb - 0.3, top + 0.9), (xb + 0.05, yb + 0.06, top + 0.97), "coping", rooms)
+    return n
+
+
+def bridge(near, fine, rooms):
+    """Under and behind the third-floor bridge: two pairs of columns with a beam, and the expansion joint between
+    the bridge's end and the north wing (a 0.5 m gap in the level data) closed by a metal sleeve."""
+    by = {rid: (lo, hi) for (rid, lo, hi) in rooms}
+    if "Room_BR3" not in by or "Room_N3G" not in by:
+        return
+    lo, hi = by["Room_BR3"]
+    for y in (lo.y + 3.2, hi.y - 3.2):
+        for x in (lo.x + 0.1, hi.x - 0.5):
+            bx(near, (x, y - 0.2, GROUND_Y), (x + 0.4, y + 0.2, lo.z - 0.45), "outer", skip=("-z", "+z"))
+        bx(near, (lo.x + 0.1, y - 0.2, lo.z - 0.45), (hi.x - 0.1, y + 0.2, lo.z), "facade_band", skip=("+z",))
+    ya, yb = hi.y, by["Room_N3G"][0].y              # the gap: 19.25 .. 19.75
+    if yb - ya < 0.05:
+        return
+    steel = rgbk("#AEB3B1")
+    dark = rgbk("#4A4F4E")
+    for (o, a_, b_, n) in (((lo.x, ya, lo.z), (0, 0, hi.z - lo.z), (0, yb - ya, 0), (-1, 0, 0)),
+                           ((hi.x, ya, lo.z), (0, 0, hi.z - lo.z), (0, yb - ya, 0), (1, 0, 0)),
+                           ((lo.x, ya, hi.z), (hi.x - lo.x, 0, 0), (0, yb - ya, 0), (0, 0, 1)),
+                           ((lo.x, ya, lo.z), (hi.x - lo.x, 0, 0), (0, yb - ya, 0), (0, 0, -1))):
+        o, a_, b_, n = V(o), V(a_), V(b_), V(n)
+        for side in (1, -1):                         # outside and inside of the sleeve
+            M.plate(fine, M.Xf(), o, a_, b_, steel, cell=1.0, normal=n * side)
+        M.plate(fine, M.Xf(), o + b_ * 0.42 + n * 0.004, a_, b_ * 0.16, dark, cell=1.0, normal=n)
+
+
+def courtyard(near, fine, rooms, rng):
+    """Between the blocks: two planted beds (kerb, grass, clipped hedge, a tree), the flag platform and pole between
+    them, concrete table-tennis tables, a row of roofed notice boards at the open west end."""
+    z0 = GROUND_Y
+    for (xa, xb) in ((10.5, 16.5), (21.5, 27.5)):
+        ya, yb = 11.0, 16.5
+        for (lo, hi) in (((xa, ya, z0), (xb, ya + 0.2, z0 + 0.3)), ((xa, yb - 0.2, z0), (xb, yb, z0 + 0.3)),
+                         ((xa, ya + 0.2, z0), (xa + 0.2, yb - 0.2, z0 + 0.3)), ((xb - 0.2, ya + 0.2, z0), (xb, yb - 0.2, z0 + 0.3))):
+            M.rbox(fine, M.Xf(), lo, hi, KERB, r=0.015, cell=(1.0, 1.0, None), skip=("-z",))
+        G.grid(near, (xa + 0.2, ya + 0.2, z0 + 0.24), (1, 0, 0), (0, 1, 0), xb - xa - 0.4, yb - ya - 0.4, [],
+               lambda u, v: "grass", (0, 0, 1), ucuts=[1.4, 2.8, 4.2], vcuts=[1.7, 3.4])
+        for (ha, hb) in ((ya + 0.45, ya + 1.05), (yb - 1.05, yb - 0.45)):      # clipped hedges along the long sides
+            M.rbox(fine, M.Xf(), (xa + 0.45, ha, z0 + 0.24), (xb - 0.45, hb, z0 + 0.95), HEDGE, r=0.07, seg=2,
+                   cell=(0.7, None, None), skip=("-z",), keys={"+z": HEDGE_TOP})
+        tmp = G.Buf("tree")
+        tree_into(tmp, (xa + xb) / 2, (ya + yb) / 2, rng, z=z0 + 0.24, scale=0.85, leaves=LEAVES)
+        move(tmp, fine, P.VERTEX)
+    # flag platform: two steps and a steel pole (the flag is down for the afternoon)
+    fx, fy = 19.0, 13.75
+    M.rbox(fine, M.Xf(), (fx - 1.6, fy - 1.6, z0), (fx + 1.6, fy + 1.6, z0 + 0.18), CONCRETE, r=0.02, cell=(0.8, 0.8, None), skip=("-z",))
+    M.rbox(fine, M.Xf(), (fx - 1.1, fy - 1.1, z0 + 0.18), (fx + 1.1, fy + 1.1, z0 + 0.36), KERB, r=0.02, cell=(0.55, 0.55, None), skip=("-z",))
+    M.cyl(fine, M.Xf((fx, fy, z0 + 0.36)), (0, 0, 0), (0, 0, 11.0), 0.06, POLE, r1=0.035, seg=8, ring=1.5)
+    M.lathe(fine, M.Xf((fx, fy, z0 + 11.36)), (0, 0, 0), (0, 0, 1), [(0.0, 0.0), (0.09, 0.05), (0.09, 0.1), (0.0, 0.16)], POLE, seg=8)
+    # table-tennis tables (cast concrete): a slab on two walls, a low concrete "net"
+    for (tx, ty) in ((-1.6, 11.0), (-1.6, 15.6), (2.1, 13.3)):
+        xf = M.Xf((tx, ty, z0))
+        M.rbox(fine, xf, (-0.76, -1.37, 0.68), (0.76, 1.37, 0.76), CONCRETE, r=0.01, cell=(0.5, 0.5, None))
+        for s_ in (-1, 1):
+            M.rbox(fine, xf, (-0.6, s_ * 0.85 - 0.06, 0.0), (0.6, s_ * 0.85 + 0.06, 0.68), CONCRETE, r=0.0, cell=(0.6, None, 0.34),
+                   skip=("-z", "+z"))
+        M.rbox(fine, xf, (-0.76, -0.03, 0.76), (0.76, 0.03, 0.9), KERB, r=0.0, skip=("-z",))
+    # notice boards facing east at the west end
+    for ny in (9.7, 13.75, 17.8):
+        xf = M.Xf((-3.9, ny - 1.7, z0))
+        for py in (0.0, 3.4):
+            M.rbox(fine, xf, (-0.04, py - 0.04, 0.0), (0.04, py + 0.04, 2.45), BOARD_ROOF, r=0.0, cell=(None, None, 0.8), skip=("-z",))
+        M.rbox(fine, xf, (-0.03, 0.04, 0.85), (0.03, 3.36, 2.2), SHEETS[4], r=0.0, cell=(None, 0.6, 0.45))
+        M.rbox(fine, xf, (-0.35, -0.2, 2.45), (0.45, 3.6, 2.51), BOARD_ROOF, r=0.0, cell=(0.4, 0.6, None))
+        for i in range(5):
+            c = SHEETS[(i + int(ny)) % 4]
+            fine.quad(xf.P((0.034, 0.25 + i * 0.62, 1.05 + 0.1 * (i % 2))), (0, 0.5, 0), (0, 0, 0.75), c, (1, 0, 0), mode=P.VERTEX)
+
+
+def bike_shed(fine):
+    """West yard: a cycle shed (a thin roof on steel posts, a rail to lean bicycles on)."""
+    xa, xb, ya, yb, z0 = -17.5, -13.5, 8.5, 20.5, GROUND_Y
+    for i in range(5):
+        y = ya + 0.3 + i * (yb - ya - 0.6) / 4
+        for x in (xa + 0.3, xb - 0.3):
+            M.rbox(fine, M.Xf((x, y, z0)), (-0.04, -0.04, 0), (0.04, 0.04, 2.3), POLE, r=0.0, cell=(None, None, 1.15), skip=("-z", "+z"))
+    M.rbox(fine, M.Xf(), (xa, ya, z0 + 2.3), (xb, yb, z0 + 2.36), SHED, r=0.0, cell=(1.0, 1.0, None))
+    M.cyl(fine, M.Xf(((xa + xb) / 2, ya + 0.3, z0 + 0.8)), (0, 0, 0), (0, yb - ya - 0.6, 0), 0.025, POLE, seg=5, ring=1.5)
+
+
+def tree_into(tmp, x, y, rng, z=None, scale=1.0, leaves=("leaf", "leaf2", "leaf3")):
+    """A street tree into a scratch buffer: tapered trunk, a fork of branches, a crown of lumpy balls."""
+    xf = M.Xf((x, y, GROUND_Y if z is None else z))
+    h = rng.uniform(2.6, 3.6) * scale
+    M.cyl(tmp, xf, (0, 0, 0), (0, 0, h), 0.17 * scale, "trunk", r1=0.11 * scale, seg=7, ring=2.0, caps=(False, False))
+    r = rng.uniform(1.5, 2.1) * scale
     top = V((0, 0, h))
     balls = [(V((0, 0, r * 0.75)), 1.0)]
     n = rng.randint(4, 5)
@@ -113,45 +368,15 @@ def tree(far, sun_to, x, z, rng):
     for i, (c, k) in enumerate(balls):
         if i > 0:
             M.cyl(tmp, xf, top - V((0, 0, 0.3)), top + c * 0.8, 0.06, "trunk", r1=0.03, seg=5, ring=2.0, caps=(False, False))
-        key = ("leaf", "leaf2", "leaf3")[rng.randrange(3)]
+        key = leaves[rng.randrange(3)]
         M.blob(tmp, xf, top + c, r * k, lambda n_, key=key: key, seed=rng.uniform(0, 9), squash=0.82, detail=1)
-    relight(tmp, far, sun_to)
 
 
-def ground(near, far, rooms, sun_to):
-    """Near ground (baked): x [-40, 70], z [-34, 64] minus room footprints at ground level; courtyard paving between
-    the blocks. Far ground (unlit) out to 400 m, the playground south of the school."""
-    x0, x1, y0, y1 = -40.0, 70.0, -34.0, 64.0
-    holes = []
-    for (_, lo, hi) in rooms:
-        if lo.z < 1.0:
-            holes.append((lo.x - x0, hi.x - x0, lo.y - y0, hi.y - y0))
-    cuts_u = [u for h in holes for u in h[:2]] + [x * 5.0 - x0 for x in range(-7, 14)]
-    cuts_v = [v for h in holes for v in h[2:]] + [z * 5.0 - y0 for z in range(-6, 13)]
-
-    def key(u, v):
-        x, z = u + x0, v + y0
-        if -4.6 < x < 30.0 and 7.75 < z < 19.75:
-            return "courtyard"
-        return "ground"
-    # overlapping holes would leave a cell twice cut: grid() drops any cell whose centre is in any hole
-    G.grid(near, (x0, y0, GROUND_Y), (1, 0, 0), (0, 1, 0), x1 - x0, y1 - y0, holes, key, (0, 0, 1),
-           ucuts=cuts_u, vcuts=cuts_v)
-    U = Unlit(far, sun_to)
-    R = 400.0
-    for (a0, a1, b0, b1) in ((-R, x0, -R, R), (x1, R, -R, R), (x0, x1, -R, y0), (x0, x1, y1, R)):
-        U.quad((a0, b0, GROUND_Y - 0.02), (a1 - a0, 0, 0), (0, b1 - b0, 0), "ground", (0, 0, 1))
-    # playground south of the school: red track round a green field (rectangle in P1)
-    for (a0, a1, b0, b1, k, dz) in ((-14, 52, -32, -12, "track", 0.01), (-8, 46, -28.5, -15.5, "grass", 0.02)):
-        U.quad((a0, b0, GROUND_Y + dz), (a1 - a0, 0, 0), (0, b1 - b0, 0), k, (0, 0, 1))
-    for i in range(1, 6):
-        b = -32 + i * 0.6
-        U.quad((-14, b, GROUND_Y + 0.015), (66, 0, 0), (0, 0.06, 0), "lane", (0, 0, 1))
-
-
-def north_wing(near, rooms):
-    """Massing of the north wing round the real north-wing rooms: gallery side facing the courtyard (parapet, coping,
-    columns, a recessed classroom wall with dark windows), white strip-tile walls, a flat roof with a parapet."""
+def north_wing(near, fine, rooms):
+    """The north wing round its real rooms: a gallery front facing the courtyard on every storey (tile parapet with
+    joint lines and a coping, terracotta-tiled columns, a projecting slab band), the classroom wall behind it (dado,
+    wood doors, steel windows with blue-green glass), a stair block at the west end with a tall glazed strip, a flat
+    roof with a parapet, a stair bulkhead and a water tank."""
     by = {rid: (lo, hi) for (rid, lo, hi) in rooms}
     if "Room_N3G" not in by:
         return 0
@@ -160,53 +385,82 @@ def north_wing(near, rooms):
     zg0, zg1 = glo.y, ghi.y          # gallery 19.75 .. 23.25
     zb1 = max(by[r][1].y for r in ("Room_N301", "Room_N302") if r in by)  # back of the classrooms
     real_floor = int(round(glo.z + 0.25)) // 4   # storey index of the real rooms (2 = third floor)
+    bay = (x1 - x0) / 3
+    wins = [b * bay + u for b in range(3) for u in (2.7, 5.6)]       # 2.5 m windows, two per classroom
+    doors = [b * bay + 0.9 for b in range(3)]
+    cols = [x0 + 0.2 + k * (x1 - x0 - 0.4) / 6 for k in range(7)]
     n = 0
     for f in range(5):
         y0 = f * 4.0 - 0.25 if f else GROUND_Y
         y1 = f * 4.0 + 3.75
+        fl = f * 4.0                  # finished floor
         if f == real_floor:
             # only the part west of the real classrooms (a stair / toilet core), behind the real gallery
             xs = min(by[r][0].x for r in ("Room_N301", "Room_N302") if r in by)
             G.box(near, ((x0 + xs) / 2 - 0.01, (zg1 + zb1) / 2 + 0.01, (glo.z + ghi.z) / 2), (xs - x0 - 0.04, zb1 - zg1 - 0.04, ghi.z - glo.z),
                   "outer", skip=("-y",))
+            # the slab band and the joint lines run on across the real gallery's front (outside its box)
+            bx(near, (x0, zg0 - 0.08, y1 - 0.45), (x1, zg0, y1), "facade_band", skip=("+y",))
+            for zz in (0.35, 0.6, 0.85):
+                fine.quad((x0, zg0 - 0.006, fl + zz), (x1 - x0, 0, 0), (0, 0, 0.022), JOINT, (0, -1, 0))
             n += 1
             continue
         h = y1 - y0
         # classroom block behind the gallery
         G.box(near, ((x0 + x1) / 2, (zg1 + zb1) / 2, (y0 + y1) / 2), (x1 - x0, zb1 - zg1, h), "outer", skip=("-y",))
-        # recessed classroom wall (the gallery's back wall) with dark windows and doors
+        # the classroom wall (the gallery's back wall): dado, windows, doors
         G.grid(near, (x0, zg1, y0), (1, 0, 0), (0, 0, 1), x1 - x0, h,
-               [(u, u + 2.4, 1.3, 2.8) for u in (2.0, 6.0, 10.5, 14.5, 19.0, 23.0)] +
-               [(u, u + 1.1, 0.25, 2.45) for u in (4.6, 13.1, 21.6)],
-               lambda u, v: "plaster" if v > 1.45 else ("rgb", P.dado(f + 1), P.TEX["DadoPaint"]), (0, -1, 0),
-               vcuts=[1.45])
-        for u in (2.0, 6.0, 10.5, 14.5, 19.0, 23.0):
-            near.quad((x0 + u, zg1 + 0.12, y0 + 1.3), (2.4, 0, 0), (0, 0, 1.5), "glass_blue", (0, -1, 0))
-            for k in range(4):      # steel frame and mullions in front of the glass
-                near.quad((x0 + u + 0.8 * k - 0.025 + (0.025 if k == 0 else 0) - (0.025 if k == 3 else 0), zg1 + 0.1, y0 + 1.3),
-                          (0.05, 0, 0), (0, 0, 1.5), "steel", (0, -1, 0))
-            for zz in (1.3, 2.3, 2.75):
-                near.quad((x0 + u, zg1 + 0.1, y0 + zz), (2.4, 0, 0), (0, 0, 0.05), "steel", (0, -1, 0))
-        for u in (4.6, 13.1, 21.6):
-            near.quad((x0 + u, zg1 + 0.1, y0 + 0.25), (1.1, 0, 0), (0, 0, 2.2), "door_wood", (0, -1, 0))
+               [(u, u + 2.5, fl + 1.05 - y0, fl + 2.75 - y0) for u in wins] + [(u, u + 1.1, fl - y0, fl + 2.2 - y0) for u in doors],
+               lambda u, v: "plaster" if v > fl + 1.2 - y0 else ("rgb", P.dado(f + 1), P.TEX["DadoPaint"]), (0, -1, 0),
+               vcuts=[fl + 1.2 - y0], ucuts=[(x1 - x0) * i / 12 for i in range(1, 12)])
+        for u in wins:
+            near.quad((x0 + u, zg1 + 0.08, fl + 1.05), (2.5, 0, 0), (0, 0, 1.7), GLASS, (0, -1, 0))
+            for k in range(4):      # steel frame, two mullions, a transom, in front of the glass
+                ux = (0.0, 0.81, 1.64, 2.45)[k]
+                fine.quad((x0 + u + ux, zg1 + 0.03, fl + 1.05), (0.05, 0, 0), (0, 0, 1.7), "steel", (0, -1, 0))
+            for zz in (1.05, 2.25, 2.70):
+                fine.quad((x0 + u, zg1 + 0.03, fl + zz), (2.5, 0, 0), (0, 0, 0.05), "steel", (0, -1, 0))
+        for u in doors:
+            near.quad((x0 + u, zg1 + 0.06, fl), (1.1, 0, 0), (0, 0, 2.2), "door_wood", (0, -1, 0))
         # gallery floor slab + ceiling (underside of the next slab)
         G.box(near, ((x0 + x1) / 2, (zg0 + zg1) / 2, y0 + 0.125), (x1 - x0, zg1 - zg0, 0.25), "terrazzo", skip=("-z",))
         G.box(near, ((x0 + x1) / 2, (zg0 + zg1) / 2, y1 - 0.15), (x1 - x0, zg1 - zg0, 0.3), "ceiling", skip=("+z",))
-        # parapet 1.1 m + coping, and columns every ~8.5 m
-        G.box(near, ((x0 + x1) / 2, zg0 + 0.12, y0 + 0.25 + 0.55), (x1 - x0, 0.24, 1.1), "outer")
-        G.box(near, ((x0 + x1) / 2, zg0 + 0.12, y0 + 0.25 + 1.13), (x1 - x0, 0.36, 0.06), "coping")
-        for k in range(4):
-            cx = x0 + 0.2 + k * (x1 - x0 - 0.4) / 3
-            G.box(near, (cx, zg0 + 0.2, (y0 + y1) / 2), (0.4, 0.4, h), "outer")
-        # slab edge band
-        G.box(near, ((x0 + x1) / 2, zg0 + 0.15, y1 - 0.15), (x1 - x0, 0.3, 0.3), "facade_band")
+        # parapet 1.1 m + coping + three joint lines, terracotta columns standing 4 cm proud
+        G.box(near, ((x0 + x1) / 2, zg0 + 0.12, fl + 0.55), (x1 - x0, 0.24, 1.1), "outer")
+        G.box(near, ((x0 + x1) / 2, zg0 + 0.12, fl + 1.13), (x1 - x0, 0.36, 0.06), "coping")
+        for zz in (0.35, 0.6, 0.85):
+            fine.quad((x0, zg0 - 0.006, fl + zz), (x1 - x0, 0, 0), (0, 0, 0.022), JOINT, (0, -1, 0))
+        for cx in cols:
+            G.box(near, (cx, zg0 + 0.16, (fl + 1.16 + y1 - 0.45) / 2), (0.4, 0.4, y1 - 0.45 - fl - 1.16), TERRA, skip=("-z", "+z"))
+        # slab edge band, proud of the parapet
+        G.box(near, ((x0 + x1) / 2, zg0 + 0.11, y1 - 0.225), (x1 - x0, 0.38, 0.45), "facade_band")
         n += 1
-    # roof + parapet
+    # stair block at the west end: tile walls, a tall glazed strip with bars at every landing, a door
+    xw = COURTYARD[0] - 0.35
     top = 20.0
-    G.box(near, ((x0 + x1) / 2, (zg0 + zb1) / 2, top + 0.1), (x1 - x0, zb1 - zg0, 0.2), "roof")
-    for (cx, cy, sx, sy) in (((x0 + x1) / 2, zg0 + 0.1, x1 - x0, 0.2), ((x0 + x1) / 2, zb1 - 0.1, x1 - x0, 0.2),
-                             (x0 + 0.1, (zg0 + zb1) / 2, 0.2, zb1 - zg0), (x1 - 0.1, (zg0 + zb1) / 2, 0.2, zb1 - zg0)):
-        G.box(near, (cx, cy, top + 0.6), (sx, sy, 0.8), "facade_band")
+    G.box(near, ((xw + x0) / 2, (zg0 + zb1) / 2, (GROUND_Y + top) / 2), (x0 - xw - 0.02, zb1 - zg0, top - GROUND_Y), "outer", skip=("-z", "+z"))
+    sx = (xw + x0) / 2
+    near.quad((sx - 1.0, zg0 - 0.02, 2.6), (2.0, 0, 0), (0, 0, 16.2), GLASS, (0, -1, 0))
+    for k in range(17):
+        fine.quad((sx - 1.0, zg0 - 0.03, 2.6 + k * 1.0125 - 0.025), (2.0, 0, 0), (0, 0, 0.05), "steel", (0, -1, 0))
+    for ux in (-1.0, -0.025, 0.95):
+        fine.quad((sx + ux, zg0 - 0.03, 2.6), (0.05, 0, 0), (0, 0, 16.2), "steel", (0, -1, 0))
+    near.quad((sx - 0.8, zg0 - 0.02, GROUND_Y), (1.6, 0, 0), (0, 0, 2.25), DOOR_DARK, (0, -1, 0))
+    for (ux, w_) in ((-0.86, 0.06), (0.8, 0.06), (-0.02, 0.04)):
+        fine.quad((sx + ux, zg0 - 0.03, GROUND_Y), (w_, 0, 0), (0, 0, 2.3), "steel", (0, -1, 0))
+    for f in range(1, 5):
+        for (ua, ub) in ((xw, sx - 1.0), (sx + 1.0, x0)):
+            fine.quad((ua, zg0 - 0.006, f * 4.0 - 0.2), (ub - ua, 0, 0), (0, 0, 0.03), JOINT, (0, -1, 0))
+    # roof + parapet, a stair bulkhead and a water tank on legs
+    G.box(near, ((xw + x1) / 2, (zg0 + zb1) / 2, top + 0.1), (x1 - xw, zb1 - zg0, 0.2), "roof")
+    for (cx, cy, sx_, sy) in (((xw + x1) / 2, zg0 + 0.1, x1 - xw, 0.2), ((xw + x1) / 2, zb1 - 0.1, x1 - xw, 0.2),
+                              (xw + 0.1, (zg0 + zb1) / 2, 0.2, zb1 - zg0), (x1 - 0.1, (zg0 + zb1) / 2, 0.2, zb1 - zg0)):
+        G.box(near, (cx, cy, top + 0.6), (sx_, sy, 0.8), "facade_band")
+    G.box(near, (sx, zg0 + 4.5, top + 1.5), (5.0, 5.0, 2.6), "outer", skip=("-z",))
+    tx, ty = x0 + 15.0, zg0 + 5.5
+    for (dx, dy) in ((-0.8, -0.8), (0.8, -0.8), (-0.8, 0.8), (0.8, 0.8)):
+        M.rbox(fine, M.Xf((tx + dx, ty + dy, top + 0.2)), (-0.08, -0.08, 0), (0.08, 0.08, 0.9), CONCRETE, r=0.0, skip=("-z",))
+    M.cyl(fine, M.Xf((tx, ty, top + 1.1)), (0, 0, 0), (0, 0, 1.9), 1.25, rgbk("#C8CCCB"), seg=14, ring=0.8)
     return n
 
 
@@ -289,16 +543,24 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     rooms = boxes_of(level)
     sun_to = -C.sun_travel(level)
-    near, far, sky = G.Buf("near"), G.Buf("far"), G.Buf("sky")
+    near, fine, far, sky = G.Buf("near"), G.Buf("fine"), G.Buf("far"), G.Buf("sky")
     ground(near, far, rooms, sun_to)
-    wings = north_wing(near, rooms)
+    wings = north_wing(near, fine, rooms)
+    bands = main_block(near, fine, level, rooms)
+    bridge(near, fine, rooms)
+    courtyard(near, fine, rooms, random.Random(9))
+    bike_shed(fine)
+    playground(far, sun_to)
     far_things(far, sun_to, level)
     sky_dome(sky, sun_to)
-    check_outside_rooms([near, far], rooms)
+    check_outside_rooms([near, fine, far], rooms)
+    fine.modes = [P.VERTEX] * len(fine.modes)     # fine parts: light per vertex (smaller than a light-map texel)
     occ = G.Buf("RoomBoxes")
     for (_, lo, hi) in rooms:
         G.box(occ, (lo + hi) / 2, hi - lo, "outer")
-    objs = {k: b.build() for k, b in (("near", near), ("far", far), ("sky", sky))}
+    objs = {k: b.build() for k, b in (("near", near), ("fine", fine), ("far", far), ("sky", sky))}
+    part_tris = {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in objs.items()}
+    objs["fine"].data.set_sharp_from_angle(angle=math.radians(50))
     res, got, area = C.unwrap([objs["near"]], 4.0)
     print(f"ATLAS {res} density {got:.1f} texels/m area {area:.0f} m2")
 
@@ -307,7 +569,7 @@ def main():
     occ_obj = occ.build()
     tb = time.time()
     objs["sky"].hide_render = True    # the dome would block the sun and the sky light
-    img = C.bake([objs["near"]], [occ_obj], level, _R, [], res, samples)
+    img = C.bake([objs["near"]], [occ_obj], level, _R, [], res, samples, [objs["fine"]])
     objs["sky"].hide_render = False
     bake_s = time.time() - tb
     C.save_exr(img, os.path.join(out, "Light.exr"))
@@ -344,7 +606,7 @@ def main():
                              colors_type="SRGB", path_mode="STRIP", use_custom_props=False)
     manifest = dict(levelId=level["levelId"], roomId="Exterior", hash=ext_hash(level_json),
                     styleVersion=C.STYLE_VERSION, scriptVersion=ext_script_version(), lightmap=res,
-                    texelsPerMetre=round(got, 1), triangles=tris, northWingFloors=wings, samples=samples,
+                    texelsPerMetre=round(got, 1), triangles=tris, partTriangles=part_tris, northWingFloors=wings, mainBlockBands=bands, samples=samples,
                     bakeSeconds=round(bake_s, 1), totalSeconds=round(time.time() - t0, 1))
     with open(os.path.join(out, "manifest.json"), "w") as f:
         json.dump(manifest, f, indent=1)

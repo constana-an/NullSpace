@@ -51,6 +51,8 @@ namespace NullSpace.EditorTools
         /// <summary>Exposure before the filmic curve (SHD_School_Compiled), set on every generated material.</summary>
         public const float Exposure = 1.8f;
         public const float ExteriorExposure = 0.6f;
+        /// <summary>Open galleries are lit by the sky: at the classroom exposure their plaster is one flat white.</summary>
+        public const float GalleryExposure = 1.15f;
         /// <summary>Daytime: the battens are off in the bake; their tube faces glow only a little.</summary>
         public const float TubeGlow = 1.6f;
         /// <summary>Toward the sun (world), set from the level at the start of <see cref="Decorate"/> (shader haze / sky glow).</summary>
@@ -178,6 +180,9 @@ namespace NullSpace.EditorTools
             go.AddComponent<MeshFilter>().sharedMesh = shell.sharedMesh;
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = asset.CreateMaterial();
+            float exposure = asset.Windows.Any(w => w.look == "open") ? GalleryExposure : Exposure;
+            renderer.sharedMaterial.SetFloat("_Exposure", exposure);
+            renderer.sharedMaterial.SetFloat("_FacadeLight", ExteriorExposure / exposure);
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             Debug.Log($"[SchoolLevelStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris), worst opening error {err:F3} m over {openings}, {hidden} base renderers hidden, {furniture} furniture blocks drawn by the shell");
@@ -318,6 +323,7 @@ namespace NullSpace.EditorTools
             Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(name, SchoolLevelStyle.ShellShader);
             mat.SetTexture("_Light", light);
             mat.SetFloat("_Exposure", SchoolLevelStyle.Exposure);
+            mat.SetFloat("_FacadeLight", 1f);
             mat.SetFloat("_Emissive", SchoolLevelStyle.TubeGlow);
             mat.SetFloat("_Saturation", 0.85f);   // the filmic curve deepens saturation in the shade (dado read emerald)
             mat.SetVector("_SunDir", SchoolLevelStyle.SunToward);
