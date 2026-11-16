@@ -324,6 +324,9 @@ namespace NullSpace.EditorTools
             mat.SetTexture("_Light", light);
             mat.SetFloat("_Exposure", SchoolLevelStyle.Exposure);
             mat.SetFloat("_FacadeLight", 1f);
+            // no haze inside the school grounds (the perimeter wall is about 80 m out): only the town beyond pales
+            mat.SetFloat("_HazeStart", 110f);
+            mat.SetFloat("_HazeDistance", 320f);
             mat.SetFloat("_Emissive", SchoolLevelStyle.TubeGlow);
             mat.SetFloat("_Saturation", 0.85f);   // the filmic curve deepens saturation in the shade (dado read emerald)
             mat.SetVector("_SunDir", SchoolLevelStyle.SunToward);

@@ -33,6 +33,7 @@ import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 import compile_school_room as C  # noqa: E402
+import sfurniture as F  # noqa: E402
 import sgeom as G  # noqa: E402
 import smodels as M  # noqa: E402
 import shash as H  # noqa: E402
@@ -103,10 +104,18 @@ def relight(tmp, far, sun_to):
 
 
 def tree(far, sun_to, x, z, rng):
-    """A street tree, unlit with a simple sun term."""
+    """A street tree, unlit: the sun term is taken from a normal bent halfway to the zenith, so a crown is one soft
+    mass (lit side, shaded side) and not a set of facets."""
     tmp = G.Buf("tree")
-    tree_into(tmp, x, z, rng)
-    relight(tmp, far, sun_to)
+    tree_into(tmp, x, z, rng, detail=1)
+    for fi, face in enumerate(tmp.faces):
+        pts = [tmp.verts[i] for i in face]
+        n = V((0, 0, 0))
+        for k in range(1, len(pts) - 1):
+            n += (pts[k] - pts[0]).cross(pts[k + 1] - pts[0])
+        if n.length < 1e-12:
+            continue
+        far.poly(pts, fake_lit(tmp.keys[fi], n.normalized() * 0.45 + V((0, 0, 0.55)), sun_to), n, P.UNLIT)
 
 
 def rgbk(hexs, tex=P.FLAT):
@@ -114,7 +123,7 @@ def rgbk(hexs, tex=P.FLAT):
     return ("rgb", P.srgb(hexs), tex)
 
 
-TERRA = rgbk("#B08572", P.TEX["FacadeTile"])    # muted terracotta tile (not the gameplay signal red)
+TERRA = rgbk("#A88E7C", P.TEX["FacadeTile"])    # muted terracotta tile (not the gameplay signal red)
 GLASS = rgbk("#86BCC4")                           # blue-green glass
 JOINT = rgbk("#A4A8A3")                           # tile joint / drip lines
 PAVE_A = rgbk("#C9C4B8", P.TEX["Terrazzo"])
@@ -123,9 +132,11 @@ GROUND_NEAR = rgbk("#6E6A64")                     # cement yard, baked: in full 
 GROUND_FAR = rgbk("#B8B4AC")                      # the same yard past the baked square (unlit sun term is weaker)
 HEDGE = rgbk("#86A85C")
 HEDGE_TOP = rgbk("#9BBB6A")
-LEAVES = (rgbk("#8DB05A"), rgbk("#9CBF66"), rgbk("#7FA24E"))
 DOOR_DARK = rgbk("#5E3F2A")
-SHED = rgbk("#6F9BAA")
+SHED = rgbk("#8FA3A0")
+MOTTO = rgbk("#4A2A1E")                           # the motto's deep brown-red, as indoors (never the signal red)
+INK = rgbk("#3F4A46")
+LOW_BLOCKS = [rgbk(h) for h in ("#C9C2B4", "#BDB6AA", "#D2CABC", "#B8B0A2")]
 PATH = rgbk("#A29D93")
 KERB = rgbk("#D6D2C8")
 CONCRETE = rgbk("#BEBAAF")
@@ -259,7 +270,7 @@ def main_block(near, fine, level, rooms):
         for (xa, xb) in ((-8.75, -4.25), (-4.25, 4.75), (4.75, 8.25), (8.25, 29.75), (29.75, 34.25)):
             n += bool(bx(near, (xa, front, z - 0.45), (xb, front + 0.08, z + 0.05), "facade_band", rooms, skip=("-y",)))
             if clear_of(rooms, V((xa, front, z - 0.5)), V((xb, front + 0.1, z - 0.45))):
-                fine.quad((xa, front + 0.085, z - 0.2), (xb - xa, 0, 0), (0, 0, 0.02), JOINT, (0, 1, 0))
+                fine.quad((xa, front + 0.1, z - 0.2), (xb - xa, 0, 0), (0, 0, 0.025), JOINT, (0, 1, 0))
     for x in (3.9, 12.75, 21.25):
         M.cyl(fine, M.Xf((x, front + 0.2, GROUND_Y)), (0, 0, 0), (0, 0, 20.3 - GROUND_Y), 0.055, JOINT, seg=6, ring=2.0)
         for z in (3.0, 7.0, 11.0, 15.0, 19.0):     # brackets back to the wall
@@ -296,7 +307,7 @@ def bridge(near, fine, rooms):
         o, a_, b_, n = V(o), V(a_), V(b_), V(n)
         for side in (1, -1):                         # outside and inside of the sleeve
             M.plate(fine, M.Xf(), o, a_, b_, steel, cell=1.0, normal=n * side)
-        M.plate(fine, M.Xf(), o + b_ * 0.42 + n * 0.004, a_, b_ * 0.16, dark, cell=1.0, normal=n)
+        M.plate(fine, M.Xf(), o + b_ * 0.42 + n * 0.02, a_, b_ * 0.16, dark, cell=1.0, normal=n)
 
 
 def courtyard(near, fine, rooms, rng):
@@ -314,14 +325,14 @@ def courtyard(near, fine, rooms, rng):
             M.rbox(fine, M.Xf(), (xa + 0.45, ha, z0 + 0.24), (xb - 0.45, hb, z0 + 0.95), HEDGE, r=0.07, seg=2,
                    cell=(0.7, None, None), skip=("-z",), keys={"+z": HEDGE_TOP})
         tmp = G.Buf("tree")
-        tree_into(tmp, (xa + xb) / 2, (ya + yb) / 2, rng, z=z0 + 0.24, scale=0.85, leaves=LEAVES)
+        tree_into(tmp, (xa + xb) / 2, (ya + yb) / 2, rng, z=z0 + 0.24, scale=0.85, detail=2)
         move(tmp, fine, P.VERTEX)
     # flag platform: two steps and a steel pole (the flag is down for the afternoon)
     fx, fy = 19.0, 13.75
     M.rbox(fine, M.Xf(), (fx - 1.6, fy - 1.6, z0), (fx + 1.6, fy + 1.6, z0 + 0.18), CONCRETE, r=0.02, cell=(0.8, 0.8, None), skip=("-z",))
     M.rbox(fine, M.Xf(), (fx - 1.1, fy - 1.1, z0 + 0.18), (fx + 1.1, fy + 1.1, z0 + 0.36), KERB, r=0.02, cell=(0.55, 0.55, None), skip=("-z",))
-    M.cyl(fine, M.Xf((fx, fy, z0 + 0.36)), (0, 0, 0), (0, 0, 11.0), 0.06, POLE, r1=0.035, seg=8, ring=1.5)
-    M.lathe(fine, M.Xf((fx, fy, z0 + 11.36)), (0, 0, 0), (0, 0, 1), [(0.0, 0.0), (0.09, 0.05), (0.09, 0.1), (0.0, 0.16)], POLE, seg=8)
+    M.cyl(fine, M.Xf((fx, fy, z0 + 0.36)), (0, 0, 0), (0, 0, 8.0), 0.075, POLE, r1=0.05, seg=8, ring=1.5)
+    M.lathe(fine, M.Xf((fx, fy, z0 + 8.36)), (0, 0, 0), (0, 0, 1), [(0.0, 0.0), (0.12, 0.06), (0.12, 0.14), (0.0, 0.22)], rgbk("#C9A24A"), seg=8)
     # table-tennis tables (cast concrete): a slab on two walls, a low concrete "net"
     for (tx, ty) in ((-1.6, 11.0), (-1.6, 15.6), (2.1, 13.3)):
         xf = M.Xf((tx, ty, z0))
@@ -330,16 +341,22 @@ def courtyard(near, fine, rooms, rng):
             M.rbox(fine, xf, (-0.6, s_ * 0.85 - 0.06, 0.0), (0.6, s_ * 0.85 + 0.06, 0.68), CONCRETE, r=0.0, cell=(0.6, None, 0.34),
                    skip=("-z", "+z"))
         M.rbox(fine, xf, (-0.76, -0.03, 0.76), (0.76, 0.03, 0.9), KERB, r=0.0, skip=("-z",))
-    # notice boards facing east at the west end
-    for ny in (9.7, 13.75, 17.8):
+    # notice boards facing east at the west end: a title, sheets with rows of "text"
+    for bi, (ny, title) in enumerate(((9.7, "宣传栏"), (13.75, "光荣榜"), (17.8, "校务公开"))):
         xf = M.Xf((-3.9, ny - 1.7, z0))
         for py in (0.0, 3.4):
-            M.rbox(fine, xf, (-0.04, py - 0.04, 0.0), (0.04, py + 0.04, 2.45), BOARD_ROOF, r=0.0, cell=(None, None, 0.8), skip=("-z",))
-        M.rbox(fine, xf, (-0.03, 0.04, 0.85), (0.03, 3.36, 2.2), SHEETS[4], r=0.0, cell=(None, 0.6, 0.45))
-        M.rbox(fine, xf, (-0.35, -0.2, 2.45), (0.45, 3.6, 2.51), BOARD_ROOF, r=0.0, cell=(0.4, 0.6, None))
+            M.rbox(fine, xf, (-0.04, py - 0.04, 0.0), (0.04, py + 0.04, 2.5), BOARD_ROOF, r=0.0, cell=(None, None, 0.8), skip=("-z",))
+        M.rbox(fine, xf, (-0.03, 0.04, 0.85), (0.03, 3.36, 2.3), SHEETS[4], r=0.0, cell=(None, 0.6, 0.45))
+        M.rbox(fine, xf, (-0.12, -0.15, 2.5), (0.3, 3.55, 2.55), BOARD_ROOF, r=0.0, cell=(0.4, 0.6, None))
+        wall = L.Wall("board", (-3.9 + 0.03, ny - 1.7, z0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0), 3.4)
+        F.text_on_wall(fine, wall, title, 1.7, 2.02, 0.2, BOARD_ROOF, depth=0.02, bold=True)
         for i in range(5):
-            c = SHEETS[(i + int(ny)) % 4]
-            fine.quad(xf.P((0.034, 0.25 + i * 0.62, 1.05 + 0.1 * (i % 2))), (0, 0.5, 0), (0, 0, 0.75), c, (1, 0, 0), mode=P.VERTEX)
+            c = SHEETS[(i + bi) % 4]
+            y_, zb = 0.25 + i * 0.62, 1.0 + 0.06 * (i % 2)
+            fine.quad(xf.P((0.05, y_, zb)), (0, 0.5, 0), (0, 0, 0.8), c, (1, 0, 0))
+            for r_ in range(6):
+                wd = 0.4 if r_ else 0.26
+                fine.quad(xf.P((0.07, y_ + 0.05, zb + 0.68 - r_ * 0.11)), (0, wd, 0), (0, 0, 0.03 if r_ else 0.05), INK, (1, 0, 0))
 
 
 def bike_shed(fine):
@@ -353,8 +370,17 @@ def bike_shed(fine):
     M.cyl(fine, M.Xf(((xa + xb) / 2, ya + 0.3, z0 + 0.8)), (0, 0, 0), (0, yb - ya - 0.6, 0), 0.025, POLE, seg=5, ring=1.5)
 
 
-def tree_into(tmp, x, y, rng, z=None, scale=1.0, leaves=("leaf", "leaf2", "leaf3")):
-    """A street tree into a scratch buffer: tapered trunk, a fork of branches, a crown of lumpy balls."""
+LEAF_DARK, LEAF_LIGHT = P.srgb("#5F8040"), P.srgb("#9DBE68")
+
+
+def leaf_key(h, shift=0.0):
+    k = max(0.0, min(1.0, h * 1.15 - 0.1 + shift))
+    k = round(k * 6) / 6          # a few steps: faces of one band share a key
+    return ("rgb", tuple(LEAF_DARK[i] + (LEAF_LIGHT[i] - LEAF_DARK[i]) * k for i in range(3)), P.FLAT)
+
+
+def tree_into(tmp, x, y, rng, z=None, scale=1.0, detail=2):
+    """A tree into a scratch buffer: tapered trunk, a fork of branches, a crown of smooth lumpy balls, lighter on top."""
     xf = M.Xf((x, y, GROUND_Y if z is None else z))
     h = rng.uniform(2.6, 3.6) * scale
     M.cyl(tmp, xf, (0, 0, 0), (0, 0, h), 0.17 * scale, "trunk", r1=0.11 * scale, seg=7, ring=2.0, caps=(False, False))
@@ -368,8 +394,9 @@ def tree_into(tmp, x, y, rng, z=None, scale=1.0, leaves=("leaf", "leaf2", "leaf3
     for i, (c, k) in enumerate(balls):
         if i > 0:
             M.cyl(tmp, xf, top - V((0, 0, 0.3)), top + c * 0.8, 0.06, "trunk", r1=0.03, seg=5, ring=2.0, caps=(False, False))
-        key = leaves[rng.randrange(3)]
-        M.blob(tmp, xf, top + c, r * k, lambda n_, key=key: key, seed=rng.uniform(0, 9), squash=0.82, detail=1)
+        shift = rng.uniform(-0.12, 0.12) + (0.1 if i == 0 else -0.05)
+        key = leaf_key(0.55, shift)
+        crown(tmp, xf, top + c, r * k, lambda hh, key=key: key, seed=rng.uniform(0, 9), detail=detail)
 
 
 def north_wing(near, fine, rooms):
@@ -388,7 +415,8 @@ def north_wing(near, fine, rooms):
     bay = (x1 - x0) / 3
     wins = [b * bay + u for b in range(3) for u in (2.7, 5.6)]       # 2.5 m windows, two per classroom
     doors = [b * bay + 0.9 for b in range(3)]
-    cols = [x0 + 0.2 + k * (x1 - x0 - 0.4) / 6 for k in range(7)]
+    # piers where the real gallery (N3G) has them, so the storeys read as one building
+    cols = [(x0 + 0.375, 0.75), (x0 + 8.5, 1.5), (x0 + 17.0, 1.5), (x1 - 0.375, 0.75)]
     n = 0
     for f in range(5):
         y0 = f * 4.0 - 0.25 if f else GROUND_Y
@@ -402,7 +430,9 @@ def north_wing(near, fine, rooms):
             # the slab band and the joint lines run on across the real gallery's front (outside its box)
             bx(near, (x0, zg0 - 0.08, y1 - 0.45), (x1, zg0, y1), "facade_band", skip=("+y",))
             for zz in (0.35, 0.6, 0.85):
-                fine.quad((x0, zg0 - 0.006, fl + zz), (x1 - x0, 0, 0), (0, 0, 0.022), JOINT, (0, -1, 0))
+                fine.quad((x0 + 4.0, zg0 - 0.02, fl + zz), (x1 - x0 - 4.0, 0, 0), (0, 0, 0.022), JOINT, (0, -1, 0))
+            for (cx, cw) in cols[1:]:               # terracotta facing on the real piers (outside the room's box)
+                bx(near, (cx - cw / 2, zg0 - 0.05, fl + 1.16), (cx + cw / 2, zg0, y1 - 0.45), TERRA, skip=("+y", "-z", "+z"))
             n += 1
             continue
         h = y1 - y0
@@ -429,28 +459,30 @@ def north_wing(near, fine, rooms):
         G.box(near, ((x0 + x1) / 2, zg0 + 0.12, fl + 0.55), (x1 - x0, 0.24, 1.1), "outer")
         G.box(near, ((x0 + x1) / 2, zg0 + 0.12, fl + 1.13), (x1 - x0, 0.36, 0.06), "coping")
         for zz in (0.35, 0.6, 0.85):
-            fine.quad((x0, zg0 - 0.006, fl + zz), (x1 - x0, 0, 0), (0, 0, 0.022), JOINT, (0, -1, 0))
-        for cx in cols:
-            G.box(near, (cx, zg0 + 0.16, (fl + 1.16 + y1 - 0.45) / 2), (0.4, 0.4, y1 - 0.45 - fl - 1.16), TERRA, skip=("-z", "+z"))
+            fine.quad((x0, zg0 - 0.02, fl + zz), (x1 - x0, 0, 0), (0, 0, 0.022), JOINT, (0, -1, 0))
+        for (cx, cw) in cols:
+            G.box(near, (cx, zg0 + 0.15, (fl + 1.16 + y1 - 0.45) / 2), (cw, 0.4, y1 - 0.45 - fl - 1.16), TERRA, skip=("-z", "+z"))
         # slab edge band, proud of the parapet
         G.box(near, ((x0 + x1) / 2, zg0 + 0.11, y1 - 0.225), (x1 - x0, 0.38, 0.45), "facade_band")
         n += 1
     # stair block at the west end: tile walls, a tall glazed strip with bars at every landing, a door
     xw = COURTYARD[0] - 0.35
-    top = 20.0
+    top = 19.75                      # = the top storey's slab: no gap under the roof
     G.box(near, ((xw + x0) / 2, (zg0 + zb1) / 2, (GROUND_Y + top) / 2), (x0 - xw - 0.02, zb1 - zg0, top - GROUND_Y), "outer", skip=("-z", "+z"))
     sx = (xw + x0) / 2
     near.quad((sx - 1.0, zg0 - 0.02, 2.6), (2.0, 0, 0), (0, 0, 16.2), GLASS, (0, -1, 0))
     for k in range(17):
-        fine.quad((sx - 1.0, zg0 - 0.03, 2.6 + k * 1.0125 - 0.025), (2.0, 0, 0), (0, 0, 0.05), "steel", (0, -1, 0))
+        fine.quad((sx - 1.0, zg0 - 0.05, 2.6 + k * 1.0125 - 0.025), (2.0, 0, 0), (0, 0, 0.05), "steel", (0, -1, 0))
     for ux in (-1.0, -0.025, 0.95):
-        fine.quad((sx + ux, zg0 - 0.03, 2.6), (0.05, 0, 0), (0, 0, 16.2), "steel", (0, -1, 0))
+        fine.quad((sx + ux, zg0 - 0.05, 2.6), (0.05, 0, 0), (0, 0, 16.2), "steel", (0, -1, 0))
     near.quad((sx - 0.8, zg0 - 0.02, GROUND_Y), (1.6, 0, 0), (0, 0, 2.25), DOOR_DARK, (0, -1, 0))
     for (ux, w_) in ((-0.86, 0.06), (0.8, 0.06), (-0.02, 0.04)):
-        fine.quad((sx + ux, zg0 - 0.03, GROUND_Y), (w_, 0, 0), (0, 0, 2.3), "steel", (0, -1, 0))
+        fine.quad((sx + ux, zg0 - 0.05, GROUND_Y), (w_, 0, 0), (0, 0, 2.3), "steel", (0, -1, 0))
     for f in range(1, 5):
         for (ua, ub) in ((xw, sx - 1.0), (sx + 1.0, x0)):
-            fine.quad((ua, zg0 - 0.006, f * 4.0 - 0.2), (ub - ua, 0, 0), (0, 0, 0.03), JOINT, (0, -1, 0))
+            fine.quad((ua, zg0 - 0.02, f * 4.0 - 0.2), (ub - ua, 0, 0), (0, 0, 0.03), JOINT, (0, -1, 0))
+    # the motto down the stair block (vertical, east of the glazed strip) and a clock above it
+    tower_lettering(fine, sx + 1.0 + (x0 - sx - 1.0) / 2, zg0)
     # roof + parapet, a stair bulkhead and a water tank on legs
     G.box(near, ((xw + x1) / 2, (zg0 + zb1) / 2, top + 0.1), (x1 - xw, zb1 - zg0, 0.2), "roof")
     for (cx, cy, sx_, sy) in (((xw + x1) / 2, zg0 + 0.1, x1 - xw, 0.2), ((xw + x1) / 2, zb1 - 0.1, x1 - xw, 0.2),
@@ -464,6 +496,101 @@ def north_wing(near, fine, rooms):
     return n
 
 
+def motto_chars():
+    """The motto's four characters as separate triangle sets (each centred on its own box, common scale: the row's
+    height = 1), split at the gaps between characters in the horizontal source."""
+    tris, aspect, _ = F.motto_tris()
+    spans = sorted((min(p[0] for p in t), max(p[0] for p in t)) for t in tris)
+    groups = [list(spans[0])]
+    for (a, b) in spans[1:]:
+        if a > groups[-1][1] + 0.02:
+            groups.append([a, b])
+        else:
+            groups[-1][1] = max(groups[-1][1], b)
+    if len(groups) != 4:      # strokes overlap between characters: fall back to four equal columns
+        groups = [[-aspect / 2 + aspect * i / 4, -aspect / 2 + aspect * (i + 1) / 4] for i in range(4)]
+    out = []
+    for (a, b) in groups:
+        mine = [t for t in tris if a - 1e-6 <= sum(p[0] for p in t) / 3 <= b + 1e-6]
+        ys = [p[1] for t in mine for p in t]
+        cx, cy = (a + b) / 2, (min(ys) + max(ys)) / 2
+        out.append([[(p[0] - cx, p[1] - cy) for p in t] for t in mine])
+    return out
+
+
+def tower_lettering(fine, x, y):
+    wall = L.Wall("tower", (0.0, y, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 1.0)     # faces south; d < 0 = in front
+    size, pitch, z_top = 1.7, 2.15, 15.6
+    for i, tris in enumerate(motto_chars()):
+        F.put_tris(fine, wall, tris, x, z_top - i * pitch, size, MOTTO, 0.03)
+    cz, r, d = 17.75, 0.85, y - 0.03
+    G.disc(fine, (x, d, cz), (0, -1, 0), r, rgbk("#F3F1EA"), segments=28)
+    for k in range(28):
+        a0, a1 = 2 * math.pi * k / 28, 2 * math.pi * (k + 1) / 28
+        fine.poly([(x + math.cos(a) * rr, d - 0.02, cz + math.sin(a) * rr) for (a, rr) in ((a0, r), (a1, r), (a1, r + 0.09), (a0, r + 0.09))],
+                  INK, (0, -1, 0))
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        c, s_ = math.cos(a), math.sin(a)
+        fine.poly([(x + c * 0.68 - s_ * 0.025, d - 0.02, cz + s_ * 0.68 + c * 0.025), (x + c * 0.8 - s_ * 0.025, d - 0.02, cz + s_ * 0.8 + c * 0.025),
+                   (x + c * 0.8 + s_ * 0.025, d - 0.02, cz + s_ * 0.8 - c * 0.025), (x + c * 0.68 + s_ * 0.025, d - 0.02, cz + s_ * 0.68 - c * 0.025)],
+                  INK, (0, -1, 0))
+    for (ang, ln, wd) in ((math.radians(90 - 3.67 * 30), 0.42, 0.035), (math.radians(90 - 40 * 6), 0.62, 0.025)):   # 3:40
+        c, s_ = math.cos(ang), math.sin(ang)
+        fine.poly([(x - s_ * wd, d - 0.03, cz + c * wd), (x + c * ln - s_ * wd, d - 0.03, cz + s_ * ln + c * wd),
+                   (x + c * ln + s_ * wd, d - 0.03, cz + s_ * ln - c * wd), (x + s_ * wd, d - 0.03, cz - c * wd)], INK, (0, -1, 0))
+
+
+def crown(buf, xf, c, radius, key_of, seed=0, squash=0.82, detail=2):
+    """A smooth lumpy ball (tree crown): as smodels.blob, but smooth-shaded and keyed by height (key_of(0..1), bottom
+    to top), so a crown reads as a rounded mass, darker underneath."""
+    t = (1 + 5 ** 0.5) / 2
+    vs = [V(p).normalized() for p in ((-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t),
+                                      (0, 1, -t), (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1))]
+    fs = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6),
+          (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    tris = [tuple(vs[i] for i in f) for f in fs]
+    for _ in range(detail):
+        nxt = []
+        for (a, b, c_) in tris:
+            ab, bc, ca = (a + b).normalized(), (b + c_).normalized(), (c_ + a).normalized()
+            nxt += [(a, ab, ca), (b, bc, ab), (c_, ca, bc), (ab, bc, ca)]
+        tris = nxt
+
+    def push(d):
+        h = math.sin(d.x * 4.1 + seed) * math.sin(d.y * 3.7 + seed * 1.7) * math.sin(d.z * 4.6 + seed * 0.6)
+        k = 1.0 + 0.16 * h
+        return V((d.x * k, d.y * k, d.z * k * squash)) * radius
+    c = V(c)
+    for (a, b, c_) in tris:
+        pa, pb, pc = push(a), push(b), push(c_)
+        n = (pb - pa).cross(pc - pa)
+        if n.dot(pa + pb + pc) < 0:
+            n = -n
+        hgt = ((a.z + b.z + c_.z) / 3 + 1) / 2
+        buf.poly([xf.P(c + pa), xf.P(c + pb), xf.P(c + pc)], key_of(hgt), xf.D(n), smooth=True)
+
+
+def low_town(far, sun_to, rng):
+    """Two- and three-storey shop rows just outside the perimeter wall, so the tall housing behind does not stand
+    with its feet in the haze."""
+    U = Unlit(far, sun_to)
+    rows = [(-52, 82, -52, -46, 0), (-52, 82, 76, 82, 0), (-58, -52, -52, 82, 1), (82, 88, -52, 82, 1)]
+    for (xa, xb, ya, yb, along_y) in rows:
+        t = ya if along_y else xa
+        end = yb if along_y else xb
+        while t < end - 4:
+            ln = min(rng.uniform(9, 18), end - t)
+            h = 3.3 * rng.choice((2, 2, 3))
+            key = LOW_BLOCKS[rng.randrange(4)]
+            if along_y:
+                lo, hi = (xa, t, GROUND_Y), (xb, t + ln - 0.6, GROUND_Y + h)
+            else:
+                lo, hi = (t, ya, GROUND_Y), (t + ln - 0.6, yb, GROUND_Y + h)
+            U.box(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2), (hi[0] - lo[0], hi[1] - lo[1], h), key)
+            t += ln
+
+
 def far_things(far, sun_to, level):
     U = Unlit(far, sun_to)
     rng = random.Random(4)
@@ -473,6 +600,7 @@ def far_things(far, sun_to, level):
     # trees: round crowns on trunks, along the playground and the street
     spots = [(x, -36.5) for x in range(-40, 72, 7)] + [(x, -9.5) for x in (-12, -4, 36, 44, 52)] + \
             [(-41.5, z) for z in range(-30, 66, 8)] + [(71.5, z) for z in range(-30, 66, 8)] + [(x, 67) for x in range(-40, 72, 8)]
+    low_town(far, sun_to, rng)
     rooms = boxes_of(level)
     for (x, z) in spots:
         # a crown reaches about 3 m: no tree within that of any room (the check below would raise)
