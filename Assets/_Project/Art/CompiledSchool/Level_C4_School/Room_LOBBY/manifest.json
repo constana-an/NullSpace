@@ -1,0 +1,68 @@
+{
+ "levelId": "Level_C4_School",
+ "roomId": "Room_LOBBY",
+ "hash": "82e5b74c565a8494c8d18b7fe2c559f08f7038fa78caf8f7dc56f1d3ea2d0e1b",
+ "styleVersion": "school-compiled-1",
+ "scriptVersion": "85a9c826c0472ca869e91f11f32b528aed481e7b77b82d9e0730f326997ec6cb",
+ "lightmap": 1024,
+ "texelsPerMetre": 28.1,
+ "triangles": 46638,
+ "partTriangles": {
+  "shell": 2412,
+  "props": 44034,
+  "glow": 192
+ },
+ "floor": 1,
+ "dadoSet": "A",
+ "windows": [
+  {
+   "name": "Window_North_-3",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_North_3",
+   "look": "frosted"
+  },
+  {
+   "name": "Window_East_-4",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_East_3",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_South_-3.5",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_South_4",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_West_0.31",
+   "look": "glazed"
+  }
+ ],
+ "furniture": [],
+ "lamps": 6,
+ "blackboard": null,
+ "kind": null,
+ "backBoard": null,
+ "plaque": null,
+ "banner": null,
+ "motto": null,
+ "furnitureFacingFallback": [],
+ "openings": [
+  "Socket_LOBBY_w",
+  "Socket_LOBBY_x"
+ ],
+ "size": {
+  "x": 12.0,
+  "y": 7.5,
+  "z": 14.0
+ },
+ "samples": 2048,
+ "bakeSeconds": 159.2,
+ "totalSeconds": 160.5
+}

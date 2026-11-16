@@ -1,0 +1,43 @@
+{
+ "levelId": "Level_C4_School",
+ "roomId": "Room_T4",
+ "hash": "05e2dd4b868bbc9bf850b59ff84ad028c9aaeeddb66249cda2b9218c9b3f2838",
+ "styleVersion": "school-compiled-1",
+ "scriptVersion": "85a9c826c0472ca869e91f11f32b528aed481e7b77b82d9e0730f326997ec6cb",
+ "lightmap": 256,
+ "texelsPerMetre": 19.6,
+ "triangles": 6190,
+ "partTriangles": {
+  "shell": 300,
+  "props": 5698,
+  "glow": 192
+ },
+ "floor": 4,
+ "dadoSet": "A",
+ "windows": [
+  {
+   "name": "Window_East_0",
+   "look": "glazed"
+  }
+ ],
+ "furniture": [],
+ "lamps": 6,
+ "blackboard": null,
+ "kind": null,
+ "backBoard": null,
+ "plaque": null,
+ "banner": null,
+ "motto": null,
+ "furnitureFacingFallback": [],
+ "openings": [
+  "Socket_T4_w"
+ ],
+ "size": {
+  "x": 4.0,
+  "y": 3.5,
+  "z": 3.0
+ },
+ "samples": 2048,
+ "bakeSeconds": 10.9,
+ "totalSeconds": 12.0
+}

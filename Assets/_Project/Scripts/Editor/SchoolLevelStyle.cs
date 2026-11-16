@@ -137,7 +137,7 @@ namespace NullSpace.EditorTools
             MeshFilter[] parts = asset.Model.GetComponentsInChildren<MeshFilter>(true);
             MeshFilter shell = parts.FirstOrDefault(p => p.name == "Shell");
             List<MeshFilter> markers = parts.Where(p => p.name.StartsWith(MarkerPrefix, StringComparison.Ordinal)).ToList();
-            if (geometry == null || shell == null || markers.Count == 0)
+            if (geometry == null || shell == null || (markers.Count == 0 && room.doors.Count > 0))   // sealed rooms (LT1, LT2) have no openings: the axis markers alone place them
             {
                 Debug.LogWarning($"[SchoolLevelStyle] {room.roomId}: Room.fbx has no Shell / opening markers; base room kept.");
                 return false;
@@ -154,7 +154,7 @@ namespace NullSpace.EditorTools
             }
             int openings = references.Count;
             Matrix4x4 best = AxisFix(parts, references, out float err);
-            if (openings == 0 || err > 0.05f)
+            if ((openings == 0 && room.doors.Count > 0) || err > 0.05f)
             {
                 Debug.LogWarning($"[SchoolLevelStyle] {room.roomId}: openings do not match the sockets (worst {err:F3} m over {openings}); base room kept.");
                 return false;

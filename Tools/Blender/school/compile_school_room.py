@@ -122,7 +122,11 @@ def build_shell(R, B, others):
     ucut = [c + d for c in cx_ for d in (-hw, hw)]
     vcut = [c + d for c in cy_ for d in (-hw, hw)]
 
+    plain = R.rot or R.side_gravity      # the cube turns, the shaft falls sideways: no floor finish on "the floor"
+
     def floor_key(u, v):
+        if plain:
+            return "plaster"
         if any(abs(u - c) < hw for c in cx_) or any(abs(v - c) < hw for c in cy_):
             return "brass"
         return "terrazzo"
@@ -142,9 +146,12 @@ def build_shell(R, B, others):
         w = R.walls[key]
         open_side = R.gallery and any(h.get("look") == "open" for h in R.wall_holes[key])
 
-        def color(u, v, open_side=open_side):
-            if open_side:
-                return "plaster"   # parapet and columns: plain plaster inside
+        def color(u, v, open_side=open_side, key=key):
+            if R.side_gravity:     # decorated for its own gravity: the wall you land on is the terrazzo floor
+                g = V(R.gravity)
+                return "terrazzo" if V(R.walls[key].OUT).dot(g) > 0.5 else "plaster"
+            if open_side or R.rot:
+                return "plaster"   # parapet and columns: plain plaster inside; the cube: six faces alike
             if v < DADO - DADO_LINE:
                 return dado
             if v < DADO:
@@ -164,7 +171,9 @@ def build_shell(R, B, others):
             G.reveal(shell, w.o, w.U, (0, 0, 1), w.OUT, rect, t, "reveal", keys=keys)
             if h["kind"] == "window":
                 window_frame(frames, R, w, h)
-    # outside of the box: white strip tiles; skipped where a neighbouring room covers it
+    # outside of the box: white strip tiles; skipped where a neighbouring room covers it. The cube's outside is
+    # unlit (its bake has no sun or sky: it turns)
+    out_mode = P.UNLIT if R.rot else P.BAKED
     for key in L.ORDER:
         w = R.walls[key]
         mid = w.P(w.length / 2, H / 2, t + 0.05)
@@ -174,7 +183,7 @@ def build_shell(R, B, others):
         holes = [(h["u0"] + t, h["u1"] + t, h["v0"] + t, h["v1"] + t) for h in R.wall_holes[key]]
         band = [t + H + t - 0.3]
         G.grid(shell, o, w.U, (0, 0, 1), w.length + 2 * t, H + 2 * t, holes,
-               lambda u, v: "facade_band" if v > band[0] else "outer", w.OUT, vcuts=band)
+               lambda u, v: "facade_band" if v > band[0] else "outer", w.OUT, vcuts=band, mode=out_mode)
         if R.gallery:
             for h in R.wall_holes[key]:
                 if h.get("look") == "open":
@@ -182,11 +191,11 @@ def build_shell(R, B, others):
     if not outside_covered(R, others, (0, 0, H + t + 0.05)):
         rh = [(h["x0"] + hx + t, h["x1"] + hx + t, h["y0"] + hy + t, h["y1"] + hy + t) for h in R.ceil_holes]
         G.grid(shell, (-hx - t, -hy - t, H + t), (1, 0, 0), (0, 1, 0), 2 * (hx + t), 2 * (hy + t), rh,
-               lambda u, v: "roof", (0, 0, 1))
+               lambda u, v: "roof", (0, 0, 1), mode=out_mode)
     if not outside_covered(R, others, (0, 0, -t - 0.05)) and R.pos[2] > 0.5:
         bh = [(h["x0"] + hx + t, h["x1"] + hx + t, h["y0"] + hy + t, h["y1"] + hy + t) for h in R.floor_holes]
         G.grid(shell, (-hx - t, -hy - t, -t), (1, 0, 0), (0, 1, 0), 2 * (hx + t), 2 * (hy + t), bh,
-               lambda u, v: "outer", (0, 0, -1))
+               lambda u, v: "outer", (0, 0, -1), mode=out_mode)
 
 
 def gallery_coping(buf, w, h, t):
@@ -328,7 +337,7 @@ FRONT_CHALK = [("11月15日  星期日", 0.17, (-0.47, 0.78)), ("值日生：第
                ("2. 背诵课文第三段", 0.13, (0.04, 0.32))]
 
 
-def front_board(R, B, report, key):
+def front_board(R, B, report, key, clock=True):
     """Front blackboard with chalk writing, the motto 止於至善 above it (calligraphy outlines) and a clock."""
     w = R.walls[key]
     rot = G.wall_rot(w)
@@ -351,7 +360,7 @@ def front_board(R, B, report, key):
     report["motto"] = dict(text="止於至善", source="SEU_Motto/motto_horizontal.svg", paths=paths, width=round(mw, 2))
     # clock above the motto
     cz = b1 + 0.22 + mh + 0.36
-    if cz + 0.2 < R.H - 0.1:
+    if clock and cz + 0.2 < R.H - 0.1:
         wall_clock(p, w, c, cz)
     report["blackboard"] = key
 
@@ -454,10 +463,10 @@ def room_lettering(R, B, report, info):
     """Boards, motto and slogans from the furniture manifest (Documentation/GDD/c4/Furniture_v0.1.json); rooms the
     manifest does not list keep the P1 rule (a blackboard on the longest wall without openings)."""
     if info is None:
-        if not R.gallery and min(R.rx, R.ry) >= 6.0:
+        if R.rot:      # the lecture theatre cube: a blackboard tells which wall is which after a turn (no clock)
             walls = free_walls(R)
             if walls:
-                front_board(R, B, report, "W" if "W" in walls else walls[0])
+                front_board(R, B, report, "W" if "W" in walls else walls[0], clock=False)
         return
     report["kind"] = info.get("kind")
     slogan = info.get("slogan")
@@ -532,6 +541,8 @@ def lamps(R, B, level, report):
     """Fluorescent battens on rods (classrooms: 2 x 3, perpendicular to the blackboard; galleries: one every ~4 m along
     the axis). Each batten = an emissive tube face + an area light for the bake. Kept clear of ceiling holes and of the
     gameplay beam's column below each ceiling aperture."""
+    if R.rot or R.side_gravity:
+        return flush_lamps(R, B, report)
     H = R.H
     drop = 0.7 if H >= 3.9 else 0.55
     zb = H - drop
@@ -616,6 +627,44 @@ def lamps(R, B, level, report):
     return lights
 
 
+def flush_lamps(R, B, report):
+    """Rooms without a fixed 'down': flush light panels (2.2 cm proud, relief rule) instead of pendant battens.
+    The cube gets one on each of its six faces (they turn with the shell, contract section 2.4); the shaft gets
+    a row along the wall opposite its gravity. Returns (position, size, direction) for the bake's area lights."""
+    hx, hy, H = R.hx, R.hy, R.H
+    faces = []     # (origin of the face frame, x tangent, y tangent, inward normal, half extents, holes in (x, y))
+    if R.rot:
+        faces.append((V((0, 0, 0)), V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)), (hx, hy),
+                      [(h["x0"], h["x1"], h["y0"], h["y1"]) for h in R.floor_holes]))
+        faces.append((V((0, 0, H)), V((1, 0, 0)), V((0, 1, 0)), V((0, 0, -1)), (hx, hy),
+                      [(h["x0"], h["x1"], h["y0"], h["y1"]) for h in R.ceil_holes]))
+    for key in L.ORDER:
+        w = R.walls[key]
+        if R.side_gravity and V(w.OUT).dot(V(R.gravity)) > -0.5:
+            continue
+        faces.append((V(w.P(w.length / 2, H / 2, 0)), V(w.U), V((0, 0, 1)), V(w.OUT) * -1, (w.length / 2, H / 2),
+                      [(h["u0"] - w.length / 2, h["u1"] - w.length / 2, h["v0"] - H / 2, h["v1"] - H / 2) for h in R.wall_holes[key]]))
+    lights = []
+    p, g = B["props"], B["glow"]
+    for (o, tx, ty, n, (ex, ey), holes) in faces:
+        if R.side_gravity:
+            spots = [(0.0, -ey + 2.0 + 4.0 * k) for k in range(int((2 * ey - 1.0) / 4.0) + 1)]
+        else:
+            spots = [(0.0, 0.0)]
+        for (sx, sy) in spots:
+            cands = [(sx, sy), (sx + 2.0, sy), (sx - 2.0, sy), (sx, sy + 2.0), (sx, sy - 2.0), (sx + 2.0, sy + 2.0), (sx - 2.0, sy - 2.0)]
+            spot = next(((a, b) for (a, b) in cands if abs(a) < ex - 0.9 and abs(b) < ey - 0.5 and
+                         not any(h0 - 0.9 < a < h1 + 0.9 and k0 - 0.5 < b < k1 + 0.5 for (h0, h1, k0, k1) in holes)), None)
+            if spot is None:
+                continue
+            xf = M.Xf(o + tx * spot[0] + ty * spot[1], tx, ty, n)
+            M.rbox(p, xf, (-0.62, -0.16, 0.0), (0.62, 0.16, 0.022), "lamp_body", r=0.005, cell=(0.32, None, None), skip=("-z",))
+            M.plate(g, xf, (-0.57, -0.11, 0.0225), (1.14, 0, 0), (0, 0.22, 0), "tube", mode=P.EMISSIVE, normal=(0, 0, 1))
+            lights.append((tuple(xf.P((0, 0, 0.03))), (1.14, 0.22), tuple(n)))
+    report["lamps"] = len(lights)
+    return lights
+
+
 def check_clearance(R, B, eps=1e-3):
     """Relief rule on every prop vertex (raises): below 3 m nothing more than 3 cm in front of a wall face;
     hanging things (more than 3 cm from every wall) at least 2.6 m up; nothing inside a door's walk-through volume."""
@@ -625,12 +674,12 @@ def check_clearance(R, B, eps=1e-3):
         for v in B[key].verts:
             wall_d = min(v.x + hx, hx - v.x, v.y + hy, hy - v.y)
             floor_d = v.z
-            if wall_d <= RELIEF + eps or floor_d <= 0.003 or v.z >= H - 0.02 - eps:
+            if wall_d <= RELIEF + eps or floor_d <= (RELIEF if R.rot else 0.003) or v.z >= H - (RELIEF if R.rot else 0.02) - eps:
                 pass
             elif v.z < HANG_MIN - eps:
                 bad.append(("props", "free-standing below 2.6 m", tuple(round(c, 3) for c in v)))
-            if floor_d <= 0.003:
-                continue   # flush floor inlay (brass strips)
+            if floor_d <= (RELIEF if R.rot else 0.003):
+                continue   # flush floor inlay (brass strips; the cube's light panels)
             for wk in L.ORDER:
                 w = R.walls[wk]
                 rel = V(v) - V(w.o)
@@ -642,6 +691,8 @@ def check_clearance(R, B, eps=1e-3):
     for v in B["furniture"].verts:
         ok = False
         for f in R.fixtures:
+            if "center" not in f or "size" not in f:
+                continue       # sensors, trays and other fixtures without a box
             c, s = f["center"], f["size"]
             if all(abs(v[i] - (c["x"], c["z"], c["y"])[i]) <= (s["x"], s["z"], s["y"])[i] / 2 + 0.005 for i in range(3)):
                 ok = True
@@ -805,21 +856,27 @@ def bake(targets, occluders, level, R, lamp_lights, res, samples, vertex_objs=()
     for o in targets + occluders + list(vertex_objs):
         o.data.materials.clear()
         o.data.materials.append(mat)
+    turning = bool(getattr(R, "rot", False))     # the cube turns under the sun: only its own lamps are baked
+    if turning:
+        sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.0
     sun = bpy.data.lights.new("Sun", "SUN")
-    sun.energy = SUN_STRENGTH
+    sun.energy = 0.0 if turning else SUN_STRENGTH
     sun.color = SUN_COLOUR
     sun.angle = math.radians(0.6)
     so = bpy.data.objects.new("Sun", sun)
     so.rotation_euler = sun_travel(level).to_track_quat("-Z", "Y").to_euler()
     sc.collection.objects.link(so)
-    for i, (pos, size) in enumerate(lamp_lights if LAMP_POWER > 0 else []):
+    for i, spec in enumerate(lamp_lights if LAMP_POWER > 0 else []):
+        pos, size = spec[0], spec[1]
         ld = bpy.data.lights.new(f"Batten{i}", "AREA")
         ld.shape = "RECTANGLE"
         ld.size, ld.size_y = size
-        ld.energy = LAMP_POWER
+        ld.energy = LAMP_POWER * (2.5 if turning else 1.0)
         ld.color = (0.97, 0.98, 1.0)
         lo = bpy.data.objects.new(f"Batten{i}", ld)
         lo.location = pos          # area lights point down (-Z) by default
+        if len(spec) > 2:
+            lo.rotation_euler = V(spec[2]).to_track_quat("-Z", "Y").to_euler()
         sc.collection.objects.link(lo)
     # the courtyard / street ground (bounce light from below the windows)
     gnd = G.Buf("Ground")
@@ -1027,8 +1084,6 @@ def main():
     samples = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 2048
     t0 = time.time()
     level, R = L.load(level_json, room_id)
-    if R.rot:
-        raise ValueError(f"{room_id}: rotatable rooms are not supported by the P1 school compiler (P2)")
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(
         ROOT, "Assets/_Project/Art/CompiledSchool", level["levelId"], room_id)
     os.makedirs(out, exist_ok=True)

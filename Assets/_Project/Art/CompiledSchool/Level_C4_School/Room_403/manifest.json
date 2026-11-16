@@ -1,0 +1,70 @@
+{
+ "levelId": "Level_C4_School",
+ "roomId": "Room_403",
+ "hash": "ab9c4b2109bf4007d5e62af1c21ff3c2f93f4741fd1fc1a4bacb99c3c2481c19",
+ "styleVersion": "school-compiled-1",
+ "scriptVersion": "85a9c826c0472ca869e91f11f32b528aed481e7b77b82d9e0730f326997ec6cb",
+ "lightmap": 512,
+ "texelsPerMetre": 26.0,
+ "triangles": 62160,
+ "partTriangles": {
+  "shell": 1218,
+  "props": 20330,
+  "furniture": 24314,
+  "glow": 96,
+  "decal": 16202
+ },
+ "floor": 4,
+ "dadoSet": "A",
+ "windows": [
+  {
+   "name": "Window_North_2",
+   "look": "frosted"
+  },
+  {
+   "name": "Window_South_-2",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_South_2",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_West_-1",
+   "look": "glazed"
+  }
+ ],
+ "furniture": [
+  "SchoolPodium_403_W01",
+  "SchoolLectern_403_W01",
+  "LabBench_403_E01",
+  "SchoolCabinet_403_E01"
+ ],
+ "lamps": 3,
+ "blackboard": "E",
+ "kind": "lab",
+ "backBoard": "W",
+ "plaque": null,
+ "banner": null,
+ "motto": {
+  "text": "止於至善",
+  "source": "SEU_Motto/motto_horizontal.svg",
+  "paths": 17,
+  "width": 1.11
+ },
+ "furnitureFacingFallback": [],
+ "openings": [
+  "Socket_403_n",
+  "Socket_403_cC",
+  "Socket_403_rF",
+  "Socket_403_e"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 3.5,
+  "z": 8.0
+ },
+ "samples": 2048,
+ "bakeSeconds": 63.4,
+ "totalSeconds": 69.9
+}

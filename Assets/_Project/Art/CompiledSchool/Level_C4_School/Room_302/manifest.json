@@ -1,0 +1,75 @@
+{
+ "levelId": "Level_C4_School",
+ "roomId": "Room_302",
+ "hash": "3c1fcf691f00a4904c862ffe384eabaf4cc2d6310877179bdd9af2947a275c4c",
+ "styleVersion": "school-compiled-1",
+ "scriptVersion": "85a9c826c0472ca869e91f11f32b528aed481e7b77b82d9e0730f326997ec6cb",
+ "lightmap": 512,
+ "texelsPerMetre": 26.2,
+ "triangles": 65563,
+ "partTriangles": {
+  "shell": 1042,
+  "props": 19408,
+  "furniture": 29332,
+  "glow": 192,
+  "decal": 15589
+ },
+ "floor": 3,
+ "dadoSet": "A",
+ "windows": [
+  {
+   "name": "Window_North_2",
+   "look": "frosted"
+  },
+  {
+   "name": "Window_South_-2",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_South_2",
+   "look": "glazed"
+  }
+ ],
+ "furniture": [
+  "SchoolPodium_302_E01",
+  "SchoolLectern_302_E01",
+  "SchoolDesk_302_W01",
+  "SchoolDesk_302_W02",
+  "SchoolDesk_302_W03",
+  "SchoolDesk_302_W04",
+  "SchoolDesk_302_W05",
+  "SchoolDesk_302_W06",
+  "SchoolDesk_302_W07",
+  "SchoolDesk_302_W08",
+  "SchoolDesk_302_W09",
+  "SchoolDesk_302_W10",
+  "SchoolDesk_302_W11",
+  "SchoolDesk_302_W12",
+  "SchoolDesk_302_W13",
+  "SchoolDesk_302_W14"
+ ],
+ "lamps": 6,
+ "blackboard": "W",
+ "kind": "classroom",
+ "backBoard": "E",
+ "plaque": null,
+ "banner": null,
+ "motto": {
+  "text": "止於至善",
+  "source": "SEU_Motto/motto_horizontal.svg",
+  "paths": 17,
+  "width": 1.11
+ },
+ "furnitureFacingFallback": [],
+ "openings": [
+  "Socket_302_n"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 3.5,
+  "z": 8.0
+ },
+ "samples": 2048,
+ "bakeSeconds": 53.0,
+ "totalSeconds": 59.4
+}

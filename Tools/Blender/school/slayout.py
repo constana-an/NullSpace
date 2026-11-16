@@ -63,6 +63,9 @@ class Room:
         p = room["position"]
         self.pos = (float(p["x"]), float(p["z"]), float(p["y"]))   # Blender world
         self.rot = bool(room.get("rotation", {}).get("allowedAxes"))
+        g = room.get("gravity") or {"x": 0.0, "y": -1.0, "z": 0.0}
+        self.gravity = (float(g.get("x", 0.0)), float(g.get("z", 0.0)), float(g.get("y", 0.0)))   # Blender axes
+        self.side_gravity = abs(self.gravity[2]) < 0.5
         self.gallery = self.id in GALLERIES
         self.walls = walls_for(self.rx, self.ry)
         self.wall_holes = {k: [] for k in ORDER}    # dict(u0, u1, v0, v1, kind, ...)

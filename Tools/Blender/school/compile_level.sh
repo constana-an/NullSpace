@@ -1,6 +1,6 @@
 #!/bin/bash
 # Compile rooms of a level with the school room compiler (chapter 4, School_v1), plus the level's exterior.
-#   Tools/Blender/school/compile_level.sh <levelId> [roomId ...]      (no rooms = every non-rotating room)
+#   Tools/Blender/school/compile_level.sh <levelId> [roomId ...]      (no rooms = every room)
 # Output: Assets/_Project/Art/CompiledSchool/<levelId>/<roomId>/{Room.fbx, Light.exr, manifest.json}, .../Exterior/.
 # Env: SCHOOL_DENSITY (texels/m, default 16), SCHOOL_SAMPLES (default 512), SCHOOL_NO_EXTERIOR=1.
 set -euo pipefail
@@ -11,7 +11,7 @@ BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
 LOCK="${BLENDER_LOCK:-/private/tmp/claude-501/-Users-shijiean-Dev-NullSpace/ec6a3163-28a5-41f0-9022-fc5073cfe0f2/scratchpad/blender.lock}"
 run() { lockf -k "$LOCK" perl -e 'alarm 3600; exec @ARGV' "$BLENDER" -b --factory-startup -P "$@"; }
 if [ $# -gt 0 ]; then ROOMS="$*"; else
-  ROOMS=$(python3 -c "import json,sys; print(' '.join(r['roomId'] for r in json.load(open(sys.argv[1]))['rooms'] if not r.get('rotation',{}).get('allowedAxes')))" "$JSON")
+  ROOMS=$(python3 -c "import json,sys; print(' '.join(r['roomId'] for r in json.load(open(sys.argv[1]))['rooms']))" "$JSON")
 fi
 python3 Tools/Blender/school/font_instances.py || { echo "lettering sources missing (LocalFonts/)"; exit 1; }
 ARGS=(--density "${SCHOOL_DENSITY:-16}" --samples "${SCHOOL_SAMPLES:-4096}")
