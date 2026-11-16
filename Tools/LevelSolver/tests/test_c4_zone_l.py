@@ -12,6 +12,7 @@ import numpy as np
 SOLVER = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOLVER))
 import c4_school  # noqa: E402
+from c4_school import furniture as F  # noqa: E402
 import gen_c4_school as GEN  # noqa: E402
 import trace_c4_school as TR  # noqa: E402
 from solve import Level, analyze  # noqa: E402
@@ -57,7 +58,8 @@ class ZoneLTests(unittest.TestCase):
             for f in r.get('fixtures', []):
                 if f['type'] != 'Block':
                     continue
-                blocks += 1
+                if not F.is_furniture(f['id']):         # school furniture (c4_school/furniture.py) is checked, not counted
+                    blocks += 1
                 c = pos + np.array([f['center'][k] for k in 'xyz'])
                 h = np.array([f['size'][k] for k in 'xyz']) / 2
                 self.assertGreaterEqual(seg_box_distance(self.entry, self.beam_end, c - h, c + h), 2.0, f['id'])

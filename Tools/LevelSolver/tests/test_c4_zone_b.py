@@ -15,6 +15,7 @@ SOLVER = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOLVER))
 import gen_c4_school as GEN  # noqa: E402
 import portal_clearance as PC  # noqa: E402
+from c4_school import furniture as F  # noqa: E402
 from c4_school import zone_b as B  # noqa: E402
 from c4_school.sidecar import merged  # noqa: E402
 from solve import Level, analyze  # noqa: E402
@@ -247,7 +248,7 @@ class ZoneBTrunkTests(unittest.TestCase):
         self.assertFalse(any('Socket_403_rF' in c for c in links))
         rooms = {r['roomId']: r for r in d['rooms']}
         self.assertEqual([a['id'] for a in rooms['Room_404']['apertures']], ['Gap_404B'])
-        self.assertEqual(sorted(f['id'] for f in rooms['Room_404']['fixtures']),
+        self.assertEqual(sorted(f['id'] for f in rooms['Room_404']['fixtures'] if not F.is_furniture(f['id'])),
                          ['Cabinet_404_S', 'Curb_404_E', 'Curb_404_W', 'Rail_404_N', 'Tray_404'])
         plate = next(f for f in rooms['Room_404']['fixtures'] if f['id'] == 'Tray_404')['plate']
         self.assertEqual(sorted(plate['powers']), ['Socket_403_n', 'Socket_G4_s3'])     # never the prep-room door

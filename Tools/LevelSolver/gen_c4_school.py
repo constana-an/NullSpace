@@ -35,6 +35,7 @@ from c4_school.common import (T, PITCH, H, H5, BAY, CLASS, BAYS, BLOCK_W, BLOCK_
                               SUN, CLASS_DOOR_X, HIGH_WIN, ROOM_PREFIX, Y, HT, V, R, door, window, S, RID,
                               split_window, Level)
 from c4_school import load_all  # noqa: E402
+from c4_school import furniture  # noqa: E402
 from c4_school.context import ZoneContext, snapshot, check_zone  # noqa: E402
 
 
@@ -313,6 +314,10 @@ def build():
         'L': [cp('cp_l', 'LOBBY', -4.0, 5.5, yaw=90)],
         'D': [cp('cp_d', 'Q4', 0.5, 0.0, 2.5, 2.0, yaw=90)],
     }
+    # ---------------- school furniture (课桌椅, 讲台, 讲桌, lab benches, cabinets): c4_school/furniture.py, after every
+    # door / window / fixture exists (its keep-outs are derived from them). Spawn = (room, room-local x, z).
+    furniture.apply(L, checkpoints, ('501', 0.0, -2.0))
+
     zones = [{'id': z, 'rooms': [RID(r) for r in zone_rooms[z]], 'maxActiveFolds': 1, 'checkpoints': checkpoints[z]}
              for z, _ in ZONES]
     lit_zones = [z for z, _ in ZONES if z != 'D']           # the shaft never receives light: its lamp would never light
@@ -394,6 +399,7 @@ def main():
     stricter = ('is not PlayerOnly on both ends', 'Cut/Fold in initial connections')
     errs = [e for e in G.self_check(level, LEVEL_ID, quiet='--check' in sys.argv)
             if not (e.endswith(stricter[0]) or (e.endswith(stricter[1]) and '_fH' in e))]
+    errs += [f'furniture: {e}' for e in furniture.check(level)]
     n = len(level['rooms'])
     if not 40 <= n <= 50:
         errs.append(f'room count {n} is outside 40..50')
@@ -403,14 +409,19 @@ def main():
         for e in errs:
             print('  -', e)
         sys.exit(1)
+    manifest = json.dumps(furniture.manifest(level), indent=2, ensure_ascii=False) + '\n'
     if '--check' in sys.argv:
         same = LEVEL_PATH.exists() and LEVEL_PATH.read_text(encoding='utf-8') == text
         print(f'{LEVEL_PATH.relative_to(ROOT)} {"matches" if same else "DIFFERS from"} the generator output')
-        sys.exit(0 if same else 1)
+        msame = furniture.MANIFEST.exists() and furniture.MANIFEST.read_text(encoding='utf-8') == manifest
+        print(f'{furniture.MANIFEST.relative_to(ROOT)} {"matches" if msame else "DIFFERS from"} the generator output')
+        sys.exit(0 if same and msame else 1)
     G.print_summary(level)
     print(f'rooms {n}, connections {len(level["connections"])}, cuts {len(level["cuts"])}, zones {len(level["zones"])}')
     LEVEL_PATH.write_text(text, encoding='utf-8')
     print(f'wrote {LEVEL_PATH.relative_to(ROOT)}')
+    furniture.MANIFEST.write_text(manifest, encoding='utf-8')     # the art line's furniture manifest (never hand-edit)
+    print(f'wrote {furniture.MANIFEST.relative_to(ROOT)}')
 
 
 if __name__ == '__main__':
