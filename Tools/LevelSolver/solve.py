@@ -63,8 +63,16 @@ class Level:
         self.goal = self.raw.get('goal', {}).get('roomId')
         if self.goal not in self.rooms:
             raise ValueError('A known goal.roomId is required')
-        if any(r.raw.get('type', 'Room').lower() != 'room' for r in self.rooms.values()):
-            raise ValueError('Exterior rooms are not modelled')
+        # Exterior cells (SYS-30) are modelled as walled rooms: reachability through their doors / open doorways is
+        # exact, but gaze from them is under-counted (an exterior cell has no walls). Allowed only with zones (chapter
+        # 4: Level_C4_School's playground, reachable only after the level's exit door is powered, so no proof
+        # depends on what can be seen from it). Anything else is still refused.
+        for r in self.rooms.values():
+            kind = r.raw.get('type', 'Room').lower()
+            if kind == 'room':
+                continue
+            if kind != 'exterior' or not self.raw.get('zones'):
+                raise ValueError('Exterior rooms are not modelled (outside zoned levels)')
         if len(self.doors) != sum(len(r.doors) for r in self.rooms.values()):
             raise ValueError('Duplicate socket id')
         spawn = v3(self.raw['playerSpawn']['position'])

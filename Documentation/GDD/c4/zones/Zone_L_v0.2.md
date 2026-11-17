@@ -2,7 +2,7 @@
 
 | 字段 | 内容 |
 |---|---|
-| 区 | L · 大厅 / Main Hall：`LOBBY`（两层通高 12 × 7.5 × 14）、`101` 传达室、`102`–`103` 高一(4)、高一(5)班、`G1` 一楼外廊、`GATE` 门廊（终点） |
+| 区 | L · 大厅 / Main Hall：`LOBBY`（两层通高 12 × 7.5 × 14）、`101` 传达室、`102`–`103` 高一(4)、高一(5)班、`G1` 一楼外廊、`GATE` 门廊、`YARD` 操场（终点，2026-11-17 起，见 §7） |
 | 依据 | 总图 `../Level_C4_School_v0.2_Master.md` §2.5、§3 L 行、§7；概念 `../Level_C4_Concept_v0.1.md` §4 L |
 | 数据 | `Tools/LevelSolver/c4_school/zone_l.py`（`STUBBED = False`，`SOLVED = {}`） |
 | 测试 | `Tools/LevelSolver/tests/test_c4_zone_l.py`（4 项，< 1 s） |
@@ -74,7 +74,8 @@
 | 102、103 高一(4)、高一(5)班 | 空教室，南窗看操场和校门；不放谜题，给"走过一楼"一点节奏 |
 | G1 一楼外廊 | 从 Q1 到大厅的 33 m 通道；北面开口看天井和北楼 |
 | LOBBY 大厅 | 收束：感光板、光柱、出口、进度灯、楼层索引 |
-| GATE 门廊 | 终点；南窗看校门 |
+| GATE 门廊 | 出口；南墙中间是通往操场的门洞，两侧各一扇窗 |
+| YARD 操场 | 终点：足球场中圈（§7） |
 
 存档点 `cp_l`（接口）在门洞北侧，朝东：重生时正对大厅，感光板在右前方，合适，不建议改。
 
@@ -96,6 +97,8 @@
 替代：§2 的"抬头看光柱"站点是给熟手的奖励，不是必需动作。
 
 ## 6. 求解器与追踪器证据
+
+（下面是加操场前的记录；加操场后的输出见 §7。）
 
 ```
 $ python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Level_C4_School.json --zone L --assume-beam @30.0110,3.7281,3.4485 --zone-reset --forbid traverse:LOBBY_x
@@ -137,3 +140,39 @@ L 已解（`STUBBED = False`），按区检查不涉及 L（L 是光的终点）
 | 1 | 标牌带 `roomId` 字段（`ZoneContext.sign` 要求），`SignLayout` 没有这个字段 | JsonUtility 会忽略多余字段，应无害；若 Unity 侧有"未知键"校验，改成生成器在写 JSON 前去掉 `roomId` |
 | 2 | 中文标牌在灰盒 TextMesh 下的字形 | 已有关卡 JSON 里用过中文标牌，按现状应可；字形缺失时按 CLAUDE.md 回落灰盒字 |
 | 3 | 无 | 大厅进度灯排位置合适（出口门正上方、两樘南窗之间），不建议改 |
+
+## 7. 操场（2026-11-17，用户选定方案 A：出口之后可以自由走的室外）
+
+**是什么**：门廊 `GATE` 南墙开一个常开门洞（`Socket_GATE_s` ↔ `Socket_YARD_n`，`open: true` 的剪口对），往下走 0.15 m 一级台阶就到操场 `Room_YARD`（`type: Exterior`，室内 x −44.45…74.45、z −39.45…−9.0、地面 y −0.15）。终点从门廊移到足球场中圈（3 × 2 × 3 的目标区）。操场里有跑道、足球场、篮球场和树；北面中庭不开放。
+
+**为什么在出口之后**：操场只能从门廊进，门廊只能在大厅感光板亮了之后（=全部区域都解完）进，所以操场不影响任何谜题证明，也不会让玩家绕过谜题。室外房间没有墙也没有天花板，从操场能看到楼的大部分外立面；由于到达操场时整栋楼已经解完，"从外面看见房间触发发现"没有危害。
+
+**边界**（都是 `Yard_*` 的 Block 固定物，碰撞和远景画的是同一处）：
+| 边 | 做法 | 高度 |
+|---|---|---|
+| 南 / 西 / 东 | 围墙 `Yard_Wall_S/W/E`（远景画的 2.2 m 灰墙就落在这三块上） | 2.2 m |
+| 北（楼前） | 路缘 + 矮绿篱 + 钢栏杆 `Yard_Fence_W/E`，只在门洞前留 3.5 m 缺口 | 1.8 m |
+| 场内 | 树干 0.4 × 2.4、球门柱 0.12 × 2.0、篮架杆 0.16 × 3.0 | — |
+
+北边原定 1.3 m 绿篱：机器人起跳最高 1.1 m，加上 0.3 m 台阶能翻过去，翻到楼外的地面上（不在任何房间里）。改成 1.8 m 栏杆后，四条边各跑跳 2.5 s 都留在操场上（`LevelC4SchoolPlayTests.MainSolution_AllSixZones_OutOnThePlayground_EdgesHold`）。
+
+**引擎和工具的改动**
+- `sun.occlusion` 原来不允许室外房间。现在允许重力 −Y 的室外房间并在遮挡计算里跳过它（它唯一的实体是地面，在所有天窗下面，挡不住往上去的光线）。C#（`LevelLayout`、`SunOcclusion`）和 Python（`check_level_json.py`、`beam_model.py`）同步改。光路追踪结果不变（`RESULT OK`）。
+- `solve.py` 在有分区的关卡里把室外房间当普通房间建模（可达性精确；从室外的注视会少算，但操场在出口之后，没有证明依赖它）。没分区的关卡仍然拒绝。
+- 远景（`compile_school_exterior.py`）：`boxes_of` 不再把室外房间当楼（不挖地面洞、不让树）；围墙的三条边对齐碰撞块；篮球场南移到 z −35…−11（避开栏杆）；去掉门洞正前方 x = 36 的那棵树；画楼前的路缘 + 绿篱 + 栏杆。
+- `SchoolLevelStyle`：远景存在时，隐藏操场的灰盒地面和 `Fixture_Yard_*` 的渲染（碰撞保留），门框和膜照常。
+- `compile_level.sh`：不再把室外房间当房间编译。
+
+**证据**
+```
+$ python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Level_C4_School.json --zone L --assume-beam @30.0110,3.7281,3.4485 --zone-reset
+start=Room_LOBBY goal=Room_YARD states=76
+solvable=True shortest=2 shortest-solutions=1
+  #1: traverse LOBBY_x->GATE_n | traverse GATE_s->YARD_n
+dead-states=0
+
+$ python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Level_C4_School.json --zone L --zone-reset
+start=Room_LOBBY goal=Room_YARD states=29
+solvable=False shortest=None shortest-solutions=0
+```
+`tests/test_c4_zone_l.py` 加了两项：操场只能从门廊进；边界块都 ≥ 1.5 m、北边缺口只在门洞前。

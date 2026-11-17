@@ -202,6 +202,7 @@ class Window:
 class Room:
     def __init__(self, d):
         self.rid = d['roomId']
+        self.exterior = str(d.get('type', 'Room')).lower() == 'exterior'   # Ch4: the playground (open cell, ground slab only)
         self.pos = v3(d['position'])
         self.size = v3(d['size'])
         self.t = d.get('wallThickness', 0.25)

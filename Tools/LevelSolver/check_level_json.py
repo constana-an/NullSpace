@@ -157,7 +157,9 @@ def check_room(room, zoned=False):
         raise Err(f"Room '{rid}': this checker only models gravity -Y (got {grav}).")
     rot = room.get('rotation') or {}
     rotatable = bool(rot.get('allowedAxes'))
-    if g(room, 'type', 'Room') != 'Room':
+    # Chapter 4 (zoned levels) may end outside: Level_C4_School's playground is an Exterior cell reached through an
+    # always-open doorway. Its door is a wall door like any other; it has no walls, which only makes this check lenient.
+    if g(room, 'type', 'Room') != 'Room' and not (zoned and g(room, 'type', 'Room') == 'Exterior'):
         raise Err(f"Room '{rid}': exterior rooms are not allowed in chapter-1 challenge levels.")
     doors = room.get('doors', [])
     for d in doors:
@@ -452,8 +454,8 @@ def check(level):
         raise Err(f"Level '{level.get('levelId')}': 'sun.occlusion' must be true or false.")
     if g(sun, 'occlusion', False):
         for r in rooms:
-            if g(r, 'type', 'Room').lower() == 'exterior':
-                raise Err(f"Level '{level.get('levelId')}': sun.occlusion does not support exterior room '{r['roomId']}'.")
+            if g(r, 'type', 'Room').lower() == 'exterior' and [float(c) for c in g(r, 'gravity', [0, -1, 0])] != [0.0, -1.0, 0.0]:
+                raise Err(f"Level '{level.get('levelId')}': sun.occlusion supports exterior rooms only with gravity -Y ('{r['roomId']}').")
     check_zones(level, rooms, socks)
     check_portal_clearance(level, warnings)
     goal = level.get('goal') or {}

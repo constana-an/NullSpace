@@ -111,7 +111,7 @@ ZONES = [  # JSON order = progress-lamp order (light order first; D never receiv
     ('B', ['401', '402', '403', '404', 'G4', 'T4']),
     ('E', ['301', '302', '303', '304', 'G3', 'T3', 'BR3', 'N3G', 'N301', 'N302']),
     ('C', ['LT', 'LT1', 'LT2', '201', '202', '203', 'G2']),
-    ('L', ['LOBBY', '101', '102', '103', 'G1', 'GATE']),
+    ('L', ['LOBBY', '101', '102', '103', 'G1', 'GATE', 'YARD']),
     ('D', ['SHAFT', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5']),
 ]
 
@@ -131,6 +131,7 @@ DISPLAY = {
     'G2': ('二楼外廊', '2F Gallery'),
     'LOBBY': ('大厅', 'Main Hall'), '101': ('传达室', 'Porter\'s Room'), '102': ('高一(4)班', 'Class 10-4'),
     '103': ('高一(5)班', 'Class 10-5'), 'G1': ('一楼外廊', '1F Gallery'), 'GATE': ('门廊', 'Porch'),
+    'YARD': ('操场', 'Playground'),
     'SHAFT': ('竖井', 'Shaft'), 'Q1': ('一楼前室', '1F Landing'), 'Q2': ('二楼前室', '2F Landing'),
     'Q3': ('三楼前室', '3F Landing'), 'Q4': ('四楼前室', '4F Landing'), 'Q5': ('五楼前室', '5F Landing'),
 }
@@ -249,9 +250,11 @@ def build():
     lob['fixtures'].append({'id': 'Sensor_LOBBY', 'type': 'Sensor', 'face': 'Floor', 'center': V(s[0] - lx, 0.0, s[2] - lz),
                             'powers': list(EXIT_SOCKETS)})
     gate = L.room('GATE', (lx, 0.0, -6.5), (8.0, H, 4.0))
-    gate['windows'].append(window('South', 0.0, 0.9, 5.0, 2.0))
+    gate['windows'].append(window('South', -2.75, 0.9, 1.8, 2.0))
+    gate['windows'].append(window('South', 2.75, 0.9, 1.8, 2.0))
     exit_pair = L.fixed_pair('LOBBY', 'South', 0.0, 'GATE', 'North', 0.0, 'x', 'n', connect=False,
                              extra_a={'powered': False}, extra_b={'powered': False})
+    yard_room(L, lx)
 
     # ---------------- bridge (连廊) and the north block's third floor (zone E)
     y3 = Y(3)
@@ -338,11 +341,64 @@ def build():
         'rooms': L.dump(),
         'connections': L.connections,
         'cuts': L.cuts,
-        'goal': {'roomId': RID('GATE'), 'center': V(0, 0, 0), 'size': V(2.0, 2.0, 2.0)},
+        'goal': {'roomId': RID('YARD'), 'center': V(FIELD[0] - YARD_C[0], 0, FIELD[1] - YARD_C[1]), 'size': V(3.0, 2.0, 3.0)},
         'zones': zones,
         'progressLamps': lamps,
     }
     return level, tr
+
+
+# ------------------------------------------------------------------ the playground (操场), after the exit
+# User decision 2026-11-17 ("A"): the level ends outside. The porch's south wall opens (an always-open doorway) onto an
+# exterior cell covering the yard inside the perimeter wall south of the building: running track, football pitch, ball
+# court. Reachable only through the porch, i.e. after the exit door is powered (every zone's light is through), so no
+# zone proof changes. The goal moves from the porch to the pitch's centre circle. The yard's floor is the backdrop
+# ground (y -0.15, compile_school_exterior.GROUND_Y): the doorway steps down 0.15 m. Its edges are solid: the perimeter
+# wall (2.2 m, as drawn), a 1.8 m railing with a low hedge along the building front (a 1.3 m hedge alone was climbed by
+# the robot: jump apex 1.1 m + 0.3 m step), tree trunks, goal posts, hoop poles (positions mirror
+# compile_school_exterior.py: playground(), far_things(); keep them in step).
+YARD_X0, YARD_X1, YARD_Z0, YARD_Z1 = -44.45, 74.45, -39.45, -9.0   # interior; outer box touches the porch at z -8.75
+YARD_C = ((YARD_X0 + YARD_X1) / 2, (YARD_Z0 + YARD_Z1) / 2)
+YARD_Y = -0.15
+FIELD = (19.0, -22.5)                                     # centre circle of the pitch
+GOAL_W = 17.5                                             # half the pitch length (goal lines)
+COURT = (53.0, 68.0, -35.0, -11.0)                        # ball court x0, x1, z0, z1
+HEDGE_GAP = (34.25, 37.75)                                # opening in the front railing in front of the porch doorway
+
+
+def yard_trees():
+    """Tree trunks inside the yard (world x, z), as far_things() plants them."""
+    spots = [(x, -36.5) for x in range(-40, 72, 7)] + [(x, -9.5) for x in (-12, -4, 44, 52)] + \
+            [(-41.5, z) for z in range(-30, 66, 8)] + [(71.5, z) for z in range(-30, 66, 8)]
+    return [(x, z) for (x, z) in spots if YARD_X0 < x < YARD_X1 and YARD_Z0 < z < YARD_Z1]
+
+
+def yard_room(L, gate_x):
+    y = L.room('YARD', (YARD_C[0], YARD_Y, YARD_C[1]), (YARD_X1 - YARD_X0, 8.0, YARD_Z1 - YARD_Z0), ceiling=False)
+    y['type'] = 'Exterior'
+    a = L.add_door('GATE', door(S('GATE', 's'), 'South', 0.0, 'Cut'))
+    b = L.add_door('YARD', door(S('YARD', 'n'), 'North', gate_x - YARD_C[0], 'Cut', elevation=-YARD_Y))
+    L.cuts.append({'a': a, 'b': b, 'open': True})
+
+    def blk(fid, x0, x1, z0, z1, h):
+        y['fixtures'].append({'id': fid, 'type': 'Block',
+                              'center': V((x0 + x1) / 2 - YARD_C[0], h / 2, (z0 + z1) / 2 - YARD_C[1]),
+                              'size': V(x1 - x0, h, z1 - z0)})
+    blk('Yard_Wall_S', YARD_X0 + 0.01, YARD_X1 - 0.01, YARD_Z0 + 0.01, YARD_Z0 + 0.3, 2.2)
+    blk('Yard_Wall_W', YARD_X0 + 0.01, YARD_X0 + 0.3, YARD_Z0 + 0.3, YARD_Z1 - 0.01, 2.2)
+    blk('Yard_Wall_E', YARD_X1 - 0.3, YARD_X1 - 0.01, YARD_Z0 + 0.3, YARD_Z1 - 0.01, 2.2)
+    blk('Yard_Fence_W', YARD_X0 + 0.3, HEDGE_GAP[0], YARD_Z1 - 0.6, YARD_Z1 - 0.01, 1.8)
+    blk('Yard_Fence_E', HEDGE_GAP[1], YARD_X1 - 0.3, YARD_Z1 - 0.6, YARD_Z1 - 0.01, 1.8)
+    for i, (x, z) in enumerate(yard_trees()):
+        if z > YARD_Z1 - 0.9 or x < YARD_X0 + 0.6 or x > YARD_X1 - 0.6:
+            continue                                      # inside the hedge / wall already
+        blk(f'Yard_Tree_{i:02d}', x - 0.2, x + 0.2, z - 0.2, z + 0.2, 2.4)
+    for s_, gx in ((0, FIELD[0] - GOAL_W), (1, FIELD[0] + GOAL_W)):
+        for p_, gz in ((0, FIELD[1] - 1.5), (1, FIELD[1] + 1.5)):
+            blk(f'Yard_Goal_{s_}{p_}', gx - 0.06, gx + 0.06, gz - 0.06, gz + 0.06, 2.0)
+    cx = (COURT[0] + COURT[1]) / 2
+    for s_, hz in ((0, COURT[2] + 0.3), (1, COURT[3] - 0.3)):
+        blk(f'Yard_Hoop_{s_}', cx - 0.08, cx + 0.08, hz - 0.08, hz + 0.08, 3.0)
 
 
 NG_X = (4.25 + 29.75) / 2   # north gallery centre x

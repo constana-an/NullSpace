@@ -745,6 +745,8 @@ def neighbour_shells(level, R, radius=40.0):
     for r in level["rooms"]:
         if r["roomId"] == R.id:
             continue
+        if str(r.get("type", "Room")).lower() == "exterior":
+            continue    # an exterior cell (the playground) is open ground: no shell, no cover (the backdrop draws it)
         o = L.Room(level, r)
         others.append(o)
         d = V(o.pos) - V(R.pos)

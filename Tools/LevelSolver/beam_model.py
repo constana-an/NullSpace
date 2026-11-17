@@ -259,7 +259,9 @@ class BeamModel:
             self.sun = np.array([0., -1., 0.])
         # Ch4 X2: only levels with sun.occlusion build shell models; others trace exactly as before.
         self.occlusion = bool((physical.d.get('sun') or {}).get('occlusion', False))
-        self.sun_rooms = [SunRoom(r) for r in physical.rooms] if self.occlusion else []
+        # exterior cells (gravity -Y, validated) are a ground slab only: they never block a line rising to the sun
+        self.sun_rooms = [SunRoom(r) for r in physical.rooms
+                          if not r.exterior] if self.occlusion else []
         # Solver assumption (--assume-beam): extra beam origins, each a function poses -> world point. They are traced
         # in the sun direction from that point with fresh hop / length budgets and no occlusion test.
         self.injected = []

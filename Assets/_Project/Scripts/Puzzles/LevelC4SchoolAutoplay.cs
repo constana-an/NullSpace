@@ -31,6 +31,9 @@ namespace NullSpace.Puzzles
         /// <summary>Zone C: also walk back out of the back door in the start pose, and in and out of the front door once
         /// the cube is upright (every cube door that can depart, both ways).</summary>
         public bool EveryCubeDoor { get; set; }
+        /// <summary>On the playground, before the goal: run and jump into each of its four edges (hedge, perimeter wall)
+        /// and check the body stays on the playground.</summary>
+        public bool ProbeYardEdges { get; set; }
         /// <summary>Game seconds at the end of each finished zone (for the time budget).</summary>
         public readonly List<(string zone, float seconds)> ZoneTimes = new List<(string, float)>();
 
@@ -253,6 +256,37 @@ namespace NullSpace.Puzzles
             return y;
         }
 
+        IEnumerator YardEdges()
+        {
+            RoomShell yard = m_Graph.Rooms.Single(r => r.RoomId == "Room_YARD");
+            float floor = yard.transform.position.y;
+            foreach ((string edge, Vector3 start, Vector3 outward) in new[]
+                     {
+                         ("front hedge", new Vector3(10f, floor, -11.5f), Vector3.forward),
+                         ("south wall", new Vector3(10f, floor, -36.8f), Vector3.back),
+                         ("west wall", new Vector3(-41.5f, floor, -20f), Vector3.left),
+                         ("east wall", new Vector3(72f, floor, -26f), Vector3.right),
+                     })
+            {
+                yield return Nav(start, 0.3f);
+                if (Passed == false) yield break;
+                float end = Time.time + 2.5f, nextJump = 0f, highest = m_Motor.FeetPosition.y;
+                while (Time.time < end)
+                {
+                    float angle = TurnToward(outward);
+                    m_Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
+                    if (m_Motor.IsGrounded && Time.time >= nextJump) { m_Motor.RequestJump(); nextJump = Time.time + 0.6f; }
+                    highest = Mathf.Max(highest, m_Motor.FeetPosition.y);
+                    yield return null;
+                }
+                m_Motor.ClearInput();
+                yield return Until(() => m_Motor.IsGrounded, 3f);
+                Check(InRoom("Room_YARD") && yard.Contains(m_Motor.transform.position) && m_Motor.FeetPosition.y < floor + 0.05f,
+                    $"{edge}: run and jump at it, still on the playground (room {PlayerRoomId}, feet {m_Motor.FeetPosition}, highest {highest - floor:F2} m)");
+                if (Passed == false) yield break;
+            }
+        }
+
         bool ProgressReached(string zone)
         {
             var progress = FindAnyObjectByType<ZoneProgress>();
@@ -377,6 +411,20 @@ namespace NullSpace.Puzzles
             yield return Door("Socket_LOBBY_x", "Room_GATE");
             if (Passed == false) yield break;
             if (StopBeforeExit) yield break;
+            // out of the porch's south doorway (a real opening, 0.15 m step down) onto the playground; the goal is the
+            // pitch's centre circle
+            yield return Nav(At("Room_GATE", 0f, -3.5f));
+            if (Passed == false) yield break;
+            if (!Check(InRoom("Room_YARD"), $"out on the playground (in {PlayerRoomId}, feet {m_Motor.FeetPosition})")) yield break;
+            if (ProbeYardEdges)
+            {
+                yield return YardEdges();
+                if (Passed == false) yield break;
+            }
+            GoalZone goal = m_Puzzle.Goals.Count > 0 ? m_Puzzle.Goals[0] : null;
+            if (!Check(goal != null, "level has a goal")) yield break;
+            yield return Nav(goal.transform.position, 0.4f);
+            if (Passed == false) yield break;
             yield return CompleteOnGoal();
         }
 
@@ -441,7 +489,8 @@ namespace NullSpace.Puzzles
             for (int i = 0; i < path.Count; i++)
             {
                 bool last = i == path.Count - 1;
-                yield return WalkTo(path[i], last ? tolerance : 0.18f, 10f);
+                float leg = Vector3.ProjectOnPlane(path[i] - m_Motor.FeetPosition, m_Motor.Up).magnitude;
+                yield return WalkTo(path[i], last ? tolerance : 0.18f, Mathf.Max(10f, leg / 3f));   // 4 m/s walking
             }
             Vector3 miss = Vector3.ProjectOnPlane(path[path.Count - 1] - m_Motor.FeetPosition, m_Motor.Up);
             Check(miss.magnitude < tolerance + 0.2f, $"walked to {feet} (at {m_Motor.FeetPosition}, room {PlayerRoomId})");

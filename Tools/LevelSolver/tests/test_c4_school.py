@@ -216,7 +216,7 @@ class ZoneSolverTests(unittest.TestCase):
         lvl, _ = build_with(None)
         self.assertFalse(self.solve(lvl, 'L')['solvable'])
         r = self.solve(lvl, 'L', assume_beams=[self.entry['L']])
-        self.assertEqual(r['shortest_length'], 1)
+        self.assertEqual(r['shortest_length'], 2)       # lobby -> porch -> playground (goal since 2026-11-17)
 
     def test_bad_assumptions_are_rejected(self):
         from solve import Level

@@ -242,3 +242,30 @@
 
 **没做**：真人试玩；清单里标“没验”的项；窗口模式下第 4 章的实时帧率（走动 / 穿门时）；章节选择界面里第 4 章卡片的截图。
 
+
+## 14. 操场：出口之后的可探索室外 — 2026-11-17
+
+用户试玩前提出"想把操场等地方也加入可探索区域"，选了方案 A：通关出口之后接操场，终点移到足球场中圈。设计、边界、证明见 `Documentation/GDD/c4/zones/Zone_L_v0.2.md` §7。
+
+- **数据**：`Room_YARD`（`type: Exterior`，118.9 × 30.45 m，地面 y −0.15）。门廊南墙开常开门洞 `Socket_GATE_s` ↔ `Socket_YARD_n`（剪口对、`open: true`），两侧各留一扇窗。边界是 `Yard_*` 的 Block：南、西、东三面 2.2 m 围墙；楼前一道 1.8 m 栏杆加矮绿篱，只在门洞前留缺口。场内有树干、球门柱、篮架杆。改关卡数据意味着 41 间房的编译全部过期，已全量重编。
+- **共享代码**：`LevelLayout` 和 `SunOcclusion` 现在允许 `sun.occlusion` 关卡里有重力 −Y 的室外房间，计算时跳过它。Python 侧 `check_level_json.py`、`beam_model.py`、`physical_model.py` 同步改。`solve.py` 只在有分区的关卡里给室外房间建模。
+- **美术**：
+  - `compile_school_exterior.py`：室外房间不算楼；围墙对齐碰撞块；篮球场南移；去掉门洞前的一棵树；新画楼前的路缘、绿篱和栏杆。
+  - `SchoolLevelStyle.HideExteriorCellGreybox`：隐藏操场的灰盒地面和 `Fixture_Yard_*` 渲染，碰撞保留。
+  - `compile_level.sh` 不再把室外房间当房间编译。
+- **机器人**：L 区出门廊、走到中圈。`ProbeYardEdges` 打开时，会对四条边各跑跳 2.5 s 并断言人仍在操场上。主线测试改名为 `MainSolution_AllSixZones_OutOnThePlayground_EdgesHold`。
+- **找到的问题**：原定 1.3 m 的绿篱被机器人翻过去（起跳最高 1.1 m 加 0.3 m 路缘），所以改成 1.8 m 栏杆。
+- **截图找到的问题**：第一次全量重编后，从操场回看门廊是透的，能直接看到里面的灯和墙。原因是房间编译器的 `neighbour_shells` 把操场也当成邻居房间，在楼南面立起一个 8 m 高的空心盒子：
+  - 门廊南墙外侧被判成"被邻居盖住"，所以没画外立面。
+  - 所有房间烘焙光照时，这个盒子在挡南面的阳光。
+  - 修法：编译器跳过室外房间，然后全量重编第二次。
+
+**验证**（第二次重编之后）：
+- EditMode 3407/3407。
+- 第 4 章 PlayMode 5/5。
+- 求解器 234 项全过。
+- PlayMode 全量（第一次重编之后跑的，只差美术）：失败的只有已知 4 项。
+- Release 构建 0 错误，225 MB，放在 `Builds/size/p7`（p6 试玩构建没动）。
+- 构建内 `-autoplay` 整链 **29/29 PASS**：第 4 章 126.9 s，0 异常，0 条 stuck。
+- 游戏内截图在 `Screenshots/c4_school/yard_final/`，共 6 张：门廊门洞、回看楼、中圈、楼前栏杆、跑道西南、球门。
+

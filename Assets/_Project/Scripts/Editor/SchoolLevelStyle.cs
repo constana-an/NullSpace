@@ -100,6 +100,7 @@ namespace NullSpace.EditorTools
                 if (Apply(ctx.Rooms[room.roomId], room, asset)) compiled.Add(room.roomId);
             }
             bool exterior = ApplyExterior(ctx.Level.levelId);
+            if (exterior) HideExteriorCellGreybox(ctx);
             Relight(ctx);
             Debug.Log($"[SchoolLevelStyle] {ctx.Level.levelId}: {SchoolObjects.Apply(ctx)}");
             Debug.Log($"[SchoolLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count}), exterior {exterior}");
@@ -187,6 +188,24 @@ namespace NullSpace.EditorTools
             renderer.receiveShadows = false;
             Debug.Log($"[SchoolLevelStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris), worst opening error {err:F3} m over {openings}, {hidden} base renderers hidden, {furniture} furniture blocks drawn by the shell");
             return true;
+        }
+
+        /// <summary>
+        /// The playground (an exterior cell, Level_C4_School) is drawn by the compiled backdrop: its ground, the
+        /// perimeter wall, the front hedge, tree trunks, goal posts and hoop poles (the cell's Yard_* blocks). Hide the
+        /// base style's slab and those blocks so they do not z-fight with or stand in front of the drawing. Door frames,
+        /// films and every other gameplay part stay.
+        /// </summary>
+        static void HideExteriorCellGreybox(LevelBuildContext ctx)
+        {
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (!room.IsExterior || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
+                if (geometry == null) continue;
+                foreach (Renderer r in geometry.GetComponentsInChildren<Renderer>(true))
+                    if (r.name == "Floor" || r.name.StartsWith("Fixture_Yard_", StringComparison.Ordinal)) r.enabled = false;
+            }
         }
 
         static bool ApplyExterior(string levelId)

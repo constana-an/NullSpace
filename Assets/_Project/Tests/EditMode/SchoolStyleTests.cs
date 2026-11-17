@@ -137,6 +137,7 @@ namespace NullSpace.Tests.EditMode
                 var compiledRooms = new HashSet<Transform>(roots.SelectMany(r => r.GetComponentsInChildren<Transform>(true))
                     .Where(t => t.name == SchoolLevelStyle.ShellName).Select(t => t.parent.parent));
                 var plainRoom = roots.SelectMany(r => r.GetComponentsInChildren<NullSpace.Rooms.RoomShell>(true))
+                    .Where(r => !r.IsExterior)        // the playground is drawn by the exterior backdrop, no walls to keep
                     .Select(r => r.transform).FirstOrDefault(t => !compiledRooms.Contains(t));
                 if (plainRoom != null)
                     Assert.IsTrue(plainRoom.GetComponentsInChildren<Renderer>(true).Where(r => r.name.StartsWith("Wall_")).Any(r => r.enabled),

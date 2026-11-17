@@ -55,10 +55,12 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Room_Q4", RoomName);
         }
 
+        /// <summary>The main solution, out through the porch onto the playground; before the goal the robot runs and
+        /// jumps into all four edges of the playground (user decision 2026-11-17: the level ends outside).</summary>
         [UnityTest, Timeout(1800000)]
-        public IEnumerator MainSolution_AllSixZones_ReachesTheGate()
+        public IEnumerator MainSolution_AllSixZones_OutOnThePlayground_EdgesHold()
         {
-            yield return RunTo(null, 900f);
+            yield return RunTo(null, 900f, r => r.ProbeYardEdges = true);
             Assert.IsTrue(Puzzle.State == PuzzleState.Completing || Puzzle.IsComplete, "level complete");
         }
 

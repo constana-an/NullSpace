@@ -286,17 +286,21 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(2, open);
         }
 
+        /// <summary>2026-11-17 (chapter 4 playground): an exterior cell with gravity -Y is allowed and never blocks (its
+        /// only solid part is the ground slab, under every skylight); a sideways-gravity exterior is still rejected.</summary>
         [Test]
-        public void Occlusion_ExteriorRoom_IsRejected()
+        public void Occlusion_ExteriorRoom_GroundGravity_IsSkipped_SidewaysIsRejected()
         {
             LevelLayout level = Stack(o => { });
             level.rooms[1] = new RoomLayout
             {
-                roomId = "Room_X", position = new Vector3(20f, 0f, 0f), size = new Vector3(6f, 10f, 6f),
+                roomId = "Room_X", position = new Vector3(0f, 4.5f, 0f), size = new Vector3(8f, 10f, 8f),
                 type = RoomTypes.Exterior, ceiling = false
             };
+            Assert.DoesNotThrow(() => level.Validate(), "an exterior cell with gravity -Y");
+            Assert.IsFalse(Occluded(level), "an exterior cell right above the skylight does not block it");
+            level.rooms[1].gravity = Vector3.left;
             var e = Assert.Throws<FormatException>(() => level.Validate());
-            StringAssert.Contains("Test_Sun", e.Message);
             StringAssert.Contains("sun.occlusion", e.Message);
             StringAssert.Contains("Room_X", e.Message);
             level.sun.occlusion = false;

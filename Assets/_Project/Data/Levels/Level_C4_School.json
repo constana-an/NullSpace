@@ -4933,17 +4933,518 @@
           "wall": "North",
           "kind": "Fixed",
           "powered": false
+        },
+        {
+          "socketId": "Socket_GATE_s",
+          "wall": "South",
+          "kind": "Cut"
         }
       ],
       "windows": [
         {
           "wall": "South",
-          "offset": 0.0,
+          "offset": -2.75,
           "elevation": 0.9,
-          "width": 5.0,
+          "width": 1.8,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.75,
+          "elevation": 0.9,
+          "width": 1.8,
           "height": 2.0
         }
       ]
+    },
+    {
+      "roomId": "Room_YARD",
+      "position": {
+        "x": 15.0,
+        "y": -0.15,
+        "z": -24.225
+      },
+      "size": {
+        "x": 118.9,
+        "y": 8.0,
+        "z": 30.45
+      },
+      "wallThickness": 0.25,
+      "ceiling": false,
+      "doors": [
+        {
+          "socketId": "Socket_YARD_n",
+          "wall": "North",
+          "offset": 21.0,
+          "kind": "Cut",
+          "elevation": 0.15
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Yard_Wall_S",
+          "type": "Block",
+          "center": {
+            "x": -0.0,
+            "y": 1.1,
+            "z": -15.07
+          },
+          "size": {
+            "x": 118.88,
+            "y": 2.2,
+            "z": 0.29
+          }
+        },
+        {
+          "id": "Yard_Wall_W",
+          "type": "Block",
+          "center": {
+            "x": -59.295,
+            "y": 1.1,
+            "z": 0.145
+          },
+          "size": {
+            "x": 0.29,
+            "y": 2.2,
+            "z": 30.14
+          }
+        },
+        {
+          "id": "Yard_Wall_E",
+          "type": "Block",
+          "center": {
+            "x": 59.295,
+            "y": 1.1,
+            "z": 0.145
+          },
+          "size": {
+            "x": 0.29,
+            "y": 2.2,
+            "z": 30.14
+          }
+        },
+        {
+          "id": "Yard_Fence_W",
+          "type": "Block",
+          "center": {
+            "x": -19.95,
+            "y": 0.9,
+            "z": 14.92
+          },
+          "size": {
+            "x": 78.4,
+            "y": 1.8,
+            "z": 0.59
+          }
+        },
+        {
+          "id": "Yard_Fence_E",
+          "type": "Block",
+          "center": {
+            "x": 40.95,
+            "y": 0.9,
+            "z": 14.92
+          },
+          "size": {
+            "x": 36.4,
+            "y": 1.8,
+            "z": 0.59
+          }
+        },
+        {
+          "id": "Yard_Tree_00",
+          "type": "Block",
+          "center": {
+            "x": -55.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_01",
+          "type": "Block",
+          "center": {
+            "x": -48.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_02",
+          "type": "Block",
+          "center": {
+            "x": -41.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_03",
+          "type": "Block",
+          "center": {
+            "x": -34.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_04",
+          "type": "Block",
+          "center": {
+            "x": -27.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_05",
+          "type": "Block",
+          "center": {
+            "x": -20.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_06",
+          "type": "Block",
+          "center": {
+            "x": -13.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_07",
+          "type": "Block",
+          "center": {
+            "x": -6.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_08",
+          "type": "Block",
+          "center": {
+            "x": 1.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_09",
+          "type": "Block",
+          "center": {
+            "x": 8.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_10",
+          "type": "Block",
+          "center": {
+            "x": 15.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_11",
+          "type": "Block",
+          "center": {
+            "x": 22.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_12",
+          "type": "Block",
+          "center": {
+            "x": 29.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_13",
+          "type": "Block",
+          "center": {
+            "x": 36.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_14",
+          "type": "Block",
+          "center": {
+            "x": 43.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_15",
+          "type": "Block",
+          "center": {
+            "x": 50.0,
+            "y": 1.2,
+            "z": -12.275
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_20",
+          "type": "Block",
+          "center": {
+            "x": -56.5,
+            "y": 1.2,
+            "z": -5.775
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_21",
+          "type": "Block",
+          "center": {
+            "x": -56.5,
+            "y": 1.2,
+            "z": 2.225
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_22",
+          "type": "Block",
+          "center": {
+            "x": -56.5,
+            "y": 1.2,
+            "z": 10.225
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_23",
+          "type": "Block",
+          "center": {
+            "x": 56.5,
+            "y": 1.2,
+            "z": -5.775
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_24",
+          "type": "Block",
+          "center": {
+            "x": 56.5,
+            "y": 1.2,
+            "z": 2.225
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Tree_25",
+          "type": "Block",
+          "center": {
+            "x": 56.5,
+            "y": 1.2,
+            "z": 10.225
+          },
+          "size": {
+            "x": 0.4,
+            "y": 2.4,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Yard_Goal_00",
+          "type": "Block",
+          "center": {
+            "x": -13.5,
+            "y": 1.0,
+            "z": 0.225
+          },
+          "size": {
+            "x": 0.12,
+            "y": 2.0,
+            "z": 0.12
+          }
+        },
+        {
+          "id": "Yard_Goal_01",
+          "type": "Block",
+          "center": {
+            "x": -13.5,
+            "y": 1.0,
+            "z": 3.225
+          },
+          "size": {
+            "x": 0.12,
+            "y": 2.0,
+            "z": 0.12
+          }
+        },
+        {
+          "id": "Yard_Goal_10",
+          "type": "Block",
+          "center": {
+            "x": 21.5,
+            "y": 1.0,
+            "z": 0.225
+          },
+          "size": {
+            "x": 0.12,
+            "y": 2.0,
+            "z": 0.12
+          }
+        },
+        {
+          "id": "Yard_Goal_11",
+          "type": "Block",
+          "center": {
+            "x": 21.5,
+            "y": 1.0,
+            "z": 3.225
+          },
+          "size": {
+            "x": 0.12,
+            "y": 2.0,
+            "z": 0.12
+          }
+        },
+        {
+          "id": "Yard_Hoop_0",
+          "type": "Block",
+          "center": {
+            "x": 45.5,
+            "y": 1.5,
+            "z": -10.475
+          },
+          "size": {
+            "x": 0.16,
+            "y": 3.0,
+            "z": 0.16
+          }
+        },
+        {
+          "id": "Yard_Hoop_1",
+          "type": "Block",
+          "center": {
+            "x": 45.5,
+            "y": 1.5,
+            "z": 12.925
+          },
+          "size": {
+            "x": 0.16,
+            "y": 3.0,
+            "z": 0.16
+          }
+        }
+      ],
+      "type": "Exterior"
     },
     {
       "roomId": "Room_BR3",
@@ -5441,6 +5942,11 @@
       "open": true
     },
     {
+      "a": "Socket_GATE_s",
+      "b": "Socket_YARD_n",
+      "open": true
+    },
+    {
       "a": "Socket_G3_br",
       "b": "Socket_BR3_s",
       "open": true
@@ -5466,16 +5972,16 @@
     }
   ],
   "goal": {
-    "roomId": "Room_GATE",
+    "roomId": "Room_YARD",
     "center": {
-      "x": 0.0,
+      "x": 4.0,
       "y": 0.0,
-      "z": 0.0
+      "z": 1.725
     },
     "size": {
-      "x": 2.0,
+      "x": 3.0,
       "y": 2.0,
-      "z": 2.0
+      "z": 3.0
     }
   },
   "zones": [
@@ -5628,7 +6134,8 @@
         "Room_102",
         "Room_103",
         "Room_G1",
-        "Room_GATE"
+        "Room_GATE",
+        "Room_YARD"
       ],
       "maxActiveFolds": 1,
       "checkpoints": [

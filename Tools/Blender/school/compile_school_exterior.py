@@ -54,9 +54,12 @@ def ext_hash(level_json):
 
 
 def boxes_of(level):
-    """Outer boxes (lo, hi) of every room, Blender level space."""
+    """Outer boxes (lo, hi) of every room, Blender level space. Exterior cells (the playground) are open ground, not
+    building: they are left out (no ground hole, no tree / dressing clearance, no occluder)."""
     out = []
     for r in level["rooms"]:
+        if str(r.get("type", "Room")).lower() == "exterior":
+            continue
         o = L.Room(level, r)
         p = V(o.pos)
         out.append((o.id, p - V((o.hx + o.t, o.hy + o.t, o.t)), p + V((o.hx + o.t, o.hy + o.t, o.H + o.t))))
@@ -211,6 +214,37 @@ def stadium(cx, cy, a, r, n=14):
     return pts
 
 
+YARD_COURT = (53.0, 68.0, -35.0, -11.0)
+YARD_HEDGE = (-44.15, 74.15, -9.6, -9.01, (34.25, 37.75))     # x0, x1, y0, y1 (Blender y = Unity z), porch gap
+RAIL = rgbk("#3E4A44")                                          # painted steel railing
+
+
+def front_hedge(fine):
+    """The playground's north edge (gen_c4_school.yard_room Yard_Fence_*: 1.8 m tall, 0.6 m deep): a kerb, a low
+    clipped hedge on the playground side and a steel railing behind it (see-through, too tall to climb), open in front
+    of the porch doorway."""
+    x0, x1, y0, y1, (ga, gb) = YARD_HEDGE
+    rail_y = y1 - 0.1
+    for (xa, xb) in ((x0, ga), (gb, x1)):
+        M.rbox(fine, M.Xf(), (xa, y0 - 0.05, GROUND_Y), (xb, y1 + 0.05, GROUND_Y + 0.2), KERB, r=0.015,
+               cell=(2.0, None, None), skip=("-z",))
+        M.rbox(fine, M.Xf(), (xa + 0.05, y0, GROUND_Y + 0.2), (xb - 0.05, y0 + 0.4, GROUND_Y + 0.9), HEDGE, r=0.07, seg=2,
+               cell=(1.4, None, None), skip=("-z",), keys={"+z": HEDGE_TOP})
+        n_posts = max(1, int(round((xb - xa) / 2.5)))
+        for k in range(n_posts + 1):
+            px = xa + 0.05 + (xb - xa - 0.1) * k / n_posts
+            M.rbox(fine, M.Xf(), (px - 0.03, rail_y - 0.03, GROUND_Y + 0.2), (px + 0.03, rail_y + 0.03, GROUND_Y + 1.8),
+                   RAIL, r=0.0, skip=("-z",))
+        for z in (0.32, 1.7):
+            M.rbox(fine, M.Xf(), (xa + 0.05, rail_y - 0.02, GROUND_Y + z), (xb - 0.05, rail_y + 0.02, GROUND_Y + z + 0.04),
+                   RAIL, r=0.0, cell=(5.0, None, None))
+        n_bars = int((xb - xa - 0.1) / 0.15)
+        for k in range(1, n_bars):
+            px = xa + 0.05 + k * (xb - xa - 0.1) / n_bars
+            M.rbox(fine, M.Xf(), (px - 0.009, rail_y - 0.009, GROUND_Y + 0.36), (px + 0.009, rail_y + 0.009, GROUND_Y + 1.78),
+                   RAIL, r=0.0, skip=("-z", "+z"))
+
+
 def playground(far, sun_to):
     """South of the school: an oval red track (5 lanes) round a grass field with pitch lines and two goals, a ball
     court with hoops to the east. Unlit (open ground in full sun)."""
@@ -246,7 +280,7 @@ def playground(far, sun_to):
         gx = cx + s_ * w
         M.tube(tmp, M.Xf((gx, cy, GROUND_Y)), [(0, -1.5, 0), (0, -1.5, 2.0), (0, 1.5, 2.0), (0, 1.5, 0)], 0.05, POLE, seg=5, bend=0.05)
     # ball court east of the track: green surface, white lines, two hoops
-    bx0, bx1, by0, by1 = 53.0, 68.0, -33.0, -7.0
+    bx0, bx1, by0, by1 = YARD_COURT            # keep in step with gen_c4_school.COURT (hoop poles are blocks there)
     U.quad((bx0, by0, GROUND_Y + 0.03), (bx1 - bx0, 0, 0), (0, by1 - by0, 0), COURT, up)
     for (x0_, y0_, sx, sy) in ((bx0 + 0.5, by0 + 0.5, bx1 - bx0 - 1.0, 0.08), (bx0 + 0.5, by1 - 0.58, bx1 - bx0 - 1.0, 0.08),
                                (bx0 + 0.5, by0 + 0.5, 0.08, by1 - by0 - 1.0), (bx1 - 0.58, by0 + 0.5, 0.08, by1 - by0 - 1.0),
@@ -595,10 +629,14 @@ def far_things(far, sun_to, level):
     U = Unlit(far, sun_to)
     rng = random.Random(4)
     # perimeter wall (围墙) with a coping
-    for (x0, x1, z0, z1) in ((-45, 75, -40, -39.7), (-45, 75, 70, 70.3), (-45, -44.7, -40, 70), (74.7, 75, -40, 70)):
+    # The south, west and east runs are the playground's edge: drawn on the yard's wall blocks (gen_c4_school.yard_room,
+    # Yard_Wall_*: 0.3 m inside the yard's interior x [-44.45, 74.45], z [-39.45, ...]) so the wall you touch is the wall
+    # you see.
+    for (x0, x1, z0, z1) in ((-44.44, 74.44, -39.44, -39.15), (-44.44, 74.44, 70, 70.3), (-44.44, -44.15, -39.44, 70),
+                             (74.15, 74.44, -39.44, 70)):
         U.box(((x0 + x1) / 2, (z0 + z1) / 2, GROUND_Y + 1.1), (x1 - x0, z1 - z0, 2.2), "wall_grey")
     # trees: round crowns on trunks, along the playground and the street
-    spots = [(x, -36.5) for x in range(-40, 72, 7)] + [(x, -9.5) for x in (-12, -4, 36, 44, 52)] + \
+    spots = [(x, -36.5) for x in range(-40, 72, 7)] + [(x, -9.5) for x in (-12, -4, 44, 52)] + \
             [(-41.5, z) for z in range(-30, 66, 8)] + [(71.5, z) for z in range(-30, 66, 8)] + [(x, 67) for x in range(-40, 72, 8)]
     low_town(far, sun_to, rng)
     rooms = boxes_of(level)
@@ -678,6 +716,7 @@ def main():
     bridge(near, fine, rooms)
     courtyard(near, fine, rooms, random.Random(9))
     bike_shed(fine)
+    front_hedge(fine)
     playground(far, sun_to)
     far_things(far, sun_to, level)
     sky_dome(sky, sun_to)

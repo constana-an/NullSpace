@@ -1,22 +1,26 @@
 {
  "levelId": "Level_C4_School",
  "roomId": "Room_GATE",
- "hash": "6db1719d5197a0e1bffcaefcd4db4ebc6d4be8f0ad96431967c06bbec6db6b84",
+ "hash": "3bc523548fd2b00efb44c9c638faf88711334c0f8d2c78fd9385c775961bc7ea",
  "styleVersion": "school-compiled-1",
- "scriptVersion": "ef09f3c137f09e98c5461471f88d6c61b71f1541a9cd640892889b8fa544b8bc",
+ "scriptVersion": "ad0e4bdbe6de6f5dfd6f2acfcd94d1563294489f48c8e9d1b17c5000315ccae0",
  "lightmap": 512,
- "texelsPerMetre": 28.6,
- "triangles": 13054,
+ "texelsPerMetre": 29.4,
+ "triangles": 11096,
  "partTriangles": {
-  "shell": 570,
-  "props": 12292,
+  "shell": 660,
+  "props": 10244,
   "glow": 192
  },
  "floor": 1,
  "dadoSet": "A",
  "windows": [
   {
-   "name": "Window_South_0",
+   "name": "Window_South_-2.75",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_South_2.75",
    "look": "glazed"
   }
  ],
@@ -30,14 +34,15 @@
  "motto": null,
  "furnitureFacingFallback": [],
  "openings": [
-  "Socket_GATE_n"
+  "Socket_GATE_n",
+  "Socket_GATE_s"
  ],
  "size": {
   "x": 8.0,
   "y": 3.5,
   "z": 4.0
  },
- "samples": 2048,
- "bakeSeconds": 41.7,
- "totalSeconds": 42.4
+ "samples": 4096,
+ "bakeSeconds": 75.9,
+ "totalSeconds": 78.0
 }

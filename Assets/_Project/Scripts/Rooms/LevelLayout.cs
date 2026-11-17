@@ -107,10 +107,12 @@ namespace NullSpace.Rooms
             if (sun.direction.sqrMagnitude == 0f) sun.direction = Vector3.down;
             if (Mathf.Abs(Vector3.Dot(sun.direction.normalized, Vector3.up)) < 0.2f)
                 throw new FormatException("Sun direction must not be horizontal (|dot(direction, up)| must be >= 0.2).");
+            // An exterior cell's only solid part is its ground slab: with gravity -Y it lies under every skylight and
+            // cannot cut a line rising toward the sun, so SunOcclusion skips it. Other gravities are not supported.
             if (sun.occlusion)
                 foreach (RoomLayout room in rooms)
-                    if (room.IsExterior)
-                        throw new FormatException($"sun.occlusion does not support exterior room '{room.roomId}'.");
+                    if (room.IsExterior && room.GravityAxisDirection != Vector3.down)
+                        throw new FormatException($"sun.occlusion supports exterior rooms only with gravity -Y ('{room.roomId}').");
             connections ??= new List<ConnectionLayout>();
             var connected = new HashSet<string>();
             int initialFolds = 0;

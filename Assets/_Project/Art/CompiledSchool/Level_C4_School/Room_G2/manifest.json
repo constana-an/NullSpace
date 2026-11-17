@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C4_School",
  "roomId": "Room_G2",
- "hash": "82cb4894fe1375337c07779f864f4ea3be65f20792943040078558cbe874f7ac",
+ "hash": "2fd1330895b858da44b6a208a1a0c0611f4aabce606e16702da2f1422891230a",
  "styleVersion": "school-compiled-1",
- "scriptVersion": "ef09f3c137f09e98c5461471f88d6c61b71f1541a9cd640892889b8fa544b8bc",
+ "scriptVersion": "ad0e4bdbe6de6f5dfd6f2acfcd94d1563294489f48c8e9d1b17c5000315ccae0",
  "lightmap": 512,
  "texelsPerMetre": 15.0,
  "triangles": 8276,
@@ -53,7 +53,7 @@
   "y": 3.5,
   "z": 3.0
  },
- "samples": 2048,
- "bakeSeconds": 28.7,
- "totalSeconds": 28.9
+ "samples": 4096,
+ "bakeSeconds": 51.6,
+ "totalSeconds": 51.8
 }

@@ -31,7 +31,8 @@ namespace NullSpace.Spatial
     /// stretch must lie inside one opening's prism — the clear opening rectangle through the full wall/slab depth:
     /// skylights / apertures, windows (glass never blocks light), and doors by <see cref="SunOpeningState"/>. A room
     /// without a ceiling is open on top. Door frames, fixtures, boxes and the player are ignored (they are not shell).
-    /// The skylight's own room is skipped (the line leaves it outward). Exterior rooms are not supported (validation).
+    /// The skylight's own room is skipped (the line leaves it outward). Exterior rooms (gravity -Y only) are skipped: their
+    /// only solid part is the ground slab under every skylight.
     /// </summary>
     public sealed class SunOcclusion
     {
@@ -67,8 +68,8 @@ namespace NullSpace.Spatial
             var occlusion = new SunOcclusion();
             foreach (RoomLayout layout in level.rooms)
             {
-                if (layout.IsExterior)
-                    throw new FormatException($"Level '{level.levelId}': sun.occlusion does not support exterior room '{layout.roomId}'.");
+                // Exterior (gravity -Y, validated): only a ground slab, which never blocks a line rising to the sun.
+                if (layout.IsExterior) continue;
                 Bounds outer = LevelLayout.OuterBounds(layout);
                 outer.center -= layout.position;
                 Vector3 s = layout.size;
