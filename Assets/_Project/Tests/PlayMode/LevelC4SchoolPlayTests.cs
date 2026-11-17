@@ -1,0 +1,99 @@
+using System.Collections;
+using NullSpace.Puzzles;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace NullSpace.Tests.PlayMode
+{
+    /// <summary>
+    /// Chapter 4 "the school" robots: the main solution of Level_C4_School_v0.3 driven through the same components a
+    /// player uses (<see cref="LevelC4SchoolAutoplay"/>, also what -autoplay runs in a build).
+    /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class LevelC4SchoolPlayTests : LevelRobotFixture
+    {
+        protected override string SceneName => LevelC4SchoolAutoplay.Id;
+
+        IEnumerator RunTo(string stopAfter, float gameSeconds, System.Action<LevelC4SchoolAutoplay> configure = null)
+        {
+            yield return LoadAndSettle();
+            bool? verdict = null;
+            string reason = $"no verdict before {gameSeconds} game seconds";
+            void OnFinished(AutoplayRunner r) { if (r.LevelId == SceneName) { verdict = r.Passed; reason = r.FailReason; } }
+            AutoplayRunner.Finished += OnFinished;
+            var go = new GameObject("C4_Robot");
+            LevelC4SchoolAutoplay runner = go.AddComponent<LevelC4SchoolAutoplay>();
+            runner.StopAfter = stopAfter;
+            configure?.Invoke(runner);
+            try
+            {
+                yield return WaitUntil(() => verdict.HasValue, gameSeconds);
+                foreach ((string zone, float seconds) in runner.ZoneTimes) Debug.Log($"[C4Robot] zone {zone} finished at {seconds:F1} s");
+                Assert.AreEqual(true, verdict, $"to {stopAfter ?? "the exit"}: {reason}");
+            }
+            finally
+            {
+                AutoplayRunner.Finished -= OnFinished;
+                if (go != null) Object.Destroy(go);
+            }
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator ZoneA_CutPartition_FoldForTheLight_CutFloor_DropsTo403()
+        {
+            yield return RunTo("A", 240f);
+            Assert.AreEqual("Room_403", RoomName);
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator ZoneB_LightOpensDoors_BoxTakesOver_LightGoesDown()
+        {
+            yield return RunTo("B", 400f);
+            Assert.AreEqual("Room_Q4", RoomName);
+        }
+
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator MainSolution_AllSixZones_ReachesTheGate()
+        {
+            yield return RunTo(null, 900f);
+            Assert.IsTrue(Puzzle.State == PuzzleState.Completing || Puzzle.IsComplete, "level complete");
+        }
+
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator Variants_TeachingLineInA_WrongIdeaInShaft_EveryCubeDoor()
+        {
+            yield return RunTo("C", 900f, r => { r.TeachingLineInA = true; r.WrongFirstIdeaInShaft = true; r.EveryCubeDoor = true; });
+            Assert.AreEqual("Room_G1", RoomName);
+        }
+
+        /// <summary>Ch4 §2.1 in the real level: the reset key in zone B puts B back (link, doors, box) and the player on
+        /// cp_b; zone A's cuts stay, so the way the player came is still open above.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator ZoneReset_InB_RestoresB_KeepsA()
+        {
+            yield return RunTo("A", 240f);
+            Assert.IsTrue(G.IsCut("Socket_503_cF"), "floor cut open after zone A");
+            yield return WaitUntil(() => Motor.IsGrounded, 3f);
+            G.DiscoverRoom("Room_402"); // the robot of the main line finds it by gaze through the partition window
+            Assert.IsTrue(Graph.TryConnect("Socket_403_rF", "Socket_402_rC").Rejection == NullSpace.Rooms.ConnectRejection.None, "403's floor hatch links to 402's ceiling hatch");
+            yield return WaitUntil(() => G.IsPowered("Socket_403_n"), 3f);
+            Assert.IsTrue(G.IsPowered("Socket_403_n"), "the light opens 403's corridor door");
+
+            Puzzle.RequestZoneReset();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Resetting, 2f);
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing, 5f);
+            yield return WaitUntil(() => Motor.IsGrounded, 3f);
+
+            Assert.AreEqual("Room_403", RoomName, "back on zone B's checkpoint");
+            Vector3 spawn = new Vector3(17f - 2.75f, 12f, -1.6f);
+            Assert.Less(Vector3.Distance(Motor.FeetPosition, spawn), 0.5f, $"on cp_b (feet {Motor.FeetPosition})");
+            Assert.IsNull(G.PartnerOf("Socket_403_rF"), "zone B's link is undone");
+            Assert.IsFalse(G.IsPowered("Socket_403_n"), "the corridor door is closed again");
+            Assert.IsTrue(G.IsCut("Socket_503_cF") && G.IsCut("Socket_502_cE"), "zone A's cuts are kept");
+            Assert.AreEqual("Socket_503_fH", G.PartnerOf("Socket_502_fH"), "zone A's fold is kept: the light still comes down");
+        }
+    }
+}

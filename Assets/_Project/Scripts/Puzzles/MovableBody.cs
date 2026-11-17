@@ -417,6 +417,9 @@ namespace NullSpace.Puzzles
         {
             if (Graph == null) return;
             RoomShell room = Graph.FindRoomContaining(transform.position);
+            // A shell in the middle of a turn is tilted: its box sweeps through the rooms around it (Level_C4_School:
+            // the lecture cube under 304). A body outside it must not be claimed by it and clamped into it.
+            if (room != null && room != Room && room.ActiveTransaction != null) return;
             if (room != null) Room = room;
         }
 

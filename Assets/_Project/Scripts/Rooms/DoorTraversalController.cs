@@ -165,8 +165,12 @@ namespace NullSpace.Rooms
             if (m_HasLast && !player.InStasis && !rotating) TryTrigger(m_Last, now);
             if (!player.InStasis && State == TraversalState.Idle) CheckPassRefusals(player.transform.position);
             m_Last = player.transform.position;
+            m_LastVelocity = player.Velocity;
             m_HasLast = true;
         }
+
+        /// <summary>The body's velocity at the end of the previous frame (= at the start of this frame's step).</summary>
+        Vector3 m_LastVelocity;
 
         void TryTrigger(Vector3 previous, Vector3 now)
         {
@@ -212,9 +216,15 @@ namespace NullSpace.Rooms
                 // inside the clear opening there: a body whose axis is outside it cannot have passed the solid slab.
                 // Wall doors keep the radius margin (their jambs hold the centre inside it anyway).
                 float openingRadius = DoorTraversalSolver.IsHatchFor(frame, player.Up) ? 0f : radius;
+                // The body can be stopped in the very step that carries it over the plane (another room's shell 0.25 m
+                // behind the wall leaves the capsule 1.5 cm past it: Level_C4_School, G2 → the lecture cube). Its
+                // velocity is then already zero along the normal: the velocity it began the step with counts. (Not the
+                // displacement alone: a teleport from rest across a door plane is not a crossing.)
+                Vector3 outward = player.Velocity;
+                if (Vector3.Dot(outward, frame.Normal) <= 0f && Vector3.Dot(m_LastVelocity, frame.Normal) > 0f) outward = m_LastVelocity;
                 bool crossed = seamless
-                    ? DoorTraversalSolver.HasCrossed(frame, previous + eye, now + eye, player.Velocity, openingRadius, -eye)
-                    : DoorTraversalSolver.HasCrossed(frame, previous, now, player.Velocity, openingRadius);
+                    ? DoorTraversalSolver.HasCrossed(frame, previous + eye, now + eye, outward, openingRadius, -eye)
+                    : DoorTraversalSolver.HasCrossed(frame, previous, now, outward, openingRadius);
                 if (!crossed) continue;
                 Begin(door.socketId, partner, frame, previous, now);
                 return true;

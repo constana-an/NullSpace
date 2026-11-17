@@ -154,6 +154,11 @@
       "levelId": "Level_C3_T3_TwoTickets",
       "parMoves": 3,
       "source": "solver"
+    },
+    {
+      "levelId": "Level_C4_School",
+      "parMoves": 10,
+      "source": "autoplay"
     }
   ]
 }

@@ -136,8 +136,8 @@ namespace NullSpace.Tests.EditMode
             Chapters.OverrideForTests(null);
             Assert.DoesNotThrow(ChaptersValidation.Validate);
             var table = Chapters.Parse(File.ReadAllText(ChaptersValidation.ChaptersPath));
-            CollectionAssert.AreEquivalent(new[] { "ch1", "ch2", "ch3" }, table.Keys);
-            CollectionAssert.AreEqual(new[] { "ch1", "ch2", "ch3" }, Chapters.All.Select(c => c.Id));
+            CollectionAssert.AreEquivalent(new[] { "ch1", "ch2", "ch3", "ch4" }, table.Keys);
+            CollectionAssert.AreEqual(new[] { "ch1", "ch2", "ch3", "ch4" }, Chapters.All.Select(c => c.Id));
             CollectionAssert.AreEqual(OriginalLevels, table["ch1"].Levels.Where(OriginalLevels.Contains));
             CollectionAssert.AreEqual(Chapters.All.Where(c => c.IsPlayable).SelectMany(c => c.Levels), LevelSequence.Levels);
             Assert.AreEqual(LevelSequence.Levels.Count, LevelSequence.Levels.Distinct().Count());
@@ -153,6 +153,11 @@ namespace NullSpace.Tests.EditMode
                 "Level_C3_C2_PaperWeight", "Level_C3_F1_SunTumbler", "Level_C3_F2_LightCut", "Level_C3_F3_Origami",
             }, table["ch3"].Levels);
             Assert.AreEqual("Comic_v2", table["ch3"].Style);
+            // ch4 published 2026-11-17: one level, the whole school (Level_C4_School_v0.3)
+            Assert.IsTrue(table["ch4"].IsPlayable, "ch4 published 2026-11-17");
+            Assert.IsFalse(table["ch4"].HasStructure, "ch4 is a single big level");
+            CollectionAssert.AreEqual(new[] { "Level_C4_School" }, table["ch4"].Levels);
+            Assert.AreEqual("School_v1", table["ch4"].Style);
         }
 
         [Test]
