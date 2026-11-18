@@ -686,6 +686,41 @@ def sky_dome(sky, sun_to):
             sky.poly(pts, ("rgb", c, P.FLAT), normal=-(pts[0] + pts[2]) / 2, mode=P.SKY)
 
 
+def clouds(sky, rnd, count=12):
+    """Flat-bottomed cumulus on the dome (2026-11-17 polish: "the sky has no clouds"). Each cloud is a cluster of
+    discs in the dome's tangent plane, a little inside it (front puffs nearer, so none fight), bottoms cut flat at the
+    cloud's base; the lower puffs a cool grey, the upper ones white. Low elevations only (8-28 degrees): that is the sky a
+    player sees over the parapets and the playground."""
+    white, shade = P.srgb("#F8FAFD"), P.srgb("#DCE4EE")
+    placed = []
+    tries = 0
+    while len(placed) < count and tries < 400:
+        tries += 1
+        az = rnd.uniform(0, 2 * math.pi)
+        el = math.radians(rnd.uniform(8, 28))
+        if any(abs(math.atan2(math.sin(az - a), math.cos(az - a))) < 0.45 and abs(el - e) < 0.2 for (a, e) in placed):
+            continue
+        placed.append((az, el))
+        d = V((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
+        u = V((-math.sin(az), math.cos(az), 0.0))            # along the horizon
+        v = d.cross(u).normalized() * -1 if d.cross(u).z < 0 else d.cross(u).normalized()   # up along the dome
+        width = rnd.uniform(70, 140) * (1.0 - 0.4 * (el / math.radians(28)))
+        base = -width * 0.12
+        puffs = rnd.randint(5, 8)
+        for k in range(puffs):
+            x = (k / (puffs - 1) - 0.5) * width * 0.8 + rnd.uniform(-3, 3)
+            r = width * rnd.uniform(0.16, 0.26) * (1.0 - abs(x) / width)
+            y = base + r * rnd.uniform(0.35, 0.8)
+            col = white if y > base + width * 0.1 else shade
+            rad = SKY_R * 0.965 - k % 3 * 0.6 - (1.2 if col is white else 0.0)
+            pts = []
+            for j in range(18):
+                t = 2 * math.pi * j / 18
+                px, py = x + math.cos(t) * r, max(base, y + math.sin(t) * r * 0.8)
+                pts.append((d * rad + u * px + v * py).normalized() * rad)
+            sky.poly(pts, ("rgb", col, P.FLAT), normal=-d, mode=P.SKY)
+
+
 def check_outside_rooms(bufs, rooms):
     bad = []
     for b in bufs:
@@ -720,6 +755,7 @@ def main():
     playground(far, sun_to)
     far_things(far, sun_to, level)
     sky_dome(sky, sun_to)
+    clouds(sky, random.Random(17))
     check_outside_rooms([near, fine, far], rooms)
     fine.modes = [P.VERTEX] * len(fine.modes)     # fine parts: light per vertex (smaller than a light-map texel)
     occ = G.Buf("RoomBoxes")

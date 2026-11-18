@@ -1,21 +1,21 @@
 {
  "levelId": "Level_C4_School",
  "roomId": "Exterior",
- "hash": "81825290f3b29a47de52765c79286191b875fdf017749d883d2a87dd7d16ead3",
+ "hash": "4a16013567ae9ae37bca05a1181072ed6d4343724543fdd9f36b025021a1bbb3",
  "styleVersion": "school-compiled-1",
- "scriptVersion": "78c424f10b5d1f3ec93bf4e5ce76f629460c958761db46a8ef0dda4ba83f987b",
+ "scriptVersion": "9d238b3228fb0c6dc49d73bf63841f588414d752265f87873a43d568c93a5449",
  "lightmap": 1024,
  "texelsPerMetre": 6.4,
- "triangles": 72603,
+ "triangles": 73835,
  "partTriangles": {
   "near": 4826,
   "fine": 29019,
   "far": 35686,
-  "sky": 3072
+  "sky": 4304
  },
  "northWingFloors": 5,
  "mainBlockBands": 16,
  "samples": 1024,
- "bakeSeconds": 56.1,
- "totalSeconds": 59.9
+ "bakeSeconds": 54.9,
+ "totalSeconds": 58.7
 }
