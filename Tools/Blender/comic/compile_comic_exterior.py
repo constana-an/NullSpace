@@ -71,6 +71,7 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     level_json = os.path.abspath(argv[0])
     level = json.load(open(level_json))
+    P.apply_theme(level["levelId"])   # per-wing palette (cpalette.THEMES)
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(
         ROOT, "Assets/_Project/Art/CompiledComic", level["levelId"], "Exterior")
     os.makedirs(out, exist_ok=True)

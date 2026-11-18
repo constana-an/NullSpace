@@ -21,7 +21,15 @@ namespace NullSpace.Rendering
     {
         public Material shaftMaterial;
         public Material patchMaterial;
+        /// <summary>Optional near-white inner prism (2026-11-17 polish: "the beam must be the clearest thing in the
+        /// room"; the pale wedge alone vanished against cream walls). Null = no core.</summary>
+        public Material coreMaterial;
         public const float PatchLift = 0.006f;
+        /// <summary>Core prism size as a fraction of the aperture square.</summary>
+        public const float CoreFraction = 0.42f;
+        /// <summary>Flat ray strokes round the landing patch: count, length and width as fractions of the patch side.</summary>
+        public const int RayCount = 12;
+        public const float RayLength = 0.32f, RayWidth = 0.05f, RayGap = 0.1f;
 
         LightBeamSystem m_System;
         RoomGraphManager m_Graph;
@@ -52,12 +60,12 @@ namespace NullSpace.Rendering
             foreach (Transform child in m_System.transform)
                 if (child.name.StartsWith("LightBeam_") && child.TryGetComponent(out Renderer r)) r.forceRenderingOff = true;
             int used = 0;
+            ShaftCount = 0;
             if (m_Graph != null)
                 foreach (BeamTrace trace in m_System.Traces)
                     if (TryAperture(trace, out RoomShell room, out RoomAperture aperture))
                         Draw(ref used, trace, room, aperture);
             for (int i = used; i < m_Pool.Count; i++) m_Pool[i].SetActive(false);
-            ShaftCount = used;
         }
 
         /// <summary>The aperture a trace starts from (its first segment starts at the aperture centre).</summary>
@@ -90,6 +98,8 @@ namespace NullSpace.Rendering
 
             var shaft = new List<Vector3>();
             var shaftTris = new List<int>();
+            var core = new List<Vector3>();
+            var coreTris = new List<int>();
             var patch = new List<Vector3>();
             var patchTris = new List<int>();
             for (int s = 0; s < trace.Segments.Count; s++)
@@ -120,6 +130,14 @@ namespace NullSpace.Rendering
                     int i = shaft.Count;
                     shaft.AddRange(new[] { p0, p1, p2, p3 });
                     shaftTris.AddRange(outward ? new[] { i, i + 1, i + 2, i, i + 2, i + 3 } : new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+                    if (coreMaterial == null) continue;
+                    // the inner prism: the same faces pulled toward the segment's axis (a linear prism stays a prism)
+                    Vector3 cs = (corners[0] + corners[1] + corners[2] + corners[3]) * 0.25f;
+                    Vector3 ce = (ends[0] + ends[1] + ends[2] + ends[3]) * 0.25f;
+                    int j = core.Count;
+                    core.AddRange(new[] { Vector3.LerpUnclamped(cs, p0, CoreFraction), Vector3.LerpUnclamped(cs, p1, CoreFraction),
+                        Vector3.LerpUnclamped(ce, p2, CoreFraction), Vector3.LerpUnclamped(ce, p3, CoreFraction) });
+                    coreTris.AddRange(outward ? new[] { j, j + 1, j + 2, j, j + 2, j + 3 } : new[] { j, j + 2, j + 1, j, j + 3, j + 2 });
                 }
                 if (last)
                 {
@@ -129,6 +147,7 @@ namespace NullSpace.Rendering
                     for (int k = 0; k < 4; k++) patch.Add(ends[k] + lift);
                     bool up = Vector3.Dot(Vector3.Cross(ends[1] - ends[0], ends[2] - ends[0]), lift) > 0f;
                     patchTris.AddRange(up ? new[] { i, i + 1, i + 2, i, i + 2, i + 3 } : new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+                    AddRays(patch, patchTris, ends, lift, up);
                     break;
                 }
                 // through the door: the partner's rigid map (a physical opening keeps the points)
@@ -139,7 +158,36 @@ namespace NullSpace.Rendering
                         : ends[k];
             }
             Submit(ref used, $"ComicShaft_{aperture.Id}", shaft, shaftTris, shaftMaterial);
+            ShaftCount++;
+            if (core.Count > 0) Submit(ref used, $"ComicShaft_{aperture.Id}_Core", core, coreTris, coreMaterial);
             if (patch.Count > 0) Submit(ref used, $"ComicShaft_{aperture.Id}_Patch", patch, patchTris, patchMaterial);
+        }
+
+        /// <summary>
+        /// Comic "sun burst" strokes round the landing patch (flat, in the patch plane, same material): short tapered
+        /// quads pointing away from the patch centre, a gap off the patch edge. The patch is a parallelogram on a
+        /// slanted landing, so directions come from the patch's own two axes.
+        /// </summary>
+        static void AddRays(List<Vector3> verts, List<int> tris, Vector3[] q, Vector3 lift, bool up)
+        {
+            Vector3 c = (q[0] + q[1] + q[2] + q[3]) * 0.25f + lift;
+            Vector3 ax = (q[1] - q[0] + q[2] - q[3]) * 0.5f, ay = (q[3] - q[0] + q[2] - q[1]) * 0.5f;   // patch side vectors
+            float side = Mathf.Sqrt(ax.magnitude * ay.magnitude);
+            for (int k = 0; k < RayCount; k++)
+            {
+                float t = (k + 0.5f) / RayCount * Mathf.PI * 2f;
+                Vector2 u = new Vector2(Mathf.Cos(t), Mathf.Sin(t));
+                // where the direction leaves the patch (square in patch coordinates): scale to the box edge
+                float edge = 0.5f / Mathf.Max(Mathf.Abs(u.x), Mathf.Abs(u.y));
+                Vector3 dir = ax * u.x + ay * u.y;                    // patch-space direction mapped to world
+                Vector3 perp = ax * -u.y + ay * u.x;
+                Vector3 a = c + dir * (edge + RayGap * 0.5f), b = c + dir * (edge + RayGap * 0.5f) + dir.normalized * side * RayLength;
+                Vector3 w = perp.normalized * side * RayWidth * 0.5f;
+                int i = verts.Count;
+                verts.AddRange(new[] { a - w, a + w, b + w * 0.35f, b - w * 0.35f });
+                bool face = Vector3.Dot(Vector3.Cross(verts[i + 1] - verts[i], verts[i + 2] - verts[i]), lift) > 0f;
+                tris.AddRange(face ? new[] { i, i + 1, i + 2, i, i + 2, i + 3 } : new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+            }
         }
 
         /// <summary>The door whose centre plane holds <paramref name="point"/> (within its opening).</summary>

@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C3_F3_Origami",
  "roomId": "Room_R",
- "hash": "20107ce07689bf84eefb989ff8d851d17c9ca1168590d3240b7bf906af46f220",
+ "hash": "7a69346aca01088fb7916acab5644641268918a98ed15e0a4e025422ec322036",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "209d8a2f04d8941764842c5018f95263cfaca55b2c860439eb19ea1e542b7d1c",
+ "scriptVersion": "9bcfeba7a5c6d45582207ba9a3f856c6252331b78f766ebabf31b91b6809e7b6",
  "lightmap": 1024,
  "texelsPerMetre": 59.2,
  "triangles": 610,
@@ -28,6 +28,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 4.8,
- "totalSeconds": 7.0
+ "bakeSeconds": 7.2,
+ "totalSeconds": 11.0
 }

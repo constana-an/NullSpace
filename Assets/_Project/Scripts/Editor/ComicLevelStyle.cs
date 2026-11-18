@@ -28,6 +28,8 @@ namespace NullSpace.EditorTools
         public const string StyleName = "Comic_v1";
         public const string ToonShader = "NullSpace/SHD_Comic_Toon";
         public const string ShaftShader = "NullSpace/SHD_Comic_Shaft";
+        /// <summary>Decorative skylight shafts in rooms without the gameplay beam (off since 2026-11-17).</summary>
+        public static readonly bool DecorativeShafts = false;
         public const string SkyShader = "NullSpace/SHD_Comic_Sky";
         public const string MaterialPrefix = "MAT_Art_Comic_"; // generated (MAT_Art_* is git-ignored)
         public const string VolumeProfilePath = "Assets/Settings/ArtVolume_Profile_Comic_v1.asset"; // generated, git-ignored
@@ -47,7 +49,7 @@ namespace NullSpace.EditorTools
         public static readonly Color ExitTeal = Hex("#2F8F83"), ExitLetter = Hex("#FBF5E4"), Seal = Hex("#E9C98C"), Cut = Hex("#E8D3A2");
         public static readonly Color SensorRing = Hex("#F2C53D"), SensorEye = Hex("#FFF3B8"), ShaftTint = Hex("#FFF09A");
         public static readonly Color Crate = Hex("#D99A4E"), Bench = Hex("#B8743C"), MembraneRim = Hex("#BFEDEB"), MembraneCore = Hex("#FFFFF4");
-        public static readonly Color MembraneRing = Hex("#8FD6D6"), Patch = Hex("#FADC7C"), SkylightSky = Hex("#BFE6EE");
+        public static readonly Color MembraneRing = Hex("#8FD6D6"), Patch = Hex("#FFD24A"), SkylightSky = Hex("#BFE6EE");
         public static readonly Color DoorWood = Hex("#E2AE6A"), DoorPanel = Hex("#C98A42"), Paper = Hex("#FBF5E4"), PaperFold = Hex("#E7D7B4");
 
         readonly Dictionary<string, Material> m_Mats = new Dictionary<string, Material>();
@@ -231,6 +233,9 @@ namespace NullSpace.EditorTools
 
             Box(geometry, "Comic_SkylightCut", new Vector3(sky.x, room.size.y - 0.004f, sky.z), new Vector3(1.24f, 0.008f, 1.24f), m_Mats["SkylightCut"]);
             Box(geometry, "Comic_SkylightSky", new Vector3(sky.x, room.size.y - 0.009f, sky.z), new Vector3(2f * half, 0.006f, 2f * half), m_Mats["SkylightSky"]);
+            // 2026-11-17 (chapter 3 review item 6): the decorative shaft looked exactly like the gameplay beam, so wing-B
+            // players read it as a light-route clue. The skylight stays (sky through the ceiling); shaft and patch go.
+            if (!DecorativeShafts) return;
             Box(geometry, "Comic_ShaftPatch", new Vector3(patch.x, 0.002f, patch.z), new Vector3(2f * half, 0.004f, 2f * half), m_Mats["Patch"]);
 
             // A prism of four side faces from the skylight to the floor (no caps: one blend per covered pixel).
@@ -268,7 +273,7 @@ namespace NullSpace.EditorTools
         /// </summary>
         public void MoveSkylightShaft(Transform geometry, RoomLayout room, Vector2 sky)
         {
-            if (geometry == null || geometry.Find("Comic_Shaft") == null) return;
+            if (geometry == null || geometry.Find("Comic_SkylightCut") == null) return;
             RemoveSkylightShaft(geometry);
             float drop = room.size.y / -ShaftTravel.y;
             var patch = new Vector3(sky.x + ShaftTravel.x * drop, 0f, sky.y + ShaftTravel.z * drop);

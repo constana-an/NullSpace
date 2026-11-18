@@ -104,12 +104,15 @@ class Room:
         for hc in L.CEILING_HATCHES:
             self.ceil_holes.append((hc["cx"] - OPEN / 2, hc["cx"] + OPEN / 2, hc["cy"] - OPEN / 2, hc["cy"] + OPEN / 2))
             self.openings.append((hc["socket"], V((hc["cx"], hc["cy"], self.H)), V((0, 0, -1))))
+        self.aperture_slabs = []   # (side, rect) of floor / ceiling apertures, for their sun-yellow ring
         for a in room.get("apertures", []):
             s = float(a.get("size", 0.6))
             side = a["wall"]
             if side in ("Floor", "Ceiling"):
                 cx, cy = float(a.get("offset", 0.0)), float(a.get("offsetZ", 0.0))
-                (self.floor_holes if side == "Floor" else self.ceil_holes).append((cx - s / 2, cx + s / 2, cy - s / 2, cy + s / 2))
+                rect = (cx - s / 2, cx + s / 2, cy - s / 2, cy + s / 2)
+                (self.floor_holes if side == "Floor" else self.ceil_holes).append(rect)
+                self.aperture_slabs.append((side, rect))
             else:
                 key = L.WALL_OF[side]
                 u = L.wall_u(key, float(a.get("offset", 0.0)))
@@ -274,6 +277,8 @@ def build_shell(R, B):
                 G.reveal(shell, w.o, w.U, (0, 0, 1), w.OUT, (u0, u1, v0, v1), t, "floor_a", skip=("top", "left", "right"))
             if kind == "window":
                 window_frame(props, w, (u0, u1, v0, v1), t)
+            elif kind == "aperture":
+                aperture_ring(props, w, (u0, u1, v0, v1))
     for (x0, x1, y0, y1) in R.floor_holes:
         G.reveal(shell, (-hx, -hy, 0), (1, 0, 0), (0, 1, 0), (0, 0, -1), (x0 + hx, x1 + hx, y0 + hy, y1 + hy), t, "cut")
     for (x0, x1, y0, y1) in R.ceil_holes:
@@ -285,6 +290,15 @@ def build_shell(R, B):
             for (cx, cy, sx, sy) in (((x0 + x1) / 2, y0 - k / 2, x1 - x0 + 2 * k, k), ((x0 + x1) / 2, y1 + k / 2, x1 - x0 + 2 * k, k),
                                      (x0 - k / 2, (y0 + y1) / 2, k, y1 - y0), (x1 + k / 2, (y0 + y1) / 2, k, y1 - y0)):
                 G.box(flat, (cx, cy, zc), (sx, sy, hgt), "ext_trim", mode=P.WORLD, skip=("-z",))
+    for (side, (x0, x1, y0, y1)) in R.aperture_slabs:
+        # floor / ceiling paint (shell: walked on, no wall-relief rule); 4 mm on the floor, 1.2 cm on the ceiling
+        proud = APERTURE_RING_PROUD if side == "Ceiling" else 0.004
+        z, d = (H - proud / 2, -1) if side == "Ceiling" else (proud / 2, 1)
+        b = APERTURE_RING
+        for (cx, cy, sx, sy) in (((x0 + x1) / 2, y0 - b / 2, x1 - x0 + 2 * b, b), ((x0 + x1) / 2, y1 + b / 2, x1 - x0 + 2 * b, b),
+                                 (x0 - b / 2, (y0 + y1) / 2, b, y1 - y0), (x1 + b / 2, (y0 + y1) / 2, b, y1 - y0)):
+            G.box(shell, (cx, cy, z), (sx, sy, proud), "poster_sun", mode=P.UNLIT,
+                  skip=("+z",) if d < 0 else ("-z",))
     # outside of the box (seen through other rooms' windows): world-lit
     for key in L.ORDER:
         w = R.walls[key]
@@ -314,6 +328,21 @@ def _wl(w, along, depth, up):
 def _wall_rot(w):
     from mathutils import Matrix
     return Matrix((w.U.normalized(), w.OUT.normalized(), V((0, 0, 1)))).transposed()
+
+
+APERTURE_RING = 0.09          # sun-yellow ring round every light / sight aperture (2026-11-17, review item 6)
+APERTURE_RING_PROUD = 0.012
+
+
+def aperture_ring(buf, w, rect):
+    """Flat sun-yellow ring on the inside face round a wall aperture: every hole that light or sight goes through looks
+    the same, and nothing else in the chapter (clocks, posters) does."""
+    u0, u1, v0, v1 = rect
+    R = _wall_rot(w)
+    b = APERTURE_RING
+    for (a0, a1, c0, c1) in ((u0 - b, u1 + b, v0 - b, v0), (u0 - b, u1 + b, v1, v1 + b), (u0 - b, u0, v0, v1), (u1, u1 + b, v0, v1)):
+        G.box(buf, w.P((a0 + a1) / 2, (c0 + c1) / 2, -APERTURE_RING_PROUD / 2), (a1 - a0, APERTURE_RING_PROUD, c1 - c0), "poster_sun",
+              rot=R, skip=("+y",), mode=P.UNLIT)
 
 
 def window_frame(buf, w, rect, t):
@@ -594,6 +623,7 @@ def main():
     density = float(argv[argv.index("--density") + 1]) if "--density" in argv else 40.0
     t0 = time.time()
     level, room = L.load(level_json, room_id)
+    P.apply_theme(level["levelId"])   # per-wing palette (cpalette.THEMES)
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(
         ROOT, "Assets/_Project/Art/CompiledComic", level["levelId"], room_id)
     os.makedirs(out, exist_ok=True)

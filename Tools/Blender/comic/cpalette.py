@@ -42,8 +42,10 @@ PAL = {
     "poster_ground": "#E9A06A",
     "poster_mesa": "#D9733F",
     "poster_sun": "#F2C53D",
-    "crate": "#D99A4E",
-    "crate_band": "#8E5A2E",
+    # decorative floor furniture "crates" look: since 2026-11-17 a painted cupboard (review item 6: the old orange
+    # crate stacks were the puzzle box's colour and players pushed them). Never the puzzle box's #D99A4E.
+    "crate": "#5BA3B5",       # cupboard paint (teal blue)
+    "crate_band": "#2F6F86",  # door panels / plinth
     "shelf": "#B8743C",
     "lamp": "#3E9E9A",
     "lamp_in": "#FFF3B8",
@@ -67,6 +69,47 @@ PAL = {
     "mesa_cap": "#E9A06A",
     "mesa_far": "#C7A2C2",
 }
+
+# Per-wing themes (2026-11-17, chapter 3 review item 7: "every room looks the same"). A level's rooms take the theme
+# of its part of the chapter, picked from the level id (Level_C3_<part><n>_...). Only existing keys are overridden,
+# so outline ids are unchanged. All stay bright (user 2026-11-13: keep the cheerful palette, do not mute it). The wings
+# with the light beam (B, finale) use cool walls: the yellow beam is the complement and reads as the clearest thing.
+THEMES = {
+    # teaching (FOLD): the concept palette above
+    "T": {},
+    # wing A (dual-axis cubes): peach cream and mint, coral dado, teal checker
+    "A": {"wall_n": "#F7DFC8", "wall_s": "#F7DFC8", "wall_e": "#BFE5CC", "wall_w": "#BFE5CC",
+          "rot_n": "#F7DFC8", "rot_s": "#F7DFC8", "rot_e": "#BFE5CC", "rot_w": "#BFE5CC",
+          "dado": "#E07A5F", "floor_a": "#4FA59B", "floor_b": "#CDEBE2", "ext_base": "#E07A5F"},
+    # wing B (light beams): periwinkle and cornflower, indigo dado, blue checker
+    "B": {"wall_n": "#E3E8F6", "wall_s": "#E3E8F6", "wall_e": "#9DC0E6", "wall_w": "#9DC0E6",
+          "rot_n": "#E3E8F6", "rot_s": "#E3E8F6", "rot_e": "#9DC0E6", "rot_w": "#9DC0E6",
+          "dado": "#3D5A99", "floor_a": "#6F8BCB", "floor_b": "#D8DEF0", "ext_base": "#3D5A99"},
+    # wing C (cut): warm cream and rose, plum dado, lime checker
+    "C": {"wall_n": "#F7EAD6", "wall_s": "#F7EAD6", "wall_e": "#EDC3D6", "wall_w": "#EDC3D6",
+          "rot_n": "#F7EAD6", "rot_s": "#F7EAD6", "rot_e": "#EDC3D6", "rot_w": "#EDC3D6",
+          "dado": "#8E5BA6", "floor_a": "#B9CF5E", "floor_b": "#EEF2CC", "ext_base": "#8E5BA6"},
+    # finale (sun x everything): lavender walls, coral dado, ochre checker
+    "F": {"wall_n": "#ECE6F6", "wall_s": "#ECE6F6", "wall_e": "#BDB5E8", "wall_w": "#BDB5E8",
+          "rot_n": "#ECE6F6", "rot_s": "#ECE6F6", "rot_e": "#BDB5E8", "rot_w": "#BDB5E8",
+          "dado": "#E07A5F", "floor_a": "#F0B054", "floor_b": "#F8E4BA", "ext_base": "#E07A5F"},
+}
+
+
+def theme_of(level_id):
+    """'T' / 'A' / 'B' / 'C' / 'F' for chapter 3 levels (Level_C3_<part><n>_...), 'T' for anything else."""
+    parts = level_id.split("_")
+    if len(parts) >= 3 and parts[1] == "C3" and parts[2][:1] in THEMES:
+        return parts[2][:1]
+    return "T"
+
+
+def apply_theme(level_id):
+    """Overrides PAL in place with the level's theme (call once, before anything reads a colour)."""
+    for k, v in THEMES[theme_of(level_id)].items():
+        assert k in PAL, f"theme key {k} is not a palette key"
+        PAL[k] = v
+
 
 # Outline ids. Keys sharing a region boundary must differ; ids may repeat for keys that never touch.
 _ORDER = [

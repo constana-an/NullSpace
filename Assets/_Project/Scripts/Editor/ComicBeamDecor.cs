@@ -24,6 +24,13 @@ namespace NullSpace.EditorTools
     {
         public const string SensorMeshName = "Comic_SensorRing";
 
+        /// <summary>
+        /// Gameplay beam tints (2026-11-17, chapter 3 review item 5: the old #FFF09A at 0.55 nearly vanished against
+        /// the cream walls). A saturated sun yellow outside, a near-white core inside.
+        /// </summary>
+        public static readonly Color BeamTint = ComicLevelStyle.Hex("#FFC93C"), CoreTint = ComicLevelStyle.Hex("#FFFCEB");
+        public const float BeamAlpha = 0.62f, CoreAlpha = 0.7f;
+
         /// <summary>A light-beam level: the level JSON names a <c>sun</c> (LevelLayout defaults a missing one to straight
         /// down, so the file is read) and some room has apertures. Sight-only apertures without a sun don't count.</summary>
         public static bool HasBeams(LevelLayout level)
@@ -42,11 +49,17 @@ namespace NullSpace.EditorTools
             {
                 if (system.gameObject.scene != scene) continue;
                 Material shaft = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "BeamShaft", ComicLevelStyle.ShaftShader);
-                shaft.SetColor("_Color", new Color(ComicLevelStyle.ShaftTint.r, ComicLevelStyle.ShaftTint.g, ComicLevelStyle.ShaftTint.b, 0.55f));
+                shaft.SetColor("_Color", new Color(BeamTint.r, BeamTint.g, BeamTint.b, BeamAlpha));
                 shaft.SetShaderPassEnabled("NullSpaceInkMask", true);
+                // 2026-11-17 polish: a near-white core drawn over the yellow (no ink of its own: one outline per beam)
+                Material core = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "BeamCore", ComicLevelStyle.ShaftShader);
+                core.SetColor("_Color", new Color(CoreTint.r, CoreTint.g, CoreTint.b, CoreAlpha));
+                core.SetShaderPassEnabled("NullSpaceInkMask", false);
+                core.renderQueue = shaft.shader.renderQueue + 1;
                 var c = system.gameObject.GetComponent<ComicBeamShaft>() ?? system.gameObject.AddComponent<ComicBeamShaft>();
                 c.shaftMaterial = shaft;
                 c.patchMaterial = style.Mat("Patch");
+                c.coreMaterial = core;
                 shafts++;
             }
 
@@ -65,6 +78,10 @@ namespace NullSpace.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
                 mr.sharedMaterial = off;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
+                // 2026-11-17: petals unfold round the ring when it lights (ComicSensorBloom, presentation only)
+                var bloom = sensor.GetComponent<ComicSensorBloom>() ?? sensor.gameObject.AddComponent<ComicSensorBloom>();
+                bloom.thin = thin;
+                bloom.petalMaterial = Toon(style, "SensorPetal", ComicLevelStyle.Hex("#FFD24A"), ComicLevelStyle.Hex("#FFF6D6"), unlit: true);
                 sensors++;
             }
             return (shafts, sensors);

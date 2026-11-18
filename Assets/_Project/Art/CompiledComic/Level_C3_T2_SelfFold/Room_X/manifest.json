@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C3_T2_SelfFold",
  "roomId": "Room_X",
- "hash": "487349fae8d545ec7ad6ddc5f8d6d35e2b3aec7aeca4e9e01bd5fbacea9953ca",
+ "hash": "0cb7f052873c7df87aa4f5659c239de6061fc2eedcabc1084db9e82e664479af",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "209d8a2f04d8941764842c5018f95263cfaca55b2c860439eb19ea1e542b7d1c",
+ "scriptVersion": "9bcfeba7a5c6d45582207ba9a3f856c6252331b78f766ebabf31b91b6809e7b6",
  "lightmap": 1024,
- "texelsPerMetre": 67.7,
- "triangles": 7280,
+ "texelsPerMetre": 67.1,
+ "triangles": 7302,
  "rotatable": false,
  "skylight": null,
  "lamp": [
@@ -30,6 +30,6 @@
   "y": 4,
   "z": 6.0
  },
- "bakeSeconds": 4.5,
- "totalSeconds": 5.6
+ "bakeSeconds": 6.5,
+ "totalSeconds": 8.5
 }

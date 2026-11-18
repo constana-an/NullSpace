@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C3_F1_SunTumbler",
  "roomId": "Room_IA",
- "hash": "e94cfcf9ca7743ee42b22ba4f9a3776872527d921c6f550c1c94931536a0ff33",
+ "hash": "fbc32d4988ab4e332d236f99fe8a006ab9ff69f0bdc108cf969e511805222ed1",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "209d8a2f04d8941764842c5018f95263cfaca55b2c860439eb19ea1e542b7d1c",
+ "scriptVersion": "9bcfeba7a5c6d45582207ba9a3f856c6252331b78f766ebabf31b91b6809e7b6",
  "lightmap": 1024,
  "texelsPerMetre": 42.5,
  "triangles": 388,
@@ -24,6 +24,6 @@
   "y": 8,
   "z": 8.0
  },
- "bakeSeconds": 2.3,
- "totalSeconds": 2.6
+ "bakeSeconds": 2.6,
+ "totalSeconds": 3.2
 }

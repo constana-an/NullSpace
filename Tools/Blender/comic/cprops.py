@@ -255,19 +255,31 @@ def _crate(buf, center_bottom, size, height, keys=("crate", "crate_band")):
 
 
 def crates(buf, lo, hi):
-    """Concept G_1 crate stack: a big crate filling the Block's footprint, a smaller one on top pushed back into one
-    corner (both inside the Block), wrapped with dark bands."""
+    """The "crates" look (name kept: it is level data). Since 2026-11-17 a painted cupboard, not a crate stack: the
+    stack was the puzzle box's shape and colour (review item 6). Body in cupboard paint, a wooden top that overhangs,
+    two door panels and round-ish knobs on the face toward the room centre, a dark plinth. Inside the Block."""
     c = (lo + hi) / 2
+    a, b, la, lb = _axes(lo, hi)
     h = hi.z - lo.z
-    foot = V((hi.x - lo.x, hi.y - lo.y, 0))
-    h0 = round(h * 0.56, 4)
-    _crate(buf, (c.x, c.y, lo.z), foot - V((0.012, 0.012, 0)), h0)
-    top = V((foot.x * 0.72, foot.y * 0.72, 0))
-    # pushed toward the room's corner side of the box (the Block sits in a corner: away from the room centre)
-    sx = 1.0 if c.x >= 0 else -1.0
-    sy = 1.0 if c.y >= 0 else -1.0
-    dx, dy = sx * ((foot.x - top.x) / 2 - 0.006), sy * ((foot.y - top.y) / 2 - 0.006)
-    _crate(buf, (c.x + dx, c.y + dy, lo.z + h0), top, h - h0)
+    plinth, top = 0.08, 0.05
+    body_h = h - plinth - top
+    G.box(buf, V((c.x, c.y, lo.z + plinth / 2)), _abs(a) * (la - 0.06) + _abs(b) * (lb - 0.06) + V((0, 0, plinth)), "crate_band")
+    G.box(buf, V((c.x, c.y, lo.z + plinth + body_h / 2)), _abs(a) * (la - 0.012) + _abs(b) * (lb - 0.012) + V((0, 0, body_h)), "crate",
+          skip=("+z",))
+    G.box(buf, V((c.x, c.y, hi.z - top / 2)), _abs(a) * la + _abs(b) * lb + V((0, 0, top)), "shelf")
+    # the door face: the long side facing the room centre (room origin is the floor centre)
+    toward = b if (V((0, 0, 0)) - c).dot(b) > 0 else -b
+    face = c + toward * (lb / 2 - 0.006 + 0.004)
+    e = 0.008
+    doors = 2 if la > 0.9 else 1
+    w = (la - 0.16 - (doors - 1) * 0.04) / doors
+    for k in range(doors):
+        u = -la / 2 + 0.08 + w / 2 + k * (w + 0.04)
+        p = face + a * u
+        G.box(buf, V((p.x, p.y, lo.z + plinth + body_h / 2)), _abs(a) * w + _abs(toward) * e + V((0, 0, body_h - 0.14)), "crate_band")
+        # flat knob: stays within the 1 cm furniture tolerance outside the Block
+        knob = p + a * ((w / 2 - 0.08) * (1 if (doors == 1 or k == 0) else -1)) + toward * 0.004
+        G.box(buf, V((knob.x, knob.y, lo.z + plinth + body_h * 0.55)), _abs(a) * 0.05 + _abs(toward) * 0.008 + V((0, 0, 0.05)), "frame")
 
 
 def potted_plant(buf, lo, hi):
@@ -306,7 +318,7 @@ def potted_plant(buf, lo, hi):
 
 
 def standing_shelf(buf, lo, hi):
-    """An open wooden shelf unit (two sides, top, three boards) holding small crates; navy plinth."""
+    """An open wooden shelf unit (two sides, top, three boards) holding books; navy plinth."""
     c = (lo + hi) / 2
     a, b, la, lb = _axes(lo, hi)
     h = hi.z - lo.z
@@ -318,7 +330,18 @@ def standing_shelf(buf, lo, hi):
     levels = [0.1 + (h - 0.1 - t) * k / 3 for k in range(1, 4)]
     for z in levels:
         G.box(buf, V((c.x, c.y, lo.z + z + t / 2)), _abs(a) * (la - 2 * t) + _abs(b) * lb + V((0, 0, t)), "shelf")
+    # books (2026-11-17: the small crates read as puzzle boxes): a leaning row per board, colours from the posters
+    keys = ("poster_sky", "poster_mesa", "board", "poster_sun", "pot_teal")
+    rnd = random.Random(int((c.x * 100 + c.y * 37) * 10) & 0xFFFF)
+    gap = levels[0] - 0.1
     for k, z in enumerate([0.1] + levels[:-1]):
-        s = min(lb * 0.8, 0.3)
-        p = c + a * ((-0.25 + 0.3 * k) * (la - 2 * t) * 0.5)
-        _crate(buf, (p.x, p.y, lo.z + z + (t if k else 0.0)), V((s, s, 0)), min(s, levels[0] - 0.12))
+        z0 = lo.z + z + (t if k else 0.0)
+        depth = min(lb * 0.75, 0.24)
+        u = -(la - 2 * t) / 2 + 0.04 + (k % 2) * 0.12
+        end = (la - 2 * t) / 2 - 0.06 - ((k + 1) % 2) * 0.18
+        while u < end:
+            bw = rnd.uniform(0.03, 0.06)
+            bh = min(gap - 0.06, rnd.uniform(0.18, 0.28))
+            p = c + a * (u + bw / 2)
+            G.box(buf, V((p.x, p.y, z0 + bh / 2)), _abs(a) * bw + _abs(b) * depth + V((0, 0, bh)), keys[rnd.randrange(len(keys))])
+            u += bw + 0.004
