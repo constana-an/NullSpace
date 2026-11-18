@@ -378,7 +378,7 @@ namespace NullSpace.EditorTools
         /// the Editor timing), keeping the outline feature; appended to the pipeline's renderer list (index 0 stays the
         /// default, so no other level changes), as PaperLevelStyle does for its renderer. Returns its index.
         /// </summary>
-        static int EnsureComicRenderer()
+        internal static int EnsureComicRenderer()
         {
             var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(ComicRendererPath);
             if (data == null)

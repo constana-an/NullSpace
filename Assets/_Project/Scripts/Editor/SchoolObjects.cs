@@ -117,7 +117,8 @@ namespace NullSpace.EditorTools
 
             ctx.Graph.MembraneSealed = Lit("MembraneSealed", "#E4E1D9", 0.05f);   // a cut panel is a marked patch of wall; closed doors hide theirs behind the leaves
             ctx.Graph.MembraneOffline = ctx.Graph.MembraneSealed;
-            ctx.Graph.MembraneOpen = Unlit("MembraneOpen", new Color(1f, 0.965f, 0.86f));
+            // open films show the partner room (chapter 1's through-view) under the warm-white film; default renderer
+            ThroughViewSetup.Install(ctx, ThroughViewSetup.Material(Prefix + "MembraneView", ThroughViewSetup.School), -1);
 
             Crates(ctx);
             Nameplates();

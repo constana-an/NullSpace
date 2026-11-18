@@ -71,6 +71,9 @@ namespace NullSpace.EditorTools
         {
             m_Inner.Decorate(ctx);
             int doors = ComicDoorDecor.Apply(ctx, m_Inner.Mat);
+            // open films show the partner room (chapter 1's through-view), captured with the comic renderer (ink lines)
+            ThroughViewSetup.Install(ctx, ThroughViewSetup.Material(ComicLevelStyle.MaterialPrefix + "MembraneView", ThroughViewSetup.Comic),
+                ComicLevelStyle.EnsureComicRenderer());
             var (shafts, sensors) = ComicBeamDecor.Apply(ctx, m_Inner);
             var compiled = new List<string>();
             foreach (RoomLayout room in ctx.Level.rooms)

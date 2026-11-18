@@ -258,6 +258,56 @@ namespace NullSpace.Rendering
             return visible;
         }
 
+        readonly List<Renderer> m_CaptureRenderers = new List<Renderer>();
+        readonly List<Light> m_CaptureLights = new List<Light>();
+
+        /// <summary>
+        /// Through-view capture (<see cref="MembraneThroughView"/>): for one render only, shows the hidden rooms of
+        /// <paramref name="roomId"/>'s baked set (what a camera in that room can see) and the boxes in them. Returns
+        /// false when nothing had to be shown; otherwise call <see cref="EndCapture"/> right after the render. Only
+        /// touches renderers / lights this component hid, so other code's hidden state is kept.
+        /// </summary>
+        public bool ShowForCapture(string roomId)
+        {
+            EndCapture();
+            if (!m_Initialised || roomId == null) return false;
+            IReadOnlyCollection<string> set = SetOf(roomId);
+            if (set == null) set = new[] { roomId };
+            foreach (string id in set)
+            {
+                if (!m_Rooms.TryGetValue(id, out RoomParts parts) || !parts.Hidden) continue;
+                foreach (Renderer r in parts.HiddenRenderers)
+                    if (r != null && r.forceRenderingOff) { r.forceRenderingOff = false; m_CaptureRenderers.Add(r); }
+                foreach (Light l in parts.HiddenLights)
+                    if (l != null && !l.enabled) { l.enabled = true; m_CaptureLights.Add(l); }
+            }
+            foreach (BodyParts body in m_Bodies)
+            {
+                if (!body.Hidden || body.Body == null) continue;
+                RoomShell room = body.Body.Room != null ? body.Body.Room
+                    : m_Graph != null ? m_Graph.FindRoomContaining(body.Body.transform.position, 0.6f) : null;
+                if (room == null || !Contains(set, room.RoomId)) continue;
+                foreach (Renderer r in body.HiddenRenderers)
+                    if (r != null && r.forceRenderingOff) { r.forceRenderingOff = false; m_CaptureRenderers.Add(r); }
+            }
+            return m_CaptureRenderers.Count > 0 || m_CaptureLights.Count > 0;
+        }
+
+        /// <summary>Hides again what <see cref="ShowForCapture"/> showed.</summary>
+        public void EndCapture()
+        {
+            foreach (Renderer r in m_CaptureRenderers) if (r != null) r.forceRenderingOff = true;
+            foreach (Light l in m_CaptureLights) if (l != null) l.enabled = false;
+            m_CaptureRenderers.Clear();
+            m_CaptureLights.Clear();
+        }
+
+        static bool Contains(IReadOnlyCollection<string> set, string id)
+        {
+            foreach (string s in set) if (s == id) return true;
+            return false;
+        }
+
         static void SetRoomHidden(RoomParts parts, bool hidden)
         {
             if (parts.Hidden == hidden) return;

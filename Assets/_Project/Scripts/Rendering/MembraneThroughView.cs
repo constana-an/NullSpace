@@ -5,6 +5,7 @@ using NullSpace.Rooms;
 using NullSpace.Spatial;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace NullSpace.Rendering
 {
@@ -33,6 +34,10 @@ namespace NullSpace.Rendering
     /// shows the box torn along the cube-face boundary, one half a frame behind), so the box moves in the film instead of
     /// freezing and jumping. A box usually covers one to three faces (six only within its own radius of the capture
     /// point); the CONNECT frame: six.</para>
+    /// <para>Chapters 3 and 4 (Comic_v2, School_v1) use the same PartnerDoor capture: the capture camera renders with
+    /// the player camera's URP renderer (<see cref="RendererIndex"/>: the comic ink outline) and clear mode, and in a
+    /// level with room culling (<see cref="RoomVisibility"/>) the captured room's visible set is shown for the
+    /// duration of the capture only, so a film one door away never shows a culled (empty) room.</para>
     /// </summary>
     [DefaultExecutionOrder(200)]
     public sealed class MembraneThroughView : MonoBehaviour
@@ -43,6 +48,8 @@ namespace NullSpace.Rendering
         [SerializeField] int cubeSize = 256;
         [SerializeField] RoomGraphManager graph;
         [SerializeField] CaptureMode mode = CaptureMode.RoomCentre;
+        /// <summary>URP renderer index for the capture camera (-1 = the pipeline default); the player camera's.</summary>
+        [SerializeField] int rendererIndex = -1;
 
         sealed class SocketEntry
         {
@@ -75,6 +82,8 @@ namespace NullSpace.Rendering
         Camera m_Capture;
         PlayerMotor m_Player;
         DoorTraversalController m_Traversal;
+        RoomVisibility m_Visibility;
+        RoomShell m_CaptureRoom;
         RoomShell m_LastPlayerRoom;
         float m_NextBodyCheck;
         bool m_Ready;
@@ -88,6 +97,7 @@ namespace NullSpace.Rendering
         public RoomGraphManager Graph { get => graph; set => graph = value; }
         public CaptureMode Mode { get => mode; set => mode = value; }
         public int CubeSize { get => cubeSize; set => cubeSize = value; }
+        public int RendererIndex { get => rendererIndex; set => rendererIndex = value; }
 
         /// <summary>Cubemaps currently held (for tests and the memory report).</summary>
         public int CubeCount => m_Cubes.Count;
@@ -130,6 +140,14 @@ namespace NullSpace.Rendering
             m_Block ??= new MaterialPropertyBlock();
             e.Membrane.GetPropertyBlock(m_Block);
             return m_Block.GetFloat(HasView) > 0.5f;
+        }
+
+        /// <summary>Command-line switch (builds, frame-time comparisons): no through-view, films stay plain.</summary>
+        public const string DisableArgument = "-nothroughview";
+
+        void Awake()
+        {
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), DisableArgument) >= 0) enabled = false;
         }
 
         static int BytesPerPixel(GraphicsFormat f) => f == GraphicsFormat.R16G16B16A16_SFloat ? 8 : 4;
@@ -212,6 +230,7 @@ namespace NullSpace.Rendering
             m_Bodies = FindObjectsByType<MovableBody>(FindObjectsSortMode.None);
             m_Player = FindAnyObjectByType<PlayerMotor>();
             m_Traversal = FindAnyObjectByType<DoorTraversalController>();
+            m_Visibility = FindAnyObjectByType<RoomVisibility>();
             m_Ready = true;
         }
 
@@ -245,6 +264,7 @@ namespace NullSpace.Rendering
             var hidden = new List<Renderer>();
             foreach (SocketEntry s in m_Sockets)
                 if (s.Membrane.enabled) { s.Membrane.enabled = false; hidden.Add(s.Membrane); }
+            m_CaptureRoom = room;
             Render(room.PivotWorld, rt);
             foreach (Renderer r in hidden) r.enabled = true;
             m_Cubes[room] = new Cube { Texture = rt, CapturePos = room.PivotWorld };
@@ -297,6 +317,8 @@ namespace NullSpace.Rendering
             if (playerRoom == null && m_LastPlayerRoom == null && m_Player != null && graph != null)
                 playerRoom = graph.FindRoomContaining(m_Player.transform.position, 0.6f);
             if (playerRoom != null && playerRoom != m_LastPlayerRoom) { m_LastPlayerRoom = playerRoom; dirty = true; }
+            int cuts = OpenCutsOf(m_LastPlayerRoom);
+            if (cuts != m_LastCuts) { m_LastCuts = cuts; dirty = true; }
 
             if (dirty) ComputeWanted();
             bool transitioning = m_Traversal != null && m_Traversal.IsTransitioning;
@@ -314,6 +336,16 @@ namespace NullSpace.Rendering
         }
 
         readonly List<SocketEntry> m_NewlyOpen = new List<SocketEntry>();
+        int m_LastCuts = -1;
+
+        /// <summary>Open cut openings (real holes, no film) in <paramref name="room"/>'s walls.</summary>
+        int OpenCutsOf(RoomShell room)
+        {
+            if (room == null || graph == null || graph.Graph == null) return 0;
+            int n = 0;
+            foreach (DoorOpening d in room.Doors) if (graph.Graph.IsCut(d.socketId)) n++;
+            return n;
+        }
 
         /// <summary>
         /// Captures, whole and now, the cube of one film of the player's room that became connected / passable this
@@ -417,6 +449,7 @@ namespace NullSpace.Rendering
             RenderTexture temp = intoJob ? m_JobTemp : RenderTexture.GetTemporary(CaptureDescriptor(size, cube.Texture.graphicsFormat));
             bool was = partner.Membrane.enabled;
             partner.Membrane.enabled = false;
+            m_CaptureRoom = partner.Room;
             Render(cube.CapturePos, temp, render, count: false);
             partner.Membrane.enabled = was;
             for (int face = 0; face < 6; face++)
@@ -506,6 +539,15 @@ namespace NullSpace.Rendering
                 m_Partners.TryGetValue(s.Socket, out string p);
                 if (p != null && m_BySocket.TryGetValue(p, out SocketEntry o)) rooms.Add(o.Room);
             }
+            // Rooms through an open cut (a real hole, no film; chapter 4 classrooms open onto the corridor) are seen
+            // directly: their films need their views too, or they show the plain film until the player walks in.
+            if (graph != null && graph.Graph != null)
+                foreach (DoorOpening d in here.Doors)
+                {
+                    if (!graph.Graph.IsCut(d.socketId)) continue;
+                    RoomShell other = graph.RoomOf(graph.Graph.CutPartnerOf(d.socketId));
+                    if (other != null) rooms.Add(other);
+                }
             foreach (SocketEntry s in m_Sockets)
             {
                 if (!rooms.Contains(s.Room)) continue;
@@ -634,9 +676,11 @@ namespace NullSpace.Rendering
             SocketEntry s = m_BySocket[m_JobKey];
             bool was = s.Membrane.enabled;
             s.Membrane.enabled = false;
+            m_CaptureRoom = s.Room;
             Render(m_JobPos, m_JobTemp, 1 << m_JobFace);
             s.Membrane.enabled = was;
             if (++m_JobFace < 6) return;
+            bool first = !m_Cubes.TryGetValue(m_JobKey, out Cube had) || had.Texture == null;
             if (m_Cubes.TryGetValue(m_JobKey, out Cube old) && old.Texture != null && old.Texture.width != m_JobSize)
             {
                 bool dirty = old.Dirty;
@@ -650,7 +694,9 @@ namespace NullSpace.Rendering
             c.CapturePos = m_JobPos;
             RenderTexture.ReleaseTemporary(m_JobTemp);
             m_JobTemp = null;
+            string done = m_JobKey;
             m_JobKey = null;
+            if (first) FilmGotView(done);
         }
 
         void AbortJob()
@@ -675,6 +721,7 @@ namespace NullSpace.Rendering
             SocketEntry s = m_BySocket[socketId];
             Vector3 pos = CapturePoint(s);
             int size = SizeFor(socketId);
+            bool first = !m_Cubes.TryGetValue(socketId, out Cube had) || had.Texture == null;
             if (m_Cubes.TryGetValue(socketId, out Cube old) && old.Texture != null && old.Texture.width != size) ReleaseKey(socketId);
             if (!m_Cubes.TryGetValue(socketId, out Cube c) || c.Texture == null)
             {
@@ -688,12 +735,25 @@ namespace NullSpace.Rendering
             bool was = s.Membrane.enabled;
             s.Membrane.enabled = false;
             RenderTexture temp = RenderTexture.GetTemporary(CaptureDescriptor(size, c.Texture.graphicsFormat));
+            m_CaptureRoom = s.Room;
             Render(pos, temp);
             for (int face = 0; face < 6; face++) Graphics.CopyTexture(temp, face, 0, c.Texture, face, 0);
             c.Texture.GenerateMips();
             RenderTexture.ReleaseTemporary(temp);
             s.Membrane.enabled = was;
             m_BodySignature[s.Room] = BodySignature(s.Room);
+            if (first) FilmGotView(socketId);
+        }
+
+        /// <summary>
+        /// A film that had no view gets one (its partner's first cube): the cubes that capture the film's room were
+        /// rendered with the plain film in it and are re-captured, so the view through one door shows the next door's
+        /// view too (at a crossing the real room shows it; school stair landing, 2026-11-18 door shots).
+        /// </summary>
+        void FilmGotView(string partnerSocket)
+        {
+            foreach (SocketEntry film in m_Sockets)
+                if (m_Partners.TryGetValue(film.Socket, out string p) && p == partnerSocket) MarkRoomDirty(film.Room);
         }
 
         /// <summary>
@@ -794,17 +854,23 @@ namespace NullSpace.Rendering
                 m_Capture.nearClipPlane = 0.05f;
                 m_Capture.farClipPlane = 500f;
                 m_Capture.clearFlags = CameraClearFlags.Skybox;
+                if (rendererIndex >= 0) m_Capture.GetUniversalAdditionalCameraData().SetRenderer(rendererIndex);
             }
             Camera main = Camera.main;
             if (main != null)
             {
                 m_Capture.cullingMask = main.cullingMask;
                 m_Capture.backgroundColor = main.backgroundColor;
+                m_Capture.clearFlags = main.clearFlags == CameraClearFlags.SolidColor ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
             }
             m_Capture.allowHDR = true;
             m_Capture.transform.position = position;
             float start = Time.realtimeSinceStartup;
-            m_Capture.RenderToCubemap(target, faceMask);
+            RoomShell room = m_CaptureRoom;
+            m_CaptureRoom = null;
+            bool shown = m_Visibility != null && room != null && m_Visibility.ShowForCapture(room.RoomId);
+            try { m_Capture.RenderToCubemap(target, faceMask); }
+            finally { if (shown) m_Visibility.EndCapture(); }
             if (!count) return;
             LastCaptureMs = (Time.realtimeSinceStartup - start) * 1000f;
             CaptureCount++;

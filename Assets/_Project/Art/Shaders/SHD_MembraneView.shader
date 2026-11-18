@@ -7,6 +7,10 @@
 // Readability at a distance: Peach tint, glowing Peach edge, fresnel sheen; all fade out as the eye comes within
 // ~1.6 m, so at the crossing the film is clear glass and the view matches the room on the other side.
 // Without per-membrane data (_HasView = 0) it is the plain glowing open film on the unfolded box.
+// _EdgeMode 1 (chapter 3 comic, Comic_v2): instead of the glow, a flat rim band of _EdgeWidth in _EdgeColor with one
+// thin _RingColor line on its inner edge (the old toon film's pale-cyan rim); with a view the band narrows with the
+// same distance term and is gone within _ClearNear, so the crossing is still clear glass. _EdgeMode 0 = chapters 1, 2
+// and 4 (glow edge, colours per style).
 // Hand-written HLSL for URP (project rule: no Shader Graph).
 Shader "NullSpace/SHD_MembraneView"
 {
@@ -22,6 +26,8 @@ Shader "NullSpace/SHD_MembraneView"
         _EdgeGlow ("Edge glow strength", Float) = 1.6
         _EdgeWidth ("Edge width (m)", Float) = 0.06
         _Sheen ("Fresnel sheen", Float) = 0.25
+        _EdgeMode ("Edge: 0 glow, 1 flat rim band + ring", Float) = 0
+        _RingColor ("Ring line (edge mode 1)", Color) = (0.56, 0.84, 0.84, 1)
         _HasView ("Has view (set per membrane)", Float) = 0
         _HalfExtents ("Half extents in object space (xyz)", Vector) = (0.5, 0.5, 0.5, 0)
         _Fold ("Outward axis (object, xyz) and outer-face offset (object, w)", Vector) = (0, 0, 1, 0)
@@ -54,6 +60,8 @@ Shader "NullSpace/SHD_MembraneView"
                 half _EdgeGlow;
                 float _EdgeWidth;
                 half _Sheen;
+                float _EdgeMode;
+                half4 _RingColor;
                 float _HasView;
                 float4 _HalfExtents;
                 float4 _Fold;
@@ -121,8 +129,21 @@ Shader "NullSpace/SHD_MembraneView"
                 float3 ext = _HalfExtents.xyz * s;
                 // ignore the thin axis
                 float edge = ext.x < ext.y && ext.x < ext.z ? min(e.y, e.z) : (ext.y < ext.z ? min(e.x, e.z) : min(e.x, e.y));
-                half glow = exp(-max(edge, 0) / max(_EdgeWidth, 1e-3));
                 half fres = pow(1 - saturate(abs(dot(normalize(i.normalWS), -v))), 3);
+                if (_EdgeMode > 0.5)
+                {
+                    // flat rim band, narrowing with distance (gone at the crossing), one ring line on its inner edge
+                    float rim = _EdgeWidth * far;
+                    float fw = max(fwidth(edge), 1e-5);
+                    if (rim > fw)
+                    {
+                        if (edge < rim) col = _EdgeColor.rgb;
+                        if (abs(edge - rim) < fw * 1.2) col = _RingColor.rgb;
+                    }
+                    col += fres * _Sheen * _BaseColor.rgb * far;
+                    return half4(col, 1);
+                }
+                half glow = exp(-max(edge, 0) / max(_EdgeWidth, 1e-3));
                 col += (_EdgeColor.rgb * glow * _EdgeGlow + fres * _Sheen * _BaseColor.rgb) * far;
                 return half4(col, 1);
             }
