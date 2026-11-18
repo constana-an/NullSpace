@@ -260,6 +260,8 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 
 ## 当前状态（快照，2026-11-11；每次里程碑覆盖重写，不要往下追加流水账）
 
+- **交接（2026-11-18）**：精修 / 游玩质量线从 `Documentation/Handoff/Polish_Handoff_2026-11-18.md` 开始（本轮改动、没验的项、开放问题、等用户决定的事、精修候选）。
+
 - **阶段**：章节化 + 第 3 章（12 关与结构化章节已完成，2026-11-14）。已提交：章节系统 v2、第 1 章 B 翼、第 2 章机制（箱子穿门）、折纸线 S16 细节轮（`3a71351`）、**第 3 章四个机制的运行时**（契约 `Architecture/Ch3_Mechanics_Contract.md` 已冻结，P1 `9b345fc` 纯逻辑 → P2a FOLD `7c2c54a` → P2b 双轴 `b961195` → P2c 光束 `3a82998` → P2d 剪 `015f150`）。
 - **第 3 章机制（灰盒，可玩）**：FOLD（F / R3，折痕板 `kind:"Fold"`，`maxActiveFolds`，同房间可折，展开被占即拒绝）；双轴旋转（`allowedAxes` 1–2 根，预览里 V / 十字键下切轴，`RoomPose` 24 姿态，十字安全带）；光束（关卡 `sun` 世界系不动、壳上 `apertures` 随房间转、`Sensor` 固定装置经 `IPowerSource` 与压板 OR 供电、光穿已连接的门最多 4 次、玩家不挡光、开局无防抖）；剪（`kind:"Cut"` + 关卡 `cuts` 成对、紧贴不可旋转房间、按住交互 0.8 s、真开口不传送、Reset 恢复）。能力开关 `abilities.fold / cut` 缺省 false。沙盒：`Sandbox_{Fold,DualAxis,Beam,Cut}_01`（不在 Chapters.json）；`Sandbox_DualAxis_01` 不强制两轴（单靠门位做不到，翼 A 关卡要加约束 + 求解器）。
 - **内容现状**：第 1 章 = 教学 01–05 + B 翼 2 关 + 终章 06；第 2 章 11 关已在章节表（另一会话负责）；第 3 章（2026-11-14 结构化）= `Resources/Chapters.json` 里的 12 关：teaching T1–T3、wings A（A1–A2）/ B（B1–B2）/ C（C1–C2）、`wingsRequired: 2`、finale F1–F3；章节风格 **`Comic_v2`**（Comic_v1 + Blender 编译房间；房间资产缺失或过期时该房间回落 Comic_v1 并警告；`NULLSPACE_STYLE_OVERRIDE` 仍可按关强制）。构建内整链 `-autoplay` 对结构化章节只跑教学 + 前 2 条翼 + 终章（`-allwings` 跑全部）。
