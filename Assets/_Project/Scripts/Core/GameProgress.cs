@@ -111,11 +111,16 @@ namespace NullSpace.Core
             string path = FilePath;
             try
             {
-                if (File.Exists(path))
+                string readable = SafeFile.ReadablePath(path);
+                if (readable != null)
                 {
+                    string raw = File.ReadAllText(readable);
+                    // A v1 file (before chapters) has no chaptersCompleted key: only there does the legacy
+                    // gameCompleted flag mean something (it was the end of 06, i.e. chapter 1).
+                    bool v1File = !Regex.IsMatch(raw, @"""chaptersCompleted""\s*:");
                     // JsonUtility can zero missing nested scalar fields instead of running initializers.
                     // Records are flat objects: make absence explicit before deserializing, preserving real zeroes.
-                    string json = Regex.Replace(File.ReadAllText(path), @"\{[^{}]*\}", record =>
+                    string json = Regex.Replace(raw, @"\{[^{}]*\}", record =>
                         Regex.IsMatch(record.Value, @"""levelId""\s*:")
                         && !Regex.IsMatch(record.Value, @"""bestMoves""\s*:")
                             ? record.Value.Insert(1, "\"bestMoves\":-1,") : record.Value);
@@ -125,7 +130,7 @@ namespace NullSpace.Core
                         data.levels ??= new List<LevelRecord>();
                         data.chaptersCompleted ??= new List<string>();
                         progress.m_Data = data;
-                        Migrate(progress.m_Data);
+                        Migrate(progress.m_Data, v1File);
                     }
                 }
             }
@@ -138,17 +143,23 @@ namespace NullSpace.Core
         }
 
         /// <summary>
-        /// v1 → v1+chapters, loss-free (Chapters_Design §3; Chapters_V2_Design §3): the legacy ending flag completes
-        /// every published chapter; a published chapter whose levels are all completed counts as completed (the v1 ch1
+        /// v1 → v1+chapters, loss-free (Chapters_Design §3; Chapters_V2_Design §3): in a v1 file (no
+        /// <c>chaptersCompleted</c>) the legacy ending flag completes the first published chapter — the whole game was
+        /// chapter 1 then; in later files the flag is only a mirror of the derived value and is ignored (it was written
+        /// true by builds that had fewer chapters published, and must not complete a chapter added since); a published chapter whose levels are all completed counts as completed (the v1 ch1
         /// case); and a structured chapter whose last finale level is in <c>completed</c> counts as completed too, its
         /// wings staying unplayed optional content. Nothing is rewritten here; the next Save persists the derived state.
         /// </summary>
-        static void Migrate(Data data)
+        static void Migrate(Data data, bool v1File)
         {
+            bool first = true;
             foreach (ChapterInfo chapter in Chapters.All)
             {
-                if (!chapter.IsPlayable || data.chaptersCompleted.Contains(chapter.Id)) continue;
-                if (data.gameCompleted || AllLevelsCompleted(data, chapter)
+                if (!chapter.IsPlayable) continue;
+                bool legacyEnding = v1File && first && data.gameCompleted;
+                first = false;
+                if (data.chaptersCompleted.Contains(chapter.Id)) continue;
+                if (legacyEnding || AllLevelsCompleted(data, chapter)
                     || (chapter.HasStructure
                         && data.levels.Find(r => r.levelId == chapter.LastFinale)?.completed == true))
                     data.chaptersCompleted.Add(chapter.Id);
@@ -427,12 +438,7 @@ namespace NullSpace.Core
             string path = FilePath;
             try
             {
-                string directory = Path.GetDirectoryName(path);
-                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-                string temp = path + ".tmp";
-                File.WriteAllText(temp, JsonUtility.ToJson(m_Data, prettyPrint: true));
-                if (File.Exists(path)) File.Delete(path);
-                File.Move(temp, path);
+                SafeFile.WriteAtomic(path, JsonUtility.ToJson(m_Data, prettyPrint: true));
             }
             catch (Exception e)
             {

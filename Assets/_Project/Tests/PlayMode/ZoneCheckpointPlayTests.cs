@@ -215,9 +215,11 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return Go(new Vector3(-2f, 0f, 14f));
             if (Failed) yield break;
+            // Baseline before the crossing: the checkpoint volume can sit just inside the door, so cp_z2 may be saved
+            // while Cross is still settling (Issue #41).
+            int saves = checkpoints.SaveCount;
             yield return Cross("Socket_Lab_in", "Room_GATE");
             if (Failed) yield break;
-            int saves = checkpoints.SaveCount;
             yield return Go(new Vector3(-8.5f, 0f, 14f));
             yield return Until(() => checkpoints.SaveCount > saves, 2f);
             Check(checkpoints.SaveCount == saves + 1 && checkpoints.LastCheckpoint == "cp_z2", "saved at cp_z2");

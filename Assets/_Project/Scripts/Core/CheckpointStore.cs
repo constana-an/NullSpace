@@ -44,7 +44,7 @@ namespace NullSpace.Core
         }
 
         /// <summary>A checkpoint file exists (any level).</summary>
-        public static bool Exists => File.Exists(FilePath);
+        public static bool Exists => SafeFile.ReadablePath(FilePath) != null;
 
         /// <summary>
         /// The stored snapshot JSON when the file belongs to <paramref name="levelId"/> and was written for the same
@@ -56,8 +56,9 @@ namespace NullSpace.Core
             string path = FilePath;
             try
             {
-                if (!File.Exists(path)) return false;
-                string text = File.ReadAllText(path);
+                string readable = SafeFile.ReadablePath(path);
+                if (readable == null) return false;
+                string text = File.ReadAllText(readable);
                 if (string.IsNullOrWhiteSpace(text)) return Warn(path, "the file is empty");
                 Header header;
                 try { header = JsonUtility.FromJson<Header>(text); }
@@ -77,23 +78,23 @@ namespace NullSpace.Core
             }
         }
 
-        /// <summary>Atomically replaces the checkpoint file. Failures are logged, never thrown.</summary>
-        public static void Save(string json)
+        /// <summary>
+        /// Atomically replaces the checkpoint file (<see cref="SafeFile"/>). Failures are logged, never thrown; returns
+        /// false then (the previous file is untouched), so the caller does not count the checkpoint as saved.
+        /// </summary>
+        public static bool Save(string json)
         {
             string path = FilePath;
             try
             {
-                string directory = Path.GetDirectoryName(path);
-                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-                string temp = path + ".tmp";
-                File.WriteAllText(temp, json ?? "");
-                if (File.Exists(path)) File.Delete(path);
-                File.Move(temp, path);
+                SafeFile.WriteAtomic(path, json);
                 s_Warned.Remove(path);
+                return true;
             }
             catch (Exception e)
             {
                 Debug.LogWarning($"[Checkpoint] Could not save {path}: {e.Message}");
+                return false;
             }
         }
 

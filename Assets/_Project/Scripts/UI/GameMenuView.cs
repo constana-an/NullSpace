@@ -143,6 +143,7 @@ namespace NullSpace.UI
             m_Settings.Closed += OnSettingsClosed;
             UiText.LanguageChanged += OnLanguageChanged;
             GamePause.BackHandler = HandleBack;
+            GamePause.SubScreenOpen = IsSettingsOpen;
             GamePause.Changed += OnPauseChanged;
         }
 
@@ -180,6 +181,7 @@ namespace NullSpace.UI
             }
             GamePause.Changed -= OnPauseChanged;
             if (GamePause.BackHandler == (System.Func<bool>)HandleBack) GamePause.BackHandler = null;
+            if (GamePause.SubScreenOpen == (System.Func<bool>)IsSettingsOpen) GamePause.SubScreenOpen = null;
         }
 
         /// <summary>Pause menu: open the settings screen (the pause menu hides behind it).</summary>
@@ -188,6 +190,8 @@ namespace NullSpace.UI
             if (!GamePause.IsPaused || m_Settings == null) return;
             m_Settings.Open(Key("Pause"));
         }
+
+        bool IsSettingsOpen() => SettingsOpen;
 
         bool HandleBack()
         {

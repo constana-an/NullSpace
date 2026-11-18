@@ -283,7 +283,10 @@ namespace NullSpace.Tests.PlayMode
                     ? new[] { EndingState.Detaching, EndingState.Title, EndingState.Done }
                     : new[] { EndingState.Detaching, EndingState.PullingBack, EndingState.Title, EndingState.Done }, states);
                 GameProgress.Reload();
-                Assert.IsTrue(GameProgress.Current.GameCompleted);
+                // 06 ends chapter 1 only (Chapters_Design §3): the game is complete only when every published chapter is.
+                Assert.IsTrue(GameProgress.Current.IsChapterCompleted(chapter.Id));
+                Assert.AreEqual(Chapters.All.Where(c => c.IsPlayable).All(c => GameProgress.Current.IsChapterCompleted(c.Id)),
+                    GameProgress.Current.GameCompleted);
                 foreach (string level in chapter.Teaching.Concat(new[] { chapter.Finale }))
                     Assert.IsTrue(GameProgress.Current.IsCompleted(level), level);
                 foreach (var record in wingRecords)
@@ -291,7 +294,8 @@ namespace NullSpace.Tests.PlayMode
                         record.Key + " ending preserves actual wing completion");
                 foreach (string level in chapter.Levels)
                     Assert.IsTrue(GameProgress.Current.IsUnlocked(level), level);
-                Assert.AreEqual(LevelSequence.Levels[LevelSequence.Levels.Count - 1], GameProgress.Current.CurrentLevel);
+                // No automatic cross-chapter load: Continue stays on 06 until the player picks chapter 2.
+                Assert.AreEqual("Level_06_Outside", GameProgress.Current.CurrentLevel);
                 Assert.AreEqual(1, Puzzle.CompletionCount);
             }
             finally

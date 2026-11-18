@@ -57,6 +57,8 @@ namespace NullSpace.Puzzles
         static float s_ChapterSeconds;
         static int s_ChapterRotations;
         static int s_ChapterConnects;
+        static string s_RunChapter;
+        static readonly System.Collections.Generic.HashSet<string> s_RunLevels = new System.Collections.Generic.HashSet<string>();
         static string s_WingId;
         static float s_WingSeconds;
 
@@ -82,6 +84,8 @@ namespace NullSpace.Puzzles
                 GameProgress.Current.MarkReached(level.LevelId);
                 m_Chapter = Chapters.Of(level.LevelId);
                 if (m_Chapter != null && Chapters.IndexInChapter(level.LevelId) == 0) BeginChapter();
+                else if (m_Chapter != null && (s_RunChapter != m_Chapter.Id || s_RunLevels.Contains(level.LevelId)))
+                    StartPartialRun(); // level select / replay: the chapter totals cover this run only
                 if (m_Chapter != null) BeginWingIfNeeded();
             }
             if (ending != null) ending.Finished += OnEndingFinished;
@@ -95,10 +99,22 @@ namespace NullSpace.Puzzles
 
         void BeginChapter()
         {
+            StartPartialRun();
+            Debug.Log($"{PlaytestLog.Prefix} chapter_start level={level.LevelId} chapter={m_Chapter.Id}");
+        }
+
+        /// <summary>
+        /// Starts a new chapter run: zero totals. A run is the levels of one chapter played one after another in this
+        /// session; entering a level of another chapter, or one already completed in the current run (level select
+        /// replay of the finale), starts a new run, so the chapter-complete stats never add up two playthroughs.
+        /// </summary>
+        void StartPartialRun()
+        {
             s_ChapterSeconds = 0f;
             s_ChapterRotations = 0;
             s_ChapterConnects = 0;
-            Debug.Log($"{PlaytestLog.Prefix} chapter_start level={level.LevelId} chapter={m_Chapter.Id}");
+            s_RunChapter = m_Chapter.Id;
+            s_RunLevels.Clear();
         }
 
         // Chapters_V2_Design §5: entering a wing's first level starts a new wing run (and logs wing_start).
@@ -123,6 +139,7 @@ namespace NullSpace.Puzzles
                     || puzzle.CompletionSeconds < previous.bestSeconds
                     || previous.bestMoves < 0 || moves < previous.bestMoves;
                 GameProgress.Current.MarkCompleted(level.LevelId, puzzle.CompletionSeconds, moves);
+                if (m_Chapter != null) s_RunLevels.Add(level.LevelId);
                 s_ChapterSeconds += puzzle.CompletionSeconds;
                 s_ChapterRotations += puzzle.Rotations;
                 s_ChapterConnects += puzzle.Connects;
@@ -183,6 +200,8 @@ namespace NullSpace.Puzzles
             s_ChapterConnects = 0;
             s_WingId = null;
             s_WingSeconds = 0f;
+            s_RunChapter = null;
+            s_RunLevels.Clear();
         }
     }
 }

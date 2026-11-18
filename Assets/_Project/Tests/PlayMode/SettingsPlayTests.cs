@@ -1,5 +1,6 @@
 using System.Collections;
 using NullSpace.Core;
+using NullSpace.Puzzles;
 using NullSpace.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -23,6 +24,32 @@ namespace NullSpace.Tests.PlayMode
         {
             GameSettings.ResetToDefaults(includeComfort: false);
             base.TearDown();
+        }
+
+        [UnityTest]
+        public IEnumerator PauseSettings_BackspaceAndZ_DoNotResumeOrResetThePuzzle_PauseMenuItselfStillResets()
+        {
+            LogAssert.ignoreFailingMessages = true; // Esc noise from the UI Toolkit input provider
+            yield return LoadAndSettle();
+            yield return Tap(m_Keyboard.escapeKey);
+            Assert.IsTrue(GamePause.IsPaused);
+            Menu.ChooseSettings();
+            Assert.IsTrue(Menu.SettingsOpen);
+            int resets = Puzzle.ResetCount;
+            yield return Tap(m_Keyboard.backspaceKey);
+            yield return Tap(m_Keyboard.zKey);
+            yield return null;
+            Assert.IsTrue(GamePause.IsPaused, "still paused");
+            Assert.IsTrue(Menu.SettingsOpen, "the settings screen stays open");
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State, "no reset started");
+            Assert.AreEqual(resets, Puzzle.ResetCount);
+            yield return Tap(m_Keyboard.escapeKey); // back to the pause menu: there Backspace is Reset Puzzle as before
+            Assert.IsFalse(Menu.SettingsOpen);
+            Assert.IsTrue(GamePause.IsPaused);
+            yield return Tap(m_Keyboard.backspaceKey);
+            Assert.IsFalse(GamePause.IsPaused);
+            yield return WaitUntil(() => Puzzle.ResetCount > resets, 3f);
+            Assert.AreEqual(resets + 1, Puzzle.ResetCount);
         }
 
         [UnityTest]

@@ -19,6 +19,14 @@ namespace NullSpace.Core
         /// </summary>
         public static Func<bool> BackHandler;
 
+        /// <summary>
+        /// True while a sub-screen of the pause menu is open (Settings): the pause menu's own shortcuts (Reset Puzzle,
+        /// Undo) are then off, so Backspace / Z in the settings never resume and reset the game.
+        /// </summary>
+        public static Func<bool> SubScreenOpen;
+
+        public static bool HasSubScreen => SubScreenOpen != null && SubScreenOpen();
+
         /// <summary>Pause key while paused: closes the open sub-screen, else resumes.</summary>
         public static void Back()
         {
@@ -45,6 +53,7 @@ namespace NullSpace.Core
             IsPaused = false;
             Changed = null;
             BackHandler = null;
+            SubScreenOpen = null;
             Time.timeScale = 1f;
         }
     }

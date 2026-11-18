@@ -292,6 +292,69 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void ChapterAwareSave_StaleGameCompletedFlag_DoesNotCompleteAChapterPublishedLater()
+        {
+            // Written by a build that had only ch1 published: ch1 done, so it stored the mirror gameCompleted = true.
+            Chapters.OverrideForTests(Table(ValidChapter));
+            GameProgress progress = GameProgress.Current;
+            progress.MarkCompleted("Level_01_Entry", 30f);
+            progress.MarkChapterCompleted("ch1");
+            Assert.IsTrue(progress.GameCompleted);
+            StringAssert.Contains("\"gameCompleted\": true", File.ReadAllText(m_Path));
+            // The next build publishes ch2: the old flag must not complete it.
+            Chapters.OverrideForTests(Table(ValidChapter,
+                ValidChapter.Replace("ch1", "ch2").Replace("Level_01_Entry", "Level_02_Rotation")));
+            GameProgress.Reload();
+            progress = GameProgress.Current;
+            Assert.IsTrue(progress.IsChapterCompleted("ch1"));
+            Assert.IsFalse(progress.IsChapterCompleted("ch2"), "a chapter published later stays open");
+            Assert.IsFalse(progress.GameCompleted);
+        }
+
+        [Test]
+        public void SafeFile_ReplacesWithoutDeletingFirst_AndFallsBackToACompleteTempFile()
+        {
+            SafeFile.WriteAtomic(m_Path, "first");
+            SafeFile.WriteAtomic(m_Path, "second");
+            Assert.AreEqual("second", File.ReadAllText(m_Path));
+            Assert.IsFalse(File.Exists(m_Path + SafeFile.TempSuffix), "the temp file is consumed by the swap");
+            // A crash between writing the temp file and the swap on a platform without an atomic replace.
+            File.Move(m_Path, m_Path + SafeFile.TempSuffix);
+            Assert.AreEqual(m_Path + SafeFile.TempSuffix, SafeFile.ReadablePath(m_Path));
+            File.Delete(m_Path + SafeFile.TempSuffix);
+            Assert.IsNull(SafeFile.ReadablePath(m_Path));
+        }
+
+        [Test]
+        public void Progress_MainFileMissing_LoadsTheCompleteTempFile()
+        {
+            GameProgress.Current.MarkCompleted(OriginalLevels[0], 12f);
+            File.Move(m_Path, m_Path + SafeFile.TempSuffix);
+            GameProgress.Reload();
+            Assert.IsTrue(GameProgress.Current.IsCompleted(OriginalLevels[0]));
+        }
+
+        [Test]
+        public void CheckpointStore_FailedWrite_ReportsFalse_AndKeepsTheOldFile()
+        {
+            string path = CheckpointStore.FilePath;
+            try
+            {
+                Assert.IsTrue(CheckpointStore.Save("{\"old\":1}"));
+                // Make the swap impossible: the temp path is a directory.
+                Directory.CreateDirectory(path + SafeFile.TempSuffix);
+                UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"\[Checkpoint\] Could not save"));
+                Assert.IsFalse(CheckpointStore.Save("{\"new\":1}"));
+                Assert.AreEqual("{\"old\":1}", File.ReadAllText(path));
+            }
+            finally
+            {
+                if (Directory.Exists(path + SafeFile.TempSuffix)) Directory.Delete(path + SafeFile.TempSuffix);
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
+        [Test]
         public void NewSave_OldSchemaIgnoresChapterField_AndRetainsLegacyProgress()
         {
             GameProgress progress = GameProgress.Current;

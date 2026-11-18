@@ -34,6 +34,10 @@ SMOKE="PlayerMovementTests|InputHygienePlayTests|DoorFrameSlidePlayTests|Connect
 PLAY="${PLAY:-}"
 export NULLSPACE_TEST_FPS="${NULLSPACE_TEST_FPS:-60}"
 EXHAUSTIVE="${EXHAUSTIVE:-}"
+case "$MODE" in
+  edit|play|play-only|smoke|full) ;;
+  *) echo "[verify] unknown mode '$MODE' (edit | play | play-only | smoke | full)"; exit 64 ;;
+esac
 if [ "$MODE" = full ]; then MODE=play; EXHAUSTIVE='.*'; fi
 export NULLSPACE_TEST_EXHAUSTIVE="$EXHAUSTIVE"
 if [ -z "${SHARDS:-}" ]; then
@@ -52,13 +56,18 @@ done
 echo "$$ $(date +%H:%M:%S) $MODE" > "$LOCK/owner"
 trap 'rm -rf "$LOCK"' EXIT
 
-summary() { # $1 = results xml
-  python3 - "$1" <<'EOF'
+summary() { # $1 = results xml, $2 = exit code of the `unity test` that wrote it (0 all passed, 6 failures)
+  python3 - "$1" "${2:-0}" <<'EOF'
 import sys, xml.etree.ElementTree as ET
 try:
     r = ET.parse(sys.argv[1]).getroot()
 except Exception as e:
     print(f"[verify] no results file ({e})"); sys.exit(1)
+rc = int(sys.argv[2])
+if int(r.get('total') or 0) == 0:
+    print(f"[verify] {sys.argv[1]}: ZERO tests ran (filter matched nothing, or the run aborted; test command exit {rc})"); sys.exit(1)
+if rc not in (0, 6) and r.get('failed') in ('0', None):
+    print(f"[verify] {sys.argv[1]}: test command exited {rc} although no test failed (aborted or timed out?)"); sys.exit(1)
 print(f"[verify] {sys.argv[1]}: total {r.get('total')} passed {r.get('passed')} failed {r.get('failed')} skipped {r.get('skipped')} ({float(r.get('duration') or 0):.0f} s)")
 for c in r.iter('test-case'):
     if c.get('result') == 'Failed':
@@ -110,8 +119,9 @@ if [ "$MODE" = edit ] || [ "$MODE" = play ] || [ "$MODE" = smoke ]; then
   EFILTER="$FILTER"; [ "$MODE" = smoke ] && EFILTER=NullSpace
   rm -f TestResults/EditMode.xml # never summarise a previous run's results if this one writes none
   t 900 unity test "$PWD" --mode EditMode --filter "$EFILTER" --output TestResults/EditMode.xml >/dev/null 2>&1
+  ERC=$?
   reap
-  summary TestResults/EditMode.xml || RC=2
+  summary TestResults/EditMode.xml $ERC || RC=2
 fi
 if [ "$MODE" = smoke ]; then
   PF="$SMOKE"; [ -n "$PLAY" ] && PF="$PF|$PLAY[A-Za-z0-9_]*"
@@ -119,8 +129,10 @@ if [ "$MODE" = smoke ]; then
 fi
 # One PlayMode shard: $1 = project dir, $2 = filter, $3 = results xml (absolute or relative to this tree).
 run_play() {
+  rm -f "$3.rc"
   rm -f "$3"
   t 4800 unity test "$1" --mode PlayMode --filter "$2" --output "$3" >/dev/null 2>&1
+  echo $? > "$3.rc"
 }
 # Sibling copy of this working tree for shard $1 (uncommitted changes included). Its Library starts as an APFS clone.
 sync_shard() {
@@ -136,7 +148,7 @@ if [ "$MODE" = play ] || [ "$MODE" = play-only ] || [ "$MODE" = smoke ]; then
   if [ "$SHARDS" -le 1 ]; then
     run_play "$PWD" "$FILTER" TestResults/PlayMode.xml
     reap
-    summary TestResults/PlayMode.xml || RC=2
+    summary TestResults/PlayMode.xml "$(cat TestResults/PlayMode.xml.rc 2>/dev/null || echo 1)" || RC=2
   else
     PLAN=$(python3 Tools/test_shards.py plan "$SHARDS" 2>Logs/shard-plan.log) || { echo "[verify] shard plan failed"; exit 1; }
     echo "[verify] PlayMode in $SHARDS shards ($(cat Logs/shard-plan.log)); fixed step fps=$NULLSPACE_TEST_FPS; exhaustive='$EXHAUSTIVE'"
@@ -151,7 +163,7 @@ if [ "$MODE" = play ] || [ "$MODE" = play-only ] || [ "$MODE" = smoke ]; then
     wait $PIDS
     reap
     for N in $(seq 2 "$SHARDS"); do (cd "$PWD-shard$N" && reap); done
-    for R in $RESULTS; do summary "$R" || RC=2; done
+    for R in $RESULTS; do summary "$R" "$(cat "$R.rc" 2>/dev/null || echo 1)" || RC=2; done
     [ "$RC" = 0 ] && [ "$EXHAUSTIVE" = '.*' ] && python3 Tools/test_shards.py record $RESULTS
   fi
   echo "[verify] PlayMode wall time $(( $(date +%s) - START )) s"

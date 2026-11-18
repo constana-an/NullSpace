@@ -241,7 +241,7 @@ namespace NullSpace.Puzzles
             InsideCheckpoint = inside?.Layout.id;
             if (inside == null || Busy) return;
             m_Reached[inside.Zone] = inside.Layout.id;
-            if (inside.Layout.id == LastCheckpoint) return;
+            if (inside.Layout.id == LastCheckpoint || Time.unscaledTime < m_RetryAt) return;
             Save(inside);
         }
 
@@ -266,13 +266,26 @@ namespace NullSpace.Puzzles
             return true;
         }
 
+        const float RetrySeconds = 1f;
+        float m_RetryAt;
+
+        /// <summary>Checkpoint writes that failed (tests).</summary>
+        public int SaveFailCount { get; private set; }
+
         void Save(Volume volume)
         {
             WorldSnapshot snapshot = WorldSnapshot.Capture(m_Graph, MovableBody.All, Layout, LevelId, LayoutHash,
                 volume.Layout.id, volume.Zone, m_Puzzle.ElapsedSeconds, m_Puzzle.Counters);
             RoomVisitLog visits = FindAnyObjectByType<RoomVisitLog>();
             if (visits != null) snapshot.visited = visits.Export();
-            CheckpointStore.Save(snapshot.ToJson());
+            if (!CheckpointStore.Save(snapshot.ToJson()))
+            {
+                // Not saved: keep the previous checkpoint as the last one, so standing here (or coming back) retries.
+                m_RetryAt = Time.unscaledTime + RetrySeconds;
+                SaveFailCount++;
+                Debug.Log($"{PlaytestLog.Prefix} checkpoint_failed level={LevelId} id={volume.Layout.id} zone={volume.Zone}");
+                return;
+            }
             LastCheckpoint = volume.Layout.id;
             LastSaved = snapshot;
             SaveCount++;

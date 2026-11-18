@@ -268,6 +268,7 @@ namespace NullSpace.Player
             if (GamePause.IsPaused)
             {
                 if (m_Pause.WasPressedThisFrame()) GamePause.Back();
+                else if (GamePause.HasSubScreen) { } // Settings open: Backspace / Z belong to it, not to the puzzle
                 else if (resetPressed && puzzle != null)
                 {
                     GamePause.Resume();
