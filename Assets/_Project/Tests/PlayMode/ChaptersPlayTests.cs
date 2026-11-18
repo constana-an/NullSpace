@@ -240,7 +240,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotNull(runner);
             yield return WaitUntil(() => runner.Passed.HasValue, 90f);
             Assert.IsTrue(runner.Passed == true, runner.FailReason);
-            yield return WaitUntil(() => Menu != null && Menu.ChapterCompleteVisible, 5f);
+            yield return WaitUntil(() => Menu != null && Menu.ChapterCompleteVisible, 5f + ChapterOutroDirector.MoveSeconds);
             Assert.IsTrue(Menu.ChapterCompleteVisible);
             yield return WaitSeconds(0.1f); // GameMenuView.Update populates title/stats/button
             Assert.IsFalse(Menu.CompleteScreenVisible);

@@ -128,6 +128,10 @@ namespace NullSpace.Puzzles
         // Ch4: zone data (only parsed for levels with zones) and the queued zone reset (null = whole level).
         LevelLayout m_Layout;
         CheckpointDirector m_Checkpoints;
+        ChapterOutroDirector m_Outro;
+
+        /// <summary>The chapter outro (camera move before the chapter-complete screen); null before Start.</summary>
+        public ChapterOutroDirector Outro => m_Outro;
         string m_ResetZone;
 
         /// <summary>
@@ -157,6 +161,9 @@ namespace NullSpace.Puzzles
             m_Goals.AddRange(FindObjectsByType<GoalZone>(FindObjectsSortMode.None));
             // Stuck hint (2026-11-14): judged at runtime from the live level, no scene data.
             if (GetComponent<StuckDetector>() == null) gameObject.AddComponent<StuckDetector>();
+            // Chapter outro (2026-11-18): the camera move at a chapter's last goal, runtime only.
+            m_Outro = GetComponent<ChapterOutroDirector>();
+            if (m_Outro == null) m_Outro = gameObject.AddComponent<ChapterOutroDirector>();
 
             // Start runs before any Update, so this is the authored state: initial links, initial discovery only.
             m_Initial = graph.Graph.TakeSnapshot();
@@ -319,6 +326,13 @@ namespace NullSpace.Puzzles
                     AdvanceReset();
                     break;
                 case PuzzleState.Completing:
+                    if (m_Outro != null && m_Outro.IsPlaying)
+                    {
+                        // Chapter outro: no black fade; the chapter-complete band comes up over the circling overview.
+                        FadeAlpha = 0f;
+                        if (m_Outro.MoveDone) SetState(PuzzleState.Complete);
+                        break;
+                    }
                     m_Elapsed += Time.deltaTime;
                     FadeAlpha = Mathf.Clamp01(m_Elapsed / completeFadeDuration);
                     if (m_Elapsed >= completeFadeDuration) SetState(PuzzleState.Complete);
@@ -371,6 +385,15 @@ namespace NullSpace.Puzzles
                 SetState(PuzzleState.Ending);
                 ending.Begin();
             }
+            else if (m_Outro != null && player != null)
+            {
+                LevelInfo info = LevelInfo.Find();
+                if (info != null && ChapterOutroDirector.ShouldPlay(info.LevelId, goal.IsEnding))
+                {
+                    player.ClearInput();
+                    m_Outro.Begin(player);
+                }
+            }
         }
 
         void BeginReset(bool fromBlack)
@@ -381,6 +404,11 @@ namespace NullSpace.Puzzles
             player.EnterStasis();
             if (feedbackAudio != null) feedbackAudio.Play(SpatialCue.Reset);
             m_ResetApplied = false;
+            if (m_Outro != null && m_Outro.IsPlaying)
+            {
+                // From the outro's overview (not black): fade out first; ApplyReset gives the camera back.
+                fromBlack = false;
+            }
             // From the completion screen it is already black: restore at once and fade in.
             m_Elapsed = fromBlack ? resetFadeDuration : 0f;
             SetState(PuzzleState.Resetting);
@@ -411,6 +439,7 @@ namespace NullSpace.Puzzles
         void ApplyReset()
         {
             FadeAlpha = 1f;
+            if (m_Outro != null) m_Outro.Stop();
             if (m_UndoPoint == null && m_ResetZone != null)
             {
                 string zone = m_ResetZone;

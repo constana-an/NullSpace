@@ -275,7 +275,7 @@ namespace NullSpace.Puzzles
                     {
                         var v = FindAnyObjectByType<GameMenuView>();
                         return v != null && v.ChapterCompleteVisible;
-                    }, 5f);
+                    }, 5f + ChapterOutroDirector.MoveSeconds);
                     var chapterView = FindAnyObjectByType<GameMenuView>();
                     if (chapterView == null || !chapterView.ChapterCompleteVisible)
                     {

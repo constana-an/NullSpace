@@ -1,0 +1,187 @@
+using NullSpace.Core;
+using NullSpace.Player;
+using NullSpace.Rendering;
+using NullSpace.Rooms;
+using UnityEngine;
+
+namespace NullSpace.Puzzles
+{
+    /// <summary>
+    /// Chapter outro (global front, 2026-11-18). When the last level of a chapter is solved (a chapter end without an
+    /// ending goal: the chapter-complete screen follows), the camera leaves the player's eye instead of fading to black:
+    /// it rises straight up looking down at the player, out through the ceiling, and swings out to a high three-quarter
+    /// view of the whole level — every room floating in the void (the school from above in chapter 4) — then keeps
+    /// circling slowly under the chapter-complete band. Letterbox bars (<c>ChapterOutroView</c>) frame the move.
+    /// <see cref="PuzzleDirector"/> starts it from <c>BeginComplete</c> and enters Complete after
+    /// <see cref="MoveSeconds"/> with no black fade. The level's 06-style ending goal (<see cref="EndingDirector"/>)
+    /// and "reduced motion" keep the old behaviour (fade to black). Runtime only: added by the PuzzleDirector, no
+    /// scene data.
+    /// </summary>
+    [DefaultExecutionOrder(200)] // after PlayerCamera / PlayerViewMotion: the pose written here is the final one each frame
+    public sealed class ChapterOutroDirector : MonoBehaviour
+    {
+        /// <summary>The move from the eye to the overview; the chapter-complete screen appears when it ends.</summary>
+        public const float MoveSeconds = 4.5f;
+        /// <summary>The first part: straight up, looking down at the player.</summary>
+        public const float RiseSeconds = 1.3f;
+        public const float RiseHeight = 7f;
+        /// <summary>The overview: elevation, lens, slow orbit and the extra yaw from the player's heading.</summary>
+        public const float Elevation = 32f, FinalFieldOfView = 38f, OrbitDegreesPerSecond = 3.5f, YawOffset = 30f;
+        /// <summary>Overview distance = bounds radius / sin(FOV/2) × this.</summary>
+        public const float Framing = 0.82f;
+
+        Camera m_Camera;
+        Transform m_CameraParent;
+        Vector3 m_LocalPosition;
+        Quaternion m_LocalRotation;
+        float m_FarClip, m_StartFieldOfView;
+        Vector3 m_Start, m_Feet, m_Focus, m_Heading;
+        Quaternion m_StartRotation;
+        float m_Radius;
+        RoomVisibility m_Culling;
+        bool m_CullingWasEnabled;
+
+        public bool IsPlaying { get; private set; }
+        /// <summary>Seconds since <see cref="Begin"/>.</summary>
+        public float Seconds { get; private set; }
+        public bool MoveDone => IsPlaying && Seconds >= MoveSeconds;
+        /// <summary>0..1 letterbox amount (the view draws it).</summary>
+        public float Letterbox => IsPlaying ? Smooth(Mathf.Clamp01(Seconds / 0.7f)) : 0f;
+        /// <summary>The overview's look point and the radius it frames (tests).</summary>
+        public Vector3 Focus => m_Focus;
+        public float Radius => m_Radius;
+        public Camera OutroCamera => m_Camera;
+
+        /// <summary>
+        /// True for the last level of a chapter in the sequence, outside the 06-style ending, unless the comfort
+        /// setting is reduced motion.
+        /// </summary>
+        public static bool ShouldPlay(string levelId, bool endingGoal)
+        {
+            if (endingGoal || string.IsNullOrEmpty(levelId) || !LevelSequence.Contains(levelId)) return false;
+            if (Chapters.Of(levelId) == null || Chapters.NextLevelInChapter(levelId) != null) return false;
+            return ComfortSettings.Rotation != RotationComfort.ReducedMotion;
+        }
+
+        /// <summary>Takes the player camera. Returns false (nothing changed) without one.</summary>
+        public bool Begin(PlayerMotor player)
+        {
+            if (IsPlaying || player == null) return false;
+            var playerCamera = player.GetComponentInChildren<PlayerCamera>();
+            Camera camera = playerCamera != null && playerCamera.ViewCamera != null
+                ? playerCamera.ViewCamera : player.GetComponentInChildren<Camera>();
+            if (camera == null) return false;
+            m_Camera = camera;
+            m_CameraParent = camera.transform.parent;
+            m_LocalPosition = camera.transform.localPosition;
+            m_LocalRotation = camera.transform.localRotation;
+            m_FarClip = camera.farClipPlane;
+            m_StartFieldOfView = camera.fieldOfView;
+            m_Start = camera.transform.position;
+            m_StartRotation = camera.transform.rotation;
+            m_Feet = player.FeetPosition;
+            m_Heading = Vector3.ProjectOnPlane(player.transform.forward, Vector3.up);
+            if (m_Heading.sqrMagnitude < 1e-4f) m_Heading = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up);
+            if (m_Heading.sqrMagnitude < 1e-4f) m_Heading = Vector3.forward;
+            m_Heading.Normalize();
+            LevelBounds(out m_Focus, out m_Radius);
+            camera.farClipPlane = Mathf.Max(camera.farClipPlane, OverviewDistance(m_Radius) * 4f);
+            m_Culling = FindAnyObjectByType<RoomVisibility>();
+            if (m_Culling != null)
+            {
+                m_CullingWasEnabled = m_Culling.Enabled;
+                m_Culling.Enabled = false; // the overview sees every room
+            }
+            Seconds = 0f;
+            IsPlaying = true;
+            Debug.Log($"[ChapterOutro] Begin focus={m_Focus} radius={m_Radius:F1}");
+            return true;
+        }
+
+        /// <summary>Gives the camera back to the player (Reset from the completion screen, scene teardown).</summary>
+        public void Stop()
+        {
+            if (!IsPlaying) return;
+            IsPlaying = false;
+            if (m_Camera != null)
+            {
+                m_Camera.transform.SetParent(m_CameraParent, false);
+                m_Camera.transform.localPosition = m_LocalPosition;
+                m_Camera.transform.localRotation = m_LocalRotation;
+                m_Camera.farClipPlane = m_FarClip;
+                m_Camera.fieldOfView = m_StartFieldOfView;
+            }
+            if (m_Culling != null) m_Culling.Enabled = m_CullingWasEnabled;
+        }
+
+        void OnDisable() => Stop();
+
+        void Update()
+        {
+            if (IsPlaying) Seconds += Time.deltaTime;
+        }
+
+        void LateUpdate()
+        {
+            if (!IsPlaying || m_Camera == null) return;
+            Pose pose = PoseAt(m_Start, m_StartRotation, m_Feet, m_Focus, m_Radius, m_Heading, Seconds, out float fovBlend);
+            m_Camera.transform.SetPositionAndRotation(pose.position, pose.rotation);
+            m_Camera.fieldOfView = Mathf.Lerp(m_StartFieldOfView, FinalFieldOfView, fovBlend);
+        }
+
+        /// <summary>The level's rooms (every <see cref="RoomShell"/>'s renderers): centre and bounding radius.</summary>
+        void LevelBounds(out Vector3 center, out float radius)
+        {
+            bool any = false;
+            Bounds bounds = default;
+            foreach (RoomShell shell in FindObjectsByType<RoomShell>(FindObjectsSortMode.None))
+            foreach (Renderer r in shell.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
+                if (!any) { bounds = r.bounds; any = true; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            if (!any) bounds = new Bounds(m_Feet, Vector3.one * 8f);
+            center = bounds.center;
+            radius = Mathf.Max(6f, bounds.extents.magnitude);
+        }
+
+        public static float OverviewDistance(float radius) =>
+            radius / Mathf.Sin(FinalFieldOfView * 0.5f * Mathf.Deg2Rad) * Framing;
+
+        /// <summary>
+        /// The outro camera at <paramref name="t"/> seconds (pure; tests and probes). Position: a quadratic Bézier from
+        /// the eye, over a point <see cref="RiseHeight"/> straight above it, to the overview (which keeps orbiting the
+        /// focus). Aim: from the eye's rotation down at the feet over the rise, then over to the level's centre.
+        /// <paramref name="fovBlend"/> 0..1 eases the lens to <see cref="FinalFieldOfView"/>.
+        /// </summary>
+        public static Pose PoseAt(Vector3 start, Quaternion startRotation, Vector3 feet, Vector3 focus, float radius,
+            Vector3 heading, float t, out float fovBlend)
+        {
+            float x = Mathf.Clamp01(t / MoveSeconds);
+            float s = Smoother(x);
+            fovBlend = s;
+            float yaw = Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg + YawOffset + OrbitDegreesPerSecond * t;
+            Vector3 end = focus - Quaternion.Euler(Elevation, yaw, 0f) * Vector3.forward * OverviewDistance(radius);
+            Vector3 rise = start + Vector3.up * RiseHeight;
+            Vector3 position = (1 - s) * (1 - s) * start + 2f * (1 - s) * s * rise + s * s * end;
+
+            Vector3 target = Vector3.Lerp(feet, focus, Smooth(Mathf.Clamp01((t - RiseSeconds * 0.6f) / (MoveSeconds - RiseSeconds))));
+            Vector3 look = target - position;
+            if (look.sqrMagnitude < 1e-6f) look = Vector3.down;
+            look.Normalize();
+            // Screen-up: world up nudged towards the heading while the camera looks (nearly) straight down over the
+            // player, so the frame never spins at the vertical; the nudge fades out before the overview (no roll).
+            float headingWeight = 2f * (1f - Smooth(Mathf.Clamp01((t - RiseSeconds * 1.4f) / (MoveSeconds * 0.4f))));
+            Vector3 up = Vector3.ProjectOnPlane(Vector3.up + heading * headingWeight, look);
+            if (up.sqrMagnitude < 1e-4f) up = Vector3.ProjectOnPlane(heading, look);
+            if (up.sqrMagnitude < 1e-4f) up = Vector3.ProjectOnPlane(Vector3.forward, look);
+            Quaternion aim = Quaternion.LookRotation(look, up.normalized);
+            float turn = Smooth(Mathf.Clamp01(t / RiseSeconds));
+            return new Pose(position, Quaternion.Slerp(startRotation, aim, turn));
+        }
+
+        static float Smooth(float x) => x * x * (3f - 2f * x);
+        static float Smoother(float x) => x * x * x * (x * (x * 6f - 15f) + 10f);
+    }
+}

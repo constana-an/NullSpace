@@ -222,6 +222,7 @@ namespace NullSpace.UI
             if (level == null) level = LevelInfo.Find();
             if (GetComponent<ChapterView>() == null) gameObject.AddComponent<ChapterView>();
             if (GetComponent<LevelCardView>() == null) gameObject.AddComponent<LevelCardView>();
+            if (GetComponent<ChapterOutroView>() == null) gameObject.AddComponent<ChapterOutroView>();
             if (GetComponent<WingSelectView>() == null) gameObject.AddComponent<WingSelectView>();
             if (m_Settings != null && input != null && input.Motor != null && input.Motor.Tuning != null)
             {
