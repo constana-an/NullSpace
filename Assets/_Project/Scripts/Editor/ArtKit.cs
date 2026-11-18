@@ -253,24 +253,44 @@ namespace NullSpace.EditorTools
                 case '-': return "SM_Glyph_Dash";
                 case '>': return "SM_Glyph_Greater";
                 case '<': return "SM_Glyph_Less";
+                case '/': return "SM_Glyph_Slash";
+                case '[': return "SM_Glyph_BracketL";
+                case ']': return "SM_Glyph_BracketR";
+                case '.': return "SM_Glyph_Period";
                 default: return $"SM_Glyph_{char.ToUpperInvariant(ch)}";
             }
         }
 
-        /// <summary>True if every character of <paramref name="text"/> is a space or has a glyph module in the kit.</summary>
+        /// <summary>Distance between baselines of a multi-line text, per cap height.</summary>
+        public const float LinePitch = 1.7f;
+
+        /// <summary>
+        /// True if every character of <paramref name="text"/> is a space, a line break or has a glyph module in the kit.
+        /// </summary>
         public static bool Supports(ArtKit kit, string text)
         {
             foreach (char ch in text)
-                if (ch != ' ' && (char.IsControl(ch) || ch == '/' || ch == '\\' || !kit.Has(ModuleName(ch)))) return false;
+                if (ch != ' ' && ch != '\n' && (char.IsControl(ch) || ch == '\\' || !kit.Has(ModuleName(ch)))) return false;
             return true;
         }
 
+        public static string[] Lines(string text) => text.Split('\n');
+
+        /// <summary>Width of the widest line.</summary>
         public static float Width(string text, float height)
         {
-            float w = 0f;
-            foreach (char ch in text) w += (ch == ' ' ? SpaceAdvance : Advance) * height;
-            return Mathf.Max(0f, w - (Advance - 4f / 6f) * height);
+            float widest = 0f;
+            foreach (string line in Lines(text))
+            {
+                float w = 0f;
+                foreach (char ch in line) w += (ch == ' ' ? SpaceAdvance : Advance) * height;
+                widest = Mathf.Max(widest, w - (Advance - 4f / 6f) * height);
+            }
+            return Mathf.Max(0f, widest);
         }
+
+        /// <summary>Height from the top of the first line's capitals to the last line's baseline.</summary>
+        public static float Height(string text, float height) => height * (1f + (Lines(text).Length - 1) * LinePitch);
 
         /// <summary>
         /// Adds <paramref name="text"/> centred on <paramref name="center"/>, reading along <paramref name="right"/>
@@ -279,6 +299,15 @@ namespace NullSpace.EditorTools
         public static void Add(PartMeshBuilder builder, ArtKit kit, string text, Vector3 center, Vector3 right, Vector3 up,
             Vector3 towardViewer, float height, int subMesh = 0)
         {
+            string[] lines = Lines(text);
+            if (lines.Length > 1)
+            {
+                // Each line centred on its own; the block centred on center.
+                float first = (lines.Length - 1) * LinePitch * height * 0.5f;
+                for (int i = 0; i < lines.Length; i++)
+                    Add(builder, kit, lines[i], center + up * (first - i * LinePitch * height), right, up, towardViewer, height, subMesh);
+                return;
+            }
             float x = -Width(text, height) * 0.5f;
             foreach (char ch in text)
             {

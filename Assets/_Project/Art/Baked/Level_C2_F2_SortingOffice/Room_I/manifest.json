@@ -1,20 +1,20 @@
 {
  "level": "Level_C2_F2_SortingOffice",
  "room": "Room_I",
- "hash": "e009de10875e5b7f181205e36a97cdca",
+ "hash": "e731e96460e10956c1f35545082128d2",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
  "texelsPerMetre": 14.66,
  "mean": [
-  0.07886002957820892,
-  0.02891460619866848,
-  0.021697496995329857
+  0.07856950163841248,
+  0.028823884204030037,
+  0.02164188213646412
  ],
  "coverage": 0.7939224243164062,
- "bakeSeconds": 17.5,
- "denoiseSeconds": 0.8,
- "totalSeconds": 18.9,
+ "bakeSeconds": 20.8,
+ "denoiseSeconds": 1.0,
+ "totalSeconds": 22.5,
  "targetTriangles": 3645,
- "occluderTriangles": 29928
+ "occluderTriangles": 30442
 }

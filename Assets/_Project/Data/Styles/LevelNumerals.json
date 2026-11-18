@@ -7,6 +7,17 @@
     { "levelId": "Level_05_Recursion", "roomId": "Room_E", "wall": "West", "offset": 1.9, "text": "05", "height": 1.7 },
     { "levelId": "Level_06_Outside", "roomId": "Room_H", "wall": "West", "offset": 1.9, "text": "06", "height": 1.7 },
     { "levelId": "Level_C1_B1_BurnTheBridge", "roomId": "Room_H", "wall": "South", "offset": -1.9, "text": "B1", "height": 1.7 },
-    { "levelId": "Level_C1_B2_TheRelay", "roomId": "Room_S", "wall": "West", "offset": 1.5, "text": "B2", "height": 1.4 }
+    { "levelId": "Level_C1_B2_TheRelay", "roomId": "Room_S", "wall": "West", "offset": 1.5, "text": "B2", "height": 1.4 },
+    { "levelId": "Level_C2_T1_Parcel", "roomId": "Room_H", "wall": "East", "offset": 0.9, "text": "T1", "height": 1.7 },
+    { "levelId": "Level_C2_T2_Chute", "roomId": "Room_U", "wall": "North", "offset": 0.0, "text": "T2", "height": 1.7 },
+    { "levelId": "Level_C2_T3_Handoff", "roomId": "Room_H", "wall": "South", "offset": 0.0, "text": "T3", "height": 1.7 },
+    { "levelId": "Level_C2_A1_BoxOnly", "roomId": "Room_H", "wall": "North", "offset": -2.9, "text": "A1", "height": 1.7 },
+    { "levelId": "Level_C2_A2_TwoSizes", "roomId": "Room_H", "wall": "North", "offset": 0.4, "text": "A2", "height": 1.7 },
+    { "levelId": "Level_C2_B1_Dump", "roomId": "Room_E", "wall": "East", "offset": -2.7, "text": "B1", "height": 1.4 },
+    { "levelId": "Level_C2_B2_TwoTurns", "roomId": "Room_E", "wall": "West", "offset": -2.7, "text": "B2", "height": 1.4 },
+    { "levelId": "Level_C2_C1_Conveyor", "roomId": "Room_L", "wall": "East", "offset": -2.9, "text": "C1", "height": 1.7 },
+    { "levelId": "Level_C2_C2_DoubleBack", "roomId": "Room_H", "wall": "East", "offset": 2.9, "text": "C2", "height": 1.7 },
+    { "levelId": "Level_C2_F1_Tipping", "roomId": "Room_A", "wall": "West", "offset": 0.0, "text": "F1", "height": 1.7 },
+    { "levelId": "Level_C2_F2_SortingOffice", "roomId": "Room_I", "wall": "North", "offset": -0.9, "text": "F2", "height": 1.7 }
   ]
 }

@@ -394,7 +394,7 @@
   },
   "signs": [
     {
-      "text": "P / 投递间：仅有顶口，落下后无法返回",
+      "text": "P / DROP IN ONLY\nNO RETURN",
       "position": {
         "x": 8.5,
         "y": 2.1,
@@ -404,7 +404,7 @@
       "letterHeight": 0.14
     },
     {
-      "text": "D / 空仓：无压板。隔坎只供人返回",
+      "text": "D / NO PLATE\nLEDGE - WAY BACK ONLY",
       "position": {
         "x": 8.5,
         "y": 2.1,

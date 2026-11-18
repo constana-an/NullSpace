@@ -396,8 +396,14 @@ namespace NullSpace.Tests.PlayMode
 
         protected IEnumerator SignsAndScanner(params string[] sockets)
         {
+            // Greybox signs are TextMesh; Art_v2 builds a glyph mesh named like ArtLevelStyle.SignObjectName.
             foreach (var sign in Layout.signs)
-                Assert.IsTrue(Object.FindObjectsByType<TextMesh>(FindObjectsSortMode.None).Any(t => t.text == sign.text), sign.text + " world sign");
+            {
+                string artName = "Sign_" + sign.text.Replace(' ', '_').Replace('/', '_').Replace('\n', '_');
+                Assert.IsTrue(Object.FindObjectsByType<TextMesh>(FindObjectsSortMode.None).Any(t => t.text == sign.text)
+                    || Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).Any(m => m.name == artName && m.sharedMesh != null),
+                    sign.text + " world sign");
+            }
             Scanner.Open = true;
             yield return WaitSeconds(0.3f);
             foreach (string socket in sockets)

@@ -302,7 +302,7 @@
       "text": "BOX ONLY",
       "position": {
         "x": 0,
-        "y": 2.8,
+        "y": 3.35,
         "z": 4.8
       },
       "yawDegrees": 0,
@@ -332,7 +332,7 @@
       "text": "01",
       "position": {
         "x": -17.8,
-        "y": 2.9,
+        "y": 3.35,
         "z": 0
       },
       "yawDegrees": 270,
@@ -342,7 +342,7 @@
       "text": "02",
       "position": {
         "x": 15.8,
-        "y": 2.9,
+        "y": 3.35,
         "z": 0
       },
       "yawDegrees": 90,
@@ -352,7 +352,7 @@
       "text": "EXIT / 01 OR 02",
       "position": {
         "x": 0,
-        "y": 2.8,
+        "y": 3.35,
         "z": -4.8
       },
       "yawDegrees": 180,

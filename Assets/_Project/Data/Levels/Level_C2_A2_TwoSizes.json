@@ -465,7 +465,7 @@
       "text": "MAX 0.5 m",
       "position": {
         "x": 5.8,
-        "y": 2.8,
+        "y": 3.35,
         "z": -2.5
       },
       "yawDegrees": 90,
@@ -475,7 +475,7 @@
       "text": "BOX ONLY",
       "position": {
         "x": -2.5,
-        "y": 2.8,
+        "y": 3.35,
         "z": 5.8
       },
       "yawDegrees": 0,
@@ -485,7 +485,7 @@
       "text": "PLAYER ONLY",
       "position": {
         "x": -5.8,
-        "y": 2.8,
+        "y": 3.35,
         "z": 0
       },
       "yawDegrees": 270,
@@ -495,7 +495,7 @@
       "text": "PLAYER ONLY",
       "position": {
         "x": -12.2,
-        "y": 2.8,
+        "y": 3.35,
         "z": -2.5
       },
       "yawDegrees": 90,
@@ -515,7 +515,7 @@
       "text": "BOX ONLY",
       "position": {
         "x": -12.2,
-        "y": 2.8,
+        "y": 3.35,
         "z": 1.5
       },
       "yawDegrees": 90,
@@ -535,7 +535,7 @@
       "text": "P1 / BOX ONLY",
       "position": {
         "x": 19.8,
-        "y": 2.9,
+        "y": 3.35,
         "z": -2.5
       },
       "yawDegrees": 90,
@@ -555,7 +555,7 @@
       "text": "P2",
       "position": {
         "x": -16,
-        "y": 2.9,
+        "y": 3.35,
         "z": 17.8
       },
       "yawDegrees": 0,
@@ -565,7 +565,7 @@
       "text": "GATE 1 / P1",
       "position": {
         "x": 0,
-        "y": 2.8,
+        "y": 3.35,
         "z": -5.8
       },
       "yawDegrees": 180,
@@ -575,7 +575,7 @@
       "text": "GATE 2 / P2",
       "position": {
         "x": 0,
-        "y": 2.8,
+        "y": 3.35,
         "z": -19.8
       },
       "yawDegrees": 180,

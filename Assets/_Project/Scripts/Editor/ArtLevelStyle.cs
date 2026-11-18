@@ -614,23 +614,30 @@ namespace NullSpace.EditorTools
         {
             if (!GlyphText.Supports(m_Kit, sign.text))
             {
-                // The glyph kit is A-Z, 0-9, dash, < and >. Anything else (punctuation, line breaks, CJK) keeps the
+                // The glyph kit is A-Z, 0-9 and - < > / [ ] . (line breaks stack lines). Anything else (CJK) keeps the
                 // greybox TextMesh sign instead of failing the whole generation.
                 Debug.LogWarning($"[ArtLevelStyle] sign '{sign.text.Replace("\n", " ")}' has characters the glyph kit lacks; greybox lettering used.");
                 GreyboxLevelStyle.BuildSign(sign, parent);
                 return;
             }
-            var go = new GameObject($"Sign_{sign.text.Replace(' ', '_')}");
+            var go = new GameObject(SignObjectName(sign.text));
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(sign.position, Quaternion.Euler(0f, sign.yawDegrees, 0f));
             BuildPlate(go, sign.text, sign.letterHeight);
         }
 
+        /// <summary>
+        /// Name of a mesh-glyph sign: spaces, slashes and line breaks become underscores so Transform.Find paths stay
+        /// valid. LevelC2APlayTests mirrors this rule.
+        /// </summary>
+        public static string SignObjectName(string text) =>
+            "Sign_" + text.Replace(' ', '_').Replace('/', '_').Replace('\n', '_');
+
         void BuildPlate(GameObject go, string text, float letterHeight)
         {
             var b = new PartMeshBuilder();
             float margin = letterHeight * 0.7f;
-            float w = GlyphText.Width(text, letterHeight) + 2f * margin, h = letterHeight + 2f * margin;
+            float w = GlyphText.Width(text, letterHeight) + 2f * margin, h = GlyphText.Height(text, letterHeight) + 2f * margin;
             ArtKit.Module plate = m_Kit.Get("SM_SignPlate");
             // Plate front (+Z of the module) faces the viewer at local -Z; plate back stays at local z >= 0.
             b.Add(plate, Vector3.back * -0.0f, AxisMap.Fitted(Vector3.right, w, 0.01f), AxisMap.Fitted(Vector3.up, h, 0.01f),

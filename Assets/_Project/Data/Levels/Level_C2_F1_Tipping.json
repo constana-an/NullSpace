@@ -415,7 +415,7 @@
       "text": "[BOX] -> PLATE",
       "position": {
         "x": 0,
-        "y": 2.6,
+        "y": 3.35,
         "z": 3.8
       },
       "yawDegrees": 0
@@ -423,8 +423,8 @@
     {
       "text": "P / [BOX] / PLATE",
       "position": {
-        "x": -2,
-        "y": 2.6,
+        "x": -2.4,
+        "y": 2.7,
         "z": 3.8
       },
       "yawDegrees": 0

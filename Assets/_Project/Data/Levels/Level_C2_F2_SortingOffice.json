@@ -552,7 +552,7 @@
       "text": "E -> W / [BOX]",
       "position": {
         "x": 3.8,
-        "y": 2.6,
+        "y": 3.35,
         "z": 0
       },
       "yawDegrees": 90
@@ -561,7 +561,7 @@
       "text": "1 ROTATE / 2 BOX / 3 LOOP",
       "position": {
         "x": 0,
-        "y": 2.6,
+        "y": 3.35,
         "z": 15.8
       },
       "yawDegrees": 0
@@ -570,7 +570,7 @@
       "text": "[BOX]",
       "position": {
         "x": 15.8,
-        "y": 2.6,
+        "y": 3.35,
         "z": 24
       },
       "yawDegrees": 90
@@ -579,7 +579,7 @@
       "text": "[MAN]",
       "position": {
         "x": 12,
-        "y": 2.6,
+        "y": 3.35,
         "z": 20.2
       },
       "yawDegrees": 180
@@ -588,7 +588,7 @@
       "text": "E -> W / THEN EXIT",
       "position": {
         "x": 27.8,
-        "y": 2.6,
+        "y": 3.35,
         "z": 12
       },
       "yawDegrees": 90

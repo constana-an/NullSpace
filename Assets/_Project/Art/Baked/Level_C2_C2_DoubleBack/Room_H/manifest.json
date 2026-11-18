@@ -1,20 +1,20 @@
 {
  "level": "Level_C2_C2_DoubleBack",
  "room": "Room_H",
- "hash": "240fae1530bc4f6ef5af8852849237da",
+ "hash": "c696aff24d05361c14804347d135853c",
  "version": "art-bake-3",
  "lightmap": 1024,
  "samples": 512,
  "texelsPerMetre": 22.48,
  "mean": [
-  0.11548814922571182,
-  0.04174300655722618,
-  0.030794575810432434
+  0.1146286353468895,
+  0.041478779166936874,
+  0.030626928433775902
  ],
  "coverage": 0.7835607528686523,
- "bakeSeconds": 64.2,
- "denoiseSeconds": 0.8,
- "totalSeconds": 65.8,
+ "bakeSeconds": 80.7,
+ "denoiseSeconds": 2.5,
+ "totalSeconds": 85.7,
  "targetTriangles": 5154,
- "occluderTriangles": 14488
+ "occluderTriangles": 14882
 }
