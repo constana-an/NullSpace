@@ -187,6 +187,10 @@ namespace NullSpace.Puzzles
         void CompleteChapter()
         {
             GameProgress.Current.MarkChapterCompleted(m_Chapter.Id);
+            // Continue moves on to the next published chapter (2026-11-18): after 06 the main menu offers chapter 2,
+            // not the finished finale.
+            ChapterInfo next = Chapters.NextChapter(m_Chapter);
+            if (next != null && next.Levels.Count > 0) GameProgress.Current.MarkReached(next.Levels[0]);
             Debug.Log($"{PlaytestLog.Prefix} chapter_complete level={level.LevelId} chapter={m_Chapter.Id} " +
                       $"time={s_ChapterSeconds:F2} levels={m_Chapter.Levels.Count}");
         }

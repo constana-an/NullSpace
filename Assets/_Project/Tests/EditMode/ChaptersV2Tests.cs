@@ -518,7 +518,8 @@ namespace NullSpace.Tests.EditMode
                     Assert.IsFalse(flow.WingSelectPoint);
                     completing.Invoke(flow, new object[] { PuzzleState.Completing });
                     Assert.AreEqual(i < 2, flow.Advancing);
-                    Assert.AreEqual(next ?? "f3", p.CurrentLevel);
+                    // At the last finale the chapter completes and Continue moves on to ch2's first level (2026-11-18).
+                    Assert.AreEqual(next ?? "next", p.CurrentLevel);
                     Assert.AreEqual(i == 2, p.IsChapterCompleted("ch1"));
                     Assert.AreEqual(i == 2, p.IsLevelUnlocked("next"));
                     if (i < 2)

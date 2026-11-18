@@ -212,7 +212,7 @@ namespace NullSpace.Puzzles
                         }
                         Debug.Log($"[Autoplay]    ok: wing select -> {level}");
                     }
-                    else LevelFlow.LoadLevel(level, fadeIn: false);
+                    else if (ActiveScene != level) LevelFlow.LoadLevel(level, fadeIn: false);
                 }
 
                 yield return UntilRealtime(() => ActiveScene == level && FindAnyObjectByType<PuzzleDirector>() != null, LoadTimeout);
@@ -256,8 +256,41 @@ namespace NullSpace.Puzzles
                 var ending = FindAnyObjectByType<EndingDirector>();
                 if (ending != null && ending.IsActive)
                 {
-                    // S10B: the ending (06) returns to the main menu by itself instead of a completion screen.
                     m_EndingSeen = true;
+                    // The title offers the next chapter (2026-11-18): when the plan goes on with it, take that button
+                    // (the level flow loads it, the loop below finds it loaded); otherwise choose the main menu.
+                    string nextPlanned = i + 1 < m_Plan.Count ? m_Plan[i + 1] : null;
+                    if (ending.OffersNextChapter)
+                    {
+                        yield return UntilRealtime(() => ending == null || ending.AcceptsChoice, 20f);
+                        if (ending == null || !ending.AcceptsChoice)
+                        {
+                            Fail($"{level}: the ending title never offered its choice");
+                            yield break;
+                        }
+                        var endingView = FindAnyObjectByType<EndingView>();
+                        yield return UntilRealtime(() => endingView == null || endingView.ChoiceVisible, 3f);
+                        if (endingView != null && !endingView.ChoiceVisible)
+                        {
+                            Fail($"{level}: the ending title shows no \"continue to chapter\" button");
+                            yield break;
+                        }
+                        Debug.Log($"[Autoplay]    ok: ending offers \"{endingView?.NextChapterButtonText}\"");
+                        if (nextPlanned == ending.NextChapter.Levels[0])
+                        {
+                            string target = nextPlanned;
+                            ending.ChooseNextChapter();
+                            yield return UntilRealtime(() => ActiveScene == target, LoadTimeout);
+                            if (ActiveScene != target)
+                            {
+                                Fail($"{level}: \"continue to chapter\" did not load {target} (active scene {ActiveScene})");
+                                yield break;
+                            }
+                            Debug.Log($"[Autoplay]    ok: ending -> {target}");
+                            continue;
+                        }
+                        ending.ChooseMainMenu();
+                    }
                     yield return UntilRealtime(() => ActiveScene == LevelSequence.MainMenuScene
                                                      && FindAnyObjectByType<MainMenuView>() != null, LoadTimeout);
                     if (ActiveScene != LevelSequence.MainMenuScene)

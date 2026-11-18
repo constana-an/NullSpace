@@ -269,15 +269,20 @@ namespace NullSpace.Tests.PlayMode
                 Assert.AreEqual("NULL SPACE", view.TitleText);
                 Assert.AreEqual(ending.StatsText, view.StatsText);
                 Assert.IsFalse(Menu.CompleteScreenVisible, "ending replaces the completion screen");
-                yield return WaitUntil(() =>
-                {
-                    longestUpdate = Mathf.Max(longestUpdate, Time.deltaTime);
-                    return ending.State == EndingState.Done;
-                }, EndingDirector.TitleSeconds + 2f);
+                // Chapter 2 is published: the title offers it and waits for the choice (no time-out to the menu).
+                ChapterInfo next = Chapters.NextChapter(chapter);
+                Assert.IsNotNull(next);
+                Assert.IsTrue(ending.OffersNextChapter);
+                yield return WaitUntil(() => view.ChoiceVisible, 2f);
+                Assert.IsTrue(view.ChoiceVisible, "continue-to-chapter button shown on the title");
+                Assert.AreEqual(UiText.Get("chapter.continueNext", Chapters.NumberOf(next)), view.NextChapterButtonText);
+                yield return WaitSeconds(EndingDirector.TitleSeconds + 0.5f);
+                Assert.AreEqual(EndingState.Title, ending.State, "the title waits for the player's choice");
+                Assert.AreEqual(0, finished);
+                ending.ChooseNextChapter();
+                yield return WaitUntil(() => ending.State == EndingState.Done, 1f);
                 Assert.AreEqual(EndingState.Done, ending.State);
-                scheduling = longestUpdate + 0.001f;
-                Assert.That(done - title, Is.InRange(EndingDirector.TitleSeconds - scheduling,
-                    EndingDirector.TitleSeconds + scheduling));
+                Assert.IsTrue(ending.ChoseNextChapter);
                 Assert.AreEqual(1, finished, "Finished fires once");
                 CollectionAssert.AreEqual(reduced
                     ? new[] { EndingState.Detaching, EndingState.Title, EndingState.Done }
@@ -294,8 +299,8 @@ namespace NullSpace.Tests.PlayMode
                         record.Key + " ending preserves actual wing completion");
                 foreach (string level in chapter.Levels)
                     Assert.IsTrue(GameProgress.Current.IsUnlocked(level), level);
-                // No automatic cross-chapter load: Continue stays on 06 until the player picks chapter 2.
-                Assert.AreEqual("Level_06_Outside", GameProgress.Current.CurrentLevel);
+                // Continue now points at chapter 2 (the main menu must not offer the finished 06).
+                Assert.AreEqual(next.Levels[0], GameProgress.Current.CurrentLevel);
                 Assert.AreEqual(1, Puzzle.CompletionCount);
             }
             finally
@@ -331,6 +336,8 @@ namespace NullSpace.Tests.PlayMode
                 Assert.AreEqual(EndingState.Title, Ending.State);
                 Assert.IsFalse(GameProgress.Current.IsChapterCompleted("ch1"), "wait for Finished, including title");
                 Assert.IsEmpty(chapterEvents);
+                yield return WaitUntil(() => Ending.AcceptsChoice, 3f);
+                Ending.ChooseMainMenu(); // the title waits for a choice while chapter 2 is published
                 yield return WaitUntil(() => ActiveScene == LevelSequence.MainMenuScene
                     && Object.FindAnyObjectByType<MainMenuView>() != null, 10f);
                 Assert.AreEqual(LevelSequence.MainMenuScene, ActiveScene);
@@ -340,6 +347,9 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch1"));
                 CollectionAssert.AreEqual(new[] { "ch1" }, GameProgress.Current.ChaptersCompleted);
                 Assert.IsFalse(GameProgress.Current.GameCompleted, "ch2 is published (2026-11-11); only ch1 is completed");
+                Assert.AreEqual(Chapters.NextChapter(Chapters.ById("ch1")).Levels[0], GameProgress.Current.CurrentLevel,
+                    "main menu Continue offers chapter 2");
+                Assert.IsTrue(Object.FindAnyObjectByType<MainMenuView>().ContinueAvailable);
                 Assert.AreEqual(1, chapterEvents.Count);
                 StringAssert.Contains("chapter=ch1", chapterEvents[0]);
                 StringAssert.Contains("time=", chapterEvents[0]);

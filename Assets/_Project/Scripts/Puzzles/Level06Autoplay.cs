@@ -177,17 +177,18 @@ namespace NullSpace.Puzzles
             if (!Check(m_Puzzle.IsEnding, $"ending goal reached (puzzle {m_Puzzle.State})")) yield break;
             if (!Check(m_Ending.IsActive && m_Motor.InStasis, "ending started, body in Stasis")) yield break;
 
-            Step("15. The ending runs to Done");
+            Step("15. The ending runs to Done (or to its next-chapter choice, which the session makes)");
             bool reduced = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
             float farthest = 0f;
             float end = Time.time + EndingDirector.DetachSeconds + EndingDirector.PullBackSeconds
                         + EndingDirector.TitleSeconds + 5f;
-            while (m_Ending.State != EndingState.Done && Time.time < end)
+            bool Settled() => m_Ending.State == EndingState.Done || (m_Ending.OffersNextChapter && m_Ending.AcceptsChoice);
+            while (!Settled() && Time.time < end)
             {
                 farthest = Mathf.Max(farthest, m_Ending.PullDistance);
                 yield return null;
             }
-            if (!Check(m_Ending.State == EndingState.Done, $"ending reached Done (state {m_Ending.State})")) yield break;
+            if (!Check(Settled(), $"ending reached Done or its choice (state {m_Ending.State})")) yield break;
             if (!Check(m_Ending.UsedReducedMotionPath == reduced, $"comfort path matches the setting (reduced = {reduced})")) yield break;
             if (!Check(Mathf.Approximately(m_Ending.Progress, 1f), "ending progress 1")) yield break;
             if (!Check(farthest > 0.95f * EndingDirector.PullBackDistance, $"camera pulled back {farthest:F0} m")) yield break;

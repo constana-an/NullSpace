@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.Puzzles;
 using UnityEngine;
@@ -31,8 +32,14 @@ namespace NullSpace.UI
         /// <summary>The fade drawn this frame (ending or exterior respawn), 0..1.</summary>
         public float FadeAlpha { get; private set; }
 
-        VisualElement m_Root, m_Layer, m_TitleBlock, m_Fade;
+        VisualElement m_Root, m_Layer, m_TitleBlock, m_Fade, m_Buttons;
         Label m_Title, m_Stats, m_Keys;
+        Button m_NextChapter, m_MainMenu;
+        bool m_ButtonsShown;
+
+        /// <summary>The "continue to chapter N" / "main menu" row is on screen (title of an ending with a next chapter).</summary>
+        public bool ChoiceVisible => m_ButtonsShown;
+        public string NextChapterButtonText => m_NextChapter != null ? m_NextChapter.text : "";
         readonly List<ExteriorBounds> m_Bounds = new List<ExteriorBounds>();
         bool m_HudHidden;
 
@@ -58,7 +65,9 @@ namespace NullSpace.UI
             m_Stats = container.Q<Label>("ending-stats");
             m_Keys = container.Q<Label>("ending-keys");
             if (m_Title != null) m_Title.text = UiText.Get("ending.title");
+            BuildButtons();
             m_HudHidden = false;
+            m_ButtonsShown = false;
             UiText.LanguageChanged += OnLanguageChanged;
         }
 
@@ -69,8 +78,61 @@ namespace NullSpace.UI
             m_Layer = null;
         }
 
+        /// <summary>
+        /// "CONTINUE TO CHAPTER N" (primary, focused) and "MAIN MENU" under the stats; hidden until the title of an
+        /// ending that has a next chapter (<see cref="EndingDirector.OffersNextChapter"/>).
+        /// </summary>
+        void BuildButtons()
+        {
+            if (m_TitleBlock == null) return;
+            m_Buttons = new VisualElement { name = "ending-buttons" };
+            m_Buttons.AddToClassList("ending-buttons");
+            m_Buttons.style.flexDirection = FlexDirection.Row;
+            m_Buttons.style.justifyContent = Justify.Center;
+            m_Buttons.style.marginTop = 18;
+            m_Buttons.style.display = DisplayStyle.None;
+            m_NextChapter = MakeButton("ending-next-chapter", () => ending?.ChooseNextChapter());
+            m_NextChapter.AddToClassList("ending-button--primary");
+            m_MainMenu = MakeButton("ending-main-menu", () => ending?.ChooseMainMenu());
+            m_Buttons.Add(m_NextChapter);
+            m_Buttons.Add(m_MainMenu);
+            m_TitleBlock.Add(m_Buttons);
+        }
+
+        static Button MakeButton(string name, System.Action action)
+        {
+            var button = new Button(action) { name = name };
+            button.AddToClassList("ending-button");
+            button.style.minWidth = 260;
+            button.style.marginLeft = button.style.marginRight = 8;
+            UiSounds.Attach(button);
+            return button;
+        }
+
+        void ShowButtons()
+        {
+            m_ButtonsShown = true;
+            RenderButtonText();
+            m_Buttons.style.display = DisplayStyle.Flex;
+            m_TitleBlock.pickingMode = PickingMode.Position;
+            m_Layer.pickingMode = PickingMode.Position;
+            // The ending kept the mouse captured; the choice needs a pointer.
+            UnityEngine.Cursor.lockState = CursorLockMode.None;
+            UnityEngine.Cursor.visible = true;
+            m_NextChapter.Focus();
+        }
+
+        void RenderButtonText()
+        {
+            if (m_NextChapter == null || ending == null) return;
+            if (ending.NextChapter != null)
+                m_NextChapter.text = UiText.Get("chapter.continueNext", Chapters.NumberOf(ending.NextChapter));
+            m_MainMenu.text = UiText.Get("pause.mainMenu");
+        }
+
         void OnLanguageChanged()
         {
+            RenderButtonText();
             if (m_Title != null) m_Title.text = UiText.Get("ending.title");
             RenderTitleLines();
         }
@@ -133,6 +195,8 @@ namespace NullSpace.UI
             m_TitleBlock?.EnableInClassList(TitleVisibleClass, TitleVisible);
             if (layout == null && m_TitleBlock != null) m_TitleBlock.style.opacity = TitleVisible ? 1f : 0f;
             if (TitleVisible) RenderTitleLines();
+            if (TitleVisible && ending.State == EndingState.Title && ending.OffersNextChapter && !m_ButtonsShown && m_Buttons != null)
+                ShowButtons();
         }
 
         /// <summary>Stats and the confirm key hint, re-rendered on <see cref="UiText.LanguageChanged"/> too.</summary>
@@ -140,7 +204,8 @@ namespace NullSpace.UI
         {
             if (ending == null) return;
             if (m_Stats != null) m_Stats.text = ending.StatsText;
-            if (m_Keys != null)
+            if (m_Keys != null && ending.OffersNextChapter) m_Keys.text = ""; // the buttons say it
+            else if (m_Keys != null)
             {
                 string key = ending.ContinueKeyLabel;
                 m_Keys.text = string.IsNullOrEmpty(key) ? "" : UiText.Get("ending.keys", key);

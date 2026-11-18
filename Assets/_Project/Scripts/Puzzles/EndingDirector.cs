@@ -93,6 +93,19 @@ namespace NullSpace.Puzzles
         public string StatsText => UiText.Get("complete.stats", (int)(CompletionSeconds / 60f),
             (int)(CompletionSeconds % 60f), Rotations, Connects);
 
+        /// <summary>
+        /// The next published chapter after this level's chapter (chapter 2 after 06), or null. When there is one the
+        /// title offers "continue to chapter N" and "main menu" and waits for the choice (no time-out): a new player
+        /// must not read the title as the end of the whole game (2026-11-18). Without one, the title times out to the
+        /// main menu as before.
+        /// </summary>
+        public ChapterInfo NextChapter { get; private set; }
+        public bool OffersNextChapter => NextChapter != null && NextChapter.Levels.Count > 0;
+        /// <summary>The choice made on the title: the next chapter's first level, or the main menu.</summary>
+        public bool ChoseNextChapter { get; private set; }
+        /// <summary>The title accepts a choice (Title, after <see cref="TitleConfirmDelay"/>).</summary>
+        public bool AcceptsChoice => State == EndingState.Title && StateSeconds >= TitleConfirmDelay;
+
         public event Action<EndingState> StateChanged;
         /// <summary>Raised once on entering <see cref="EndingState.Done"/> (before the main menu loads).</summary>
         public event Action Finished;
@@ -160,6 +173,9 @@ namespace NullSpace.Puzzles
             camera.farClipPlane = Mathf.Max(camera.farClipPlane, MinFarClip);
 
             UsedReducedMotionPath = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
+            LevelInfo info = LevelInfo.Find();
+            NextChapter = info != null && info.InSequence ? Chapters.NextChapter(Chapters.Of(info.LevelId)) : null;
+            ChoseNextChapter = false;
             StartWind();
             m_Input = player.GetComponent<PlayerInputController>();
             Debug.Log($"[EndingDirector] Begin reducedMotion={UsedReducedMotionPath} up={PullDirection} " +
@@ -168,10 +184,31 @@ namespace NullSpace.Puzzles
             return true;
         }
 
-        /// <summary>Title: skip to the main menu (Confirm / Jump / Interact; ignored for the first second).</summary>
+        /// <summary>
+        /// Title: Confirm / Jump / Interact (ignored for the first second). With a next chapter it means "continue to
+        /// chapter N" (the primary choice); without one it skips to the main menu.
+        /// </summary>
         public void Confirm()
         {
-            if (State == EndingState.Title && StateSeconds >= TitleConfirmDelay) m_Confirmed = true;
+            if (!AcceptsChoice) return;
+            if (OffersNextChapter) ChoseNextChapter = true;
+            m_Confirmed = true;
+        }
+
+        /// <summary>Title button: the next chapter's first level (after the exit fade).</summary>
+        public void ChooseNextChapter()
+        {
+            if (!AcceptsChoice || !OffersNextChapter) return;
+            ChoseNextChapter = true;
+            m_Confirmed = true;
+        }
+
+        /// <summary>Title button: the main menu.</summary>
+        public void ChooseMainMenu()
+        {
+            if (!AcceptsChoice) return;
+            ChoseNextChapter = false;
+            m_Confirmed = true;
         }
 
         void Update()
@@ -206,14 +243,15 @@ namespace NullSpace.Puzzles
                 case EndingState.Title:
                     if (UsedReducedMotionPath) FadeAlpha = 1f - Mathf.Clamp01(StateSeconds / ReducedFadeSeconds);
                     PollConfirm();
-                    if (m_Confirmed || StateSeconds >= TitleSeconds) EnterDone();
+                    if (m_Confirmed || (!OffersNextChapter && StateSeconds >= TitleSeconds)) EnterDone();
                     break;
                 case EndingState.Done:
                     FadeAlpha = Mathf.Max(FadeAlpha, Mathf.Clamp01(StateSeconds / ExitFadeSeconds));
                     if (StateSeconds >= ExitFadeSeconds && !m_MenuRequested && loadMainMenuWhenDone)
                     {
                         m_MenuRequested = true;
-                        LevelFlow.LoadMainMenu();
+                        if (ChoseNextChapter && OffersNextChapter) LevelFlow.LoadLevel(NextChapter.Levels[0], fadeIn: true);
+                        else LevelFlow.LoadMainMenu();
                     }
                     break;
             }
@@ -333,7 +371,8 @@ namespace NullSpace.Puzzles
 
         void EnterDone()
         {
-            Debug.Log($"[EndingDirector] Done ({(m_Confirmed ? "confirmed" : "timed out")}) -> main menu");
+            string target = ChoseNextChapter && OffersNextChapter ? NextChapter.Levels[0] : "main menu";
+            Debug.Log($"[EndingDirector] Done ({(m_Confirmed ? "confirmed" : "timed out")}) -> {target}");
             SetState(EndingState.Done);
             Finished?.Invoke();
         }

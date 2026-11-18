@@ -61,3 +61,28 @@
     background-color: rgb(12, 13, 22);
     opacity: 0;
 }
+
+/* 2026-11-18: the choice under the title when another chapter follows (EndingView.BuildButtons). */
+.ending-button {
+    height: 40px;
+    padding: 0 22px;
+    background-color: rgba(32, 36, 58, 0.85);
+    border-width: 1px;
+    border-color: rgba(245, 240, 231, 0.45);
+    border-radius: 2px;
+    color: rgb(245, 240, 231);
+    font-size: 15px;
+    letter-spacing: 2px;
+    -unity-font-style: bold;
+}
+
+.ending-button:hover,
+.ending-button:focus {
+    border-color: rgb(233, 160, 142);
+    background-color: rgba(48, 54, 84, 0.95);
+}
+
+.ending-button--primary {
+    border-color: rgb(233, 160, 142);
+    color: rgb(233, 160, 142);
+}
