@@ -1,0 +1,20 @@
+{
+ "level": "Level_C2_F2_SortingOffice",
+ "room": "Room_X",
+ "hash": "244b447f22799045c458ab008c08170c",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 15.68,
+ "mean": [
+  0.09184946864843369,
+  0.033122096210718155,
+  0.024664752185344696
+ ],
+ "coverage": 0.8339729309082031,
+ "bakeSeconds": 26.1,
+ "denoiseSeconds": 1.1,
+ "totalSeconds": 27.7,
+ "targetTriangles": 2637,
+ "occluderTriangles": 29928
+}

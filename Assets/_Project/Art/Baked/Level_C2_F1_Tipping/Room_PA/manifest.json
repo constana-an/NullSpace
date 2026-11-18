@@ -1,0 +1,20 @@
+{
+ "level": "Level_C2_F1_Tipping",
+ "room": "Room_PA",
+ "hash": "fc17bf30d8d4efe7d279f63071abf3a7",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 15.68,
+ "mean": [
+  0.04975438490509987,
+  0.018002230674028397,
+  0.014022554270923138
+ ],
+ "coverage": 0.801025390625,
+ "bakeSeconds": 23.1,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 24.4,
+ "targetTriangles": 2914,
+ "occluderTriangles": 25620
+}

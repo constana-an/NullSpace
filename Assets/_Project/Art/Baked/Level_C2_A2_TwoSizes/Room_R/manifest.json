@@ -1,0 +1,20 @@
+{
+ "level": "Level_C2_A2_TwoSizes",
+ "room": "Room_R",
+ "hash": "f0d2d8ec1798b61edf9eef92e18fe62e",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 16.12,
+ "mean": [
+  0.0505061037838459,
+  0.017379403114318848,
+  0.013847971335053444
+ ],
+ "coverage": 0.8261299133300781,
+ "bakeSeconds": 28.6,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 29.9,
+ "targetTriangles": 3037,
+ "occluderTriangles": 25436
+}

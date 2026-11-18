@@ -1,0 +1,20 @@
+{
+ "level": "Level_C2_C2_DoubleBack",
+ "room": "Room_D",
+ "hash": "2390ad3c07cc7b5776e01036b5c98c27",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 19.9,
+ "mean": [
+  0.05378290265798569,
+  0.018090521916747093,
+  0.014308474957942963
+ ],
+ "coverage": 0.8073921203613281,
+ "bakeSeconds": 25.1,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 26.2,
+ "targetTriangles": 2208,
+ "occluderTriangles": 14488
+}

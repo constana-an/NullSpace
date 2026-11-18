@@ -1,0 +1,20 @@
+{
+ "level": "Level_C2_T2_Chute",
+ "room": "Room_P",
+ "hash": "7124c4a4cba006468c7c39e91eaafde3",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 15.94,
+ "mean": [
+  0.03087693266570568,
+  0.010262304916977882,
+  0.008603863418102264
+ ],
+ "coverage": 0.7963829040527344,
+ "bakeSeconds": 28.3,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 29.6,
+ "targetTriangles": 3113,
+ "occluderTriangles": 20954
+}

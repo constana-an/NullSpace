@@ -1,0 +1,20 @@
+{
+ "level": "Level_C2_T1_Parcel",
+ "room": "Room_X",
+ "hash": "45e51bba8f2f0af06205d435c567a8c8",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 15.59,
+ "mean": [
+  0.08888352662324905,
+  0.031881216913461685,
+  0.02376546710729599
+ ],
+ "coverage": 0.8096427917480469,
+ "bakeSeconds": 18.9,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 20.2,
+ "targetTriangles": 2775,
+ "occluderTriangles": 12830
+}

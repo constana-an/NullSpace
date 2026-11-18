@@ -1,0 +1,20 @@
+{
+ "level": "Level_C2_T3_Handoff",
+ "room": "Room_X",
+ "hash": "84175eb12b54cee8acc3b9f471737399",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 15.68,
+ "mean": [
+  0.0895632952451706,
+  0.03183639049530029,
+  0.024075908586382866
+ ],
+ "coverage": 0.8461494445800781,
+ "bakeSeconds": 25.0,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 26.2,
+ "targetTriangles": 2943,
+ "occluderTriangles": 13326
+}

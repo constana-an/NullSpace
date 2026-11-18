@@ -1,0 +1,20 @@
+{
+ "level": "Level_C2_B2_TwoTurns",
+ "room": "Room_D",
+ "hash": "816edf3a0193000d480df242631d3b06",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 15.44,
+ "mean": [
+  0.035859350115060806,
+  0.012537979520857334,
+  0.009745266288518906
+ ],
+ "coverage": 0.8212623596191406,
+ "bakeSeconds": 18.7,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 19.9,
+ "targetTriangles": 3051,
+ "occluderTriangles": 21070
+}
