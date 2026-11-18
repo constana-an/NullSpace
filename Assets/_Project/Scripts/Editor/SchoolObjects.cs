@@ -465,7 +465,10 @@ namespace NullSpace.EditorTools
                     ? $"{pair.Key.parent.name}/{pair.Key.name}" : pair.Key.name;
                 rows.Add((room ?? "", name, pair.Value));
             }
-            rows = rows.OrderBy(x => x.room, StringComparer.Ordinal).ThenBy(x => x.name, StringComparer.Ordinal).ToList();
+            // Position breaks ties between same-named labels (three "安全出口" signs in G1), so a regenerate does not
+            // reorder them and leave a noise diff in the labels file.
+            rows = rows.OrderBy(x => x.room, StringComparer.Ordinal).ThenBy(x => x.name, StringComparer.Ordinal)
+                .ThenBy(x => x.b.min.x).ThenBy(x => x.b.min.y).ThenBy(x => x.b.min.z).ToList();
             var sb = new StringBuilder("{\"labels\": [\n");
             string F(float v) => v.ToString("F3", System.Globalization.CultureInfo.InvariantCulture);
             for (int i = 0; i < rows.Count; i++)
