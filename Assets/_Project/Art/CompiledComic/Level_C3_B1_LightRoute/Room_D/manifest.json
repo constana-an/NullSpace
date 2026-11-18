@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C3_B1_LightRoute",
  "roomId": "Room_D",
- "hash": "cf5b14f1eeb4e800883c2330c57b72950f88f426c12ccb5027ca20db296068c9",
+ "hash": "a052d61033eb0303140a7eacd596e10cd6cd2f04cdff8a9834ab1d5532a51b4d",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "9bcfeba7a5c6d45582207ba9a3f856c6252331b78f766ebabf31b91b6809e7b6",
+ "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
  "lightmap": 1024,
- "texelsPerMetre": 56.8,
- "triangles": 7318,
+ "texelsPerMetre": 56.1,
+ "triangles": 7344,
  "rotatable": false,
  "skylight": null,
  "lamp": [
@@ -14,6 +14,7 @@
   2.25
  ],
  "props": [
+  "numeral",
   "lamp",
   "poster",
   "clock"
@@ -33,6 +34,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 13.5,
- "totalSeconds": 15.0
+ "bakeSeconds": 7.9,
+ "totalSeconds": 9.6
 }

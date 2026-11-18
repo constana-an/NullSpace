@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C3_F2_LightCut",
  "roomId": "Room_X",
- "hash": "9eae9ef1dbb985ce4dfc09f8f9e021f75126eef2c079904737c4ab8bd0567f8b",
+ "hash": "f3f2df811ed814d82d0d1fa7342d8200a2ce31383d7e685548b521a6573bd542",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "9bcfeba7a5c6d45582207ba9a3f856c6252331b78f766ebabf31b91b6809e7b6",
+ "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
  "lightmap": 1024,
  "texelsPerMetre": 57.5,
  "triangles": 7236,
@@ -31,6 +31,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 7.5,
- "totalSeconds": 10.3
+ "bakeSeconds": 4.8,
+ "totalSeconds": 5.8
 }

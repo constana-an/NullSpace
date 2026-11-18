@@ -71,6 +71,14 @@ def place(ctx, bufs):
     H = ctx["height"]
 
     order = sorted(spaces, key=lambda k: -spaces[k].wall.length)
+    # 0. the level numeral (Data/Styles/LevelNumerals.json): drawn first, its wall span kept clear of other props
+    num = ctx.get("numeral")
+    if num and not ctx["rotatable"]:
+        sp = spaces[num["wall"]]
+        w = numeral_width(num["text"], num["height"])
+        numeral(props, sp, num["u"], num["centreY"], num["text"], num["height"])
+        sp.block(num["u"] - w / 2, num["u"] + w / 2, 0.0, H)
+        placed.append(("numeral", num["wall"]))
     if ctx["rotatable"]:
         # flat only: ONE poster (a landmark: which wall is which after a turn), a clock face painted flat on another
         posters = []
@@ -172,6 +180,46 @@ def clock(buf, sp, u, vc, depth=0.05):
         side = dvec.cross(n).normalized() * wd / 2
         p = c + n * (depth + 0.006)
         buf.poly([p - side, p + side, p + side + dvec * ln, p - side + dvec * ln], "ink", n)
+
+
+# Level numeral glyphs (= ArtLevelNumeral.Glyphs: stroke centre lines on a 4 x 6 grid, cap height 6).
+NUMERAL_GLYPHS = {
+    "0": [[(1, 0), (3, 0), (4, 1), (4, 5), (3, 6), (1, 6), (0, 5), (0, 1), (1, 0)]],
+    "1": [[(1, 5), (2, 6), (2, 0)], [(0.8, 0), (3.2, 0)]],
+    "2": [[(0, 5), (1, 6), (3, 6), (4, 5), (4, 4), (0, 0), (4, 0)]],
+    "3": [[(0, 5), (1, 6), (3, 6), (4, 5), (4, 4), (3, 3), (4, 2), (4, 1), (3, 0), (1, 0), (0, 1)], [(1.6, 3), (3, 3)]],
+    "A": [[(0, 0), (0, 4), (2, 6), (4, 4), (4, 0)], [(0, 2.5), (4, 2.5)]],
+    "B": [[(0, 0), (0, 6), (3, 6), (4, 5), (4, 4), (3, 3), (4, 2), (4, 1), (3, 0), (0, 0)], [(0, 3), (3, 3)]],
+    "C": [[(4, 5), (3, 6), (1, 6), (0, 5), (0, 1), (1, 0), (3, 0), (4, 1)]],
+    "F": [[(4, 6), (0, 6), (0, 0)], [(0, 3), (3, 3)]],
+    "T": [[(0, 6), (4, 6)], [(2, 6), (2, 0)]],
+}
+NUMERAL_STROKE, NUMERAL_ADVANCE, NUMERAL_BOX = 0.15, 0.86, 4.0 / 6.0
+
+
+def numeral_width(text, h):
+    return (len(text) * NUMERAL_ADVANCE - (NUMERAL_ADVANCE - NUMERAL_BOX)) * h
+
+
+def numeral(buf, sp, uc, vc, text, h, key="frame"):
+    """The level's number painted wall-size (2026-11-17: chapter 3 had none; chapters 1-2 have ArtLevelNumeral).
+    Flat strokes 6 mm proud, square caps (overlapping joints, one key), centred on (uc, vc), reading left to right."""
+    n = -sp.wall.OUT
+    hw = NUMERAL_STROKE * h / 2
+    x0 = uc - numeral_width(text, h) / 2
+    for i, ch in enumerate(text):
+        ox = x0 + i * NUMERAL_ADVANCE * h
+        for line in NUMERAL_GLYPHS[ch]:
+            pts = [(ox + gx / 6.0 * h, vc - h / 2 + gy / 6.0 * h) for (gx, gy) in line]
+            for (au, av), (bu, bv) in zip(pts, pts[1:]):
+                du, dv = bu - au, bv - av
+                ln = math.hypot(du, dv)
+                if ln < 1e-6:
+                    continue
+                tu, tv = du / ln * hw, dv / ln * hw          # half a stroke along the segment (square caps)
+                nu, nv = -tv, tu                              # half a stroke across it
+                q = [(au - tu + nu, av - tv + nv), (au - tu - nu, av - tv - nv), (bu + tu - nu, bv + tv - nv), (bu + tu + nu, bv + tv + nv)]
+                buf.poly([sp.P(u, v, 0.006) for (u, v) in q], key, n)
 
 
 def _wall_rot(sp):

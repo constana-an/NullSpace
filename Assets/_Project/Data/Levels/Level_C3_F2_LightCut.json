@@ -39,6 +39,7 @@
     "cut": true
   },
   "hints": [
+    { "on": "LevelStart", "show": "Scan" },
     {
       "on": "CutLineSpotted",
       "show": "Cut"

@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C3_A1_Crosswise",
  "roomId": "Room_E",
- "hash": "32ab1a6f3e344f2196b229398e347b20943da6fadef25e30a8eb99daf367d6db",
+ "hash": "563a3c71d512ecc6823ce3466bc6c76f2dbf873f2e6b2ec97fe7cfe03990ecb6",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "9bcfeba7a5c6d45582207ba9a3f856c6252331b78f766ebabf31b91b6809e7b6",
+ "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
  "lightmap": 1024,
- "texelsPerMetre": 57.2,
- "triangles": 7312,
+ "texelsPerMetre": 56.7,
+ "triangles": 7328,
  "rotatable": false,
  "skylight": [
   1.7200000148718162,
@@ -17,6 +17,7 @@
   2.25
  ],
  "props": [
+  "numeral",
   "lamp",
   "poster",
   "clock"
@@ -34,6 +35,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 7.9,
- "totalSeconds": 9.2
+ "bakeSeconds": 4.6,
+ "totalSeconds": 6.1
 }

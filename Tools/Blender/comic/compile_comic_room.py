@@ -46,7 +46,8 @@ V = Vector
 STYLE_VERSION = "comic-compiled-1"     # = ComicCompiledStyle.StyleVersion
 # the scripts whose text goes into the room hash (= ComicCompiledStyle.RoomScripts)
 ROOM_SCRIPTS = ["comic/cgeom.py", "comic/compile_comic_room.py", "comic/cpalette.py", "comic/cprops.py",
-                "hero/common.py", "hero/layout.py"]
+                "hero/common.py", "hero/layout.py", "../../Assets/_Project/Data/Styles/LevelNumerals.json"]
+NUMERALS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "Assets/_Project/Data/Styles/LevelNumerals.json")
 
 DADO = 0.9                      # dado band height (concept 0.9 m)
 TILE = 4.0 / 3.0                # target floor tile (m); the count is rounded so tiles fit the floor exactly
@@ -392,6 +393,12 @@ def prop_context(R):
         spaces[key] = sp
     raised = [k for k in L.ORDER if any(v0 > 0.5 for (_, _, v0, _, kind) in R.wall_holes[k] if kind == "door")]
     ctx = dict(spaces=spaces, height=H, rotatable=R.rot, seed=sum(ord(c) for c in R.id + R.level["levelId"]))
+    with open(NUMERALS, encoding="utf-8") as f:
+        for e in json.load(f)["numerals"]:
+            if e["levelId"] == R.level["levelId"] and e["roomId"] == R.id:
+                key = L.WALL_OF[e["wall"]]
+                ctx["numeral"] = dict(wall=key, u=L.wall_u(key, float(e.get("offset", 0.0))), text=e["text"],
+                                      height=float(e.get("height", 1.7)), centreY=float(e.get("centreY", 2.35)))
     if R.rot:
         return ctx
     # ceiling spots: away from the skylight, holes, raised-door walls, ledges

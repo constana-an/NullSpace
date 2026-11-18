@@ -18,6 +18,18 @@
     { "levelId": "Level_C2_C1_Conveyor", "roomId": "Room_L", "wall": "East", "offset": -2.9, "text": "C1", "height": 1.7 },
     { "levelId": "Level_C2_C2_DoubleBack", "roomId": "Room_H", "wall": "East", "offset": 2.9, "text": "C2", "height": 1.7 },
     { "levelId": "Level_C2_F1_Tipping", "roomId": "Room_A", "wall": "West", "offset": 0.0, "text": "F1", "height": 1.7 },
-    { "levelId": "Level_C2_F2_SortingOffice", "roomId": "Room_I", "wall": "North", "offset": -0.9, "text": "F2", "height": 1.7 }
+    { "levelId": "Level_C2_F2_SortingOffice", "roomId": "Room_I", "wall": "North", "offset": -0.9, "text": "F2", "height": 1.7 },
+    { "levelId": "Level_C3_T1_FirstCrease", "roomId": "Room_H", "wall": "North", "offset": 0.0, "text": "T1", "height": 1.7 },
+    { "levelId": "Level_C3_T2_SelfFold", "roomId": "Room_L", "wall": "North", "offset": -2.2, "text": "T2", "height": 1.7 },
+    { "levelId": "Level_C3_T3_TwoTickets", "roomId": "Room_H", "wall": "North", "offset": 0.0, "text": "T3", "height": 1.7 },
+    { "levelId": "Level_C3_A1_Crosswise", "roomId": "Room_E", "wall": "East", "offset": 0.0, "text": "A1", "height": 1.7 },
+    { "levelId": "Level_C3_A2_Gimbal", "roomId": "Room_E", "wall": "North", "offset": 0.0, "text": "A2", "height": 1.7 },
+    { "levelId": "Level_C3_B1_LightRoute", "roomId": "Room_D", "wall": "North", "offset": 0.0, "text": "B1", "height": 1.7 },
+    { "levelId": "Level_C3_B2_ShadowPlay", "roomId": "Room_H", "wall": "East", "offset": 2.6, "text": "B2", "height": 0.8 },
+    { "levelId": "Level_C3_C1_MeasureTwice", "roomId": "Room_H", "wall": "South", "offset": 0.0, "text": "C1", "height": 1.7 },
+    { "levelId": "Level_C3_C2_PaperWeight", "roomId": "Room_A", "wall": "South", "offset": 0.0, "text": "C2", "height": 1.7 },
+    { "levelId": "Level_C3_F1_SunTumbler", "roomId": "Room_H", "wall": "East", "offset": 0.0, "text": "F1", "height": 1.7 },
+    { "levelId": "Level_C3_F2_LightCut", "roomId": "Room_H", "wall": "North", "offset": 0.0, "text": "F2", "height": 1.7 },
+    { "levelId": "Level_C3_F3_Origami", "roomId": "Room_E", "wall": "North", "offset": 0.0, "text": "F3", "height": 1.7 }
   ]
 }

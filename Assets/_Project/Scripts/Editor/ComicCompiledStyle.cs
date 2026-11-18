@@ -35,6 +35,7 @@ namespace NullSpace.EditorTools
         public static readonly string[] RoomScripts =
         {
             "comic/cgeom.py", "comic/compile_comic_room.py", "comic/cpalette.py", "comic/cprops.py", "hero/common.py", "hero/layout.py",
+            "../../Assets/_Project/Data/Styles/LevelNumerals.json",   // the painted level numeral (2026-11-17)
         };
         /// <summary>= compile_comic_exterior.py EXTERIOR_SCRIPTS.</summary>
         public static readonly string[] ExteriorScripts = { "comic/cgeom.py", "comic/compile_comic_exterior.py", "comic/cpalette.py" };

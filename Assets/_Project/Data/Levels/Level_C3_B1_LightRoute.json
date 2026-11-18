@@ -25,6 +25,7 @@
     "cut": false
   },
   "hints": [
+    { "on": "LevelStart", "show": "Scan" },
     {
       "on": "EnterRotatableRoom",
       "show": "Rotate"

@@ -26,6 +26,7 @@
     "cut": false
   },
   "hints": [
+    { "on": "LevelStart", "show": "Scan" },
     {
       "on": "RedDoorSpotted",
       "show": "Connect"
