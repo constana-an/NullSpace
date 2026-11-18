@@ -381,9 +381,37 @@ namespace NullSpace.UI
             if (m_ChapterContinue != null)
             {
                 m_ChapterContinue.visible = next != null;
+                m_ChapterContinue.style.display = next != null ? DisplayStyle.Flex : DisplayStyle.None; // no gap in the row
                 if (next != null) m_ChapterContinue.text = UiText.Get("chapter.continueNext", Chapters.NumberOf(next));
             }
+            AnimateChapterComplete(chapter);
         }
+
+        /// <summary>Global front: the band closes the chapter the way its card opened it: the chapter's accent, the mark
+        /// drawing on and the rule growing (unscaled time; the completion screen may pause the game).</summary>
+        void AnimateChapterComplete(ChapterInfo chapter)
+        {
+            VisualElement root = GetComponent<UIDocument>().rootVisualElement;
+            Color accent = ChapterView.Accent(Chapters.NumberOf(chapter));
+            m_ChapterCompleteShown += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(m_ChapterCompleteShown / 1.1f);
+            float ease = 1f - (1f - t) * (1f - t) * (1f - t);
+            if (m_ChapterTitle != null) m_ChapterTitle.style.color = accent;
+            var mark = root.Q<LogoMark>("chapter-complete-mark");
+            if (mark != null)
+            {
+                mark.Accent = accent;
+                mark.Reveal = t;
+            }
+            var rule = root.Q("chapter-complete-rule");
+            if (rule != null)
+            {
+                rule.style.backgroundColor = accent;
+                rule.style.width = 260f * ease;
+            }
+        }
+
+        float m_ChapterCompleteShown;
 
         string Key(string action) => input != null ? input.BindingLabel(action) : "?";
     }

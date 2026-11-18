@@ -309,7 +309,30 @@
     margin-top: 2px;
 }
 
-/* ---- chapter-complete screen (HUD.uxml chapter-complete-layer) ---- */
+/* ---- chapter-complete screen (HUD.uxml chapter-complete-layer): the chapter card's band, closing the chapter ---- */
+.chapter-complete-layer {
+    align-items: stretch;
+}
+
+.chapter-complete-band {
+    padding-bottom: 34px;
+}
+
+.chapter-complete-stats {
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+}
+
+.chapter-complete-buttons {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.chapter-complete-buttons .menu-button {
+    min-width: 260px;
+    margin: 0 8px;
+}
+
 .menu-subtitle {
     color: rgb(233, 160, 142);
     font-size: 18px;

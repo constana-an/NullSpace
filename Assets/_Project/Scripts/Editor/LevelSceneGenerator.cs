@@ -78,6 +78,7 @@ namespace NullSpace.EditorTools
                 if (!generated.Contains($"{ScenesFolder}/{levelId}.unity"))
                     throw new FileNotFoundException($"LevelSequence lists '{levelId}' but there is no {LevelsFolder}/{levelId}.json.");
             generated.Insert(0, GenerateMainMenu(shared.HudPanelSettings));
+            generated.AddRange(MenuBackdropScenes.GenerateAll(shared, styleFor)); // per-chapter menu backdrops
 
             EditorBuildSettings.scenes = BuildOrder(generated).Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
             AssetDatabase.SaveAssets();
@@ -116,7 +117,9 @@ namespace NullSpace.EditorTools
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = NullSpacePalette.Navy;
                 cameraGo.AddComponent<AudioListener>();
-                ArtMenuBackdrop.Build(camera); // step 1: live Art_v2 backdrop + camera drift (art-owned)
+                GameObject hall = ArtMenuBackdrop.Build(camera); // step 1: live Art_v2 backdrop + camera drift (art-owned)
+                // global front: chapters with their own look swap the hall for their MenuBackdrop_ch<n> scene
+                cameraGo.AddComponent<NullSpace.Rendering.MenuBackdropSelector>().hall = hall;
 
                 var menu = new GameObject("MainMenu");
                 var document = menu.AddComponent<UIDocument>();
@@ -143,7 +146,8 @@ namespace NullSpace.EditorTools
         /// <summary>Scene paths <see cref="GenerateAll"/> would write, one per level JSON.</summary>
         public static IEnumerable<string> ExpectedScenePaths() =>
             new[] { MainMenuScenePath }.Concat(Directory.GetFiles(LevelsFolder, "*.json").OrderBy(p => p)
-                .Select(p => $"{ScenesFolder}/{LevelLayout.FromJson(File.ReadAllText(p)).levelId}.unity"));
+                .Select(p => $"{ScenesFolder}/{LevelLayout.FromJson(File.ReadAllText(p)).levelId}.unity"))
+                .Concat(MenuBackdropScenes.ScenePaths());
 
         static string GenerateScene(string jsonPath, LevelGameplayBuilder.SharedAssets shared, Func<string, ILevelStyle> styleFor)
         {

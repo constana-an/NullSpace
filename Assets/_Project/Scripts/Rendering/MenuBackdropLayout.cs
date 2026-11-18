@@ -24,8 +24,15 @@ namespace NullSpace.Rendering
         public Color veil = new Color(0.125f, 0.141f, 0.227f, 0.16f);
         [Tooltip("Left edge of the menu column, percent of the panel width.")]
         public float columnStart = 63f;
+        [Tooltip("Navy scrim behind the menu column, 0..1 (0 for the hall's dark feature wall; bright chapter backdrops set it).")]
+        [Range(0f, 1f)] public float scrim;
 
-        VisualElement m_Root, m_Title, m_Settings;
+        public const string ScrimName = "menu-scrim";
+        const int ScrimSteps = 32;
+        const float ScrimFeather = 14f;   // percent of the width the scrim fades in over, left of the column
+
+        VisualElement m_Root, m_Title, m_Settings, m_Scrim;
+        float m_AppliedScrim = -1f;
 
         void LateUpdate() => Apply();
 
@@ -44,6 +51,7 @@ namespace NullSpace.Rendering
                 ApplyLayout(m_Root);
             }
             if (m_Root.style.backgroundColor != veil) m_Root.style.backgroundColor = veil;
+            if (!Mathf.Approximately(m_AppliedScrim, scrim)) ApplyScrim();
             // The settings screen is a centred overlay; with the column off-centre the title would peek out beside it.
             if (m_Title != null)
             {
@@ -64,6 +72,42 @@ namespace NullSpace.Rendering
             VisualElement top = root;
             while (top.parent != null) top = top.parent;
             m_Settings = top.Q(className: SettingsLayerClass);
+            BuildScrim(root);
+        }
+
+        /// <summary>An absolute band from just left of the column to the right edge: <see cref="ScrimSteps"/> strips
+        /// ramping up over <see cref="ScrimFeather"/> percent, then solid (USS has no gradients).</summary>
+        void BuildScrim(VisualElement root)
+        {
+            root.Q(ScrimName)?.RemoveFromHierarchy();
+            m_Scrim = new VisualElement { name = ScrimName, pickingMode = PickingMode.Ignore };
+            m_Scrim.style.position = Position.Absolute;
+            m_Scrim.style.top = 0;
+            m_Scrim.style.bottom = 0;
+            m_Scrim.style.right = 0;
+            m_Scrim.style.left = Length.Percent(Mathf.Max(0f, columnStart - 4f - ScrimFeather));
+            m_Scrim.style.flexDirection = FlexDirection.Row;
+            for (int i = 0; i <= ScrimSteps; i++)
+            {
+                var strip = new VisualElement { pickingMode = PickingMode.Ignore };
+                if (i < ScrimSteps) strip.style.width = Length.Percent(ScrimFeather / ScrimSteps * 100f / (100f - Mathf.Max(0f, columnStart - 4f - ScrimFeather)));
+                else strip.style.flexGrow = 1f;
+                m_Scrim.Add(strip);
+            }
+            root.Insert(0, m_Scrim);
+            m_AppliedScrim = -1f;
+        }
+
+        void ApplyScrim()
+        {
+            m_AppliedScrim = scrim;
+            if (m_Scrim == null) return;
+            m_Scrim.style.display = scrim > 0f ? DisplayStyle.Flex : DisplayStyle.None;
+            for (int i = 0; i < m_Scrim.childCount; i++)
+            {
+                float a = scrim * Mathf.Min(1f, (i + 1f) / (ScrimSteps + 1f));
+                m_Scrim[i].style.backgroundColor = new Color(veil.r, veil.g, veil.b, a);
+            }
         }
     }
 }

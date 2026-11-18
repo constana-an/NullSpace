@@ -135,6 +135,53 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Menu_ShowsTheBackdropOfTheSavedChapter_StrippedOfGameplay()
+        {
+            // no save, and chapters 1–2 (Art_v2): the built-in hall
+            foreach (string level in new[] { null, "Level_C2_T1_Parcel" })
+            {
+                GameProgress.Current.Clear();
+                if (level != null) GameProgress.Current.MarkReached(level);
+                yield return LoadMenu();
+                var hallSelector = Object.FindAnyObjectByType<NullSpace.Rendering.MenuBackdropSelector>();
+                Assert.IsNotNull(hallSelector);
+                Assert.IsNull(hallSelector.ActiveBackdrop, level ?? "no save");
+                Assert.IsTrue(hallSelector.hall.activeSelf, level ?? "no save");
+            }
+            foreach ((string level, int chapter) in new[] { ("Level_C3_T1_FirstCrease", 3), ("Level_C4_School", 4) })
+            {
+                GameProgress.Current.Clear();
+                GameProgress.Current.MarkReached(level);
+                yield return LoadMenu();
+                yield return WaitSeconds(0.2f);
+                var selector = Object.FindAnyObjectByType<NullSpace.Rendering.MenuBackdropSelector>();
+                Assert.AreEqual(NullSpace.Rendering.MenuBackdropSelector.SceneName(chapter), selector.ActiveBackdrop, level);
+                Assert.IsFalse(selector.hall.activeSelf, "the hall makes way");
+                Scene scene = SceneManager.GetSceneByName(selector.ActiveBackdrop);
+                Assert.IsTrue(scene.isLoaded);
+                Assert.AreEqual(LevelSequence.MainMenuScene, SceneManager.GetActiveScene().name, "the menu stays the active scene");
+                GameObject[] roots = scene.GetRootGameObjects();
+                Assert.AreEqual(0, roots.SelectMany(r => r.GetComponentsInChildren<Collider>(true)).Count(), "no colliders");
+                Assert.AreEqual(0, roots.SelectMany(r => r.GetComponentsInChildren<Camera>(true)).Count(), "no level camera");
+                Assert.AreEqual(0, roots.SelectMany(r => r.GetComponentsInChildren<AudioSource>(true)).Count(), "no audio");
+                string[] gameplay = roots.SelectMany(r => r.GetComponentsInChildren<MonoBehaviour>(true))
+                    .Where(b => b != null && b.GetType().Namespace?.StartsWith("NullSpace") == true
+                                && !(b is NullSpace.Rendering.MenuBackdropAnchor) && !(b is NullSpace.Rendering.ComicGlyphText))
+                    .Select(b => b.GetType().Name).Distinct().ToArray();
+                CollectionAssert.IsEmpty(gameplay, "only presentation is left");
+                Assert.Greater(roots.SelectMany(r => r.GetComponentsInChildren<Renderer>(true)).Count(), 50, "the level's rooms render");
+                var anchor = roots.Select(r => r.GetComponent<NullSpace.Rendering.MenuBackdropAnchor>()).Single(a => a != null);
+                var drift = Object.FindAnyObjectByType<NullSpace.Rendering.MenuCameraDrift>();
+                Assert.AreEqual(anchor.eyePosition, drift.basePosition);
+                Assert.AreEqual(anchor.yaw, drift.baseYaw);
+                Assert.IsNull(drift.turning, "the hall's turning cube is not in this backdrop");
+                Assert.AreEqual(anchor.scrim, Object.FindAnyObjectByType<NullSpace.Rendering.MenuBackdropLayout>().scrim);
+                Assert.IsTrue(MainMenu.ContinueAvailable);
+            }
+            GameProgress.Current.Clear();
+        }
+
+        [UnityTest]
         public IEnumerator FirstLevel_ShowsChapterCard_LogsStart_AndSkipDismissesItBeforeHoldEnds()
         {
             yield return LoadMenu();

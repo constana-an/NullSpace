@@ -70,13 +70,17 @@
             <ui:Label name="complete-keys" class="menu-keys" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
-    <ui:VisualElement name="chapter-complete-layer" class="layer menu-layer" picking-mode="Ignore">
-        <ui:VisualElement class="menu menu--complete" picking-mode="Ignore">
-            <ui:Label name="chapter-complete-title" class="menu-title menu-title--complete" text="CHAPTER 1 COMPLETE" picking-mode="Ignore" />
-            <ui:Label name="chapter-complete-subtitle" class="menu-subtitle" picking-mode="Ignore" />
-            <ui:Label name="chapter-complete-stats" class="menu-stats" picking-mode="Ignore" />
-            <ui:Button name="chapter-continue" class="menu-button" text="CONTINUE TO CHAPTER 2" />
-            <ui:Button name="chapter-mainmenu" class="menu-button" text="MAIN MENU" />
+    <ui:VisualElement name="chapter-complete-layer" class="layer menu-layer chapter-complete-layer" picking-mode="Ignore">
+        <ui:VisualElement class="chapter-card-band chapter-complete-band" picking-mode="Ignore">
+            <NullSpace.UI.LogoMark name="chapter-complete-mark" class="chapter-card-mark" />
+            <ui:Label name="chapter-complete-title" class="chapter-card-kicker" text="CHAPTER 1 COMPLETE" picking-mode="Ignore" />
+            <ui:Label name="chapter-complete-subtitle" class="chapter-card-title" picking-mode="Ignore" />
+            <ui:VisualElement name="chapter-complete-rule" class="chapter-card-rule" picking-mode="Ignore" />
+            <ui:Label name="chapter-complete-stats" class="menu-stats chapter-complete-stats" picking-mode="Ignore" />
+            <ui:VisualElement class="chapter-complete-buttons" picking-mode="Ignore">
+                <ui:Button name="chapter-continue" class="menu-button" text="CONTINUE TO CHAPTER 2" />
+                <ui:Button name="chapter-mainmenu" class="menu-button" text="MAIN MENU" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="level-card" class="level-card" picking-mode="Ignore">

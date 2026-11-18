@@ -231,6 +231,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 
 - **序列** `Core/LevelSequence`：`Level_01_Entry` → … → `Level_06_Outside`（共 6 关；06 结尾由 `EndingDirector` 接管，回主菜单）。Build Settings 由生成器写成：`MainMenu`（生成物，无 JSON）→ 序列关卡 → 其余场景（Prototype_01、沙盒，只用于测试和 `-level`）。
 - **主菜单** `UI/MainMenuView` + `UI/MainMenu.uxml`：继续（存档里的关卡）/ 新游戏 / 选关（已到达或前一关已完成）/ 退出。样式在 `UI/LevelFlow.uss`（不改 HUD.uss / Theme）。
+- **全局门面（2026-11-18）**：标志 `UI/LogoMark`（Painter2D，两个错位方框）；主菜单开场动画（减少运动时跳过）；章节卡 / 章节通关画面是同一种横贯深蓝带，强调色按章（`ChapterView.Accent`）；`UI/LevelCardView` 每个章节关卡开场左下角显示“编号 | 关名 / 章”。**主菜单背景按存档所在章节**：第 1、2 章 = `ArtMenuBackdrop` 大厅；第 3、4 章 = 生成物 `Scenes/MenuBackdrop_ch<n>.unity`（`Editor/MenuBackdropScenes`：用该章一关照常生成再剥掉玩法，只留渲染 / 灯光 / 体积 / 光照设置 + `MenuBackdropAnchor` 机位），`Rendering/MenuBackdropSelector` 叠加加载并设为活动场景。改机位改 `MenuBackdropScenes.Variants`；新章节要背景就加一行。运行时才生成的视觉（光柱、门膜视图）不在背景里。
 - **关间流程** `Puzzles/LevelFlowDirector`（每个关卡场景都有）：序列关卡开始时存为"继续"关卡；完成（PuzzleDirector 已淡黑）→ 存档 → `LevelFlow.LoadLevel(next)`，下一关 `PuzzleDirector.FadeIn` 0.6 s。最后一关（06）通关后由 `EndingDirector` 接管（后拉 + 标题 → 主菜单）。暂停菜单和完成画面都有 MAIN MENU。不在序列里的关卡行为与以前完全相同。
 - **存档** `Core/GameProgress`：`persistentDataPath/progress.json`（Editor 用 `progress-editor.json`），原子写入；测试用 `GameProgress.FilePathOverride` 指到临时文件（`LevelRobotFixture` 已处理）。
 - **能力开关** 关卡 JSON `abilities: {scan, rotate, connect}`（缺省全开）→ 场景对象 `LevelInfo`。`PlayerInputController` 拦截关闭的动词，发 `VerbLocked` → HUD 锁形图标（无文字，`HUDController.LockIconVisible`）。
