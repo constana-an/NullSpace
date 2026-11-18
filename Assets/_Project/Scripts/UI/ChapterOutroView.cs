@@ -18,6 +18,7 @@ namespace NullSpace.UI
         const float OutSeconds = 0.5f;
 
         VisualElement m_Top, m_Bottom, m_Crosshair;
+        bool m_HidCrosshair;
         PuzzleDirector m_Puzzle;
         GameMenuView m_Menu;
         float m_Out;
@@ -76,10 +77,12 @@ namespace NullSpace.UI
                 bar.style.height = Length.Percent(BarFraction * 100f * amount);
             }
             bool playing = m_Puzzle != null && m_Puzzle.Outro != null && m_Puzzle.Outro.IsPlaying;
-            if (m_Crosshair != null)
+            // Only on a change: other views (the 06 ending's HideHud) also hide this layer, and a per-frame reset to
+            // the default made the crosshair reappear over the ending title.
+            if (m_Crosshair != null && playing != m_HidCrosshair)
             {
-                if (playing) m_Crosshair.style.visibility = Visibility.Hidden;
-                else m_Crosshair.style.visibility = StyleKeyword.Null;
+                m_HidCrosshair = playing;
+                m_Crosshair.style.visibility = playing ? Visibility.Hidden : StyleKeyword.Null;
             }
         }
     }

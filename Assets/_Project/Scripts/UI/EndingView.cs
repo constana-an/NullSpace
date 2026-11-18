@@ -213,12 +213,21 @@ namespace NullSpace.UI
         }
 
         /// <summary>Every other HUD layer (crosshair, hints, toasts, scanner) goes away for the cinematic.</summary>
+        /// <summary>HUD children the ending leaves alone: the pause menu and settings stay usable over the ending.</summary>
+        static readonly HashSet<string> KeptDuringEnding = new HashSet<string> { "pause-layer", "settings" };
+
         void HideHud()
         {
             m_HudHidden = true;
             VisualElement own = m_Layer.parent;
             foreach (VisualElement child in m_Root.Children())
-                if (child != own) child.style.visibility = Visibility.Hidden;
+                if (child != own && !KeptDuringEnding.Contains(child.name))
+                {
+                    // display as well as visibility: a child whose class sets `visibility: visible` (the
+                    // tutorial hint, toasts) would otherwise still draw over the title.
+                    child.style.visibility = Visibility.Hidden;
+                    child.style.display = DisplayStyle.None;
+                }
         }
     }
 }

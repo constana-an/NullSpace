@@ -276,6 +276,19 @@ namespace NullSpace.Tests.PlayMode
                 yield return WaitUntil(() => view.ChoiceVisible, 2f);
                 Assert.IsTrue(view.ChoiceVisible, "continue-to-chapter button shown on the title");
                 Assert.AreEqual(UiText.Get("chapter.continueNext", Chapters.NumberOf(next)), view.NextChapterButtonText);
+                // The exploration HUD stays off over the title (build check 2026-11-18: the chapter-outro view used
+                // to reset the crosshair every frame, and the tutorial hint's visible class beat the hidden parent).
+                yield return null;
+                var hudRoot = view.GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement;
+                foreach (string name in new[] { "crosshair", "tutorial-hint" })
+                {
+                    var element = UnityEngine.UIElements.UQueryExtensions.Q(hudRoot, name);
+                    if (element == null) continue;
+                    bool shown = element.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Visible;
+                    for (var e = element; e != null && shown; e = e.parent)
+                        if (e.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None) shown = false;
+                    Assert.IsFalse(shown, $"{name} is hidden under the ending title");
+                }
                 yield return WaitSeconds(EndingDirector.TitleSeconds + 0.5f);
                 Assert.AreEqual(EndingState.Title, ending.State, "the title waits for the player's choice");
                 Assert.AreEqual(0, finished);

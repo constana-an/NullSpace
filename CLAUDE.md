@@ -255,6 +255,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **PuzzleDirector**（场景 `PuzzleDirector`，每个关卡都有）：只验证目标状态（脚在 `GoalZone` 内即完成，不管操作顺序，GDD 3.7）。Reset Puzzle = 所有壳 `ResetPose()` + `RoomGraphManager.RestoreSnapshot`（关卡开始时 Start 里拍的快照：连接 + 已发现）+ 穿门状态清空 + 出生点，0.2 s 淡出/淡入，旋转或穿门进行中会等它结束。完成：提示音 → 1.5 s 淡黑 → `GameMenuView` 显示 PROTOTYPE COMPLETE（用时 / 旋转 / 连接数，再玩 = Reset）。日志行 `[PuzzleDirector] PuzzleComplete ...` 供试玩统计。
 - **注视发现** `SocketGazeDiscovery`：别的房间的门在准星下 0.3 s，且视线**穿过窗玻璃**、没有其他遮挡 → 已发现（隔着打开的门洞不算）。HUD 提示：开局"移动/视角"，看到门后"[Tab] SCAN"。
 - 扫描器是固定列宽的 UI Toolkit 表格（`scanner-col-*`），`ScannerView.Text` 保留纯文本供测试。
+- **构建内巡检** `-tour menu|outro|ending`（`Puzzles/BuildTour`，2026-11-18）：在构建里自己截图（`-tourOut <dir>`）、记分段帧时（`[Tour] frames`）、经 Input System 发鼠标 / 键盘事件，不碰桌面和真键鼠；用独立存档 `progress-tour.json`。`menu -tourChapter N` 看第 N 章菜单背景；`outro -level X [-tourReduced]` 传送到终点看章末镜头；`ending -tourInput mouse|key` 点 06 片尾的「继续第 2 章」。窗口用 `open -W -g -n … --args -screen-fullscreen 0 …` 放后台跑，加 `caffeinate -u`。开垂直同步时 `unscaledDeltaTime` 被量化成 16.67 ms，看掉帧要看 `[FrameTimes] sec=` 的每秒帧数。
 - **构建自动通关** `-autoplay`（`PrototypeAutoplay`）：在构建里按 §4.7 主解驱动游戏组件走完全程并 Reset，Player.log 写 `[Autoplay] PASS/FAIL`，退出码 0/1。
 - v0.1 试玩包与验收（已归档）：`Documentation/Archive/v0.1/Playtest/Playtest_Kit_v0.1.md`、`Documentation/Archive/v0.1/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（Issue 记在这里；仓库有 `origin`，但 Issue 不走远端）。
 
