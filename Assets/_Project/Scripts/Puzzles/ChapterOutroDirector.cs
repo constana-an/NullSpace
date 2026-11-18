@@ -85,6 +85,8 @@ namespace NullSpace.Puzzles
             if (m_Heading.sqrMagnitude < 1e-4f) m_Heading = Vector3.forward;
             m_Heading.Normalize();
             LevelBounds(out m_Focus, out m_Radius);
+            ChapterInfo chapter = Chapters.Of(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            m_Radius *= ChapterFraming(chapter != null ? Chapters.NumberOf(chapter) : 0);
             camera.farClipPlane = Mathf.Max(camera.farClipPlane, OverviewDistance(m_Radius) * 4f);
             m_Culling = FindAnyObjectByType<RoomVisibility>();
             if (m_Culling != null)
@@ -145,6 +147,13 @@ namespace NullSpace.Puzzles
             center = bounds.center;
             radius = Mathf.Max(6f, bounds.extents.magnitude);
         }
+
+        /// <summary>
+        /// Per-chapter pull-in on the overview distance (user 2026-11-18: chapter 3 read too far away). Chapter 3's
+        /// rooms float far apart in a tall volume (F3: 8 rooms over 59 × 24 × 36 m), so the bounding sphere is mostly
+        /// empty air; 0.75 keeps the whole set in frame through the orbit.
+        /// </summary>
+        public static float ChapterFraming(int chapterNumber) => chapterNumber == 3 ? 0.75f : 1f;
 
         public static float OverviewDistance(float radius) =>
             radius / Mathf.Sin(FinalFieldOfView * 0.5f * Mathf.Deg2Rad) * Framing;

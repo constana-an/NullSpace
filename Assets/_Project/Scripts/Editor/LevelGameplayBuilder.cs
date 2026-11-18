@@ -276,9 +276,31 @@ namespace NullSpace.EditorTools
                 }
             }
             if (!level.rooms.Any(r => r.apertures.Count > 0)) return;
+            BuildApertureGrates(level, ctx);
             Material material = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Greybox_LightBeam", "NullSpace/SHD_LightBeam");
             material.SetColor("_BaseColor", new Color(NullSpacePalette.Peach.r, NullSpacePalette.Peach.g, NullSpacePalette.Peach.b, 0.22f));
             new GameObject("LightBeams").AddComponent<LightBeamSystem>().Configure(ctx.Graph, level.sun.direction, material);
+        }
+
+        /// <summary>
+        /// Issue #46: a collider-only plate (<see cref="ApertureGrate"/>) in every aperture narrower than the player
+        /// capsule, the slab's full thickness, under the room's Collision node so it turns with the shell.
+        /// </summary>
+        static void BuildApertureGrates(LevelLayout level, LevelBuildContext ctx)
+        {
+            foreach (RoomLayout room in level.rooms)
+            foreach (ApertureLayout aperture in room.apertures)
+            {
+                if (aperture.size >= ApertureGrate.MaxSize) continue;
+                Transform collision = ctx.Rooms[room.roomId].Find(GreyboxRoomBuilder.CollisionName);
+                Vector3 an = aperture.Side == WallSide.East || aperture.Side == WallSide.West ? Vector3.right
+                    : aperture.Side == WallSide.North || aperture.Side == WallSide.South ? Vector3.forward : Vector3.up;
+                var plate = new GameObject(ApertureGrate.NamePrefix + aperture.id);
+                plate.transform.SetParent(collision, false);
+                plate.transform.localPosition = GreyboxRoomSolver.ApertureCenter(room, aperture);
+                plate.AddComponent<BoxCollider>().size = (Vector3.one - an) * aperture.size + an * room.wallThickness;
+                plate.AddComponent<ApertureGrate>();
+            }
         }
 
         /// <summary>

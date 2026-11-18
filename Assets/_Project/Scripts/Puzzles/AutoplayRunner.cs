@@ -96,6 +96,17 @@ namespace NullSpace.Puzzles
             Passed = false;
         }
 
+        /// <summary>
+        /// Ends the run silently: destroying this object afterwards (test TearDown, scene unload) logs no verdict.
+        /// Issue #42: an unreleased test robot used to log "[Autoplay] FAIL … scene unloaded", which the test runner
+        /// blamed on the next test. Tests check robot results themselves while the test runs.
+        /// </summary>
+        public void Abandon()
+        {
+            m_Reported = true;
+            if (!Passed.HasValue) Passed = false;
+        }
+
         void Report()
         {
             if (m_Reported || !Passed.HasValue) return;

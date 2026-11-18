@@ -37,7 +37,8 @@ namespace NullSpace.Puzzles
             foreach (RaycastHit physics in hits)
             {
                 Collider collider = physics.collider;
-                if (collider.GetComponentInParent<PlayerMotor>() != null || collider.GetComponentInParent<WindowGlass>() != null) continue;
+                if (collider.GetComponentInParent<PlayerMotor>() != null || collider.GetComponentInParent<WindowGlass>() != null
+                    || ApertureGrate.Is(collider)) continue;
                 string socket = m_Graph.MembraneSocketOf(collider);
                 if (socket != null && Passable(socket)) continue;
                 nearest = physics.distance;

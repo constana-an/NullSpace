@@ -123,6 +123,30 @@ namespace NullSpace.Tests.PlayMode
             return string.Join("\n", text.Split('\n').Where(l => !l.StartsWith("discovered ", System.StringComparison.Ordinal)));
         }
 
+        // ---------------- Issue #46: walking over a 0.6 m floor grille ----------------
+
+        [UnityTest]
+        [AllowStuck("teleports into ABOVE for a walk test; the room's exits are not the point")]
+        public IEnumerator FloorGrille_PlayerWalksStraightOverIt()
+        {
+            yield return Begin();
+            RoomShell above = Shell("Room_ABOVE");
+            Transform grate = above.CollisionRoot.Find(ApertureGrate.NamePrefix + "Gap_Above");
+            Assert.IsNotNull(grate, "a player-only plate fills the 0.6 m grille");
+            Assert.IsNotNull(grate.GetComponent<ApertureGrate>());
+            Assert.IsFalse(grate.GetComponentInChildren<Renderer>(), "collider only");
+            Assert.IsNull(Shell("Room_ANTE").CollisionRoot.Find(ApertureGrate.NamePrefix + "Sky_Ante"),
+                "a 1.2 m aperture stays open");
+
+            // Straight over the grille's centre line, west to east (Room_ABOVE floor at y 6.5, grille centre x -1.25, z 20.5).
+            Motor.Teleport(new Vector3(-3.5f, 6.5f, 20.5f), Quaternion.LookRotation(Vector3.right));
+            yield return WaitSeconds(0.4f);
+            yield return Do(m_Robot.Go(new Vector3(1.0f, 6.5f, 20.5f)));
+            Assert.AreEqual("Room_ABOVE", RoomName);
+            Assert.AreEqual(6.5f, Motor.FeetPosition.y, 0.05f, "stayed on the floor");
+            yield return ReleaseRobot();
+        }
+
         // ---------------- (a) X1 ----------------
 
         [UnityTest]

@@ -14,6 +14,14 @@ namespace NullSpace.Tests.EditMode
         static Pose At(float t) => ChapterOutroDirector.PoseAt(Eye, EyeRotation, Feet, Focus, Radius, Vector3.forward, t, out _);
 
         [Test]
+        public void ChapterThreeOverviewIsPulledIn_OthersUnchanged()
+        {
+            Assert.AreEqual(0.75f, ChapterOutroDirector.ChapterFraming(3), 1e-6f);
+            foreach (int chapter in new[] { 0, 1, 2, 4 })
+                Assert.AreEqual(1f, ChapterOutroDirector.ChapterFraming(chapter), 1e-6f);
+        }
+
+        [Test]
         public void StartsExactlyAtTheEye()
         {
             Pose p = At(0f);

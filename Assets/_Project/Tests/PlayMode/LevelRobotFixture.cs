@@ -92,6 +92,14 @@ namespace NullSpace.Tests.PlayMode
 
         public override void TearDown()
         {
+            // Issue #42: silence any live AutoplayRunners so destroying them or unloading
+            // the scene cannot log a FAIL error that the test runner blames on the next test.
+            foreach (AutoplayRunner runner in Object.FindObjectsByType<AutoplayRunner>(FindObjectsSortMode.None))
+            {
+                runner.Abandon();
+                Object.DestroyImmediate(runner.gameObject);
+            }
+
             GamePause.Resume();
             ComfortSettings.Rotation = m_SavedComfort;
             foreach (AutoplaySession s in Object.FindObjectsByType<AutoplaySession>(FindObjectsSortMode.None)) Object.Destroy(s.gameObject);
