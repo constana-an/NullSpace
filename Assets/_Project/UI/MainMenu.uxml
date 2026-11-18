@@ -3,8 +3,14 @@
     <Style src="HUD.uss" />
     <Style src="LevelFlow.uss" />
     <ui:VisualElement name="main-menu" class="main-menu-root">
-        <ui:Label name="menu-title" class="main-menu-title" text="NULL SPACE" />
-        <ui:Label name="menu-subtitle" class="main-menu-subtitle" text="VERTICAL SLICE" />
+        <ui:VisualElement name="menu-logo" class="main-menu-logo">
+            <NullSpace.UI.LogoMark name="menu-logo-mark" class="main-menu-logo-mark" />
+            <ui:VisualElement class="main-menu-wordmark">
+                <ui:Label name="menu-title" class="main-menu-title" text="NULL SPACE" />
+                <ui:VisualElement name="menu-logo-rule" class="main-menu-logo-rule" />
+                <ui:Label name="menu-subtitle" class="main-menu-tagline" text="ROTATE  ·  CONNECT  ·  FOLD" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="menu-main" class="main-menu-panel">
             <ui:Button name="menu-continue" class="menu-button" text="CONTINUE" />
             <ui:Button name="menu-new" class="menu-button" text="NEW GAME" />
@@ -22,5 +28,6 @@
             <ui:Button name="menu-back-levels" class="menu-button" text="BACK" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:Label name="menu-version" class="main-menu-version" text="" picking-mode="Ignore" />
     <ui:Instance template="Settings" name="settings" class="settings-instance" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;" />
 </ui:UXML>

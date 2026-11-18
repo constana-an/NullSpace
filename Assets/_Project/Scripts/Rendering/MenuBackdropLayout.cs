@@ -16,7 +16,7 @@ namespace NullSpace.Rendering
     public sealed class MenuBackdropLayout : MonoBehaviour
     {
         public const string RootClass = "main-menu-root";
-        public const string TitleName = "menu-title";
+        public const string TitleName = "menu-logo"; // the logo block (mark + wordmark), hidden while settings are open
         public const string SettingsLayerClass = "settings-layer";
         public const string SettingsVisibleClass = "settings-layer--visible";
 

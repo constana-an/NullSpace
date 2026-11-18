@@ -221,6 +221,7 @@ namespace NullSpace.UI
             if (flow == null) flow = FindAnyObjectByType<LevelFlowDirector>();
             if (level == null) level = LevelInfo.Find();
             if (GetComponent<ChapterView>() == null) gameObject.AddComponent<ChapterView>();
+            if (GetComponent<LevelCardView>() == null) gameObject.AddComponent<LevelCardView>();
             if (GetComponent<WingSelectView>() == null) gameObject.AddComponent<WingSelectView>();
             if (m_Settings != null && input != null && input.Motor != null && input.Motor.Tuning != null)
             {

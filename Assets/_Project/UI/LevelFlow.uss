@@ -71,6 +71,103 @@
     align-items: stretch;
 }
 
+/* ---- logo (global front, 2026-11-18): LogoMark + wordmark + rule + tagline ---- */
+.main-menu-logo {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.main-menu-logo-mark {
+    width: 100px;
+    height: 100px;
+    margin-right: 24px;
+}
+
+.main-menu-wordmark {
+    align-items: flex-start;
+}
+
+.main-menu-logo .main-menu-title {
+    font-size: 58px;
+    letter-spacing: 16px;
+    margin-bottom: 0;
+    -unity-text-align: middle-left;
+}
+
+.main-menu-logo-rule {
+    height: 3px;
+    width: 120px;
+    margin-top: 4px;
+    margin-bottom: 10px;
+    background-color: rgb(227, 78, 91);
+}
+
+.main-menu-tagline {
+    color: rgb(233, 160, 142);
+    font-size: 17px;
+    letter-spacing: 6px;
+    -unity-text-align: middle-left;
+    text-shadow: 0 1px 6px rgba(32, 36, 58, 0.9);
+}
+
+.main-menu-version {
+    position: absolute;
+    left: 28px;
+    bottom: 20px;
+    color: rgba(245, 240, 231, 0.55);
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+/* main-menu buttons: a Navy slab with the label on the left; focus slides it right behind a Signal Red bar */
+.unity-ui-document__root .main-menu-root .menu-button.unity-button {
+    background-color: rgba(32, 36, 58, 0.8);
+    border-width: 0;
+    border-left-width: 4px;
+    border-left-color: rgba(245, 240, 231, 0.18);
+    color: rgb(245, 240, 231);
+    -unity-text-align: middle-left;
+    padding-left: 22px;
+    margin: 3px 0;
+    transition-property: opacity, translate, background-color, border-left-color;
+    transition-duration: 0.45s, 0.2s, 0.12s, 0.12s;
+}
+
+.unity-ui-document__root .main-menu-root .menu-button.unity-button:hover {
+    background-color: rgb(245, 240, 231);
+    color: rgb(32, 36, 58);
+    border-left-color: rgb(233, 160, 142);
+}
+
+.unity-ui-document__root .main-menu-root .menu-button.unity-button:focus {
+    border-left-color: rgb(227, 78, 91);
+    translate: 10px 0;
+}
+
+.unity-ui-document__root .main-menu-root .menu-button.unity-button:active {
+    background-color: rgb(227, 78, 91);
+    color: rgb(245, 240, 231);
+}
+
+.unity-ui-document__root .main-menu-root .menu-button.unity-button:disabled {
+    background-color: rgba(32, 36, 58, 0.55);
+    color: rgba(245, 240, 231, 0.5);
+    border-left-color: rgba(245, 240, 231, 0.08);
+}
+
+/* intro: logo and buttons start hidden and slid left; MainMenuView removes the class one by one (skipped in reduced motion) */
+.main-menu-intro-item {
+    transition-property: opacity, translate;
+    transition-duration: 0.45s, 0.45s;
+    transition-timing-function: ease-out-cubic, ease-out-cubic;
+}
+
+.unity-ui-document__root .main-menu-root .main-menu-intro {
+    opacity: 0;
+    translate: -24px 0;
+}
+
 .main-menu-panel--hidden {
     display: none;
 }
@@ -91,29 +188,55 @@
     right: 0;
     bottom: 0;
     display: none;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
-    background-color: rgba(12, 14, 24, 0.55);
+    background-color: rgba(12, 14, 24, 0.35);
 }
 
 .chapter-card--visible {
     display: flex;
 }
 
+/* global front (2026-11-18): a full-width Navy band through the middle of the frame; the accent colour (kicker, rule,
+   the mark's second square) is set per chapter by ChapterView */
+.chapter-card-band {
+    align-items: center;
+    padding: 44px 0 40px 0;
+    background-color: rgba(32, 36, 58, 0.9);
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-top-color: rgba(245, 240, 231, 0.25);
+    border-bottom-color: rgba(245, 240, 231, 0.25);
+}
+
+.chapter-card-mark {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 18px;
+}
+
 .chapter-card-kicker {
     color: rgb(233, 160, 142);
-    font-size: 20px;
+    font-size: 18px;
     letter-spacing: 14px;
     -unity-text-align: middle-center;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 .chapter-card-title {
     color: rgb(245, 240, 231);
-    font-size: 56px;
+    font-size: 60px;
     -unity-font-style: bold;
     letter-spacing: 12px;
     -unity-text-align: middle-center;
+}
+
+.chapter-card-rule {
+    height: 3px;
+    width: 0;
+    margin-top: 14px;
+    margin-bottom: 14px;
+    background-color: rgb(233, 160, 142);
 }
 
 .chapter-card-subtitle {
@@ -121,8 +244,7 @@
     font-size: 16px;
     letter-spacing: 5px;
     -unity-text-align: middle-center;
-    margin-top: 12px;
-    opacity: 0.75;
+    opacity: 0.8;
 }
 
 .chapter-card-skip {
@@ -135,6 +257,56 @@
     letter-spacing: 3px;
     -unity-text-align: middle-center;
     opacity: 0.5;
+}
+
+/* ---- level card (every sequence level, lower left, after the fade-in; LevelCardView) ---- */
+.level-card {
+    position: absolute;
+    left: 48px;
+    bottom: 64px;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 22px 12px 18px;
+    background-color: rgba(32, 36, 58, 0.82);
+    opacity: 0;
+    display: none;
+}
+
+.level-card--visible {
+    display: flex;
+}
+
+.level-card-number {
+    color: rgb(233, 160, 142);
+    font-size: 34px;
+    -unity-font-style: bold;
+    letter-spacing: 3px;
+}
+
+.level-card-bar {
+    width: 3px;
+    height: 46px;
+    margin: 0 16px;
+    background-color: rgb(233, 160, 142);
+}
+
+.level-card-text {
+    align-items: flex-start;
+}
+
+.level-card-name {
+    color: rgb(245, 240, 231);
+    font-size: 22px;
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+}
+
+.level-card-chapter {
+    color: rgb(245, 240, 231);
+    font-size: 13px;
+    letter-spacing: 3px;
+    opacity: 0.7;
+    margin-top: 2px;
 }
 
 /* ---- chapter-complete screen (HUD.uxml chapter-complete-layer) ---- */

@@ -153,6 +153,21 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitUntil(() => !card.IsShowing, 0.8f);
             Assert.IsFalse(card.IsShowing, "Skip does not wait for the 2 s hold");
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+
+            // global front: the level card follows the chapter card, with the level's number, name and chapter
+            LevelCardView levelCard = Object.FindAnyObjectByType<LevelCardView>();
+            Assert.IsNotNull(levelCard);
+            Assert.IsTrue(levelCard.IsShowing);
+            StringAssert.Contains(LevelSequence.DisplayNumber("Level_01_Entry"), levelCard.CardText);
+            StringAssert.Contains(LevelSequence.DisplayName("Level_01_Entry"), levelCard.CardText);
+            StringAssert.Contains("CHAPTER 1", levelCard.CardText);
+            VisualElement element = Root(Menu).Q("level-card");
+            yield return WaitUntil(() => element.resolvedStyle.opacity > 0.99f,
+                LevelCardView.DelaySeconds + LevelCardView.InSeconds + 1f);
+            Assert.IsTrue(element.ClassListContains("level-card--visible"));
+            Assert.Greater(element.resolvedStyle.opacity, 0.99f, "the level card fades in after the chapter card");
+            levelCard.Hide();
+            Assert.IsFalse(levelCard.IsShowing);
         }
 
         static string SingleLevelChapters(bool nextPlayable) =>

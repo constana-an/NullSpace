@@ -84,13 +84,8 @@
 /* ---- step 1: main menu over the live 3D backdrop (ArtMenuBackdrop) ----
  * No scrim: the menu column sits off-centre over the hall's shadowed east wall (MenuBackdropLayout, on the menu camera,
  * sets the column and a light Navy veil inline, because LevelFlow.uss is attached in MainMenu.uxml and outranks theme
- * sheets). The title keeps a soft Navy shadow; the development subtitle is hidden (no tagline until one is chosen) and
- * the title takes its spacing. Layout rules here are the exception to "colour states only" above. */
+ * sheets). The logo (mark + wordmark + tagline) and the menu buttons are styled in LevelFlow.uss (global front,
+ * 2026-11-18); the title keeps a soft Navy shadow here. */
 .unity-ui-document__root .main-menu-root .main-menu-title {
     text-shadow: 0 2px 10px rgba(32, 36, 58, 0.85);
-    margin-bottom: 46px;
-}
-
-.unity-ui-document__root #menu-subtitle {
-    display: none;
 }

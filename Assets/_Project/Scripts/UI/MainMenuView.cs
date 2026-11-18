@@ -79,6 +79,9 @@ namespace NullSpace.UI
             Refresh();
             ShowChapters(false);
             ShowLevelSelect(false);
+            var version = root.Q<Label>("menu-version");
+            if (version != null) version.text = "v" + Application.version;
+            PlayIntro(root);
 
             GamePause.Resume();
             UnityEngine.Cursor.lockState = CursorLockMode.None;
@@ -300,8 +303,38 @@ namespace NullSpace.UI
             m_Main?.Q<Button>("menu-settings")?.Focus();
         }
 
+        /// <summary>Global front (2026-11-18): the logo mark draws itself on and the logo and main buttons slide in one
+        /// after another. Reduced motion: everything is simply there.</summary>
+        void PlayIntro(VisualElement root)
+        {
+            m_Mark = root.Q<LogoMark>("menu-logo-mark");
+            var items = new List<VisualElement>();
+            VisualElement logo = root.Q("menu-logo");
+            if (logo != null) items.Add(logo);
+            if (m_Main != null) items.AddRange(m_Main.Query<Button>().ToList());
+            if (ComfortSettings.Rotation == RotationComfort.ReducedMotion)
+            {
+                if (m_Mark != null) m_Mark.Reveal = 1f;
+                return;
+            }
+            if (m_Mark != null) m_Mark.Reveal = 0f;
+            for (int i = 0; i < items.Count; i++)
+            {
+                VisualElement item = items[i];
+                item.AddToClassList(IntroItemClass);
+                item.AddToClassList(IntroClass);
+                item.schedule.Execute(() => item.RemoveFromClassList(IntroClass)).StartingIn(IntroDelayMs + IntroStaggerMs * i);
+            }
+        }
+
+        const string IntroClass = "main-menu-intro", IntroItemClass = "main-menu-intro-item";
+        const long IntroDelayMs = 200, IntroStaggerMs = 70;
+        const float MarkRevealSeconds = 1.1f;
+        LogoMark m_Mark;
+
         void Update()
         {
+            if (m_Mark != null && m_Mark.Reveal < 1f) m_Mark.Reveal += Time.unscaledDeltaTime / MarkRevealSeconds;
             // Esc / gamepad B leaves the settings screen (the main menu has no gameplay input reader).
             if (!SettingsOpen) return;
             if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)

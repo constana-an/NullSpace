@@ -13,7 +13,7 @@
     { "key": "scanner.sensorSource", "en": "SENSOR {0}", "zh": "感光板 {0}" },
     { "key": "rotate.axis", "en": "AXIS {0}   [{1}] SWITCH AXIS", "zh": "当前轴 {0}   [{1}] 切换轴" },
     { "key": "menu.title", "en": "NULL SPACE", "zh": "NULL SPACE" },
-    { "key": "menu.subtitle", "en": "VERTICAL SLICE  -  GREYBOX", "zh": "垂直切片  -  灰盒" },
+    { "key": "menu.subtitle", "en": "ROTATE  ·  CONNECT  ·  FOLD", "zh": "旋转  ·  连接  ·  折叠" },
     { "key": "menu.continue", "en": "CONTINUE", "zh": "继续" },
     { "key": "menu.continueLevel", "en": "CONTINUE  -  {0}", "zh": "继续  -  {0}" },
     { "key": "menu.newGame", "en": "NEW GAME", "zh": "新游戏" },

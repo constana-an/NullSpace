@@ -22,8 +22,10 @@ namespace NullSpace.UI
 
         enum Phase { Hidden, FadingIn, Holding, FadingOut }
 
-        VisualElement m_Card;
+        VisualElement m_Card, m_Rule;
         Label m_Kicker, m_Title, m_Subtitle, m_Skip;
+        LogoMark m_Mark;
+        float m_Shown;
         Phase m_Phase = Phase.Hidden;
         float m_Alpha;
         float m_HoldLeft;
@@ -44,6 +46,8 @@ namespace NullSpace.UI
             m_Title = m_Card.Q<Label>("chapter-card-title");
             m_Subtitle = m_Card.Q<Label>("chapter-card-subtitle");
             m_Skip = m_Card.Q<Label>("chapter-card-skip");
+            m_Rule = m_Card.Q("chapter-card-rule");
+            m_Mark = m_Card.Q<LogoMark>("chapter-card-mark");
             m_Card.style.opacity = 0f;
         }
 
@@ -73,6 +77,16 @@ namespace NullSpace.UI
             if (m_Title != null) m_Title.text = UiText.Get(chapter.TitleKey);
             if (m_Subtitle != null) m_Subtitle.text = UiText.Get(chapter.SubtitleKey);
             if (m_Skip != null) m_Skip.text = UiText.Get("chapter.cardSkip");
+            Color accent = Accent(Chapters.NumberOf(chapter));
+            if (m_Kicker != null) m_Kicker.style.color = accent;
+            if (m_Rule != null) m_Rule.style.backgroundColor = accent;
+            if (m_Mark != null)
+            {
+                m_Mark.Accent = accent;
+                m_Mark.Reveal = 0f;
+            }
+            m_Shown = 0f;
+            Animate();
             CardText = $"{kicker}  -  {UiText.Get(chapter.TitleKey)}";
             m_Alpha = 0f;
             m_HoldLeft = HoldSeconds;
@@ -123,6 +137,33 @@ namespace NullSpace.UI
                     break;
             }
             m_Card.style.opacity = Mathf.Clamp01(m_Alpha);
+            m_Shown += Time.deltaTime;
+            Animate();
+        }
+
+        /// <summary>The mark draws itself on and the rule under the title grows while the card is up.</summary>
+        void Animate()
+        {
+            float t = Mathf.Clamp01(m_Shown / RevealSeconds);
+            float ease = 1f - (1f - t) * (1f - t) * (1f - t);
+            if (m_Mark != null) m_Mark.Reveal = t;
+            if (m_Rule != null) m_Rule.style.width = RuleWidth * ease;
+        }
+
+        const float RevealSeconds = 1.1f, RuleWidth = 260f;
+
+        /// <summary>Each chapter's accent (kicker, rule, the mark's second room): chapters 1–2 share Art_v2's Peach /
+        /// Signal Red, chapter 3 the comic beam yellow, chapter 4 the school's leaf green.</summary>
+        public static Color Accent(int chapterNumber)
+        {
+            switch (chapterNumber)
+            {
+                case 1: return NullSpacePalette.Peach;
+                case 2: return NullSpacePalette.SignalRed;
+                case 3: return new Color(1f, 0.788f, 0.235f);    // #FFC93C, ComicBeamDecor.BeamTint
+                case 4: return new Color(0.498f, 0.722f, 0.459f); // #7FB875
+                default: return NullSpacePalette.Peach;
+            }
         }
 
         bool SkippableInput()

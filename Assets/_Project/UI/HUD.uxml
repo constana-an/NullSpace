@@ -79,10 +79,22 @@
             <ui:Button name="chapter-mainmenu" class="menu-button" text="MAIN MENU" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:VisualElement name="level-card" class="level-card" picking-mode="Ignore">
+        <ui:Label name="level-card-number" class="level-card-number" text="1-01" picking-mode="Ignore" />
+        <ui:VisualElement name="level-card-bar" class="level-card-bar" picking-mode="Ignore" />
+        <ui:VisualElement class="level-card-text" picking-mode="Ignore">
+            <ui:Label name="level-card-name" class="level-card-name" text="" picking-mode="Ignore" />
+            <ui:Label name="level-card-chapter" class="level-card-chapter" text="" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
     <ui:VisualElement name="chapter-card" class="chapter-card" picking-mode="Ignore">
-        <ui:Label name="chapter-card-kicker" class="chapter-card-kicker" text="CHAPTER 1" picking-mode="Ignore" />
-        <ui:Label name="chapter-card-title" class="chapter-card-title" text="THE TUTORIAL" picking-mode="Ignore" />
-        <ui:Label name="chapter-card-subtitle" class="chapter-card-subtitle" text="" picking-mode="Ignore" />
+        <ui:VisualElement class="chapter-card-band" picking-mode="Ignore">
+            <NullSpace.UI.LogoMark name="chapter-card-mark" class="chapter-card-mark" />
+            <ui:Label name="chapter-card-kicker" class="chapter-card-kicker" text="CHAPTER 1" picking-mode="Ignore" />
+            <ui:Label name="chapter-card-title" class="chapter-card-title" text="THE TUTORIAL" picking-mode="Ignore" />
+            <ui:VisualElement name="chapter-card-rule" class="chapter-card-rule" picking-mode="Ignore" />
+            <ui:Label name="chapter-card-subtitle" class="chapter-card-subtitle" text="" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:Label name="chapter-card-skip" class="chapter-card-skip" text="" picking-mode="Ignore" />
     </ui:VisualElement>
     <ui:Instance template="WingSelect" name="wing-select-host" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;" />
