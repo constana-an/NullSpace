@@ -1,0 +1,202 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NullSpace.Core;
+using NullSpace.Rendering;
+using NullSpace.Rooms;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace NullSpace.EditorTools
+{
+    /// <summary>
+    /// Polish 2026-11-19 (user playtest, chapter 1 level 04): the way on and the way back read by light alone. Art data
+    /// (<c>Data/Styles/WayLights.json</c>), not level data. SHD_Stylized_Flat bands a light's luminance (its colour is
+    /// ignored), so "warm vs cool" is made with light vs shade: lit floors read Peach-Ivory (plus the baked warm bounce),
+    /// shaded ones fall into the Navy-violet shade band.
+    /// <list type="bullet">
+    /// <item><b>spills</b>: a light just inside a door shining into its room (the way on), on the socket so it turns with
+    /// a shell; <see cref="DoorLightSpill"/> eases it between <c>open</c> (door walkable) and <c>closed</c>. Added
+    /// disabled, so never a bake input (a rotatable shell's bake stays valid).</item>
+    /// <item><b>shafts</b>: an open-roofed room gets an open Navy lattice on its wall tops and a high shadowed spot behind
+    /// it, so a beam-striped pool of light lies on the floor in front of the wall named by <c>toward</c>.</item>
+    /// <item><b>shades</b>: an open-roofed room gets a close louvred canopy (the room you came from sits in shade, with
+    /// thin sun slits).</item>
+    /// </list>
+    /// Shafts and shades are real light and geometry: the level's fixed rooms re-bake. Renderers and lights only, no colliders.
+    /// </summary>
+    public static class ArtWayLights
+    {
+        /// <summary>Before/after captures: "1" builds nothing (shared by <see cref="ArtWayLights"/> and <see cref="ArtDoorDiagram"/>).</summary>
+        public const string OffVariable = "NULLSPACE_WAYDECOR_OFF";
+        public const string DataPath = "Assets/_Project/Data/Styles/WayLights.json";
+        public const string ShaftPrefix = "WayShaft_";
+        public const string LatticePrefix = "WayLattice_";
+        public const string ShadePrefix = "WayShade_";
+        /// <summary>Peach towards Ivory: only its luminance matters to the flat shader, the hue is for other styles.</summary>
+        public static readonly Color LightColor = Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.15f);
+
+        [Serializable]
+        public class Spill
+        {
+            public string socketId;
+            public float open = 6f, closed = 1f, range = 7f, angle = 110f, depth = 0.35f;
+        }
+
+        [Serializable]
+        public class Shaft
+        {
+            public string roomId, toward;
+            public float intensity = 30f, elevation = 62f, height = 14f, pitch = 1f, bar = 0.18f;
+        }
+
+        [Serializable]
+        public class Shade
+        {
+            public string roomId;
+            public float pitch = 1f, bar = 0.78f;
+        }
+
+        [Serializable]
+        public class Entry
+        {
+            public string levelId;
+            public List<Spill> spills = new List<Spill>();
+            public List<Shaft> shafts = new List<Shaft>();
+            public List<Shade> shades = new List<Shade>();
+        }
+
+        [Serializable]
+        class Table { public List<Entry> levels = new List<Entry>(); }
+
+        public static List<Entry> Load(string path = DataPath)
+        {
+            if (!File.Exists(path)) return new List<Entry>();
+            Table t = JsonUtility.FromJson<Table>(File.ReadAllText(path));
+            var seen = new HashSet<string>();
+            foreach (Entry e in t.levels)
+            {
+                string where = $"WayLights.json: level '{e.levelId}'";
+                if (string.IsNullOrEmpty(e.levelId) || !seen.Add(e.levelId)) throw new InvalidOperationException($"{where}: missing or duplicate levelId.");
+                foreach (Shaft s in e.shafts)
+                {
+                    if (!Enum.TryParse(s.toward, out WallSide w) || w == WallSide.Ceiling || w == WallSide.Floor)
+                        throw new InvalidOperationException($"{where} shaft '{s.roomId}': toward '{s.toward}' must be North, South, East or West.");
+                }
+                foreach (Shade s in e.shades)
+                    if (s.bar <= 0f || s.bar >= s.pitch) throw new InvalidOperationException($"{where} shade '{s.roomId}': bar must be in (0, pitch).");
+            }
+            return t.levels;
+        }
+
+        /// <summary>Builds the level's way lights, if the table has an entry. Call before the bake is applied.</summary>
+        public static void Build(LevelBuildContext ctx, Material lattice, IEnumerable<Entry> table = null)
+        {
+            Entry e = (table ?? Load()).FirstOrDefault(n => n.levelId == ctx.Level.levelId);
+            if (e == null) return;
+            if (Environment.GetEnvironmentVariable(OffVariable) == "1") return;
+
+            string where = $"WayLights.json: level '{e.levelId}'";
+            foreach (Spill s in e.spills) BuildSpill(ctx, s, where);
+            foreach (Shaft s in e.shafts) BuildShaft(ctx, s, lattice, where);
+            foreach (Shade s in e.shades) BuildShade(ctx, s, lattice, where);
+        }
+
+        static (RoomLayout room, DoorLayout door, Transform root) FindDoor(LevelBuildContext ctx, string socketId, string where)
+        {
+            foreach (RoomLayout room in ctx.Level.rooms)
+            foreach (DoorLayout door in room.doors)
+                if (door.socketId == socketId) return (room, door, ctx.Rooms[room.roomId]);
+            throw new InvalidOperationException($"{where}: no door '{socketId}'.");
+        }
+
+        static (RoomLayout room, Transform root) FindRoom(LevelBuildContext ctx, string roomId, string where)
+        {
+            RoomLayout room = ctx.Level.rooms.FirstOrDefault(r => r.roomId == roomId);
+            if (room == null) throw new InvalidOperationException($"{where}: no room '{roomId}'.");
+            return (room, ctx.Rooms[roomId]);
+        }
+
+        static void BuildSpill(LevelBuildContext ctx, Spill s, string where)
+        {
+            var (_, door, root) = FindDoor(ctx, s.socketId, where);
+            Transform socket = root.Find($"{GreyboxRoomBuilder.DoorSocketsName}/{door.socketId}");
+            var go = new GameObject(DoorLightSpill.Prefix + door.socketId);
+            go.transform.SetParent(socket, false);
+            // Socket: origin = sill centre on the wall's centre plane, +Z out of the room, +Y sill → lintel.
+            go.transform.localPosition = new Vector3(0f, door.height * 0.5f, -s.depth);
+            go.transform.localRotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.color = LightColor;
+            light.range = s.range;
+            light.spotAngle = s.angle;
+            light.innerSpotAngle = Mathf.Max(1f, s.angle - 40f);
+            light.shadows = LightShadows.None;
+            light.intensity = s.closed;
+            go.AddComponent<DoorLightSpill>().Configure(door.socketId, light, s.open, s.closed);
+        }
+
+        static void BuildShaft(LevelBuildContext ctx, Shaft s, Material latticeMat, string where)
+        {
+            var (room, root) = FindRoom(ctx, s.roomId, where);
+            if (room.ceiling || room.IsRotatable) throw new InvalidOperationException($"{where} shaft '{s.roomId}': needs an open-roofed fixed room.");
+            Enum.TryParse(s.toward, out WallSide toward);
+            Vector3 wall = toward == WallSide.East ? Vector3.right : toward == WallSide.West ? Vector3.left
+                : toward == WallSide.North ? Vector3.forward : Vector3.back;
+
+            Lattice(room, root, LatticePrefix, s.pitch, s.bar, s.bar * 0.5f, latticeMat);
+
+            // The light: from above and behind the lattice, leaning away from `toward`, aimed at the floor in front of
+            // that wall, so the striped pool lies on the floor and climbs the wall.
+            float el = s.elevation * Mathf.Deg2Rad;
+            Vector3 aim = wall * (Mathf.Abs(Vector3.Dot(wall, room.size)) * 0.5f - 1.2f) + Vector3.up * 0.2f;
+            Vector3 dir = (-wall * Mathf.Cos(el) + Vector3.up * Mathf.Sin(el)).normalized;
+            var go = new GameObject(ShaftPrefix + room.roomId);
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = aim + dir * s.height;
+            go.transform.localRotation = Quaternion.LookRotation(-dir, Vector3.up);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.color = LightColor;
+            light.intensity = s.intensity;
+            light.range = s.height * 2f;
+            light.spotAngle = 2f * Mathf.Rad2Deg * Mathf.Atan(Mathf.Max(room.size.x, room.size.z) * 0.6f / s.height);
+            light.innerSpotAngle = light.spotAngle * 0.8f;
+            light.shadows = LightShadows.Soft;
+            light.shadowStrength = 1f;
+            var data = light.GetUniversalAdditionalLightData();
+            data.usePipelineSettings = false;
+            light.shadowBias = 0.02f;
+            light.shadowNormalBias = 0.05f;
+            light.shadowNearPlane = 0.5f;
+        }
+
+        static void BuildShade(LevelBuildContext ctx, Shade s, Material latticeMat, string where)
+        {
+            var (room, root) = FindRoom(ctx, s.roomId, where);
+            if (room.ceiling || room.IsRotatable) throw new InvalidOperationException($"{where} shade '{s.roomId}': needs an open-roofed fixed room.");
+            Lattice(room, root, ShadePrefix, s.pitch, s.bar, 0.12f, latticeMat);
+        }
+
+        /// <summary>
+        /// Bars on the wall tops, inside the walls' inner faces: <paramref name="barX"/> wide every
+        /// <paramref name="pitch"/> along X (deep slats), <paramref name="barZ"/> wide every metre along Z (thin ties on top).
+        /// </summary>
+        static void Lattice(RoomLayout room, Transform root, string prefix, float pitch, float barX, float barZ, Material mat)
+        {
+            float hx = room.size.x * 0.5f, hz = room.size.z * 0.5f, y = room.size.y + 0.09f;
+            var b = new PartMeshBuilder();
+            for (float x = -hx + pitch; x < hx - 0.01f; x += pitch)
+                b.Box(new Vector3(x, y, 0f), new Vector3(barX, 0.18f, room.size.z + room.wallThickness));
+            for (float z = -hz + 1f; z < hz - 0.01f; z += 1f)
+                b.Box(new Vector3(0f, y + 0.12f, z), new Vector3(room.size.x + room.wallThickness, 0.06f, barZ));
+            var go = new GameObject(prefix + room.roomId);
+            go.transform.SetParent(root.Find(GreyboxRoomBuilder.GeometryName), false);
+            go.AddComponent<MeshFilter>().sharedMesh = b.Bake(prefix + room.roomId);
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+        }
+    }
+}

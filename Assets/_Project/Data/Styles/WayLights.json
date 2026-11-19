@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "levelId": "Level_04_Gravity",
+      "spills": [
+        { "socketId": "Socket_R_02", "open": 9, "closed": 3, "range": 8, "angle": 120 }
+      ],
+      "shafts": [
+        { "roomId": "Room_X", "toward": "West", "intensity": 40, "elevation": 60, "height": 14, "pitch": 1, "bar": 0.18 }
+      ],
+      "shades": [
+        { "roomId": "Room_E", "pitch": 1, "bar": 0.78 }
+      ]
+    }
+  ]
+}
