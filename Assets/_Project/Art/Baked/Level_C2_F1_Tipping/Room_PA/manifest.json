@@ -1,20 +1,20 @@
 {
  "level": "Level_C2_F1_Tipping",
  "room": "Room_PA",
- "hash": "fd7c98aa5f1d802b8325af897715ced6",
+ "hash": "37042a973f2f41c2d5830ad32c951d09",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
  "texelsPerMetre": 15.68,
  "mean": [
-  0.04974229261279106,
-  0.018000289797782898,
-  0.014020796865224838
+  0.0497589111328125,
+  0.018004298210144043,
+  0.01402349304407835
  ],
  "coverage": 0.801025390625,
- "bakeSeconds": 26.6,
+ "bakeSeconds": 24.3,
  "denoiseSeconds": 0.8,
- "totalSeconds": 27.8,
+ "totalSeconds": 25.5,
  "targetTriangles": 2914,
- "occluderTriangles": 25822
+ "occluderTriangles": 25580
 }

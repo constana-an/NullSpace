@@ -191,6 +191,9 @@ namespace NullSpace.EditorTools
             // Polish 2026-11-19: the way on / the way back by light (Data/Styles/WayLights.json); real lights, so before the bake.
             ArtWayLights.Build(ctx, m_Mats.FrameNavy);
 
+            // Labels a picture board replaces are hidden before the bake, so they leave no baked shadow.
+            ArtDoorDiagram.HideReplaced(ctx);
+
             // Step 2A trial: baked indirect light for the rooms named in NULLSPACE_ART_BAKE_ROOMS (off by default).
             ArtBake.Apply(ctx, s, m_Mats);
 

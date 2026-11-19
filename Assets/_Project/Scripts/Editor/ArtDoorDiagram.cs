@@ -61,6 +61,30 @@ namespace NullSpace.EditorTools
             return t.diagrams;
         }
 
+        /// <summary>
+        /// Hides the labels each diagram replaces. Called before the bake (ArtBake.Apply), so the hidden signs are not
+        /// bake inputs and leave no baked shadow above the door (they did in F1 until 2026-11-19).
+        /// </summary>
+        public static void HideReplaced(LevelBuildContext ctx, IEnumerable<Entry> table = null)
+        {
+            if (Environment.GetEnvironmentVariable(OffVariable) == "1") return;
+            foreach (Entry e in (table ?? Load()).Where(n => n.levelId == ctx.Level.levelId))
+            {
+                string where = $"DoorDiagrams.json: level '{e.levelId}' door '{e.socketId}'";
+                RoomLayout room = ctx.Level.rooms.FirstOrDefault(r => r.doors.Any(d => d.socketId == e.socketId))
+                                  ?? throw new InvalidOperationException($"{where}: no such door.");
+                Transform root = ctx.Rooms[room.roomId];
+                foreach (string text in e.replacesSigns)
+                {
+                    GameObject sign = FindSign(root.gameObject.scene, text)
+                                      ?? throw new InvalidOperationException($"{where}: no level sign '{text}' to replace.");
+                    sign.SetActive(false);
+                }
+                if (e.hideGateSign)
+                    root.Find($"{GreyboxRoomBuilder.DoorSocketsName}/{e.socketId}/{GreyboxRoomBuilder.GateSignName}")?.gameObject.SetActive(false);
+            }
+        }
+
         /// <summary>Builds every diagram of <paramref name="ctx"/>'s level. Returns the boards built.</summary>
         public static List<GameObject> Build(LevelBuildContext ctx, ArtKit kit, ArtMaterials mats, IEnumerable<Entry> table = null)
         {
@@ -81,14 +105,6 @@ namespace NullSpace.EditorTools
                     throw new InvalidOperationException($"{where}: no powered door '{e.poweredSocketId}'.");
                 Transform root = ctx.Rooms[room.roomId];
                 Transform socket = root.Find($"{GreyboxRoomBuilder.DoorSocketsName}/{door.socketId}");
-
-                foreach (string text in e.replacesSigns)
-                {
-                    GameObject sign = FindSign(root.gameObject.scene, text)
-                                      ?? throw new InvalidOperationException($"{where}: no level sign '{text}' to replace.");
-                    sign.SetActive(false);
-                }
-                if (e.hideGateSign) socket.Find(GreyboxRoomBuilder.GateSignName)?.gameObject.SetActive(false);
 
                 var go = new GameObject(Prefix + door.socketId);
                 go.transform.SetParent(socket, false);
