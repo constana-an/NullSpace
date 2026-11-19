@@ -30,9 +30,9 @@ namespace NullSpace.UI
         public static readonly string[] PageNames = { "game", "display", "audio", "controls" };
 
         readonly VisualElement m_Layer;
-        readonly Slider m_Sensitivity, m_Fov, m_Bob, m_MasterVolume, m_MusicVolume, m_EffectsVolume;
+        readonly Slider m_Sensitivity, m_Fov, m_Bob, m_UiScale, m_MasterVolume, m_MusicVolume, m_EffectsVolume;
         readonly Toggle m_Invert;
-        readonly Label m_SensitivityValue, m_FovValue, m_BobValue, m_InvertValue, m_MasterVolumeValue,
+        readonly Label m_SensitivityValue, m_FovValue, m_BobValue, m_UiScaleValue, m_InvertValue, m_MasterVolumeValue,
             m_MusicVolumeValue, m_EffectsVolumeValue, m_Keys;
         readonly Button m_Comfort, m_Language, m_Back, m_Defaults;
         readonly Button m_DisplayMode, m_ResolutionPrev, m_ResolutionNext, m_VSync, m_FrameCap;
@@ -52,7 +52,7 @@ namespace NullSpace.UI
         readonly Action[] m_TabClicks = new Action[PageNames.Length];
         // Every callback this view installs, kept so Detach removes exactly these (no anonymous leftovers when a
         // new SettingsView is built on the same UI tree).
-        readonly EventCallback<ChangeEvent<float>> m_OnSensitivity, m_OnFov, m_OnBob, m_OnMaster, m_OnMusic, m_OnEffects;
+        readonly EventCallback<ChangeEvent<float>> m_OnSensitivity, m_OnFov, m_OnBob, m_OnUiScale, m_OnMaster, m_OnMusic, m_OnEffects;
         readonly EventCallback<ChangeEvent<bool>> m_OnInvert;
         string m_BackKeyLabel;
         bool m_Refreshing;
@@ -116,6 +116,8 @@ namespace NullSpace.UI
             m_SensitivityValue = m_Layer.Q<Label>("settings-sensitivity-value");
             m_FovValue = m_Layer.Q<Label>("settings-fov-value");
             m_BobValue = m_Layer.Q<Label>("settings-bob-value");
+            m_UiScale = m_Layer.Q<Slider>("settings-" + "ui-scale");
+            m_UiScaleValue = m_Layer.Q<Label>("settings-" + "ui-scale-value");
             m_InvertValue = m_Layer.Q<Label>("settings-invert-value");
             m_MasterVolume = m_Layer.Q<Slider>("settings-master-volume");
             m_MusicVolume = m_Layer.Q<Slider>("settings-music-volume");
@@ -151,6 +153,7 @@ namespace NullSpace.UI
             m_OnSensitivity = e => { if (!m_Refreshing) SetSensitivityScale(e.newValue); };
             m_OnFov = e => { if (!m_Refreshing) SetFieldOfView(e.newValue); };
             m_OnBob = e => { if (!m_Refreshing) SetViewBobScale(e.newValue); };
+            m_OnUiScale = e => { if (!m_Refreshing) SetUiScale(e.newValue); };
             m_OnInvert = e => { if (!m_Refreshing) SetInvertY(e.newValue); };
             m_OnMaster = VolumeCallback(m_MasterVolume, SetMasterVolume);
             m_OnMusic = VolumeCallback(m_MusicVolume, SetMusicVolume);
@@ -173,6 +176,12 @@ namespace NullSpace.UI
                 m_Bob.lowValue = 0f;
                 m_Bob.highValue = 1f;
                 m_Bob.RegisterValueChangedCallback(m_OnBob);
+            }
+            if (m_UiScale != null)
+            {
+                m_UiScale.lowValue = GameSettings.MinUiScale;
+                m_UiScale.highValue = GameSettings.MaxUiScale;
+                m_UiScale.RegisterValueChangedCallback(m_OnUiScale);
             }
             WireVolume(m_MasterVolume, m_OnMaster);
             WireVolume(m_MusicVolume, m_OnMusic);
@@ -229,6 +238,7 @@ namespace NullSpace.UI
             m_Sensitivity?.UnregisterValueChangedCallback(m_OnSensitivity);
             m_Fov?.UnregisterValueChangedCallback(m_OnFov);
             m_Bob?.UnregisterValueChangedCallback(m_OnBob);
+            m_UiScale?.UnregisterValueChangedCallback(m_OnUiScale);
             m_MasterVolume?.UnregisterValueChangedCallback(m_OnMaster);
             m_MusicVolume?.UnregisterValueChangedCallback(m_OnMusic);
             m_EffectsVolume?.UnregisterValueChangedCallback(m_OnEffects);
@@ -273,6 +283,7 @@ namespace NullSpace.UI
             SetText("settings-display-mode-label", "settings.displayMode");
             SetText("settings-resolution-label", "settings.resolution");
             SetText("settings-vsync-label", "settings.vsync");
+            SetText("settings-" + "ui-scale-label", "settings.uiScale");
             SetText("settings-frame-cap-label", "settings.frameCap");
             SetText("settings-defaults", "settings.defaults");
             SetText("settings-back", "settings.back");
@@ -357,6 +368,12 @@ namespace NullSpace.UI
         public void SetFieldOfView(float degrees)
         {
             GameSettings.SetFieldOfView(Mathf.Round(degrees));
+            Refresh();
+        }
+
+        public void SetUiScale(float scale)
+        {
+            GameSettings.SetUiScale(Mathf.Round(scale * 20f) / 20f);
             Refresh();
         }
 
@@ -581,6 +598,9 @@ namespace NullSpace.UI
                 float bob = GameSettings.ViewBobScale(DefaultViewBobScale);
                 m_Bob?.SetValueWithoutNotify(bob);
                 if (m_BobValue != null) m_BobValue.text = UiText.Get("settings.viewBobValue", bob * 100f);
+
+                m_UiScale?.SetValueWithoutNotify(GameSettings.UiScale);
+                if (m_UiScaleValue != null) m_UiScaleValue.text = UiText.Get("settings.viewBobValue", GameSettings.UiScale * 100f);
 
                 m_MasterVolume?.SetValueWithoutNotify(GameSettings.MasterVolume);
                 if (m_MasterVolumeValue != null)

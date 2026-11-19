@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NullSpace.Core;
 using NullSpace.Player;
@@ -95,6 +96,8 @@ namespace NullSpace.UI
 
         /// <summary>Current toast text, empty when hidden (for tests).</summary>
         public string ToastText => Time.time < m_ToastUntil && m_ToastText != null ? m_ToastText.text : "";
+        /// <summary>The ROTATE / CONNECT / FOLD mode line while it is shown (tests).</summary>
+        public string ModeHintText => m_Hint != null && m_Hint.ClassListContains(HintVisibleClass) ? m_Hint.text : "";
 
         void OnEnable()
         {
@@ -268,7 +271,10 @@ namespace NullSpace.UI
                 if (connectMode == ConnectMode.SelectSource)
                 {
                     string aimed = connect.AimedSocket != null ? RoomGraphManager.ShortName(connect.AimedSocket) : "--";
-                    m_Hint.text = UiText.Get("connect.aimSource", aimed, Key("RotateExecute"), Key("Cancel"));
+                    m_Hint.text = (connect.AimedIsFixed
+                            ? UiText.Get("connect.aimFixed", aimed, Key("Cancel"))
+                            : UiText.Get("connect.aimSource", aimed, Key("RotateExecute"), Key("Cancel")))
+                        + "\n" + UiText.Get("connect.roomRed", RedDoorList());
                 }
                 else if (connectMode == ConnectMode.SelectTarget)
                 {
@@ -468,10 +474,60 @@ namespace NullSpace.UI
         void OnRejected(RotationRejection rejection)
         {
             string key = RejectionKey(rejection);
-            if (key != null) ShowToast(info: false, () => UiText.Get(key));
+            if (key != null) ShowRejection(key, () => UiText.Get(key), () => UiText.Get(key + ".more"));
         }
 
-        void OnConnectRejected(string key) => ShowToast(info: false, () => UiText.Get(key));
+        void OnConnectRejected(string key)
+        {
+            Func<string> more = null;
+            if (key == ConnectController.RejectionKey(ConnectRejection.NotReconfigurable)) more = () => UiText.Get(key + ".more", RedDoorList());
+            else if (key == "connect.reject.aimDoor" || key == "connect.reject.noTargets") more = () => UiText.Get(key + ".more");
+            ShowRejection(key, () => UiText.Get(key), more);
+        }
+
+        /// <summary>The current room's red doors with where they are ("404-3 (ceiling)"), or "none" in this room.</summary>
+        string RedDoorList()
+        {
+            if (connect == null) return "";
+            var names = new List<string>();
+            foreach (string id in connect.RedDoorsInRoom())
+            {
+                DoorCategory place = connect.PlaceOf(id);
+                string name = RoomGraphManager.ShortName(id);
+                names.Add(place == DoorCategory.Wall ? name : UiText.Get(place == DoorCategory.Ceiling ? "connect.place.ceiling" : "connect.place.floor", name));
+            }
+            return names.Count > 0 ? string.Join(UiText.Get("connect.listSeparator"), names) : UiText.Get("connect.redNone");
+        }
+
+        // Playtest 2026-11-18 (chapter 4): rejections were short toasts the player hit again and again (a fixed door 12
+        // times, a blocked exit pushed into for a second). The same rejection again within RepeatWindow, as a new try or
+        // held for HoldEscalate, shows the longer explanation for twice as long.
+        const float RepeatWindow = 6f, NewAttemptGap = 0.3f, HoldEscalate = 1f;
+        string m_RejectKey;
+        float m_RejectLast = float.NegativeInfinity, m_RejectBurstStart;
+        int m_RejectAttempts;
+
+        /// <summary>The last rejection toast showed its longer explanation (tests).</summary>
+        public bool RejectionExplained { get; private set; }
+
+        void ShowRejection(string key, Func<string> render, Func<string> more)
+        {
+            float now = Time.time;
+            if (key != m_RejectKey || now - m_RejectLast > RepeatWindow)
+            {
+                m_RejectKey = key;
+                m_RejectAttempts = 0;
+                m_RejectLast = float.NegativeInfinity;
+            }
+            if (now - m_RejectLast > NewAttemptGap)
+            {
+                m_RejectAttempts++;
+                m_RejectBurstStart = now;
+            }
+            m_RejectLast = now;
+            RejectionExplained = more != null && (m_RejectAttempts >= 2 || now - m_RejectBurstStart >= HoldEscalate);
+            ShowToast(info: false, RejectionExplained ? more : render, RejectionExplained ? ToastSeconds * 2f : ToastSeconds);
+        }
 
         void OnUndone() => ShowToast(info: true, () => UiText.Get("hud.undo.done"));
         void OnUndoRejected() => ShowToast(info: false, () => UiText.Get("hud.undo.none"));
@@ -490,8 +546,12 @@ namespace NullSpace.UI
             });
         }
 
-        void OnBlocked(string socketId) =>
-            ShowToast(info: false, () => UiText.Get("toast.exitBlocked", RoomGraphManager.ShortName(socketId)));
+        void OnBlocked(string socketId)
+        {
+            string key = traversal != null && traversal.LastBlockedByBox ? "toast.exitBlockedBox" : "toast.exitBlocked";
+            string name = RoomGraphManager.ShortName(socketId);
+            ShowRejection(key, () => UiText.Get(key, name), () => UiText.Get(key + ".more", name));
+        }
 
         // Chapter 2: the player was stopped by a box-only door (ObjectOnly).
         void OnPassRefused(string socketId, PassBlock why) =>
@@ -513,13 +573,13 @@ namespace NullSpace.UI
 
         Func<string> m_ToastRender;
 
-        void ShowToast(bool info, Func<string> render)
+        void ShowToast(bool info, Func<string> render, float seconds = ToastSeconds)
         {
             if (m_ToastText == null) return;
             m_ToastRender = render;
             m_ToastText.text = render();
             m_Toast.EnableInClassList(ToastInfoClass, info);
-            m_ToastUntil = Time.time + ToastSeconds;
+            m_ToastUntil = Time.time + seconds;
         }
 
         public static string RejectionText(RotationRejection rejection)

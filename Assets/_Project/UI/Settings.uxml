@@ -60,6 +60,11 @@
                     <ui:Label name="settings-frame-cap-label" class="settings-label" text="FRAME RATE CAP" />
                     <ui:Button name="settings-frame-cap" class="menu-button settings-cycle" text="UNLIMITED" />
                 </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-ui-scale-label" class="settings-label" text="UI SCALE" />
+                    <ui:Slider name="settings-ui-scale" class="settings-slider" low-value="0.8" high-value="1.5" value="1" />
+                    <ui:Label name="settings-ui-scale-value" class="settings-value" text="100%" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="settings-page-audio" class="settings-page">
             <ui:VisualElement class="settings-row">

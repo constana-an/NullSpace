@@ -18,6 +18,7 @@ namespace NullSpace.Core
         const string InvertYKey = "NullSpace.Settings.InvertY";
         const string FovKey = "NullSpace.Settings.FieldOfView";
         const string BobKey = "NullSpace.Settings.ViewBobScale";
+        const string UiScaleKey = "NullSpace.Settings.UiScale";
         const string LanguageKey = "NullSpace.Settings.Language";
         const string MasterVolumeKey = "NullSpace.Settings.MasterVolume";
         const string MusicVolumeKey = "NullSpace.Settings.MusicVolume";
@@ -28,6 +29,17 @@ namespace NullSpace.Core
         public const bool DefaultInvertY = false;
         public const float DefaultFieldOfView = 75f;
         public const float DefaultViewBobScale = 1f;
+
+        /// <summary>UI scale (polish 2026-11-19): multiplies every UI Toolkit panel (HUD, menus) on top of the 1080p reference.</summary>
+        public const float DefaultUiScale = 1f, MinUiScale = 0.8f, MaxUiScale = 1.5f;
+
+        public static float UiScale => PlayerPrefs.HasKey(UiScaleKey) ? Mathf.Clamp(PlayerPrefs.GetFloat(UiScaleKey), MinUiScale, MaxUiScale) : DefaultUiScale;
+
+        public static void SetUiScale(float scale)
+        {
+            PlayerPrefs.SetFloat(UiScaleKey, Mathf.Clamp(scale, MinUiScale, MaxUiScale));
+            Save();
+        }
 
         public const float MinFieldOfView = 60f;
         public const float MaxFieldOfView = 100f;
@@ -153,6 +165,7 @@ namespace NullSpace.Core
             PlayerPrefs.DeleteKey(InvertYKey);
             PlayerPrefs.DeleteKey(FovKey);
             PlayerPrefs.DeleteKey(BobKey);
+            PlayerPrefs.DeleteKey(UiScaleKey);
             PlayerPrefs.DeleteKey(MasterVolumeKey);
             PlayerPrefs.DeleteKey(MusicVolumeKey);
             PlayerPrefs.DeleteKey(EffectsVolumeKey);
@@ -169,7 +182,7 @@ namespace NullSpace.Core
         /// <summary>One line for Player.log / the F3 overlay.</summary>
         public static string Describe(float fallbackSensitivity, bool fallbackInvert, float fallbackFov, float fallbackBob) =>
             $"sensitivity={MouseSensitivity(fallbackSensitivity):0.###} invertY={InvertY(fallbackInvert)} " +
-            $"fov={FieldOfView(fallbackFov):0} bob={ViewBobScale(fallbackBob):0.##} comfort={ComfortSettings.Rotation} " +
+            $"fov={FieldOfView(fallbackFov):0} bob={ViewBobScale(fallbackBob):0.##} ui={UiScale:0.##} comfort={ComfortSettings.Rotation} " +
             $"master={MasterVolume:0.##} music={MusicVolume:0.##} effects={EffectsVolume:0.##}";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

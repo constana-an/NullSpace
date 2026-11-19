@@ -212,6 +212,35 @@ namespace NullSpace.Rooms
             UpdateHighlights();
         }
 
+        /// <summary>
+        /// The current room's red doors that can be chosen as a source (reconfigurable and enabled), sorted. Playtest
+        /// 2026-11-18: in chapter 4 most CONNECT rejections were "fixed door" on the open classroom door the crosshair
+        /// happened to rest on, while the room's red door was a hatch overhead; the HUD lists these with where they are.
+        /// </summary>
+        public List<string> RedDoorsInRoom()
+        {
+            var list = new List<string>();
+            RoomShell room = CurrentRoom;
+            if (room == null || graph == null) return list;
+            foreach (DoorOpening door in room.Doors)
+            {
+                DoorSocketInfo info = graph.Graph.Socket(door.socketId);
+                if (info != null && info.IsReconfigurable && info.IsEnabled) list.Add(door.socketId);
+            }
+            list.Sort(string.CompareOrdinal);
+            return list;
+        }
+
+        /// <summary>Where a door of the current room is: Floor / Ceiling hatch or Wall (live, so after ROTATE too).</summary>
+        public DoorCategory PlaceOf(string socketId)
+        {
+            RoomShell room = graph != null ? graph.RoomOf(socketId) : null;
+            return room != null ? room.GetDoorFrame(socketId).Category : DoorCategory.Wall;
+        }
+
+        /// <summary>The aimed door is a fixed (navy / wooden) one: the HUD says so before the player confirms.</summary>
+        public bool AimedIsFixed => AimedSocket != null && graph != null && graph.Graph.Socket(AimedSocket) is DoorSocketInfo i && !i.IsReconfigurable;
+
         /// <summary>The nearest door of the current room whose opening (plus frame) is under the crosshair.</summary>
         public string FindAimedSocket()
         {
@@ -232,7 +261,7 @@ namespace NullSpace.Rooms
                 AddFrame(m_FlashA);
                 AddFrame(m_FlashB);
             }
-            if (blinkOn && Mode == ConnectMode.SelectSource) AddFrame(AimedSocket);
+            if (blinkOn && Mode == ConnectMode.SelectSource && !AimedIsFixed) AddFrame(AimedSocket); // a fixed door is not a candidate
             if (blinkOn && Mode == ConnectMode.SelectTarget)
             {
                 AddFrame(Source);

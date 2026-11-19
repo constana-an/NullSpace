@@ -432,6 +432,9 @@ namespace NullSpace.Rooms
             return Mathf.Max(0f, gap);
         }
 
+        /// <summary>The last blocked exit was blocked by a movable box (not by walls / fixtures): the HUD names it.</summary>
+        public bool LastBlockedByBox { get; private set; }
+
         /// <summary>
         /// Exit box test for the player. Room geometry and fixtures always block. A movable object blocks too, except in
         /// a level with <c>objectTraversal</c> (Ch2 auto-nudge): then every object in the exit box is moved clear
@@ -440,6 +443,7 @@ namespace NullSpace.Rooms
         /// </summary>
         bool IsExitBlocked(RoomShell room, string targetId, Vector3 center, Vector3 halfExtents, Quaternion rotation)
         {
+            LastBlockedByBox = false;
             // Shrunk so a box resting against the floor or the wall's inner face is not "blocked" by them.
             Vector3 half = Vector3.Max(halfExtents - Vector3.one * ExitBoxShrink, Vector3.one * 0.01f);
             int count = Physics.OverlapBoxNonAlloc(center, half, s_Overlaps, rotation, ~0, QueryTriggerInteraction.Ignore);
@@ -451,7 +455,7 @@ namespace NullSpace.Rooms
                 MovableBody body = s_Overlaps[i].GetComponent<MovableBody>();
                 if (body != null)
                 {
-                    if (!nudge) return true;
+                    if (!nudge) return LastBlockedByBox = true;
                     if (!m_Nudge.Contains(body)) m_Nudge.Add(body);
                     continue;
                 }
@@ -467,7 +471,7 @@ namespace NullSpace.Rooms
                 if (!body.TryPlanNudge(door, center, halfExtents, rotation, out Vector3 target))
                 {
                     for (int i = m_NudgeFrom.Count - 1; i >= 0; i--) m_Nudge[i].UndoNudge(m_NudgeFrom[i]);
-                    return true;
+                    return LastBlockedByBox = true;
                 }
                 m_NudgeFrom.Add(body.transform.position);
                 body.ApplyNudge(target);
