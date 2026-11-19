@@ -41,7 +41,7 @@ namespace NullSpace.Rendering
         public float Progress { get; private set; }
 
         /// <summary>Scissors position in sheet space (tests).</summary>
-        public Vector3 ScissorsLocal => scissors != null ? scissors.localPosition : Vector3.zero;
+        public Vector3 ScissorsLocal { get; private set; }
 
         void Start()
         {
@@ -81,8 +81,12 @@ namespace NullSpace.Rendering
             if (scissors != null)
             {
                 var (pos, dir) = PointAt(cutTo);
-                scissors.localPosition = new Vector3(pos.x, pos.y, lineZ - 0.002f);
-                scissors.localRotation = Quaternion.AngleAxis(Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg, Vector3.forward);
+                // the scissors are a sibling (a direct Geometry child, so RoomGraphManager hides them with the panel):
+                // place them in sheet space through this transform, which sits at the sheet's centre and rotation
+                ScissorsLocal = new Vector3(pos.x, pos.y, lineZ - 0.002f);
+                Quaternion along = Quaternion.AngleAxis(Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg, Vector3.forward);
+                scissors.position = transform.TransformPoint(ScissorsLocal);
+                scissors.rotation = transform.rotation * along;
             }
             // the blades snip while the cut runs, rest half open otherwise
             float open = snipClock > 0f ? Mathf.Abs(Mathf.Sin(snipClock * SnipHz * Mathf.PI)) : 1f;

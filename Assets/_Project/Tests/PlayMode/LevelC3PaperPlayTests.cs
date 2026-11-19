@@ -180,6 +180,10 @@ namespace NullSpace.Tests.PlayMode
             Assert.Greater(SlitVerts(HC), 0, "the cut part is a slit");
             Assert.Less(sheet.dashes.sharedMesh.vertexCount, restDashes, "dashes behind the scissors are gone");
             Assert.Greater(Vector3.Distance(sheet.ScissorsLocal, rest), 1f, "the scissors ride the line");
+            // ... on the sheet itself, in the world (they once landed at the room origin, out of sight)
+            Vector3 onSheet = Vector3.ProjectOnPlane(sheet.scissors.position - f.Center, f.Normal);
+            Assert.Less(onSheet.magnitude, 0.75f * Mathf.Max(f.Width, f.Height), "scissors drawn on the panel");
+            Assert.Less(Mathf.Abs(Vector3.Dot(sheet.scissors.position - f.Center, f.Normal)), f.Thickness, "scissors on the panel's face");
             Release(m_Keyboard.eKey);
             yield return null;
             yield return null;
