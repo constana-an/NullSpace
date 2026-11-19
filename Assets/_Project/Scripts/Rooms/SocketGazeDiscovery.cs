@@ -96,6 +96,9 @@ namespace NullSpace.Rooms
             {
                 Collider c = s_Hits[i].collider;
                 if (c.GetComponentInParent<PlayerMotor>() != null) continue;
+                // A player-only plate in a narrow light hole (#46) is an opening for sight as well as light
+                // (chapter 3 A2's documented view from O crosses two of them).
+                if (ApertureGrate.Is(c)) continue;
                 if (!WindowGlass.Is(c)) return false;
                 glass = true;
             }
