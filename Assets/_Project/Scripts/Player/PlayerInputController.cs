@@ -77,6 +77,13 @@ namespace NullSpace.Player
         /// <summary>Why move input is not reaching the motor this frame ("" = it is). For the F3 overlay and tests.</summary>
         public string BlockReason { get; private set; } = "";
 
+        /// <summary>Interact went down this frame with input free and neither a cut nor an interactable took it
+        /// (chapter 4 props: "put the chalk back").</summary>
+        public bool InteractUnclaimed { get; private set; }
+
+        /// <summary>Interact or the primary button (left mouse / right trigger) is held: props that draw read it.</summary>
+        public bool UseHeld => m_Interact != null && (m_Interact.IsPressed() || (LookCaptured && m_Confirm.IsPressed()));
+
         /// <summary>The Move action's value this frame, whether or not it reached the motor.</summary>
         public Vector2 RawMove { get; private set; }
 
@@ -305,6 +312,7 @@ namespace NullSpace.Player
         void Update()
         {
             LogMoveKeys();
+            InteractUnclaimed = false;
             Vector2 raw = m_Move.ReadValue<Vector2>();
             RawMove = raw;
             if ((raw - m_LoggedMove).sqrMagnitude > 1e-4f)
@@ -422,7 +430,7 @@ namespace NullSpace.Player
                 }
             }
             UpdateDriftWatch();
-            if (idle && m_Interact.WasPressedThisFrame() && (cut == null || cut.AimedCut == null)) interaction.TryInteract();
+            if (idle && m_Interact.WasPressedThisFrame() && (cut == null || cut.AimedCut == null)) InteractUnclaimed = !interaction.TryInteract();
 
             if (!folding && m_Scan.WasPressedThisFrame())
             {

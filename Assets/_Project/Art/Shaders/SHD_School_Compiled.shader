@@ -37,6 +37,8 @@ Shader "NullSpace/SHD_School_Compiled"
         [NoScaleOffset] _Tex5 ("Desk wood", 2D) = "white" {}
         [NoScaleOffset] _Tex6 ("Blackboard", 2D) = "white" {}
         _Exposure ("Exposure", Range(0.1, 8)) = 1.6
+        _ClipMin ("Hidden box min (world; keyword _CLIPBOX)", Vector) = (0, 0, 0, 0)
+        _ClipMax ("Hidden box max (world; keyword _CLIPBOX)", Vector) = (0, 0, 0, 0)
         _Emissive ("Emissive multiplier (mode 1)", Range(0, 20)) = 4
         _UnlitLight ("Light for unlit surfaces (mode 2)", Range(0, 4)) = 1
         _Saturation ("Saturation after the curve", Range(0, 2)) = 1
@@ -68,6 +70,8 @@ Shader "NullSpace/SHD_School_Compiled"
 
         CBUFFER_START(UnityPerMaterial)
             half _Exposure;
+            float4 _ClipMin;
+            float4 _ClipMax;
             half _Emissive;
             half _UnlitLight;
             half _Saturation;
@@ -97,6 +101,13 @@ Shader "NullSpace/SHD_School_Compiled"
         TEXTURE2D(_Tex4);
         TEXTURE2D(_Tex5);
         TEXTURE2D(_Tex6);
+        // Chapter 4 props (Editor/SchoolProps.cs): one world box of the compiled room is not drawn (an interactive copy
+        // of what was there takes its place: 501's eraser, a specimen-cabinet cell in N302). Off unless the keyword is on.
+        #if defined(_CLIPBOX)
+            #define SCHOOL_CLIPBOX(p) if (all((p) > _ClipMin.xyz) && all((p) < _ClipMax.xyz)) discard
+        #else
+            #define SCHOOL_CLIPBOX(p)
+        #endif
         ENDHLSL
 
         Pass
@@ -112,6 +123,7 @@ Shader "NullSpace/SHD_School_Compiled"
             #pragma fragment Frag
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
+            #pragma shader_feature_local _CLIPBOX
 
             struct Attributes
             {
@@ -221,6 +233,7 @@ Shader "NullSpace/SHD_School_Compiled"
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
+                SCHOOL_CLIPBOX(input.positionWS);
                 float3 toCam = _WorldSpaceCameraPos - input.positionWS;
                 float dist = length(toCam);
                 float3 view = toCam / max(dist, 1e-4);
@@ -337,6 +350,7 @@ Shader "NullSpace/SHD_School_Compiled"
             #pragma vertex DepthVert
             #pragma fragment DepthFrag
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _CLIPBOX
 
             struct Attributes
             {
@@ -344,13 +358,26 @@ Shader "NullSpace/SHD_School_Compiled"
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
-            float4 DepthVert(Attributes input) : SV_POSITION
+            struct DepthVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+            };
+
+            DepthVaryings DepthVert(Attributes input)
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                return TransformObjectToHClip(input.positionOS.xyz);
+                DepthVaryings o;
+                o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                return o;
             }
 
-            half DepthFrag() : SV_Target { return 0; }
+            half DepthFrag(DepthVaryings input) : SV_Target
+            {
+                SCHOOL_CLIPBOX(input.positionWS);
+                return 0;
+            }
             ENDHLSL
         }
 
@@ -366,6 +393,7 @@ Shader "NullSpace/SHD_School_Compiled"
             #pragma vertex NormalsVert
             #pragma fragment NormalsFrag
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _CLIPBOX
 
             struct Attributes
             {
@@ -378,19 +406,22 @@ Shader "NullSpace/SHD_School_Compiled"
             {
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
             };
 
             Varyings NormalsVert(Attributes input)
             {
                 Varyings o;
                 UNITY_SETUP_INSTANCE_ID(input);
-                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 return o;
             }
 
             half4 NormalsFrag(Varyings input) : SV_Target
             {
+                SCHOOL_CLIPBOX(input.positionWS);
                 return half4(NormalizeNormalPerPixel(input.normalWS), 0);
             }
             ENDHLSL

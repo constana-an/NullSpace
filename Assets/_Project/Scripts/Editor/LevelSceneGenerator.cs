@@ -166,6 +166,7 @@ namespace NullSpace.EditorTools
             {
                 LevelBuildContext ctx = LevelGameplayBuilder.Build(level, Load<TextAsset>(jsonPath), shared, style.PartRenderer);
                 LevelPresentationBuilder.Decorate(style, ctx);
+                if (style is SchoolLevelStyle && SchoolProps.Build(ctx) is string props) Debug.Log(props); // ch4 interactive props (own colliders)
                 RoomVisibilityBake.Bake(level); // Ch4 §4: only levels with "culling": true get the table
 
                 Directory.CreateDirectory(ScenesFolder);
