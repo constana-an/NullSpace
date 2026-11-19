@@ -18,6 +18,11 @@
 // so the result is the same whichever rooms are culled. A filmic curve (Narkowicz ACES fit) maps the HDR result
 // after _Exposure; real-time gameplay objects keep their own (untonemapped) look.
 // Outdoor surfaces of a room (facade tile, texture id 3) are scaled by _FacadeLight = exterior exposure / the room's.
+// Weathering (2026-11-19, exterior polish; all off at 0, so rooms keep their look unless set): _FacadeWeather darkens
+// outdoor walls (facade tile in rooms, every vertical face of the exterior) with grime at the foot, a shadow line under
+// each 4 m floor line and rain streaks running down from it; _GroundWeather breaks up the open ground (unlit far ground,
+// track, grass: patches, mowing stripes, wear) and dapples the unlit tree crowns; _SkyLayers adds a deeper zenith, a
+// brighter horizon band and thin high cirrus to the dome (never to the cumulus puffs). World-space value noise only.
 // SRP Batcher compatible.
 Shader "NullSpace/SHD_School_Compiled"
 {
@@ -44,6 +49,13 @@ Shader "NullSpace/SHD_School_Compiled"
         _HazeSunColor ("Haze colour toward the sun", Color) = (1.0, 0.92, 0.80, 1)
         _HazeStart ("Haze start (m)", Float) = 40
         _HazeDistance ("Haze distance (m)", Float) = 260
+        _FacadeWeather ("Facade grime / rain streaks", Range(0, 1)) = 0
+        _GroundWeather ("Ground patches / tree dapple", Range(0, 1)) = 0
+        _SkyLayers ("Sky gradient / cirrus", Range(0, 1)) = 0
+        _GroundY ("Ground level (m)", Float) = -0.15
+        [NoScaleOffset] _ShadeMask ("Unlit-ground shade (R: 1 lit, 0 shade; Editor/SchoolExterior.cs)", 2D) = "white" {}
+        _ShadeRect ("Shade mask rect (world x, z min; x, z size)", Vector) = (0, 0, 1, 1)
+        _ShadeColor ("Shade colour on unlit ground", Color) = (0.56, 0.60, 0.72, 1)
     }
 
     SubShader
@@ -68,8 +80,16 @@ Shader "NullSpace/SHD_School_Compiled"
             half4 _HazeSunColor;
             float _HazeStart;
             float _HazeDistance;
+            half _FacadeWeather;
+            half _GroundWeather;
+            half _SkyLayers;
+            float _GroundY;
+            float4 _ShadeRect;
+            half4 _ShadeColor;
+            float4 _Light_TexelSize;
         CBUFFER_END
         TEXTURE2D(_Light); SAMPLER(sampler_Light);
+        TEXTURE2D(_ShadeMask);
         TEXTURE2D(_Tex0); SAMPLER(sampler_Tex0);
         TEXTURE2D(_Tex1);
         TEXTURE2D(_Tex2);
@@ -154,6 +174,43 @@ Shader "NullSpace/SHD_School_Compiled"
                 return half3(1, 1, 1);
             }
 
+            float Hash21(float2 p)
+            {
+                p = frac(p * float2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return frac(p.x * p.y);
+            }
+
+            float Noise2(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                float2 u = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(Hash21(i), Hash21(i + float2(1, 0)), u.x), lerp(Hash21(i + float2(0, 1)), Hash21(i + float2(1, 1)), u.x), u.y);
+            }
+
+            float Fbm2(float2 p)
+            {
+                return Noise2(p) * 0.55 + Noise2(p * 2.07 + 17.1) * 0.3 + Noise2(p * 4.13 + 41.7) * 0.15;
+            }
+
+            // multiplier for an outdoor wall: grime at the foot, a dark line under each floor line, rain streaks below it
+            half FacadeWeather(float3 pos, float3 n)
+            {
+                float2 t = normalize(float2(-n.z, n.x) + 1e-5);
+                float along = dot(pos.xz, t);
+                float h = pos.y - _GroundY;
+                float foot = (1.0 - smoothstep(0.0, 0.9 + 0.5 * Noise2(float2(along * 0.7, 3.1)), h)) * (0.55 + 0.45 * Noise2(float2(along * 2.3, 7.7)));
+                float lineY = ceil((pos.y - 0.02) / 4.0) * 4.0;          // the floor line above this point
+                float below = lineY - pos.y;
+                float storey = lineY / 4.0;
+                float col = Noise2(float2(along * 2.6, storey * 7.3));
+                float len = 0.5 + 1.9 * Noise2(float2(along * 0.9, storey * 3.1 + 5.0));
+                float streak = saturate(col * 2.2 - 1.1) * (1.0 - smoothstep(0.0, len, below)) * (0.6 + 0.4 * Noise2(float2(along * 21.0, pos.y * 1.3)));
+                float under = 1.0 - smoothstep(0.0, 0.22, below);
+                float mottle = Fbm2(float2(along, pos.y) * 0.45) - 0.5;
+                return (half)(1.0 - _FacadeWeather * saturate(0.20 * foot + 0.16 * streak + 0.10 * under + 0.10 * mottle));
+            }
+
             half3 Filmic(half3 x)
             {
                 // Narkowicz 2015 ACES fit, linear in / linear out
@@ -173,6 +230,21 @@ Shader "NullSpace/SHD_School_Compiled"
                     // sky dome: vertex colour + a soft warm glow round the sun
                     half glow = pow(saturate(dot(-view, toSun)), 6.0);
                     half3 sky = input.tint * _UnlitLight + _HazeSunColor.rgb * glow * 0.35;
+                    if (_SkyLayers > 0.0)
+                    {
+                        float3 d = -view;
+                        half blue = saturate((input.tint.b - input.tint.r) * 6.0);      // the dome, not the cloud puffs
+                        float el = saturate(d.y);
+                        // deeper blue overhead, a pale band along the horizon
+                        sky *= lerp(1.0, lerp(1.06, 0.82, smoothstep(0.15, 0.85, el)), _SkyLayers * blue);
+                        sky = lerp(sky, half3(0.86, 0.89, 0.92), _SkyLayers * blue * 0.35 * (1.0 - smoothstep(0.0, 0.12, el)));
+                        // thin cirrus, stretched along one wind direction, in the middle of the sky
+                        float2 q = d.xz / (d.y + 0.25);
+                        q = float2(q.x * 0.8 + q.y * 0.6, -q.x * 0.6 + q.y * 0.8) * float2(1.2, 5.5);
+                        float c = saturate(Fbm2(q + 3.7) * 1.9 - 1.0);
+                        c *= smoothstep(0.12, 0.35, el) * (1.0 - smoothstep(0.75, 0.97, el));
+                        sky = lerp(sky, half3(0.95, 0.96, 0.98) * _UnlitLight, c * 0.55 * _SkyLayers * blue);
+                    }
                     return half4(Filmic(sky * _Exposure), 1);
                 }
                 half3 albedo = Albedo(input.id.x, input.uvTex.xy) * input.tint;
@@ -180,6 +252,16 @@ Shader "NullSpace/SHD_School_Compiled"
                 if (input.id.y < 0.5)
                 {
                     half3 light = SAMPLE_TEXTURE2D(_Light, sampler_Light, input.uvLight).rgb;
+                    if (_GroundWeather > 0.0 && input.normalWS.y > 0.7 && input.positionWS.y < _GroundY + 0.2)
+                    {
+                        // open ground of the exterior: its light map is 6.4 texels per metre, so tree and wall shadows
+                        // came out stair-stepped; a small tent filter softens the steps into a penumbra
+                        float2 o = _Light_TexelSize.xy * 1.25;
+                        light = light * 0.28 + 0.18 * (SAMPLE_TEXTURE2D(_Light, sampler_Light, input.uvLight + float2(o.x, o.y)).rgb
+                              + SAMPLE_TEXTURE2D(_Light, sampler_Light, input.uvLight + float2(-o.x, o.y)).rgb
+                              + SAMPLE_TEXTURE2D(_Light, sampler_Light, input.uvLight + float2(o.x, -o.y)).rgb
+                              + SAMPLE_TEXTURE2D(_Light, sampler_Light, input.uvLight + float2(-o.x, -o.y)).rgb);
+                    }
                     lit = albedo * light;
                     // facade tile is only ever outdoors: a room's outside faces are exposed like the exterior, not
                     // like its interior (white tile in the sun saturates at the interior exposure)
@@ -196,6 +278,40 @@ Shader "NullSpace/SHD_School_Compiled"
                     lit = albedo * _Emissive;
                 else
                     lit = albedo * _UnlitLight;
+                float3 nW = normalize(input.normalWS);
+                if (_FacadeWeather > 0.0 && input.id.y < 2.5 && abs(input.id.y - 1.0) > 0.5 && abs(nW.y) < 0.35)
+                {
+                    // rooms: their outdoor faces only (facade tile); the exterior (its id 3 too, and every unlit wall)
+                    if ((input.id.x > 2.5 && input.id.x < 3.5) || _GroundWeather > 0.0) lit *= FacadeWeather(input.positionWS, nW);
+                }
+                if (_GroundWeather > 0.0 && input.id.y > 1.5 && input.id.y < 2.5)
+                {
+                    float3 p = input.positionWS;
+                    half3 t = input.tint;
+                    bool green = t.g > t.r * 1.12 && t.g > t.b * 1.1;
+                    if (nW.y > 0.7 && p.y < _GroundY + 0.2)
+                    {
+                        // open ground: broad patches, finer grain; grass gets mowing stripes, the track lane wear
+                        float m = (Fbm2(p.xz * 0.06) - 0.5) * 0.16 + (Noise2(p.xz * 1.7) - 0.5) * 0.06;
+                        if (green) m += (frac(p.x / 6.0) < 0.5 ? 0.045 : -0.035) + (Fbm2(p.xz * 0.35 + 9.0) - 0.5) * 0.10;
+                        else if (t.r > t.g * 1.5) m += (Fbm2(float2(p.x * 0.12, p.z * 0.9)) - 0.5) * 0.12;
+                        lit *= 1.0 + m * _GroundWeather;
+                        // trees' and the perimeter wall's shade on ground the bake never saw (unlit: track, pitch, court,
+                        // the ground beyond the baked patch): a soft mask drawn at generation time
+                        float2 su = (p.xz - _ShadeRect.xy) / _ShadeRect.zw;
+                        if (all(su > 0.0) && all(su < 1.0))
+                        {
+                            half lightK = SAMPLE_TEXTURE2D(_ShadeMask, sampler_Light, su).r;
+                            lit *= lerp(_ShadeColor.rgb, half3(1, 1, 1), lightK);
+                        }
+                    }
+                    else if (green && p.y > _GroundY + 1.5)
+                    {
+                        // tree crowns: leafy clumps over the flat facets, darker underneath
+                        float clump = Noise2(p.xz * 1.9 + p.y * 1.3) * 0.6 + Noise2(p.xy * 3.7 + p.z) * 0.4;
+                        lit *= 1.0 + _GroundWeather * ((clump - 0.5) * 0.34 - 0.18 * saturate(-nW.y));
+                    }
+                }
                 half3 c = Filmic(lit * _Exposure);
                 half haze = 1.0 - exp(-max(0.0, dist - _HazeStart) / _HazeDistance);
                 half sunward = pow(saturate(dot(-view, toSun) * 0.5 + 0.5), 3.0);

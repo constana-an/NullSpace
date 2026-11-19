@@ -1,0 +1,410 @@
+{
+ "shots": [
+  {
+   "name": "Y01_porch_out",
+   "eye": {
+    "x": 36,
+    "y": 1.5,
+    "z": -8.0
+   },
+   "yaw": 180,
+   "pitch": 0,
+   "roll": 0
+  },
+  {
+   "name": "Y02_circle_back",
+   "eye": {
+    "x": 19,
+    "y": 1.5,
+    "z": -22.5
+   },
+   "yaw": 35,
+   "pitch": 6,
+   "roll": 0
+  },
+  {
+   "name": "Y03_SW_corner_NE",
+   "eye": {
+    "x": -40,
+    "y": 1.5,
+    "z": -36
+   },
+   "yaw": 50,
+   "pitch": 2,
+   "roll": 0
+  },
+  {
+   "name": "Y04_SE_corner_NW",
+   "eye": {
+    "x": 70,
+    "y": 1.5,
+    "z": -36
+   },
+   "yaw": 305,
+   "pitch": 2,
+   "roll": 0
+  },
+  {
+   "name": "Y05_east_court_west",
+   "eye": {
+    "x": 66,
+    "y": 1.5,
+    "z": -12
+   },
+   "yaw": 262,
+   "pitch": 3,
+   "roll": 0
+  },
+  {
+   "name": "Y06_west_end_east",
+   "eye": {
+    "x": -40,
+    "y": 1.5,
+    "z": -11
+   },
+   "yaw": 95,
+   "pitch": 3,
+   "roll": 0
+  },
+  {
+   "name": "Y07_circle_south",
+   "eye": {
+    "x": 19,
+    "y": 1.5,
+    "z": -22
+   },
+   "yaw": 180,
+   "pitch": 2,
+   "roll": 0
+  },
+  {
+   "name": "Y08_west_goal",
+   "eye": {
+    "x": 6,
+    "y": 1.5,
+    "z": -22.5
+   },
+   "yaw": 270,
+   "pitch": -2,
+   "roll": 0
+  },
+  {
+   "name": "Y09_facade_up",
+   "eye": {
+    "x": 25,
+    "y": 1.5,
+    "z": -11
+   },
+   "yaw": 0,
+   "pitch": 28,
+   "roll": 0
+  },
+  {
+   "name": "Y10_track_curve_east",
+   "eye": {
+    "x": 48,
+    "y": 1.5,
+    "z": -30
+   },
+   "yaw": 235,
+   "pitch": 0,
+   "roll": 0
+  },
+  {
+   "name": "Y11_facade_west_up",
+   "eye": {
+    "x": -5,
+    "y": 1.5,
+    "z": -12
+   },
+   "yaw": 20,
+   "pitch": 22,
+   "roll": 0
+  },
+  {
+   "name": "Y12_wall_south_close",
+   "eye": {
+    "x": 19,
+    "y": 1.5,
+    "z": -37
+   },
+   "yaw": 200,
+   "pitch": 0,
+   "roll": 0
+  },
+  {
+   "name": "Y13_east_goal_net",
+   "eye": {
+    "x": 31.5,
+    "y": 1.5,
+    "z": -19.5
+   },
+   "yaw": 112,
+   "pitch": -6,
+   "roll": 0,
+   "moveBall": true,
+   "ball": {
+    "x": 37.1,
+    "y": -0.039,
+    "z": -22.0
+   }
+  },
+  {
+   "name": "Y14_ball_on_path",
+   "eye": {
+    "x": 28.0,
+    "y": 1.5,
+    "z": -11.5
+   },
+   "yaw": 150,
+   "pitch": -14,
+   "roll": 0
+  },
+  {
+   "name": "W01_102_south",
+   "eye": {
+    "x": 8.5,
+    "y": 1.65,
+    "z": -2.6
+   },
+   "yaw": 175,
+   "pitch": 0,
+   "roll": 0
+  },
+  {
+   "name": "W02_303_south",
+   "eye": {
+    "x": 17,
+    "y": 9.65,
+    "z": -2.6
+   },
+   "yaw": 160,
+   "pitch": -8,
+   "roll": 0
+  },
+  {
+   "name": "W03_501_south",
+   "eye": {
+    "x": 0,
+    "y": 17.65,
+    "z": -2.6
+   },
+   "yaw": 165,
+   "pitch": -16,
+   "roll": 0
+  },
+  {
+   "name": "W04_504_south",
+   "eye": {
+    "x": 30,
+    "y": 17.65,
+    "z": -2.6
+   },
+   "yaw": 200,
+   "pitch": -12,
+   "roll": 0
+  },
+  {
+   "name": "C01_G5_over",
+   "eye": {
+    "x": 17,
+    "y": 17.65,
+    "z": 7.1
+   },
+   "yaw": 8,
+   "pitch": -30,
+   "roll": 0
+  },
+  {
+   "name": "C02_G5_across",
+   "eye": {
+    "x": 17,
+    "y": 17.65,
+    "z": 5.2
+   },
+   "yaw": 4,
+   "pitch": -6,
+   "roll": 0
+  },
+  {
+   "name": "C03_G5_west",
+   "eye": {
+    "x": 2,
+    "y": 17.65,
+    "z": 6.6
+   },
+   "yaw": 300,
+   "pitch": -8,
+   "roll": 0
+  },
+  {
+   "name": "C04_G1_court",
+   "eye": {
+    "x": 10,
+    "y": 1.65,
+    "z": 6.9
+   },
+   "yaw": 35,
+   "pitch": 2,
+   "roll": 0
+  },
+  {
+   "name": "C05_G1_flag",
+   "eye": {
+    "x": 19,
+    "y": 1.65,
+    "z": 6.9
+   },
+   "yaw": 0,
+   "pitch": 12,
+   "roll": 0
+  },
+  {
+   "name": "C06_G1_flag_near",
+   "eye": {
+    "x": 17.5,
+    "y": 1.65,
+    "z": 7.2
+   },
+   "yaw": 15,
+   "pitch": 30,
+   "roll": 0
+  },
+  {
+   "name": "C07_N3G_main",
+   "eye": {
+    "x": 20,
+    "y": 9.65,
+    "z": 20.6
+   },
+   "yaw": 190,
+   "pitch": 6,
+   "roll": 0
+  },
+  {
+   "name": "C08_N3G_down",
+   "eye": {
+    "x": 14,
+    "y": 9.65,
+    "z": 20.5
+   },
+   "yaw": 200,
+   "pitch": -28,
+   "roll": 0
+  },
+  {
+   "name": "C09_G5_along",
+   "eye": {
+    "x": 27,
+    "y": 17.65,
+    "z": 6.3
+   },
+   "yaw": 268,
+   "pitch": 0,
+   "roll": 0
+  },
+  {
+   "name": "C10_G5_roof_up",
+   "eye": {
+    "x": 17,
+    "y": 17.65,
+    "z": 7.4
+   },
+   "yaw": 20,
+   "pitch": 30,
+   "roll": 0
+  },
+  {
+   "name": "C11_G3_bridge",
+   "eye": {
+    "x": 20,
+    "y": 9.65,
+    "z": 6.9
+   },
+   "yaw": 325,
+   "pitch": -6,
+   "roll": 0
+  },
+  {
+   "name": "L01_lobby_south_dark",
+   "eye": {
+    "x": 36,
+    "y": 1.65,
+    "z": 7.5
+   },
+   "yaw": 185,
+   "pitch": 16,
+   "roll": 0,
+   "lobbyLit": 0
+  },
+  {
+   "name": "L02_lobby_south_lit",
+   "eye": {
+    "x": 36,
+    "y": 1.65,
+    "z": 7.5
+   },
+   "yaw": 185,
+   "pitch": 16,
+   "roll": 0,
+   "lobbyLit": 1
+  },
+  {
+   "name": "L03_lobby_north_dark",
+   "eye": {
+    "x": 37,
+    "y": 1.65,
+    "z": -2.5
+   },
+   "yaw": 10,
+   "pitch": 24,
+   "roll": 0,
+   "lobbyLit": 0
+  },
+  {
+   "name": "L04_lobby_north_lit",
+   "eye": {
+    "x": 37,
+    "y": 1.65,
+    "z": -2.5
+   },
+   "yaw": 10,
+   "pitch": 24,
+   "roll": 0,
+   "lobbyLit": 1
+  },
+  {
+   "name": "S01_shaft_up_from_1F",
+   "eye": {
+    "x": -6.85,
+    "y": 0.6,
+    "z": 2.0
+   },
+   "yaw": 270,
+   "pitch": 88,
+   "roll": 0
+  },
+  {
+   "name": "S02_shaft_down_from_top",
+   "eye": {
+    "x": -6.85,
+    "y": 20.0,
+    "z": 2.0
+   },
+   "yaw": 90,
+   "pitch": -88,
+   "roll": 0
+  },
+  {
+   "name": "S03_shaft_mid_up",
+   "eye": {
+    "x": -6.85,
+    "y": 7.0,
+    "z": 1.2
+   },
+   "yaw": 270,
+   "pitch": 80,
+   "roll": 0
+  }
+ ]
+}
