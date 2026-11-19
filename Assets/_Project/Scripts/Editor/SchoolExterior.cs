@@ -464,10 +464,10 @@ namespace NullSpace.EditorTools
         public static int FloorOf(float y) => Mathf.Clamp(Mathf.FloorToInt(y / 4f + 0.001f) + 1, 1, 5);
 
         /// <summary>
-        /// Room_SHAFT has side gravity (−X): its long axis (world y) is the corridor the player walks along. Next to every
-        /// wall door of the shaft a big "nF" is painted on the same wall, upright for the player (up = +X), on the side
-        /// with room for it; and over each door level a double-sided blade sign hangs from the shaft's ceiling (the +X
-        /// wall), square to the corridor, so the floor reads from either end of the shaft.
+        /// Room_SHAFT has side gravity (−X): its long axis (world y) is the corridor the player walks along. In front of every
+        /// wall door of the shaft a big "nF" is painted on the shaft's floor (the −X wall), reading toward the door; and
+        /// over each door level a double-sided blade sign hangs from the shaft's ceiling (the +X wall), square to the
+        /// corridor and off its centre line (the lamp row), so the floor reads from either end of the shaft.
         /// </summary>
         static string ShaftNumbers(Transform root, LevelBuildContext ctx)
         {
@@ -489,49 +489,43 @@ namespace NullSpace.EditorTools
             if (up.sqrMagnitude < 0.5f) up = Vector3.up;
             Vector3 lo = room.position - new Vector3(room.size.x * 0.5f, 0f, room.size.z * 0.5f);
             Vector3 hi = room.position + new Vector3(room.size.x * 0.5f, room.size.y, room.size.z * 0.5f);
-            var spans = new List<(Vector3 normal, float y0, float y1)>();
             var doors = new List<(Transform s, DoorLayout d)>();
             foreach (DoorLayout d in room.doors)
             {
                 Transform s = sockets != null ? sockets.Find(d.socketId) : null;
                 if (s == null) continue;
-                Vector3 c = s.position + s.up * (d.height * 0.5f);
-                spans.Add((s.forward, c.y - d.width * 0.5f, c.y + d.width * 0.5f));
                 doors.Add((s, d));
             }
             var bladeYs = new List<float>();
             int painted = 0;
+            float ceilingUp = Mathf.Max(Vector3.Dot(hi, up), Vector3.Dot(lo, up));
             foreach ((Transform s, DoorLayout d) in doors)
             {
                 // wall doors whose "up" is the player's up only (the ceiling doors are not on a wall the player faces)
                 if (Vector3.Dot(s.up, up) < 0.9f || Mathf.Abs(Vector3.Dot(s.forward, up)) > 0.1f) continue;
                 Vector3 centre = s.position + s.up * (d.height * 0.5f);
                 string text = $"{FloorOf(centre.y)}F";
-                Mesh mesh = Glyphs(set, text, ShaftCap, out float width);
-                float need = width + 0.2f;
-                float y = float.NaN;
-                foreach (int side in new[] { 1, -1 })
+                // on the shaft's floor in front of the door, reading toward it (as a car park's bay numbers): each number
+                // belongs to one door and never meets the door plates or the next number (beside the doors, "5F" and "4F"
+                // ended up side by side and read as one word from the top end; over the lintels the plates hid them)
+                Mesh mesh = Glyphs(set, text, ShaftCap, out _);
+                float floorUp = Mathf.Min(Vector3.Dot(hi, up), Vector3.Dot(lo, up));
+                Vector3 inner = s.position - s.forward * (room.wallThickness * 0.5f + FloorNumberOut);
+                Vector3 pos = inner + up * (floorUp + 0.006f - Vector3.Dot(inner, up));
+                if (Vector3.Dot(pos, up) + 0.5f > ceilingUp)
                 {
-                    float edge = side > 0 ? centre.y + d.width * 0.5f + 0.15f : centre.y - d.width * 0.5f - 0.15f;
-                    float far = side > 0 ? edge + need : edge - need;
-                    float a = Mathf.Min(edge, far), b = Mathf.Max(edge, far);
-                    if (a < lo.y + 0.1f || b > hi.y - 0.1f) continue;
-                    if (spans.Any(sp => Vector3.Dot(sp.normal, s.forward) > 0.9f && sp.y1 > a && sp.y0 < b)) continue;
-                    if (WindowOverlap(room, s.forward, a, b)) continue;
-                    y = (edge + far) * 0.5f;
-                    break;
+                    Debug.LogWarning($"[SchoolExterior] {d.socketId}: no floor in front of the door for {text}");
+                    continue;
                 }
-                if (float.IsNaN(y)) { Debug.LogWarning($"[SchoolExterior] {d.socketId}: no free wall beside the door for {text} (door y {centre.y - d.width * 0.5f:F2}..{centre.y + d.width * 0.5f:F2}, needs {need:F2} m; spans {string.Join(" ", spans.Select(sp => $"{sp.y0:F2}..{sp.y1:F2}"))})"); continue; }
-                Vector3 inner = s.position - s.forward * (room.wallThickness * 0.5f + 0.006f);
-                Vector3 pos = new Vector3(inner.x, y, inner.z) + up * (Vector3.Dot(centre - inner, up) + 0.15f);
-                Place(go.transform, $"Paint_{d.socketId}", mesh, pos, Quaternion.LookRotation(s.forward, up), paint);
+                Place(go.transform, $"Paint_{d.socketId}", mesh, pos, Quaternion.LookRotation(-up, s.forward), paint);
                 painted++;
-                if (!bladeYs.Any(b => Mathf.Abs(b - y) < 1.5f)) bladeYs.Add(y);
+                if (!bladeYs.Any(y => Mathf.Abs(y - centre.y) < 1.5f)) bladeYs.Add(centre.y);
             }
             // blade signs: hung from the shaft's ceiling (the wall the player's up points at), mid-width
-            float ceiling = Vector3.Dot(hi, up) > Vector3.Dot(lo, up) ? Vector3.Dot(hi, up) : Vector3.Dot(lo, up);
+            float ceiling = ceilingUp;
             Vector3 across = Vector3.Cross(up, Vector3.up).normalized;   // the shaft's width direction
-            float midAcross = Vector3.Dot(room.position, across);
+            // off the centre line, where the ceiling lamps run: toward one side so the lamps stay in view down the shaft
+            float midAcross = Vector3.Dot(room.position, across) + BladeOffset;
             Mesh boardMesh = Box(new Vector3(1.3f, 0.62f, 0.04f));
             Mesh rod = Box(new Vector3(0.02f, 0.3f, 0.02f));
             foreach (float y in bladeYs)
@@ -583,13 +577,117 @@ namespace NullSpace.EditorTools
                     if (solids.Any(bb => bb.Contains(probe))) continue;
                     float margin = WindowOverlap(room, s.forward, c.y - d.height * 0.5f - ShaftPatchMargin, c.y + d.height * 0.5f + ShaftPatchMargin)
                         ? 0.05f : ShaftPatchMargin;
-                    Mesh mesh = FacadePatch(c + s.forward * (room.wallThickness * 0.5f + ShaftPatchOut), s.forward, s.up,
-                        d.width + margin * 2f, d.height + margin * 2f);
-                    Fixed(go.transform, $"Patch_{d.socketId}", mesh, Vector3.zero, Quaternion.identity, ext.sharedMaterial);
-                    names.Add(d.socketId);
+                    Vector3 face = c + s.forward * (room.wallThickness * 0.5f);
+                    Vector3 at = face + s.forward * ShaftPatchOut;
+                    float pw = d.width + margin * 2f, ph = d.height + margin * 2f;
+                    // best: the neighbouring wall's own material, light-map texel and tile mapping (reads as that wall);
+                    // otherwise an unlit facade-tile patch on the exterior's material
+                    if (MatchWall(roomRoot, face, s.forward, s.up, d.width * 0.5f + 0.05f, d.height * 0.5f + 0.05f, out WallMatch wm))
+                    {
+                        Fixed(go.transform, $"Patch_{d.socketId}", wm.Patch(at, s.forward, s.up, pw, ph), Vector3.zero, Quaternion.identity, wm.Material);
+                        names.Add(d.socketId + "(wall)");
+                    }
+                    else
+                    {
+                        Fixed(go.transform, $"Patch_{d.socketId}", FacadePatch(at, s.forward, s.up, pw, ph), Vector3.zero, Quaternion.identity, ext.sharedMaterial);
+                        names.Add(d.socketId);
+                    }
                 }
             }
             return $"door backs tiled over: {names.Count} [{string.Join(" ", names)}]";
+        }
+
+        /// <summary>A compiled room's outer wall next to a door: its material, a tile mapping fitted on one of its
+        /// triangles (affine in the wall plane: tiles repeat, so extending it past the triangle is safe) and the light-map
+        /// texel at that triangle's centre (the wall's local brightness).</summary>
+        sealed class WallMatch
+        {
+            public Material Material;
+            public Vector3 Origin, Right, Up;
+            public Vector3 MapU, MapV;            // uv0 = (dot(MapU, (x, y, 1)), dot(MapV, (x, y, 1))), x / y in the plane
+            public Vector2 Light, Id, Extra;
+            public Color Tint;
+
+            public Mesh Patch(Vector3 centre, Vector3 normal, Vector3 up, float width, float height)
+            {
+                Vector3 right = Vector3.Cross(up, normal).normalized;
+                var v = new Vector3[4];
+                var uv0 = new Vector2[4];
+                int k = 0;
+                foreach ((float x, float y) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) })
+                {
+                    v[k] = centre + right * (x * width * 0.5f) + up * (y * height * 0.5f);
+                    var q = new Vector3(Vector3.Dot(v[k] - Origin, Right), Vector3.Dot(v[k] - Origin, Up), 1f);
+                    uv0[k] = new Vector2(Vector3.Dot(MapU, q), Vector3.Dot(MapV, q));
+                    k++;
+                }
+                var mesh = new Mesh { name = "SchoolWallPatch" };
+                mesh.vertices = v;
+                mesh.triangles = Vector3.Dot(Vector3.Cross(v[1] - v[0], v[2] - v[0]), normal) > 0f ? new[] { 0, 1, 2, 0, 2, 3 } : new[] { 0, 2, 1, 0, 3, 2 };
+                mesh.normals = Enumerable.Repeat(normal.normalized, 4).ToArray();
+                mesh.colors = Enumerable.Repeat(Tint, 4).ToArray();
+                mesh.uv = uv0;
+                mesh.uv2 = Enumerable.Repeat(Light, 4).ToArray();
+                mesh.uv3 = Enumerable.Repeat(Id, 4).ToArray();
+                mesh.uv4 = Enumerable.Repeat(Extra, 4).ToArray();
+                mesh.RecalculateBounds();
+                return mesh;
+            }
+        }
+
+        static bool MatchWall(Transform roomRoot, Vector3 face, Vector3 normal, Vector3 up, float halfW, float halfH, out WallMatch match)
+        {
+            match = null;
+            Vector3 right = Vector3.Cross(up, normal).normalized;
+            float bestD = 6f;
+            foreach (MeshRenderer r in roomRoot.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Material m = r.sharedMaterial;
+                MeshFilter mf = r.GetComponent<MeshFilter>();
+                if (m == null || m.shader == null || m.shader.name != SchoolLevelStyle.ShellShader || mf == null || mf.sharedMesh == null) continue;
+                Mesh mesh = mf.sharedMesh;
+                Vector3[] verts; int[] tris; var uv0 = new List<Vector2>(); var uv1 = new List<Vector2>(); var uv2 = new List<Vector2>(); var uv3 = new List<Vector2>(); Color[] cols;
+                try
+                {
+                    verts = mesh.vertices; tris = mesh.triangles; cols = mesh.colors;
+                    mesh.GetUVs(0, uv0); mesh.GetUVs(1, uv1); mesh.GetUVs(2, uv2); mesh.GetUVs(3, uv3);
+                }
+                catch (Exception) { continue; }
+                if (verts.Length == 0 || uv0.Count != verts.Length || uv1.Count != verts.Length || uv2.Count != verts.Length) continue;
+                Matrix4x4 w = r.transform.localToWorldMatrix;
+                for (int i = 0; i + 2 < tris.Length; i += 3)
+                {
+                    int ia = tris[i], ib = tris[i + 1], ic = tris[i + 2];
+                    Vector3 a = w.MultiplyPoint3x4(verts[ia]), b = w.MultiplyPoint3x4(verts[ib]), c = w.MultiplyPoint3x4(verts[ic]);
+                    Vector3 fn = Vector3.Cross(b - a, c - a);
+                    if (fn.sqrMagnitude < 1e-6f || Vector3.Dot(fn.normalized, normal) < 0.95f) continue;
+                    if (Mathf.Abs(Vector3.Dot(a - face, normal)) > 0.04f) continue;
+                    if (Mathf.Abs(uv2[ia].x - 3f) > 0.5f) continue;                       // facade tile only
+                    Vector3 g = (a + b + c) / 3f;
+                    float gx = Vector3.Dot(g - face, right), gy = Vector3.Dot(g - face, up);
+                    if (Mathf.Abs(gx) < halfW && Mathf.Abs(gy) < halfH) continue;          // the door's own plug
+                    float dist = new Vector2(gx, gy).magnitude;
+                    if (dist >= bestD) continue;
+                    // affine tile mapping from the plane coordinates of the three corners
+                    Vector3 P(Vector3 p) => new Vector3(Vector3.Dot(p - face, right), Vector3.Dot(p - face, up), 1f);
+                    Matrix4x4 M = Matrix4x4.identity;
+                    M.SetRow(0, P(a)); M.SetRow(1, P(b)); M.SetRow(2, P(c));
+                    M.m33 = 1f;
+                    if (Mathf.Abs(M.determinant) < 1e-5f) continue;
+                    Matrix4x4 inv = M.inverse;
+                    Vector3 mu = inv.MultiplyVector(new Vector3(uv0[ia].x, uv0[ib].x, uv0[ic].x));
+                    Vector3 mv = inv.MultiplyVector(new Vector3(uv0[ia].y, uv0[ib].y, uv0[ic].y));
+                    bestD = dist;
+                    match = new WallMatch
+                    {
+                        Material = m, Origin = face, Right = right, Up = up, MapU = mu, MapV = mv,
+                        Light = (uv1[ia] + uv1[ib] + uv1[ic]) / 3f, Id = uv2[ia],
+                        Extra = uv3.Count == verts.Length ? (uv3[ia] + uv3[ib] + uv3[ic]) / 3f : Vector2.zero,
+                        Tint = cols.Length == verts.Length ? (cols[ia] + cols[ib] + cols[ic]) / 3f : Color.white,
+                    };
+                }
+            }
+            return match != null;
         }
 
         public const float ShaftPatchOut = 0.02f, ShaftPatchMargin = 0.2f;   // (all door backs, not only the shaft's)
@@ -624,6 +722,11 @@ namespace NullSpace.EditorTools
             mesh.RecalculateBounds();
             return mesh;
         }
+
+        /// <summary>Blade signs hang this far off the shaft's centre line (the lamp row); the board is 1.3 m wide.</summary>
+        public const float BladeOffset = 1.05f;
+        /// <summary>A shaft door's floor number is painted on the floor this far in from the door's wall (centre).</summary>
+        public const float FloorNumberOut = 0.95f;
 
         public const string ShaftGlyphs = "Assets/_Project/Art/CompiledComic/_Glyphs/ComicGlyphs.json";
 
@@ -704,7 +807,7 @@ namespace NullSpace.EditorTools
                 // window centre along the wall (offset: North / South along +X)
                 float cx = room.position.x + w.offset;
                 float z = (n.z > 0f ? hi.z - t : lo.z + t) - n.z * 0.07f;          // just inside the glass
-                slat ??= Box(new Vector3(1f, 0.006f, 0.075f));
+                slat ??= Box(new Vector3(1f, 0.006f, 0.1f));   // 0.1 deep at 0.085 pitch: closed, the slats overlap (no light between)
                 var blind = new GameObject($"Blind_{w.wall}_{w.offset:0.#}");
                 blind.transform.SetParent(go.transform, false);
                 Place(blind.transform, "HeadRail", Box(new Vector3(w.width + 0.06f, 0.05f, 0.06f)), new Vector3(cx, y1 - 0.025f, z), Quaternion.identity, slatMat);
@@ -727,10 +830,13 @@ namespace NullSpace.EditorTools
                 float xa = cx - w.width * 0.5f, xb = cx + w.width * 0.5f;
                 float zIn = lo.z + t;
                 float xMax = hi.x - t - 0.05f;
-                // trim the window so its pool does not cross the east wall
-                float trim = xMax - Floor(new Vector3(xb, y1, zIn)).x;
-                if (trim < 0f) xb += trim;
-                if (xb - xa < 0.6f) continue;
+                // past the east wall the light lands on that wall instead of the floor
+                Vector3 Land(Vector3 p)
+                {
+                    Vector3 f = Floor(p);
+                    return f.x <= xMax || L.x <= 1e-4f ? f : p + L * ((xMax - p.x) / L.x);
+                }
+                if (Floor(new Vector3(xa, b0, zIn)).x > xMax) continue;
                 var verts = new List<Vector3>();
                 var uvs = new List<Vector2>();
                 var cols = new List<Color>();
@@ -746,17 +852,18 @@ namespace NullSpace.EditorTools
                     norms.AddRange(new[] { nn, nn, nn, nn });
                     tris.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
                 }
-                for (int k = 0; k < 5; k++)
+                for (int k = 0; k < 7; k++)
                 {
-                    float y = Mathf.Lerp(b0 + 0.1f, y1 - 0.1f, k / 4f);
+                    float y = Mathf.Lerp(b0 + 0.1f, y1 - 0.1f, k / 6f);
                     Vector3 a = new Vector3(xa, y, zIn), b = new Vector3(xb, y, zIn);
-                    Quad(a, b, Floor(b) + Vector3.up * 0.02f, Floor(a) + Vector3.up * 0.02f, 0.22f, 0.07f);
+                    Quad(a, b, Land(b) + Vector3.up * 0.02f, Land(a) + Vector3.up * 0.02f, 0.42f, 0.14f);
                 }
-                // floor pool: the high part's footprint
-                Vector3 p0 = Floor(new Vector3(xa, b0, zIn)), p1 = Floor(new Vector3(xb, b0, zIn));
-                Vector3 p2 = Floor(new Vector3(xb, y1, zIn)), p3 = Floor(new Vector3(xa, y1, zIn));
+                // floor pool: the high part's footprint, cut at the east wall
+                Vector3 Clip(Vector3 f) => new Vector3(Mathf.Min(f.x, xMax), f.y, f.z);
+                Vector3 p0 = Clip(Floor(new Vector3(xa, b0, zIn))), p1 = Clip(Floor(new Vector3(xb, b0, zIn)));
+                Vector3 p2 = Clip(Floor(new Vector3(xb, y1, zIn))), p3 = Clip(Floor(new Vector3(xa, y1, zIn)));
                 Vector3 lift = Vector3.up * (room.position.y + 0.012f);
-                Quad(p0 + lift, p1 + lift, p2 + lift, p3 + lift, 1.4f, 1.4f);
+                Quad(p0 + lift, p1 + lift, p2 + lift, p3 + lift, 2.4f, 2.4f);
                 var mesh = new Mesh { name = "SchoolLobbySun" };
                 mesh.SetVertices(verts);
                 mesh.SetNormals(norms);

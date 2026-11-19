@@ -19,9 +19,9 @@ namespace NullSpace.Rendering
         [SerializeField] Transform[] slats = new Transform[0];
         [SerializeField] Renderer[] lights = new Renderer[0];
         [SerializeField] Renderer[] dimmers = new Renderer[0];
-        [SerializeField] float closedAngle = 74f, openAngle = 8f;
+        [SerializeField] float closedAngle = 86f, openAngle = 8f;
         [SerializeField] float seconds = 2.4f;
-        [SerializeField] float shaftIntensity = 0.55f;
+        [SerializeField] float shaftIntensity = 1f;
 
         LightSensor m_Sensor;
         float m_Level;
