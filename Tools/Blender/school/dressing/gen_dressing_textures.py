@@ -449,34 +449,59 @@ def water_sign():
 # ------------------------------------------------------------------------------------------------ wear, paper, frit
 
 def wear_blob():
-    w, h = 256, 128
+    """Desk top where forearms rest: the varnish rubbed thin (paler, greyer wood, a broad flat core), fine rubbing
+    streaks along the desk, a slightly grimy rim. Alpha is the strength; colour varies from core to rim."""
+    w, h = 512, 256
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     px = img.load()
     rnd = random.Random(31)
+    streak = [0.8 + 0.2 * rnd.random() for _ in range(h)]
+    # an irregular outline: the radius wobbles with a few low harmonics of the angle
+    harm = [(k, rnd.uniform(0.04, 0.10) / k ** 0.5, rnd.uniform(0, 2 * math.pi)) for k in (2, 3, 5)]
     for y in range(h):
         for x in range(w):
             u, v = (x - w / 2) / (w / 2), (y - h / 2) / (h / 2)
             r = math.sqrt(u * u + v * v)
-            a = max(0.0, 1.0 - r) ** 1.4
-            a *= 0.85 + 0.15 * rnd.random()
-            px[x, y] = (255, 246, 222, int(255 * min(1.0, a * 1.15)))
-    img = img.filter(ImageFilter.GaussianBlur(2))
+            ang = math.atan2(v, u)
+            r /= 1.0 + sum(a * math.sin(k * ang + ph) for k, a, ph in harm)
+            core = 1.0 - smooth(0.2, 0.92, r)               # rubbed thin in the middle, fading out slowly
+            rim = math.exp(-((r - 0.8) / 0.14) ** 2) * 0.22  # a little grime where the rubbing stops
+            a = max(core * 0.62 * streak[y], rim)
+            a *= 0.9 + 0.1 * rnd.random()
+            c = (226, 214, 188) if core >= rim else (120, 100, 76)
+            px[x, y] = (*c, int(255 * max(0.0, min(1.0, a))))
+    img = img.filter(ImageFilter.GaussianBlur(4))
     save(img, "TEX_Dress_Wear.png")
 
 
+def smooth(e0, e1, x):
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+
+
 def wear_strip():
-    w, h = 512, 64
+    """Podium step: the nosing and the first boards walked pale, densest in the middle third (where the teacher steps
+    up), with short dark heel scuffs."""
+    w, h = 1024, 128
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
     px = img.load()
     rnd = random.Random(32)
     for y in range(h):
         for x in range(w):
             u = (x - w / 2) / (w / 2)
             v = y / (h - 1)
-            a = max(0.0, 1.0 - abs(u) ** 2.2) * (0.35 + 0.65 * (1 - abs(v - 0.55) * 1.6))
-            a *= 0.75 + 0.25 * rnd.random()
-            px[x, y] = (255, 240, 205, int(255 * max(0.0, min(1.0, a))))
-    img = img.filter(ImageFilter.GaussianBlur(1.5))
+            along = 1.0 - smooth(0.25, 0.95, abs(u))
+            across = 1.0 - smooth(0.55, 1.0, abs(v - 0.5) * 2.0)
+            a = along * across * (0.8 + 0.2 * rnd.random())
+            px[x, y] = (232, 220, 194, int(255 * max(0.0, min(1.0, a * 0.9))))
+    for _ in range(46):
+        x = rnd.gauss(w / 2, w * 0.16)
+        y = rnd.uniform(h * 0.2, h * 0.8)
+        L = rnd.uniform(10, 34)
+        ang = rnd.uniform(-0.25, 0.25)
+        d.line((x, y, x + L * math.cos(ang), y + L * math.sin(ang)), fill=(70, 56, 44, rnd.randint(90, 170)), width=rnd.choice((2, 3)))
+    img = img.filter(ImageFilter.GaussianBlur(1.2))
     save(img, "TEX_Dress_PodiumWear.png")
 
 

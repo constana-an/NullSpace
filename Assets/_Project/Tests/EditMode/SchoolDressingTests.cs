@@ -59,6 +59,10 @@ namespace NullSpace.Tests.EditMode
                 CollectionAssert.IsSubsetOf(expected, dressing.Select(d => d.parent.parent.name).ToList());
                 Transform t5 = dressing.First(d => d.parent.parent.name == "Room_T5");
                 Assert.IsNotNull(t5.Find($"{SchoolDressing.WashroomName}/Tap_1"), "washroom taps keep their names (faucet interaction)");
+                var mirror = t5.GetComponentsInChildren<PlanarMirror>(true).Single();
+                Assert.IsNotNull(mirror.Pane, "mirror pane");
+                Assert.AreEqual(SchoolDressing.PlanarMirrorShader, mirror.Pane.sharedMaterial.shader.name);
+                Assert.Greater(Vector3.Dot(mirror.PlaneNormal, Vector3.forward), 0.99f, "T5 mirror on the south wall faces north into the room");
                 // the hoarding block keeps its collider; only its plain renderer is hidden
                 Transform g3 = dressing.First(d => d.parent.parent.name == "Room_G3").parent.parent;
                 Assert.IsTrue(g3.GetComponentsInChildren<BoxCollider>(true).Any(c => c.name == "Fixture_Hoarding_G3" || c.name.Contains("Hoarding")));

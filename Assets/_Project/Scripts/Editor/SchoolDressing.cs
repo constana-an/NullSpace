@@ -40,6 +40,7 @@ namespace NullSpace.EditorTools
             AxisNeutral = new Color(0.80f, 0.79f, 0.75f);
 
         /// <summary>The washroom group (the faucet interaction may hang its components on the Tap_* children).</summary>
+        public const string PlanarMirrorShader = "NullSpace/SHD_School_Mirror";
         public const string WashroomName = "SchoolWashroom_T5";
 
         static Mesh s_Cube, s_Cylinder;
@@ -114,6 +115,26 @@ namespace NullSpace.EditorTools
             m.SetFloat("_Metallic", metal);
             m.SetTexture("_BaseMap", tex);
             m.SetTextureScale("_BaseMap", tiling ?? Vector2.one);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>Alpha-blended URP Lit decal (wear marks): lit like the surface under it, with its own gloss.</summary>
+        static Material LitDecal(string name, Color c, Texture2D tex, float smooth, int queueOffset = 0)
+        {
+            Material m = Lit(name, c, smooth, 0f, tex);
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_ReceiveShadows", 1f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetShaderPassEnabled("ShadowCaster", false);
+            m.renderQueue = (int)RenderQueue.Transparent + queueOffset;
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -224,8 +245,9 @@ namespace NullSpace.EditorTools
         {
             Texture2D wearTex = Tex("Wear"), stripTex = Tex("PodiumWear"), paperTex = Tex("ExamPaper");
             if (wearTex == null || stripTex == null) return null;
-            Material wear = Unlit("DeskWear", new Color(1f, 0.97f, 0.90f, 0.95f), wearTex, Blend.Transparent);
-            Material podiumWear = Unlit("PodiumWear", new Color(0.97f, 0.94f, 0.87f, 1f), stripTex, Blend.Transparent);
+            // lit decals: paler, greyer rubbed wood that catches the ceiling lights (polished), readable from ~3 m
+            Material wear = LitDecal("DeskWear", Color.white, wearTex, 0.78f);
+            Material podiumWear = LitDecal("PodiumWear", Color.white, stripTex, 0.62f);
             Material paper = Lit("ExamPaper", new Color(0.97f, 0.96f, 0.93f), 0.1f, 0f, paperTex);
             int marks = 0;
             // (room, desk, seat side (+1 / −1 along the desk's right), roll?)
@@ -249,7 +271,7 @@ namespace NullSpace.EditorTools
                 Vector3 pupilEdge = f.center + face * (depth * 0.5f - 0.44f);
                 Vector3 seatCentre = pupilEdge + side * (seat * 0.3f);
                 var g = Group(root, $"UseMarks_{id}");
-                Card(g, "Worn", wear, new Vector3(seatCentre.x, top + 0.0008f, seatCentre.z) + face * 0.085f, side, face, 0.36f, 0.17f);
+                Card(g, "Worn", wear, new Vector3(seatCentre.x, top + 0.0008f, seatCentre.z) + face * 0.11f, side, face, 0.46f, 0.24f);
                 marks++;
                 if (!roll || paperTex == null) continue;
                 // a rolled test paper, half out of the book box (bottom board top at 0.590 m, open side 3 cm in)
@@ -272,9 +294,9 @@ namespace NullSpace.EditorTools
                 Vector3 edge = f.center + face * (depth * 0.5f);
                 var g = Group(root, $"UseMarks_{f.id}");
                 // nosing (7 cm, rounded) and the first boards behind it: a pale scuffed band, densest where the lectern is
-                Card(g, "WornTread", podiumWear, new Vector3(edge.x, top + 0.0008f, edge.z) - face * 0.075f, side, face, length * 0.62f, 0.15f);
+                Card(g, "WornTread", podiumWear, new Vector3(edge.x, top + 0.0008f, edge.z) - face * 0.13f, side, face, length * 0.7f, 0.26f);
                 Card(g, "WornNosing", podiumWear, new Vector3(edge.x, top - 0.012f, edge.z) + face * 0.0012f, Vector3.Cross(face, Vector3.up), Vector3.up,
-                    length * 0.55f, 0.022f);
+                    length * 0.66f, 0.026f);
                 marks++;
             }
             return $"{marks} use marks";
@@ -514,6 +536,9 @@ namespace NullSpace.EditorTools
                         Patch(g, $"Tiles_{name}_{i++}", tiles, origin, u, Vector3.up, n, p.xMin, p.xMax, p.yMin, p.yMax, new Vector2(0.4f, 0.6f));
                     var caps = new List<Rect> { new Rect(0f, tileTop, wallLen, 0.03f) };
                     foreach (Rect hole in holes) caps = caps.SelectMany(q => Cut(q, hole)).ToList();
+                    // the mirror over the trough (south wall, x from −hx + 0.9 to hx − 0.4) sits on the tiles: no cap across it
+                    if (name == "South")
+                        caps = caps.SelectMany(q => Cut(q, new Rect(0.9f - 0.04f, 0f, wallLen - 1.3f + 0.08f, 3f))).ToList();
                     foreach (Rect q in caps.Where(q => q.width > 0.02f))
                         Box(g, $"TileCap_{name}", trim, origin + u * q.center.x + Vector3.up * (tileTop + 0.012f) + n * 0.006f,
                             Abs(u) * q.width + Vector3.up * 0.024f + Abs(n) * 0.012f);
@@ -567,13 +592,20 @@ namespace NullSpace.EditorTools
             var mirror = Group(g, "Mirror");
             Box(mirror, "Backing", Lit("MirrorPane", new Color(0.70f, 0.73f, 0.74f), 0.95f, 0.7f),
                 new Vector3(cx, (my0 + my1) * 0.5f, zw + 0.006f), new Vector3(len - 0.3f, my1 - my0, 0.006f));
-            Material sheen = GreyboxLevelStyle.GetOrCreateShaderMaterial(Prefix + "MirrorSheen", GreyboxLevelStyle.GlassShader);
-            sheen.SetColor("_BaseColor", new Color(0.90f, 0.93f, 0.95f, 0.05f));
-            sheen.SetColor("_RimColor", new Color(0.95f, 0.97f, 1f, 0.2f));
-            sheen.SetColor("_StreakColor", new Color(1f, 1f, 1f, 0.28f));
-            sheen.SetVector("_StreakParams", new Vector4(0.9f, 0.05f, 0.12f, 0.2f));
-            EditorUtility.SetDirty(sheen);
-            Box(mirror, "Sheen", sheen, new Vector3(cx, (my0 + my1) * 0.5f, zw + 0.0105f), new Vector3(len - 0.3f, my1 - my0, 0.002f));
+            // the pane: a planar reflection (PlanarMirror + SHD_School_Mirror), 0.5 mm proud of the backing
+            Material glassMat = GreyboxLevelStyle.GetOrCreateShaderMaterial(Prefix + "Mirror", PlanarMirrorShader);
+            float mx0 = cx - (len - 0.3f) * 0.5f, mx1 = cx + (len - 0.3f) * 0.5f, mz = zw + 0.0095f, ymid = (my0 + my1) * 0.5f;
+            glassMat.SetColor("_Tint", new Color(0.88f, 0.91f, 0.91f));
+            glassMat.SetColor("_FallbackColor", new Color(0.62f, 0.66f, 0.68f));
+            glassMat.SetFloat("_EdgeDarken", 0.25f);
+            glassMat.SetColor("_SheenColor", new Color(1f, 1f, 1f, 0.07f));
+            // the sheen band crosses the pane a little right of centre (object space = room space for this patch)
+            glassMat.SetVector("_SheenParams", new Vector4(0.9f, 0.10f, -(cx + 0.35f) - 0.9f * ymid, 0.08f));
+            EditorUtility.SetDirty(glassMat);
+            Renderer paneR = Patch(mirror, "Pane", glassMat, new Vector3(0f, 0f, mz), Vector3.right, Vector3.up, Vector3.forward, mx0, mx1, my0, my1);
+            var planar = mirror.gameObject.AddComponent<NullSpace.Rendering.PlanarMirror>();
+            planar.Configure(paneR, mirror.InverseTransformDirection(root.TransformDirection(Vector3.forward)),
+                mirror.InverseTransformPoint(root.TransformPoint(new Vector3(cx, ymid, mz))));
             foreach (int s in new[] { -1, 1 })
             {
                 Box(mirror, "FrameSide", chrome, new Vector3(cx + s * ((len - 0.3f) * 0.5f + 0.018f), (my0 + my1) * 0.5f, zw + 0.009f), new Vector3(0.036f, my1 - my0 + 0.072f, 0.016f));

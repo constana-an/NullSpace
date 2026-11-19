@@ -1,0 +1,170 @@
+using System.Diagnostics;
+using NullSpace.Player;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace NullSpace.Rendering
+{
+    /// <summary>
+    /// A planar mirror (chapter 4's T5 washroom). Each frame the mirror can be seen, a hidden camera renders the scene
+    /// from the eye reflected in the mirror plane into a half-resolution texture, which the pane's SHD_School_Mirror
+    /// samples at its own screen position. The reflection camera is a proper camera (forward and up reflected, so its
+    /// right axis is the reflection's left): no inverted culling is needed and the shader flips x back. An oblique near
+    /// plane on the mirror plane cuts away everything behind the wall. Not rendered when the viewer is behind the pane,
+    /// farther than <see cref="MaxDistance"/>, the pane is outside the view frustum, or room culling has hidden it.
+    /// Presentation only: no collider, no gameplay state.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(10000)] // after the player camera and the view motion have moved this frame
+    public class PlanarMirror : MonoBehaviour
+    {
+        public const float MaxDistance = 12f;
+        const float ClipOffset = 0.02f;
+        static readonly int ReflectionTexId = Shader.PropertyToID("_ReflectionTex");
+        static readonly int ReflectionOnId = Shader.PropertyToID("_ReflectionOn");
+
+        [SerializeField] Renderer pane;
+        /// <summary>Mirror normal in this transform's space (points into the room).</summary>
+        [SerializeField] Vector3 localNormal = Vector3.forward;
+        /// <summary>A point on the mirror plane in this transform's space.</summary>
+        [SerializeField] Vector3 localPoint;
+        [SerializeField, Range(0.25f, 1f)] float resolutionScale = 0.5f;
+
+        Camera m_Reflection;
+        RenderTexture m_Texture;
+        MaterialPropertyBlock m_Block;
+        Camera m_Viewer;
+        readonly Plane[] m_Frustum = new Plane[6];
+        readonly Stopwatch m_Watch = new Stopwatch();
+
+        public Renderer Pane => pane;
+        /// <summary>Frames this component rendered a reflection (tests, frame-time notes).</summary>
+        public int RenderCount { get; private set; }
+        /// <summary>CPU time of the last reflection render call (submission, not GPU time), ms.</summary>
+        public double LastRenderMs { get; private set; }
+        public RenderTexture Texture => m_Texture;
+
+        public Vector3 PlanePoint => transform.TransformPoint(localPoint);
+        public Vector3 PlaneNormal => transform.TransformDirection(localNormal).normalized;
+
+        public void Configure(Renderer mirrorPane, Vector3 normal, Vector3 point)
+        {
+            pane = mirrorPane;
+            localNormal = normal;
+            localPoint = point;
+        }
+
+        void LateUpdate()
+        {
+            if (m_Viewer == null || !m_Viewer.isActiveAndEnabled)
+            {
+                var player = FindAnyObjectByType<PlayerCamera>();
+                m_Viewer = player != null ? player.GetComponent<Camera>() : null;
+            }
+            if (m_Viewer == null || !ShouldRender(m_Viewer)) return;
+            RenderFor(m_Viewer, Mathf.Max(16, Mathf.RoundToInt(m_Viewer.pixelWidth * resolutionScale)),
+                Mathf.Max(16, Mathf.RoundToInt(m_Viewer.pixelHeight * resolutionScale)));
+        }
+
+        /// <summary>Whether <paramref name="viewer"/> can see the pane this frame.</summary>
+        public bool ShouldRender(Camera viewer)
+        {
+            if (pane == null || !pane.enabled || pane.forceRenderingOff || !pane.gameObject.activeInHierarchy) return false;
+            Vector3 eye = viewer.transform.position;
+            float side = Vector3.Dot(eye - PlanePoint, PlaneNormal);
+            if (side <= 0.01f) return false;
+            if (pane.bounds.SqrDistance(eye) > MaxDistance * MaxDistance) return false;
+            GeometryUtility.CalculateFrustumPlanes(viewer, m_Frustum);
+            return GeometryUtility.TestPlanesAABB(m_Frustum, pane.bounds);
+        }
+
+        /// <summary>Renders the reflection as seen by <paramref name="viewer"/> into a width × height texture and binds it
+        /// to the pane. Also used by edit-mode captures (with the capture camera's pose and aspect).</summary>
+        public void RenderFor(Camera viewer, int width, int height)
+        {
+            if (pane == null) return;
+            EnsureCamera();
+            EnsureTexture(width, height);
+
+            Vector3 n = PlaneNormal, p = PlanePoint;
+            Transform v = viewer.transform;
+            Vector3 eye = v.position;
+            Vector3 reflectedEye = eye - 2f * Vector3.Dot(eye - p, n) * n;
+            Vector3 forward = Vector3.Reflect(v.forward, n), up = Vector3.Reflect(v.up, n);
+
+            m_Reflection.CopyFrom(viewer);
+            m_Reflection.tag = "Untagged";
+            m_Reflection.enabled = false;
+            m_Reflection.targetTexture = m_Texture;
+            m_Reflection.transform.SetPositionAndRotation(reflectedEye, Quaternion.LookRotation(forward, up));
+            m_Reflection.ResetProjectionMatrix();
+            m_Reflection.aspect = (float)width / height;
+            m_Reflection.fieldOfView = viewer.fieldOfView;
+            Matrix4x4 view = m_Reflection.worldToCameraMatrix;
+            Vector3 cp = view.MultiplyPoint(p + n * ClipOffset);
+            Vector3 cn = view.MultiplyVector(n).normalized;
+            m_Reflection.projectionMatrix = m_Reflection.CalculateObliqueMatrix(new Vector4(cn.x, cn.y, cn.z, -Vector3.Dot(cp, cn)));
+
+            m_Watch.Restart();
+            m_Reflection.Render();
+            LastRenderMs = m_Watch.Elapsed.TotalMilliseconds;
+            RenderCount++;
+
+            m_Block ??= new MaterialPropertyBlock();
+            pane.GetPropertyBlock(m_Block);
+            m_Block.SetTexture(ReflectionTexId, m_Texture);
+            m_Block.SetFloat(ReflectionOnId, 1f);
+            pane.SetPropertyBlock(m_Block);
+        }
+
+        void EnsureCamera()
+        {
+            if (m_Reflection != null) return;
+            var go = new GameObject("PlanarMirrorCamera") { hideFlags = HideFlags.HideAndDontSave };
+            m_Reflection = go.AddComponent<Camera>();
+            m_Reflection.enabled = false;
+            var data = go.AddComponent<UniversalAdditionalCameraData>();
+            data.renderPostProcessing = false;
+            data.antialiasing = AntialiasingMode.None;
+            data.requiresColorTexture = false;
+            data.requiresDepthTexture = false;
+            data.renderShadows = true;
+        }
+
+        void EnsureTexture(int width, int height)
+        {
+            if (m_Texture != null && m_Texture.width == width && m_Texture.height == height) return;
+            ReleaseTexture();
+            m_Texture = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32)
+            {
+                name = "PlanarMirror", antiAliasing = 1, hideFlags = HideFlags.HideAndDontSave,
+            };
+            m_Texture.Create();
+        }
+
+        void ReleaseTexture()
+        {
+            if (m_Texture == null) return;
+            if (m_Reflection != null) m_Reflection.targetTexture = null;
+            m_Texture.Release();
+            DestroyImmediate(m_Texture);
+            m_Texture = null;
+        }
+
+        void OnDisable()
+        {
+            if (pane != null && m_Block != null)
+            {
+                pane.GetPropertyBlock(m_Block);
+                m_Block.SetFloat(ReflectionOnId, 0f);
+                pane.SetPropertyBlock(m_Block);
+            }
+        }
+
+        void OnDestroy()
+        {
+            ReleaseTexture();
+            if (m_Reflection != null) DestroyImmediate(m_Reflection.gameObject);
+        }
+    }
+}
