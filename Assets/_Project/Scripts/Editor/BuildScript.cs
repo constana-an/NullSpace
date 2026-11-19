@@ -11,19 +11,30 @@ namespace NullSpace.EditorTools
 {
     /// <summary>
     /// CLI: -executeMethod NullSpace.EditorTools.BuildScript.BuildMacOS [-developmentBuild] [-buildOutput &lt;path.app&gt;]
+    ///      -executeMethod NullSpace.EditorTools.BuildScript.BuildWindows [-developmentBuild] [-buildOutput &lt;path.exe&gt;]
     /// Regenerates level scenes from JSON first so the build always reflects the data.
     /// </summary>
     public static class BuildScript
     {
         public const string MacOutputPath = "Builds/macOS/NullSpace.app";
         public const string DevelopmentOutputPath = "Builds/macOS-dev/NullSpace.app";
+        public const string WindowsOutputPath = "Builds/Windows/NullSpace/NullSpace.exe";
+        public const string WindowsDevelopmentOutputPath = "Builds/Windows-dev/NullSpace/NullSpace.exe";
 
         [MenuItem("NULL SPACE/Build macOS")]
         public static void BuildMacOSMenu() => BuildMacOS(exitOnFinish: false);
 
         public static void BuildMacOS() => BuildMacOS(exitOnFinish: Application.isBatchMode);
 
-        static void BuildMacOS(bool exitOnFinish)
+        static void BuildMacOS(bool exitOnFinish) => Build(BuildTarget.StandaloneOSX, exitOnFinish);
+
+        [MenuItem("NULL SPACE/Build Windows")]
+        public static void BuildWindowsMenu() => Build(BuildTarget.StandaloneWindows64, exitOnFinish: false);
+
+        /// <summary>Windows x64 player, cross-built on the Mac (Mono; Issue #9: not yet tested on a Windows machine).</summary>
+        public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, exitOnFinish: Application.isBatchMode);
+
+        static void Build(BuildTarget target, bool exitOnFinish)
         {
             int exitCode = 1;
             try
@@ -31,7 +42,9 @@ namespace NullSpace.EditorTools
                 LevelSceneGenerator.GenerateAll();
 
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
-                UnityEditor.OSXStandalone.UserBuildSettings.architecture = OSArchitecture.x64ARM64;
+                if (target == BuildTarget.StandaloneOSX)
+                    UnityEditor.OSXStandalone.UserBuildSettings.architecture = OSArchitecture.x64ARM64;
+                bool windows = target == BuildTarget.StandaloneWindows64;
 
                 // -developmentBuild (opt-in, profiling / probes): Development player next to the release one, so a
                 // profiling build never replaces the build being play-tested.
@@ -41,19 +54,20 @@ namespace NullSpace.EditorTools
                 // Builds/macOS is not replaced underneath.
                 int outIndex = Array.IndexOf(args, "-buildOutput");
                 string output = outIndex >= 0 && outIndex + 1 < args.Length ? args[outIndex + 1]
+                    : windows ? (development ? WindowsDevelopmentOutputPath : WindowsOutputPath)
                     : development ? DevelopmentOutputPath : MacOutputPath;
                 var options = new BuildPlayerOptions
                 {
                     scenes = PlayerScenes(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path), development),
                     locationPathName = output,
-                    target = BuildTarget.StandaloneOSX,
+                    target = target,
                     targetGroup = BuildTargetGroup.Standalone,
                     options = PlayerOptions(development),
                 };
                 if (options.scenes.Length == 0)
                     throw new InvalidOperationException("No scenes in build settings.");
 
-                Debug.Log($"[BuildScript] {(development ? "Development" : "Release")}: {options.scenes.Length} scenes" +
+                Debug.Log($"[BuildScript] {target} {(development ? "Development" : "Release")}: {options.scenes.Length} scenes" +
                           (development ? "" : " (sandboxes left out)"));
                 BuildReport report = BuildPipeline.BuildPlayer(options);
                 BuildSummary summary = report.summary;
