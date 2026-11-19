@@ -91,8 +91,16 @@ reap() {
 }
 
 # ---- level solver tests (pure Python, ~2.5 min): run beside Unity, reported at the end ----
+# Only when level data / the solver changed in the working tree, on a full play run, or with SOLVER=1: under
+# load it takes 10-20 min and holds the lock for art-only runs (2026-11-19).
 SOLVER_PID=""
-if ls Tools/LevelSolver/tests/test_*.py >/dev/null 2>&1; then
+RUN_SOLVER="${SOLVER:-}"
+if [ -z "$RUN_SOLVER" ]; then
+  if [ -n "$(git status --porcelain -- Assets/_Project/Data/Levels Tools/LevelSolver 2>/dev/null)" ]; then RUN_SOLVER=1
+  elif { [ "$MODE" = play ] || [ "$MODE" = full ]; } && [ -z "${FILTER:-}" ]; then RUN_SOLVER=1
+  else RUN_SOLVER=0; fi
+fi
+if [ "$RUN_SOLVER" = 1 ] && ls Tools/LevelSolver/tests/test_*.py >/dev/null 2>&1; then
   (cd Tools/LevelSolver && python3 -m unittest discover -s tests -q) >Logs/solver-tests.log 2>&1 & SOLVER_PID=$!
 fi
 solver_report() {
