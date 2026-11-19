@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C3_B2_ShadowPlay",
  "roomId": "Room_H",
- "hash": "9419c96e13512c7acf31f48108a40c156174865efd234b026980fab59bdaa63c",
+ "hash": "49b89e470a509805479eae0eded8e061b6f71c692a543d3cd885fc0372537285",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
  "texelsPerMetre": 56.7,
- "triangles": 7454,
+ "triangles": 7499,
  "rotatable": false,
  "skylight": null,
  "lamp": [
@@ -16,12 +16,25 @@
  "props": [
   "numeral",
   "lamp",
-  "poster",
+  "picture:clocktower",
   "clock"
  ],
  "furniture": [
   "Plant_H"
  ],
+ "picture": {
+  "name": "clocktower",
+  "center": [
+   -2.875,
+   1.7,
+   4.0
+  ],
+  "normal": [
+   -0.0,
+   -0.0,
+   -1.0
+  ]
+ },
  "openings": [
   "Socket_H_f1",
   "Socket_H_01",
@@ -32,6 +45,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 4.5,
- "totalSeconds": 5.3
+ "bakeSeconds": 6.6,
+ "totalSeconds": 8.0
 }

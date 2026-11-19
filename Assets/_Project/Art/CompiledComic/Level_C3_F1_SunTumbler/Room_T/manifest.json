@@ -1,20 +1,33 @@
 {
  "levelId": "Level_C3_F1_SunTumbler",
  "roomId": "Room_T",
- "hash": "a854c45608b6c16125d92ca6ae00f10616801a3b1c0562981a8b4a7d2f4af6ce",
+ "hash": "ef8f4ea076e89b2d3a426e32068e0b04b4a04a419fa836555cb60243d9249906",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
  "texelsPerMetre": 42.4,
- "triangles": 584,
+ "triangles": 625,
  "rotatable": true,
  "skylight": null,
  "lamp": null,
  "props": [
-  "poster",
+  "picture:volcano",
   "clock"
  ],
  "furniture": [],
+ "picture": {
+  "name": "volcano",
+  "center": [
+   -1.375,
+   1.7,
+   4.0
+  ],
+  "normal": [
+   -0.0,
+   -0.0,
+   -1.0
+  ]
+ },
  "openings": [
   "Socket_T_01",
   "Socket_T_red"
@@ -24,6 +37,6 @@
   "y": 8,
   "z": 8.0
  },
- "bakeSeconds": 1.2,
- "totalSeconds": 4.3
+ "bakeSeconds": 1.8,
+ "totalSeconds": 6.4
 }

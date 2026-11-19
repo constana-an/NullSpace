@@ -1,20 +1,33 @@
 {
  "levelId": "Level_C3_F1_SunTumbler",
  "roomId": "Room_IB",
- "hash": "81ee544d808e482bd52b2e9170e6050021fc742499796bd739af2a7a959c3b03",
+ "hash": "0e5a75d62974d60f33c94a84ca07b740e5a5eb09bff5d141d1063a4f87b20487",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
  "texelsPerMetre": 42.4,
- "triangles": 476,
+ "triangles": 493,
  "rotatable": true,
  "skylight": null,
  "lamp": null,
  "props": [
-  "poster",
+  "picture:moon",
   "clock"
  ],
  "furniture": [],
+ "picture": {
+  "name": "moon",
+  "center": [
+   0.0,
+   1.7,
+   4.0
+  ],
+  "normal": [
+   -0.0,
+   -0.0,
+   -1.0
+  ]
+ },
  "openings": [
   "Socket_IB_01",
   "Socket_IB_02"
@@ -24,6 +37,6 @@
   "y": 8,
   "z": 8.0
  },
- "bakeSeconds": 1.4,
- "totalSeconds": 2.2
+ "bakeSeconds": 2.0,
+ "totalSeconds": 3.8
 }

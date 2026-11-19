@@ -36,6 +36,8 @@ namespace NullSpace.EditorTools
         {
             "comic/cgeom.py", "comic/compile_comic_room.py", "comic/cpalette.py", "comic/cprops.py", "hero/common.py", "hero/layout.py",
             "../../Assets/_Project/Data/Styles/LevelNumerals.json",   // the painted level numeral (2026-11-17)
+            // framed pictures naming the rooms a player comes back to (2026-11-19)
+            "comic/cpictures.py", "../../Assets/_Project/Data/Styles/ComicPictures.json",
         };
         /// <summary>= compile_comic_exterior.py EXTERIOR_SCRIPTS.</summary>
         public static readonly string[] ExteriorScripts = { "comic/cgeom.py", "comic/compile_comic_exterior.py", "comic/cpalette.py" };

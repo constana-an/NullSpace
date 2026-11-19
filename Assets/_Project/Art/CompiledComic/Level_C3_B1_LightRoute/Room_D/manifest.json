@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C3_B1_LightRoute",
  "roomId": "Room_D",
- "hash": "a052d61033eb0303140a7eacd596e10cd6cd2f04cdff8a9834ab1d5532a51b4d",
+ "hash": "fd6de889558dc5df8e3fa507e9acd5f267891091314ffe9bca7d495f40c2d06f",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
  "texelsPerMetre": 56.1,
- "triangles": 7344,
+ "triangles": 7383,
  "rotatable": false,
  "skylight": null,
  "lamp": [
@@ -16,7 +16,7 @@
  "props": [
   "numeral",
   "lamp",
-  "poster",
+  "picture:whale",
   "clock"
  ],
  "furniture": [
@@ -24,6 +24,19 @@
   "Crates_D",
   "Bench_D"
  ],
+ "picture": {
+  "name": "whale",
+  "center": [
+   4.0,
+   1.7,
+   -2.875
+  ],
+  "normal": [
+   -1.0,
+   -0.0,
+   -0.0
+  ]
+ },
  "openings": [
   "Socket_D_01",
   "Socket_D_02",
@@ -34,6 +47,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 7.9,
- "totalSeconds": 9.6
+ "bakeSeconds": 8.4,
+ "totalSeconds": 10.0
 }

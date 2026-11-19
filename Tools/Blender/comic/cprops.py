@@ -19,6 +19,7 @@ from mathutils import Vector
 
 import cgeom as G
 import cpalette as P
+import cpictures
 
 V = Vector
 
@@ -87,9 +88,15 @@ def place(ctx, bufs):
                 break
             u = spaces[k].best(1.3, 1.1, 2.3)
             if u is not None:
-                poster(props, spaces[k], u, 1.7, rnd)
+                # 2026-11-19: a listed cube hangs its own picture (cpictures), the others keep the desert poster
+                if ctx.get("picture"):
+                    cpictures.draw(props, spaces[k], u, 1.7, ctx["picture"])
+                    ctx["picture_at"] = cpictures.where(spaces[k], u, 1.7, ctx["picture"])
+                    placed.append(("picture:" + ctx["picture"], k))
+                else:
+                    poster(props, spaces[k], u, 1.7, rnd)
+                    placed.append(("poster", k))
                 spaces[k].block(u - 0.65, u + 0.65, 1.2, 2.2)
-                placed.append(("poster", k))
                 posters.append(k)
         for k in [k for k in order if k not in posters]:
             u = spaces[k].best(0.6, 2.4, 3.1)
@@ -106,14 +113,16 @@ def place(ctx, bufs):
         lamp(hanging, ctx["lamp"], H, ctx["lamp_drop"])
         placed.append(("lamp", None))
 
-    # 2. framed desert poster at eye height (1.5 cm relief)
+    # 2. a framed picture at eye height (2 cm relief), only in the rooms listed in ComicPictures.json (2026-11-19: the
+    #    picture names a room the player keeps coming back to; the desert poster everywhere made rooms look alike)
     poster_wall = None
-    for k in order:
+    for k in order if ctx.get("picture") else []:
         u = spaces[k].best(1.3, 1.15, 2.25)
         if u is not None:
-            poster(props, spaces[k], u, 1.7, rnd)
+            cpictures.draw(props, spaces[k], u, 1.7, ctx["picture"])
+            ctx["picture_at"] = cpictures.where(spaces[k], u, 1.7, ctx["picture"])
             spaces[k].block(u - 0.65, u + 0.65, 1.15, 2.25)
-            placed.append(("poster", k))
+            placed.append(("picture:" + ctx["picture"], k))
             poster_wall = k
             break
 

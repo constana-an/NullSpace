@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C3_F3_Origami",
  "roomId": "Room_K",
- "hash": "bfd3c3f8d139a6fef99bd4aff2f837302c605aaf03e728661a3cb5beea8f85e7",
+ "hash": "635d8bca1ffb7c842c4043d9ac763f71639adf87e60ce289eb51d8ebc4d576b8",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
- "texelsPerMetre": 63.4,
- "triangles": 422,
+ "texelsPerMetre": 63.7,
+ "triangles": 366,
  "rotatable": false,
  "skylight": null,
  "lamp": [
@@ -14,10 +14,10 @@
   2.25
  ],
  "props": [
-  "lamp",
-  "poster"
+  "lamp"
  ],
  "furniture": [],
+ "picture": null,
  "openings": [
   "Socket_K_k"
  ],
@@ -26,6 +26,6 @@
   "y": 3.5,
   "z": 8.0
  },
- "bakeSeconds": 3.7,
- "totalSeconds": 4.3
+ "bakeSeconds": 4.5,
+ "totalSeconds": 5.3
 }

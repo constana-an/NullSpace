@@ -1,20 +1,33 @@
 {
  "levelId": "Level_C3_A2_Gimbal",
  "roomId": "Room_T",
- "hash": "fff44eb74373c07d330126bcda69854efcfc3268fd7da243e40626dfc01db514",
+ "hash": "1565e015ebf6f445613afdf0922811a2616170ccb82c3df7c377d1942d7981c6",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
  "texelsPerMetre": 42.4,
- "triangles": 562,
+ "triangles": 598,
  "rotatable": true,
  "skylight": null,
  "lamp": null,
  "props": [
-  "poster",
+  "picture:sailboat",
   "clock"
  ],
  "furniture": [],
+ "picture": {
+  "name": "sailboat",
+  "center": [
+   0.0,
+   1.7,
+   4.0
+  ],
+  "normal": [
+   -0.0,
+   -0.0,
+   -1.0
+  ]
+ },
  "openings": [
   "Socket_T_02",
   "Socket_T_f1"
@@ -24,6 +37,6 @@
   "y": 8,
   "z": 8.0
  },
- "bakeSeconds": 2.1,
- "totalSeconds": 5.1
+ "bakeSeconds": 2.2,
+ "totalSeconds": 9.9
 }

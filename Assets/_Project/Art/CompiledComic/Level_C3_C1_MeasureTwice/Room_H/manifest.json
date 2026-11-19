@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C3_C1_MeasureTwice",
  "roomId": "Room_H",
- "hash": "e28e8b9ebac6f5e20772118738d5d02bf34ee51b5317ee1a9cd29f40fcdfe789",
+ "hash": "1ab83efe563c5c3762e7a69964ebc09c0547411341c512c46e455f65710ff90c",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
- "texelsPerMetre": 55.1,
- "triangles": 7472,
+ "texelsPerMetre": 55.7,
+ "triangles": 7416,
  "rotatable": false,
  "skylight": null,
  "lamp": [
@@ -16,7 +16,6 @@
  "props": [
   "numeral",
   "lamp",
-  "poster",
   "clock"
  ],
  "furniture": [
@@ -24,6 +23,7 @@
   "Crates_H",
   "Bench_H"
  ],
+ "picture": null,
  "openings": [
   "Socket_H_f",
   "Socket_H_c"
@@ -33,6 +33,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 4.3,
- "totalSeconds": 5.0
+ "bakeSeconds": 7.5,
+ "totalSeconds": 9.7
 }

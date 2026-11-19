@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C3_A2_Gimbal",
  "roomId": "Room_O",
- "hash": "f03cda8d38b295a5dddd8b05659503059a2dfd209b2671e5478bcfa3b00c5fe5",
+ "hash": "60e8ee05bb3c57f65494c24bbecf9c5b05fb391c3f4830a42e9dbab635646159",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
- "texelsPerMetre": 55.8,
- "triangles": 7386,
+ "texelsPerMetre": 56.0,
+ "triangles": 7468,
  "rotatable": false,
  "skylight": null,
  "lamp": [
@@ -15,7 +15,7 @@
  ],
  "props": [
   "lamp",
-  "poster",
+  "picture:rocket",
   "clock"
  ],
  "furniture": [
@@ -23,6 +23,19 @@
   "Crates_O",
   "Bench_O"
  ],
+ "picture": {
+  "name": "rocket",
+  "center": [
+   4.0,
+   1.7,
+   2.875
+  ],
+  "normal": [
+   -1.0,
+   -0.0,
+   -0.0
+  ]
+ },
  "openings": [
   "Socket_O_01"
  ],
@@ -31,6 +44,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 5.7,
- "totalSeconds": 6.5
+ "bakeSeconds": 7.8,
+ "totalSeconds": 10.2
 }

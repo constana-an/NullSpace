@@ -1,20 +1,33 @@
 {
  "levelId": "Level_C3_F1_SunTumbler",
  "roomId": "Room_IA",
- "hash": "65a334576d6c5d92cc6c1564c238e4662add6a7ceae67fe923604207f9ace160",
+ "hash": "7c221286535aa043b3def94714a8a0694de3a4aae2da2495a14b2460d51ad1aa",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
  "texelsPerMetre": 42.5,
- "triangles": 388,
+ "triangles": 382,
  "rotatable": true,
  "skylight": null,
  "lamp": null,
  "props": [
-  "poster",
+  "picture:castle",
   "clock"
  ],
  "furniture": [],
+ "picture": {
+  "name": "castle",
+  "center": [
+   0.0,
+   1.7,
+   4.0
+  ],
+  "normal": [
+   -0.0,
+   -0.0,
+   -1.0
+  ]
+ },
  "openings": [
   "Socket_IA_01",
   "Socket_IA_02"
@@ -24,6 +37,6 @@
   "y": 8,
   "z": 8.0
  },
- "bakeSeconds": 1.2,
- "totalSeconds": 1.4
+ "bakeSeconds": 1.8,
+ "totalSeconds": 2.1
 }

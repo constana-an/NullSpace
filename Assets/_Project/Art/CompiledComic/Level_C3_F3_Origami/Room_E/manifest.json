@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C3_F3_Origami",
  "roomId": "Room_E",
- "hash": "3d12c5954ec1b15cdbc5ec49ef8b71614b6a44b7e16421749542ded8a034abd1",
+ "hash": "0893b32b66bf22e59d25926f67039f51df9f3c28b4347c43b30a84db332e742e",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
  "texelsPerMetre": 55.4,
- "triangles": 7370,
+ "triangles": 7354,
  "rotatable": false,
  "skylight": null,
  "lamp": [
@@ -16,13 +16,26 @@
  "props": [
   "numeral",
   "lamp",
-  "poster",
+  "picture:lighthouse",
   "clock"
  ],
  "furniture": [
   "Plant_E",
   "Bench_E"
  ],
+ "picture": {
+  "name": "lighthouse",
+  "center": [
+   2.875,
+   1.7,
+   -4.0
+  ],
+  "normal": [
+   -0.0,
+   -0.0,
+   1.0
+  ]
+ },
  "openings": [
   "Socket_E_f",
   "Socket_E_r"
@@ -32,6 +45,6 @@
   "y": 4,
   "z": 8.0
  },
- "bakeSeconds": 4.5,
- "totalSeconds": 5.3
+ "bakeSeconds": 7.4,
+ "totalSeconds": 9.2
 }

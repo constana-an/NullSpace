@@ -1,0 +1,19 @@
+{
+  "_comment": "Chapter 3 (Comic_v2) framed pictures that name the rooms a player keeps coming back to (Tools/Blender/comic/cpictures.py). One picture per room, each picture once in the chapter. Rooms not listed hang no picture (a rotating cube not listed keeps the desert poster). Part of the compiled-room hash: after editing, re-run Tools/Blender/comic/compile_level.sh for every chapter 3 level.",
+  "pictures": [
+    { "levelId": "Level_C3_T3_TwoTickets", "roomId": "Room_R", "picture": "windmill", "why": "hub: H -> R -> K -> R -> V" },
+    { "levelId": "Level_C3_A1_Crosswise", "roomId": "Room_T", "picture": "balloon", "why": "cube, entered twice" },
+    { "levelId": "Level_C3_A2_Gimbal", "roomId": "Room_T", "picture": "sailboat", "why": "cube, entered twice" },
+    { "levelId": "Level_C3_A2_Gimbal", "roomId": "Room_O", "picture": "rocket", "why": "lookout (O), back to T after it" },
+    { "levelId": "Level_C3_B1_LightRoute", "roomId": "Room_D", "picture": "whale", "why": "start room, back via the connect" },
+    { "levelId": "Level_C3_B1_LightRoute", "roomId": "Room_S", "picture": "kite", "why": "cube (wall landmark after a turn)" },
+    { "levelId": "Level_C3_B2_ShadowPlay", "roomId": "Room_H", "picture": "clocktower", "why": "start room, back to fold the light" },
+    { "levelId": "Level_C3_B2_ShadowPlay", "roomId": "Room_T", "picture": "tree", "why": "entered twice" },
+    { "levelId": "Level_C3_F1_SunTumbler", "roomId": "Room_D", "picture": "bridge", "why": "hub: IB -> D -> T -> D" },
+    { "levelId": "Level_C3_F1_SunTumbler", "roomId": "Room_IA", "picture": "castle", "why": "cube (wall landmark after a turn)" },
+    { "levelId": "Level_C3_F1_SunTumbler", "roomId": "Room_IB", "picture": "moon", "why": "cube (wall landmark after a turn)" },
+    { "levelId": "Level_C3_F1_SunTumbler", "roomId": "Room_T", "picture": "volcano", "why": "cube, entered twice" },
+    { "levelId": "Level_C3_F3_Origami", "roomId": "Room_E", "picture": "lighthouse", "why": "lookout: back from the scout room, R's way home" },
+    { "levelId": "Level_C3_F3_Origami", "roomId": "Room_T", "picture": "umbrella", "why": "cube under the sun" }
+  ]
+}

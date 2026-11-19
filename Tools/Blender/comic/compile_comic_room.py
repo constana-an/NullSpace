@@ -40,13 +40,15 @@ from mathutils import Vector  # noqa: E402
 import cgeom as G  # noqa: E402
 import cpalette as P  # noqa: E402
 import cprops  # noqa: E402
+import cpictures  # noqa: E402
 import layout as L  # noqa: E402  (hero/layout.py: level JSON -> walls, doors, windows, hatches)
 
 V = Vector
 STYLE_VERSION = "comic-compiled-1"     # = ComicCompiledStyle.StyleVersion
 # the scripts whose text goes into the room hash (= ComicCompiledStyle.RoomScripts)
 ROOM_SCRIPTS = ["comic/cgeom.py", "comic/compile_comic_room.py", "comic/cpalette.py", "comic/cprops.py",
-                "hero/common.py", "hero/layout.py", "../../Assets/_Project/Data/Styles/LevelNumerals.json"]
+                "hero/common.py", "hero/layout.py", "../../Assets/_Project/Data/Styles/LevelNumerals.json",
+                "comic/cpictures.py", "../../Assets/_Project/Data/Styles/ComicPictures.json"]
 NUMERALS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "Assets/_Project/Data/Styles/LevelNumerals.json")
 
 DADO = 0.9                      # dado band height (concept 0.9 m)
@@ -392,7 +394,8 @@ def prop_context(R):
                 _ = pts
         spaces[key] = sp
     raised = [k for k in L.ORDER if any(v0 > 0.5 for (_, _, v0, _, kind) in R.wall_holes[k] if kind == "door")]
-    ctx = dict(spaces=spaces, height=H, rotatable=R.rot, seed=sum(ord(c) for c in R.id + R.level["levelId"]))
+    ctx = dict(spaces=spaces, height=H, rotatable=R.rot, seed=sum(ord(c) for c in R.id + R.level["levelId"]),
+               picture=cpictures.picture_for(R.level["levelId"], R.id))
     with open(NUMERALS, encoding="utf-8") as f:
         for e in json.load(f)["numerals"]:
             if e["levelId"] == R.level["levelId"] and e["roomId"] == R.id:
@@ -691,7 +694,7 @@ def main():
                     texelsPerMetre=round(got, 1), triangles=tris, rotatable=R.rot,
                     skylight=list(R.skylight) if R.skylight else None,
                     lamp=list(ctx["lamp"]) if ctx.get("lamp") else None, props=[p[0] for p in placed],
-                    furniture=furniture,
+                    furniture=furniture, picture=ctx.get("picture_at"),
                     openings=[o[0] for o in R.openings],
                     size=dict(x=L.RX, y=L.H_COLL, z=L.RY), bakeSeconds=round(bake_s, 1),
                     totalSeconds=round(time.time() - t0, 1))

@@ -1,12 +1,12 @@
 {
  "levelId": "Level_C3_T3_TwoTickets",
  "roomId": "Room_R",
- "hash": "3a5d64780370607d1ecd3f326eac7c5a454ba46ea5991252689ea1e91e31a2c4",
+ "hash": "4a996c75d248bc605005cc031f33651cfc660a788544ff564a68aa9ca35ecb19",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
  "texelsPerMetre": 42.1,
- "triangles": 7550,
+ "triangles": 7570,
  "rotatable": false,
  "skylight": null,
  "lamp": [
@@ -15,13 +15,26 @@
  ],
  "props": [
   "lamp",
-  "poster",
+  "picture:windmill",
   "clock"
  ],
  "furniture": [
   "Plant_R",
   "Crates_R"
  ],
+ "picture": {
+  "name": "windmill",
+  "center": [
+   0.0,
+   1.7,
+   4.0
+  ],
+  "normal": [
+   -0.0,
+   -0.0,
+   -1.0
+  ]
+ },
  "openings": [
   "Socket_R_f1",
   "Socket_R_01"
@@ -31,6 +44,6 @@
   "y": 8,
   "z": 8.0
  },
- "bakeSeconds": 4.8,
- "totalSeconds": 6.0
+ "bakeSeconds": 10.2,
+ "totalSeconds": 14.5
 }

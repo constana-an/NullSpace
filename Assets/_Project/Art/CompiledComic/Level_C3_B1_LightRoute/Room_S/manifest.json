@@ -1,20 +1,33 @@
 {
  "levelId": "Level_C3_B1_LightRoute",
  "roomId": "Room_S",
- "hash": "377cc4c5d9b62810dd02b91a4e327a86bf36c1379b5db3abcc5ea7bc638853db",
+ "hash": "915ac18edd0bdcabfb65c5ad81c9b58b9958c4f7fba2fa468c9b4b26fe728352",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
  "texelsPerMetre": 42.4,
- "triangles": 802,
+ "triangles": 804,
  "rotatable": true,
  "skylight": null,
  "lamp": null,
  "props": [
-  "poster",
+  "picture:kite",
   "clock"
  ],
  "furniture": [],
+ "picture": {
+  "name": "kite",
+  "center": [
+   0.0,
+   1.7,
+   4.0
+  ],
+  "normal": [
+   -0.0,
+   -0.0,
+   -1.0
+  ]
+ },
  "openings": [
   "Socket_S_01",
   "Socket_S_02"
@@ -24,6 +37,6 @@
   "y": 8,
   "z": 8.0
  },
- "bakeSeconds": 2.9,
- "totalSeconds": 3.7
+ "bakeSeconds": 2.3,
+ "totalSeconds": 3.4
 }

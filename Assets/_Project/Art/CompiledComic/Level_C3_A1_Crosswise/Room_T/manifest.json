@@ -1,20 +1,33 @@
 {
  "levelId": "Level_C3_A1_Crosswise",
  "roomId": "Room_T",
- "hash": "bc900b81a7918db1b8b9803e8c44fd22e4382d613763b39208561778f0d1df0c",
+ "hash": "6702abef8edc0ae0d763fd7956afc4cbdd6f6680ac6ac60955c96154159908e7",
  "styleVersion": "comic-compiled-1",
- "scriptVersion": "21f7b04c1463363ed8f57dd5b7d543788342825a02301e281aee754e838bcb03",
+ "scriptVersion": "a4e8835c019167ecf226b773eb7eba63c6683c176798290ad1faec887be21d2e",
  "lightmap": 1024,
  "texelsPerMetre": 42.4,
- "triangles": 472,
+ "triangles": 540,
  "rotatable": true,
  "skylight": null,
  "lamp": null,
  "props": [
-  "poster",
+  "picture:balloon",
   "clock"
  ],
  "furniture": [],
+ "picture": {
+  "name": "balloon",
+  "center": [
+   2.875,
+   1.7,
+   -4.0
+  ],
+  "normal": [
+   -0.0,
+   -0.0,
+   1.0
+  ]
+ },
  "openings": [
   "Socket_T_01",
   "Socket_T_02",
@@ -26,6 +39,6 @@
   "y": 8,
   "z": 8.0
  },
- "bakeSeconds": 1.2,
- "totalSeconds": 1.6
+ "bakeSeconds": 2.3,
+ "totalSeconds": 3.8
 }
