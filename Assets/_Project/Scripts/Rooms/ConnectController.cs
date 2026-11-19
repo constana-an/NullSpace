@@ -158,6 +158,12 @@ namespace NullSpace.Rooms
                 return;
             }
             DoorSocketInfo info = graph.Graph.Socket(AimedSocket);
+            // 2026-11-19 playtest (finale F3): CONNECT on a fold panel three times; it is paper, say which verb works
+            if (info.Kind == SocketKind.Fold || info.Kind == SocketKind.Cut)
+            {
+                Reject(info.Kind == SocketKind.Fold ? FoldPanelKey : CutPanelKey);
+                return;
+            }
             if (!info.IsReconfigurable)
             {
                 Reject(RejectionKey(ConnectRejection.NotReconfigurable));
@@ -239,7 +245,15 @@ namespace NullSpace.Rooms
         }
 
         /// <summary>The aimed door is a fixed (navy / wooden) one: the HUD says so before the player confirms.</summary>
-        public bool AimedIsFixed => AimedSocket != null && graph != null && graph.Graph.Socket(AimedSocket) is DoorSocketInfo i && !i.IsReconfigurable;
+        public bool AimedIsFixed => AimedSocket != null && graph != null && graph.Graph.Socket(AimedSocket) is DoorSocketInfo i
+            && i.Kind == SocketKind.Fixed;
+
+        /// <summary>The aimed opening's kind (fold / cut panels are not doors: the HUD names their own verb), or null.</summary>
+        public SocketKind? AimedKind => AimedSocket != null && graph != null && graph.Graph.Socket(AimedSocket) is DoorSocketInfo i
+            ? i.Kind : (SocketKind?)null;
+
+        /// <summary>Rejection keys for CONNECT on a fold / cut panel (the HUD fills in the FOLD / Interact key).</summary>
+        public const string FoldPanelKey = "connect.reject.foldPanel", CutPanelKey = "connect.reject.cutPanel";
 
         /// <summary>The nearest door of the current room whose opening (plus frame) is under the crosshair.</summary>
         public string FindAimedSocket()
@@ -261,7 +275,7 @@ namespace NullSpace.Rooms
                 AddFrame(m_FlashA);
                 AddFrame(m_FlashB);
             }
-            if (blinkOn && Mode == ConnectMode.SelectSource && !AimedIsFixed) AddFrame(AimedSocket); // a fixed door is not a candidate
+            if (blinkOn && Mode == ConnectMode.SelectSource && AimedKind == SocketKind.Reconfigurable) AddFrame(AimedSocket); // a fixed door is not a candidate
             if (blinkOn && Mode == ConnectMode.SelectTarget)
             {
                 AddFrame(Source);

@@ -19,6 +19,8 @@ namespace NullSpace.Rooms
         public string AimedCut { get; private set; }
         public float HoldProgress { get; private set; }
         public bool IsHolding => m_HeldSocket != null;
+        /// <summary>The panel being held (the comic sheet draws the progress on it), or null.</summary>
+        public string HeldSocket => m_HeldSocket;
         public event Action<string, string> CutDone;
 
         Camera m_Camera;

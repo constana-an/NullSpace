@@ -24,6 +24,9 @@ namespace NullSpace.Rooms
         const float ArrowSpread = 0.25f;
 
         [SerializeField] Material lineMaterial;
+        /// <summary>Optional per-axis colours (index = <see cref="RotationAxis"/>; alpha ignored), set by a level style
+        /// whose rotatable room paints its axes apart (chapter 4's lecture theatre). Empty = Signal Red for every axis.</summary>
+        [SerializeField] Color[] axisColours = System.Array.Empty<Color>();
 
         public Material LineMaterial { get => lineMaterial; set => lineMaterial = value; }
         public bool IsShowing => m_Used > 0;
@@ -35,6 +38,19 @@ namespace NullSpace.Rooms
         int m_Used;
         IReadOnlyList<RotationAxis> m_Axes;
         RotationAxis m_SelectedAxis;
+
+        public void SetAxisColours(Color x, Color y, Color z) => axisColours = new[] { x, y, z };
+
+        /// <summary>The colour the preview (and the HUD's axis hint) uses for <paramref name="axis"/>; false = no per-axis
+        /// colours (Signal Red).</summary>
+        public bool TryGetAxisColour(RotationAxis axis, out Color colour)
+        {
+            int i = (int)axis;
+            colour = axisColours != null && i < axisColours.Length ? axisColours[i] : default;
+            if (axisColours == null || i >= axisColours.Length) return false;
+            colour.a = 1f;
+            return true;
+        }
 
         public void SetAxes(IReadOnlyList<RotationAxis> axes, RotationAxis selected)
         {
@@ -63,7 +79,7 @@ namespace NullSpace.Rooms
             {
                 Vector3 lineAxis = RoomRotationMath.AxisVector(candidate);
                 bool selected = candidate == selectedAxis;
-                Color color = AxisColor;
+                Color color = TryGetAxisColour(candidate, out Color own) ? new Color(own.r, own.g, own.b, 0.85f) : AxisColor;
                 if (!selected) color.a = 0.2f;
                 Line(new[] { pivot - lineAxis * half, pivot + lineAxis * half }, color,
                     selected && axes.Count > 1 ? SelectedWidth : OtherWidth);
@@ -74,7 +90,7 @@ namespace NullSpace.Rooms
             {
                 if (direction > 0 ? !allowedPlus : !allowedMinus) continue;
                 bool selected = direction == selectedDirection;
-                Color color = selected ? Selected : Other;
+                Color color = selected ? (TryGetAxisColour(selectedAxis, out Color own) ? own : Selected) : Other;
                 float width = selected ? SelectedWidth : OtherWidth;
                 Quaternion delta = RoomRotationMath.QuarterTurn(selectedAxis, direction);
 

@@ -294,6 +294,114 @@ namespace NullSpace.EditorTools
             var cr = corner.AddComponent<MeshRenderer>();
             cr.sharedMaterial = mat("FrameRed");
             cr.shadowCastingMode = ShadowCastingMode.Off;
+
+            FoldOpenLook(geometry, id, centre, r, t, w, h, mat);
+            FoldGlow(geometry, id, centre, r, t, w, h, corner.transform);
+        }
+
+        public const float FoldEar = 0.42f, FoldEarLift = 0.07f, FoldCreaseDash = 0.12f, FoldCreaseGap = 0.08f, FoldCreaseInk = 0.024f;
+        public const string FoldGlowPrefix = "ComicFoldGlow_";
+
+        /// <summary>
+        /// 2026-11-19 playtest (finale F3): a folded (open) panel read as a red door: the player tried CONNECT on it
+        /// three times. The open state now stays paper: the frame bars (<c>FoldFrame_&lt;socket&gt;_Left / Right / Top /
+        /// Bottom</c>, shown only while folded) are the sheet's cream instead of Signal Red, a dashed ink crease runs along
+        /// them, and the four corners of the sheet stay folded back into the opening as dog-ears (the paper's darker back
+        /// showing, the top-left one red like the sealed sheet's corner), their tips curled a few centimetres into the room.
+        /// Named <c>FoldFrame_&lt;socket&gt;_*</c>, so RoomGraphManager shows them exactly while the panel is folded and the
+        /// FOLD selection flash reaches them. Renderers only, no collider.
+        /// </summary>
+        static void FoldOpenLook(Transform geometry, string id, Vector3 centre, Quaternion r, float t, float w, float h, Func<string, Material> mat)
+        {
+            Material paper = mat("Paper");
+            foreach (Transform piece in geometry.Cast<Transform>().ToList())
+                if (piece.name.StartsWith($"FoldFrame_{id}_", StringComparison.Ordinal) && piece.TryGetComponent(out MeshRenderer pr))
+                    pr.sharedMaterial = paper;
+
+            float zf = -t * 0.5f;
+            // dashed crease along the middle of the 8 cm frame bars, on the room face
+            var crease = new MeshBuild(1);
+            float cx = w * 0.5f - 0.04f, cy = h * 0.5f - 0.04f, zc = zf - 0.003f;
+            void Side(Vector2 a, Vector2 b)
+            {
+                float len = (b - a).magnitude;
+                int n = Mathf.Max(1, Mathf.FloorToInt((len + FoldCreaseGap) / (FoldCreaseDash + FoldCreaseGap)));
+                float used = n * FoldCreaseDash + (n - 1) * FoldCreaseGap, start = (len - used) * 0.5f;
+                Vector2 dir = (b - a) / len;
+                for (int i = 0; i < n; i++)
+                {
+                    Vector2 c = a + dir * (start + i * (FoldCreaseDash + FoldCreaseGap) + FoldCreaseDash * 0.5f);
+                    var size = new Vector3(Mathf.Abs(dir.x) > 0.5f ? FoldCreaseDash : FoldCreaseInk, Mathf.Abs(dir.y) > 0.5f ? FoldCreaseDash : FoldCreaseInk, 0.004f);
+                    crease.Box(0, new Vector3(c.x, c.y, zc), size, false);
+                }
+            }
+            Side(new Vector2(-cx, cy), new Vector2(cx, cy));
+            Side(new Vector2(-cx, -cy), new Vector2(cx, -cy));
+            Side(new Vector2(-cx, -cy), new Vector2(-cx, cy));
+            Side(new Vector2(cx, -cy), new Vector2(cx, cy));
+            Part(geometry, $"FoldFrame_{id}_Crease", centre, r, crease.Build($"Comic_FoldCrease_{id}"), mat("Ink"));
+
+            // dog-ears: each sheet corner K folded over the line between the points FoldEar from it along both edges; the
+            // folded triangle (the paper's back, alt tone) points into the opening, its tip curled toward the room
+            var ears = new MeshBuild(1);
+            var redEar = new MeshBuild(1);
+            float ze = zf - 0.006f;
+            foreach (int sx in new[] { -1, 1 })
+            foreach (int sy in new[] { -1, 1 })
+            {
+                var k = new Vector3(sx * w * 0.5f, sy * h * 0.5f, ze);
+                Vector3 a = k - new Vector3(sx * FoldEar, 0f, 0f), b = k - new Vector3(0f, sy * FoldEar, 0f);
+                Vector3 tip = a + b - k;
+                tip.z -= FoldEarLift;
+                // two facets: a flat band at the fold, then the curled tip (one shade step via alt)
+                Vector3 a2 = Vector3.Lerp(a, tip, 0.45f), b2 = Vector3.Lerp(b, tip, 0.45f);
+                a2.z = b2.z = ze - FoldEarLift * 0.25f;
+                MeshBuild target = sx < 0 && sy > 0 ? redEar : ears;
+                Vector3 n1 = Vector3.Cross(b - a, a2 - a).normalized;
+                if (n1.z > 0f) n1 = -n1;
+                target.Tri(0, a, b, b2, n1, true);
+                target.Tri(0, a, b2, a2, n1, true);
+                Vector3 n2 = Vector3.Cross(b2 - a2, tip - a2).normalized;
+                if (n2.z > 0f) n2 = -n2;
+                target.Tri(0, a2, b2, tip, n2, false);
+            }
+            Part(geometry, $"FoldFrame_{id}_Ears", centre, r, ears.Build($"Comic_FoldEars_{id}"), paper);
+            Part(geometry, $"FoldFrame_{id}_EarRed", centre, r, redEar.Build($"Comic_FoldEarRed_{id}"), mat("FrameRed"));
+        }
+
+        /// <summary>
+        /// The beam rim (<see cref="ComicFoldGlow"/>): a sun-yellow band round the opening on the room face, drawn only
+        /// while a light beam touches the panel (and as a flash when it arrives). Not a FoldPanel / FoldFrame part:
+        /// it shows whether the panel is folded or not.
+        /// </summary>
+        static void FoldGlow(Transform geometry, string id, Vector3 centre, Quaternion r, float t, float w, float h, Transform corner)
+        {
+            Material glow = GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "FoldGlow", ComicLevelStyle.ShaftShader);
+            glow.SetColor("_Color", new Color(ComicBeamDecor.CoreTint.r, ComicBeamDecor.CoreTint.g, ComicBeamDecor.CoreTint.b, 1f));
+            glow.SetShaderPassEnabled("NullSpaceInkMask", false);
+            var band = new MeshBuild(1);
+            float z = -t * 0.5f - 0.012f, o = 0.16f, i = 0.02f;
+            float ox = w * 0.5f + o, oy = h * 0.5f + o, ix = w * 0.5f - i, iy = h * 0.5f - i;
+            // four quads: top and bottom full width, sides between them
+            band.Quad(0, new Vector3(0f, (oy + iy) * 0.5f, z), new Vector3(ox, 0f, 0f), new Vector3(0f, (oy - iy) * 0.5f, 0f), Vector3.back, false);
+            band.Quad(0, new Vector3(0f, -(oy + iy) * 0.5f, z), new Vector3(ox, 0f, 0f), new Vector3(0f, (oy - iy) * 0.5f, 0f), Vector3.back, false);
+            band.Quad(0, new Vector3((ox + ix) * 0.5f, 0f, z), new Vector3((ox - ix) * 0.5f, 0f, 0f), new Vector3(0f, iy, 0f), Vector3.back, false);
+            band.Quad(0, new Vector3(-(ox + ix) * 0.5f, 0f, z), new Vector3((ox - ix) * 0.5f, 0f, 0f), new Vector3(0f, iy, 0f), Vector3.back, false);
+            var go = new GameObject(FoldGlowPrefix + id);
+            go.transform.SetParent(geometry, false);
+            go.transform.localPosition = centre;
+            go.transform.localRotation = r;
+            go.AddComponent<MeshFilter>().sharedMesh = band.Build($"Comic_FoldGlow_{id}");
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = glow;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.enabled = false;
+            var c = go.AddComponent<ComicFoldGlow>();
+            c.socketId = id;
+            c.rim = mr;
+            c.corner = corner;
+            c.tint = ComicBeamDecor.BeamTint;
         }
 
         // ------------------------------------------------------------------------------------------ cut sheet
@@ -325,34 +433,39 @@ namespace NullSpace.EditorTools
             sheet.Quad(0, new Vector3(0f, 0f, zf), new Vector3(w * 0.5f, 0f, 0f), new Vector3(0f, h * 0.5f, 0f), Vector3.back, false);
             Part(geometry, $"CutPanel_{id}_Sheet", centre, r, sheet.Build($"Comic_CutSheet_{id}"), PaperUnlit(mat));
 
-            // dashed line: a rectangle inset from the edge, dashes centred on each side
-            var dash = new MeshBuild(1);
+            // 2026-11-19 playtest: the hold progress is drawn on the paper (ComicCutProgress): the dashed line is one
+            // closed path starting at the scissors; while held, the cut part becomes a dark slit and the scissors ride it
             float zl = zf - 0.003f, hx = w * 0.5f - CutDashInset, hy = h * 0.5f - CutDashInset;
-            void Side(Vector3 a, Vector3 b)
-            {
-                float len = (b - a).magnitude;
-                int n = Mathf.Max(1, Mathf.FloorToInt((len + CutDashGap) / (CutDashLength + CutDashGap)));
-                float used = n * CutDashLength + (n - 1) * CutDashGap, start = (len - used) * 0.5f;
-                Vector3 dir = (b - a) / len;
-                for (int i = 0; i < n; i++)
-                {
-                    Vector3 c = a + dir * (start + i * (CutDashLength + CutDashGap) + CutDashLength * 0.5f);
-                    Vector3 size = new Vector3(Mathf.Abs(dir.x) > 0.5f ? CutDashLength : CutInk, Mathf.Abs(dir.y) > 0.5f ? CutDashLength : CutInk, 0.004f);
-                    dash.Box(0, new Vector3(c.x, c.y, zl), size, false);
-                }
-            }
-            Side(new Vector3(-hx, hy, 0f), new Vector3(hx, hy, 0f));
-            Side(new Vector3(-hx, -hy, 0f), new Vector3(hx, -hy, 0f));
-            Side(new Vector3(-hx, -hy, 0f), new Vector3(-hx, hy, 0f));
-            Side(new Vector3(hx, -hy, 0f), new Vector3(hx, hy, 0f));
-            Part(geometry, $"CutPanel_{id}_Dashes", centre, r, dash.Build($"Comic_CutDashes_{id}"), mat("Ink"));
+            const float scissorsAlong = 0.78f;   // Comic_v4 gap 5: from the top-left corner of the line
+            var progress = new GameObject($"CutProgress_{id}").AddComponent<ComicCutProgress>();
+            progress.transform.SetParent(geometry, false);
+            progress.transform.localPosition = centre;
+            progress.transform.localRotation = r;
+            progress.socketId = id;
+            progress.half = new Vector2(hx, hy);
+            progress.lineZ = zl;
+            progress.startAlongTop = scissorsAlong;
 
-            // scissors on the top line, near the left corner: two ring handles and two crossed blades
-            var sc = new MeshBuild(1);
-            // Comic_v4 gap 5: about 1 m long, so it reads from across the room (was 0.6 m)
-            Vector3 pivot = new Vector3(-hx + 0.78f, hy, zl - 0.002f);
+            var dashMesh = new Mesh { name = $"Comic_CutDashes_{id}" };
+            ComicCutProgress.BuildStrips(dashMesh, progress.RestDashes(), CutInk, zl);
+            GameObject dashes = Part(geometry, $"CutPanel_{id}_Dashes", centre, r, dashMesh, mat("Ink"));
+            var slitMesh = new Mesh { name = $"Comic_CutSlit_{id}" };
+            ComicCutProgress.BuildStrips(slitMesh, new List<(Vector2, Vector2)>(), ComicCutProgress.SlitWidth, zl);
+            GameObject slit = Part(geometry, $"CutPanel_{id}_Slit", centre, r, slitMesh, mat("MembraneOffline"));
+            progress.dashes = dashes.GetComponent<MeshFilter>();
+            progress.slit = slit.GetComponent<MeshFilter>();
+
+            // scissors (about 1 m long, so it reads from across the room): a root on the line at the cut point, +x =
+            // the cutting direction, and two halves (blade + ring handle) that snip about the pivot
+            var root = new GameObject($"CutPanel_{id}_Scissors").transform;
+            root.SetParent(geometry, false);
+            root.localPosition = centre;
+            root.localRotation = r;
+            var halves = new Transform[2];
             foreach (int side in new[] { -1, 1 })
             {
+                var sc = new MeshBuild(1);
+                Vector3 pivot = Vector3.zero;
                 // blade: a long thin triangle from the pivot toward +x, opening by ±12°
                 float ang = side * 12f * Mathf.Deg2Rad;
                 Vector3 along = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0f), across = new Vector3(-along.y, along.x, 0f);
@@ -368,8 +481,14 @@ namespace NullSpace.EditorTools
                     sc.Tri(0, p0, p1, p2, Vector3.back, false);
                     sc.Tri(0, p0, p2, p3, Vector3.back, false);
                 }
+                GameObject half = Part(root, $"CutPanel_{id}_Scissors{(side < 0 ? "B" : "A")}", Vector3.zero, Quaternion.identity,
+                    sc.Build($"Comic_CutScissors{(side < 0 ? "B" : "A")}_{id}"), mat("FrameRed"));
+                halves[side < 0 ? 1 : 0] = half.transform;
             }
-            Part(geometry, $"CutPanel_{id}_Scissors", centre, r, sc.Build($"Comic_CutScissors_{id}"), mat("FrameRed"));
+            progress.scissors = root;
+            progress.bladeA = halves[0];
+            progress.bladeB = halves[1];
+            progress.Apply(0f, 0f);   // poses the scissors at the start of the line (also the saved pose)
         }
 
         /// <summary>Comic_v4 gap 4: paper is always the lit cream (a cut sheet in a ceiling read grey-lavender in shade).</summary>
@@ -382,7 +501,7 @@ namespace NullSpace.EditorTools
             return m;
         }
 
-        static void Part(Transform geometry, string name, Vector3 position, Quaternion rotation, Mesh mesh, Material material)
+        static GameObject Part(Transform geometry, string name, Vector3 position, Quaternion rotation, Mesh mesh, Material material)
         {
             var go = new GameObject(name);
             go.transform.SetParent(geometry, false);
@@ -392,6 +511,7 @@ namespace NullSpace.EditorTools
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = material;
             mr.shadowCastingMode = ShadowCastingMode.Off;
+            return go;
         }
 
         // ------------------------------------------------------------------------------------------ safety band

@@ -271,7 +271,10 @@ namespace NullSpace.UI
                 if (connectMode == ConnectMode.SelectSource)
                 {
                     string aimed = connect.AimedSocket != null ? RoomGraphManager.ShortName(connect.AimedSocket) : "--";
-                    m_Hint.text = (connect.AimedIsFixed
+                    SocketKind? kind = connect.AimedKind;
+                    m_Hint.text = (kind == SocketKind.Fold ? UiText.Get("connect.aimFold", aimed, Key("FoldMode"), Key("Cancel"))
+                            : kind == SocketKind.Cut ? UiText.Get("connect.aimCut", aimed, Key("Interact"), Key("Cancel"))
+                            : connect.AimedIsFixed
                             ? UiText.Get("connect.aimFixed", aimed, Key("Cancel"))
                             : UiText.Get("connect.aimSource", aimed, Key("RotateExecute"), Key("Cancel")))
                         + "\n" + UiText.Get("connect.roomRed", RedDoorList());
@@ -301,7 +304,7 @@ namespace NullSpace.UI
                     m_Hint.text = UiText.Get("rotate.hint", direction, cycle, Key("RotateExecute"), Key("Cancel"),
                         comfort, Key("CycleComfort"));
                     if (rotation.Room.Axes.Count > 1)
-                        m_Hint.text = UiText.Get("rotate.axis", rotation.SelectedAxis, Key("RotateAxis")) + "\n" + m_Hint.text;
+                        m_Hint.text = UiText.Get("rotate.axis", AxisLabel(rotation), Key("RotateAxis")) + "\n" + m_Hint.text;
                 }
             }
 
@@ -314,6 +317,14 @@ namespace NullSpace.UI
                     Mathf.Max(traversal != null ? traversal.FadeAlpha : 0f, puzzle != null ? puzzle.FadeAlpha : 0f));
             m_CutRing?.MarkDirtyRepaint();
             UpdateTutorial(mode);
+        }
+
+        /// <summary>The selected axis's letter, in its preview colour when the level paints its axes apart (chapter 4).</summary>
+        static string AxisLabel(RoomRotationController rotation)
+        {
+            string axis = rotation.SelectedAxis.ToString();
+            return rotation.Preview != null && rotation.Preview.TryGetAxisColour(rotation.SelectedAxis, out Color c)
+                ? $"<b><color=#{ColorUtility.ToHtmlStringRGB(c)}>{axis}</color></b>" : axis;
         }
 
         void UpdateStuck()
@@ -480,6 +491,13 @@ namespace NullSpace.UI
         void OnConnectRejected(string key)
         {
             Func<string> more = null;
+            if (key == ConnectController.FoldPanelKey || key == ConnectController.CutPanelKey)
+            {
+                // paper, not a door: name the verb that works on it (its key from the bindings)
+                string verbKey = key == ConnectController.FoldPanelKey ? Key("FoldMode") : Key("Interact");
+                ShowRejection(key, () => UiText.Get(key, verbKey), () => UiText.Get(key + ".more", verbKey));
+                return;
+            }
             if (key == ConnectController.RejectionKey(ConnectRejection.NotReconfigurable)) more = () => UiText.Get(key + ".more", RedDoorList());
             else if (key == "connect.reject.aimDoor" || key == "connect.reject.noTargets") more = () => UiText.Get(key + ".more");
             ShowRejection(key, () => UiText.Get(key), more);

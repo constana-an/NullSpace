@@ -42,6 +42,9 @@ namespace NullSpace.EditorTools
             public float TurnDegrees;
             /// <summary>Comic doors (ComicDoorLeaves) posed open / closed for the shot, whatever the level's start state.</summary>
             public string[] Opened, Closed;
+            /// <summary>2026-11-19: cut sheets posed mid-hold ("Socket_X@0.5" = half cut) and fold beam rims posed
+            /// ("Socket_X@1" = the flash at its peak, "@0.45" = the steady rim).</summary>
+            public string[] CutProgress, FoldGlow;
         }
 
         /// <summary>Comic_v2 / v3 evidence shots per level (Screenshots/c3_comic_v3: wooden doors, quiet cube, furniture).</summary>
@@ -139,7 +142,7 @@ namespace NullSpace.EditorTools
             public string name;
             public Vector3 eye;
             public float yaw, pitch;
-            public string[] folded, opened, closed;
+            public string[] folded, opened, closed, cutProgress, foldGlow;
             public string turnRoom;
             public Vector3 turnAxis;
             public float turnDegrees;
@@ -153,7 +156,7 @@ namespace NullSpace.EditorTools
             {
                 Name = d.name, Eye = d.eye, Yaw = d.yaw, Pitch = d.pitch,
                 Folded = d.folded != null && d.folded.Length > 0 ? d.folded : null,
-                Opened = d.opened, Closed = d.closed,
+                Opened = d.opened, Closed = d.closed, CutProgress = d.cutProgress, FoldGlow = d.foldGlow,
                 TurnRoom = string.IsNullOrEmpty(d.turnRoom) ? null : d.turnRoom, TurnAxis = d.turnAxis, TurnDegrees = d.turnDegrees,
             }).ToArray();
         }
@@ -197,6 +200,7 @@ namespace NullSpace.EditorTools
                 using (new CrateScope(shot.Crate))
                 using (new TurnScope(shot.TurnRoom, shot.TurnAxis, shot.TurnDegrees))
                 using (new DoorScope(shot.Opened, shot.Closed))
+                using (new PaperScope(shot.CutProgress, shot.FoldGlow))
                 {
                     var s = new ArtCapture.Shot { Name = shot.Name, Level = level, Eye = shot.Eye, Yaw = shot.Yaw, Pitch = shot.Pitch };
                     ArtCapture.Render(s, Path.Combine(folder, shot.Name + ".png"));
@@ -283,6 +287,41 @@ namespace NullSpace.EditorTools
             public void Dispose()
             {
                 foreach (var (d, k) in m_Kept) d.SetOpen(k);
+            }
+        }
+
+        /// <summary>Poses comic cut sheets (ComicCutProgress) and fold beam rims (ComicFoldGlow) for a shot ("Socket_X@k").</summary>
+        sealed class PaperScope : IDisposable
+        {
+            readonly List<NullSpace.Rendering.ComicCutProgress> m_Cuts = new List<NullSpace.Rendering.ComicCutProgress>();
+            readonly List<NullSpace.Rendering.ComicFoldGlow> m_Glows = new List<NullSpace.Rendering.ComicFoldGlow>();
+
+            static (string id, float k) Parse(string spec)
+            {
+                int at = spec.IndexOf('@');
+                return at < 0 ? (spec, 1f) : (spec.Substring(0, at), float.Parse(spec.Substring(at + 1), System.Globalization.CultureInfo.InvariantCulture));
+            }
+
+            public PaperScope(string[] cuts, string[] glows)
+            {
+                foreach (string spec in cuts ?? Array.Empty<string>())
+                {
+                    var (id, k) = Parse(spec);
+                    foreach (var c in UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.ComicCutProgress>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                        if (c.socketId == id) { c.Apply(k, k > 0f && k < 1f ? 0.07f : 0f); m_Cuts.Add(c); }
+                }
+                foreach (string spec in glows ?? Array.Empty<string>())
+                {
+                    var (id, k) = Parse(spec);
+                    foreach (var g in UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.ComicFoldGlow>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                        if (g.socketId == id) { g.Pose(Mathf.Max(k, NullSpace.Rendering.ComicFoldGlow.SteadyAlpha), k > 0.5f ? k : 0f); m_Glows.Add(g); }
+                }
+            }
+
+            public void Dispose()
+            {
+                foreach (var c in m_Cuts) c.Apply(0f, 0f);
+                foreach (var g in m_Glows) g.Pose(0f, 0f);
             }
         }
 
