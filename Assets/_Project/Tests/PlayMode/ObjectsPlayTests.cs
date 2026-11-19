@@ -399,7 +399,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.Greater(blocked, 0, "exit box occupied by MovableBody rejects the crossing");
             Assert.AreEqual("Socket_R_01", target);
             Assert.AreEqual(0, Traversal.TraversalCount);
-            StringAssert.Contains("EXIT BLOCKED AT R-1", Hud.ToastText);
+            StringAssert.Contains("EXIT BLOCKED BY A BOX AT R-1", Hud.ToastText); // a box, not a wall (2026-11-19)
             StringAssert.Contains("target=R_01 result=blocked", Log.LastLine);
             PlaceBox(InitialBox);
             yield return WalkThrough(new Vector3(0f, 0f, 12f), 1);
