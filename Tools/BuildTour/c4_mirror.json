@@ -1,0 +1,18 @@
+{
+ "steps": [
+  "feet 32.2 16.05 6.6 180",
+  "settle",
+  "lookat 32.2 17.4 4.5",
+  "wait 1",
+  "shot c4_mirror_face",
+  "frames mirror_face 8",
+  "look 0 -5",
+  "wait 1",
+  "shot c4_mirror_away",
+  "frames mirror_away 8",
+  "lookat 32.2 17.4 4.5",
+  "wait 1",
+  "frames mirror_face2 8",
+  "probe mirror"
+ ]
+}

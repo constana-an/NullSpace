@@ -1,0 +1,18 @@
+{
+ "steps": [
+  "face Socket_H_c 1.6",
+  "settle",
+  "face Socket_H_c 1.6",
+  "wait 0.5",
+  "probe cut_rest",
+  "shot c3_cut_0rest",
+  "press E",
+  "wait 0.4",
+  "probe cut_hold",
+  "shot c3_cut_1hold",
+  "release E",
+  "wait 0.15",
+  "probe cut_released",
+  "shot c3_cut_2released"
+ ]
+}

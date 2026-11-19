@@ -1,0 +1,21 @@
+{
+ "steps": [
+  "face Socket_A_box 5.5",
+  "settle",
+  "face Socket_A_box 5.5",
+  "lookat 0 2.6 4",
+  "wait 0.8",
+  "shot c2_f1_a1_wide",
+  "feet 0.6 0.05 -0.5 0",
+  "settle",
+  "lookat -0.6 2.7 4",
+  "wait 0.5",
+  "shot c2_f1_a1_mid",
+  "feet -0.3 0.05 1.8 0",
+  "settle",
+  "lookat -1.0 3.3 4",
+  "wait 0.5",
+  "shot c2_f1_a1_up",
+  "probe f1"
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "steps": [
+  "feet 28.4 1.5 2.4 0",
+  "settle",
+  "probe lt_start_pose",
+  "lookat 24.6 3.2 -1.6",
+  "tap Q",
+  "wait 0.8",
+  "probe lt_start_preview",
+  "shot c4_lt_startpose_preview",
+  "tap V",
+  "wait 0.6",
+  "probe lt_start_axis2",
+  "shot c4_lt_startpose_preview_axis2",
+  "tap Q",
+  "wait 0.6",
+  "roompose Room_LT identity",
+  "feet 28.4 1.5 2.4 0",
+  "settle",
+  "probe lt_identity_pose",
+  "lookat 24.6 3.2 -1.6",
+  "tap Q",
+  "wait 0.8",
+  "probe lt_identity_preview",
+  "shot c4_lt_identity_preview",
+  "tap V",
+  "wait 0.6",
+  "probe lt_identity_axis2",
+  "shot c4_lt_identity_preview_axis2",
+  "tap Q"
+ ]
+}

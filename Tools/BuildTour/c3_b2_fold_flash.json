@@ -1,0 +1,23 @@
+{
+ "steps": [
+  "face Socket_H_f1 2.5",
+  "settle",
+  "face Socket_H_f1 2.5",
+  "wait 0.5",
+  "probe start",
+  "shot c3_fold_0H_f1_lit",
+  "face Socket_B_f1 2.5",
+  "settle",
+  "face Socket_B_f1 2.5",
+  "wait 0.5",
+  "probe before",
+  "shot c3_fold_1B_f1_before",
+  "fold Socket_H_f1 Socket_B_f1",
+  "wait 0.15",
+  "probe flash",
+  "shot c3_fold_2B_f1_flash",
+  "wait 1.6",
+  "probe steady",
+  "shot c3_fold_3B_f1_steady"
+ ]
+}

@@ -1,0 +1,248 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using NullSpace.Player;
+using NullSpace.Rendering;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using NullSpace.UI;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+namespace NullSpace.Puzzles
+{
+    /// <summary>
+    /// <c>-tour shots -level X -tourShots &lt;file.json&gt;</c> (2026-11-19): runs a list of steps in a real build,
+    /// so things only seen in offline captures (mirror cost, glass hatch, ROTATE preview, cut hold, fold flash) are checked
+    /// in the shipped player. The file is <c>{ "steps": ["feet 32.2 16 6.6 180", "frames mirror 8", "shot name"] }</c>.
+    /// Steps (positions are world space, yaw in degrees about +Y, pitch positive = look up):
+    /// <list type="bullet">
+    /// <item><c>feet x y z yaw [pitch]</c> teleport the feet there and look; <c>settle</c> waits until standing.</item>
+    /// <item><c>face socketId distance</c> stand <c>distance</c> m in front of a door / panel (inside its room) and aim
+    /// at its centre; <c>lookat x y z</c> aims the crosshair at a point; <c>look yaw pitch</c>.</item>
+    /// <item><c>wait s</c>, <c>shot name</c>, <c>frames phase s</c> (frame times under that phase, reported at the end),
+    /// <c>probe label</c> (logs ROTATE mode, HUD hint, cut hold, lit fold rims).</item>
+    /// <item><c>tap K</c>, <c>press K</c>, <c>release K</c>: Input System keyboard state events (key names of
+    /// <see cref="Key"/>); never the desktop.</item>
+    /// <item><c>connect a b</c> (discover both, <see cref="RoomGraphManager.TryConnect"/>), <c>fold a b</c>,
+    /// <c>roompose roomId identity|X 1 Z -1 …</c> (a saved pose; the player is not moved).</item>
+    /// </list>
+    /// The real mouse is disabled for the whole run so a hand on the desk cannot turn the camera.
+    /// For frame times without the display cap add <c>-frametimes -novsync</c> (FrameTimeProbe owns vSync; <c>-novsync</c>
+    /// alone does nothing). Step files live in Tools/BuildTour/.
+    /// </summary>
+    public sealed partial class BuildTour
+    {
+        [Serializable]
+        public sealed class ShotsFile
+        {
+            public string[] steps;
+        }
+
+        static readonly Dictionary<string, (int min, int max)> StepArity = new Dictionary<string, (int, int)>
+        {
+            ["feet"] = (4, 5), ["settle"] = (0, 0), ["face"] = (2, 2), ["lookat"] = (3, 3), ["look"] = (2, 2),
+            ["wait"] = (1, 1), ["shot"] = (1, 1), ["frames"] = (2, 2), ["probe"] = (1, 1),
+            ["tap"] = (1, 1), ["press"] = (1, 1), ["release"] = (1, 1),
+            ["connect"] = (2, 2), ["fold"] = (2, 2), ["roompose"] = (2, 9),
+        };
+
+        static readonly string[] NumericSteps = { "feet", "lookat", "look", "wait" };
+
+        /// <summary>First problem in a step list (unknown step, wrong argument count, bad number / key / axis), or null.</summary>
+        public static string ValidateSteps(IReadOnlyList<string> steps)
+        {
+            if (steps == null || steps.Count == 0) return "no steps";
+            for (int i = 0; i < steps.Count; i++)
+            {
+                string[] w = Split(steps[i]);
+                string where = $"step {i + 1} '{steps[i]}'";
+                if (w.Length == 0) return where + ": empty";
+                if (!StepArity.TryGetValue(w[0], out var arity)) return where + ": unknown step";
+                int n = w.Length - 1;
+                if (n < arity.min || n > arity.max) return where + $": takes {arity.min}–{arity.max} arguments";
+                if (NumericSteps.Contains(w[0]) && w.Skip(1).Any(a => !TryNum(a, out _))) return where + ": not a number";
+                if (w[0] == "face" && !TryNum(w[2], out _)) return where + ": distance is not a number";
+                if (w[0] == "frames" && !TryNum(w[2], out _)) return where + ": seconds is not a number";
+                if ((w[0] == "tap" || w[0] == "press" || w[0] == "release") && !Enum.TryParse(w[1], true, out Key _))
+                    return where + ": unknown key";
+                if (w[0] == "roompose" && w[2] != "identity")
+                {
+                    if (n % 2 != 1) return where + ": axis / turns pairs";
+                    for (int k = 2; k < w.Length; k += 2)
+                        if (!Enum.TryParse(w[k], out RotationAxis _) || !int.TryParse(w[k + 1], out _)) return where + ": bad axis / turns";
+                }
+            }
+            return null;
+        }
+
+        static string[] Split(string step) => (step ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+        static bool TryNum(string s, out float v) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
+        static float Num(string s) => float.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
+
+        readonly HashSet<Key> m_Held = new HashSet<Key>();
+        PlayerMotor m_Motor;
+        PlayerCamera m_Camera;
+        PlayerInputController m_InputController;
+
+        IEnumerator Shots()
+        {
+            if (string.IsNullOrEmpty(m_ShotsPath) || !File.Exists(m_ShotsPath)) { yield return Fail("-tourShots file missing: " + m_ShotsPath); yield break; }
+            ShotsFile file = JsonUtility.FromJson<ShotsFile>(File.ReadAllText(m_ShotsPath));
+            string problem = ValidateSteps(file?.steps);
+            if (problem != null) { yield return Fail(Path.GetFileName(m_ShotsPath) + ": " + problem); yield break; }
+
+            // Keyboard events must reach the game in a background window; the real mouse must not.
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            if (Mouse.current != null) InputSystem.DisableDevice(Mouse.current);
+
+            yield return WaitForLevel();
+            m_Motor = FindAnyObjectByType<PlayerMotor>();
+            m_Camera = FindAnyObjectByType<PlayerCamera>();
+            m_InputController = m_Motor != null ? m_Motor.GetComponent<PlayerInputController>() : null;
+            if (m_Motor == null || m_Camera == null) { yield return Fail("no player"); yield break; }
+            yield return Wait(2f);   // level card / first hints
+
+            foreach (string step in file.steps)
+            {
+                Debug.Log($"[Tour] step {step}");
+                yield return Step(Split(step));
+                if (m_Failed) yield break;
+            }
+            foreach (Key k in m_Held.ToArray()) { m_Held.Remove(k); }
+            QueueKeys();
+        }
+
+        void LateUpdate()
+        {
+            // A background tour window is never the focused app; the reader would suspend all input.
+            if (m_InputController != null && !m_InputController.HasFocus) m_InputController.NotifyFocusChanged(true);
+        }
+
+        IEnumerator Step(string[] w)
+        {
+            switch (w[0])
+            {
+                case "feet":
+                    m_Motor.Teleport(new Vector3(Num(w[1]), Num(w[2]), Num(w[3])), Quaternion.Euler(0f, Num(w[4]), 0f));
+                    m_Camera.SetPitch(w.Length > 5 ? -Num(w[5]) : 0f);
+                    yield return null;
+                    break;
+                case "settle":
+                {
+                    float end = Time.realtimeSinceStartup + 2f;
+                    while (!m_Motor.IsGrounded && Time.realtimeSinceStartup < end) yield return null;
+                    yield return Wait(0.5f);
+                    break;
+                }
+                case "face":
+                {
+                    var graph = FindAnyObjectByType<RoomGraphManager>();
+                    if (graph == null || graph.Graph?.Socket(w[1]) == null) { yield return Fail("unknown socket " + w[1]); yield break; }
+                    DoorFrame f = graph.FrameOf(w[1]);
+                    Vector3 n = Vector3.ProjectOnPlane(f.Normal, Vector3.up).normalized;
+                    m_Motor.Teleport(f.LowestPoint - n * Num(w[2]), Quaternion.LookRotation(n, Vector3.up));
+                    yield return null;
+                    yield return LookAt(f.Center);
+                    break;
+                }
+                case "lookat":
+                    yield return LookAt(new Vector3(Num(w[1]), Num(w[2]), Num(w[3])));
+                    break;
+                case "look":
+                    m_Motor.transform.rotation = Quaternion.AngleAxis(Num(w[1]), m_Motor.Up) *
+                                                 Quaternion.FromToRotation(Vector3.up, m_Motor.Up);
+                    m_Camera.SetPitch(-Num(w[2]));
+                    yield return null;
+                    break;
+                case "wait": yield return Wait(Num(w[1])); break;
+                case "shot": yield return Shot(w[1]); break;
+                case "frames":
+                    m_Phase = w[1];
+                    yield return Wait(Num(w[2]));
+                    m_Phase = null;
+                    break;
+                case "probe": Probe(w[1]); break;
+                case "tap":
+                    m_Held.Add(ParseKey(w[1])); QueueKeys();
+                    yield return null; yield return null;
+                    m_Held.Remove(ParseKey(w[1])); QueueKeys();
+                    yield return null;
+                    break;
+                case "press": m_Held.Add(ParseKey(w[1])); QueueKeys(); yield return null; break;
+                case "release": m_Held.Remove(ParseKey(w[1])); QueueKeys(); yield return null; break;
+                case "connect":
+                {
+                    var graph = FindAnyObjectByType<RoomGraphManager>();
+                    graph.Graph.Discover(w[1]); graph.Graph.Discover(w[2]);
+                    ConnectResult r = graph.TryConnect(w[1], w[2]);
+                    Debug.Log($"[Tour] connect {w[1]} {w[2]} {(r.Succeeded ? "ok" : r.Rejection.ToString())}");
+                    if (!r.Succeeded) yield return Fail("connect rejected");
+                    yield return null;
+                    break;
+                }
+                case "fold":
+                {
+                    var graph = FindAnyObjectByType<RoomGraphManager>();
+                    graph.Graph.Discover(w[1]); graph.Graph.Discover(w[2]);
+                    FoldResult r = graph.Graph.Fold(w[1], w[2], _ => false);
+                    Debug.Log($"[Tour] fold {w[1]} {w[2]} {r.Rejection}");
+                    if (!r.Succeeded) yield return Fail("fold rejected");
+                    yield return null;
+                    break;
+                }
+                case "roompose":
+                {
+                    RoomShell shell = FindObjectsByType<RoomShell>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .FirstOrDefault(s => s.RoomId == w[1]);
+                    if (shell == null) { yield return Fail("unknown room " + w[1]); yield break; }
+                    RoomPose pose = w[2] == "identity"
+                        ? RoomPose.FromRotation(Quaternion.identity)
+                        : RoomPose.FromTurns(Enumerable.Range(0, (w.Length - 2) / 2)
+                            .Select(k => (Enum.Parse<RotationAxis>(w[2 + 2 * k]), int.Parse(w[3 + 2 * k]))).ToArray());
+                    shell.PlaceSavedPose(pose.Index, 0);
+                    Physics.SyncTransforms();
+                    shell.GetComponent<SchoolAxisMarkings>()?.Refresh();
+                    yield return null;
+                    break;
+                }
+            }
+        }
+
+        IEnumerator LookAt(Vector3 point)
+        {
+            Vector3 eye = m_Camera.transform.position;
+            Vector3 d = Vector3.ProjectOnPlane(point - eye, m_Motor.Up);
+            if (d.sqrMagnitude > 1e-6f) m_Motor.transform.rotation = Quaternion.LookRotation(d, m_Motor.Up);
+            yield return null;
+            Vector3 full = point - m_Camera.transform.position;
+            float horizontal = Vector3.ProjectOnPlane(full, m_Motor.Up).magnitude;
+            m_Camera.SetPitch(-Mathf.Atan2(Vector3.Dot(full, m_Motor.Up), horizontal) * Mathf.Rad2Deg);
+            yield return null;
+        }
+
+        static Key ParseKey(string name) => Enum.Parse<Key>(name, true);
+
+        void QueueKeys()
+        {
+            if (Keyboard.current != null) InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(m_Held.ToArray()));
+        }
+
+        void Probe(string label)
+        {
+            var rotation = FindAnyObjectByType<RoomRotationController>();
+            var hud = FindAnyObjectByType<HUDController>();
+            var cut = m_Motor.GetComponent<CutInteraction>();
+            string lit = string.Join(",", FindObjectsByType<ComicFoldGlow>(FindObjectsSortMode.None)
+                .Where(g => g.IsLit).Select(g => $"{g.socketId}(flash={g.FlashCount} alpha={g.RimAlpha:F2})"));
+            Debug.Log($"[Tour] probe {label} room={m_Motor.transform.position:F2} grounded={m_Motor.IsGrounded} " +
+                      $"rotate={(rotation != null ? rotation.Mode.ToString() : "-")} " +
+                      $"cut={(cut != null ? $"{cut.HeldSocket}:{cut.HoldProgress:F2}" : "-")} lit=[{lit}] " +
+                      $"hint='{hud?.ModeHintText}' toast='{hud?.ToastText}' block={m_InputController?.BlockReason}");
+        }
+    }
+}

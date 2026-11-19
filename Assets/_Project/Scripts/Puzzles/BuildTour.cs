@@ -15,7 +15,7 @@ using UnityEngine.UIElements;
 namespace NullSpace.Puzzles
 {
     /// <summary>
-    /// Build acceptance tour (polish line, 2026-11-18): only active with <c>-tour &lt;menu|outro|ending&gt;</c>. It saves
+    /// Build acceptance tour (polish line, 2026-11-18): only active with <c>-tour &lt;menu|outro|ending|shots&gt;</c>. It saves
     /// screenshots and frame-time summaries from inside a player build, so the menus, chapter outro and the 06 ending
     /// choice can be checked without capturing the desktop or driving the real keyboard.
     /// <list type="bullet">
@@ -23,16 +23,18 @@ namespace NullSpace.Puzzles
     /// <item><c>-tour outro -level X [-tourReduced]</c>: teleports onto X's goal → chapter outro and complete band.</item>
     /// <item><c>-tour ending -tourInput mouse|key</c>: starts the 06 ending, then clicks "continue to chapter 2" with a
     /// queued mouse event (or presses Enter) through the Input System; logs which scene loads next.</item>
+    /// <item><c>-tour shots -level X -tourShots file.json</c>: poses, setups, screenshots and frame times from a step
+    /// list (BuildTourShots.cs).</item>
     /// </list>
     /// Always uses its own save file (<c>progress-tour.json</c>); <c>-tourOut &lt;dir&gt;</c> is where the PNGs go.
     /// Log lines start with <c>[Tour]</c>; the player quits when the tour ends (exit code 0 / 1).
     /// </summary>
-    public sealed class BuildTour : MonoBehaviour
+    public sealed partial class BuildTour : MonoBehaviour
     {
         public const string Argument = "-tour";
         const string ProgressFileName = "progress-tour.json";
 
-        string m_Mode, m_Out, m_Input;
+        string m_Mode, m_Out, m_Input, m_ShotsPath;
         int m_Chapter;
         bool m_Reduced;
         RotationComfort m_ComfortBefore;
@@ -56,6 +58,8 @@ namespace NullSpace.Puzzles
             tour.m_Input = Arg(args, "-tourInput") ?? "mouse";
             int.TryParse(Arg(args, "-tourChapter") ?? "1", out tour.m_Chapter);
             tour.m_Reduced = Array.IndexOf(args, "-tourReduced") >= 0;
+            tour.m_ShotsPath = Arg(args, "-tourShots");
+            if (tour.m_Mode == "shots") CheckpointStore.Clear();   // the tour's own checkpoint file: start at the spawn
             Directory.CreateDirectory(tour.m_Out);
 
             GameProgress progress = GameProgress.Current;
@@ -86,6 +90,7 @@ namespace NullSpace.Puzzles
                 "menu" => Menu(),
                 "outro" => Outro(),
                 "ending" => Ending(),
+                "shots" => Shots(),
                 _ => Fail("unknown mode " + m_Mode),
             };
             yield return run;

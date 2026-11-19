@@ -1,0 +1,23 @@
+{
+ "steps": [
+  "feet 17.8 12.05 -0.6 0",
+  "settle",
+  "lookat 16.125 12 1.6",
+  "wait 0.5",
+  "shot c4_403_beside_sealed",
+  "connect Socket_403_rF Socket_402_rC",
+  "wait 0.5",
+  "shot c4_403_beside_linked",
+  "feet 16.125 12.1 1.6 200",
+  "settle",
+  "wait 0.3",
+  "probe on_glass",
+  "look 200 -65",
+  "wait 0.3",
+  "shot c4_403_on_glass_down",
+  "look 135 -15",
+  "wait 0.3",
+  "shot c4_403_on_glass_room",
+  "probe on_glass_after"
+ ]
+}
