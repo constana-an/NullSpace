@@ -274,6 +274,14 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator ReducedMotion_InstantPanels_ScannerAndHintAreBilingual()
         {
             yield return LoadAndSettle();
+            // The cut hint waits until a cuttable panel is actually in view (playtest 2026-11-19).
+            Vector3 eye = Camera.transform.position, panel = Graph.FrameOf(A1).Center;
+            yield return AimAt(eye - (panel - eye));
+            yield return GameSeconds(.1f);
+            Assert.IsFalse(Hud.CutLineInView(), "facing away from the only cut panel: not in view");
+            yield return AimAt(panel);
+            yield return GameSeconds(.1f);
+            Assert.IsTrue(Hud.CutLineInView(), "facing the cut panel: in view");
             StringAssert.Contains(UiText.Get("hint.cut", Input.InteractLabel), Hud.TutorialText);
             yield return Tap(m_Keyboard.tabKey);
             StringAssert.Contains("CUT", Scanner.Text);

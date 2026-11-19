@@ -354,9 +354,7 @@ namespace NullSpace.UI
             if (!m_Fired.Contains(HintTrigger.FoldPanelSpotted) && m_Graph != null && m_Graph.PlayerRoom != null
                 && m_Graph.PlayerRoom.Doors.Any(d => m_Graph.Graph.Socket(d.socketId).Kind == SocketKind.Fold))
                 Fire(HintTrigger.FoldPanelSpotted);
-            if (!m_Fired.Contains(HintTrigger.CutLineSpotted) && m_Graph != null && m_Graph.PlayerRoom != null
-                && m_Graph.PlayerRoom.Doors.Any(d => m_Graph.Graph.Socket(d.socketId).Kind == SocketKind.Cut
-                    && !m_Graph.Graph.IsCut(d.socketId))) Fire(HintTrigger.CutLineSpotted);
+            if (!m_Fired.Contains(HintTrigger.CutLineSpotted) && CutLineInView()) Fire(HintTrigger.CutLineSpotted);
             if (m_ActiveHint.HasValue && Time.time >= m_ActiveUntil) m_ActiveHint = null;
 
             bool busy = mode != RotateMode.Idle || (connect != null && connect.Mode != ConnectMode.Idle)
@@ -371,6 +369,42 @@ namespace NullSpace.UI
             m_Tutorial.EnableInClassList(TutorialVisibleClass, text.Length > 0);
             if (text.Length > 0) m_Tutorial.text = text;
         }
+
+        Camera m_HintCamera;
+
+        /// <summary>
+        /// An uncut cut panel of the player's room is actually in view: within <see cref="CutHintRange"/>, within
+        /// <see cref="CutHintAngle"/> of the view direction, seen from its inner side and not hidden by anything solid.
+        /// (Playtest 2026-11-19: the cut hint used to fire on entering any room with a cut socket, e.g. chapter 4's 403,
+        /// whose panel is out of sight; the user wants it only when a cuttable panel is seen.)
+        /// </summary>
+        public bool CutLineInView()
+        {
+            if (m_Graph == null || m_Graph.PlayerRoom == null || input == null) return false;
+            if (m_HintCamera == null) m_HintCamera = input.GetComponentInChildren<Camera>();
+            if (m_HintCamera == null) return false;
+            Vector3 eye = m_HintCamera.transform.position, forward = m_HintCamera.transform.forward;
+            foreach (DoorOpening door in m_Graph.PlayerRoom.Doors)
+            {
+                if (m_Graph.Graph.Socket(door.socketId).Kind != SocketKind.Cut || m_Graph.Graph.IsCut(door.socketId)) continue;
+                DoorFrame frame = m_Graph.PlayerRoom.GetDoorFrame(door.socketId);
+                Vector3 to = frame.Center - eye;
+                float distance = to.magnitude;
+                if (distance > CutHintRange || distance < 1e-3f) continue;
+                Vector3 dir = to / distance;
+                if (Vector3.Dot(dir, frame.Normal) <= 0.05f) continue;                 // seen from inside the room
+                if (Vector3.Angle(forward, dir) > CutHintAngle) continue;
+                float clear = Vector3.Dot(to, frame.Normal) > 0f
+                    ? distance * (1f - (frame.Thickness + 0.05f) / Mathf.Max(Vector3.Dot(to, frame.Normal), 1e-3f)) : 0f;
+                if (clear > 0f && Physics.Raycast(eye, dir, out RaycastHit hit, clear, ~0, QueryTriggerInteraction.Ignore)
+                    && hit.collider.GetComponentInParent<PlayerMotor>() == null) continue;
+                return true;
+            }
+            return false;
+        }
+
+        const float CutHintRange = 9f;
+        const float CutHintAngle = 30f;
 
         string HintText(HintVerb verb, string key)
         {
