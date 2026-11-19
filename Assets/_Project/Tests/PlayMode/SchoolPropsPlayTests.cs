@@ -127,6 +127,126 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(ChalkTool.None, board.Held);
         }
 
+        IEnumerator UseAt<T>(T prop, Vector3 feet, Vector3 aim) where T : SchoolProp
+        {
+            yield return StandAt(feet);
+            yield return AimAt(aim);
+            Assert.AreSame(prop, Interaction.CurrentTarget, $"crosshair on {prop.name}");
+            yield return Tap(m_Keyboard.eKey);
+        }
+
+        IEnumerator ResetPuzzle(SchoolProp prop)
+        {
+            int resets = prop.ResetCount;
+            Puzzle.RequestPlayerReset();
+            yield return WaitUntil(() => prop.ResetCount > resets, 5f);
+            yield return WaitSeconds(0.5f);
+        }
+
+        static Vector3 Room(string id, Vector3 local) => GameObject.Find(id).transform.TransformPoint(local);
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator Cabinet302_DoorOpensAndCloses_ResetCloses()
+        {
+            yield return LoadAndSettle();
+            var door = SchoolProp.Find<SchoolCabinetDoor>("Room_N302");
+            Assert.IsNotNull(door, "N302 has a specimen cell");
+            Assert.IsNotNull(door.transform.parent.Find("Prop_SpecimenCell/SpecimenJar"), "a specimen jar in the cell");
+            Quaternion shut = door.Hinge.localRotation;
+            Vector3 feet = Room("Room_N302", new Vector3(-2.1f, 0f, 2.6f));
+            yield return UseAt(door, feet, door.transform.position);
+            Assert.IsTrue(door.IsOpen, "E opens the cabinet door");
+            yield return WaitSeconds(0.9f);
+            Assert.Greater(door.Openness, 0.99f);
+            Assert.Greater(Quaternion.Angle(shut, door.Hinge.localRotation), 80f, "the door swings out");
+            yield return AimAt(door.transform.position);
+            yield return Tap(m_Keyboard.eKey);
+            Assert.IsFalse(door.IsOpen, "E again closes it");
+            yield return WaitSeconds(0.9f);
+            Assert.Less(Quaternion.Angle(shut, door.Hinge.localRotation), 0.5f);
+            yield return Tap(m_Keyboard.eKey);
+            Assert.IsTrue(door.IsOpen);
+            yield return ResetPuzzle(door);
+            Assert.IsFalse(door.IsOpen, "reset closes the door");
+            Assert.Less(Quaternion.Angle(shut, door.Hinge.localRotation), 0.5f);
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator WindowBR3_LatchThenSash_AirLouder_ResetShuts()
+        {
+            yield return LoadAndSettle();
+            var window = SchoolProp.Find<SchoolWindowSash>("Room_BR3");
+            Assert.IsNotNull(window, "BR3 has an openable bay");
+            Assert.IsNotNull(window.GetComponent<NullSpace.Rooms.WindowGlass>(), "the plate is glass to gaze and light");
+            Vector3 feet = Room("Room_BR3", new Vector3(0.2f, 0f, 0.25f));
+            yield return StandAt(feet);
+            yield return WaitSeconds(0.3f);
+            float closedAir = window.AirGain;
+            Quaternion shut = window.Sash.localRotation;
+            yield return AimAt(window.transform.position);
+            Assert.AreSame(window, Interaction.CurrentTarget);
+            yield return Tap(m_Keyboard.eKey);
+            Assert.IsTrue(window.IsOpen);
+            yield return WaitSeconds(0.08f);
+            Assert.Greater(window.LatchOpenness, 0f, "the latch goes first");
+            yield return WaitSeconds(1.0f);
+            Assert.Greater(window.SashOpenness, 0.99f, "then the sash opens a crack");
+            float angle = Quaternion.Angle(shut, window.Sash.localRotation);
+            Assert.That(angle, Is.InRange(5f, 15f), "a crack, not wide open");
+            Assert.Greater(window.AirGain, closedAir * 3f, "the courtyard gets louder");
+            Assert.IsTrue(window.Air.isPlaying);
+            yield return ResetPuzzle(window);
+            Assert.IsFalse(window.IsOpen, "reset shuts the window");
+            Assert.Less(Quaternion.Angle(shut, window.Sash.localRotation), 0.5f);
+            Assert.AreEqual(0f, window.LatchOpenness, 1e-3f);
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator Recorder504_PlayStop_ResetStops()
+        {
+            yield return LoadAndSettle();
+            var rec = SchoolProp.Find<SchoolTapeRecorder>("Room_504");
+            Assert.IsNotNull(rec, "504 has a tape recorder");
+            Vector3 feet = Room("Room_504", new Vector3(0.8f, 0f, -0.8f));
+            yield return UseAt(rec, feet, rec.transform.position + Vector3.up * 0.05f);
+            Assert.IsTrue(rec.IsPlaying, "E plays");
+            Assert.IsTrue(rec.Tape.isPlaying);
+            float a0 = rec.ReelAngle;
+            yield return WaitSeconds(0.5f);
+            Assert.AreNotEqual(a0, rec.ReelAngle, "the reels turn");
+            yield return Tap(m_Keyboard.eKey);
+            Assert.IsFalse(rec.IsPlaying, "E again stops");
+            yield return Tap(m_Keyboard.eKey);
+            Assert.IsTrue(rec.IsPlaying);
+            yield return ResetPuzzle(rec);
+            Assert.IsFalse(rec.IsPlaying, "reset stops the tape");
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator TapsT5_OnOff_WaterShowsAndSounds_ResetTurnsOff()
+        {
+            yield return LoadAndSettle();
+            var tap = SchoolProp.Find<SchoolTap>("Room_T5");
+            Assert.IsNotNull(tap, "T5's trough taps are interactive (dressing present)");
+            Assert.IsFalse(tap.StreamVisible);
+            Vector3 feet = Room("Room_T5", new Vector3(tap.transform.parent.parent.InverseTransformPoint(tap.transform.position).x, 0f, 0.3f));
+            yield return UseAt(tap, feet, tap.transform.position);
+            Assert.IsTrue(tap.IsRunning, "E turns the tap on");
+            yield return WaitSeconds(0.6f);
+            Assert.IsTrue(tap.StreamVisible, "water runs");
+            Assert.IsTrue(tap.WaterSound.isPlaying, "and sounds");
+            yield return AimAt(tap.transform.position);
+            yield return Tap(m_Keyboard.eKey);
+            Assert.IsFalse(tap.IsRunning, "E again turns it off");
+            yield return WaitSeconds(0.8f);
+            Assert.IsFalse(tap.StreamVisible);
+            yield return Tap(m_Keyboard.eKey);
+            Assert.IsTrue(tap.IsRunning);
+            yield return ResetPuzzle(tap);
+            Assert.IsFalse(tap.IsRunning, "reset turns it off");
+            Assert.IsFalse(tap.StreamVisible);
+        }
+
         static string RayHits()
         {
             Transform eye = Camera.transform;
