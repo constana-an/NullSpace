@@ -184,6 +184,31 @@ namespace NullSpace.EditorTools
                 go.GetComponent<Renderer>().sharedMaterial = m_Materials.DoorFrameFixed;
             }
 
+            // Light-only floor hatches: a glass pane over the gameplay plate, top 5 mm under the floor (no collider).
+            // Window glass is nearly invisible from above, so the floor pane gets more tint and diagonal highlights.
+            Material floorGlass = null;
+            foreach (Transform roomRoot in ctx.Rooms.Values)
+            foreach (LightOnlyHatch hatch in roomRoot.GetComponentsInChildren<LightOnlyHatch>(true))
+            {
+                var plate = hatch.GetComponent<BoxCollider>();
+                var glass = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                UnityEngine.Object.DestroyImmediate(glass.GetComponent<Collider>());
+                glass.name = $"LightOnly_{hatch.SocketId}_Glass";
+                glass.transform.SetParent(roomRoot.Find(GreyboxRoomBuilder.GeometryName), false);
+                Vector3 p = hatch.transform.localPosition;
+                glass.transform.localPosition = new Vector3(p.x, -0.03f, p.z);
+                glass.transform.localScale = new Vector3(plate.size.x, 0.05f, plate.size.z);
+                if (floorGlass == null)
+                {
+                    floorGlass = GetOrCreateShaderMaterial("MAT_Greybox_FloorGlass", GlassShader);
+                    floorGlass.SetColor("_BaseColor", new Color(0.82f, 0.92f, 0.96f, 0.22f));
+                    floorGlass.SetColor("_RimColor", new Color(0.96f, 0.98f, 1f, 0.55f));
+                    floorGlass.SetColor("_StreakColor", new Color(1f, 1f, 1f, 0.35f));
+                    floorGlass.SetVector("_StreakParams", new Vector4(0.8f, 0.07f, 0.16f, 0f));
+                }
+                glass.GetComponent<Renderer>().sharedMaterial = floorGlass;
+            }
+
             ctx.PlayerCamera.clearFlags = CameraClearFlags.SolidColor;
             ctx.PlayerCamera.backgroundColor = NullSpacePalette.Peach;
             // Step 1: greybox levels get the same SMAA as the art styles (edges only; no volume, so no other post effect).

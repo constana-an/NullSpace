@@ -147,6 +147,7 @@ namespace NullSpace.UI
                 traversal.PassRefused -= OnPassRefused;
                 traversal.Traversed -= OnTraversed;
             }
+            LightOnlyHatch.SteppedOn -= OnLightOnlyHatch;
             if (discovery != null) discovery.Discovered -= OnSpotted;
             if (m_Checkpoints != null) m_Checkpoints.ZoneEntered -= OnZoneEntered;
             if (input != null)
@@ -185,6 +186,7 @@ namespace NullSpace.UI
                 traversal.PassRefused += OnPassRefused;
                 traversal.Traversed += OnTraversed;
             }
+            LightOnlyHatch.SteppedOn += OnLightOnlyHatch;
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
             if (puzzle != null)
             {
@@ -494,6 +496,10 @@ namespace NullSpace.UI
         // Chapter 2: the player was stopped by a box-only door (ObjectOnly).
         void OnPassRefused(string socketId, PassBlock why) =>
             ShowToast(info: false, () => UiText.Get("toast.boxOnly", RoomGraphManager.ShortName(socketId)));
+
+        // A floor hatch with a room right under it: it links and lets light through, but nobody drops through it.
+        void OnLightOnlyHatch(string socketId) =>
+            ShowToast(info: true, () => UiText.Get("toast.lightOnly", RoomGraphManager.ShortName(socketId)));
 
         void OnComfortChanged(RotationComfort comfort) =>
             ShowToast(info: true, () => UiText.Get("toast.rotation", UiText.Get("settings.comfort." + comfort)));

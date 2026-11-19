@@ -71,6 +71,43 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Room_G1", RoomName);
         }
 
+        /// <summary>
+        /// 403's red floor hatch sits on 303's ceiling: linked, it carries light but nobody can drop through it
+        /// (playtest 2026-11-18: the player sank into the recess and thought the door was broken). A glass plate keeps
+        /// the player on floor level, stepping on it explains itself, and CONNECT can still aim at it.
+        /// </summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator LightOnlyHatch403_GlassHoldsThePlayer_ToastExplains_StillAimable()
+        {
+            yield return RunTo("A", 240f); // zone A brings the light down into 403
+            var plate = Object.FindAnyObjectByType<NullSpace.Rooms.LightOnlyHatch>();
+            Assert.IsNotNull(plate, "403_rF has a light-only plate");
+            Assert.AreEqual("Socket_403_rF", plate.SocketId);
+            Vector3 hatch = new Vector3(17f - 0.875f, 12f, 1.6f);
+            Motor.Teleport(hatch + new Vector3(0f, 0f, -2.6f), Quaternion.identity);
+            yield return WaitUntil(() => Motor.IsGrounded && RoomName == "Room_403", 3f);
+            G.DiscoverRoom("Room_402");
+            Assert.IsTrue(Graph.TryConnect("Socket_403_rF", "Socket_402_rC").Rejection == NullSpace.Rooms.ConnectRejection.None, "links like before");
+            yield return WaitUntil(() => G.IsPowered("Socket_403_n"), 3f);
+            Assert.IsTrue(G.IsPowered("Socket_403_n"), "the light still goes through the glass to 402's sensor");
+
+            // CONNECT's aim: standing 2.6 m south of the hatch, looking down at it.
+            Camera.SetPitch(32f);
+            yield return null;
+            Assert.AreEqual("Socket_403_rF", NullSpace.Rooms.SocketAim.FindAimed(Camera.GetComponent<UnityEngine.Camera>(),
+                Graph.PlayerRoom, null, 10f), "the glass does not hide the hatch from the crosshair");
+
+            int steps = NullSpace.Rooms.LightOnlyHatch.StepCount;
+            Motor.Teleport(hatch + new Vector3(0.3f, 0.4f, -0.2f), Quaternion.identity); // drop onto it from 0.4 m
+            yield return WaitUntil(() => Motor.IsGrounded, 2f);
+            float settle = RobotTime + 1f;
+            yield return WaitUntil(() => RobotTime > settle, 2f);
+            Assert.Greater(Motor.FeetPosition.y, 12f - 0.03f, $"feet stay on the floor (feet {Motor.FeetPosition})");
+            Assert.AreEqual("Room_403", RoomName, "nobody drops through");
+            Assert.AreEqual(steps + 1, NullSpace.Rooms.LightOnlyHatch.StepCount, "stepping on fires once");
+            Assert.AreEqual(NullSpace.Core.UiText.Get("toast.lightOnly", NullSpace.Rooms.RoomGraphManager.ShortName("Socket_403_rF")), Hud.ToastText);
+        }
+
         /// <summary>Ch4 §2.1 in the real level: the reset key in zone B puts B back (link, doors, box) and the player on
         /// cp_b; zone A's cuts stay, so the way the player came is still open above.</summary>
         [UnityTest, Timeout(900000)]

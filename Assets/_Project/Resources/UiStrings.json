@@ -195,6 +195,7 @@
     { "key": "toast.sealed", "en": "SEALED {0}", "zh": "已密封 {0}" },
     { "key": "toast.exitBlocked", "en": "EXIT BLOCKED AT {0}", "zh": "出口被堵 {0}" },
     { "key": "toast.boxOnly", "en": "BOX ONLY AT {0}", "zh": "仅限箱子通过 {0}" },
+    { "key": "toast.lightOnly", "en": "{0} · GLASS: LIGHT ONLY, NO WAY THROUGH", "zh": "{0} · 玻璃舱口：只透光，人过不去" },
     { "key": "toast.rotation", "en": "ROTATION: {0}", "zh": "旋转：{0}" },
     { "key": "rotate.reject.safetyBand", "en": "MOVE CLOSER TO THE AXIS", "zh": "靠近旋转轴" },
     { "key": "rotate.reject.doorway", "en": "STEP OUT OF THE DOORWAY", "zh": "先离开门口" },

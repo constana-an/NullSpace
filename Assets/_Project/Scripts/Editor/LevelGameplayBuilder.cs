@@ -105,6 +105,7 @@ namespace NullSpace.EditorTools
             BuildObjects(level, ctx);
             BuildPlates(level, ctx, motor);
             BuildBeams(level, ctx);
+            BuildLightOnlyHatches(level, ctx);
             // Ch4 §1: checkpoints and zone tracking, only in levels with zones (other scenes stay byte-identical).
             if (level.HasZones) new GameObject(CheckpointDirector.ObjectName).AddComponent<CheckpointDirector>();
             // Ch4 §5: wayfinding (light progress per zone, visited rooms for the floor plan, progress lamps), zoned only.
@@ -300,6 +301,26 @@ namespace NullSpace.EditorTools
                 plate.transform.localPosition = GreyboxRoomSolver.ApertureCenter(room, aperture);
                 plate.AddComponent<BoxCollider>().size = (Vector3.one - an) * aperture.size + an * room.wallThickness;
                 plate.AddComponent<ApertureGrate>();
+            }
+        }
+
+        /// <summary>
+        /// Floor hatches nobody can drop through (<see cref="LightOnlyHatch.Find"/>): a collider-only plate filling the
+        /// opening, the slab's full thickness, under the room's Collision node; the style adds the glass. Levels without
+        /// such a hatch get nothing (their scenes stay byte-identical).
+        /// </summary>
+        static void BuildLightOnlyHatches(LevelLayout level, LevelBuildContext ctx)
+        {
+            foreach (var (room, door) in LightOnlyHatch.Find(level))
+            {
+                Transform collision = ctx.Rooms[room.roomId].Find(GreyboxRoomBuilder.CollisionName);
+                Vector3 half = LightOnlyHatch.HalfExtents(door);
+                var plate = new GameObject(LightOnlyHatch.NamePrefix + door.socketId);
+                plate.transform.SetParent(collision, false);
+                plate.transform.localPosition = new Vector3(door.offset, -room.wallThickness * 0.5f, door.offsetZ);
+                plate.AddComponent<BoxCollider>().size = new Vector3(half.x * 2f, room.wallThickness, half.z * 2f);
+                plate.AddComponent<LightOnlyHatch>().Configure(door.socketId);
+                Debug.Log($"[LevelGameplayBuilder] {level.levelId}: light-only hatch {door.socketId} (a shell is right under it)");
             }
         }
 

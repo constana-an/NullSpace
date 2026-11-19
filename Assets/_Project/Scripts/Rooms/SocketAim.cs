@@ -22,8 +22,9 @@ namespace NullSpace.Rooms
                 if (!Intersects(origin, direction, frame, bestDistance, out float distance)) continue;
                 // The socket's own wall starts half a wall before its plane. Preserve CONNECT's occlusion margin.
                 float occlusionDistance = distance - frame.Thickness - 0.05f;
-                if (occlusionDistance > 0f && Physics.Raycast(origin, direction, occlusionDistance, ~0,
-                        QueryTriggerInteraction.Ignore)) continue;
+                // A light-only hatch's glass plate fills the opening above its plane: it does not hide the hatch.
+                if (occlusionDistance > 0f && Physics.Raycast(origin, direction, out RaycastHit hit, occlusionDistance, ~0,
+                        QueryTriggerInteraction.Ignore) && !LightOnlyHatch.Is(hit.collider)) continue;
                 best = door.socketId;
                 bestDistance = distance;
             }

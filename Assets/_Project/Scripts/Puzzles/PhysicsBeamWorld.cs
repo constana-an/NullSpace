@@ -38,7 +38,7 @@ namespace NullSpace.Puzzles
             {
                 Collider collider = physics.collider;
                 if (collider.GetComponentInParent<PlayerMotor>() != null || collider.GetComponentInParent<WindowGlass>() != null
-                    || ApertureGrate.Is(collider)) continue;
+                    || ApertureGrate.Is(collider) || LightOnlyHatch.Is(collider)) continue;
                 string socket = m_Graph.MembraneSocketOf(collider);
                 if (socket != null && Passable(socket)) continue;
                 nearest = physics.distance;
