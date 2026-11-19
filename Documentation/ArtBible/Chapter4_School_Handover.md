@@ -269,3 +269,9 @@
 - 构建内 `-autoplay` 整链 **29/29 PASS**：第 4 章 126.9 s，0 异常，0 条 stuck。
 - 游戏内截图在 `Screenshots/c4_school/yard_final/`，共 6 张：门廊门洞、回看楼、中圈、楼前栏杆、跑道西南、球门。
 
+
+## 15. 各班黑板板书（Issue #48）— 2026-11-19
+
+- 编译房间里的粉笔字是同一份（`FRONT_CHALK`、黑板报标题「学习园地」）；为了不让 41 间房过期，**板书改在 Unity 生成时画**：内容 `Tools/Blender/school/boards/Level_C4_School.json` → `compile_school_boards.py`（不进房间哈希）→ `Art/CompiledSchool/Level_C4_School/_Boards/Boards.json` → `Editor/SchoolBoards.cs`（编译壳下的 `SchoolBoardChalk`：黑板面补丁盖住旧字 + 新粉笔字，同材质、同光照图）。
+- 改板书：改内容 JSON，跑 `Blender -b --factory-startup -P Tools/Blender/school/compile_school_boards.py -- Level_C4_School`（约 1 分钟），再生成场景。字形缺字时脚本报错；`Boards.json` 过期时生成器警告并保留旧字。
+- 下次全量重编时可以顺手把 `FRONT_CHALK` 和「学习园地」从编译器里删掉（补丁就不再需要盖东西），但不急。

@@ -89,6 +89,7 @@ namespace NullSpace.EditorTools
             SunToward = -sun;
             m_Inner.Decorate(ctx);
             var compiled = new List<string>();
+            SchoolBoards.Set boards = SchoolBoards.Load(ctx.Level.levelId);
             foreach (RoomLayout room in ctx.Level.rooms)
             {
                 if (room.IsExterior || !ctx.Rooms.ContainsKey(room.roomId)) continue;
@@ -97,7 +98,7 @@ namespace NullSpace.EditorTools
                     if (why != null) Debug.LogWarning($"[SchoolLevelStyle] {ctx.Level.levelId}/{room.roomId}: {why}; base room kept.");
                     continue;
                 }
-                if (Apply(ctx.Rooms[room.roomId], room, asset)) compiled.Add(room.roomId);
+                if (Apply(ctx.Rooms[room.roomId], room, asset, boards)) compiled.Add(room.roomId);
             }
             bool exterior = ApplyExterior(ctx.Level.levelId);
             if (exterior) HideExteriorCellGreybox(ctx);
@@ -134,7 +135,7 @@ namespace NullSpace.EditorTools
             ctx.PlayerCamera.backgroundColor = new Color(0.72f, 0.80f, 0.88f);
         }
 
-        static bool Apply(Transform root, RoomLayout room, SchoolCompiledRoom asset)
+        static bool Apply(Transform root, RoomLayout room, SchoolCompiledRoom asset, SchoolBoards.Set boards)
         {
             Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
             Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
@@ -186,6 +187,8 @@ namespace NullSpace.EditorTools
             renderer.sharedMaterial.SetFloat("_FacadeLight", ExteriorExposure / exposure);
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+            string chalk = SchoolBoards.Apply(boards, room.roomId, go, shell.sharedMesh, asset.Blackboard, asset.BackBoard);
+            if (chalk != null) Debug.Log($"[SchoolBoards] {chalk}");
             Debug.Log($"[SchoolLevelStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris), worst opening error {err:F3} m over {openings}, {hidden} base renderers hidden, {furniture} furniture blocks drawn by the shell");
             return true;
         }
@@ -298,6 +301,8 @@ namespace NullSpace.EditorTools
         public string Hash;
         public string[] Furniture;
         public WindowData[] Windows;
+        /// <summary>Manifest wall keys (W / E / N / S) of the front blackboard and the back board (黑板报), or null.</summary>
+        public string Blackboard, BackBoard;
 
         public static string FolderOf(string levelId, string roomId) => $"{SchoolLevelStyle.CompiledFolder}/{levelId}/{roomId}";
 
@@ -327,6 +332,7 @@ namespace NullSpace.EditorTools
             {
                 Folder = folder, Model = model, Light = light, Hash = manifest.hash, Furniture = manifest.furniture,
                 Windows = manifest.windows ?? Array.Empty<WindowData>(),
+                Blackboard = manifest.blackboard, BackBoard = manifest.backBoard,
             };
             return true;
         }
@@ -421,6 +427,8 @@ namespace NullSpace.EditorTools
             public string hash;
             public string[] furniture;
             public WindowData[] windows;
+            public string blackboard;
+            public string backBoard;
         }
     }
 
