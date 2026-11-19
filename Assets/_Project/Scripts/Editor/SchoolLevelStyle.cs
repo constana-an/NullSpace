@@ -104,6 +104,7 @@ namespace NullSpace.EditorTools
             if (exterior) HideExteriorCellGreybox(ctx);
             Relight(ctx);
             Debug.Log($"[SchoolLevelStyle] {ctx.Level.levelId}: {SchoolObjects.Apply(ctx)}");
+            Debug.Log($"[SchoolLevelStyle] {ctx.Level.levelId}: {SchoolDressing.Apply(ctx)}");
             Debug.Log($"[SchoolLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count}), exterior {exterior}");
         }
 
