@@ -242,6 +242,13 @@ namespace NullSpace.Tests.EditMode
                 "through the frame, not the opening");
             Assert.IsTrue(DoorTraversalSolver.HasCrossed(FloorHatch, new Vector3(0f, 0.1f, 0f), new Vector3(0f, -0.2f, 0f),
                 Vector3.down * 5f, Radius), "falling into a hatch");
+            // Chapter 4 Q1 (2026-11-19): sliding along the jamb, the motor's capsule (half a skin thinner) lets the
+            // centre reach 1.1 − 0.35 + 0.01 m; that must still count, or the body walks out through the linked film.
+            Vector3 jamb = Vector3.right * (1.1f - Radius + 0.01f);
+            Assert.IsTrue(DoorTraversalSolver.HasCrossed(WallNorth, before + jamb, after + jamb, Vector3.forward, Radius),
+                "hugging the jamb");
+            Assert.IsTrue(DoorTraversalSolver.HasCrossed(WallNorth, before - jamb, after - jamb, new Vector3(-0.7f, 0f, 0.7f), Radius),
+                "diagonally along the other jamb");
         }
 
         [Test]

@@ -204,9 +204,19 @@ namespace NullSpace.Spatial
 
             float t = before / (before - after);
             Vector3 hit = Vector3.Lerp(previous, current, t) + openingOffset - door.Center;
-            return Mathf.Abs(Vector3.Dot(hit, door.Right)) <= door.Width * 0.5f - radius
-                   && Mathf.Abs(Vector3.Dot(hit, door.Up)) <= door.Height * 0.5f - radius;
+            float margin = Mathf.Max(0f, radius - OpeningTolerance);
+            return Mathf.Abs(Vector3.Dot(hit, door.Right)) <= door.Width * 0.5f - margin
+                   && Mathf.Abs(Vector3.Dot(hit, door.Up)) <= door.Height * 0.5f - margin;
         }
+
+        /// <summary>
+        /// The opening test is shrunk by the radius minus this. The motor casts a capsule half a skin (1 cm) thinner
+        /// than its radius, so a body sliding along a jamb has its centre up to 1 cm closer to the frame than
+        /// "half width − radius": crossing there used to be refused, and with a linked (collider-less) membrane the
+        /// body walked on through the wall into the void (chapter 4 Q1, playtest 2026-11-19: centre at 0.76 m vs 0.75).
+        /// 5 cm covers the skin with room to spare; a centre further out than that is inside the frame's collider.
+        /// </summary>
+        public const float OpeningTolerance = 0.05f;
 
         /// <summary>
         /// Shortest distance from the segment a–b (a capsule axis) to the opening rectangle, sampled. Used for

@@ -108,6 +108,33 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(NullSpace.Core.UiText.Get("toast.lightOnly", NullSpace.Rooms.RoomGraphManager.ShortName("Socket_403_rF")), Hud.ToastText);
         }
 
+        /// <summary>
+        /// Playtest 2026-11-19: Q1's red door linked to Q2's, walking at an angle along the door's west jamb, the body
+        /// crossed the plane 1 cm outside the old opening test (half width − radius), no traversal fired and the player
+        /// walked on through the linked film into the void (fell to −8.9 m, sent back to a checkpoint).
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Q1RedDoor_DiagonalAlongTheJamb_GoesThrough_DoesNotFallOut()
+        {
+            yield return LoadAndSettle();
+            G.DiscoverRoom("Room_Q1");
+            G.DiscoverRoom("Room_Q2");
+            Assert.IsTrue(Graph.TryConnect("Socket_Q1_r", "Socket_Q2_r").Succeeded, "Q1 ↔ Q2 like the playtest");
+            int before = Traversal.TraversalCount;
+            Motor.Teleport(new Vector3(-6.6f, 0f, 5.2f), Quaternion.identity);
+            yield return WaitUntil(() => Motor.IsGrounded && RoomName == "Room_Q1", 3f);
+            // opening x ∈ [−7.6, −5.4], wall plane z = 7.625: this line meets the jamb (centre x = −7.25) just before
+            // the plane, so the capsule slides north along the jamb like the playtest (centre x = −7.26)
+            FaceToward(new Vector3(-8.5f, 0.9f, 11f));
+            Press(m_Keyboard.wKey);
+            float end = RobotTime + 3f;
+            while (Traversal.TraversalCount == before && RobotTime < end) yield return null;
+            Release(m_Keyboard.wKey);
+            yield return WaitSeconds(0.5f);
+            Assert.Greater(Traversal.TraversalCount, before, $"went through the red door (at {Motor.FeetPosition})");
+            Assert.Greater(Motor.FeetPosition.y, 3.5f, "arrived upstairs in Q2, not below the building");
+        }
+
         /// <summary>Ch4 §2.1 in the real level: the reset key in zone B puts B back (link, doors, box) and the player on
         /// cp_b; zone A's cuts stay, so the way the player came is still open above.</summary>
         [UnityTest, Timeout(900000)]
