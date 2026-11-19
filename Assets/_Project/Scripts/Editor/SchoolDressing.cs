@@ -255,6 +255,7 @@ namespace NullSpace.EditorTools
             {
                 ("Room_501", "SchoolDesk_501_W03", -1, true),      // by the aisle on the door side, seen first from the door
                 ("Room_501", "SchoolDesk_501_W05", 1, false),
+                ("Room_501", "SchoolDesk_501_W08", -1, false),
                 ("Room_303", "SchoolDesk_303_W07", 1, true),
                 ("Room_201", "SchoolDesk_201_W05", -1, false),
                 ("Room_302", "SchoolDesk_302_W11", -1, true),
@@ -294,9 +295,9 @@ namespace NullSpace.EditorTools
                 Vector3 edge = f.center + face * (depth * 0.5f);
                 var g = Group(root, $"UseMarks_{f.id}");
                 // nosing (7 cm, rounded) and the first boards behind it: a pale scuffed band, densest where the lectern is
-                Card(g, "WornTread", podiumWear, new Vector3(edge.x, top + 0.0008f, edge.z) - face * 0.13f, side, face, length * 0.7f, 0.26f);
+                Card(g, "WornTread", podiumWear, new Vector3(edge.x, top + 0.0008f, edge.z) - face * 0.15f, side, face, length * 0.98f, 0.30f);
                 Card(g, "WornNosing", podiumWear, new Vector3(edge.x, top - 0.012f, edge.z) + face * 0.0012f, Vector3.Cross(face, Vector3.up), Vector3.up,
-                    length * 0.66f, 0.026f);
+                    length * 0.98f, 0.026f, new Rect(0f, 0.8f, 1f, 0.2f));
                 marks++;
             }
             return $"{marks} use marks";

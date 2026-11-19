@@ -449,28 +449,31 @@ def water_sign():
 # ------------------------------------------------------------------------------------------------ wear, paper, frit
 
 def wear_blob():
-    """Desk top where forearms rest: the varnish rubbed thin (paler, greyer wood, a broad flat core), fine rubbing
-    streaks along the desk, a slightly grimy rim. Alpha is the strength; colour varies from core to rim."""
+    """Desk top where forearms rest: the varnish worn through to bare wood (lighter, warmer, an irregular core that
+    fades slowly), fine rubbing streaks along the desk, and a darker grime ring where the rubbing stops."""
     w, h = 512, 256
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     px = img.load()
     rnd = random.Random(31)
-    streak = [0.8 + 0.2 * rnd.random() for _ in range(h)]
-    # an irregular outline: the radius wobbles with a few low harmonics of the angle
-    harm = [(k, rnd.uniform(0.04, 0.10) / k ** 0.5, rnd.uniform(0, 2 * math.pi)) for k in (2, 3, 5)]
+    streak = [0.82 + 0.18 * rnd.random() for _ in range(h)]
+    harm = [(k, rnd.uniform(0.05, 0.11) / k ** 0.5, rnd.uniform(0, 2 * math.pi)) for k in (2, 3, 5, 7)]
     for y in range(h):
         for x in range(w):
             u, v = (x - w / 2) / (w / 2), (y - h / 2) / (h / 2)
             r = math.sqrt(u * u + v * v)
             ang = math.atan2(v, u)
             r /= 1.0 + sum(a * math.sin(k * ang + ph) for k, a, ph in harm)
-            core = 1.0 - smooth(0.2, 0.92, r)               # rubbed thin in the middle, fading out slowly
-            rim = math.exp(-((r - 0.8) / 0.14) ** 2) * 0.22  # a little grime where the rubbing stops
-            a = max(core * 0.62 * streak[y], rim)
-            a *= 0.9 + 0.1 * rnd.random()
-            c = (226, 214, 188) if core >= rim else (120, 100, 76)
+            core = 1.0 - smooth(0.35, 0.78, r)
+            ring = math.exp(-((r - 0.80) / 0.075) ** 2)
+            ac = core * 0.9 * streak[y]
+            ar = ring * 0.6
+            if ac >= ar:
+                c, a = (252, 222, 168), ac      # bare wood: lighter and warmer than the varnished top
+            else:
+                c, a = (92, 70, 46), ar         # grime
+            a *= 0.92 + 0.08 * rnd.random()
             px[x, y] = (*c, int(255 * max(0.0, min(1.0, a))))
-    img = img.filter(ImageFilter.GaussianBlur(4))
+    img = img.filter(ImageFilter.GaussianBlur(2.5))
     save(img, "TEX_Dress_Wear.png")
 
 
@@ -480,28 +483,46 @@ def smooth(e0, e1, x):
 
 
 def wear_strip():
-    """Podium step: the nosing and the first boards walked pale, densest in the middle third (where the teacher steps
-    up), with short dark heel scuffs."""
+    """Podium step, the whole length: v = 0 is the front edge (nosing). A pale worn band along the edge, widest and
+    palest in the middle third where the teacher steps up, chipped bare-wood flakes along the edge and clustered at
+    both front corners, short dark heel scuffs on the boards behind."""
     w, h = 1024, 128
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     px = img.load()
     rnd = random.Random(32)
+    pale = (250, 226, 180)
     for y in range(h):
         for x in range(w):
             u = (x - w / 2) / (w / 2)
             v = y / (h - 1)
-            along = 1.0 - smooth(0.25, 0.95, abs(u))
-            across = 1.0 - smooth(0.55, 1.0, abs(v - 0.5) * 2.0)
-            a = along * across * (0.8 + 0.2 * rnd.random())
-            px[x, y] = (232, 220, 194, int(255 * max(0.0, min(1.0, a * 0.9))))
-    for _ in range(46):
-        x = rnd.gauss(w / 2, w * 0.16)
-        y = rnd.uniform(h * 0.2, h * 0.8)
-        L = rnd.uniform(10, 34)
+            middle = 1.0 - smooth(0.2, 0.75, abs(u))
+            e0, e1 = 0.16 + 0.34 * middle, 0.26 + 0.40 * middle                  # deeper in the middle
+            band = 1.0 - smooth(e0, e1, v)
+            grime = math.exp(-((v - e1 - 0.03) / 0.05) ** 2) * (0.25 + 0.2 * middle)
+            a = band * (0.82 + 0.16 * middle) * (0.88 + 0.12 * rnd.random())
+            if a >= grime:
+                px[x, y] = (*pale, int(255 * max(0.0, min(1.0, a))))
+            else:
+                px[x, y] = (88, 66, 44, int(255 * grime))
+    # chips: irregular bare-wood flakes on the edge, dense at the corners
+    for k in range(140):
+        if k < 70:
+            x = rnd.choice((rnd.uniform(0, 70), rnd.uniform(w - 70, w)))
+        else:
+            x = rnd.uniform(0, w)
+        y = abs(rnd.gauss(0, 7))
+        rx, ry = rnd.uniform(5, 16), rnd.uniform(3, 9)
+        pts = [(x + rx * math.cos(t) * rnd.uniform(0.6, 1.2), y + ry * math.sin(t) * rnd.uniform(0.6, 1.2))
+               for t in [i * math.pi / 4 for i in range(8)]]
+        d.polygon(pts, fill=(*pale, 245))
+    for _ in range(40):
+        x = rnd.gauss(w / 2, w * 0.15)
+        y = rnd.uniform(h * 0.35, h * 0.9)
+        L = rnd.uniform(12, 36)
         ang = rnd.uniform(-0.25, 0.25)
-        d.line((x, y, x + L * math.cos(ang), y + L * math.sin(ang)), fill=(70, 56, 44, rnd.randint(90, 170)), width=rnd.choice((2, 3)))
-    img = img.filter(ImageFilter.GaussianBlur(1.2))
+        d.line((x, y, x + L * math.cos(ang), y + L * math.sin(ang)), fill=(62, 48, 36, rnd.randint(110, 190)), width=rnd.choice((2, 3)))
+    img = img.filter(ImageFilter.GaussianBlur(0.9))
     save(img, "TEX_Dress_PodiumWear.png")
 
 
