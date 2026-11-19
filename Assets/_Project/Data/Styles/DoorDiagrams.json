@@ -1,0 +1,16 @@
+{
+  "diagrams": [
+    {
+      "levelId": "Level_C2_F1_Tipping",
+      "socketId": "Socket_A_box",
+      "poweredSocketId": "Socket_A_next",
+      "side": "Left",
+      "gap": 0.35,
+      "centreY": 2.27,
+      "scale": 0.87,
+      "replacesSigns": [ "[BOX] -> PLATE", "P / [BOX] / PLATE" ],
+      "hideGateSign": true,
+      "footer": "P / [BOX] / PLATE"
+    }
+  ]
+}

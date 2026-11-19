@@ -194,6 +194,9 @@ namespace NullSpace.EditorTools
             // Step 2A trial: baked indirect light for the rooms named in NULLSPACE_ART_BAKE_ROOMS (off by default).
             ArtBake.Apply(ctx, s, m_Mats);
 
+            // Polish 2026-11-19: picture boards that replace a door's labels (Data/Styles/DoorDiagrams.json); not a bake input.
+            ArtDoorDiagram.Build(ctx, m_Kit, m_Mats);
+
             BuildVolume();
         }
 
