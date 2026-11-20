@@ -24,8 +24,8 @@ from concept_common import box, cyl, flat, hexc, text  # noqa: E402
 import bpy  # noqa: E402
 from mathutils import Euler, Vector  # noqa: E402
 
-argv = sys.argv[sys.argv.index("--") + 1:]
-SHOT, OUT = int(argv[0]), argv[1]
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+SHOT, OUT = (int(argv[0]), argv[1]) if len(argv) >= 2 and argv[0].isdigit() and int(argv[0]) <= 3 else (0, "")
 cc.PREVIEW = "--preview" in argv
 OPEN = 2.2
 RED = "#C8322B"
@@ -241,7 +241,7 @@ def door(prefix, center, normal_axis, facing, kind, label, wall_t, mats, font):
     frame, film, slab, disc, dot, plate, letters = mats
     cx, cy, cz = center
     def at(u, n, z):  # u along wall, n into room
-        return (cx + u, cy + n * facing, z) if normal_axis == "y" else (cx + n * facing, cy + u, z)
+        return (cx + u, cy + n * facing, cz + z) if normal_axis == "y" else (cx + n * facing, cy + u, cz + z)
     def sz(su, sn, s_z):
         return (su, sn, s_z) if normal_axis == "y" else (sn, su, s_z)
     for s in (-1, 1):
@@ -348,12 +348,12 @@ def area(name, loc, rot, energy, size, color="#F2E6D2", receivers=None, shape="D
 
 # ================================================================================================ shot 1: dome hall
 
-def shot_dome_hall():
+def shot_dome_hall(night=False):
     font, dm = common_mats()
     wall = stone("wall", "#D9D1C1", joints=(1.8, 0.9))
     tier = stone("tier", "#D6CEBE", joints=(2.4, 1.0))
-    dome_m = stone("dome", "#CFC7B6", rough=0.9, mottle=0.04)
-    star = flat("star", "#EEF2FF", emit="#EAF0FF", strength=120.0)
+    dome_m = stone("dome", "#4A463F" if night else "#CFC7B6", rough=0.9, mottle=0.05)
+    star = flat("star", "#EEF2FF", emit="#EAF0FF", strength=300.0 if night else 120.0)
     floor = floor_mat("floor", "#BFB3A0", ring=1.6)
     col_m = stone("col", "#DCD4C4", rough=0.8)
     dark = flat("fig", "#1E1C1A", rough=0.9)
@@ -414,7 +414,7 @@ def shot_dome_hall():
     grid = [[C + RD * Vector((math.cos(p) * math.cos(2 * math.pi * i / n), math.cos(p) * math.sin(2 * math.pi * i / n),
                               math.sin(p))) for i in range(n + 1)] for p in phis]
     coffered("dome", grid, lambda v: (v - C).normalized(), [dome_m, star], depth=0.9,
-             plain_rows=tuple(range(plain_from - 1, len(phis))), star_prob=0.33, star_size=0.14)
+             plain_rows=tuple(range(plain_from - 1, len(phis))), star_prob=0.5 if night else 0.33, star_size=0.1 if night else 0.14)
     # outer shell over the dome so the sun only enters by the oculus
     oc_r = RD * math.cos(math.radians(84))
     arc = [math.radians(a) for a in range(0, 84, 2)] + [math.radians(84)]
@@ -430,13 +430,13 @@ def shot_dome_hall():
     figure("fig1", (-9.0 - 4 * TREAD, 8.5, H0 + 4 * RISE), dark)
 
     # haze filling the hall
-    hz = cyl("haze", (0, 0, (C.z + RD) / 2), RD - 0.2, C.z + RD, haze_mat(0.008), verts=64)
+    hz = cyl("haze", (0, 0, (C.z + RD) / 2), RD - 0.2, C.z + RD, haze_mat(0.006 if night else 0.008), verts=64)
     hz.visible_shadow = False
 
     # light: one sun through the oculus; sky; bounce from the sunlit floor onto the dome; low cool fill
-    sun_toward((-0.041, 0.150, -1.0), 22.0, "#FFF0D8", angle=0.4)
-    sky(0.35, 55, 200)
-    area("bounce", (0, 2, 6), (0, 0, 0), 2200, 16, "#F2E2C8",
+    sun_toward((-0.050, 0.180, -1.0) if night else (-0.041, 0.150, -1.0), 22.0, "#FFF0D8", angle=0.3 if night else 0.4)
+    sky(0.2 if night else 0.35, 55, 200)
+    area("bounce", (0, 2, 6), (0, 0, 0), 260 if night else 2200, 16, "#F2E2C8",
          receivers=[o for o in bpy.data.objects if o.name in ("dome", "entab", "entab_band") or o.name.startswith("col")])
     area("fill", (0, -4, 3), (math.radians(80), 0, 0), 900, 14, "#D7DDE6",
          receivers=[o for o in bpy.data.objects if o.name.startswith(("bowl", "bay", "dR", "dF", "floor", "fig"))])
@@ -672,4 +672,5 @@ def main():
     bpy.ops.render.render(write_still=True)
 
 
-main()
+if __name__ == "__main__" and SHOT:
+    main()
