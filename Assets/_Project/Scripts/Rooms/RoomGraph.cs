@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NullSpace.Spatial;
 using UnityEngine;
 
 namespace NullSpace.Rooms
@@ -34,6 +35,13 @@ namespace NullSpace.Rooms
         public DoorPasses Passes { get; }
         /// <summary>Ch2 §1: largest object edge (m) allowed through; 0 = no limit.</summary>
         public float MaxObjectSize { get; }
+        /// <summary>Ch5 §1.1.5: the authored (×1) clear opening, width × height; the world size is this × the room's scale.</summary>
+        public Vector2 OpeningSize { get; internal set; } = new Vector2(DoorLayout.StandardOpening, DoorLayout.StandardOpening);
+        /// <summary>
+        /// Ch5 §2.3: concealed (reads as wall until its anamorph figure becomes real): not traversable, not connectable,
+        /// not discoverable. <see cref="RoomGraph.Reveal"/> clears it.
+        /// </summary>
+        public bool IsConcealed { get; internal set; }
 
         public DoorSocketInfo(string socketId, string roomId, bool reconfigurable, string socketType, bool enabled,
             bool discovered, bool powered = true, DoorPasses passes = DoorPasses.Both, float maxObjectSize = 0f)
@@ -118,7 +126,9 @@ namespace NullSpace.Rooms
         NotDiscovered,
         AlreadyConnected,
         /// <summary>Ch4 §0.2: red doors only link within one zone (appended last: numeric values never shift).</summary>
-        OtherZone
+        OtherZone,
+        /// <summary>Ch5 §2.3: an end is still concealed (its anamorph figure is not real yet).</summary>
+        Concealed
     }
 
     /// <summary>What a successful connect changed: the new edge and the edges it replaced.</summary>
@@ -162,6 +172,11 @@ namespace NullSpace.Rooms
         // Ch4 §0: zone of every socket (cut sockets: their pair's zone) and per-zone fold caps; empty without zones.
         readonly Dictionary<string, string> m_SocketZone = new Dictionary<string, string>();
         readonly Dictionary<string, int> m_ZoneMaxFolds = new Dictionary<string, int>();
+        // Ch5 §1.1.5: scale factor of every scalable room (absent = not scalable, factor 1) and rooms mid-scale.
+        readonly Dictionary<string, float> m_RoomScale = new Dictionary<string, float>();
+        readonly HashSet<string> m_Scaling = new HashSet<string>();
+        // Ch5 §2.3: sockets authored "concealed": true (the ones Reset / snapshots may conceal again).
+        readonly HashSet<string> m_Concealable = new HashSet<string>();
 
         /// <summary>Level-wide fold cap. With zones the per-zone cap (<see cref="MaxActiveFoldsIn"/>) applies instead.</summary>
         public int MaxActiveFolds { get; private set; } = 1;
@@ -206,6 +221,13 @@ namespace NullSpace.Rooms
         public event Action<DoorSocketInfo> SocketDiscovered;
         /// <summary>SYS-14: raised when a socket's power state changes (id, new value).</summary>
         public event Action<string, bool> PoweredChanged;
+        /// <summary>
+        /// Ch5 §1.3: a scalable room's factor or mid-scale flag changed (room id). Its sockets' size locks
+        /// (<see cref="IsSizeLocked"/>) may have changed; connections did not.
+        /// </summary>
+        public event Action<string> SizeLocksChanged;
+        /// <summary>Ch5 §2.3: a socket was revealed (false) or concealed again by a restore / reset (true).</summary>
+        public event Action<string, bool> ConcealedChanged;
 
         public static RoomGraph FromLayout(LevelLayout level)
         {
@@ -220,9 +242,15 @@ namespace NullSpace.Rooms
                     graph.m_Sockets.Add(door.socketId, new DoorSocketInfo(door.socketId, room.roomId,
                         door.IsFold ? SocketKind.Fold : door.IsCut ? SocketKind.Cut
                             : door.IsReconfigurable ? SocketKind.Reconfigurable : SocketKind.Fixed,
-                        door.type, door.enabled, door.discovered, door.powered,
-                        door.PassRule, door.maxObjectSize));
+                        door.type, door.enabled, door.discovered && !door.concealed, door.powered,
+                        door.PassRule, door.maxObjectSize)
+                    {
+                        OpeningSize = new Vector2(door.width, door.height),
+                        IsConcealed = door.concealed
+                    });
+                    if (door.concealed) graph.m_Concealable.Add(door.socketId);
                 }
+                if (room.IsScalable) graph.m_RoomScale[room.roomId] = RoomScaleMath.Factor(room.scale.Initial);
             }
             // Initial edges are authored and already validated by LevelLayout; Fixed sockets may be connected here.
             foreach (ConnectionLayout c in level.connections)
@@ -397,11 +425,131 @@ namespace NullSpace.Rooms
             return true;
         }
 
-        /// <summary>SYS-14/15: a socket can be walked through only when connected and both ends are powered.</summary>
+        /// <summary>
+        /// SYS-14/15: a socket can be walked through only when connected and both ends are powered. Ch5: and neither end
+        /// is concealed (§2.3), and the link is not size-locked (§1.1.5). Levels without chapter 5 data never have either,
+        /// so for them this is exactly the old rule.
+        /// </summary>
         public bool IsTraversable(string socketId)
         {
             string partner = PartnerOf(socketId);
-            return partner != null && IsPowered(socketId) && IsPowered(partner);
+            return partner != null && IsPowered(socketId) && IsPowered(partner)
+                   && !IsConcealed(socketId) && !IsConcealed(partner) && !IsSizeLocked(socketId);
+        }
+
+        /// <summary>
+        /// Ch5 §1.3: a connection is open (lit film, passable, lets light through) when it exists right now, both ends
+        /// are enabled and powered, neither is concealed and the two openings have the same world size.
+        /// </summary>
+        public bool IsOpen(DoorConnection connection)
+        {
+            DoorSocketInfo a = Socket(connection.SourceSocketId), b = Socket(connection.TargetSocketId);
+            return a != null && b != null && PartnerOf(a.SocketId) == b.SocketId && a.IsEnabled && b.IsEnabled
+                   && IsTraversable(a.SocketId);
+        }
+
+        /// <summary>
+        /// Ch5: a linked socket that light may not pass although it is linked (power never gates light): an end is
+        /// concealed (§2.3) or the link is size-locked (§1.1.5). Always false in levels without chapter 5 data.
+        /// </summary>
+        public bool BlocksLight(string socketId)
+        {
+            string partner = PartnerOf(socketId);
+            return partner != null && (IsConcealed(socketId) || IsConcealed(partner) || IsSizeLocked(socketId));
+        }
+
+        // ---------------------------------------------------------------- Ch5 §1.1.5 size lock (derived state)
+
+        /// <summary>Ch5: the room scales (it lists scale levels). Unknown / fixed-size rooms: false.</summary>
+        public bool IsScalable(string roomId) => roomId != null && m_RoomScale.ContainsKey(roomId);
+
+        /// <summary>Ch5: the room's current scale factor (1 for rooms that do not scale).</summary>
+        public float ScaleFactorOf(string roomId) =>
+            roomId != null && m_RoomScale.TryGetValue(roomId, out float factor) ? factor : 1f;
+
+        /// <summary>Ch5: the room is mid-scale; all its connections are closed until <see cref="SetScaling"/>(false).</summary>
+        public bool IsScaling(string roomId) => roomId != null && m_Scaling.Contains(roomId);
+
+        /// <summary>
+        /// Ch5 §1.3: the runtime reports a committed scale (also after Reset / checkpoint load). Only scalable rooms
+        /// accept it (ArgumentException otherwise). Connections are not touched; raises <see cref="SizeLocksChanged"/>
+        /// and returns true when the factor actually changed.
+        /// </summary>
+        public bool SetRoomScale(string roomId, ScaleLevel level)
+        {
+            if (!IsScalable(roomId)) throw new ArgumentException($"Room '{roomId}' does not scale.", nameof(roomId));
+            float factor = RoomScaleMath.Factor(level);
+            if (Mathf.Approximately(m_RoomScale[roomId], factor)) return false;
+            m_RoomScale[roomId] = factor;
+            SizeLocksChanged?.Invoke(roomId);
+            return true;
+        }
+
+        /// <summary>Ch5 §1.1.5: while a room's scale animates, every connection of it is closed.</summary>
+        public bool SetScaling(string roomId, bool scaling)
+        {
+            if (!IsScalable(roomId)) throw new ArgumentException($"Room '{roomId}' does not scale.", nameof(roomId));
+            if (scaling ? !m_Scaling.Add(roomId) : !m_Scaling.Remove(roomId)) return false;
+            SizeLocksChanged?.Invoke(roomId);
+            return true;
+        }
+
+        /// <summary>Ch5: the socket's opening in the world right now (authored width × height × its room's factor).</summary>
+        public Vector2 WorldOpeningSize(string socketId)
+        {
+            DoorSocketInfo info = Socket(socketId);
+            return info == null ? Vector2.zero : info.OpeningSize * ScaleFactorOf(info.RoomId);
+        }
+
+        /// <summary>
+        /// Ch5 §1.1.5: the socket's current link is closed by the size lock: one end is in a scalable room and that room
+        /// is mid-scale, or the two openings differ in world size. False for a sealed socket and for links between two
+        /// fixed-size rooms (whatever their authored sizes), so levels without scalable rooms are unaffected.
+        /// </summary>
+        public bool IsSizeLocked(string socketId)
+        {
+            DoorSocketInfo self = Socket(socketId), partner = Socket(PartnerOf(socketId));
+            if (self == null || partner == null) return false;
+            if (!IsScalable(self.RoomId) && !IsScalable(partner.RoomId)) return false;
+            if (IsScaling(self.RoomId) || IsScaling(partner.RoomId)) return true;
+            return !RoomScaleMath.OpeningsMatch(WorldOpeningSize(self.SocketId), WorldOpeningSize(partner.SocketId));
+        }
+
+        // ---------------------------------------------------------------- Ch5 §2.3 concealed sockets
+
+        /// <summary>Ch5: the socket is concealed right now (unknown id: false).</summary>
+        public bool IsConcealed(string socketId) => Socket(socketId)?.IsConcealed ?? false;
+
+        /// <summary>
+        /// Ch5 §2.3: the anamorph figure became real: the socket stops being concealed and, since the player is looking
+        /// at it, is discovered. Returns false (nothing raised) for unknown or already revealed sockets.
+        /// </summary>
+        public bool Reveal(string socketId)
+        {
+            DoorSocketInfo info = Socket(socketId);
+            if (info == null || !info.IsConcealed) return false;
+            info.IsConcealed = false;
+            ConcealedChanged?.Invoke(socketId, false);
+            Discover(socketId);
+            return true;
+        }
+
+        /// <summary>Ch5 §2.3: the sockets authored concealed (revealed or not), ordinal order.</summary>
+        public List<string> ConcealableSockets
+        {
+            get
+            {
+                var ids = new List<string>(m_Concealable);
+                ids.Sort(StringComparer.Ordinal);
+                return ids;
+            }
+        }
+
+        void SetConcealed(DoorSocketInfo info, bool concealed)
+        {
+            if (info.IsConcealed == concealed) return;
+            info.IsConcealed = concealed;
+            ConcealedChanged?.Invoke(info.SocketId, concealed);
         }
 
         /// <summary>
@@ -427,7 +575,7 @@ namespace NullSpace.Rooms
         public bool Discover(string socketId)
         {
             DoorSocketInfo info = Socket(socketId);
-            if (info == null || info.IsDiscovered) return false;
+            if (info == null || info.IsDiscovered || info.IsConcealed) return false; // Ch5: a concealed socket reads as wall
             info.IsDiscovered = true;
             SocketDiscovered?.Invoke(info);
             return true;
@@ -451,6 +599,7 @@ namespace NullSpace.Rooms
             if (!source.IsReconfigurable || !target.IsReconfigurable) return ConnectRejection.NotReconfigurable;
             if (source.SocketType != target.SocketType) return ConnectRejection.IncompatibleType;
             if (ZoneOf(sourceId) != ZoneOf(targetId)) return ConnectRejection.OtherZone;
+            if (source.IsConcealed || target.IsConcealed) return ConnectRejection.Concealed;
             if (!source.IsDiscovered || !target.IsDiscovered) return ConnectRejection.NotDiscovered;
             if (PartnerOf(sourceId) == targetId) return ConnectRejection.AlreadyConnected;
             foreach (string id in new[] { sourceId, targetId })
@@ -497,18 +646,23 @@ namespace NullSpace.Rooms
             return result;
         }
 
-        /// <summary>Connections, discovery and power, for Reset Puzzle / checkpoints (GDD 7.11, SYS-16).</summary>
+        /// <summary>
+        /// Connections, discovery and power, for Reset Puzzle / checkpoints (GDD 7.11, SYS-16); Ch5: and which concealed
+        /// sockets are concealed. Room scale is not part of it: shells own it and report it with <see cref="SetRoomScale"/>.
+        /// </summary>
         public Snapshot TakeSnapshot()
         {
             var discovered = new List<string>();
             var powered = new List<string>();
+            var concealed = new HashSet<string>();
             foreach (DoorSocketInfo info in m_Sockets.Values)
             {
                 if (info.IsDiscovered) discovered.Add(info.SocketId);
                 if (info.IsPowered) powered.Add(info.SocketId);
+                if (info.IsConcealed) concealed.Add(info.SocketId);
             }
             return new Snapshot(new Dictionary<string, string>(m_Partner), discovered, powered,
-                new List<DoorConnection>(m_ActiveFolds), new HashSet<string>(m_Cut));
+                new List<DoorConnection>(m_ActiveFolds), new HashSet<string>(m_Cut), concealed);
         }
 
         public void Restore(Snapshot snapshot)
@@ -522,6 +676,7 @@ namespace NullSpace.Rooms
             KeepOpenDoorways();
             foreach (DoorSocketInfo info in m_Sockets.Values)
             {
+                SetConcealed(info, snapshot.Concealed.Contains(info.SocketId));
                 info.IsDiscovered = snapshot.Discovered.Contains(info.SocketId);
                 bool wantPowered = snapshot.Powered.Contains(info.SocketId);
                 if (info.IsPowered != wantPowered)
@@ -585,11 +740,14 @@ namespace NullSpace.Rooms
             m_ActiveFolds.Clear();
             m_ActiveFolds.AddRange(folds);
 
-            // Cuts and power of the set; discovery untouched.
+            // Cuts, concealment and power of the set; discovery untouched.
             foreach (string id in set)
             {
                 if (initial.Cut.Contains(id)) m_Cut.Add(id); else m_Cut.Remove(id);
             }
+            var concealOrder = new List<string>(set);
+            concealOrder.Sort(StringComparer.Ordinal);
+            foreach (string id in concealOrder) SetConcealed(m_Sockets[id], initial.Concealed.Contains(id));
             KeepOpenDoorways();
             var ordered = new List<string>(set);
             ordered.Sort(StringComparer.Ordinal);
@@ -621,6 +779,9 @@ namespace NullSpace.Rooms
             data.discovered.Sort(StringComparer.Ordinal);
             data.powered.AddRange(snapshot.Powered);
             data.powered.Sort(StringComparer.Ordinal);
+            foreach (string id in m_Concealable)
+                if (!snapshot.Concealed.Contains(id)) data.revealed.Add(id);
+            data.revealed.Sort(StringComparer.Ordinal);
             return data;
         }
 
@@ -670,7 +831,17 @@ namespace NullSpace.Rooms
             foreach (string id in data.discovered ?? new List<string>()) { Known(id, "discovered"); discovered.Add(id); }
             var powered = new List<string>();
             foreach (string id in data.powered ?? new List<string>()) { Known(id, "powered"); powered.Add(id); }
-            return new Snapshot(partners, discovered, powered, folds, cut);
+            // Ch5: absent / empty "revealed" (checkpoint v1) = nothing revealed.
+            var concealed = new HashSet<string>(m_Concealable);
+            foreach (string id in data.revealed ?? new List<string>())
+            {
+                Known(id, "revealed");
+                if (!m_Concealable.Contains(id)) throw new FormatException($"Snapshot reveals '{id}', which is not a concealed socket.");
+                concealed.Remove(id);
+            }
+            foreach (string id in concealed)
+                if (discovered.Contains(id)) throw new FormatException($"Snapshot discovers concealed socket '{id}'.");
+            return new Snapshot(partners, discovered, powered, folds, cut, concealed);
         }
 
         /// <summary>One link of <see cref="SnapshotData"/>.</summary>
@@ -694,6 +865,8 @@ namespace NullSpace.Rooms
             public List<string> cut = new List<string>();
             public List<string> discovered = new List<string>();
             public List<string> powered = new List<string>();
+            /// <summary>Ch5 §2.3: concealed sockets already revealed (sorted). Absent in older files = none.</summary>
+            public List<string> revealed = new List<string>();
         }
 
         public sealed class Snapshot
@@ -703,15 +876,18 @@ namespace NullSpace.Rooms
             internal readonly HashSet<string> Powered;
             internal readonly List<DoorConnection> Folds;
             internal readonly HashSet<string> Cut;
+            /// <summary>Ch5: sockets concealed at the time of the snapshot.</summary>
+            internal readonly HashSet<string> Concealed;
 
             internal Snapshot(Dictionary<string, string> partners, List<string> discovered, List<string> powered,
-                List<DoorConnection> folds, HashSet<string> cut)
+                List<DoorConnection> folds, HashSet<string> cut, HashSet<string> concealed = null)
             {
                 Partners = partners;
                 Discovered = new HashSet<string>(discovered);
                 Powered = new HashSet<string>(powered);
                 Folds = folds;
                 Cut = cut;
+                Concealed = concealed ?? new HashSet<string>();
             }
         }
     }

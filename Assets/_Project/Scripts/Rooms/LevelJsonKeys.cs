@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+namespace NullSpace.Rooms
+{
+    /// <summary>
+    /// Ch5 §1.2 / §2.2 / §3.2: JsonUtility silently ignores unknown keys, but the chapter 5 contract wants them reported
+    /// for its new data (room <c>scale</c>, <c>figures</c>, <c>pits</c>, <c>mirrors</c>, <c>shadowSurfaces</c>,
+    /// <c>casters</c>). This reads the raw level JSON into a small tree (objects keep their key order and duplicates)
+    /// and checks only those objects; every error names the level and the item (CLAUDE.md: name the container).
+    /// Older data is not checked, so existing levels behave exactly as before.
+    /// </summary>
+    internal static class LevelJsonKeys
+    {
+        static readonly string[] s_Ch5Keys = { "\"scale\"", "\"figures\"", "\"pits\"", "\"mirrors\"", "\"shadowSurfaces\"", "\"casters\"" };
+
+        static readonly string[] Vector = { "x", "y", "z" };
+        static readonly string[] ScaleKeys = { "levels", "initial" };
+        static readonly string[] FigureKeys =
+        {
+            "id", "shape", "socket", "eye", "lookAt", "posTolerance", "angleTolerance", "hold", "pose", "timed",
+            "from", "to", "width", "pit"
+        };
+        static readonly string[] PoseKeys = { "roomId", "pose" };
+        static readonly string[] PitKeys = { "id", "roomId", "center", "size", "returnTo" };
+        static readonly string[] MirrorKeys = { "id", "roomId", "position", "tilt", "yawSteps", "initial", "cranks" };
+        static readonly string[] CrankKeys = { "id", "position" };
+        static readonly string[] SurfaceKeys = { "id", "roomId", "rule", "y", "area", "pitReturn", "mirror" };
+        static readonly string[] AreaKeys = { "xMin", "xMax", "zMin", "zMax" };
+        static readonly string[] CasterKeys = { "id", "roomId", "center", "size" };
+
+        /// <summary>Throws <see cref="FormatException"/> for an unknown or duplicate key inside chapter 5 data.</summary>
+        public static void Check(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return;
+            bool any = false;
+            foreach (string key in s_Ch5Keys)
+                if (json.IndexOf(key, StringComparison.Ordinal) >= 0) { any = true; break; }
+            if (!any) return;
+
+            object rootValue;
+            try { rootValue = new Reader(json).ReadDocument(); }
+            catch (FormatException) { return; } // JsonUtility already accepted it; leave odd syntax to it
+            if (!(rootValue is Obj root)) return;
+            string level = root.Get("levelId") as string ?? "?";
+
+            if (root.Get("rooms") is List<object> rooms)
+                foreach (object r in rooms)
+                    if (r is Obj room && room.Get("scale") is Obj scale)
+                        Keys(scale, $"Level '{level}': room '{room.Get("roomId") as string}' scale", ScaleKeys);
+
+            Each(root, "figures", level, "figure", FigureKeys, (o, where) =>
+            {
+                foreach (string v in new[] { "eye", "lookAt", "from", "to" }) Vec(o, v, where);
+                if (o.Get("pose") is Obj pose) Keys(pose, where + " pose", PoseKeys);
+            });
+            Each(root, "pits", level, "pit", PitKeys, (o, where) =>
+            {
+                foreach (string v in new[] { "center", "size", "returnTo" }) Vec(o, v, where);
+            });
+            Each(root, "mirrors", level, "mirror", MirrorKeys, (o, where) =>
+            {
+                Vec(o, "position", where);
+                if (o.Get("cranks") is List<object> cranks)
+                    foreach (object c in cranks)
+                        if (c is Obj crank)
+                        {
+                            string cw = $"{where} crank '{crank.Get("id") as string}'";
+                            Keys(crank, cw, CrankKeys);
+                            Vec(crank, "position", cw);
+                        }
+            });
+            Each(root, "shadowSurfaces", level, "shadow surface", SurfaceKeys, (o, where) =>
+            {
+                if (o.Get("area") is Obj area) Keys(area, where + " area", AreaKeys);
+            });
+            Each(root, "casters", level, "caster", CasterKeys, (o, where) =>
+            {
+                Vec(o, "center", where);
+                Vec(o, "size", where);
+            });
+        }
+
+        static void Each(Obj root, string array, string level, string what, string[] allowed, Action<Obj, string> inner)
+        {
+            if (!(root.Get(array) is List<object> items)) return;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (!(items[i] is Obj o)) continue;
+                string id = o.Get("id") as string;
+                string where = $"Level '{level}': {what} '{(string.IsNullOrEmpty(id) ? "#" + i : id)}'";
+                Keys(o, where, allowed);
+                inner(o, where);
+            }
+        }
+
+        static void Vec(Obj o, string key, string where)
+        {
+            if (o.Get(key) is Obj v) Keys(v, $"{where} '{key}'", Vector);
+        }
+
+        static void Keys(Obj o, string where, string[] allowed)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, object> pair in o.Pairs)
+            {
+                if (Array.IndexOf(allowed, pair.Key) < 0)
+                    throw new FormatException($"{where} has unknown key '{pair.Key}' (allowed: {string.Join(", ", allowed)}).");
+                if (!seen.Add(pair.Key))
+                    throw new FormatException($"{where} has duplicate key '{pair.Key}'.");
+            }
+        }
+
+        /// <summary>A JSON object that keeps key order and duplicates.</summary>
+        sealed class Obj
+        {
+            public readonly List<KeyValuePair<string, object>> Pairs = new List<KeyValuePair<string, object>>();
+
+            public object Get(string key)
+            {
+                foreach (KeyValuePair<string, object> pair in Pairs)
+                    if (pair.Key == key) return pair.Value;
+                return null;
+            }
+        }
+
+        /// <summary>Tiny JSON reader: objects → <see cref="Obj"/>, arrays → List, numbers → double, true/false/null, strings.</summary>
+        sealed class Reader
+        {
+            readonly string m_S;
+            int m_I;
+            public Reader(string s) => m_S = s;
+
+            public object ReadDocument()
+            {
+                object value = ReadValue();
+                Skip();
+                return value;
+            }
+
+            object ReadValue()
+            {
+                Skip();
+                if (m_I >= m_S.Length) throw new FormatException("Unexpected end of JSON.");
+                char c = m_S[m_I];
+                if (c == '{')
+                {
+                    m_I++;
+                    var o = new Obj();
+                    Skip();
+                    if (Peek('}')) { m_I++; return o; }
+                    while (true)
+                    {
+                        Skip();
+                        string key = ReadString();
+                        Skip();
+                        Expect(':');
+                        o.Pairs.Add(new KeyValuePair<string, object>(key, ReadValue()));
+                        Skip();
+                        if (Peek(',')) { m_I++; continue; }
+                        Expect('}');
+                        return o;
+                    }
+                }
+                if (c == '[')
+                {
+                    m_I++;
+                    var l = new List<object>();
+                    Skip();
+                    if (Peek(']')) { m_I++; return l; }
+                    while (true)
+                    {
+                        l.Add(ReadValue());
+                        Skip();
+                        if (Peek(',')) { m_I++; continue; }
+                        Expect(']');
+                        return l;
+                    }
+                }
+                if (c == '"') return ReadString();
+                if (string.CompareOrdinal(m_S, m_I, "true", 0, 4) == 0) { m_I += 4; return true; }
+                if (string.CompareOrdinal(m_S, m_I, "false", 0, 5) == 0) { m_I += 5; return false; }
+                if (string.CompareOrdinal(m_S, m_I, "null", 0, 4) == 0) { m_I += 4; return null; }
+                int start = m_I;
+                while (m_I < m_S.Length && "+-0123456789.eE".IndexOf(m_S[m_I]) >= 0) m_I++;
+                if (start == m_I) throw new FormatException($"Unexpected '{c}' at {m_I}.");
+                return double.TryParse(m_S.Substring(start, m_I - start), NumberStyles.Float, CultureInfo.InvariantCulture,
+                    out double number) ? number : throw new FormatException($"Bad number at {start}.");
+            }
+
+            string ReadString()
+            {
+                Expect('"');
+                var sb = new StringBuilder();
+                while (m_I < m_S.Length && m_S[m_I] != '"')
+                {
+                    char c = m_S[m_I++];
+                    if (c == '\\')
+                    {
+                        if (m_I >= m_S.Length) throw new FormatException("Unterminated string.");
+                        char e = m_S[m_I++];
+                        if (e == 'u')
+                        {
+                            if (m_I + 4 > m_S.Length) throw new FormatException("Bad \\u escape.");
+                            sb.Append((char)Convert.ToInt32(m_S.Substring(m_I, 4), 16));
+                            m_I += 4;
+                        }
+                        else sb.Append(e == 'n' ? '\n' : e == 't' ? '\t' : e);
+                    }
+                    else sb.Append(c);
+                }
+                Expect('"');
+                return sb.ToString();
+            }
+
+            void Skip()
+            {
+                while (m_I < m_S.Length && char.IsWhiteSpace(m_S[m_I])) m_I++;
+            }
+
+            bool Peek(char c) => m_I < m_S.Length && m_S[m_I] == c;
+
+            void Expect(char c)
+            {
+                if (!Peek(c)) throw new FormatException($"Expected '{c}' at {m_I}.");
+                m_I++;
+            }
+        }
+    }
+}

@@ -60,6 +60,7 @@ namespace NullSpace.Rooms
                 throw new ArgumentException("Level JSON is empty.");
 
             var layout = JsonUtility.FromJson<LevelLayout>(json);
+            LevelJsonKeys.Check(json); // Ch5: unknown / duplicate keys in chapter 5 data (no-op for older levels)
             layout.Validate();
             return layout;
         }
@@ -190,6 +191,7 @@ namespace NullSpace.Rooms
 
             if (HasZones) ValidateZones(sockets);
             ValidateProgressLamps();
+            ValidateCh5(sockets);
 
             WarnObjectOnlySpawnExit();
 
@@ -205,7 +207,8 @@ namespace NullSpace.Rooms
                 _ = hint.Trigger; // throws on unknown values
                 if (hint.Verb == HintVerb.Rotate && !abilities.rotate || hint.Verb == HintVerb.Scan && !abilities.scan
                     || hint.Verb == HintVerb.Connect && !abilities.connect
-                    || hint.Verb == HintVerb.Fold && !abilities.fold || hint.Verb == HintVerb.Cut && !abilities.cut)
+                    || hint.Verb == HintVerb.Fold && !abilities.fold || hint.Verb == HintVerb.Cut && !abilities.cut
+                    || hint.Verb == HintVerb.Scale && !abilities.scale)
                     throw new FormatException($"Level '{levelId}' hints {hint.show}, which its abilities disable.");
             }
         }
@@ -792,6 +795,13 @@ namespace NullSpace.Rooms
         /// Exterior rooms only: glowing tile paths on the gravity slab (decor, no collision). Empty / missing = none.
         /// </summary>
         public List<PathLayout> paths = new List<PathLayout>();
+        /// <summary>
+        /// Ch5 §1.2 room scale. Missing (an all-default instance: no levels) = the room never scales, exactly as before.
+        /// </summary>
+        public RoomScaleLayout scale = new RoomScaleLayout();
+
+        /// <summary>Ch5 §1: the room lists scale levels (SCALE mode works in it).</summary>
+        public bool IsScalable => scale != null && scale.IsPresent;
 
         /// <summary>SYS-30: <see cref="type"/> is "Exterior".</summary>
         public bool IsExterior => string.Equals(type, RoomTypes.Exterior, StringComparison.OrdinalIgnoreCase);
@@ -834,6 +844,8 @@ namespace NullSpace.Rooms
             if (IsRotatable) ValidateRotation();
             else if (rotation.initialTurns != null && rotation.initialTurns.Count > 0)
                 throw new FormatException($"Room '{roomId}': initialTurns requires an allowed rotation axis.");
+            scale ??= new RoomScaleLayout();
+            scale.Validate(this);
 
             foreach (var door in doors)
                 door.Validate(this);
@@ -1059,6 +1071,12 @@ namespace NullSpace.Rooms
         public string passes = nameof(DoorPasses.Both);
         /// <summary>Ch2 §1: largest object edge in metres that may pass; 0 (default) = no limit. Valid range (0, 2.2].</summary>
         public float maxObjectSize;
+        /// <summary>
+        /// Ch5 §2.2: the socket starts concealed (reads as wall: not traversable, not connectable, not discovered by gaze,
+        /// not listed) until its anamorph door figure becomes real. Default false. Fixed / Reconfigurable doors only;
+        /// exactly one Door figure must name it.
+        /// </summary>
+        public bool concealed;
 
         /// <summary><see cref="passes"/> parsed; missing / empty = Both. Unknown values throw.</summary>
         public DoorPasses PassRule
@@ -1184,6 +1202,8 @@ namespace NullSpace.Rooms
             if ((IsFold || IsCut) && (!Mathf.Approximately(width, StandardOpening)
                 || !Mathf.Approximately(height, StandardOpening) || !powered || PassRule != DoorPasses.Both || maxObjectSize != 0f))
                 throw new FormatException($"Door '{socketId}': Fold / Cut panels must be 2.2 m square, powered, passes Both, maxObjectSize 0.");
+            if (concealed && (IsFold || IsCut))
+                throw new FormatException($"Door '{socketId}': only Fixed / Reconfigurable doors can be concealed.");
             if (maxObjectSize < 0f || maxObjectSize > StandardOpening)
                 throw new FormatException(
                     $"Door '{socketId}' has maxObjectSize {maxObjectSize} (0 = no limit, otherwise (0, {StandardOpening}]).");

@@ -443,7 +443,8 @@ namespace NullSpace.UI
 
         static PlayerVerb VerbOf(HintVerb verb) =>
             verb == HintVerb.Rotate ? PlayerVerb.Rotate : verb == HintVerb.Connect ? PlayerVerb.Connect
-                : verb == HintVerb.Fold ? PlayerVerb.Fold : verb == HintVerb.Cut ? PlayerVerb.Cut : PlayerVerb.Scan;
+                : verb == HintVerb.Fold ? PlayerVerb.Fold : verb == HintVerb.Cut ? PlayerVerb.Cut
+                : verb == HintVerb.Scale ? PlayerVerb.Scale : PlayerVerb.Scan;
 
         void ClearHint(HintVerb verb)
         {

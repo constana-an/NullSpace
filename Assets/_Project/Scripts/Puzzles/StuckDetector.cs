@@ -279,7 +279,8 @@ namespace NullSpace.Puzzles
                     Rotatable = room.IsRotatable,
                     Unjudgeable = m_Unjudgeable.Contains(room.RoomId) || room.IsExterior,
                     HasApertures = room.Apertures.Count > 0,
-                    ExteriorOpenings = m_Openings.TryGetValue(room.RoomId, out int n) ? n : 1
+                    ExteriorOpenings = m_Openings.TryGetValue(room.RoomId, out int n) ? n : 1,
+                    Scalable = m_Graph.Graph.IsScalable(room.RoomId)
                 };
             }
 
@@ -299,6 +300,8 @@ namespace NullSpace.Puzzles
                     IsCut = g.IsCut(info.SocketId),
                     Powered = info.IsPowered,
                     PowerControlled = m_Controlled.Contains(info.SocketId),
+                    SizeLocked = g.IsSizeLocked(info.SocketId),
+                    Concealed = info.IsConcealed,
                     Departable = room == null || Departable(room, room.GetDoorFrame(info.SocketId))
                 };
             }
