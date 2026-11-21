@@ -13,7 +13,7 @@
 ## 0.1 进展（2026-11-21）
 
 - 三个原型已完成（分支 `ch5-proto-scale` / `ch5-proto-anamorph` / `ch5-proto-shadow`，合并试玩分支 `ch5-proto-all`，报告 `Ch5_Proto_*.md` 在各分支上）；两轮 Blender 概念图完成（`Screenshots/ch5_concept/`）；Unity 穹顶厅试样完成（`ch5-proto-all`，报告 `Ch5_RoomSample_Dome.md`）。
-- **用户拍板（2026-11-21）：三个原型全部作为第 5 章主机制。** 下一步 = 正式机制契约 `Ch5_Mechanics_Contract.md`（§10 开放点确认后冻结，然后 P1 纯逻辑）。
+- **用户拍板（2026-11-21）：三个原型全部作为第 5 章主机制。** 正式机制契约 `Ch5_Mechanics_Contract.md` 已冻结（2026-11-21，O1–O6 按推荐）；P1 纯逻辑开工。美术按契约 §7.1 Blender 优先。
 - 仍待用户：第二轮概念图评审、穹顶厅试样截图评审。
 
 ## 1. 原型的共同规则
