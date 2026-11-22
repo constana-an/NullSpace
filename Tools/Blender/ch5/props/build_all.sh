@@ -1,0 +1,18 @@
+#!/bin/bash
+# Rebuild every chapter 5 mirror / shadow-bridge prop (A2) and, optionally, the Cycles previews.
+#   Tools/Blender/ch5/props/build_all.sh                    FBX -> Assets/_Project/Art/Models/Ch5/Props (+ props_manifest.json)
+#   PREVIEW=1 Tools/Blender/ch5/props/build_all.sh          also renders Screenshots/ch5_art/a2/*.png (Cycles, ~5 min)
+#   CASTERS="1.6x1.6x9 1.2x1.2x6 2x1x4" ...                 shadow-caster piers to build (plan x, plan z, height; m)
+# Env: PIT_DEPTH (default 8), AO_SAMPLES (default 256), SAMPLES (preview, default 256), PREVIEW_DIR, BLENDER, BLENDER_LOCK.
+set -euo pipefail
+cd "$(dirname "$0")/../../../.."
+BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
+LOCK="${BLENDER_LOCK:-${TMPDIR:-/tmp}/nullspace-blender.lock}"
+ARGS=(--pit-depth "${PIT_DEPTH:-8}" --ao-samples "${AO_SAMPLES:-256}")
+for c in ${CASTERS:-1.6x1.6x9 1.2x1.2x6}; do ARGS+=(--caster "$c"); done
+if [ -n "${PREVIEW:-}" ]; then
+  ARGS+=(--preview "${PREVIEW_DIR:-$HOME/Dev/NullSpace/Screenshots/ch5_art/a2}" --samples "${SAMPLES:-256}")
+fi
+lockf -k "$LOCK" perl -e 'alarm 3600; exec @ARGV' "$BLENDER" -b --factory-startup -P Tools/Blender/ch5/props/build_props.py -- "${ARGS[@]}" 2>&1 \
+  | grep -E "^(EXPORTED|AO |PREVIEW)|Error|Traceback|rror:|  File " || true
+test -s Assets/_Project/Art/Models/Ch5/Props/props_manifest.json
