@@ -11,7 +11,7 @@ build() makes one Blender object with:
   UV "Tex"   (UV0) = texture coordinates in texture repeats
   UV "Light" (UV1) = light-map atlas (mode BAKED) | red, green of the per-corner light (mode VERTEX)
   UV "Id"    (UV2) = (texture id, surface mode)
-  UV "VL"    (UV3) = (blue of the per-corner light, 0)
+  UV "VL"    (UV3) = (blue of the per-corner light, surface finish bpal.finish: 0 matte, 1 polished, 2 honed)
 Coordinates: Blender x = Unity x (east), Blender y = Unity z (north), Blender z = Unity y (up). Room-local metres,
 origin = floor top centre.
 """
@@ -111,7 +111,7 @@ class Buf:
         tex = me.uv_layers.new(name="Tex")
         light = me.uv_layers.new(name="Light")
         ids = me.uv_layers.new(name="Id")
-        me.uv_layers.new(name="VL")
+        vl = me.uv_layers.new(name="VL")
         me.polygons.foreach_set("use_smooth", self.smooth)
         if len(me.polygons) != len(self.faces):
             raise RuntimeError(f"{self.name}: {len(self.faces)} faces became {len(me.polygons)} polygons")
@@ -122,7 +122,9 @@ class Buf:
             t = P.tex(key)
             cid = self.chart_of[fi]
             place = placement.get(cid) if (placement is not None and cid is not None) else None
+            fin = float(P.finish(key))
             for k, li in enumerate(p.loop_indices):
+                vl.data[li].uv = (0.0, fin)
                 col.data[li].color_srgb = (*c, 1.0)
                 alb.data[li].color = (*a, 1.0)
                 tex.data[li].uv = self.uv0[fi][k]

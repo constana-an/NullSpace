@@ -8,6 +8,9 @@ TEX_Boullee_Smooth.png    1024, tiles: dressed stone without joints (dome, colum
 TEX_Boullee_HallFloor.png 2048, NOT tiling: 24 m square centred on the hall; concentric dark inlay rings every 1.6 m,
                           ring bands cut into staggered slabs (about 2.4 m), polished-stone mottle
 TEX_Boullee_Slab.png      1024, tiles: 2 x 2 floor slabs of 2 m with dark inlay joints
+TEX_Boullee_Dark.png      1024, tiles: polished dark stone (A4): near-uniform body, faint cloud, fine pale flecks and
+                          a few hairline veins (the tint makes it near-black; the shader adds the polish)
+A4: the limestones (Ashlar, Smooth) gain fine pitting (small dark pores) so they read rough next to the polished stone.
 Tileable noise is 4D noise on a torus (x = cos u, y = sin u, z = cos v, w = sin v), so every repeat is seamless.
 """
 import math
@@ -151,7 +154,14 @@ def ashlar(g):
     stone = g.add(stone, g.mul(g.sub(grain, 0.5), 0.07))
     stone = g.add(stone, g.mul(g.sub(bed, 0.5), 0.025))
     stone = g.mul(stone, g.add(0.94, g.mul(arris, 0.06)))                   # worn arrises: a hair darker at edges
+    stone = g.mul(stone, g.sub(1.0, g.mul(pores(g, 0.0021, 21.0), 0.22)))   # A4: limestone pitting
     return g.mixf(jm, 0.50, stone)
+
+
+def pores(g, feature, seed):
+    """Small dark pits (limestone): 1 inside a pore. Seamless (torus noise)."""
+    n = g.torus_noise(g.u, g.v, 1.0, 1.0, feature, detail=1.0, rough=0.4, seed=seed)
+    return g.sstep(0.66, 0.74, n)
 
 
 def smooth(g):
@@ -160,7 +170,21 @@ def smooth(g):
     grain = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.006, detail=2.0, seed=9.0)
     s = g.add(0.80, g.mul(g.sub(cloud, 0.5), 0.14))
     s = g.add(s, g.mul(g.sub(fine, 0.5), 0.06))
-    return g.add(s, g.mul(g.sub(grain, 0.5), 0.05))
+    s = g.add(s, g.mul(g.sub(grain, 0.5), 0.05))
+    return g.mul(s, g.sub(1.0, g.mul(pores(g, 0.004, 23.0), 0.16)))       # A4: finer pitting on dressed stone
+
+
+def dark(g):
+    """Polished dark stone: a calm body (it is the polish that reads), slow cloud, fine pale flecks, hairline veins."""
+    cloud = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.25, detail=3.0, seed=31.0)
+    fine = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.02, detail=2.0, seed=33.0)
+    fleck = g.sstep(0.70, 0.76, g.torus_noise(g.u, g.v, 1.0, 1.0, 0.0028, detail=1.0, rough=0.3, seed=35.0))
+    vn = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.3, detail=4.0, rough=0.5, seed=37.0)
+    vein = g.sub(1.0, g.sstep(0.0, 0.0035, g.m("ABSOLUTE", g.sub(vn, 0.5))))   # thin lines on the noise's 0.5 contour
+    s = g.add(0.55, g.mul(g.sub(cloud, 0.5), 0.10))
+    s = g.add(s, g.mul(g.sub(fine, 0.5), 0.05))
+    s = g.add(s, g.mul(vein, 0.14))
+    return g.add(s, g.mul(fleck, 0.30))
 
 
 def hall_floor(g, span=24.0, ring=1.6, inlay=0.05, slab=2.4):
@@ -204,7 +228,13 @@ def slab(g):
     return g.mixf(jm, 0.36, s)
 
 
-TEXTURES = [("Ashlar", 2048, ashlar), ("Smooth", 1024, smooth), ("HallFloor", 2048, hall_floor), ("Slab", 1024, slab)]
+# A4 look-dev rules §1: roughness lives in each texture's alpha (linear, data). It is derived from the same procedural
+# value field: joints, pores and pits (the dark end) are rougher, worn proud faces (the light end) a little smoother,
+# so every surface varies by ±0.1-0.2 instead of one flat number. (min, max) per texture:
+ROUGHNESS = {"Ashlar": (0.68, 0.88), "Smooth": (0.52, 0.76), "HallFloor": (0.36, 0.58), "Slab": (0.50, 0.72),
+             "Dark": (0.24, 0.42)}
+
+TEXTURES = [("Ashlar", 2048, ashlar), ("Smooth", 1024, smooth), ("HallFloor", 2048, hall_floor), ("Slab", 1024, slab), ("Dark", 1024, dark)]
 
 
 def main():
@@ -256,14 +286,19 @@ def main():
         lin *= TARGET_MEAN / max(1e-6, float(lin.mean()))
         lin = np.clip(lin, 0, 1)
         srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
-        o = bpy.data.images.new(name + "_8", res, res, alpha=False)
+        o = bpy.data.images.new(name + "_8", res, res, alpha=True)
+        o.alpha_mode = "STRAIGHT"
         rgba = np.ones((res, res, 4), np.float32)
         rgba[..., 0] = rgba[..., 1] = rgba[..., 2] = srgb
+        rmin, rmax = ROUGHNESS[name]
+        z = (srgb - float(srgb.mean())) / max(1e-4, float(srgb.std()))      # centred on the texture's mean value
+        rgba[..., 3] = np.clip((rmin + rmax) * 0.5 - z * (rmax - rmin) * 0.25, rmin, rmax)
         o.pixels.foreach_set(rgba.ravel())   # byte image: values are display (sRGB) encoded
         path = os.path.join(out, f"TEX_Boullee_{name}.png")
         o.filepath_raw = path
         o.file_format = "PNG"
         o.save()
+        print(f"ROUGHNESS {name} mean {float(rgba[..., 3].mean()):.3f} range {float(rgba[..., 3].min()):.2f}-{float(rgba[..., 3].max()):.2f}")
         print(f"TEXTURE {name} {res} linear mean {float(lin.mean()):.3f} min {float(lin.min()):.3f} max {float(lin.max()):.3f} -> {path}")
 
 

@@ -34,8 +34,8 @@ namespace NullSpace.EditorTools
         public static readonly string[] RoomScripts = { "bgeom.py", "bhash.py", "bpal.py", "bshapes.py", "compile_boullee_room.py" };
         /// <summary>= bhash.py ROOMS_DATA.</summary>
         public const string RoomsData = "Assets/_Project/Data/Styles/BoulleeRooms.json";
-        /// <summary>= bpal.TEXTURES order (shader _Tex0.._Tex3).</summary>
-        public static readonly string[] TextureNames = { "Ashlar", "Smooth", "HallFloor", "Slab" };
+        /// <summary>= bpal.TEXTURES order (shader _Tex0.._Tex4). Alpha = roughness (A4, gen_textures.py ROUGHNESS).</summary>
+        public static readonly string[] TextureNames = { "Ashlar", "Smooth", "HallFloor", "Slab", "Dark" };
         /// <summary>= gen_textures.py TARGET_MEAN.</summary>
         public const float TextureMean = 0.62f;
         public const string ShellShader = "NullSpace/SHD_Boullee_Compiled";
@@ -44,7 +44,7 @@ namespace NullSpace.EditorTools
         public const string ShaftName = "BoulleeSunShaft";
         public const string MarkerPrefix = "Opening_";
         public const string MaterialPrefix = "MAT_Art_Boullee_";   // generated (MAT_Art_* is git-ignored)
-        public const float Exposure = 1.2f;
+        public const float Exposure = 1.45f;   // A4: albedos moved to the look-dev value ranges (mid walls ~0.4 linear)
         public const float StarGlow = 40f;
         public const float SkyLight = 2.2f;
         static readonly Color SunColour = new Color(1f, 0.93f, 0.82f);
@@ -131,9 +131,35 @@ namespace NullSpace.EditorTools
             renderer.sharedMaterial = asset.CreateMaterial();
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+            if (asset.Manifest.report.pit.compiled)   // A4: the mirror's light fades out a few metres down the pit
+                renderer.sharedMaterial.SetVector("_PitFade", new Vector4(root.position.y + asset.Manifest.report.pit.surface, PitLightFade, 0f, 0f));
+            AddRoomProbe(geometry, room);
             Debug.Log($"[BoulleeLevelStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris, atlas {asset.Light.width}), " +
                       $"worst opening error {err:F3} m over {openings}, {hidden} base renderers hidden");
             return true;
+        }
+
+        /// <summary>Metres below the shadow surface over which the mirror's real-time light fades out in a compiled pit.</summary>
+        public const float PitLightFade = 7f;
+        public const string RoomProbeName = "BoulleeRoomProbe";
+
+        /// <summary>A4: one box-projected reflection probe per compiled room (rendered once at load) so polished dark
+        /// stone, honed floors and the bronze / brass props reflect their own room (look-dev rules §1).</summary>
+        static void AddRoomProbe(Transform geometry, RoomLayout room)
+        {
+            var go = new GameObject(RoomProbeName);
+            go.transform.SetParent(geometry, false);
+            go.transform.localPosition = Vector3.up * (room.size.y * 0.5f);
+            var probe = go.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+            probe.resolution = 128;
+            probe.hdr = true;
+            probe.size = room.size + Vector3.one * 0.5f;
+            probe.boxProjection = true;
+            probe.blendDistance = 0.5f;
+            probe.importance = 2;
         }
 
         /// <summary>Real-time light for the gameplay objects, the sun shaft, post-processing, camera.</summary>
@@ -457,6 +483,15 @@ namespace NullSpace.EditorTools
         {
             public Oculus oculus = new Oculus();
             public Shaft shaft = new Shaft();
+            public Pit pit = new Pit();
+
+            /// <summary>A4: the deep pit compiled into a shadow hall (room-local y of its floor and of the surface).</summary>
+            [Serializable]
+            public sealed class Pit
+            {
+                public bool compiled;
+                public float bottom, surface;
+            }
 
             /// <summary>A shadow hall's oculus (room-local Unity axes): where its sun shaft starts, and half its size.</summary>
             [Serializable]
@@ -475,13 +510,14 @@ namespace NullSpace.EditorTools
     }
 
     /// <summary>Import settings for compiled Boullée rooms (no materials / colliders, file normals, every UV channel,
-    /// linear HDR BC6H light maps) and the Boullée textures (sRGB, repeat, trilinear + anisotropic; the hall floor clamps).</summary>
+    /// linear HDR BC6H light maps) and the Boullée textures (sRGB value + linear roughness alpha, BC7, repeat, trilinear +
+    /// anisotropic; the hall floor clamps).</summary>
     public sealed class BoulleeCompiledImport : AssetPostprocessor
     {
         bool Compiled => assetPath.StartsWith(BoulleeLevelStyle.CompiledFolder + "/", StringComparison.Ordinal);
         bool Texture => assetPath.StartsWith(BoulleeLevelStyle.TexturesFolder + "/", StringComparison.Ordinal);
 
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessModel()
         {
@@ -528,7 +564,10 @@ namespace NullSpace.EditorTools
                 ti.filterMode = FilterMode.Trilinear;
                 ti.anisoLevel = 8;
                 ti.maxTextureSize = 2048;
-                ti.textureCompression = TextureImporterCompression.Compressed;   // BC1: grey stone, no alpha
+                // A4: alpha = roughness (data, not transparency): BC7 keeps it independent of the grey value
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                ti.alphaIsTransparency = false;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
             }
         }
     }

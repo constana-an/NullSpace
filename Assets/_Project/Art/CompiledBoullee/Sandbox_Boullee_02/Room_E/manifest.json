@@ -1,18 +1,19 @@
 {
  "levelId": "Sandbox_Boullee_02",
  "roomId": "Room_E",
- "hash": "1d2e66cbbd708a50701c0e75e5a26a949c80c796569cd76f52b901d67296bc6a",
+ "hash": "ba89ebdb0b4385f624b5a19e91876450fea627b5d9c39ef0dd702cbfab4f1d21",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "835f6f4329e5e529cae3f80603cc29f5b9528c54ea3708476dfa3e16ba0c43ab",
+ "scriptVersion": "f00bae995fe9a57ad9411c771410e3897778c62f2ab4294cd0a0c8afb0dfa5d6",
  "form": "box",
  "lightmap": 256,
- "texelsPerMetre": 13.17,
- "charts": 38,
- "lightMappedArea": 172,
- "vertexLitArea": 0,
- "triangles": 100,
+ "texelsPerMetre": 16.0,
+ "charts": 6,
+ "lightMappedArea": 162,
+ "vertexLitArea": 8,
+ "triangles": 700,
  "partTriangles": {
-  "lm": 100
+  "lm": 58,
+  "vx": 642
  },
  "hiddenFixtures": [],
  "openings": [
@@ -25,14 +26,14 @@
  },
  "report": {},
  "bakeStats": {
-  "max": 0.556499719619751,
-  "p10": 0.12202894687652588,
-  "p50": 0.23563531041145325,
-  "p90": 0.3563174903392792,
-  "p99": 0.4589342474937439,
-  "invalid": 379
+  "max": 0.6783501505851746,
+  "p10": 0.10751807689666748,
+  "p50": 0.2641507685184479,
+  "p90": 0.430555522441864,
+  "p99": 0.5701854825019836,
+  "invalid": 148
  },
  "samples": 512,
- "bakeSeconds": 3.7,
- "totalSeconds": 3.8
+ "bakeSeconds": 3.4,
+ "totalSeconds": 3.5
 }

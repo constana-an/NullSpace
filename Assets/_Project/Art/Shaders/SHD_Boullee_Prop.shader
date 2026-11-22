@@ -5,9 +5,13 @@
 //   COLOR      tint, sRGB bytes (linearised here)
 //   TEXCOORD0  texture coordinates in repeats (_Tex0 Ashlar, _Tex1 Smooth; id 7 = tint only)
 //   TEXCOORD1  x = ambient occlusion baked in Blender (prop + ground; no directional light is baked)
-//   TEXCOORD2  x = texture id, y = surface mode: 4 stone, 5 bronze (metal), 6 mirror (polished metal)
-// Stone: albedo (tint x texture / _TexMean) x (ambient SH x ao + main light x shadow). Metals: the tint is the
-// specular colour; reflection probe (GlossyEnvironmentReflection) + a normalised Blinn-Phong highlight of the main light,
+//   TEXCOORD2  x = texture id (0 Ashlar, 1 Smooth, 4 Dark, 7 none), y = surface mode: 4 stone, 5 bronze (metal),
+//              6 mirror (polished metal), 7 polished dark stone (A4: diffuse + a clear-coat reflection of the probe)
+// _BaseColor (A4): alpha 0 = use the vertex tint; a per-renderer property block with alpha 1 replaces the tint (the
+// door frames are gameplay renderers: CONNECT / FOLD flash them through _BaseColor, as on the greybox frames).
+// Stone: albedo (tint x texture / _TexMean) x (ambient SH x ao + main light x shadow) plus a dielectric reflection at the
+// texture's roughness (alpha, A4). Metals: the tint is the specular colour (brass F0 ~ 244,228,173; patina >= 180),
+// roughness 0.25-0.45 from the texture alpha; reflection probe (GlossyEnvironmentReflection) + a normalised Blinn-Phong highlight of the main light,
 // scaled by ao. Receives and casts main-light shadows (the real shadows are decoration: the shadow-bridge surface draws
 // its own CPU mask, contract §3.3). SRP Batcher compatible.
 Shader "NullSpace/SHD_Boullee_Prop"
@@ -16,13 +20,16 @@ Shader "NullSpace/SHD_Boullee_Prop"
     {
         [NoScaleOffset] _Tex0 ("Ashlar", 2D) = "white" {}
         [NoScaleOffset] _Tex1 ("Smooth", 2D) = "white" {}
+        [NoScaleOffset] _Tex4 ("Dark stone", 2D) = "white" {}
+        _BaseColor ("Tint override (alpha 1 = on; flashes)", Color) = (0, 0, 0, 0)
+        _PolishRoughness ("Polished stone roughness (mode 7)", Range(0, 1)) = 0.1
         _TexMean ("Linear mean of the textures", Float) = 0.62
         _Ambient ("Ambient (SH) multiplier", Range(0, 4)) = 1
         _Sun ("Main light multiplier", Range(0, 4)) = 1
         _Exposure ("Exposure", Range(0.1, 8)) = 1
         _MetalSmoothness ("Bronze smoothness (mode 5)", Range(0, 1)) = 0.55
         _MirrorSmoothness ("Mirror smoothness (mode 6)", Range(0, 1)) = 0.96
-        _MetalDiffuse ("Patina diffuse on metal", Range(0, 1)) = 0.25
+        _MetalDiffuse ("Patina diffuse on metal", Range(0, 1)) = 0.08
         _Flash ("Refusal flash (per renderer, Rendering/BoulleeMirrorArt)", Range(0, 1)) = 0
     }
 
@@ -42,6 +49,8 @@ Shader "NullSpace/SHD_Boullee_Prop"
             half _MirrorSmoothness;
             half _MetalDiffuse;
             half _Flash;
+            half4 _BaseColor;
+            half _PolishRoughness;
         CBUFFER_END
         ENDHLSL
 
@@ -65,6 +74,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
 
             TEXTURE2D(_Tex0); SAMPLER(sampler_Tex0);
             TEXTURE2D(_Tex1);
+            TEXTURE2D(_Tex4);
 
             struct Attributes
             {
@@ -106,11 +116,12 @@ Shader "NullSpace/SHD_Boullee_Prop"
                 return o;
             }
 
-            half3 Texture(float id, float2 uv)
+            half4 Texture(float id, float2 uv)
             {
-                half3 t = _TexMean.xxx;
-                [branch] if (id < 0.5) t = SAMPLE_TEXTURE2D(_Tex0, sampler_Tex0, uv).rgb;
-                else if (id < 1.5) t = SAMPLE_TEXTURE2D(_Tex1, sampler_Tex0, uv).rgb;
+                half4 t = half4(_TexMean.xxx, 0.64h);
+                [branch] if (id < 0.5) t = SAMPLE_TEXTURE2D(_Tex0, sampler_Tex0, uv);
+                else if (id < 1.5) t = SAMPLE_TEXTURE2D(_Tex1, sampler_Tex0, uv);
+                else if (id > 3.5 && id < 4.5) t = SAMPLE_TEXTURE2D(_Tex4, sampler_Tex0, uv);
                 return t;
             }
 
@@ -121,7 +132,9 @@ Shader "NullSpace/SHD_Boullee_Prop"
                 float3 v = normalize(_WorldSpaceCameraPos - input.positionWS);
                 half ao = saturate(input.uvAo.z);
                 float mode = input.id.y;
-                half3 albedo = input.tint * Texture(input.id.x, input.uvAo.xy) / _TexMean;
+                half3 tint = _BaseColor.a > 0.5h ? _BaseColor.rgb : input.tint;
+                half4 tex = Texture(input.id.x, input.uvAo.xy);
+                half3 albedo = tint * tex.rgb / _TexMean;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half ndl = saturate(dot(n, sun.direction));
                 half3 direct = sun.color * (sun.shadowAttenuation * sun.distanceAttenuation * ndl) * _Sun;
@@ -129,11 +142,27 @@ Shader "NullSpace/SHD_Boullee_Prop"
                 half3 c;
                 [branch] if (mode < 4.5)
                 {
-                    c = albedo * (ambient * ao + direct * lerp(1.0h, ao, 0.35h));
+                    // stone (A4): matte, with a roughness-aware dielectric reflection of the room (texture alpha)
+                    half nv = saturate(dot(n, v));
+                    half fres = 0.035h + (max(1.0h - tex.a, 0.035h) - 0.035h) * pow(1.0h - nv, 5.0h);
+                    half3 env = GlossyEnvironmentReflection(reflect(-v, n), tex.a, ao);
+                    c = albedo * (ambient * ao + direct * lerp(1.0h, ao, 0.35h)) * (1.0h - fres) + env * _Ambient * fres;
+                }
+                else if (mode > 6.5)
+                {
+                    half nv = saturate(dot(n, v));
+                    half fres = 0.045h + 0.955h * pow(1.0h - nv, 5.0h);
+                    half3 env = GlossyEnvironmentReflection(reflect(-v, n), min(_PolishRoughness + tex.a * 0.5h, tex.a), ao);
+                    float3 h = SafeNormalize(sun.direction + v);
+                    half spec = 30.0h * pow(saturate(dot(n, h)), 300.0h);
+                    c = albedo * (ambient * ao + direct) * (1.0h - fres) + (env * _Ambient + direct * spec * ao) * fres;
                 }
                 else
                 {
-                    half smooth = mode > 5.5 ? _MirrorSmoothness : _MetalSmoothness;
+                    // brass (A4 look-dev rules §1): roughness 0.25-0.45 from the texture's alpha (worn high spots
+                    // smoother); the mirror stays polished
+                    half metalRough = lerp(0.25h, 0.45h, saturate((tex.a - 0.52h) / 0.24h));
+                    half smooth = mode > 5.5 ? _MirrorSmoothness : lerp(1.0h - metalRough, _MetalSmoothness, 0.0h);
                     half rough = 1.0h - smooth;
                     half nv = saturate(dot(n, v));
                     half3 f = albedo + (1.0h - albedo) * pow(1.0h - nv, 5.0h);

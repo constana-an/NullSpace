@@ -55,7 +55,8 @@ def load_rooms_cfg(level_id, room_id):
                      "springing", "columns", "oculusDeg", "bayWidth", "bayCeiling", "segments", "stars", "starSize",
                      "cofferDepth", "seed", "plinthPrefix", "fillHeight", "fillSize", "fillPower", "bounceSize",
                      "bouncePower", "vaultPower", "vaultSize", "lampPower", "floor", "sun", "sunStrength", "skyStrength",
-                     "sunAngle", "nosing", "nosingHeight", "oculusSize", "oculusThroat"}
+                     "sunAngle", "nosing", "nosingHeight", "oculusSize", "oculusThroat", "pitDepth", "pitLevel", "pitStep",
+                     "copingWidth", "pitGlowPower", "diffuseBounces"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
@@ -94,7 +95,7 @@ def setup_world(sc, strength):
     sc.world = w
 
 
-def setup_cycles(samples):
+def setup_cycles(samples, diffuse_bounces=4):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     try:
@@ -109,8 +110,9 @@ def setup_cycles(samples):
     sc.cycles.samples = samples
     sc.cycles.use_denoising = False
     sc.cycles.use_adaptive_sampling = False
-    sc.cycles.max_bounces = 6
-    sc.cycles.diffuse_bounces = 4
+    # A4 look-dev rules: >= 4 diffuse bounces; a deep pit gets 6-8 so its falloff is real bounce light, not fog
+    sc.cycles.max_bounces = max(6, diffuse_bounces + 2)
+    sc.cycles.diffuse_bounces = diffuse_bounces
     sc.cycles.seed = 11
     sc.cycles.sample_clamp_indirect = 1.5    # no fireflies from paths that bounce off the small, 40x brighter sun patch
     return sc
@@ -125,6 +127,16 @@ def add_lights(sc, rig, level, cfg, objs):
         so = bpy.data.objects.new("Sun", sun)
         so.rotation_euler = sun_travel(level, cfg).to_track_quat("-Z", "Y").to_euler()
         sc.collection.objects.link(so)
+    for i, P_ in enumerate(rig.get("portals", [])):
+        # sky portals over the openings (A4 rules): Cycles samples the sky through them, less noise in the bake
+        pd = bpy.data.lights.new(f"Portal{i}", "AREA")
+        pd.shape = P_.get("shape", "SQUARE")
+        pd.size = P_["size"]
+        pd.cycles.is_portal = True
+        po = bpy.data.objects.new(f"Portal{i}", pd)
+        po.location = P_["pos"]
+        po.rotation_euler = V((0, 0, -1)).to_track_quat("-Z", "Y").to_euler()
+        sc.collection.objects.link(po)
     for i, L in enumerate(rig["lights"]):
         if L["kind"] == "point":
             ld = bpy.data.lights.new(f"Fill{i}", "POINT")
@@ -181,7 +193,9 @@ def bake_vertex_light(vobjs):
         me.color_attributes["VLc"].data.foreach_get("color", c)
         c = np.nan_to_num(c.reshape(n, 4)[:, :3], nan=0.0, posinf=0.0, neginf=0.0)
         me.uv_layers["Light"].data.foreach_set("uv", c[:, :2].ravel())
-        b = np.zeros((n, 2), np.float32)
+        b = np.zeros(n * 2, np.float32)
+        me.uv_layers["VL"].data.foreach_get("uv", b)     # keep the finish (y) written by bgeom.Buf.build
+        b = b.reshape(n, 2)
         b[:, 0] = c[:, 2]
         me.uv_layers["VL"].data.foreach_set("uv", b.ravel())
         me.color_attributes.remove(me.color_attributes["VLc"])
@@ -190,7 +204,7 @@ def bake_vertex_light(vobjs):
 
 def bake(targets, occluders, vertex_objs, rig, level, cfg, res, samples, objs):
     import numpy as np
-    sc = setup_cycles(samples)
+    sc = setup_cycles(samples, cfg.get("diffuseBounces", 4))
     setup_world(sc, cfg.get("skyStrength", SKY_STRENGTH) if rig.get("sky") else 0.0)
     mat = albedo_material()
     img = bpy.data.images.new("Light", res, res, alpha=False, float_buffer=True)
@@ -401,6 +415,12 @@ def main():
         if a is not None:
             o.data.color_attributes.remove(a)
         o.data.color_attributes.active_color = o.data.color_attributes["Col"]
+    if not shell.data.materials:   # one slot (Unity assigns SHD_Boullee_Compiled; the importer creates no material)
+        shell.data.materials.append(bpy.data.materials.new("MAT_Boullee_Compiled"))
+    qa_dir = os.environ.get("BOULLEE_QA_DIR")
+    if qa_dir:      # A4 QA gate (asset-qa): a copy of the shell as exported, checked by Tools/Blender/ch5/qa_asset.py
+        os.makedirs(qa_dir, exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(qa_dir, f"{level['levelId']}_{room_id}.blend"), copy=True)
     bpy.ops.object.select_all(action="DESELECT")
     shell.select_set(True)
     for o in markers:

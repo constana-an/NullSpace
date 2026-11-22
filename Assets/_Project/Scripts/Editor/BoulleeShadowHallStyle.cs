@@ -26,7 +26,7 @@ namespace NullSpace.EditorTools
     /// </list>
     /// Gameplay objects, colliders and their names are untouched; only greybox renderers are disabled. Never a collider
     /// (the props import without colliders and every added object is checked).
-    /// Also restyles the door nameplates of compiled rooms (dark tablet, warm ivory letters).
+    /// Door surrounds, nameplates and membranes of compiled rooms: <see cref="BoulleeDoorStyle"/> (A4).
     /// </summary>
     public static class BoulleeShadowHallStyle
     {
@@ -43,9 +43,13 @@ namespace NullSpace.EditorTools
         static readonly (string name, float length)[] KitStraights =
             { ("SM_Ch5_PitEdge_Straight_200", 2f), ("SM_Ch5_PitEdge_Straight_100", 1f), ("SM_Ch5_PitEdge_Straight_50", 0.5f) };
 
+        /// <summary>Sun's angular diameter (degrees) used for the bridge's penumbra: the same value as the Blender bake
+        /// (BoulleeRooms.json sunAngle of the shadow hall) and the real-time soft shadows (look-dev rules §3).</summary>
+        public const float SunAngleDegrees = 1.4f;
+
         public static void Decorate(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
         {
-            RestyleNameplates(ctx, compiled);
+            BoulleeDoorStyle.Decorate(ctx, compiled);
             LevelLayout level = ctx.Level;
             if (!ShadowBridgeGameplayBuilder.Uses(level)) return;
             Material prop = PropMaterial();
@@ -71,8 +75,10 @@ namespace NullSpace.EditorTools
             {
                 var model = new ShadowSurfaceModel(level, s);
                 surfaces[s.id] = model;
-                StyleSurface(ctx, s);
-                if (compiled.ContainsKey(s.roomId)) PlaceKit(ctx, s, model, prop);
+                bool pitCompiled = compiled.TryGetValue(s.roomId, out BoulleeCompiledRoom hall) && hall.Manifest.report.pit.compiled;
+                StyleSurface(ctx, s, level, pitCompiled);
+                // A4: a compiled pit carries its own coping and coursed walls (Blender); the A2 kit is only the fallback
+                if (compiled.ContainsKey(s.roomId) && !pitCompiled) PlaceKit(ctx, s, model, prop);
             }
             foreach (PitLayout pit in level.pits)
                 if (compiled.ContainsKey(pit.roomId)) Hide(Find(ctx, pit.roomId, $"Pit_{pit.id}"), $"Pit_{pit.id}_Floor");
@@ -92,7 +98,9 @@ namespace NullSpace.EditorTools
         {
             LevelLayout level = ctx.Level;
             Transform root = Find(ctx, m.roomId, $"Mirror_{m.id}");
-            GameObject mirrorModel = Load("SM_Ch5_Mirror"), crankModel = Load("SM_Ch5_Crank");
+            GameObject mirrorModel = Load("SM_Ch5_Mirror"), crankModel = Load("SM_Ch5_Crank_Low");
+            bool lowCrank = crankModel != null;     // A4: a low horizontal hand-wheel that leaves the bridge in view
+            if (!lowCrank) crankModel = Load("SM_Ch5_Crank");
             if (root == null || mirrorModel == null || crankModel == null)
             {
                 Debug.LogWarning($"[BoulleeShadowHallStyle] {level.levelId}: mirror {m.id}: props missing; greybox kept.");
@@ -110,18 +118,10 @@ namespace NullSpace.EditorTools
             if (tilt != null) tilt.localRotation = Quaternion.Euler(-m.tilt, 0f, 0f);
             if (yaw != null) yaw.localRotation = Quaternion.Euler(0f, m.yawSteps[m.initial], 0f);
 
-            // reflection probe so the mirror face reflects the hall (real time, rendered once at load)
-            var probeGo = new GameObject($"Mirror_{m.id}_Probe");
-            probeGo.transform.SetParent(root, false);
-            var probe = probeGo.AddComponent<ReflectionProbe>();
-            probe.mode = ReflectionProbeMode.Realtime;
-            probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
-            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.NoTimeSlicing;
-            probe.resolution = 128;
+            // reflection probe so the mirror face reflects the hall (real time, rendered once at load); a compiled
+            // room already has one (BoulleeLevelStyle.AddRoomProbe)
             RoomLayout room = level.Room(m.roomId);
-            probe.size = room.size + Vector3.one;
-            probe.center = room.position + Vector3.up * (room.size.y * 0.5f) - m.position;
-            probe.boxProjection = true;
+            if (!compiled.ContainsKey(m.roomId)) AddMirrorProbe(root, m, room);
 
             // the reflected beam (gameplay places it per step): a soft warm sheet, not the greybox peach
             Transform beam = root.Find($"Mirror_{m.id}_ReflectedShaft");
@@ -146,6 +146,7 @@ namespace NullSpace.EditorTools
             }
 
             var cranks = new List<MirrorCrank>();
+            var axes = new List<Vector3>();
             var wheels = new List<Transform>();
             var wheelRenderers = new List<Renderer>();
             foreach (CrankLayout k in m.cranks)
@@ -162,15 +163,16 @@ namespace NullSpace.EditorTools
                 if (wheel != null)
                 {
                     wheels.Add(wheel);
+                    axes.Add(lowCrank ? Vector3.up : Vector3.forward);
                     wheelRenderers.AddRange(wheel.GetComponentsInChildren<Renderer>(true));
                 }
             }
             var art = root.gameObject.AddComponent<BoulleeMirrorArt>();
-            art.Configure(controller, pivot, yaw, cranks.ToArray(), wheels.ToArray(), wheelRenderers.ToArray());
+            art.Configure(controller, pivot, yaw, cranks.ToArray(), wheels.ToArray(), wheelRenderers.ToArray(), axes.ToArray());
 
             // the main light follows this mirror inside its hall
             Light sun = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                .FirstOrDefault(l => l.type == LightType.Directional && l.transform.parent == null);
+                .FirstOrDefault(l => l.type == LightType.Directional && l.transform.parent == null && l.gameObject.scene == root.gameObject.scene);
             if (sun != null)
             {
                 var lightGo = new GameObject($"BoulleeMirrorLight_{m.id}");
@@ -178,6 +180,20 @@ namespace NullSpace.EditorTools
                 lightGo.AddComponent<BoulleeMirrorLight>().Configure(sun, controller, bounds, ReflectedLightColour, ReflectedLightIntensity);
             }
             return 1 + cranks.Count;
+        }
+
+        static void AddMirrorProbe(Transform root, MirrorLayout m, RoomLayout room)
+        {
+            var probeGo = new GameObject($"Mirror_{m.id}_Probe");
+            probeGo.transform.SetParent(root, false);
+            var probe = probeGo.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+            probe.resolution = 128;
+            probe.size = room.size + Vector3.one;
+            probe.center = room.position + Vector3.up * (room.size.y * 0.5f) - m.position;
+            probe.boxProjection = true;
         }
 
         /// <summary>A crank's front (+Z, where the player stands) faces away from the chasm next to it.</summary>
@@ -193,13 +209,29 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------- surface + kit
 
-        static void StyleSurface(LevelBuildContext ctx, ShadowSurfaceLayout s)
+        static void StyleSurface(LevelBuildContext ctx, ShadowSurfaceLayout s, LevelLayout level, bool pitCompiled)
         {
             Transform root = Find(ctx, s.roomId, $"ShadowSurface_{s.id}");
             if (root == null) return;
-            Material surface = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ShadowSurface", SurfaceShader);
+            // one material per surface: it carries the casters that make its shadow, for the penumbra (look-dev rules §3:
+            // width = caster-to-surface distance x tan(sun angle), the same angle as the bake and the real-time shadows)
+            Material surface = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ShadowSurface_{level.levelId}_{s.id}", SurfaceShader);
+            surface.CopyPropertiesFromMaterial(new Material(surface.shader));   // the shader's defaults are the look
             surface.SetFloat("_LightSolid", s.IsLightRule ? 1f : 0f);
             surface.SetFloat("_FogLayer", 0f);
+            surface.SetFloat("_SunTan", Mathf.Tan(SunAngleDegrees * Mathf.Deg2Rad));
+            var casters = level.casters.Where(c => c.roomId == s.roomId).Take(4).ToList();
+            for (int i = 0; i < 4; i++)
+            {
+                if (i < casters.Count)
+                {
+                    CasterLayout c = casters[i];
+                    Vector3 lo = c.center - c.size * 0.5f, hi = c.center + c.size * 0.5f;
+                    surface.SetVector($"_CasterMin{i}", new Vector4(lo.x, lo.y, lo.z, 1f));
+                    surface.SetVector($"_CasterMax{i}", new Vector4(hi.x, hi.y, hi.z, 0f));
+                }
+                else surface.SetVector($"_CasterMin{i}", Vector4.zero);
+            }
             Material fog = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ShadowFog", SurfaceShader);
             fog.SetFloat("_FogLayer", 1f);
             fog.SetColor("_FogColor", new Color(0.035f, 0.03f, 0.03f, 0.26f));
@@ -208,7 +240,12 @@ namespace NullSpace.EditorTools
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
             {
                 if (r.name == $"ShadowSurface_{s.id}_Surface") r.sharedMaterial = surface;
-                else if (r.name.StartsWith($"ShadowSurface_{s.id}_Fog_", System.StringComparison.Ordinal)) r.sharedMaterial = fog;
+                else if (r.name.StartsWith($"ShadowSurface_{s.id}_Fog_", System.StringComparison.Ordinal))
+                {
+                    r.sharedMaterial = fog;
+                    // A4: a compiled pit falls into darkness by its own baked light, not by flat fog planes
+                    if (pitCompiled) r.enabled = false;
+                }
             }
         }
 
@@ -283,25 +320,9 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------- nameplates
 
-        static void RestyleNameplates(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
-        {
-            Material board = GreyboxLevelStyle.GetOrCreateUnlitMaterial($"{BoulleeLevelStyle.MaterialPrefix}NameplateBoard", new Color(0.03f, 0.028f, 0.026f));
-            foreach (string roomId in compiled.Keys)
-            {
-                if (!ctx.Rooms.TryGetValue(roomId, out Transform root)) continue;
-                foreach (DoorNameplate plate in root.GetComponentsInChildren<DoorNameplate>(true))
-                {
-                    Transform b = plate.transform.Find("Board");
-                    if (b != null && b.TryGetComponent(out Renderer r)) r.sharedMaterial = board;
-                    foreach (TextMesh t in plate.GetComponentsInChildren<TextMesh>(true))
-                        t.color = t.name == "Name" ? new Color(0.95f, 0.90f, 0.80f) : new Color(0.80f, 0.70f, 0.55f);
-                }
-            }
-        }
-
         // ------------------------------------------------------------------------------------------- helpers
 
-        static Material PropMaterial()
+        internal static Material PropMaterial()
         {
             Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Prop", PropShader);
             mat.SetTexture("_Tex0", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Ashlar.png"));
@@ -316,7 +337,7 @@ namespace NullSpace.EditorTools
 
         static string Cm(float metres) => Mathf.RoundToInt(metres * 100f).ToString(CultureInfo.InvariantCulture);
 
-        static GameObject Load(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{PropsFolder}/{name}.fbx");
+        internal static GameObject Load(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{PropsFolder}/{name}.fbx");
 
         static Transform Find(LevelBuildContext ctx, string roomId, string name)
         {
@@ -331,7 +352,7 @@ namespace NullSpace.EditorTools
                 if (r.name == name) r.enabled = false;
         }
 
-        static GameObject Place(GameObject model, Transform parent, Vector3 localPosition, Quaternion localRotation, Material mat,
+        internal static GameObject Place(GameObject model, Transform parent, Vector3 localPosition, Quaternion localRotation, Material mat,
             ShadowCastingMode shadows)
         {
             GameObject go = Object.Instantiate(model, parent, false);

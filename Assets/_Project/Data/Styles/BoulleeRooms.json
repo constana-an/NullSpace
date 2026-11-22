@@ -33,7 +33,7 @@
       "roomId": "Room_A",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 70.0
+      "lampPower": 100.0
     },
     {
       "levelId": "Sandbox_Boullee_02",
@@ -68,14 +68,14 @@
       "roomId": "Room_A",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 70.0
+      "lampPower": 100.0
     },
     {
       "levelId": "Sandbox_Boullee_02",
       "roomId": "Room_E",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 70.0
+      "lampPower": 100.0
     },
     {
       "levelId": "Sandbox_Boullee_02",
@@ -84,7 +84,10 @@
       "oculusSize": 2.8,
       "fillPower": 900.0,
       "bouncePower": 500.0,
-      "sunStrength": 18.0
+      "sunStrength": 18.0,
+      "sunAngle": 1.4,
+      "diffuseBounces": 8,
+      "pitGlowPower": 60.0
     }
   ]
 }

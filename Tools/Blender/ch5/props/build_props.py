@@ -38,21 +38,27 @@ TEXDIR = os.path.join(ROOT, "Assets/_Project/Art/Textures/Boullee")
 
 # Prop keys (added to the room palette at run time; bpal.py itself is unchanged so compiled rooms stay valid).
 P.KEYS.update({
-    "p_ashlar": (P.TEX["Ashlar"], "#D9D1C1", (0.8, 0.45)),
-    "p_pier": (P.TEX["Ashlar"], "#D6CEBE", (1.6, 0.8)),
-    "p_plinth": (P.TEX["Smooth"], "#C9C0AE", 1.5),
-    "p_smooth": (P.TEX["Smooth"], "#DCD4C4", 1.5),
-    "p_band": (P.FLAT, "#2A2825", None),
+    "p_ashlar": (P.TEX["Ashlar"], "#ADA493", (0.8, 0.45)),
+    "p_pier": (P.TEX["Ashlar"], "#AFA695", (1.6, 0.8)),
+    "p_plinth": (P.TEX["Smooth"], "#A69D8C", 1.5),
+    "p_smooth": (P.TEX["Smooth"], "#D4CCBB", 1.5),
+    "p_band": (P.FLAT, "#3A3632", None),
     "p_tick": (P.FLAT, "#CDBF9F", None),
-    "p_bronze": (P.TEX["Smooth"], "#8C7554", 0.8),
-    "p_bronze_dark": (P.TEX["Smooth"], "#4B4135", 0.8),
+    "p_bronze": (P.TEX["Smooth"], "#CDB17A", 0.8),
+    "p_bronze_dark": (P.TEX["Smooth"], "#B89E6E", 0.8),
     "p_mirror": (P.FLAT, "#D9DDE0", None),
     "p_signal": (P.TEX["Smooth"], "#C8322B", 0.8),
-    "p_post": (P.TEX["Smooth"], "#D9D1C1", 1.5),
+    "p_post": (P.TEX["Smooth"], "#D0C7B6", 1.5),
     "p_coping": (P.TEX["Smooth"], "#DAD2C2", 2.0),
     "p_pit": (P.TEX["Smooth"], "#4F4941", 3.0),
     "p_pit_course": (P.FLAT, "#2F2B26", None),
+    # A4: polished dark stone (prop shader mode 7) and the door frame's bronze / red-lacquered bronze
+    "p_dark": (P.TEX["Dark"], "#38342F", 0.9),
+    "p_frame_bronze": (P.TEX["Smooth"], "#D4B880", 0.6),
+    "p_frame_red": (P.TEX["Smooth"], "#B3312A", 0.6),
+    "p_gilt": (P.TEX["Smooth"], "#EAD39A", 0.6),
 })
+POLISH = 7     # prop shader mode: polished dark stone (diffuse + clear-coat reflection)
 
 
 class TBuf(G.Buf):
@@ -64,6 +70,16 @@ class TBuf(G.Buf):
 
     def poly(self, pts, key, uv0, normal=None, mode=P.BAKED, chart=None, luv=None, smooth=False):
         pts = [self.M @ V(p) for p in pts]
+        # A4 QA: a lathe segment that reaches the axis (r = 0) gives quads with two coincident corners; drop the
+        # duplicate so the fan is made of clean triangles (no zero-length edges / broken winding at the centre)
+        if len(pts) > 3:
+            keep = [i for i in range(len(pts)) if (pts[i] - pts[i - 1]).length > 1e-7]
+            if len(keep) < len(pts):
+                if len(keep) < 3:
+                    return
+                pts = [pts[i] for i in keep]
+                uv0 = [uv0[i] for i in keep] if uv0 is not None else None
+                luv = [luv[i] for i in keep] if luv is not None else None
         if normal is not None:
             normal = self.M.to_3x3() @ V(normal)
         super().poly(pts, key, uv0, normal, mode, chart, luv, smooth)
@@ -177,8 +193,10 @@ def build_mirror():
     base = TBuf("Mirror_Base")
     column_box(base, 1.6, 1.6, [(0.0, 0.2, "p_plinth")])
     column_box(base, 1.38, 1.38, [(0.2, 0.4, "p_plinth")], bottom=False)
-    lathe(base, [(1.0, 0.4, 1.0, 1.02, "p_post", -1, 0), (0.0, 1.02, 1.0, 1.02, "p_smooth", 1, 0)], 64)
-    ring(base, 0.84, 1.03, 1.02, 1.12, "p_band", 64)
+    lathe(base, [(1.0, 0.4, 1.0, 1.02, "p_post", -1, 0), (0.0, 1.02, 0.84, 1.02, "p_smooth", 1, 0)], 64)   # the band ring closes 0.84-1.0
+    # the dark band ring: its inner wall closes onto the pedestal's top disc, only its overhang has an underside
+    lathe(base, [(1.03, 1.02, 1.03, 1.12, "p_band", -1, 0), (0.84, 1.02, 0.84, 1.12, "p_band", 1, 0),
+                 (0.84, 1.12, 1.03, 1.12, "p_band", 1, 0), (1.0, 1.02, 1.03, 1.02, "p_band", -1, 0)], 64)
     # yaw scale: a tick every 5 degrees on the dark band, a long one every 15
     for k in range(72):
         long = k % 3 == 0
@@ -188,10 +206,10 @@ def build_mirror():
     ring(base, 0.70, 0.86, 1.12, YAW_Z, "p_bronze_dark", 64, METAL)
 
     yaw = TBuf("Mirror_Yaw")
-    cyl(yaw, 0.82, YAW_Z, YAW_Z + 0.14, "p_bronze", 64, METAL)
+    cyl(yaw, 0.82, YAW_Z, YAW_Z + 0.14, "p_bronze", 64, METAL, bottom=False)   # sits on the bearing ring
     # pointer over the tick scale (+Y = Unity +Z = the mirror's yaw-0 facing)
     box(yaw, (-0.03, 0.80, YAW_Z + 0.02), (0.03, 1.06, YAW_Z + 0.08), "p_bronze_dark", METAL)
-    box(yaw, (-0.012, 1.04, YAW_Z - 0.05), (0.012, 1.06, YAW_Z + 0.08), "p_bronze_dark", METAL)
+    box(yaw, (-0.012, 1.04, YAW_Z - 0.05), (0.012, 1.068, YAW_Z + 0.088), "p_bronze_dark", METAL)
     cz0, cz1 = YAW_Z + 0.14, YAW_Z + 0.40
     box(yaw, (-ARM_X - 0.12, -0.20, cz0), (ARM_X + 0.12, 0.20, cz1), "p_bronze_dark", METAL)
     for s in (-1, 1):
@@ -203,7 +221,7 @@ def build_mirror():
         cyl(yaw, 0.10, 0.06, 0.10, "p_bronze_dark", 32, METAL, bottom=False)
         at(yaw, Matrix.Identity(4))
     # a dark lintel-like band along the crossbar (Boullee: stone colours on the metal too, no ornament)
-    box(yaw, (-ARM_X - 0.125, -0.205, cz1 - 0.07), (ARM_X + 0.125, 0.205, cz1 - 0.04), "p_bronze", METAL)
+    box(yaw, (-ARM_X - 0.132, -0.212, cz1 - 0.07), (ARM_X + 0.132, 0.212, cz1 - 0.04), "p_bronze", METAL)
 
     tilt = TBuf("Mirror_Tilt")
     # disc axis along +Y (Unity +Z); built round z then turned (+z -> +y)
@@ -267,6 +285,124 @@ def build_crank():
     ob_post = make(post)
     ob_wheel = make(wheel, (0, AXLE_Y, AXLE_Z))
     return "SM_Ch5_Crank", [ob_post, ob_wheel]
+
+
+# ------------------------------------------------------------------------------------------------ A4 props
+
+# Low hand-wheel (A4: the A2 crank's upright wheel filled the lower half of the view while the player held the preview;
+# this one lies flat on a waist-high bollard, so looking at it the chasm stays in the upper half of the screen).
+# Fits the gameplay collider (0.6 x 1.1 x 0.6 m, Crank_<id>); the wheel turns about the vertical axis.
+LOW_WHEEL_Z = 1.04
+
+
+def build_crank_low():
+    post = TBuf("Crank_Post")
+    column_box(post, 0.26, 0.26, [(0.0, 0.12, "p_plinth")])
+    column_box(post, 0.17, 0.17, [(0.12, 0.80, "p_post"), (0.80, 0.86, "p_dark")], bottom=False)
+    column_box(post, 0.23, 0.23, [(0.86, 0.95, "p_smooth")], bottom=False)
+    at(post, tr(0, 0, 0.95))
+    cyl(post, 0.10, 0.0, 0.035, "p_bronze_dark", 32, METAL, bottom=False)
+    cyl(post, 0.045, 0.035, 0.08, "p_bronze", 24, METAL, bottom=False)
+    at(post, Matrix.Identity(4))
+
+    wheel = TBuf("Crank_Wheel")
+    W = LOW_WHEEL_Z
+    at(wheel, tr(0, 0, W))
+    ring(wheel, 0.255, 0.29, -0.018, 0.018, "p_signal", 72, POLISH)       # red lacquer: dielectric, glossy
+    lathe(wheel, [(0.30, -0.012, 0.30, 0.012, "p_bronze", -1, 0), (0.29, 0.012, 0.30, 0.012, "p_bronze", 1, 0),
+                  (0.29, -0.012, 0.30, -0.012, "p_bronze", -1, 0)], 72, METAL)   # a brass tyre on the rim's outside
+    cyl(wheel, 0.06, -0.04, 0.035, "p_bronze", 32, METAL)
+    cyl(wheel, 0.03, 0.035, 0.06, "p_bronze_dark", 24, METAL, bottom=False)
+    for k in range(5):
+        at(wheel, tr(0, 0, W) @ rot_z(90 + 72 * k))
+        box(wheel, (0.055, -0.011, -0.011), (0.26, 0.011, 0.011), "p_signal", POLISH)
+    # handle knob standing up on the rim (reads the turn), on the side away from the player (+Y = Unity +Z = front)
+    at(wheel, tr(0, -0.272, W))
+    cyl(wheel, 0.016, 0.018, 0.09, "p_bronze_dark", 20, METAL, bottom=False)
+    cyl(wheel, 0.032, 0.09, 0.14, "p_bronze", 24, METAL)
+    at(wheel, Matrix.Identity(4))
+    ob_post = make(post)
+    ob_wheel = make(wheel, (0, 0, W))
+    return "SM_Ch5_Crank_Low", [ob_post, ob_wheel]
+
+
+# Door frame (A4): bronze (Fixed doors) or red-lacquered bronze (Reconfigurable), swept round the opening with a
+# rebate: a 2.5 cm stop lip on each side of the membrane's plane, so the membrane's edge is seated in a groove;
+# chamfered arrises, a fine groove on the face. Socket space (Blender x = Unity x = socket right, Blender y = socket
+# forward = out of the room, z up), origin = the socket (sill centre on the wall's centre plane). Three objects whose
+# names the style matches to the gameplay renderers DoorFrame_<socket>_JambL / _JambR / _Head (they keep their names,
+# so CONNECT's flash and the RoomGraph's lookups still find them).
+FRAME_HALF_DEPTH = 0.175          # wall 0.25 + 2 x 5 cm proud (GreyboxRoomSolver.AddDoorFrame)
+FRAME_PROFILE = [(0.015, -0.175), (0.0, -0.16), (0.0, -0.10), (-0.025, -0.10), (-0.025, -0.02), (0.0, -0.02),
+                 (0.0, 0.02), (-0.025, 0.02), (-0.025, 0.10), (0.0, 0.10), (0.0, 0.16), (0.015, 0.175),
+                 (0.055, 0.175), (0.055, 0.168), (0.075, 0.168), (0.075, 0.175), (0.135, 0.175), (0.15, 0.16),
+                 (0.15, -0.16), (0.135, -0.175), (0.015, -0.175)]
+
+
+def frame_name(w, h, f, red):
+    cm = lambda v: str(int(round(v * 100)))
+    return f"SM_Ch5_DoorFrame_{cm(w)}x{cm(h)}x{cm(f)}" + ("_Red" if red else "")
+
+
+def build_door_frame(w=2.2, h=2.2, f=0.15, red=False):
+    import bshapes as S
+    key = "p_frame_red" if red else "p_frame_bronze"
+    prof = [(s * f / 0.15 if s > 0.0 else s, d) for (s, d) in FRAME_PROFILE]
+    parts = {n: TBuf(f"Frame_{n}") for n in ("JambL", "JambR", "Head")}
+
+    class Split:
+        """Routes each quad of the sweep to the part it belongs to (by its centre)."""
+        name = "Frame"
+
+        def poly(self, pts, key_, uv0, normal=None, mode=P.BAKED, chart=None, luv=None, smooth=False):
+            c = sum((V(p) for p in pts), V()) / len(pts)
+            part = "Head" if c.z > h - 0.03 else ("JambL" if c.x < 0 else "JambR")
+            # brass is metal; the red frame is lacquer over it: a dielectric (polished) surface, not a red metal
+            parts[part].poly(pts, key_, uv0, normal, POLISH if red else METAL, None, None, smooth)
+
+    # the sweep writes vertex-lit quads; Split re-targets them to metal mode in the right part
+    S.sweep_frame(Split(), lambda u, v, d: V((u, -d, v)), V((1, 0, 0)), V((0, 0, 1)), V((0, 1, 0)),
+                  -w / 2, w / 2, 0.0, h, prof, key, step=0.6)
+    obs = [make(parts[n]) for n in ("JambL", "JambR", "Head")]
+    return frame_name(w, h, f, red), obs
+
+
+# Nameplate plaque (A4): a polished dark stone slab with chamfered edges and an inlaid bronze fillet, made to sit in
+# the compiled attic's bed in place of the gameplay board (1.30 x 0.90 m). Plate space (Blender y = into the wall),
+# origin = the board's centre; 12 mm thick, so the letters (6 mm further out) stand just proud of it.
+def build_plaque(w=1.30, h=0.90, t=0.012):
+    buf = TBuf("Plaque")
+    hx, hz, ht, c = w / 2, h / 2, t / 2, 0.004
+    tex = lambda key, a, b: G.tex_uv_metric(key, a, b)
+    front = [V((-hx + c, -ht, -hz + c)), V((hx - c, -ht, -hz + c)), V((hx - c, -ht, hz - c)), V((-hx + c, -ht, hz - c))]
+    buf.poly(front, "p_dark", [tex("p_dark", p.x, p.z) for p in front], (0, -1, 0), POLISH)
+    rim = [((-hx, -hz), (hx, -hz)), ((hx, -hz), (hx, hz)), ((hx, hz), (-hx, hz)), ((-hx, hz), (-hx, -hz))]
+    inner = [((-hx + c, -hz + c), (hx - c, -hz + c)), ((hx - c, -hz + c), (hx - c, hz - c)),
+             ((hx - c, hz - c), (-hx + c, hz - c)), ((-hx + c, hz - c), (-hx + c, -hz + c))]
+    for (a, b), (ia, ib) in zip(rim, inner):
+        q = [V((a[0], -ht + c, a[1])), V((b[0], -ht + c, b[1])), V((ib[0], -ht, ib[1])), V((ia[0], -ht, ia[1]))]
+        buf.poly(q, "p_dark", [tex("p_dark", p.x + p.z, p.y) for p in q], None, POLISH)
+        sq = [V((a[0], ht, a[1])), V((b[0], ht, b[1])), V((b[0], -ht + c, b[1])), V((a[0], -ht + c, a[1]))]
+        buf.poly(sq, "p_dark", [tex("p_dark", p.x + p.z, p.y) for p in sq], None, POLISH)
+    # the poly() calls above orient by the given normal only; fix the rim faces to look outward
+    cen = V((0, 0, 0))
+    for fi, f in enumerate(buf.faces):
+        pts = [buf.verts[i] for i in f]
+        n = (pts[1] - pts[0]).cross(pts[2] - pts[0])
+        mid = sum(pts, V()) / len(pts)
+        if n.dot(mid - cen) < 0 and abs(mid.y + ht) > 1e-4:
+            f.reverse()
+            buf.uv0[fi].reverse()
+    # inlaid brass fillet: a thin raised bead 4.5 cm in from the edge, 1.2 cm wide, 5.5 mm proud (A4 QA: clear of the
+    # slab face by more than the 5 mm z-fight distance)
+    fi_, fw, fd = 0.045, 0.012, 0.0055
+    # (the side strips butt against the top / bottom ones: their end faces would sit back to back, so they are left out)
+    for (x0, z0, x1, z1), skip in (((-hx + fi_, -hz + fi_, hx - fi_, -hz + fi_ + fw), ("+y",)),
+                                   ((-hx + fi_, hz - fi_ - fw, hx - fi_, hz - fi_), ("+y",)),
+                                   ((-hx + fi_, -hz + fi_ + fw, -hx + fi_ + fw, hz - fi_ - fw), ("+y", "-z", "+z")),
+                                   ((hx - fi_ - fw, -hz + fi_ + fw, hx - fi_, hz - fi_ - fw), ("+y", "-z", "+z"))):
+        box(buf, (x0, -ht - fd, z0), (x1, -ht, z1), "p_gilt", METAL, skip=skip)
+    return "SM_Ch5_Plaque_130x90", [make(buf)]
 
 
 def caster_name(w, d, h):
@@ -628,7 +764,7 @@ def pose_mirror(objs, tilt, yaw):
 def parse():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     o = {"out": os.path.join(ROOT, "Assets/_Project/Art/Models/Ch5/Props"), "casters": [], "depth": 8.0,
-         "ao": 256, "preview": None, "preview_only": False, "samples": 160}
+         "ao": 256, "preview": None, "preview_only": False, "samples": 160, "only": None}
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -644,6 +780,8 @@ def parse():
             o["preview"] = argv[i + 1]; i += 1
         elif a == "--samples":
             o["samples"] = int(argv[i + 1]); i += 1
+        elif a == "--only":
+            o["only"] = set(argv[i + 1].split(",")); i += 1
         elif a == "--preview-only":
             o["preview_only"] = True
         else:
@@ -665,7 +803,13 @@ def build_all(o):
         jobs.append(("pit", (lambda L=L: build_pit_straight(L, depth)), 0.6, dark))
     jobs.append(("pit", (lambda: build_pit_corner_out(depth)), 0.6, dark))
     jobs.append(("pit", build_pit_corner_in, 0.6, None))
+    # A4
+    jobs.append(("crank", build_crank_low, 0.35, None))
+    jobs.append(("frame", build_door_frame, 0.25, None))
+    jobs.append(("frame", lambda: build_door_frame(red=True), 0.25, None))
+    jobs.append(("plaque", build_plaque, 0.05, None))
     return jobs
+
 
 
 def main():
@@ -673,12 +817,22 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     os.makedirs(o["out"], exist_ok=True)
     manifest = {"source": "Tools/Blender/ch5/props/build_props.py", "pitDepth": o["depth"], "props": []}
+    mpath = os.path.join(o["out"], "props_manifest.json")
+    if o["only"] and os.path.exists(mpath):      # partial rebuild: keep the other props' entries
+        with open(mpath) as f:
+            manifest = json.load(f)
     built = {}
     for (kind, fn, dist, dark) in build_all(o):
         clear_scene()
         name, objs = fn()
+        if o["only"] and name not in o["only"]:
+            continue
         occ = []
-        if kind != "pit":
+        if kind == "plaque":
+            occ.append(ground(z=0.0))                 # the wall behind the plaque (plate space: +y)
+            occ[-1].rotation_euler = (math.radians(90), 0, 0)
+            occ[-1].location = (0, 0.0075, 0)
+        elif kind != "pit":
             occ.append(ground(z=0.0))
         else:
             # platform floor behind the coping (the coping sits flush in it)
@@ -688,6 +842,13 @@ def main():
         for g in occ:
             bpy.data.objects.remove(g)
         tris = {ob.name: triangles(ob) for ob in objs}
+        for ob in objs:   # one material slot (Unity assigns SHD_Boullee_Prop; the slot keeps engines from a missing slot)
+            if not ob.data.materials:
+                ob.data.materials.append(bpy.data.materials.get("MAT_Boullee_Prop") or bpy.data.materials.new("MAT_Boullee_Prop"))
+        qa_dir = os.environ.get("PROPS_QA_DIR")
+        if qa_dir:      # A4 QA gate (asset-qa qa_check.py): the prop as exported, in a throw-away .blend
+            os.makedirs(qa_dir, exist_ok=True)
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(qa_dir, f"{name}.blend"), copy=True)
         if not o["preview_only"]:
             export(name, objs, o["out"])
         entry = {"name": name, "file": f"Assets/_Project/Art/Models/Ch5/Props/{name}.fbx", "triangles": sum(tris.values()),
@@ -696,7 +857,7 @@ def main():
                             "boundsMin": unity_vec(V([min((ob.matrix_world @ v.co)[k] for v in ob.data.vertices) for k in range(3)])),
                             "boundsMax": unity_vec(V([max((ob.matrix_world @ v.co)[k] for v in ob.data.vertices) for k in range(3)]))}
                            for ob in objs]}
-        manifest["props"].append(entry)
+        manifest["props"] = [e for e in manifest["props"] if e["name"] != name] + [entry]
         print("EXPORTED", name, json.dumps(tris))
         built[name] = True
     if not o["preview_only"]:

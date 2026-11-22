@@ -76,32 +76,37 @@ class Room:
 
 
 def door_reveals_and_closets(B, R, wall, origin, U, N, holes):
-    """Reveal faces through the wall thickness and a dark closet behind each opening (bake occluder)."""
+    """A dark closet behind each opening (bake occluder). A4: no reveal faces any more: the Blender door frame
+    (SM_Ch5_DoorFrame, drawn by the style over the gameplay frame) lines the opening through the wall, and the
+    threshold (door_niche) closes its floor; reveal faces here would z-fight the frame's inner faces."""
     for (u0, u1, v0, v1, d) in holes:
         a, b = origin + U * u0, origin + U * u1
         Z = V((0, 0, 1))
         t = R.t
-        G.planar(B["lm"], [a + Z * v0, a + N * t + Z * v0, a + N * t + Z * v1, a + Z * v1], "wall", U, N, Z, ("rev", d["socketId"], "l"))
-        G.planar(B["lm"], [b + Z * v0, b + N * t + Z * v0, b + N * t + Z * v1, b + Z * v1], "wall", -U, N, Z, ("rev", d["socketId"], "r"))
-        G.planar(B["lm"], [a + Z * v1, b + Z * v1, b + Z * v1 + N * t, a + Z * v1 + N * t], "wall", -Z, U, N,
-                 ("rev", d["socketId"], "t"))
-        # closet: 2 m deep, dark, closed (keeps sky light out of the bake; the membrane is drawn by the game)
-        if v0 > 1e-6:      # a raised door: its sill through the wall
-            G.planar(B["lm"], [a + Z * v0, b + Z * v0, b + Z * v0 + N * t, a + Z * v0 + N * t], "wall", Z, U, N,
-                     ("rev", d["socketId"], "b"))
         c = (a + b) / 2 + N * (t + 1.0) + Z * ((v0 + v1) / 2)
         size = V((abs(U.x) * (u1 - u0 + 0.4) + abs(N.x) * 2.0, abs(U.y) * (u1 - u0 + 0.4) + abs(N.y) * 2.0, v1 - v0 + 0.4))
         G.box(B["occ"], c, size, "band", mode=P.VERTEX)
 
 
-# door niche (sample polish a): a stone architrave proud of the wall round the gameplay frame, a cap with an overhang
-# that throws a shadow line, and a dark tablet with a small cornice round the gameplay nameplate board (which sits
-# 0.5 m over the opening and is 1.3 x 0.9 m: GreyboxRoomBuilder.AddNameplate). All baked; never a collider.
-NICHE_AW, NICHE_AD = 0.25, 0.20          # architrave width and depth into the room
-NICHE_CAP_H, NICHE_CAP_OVER = 0.06, 0.08
-PLATE_HALF_W, PLATE_LO, PLATE_HI = 0.65, 0.5, 1.4   # nameplate board, relative to the opening's head
-TABLET_RIM, TABLET_D = 0.07, 0.05
-TCORNICE_H, TCORNICE_D, TCORNICE_HALF = 0.06, 0.12, 0.80
+# Door surround (A4, user feedback "real inlay / insetting"): stone set INTO the wall, all vertex-lit (fine parts):
+#   threshold   polished dark stone slab through the opening and 0.22 m into the room (the membrane stands on it)
+#   socles      dark stone blocks the surround's legs stand on (0.40 m)
+#   architrave  a two-fascia limestone moulding swept round the opening (chamfered arrises, a 2.5 cm shadow channel
+#               between it and the bronze frame), mitred at the head
+#   attic       a raised limestone panel on the lintel with the nameplate BED cut into it (13 cm deep, chamfered lip):
+#               the gameplay board (1.30 x 0.90 m, 0.35 m over the frame: GreyboxRoomBuilder.AddNameplate) sits at the
+#               bottom of the bed, so the plaque reads inlaid; a cornice caps the attic
+# Never a collider (the presentation layer adds none; collision is the level JSON's).
+ARCH_PROFILE = [(0.025, 0.0), (0.025, 0.075), (0.04, 0.09), (0.10, 0.09), (0.10, 0.115), (0.115, 0.13), (0.245, 0.13),
+                (0.26, 0.115), (0.26, 0.0)]       # (s outward from the frame's outer edge, depth into the room)
+ARCH_W = ARCH_PROFILE[-1][0]
+SOCLE_H, SOCLE_D, SOCLE_OVER = 0.40, 0.16, 0.012
+SILL_H, SILL_IN = 0.025, 0.22
+PLATE_HALF_W, PLATE_LO, PLATE_HI = 0.65, 0.35, 1.25   # gameplay nameplate board, relative to the frame's top (v1 + ft)
+BED_GAP = 0.015
+ATTIC_SIDE, ATTIC_TOP, ATTIC_D, ATTIC_CH = 0.14, 0.07, 0.12, 0.015
+CORNICE_H, CORNICE_D, CORNICE_OVER = 0.055, 0.17, 0.07
+VX_STEP = 0.35
 
 
 def _quad(buf, p, du, dv, key, normal, chart):
@@ -111,63 +116,145 @@ def _quad(buf, p, du, dv, key, normal, chart):
     G.planar(buf, [p, p + du, p + du + dv, p + dv], key, normal, du, dv, chart)
 
 
-def _block(buf, P0, U, Z, N, u0, u1, v0, v1, d0, d1, key, chart, faces=("front", "top", "bottom", "left", "right")):
-    """A box in a wall frame: u along the wall, v up, d into the room (-N). Only the listed faces."""
-    pt = lambda u, v, d: P0 + U * u + Z * v - N * d
+def _vq(buf, pts, key, normal, step=VX_STEP):
+    """A vertex-lit quad (corners p0..p3, p0->p1 = u, p0->p3 = v), cut into cells <= step so the per-corner light keeps
+    contact shadows; metric texture coordinates along its own edges."""
+    p0, p1, p2, p3 = [V(p) for p in pts]
+    lu, lv = max((p1 - p0).length, (p2 - p3).length), max((p3 - p0).length, (p2 - p1).length)
+    if lu < 1e-6 or lv < 1e-6:
+        return
+    nu, nv = max(1, math.ceil(lu / step - 1e-6)), max(1, math.ceil(lv / step - 1e-6))
+    ua, va = (p1 - p0).normalized(), (p3 - p0).normalized()
+    t = P.tile(key)
+    at = lambda i, j: (p0.lerp(p1, i / nu)).lerp(p3.lerp(p2, i / nu), j / nv)
+    for i in range(nu):
+        for j in range(nv):
+            q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]
+            uv = [G.tex_uv_metric(key, x.dot(ua), x.dot(va)) for x in q] if t else [(0, 0)] * 4
+            buf.poly(q, key, uv, normal, P.VERTEX)
+
+
+def _cbox(buf, pt, U, Z, N, u0, u1, v0, v1, d0, d1, key, faces=("front", "top", "bottom", "left", "right"), c=0.0):
+    """Vertex-lit box in a wall frame (pt(u, v, d); d into the room): the listed faces, front arrises chamfered by c
+    on the listed sides (mitred at the corners)."""
+    cl, cr = (c if "left" in faces else 0.0), (c if "right" in faces else 0.0)
+    cb, ct = (c if "bottom" in faces else 0.0), (c if "top" in faces else 0.0)
+    nF, nT, nB, nL, nR = -N, Z, -Z, -U, U
     if "front" in faces:
-        _quad(buf, pt(u0, v0, d1), U * (u1 - u0), Z * (v1 - v0), key, -N, chart + ("f",))
-    if "top" in faces:
-        _quad(buf, pt(u0, v1, d0), U * (u1 - u0), -N * (d1 - d0), key, Z, chart + ("t",))
-    if "bottom" in faces:
-        _quad(buf, pt(u0, v0, d0), U * (u1 - u0), -N * (d1 - d0), key, -Z, chart + ("b",))
+        _vq(buf, [pt(u0 + cl, v0 + cb, d1), pt(u1 - cr, v0 + cb, d1), pt(u1 - cr, v1 - ct, d1), pt(u0 + cl, v1 - ct, d1)], key, nF)
     if "left" in faces:
-        _quad(buf, pt(u0, v0, d0), -N * (d1 - d0), Z * (v1 - v0), key, -U, chart + ("l",))
+        _vq(buf, [pt(u0, v0, d0), pt(u0, v0, d1 - cl), pt(u0, v1, d1 - cl), pt(u0, v1, d0)], key, nL)
+        if cl > 0:
+            _vq(buf, [pt(u0, v0, d1 - cl), pt(u0 + cl, v0 + cb, d1), pt(u0 + cl, v1 - ct, d1), pt(u0, v1, d1 - cl)], key, (nL + nF))
     if "right" in faces:
-        _quad(buf, pt(u1, v0, d0), -N * (d1 - d0), Z * (v1 - v0), key, U, chart + ("r",))
+        _vq(buf, [pt(u1, v0, d0), pt(u1, v0, d1 - cr), pt(u1, v1, d1 - cr), pt(u1, v1, d0)], key, nR)
+        if cr > 0:
+            _vq(buf, [pt(u1, v0, d1 - cr), pt(u1 - cr, v0 + cb, d1), pt(u1 - cr, v1 - ct, d1), pt(u1, v1, d1 - cr)], key, (nR + nF))
+    if "top" in faces:
+        _vq(buf, [pt(u0, v1, d0), pt(u1, v1, d0), pt(u1, v1, d1 - ct), pt(u0, v1, d1 - ct)], key, nT)
+        if ct > 0:
+            _vq(buf, [pt(u0, v1, d1 - ct), pt(u1, v1, d1 - ct), pt(u1 - cr, v1 - ct, d1), pt(u0 + cl, v1 - ct, d1)], key, (nT + nF))
+    if "bottom" in faces:
+        _vq(buf, [pt(u0, v0, d0), pt(u1, v0, d0), pt(u1, v0, d1 - cb), pt(u0, v0, d1 - cb)], key, nB)
+        if cb > 0:
+            _vq(buf, [pt(u0, v0, d1 - cb), pt(u1, v0, d1 - cb), pt(u1 - cr, v0 + cb, d1), pt(u0 + cl, v0 + cb, d1)], key, (nB + nF))
+
+
+def sweep_frame(buf, pt, U, Z, N, a0, a1, vb, vt, profile, key, step=VX_STEP):
+    """Sweep a profile [(s, d)] (s outward from the rectangle a0..a1 x ..vt, d into the room) up the left leg, across
+    the head and down the right leg, mitred at the two top corners. Faces look to the left of the profile's direction."""
+    for (s0, d0), (s1, d1) in zip(profile[:-1], profile[1:]):
+        ds, dd = s1 - s0, d1 - d0
+        if math.hypot(ds, dd) < 1e-6:
+            continue
+        ns, nd = -dd, ds                                # profile normal (s, d)
+        legs = [(-U, lambda s: (a0 - s, vb), lambda s: (a0 - s, vt + s)),
+                (Z, lambda s: (a0 - s, vt + s), lambda s: (a1 + s, vt + s)),
+                (U, lambda s: (a1 + s, vt + s), lambda s: (a1 + s, vb))]
+        for sdir, start, end in legs:
+            p0, p1 = pt(*start(s0), d0), pt(*end(s0), d0)
+            p2, p3 = pt(*end(s1), d1), pt(*start(s1), d1)
+            _vq(buf, [p0, p1, p2, p3], key, sdir * ns - N * nd, step)
 
 
 def door_niche(B, R, wall, origin, U, N, holes, top_limit):
-    """Architrave + cap + nameplate tablet round each opening of a wall (frame: origin on the inner face at the wall's
-    -U end on the floor, U along the wall, N outward). top_limit: nothing may rise above it (a soffit or a band)."""
+    """Threshold, socles, architrave, attic with the nameplate bed and cornice round each opening of a wall (frame:
+    origin on the inner face at the wall's -U end on the floor, U along the wall, N outward). top_limit: nothing may
+    rise above it (a soffit or a band); the attic and cornice are left out when they would."""
     Z = V((0, 0, 1))
     U, N = V(U), V(N)
-    lm = B["lm"]
-    AW, AD = NICHE_AW, NICHE_AD
+    vx = B["vx"]
+    P0 = V(origin)
+    pt = lambda u, v, d: P0 + U * u + Z * v - N * d
     for (u0, u1, v0, v1, d) in holes:
-        sid = d["socketId"]
         ft = d.get("frameThickness", 0.15)
-        a0, a1 = u0 - ft, u1 + ft             # the gameplay frame's outer edges
-        top_in, top_out = v1 + ft, v1 + ft + AW
-        ch = ("niche", sid)
-        # posts (inner side = the frame's reveal, outer side, front) and beam (soffit, front); the cap covers the tops
-        _block(lm, origin, U, Z, N, a0 - AW, a0, v0, top_out, 0.0, AD, "entab", ch + ("pl",), ("front", "left", "right"))
-        _block(lm, origin, U, Z, N, a1, a1 + AW, v0, top_out, 0.0, AD, "entab", ch + ("pr",), ("front", "left", "right"))
-        _block(lm, origin, U, Z, N, a0, a1, top_in, top_out, 0.0, AD, "entab", ch + ("bm",), ("front", "bottom"))
-        cap_lo, cap_hi = top_out, top_out + NICHE_CAP_H
-        _block(lm, origin, U, Z, N, a0 - AW - NICHE_CAP_OVER, a1 + AW + NICHE_CAP_OVER, cap_lo, cap_hi, 0.0,
-               AD + NICHE_CAP_OVER, "entab", ch + ("cap",))
-        # the tablet: a dark stone frame round the board, from the cap up
+        a0, a1, vt = u0 - ft, u1 + ft, v1 + ft
         c = (u0 + u1) / 2
-        pb_lo, pb_hi = v1 + PLATE_LO, v1 + PLATE_HI
-        t_lo, t_hi = cap_hi, pb_hi + TABLET_RIM
-        if t_hi > top_limit:
+        # threshold: through the wall (to its outer face) and into the room, nose chamfered
+        _cbox(vx, pt, U, Z, N, u0 - ft - 0.02, u1 + ft + 0.02, v0, v0 + SILL_H, -R.t, SILL_IN, "sill",
+              ("front", "top", "left", "right"), c=0.008)
+        # socles under the architrave's legs (cover its 2.5 cm channel too)
+        for (s0, s1) in ((a0 - ARCH_W - SOCLE_OVER, a0), (a1, a1 + ARCH_W + SOCLE_OVER)):
+            left_side = s0 < a0 - 1e-6 and s1 <= a0 + 1e-6
+            faces = ("front", "top", "left") if left_side else ("front", "top", "right")
+            _cbox(vx, pt, U, Z, N, s0, s1, v0, v0 + SOCLE_H, 0.0, SOCLE_D, "darkstone", faces, c=0.012)
+        # architrave
+        sweep_frame(vx, pt, U, Z, N, a0, a1, v0 + SOCLE_H, vt, ARCH_PROFILE, "surround")
+        # attic + nameplate bed + cornice
+        at0, at1 = vt + ARCH_W, vt + PLATE_HI + ATTIC_TOP
+        if at1 + CORNICE_H > top_limit:
             continue
-        tw = PLATE_HALF_W + TABLET_RIM
-        iw = PLATE_HALF_W + 0.015
-        i_lo, i_hi = pb_lo - 0.015, pb_hi + 0.015
-        tch = ch + ("tab",)
-        _block(lm, origin, U, Z, N, c - tw, c - iw, t_lo, t_hi, 0.0, TABLET_D, "tablet", tch + ("l",), ("front", "left", "right"))
-        _block(lm, origin, U, Z, N, c + iw, c + tw, t_lo, t_hi, 0.0, TABLET_D, "tablet", tch + ("r",), ("front", "left", "right"))
-        _block(lm, origin, U, Z, N, c - iw, c + iw, t_lo, i_lo, 0.0, TABLET_D, "tablet", tch + ("b",), ("front", "top"))
-        _block(lm, origin, U, Z, N, c - iw, c + iw, i_hi, t_hi, 0.0, TABLET_D, "tablet", tch + ("t",), ("front", "bottom", "top"))
-        if t_hi + TCORNICE_H <= top_limit:
-            _block(lm, origin, U, Z, N, c - TCORNICE_HALF, c + TCORNICE_HALF, t_hi, t_hi + TCORNICE_H, 0.0, TCORNICE_D,
-                   "entab", tch + ("cor",))
+        w0, w1 = c - PLATE_HALF_W - ATTIC_SIDE, c + PLATE_HALF_W + ATTIC_SIDE
+        b0, b1 = c - PLATE_HALF_W - BED_GAP, c + PLATE_HALF_W + BED_GAP
+        e0, e1 = vt + PLATE_LO - BED_GAP, vt + PLATE_HI + BED_GAP
+        k, D = ATTIC_CH, ATTIC_D
+        # outer sides, top (bottom sits on the lintel), chamfered outer arrises
+        _vq(vx, [pt(w0, at0, 0), pt(w0, at0, D - k), pt(w0, at1, D - k), pt(w0, at1, 0)], "surround", -U)
+        _vq(vx, [pt(w1, at0, 0), pt(w1, at0, D - k), pt(w1, at1, D - k), pt(w1, at1, 0)], "surround", U)
+        _vq(vx, [pt(w0, at1, 0), pt(w1, at1, 0), pt(w1, at1, D - k), pt(w0, at1, D - k)], "surround", Z)
+        _vq(vx, [pt(w0, at0, D - k), pt(w0 + k, at0, D), pt(w0 + k, at1 - k, D), pt(w0, at1, D - k)], "surround", -U - N)
+        _vq(vx, [pt(w1, at0, D - k), pt(w1 - k, at0, D), pt(w1 - k, at1 - k, D), pt(w1, at1, D - k)], "surround", U - N)
+        _vq(vx, [pt(w0, at1, D - k), pt(w1, at1, D - k), pt(w1 - k, at1 - k, D), pt(w0 + k, at1 - k, D)], "surround", Z - N)
+        # front: a frame round the bed, the bed's lip chamfered (k), its reveals down to the wall face
+        fx0, fx1, fy0, fy1 = w0 + k, w1 - k, at0, at1 - k
+        bx0, bx1, by0, by1 = b0 - k, b1 + k, e0 - k, e1 + k
+        _vq(vx, [pt(fx0, fy0, D), pt(bx0, fy0, D), pt(bx0, fy1, D), pt(fx0, fy1, D)], "surround", -N)
+        _vq(vx, [pt(bx1, fy0, D), pt(fx1, fy0, D), pt(fx1, fy1, D), pt(bx1, fy1, D)], "surround", -N)
+        _vq(vx, [pt(bx0, fy0, D), pt(bx1, fy0, D), pt(bx1, by0, D), pt(bx0, by0, D)], "surround", -N)
+        _vq(vx, [pt(bx0, by1, D), pt(bx1, by1, D), pt(bx1, fy1, D), pt(bx0, fy1, D)], "surround", -N)
+        lip = [(pt(bx0, by0, D), pt(bx1, by0, D), pt(b1, e0, D - k), pt(b0, e0, D - k), Z),
+               (pt(bx1, by0, D), pt(bx1, by1, D), pt(b1, e1, D - k), pt(b1, e0, D - k), -U),
+               (pt(bx1, by1, D), pt(bx0, by1, D), pt(b0, e1, D - k), pt(b1, e1, D - k), -Z),
+               (pt(bx0, by1, D), pt(bx0, by0, D), pt(b0, e0, D - k), pt(b0, e1, D - k), U)]
+        for q0, q1, q2, q3, n in lip:
+            _vq(vx, [q0, q1, q2, q3], "surround", n - N)
+        _vq(vx, [pt(b0, e0, D - k), pt(b1, e0, D - k), pt(b1, e0, 0), pt(b0, e0, 0)], "surround", Z)
+        _vq(vx, [pt(b1, e0, D - k), pt(b1, e1, D - k), pt(b1, e1, 0), pt(b1, e0, 0)], "surround", -U)
+        _vq(vx, [pt(b1, e1, D - k), pt(b0, e1, D - k), pt(b0, e1, 0), pt(b1, e1, 0)], "surround", -Z)
+        _vq(vx, [pt(b0, e1, D - k), pt(b0, e0, D - k), pt(b0, e0, 0), pt(b0, e1, 0)], "surround", U)
+        # the bed's back: dark polished stone in the wall face itself (the wall grid leaves this rectangle out:
+        # bed_rects, A4 QA - no coplanar faces)
+        _vq(vx, [pt(b0, e0, 0.0), pt(b1, e0, 0.0), pt(b1, e1, 0.0), pt(b0, e1, 0.0)], "darkstone", -N, step=2.0)
+        # cornice: a corona with a crisp underside (shadow line)
+        _cbox(vx, pt, U, Z, N, w0 - CORNICE_OVER, w1 + CORNICE_OVER, at1, at1 + CORNICE_H, 0.0, CORNICE_D, "surround",
+              ("front", "top", "bottom", "left", "right"), c=0.01)
+
+
+def bed_rects(holes, top_limit):
+    """The nameplate beds door_niche puts in the wall face (u0, u1, v0, v1): holes for the wall grid."""
+    out = []
+    for (u0, u1, v0, v1, d) in holes:
+        ft = d.get("frameThickness", 0.15)
+        vt, c = v1 + ft, (u0 + u1) / 2
+        if vt + PLATE_HI + ATTIC_TOP + CORNICE_H > top_limit:
+            continue
+        out.append((c - PLATE_HALF_W - BED_GAP, c + PLATE_HALF_W + BED_GAP, vt + PLATE_LO - BED_GAP, vt + PLATE_HI + BED_GAP))
+    return out
 
 
 def niche_top(holes):
     """Highest point of the niches of these openings (to keep bands and soffits clear)."""
-    return max((h[3] + PLATE_HI + TABLET_RIM + TCORNICE_H for h in holes), default=0.0)
+    return max((h[3] + h[4].get("frameThickness", 0.15) + PLATE_HI + ATTIC_TOP + CORNICE_H for h in holes), default=0.0)
 
 
 # ------------------------------------------------------------------------------------------------ box room
@@ -186,7 +273,7 @@ def box_room(B, R, cfg):
         if any(h[3] > band_z - 0.2 for h in holes):
             raise ValueError(f"{R.id}: a door on {wall} reaches the cornice band")
         Zv = V((0, 0, 1))
-        G.grid_rect(B["lm"], o, U, Zv, L, band_z, [h[:4] for h in holes], "wall", -N, ("wall", wall))
+        G.grid_rect(B["lm"], o, U, Zv, L, band_z, [h[:4] for h in holes] + bed_rects(holes, band_z - 0.01), "wall", -N, ("wall", wall))
         G.grid_rect(B["lm"], o + Zv * band_z, U, Zv, L, band_h, [], "band", -N, ("wall", wall))
         G.grid_rect(B["lm"], o + Zv * (band_z + band_h), U, Zv, L, H - band_z - band_h, [], "wall", -N, ("wall", wall))
         door_reveals_and_closets(B, R, wall, o, U, N, holes)
@@ -281,7 +368,7 @@ def dome_hall(B, R, cfg):
         G.planar(lm, pts, "wall", (-s, 0, 0), (0, 1, 0), Z, ("bay_side", s))
     holes = R.door_holes("North", origin_u=R.sx / 2 - BAYW / 2)
     o = V((-BAYW / 2, back_y, 0))
-    G.grid_rect(lm, o, (1, 0, 0), Z, BAYW, BAYH, [h[:4] for h in holes], "wall", (0, -1, 0), "bay_back")
+    G.grid_rect(lm, o, (1, 0, 0), Z, BAYW, BAYH, [h[:4] for h in holes] + bed_rects(holes, BAYH - 0.02), "wall", (0, -1, 0), "bay_back")
     door_reveals_and_closets(B, R, "North", o, V((1, 0, 0)), V((0, 1, 0)), holes)
     door_niche(B, R, "North", o, V((1, 0, 0)), V((0, 1, 0)), holes, BAYH - 0.02)
 
@@ -360,7 +447,8 @@ def dome_hall(B, R, cfg):
               dict(kind="area", pos=(0, 0, 2.0), dir=(0, 0, 1), size=cfg.get("vaultSize", 18.0),
                    power=cfg.get("vaultPower", 6000.0), colour=(0.97, 0.90, 0.80), receivers="vault")]
     report = dict(stars=stars, cofferRows=plain_from - 1, tiersTop=ZT, oculus=dict(r=round(oc_r, 3), z=round(oc_z, 3)))
-    return dict(lights=lights, sky=True, sun=True, hidden_fixtures=hidden, report=report)
+    portals = [dict(pos=(0, 0, lip_top - 0.05), size=2 * oc_r, shape="DISK")]
+    return dict(lights=lights, sky=True, sun=True, hidden_fixtures=hidden, report=report, portals=portals)
 
 
 def column(buf, base, h, r, sides=24):
@@ -478,21 +566,84 @@ def pit_hall(B, R, cfg):
         raise ValueError(f"{R.id}: no bank (Block whose top is the shadow surface at local y {ys})")
     E = 0.01
 
-    # pit floor (z = 0) round the banks
-    holes = [(b[1].x + hx, b[2].x + hx, b[1].y + hy, b[2].y + hy) for b in banks if b[1].z < E]
-    G.grid_rect(lm, (-hx, -hy, 0), (1, 0, 0), (0, 1, 0), R.sx, R.sy, holes, "pit_floor", (0, 0, 1), "floor")
+    # A4 deep pit (user feedback: "a deep stone pit with readable depth, not a brown water surface"): the chasm between
+    # the banks drops pitDepth below the shadow surface (far under the gameplay floor at y 0, which only the PitZone
+    # trigger ever reaches: the player is returned long before). Coursed walls step in every pitLevel metres, so lit
+    # ledges recede downward; a dark polished drip course rings the rim under the coping; the floor is faint far below.
+    # The light falling off with depth is the bake (the only light comes from above), not a fog plane.
+    near = [b for b in banks if b[2].y < 0]
+    far = [b for b in banks if b[1].y > 0]
+    if len(near) != 1 or len(far) != 1 or any(abs(b[1].x + hx) > 0.01 or abs(b[2].x - hx) > 0.01 for b in near + far):
+        raise ValueError(f"{R.id}: the pit hall form needs one near (south) and one far (north) bank spanning the room's width")
+    yS, yN = near[0][2].y, far[0][1].y
+    depth = cfg.get("pitDepth", 20.0)
+    level_h = cfg.get("pitLevel", 4.0)
+    step_in = cfg.get("pitStep", 0.16)
+    zb = ys - depth
+    rim = [(ys - 0.06, ys, "pit_ledge"), (ys - 0.30, ys - 0.06, "band")]     # under the coping: a fillet, the drip course
+    z = ys - 0.30
+    k = 0
+    while z > zb + 1e-6:
+        z1 = max(zb, z - (level_h - (0.30 if k == 0 else 0.0)))
+        rim.append((z1, z, ("pit", k)))
+        z, k = z1, k + 1
+    for (za, zt, key) in rim:
+        lvl = key[1] if isinstance(key, tuple) else 0
+        kk = key[0] if isinstance(key, tuple) else key
+        i = lvl * step_in
+        x0, x1, y0, y1 = -hx + i, hx - i, yS + i, yN - i
+        h = zt - za
+        sides = [(V((x0, y0, za)), V((0, 1, 0)), V((1, 0, 0)), y1 - y0, "W"), (V((x1, y1, za)), V((0, -1, 0)), V((-1, 0, 0)), y1 - y0, "E"),
+                 (V((x1, y0, za)), V((-1, 0, 0)), V((0, 1, 0)), x1 - x0, "S"), (V((x0, y1, za)), V((1, 0, 0)), V((0, -1, 0)), x1 - x0, "N")]
+        for (o, ax, n, L, nm) in sides:
+            G.grid_rect(lm, o, ax, Z, L, h, [], kk, n, ("pitwall", nm, lvl, round(za, 3)))
+        if isinstance(key, tuple) and za > zb + 1e-6:
+            # the ledge where the next level steps in (faces up, catches the light from above)
+            ring = [((x0, y0), (x1, y0 + step_in)), ((x0, y1 - step_in), (x1, y1)),
+                    ((x0, y0 + step_in), (x0 + step_in, y1 - step_in)), ((x1 - step_in, y0 + step_in), (x1, y1 - step_in))]
+            for ri, ((ax0, ay0), (ax1, ay1)) in enumerate(ring):
+                G.planar(lm, [V((ax0, ay0, za)), V((ax1, ay0, za)), V((ax1, ay1, za)), V((ax0, ay1, za))], "pit_ledge",
+                         (0, 0, 1), (1, 0, 0), (0, 1, 0), ("ledge", lvl, ri))
+    fi = (k - 1) * step_in
+    G.grid_rect(lm, (-hx + fi, yS + fi, zb), (1, 0, 0), (0, 1, 0), 2 * (hx - fi), (yN - yS) - 2 * fi, [], "pit_floor", (0, 0, 1), "pitfloor")
+
+    # coping along the two bank edges: honed limestone blocks (1 m, 5 mm open joints), top flush with the bank,
+    # a 6 cm lip over the pit with a chamfered nose and an undercut; the bank top is cut under it
+    COPE_W, COPE_T, COPE_LIP, COPE_J = cfg.get("copingWidth", 0.5), 0.24, 0.06, 0.005
+    vxb = B["vx"]
+    cope_holes = {}
+    for (bank, edge_y, outward) in ((near[0], yS, 1.0), (far[0], yN, -1.0)):
+        y_in = edge_y - outward * COPE_W
+        cope_holes[bank[0]] = (min(edge_y, y_in), max(edge_y, y_in))
+        n_blocks = max(1, round(2 * hx / 1.0))
+        bw = 2 * hx / n_blocks
+        Pq = V((0, edge_y, ys - COPE_T))
+        Nq = V((0, -outward, 0))         # the wall frame's "outward" = into the bank; d runs toward the pit
+        ptq = lambda u, v, d, Pq=Pq, Nq=Nq: Pq + V((1, 0, 0)) * u + Z * v - Nq * d
+        c = 0.012
+        for bi in range(n_blocks):
+            bx0 = -hx + bi * bw + (COPE_J / 2 if bi > 0 else 0.0)
+            bx1 = -hx + (bi + 1) * bw - (COPE_J / 2 if bi < n_blocks - 1 else 0.0)
+            _vq(vxb, [ptq(bx0, COPE_T, -COPE_W), ptq(bx1, COPE_T, -COPE_W), ptq(bx1, COPE_T, COPE_LIP - c), ptq(bx0, COPE_T, COPE_LIP - c)], "coping", Z)
+            _vq(vxb, [ptq(bx0, COPE_T, COPE_LIP - c), ptq(bx1, COPE_T, COPE_LIP - c), ptq(bx1, COPE_T - c, COPE_LIP), ptq(bx0, COPE_T - c, COPE_LIP)], "coping", Z - Nq)
+            _vq(vxb, [ptq(bx0, COPE_T - c, COPE_LIP), ptq(bx1, COPE_T - c, COPE_LIP), ptq(bx1, 0.06, COPE_LIP), ptq(bx0, 0.06, COPE_LIP)], "coping", -Nq)
+            _vq(vxb, [ptq(bx0, 0.06, COPE_LIP), ptq(bx1, 0.06, COPE_LIP), ptq(bx1, 0.0, 0.0), ptq(bx0, 0.0, 0.0)], "coping", -Z - Nq)
+            for ux, sgn in ((bx0, -1.0), (bx1, 1.0)):
+                if (sgn < 0 and bi > 0) or (sgn > 0 and bi < n_blocks - 1):     # joint faces (the dark gap's sides)
+                    _vq(vxb, [ptq(ux, 0.0, 0.0), ptq(ux, 0.06, COPE_LIP), ptq(ux, COPE_T, COPE_LIP), ptq(ux, COPE_T, -COPE_W)],
+                        "coping", V((sgn, 0, 0)), step=1.0)
 
     # walls: pit stone below the surface, ashlar above, a dark string course over the niches, a cornice band at the top
     door_top = 0.0
     for wall in ("North", "South", "East", "West"):
         door_top = max(door_top, niche_top(R.door_holes(wall)))
     course = max(ys + 3.0, door_top + 0.08)
-    stripes = [(0.0, ys, "pit"), (ys, course, "wall"), (course, course + 0.12, "band"), (course + 0.12, H - 0.45, "wall"),
+    stripes = [(ys, course, "wall"), (course, course + 0.12, "band"), (course + 0.12, H - 0.45, "wall"),
                (H - 0.45, H - 0.33, "band"), (H - 0.33, H, "wall")]
     for wall in ("North", "South", "East", "West"):
         o, U, N, L = R.wall_frame(wall)
         doors = R.door_holes(wall)
-        cut = [h[:4] for h in doors]
+        cut = [h[:4] for h in doors] + bed_rects(doors, course - 0.01)
         for (_, lo, hi, _) in blocks:      # the parts of the wall hidden inside a block that touches it
             if wall == "North" and hi.y > hy - E or wall == "South" and lo.y < -hy + E:
                 cut.append((lo.x + hx, hi.x + hx, lo.z, hi.z))
@@ -508,12 +659,16 @@ def pit_hall(B, R, cfg):
 
     # blocks: banks (stone top, chasm faces bake-only under the kit) and pedestals (ashlar, dark band, slab top)
     for (bid, lo, hi, is_bank) in blocks:
-        top = [V((lo.x, lo.y, hi.z)), V((hi.x, lo.y, hi.z)), V((hi.x, hi.y, hi.z)), V((lo.x, hi.y, hi.z))]
-        G.planar(lm, top, "slab_floor", (0, 0, 1), (1, 0, 0), (0, 1, 0), ("top", bid))
+        if is_bank and bid in cope_holes:
+            cy0, cy1 = cope_holes[bid]
+            G.grid_rect(lm, (lo.x, lo.y, hi.z), (1, 0, 0), (0, 1, 0), hi.x - lo.x, hi.y - lo.y,
+                        [(0.0, hi.x - lo.x, cy0 - lo.y, cy1 - lo.y)], "slab_floor", (0, 0, 1), ("top", bid))
+        else:
+            top = [V((lo.x, lo.y, hi.z)), V((hi.x, lo.y, hi.z)), V((hi.x, hi.y, hi.z)), V((lo.x, hi.y, hi.z))]
+            G.planar(lm, top, "slab_floor", (0, 0, 1), (1, 0, 0), (0, 1, 0), ("top", bid))
         c, sz = (lo + hi) / 2, hi - lo
         sides = {"+x": hi.x > hx - E, "-x": lo.x < -hx + E, "+y": hi.y > hy - E, "-y": lo.y < -hy + E}
         if is_bank:
-            G.box(occ, c, sz, "band", mode=P.VERTEX, skip=tuple(k for k, against in sides.items() if against) + ("+z", "-z"))
             continue
         band_lo = hi.z - 0.42
         for nm, (n, ax) in {"+x": ((1, 0, 0), (0, 1, 0)), "-x": ((-1, 0, 0), (0, 1, 0)),
@@ -572,8 +727,15 @@ def pit_hall(B, R, cfg):
                    power=cfg.get("fillPower", 900.0), colour=(0.92, 0.92, 0.95)),
               dict(kind="area", pos=(0, 0, ys + 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.5,
                    power=cfg.get("bouncePower", 500.0), colour=(1.0, 0.88, 0.72))]
+    if cfg.get("pitGlowPower", 0.0) > 0:     # a faint floor far below: a weak cool skylight-like bounce on the
+        # floor and the lowest courses only (it faces down from a few metres up, so the upper pit stays dark)
+        lights.append(dict(kind="area", pos=(0, (yS + yN) / 2, zb + 3.0), dir=(0, 0, -1), size=min(2 * hx, yN - yS) * 0.6,
+                           power=cfg["pitGlowPower"], colour=(0.80, 0.84, 0.95)))
+    report["pit"] = dict(compiled=True, bottom=round(zb, 3), surface=round(ys, 3))
     hidden = [b[0] for b in blocks]
-    return dict(lights=lights, sky=True, sun=True, hidden_fixtures=hidden, report=report, realtime_sun=True)
+    portals = [dict(pos=(oc.x, oc.y, H + THROAT - 0.05), size=OS, shape="SQUARE")] if oc else []
+    return dict(lights=lights, sky=True, sun=True, hidden_fixtures=hidden, report=report, realtime_sun=True,
+                portals=portals)
 
 
 FORMS = {"domeHall": dome_hall, "box": box_room, "pitHall": pit_hall}
