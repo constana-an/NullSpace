@@ -15,6 +15,16 @@ namespace NullSpace.Puzzles
         public bool HasApertures;
         /// <summary>Skylights + windows: holes or glass a beam could leave the room through.</summary>
         public int ExteriorOpenings;
+        /// <summary>
+        /// Ch5 §1: the room scales. In reach, every door counts as departable (a ×½ ledge carried to ×1 reaches any
+        /// height) and its size locks may be opened from inside.
+        /// </summary>
+        public bool Scalable;
+        /// <summary>
+        /// Ch5 §2.3: an anamorph bridge figure lies in the room. Upper estimate "every figure is real": in reach, every
+        /// door counts as departable.
+        /// </summary>
+        public bool HasFigureBridge;
     }
 
     public sealed class StuckSocket
@@ -31,6 +41,16 @@ namespace NullSpace.Puzzles
         public bool Powered = true;
         /// <summary>At least one pressure plate or light sensor powers it (otherwise its power never changes).</summary>
         public bool PowerControlled;
+        /// <summary>
+        /// Ch5 §1.1.5: the current link is closed by the size lock. It still counts as passable whenever either end's
+        /// room is <see cref="StuckRoom.Scalable"/> and reachable (any scale is assumed achievable).
+        /// </summary>
+        public bool SizeLocked;
+        /// <summary>
+        /// Ch5 §2.3: concealed right now. The upper estimate treats every figure as real, so it is used like any other
+        /// socket; its room and its partner's room count as volatile (revealing it changes where light goes).
+        /// </summary>
+        public bool Concealed;
         /// <summary>
         /// The player can leave through it in the room's current pose (low wall door or floor hatch, or a higher
         /// opening that the room's fixtures let them reach). Rotatable rooms and boxes are handled by the solver.
@@ -117,6 +137,12 @@ namespace NullSpace.Puzzles
     /// link that exists or could exist; any such room with a skylight or window means light could go anywhere.
     /// The three parts (reach, volatility, light) feed each other and are iterated to a fixed point.
     ///
+    /// Chapter 5 (upper estimates, §1.3 / §2.3 / §3.3): a reachable scalable room has every door departable and can open
+    /// the size locks of its links; every concealed socket is treated as revealed and every anamorph bridge as present
+    /// (<see cref="StuckRoom.HasFigureBridge"/>); a shadow surface's walkable area is the union over all mirror steps —
+    /// the world builder folds that into <see cref="StuckSocket.Departable"/> (<c>ShadowBridgeMath.UnionCells</c>; a box
+    /// in reach fills any gap, which the solver's box rule already covers).
+    ///
     /// Out of scope: "a box is lost forever" dead states (chapter 2). Only the player's own position is judged.
     /// </summary>
     public static class StuckSolver
@@ -187,8 +213,8 @@ namespace NullSpace.Puzzles
                     StuckRoom room = world.Rooms[roomId];
                     foreach (StuckSocket s in byRoom[roomId])
                     {
-                        if (!(s.Departable || room.Rotatable || boxInReach)) continue;
-                        foreach (StuckSocket to in Exits(world, s, PossiblyPowered))
+                        if (!(s.Departable || room.Rotatable || room.Scalable || room.HasFigureBridge || boxInReach)) continue;
+                        foreach (StuckSocket to in Exits(world, s, PossiblyPowered, reach))
                             if (next.Add(to.RoomId)) queue.Enqueue(to.RoomId);
                     }
                 }
@@ -224,12 +250,17 @@ namespace NullSpace.Puzzles
             return list;
         }
 
+        /// <summary>Ch5: the socket's room scales and is reachable, so the player may resize it to open a size lock.</summary>
+        static bool CanRescale(StuckWorld world, StuckSocket s, HashSet<string> reach) =>
+            s.RoomId != null && reach.Contains(s.RoomId) && world.Rooms.TryGetValue(s.RoomId, out StuckRoom room) && room.Scalable;
+
         static bool Compatible(StuckSocket a, StuckSocket b) =>
             a != b && a.Kind == SocketKind.Reconfigurable && b.Kind == SocketKind.Reconfigurable
             && a.Enabled && b.Enabled && a.Type == b.Type;
 
         /// <summary>Where the player may arrive by leaving through <paramref name="s"/> (its room is reachable).</summary>
-        static IEnumerable<StuckSocket> Exits(StuckWorld world, StuckSocket s, System.Func<StuckSocket, bool> powered)
+        static IEnumerable<StuckSocket> Exits(StuckWorld world, StuckSocket s, System.Func<StuckSocket, bool> powered,
+            HashSet<string> reach)
         {
             if (s.Kind == SocketKind.Cut)
             {
@@ -237,7 +268,8 @@ namespace NullSpace.Puzzles
                 if (s.CutPartner != null && world.Sockets.TryGetValue(s.CutPartner, out StuckSocket other)) yield return other;
                 yield break;
             }
-            if (s.Partner != null && world.Sockets.TryGetValue(s.Partner, out StuckSocket partner) && powered(s) && powered(partner))
+            if (s.Partner != null && world.Sockets.TryGetValue(s.Partner, out StuckSocket partner) && powered(s) && powered(partner)
+                && (!s.SizeLocked || CanRescale(world, s, reach) || CanRescale(world, partner, reach)))
                 yield return partner;
             if (s.Kind == SocketKind.Reconfigurable)
             {
@@ -296,10 +328,19 @@ namespace NullSpace.Puzzles
                 // Its old partner loses the link (replace semantics, fold eviction).
                 if (s.Partner != null && world.Sockets.TryGetValue(s.Partner, out StuckSocket old)) rooms.Add(old.RoomId);
             }
+            // Ch5: revealing a concealed socket may happen at any time (upper estimate), and changes where light goes.
+            foreach (StuckSocket s in world.Sockets.Values)
+                if (s.Concealed) Changeable(s);
             foreach (string id in reach)
             {
                 if (world.Rooms[id].Rotatable) rooms.Add(id);
                 if (boxInReach) rooms.Add(id);
+                if (world.Rooms[id].Scalable)
+                {
+                    // Ch5: resizing opens / closes the size locks of every link of the room.
+                    rooms.Add(id);
+                    foreach (StuckSocket s in byRoom[id]) Changeable(s);
+                }
                 foreach (StuckSocket s in byRoom[id])
                 {
                     if (s.Kind == SocketKind.Reconfigurable && s.Enabled)

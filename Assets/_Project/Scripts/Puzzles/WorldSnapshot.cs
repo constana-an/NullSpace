@@ -18,11 +18,18 @@ namespace NullSpace.Puzzles
     /// Power is not stored: <see cref="Apply"/> takes the level's authored power and the caller recomputes plates and
     /// light afterwards, as Reset does. The player is not stored either: loading puts the player on the checkpoint spawn.
     /// <see cref="StateText"/> is a stable, sorted, line-per-fact dump for tests and debugging.
+    ///
+    /// Version 2 (Ch5 §1.3 / §2.3 / §3.3) adds the room scale of every scalable room (<see cref="scales"/>), the step of
+    /// every mirror (<see cref="mirrors"/>), the anamorph figures that are real (<see cref="figures"/>) and, in the graph,
+    /// the concealed sockets already revealed. Version 1 files still load: no scales (every room at its initial ×1
+    /// default), mirrors at their initial step, nothing revealed.
     /// </summary>
     [Serializable]
     public sealed class WorldSnapshot
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
+        /// <summary>The oldest checkpoint format <see cref="FromJson"/> still reads.</summary>
+        public const int OldestVersion = 1;
 
         [Serializable]
         public sealed class RoomPoseData
@@ -31,6 +38,22 @@ namespace NullSpace.Puzzles
             public int pose;
             /// <summary>Single-axis rooms: net +90° turns (0–3); dual-axis rooms: -1.</summary>
             public int quarterTurns;
+        }
+
+        /// <summary>Ch5 §1.3: one scalable room's level (<see cref="ScaleLevel"/> name: Half | One | Double).</summary>
+        [Serializable]
+        public sealed class RoomScaleData
+        {
+            public string roomId;
+            public string level;
+        }
+
+        /// <summary>Ch5 §3.3: one mirror's current step index.</summary>
+        [Serializable]
+        public sealed class MirrorStepData
+        {
+            public string id;
+            public int step;
         }
 
         [Serializable]
@@ -53,6 +76,12 @@ namespace NullSpace.Puzzles
         public RoomGraph.SnapshotData graph = new RoomGraph.SnapshotData();
         public List<RoomPoseData> rooms = new List<RoomPoseData>();
         public List<BoxData> boxes = new List<BoxData>();
+        /// <summary>Ch5 §1.3 (v2): the level of every scalable room, sorted by room id. A room not listed is at its initial level.</summary>
+        public List<RoomScaleData> scales = new List<RoomScaleData>();
+        /// <summary>Ch5 §3.3 (v2): every mirror's step, sorted by id. A mirror not listed is at its initial step.</summary>
+        public List<MirrorStepData> mirrors = new List<MirrorStepData>();
+        /// <summary>Ch5 §2.3 (v2): ids of the anamorph figures that are real (doors and bridges), sorted.</summary>
+        public List<string> figures = new List<string>();
         /// <summary>
         /// Ch4 §5.2: rooms the player has stood in (the scanner's floor plan draws them). Not puzzle state: not in
         /// <see cref="StateText"/>, not touched by <see cref="Apply"/>; <see cref="RoomVisitLog"/> restores it.
@@ -63,6 +92,8 @@ namespace NullSpace.Puzzles
         [NonSerialized] Dictionary<string, string> m_SocketZone;
         [NonSerialized] Dictionary<string, string> m_RoomZone;
         [NonSerialized] Dictionary<string, string> m_BoxHomeZone;
+        [NonSerialized] Dictionary<string, string> m_MirrorZone;
+        [NonSerialized] Dictionary<string, string> m_FigureZone;
 
         /// <summary>Hex SHA-256 of the level JSON text (UTF-8): a checkpoint only loads into the same level data.</summary>
         public static string LayoutHash(string levelJson)
@@ -136,6 +167,87 @@ namespace NullSpace.Puzzles
                 }
             foreach (ObjectLayout obj in layout.objects)
                 m_BoxHomeZone[obj.id] = layout.ZoneOf(obj.roomId);
+            m_MirrorZone = new Dictionary<string, string>();
+            m_FigureZone = new Dictionary<string, string>();
+            if (layout.mirrors != null)
+                foreach (MirrorLayout mirror in layout.mirrors) m_MirrorZone[mirror.id] = layout.ZoneOf(mirror.roomId);
+            if (layout.figures != null)
+                foreach (FigureLayout figure in layout.figures) m_FigureZone[figure.id] = layout.ZoneOf(layout.FigureRoomId(figure));
+        }
+
+        /// <summary>
+        /// Ch5 (v2): records the chapter 5 mechanism state the runtime owns (the graph part — revealed sockets — comes
+        /// from <see cref="Capture"/>). Replaces the lists and sorts them by id; null = none.
+        /// </summary>
+        public void RecordMechanics(IEnumerable<(string roomId, ScaleLevel level)> roomScales,
+            IEnumerable<(string mirrorId, int step)> mirrorSteps, IEnumerable<string> realFigures)
+        {
+            scales = new List<RoomScaleData>();
+            if (roomScales != null)
+                foreach (var (roomId, level) in roomScales) scales.Add(new RoomScaleData { roomId = roomId, level = level.ToString() });
+            scales.Sort((a, b) => string.CompareOrdinal(a.roomId, b.roomId));
+            mirrors = new List<MirrorStepData>();
+            if (mirrorSteps != null)
+                foreach (var (mirrorId, step) in mirrorSteps) mirrors.Add(new MirrorStepData { id = mirrorId, step = step });
+            mirrors.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+            figures = realFigures != null ? new List<string>(realFigures) : new List<string>();
+            figures.Sort(StringComparer.Ordinal);
+        }
+
+        /// <summary>
+        /// Ch5 §3.3 (v2): replaces only <see cref="mirrors"/> (sorted by id), leaving scales and figures as they are, so
+        /// each mechanism's runtime records its own part. Null = none.
+        /// </summary>
+        public void RecordMirrorSteps(IEnumerable<KeyValuePair<string, int>> steps)
+        {
+            mirrors = new List<MirrorStepData>();
+            if (steps != null)
+                foreach (KeyValuePair<string, int> step in steps) mirrors.Add(new MirrorStepData { id = step.Key, step = step.Value });
+            mirrors.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        }
+
+        /// <summary>Ch5 §3.3: the saved mirror steps by id (a mirror not listed is at its initial step).</summary>
+        public Dictionary<string, int> MirrorSteps()
+        {
+            var steps = new Dictionary<string, int>(StringComparer.Ordinal);
+            if (mirrors != null)
+                foreach (MirrorStepData m in mirrors)
+                    if (m != null && m.id != null) steps[m.id] = m.step;
+            return steps;
+        }
+
+        /// <summary>
+        /// Ch5 (v2): checks the chapter 5 lists against the level: known scalable rooms at an allowed level, known
+        /// mirrors at an existing step, known figures, each id once. Throws <see cref="FormatException"/> (treated like a
+        /// corrupt checkpoint). The runtime calls this before applying them.
+        /// </summary>
+        public void ValidateMechanics(LevelLayout layout)
+        {
+            if (layout == null) throw new ArgumentNullException(nameof(layout));
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (RoomScaleData scale in scales)
+            {
+                RoomLayout room = scale != null ? layout.Room(scale.roomId) : null;
+                if (room == null) throw new FormatException($"World snapshot scales unknown room '{scale?.roomId}'.");
+                if (!room.IsScalable) throw new FormatException($"World snapshot scales fixed-size room '{room.roomId}'.");
+                if (!seen.Add("room " + room.roomId)) throw new FormatException($"World snapshot scales room '{room.roomId}' twice.");
+                if (!RoomScaleMath.TryParse(scale.level, out ScaleLevel level) || !room.scale.Levels.Contains(level))
+                    throw new FormatException($"World snapshot puts room '{room.roomId}' at level '{scale.level}', which it does not allow.");
+            }
+            foreach (MirrorStepData step in mirrors)
+            {
+                MirrorLayout mirror = step != null && layout.mirrors != null ? layout.mirrors.Find(m => m.id == step.id) : null;
+                if (mirror == null) throw new FormatException($"World snapshot names unknown mirror '{step?.id}'.");
+                if (!seen.Add("mirror " + mirror.id)) throw new FormatException($"World snapshot lists mirror '{mirror.id}' twice.");
+                if (step.step < 0 || step.step >= mirror.yawSteps.Count)
+                    throw new FormatException($"World snapshot step {step.step} of mirror '{mirror.id}' is out of range.");
+            }
+            foreach (string id in figures)
+            {
+                if (id == null || layout.figures == null || layout.figures.Find(f => f.id == id) == null)
+                    throw new FormatException($"World snapshot names unknown figure '{id}'.");
+                if (!seen.Add("figure " + id)) throw new FormatException($"World snapshot lists figure '{id}' twice.");
+            }
         }
 
         public string ToJson() => JsonUtility.ToJson(this, prettyPrint: true);
@@ -148,8 +260,8 @@ namespace NullSpace.Puzzles
             try { snapshot = JsonUtility.FromJson<WorldSnapshot>(json); }
             catch (Exception e) { throw new FormatException("World snapshot is not valid JSON: " + e.Message, e); }
             if (snapshot == null) throw new FormatException("World snapshot is empty.");
-            if (snapshot.version != CurrentVersion)
-                throw new FormatException($"World snapshot version {snapshot.version} is not {CurrentVersion}.");
+            if (snapshot.version < OldestVersion || snapshot.version > CurrentVersion)
+                throw new FormatException($"World snapshot version {snapshot.version} is not in {OldestVersion}-{CurrentVersion}.");
             if (string.IsNullOrEmpty(snapshot.levelId)) throw new FormatException("World snapshot has no level id.");
             snapshot.graph ??= new RoomGraph.SnapshotData();
             snapshot.graph.links ??= new List<RoomGraph.SnapshotLink>();
@@ -157,6 +269,19 @@ namespace NullSpace.Puzzles
             snapshot.graph.cut ??= new List<string>();
             snapshot.graph.discovered ??= new List<string>();
             snapshot.graph.powered ??= new List<string>();
+            snapshot.graph.revealed ??= new List<string>();
+            if (snapshot.version < 2)
+            {
+                // v1: no chapter 5 state (every room at its initial scale, mirrors at their initial step, nothing revealed).
+                snapshot.graph.revealed.Clear();
+                snapshot.scales = new List<RoomScaleData>();
+                snapshot.mirrors = new List<MirrorStepData>();
+                snapshot.figures = new List<string>();
+                snapshot.version = CurrentVersion;
+            }
+            snapshot.scales ??= new List<RoomScaleData>();
+            snapshot.mirrors ??= new List<MirrorStepData>();
+            snapshot.figures ??= new List<string>();
             snapshot.rooms ??= new List<RoomPoseData>();
             snapshot.boxes ??= new List<BoxData>();
             snapshot.visited ??= new List<string>();
@@ -176,7 +301,7 @@ namespace NullSpace.Puzzles
             var data = new RoomGraph.SnapshotData
             {
                 links = this.graph.links, folds = this.graph.folds, cut = this.graph.cut,
-                discovered = this.graph.discovered,
+                discovered = this.graph.discovered, revealed = this.graph.revealed,
                 powered = authoredPower != null ? graph.Graph.Export(authoredPower).powered : new List<string>()
             };
             RoomGraph.Snapshot target = graph.Graph.Import(data); // throws FormatException, changes nothing
@@ -244,6 +369,8 @@ namespace NullSpace.Puzzles
             bool Socket(string id) => zoneId == null || (m_SocketZone.TryGetValue(id ?? "", out string z) && z == zoneId);
             bool Room(string id) => zoneId == null || (m_RoomZone.TryGetValue(id ?? "", out string z) && z == zoneId);
             bool Box(string id) => zoneId == null || (m_BoxHomeZone.TryGetValue(id ?? "", out string z) && z == zoneId);
+            bool Mirror(string id) => zoneId == null || (m_MirrorZone.TryGetValue(id ?? "", out string z) && z == zoneId);
+            bool Figure(string id) => zoneId == null || (m_FigureZone.TryGetValue(id ?? "", out string z) && z == zoneId);
 
             var lines = new List<string>();
             foreach (RoomGraph.SnapshotLink link in graph.links)
@@ -253,6 +380,14 @@ namespace NullSpace.Puzzles
                 if (Socket(fold.a) || Socket(fold.b)) lines.Add($"fold {index++} {Ordered(fold.a, fold.b)}");
             foreach (string id in graph.cut) if (Socket(id)) lines.Add($"cut {id}");
             foreach (string id in graph.discovered) if (Socket(id)) lines.Add($"discovered {id}");
+            if (graph.revealed != null)
+                foreach (string id in graph.revealed) if (Socket(id)) lines.Add($"revealed {id}");
+            if (scales != null)
+                foreach (RoomScaleData scale in scales) if (Room(scale.roomId)) lines.Add($"scale {scale.roomId} level={scale.level}");
+            if (mirrors != null)
+                foreach (MirrorStepData mirror in mirrors) if (Mirror(mirror.id)) lines.Add($"mirror {mirror.id} step={mirror.step}");
+            if (figures != null)
+                foreach (string id in figures) if (Figure(id)) lines.Add($"figure {id}");
             foreach (RoomPoseData pose in rooms)
                 if (Room(pose.roomId)) lines.Add($"room {pose.roomId} pose={pose.pose} turns={pose.quarterTurns}");
             foreach (BoxData box in boxes)

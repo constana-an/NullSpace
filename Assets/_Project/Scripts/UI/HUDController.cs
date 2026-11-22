@@ -152,6 +152,11 @@ namespace NullSpace.UI
             }
             LightOnlyHatch.SteppedOn -= OnLightOnlyHatch;
             if (discovery != null) discovery.Discovered -= OnSpotted;
+            if (m_Mirrors != null)
+            {
+                m_Mirrors.TurnRefused -= OnMirrorRefused;
+                m_Mirrors.TurnCommitted -= OnMirrorTurned;
+            }
             if (m_Checkpoints != null) m_Checkpoints.ZoneEntered -= OnZoneEntered;
             if (input != null)
             {
@@ -203,6 +208,12 @@ namespace NullSpace.UI
                 input.ScanToggled += OnScan;
                 input.VerbLocked += OnVerbLocked;
                 m_StartPosition = input.transform.position;
+            }
+            m_Mirrors = MirrorSystem.Find(); // Ch5 §3
+            if (m_Mirrors != null)
+            {
+                m_Mirrors.TurnRefused += OnMirrorRefused;
+                m_Mirrors.TurnCommitted += OnMirrorTurned;
             }
             if (level == null) level = LevelInfo.Find();
             m_Hints.AddRange(level != null ? level.Hints : LevelHint.Defaults());
@@ -267,7 +278,10 @@ namespace NullSpace.UI
                 bool previewing = mode == RotateMode.Preview;
                 ConnectMode connectMode = connect != null ? connect.Mode : ConnectMode.Idle;
                 FoldMode foldMode = m_Fold != null ? m_Fold.Mode : FoldMode.Idle;
-                m_Hint.EnableInClassList(HintVisibleClass, previewing || connectMode != ConnectMode.Idle || foldMode != FoldMode.Idle);
+                bool mirrorPreview = m_Mirrors != null && m_Mirrors.IsPreviewing; // Ch5 §3.1.6
+                m_Hint.EnableInClassList(HintVisibleClass, previewing || connectMode != ConnectMode.Idle || foldMode != FoldMode.Idle || mirrorPreview);
+                if (mirrorPreview && !previewing && connectMode == ConnectMode.Idle && foldMode == FoldMode.Idle)
+                    m_Hint.text = UiText.Get("mirror.preview");
                 if (connectMode == ConnectMode.SelectSource)
                 {
                     string aimed = connect.AimedSocket != null ? RoomGraphManager.ShortName(connect.AimedSocket) : "--";
@@ -355,6 +369,7 @@ namespace NullSpace.UI
                 && m_Graph.PlayerRoom.Doors.Any(d => m_Graph.Graph.Socket(d.socketId).Kind == SocketKind.Fold))
                 Fire(HintTrigger.FoldPanelSpotted);
             if (!m_Fired.Contains(HintTrigger.CutLineSpotted) && CutLineInView()) Fire(HintTrigger.CutLineSpotted);
+            if (!m_Fired.Contains(HintTrigger.MirrorSpotted) && m_Mirrors != null && MirrorInView()) Fire(HintTrigger.MirrorSpotted);
             if (m_ActiveHint.HasValue && Time.time >= m_ActiveUntil) m_ActiveHint = null;
 
             bool busy = mode != RotateMode.Idle || (connect != null && connect.Mode != ConnectMode.Idle)
@@ -403,6 +418,17 @@ namespace NullSpace.UI
             return false;
         }
 
+        const float MirrorHintRange = 12f;
+        const float MirrorHintAngle = 30f;
+
+        /// <summary>Ch5 §5 MirrorSpotted: a mirror crank is in view (range, cone, not hidden).</summary>
+        public bool MirrorInView()
+        {
+            if (m_Mirrors == null || input == null) return false;
+            if (m_HintCamera == null) m_HintCamera = input.GetComponentInChildren<Camera>();
+            return m_Mirrors.AnyCrankInView(m_HintCamera, MirrorHintRange, MirrorHintAngle);
+        }
+
         const float CutHintRange = 9f;
         const float CutHintAngle = 30f;
 
@@ -418,6 +444,7 @@ namespace NullSpace.UI
                 case HintVerb.Connect: return UiText.Get(key, Key("ConnectMode"));
                 case HintVerb.Fold: return UiText.Get(key, Key("FoldMode"));
                 case HintVerb.Cut: return UiText.Get(key, Key("Interact"));
+                case HintVerb.Mirror: return UiText.Get(key, Key("Interact"));
                 default: return "";
             }
         }
@@ -429,12 +456,13 @@ namespace NullSpace.UI
             foreach (LevelHint hint in m_Hints)
             {
                 if (hint.Trigger != trigger || hint.Verb == HintVerb.Move) continue;
-                if (!LevelInfo.IsAllowed(level, VerbOf(hint.Verb))) continue;
+                if (hint.Verb != HintVerb.Mirror && !LevelInfo.IsAllowed(level, VerbOf(hint.Verb))) continue;
                 m_ActiveHint = hint.Verb;
                 m_ActiveKey = hint.Verb == HintVerb.Scan && trigger == HintTrigger.DoorSpotted ? "hint.scanSpotted"
                     : hint.Verb == HintVerb.Scan ? "hint.scan"
                     : hint.Verb == HintVerb.Rotate ? "hint.rotate" : hint.Verb == HintVerb.Fold ? "hint.fold"
-                    : hint.Verb == HintVerb.Cut ? "hint.cut" : "hint.connect";
+                    : hint.Verb == HintVerb.Cut ? "hint.cut" : hint.Verb == HintVerb.Mirror ? "hint.mirror"
+                    : "hint.connect";
                 m_ActiveUntil = Time.time + (hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
                 // A "door spotted" hint belongs to the window it was spotted from.
                 m_ActiveClearsOnTraversal = trigger == HintTrigger.DoorSpotted;
@@ -443,7 +471,8 @@ namespace NullSpace.UI
 
         static PlayerVerb VerbOf(HintVerb verb) =>
             verb == HintVerb.Rotate ? PlayerVerb.Rotate : verb == HintVerb.Connect ? PlayerVerb.Connect
-                : verb == HintVerb.Fold ? PlayerVerb.Fold : verb == HintVerb.Cut ? PlayerVerb.Cut : PlayerVerb.Scan;
+                : verb == HintVerb.Fold ? PlayerVerb.Fold : verb == HintVerb.Cut ? PlayerVerb.Cut
+                : verb == HintVerb.Scale ? PlayerVerb.Scale : PlayerVerb.Scan;
 
         void ClearHint(HintVerb verb)
         {
@@ -580,6 +609,13 @@ namespace NullSpace.UI
             RejectionExplained = more != null && (m_RejectAttempts >= 2 || now - m_RejectBurstStart >= HoldEscalate);
             ShowToast(info: false, RejectionExplained ? more : render, RejectionExplained ? ToastSeconds * 2f : ToastSeconds);
         }
+
+        MirrorSystem m_Mirrors;
+
+        /// <summary>§3.1.4: the crank flashes red; the HUD says why.</summary>
+        void OnMirrorRefused(MirrorController mirror, string at) => ShowToast(info: false, () => UiText.Get("mirror.refused"));
+
+        void OnMirrorTurned(MirrorController mirror) => ClearHint(HintVerb.Mirror);
 
         void OnUndone() => ShowToast(info: true, () => UiText.Get("hud.undo.done"));
         void OnUndoRejected() => ShowToast(info: false, () => UiText.Get("hud.undo.none"));

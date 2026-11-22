@@ -25,7 +25,8 @@ namespace NullSpace.Puzzles
         bool Passable(string id)
         {
             string target = m_Graph.Graph.PartnerOf(id);
-            return target != null && !m_Graph.IsHeldClosed(id) && !m_Graph.IsHeldClosed(target);
+            return target != null && !m_Graph.IsHeldClosed(id) && !m_Graph.IsHeldClosed(target)
+                   && !m_Graph.Graph.BlocksLight(id);
         }
 
         public bool Raycast(Vector3 origin, Vector3 dir, float maxDistance, out BeamHit hit)

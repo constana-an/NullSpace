@@ -11,7 +11,9 @@ namespace NullSpace.Core
         Rotate,
         Connect,
         Fold,
-        Cut
+        Cut,
+        /// <summary>Ch5 §5: room scale (SCALE mode). Appended last so existing numeric values never shift.</summary>
+        Scale
     }
 
     /// <summary>
@@ -25,6 +27,8 @@ namespace NullSpace.Core
         public bool connect = true;
         public bool fold;
         public bool cut;
+        /// <summary>Ch5 §5: SCALE mode. Default false (opt in, like the chapter 3 verbs).</summary>
+        public bool scale;
 
         public bool Allows(PlayerVerb verb)
         {
@@ -35,6 +39,7 @@ namespace NullSpace.Core
                 case PlayerVerb.Connect: return connect;
                 case PlayerVerb.Fold: return fold;
                 case PlayerVerb.Cut: return cut;
+                case PlayerVerb.Scale: return scale;
                 default: return true;
             }
         }
@@ -54,7 +59,13 @@ namespace NullSpace.Core
         /// <summary>The player stands in a rotatable room for the first time.</summary>
         EnterRotatableRoom,
         FoldPanelSpotted,
-        CutLineSpotted
+        CutLineSpotted,
+        /// <summary>Ch5 §5: the player stands in a scalable room for the first time (P2 raises it).</summary>
+        EnterScalableRoom,
+        /// <summary>Ch5 §5: an anamorph standpoint marker came into view (P2 raises it).</summary>
+        FigureSpotted,
+        /// <summary>Ch5 §5: a mirror (or its crank) came into view (P2 raises it).</summary>
+        MirrorSpotted
     }
 
     /// <summary>What a hint teaches.</summary>
@@ -65,7 +76,11 @@ namespace NullSpace.Core
         Rotate,
         Connect,
         Fold,
-        Cut
+        Cut,
+        /// <summary>Ch5 §5: SCALE mode (requires <see cref="LevelAbilities.scale"/>).</summary>
+        Scale,
+        /// <summary>Ch5 §5: turning a mirror at its crank (tap) and previewing (hold). Not a verb: no ability switch.</summary>
+        Mirror
     }
 
     /// <summary>Level JSON <c>hints: [{ "on": "FirstTraversal", "show": "Scan" }]</c>. Each fires once per level.</summary>

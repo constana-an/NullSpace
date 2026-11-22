@@ -97,7 +97,7 @@ namespace NullSpace.Puzzles
             RoomGraph g = graph.Graph;
             if (g.IsPhysical(socketId)) return SunOpeningState.Open;
             string partner = g.PartnerOf(socketId);
-            return partner != null && !graph.IsHeldClosed(socketId) && !graph.IsHeldClosed(partner)
+            return partner != null && !graph.IsHeldClosed(socketId) && !graph.IsHeldClosed(partner) && !g.BlocksLight(socketId)
                 ? SunOpeningState.LightInOnly : SunOpeningState.Closed;
         }
 

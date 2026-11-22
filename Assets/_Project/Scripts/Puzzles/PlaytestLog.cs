@@ -217,6 +217,17 @@ namespace NullSpace.Puzzles
             WriteLine($"{Prefix} {evt} level={m_Level} {fields}");
         }
 
+        /// <summary>
+        /// Writes a full <c>[Playtest]</c> line through the scene's log (so <see cref="LastLine"/> sees it), or straight to
+        /// the console when the scene has none. For systems that format their own line (Ch5 mirror / pit).
+        /// </summary>
+        public static void Emit(string line)
+        {
+            PlaytestLog log = FindAnyObjectByType<PlaytestLog>();
+            if (log != null) log.WriteLine(line);
+            else Debug.Log(line);
+        }
+
         void WriteLine(string line)
         {
             LastLine = line;

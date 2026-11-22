@@ -147,7 +147,7 @@ sync_shard() {
   local dir="$PWD-shard$1"
   mkdir -p "$dir"
   if [ ! -d "$dir/Library" ]; then echo "[verify] shard $1: cloning Library to $dir"; cp -cR Library "$dir/Library"; fi
-  rsync -a --delete --exclude 'InitTestScene*' --exclude '__pycache__' Assets Packages ProjectSettings Tools "$dir/" || return 1
+  rsync -a --delete --exclude 'InitTestScene*' --exclude '__pycache__' Assets Packages ProjectSettings Tools Documentation "$dir/" || return 1
   mkdir -p "$dir/Logs"
 }
 
