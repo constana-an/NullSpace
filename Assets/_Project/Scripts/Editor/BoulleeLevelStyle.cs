@@ -50,6 +50,9 @@ namespace NullSpace.EditorTools
         public const float Exposure = 1.45f;   // A4: albedos moved to the look-dev value ranges (mid walls ~0.4 linear)
         public const float StarGlow = 40f;
         public const float SkyLight = 2.2f;
+        /// <summary>A6 night rooms: the oculus sky (the only unlit, mode-2 surface) sits at the night sky value, so the
+        /// opening reads as a faint outline with a moonlit rim instead of a uniform blue disc. Stars are a separate material.</summary>
+        public const float NightSkyLight = 0.15f;   // A6: tuned from shots (0.35 still read as a faint blue disc; 0.15 = sky value + moonlit crescent on the lip)
         static readonly Color SunColour = new Color(1f, 0.93f, 0.82f);
 
         readonly ILevelStyle m_Inner;
@@ -569,7 +572,7 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_TexMean", BoulleeLevelStyle.TextureMean);
             mat.SetFloat("_Exposure", BoulleeLevelStyle.Exposure);
             mat.SetFloat("_Emissive", BoulleeLevelStyle.StarGlow);
-            mat.SetFloat("_UnlitLight", BoulleeLevelStyle.SkyLight);
+            mat.SetFloat("_UnlitLight", Manifest.night ? BoulleeLevelStyle.NightSkyLight : BoulleeLevelStyle.SkyLight);
             mat.SetFloat("_RealtimeSun", Manifest.realtimeSun ? BoulleeShadowHallStyle.ShellRealtimeSun : 0f);
             // A5: written every time so a material asset never keeps a value from an earlier run
             mat.SetVector("_PitFade", new Vector4(-10000f, 1f, 0f, 0f));
