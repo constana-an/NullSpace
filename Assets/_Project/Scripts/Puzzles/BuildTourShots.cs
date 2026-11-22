@@ -241,6 +241,7 @@ namespace NullSpace.Puzzles
                 .Where(g => g.IsLit).Select(g => $"{g.socketId}(flash={g.FlashCount} alpha={g.RimAlpha:F2})"));
             Debug.Log($"[Tour] probe {label} room={m_Motor.transform.position:F2} grounded={m_Motor.IsGrounded} " +
                       $"rotate={(rotation != null ? rotation.Mode.ToString() : "-")} " +
+                      $"scale={(RoomScaleController.Find() is RoomScaleController sc ? $"{sc.Mode}:{(sc.FindPlayerRoom() is RoomShell sr ? sr.CurrentScale.ToString() : "-")}:{sc.LastRejection}" : "-")} " +
                       $"cut={(cut != null ? $"{cut.HeldSocket}:{cut.HoldProgress:F2}" : "-")} lit=[{lit}] " +
                       $"hint='{hud?.ModeHintText}' toast='{hud?.ToastText}' block={m_InputController?.BlockReason}");
         }

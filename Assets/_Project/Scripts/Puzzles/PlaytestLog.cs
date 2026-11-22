@@ -53,6 +53,12 @@ namespace NullSpace.Puzzles
             m_Level = info != null && !string.IsNullOrEmpty(info.LevelId) ? info.LevelId : gameObject.scene.name;
             m_SceneStart = Time.time;
 
+            m_Scale = RoomScaleController.Find();
+            if (m_Scale != null)
+            {
+                m_Scale.ScaleCompleted += OnScaled;
+                m_Scale.Rejected += OnScaleRejected;
+            }
             if (rotation != null)
             {
                 rotation.RotationCompleted += OnRotated;
@@ -96,6 +102,11 @@ namespace NullSpace.Puzzles
             if (graph != null) graph.Graph.CutsChanged -= OnCut;
             ObjectTraversal.Traversed -= OnObjectTraversed;
             ObjectTraversal.Rejected -= OnObjectRejected;
+            if (m_Scale != null)
+            {
+                m_Scale.ScaleCompleted -= OnScaled;
+                m_Scale.Rejected -= OnScaleRejected;
+            }
             if (rotation != null)
             {
                 rotation.RotationCompleted -= OnRotated;
@@ -135,6 +146,21 @@ namespace NullSpace.Puzzles
         void OnRotated(RoomShell room) =>
             Write("rotate", $"room={room.RoomId} dir={Dir(rotation.Direction)} comfort={rotation.ActiveComfort} " +
                             $"turns={room.QuarterTurns} result=ok axis={rotation.SelectedAxis} pose={room.Pose.Index}");
+
+        RoomScaleController m_Scale;
+
+        void OnScaled(RoomShell room, ScaleLevel from, ScaleLevel to) =>
+            Write("scale", $"room={room.RoomId} from={from} to={to} comfort={m_Scale.ActiveComfort} result=ok " +
+                           $"ride={(m_Scale.Transaction != null && m_Scale.Transaction.PlayerRides ? 1 : 0)}");
+
+        void OnScaleRejected(ScaleRejection rejection)
+        {
+            RoomShell shell = m_Scale.LastRejectedRoom != null ? m_Scale.LastRejectedRoom : m_Scale.FindPlayerRoom();
+            string to = m_Scale.Mode == RoomScaleMode.Preview ? m_Scale.Target.ToString() : "-";
+            Write("scale", $"room={(shell != null ? shell.RoomId : "-")} from={(shell != null ? shell.CurrentScale.ToString() : "-")} " +
+                           $"to={to} comfort={ComfortSettings.Rotation} result=rejected reason={rejection}" +
+                           (m_Scale.LastBlocker is MovableBody box ? $" box={box.Id}" : ""));
+        }
 
         void OnRotationRejected(RotationRejection rejection)
         {

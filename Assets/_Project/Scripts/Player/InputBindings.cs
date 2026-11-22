@@ -38,7 +38,7 @@ namespace NullSpace.Player
             new Slot("MoveLeft", "Move", "left"), new Slot("MoveRight", "Move", "right"),
             new Slot("Jump", "Jump"), new Slot("Interact", "Interact"), new Slot("Scan", "Scan"),
             new Slot("RotateMode", "RotateMode"), new Slot("RotateExecute", "RotateExecute"), new Slot("RotateAxis", "RotateAxis"),
-            new Slot("ConnectMode", "ConnectMode"), new Slot("FoldMode", "FoldMode"),
+            new Slot("ConnectMode", "ConnectMode"), new Slot("FoldMode", "FoldMode"), new Slot("ScaleMode", "ScaleMode"),
             new Slot("Undo", "Undo"), new Slot("ResetPuzzle", "ResetPuzzle"), new Slot("CycleComfort", "CycleComfort"),
         };
 

@@ -132,6 +132,7 @@ namespace NullSpace.Puzzles
             m_Mirrors = MirrorSystem.Find();
             if (m_Mirrors != null) m_Mirrors.TurnCommitted += OnMirrorTurned;
             m_Graph.Graph.ConcealedChanged += OnConcealed; // Ch5 §2.3: a reveal / re-conceal is an event like a connect
+            m_Graph.Graph.SizeLocksChanged += OnSizeLocks; // Ch5 §1: a SCALE commit (or its start) changes which doors open
             m_Ready = true;
             MarkDirty(); // level start
         }
@@ -144,6 +145,7 @@ namespace NullSpace.Puzzles
                 m_Graph.Graph.ConnectionsChanged -= OnConnections;
                 m_Graph.Graph.PoweredChanged -= OnPowered;
                 m_Graph.Graph.ConcealedChanged -= OnConcealed;
+                m_Graph.Graph.SizeLocksChanged -= OnSizeLocks;
                 foreach (RoomShell room in m_Graph.Rooms) if (room != null) room.Rotated -= OnRotated;
             }
             if (m_Traversal != null) m_Traversal.Traversed -= OnTraversed;
@@ -159,6 +161,7 @@ namespace NullSpace.Puzzles
 
         void OnMirrorTurned(MirrorController _) => MarkDirty();
         void OnConcealed(string socketId, bool concealed) => MarkDirty();
+        void OnSizeLocks(string roomId) => MarkDirty();
 
         /// <summary>
         /// Ch5 §3.3 upper estimate: for each room with shadow surfaces, the regions a player can walk between when every

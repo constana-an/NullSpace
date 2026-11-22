@@ -68,7 +68,10 @@ namespace NullSpace.EditorTools
             if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(OffVariable))) return;
             string levelId = ctx.Level.levelId;
             bool exporting = !string.IsNullOrEmpty(ExportDir);
-            var rooms = ctx.Level.rooms.Where(r => !r.IsExterior && (exporting || File.Exists($"{FolderOf(levelId, r.roomId)}/manifest.json"))).ToList();
+            // Ch5 §1.4: a scalable room changes size at runtime, so a baked lightmap would not fit it; never bake one.
+            foreach (RoomLayout scalable in ctx.Level.rooms.Where(r => r.IsScalable))
+                Debug.Log($"[ArtBake] {levelId}/{scalable.roomId}: scalable room, not baked");
+            var rooms = ctx.Level.rooms.Where(r => !r.IsExterior && !r.IsScalable && (exporting || File.Exists($"{FolderOf(levelId, r.roomId)}/manifest.json"))).ToList();
             if (rooms.Count == 0) return;
 
             var watch = System.Diagnostics.Stopwatch.StartNew();

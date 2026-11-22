@@ -31,6 +31,7 @@ namespace NullSpace.UI
         [SerializeField] InteractionController interaction;
         [SerializeField] PlayerInputController input;
         [SerializeField] RoomRotationController rotation;
+        RoomScaleController m_Scale;
         [SerializeField] ConnectController connect;
         FoldController m_Fold;
         CutInteraction m_Cut;
@@ -134,6 +135,7 @@ namespace NullSpace.UI
             UiText.LanguageChanged -= OnLanguageChanged;
             if (m_Cut != null) m_Cut.CutDone -= OnCut;
             if (rotation != null) rotation.Rejected -= OnRejected;
+            if (m_Scale != null) m_Scale.Rejected -= OnScaleRejected;
             if (m_Fold != null)
             {
                 m_Fold.Rejected -= OnFoldRejected;
@@ -172,6 +174,8 @@ namespace NullSpace.UI
             if (input == null) input = FindAnyObjectByType<PlayerInputController>();
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
             if (rotation != null) rotation.Rejected += OnRejected;
+            m_Scale = FindAnyObjectByType<RoomScaleController>();
+            if (m_Scale != null) m_Scale.Rejected += OnScaleRejected;
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
             m_Graph = FindAnyObjectByType<RoomGraphManager>();
             m_Fold = FindAnyObjectByType<FoldController>();
@@ -222,6 +226,7 @@ namespace NullSpace.UI
             m_Hints.AddRange(level != null ? level.Hints : LevelHint.Defaults());
             m_MoveHintEnabled = m_Hints.Exists(h => h.Trigger == HintTrigger.LevelStart && h.Verb == HintVerb.Move);
             if (rotation != null) rotation.ModeChanged += OnRotateModeChanged;
+            if (m_Scale != null) m_Scale.ModeChanged += OnScaleModeChanged;
             if (connect != null) connect.ModeChanged += OnConnectModeChanged;
             // Ch4 §5.2: zone banner, only in levels with zones (they have a CheckpointDirector).
             m_Checkpoints = FindAnyObjectByType<CheckpointDirector>();
@@ -255,6 +260,7 @@ namespace NullSpace.UI
         void OnDestroy()
         {
             if (rotation != null) rotation.ModeChanged -= OnRotateModeChanged;
+            if (m_Scale != null) m_Scale.ModeChanged -= OnScaleModeChanged;
             if (connect != null) connect.ModeChanged -= OnConnectModeChanged;
             if (m_Fold != null) m_Fold.ModeChanged -= OnFoldModeChanged;
         }
@@ -262,6 +268,8 @@ namespace NullSpace.UI
         void Update()
         {
             RotateMode mode = rotation != null ? rotation.Mode : RotateMode.Idle;
+            RoomScaleMode scaleMode = m_Scale != null ? m_Scale.Mode : RoomScaleMode.Idle;
+            if (scaleMode != RoomScaleMode.Idle && mode == RotateMode.Idle) mode = RotateMode.Rotating; // modal like ROTATE
 
             if (m_Prompt != null)
             {
@@ -278,11 +286,12 @@ namespace NullSpace.UI
 
             if (m_Hint != null)
             {
-                bool previewing = mode == RotateMode.Preview;
+                bool previewing = mode == RotateMode.Preview && scaleMode == RoomScaleMode.Idle;
+                bool scalePreview = scaleMode == RoomScaleMode.Preview;
                 ConnectMode connectMode = connect != null ? connect.Mode : ConnectMode.Idle;
                 FoldMode foldMode = m_Fold != null ? m_Fold.Mode : FoldMode.Idle;
                 bool mirrorPreview = m_Mirrors != null && m_Mirrors.IsPreviewing; // Ch5 §3.1.6
-                m_Hint.EnableInClassList(HintVisibleClass, previewing || connectMode != ConnectMode.Idle || foldMode != FoldMode.Idle || mirrorPreview);
+                m_Hint.EnableInClassList(HintVisibleClass, previewing || scalePreview || connectMode != ConnectMode.Idle || foldMode != FoldMode.Idle || mirrorPreview);
                 if (mirrorPreview && !previewing && connectMode == ConnectMode.Idle && foldMode == FoldMode.Idle)
                     m_Hint.text = UiText.Get("mirror.preview");
                 if (connectMode == ConnectMode.SelectSource)
@@ -312,6 +321,14 @@ namespace NullSpace.UI
                         RoomGraphManager.ShortName(m_Fold.Target), Key("RotateCycle"), Key("RotateExecute"), Key("Cancel"));
                 }
                 else if (foldMode == FoldMode.Folding) m_Hint.text = UiText.Get("fold.folding");
+                else if (scalePreview)
+                {
+                    string strafe = input != null ? input.StrafeLabel : "";
+                    string cycle = Key("RotateCycle") + (strafe.Length > 0 ? $" / {strafe}" : "");
+                    string levels = RoomScaleController.LevelLabel(m_Scale.Room.CurrentScale) + " → " + RoomScaleController.LevelLabel(m_Scale.Target);
+                    m_Hint.text = UiText.Get("scale.hint", levels, cycle, Key("RotateExecute"), Key("Cancel"),
+                        UiText.Get("settings.comfort." + ComfortSettings.Rotation), Key("CycleComfort"));
+                }
                 else if (previewing)
                 {
                     string strafe = input != null ? input.StrafeLabel : "";
@@ -330,7 +347,7 @@ namespace NullSpace.UI
             UpdateStuck();
             UpdateZoneBanner();
             if (m_Fade != null)
-                m_Fade.style.opacity = Mathf.Max(rotation != null ? rotation.FadeAlpha : 0f,
+                m_Fade.style.opacity = Mathf.Max(Mathf.Max(rotation != null ? rotation.FadeAlpha : 0f, m_Scale != null ? m_Scale.FadeAlpha : 0f),
                     Mathf.Max(traversal != null ? traversal.FadeAlpha : 0f, puzzle != null ? puzzle.FadeAlpha : 0f));
             m_CutRing?.MarkDirtyRepaint();
             UpdateTutorial(mode);
@@ -368,6 +385,8 @@ namespace NullSpace.UI
             }
             if (rotation != null && !m_Fired.Contains(HintTrigger.EnterRotatableRoom) && rotation.FindPlayerRoom() != null)
                 Fire(HintTrigger.EnterRotatableRoom);
+            if (m_Scale != null && !m_Fired.Contains(HintTrigger.EnterScalableRoom) && m_Scale.FindPlayerRoom() != null)
+                Fire(HintTrigger.EnterScalableRoom);
             if (!m_Fired.Contains(HintTrigger.FoldPanelSpotted) && m_Graph != null && m_Graph.PlayerRoom != null
                 && m_Graph.PlayerRoom.Doors.Any(d => m_Graph.Graph.Socket(d.socketId).Kind == SocketKind.Fold))
                 Fire(HintTrigger.FoldPanelSpotted);
@@ -450,6 +469,7 @@ namespace NullSpace.UI
                 case HintVerb.Cut: return UiText.Get(key, Key("Interact"));
                 case HintVerb.Mirror: return UiText.Get(key, Key("Interact"));
                 case HintVerb.Figure: return UiText.Get(key);
+                case HintVerb.Scale: return UiText.Get(key, Key("ScaleMode"));
                 default: return "";
             }
         }
@@ -468,6 +488,7 @@ namespace NullSpace.UI
                     : hint.Verb == HintVerb.Rotate ? "hint.rotate" : hint.Verb == HintVerb.Fold ? "hint.fold"
                     : hint.Verb == HintVerb.Cut ? "hint.cut" : hint.Verb == HintVerb.Mirror ? "hint.mirror"
                     : hint.Verb == HintVerb.Figure ? "hint.figure"
+                    : hint.Verb == HintVerb.Scale ? "hint.scale"
                     : "hint.connect";
                 m_ActiveUntil = Time.time + (hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
                 // A "door spotted" hint belongs to the window it was spotted from.
@@ -508,6 +529,35 @@ namespace NullSpace.UI
         void OnRotateModeChanged(RotateMode mode)
         {
             if (mode != RotateMode.Idle) ClearHint(HintVerb.Rotate);
+        }
+
+        void OnScaleModeChanged(RoomScaleMode mode)
+        {
+            if (mode != RoomScaleMode.Idle) ClearHint(HintVerb.Scale);
+        }
+
+        void OnScaleRejected(ScaleRejection rejection)
+        {
+            string key = ScaleRejectionKey(rejection);
+            if (key != null) ShowRejection(key, () => UiText.Get(key), () => UiText.Get(key + ".more"));
+        }
+
+        /// <summary>The UiStrings key of a SCALE rejection (null = none).</summary>
+        public static string ScaleRejectionKey(ScaleRejection rejection)
+        {
+            switch (rejection)
+            {
+                case ScaleRejection.NotScalable:
+                case ScaleRejection.LevelNotAllowed:
+                case ScaleRejection.NotInRoom: return "scale.reject.notScalable";
+                case ScaleRejection.Airborne: return "scale.reject.airborne";
+                case ScaleRejection.InDoorway: return "scale.reject.doorway";
+                case ScaleRejection.PlayerBlocked: return "scale.reject.playerBlocked";
+                case ScaleRejection.BoxBlocked: return "scale.reject.boxBlocked";
+                case ScaleRejection.BoxHitsPlayer: return "scale.reject.boxHitsPlayer";
+                case ScaleRejection.Locked: return "scale.reject.locked";
+                default: return null;
+            }
         }
 
         void OnConnectModeChanged(ConnectMode mode)

@@ -36,6 +36,7 @@ namespace NullSpace.Player
         [SerializeField] PlayerRespawn respawn;
         [Tooltip("Scene object; found at Start when left empty (the prefab cannot reference it).")]
         [SerializeField] RoomRotationController rotation;
+        [SerializeField] RoomScaleController scale;
         [SerializeField] ConnectController connect;
         FoldController fold;
         CutInteraction cut;
@@ -49,6 +50,8 @@ namespace NullSpace.Player
         public PlayerGravity Gravity { get => gravity; set => gravity = value; }
         public PlayerRespawn Respawn { get => respawn; set => respawn = value; }
         public RoomRotationController Rotation { get => rotation; set => rotation = value; }
+        /// <summary>Ch5 §1 SCALE (optional: only levels with a scalable room have one).</summary>
+        public RoomScaleController Scale { get => scale; set => scale = value; }
         public ConnectController Connect { get => connect; set => connect = value; }
         public FoldController Fold { get => fold; set => fold = value; }
         public DoorTraversalController Traversal { get => traversal; set => traversal = value; }
@@ -133,7 +136,7 @@ namespace NullSpace.Player
         InputActionAsset m_Runtime;
         InputAction m_Move, m_Look, m_Jump, m_Interact, m_Confirm, m_Pause, m_CycleGravity, m_Respawn;
         InputAction m_RotateMode, m_RotateExecute, m_RotateCycle, m_Cancel, m_CycleComfort, m_Scan, m_ConnectMode, m_ResetPuzzle;
-        InputAction m_DebugOverlay, m_FoldMode, m_RotateAxis, m_Undo;
+        InputAction m_DebugOverlay, m_FoldMode, m_RotateAxis, m_Undo, m_ScaleMode;
         float m_LastCycleTime = float.NegativeInfinity;
         float m_LastScanCycleTime = float.NegativeInfinity;
         float m_LastStrafe;
@@ -168,6 +171,7 @@ namespace NullSpace.Player
             m_FoldMode = player.FindAction("FoldMode", true);
             m_ResetPuzzle = player.FindAction("ResetPuzzle", true);
             m_Undo = player.FindAction("Undo", true);
+            m_ScaleMode = player.FindAction("ScaleMode", true);
 
             InputActionMap debug = m_Runtime.FindActionMap("Debug");
             m_CycleGravity = debug?.FindAction("CycleGravity");
@@ -231,6 +235,7 @@ namespace NullSpace.Player
         void Start()
         {
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
+            if (scale == null) scale = FindAnyObjectByType<RoomScaleController>();
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
             if (fold == null) fold = FindAnyObjectByType<FoldController>();
             cut = GetComponent<CutInteraction>();
@@ -345,9 +350,11 @@ namespace NullSpace.Player
             bool transitioning = traversal != null && traversal.IsTransitioning;
             bool previewing = mode == RotateMode.Preview;
             bool connecting = connectMode != ConnectMode.Idle;
+            RoomScaleMode scaleMode = scale != null ? scale.Mode : RoomScaleMode.Idle;
+            bool scalePreviewing = scaleMode == RoomScaleMode.Preview;
             bool backPressed = m_Pause.WasPressedThisFrame() || m_Cancel.WasPressedThisFrame();
 
-            if (UpdateMeta(previewing || connecting || selectingFold || folding || mode == RotateMode.Rotating || transitioning))
+            if (UpdateMeta(previewing || connecting || selectingFold || folding || mode == RotateMode.Rotating || scaleMode != RoomScaleMode.Idle || transitioning))
             {
                 Suspend(GamePause.IsPaused ? "paused" : puzzle != null && puzzle.BlocksInput ? "puzzle_" + puzzle.State : "paused");
                 return;
@@ -358,6 +365,11 @@ namespace NullSpace.Player
             {
                 rotation.Cancel();
                 previewing = false;
+            }
+            else if (scalePreviewing && (backPressed || m_ScaleMode.WasPressedThisFrame()))
+            {
+                scale.Cancel();
+                scalePreviewing = false;
             }
             else if (connecting && (backPressed || m_ConnectMode.WasPressedThisFrame()))
             {
@@ -383,9 +395,10 @@ namespace NullSpace.Player
             TrackScheme(m_RotateExecute);
             TrackScheme(m_RotateCycle);
             if (previewing) TrackScheme(m_RotateAxis);
+            TrackScheme(m_ScaleMode);
 
             Vector2 move = raw;
-            bool canMove = mode == RotateMode.Idle && connectMode == ConnectMode.Idle && !selectingFold && !transitioning;
+            bool canMove = mode == RotateMode.Idle && scaleMode == RoomScaleMode.Idle && connectMode == ConnectMode.Idle && !selectingFold && !transitioning;
             bool idle = canMove && !folding;
             if (cut != null)
             {
@@ -409,7 +422,8 @@ namespace NullSpace.Player
                 if (cut != null && cut.IsHolding) Suspend("cut_hold");
                 else if (selectingFold && !transitioning && mode == RotateMode.Idle)
                     Suspend("fold_" + foldMode, resetCycle: false);
-                else ClearMotor(transitioning ? "transitioning" : mode != RotateMode.Idle ? "rotate_" + mode : "connect_" + connectMode);
+                else ClearMotor(transitioning ? "transitioning" : mode != RotateMode.Idle ? "rotate_" + mode
+                    : scaleMode != RoomScaleMode.Idle ? "scale_" + scaleMode : "connect_" + connectMode);
             }
             if (LookCaptured)
             {
@@ -446,6 +460,16 @@ namespace NullSpace.Player
             }
 
             bool rotatePressed = idle && m_RotateMode.WasPressedThisFrame();
+            bool scalePressed = idle && m_ScaleMode.WasPressedThisFrame();
+            if (rotatePressed && scalePressed)
+            {
+                // Ch5 §5: gamepad LB is contextual: SCALE in a scalable room, ROTATE everywhere else (O2: never both).
+                bool inScalable = scale != null && scale.FindPlayerRoom() != null;
+                rotatePressed = !inScalable;
+                scalePressed = inScalable;
+            }
+            if (scalePressed && !Allowed(PlayerVerb.Scale)) { RaiseLocked(PlayerVerb.Scale); scalePressed = false; rotatePressed = false; }
+            else if (scalePressed && scale != null) { scale.ToggleMode(); rotatePressed = false; }
             bool connectPressed = (idle || selectingFold) && !transitioning && mode == RotateMode.Idle
                 && m_ConnectMode.WasPressedThisFrame();
             bool foldPressed = foldMode == FoldMode.Idle && (idle || connecting) && !folding && !transitioning && mode == RotateMode.Idle
@@ -465,6 +489,7 @@ namespace NullSpace.Player
                 if (fold.Enter()) Suspend("fold_" + fold.Mode);
             }
             else if (previewing) UpdateRotatePreview(move.x);
+            else if (scalePreviewing && scale.Mode == RoomScaleMode.Preview) UpdateScalePreview(move.x);
             else if (!transitioning && connecting && connectMode == connect.Mode) UpdateConnect(move.x);
             else if (!transitioning && selectingFold && foldMode == fold.Mode) UpdateFold(move.x);
             else if (idle && ScanCycled != null)
@@ -680,6 +705,14 @@ namespace NullSpace.Player
 
             bool confirm = m_RotateExecute.WasPressedThisFrame() || (LookCaptured && m_Confirm.WasPressedThisFrame());
             if (confirm) rotation.Confirm();
+        }
+
+        void UpdateScalePreview(float strafe)
+        {
+            int step = ReadCycleStep(strafe);
+            if (step != 0) scale.Cycle(step);
+            bool confirm = m_RotateExecute.WasPressedThisFrame() || (LookCaptured && m_Confirm.WasPressedThisFrame());
+            if (confirm) scale.Confirm();
         }
 
         void TrackScheme(InputAction action)

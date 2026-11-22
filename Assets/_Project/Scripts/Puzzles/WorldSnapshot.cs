@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using NullSpace.Rooms;
@@ -129,6 +130,10 @@ namespace NullSpace.Puzzles
                 if (room != null && room.IsRotatable)
                     snapshot.rooms.Add(new RoomPoseData { roomId = room.RoomId, pose = room.Pose.Index, quarterTurns = room.QuarterTurns });
             snapshot.rooms.Sort((a, b) => string.CompareOrdinal(a.roomId, b.roomId));
+            foreach (RoomShell room in graph.Rooms)
+                if (room != null && room.IsScalable)
+                    snapshot.scales.Add(new RoomScaleData { roomId = room.RoomId, level = room.CurrentScale.ToString() });
+            snapshot.scales.Sort((a, b) => string.CompareOrdinal(a.roomId, b.roomId));
             if (bodies != null)
                 foreach (MovableBody body in bodies)
                 {
@@ -330,6 +335,18 @@ namespace NullSpace.Puzzles
                     throw new InvalidOperationException($"Room '{pose.roomId}' is mid-rotation.");
                 poses[shell] = pose;
             }
+            var levels = new Dictionary<RoomShell, ScaleLevel>();
+            if (scales != null)
+                foreach (RoomScaleData scale in scales)
+                {
+                    if (scale == null || scale.roomId == null || !shells.TryGetValue(scale.roomId, out RoomShell shell))
+                        throw new FormatException($"World snapshot scales unknown room '{scale?.roomId}'.");
+                    if (!shell.IsScalable) throw new FormatException($"World snapshot scales fixed-size room '{scale.roomId}'.");
+                    if (!RoomScaleMath.TryParse(scale.level, out ScaleLevel level) || !shell.ScaleLevels.Contains(level))
+                        throw new FormatException($"World snapshot puts room '{scale.roomId}' at level '{scale.level}', which it does not allow.");
+                    if (shell.IsBusy) throw new InvalidOperationException($"Room '{scale.roomId}' is mid-scale.");
+                    levels[shell] = level;
+                }
             var byId = new Dictionary<string, MovableBody>();
             if (bodies != null) foreach (MovableBody body in bodies) if (body != null) byId[body.Id] = body;
             var placed = new Dictionary<MovableBody, (BoxData box, RoomShell room)>();
@@ -351,6 +368,9 @@ namespace NullSpace.Puzzles
                 if (poses.TryGetValue(shell, out RoomPoseData pose)) shell.PlaceSavedPose(pose.pose, pose.quarterTurns);
                 else shell.ResetPose();
             }
+            // Ch5 §1.3: saved size (v1 files / missing rooms: the authored initial size), before the boxes' world poses.
+            foreach (RoomShell shell in shells.Values)
+                if (shell.IsScalable) shell.PlaceSavedScale(levels.TryGetValue(shell, out ScaleLevel level) ? level : shell.InitialScale);
             graph.RestoreSnapshot(target);
             foreach (MovableBody body in byId.Values)
             {
