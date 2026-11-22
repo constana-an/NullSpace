@@ -171,6 +171,33 @@
    ]
   },
   {
+   "name": "SM_Ch5_Caster_200x200x600",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_200x200x600.fbx",
+   "triangles": 44,
+   "parts": [
+    {
+     "object": "Caster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 3.0,
+      "z": 0.0
+     },
+     "triangles": 44,
+     "boundsMin": {
+      "x": -1.0,
+      "y": 0.0,
+      "z": -1.0
+     },
+     "boundsMax": {
+      "x": 1.0,
+      "y": 6.0,
+      "z": 1.0
+     }
+    }
+   ]
+  },
+  {
    "name": "SM_Ch5_PitEdge_Straight_200",
    "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_PitEdge_Straight_200.fbx",
    "triangles": 82,

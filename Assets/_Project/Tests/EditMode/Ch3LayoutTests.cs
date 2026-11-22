@@ -526,7 +526,8 @@ namespace NullSpace.Tests.EditMode
             Assert.IsTrue(level.abilities.Allows(PlayerVerb.Cut));
         }
 
-        static readonly string[] Ch3Sandboxes = { "Sandbox_Fold_01", "Sandbox_DualAxis_01", "Sandbox_Beam_01", "Sandbox_Cut_01", "Sandbox_Zones_01", "Sandbox_Scale_01", "Sandbox_Shaft_01" };
+        static readonly string[] Ch3Sandboxes = { "Sandbox_Fold_01", "Sandbox_DualAxis_01", "Sandbox_Beam_01", "Sandbox_Cut_01", "Sandbox_Zones_01", "Sandbox_Scale_01", "Sandbox_Shaft_01",
+            "Sandbox_Boullee_02" /* ch5 art sample: tilted sun for the mirror */ };
 
         [Test]
         public void ExistingLevels_ValidateAndKeepOriginalAbilities_NewFieldsStayInactive()

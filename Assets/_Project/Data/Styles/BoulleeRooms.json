@@ -1,14 +1,90 @@
 {
   "rooms": [
     {
-      "levelId": "Sandbox_Boullee_01", "roomId": "Room_H", "form": "domeHall",
-      "floorRadius": 10.0, "plinthHeight": 4.0, "tiers": 10, "rise": 1.0, "tread": 1.2,
-      "domeRadius": 24.0, "springing": 24.5, "columns": 40, "oculusDeg": 84.0,
-      "bayWidth": 10.0, "bayCeiling": 3.75, "segments": 192, "stars": 0.5, "starSize": 0.1, "cofferDepth": 0.9,
-      "plinthPrefix": "Plinth_", "sun": { "x": -0.05, "y": -1.0, "z": 0.18 }
+      "levelId": "Sandbox_Boullee_01",
+      "roomId": "Room_H",
+      "form": "domeHall",
+      "floorRadius": 10.0,
+      "plinthHeight": 4.0,
+      "tiers": 10,
+      "rise": 1.0,
+      "tread": 1.2,
+      "domeRadius": 24.0,
+      "springing": 24.5,
+      "columns": 40,
+      "oculusDeg": 84.0,
+      "bayWidth": 10.0,
+      "bayCeiling": 3.75,
+      "segments": 192,
+      "stars": 0.5,
+      "starSize": 0.1,
+      "cofferDepth": 0.9,
+      "plinthPrefix": "Plinth_",
+      "sun": {
+        "x": -0.05,
+        "y": -1.0,
+        "z": 0.18
+      },
+      "sunAngle": 1.4,
+      "sunStrength": 14.0
     },
     {
-      "levelId": "Sandbox_Boullee_01", "roomId": "Room_A", "form": "box", "floor": "slab_floor", "lampPower": 70.0
+      "levelId": "Sandbox_Boullee_01",
+      "roomId": "Room_A",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 70.0
+    },
+    {
+      "levelId": "Sandbox_Boullee_02",
+      "roomId": "Room_H",
+      "form": "domeHall",
+      "floorRadius": 10.0,
+      "plinthHeight": 4.0,
+      "tiers": 10,
+      "rise": 1.0,
+      "tread": 1.2,
+      "domeRadius": 24.0,
+      "springing": 24.5,
+      "columns": 40,
+      "oculusDeg": 84.0,
+      "bayWidth": 10.0,
+      "bayCeiling": 3.75,
+      "segments": 192,
+      "stars": 0.5,
+      "starSize": 0.1,
+      "cofferDepth": 0.9,
+      "plinthPrefix": "Plinth_",
+      "sun": {
+        "x": -0.05,
+        "y": -1.0,
+        "z": 0.18
+      },
+      "sunAngle": 1.4,
+      "sunStrength": 14.0
+    },
+    {
+      "levelId": "Sandbox_Boullee_02",
+      "roomId": "Room_A",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 70.0
+    },
+    {
+      "levelId": "Sandbox_Boullee_02",
+      "roomId": "Room_E",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 70.0
+    },
+    {
+      "levelId": "Sandbox_Boullee_02",
+      "roomId": "Room_B",
+      "form": "pitHall",
+      "oculusSize": 2.8,
+      "fillPower": 900.0,
+      "bouncePower": 500.0,
+      "sunStrength": 18.0
     }
   ]
 }

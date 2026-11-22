@@ -37,8 +37,8 @@ V = Vector
 
 # Light (bake units: Blender W/m2 for the sun, W for area lights). SHD_Boullee_Compiled exposes the result.
 SUN_STRENGTH = 22.0
-SUN_COLOUR = (1.0, 0.94, 0.85)
-SUN_ANGLE = 0.3
+SUN_COLOUR = (1.0, 0.88, 0.70)    # warm: the sun pool reads as late light on stone (sample polish c)
+SUN_ANGLE = 0.3   # degrees; a room may soften its sun pool with cfg sunAngle
 SKY_COLOUR = (0.55, 0.70, 0.95)
 SKY_STRENGTH = 1.0
 
@@ -54,7 +54,8 @@ def load_rooms_cfg(level_id, room_id):
             known = {"levelId", "roomId", "form", "floorRadius", "plinthHeight", "tiers", "rise", "tread", "domeRadius",
                      "springing", "columns", "oculusDeg", "bayWidth", "bayCeiling", "segments", "stars", "starSize",
                      "cofferDepth", "seed", "plinthPrefix", "fillHeight", "fillSize", "fillPower", "bounceSize",
-                     "bouncePower", "vaultPower", "vaultSize", "lampPower", "floor", "sun", "sunStrength", "skyStrength"}
+                     "bouncePower", "vaultPower", "vaultSize", "lampPower", "floor", "sun", "sunStrength", "skyStrength",
+                     "sunAngle", "nosing", "nosingHeight", "oculusSize", "oculusThroat"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
@@ -120,7 +121,7 @@ def add_lights(sc, rig, level, cfg, objs):
         sun = bpy.data.lights.new("Sun", "SUN")
         sun.energy = cfg.get("sunStrength", SUN_STRENGTH)
         sun.color = SUN_COLOUR
-        sun.angle = math.radians(SUN_ANGLE)
+        sun.angle = math.radians(cfg.get("sunAngle", SUN_ANGLE))
         so = bpy.data.objects.new("Sun", sun)
         so.rotation_euler = sun_travel(level, cfg).to_track_quat("-Z", "Y").to_euler()
         sc.collection.objects.link(so)
@@ -354,6 +355,7 @@ def main():
     if room_id not in rooms:
         raise SystemExit(f"no room {room_id} in {level_json}")
     R = S.Room(rooms[room_id])
+    R.level = level
     cfg = load_rooms_cfg(level["levelId"], room_id)
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(
         ROOT, "Assets/_Project/Art/CompiledBoullee", level["levelId"], room_id)
@@ -415,6 +417,8 @@ def main():
                     openings=[o[0] for o in R.openings()], size=dict(x=R.sx, y=R.H, z=R.sy),
                     report=rig.get("report", {}), bakeStats=stats,
                     samples=samples, bakeSeconds=round(bake_s, 1), totalSeconds=round(time.time() - t_start, 1))
+    if rig.get("realtime_sun"):
+        manifest["realtimeSun"] = True
     if rig.get("sun"):
         t = sun_travel(level, cfg)
         manifest["sunTravel"] = dict(x=round(t.x, 5), y=round(t.z, 5), z=round(t.y, 5))   # Unity axes

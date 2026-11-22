@@ -1,0 +1,352 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using NullSpace.Puzzles;
+using NullSpace.Rendering;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace NullSpace.EditorTools
+{
+    /// <summary>
+    /// Boullee_v1, chapter 5 shadow halls (contract §3.4, §7.1; ArtBible/Chapter5_Boullee_Direction.md §8): swaps the
+    /// greybox placeholders that <see cref="ShadowBridgeGameplayBuilder"/> builds for the Blender props
+    /// (Art/Models/Ch5/Props, ArtBible/Chapter5_Props_A2.md) and gives the hall its real-time light:
+    /// <list type="bullet">
+    /// <item>casters → <c>SM_Ch5_Caster_&lt;W&gt;x&lt;D&gt;x&lt;H&gt;</c> (cm; missing size = greybox kept + warning);</item>
+    /// <item>mirrors → <c>SM_Ch5_Mirror</c> on its dais (yaw head driven by <see cref="BoulleeMirrorArt"/>), the sun
+    /// shaft from the compiled oculus (SHD_Boullee_Shaft) and a warm reflected beam;</item>
+    /// <item>cranks → <c>SM_Ch5_Crank</c> facing away from the chasm (wheel turn / shake / red flash: BoulleeMirrorArt);</item>
+    /// <item>chasm edges of every platform → the pit-edge kit (coping + deep pit wall), tiled 2 / 1 / 0.5 m;</item>
+    /// <item>the shadow surface and its depth fog → SHD_Boullee_ShadowSurface (same CPU mask: picture = collider);</item>
+    /// <item>the scene's main light follows the mirror while the camera is in the hall (<see cref="BoulleeMirrorLight"/>).</item>
+    /// </list>
+    /// Gameplay objects, colliders and their names are untouched; only greybox renderers are disabled. Never a collider
+    /// (the props import without colliders and every added object is checked).
+    /// Also restyles the door nameplates of compiled rooms (dark tablet, warm ivory letters).
+    /// </summary>
+    public static class BoulleeShadowHallStyle
+    {
+        public const string PropsFolder = "Assets/_Project/Art/Models/Ch5/Props";
+        public const string PropShader = "NullSpace/SHD_Boullee_Prop";
+        public const string SurfaceShader = "NullSpace/SHD_Boullee_ShadowSurface";
+        /// <summary>Height of the mirror centre (trunnion axis) above the FBX root (A2 §2.1).</summary>
+        public const float MirrorCentreHeight = 2.90f;
+        /// <summary>Shell multiplier of the main light in a shadow hall (SHD_Boullee_Compiled _RealtimeSun).</summary>
+        public const float ShellRealtimeSun = 1.0f;
+        public const float ReflectedLightIntensity = 2.2f;
+        static readonly Color ReflectedLightColour = new Color(1f, 0.85f, 0.66f);
+        const float KitLift = 0.004f;
+        static readonly (string name, float length)[] KitStraights =
+            { ("SM_Ch5_PitEdge_Straight_200", 2f), ("SM_Ch5_PitEdge_Straight_100", 1f), ("SM_Ch5_PitEdge_Straight_50", 0.5f) };
+
+        public static void Decorate(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
+        {
+            RestyleNameplates(ctx, compiled);
+            LevelLayout level = ctx.Level;
+            if (!ShadowBridgeGameplayBuilder.Uses(level)) return;
+            Material prop = PropMaterial();
+            int swapped = 0;
+
+            foreach (CasterLayout c in level.casters)
+            {
+                Transform go = Find(ctx, c.roomId, $"Caster_{c.id}");
+                string fbx = $"SM_Ch5_Caster_{Cm(c.size.x)}x{Cm(c.size.z)}x{Cm(c.size.y)}";
+                GameObject model = Load(fbx);
+                if (go == null || model == null)
+                {
+                    Debug.LogWarning($"[BoulleeShadowHallStyle] {level.levelId}: caster {c.id}: no {fbx}.fbx (Tools/Blender/ch5/props/build_all.sh with CASTERS=); greybox kept.");
+                    continue;
+                }
+                Hide(go, $"Caster_{c.id}_Visual");
+                Place(model, go, Vector3.zero, Quaternion.identity, prop, ShadowCastingMode.On);
+                swapped++;
+            }
+
+            var surfaces = new Dictionary<string, ShadowSurfaceModel>();
+            foreach (ShadowSurfaceLayout s in level.shadowSurfaces)
+            {
+                var model = new ShadowSurfaceModel(level, s);
+                surfaces[s.id] = model;
+                StyleSurface(ctx, s);
+                if (compiled.ContainsKey(s.roomId)) PlaceKit(ctx, s, model, prop);
+            }
+            foreach (PitLayout pit in level.pits)
+                if (compiled.ContainsKey(pit.roomId)) Hide(Find(ctx, pit.roomId, $"Pit_{pit.id}"), $"Pit_{pit.id}_Floor");
+
+            foreach (MirrorLayout m in level.mirrors)
+                swapped += DecorateMirror(ctx, m, surfaces, prop, compiled);
+
+            EditorUtility.SetDirty(prop);
+            Debug.Log($"[BoulleeShadowHallStyle] {level.levelId}: {swapped} prop(s) swapped for Blender models, " +
+                      $"{level.shadowSurfaces.Count} surface(s) restyled");
+        }
+
+        // ------------------------------------------------------------------------------------------- mirror + cranks
+
+        static int DecorateMirror(LevelBuildContext ctx, MirrorLayout m, Dictionary<string, ShadowSurfaceModel> surfaces,
+            Material prop, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
+        {
+            LevelLayout level = ctx.Level;
+            Transform root = Find(ctx, m.roomId, $"Mirror_{m.id}");
+            GameObject mirrorModel = Load("SM_Ch5_Mirror"), crankModel = Load("SM_Ch5_Crank");
+            if (root == null || mirrorModel == null || crankModel == null)
+            {
+                Debug.LogWarning($"[BoulleeShadowHallStyle] {level.levelId}: mirror {m.id}: props missing; greybox kept.");
+                return 0;
+            }
+            var controller = root.GetComponent<MirrorController>();
+            Transform pivot = root.Find($"Mirror_{m.id}_Pivot");
+            Hide(root, $"Mirror_{m.id}_Plate");
+            Hide(root, $"Mirror_{m.id}_Pedestal");
+            Hide(root, $"Mirror_{m.id}_SunShaft");
+            Hide(root, $"Mirror_{m.id}_Oculus");
+            GameObject mirror = Place(mirrorModel, root, new Vector3(0f, -MirrorCentreHeight, 0f), Quaternion.identity, prop, ShadowCastingMode.Off);
+            Transform yaw = mirror.transform.Find("Mirror_Yaw");
+            Transform tilt = yaw != null ? yaw.Find("Mirror_Tilt") : null;
+            if (tilt != null) tilt.localRotation = Quaternion.Euler(-m.tilt, 0f, 0f);
+            if (yaw != null) yaw.localRotation = Quaternion.Euler(0f, m.yawSteps[m.initial], 0f);
+
+            // reflection probe so the mirror face reflects the hall (real time, rendered once at load)
+            var probeGo = new GameObject($"Mirror_{m.id}_Probe");
+            probeGo.transform.SetParent(root, false);
+            var probe = probeGo.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+            probe.resolution = 128;
+            RoomLayout room = level.Room(m.roomId);
+            probe.size = room.size + Vector3.one;
+            probe.center = room.position + Vector3.up * (room.size.y * 0.5f) - m.position;
+            probe.boxProjection = true;
+
+            // the reflected beam (gameplay places it per step): a soft warm sheet, not the greybox peach
+            Transform beam = root.Find($"Mirror_{m.id}_ReflectedShaft");
+            if (beam != null && beam.TryGetComponent(out Renderer beamRenderer))
+            {
+                Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ReflectedBeam", "NullSpace/SHD_LightBeam");
+                mat.SetColor("_BaseColor", new Color(1f, 0.82f, 0.6f, 0.07f));
+                EditorUtility.SetDirty(mat);
+                beamRenderer.sharedMaterial = mat;
+            }
+
+            // sun shaft from the compiled oculus down to the mirror
+            if (compiled.TryGetValue(m.roomId, out BoulleeCompiledRoom asset) && asset.Manifest.report.shaft.half > 0f)
+            {
+                var sh = asset.Manifest.report.shaft;
+                Transform roomRoot = ctx.Rooms[m.roomId];
+                Vector3 travel = level.sun != null && level.sun.direction.sqrMagnitude > 0f ? level.sun.direction.normalized : Vector3.down;
+                Vector3 top = roomRoot.TransformPoint(new Vector3(sh.x, sh.y, sh.z));
+                float length = (top.y - m.position.y) / Mathf.Max(0.05f, -travel.y);
+                BoulleeLevelStyle.AddShaft(roomRoot.Find(GreyboxRoomBuilder.GeometryName), $"BoulleeSunShaft_{m.id}",
+                    $"{BoulleeLevelStyle.MaterialPrefix}Shaft_{level.levelId}_{m.id}", top, travel, length, sh.half * 0.95f, 1.2f, 0.09f);
+            }
+
+            var cranks = new List<MirrorCrank>();
+            var wheels = new List<Transform>();
+            var wheelRenderers = new List<Renderer>();
+            foreach (CrankLayout k in m.cranks)
+            {
+                RoomLayout crankRoom = level.RoomContaining(k.position);
+                Transform go = Find(ctx, crankRoom.roomId, $"Crank_{k.id}");
+                if (go == null) continue;
+                Hide(go, $"Crank_{k.id}_Base");
+                Hide(go, $"Crank_{k.id}_Wheel");
+                Quaternion facing = CrankFacing(k.position, surfaces.Values);
+                GameObject crank = Place(crankModel, go, new Vector3(0f, -0.55f, 0f), facing, prop, ShadowCastingMode.Off);
+                Transform wheel = crank.transform.Find("Crank_Wheel");
+                cranks.Add(go.GetComponent<MirrorCrank>());
+                if (wheel != null)
+                {
+                    wheels.Add(wheel);
+                    wheelRenderers.AddRange(wheel.GetComponentsInChildren<Renderer>(true));
+                }
+            }
+            var art = root.gameObject.AddComponent<BoulleeMirrorArt>();
+            art.Configure(controller, pivot, yaw, cranks.ToArray(), wheels.ToArray(), wheelRenderers.ToArray());
+
+            // the main light follows this mirror inside its hall
+            Light sun = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(l => l.type == LightType.Directional && l.transform.parent == null);
+            if (sun != null)
+            {
+                var lightGo = new GameObject($"BoulleeMirrorLight_{m.id}");
+                var bounds = new Bounds(room.position + Vector3.up * (room.size.y * 0.5f), room.size);
+                lightGo.AddComponent<BoulleeMirrorLight>().Configure(sun, controller, bounds, ReflectedLightColour, ReflectedLightIntensity);
+            }
+            return 1 + cranks.Count;
+        }
+
+        /// <summary>A crank's front (+Z, where the player stands) faces away from the chasm next to it.</summary>
+        static Quaternion CrankFacing(Vector3 position, IEnumerable<ShadowSurfaceModel> surfaces)
+        {
+            var dirs = new[] { Vector3.forward, Vector3.back, Vector3.right, Vector3.left };
+            foreach (ShadowSurfaceModel s in surfaces)
+            foreach (Vector3 d in dirs)
+                if (s.IsOverChasm(new Vector3(position.x, s.Y, position.z) + d * 1.5f))
+                    return Quaternion.LookRotation(-d, Vector3.up);
+            return Quaternion.identity;
+        }
+
+        // ------------------------------------------------------------------------------------------- surface + kit
+
+        static void StyleSurface(LevelBuildContext ctx, ShadowSurfaceLayout s)
+        {
+            Transform root = Find(ctx, s.roomId, $"ShadowSurface_{s.id}");
+            if (root == null) return;
+            Material surface = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ShadowSurface", SurfaceShader);
+            surface.SetFloat("_LightSolid", s.IsLightRule ? 1f : 0f);
+            surface.SetFloat("_FogLayer", 0f);
+            Material fog = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ShadowFog", SurfaceShader);
+            fog.SetFloat("_FogLayer", 1f);
+            fog.SetColor("_FogColor", new Color(0.035f, 0.03f, 0.03f, 0.26f));
+            EditorUtility.SetDirty(surface);
+            EditorUtility.SetDirty(fog);
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.name == $"ShadowSurface_{s.id}_Surface") r.sharedMaterial = surface;
+                else if (r.name.StartsWith($"ShadowSurface_{s.id}_Fog_", System.StringComparison.Ordinal)) r.sharedMaterial = fog;
+            }
+        }
+
+        /// <summary>The A2 pit-edge kit along every platform side that borders the chasm (local X along the edge, the
+        /// pit on +Z, origin on the edge at the platform top).</summary>
+        static void PlaceKit(LevelBuildContext ctx, ShadowSurfaceLayout s, ShadowSurfaceModel model, Material prop)
+        {
+            var kits = KitStraights.Select(k => (k.name, k.length, model: Load(k.name))).ToArray();
+            if (kits.Any(k => k.model == null))
+            {
+                Debug.LogWarning($"[BoulleeShadowHallStyle] {ctx.Level.levelId}: pit-edge kit missing; no coping.");
+                return;
+            }
+            var parent = new GameObject($"PitEdge_{s.id}").transform;
+            parent.SetParent(ctx.Rooms[s.roomId].Find(GreyboxRoomBuilder.GeometryName), true);
+            parent.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            ShadowGrid grid = model.Grid;
+            float step = grid.Cell, probe = grid.Cell * 0.5f;
+            bool Chasm(Vector2 p) => grid.Contains(p) && grid.PlatformAt(p) == null;
+            int pieces = 0;
+            foreach (var (_, rect) in model.Platforms)
+            {
+                var sides = new[]
+                {
+                    (new Vector2(rect.xMin, rect.yMin), Vector2.right, Vector2.down, rect.width),
+                    (new Vector2(rect.xMin, rect.yMax), Vector2.right, Vector2.up, rect.width),
+                    (new Vector2(rect.xMin, rect.yMin), Vector2.up, Vector2.left, rect.height),
+                    (new Vector2(rect.xMax, rect.yMin), Vector2.up, Vector2.right, rect.height),
+                };
+                foreach (var (start, along, outward, length) in sides)
+                {
+                    int n = Mathf.RoundToInt(length / step);
+                    int run = -1;
+                    for (int k = 0; k <= n; k++)
+                    {
+                        bool edge = k < n && Chasm(start + along * ((k + 0.5f) * step) + outward * probe);
+                        if (edge && run < 0) run = k;
+                        if (edge || run < 0) continue;
+                        float a = run * step, b = Mathf.Min(k * step, length);
+                        pieces += TileRun(parent, kits, start + along * a, along, outward, b - a, model.Y + KitLift, prop);
+                        run = -1;
+                    }
+                }
+            }
+            Debug.Log($"[BoulleeShadowHallStyle] {ctx.Level.levelId}/{s.id}: {pieces} pit-edge piece(s)");
+        }
+
+        static int TileRun(Transform parent, (string name, float length, GameObject model)[] kits, Vector2 start, Vector2 along,
+            Vector2 outward, float length, float y, Material prop)
+        {
+            Quaternion rot = Quaternion.LookRotation(new Vector3(outward.x, 0f, outward.y), Vector3.up);
+            // the kit's local +X runs along the edge (pieces are symmetric in x, so the walking direction does not matter)
+            float cursor = 0f;
+            int count = 0;
+            while (length - cursor > 0.01f)
+            {
+                float left = length - cursor;
+                var pick = kits.FirstOrDefault(k => k.length <= left + 0.01f);
+                float scale = 1f;
+                if (pick.model == null) { pick = kits[kits.Length - 1]; scale = left / pick.length; }
+                else if (left - pick.length < 0.25f && left - pick.length > 0.01f) scale = left / pick.length; // stretch the last piece (<= 50 %)
+                float len = pick.length * scale;
+                Vector2 mid = start + along * (cursor + len * 0.5f);
+                GameObject go = Place(pick.model, parent, Vector3.zero, Quaternion.identity, prop, ShadowCastingMode.Off);
+                go.transform.SetPositionAndRotation(new Vector3(mid.x, y, mid.y), rot);
+                go.transform.localScale = new Vector3(scale, 1f, 1f);
+                cursor += len;
+                count++;
+            }
+            return count;
+        }
+
+        // ------------------------------------------------------------------------------------------- nameplates
+
+        static void RestyleNameplates(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
+        {
+            Material board = GreyboxLevelStyle.GetOrCreateUnlitMaterial($"{BoulleeLevelStyle.MaterialPrefix}NameplateBoard", new Color(0.03f, 0.028f, 0.026f));
+            foreach (string roomId in compiled.Keys)
+            {
+                if (!ctx.Rooms.TryGetValue(roomId, out Transform root)) continue;
+                foreach (DoorNameplate plate in root.GetComponentsInChildren<DoorNameplate>(true))
+                {
+                    Transform b = plate.transform.Find("Board");
+                    if (b != null && b.TryGetComponent(out Renderer r)) r.sharedMaterial = board;
+                    foreach (TextMesh t in plate.GetComponentsInChildren<TextMesh>(true))
+                        t.color = t.name == "Name" ? new Color(0.95f, 0.90f, 0.80f) : new Color(0.80f, 0.70f, 0.55f);
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------------------------------- helpers
+
+        static Material PropMaterial()
+        {
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Prop", PropShader);
+            mat.SetTexture("_Tex0", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Ashlar.png"));
+            mat.SetTexture("_Tex1", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Smooth.png"));
+            mat.SetFloat("_TexMean", BoulleeLevelStyle.TextureMean);
+            mat.SetFloat("_Exposure", BoulleeLevelStyle.Exposure);
+            mat.SetFloat("_Ambient", 1.6f);
+            mat.SetFloat("_Sun", 1f);
+            mat.enableInstancing = true;
+            return mat;
+        }
+
+        static string Cm(float metres) => Mathf.RoundToInt(metres * 100f).ToString(CultureInfo.InvariantCulture);
+
+        static GameObject Load(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{PropsFolder}/{name}.fbx");
+
+        static Transform Find(LevelBuildContext ctx, string roomId, string name)
+        {
+            if (roomId == null || !ctx.Rooms.TryGetValue(roomId, out Transform room)) return null;
+            return room.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
+        }
+
+        static void Hide(Transform root, string name)
+        {
+            if (root == null) return;
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+                if (r.name == name) r.enabled = false;
+        }
+
+        static GameObject Place(GameObject model, Transform parent, Vector3 localPosition, Quaternion localRotation, Material mat,
+            ShadowCastingMode shadows)
+        {
+            GameObject go = Object.Instantiate(model, parent, false);
+            go.name = model.name;
+            go.transform.localPosition = localPosition;
+            go.transform.localRotation = localRotation;
+            if (go.GetComponentsInChildren<Collider>(true).Length > 0)
+                throw new System.InvalidOperationException($"[BoulleeShadowHallStyle] prop {model.name} brought a collider (presentation contract)");
+            foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = shadows;
+                r.receiveShadows = true;
+            }
+            return go;
+        }
+    }
+}

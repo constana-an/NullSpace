@@ -23,6 +23,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
         _MetalSmoothness ("Bronze smoothness (mode 5)", Range(0, 1)) = 0.55
         _MirrorSmoothness ("Mirror smoothness (mode 6)", Range(0, 1)) = 0.96
         _MetalDiffuse ("Patina diffuse on metal", Range(0, 1)) = 0.25
+        _Flash ("Refusal flash (per renderer, Rendering/BoulleeMirrorArt)", Range(0, 1)) = 0
     }
 
     SubShader
@@ -40,6 +41,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
             half _MetalSmoothness;
             half _MirrorSmoothness;
             half _MetalDiffuse;
+            half _Flash;
         CBUFFER_END
         ENDHLSL
 
@@ -142,6 +144,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
                     c = env * f * _Ambient + direct * f * spec * ao
                       + albedo * _MetalDiffuse * (ambient * ao + direct);
                 }
+                c = lerp(c, half3(0.78h, 0.04h, 0.03h) * 2.2h, _Flash);   // Signal Red, refusal (contract §3.1.4)
                 return half4(c * _Exposure, 1);
             }
             ENDHLSL

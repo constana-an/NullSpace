@@ -1,0 +1,93 @@
+using NullSpace.Puzzles;
+using UnityEngine;
+
+namespace NullSpace.Rendering
+{
+    /// <summary>
+    /// Chapter 5 Boullée shadow hall: while the camera is inside the hall, the scene's main (directional) light becomes
+    /// the mirror's reflected sun: direction = <see cref="MirrorController.CurrentLight"/>, dimmed by the running turn's
+    /// <see cref="MirrorController.LightFactor"/>, soft real-time shadows on. The casters (Blender piers), the pit-edge
+    /// kit and the compiled shell (<c>_RealtimeSun</c>) take that light, so the real shadows on stone continue exactly
+    /// where the shadow surface's CPU mask draws the bridge (same parallel light, same plane): one lighting. Outside the
+    /// hall the light goes back to the style's shadowless sun. Presentation only (the surface never reads a shadow map).
+    /// </summary>
+    [DefaultExecutionOrder(70)]
+    public sealed class BoulleeMirrorLight : MonoBehaviour
+    {
+        [SerializeField] Light mainLight;
+        [SerializeField] MirrorController mirror;
+        [SerializeField] Bounds hall;
+        [SerializeField] Color colour = new Color(1f, 0.86f, 0.68f);
+        [SerializeField] float intensity = 2.4f;
+        [SerializeField] float shadowStrength = 1f;
+
+        Quaternion m_Rotation;
+        float m_Intensity;
+        Color m_Colour;
+        LightShadows m_Shadows;
+        float m_ShadowStrength;
+        bool m_Saved, m_Active;
+
+        public bool Active => m_Active;
+        public Bounds Hall => hall;
+
+        public void Configure(Light light, MirrorController controller, Bounds hallBounds, Color lightColour, float lightIntensity)
+        {
+            mainLight = light;
+            mirror = controller;
+            hall = hallBounds;
+            colour = lightColour;
+            intensity = lightIntensity;
+        }
+
+        void Save()
+        {
+            m_Rotation = mainLight.transform.rotation;
+            m_Intensity = mainLight.intensity;
+            m_Colour = mainLight.color;
+            m_Shadows = mainLight.shadows;
+            m_ShadowStrength = mainLight.shadowStrength;
+            m_Saved = true;
+        }
+
+        void Restore()
+        {
+            if (!m_Saved || mainLight == null) return;
+            mainLight.transform.rotation = m_Rotation;
+            mainLight.intensity = m_Intensity;
+            mainLight.color = m_Colour;
+            mainLight.shadows = m_Shadows;
+            mainLight.shadowStrength = m_ShadowStrength;
+        }
+
+        void LateUpdate()
+        {
+            if (mainLight == null || mirror == null) return;
+            Camera cam = Camera.main;
+            bool inside = cam != null && hall.Contains(cam.transform.position);
+            if (inside && !m_Active)
+            {
+                Save();
+                m_Active = true;
+            }
+            else if (!inside && m_Active)
+            {
+                Restore();
+                m_Active = false;
+            }
+            if (!m_Active) return;
+            Vector3 light = mirror.CurrentLight;
+            mainLight.transform.rotation = Quaternion.LookRotation(light, Mathf.Abs(light.y) > 0.99f ? Vector3.forward : Vector3.up);
+            mainLight.intensity = intensity * mirror.LightFactor;
+            mainLight.color = colour;
+            mainLight.shadows = LightShadows.Soft;
+            mainLight.shadowStrength = shadowStrength;
+        }
+
+        void OnDisable()
+        {
+            if (m_Active) Restore();
+            m_Active = false;
+        }
+    }
+}

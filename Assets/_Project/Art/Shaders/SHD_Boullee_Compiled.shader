@@ -9,7 +9,10 @@
 //        2 unlit = tint x _UnlitLight (the sky seen through the oculus); 4 vertex-lit = albedo x per-corner light.
 // Albedo = tint x texture / _TexMean (the Blender textures are normalised to that linear mean, so the tint is the
 // surface's average colour). Output is linear HDR x _Exposure: the level's Volume (ACES, bloom) tone-maps it together
-// with the real-time gameplay objects. The room is fully baked: no real-time light or shadow is read. SRP Batcher compatible.
+// with the real-time gameplay objects. Rooms are baked; a shadow hall (manifest realtimeSun) also adds the scene's main
+// light x its real-time shadows x _RealtimeSun: the mirror's reflected sun (Rendering/BoulleeMirrorLight), so the
+// piers' real shadows on the banks continue the bridge the shadow surface draws. _RealtimeSun 0 = fully baked (every
+// other room). The shell itself casts no shadow (no ShadowCaster pass). SRP Batcher compatible.
 Shader "NullSpace/SHD_Boullee_Compiled"
 {
     Properties
@@ -24,6 +27,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         _Emissive ("Emissive multiplier (mode 1)", Range(0, 100)) = 24
         _UnlitLight ("Light for unlit surfaces (mode 2)", Range(0, 8)) = 1.5
         _Sheen ("Floor sheen (texture ids 2, 3)", Range(0, 1)) = 0.25
+        _RealtimeSun ("Real-time main light (shadow halls)", Range(0, 4)) = 0
     }
 
     SubShader
@@ -40,6 +44,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             half _Emissive;
             half _UnlitLight;
             half _Sheen;
+            half _RealtimeSun;
         CBUFFER_END
 
         TEXTURE2D(_Light); SAMPLER(sampler_Light);
@@ -61,6 +66,9 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct Attributes
             {
@@ -124,6 +132,12 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 half3 albedo = input.tint * Texture(input.id.x, input.uvTex.xy) / _TexMean;
                 half3 light = mode > 3.5 ? half3(input.uvLight, input.uvTex.z)
                                          : SAMPLE_TEXTURE2D(_Light, sampler_Light, input.uvLight).rgb;
+                [branch] if (_RealtimeSun > 0.001)
+                {
+                    Light ml = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+                    half ndl = saturate(dot(normalize(input.normalWS), ml.direction));
+                    light += ml.color * (ndl * ml.shadowAttenuation * _RealtimeSun);
+                }
                 half3 c = albedo * light;
                 // polished floor: a soft grazing-angle lift scaled by the light that falls on it (no real reflection)
                 [branch] if (input.id.x > 1.5 && input.id.x < 3.5)

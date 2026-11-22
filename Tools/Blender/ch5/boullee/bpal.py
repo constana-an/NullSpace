@@ -24,14 +24,18 @@ SLAB_TILE = 4.0        # Slab texture: 2 x 2 slabs of 2 m
 KEYS = {
     # key: (texture id, sRGB tint, (block width, row height) in metres for Ashlar | metres per repeat | None)
     "wall": (TEX["Ashlar"], "#D9D1C1", (1.8, 0.9)),
-    "riser": (TEX["Ashlar"], "#D6CEBE", (2.4, 1.0)),
-    "tread": (TEX["Ashlar"], "#DAD2C2", (2.4, 1.2)),
+    # treads lighter and risers darker than the plinth (sample polish: the tiers read as separate treads at eye level)
+    "riser": (TEX["Ashlar"], "#C8BFAF", (2.4, 1.0)),
+    "tread": (TEX["Ashlar"], "#E2DACA", (2.4, 1.2)),
     "drum": (TEX["Ashlar"], "#D2CABA", (2.4, 1.2)),
     "plinth": (TEX["Ashlar"], "#D9D1C1", (2.0, 1.0)),
     "entab": (TEX["Smooth"], "#D6CEBE", 3.0),
     "column": (TEX["Smooth"], "#DCD4C4", 2.0),
     "dome": (TEX["Smooth"], "#4A463F", 3.0),
     "band": (FLAT, "#2A2825", None),
+    "tablet": (TEX["Smooth"], "#34312C", 1.5),     # the dark stone tablet round a door's nameplate
+    "pit": (TEX["Ashlar"], "#6B645A", (1.8, 1.2)),  # walls below the shadow surface: darker, the pit reads deep
+    "pit_floor": (TEX["Slab"], "#3E3A34", SLAB_TILE),
     "hall_floor": (TEX["HallFloor"], "#BFB3A0", None),
     "slab_floor": (TEX["Slab"], "#BBAF9C", SLAB_TILE),
     "ceiling": (TEX["Smooth"], "#CFC7B6", 3.0),

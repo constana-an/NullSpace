@@ -65,6 +65,7 @@ namespace NullSpace.EditorTools
         {
             m_Inner.Decorate(ctx);
             var compiled = new List<string>();
+            var compiledRooms = new Dictionary<string, BoulleeCompiledRoom>();
             BoulleeCompiledRoom sunRoom = null;
             Transform sunRoot = null;
             foreach (RoomLayout room in ctx.Level.rooms)
@@ -77,6 +78,7 @@ namespace NullSpace.EditorTools
                 }
                 if (!Apply(root, room, asset)) continue;
                 compiled.Add(room.roomId);
+                compiledRooms[room.roomId] = asset;
                 if (asset.Manifest.sunTravel != null && asset.Manifest.sunTravel.sqrMagnitude > 1e-6f && asset.Manifest.report.oculus.r > 0f)
                 {
                     sunRoom = asset;
@@ -84,6 +86,7 @@ namespace NullSpace.EditorTools
                 }
             }
             Relight(ctx, sunRoom, sunRoot);
+            BoulleeShadowHallStyle.Decorate(ctx, compiledRooms);
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
         }
 
@@ -198,6 +201,33 @@ namespace NullSpace.EditorTools
             bounce.intensity = 2.2f;
             bounce.color = new Color(1f, 0.88f, 0.74f);
             bounce.shadows = LightShadows.None;
+        }
+
+        /// <summary>The analytic sun shaft (SHD_Boullee_Shaft) from <paramref name="top"/> along <paramref name="travel"/>.</summary>
+        internal static MeshRenderer AddShaft(Transform parent, string name, string materialName, Vector3 top, Vector3 travel,
+            float length, float radius, float intensity, float density)
+        {
+            var shaft = new GameObject(name);
+            shaft.transform.SetParent(parent, true);
+            shaft.transform.SetPositionAndRotation(top + travel * (length * 0.5f), Quaternion.FromToRotation(Vector3.up, -travel));
+            shaft.AddComponent<MeshFilter>().sharedMesh = ShaftMesh(radius * 1.15f, length + 1f);
+            var r = shaft.AddComponent<MeshRenderer>();
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(materialName, ShaftShader);
+            mat.SetVector("_Top", top);
+            mat.SetVector("_Axis", travel);
+            mat.SetFloat("_Length", length);
+            mat.SetFloat("_Radius", radius);
+            mat.SetColor("_Color", new Color(1f, 0.90f, 0.74f));
+            mat.SetFloat("_Intensity", intensity);
+            mat.SetFloat("_Density", density);
+            mat.SetFloat("_Edge", 0.35f);
+            mat.SetFloat("_Dust", 0.6f);
+            mat.SetFloat("_Streaks", 0.35f);
+            EditorUtility.SetDirty(mat);
+            r.sharedMaterial = mat;
+            return r;
         }
 
         /// <summary>A capped cylinder along local Y (centred), the shaft's proxy volume.</summary>
@@ -356,6 +386,7 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Exposure", BoulleeLevelStyle.Exposure);
             mat.SetFloat("_Emissive", BoulleeLevelStyle.StarGlow);
             mat.SetFloat("_UnlitLight", BoulleeLevelStyle.SkyLight);
+            mat.SetFloat("_RealtimeSun", Manifest.realtimeSun ? BoulleeShadowHallStyle.ShellRealtimeSun : 0f);
             for (int i = 0; i < BoulleeLevelStyle.TextureNames.Length; i++)
             {
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_{BoulleeLevelStyle.TextureNames[i]}.png");
@@ -417,6 +448,7 @@ namespace NullSpace.EditorTools
             public float texelsPerMetre;
             public string[] hiddenFixtures;
             public Vector3 sunTravel;
+            public bool realtimeSun;
             public ReportData report = new ReportData();
         }
 
@@ -424,6 +456,14 @@ namespace NullSpace.EditorTools
         public sealed class ReportData
         {
             public Oculus oculus = new Oculus();
+            public Shaft shaft = new Shaft();
+
+            /// <summary>A shadow hall's oculus (room-local Unity axes): where its sun shaft starts, and half its size.</summary>
+            [Serializable]
+            public sealed class Shaft
+            {
+                public float x, y, z, half;
+            }
 
             [Serializable]
             public sealed class Oculus
