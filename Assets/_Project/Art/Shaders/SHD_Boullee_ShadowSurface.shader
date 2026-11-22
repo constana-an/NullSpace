@@ -2,18 +2,19 @@
 // Boullee_v1 levels, same per-renderer inputs set by Puzzles/ShadowSurface: _ShadowMask R = solid now, G = solid in the
 // previewed step, B = chasm cell; _ShadowMaskRect, _ShadowMaskSize). Still never reads a shadow map: picture = collider.
 // A4 (ArtBible Ch5_A4_Blender_Lookdev_Rules.md §3): the bridge is the pier's shadow taking form, not a neon outline.
-//   shadow (solid)  shadowed stone: a cool dark slab lit only by the room's ambient (SH), faint grain, a very faint
-//                   0.5 m grid; it darkens a little towards its edge (the umbra rim), so the walkable border reads
-//                   without a line
-//   penumbra        the solid/void border is softened like a real sun shadow: width = distance from the surface to the
-//                   caster along the light (ray against the caster boxes _CasterMin/Max0..3) x _SunTan, the same sun
-//                   angle as the Blender bake and the real-time soft shadows. The 0.5 level stays on the cell border
-//                   (the collider), so "where the shade is more than half" = walkable; a 1 px AA floor keeps it crisp far off
-//   light (void)    almost transparent warm haze over the deep pit, with dust motes on several layers above and below
-//                   the surface: each mote is drawn only where its own point is in light (projected along the light onto
-//                   the mask), so the dust visibly stops at the shadow's edge
-//   preview         cells the next step adds: a ghosted shadow slab, slowly breathing; cells it removes: warm light
-//                   seeping through; the next border as a subdued cool dashed line (no neon)
+// A5 (Ch5_A4_Review ①): the shadow reads as a SOLID SLAB AT WALKWAY HEIGHT with a clear walkable boundary:
+//   shadow (solid)  the banks' own floor stone in shade: the Slab texture + trim map in the banks' exact texture space
+//                   (_SlabOrigin = the room's origin, 4 m repeats), so the 2 m slab joints run on across the chasm (a faint
+//                   3-5 % value step), lit by the room's ambient
+//   edge            a 2-4 cm cool Fresnel line on the slab side (dimmer than the walls), and outside it, over the pit, a
+//                   dark contact band (the slab's thickness seen over its edge)
+//   penumbra        width = distance to the caster along the light x _SunTan (same sun angle as the bake), 8-tap disc,
+//                   only inside the penumbra band (a 5-tap test skips solid / void interiors: frame time, review ①)
+//   light (void)    almost transparent warm haze over the deep pit, dust motes on three layers, each drawn only where its
+//                   own point is in light; over the slab they thin out (no dust within 0.5 m above the bridge)
+//   preview         cells the next step adds: a ghost slab at 0.8 opacity breathing over 1.5 s; cells it removes: warm
+//                   light seeping in; the next border as warm-white dashes (>= 2 px, the open membrane's colour: in this
+//                   chapter "glowing = walkable")
 //   _LightSolid = 1 light is the floor: the slab is warm lit stone, the void a dark haze
 //   _FogLayer = 1   one of the pit's depth-fog sheets: flat colour over chasm cells only (compiled pits hide them)
 // Hand-written HLSL (project rule: no Shader Graph).
@@ -24,19 +25,24 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
         _ShadowMask ("Cell mask (set per renderer)", 2D) = "black" {}
         _ShadowMaskRect ("Mask rect x0 z0 width depth", Vector) = (0, 0, 1, 1)
         _ShadowMaskSize ("Mask size nx nz 1/nx 1/nz", Vector) = (1, 1, 1, 1)
-        _ShadowColor ("Shadowed stone albedo, alpha = opacity", Color) = (0.34, 0.35, 0.40, 0.97)
-        _GridColor ("Grid (multiplier)", Color) = (0.82, 0.84, 0.90, 1)
+        _ShadowColor ("Shadowed stone albedo, alpha = opacity", Color) = (0.50, 0.48, 0.46, 0.985)
+        [NoScaleOffset] _SlabTex ("Banks' floor texture (TEX_Boullee_Slab)", 2D) = "grey" {}
+        [NoScaleOffset] _SlabTrim ("Its trim map (TEX_Boullee_Slab_N)", 2D) = "bump" {}
+        _SlabOrigin ("Banks' texture origin xz (room origin), metres per repeat", Vector) = (0, 0, 4, 0)
+        _EdgeColor ("Cool Fresnel edge (HDR, below the walls' luminance)", Color) = (0.36, 0.42, 0.52, 1)
+        _EdgeMetres ("Edge line width (m)", Float) = 0.03
+        _ContactMetres ("Contact band over the pit (m)", Float) = 0.07
         _LitColor ("Lit floor albedo (_LightSolid)", Color) = (0.80, 0.72, 0.60, 0.96)
         _HazeColor ("Light haze over the pit", Color) = (1.0, 0.84, 0.62, 0.05)
         _MoteColor ("Dust motes in the light (HDR)", Color) = (0.9, 0.76, 0.56, 1)
-        _PreviewColor ("Preview ghost: opacity of the shadow-to-be", Color) = (1, 1, 1, 0.62)
+        _PreviewColor ("Preview ghost: opacity of the shadow-to-be", Color) = (1, 1, 1, 0.8)
         _PreviewLossColor ("Preview: light seeping in", Color) = (1.0, 0.86, 0.66, 0.22)
-        _OutlineColor ("Preview outline", Color) = (0.70, 0.76, 0.88, 0.7)
+        [HDR] _OutlineColor ("Preview outline (warm white = the open membrane)", Color) = (1.35, 1.15, 0.88, 1)
         _FogColor ("Fog layer colour", Color) = (0.03, 0.028, 0.03, 0.3)
         _SunTan ("tan(sun angular diameter)", Float) = 0.0244
         _MinPenumbra ("Penumbra width at the caster (m)", Float) = 0.02
         _RimMetres ("Umbra rim width (m)", Float) = 0.30
-        _Ambient ("Ambient (SH) multiplier", Float) = 2.0
+        _Ambient ("Ambient (SH) multiplier", Float) = 2.4
         _Exposure ("Exposure", Float) = 1.45
         _CasterMin0 ("Caster 0 min (w = 1 if used)", Vector) = (0, 0, 0, 0)
         _CasterMax0 ("Caster 0 max", Vector) = (0, 0, 0, 0)
@@ -66,12 +72,17 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_ShadowMask);
             SAMPLER(sampler_linear_clamp);
+            TEXTURE2D(_SlabTex); SAMPLER(sampler_SlabTex);
+            TEXTURE2D(_SlabTrim);
             CBUFFER_START(UnityPerMaterial)
                 float4 _ShadowMask_ST;
                 float4 _ShadowMaskRect;
                 float4 _ShadowMaskSize;
                 half4 _ShadowColor;
-                half4 _GridColor;
+                float4 _SlabOrigin;
+                half4 _EdgeColor;
+                float _EdgeMetres;
+                float _ContactMetres;
                 half4 _LitColor;
                 half4 _HazeColor;
                 half4 _MoteColor;
@@ -127,6 +138,24 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 return saturate(s + 1.0 - m.b);
             }
 
+            // the same field, cubic B-spline reconstructed (4 bilinear taps, ~2-cell support): its 0.5 contour runs
+            // straight along a diagonal border instead of tracing the 6.25 cm staircase of the cells (A5)
+            float WalkS(float2 uv, float channel)
+            {
+                float2 n = _ShadowMaskSize.xy;
+                float2 st = uv * n - 0.5;
+                float2 i = floor(st), f = st - i;
+                float2 f2 = f * f, f3 = f2 * f;
+                float2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0;
+                float2 w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0;
+                float2 w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0;
+                float2 w3 = f3 / 6.0;
+                float2 g0 = w0 + w1, g1 = w2 + w3;
+                float2 h0 = (i - 0.5 + w1 / g0) / n, h1 = (i + 1.5 + w3 / g1) / n;
+                return g0.y * (g0.x * Walk(float2(h0.x, h0.y), channel) + g1.x * Walk(float2(h1.x, h0.y), channel))
+                     + g1.y * (g0.x * Walk(float2(h0.x, h1.y), channel) + g1.x * Walk(float2(h1.x, h1.y), channel));
+            }
+
             // distance along the light from p to the nearest caster (slab test against the boxes grown by 0.4 m so
             // points just outside the shadow still find their caster); large when nothing is near
             float CasterDistance(float3 p, float3 l)
@@ -147,15 +176,26 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 return best;
             }
 
-            // soft shadow coverage at xz: the walkable field averaged over a disc of the penumbra's width (12 taps)
+            // soft shadow coverage at xz: the walkable field averaged over a disc of the penumbra's width (8 taps + centre)
             float Soft(float2 xz, float radius, float channel)
             {
-                static const float2 disc[12] = {
-                    float2(1, 0), float2(0.5, 0.866), float2(-0.5, 0.866), float2(-1, 0), float2(-0.5, -0.866), float2(0.5, -0.866),
-                    float2(0.5, 0.0), float2(0.25, 0.433), float2(-0.25, 0.433), float2(-0.5, 0.0), float2(-0.25, -0.433), float2(0.25, -0.433) };
-                float sum = Walk(ToUV(xz), channel) * 2.0;
-                [unroll] for (int k = 0; k < 12; k++) sum += Walk(ToUV(xz + disc[k] * radius), channel);
-                return sum / 14.0;
+                static const float2 disc[8] = {
+                    float2(1, 0), float2(0.707, 0.707), float2(0, 1), float2(-0.707, 0.707),
+                    float2(-1, 0), float2(-0.707, -0.707), float2(0, -1), float2(0.707, -0.707) };
+                static const float rr[8] = { 1.0, 0.55, 1.0, 0.55, 1.0, 0.55, 1.0, 0.55 };
+                float sum = WalkS(ToUV(xz), channel) * 2.0;
+                [unroll] for (int k = 0; k < 8; k++) sum += WalkS(ToUV(xz + disc[k] * (radius * rr[k])), channel);
+                return sum / 10.0;
+            }
+
+            // 1 / 0 when the whole disc of `radius` round xz is solid / void (4 taps on its rim + the centre), else -1
+            float Uniform(float2 xz, float radius, float channel, out float centre)
+            {
+                centre = Walk(ToUV(xz), channel);
+                float a = Walk(ToUV(xz + float2(radius, 0)), channel), b = Walk(ToUV(xz - float2(radius, 0)), channel);
+                float c = Walk(ToUV(xz + float2(0, radius)), channel), d = Walk(ToUV(xz - float2(0, radius)), channel);
+                float lo = min(min(min(a, b), min(c, d)), centre), hi = max(max(max(a, b), max(c, d)), centre);
+                return lo > 0.999 ? 1.0 : (hi < 0.001 ? 0.0 : -1.0);
             }
 
             // dust motes on a horizontal layer h metres above (or below) the surface, seen along the view ray; drawn
@@ -194,51 +234,67 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 float3 l = normalize(_MainLightPosition.xyz);
                 if (l.y < 0.05) l = normalize(float3(l.x, 0.05, l.z));
                 float3 p = i.positionWS;
-                float2 uv = ToUV(p.xz);
-                float metresPerCell = _ShadowMaskRect.z * _ShadowMaskSize.z;
-
-                // penumbra: width from the distance to the caster along the light; never below one pixel (AA)
-                float t = CasterDistance(p, l);
                 float pixel = length(fwidth(p.xz));
+                bool lightFloor = _LightSolid > 0.5;
+
+                // penumbra width from the distance to the caster along the light; the band where the disc (plus the
+                // B-spline's two cells) is mixed is the only place that pays for the soft field
+                float t = CasterDistance(p, l);
                 float width = t < 1e3 ? max(t * _SunTan, _MinPenumbra) : _MinPenumbra;
                 float radius = max(width * 0.5, pixel * 0.7);
-                float shade = Soft(p.xz, radius, 0);                 // 1 in full shadow, 0.5 on the cell border
-                // keep the 0.5 level exactly on the collider's border: sharpen the averaged field around 0.5 a little
-                // when the hard field disagrees (thin features would otherwise lose their middle)
-                float hard = Walk(uv, 0);
-                shade = lerp(shade, hard, 0.15);
-
-                // distance inside the shadow from its border (metres), for the umbra rim
-                float inner = saturate(Soft(p.xz, _RimMetres * 0.5, 0) * 2.0 - 1.0);
+                float bandR = max(radius + 0.14, pixel * 2.0);
+                float hard;
+                float uni = Uniform(p.xz, bandR, 0, hard);
+                float shade = uni, wide = uni, axial = 1.0;
+                if (uni < 0.0)
+                {
+                    shade = Soft(p.xz, radius, 0);
+                    wide = shade;
+                    // the border's direction in the plane (world gradient of the field): the thin edge line and the
+                    // contact band are drawn only where the border runs along a room axis (the bridge, the banks).
+                    // On a diagonal border the cells' staircase modulates the field's gradient, and a line of fixed
+                    // width in metres shows every step as a tooth; there the soft fill alone marks the border
+                    const float e = 0.25;   // wide enough to average a near-axis staircase (steps several cells long)
+                    float2 gw = float2(WalkS(ToUV(p.xz + float2(e, 0)), 0) - WalkS(ToUV(p.xz - float2(e, 0)), 0),
+                                       WalkS(ToUV(p.xz + float2(0, e)), 0) - WalkS(ToUV(p.xz - float2(0, e)), 0));
+                    float gl = length(gw);
+                    axial = gl > 1e-3 ? smoothstep(0.97, 0.995, max(abs(gw.x), abs(gw.y)) / gl) : 0.0;
+                }
+                // signed distance to the border in metres (+ on the slab) for the edge line and the contact band
+                float sg = max(length(float2(ddx(wide), ddy(wide))) / max(pixel, 1e-5), 1e-3);
+                float dEdge = uni < 0.0 ? (wide - 0.5) / sg : (uni > 0.5 ? 10.0 : -10.0);
 
                 float3 cam = _WorldSpaceCameraPos;
                 float3 view = normalize(p - cam);
                 half3 ambient = SampleSH(half3(0, 1, 0)) * _Ambient;
+                ambient = lerp(dot(ambient, half3(0.3h, 0.5h, 0.2h)).xxx, ambient, 0.5h);   // the slab is grey stone, not tan
 
-                // the shadowed slab: stone in shade
-                float2 w = p.xz;
-                half grain = (Noise(w * 3.1) * 0.6 + Noise(w * 11.0) * 0.3 + Noise(w * 37.0) * 0.1) - 0.5;
-                float2 gg = abs(frac(w * 2.0) - 0.5);
-                float2 gw = fwidth(w * 2.0);
-                half grid = saturate(1.0 - min((0.5 - gg.x) / max(gw.x * 1.2, 1e-4), (0.5 - gg.y) / max(gw.y * 1.2, 1e-4)));
-                half gridFade = saturate(1.0 - max(gw.x, gw.y) * 1.5);
-                bool lightFloor = _LightSolid > 0.5;
+                // the slab: the banks' floor stone in shade, in the banks' own texture space (joints run on)
+                float2 suv = (p.xz - _SlabOrigin.xy) / _SlabOrigin.z;
+                half4 stex = SAMPLE_TEXTURE2D(_SlabTex, sampler_SlabTex, suv);
+                half4 strim = SAMPLE_TEXTURE2D(_SlabTrim, sampler_SlabTex, suv);
+                half value = stex.r / 0.62h;                            // the texture's linear mean (gen_textures TARGET_MEAN)
+                half joint = lerp(1.0h, strim.b, 0.6h);                 // sunk joints: a 3-5 % darker line
                 half3 slabAlbedo = lightFloor ? _LitColor.rgb : _ShadowColor.rgb;
-                half3 slab = slabAlbedo * (1.0h + grain * 0.30h);
-                slab *= lerp(1.0h, _GridColor.rgb, grid * gridFade * 0.5h);
-                slab *= lerp(0.72h, 1.0h, inner);                      // umbra rim: a touch darker towards the edge
-                // shadowed stone is lit by the room, not by the sun: the probe's ambient plus a little of the main
-                // light's bounce (the lit banks around it), so its grain and grid stay readable
-                slab *= lightFloor ? _MainLightColor.rgb * 0.6h + ambient : ambient + _MainLightColor.rgb * 0.035h;
+                half3 slab = slabAlbedo * lerp(1.0h, value, 0.5h) * joint;
+                slab *= lightFloor ? _MainLightColor.rgb * 0.6h + ambient : ambient + _MainLightColor.rgb * 0.05h;
+                // the walkable boundary: a thin cool Fresnel line on the slab side (stronger at grazing angles)
+                half graze = 0.45h + 0.55h * pow(1.0h - saturate(abs(view.y)), 2.0h);
+                float ew = max(_EdgeMetres, pixel * 1.2);
+                half edgeLine = (dEdge > 0.0 && dEdge < ew * 1.6) ? (1.0h - smoothstep(ew * 0.6, ew * 1.6, dEdge)) : 0.0h;
+                edgeLine *= axial;
+                if (!lightFloor) slab = lerp(slab, _EdgeColor.rgb * graze, edgeLine * 0.85h);
 
-                // the light over the pit: thin haze + motes on five layers (above and below the surface)
+                // the light over the pit: thin haze + motes on three layers; over the slab they thin out
                 half motes = 0;
                 motes += Motes(cam, view, p.y, 0.35, l, 1.0);
-                motes += Motes(cam, view, p.y, 1.1, l, 2.0);
-                motes += Motes(cam, view, p.y, 2.2, l, 3.0);
+                motes += Motes(cam, view, p.y, 1.3, l, 2.0);
                 motes += Motes(cam, view, p.y, -0.8, l, 4.0) * 0.5h;
-                motes *= 0.6h;
-                half3 haze = lightFloor ? half3(0.03h, 0.03h, 0.035h) : _HazeColor.rgb * _MainLightColor.rgb * 0.5h;
+                motes *= 0.6h * (1.0h - shade) * (1.0h - shade);
+                // the haze over the lit pit is a faint veil, not a sheet: capped in brightness so a strong mirror light
+                // does not paint an orange floor at walkway height (the pit must read deep, review ①)
+                half3 haze = lightFloor ? half3(0.03h, 0.03h, 0.035h)
+                                        : _HazeColor.rgb * min(dot(_MainLightColor.rgb, half3(0.3h, 0.5h, 0.2h)), 1.0h) * 0.35h;
                 half hazeA = lightFloor ? 0.5h : _HazeColor.a;
                 half3 voidRgb = haze;
                 half voidA = hazeA;
@@ -246,36 +302,41 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 {
                     voidRgb = lerp(haze, _MoteColor.rgb, saturate(motes));
                     voidA = saturate(hazeA + motes * 0.8h);
+                    // the slab's thickness seen over its edge: a dark contact band on the pit side
+                    float cw = max(_ContactMetres, pixel * 1.5);
+                    half contact = (dEdge < 0.0 && dEdge > -cw * 1.5) ? (1.0h - smoothstep(cw * 0.5, cw * 1.5, -dEdge)) : 0.0h;
+                    contact *= axial;
+                    voidRgb = lerp(voidRgb, half3(0.012h, 0.011h, 0.010h), contact);
+                    voidA = max(voidA, contact * 0.9h);
                 }
 
                 // compose: shade = coverage of the slab (soft penumbra)
                 half a = _ShadowColor.a * shade;
-                half3 rgb = slab;
-                half4 col = half4(lerp(voidRgb, rgb, saturate(a / max(a + voidA * (1.0 - a), 1e-4))), saturate(a + voidA * (1.0 - a)));
-                // the void side of the penumbra is in partial light: a faint warm lift right at the edge
-                col.rgb += _HazeColor.rgb * _MainLightColor.rgb * 0.03h * (1.0h - abs(shade * 2.0h - 1.0h)) * (lightFloor ? 0.0h : 1.0h);
+                half4 col = half4(lerp(voidRgb, slab, saturate(a / max(a + voidA * (1.0 - a), 1e-4))), saturate(a + voidA * (1.0 - a)));
 
                 if (_PreviewOn > 0.5)
                 {
-                    half breathe = 0.75h + 0.25h * sin(_Time.y * 2.4);
-                    float ghost = Soft(p.xz, radius, 1);               // the next step's soft shadow
+                    half breathe = 0.80h + 0.20h * sin(_Time.y * (6.2832 / 1.5));   // 1.5 s
+                    float gh;
+                    float guni = Uniform(p.xz, bandR, 1, gh);
+                    float ghost = guni < 0.0 ? Soft(p.xz, radius, 1) : guni;
                     half gain = saturate(ghost - shade);               // shadow that will appear
                     half loss = saturate(shade - ghost);               // shadow that will go
-                    // the shadow-to-be: the same shadowed stone, ghosted (half opacity, slowly breathing)
+                    half3 ghostSlab = _ShadowColor.rgb * lerp(1.0h, value, 0.5h) * joint * (ambient + 0.05h);
                     half ga = gain * _PreviewColor.a * breathe;
-                    col.rgb = lerp(col.rgb, slab, ga / max(col.a + ga * (1.0h - col.a), 1e-3h));
+                    col.rgb = lerp(col.rgb, ghostSlab, ga / max(col.a + ga * (1.0h - col.a), 1e-3h));
                     col.a = saturate(col.a + ga * (1.0h - col.a));
-                    // the shadow that will go: warm light seeping into it
                     half la = loss * _PreviewLossColor.a * breathe;
                     col.rgb = lerp(col.rgb, _PreviewLossColor.rgb * ambient * 1.6h, la);
-                    // the next border: a subdued dashed line, ~1.5 px
-                    float fn = Walk(uv, 1);
+                    // the next border: warm-white dashes, at least 2 px wide on screen
+                    float fn = guni < 0.0 ? ghost : guni;
                     float fwn = max(length(float2(ddx(fn), ddy(fn))), 1e-5);
-                    float edgeN = (fn > 0.02 && fn < 0.98) ? 1.0 - smoothstep(0.75, 1.6, abs(fn - 0.5) / fwn) : 0.0;
+                    float edgeN = (fn > 0.02 && fn < 0.98) ? 1.0 - smoothstep(1.0, 1.8, abs(fn - 0.5) / fwn) : 0.0;
                     float s = p.x + p.z;
-                    half dash = step(0.45, frac(s * 1.4 - _Time.y * 0.5));
-                    col.rgb = lerp(col.rgb, _OutlineColor.rgb * (ambient + 0.25h), edgeN * dash * _OutlineColor.a);
-                    col.a = max(col.a, edgeN * dash * _OutlineColor.a);
+                    half dash = step(0.42, frac(s * 1.25 - _Time.y * 0.5));
+                    half o = edgeN * dash * breathe;
+                    col.rgb = lerp(col.rgb, _OutlineColor.rgb, o);
+                    col.a = max(col.a, o);
                 }
                 col.rgb *= _Exposure;
                 return col;

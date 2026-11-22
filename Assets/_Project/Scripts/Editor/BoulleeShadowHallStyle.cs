@@ -46,6 +46,8 @@ namespace NullSpace.EditorTools
         /// <summary>Sun's angular diameter (degrees) used for the bridge's penumbra: the same value as the Blender bake
         /// (BoulleeRooms.json sunAngle of the shadow hall) and the real-time soft shadows (look-dev rules §3).</summary>
         public const float SunAngleDegrees = 1.4f;
+        /// <summary>= bpal.py SLAB_TILE: metres per repeat of the banks' floor texture.</summary>
+        public const float SlabTile = 4f;
 
         public static void Decorate(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
         {
@@ -220,6 +222,12 @@ namespace NullSpace.EditorTools
             surface.SetFloat("_LightSolid", s.IsLightRule ? 1f : 0f);
             surface.SetFloat("_FogLayer", 0f);
             surface.SetFloat("_SunTan", Mathf.Tan(SunAngleDegrees * Mathf.Deg2Rad));
+            // A5: the slab is the banks' own floor stone, in the banks' texture space (compiled room: planar room-local
+            // metres / 4, bpal SLAB_TILE), so the 2 m joints run on across the chasm
+            RoomLayout hallRoom = level.Room(s.roomId);
+            surface.SetTexture("_SlabTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Slab.png"));
+            surface.SetTexture("_SlabTrim", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Slab_N.png"));
+            surface.SetVector("_SlabOrigin", new Vector4(hallRoom.position.x, hallRoom.position.z, SlabTile, 0f));
             var casters = level.casters.Where(c => c.roomId == s.roomId).Take(4).ToList();
             for (int i = 0; i < 4; i++)
             {

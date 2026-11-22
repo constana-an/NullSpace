@@ -28,6 +28,8 @@ namespace NullSpace.Puzzles
     /// <c>probe label</c> (logs ROTATE mode, HUD hint, cut hold, lit fold rims).</item>
     /// <item><c>tap K</c>, <c>press K</c>, <c>release K</c>: Input System keyboard state events (key names of
     /// <see cref="Key"/>); never the desktop.</item>
+    /// <item>A5: <c>walkto x y z [timeout]</c>, <c>walkdoor x y z [timeout]</c> (held W, steered; walkdoor ends one door
+    /// traversal later), <c>expect room R | complete | solid x y z | nofall</c> — a route tour PASSes only if it is played.</item>
     /// <item><c>connect a b</c> (discover both, <see cref="RoomGraphManager.TryConnect"/>), <c>fold a b</c>,
     /// <c>roompose roomId identity|X 1 Z -1 …</c> (a saved pose; the player is not moved).</item>
     /// </list>
@@ -49,9 +51,11 @@ namespace NullSpace.Puzzles
             ["wait"] = (1, 1), ["shot"] = (1, 1), ["frames"] = (2, 2), ["probe"] = (1, 1),
             ["tap"] = (1, 1), ["press"] = (1, 1), ["release"] = (1, 1),
             ["connect"] = (2, 2), ["fold"] = (2, 2), ["roompose"] = (2, 9),
+            ["walkto"] = (3, 4), ["walkdoor"] = (3, 4), ["expect"] = (1, 4),
         };
 
-        static readonly string[] NumericSteps = { "feet", "lookat", "look", "wait" };
+        static readonly string[] NumericSteps = { "feet", "lookat", "look", "wait", "walkto", "walkdoor" };
+        static readonly string[] Expectations = { "room", "complete", "solid", "nofall" };
 
         /// <summary>First problem in a step list (unknown step, wrong argument count, bad number / key / axis), or null.</summary>
         public static string ValidateSteps(IReadOnlyList<string> steps)
@@ -68,6 +72,8 @@ namespace NullSpace.Puzzles
                 if (NumericSteps.Contains(w[0]) && w.Skip(1).Any(a => !TryNum(a, out _))) return where + ": not a number";
                 if (w[0] == "face" && !TryNum(w[2], out _)) return where + ": distance is not a number";
                 if (w[0] == "frames" && !TryNum(w[2], out _)) return where + ": seconds is not a number";
+                if (w[0] == "expect" && !Expectations.Contains(w[1])) return where + ": expect room|complete|solid|nofall";
+                if (w[0] == "expect" && w[1] == "solid" && (n != 4 || w.Skip(2).Any(a => !TryNum(a, out _)))) return where + ": expect solid x y z";
                 if ((w[0] == "tap" || w[0] == "press" || w[0] == "release") && !Enum.TryParse(w[1], true, out Key _))
                     return where + ": unknown key";
                 if (w[0] == "roompose" && w[2] != "identity")
@@ -195,6 +201,13 @@ namespace NullSpace.Puzzles
                     yield return null;
                     break;
                 }
+                case "walkto":
+                case "walkdoor":
+                    yield return Walk(new Vector3(Num(w[1]), Num(w[2]), Num(w[3])), w[0] == "walkdoor", w.Length > 4 ? Num(w[4]) : 10f);
+                    break;
+                case "expect":
+                    yield return Expect(w);
+                    break;
                 case "roompose":
                 {
                     RoomShell shell = FindObjectsByType<RoomShell>(FindObjectsInactive.Include, FindObjectsSortMode.None)
@@ -211,6 +224,75 @@ namespace NullSpace.Puzzles
                     break;
                 }
             }
+        }
+
+        /// <summary>A5: real walking (held W, steered toward the target each frame): <c>walkto</c> stops within 0.35 m of
+        /// the target (horizontal), <c>walkdoor</c> walks at a door until the player has gone through it (one more door
+        /// traversal), then 0.3 s on. Fails on timeout.</summary>
+        IEnumerator Walk(Vector3 target, bool door, float timeout)
+        {
+            var traversal = FindAnyObjectByType<DoorTraversalController>();
+            int before = traversal != null ? traversal.TraversalCount : 0;
+            m_Camera.SetPitch(0f);
+            m_Held.Add(Key.W); QueueKeys();
+            float end = Time.realtimeSinceStartup + timeout;
+            bool done = false;
+            while (Time.realtimeSinceStartup < end)
+            {
+                if (door ? traversal != null && traversal.TraversalCount > before
+                         : Vector3.ProjectOnPlane(target - m_Motor.FeetPosition, Vector3.up).magnitude < 0.35f) { done = true; break; }
+                if (traversal == null || !traversal.IsTransitioning)
+                {
+                    Vector3 d = Vector3.ProjectOnPlane(target - m_Motor.transform.position, m_Motor.Up);
+                    if (d.sqrMagnitude > 1e-4f) m_Motor.transform.rotation = Quaternion.LookRotation(d, m_Motor.Up);
+                }
+                yield return null;
+            }
+            if (done && door) { float on = Time.realtimeSinceStartup + 0.3f; while (Time.realtimeSinceStartup < on) yield return null; }
+            m_Held.Remove(Key.W); QueueKeys();
+            yield return Wait(0.3f);
+            Debug.Log($"[Tour] walk {(door ? "door" : "to")} {target} {(done ? "ok" : "TIMEOUT")} at {m_Motor.FeetPosition}");
+            if (!done) yield return Fail($"walk {(door ? "door" : "to")} {target} timed out");
+        }
+
+        /// <summary>A5: <c>expect room R</c> (the player's room), <c>expect complete</c> (EXIT reached), <c>expect solid x y z</c>
+        /// (a shadow surface is solid there), <c>expect nofall</c> (never fell into a pit).</summary>
+        IEnumerator Expect(string[] w)
+        {
+            string problem = null;
+            switch (w[1])
+            {
+                case "room":
+                {
+                    var graph = FindAnyObjectByType<RoomGraphManager>();
+                    string room = graph != null && graph.PlayerRoom != null ? graph.PlayerRoom.RoomId : "(none)";
+                    if (w.Length < 3 || room != w[2]) problem = $"in {room}, expected {(w.Length > 2 ? w[2] : "?")}";
+                    break;
+                }
+                case "complete":
+                {
+                    var puzzle = FindAnyObjectByType<PuzzleDirector>();
+                    float end = Time.realtimeSinceStartup + 3f;
+                    while (puzzle != null && puzzle.State == PuzzleState.Playing && Time.realtimeSinceStartup < end) yield return null;
+                    if (puzzle == null || puzzle.State == PuzzleState.Playing) problem = "level not complete";
+                    break;
+                }
+                case "solid":
+                {
+                    var p = new Vector3(Num(w[2]), Num(w[3]), Num(w[4]));
+                    var mirrors = MirrorSystem.Find();
+                    if (mirrors == null || !mirrors.Surfaces.Any(s => s.IsSolidAt(p))) problem = $"no solid shadow at {p}";
+                    break;
+                }
+                case "nofall":
+                {
+                    var mirrors = MirrorSystem.Find();
+                    if (mirrors != null && mirrors.FallCount > 0) problem = $"fell {mirrors.FallCount} time(s)";
+                    break;
+                }
+            }
+            Debug.Log($"[Tour] expect {string.Join(" ", w.Skip(1))} {(problem == null ? "ok" : problem)}");
+            if (problem != null) yield return Fail("expect " + problem);
         }
 
         IEnumerator LookAt(Vector3 point)

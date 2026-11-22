@@ -41,13 +41,13 @@
       "form": "domeHall",
       "floorRadius": 10.0,
       "plinthHeight": 4.0,
-      "tiers": 10,
-      "rise": 1.0,
+      "tiers": 6,
+      "rise": 0.9,
       "tread": 1.2,
-      "domeRadius": 24.0,
-      "springing": 24.5,
+      "domeRadius": 19.0,
+      "springing": 17.0,
       "columns": 40,
-      "oculusDeg": 84.0,
+      "oculusDeg": 81.0,
       "bayWidth": 10.0,
       "bayCeiling": 3.75,
       "segments": 192,
@@ -56,38 +56,42 @@
       "cofferDepth": 0.9,
       "plinthPrefix": "Plinth_",
       "sun": {
-        "x": -0.05,
-        "y": -1.0,
-        "z": 0.18
+        "x": 0.069,
+        "y": -0.995,
+        "z": -0.083
       },
-      "sunAngle": 1.4,
-      "sunStrength": 14.0
+      "sunAngle": 0.53,
+      "sunStrength": 14.0,
+      "fillPower": 1300.0,
+      "bouncePower": 1600.0
     },
     {
       "levelId": "Sandbox_Boullee_02",
       "roomId": "Room_A",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 100.0
+      "lampPower": 100.0,
+      "bouncePower": 30.0
     },
     {
       "levelId": "Sandbox_Boullee_02",
       "roomId": "Room_E",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 100.0
+      "lampPower": 100.0,
+      "bouncePower": 30.0
     },
     {
       "levelId": "Sandbox_Boullee_02",
       "roomId": "Room_B",
       "form": "pitHall",
       "oculusSize": 2.8,
-      "fillPower": 900.0,
+      "fillPower": 600.0,
       "bouncePower": 500.0,
       "sunStrength": 18.0,
       "sunAngle": 1.4,
       "diffuseBounces": 8,
-      "pitGlowPower": 60.0
+      "pitGlowPower": 150.0
     }
   ]
 }

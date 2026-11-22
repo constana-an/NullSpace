@@ -10,7 +10,10 @@ TEX_Boullee_HallFloor.png 2048, NOT tiling: 24 m square centred on the hall; con
 TEX_Boullee_Slab.png      1024, tiles: 2 x 2 floor slabs of 2 m with dark inlay joints
 TEX_Boullee_Dark.png      1024, tiles: polished dark stone (A4): near-uniform body, faint cloud, fine pale flecks and
                           a few hairline veins (the tint makes it near-black; the shader adds the polish)
-A4: the limestones (Ashlar, Smooth) gain fine pitting (small dark pores) so they read rough next to the polished stone.
+TEX_Boullee_Brick.png     1024, tiles (A5): small rough stone, 4 x 4 running bond, sunk mortar: LOWER pit walls only
+TEX_Boullee_<name>_N.png  (A5) the trim map of each: RG normal (OpenGL), B micro AO, linear; from the same height field
+A5 (review ③): one ashlar module (1.2 x 0.6 m), joints only 13 % darker, rounded 1.5 cm bevels in the trim map, per-block
++-5 % value and a faint hue shift, worn lighter arrises, sparse low-contrast pores (speckle < 1 %, printed per texture).
 Tileable noise is 4D noise on a torus (x = cos u, y = sin u, z = cos v, w = sin v), so every repeat is seamless.
 """
 import math
@@ -134,7 +137,23 @@ def joints(g, fu, fv, width_u, width_v):
     return g.mn(ju, jv), g.mn(g.sstep(width_u, width_u * 6, du), g.sstep(width_v, width_v * 6, dv))
 
 
+def bevel_height(g, fu, fv, bw_u, bw_v, jw_u, jw_v, recess=0.3):
+    """A5 trim height (0 = joint bottom, 1 = block face): a recessed joint (jw, fractions of the block) and a rounded
+    1-2 cm bevel (bw) from the joint up to the face. Distances in block fractions (u, v scaled separately)."""
+    du = g.mn(fu, g.sub(1.0, fu))
+    dv = g.mn(fv, g.sub(1.0, fv))
+    # rounded arris: quarter-circle-ish ramp (smoothstep) from the joint's edge over the bevel width
+    hu = g.sstep(jw_u, jw_u + bw_u, du)
+    hv = g.sstep(jw_v, jw_v + bw_v, dv)
+    h = g.mn(hu, hv)
+    return g.add(recess, g.mul(h, 1.0 - recess))
+
+
 def ashlar(g):
+    """A5 (review ③): large dressed ashlar, one module for the chapter (bpal ASHLAR_MODULE = 1.2 x 0.6 m, 4 x 4 per
+    repeat, running bond). Joints only 10-15 % darker than the face (they read by the baked bevel normal / AO, not by
+    paint), per-block value +-4-6 % and a faint warm / cool hue shift, lighter worn arrises (+3-5 %, broken by noise),
+    pores < 1 % and low contrast."""
     n = 4.0
     U, Vv = g.mul(g.u, n), g.mul(g.v, n)
     row = g.floor(Vv)
@@ -145,33 +164,64 @@ def ashlar(g):
     jm, arris = joints(g, fu, fv, 0.0055, 0.011)
     tone = g.white(g.mod(col, n), g.mod(row, n), 3.0)                      # per block (periodic over the tile)
     tone2 = g.white(g.mod(col, n), g.mod(row, n), 7.0)
+    hue = g.white(g.mod(col, n), g.mod(row, n), 17.0)
     cloud = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.18, detail=4.0, seed=1.0)  # mottle across blocks
     grain = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.004, detail=2.0, seed=5.0)
-    # inside each block: a soft gradient (bedding) shifted per block
+    wear_n = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.012, detail=3.0, seed=41.0)
     bed = g.sstep(0.0, 1.0, g.add(fv, g.mul(g.sub(tone2, 0.5), 0.6)))
-    stone = g.add(0.80, g.mul(g.sub(tone, 0.5), 0.10))
-    stone = g.add(stone, g.mul(g.sub(cloud, 0.5), 0.16))
-    stone = g.add(stone, g.mul(g.sub(grain, 0.5), 0.07))
-    stone = g.add(stone, g.mul(g.sub(bed, 0.5), 0.025))
-    stone = g.mul(stone, g.add(0.94, g.mul(arris, 0.06)))                   # worn arrises: a hair darker at edges
-    stone = g.mul(stone, g.sub(1.0, g.mul(pores(g, 0.0021, 21.0), 0.22)))   # A4: limestone pitting
-    return g.mixf(jm, 0.50, stone)
+    stone = g.add(0.80, g.mul(g.sub(tone, 0.5), 0.085))                     # +-5 % per block
+    stone = g.add(stone, g.mul(g.sub(cloud, 0.5), 0.09))
+    stone = g.add(stone, g.mul(g.sub(grain, 0.5), 0.05))
+    stone = g.add(stone, g.mul(g.sub(bed, 0.5), 0.02))
+    # worn arrises: a little lighter where the edge is chipped / handled (arris = 0 at the edge -> 1 inside)
+    wear = g.mul(g.sub(1.0, arris), g.sstep(0.42, 0.62, wear_n))
+    stone = g.mul(stone, g.add(1.0, g.mul(wear, 0.045)))
+    stone = g.mul(stone, g.sub(1.0, g.mul(pores(g, 0.0021, 21.0, 0.80, 0.86), 0.10)))
+    value = g.mixf(jm, g.mul(stone, 0.87), stone)                            # joint 13 % darker
+    height = bevel_height(g, fu, fv, 0.0125, 0.025, 0.0035, 0.007)           # 1.5 cm bevel, ~4 mm joint
+    height = g.add(height, g.mul(g.sub(cloud, 0.5), 0.04))                  # a faint dressed-face undulation
+    return dict(value=value, height=height, hue=hue)
 
 
-def pores(g, feature, seed):
+def brick(g):
+    """A5: small rough brick-stone for the LOWER pit walls only (bpal BRICK_MODULE): 4 x 4 per repeat, running bond,
+    wider sunk mortar, rough split faces, stronger per-brick variation (top solemn, bottom coarse)."""
+    n = 4.0
+    U, Vv = g.mul(g.u, n), g.mul(g.v, n)
+    row = g.floor(Vv)
+    off = g.mul(g.mod(row, 2.0), 0.5)
+    bu = g.add(U, off)
+    col = g.floor(bu)
+    fu, fv = g.fract(bu), g.fract(Vv)
+    jm, arris = joints(g, fu, fv, 0.022, 0.044)
+    tone = g.white(g.mod(col, n), g.mod(row, n), 51.0)
+    hue = g.white(g.mod(col, n), g.mod(row, n), 53.0)
+    cloud = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.05, detail=4.0, seed=55.0)
+    rough = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.012, detail=4.0, seed=57.0)
+    stone = g.add(0.78, g.mul(g.sub(tone, 0.5), 0.16))
+    stone = g.add(stone, g.mul(g.sub(cloud, 0.5), 0.10))
+    stone = g.add(stone, g.mul(g.sub(rough, 0.5), 0.08))
+    value = g.mixf(jm, g.mul(stone, 0.70), stone)
+    height = bevel_height(g, fu, fv, 0.03, 0.06, 0.012, 0.024, recess=0.0)
+    height = g.add(height, g.mul(g.sub(rough, 0.5), 0.15))                  # split, uneven faces
+    return dict(value=value, height=height, hue=hue)
+
+
+def pores(g, feature, seed, lo=0.66, hi=0.74):
     """Small dark pits (limestone): 1 inside a pore. Seamless (torus noise)."""
     n = g.torus_noise(g.u, g.v, 1.0, 1.0, feature, detail=1.0, rough=0.4, seed=seed)
-    return g.sstep(0.66, 0.74, n)
+    return g.sstep(lo, hi, n)
 
 
 def smooth(g):
     cloud = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.22, detail=4.0, seed=2.0)
     fine = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.03, detail=3.0, seed=4.0)
     grain = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.006, detail=2.0, seed=9.0)
-    s = g.add(0.80, g.mul(g.sub(cloud, 0.5), 0.14))
-    s = g.add(s, g.mul(g.sub(fine, 0.5), 0.06))
-    s = g.add(s, g.mul(g.sub(grain, 0.5), 0.05))
-    return g.mul(s, g.sub(1.0, g.mul(pores(g, 0.004, 23.0), 0.16)))       # A4: finer pitting on dressed stone
+    s = g.add(0.80, g.mul(g.sub(cloud, 0.5), 0.10))
+    s = g.add(s, g.mul(g.sub(fine, 0.5), 0.05))
+    s = g.add(s, g.mul(g.sub(grain, 0.5), 0.04))
+    s = g.mul(s, g.sub(1.0, g.mul(pores(g, 0.004, 23.0, 0.80, 0.86), 0.08)))   # A5: sparse, low-contrast pores
+    return dict(value=s, height=g.add(0.5, g.mul(g.sub(fine, 0.5), 0.3)), hue=None)
 
 
 def dark(g):
@@ -184,7 +234,7 @@ def dark(g):
     s = g.add(0.55, g.mul(g.sub(cloud, 0.5), 0.10))
     s = g.add(s, g.mul(g.sub(fine, 0.5), 0.05))
     s = g.add(s, g.mul(vein, 0.14))
-    return g.add(s, g.mul(fleck, 0.30))
+    return dict(value=g.add(s, g.mul(fleck, 0.18)), height=None, hue=None)
 
 
 def hall_floor(g, span=24.0, ring=1.6, inlay=0.05, slab=2.4):
@@ -207,11 +257,14 @@ def hall_floor(g, span=24.0, ring=1.6, inlay=0.05, slab=2.4):
     grain = g.plain_noise(x, y, 18.0, detail=2.0, seed=8.0)
     centre = g.sub(1.0, g.sstep(0.35, 0.5, r))                              # a dark inlaid centre disc
     s = g.add(0.82, g.mul(g.sub(tone, 0.5), 0.06))
-    s = g.add(s, g.mul(g.sub(cloud, 0.5), 0.12))
-    s = g.add(s, g.mul(g.sub(grain, 0.5), 0.05))
-    s = g.mixf(g.mul(joint, 0.5), s, g.mul(s, 0.86))
+    s = g.add(s, g.mul(g.sub(cloud, 0.5), 0.10))
+    s = g.add(s, g.mul(g.sub(grain, 0.5), 0.04))
+    s = g.mixf(g.mul(joint, 0.5), s, g.mul(s, 0.88))
     s = g.mixf(ring_line, s, 0.36)
-    return g.mixf(centre, s, 0.36)
+    s = g.mixf(centre, s, 0.36)
+    # height: slab joints sunk (3 cm wide arris at 12 mm/px reads only as a soft groove), inlays flush
+    h = g.sstep(0.004, 0.03, da)
+    return dict(value=s, height=g.add(0.4, g.mul(h, 0.6)), hue=None)
 
 
 def slab(g):
@@ -220,21 +273,73 @@ def slab(g):
     fu, fv = g.fract(U), g.fract(Vv)
     jm, _ = joints(g, fu, fv, 0.007, 0.007)
     tone = g.white(g.mod(g.floor(U), n), g.mod(g.floor(Vv), n), 13.0)
+    hue = g.white(g.mod(g.floor(U), n), g.mod(g.floor(Vv), n), 19.0)
     cloud = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.2, detail=4.0, seed=6.0)
     grain = g.torus_noise(g.u, g.v, 1.0, 1.0, 0.006, detail=2.0, seed=12.0)
-    s = g.add(0.82, g.mul(g.sub(tone, 0.5), 0.07))
-    s = g.add(s, g.mul(g.sub(cloud, 0.5), 0.12))
-    s = g.add(s, g.mul(g.sub(grain, 0.5), 0.05))
-    return g.mixf(jm, 0.36, s)
+    s = g.add(0.82, g.mul(g.sub(tone, 0.5), 0.08))
+    s = g.add(s, g.mul(g.sub(cloud, 0.5), 0.10))
+    s = g.add(s, g.mul(g.sub(grain, 0.5), 0.04))
+    value = g.mixf(jm, g.mul(s, 0.82), s)
+    height = bevel_height(g, fu, fv, 0.006, 0.006, 0.0035, 0.0035)          # 1.2 cm arris on 2 m slabs
+    return dict(value=value, height=height, hue=hue)
 
 
 # A4 look-dev rules §1: roughness lives in each texture's alpha (linear, data). It is derived from the same procedural
 # value field: joints, pores and pits (the dark end) are rougher, worn proud faces (the light end) a little smoother,
 # so every surface varies by ±0.1-0.2 instead of one flat number. (min, max) per texture:
-ROUGHNESS = {"Ashlar": (0.68, 0.88), "Smooth": (0.52, 0.76), "HallFloor": (0.36, 0.58), "Slab": (0.50, 0.72),
-             "Dark": (0.24, 0.42)}
+ROUGHNESS = {"Ashlar": (0.66, 0.86), "Smooth": (0.52, 0.76), "HallFloor": (0.36, 0.58), "Slab": (0.50, 0.72),
+             "Dark": (0.24, 0.42), "Brick": (0.80, 0.95)}
 
-TEXTURES = [("Ashlar", 2048, ashlar), ("Smooth", 1024, smooth), ("HallFloor", 2048, hall_floor), ("Slab", 1024, slab), ("Dark", 1024, dark)]
+# A5 trim maps (review ③): every texture also gets TEX_Boullee_<name>_N.png, baked from the same procedural height:
+# RG = tangent-space normal (OpenGL, Y+ = +v), B = micro AO (joints / bevel feet), linear data. Real-world size of one
+# texture repeat (metres along u, v: bpal tile of the keys that use it) and of one height unit (metres), so the bevel
+# normal has its true slope: 1-2 cm bevels without a single extra triangle (Room_H is already 50 k).
+TRIM = {"Ashlar": ((4.8, 2.4), 0.017), "Brick": ((1.6, 0.8), 0.02), "Smooth": ((2.0, 2.0), 0.004),
+        "HallFloor": ((24.0, 24.0), 0.01), "Slab": ((4.0, 4.0), 0.012), "Dark": ((1.2, 1.2), 0.0)}
+
+TEXTURES = [("Ashlar", 2048, ashlar), ("Smooth", 1024, smooth), ("HallFloor", 2048, hall_floor), ("Slab", 1024, slab),
+            ("Dark", 1024, dark), ("Brick", 1024, brick)]
+
+
+def bake_socket(sc, plane, g, mat, socket, res, name):
+    import numpy as np
+    e = g.nt.nodes.new("ShaderNodeEmission")
+    comb = g.nt.nodes.new("ShaderNodeCombineColor")
+    for i in range(3):
+        g._in(comb, i, socket)
+    g.nt.links.new(comb.outputs[0], e.inputs["Color"])
+    g.nt.links.new(e.outputs[0], g.out.inputs["Surface"])
+    img = bpy.data.images.new(name, res, res, alpha=False, float_buffer=True)
+    tn = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    tn.image = img
+    mat.node_tree.nodes.active = tn
+    bpy.ops.object.select_all(action="DESELECT")
+    plane.select_set(True)
+    bpy.context.view_layer.objects.active = plane
+    sc.render.bake.margin = 0
+    bpy.ops.object.bake(type="EMIT")
+    px = np.empty(res * res * 4, np.float32)
+    img.pixels.foreach_get(px)
+    return px.reshape(res, res, 4)[..., 0].copy()
+
+
+def box_blur_periodic(a, r):
+    import numpy as np
+    for axis in (0, 1):
+        acc = np.zeros_like(a)
+        for k in range(-r, r + 1):
+            acc += np.roll(a, k, axis)
+        a = acc / (2 * r + 1)
+    return a
+
+
+def save_png(path, rgba, res, name):
+    o = bpy.data.images.new(name, res, res, alpha=True)
+    o.alpha_mode = "STRAIGHT"
+    o.pixels.foreach_set(rgba.ravel())
+    o.filepath_raw = path
+    o.file_format = "PNG"
+    o.save()
 
 
 def main():
@@ -265,41 +370,55 @@ def main():
         mat = bpy.data.materials.new(name)
         mat.use_nodes = True
         g = NT(mat)
-        g.emit(fn(g))
-        img = bpy.data.images.new(name, res, res, alpha=False, float_buffer=True)
-        tn = mat.node_tree.nodes.new("ShaderNodeTexImage")
-        tn.image = img
-        mat.node_tree.nodes.active = tn
+        parts = fn(g)
         plane.data.materials.clear()
         plane.data.materials.append(mat)
-        bpy.ops.object.select_all(action="DESELECT")
-        plane.select_set(True)
-        bpy.context.view_layer.objects.active = plane
-        sc.render.bake.margin = 0
-        bpy.ops.object.bake(type="EMIT")
-        px = np.empty(res * res * 4, np.float32)
-        img.pixels.foreach_get(px)
-        px = px.reshape(res, res, 4)
-        val = np.clip(px[..., 0], 0, None)
+        val = np.clip(bake_socket(sc, plane, g, mat, parts["value"], res, name + "_v"), 0, None)
+        hue = bake_socket(sc, plane, g, mat, parts["hue"], res, name + "_h") if parts.get("hue") is not None else None
+        hgt = bake_socket(sc, plane, g, mat, parts["height"], res, name + "_z") if parts.get("height") is not None else None
         # the values above are the stone's lightness on a display scale: treat them as sRGB, normalise in linear
         lin = np.where(val <= 0.04045, val / 12.92, ((val + 0.055) / 1.055) ** 2.4)
         lin *= TARGET_MEAN / max(1e-6, float(lin.mean()))
         lin = np.clip(lin, 0, 1)
-        srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
-        o = bpy.data.images.new(name + "_8", res, res, alpha=True)
-        o.alpha_mode = "STRAIGHT"
+        rgb_lin = np.repeat(lin[..., None], 3, axis=2)
+        if hue is not None:      # A5: a faint per-block warm / cool shift (+-1.5 % R vs B, luminance kept)
+            hshift = (hue - 0.5) * 0.03
+            rgb_lin[..., 0] *= 1.0 + hshift
+            rgb_lin[..., 2] *= 1.0 - hshift
+        rgb_lin = np.clip(rgb_lin, 0, 1)
+        srgb = np.where(rgb_lin <= 0.0031308, rgb_lin * 12.92, 1.055 * np.power(rgb_lin, 1 / 2.4) - 0.055)
+        grey = srgb.mean(axis=2)
         rgba = np.ones((res, res, 4), np.float32)
-        rgba[..., 0] = rgba[..., 1] = rgba[..., 2] = srgb
+        rgba[..., :3] = srgb
         rmin, rmax = ROUGHNESS[name]
-        z = (srgb - float(srgb.mean())) / max(1e-4, float(srgb.std()))      # centred on the texture's mean value
+        z = (grey - float(grey.mean())) / max(1e-4, float(grey.std()))      # centred on the texture's mean value
         rgba[..., 3] = np.clip((rmin + rmax) * 0.5 - z * (rmax - rmin) * 0.25, rmin, rmax)
-        o.pixels.foreach_set(rgba.ravel())   # byte image: values are display (sRGB) encoded
         path = os.path.join(out, f"TEX_Boullee_{name}.png")
-        o.filepath_raw = path
-        o.file_format = "PNG"
-        o.save()
+        save_png(path, rgba, res, name + "_8")
+        # speckle check (review: black pits < 1 %): pixels 18 % darker than their 9 x 9 neighbourhood, joints excluded
+        nb = box_blur_periodic(grey, 4)
+        spk = float(((grey < nb * 0.82) & (nb > np.percentile(grey, 20))).mean())
         print(f"ROUGHNESS {name} mean {float(rgba[..., 3].mean()):.3f} range {float(rgba[..., 3].min()):.2f}-{float(rgba[..., 3].max()):.2f}")
-        print(f"TEXTURE {name} {res} linear mean {float(lin.mean()):.3f} min {float(lin.min()):.3f} max {float(lin.max()):.3f} -> {path}")
+        print(f"TEXTURE {name} {res} linear mean {float(lin.mean()):.3f} min {float(lin.min()):.3f} max {float(lin.max()):.3f} speckle {spk * 100:.2f} % -> {path}")
+        # trim map: normal from the height's slope in metres, micro AO from cavities
+        (mu, mv), unit = TRIM[name]
+        nrm = np.ones((res, res, 4), np.float32)
+        nrm[..., 0] = nrm[..., 1] = 0.5
+        if hgt is not None and unit > 0:
+            h = hgt * unit
+            dhx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * mu / res)
+            dhy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * mv / res)
+            n = np.stack([-dhx, -dhy, np.ones_like(h)], axis=2)
+            n /= np.linalg.norm(n, axis=2, keepdims=True)
+            cav = np.clip(box_blur_periodic(h, 5) - h, 0, None)
+            ao = 1.0 - 0.35 * np.clip(cav / (0.35 * unit), 0, 1)
+            nrm[..., 0] = n[..., 0] * 0.5 + 0.5
+            nrm[..., 1] = n[..., 1] * 0.5 + 0.5
+            nrm[..., 2] = ao
+            tilt = np.degrees(np.arccos(np.clip(n[..., 2], -1, 1)))
+            print(f"TRIM {name}: bevel/joint pixels {float((tilt > 8).mean()) * 100:.1f} %, max tilt {float(tilt.max()):.0f} deg, "
+                  f"AO min {float(ao.min()):.2f} mean {float(ao.mean()):.3f}")
+        save_png(os.path.join(out, f"TEX_Boullee_{name}_N.png"), nrm, res, name + "_n")
 
 
 if __name__ == "__main__":

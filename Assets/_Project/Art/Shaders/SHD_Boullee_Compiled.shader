@@ -18,6 +18,10 @@
 // light x its real-time shadows x _RealtimeSun: the mirror's reflected sun (Rendering/BoulleeMirrorLight), so the
 // piers' real shadows on the banks continue the bridge the shadow surface draws. _RealtimeSun 0 = fully baked (every
 // other room). The shell itself casts no shadow (no ShadowCaster pass). SRP Batcher compatible.
+// A5 (Ch5_A4_Review ① ③): _Tex5 Brick (lower pit walls); _Nrm* trim maps (normal + micro AO baked in Blender from the
+// textures' height: 1-2 cm bevels and sunk joints without geometry), lit by a tangent frame from screen derivatives;
+// finish 3 = pit stone (rough >= 0.9, no probe reflection: no wet look); below walkway - 1 m (_PitFade.x - 1) the
+// surface darkens to _PitDark.x over _PitDark.y metres.
 Shader "NullSpace/SHD_Boullee_Compiled"
 {
     Properties
@@ -28,6 +32,15 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         [NoScaleOffset] _Tex2 ("Hall floor", 2D) = "white" {}
         [NoScaleOffset] _Tex3 ("Slab", 2D) = "white" {}
         [NoScaleOffset] _Tex4 ("Dark stone", 2D) = "white" {}
+        [NoScaleOffset] _Tex5 ("Brick (lower pit walls, A5)", 2D) = "white" {}
+        [NoScaleOffset] _Nrm0 ("Ashlar trim (RG normal, B AO; linear)", 2D) = "bump" {}
+        [NoScaleOffset] _Nrm1 ("Smooth trim", 2D) = "bump" {}
+        [NoScaleOffset] _Nrm2 ("Hall floor trim", 2D) = "bump" {}
+        [NoScaleOffset] _Nrm3 ("Slab trim", 2D) = "bump" {}
+        [NoScaleOffset] _Nrm5 ("Brick trim", 2D) = "bump" {}
+        _BevelLight ("Bevel catch-light from the trim normal", Range(0, 2)) = 0.55
+        _NormalStrength ("Trim normal strength", Range(0, 2)) = 1
+        _PitDark ("Pit: value at depth (x), metres to reach it (y), below walkway - 1 m", Vector) = (0.45, 7, 0, 0)
         _Polish ("Polished stone reflection", Range(0, 2)) = 1
         _PolishRoughness ("Polished stone roughness floor", Range(0, 1)) = 0.12
         _PitFade ("Real-time light fade below y (x = world y, y = metres)", Vector) = (-10000, 1, 0, 0)
@@ -55,6 +68,9 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             half _Polish;
             half _PolishRoughness;
             float4 _PitFade;
+            half _BevelLight;
+            half _NormalStrength;
+            float4 _PitDark;
         CBUFFER_END
 
         TEXTURE2D(_Light); SAMPLER(sampler_Light);
@@ -63,6 +79,12 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         TEXTURE2D(_Tex2); SAMPLER(sampler_Tex2);
         TEXTURE2D(_Tex3);
         TEXTURE2D(_Tex4);
+        TEXTURE2D(_Tex5);
+        TEXTURE2D(_Nrm0);
+        TEXTURE2D(_Nrm1);
+        TEXTURE2D(_Nrm2);
+        TEXTURE2D(_Nrm3);
+        TEXTURE2D(_Nrm5);
         ENDHLSL
 
         Pass
@@ -133,7 +155,34 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 [branch] if (id < 2.5) return SAMPLE_TEXTURE2D(_Tex2, sampler_Tex2, uv);   // clamped, not tiling
                 [branch] if (id < 3.5) return SAMPLE_TEXTURE2D(_Tex3, sampler_Tex0, uv);
                 [branch] if (id < 4.5) return SAMPLE_TEXTURE2D(_Tex4, sampler_Tex0, uv);
+                [branch] if (id < 5.5) return SAMPLE_TEXTURE2D(_Tex5, sampler_Tex0, uv);
                 return half4(_TexMean.xxx, 0.8h);
+            }
+
+            // A5 trim map (gen_textures.py TRIM): rg = tangent-space normal (OpenGL), b = micro AO; flat for dark stone
+            half4 Trim(float id, float2 uv)
+            {
+                [branch] if (id < 0.5) return SAMPLE_TEXTURE2D(_Nrm0, sampler_Tex0, uv);
+                [branch] if (id < 1.5) return SAMPLE_TEXTURE2D(_Nrm1, sampler_Tex0, uv);
+                [branch] if (id < 2.5) return SAMPLE_TEXTURE2D(_Nrm2, sampler_Tex2, uv);
+                [branch] if (id < 3.5) return SAMPLE_TEXTURE2D(_Nrm3, sampler_Tex0, uv);
+                [branch] if (id > 4.5 && id < 5.5) return SAMPLE_TEXTURE2D(_Nrm5, sampler_Tex0, uv);
+                return half4(0.5h, 0.5h, 1.0h, 1.0h);
+            }
+
+            // the trim normal in world space: tangent frame from screen derivatives of position and texture coordinates
+            // (the compiled shell has no tangents; per-face UV directions and mirrored faces come out right)
+            float3 TrimNormal(float3 n, float3 p, float2 uv, half2 rg)
+            {
+                float3 dp1 = ddx(p), dp2 = ddy(p);
+                float2 du1 = ddx(uv), du2 = ddy(uv);
+                float3 dp2perp = cross(dp2, n), dp1perp = cross(n, dp1);
+                float3 t = dp2perp * du1.x + dp1perp * du2.x;
+                float3 b = dp2perp * du1.y + dp1perp * du2.y;
+                float inv = rsqrt(max(max(dot(t, t), dot(b, b)), 1e-20));
+                float2 xy = (rg * 2.0 - 1.0) * _NormalStrength;
+                float z = sqrt(saturate(1.0 - dot(xy, xy)));
+                return normalize(t * inv * xy.x + b * inv * xy.y + n * z);
             }
 
             // GGX / Smith (height-correlated, approximated) specular for the real-time main light
@@ -160,12 +209,24 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 half rough = tex.a;
                 float finish = input.uvTex.w;
                 bool polished = finish > 0.5 && finish < 1.5;
+                bool pit = finish > 2.5;                                                   // A5: rough, no reflection
                 if (polished) rough = min(rough, _PolishRoughness + tex.a * 0.5h);
+                else if (pit) rough = max(rough, 0.9h);
                 else if (finish > 1.5) rough *= 0.85h;                                    // honed
                 half f0 = polished ? 0.045h : 0.035h;                                      // dielectric stone
                 half3 light = mode > 3.5 ? half3(input.uvLight, input.uvTex.z)
                                          : SAMPLE_TEXTURE2D(_Light, sampler_Light, input.uvLight).rgb;
-                float3 n = normalize(input.normalWS);
+                // pit stone: the baked light down there is many warm bounces deep and comes out orange; keep a third of
+                // its colour so the pit reads as neutral dark stone (#2A2622-ish), not brown water
+                if (pit) light = lerp(dot(light, half3(0.3h, 0.5h, 0.2h)).xxx, light, 0.3h);
+                float3 ng = normalize(input.normalWS);
+                half4 trim = Trim(input.id.x, input.uvTex.xy);
+                float3 n = TrimNormal(ng, input.positionWS, input.uvTex.xy, trim.rg);
+                // baked light has no direction: the bevel catches light as if from above (oculus / skylight / lamp),
+                // so the top arris of a block brightens and the bottom one darkens (review ③: bevel highlights);
+                // micro AO darkens the joints a little
+                half bevel = clamp(1.0h + _BevelLight * dot(n - ng, float3(0, 1, 0)), 0.55h, 1.45h);
+                albedo *= trim.b * bevel;
                 float3 v = normalize(_WorldSpaceCameraPos - input.positionWS);
                 half nv = saturate(dot(n, v));
                 // Fresnel with roughness (rough stone barely brightens at grazing angles)
@@ -186,8 +247,12 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 // it is scaled by this surface's own light (a sill in shadow does not mirror the sunlit hall)
                 half lum = dot(light, half3(0.3h, 0.5h, 0.2h));
                 half3 env = GlossyEnvironmentReflection(reflect(-v, n), rough, 1.0h);
-                c += env * fres * saturate(0.25h + lum) * (polished ? _Polish : 1.0h);
+                c += env * fres * saturate(0.25h + lum) * (polished ? _Polish : 1.0h) * (pit ? 0.0h : 1.0h);
                 c += spec;
+                // A5 (review ①): everything below walkway - 1 m darkens with depth (cheap height darkening, not fog):
+                // the pit floor reads deeper and farther than the bridge
+                float below = _PitFade.x - 1.0 - input.positionWS.y;
+                c *= lerp(1.0h, _PitDark.x, saturate(below / max(_PitDark.y, 1e-3)));
                 return half4(c * _Exposure, 1);
             }
             ENDHLSL

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using NullSpace.Rendering;
 using NullSpace.Rooms;
 using UnityEditor;
 using UnityEngine;
@@ -35,7 +36,9 @@ namespace NullSpace.EditorTools
         /// <summary>= bhash.py ROOMS_DATA.</summary>
         public const string RoomsData = "Assets/_Project/Data/Styles/BoulleeRooms.json";
         /// <summary>= bpal.TEXTURES order (shader _Tex0.._Tex4). Alpha = roughness (A4, gen_textures.py ROUGHNESS).</summary>
-        public static readonly string[] TextureNames = { "Ashlar", "Smooth", "HallFloor", "Slab", "Dark" };
+        public static readonly string[] TextureNames = { "Ashlar", "Smooth", "HallFloor", "Slab", "Dark", "Brick" };
+        /// <summary>A5: textures with a trim map TEX_Boullee_&lt;name&gt;_N (normal + micro AO), shader _Nrm&lt;id&gt;.</summary>
+        public static readonly int[] TrimIds = { 0, 1, 2, 3, 5 };
         /// <summary>= gen_textures.py TARGET_MEAN.</summary>
         public const float TextureMean = 0.62f;
         public const string ShellShader = "NullSpace/SHD_Boullee_Compiled";
@@ -191,6 +194,16 @@ namespace NullSpace.EditorTools
             volume.sharedProfile = VolumeProfileAsset();
 
             if (sunRoom == null) return;
+            // A5 (review ②): the dome hall's own hard grade, faded in only while the camera is in the hall
+            var hallGo = new GameObject("BoulleeVolume_Hall");
+            var hallVolume = hallGo.AddComponent<Volume>();
+            hallVolume.isGlobal = true;
+            hallVolume.priority = 11f;
+            hallVolume.weight = 0f;
+            hallVolume.sharedProfile = HallProfileAsset();
+            Vector3 hallSize = ctx.Level.rooms.First(r => ctx.Rooms.TryGetValue(r.roomId, out Transform t) && t == sunRoot).size;
+            hallGo.AddComponent<BoulleeRoomGrade>().Configure(
+                new Bounds(sunRoot.TransformPoint(new Vector3(0f, hallSize.y * 0.5f, 0f)), hallSize + Vector3.one * 0.4f), 0.5f);
             BoulleeCompiledRoom.ReportData.Oculus oc = sunRoom.Manifest.report.oculus;
             // the shaft starts in the oculus throat and ends on the floor (room-local y = 0)
             Vector3 top = sunRoot.TransformPoint(new Vector3(0f, oc.z + 0.5f, 0f));
@@ -211,7 +224,7 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Radius", radius);
             mat.SetColor("_Color", new Color(1f, 0.92f, 0.78f));
             mat.SetFloat("_Intensity", 1f);
-            mat.SetFloat("_Density", 0.07f);
+            mat.SetFloat("_Density", 0.12f);
             mat.SetFloat("_Edge", 0.35f);
             mat.SetFloat("_Dust", 0.6f);
             mat.SetFloat("_Streaks", 0.35f);
@@ -296,8 +309,9 @@ namespace NullSpace.EditorTools
                 AssetDatabase.CreateAsset(profile, path);
             }
             var bloom = Override<Bloom>(profile);
-            bloom.intensity.Override(0.8f);
-            bloom.threshold.Override(1.2f);
+            // A5 (review ①): the open membranes (centre about 0.62 after exposure) get a gentle bloom that marks them walkable
+            bloom.intensity.Override(0.35f);
+            bloom.threshold.Override(0.6f);
             bloom.scatter.Override(0.5f);
             bloom.highQualityFiltering.Override(true);
             Override<Tonemapping>(profile).mode.Override(TonemappingMode.ACES);
@@ -305,6 +319,25 @@ namespace NullSpace.EditorTools
             color.postExposure.Override(0f);
             color.contrast.Override(8f);
             Override<Vignette>(profile).intensity.Override(0.2f);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
+        /// <summary>A5: the dome hall's grade (on top of the level profile): +0.4 EV, contrast 32. Measured on shots 03 / 06:
+        /// greyscale &lt; 0.15 ≈ 9 %, &gt; 0.85 ≈ 3 %, median ≈ 0.38–0.39 (review ② targets 8 % / 2–6 % / 0.35–0.5).</summary>
+        static VolumeProfile HallProfileAsset()
+        {
+            string path = $"{GreyboxLevelStyle.MaterialsFolder}/{MaterialPrefix}Volume_Hall.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            var color = Override<ColorAdjustments>(profile);
+            color.postExposure.Override(0.4f);
+            color.contrast.Override(32f);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
             return profile;
@@ -413,11 +446,21 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Emissive", BoulleeLevelStyle.StarGlow);
             mat.SetFloat("_UnlitLight", BoulleeLevelStyle.SkyLight);
             mat.SetFloat("_RealtimeSun", Manifest.realtimeSun ? BoulleeShadowHallStyle.ShellRealtimeSun : 0f);
+            // A5: written every time so a material asset never keeps a value from an earlier run
+            mat.SetVector("_PitFade", new Vector4(-10000f, 1f, 0f, 0f));
+            mat.SetVector("_PitDark", new Vector4(0.45f, 7f, 0f, 0f));
+            mat.SetFloat("_BevelLight", 0.55f);
             for (int i = 0; i < BoulleeLevelStyle.TextureNames.Length; i++)
             {
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_{BoulleeLevelStyle.TextureNames[i]}.png");
                 if (tex == null) Debug.LogWarning($"[BoulleeLevelStyle] texture TEX_Boullee_{BoulleeLevelStyle.TextureNames[i]} missing: flat tint");
                 mat.SetTexture($"_Tex{i}", tex != null ? tex : Texture2D.grayTexture);
+            }
+            foreach (int i in BoulleeLevelStyle.TrimIds)
+            {
+                var trim = AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_{BoulleeLevelStyle.TextureNames[i]}_N.png");
+                if (trim == null) Debug.LogWarning($"[BoulleeLevelStyle] trim map TEX_Boullee_{BoulleeLevelStyle.TextureNames[i]}_N missing: flat");
+                mat.SetTexture($"_Nrm{i}", trim != null ? trim : Texture2D.normalTexture);
             }
             EditorUtility.SetDirty(mat);
             return mat;
@@ -517,7 +560,7 @@ namespace NullSpace.EditorTools
         bool Compiled => assetPath.StartsWith(BoulleeLevelStyle.CompiledFolder + "/", StringComparison.Ordinal);
         bool Texture => assetPath.StartsWith(BoulleeLevelStyle.TexturesFolder + "/", StringComparison.Ordinal);
 
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessModel()
         {
@@ -558,9 +601,12 @@ namespace NullSpace.EditorTools
             }
             else if (Texture)
             {
-                ti.sRGBTexture = true;
+                // A5: *_N.png = trim maps (RG normal, B AO): linear data, decoded by the shader (not a Unity normal map)
+                bool trim = assetPath.EndsWith("_N.png", StringComparison.Ordinal);
+                ti.sRGBTexture = !trim;
                 ti.mipmapEnabled = true;
-                ti.wrapMode = assetPath.EndsWith("HallFloor.png", StringComparison.Ordinal) ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+                ti.wrapMode = assetPath.EndsWith("HallFloor.png", StringComparison.Ordinal) || assetPath.EndsWith("HallFloor_N.png", StringComparison.Ordinal)
+                    ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
                 ti.filterMode = FilterMode.Trilinear;
                 ti.anisoLevel = 8;
                 ti.maxTextureSize = 2048;

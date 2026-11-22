@@ -13,7 +13,8 @@
 // texture's roughness (alpha, A4). Metals: the tint is the specular colour (brass F0 ~ 244,228,173; patina >= 180),
 // roughness 0.25-0.45 from the texture alpha; reflection probe (GlossyEnvironmentReflection) + a normalised Blinn-Phong highlight of the main light,
 // scaled by ao. Receives and casts main-light shadows (the real shadows are decoration: the shadow-bridge surface draws
-// its own CPU mask, contract §3.3). SRP Batcher compatible.
+// its own CPU mask, contract §3.3). A5: brass reflections are hue-clamped to the brass F0 (no green cast from the
+// probe). SRP Batcher compatible.
 Shader "NullSpace/SHD_Boullee_Prop"
 {
     Properties
@@ -167,6 +168,14 @@ Shader "NullSpace/SHD_Boullee_Prop"
                     half nv = saturate(dot(n, v));
                     half3 f = albedo + (1.0h - albedo) * pow(1.0h - nv, 5.0h);
                     half3 env = GlossyEnvironmentReflection(reflect(-v, n), rough, ao);
+                    // A5 (review ③): the probe sees cool sky / grey stone; tinted by a yellow F0 that reads green. Brass
+                    // keeps the reflection's brightness but takes its hue from its own F0 (hue 40-50 deg); only 20 % of
+                    // the reflected colour survives. The mirror (mode 6) reflects true colours.
+                    if (mode < 5.5)
+                    {
+                        half envL = dot(env, half3(0.2126h, 0.7152h, 0.0722h));
+                        env = lerp(envL.xxx, env, 0.2h);
+                    }
                     float3 h = SafeNormalize(sun.direction + v);
                     half p = exp2(11.0h * smooth + 1.0h);
                     half spec = (p + 8.0h) / (8.0h * PI) * pow(saturate(dot(n, h)), p);

@@ -257,34 +257,114 @@ def niche_top(holes):
     return max((h[3] + h[4].get("frameThickness", 0.15) + PLATE_HI + ATTIC_TOP + CORNICE_H for h in holes), default=0.0)
 
 
+# ------------------------------------------------------------------------------------------------ A5 architecture
+# Review ③: architectural hierarchy for the box rooms and the shadow hall: a crown cornice swept round the room, a
+# coffered ceiling, pilasters and a proud dark string course. All vertex-lit detail (no light-map charts), never a
+# collider, inside the room box or in the ceiling slab's thickness (above the gameplay ceiling plane).
+
+def cornice_profile(h, d):
+    """Crown cornice (d = projection into the room, z = height above its foot), scaled to h tall, d deep: a bead, a
+    cove, a corona with a drip (crisp shadow line) and a fascia under the ceiling."""
+    pts = [(0.0, 0.0), (0.12, 0.10), (0.12, 0.22), (0.30, 0.30), (0.52, 0.44), (0.62, 0.52), (0.62, 0.56),
+           (0.58, 0.58), (0.86, 0.66), (0.86, 0.80), (1.0, 0.86), (1.0, 1.0)]
+    return [(px * d, pz * h) for (px, pz) in pts]
+
+
+def ring_sweep(buf, hx, hy, z0, profile, key, step=VX_STEP, ox=0.0, oy=0.0):
+    """Sweep a profile [(d, z)] (d into the room from the walls of the box |x| <= hx, |y| <= hy centred at ox, oy) round
+    all four walls, mitred at the corners. Faces look into the room (the profile's left side, walking up)."""
+    for (d0, z_0), (d1, z_1) in zip(profile[:-1], profile[1:]):
+        dd, dz = d1 - d0, z_1 - z_0
+        L = math.hypot(dd, dz)
+        if L < 1e-6:
+            continue
+        nd, nz = dz / L, -dd / L          # normal in (d, z): into the room for a rising face, down for an overhang
+        for (wx, wy) in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            # wall outward normal (wx, wy); corners along the wall
+            def corner(d, z, side):
+                if wy != 0:
+                    return V((ox + side * (hx - d), oy + wy * (hy - d), z0 + z))
+                return V((ox + wx * (hx - d), oy + side * (hy - d), z0 + z))
+            q = [corner(d0, z_0, -1), corner(d0, z_0, 1), corner(d1, z_1, 1), corner(d1, z_1, -1)]
+            n = V((-wx * nd, -wy * nd, nz))
+            _vq(buf, q, key, n, step)
+
+
+def coffered_ceiling(B, x0, x1, y0, y1, H, n_x, n_y, beam, depth, holes=(), chart="ceiling"):
+    """Coffered ceiling over [x0, x1] x [y0, y1] at height H (beam soffits, light-mapped), n_x x n_y coffers recessed
+    `depth` in two steps (a 45-degree chamfered first step, a vertical second, a back panel). Coffers that would touch a
+    hole (u0, u1, v0, v1 in absolute x, y) are left flat; the holes are cut from the soffit grid. Returns coffer count."""
+    lm, vx = B["lm"], B["vx"]
+    cw, ch = (x1 - x0 - beam) / n_x, (y1 - y0 - beam) / n_y
+    cuts, made = [], 0
+    for i in range(n_x):
+        for j in range(n_y):
+            a0, a1 = x0 + beam + i * cw, x0 + (i + 1) * cw
+            b0, b1 = y0 + beam + j * ch, y0 + (j + 1) * ch
+            if any(a0 < h1 + beam and a1 > h0 - beam and b0 < k1 + beam and b1 > k0 - beam for (h0, h1, k0, k1) in holes):
+                continue
+            cuts.append((a0, a1, b0, b1))
+            c1 = min(0.05, depth * 0.35)
+            rings = [(a0, a1, b0, b1, H), (a0 + c1, a1 - c1, b0 + c1, b1 - c1, H + c1), (a0 + c1, a1 - c1, b0 + c1, b1 - c1, H + depth)]
+            for (p0, p1) in zip(rings[:-1], rings[1:]):
+                (pa0, pa1, pb0, pb1, pz), (qa0, qa1, qb0, qb1, qz) = p0, p1
+                sides = [((pa0, pb0), (pa1, pb0), (qa1, qb0), (qa0, qb0), (0, 1, -1)),
+                         ((pa1, pb0), (pa1, pb1), (qa1, qb1), (qa1, qb0), (-1, 0, -1)),
+                         ((pa1, pb1), (pa0, pb1), (qa0, qb1), (qa1, qb1), (0, -1, -1)),
+                         ((pa0, pb1), (pa0, pb0), (qa0, qb0), (qa0, qb1), (1, 0, -1))]
+                for (u, v, w, t, n) in sides:
+                    _vq(vx, [V((u[0], u[1], pz)), V((v[0], v[1], pz)), V((w[0], w[1], qz)), V((t[0], t[1], qz))], "coffer",
+                        V(n) if qz - pz < depth * 0.5 else V((n[0], n[1], 0)))
+            bk = rings[-1]
+            _vq(vx, [V((bk[0], bk[2], bk[4])), V((bk[1], bk[2], bk[4])), V((bk[1], bk[3], bk[4])), V((bk[0], bk[3], bk[4]))],
+                "coffer_back", (0, 0, -1), step=0.6)
+            made += 1
+    rel = [(a0 - x0, a1 - x0, b0 - y0, b1 - y0) for (a0, a1, b0, b1) in cuts + list(holes)]
+    G.grid_rect(lm, (x0, y0, H), (1, 0, 0), (0, 1, 0), x1 - x0, y1 - y0, rel, "ceiling", (0, 0, -1), chart)
+    return made
+
+
+def pilaster(vx, pt, U, Z, N, u, v0, v1, w=0.6, proud=0.12, base_h=0.45, cap_h=0.22):
+    """A flat pilaster on a wall frame pt(u, v, d): dark base block, dressed shaft with chamfered arrises, a capital
+    that steps out under whatever sits above it."""
+    _cbox(vx, pt, U, Z, N, u - w / 2 - 0.04, u + w / 2 + 0.04, v0, v0 + base_h, 0.0, proud + 0.04, "string",
+          ("front", "top", "left", "right"), c=0.012)
+    _cbox(vx, pt, U, Z, N, u - w / 2, u + w / 2, v0 + base_h, v1 - cap_h, 0.0, proud, "pilaster", ("front", "left", "right"), c=0.015)
+    _cbox(vx, pt, U, Z, N, u - w / 2 - 0.06, u + w / 2 + 0.06, v1 - cap_h, v1, 0.0, proud + 0.06, "cornice",
+          ("front", "top", "bottom", "left", "right"), c=0.012)
+
+
 # ------------------------------------------------------------------------------------------------ box room
 
 def box_room(B, R, cfg):
     hx, hy, H = R.sx / 2, R.sy / 2, R.H
     floor_key = cfg.get("floor", "slab_floor")
     G.grid_rect(B["lm"], (-hx, -hy, 0), (1, 0, 0), (0, 1, 0), R.sx, R.sy, [], floor_key, (0, 0, 1), "floor")
-    band_h = 0.12
-    # a dark cornice line under the ceiling (Boullee's entablature band), kept above the door niches' tablets
+    # A5 (review ③): a crown cornice under the ceiling instead of A4's thin dark band, kept above the door niches
     all_holes = [h for w in ("North", "South", "East", "West") for h in R.door_holes(w)]
-    band_z = max(H - 0.45, min(H - 0.2, niche_top(all_holes) + 0.04))
+    cz = H - cfg.get("corniceHeight", 0.24)
+    if niche_top(all_holes) > cz - 0.02:
+        raise ValueError(f"{R.id}: a door niche reaches the cornice (niche top {niche_top(all_holes):.2f} m, cornice {cz:.2f} m)")
+    cd = cfg.get("corniceDepth", 0.18)
     for wall in ("North", "South", "East", "West"):
         o, U, N, L = R.wall_frame(wall)
         holes = R.door_holes(wall)
-        if any(h[3] > band_z - 0.2 for h in holes):
-            raise ValueError(f"{R.id}: a door on {wall} reaches the cornice band")
         Zv = V((0, 0, 1))
-        G.grid_rect(B["lm"], o, U, Zv, L, band_z, [h[:4] for h in holes] + bed_rects(holes, band_z - 0.01), "wall", -N, ("wall", wall))
-        G.grid_rect(B["lm"], o + Zv * band_z, U, Zv, L, band_h, [], "band", -N, ("wall", wall))
-        G.grid_rect(B["lm"], o + Zv * (band_z + band_h), U, Zv, L, H - band_z - band_h, [], "wall", -N, ("wall", wall))
+        G.grid_rect(B["lm"], o, U, Zv, L, cz, [h[:4] for h in holes] + bed_rects(holes, cz - 0.01), "wall", -N, ("wall", wall))
         door_reveals_and_closets(B, R, wall, o, U, N, holes)
-        door_niche(B, R, wall, o, U, N, holes, band_z - 0.01)
-    if R.ceiling:
-        G.grid_rect(B["lm"], (-hx, -hy, H), (1, 0, 0), (0, 1, 0), R.sx, R.sy, [], "ceiling", (0, 0, -1), "ceiling")
-    else:
+        door_niche(B, R, wall, o, U, N, holes, cz - 0.01)
+    ring_sweep(B["vx"], hx, hy, cz, cornice_profile(H - cz, cd), "cornice", step=0.3)
+    if not R.ceiling:
         raise ValueError(f"{R.id}: box rooms need a ceiling (open rooms have no sky model yet)")
+    # coffered (panelled) ceiling inside the cornice: about 1.9 m coffers, 0.22 m beams, 0.14 m deep
+    n_x, n_y = max(1, round((R.sx - 2 * cd) / 1.9)), max(1, round((R.sy - 2 * cd) / 1.9))
+    coffers = coffered_ceiling(B, -hx + cd, hx - cd, -hy + cd, hy - cd, H, n_x, n_y, 0.22, cfg.get("cofferDepth", 0.14))
     lights = [dict(kind="area", pos=(0, 0, H - 0.05), dir=(0, 0, -1), size=min(R.sx, R.sy) * 0.5,
                    power=cfg.get("lampPower", 260.0), colour=(1.0, 0.92, 0.80))]
-    return dict(lights=lights, sky=False, sun=False, hidden_fixtures=[])
+    if cfg.get("bouncePower", 0.0) > 0:       # the lit floor's warm bounce, so the cornice and coffers are not dead black
+        lights.append(dict(kind="area", pos=(0, 0, 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.6,
+                           power=cfg["bouncePower"], colour=(1.0, 0.90, 0.78)))
+    return dict(lights=lights, sky=False, sun=False, hidden_fixtures=[], report=dict(coffers=coffers))
 
 
 # ------------------------------------------------------------------------------------------------ dome hall
@@ -585,7 +665,7 @@ def pit_hall(B, R, cfg):
     k = 0
     while z > zb + 1e-6:
         z1 = max(zb, z - (level_h - (0.30 if k == 0 else 0.0)))
-        rim.append((z1, z, ("pit", k)))
+        rim.append((z1, z, ("pit" if k == 0 else "pit_low", k)))      # A5: large ashlar under the rim, brick below
         z, k = z1, k + 1
     for (za, zt, key) in rim:
         lvl = key[1] if isinstance(key, tuple) else 0
@@ -633,13 +713,15 @@ def pit_hall(B, R, cfg):
                     _vq(vxb, [ptq(ux, 0.0, 0.0), ptq(ux, 0.06, COPE_LIP), ptq(ux, COPE_T, COPE_LIP), ptq(ux, COPE_T, -COPE_W)],
                         "coping", V((sgn, 0, 0)), step=1.0)
 
-    # walls: pit stone below the surface, ashlar above, a dark string course over the niches, a cornice band at the top
+    # walls (A5, review ③): ashlar above the banks; pilasters from the banks to a proud matte dark string course over
+    # the niches (A4's thin polished bands read as blue tape); plain upper wall; a crown cornice under the ceiling
     door_top = 0.0
     for wall in ("North", "South", "East", "West"):
         door_top = max(door_top, niche_top(R.door_holes(wall)))
     course = max(ys + 3.0, door_top + 0.08)
-    stripes = [(ys, course, "wall"), (course, course + 0.12, "band"), (course + 0.12, H - 0.45, "wall"),
-               (H - 0.45, H - 0.33, "band"), (H - 0.33, H, "wall")]
+    SC_H, SC_D = 0.34, 0.14
+    CH, CD = cfg.get("corniceHeight", 0.62), cfg.get("corniceDepth", 0.42)
+    stripes = [(ys, H - CH, "wall")]
     for wall in ("North", "South", "East", "West"):
         o, U, N, L = R.wall_frame(wall)
         doors = R.door_holes(wall)
@@ -656,6 +738,21 @@ def pit_hall(B, R, cfg):
             G.grid_rect(lm, o + Z * a, U, Z, L, b - a, local, key, -N, ("wall", wall, key, round(a, 3)))
         door_reveals_and_closets(B, R, wall, o, U, N, doors)
         door_niche(B, R, wall, o, U, N, doors, course - 0.01)
+        # pilasters: about every 3.2 m along the long walls, near the corners of the short ones, clear of door niches
+        P0 = V(o)
+        ptw = lambda u, v, d, P0=P0, U=U, N=N: P0 + U * u + Z * v - N * d
+        n_p = max(2, round((L - 1.6) / 3.2) + 1)
+        spots = [0.8 + (L - 1.6) * i / (n_p - 1) for i in range(n_p)]
+        clear = [(h[0] - 0.75, h[1] + 0.75) for h in doors]
+        for u in spots:
+            if any(c0 < u < c1 for (c0, c1) in clear):
+                continue
+            pilaster(vx, ptw, U, Z, N, u, ys, course)
+    # the string course and the crown cornice, swept round the hall (mitred corners)
+    sc_prof = [(0.0, 0.0), (SC_D - 0.02, 0.0), (SC_D, 0.02), (SC_D, SC_H - 0.06), (SC_D + 0.03, SC_H - 0.04),
+               (SC_D + 0.03, SC_H), (0.0, SC_H)]
+    ring_sweep(vx, hx, hy, course, sc_prof, "string", step=0.5)
+    ring_sweep(vx, hx, hy, H - CH, cornice_profile(CH, CD), "cornice", step=0.5)
 
     # blocks: banks (stone top, chasm faces bake-only under the kit) and pedestals (ashlar, dark band, slab top)
     for (bid, lo, hi, is_bank) in blocks:
@@ -695,9 +792,11 @@ def pit_hall(B, R, cfg):
         rise = (H - m.z) / max(0.05, -sun.z)
         e = m - sun * rise
         oc = V((min(max(e.x, -hx + OS / 2 + 0.3), hx - OS / 2 - 0.3), min(max(e.y, -hy + OS / 2 + 0.3), hy - OS / 2 - 0.3), H))
-    chole = [(oc.x - OS / 2 + hx, oc.x + OS / 2 + hx, oc.y - OS / 2 + hy, oc.y + OS / 2 + hy)] if oc else []
-    G.grid_rect(lm, (-hx, -hy, H), (1, 0, 0), (0, 1, 0), R.sx, R.sy, chole, "ceiling", (0, 0, -1), "ceiling")
-    report = {}
+    # A5: a coffered ceiling inside the cornice (about 2.6 m coffers); the coffers round the oculus stay flat
+    holes = [(oc.x - OS / 2, oc.x + OS / 2, oc.y - OS / 2, oc.y + OS / 2)] if oc else []
+    ix0, ix1, iy0, iy1 = -hx + CD, hx - CD, -hy + CD, hy - CD
+    report = dict(coffers=coffered_ceiling(B, ix0, ix1, iy0, iy1, H, max(1, round((ix1 - ix0) / 2.6)),
+                                           max(1, round((iy1 - iy0) / 2.6)), 0.34, 0.32, holes))
     if oc:
         a = OS / 2
         corners = [V((oc.x - a, oc.y - a, H)), V((oc.x + a, oc.y - a, H)), V((oc.x + a, oc.y + a, H)), V((oc.x - a, oc.y + a, H))]

@@ -56,7 +56,7 @@ def load_rooms_cfg(level_id, room_id):
                      "cofferDepth", "seed", "plinthPrefix", "fillHeight", "fillSize", "fillPower", "bounceSize",
                      "bouncePower", "vaultPower", "vaultSize", "lampPower", "floor", "sun", "sunStrength", "skyStrength",
                      "sunAngle", "nosing", "nosingHeight", "oculusSize", "oculusThroat", "pitDepth", "pitLevel", "pitStep",
-                     "copingWidth", "pitGlowPower", "diffuseBounces"}
+                     "copingWidth", "pitGlowPower", "diffuseBounces", "corniceHeight", "corniceDepth"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")

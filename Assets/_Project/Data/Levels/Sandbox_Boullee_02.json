@@ -51,6 +51,16 @@
           "socketId": "Socket_A_01",
           "wall": "North",
           "offset": 0.0
+        },
+        {
+          "socketId": "Socket_A_02",
+          "wall": "West",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_A_03",
+          "wall": "East",
+          "offset": 0.0
         }
       ]
     },
@@ -1531,6 +1541,32 @@
           "socketId": "Socket_E_01",
           "wall": "South",
           "offset": 0.0
+        },
+        {
+          "socketId": "Socket_E_02",
+          "wall": "North",
+          "offset": 0.0
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Tray_E_01",
+          "type": "Tray",
+          "face": "Floor",
+          "center": {
+            "x": -2.0,
+            "y": 0.0,
+            "z": -1.0
+          },
+          "inner": 1.6,
+          "rim": 0.1,
+          "depth": 0.02,
+          "plate": {
+            "id": "Plate_E_01",
+            "powers": [
+              "Socket_A_02"
+            ]
+          }
         }
       ]
     }
@@ -1547,6 +1583,10 @@
     {
       "a": "Socket_B_02",
       "b": "Socket_E_01"
+    },
+    {
+      "a": "Socket_A_02",
+      "b": "Socket_E_02"
     }
   ],
   "mirrors": [

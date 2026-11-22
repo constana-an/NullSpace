@@ -1,9 +1,9 @@
 {
  "levelId": "Sandbox_Boullee_01",
  "roomId": "Room_H",
- "hash": "05d159bf83991df6eb1ae8f8075b233d847feb25ce4824cc27fbc29aef6babf7",
+ "hash": "04346bf92d44c12cfb00a10539eb247600c153a49e96454bfd9628af37341f03",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "f00bae995fe9a57ad9411c771410e3897778c62f2ab4294cd0a0c8afb0dfa5d6",
+ "scriptVersion": "4526b43dc32ecb8ce4679751d93ff2e53cf1abb1bbdb464a2c7c8d0eb77a7279",
  "form": "domeHall",
  "lightmap": 2048,
  "texelsPerMetre": 16.0,
@@ -134,16 +134,16 @@
   }
  },
  "bakeStats": {
-  "max": 4.816495418548584,
-  "p10": 0.0390993095934391,
-  "p50": 0.1841648817062378,
-  "p90": 0.3734368085861206,
-  "p99": 1.1459529399871826,
+  "max": 4.792736053466797,
+  "p10": 0.03406887501478195,
+  "p50": 0.1706027388572693,
+  "p90": 0.34237056970596313,
+  "p99": 1.117439866065979,
   "invalid": 611
  },
  "samples": 512,
- "bakeSeconds": 137.7,
- "totalSeconds": 138.6,
+ "bakeSeconds": 187.5,
+ "totalSeconds": 190.2,
  "sunTravel": {
   "x": -0.04915,
   "y": -0.98299,
