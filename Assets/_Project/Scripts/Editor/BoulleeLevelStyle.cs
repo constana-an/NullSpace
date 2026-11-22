@@ -1,0 +1,495 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using NullSpace.Rooms;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace NullSpace.EditorTools
+{
+    /// <summary>
+    /// Chapter 5 Boullée look (ArtBible/Chapter5_Boullee_Direction.md, Boullee_v1), Blender first (Ch5 contract §7.1):
+    /// the Greybox style decorates the level (door frames, membranes, nameplates, EXIT, every gameplay renderer); then
+    /// every room with a fresh compiled asset (Art/CompiledBoullee/&lt;levelId&gt;/&lt;roomId&gt;, manifest hash = level JSON +
+    /// room + style version + the compiler scripts + Data/Styles/BoulleeRooms.json) shows the Blender-compiled shell
+    /// (architecture, UVs, Blender-made stone textures, Cycles-baked light: SHD_Boullee_Compiled) instead of Greybox's
+    /// walls, floor, ceiling and the fixture blocks the manifest says the shell draws (a dome hall's plinth collision
+    /// blocks). A room without a fresh asset keeps the Greybox look and warns.
+    /// Real-time only: the sun shaft (SHD_Boullee_Shaft, analytic volume against the scene depth), bloom on the star
+    /// holes and ACES (one Volume), a shadowless sun + warm bounce for the gameplay objects. Never a collider.
+    /// </summary>
+    public sealed class BoulleeLevelStyle : ILevelStyle
+    {
+        public const string StyleName = "Boullee_v1";
+        public const string StyleVersion = "boullee-compiled-1";          // = bhash.py STYLE_VERSION
+        public const string CompiledFolder = "Assets/_Project/Art/CompiledBoullee";
+        public const string TexturesFolder = "Assets/_Project/Art/Textures/Boullee";
+        public const string ScriptsFolder = "Tools/Blender/ch5/boullee";
+        /// <summary>= bhash.py ROOM_SCRIPTS.</summary>
+        public static readonly string[] RoomScripts = { "bgeom.py", "bhash.py", "bpal.py", "bshapes.py", "compile_boullee_room.py" };
+        /// <summary>= bhash.py ROOMS_DATA.</summary>
+        public const string RoomsData = "Assets/_Project/Data/Styles/BoulleeRooms.json";
+        /// <summary>= bpal.TEXTURES order (shader _Tex0.._Tex3).</summary>
+        public static readonly string[] TextureNames = { "Ashlar", "Smooth", "HallFloor", "Slab" };
+        /// <summary>= gen_textures.py TARGET_MEAN.</summary>
+        public const float TextureMean = 0.62f;
+        public const string ShellShader = "NullSpace/SHD_Boullee_Compiled";
+        public const string ShaftShader = "NullSpace/SHD_Boullee_Shaft";
+        public const string ShellName = "BoulleeShell";
+        public const string ShaftName = "BoulleeSunShaft";
+        public const string MarkerPrefix = "Opening_";
+        public const string MaterialPrefix = "MAT_Art_Boullee_";   // generated (MAT_Art_* is git-ignored)
+        public const float Exposure = 1.2f;
+        public const float StarGlow = 40f;
+        public const float SkyLight = 2.2f;
+        static readonly Color SunColour = new Color(1f, 0.93f, 0.82f);
+
+        readonly ILevelStyle m_Inner;
+
+        public BoulleeLevelStyle(ILevelStyle inner) => m_Inner = inner;
+
+        public string Name => StyleName;
+        public IRoomPartRenderer PartRenderer => m_Inner.PartRenderer;
+
+        /// <summary>Base-style renderers a compiled room replaces (gameplay renderers are never in this list).</summary>
+        public static bool Replaced(string n) =>
+            n.StartsWith("Wall_", StringComparison.Ordinal) || n == "Floor" || n.StartsWith("Floor_", StringComparison.Ordinal)
+            || n == "Ceiling" || n.StartsWith("Ceiling_", StringComparison.Ordinal);
+
+        public void Decorate(LevelBuildContext ctx)
+        {
+            m_Inner.Decorate(ctx);
+            var compiled = new List<string>();
+            BoulleeCompiledRoom sunRoom = null;
+            Transform sunRoot = null;
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (!ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                if (!BoulleeCompiledRoom.TryLoad(ctx.Level.levelId, room.roomId, out BoulleeCompiledRoom asset, out string why))
+                {
+                    if (why != null) Debug.LogWarning($"[BoulleeLevelStyle] {ctx.Level.levelId}/{room.roomId}: {why}; base room kept.");
+                    continue;
+                }
+                if (!Apply(root, room, asset)) continue;
+                compiled.Add(room.roomId);
+                if (asset.Manifest.sunTravel != null && asset.Manifest.sunTravel.sqrMagnitude > 1e-6f && asset.Manifest.report.oculus.r > 0f)
+                {
+                    sunRoom = asset;
+                    sunRoot = root;
+                }
+            }
+            Relight(ctx, sunRoom, sunRoot);
+            Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
+        }
+
+        static bool Apply(Transform root, RoomLayout room, BoulleeCompiledRoom asset)
+        {
+            Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
+            Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
+            MeshFilter[] parts = asset.Model.GetComponentsInChildren<MeshFilter>(true);
+            MeshFilter shell = parts.FirstOrDefault(p => p.name == "Shell");
+            if (geometry == null || shell == null)
+            {
+                Debug.LogWarning($"[BoulleeLevelStyle] {room.roomId}: Room.fbx has no Shell; base room kept.");
+                return false;
+            }
+            var references = new List<(MeshFilter marker, Vector3 reference)>();
+            foreach (MeshFilter m in parts.Where(p => p.name.StartsWith(MarkerPrefix, StringComparison.Ordinal)))
+            {
+                string id = m.name.Substring(MarkerPrefix.Length);
+                Transform s = sockets != null ? sockets.Find(id) : null;
+                DoorLayout door = room.doors.Find(d => d.socketId == id);
+                if (s == null || door == null) continue;
+                Vector3 world = s.position + s.up * (door.height * 0.5f) - s.forward * (room.wallThickness * 0.5f + 0.01f);
+                references.Add((m, geometry.InverseTransformPoint(world)));
+            }
+            int openings = references.Count;
+            Matrix4x4 best = AxisFix(parts, references, out float err);
+            if ((openings == 0 && room.doors.Count > 0) || err > 0.05f)
+            {
+                Debug.LogWarning($"[BoulleeLevelStyle] {room.roomId}: openings do not match the sockets (worst {err:F3} m over {openings}); base room kept.");
+                return false;
+            }
+            var hiddenFixtures = new HashSet<string>((asset.Manifest.hiddenFixtures ?? Array.Empty<string>()).Select(id => $"Fixture_{id}"));
+            int hidden = 0;
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+                if (Replaced(r.name) || hiddenFixtures.Contains(r.name)) { r.enabled = false; hidden++; }
+
+            var go = new GameObject(ShellName);
+            go.transform.SetParent(geometry, false);
+            SetLocal(go.transform, best * LocalOf(shell));
+            go.AddComponent<MeshFilter>().sharedMesh = shell.sharedMesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = asset.CreateMaterial();
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            Debug.Log($"[BoulleeLevelStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris, atlas {asset.Light.width}), " +
+                      $"worst opening error {err:F3} m over {openings}, {hidden} base renderers hidden");
+            return true;
+        }
+
+        /// <summary>Real-time light for the gameplay objects, the sun shaft, post-processing, camera.</summary>
+        static void Relight(LevelBuildContext ctx, BoulleeCompiledRoom sunRoom, Transform sunRoot)
+        {
+            Vector3 travel = sunRoom != null ? sunRoom.Manifest.sunTravel.normalized : new Vector3(-0.05f, -1f, 0.18f).normalized;
+            foreach (Light l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (l.type != LightType.Directional || l.transform.parent != null) continue;
+                l.transform.rotation = Quaternion.LookRotation(travel, Vector3.forward);
+                l.shadows = LightShadows.None;    // the rooms are baked; nothing real-time in the halls casts a visible shadow yet
+                l.color = SunColour;
+                l.intensity = 0.25f;
+            }
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.36f, 0.34f, 0.31f);
+            RenderSettings.ambientEquatorColor = new Color(0.40f, 0.37f, 0.33f);
+            RenderSettings.ambientGroundColor = new Color(0.30f, 0.27f, 0.24f);
+            ctx.PlayerCamera.clearFlags = CameraClearFlags.SolidColor;
+            ctx.PlayerCamera.backgroundColor = new Color(0.02f, 0.02f, 0.025f);
+            ctx.PlayerCamera.farClipPlane = Mathf.Max(ctx.PlayerCamera.farClipPlane, 160f);
+            var cameraData = ctx.PlayerCamera.GetUniversalAdditionalCameraData();
+            cameraData.renderPostProcessing = true;
+
+            var volumeGo = new GameObject("BoulleeVolume");
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 10f;
+            volume.sharedProfile = VolumeProfileAsset();
+
+            if (sunRoom == null) return;
+            BoulleeCompiledRoom.ReportData.Oculus oc = sunRoom.Manifest.report.oculus;
+            // the shaft starts in the oculus throat and ends on the floor (room-local y = 0)
+            Vector3 top = sunRoot.TransformPoint(new Vector3(0f, oc.z + 0.5f, 0f));
+            float length = (top.y - sunRoot.position.y) / Mathf.Max(0.05f, -travel.y);
+            Vector3 floorHit = top + travel * length;
+            var shaft = new GameObject(ShaftName);
+            shaft.transform.SetParent(sunRoot.Find(GreyboxRoomBuilder.GeometryName), true);
+            shaft.transform.SetPositionAndRotation((top + floorHit) * 0.5f, Quaternion.FromToRotation(Vector3.up, -travel));
+            float radius = oc.r;
+            shaft.AddComponent<MeshFilter>().sharedMesh = ShaftMesh(radius * 1.15f, length + 1f);
+            var r = shaft.AddComponent<MeshRenderer>();
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}Shaft_{ctx.Level.levelId}", ShaftShader);
+            mat.SetVector("_Top", top);
+            mat.SetVector("_Axis", travel);
+            mat.SetFloat("_Length", length);
+            mat.SetFloat("_Radius", radius);
+            mat.SetColor("_Color", new Color(1f, 0.92f, 0.78f));
+            mat.SetFloat("_Intensity", 1f);
+            mat.SetFloat("_Density", 0.07f);
+            mat.SetFloat("_Edge", 0.35f);
+            mat.SetFloat("_Dust", 0.6f);
+            mat.SetFloat("_Streaks", 0.35f);
+            EditorUtility.SetDirty(mat);
+            r.sharedMaterial = mat;
+
+            // warm bounce off the sunlit floor patch, for the real-time door frames and membranes in the bay
+            var bounce = new GameObject("BoulleeBounce").AddComponent<Light>();
+            bounce.transform.SetParent(shaft.transform.parent, true);
+            bounce.transform.position = floorHit + Vector3.up * 1.2f;
+            bounce.type = LightType.Point;
+            bounce.range = 9f;
+            bounce.intensity = 2.2f;
+            bounce.color = new Color(1f, 0.88f, 0.74f);
+            bounce.shadows = LightShadows.None;
+        }
+
+        /// <summary>A capped cylinder along local Y (centred), the shaft's proxy volume.</summary>
+        static Mesh ShaftMesh(float radius, float length)
+        {
+            const int n = 32;
+            var v = new List<Vector3>();
+            var t = new List<int>();
+            float h = length * 0.5f;
+            for (int i = 0; i < n; i++)
+            {
+                float a = 2f * Mathf.PI * i / n;
+                v.Add(new Vector3(Mathf.Cos(a) * radius, -h, Mathf.Sin(a) * radius));
+                v.Add(new Vector3(Mathf.Cos(a) * radius, h, Mathf.Sin(a) * radius));
+            }
+            int bottom = v.Count; v.Add(new Vector3(0, -h, 0));
+            int topC = v.Count; v.Add(new Vector3(0, h, 0));
+            for (int i = 0; i < n; i++)
+            {
+                int a0 = 2 * i, a1 = 2 * i + 1, b0 = 2 * ((i + 1) % n), b1 = b0 + 1;
+                t.AddRange(new[] { a0, a1, b1, a0, b1, b0 });
+                t.AddRange(new[] { bottom, a0, b0 });
+                t.AddRange(new[] { topC, b1, a1 });
+            }
+            var mesh = new Mesh { name = "Boullee_SunShaft" };
+            mesh.SetVertices(v);
+            mesh.SetTriangles(t, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        static VolumeProfile VolumeProfileAsset()
+        {
+            string path = $"{GreyboxLevelStyle.MaterialsFolder}/{MaterialPrefix}Volume.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            var bloom = Override<Bloom>(profile);
+            bloom.intensity.Override(0.8f);
+            bloom.threshold.Override(1.2f);
+            bloom.scatter.Override(0.5f);
+            bloom.highQualityFiltering.Override(true);
+            Override<Tonemapping>(profile).mode.Override(TonemappingMode.ACES);
+            var color = Override<ColorAdjustments>(profile);
+            color.postExposure.Override(0f);
+            color.contrast.Override(8f);
+            Override<Vignette>(profile).intensity.Override(0.2f);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
+        static T Override<T>(VolumeProfile profile) where T : VolumeComponent
+        {
+            if (profile.TryGet(out T component)) return component;
+            component = profile.Add<T>(true);
+            component.name = typeof(T).Name;
+            AssetDatabase.AddObjectToAsset(component, profile);
+            return component;
+        }
+
+        /// <summary>FBX axis fix-up (as SchoolLevelStyle): the rotation (+ mirror) that puts every reference marker
+        /// where it belongs, including Axis_X at (1, 0.5, 0) and Axis_Z at (0, 0.5, 1). err = worst miss (m).</summary>
+        static Matrix4x4 AxisFix(MeshFilter[] parts, List<(MeshFilter marker, Vector3 reference)> references, out float bestErr)
+        {
+            foreach (var (axisName, expected) in new[] { ("Axis_X", new Vector3(1f, 0.5f, 0f)), ("Axis_Z", new Vector3(0f, 0.5f, 1f)) })
+            {
+                MeshFilter axis = parts.FirstOrDefault(p => p.name == axisName);
+                if (axis != null) references.Add((axis, expected));
+            }
+            Matrix4x4 best = Matrix4x4.identity;
+            bestErr = float.MaxValue;
+            foreach (float mirror in new[] { 1f, -1f })
+            foreach (int tilt in new[] { 0, -90, 90 })
+            foreach (int turn in new[] { 0, 90, 180, 270 })
+            {
+                Matrix4x4 m = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(tilt, 0f, 0f), new Vector3(mirror, 1f, 1f));
+                float e = 0f;
+                foreach (var (marker, reference) in references)
+                    e = Mathf.Max(e, (m.MultiplyPoint3x4(LocalOf(marker).MultiplyPoint3x4(marker.sharedMesh.bounds.center)) - reference).magnitude);
+                if (e < bestErr - 1e-4f) { bestErr = e; best = m; }
+            }
+            if (references.Count == 0) bestErr = float.MaxValue;
+            return best;
+        }
+
+        static Matrix4x4 LocalOf(MeshFilter f)
+        {
+            Matrix4x4 m = Matrix4x4.identity;
+            for (Transform t = f.transform; t != null && t.parent != null; t = t.parent)
+                m = Matrix4x4.TRS(t.localPosition, t.localRotation, t.localScale) * m;
+            return m;
+        }
+
+        static void SetLocal(Transform t, Matrix4x4 m)
+        {
+            t.localPosition = m.GetColumn(3);
+            if (m.determinant < 0f)
+            {
+                Matrix4x4 u = m * Matrix4x4.Scale(new Vector3(-1f, 1f, 1f));
+                t.localRotation = u.rotation;
+                Vector3 sc = u.lossyScale;
+                t.localScale = new Vector3(-sc.x, sc.y, sc.z);
+            }
+            else
+            {
+                t.localRotation = m.rotation;
+                t.localScale = m.lossyScale;
+            }
+        }
+    }
+
+    /// <summary>One compiled Boullée room on disk: manifest + model + light map, validated against the current inputs.</summary>
+    public sealed class BoulleeCompiledRoom
+    {
+        public string Folder;
+        public GameObject Model;
+        public Texture2D Light;
+        public ManifestData Manifest;
+
+        public static string FolderOf(string levelId, string roomId) => $"{BoulleeLevelStyle.CompiledFolder}/{levelId}/{roomId}";
+
+        /// <summary>False with why == null when the room simply has no compiled asset.</summary>
+        public static bool TryLoad(string levelId, string roomId, out BoulleeCompiledRoom room, out string why)
+        {
+            room = null;
+            why = null;
+            string folder = FolderOf(levelId, roomId);
+            string manifestPath = $"{folder}/manifest.json";
+            if (!File.Exists(manifestPath)) return false;
+            var manifest = JsonUtility.FromJson<ManifestData>(File.ReadAllText(manifestPath));
+            string expected = HashOf($"{LevelSceneGenerator.LevelsFolder}/{levelId}.json", roomId);
+            if (manifest.hash != expected)
+            {
+                why = $"STALE compiled room (manifest {Short(manifest.hash)}, inputs {Short(expected)}): re-run Tools/Blender/ch5/boullee/compile_level.sh {levelId} {roomId}";
+                return false;
+            }
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/Room.fbx");
+            var light = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/Light.exr");
+            if (model == null || light == null) { why = "manifest without Room.fbx / Light.exr"; return false; }
+            room = new BoulleeCompiledRoom { Folder = folder, Model = model, Light = light, Manifest = manifest };
+            return true;
+        }
+
+        public Material CreateMaterial()
+        {
+            string level = Path.GetFileName(Path.GetDirectoryName(Folder));
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(
+                $"{BoulleeLevelStyle.MaterialPrefix}Compiled_{level}_{Path.GetFileName(Folder)}", BoulleeLevelStyle.ShellShader);
+            mat.SetTexture("_Light", Light);
+            mat.SetFloat("_TexMean", BoulleeLevelStyle.TextureMean);
+            mat.SetFloat("_Exposure", BoulleeLevelStyle.Exposure);
+            mat.SetFloat("_Emissive", BoulleeLevelStyle.StarGlow);
+            mat.SetFloat("_UnlitLight", BoulleeLevelStyle.SkyLight);
+            for (int i = 0; i < BoulleeLevelStyle.TextureNames.Length; i++)
+            {
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_{BoulleeLevelStyle.TextureNames[i]}.png");
+                if (tex == null) Debug.LogWarning($"[BoulleeLevelStyle] texture TEX_Boullee_{BoulleeLevelStyle.TextureNames[i]} missing: flat tint");
+                mat.SetTexture($"_Tex{i}", tex != null ? tex : Texture2D.grayTexture);
+            }
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static string Short(string h) => string.IsNullOrEmpty(h) ? "-" : h.Substring(0, Math.Min(10, h.Length));
+
+        static byte[] Lf(string path)
+        {
+            byte[] b = File.ReadAllBytes(path);
+            var o = new List<byte>(b.Length);
+            for (int i = 0; i < b.Length; i++)
+                if (!(b[i] == (byte)'\r' && i + 1 < b.Length && b[i + 1] == (byte)'\n')) o.Add(b[i]);
+            return o.ToArray();
+        }
+
+        /// <summary>= bhash.py input_hash.</summary>
+        public static string HashOf(string levelJsonPath, string roomId)
+        {
+            using var sha = SHA256.Create();
+            var data = new List<byte>(Lf(levelJsonPath));
+            data.AddRange(Encoding.UTF8.GetBytes($"\n{roomId}\n{BoulleeLevelStyle.StyleVersion}\n{ScriptVersion()}\n{DataVersion()}"));
+            return Hex(sha.ComputeHash(data.ToArray()));
+        }
+
+        public static string ScriptVersion()
+        {
+            using var sha = SHA256.Create();
+            var data = new List<byte>();
+            foreach (string rel in BoulleeLevelStyle.RoomScripts)
+            {
+                data.AddRange(Encoding.UTF8.GetBytes(rel + "\n"));
+                data.AddRange(Lf($"{BoulleeLevelStyle.ScriptsFolder}/{rel}"));
+                data.Add((byte)'\n');
+            }
+            return Hex(sha.ComputeHash(data.ToArray()));
+        }
+
+        public static string DataVersion()
+        {
+            using var sha = SHA256.Create();
+            string path = BoulleeLevelStyle.RoomsData;
+            return Hex(sha.ComputeHash(File.Exists(path) ? Lf(path) : Array.Empty<byte>()));
+        }
+
+        static string Hex(byte[] b) => string.Concat(b.Select(x => x.ToString("x2")));
+
+        [Serializable]
+        public sealed class ManifestData
+        {
+            public string hash;
+            public string form;
+            public int lightmap;
+            public float texelsPerMetre;
+            public string[] hiddenFixtures;
+            public Vector3 sunTravel;
+            public ReportData report = new ReportData();
+        }
+
+        [Serializable]
+        public sealed class ReportData
+        {
+            public Oculus oculus = new Oculus();
+
+            [Serializable]
+            public sealed class Oculus
+            {
+                public float r;
+                public float z;
+            }
+        }
+    }
+
+    /// <summary>Import settings for compiled Boullée rooms (no materials / colliders, file normals, every UV channel,
+    /// linear HDR BC6H light maps) and the Boullée textures (sRGB, repeat, trilinear + anisotropic; the hall floor clamps).</summary>
+    public sealed class BoulleeCompiledImport : AssetPostprocessor
+    {
+        bool Compiled => assetPath.StartsWith(BoulleeLevelStyle.CompiledFolder + "/", StringComparison.Ordinal);
+        bool Texture => assetPath.StartsWith(BoulleeLevelStyle.TexturesFolder + "/", StringComparison.Ordinal);
+
+        public override uint GetVersion() => 2;
+
+        void OnPreprocessModel()
+        {
+            if (!Compiled) return;
+            var mi = (ModelImporter)assetImporter;
+            mi.materialImportMode = ModelImporterMaterialImportMode.None;
+            mi.importAnimation = false;
+            mi.importCameras = false;
+            mi.importLights = false;
+            mi.addCollider = false;
+            mi.isReadable = false;
+            mi.weldVertices = true;
+            mi.importNormals = ModelImporterNormals.Import;
+            mi.importTangents = ModelImporterTangents.None;
+            mi.generateSecondaryUV = false;
+            mi.meshCompression = ModelImporterMeshCompression.Off;
+            mi.optimizeMeshVertices = false;
+            mi.indexFormat = ModelImporterIndexFormat.UInt32;
+        }
+
+        void OnPreprocessTexture()
+        {
+            var ti = (TextureImporter)assetImporter;
+            if (Compiled)
+            {
+                ti.sRGBTexture = false;
+                ti.mipmapEnabled = false;   // charts sit 3 texels apart: mips would bleed the 7x sun patch into its neighbours
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.filterMode = FilterMode.Bilinear;
+                ti.maxTextureSize = 4096;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                TextureImporterPlatformSettings ps = ti.GetPlatformTextureSettings("Standalone");
+                ps.overridden = true;
+                ps.maxTextureSize = 4096;
+                ps.format = TextureImporterFormat.BC6H;
+                ps.textureCompression = TextureImporterCompression.CompressedHQ;
+                ti.SetPlatformTextureSettings(ps);
+            }
+            else if (Texture)
+            {
+                ti.sRGBTexture = true;
+                ti.mipmapEnabled = true;
+                ti.wrapMode = assetPath.EndsWith("HallFloor.png", StringComparison.Ordinal) ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+                ti.filterMode = FilterMode.Trilinear;
+                ti.anisoLevel = 8;
+                ti.maxTextureSize = 2048;
+                ti.textureCompression = TextureImporterCompression.Compressed;   // BC1: grey stone, no alpha
+            }
+        }
+    }
+}

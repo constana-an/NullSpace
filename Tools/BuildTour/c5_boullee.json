@@ -1,0 +1,24 @@
+{
+ "steps": [
+  "feet -1.8 0 -3.8 0 24",
+  "settle",
+  "wait 1.5",
+  "shot c5_boullee_01_bay_up",
+  "frames bay_up 8",
+  "feet 0 0 -8 0 62",
+  "settle",
+  "wait 1",
+  "shot c5_boullee_02_dome",
+  "frames dome 8",
+  "feet -1.2 0 1.5 0 6",
+  "settle",
+  "wait 1",
+  "shot c5_boullee_03_doors",
+  "frames doors 8",
+  "feet 0 0 7 180 22",
+  "settle",
+  "wait 1",
+  "shot c5_boullee_04_tiers_south",
+  "frames tiers_south 8"
+ ]
+}

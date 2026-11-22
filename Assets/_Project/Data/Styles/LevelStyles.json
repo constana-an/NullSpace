@@ -10,6 +10,7 @@
     { "levelId": "Level_06_Outside", "style": "Art_v2" },
     { "levelId": "Level_C1_B1_BurnTheBridge", "style": "Art_v2" },
     { "levelId": "Level_C1_B2_TheRelay", "style": "Art_v2" },
-    { "levelId": "Level_C4_School", "style": "School_v1" }
+    { "levelId": "Level_C4_School", "style": "School_v1" },
+    { "levelId": "Sandbox_Boullee_01", "style": "Boullee_v1" }
   ]
 }
