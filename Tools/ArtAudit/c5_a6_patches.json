@@ -1,0 +1,6 @@
+{
+ "c5a6_07_door_bay.png": {"membrane": [1040, 600, 14], "wall": [620, 560, 14]},
+ "c5a6_02_anteroom_door.png": {"membrane": [1000, 560, 14], "wall": [300, 500, 14]},
+ "c5a6_08_bridge_formed.png": {"bridge": [960, 760, 12], "pit": [420, 1000, 12]},
+ "c5a6_09_wheel_preview.png": {"ghost": [1640, 420, 12], "pit": [1200, 420, 12]}
+}

@@ -364,7 +364,26 @@ def box_room(B, R, cfg):
     if cfg.get("bouncePower", 0.0) > 0:       # the lit floor's warm bounce, so the cornice and coffers are not dead black
         lights.append(dict(kind="area", pos=(0, 0, 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.6,
                            power=cfg["bouncePower"], colour=(1.0, 0.90, 0.78)))
-    return dict(lights=lights, sky=False, sun=False, hidden_fixtures=[], report=dict(coffers=coffers))
+    report = dict(coffers=coffers)
+    if cfg.get("night"):
+        # A6: the room is dark; each door gets a warm downlight (a lens just under the ceiling, 0.55 m out from the
+        # wall) that lights its surround, threshold and the floor in front; doorLamps {socketId: W} picks the one
+        # that leads on (brighter) from the others
+        lamp = cfg.get("doorLampPower", 12.0)
+        for wall in ("North", "South", "East", "West"):
+            o, U, N, L = R.wall_frame(wall)
+            for (u0, u1, v0, v1, d) in R.door_holes(wall):
+                c = V(o) + V(U) * ((u0 + u1) / 2) - V(N) * 0.55
+                t = V(U) * 0.28
+                n2 = V(N) * 0.07
+                z = H - 0.012
+                lens = [c - t - n2 + V((0, 0, z)), c + t - n2 + V((0, 0, z)), c + t + n2 + V((0, 0, z)), c - t + n2 + V((0, 0, z))]
+                B["fx"].poly(lens, "lens", [(0, 0)] * 4, (0, 0, -1), P.EMISSIVE)
+                dn = V(N) * 0.42 + V((0, 0, -1))
+                lights.append(dict(kind="area", pos=tuple(c + V((0, 0, H - 0.06))), dir=tuple(dn), size=0.5,
+                                   power=cfg.get("doorLamps", {}).get(d["socketId"], lamp), colour=(1.0, 0.66, 0.36)))
+        report["night"] = True
+    return dict(lights=lights, sky=False, sun=False, hidden_fixtures=[], report=report)
 
 
 # ------------------------------------------------------------------------------------------------ dome hall
@@ -386,6 +405,9 @@ def dome_hall(B, R, cfg):
     star_size = cfg.get("starSize", 0.1)
     depth = cfg.get("cofferDepth", 0.9)
     seed = cfg.get("seed", 5)
+    night = bool(cfg.get("night", False))      # A6: the night dome (stars as a sky, low guide light, moon)
+    if night:
+        star_prob = 0.0                         # no lamp-like hole per coffer: the stars are night_sky()'s catalog
     lm, vx, fx, vault = B["lm"], B["vx"], B["fx"], B["vault"]
     back_y = R.sy / 2
     if R.H > H0 + 1e-3:
@@ -434,7 +456,17 @@ def dome_hall(B, R, cfg):
 
     # plinth: full height outside the bay; over the bay only the lintel, with the dark band
     out_ranges = [(t_hi, t_lo + 2 * math.pi)]
-    G.lathe(lm, [(RF, 0.0, RF, H0, "plinth", 1, 0)], N, out_ranges, "plinth")
+    if night:
+        # A6 guide light: a recessed slot at the plinth's foot (GZ0..GZ1, GD deep) round the floor disc; its back is a
+        # warm emissive strip (fx) and the bake gets one small area light per lathe step inside it, so the light
+        # grazes the floor from the edge inward and the centre of the hall stays dark
+        GZ0, GZ1, GD = 0.04, 0.12, 0.06
+        G.lathe(vx, [(RF, 0.0, RF, GZ0, "darkstone", 1, 0), (RF, GZ0, RF + GD, GZ0, "darkstone", 1, 0),
+                     (RF + GD, GZ1, RF, GZ1, "darkstone", -1, 0)], N, out_ranges, "slot", mode=P.VERTEX)
+        G.lathe(fx, [(RF + GD, GZ0, RF + GD, GZ1, "glow", 1, 0)], N, out_ranges, "slot_glow", mode=P.EMISSIVE)
+        G.lathe(lm, [(RF, GZ1, RF, H0, "plinth", 1, 0)], N, out_ranges, "plinth")
+    else:
+        G.lathe(lm, [(RF, 0.0, RF, H0, "plinth", 1, 0)], N, out_ranges, "plinth")
     # the dark band is the lintel's face (0.3 m, or what is left above a high soffit, never under 0.12 m)
     band_lo = min(H0 - 0.45, BAYH)
     lintel = [(RF, BAYH, RF, band_lo, "plinth", 1, 0)] if band_lo > BAYH + 1e-6 else []
@@ -514,7 +546,7 @@ def dome_hall(B, R, cfg):
     G.lathe(vx, [(oc_r, oc_z, oc_r, lip_top, "entab", 1, 0)], 64, [(0.0, 2 * math.pi)], "lip", mode=P.VERTEX)
     sky = [V((oc_r * 1.3 * math.cos(2 * math.pi * i / 48), oc_r * 1.3 * math.sin(2 * math.pi * i / 48), lip_top))
            for i in range(48)]
-    fx.poly(sky, "sky", [(0, 0)] * 48, (0, 0, -1), P.UNLIT)
+    fx.poly(sky, "night_sky" if night else "sky", [(0, 0)] * 48, (0, 0, -1), P.UNLIT)
 
     hidden = [f["id"] for f in R.fixtures if f.get("type") == "Block" and f["id"].startswith(cfg.get("plinthPrefix", "Plinth_"))]
     lights = [dict(kind="area", pos=(0, 0, cfg.get("fillHeight", 20.0)), dir=(0, 0, -1), size=cfg.get("fillSize", 30.0),
@@ -528,7 +560,178 @@ def dome_hall(B, R, cfg):
                    power=cfg.get("vaultPower", 6000.0), colour=(0.97, 0.90, 0.80), receivers="vault")]
     report = dict(stars=stars, cofferRows=plain_from - 1, tiersTop=ZT, oculus=dict(r=round(oc_r, 3), z=round(oc_z, 3)))
     portals = [dict(pos=(0, 0, lip_top - 0.05), size=2 * oc_r, shape="DISK")]
-    return dict(lights=lights, sky=True, sun=True, hidden_fixtures=hidden, report=report, portals=portals)
+    rig = dict(lights=lights, sky=True, sun=True, hidden_fixtures=hidden, report=report, portals=portals)
+    if night:
+        night_hall(B, R, cfg, rig, N, out_ranges, RF, ZT, RW, rc, NCOL, back_y, BAYH, (NT, H0, TREAD, RISE, NO, NH))
+        rig["stars"] = night_sky(cfg, vault, C, RD, OC, oc_r, lip_top)
+        report["stars"] = len(rig["stars"])
+        report["night"] = True
+    return rig
+
+
+# ------------------------------------------------------------------------------------------------ A6 night dome
+
+def _col(cfg, key, default):
+    c = cfg.get(key)
+    return tuple(c) if c else default
+
+
+def night_hall(B, R, cfg, rig, N, out_ranges, RF, ZT, RW, rc, NCOL, back_y, BAYH, tiers):
+    """A6 light rig of the night dome (replaces the day rig's lights): a weak cool fill from the sky, a weak warm
+    bounce, the vault's own faint cool pass, the guide-light slot round the floor (area lights in the slot), a cove of
+    cool light behind the colonnade (the drum glows, the columns stand dark against it) and a warm downlight over each
+    door of the bay (lens in the bay soffit)."""
+    fx = B["fx"]
+    cool = (0.62, 0.72, 0.95)
+    warm = (1.0, 0.66, 0.36)
+    L = [dict(kind="area", pos=(0, 0, cfg.get("fillHeight", 20.0)), dir=(0, 0, -1), size=cfg.get("fillSize", 30.0),
+              power=cfg.get("fillPower", 40.0), colour=_col(cfg, "fillColour", cool)),
+         dict(kind="area", pos=(0, 0, 0.6), dir=(0, 0, 1), size=cfg.get("bounceSize", 16.0),
+              power=cfg.get("bouncePower", 20.0), colour=_col(cfg, "bounceColour", (0.95, 0.85, 0.72))),
+         dict(kind="area", pos=(0, 0, 2.0), dir=(0, 0, 1), size=cfg.get("vaultSize", 18.0),
+              power=cfg.get("vaultPower", 300.0), colour=_col(cfg, "vaultColour", cool), receivers="vault")]
+    # slot lights: one per lathe step of the open ring, in the slot, aimed inward and a little down
+    dt = 2 * math.pi / N
+    slot_w = cfg.get("slotPower", 1.2)
+    for (ta, tb) in out_ranges:
+        for k in range(round(ta / dt), round(tb / dt), 2):
+            a = (k + 1) * dt
+            c, s_ = math.cos(a), math.sin(a)
+            L.append(dict(kind="rect", pos=(c * (RF + 0.035), s_ * (RF + 0.035), 0.08), dir=(-c, -s_, -0.6),
+                          size=2 * RF * dt * 0.95, size_y=0.05, power=slot_w, colour=_col(cfg, "slotColour", warm)))
+    # step lights: a faint strip tucked under each tier's nosing, washing the riser below it, so the tiers read as
+    # lines of light-and-shadow at eye level (the nosing stays a dark edge over a lit band)
+    tier_w = cfg.get("tierPower", 0.0)
+    NT, H0, TREAD, RISE, NO, NH = tiers
+    if tier_w > 0 and NO > 0:
+        for k in range(NT):
+            rr = RF + (k + 1) * TREAD
+            z = H0 + k * RISE + RISE - NH - 0.015
+            for j in range(0, N, 2):
+                a = (j + 1) * dt
+                c, s_ = math.cos(a), math.sin(a)
+                L.append(dict(kind="rect", pos=(c * (rr - 0.03), s_ * (rr - 0.03), z), dir=(0.25 * c, 0.25 * s_, -1.0),
+                              size=2 * rr * dt * 0.95, size_y=0.03, power=tier_w, colour=_col(cfg, "tierColour", (1.0, 0.74, 0.48))))
+    # cove behind the colonnade: hidden from the floor by the top platform's edge, washes the drum wall upward
+    cove = cfg.get("covePower", 8.0)
+    if cove > 0:
+        rcv = min(rc + 0.9, RW - 0.25)
+        for i in range(NCOL):
+            a = 2 * math.pi * (i + 0.5) / NCOL
+            c, s_ = math.cos(a), math.sin(a)
+            L.append(dict(kind="area", pos=(c * rcv, s_ * rcv, ZT + 0.15), dir=(c * 0.55, s_ * 0.55, 0.83), size=0.6,
+                          power=cove, colour=_col(cfg, "coveColour", cool)))
+    # a warm downlight over each door of the bay: lens flush under the soffit, light on the surround and threshold
+    lamp = cfg.get("doorLampPower", 30.0)
+    for d in R.doors:
+        x = d.get("offset", 0.0)
+        y = back_y - 0.55
+        lens = [V((x - 0.28, y - 0.07, BAYH - 0.012)), V((x + 0.28, y - 0.07, BAYH - 0.012)),
+                V((x + 0.28, y + 0.07, BAYH - 0.012)), V((x - 0.28, y + 0.07, BAYH - 0.012))]
+        fx.poly(lens, "lens", [(0, 0)] * 4, (0, 0, -1), P.EMISSIVE)
+        L.append(dict(kind="area", pos=(x, y, BAYH - 0.05), dir=(0, 0.42, -1), size=0.5,
+                      power=cfg.get("doorLamps", {}).get(d["socketId"], lamp), colour=_col(cfg, "lampColour", warm)))
+    rig["lights"] = L
+    rig["sunColour"] = _col(cfg, "sunColour", (0.70, 0.80, 1.0))
+    rig["skyColour"] = _col(cfg, "skyColour", (0.10, 0.16, 0.32))
+
+
+def _blackbody(k):
+    """Approximate sRGB of a black body at k kelvin (Tanner Helland's fit), 0..1."""
+    t = k / 100.0
+    r = 1.0 if t <= 66 else min(1.0, max(0.0, 329.698727446 * (t - 60) ** -0.1332047592 / 255))
+    g = (99.4708025861 * math.log(t) - 161.1195681661) / 255 if t <= 66 else 288.1221695283 * (t - 60) ** -0.0755148492 / 255
+    b = 1.0 if t >= 66 else (0.0 if t <= 19 else (138.5177312231 * math.log(t - 10) - 305.0447927307) / 255)
+    return tuple(min(1.0, max(0.0, x)) for x in (r, g, b))
+
+
+def night_sky(cfg, vault, C, RD, OC, oc_r, lip_top):
+    """A6 star catalog for the night dome. Returns [(position, flux, sRGB colour, phase, kind)] in room-local Blender
+    metres: a star is a point a few centimetres in front of the vault surface a ray from the dome centre hits (or in
+    the oculus sky). Magnitudes follow the field-star count law (N(<m) ~ 10^(0.42 m): many faint, a few bright),
+    flux = 10^(-0.4 m) (m = 0 -> 1); a tilted Milky Way band (more, fainter stars, a dark dust rift) and a few open
+    clusters; colour temperatures 3200-12000 K, desaturated. SHD_Boullee_Stars draws every star 1-3 px wide."""
+    import random
+    from mathutils import noise
+    from mathutils.bvhtree import BVHTree
+    rng = random.Random(cfg.get("starSeed", 23))
+    bvh = BVHTree.FromPolygons([tuple(v) for v in vault.verts], vault.faces)
+    m_lo, m_hi, k = -1.0, cfg.get("starFaintest", 7.0), 0.42
+
+    def mag(lo=m_lo, hi=m_hi):
+        a, b = 10 ** (k * lo), 10 ** (k * hi)
+        return math.log10(a + (b - a) * rng.random()) / k
+
+    def colour(m):
+        u = rng.random()
+        if m < 2.5 and u < 0.25:
+            t = rng.uniform(3300, 4600)          # a few orange giants among the bright ones
+        elif u < 0.12:
+            t = rng.uniform(9500, 13000)         # blue-white
+        else:
+            t = rng.uniform(5200, 8500)
+        c = _blackbody(t)
+        sat = 0.55
+        g = sum(c) / 3
+        return tuple(g + (x - g) * sat for x in c)
+
+    def uniform_dir():
+        z = rng.uniform(math.sin(math.radians(4)), 1.0)
+        a = rng.uniform(0, 2 * math.pi)
+        r = math.sqrt(1 - z * z)
+        return V((r * math.cos(a), r * math.sin(a), z))
+
+    pole = V(cfg.get("milkyWayPole", (0.30, -0.62, 0.72))).normalized()
+    e1 = pole.orthogonal().normalized()
+    e2 = pole.cross(e1)
+    out = []
+
+    def place(d):
+        d = d.normalized()
+        if d.z <= 0.02:
+            return None
+        # on a sphere just inside the coffer ribs (not on the coffer faces a ray hits: faces seen edge-on from the
+        # floor squeeze their stars into lines along the ribs); the oculus directions go to the sky disc
+        hit = bvh.ray_cast(C, d, RD * 3)
+        if hit[0] is not None and math.asin(min(1.0, d.z)) < OC - math.radians(1.0):
+            return C + d * (RD - 0.08)
+        t = (lip_top - 0.03 - C.z) / d.z      # through the oculus: in the sky disc
+        p = C + d * t
+        return p if math.hypot(p.x, p.y) < oc_r * 1.25 else None
+
+    def add(d, m, kind=0):
+        p = place(d)
+        if p is not None:
+            out.append((p, 10 ** (-0.4 * m), colour(m), rng.random(), kind))
+
+    for _ in range(cfg.get("starField", 2600)):
+        add(uniform_dir(), mag())
+    # Milky Way: stars concentrated on a tilted great circle (gaussian in galactic latitude), thinned by a dust rift
+    n_band, width = cfg.get("starBand", 5200), math.radians(cfg.get("bandWidthDeg", 7.0))
+    made = 0
+    while made < n_band:
+        lon = rng.uniform(0, 2 * math.pi)
+        lat = rng.gauss(0, width)
+        d = (e1 * math.cos(lon) + e2 * math.sin(lon)) * math.cos(lat) + pole * math.sin(lat)
+        if d.z < 0.05:
+            d = -d
+        made += 1
+        rift = noise.noise(d * 3.1) + 0.5 * noise.noise(d * 7.3)
+        if lat > -0.4 * width and rift > 0.05 and rng.random() < 0.85:
+            continue                       # the dark rift along one side of the band
+        add(d, mag(2.5, m_hi + 0.6), 1)
+    # open clusters
+    for ci in range(cfg.get("starClusters", 6)):
+        c0 = uniform_dir()
+        if c0.z < 0.3:
+            c0 = (c0 + V((0, 0, 0.6))).normalized()
+        spread = math.radians(rng.uniform(0.5, 1.4))
+        t1 = c0.orthogonal().normalized()
+        t2 = c0.cross(t1)
+        for _ in range(rng.randint(14, 38)):
+            d = c0 + t1 * rng.gauss(0, spread) + t2 * rng.gauss(0, spread)
+            add(d, mag(1.8, 6.8), 2)
+    return out
 
 
 def column(buf, base, h, r, sides=24):

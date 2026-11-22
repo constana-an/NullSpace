@@ -49,6 +49,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         _Emissive ("Emissive multiplier (mode 1)", Range(0, 100)) = 24
         _UnlitLight ("Light for unlit surfaces (mode 2)", Range(0, 8)) = 1.5
         _RealtimeSun ("Real-time main light (shadow halls)", Range(0, 4)) = 0
+        _EnvFloor ("Probe reflection floor in the dark (A6 night: 0.04)", Range(0, 1)) = 0.25
     }
 
     SubShader
@@ -65,6 +66,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             half _Emissive;
             half _UnlitLight;
             half _RealtimeSun;
+            half _EnvFloor;
             half _Polish;
             half _PolishRoughness;
             float4 _PitFade;
@@ -247,7 +249,8 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 // it is scaled by this surface's own light (a sill in shadow does not mirror the sunlit hall)
                 half lum = dot(light, half3(0.3h, 0.5h, 0.2h));
                 half3 env = GlossyEnvironmentReflection(reflect(-v, n), rough, 1.0h);
-                c += env * fres * saturate(0.25h + lum) * (polished ? _Polish : 1.0h) * (pit ? 0.0h : 1.0h);
+                // A6 night rooms: _EnvFloor 0.04 (a dark wall must not mirror the probe's glow strips at 25 %)
+                c += env * fres * saturate(_EnvFloor + lum) * (polished ? _Polish : 1.0h) * (pit ? 0.0h : 1.0h);
                 c += spec;
                 // A5 (review ①): everything below walkway - 1 m darkens with depth (cheap height darkening, not fog):
                 // the pit floor reads deeper and farther than the bridge

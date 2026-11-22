@@ -36,6 +36,7 @@ Shader "NullSpace/SHD_Boullee_Membrane"
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
+            float _BoulleeNight;   // global (A6)
             CBUFFER_START(UnityPerMaterial)
                 float _State;
                 half4 _Glow;
@@ -128,7 +129,8 @@ Shader "NullSpace/SHD_Boullee_Membrane"
                     float weave = (abs(frac(w.x) - 0.5) + abs(frac(w.y) - 0.5));
                     weave = lerp(weave, 0.5, saturate(max(fw.x, fw.y) * 1.5));
                     float cloud = Fbm(float2(p.x * 1.6, p.y * 0.9 - _Time.y * 0.01));
-                    half3 ambient = SampleSH(n) * 1.5 + 0.35;
+                    // A6: in the night rooms (_BoulleeNight = 1, set by BoulleeNightLight) the gauze follows the dark room
+                    half3 ambient = SampleSH(n) * 1.5 + lerp(0.35, 0.09, _BoulleeNight);
                     c = _Offline.rgb * ambient * (0.85 + 0.22 * cloud) * (0.9 + 0.2 * weave) * lerp(0.55, 1.0, rebate);
                 }
                 return half4(c * _Exposure, 1);

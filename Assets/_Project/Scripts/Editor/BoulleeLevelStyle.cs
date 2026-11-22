@@ -89,6 +89,7 @@ namespace NullSpace.EditorTools
                 }
             }
             Relight(ctx, sunRoom, sunRoot);
+            NightRig(ctx, compiledRooms);
             BoulleeShadowHallStyle.Decorate(ctx, compiledRooms);
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
         }
@@ -137,10 +138,43 @@ namespace NullSpace.EditorTools
             if (asset.Manifest.report.pit.compiled)   // A4: the mirror's light fades out a few metres down the pit
                 renderer.sharedMaterial.SetVector("_PitFade", new Vector4(root.position.y + asset.Manifest.report.pit.surface, PitLightFade, 0f, 0f));
             AddRoomProbe(geometry, room);
+            MeshFilter stars = parts.FirstOrDefault(p => p.name == StarsName);
+            if (stars != null) AddStars(geometry, best * LocalOf(stars), stars.sharedMesh);
             Debug.Log($"[BoulleeLevelStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris, atlas {asset.Light.width}), " +
                       $"worst opening error {err:F3} m over {openings}, {hidden} base renderers hidden");
             return true;
         }
+
+        public const string StarsName = "Stars";
+        public const string StarsShader = "NullSpace/SHD_Boullee_Stars";
+
+        /// <summary>A6: the Blender star catalog (Room.fbx "Stars": one tiny quad per star) drawn by SHD_Boullee_Stars,
+        /// which keeps every star 1-3 px wide on screen. Same transform as the shell. Never a collider.</summary>
+        static void AddStars(Transform geometry, Matrix4x4 local, Mesh mesh)
+        {
+            var go = new GameObject("BoulleeStars");
+            go.transform.SetParent(geometry, false);
+            SetLocal(go.transform, local);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}Stars", StarsShader);
+            mat.SetFloat("_Gain", StarGain);
+            mat.SetFloat("_Gamma", StarGamma);
+            mat.SetFloat("_Floor", 0.012f);
+            mat.SetFloat("_CoreSigma", 0.55f);
+            mat.SetFloat("_HaloSigma", 1.25f);
+            mat.SetFloat("_Halo", 0.18f);
+            mat.SetFloat("_Twinkle", 0.08f);
+            EditorUtility.SetDirty(mat);
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+        }
+
+        public const float StarGain = 12f;
+        public const float StarGamma = 0.68f;
 
         /// <summary>Metres below the shadow surface over which the mirror's real-time light fades out in a compiled pit.</summary>
         public const float PitLightFade = 7f;
@@ -194,13 +228,15 @@ namespace NullSpace.EditorTools
             volume.sharedProfile = VolumeProfileAsset();
 
             if (sunRoom == null) return;
+            bool night = sunRoom.Manifest.night;
             // A5 (review ②): the dome hall's own hard grade, faded in only while the camera is in the hall
+            // (A6 night: its own night grade)
             var hallGo = new GameObject("BoulleeVolume_Hall");
             var hallVolume = hallGo.AddComponent<Volume>();
             hallVolume.isGlobal = true;
             hallVolume.priority = 11f;
             hallVolume.weight = 0f;
-            hallVolume.sharedProfile = HallProfileAsset();
+            hallVolume.sharedProfile = night ? NightProfileAsset(true) : HallProfileAsset();
             Vector3 hallSize = ctx.Level.rooms.First(r => ctx.Rooms.TryGetValue(r.roomId, out Transform t) && t == sunRoot).size;
             hallGo.AddComponent<BoulleeRoomGrade>().Configure(
                 new Bounds(sunRoot.TransformPoint(new Vector3(0f, hallSize.y * 0.5f, 0f)), hallSize + Vector3.one * 0.4f), 0.5f);
@@ -222,25 +258,114 @@ namespace NullSpace.EditorTools
             mat.SetVector("_Axis", travel);
             mat.SetFloat("_Length", length);
             mat.SetFloat("_Radius", radius);
-            mat.SetColor("_Color", new Color(1f, 0.92f, 0.78f));
-            mat.SetFloat("_Intensity", 1f);
-            mat.SetFloat("_Density", 0.12f);
-            mat.SetFloat("_Edge", 0.35f);
-            mat.SetFloat("_Dust", 0.6f);
-            mat.SetFloat("_Streaks", 0.35f);
+            // A6 night: a faint cool moon glow through the oculus that must not outshine the sky (the stars stay brighter)
+            mat.SetColor("_Color", night ? NightShaftColour : new Color(1f, 0.92f, 0.78f));
+            mat.SetFloat("_Intensity", night ? NightShaftIntensity : 1f);
+            mat.SetFloat("_Density", night ? 0.05f : 0.12f);
+            mat.SetFloat("_Edge", night ? 0.5f : 0.35f);
+            mat.SetFloat("_Dust", night ? 0.25f : 0.6f);
+            mat.SetFloat("_Streaks", night ? 0.2f : 0.35f);
             EditorUtility.SetDirty(mat);
             r.sharedMaterial = mat;
 
             // warm bounce off the sunlit floor patch, for the real-time door frames and membranes in the bay
+            // (A6 night: a weak cool bounce off the moon patch)
             var bounce = new GameObject("BoulleeBounce").AddComponent<Light>();
             bounce.transform.SetParent(shaft.transform.parent, true);
             bounce.transform.position = floorHit + Vector3.up * 1.2f;
             bounce.type = LightType.Point;
-            bounce.range = 9f;
-            bounce.intensity = 2.2f;
-            bounce.color = new Color(1f, 0.88f, 0.74f);
+            bounce.range = night ? 6f : 9f;
+            bounce.intensity = night ? 0.25f : 2.2f;
+            bounce.color = night ? new Color(0.72f, 0.80f, 1f) : new Color(1f, 0.88f, 0.74f);
             bounce.shadows = LightShadows.None;
         }
+
+        public static readonly Color NightShaftColour = new Color(0.62f, 0.72f, 0.95f);
+        public const float NightShaftIntensity = 0.045f;
+
+        /// <summary>A6: night rooms (manifest.night): the real-time objects take a night ambient and a faint moon while
+        /// the camera is in one (BoulleeNightLight); each night room other than the dome hall gets the night grade.</summary>
+        static void NightRig(LevelBuildContext ctx, Dictionary<string, BoulleeCompiledRoom> compiled)
+        {
+            var bounds = new List<Bounds>();
+            bool anyNight = compiled.Values.Any(c => c.Manifest.night);
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (!anyNight || !compiled.TryGetValue(room.roomId, out BoulleeCompiledRoom asset)) continue;
+                if (!ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                var b = new Bounds(root.TransformPoint(new Vector3(0f, room.size.y * 0.5f, 0f)), room.size + Vector3.one * 0.4f);
+                if (!asset.Manifest.night)
+                {
+                    // the sunlit shadow hall of a night level: a little lower than A5 so the walk from the dark rooms
+                    // does not open into a glare (ratios / Weber of the state language are exposure-independent)
+                    if (!asset.Manifest.realtimeSun) continue;
+                    var dg = new GameObject($"BoulleeVolume_Dusk_{room.roomId}");
+                    var dv = dg.AddComponent<Volume>();
+                    dv.isGlobal = true;
+                    dv.priority = 11f;
+                    dv.weight = 0f;
+                    dv.sharedProfile = DuskProfileAsset();
+                    dg.AddComponent<BoulleeRoomGrade>().Configure(b, 0.25f);
+                    continue;
+                }
+                bounds.Add(b);
+                if (asset.Manifest.sunTravel != null && asset.Manifest.sunTravel.sqrMagnitude > 1e-6f) continue;   // the hall has its own
+                var go = new GameObject($"BoulleeVolume_Night_{room.roomId}");
+                var v = go.AddComponent<Volume>();
+                v.isGlobal = true;
+                v.priority = 11f;
+                v.weight = 0f;
+                v.sharedProfile = NightProfileAsset(false);
+                go.AddComponent<BoulleeRoomGrade>().Configure(b, 0.25f);
+            }
+            if (bounds.Count == 0) return;
+            Light main = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(l => l.type == LightType.Directional && l.transform.parent == null);
+            new GameObject("BoulleeNightLight").AddComponent<BoulleeNightLight>().Configure(main, bounds.ToArray());
+        }
+
+        /// <summary>A6 night grade (on top of the level profile): darker, a little desaturated (night vision), more
+        /// contrast so the warm guide light and the stars carry the frame. hall = the dome hall's version.</summary>
+        static VolumeProfile NightProfileAsset(bool hall)
+        {
+            string path = $"{GreyboxLevelStyle.MaterialsFolder}/{MaterialPrefix}Volume_{(hall ? "HallNight" : "Night")}.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            var color = Override<ColorAdjustments>(profile);
+            color.postExposure.Override(hall ? NightHallExposure : NightRoomExposure);
+            color.contrast.Override(hall ? 18f : 14f);
+            color.saturation.Override(-14f);
+            Override<Vignette>(profile).intensity.Override(0.3f);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
+        /// <summary>A6: the shadow hall of a night level, -0.35 EV and a touch more contrast.</summary>
+        static VolumeProfile DuskProfileAsset()
+        {
+            string path = $"{GreyboxLevelStyle.MaterialsFolder}/{MaterialPrefix}Volume_Dusk.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            var color = Override<ColorAdjustments>(profile);
+            color.postExposure.Override(DuskExposure);
+            color.contrast.Override(14f);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
+        public const float DuskExposure = -0.35f;
+        public const float NightHallExposure = 0f;
+        public const float NightRoomExposure = 0f;
 
         /// <summary>The analytic sun shaft (SHD_Boullee_Shaft) from <paramref name="top"/> along <paramref name="travel"/>.</summary>
         internal static MeshRenderer AddShaft(Transform parent, string name, string materialName, Vector3 top, Vector3 travel,
@@ -450,6 +575,7 @@ namespace NullSpace.EditorTools
             mat.SetVector("_PitFade", new Vector4(-10000f, 1f, 0f, 0f));
             mat.SetVector("_PitDark", new Vector4(0.45f, 7f, 0f, 0f));
             mat.SetFloat("_BevelLight", 0.55f);
+            mat.SetFloat("_EnvFloor", Manifest.night ? 0.04f : 0.25f);   // A6
             for (int i = 0; i < BoulleeLevelStyle.TextureNames.Length; i++)
             {
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_{BoulleeLevelStyle.TextureNames[i]}.png");
@@ -518,6 +644,8 @@ namespace NullSpace.EditorTools
             public string[] hiddenFixtures;
             public Vector3 sunTravel;
             public bool realtimeSun;
+            /// <summary>A6: the room was compiled at night (dark bake, guide light, a star catalog in "Stars").</summary>
+            public bool night;
             public ReportData report = new ReportData();
         }
 

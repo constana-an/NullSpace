@@ -51,35 +51,52 @@
       "bayWidth": 10.0,
       "bayCeiling": 3.75,
       "segments": 192,
-      "stars": 0.5,
+      "stars": 0.0,
       "starSize": 0.1,
       "cofferDepth": 0.9,
       "plinthPrefix": "Plinth_",
       "sun": {
-        "x": 0.069,
-        "y": -0.995,
-        "z": -0.083
+        "x": 0.06,
+        "y": -1.0,
+        "z": -0.12
       },
       "sunAngle": 0.53,
-      "sunStrength": 14.0,
-      "fillPower": 1300.0,
-      "bouncePower": 1600.0
+      "sunStrength": 0.6,
+      "fillPower": 90.0,
+      "bouncePower": 20.0,
+      "night": true,
+      "skyStrength": 0.05,
+      "vaultPower": 600.0,
+      "slotPower": 5.0,
+      "covePower": 8.0,
+      "doorLampPower": 30.0,
+      "doorLamps": {
+        "Socket_H_02": 42.0
+      },
+      "tierPower": 0.2
     },
     {
       "levelId": "Sandbox_Boullee_02",
       "roomId": "Room_A",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 100.0,
-      "bouncePower": 30.0
+      "lampPower": 4.0,
+      "bouncePower": 0.0,
+      "night": true,
+      "doorLampPower": 8.0,
+      "doorLamps": {
+        "Socket_A_01": 35.0
+      }
     },
     {
       "levelId": "Sandbox_Boullee_02",
       "roomId": "Room_E",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 100.0,
-      "bouncePower": 30.0
+      "lampPower": 6.0,
+      "bouncePower": 0.0,
+      "night": true,
+      "doorLampPower": 12.0
     },
     {
       "levelId": "Sandbox_Boullee_02",

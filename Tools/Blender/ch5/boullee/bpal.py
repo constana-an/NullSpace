@@ -11,8 +11,9 @@ TEXTURES = ["Ashlar", "Smooth", "HallFloor", "Slab", "Dark", "Brick"]
 TEX = {name: i for i, name in enumerate(TEXTURES)}
 FLAT = 7   # no texture: tint only
 
-# surface modes (UV2.y): 0 light-map, 1 emissive (stars), 2 unlit (sky in the oculus), 4 light baked per vertex
-BAKED, EMISSIVE, UNLIT, VERTEX = 0, 1, 2, 4
+# surface modes (UV2.y): 0 light-map, 1 emissive (stars, A6 guide-light slots), 2 unlit (sky in the oculus), 4 light baked
+# per vertex; 5 = A6 night-sky star (not in the shell: the separate "Stars" object, SHD_Boullee_Stars)
+BAKED, EMISSIVE, UNLIT, VERTEX, STAR = 0, 1, 2, 4, 5
 
 # surface finish (UV3.y; A4 value / material separation): 0 matte limestone (light, rough), 1 polished dark stone
 # (near-black, glossy: reflects the room's probe at grazing angles), 2 honed (a faint sheen: coping, thresholds' tops)
@@ -74,6 +75,11 @@ KEYS = {
     "ceiling": (TEX["Smooth"], "#B3AB9A", 3.0),
     "star": (FLAT, "#EAF0FF", None),
     "sky": (FLAT, "#9EC4EE", None),
+    # A6 night dome: the moonlit sky in the oculus (x _UnlitLight), the low warm guide-light slots / lamp lenses
+    # (x _Emissive: about 1.7 / 0.9 / 0.4 linear, a 2000-2400 K glow)
+    "night_sky": (FLAT, "#1B2538", None),
+    "glow": (FLAT, "#2A1D10", None),
+    "lens": (FLAT, "#22190F", None),
 }
 
 

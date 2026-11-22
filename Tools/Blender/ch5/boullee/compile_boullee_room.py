@@ -56,7 +56,12 @@ def load_rooms_cfg(level_id, room_id):
                      "cofferDepth", "seed", "plinthPrefix", "fillHeight", "fillSize", "fillPower", "bounceSize",
                      "bouncePower", "vaultPower", "vaultSize", "lampPower", "floor", "sun", "sunStrength", "skyStrength",
                      "sunAngle", "nosing", "nosingHeight", "oculusSize", "oculusThroat", "pitDepth", "pitLevel", "pitStep",
-                     "copingWidth", "pitGlowPower", "diffuseBounces", "corniceHeight", "corniceDepth"}
+                     "copingWidth", "pitGlowPower", "diffuseBounces", "corniceHeight", "corniceDepth",
+                     # A6 night dome (bshapes.night_hall / night_sky, box rooms' door lamps)
+                     "night", "sunColour", "skyColour", "fillColour", "bounceColour", "vaultColour", "slotPower",
+                     "slotColour", "covePower", "coveColour", "doorLampPower", "doorLamps", "lampColour", "starSeed",
+                     "starFaintest", "milkyWayPole", "starField", "starBand", "bandWidthDeg", "starClusters", "tierPower",
+                     "tierColour"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
@@ -82,14 +87,14 @@ def albedo_material():
     return m
 
 
-def setup_world(sc, strength):
+def setup_world(sc, strength, colour=SKY_COLOUR):
     w = bpy.data.worlds.new("Sky")
     w.use_nodes = True
     nt = w.node_tree
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputWorld")
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Color"].default_value = (*SKY_COLOUR, 1)
+    bg.inputs["Color"].default_value = (*colour, 1)
     bg.inputs["Strength"].default_value = strength
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
     sc.world = w
@@ -122,7 +127,7 @@ def add_lights(sc, rig, level, cfg, objs):
     if rig.get("sun"):
         sun = bpy.data.lights.new("Sun", "SUN")
         sun.energy = cfg.get("sunStrength", SUN_STRENGTH)
-        sun.color = SUN_COLOUR
+        sun.color = rig.get("sunColour", SUN_COLOUR)
         sun.angle = math.radians(cfg.get("sunAngle", SUN_ANGLE))
         so = bpy.data.objects.new("Sun", sun)
         so.rotation_euler = sun_travel(level, cfg).to_track_quat("-Z", "Y").to_euler()
@@ -141,6 +146,11 @@ def add_lights(sc, rig, level, cfg, objs):
         if L["kind"] == "point":
             ld = bpy.data.lights.new(f"Fill{i}", "POINT")
             ld.shadow_soft_size = 1.0
+        elif L["kind"] == "rect":         # A6: thin strip lights (guide-light slots)
+            ld = bpy.data.lights.new(f"Fill{i}", "AREA")
+            ld.shape = "RECTANGLE"
+            ld.size = L["size"]
+            ld.size_y = L["size_y"]
         else:
             ld = bpy.data.lights.new(f"Fill{i}", "AREA")
             ld.shape = "DISK"
@@ -205,7 +215,7 @@ def bake_vertex_light(vobjs):
 def bake(targets, occluders, vertex_objs, rig, level, cfg, res, samples, objs):
     import numpy as np
     sc = setup_cycles(samples, cfg.get("diffuseBounces", 4))
-    setup_world(sc, cfg.get("skyStrength", SKY_STRENGTH) if rig.get("sky") else 0.0)
+    setup_world(sc, cfg.get("skyStrength", SKY_STRENGTH) if rig.get("sky") else 0.0, rig.get("skyColour", SKY_COLOUR))
     mat = albedo_material()
     img = bpy.data.images.new("Light", res, res, alpha=False, float_buffer=True)
     texn = mat.node_tree.nodes.new("ShaderNodeTexImage")
@@ -347,6 +357,43 @@ def save_exr(img, path):
     img.save_render(path, scene=sc)
 
 
+def build_stars(stars):
+    """A6: the night dome's star catalog (bshapes.night_sky) as object "Stars": one 2 cm quad per star (SHD_Boullee_Stars
+    draws it 1-3 px wide on screen whatever the distance). Col = star colour (sRGB); UV0 "Tex" = corner (+-1, +-1);
+    UV1 "Light" = (flux: m = 0 -> 1, twinkle phase 0..1); UV2 "Id" = (7, mode STAR); UV3 "VL" = (kind: 0 field,
+    1 Milky Way band, 2 cluster, 0)."""
+    verts, faces, corners = [], [], ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    for (p, flux, c, ph, kind) in stars:
+        d = V(p).normalized() if V(p).length > 1e-6 else V((0, 0, 1))
+        t1 = d.orthogonal().normalized() * 0.01
+        t2 = d.cross(t1).normalized() * 0.01
+        base = len(verts)
+        for (a, b) in corners:
+            verts.append(tuple(V(p) + t1 * a + t2 * b))
+        faces.append((base, base + 1, base + 2, base + 3))
+    me = bpy.data.meshes.new("Stars")
+    me.from_pydata(verts, [], faces)
+    me.update()
+    col = me.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
+    tex, light = me.uv_layers.new(name="Tex"), me.uv_layers.new(name="Light")
+    ids, vl = me.uv_layers.new(name="Id"), me.uv_layers.new(name="VL")
+    for fi, poly in enumerate(me.polygons):
+        p, flux, c, ph, kind = stars[fi]
+        for k, li in enumerate(poly.loop_indices):
+            vi = me.loops[li].vertex_index - fi * 4
+            col.data[li].color_srgb = (*c, 1.0)
+            tex.data[li].uv = corners[vi]
+            light.data[li].uv = (flux, ph)
+            ids.data[li].uv = (7.0, float(P.STAR))
+            vl.data[li].uv = (float(kind), 0.0)
+    me.color_attributes.active_color = col
+    me.materials.append(bpy.data.materials.new("MAT_Boullee_Stars"))
+    ob = bpy.data.objects.new("Stars", me)
+    bpy.context.scene.collection.objects.link(ob)
+    print(f"STARS {len(stars)}")
+    return ob
+
+
 def marker(name, c, n=(0, 0, 1)):
     b = G.Buf(name)
     n = V(n).normalized()
@@ -400,6 +447,7 @@ def main():
         objs["fx"].hide_render = False
     if "occ" in objs:
         bpy.data.objects.remove(objs.pop("occ"))
+    stars = build_stars(rig["stars"]) if rig.get("stars") else None
     markers = [marker(f"Opening_{sock}", c, n) for (sock, c, n) in R.openings()]
     markers += [marker("Axis_X", (1.0, 0.0, 0.5)), marker("Axis_Z", (0.0, 1.0, 0.5))]
     bpy.ops.object.select_all(action="DESELECT")
@@ -423,7 +471,7 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(qa_dir, f"{level['levelId']}_{room_id}.blend"), copy=True)
     bpy.ops.object.select_all(action="DESELECT")
     shell.select_set(True)
-    for o in markers:
+    for o in markers + ([stars] if stars is not None else []):
         o.select_set(True)
     bpy.ops.export_scene.fbx(filepath=os.path.join(out, "Room.fbx"), use_selection=True,
                              apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y",
@@ -439,6 +487,15 @@ def main():
                     samples=samples, bakeSeconds=round(bake_s, 1), totalSeconds=round(time.time() - t_start, 1))
     if rig.get("realtime_sun"):
         manifest["realtimeSun"] = True
+    if cfg.get("night"):
+        manifest["night"] = True
+    if stars is not None:
+        import statistics
+        fl = sorted(s_[1] for s_ in rig["stars"])
+        manifest["starStats"] = dict(count=len(fl), fluxMedian=round(statistics.median(fl), 5), fluxMax=round(fl[-1], 3),
+                                     brighterThanMag2=sum(1 for f_ in fl if f_ > 10 ** -0.8),
+                                     band=sum(1 for s_ in rig["stars"] if s_[4] == 1),
+                                     clusters=sum(1 for s_ in rig["stars"] if s_[4] == 2))
     if rig.get("sun"):
         t = sun_travel(level, cfg)
         manifest["sunTravel"] = dict(x=round(t.x, 5), y=round(t.z, 5), z=round(t.y, 5))   # Unity axes
