@@ -206,6 +206,16 @@ namespace NullSpace.Puzzles
             mirrors.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
         }
 
+        /// <summary>
+        /// Ch5 §2.3 (v2): replaces only <see cref="figures"/> (sorted), leaving scales and mirrors as they are — the anamorph
+        /// runtime records its own part (<see cref="AnamorphSystem.CaptureRealFigures"/>). Null = none.
+        /// </summary>
+        public void RecordRealFigures(IEnumerable<string> realFigures)
+        {
+            figures = realFigures != null ? new List<string>(realFigures) : new List<string>();
+            figures.Sort(StringComparer.Ordinal);
+        }
+
         /// <summary>Ch5 §3.3: the saved mirror steps by id (a mirror not listed is at its initial step).</summary>
         public Dictionary<string, int> MirrorSteps()
         {

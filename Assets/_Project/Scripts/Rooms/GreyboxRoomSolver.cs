@@ -45,7 +45,13 @@ namespace NullSpace.Rooms
         FoldFrame,
         ApertureFrame,
         SensorSurface,
-        CutPanel
+        CutPanel,
+        /// <summary>
+        /// Ch5 §2.3: wall infill of a concealed doorway (wall material, wall thick). Structure: BoxCollider. Shown while
+        /// the socket is concealed, hidden with its collider once its anamorph figure becomes real (RoomGraphManager
+        /// drives both from the socket state). Appended last: the numeric values of the other parts never shift.
+        /// </summary>
+        ConcealPanel
     }
 
     /// <summary>
@@ -88,7 +94,8 @@ namespace NullSpace.Rooms
 
         /// <summary>Structure gets a BoxCollider under Collision; paint, lamps and plate surfaces do not.</summary>
         public bool HasCollider => Part <= GreyboxPart.Membrane || Part == GreyboxPart.Fixture
-                                   || Part == GreyboxPart.Gatehouse || Part == GreyboxPart.CutPanel;
+                                   || Part == GreyboxPart.Gatehouse || Part == GreyboxPart.CutPanel
+                                   || Part == GreyboxPart.ConcealPanel;
     }
 
     /// <summary>A door socket pose in room-local space. Forward points out of the room through the door.</summary>
@@ -151,6 +158,7 @@ namespace NullSpace.Rooms
                 else if (door.IsCut) AddCutParts(room, door, boxes);
                 else AddMembrane(room, door, boxes);
                 if (door.IsFold) AddFoldParts(room, door, boxes);
+                if (door.concealed) AddConcealPanel(room, door, boxes); // Ch5 §2.3 (never in levels without figures)
             }
 
             foreach (var fixture in room.fixtures)
@@ -562,6 +570,27 @@ namespace NullSpace.Rooms
                 boxes.Add(new BoxSpec($"OpenFrame_{door.socketId}_{(sign < 0 ? "Bottom" : "Top")}", GreyboxPart.BandLine,
                     c + up * (sign * (door.height - bar) * 0.5f), r * (door.width - 2f * bar) + u * bar + n * t));
             }
+        }
+
+        /// <summary>Name prefix of a concealed doorway's wall infill (<see cref="GreyboxPart.ConcealPanel"/>).</summary>
+        public const string ConcealPanelPrefix = "ConcealPanel_";
+
+        /// <summary>
+        /// Ch5 §2.3: a concealed doorway reads as wall: one wall-thick box filling the opening (wall or slab), with a
+        /// collider, so there is no recess or gap to walk into. The membrane, frame and nameplate are still built (they
+        /// appear when the socket is revealed); RoomGraphManager toggles all of them from the socket state.
+        /// </summary>
+        static void AddConcealPanel(RoomLayout room, DoorLayout door, List<BoxSpec> boxes)
+        {
+            // Fills the whole hole in the wall: the opening plus the frame around it (the frame is hidden while the
+            // door is concealed). Wall doors have jambs and a head (no sill bar); hatches a ring on all four sides.
+            Vector3 normal = OutwardNormal(door), up = door.LocalUp;
+            Vector3 right = Vector3.Cross(up, normal);
+            float f = door.IsFold || door.IsCut ? 0f : Mathf.Max(0f, door.frameThickness);
+            float alongUp = door.height + (door.IsHatch ? 2f * f : f);
+            Vector3 center = OpeningCenter(room, door) + (door.IsHatch ? Vector3.zero : up * (f * 0.5f));
+            boxes.Add(new BoxSpec(ConcealPanelPrefix + door.socketId, GreyboxPart.ConcealPanel, center,
+                Abs(right) * (door.width + 2f * f) + Abs(up) * alongUp + Abs(normal) * room.wallThickness));
         }
 
         static void AddCutParts(RoomLayout room, DoorLayout door, List<BoxSpec> boxes)

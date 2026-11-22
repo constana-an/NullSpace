@@ -339,6 +339,7 @@
     {"key": "verb.turnMirror", "en": "TURN MIRROR (HOLD: NEXT SHADOW)", "zh": "转动镜子（按住：看下一档）"},
     {"key": "mirror.refused", "en": "The mirror won't turn while you stand on the shadow. Step back onto solid ground first.", "zh": "站在影子上时镜子不能转动，先回到地面上。"},
     {"key": "mirror.preview", "en": "Dashed outline: the shadow after one more turn. Let go to cancel.", "zh": "虚线：再转一下后的影子。放开即取消。"},
-    {"key": "hint.mirror", "en": "Aim at a mirror handle: [{0}] turns the mirror, hold [{0}] to see the next shadow.", "zh": "对准镜子的把手：按 [{0}] 转动镜子，按住 [{0}] 看下一档的影子。"}
+    {"key": "hint.mirror", "en": "Aim at a mirror handle: [{0}] turns the mirror, hold [{0}] to see the next shadow.", "zh": "对准镜子的把手：按 [{0}] 转动镜子，按住 [{0}] 看下一档的影子。"},
+    {"key": "hint.figure", "en": "Stand in the ring on the floor and look the way its triangle points. Hold still: the drawing becomes real.", "zh": "站进地上的环里，往环上三角的方向看，别动：画会变成实物。"}
   ]
 }

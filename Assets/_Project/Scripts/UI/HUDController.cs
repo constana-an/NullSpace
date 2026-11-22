@@ -152,6 +152,7 @@ namespace NullSpace.UI
             }
             LightOnlyHatch.SteppedOn -= OnLightOnlyHatch;
             if (discovery != null) discovery.Discovered -= OnSpotted;
+            if (m_Anamorph != null) m_Anamorph.FigureReal -= OnFigureReal;
             if (m_Mirrors != null)
             {
                 m_Mirrors.TurnRefused -= OnMirrorRefused;
@@ -209,6 +210,8 @@ namespace NullSpace.UI
                 input.VerbLocked += OnVerbLocked;
                 m_StartPosition = input.transform.position;
             }
+            m_Anamorph = AnamorphSystem.Find(); // Ch5 §2
+            if (m_Anamorph != null) m_Anamorph.FigureReal += OnFigureReal;
             m_Mirrors = MirrorSystem.Find(); // Ch5 §3
             if (m_Mirrors != null)
             {
@@ -370,6 +373,7 @@ namespace NullSpace.UI
                 Fire(HintTrigger.FoldPanelSpotted);
             if (!m_Fired.Contains(HintTrigger.CutLineSpotted) && CutLineInView()) Fire(HintTrigger.CutLineSpotted);
             if (!m_Fired.Contains(HintTrigger.MirrorSpotted) && m_Mirrors != null && MirrorInView()) Fire(HintTrigger.MirrorSpotted);
+            if (!m_Fired.Contains(HintTrigger.FigureSpotted) && m_Anamorph != null && FigureInView()) Fire(HintTrigger.FigureSpotted);
             if (m_ActiveHint.HasValue && Time.time >= m_ActiveUntil) m_ActiveHint = null;
 
             bool busy = mode != RotateMode.Idle || (connect != null && connect.Mode != ConnectMode.Idle)
@@ -445,6 +449,7 @@ namespace NullSpace.UI
                 case HintVerb.Fold: return UiText.Get(key, Key("FoldMode"));
                 case HintVerb.Cut: return UiText.Get(key, Key("Interact"));
                 case HintVerb.Mirror: return UiText.Get(key, Key("Interact"));
+                case HintVerb.Figure: return UiText.Get(key);
                 default: return "";
             }
         }
@@ -456,12 +461,13 @@ namespace NullSpace.UI
             foreach (LevelHint hint in m_Hints)
             {
                 if (hint.Trigger != trigger || hint.Verb == HintVerb.Move) continue;
-                if (hint.Verb != HintVerb.Mirror && !LevelInfo.IsAllowed(level, VerbOf(hint.Verb))) continue;
+                if (hint.Verb != HintVerb.Mirror && hint.Verb != HintVerb.Figure && !LevelInfo.IsAllowed(level, VerbOf(hint.Verb))) continue;
                 m_ActiveHint = hint.Verb;
                 m_ActiveKey = hint.Verb == HintVerb.Scan && trigger == HintTrigger.DoorSpotted ? "hint.scanSpotted"
                     : hint.Verb == HintVerb.Scan ? "hint.scan"
                     : hint.Verb == HintVerb.Rotate ? "hint.rotate" : hint.Verb == HintVerb.Fold ? "hint.fold"
                     : hint.Verb == HintVerb.Cut ? "hint.cut" : hint.Verb == HintVerb.Mirror ? "hint.mirror"
+                    : hint.Verb == HintVerb.Figure ? "hint.figure"
                     : "hint.connect";
                 m_ActiveUntil = Time.time + (hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
                 // A "door spotted" hint belongs to the window it was spotted from.
@@ -509,8 +515,13 @@ namespace NullSpace.UI
             if (mode != ConnectMode.Idle) ClearHint(HintVerb.Connect);
         }
 
+        /// <summary>Ch5 §2.1.2: hold progress of the figure being aligned (0 when none); the HUD draws it as a bar.</summary>
+        public float AnamorphHoldProgress => m_Anamorph != null ? m_Anamorph.HoldProgress : 0f;
+
         void DrawCutProgress(MeshGenerationContext context)
         {
+            float hold = AnamorphHoldProgress;
+            if (hold > 0f) DrawAnamorphBar(context, hold);
             if (m_Cut == null || !m_Cut.IsHolding) return;
             var painter = context.painter2D;
             Vector2 center = m_CutRing.contentRect.center;
@@ -524,6 +535,44 @@ namespace NullSpace.UI
             painter.Arc(center, 20f, Angle.Degrees(-90f), Angle.Degrees(-90f + 360f * m_Cut.HoldProgress));
             painter.Stroke();
         }
+
+        /// <summary>
+        /// Ch5 §2.1.2 read-out: a short bar under the crosshair fills while an anamorph figure's view is held, blinking
+        /// (the paint flashes at the same time).
+        /// </summary>
+        void DrawAnamorphBar(MeshGenerationContext context, float progress)
+        {
+            var painter = context.painter2D;
+            Vector2 center = m_CutRing.contentRect.center;
+            float y = center.y + 19f, half = 18f;
+            float blink = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * Mathf.Lerp(10f, 26f, progress)));
+            painter.lineWidth = 4f;
+            painter.strokeColor = new Color(NullSpacePalette.Navy.r, NullSpacePalette.Navy.g, NullSpacePalette.Navy.b, 0.8f);
+            painter.BeginPath();
+            painter.MoveTo(new Vector2(center.x - half, y));
+            painter.LineTo(new Vector2(center.x + half, y));
+            painter.Stroke();
+            Color lit = AnamorphFigure.ChalkLit;
+            painter.strokeColor = new Color(lit.r, lit.g, lit.b, blink);
+            painter.BeginPath();
+            painter.MoveTo(new Vector2(center.x - half, y));
+            painter.LineTo(new Vector2(center.x - half + 2f * half * Mathf.Clamp01(progress), y));
+            painter.Stroke();
+        }
+
+        AnamorphSystem m_Anamorph;
+        const float FigureHintRange = 10f;
+        const float FigureHintAngle = 35f;
+
+        /// <summary>Ch5 §5 FigureSpotted: a stand marker is in view (range, cone, not hidden).</summary>
+        public bool FigureInView()
+        {
+            if (m_Anamorph == null || input == null) return false;
+            if (m_HintCamera == null) m_HintCamera = input.GetComponentInChildren<Camera>();
+            return m_Anamorph.AnyMarkerInView(m_HintCamera, FigureHintRange, FigureHintAngle);
+        }
+
+        void OnFigureReal(AnamorphFigure figure) => ClearHint(HintVerb.Figure);
 
         void OnCut(string a, string b) => ClearHint(HintVerb.Cut);
 

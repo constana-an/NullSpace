@@ -69,7 +69,7 @@ namespace NullSpace.Rooms
                 foreach (DoorOpening door in room.Doors)
                 {
                     DoorSocketInfo info = graph.Graph.Socket(door.socketId);
-                    if (info == null || info.IsDiscovered) continue;
+                    if (info == null || info.IsDiscovered || info.IsConcealed) continue; // Ch5 §2.3: concealed = wall
                     DoorFrame frame = room.GetDoorFrame(door.socketId);
                     float denom = Vector3.Dot(direction, frame.Normal);
                     if (Mathf.Abs(denom) < 1e-3f) continue;
