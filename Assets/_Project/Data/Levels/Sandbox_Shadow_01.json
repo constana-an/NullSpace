@@ -1,0 +1,66 @@
+{
+  "levelId": "Sandbox_Shadow_01",
+  "sun": { "direction": { "x": 0, "y": -1, "z": 0 } },
+  "playerSpawn": { "position": { "x": 0, "y": 12, "z": -12.5 }, "yawDegrees": 0 },
+  "abilities": { "scan": false, "rotate": false, "connect": false, "fold": false },
+  "hints": [
+    { "on": "LevelStart", "show": "Move" },
+    { "on": "MirrorSpotted", "show": "Mirror" }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_H",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": { "x": 20, "y": 26, "z": 32 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_H_01", "wall": "North", "offset": -6, "elevation": 12 }
+      ],
+      "fixtures": [
+        { "id": "Bank_Near", "type": "Block", "center": { "x": 0, "y": 6, "z": -11 }, "size": { "x": 20, "y": 12, "z": 10 } },
+        { "id": "Island", "type": "Block", "center": { "x": 3, "y": 6, "z": 1 }, "size": { "x": 5, "y": 12, "z": 4 } },
+        { "id": "Bank_Far", "type": "Block", "center": { "x": -6, "y": 6, "z": 12 }, "size": { "x": 8, "y": 12, "z": 8 } }
+      ]
+    },
+    {
+      "roomId": "Room_E",
+      "position": { "x": 40, "y": 0, "z": 0 },
+      "size": { "x": 6, "y": 4, "z": 6 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_E_01", "wall": "South", "offset": 0 }
+      ]
+    }
+  ],
+  "connections": [ { "a": "Socket_H_01", "b": "Socket_E_01" } ],
+  "objects": [
+    { "id": "Box_Near", "type": "Box", "roomId": "Room_H", "position": { "x": -7, "y": 12, "z": -12 }, "size": 1 }
+  ],
+  "mirrors": [
+    {
+      "id": "M_1", "roomId": "Room_H", "position": { "x": 0, "y": 15.5, "z": -14.5 }, "tilt": 25.67,
+      "yawSteps": [ -37.5, -12.5, 12.5, 37.5 ], "initial": 0,
+      "cranks": [
+        { "id": "Crank_Near", "position": { "x": 3, "y": 12, "z": -10 } },
+        { "id": "Crank_Island", "position": { "x": 1.1, "y": 12, "z": 0.4 } }
+      ]
+    }
+  ],
+  "shadowSurfaces": [
+    {
+      "id": "S_Chasm", "roomId": "Room_H", "rule": "Shadow", "y": 12,
+      "area": { "xMin": -10, "xMax": 10, "zMin": -6, "zMax": 16 }, "pitReturn": "Pit_H"
+    }
+  ],
+  "casters": [
+    { "id": "P1", "roomId": "Room_H", "center": { "x": -3, "y": 16.5, "z": -8.5 }, "size": { "x": 1.6, "y": 9, "z": 1.6 } },
+    { "id": "P2", "roomId": "Room_H", "center": { "x": 3.5, "y": 16.5, "z": 1 }, "size": { "x": 1.6, "y": 9, "z": 1.6 } }
+  ],
+  "pits": [
+    {
+      "id": "Pit_H", "roomId": "Room_H", "center": { "x": 0, "y": 4.5, "z": 5 }, "size": { "x": 20, "y": 9, "z": 22 },
+      "returnTo": { "x": 0, "y": 12, "z": -12.5 }
+    }
+  ],
+  "goal": { "roomId": "Room_E", "center": { "x": 0, "y": 0, "z": 0.5 }, "size": { "x": 2, "y": 1, "z": 2 } }
+}

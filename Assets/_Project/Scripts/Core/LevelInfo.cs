@@ -78,7 +78,9 @@ namespace NullSpace.Core
         Fold,
         Cut,
         /// <summary>Ch5 §5: SCALE mode (requires <see cref="LevelAbilities.scale"/>).</summary>
-        Scale
+        Scale,
+        /// <summary>Ch5 §5: turning a mirror at its crank (tap) and previewing (hold). Not a verb: no ability switch.</summary>
+        Mirror
     }
 
     /// <summary>Level JSON <c>hints: [{ "on": "FirstTraversal", "show": "Scan" }]</c>. Each fires once per level.</summary>

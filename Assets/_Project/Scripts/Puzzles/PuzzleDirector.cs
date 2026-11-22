@@ -43,6 +43,7 @@ namespace NullSpace.Puzzles
         [SerializeField] RoomRotationController rotation;
         [SerializeField] ConnectController connect;
         FoldController m_Fold;
+        MirrorSystem m_Mirrors;
         CutInteraction m_Cut;
         [SerializeField] DoorTraversalController traversal;
         [SerializeField] SpatialFeedbackAudio feedbackAudio;
@@ -154,6 +155,7 @@ namespace NullSpace.Puzzles
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
             m_Fold = FindAnyObjectByType<FoldController>();
             m_Cut = FindAnyObjectByType<CutInteraction>();
+            m_Mirrors = MirrorSystem.Find();
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
             if (ending == null) ending = FindAnyObjectByType<EndingDirector>();
             m_Respawn = player.GetComponent<PlayerRespawn>();
@@ -178,6 +180,8 @@ namespace NullSpace.Puzzles
             }
             if (rotation != null) rotation.RotationCompleted += OnRotated;
             if (traversal != null) traversal.Traversed += OnTraversed;
+            // Ch5 §1.1.9 / §3: one mirror turn = one undo step, recorded on the commit frame before the step changes.
+            if (m_Mirrors != null) m_Mirrors.TurnCommitting += OnMirrorCommitting;
             if (graph.Graph.HasZones)
             {
                 m_Layout = LevelLayout.FromJson(graph.LevelJson.text);
@@ -202,7 +206,10 @@ namespace NullSpace.Puzzles
             }
             if (rotation != null) rotation.RotationCompleted -= OnRotated;
             if (traversal != null) traversal.Traversed -= OnTraversed;
+            if (m_Mirrors != null) m_Mirrors.TurnCommitting -= OnMirrorCommitting;
         }
+
+        void OnMirrorCommitting(MirrorController _) => RecordAction("mirror");
 
         void OnConnected(ConnectResult _) => Connects++;
         void OnFolded(FoldResult _) => Folds++;
@@ -345,6 +352,7 @@ namespace NullSpace.Puzzles
             bool rotating = rotation != null && rotation.Mode == RotateMode.Rotating;
             bool transitioning = traversal != null && traversal.IsTransitioning;
             if (rotating || transitioning) return false;
+            if (m_Mirrors != null && m_Mirrors.IsTurning) return false; // a 0.45 s turn finishes first (Ch5 §3.1.5)
             foreach (RoomShell room in graph.Rooms)
                 if (room != null && room.ActiveTransaction != null && room.ActiveTransaction.IsOpen) return false;
             return true;
@@ -466,6 +474,8 @@ namespace NullSpace.Puzzles
             else
                 foreach (MovableBody body in MovableBody.All)
                     if (body != null) body.ResetToInitial();
+            // Ch5 §3: mirror steps after the boxes (box shadows are recomputed with the new step).
+            if (m_Mirrors != null) m_Mirrors.ApplySteps(m_UndoPoint?.MirrorSteps);
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
             if (m_UndoPoint != null)
@@ -515,6 +525,7 @@ namespace NullSpace.Puzzles
             foreach (MovableBody body in MovableBody.All)
                 if (body != null && body.HomeRoom != null && graph.ZoneOfRoom(body.HomeRoom.RoomId) == zone)
                     body.ResetToInitial();
+            if (m_Mirrors != null) m_Mirrors.ApplySteps(null, roomId => graph.ZoneOfRoom(roomId) == zone);
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
             PlaceAtCheckpoint(m_Layout?.Zone(zone)?.checkpoints?.Count > 0 ? m_Layout.Zone(zone).checkpoints[0] : null);
@@ -551,7 +562,9 @@ namespace NullSpace.Puzzles
         {
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
             if (checkpoint == null) throw new ArgumentNullException(nameof(checkpoint));
+            if (m_Layout != null) snapshot.ValidateMechanics(m_Layout); // Ch5 v2 lists: throws before anything changes
             snapshot.Apply(graph, MovableBody.All, m_Initial);
+            if (m_Mirrors != null) m_Mirrors.ApplySteps(snapshot.MirrorSteps());
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
             PlaceAtCheckpoint(checkpoint);
@@ -581,6 +594,7 @@ namespace NullSpace.Puzzles
             if (connect != null && connect.Mode != ConnectMode.Idle) connect.Exit();
             if (m_Fold != null) m_Fold.ResetState();
             m_Cut?.CancelHold();
+            if (m_Mirrors != null) m_Mirrors.CancelTurns();
         }
 
         void SetState(PuzzleState state)

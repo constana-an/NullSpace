@@ -65,6 +65,9 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(0, level.figures.Count + level.pits.Count + level.mirrors.Count + level.shadowSurfaces.Count + level.casters.Count);
         }
 
+        /// <summary>Levels added for chapter 5 (P2+); they are expected to use chapter 5 data.</summary>
+        static readonly string[] Ch5Sandboxes = { "Sandbox_Shadow_01" };
+
         /// <summary>Every shipped level (chapters 1–4, sandboxes, Prototype_01) still validates and uses no chapter 5 data.</summary>
         [Test]
         public void ExistingLevels_AreUnaffected()
@@ -73,6 +76,7 @@ namespace NullSpace.Tests.EditMode
             Assert.That(files.Length, Is.GreaterThan(40));
             foreach (string file in files)
             {
+                if (Array.IndexOf(Ch5Sandboxes, Path.GetFileNameWithoutExtension(file)) >= 0) continue; // chapter 5's own sandboxes
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(file));
                 Assert.IsFalse(level.HasCh5Data, file);
                 Assert.IsFalse(level.abilities.scale, file);

@@ -72,6 +72,9 @@ namespace NullSpace.Puzzles
         bool m_Ready, m_Dirty;
         float m_DueTime, m_StuckSince;
         RoomShell m_LastRoom;
+        MirrorSystem m_Mirrors;
+        /// <summary>Ch5 §3.3: rooms with shadow surfaces → union-of-steps walk regions.</summary>
+        readonly Dictionary<string, ShadowStuckMap> m_ShadowMaps = new Dictionary<string, ShadowStuckMap>();
 
         void OnEnable() => Active = this;
 
@@ -103,6 +106,7 @@ namespace NullSpace.Puzzles
                 m_Openings[room.roomId] = (room.windows?.Count ?? 0) + (room.apertures?.Count ?? 0);
                 m_Stand[room.roomId] = StandHeight(room, sideways);
             }
+            BuildShadowMaps(layout);
             m_Plates = FindObjectsByType<PressurePlate>(FindObjectsSortMode.None);
             m_Sensors = FindObjectsByType<LightSensor>(FindObjectsSortMode.None);
             foreach (PressurePlate plate in m_Plates) m_Controlled.UnionWith(plate.Powers);
@@ -119,6 +123,8 @@ namespace NullSpace.Puzzles
                 m_Puzzle.Undone += OnUndone;
             }
             ObjectTraversal.Traversed += OnObjectTraversed;
+            m_Mirrors = MirrorSystem.Find();
+            if (m_Mirrors != null) m_Mirrors.TurnCommitted += OnMirrorTurned;
             m_Ready = true;
             MarkDirty(); // level start
         }
@@ -140,6 +146,41 @@ namespace NullSpace.Puzzles
                 m_Puzzle.Undone -= OnUndone;
             }
             ObjectTraversal.Traversed -= OnObjectTraversed;
+            if (m_Mirrors != null) m_Mirrors.TurnCommitted -= OnMirrorTurned;
+        }
+
+        void OnMirrorTurned(MirrorController _) => MarkDirty();
+
+        /// <summary>
+        /// Ch5 §3.3 upper estimate: for each room with shadow surfaces, the regions a player can walk between when every
+        /// chasm cell that is solid in any mirror step is floor (authored casters; boxes are the solver's box rule).
+        /// </summary>
+        void BuildShadowMaps(LevelLayout layout)
+        {
+            if (layout.shadowSurfaces == null || layout.shadowSurfaces.Count == 0) return;
+            var byRoom = new Dictionary<string, List<ShadowSurfaceModel>>();
+            foreach (ShadowSurfaceLayout surface in layout.shadowSurfaces)
+            {
+                if (!byRoom.TryGetValue(surface.roomId, out List<ShadowSurfaceModel> list)) byRoom[surface.roomId] = list = new List<ShadowSurfaceModel>();
+                list.Add(new ShadowSurfaceModel(layout, surface));
+            }
+            foreach (var pair in byRoom)
+            {
+                RoomLayout room = layout.Room(pair.Key);
+                var interior = new Rect(room.position.x - room.size.x * 0.5f, room.position.z - room.size.z * 0.5f, room.size.x, room.size.z);
+                m_ShadowMaps[pair.Key] = new ShadowStuckMap(interior, pair.Value);
+            }
+        }
+
+        /// <summary>
+        /// Where a door of a shadow room meets its walkable plane: the sill centre, a little inside the room. Null when
+        /// the room has no shadow map.
+        /// </summary>
+        static Vector3 PlaneAnchor(DoorFrame frame)
+        {
+            Vector3 inward = Vector3.ProjectOnPlane(-frame.Normal, Vector3.up);
+            if (inward.sqrMagnitude > 1e-4f) inward.Normalize();
+            return frame.LowestPoint + inward * 0.6f;
         }
 
         /// <summary>
@@ -285,6 +326,7 @@ namespace NullSpace.Puzzles
             }
 
             RoomGraph g = m_Graph.Graph;
+            Dictionary<string, bool> shadowDeparts = ShadowDepartures();
             foreach (DoorSocketInfo info in g.Sockets)
             {
                 RoomShell room = m_Graph.RoomOf(info.SocketId);
@@ -302,7 +344,8 @@ namespace NullSpace.Puzzles
                     PowerControlled = m_Controlled.Contains(info.SocketId),
                     SizeLocked = g.IsSizeLocked(info.SocketId),
                     Concealed = info.IsConcealed,
-                    Departable = room == null || Departable(room, room.GetDoorFrame(info.SocketId))
+                    Departable = room == null || (shadowDeparts.TryGetValue(info.SocketId, out bool viaShadow)
+                        ? viaShadow : Departable(room, room.GetDoorFrame(info.SocketId)))
                 };
             }
 
@@ -339,6 +382,36 @@ namespace NullSpace.Puzzles
                 world.BoxRooms.Add(room != null ? room.RoomId : null);
             }
             return world;
+        }
+
+        /// <summary>
+        /// Ch5 §3.3: departability of the doors of shadow rooms that sit on the walkable plane (by socket id). A door in
+        /// the player's room is departable when its region is the player's, or holds another plane door; in other rooms
+        /// every plane door is (entering and leaving there is the room graph's business). Doors off the plane are absent.
+        /// </summary>
+        Dictionary<string, bool> ShadowDepartures()
+        {
+            var result = new Dictionary<string, bool>();
+            if (m_ShadowMaps.Count == 0) return result;
+            foreach (RoomShell room in m_Graph.Rooms)
+            {
+                if (room == null || !m_ShadowMaps.TryGetValue(room.RoomId, out ShadowStuckMap map)) continue;
+                var anchors = new List<(string id, Vector3 anchor)>();
+                foreach (DoorOpening door in room.Doors)
+                {
+                    Vector3 anchor = PlaneAnchor(room.GetDoorFrame(door.socketId));
+                    if (map.AtSurfaceHeight(anchor.y) && map.RegionsNear(anchor).Count > 0) anchors.Add((door.socketId, anchor));
+                }
+                Vector3? feet = m_Graph.PlayerRoom == room ? m_Player.FeetPosition : (Vector3?)null;
+                foreach (var (id, anchor) in anchors)
+                {
+                    var others = new List<Vector3>();
+                    foreach (var (otherId, otherAnchor) in anchors) if (otherId != id) others.Add(otherAnchor);
+                    bool? departs = map.Departable(anchor, feet, others);
+                    if (departs.HasValue) result[id] = departs.Value;
+                }
+            }
+            return result;
         }
 
         bool Departable(RoomShell room, DoorFrame frame)

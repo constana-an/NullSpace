@@ -335,6 +335,10 @@
     {"key": "room.scale.f5cube", "en": "5F Turning Room", "zh": "五楼旋转室"},
     {"key": "room.scale.f6cor", "en": "6F Corridor", "zh": "六楼走廊"},
     {"key": "room.scale.f6sh", "en": "6F Stairwell", "zh": "六楼楼梯间"},
-    {"key": "room.scale.f6cube", "en": "6F Turning Room", "zh": "六楼旋转室"}
+    {"key": "room.scale.f6cube", "en": "6F Turning Room", "zh": "六楼旋转室"},
+    {"key": "verb.turnMirror", "en": "TURN MIRROR (HOLD: NEXT SHADOW)", "zh": "转动镜子（按住：看下一档）"},
+    {"key": "mirror.refused", "en": "The mirror won't turn while you stand on the shadow. Step back onto solid ground first.", "zh": "站在影子上时镜子不能转动，先回到地面上。"},
+    {"key": "mirror.preview", "en": "Dashed outline: the shadow after one more turn. Let go to cancel.", "zh": "虚线：再转一下后的影子。放开即取消。"},
+    {"key": "hint.mirror", "en": "Aim at a mirror handle: [{0}] turns the mirror, hold [{0}] to see the next shadow.", "zh": "对准镜子的把手：按 [{0}] 转动镜子，按住 [{0}] 看下一档的影子。"}
   ]
 }

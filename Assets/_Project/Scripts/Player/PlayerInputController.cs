@@ -430,7 +430,14 @@ namespace NullSpace.Player
                 }
             }
             UpdateDriftWatch();
-            if (idle && m_Interact.WasPressedThisFrame() && (cut == null || cut.AimedCut == null)) InteractUnclaimed = !interaction.TryInteract();
+            if (idle && m_Interact.WasPressedThisFrame() && (cut == null || cut.AimedCut == null))
+            {
+                // Ch5 §5: a hold-preview target (mirror crank) acts on release (tap) or previews while held.
+                interaction.RefreshTarget();
+                if (interaction.CurrentTarget is IHoldPreviewInteractable hold) BeginHold(hold);
+                else InteractUnclaimed = !interaction.TryInteract();
+            }
+            else if (m_Hold != null) UpdateHold(idle);
 
             if (!folding && m_Scan.WasPressedThisFrame())
             {
@@ -485,9 +492,54 @@ namespace NullSpace.Player
             if (m_Respawn != null && m_Respawn.WasPressedThisFrame() && idle) respawn.Respawn();
         }
 
+        IHoldPreviewInteractable m_Hold;
+        float m_HoldStart;
+
+        /// <summary>Ch5 §5: Interact is held on a hold-preview target (pressed, not yet released or cancelled).</summary>
+        public bool HoldingInteract => m_Hold != null;
+        /// <summary>Ch5 §3.1.6: the held target is showing its preview.</summary>
+        public bool HoldPreviewing { get; private set; }
+
+        void BeginHold(IHoldPreviewInteractable target)
+        {
+            m_Hold = target;
+            m_HoldStart = Time.time;
+            HoldPreviewing = false;
+        }
+
+        /// <summary>Tap = interact on release; held past the target's threshold = preview until release (no interact).</summary>
+        void UpdateHold(bool idle)
+        {
+            if (!idle) { CancelHold(); return; }
+            interaction.RefreshTarget();
+            if (!ReferenceEquals(interaction.CurrentTarget, m_Hold) || !m_Hold.CanInteract) { CancelHold(); return; }
+            if (!m_Interact.IsPressed())
+            {
+                IHoldPreviewInteractable target = m_Hold;
+                bool previewed = HoldPreviewing;
+                CancelHold();
+                if (!previewed) target.Interact();
+                return;
+            }
+            if (!HoldPreviewing && Time.time - m_HoldStart >= m_Hold.PreviewHoldSeconds)
+            {
+                HoldPreviewing = true;
+                m_Hold.BeginPreview();
+            }
+        }
+
+        /// <summary>Ends a hold without interacting (input suspended, target lost, released after a preview).</summary>
+        void CancelHold()
+        {
+            if (m_Hold != null && HoldPreviewing) m_Hold.EndPreview();
+            m_Hold = null;
+            HoldPreviewing = false;
+        }
+
         /// <summary>Input is not being read this frame: no move, no jump, no strafe edge; logged once per reason.</summary>
         void Suspend(string reason, bool resetCycle = true)
         {
+            CancelHold(); // Ch5: a held crank never keeps previewing (or fires on a later release) while input is blocked
             if (reason != "cut_hold" && cut != null) { cut.CancelHold(); cut.RefreshAim(false); }
             // Selection still reads strafe edges, so it keeps that edge while clearing movement and jump.
             if (resetCycle) m_LastStrafe = 0f;

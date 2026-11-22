@@ -278,6 +278,8 @@ namespace NullSpace.Puzzles
                 volume.Layout.id, volume.Zone, m_Puzzle.ElapsedSeconds, m_Puzzle.Counters);
             RoomVisitLog visits = FindAnyObjectByType<RoomVisitLog>();
             if (visits != null) snapshot.visited = visits.Export();
+            MirrorSystem mirrors = MirrorSystem.Find(); // Ch5 §3.3 (v2)
+            if (mirrors != null) snapshot.RecordMirrorSteps(mirrors.CaptureSteps());
             if (!CheckpointStore.Save(snapshot.ToJson()))
             {
                 // Not saved: keep the previous checkpoint as the last one, so standing here (or coming back) retries.

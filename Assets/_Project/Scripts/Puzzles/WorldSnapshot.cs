@@ -195,6 +195,28 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>
+        /// Ch5 §3.3 (v2): replaces only <see cref="mirrors"/> (sorted by id), leaving scales and figures as they are, so
+        /// each mechanism's runtime records its own part. Null = none.
+        /// </summary>
+        public void RecordMirrorSteps(IEnumerable<KeyValuePair<string, int>> steps)
+        {
+            mirrors = new List<MirrorStepData>();
+            if (steps != null)
+                foreach (KeyValuePair<string, int> step in steps) mirrors.Add(new MirrorStepData { id = step.Key, step = step.Value });
+            mirrors.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        }
+
+        /// <summary>Ch5 §3.3: the saved mirror steps by id (a mirror not listed is at its initial step).</summary>
+        public Dictionary<string, int> MirrorSteps()
+        {
+            var steps = new Dictionary<string, int>(StringComparer.Ordinal);
+            if (mirrors != null)
+                foreach (MirrorStepData m in mirrors)
+                    if (m != null && m.id != null) steps[m.id] = m.step;
+            return steps;
+        }
+
+        /// <summary>
         /// Ch5 (v2): checks the chapter 5 lists against the level: known scalable rooms at an allowed level, known
         /// mirrors at an existing step, known figures, each id once. Throws <see cref="FormatException"/> (treated like a
         /// corrupt checkpoint). The runtime calls this before applying them.
