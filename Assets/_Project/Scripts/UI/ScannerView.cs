@@ -499,6 +499,9 @@ namespace NullSpace.UI
             // Ch2 §3: the door's own pass rule (BOX ONLY / PLAYER ONLY / MAX 0.5 m).
             string rule = PassLabel(info);
             if (rule != null) plain += $"  {rule}";
+            // Ch5 §1.4: doors of scalable rooms (and their partners) show their world size; a size lock says so.
+            string size = SizeLabel(g, info, partner, out bool mismatch);
+            if (size != null) plain += $"  {size}";
 
             var cells = new List<Cell>
             {
@@ -512,6 +515,7 @@ namespace NullSpace.UI
             if (offline != null) cells.Add(new Cell(offline, null, "scanner-cell--offline"));
             if (source != null) cells.Add(new Cell($"({source})", null, "scanner-cell--note"));
             if (rule != null) cells.Add(new Cell(rule, null, "scanner-cell--note"));
+            if (size != null) cells.Add(new Cell(size, null, mismatch ? "scanner-cell--blocked" : "scanner-cell--note"));
             m_Rows.Add(new Row(plain, offline != null ? "scanner-row--offline" : null, cells.ToArray()));
         }
 
@@ -556,6 +560,25 @@ namespace NullSpace.UI
             string size = info.MaxObjectSize > 0f ? UiText.Get("scanner.maxSize", info.MaxObjectSize) : null;
             if (type != null && size != null) return $"{type}  {size}";
             return type ?? size;
+        }
+
+        /// <summary>
+        /// Ch5 §1.4: "2.2 m" (the opening's world width) for a socket in or linked to a scalable room, "SIZE MISMATCH
+        /// 1.1/2.2 m" when its link is size locked (not while the room is still scaling); null for everything else.
+        /// </summary>
+        public static string SizeLabel(RoomGraph g, DoorSocketInfo info, string partner, out bool mismatch)
+        {
+            mismatch = false;
+            if (g == null || info == null) return null;
+            DoorSocketInfo other = partner != null ? g.Socket(partner) : null;
+            if (!g.IsScalable(info.RoomId) && (other == null || !g.IsScalable(other.RoomId))) return null;
+            float self = g.WorldOpeningSize(info.SocketId).x;
+            if (other != null && g.IsSizeLocked(info.SocketId) && !g.IsScaling(info.RoomId) && !g.IsScaling(other.RoomId))
+            {
+                mismatch = true;
+                return UiText.Get("scanner.sizeMismatch", RoomScalePreview.Metres(self), RoomScalePreview.Metres(g.WorldOpeningSize(partner).x));
+            }
+            return UiText.Get("scanner.size", RoomScalePreview.Metres(self));
         }
 
         static string ClassLabel(DoorFrame frame)

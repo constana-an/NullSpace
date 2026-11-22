@@ -431,6 +431,7 @@ MonoBehaviour:
   gravity: {fileID: 5668989383752068305}
   respawn: {fileID: 336364649233213027}
   rotation: {fileID: 0}
+  scale: {fileID: 0}
   connect: {fileID: 0}
   traversal: {fileID: 0}
   puzzle: {fileID: 0}

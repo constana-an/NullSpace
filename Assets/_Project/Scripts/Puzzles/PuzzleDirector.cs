@@ -41,6 +41,7 @@ namespace NullSpace.Puzzles
         [SerializeField] RoomGraphManager graph;
         [SerializeField] PlayerMotor player;
         [SerializeField] RoomRotationController rotation;
+        RoomScaleController m_Scale;
         [SerializeField] ConnectController connect;
         FoldController m_Fold;
         MirrorSystem m_Mirrors;
@@ -87,6 +88,7 @@ namespace NullSpace.Puzzles
         public int UndoCount { get; private set; }
         public bool CanUndo => State == PuzzleState.Playing && !ResetPending && UndoDepth > 0 && CanResetNow()
             && (rotation == null || rotation.Mode == RotateMode.Idle)
+            && (m_Scale == null || m_Scale.Mode == RoomScaleMode.Idle)
             && (connect == null || connect.Mode == ConnectMode.Idle)
             && (m_Fold == null || m_Fold.Mode == FoldMode.Idle);
         public event Action Undone;
@@ -153,6 +155,7 @@ namespace NullSpace.Puzzles
             if (graph == null) graph = FindAnyObjectByType<RoomGraphManager>();
             if (player == null) player = FindAnyObjectByType<PlayerMotor>();
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
+            m_Scale = FindAnyObjectByType<RoomScaleController>();
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
             m_Fold = FindAnyObjectByType<FoldController>();
             m_Cut = FindAnyObjectByType<CutInteraction>();
@@ -179,6 +182,9 @@ namespace NullSpace.Puzzles
             {
                 room.RotationStarting += RecordRotation;
                 room.Rotated += CommitRotationPoint;
+                // Ch5 §1.1.9: one SCALE = one undo step (the point is taken before the room changes size).
+                room.ScaleStarting += RecordScale;
+                room.ScaleCommitted += CommitRotationPoint;
             }
             if (rotation != null) rotation.RotationCompleted += OnRotated;
             if (traversal != null) traversal.Traversed += OnTraversed;
@@ -204,6 +210,8 @@ namespace NullSpace.Puzzles
                     {
                         room.RotationStarting -= RecordRotation;
                         room.Rotated -= CommitRotationPoint;
+                        room.ScaleStarting -= RecordScale;
+                        room.ScaleCommitted -= CommitRotationPoint;
                     }
             }
             if (rotation != null) rotation.RotationCompleted -= OnRotated;
@@ -234,6 +242,13 @@ namespace NullSpace.Puzzles
             m_RotationPoint = Capture("rotate");
         }
 
+        void RecordScale(RoomShell room)
+        {
+            if (State != PuzzleState.Playing || m_ResetPending) return;
+            m_RotationRoom = room;
+            m_RotationPoint = Capture("scale");
+        }
+
         void CommitRotationPoint(RoomShell room)
         {
             if (room != m_RotationRoom || m_RotationPoint == null) return;
@@ -246,7 +261,7 @@ namespace NullSpace.Puzzles
         public void RequestUndo()
         {
             if (State != PuzzleState.Playing || ResetPending) return;
-            if (UndoDepth == 0 && !(m_RotationRoom != null && m_RotationRoom.ActiveTransaction != null))
+            if (UndoDepth == 0 && !(m_RotationRoom != null && m_RotationRoom.IsBusy))
             {
                 feedbackAudio?.Play(SpatialCue.Reject);
                 UndoRejected?.Invoke();
@@ -351,12 +366,13 @@ namespace NullSpace.Puzzles
 
         bool CanResetNow()
         {
-            bool rotating = rotation != null && rotation.Mode == RotateMode.Rotating;
+            bool rotating = (rotation != null && rotation.Mode == RotateMode.Rotating)
+                || (m_Scale != null && m_Scale.Mode == RoomScaleMode.Scaling);
             bool transitioning = traversal != null && traversal.IsTransitioning;
             if (rotating || transitioning) return false;
             if (m_Mirrors != null && m_Mirrors.IsTurning) return false; // a 0.45 s turn finishes first (Ch5 §3.1.5)
             foreach (RoomShell room in graph.Rooms)
-                if (room != null && room.ActiveTransaction != null && room.ActiveTransaction.IsOpen) return false;
+                if (room != null && room.IsBusy) return false;
             return true;
         }
 
@@ -602,6 +618,7 @@ namespace NullSpace.Puzzles
         void CancelModes()
         {
             if (rotation != null && rotation.Mode == RotateMode.Preview) rotation.Cancel();
+            if (m_Scale != null && m_Scale.Mode == RoomScaleMode.Preview) m_Scale.Cancel();
             if (connect != null && connect.Mode != ConnectMode.Idle) connect.Exit();
             if (m_Fold != null) m_Fold.ResetState();
             m_Cut?.CancelHold();

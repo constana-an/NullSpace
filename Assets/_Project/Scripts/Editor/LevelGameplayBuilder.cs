@@ -62,7 +62,7 @@ namespace NullSpace.EditorTools
             // SYS-02: id, verb abilities and first-time hints, read by input, HUD and the level flow at runtime.
             var info = new GameObject(LevelInfoName).AddComponent<LevelInfo>();
             info.LevelId = level.levelId;
-            info.Abilities = new LevelAbilities { scan = level.abilities.scan, rotate = level.abilities.rotate, connect = level.abilities.connect, fold = level.abilities.fold, cut = level.abilities.cut };
+            info.Abilities = new LevelAbilities { scan = level.abilities.scan, rotate = level.abilities.rotate, connect = level.abilities.connect, fold = level.abilities.fold, cut = level.abilities.cut, scale = level.abilities.scale };
             info.Hints = level.hints.Select(h => new LevelHint { on = h.on, show = h.show }).ToList();
             var levelRoot = new GameObject(LevelRootName).transform;
             float eyeHeight = shared.PlayerPrefab.GetComponent<PlayerMotor>().Tuning.eyeHeight;
@@ -94,6 +94,7 @@ namespace NullSpace.EditorTools
 
             if (level.rooms.Any(r => r.IsRotatable))
                 ctx.RotationPreview = BuildRotationController(motor);
+            ScaleGameplayBuilder.Build(level, motor); // Ch5 §1 (nothing for levels without a scalable room)
 
             ctx.Graph = BuildGraphRuntime(levelJson, motor, level.rooms.Any(r => r.doors.Any(d => d.IsFold)));
 

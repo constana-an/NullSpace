@@ -19,7 +19,7 @@ namespace NullSpace.Puzzles
     /// </summary>
     [RequireComponent(typeof(BoxCollider), typeof(Rigidbody))]
     [DefaultExecutionOrder(10)] // after the player's motor (0): pushes land before this body's own fall step
-    public class MovableBody : MonoBehaviour, IRotationPassenger
+    public class MovableBody : MonoBehaviour, IScalePassenger
     {
         const float MaxFrameDelta = 0.1f;
         const float MaxSubStep = 1f / 60f;
@@ -127,6 +127,10 @@ namespace NullSpace.Puzzles
         Quaternion IRotationPassenger.Orientation => transform.rotation;
         Vector3 IRotationPassenger.HalfExtents => Vector3.one * (size * 0.5f);
         void IRotationPassenger.ShowRotationBlocked() => Visuals.FlashBlocked();
+        // IScalePassenger (Ch5 §1.1.6): carried by its base point while a room scales.
+        void IScalePassenger.PlaceCarried(Vector3 center) => transform.position = center;
+        bool IScalePassenger.OwnsCollider(Collider collider) => collider != null && collider.transform.IsChildOf(transform);
+        void IScalePassenger.ShowScaleBlocked() => Visuals.FlashBlocked();
 
         void Start()
         {
@@ -419,7 +423,7 @@ namespace NullSpace.Puzzles
             RoomShell room = Graph.FindRoomContaining(transform.position);
             // A shell in the middle of a turn is tilted: its box sweeps through the rooms around it (Level_C4_School:
             // the lecture cube under 304). A body outside it must not be claimed by it and clamped into it.
-            if (room != null && room != Room && room.ActiveTransaction != null) return;
+            if (room != null && room != Room && (room.ActiveTransaction != null || room.ActiveScale != null)) return; // Ch5: or mid-scale
             if (room != null) Room = room;
         }
 
@@ -521,7 +525,7 @@ namespace NullSpace.Puzzles
         bool InsideInterior(Vector3 center)
         {
             Vector3 limit = Room.Size * 0.5f - Vector3.one * (size * 0.5f) + Vector3.one * 1e-4f;
-            Vector3 local = Room.transform.InverseTransformPoint(center) - Room.LocalPivot;
+            Vector3 local = Room.InteriorOffset(center);
             return Mathf.Abs(local.x) <= limit.x && Mathf.Abs(local.y) <= limit.y && Mathf.Abs(local.z) <= limit.z;
         }
 

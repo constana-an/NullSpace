@@ -26,7 +26,7 @@ namespace NullSpace.Tests.EditMode
             foreach (string path in new[]
             {
                 "Rooms/CutInteraction.cs", "Rooms/ConnectController.cs", "Rooms/FoldController.cs", "Rooms/RoomRotationController.cs", "Rooms/DoorTraversalController.cs",
-                "Puzzles/EndingDirector.cs", "Puzzles/PuzzleDirector.cs", "Puzzles/DebugToggleInteractable.cs",
+                "Puzzles/EndingDirector.cs", "Puzzles/PuzzleDirector.cs", "Puzzles/RoomScaleController.cs", "Puzzles/DebugToggleInteractable.cs",
                 "Player/InteractionController.cs", "Core/ComfortSettings.cs"
             }) paths.Add(Scripts + path);
 

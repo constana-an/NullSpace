@@ -171,6 +171,13 @@ namespace NullSpace.Rooms
                 source.ActiveChanged += OnPowerSourceChanged;
             Graph.PoweredChanged += OnPoweredChanged;
             Graph.ConcealedChanged += OnConcealedChanged; // Ch5 §2.3
+            Graph.SizeLocksChanged += OnSizeLocksChanged; // Ch5 §1.1.5
+            foreach (RoomShell room in m_Rooms)
+                if (room != null && room.IsScalable)
+                {
+                    room.ScaleChanged += OnShellScaleChanged;
+                    room.ScalingChanged += OnShellScaling;
+                }
             Graph.FoldsChanged += OnFoldsChanged;
             Graph.CutsChanged += OnCutsChanged;
             m_Indicators.AddRange(FindObjectsByType<PowerIndicator>(FindObjectsInactive.Include, FindObjectsSortMode.None));
@@ -188,6 +195,7 @@ namespace NullSpace.Rooms
             {
                 Graph.PoweredChanged -= OnPoweredChanged;
                 Graph.ConcealedChanged -= OnConcealedChanged;
+                Graph.SizeLocksChanged -= OnSizeLocksChanged;
                 Graph.FoldsChanged -= OnFoldsChanged;
                 Graph.CutsChanged -= OnCutsChanged;
             }
@@ -344,6 +352,37 @@ namespace NullSpace.Rooms
             Physics.SyncTransforms();
         }
 
+        // ---------------------------------------------------------------- Ch5 §1.1.5 size locks
+
+        /// <summary>A shell's level changed (commit, Reset, Undo, checkpoint): the graph's size locks follow it.</summary>
+        void OnShellScaleChanged(RoomShell room)
+        {
+            if (Graph != null && Graph.IsScalable(room.RoomId)) Graph.SetRoomScale(room.RoomId, room.CurrentScale);
+        }
+
+        /// <summary>§1.1.5: while a room's scale animates, every connection of it is closed.</summary>
+        void OnShellScaling(RoomShell room, bool scaling)
+        {
+            if (Graph != null && Graph.IsScalable(room.RoomId)) Graph.SetScaling(room.RoomId, scaling);
+        }
+
+        /// <summary>Re-applies the films of a scalable room's sockets and of their partners (size lock opened or closed).</summary>
+        void OnSizeLocksChanged(string roomId)
+        {
+            foreach (var pair in m_Sockets)
+            {
+                if (pair.Value.Room == null || pair.Value.Room.RoomId != roomId) continue;
+                ApplyMembrane(pair.Key, pair.Value);
+                string partner = Graph.PartnerOf(pair.Key);
+                if (partner != null && m_Sockets.TryGetValue(partner, out SocketView partnerView)) ApplyMembrane(partner, partnerView);
+            }
+            Physics.SyncTransforms();
+            SizeLocksRefreshed?.Invoke(roomId);
+        }
+
+        /// <summary>Ch5: the films of a scalable room were re-applied after its size locks changed (room id).</summary>
+        public event Action<string> SizeLocksRefreshed;
+
         void ApplyConcealed(string socketId, SocketView view)
         {
             if (view.Room == null) return;
@@ -428,7 +467,7 @@ namespace NullSpace.Rooms
             foreach (RoomShell room in m_Rooms)
             {
                 if (room == null || !room.Contains(point, margin)) continue;
-                Vector3 local = room.transform.InverseTransformPoint(point) - room.LocalPivot;
+                Vector3 local = room.InteriorOffset(point);
                 Vector3 delta = Vector3.Max(Vector3.zero, new Vector3(Mathf.Abs(local.x), Mathf.Abs(local.y), Mathf.Abs(local.z)) - room.Size * 0.5f);
                 float distance = delta.sqrMagnitude;
                 if (distance < best || (distance == best && nearest != null

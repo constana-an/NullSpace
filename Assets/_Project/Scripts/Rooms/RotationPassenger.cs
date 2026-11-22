@@ -27,6 +27,20 @@ namespace NullSpace.Rooms
         void ShowRotationBlocked();
     }
 
+    /// <summary>
+    /// Ch5 §1.1.6: a passenger that a room scale carries by its base point (its size never changes). The scale
+    /// transaction holds it in stasis, places it each animation frame and releases it on commit / rollback.
+    /// </summary>
+    public interface IScalePassenger : IRotationPassenger
+    {
+        /// <summary>Puts the box centre at <paramref name="center"/> (in stasis, no collision; the caller syncs physics).</summary>
+        void PlaceCarried(Vector3 center);
+        /// <summary>True if <paramref name="collider"/> is this passenger's own collider.</summary>
+        bool OwnsCollider(Collider collider);
+        /// <summary>Rejection feedback: this passenger blocked the scale (flashes Signal Red).</summary>
+        void ShowScaleBlocked();
+    }
+
     /// <summary>Registry of live <see cref="IRotationPassenger"/>s (passengers add themselves while enabled).</summary>
     public static class RotationPassengers
     {

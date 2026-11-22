@@ -9,7 +9,7 @@ namespace NullSpace.Rooms
         [SerializeField] string socketId;
         [SerializeField] TextMesh linkText;
         RoomGraphManager m_Graph;
-        string m_LastPartner;
+        string m_LastPartner, m_LastSizeLine;
         bool m_Refreshed;
 
         public const string Unlinked = "—";
@@ -29,6 +29,17 @@ namespace NullSpace.Rooms
             }
         }
 
+        /// <summary>"1.1 \u2260 2.2 m" when the link is size locked (not mid-scale); null otherwise.</summary>
+        public static string SizeLockLine(RoomGraph graph, string socketId, string partner)
+        {
+            if (graph == null || partner == null || !graph.IsSizeLocked(socketId)) return null;
+            if (graph.IsScaling(graph.Socket(socketId).RoomId) || graph.IsScaling(graph.Socket(partner).RoomId)) return null;
+            return $"{Metres(graph.WorldOpeningSize(socketId).x)} \u2260 {Metres(graph.WorldOpeningSize(partner).x)} m";
+        }
+
+        static string Metres(float value) => value.ToString(Mathf.Abs(value - Mathf.Round(value)) < 0.01f ? "0" : "0.0#",
+            System.Globalization.CultureInfo.InvariantCulture);
+
         public void Configure(string id, TextMesh link)
         {
             socketId = id;
@@ -43,10 +54,14 @@ namespace NullSpace.Rooms
             // PartnerOf includes active FOLD edges as well as CONNECT edges.
             string partner = m_Graph.Graph.PartnerOf(socketId);
             if (partner != null && m_Graph.Graph.IsConcealed(partner)) partner = null; // Ch5 §2.3: don't name a door that is still wall
-            if (m_Refreshed && partner == m_LastPartner) return;
+            // Ch5 §1.4 greybox size-lock marker: a second line "1.1 ≠ 2.2 m" while the link is closed by size.
+            string sizeLine = SizeLockLine(m_Graph.Graph, socketId, partner);
+            if (m_Refreshed && partner == m_LastPartner && sizeLine == m_LastSizeLine) return;
             m_Refreshed = true;
             m_LastPartner = partner;
+            m_LastSizeLine = sizeLine;
             string text = LinkText(partner == null ? null : RoomGraphManager.ShortName(partner));
+            if (sizeLine != null) text += "\n" + sizeLine;
             if (linkText.text != text) linkText.text = text;
         }
     }

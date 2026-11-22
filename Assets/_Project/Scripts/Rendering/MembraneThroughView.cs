@@ -174,7 +174,7 @@ namespace NullSpace.Rendering
                 var pose = new Pose(room.transform.position, room.transform.rotation);
                 if (!m_Poses.TryGetValue(room, out Pose old) || old.position != pose.position || old.rotation != pose.rotation)
                 {
-                    bool settled = room.ActiveTransaction == null;
+                    bool settled = room.ActiveTransaction == null && room.ActiveScale == null;
                     if (settled) { m_Poses[room] = pose; ReleaseKey(room); dirty = true; }
                 }
             }
@@ -299,10 +299,14 @@ namespace NullSpace.Rendering
             foreach (RoomShell room in m_Rooms)
             {
                 var pose = new Pose(room.transform.position, room.transform.rotation);
-                if (m_Poses.TryGetValue(room, out Pose old) && old.position == pose.position && old.rotation == pose.rotation) continue;
-                if (room.ActiveTransaction != null) { moving = true; continue; } // remaps follow below; capture on settle
+                // Ch5 §1.4: a scalable room's size is part of its pose (its films' cubes are re-captured after a SCALE).
+                float scale = room.ScaleFactor;
+                if (m_Poses.TryGetValue(room, out Pose old) && old.position == pose.position && old.rotation == pose.rotation
+                    && (!room.IsScalable || (m_ScalesSeen.TryGetValue(room, out float seen) && seen == scale))) continue;
+                if (room.IsBusy) { moving = true; continue; } // remaps follow below; capture on settle
                 bool first = !m_Poses.ContainsKey(room);
                 m_Poses[room] = pose;
+                if (room.IsScalable) m_ScalesSeen[room] = scale;
                 if (!first) MarkRoomDirty(room);
                 dirty = true;
             }
@@ -336,6 +340,7 @@ namespace NullSpace.Rendering
         }
 
         readonly List<SocketEntry> m_NewlyOpen = new List<SocketEntry>();
+        readonly Dictionary<RoomShell, float> m_ScalesSeen = new Dictionary<RoomShell, float>();
         int m_LastCuts = -1;
 
         /// <summary>Open cut openings (real holes, no film) in <paramref name="room"/>'s walls.</summary>
@@ -358,7 +363,7 @@ namespace NullSpace.Rendering
                 if (s.Room != m_LastPlayerRoom) continue;
                 string p = m_Partners[s.Socket];
                 if (!m_Wanted.Contains(p) || !m_BySocket.TryGetValue(p, out SocketEntry o) || o.Room == s.Room) continue;
-                if (o.Room.ActiveTransaction != null) continue; // never capture a room mid-turn
+                if (o.Room.IsBusy) continue; // never capture a room mid-turn / mid-scale
                 if (m_Cubes.TryGetValue(p, out Cube c) && c.Texture != null) continue; // has a look to keep meanwhile
                 if (m_JobKey == p) AbortJob();
                 Capture(p);
@@ -423,7 +428,7 @@ namespace NullSpace.Rendering
             }
             if (m_MotionKey == null || m_MotionMask == 0) return;
             if (!m_Cubes.TryGetValue(m_MotionKey, out Cube cube) || cube.Texture == null
-                || !m_BySocket.TryGetValue(m_MotionKey, out SocketEntry partner) || partner.Room.ActiveTransaction != null)
+                || !m_BySocket.TryGetValue(m_MotionKey, out SocketEntry partner) || partner.Room.IsBusy)
             {
                 m_MotionKey = null;
                 m_MotionMask = 0;
@@ -483,7 +488,7 @@ namespace NullSpace.Rendering
                 if (s.Room != m_LastPlayerRoom || !s.Membrane.enabled) continue;
                 m_Partners.TryGetValue(s.Socket, out string p);
                 if (p == null || !m_BySocket.TryGetValue(p, out SocketEntry o) || o.Room == s.Room) continue;
-                if (!m_Cubes.TryGetValue(p, out Cube c) || c.Texture == null || o.Room.ActiveTransaction != null) continue;
+                if (!m_Cubes.TryGetValue(p, out Cube c) || c.Texture == null || o.Room.IsBusy) continue;
                 if (!GeometryUtility.TestPlanesAABB(m_Frustum, s.Membrane.bounds)) continue;
                 int faces = 0;
                 foreach (Vector4 m in m_Movers)
@@ -564,7 +569,7 @@ namespace NullSpace.Rendering
             foreach (object key in m_Scratch) ReleaseKey(key);
 
             // A capture in progress is dropped if no film wants it any more or its room started turning.
-            if (m_JobKey != null && (!m_Wanted.Contains(m_JobKey) || m_BySocket[m_JobKey].Room.ActiveTransaction != null
+            if (m_JobKey != null && (!m_Wanted.Contains(m_JobKey) || m_BySocket[m_JobKey].Room.IsBusy
                                      || m_JobSize != SizeFor(m_JobKey)))
                 AbortJob();
 
@@ -646,7 +651,7 @@ namespace NullSpace.Rendering
                     if ((s.Room == m_LastPlayerRoom) != (pass == 0)) continue;
                     m_Partners.TryGetValue(s.Socket, out string p);
                     if (p == null || !m_Wanted.Contains(p) || Fresh(p)) continue;
-                    if (m_BySocket[p].Room.ActiveTransaction != null) continue; // never capture a room mid-turn
+                    if (m_BySocket[p].Room.IsBusy) continue; // never capture a room mid-turn
                     yield return p;
                 }
         }

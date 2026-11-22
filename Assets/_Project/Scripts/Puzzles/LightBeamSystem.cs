@@ -60,7 +60,7 @@ namespace NullSpace.Puzzles
         {
             if (!m_Started) return;
             foreach (RoomShell room in graph.Rooms)
-                if (room.ActiveTransaction != null && room.ActiveTransaction.IsOpen) return;
+                if (room.IsBusy) return; // mid-turn or mid-scale (Ch5): trace once it settles
             Physics.SyncTransforms();
             m_Traces.Clear(); m_Lit.Clear(); m_Occluded.Clear();
             int visualIndex = 0;

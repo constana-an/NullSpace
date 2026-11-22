@@ -324,7 +324,7 @@ namespace NullSpace.Rooms
         /// <see cref="DoorwayInnerDepth"/> inside the room to <see cref="DoorwayOuterDepth"/> outside. Sealed doors
         /// count too: a hatch you stand on is still a hatch.
         /// </summary>
-        static bool IsInDoorway(RoomShell room, RotationOccupant occupant)
+        internal static bool IsInDoorway(RoomShell room, RotationOccupant occupant)
         {
             occupant.GetSegment(out Vector3 top, out Vector3 bottom);
             foreach (DoorOpening door in room.Doors)
