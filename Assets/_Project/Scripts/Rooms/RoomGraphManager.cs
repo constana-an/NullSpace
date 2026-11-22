@@ -159,6 +159,8 @@ namespace NullSpace.Rooms
                 }
             }
             if (Animator == null) Animator = new FadeCutAnimator(this);
+            foreach (string id in Graph.ConcealableSockets) // Ch5 §2.3: concealed doorways read as wall
+                if (m_Sockets.TryGetValue(id, out SocketView concealedView)) ApplyConcealed(id, concealedView);
             RefreshMembranes();
             RestoreCutPanels();
 
@@ -168,6 +170,7 @@ namespace NullSpace.Rooms
             foreach (IPowerSource source in m_PowerSources)
                 source.ActiveChanged += OnPowerSourceChanged;
             Graph.PoweredChanged += OnPoweredChanged;
+            Graph.ConcealedChanged += OnConcealedChanged; // Ch5 §2.3
             Graph.FoldsChanged += OnFoldsChanged;
             Graph.CutsChanged += OnCutsChanged;
             m_Indicators.AddRange(FindObjectsByType<PowerIndicator>(FindObjectsInactive.Include, FindObjectsSortMode.None));
@@ -184,6 +187,7 @@ namespace NullSpace.Rooms
             if (Graph != null)
             {
                 Graph.PoweredChanged -= OnPoweredChanged;
+                Graph.ConcealedChanged -= OnConcealedChanged;
                 Graph.FoldsChanged -= OnFoldsChanged;
                 Graph.CutsChanged -= OnCutsChanged;
             }
@@ -325,6 +329,29 @@ namespace NullSpace.Rooms
         /// <summary>The graph is committed before FOLD's animation ends; neither body class may traverse a held end.</summary>
         public bool IsTraversable(string socketId) => Graph.IsTraversable(socketId) && !IsHeldClosed(socketId)
             && !IsHeldClosed(Graph.PartnerOf(socketId));
+
+        /// <summary>
+        /// Ch5 §2.3: a concealed socket was revealed (or concealed again by a restore / a timed figure): swap the wall
+        /// infill for the frame, membrane and nameplate (or back) and re-apply the membrane of both ends.
+        /// </summary>
+        void OnConcealedChanged(string socketId, bool concealed)
+        {
+            if (!m_Sockets.TryGetValue(socketId, out SocketView view)) return;
+            ApplyConcealed(socketId, view);
+            ApplyMembrane(socketId, view);
+            string partner = Graph.PartnerOf(socketId);
+            if (partner != null && m_Sockets.TryGetValue(partner, out SocketView partnerView)) ApplyMembrane(partner, partnerView);
+            Physics.SyncTransforms();
+        }
+
+        void ApplyConcealed(string socketId, SocketView view)
+        {
+            if (view.Room == null) return;
+            Transform root = view.Room.transform;
+            view.Room.TryGetDoor(socketId, out DoorOpening door);
+            GreyboxRoomBuilder.ApplyConcealedLook(root.Find(GreyboxRoomBuilder.GeometryName), root.Find(GreyboxRoomBuilder.CollisionName),
+                door.socket, socketId, Graph.IsConcealed(socketId));
+        }
 
         void OnPoweredChanged(string socketId, bool powered)
         {

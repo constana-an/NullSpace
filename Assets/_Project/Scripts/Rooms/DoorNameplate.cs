@@ -24,6 +24,7 @@ namespace NullSpace.Rooms
             foreach (DoorNameplate plate in levelRoot.GetComponentsInChildren<DoorNameplate>(true))
             {
                 string partner = initial.PartnerOf(plate.socketId);
+                if (partner != null && initial.IsConcealed(partner)) partner = null; // Ch5 §2.3
                 plate.linkText.text = LinkText(partner != null && names.TryGetValue(partner, out string n) ? n : null);
             }
         }
@@ -41,6 +42,7 @@ namespace NullSpace.Rooms
             if (m_Graph == null || m_Graph.Graph == null) return; // keep the JSON-authored text in editor builds
             // PartnerOf includes active FOLD edges as well as CONNECT edges.
             string partner = m_Graph.Graph.PartnerOf(socketId);
+            if (partner != null && m_Graph.Graph.IsConcealed(partner)) partner = null; // Ch5 §2.3: don't name a door that is still wall
             if (m_Refreshed && partner == m_LastPartner) return;
             m_Refreshed = true;
             m_LastPartner = partner;

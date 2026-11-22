@@ -231,7 +231,7 @@ namespace NullSpace.Rooms
             foreach (DoorOpening door in room.Doors)
             {
                 DoorSocketInfo info = graph.Graph.Socket(door.socketId);
-                if (info != null && info.IsReconfigurable && info.IsEnabled) list.Add(door.socketId);
+                if (info != null && info.IsReconfigurable && info.IsEnabled && !info.IsConcealed) list.Add(door.socketId);
             }
             list.Sort(string.CompareOrdinal);
             return list;
@@ -260,7 +260,7 @@ namespace NullSpace.Rooms
         {
             if (playerCamera == null) return null;
             return SocketAim.FindAimed(playerCamera != null ? playerCamera.GetComponent<Camera>() : null,
-                CurrentRoom, _ => true, aimRange);
+                CurrentRoom, id => !graph.Graph.IsConcealed(id), aimRange); // Ch5 §2.3: concealed = wall
         }
 
         // The aimed / chosen doors' frames blink Signal Red ↔ Navy: no static palette colour stands out here (Ivory is the

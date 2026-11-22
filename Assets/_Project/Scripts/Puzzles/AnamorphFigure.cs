@@ -1,0 +1,323 @@
+using System;
+using NullSpace.Core;
+using NullSpace.Player;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using UnityEngine;
+
+namespace NullSpace.Puzzles
+{
+    public enum AnamorphShape { Door, Bridge }
+
+    /// <summary>
+    /// Ch5 §2 one anamorph figure (generated as <c>AnamorphFigure_&lt;id&gt;</c> under the <see cref="AnamorphSystem"/>).
+    /// Paint fragments baked at generation onto the render meshes of walls, blocks, pit floors and rotatable shells line up
+    /// into a door frame or a bridge when seen from the figure's eye point. Each frame the player camera's position and
+    /// view direction are compared with the authored ones (<see cref="AnamorphMath"/>); held inside both tolerances for the
+    /// figure's hold time (and in the bound room pose, if any) the figure becomes real (<see cref="AnamorphFigureState"/>):
+    /// a Door figure reveals its concealed socket through the <see cref="AnamorphSystem"/> (→ <see cref="RoomGraph.Reveal"/>),
+    /// a Bridge figure enables its plank (<c>AnamorphBridge_&lt;id&gt;</c>: BoxCollider on the root, renderer on the
+    /// <c>_Visual</c> child, so the art line can swap the look without touching the collider).
+    ///
+    /// Presentation (greybox, §2.4): the paint warms from a dull chalk teal to bright cyan as the view approaches
+    /// (3 m / 40°), is capped at 25 % while a bound room is in the wrong pose, flashes faster and faster while the hold
+    /// fills (the HUD shows the same progress as a bar), flashes white once when it becomes real and then settles to
+    /// Navy. A timed figure blinks during the last 1.2 s of its linger. Logs
+    /// <c>[Playtest] anamorph level= id= real|gone dist= angle=</c>.
+    /// </summary>
+    [DefaultExecutionOrder(100)] // after the motor and the camera have moved this frame
+    public class AnamorphFigure : MonoBehaviour
+    {
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        /// <summary>Greybox paint: a chalky teal, outside the palette so it never reads as a door / power cue.</summary>
+        public static readonly Color Chalk = new Color(0.16f, 0.45f, 0.5f), ChalkLit = new Color(0.45f, 0.92f, 1f);
+        public const float FlashSeconds = 0.6f;
+        /// <summary>A timed door stays open while the player's body is this close to its opening (m, beyond the opening).</summary>
+        public const float DoorClearance = 0.8f;
+
+        [SerializeField] string figureId;
+        [SerializeField] AnamorphShape shape;
+        [SerializeField] string socketId;
+        [SerializeField] string roomId;
+        [SerializeField] Vector3 eye;
+        [SerializeField] Vector3 viewForward = Vector3.forward;
+        [SerializeField] float posTolerance = AnamorphMath.DefaultPosTolerance;
+        [SerializeField] float angleTolerance = AnamorphMath.DefaultAngleTolerance;
+        [SerializeField] float holdSeconds = AnamorphMath.DefaultHold;
+        [SerializeField] bool timed;
+        [SerializeField] RoomShell poseRoom;
+        [SerializeField] int poseIndex = -1;
+        [SerializeField] Renderer[] paint = new Renderer[0];
+        /// <summary>Door figures: paint that landed on the door's own wall infill (hidden while real: the infill is gone).</summary>
+        [SerializeField] Renderer[] infillPaint = new Renderer[0];
+        [SerializeField] Renderer[] marker = new Renderer[0];
+        [SerializeField] GameObject bridge;
+        [SerializeField] Renderer bridgeVisual;
+
+        public string Id => figureId;
+        public AnamorphShape Shape => shape;
+        public bool IsDoor => shape == AnamorphShape.Door;
+        public bool IsBridge => shape == AnamorphShape.Bridge;
+        /// <summary>Door figures: the concealed socket it reveals.</summary>
+        public string SocketId => socketId;
+        /// <summary>The figure's room for zones (door: the socket's room; bridge: the room containing its eye point).</summary>
+        public string RoomId => roomId;
+        public Vector3 Eye => eye;
+        public Vector3 ViewForward => viewForward;
+        /// <summary>A point straight ahead of the eye, 4 m out (tests and tours aim here).</summary>
+        public Vector3 LookPoint => eye + viewForward * 4f;
+        public float PosTolerance => posTolerance;
+        public float AngleTolerance => angleTolerance;
+        /// <summary>O3 material. Settable for tests (the protections of a timed door are exercised on a sandbox door).</summary>
+        public bool Timed
+        {
+            get => timed;
+            set { timed = value; Rebuild(); }
+        }
+        public RoomShell PoseRoom => poseRoom;
+        public int PoseIndex => poseIndex;
+        public GameObject Bridge => bridge;
+        public Renderer[] Paint => paint;
+        public Renderer[] Marker => marker;
+        public Renderer[] InfillPaint => infillPaint;
+
+        public bool IsReal => m_State != null && m_State.IsReal;
+        public bool IsAligned => m_State != null && m_State.IsAligned;
+        /// <summary>The bound room is in the figure's pose (always true without a binding).</summary>
+        public bool PoseMatches { get; private set; } = true;
+        /// <summary>0..1 warmth of the paint (§2.1.2), already capped at 25 % in the wrong pose (§2.1.5).</summary>
+        public float Brightness { get; private set; }
+        public float HoldProgress => m_State != null ? m_State.HoldProgress : 0f;
+        public bool Blinking => m_State != null && m_State.Blinking;
+        public float LingerLeft => m_State != null ? m_State.LingerLeft : 0f;
+        public float LastDistance { get; private set; }
+        public float LastAngle { get; private set; }
+        public int RealCount { get; private set; }
+        public int GoneCount { get; private set; }
+        /// <summary>A timed door that wanted to close was kept open by a protection at least once.</summary>
+        public int ProtectedCount { get; private set; }
+        /// <summary>Seconds the view must be held. Tours and tests may raise it to photograph the aligned, not-yet-real state.</summary>
+        public float HoldSeconds
+        {
+            get => holdSeconds;
+            set { holdSeconds = Mathf.Max(0f, value); Rebuild(); }
+        }
+
+        void Rebuild()
+        {
+            bool real = IsReal;
+            m_State = new AnamorphFigureState(holdSeconds, timed);
+            m_State.Set(real);
+        }
+
+        /// <summary>Real or gone (the system keeps the graph in step; Undo / checkpoints use it).</summary>
+        public event Action<AnamorphFigure, bool> RealChanged;
+
+        AnamorphFigureState m_State;
+        RoomGraphManager m_Graph;
+        PlayerMotor m_Player;
+        Camera m_Camera;
+        PuzzleDirector m_Puzzle;
+        DoorTraversalController m_Traversal;
+        string m_LevelId = "";
+        float m_Flash;
+        MaterialPropertyBlock m_Block;
+        AudioSource m_Audio;
+        AudioClip m_RealClip, m_GoneClip;
+        bool m_WasHeld;
+
+        public void Configure(string id, AnamorphShape figureShape, string socket, string room, Vector3 eyePoint, Vector3 forward,
+            float pos, float angle, float hold, bool isTimed, RoomShell boundRoom, int boundPose, GameObject plank, Renderer plankVisual)
+        {
+            figureId = id;
+            shape = figureShape;
+            socketId = socket;
+            roomId = room;
+            eye = eyePoint;
+            viewForward = forward.normalized;
+            posTolerance = pos;
+            angleTolerance = angle;
+            holdSeconds = hold;
+            timed = isTimed;
+            poseRoom = boundRoom;
+            poseIndex = boundRoom != null ? boundPose : -1;
+            bridge = plank;
+            bridgeVisual = plankVisual;
+        }
+
+        /// <summary>Generation: the baked paint, the paint on the door's own infill, and the stand marker.</summary>
+        public void SetPaint(Renderer[] paintRenderers, Renderer[] infillRenderers, Renderer[] markerRenderers)
+        {
+            paint = paintRenderers ?? new Renderer[0];
+            infillPaint = infillRenderers ?? new Renderer[0];
+            marker = markerRenderers ?? new Renderer[0];
+        }
+
+        /// <summary>Called by <see cref="AnamorphSystem"/> in its Awake.</summary>
+        internal void Bind(RoomGraphManager graph, PlayerMotor player, string levelId)
+        {
+            m_Graph = graph;
+            m_Player = player;
+            m_LevelId = levelId ?? "";
+            m_State ??= new AnamorphFigureState(holdSeconds, timed);
+        }
+
+        void Awake() => m_State ??= new AnamorphFigureState(holdSeconds, timed);
+
+        void Start()
+        {
+            if (m_Player == null) m_Player = FindAnyObjectByType<PlayerMotor>();
+            if (m_Graph == null) m_Graph = FindAnyObjectByType<RoomGraphManager>();
+            PlayerCamera cam = m_Player != null ? m_Player.GetComponentInChildren<PlayerCamera>() : null;
+            m_Camera = cam != null && cam.ViewCamera != null ? cam.ViewCamera : m_Player != null ? m_Player.GetComponentInChildren<Camera>() : Camera.main;
+            m_Puzzle = FindAnyObjectByType<PuzzleDirector>();
+            m_Traversal = FindAnyObjectByType<DoorTraversalController>();
+            m_Audio = gameObject.AddComponent<AudioSource>();
+            m_Audio.playOnAwake = false;
+            m_Audio.spatialBlend = 0f;
+            m_RealClip = Sweep("anamorph_real", 330f, 880f, 0.45f);
+            m_GoneClip = Sweep("anamorph_gone", 660f, 220f, 0.35f);
+            ApplyLook(m_State.IsReal);
+            Recolour(0f);
+        }
+
+        void Update()
+        {
+            if (m_Camera == null || m_State == null) return;
+            float dt = Time.deltaTime;
+            Transform view = m_Camera.transform;
+            AnamorphMath.ViewError(view.position, view.forward, eye, viewForward, out float distance, out float angle);
+            LastDistance = distance;
+            LastAngle = angle;
+            PoseMatches = poseRoom == null || (poseRoom.Pose.Index == poseIndex
+                                               && (poseRoom.ActiveTransaction == null || !poseRoom.ActiveTransaction.IsOpen));
+            bool playing = (m_Puzzle == null || m_Puzzle.State == PuzzleState.Playing)
+                           && (m_Traversal == null || !m_Traversal.IsTransitioning)
+                           && (m_Player == null || !m_Player.InStasis);
+            bool aligned = playing && PoseMatches && AnamorphMath.IsAligned(distance, angle, posTolerance, angleTolerance);
+            Brightness = AnamorphMath.Brightness(AnamorphMath.Closeness(distance, angle, posTolerance, angleTolerance), PoseMatches);
+
+            bool mayVanish = MayVanish();
+            if (m_State.HeldByProtection && !mayVanish && !m_WasHeld) ProtectedCount++;
+            m_WasHeld = m_State.HeldByProtection && !mayVanish;
+            switch (m_State.Step(dt, aligned, mayVanish))
+            {
+                case AnamorphFigureState.Change.BecameReal: Changed(true); break;
+                case AnamorphFigureState.Change.Vanished: Changed(false); break;
+            }
+            Recolour(dt);
+        }
+
+        /// <summary>
+        /// §2.1.3 protections of a timed door: it never closes while the player's body is in or right next to its opening,
+        /// while the player is in the room behind it (its partner's room), or during a door transition. A timed bridge
+        /// always may (it collapses after its linger; the pit puts the player back).
+        /// </summary>
+        public bool MayVanish()
+        {
+            if (!IsDoor || m_Graph == null || m_Player == null) return true;
+            if (m_Traversal != null && m_Traversal.IsTransitioning) return false;
+            Vector3 body = m_Player.transform.position;
+            string partner = m_Graph.Graph.PartnerOf(socketId);
+            if (NearOpening(socketId, body) || (partner != null && NearOpening(partner, body))) return false;
+            // Room behind: tested on the body itself, not RoomGraphManager.PlayerRoom — on the frame of a seamless
+            // crossing that is still the room just left (it updates earlier in the frame than the traversal).
+            RoomShell behind = partner != null ? m_Graph.RoomOf(partner) : null;
+            return behind == null || (m_Graph.PlayerRoom != behind && !behind.Contains(body, 0.6f));
+        }
+
+        bool NearOpening(string socket, Vector3 body)
+        {
+            RoomShell room = m_Graph.RoomOf(socket);
+            if (room == null || !room.TryGetDoor(socket, out _)) return false;
+            DoorFrame frame = room.GetDoorFrame(socket);
+            Vector3 rel = body - frame.Center;
+            return Mathf.Abs(Vector3.Dot(rel, frame.Right)) <= frame.Width * 0.5f + DoorClearance
+                   && Mathf.Abs(Vector3.Dot(rel, frame.Up)) <= frame.Height * 0.5f + DoorClearance
+                   && Mathf.Abs(Vector3.Dot(rel, frame.Normal)) <= DoorClearance + 0.5f * frame.Thickness;
+        }
+
+        void Changed(bool real)
+        {
+            if (real) RealCount++; else GoneCount++;
+            ApplyLook(real);
+            m_Flash = FlashSeconds;
+            if (m_Audio != null) m_Audio.PlayOneShot(real ? m_RealClip : m_GoneClip, 0.5f);
+            PlaytestLog.Emit($"{PlaytestLog.Prefix} anamorph level={m_LevelId} id={figureId} {(real ? "real" : "gone")} " +
+                             $"dist={LastDistance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)} " +
+                             $"angle={LastAngle.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}" +
+                             (timed ? " timed=true" : ""));
+            RealChanged?.Invoke(this, real);
+        }
+
+        /// <summary>
+        /// Puts the figure in a state without hold, sound, flash or log (Reset, zone reset, checkpoint load). The caller
+        /// (<see cref="AnamorphSystem"/>) brings the graph in step afterwards.
+        /// </summary>
+        public void SetRealImmediate(bool real)
+        {
+            m_State ??= new AnamorphFigureState(holdSeconds, timed);
+            m_State.Set(real);
+            m_Flash = 0f;
+            ApplyLook(real);
+            Recolour(0f);
+        }
+
+        void ApplyLook(bool real)
+        {
+            if (bridge != null && bridge.activeSelf != real) bridge.SetActive(real);
+            foreach (Renderer r in infillPaint) if (r != null) r.enabled = !real;
+            if (IsBridge) Physics.SyncTransforms();
+        }
+
+        void Recolour(float dt)
+        {
+            m_Flash = Mathf.Max(0f, m_Flash - dt);
+            m_Block ??= new MaterialPropertyBlock();
+            float t = Time.time;
+            Color c;
+            if (IsReal)
+                c = Blinking && Mathf.Repeat(t * 6f, 1f) < 0.5f ? Chalk : NullSpacePalette.Navy;
+            else if (IsAligned)
+            {
+                float speed = Mathf.Lerp(10f, 30f, HoldProgress); // the read-out: faster as the hold fills
+                c = Color.Lerp(ChalkLit, Color.white, 0.5f + 0.5f * Mathf.Sin(t * speed));
+            }
+            else
+                c = Color.Lerp(Chalk, Color.Lerp(Chalk, ChalkLit, 0.85f), Brightness);
+            if (m_Flash > 0f) c = Color.Lerp(c, Color.white, m_Flash / FlashSeconds);
+            m_Block.SetColor(BaseColor, c);
+            foreach (Renderer r in paint) if (r != null) r.SetPropertyBlock(m_Block);
+            foreach (Renderer r in infillPaint) if (r != null) r.SetPropertyBlock(m_Block);
+
+            m_Block.SetColor(BaseColor, Color.Lerp(Chalk, ChalkLit, IsAligned || IsReal ? 1f : 0.35f + 0.65f * Brightness));
+            foreach (Renderer r in marker) if (r != null) r.SetPropertyBlock(m_Block);
+
+            if (bridgeVisual != null && bridge != null && bridge.activeSelf)
+            {
+                Color plank = Blinking && Mathf.Repeat(t * 6f, 1f) < 0.5f ? Color.Lerp(NullSpacePalette.Navy, ChalkLit, 0.6f) : NullSpacePalette.Navy;
+                if (m_Flash > 0f) plank = Color.Lerp(plank, Color.white, m_Flash / FlashSeconds);
+                m_Block.SetColor(BaseColor, plank);
+                bridgeVisual.SetPropertyBlock(m_Block);
+            }
+        }
+
+        static AudioClip Sweep(string name, float f0, float f1, float seconds)
+        {
+            const int rate = 44100;
+            int n = (int)(rate * seconds);
+            var data = new float[n];
+            double phase = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float u = (float)i / n;
+                phase += 2 * Math.PI * Mathf.Lerp(f0, f1, u) / rate;
+                float env = Mathf.Min(1f, u * 20f) * (1f - u);
+                data[i] = (float)(Math.Sin(phase) + 0.3 * Math.Sin(phase * 2)) * env * 0.4f;
+            }
+            AudioClip clip = AudioClip.Create(name, n, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+    }
+}

@@ -102,6 +102,8 @@ namespace NullSpace.Tests.EditMode
                         Assert.AreEqual(2, text.Length, where);
                         Assert.AreEqual(names[door.socketId], plate.Find("Name").GetComponent<TextMesh>().text, where);
                         string partner = initial.PartnerOf(door.socketId);
+                        if (partner != null && initial.IsConcealed(partner))
+                            partner = null; // Ch5 §2.3: a link to a concealed door reads as sealed until it is revealed
                         Assert.AreEqual(partner == null ? "—" : "→ " + names[partner], plate.Find("Link").GetComponent<TextMesh>().text, where);
                         foreach (TextMesh line in text)
                         {

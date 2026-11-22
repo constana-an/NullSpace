@@ -41,6 +41,14 @@ namespace NullSpace.Rooms
 
         public void SetAxisColours(Color x, Color y, Color z) => axisColours = new[] { x, y, z };
 
+        RoomGraphManager m_Graph;
+
+        bool IsConcealed(string socketId)
+        {
+            if (m_Graph == null) m_Graph = FindAnyObjectByType<RoomGraphManager>();
+            return m_Graph != null && m_Graph.Graph != null && m_Graph.Graph.IsConcealed(socketId);
+        }
+
         /// <summary>The colour the preview (and the HUD's axis hint) uses for <paramref name="axis"/>; false = no per-axis
         /// colours (Signal Red).</summary>
         public bool TryGetAxisColour(RotationAxis axis, out Color colour)
@@ -103,6 +111,7 @@ namespace NullSpace.Rooms
                 foreach (DoorOpening door in room.Doors)
                 {
                     if (door.socket == null) continue;
+                    if (IsConcealed(door.socketId)) continue; // Ch5 §2.3: a concealed doorway is wall — no landing outline
                     Transform s = door.socket;
                     Vector3 center = door.Center - s.forward * (room.WallThickness * 0.5f + SurfaceInset);
                     Vector3 right = s.right * (door.width * 0.5f), up = s.up * (door.height * 0.5f);

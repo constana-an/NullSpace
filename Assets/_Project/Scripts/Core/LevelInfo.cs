@@ -80,7 +80,9 @@ namespace NullSpace.Core
         /// <summary>Ch5 §5: SCALE mode (requires <see cref="LevelAbilities.scale"/>).</summary>
         Scale,
         /// <summary>Ch5 §5: turning a mirror at its crank (tap) and previewing (hold). Not a verb: no ability switch.</summary>
-        Mirror
+        Mirror,
+        /// <summary>Ch5 §5: an anamorph stand marker — stand in the ring, look where the arrow points. Not a verb: no switch.</summary>
+        Figure
     }
 
     /// <summary>Level JSON <c>hints: [{ "on": "FirstTraversal", "show": "Scan" }]</c>. Each fires once per level.</summary>

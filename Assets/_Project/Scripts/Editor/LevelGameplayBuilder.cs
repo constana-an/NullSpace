@@ -107,6 +107,8 @@ namespace NullSpace.EditorTools
             BuildBeams(level, ctx);
             // Ch5 §3: mirrors, shadow surfaces, casters, pits (nothing at all for levels without them).
             ShadowBridgeGameplayBuilder.Build(level, levelJson, ctx, motor);
+            // Ch5 §2: anamorph figures and bridge planks (paint is baked after Decorate; nothing for levels without figures).
+            AnamorphGameplayBuilder.Build(level, levelJson, ctx, motor);
             BuildLightOnlyHatches(level, ctx);
             // Ch4 §1: checkpoints and zone tracking, only in levels with zones (other scenes stay byte-identical).
             if (level.HasZones) new GameObject(CheckpointDirector.ObjectName).AddComponent<CheckpointDirector>();

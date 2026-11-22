@@ -149,6 +149,7 @@ namespace NullSpace.Rooms
                 openings.Add(new DoorOpening { socketId = socket.SocketId, socket = s, width = door.width, height = door.height });
                 AddGateSign(s, door, room.wallThickness);
                 AddNameplate(s, room, door, displayNames);
+                if (door.concealed) ApplyConcealedLook(geometry, collision, s, door.socketId, true);
             }
 
             // SYS-13/14: a bare <plateId> anchor per tray plate under InteractionPoints (Phase 2 hangs PressurePlate
@@ -187,6 +188,30 @@ namespace NullSpace.Rooms
             Vector3 cellCenter = parent != null ? parent.TransformPoint(room.CellCenter) : room.CellCenter;
             root.AddComponent<RoomShell>().Configure(room, cellCenter, collision, openings, fixtures);
             return root;
+        }
+
+        /// <summary>
+        /// Ch5 §2.3: a concealed doorway reads as wall — the wall infill (<see cref="GreyboxRoomSolver.ConcealPanelPrefix"/>,
+        /// renderer in Geometry and collider in Collision) is shown, the frame (<c>DoorFrame_&lt;id&gt;_*</c>), the membrane
+        /// renderer and the socket's nameplate / gate sign are hidden; revealed is the exact opposite. Generation applies the
+        /// concealed state; at runtime <see cref="RoomGraphManager"/> calls this whenever the socket state changes. The
+        /// membrane collider is not touched here (it follows traversability as for every door).
+        /// </summary>
+        public static void ApplyConcealedLook(Transform geometry, Transform collision, Transform socket, string socketId, bool concealed)
+        {
+            string frame = $"DoorFrame_{socketId}_", membrane = MembranePrefix + socketId, panel = GreyboxRoomSolver.ConcealPanelPrefix + socketId;
+            if (geometry != null)
+                foreach (Transform child in geometry)
+                {
+                    if (child.name == panel) child.gameObject.SetActive(concealed);
+                    else if ((child.name == membrane || child.name.StartsWith(frame, System.StringComparison.Ordinal))
+                             && child.TryGetComponent(out Renderer renderer)) renderer.enabled = !concealed;
+                }
+            Transform collider = collision != null ? collision.Find(panel) : null;
+            if (collider != null) collider.gameObject.SetActive(concealed);
+            if (socket != null)
+                foreach (Transform child in socket)
+                    if (child.name == NameplateName || child.name == GateSignName) child.gameObject.SetActive(!concealed);
         }
 
         /// <summary>Name of the Ch2 greybox pass-rule marker under a socket (only for non-default doors).</summary>

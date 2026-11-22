@@ -534,6 +534,22 @@ namespace NullSpace.Rooms
             return true;
         }
 
+        /// <summary>
+        /// Ch5 §2.1.3 (O3 "timed" figures, and the anamorph runtime keeping the graph in step with its figures after an
+        /// Undo / checkpoint load): conceals a socket authored <c>"concealed": true</c> again. It reads as wall once more,
+        /// so it also stops being discovered (a concealed socket is never discovered, see <see cref="Import"/>); its link
+        /// is kept but closed (<see cref="IsTraversable"/>). Returns false for unknown, never-concealed or already
+        /// concealed sockets.
+        /// </summary>
+        public bool Conceal(string socketId)
+        {
+            DoorSocketInfo info = Socket(socketId);
+            if (info == null || info.IsConcealed || !m_Concealable.Contains(socketId)) return false;
+            info.IsDiscovered = false;
+            SetConcealed(info, true);
+            return true;
+        }
+
         /// <summary>Ch5 §2.3: the sockets authored concealed (revealed or not), ordinal order.</summary>
         public List<string> ConcealableSockets
         {

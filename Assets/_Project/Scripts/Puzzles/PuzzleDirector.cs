@@ -44,6 +44,7 @@ namespace NullSpace.Puzzles
         [SerializeField] ConnectController connect;
         FoldController m_Fold;
         MirrorSystem m_Mirrors;
+        AnamorphSystem m_Anamorph;
         CutInteraction m_Cut;
         [SerializeField] DoorTraversalController traversal;
         [SerializeField] SpatialFeedbackAudio feedbackAudio;
@@ -156,6 +157,7 @@ namespace NullSpace.Puzzles
             m_Fold = FindAnyObjectByType<FoldController>();
             m_Cut = FindAnyObjectByType<CutInteraction>();
             m_Mirrors = MirrorSystem.Find();
+            m_Anamorph = AnamorphSystem.Find();
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
             if (ending == null) ending = FindAnyObjectByType<EndingDirector>();
             m_Respawn = player.GetComponent<PlayerRespawn>();
@@ -466,6 +468,13 @@ namespace NullSpace.Puzzles
                     if (room != null && !room.ResetPose())
                         Debug.LogWarning($"[PuzzleDirector] {room.RoomId} was mid-rotation and kept its pose.");
             graph.RestoreSnapshot(m_UndoPoint != null ? m_UndoPoint.Graph : m_Initial);
+            // Ch5 §2.1.3: Reset makes every figure unreal again; an Undo keeps them (revealing is not an undoable step) and
+            // only re-reveals their sockets in the restored graph.
+            if (m_Anamorph != null)
+            {
+                if (m_UndoPoint != null) m_Anamorph.SyncGraph();
+                else m_Anamorph.ResetAll();
+            }
             if (m_UndoPoint != null)
             {
                 foreach (var pair in m_UndoPoint.Bodies)
@@ -522,6 +531,7 @@ namespace NullSpace.Puzzles
                 if (room != null && graph.ZoneOfRoom(room.RoomId) == zone && !room.ResetPose())
                     Debug.LogWarning($"[PuzzleDirector] {room.RoomId} was mid-rotation and kept its pose.");
             graph.ResetSockets(graph.Graph.SocketsInZone(zone), m_Initial);
+            if (m_Anamorph != null) m_Anamorph.ResetZone(zone); // Ch5 §2.1.3: the zone's figures unreal again
             foreach (MovableBody body in MovableBody.All)
                 if (body != null && body.HomeRoom != null && graph.ZoneOfRoom(body.HomeRoom.RoomId) == zone)
                     body.ResetToInitial();
@@ -565,6 +575,7 @@ namespace NullSpace.Puzzles
             if (m_Layout != null) snapshot.ValidateMechanics(m_Layout); // Ch5 v2 lists: throws before anything changes
             snapshot.Apply(graph, MovableBody.All, m_Initial);
             if (m_Mirrors != null) m_Mirrors.ApplySteps(snapshot.MirrorSteps());
+            if (m_Anamorph != null) m_Anamorph.ApplyRealFigures(snapshot.figures); // Ch5 §2.3 (v2): graph follows the figures
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
             PlaceAtCheckpoint(checkpoint);

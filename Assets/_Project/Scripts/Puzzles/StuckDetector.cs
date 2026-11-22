@@ -65,6 +65,8 @@ namespace NullSpace.Puzzles
         string m_LevelId;
         readonly Dictionary<string, float> m_Stand = new Dictionary<string, float>();
         readonly HashSet<string> m_Unjudgeable = new HashSet<string>();
+        /// <summary>Ch5 §2.3: rooms where an anamorph bridge figure lies (see <see cref="StuckRoom.HasFigureBridge"/>).</summary>
+        readonly HashSet<string> m_FigureBridgeRooms = new HashSet<string>();
         readonly Dictionary<string, int> m_Openings = new Dictionary<string, int>();
         readonly HashSet<string> m_Controlled = new HashSet<string>();
         PressurePlate[] m_Plates = new PressurePlate[0];
@@ -107,6 +109,10 @@ namespace NullSpace.Puzzles
                 m_Stand[room.roomId] = StandHeight(room, sideways);
             }
             BuildShadowMaps(layout);
+            // Ch5 §2.3 upper estimate: a room where an anamorph bridge lies may have it (every figure counts as real).
+            foreach (FigureLayout figure in layout.figures)
+                if (figure.IsBridge && layout.RoomContaining((figure.from + figure.to) * 0.5f) is RoomLayout bridgeRoom)
+                    m_FigureBridgeRooms.Add(bridgeRoom.roomId);
             m_Plates = FindObjectsByType<PressurePlate>(FindObjectsSortMode.None);
             m_Sensors = FindObjectsByType<LightSensor>(FindObjectsSortMode.None);
             foreach (PressurePlate plate in m_Plates) m_Controlled.UnionWith(plate.Powers);
@@ -125,6 +131,7 @@ namespace NullSpace.Puzzles
             ObjectTraversal.Traversed += OnObjectTraversed;
             m_Mirrors = MirrorSystem.Find();
             if (m_Mirrors != null) m_Mirrors.TurnCommitted += OnMirrorTurned;
+            m_Graph.Graph.ConcealedChanged += OnConcealed; // Ch5 §2.3: a reveal / re-conceal is an event like a connect
             m_Ready = true;
             MarkDirty(); // level start
         }
@@ -136,6 +143,7 @@ namespace NullSpace.Puzzles
             {
                 m_Graph.Graph.ConnectionsChanged -= OnConnections;
                 m_Graph.Graph.PoweredChanged -= OnPowered;
+                m_Graph.Graph.ConcealedChanged -= OnConcealed;
                 foreach (RoomShell room in m_Graph.Rooms) if (room != null) room.Rotated -= OnRotated;
             }
             if (m_Traversal != null) m_Traversal.Traversed -= OnTraversed;
@@ -150,6 +158,7 @@ namespace NullSpace.Puzzles
         }
 
         void OnMirrorTurned(MirrorController _) => MarkDirty();
+        void OnConcealed(string socketId, bool concealed) => MarkDirty();
 
         /// <summary>
         /// Ch5 §3.3 upper estimate: for each room with shadow surfaces, the regions a player can walk between when every
@@ -321,7 +330,8 @@ namespace NullSpace.Puzzles
                     Unjudgeable = m_Unjudgeable.Contains(room.RoomId) || room.IsExterior,
                     HasApertures = room.Apertures.Count > 0,
                     ExteriorOpenings = m_Openings.TryGetValue(room.RoomId, out int n) ? n : 1,
-                    Scalable = m_Graph.Graph.IsScalable(room.RoomId)
+                    Scalable = m_Graph.Graph.IsScalable(room.RoomId),
+                    HasFigureBridge = m_FigureBridgeRooms.Contains(room.RoomId)
                 };
             }
 

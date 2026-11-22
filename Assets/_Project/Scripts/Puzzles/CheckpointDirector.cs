@@ -280,6 +280,8 @@ namespace NullSpace.Puzzles
             if (visits != null) snapshot.visited = visits.Export();
             MirrorSystem mirrors = MirrorSystem.Find(); // Ch5 §3.3 (v2)
             if (mirrors != null) snapshot.RecordMirrorSteps(mirrors.CaptureSteps());
+            AnamorphSystem anamorph = AnamorphSystem.Find(); // Ch5 §2.3 (v2): permanent real figures
+            if (anamorph != null) snapshot.RecordRealFigures(anamorph.CaptureRealFigures());
             if (!CheckpointStore.Save(snapshot.ToJson()))
             {
                 // Not saved: keep the previous checkpoint as the last one, so standing here (or coming back) retries.

@@ -206,6 +206,7 @@ namespace NullSpace.UI
                 Line(UiText.Get("scanner.thisRoom"), "scanner-cell--section");
                 foreach (DoorOpening door in room.Doors)
                 {
+                    if (g.IsConcealed(door.socketId)) continue; // Ch5 §2.3: a concealed doorway is wall, not listed
                     bool marked = door.socketId == connect?.AimedSocket || door.socketId == connect?.Source
                         || door.socketId == m_Fold?.AimedPanel || door.socketId == m_Fold?.Source;
                     SocketRow(g, door.socketId, room, marked, null);
@@ -333,6 +334,7 @@ namespace NullSpace.UI
                 Line(UiText.Get("scanner.thisRoom"), "scanner-cell--section");
                 foreach (DoorOpening door in room.Doors)
                 {
+                    if (g.IsConcealed(door.socketId)) continue; // Ch5 §2.3: a concealed doorway is wall, not listed
                     bool marked = door.socketId == connect?.AimedSocket || door.socketId == connect?.Source
                         || door.socketId == m_Fold?.AimedPanel || door.socketId == m_Fold?.Source;
                     SocketRow(g, door.socketId, room, marked, null);
@@ -445,7 +447,7 @@ namespace NullSpace.UI
                 foreach (DoorOpening door in current.Doors)
                 {
                     string partner = g.PartnerOf(door.socketId);
-                    if (partner == null) continue;
+                    if (partner == null || g.IsConcealed(door.socketId) || g.IsConcealed(partner)) continue;
                     DoorFrame frame = current.GetDoorFrame(door.socketId);
                     RoomShell partnerRoom = graph.RoomOf(partner);
                     doors.Add(new FloorPlanModel.DoorInput
