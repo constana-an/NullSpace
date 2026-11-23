@@ -218,22 +218,86 @@ def zone_e():
              fixtures=e3, scale=dict(sc)),
         room('E4', (56, 0, -24), (8, 6, 8), [door('E4_N', 'North'), door('E4_E', 'East', offset=-1.5),
                                              door('E4_R', 'West', offset=-1.5, **red)], scale=dict(sc)),
-        room('E5', (80, 0, -24), (10, 6, 10), [door('E5_W', 'West', width=1.1, height=1.1)], fixtures=e5),
+        room('E5', (80, 0, -24), (10, 6, 10), [door('E5_W', 'West', 0.0, 0.3, width=1.1, height=1.1)], fixtures=e5),
     ]
 
 
+D_TILT = 33.5
+D_YAWS = [135.0, -135.0, 177.5]                 # light SE (initial), SW, S (the slit hour; 177.5 cancels the sun's x drift)
+D_BANK = 4.0                                    # crypt bank top above the crypt floor (world y -16)
+D_SLIT = (-5.0, -3.6)                           # the one gap in the screen of piers (x, world), 1.4 m wide
+D_BOX = 1.4                                     # the crypt stone: taller than a jump (no riding), wider than the slit
+D_SENSOR = (2.45, 0.5)                          # D3-local floor point the D3 sun ray lands on (under the stone)
+
+
 def zone_d():
-    """D crypt under the hall: spiral well (1 m slabs, 20 m down) -> crypt -> end room."""
+    """D crypt (Zone_D_v0.1.md): light-rule bridge x box. Crypt floor y = -20 (world), banks y = -16.
+    D2: a screen of stone piers stands in the 14 m chasm along the far bank, with one 1.4 m slit. The mirror (far side,
+    high) throws a low, raking light; only in its third hour (light due south) does the light pass the slit and paint a
+    walkable strip across the light-rule surface. D3: the end room's sun ray lands on a stone (1.4 m box) standing on
+    the sensor in a niche; the stone only moves east, through an object-only chute that drops it from the crypt ceiling
+    onto the head of the light strip, where its long shadow cuts the way back. Push it aside behind the piers."""
     ring = [(-3, -3), (-1, -3), (1, -3), (3, -3), (3, -1), (3, 1), (3, 3), (1, 3), (-1, 3), (-3, 3), (-3, 1), (-3, -1)]
-    fx = []
+    well = []
     for k in range(1, 21):                       # slab k: top at y = k, cycling the 12 ring cells
         cx, cz = ring[k % 12]            # step 20 = ring[8] = (-1, 3), right under the top door
-        fx.append(block(f'D1_Step{k:02d}', cx, k - 0.25, cz, 2, 0.5, 2))
+        well.append(block(f'D1_Step{k:02d}', cx, k - 0.25, cz, 2, 0.5, 2))
+
+    # ---- D2 crypt (room-local = world + (0, 20, 0)); chasm z -7..7 between the near (south) and far (north) banks.
+    b = D_BANK
+    crypt = [block('D2_NearLanding', -7.5, b / 2, -12.5, 15, b, 5),    # x -15..0, z -15..-10 (stair head)
+             block('D2_NearBank', 0, b / 2, -8.5, 30, b, 3),            # x -15..15, z -10..-7 (south lip of the chasm)
+             block('D2_FarBank', 0, b / 2, 11, 30, b, 8)]               # x -15..15, z 7..15
+    for k in range(1, 17):                       # entry floor (x 8..15, z -15..-10) -> stair west, 16 x 0.25 m
+        crypt.append(block(f'D2_Step{k:02d}', 8.25 - 0.5 * k, 0.125 * k, -12.5, 0.5, 0.25 * k, 5))
+    s0, s1 = D_SLIT
+    piers = []
+    for x0, x1 in ((-14.999, s0), (s1, 14.999)):  # the screen: contiguous ~2 m piers, floor -> 4 m above the bank
+        n = max(1, round((x1 - x0) / 2))          # (1 mm off the walls: Unity rejects fixtures past the interior by float noise)
+        w = (x1 - x0) / n
+        piers += [(round(x0 + w * i, 3), round(x0 + w * (i + 1), 3)) for i in range(n)]
+    for i, (x0, x1) in enumerate(piers, 1):
+        cx = round((x0 + x1) / 2, 6)
+        crypt.append(block(f'D2_Pier{i:02d}', cx, b, 6.5, round(x1 - x0, 6), 2 * b, 1))
+        EXTRA['casters'].append({'id': f'C_D_Pier{i:02d}', 'roomId': 'Room_D2', 'center': V(cx, -14, 6.5),
+                                 'size': V(round(x1 - x0, 6), 4, 1)})
+    slit = (s0 + s1) / 2
+    crypt.append(block('D2_MirrorPost', slit, b + 1.55, 13.5, 0.6, 3.1, 0.6))
+    EXTRA['mirrors'].append({'id': 'M_D', 'roomId': 'Room_D2', 'position': V(slit, -12.6, 13.5), 'tilt': D_TILT,
+                             'yawSteps': D_YAWS, 'initial': 0, 'cranks': [
+                                 {'id': 'Crank_D_Near', 'position': V(slit + 2.2, -16, -8.6)},
+                                 {'id': 'Crank_D_Far', 'position': V(slit + 3.0, -16, 10)}]})
+    EXTRA['shadowSurfaces'].append({'id': 'S_D', 'roomId': 'Room_D2', 'rule': 'Light', 'y': -16.0,
+                                    'area': {'xMin': -15.0, 'xMax': 15.0, 'zMin': -7.0, 'zMax': 7.0},
+                                    'pitReturn': 'Pit_D', 'mirror': 'M_D'})
+    EXTRA['pits'].append({'id': 'Pit_D', 'roomId': 'Room_D2', 'center': V(0, -18.1, 0), 'size': V(30, 3.8, 14),
+                          'returnTo': V(slit, -16, -8.5)})
+
+    # ---- D3 end room (room-local = world - (0, -20, 22)): the stone in its niche against the east wall, on the sensor.
+    sx, sz = D_SENSOR
+    sun = [SUN['x'], SUN['y'], SUN['z']]
+    norm = sum(c * c for c in sun) ** 0.5
+    t = (4 + T / 2) / (-sun[1] / norm)          # ceiling mid-plane -> floor along the sun
+    ap_x, ap_z = round(sx - sun[0] / norm * t, 4), round(sz - sun[2] / norm * t, 4)
+    end = [block('D3_NicheN', 1.525, 0.75, sz + 1.25, 1.05, 1.5, 1.0),    # flank the stone's west half: it slides east only
+           block('D3_NicheS', 1.525, 0.75, sz - 1.25, 1.05, 1.5, 1.0),
+           {'id': 'D3_Sensor', 'type': 'Sensor', 'face': 'Floor', 'center': V(sx, 0, sz), 'powers': ['Socket_N3_N']}]
+    EXTRA['objects'].append(
+        {'id': 'Box_D', 'type': 'Box', 'roomId': 'Room_D3', 'position': V(3 - D_BOX / 2, 0, sz), 'size': D_BOX})
+    # The stone crosses D3_E 0.4 m below the door centre; the ceiling hatch's up (North) maps that to -0.4 m in z, so
+    # the hatch centre sits 0.4 m north of the landing (z 7.75: the stone's south face 5 cm behind the chasm edge).
     return [
         room('D1', (11, -20, -24), (8, 23, 8),
-             [door('D1_N', 'North', offset=-1, elevation=20), door('D1_C', 'North', offset=2.6)], fixtures=fx),
-        room('D2', (0, -20, 0), (30, 9, 30), [door('D2_S', 'South', offset=11), door('D2_N', 'North')]),
-        room('D3', (0, -20, 22), (6, 4, 6), [door('D3_S', 'South')]),
+             [door('D1_N', 'North', offset=-1, elevation=20), door('D1_C', 'North', offset=2.6)], fixtures=well),
+        room('D2', (0, -20, 0), (30, 9, 30), [
+            door('D2_S', 'South', offset=11),
+            door('D2_N', 'North', elevation=b, passes='PlayerOnly'),
+            door('D2_H', 'Ceiling', offset=slit, offsetZ=8.15, up='North', passes='ObjectOnly'),
+        ], fixtures=crypt),
+        room('D3', (0, -20, 22), (6, 4, 6), [
+            door('D3_S', 'South', passes='PlayerOnly'),
+            door('D3_E', 'East', offset=sz, passes='ObjectOnly'),
+        ], fixtures=end, apertures=[{'id': 'Sky_D3', 'wall': 'Ceiling', 'offset': ap_x, 'offsetZ': ap_z, 'size': 0.6}]),
     ]
 
 
@@ -258,7 +322,7 @@ CONNECTIONS = [
     ('S1_1', 'S2_1'), ('S2_2', 'S3_1'), ('S3_2', 'S4_1'), ('S4_2', 'H1_S'),
     ('H1_W', 'W1_E'), ('W1_W', 'W2_E'), ('W2_W', 'W3_E'), ('W3_S', 'W4_N'), ('W4_E', 'W1_S'),
     ('H1_E', 'E1_W'), ('E1_E', 'E2_W'), ('E2_N', 'E3_S'), ('E2_S', 'E4_N'), ('E4_E', 'E5_W'),
-    ('H1_D', 'D1_N'), ('D1_C', 'D2_S'), ('D2_N', 'D3_S'),
+    ('H1_D', 'D1_N'), ('D1_C', 'D2_S'), ('D2_N', 'D3_S'), ('D3_E', 'D2_H'),  # D3_E->D2_H: object-only chute
     ('H1_N', 'N1_S'), ('N1_N', 'N2_S'), ('N2_N', 'N3_S'), ('N3_N', 'N4_S'), ('N4_N', 'N5_S'), ('N5_N', 'N6_S'),
 ]
 
@@ -272,7 +336,6 @@ ZONES = [  # (id, rooms, checkpoint room, local centre)
 ]
 
 STUBS = {  # stub id -> what the zone design replaces it with (master doc section 8)
-    'D2 empty': 'D: light-rule surface + mirror, piers, two plates, box; D3 sensor -> powers N3_N',
     'N1_N/N2_N/N3_N powered': 'N: locks powered:false, powered by W4 / E5 / D3',
     'N5_Stub*': 'N: light bridge + shadow bridge + star-hole door figure on N5_N (concealed); N4 scale puzzle',
 }
@@ -349,6 +412,45 @@ def self_check(level):
     zoned = [r for z in level['zones'] for r in z['rooms']]
     if sorted(zoned) != sorted(r['roomId'] for r in rooms) or len(set(zoned)) != len(zoned):
         errors.append('every room must be in exactly one zone')
+    errors += fixture_check(level)
+    return errors
+
+
+def fixture_check(level):
+    """Mirror of Unity's FixtureLayout.Validate for Block / Tray fixtures (LevelLayout.cs): inside the interior and
+    clear of every wall door's cut + 0.8 m trigger zone (GreyboxRoomSolver.DoorTriggerZone). Hatches not covered."""
+    errors, eps = [], 1e-9  # Unity rejected a pier 3e-7 m past the wall
+    for r in level['rooms']:
+        S, t = r['size'], r.get('wallThickness', T)
+        hx, hz, H = S['x'] / 2, S['z'] / 2, S['y']
+        zones = []
+        for d in r['doors']:
+            w = d['wall']
+            if w not in ('North', 'South', 'East', 'West'):
+                continue
+            f, W, h = d.get('frameThickness', 0.15), d.get('width', 2.2), d.get('height', 2.2)
+            o, e = d.get('offset', 0.0), d.get('elevation', 0.0)
+            a0, a1, v0, v1 = o - W / 2 - f, o + W / 2 + f, e, e + h + f
+            n0, n1 = {'North': (hz - t / 2 - 0.8, hz + t / 2), 'South': (-hz - t / 2, -hz + t / 2 + 0.8),
+                      'East': (hx - t / 2 - 0.8, hx + t / 2), 'West': (-hx - t / 2, -hx + t / 2 + 0.8)}[w]
+            lo, hi = ((a0, v0, n0), (a1, v1, n1)) if w in ('North', 'South') else ((n0, v0, a0), (n1, v1, a1))
+            zones.append((d['socketId'], lo, hi))
+        for fx in r.get('fixtures', []):
+            c = fx['center']
+            if fx['type'] == 'Block':
+                s = fx['size']
+                lo = (c['x'] - s['x'] / 2, c['y'] - s['y'] / 2, c['z'] - s['z'] / 2)
+                hi = (c['x'] + s['x'] / 2, c['y'] + s['y'] / 2, c['z'] + s['z'] / 2)
+            elif fx['type'] == 'Tray':
+                k = fx['inner'] / 2 + fx['rim']
+                lo, hi = (c['x'] - k, c['y'], c['z'] - k), (c['x'] + k, c['y'] + 0.1, c['z'] + k)
+            else:
+                continue
+            if max(-hx - lo[0], hi[0] - hx, -lo[1], hi[1] - H, -hz - lo[2], hi[2] - hz) > eps:
+                errors.append(f"{r['roomId']}: fixture {fx['id']} not inside the interior")
+            for sid, zl, zh in zones:
+                if all(lo[i] < zh[i] and hi[i] > zl[i] for i in range(3)):
+                    errors.append(f"{r['roomId']}: fixture {fx['id']} overlaps door {sid} trigger zone")
     return errors
 
 
