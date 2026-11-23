@@ -163,18 +163,84 @@ def zone_e():
     ]
 
 
+D_TILT = 33.5
+D_YAWS = [135.0, -135.0, 177.5]                 # light SE (initial), SW, S (the slit hour; 177.5 cancels the sun's x drift)
+D_BANK = 4.0                                    # crypt bank top above the crypt floor (world y -16)
+D_SLIT = (-5.0, -3.6)                           # the one gap in the screen of piers (x, world), 1.4 m wide
+D_BOX = 1.4                                     # the crypt stone: taller than a jump (no riding), wider than the slit
+D_SENSOR = (2.45, 0.5)                          # D3-local floor point the D3 sun ray lands on (under the stone)
+
+
 def zone_d():
-    """D crypt under the hall: spiral well (1 m slabs, 20 m down) -> crypt -> end room."""
+    """D crypt (Zone_D_v0.1.md): light-rule bridge x box. Crypt floor y = -20 (world), banks y = -16.
+    D2: a screen of stone piers stands in the 14 m chasm along the far bank, with one 1.4 m slit. The mirror (far side,
+    high) throws a low, raking light; only in its third hour (light due south) does the light pass the slit and paint a
+    walkable strip across the light-rule surface. D3: the end room's sun ray lands on a stone (1.4 m box) standing on
+    the sensor in a niche; the stone only moves east, through an object-only chute that drops it from the crypt ceiling
+    onto the head of the light strip, where its long shadow cuts the way back. Push it aside behind the piers."""
     ring = [(-3, -3), (-1, -3), (1, -3), (3, -3), (3, -1), (3, 1), (3, 3), (1, 3), (-1, 3), (-3, 3), (-3, 1), (-3, -1)]
-    fx = []
+    well = []
     for k in range(1, 21):                       # slab k: top at y = k, cycling the 12 ring cells
         cx, cz = ring[k % 12]            # step 20 = ring[8] = (-1, 3), right under the top door
-        fx.append(block(f'D1_Step{k:02d}', cx, k - 0.25, cz, 2, 0.5, 2))
+        well.append(block(f'D1_Step{k:02d}', cx, k - 0.25, cz, 2, 0.5, 2))
+
+    # ---- D2 crypt (room-local = world + (0, 20, 0)); chasm z -7..7 between the near (south) and far (north) banks.
+    b = D_BANK
+    crypt = [block('D2_NearLanding', -7.5, b / 2, -12.5, 15, b, 5),    # x -15..0, z -15..-10 (stair head)
+             block('D2_NearBank', 0, b / 2, -8.5, 30, b, 3),            # x -15..15, z -10..-7 (south lip of the chasm)
+             block('D2_FarBank', 0, b / 2, 11, 30, b, 8)]               # x -15..15, z 7..15
+    for k in range(1, 17):                       # entry floor (x 8..15, z -15..-10) -> stair west, 16 x 0.25 m
+        crypt.append(block(f'D2_Step{k:02d}', 8.25 - 0.5 * k, 0.125 * k, -12.5, 0.5, 0.25 * k, 5))
+    s0, s1 = D_SLIT
+    piers = []
+    for x0, x1 in ((-15.0, s0), (s1, 15.0)):     # the screen: contiguous ~2 m piers, floor -> 4 m above the bank
+        n = max(1, round((x1 - x0) / 2))
+        w = (x1 - x0) / n
+        piers += [(x0 + w * i, x0 + w * (i + 1)) for i in range(n)]
+    for i, (x0, x1) in enumerate(piers, 1):
+        cx = round((x0 + x1) / 2, 6)
+        crypt.append(block(f'D2_Pier{i:02d}', cx, b, 6.5, round(x1 - x0, 6), 2 * b, 1))
+        EXTRA['casters'].append({'id': f'C_D_Pier{i:02d}', 'roomId': 'Room_D2', 'center': V(cx, -14, 6.5),
+                                 'size': V(round(x1 - x0, 6), 4, 1)})
+    slit = (s0 + s1) / 2
+    crypt.append(block('D2_MirrorPost', slit, b + 1.55, 13.5, 0.6, 3.1, 0.6))
+    EXTRA['mirrors'].append({'id': 'M_D', 'roomId': 'Room_D2', 'position': V(slit, -12.6, 13.5), 'tilt': D_TILT,
+                             'yawSteps': D_YAWS, 'initial': 0, 'cranks': [
+                                 {'id': 'Crank_D_Near', 'position': V(slit + 2.2, -16, -8.6)},
+                                 {'id': 'Crank_D_Far', 'position': V(slit + 3.0, -16, 10)}]})
+    EXTRA['shadowSurfaces'].append({'id': 'S_D', 'roomId': 'Room_D2', 'rule': 'Light', 'y': -16.0,
+                                    'area': {'xMin': -15.0, 'xMax': 15.0, 'zMin': -7.0, 'zMax': 7.0},
+                                    'pitReturn': 'Pit_D', 'mirror': 'M_D'})
+    EXTRA['pits'].append({'id': 'Pit_D', 'roomId': 'Room_D2', 'center': V(0, -18.1, 0), 'size': V(30, 3.8, 14),
+                          'returnTo': V(slit, -16, -8.5)})
+
+    # ---- D3 end room (room-local = world - (0, -20, 22)): the stone in its niche against the east wall, on the sensor.
+    sx, sz = D_SENSOR
+    sun = [SUN['x'], SUN['y'], SUN['z']]
+    norm = sum(c * c for c in sun) ** 0.5
+    t = (4 + T / 2) / (-sun[1] / norm)          # ceiling mid-plane -> floor along the sun
+    ap_x, ap_z = round(sx - sun[0] / norm * t, 4), round(sz - sun[2] / norm * t, 4)
+    end = [block('D3_NicheN', 1.6, 0.75, sz + 1.25, 1.2, 1.5, 1.0),    # flank the stone's west half: it slides east only
+           block('D3_NicheS', 1.6, 0.75, sz - 1.25, 1.2, 1.5, 1.0),
+           {'id': 'D3_Sensor', 'type': 'Sensor', 'face': 'Floor', 'center': V(sx, 0, sz), 'powers': ['Socket_N3_N']}]
+    EXTRA.setdefault('objects', []).append(     # zone-owned boxes (EXTRA has no 'objects' list of its own)
+        {'id': 'Box_D', 'type': 'Box', 'roomId': 'Room_D3', 'position': V(3 - D_BOX / 2, 0, sz), 'size': D_BOX})
+    if ('D3_E', 'D2_H') not in CONNECTIONS:      # in-zone chute link; lead: move into CONNECTIONS (see Zone_D doc §6)
+        CONNECTIONS.append(('D3_E', 'D2_H'))
+    # The stone crosses D3_E 0.4 m below the door centre; the ceiling hatch's up (North) maps that to -0.4 m in z, so
+    # the hatch centre sits 0.4 m north of the landing (z 7.75: the stone's south face 5 cm behind the chasm edge).
     return [
         room('D1', (11, -20, -24), (8, 23, 8),
-             [door('D1_N', 'North', offset=-1, elevation=20), door('D1_C', 'North', offset=2.6)], fixtures=fx),
-        room('D2', (0, -20, 0), (30, 9, 30), [door('D2_S', 'South', offset=11), door('D2_N', 'North')]),
-        room('D3', (0, -20, 22), (6, 4, 6), [door('D3_S', 'South')]),
+             [door('D1_N', 'North', offset=-1, elevation=20), door('D1_C', 'North', offset=2.6)], fixtures=well),
+        room('D2', (0, -20, 0), (30, 9, 30), [
+            door('D2_S', 'South', offset=11),
+            door('D2_N', 'North', elevation=b, passes='PlayerOnly'),
+            door('D2_H', 'Ceiling', offset=slit, offsetZ=8.15, up='North', passes='ObjectOnly'),
+        ], fixtures=crypt),
+        room('D3', (0, -20, 22), (6, 4, 6), [
+            door('D3_S', 'South', passes='PlayerOnly'),
+            door('D3_E', 'East', offset=sz, passes='ObjectOnly'),
+        ], fixtures=end, apertures=[{'id': 'Sky_D3', 'wall': 'Ceiling', 'offset': ap_x, 'offsetZ': ap_z, 'size': 0.6}]),
     ]
 
 
@@ -215,7 +281,6 @@ ZONES = [  # (id, rooms, checkpoint room, local centre)
 STUBS = {  # stub id -> what the zone design replaces it with (master doc section 8)
     'W2_Stub*': 'W: terraces (3 m) + bridge figures + timed bridge; W3 pose figure; W4 sensor -> powers N1_N',
     'E2..E4 empty': 'E: ledges, red doors, box, size-lock route; E5 plate -> powers N2_N',
-    'D2 empty': 'D: light-rule surface + mirror, piers, two plates, box; D3 sensor -> powers N3_N',
     'N1_N/N2_N/N3_N powered': 'N: locks powered:false, powered by W4 / E5 / D3',
     'N5_Stub*': 'N: light bridge + shadow bridge + star-hole door figure on N5_N (concealed); N4 scale puzzle',
 }

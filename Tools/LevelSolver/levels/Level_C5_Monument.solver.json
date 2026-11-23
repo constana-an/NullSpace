@@ -1,0 +1,14 @@
+{
+  "_comment": "Chapter 5 solver sidecar (ch5_model.py) for Level_C5_Monument. Centres are box centres, room-relative (world minus room position). Zone D (Zone_D_v0.1.md): the crypt stone Box_D (1.4 m) starts in D3's niche on the sensor; the only way out is the object-only chute D3_E -> D2_H, which drops it at the head of the light strip (slit_head); aside_w / aside_e are behind the screen piers. Other zones add their own boxes here.",
+  "boxSpots": {
+    "Box_D": {
+      "start": "niche",
+      "spots": {
+        "niche": { "room": "Room_D3", "center": [2.3, 0.7, 0.5] },
+        "slit_head": { "room": "Room_D2", "center": [-4.3, 4.7, 7.75], "via": ["Socket_D2_H"] },
+        "aside_w": { "room": "Room_D2", "center": [-6.5, 4.7, 7.75] },
+        "aside_e": { "room": "Room_D2", "center": [-2.1, 4.7, 7.75] }
+      }
+    }
+  }
+}
