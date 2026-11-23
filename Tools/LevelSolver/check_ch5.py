@@ -1,0 +1,859 @@
+"""Chapter 5 level-data validation for check_level_json.py (Ch5_Mechanics_Contract.md §1.2 / §2.2 / §3.2).
+
+Port of the C# reference, rule for rule and message for message:
+  * Rooms/LevelJsonKeys.cs      unknown / duplicate keys inside chapter 5 objects (room `scale`, `figures`, `pits`,
+                                `mirrors` (+ cranks), `shadowSurfaces` (+ area), `casters`, their vectors);
+  * RoomScaleLayout.Validate    room `scale` (levels, initial, no rotation / exterior / windows / Cut sockets);
+  * DoorLayout.Validate         `concealed` only on Fixed / Reconfigurable doors;
+  * LevelLayoutCh5.ValidateCh5  scalable rooms (cuts, x2 envelope, door exit clearance at every level), pits, figures
+                                (tolerances, pose, standpoint, scale exclusion, door / bridge rules, every concealed
+                                socket has one figure), mirrors, shadow surfaces, casters.
+Message text: the C# wraps every validation message once more in "Level '<id>': " (LevelLayout.Validate) and room
+messages also in "Room '<id>': " (the room loop), so a C# message can read "Level 'X': Level 'X': figure ...". Python
+prints each prefix once: level-level messages exactly as the C# `throw` text (they already start with the level id),
+room-level ones as "Level '<id>': " + the C# text. Only the first error is reported; when a level breaks several rules
+the C# and Python may name different ones first (the C# validates the zones before chapter 5, Python after).
+Not ported (Editor warning only): §3.2's "this mirror step lets no light onto the surface" (`unlit_steps` returns them).
+"""
+
+import numpy as np
+
+import ch5_geometry as G
+from pose24 import ALL24, turn, initial as initial_pose
+
+MIN_POS, MAX_POS = 0.15, 0.6          # AnamorphMath
+MIN_ANGLE, MAX_ANGLE = 4.0, 20.0
+DEFAULT_POS, DEFAULT_ANGLE, DEFAULT_HOLD = 0.35, 12.0, 0.5
+ROOM_OVERLAP_TOLERANCE = 1e-3         # LevelLayout.RoomOverlapTolerance
+PLAYER_CLEARANCE_RADIUS, PLAYER_CLEARANCE_SKIN = 0.35, 0.01
+DOOR_TRIGGER_ZONE_DEPTH = 0.8         # GreyboxRoomSolver.DoorTriggerZoneDepth
+
+
+class Ch5Error(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- formatting (C# / Unity ToString)
+
+def fnum(v):
+    """C# float.ToString(): shortest round-trip of the float32 value ('0.35', '12', '-37.5')."""
+    s = str(np.float32(v))
+    if 'e' in s or 'E' in s:
+        return s
+    return s[:-2] if s.endswith('.0') else s
+
+
+def fvec(v):
+    """Unity 6 Vector3.ToString(): '(x.xx, y.yy, z.zz)'."""
+    return '(' + ', '.join(f'{float(c):.2f}' for c in v) + ')'
+
+
+def f02(v):
+    """C# '{x:0.##}'."""
+    s = f'{float(v):.2f}'.rstrip('0').rstrip('.')
+    return s if s not in ('-0', '') else '0'
+
+
+# ---------------------------------------------------------------- unknown / duplicate keys (LevelJsonKeys.cs)
+
+CH5_KEYS = ('"scale"', '"figures"', '"pits"', '"mirrors"', '"shadowSurfaces"', '"casters"')
+VECTOR = ('x', 'y', 'z')
+SCALE_KEYS = ('levels', 'initial')
+FIGURE_KEYS = ('id', 'shape', 'socket', 'eye', 'lookAt', 'posTolerance', 'angleTolerance', 'hold', 'pose', 'timed',
+               'from', 'to', 'width', 'pit')
+POSE_KEYS = ('roomId', 'pose')
+PIT_KEYS = ('id', 'roomId', 'center', 'size', 'returnTo')
+MIRROR_KEYS = ('id', 'roomId', 'position', 'tilt', 'yawSteps', 'initial', 'cranks')
+CRANK_KEYS = ('id', 'position')
+SURFACE_KEYS = ('id', 'roomId', 'rule', 'y', 'area', 'pitReturn', 'mirror')
+AREA_KEYS = ('xMin', 'xMax', 'zMin', 'zMax')
+CASTER_KEYS = ('id', 'roomId', 'center', 'size')
+
+
+class Pairs(list):
+    """A JSON object that keeps key order and duplicates (json object_pairs_hook)."""
+
+    def get(self, key, default=None):
+        for k, v in self:
+            if k == key:
+                return v
+        return default
+
+
+def _as_pairs(value):
+    if isinstance(value, dict):
+        return Pairs((k, _as_pairs(v)) for k, v in value.items())
+    if isinstance(value, Pairs):
+        return Pairs((k, _as_pairs(v)) for k, v in value)
+    if isinstance(value, list):
+        return [_as_pairs(v) for v in value]
+    return value
+
+
+def _keys(obj, where, allowed):
+    seen = set()
+    for key, _ in obj:
+        if key not in allowed:
+            raise Ch5Error(f"{where} has unknown key '{key}' (allowed: {', '.join(allowed)}).")
+        if key in seen:
+            raise Ch5Error(f"{where} has duplicate key '{key}'.")
+        seen.add(key)
+
+
+def _vec(obj, key, where):
+    v = obj.get(key)
+    if isinstance(v, Pairs):
+        _keys(v, f"{where} '{key}'", VECTOR)
+
+
+def check_keys(text_or_level):
+    """LevelJsonKeys.Check. Pass the raw JSON text to also catch duplicate keys (json.load keeps only the last)."""
+    import json
+    if isinstance(text_or_level, str):
+        if not any(k in text_or_level for k in CH5_KEYS):
+            return
+        try:
+            root = json.loads(text_or_level, object_pairs_hook=Pairs)
+        except ValueError:
+            return
+    else:
+        root = _as_pairs(text_or_level)
+        if not isinstance(root, Pairs):
+            return
+    if not isinstance(root, Pairs):
+        return
+    level = root.get('levelId')
+    level = level if isinstance(level, str) else '?'
+    rooms = root.get('rooms')
+    if isinstance(rooms, list):
+        for room in rooms:
+            if isinstance(room, Pairs) and isinstance(room.get('scale'), Pairs):
+                _keys(room.get('scale'), f"Level '{level}': room '{room.get('roomId')}' scale", SCALE_KEYS)
+
+    def each(array, what, allowed, inner):
+        items = root.get(array)
+        if not isinstance(items, list):
+            return
+        for i, o in enumerate(items):
+            if not isinstance(o, Pairs):
+                continue
+            oid = o.get('id')
+            where = f"Level '{level}': {what} '{oid if isinstance(oid, str) and oid else '#' + str(i)}'"
+            _keys(o, where, allowed)
+            inner(o, where)
+
+    def figure(o, where):
+        for v in ('eye', 'lookAt', 'from', 'to'):
+            _vec(o, v, where)
+        if isinstance(o.get('pose'), Pairs):
+            _keys(o.get('pose'), where + ' pose', POSE_KEYS)
+
+    def pit(o, where):
+        for v in ('center', 'size', 'returnTo'):
+            _vec(o, v, where)
+
+    def mirror(o, where):
+        _vec(o, 'position', where)
+        cranks = o.get('cranks')
+        if isinstance(cranks, list):
+            for c in cranks:
+                if isinstance(c, Pairs):
+                    cw = f"{where} crank '{c.get('id')}'"
+                    _keys(c, cw, CRANK_KEYS)
+                    _vec(c, 'position', cw)
+
+    def surface(o, where):
+        if isinstance(o.get('area'), Pairs):
+            _keys(o.get('area'), where + ' area', AREA_KEYS)
+
+    def caster(o, where):
+        _vec(o, 'center', where)
+        _vec(o, 'size', where)
+
+    each('figures', 'figure', FIGURE_KEYS, figure)
+    each('pits', 'pit', PIT_KEYS, pit)
+    each('mirrors', 'mirror', MIRROR_KEYS, mirror)
+    each('shadowSurfaces', 'shadow surface', SURFACE_KEYS, surface)
+    each('casters', 'caster', CASTER_KEYS, caster)
+
+
+# ---------------------------------------------------------------- level model helpers (LevelLayout / GreyboxRoomSolver)
+
+def v3(d, default=(0.0, 0.0, 0.0)):
+    if d is None:
+        return np.array(default, float)
+    if isinstance(d, dict):
+        return np.array([d.get('x', 0.0), d.get('y', 0.0), d.get('z', 0.0)], float)
+    return np.asarray(d, float)
+
+
+def g(d, k, default):
+    v = d.get(k, default)
+    return default if v is None else v
+
+
+def kind(door):
+    return str(g(door, 'kind', 'Fixed')).lower()
+
+
+def is_hatch(door):
+    return door.get('wall') in ('Ceiling', 'Floor')
+
+
+def is_rotatable(room):
+    return bool((room.get('rotation') or {}).get('allowedAxes'))
+
+
+def is_exterior(room):
+    return str(g(room, 'type', 'Room')).lower() == 'exterior'
+
+
+def scale_levels(room):
+    """RoomScaleLayout.Levels (None entries for unknown names)."""
+    sc = room.get('scale') or {}
+    return [G.parse_level(n) for n in (sc.get('levels') or [])]
+
+
+def is_scalable(room):
+    sc = room.get('scale') or {}
+    return bool(sc.get('levels'))
+
+
+def max_factor(room):
+    return max([1.0] + [G.factor(lv) for lv in scale_levels(room) if lv])
+
+
+SIDES = {'North': (0, 0, 1), 'South': (0, 0, -1), 'East': (1, 0, 0), 'West': (-1, 0, 0), 'Ceiling': (0, 1, 0), 'Floor': (0, -1, 0)}
+
+
+def local_up(door):
+    up = door.get('up')
+    if is_hatch(door):
+        if isinstance(up, str) and up.capitalize() in ('North', 'South', 'East', 'West'):
+            return np.array(SIDES[up.capitalize()], float)
+        raise Ch5Error(f"Hatch '{door.get('socketId')}' needs 'up' = North | South | East | West, got '{up}'.")
+    if not up:
+        return np.array([0.0, 1.0, 0.0])
+    return np.array(SIDES.get(str(up).capitalize(), (0, 1, 0)), float)
+
+
+def outward_normal(door):
+    return np.array(SIDES[door['wall']], float)
+
+
+def wall_frame(room, side):
+    t, s = g(room, 'wallThickness', 0.25), v3(room.get('size'))
+    if side in ('North', 'South'):
+        return np.array([1.0, 0, 0]), np.array(SIDES[side], float), s[2] / 2 + t / 2, s[0] + 2 * t
+    return np.array([0, 0, 1.0]), np.array(SIDES[side], float), s[0] / 2 + t / 2, s[2]
+
+
+def door_dims(door):
+    f = 0.0 if kind(door) in ('fold', 'cut') else g(door, 'frameThickness', 0.15)
+    return g(door, 'width', 2.2), g(door, 'height', 2.2), f, g(door, 'frameThickness', 0.15)
+
+
+def opening_center(room, door):
+    """GreyboxRoomSolver.OpeningCenter, room-local."""
+    t, s = g(room, 'wallThickness', 0.25), v3(room.get('size'))
+    if is_hatch(door):
+        y = s[1] + t / 2 if door['wall'] == 'Ceiling' else -t / 2
+        return np.array([g(door, 'offset', 0.0), y, g(door, 'offsetZ', 0.0)])
+    tangent, normal, nd, _ = wall_frame(room, door['wall'])
+    w, h, _, _ = door_dims(door)
+    vext = h if abs(local_up(door)[1]) > 0.5 else w
+    return tangent * g(door, 'offset', 0.0) + normal * nd + np.array([0, g(door, 'elevation', 0.0) + vext / 2, 0])
+
+
+def is_upright_floor(door):
+    return not is_hatch(door) and g(door, 'elevation', 0.0) == 0.0 and np.allclose(local_up(door), (0, 1, 0))
+
+
+def wall_opening_box(door):
+    """DoorLayout.WallOpeningBox (frameThickness is the authored one, as in C#)."""
+    u = local_up(door)
+    tangent = np.array([1.0, 0, 0]) if door['wall'] in ('North', 'South') else np.array([0, 0, 1.0])
+    w, h, _, f = door_dims(door)
+    vertical = abs(u[1]) > 0.5
+    along, vert = (w, h) if vertical else (h, w)
+    off, el = g(door, 'offset', 0.0), g(door, 'elevation', 0.0)
+    a0, a1, v0, v1 = off - along / 2 - f, off + along / 2 + f, el - f, el + vert + f
+    if u[1] > 0.5:
+        v0 += f
+    elif u[1] < -0.5:
+        v1 -= f
+    elif float(np.dot(u, tangent)) > 0.5:
+        a0 += f
+    else:
+        a1 -= f
+    return a0, a1, v0, v1
+
+
+def door_cut(room, door):
+    """GreyboxRoomSolver.DoorCut: (centre, size), room-local."""
+    t = g(room, 'wallThickness', 0.25)
+    w, h, f, _ = door_dims(door)
+    A = np.abs
+    if is_hatch(door):
+        u = local_up(door)
+        ax = (h if abs(u[0]) > 0.5 else w) / 2
+        az = (h if abs(u[2]) > 0.5 else w) / 2
+        return opening_center(room, door), np.array([2 * (ax + f), t, 2 * (az + f)])
+    tangent, normal, nd, _ = wall_frame(room, door['wall'])
+    if is_upright_floor(door):
+        top = h + f
+        c = tangent * g(door, 'offset', 0.0) + normal * nd + np.array([0, top / 2, 0])
+        return c, A(tangent) * (w + 2 * f) + np.array([0, top, 0]) + A(normal) * t
+    if kind(door) in ('fold', 'cut'):
+        up = local_up(door)
+        across = np.cross(up, normal)
+        return opening_center(room, door), A(up) * h + A(across) * w + A(normal) * t
+    a0, a1, v0, v1 = wall_opening_box(door)
+    c = tangent * g(door, 'offset', 0.0) + normal * nd + np.array([0, (v0 + v1) / 2, 0])
+    return c, A(tangent) * (a1 - a0) + np.array([0, v1 - v0, 0]) + A(normal) * t
+
+
+def door_trigger_zone(room, door):
+    c, s = door_cut(room, door)
+    lo, hi = c - s / 2, c + s / 2
+    inward = -outward_normal(door)
+    for k in range(3):
+        if inward[k] > 0:
+            hi[k] += DOOR_TRIGGER_ZONE_DEPTH
+        elif inward[k] < 0:
+            lo[k] -= DOOR_TRIGGER_ZONE_DEPTH
+    return lo, hi
+
+
+def gravity_axis(room):
+    gv = v3(room.get('gravity'), (0, -1, 0))
+    return snap(gv)
+
+
+def snap(d):
+    d = np.asarray(d, float)
+    if float(np.dot(d, d)) < 1e-8:
+        return np.array([0, -1.0, 0])
+    ax, ay, az = abs(d[0]), abs(d[1]), abs(d[2])
+    if ay >= ax and ay >= az:
+        return np.array([0, 1.0 if d[1] > 0 else -1.0, 0])
+    if ax >= az:
+        return np.array([1.0 if d[0] > 0 else -1.0, 0, 0])
+    return np.array([0, 0, 1.0 if d[2] > 0 else -1.0])
+
+
+def outer_bounds(room):
+    """LevelLayout.OuterBounds (lo, hi), world."""
+    t, s, p = g(room, 'wallThickness', 0.25), v3(room.get('size')), v3(room.get('position'))
+    if is_exterior(room):
+        gv = gravity_axis(room)
+        ag = np.abs(gv)
+        grow = (1 - ag) * t
+        lo = np.array([-s[0] / 2, 0, -s[2] / 2]) - grow
+        hi = np.array([s[0] / 2, s[1], s[2] / 2]) + grow
+        slab = gv * t
+        lo, hi = np.minimum(lo, lo + slab), np.maximum(hi, hi + slab)
+    else:
+        lo = np.array([-s[0] / 2 - t, -t, -s[2] / 2 - t])
+        hi = np.array([s[0] / 2 + t, s[1] + (t if room.get('ceiling') else 0.0), s[2] / 2 + t])
+    return p + lo, p + hi
+
+
+def scaled_outer_bounds(room, f):
+    lo, hi = outer_bounds(room)
+    return G.scale_bounds(lo, hi, v3(room.get('position')), f)
+
+
+def exterior_slab_bounds(room):
+    t, s = g(room, 'wallThickness', 0.25), v3(room.get('size'))
+    gv = gravity_axis(room)
+    ag = np.abs(gv)
+    size = (1 - ag) * (s + 2 * t) + ag * t
+    cell = v3(room.get('position')) + np.array([0, s[1] / 2, 0])
+    centre = cell + gv * s / 2 + gv * (t / 2)
+    return centre - size / 2, centre + size / 2
+
+
+def intersects(a, b):
+    tol = ROOM_OVERLAP_TOLERANCE
+    (alo, ahi), (blo, bhi) = a, b
+    return all(alo[k] < bhi[k] - tol and blo[k] < ahi[k] - tol for k in range(3))
+
+
+def door_clearance_box(room, door, f):
+    """LevelLayout.DoorClearanceBox, world (lo, hi)."""
+    t = g(room, 'wallThickness', 0.25) * f
+    n = outward_normal(door)
+    pos = v3(room.get('position'))
+    centre = G.carry(pos, pos + opening_center(room, door), f)
+    depth = max(0.0, PLAYER_CLEARANCE_RADIUS - t / 2) + PLAYER_CLEARANCE_SKIN
+    up = local_up(door)
+    right = np.cross(n, up)
+    w, h, _, _ = door_dims(door)
+    size = np.abs(n) * depth + np.abs(up) * (h * f) + np.abs(right) * (w * f)
+    c = centre + n * (t / 2 + depth / 2)
+    return c - size / 2, c + size / 2
+
+
+def is_inside(room, world):
+    local = np.asarray(world, float) - v3(room.get('position'))
+    s = v3(room.get('size'))
+    return abs(local[0]) <= s[0] / 2 and local[1] >= -0.01 and local[1] <= s[1] and abs(local[2]) <= s[2] / 2
+
+
+def room_containing(rooms, world):
+    for r in rooms:
+        if not is_rotatable(r) and is_inside(r, world):
+            return r
+    for r in rooms:
+        if is_inside(r, world):
+            return r
+    return None
+
+
+def local_pivot(room):
+    return np.array([0, v3(room.get('size'))[1] / 2, 0])
+
+
+def cell_center(room):
+    return v3(room.get('position')) + local_pivot(room)
+
+
+def authored_local(room, world, pose):
+    return local_pivot(room) + ALL24[pose].T @ (np.asarray(world, float) - cell_center(room))
+
+
+def ground_point(room, local, down):
+    c = local - local_pivot(room)
+    a = np.abs(down)
+    half = float(np.dot(a, v3(room.get('size')))) / 2
+    on_face = c - a * c + down * half
+    return local_pivot(room) + on_face
+
+
+def reachable_poses(room):
+    rot = room.get('rotation') or {}
+    start = initial_pose(rot)
+    seen, todo = {start}, [start]
+    axes = [a.upper() for a in rot.get('allowedAxes') or []]
+    while todo:
+        p = todo.pop()
+        for axis in axes:
+            for d in (1, -1):
+                q = turn(p, axis, d)
+                if q not in seen:
+                    seen.add(q)
+                    todo.append(q)
+    return seen
+
+
+def mirror_of(level, surface):
+    mirrors = level.get('mirrors') or []
+    if surface.get('mirror'):
+        return next((m for m in mirrors if m and m.get('id') == surface['mirror']), None)
+    only = None
+    for m in mirrors:
+        if not m or m.get('roomId') != surface.get('roomId'):
+            continue
+        if only is not None:
+            return None
+        only = m
+    return only
+
+
+def sun_direction(level):
+    sun = level.get('sun') or {}
+    d = v3(sun.get('direction'))
+    return d if float(np.dot(d, d)) > 0 else np.array([0, -1.0, 0])
+
+
+def light_of(level, mirror, step):
+    return G.step_light(sun_direction(level), g(mirror, 'tilt', 25.0), mirror['yawSteps'][step])
+
+
+def caster_shadows(level, surface, step):
+    mirror = mirror_of(level, surface)
+    light = light_of(level, mirror, step)
+    return [G.box_shadow(v3(c.get('center')), v3(c.get('size')), light, surface.get('y', 0.0))
+            for c in level.get('casters') or [] if c.get('roomId') == surface.get('roomId')]
+
+
+def unlit_steps(level, surface):
+    """§3.2 Editor warning: mirror steps in which no light reaches the surface (C#: Debug.LogWarning only)."""
+    a = surface.get('area') or {}
+    grid = G.ShadowGrid(a.get('xMin', 0), a.get('zMin', 0), a.get('xMax', 0), a.get('zMax', 0))
+    mirror = mirror_of(level, surface)
+    return [s for s in range(len(mirror['yawSteps'])) if not G.any_lit_cell(grid, caster_shadows(level, surface, s))]
+
+
+# ---------------------------------------------------------------- room- and door-level rules (RoomLayout.Validate)
+
+def check_room_scale(room):
+    """RoomScaleLayout.Validate; messages are the C# text ("Room 'R': ...")."""
+    rid = room.get('roomId')
+    sc = room.get('scale') or {}
+    levels = sc.get('levels') or []
+    initial = sc.get('initial', 'One')
+    if not levels:
+        if initial and str(initial).lower() != 'one':
+            raise Ch5Error(f"Room '{rid}': scale.initial '{initial}' needs scale.levels.")
+        return
+    parsed = []
+    for name in levels:
+        lv = G.parse_level(name)
+        if lv is None:
+            raise Ch5Error(f"Room '{rid}': scale: Unknown scale level '{name}' (Half | One | Double).")
+        parsed.append(lv)
+    if len(parsed) < 2:
+        raise Ch5Error(f"Room '{rid}': scale.levels needs at least two levels.")
+    if len(set(parsed)) != len(parsed):
+        raise Ch5Error(f"Room '{rid}': scale.levels lists a level twice.")
+    start = G.parse_level(initial or 'One')
+    if start is None:
+        raise Ch5Error(f"Room '{rid}': scale.initial: Unknown scale level '{initial}' (Half | One | Double).")
+    if start not in parsed:
+        raise Ch5Error(f"Room '{rid}': scale.initial '{start}' is not one of scale.levels.")
+    if is_rotatable(room):
+        raise Ch5Error(f"Room '{rid}': a scalable room cannot have rotation (O2).")
+    if is_exterior(room):
+        raise Ch5Error(f"Room '{rid}': an exterior room cannot scale.")
+    if room.get('windows'):
+        raise Ch5Error(f"Room '{rid}': a scalable room cannot have windows.")
+    for door in room.get('doors') or []:
+        if kind(door) == 'cut':
+            raise Ch5Error(f"Room '{rid}': a scalable room cannot have Cut socket '{door.get('socketId')}'.")
+
+
+def check_door_concealed(door):
+    if door.get('concealed') and kind(door) in ('fold', 'cut'):
+        raise Ch5Error(f"Door '{door.get('socketId')}': only Fixed / Reconfigurable doors can be concealed.")
+
+
+# ---------------------------------------------------------------- level-level rules (LevelLayoutCh5.ValidateCh5)
+
+class _Ctx:
+    def __init__(self, level):
+        self.level = level
+        self.lid = level.get('levelId')
+        self.rooms = level.get('rooms') or []
+        self.by_id = {r.get('roomId'): r for r in self.rooms}
+        self.sockets = {}
+        for r in self.rooms:
+            for d in r.get('doors') or []:
+                self.sockets[d.get('socketId')] = (r, d)
+
+    def room(self, rid):
+        return self.by_id.get(rid) if rid is not None else None
+
+
+def _obstacles(other):
+    if is_exterior(other):
+        yield exterior_slab_bounds(other), f"the slab of exterior room '{other['roomId']}'"
+        for fx in other.get('fixtures') or []:
+            if str(g(fx, 'type', 'Block')).lower() == 'block':
+                c, s = v3(other.get('position')) + v3(fx.get('center')), v3(fx.get('size'))
+                yield (c - s / 2, c + s / 2), f"block '{fx.get('id')}' of room '{other['roomId']}'"
+        return
+    yield (scaled_outer_bounds(other, max_factor(other)) if is_scalable(other) else outer_bounds(other)), f"room '{other['roomId']}'"
+
+
+def _permanent_partner_room(ctx, door):
+    for c in ctx.level.get('connections') or []:
+        other = c.get('b') if c.get('a') == door.get('socketId') else c.get('a') if c.get('b') == door.get('socketId') else None
+        if other is None:
+            continue
+        proom, pdoor = ctx.sockets[other]
+        fixed_a = kind(door) not in ('reconfigurable', 'fold', 'cut')
+        fixed_b = kind(pdoor) not in ('reconfigurable', 'fold', 'cut')
+        return proom['roomId'] if fixed_a and fixed_b else None
+    return None
+
+
+def _validate_scalable_rooms(ctx):
+    for room in ctx.rooms:
+        if not is_scalable(room):
+            continue
+        label = f"Level '{ctx.lid}': scalable room '{room['roomId']}'"
+        for pr in ctx.level.get('cuts') or []:
+            if ctx.sockets[pr['a']][0] is room or ctx.sockets[pr['b']][0] is room:
+                raise Ch5Error(f"{label} cannot be part of a cuts pair ('{pr['a']}' <-> '{pr['b']}').")
+        mf = max_factor(room)
+        env = scaled_outer_bounds(room, mf)
+        for other in ctx.rooms:
+            if other is room:
+                continue
+            for box, what in _obstacles(other):
+                if intersects(env, box):
+                    raise Ch5Error(f"{label}: its x{f02(mf)} envelope {fvec(env[0])}-{fvec(env[1])} meets {what} "
+                                   f"{fvec(box[0])}-{fvec(box[1])}.")
+        for door in room.get('doors') or []:
+            for lv in scale_levels(room):
+                exit_box = door_clearance_box(room, door, G.factor(lv))
+                partner = _permanent_partner_room(ctx, door)
+                for other in ctx.rooms:
+                    if other is room or other['roomId'] == partner:
+                        continue
+                    for box, what in _obstacles(other):
+                        if intersects(exit_box, box):
+                            raise Ch5Error(f"{label}: door '{door['socketId']}' at {lv} has no exit clearance; {what} is in the way.")
+
+
+def _validate_pits(ctx):
+    ids = set()
+    for pit in ctx.level.get('pits') or []:
+        if not pit or not pit.get('id'):
+            raise Ch5Error(f"Level '{ctx.lid}': a pit is missing 'id'.")
+        label = f"Level '{ctx.lid}': pit '{pit['id']}'"
+        if pit['id'] in ids:
+            raise Ch5Error(f"Level '{ctx.lid}': duplicate pit id '{pit['id']}'.")
+        ids.add(pit['id'])
+        room = ctx.room(pit.get('roomId'))
+        if room is None:
+            raise Ch5Error(f"{label} names unknown room '{pit.get('roomId')}'.")
+        if is_rotatable(room) or is_scalable(room):
+            raise Ch5Error(f"{label} is in room '{room['roomId']}', which must be neither rotatable nor scalable.")
+        size = v3(pit.get('size'))
+        if size[0] <= 0 or size[1] <= 0 or size[2] <= 0:
+            raise Ch5Error(f"{label} has non-positive size {fvec(size)}.")
+        if not is_inside(room, v3(pit.get('center'))):
+            raise Ch5Error(f"{label}: its center {fvec(v3(pit.get('center')))} must be inside room '{room['roomId']}'.")
+        if not is_inside(room, v3(pit.get('returnTo'))):
+            raise Ch5Error(f"{label}: its returnTo {fvec(v3(pit.get('returnTo')))} must be inside room '{room['roomId']}'.")
+
+
+def figure_shape(figure):
+    s = str(figure.get('shape') or '').lower()
+    return 'Door' if s == 'door' else 'Bridge' if s == 'bridge' else None
+
+
+def _validate_figures(ctx):
+    ids, figure_of_socket = set(), {}
+    pits = ctx.level.get('pits') or []
+    for fig in ctx.level.get('figures') or []:
+        if not fig or not fig.get('id'):
+            raise Ch5Error(f"Level '{ctx.lid}': a figure is missing 'id'.")
+        label = f"Level '{ctx.lid}': figure '{fig['id']}'"
+        if fig['id'] in ids:
+            raise Ch5Error(f"Level '{ctx.lid}': duplicate figure id '{fig['id']}'.")
+        ids.add(fig['id'])
+        shape = figure_shape(fig)
+        if shape is None:
+            raise Ch5Error(f"{label} has unknown shape '{fig.get('shape')}' (Door | Bridge).")
+        pos_tol, ang_tol, hold = g(fig, 'posTolerance', DEFAULT_POS), g(fig, 'angleTolerance', DEFAULT_ANGLE), g(fig, 'hold', DEFAULT_HOLD)
+        if pos_tol < MIN_POS - 1e-4 or pos_tol > MAX_POS + 1e-4:
+            raise Ch5Error(f"{label}: posTolerance {fnum(pos_tol)} must be in [{fnum(MIN_POS)}, {fnum(MAX_POS)}].")
+        if ang_tol < MIN_ANGLE - 1e-4 or ang_tol > MAX_ANGLE + 1e-4:
+            raise Ch5Error(f"{label}: angleTolerance {fnum(ang_tol)} must be in [{fnum(MIN_ANGLE)}, {fnum(MAX_ANGLE)}].")
+        if hold <= 0 or hold > 10:
+            raise Ch5Error(f"{label}: hold {fnum(hold)} must be in (0, 10] seconds.")
+        eye, look = v3(fig.get('eye')), v3(fig.get('lookAt'))
+        if float(np.linalg.norm(look - eye)) < 0.1:
+            raise Ch5Error(f"{label}: lookAt must be at least 0.1 m from eye.")
+
+        pose_room, pose = None, 0
+        pose_raw = fig.get('pose') or {}
+        if pose_raw.get('roomId'):
+            pose_room = ctx.room(pose_raw['roomId'])
+            if pose_room is None:
+                raise Ch5Error(f"{label}: pose names unknown room '{pose_raw['roomId']}'.")
+            if not is_rotatable(pose_room):
+                raise Ch5Error(f"{label}: pose room '{pose_room['roomId']}' is not rotatable.")
+            pose = int(pose_raw.get('pose', 0))
+            if pose < 0 or pose >= len(ALL24):
+                raise Ch5Error(f"{label}: pose {pose} of room '{pose_room['roomId']}' is out of range (0-23).")
+            if pose not in reachable_poses(pose_room):
+                axes = ', '.join(pose_room['rotation']['allowedAxes'])
+                raise Ch5Error(f"{label}: pose {pose} cannot be reached by room '{pose_room['roomId']}' with axes {axes}.")
+
+        stand = room_containing(ctx.rooms, eye)
+        if stand is None:
+            raise Ch5Error(f"{label}: its eye {fvec(eye)} is not inside any room.")
+        stand_pose = pose if stand is pose_room else initial_pose(stand.get('rotation') or {}) if is_rotatable(stand) else 0
+        down = snap(ALL24[stand_pose].T @ gravity_axis(stand))
+        ground = ground_point(stand, authored_local(stand, eye, stand_pose), down)
+        for door in stand.get('doors') or []:
+            lo, hi = door_trigger_zone(stand, door)
+            if np.all(ground >= lo) and np.all(ground <= hi):
+                raise Ch5Error(f"{label}: its standpoint in room '{stand['roomId']}' is inside the doorway zone of '{door['socketId']}'.")
+
+        seen = room_containing(ctx.rooms, look)
+        for r in (stand, seen, pose_room):
+            if r is not None and is_scalable(r):
+                raise Ch5Error(f"{label} involves scalable room '{r['roomId']}'; figures and scale do not combine (§4).")
+
+        if shape == 'Door':
+            sid = fig.get('socket')
+            if not sid or sid not in ctx.sockets:
+                raise Ch5Error(f"{label}: door figure names unknown socket '{sid}'.")
+            sroom, sdoor = ctx.sockets[sid]
+            if not sdoor.get('concealed'):
+                raise Ch5Error(f"{label}: socket '{sid}' must set \"concealed\": true.")
+            if is_scalable(sroom):
+                raise Ch5Error(f"{label}: socket '{sid}' is in scalable room '{sroom['roomId']}' (§4).")
+            if sid in figure_of_socket:
+                raise Ch5Error(f"{label}: socket '{sid}' is already revealed by figure '{figure_of_socket[sid]}'.")
+            figure_of_socket[sid] = fig['id']
+        else:
+            if fig.get('socket'):
+                raise Ch5Error(f"{label}: a Bridge figure cannot name a socket.")
+            if float(np.linalg.norm(v3(fig.get('to')) - v3(fig.get('from')))) < 0.1:
+                raise Ch5Error(f"{label}: bridge 'from' and 'to' must be at least 0.1 m apart.")
+            width = g(fig, 'width', 1.6)
+            if width <= 0 or width > 4:
+                raise Ch5Error(f"{label}: bridge width {fnum(width)} must be in (0, 4].")
+            if fig.get('pit') and not any(p.get('id') == fig['pit'] for p in pits):
+                raise Ch5Error(f"{label} names unknown pit '{fig['pit']}'.")
+    for sid, (room, door) in ctx.sockets.items():
+        if door.get('concealed') and sid not in figure_of_socket:
+            raise Ch5Error(f"Level '{ctx.lid}': concealed socket '{sid}' (room '{room['roomId']}') has no door figure.")
+
+
+def _validate_mirrors(ctx):
+    ids, crank_ids = set(), set()
+    for m in ctx.level.get('mirrors') or []:
+        if not m or not m.get('id'):
+            raise Ch5Error(f"Level '{ctx.lid}': a mirror is missing 'id'.")
+        label = f"Level '{ctx.lid}': mirror '{m['id']}'"
+        if m['id'] in ids:
+            raise Ch5Error(f"Level '{ctx.lid}': duplicate mirror id '{m['id']}'.")
+        ids.add(m['id'])
+        room = ctx.room(m.get('roomId'))
+        if room is None:
+            raise Ch5Error(f"{label} names unknown room '{m.get('roomId')}'.")
+        if is_rotatable(room) or is_scalable(room):
+            raise Ch5Error(f"{label} is in room '{room['roomId']}', which must be neither rotatable nor scalable.")
+        if not is_inside(room, v3(m.get('position'))):
+            raise Ch5Error(f"{label}: its position {fvec(v3(m.get('position')))} must be inside room '{room['roomId']}'.")
+        tilt = g(m, 'tilt', 25.0)
+        if tilt <= 0 or tilt >= 90:
+            raise Ch5Error(f"{label}: tilt {fnum(tilt)} must be in (0, 90) degrees.")
+        steps = m.get('yawSteps') or []
+        if len(steps) < 2:
+            raise Ch5Error(f"{label} needs at least two yawSteps.")
+        for i in range(len(steps)):
+            for j in range(i + 1, len(steps)):
+                if abs(steps[i] - steps[j]) < 1e-3:
+                    raise Ch5Error(f"{label} lists yaw step {fnum(steps[i])} twice.")
+        initial = g(m, 'initial', 0)
+        if initial < 0 or initial >= len(steps):
+            raise Ch5Error(f"{label}: initial step {initial} is out of range (0-{len(steps) - 1}).")
+        cranks = m.get('cranks') or []
+        if not cranks:
+            raise Ch5Error(f"{label} needs at least one crank.")
+        for c in cranks:
+            if not c or not c.get('id'):
+                raise Ch5Error(f"{label} has a crank without 'id'.")
+            if c['id'] in crank_ids:
+                raise Ch5Error(f"{label}: duplicate crank id '{c['id']}'.")
+            crank_ids.add(c['id'])
+            if room_containing(ctx.rooms, v3(c.get('position'))) is None:
+                raise Ch5Error(f"{label}: crank '{c['id']}' at {fvec(v3(c.get('position')))} is not inside any room.")
+
+
+def surface_rule(surface):
+    r = surface.get('rule')
+    if not r or str(r).lower() == 'shadow':
+        return 'Shadow'
+    return 'Light' if str(r).lower() == 'light' else None
+
+
+def _validate_surfaces(ctx, warnings):
+    ids, surface_rooms = set(), set()
+    pits = ctx.level.get('pits') or []
+    for s in ctx.level.get('shadowSurfaces') or []:
+        if not s or not s.get('id'):
+            raise Ch5Error(f"Level '{ctx.lid}': a shadow surface is missing 'id'.")
+        label = f"Level '{ctx.lid}': shadow surface '{s['id']}'"
+        if s['id'] in ids:
+            raise Ch5Error(f"Level '{ctx.lid}': duplicate shadow surface id '{s['id']}'.")
+        ids.add(s['id'])
+        room = ctx.room(s.get('roomId'))
+        if room is None:
+            raise Ch5Error(f"{label} names unknown room '{s.get('roomId')}'.")
+        if is_rotatable(room) or is_scalable(room):
+            raise Ch5Error(f"{label} is in room '{room['roomId']}', which must be neither rotatable nor scalable (§3.2).")
+        if surface_rule(s) is None:
+            raise Ch5Error(f"{label} has unknown rule '{s.get('rule')}' (Shadow | Light).")
+        a = s.get('area') or {}
+        x0, x1, z0, z1 = (float(a.get(k, 0.0)) for k in ('xMin', 'xMax', 'zMin', 'zMax'))
+        if x1 <= x0 or z1 <= z0:
+            raise Ch5Error(f"{label}: area must be non-empty (xMin < xMax, zMin < zMax).")
+        for v in (x0, x1, z0, z1):
+            # float32 like the C# (an edge such as 48.03 is off the grid; 31 is on it)
+            q = float(np.float32(v)) / G.CELL_SIZE
+            if abs(q - round(q)) > 1e-3:
+                raise Ch5Error(f"{label}: area edge {fnum(v)} is not on the {fnum(G.CELL_SIZE)} m grid.")
+        pos, size = v3(room.get('position')), v3(room.get('size'))
+        y = float(s.get('y', 0.0))
+        local_y = y - pos[1]
+        if local_y <= 0 or local_y >= size[1]:
+            raise Ch5Error(f"{label}: y {fnum(y)} must be strictly between the floor and the top of room '{room['roomId']}'.")
+        h, eps = size / 2, 1e-3
+        if x0 < pos[0] - h[0] - eps or x1 > pos[0] + h[0] + eps or z0 < pos[2] - h[2] - eps or z1 > pos[2] + h[2] + eps:
+            raise Ch5Error(f"{label}: area must lie inside room '{room['roomId']}'.")
+        if s.get('pitReturn'):
+            pit = next((p for p in pits if p.get('id') == s['pitReturn']), None)
+            if pit is None:
+                raise Ch5Error(f"{label}: pitReturn names unknown pit '{s['pitReturn']}'.")
+            if pit.get('roomId') != room['roomId']:
+                raise Ch5Error(f"{label}: pit '{pit['id']}' is in room '{pit.get('roomId')}', not '{room['roomId']}'.")
+        mirror = mirror_of(ctx.level, s)
+        if mirror is None:
+            raise Ch5Error(f"{label}: room '{room['roomId']}' must hold exactly one mirror, or the surface must name one ('mirror')."
+                           if not s.get('mirror') else f"{label} names unknown mirror '{s['mirror']}'.")
+        for step in range(len(mirror['yawSteps'])):
+            if light_of(ctx.level, mirror, step)[1] > -0.2:
+                raise Ch5Error(f"{label}: mirror '{mirror['id']}' step {step} sends the sun (nearly) flat or upward; "
+                               f"the light must fall onto the surface.")
+        surface_rooms.add(room['roomId'])
+        for step in unlit_steps(ctx.level, s):
+            warnings.append(f"Level '{ctx.lid}': shadow surface '{s['id']}': mirror '{mirror['id']}' step {step} lets no light onto it.")
+    caster_ids = set()
+    for c in ctx.level.get('casters') or []:
+        if not c or not c.get('id'):
+            raise Ch5Error(f"Level '{ctx.lid}': a caster is missing 'id'.")
+        label = f"Level '{ctx.lid}': caster '{c['id']}'"
+        if c['id'] in caster_ids:
+            raise Ch5Error(f"Level '{ctx.lid}': duplicate caster id '{c['id']}'.")
+        caster_ids.add(c['id'])
+        room = ctx.room(c.get('roomId'))
+        if room is None:
+            raise Ch5Error(f"{label} names unknown room '{c.get('roomId')}'.")
+        if room['roomId'] not in surface_rooms:
+            raise Ch5Error(f"{label} is in room '{room['roomId']}', which has no shadow surface.")
+        size = v3(c.get('size'))
+        if size[0] <= 0 or size[1] <= 0 or size[2] <= 0:
+            raise Ch5Error(f"{label} has non-positive size {fvec(size)}.")
+        pos, rs = v3(room.get('position')), v3(room.get('size'))
+        lo, hi = v3(c.get('center')) - size / 2 - pos, v3(c.get('center')) + size / 2 - pos
+        h, eps = rs / 2, 1e-3
+        if lo[0] < -h[0] - eps or hi[0] > h[0] + eps or lo[2] < -h[2] - eps or hi[2] > h[2] + eps or lo[1] < -eps or hi[1] > rs[1] + eps:
+            raise Ch5Error(f"{label} must be entirely inside room '{room['roomId']}'.")
+
+
+def has_ch5_data(level):
+    if any(level.get(k) for k in ('figures', 'pits', 'mirrors', 'shadowSurfaces', 'casters')):
+        return True
+    return any(is_scalable(r) for r in level.get('rooms') or [])
+
+
+def check(level, warnings=None):
+    """Room / door rules first (as RoomLayout.Validate), then ValidateCh5. Raises Ch5Error."""
+    warnings = [] if warnings is None else warnings
+    lid = level.get('levelId')
+    for room in level.get('rooms') or []:
+        try:
+            check_room_scale(room)
+            for door in room.get('doors') or []:
+                check_door_concealed(door)
+        except Ch5Error as e:
+            msg = str(e)
+            prefix = f"Room '{room.get('roomId')}': "
+            raise Ch5Error(f"Level '{lid}': " + (msg if msg.startswith(prefix) else prefix + msg)) from None
+    ctx = _Ctx(level)
+    _validate_scalable_rooms(ctx)
+    _validate_pits(ctx)
+    _validate_figures(ctx)
+    _validate_mirrors(ctx)
+    _validate_surfaces(ctx, warnings)
+    return warnings

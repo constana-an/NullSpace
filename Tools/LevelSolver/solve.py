@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chapter-3 room-graph search. See README.md for the abstraction boundary."""
+"""Room-graph search (chapters 1-5). See README.md for the abstraction boundary; chapter 5 lives in ch5_model.py."""
 import argparse
 from collections import namedtuple
 import json
@@ -25,6 +25,9 @@ def short(value):
 
 def format_move(move):
     verb, *args = move
+    if verb in ('scale', 'reveal', 'reveal-pass', 'reveal-cross', 'mirror') or (verb == 'rotate' and len(args) == 3):
+        from ch5_model import format_move as ch5_format
+        return ch5_format(move, short)
     if verb == 'traverse':
         return f'traverse {short(args[0])}->{short(args[1])}'
     if verb == 'rotate':
@@ -80,7 +83,7 @@ class Level:
         if len(candidates) != 1:
             raise ValueError(f'Spawn belongs to {len(candidates)} rooms')
         self.start = candidates[0]
-        self.abilities = dict(rotate=True, connect=True, fold=False, cut=False)
+        self.abilities = dict(rotate=True, connect=True, fold=False, cut=False, scale=False)
         self.abilities.update(self.raw.get('abilities') or {})
         self.by_room = {r.rid: tuple(sorted(d.sid for d in r.doors)) for r in self.rooms.values()}
         self.kind = {sid: d.kind.lower() for sid, d in self.doors.items()}
@@ -220,6 +223,14 @@ class Level:
             self.ch2 = Ch2Model(self)
             if self.zone_scope or self.zone_reset:
                 raise ValueError('--zone / --zone-reset are not supported with model: ch2 sidecars')
+        # Chapter 5 (Ch5_Mechanics_Contract.md section 6): SCALE, ANAMORPH, SHADOW. See ch5_model.py.
+        self.ch5 = None
+        from ch5_model import has_ch5_data
+        if has_ch5_data(self.raw):
+            if self.ch2:
+                raise ValueError('model: ch2 sidecars do not combine with chapter 5 data')
+            from ch5_model import Ch5Model
+            self.ch5 = Ch5Model(self)
 
     # ---- Chapter 4 zones (Ch4_BigLevel_Systems_Design.md section 0; RoomGraph.cs is the reference) ----
 
@@ -448,7 +459,12 @@ class Level:
             self.has_beams = True
 
     def light_reached(self, state):
-        return self.beams.reached(state.poses, self.edges(state), state.cuts, state.boxes) if self.has_beams else frozenset()
+        return self.beams.reached(state.poses, self.light_edges(state), state.cuts, state.boxes) if self.has_beams else frozenset()
+
+    def light_edges(self, state):
+        """Edges light can pass: chapter 5 removes links with a concealed or size-locked end (RoomGraph.BlocksLight)."""
+        edges = self.edges(state)
+        return self.ch5.light_edges(state, edges) if self.ch5 else edges
 
     def is_goal(self, state):
         if self.goal_poses and any(state.poses[i] != p for i, p in self.goal_poses):
@@ -495,8 +511,9 @@ class Level:
         boxes = tuple(self.start_spots[i] if self.zone_of_room[self.spots[bid][self.start_spots[i]]['room']] == zone else spot
                       for i, (bid, spot) in enumerate(zip(self.box_ids, state.boxes)))
         landing = self.zone_checkpoints[zone][0]['roomId']
-        return self.enter(state._replace(room=landing, links=links, poses=tuple(poses),
-                                         folds=self.canonical_folds(folds), cuts=cuts, boxes=boxes))
+        result = self.enter(state._replace(room=landing, links=links, poses=tuple(poses),
+                                           folds=self.canonical_folds(folds), cuts=cuts, boxes=boxes))
+        return self.ch5.zone_reset(result, zone) if self.ch5 else result
 
     def edges(self, state):
         return state.links | frozenset(state.folds) | state.cuts
@@ -545,7 +562,10 @@ class Level:
         return self.visibility_cache[key]
 
     def enter(self, state):
-        return state._replace(discovered=state.discovered | frozenset(self.by_room[state.room]) | self.visible(state.room, state.poses))
+        seen = frozenset(self.by_room[state.room]) | self.visible(state.room, state.poses)
+        if self.ch5 and hasattr(state, 'revealed'):
+            seen -= self.ch5.concealed(state)   # a concealed socket is never discovered (RoomGraph.Reveal)
+        return state._replace(discovered=state.discovered | seen)
 
     def initial(self):
         from pose24 import initial
@@ -563,6 +583,8 @@ class Level:
             from ch2_model import Ch2State
             state = Ch2State(*state, tuple(frozenset() for _ in self.box_ids), self.ch2.player_start)
             state = self.ch2.settle(state, [])
+        if self.ch5:
+            state = self.ch5.initial(state)
         return state
 
     def frame(self, state, sid):
@@ -574,7 +596,7 @@ class Level:
         return self.frame_cache[key]
 
     def powered(self, state):
-        key = state.poses, self.edges(state), state.cuts, state.boxes
+        key = state.poses, self.light_edges(state), state.cuts, state.boxes
         if key not in self.power_cache:
             lit = self.beams.lit(*key) if self.has_beams else frozenset()
             active = set(lit)
@@ -648,6 +670,8 @@ class Level:
     def moves(self, state):
         if self.ch2:
             yield from self.ch2.transitions(state)[0]
+        elif self.ch5:
+            yield from self.ch5.moves(state)
         else:
             yield from self.legacy_moves(state)
 
@@ -732,6 +756,9 @@ class Level:
 def parse_forbid(spec, level):
     parts = spec.split(':')
     verb = parts[0].lower()
+    if verb in ('scale', 'reveal', 'mirror'):
+        from ch5_model import parse_forbid as ch5_forbid
+        return ch5_forbid(parts, level)
     if verb == 'box-via':
         if len(parts) not in (2, 3):
             raise ValueError('Use box-via:SOCKET or box-via:BOX:SOCKET')
@@ -791,6 +818,9 @@ def manual_flags(level, solution):
                 flags.append({'step': step, 'reason': 'ideal box landing/nudge snapshot: contact and timing require robot review'})
         else:
             next_state = next(ns for mv, ns in level.moves(state) if mv == move)
+            if level.ch5:
+                from ch5_model import review_flags
+                flags.extend({'step': step, 'reason': r} for r in review_flags(move))
         if move[0] == 'traverse':
             last_arrival = move[2]
             a, b = move[1:]
@@ -913,6 +943,8 @@ def zone_reset_analysis(level, start, order, succ, back):
 def state_json(state):
     result = dict(room=state.room, links=sorted(state.links), discovered=sorted(state.discovered), poses=state.poses,
                 folds=state.folds, cuts=sorted(state.cuts), boxes=state.boxes)
+    if hasattr(state, 'revealed'):
+        result.update(anchor=state.anchor, scales=state.scales, revealed=sorted(state.revealed), mirrors=state.mirrors)
     if hasattr(state, 'disarmed'):
         result.update(disarmed=[sorted(s) for s in state.disarmed], player=state.player)
     return result
@@ -983,6 +1015,8 @@ def main(argv=None):
             raise ValueError('--zone-goal* / --zone-exit / --assume* need --zone')
         level = Level(args.level, zone_scope=scope, zone_reset=args.zone_reset)
         if args.physical_doors:
+            if level.ch5:
+                raise ValueError('--physical-doors is not supported with chapter 5 data (the door departures are patch-based)')
             import portal_clearance
             portal_clearance.apply_physical_filter(level, json.loads(Path(args.level).read_text()))
         result = analyze(level, args.max_solutions, args.cap)

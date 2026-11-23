@@ -1,0 +1,14 @@
+{
+  "_comment": "Chapter 5 solver sidecar (ch5_model.py). Centres are room-relative in the room's authored (x1) frame; in a scalable room the base point is carried by the room factor (RoomScaleMath.Carry) and the box keeps its 0.8 m size. 'via' pins the spot a box lands on when it is pushed alone through that socket.",
+  "boxSpots": {
+    "Box_S": {
+      "start": "start",
+      "spots": {
+        "start": { "room": "Room_S", "center": [1.5, 0.4, -1.5] },
+        "S_door": { "room": "Room_S", "center": [3.1, 0.4, -1.5] },
+        "B_in": { "room": "Room_B", "center": [-2.55, 0.4, 1.0], "via": ["Socket_B_01"] },
+        "B_plate": { "room": "Room_B", "center": [-2.0, 0.4, -1.5], "plates": ["Plate_B"] }
+      }
+    }
+  }
+}
