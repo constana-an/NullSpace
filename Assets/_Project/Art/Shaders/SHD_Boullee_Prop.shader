@@ -70,10 +70,15 @@ Shader "NullSpace/SHD_Boullee_Prop"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            // A10 (Ch5_A10_Plan P0.1): the renderer is Forward+, where unity_SpecCube0 is only the sky; the probes (the
+            // room's and the mirror's own) are reached through the cluster loop / blending with the position overload
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+            #define PROBE_ENV(r, rough, occ) GlossyEnvironmentReflection(r, input.positionWS, rough, occ, GetNormalizedScreenSpaceUV(input.positionCS))
 
             TEXTURE2D(_Tex0); SAMPLER(sampler_Tex0);
             TEXTURE2D(_Tex1);
@@ -166,14 +171,14 @@ Shader "NullSpace/SHD_Boullee_Prop"
                     // stone (A4): matte, with a roughness-aware dielectric reflection of the room (texture alpha)
                     half nv = saturate(dot(n, v));
                     half fres = 0.035h + (max(1.0h - tex.a, 0.035h) - 0.035h) * pow(1.0h - nv, 5.0h);
-                    half3 env = GlossyEnvironmentReflection(reflect(-v, n), tex.a, ao);
+                    half3 env = PROBE_ENV(reflect(-v, n), tex.a, ao);
                     c = albedo * (ambient * ao + direct * lerp(1.0h, ao, 0.35h)) * (1.0h - fres) + env * _Ambient * fres;
                 }
                 else if (mode > 6.5)
                 {
                     half nv = saturate(dot(n, v));
                     half fres = 0.045h + 0.955h * pow(1.0h - nv, 5.0h);
-                    half3 env = GlossyEnvironmentReflection(reflect(-v, n), min(_PolishRoughness + tex.a * 0.5h, tex.a), ao);
+                    half3 env = PROBE_ENV(reflect(-v, n), min(_PolishRoughness + tex.a * 0.5h, tex.a), ao);
                     float3 h = SafeNormalize(sun.direction + v);
                     half spec = 30.0h * pow(saturate(dot(n, h)), 300.0h);
                     c = albedo * (ambient * ao + direct) * (1.0h - fres) + (env * _Ambient + direct * spec * ao) * fres;
@@ -187,7 +192,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
                     half rough = 1.0h - smooth;
                     half nv = saturate(dot(n, v));
                     half3 f = albedo + (1.0h - albedo) * pow(1.0h - nv, 5.0h);
-                    half3 env = GlossyEnvironmentReflection(reflect(-v, n), rough, ao);
+                    half3 env = PROBE_ENV(reflect(-v, n), rough, ao);
                     // A5 (review ③): the probe sees cool sky / grey stone; tinted by a yellow F0 that reads green. Brass
                     // keeps the reflection's brightness but takes its hue from its own F0 (hue 40-50 deg); only 20 % of
                     // the reflected colour survives. The mirror (mode 6) reflects true colours.

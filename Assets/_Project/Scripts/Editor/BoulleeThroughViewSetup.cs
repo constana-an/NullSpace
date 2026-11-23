@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NullSpace.Rendering;
 using UnityEngine;
@@ -46,6 +47,57 @@ namespace NullSpace.EditorTools
                 Object.FindAnyObjectByType<BoulleeNightLight>(FindObjectsInactive.Include),
                 Object.FindAnyObjectByType<BoulleeMirrorLight>(FindObjectsInactive.Include),
                 Object.FindObjectsByType<BoulleeDomeReveal>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID));
+            var contrast = new float[ids.Count];
+            var vignette = new float[ids.Count];
+            for (int i = 0; i < ids.Count; i++)
+                (contrast[i], vignette[i]) = GradeExtras(ctx.Rooms[ids[i]]);
+            rig.ConfigureGradeExtras(contrast, vignette);
+            InstallProbes(rig);
+        }
+
+        /// <summary>
+        /// A10 (P1.4): the contrast and vignette the camera sees in a room: the level volume's, overridden by the room's
+        /// own grade volume (the <see cref="BoulleeRoomGrade"/> whose bounds hold the room's centre).
+        /// </summary>
+        static (float contrast, float vignette) GradeExtras(Transform root)
+        {
+            var shell = root.GetComponent<RoomShell>();
+            Vector3 centre = shell != null ? shell.PivotWorld : root.position;
+            float con = 0f, vig = 0f;
+            void Apply(UnityEngine.Rendering.VolumeProfile p)
+            {
+                if (p == null) return;
+                if (p.TryGet(out UnityEngine.Rendering.Universal.ColorAdjustments c) && c.contrast.overrideState) con = c.contrast.value;
+                if (p.TryGet(out UnityEngine.Rendering.Universal.Vignette v) && v.intensity.overrideState) vig = v.intensity.value;
+            }
+            foreach (var v in Object.FindObjectsByType<UnityEngine.Rendering.Volume>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (v.GetComponent<BoulleeRoomGrade>() == null && v.isGlobal) Apply(v.sharedProfile);
+            foreach (var g in Object.FindObjectsByType<BoulleeRoomGrade>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (g.Room.Contains(centre)) Apply(g.GetComponent<UnityEngine.Rendering.Volume>().sharedProfile);
+            return (con, vig);
+        }
+
+        /// <summary>
+        /// A10 (Ch5_A10_Plan P0.1): the room probes and the mirror probes become Custom probes filled at run time by
+        /// <see cref="BoulleeProbeCapture"/> (real-time probes are off in the quality settings, so as Realtime / OnAwake they
+        /// never rendered and everything polished reflected the sky). A mirror probe hides its mirror while it renders.
+        /// </summary>
+        static void InstallProbes(BoulleeThroughViewRig rig)
+        {
+            var probes = Object.FindObjectsByType<ReflectionProbe>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .OrderBy(p => p.name, System.StringComparer.Ordinal).ThenBy(p => p.transform.position.x).ThenBy(p => p.transform.position.z)
+                .ToArray();
+            if (probes.Length == 0) return;
+            var hide = new Transform[probes.Length];
+            for (int i = 0; i < probes.Length; i++)
+            {
+                probes[i].mode = UnityEngine.Rendering.ReflectionProbeMode.Custom;
+                if (probes[i].name.StartsWith("Mirror_")) hide[i] = probes[i].transform.parent;
+            }
+            var mirrors = Object.FindObjectsByType<MirrorController>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .OrderBy(m => m.name, System.StringComparer.Ordinal).ToArray();
+            var go = new GameObject(BoulleeProbeCapture.ObjectName);
+            go.AddComponent<BoulleeProbeCapture>().Configure(rig, probes, hide, mirrors);
         }
 
         /// <summary>

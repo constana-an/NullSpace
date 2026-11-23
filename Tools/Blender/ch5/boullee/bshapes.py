@@ -327,13 +327,13 @@ def coffered_ceiling(B, x0, x1, y0, y1, H, n_x, n_y, beam, depth, holes=(), char
     return made
 
 
-def pilaster(vx, pt, U, Z, N, u, v0, v1, w=0.6, proud=0.12, base_h=0.45, cap_h=0.22):
-    """A flat pilaster on a wall frame pt(u, v, d): dark base block, dressed shaft with chamfered arrises, a capital
+def pilaster(vx, pt, U, Z, N, u, v0, v1, w=0.6, proud=0.12, base_h=0.45, cap_h=0.22, base_key="string", cap_key="cornice"):
+    """A flat pilaster on a wall frame pt(u, v, d): base block, dressed shaft with chamfered arrises, a capital
     that steps out under whatever sits above it."""
-    _cbox(vx, pt, U, Z, N, u - w / 2 - 0.04, u + w / 2 + 0.04, v0, v0 + base_h, 0.0, proud + 0.04, "string",
+    _cbox(vx, pt, U, Z, N, u - w / 2 - 0.04, u + w / 2 + 0.04, v0, v0 + base_h, 0.0, proud + 0.04, base_key,
           ("front", "top", "left", "right"), c=0.012)
     _cbox(vx, pt, U, Z, N, u - w / 2, u + w / 2, v0 + base_h, v1 - cap_h, 0.0, proud, "pilaster", ("front", "left", "right"), c=0.015)
-    _cbox(vx, pt, U, Z, N, u - w / 2 - 0.06, u + w / 2 + 0.06, v1 - cap_h, v1, 0.0, proud + 0.06, "cornice",
+    _cbox(vx, pt, U, Z, N, u - w / 2 - 0.06, u + w / 2 + 0.06, v1 - cap_h, v1, 0.0, proud + 0.06, cap_key,
           ("front", "top", "bottom", "left", "right"), c=0.012)
 
 
@@ -631,10 +631,11 @@ def night_hall(B, R, cfg, rig, N, out_ranges, RF, ZT, RW, rc, NCOL, back_y, BAYH
                 pt = lambda u, v, d, P0=P0, Uw=Uw, Nw=Nw: P0 + Uw * u + Zv * v - Nw * d
                 HW, HD, H_LO, H_HI = 0.24, 0.17, 0.10, 0.34
                 # the hood: a dressed block proud of the plinth, open underneath; two cheeks frame the slit
-                _cbox(vx, pt, Uw, Zv, Nw, -HW, HW, H_LO, H_HI, -0.02, HD, "surround",
+                # A10 (P2.8): the hood is the plinth's own darker stone (A7's pale surround read as a row of white boxes)
+                _cbox(vx, pt, Uw, Zv, Nw, -HW, HW, H_LO, H_HI, -0.02, HD, "plinth",
                       ("front", "top", "bottom", "left", "right"), c=0.012)
                 for (u0, u1, side) in ((-HW, -HW + 0.05, "left"), (HW - 0.05, HW, "right")):
-                    _cbox(vx, pt, Uw, Zv, Nw, u0, u1, 0.0, H_LO, -0.02, HD - 0.02, "surround", ("front", side), c=0.006)
+                    _cbox(vx, pt, Uw, Zv, Nw, u0, u1, 0.0, H_LO, -0.02, HD - 0.02, "plinth", ("front", side), c=0.006)
                 # the slit's warm back (on the plinth face, shielded by the hood) and the light it throws
                 # a shallow emissive block sunk into the plinth (front 8 mm proud, sides 2 cm deep): one part with the
                 # plinth for the QA gate (a free quad 4 mm off the face was "floating" and z-fought it, A7 QA)
@@ -645,7 +646,7 @@ def night_hall(B, R, cfg, rig, N, out_ranges, RF, ZT, RW, rc, NCOL, back_y, BAYH
                                   ([pt(g0, h0, gb), pt(g0, h0, gd), pt(g0, h1, gd), pt(g0, h1, gb)], -Uw),
                                   ([pt(g1, h0, gb), pt(g1, h1, gb), pt(g1, h1, gd), pt(g1, h0, gd)], Uw)):
                     fx.poly(quad, "glow", [(0, 0)] * 4, nrm, P.EMISSIVE)
-                L.append(dict(kind="rect", pos=tuple(pt(0.0, H_LO - 0.02, 0.06)), dir=(-c, -s_, -0.75),
+                L.append(dict(kind="rect", pos=tuple(pt(0.0, H_LO - 0.02, 0.06)), dir=(-0.55 * c, -0.55 * s_, -1.0),
                               size=2 * (HW - 0.06), size_y=0.05, power=pool_w, colour=_col(cfg, "poolColour", warm)))
     # step lights: a faint strip tucked under each tier's nosing, washing the riser below it, so the tiers read as
     # lines of light-and-shadow at eye level (the nosing stays a dark edge over a lit band)
@@ -832,15 +833,33 @@ def reveal_sky(cfg, vault, C, RD, OC, oc_r, lip_top, backs):
         g = sum(c) / 3
         return tuple(g + (x - g) * 0.55 for x in c)
 
+    # A10 (Ch5_A10_Plan P2.11): 0-4 stars per coffer (A8's 1-2 at fixed spots read as a grid of pairs), jittered over
+    # the whole back panel with a minimum spacing (no look-alike doubles), more of them along the Milky Way band (the
+    # A6 catalogue's pole), magnitudes spread wider (-1.5..5: a few bright ones the shader haloes, a fine faint dust)
+    pole = V(cfg.get("milkyWayPole", (0.30, -0.62, 0.72))).normalized()
+    weights = [0.22, 0.34, 0.24, 0.13, 0.07]
     main = []
     for q in backs or []:
-        n = 2 if rng.random() < cfg.get("cofferStar2", 0.6) else 1
+        mid = sum(q, V()) / 4
+        band = max(0.0, 1.0 - abs((mid - C).normalized().dot(pole)) / 0.28)     # 1 on the band's centre line
+        w = [weights[0] * (1 - 0.8 * band)] + weights[1:3] + [weights[3] * (1 + 1.5 * band), weights[4] * (1 + 3.0 * band)]
+        r, n = rng.random() * sum(w), 0
+        while n < 4 and r > w[n]:
+            r -= w[n]
+            n += 1
+        spots = []
         for _ in range(n):
-            u, v = rng.uniform(0.22, 0.78), rng.uniform(0.22, 0.78)
+            for _try in range(12):
+                u, v = rng.uniform(0.1, 0.9), rng.uniform(0.1, 0.9)
+                if all((u - a) ** 2 + (v - b) ** 2 > 0.3 ** 2 for (a, b) in spots):
+                    break
+            else:
+                continue
+            spots.append((u, v))
             p = (q[0] * (1 - u) + q[1] * u) * (1 - v) + (q[3] * (1 - u) + q[2] * u) * v
             p = p + (C - p).normalized() * 0.03
-            m = mag(-1.2, 4.2)
-            main.append([p, 10 ** (-0.4 * m), colour(m), rng.random(), 0, 0.0])
+            m = mag(-1.5, 5.0) if band < 0.5 else mag(0.5, 5.2)
+            main.append([p, 10 ** (-0.4 * m), colour(m), rng.random(), 1 if band >= 0.5 else 0, 0.0])
     # reveal order: brightest first (with jitter), sparse to dense
     T = cfg.get("starRevealSeconds", 8.0)
     order = sorted(range(len(main)), key=lambda i: -(math.log10(main[i][1]) + rng.gauss(0, 0.35)))
@@ -1050,7 +1069,10 @@ def pit_hall(B, R, cfg):
     for wall in ("North", "South", "East", "West"):
         door_top = max(door_top, niche_top(R.door_holes(wall)))
     course = max(ys + 3.0, door_top + 0.08)
-    SC_H, SC_D = 0.34, 0.14
+    # A10 (Ch5_A10_Plan P0.2): A5's 34 x 14 cm string course and 60 cm x 12 cm pilasters with a dark base and a pale
+    # capital read as a pool's handrail and trim strips; a deep stone course (56 x 30 cm, it throws a band of shadow)
+    # and broad pilasters of one stone (base and capital the shaft's own key, reading by their steps only)
+    SC_H, SC_D = 0.56, 0.30
     CH, CD = cfg.get("corniceHeight", 0.62), cfg.get("corniceDepth", 0.42)
     stripes = [(ys, H - CH, "wall")]
     for wall in ("North", "South", "East", "West"):
@@ -1078,7 +1100,8 @@ def pit_hall(B, R, cfg):
         for u in spots:
             if any(c0 < u < c1 for (c0, c1) in clear):
                 continue
-            pilaster(vx, ptw, U, Z, N, u, ys, course)
+            pilaster(vx, ptw, U, Z, N, u, ys, course, w=0.9, proud=0.26, base_h=0.55, cap_h=0.30,
+                     base_key="pilaster", cap_key="pilaster")
     # the string course and the crown cornice, swept round the hall (mitred corners)
     sc_prof = [(0.0, 0.0), (SC_D - 0.02, 0.0), (SC_D, 0.02), (SC_D, SC_H - 0.06), (SC_D + 0.03, SC_H - 0.04),
                (SC_D + 0.03, SC_H), (0.0, SC_H)]

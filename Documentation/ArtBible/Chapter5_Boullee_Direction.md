@@ -675,3 +675,69 @@ P0：已连接、可通行的门膜显示对面房间（与第 1–4 章同一�
 - 膜显示暗房间时，"发光 = 可走" 的雪花石膏提示变弱（远处靠薄纱和门框，近处只剩门框）。
 - 帧时只有 Editor 数字。
 - **P1 全部未做，顺延到 A10**：镜面反射探针、地面光池、影桥厅"水池"感与低机位桥、中距离 Navy 可读性 / 离线膜颜色 / 铭牌、前室与出口提亮、A8 遗留（藻井内星星抖动 0–4 颗、银河带、星星画在体积雾之后、可见的月亮、运动环边缘暗带、光柱噪声、女儿墙层叠）。
+
+## 15. A10 影桥厅与镜面 / 门膜遗留 `Sandbox_Boullee_02`（2026-11-23，依据 `Ch5_A10_Plan.md`）
+
+不改 A8 合穹过场的形式和节奏，不换 A9 穿门视图的做法，只修问题。
+
+### 15.1 做法与根因
+
+- **P0.1 镜面真反射（根因）**：项目所有画质档 `realtimeReflectionProbes: 0`，A4 / A7 生成的 Realtime / OnAwake 反射探针**从来没渲染过**（纹理为空）。镜面和所有抛光石材采的都是天空立方体，所以是"蓝色塑料圆盘"。另外 PC_Renderer 是 Forward+，3 参数的 `GlossyEnvironmentReflection` 只采 `unity_SpecCube0`（天空）。
+  - 修法：探针生成为 **Custom**，新组件 `Rendering/BoulleeProbeCapture.cs`（`Editor/BoulleeThroughViewSetup.InstallProbes` 装上，不进关卡 JSON，无碰撞体）在运行时自己填：开局延迟 2 帧，之后每帧一个探针，用 `BoulleeThroughViewRig.BeginCapture/EndCapture`（该房间的夜光 / 镜面阳光、穹顶终态、该房间等级），渲染进带 mip 的 ARGBHalf 立方体，设为 `customBakedTexture`。镜子的探针渲染时隐藏镜面本身。镜子转一档时，只重拍它所在房间的两个探针（房间 + 镜）。
+  - `QualitySettings` **没动**：打开实时探针会影响第 1–4 章。
+  - `SHD_Boullee_Prop` / `SHD_Boullee_Compiled` 改用 5 参数重载（位置 + 屏幕 UV），加 `_REFLECTION_PROBE_BLENDING` / `_REFLECTION_PROBE_BOX_PROJECTION`。
+- **P0.2 去泳池感**：
+  - 池壁分三段（`SHD_Boullee_Compiled` 的 `pit` 面新增 `_PitBands` = (0.9, 3.0, 11, 0.05)）：上沿 3 m 内反光提亮、往下逐渐变暗、11 m 以下压到 5%。池底不再是亮瓷砖：`bpal.pit_floor` 改为暗琢石 `#34322E`。
+  - 壁柱加宽、柱础 / 柱头加高（`bshapes.pilaster` 新增 `base_key` / `cap_key`：pit_hall 壁柱 w 0.9、凸出 0.26、柱础 0.55、柱头 0.30），腰线加深（`SC_H, SC_D = 0.56, 0.30`），读成石作，不再像卫生间瓷砖和装饰条。
+- **P0.3 影桥可读**：
+  - 新的 `SHD_Boullee_Beam` 替代反射光柱的 `SHD_LightBeam`：光柱体积带墩子的影子（沿 −`_BeamDir` 对投影体盒做 slab 测试，`BoulleeMirrorArt` 每帧把镜子当前反射方向写进 MPB），离走道面 0.5 m 内淡出，桥上不再盖一层光雾。材质按关卡 + 镜子分开。
+  - 墩影从平台地面连续延伸到桥上（同一组投影体盒，`SetCasters` 共用）。
+  - `SHD_Boullee_ShadowSurface`：边缘改为冷色细边（0.50, 0.60, 0.78），宽度 `max(0.04 m, 像素 × lerp(1.2, 2.4, 掠射))`，只画在桥面格；挨着平台的格子不画接触带（原来沿池沿是一条蓝色虚线）。
+- **P1.4 夜 → 日穿门台阶**：录屏里交换那一帧对比度 10 → 14、暗角 0.3 → 0.2。`BoulleeThroughViewRig` 每个房间再记对比度和暗角（`ConfigureGradeExtras`，由 `GradeExtras` 从全局 Volume + 该房间的 `BoulleeRoomGrade` 读出），膜着色器补偿 URP 对比度（以 0.18 为中点的幂）和暗角（按 1 − far 加权）。台阶从 +12.8/255 降到 +6.1/255，剩下的均匀 +5–10 原因未查。
+- **P1.5 远景一律是雪花石膏纱**：`_Veil` 0.2 → 0.32，远处按 `far × _VeilBlur`（3.2）采立方体的 mip，远景是磨砂的，近处变清。
+- **P1.6 膜里夜厅**：近处膜用 1024 立方体，能看到藻井星星；远处是磨砂纱（按设计）。
+- **P1.7 终态证明**：`a8p_real_from_H01.png`（真实穹顶正在合拢，藻井里还没有星星）对 `a8p_film_cube_mz.png` / `a8p_film_cube_py.png`（同一时刻 `Socket_H_01` 膜的立方体：合好的穹顶、满天星、完整光柱）。
+- **P2.8 墙脚灯**：`bshapes` 灯罩改用 plinth 暗石，光向下打（`dir = (−0.55c, −0.55s, −1)`），影桥厅 `poolPower` 40 → 80，地面是光池，不再是一排白盒。
+- **P2.9 前室 / 出口提亮**：`BoulleeRooms.json` `_02` Room_A、Room_E `lampPower` → 26、`bouncePower` → 4。
+- **P2.11（部分）**：`reveal_sky` 每个藻井 0–4 颗星（权重 0.22 / 0.34 / 0.24 / 0.13 / 0.07），银河带上偏多；藻井内抖动 0.1–0.9、最小间距 0.3；星等 −1.5..5（银河带 0.5..5.2）。A8 演出已重录。
+- Blender 改动（`bshapes.py`、`bpal.py`、`BoulleeRooms.json`）→ 两关 6 间房全部重编（`compile_level.sh`）。
+
+### 15.2 证据
+
+- 截图（引擎内 1920×1080，UI 关）：`Screenshots/ch5_art/a10_final/`（41 个机位：r1 / r2 美图位、影桥厅全部机位、a9_ 每扇门近 / 远、a8p_ 终态证明）。对比图（左 A9 / 右 A10）：`a10_compare_main.jpg`、`a10_compare_shadowhall.jpg`、`a10_compare_doors.jpg`。
+- 录屏：`a10_final/a10_dome_full.mp4`（A8 合穹，759 帧，按 A10 星空重录），`a10_final/a10_through_door.mp4`（H-2 → B、B-1 → H，两次 `seamless=1`）。
+- 精选已复制到主工作区 `Screenshots/ch5_beauty/a10_select/`（jpg + mp4，不含被墩子挡住的 `b04b_mirror_front`）。
+- **帧时**（Editor，Game 视图）：大厅稳态 GPU 均值 3.01 / 最大 4.63 ms、CPU 2.07；影桥厅 3.59 / 5.31、2.52；前室 3.13 / 4.69、2.11。每次探针采集 CPU 提交 2.7–3.9 ms，开局 5 个探针每帧一个，镜子转档时 2 个。构建内未量。
+- **测试**：PlayMode `BoulleeThroughViewPlayTests` 新增 `ReflectionProbes_AreFilled_AndAMirrorTurnRecapturesItsHall`（所有探针是 Custom 且有纹理；镜子转一档正好多 2 次采集；光柱用 `SHD_Boullee_Beam`、带墩子盒、`_BeamDir` = 镜子当前光向）。第一项测试改为等 4 张膜都有视图（探针也占开局几帧）。`PLAY=Boullee Tools/verify.sh smoke`：EditMode 3578/3578；`FILTER=NullSpace.Tests.PlayMode.Boullee play-only` 8/8。A10 没改共享运行时（`MembraneThroughView`、穿门、关卡流程、生成器），没跑全量 PlayMode。
+- **指纹**（对比 `Logs/fp_a9`）：`Sandbox_Boullee_01`、`_02` 各新增 `BoulleeProbeCapture`；`_02` 的反射光柱换了材质；`Collision/` 行没变。
+- **asset-qa**（`qa_room.py`，`_02` 的 B、H、A）：QA_GEOMETRY / QA_LIGHTMAP 全部 passed，光照 UV 无重叠（覆盖 54.3% / 24.4% / 46.2%）；警告只有编译壳一贯的重复顶点 / 背靠背面。
+- **跨线文件**：无共享运行时改动；`QualitySettings` 未改。
+- **探针采样前后亮度**（`Tools/ArtAudit/c5_night_metrics.py`，同机位 A9 → A10 的灰度中位数）：大厅 H 基本不变（H_wide 0.109 → 0.109，H01_far 0.126 → 0.130）；前室 / 出口 A、E 0.03–0.05 → 0.08–0.12（主要是 P2.9 提灯，探针也有贡献）；B01_far 0.386 → 0.173（桥上光雾去掉 + 远景纱）。第 5 章三个石材 / 铜件着色器现在都按位置采探针（`SHD_Boullee_Compiled`、`SHD_Boullee_Prop`；膜采自己的立方体，不经探针），石材亮度和颜色在 A、E、B 有变化，**A6 / A5 的测量基线（`c5_a6_patches.json` 那批 c5a6_* 机位）要重拍**才可比较。
+- 穿门录屏剪掉了尾部约 0.9 s 的静止帧（第 270–296 帧）。
+
+### 15.3 审查
+
+只读 reviewer 看了全部截图、3 张对比图和两段录屏（逐帧量亮度）：
+- **已解决**：P2.8 墙脚灯光池（`h_pools`）、P2.9 前室 / 出口提亮（`r1_a01`、`a9_H01_near`）。
+- **基本解决**：P0.3 墩影从平台连到桥面（`r2_b02`、`r2_b07`）；P1.5 远景都是磨砂纱（H-1 偏灰、H-2 偏奶白，色温不齐）。
+- **部分**：
+  - P0.1 镜面亮了，但太糊，看不出天窗方框；`r2_b04_mirror` 仍是灰蓝暗片。
+  - P0.2 坑壁三段和石作壁柱能读出来，但平台大片奶油色方砖仍像泳池；`r1_b06` 坑底近端露出一条浅色砖带。
+  - P1.4 夜进日仍有一帧 +6/255 的台阶（原 +13），没有闪白和灰帧。
+  - P1.6 近处膜里有星星，但缺"膜里看夜厅"的正面对照图。
+  - P1.7 `a8p_film_cube_*` 是立方体单面导出，不好读，计划要的是游戏内仰拍。
+  - P2.11 星空：每个藻井的星数有了疏密，但天顶仍按格子铺开，看不到银河带、亮星光晕和月亮；合穹录屏平滑，无跳帧。
+- **未解决**：P2.10 门（门牌像酒店卡片，藏青内衬偏亮偏饱和）。
+- **可外发**：`r1_h01_wide_low`（建议裁掉前景的灯）、`r1_h03_doorbay`、`r1_h02_zenith`、`r2_b02_overview_s1`、`r2_b07_on_bridge`、`b04c_mirror_sky`、`h_pools`、`a9_H01_near`、`a10_dome_full.mp4`。
+- **不外发**：`b04b_mirror_front`（被墩子挡住）、`a8p_film_cube_*`（调试图）、`r2_b04_mirror`（镜面发灰）、`r1_b05_bridge_low`（桥边蓝色虚线）、`r1_b06_pit_down`（浅色砖带）、`r1_e01_exit` / `a9_A01_far`（门牌卡片感）、`a10_through_door.mp4`（亮度台阶；冻结帧已剪）。
+
+### 15.4 剩余差距
+
+1. 镜面反射太糊。探针是盒投影立方体，镜面粗糙度 / 分辨率不够照出天窗方框；需要更低粗糙度 + 镜子专用的平面反射，或者更高分辨率的镜探针。
+2. 影桥厅平台的亮色大方砖和整体比例仍让人想到泳池；坑底近端还有浅色砖带。
+3. 低机位看桥：冷色边会走样成虚线，看不出厚度。
+4. 夜进日穿门仍有 +6/255 的一帧台阶，剩下的均匀偏移原因未查。
+5. P2.10 未做：门牌、藏青内衬、离线膜颜色。
+6. P2.11 未完：银河带、亮星光晕、月亮、星星画在体积雾之后、运动环边缘暗带、光柱噪声、女儿墙层叠；前景墙脚灯偏亮。
+7. P1.7 要补一张游戏内仰拍（不是立方体面）；P1.6 要补一张"膜里看夜厅"的对照图。
+8. 帧时只有 Editor 数字。

@@ -1,4 +1,5 @@
 using System.Collections;
+using NullSpace.Puzzles;
 using NullSpace.Rendering;
 using NullSpace.Rooms;
 using NUnit.Framework;
@@ -55,7 +56,10 @@ namespace NullSpace.Tests.PlayMode
             // stand in the hall: its films and the neighbours' (anteroom, shadow hall) are wanted
             Motor.Teleport(new Vector3(0f, 0f, 6f), Quaternion.identity);
             yield return WaitIdle();
-            foreach (string s in new[] { "Socket_H_01", "Socket_H_02", "Socket_A_01", "Socket_B_01" })
+            // the neighbours' films are captured one job at a time (A10: the probes render in the first frames too)
+            string[] wanted = { "Socket_H_01", "Socket_H_02", "Socket_A_01", "Socket_B_01" };
+            yield return WaitUntil(() => System.Array.TrueForAll(wanted, view.HasViewFor), 6f);
+            foreach (string s in wanted)
                 Assert.IsTrue(view.HasViewFor(s), $"{s} shows its partner room");
             Assert.IsFalse(view.HasViewFor("Socket_A_02"), "the offline red door shows no room");
             Assert.IsFalse(view.HasViewFor("Socket_A_03"), "the unconnected door shows no room");
@@ -131,6 +135,37 @@ namespace NullSpace.Tests.PlayMode
             bool onAtOnce = mirror.Active;
             Release(m_Keyboard.wKey);
             Assert.IsTrue(onAtOnce, "the shadow hall's sun is on in the frame after the swap (camera in the doorway)");
+        }
+
+        // A10 (Ch5_A10_Plan P0.1): real-time probes are off in the quality settings; the chapter's probes are Custom probes
+        // filled by BoulleeProbeCapture, and a mirror turn re-captures its hall's probes (the reflected sun moved)
+        [UnityTest]
+        public IEnumerator ReflectionProbes_AreFilled_AndAMirrorTurnRecapturesItsHall()
+        {
+            yield return LoadAndSettle();
+            var capture = Object.FindAnyObjectByType<BoulleeProbeCapture>();
+            Assert.IsNotNull(capture, "the Boullée style installs the probe capture");
+            yield return WaitUntil(() => !capture.Pending, 3f);
+            Assert.Greater(capture.Probes.Count, 0);
+            foreach (ReflectionProbe p in capture.Probes)
+            {
+                Assert.AreEqual(UnityEngine.Rendering.ReflectionProbeMode.Custom, p.mode, p.name);
+                Assert.IsNotNull(p.customBakedTexture, $"{p.name} was rendered");
+            }
+            int before = capture.CaptureCount;
+            MirrorController mirror = Object.FindAnyObjectByType<MirrorController>();
+            mirror.SetStepImmediate((mirror.Step + 1) % mirror.StepCount);
+            yield return WaitUntil(() => capture.CaptureCount > before && !capture.Pending, 3f);
+            Assert.AreEqual(before + 2, capture.CaptureCount, "the shadow hall's two probes (room + mirror), nothing else");
+
+            // the reflected beam is the Boullée beam, told the mirror's light direction (its volume carries the pier's shadow)
+            Renderer beam = mirror.transform.Find($"Mirror_{mirror.Id}_ReflectedShaft").GetComponent<Renderer>();
+            Assert.AreEqual("NullSpace/SHD_Boullee_Beam", beam.sharedMaterial.shader.name);
+            Assert.AreEqual(1f, beam.sharedMaterial.GetVector("_CasterMin0").w, "the pier's box");
+            yield return null;
+            var block = new MaterialPropertyBlock();
+            beam.GetPropertyBlock(block);
+            Assert.Less(Vector3.Distance(mirror.CurrentLight, block.GetVector("_BeamDir")), 1e-3f);
         }
     }
 }

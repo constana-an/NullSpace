@@ -33,12 +33,14 @@ namespace NullSpace.Rendering
         [SerializeField] string[] roomIds = new string[0];
         [SerializeField] float[] roomEV = new float[0];
         [SerializeField] float[] roomSaturation = new float[0];
+        [SerializeField] float[] roomContrast = new float[0];   // A10: URP contrast (-100..100) of the room's grade
+        [SerializeField] float[] roomVignette = new float[0];   // A10: vignette intensity of the room's grade
         [SerializeField] Bounds[] roomBoxes = new Bounds[0];
         [SerializeField] BoulleeNightLight nightLight;
         [SerializeField] BoulleeMirrorLight mirrorLight;
         [SerializeField] BoulleeDomeReveal[] domes = new BoulleeDomeReveal[0];
 
-        Vector4 m_Eye = new Vector4(0f, 1f, 0f, 0f);
+        Vector4 m_Eye = new Vector4(0f, 1f, 1f, 0f);
         bool m_Capturing;
 
         public MembraneThroughView View => view;
@@ -53,20 +55,34 @@ namespace NullSpace.Rendering
             roomEV = ev;
             roomSaturation = saturation;
             roomBoxes = boxes;
+            roomContrast = new float[ids.Length];
+            roomVignette = new float[ids.Length];
             nightLight = night;
             mirrorLight = mirror;
             domes = domeReveals;
         }
 
+        /// <summary>A10 (Ch5_A10_Plan P1.4): each room's contrast and vignette, so the film at a crossing matches the
+        /// room it shows in every part of the grade (the step after a night -> day crossing was contrast 10 -> 14 and
+        /// vignette 0.3 -> 0.2).</summary>
+        public void ConfigureGradeExtras(float[] contrast, float[] vignette)
+        {
+            roomContrast = contrast;
+            roomVignette = vignette;
+        }
+
         int IndexOf(RoomShell room) => room != null ? System.Array.IndexOf(roomIds, room.RoomId) : -1;
 
-        /// <summary>A room's grade: x = post exposure (EV, 0 without one), y = saturation factor (1 + saturation / 100).</summary>
+        /// <summary>A room's grade: x = post exposure (EV, 0 without one), y = saturation factor (1 + saturation / 100),
+        /// z = contrast factor (1 + contrast / 100), w = vignette intensity.</summary>
         public Vector4 GradeOf(RoomShell room)
         {
             int i = IndexOf(room);
             float ev = i >= 0 && i < roomEV.Length ? roomEV[i] : 0f;
             float sat = i >= 0 && i < roomSaturation.Length ? roomSaturation[i] : 1f;
-            return new Vector4(ev, sat, 0f, 0f);
+            float con = i >= 0 && i < roomContrast.Length ? roomContrast[i] : 0f;
+            float vig = i >= 0 && i < roomVignette.Length ? roomVignette[i] : 0f;
+            return new Vector4(ev, sat, 1f + con / 100f, vig);
         }
 
         public Bounds BoxOf(RoomShell room)
@@ -94,7 +110,7 @@ namespace NullSpace.Rendering
         {
             MembraneThroughView.CaptureStarting -= OnCaptureStarting;
             MembraneThroughView.CaptureEnded -= OnCaptureEnded;
-            Shader.SetGlobalVector(EyeGradeId, new Vector4(0f, 1f, 0f, 0f));
+            Shader.SetGlobalVector(EyeGradeId, new Vector4(0f, 1f, 1f, 0f));
         }
 
         void LateUpdate()
@@ -102,12 +118,22 @@ namespace NullSpace.Rendering
             // the grade stack the player camera rendered with (global Boullée volumes, weights faded per room)
             VolumeStack stack = VolumeManager.instance.stack;
             ColorAdjustments colour = stack != null ? stack.GetComponent<ColorAdjustments>() : null;
+            Vignette vignette = stack != null ? stack.GetComponent<Vignette>() : null;
             bool on = colour != null && colour.active;
-            m_Eye = new Vector4(on ? colour.postExposure.value : 0f, on ? 1f + colour.saturation.value / 100f : 1f, 0f, 0f);
+            m_Eye = new Vector4(on ? colour.postExposure.value : 0f, on ? 1f + colour.saturation.value / 100f : 1f,
+                on ? 1f + colour.contrast.value / 100f : 1f, vignette != null && vignette.active ? vignette.intensity.value : 0f);
             if (!m_Capturing) Shader.SetGlobalVector(EyeGradeId, m_Eye);
         }
 
-        void OnCaptureStarting(RoomShell room, Vector3 position)
+        void OnCaptureStarting(RoomShell room, Vector3 position) => BeginCapture(room, position);
+        void OnCaptureEnded(RoomShell room) => EndCapture(room);
+
+        /// <summary>
+        /// Sets the scene up for a capture of <paramref name="room"/> from <paramref name="position"/> (the light rigs for
+        /// that room, the dome's end state, that room's eye grade); <see cref="EndCapture"/> restores the camera's.
+        /// Used around the through-view's captures and the chapter's reflection probes (<see cref="BoulleeProbeCapture"/>).
+        /// </summary>
+        public void BeginCapture(RoomShell room, Vector3 position)
         {
             m_Capturing = true;
             // the capture point is on the door's centre plane, outside the room's interior bounds the light rigs test:
@@ -118,7 +144,7 @@ namespace NullSpace.Rendering
             Shader.SetGlobalVector(EyeGradeId, room != null ? GradeOf(room) : m_Eye);
         }
 
-        void OnCaptureEnded(RoomShell room)
+        public void EndCapture(RoomShell room)
         {
             foreach (BoulleeDomeReveal d in domes) if (d != null) d.EndCapturePose();
             Camera cam = Camera.main;

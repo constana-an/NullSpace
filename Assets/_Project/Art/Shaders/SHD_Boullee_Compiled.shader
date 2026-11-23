@@ -41,6 +41,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         _BevelLight ("Bevel catch-light from the trim normal", Range(0, 2)) = 0.55
         _NormalStrength ("Trim normal strength", Range(0, 2)) = 1
         _PitDark ("Pit: value at depth (x), metres to reach it (y), below walkway - 1 m", Vector) = (0.45, 7, 0, 0)
+        _PitBands ("Pit stone (A10): top lift, lit band depth (m), dark from (m), bottom value", Vector) = (0.9, 3.0, 11, 0.05)
         _Polish ("Polished stone reflection", Range(0, 2)) = 1
         _PolishRoughness ("Polished stone roughness floor", Range(0, 1)) = 0.12
         _PitFade ("Real-time light fade below y (x = world y, y = metres)", Vector) = (-10000, 1, 0, 0)
@@ -81,6 +82,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             half _BevelLight;
             half _NormalStrength;
             float4 _PitDark;
+            float4 _PitBands;
         CBUFFER_END
 
         TEXTURE2D(_Light); SAMPLER(sampler_Light);
@@ -111,6 +113,11 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            // A10 (Ch5_A10_Plan P0.1): Forward+ reaches the room probes only through the cluster loop (unity_SpecCube0
+            // is the sky there); the probes are filled at run time by Rendering/BoulleeProbeCapture
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct Attributes
@@ -271,14 +278,28 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 // probe reflection of the room for every stone, by its own roughness; the probe sees a baked room, so
                 // it is scaled by this surface's own light (a sill in shadow does not mirror the sunlit hall)
                 half lum = dot(light, half3(0.3h, 0.5h, 0.2h));
-                half3 env = GlossyEnvironmentReflection(reflect(-v, n), rough, 1.0h);
+                half3 env = GlossyEnvironmentReflection(reflect(-v, n), input.positionWS, rough, 1.0h, GetNormalizedScreenSpaceUV(input.positionCS));
                 // A6 night rooms: _EnvFloor 0.04 (a dark wall must not mirror the probe's glow strips at 25 %)
                 c += env * fres * saturate(_EnvFloor + lum) * (polished ? _Polish : 1.0h) * (pit ? 0.0h : 1.0h);
                 c += spec;
                 // A5 (review ①): everything below walkway - 1 m darkens with depth (cheap height darkening, not fog):
                 // the pit floor reads deeper and farther than the bridge
-                float below = _PitFade.x - 1.0 - input.positionWS.y;
-                c *= lerp(1.0h, _PitDark.x, saturate(below / max(_PitDark.y, 1e-3)));
+                // A10 (Ch5_A10_Plan P0.2): the pit's own walls read in three bands: the top courses catch the light
+                // from above (a lift that fades out over _PitBands.y m), the middle falls off, the bottom is near
+                // black (x _PitBands.w from _PitBands.z m down); A5's single gradient left the whole wall one flat
+                // dark brown and the floor far below a lit tile field (the "empty pool" read)
+                float depth = _PitFade.x - input.positionWS.y;
+                if (pit)
+                {
+                    half top = saturate(1.0 - depth / max(_PitBands.y, 1e-3));
+                    c += albedo * (_PitBands.x * top * top);
+                    c *= lerp(1.0h, _PitBands.w, smoothstep(_PitBands.y * 0.6, _PitBands.z, depth));
+                }
+                else
+                {
+                    float below = depth - 1.0;
+                    c *= lerp(1.0h, _PitDark.x, saturate(below / max(_PitDark.y, 1e-3)));
+                }
                 return half4(c * _Exposure, 1);
             }
             ENDHLSL

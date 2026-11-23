@@ -33,6 +33,7 @@ namespace NullSpace.EditorTools
         public const string PropsFolder = "Assets/_Project/Art/Models/Ch5/Props";
         public const string PropShader = "NullSpace/SHD_Boullee_Prop";
         public const string SurfaceShader = "NullSpace/SHD_Boullee_ShadowSurface";
+        public const string BeamShader = "NullSpace/SHD_Boullee_Beam";
         /// <summary>Height of the mirror centre (trunnion axis) above the FBX root (A2 §2.1).</summary>
         public const float MirrorCentreHeight = 2.90f;
         /// <summary>Shell multiplier of the main light in a shadow hall (SHD_Boullee_Compiled _RealtimeSun).</summary>
@@ -129,12 +130,18 @@ namespace NullSpace.EditorTools
 
             // the reflected beam (gameplay places it per step): a soft warm sheet, not the greybox peach
             Transform beam = root.Find($"Mirror_{m.id}_ReflectedShaft");
-            if (beam != null && beam.TryGetComponent(out Renderer beamRenderer))
+            Renderer beamRenderer = null;
+            if (beam != null && beam.TryGetComponent(out beamRenderer))
             {
-                Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ReflectedBeam", "NullSpace/SHD_LightBeam");
-                // A7 (P3.4): a third of A4's strength: the beam's volume crosses the shadow bridge (the pier's shadow is
-                // not cut out of it) and read as a glass walkway over the bridge
-                mat.SetColor("_BaseColor", new Color(1f, 0.82f, 0.6f, 0.025f));
+                // A10 (Ch5_A10_Plan P0.3): the volume carries the casters' shadow (SHD_Boullee_Beam) and fades above the
+                // walkway, so it no longer lies over the shadow bridge (A7 had cut it to a third for that: 0.025);
+                // the gap in the beam is the bridge seen in the air, so the beam can glow again
+                Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ReflectedBeam_{level.levelId}_{m.id}", BeamShader);
+                mat.SetColor("_BaseColor", new Color(1f, 0.82f, 0.6f, 0.05f));
+                ShadowSurfaceLayout walk = level.shadowSurfaces.FirstOrDefault(s => s.roomId == m.roomId);
+                mat.SetFloat("_SurfaceY", walk != null ? walk.y : -10000f);
+                mat.SetFloat("_SurfaceFade", 0.5f);
+                SetCasters(mat, level.casters.Where(c => c.roomId == m.roomId).Take(4).ToList());
                 EditorUtility.SetDirty(mat);
                 beamRenderer.sharedMaterial = mat;
             }
@@ -175,6 +182,7 @@ namespace NullSpace.EditorTools
             }
             var art = root.gameObject.AddComponent<BoulleeMirrorArt>();
             art.Configure(controller, pivot, yaw, cranks.ToArray(), wheels.ToArray(), wheelRenderers.ToArray(), axes.ToArray());
+            art.ConfigureBeam(beamRenderer);
 
             // the main light follows this mirror inside its hall
             Light sun = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
@@ -219,6 +227,22 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------- surface + kit
 
+        /// <summary>Up to four caster boxes (_CasterMin/Max0-3, w = 1 when used), as the shadow surface and the beam read them.</summary>
+        static void SetCasters(Material mat, List<CasterLayout> casters)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                if (i < casters.Count)
+                {
+                    CasterLayout c = casters[i];
+                    Vector3 lo = c.center - c.size * 0.5f, hi = c.center + c.size * 0.5f;
+                    mat.SetVector($"_CasterMin{i}", new Vector4(lo.x, lo.y, lo.z, 1f));
+                    mat.SetVector($"_CasterMax{i}", new Vector4(hi.x, hi.y, hi.z, 0f));
+                }
+                else mat.SetVector($"_CasterMin{i}", Vector4.zero);
+            }
+        }
+
         static void StyleSurface(LevelBuildContext ctx, ShadowSurfaceLayout s, LevelLayout level, bool pitCompiled)
         {
             Transform root = Find(ctx, s.roomId, $"ShadowSurface_{s.id}");
@@ -236,18 +260,7 @@ namespace NullSpace.EditorTools
             surface.SetTexture("_SlabTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Slab.png"));
             surface.SetTexture("_SlabTrim", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Slab_N.png"));
             surface.SetVector("_SlabOrigin", new Vector4(hallRoom.position.x, hallRoom.position.z, SlabTile, 0f));
-            var casters = level.casters.Where(c => c.roomId == s.roomId).Take(4).ToList();
-            for (int i = 0; i < 4; i++)
-            {
-                if (i < casters.Count)
-                {
-                    CasterLayout c = casters[i];
-                    Vector3 lo = c.center - c.size * 0.5f, hi = c.center + c.size * 0.5f;
-                    surface.SetVector($"_CasterMin{i}", new Vector4(lo.x, lo.y, lo.z, 1f));
-                    surface.SetVector($"_CasterMax{i}", new Vector4(hi.x, hi.y, hi.z, 0f));
-                }
-                else surface.SetVector($"_CasterMin{i}", Vector4.zero);
-            }
+            SetCasters(surface, level.casters.Where(c => c.roomId == s.roomId).Take(4).ToList());
             Material fog = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ShadowFog", SurfaceShader);
             fog.SetFloat("_FogLayer", 1f);
             fog.SetColor("_FogColor", new Color(0.035f, 0.03f, 0.03f, 0.26f));

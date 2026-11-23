@@ -25,6 +25,9 @@ namespace NullSpace.Rendering
         /// would flash it too bright / too dark.</summary>
         public const float SnapDistance = 1f;
 
+        /// <summary>The room this grade belongs to (world bounds).</summary>
+        public Bounds Room => room;
+
         public void Configure(Bounds bounds, float fade)
         {
             room = bounds;

@@ -24,10 +24,12 @@ namespace NullSpace.Rendering
         [SerializeField] Renderer[] wheelRenderers = new Renderer[0];
         [SerializeField] Vector3[] wheelAxes = new Vector3[0];          // in the wheel's parent space (A4)
         [SerializeField] Quaternion[] wheelBase = new Quaternion[0];
+        [SerializeField] Renderer beam;          // A10: the reflected shaft (SHD_Boullee_Beam), told the light's direction
 
         int m_Turns;
         float m_TurnStart = -1f, m_LastFlash = float.NegativeInfinity;
-        MaterialPropertyBlock m_Block;
+        MaterialPropertyBlock m_Block, m_BeamBlock;
+        static readonly int BeamDirId = Shader.PropertyToID("_BeamDir");
 
         public float YawDegrees { get; private set; }
         public float WheelDegrees { get; private set; }
@@ -51,9 +53,20 @@ namespace NullSpace.Rendering
             }
         }
 
+        /// <summary>A10 (Ch5_A10_Plan P0.3): the reflected shaft's renderer; its volume is shadowed by the casters along
+        /// the mirror's current light direction (SHD_Boullee_Beam).</summary>
+        public void ConfigureBeam(Renderer beamRenderer) => beam = beamRenderer;
+
         void LateUpdate()
         {
             if (mirror == null) return;
+            if (beam != null)
+            {
+                m_BeamBlock ??= new MaterialPropertyBlock();
+                beam.GetPropertyBlock(m_BeamBlock);
+                m_BeamBlock.SetVector(BeamDirId, mirror.CurrentLight);
+                beam.SetPropertyBlock(m_BeamBlock);
+            }
             if (pivot != null && yawHead != null)
             {
                 Vector3 f = pivot.forward;

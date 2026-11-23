@@ -36,7 +36,8 @@ Shader "NullSpace/SHD_Boullee_Membrane"
         [HDR] _Far ("Open: the colour of the room behind (per renderer)", Color) = (0.43, 0.36, 0.265, 1)
         _Haze ("Open: parallax haze depth (m)", Float) = 1.6
         _Exposure ("Exposure", Float) = 1
-        _Veil ("View: veil opacity at a distance", Range(0, 1)) = 0.2
+        _Veil ("View: veil opacity at a distance", Range(0, 1)) = 0.32
+        _VeilBlur ("View: cube mip at a distance (frosted)", Range(0, 6)) = 3.2
         _ClearNear ("View: fully clear within (m)", Float) = 1.6
         _ClearFar ("View: full veil beyond (m)", Float) = 5
         _HasView ("Has view (set per membrane)", Float) = 0
@@ -63,6 +64,7 @@ Shader "NullSpace/SHD_Boullee_Membrane"
             half4 _Far;
             float _Haze;
             half _Veil;
+            half _VeilBlur;
             float _ClearNear;
             float _ClearFar;
             float _HasView;
@@ -187,10 +189,22 @@ Shader "NullSpace/SHD_Boullee_Membrane"
                         float3 tf = max((_BoxMax.xyz - rp) / rd, (_BoxMin.xyz - rp) / rd);
                         float tt = min(min(tf.x, tf.y), tf.z);
                         float3 hit = rp + rd * max(tt, 0);
-                        half3 room = SAMPLE_TEXTURECUBE(_ViewCube, sampler_ViewCube, hit - _CapturePos.xyz).rgb
+                        // A10 (Ch5_A10_Plan P1.5): from a distance the room is seen through frosted alabaster: a blurred
+                        // mip of the cube (_VeilBlur), so a bright room behind still reads as a veil (A9's 20 % glow
+                        // alone vanished over the sunlit hall) and sharpens as the eye comes within _ClearNear
+                        half3 room = SAMPLE_TEXTURECUBE_LOD(_ViewCube, sampler_ViewCube, hit - _CapturePos.xyz, far * _VeilBlur).rgb
                                      * exp2(_ViewGrade.x - _BoulleeEyeGrade.x);
                         half luma = dot(room, half3(0.2126h, 0.7152h, 0.0722h));
                         room = max(luma + (room - luma) * (_ViewGrade.y / max(_BoulleeEyeGrade.y, 0.05)), 0);
+                        // A10 (Ch5_A10_Plan P1.4): contrast (URP's is a power about mid grey) and, near the door, the
+                        // vignette, so the film at the crossing is the room in its own grade in every part (z / w;
+                        // z = 0 = no information: off)
+                        if (_ViewGrade.z > 0 && _BoulleeEyeGrade.z > 0)
+                            room = 0.18 * pow(max(room / 0.18, 0), _ViewGrade.z / _BoulleeEyeGrade.z);
+                        float2 suv = GetNormalizedScreenSpaceUV(i.positionCS) - 0.5;
+                        half vv = saturate(1.0 - 9.0 * _ViewGrade.w * _ViewGrade.w * dot(suv, suv));
+                        half ve = saturate(1.0 - 9.0 * _BoulleeEyeGrade.w * _BoulleeEyeGrade.w * dot(suv, suv));
+                        room *= lerp(1.0h, vv / max(ve, 0.05h), 1.0h - far);
                         // the veil: the glow over the view, thicker where the haze is (depth), gone near the door;
                         // without the glow's own veil hue (the room behind gives the hue now)
                         half3 own = _Glow.rgb * fall * (0.62h + 0.62h * haze) * (0.93h + 0.14h * folds);

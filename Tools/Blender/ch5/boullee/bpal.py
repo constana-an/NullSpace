@@ -74,7 +74,8 @@ KEYS = {
     "pit": (TEX["Ashlar"], "#7A7770", ASHLAR_MODULE),
     "pit_low": (TEX["Ashlar"], "#5A5853", ASHLAR_MODULE),
     "pit_ledge": (TEX["Smooth"], "#64625C", 2.0),
-    "pit_floor": (TEX["Brick"], "#4A4844", BRICK_MODULE),
+    # A10 (P0.2): the floor far below is one rough dark stone (A5's small brick at #4A4844 read as lit tiles)
+    "pit_floor": (TEX["Ashlar"], "#34322E", ASHLAR_MODULE),
     "hall_floor": (TEX["HallFloor"], "#BCB8B0", None),
     "slab_floor": (TEX["Slab"], "#B8B4AC", SLAB_TILE),
     "ceiling": (TEX["Smooth"], "#B3AB9A", 3.0),

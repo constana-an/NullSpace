@@ -29,8 +29,8 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
         [NoScaleOffset] _SlabTex ("Banks' floor texture (TEX_Boullee_Slab)", 2D) = "grey" {}
         [NoScaleOffset] _SlabTrim ("Its trim map (TEX_Boullee_Slab_N)", 2D) = "bump" {}
         _SlabOrigin ("Banks' texture origin xz (room origin), metres per repeat", Vector) = (0, 0, 4, 0)
-        _EdgeColor ("Cool Fresnel edge (HDR, below the walls' luminance)", Color) = (0.36, 0.42, 0.52, 1)
-        _EdgeMetres ("Edge line width (m)", Float) = 0.03
+        _EdgeColor ("Cool Fresnel edge (HDR, below the walls' luminance)", Color) = (0.50, 0.60, 0.78, 1)
+        _EdgeMetres ("Edge line width (m)", Float) = 0.04
         _ContactMetres ("Contact band over the pit (m)", Float) = 0.07
         _LitColor ("Lit floor albedo (_LightSolid)", Color) = (0.80, 0.72, 0.60, 0.96)
         _HazeColor ("Light haze over the pit", Color) = (1.0, 0.84, 0.62, 0.05)
@@ -280,9 +280,16 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 slab *= lightFloor ? _MainLightColor.rgb * 0.6h + ambient : ambient + _MainLightColor.rgb * 0.05h;
                 // the walkable boundary: a thin cool Fresnel line on the slab side (stronger at grazing angles)
                 half graze = 0.45h + 0.55h * pow(1.0h - saturate(abs(view.y)), 2.0h);
-                float ew = max(_EdgeMetres, pixel * 1.2);
+                // A10 (Ch5_A10_Plan P0.3): at a low eye the edge is the slab's thickness catching the sky: brighter and
+                // at least two pixels wide at grazing angles, so the bridge reads as a slab, not a painted strip
+                float ew = max(_EdgeMetres, pixel * lerp(1.2, 2.4, graze));
                 half edgeLine = (dEdge > 0.0 && dEdge < ew * 1.6) ? (1.0h - smoothstep(ew * 0.6, ew * 1.6, dEdge)) : 0.0h;
                 edgeLine *= axial;
+                // A10: the line belongs to the shadow slab only; along a bank's coping (a platform cell next to a lit
+                // chasm cell) it drew a dashed blue rule round the pit
+                half bankNear = max(max(1.0h - Cell(c + int2(1, 0)).b, 1.0h - Cell(c - int2(1, 0)).b),
+                                    max(1.0h - Cell(c + int2(0, 1)).b, 1.0h - Cell(c - int2(0, 1)).b));
+                edgeLine *= m.r > 0.5h ? 1.0h : 0.0h;
                 if (!lightFloor) slab = lerp(slab, _EdgeColor.rgb * graze, edgeLine * 0.85h);
 
                 // the light over the pit: thin haze + motes on three layers; over the slab they thin out
@@ -305,7 +312,7 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                     // the slab's thickness seen over its edge: a dark contact band on the pit side
                     float cw = max(_ContactMetres, pixel * 1.5);
                     half contact = (dEdge < 0.0 && dEdge > -cw * 1.5) ? (1.0h - smoothstep(cw * 0.5, cw * 1.5, -dEdge)) : 0.0h;
-                    contact *= axial;
+                    contact *= axial * (1.0h - bankNear);
                     voidRgb = lerp(voidRgb, half3(0.012h, 0.011h, 0.010h), contact);
                     voidA = max(voidA, contact * 0.9h);
                 }
