@@ -63,7 +63,9 @@ def load_rooms_cfg(level_id, room_id):
                      "starFaintest", "milkyWayPole", "starField", "starBand", "bandWidthDeg", "starClusters", "tierPower",
                      "tierColour",
                      # A7: stone light pools round the floor, stars kept mostly in the coffer holes, the vault's moon fill
-                     "poolPower", "poolSpacing", "poolColour", "ribStars"}
+                     "poolPower", "poolSpacing", "poolColour", "ribStars",
+                     # A8: the dome closes over the hall as rings; one star per coffer hole, revealed one by one
+                     "domeReveal", "cofferStar2", "starRevealSeconds"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
@@ -359,13 +361,14 @@ def save_exr(img, path):
     img.save_render(path, scene=sc)
 
 
-def build_stars(stars):
+def build_stars(stars, name="Stars"):
     """A6: the night dome's star catalog (bshapes.night_sky) as object "Stars": one 2 cm quad per star (SHD_Boullee_Stars
     draws it 1-3 px wide on screen whatever the distance). Col = star colour (sRGB); UV0 "Tex" = corner (+-1, +-1);
     UV1 "Light" = (flux: m = 0 -> 1, twinkle phase 0..1); UV2 "Id" = (7, mode STAR); UV3 "VL" = (kind: 0 field,
-    1 Milky Way band, 2 cluster, 0)."""
+    1 Milky Way band, 2 cluster, reveal: A8 seconds into the star phase, -1 = always on)."""
     verts, faces, corners = [], [], ((-1, -1), (1, -1), (1, 1), (-1, 1))
-    for (p, flux, c, ph, kind) in stars:
+    stars = [s_ if len(s_) > 5 else (*s_, -1.0) for s_ in stars]
+    for (p, flux, c, ph, kind, _) in stars:
         d = V(p).normalized() if V(p).length > 1e-6 else V((0, 0, 1))
         t1 = d.orthogonal().normalized() * 0.01
         t2 = d.cross(t1).normalized() * 0.01
@@ -373,27 +376,60 @@ def build_stars(stars):
         for (a, b) in corners:
             verts.append(tuple(V(p) + t1 * a + t2 * b))
         faces.append((base, base + 1, base + 2, base + 3))
-    me = bpy.data.meshes.new("Stars")
+    me = bpy.data.meshes.new(name)
     me.from_pydata(verts, [], faces)
     me.update()
     col = me.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
     tex, light = me.uv_layers.new(name="Tex"), me.uv_layers.new(name="Light")
     ids, vl = me.uv_layers.new(name="Id"), me.uv_layers.new(name="VL")
     for fi, poly in enumerate(me.polygons):
-        p, flux, c, ph, kind = stars[fi]
+        p, flux, c, ph, kind, rv = stars[fi]
         for k, li in enumerate(poly.loop_indices):
             vi = me.loops[li].vertex_index - fi * 4
             col.data[li].color_srgb = (*c, 1.0)
             tex.data[li].uv = corners[vi]
             light.data[li].uv = (flux, ph)
             ids.data[li].uv = (7.0, float(P.STAR))
-            vl.data[li].uv = (float(kind), 0.0)
+            vl.data[li].uv = (float(kind), float(rv))
     me.color_attributes.active_color = col
     me.materials.append(bpy.data.materials.new("MAT_Boullee_Stars"))
-    ob = bpy.data.objects.new("Stars", me)
+    ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
-    print(f"STARS {len(stars)}")
+    print(f"STARS {name} {len(stars)}")
     return ob
+
+
+def split_rings(vault, rings, centre):
+    """A8: the vault object's faces [start, end) of each ring -> object "DomeRing_<k>" with its origin on the dome centre
+    (Unity scales it about that pivot to fold / unfold the ring). Rings share their boundary edges in the vault mesh, so
+    the closed dome is seamless; the faces left in the vault (none for a reveal dome) stay in the shell."""
+    import bmesh
+    out = []
+    for k, (a, b, _, _) in enumerate(rings):
+        me = vault.data
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.faces.ensure_lookup_table()
+        drop = [f for i, f in enumerate(bm.faces) if not (a <= i < b)]
+        bmesh.ops.delete(bm, geom=drop, context="FACES")
+        nm = bpy.data.meshes.new(f"DomeRing_{k:02d}")
+        bm.to_mesh(nm)
+        bm.free()
+        nm.transform(__import__("mathutils").Matrix.Translation(-V(centre)))
+        ob = bpy.data.objects.new(nm.name, nm)
+        ob.location = V(centre)
+        bpy.context.scene.collection.objects.link(ob)
+        out.append(ob)
+        print(f"RING {nm.name} faces {len(nm.polygons)}")
+    lo = min(a for a, _, _, _ in rings)
+    hi = max(b for _, b, _, _ in rings)
+    bm = bmesh.new()
+    bm.from_mesh(vault.data)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[f for i, f in enumerate(bm.faces) if lo <= i < hi], context="FACES")
+    bm.to_mesh(vault.data)
+    bm.free()
+    return out
 
 
 def marker(name, c, n=(0, 0, 1)):
@@ -450,6 +486,14 @@ def main():
     if "occ" in objs:
         bpy.data.objects.remove(objs.pop("occ"))
     stars = build_stars(rig["stars"]) if rig.get("stars") else None
+    sky_stars = build_stars(rig["sky_stars"], "SkyStars") if rig.get("sky_stars") else None
+    rings = split_rings(objs["vault"], B["dome_rings"], B["dome_centre"]) if B.get("dome_rings") else []
+    for o in rings:
+        a = o.data.color_attributes.get("Alb")
+        if a is not None:
+            o.data.color_attributes.remove(a)
+        o.data.color_attributes.active_color = o.data.color_attributes["Col"]
+        o.data.materials.append(bpy.data.materials.get("MAT_Boullee_Compiled") or bpy.data.materials.new("MAT_Boullee_Compiled"))
     markers = [marker(f"Opening_{sock}", c, n) for (sock, c, n) in R.openings()]
     markers += [marker("Axis_X", (1.0, 0.0, 0.5)), marker("Axis_Z", (0.0, 1.0, 0.5))]
     bpy.ops.object.select_all(action="DESELECT")
@@ -473,7 +517,7 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(qa_dir, f"{level['levelId']}_{room_id}.blend"), copy=True)
     bpy.ops.object.select_all(action="DESELECT")
     shell.select_set(True)
-    for o in markers + ([stars] if stars is not None else []):
+    for o in markers + rings + [x for x in (stars, sky_stars) if x is not None]:
         o.select_set(True)
     bpy.ops.export_scene.fbx(filepath=os.path.join(out, "Room.fbx"), use_selection=True,
                              apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y",

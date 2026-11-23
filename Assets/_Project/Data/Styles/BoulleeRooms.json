@@ -79,7 +79,8 @@
       "poolSpacing": 2.6,
       "starField": 6500,
       "starBand": 13000,
-      "ribStars": 0.12
+      "ribStars": 0.12,
+      "domeReveal": true
     },
     {
       "levelId": "Sandbox_Boullee_02",

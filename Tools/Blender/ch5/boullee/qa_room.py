@@ -23,6 +23,16 @@ sys.path.insert(0, qa_dir)
 import qa_check  # noqa: E402
 
 shell = bpy.data.objects["Shell"]
+# A8: a reveal dome's rings are checked in the closed pose, joined into the shell (seams, z-fighting, floating parts)
+rings = [o for o in bpy.data.objects if o.name.startswith("DomeRing_")]
+if rings:
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in rings + [shell]:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = shell
+    bpy.ops.object.join()
+    shell = bpy.context.active_object
+    print(f"QA_RINGS joined {len(rings)} rings into the shell (closed pose)")
 for o in list(bpy.data.objects):
     if o is not shell:
         bpy.data.objects.remove(o)

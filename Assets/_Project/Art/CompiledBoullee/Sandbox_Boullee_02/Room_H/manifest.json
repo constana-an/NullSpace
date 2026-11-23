@@ -1,9 +1,9 @@
 {
  "levelId": "Sandbox_Boullee_02",
  "roomId": "Room_H",
- "hash": "22dd69d51941010ee5be5c3f2c2d4a029291d4df93b2b0ae173ecd57bd345be0",
+ "hash": "e22e1d7bb8e754dfeb0eff285afbc8aea5f0b6aaf002d64ea181ff7923ac72b6",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "6a660d02e26cf36677dc616a09c11a8c9fea43be66c3b7cda07cc114eb051476",
+ "scriptVersion": "4b853fdac6f1cfe3c2507eb1342b245483704eb7df6e69f288cfa5ca3616146d",
  "form": "domeHall",
  "lightmap": 2048,
  "texelsPerMetre": 16.0,
@@ -125,34 +125,98 @@
   "z": 22.4
  },
  "report": {
-  "stars": 6277,
+  "stars": 744,
   "cofferRows": 10,
   "tiersTop": 10.399999999999997,
   "oculus": {
    "r": 2.972,
    "z": 35.966
   },
+  "skyStars": 17155,
+  "dome": {
+   "centre": 17.2,
+   "radius": 19.0,
+   "oculus": 81.0,
+   "floorRadius": 10.0,
+   "rings": [
+    {
+     "name": "DomeRing_00",
+     "phiLo": 0.0,
+     "phiHi": 9.45
+    },
+    {
+     "name": "DomeRing_01",
+     "phiLo": 9.45,
+     "phiHi": 18.7718
+    },
+    {
+     "name": "DomeRing_02",
+     "phiLo": 18.7718,
+     "phiHi": 27.7191
+    },
+    {
+     "name": "DomeRing_03",
+     "phiLo": 27.7191,
+     "phiHi": 36.0846
+    },
+    {
+     "name": "DomeRing_04",
+     "phiLo": 36.0846,
+     "phiHi": 43.7216
+    },
+    {
+     "name": "DomeRing_05",
+     "phiLo": 43.7216,
+     "phiHi": 50.5512
+    },
+    {
+     "name": "DomeRing_06",
+     "phiLo": 50.5512,
+     "phiHi": 56.5556
+    },
+    {
+     "name": "DomeRing_07",
+     "phiLo": 56.5556,
+     "phiHi": 61.7638
+    },
+    {
+     "name": "DomeRing_08",
+     "phiLo": 61.7638,
+     "phiHi": 66.2346
+    },
+    {
+     "name": "DomeRing_09",
+     "phiLo": 66.2346,
+     "phiHi": 70.0429
+    },
+    {
+     "name": "DomeRing_10",
+     "phiLo": 70.0429,
+     "phiHi": 81.0
+    }
+   ]
+  },
   "night": true
  },
  "bakeStats": {
   "max": 141.83401489257812,
   "p10": 0.014536499045789242,
-  "p50": 0.035061631351709366,
-  "p90": 0.10953347384929657,
+  "p50": 0.03506162762641907,
+  "p90": 0.10953348129987717,
   "p99": 0.256422221660614,
   "invalid": 556
  },
  "samples": 1024,
- "bakeSeconds": 158.7,
- "totalSeconds": 159.8,
+ "bakeSeconds": 145.8,
+ "totalSeconds": 146.9,
  "night": true,
  "starStats": {
-  "count": 6277,
-  "fluxMedian": 0.00226,
-  "fluxMax": 2.157,
-  "brighterThanMag2": 22,
-  "band": 3822,
-  "clusters": 108
+  "count": 744,
+  "fluxMedian": 0.03494,
+  "fluxMax": 1.949,
+  "brighterThanMag2": 72,
+  "band": 0,
+  "clusters": 29
  },
  "sunTravel": {
   "x": 0.05947,

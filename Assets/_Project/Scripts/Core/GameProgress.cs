@@ -46,6 +46,9 @@ namespace NullSpace.Core
             public List<LevelRecord> levels = new List<LevelRecord>();
             /// <summary>Chapters whose end has been reached (S chapters). Absent in v1 saves; derived on load.</summary>
             public List<string> chaptersCompleted = new List<string>();
+            /// <summary>One-shot presentation moments already shown in this save (e.g. ch5's dome closing, A8).
+            /// Cleared by a new game (<see cref="ClearSeen"/>); absent in older saves.</summary>
+            public List<string> seen = new List<string>();
         }
 
         /// <summary>Tests and autoplay: save somewhere other than the player's file. Null = default location.</summary>
@@ -414,6 +417,26 @@ namespace NullSpace.Core
                     m_Data.chaptersCompleted.Add(chapter.Id);
             foreach (string levelId in LevelSequence.Levels) GetOrAdd(levelId).completed = true;
             m_Data.gameCompleted = true;
+            Save();
+        }
+
+        /// <summary>A one-shot presentation moment (cinematic) has already played in this save.</summary>
+        public bool HasSeen(string id) => m_Data.seen != null && m_Data.seen.Contains(id);
+
+        /// <summary>Record a one-shot presentation moment as played (saved at once).</summary>
+        public void MarkSeen(string id)
+        {
+            m_Data.seen ??= new List<string>();
+            if (m_Data.seen.Contains(id)) return;
+            m_Data.seen.Add(id);
+            Save();
+        }
+
+        /// <summary>New game: every one-shot moment plays again (level records are kept).</summary>
+        public void ClearSeen()
+        {
+            if (m_Data.seen == null || m_Data.seen.Count == 0) return;
+            m_Data.seen.Clear();
             Save();
         }
 

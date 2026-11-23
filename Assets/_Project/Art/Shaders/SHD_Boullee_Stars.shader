@@ -7,6 +7,10 @@
 // Brightness = _Gain x flux^_Gamma (a compressed magnitude scale: many faint, a few bright) on a gaussian core of
 // _CoreSigma px; stars brighter than about m = 1.5 get a faint wider halo (bloom does the rest). Additive, depth
 // tested against the vault (a coffer rib in front hides a star behind it), no depth write. Presentation only.
+// A8 (Ch5_A8_Plan P0, the dome closing over the hall, Rendering/BoulleeDomeReveal): UV3.y = reveal time (seconds into the
+// star phase; < 0 = always on): a star fades in over _RevealFade s once the global _BoulleeStarClock passes it.
+// _SkyMode 1 (Room.fbx "SkyStars"): the real sky over the open hall, drawn at infinity: each star at the camera +
+// _SkyDistance along its direction from _DomeCentre (no parallax as the player walks); the dome hides it by depth.
 Shader "NullSpace/SHD_Boullee_Stars"
 {
     Properties
@@ -19,6 +23,10 @@ Shader "NullSpace/SHD_Boullee_Stars"
         _Halo ("Halo amplitude for the brightest", Range(0, 1)) = 0.18
         _Twinkle ("Twinkle depth", Range(0, 0.5)) = 0.08
         _BandTint ("Milky Way tint", Color) = (0.92, 0.94, 1.0, 1)
+        _RevealFade ("A8: seconds a star takes to fade in", Range(0.01, 2)) = 0.3
+        _SkyMode ("A8: draw at infinity (sky stars)", Float) = 0
+        _SkyDistance ("A8: sky distance from the camera (m, inside the far plane)", Float) = 120
+        _DomeCentre ("A8: dome centre (world)", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -49,7 +57,12 @@ Shader "NullSpace/SHD_Boullee_Stars"
                 half _Halo;
                 half _Twinkle;
                 half4 _BandTint;
+                half _RevealFade;
+                float _SkyMode;
+                float _SkyDistance;
+                float4 _DomeCentre;
             CBUFFER_END
+            float _BoulleeStarClock;   // A8 global (BoulleeDomeReveal): seconds into the star phase
 
             struct Attributes
             {
@@ -75,12 +88,15 @@ Shader "NullSpace/SHD_Boullee_Stars"
                 // slow scintillation, stronger for the bright ones (they are the ones the eye follows)
                 half tw = 1.0 + _Twinkle * saturate(flux * 4.0) * sin(_Time.y * (1.1 + input.uv1.y * 2.3) + input.uv1.y * 6.2831);
                 peak *= tw;
+                // A8: one by one (a star with reveal time >= 0 waits for the global clock)
+                if (input.uv3.y >= 0.0) peak *= saturate((_BoulleeStarClock - input.uv3.y) / _RevealFade);
                 half halo = _Halo * saturate((flux - 0.2) * 1.5);
                 half3 col = input.color.rgb;
                 col = input.uv3.x > 0.5 && input.uv3.x < 1.5 ? col * _BandTint.rgb : col;
                 // quad half-size in pixels: the core needs 3 sigma; a halo widens it
                 float half_px = 3.0 * (halo > 0.001 ? _HaloSigma : _CoreSigma) + 0.5;
                 float3 ws = TransformObjectToWorld(input.positionOS.xyz);
+                if (_SkyMode > 0.5) ws = _WorldSpaceCameraPos + normalize(ws - _DomeCentre.xyz) * _SkyDistance;
                 float4 cs = TransformWorldToHClip(ws);
                 float2 dir = input.uv0;
                 cs.xy += dir * half_px * (2.0 / _ScreenParams.xy) * cs.w;

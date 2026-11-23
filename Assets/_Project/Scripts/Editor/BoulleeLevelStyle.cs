@@ -92,12 +92,17 @@ namespace NullSpace.EditorTools
                 }
             }
             Relight(ctx, sunRoom, sunRoot);
+            foreach (var pending in m_PendingDomes) DomeReveal(ctx, pending.root, pending.asset, pending.rings);
+            m_PendingDomes.Clear();
             NightRig(ctx, compiledRooms);
             BoulleeShadowHallStyle.Decorate(ctx, compiledRooms);
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
         }
 
-        static bool Apply(Transform root, RoomLayout room, BoulleeCompiledRoom asset)
+        readonly List<(Transform root, BoulleeCompiledRoom asset, Transform[] rings)> m_PendingDomes =
+            new List<(Transform, BoulleeCompiledRoom, Transform[])>();
+
+        bool Apply(Transform root, RoomLayout room, BoulleeCompiledRoom asset)
         {
             Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
             Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
@@ -143,6 +148,40 @@ namespace NullSpace.EditorTools
             AddRoomProbe(geometry, room);
             MeshFilter stars = parts.FirstOrDefault(p => p.name == StarsName);
             if (stars != null) AddStars(geometry, best * LocalOf(stars), stars.sharedMesh);
+            // A8 (Ch5_A8_Plan P0): the dome that closes over the hall: ring renderers (same material as the shell, pivot on
+            // the dome centre) and the real sky over the open hall; the moment itself is wired after Relight (the shaft)
+            BoulleeCompiledRoom.ReportData.Dome dome = asset.Manifest.report.dome;
+            if (dome != null && dome.rings != null && dome.rings.Length > 0)
+            {
+                var ringTransforms = new Transform[dome.rings.Length];
+                for (int i = 0; i < dome.rings.Length; i++)
+                {
+                    MeshFilter part = parts.FirstOrDefault(p => p.name == dome.rings[i].name);
+                    if (part == null)
+                    {
+                        Debug.LogWarning($"[BoulleeLevelStyle] {room.roomId}: Room.fbx has no {dome.rings[i].name}; dome reveal off.");
+                        ringTransforms = null;
+                        break;
+                    }
+                    var rg = new GameObject($"{DomeRingPrefix}{i:00}");
+                    rg.transform.SetParent(geometry, false);
+                    SetLocal(rg.transform, best * LocalOf(part));
+                    rg.AddComponent<MeshFilter>().sharedMesh = part.sharedMesh;
+                    var rr = rg.AddComponent<MeshRenderer>();
+                    rr.sharedMaterial = renderer.sharedMaterial;
+                    rr.shadowCastingMode = ShadowCastingMode.Off;
+                    rr.receiveShadows = false;
+                    ringTransforms[i] = rg.transform;
+                }
+                MeshFilter sky = parts.FirstOrDefault(p => p.name == SkyStarsName);
+                if (sky != null)
+                {
+                    Transform skyT = AddStars(geometry, best * LocalOf(sky), sky.sharedMesh, SkyStarsName);
+                    skyT.GetComponent<Renderer>().sharedMaterial.SetVector("_DomeCentre",
+                        geometry.TransformPoint(new Vector3(0f, dome.centre, 0f)));
+                }
+                if (ringTransforms != null) m_PendingDomes.Add((root, asset, ringTransforms));
+            }
             Debug.Log($"[BoulleeLevelStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris, atlas {asset.Light.width}), " +
                       $"worst opening error {err:F3} m over {openings}, {hidden} base renderers hidden");
             return true;
@@ -153,14 +192,18 @@ namespace NullSpace.EditorTools
 
         /// <summary>A6: the Blender star catalog (Room.fbx "Stars": one tiny quad per star) drawn by SHD_Boullee_Stars,
         /// which keeps every star 1-3 px wide on screen. Same transform as the shell. Never a collider.</summary>
-        static void AddStars(Transform geometry, Matrix4x4 local, Mesh mesh)
+        static Transform AddStars(Transform geometry, Matrix4x4 local, Mesh mesh, string kind = StarsName)
         {
-            var go = new GameObject("BoulleeStars");
+            bool sky = kind == SkyStarsName;
+            var go = new GameObject(sky ? "BoulleeSkyStars" : "BoulleeStars");
             go.transform.SetParent(geometry, false);
             SetLocal(go.transform, local);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
-            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}Stars", StarsShader);
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}{(sky ? SkyStarsName : StarsName)}", StarsShader);
+            mat.SetFloat("_SkyMode", sky ? 1f : 0f);       // A8: the open sky at infinity
+            mat.SetFloat("_SkyDistance", 120f);
+            mat.SetFloat("_RevealFade", 0.3f);
             mat.SetFloat("_Gain", StarGain);
             mat.SetFloat("_Gamma", StarGamma);
             mat.SetFloat("_Floor", 0.012f);
@@ -174,7 +217,32 @@ namespace NullSpace.EditorTools
             r.receiveShadows = false;
             r.lightProbeUsage = LightProbeUsage.Off;
             r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            return go.transform;
         }
+
+        public const string SkyStarsName = "SkyStars";
+        public const string DomeRingPrefix = "BoulleeDomeRing_";
+        public const string DomeRevealName = "BoulleeDomeReveal";
+
+        /// <summary>A8: the moment of the dome closing over the hall (Rendering/BoulleeDomeReveal), runtime only.</summary>
+        static void DomeReveal(LevelBuildContext ctx, Transform root, BoulleeCompiledRoom asset, Transform[] rings)
+        {
+            BoulleeCompiledRoom.ReportData.Dome dome = asset.Manifest.report.dome;
+            Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
+            Transform shaftT = geometry != null ? geometry.Find(ShaftName) : null;
+            Vector3 travel = asset.Manifest.sunTravel.sqrMagnitude > 1e-6f ? asset.Manifest.sunTravel.normalized : Vector3.down;
+            var go = new GameObject(DomeRevealName);
+            go.transform.SetParent(root, false);
+            var reveal = go.AddComponent<BoulleeDomeReveal>();
+            reveal.Configure(ctx.Level.levelId, rings, dome.rings.Select(r => r.phiHi).ToArray(),
+                geometry.TransformPoint(new Vector3(0f, dome.centre, 0f)), dome.radius, root.position,
+                Mathf.Max(2f, dome.floorRadius - DomeTriggerInset), dome.centre + dome.radius + 5f, -travel,
+                shaftT != null ? shaftT.GetComponent<Renderer>() : null, NightShaftIntensity);
+            Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: dome reveal over {root.name} ({rings.Length} rings)");
+        }
+
+        /// <summary>A8: the moment starts this far inside the floor disc's edge (a few metres into the hall).</summary>
+        public const float DomeTriggerInset = 2.5f;
 
         public const float StarGain = 12f;
         public const float StarGamma = 0.68f;
@@ -662,6 +730,24 @@ namespace NullSpace.EditorTools
             public Oculus oculus = new Oculus();
             public Shaft shaft = new Shaft();
             public Pit pit = new Pit();
+            public Dome dome = new Dome();
+
+            /// <summary>A8: a dome that closes over the hall: its rings (Room.fbx "DomeRing_NN", pivot on the dome centre),
+            /// room-local centre height, radius, oculus elevation, floor radius. JsonUtility gives a default instance
+            /// when absent: rings empty = no reveal.</summary>
+            [Serializable]
+            public sealed class Dome
+            {
+                public float centre, radius, oculus, floorRadius;
+                public Ring[] rings;
+
+                [Serializable]
+                public sealed class Ring
+                {
+                    public string name;
+                    public float phiLo, phiHi;
+                }
+            }
 
             /// <summary>A4: the deep pit compiled into a shadow hall (room-local y of its floor and of the surface).</summary>
             [Serializable]

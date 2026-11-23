@@ -58,6 +58,14 @@ Shader "NullSpace/SHD_Boullee_Compiled"
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        // A8 (Ch5_A8_Plan P0) globals, set by Rendering/BoulleeDomeReveal while the dome is open or closing (all zero =
+        // closed / every other room): the moon through the current opening (an analytic disc at height y, not a shadow
+        // map: a fragment is moonlit when the ray to the moon crosses that height inside the disc), and the open sky's
+        // cool ambient
+        float4 _BoulleeDomeHole;    // world x, world z, y, radius
+        float4 _BoulleeDomeMoon;    // direction to the moon (xyz), intensity
+        float4 _BoulleeDomeMoonColour;
+        float4 _BoulleeDomeSky;     // rgb = sky ambient (already x the open amount)
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
@@ -249,6 +257,15 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     half3 radiance = ml.color * (ml.shadowAttenuation * _RealtimeSun * depthFade);
                     light += radiance * ndl;
                     spec += radiance * GGXSpec(n, v, ml.direction, rough) * f0;
+                }
+                [branch] if (_BoulleeDomeMoon.w > 1e-4)
+                {
+                    float3 L = _BoulleeDomeMoon.xyz;
+                    float t = (_BoulleeDomeHole.z - input.positionWS.y) / max(L.y, 1e-3);
+                    float2 hit = input.positionWS.xz + L.xz * t - _BoulleeDomeHole.xy;
+                    half inside = t > 0.0 ? saturate((_BoulleeDomeHole.w - length(hit)) * 4.0 + 0.5) : 1.0h;
+                    light += _BoulleeDomeMoonColour.rgb * (_BoulleeDomeMoon.w * inside * saturate(dot(ng, L)));
+                    light += _BoulleeDomeSky.rgb * saturate(ng.y * 0.5 + 0.5);
                 }
                 half3 c = albedo * light * (1.0h - fres);
                 // probe reflection of the room for every stone, by its own roughness; the probe sees a baked room, so

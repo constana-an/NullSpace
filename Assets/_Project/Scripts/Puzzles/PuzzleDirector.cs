@@ -122,6 +122,7 @@ namespace NullSpace.Puzzles
         bool m_ResetApplied;
         float m_Elapsed;
         float m_FadeInDuration, m_FadeInLeft;
+        float m_FadeOutDuration, m_FadeOutLeft, m_FadeThroughIn;
         readonly UndoHistory m_Undo = new UndoHistory();
         UndoHistory.RestorePoint m_RotationPoint, m_UndoPoint;
         RoomShell m_RotationRoom;
@@ -145,7 +146,21 @@ namespace NullSpace.Puzzles
             FadeAlpha = 1f;
         }
 
+        /// <summary>
+        /// Fade to black over <paramref name="outSeconds"/>, then back in over <paramref name="inSeconds"/> (a
+        /// comfort-safe scene change with no one-frame cut; used by the chapter 5 dome reveal in reduced motion).
+        /// </summary>
+        public void FadeThrough(float outSeconds, float inSeconds)
+        {
+            m_FadeOutDuration = m_FadeOutLeft = Mathf.Max(0.01f, outSeconds);
+            m_FadeThroughIn = inSeconds;
+            m_FadeInLeft = 0f;
+        }
+
         public bool FadingIn => m_FadeInLeft > 0f;
+
+        /// <summary>The first half of <see cref="FadeThrough"/> (the screen is not black yet).</summary>
+        public bool FadingOut => m_FadeOutLeft > 0f;
 
         void Start()
         {
@@ -311,7 +326,13 @@ namespace NullSpace.Puzzles
             switch (State)
             {
                 case PuzzleState.Playing:
-                    if (m_FadeInLeft > 0f)
+                    if (m_FadeOutLeft > 0f)
+                    {
+                        m_FadeOutLeft = Mathf.Max(0f, m_FadeOutLeft - Time.deltaTime);
+                        FadeAlpha = Mathf.Max(FadeAlpha, 1f - m_FadeOutLeft / m_FadeOutDuration);
+                        if (m_FadeOutLeft <= 0f) FadeIn(m_FadeThroughIn);
+                    }
+                    else if (m_FadeInLeft > 0f)
                     {
                         m_FadeInLeft = Mathf.Max(0f, m_FadeInLeft - Time.deltaTime);
                         FadeAlpha = m_FadeInLeft / m_FadeInDuration;
@@ -373,6 +394,7 @@ namespace NullSpace.Puzzles
         void BeginComplete(GoalZone goal)
         {
             m_FadeInLeft = 0f;
+            m_FadeOutLeft = 0f;
             CompletionSeconds = ElapsedSeconds;
             CompletionCount++;
             m_Undo.Clear();
@@ -407,6 +429,7 @@ namespace NullSpace.Puzzles
         void BeginReset(bool fromBlack)
         {
             m_FadeInLeft = 0f;
+            m_FadeOutLeft = 0f;
             m_ResetPending = false;
             CancelModes();
             player.EnterStasis();

@@ -41,6 +41,7 @@ namespace NullSpace.Core
         public static void NewGame()
         {
             CheckpointStore.Clear(); // Ch4 §1: a new game never resumes an in-level checkpoint
+            GameProgress.Current.ClearSeen(); // ch5 A8: one-shot moments (the dome closing) play again
             LoadLevel(LevelSequence.First);
         }
 

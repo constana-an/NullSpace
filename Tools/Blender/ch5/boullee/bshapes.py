@@ -529,7 +529,14 @@ def dome_hall(B, R, cfg):
     import random
     rng = random.Random(seed)
     stars = 0
+    # A8 (Ch5_A8_Plan P0): the dome closes over the hall as concentric rings. Each coffer row is one ring and the plain
+    # band + oculus lip the last; the faces of each ring are a contiguous range of the vault buffer, split into
+    # "DomeRing_<k>" objects after the bake (compile_boullee_room.split_rings)
+    reveal = night and bool(cfg.get("domeReveal", False))
+    rings = []
     for j in range(len(phis) - 1):
+        if reveal and j < plain_from:
+            rings.append([len(vault.faces), None, phis[j], phis[j + 1] if j < plain_from - 1 else OC])
         for i in range(NCOL):
             q = [grid[j][i], grid[j][(i + 1) % NCOL], grid[j + 1][(i + 1) % NCOL], grid[j + 1][i]]
             if j >= plain_from - 1:
@@ -537,12 +544,18 @@ def dome_hall(B, R, cfg):
                 continue
             stars += coffer(vault, fx, q, C, depth, rng.random() < star_prob, star_size, occ=B["occ"],
                             backs=B.setdefault("coffer_backs", []))
+        if reveal and j < plain_from - 1:
+            rings[-1][1] = len(vault.faces)
     oc_r, oc_z = RD * math.cos(OC), C.z + RD * math.sin(OC)
     lip_top = C.z + RD + 2.5
     # A7 (P1.7): at night the lip is part of the vault's own pass (the cool vault fill lights the whole ring evenly);
     # in A6 only the moon reached it and it read as a stray crescent
     G.lathe(vault if night else vx, [(oc_r, oc_z, oc_r, lip_top, "dome" if night else "entab", 1, 0)], 64,
             [(0.0, 2 * math.pi)], "lip", mode=P.VERTEX)
+    if reveal:
+        rings[-1][1] = len(vault.faces)       # the plain band rows + the lip: the last ring (the oculus stays open)
+        B["dome_rings"] = [tuple(r_) for r_ in rings]
+        B["dome_centre"] = V(C)
     sky = [V((oc_r * 1.3 * math.cos(2 * math.pi * i / 48), oc_r * 1.3 * math.sin(2 * math.pi * i / 48), lip_top))
            for i in range(48)]
     fx.poly(sky, "night_sky" if night else "sky", [(0, 0)] * 48, (0, 0, -1), P.UNLIT)
@@ -562,7 +575,15 @@ def dome_hall(B, R, cfg):
     rig = dict(lights=lights, sky=True, sun=True, hidden_fixtures=hidden, report=report, portals=portals)
     if night:
         night_hall(B, R, cfg, rig, N, out_ranges, RF, ZT, RW, rc, NCOL, back_y, BAYH, (NT, H0, TREAD, RISE, NO, NH))
-        rig["stars"] = night_sky(cfg, vault, C, RD, OC, oc_r, lip_top, B.get("coffer_backs"))
+        if reveal:
+            rig["stars"], rig["sky_stars"] = reveal_sky(cfg, vault, C, RD, OC, oc_r, lip_top, B.get("coffer_backs"))
+            report["skyStars"] = len(rig["sky_stars"])
+            report["dome"] = dict(centre=round(C.z, 4), radius=RD, oculus=round(math.degrees(OC), 3), floorRadius=RF,
+                                  rings=[dict(name=f"DomeRing_{k:02d}", phiLo=round(math.degrees(a_), 4),
+                                              phiHi=round(math.degrees(b_), 4))
+                                         for k, (_, _, a_, b_) in enumerate(B["dome_rings"])])
+        else:
+            rig["stars"] = night_sky(cfg, vault, C, RD, OC, oc_r, lip_top, B.get("coffer_backs"))
         report["stars"] = len(rig["stars"])
         report["night"] = True
     return rig
@@ -675,7 +696,7 @@ def _blackbody(k):
     return tuple(min(1.0, max(0.0, x)) for x in (r, g, b))
 
 
-def night_sky(cfg, vault, C, RD, OC, oc_r, lip_top, backs=None):
+def night_sky(cfg, vault, C, RD, OC, oc_r, lip_top, backs=None, catalogue=None):
     """A6 star catalog for the night dome. Returns [(position, flux, sRGB colour, phase, kind)] in room-local Blender
     metres: a star is a point a few centimetres in front of the vault surface a ray from the dome centre hits (or in
     the oculus sky). Magnitudes follow the field-star count law (N(<m) ~ 10^(0.42 m): many faint, a few bright),
@@ -747,6 +768,10 @@ def night_sky(cfg, vault, C, RD, OC, oc_r, lip_top, backs=None):
         return p if math.hypot(p.x, p.y) < oc_r * 1.25 else None
 
     def add(d, m, kind=0):
+        if catalogue is not None:              # A8: the open sky (every direction, at infinity in SHD_Boullee_Stars)
+            if d.normalized().z > 0.02:
+                catalogue.append((C + d.normalized() * 100.0, 10 ** (-0.4 * m), colour(m), rng.random(), kind, -1.0))
+            return
         p = place(d)
         if p is not None:
             out.append((p, 10 ** (-0.4 * m), colour(m), rng.random(), kind))
@@ -779,6 +804,59 @@ def night_sky(cfg, vault, C, RD, OC, oc_r, lip_top, backs=None):
             d = c0 + t1 * rng.gauss(0, spread) + t2 * rng.gauss(0, spread)
             add(d, mag(1.8, 6.8), 2)
     return out
+
+
+def reveal_sky(cfg, vault, C, RD, OC, oc_r, lip_top, backs):
+    """A8 (Ch5_A8_Plan P0): two star sets for the dome that closes over the hall.
+    sky: the A6 catalogue (field + Milky Way band + clusters) as directions from the dome centre: the real sky over the
+         open hall (SHD_Boullee_Stars _SkyMode draws it at infinity), always on; the closed dome hides it, the oculus
+         disc and the gaps between moving rings show it.
+    main: the artificial night sky: ONE star per coffer hole (a second, fainter one in some), at a random spot of the
+         coffer's back panel, magnitudes -0.5..5; each has a reveal time (seconds into the star phase): brightest first,
+         sparse to dense (t = T (i / n)^0.55), and the oculus disc keeps the catalogue stars seen through it (always on,
+         reveal -1). Tuples (position, flux, sRGB colour, phase, kind, reveal); A7's clustered coffer stars are gone."""
+    import random
+    sky = []
+    night_sky(cfg, vault, C, RD, OC, oc_r, lip_top, None, catalogue=sky)
+    rng = random.Random(cfg.get("starSeed", 23) + 101)
+    k = 0.42
+
+    def mag(lo, hi):
+        a, b = 10 ** (k * lo), 10 ** (k * hi)
+        return math.log10(a + (b - a) * rng.random()) / k
+
+    def colour(m):
+        u = rng.random()
+        t = rng.uniform(3400, 4600) if (m < 2.0 and u < 0.2) else (rng.uniform(9500, 13000) if u < 0.12 else rng.uniform(5200, 8500))
+        c = _blackbody(t)
+        g = sum(c) / 3
+        return tuple(g + (x - g) * 0.55 for x in c)
+
+    main = []
+    for q in backs or []:
+        n = 2 if rng.random() < cfg.get("cofferStar2", 0.6) else 1
+        for _ in range(n):
+            u, v = rng.uniform(0.22, 0.78), rng.uniform(0.22, 0.78)
+            p = (q[0] * (1 - u) + q[1] * u) * (1 - v) + (q[3] * (1 - u) + q[2] * u) * v
+            p = p + (C - p).normalized() * 0.03
+            m = mag(-1.2, 4.2)
+            main.append([p, 10 ** (-0.4 * m), colour(m), rng.random(), 0, 0.0])
+    # reveal order: brightest first (with jitter), sparse to dense
+    T = cfg.get("starRevealSeconds", 8.0)
+    order = sorted(range(len(main)), key=lambda i: -(math.log10(main[i][1]) + rng.gauss(0, 0.35)))
+    for rank, i in enumerate(order):
+        main[i][5] = round(T * (rank / max(1, len(order) - 1)) ** 0.55, 4)
+    main = [tuple(m_) for m_ in main]
+    # the oculus disc: the sky stars whose direction passes through the oculus, at the disc (as A6), always on
+    for (p, flux, c, ph, kind, _) in sky:
+        d = (p - C).normalized()
+        if math.asin(min(1.0, d.z)) < OC + math.radians(0.5):
+            continue
+        t = (lip_top - 0.03 - C.z) / d.z
+        pd = C + d * t
+        if math.hypot(pd.x, pd.y) < oc_r * 1.25:
+            main.append((pd, flux, c, ph, kind, -1.0))
+    return main, sky
 
 
 def column(buf, base, h, r, sides=24):
