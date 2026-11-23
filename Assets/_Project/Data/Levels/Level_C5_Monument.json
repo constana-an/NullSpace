@@ -37,6 +37,10 @@
     {
       "on": "MirrorSpotted",
       "show": "Mirror"
+    },
+    {
+      "on": "EnterRotatableRoom",
+      "show": "Rotate"
     }
   ],
   "rooms": [

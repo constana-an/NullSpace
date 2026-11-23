@@ -283,12 +283,13 @@ def build():
         'objectTraversal': True,
         'culling': True,
         'hints': [{'on': 'LevelStart', 'show': 'Move'}, {'on': 'FigureSpotted', 'show': 'Figure'},
-                  {'on': 'MirrorSpotted', 'show': 'Mirror'}],
+                  {'on': 'MirrorSpotted', 'show': 'Mirror'},
+                  {'on': 'EnterRotatableRoom', 'show': 'Rotate'}] + EXTRA['hints'],  # first ROTATE of ch5 is W3
         'rooms': rooms,
         'connections': [{'a': f'Socket_{a}', 'b': f'Socket_{b}'} for a, b in CONNECTIONS],
         'goal': {'roomId': 'Room_N6', 'center': V(0, 0, 0), 'size': V(2, 1, 2)},
         'zones': zones,
-        **{k: v for k, v in EXTRA.items() if v},
+        **{k: v for k, v in EXTRA.items() if v and k != 'hints'},  # zone hints are appended above
     }
 
 
