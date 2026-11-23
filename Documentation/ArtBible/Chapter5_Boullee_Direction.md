@@ -625,3 +625,53 @@ QA 用的 .blend 都是临时文件，跑完已删，不入库。
 - 环在移动时带的是合拢姿态的烘焙光（旋转对称，问题不大，但起拱线附近的叠层偏亮）。
 - 音效是程序合成占位。
 - P1（镜子反射探针、地面光池、影厅“水池”和低角度桥、中距离 Navy、离线膜颜色、铭牌、前厅 / 出口提亮）都没做，挪到 A9。
+
+## 14. A9 穿门视图 `Sandbox_Boullee_02`（2026-11-23，依据 `Ch5_A9_Plan.md`）
+
+P0：已连接、可通行的门膜显示对面房间（与第 1–4 章同一套 `MembraneThroughView` PartnerDoor），保留第 5 章的雪花石膏膜；夜厅 ↔ 白天影桥厅各按自己的曝光拍；绝不拍到合拢中的穹顶；离线 / 未连接的门不显示。
+
+### 14.1 做法
+
+- **共享运行时（`Rendering/MembraneThroughView.cs`，只加可选钩子，缺省全空，第 1–4 章行为不变，EditMode 测试覆盖）**：静态事件 `CaptureStarting(RoomShell, Vector3)` / `CaptureEnded(RoomShell)` 包住每次 `RenderToCubemap`（try/finally）；`ViewGradeOf`（→ 每张膜的 `_ViewGrade`）；`ViewBoxOf`（盒投影用的房间盒）；`MarkRoomStale(room)`（让显示该房间的膜重拍）。
+- **章内组件** `Rendering/BoulleeThroughViewRig.cs`（由 `Editor/BoulleeThroughViewSetup.cs` 在 `BoulleeLevelStyle` 里装上，不进关卡 JSON，无碰撞体）：
+  - 每次采集前把夜光（月光 + 夜环境光）和影桥厅镜面阳光按**采集点**求值（夜 → 镜 → 夜，与每帧顺序一致），采集点先夹进被拍房间内 0.15 m（门中心面在房间内表面之外，原来会拍成没有阳光的灰厅）；采集后按相机复原。
+  - 等级：每个房间一组（EV, 饱和度系数），相机当前等级读 Volume 栈写全局 `_BoulleeEyeGrade`；`SHD_Boullee_Membrane` 把视图乘 2^(view−eye)、饱和度乘 view/eye。从夜厅看白天厅不爆白、不被夜色压灰；从白天厅看夜厅不是黑洞。
+  - 穹顶大厅的盒投影用编译壳 + 穹环的渲染包围盒（游戏盒只有 4 m 高，穹顶会被压扁）。
+  - A8 合穹：过场播放中采集大厅时，环、星钟、光柱临时切到终态（`BoulleeDomeReveal.BeginCapturePose/EndCapturePose`），`Begin()` 时把大厅标脏。
+- **膜着色器** `SHD_Boullee_Membrane`：打开态有视图时，盒投影采样 → 等级补偿 → 远处叠本章膜色薄纱（`_Veil` 0.2、`_ClearFar` 5 m → `_ClearNear` 1.6 m 变清）+ 门边暗口；折到墙外表面（`_Fold`，Forward / DepthOnly / DepthNormals 三个 pass）。离线 / 密封 / 未连接走原来的状态色，不采样。
+- **两处修正**：镜面阳光的内部判定盒各向放大 0.4 m（站在 B 门洞里时原来判在厅外，穿门后两帧灰）；`BoulleeRoomGrade` 相机一帧跳 > 1 m（穿门）时等级直接到位，不再 0.25–0.5 s 渐变（原来穿进白天厅先闪亮再暗下）。
+
+### 14.2 各房间等级
+
+| 房间 | EV | 饱和度系数 |
+|---|---|---|
+| 夜关：穹顶大厅 H | +0.9 | 0.86 |
+| 夜关：其他夜间房（A、E） | 0 | 0.86 |
+| 夜关：白天影桥厅 B（`realtimeSun`） | −0.35 | 1 |
+| 日关：大厅 | +0.4（`DayHallExposure`） | 1 |
+| 日关：其他 | 0 | 1 |
+
+### 14.3 证据
+
+- 每扇门近 / 远各一张（引擎内 1920×1080，UI 关）：`Screenshots/ch5_art/a9_doors/final/a9_<门>_{near,far}.png`（H01 H02 A01 A02 B01 B02 E01 E02）、大厅广角 `a9_H_wide.png`、A8 核对 `a9_A8_mid_closing_real.png`（真实穹顶合拢中）+ `a9_A8_capture_from_A.png`（同一时刻 A-1 膜里是合好的穹顶和星星）。录屏 `a9_through_door.mp4`（H-2 → B 夜进日，再 B-1 → H 日进夜，两次都 `seamless=1`）。已复制到主工作区 `Screenshots/ch5_beauty/a9_select/`（jpg + mp4）。
+- **帧时**（Editor，Game 视图）：稳态开 / 关视图差 ≈ +0.04 ms（噪声内，GPU 均值约 2.8–3.0 ms、CPU 约 2.0 ms）；CONNECT 当帧整张 1024 立方体：采集 2.8–3.3 ms，GPU 当帧最大约 11.4–12.1 ms（平时最大 4.5）；逐面刷新时 GPU 最大 6.7 ms。构建内未量。
+- **测试**：EditMode `BoulleeThroughViewTests`（3 项：夜关 / 日关等级映射、钩子缺省为空）；PlayMode `BoulleeThroughViewPlayTests`（3 项：连接门有视图且带对面等级、离线 / 未连接无视图、大厅盒高 > 30 m；合穹中采集大厅全是终态、采集后复原；从夜厅走进影桥厅，交换后下一帧阳光已开）。
+- **`Tools/verify.sh play`**：EditMode **3575/3575**，PlayMode 全量 **511/511**（改了共享的 `MembraneThroughView`）。
+- **指纹**（对比 `Logs/fp_a8`）：只有 `Sandbox_Boullee_01`、`_02` 各新增 `MembraneThroughView`、`BoulleeThroughViewRig` 两个对象；`Collision/` 行没变。A9 没有改 Blender 几何，asset-qa 不适用。
+
+### 14.4 审查
+
+只读 reviewer 看了 18 张最终图和录屏（逐帧量亮度）：
+- PASS：连接门都显示对面房间（H01 H02 A01 B01 B02 E01）；离线 / 未连接门（A02 E02 A03）只有平涂的深蓝；夜看日不爆白、日看夜不是黑洞；两次穿门都没有闪白、灰帧或薄纱，门边对齐干净。
+- PARTIAL：① 远景薄纱不一致：H01、B01 的远景保留雪花石膏感，H02、E01、A01 在那个距离几乎已经透明；② A8 核对图被 A-1 门楣挡住了大部分穹顶，只能看出藻井和几颗星，证明力不够；③ 夜进日穿门约 0.33 s 后有一帧亮度台阶（录屏 154→155 帧，均值 123→136），对比度同时变平，近处墙块像是往前跳了一点；日进夜方向没有。
+- 其他：膜里的大厅穹顶比真实穹顶暗、星星少（立方体分辨率 / 曝光）；从 H 看 A（H01 近景）很暗，几乎看不清。
+- 本轮没修，全部列进 14.5。
+
+### 14.5 剩余差距
+
+- 夜进日穿门后约 0.33 s 有一帧亮度 / 对比度台阶（reviewer：+13/255，可能还带一点位置跳；原来是闪白），疑似房间 Volume / 暗角切换滞后，未查。
+- 远景薄纱随距离不一致（H02、E01、A01 远景几乎透明），`_ClearFar` 5 m 对大房间偏近。
+- 膜里的夜厅穹顶偏暗、星星少；从 H 看 A 几乎全黑（A 自身很暗，等 P1「前室提亮」）。A8 核对图应补一张仰拍。
+- 膜显示暗房间时，"发光 = 可走" 的雪花石膏提示变弱（远处靠薄纱和门框，近处只剩门框）。
+- 帧时只有 Editor 数字。
+- **P1 全部未做，顺延到 A10**：镜面反射探针、地面光池、影桥厅"水池"感与低机位桥、中距离 Navy 可读性 / 离线膜颜色 / 铭牌、前室与出口提亮、A8 遗留（藻井内星星抖动 0–4 颗、银河带、星星画在体积雾之后、可见的月亮、运动环边缘暗带、光柱噪声、女儿墙层叠）。

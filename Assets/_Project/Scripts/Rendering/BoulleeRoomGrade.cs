@@ -17,6 +17,13 @@ namespace NullSpace.Rendering
         [SerializeField] float fadeSeconds = 0.5f;
         Volume m_Volume;
         Camera m_Camera;
+        Vector3 m_LastEye;
+        bool m_HasEye;
+
+        /// <summary>A9: a camera jump longer than this in one frame (a seamless door crossing, a teleport) snaps the
+        /// grade: the through-view film already showed the other room at its own exposure, so a fade after the swap
+        /// would flash it too bright / too dark.</summary>
+        public const float SnapDistance = 1f;
 
         public void Configure(Bounds bounds, float fade)
         {
@@ -40,6 +47,13 @@ namespace NullSpace.Rendering
         {
             float target = Inside() ? 1f : 0f;
             float step = fadeSeconds > 0f ? Time.unscaledDeltaTime / fadeSeconds : 1f;
+            if (m_Camera != null)
+            {
+                Vector3 eye = m_Camera.transform.position;
+                if (m_HasEye && (eye - m_LastEye).sqrMagnitude > SnapDistance * SnapDistance) step = 1f;
+                m_LastEye = eye;
+                m_HasEye = true;
+            }
             m_Volume.weight = Mathf.MoveTowards(m_Volume.weight, target, step);
         }
     }

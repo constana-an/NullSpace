@@ -12,6 +12,16 @@
 // moves: "there is space behind it"), tinted by the room it leads to (_Far, a per-renderer property block set by
 // Rendering/BoulleeMembraneTint: warm white daylight from the shadow hall, cool night from the dome). Sealed = a
 // dressed stone slab (value 0.10-0.15): coursed joints darker than the face, chamfered edges, no gloss panel.
+// A9 (Ch5_A9_Plan P0): through-view. With a cube from Rendering/MembraneThroughView (PartnerDoor; _HasView = 1, set
+// per renderer with the fold / remap / box data) the open state shows the room on the other side, box-projected through
+// the door pair as SHD_MembraneView does, folded onto the wall's outer face in every pass (the camera swaps rooms on the
+// centre plane and must never clip into the film; the depth passes fold too, or the shaft would be clipped by the
+// unfolded depth). The chapter's veil stays: from beyond _ClearFar the alabaster glow (folds, parallax haze, centre to
+// edge falloff, the dark rebate) lies over the view at _Veil opacity; it fades with the eye's distance to the door and is
+// gone within _ClearNear, where the film is clear glass and the crossing lines up with the real room. The view keeps
+// its own room's grade: x 2^(view EV - eye EV) and saturation x view / eye (_ViewGrade per film, _BoulleeEyeGrade global;
+// Rendering/BoulleeThroughViewRig; the camera's grade then applies the eye's on top), so the sunlit shadow hall seen
+// from the night hall is its daylight, not burnt white or greyed by the night grade.
 // Hand-written HLSL (project rule: no Shader Graph). SRP Batcher compatible.
 Shader "NullSpace/SHD_Boullee_Membrane"
 {
@@ -26,10 +36,57 @@ Shader "NullSpace/SHD_Boullee_Membrane"
         [HDR] _Far ("Open: the colour of the room behind (per renderer)", Color) = (0.43, 0.36, 0.265, 1)
         _Haze ("Open: parallax haze depth (m)", Float) = 1.6
         _Exposure ("Exposure", Float) = 1
+        _Veil ("View: veil opacity at a distance", Range(0, 1)) = 0.2
+        _ClearNear ("View: fully clear within (m)", Float) = 1.6
+        _ClearFar ("View: full veil beyond (m)", Float) = 5
+        _HasView ("Has view (set per membrane)", Float) = 0
+        _ViewGrade ("View: partner room grade (EV, saturation factor; per membrane)", Vector) = (0, 1, 0, 0)
+        _Fold ("Outward axis (object, xyz) and outer-face offset (object, w)", Vector) = (0, 0, 1, 0)
+        _PlaneWS ("Film centre plane (world)", Vector) = (0, 0, 1, 0)
     }
     SubShader
     {
         Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        float _BoulleeNight;   // global (A6)
+        float4 _BoulleeEyeGrade;   // global (A9, BoulleeThroughViewRig): the camera's grade (EV, saturation factor)
+        TEXTURECUBE(_ViewCube); SAMPLER(sampler_ViewCube);
+        CBUFFER_START(UnityPerMaterial)
+            float _State;
+            half4 _Glow;
+            half4 _GlowEdge;
+            half4 _Stone;
+            half4 _Offline;
+            float _Rebate;
+            half _Exposure;
+            half4 _Far;
+            float _Haze;
+            half _Veil;
+            float _ClearNear;
+            float _ClearFar;
+            float _HasView;
+            float4 _ViewGrade;
+            float4 _Fold;
+            float4 _PlaneWS;
+            float4x4 _Remap;          // this side world -> partner side world
+            float4 _BoxMin;
+            float4 _BoxMax;
+            float4 _CapturePos;
+        CBUFFER_END
+
+        // with a view, fold the box onto the wall's outer face (as SHD_MembraneView): the outward half lands on it, the
+        // room-facing half 2 mm beyond
+        float3 FoldOS(float3 p)
+        {
+            if (_HasView > 0.5 && _Fold.w > 0)
+            {
+                float along = dot(p, _Fold.xyz);
+                p += _Fold.xyz * ((along > 0 ? _Fold.w : _Fold.w + 0.002) - along);
+            }
+            return p;
+        }
+        ENDHLSL
         Pass
         {
             Name "BoulleeMembrane"
@@ -43,18 +100,7 @@ Shader "NullSpace/SHD_Boullee_Membrane"
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
-            float _BoulleeNight;   // global (A6)
-            CBUFFER_START(UnityPerMaterial)
-                float _State;
-                half4 _Glow;
-                half4 _GlowEdge;
-                half4 _Stone;
-                half4 _Offline;
-                float _Rebate;
-                half _Exposure;
-                half4 _Far;
-                float _Haze;
-            CBUFFER_END
+
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings
@@ -84,7 +130,7 @@ Shader "NullSpace/SHD_Boullee_Membrane"
                 o.face = float4(input.positionOS[across] * len[across], input.positionOS[up] * len[up], len[across] * 0.5, len[up] * 0.5);
                 o.axisAcross = (across == 0 ? c0 : (across == 1 ? c1 : c2)) / len[across];
                 o.axisUp = (up == 0 ? c0 : (up == 1 ? c1 : c2)) / len[up];
-                o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                o.positionWS = TransformObjectToWorld(FoldOS(input.positionOS.xyz));
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 return o;
@@ -131,6 +177,30 @@ Shader "NullSpace/SHD_Boullee_Membrane"
                     half3 veil = lerp(_Glow.rgb, far / max(dot(far, lw), 1e-3h) * dot(_Glow.rgb, lw), 0.6h);
                     half3 glow = veil * fall * (0.62h + 0.62h * haze) * (0.93h + 0.14h * folds);
                     c = glow * lerp(0.55, 1.0, rebate);
+                    [branch] if (_HasView > 0.5)
+                    {
+                        // A9: the room behind (box projection through the door pair), in its own exposure
+                        float3 cam = _WorldSpaceCameraPos;
+                        half far = smoothstep(_ClearNear, _ClearFar, abs(dot(_PlaneWS.xyz, cam) + _PlaneWS.w));
+                        float3 rp = mul(_Remap, float4(i.positionWS, 1)).xyz;
+                        float3 rd = normalize(mul((float3x3)_Remap, vdir));
+                        float3 tf = max((_BoxMax.xyz - rp) / rd, (_BoxMin.xyz - rp) / rd);
+                        float tt = min(min(tf.x, tf.y), tf.z);
+                        float3 hit = rp + rd * max(tt, 0);
+                        half3 room = SAMPLE_TEXTURECUBE(_ViewCube, sampler_ViewCube, hit - _CapturePos.xyz).rgb
+                                     * exp2(_ViewGrade.x - _BoulleeEyeGrade.x);
+                        half luma = dot(room, half3(0.2126h, 0.7152h, 0.0722h));
+                        room = max(luma + (room - luma) * (_ViewGrade.y / max(_BoulleeEyeGrade.y, 0.05)), 0);
+                        // the veil: the glow over the view, thicker where the haze is (depth), gone near the door;
+                        // without the glow's own veil hue (the room behind gives the hue now)
+                        half3 own = _Glow.rgb * fall * (0.62h + 0.62h * haze) * (0.93h + 0.14h * folds);
+                        half a = far * _Veil * (0.75h + 0.5h * haze);
+                        half3 v = lerp(room, own * (_Exposure * 0.7), a);
+                        // the dark rebate into the frame's groove: only from a distance (at the crossing it would be a
+                        // dark frame round the screen)
+                        v *= lerp(1.0, lerp(0.55, 1.0, rebate), far);
+                        return half4(v, 1);
+                    }
                 }
                 else if (_State < 1.5)
                 {
@@ -193,7 +263,7 @@ Shader "NullSpace/SHD_Boullee_Membrane"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             struct A { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Vd { float4 positionCS : SV_POSITION; };
-            Vd DepthVert(A i) { Vd o; UNITY_SETUP_INSTANCE_ID(i); o.positionCS = TransformObjectToHClip(i.positionOS.xyz); return o; }
+            Vd DepthVert(A i) { Vd o; UNITY_SETUP_INSTANCE_ID(i); o.positionCS = TransformObjectToHClip(FoldOS(i.positionOS.xyz)); return o; }
             half DepthFrag(Vd i) : SV_Target { return 0; }
             ENDHLSL
         }
@@ -213,7 +283,7 @@ Shader "NullSpace/SHD_Boullee_Membrane"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             struct A { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Vd { float4 positionCS : SV_POSITION; float3 n : TEXCOORD0; };
-            Vd DNVert(A i) { Vd o; UNITY_SETUP_INSTANCE_ID(i); o.positionCS = TransformObjectToHClip(i.positionOS.xyz); o.n = TransformObjectToWorldNormal(i.normalOS); return o; }
+            Vd DNVert(A i) { Vd o; UNITY_SETUP_INSTANCE_ID(i); o.positionCS = TransformObjectToHClip(FoldOS(i.positionOS.xyz)); o.n = TransformObjectToWorldNormal(i.normalOS); return o; }
             half4 DNFrag(Vd i) : SV_Target { return half4(normalize(i.n), 0); }
             ENDHLSL
         }

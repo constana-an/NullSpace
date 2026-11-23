@@ -182,7 +182,10 @@ namespace NullSpace.EditorTools
             if (sun != null)
             {
                 var lightGo = new GameObject($"BoulleeMirrorLight_{m.id}");
-                var bounds = new Bounds(room.position + Vector3.up * (room.size.y * 0.5f), room.size);
+                // A9: + 0.4 like the other per-room rigs (grade, night light): a seamless crossing lands the camera on the
+                // door's centre plane, in the wall, and the hall's light must already be on there (it showed two grey,
+                // sunless frames after crossing in from the night hall)
+                var bounds = new Bounds(room.position + Vector3.up * (room.size.y * 0.5f), room.size + Vector3.one * 0.4f);
                 lightGo.AddComponent<BoulleeMirrorLight>().Configure(sun, controller, bounds, ReflectedLightColour, ReflectedLightIntensity);
             }
             return 1 + cranks.Count;

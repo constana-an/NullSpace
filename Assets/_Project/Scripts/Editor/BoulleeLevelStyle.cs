@@ -96,6 +96,7 @@ namespace NullSpace.EditorTools
             m_PendingDomes.Clear();
             NightRig(ctx, compiledRooms);
             BoulleeShadowHallStyle.Decorate(ctx, compiledRooms);
+            BoulleeThroughViewSetup.Install(ctx, compiledRooms);   // A9: after the night rig, shadow hall and doors
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
         }
 
@@ -411,7 +412,7 @@ namespace NullSpace.EditorTools
             var color = Override<ColorAdjustments>(profile);
             color.postExposure.Override(hall ? NightHallExposure : NightRoomExposure);
             color.contrast.Override(hall ? 10f : 14f);
-            color.saturation.Override(-14f);
+            color.saturation.Override(NightSaturation);
             Override<Vignette>(profile).intensity.Override(0.3f);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
@@ -437,6 +438,10 @@ namespace NullSpace.EditorTools
         }
 
         public const float DuskExposure = -0.35f;
+        /// <summary>A6: the night grades' saturation (%).</summary>
+        public const float NightSaturation = -14f;
+        /// <summary>A5: the day level's dome hall grade.</summary>
+        public const float DayHallExposure = 0.4f;
         // A7 (Ch5_A7_Plan §4): +0.9 EV and contrast 10 in the hall: with the new light pools, cove wash and shaft the
         // eye-level frames 03 / 05 still had > 90 % of pixels below 0.15 at 0 EV / 18 (the plan's acceptance line)
         public const float NightHallExposure = 0.9f;
@@ -536,7 +541,7 @@ namespace NullSpace.EditorTools
                 AssetDatabase.CreateAsset(profile, path);
             }
             var color = Override<ColorAdjustments>(profile);
-            color.postExposure.Override(0.4f);
+            color.postExposure.Override(DayHallExposure);
             color.contrast.Override(32f);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();

@@ -62,9 +62,20 @@ namespace NullSpace.Rendering
 
         void LateUpdate()
         {
-            if (mainLight == null || mirror == null) return;
             Camera cam = Camera.main;
-            bool inside = cam != null && hall.Contains(cam.transform.position);
+            if (cam != null) EvaluateFor(cam.transform.position);
+            else if (m_Active) { Restore(); m_Active = false; }
+        }
+
+        /// <summary>
+        /// The mirror sun on (eye inside the hall) or the saved light back (outside). Every frame for the camera; A9:
+        /// also around a through-view capture (<see cref="BoulleeThroughViewRig"/>), after the night rig going in and
+        /// before it coming back.
+        /// </summary>
+        public void EvaluateFor(Vector3 eye)
+        {
+            if (mainLight == null || mirror == null) return;
+            bool inside = hall.Contains(eye);
             if (inside && !m_Active)
             {
                 Save();

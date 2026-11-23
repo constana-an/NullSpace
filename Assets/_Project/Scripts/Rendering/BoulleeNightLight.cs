@@ -50,11 +50,8 @@ namespace NullSpace.Rendering
             }
         }
 
-        bool InNightRoom()
+        bool InNightRoom(Vector3 p)
         {
-            if (m_Camera == null) m_Camera = Camera.main;
-            if (m_Camera == null) return false;
-            Vector3 p = m_Camera.transform.position;
             foreach (Bounds b in rooms)
                 if (b.Contains(p)) return true;
             return false;
@@ -62,7 +59,19 @@ namespace NullSpace.Rendering
 
         void LateUpdate()
         {
-            int state = InNightRoom() ? 1 : 0;
+            if (m_Camera == null) m_Camera = Camera.main;
+            if (m_Camera == null) return;
+            EvaluateFor(m_Camera.transform.position);
+        }
+
+        /// <summary>
+        /// Sets the night or day rig as if the eye were at <paramref name="eye"/>. Called every frame for the camera;
+        /// A9: also by <see cref="BoulleeThroughViewRig"/> around a through-view capture, so a room is captured in its
+        /// own light (then called again for the camera).
+        /// </summary>
+        public void EvaluateFor(Vector3 eye)
+        {
+            int state = InNightRoom(eye) ? 1 : 0;
             if (state == 1 && mainLight != null)
             {
                 // every frame: leaving the shadow hall, BoulleeMirrorLight (70) restores its saved day light after us

@@ -2,6 +2,7 @@ using System;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
+using NullSpace.Rooms;
 using UnityEngine;
 
 namespace NullSpace.Rendering
@@ -198,6 +199,10 @@ namespace NullSpace.Rendering
             else PlayGrind();
             Debug.Log($"[Playtest] dome_reveal level={levelId} reduced={m_Timeline.Reduced.ToString().ToLowerInvariant()} rings={rings.Length}");
             Apply(0f);
+            // A9: the films that show the hall were captured with the open dome; re-capture them (in the end state)
+            RoomShell hall = GetComponentInParent<RoomShell>();
+            MembraneThroughView view = FindAnyObjectByType<MembraneThroughView>();
+            if (hall != null && view != null) view.MarkRoomStale(hall);
             Started?.Invoke(m_Timeline.Reduced);
         }
 
@@ -215,6 +220,25 @@ namespace NullSpace.Rendering
                 Debug.Log($"[Playtest] dome_reveal_done level={levelId} after={m_T:F1}");
                 Finished?.Invoke();
             }
+        }
+
+        /// <summary>
+        /// A9: a through-view capture of the hall never records the dome half closed. While the moment plays, the
+        /// capture sees the end state (closed dome, every star); before it starts, the open dome as it is (the reveal
+        /// has not happened yet). <see cref="EndCapturePose"/> puts the running pose back.
+        /// </summary>
+        public void BeginCapturePose()
+        {
+            if (State != Phase.Playing) return;
+            for (int i = 0; i < rings.Length; i++)
+                if (rings[i] != null) rings[i].localScale = m_BaseScale[i];
+            ClosedGlobals();
+            SetShaft(1f);
+        }
+
+        public void EndCapturePose()
+        {
+            if (State == Phase.Playing) Apply(m_T);
         }
 
         static void ClosedGlobals()
