@@ -40,16 +40,16 @@
       "roomId": "Room_H",
       "form": "domeHall",
       "floorRadius": 10.0,
-      "plinthHeight": 4.0,
-      "tiers": 6,
-      "rise": 0.9,
-      "tread": 1.2,
+      "plinthHeight": 5.0,
+      "tiers": 12,
+      "rise": 0.45,
+      "tread": 0.6,
       "domeRadius": 19.0,
       "springing": 17.0,
       "columns": 40,
       "oculusDeg": 81.0,
       "bayWidth": 10.0,
-      "bayCeiling": 3.75,
+      "bayCeiling": 4.4,
       "segments": 192,
       "stars": 0.0,
       "starSize": 0.1,
@@ -62,18 +62,24 @@
       },
       "sunAngle": 0.53,
       "sunStrength": 0.6,
-      "fillPower": 90.0,
+      "fillPower": 200.0,
       "bouncePower": 20.0,
       "night": true,
       "skyStrength": 0.05,
       "vaultPower": 600.0,
-      "slotPower": 5.0,
-      "covePower": 8.0,
-      "doorLampPower": 30.0,
+      "covePower": 4.0,
+      "doorLampPower": 8.0,
       "doorLamps": {
-        "Socket_H_02": 42.0
+        "Socket_H_02": 11.0
       },
-      "tierPower": 0.2
+      "tierPower": 0.0,
+      "nosing": 0.04,
+      "nosingHeight": 0.05,
+      "poolPower": 40.0,
+      "poolSpacing": 2.6,
+      "starField": 6500,
+      "starBand": 13000,
+      "ribStars": 0.12
     },
     {
       "levelId": "Sandbox_Boullee_02",
@@ -83,9 +89,9 @@
       "lampPower": 4.0,
       "bouncePower": 0.0,
       "night": true,
-      "doorLampPower": 8.0,
+      "doorLampPower": 4.0,
       "doorLamps": {
-        "Socket_A_01": 35.0
+        "Socket_A_01": 11.0
       }
     },
     {
@@ -96,7 +102,7 @@
       "lampPower": 6.0,
       "bouncePower": 0.0,
       "night": true,
-      "doorLampPower": 12.0
+      "doorLampPower": 5.0
     },
     {
       "levelId": "Sandbox_Boullee_02",
@@ -108,7 +114,9 @@
       "sunStrength": 18.0,
       "sunAngle": 1.4,
       "diffuseBounces": 8,
-      "pitGlowPower": 150.0
+      "pitGlowPower": 150.0,
+      "pitStep": 0.0,
+      "oculusThroat": 3.0
     }
   ]
 }

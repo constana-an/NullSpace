@@ -61,7 +61,9 @@ def load_rooms_cfg(level_id, room_id):
                      "night", "sunColour", "skyColour", "fillColour", "bounceColour", "vaultColour", "slotPower",
                      "slotColour", "covePower", "coveColour", "doorLampPower", "doorLamps", "lampColour", "starSeed",
                      "starFaintest", "milkyWayPole", "starField", "starBand", "bandWidthDeg", "starClusters", "tierPower",
-                     "tierColour"}
+                     "tierColour",
+                     # A7: stone light pools round the floor, stars kept mostly in the coffer holes, the vault's moon fill
+                     "poolPower", "poolSpacing", "poolColour", "ribStars"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")

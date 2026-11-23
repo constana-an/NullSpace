@@ -1,20 +1,20 @@
 {
  "levelId": "Sandbox_Boullee_02",
  "roomId": "Room_B",
- "hash": "4a3593db053e37e3eef179aa150fa067fc655e684f740f9ff985e0f05075f9a0",
+ "hash": "e0c3417661c99b06e783d94b95e6541c4ea614a07b02b793fc88a2cd38731bc3",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "d73636d217e12238c0d1c43dba5a8898a3d3823564de55a5d39c5baa6088fd3d",
+ "scriptVersion": "6a660d02e26cf36677dc616a09c11a8c9fea43be66c3b7cda07cc114eb051476",
  "form": "pitHall",
  "lightmap": 1024,
- "texelsPerMetre": 15.34,
- "charts": 65,
- "lightMappedArea": 2208,
- "vertexLitArea": 582,
- "triangles": 19118,
+ "texelsPerMetre": 15.56,
+ "charts": 49,
+ "lightMappedArea": 2276,
+ "vertexLitArea": 572,
+ "triangles": 18820,
  "partTriangles": {
-  "lm": 640,
-  "vx": 18476,
-  "fx": 2
+  "lm": 608,
+  "vx": 18084,
+  "fx": 128
  },
  "hiddenFixtures": [
   "Bank_Near",
@@ -34,7 +34,7 @@
   "coffers": 46,
   "shaft": {
    "x": 1.705,
-   "y": 18.8,
+   "y": 19.5,
    "z": -11.038,
    "half": 1.4
   },
@@ -45,16 +45,16 @@
   }
  },
  "bakeStats": {
-  "max": 5.810873508453369,
-  "p10": 0.0255366712808609,
-  "p50": 0.13420343399047852,
-  "p90": 0.37842199206352234,
-  "p99": 0.7096303701400757,
-  "invalid": 4877
+  "max": 5.80352783203125,
+  "p10": 0.033026982098817825,
+  "p50": 0.13586737215518951,
+  "p90": 0.3933394253253937,
+  "p99": 0.7262067794799805,
+  "invalid": 4909
  },
  "samples": 512,
- "bakeSeconds": 75.0,
- "totalSeconds": 76.1,
+ "bakeSeconds": 46.1,
+ "totalSeconds": 46.7,
  "realtimeSun": true,
  "sunTravel": {
   "x": -0.04915,

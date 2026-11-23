@@ -175,9 +175,10 @@ def ashlar(g):
     stone = g.add(stone, g.mul(g.sub(bed, 0.5), 0.02))
     # worn arrises: a little lighter where the edge is chipped / handled (arris = 0 at the edge -> 1 inside)
     wear = g.mul(g.sub(1.0, arris), g.sstep(0.42, 0.62, wear_n))
-    stone = g.mul(stone, g.add(1.0, g.mul(wear, 0.045)))
+    # A7 (P3.1): no lighter arrises any more (the joints must never read lighter than the face)
+    stone = g.mul(stone, g.add(1.0, g.mul(wear, 0.0)))
     stone = g.mul(stone, g.sub(1.0, g.mul(pores(g, 0.0021, 21.0, 0.80, 0.86), 0.10)))
-    value = g.mixf(jm, g.mul(stone, 0.87), stone)                            # joint 13 % darker
+    value = g.mixf(jm, g.mul(stone, 0.86), stone)                            # joint 14 % darker (A7: 10-15 %)
     height = bevel_height(g, fu, fv, 0.0125, 0.025, 0.0035, 0.007)           # 1.5 cm bevel, ~4 mm joint
     height = g.add(height, g.mul(g.sub(cloud, 0.5), 0.04))                  # a faint dressed-face undulation
     return dict(value=value, height=height, hue=hue)
@@ -255,13 +256,21 @@ def hall_floor(g, span=24.0, ring=1.6, inlay=0.05, slab=2.4):
     tone = g.white(band, g.mod(seg, nseg), 11.0)
     cloud = g.plain_noise(x, y, 0.45, detail=4.0, seed=3.0)
     grain = g.plain_noise(x, y, 18.0, detail=2.0, seed=8.0)
-    centre = g.sub(1.0, g.sstep(0.35, 0.5, r))                              # a dark inlaid centre disc
+    # A7 (P1.7): the centre is an intentional emblem, not a dark "drain" disc: a paler stone medallion (r 0.55 m) with
+    # a thin dark ring at 0.62 m and eight fine rays (a compass rose inlaid flush)
+    disc = g.sub(1.0, g.sstep(0.54, 0.56, r))
+    ring0 = g.sub(1.0, g.sstep(0.010, 0.018, g.m("ABSOLUTE", g.sub(r, 0.62))))
+    fa8 = g.fract(g.add(g.mul(g.m("DIVIDE", theta, 2 * math.pi), 8.0), 0.5))
+    dray = g.mul(g.mn(fa8, g.sub(1.0, fa8)), g.mul(r, 2 * math.pi / 8.0))
+    rays = g.mul(g.sub(1.0, g.sstep(0.006, 0.012, dray)), g.mul(g.sstep(0.10, 0.14, r), g.sub(1.0, g.sstep(0.50, 0.54, r))))
     s = g.add(0.82, g.mul(g.sub(tone, 0.5), 0.06))
     s = g.add(s, g.mul(g.sub(cloud, 0.5), 0.10))
     s = g.add(s, g.mul(g.sub(grain, 0.5), 0.04))
     s = g.mixf(g.mul(joint, 0.5), s, g.mul(s, 0.88))
     s = g.mixf(ring_line, s, 0.36)
-    s = g.mixf(centre, s, 0.36)
+    s = g.mixf(disc, s, g.mul(s, 1.10))
+    s = g.mixf(ring0, s, 0.36)
+    s = g.mixf(rays, s, g.mul(s, 0.62))
     # height: slab joints sunk (3 cm wide arris at 12 mm/px reads only as a soft groove), inlays flush
     h = g.sstep(0.004, 0.03, da)
     return dict(value=s, height=g.add(0.4, g.mul(h, 0.6)), hue=None)

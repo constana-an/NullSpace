@@ -37,49 +37,57 @@ SLAB_TILE = 4.0        # Slab texture: 2 x 2 slabs of 2 m
 # A4 value ranges (Documentation/ArtBible/Ch5_A4_Blender_Lookdev_Rules.md §1, sRGB): light stone 195-215 (surrounds,
 # treads, entablature, columns, coping), mid 150-175 (coursed walls, plinth, risers, drum, ceilings), dark 45-70
 # (bands, socles, thresholds, plaque beds, pit walls). Roughness is in each texture's alpha (gen_textures.py).
+# A7 (Ch5_A7_Plan P1.3 / P3.1-2): ONE neutral limestone family for every room, night and day (pale grey-beige; the
+# light makes it blue-grey under the moon or warm white in the sun, never the albedo): chroma cut to about a third of
+# A4-A6's, the value ranges kept. Mouldings (string course, pilaster bases and caps) are the wall's own stone, a step
+# lighter or darker, reading by their volume; the dark polished family stays only for the door's threshold, socles and
+# plaque bed (the door language). The pit is the same ashlar, darker only by its light (bake + depth gradient).
 KEYS = {
     # key: (texture id, sRGB tint, (block width, row height) in metres for Ashlar | metres per repeat | None)
-    "wall": (TEX["Ashlar"], "#ADA493", ASHLAR_MODULE),
+    "wall": (TEX["Ashlar"], "#AAA69E", ASHLAR_MODULE),
     # A5 (review ②): the dome hall's lower order is 10-15 % darker than A4 (plinth, risers, treads) so the sun pool and
     # the dome carry the value range; treads stay lighter than risers (separate treads at eye level)
-    "riser": (TEX["Ashlar"], "#8E8676", ASHLAR_MODULE),
-    "tread": (TEX["Ashlar"], "#BDB4A3", ASHLAR_MODULE),
-    "drum": (TEX["Ashlar"], "#A39B8A", ASHLAR_MODULE),
-    "plinth": (TEX["Ashlar"], "#958D7D", ASHLAR_MODULE),
-    "entab": (TEX["Smooth"], "#D6CEBE", 3.0),
-    "column": (TEX["Smooth"], "#D4CCBB", 2.0),
-    "dome": (TEX["Smooth"], "#4A463F", 3.0),
+    "riser": (TEX["Ashlar"], "#8B8881", ASHLAR_MODULE),
+    "tread": (TEX["Ashlar"], "#BAB6AE", ASHLAR_MODULE),
+    "drum": (TEX["Ashlar"], "#A09C94", ASHLAR_MODULE),
+    "plinth": (TEX["Ashlar"], "#928E86", ASHLAR_MODULE),
+    "entab": (TEX["Smooth"], "#D2CEC6", 3.0),
+    "column": (TEX["Smooth"], "#D0CCC3", 2.0),
+    "dome": (TEX["Smooth"], "#A8A49C", 3.0),
     # dark stone family (A4): one polished near-black stone for bands, socles, thresholds, plaque beds
-    "band": (TEX["Dark"], "#3A3632", 1.6),
-    "tablet": (TEX["Dark"], "#383430", 1.2),
-    "darkstone": (TEX["Dark"], "#36322E", 1.2),
-    "sill": (TEX["Dark"], "#3C3833", 1.0),
+    "band": (TEX["Dark"], "#383735", 1.6),
+    "tablet": (TEX["Dark"], "#363533", 1.2),
+    "darkstone": (TEX["Dark"], "#343331", 1.2),
+    "sill": (TEX["Dark"], "#3A3936", 1.0),
     # A5 architecture (review ③): mouldings in dressed limestone; the shadow hall's string course is a matte (not
     # polished: no sky-blue reflection lines) dark stone band, proud of the wall
-    "cornice": (TEX["Smooth"], "#D2C9B8", 1.5),
-    "pilaster": (TEX["Smooth"], "#BFB6A5", 2.0),
-    "coffer": (TEX["Smooth"], "#B9B19F", 2.0),
-    "coffer_back": (TEX["Smooth"], "#A49C8B", 2.0),
-    "string": (TEX["Dark"], "#4E4943", 1.6),
+    "cornice": (TEX["Smooth"], "#B6B2AA", 1.5),
+    "pilaster": (TEX["Smooth"], "#B0ACA4", 2.0),
+    "coffer": (TEX["Smooth"], "#B6B2AA", 2.0),
+    "coffer_back": (TEX["Smooth"], "#A29E96", 2.0),
+    "string": (TEX["Smooth"], "#9E9A92", 1.6),
     # door surrounds: a slightly warmer, finer dressed limestone than the coursed walls (reads as a separate stone set in)
-    "surround": (TEX["Smooth"], "#D3CAB9", 1.2),
-    "coping": (TEX["Smooth"], "#CFC6B5", 1.5),
+    "surround": (TEX["Smooth"], "#CFCBC3", 1.2),
+    "coping": (TEX["Smooth"], "#CCC8C0", 1.5),
     # pit (A5, review ①): dark, rough, no reflection (finish PIT); the top course under the coping is the chapter's
     # large ashlar, everything below is small brick-stone, the floor ~#2A2622; the shader darkens below walkway - 1 m
-    "pit": (TEX["Ashlar"], "#47423C", ASHLAR_MODULE),
-    "pit_low": (TEX["Brick"], "#34302B", BRICK_MODULE),
-    "pit_ledge": (TEX["Smooth"], "#6A645A", 2.0),
-    "pit_floor": (TEX["Slab"], "#2A2622", SLAB_TILE),
-    "hall_floor": (TEX["HallFloor"], "#BFB3A0", None),
-    "slab_floor": (TEX["Slab"], "#BBAF9C", SLAB_TILE),
+    "pit": (TEX["Ashlar"], "#7A7770", ASHLAR_MODULE),
+    "pit_low": (TEX["Ashlar"], "#5A5853", ASHLAR_MODULE),
+    "pit_ledge": (TEX["Smooth"], "#64625C", 2.0),
+    "pit_floor": (TEX["Brick"], "#4A4844", BRICK_MODULE),
+    "hall_floor": (TEX["HallFloor"], "#BCB8B0", None),
+    "slab_floor": (TEX["Slab"], "#B8B4AC", SLAB_TILE),
     "ceiling": (TEX["Smooth"], "#B3AB9A", 3.0),
     "star": (FLAT, "#EAF0FF", None),
-    "sky": (FLAT, "#9EC4EE", None),
+    "sky": (FLAT, "#8FB2DC", None),
+    # A7 (P3.7): the shadow hall's skylight is graded (pale near the sun, deeper blue away from it)
+    "sky_hi": (FLAT, "#AFC8E4", None),
+    "sky_lo": (FLAT, "#5E86B8", None),
     # A6 night dome: the moonlit sky in the oculus (x _UnlitLight), the low warm guide-light slots / lamp lenses
     # (x _Emissive: about 1.7 / 0.9 / 0.4 linear, a 2000-2400 K glow)
     "night_sky": (FLAT, "#1B2538", None),
-    "glow": (FLAT, "#2A1D10", None),
-    "lens": (FLAT, "#22190F", None),
+    "glow": (FLAT, "#18130E", None),
+    "lens": (FLAT, "#221B14", None),
 }
 
 

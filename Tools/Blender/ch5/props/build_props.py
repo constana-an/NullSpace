@@ -44,8 +44,8 @@ P.KEYS.update({
     "p_smooth": (P.TEX["Smooth"], "#D4CCBB", 1.5),
     "p_band": (P.FLAT, "#3A3632", None),
     "p_tick": (P.FLAT, "#CDBF9F", None),
-    "p_bronze": (P.TEX["Smooth"], "#CDB17A", 0.8),
-    "p_bronze_dark": (P.TEX["Smooth"], "#B89E6E", 0.8),
+    "p_bronze": (P.TEX["Smooth"], "#BCA680", 0.8),        # A7: desaturated brass (hue ~40 deg; A4 #CDB17A)
+    "p_bronze_dark": (P.TEX["Smooth"], "#9E8C6A", 0.8),   # A7: A4 #B89E6E
     "p_mirror": (P.FLAT, "#D9DDE0", None),
     "p_signal": (P.TEX["Smooth"], "#C8322B", 0.8),
     "p_post": (P.TEX["Smooth"], "#D0C7B6", 1.5),
@@ -57,6 +57,18 @@ P.KEYS.update({
     "p_frame_bronze": (P.TEX["Smooth"], "#D4B880", 0.6),
     "p_frame_red": (P.TEX["Smooth"], "#B3312A", 0.6),
     "p_gilt": (P.TEX["Smooth"], "#EAD39A", 0.6),
+    # A7 (Ch5_A7_Plan P2.1): the door's state colour is an enamel / coloured-stone LINING of the opening's reveal (the
+    # 4-6 cm faces inside the frame), the outer moulding stays brass: Signal Red = reconfigurable, Navy = fixed; a red
+    # keystone over a reconfigurable door. Brass desaturated to hue ~40 deg (P3.5).
+    "p_lining_red": (P.TEX["Smooth"], "#B8302C", 0.6),
+    "p_lining_navy": (P.TEX["Smooth"], "#2E3F80", 0.6),
+    "p_brass": (P.TEX["Smooth"], "#B9A47E", 0.6),
+    "p_brass_dark": (P.TEX["Smooth"], "#9A8866", 0.8),
+    # A7 (P2.5): the plaque is dressed limestone with incised letters and a brass fillet (not a polished black board)
+    "p_plaque": (P.TEX["Smooth"], "#A9A59D", 0.9),
+    # A7 (P3.8): the casters' dressed limestone (the chapter's stone; detail by grooves, not colour bands)
+    "p_caster": (P.TEX["Ashlar"], "#AAA69E", (1.2, 0.6)),
+    "p_caster_dressed": (P.TEX["Smooth"], "#B6B2AA", 1.5),
 })
 POLISH = 7     # prop shader mode: polished dark stone (diffuse + clear-coat reflection)
 
@@ -292,15 +304,16 @@ def build_crank():
 # Low hand-wheel (A4: the A2 crank's upright wheel filled the lower half of the view while the player held the preview;
 # this one lies flat on a waist-high bollard, so looking at it the chasm stays in the upper half of the screen).
 # Fits the gameplay collider (0.6 x 1.1 x 0.6 m, Crank_<id>); the wheel turns about the vertical axis.
-LOW_WHEEL_Z = 1.04
+LOW_WHEEL_Z = 0.90      # A7 (P3.6): 1.04 -> 0.90, on a stone pier
 
 
 def build_crank_low():
     post = TBuf("Crank_Post")
-    column_box(post, 0.26, 0.26, [(0.0, 0.12, "p_plinth")])
-    column_box(post, 0.17, 0.17, [(0.12, 0.80, "p_post"), (0.80, 0.86, "p_dark")], bottom=False)
-    column_box(post, 0.23, 0.23, [(0.86, 0.95, "p_smooth")], bottom=False)
-    at(post, tr(0, 0, 0.95))
+    # A7 (P3.6): a squat dressed-stone pier (the chapter's limestone), not a slim post with a dark collar
+    column_box(post, 0.29, 0.29, [(0.0, 0.10, "p_caster_dressed")])
+    column_box(post, 0.24, 0.24, [(0.10, 0.70, "p_caster")], bottom=False)
+    column_box(post, 0.28, 0.28, [(0.70, 0.81, "p_caster_dressed")], bottom=False)
+    at(post, tr(0, 0, 0.81))
     cyl(post, 0.10, 0.0, 0.035, "p_bronze_dark", 32, METAL, bottom=False)
     cyl(post, 0.045, 0.035, 0.08, "p_bronze", 24, METAL, bottom=False)
     at(post, Matrix.Identity(4))
@@ -308,14 +321,14 @@ def build_crank_low():
     wheel = TBuf("Crank_Wheel")
     W = LOW_WHEEL_Z
     at(wheel, tr(0, 0, W))
-    ring(wheel, 0.255, 0.29, -0.018, 0.018, "p_signal", 72, POLISH)       # red lacquer: dielectric, glossy
+    ring(wheel, 0.255, 0.29, -0.018, 0.018, "p_bronze_dark", 72, METAL)   # A7: brass, not red (red = reconfigurable door)
     lathe(wheel, [(0.30, -0.012, 0.30, 0.012, "p_bronze", -1, 0), (0.29, 0.012, 0.30, 0.012, "p_bronze", 1, 0),
                   (0.29, -0.012, 0.30, -0.012, "p_bronze", -1, 0)], 72, METAL)   # a brass tyre on the rim's outside
     cyl(wheel, 0.06, -0.04, 0.035, "p_bronze", 32, METAL)
     cyl(wheel, 0.03, 0.035, 0.06, "p_bronze_dark", 24, METAL, bottom=False)
     for k in range(5):
         at(wheel, tr(0, 0, W) @ rot_z(90 + 72 * k))
-        box(wheel, (0.055, -0.011, -0.011), (0.26, 0.011, 0.011), "p_signal", POLISH)
+        box(wheel, (0.055, -0.011, -0.011), (0.26, 0.011, 0.011), "p_bronze_dark", METAL)
     # handle knob standing up on the rim (reads the turn), on the side away from the player (+Y = Unity +Z = front)
     at(wheel, tr(0, -0.272, W))
     cyl(wheel, 0.016, 0.018, 0.09, "p_bronze_dark", 20, METAL, bottom=False)
@@ -346,7 +359,8 @@ def frame_name(w, h, f, red):
 
 def build_door_frame(w=2.2, h=2.2, f=0.15, red=False):
     import bshapes as S
-    key = "p_frame_red" if red else "p_frame_bronze"
+    key = "p_brass"
+    lining = "p_lining_red" if red else "p_lining_navy"
     prof = [(s * f / 0.15 if s > 0.0 else s, d) for (s, d) in FRAME_PROFILE]
     parts = {n: TBuf(f"Frame_{n}") for n in ("JambL", "JambR", "Head")}
 
@@ -357,12 +371,37 @@ def build_door_frame(w=2.2, h=2.2, f=0.15, red=False):
         def poly(self, pts, key_, uv0, normal=None, mode=P.BAKED, chart=None, luv=None, smooth=False):
             c = sum((V(p) for p in pts), V()) / len(pts)
             part = "Head" if c.z > h - 0.03 else ("JambL" if c.x < 0 else "JambR")
-            # brass is metal; the red frame is lacquer over it: a dielectric (polished) surface, not a red metal
-            parts[part].poly(pts, key_, uv0, normal, POLISH if red else METAL, None, None, smooth)
+            # A7: faces inside the opening (the reveal, the rebate's stop lips: s <= 1.5 cm from the clear opening)
+            # are the enamel lining (dielectric, polished); the rest is brass (metal)
+            inner = (c.z < h + 0.016) if part == "Head" else (abs(c.x) < w / 2 + 0.016)
+            if inner:
+                parts[part].poly(pts, lining, uv0, normal, POLISH, None, None, smooth)
+            else:
+                parts[part].poly(pts, key_, uv0, normal, METAL, None, None, smooth)
 
     # the sweep writes vertex-lit quads; Split re-targets them to metal mode in the right part
     S.sweep_frame(Split(), lambda u, v, d: V((u, -d, v)), V((1, 0, 0)), V((0, 0, 1)), V((0, 1, 0)),
                   -w / 2, w / 2, 0.0, h, prof, key, step=0.6)
+    if red:
+        # A7 (P2.1): a red keystone at the head's centre on both faces (a wedge, 2 cm proud of the frame's face)
+        hd = parts["Head"]
+        for side in (-1.0, 1.0):
+            y0, y1 = side * FRAME_HALF_DEPTH, side * (FRAME_HALF_DEPTH + 0.02)
+            zb, zt, wb, wt = h + 0.005, h + f - 0.005, 0.075, 0.11
+            q = lambda x, z, y: V((x, y, z))
+            front = [q(-wb, zb, y1), q(wb, zb, y1), q(wt, zt, y1), q(-wt, zt, y1)]
+            back = [q(-wb, zb, y0), q(wb, zb, y0), q(wt, zt, y0), q(-wt, zt, y0)]
+            uv = lambda pts_: [G.tex_uv_metric("p_lining_red", p_.x, p_.z) for p_ in pts_]
+            ff = front if side > 0 else list(reversed(front))
+            hd.poly(ff, "p_lining_red", uv(ff), (0, side, 0), POLISH)
+            for i in range(4):
+                a_, b_ = front[i], front[(i + 1) % 4]
+                c_, d_ = back[(i + 1) % 4], back[i]
+                quad = [d_, c_, b_, a_] if side > 0 else [a_, b_, c_, d_]
+                mid = sum(quad, V()) / 4
+                nrm = (mid - V((0, mid.y, (zb + zt) / 2)))
+                nrm.y = 0.0
+                hd.poly(quad, "p_lining_red", uv(quad), nrm, POLISH)
     obs = [make(parts[n]) for n in ("JambL", "JambR", "Head")]
     return frame_name(w, h, f, red), obs
 
@@ -375,15 +414,15 @@ def build_plaque(w=1.30, h=0.90, t=0.012):
     hx, hz, ht, c = w / 2, h / 2, t / 2, 0.004
     tex = lambda key, a, b: G.tex_uv_metric(key, a, b)
     front = [V((-hx + c, -ht, -hz + c)), V((hx - c, -ht, -hz + c)), V((hx - c, -ht, hz - c)), V((-hx + c, -ht, hz - c))]
-    buf.poly(front, "p_dark", [tex("p_dark", p.x, p.z) for p in front], (0, -1, 0), POLISH)
+    buf.poly(front, "p_plaque", [tex("p_plaque", p.x, p.z) for p in front], (0, -1, 0), STONE)   # A7: limestone
     rim = [((-hx, -hz), (hx, -hz)), ((hx, -hz), (hx, hz)), ((hx, hz), (-hx, hz)), ((-hx, hz), (-hx, -hz))]
     inner = [((-hx + c, -hz + c), (hx - c, -hz + c)), ((hx - c, -hz + c), (hx - c, hz - c)),
              ((hx - c, hz - c), (-hx + c, hz - c)), ((-hx + c, hz - c), (-hx + c, -hz + c))]
     for (a, b), (ia, ib) in zip(rim, inner):
         q = [V((a[0], -ht + c, a[1])), V((b[0], -ht + c, b[1])), V((ib[0], -ht, ib[1])), V((ia[0], -ht, ia[1]))]
-        buf.poly(q, "p_dark", [tex("p_dark", p.x + p.z, p.y) for p in q], None, POLISH)
+        buf.poly(q, "p_plaque", [tex("p_plaque", p.x + p.z, p.y) for p in q], None, STONE)
         sq = [V((a[0], ht, a[1])), V((b[0], ht, b[1])), V((b[0], -ht + c, b[1])), V((a[0], -ht + c, a[1]))]
-        buf.poly(sq, "p_dark", [tex("p_dark", p.x + p.z, p.y) for p in sq], None, POLISH)
+        buf.poly(sq, "p_plaque", [tex("p_plaque", p.x + p.z, p.y) for p in sq], None, STONE)
     # the poly() calls above orient by the given normal only; fix the rim faces to look outward
     cen = V((0, 0, 0))
     for fi, f in enumerate(buf.faces):
@@ -401,7 +440,7 @@ def build_plaque(w=1.30, h=0.90, t=0.012):
                                    ((-hx + fi_, hz - fi_ - fw, hx - fi_, hz - fi_), ("+y",)),
                                    ((-hx + fi_, -hz + fi_ + fw, -hx + fi_ + fw, hz - fi_ - fw), ("+y", "-z", "+z")),
                                    ((hx - fi_ - fw, -hz + fi_ + fw, hx - fi_, hz - fi_ - fw), ("+y", "-z", "+z"))):
-        box(buf, (x0, -ht - fd, z0), (x1, -ht, z1), "p_gilt", METAL, skip=skip)
+        box(buf, (x0, -ht - fd, z0), (x1, -ht, z1), "p_brass", METAL, skip=skip)
     return "SM_Ch5_Plaque_130x90", [make(buf)]
 
 
@@ -410,19 +449,75 @@ def caster_name(w, d, h):
     return f"SM_Ch5_Caster_{cm(w)}x{cm(d)}x{cm(h)}"
 
 
+def _groove_ring(buf, hx, hy, e, z, up, key):
+    """The horizontal annulus between the box |x|<=hx,|y|<=hy and its inset by e at height z, facing up or down."""
+    n = (0, 0, 1) if up else (0, 0, -1)
+    o = [V((-hx, -hy, z)), V((hx, -hy, z)), V((hx, hy, z)), V((-hx, hy, z))]
+    i = [V((-hx + e, -hy + e, z)), V((hx - e, -hy + e, z)), V((hx - e, hy - e, z)), V((-hx + e, hy - e, z))]
+    t = P.tile(key)
+    for k in range(4):
+        q = [o[k], o[(k + 1) % 4], i[(k + 1) % 4], i[k]]
+        buf.poly(q, key, [(p_.x / t[0], p_.y / t[1]) for p_ in q] if t else [(0, 0)] * 4, n, STONE)
+
+
 def build_caster(w, d, h):
     """A square pier whose silhouette is exactly the box: plan w (Unity x) x d (Unity z), height h (Unity y); origin =
-    box centre (the level JSON gives casters as center + size). Plinth, shaft and cap are flush colour / texture
-    bands: nothing projects or tapers, so the shadow logic's box is the true outline."""
+    box centre (the level JSON gives casters as center + size).
+    A7 (Ch5_A7_Plan P3.8): a Boullee pier in the chapter's limestone instead of A2's colour bands: a dressed plinth and
+    a cap (a fascia under a crowning slab) set off from the ashlar shaft by sunk grooves (3.5 cm deep), and faint sunk
+    course lines on the shaft. Every detail is cut INTO the box (nothing projects or tapers), so the shadow logic's box
+    is still the true outline."""
     buf = TBuf("Caster")
     hx, hy, H = w / 2, d / 2, h
+    E, EC = 0.035, 0.012                     # groove depth (plinth / cap), course-line depth
     plinth = min(0.7, 0.08 * H + 0.1)
     cap = min(0.7, 0.07 * H + 0.1)
-    b = 0.06 if H < 4 else 0.08
-    bands = [(0.0, plinth, "p_plinth"), (plinth, plinth + b, "p_band"), (plinth + b, H - cap - b, "p_pier"),
-             (H - cap - b, H - cap, "p_band"), (H - cap, H, "p_smooth")]
-    column_box(buf, hx, hy, bands, key_top="p_smooth")
+    g = 0.07 if H >= 4 else 0.05             # groove height
+    fascia = cap * 0.45
+    # (z0, z1, inset, key)
+    bands = [(0.0, plinth, 0.0, "p_caster_dressed"), (plinth, plinth + g, E, "p_caster_dressed")]
+    z, shaft_top = plinth + g, H - cap - g
+    course = 0.6
+    nc = max(1, round((shaft_top - z) / course))
+    step = (shaft_top - z) / nc
+    for k in range(nc):
+        z0, z1 = z + k * step, z + (k + 1) * step
+        if k > 0:
+            bands.append((z0, z0 + 0.018, EC, "p_caster"))
+            z0 += 0.018
+        bands.append((z0, z1, 0.0, "p_caster"))
+    bands += [(shaft_top, shaft_top + g, E, "p_caster_dressed"), (H - cap, H - cap + fascia, 0.0, "p_caster_dressed"),
+              (H - cap + fascia, H - cap + fascia + 0.03, EC, "p_caster_dressed"), (H - cap + fascia + 0.03, H, 0.0, "p_caster_dressed")]
+    for i, (z0, z1, e, key) in enumerate(bands):
+        column_box(buf, hx - e, hy - e, [(z0, z1, key)], bottom=(i == 0))
+        # remove the column_box top face of every band but the last: replaced by the annulus to the next band
+    # column_box drew a full top on every band; drop the inner ones (coplanar with the next band's base) and add the
+    # groove annuli instead
+    keep_faces = []
+    for fi, f in enumerate(buf.faces):
+        pts = [buf.verts[j] for j in f]
+        zs = [p_.z for p_ in pts]
+        flat = max(zs) - min(zs) < 1e-6
+        nz = (pts[1] - pts[0]).cross(pts[2] - pts[0]).z
+        if flat and nz > 0 and abs(zs[0] - H) > 1e-6:
+            continue
+        keep_faces.append(fi)
+    _keep_faces(buf, keep_faces)
+    for (za, zb_, ea, _), (zc, zd, eb, key) in zip(bands[:-1], bands[1:]):
+        if ea < eb:
+            _groove_ring(buf, hx - ea, hy - ea, eb - ea, zb_, True, key)
+        elif ea > eb:
+            _groove_ring(buf, hx - eb, hy - eb, ea - eb, zb_, False, key)
     return caster_name(w, d, h), [make(buf, (0, 0, H / 2))]
+
+
+def _keep_faces(buf, keep):
+    """Keep only the listed faces of a bgeom buffer (every per-face list is filtered the same way)."""
+    keep = set(keep)
+    for attr, val in list(vars(buf).items()):
+        if isinstance(val, list) and len(val) == len(buf.faces) and attr != "faces":
+            setattr(buf, attr, [x for i, x in enumerate(val) if i in keep])
+    buf.faces = [f for i, f in enumerate(buf.faces) if i in keep]
 
 
 # Pit edge kit. Edge line along X at y = 0 (Unity: along x at z = 0), the pit on +Y (Unity +Z), the platform's floor

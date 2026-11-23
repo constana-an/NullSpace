@@ -102,7 +102,10 @@ ARCH_PROFILE = [(0.025, 0.0), (0.025, 0.075), (0.04, 0.09), (0.10, 0.09), (0.10,
 ARCH_W = ARCH_PROFILE[-1][0]
 SOCLE_H, SOCLE_D, SOCLE_OVER = 0.40, 0.16, 0.012
 SILL_H, SILL_IN = 0.025, 0.22
-PLATE_HALF_W, PLATE_LO, PLATE_HI = 0.65, 0.35, 1.25   # gameplay nameplate board, relative to the frame's top (v1 + ft)
+# A7 (P2.5): the style scales the nameplate by PLATE_SCALE about its origin (the board's bottom, 0.35 m over the
+# frame): a 0.78 x 0.54 m plaque instead of 1.30 x 0.90 (BoulleeDoorStyle.PlaqueScale = this)
+PLATE_SCALE = 0.6
+PLATE_HALF_W, PLATE_LO, PLATE_HI = 0.65 * PLATE_SCALE, 0.35, 0.35 + 0.90 * PLATE_SCALE   # board, relative to the frame's top (v1 + ft)
 BED_GAP = 0.015
 ATTIC_SIDE, ATTIC_TOP, ATTIC_D, ATTIC_CH = 0.14, 0.07, 0.12, 0.015
 CORNICE_H, CORNICE_D, CORNICE_OVER = 0.055, 0.17, 0.07
@@ -456,17 +459,9 @@ def dome_hall(B, R, cfg):
 
     # plinth: full height outside the bay; over the bay only the lintel, with the dark band
     out_ranges = [(t_hi, t_lo + 2 * math.pi)]
-    if night:
-        # A6 guide light: a recessed slot at the plinth's foot (GZ0..GZ1, GD deep) round the floor disc; its back is a
-        # warm emissive strip (fx) and the bake gets one small area light per lathe step inside it, so the light
-        # grazes the floor from the edge inward and the centre of the hall stays dark
-        GZ0, GZ1, GD = 0.04, 0.12, 0.06
-        G.lathe(vx, [(RF, 0.0, RF, GZ0, "darkstone", 1, 0), (RF, GZ0, RF + GD, GZ0, "darkstone", 1, 0),
-                     (RF + GD, GZ1, RF, GZ1, "darkstone", -1, 0)], N, out_ranges, "slot", mode=P.VERTEX)
-        G.lathe(fx, [(RF + GD, GZ0, RF + GD, GZ1, "glow", 1, 0)], N, out_ranges, "slot_glow", mode=P.EMISSIVE)
-        G.lathe(lm, [(RF, GZ1, RF, H0, "plinth", 1, 0)], N, out_ranges, "plinth")
-    else:
-        G.lathe(lm, [(RF, 0.0, RF, H0, "plinth", 1, 0)], N, out_ranges, "plinth")
+    # A7 (P1.4): no continuous glow slot at the plinth's foot any more (it read as a warm LED strip); night halls get
+    # separate stone light pools (night_hall: pools) with dark plinth between them
+    G.lathe(lm, [(RF, 0.0, RF, H0, "plinth", 1, 0)], N, out_ranges, "plinth")
     # the dark band is the lintel's face (0.3 m, or what is left above a high soffit, never under 0.12 m)
     band_lo = min(H0 - 0.45, BAYH)
     lintel = [(RF, BAYH, RF, band_lo, "plinth", 1, 0)] if band_lo > BAYH + 1e-6 else []
@@ -540,10 +535,14 @@ def dome_hall(B, R, cfg):
             if j >= plain_from - 1:
                 dome_face(vault, q, C)
                 continue
-            stars += coffer(vault, fx, q, C, depth, rng.random() < star_prob, star_size, occ=B["occ"])
+            stars += coffer(vault, fx, q, C, depth, rng.random() < star_prob, star_size, occ=B["occ"],
+                            backs=B.setdefault("coffer_backs", []))
     oc_r, oc_z = RD * math.cos(OC), C.z + RD * math.sin(OC)
     lip_top = C.z + RD + 2.5
-    G.lathe(vx, [(oc_r, oc_z, oc_r, lip_top, "entab", 1, 0)], 64, [(0.0, 2 * math.pi)], "lip", mode=P.VERTEX)
+    # A7 (P1.7): at night the lip is part of the vault's own pass (the cool vault fill lights the whole ring evenly);
+    # in A6 only the moon reached it and it read as a stray crescent
+    G.lathe(vault if night else vx, [(oc_r, oc_z, oc_r, lip_top, "dome" if night else "entab", 1, 0)], 64,
+            [(0.0, 2 * math.pi)], "lip", mode=P.VERTEX)
     sky = [V((oc_r * 1.3 * math.cos(2 * math.pi * i / 48), oc_r * 1.3 * math.sin(2 * math.pi * i / 48), lip_top))
            for i in range(48)]
     fx.poly(sky, "night_sky" if night else "sky", [(0, 0)] * 48, (0, 0, -1), P.UNLIT)
@@ -563,7 +562,7 @@ def dome_hall(B, R, cfg):
     rig = dict(lights=lights, sky=True, sun=True, hidden_fixtures=hidden, report=report, portals=portals)
     if night:
         night_hall(B, R, cfg, rig, N, out_ranges, RF, ZT, RW, rc, NCOL, back_y, BAYH, (NT, H0, TREAD, RISE, NO, NH))
-        rig["stars"] = night_sky(cfg, vault, C, RD, OC, oc_r, lip_top)
+        rig["stars"] = night_sky(cfg, vault, C, RD, OC, oc_r, lip_top, B.get("coffer_backs"))
         report["stars"] = len(rig["stars"])
         report["night"] = True
     return rig
@@ -583,22 +582,50 @@ def night_hall(B, R, cfg, rig, N, out_ranges, RF, ZT, RW, rc, NCOL, back_y, BAYH
     door of the bay (lens in the bay soffit)."""
     fx = B["fx"]
     cool = (0.62, 0.72, 0.95)
-    warm = (1.0, 0.66, 0.36)
+    # A7 (P1.4): ~2700 K at half saturation (A6 was ~2000 K, read as a modern LED strip)
+    warm = (1.0, 0.83, 0.66)
     L = [dict(kind="area", pos=(0, 0, cfg.get("fillHeight", 20.0)), dir=(0, 0, -1), size=cfg.get("fillSize", 30.0),
               power=cfg.get("fillPower", 40.0), colour=_col(cfg, "fillColour", cool)),
          dict(kind="area", pos=(0, 0, 0.6), dir=(0, 0, 1), size=cfg.get("bounceSize", 16.0),
               power=cfg.get("bouncePower", 20.0), colour=_col(cfg, "bounceColour", (0.95, 0.85, 0.72))),
          dict(kind="area", pos=(0, 0, 2.0), dir=(0, 0, 1), size=cfg.get("vaultSize", 18.0),
               power=cfg.get("vaultPower", 300.0), colour=_col(cfg, "vaultColour", cool), receivers="vault")]
-    # slot lights: one per lathe step of the open ring, in the slot, aimed inward and a little down
+    # A7 (P1.4) light pools: a small stone lamp hood at the plinth's foot every poolSpacing metres round the open
+    # ring; under its overhang a warm slit (fx, emissive) and one rect light aimed down and inward, so each hood lays
+    # a pool on the floor and the plinth between the pools stays dark (A6's continuous slot read as an LED strip)
     dt = 2 * math.pi / N
-    slot_w = cfg.get("slotPower", 1.2)
-    for (ta, tb) in out_ranges:
-        for k in range(round(ta / dt), round(tb / dt), 2):
-            a = (k + 1) * dt
-            c, s_ = math.cos(a), math.sin(a)
-            L.append(dict(kind="rect", pos=(c * (RF + 0.035), s_ * (RF + 0.035), 0.08), dir=(-c, -s_, -0.6),
-                          size=2 * RF * dt * 0.95, size_y=0.05, power=slot_w, colour=_col(cfg, "slotColour", warm)))
+    pool_w = cfg.get("poolPower", 0.0)
+    if pool_w > 0:
+        vx = B["vx"]
+        Zv = V((0, 0, 1))
+        sp = cfg.get("poolSpacing", 2.6)
+        for (ta, tb) in out_ranges:
+            n_pool = max(1, round((tb - ta) * RF / sp))
+            for i in range(n_pool):
+                a = ta + (tb - ta) * (i + 0.5) / n_pool
+                c, s_ = math.cos(a), math.sin(a)
+                Nw = V((c, s_, 0))                     # outward (into the plinth)
+                Uw = V((-s_, c, 0))
+                P0 = Nw * (RF * math.cos(dt / 2))       # on the lathe's chord (the plinth face)
+                pt = lambda u, v, d, P0=P0, Uw=Uw, Nw=Nw: P0 + Uw * u + Zv * v - Nw * d
+                HW, HD, H_LO, H_HI = 0.24, 0.17, 0.10, 0.34
+                # the hood: a dressed block proud of the plinth, open underneath; two cheeks frame the slit
+                _cbox(vx, pt, Uw, Zv, Nw, -HW, HW, H_LO, H_HI, -0.02, HD, "surround",
+                      ("front", "top", "bottom", "left", "right"), c=0.012)
+                for (u0, u1, side) in ((-HW, -HW + 0.05, "left"), (HW - 0.05, HW, "right")):
+                    _cbox(vx, pt, Uw, Zv, Nw, u0, u1, 0.0, H_LO, -0.02, HD - 0.02, "surround", ("front", side), c=0.006)
+                # the slit's warm back (on the plinth face, shielded by the hood) and the light it throws
+                # a shallow emissive block sunk into the plinth (front 8 mm proud, sides 2 cm deep): one part with the
+                # plinth for the QA gate (a free quad 4 mm off the face was "floating" and z-fought it, A7 QA)
+                g0, g1, h0, h1, gd, gb = -HW + 0.05, HW - 0.05, 0.015, H_LO - 0.005, 0.008, -0.02
+                for quad, nrm in (([pt(g0, h0, gd), pt(g1, h0, gd), pt(g1, h1, gd), pt(g0, h1, gd)], -Nw),
+                                  ([pt(g0, h1, gb), pt(g0, h1, gd), pt(g1, h1, gd), pt(g1, h1, gb)], Zv),
+                                  ([pt(g0, h0, gb), pt(g1, h0, gb), pt(g1, h0, gd), pt(g0, h0, gd)], -Zv),
+                                  ([pt(g0, h0, gb), pt(g0, h0, gd), pt(g0, h1, gd), pt(g0, h1, gb)], -Uw),
+                                  ([pt(g1, h0, gb), pt(g1, h1, gb), pt(g1, h1, gd), pt(g1, h0, gd)], Uw)):
+                    fx.poly(quad, "glow", [(0, 0)] * 4, nrm, P.EMISSIVE)
+                L.append(dict(kind="rect", pos=tuple(pt(0.0, H_LO - 0.02, 0.06)), dir=(-c, -s_, -0.75),
+                              size=2 * (HW - 0.06), size_y=0.05, power=pool_w, colour=_col(cfg, "poolColour", warm)))
     # step lights: a faint strip tucked under each tier's nosing, washing the riser below it, so the tiers read as
     # lines of light-and-shadow at eye level (the nosing stays a dark edge over a lit band)
     tier_w = cfg.get("tierPower", 0.0)
@@ -612,15 +639,18 @@ def night_hall(B, R, cfg, rig, N, out_ranges, RF, ZT, RW, rc, NCOL, back_y, BAYH
                 c, s_ = math.cos(a), math.sin(a)
                 L.append(dict(kind="rect", pos=(c * (rr - 0.03), s_ * (rr - 0.03), z), dir=(0.25 * c, 0.25 * s_, -1.0),
                               size=2 * rr * dt * 0.95, size_y=0.03, power=tier_w, colour=_col(cfg, "tierColour", (1.0, 0.74, 0.48))))
-    # cove behind the colonnade: hidden from the floor by the top platform's edge, washes the drum wall upward
+    # cove behind the colonnade: hidden from the floor by the top platform's edge, washes the drum wall upward.
+    # A7 (P1.4): an even, continuous wash (two strip lights per column bay, end to end, half of them between the
+    # columns) instead of A6's one small disc behind each column (a fan of separate light spots)
     cove = cfg.get("covePower", 8.0)
     if cove > 0:
         rcv = min(rc + 0.9, RW - 0.25)
-        for i in range(NCOL):
-            a = 2 * math.pi * (i + 0.5) / NCOL
+        n_cove = 2 * NCOL
+        for i in range(n_cove):
+            a = 2 * math.pi * i / n_cove
             c, s_ = math.cos(a), math.sin(a)
-            L.append(dict(kind="area", pos=(c * rcv, s_ * rcv, ZT + 0.15), dir=(c * 0.55, s_ * 0.55, 0.83), size=0.6,
-                          power=cove, colour=_col(cfg, "coveColour", cool)))
+            L.append(dict(kind="rect", pos=(c * rcv, s_ * rcv, ZT + 0.15), dir=(c * 0.55, s_ * 0.55, 0.83),
+                          size=2 * math.pi * rcv / n_cove, size_y=0.25, power=cove, colour=_col(cfg, "coveColour", cool)))
     # a warm downlight over each door of the bay: lens flush under the soffit, light on the surround and threshold
     lamp = cfg.get("doorLampPower", 30.0)
     for d in R.doors:
@@ -645,7 +675,7 @@ def _blackbody(k):
     return tuple(min(1.0, max(0.0, x)) for x in (r, g, b))
 
 
-def night_sky(cfg, vault, C, RD, OC, oc_r, lip_top):
+def night_sky(cfg, vault, C, RD, OC, oc_r, lip_top, backs=None):
     """A6 star catalog for the night dome. Returns [(position, flux, sRGB colour, phase, kind)] in room-local Blender
     metres: a star is a point a few centimetres in front of the vault surface a ray from the dome centre hits (or in
     the oculus sky). Magnitudes follow the field-star count law (N(<m) ~ 10^(0.42 m): many faint, a few bright),
@@ -656,6 +686,17 @@ def night_sky(cfg, vault, C, RD, OC, oc_r, lip_top):
     from mathutils.bvhtree import BVHTree
     rng = random.Random(cfg.get("starSeed", 23))
     bvh = BVHTree.FromPolygons([tuple(v) for v in vault.verts], vault.faces)
+    # A7 (P1.1): "a stone dome pretending to be the sky": a star whose direction meets a coffer's back panel sits on that
+    # panel (in the coffer's hole, 3 cm proud); one that meets a rib is kept only with probability ribStars (A6 put every
+    # star on a sphere in front of the ribs, so the dome read as open sky)
+    back_bvh = None
+    if backs:
+        bv, bf = [], []
+        for q in backs:
+            bf.append(list(range(len(bv), len(bv) + 4)))
+            bv += [tuple(p) for p in q]
+        back_bvh = BVHTree.FromPolygons(bv, bf)
+    rib_keep = cfg.get("ribStars", 0.12)
     m_lo, m_hi, k = -1.0, cfg.get("starFaintest", 7.0), 0.42
 
     def mag(lo=m_lo, hi=m_hi):
@@ -694,6 +735,12 @@ def night_sky(cfg, vault, C, RD, OC, oc_r, lip_top):
         # floor squeeze their stars into lines along the ribs); the oculus directions go to the sky disc
         hit = bvh.ray_cast(C, d, RD * 3)
         if hit[0] is not None and math.asin(min(1.0, d.z)) < OC - math.radians(1.0):
+            if back_bvh is not None:
+                bh = back_bvh.ray_cast(C, d, RD * 3)
+                if bh[0] is not None:
+                    return bh[0] - d * 0.03
+                if rng.random() > rib_keep:
+                    return None
             return C + d * (RD - 0.08)
         t = (lip_top - 0.03 - C.z) / d.z      # through the oculus: in the sky disc
         p = C + d * t
@@ -779,7 +826,7 @@ def _inset(q, t):
     return out
 
 
-def coffer(vx, fx, q, C, depth, star, star_size, f1=0.14, f2=0.12, occ=None):
+def coffer(vx, fx, q, C, depth, star, star_size, f1=0.14, f2=0.12, occ=None, backs=None):
     """Two-step coffer: two sloped rings, each pushed depth/2 away from the hall centre, then the coffer's back face,
     with a tiny emissive square (a star hole) at its centre when `star`. Returns 1 when a star was made.
     The stars are hidden in the bake, so each hole also gets a bake-only plug in `occ`: an open hole is a pinhole
@@ -796,6 +843,8 @@ def coffer(vx, fx, q, C, depth, star, star_size, f1=0.14, f2=0.12, occ=None):
             face = [a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]]
             vx.poly(face, "dome", [_dome_uv(p, C) for p in face], inward(face), P.VERTEX)
     back = rings[-1]
+    if backs is not None:
+        backs.append([V(p) for p in back])
     if not star:
         vx.poly(back, "dome", [_dome_uv(p, C) for p in back], inward(back), P.VERTEX)
         return 0
@@ -880,7 +929,8 @@ def pit_hall(B, R, cfg):
                  (V((x1, y0, za)), V((-1, 0, 0)), V((0, 1, 0)), x1 - x0, "S"), (V((x0, y1, za)), V((1, 0, 0)), V((0, -1, 0)), x1 - x0, "N")]
         for (o, ax, n, L, nm) in sides:
             G.grid_rect(lm, o, ax, Z, L, h, [], kk, n, ("pitwall", nm, lvl, round(za, 3)))
-        if isinstance(key, tuple) and za > zb + 1e-6:
+        if isinstance(key, tuple) and za > zb + 1e-6 and step_in > 1e-6:
+            # (A7, P3.3: pitStep 0 = flush walls; the stepped ledges read as nested thin frames, an "infinity mirror")
             # the ledge where the next level steps in (faces up, catches the light from above)
             ring = [((x0, y0), (x1, y0 + step_in)), ((x0, y1 - step_in), (x1, y1)),
                     ((x0, y0 + step_in), (x0 + step_in, y1 - step_in)), ((x1 - step_in, y0 + step_in), (x1, y1 - step_in))]
@@ -1007,9 +1057,23 @@ def pit_hall(B, R, cfg):
             p, q = corners[i], corners[(i + 1) % 4]
             inward = V((oc.x, oc.y, H)) - (p + q) / 2
             _quad(lm, p, q - p, Z * THROAT, "entab", (inward.x, inward.y, 0), ("throat", i))
-        sky = [V((oc.x - a * 1.4, oc.y - a * 1.4, H + THROAT)), V((oc.x + a * 1.4, oc.y - a * 1.4, H + THROAT)),
-               V((oc.x + a * 1.4, oc.y + a * 1.4, H + THROAT)), V((oc.x - a * 1.4, oc.y + a * 1.4, H + THROAT))]
-        fx.poly(sky, "sky", [(0, 0)] * 4, (0, 0, -1), P.UNLIT)
+        # A7 (P3.7): the sky is a graded field, not one flat white panel (it read as a fluorescent ceiling light):
+        # rings of quads from a pale zone on the sun's side to a deeper blue at the far side, seen past a deeper throat
+        # whose sunlit side is baked (oculusThroat)
+        sx, sy = -sun.x, -sun.y
+        sl = math.hypot(sx, sy) or 1.0
+        sx, sy = sx / sl, sy / sl
+        n_g = 8
+        for gi in range(n_g):
+            for gj in range(n_g):
+                u0, u1 = -1.4 + 2.8 * gi / n_g, -1.4 + 2.8 * (gi + 1) / n_g
+                w0, w1 = -1.4 + 2.8 * gj / n_g, -1.4 + 2.8 * (gj + 1) / n_g
+                cu, cw = (u0 + u1) / 2, (w0 + w1) / 2
+                t = 0.5 + 0.5 * max(-1.0, min(1.0, (cu * sx + cw * sy) / 1.2))     # 1 toward the sun
+                key = "sky_hi" if t > 0.72 else ("sky" if t > 0.4 else "sky_lo")
+                q = [V((oc.x + a * u0, oc.y + a * w0, H + THROAT)), V((oc.x + a * u1, oc.y + a * w0, H + THROAT)),
+                     V((oc.x + a * u1, oc.y + a * w1, H + THROAT)), V((oc.x + a * u0, oc.y + a * w1, H + THROAT))]
+                fx.poly(q, key, [(0, 0)] * 4, (0, 0, -1), P.UNLIT)
         # Unity axes, room-local: where the style's shaft starts (oculus throat) and its half size
         report["shaft"] = dict(x=round(oc.x, 3), y=round(H + THROAT * 0.5, 3), z=round(oc.y, 3), half=round(a, 3))
 

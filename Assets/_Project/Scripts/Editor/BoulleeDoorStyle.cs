@@ -29,6 +29,12 @@ namespace NullSpace.EditorTools
     {
         public const string MembraneShader = "NullSpace/SHD_Boullee_Membrane";
         public const string PlaqueModel = "SM_Ch5_Plaque_130x90";
+        /// <summary>A7 (Ch5_A7_Plan P2.5): the nameplate (board, plaque, letters) is drawn at this scale about its origin
+        /// (the board's bottom edge over the frame); = bshapes.PLATE_SCALE (the compiled attic's bed is cut to it).</summary>
+        public const float PlaqueScale = 0.6f;
+        /// <summary>A7 (P2.2): the light an open membrane shows from the room behind it: daylight (warm white) and night
+        /// (cool) rooms.</summary>
+        public static readonly Color FarDay = new Color(0.62f, 0.56f, 0.46f), FarNight = new Color(0.20f, 0.25f, 0.36f);
 
         public static void Decorate(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
         {
@@ -51,7 +57,67 @@ namespace NullSpace.EditorTools
                     plaques += Plaque(socket, prop);
                 }
             }
+            MembraneTints(ctx, compiled);
+            DoorLamps(ctx, compiled);
             Debug.Log($"[BoulleeDoorStyle] {ctx.Level.levelId}: {frames} frame part(s), {plaques} plaque(s) from Blender");
+        }
+
+        /// <summary>A7 (P2.1): in night rooms the baked door downlight does not reach the run-time door parts (brass
+        /// frame, enamel lining, plaque): a small unshadowed point light at the lamp lights them (the compiled shell
+        /// ignores additional lights, so the stone is not lit twice).</summary>
+        static void DoorLamps(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
+        {
+            int n = 0;
+            foreach (var kv in compiled)
+            {
+                if (!kv.Value.Manifest.night || !ctx.Rooms.TryGetValue(kv.Key, out Transform root)) continue;
+                Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
+                if (sockets == null) continue;
+                foreach (DoorLayout door in ctx.Level.Room(kv.Key).doors)
+                {
+                    Transform socket = sockets.Find(door.socketId);
+                    if (socket == null || door.IsHatch) continue;
+                    var go = new GameObject($"BoulleeDoorLamp_{door.socketId}");
+                    go.transform.SetParent(socket, false);
+                    go.transform.localPosition = new Vector3(0f, door.height + 0.5f, -1.3f);   // in front, below the plaque's line
+                    var l = go.AddComponent<Light>();
+                    l.type = LightType.Point;
+                    l.range = 4.0f;
+                    l.intensity = DoorLampIntensity;
+                    l.color = new Color(1f, 0.83f, 0.66f);
+                    l.shadows = LightShadows.None;
+                    l.renderMode = LightRenderMode.ForcePixel;
+                    n++;
+                }
+            }
+            if (n > 0) Debug.Log($"[BoulleeDoorStyle] {ctx.Level.levelId}: {n} night door lamp(s)");
+        }
+
+        public const float DoorLampIntensity = 0.9f;
+
+        /// <summary>A7: every membrane of a compiled room tints its open veil with the light of the partner's room.</summary>
+        static void MembraneTints(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
+        {
+            var sockets = new List<string>();
+            var renderers = new List<Renderer>();
+            foreach (string roomId in compiled.Keys)
+            {
+                if (!ctx.Rooms.TryGetValue(roomId, out Transform root)) continue;
+                Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
+                if (geometry == null) continue;
+                foreach (DoorLayout door in ctx.Level.Room(roomId).doors)
+                {
+                    Transform m = geometry.Find(GreyboxRoomBuilder.MembranePrefix + door.socketId);
+                    if (m == null || !m.TryGetComponent(out Renderer r)) continue;
+                    sockets.Add(door.socketId);
+                    renderers.Add(r);
+                }
+            }
+            if (sockets.Count == 0) return;
+            string[] rooms = compiled.Keys.ToArray();
+            Color[] colours = rooms.Select(id => compiled[id].Manifest.night ? FarNight : FarDay).ToArray();
+            new GameObject("BoulleeMembraneTint").AddComponent<BoulleeMembraneTint>()
+                .Configure(sockets.ToArray(), renderers.ToArray(), rooms, colours);
         }
 
         static void SetMembranes(LevelBuildContext ctx)
@@ -77,6 +143,11 @@ namespace NullSpace.EditorTools
         {
             Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Letters", LetterShader);
             m.CopyPropertiesFromMaterial(new Material(m.shader));
+            // A7 (P2.5): letters incised in the limestone plaque: a dark cut face, a pale lower lip (the cut's lit
+            // lower wall) instead of A4's gilt-with-shadow relief
+            m.SetColor("_Gilt", new Color(0.045f, 0.043f, 0.04f, 1f));
+            m.SetColor("_Relief", new Color(0.55f, 0.53f, 0.49f, 0.75f));
+            m.SetVector("_ReliefOffset", new Vector4(0f, 0.003f, 0.002f, 0f));
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -134,6 +205,7 @@ namespace NullSpace.EditorTools
             float centre = (nameLine.localPosition.y + linkLine.localPosition.y) * 0.5f + 0.02f;
             GameObject plaque = BoulleeShadowHallStyle.Place(model, plate, new Vector3(0f, centre, 0.012f), Quaternion.identity, prop, ShadowCastingMode.Off);
             plaque.name = NameplateDecor.StylePlateName;
+            plate.localScale = Vector3.one * PlaqueScale;      // A7: about the board's bottom edge (the bed is cut to it)
             Material letters = LetterMaterial();
             foreach (Transform line in new[] { nameLine, linkLine })
             {
@@ -141,7 +213,7 @@ namespace NullSpace.EditorTools
                 // gilt with a relief shadow (SHD_Boullee_Letter, put on at run time: the generator gives every
                 // TextMesh the plain lettering material last). The TextMesh keeps the link-only colour contract.
                 text.color = NullSpacePalette.Navy;
-                line.gameObject.AddComponent<BoulleeTextShadow>().Configure(letters);
+                line.gameObject.AddComponent<BoulleeTextShadow>().Configure(letters, hideUnlinked: line == linkLine);
             }
             return 1;
         }

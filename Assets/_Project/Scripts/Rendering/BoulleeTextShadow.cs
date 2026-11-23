@@ -12,10 +12,24 @@ namespace NullSpace.Rendering
     public sealed class BoulleeTextShadow : MonoBehaviour
     {
         [SerializeField] Material letters;
+        [SerializeField] bool hideUnlinked;
 
         public Material Letters => letters;
 
-        public void Configure(Material material) => letters = material;
+        /// <param name="hideUnlinked">A7 (Ch5_A7_Plan P2.5): a link line that reads <see cref="NullSpace.Rooms.DoorNameplate.Unlinked"/>
+        /// ("—": a sealed door) is not drawn (it read as an unfinished sign); the text itself is unchanged.</param>
+        public void Configure(Material material, bool hideUnlinked = false)
+        {
+            letters = material;
+            this.hideUnlinked = hideUnlinked;
+        }
+
+        void LateUpdate()
+        {
+            if (!hideUnlinked || !TryGetComponent(out TextMesh text) || !TryGetComponent(out MeshRenderer r)) return;
+            bool show = text.text != NullSpace.Rooms.DoorNameplate.Unlinked;
+            if (r.enabled != show) r.enabled = show;
+        }
 
         void Awake()
         {

@@ -123,14 +123,18 @@ namespace NullSpace.EditorTools
             // reflection probe so the mirror face reflects the hall (real time, rendered once at load); a compiled
             // room already has one (BoulleeLevelStyle.AddRoomProbe)
             RoomLayout room = level.Room(m.roomId);
-            if (!compiled.ContainsKey(m.roomId)) AddMirrorProbe(root, m, room);
+            // A7 (Ch5_A7_Plan P3.5): every mirror gets its own probe (captured at the mirror, 256 px, importance over the
+            // room probe): the face reflects the skylight and the hall from where it stands, not a blurred room centre
+            AddMirrorProbe(root, m, room);
 
             // the reflected beam (gameplay places it per step): a soft warm sheet, not the greybox peach
             Transform beam = root.Find($"Mirror_{m.id}_ReflectedShaft");
             if (beam != null && beam.TryGetComponent(out Renderer beamRenderer))
             {
                 Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ReflectedBeam", "NullSpace/SHD_LightBeam");
-                mat.SetColor("_BaseColor", new Color(1f, 0.82f, 0.6f, 0.07f));
+                // A7 (P3.4): a third of A4's strength: the beam's volume crosses the shadow bridge (the pier's shadow is
+                // not cut out of it) and read as a glass walkway over the bridge
+                mat.SetColor("_BaseColor", new Color(1f, 0.82f, 0.6f, 0.025f));
                 EditorUtility.SetDirty(mat);
                 beamRenderer.sharedMaterial = mat;
             }
@@ -192,7 +196,8 @@ namespace NullSpace.EditorTools
             probe.mode = ReflectionProbeMode.Realtime;
             probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
             probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.NoTimeSlicing;
-            probe.resolution = 128;
+            probe.resolution = 256;
+            probe.importance = 2;
             probe.size = room.size + Vector3.one;
             probe.center = room.position + Vector3.up * (room.size.y * 0.5f) - m.position;
             probe.boxProjection = true;

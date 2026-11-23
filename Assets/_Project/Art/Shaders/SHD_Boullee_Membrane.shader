@@ -7,6 +7,11 @@
 //   _State 1  sealed: a dark polished stone panel with an inset fielded border (a stone door, solid, value < 0.12)
 //   _State 2  offline (connected but unpowered): a cool grey gauze, mid value, a fine weave, no glow
 // The three states stay apart in a greyscale screenshot (bright / mid / near black).
+// A7 (Ch5_A7_Plan P2.2-2.3): open = a lit veil with depth: 15-25 % centre-to-edge falloff, two slow parallax haze
+// layers (sampled behind the membrane plane along the view ray, so the haze slides against the frame as the player
+// moves: "there is space behind it"), tinted by the room it leads to (_Far, a per-renderer property block set by
+// Rendering/BoulleeMembraneTint: warm white daylight from the shadow hall, cool night from the dome). Sealed = a
+// dressed stone slab (value 0.10-0.15): coursed joints darker than the face, chamfered edges, no gloss panel.
 // Hand-written HLSL (project rule: no Shader Graph). SRP Batcher compatible.
 Shader "NullSpace/SHD_Boullee_Membrane"
 {
@@ -15,9 +20,11 @@ Shader "NullSpace/SHD_Boullee_Membrane"
         _State ("0 open, 1 sealed, 2 offline", Float) = 0
         [HDR] _Glow ("Open veil centre (HDR)", Color) = (0.43, 0.36, 0.265, 1)
         [HDR] _GlowEdge ("Open veil edge (HDR)", Color) = (0.17, 0.13, 0.085, 1)
-        _Stone ("Sealed stone colour", Color) = (0.07, 0.064, 0.058, 1)
+        _Stone ("Sealed stone colour", Color) = (0.21, 0.20, 0.19, 1)
         _Offline ("Offline gauze colour", Color) = (0.52, 0.555, 0.62, 1)
         _Rebate ("Rebate shadow width (m)", Float) = 0.11
+        [HDR] _Far ("Open: the colour of the room behind (per renderer)", Color) = (0.43, 0.36, 0.265, 1)
+        _Haze ("Open: parallax haze depth (m)", Float) = 1.6
         _Exposure ("Exposure", Float) = 1
     }
     SubShader
@@ -45,6 +52,8 @@ Shader "NullSpace/SHD_Boullee_Membrane"
                 half4 _Offline;
                 float _Rebate;
                 half _Exposure;
+                half4 _Far;
+                float _Haze;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -54,6 +63,8 @@ Shader "NullSpace/SHD_Boullee_Membrane"
                 float4 face : TEXCOORD0;      // xy = metres across / up from the centre, zw = half width / height
                 float3 positionWS : TEXCOORD1;
                 float3 normalWS : TEXCOORD2;
+                float3 axisAcross : TEXCOORD3; // world directions of the face's across / up axes (parallax)
+                float3 axisUp : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -71,6 +82,8 @@ Shader "NullSpace/SHD_Boullee_Membrane"
                 int up = upness[a] >= upness[b] ? a : b;
                 int across = up == a ? b : a;
                 o.face = float4(input.positionOS[across] * len[across], input.positionOS[up] * len[up], len[across] * 0.5, len[up] * 0.5);
+                o.axisAcross = (across == 0 ? c0 : (across == 1 ? c1 : c2)) / len[across];
+                o.axisUp = (up == 0 ? c0 : (up == 1 ? c1 : c2)) / len[up];
                 o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
@@ -100,24 +113,52 @@ Shader "NullSpace/SHD_Boullee_Membrane"
                     // folds: broad, soft vertical veils of light, drifting very slowly (a period of about a minute)
                     float folds = Fbm(float2(p.x * 1.1 + sin(p.y * 0.45 + t * 0.06) * 0.35, p.y * 0.22 - t * 0.018));
                     float2 q = p / max(half_, 1e-3);
-                    float centre = saturate(1.0 - dot(q * float2(0.85, 0.7), q * float2(0.85, 0.7)));   // brightest in the middle
-                    half3 glow = lerp(_GlowEdge.rgb, _Glow.rgb, centre * centre * (3.0 - 2.0 * centre));
-                    glow *= 0.86 + 0.28 * folds;
-                    c = glow * lerp(0.35, 1.0, rebate);
+                    // A7: an even 15-25 % centre-to-edge falloff (A5's steep vignette read as a lit white card)
+                    float r2 = saturate(dot(q * float2(0.9, 0.8), q * float2(0.9, 0.8)));
+                    half fall = 1.0 - 0.22 * r2;
+                    // parallax haze: two layers behind the plane (depths 0.35 and 1 x _Haze) along the view ray
+                    float3 vdir = normalize(i.positionWS - _WorldSpaceCameraPos);
+                    float3 nrm = normalize(i.normalWS);
+                    float into = max(abs(dot(vdir, nrm)), 0.2);
+                    float2 slide = float2(dot(vdir, i.axisAcross), dot(vdir, i.axisUp)) / into;
+                    float2 p1 = p + slide * (_Haze * 0.35), p2 = p + slide * _Haze;
+                    float h1 = Fbm(float2(p1.x * 0.9 + t * 0.010, p1.y * 0.55 - t * 0.014));
+                    float h2 = Fbm(float2(p2.x * 0.55 - t * 0.006, p2.y * 0.35 + t * 0.008) + 11.3);
+                    half haze = 0.55h * h1 + 0.45h * h2;
+                    half3 far = _Far.rgb;
+                    // the room behind shows through as a hue (luminance kept: an open door always glows)
+                    half3 lw = half3(0.2126h, 0.7152h, 0.0722h);
+                    half3 veil = lerp(_Glow.rgb, far / max(dot(far, lw), 1e-3h) * dot(_Glow.rgb, lw), 0.6h);
+                    half3 glow = veil * fall * (0.62h + 0.62h * haze) * (0.93h + 0.14h * folds);
+                    c = glow * lerp(0.55, 1.0, rebate);
                 }
                 else if (_State < 1.5)
                 {
                     float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
                     float3 v = normalize(_WorldSpaceCameraPos - i.positionWS);
+                    // A7 (P2.3): a dressed stone slab: three courses with staggered vertical joints (joints 35 % darker
+                    // than the face, 1 cm), a 2 cm chamfer at the frame (light on top, dark below), per-block value
+                    // +-6 %, matte; final value about 0.10-0.15 whatever the room's light (an ambient floor keeps it
+                    // from being a black hole in the dark rooms)
+                    float2 bp = p + half_;                                         // metres from the bottom-left corner
+                    float courseH = half_.y * 2.0 / 3.0;
+                    float row = floor(bp.y / courseH);
+                    float bw = half_.x;                                            // two blocks per course
+                    float bx = bp.x + (fmod(row, 2.0) > 0.5 ? bw * 0.5 : 0.0);
+                    float col = floor(bx / bw);
+                    float jx = abs(frac(bx / bw) - 0.5) * bw, jy = abs(frac(bp.y / courseH) - 0.5) * courseH;
+                    float dj = min(bw * 0.5 - jx, courseH * 0.5 - jy);
+                    float joint = 1.0 - smoothstep(0.004, 0.011, dj);
+                    half tone = 1.0h + (Hash(float2(col, row) + 3.7) - 0.5h) * 0.12h;
                     half grain = Fbm(p * 7.0) - 0.5;
-                    half3 albedo = _Stone.rgb * (1.0 + grain * 0.25);
-                    // a fielded panel: a fine groove 0.16 m in, lighter bevel just inside it
-                    float groove = 1.0 - smoothstep(0.004, 0.012, abs(edge - 0.16));
-                    float bevel = smoothstep(0.16, 0.19, edge) * (1.0 - smoothstep(0.19, 0.24, edge));
-                    half3 ambient = SampleSH(n) * 1.6;
-                    half fres = 0.045h + 0.955h * pow(1.0h - saturate(dot(n, v)), 5.0h);
-                    half3 env = GlossyEnvironmentReflection(reflect(-v, n), 0.6h, 1.0h);   // honed: the 128 px room probe at low roughness reads as a floating rectangle
-                    c = albedo * ambient * (1.0 - groove * 0.6 + bevel * 0.35) * lerp(0.6, 1.0, rebate) + env * fres * 0.35;
+                    half3 albedo = _Stone.rgb * tone * (1.0 + grain * 0.2);
+                    float cham = 1.0 - smoothstep(0.0, 0.025, edge);
+                    half3 ambient = max(SampleSH(n) * 1.6, half3(0.55h, 0.57h, 0.62h) * (0.6h + 0.4h * _BoulleeNight));
+                    half shade = 1.0h - joint * 0.35h;
+                    // the chamfer: top edge catches light, bottom and sides fall off
+                    float topEdge = step(half_.y - abs(p.y), half_.x - abs(p.x)) * step(0.0, p.y);
+                    shade *= lerp(1.0h, topEdge > 0.5 ? 1.35h : 0.6h, cham);
+                    c = albedo * ambient * shade * lerp(0.7, 1.0, rebate);
                 }
                 else
                 {

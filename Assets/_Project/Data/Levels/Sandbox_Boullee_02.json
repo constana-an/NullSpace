@@ -55,12 +55,14 @@
         {
           "socketId": "Socket_A_02",
           "wall": "West",
-          "offset": 0.0
+          "offset": 0.0,
+          "kind": "Reconfigurable"
         },
         {
           "socketId": "Socket_A_03",
           "wall": "East",
-          "offset": 0.0
+          "offset": 0.0,
+          "kind": "Reconfigurable"
         }
       ]
     },
@@ -1545,7 +1547,8 @@
         {
           "socketId": "Socket_E_02",
           "wall": "North",
-          "offset": 0.0
+          "offset": 0.0,
+          "kind": "Reconfigurable"
         }
       ],
       "fixtures": [

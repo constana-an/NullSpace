@@ -266,7 +266,7 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Intensity", night ? NightShaftIntensity : 1f);
             mat.SetFloat("_Density", night ? 0.05f : 0.12f);
             mat.SetFloat("_Edge", night ? 0.5f : 0.35f);
-            mat.SetFloat("_Dust", night ? 0.25f : 0.6f);
+            mat.SetFloat("_Dust", night ? 0.5f : 0.6f);
             mat.SetFloat("_Streaks", night ? 0.2f : 0.35f);
             EditorUtility.SetDirty(mat);
             r.sharedMaterial = mat;
@@ -284,7 +284,9 @@ namespace NullSpace.EditorTools
         }
 
         public static readonly Color NightShaftColour = new Color(0.62f, 0.72f, 0.95f);
-        public const float NightShaftIntensity = 0.045f;
+        /// <summary>A7 (Ch5_A7_Plan P1.2): 0.045 -> 0.4: the moon shaft is visible from the oculus to the floor (cool,
+        /// with dust); still below the brightest stars' peak.</summary>
+        public const float NightShaftIntensity = 0.4f;
 
         /// <summary>A6: night rooms (manifest.night): the real-time objects take a night ambient and a faint moon while
         /// the camera is in one (BoulleeNightLight); each night room other than the dome hall gets the night grade.</summary>
@@ -340,7 +342,7 @@ namespace NullSpace.EditorTools
             }
             var color = Override<ColorAdjustments>(profile);
             color.postExposure.Override(hall ? NightHallExposure : NightRoomExposure);
-            color.contrast.Override(hall ? 18f : 14f);
+            color.contrast.Override(hall ? 10f : 14f);
             color.saturation.Override(-14f);
             Override<Vignette>(profile).intensity.Override(0.3f);
             EditorUtility.SetDirty(profile);
@@ -367,7 +369,9 @@ namespace NullSpace.EditorTools
         }
 
         public const float DuskExposure = -0.35f;
-        public const float NightHallExposure = 0f;
+        // A7 (Ch5_A7_Plan §4): +0.9 EV and contrast 10 in the hall: with the new light pools, cove wash and shaft the
+        // eye-level frames 03 / 05 still had > 90 % of pixels below 0.15 at 0 EV / 18 (the plan's acceptance line)
+        public const float NightHallExposure = 0.9f;
         public const float NightRoomExposure = 0f;
 
         /// <summary>The analytic sun shaft (SHD_Boullee_Shaft) from <paramref name="top"/> along <paramref name="travel"/>.</summary>

@@ -220,24 +220,30 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                                          : SAMPLE_TEXTURE2D(_Light, sampler_Light, input.uvLight).rgb;
                 // pit stone: the baked light down there is many warm bounces deep and comes out orange; keep a third of
                 // its colour so the pit reads as neutral dark stone (#2A2622-ish), not brown water
-                if (pit) light = lerp(dot(light, half3(0.3h, 0.5h, 0.2h)).xxx, light, 0.3h);
+                // A7 (P3.3): fully neutral, with a faint cool cast (the sky far above), not warm-brown
+                if (pit) light = dot(light, half3(0.3h, 0.5h, 0.2h)) * half3(0.92h, 0.97h, 1.06h);
                 float3 ng = normalize(input.normalWS);
                 half4 trim = Trim(input.id.x, input.uvTex.xy);
                 float3 n = TrimNormal(ng, input.positionWS, input.uvTex.xy, trim.rg);
                 // baked light has no direction: the bevel catches light as if from above (oculus / skylight / lamp),
                 // so the top arris of a block brightens and the bottom one darkens (review ③: bevel highlights);
                 // micro AO darkens the joints a little
-                half bevel = clamp(1.0h + _BevelLight * dot(n - ng, float3(0, 1, 0)), 0.55h, 1.45h);
+                // A7 (Ch5_A7_Plan P3.1): the catch-light is capped low (+8 %): a 1.5 cm lit arris is sub-pixel at a few
+                // metres and A5's +45 % made every joint read as a LIGHT line; the joint (micro AO, darker texture) wins
+                half bevel = clamp(1.0h + _BevelLight * dot(n - ng, float3(0, 1, 0)), 0.55h, 1.08h);
                 albedo *= trim.b * bevel;
                 float3 v = normalize(_WorldSpaceCameraPos - input.positionWS);
-                half nv = saturate(dot(n, v));
+                // A7 (P3.1): reflections and the real-time light use the GEOMETRIC normal for their strength; the trim
+                // normal may only darken. A joint's tilted bevel normal caught the probe at grazing Fresnel and the
+                // mirror's sun at a better angle than its face, so every joint read as a light line in the shadow hall
+                half nv = saturate(dot(ng, v));
                 // Fresnel with roughness (rough stone barely brightens at grazing angles)
                 half fres = f0 + (max(1.0h - rough, f0) - f0) * pow(1.0h - nv, 5.0h);
                 half3 spec = 0;
                 [branch] if (_RealtimeSun > 0.001)
                 {
                     Light ml = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
-                    half ndl = saturate(dot(n, ml.direction));
+                    half ndl = saturate(min(dot(n, ml.direction), dot(ng, ml.direction)));
                     // the mirror's light reaches only the top of a deep pit: it fades out below the shadow surface
                     half depthFade = saturate(1.0 - (_PitFade.x - input.positionWS.y) / max(_PitFade.y, 1e-3));
                     half3 radiance = ml.color * (ml.shadowAttenuation * _RealtimeSun * depthFade);

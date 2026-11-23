@@ -68,6 +68,8 @@ Shader "NullSpace/SHD_Boullee_Prop"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -140,6 +142,24 @@ Shader "NullSpace/SHD_Boullee_Prop"
                 half ndl = saturate(dot(n, sun.direction));
                 half3 direct = sun.color * (sun.shadowAttenuation * sun.distanceAttenuation * ndl) * _Sun;
                 half3 ambient = SampleSH(n) * _Ambient;
+                // A7 (Ch5_A7_Plan P2.1): the night rooms' door lamps (BoulleeDoorStyle.DoorLamps, unshadowed point
+                // lights) light the brass frames, the enamel linings and the plaques; the compiled shell ignores them
+                half3 lamps = 0;
+                #if defined(_ADDITIONAL_LIGHTS)
+                {
+                    InputData inputData = (InputData)0;
+                    inputData.positionWS = input.positionWS;
+                    inputData.normalWS = n;
+                    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                    half4 shadowMask = half4(1, 1, 1, 1);
+                    uint pixelLightCount = GetAdditionalLightsCount();
+                    LIGHT_LOOP_BEGIN(pixelLightCount)
+                        Light l = GetAdditionalLight(lightIndex, input.positionWS, shadowMask);
+                        lamps += l.color * (l.distanceAttenuation * saturate(dot(n, l.direction) * 0.75h + 0.25h));
+                    LIGHT_LOOP_END
+                }
+                #endif
+                ambient += lamps;
                 half3 c;
                 [branch] if (mode < 4.5)
                 {
@@ -175,12 +195,16 @@ Shader "NullSpace/SHD_Boullee_Prop"
                     {
                         half envL = dot(env, half3(0.2126h, 0.7152h, 0.0722h));
                         env = lerp(envL.xxx, env, 0.2h);
+                        // A7 (P3.5): dark verdigris in the recesses (low baked AO), not a uniform yellow metal
+                        half patina = 1.0h - saturate(ao * 2.4h - 0.25h);
+                        albedo = lerp(albedo, half3(0.10h, 0.16h, 0.13h), patina * 0.8h);
+                        f = albedo + (1.0h - albedo) * pow(1.0h - nv, 5.0h);
                     }
                     float3 h = SafeNormalize(sun.direction + v);
                     half p = exp2(11.0h * smooth + 1.0h);
                     half spec = (p + 8.0h) / (8.0h * PI) * pow(saturate(dot(n, h)), p);
                     c = env * f * _Ambient + direct * f * spec * ao
-                      + albedo * _MetalDiffuse * (ambient * ao + direct);
+                      + albedo * _MetalDiffuse * (ambient * ao + direct) + lamps * f * 0.45h * ao;
                 }
                 c = lerp(c, half3(0.78h, 0.04h, 0.03h) * 2.2h, _Flash);   // Signal Red, refusal (contract §3.1.4)
                 return half4(c * _Exposure, 1);

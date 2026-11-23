@@ -1,21 +1,21 @@
 {
  "levelId": "Sandbox_Boullee_02",
  "roomId": "Room_H",
- "hash": "222d391fa388f711b2cfef05aee9227371b1b395f67171683358a6c2032e4b10",
+ "hash": "22dd69d51941010ee5be5c3f2c2d4a029291d4df93b2b0ae173ecd57bd345be0",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "d73636d217e12238c0d1c43dba5a8898a3d3823564de55a5d39c5baa6088fd3d",
+ "scriptVersion": "6a660d02e26cf36677dc616a09c11a8c9fea43be66c3b7cda07cc114eb051476",
  "form": "domeHall",
  "lightmap": 2048,
  "texelsPerMetre": 16.0,
- "charts": 334,
- "lightMappedArea": 3662,
- "vertexLitArea": 1103,
- "triangles": 36406,
+ "charts": 565,
+ "lightMappedArea": 3618,
+ "vertexLitArea": 912,
+ "triangles": 45618,
  "partTriangles": {
-  "lm": 15904,
-  "vx": 12772,
-  "vault": 7360,
-  "fx": 370
+  "lm": 27424,
+  "vx": 10456,
+  "vault": 7488,
+  "fx": 250
  },
  "hiddenFixtures": [
   "Plinth_000",
@@ -125,9 +125,9 @@
   "z": 22.4
  },
  "report": {
-  "stars": 6904,
+  "stars": 6277,
   "cofferRows": 10,
-  "tiersTop": 9.400000000000002,
+  "tiersTop": 10.399999999999997,
   "oculus": {
    "r": 2.972,
    "z": 35.966
@@ -135,24 +135,24 @@
   "night": true
  },
  "bakeStats": {
-  "max": 4.915427207946777,
-  "p10": 0.00842356588691473,
-  "p50": 0.035021618008613586,
-  "p90": 0.11345483362674713,
-  "p99": 0.3640100657939911,
-  "invalid": 425
+  "max": 141.83401489257812,
+  "p10": 0.014536499045789242,
+  "p50": 0.035061631351709366,
+  "p90": 0.10953347384929657,
+  "p99": 0.256422221660614,
+  "invalid": 556
  },
  "samples": 1024,
- "bakeSeconds": 560.3,
- "totalSeconds": 564.3,
+ "bakeSeconds": 158.7,
+ "totalSeconds": 159.8,
  "night": true,
  "starStats": {
-  "count": 6904,
-  "fluxMedian": 0.00229,
-  "fluxMax": 1.213,
-  "brighterThanMag2": 19,
-  "band": 4148,
-  "clusters": 157
+  "count": 6277,
+  "fluxMedian": 0.00226,
+  "fluxMax": 2.157,
+  "brighterThanMag2": 22,
+  "band": 3822,
+  "clusters": 108
  },
  "sunTravel": {
   "x": 0.05947,
