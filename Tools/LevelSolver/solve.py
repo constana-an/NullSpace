@@ -313,6 +313,7 @@ class Level:
         self.frozen_boxes = frozenset()
         self.assumed_links, self.assumed_folds, self.assumed_cuts = frozenset(), frozenset(), frozenset()
         self.assumed_beams, self.goal_poses, self.goal_light = (), (), frozenset()
+        self.goal_plates = frozenset()
         scope = self.zone_scope
         if not scope:
             return
@@ -334,7 +335,7 @@ class Level:
 
         self._apply_goal_conditions(scope, rooms, resolve)
         goal = scope.get('goal')
-        state_goal = bool(self.goal_poses or self.goal_light or scope.get('exits'))  # exit-only goal: leave through a --zone-exit (README)
+        state_goal = bool(self.goal_poses or self.goal_light or self.goal_plates or scope.get('exits'))  # exit-only goal: leave through a --zone-exit (README)
         goal = resolve(goal, self.rooms, 'room') if goal else (None if state_goal else self.goal if self.goal in rooms else None)
         if goal is None and not state_goal:
             raise ValueError(f'Level goal {self.goal} is not in zone {zone}: give --zone-goal ROOM')
@@ -403,6 +404,8 @@ class Level:
         for name in scope.get('goal_light', ()):
             ids.add(resolve(name, sensors | apertures | set(self.doors), 'sensor / aperture / socket'))
         self.goal_light = frozenset(ids)
+        plates = {pid for pid in self.sources if pid not in sensors}
+        self.goal_plates = frozenset(resolve(name, plates, 'plate') for name in scope.get('goal_plates', ()))
 
     def _apply_assumptions(self, scope, zone, rooms, resolve):
         """--assume-link A:B, --assume-cut PAIR, --assume-beam ID[@x,y,z] | @x,y,z (zone mode only)."""
@@ -470,6 +473,8 @@ class Level:
         if self.goal_poses and any(state.poses[i] != p for i, p in self.goal_poses):
             return False
         if self.goal_light and not self.goal_light <= self.light_reached(state):
+            return False
+        if self.goal_plates and not self.goal_plates <= self.pressed_plates(state):
             return False
         if self.scope_rooms is not None and state.room not in self.scope_rooms:
             return True  # left through a --zone-exit door
@@ -599,14 +604,7 @@ class Level:
         key = state.poses, self.light_edges(state), state.cuts, state.boxes
         if key not in self.power_cache:
             lit = self.beams.lit(*key) if self.has_beams else frozenset()
-            active = set(lit)
-            for bid, spot in zip(self.box_ids, state.boxes):
-                active.update(self.spots[bid][spot].get('plates', []))
-                for pid, data in self.sidecar.get('plates', {}).items():
-                    if f'{bid}:{spot}' in data.get('spots', []):
-                        active.add(pid)
-            if self.ch2:
-                active = {pid for pid in active if pid not in self.ch2.plate_frames or self.ch2.plate_up(state, pid)}
+            active = set(lit) | self.pressed_plates(state)
             if self.scope_rooms is not None:
                 # Zone isolation: only plates / sensors inside the zone count; outside influence is assumed.
                 active = {pid for pid in active if self.source_room.get(pid, next(iter(self.scope_rooms))) in self.scope_rooms}
@@ -619,6 +617,18 @@ class Level:
                 powered -= self.forced_off
             self.power_cache[key] = frozenset(powered)
         return self.power_cache[key]
+
+    def pressed_plates(self, state):
+        """Plates held down by a box in this state (sidecar spot membership; ch2: the plate faces up)."""
+        active = set()
+        for bid, spot in zip(self.box_ids, state.boxes):
+            active.update(self.spots[bid][spot].get('plates', []))
+            for pid, data in self.sidecar.get('plates', {}).items():
+                if f'{bid}:{spot}' in data.get('spots', []):
+                    active.add(pid)
+        if self.ch2:
+            active = {pid for pid in active if pid not in self.ch2.plate_frames or self.ch2.plate_up(state, pid)}
+        return frozenset(active)
 
     def traversable(self, state, a, b, body='player', size=0, moving_box=None):
         if self.ch2:
@@ -902,7 +912,7 @@ def analyze(level, max_solutions=None, cap=None, forbid=None):
                                     assume_links=sorted(map(list, level.assumed_links | level.assumed_folds)),
                                     assume_cuts=sorted(map(list, level.assumed_cuts)), assume_beams=list(level.assumed_beams),
                                     goal_poses=[[level.room_order[i], p] for i, p in level.goal_poses],
-                                    goal_light=sorted(level.goal_light))
+                                    goal_light=sorted(level.goal_light), goal_plates=sorted(level.goal_plates))
     if level.ch2:
         result['model'] = 'ch2'
         result['rejections'] = [dict(state=ids[st], move=format_move(row['action']),
@@ -963,7 +973,7 @@ def report(result):
     if 'zone_scope' in result:
         sc = result['zone_scope']
         print(f"zone-scope: {sc['zone']} rooms={len(sc['rooms'])} goal={sc['goal']} exits={sc['exits']}")
-        extra = {k: sc[k] for k in ('goal_poses', 'goal_light', 'assume_links', 'assume_cuts', 'assume_beams') if sc.get(k)}
+        extra = {k: sc[k] for k in ('goal_poses', 'goal_light', 'goal_plates', 'assume_links', 'assume_cuts', 'assume_beams') if sc.get(k)}
         if extra:
             print('zone-scope: ' + ' '.join(f'{k.replace("_", "-")}={v}' for k, v in extra.items()))
     if result.get('zone_reset'):
@@ -993,6 +1003,7 @@ def main(argv=None):
     parser.add_argument('--assume-beam', action='append', default=[], help='ID[@x,y,z] or @x,y,z: a sun-direction beam passes there (with --zone)')
     parser.add_argument('--zone-goal-pose', action='append', default=[], help='ROOM:POSE (index 0-23 or turns X+,Z+) must hold (with --zone)')
     parser.add_argument('--zone-goal-light', action='append', default=[], help='Sensor lit / aperture or socket the light passes (with --zone)')
+    parser.add_argument('--zone-goal-plate', action='append', default=[], help='Plate a box must hold down (with --zone)')
     parser.add_argument('--physical-doors', action='store_true',
                         help='Refuse player departures that portal_clearance.py finds blocked by a neighbour room in that state')
     args = parser.parse_args(argv)
@@ -1004,14 +1015,14 @@ def main(argv=None):
             scope = dict(zone=args.zone, goal=args.zone_goal, exits=list(args.zone_exit), powered=[], unpowered=[],
                          assume_links=list(args.assume_link), assume_cuts=list(args.assume_cut),
                          assume_beams=list(args.assume_beam), goal_poses=list(args.zone_goal_pose),
-                         goal_light=list(args.zone_goal_light))
+                         goal_light=list(args.zone_goal_light), goal_plates=list(args.zone_goal_plate))
             for item in args.assume:
                 key, _, ids = item.partition('=')
                 if key not in ('powered', 'unpowered') or not ids:
                     raise ValueError('Use --assume powered=ID,ID or --assume unpowered=ID,ID')
                 scope[key].extend(x for x in ids.split(',') if x)
         elif (args.zone_goal or args.zone_exit or args.assume or args.assume_link or args.assume_cut or args.assume_beam
-              or args.zone_goal_pose or args.zone_goal_light):
+              or args.zone_goal_pose or args.zone_goal_light or args.zone_goal_plate):
             raise ValueError('--zone-goal* / --zone-exit / --assume* need --zone')
         level = Level(args.level, zone_scope=scope, zone_reset=args.zone_reset)
         if args.physical_doors:

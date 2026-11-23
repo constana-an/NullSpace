@@ -1,13 +1,145 @@
 {
-  "_comment": "Chapter 5 solver sidecar (ch5_model.py) for Level_C5_Monument. Centres are box centres, room-relative (world minus room position). Zone D (Zone_D_v0.1.md): the crypt stone Box_D (1.4 m) starts in D3's niche on the sensor; the only way out is the object-only chute D3_E -> D2_H, which drops it at the head of the light strip (slit_head); aside_w / aside_e are behind the screen piers. Other zones add their own boxes here.",
+  "_comment": "Chapter 5 solver sidecar (ch5_model.py) for Level_C5_Monument. Centres are box centres, room-relative (world minus room position; scalable rooms: authored x1 frame). Zone D (Zone_D_v0.1.md): the crypt stone Box_D (1.4 m) starts in D3's niche on the sensor; the only way out is the object-only chute D3_E -> D2_H, which drops it at the head of the light strip (slit_head); aside_w / aside_e are behind the screen piers. Zone E (Zone_E_v0.1.md): Box_E (0.6 m); arrival spots sit 1.3 m inside the door (after the runtime's auto-nudge), except E5_plate (nobody follows it). Zone N has no box.",
   "boxSpots": {
     "Box_D": {
       "start": "niche",
       "spots": {
-        "niche": { "room": "Room_D3", "center": [2.3, 0.7, 0.5] },
-        "slit_head": { "room": "Room_D2", "center": [-4.3, 4.7, 7.75], "via": ["Socket_D2_H"] },
-        "aside_w": { "room": "Room_D2", "center": [-6.5, 4.7, 7.75] },
-        "aside_e": { "room": "Room_D2", "center": [-2.1, 4.7, 7.75] }
+        "niche": {
+          "room": "Room_D3",
+          "center": [
+            2.3,
+            0.7,
+            0.5
+          ]
+        },
+        "slit_head": {
+          "room": "Room_D2",
+          "center": [
+            -4.3,
+            4.7,
+            7.75
+          ],
+          "via": [
+            "Socket_D2_H"
+          ]
+        },
+        "aside_w": {
+          "room": "Room_D2",
+          "center": [
+            -6.5,
+            4.7,
+            7.75
+          ]
+        },
+        "aside_e": {
+          "room": "Room_D2",
+          "center": [
+            -2.1,
+            4.7,
+            7.75
+          ]
+        }
+      }
+    },
+    "Box_E": {
+      "start": "E3_start",
+      "spots": {
+        "E3_start": {
+          "room": "Room_E3",
+          "center": [
+            -1.5,
+            0.3,
+            0.5
+          ]
+        },
+        "E3_in": {
+          "room": "Room_E3",
+          "center": [
+            0.0,
+            0.3,
+            2.7
+          ],
+          "via": [
+            "Socket_E3_R"
+          ]
+        },
+        "E4_inR": {
+          "room": "Room_E4",
+          "center": [
+            -2.7,
+            0.3,
+            -1.5
+          ],
+          "via": [
+            "Socket_E4_R"
+          ]
+        },
+        "E4_inN": {
+          "room": "Room_E4",
+          "center": [
+            0.0,
+            0.3,
+            2.7
+          ],
+          "via": [
+            "Socket_E4_N"
+          ]
+        },
+        "E4_mid": {
+          "room": "Room_E4",
+          "center": [
+            0.0,
+            0.3,
+            -1.5
+          ]
+        },
+        "E2_inS": {
+          "room": "Room_E2",
+          "center": [
+            0.0,
+            0.3,
+            -2.7
+          ],
+          "via": [
+            "Socket_E2_S"
+          ]
+        },
+        "E2_inW": {
+          "room": "Room_E2",
+          "center": [
+            -2.7,
+            0.3,
+            0.0
+          ],
+          "via": [
+            "Socket_E2_W"
+          ]
+        },
+        "E1_in": {
+          "room": "Room_E1",
+          "center": [
+            8.7,
+            0.3,
+            0.0
+          ],
+          "via": [
+            "Socket_E1_E"
+          ]
+        },
+        "E5_plate": {
+          "room": "Room_E5",
+          "center": [
+            -4.4,
+            0.3,
+            0.0
+          ],
+          "via": [
+            "Socket_E5_W"
+          ],
+          "plates": [
+            "Plate_E5"
+          ]
+        }
       }
     }
   }

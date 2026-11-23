@@ -52,6 +52,8 @@
 
 ## 3. 求解器
 
+（2026-11-23 lead 更新）区域目标现在用 `solve.py ... --zone E --zone-goal Room_E1 --zone-goal-plate Plate_E5`，箱位在 `levels/Level_C5_Monument.solver.json`；测试脚本 `test_c5_zone_e.py` 只是包装。下面是原记录：
+
 `solve.py` 现在表达不了"压板被压住"这个区域目标，也读不到本区的箱位（第 5 章还没有 `levels/Level_C5_Monument.solver.json`），所以本区的证明在测试脚本里：`--zone E`、目标房间 E1，外加谓词"Box_E 在 `E5_plate`"，箱位附表 `E_SIDECAR` 写在同一个文件里。
 
 ```sh

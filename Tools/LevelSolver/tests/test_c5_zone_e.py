@@ -1,10 +1,8 @@
 """Chapter 5 zone E (pyramid court; Documentation/GDD/c5/zones/Zone_E_v0.1.md): solver proof.
 
-Goal of the zone (no CLI flag exists for "a plate is pressed", see the zone doc): Box_E rests on Plate_E5 in the
-pyramid chamber (which powers the north lock Socket_N2_N) **and** the player is back in the gallery E1. The search is
-`--zone E` with goal room E1 and this extra predicate. The box needs spot data the level JSON does not carry; it lives
-in E_SIDECAR below (Ch5 sidecar format, see levels/Sandbox_Scale_02.solver.json) until the lead decides where the
-chapter-5 sidecar goes.
+Goal of the zone: Box_E rests on Plate_E5 in the pyramid chamber (which powers the north lock Socket_N2_N) **and** the
+player is back in the gallery E1, i.e. `solve.py ... --zone E --zone-goal Room_E1 --zone-goal-plate Plate_E5`. The box
+spots live in the chapter sidecar levels/Level_C5_Monument.solver.json (Box_E).
 
 Run as a script for the full report (same output format as solve.py):
   /opt/miniconda3/bin/python3 Tools/LevelSolver/tests/test_c5_zone_e.py [--zone-reset] [--forbid SPEC ...]
@@ -23,41 +21,13 @@ import solve  # noqa: E402
 from solve import Level, analyze  # noqa: E402
 
 LEVEL = os.path.join(ROOT, 'Assets', '_Project', 'Data', 'Levels', 'Level_C5_Monument.json')
-H = 0.3  # half of Box_E (0.6 m)
-
-# Spot centres are room-relative in the authored (x1) frame; `via` pins an arrival spot to the door it comes through.
-# The runtime clamps an arriving box into the door's 0.05 .. 0.95 m exit box; when the player follows, the ch2 auto-nudge
-# (DoorTraversalController, up to 1.5 m) moves it clear. The solver has no nudge (a box in the exit box blocks the player
-# for good), so arrival spots are written where the box rests *after* the nudge: 1.3 m inside the inner face, just
-# clear of the exit box. Only E5_plate (nobody follows the box into the chamber) is at the un-nudged 0.6 m.
-E_SIDECAR = {
-    'boxSpots': {
-        'Box_E': {
-            'start': 'E3_start',
-            'spots': {
-                'E3_start': {'room': 'Room_E3', 'center': [-1.5, H, 0.5]},
-                'E3_in': {'room': 'Room_E3', 'center': [0.0, H, 2.7], 'via': ['Socket_E3_R']},
-                'E4_inR': {'room': 'Room_E4', 'center': [-2.7, H, -1.5], 'via': ['Socket_E4_R']},
-                'E4_inN': {'room': 'Room_E4', 'center': [0.0, H, 2.7], 'via': ['Socket_E4_N']},
-                'E4_mid': {'room': 'Room_E4', 'center': [0.0, H, -1.5]},
-                'E2_inS': {'room': 'Room_E2', 'center': [0.0, H, -2.7], 'via': ['Socket_E2_S']},
-                'E2_inW': {'room': 'Room_E2', 'center': [-2.7, H, 0.0], 'via': ['Socket_E2_W']},
-                'E1_in': {'room': 'Room_E1', 'center': [8.7, H, 0.0], 'via': ['Socket_E1_E']},
-                'E5_plate': {'room': 'Room_E5', 'center': [-4.4, H, 0.0], 'via': ['Socket_E5_W'], 'plates': ['Plate_E5']},
-            },
-        },
-    },
-}
+SIDECAR = os.path.join(SOLVER, 'levels', 'Level_C5_Monument.solver.json')
 
 
 def zone_level(zone_reset=False):
     scope = dict(zone='E', goal='Room_E1', exits=[], powered=[], unpowered=[], assume_links=[], assume_cuts=[],
-                 assume_beams=[], goal_poses=[], goal_light=[])
-    level = Level(LEVEL, sidecar=E_SIDECAR, zone_scope=scope, zone_reset=zone_reset)
-    in_room = level.is_goal
-    i = level.box_ids.index('Box_E')
-    level.is_goal = lambda s: s.boxes[i] == 'E5_plate' and in_room(s)
-    return level
+                 assume_beams=[], goal_poses=[], goal_light=[], goal_plates=['Plate_E5'])
+    return Level(LEVEL, sidecar=SIDECAR, zone_scope=scope, zone_reset=zone_reset)
 
 
 class ZoneETests(unittest.TestCase):

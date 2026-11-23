@@ -380,7 +380,7 @@ without `zones` take exactly the old code paths (outputs are byte-identical; che
 ```text
 solve.py LEVEL.json --zone-reset
 solve.py LEVEL.json --zone Z2 [--zone-goal ROOM] [--zone-exit SOCKET ...] [--assume powered=S,S] [--assume unpowered=S,S]
-          [--assume-link A:B] [--assume-cut PAIR] [--assume-beam ID@x,y,z] [--zone-goal-pose ROOM:POSE] [--zone-goal-light ID]
+          [--assume-link A:B] [--assume-cut PAIR] [--assume-beam ID@x,y,z] [--zone-goal-pose ROOM:POSE] [--zone-goal-light ID] [--zone-goal-plate ID]
 ```
 
 **`--zone-reset`** (off by default; needs zones) adds the action `zone-reset ZONE`, available in any room of that zone
@@ -418,6 +418,7 @@ All need `--zone`. Goal conditions combine with AND; the location part is `--zon
 | `--assume-beam ID@x,y,z` / `@x,y,z` / `ID` | A sun-direction beam passes the world point (ID is a label); bare `ID` = the centre of that aperture / socket at its room's current pose. Fresh hop / length budget, no occlusion test, ignores colliders containing the point. Prefer the exact points `trace_c4_school.py` prints under "zone entry points": trunk openings are deliberately off-centre (the 503 cut is 0.6 m from the beam), so a centre ray can miss. |
 | `--zone-goal-pose ROOM:POSE` | A rotatable room is in pose `POSE` (pose24 index 0-23, or turns from identity like `X+,Z+`). |
 | `--zone-goal-light ID` | The light lights sensor `ID`, or passes aperture `ID` (crosses its mid-plane inside the square) or door socket `ID` (either side of a hop or cut). |
+| `--zone-goal-plate ID` | A box holds plate `ID` down (sidecar spot membership, as for power). Combine with `--zone-goal ROOM` to also require the player's room (chapter 5 zone E: `--zone E --zone-goal Room_E1 --zone-goal-plate Plate_E5`). |
 
 Zone exit conditions — final (stage 3, 2026-11-15; design doc `Documentation/GDD/c4/Level_C4_School_v0.3.md`). The
 `@` points are the entry points `trace_c4_school.py` prints under "zone entry points"; re-read them after any trunk change.

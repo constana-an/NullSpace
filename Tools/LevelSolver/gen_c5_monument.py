@@ -301,19 +301,84 @@ def zone_d():
     ]
 
 
+N_TILT = 40.0
+N_YAWS = [-80.0, 3.0, 50.0]                     # light WNW (initial, nothing crosses), N (straight strip), NE (both bridges)
+N_SLIT = (-5.3, -2.7)                           # the one gap in the south screen (x, N5-local), 2.6 m wide, 1 m deep
+N_SCREEN_TOP = 16.5                             # screen piers stand on the south landing (y 12) up to 16.5
+N_SARC = (-3.0, -1.0, 3.0, 6.0, 3.0)            # sarcophagus x0, x1, z0, z1, height (on the cenotaph top, y 16)
+N5_POS = (0.0, -12.0, 100.0)
+
+
 def zone_n():
-    """N: three lock galleries (each lock powered by one wing; stub = powered) -> scalable antechamber -> sphere -> out."""
-    sphere_fx = [block('N5_StubFloor', 0, 6, 0, 40, 12, 40)]
-    for k in range(1, 9):                        # stub: 1 m steps up the north wall to the y = 20 (local) exit
-        sphere_fx.append(block(f'N5_StubStep{k:02d}', -8 + 2 * k - 1, 12 + k / 2, 18, 2, k, 4))
+    """N finale (Zone_N_v0.1.md): three lock galleries (each lock powered by one wing) -> scalable antechamber ->
+    cenotaph sphere -> out. N4: the north door is a *small* door (1.1 m) on a 1.9 m ledge: shrink to jump on the ledge,
+    then grow straight to x2 -- the room carries you up to 3.8 m and the small door becomes 2.2 m, the sphere's size
+    (E2's ride-up and E3's enlarge-the-door in one room). N5 (local floor y 0, world -12): one mirror on the south
+    landing, three hours. A screen of piers (1 m deep, one 2.2 m slit) stands between the mirror and the south moat, a
+    light-rule surface (y 12): WNW lights nothing past the screen; N paints a straight strip to the cenotaph's base; NE
+    a thinner, slanted one. Up the cenotaph's stair (y 16) the sarcophagus is the caster of the north moat, a shadow-rule
+    surface: at N its shadow points due north into the void, at NE it lands on the gallery in the north-east corner. No
+    crank on the cenotaph: find the hour both bridges share (NE). On top of the cenotaph, look up: the star holes close
+    into the frame of the concealed north door N5_N (F_N). The gallery stair climbs to it."""
+    ox, oy, oz = N5_POS
+
+    def W(x, y, z):                              # N5 local -> world
+        return V(x + ox, y + oy, z + oz)
+
+    n4 = [block('N4_Ledge', 0, 0.95, 2.75, 8, 1.9, 2.5)]       # z 1.5 .. 4, top 1.9 (as E2)
+
+    fx = [block('N5_LandingS', 0, 6, -16.5, 40, 12, 7),        # z -20 .. -13, top 12 (door N5_S, cp_n)
+          block('N5_Base', 0, 6, 0, 14, 12, 16),                # cenotaph base x -7..7, z -8..8, top 12
+          block('N5_Top', 0, 14, 4.7, 10, 4, 6.6),              # cenotaph top x -5..5, z 1.4..8, top 16
+          block('N5_Gallery', 12, 8, 17, 16, 16, 6),            # north-east gallery x 4..20, z 14..20, top 16
+          block('N5_DoorLanding', 6.3, 18, 18.5, 4.6, 4, 3)]    # x 4..8.6, z 17..20, top 20 (door N5_N)
+    for k in range(1, 17):                       # cenotaph stair: base (12) -> top (16), x -1..1, z -7.4 .. 1.4
+        z0 = -7.4 + 0.55 * (k - 1)
+        fx.append(block(f'N5_Stair{k:02d}', 0, 12 + 0.125 * k, round(z0 + 0.275, 4), 2, 0.25 * k, 0.55))
+    for k in range(1, 17):                       # gallery stair: 16 -> 20 along the north wall, rising west
+        fx.append(block(f'N5_GStair{k:02d}', round(17.675 - 0.55 * k, 4), 16 + 0.125 * k, 18.5, 0.55, 0.25 * k, 3))
+    s0, s1 = N_SLIT
+    piers = []
+    for x0, x1 in ((-19.999, s0), (s1, 19.999)):  # contiguous ~2 m piers (1 mm off the walls, as D2)
+        n = max(1, round((x1 - x0) / 2))
+        w = (x1 - x0) / n
+        piers += [(round(x0 + w * i, 3), round(x0 + w * (i + 1), 3)) for i in range(n)]
+    ph = N_SCREEN_TOP - 12
+    for i, (x0, x1) in enumerate(piers, 1):
+        cx, wx = round((x0 + x1) / 2, 6), round(x1 - x0, 6)
+        fx.append(block(f'N5_Pier{i:02d}', cx, 12 + ph / 2, -13.5, wx, ph, 1))
+        EXTRA['casters'].append({'id': f'C_N_Pier{i:02d}', 'roomId': 'Room_N5', 'center': W(cx, 12 + ph / 2, -13.5),
+                                 'size': V(wx, ph, 1)})
+    a0, a1, b0, b1, sh = N_SARC
+    sc = ((a0 + a1) / 2, 16 + sh / 2, (b0 + b1) / 2)
+    fx.append(block('N5_Sarcophagus', *sc, a1 - a0, sh, b1 - b0))
+    EXTRA['casters'].append({'id': 'C_N_Sarcophagus', 'roomId': 'Room_N5', 'center': W(*sc),
+                             'size': V(a1 - a0, sh, b1 - b0)})
+    mx = (s0 + s1) / 2
+    fx.append(block('N5_MirrorPost', mx, 13.55, -17.5, 0.6, 3.1, 0.6))
+    EXTRA['mirrors'].append({'id': 'M_N', 'roomId': 'Room_N5', 'position': W(mx, 15.4, -17.5), 'tilt': N_TILT,
+                             'yawSteps': N_YAWS, 'initial': 0,
+                             'cranks': [{'id': 'Crank_N_S', 'position': W(3.0, 12, -17.0)}]})
+    EXTRA['shadowSurfaces'] += [
+        {'id': 'S_NL', 'roomId': 'Room_N5', 'rule': 'Light', 'y': 12 + oy,
+         'area': {'xMin': -9.0, 'xMax': 9.0, 'zMin': -13.0 + oz, 'zMax': -8.0 + oz}, 'pitReturn': 'Pit_NS', 'mirror': 'M_N'},
+        {'id': 'S_NN', 'roomId': 'Room_N5', 'rule': 'Shadow', 'y': 16 + oy,
+         'area': {'xMin': -20.0, 'xMax': 20.0, 'zMin': 8.0 + oz, 'zMax': 14.0 + oz}, 'pitReturn': 'Pit_NN', 'mirror': 'M_N'}]
+    EXTRA['pits'] += [
+        {'id': 'Pit_NS', 'roomId': 'Room_N5', 'center': W(0, 5.5, -10), 'size': V(40, 11, 20), 'returnTo': W(mx, 12, -15)},
+        {'id': 'Pit_NN', 'roomId': 'Room_N5', 'center': W(0, 5.5, 10), 'size': V(40, 11, 20), 'returnTo': W(2, 16, 5)}]
+    EXTRA['figures'].append(
+        {'id': 'F_N', 'shape': 'Door', 'socket': 'Socket_N5_N', 'eye': W(2, 17.65, 6), 'lookAt': W(6, 21.1, 19.875)})
+    lock = {'powered': False}                    # powered by Sensor_W4 / Plate_E5 / D3_Sensor (one per wing)
     return [
-        room('N1', (0, 0, 22), (9, 7, 8), [door('N1_S', 'South'), door('N1_N', 'North')]),
-        room('N2', (0, 0, 32.5), (9, 7, 8), [door('N2_S', 'South'), door('N2_N', 'North')]),
-        room('N3', (0, 0, 43), (9, 7, 8), [door('N3_S', 'South'), door('N3_N', 'North')]),
-        room('N4', (0, 0, 62), (8, 6, 8), [door('N4_S', 'South'), door('N4_N', 'North')],
-             scale={'levels': SCALE3, 'initial': 'One'}),
-        room('N5', (0, -12, 100), (40, 40, 40), [door('N5_S', 'South', elevation=12),
-                                                door('N5_N', 'North', offset=6, elevation=20)], fixtures=sphere_fx),
+        room('N1', (0, 0, 22), (9, 7, 8), [door('N1_S', 'South'), door('N1_N', 'North', **lock)]),
+        room('N2', (0, 0, 32.5), (9, 7, 8), [door('N2_S', 'South'), door('N2_N', 'North', **lock)]),
+        room('N3', (0, 0, 43), (9, 7, 8), [door('N3_S', 'South'), door('N3_N', 'North', **lock)]),
+        room('N4', (0, 0, 62), (8, 6, 8), [door('N4_S', 'South'),
+                                           door('N4_N', 'North', elevation=1.9, width=1.1, height=1.1)],
+             fixtures=n4, scale={'levels': SCALE3, 'initial': 'One'}),
+        room('N5', N5_POS, (40, 40, 40), [door('N5_S', 'South', elevation=12),
+                                          door('N5_N', 'North', offset=6, elevation=20, concealed=True)], fixtures=fx),
         room('N6', (0, 8, 126), (6, 4, 6), [door('N6_S', 'South')]),
     ]
 
@@ -334,11 +399,9 @@ ZONES = [  # (id, rooms, checkpoint room, local centre)
     ('D', ['D1', 'D2', 'D3'], 'D2', (11, 0, -12)),
     ('N', ['N1', 'N2', 'N3', 'N4', 'N5', 'N6'], 'N5', (0, 12, -16)),
 ]
+EARLY_CHECKPOINTS = {'N': ('cp_n1', 'N1', (0, 0, 0))}  # first checkpoint of the zone = zone-reset point (before N4)
 
-STUBS = {  # stub id -> what the zone design replaces it with (master doc section 8)
-    'N1_N/N2_N/N3_N powered': 'N: locks powered:false, powered by W4 / E5 / D3',
-    'N5_Stub*': 'N: light bridge + shadow bridge + star-hole door figure on N5_N (concealed); N4 scale puzzle',
-}
+STUBS = {}  # every stub of the skeleton is replaced (master doc section 8)
 
 
 def build():
@@ -354,9 +417,12 @@ def build():
             door_of[sa]['passes'] = door_of[sb]['passes'] = 'PlayerOnly'
     zones = []
     for zid, rids, cp_room, (cx, cy, cz) in ZONES:
+        cps = [(f'cp_{zid.lower()}', cp_room, (cx, cy, cz))]
+        if zid in EARLY_CHECKPOINTS:
+            cps.insert(0, EARLY_CHECKPOINTS[zid])
         zones.append({'id': zid, 'rooms': [f'Room_{r}' for r in rids], 'checkpoints': [{
-            'id': f'cp_{zid.lower()}', 'roomId': f'Room_{cp_room}', 'center': V(cx, cy, cz), 'size': V(3, 2.5, 3),
-            'spawn': V(cx, cy, cz), 'yaw': 0}]})
+            'id': cid, 'roomId': f'Room_{r}', 'center': V(*c), 'size': V(3, 2.5, 3), 'spawn': V(*c), 'yaw': 0}
+            for cid, r, c in cps]})
     return {
         'levelId': LEVEL_ID,
         'sun': {'direction': SUN},

@@ -518,8 +518,11 @@ class Ch5Model:
 
     @staticmethod
     def platform_patches(P, block_id):
-        """Patches made of a platform Block's top (patches are named after the fixture that forms them)."""
-        return [i for i, n in enumerate(P.names) if n == block_id or n.startswith(block_id + '#')]
+        """Patches made of a platform Block's top. Patches are named after one fixture that forms them; a platform
+        merged into a patch named after another fixture (a stair flush with it) is found through its own top cells."""
+        named = {i for i, n in enumerate(P.names) if n == block_id or n.startswith(block_id + '#')}
+        named |= {P.node_patch[i] for i, node in enumerate(P.nodes) if node[3] in (block_id, 'Fixture_' + block_id)}
+        return sorted(named)
 
     def _mirror_of(self, surface):
         if surface.get('mirror'):
