@@ -135,18 +135,57 @@ def zone_h():
 
 
 def zone_w():
-    """W library: gallery -> long hall (stub stair to the 12 m terrace) -> rotatable reading cube -> end room."""
-    fx = [block('W2_StubLanding', -38, 6, 0, 4, 12, 4)]
-    for k in range(1, 12):                       # 1 m steps westwards, x -36+2(11-k) .. +2
-        x0 = -36 + 2 * (11 - k)
-        fx.append(block(f'W2_StubStep{k:02d}', x0 + 1, k / 2, 0, 2, k, 4))
+    """W library (Zone_W_v0.1.md): anamorph x ROTATE. W2 hall: 3 m terraces on both long sides (south 3 / 9, north 6 /
+    12) joined only by painted bridges seen from emblems on the opposite side (F_W1..F_W3 permanent, F_W4 timed over a
+    well). W3 reading cube: its south door is concealed; the frame only closes from the emblem with the cube turned X-
+    (south wall down, pose 11, F_W5). In that pose the cube's north-wall skylight admits the sun, the beam falls through
+    the revealed floor hatch W3_S, comes out of W4_N and lands on Sensor_W4, which powers the north lock N1_N and the
+    shortcut W4_E -> W1_S home. Drop through the hatch with the light."""
+    W2_X = -80.0                                 # library hall origin (world x); local x = world x - W2_X
+    W3_POSE_SOUTH_DOWN = 11                      # pose24 index of X- (south wall -> floor, north wall -> ceiling)
+
+    def L(x, y, z):                              # W2 local -> world
+        return V(x + W2_X, y, z)
+
+    hall = [
+        block('W2_TerraceS1', 8, 1.5, -11.5, 32, 3, 7),      # south, top 3: x -8..24, z -15..-8
+        block('W2_TerraceN2', -4, 3, 11.5, 32, 6, 7),        # north, top 6: x -20..12, z 8..15
+        block('W2_TerraceS3', -21, 4.5, -11.5, 26, 9, 7),    # south, top 9: x -34..-8
+        block('W2_BalconyS3', -31, 4.5, -4.5, 6, 9, 7),      # south balcony, top 9: x -34..-28, z -8..-1
+        block('W2_TerraceN4', -27, 6, 9.5, 14, 12, 11),      # north, top 12: x -34..-20, z 4..15
+        block('W2_WellWall', -27.5, 4.5, 1.5, 1, 9, 5),      # closes the well east side: x -28..-27, z -1..4, top 9
+        block('W2_LandingW', -37, 6, 0, 6, 12, 30),          # west landing, top 12: x -40..-34 (door W2_W)
+    ]
+    EXTRA['figures'] += [
+        {'id': 'F_W1', 'shape': 'Bridge', 'from': L(28, 0, -2), 'to': L(18, 3, -8), 'width': 1.6,
+         'eye': L(33, 1.65, 4), 'lookAt': L(23, 1.5, -5)},
+        {'id': 'F_W2', 'shape': 'Bridge', 'from': L(4, 3, -8), 'to': L(-4, 6, 8), 'width': 1.6,
+         'eye': L(10, 4.65, -11.5), 'lookAt': L(0, 4.5, 0)},
+        {'id': 'F_W3', 'shape': 'Bridge', 'from': L(-10, 6, 8), 'to': L(-18, 9, -8), 'width': 1.6,
+         'eye': L(-4, 7.65, 11.5), 'lookAt': L(-14, 7.5, 0)},
+        {'id': 'F_W4', 'shape': 'Bridge', 'from': L(-31, 9, -1), 'to': L(-31, 12, 4), 'width': 1.6, 'pit': 'Pit_W2',
+         'timed': True, 'eye': L(-31, 10.65, -4.5), 'lookAt': L(-31, 10.5, 1.5)},
+    ]
+    EXTRA['pits'].append({'id': 'Pit_W2', 'roomId': 'Room_W2', 'center': L(-31, 4.25, 1.5), 'size': V(6, 8.5, 5),
+                          'returnTo': L(-31, 9, -3)})
+
+    # W3 reading cube, authored in pose 0 (local, pivot (0, 4, 0)). Pose 11 maps a pivot-relative point (x, y, z) to
+    # (x, z, -y): the south wall is the floor, its door W3_S a floor hatch at world z +1.8..+4 from the cube centre.
+    cube = [block('W3_Lectern', 0.8, 3.2, -3.5, 0.8, 0.4, 1.0)]   # pose 11: a 1 m lectern at x .4..1.2, z .6..1 (rel)
+    cube_world = (-126, 12, 0)
+    EXTRA['figures'].append(
+        {'id': 'F_W5', 'shape': 'Door', 'socket': 'Socket_W3_S', 'pose': {'roomId': 'Room_W3', 'pose': W3_POSE_SOUTH_DOWN},
+         'eye': V(cube_world[0] + 1.5, 13.65, -2.0), 'lookAt': V(cube_world[0], 12.0, 2.9)})
+    sensor = {'id': 'Sensor_W4', 'type': 'Sensor', 'face': 'South', 'center': V(-0.4, 0.6, -3),
+              'powers': ['Socket_N1_N', 'Socket_W4_E']}
     return [
         room('W1', (-28, 0, 0), (20, 7, 9), [door('W1_E', 'East'), door('W1_W', 'West'), door('W1_S', 'South')]),
-        room('W2', (-80, 0, 0), (80, 16, 30), [door('W2_E', 'East'), door('W2_W', 'West', elevation=12)],
-             fixtures=fx),
-        room('W3', (-126, 12, 0), (8, 8, 8), [door('W3_E', 'East'), door('W3_S', 'South')],
-             rotation={'allowedAxes': ['X'], 'initialQuarterTurns': 0}),
-        room('W4', (-126, 12, -9), (6, 4, 6), [door('W4_N', 'North'), door('W4_E', 'East')]),
+        room('W2', (W2_X, 0, 0), (80, 16, 30), [door('W2_E', 'East'), door('W2_W', 'West', elevation=12)],
+             fixtures=hall),
+        room('W3', cube_world, (8, 8, 8), [door('W3_E', 'East'), door('W3_S', 'South', concealed=True)],
+             fixtures=cube, rotation={'allowedAxes': ['X'], 'initialQuarterTurns': 0},
+             apertures=[{'id': 'Sky_W3', 'wall': 'North', 'offset': 0.3, 'elevation': 3.2, 'size': 1.2}]),
+        room('W4', (-126, 12, -9), (6, 4, 6), [door('W4_N', 'North'), door('W4_E', 'East')], fixtures=[sensor]),
     ]
 
 
@@ -213,7 +252,6 @@ ZONES = [  # (id, rooms, checkpoint room, local centre)
 ]
 
 STUBS = {  # stub id -> what the zone design replaces it with (master doc section 8)
-    'W2_Stub*': 'W: terraces (3 m) + bridge figures + timed bridge; W3 pose figure; W4 sensor -> powers N1_N',
     'E2..E4 empty': 'E: ledges, red doors, box, size-lock route; E5 plate -> powers N2_N',
     'D2 empty': 'D: light-rule surface + mirror, piers, two plates, box; D3 sensor -> powers N3_N',
     'N1_N/N2_N/N3_N powered': 'N: locks powered:false, powered by W4 / E5 / D3',
