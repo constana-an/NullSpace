@@ -1,0 +1,1952 @@
+{
+  "levelId": "Level_C5_Monument",
+  "sun": {
+    "direction": {
+      "x": -0.05,
+      "y": -1.0,
+      "z": 0.18
+    }
+  },
+  "playerSpawn": {
+    "position": {
+      "x": 0.0,
+      "y": -6.0,
+      "z": -96.0
+    },
+    "yawDegrees": 0
+  },
+  "abilities": {
+    "scan": true,
+    "rotate": true,
+    "connect": true,
+    "fold": false,
+    "cut": false,
+    "scale": true
+  },
+  "objectTraversal": true,
+  "culling": true,
+  "rooms": [
+    {
+      "roomId": "Room_S1",
+      "position": {
+        "x": 0.0,
+        "y": -6.0,
+        "z": -84.0
+      },
+      "size": {
+        "x": 14.0,
+        "y": 16.0,
+        "z": 28.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": false,
+      "doors": [
+        {
+          "socketId": "Socket_S1_1",
+          "wall": "North",
+          "offset": 0.0,
+          "concealed": false
+        }
+      ]
+    },
+    {
+      "roomId": "Room_S2",
+      "position": {
+        "x": 0.0,
+        "y": -6.0,
+        "z": -62.0
+      },
+      "size": {
+        "x": 12.0,
+        "y": 6.0,
+        "z": 12.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_S2_1",
+          "wall": "South",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_S2_2",
+          "wall": "North",
+          "offset": 0.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_S3",
+      "position": {
+        "x": 0.0,
+        "y": -6.0,
+        "z": -42.0
+      },
+      "size": {
+        "x": 4.0,
+        "y": 9.0,
+        "z": 24.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_S3_1",
+          "wall": "South",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_S3_2",
+          "wall": "North",
+          "offset": 0.0,
+          "elevation": 6.0
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "S3_Step01",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.125,
+            "z": -9.625
+          },
+          "size": {
+            "x": 4.0,
+            "y": 0.25,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step02",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.25,
+            "z": -8.875
+          },
+          "size": {
+            "x": 4.0,
+            "y": 0.5,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step03",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.375,
+            "z": -8.125
+          },
+          "size": {
+            "x": 4.0,
+            "y": 0.75,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step04",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.5,
+            "z": -7.375
+          },
+          "size": {
+            "x": 4.0,
+            "y": 1.0,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step05",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.625,
+            "z": -6.625
+          },
+          "size": {
+            "x": 4.0,
+            "y": 1.25,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step06",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.75,
+            "z": -5.875
+          },
+          "size": {
+            "x": 4.0,
+            "y": 1.5,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step07",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.875,
+            "z": -5.125
+          },
+          "size": {
+            "x": 4.0,
+            "y": 1.75,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step08",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": -4.375
+          },
+          "size": {
+            "x": 4.0,
+            "y": 2.0,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step09",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.125,
+            "z": -3.625
+          },
+          "size": {
+            "x": 4.0,
+            "y": 2.25,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step10",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.25,
+            "z": -2.875
+          },
+          "size": {
+            "x": 4.0,
+            "y": 2.5,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step11",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.375,
+            "z": -2.125
+          },
+          "size": {
+            "x": 4.0,
+            "y": 2.75,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step12",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.5,
+            "z": -1.375
+          },
+          "size": {
+            "x": 4.0,
+            "y": 3.0,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step13",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.625,
+            "z": -0.625
+          },
+          "size": {
+            "x": 4.0,
+            "y": 3.25,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step14",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.75,
+            "z": 0.125
+          },
+          "size": {
+            "x": 4.0,
+            "y": 3.5,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step15",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.875,
+            "z": 0.875
+          },
+          "size": {
+            "x": 4.0,
+            "y": 3.75,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step16",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.625
+          },
+          "size": {
+            "x": 4.0,
+            "y": 4.0,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step17",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 2.125,
+            "z": 2.375
+          },
+          "size": {
+            "x": 4.0,
+            "y": 4.25,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step18",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 2.25,
+            "z": 3.125
+          },
+          "size": {
+            "x": 4.0,
+            "y": 4.5,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step19",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 2.375,
+            "z": 3.875
+          },
+          "size": {
+            "x": 4.0,
+            "y": 4.75,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step20",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 2.5,
+            "z": 4.625
+          },
+          "size": {
+            "x": 4.0,
+            "y": 5.0,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step21",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 2.625,
+            "z": 5.375
+          },
+          "size": {
+            "x": 4.0,
+            "y": 5.25,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step22",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 2.75,
+            "z": 6.125
+          },
+          "size": {
+            "x": 4.0,
+            "y": 5.5,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step23",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 2.875,
+            "z": 6.875
+          },
+          "size": {
+            "x": 4.0,
+            "y": 5.75,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Step24",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 3.0,
+            "z": 7.625
+          },
+          "size": {
+            "x": 4.0,
+            "y": 6.0,
+            "z": 0.75
+          }
+        },
+        {
+          "id": "S3_Top",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 3.0,
+            "z": 10.0
+          },
+          "size": {
+            "x": 4.0,
+            "y": 6.0,
+            "z": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_S4",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -23.0
+      },
+      "size": {
+        "x": 9.0,
+        "y": 7.0,
+        "z": 10.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_S4_1",
+          "wall": "South",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_S4_2",
+          "wall": "North",
+          "offset": 0.0,
+          "passes": "PlayerOnly"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_H1",
+      "position": {
+        "x": 0.0,
+        "y": -9.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 32.0,
+        "y": 26.0,
+        "z": 32.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_H1_S",
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 9.0,
+          "passes": "PlayerOnly"
+        },
+        {
+          "socketId": "Socket_H1_W",
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 9.0,
+          "passes": "PlayerOnly"
+        },
+        {
+          "socketId": "Socket_H1_E",
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 9.0,
+          "passes": "PlayerOnly"
+        },
+        {
+          "socketId": "Socket_H1_N",
+          "wall": "North",
+          "offset": 0.0,
+          "elevation": 9.0,
+          "passes": "PlayerOnly"
+        },
+        {
+          "socketId": "Socket_H1_D",
+          "wall": "South",
+          "offset": 11.0,
+          "elevation": 9.0,
+          "passes": "PlayerOnly"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "H1_StubFloor",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 4.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 32.0,
+            "y": 9.0,
+            "z": 32.0
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_W1",
+      "position": {
+        "x": -28.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 20.0,
+        "y": 7.0,
+        "z": 9.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_W1_E",
+          "wall": "East",
+          "offset": 0.0,
+          "passes": "PlayerOnly"
+        },
+        {
+          "socketId": "Socket_W1_W",
+          "wall": "West",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_W1_S",
+          "wall": "South",
+          "offset": 0.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_W2",
+      "position": {
+        "x": -80.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 80.0,
+        "y": 16.0,
+        "z": 30.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_W2_E",
+          "wall": "East",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_W2_W",
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 12.0
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "W2_StubLanding",
+          "type": "Block",
+          "center": {
+            "x": -38.0,
+            "y": 6.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 4.0,
+            "y": 12.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "W2_StubStep01",
+          "type": "Block",
+          "center": {
+            "x": -15.0,
+            "y": 0.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 1.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "W2_StubStep02",
+          "type": "Block",
+          "center": {
+            "x": -17.0,
+            "y": 1.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 2.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "W2_StubStep03",
+          "type": "Block",
+          "center": {
+            "x": -19.0,
+            "y": 1.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 3.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "W2_StubStep04",
+          "type": "Block",
+          "center": {
+            "x": -21.0,
+            "y": 2.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 4.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "W2_StubStep05",
+          "type": "Block",
+          "center": {
+            "x": -23.0,
+            "y": 2.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 5.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "W2_StubStep06",
+          "type": "Block",
+          "center": {
+            "x": -25.0,
+            "y": 3.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 6.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "W2_StubStep07",
+          "type": "Block",
+          "center": {
+            "x": -27.0,
+            "y": 3.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 7.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "W2_StubStep08",
+          "type": "Block",
+          "center": {
+            "x": -29.0,
+            "y": 4.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 8.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "W2_StubStep09",
+          "type": "Block",
+          "center": {
+            "x": -31.0,
+            "y": 4.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 9.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "W2_StubStep10",
+          "type": "Block",
+          "center": {
+            "x": -33.0,
+            "y": 5.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 10.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "W2_StubStep11",
+          "type": "Block",
+          "center": {
+            "x": -35.0,
+            "y": 5.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 11.0,
+            "z": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_W3",
+      "position": {
+        "x": -126.0,
+        "y": 12.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 8.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_W3_E",
+          "wall": "East",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_W3_S",
+          "wall": "South",
+          "offset": 0.0
+        }
+      ],
+      "rotation": {
+        "allowedAxes": [
+          "X"
+        ],
+        "initialQuarterTurns": 0
+      }
+    },
+    {
+      "roomId": "Room_W4",
+      "position": {
+        "x": -126.0,
+        "y": 12.0,
+        "z": -9.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_W4_N",
+          "wall": "North",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_W4_E",
+          "wall": "East",
+          "offset": 0.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_E1",
+      "position": {
+        "x": 28.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 20.0,
+        "y": 7.0,
+        "z": 9.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_E1_W",
+          "wall": "West",
+          "offset": 0.0,
+          "passes": "PlayerOnly"
+        },
+        {
+          "socketId": "Socket_E1_E",
+          "wall": "East",
+          "offset": 0.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_E2",
+      "position": {
+        "x": 56.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 6.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_E2_W",
+          "wall": "West",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_E2_N",
+          "wall": "North",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_E2_S",
+          "wall": "South",
+          "offset": 0.0
+        }
+      ],
+      "scale": {
+        "levels": [
+          "Half",
+          "One",
+          "Double"
+        ],
+        "initial": "One"
+      }
+    },
+    {
+      "roomId": "Room_E3",
+      "position": {
+        "x": 56.0,
+        "y": 0.0,
+        "z": 24.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 6.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_E3_S",
+          "wall": "South",
+          "offset": 0.0
+        }
+      ],
+      "scale": {
+        "levels": [
+          "Half",
+          "One",
+          "Double"
+        ],
+        "initial": "One"
+      }
+    },
+    {
+      "roomId": "Room_E4",
+      "position": {
+        "x": 56.0,
+        "y": 0.0,
+        "z": -24.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 6.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_E4_N",
+          "wall": "North",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_E4_E",
+          "wall": "East",
+          "offset": 0.0
+        }
+      ],
+      "scale": {
+        "levels": [
+          "Half",
+          "One",
+          "Double"
+        ],
+        "initial": "One"
+      }
+    },
+    {
+      "roomId": "Room_E5",
+      "position": {
+        "x": 80.0,
+        "y": 0.0,
+        "z": -24.0
+      },
+      "size": {
+        "x": 10.0,
+        "y": 6.0,
+        "z": 10.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_E5_W",
+          "wall": "West",
+          "offset": 0.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_D1",
+      "position": {
+        "x": 11.0,
+        "y": -20.0,
+        "z": -24.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 23.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_D1_N",
+          "wall": "North",
+          "offset": -1.0,
+          "elevation": 20.0,
+          "passes": "PlayerOnly"
+        },
+        {
+          "socketId": "Socket_D1_C",
+          "wall": "North",
+          "offset": 2.6
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "D1_Step01",
+          "type": "Block",
+          "center": {
+            "x": -1.0,
+            "y": 0.75,
+            "z": -3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step02",
+          "type": "Block",
+          "center": {
+            "x": 1.0,
+            "y": 1.75,
+            "z": -3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step03",
+          "type": "Block",
+          "center": {
+            "x": 3.0,
+            "y": 2.75,
+            "z": -3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step04",
+          "type": "Block",
+          "center": {
+            "x": 3.0,
+            "y": 3.75,
+            "z": -1.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step05",
+          "type": "Block",
+          "center": {
+            "x": 3.0,
+            "y": 4.75,
+            "z": 1.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step06",
+          "type": "Block",
+          "center": {
+            "x": 3.0,
+            "y": 5.75,
+            "z": 3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step07",
+          "type": "Block",
+          "center": {
+            "x": 1.0,
+            "y": 6.75,
+            "z": 3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step08",
+          "type": "Block",
+          "center": {
+            "x": -1.0,
+            "y": 7.75,
+            "z": 3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step09",
+          "type": "Block",
+          "center": {
+            "x": -3.0,
+            "y": 8.75,
+            "z": 3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step10",
+          "type": "Block",
+          "center": {
+            "x": -3.0,
+            "y": 9.75,
+            "z": 1.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step11",
+          "type": "Block",
+          "center": {
+            "x": -3.0,
+            "y": 10.75,
+            "z": -1.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step12",
+          "type": "Block",
+          "center": {
+            "x": -3.0,
+            "y": 11.75,
+            "z": -3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step13",
+          "type": "Block",
+          "center": {
+            "x": -1.0,
+            "y": 12.75,
+            "z": -3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step14",
+          "type": "Block",
+          "center": {
+            "x": 1.0,
+            "y": 13.75,
+            "z": -3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step15",
+          "type": "Block",
+          "center": {
+            "x": 3.0,
+            "y": 14.75,
+            "z": -3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step16",
+          "type": "Block",
+          "center": {
+            "x": 3.0,
+            "y": 15.75,
+            "z": -1.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step17",
+          "type": "Block",
+          "center": {
+            "x": 3.0,
+            "y": 16.75,
+            "z": 1.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step18",
+          "type": "Block",
+          "center": {
+            "x": 3.0,
+            "y": 17.75,
+            "z": 3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step19",
+          "type": "Block",
+          "center": {
+            "x": 1.0,
+            "y": 18.75,
+            "z": 3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "D1_Step20",
+          "type": "Block",
+          "center": {
+            "x": -1.0,
+            "y": 19.75,
+            "z": 3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_D2",
+      "position": {
+        "x": 0.0,
+        "y": -20.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 30.0,
+        "y": 9.0,
+        "z": 30.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_D2_S",
+          "wall": "South",
+          "offset": 11.0
+        },
+        {
+          "socketId": "Socket_D2_N",
+          "wall": "North",
+          "offset": 0.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_D3",
+      "position": {
+        "x": 0.0,
+        "y": -20.0,
+        "z": 22.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_D3_S",
+          "wall": "South",
+          "offset": 0.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_N1",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 22.0
+      },
+      "size": {
+        "x": 9.0,
+        "y": 7.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_N1_S",
+          "wall": "South",
+          "offset": 0.0,
+          "passes": "PlayerOnly"
+        },
+        {
+          "socketId": "Socket_N1_N",
+          "wall": "North",
+          "offset": 0.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_N2",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 32.5
+      },
+      "size": {
+        "x": 9.0,
+        "y": 7.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_N2_S",
+          "wall": "South",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_N2_N",
+          "wall": "North",
+          "offset": 0.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_N3",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 43.0
+      },
+      "size": {
+        "x": 9.0,
+        "y": 7.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_N3_S",
+          "wall": "South",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_N3_N",
+          "wall": "North",
+          "offset": 0.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_N4",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 62.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 6.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_N4_S",
+          "wall": "South",
+          "offset": 0.0
+        },
+        {
+          "socketId": "Socket_N4_N",
+          "wall": "North",
+          "offset": 0.0
+        }
+      ],
+      "scale": {
+        "levels": [
+          "Half",
+          "One",
+          "Double"
+        ],
+        "initial": "One"
+      }
+    },
+    {
+      "roomId": "Room_N5",
+      "position": {
+        "x": 0.0,
+        "y": -12.0,
+        "z": 100.0
+      },
+      "size": {
+        "x": 40.0,
+        "y": 40.0,
+        "z": 40.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_N5_S",
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 12.0
+        },
+        {
+          "socketId": "Socket_N5_N",
+          "wall": "North",
+          "offset": 6.0,
+          "elevation": 20.0
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "N5_StubFloor",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 6.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 40.0,
+            "y": 12.0,
+            "z": 40.0
+          }
+        },
+        {
+          "id": "N5_StubStep01",
+          "type": "Block",
+          "center": {
+            "x": -7.0,
+            "y": 12.5,
+            "z": 18.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 1.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "N5_StubStep02",
+          "type": "Block",
+          "center": {
+            "x": -5.0,
+            "y": 13.0,
+            "z": 18.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 2.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "N5_StubStep03",
+          "type": "Block",
+          "center": {
+            "x": -3.0,
+            "y": 13.5,
+            "z": 18.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 3.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "N5_StubStep04",
+          "type": "Block",
+          "center": {
+            "x": -1.0,
+            "y": 14.0,
+            "z": 18.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 4.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "N5_StubStep05",
+          "type": "Block",
+          "center": {
+            "x": 1.0,
+            "y": 14.5,
+            "z": 18.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 5.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "N5_StubStep06",
+          "type": "Block",
+          "center": {
+            "x": 3.0,
+            "y": 15.0,
+            "z": 18.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 6.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "N5_StubStep07",
+          "type": "Block",
+          "center": {
+            "x": 5.0,
+            "y": 15.5,
+            "z": 18.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 7.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "N5_StubStep08",
+          "type": "Block",
+          "center": {
+            "x": 7.0,
+            "y": 16.0,
+            "z": 18.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 8.0,
+            "z": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_N6",
+      "position": {
+        "x": 0.0,
+        "y": 8.0,
+        "z": 126.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_N6_S",
+          "wall": "South",
+          "offset": 0.0
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_S1_1",
+      "b": "Socket_S2_1"
+    },
+    {
+      "a": "Socket_S2_2",
+      "b": "Socket_S3_1"
+    },
+    {
+      "a": "Socket_S3_2",
+      "b": "Socket_S4_1"
+    },
+    {
+      "a": "Socket_S4_2",
+      "b": "Socket_H1_S"
+    },
+    {
+      "a": "Socket_H1_W",
+      "b": "Socket_W1_E"
+    },
+    {
+      "a": "Socket_W1_W",
+      "b": "Socket_W2_E"
+    },
+    {
+      "a": "Socket_W2_W",
+      "b": "Socket_W3_E"
+    },
+    {
+      "a": "Socket_W3_S",
+      "b": "Socket_W4_N"
+    },
+    {
+      "a": "Socket_W4_E",
+      "b": "Socket_W1_S"
+    },
+    {
+      "a": "Socket_H1_E",
+      "b": "Socket_E1_W"
+    },
+    {
+      "a": "Socket_E1_E",
+      "b": "Socket_E2_W"
+    },
+    {
+      "a": "Socket_E2_N",
+      "b": "Socket_E3_S"
+    },
+    {
+      "a": "Socket_E2_S",
+      "b": "Socket_E4_N"
+    },
+    {
+      "a": "Socket_E4_E",
+      "b": "Socket_E5_W"
+    },
+    {
+      "a": "Socket_H1_D",
+      "b": "Socket_D1_N"
+    },
+    {
+      "a": "Socket_D1_C",
+      "b": "Socket_D2_S"
+    },
+    {
+      "a": "Socket_D2_N",
+      "b": "Socket_D3_S"
+    },
+    {
+      "a": "Socket_H1_N",
+      "b": "Socket_N1_S"
+    },
+    {
+      "a": "Socket_N1_N",
+      "b": "Socket_N2_S"
+    },
+    {
+      "a": "Socket_N2_N",
+      "b": "Socket_N3_S"
+    },
+    {
+      "a": "Socket_N3_N",
+      "b": "Socket_N4_S"
+    },
+    {
+      "a": "Socket_N4_N",
+      "b": "Socket_N5_S"
+    },
+    {
+      "a": "Socket_N5_N",
+      "b": "Socket_N6_S"
+    }
+  ],
+  "goal": {
+    "roomId": "Room_N6",
+    "center": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "size": {
+      "x": 2.0,
+      "y": 1.0,
+      "z": 2.0
+    }
+  },
+  "zones": [
+    {
+      "id": "S",
+      "rooms": [
+        "Room_S1",
+        "Room_S2",
+        "Room_S3",
+        "Room_S4"
+      ],
+      "checkpoints": [
+        {
+          "id": "cp_s",
+          "roomId": "Room_S2",
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.0
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.5,
+            "z": 3.0
+          },
+          "spawn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.0
+          },
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "H",
+      "rooms": [
+        "Room_H1"
+      ],
+      "checkpoints": [
+        {
+          "id": "cp_h",
+          "roomId": "Room_H1",
+          "center": {
+            "x": 0.0,
+            "y": 9.0,
+            "z": -12.0
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.5,
+            "z": 3.0
+          },
+          "spawn": {
+            "x": 0.0,
+            "y": 9.0,
+            "z": -12.0
+          },
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "W",
+      "rooms": [
+        "Room_W1",
+        "Room_W2",
+        "Room_W3",
+        "Room_W4"
+      ],
+      "checkpoints": [
+        {
+          "id": "cp_w",
+          "roomId": "Room_W2",
+          "center": {
+            "x": 36.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.5,
+            "z": 3.0
+          },
+          "spawn": {
+            "x": 36.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "rooms": [
+        "Room_E1",
+        "Room_E2",
+        "Room_E3",
+        "Room_E4",
+        "Room_E5"
+      ],
+      "checkpoints": [
+        {
+          "id": "cp_e",
+          "roomId": "Room_E1",
+          "center": {
+            "x": 6.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.5,
+            "z": 3.0
+          },
+          "spawn": {
+            "x": 6.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "rooms": [
+        "Room_D1",
+        "Room_D2",
+        "Room_D3"
+      ],
+      "checkpoints": [
+        {
+          "id": "cp_d",
+          "roomId": "Room_D2",
+          "center": {
+            "x": 11.0,
+            "y": 0.0,
+            "z": -12.0
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.5,
+            "z": 3.0
+          },
+          "spawn": {
+            "x": 11.0,
+            "y": 0.0,
+            "z": -12.0
+          },
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "N",
+      "rooms": [
+        "Room_N1",
+        "Room_N2",
+        "Room_N3",
+        "Room_N4",
+        "Room_N5",
+        "Room_N6"
+      ],
+      "checkpoints": [
+        {
+          "id": "cp_n",
+          "roomId": "Room_N5",
+          "center": {
+            "x": 0.0,
+            "y": 12.0,
+            "z": -16.0
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.5,
+            "z": 3.0
+          },
+          "spawn": {
+            "x": 0.0,
+            "y": 12.0,
+            "z": -16.0
+          },
+          "yaw": 0
+        }
+      ]
+    }
+  ]
+}

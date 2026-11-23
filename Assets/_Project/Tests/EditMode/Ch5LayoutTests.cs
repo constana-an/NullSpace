@@ -76,7 +76,8 @@ namespace NullSpace.Tests.EditMode
             Assert.That(files.Length, Is.GreaterThan(40));
             foreach (string file in files)
             {
-                if (Array.IndexOf(Ch5Sandboxes, Path.GetFileNameWithoutExtension(file)) >= 0) continue; // chapter 5's own sandboxes
+                string name = Path.GetFileNameWithoutExtension(file);
+                if (Array.IndexOf(Ch5Sandboxes, name) >= 0 || name.StartsWith("Level_C5_")) continue; // chapter 5's own levels
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(file));
                 Assert.IsFalse(level.HasCh5Data, file);
                 Assert.IsFalse(level.abilities.scale, file);
