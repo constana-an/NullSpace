@@ -1,0 +1,12 @@
+{
+  "_comment": "Chapter 5 solver sidecar (ch5_model.py). Box_Near is a shadow caster on the near bank; the kerb stops it at the chasm edge (ShadowBridgePlayTests.Box_CastsAShadow_AndTheKerbKeepsItOffTheSurface).",
+  "boxSpots": {
+    "Box_Near": {
+      "start": "start",
+      "spots": {
+        "start": { "room": "Room_H", "center": [-7.0, 12.5, -12.0] },
+        "edge": { "room": "Room_H", "center": [-7.0, 12.5, -7.0] }
+      }
+    }
+  }
+}

@@ -22,14 +22,23 @@ Chapter 4 S6: X1 `"open": true` only on cuts pairs (an open doorway may not cros
 and does not support exterior rooms.
 Portal-door clearance (zoned `Level_*` levels, portal_clearance.py): a departable teleport door must leave room for
 the capsule to reach its trigger plane (another room's shell or a sealable membrane right behind it is an error).
+Chapter 5 (check_ch5.py, ports of LevelJsonKeys / RoomScaleLayout.Validate / DoorLayout.concealed / ValidateCh5 with
+the same messages): room `scale`, door `concealed`, level `figures` / `pits` / `mirrors` / `shadowSurfaces` / `casters`,
+the new hint triggers / verbs and `abilities.scale`. Pass the raw text (main does) to catch duplicate keys too.
 Not checked (needs Unity): JsonUtility parsing quirks, LevelStyles/Chapters registration, generator output,
 lighting / performance, art presentation contract.
 Usage: python3 check_level_json.py <level.json> [...]"""
-import json, sys
+import json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_ch5  # noqa: E402
 
 HINT_TRIGGERS = {'LevelStart', 'DoorSpotted', 'RedDoorSpotted', 'FirstTraversal', 'EnterRotatableRoom',
-                 'FoldPanelSpotted', 'CutLineSpotted'}
-HINT_SHOWS = {'Move', 'Scan', 'Rotate', 'Connect', 'Fold', 'Cut'}
+                 'FoldPanelSpotted', 'CutLineSpotted', 'EnterScalableRoom', 'FigureSpotted', 'MirrorSpotted'}
+HINT_SHOWS = {'Move', 'Scan', 'Rotate', 'Connect', 'Fold', 'Cut', 'Scale', 'Mirror', 'Figure'}
+# Verb -> (abilities key, default). Mirror / Figure / Move have no switch (Core/LevelInfo.cs HintVerb).
+HINT_ABILITY = {'Scan': ('scan', True), 'Rotate': ('rotate', True), 'Connect': ('connect', True),
+                'Fold': ('fold', False), 'Cut': ('cut', False), 'Scale': ('scale', False)}
 WALLS = {'North', 'South', 'East', 'West', 'Ceiling', 'Floor'}
 
 
@@ -406,8 +415,12 @@ def check_portal_clearance(level, warnings):
         raise Err(PC.describe(lid, r))
 
 
-def check(level):
+def check(level, text=None):
     warnings = []
+    try:
+        check_ch5.check_keys(text if text is not None else level)
+    except check_ch5.Ch5Error as e:
+        raise Err(str(e)) from None
     if not level.get('levelId'):
         raise Err("Level is missing 'levelId'.")
     rooms = level.get('rooms') or []
@@ -458,6 +471,11 @@ def check(level):
                 raise Err(f"Level '{level.get('levelId')}': sun.occlusion supports exterior rooms only with gravity -Y ('{r['roomId']}').")
     check_zones(level, rooms, socks)
     check_portal_clearance(level, warnings)
+    if check_ch5.has_ch5_data(level) or any(d.get('concealed') for _, d in socks.values()):
+        try:
+            check_ch5.check(level, warnings)
+        except check_ch5.Ch5Error as e:
+            raise Err(str(e)) from None
     goal = level.get('goal') or {}
     if goal.get('roomId'):
         groom = next((r for r in rooms if r['roomId'] == goal['roomId']), None)
@@ -475,9 +493,9 @@ def check(level):
     for hnt in level.get('hints', []) or []:
         if hnt.get('on') not in HINT_TRIGGERS or hnt.get('show') not in HINT_SHOWS:
             raise Err(f"Unknown hint {hnt}.")
-        verb = {'Scan': 'scan', 'Rotate': 'rotate', 'Connect': 'connect'}.get(hnt['show'])
-        if verb and ab.get(verb, True) is False:
-            raise Err(f"Hint shows {hnt['show']}, which the abilities disable.")
+        verb, default = HINT_ABILITY.get(hnt['show'], (None, True))
+        if verb and not ab.get(verb, default):
+            raise Err(f"Level '{level.get('levelId')}' hints {hnt['show']}, which its abilities disable.")
     # extra: outer boxes must not overlap
     boxes = [(r['roomId'], outer_box(r)) for r in rooms]
     tol = 1e-3 if level.get('zones') else 1e-6  # LevelLayout.RoomOverlapTolerance applies with zones
@@ -509,8 +527,10 @@ def main():
     rc = 0
     for path in sys.argv[1:]:
         try:
-            level = json.load(open(path))
-            home, warnings = check(level)
+            with open(path) as source:
+                text = source.read()
+            level = json.loads(text)
+            home, warnings = check(level, text)
             print(f"OK   {path}  (spawn room {home})")
             for w in warnings:
                 print(f"     warning: {w}")

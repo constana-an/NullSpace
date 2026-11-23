@@ -51,6 +51,9 @@ Forbid forms accept full ids or omit `Room_` / `Socket_`:
 | `box:Box_A` | Never move that box, including Ch2 transfers, automatic falls and nudges |
 | `box-via:A_01` | No box may cross A_01 at either end |
 | `box-via:Box_A:A_01` | Box_A may not cross A_01 at either end |
+| `scale`, `scale:S`, `scale:S:Half` | Chapter 5: never scale / never scale room S / never scale S to that level |
+| `reveal`, `reveal:F_DOOR` | Chapter 5: never reveal any figure / that figure (also its timed `reveal-pass` / `reveal-cross`) |
+| `mirror`, `mirror:M_1` | Chapter 5: never turn any mirror / that mirror |
 
 Exit status: **0** if baseline and every requested experiment are solvable;
 **3** if any is unsolvable; **2** for bad input or a reached state cap. A cap
@@ -472,6 +475,67 @@ longer needs them stripped; Fold / Cut socket kinds are accepted without project
   exterior rooms are refused with it.
 * `tests/test_ch4_extensions.py` mirrors the C# `Ch4ExtensionTests` geometry case by case and checks `Sandbox_Shaft_01`
   (open doorway lights SIDE, Sky_Under dark until OverW_c is cut, Sky_Above threads the cube in pose 0 only).
+
+## 第 5 章：缩放、对齐图形、影子桥（`ch5_model.py`）
+
+契约 `Documentation/Architecture/Ch5_Mechanics_Contract.md` §6；实现与差异报告 `Documentation/Architecture/Ch5_P3_Solver_Report.md`。
+关卡里出现第 5 章数据（房间 `scale`、门 `concealed`、关卡 `figures` / `pits` / `mirrors` / `shadowSurfaces` / `casters`）
+时 `solve.Level` 自动启用 `Ch5Model`；其他关卡完全不经过它（状态、结果与以前逐字节相同）。
+
+**状态**：旧状态 + `anchor`（玩家在当前房间里站在哪个“台面块”）+ `scales`（每间可缩放房的档位）+ `revealed`（已永久揭示的图形）
++ `mirrors`（每面镜子的档位）。`state_json` 多出这四项。
+
+**台面块（patch）**：第 5 章第一次需要“房间里的位置”。重力 −Y 的房间按 0.25 m 网格栅格化室内，每格保留头顶有 1.8 m 净空
+（按当前倍率）的实体顶面（地板、Block / Tray、caster、曲柄、门框、舱口膜）；落脚点在 `pits` 盒里的格子作废（掉坑 = 回到
+刚才的岸上，所以掉坑永远不是一步）。相邻格高差 ≤ 0.3 m 连成一块，按构成它的固定物命名（`floor`、`Ledge_S`、`Bank_Near`）。
+块与块之间：爬升 ≤ 1.0 m（世界米，= 台面高 × 倍率）、走下边沿总可以；平跳 / 下跳 ≤ 2.0 m 水平间隙（2.0–4.5 m 记为复核
+提示，不当作能跳）；尺寸 ≤ 1.0 m 的箱子顶面可以骑上去；影子面按当前镜子档位 + 房间里的箱子算出连通的平台；已揭示的桥图形连接
+两端。每步之后锚点规约为所在强连通分量里编号最小的块，所以“走路”不单独占一步。
+
+**门**：墙门从门内侧 1 m 以内、门宽范围内、门槛比块高不超过 1.0 m 且门楣下站得下 1.8 m 的块出发；地面舱口从舱口上方的块出发；
+天花板舱口只能到达（同旧模型）。玩家要求两端世界门洞 ≥ 0.7 m 宽、≥ 1.8 m 高（所以 ×½ 的 1.1 m 门只过箱子）；连接要求两端
+供电、都未封堵、世界门洞相差 ≤ 5 cm（尺寸锁，`RoomGraph.IsSizeLocked`）。光也不穿过封堵 / 尺寸锁的连接（`Level.light_edges`，
+`RoomGraph.BlocksLight`），但供电不挡光（同 C#）。
+
+**新动作**
+
+| 动作 | 前提 → 结果 |
+| --- | --- |
+| `scale S ->Half @floor` | `abilities.scale`；在 S 里、站在可达块（或箱顶）上，目标倍率下头顶仍有 1.8 m；S 里每只箱子在目标尺寸下不出房间、不压固定物（BoxBlocked）→ 档位改变，玩家留在原块（按地板中心携带），骑箱者跟箱 |
+| `reveal F` | 图形眼位可达（眼下 1.65 m、`posTolerance` 以内有可达块），绑定姿态满足 → 门图形解除封堵并“已发现”该门；桥图形永久连接两端 |
+| `reveal-pass F a->b` | 限时门图形：揭示后立即穿过（保守：之后仍算封堵；门离眼位 ≤ 10 m） |
+| `reveal-cross F ->FAR` | 限时桥图形：从能到的一端立即跑到另一端，眼位 → 近端 → 远端 ≤ 4 m/s × 2.5 s = 10 m；桥不进状态 |
+| `mirror M 0->1 @Crank` | 曲柄在某个可达块水平 1.8 m 以内、高度在块面 −0.6…+1.2 m → 下一档（循环）。锚点只会是平台，不会是影子格，所以“站在桥上不能转”自然成立 |
+| `rotate R X+ @Wall_North` | 旧动词，多了落点块：站在地面块上，转后落到同一格下的地面块 |
+| `box` / `box-via` | 旧动词，多了：只能从箱子所在的可达块推；同块内滑动或向下掉，不爬升；单独穿门要从与门槛齐平的块出发、世界门洞 ≥ 箱子 |
+
+**附表 sidecar**：可缩放房间里的箱位坐标写在房间“作者帧”（×1）里，底面中心随倍率携带、箱子尺寸不变；箱位可写
+`"via": ["Socket_X"]` 指定从该门推进来时落在哪里。`levels/Sandbox_Scale_02.solver.json`、`levels/Sandbox_Shadow_01.solver.json`。
+
+**分区**：区域重置同时恢复本区的档位、已揭示图形、镜子档位，玩家落到本区第一个存档点的 `spawn`；`--zone` 照常可用。
+`--physical-doors` 对第 5 章关卡报错（门的出发判定已经按块做了）。
+
+**沙盒结果**（`tests/test_ch5_solver.py`）
+
+| 沙盒 | 状态数 | 最短 | 主解 | 证明必要性（都无解） |
+| --- | ---: | ---: | --- | --- |
+| Sandbox_Shadow_01 | 16 | 5 | 近岸曲柄转 3 次（0→3）→ 走影子到岛 → 岛上曲柄 3→0 → 走到远岸出门 | `mirror`、`mirror:M_1`（`box` 有解：箱子只是遮挡物） |
+| Sandbox_Anamorph_02 | 49 | 12 | F_DOOR → F_BRIDGE → 限时 F_TIMED 跑过去 → ROT 转 X+ → F_ROT → F_RED → CONNECT X_02 E_01 | `reveal` 及每个 `reveal:F_*`、`rotate`、`connect` |
+| Sandbox_Scale_02 | 73 | 9 | 缩到 ×½ → 箱子穿 1.1 m 门进 B → 上 0.95 m 台 → 在台上回 ×1 → S_02 → G → B → 箱上压板 → X | `scale`、`scale:S`、`scale:S:Half`、`box`、`box-via:S_03`（`scale:S:Double` 有解） |
+
+三个沙盒在本模型下都**没有致命路线**（死状态 0）：掉坑回岸、缩放可逆、限时桥只通向前方。致命路线的检测由
+`DeathFrontierTests` 的合成关卡覆盖（限时桥跑到死胡同 → 死亡前沿 `reveal-cross F_T ->FAR`）。
+
+**C# ↔ Python 交叉验证**：`tests/gen_shadow_bridge_cases.py` 写 `tests/fixtures/shadow_bridge_cases.json`（期望值来自 Python），
+`tests/test_ch5_geometry.py` 与 `Assets/_Project/Tests/EditMode/ShadowBridgeCrossValidationTests.cs` 读同一个文件。斜的影子边
+会离个别网格角点非常近（大厅里最近 2e-5 m），float32 / float64 可能在那里分歧：离边 < 1e-4 m 的格子列为 `uncertain`，
+两边跳过；其余格子逐格比较，合并矩形只在没有 uncertain 时比较，可达平台只在 `robust`（uncertain 全实 / 全空结果相同）时比较。
+改了 `ch5_geometry.py` 或用例要重跑生成器（`--check` 只比较不写）。
+
+**check_level_json.py**：`check_ch5.py` 逐条移植 `LevelJsonKeys`（未知 / 重复键）、`RoomScaleLayout.Validate`、门的
+`concealed`、`LevelLayoutCh5.ValidateCh5`，以及新的提示触发 / 动词与 `abilities.scale`（缺省 false）。报错文字与 C# 相同，
+只是 C# 会把消息再包一层 `Level '<id>': `（房间消息再包 `Room '<id>': `），Python 每个前缀只打一次。
+`tests/test_ch5_check.py` 逐条对应 `Ch5LayoutTests.cs`。
 
 ## Fixture checks and legacy tools
 
