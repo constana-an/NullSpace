@@ -334,7 +334,7 @@ class Level:
 
         self._apply_goal_conditions(scope, rooms, resolve)
         goal = scope.get('goal')
-        state_goal = bool(self.goal_poses or self.goal_light)
+        state_goal = bool(self.goal_poses or self.goal_light or scope.get('exits'))  # exit-only goal: leave through a --zone-exit (README)
         goal = resolve(goal, self.rooms, 'room') if goal else (None if state_goal else self.goal if self.goal in rooms else None)
         if goal is None and not state_goal:
             raise ValueError(f'Level goal {self.goal} is not in zone {zone}: give --zone-goal ROOM')

@@ -58,15 +58,37 @@ def room(rid, pos, size, doors, ceiling=True, fixtures=None, **kw):
 
 # ---------------------------------------------------------------- rooms (interface: boxes + cross-zone doors)
 
+# Level-level chapter-5 data collected from the zone functions (world coordinates, contract §2.2 / §3.2).
+EXTRA = {'figures': [], 'pits': [], 'mirrors': [], 'shadowSurfaces': [], 'casters': [], 'hints': []}
+
+
 def zone_s():
-    """S entrance: yard (open sky) -> vestibule -> stair (rises 6 m to the ring level) -> south gallery."""
+    """S entrance (Zone_S_v0.1.md): anamorph teaching.
+    S1 yard: the first door is concealed; standing on the emblem at (-4, -6, -90) the carved lines on the north wall,
+    the left pier and the low stone line up into its frame (F_S1). S3 stair: the mid landing is cut by a 5 m well
+    (not jumpable); from a step lower down the stair the lines on the well walls close into a bridge (F_S2)."""
+    yard = [block('S1_PierL', -1.55, 3, 11, 0.8, 6, 0.8),     # painted objects for F_S1 (rays to the frame's left edge)
+            block('S1_StoneR', 0.6, 0.5, 12, 0.6, 1, 0.6)]    # catches the frame's bottom-right corner
     stair = []
-    for k in range(1, 25):                       # 24 steps x 0.25 m, 0.75 m treads, z -10 .. 8 (local)
-        z0 = -10 + 0.75 * (k - 1)
-        stair.append(block(f'S3_Step{k:02d}', 0, 0.125 * k, z0 + 0.375, 4, 0.25 * k, 0.75))
-    stair.append(block('S3_Top', 0, 3, 10, 4, 6, 4))          # top landing z 8..12, y 6
+    for k in range(1, 13):                       # lower flight: 12 x 0.25 m, 0.55 m treads, z -10.5 .. -3.9 (local)
+        z0 = -10.5 + 0.55 * (k - 1)
+        stair.append(block(f'S3_Step{k:02d}', 0, 0.125 * k, z0 + 0.275, 4, 0.25 * k, 0.55))
+    stair.append(block('S3_LandingNear', 0, 1.5, -3.2, 4, 3, 1.4))   # z -3.9 .. -2.5, top 3
+    stair.append(block('S3_LandingFar', 0, 1.5, 2.9, 4, 3, 0.8))     # z 2.5 .. 3.3 (the well is z -2.5 .. 2.5)
+    for k in range(13, 25):                      # upper flight z 3.3 .. 9.9
+        z0 = 3.3 + 0.55 * (k - 13)
+        stair.append(block(f'S3_Step{k:02d}', 0, 0.125 * k, z0 + 0.275, 4, 0.25 * k, 0.55))
+    stair.append(block('S3_Top', 0, 3, 10.95, 4, 6, 2.1))            # top landing z 9.9 .. 12, y 6
+    EXTRA['figures'] += [
+        {'id': 'F_S1', 'shape': 'Door', 'socket': 'Socket_S1_1',
+         'eye': V(-4, -4.35, -90), 'lookAt': V(0, -4.9, -69.9)},
+        {'id': 'F_S2', 'shape': 'Bridge', 'from': V(0, -3, -44.5), 'to': V(0, -3, -39.5), 'width': 1.6,
+         'pit': 'Pit_S3', 'eye': V(0.8, -2.85, -49.4), 'lookAt': V(0, -3, -42)},
+    ]
+    EXTRA['pits'].append({'id': 'Pit_S3', 'roomId': 'Room_S3', 'center': V(0, -4.6, -42), 'size': V(4, 2.8, 5),
+                          'returnTo': V(0, -3, -45.3)})
     return [
-        room('S1', (0, -6, -84), (14, 16, 28), [door('S1_1', 'North', concealed=False)], ceiling=False),
+        room('S1', (0, -6, -84), (14, 16, 28), [door('S1_1', 'North', concealed=True)], ceiling=False, fixtures=yard),
         room('S2', (0, -6, -62), (12, 6, 12), [door('S2_1', 'South'), door('S2_2', 'North')]),
         room('S3', (0, -6, -42), (4, 9, 24), [door('S3_1', 'South'), door('S3_2', 'North', elevation=6)],
              fixtures=stair),
@@ -74,15 +96,42 @@ def zone_s():
     ]
 
 
+H_TILT = 30.0
+H_YAWS = [180.0, -90.0, 0.0, 90.0]               # rest (light south, no bridge), west, north, east
+
+
 def zone_h():
-    """H dome hall (hub). Pit floor y = -9, ring level y = 0 (doors at elevation 9). Stub: the moat is filled."""
+    """H dome hall (Zone_H_v0.1.md): shadow-bridge teaching and hub. Pit floor y = -9 (world), ring level y = 0.
+    One 10 m obelisk stands in the middle of the island; the mirror picks the hour: each step throws the obelisk's
+    shadow across exactly one of the three moat strips (W / N / E). The initial step lays it on the fixed south bridge."""
+    fx = [block('H1_PlatformS', 0, 4.5, -13.5, 32, 9, 5),
+          block('H1_BridgeS', 0, 4.5, -8, 3, 9, 6),
+          block('H1_Island', 0, 4.5, 0, 10, 9, 10),
+          block('H1_LandingW', -13.5, 4.5, 0, 5, 9, 8),
+          block('H1_LandingE', 13.5, 4.5, 0, 5, 9, 8),
+          block('H1_LandingN', 0, 4.5, 13.5, 8, 9, 5),
+          block('H1_Obelisk', 0, 14, 0, 1.8, 10, 1.8),
+          block('H1_MirrorPost', 0, 10.6, -3.5, 0.6, 3.2, 0.6)]
+    EXTRA['casters'].append({'id': 'C_H_Obelisk', 'roomId': 'Room_H1', 'center': V(0, 5, 0), 'size': V(1.8, 10, 1.8)})
+    EXTRA['mirrors'].append({'id': 'M_H', 'roomId': 'Room_H1', 'position': V(0, 4.2, -3.5), 'tilt': H_TILT,
+                             'yawSteps': H_YAWS, 'initial': 0, 'cranks': [
+                                 {'id': 'Crank_H_Island', 'position': V(2.5, 0, -3)},
+                                 {'id': 'Crank_H_W', 'position': V(-13.5, 0, 2.5)},
+                                 {'id': 'Crank_H_E', 'position': V(13.5, 0, -2.5)},
+                                 {'id': 'Crank_H_N', 'position': V(2.5, 0, 13.5)}]})
+    for sid, (x0, x1, z0, z1) in (('S_HW', (-11, -5, -4, 4)), ('S_HN', (-4, 4, 5, 11)), ('S_HE', (5, 11, -4, 4))):
+        EXTRA['shadowSurfaces'].append({'id': sid, 'roomId': 'Room_H1', 'rule': 'Shadow', 'y': 0.0,
+                                        'area': {'xMin': float(x0), 'xMax': float(x1), 'zMin': float(z0), 'zMax': float(z1)},
+                                        'pitReturn': 'Pit_H', 'mirror': 'M_H'})
+    EXTRA['pits'].append({'id': 'Pit_H', 'roomId': 'Room_H1', 'center': V(0, -4.6, 0), 'size': V(32, 8.8, 32),
+                          'returnTo': V(-2.5, 0, 2.5)})
     return [room('H1', (0, -9, 0), (32, 26, 32), [
         door('H1_S', 'South', elevation=9),
         door('H1_W', 'West', elevation=9),
         door('H1_E', 'East', elevation=9),
         door('H1_N', 'North', elevation=9),
         door('H1_D', 'South', offset=11, elevation=9),
-    ], fixtures=[block('H1_StubFloor', 0, 4.5, 0, 32, 9, 32)])]
+    ], fixtures=fx)]
 
 
 def zone_w():
@@ -164,9 +213,6 @@ ZONES = [  # (id, rooms, checkpoint room, local centre)
 ]
 
 STUBS = {  # stub id -> what the zone design replaces it with (master doc section 8)
-    'S1_1 concealed=false': 'S: first anamorph door (concealed + figure F_S1)',
-    'S3 continuous stair': 'S: mid-landing gap + pit + bridge figure F_S2',
-    'H1_StubFloor': 'H: island, moat (4 shadow surfaces), mirror + cranks, obelisks, south fixed bridge, box',
     'W2_Stub*': 'W: terraces (3 m) + bridge figures + timed bridge; W3 pose figure; W4 sensor -> powers N1_N',
     'E2..E4 empty': 'E: ledges, red doors, box, size-lock route; E5 plate -> powers N2_N',
     'D2 empty': 'D: light-rule surface + mirror, piers, two plates, box; D3 sensor -> powers N3_N',
@@ -176,6 +222,8 @@ STUBS = {  # stub id -> what the zone design replaces it with (master doc sectio
 
 
 def build():
+    for v in EXTRA.values():
+        v.clear()
     rooms = zone_s() + zone_h() + zone_w() + zone_e() + zone_d() + zone_n()
     zone_of = {f'Room_{r}': zid for zid, rids, _, _ in ZONES for r in rids}
     room_of = {d['socketId']: r['roomId'] for r in rooms for d in r['doors']}
@@ -196,10 +244,13 @@ def build():
         'abilities': {'scan': True, 'rotate': True, 'connect': True, 'fold': False, 'cut': False, 'scale': True},
         'objectTraversal': True,
         'culling': True,
+        'hints': [{'on': 'LevelStart', 'show': 'Move'}, {'on': 'FigureSpotted', 'show': 'Figure'},
+                  {'on': 'MirrorSpotted', 'show': 'Mirror'}],
         'rooms': rooms,
         'connections': [{'a': f'Socket_{a}', 'b': f'Socket_{b}'} for a, b in CONNECTIONS],
         'goal': {'roomId': 'Room_N6', 'center': V(0, 0, 0), 'size': V(2, 1, 2)},
         'zones': zones,
+        **{k: v for k, v in EXTRA.items() if v},
     }
 
 
