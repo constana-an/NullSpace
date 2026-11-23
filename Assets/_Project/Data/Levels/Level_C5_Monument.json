@@ -41,6 +41,10 @@
     {
       "on": "EnterRotatableRoom",
       "show": "Rotate"
+    },
+    {
+      "on": "EnterScalableRoom",
+      "show": "Scale"
     }
   ],
   "rooms": [
@@ -1015,6 +1019,22 @@
           "wall": "East",
           "offset": 0.0
         }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": -3.0,
+          "elevation": 3.5,
+          "width": 2.0,
+          "height": 2.5
+        },
+        {
+          "wall": "East",
+          "offset": 3.0,
+          "elevation": 3.5,
+          "width": 2.0,
+          "height": 2.5
+        }
       ]
     },
     {
@@ -1040,12 +1060,29 @@
         {
           "socketId": "Socket_E2_N",
           "wall": "North",
-          "offset": 0.0
+          "offset": 0.0,
+          "elevation": 1.9
         },
         {
           "socketId": "Socket_E2_S",
           "wall": "South",
           "offset": 0.0
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "E2_Ledge",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.95,
+            "z": 2.75
+          },
+          "size": {
+            "x": 8.0,
+            "y": 1.9,
+            "z": 2.5
+          }
         }
       ],
       "scale": {
@@ -1075,7 +1112,46 @@
         {
           "socketId": "Socket_E3_S",
           "wall": "South",
-          "offset": 0.0
+          "offset": 0.0,
+          "elevation": 1.9
+        },
+        {
+          "socketId": "Socket_E3_R",
+          "wall": "North",
+          "offset": 0.0,
+          "width": 1.1,
+          "height": 1.1,
+          "kind": "Reconfigurable"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "E3_Landing",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.95,
+            "z": -2.75
+          },
+          "size": {
+            "x": 8.0,
+            "y": 1.9,
+            "z": 2.5
+          }
+        },
+        {
+          "id": "E3_Step",
+          "type": "Block",
+          "center": {
+            "x": -3.0,
+            "y": 0.475,
+            "z": -1.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.95,
+            "z": 1.0
+          }
         }
       ],
       "scale": {
@@ -1110,7 +1186,13 @@
         {
           "socketId": "Socket_E4_E",
           "wall": "East",
-          "offset": 0.0
+          "offset": -1.5
+        },
+        {
+          "socketId": "Socket_E4_R",
+          "wall": "West",
+          "offset": -1.5,
+          "kind": "Reconfigurable"
         }
       ],
       "scale": {
@@ -1140,7 +1222,30 @@
         {
           "socketId": "Socket_E5_W",
           "wall": "West",
-          "offset": 0.0
+          "offset": 0.0,
+          "width": 1.1,
+          "height": 1.1
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "E5_Tray",
+          "type": "Tray",
+          "face": "Floor",
+          "center": {
+            "x": -4.1,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "inner": 1.6,
+          "rim": 0.1,
+          "depth": 0.02,
+          "plate": {
+            "id": "Plate_E5",
+            "powers": [
+              "Socket_N2_N"
+            ]
+          }
         }
       ]
     },
@@ -2429,6 +2534,19 @@
         "y": 10.0,
         "z": 1.8
       }
+    }
+  ],
+  "objects": [
+    {
+      "id": "Box_E",
+      "type": "Box",
+      "roomId": "Room_E3",
+      "position": {
+        "x": -1.5,
+        "y": 0.0,
+        "z": 0.5
+      },
+      "size": 0.6
     }
   ]
 }
