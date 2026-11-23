@@ -151,15 +151,35 @@ def zone_w():
 
 
 def zone_e():
-    """E pyramid court: gallery -> three free-standing scalable pavilions -> pyramid inner chamber."""
+    """E pyramid court (Zone_E_v0.1.md): scale teaching and deepening x box x CONNECT. One box, one red pair.
+    E2 (pavilion 1): the north door sits on a 1.9 m ledge; at x1/2 the ledge is 0.95 m, jump up, scale back to x1 on it
+    and the room carries you up to the door (contract §1.1.2). E4 (pavilion 3): its east door leads to the pyramid
+    chamber E5 whose only door is 1.1 m; the two match only with E4 at x1/2, and then nobody but a box fits. E3
+    (pavilion 2): the box, and a *small* red door E3_R (1.1 m authored). Connected to E4's red door E4_R (2.2 m) the two
+    match only with E3 at x2 (2.2 = 2.2): enlarge the pavilion to make its small door yours. Push the box through, follow,
+    align it with E4_E, shrink E4, push it onto the plate in E5 (powers the north lock N2_N)."""
     sc = {'levels': SCALE3, 'initial': 'One'}
+    red = {'kind': 'Reconfigurable'}
+    e2 = [block('E2_Ledge', 0, 0.95, 2.75, 8, 1.9, 2.5)]                # z 1.5 .. 4, top 1.9 (= Sandbox_Scale_02)
+    e3 = [block('E3_Landing', 0, 0.95, -2.75, 8, 1.9, 2.5),            # arrival landing z -4 .. -1.5, top 1.9
+          block('E3_Step', -3, 0.475, -1.0, 2, 0.95, 1.0)]             # x -4 .. -2, z -1.5 .. -0.5: floor <-> landing at x1
+    e5 = [{'id': 'E5_Tray', 'type': 'Tray', 'face': 'Floor', 'center': V(-4.1, 0, 0), 'inner': 1.6, 'rim': 0.1,
+           'depth': 0.02, 'plate': {'id': 'Plate_E5', 'powers': ['Socket_N2_N']}}]
+    # The level has no `objects` key in EXTRA yet (shared code); build() clears and re-fills it like the others.
+    EXTRA.setdefault('objects', []).append(
+        {'id': 'Box_E', 'type': 'Box', 'roomId': 'Room_E3', 'position': V(-1.5, 0, 0.5), 'size': 0.6})
+    high = {'elevation': 3.5, 'width': 2.0, 'height': 2.5}             # gallery high windows: the pavilions grow / shrink
     return [
-        room('E1', (28, 0, 0), (20, 7, 9), [door('E1_W', 'West'), door('E1_E', 'East')]),
-        room('E2', (56, 0, 0), (8, 6, 8), [door('E2_W', 'West'), door('E2_N', 'North'), door('E2_S', 'South')],
-             scale=dict(sc)),
-        room('E3', (56, 0, 24), (8, 6, 8), [door('E3_S', 'South')], scale=dict(sc)),
-        room('E4', (56, 0, -24), (8, 6, 8), [door('E4_N', 'North'), door('E4_E', 'East')], scale=dict(sc)),
-        room('E5', (80, 0, -24), (10, 6, 10), [door('E5_W', 'West')]),
+        room('E1', (28, 0, 0), (20, 7, 9), [door('E1_W', 'West'), door('E1_E', 'East')],
+             windows=[dict(wall='East', offset=-3.0, **high), dict(wall='East', offset=3.0, **high)]),
+        room('E2', (56, 0, 0), (8, 6, 8), [door('E2_W', 'West'), door('E2_N', 'North', elevation=1.9),
+                                           door('E2_S', 'South')], fixtures=e2, scale=dict(sc)),
+        room('E3', (56, 0, 24), (8, 6, 8), [door('E3_S', 'South', elevation=1.9),
+                                            door('E3_R', 'North', width=1.1, height=1.1, **red)],
+             fixtures=e3, scale=dict(sc)),
+        room('E4', (56, 0, -24), (8, 6, 8), [door('E4_N', 'North'), door('E4_E', 'East', offset=-1.5),
+                                             door('E4_R', 'West', offset=-1.5, **red)], scale=dict(sc)),
+        room('E5', (80, 0, -24), (10, 6, 10), [door('E5_W', 'West', width=1.1, height=1.1)], fixtures=e5),
     ]
 
 
@@ -214,7 +234,6 @@ ZONES = [  # (id, rooms, checkpoint room, local centre)
 
 STUBS = {  # stub id -> what the zone design replaces it with (master doc section 8)
     'W2_Stub*': 'W: terraces (3 m) + bridge figures + timed bridge; W3 pose figure; W4 sensor -> powers N1_N',
-    'E2..E4 empty': 'E: ledges, red doors, box, size-lock route; E5 plate -> powers N2_N',
     'D2 empty': 'D: light-rule surface + mirror, piers, two plates, box; D3 sensor -> powers N3_N',
     'N1_N/N2_N/N3_N powered': 'N: locks powered:false, powered by W4 / E5 / D3',
     'N5_Stub*': 'N: light bridge + shadow bridge + star-hole door figure on N5_N (concealed); N4 scale puzzle',
