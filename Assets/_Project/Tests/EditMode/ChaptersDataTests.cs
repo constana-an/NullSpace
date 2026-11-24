@@ -136,8 +136,8 @@ namespace NullSpace.Tests.EditMode
             Chapters.OverrideForTests(null);
             Assert.DoesNotThrow(ChaptersValidation.Validate);
             var table = Chapters.Parse(File.ReadAllText(ChaptersValidation.ChaptersPath));
-            CollectionAssert.AreEquivalent(new[] { "ch1", "ch2", "ch3", "ch4" }, table.Keys);
-            CollectionAssert.AreEqual(new[] { "ch1", "ch2", "ch3", "ch4" }, Chapters.All.Select(c => c.Id));
+            CollectionAssert.AreEquivalent(new[] { "ch1", "ch2", "ch3", "ch4", "ch5" }, table.Keys);
+            CollectionAssert.AreEqual(new[] { "ch1", "ch2", "ch3", "ch4", "ch5" }, Chapters.All.Select(c => c.Id));
             CollectionAssert.AreEqual(OriginalLevels, table["ch1"].Levels.Where(OriginalLevels.Contains));
             CollectionAssert.AreEqual(Chapters.All.Where(c => c.IsPlayable).SelectMany(c => c.Levels), LevelSequence.Levels);
             Assert.AreEqual(LevelSequence.Levels.Count, LevelSequence.Levels.Distinct().Count());
@@ -158,6 +158,12 @@ namespace NullSpace.Tests.EditMode
             Assert.IsFalse(table["ch4"].HasStructure, "ch4 is a single big level");
             CollectionAssert.AreEqual(new[] { "Level_C4_School" }, table["ch4"].Levels);
             Assert.AreEqual("School_v1", table["ch4"].Style);
+            // ch5 published 2026-11-24 (whole-level stage): one level, the monument; Greybox until the Boullée style is registered
+            Assert.IsTrue(table["ch5"].IsPlayable, "ch5 published 2026-11-24");
+            Assert.IsFalse(table["ch5"].HasStructure, "ch5 is a single big level");
+            CollectionAssert.AreEqual(new[] { "Level_C5_Monument" }, table["ch5"].Levels);
+            Assert.AreEqual("Greybox", table["ch5"].Style);
+            Assert.AreEqual("Level_C5_Monument", LevelSequence.Levels[LevelSequence.Levels.Count - 1], "ch5 is the last chapter");
         }
 
         [Test]

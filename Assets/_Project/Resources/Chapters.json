@@ -41,5 +41,7 @@
      "wingsRequired":2,
      "finale":["Level_C3_F1_SunTumbler","Level_C3_F2_LightCut","Level_C3_F3_Origami"]}},
   {"id":"ch4","titleKey":"chapter.ch4.title","subtitleKey":"chapter.ch4.subtitle","style":"School_v1",
-   "levels":["Level_C4_School"]}
+   "levels":["Level_C4_School"]},
+  {"id":"ch5","titleKey":"chapter.ch5.title","subtitleKey":"chapter.ch5.subtitle","style":"Greybox",
+   "levels":["Level_C5_Monument"]}
 ]}

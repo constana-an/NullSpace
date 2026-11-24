@@ -30,14 +30,16 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotNull(MainMenu);
         }
 
-        [UnityTest, Timeout(2400000)] // 29 runs since ch3 (ch1 8 + ch2 11 + ch3 9 + Prototype_01); the default 180 s cap failed under CPU load
+        // 31 runs since ch5 (ch1 8 + ch2 11 + ch3 9 + ch4 1 + ch5 1 + Prototype_01); the default 180 s cap failed under CPU load.
+        // ch5 (2026-11-24) is one level of about 7 game minutes, so the caps grew by that much.
+        [UnityTest, Timeout(3600000)]
         public IEnumerator Autoplay_FromNewGame_AllPublishedLevelsThenPrototype_PassesWithoutChapterUiStalling()
         {
             Chapters.OverrideForTests(null);
             yield return LoadMenu();
             var plan = LevelSequence.Levels.Concat(new[] { "Prototype_01" }).ToArray();
             AutoplaySession session = AutoplaySession.Begin(plan, startFromMenu: true, freshProgress: true);
-            yield return WaitUntil(() => session.Passed.HasValue, 1800f);   // 29 runs since ch3 (was 20)
+            yield return WaitUntil(() => session.Passed.HasValue, 2700f);   // 31 runs since ch5 (was 1800 s for 29)
             Assert.IsTrue(session.Passed == true, session.FailReason);
             CollectionAssert.AreEqual(plan, session.PassedLevels);
             GameProgress.Reload();
