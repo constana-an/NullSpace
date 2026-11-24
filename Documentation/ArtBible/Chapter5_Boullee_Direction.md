@@ -1111,3 +1111,26 @@ P0：已连接、可通行的门膜显示对面房间（与第 1–4 章同一�
   - 做法：改成只有穹顶厅材质才编进 discard 的变体，用改前 / 改后交替 A/B 各 3 次。
   - 结果：影桥厅 20.4 / 22.1 / 23.0 ms 对 23.3 / 22.7 / 22.9 ms，没有差别，改动撤回。
   - 这一批跑的时候，主工作区的会话正在跑 Unity 批处理测试和 Python 求解器测试，绝对值整体高出约 6 ms，只能看 A/B 的相对差。
+- **测量第 3 批（有背景负载，结论待复核）**：和关卡线的 Release 构建、构建内整链 autoplay 重叠了。交替 A/B 只能抵消一部分。
+  - 影桥厅平均帧时：基线 20.8 / 22.5 ms；关反射探针 23.9（这次有 7 秒失焦）/ 21.5 ms；强制深度预渲染 22.0 / 23.3 ms；Bloom 四分之一尺寸、不开高质量过滤 21.4 / 21.2 ms；关外壳 12.5 / 12.6 ms。
+  - 初步结论：外壳是大头；探针、深度预渲染、Bloom 三项没有收益。
+  - 补充：这台机器是无风扇的 MacBook Air M3，同一次运行里帧时会从约 18 ms 涨到约 25 ms（降频）。所以各批之间的绝对值不能比，只看同批交替的 A/B。
+- **A15.2 定位（不占屏的分析）**：`PC_Renderer` 挂着 URP 的 SSAO，而且是全分辨率（`Downsample 0`）、数据源 DepthNormals、高质量模糊。
+  - 这意味着每帧多一遍所有不透明物体的深度法线预渲染（外壳每张网格画两遍），再加一个原生分辨率的 SSAO 和模糊。
+  - Boullée 的着色器都不读屏幕空间 AO（光是烘焙的），所以这些代价对外壳画面毫无作用。
+  - 平面镜的反射相机原来用管线默认 renderer，所以反射那一遍也带着 SSAO 和深度法线预渲染。
+  - 第 3 章连环画风格早就因为同样原因（2880×1864 下约 8 ms）给自己的相机换了无 SSAO 的 `PC_Renderer_Comic`。
+  - “关外壳省 8–10 ms”和这个是一致的：外壳没了，深度法线预渲染就几乎是空的。
+  - 改法：Boullée 的玩家相机、平面镜反射相机、探针采集相机、门膜采集相机全部改用 `PC_Renderer_Comic`（`BoulleeLevelStyle.HallRenderer()`）。它和 `PC_Renderer` 只差 SSAO 这一项；描边特性在那份里也有，但只在描边 Volume 激活时才工作，Boullée 没有这个 Volume。
+  - 画面上受影响的只有用 URP Lit 的玩法物件（箱子、曲柄等），它们会失去一点接触暗部，要拍图对比。
+  - **全局问题**：第 1、2 章 Art_v2、第 4 章 School 也用 `PC_Renderer`（带 SSAO），要在参照测量里确认。
+- **A15.2 Boullée 相机改用无 SSAO 的 renderer**（已实现，GPU 收益待“可以测”后测量）：
+  - 画面对比：A14 的 26 个机位重拍到 `Screenshots/ch5_art/a15_final/`，对比图是 `a15_compare_{1..7}.jpg`（左 A14 / 右 A15）。
+  - 穹顶厅、A 厅、影桥厅的镜子和俯瞰机位，平均差都 ≤ 1.06（0–255 灰度），超过 12 的像素 ≤ 1.3%。也就是说去掉 SSAO 和 A15.1 的反射裁剪都看不出来。
+  - 差别大的只有北端墙的几个机位（拱形浅龛，有意的改动）。另外 `a9_B01_near` 门膜里的 H 厅是穹顶打开时采集的；那是拍摄脚本用 `dome:60` 直接跳到演出终点、没有触发重新采集造成的，和这次改动无关。
+  - 注意：拍穹顶厅时要先把演出跳到终点（`dome:60`，`PreviewAt` 的参数是秒）。拍摄脚本关掉了输入，穹顶不会自己合上。
+- **待机降帧**（全局，`Core/DisplaySettings`）：
+  - 暂停菜单、主菜单场景、窗口失焦时，关垂直同步并把 `targetFrameRate` 设为 30（`IdleFrameRate`）；玩家自己设的上限更低时取更低的。
+  - 只在构建里生效（Editor / batchmode 不动）。带 `-tour` / `-autoplay` / `-frametimes` 的机器人和测量运行不降帧，因为构建巡检的窗口在后台。
+  - 纯逻辑 `DisplaySettings.Timing` 有 EditMode 测试。日志：`[Settings] timing vSync= target= idle=`。
+- **GPU 计时**：`FrameTimeProbe` 现在也记 `FrameTimingManager` 的 GPU 帧时：每秒行里有 `gpuMs=`，结尾有 `[FrameTimes] gpu segment=`。Development 构建自带这项，Release 构建要开 Frame Timing Stats。

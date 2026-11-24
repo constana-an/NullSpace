@@ -27,7 +27,7 @@ namespace NullSpace.EditorTools
             view.Graph = ctx.Graph;
             view.Mode = MembraneThroughView.CaptureMode.PartnerDoor;
             view.CubeSize = CubeSize;
-            view.RendererIndex = -1;   // the player camera uses the pipeline's default renderer
+            view.RendererIndex = BoulleeLevelStyle.HallRenderer();   // the player camera's renderer (A15.2: no SSAO)
 
             bool anyNight = compiled.Values.Any(c => c.Manifest.night);
             var ids = new List<string>();
@@ -97,7 +97,9 @@ namespace NullSpace.EditorTools
             var mirrors = Object.FindObjectsByType<MirrorController>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .OrderBy(m => m.name, System.StringComparer.Ordinal).ToArray();
             var go = new GameObject(BoulleeProbeCapture.ObjectName);
-            go.AddComponent<BoulleeProbeCapture>().Configure(rig, probes, hide, mirrors);
+            var capture = go.AddComponent<BoulleeProbeCapture>();
+            capture.Configure(rig, probes, hide, mirrors);
+            capture.RendererIndex = BoulleeLevelStyle.HallRenderer();
         }
 
         /// <summary>

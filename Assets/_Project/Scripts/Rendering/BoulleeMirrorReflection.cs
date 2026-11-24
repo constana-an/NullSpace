@@ -34,6 +34,11 @@ namespace NullSpace.Rendering
         [SerializeField] Vector3 localPoint;
         [SerializeField] float faceRadius = 1f;
         [SerializeField, Range(0.25f, 1f)] float resolutionScale = 0.5f;
+        // A15.2: the player camera's renderer (the hall's renderer has no SSAO and so no depth-normals prepass); -1 =
+        // the pipeline default
+        [SerializeField] int rendererIndex = -1;
+
+        public int RendererIndex { get => rendererIndex; set => rendererIndex = value; }
 
         Camera m_Reflection;
         RenderTexture m_Texture;
@@ -181,6 +186,7 @@ namespace NullSpace.Rendering
             data.requiresColorTexture = false;
             data.requiresDepthTexture = false;
             data.renderShadows = true;
+            if (rendererIndex >= 0) data.SetRenderer(rendererIndex);
         }
 
         void EnsureTexture(int width, int height)

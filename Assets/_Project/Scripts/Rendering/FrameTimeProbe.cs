@@ -31,6 +31,16 @@ namespace NullSpace.Rendering
         float m_SecSum, m_SecMax;
         int m_SecFrames;
         string m_AaOverride;
+        // A15: the GPU's own frame time (FrameTimingManager; always on in Development builds, needs "Frame Timing
+        // Stats" in a Release build). Total frame time on a fanless machine mixes CPU, vSync and throttling.
+        readonly Dictionary<string, List<float>> m_Gpu = new Dictionary<string, List<float>>();
+        readonly List<float> m_GpuAll = new List<float>();
+        readonly FrameTiming[] m_Timing = new FrameTiming[1];
+        float m_SecGpuSum;
+        int m_SecGpuFrames;
+
+        /// <summary>Latest GPU frame time in ms (0 when the platform does not report it).</summary>
+        public static float LatestGpuMs { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -72,12 +82,25 @@ namespace NullSpace.Rendering
             string segment = Segment();
             if (!m_Samples.TryGetValue(segment, out List<float> list)) m_Samples[segment] = list = new List<float>();
             list.Add(dt);
+            FrameTimingManager.CaptureFrameTimings();
+            if (FrameTimingManager.GetLatestTimings(1, m_Timing) > 0 && m_Timing[0].gpuFrameTime > 0.0)
+            {
+                float gpu = (float)m_Timing[0].gpuFrameTime / 1000f;     // stored in seconds like the frame times
+                LatestGpuMs = gpu * 1000f;
+                m_GpuAll.Add(gpu);
+                if (!m_Gpu.TryGetValue(segment, out List<float> g)) m_Gpu[segment] = g = new List<float>();
+                g.Add(gpu);
+                m_SecGpuSum += gpu;
+                m_SecGpuFrames++;
+            }
             int sec = Mathf.FloorToInt(Time.realtimeSinceStartup - m_Started);
             if (sec != m_Second && m_SecFrames > 0)
             {
                 // one line per second: shows whether slow frames are a burst (loading, focus) or sustained (GPU cost)
-                Debug.Log($"[FrameTimes] sec={m_Second} frames={m_SecFrames} avgMs={m_SecSum / m_SecFrames * 1000f:F2} maxMs={m_SecMax * 1000f:F1} focus={Application.isFocused}");
-                m_SecSum = m_SecMax = 0f;
+                Debug.Log($"[FrameTimes] sec={m_Second} frames={m_SecFrames} avgMs={m_SecSum / m_SecFrames * 1000f:F2} maxMs={m_SecMax * 1000f:F1} " +
+                          $"gpuMs={(m_SecGpuFrames > 0 ? m_SecGpuSum / m_SecGpuFrames * 1000f : 0f):F2} focus={Application.isFocused}");
+                m_SecSum = m_SecMax = m_SecGpuSum = 0f;
+                m_SecGpuFrames = 0;
                 m_SecFrames = 0;
             }
             m_Second = sec;
@@ -127,6 +150,10 @@ namespace NullSpace.Rendering
             foreach (var pair in m_Samples.OrderBy(p => p.Key, StringComparer.Ordinal))
                 Debug.Log(Line(pair.Key, pair.Value));
             Debug.Log(Line("ALL", m_All));
+            foreach (var pair in m_Gpu.OrderBy(p => p.Key, StringComparer.Ordinal))
+                Debug.Log(Line(pair.Key, pair.Value).Replace("[FrameTimes] segment=", "[FrameTimes] gpu segment="));
+            if (m_GpuAll.Count > 0) Debug.Log(Line("ALL", m_GpuAll).Replace("[FrameTimes] segment=", "[FrameTimes] gpu segment="));
+            else Debug.Log("[FrameTimes] gpu unavailable (FrameTimingManager reported no GPU time)");
         }
 
         static string Line(string segment, List<float> samples)

@@ -239,6 +239,7 @@ namespace NullSpace.EditorTools
                 Renderer r = mf.GetComponent<Renderer>();
                 var reflection = mf.gameObject.AddComponent<BoulleeMirrorReflection>();
                 reflection.Configure(r, normal, centre, Mathf.Max(radius, 0.2f));
+                reflection.RendererIndex = BoulleeLevelStyle.HallRenderer();
                 return;
             }
             Debug.LogWarning($"[BoulleeShadowHallStyle] mirror {m.id}: no mirror face (prop mode 6) in SM_Ch5_Mirror; probe only.");

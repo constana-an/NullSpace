@@ -366,6 +366,7 @@ namespace NullSpace.EditorTools
             ctx.PlayerCamera.farClipPlane = Mathf.Max(ctx.PlayerCamera.farClipPlane, 160f);
             var cameraData = ctx.PlayerCamera.GetUniversalAdditionalCameraData();
             cameraData.renderPostProcessing = true;
+            cameraData.SetRenderer(HallRenderer());
 
             var volumeGo = new GameObject("BoulleeVolume");
             var volume = volumeGo.AddComponent<Volume>();
@@ -474,6 +475,13 @@ namespace NullSpace.EditorTools
 
         /// <summary>A6 night grade (on top of the level profile): darker, a little desaturated (night vision), more
         /// contrast so the warm guide light and the stars carry the frame. hall = the dome hall's version.</summary>
+        /// <summary>
+        /// A15.2: the renderer the Boullée cameras use: PC_Renderer without URP's SSAO (the one the comic style made).
+        /// No Boullée shader samples screen-space AO (the light is baked), but SSAO at full resolution plus the
+        /// depth-normals prepass it needs (every shell drawn twice) was the hall's largest GPU cost at native resolution.
+        /// </summary>
+        internal static int HallRenderer() => ComicLevelStyle.EnsureComicRenderer();
+
         static VolumeProfile NightProfileAsset(bool hall)
         {
             string path = $"{GreyboxLevelStyle.MaterialsFolder}/{MaterialPrefix}Volume_{(hall ? "HallNight" : "Night")}.asset";

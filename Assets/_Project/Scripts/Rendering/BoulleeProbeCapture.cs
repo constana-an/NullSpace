@@ -39,6 +39,11 @@ namespace NullSpace.Rendering
         public bool Pending => m_Pending.Count > 0 || m_Delay > 0;
         public IReadOnlyList<ReflectionProbe> Probes => probes;
 
+        // A15.2: the player camera's renderer (no SSAO); -1 = the pipeline default
+        [SerializeField] int rendererIndex = -1;
+
+        public int RendererIndex { get => rendererIndex; set => rendererIndex = value; }
+
         public void Configure(BoulleeThroughViewRig throughRig, ReflectionProbe[] probeList, Transform[] hide, MirrorController[] mirrorList)
         {
             rig = throughRig;
@@ -102,6 +107,7 @@ namespace NullSpace.Rendering
                 m_Camera.farClipPlane = 500f;
                 m_Camera.allowHDR = true;
                 m_Camera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+                if (rendererIndex >= 0) m_Camera.GetUniversalAdditionalCameraData().SetRenderer(rendererIndex);
             }
             Camera main = Camera.main;
             if (main != null)
