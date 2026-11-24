@@ -139,3 +139,30 @@ H1_N* ─ N1_S   N1_N ─ N2_S   N2_N ─ N3_S   N3_N ─ N4_S   N4_N ─ N5_S  
 | M2 | 穹顶厅玩法盒是方的、美术是圆厅 | 沿用美术线 `plinth_blocks.py` 的做法：圆外用隐藏的碰撞块填角 |
 | M3 | 40 m 立方的衣冠冢、80 m 图书馆的帧时 | 阶段 4 实测；不行就缩玩法盒，美术外壳不变 |
 | M4 | par 计数：缩放 / 转镜子 / 揭示是否计步 | **用户 2026-11-22 定：缩放、转镜子各计 1 步，对齐（揭示）不计。** 关卡落地时同步改 `PuzzleDirector` 计数器、完成日志和 `export_pars.py` 的 `COUNTED` |
+
+## 整关阶段（2026-11-24）
+
+参照第 4 章：机器人测试 + 构建内自动通关 + 进章节表。设计没改；Unity 里发现的问题和改法记在各区文档末尾的「Unity 复核」一节。
+
+### 做了什么
+1. **自动通关** `Puzzles/LevelC5MonumentAutoplay`（基类 `NavAutoplay`：第 4 章的网格寻路 `Nav` / `Door` 从 `LevelC4SchoolAutoplay` 原样抽出，加了 `NavFloorMargin`，格子四角都要有地面，影子桥 / 光带上不会贴边走）。分段 S → HW → W → HE → E → HD → D → HN → N；`StartAt`（W / E / D 存档点起、N = 已在 cp_n1）、`StopAfter`、三个变体开关（S3 错误站位、E4 自己钻小门、N 教学线）。主解里判困即 FAIL。从出生点到出口 **338 s 游戏时间、19 步**（旋转 1、CONNECT 1、缩放 7、转镜 10），掉落 0。`AutoplayRunner.TimeoutSeconds`（缺省 150 s，本关 1800 s）供 `AutoplaySession` 放宽单关实时上限。
+2. **机器人** `Tests/PlayMode/LevelC5MonumentPlayTests`（6 项）：S + 大厅第一档（带错误站位）、W、E（带钻小门）、D、整关主解（断言 19 步与各计数）、N（教学线 + 主线 + 区域重置回 cp_n1 再打到出口）。
+3. **M4**：缩放、转镜各计 1 步，揭示不计。`PuzzleDirector.Scales / MirrorTurns / Moves`（订阅 `RoomShell.ScaleCommitted`、`MirrorSystem.TurnCommitted`；进 Undo 计数器、`WorldSnapshot.scaleMoves / mirrorTurns`、存档点），完成日志加 `folds cuts scales mirrors moves`，`[Playtest] level_complete` 加 `scales= mirrors= moves=`，完成画面和关间存档用 `Moves`。`export_pars.py` 的 `COUNTED` 加 `scale` / `mirror`；`LevelPars.json` 本关 par 19（来源 autoplay），第 4 章 par 10 也补进了 `AUTOPLAY`（原来就是 10）。
+4. **进章节表**：`Chapters.json` 加 `ch5`「致牛顿 / TO NEWTON」，副标题暂写「影、镜、一片星空 / SHADOWS, MIRRORS, A SKY OF STARS」（待用户定）；**风格 = Greybox**（Boullée 风格没登记，美术线 `ch5-art` 未合并）；章节强调色、主菜单背景走缺省（Peach、第 1 章大厅）。字体子集重建（新字 致牛顿片空，508 字符）。`ChaptersDataTests` 断言改成 5 章；`LevelFlowPlayTests` 整链 autoplay 的上限 1800 → 2700 s 游戏时间（多了本关约 6 分钟）。
+
+### Unity 里发现并修掉的
+- **墓石悬空**（D 区）：落点压在影子面 0.15 m 箱挡上，悬空 0.2 m。D2_H 北移 0.25 m（生成器），sidecar / 求解器测试同步。见 `zones/Zone_D_v0.1.md` §7。
+- 其余都是机器人自身的问题（抬高门被标成 HighWall 要先走到门槛高度再穿；从高台落下会前冲；旧存档点要清）。
+- 构建内第一次整链跑在 E4（×½）回 ×1 时被拒 `InDoorway`：站点离 E4_R 门口区只差约 7 cm（Editor 里恰好过了）。改成在房间正中缩放。这条和下面 D1 是同一个根因。
+- 关卡显示名 `level.Level_C5_Monument`「纪念碑 / THE MONUMENT」（EditMode 两项要求序列关卡都有中英名字）。
+
+### 需要用户定
+- **D1 ×½ 门口区**：E2 / N4 在 ×½ 时站小门正前方缩放会被拒（`InDoorway`）。原因：门口区进深 0.8 m 固定，不随房间缩放。选项：(a) 进深随 `scaleFactor` 缩放（改共享运行时 `RoomRotationTransaction`，需全量回归）；(b) 不改，靠提示；(c) 关卡里把台面加宽 / 门侧加站位标记。机器人目前站在门侧。
+- **D2 F_N 视觉上远处就拼好了**：意外对齐检查报 F_N 9147 个站点里 3080 个"视觉对齐"（≥ 80 % 碎片投回轮廓），大部分在南平台一带（离眼点 20–30 m）——星孔碎片几乎都在北墙轮廓自己的平面里，从入口就像一扇门。玩法不受影响（只有眼点 0.35 m 内才变真）。要不要让碎片离开墙面（美术线 / 碎片烘焙）由用户和美术线定。F_S1（405）、F_W1（168）同类但都在各自眼点 10 m 内。
+- **D3 章节副标题**：上面是占位。
+
+### 验收（2026-11-24）
+- `Tools/verify.sh play`（全量）：EditMode **3603/3603**；PlayMode **527/527**（3 分片，含本关 6 项、`LevelFlowPlayTests` 整链）；求解器 **313** 项通过。之后补显示名再跑 EditMode 3603/3603；改 E4 站点后 `LevelC5MonumentPlayTests` 6/6。
+- Release 构建：**232.9 MB，0 错误**（3 个警告），37 个场景。
+- 构建内整链 `-batchmode -nographics -autoplay`：**30/30 PASS**（第 1–5 章 + Prototype_01，第 3 章教学 + 翼 A、B + 终章），0 异常，0 条 stuck；本关 337.1 s，全链 1207.5 s。
+- 没做：真人试玩、画面截图、帧时（M3）、`verify.sh full`（[Exhaustive] 变体）。
