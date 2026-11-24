@@ -1,19 +1,19 @@
 {
  "levelId": "Sandbox_Boullee_02",
  "roomId": "Room_B",
- "hash": "c6e982099c2b87c413bc4737d90d70745e5bed348a97a528298e13d7a3988314",
+ "hash": "9eb9477f2b2f0d2ef071f40124ff31f91eb709c439b921d3b0da54b7a9001bd5",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "18b731b2e3e564c14d4599fd7721220b0c549d7e94a17d0e3608d1e34ed436a2",
+ "scriptVersion": "cb2abfc48388f2622187d96bdbbe769a0e502fe48c3382ff6ce8e2a948d5e423",
  "form": "pitHall",
  "lightmap": 1024,
- "texelsPerMetre": 15.56,
- "charts": 49,
- "lightMappedArea": 2276,
- "vertexLitArea": 679,
- "triangles": 19438,
+ "texelsPerMetre": 16.0,
+ "charts": 36,
+ "lightMappedArea": 2138,
+ "vertexLitArea": 1814,
+ "triangles": 42728,
  "partTriangles": {
-  "lm": 608,
-  "vx": 18702,
+  "lm": 140,
+  "vx": 42460,
   "fx": 128
  },
  "hiddenFixtures": [
@@ -31,12 +31,16 @@
   "z": 26.0
  },
  "report": {
-  "coffers": 46,
   "shaft": {
-   "x": 1.705,
-   "y": 19.5,
-   "z": -11.038,
-   "half": 1.4
+   "x": 1.34,
+   "y": 25.955,
+   "z": -11.615,
+   "half": 1.258
+  },
+  "coffers": 79,
+  "vault": {
+   "radius": 6.58,
+   "crown": 24.58
   },
   "pit": {
    "compiled": true,
@@ -45,16 +49,16 @@
   }
  },
  "bakeStats": {
-  "max": 5.791098594665527,
-  "p10": 0.028093356639146805,
-  "p50": 0.12291125953197479,
-  "p90": 0.37177741527557373,
-  "p99": 0.7195627689361572,
-  "invalid": 9508
+  "max": 5.913906097412109,
+  "p10": 0.0,
+  "p50": 0.06824550777673721,
+  "p90": 0.24016371369361877,
+  "p99": 0.5902274250984192,
+  "invalid": 12420
  },
  "samples": 512,
- "bakeSeconds": 631.8,
- "totalSeconds": 632.2,
+ "bakeSeconds": 29.1,
+ "totalSeconds": 29.7,
  "realtimeSun": true,
  "sunTravel": {
   "x": -0.04915,

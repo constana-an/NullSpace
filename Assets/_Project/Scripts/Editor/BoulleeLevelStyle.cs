@@ -145,7 +145,8 @@ namespace NullSpace.EditorTools
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             if (asset.Manifest.report.pit.compiled)   // A4: the mirror's light fades out a few metres down the pit
-                renderer.sharedMaterial.SetVector("_PitFade", new Vector4(root.position.y + asset.Manifest.report.pit.surface, PitLightFade, 0f, 0f));
+                renderer.sharedMaterial.SetVector("_PitFade", new Vector4(root.position.y + asset.Manifest.report.pit.surface, PitLightFade,
+                    root.position.y + asset.Manifest.size.y, 1f));   // A13: and none above the ceiling (the vault)
             AddRoomProbe(geometry, room);
             MeshFilter stars = parts.FirstOrDefault(p => p.name == StarsName);
             if (stars != null) AddStars(geometry, best * LocalOf(stars), stars.sharedMesh);
@@ -802,6 +803,8 @@ namespace NullSpace.EditorTools
             public float texelsPerMetre;
             public string[] hiddenFixtures;
             public Vector3 sunTravel;
+            /// <summary>The room's gameplay size (Unity axes; y = the ceiling height the A13 vault springs from).</summary>
+            public Vector3 size;
             public bool realtimeSun;
             /// <summary>A6: the room was compiled at night (dark bake, guide light, a star catalog in "Stars").</summary>
             public bool night;

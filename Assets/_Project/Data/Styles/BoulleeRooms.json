@@ -116,9 +116,12 @@
       "sunStrength": 18.0,
       "sunAngle": 1.4,
       "diffuseBounces": 8,
-      "pitGlowPower": 150.0,
+      "pitGlowPower": 60.0,
       "pitStep": 0.0,
-      "oculusThroat": 3.0
+      "oculusThroat": 3.0,
+      "bounceSize": 13.0,
+      "giantOrder": true,
+      "vault": true
     }
   ]
 }

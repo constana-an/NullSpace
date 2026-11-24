@@ -65,7 +65,10 @@ def load_rooms_cfg(level_id, room_id):
                      # A7: stone light pools round the floor, stars kept mostly in the coffer holes, the vault's moon fill
                      "poolPower", "poolSpacing", "poolColour", "ribStars",
                      # A8: the dome closes over the hall as rings; one star per coffer hole, revealed one by one
-                     "domeReveal", "cofferStar2", "starRevealSeconds"}
+                     "domeReveal", "cofferStar2", "starRevealSeconds",
+                     # A13: the shadow hall's giant order and coffered barrel vault (bshapes.pit_hall)
+                     "giantOrder", "giantWidth", "giantProud", "giantPitCount", "vault", "vaultCoffer", "vaultBeam",
+                     "vaultDepth"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")

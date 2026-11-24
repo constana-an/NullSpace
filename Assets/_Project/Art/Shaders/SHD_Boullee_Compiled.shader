@@ -44,7 +44,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         _PitBands ("Pit stone: top value (A11: the top courses darkened to x, not lifted), top band depth (m), dark from (m), bottom value", Vector) = (0.5, 3.0, 11, 0.05)
         _Polish ("Polished stone reflection", Range(0, 2)) = 1
         _PolishRoughness ("Polished stone roughness floor", Range(0, 1)) = 0.12
-        _PitFade ("Real-time light fade below y (x = world y, y = metres)", Vector) = (-10000, 1, 0, 0)
+        _PitFade ("Real-time light fade below y (x = world y, y = metres); A13: none above z when w > 0", Vector) = (-10000, 1, 0, 0)
         _TexMean ("Linear mean of the textures", Float) = 0.62
         _Exposure ("Exposure", Range(0.1, 8)) = 1
         _Emissive ("Emissive multiplier (mode 1)", Range(0, 100)) = 24
@@ -269,7 +269,10 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     half ndl = saturate(min(dot(n, ml.direction), dot(ng, ml.direction)));
                     // the mirror's light reaches only the top of a deep pit: it fades out below the shadow surface
                     half depthFade = saturate(1.0 - (_PitFade.x - input.positionWS.y) / max(_PitFade.y, 1e-3));
-                    half3 radiance = ml.color * (ml.shadowAttenuation * _RealtimeSun * depthFade);
+                    // A13: the mirror sits below the hall's ceiling and its light only goes down: nothing above the
+                    // ceiling height (the barrel vault; the shell casts no shadow, so its coffers caught the light)
+                    half ceilFade = _PitFade.w > 0.5 ? saturate(1.0 - (input.positionWS.y - _PitFade.z) / 0.5) : 1.0h;
+                    half3 radiance = ml.color * (ml.shadowAttenuation * _RealtimeSun * depthFade * ceilFade);
                     light += radiance * ndl;
                     spec += radiance * GGXSpec(n, v, ml.direction, rough) * f0;
                 }
