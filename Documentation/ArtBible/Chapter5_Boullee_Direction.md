@@ -1189,3 +1189,16 @@ P0：已连接、可通行的门膜显示对面房间（与第 1–4 章同一�
   - 偶发长帧只在关后处理时消失。最可能的原因是总 GPU 负载贴着 16.7 ms，后处理那几毫秒（主要是原生分辨率的 Bloom 金字塔加高质量上采样）把一部分帧推过了垂直同步，而不是某个离散事件。第 7 批用新尺子分开量 Bloom。
   - **新尺子（lead 批准）**：`ioreg -c IOAccelerator` 的 `Device Utilization %`（活动监视器 GPU 历史读的就是它，不用 sudo），每 0.5 s 采样一次；加上 Metal HUD 日志（`MTL_HUD_ENABLED=1 MTL_HUD_LOG_ENABLED=1`）里的逐帧 GPU 时间。用渲染比例 0.8 校验尺子：像素少了，读数必须下降。
   - **验收（lead 修订）**：开垂直同步、原生分辨率，各厅 GPU 利用率中位 ≤ 约 50%，每秒帧数 60，p95 ≤ 17 ms。
+- **A15.3 全局关闭 SSAO（用户定，lead 授权，跨线改动）**：`Assets/Settings/PC_Renderer.asset` 的 `ScreenSpaceAmbientOcclusion` 特性 `m_Active: 1 → 0`。只改这一行，特性和参数还在，要恢复就改回 1。
+  - **深度法线预渲染**：
+    - 第 4 章 School（Greybox + 编译壳，不开描边）和其他不开描边的关卡里，SSAO 是唯一请求法线的特性，预渲染会随之消失。
+    - **第 1、2 章 Art_v2 开着描边 Volume**（`ArtLevelStyle.ApplyOutline`），`OutlineRendererFeature` 请求 Depth | Normal，所以那两章的深度法线预渲染仍在，只省掉 SSAO 本身和它的模糊。
+    - 第 3 章连环画（`PC_Renderer_Comic`，本来就无 SSAO）、折纸沙盒（`PC_Renderer_Paper` 自带 SSAO，`SHD_PaperFacet` 读它）都不受影响。
+    - Boullée 仍走 `PC_Renderer_Comic`（A15.2）；现在它和 `PC_Renderer` 的区别只剩“有没有一个不激活的 SSAO”，留着无害。
+  - **前后截图**（`Screenshots/ssao_compare/after/`，main 工作区同路径有副本）：
+    - 第 4 章 School 4 个机位：改后和之前拍的“SSAO 关闭”逐像素一致（平均差 0.000）；和改前比，平均差 0.007–0.067，即 SSAO 那一点暗边。
+    - 第 1 章 03 4 个机位：和改前平均差 0.000–0.008。
+    - 第 2 章 T1 3 个机位（同一次运行里先开 SSAO 再关）：平均差 0.001–0.003。
+    - 这几张里零星的非零像素来自动画内容（灰尘、门膜等），改前“开 / 关”两张之间也一样有。
+  - 验证：全量 verify play 全绿（EditMode 3581/3581，PlayMode 517/517），52 个场景指纹和 A14 逐行一致。
+  - **合并注意（告诉关卡线）**：这是全局渲染设置的改动，影响所有用 `PC_Renderer` 的关卡（第 1、2、4 章、Prototype、沙盒）。画面上只有 URP Lit 物件的接触暗边消失；GPU 帧时下降，第 7 批测量会给出 03 / School 的前后数字。
