@@ -56,6 +56,46 @@ namespace NullSpace.Spatial
             return total <= 0f ? 0f : inside / total;
         }
 
+        /// <summary>
+        /// The other direction (reported, not used to flag): the share of the outline's stroke area that the paint covers
+        /// when seen from <paramref name="eye"/> — each stroke is sampled every <paramref name="step"/> m and a sample counts
+        /// when a paint point projects within <paramref name="radius"/> of it. A drawing that collapses onto one bar from far
+        /// away passes <see cref="Coverage"/> but covers little of the outline.
+        /// </summary>
+        public static float StrokeCoverage(Vector3 eye, IReadOnlyList<(Vector3 origin, Vector3 along, Vector3 across)> strokes,
+            IReadOnlyList<(Vector3 point, float weight)> samples, float step = 0.1f, float radius = 0.15f)
+        {
+            int total = 0, covered = 0;
+            foreach (var stroke in strokes)
+            {
+                float la = stroke.along.magnitude, lc = stroke.across.magnitude;
+                if (la < 1e-6f || lc < 1e-6f) continue;
+                Vector3 n = Vector3.Cross(stroke.along, stroke.across);
+                var hits = new List<Vector2>();
+                foreach (var (point, weight) in samples)
+                {
+                    if (weight <= 0f) continue;
+                    Vector3 d = point - eye;
+                    float denom = Vector3.Dot(d, n);
+                    if (Mathf.Abs(denom) < 1e-9f) continue;
+                    float t = Vector3.Dot(stroke.origin - eye, n) / denom;
+                    if (t <= 0f) continue;
+                    Vector3 rel = eye + d * t - stroke.origin;
+                    hits.Add(new Vector2(Vector3.Dot(rel, stroke.along) / la, Vector3.Dot(rel, stroke.across) / lc));
+                }
+                int na = Mathf.Max(1, Mathf.CeilToInt(la / step)), nc = Mathf.Max(1, Mathf.CeilToInt(lc / step));
+                for (int i = 0; i < na; i++)
+                    for (int j = 0; j < nc; j++)
+                    {
+                        var c = new Vector2((i + 0.5f) * la / na, (j + 0.5f) * lc / nc);
+                        total++;
+                        foreach (Vector2 h in hits)
+                            if ((h - c).sqrMagnitude <= radius * radius) { covered++; break; }
+                    }
+            }
+            return total == 0 ? 0f : covered / (float)total;
+        }
+
         static bool Projects(Vector3 eye, Vector3 point, (Vector3 origin, Vector3 along, Vector3 across) stroke, float margin)
         {
             Vector3 n = Vector3.Cross(stroke.along, stroke.across);

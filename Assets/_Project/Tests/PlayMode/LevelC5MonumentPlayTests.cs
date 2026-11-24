@@ -78,12 +78,13 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(1, Puzzle.Rotations);
         }
 
-        /// <summary>Zone E: ride up in pavilion 1, enlarge pavilion 2, CONNECT the small red door, the box through it, the
-        /// player too big for the 1.1 m door, the box onto the chamber's plate.</summary>
+        /// <summary>Zone E: ride up in pavilion 1 (scaling straight in front of the small door: refused inside the opening,
+        /// accepted 1 m in front of it, the doorway zone scales with the room), enlarge pavilion 2, CONNECT the small red
+        /// door, the box through it, the player too big for the 1.1 m door, the box onto the chamber's plate.</summary>
         [UnityTest, Timeout(600000)]
         public IEnumerator ZoneE_RideUp_Enlarge_Connect_BoxThroughTheSmallDoors()
         {
-            yield return Run("E", "E", 200f, r => r.TrySmallDoorInE4 = true);
+            yield return Run("E", "E", 200f, r => { r.TrySmallDoorInE4 = true; r.NaturalStance = true; });
             Assert.AreEqual("Room_H1", RoomName);
             Assert.IsTrue(G.IsPowered("Socket_N2_N"), "the second lock is open");
             Assert.AreEqual(5, Puzzle.Scales, "five SCALEs");
@@ -103,6 +104,27 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(2, Puzzle.MirrorTurns);
         }
 
+        /// <summary>
+        /// 2026-11-24 (user decision): F_N's paint is spread in depth on the lintel (z 9.5) and the cornice (z 8) over the
+        /// north moat, nothing on the north wall's plane, so the star-hole door only assembles near the eye.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FN_PaintSitsOnTheLintelAndCornice_NotOnTheNorthWall()
+        {
+            yield return LoadAndSettle();
+            AnamorphFigure fn = Figures.Figure("F_N");
+            Assert.IsNotNull(fn);
+            var names = fn.GetComponentsInChildren<Renderer>(true).Select(r => r.name)
+                .Concat(Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .Where(r => r.name.StartsWith("AnamorphPaint_F_N_")).Select(r => r.name)).Distinct().ToList();
+            CollectionAssert.IsSupersetOf(names, new[] { "AnamorphPaint_F_N_Fixture_N5_Lintel", "AnamorphPaint_F_N_Fixture_N5_Cornice" });
+            Assert.IsFalse(names.Any(n => n.StartsWith("AnamorphPaint_F_N_Wall") || n.Contains("ConcealPanel")),
+                "no paint left on the north wall: " + string.Join(", ", names));
+            foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                         .Where(r => r.name.StartsWith("AnamorphPaint_F_N_")))
+                Assert.Less(r.bounds.max.z, 112f, $"{r.name} is within 6 m of the eye (z 106), not on the wall at z 120");
+        }
+
         /// <summary>The whole level from the spawn to the exit (what the build's -autoplay runs): 19 counted moves.</summary>
         [UnityTest, Timeout(2400000)]
         public IEnumerator MainSolution_SpawnToExit_19Moves()
@@ -119,13 +141,13 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>
         /// Zone N (Zone_N §4): the wings (from W's checkpoint) open the three locks; in the sphere the teaching line (one
         /// turn, the straight strip, waiting on the cenotaph at the first hour is not reported stuck), back, second turn,
-        /// the slanted strip, the star-hole door. Then the reset key resets zone N only: back on cp_n1 in N1, N4 ×1, the
+        /// the slanted strip, the star-hole door (N4 ×½ → ×2 straight in front of the small door, as in zone E). Then the reset key resets zone N only: back on cp_n1 in N1, N4 ×1, the
         /// mirror on its first hour, the door a wall again, the wings kept; and from there zone N plays out to the exit.
         /// </summary>
         [UnityTest, Timeout(2400000)]
         public IEnumerator ZoneN_TeachingLine_ZoneResetToN1_ThenToTheExit()
         {
-            yield return Run("W", "N5", 1200f, r => r.TeachingLineInN = true);
+            yield return Run("W", "N5", 1200f, r => { r.TeachingLineInN = true; r.NaturalStance = true; });
             Assert.AreEqual("Room_N5", RoomName);
             Assert.AreEqual(ScaleLevel.Double, Shell("Room_N4").CurrentScale);
             Assert.AreEqual(2, Mirrors.Mirror("M_N").Step);

@@ -109,6 +109,26 @@ namespace NullSpace.Tests.EditMode
             Assert.IsEmpty(findings);
         }
 
+        /// <summary>The reported other direction: paint that fills the stroke covers it; paint bunched at one end of the
+        /// stroke still lands on it (paint-on-strokes 100 %) but covers only that end.</summary>
+        [Test]
+        public void StrokeCoverage_CountsHowMuchOfTheOutlineThePaintFills()
+        {
+            var full = new List<(Vector3, float)>();
+            for (float x = -0.95f; x <= 0.95f; x += 0.1f)
+                for (float y = 0.05f; y <= 0.45f; y += 0.1f) full.Add((new Vector3(x, y, 8f), 1f));
+            Assert.AreEqual(1f, AnamorphAlignmentCheck.StrokeCoverage(Eye, OneStroke, full), 1e-4f);
+
+            var bunched = new List<(Vector3, float)>();
+            for (float x = -0.95f; x <= -0.55f; x += 0.1f)
+                for (float y = 0.05f; y <= 0.45f; y += 0.1f) bunched.Add((new Vector3(x, y, 8f), 1f));
+            Assert.AreEqual(1f, AnamorphAlignmentCheck.Coverage(Eye, OneStroke, bunched), 1e-4f, "every point is on the stroke");
+            float covered = AnamorphAlignmentCheck.StrokeCoverage(Eye, OneStroke, bunched);
+            Assert.Greater(covered, 0.2f);
+            Assert.Less(covered, 0.35f, "…but it fills only the stroke's left end");
+            Assert.AreEqual(0f, AnamorphAlignmentCheck.StrokeCoverage(Eye, OneStroke, new List<(Vector3, float)>()));
+        }
+
         [Test]
         public void Alignment_SpotWithinPositionTolerance_IsAGameplayFinding()
         {

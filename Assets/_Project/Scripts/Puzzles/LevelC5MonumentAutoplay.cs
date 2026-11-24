@@ -41,6 +41,12 @@ namespace NullSpace.Puzzles
         /// <summary>E4 at ×½: try to walk through the 1.1 m door into the pyramid chamber (too small for the player).</summary>
         public bool TrySmallDoorInE4 { get; set; }
         /// <summary>
+        /// E2 / N4 at ×½: jump onto the ledge straight in front of the small door (the natural spot), first try to scale
+        /// from inside the opening (refused: doorway), then scale from 1 m in front of the wall (the doorway zone scales
+        /// with the room since 2026-11-24). Off: beside the door, as the main run always did.
+        /// </summary>
+        public bool NaturalStance { get; set; }
+        /// <summary>
         /// N5 the way the design teaches (Zone_N §1.4): one turn, the straight strip, up the cenotaph (no crank there, the
         /// shadow points into the void; the stuck hint must stay quiet), back over the strip, second turn, oblique strip.
         /// </summary>
@@ -285,11 +291,20 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return ScaleTo(ScaleLevel.Half);
             if (Passed == false) yield break;
-            // ×½ the door is 1.1 m wide but its trigger zone stays 0.8 m deep: right in front of the door the ledge is
-            // "in the doorway" (no SCALE). Stand beside it.
-            yield return JumpOnto(new Vector3(57.1f, 0f, 0.1f), new Vector3(57.1f, 0f, 1.4f), 0.95f);
-            if (Passed == false) yield break;
-            yield return ScaleTo(ScaleLevel.One);
+            // the main run stands beside the door (before 2026-11-24 the doorway zone did not scale and the whole ledge in
+            // front of the ×½ door was "in the doorway"); NaturalStance takes the spot straight in front of it
+            if (NaturalStance)
+            {
+                yield return JumpInFrontOfSmallDoor(56f, 2f);
+                if (Passed == false) yield break;
+                yield return ScaleInFrontOfSmallDoor(56f, 2f, ScaleLevel.One);
+            }
+            else
+            {
+                yield return JumpOnto(new Vector3(57.1f, 0f, 0.1f), new Vector3(57.1f, 0f, 1.4f), 0.95f);
+                if (Passed == false) yield break;
+                yield return ScaleTo(ScaleLevel.One);
+            }
             if (Passed == false) yield break;
             if (!Check(Mathf.Abs(m_Motor.FeetPosition.y - 1.9f) < 0.06f, $"carried up to the 1.9 m ledge (feet {m_Motor.FeetPosition})")) yield break;
             yield return Go("Socket_E2_N", "Room_E3");
@@ -534,11 +549,13 @@ namespace NullSpace.Puzzles
             if (!Check(!m_Graph.IsTraversable("Socket_N4_N"), "×1: 1.1 m door against the sphere's 2.2 m")) yield break;
             yield return ScaleTo(ScaleLevel.Half);
             if (Passed == false) yield break;
-            yield return JumpOnto(new Vector3(0.9f, 0f, 62.1f), new Vector3(0.9f, 0f, 63.4f), 0.95f); // beside the door zone, as E2
+            if (NaturalStance) yield return JumpInFrontOfSmallDoor(0f, 64f);
+            else yield return JumpOnto(new Vector3(0.9f, 0f, 62.1f), new Vector3(0.9f, 0f, 63.4f), 0.95f); // beside the door, as E2
             if (Passed == false) yield break;
             float sillHalf = m_Graph.FrameOf("Socket_N4_N").LowestPoint.y;
             if (!Check(Mathf.Abs(sillHalf - m_Motor.FeetPosition.y) < 0.05f, $"×½: the small door's sill is level with the ledge (sill {sillHalf:0.00}, feet {m_Motor.FeetPosition.y:0.00})")) yield break;
-            yield return ScaleTo(ScaleLevel.Double);
+            if (NaturalStance) yield return ScaleInFrontOfSmallDoor(0f, 64f, ScaleLevel.Double);
+            else yield return ScaleTo(ScaleLevel.Double);
             if (Passed == false) yield break;
             DoorFrame small = m_Graph.FrameOf("Socket_N4_N");
             if (!Check(Mathf.Abs(m_Motor.FeetPosition.y - 3.8f) < 0.06f, $"×½ straight to ×2: carried up to 3.8 m (feet {m_Motor.FeetPosition})")) yield break;
@@ -735,6 +752,32 @@ namespace NullSpace.Puzzles
             yield return Until(() => f.IsReal, 2.5f);
             m_Camera.SetPitch(0f);
             Check(f.IsReal, $"{id} real (distance {f.LastDistance:0.00} m, angle {f.LastAngle:0.0}°, feet {m_Motor.FeetPosition})");
+        }
+
+        /// <summary>×½ E2 / N4: from the floor onto the 0.95 m ledge, 1 m in front of the wall at <paramref name="faceZ"/>, door axis x.</summary>
+        IEnumerator JumpInFrontOfSmallDoor(float x, float faceZ)
+        {
+            yield return JumpOnto(new Vector3(x, 0f, faceZ - 1.9f), new Vector3(x, 0f, faceZ - 1.0f), 0.95f);
+        }
+
+        /// <summary>
+        /// On the ledge straight in front of the ×½ small door: step into the opening and try to scale (refused, in the
+        /// doorway), back to 1 m in front of the wall, scale there (accepted: the zone is 0.8 m × ½ deep).
+        /// </summary>
+        IEnumerator ScaleInFrontOfSmallDoor(float x, float faceZ, ScaleLevel level)
+        {
+            RoomScaleController scale = ScaleCtl;
+            RoomShell room = m_Graph.PlayerRoom;
+            yield return WalkTo(new Vector3(x, 0.95f, faceZ - 0.4f), 0.08f, 4f);
+            m_Camera.SetPitch(0f);
+            bool accepted = scale.ScaleNow(level);
+            if (!Check(!accepted && scale.LastRejection == ScaleRejection.InDoorway,
+                    $"{room.RoomId} ×½, in the small door's opening (feet {m_Motor.FeetPosition}): scaling refused, in the doorway (got {scale.LastRejection})")) yield break;
+            yield return Wait(0.5f);
+            yield return WalkTo(new Vector3(x, 0.95f, faceZ - 1.0f), 0.08f, 4f);
+            if (!Check(Mathf.Abs(m_Motor.FeetPosition.x - x) < 0.15f && Mathf.Abs(m_Motor.FeetPosition.z - (faceZ - 1.0f)) < 0.15f,
+                    $"straight in front of the small door, 1 m from the wall (feet {m_Motor.FeetPosition})")) yield break;
+            yield return ScaleTo(level);
         }
 
         IEnumerator ScaleTo(ScaleLevel level)

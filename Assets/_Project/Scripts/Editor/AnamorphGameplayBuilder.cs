@@ -328,7 +328,16 @@ namespace NullSpace.EditorTools
                 Debug.Log($"[AnamorphGameplayBuilder] {label}: {quads.Count} paint quad(s), {eyes.Count} stand spot(s) checked, no accidental alignment.");
                 return;
             }
-            Debug.LogWarning($"[AnamorphGameplayBuilder] {label}: {findings.Count} accidental alignment spot(s) of {eyes.Count} in room '{stand.roomId}': "
+            float farthest = findings.Max(f => f.Distance);
+            int within5 = findings.Count(f => f.Distance <= 5f);
+            // reported only: how much of the outline the paint covers from the flagged spots beyond 5 m (a far drawing that
+            // shrinks onto one bar passes the paint-on-strokes test but leaves the outline open)
+            var far = findings.Where(f => f.Distance > 5f).ToList();
+            string farCover = far.Count == 0 ? ""
+                : $", outline covered from those beyond 5 m: at most {far.Max(f => AnamorphAlignmentCheck.StrokeCoverage(f.Eye, strokes, samples)):P0}"
+                  + $" (at the eye point {AnamorphAlignmentCheck.StrokeCoverage(layout.eye, strokes, samples):P0})";
+            Debug.LogWarning($"[AnamorphGameplayBuilder] {label}: {findings.Count} accidental alignment spot(s) of {eyes.Count} in room '{stand.roomId}' "
+                             + $"({within5} within 5 m of the eye point, farthest {farthest:0.0} m{farCover}): "
                              + string.Join("; ", findings.Take(8)) + (findings.Count > 8 ? "; …" : ""));
         }
     }

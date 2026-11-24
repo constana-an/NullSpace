@@ -92,6 +92,42 @@ namespace NullSpace.Tests.EditMode
             Assert.That(Vector3.Distance(new Vector3(1.9f, -0.5f, 0f), s.InteriorOffset(new Vector3(1.9f, 1f, 22f))), Is.LessThan(Eps));
         }
 
+        static RotationOccupant StandingAt(float x, float feetY, float z) =>
+            new RotationOccupant(new Vector3(x, feetY + 0.9f, z), Vector3.up, 1.8f, 0.35f, 1.65f);
+
+        /// <summary>
+        /// 2026-11-24 (user decision): the doorway zone's depth scales with the room. Room_S at ×½ is the E2 / N4 case:
+        /// the small door S_02 (1.1 m, sill 0.95 m) on the 1.25 m deep ledge (world z 22.75..24). One metre in front of
+        /// the wall is clear now (the unscaled 0.8 m used to reach it); standing in the opening is still the doorway.
+        /// </summary>
+        [Test]
+        public void DoorwayZone_ScalesWithTheRoom()
+        {
+            RoomShell s = Build("Room_S");
+            s.PlaceSavedScale(ScaleLevel.Half);
+            Assert.AreEqual(0.5f, s.ScaleFactor);
+            var onLedge = StandingAt(0f, 0.96f, 23.0f);          // straight in front of S_02, 1.0 m from the wall
+            var inOpening = StandingAt(0f, 0.96f, 23.8f);        // in the opening
+            Assert.IsFalse(RoomRotationTransaction.IsInDoorway(s, onLedge), "×½: 1 m in front of the small door is not the doorway");
+            Assert.IsTrue(RoomRotationTransaction.IsInDoorway(s, inOpening), "×½: in the opening is the doorway");
+
+            // The depth is 0.8 m × factor: just past it is clear, just inside it is the doorway.
+            float face = 22f + s.Size.z * 0.5f;                  // inner face of the north wall
+            float depth = RoomRotationTransaction.DoorwayInnerDepth * s.ScaleFactor;
+            Assert.IsFalse(RoomRotationTransaction.IsInDoorway(s, StandingAt(0f, 0.96f, face - depth - 0.35f - 0.02f)));
+            Assert.IsTrue(RoomRotationTransaction.IsInDoorway(s, StandingAt(0f, 0.96f, face - depth - 0.35f + 0.02f)));
+
+            // ×1 is unchanged (0.8 m), ×2 grows (1.6 m): the S_01 floor-level door on the south wall.
+            s.PlaceSavedScale(ScaleLevel.One);
+            float south = 22f - s.Size.z * 0.5f;
+            Assert.IsTrue(RoomRotationTransaction.IsInDoorway(s, StandingAt(0f, 0.01f, south + 0.8f + 0.35f - 0.02f)), "×1: 0.8 m as before");
+            Assert.IsFalse(RoomRotationTransaction.IsInDoorway(s, StandingAt(0f, 0.01f, south + 0.8f + 0.35f + 0.02f)), "×1: 0.8 m as before");
+            s.PlaceSavedScale(ScaleLevel.Double);
+            south = 22f - s.Size.z * 0.5f;
+            Assert.IsTrue(RoomRotationTransaction.IsInDoorway(s, StandingAt(0f, 0.01f, south + 1.6f + 0.35f - 0.02f)), "×2: 1.6 m");
+            Assert.IsFalse(RoomRotationTransaction.IsInDoorway(s, StandingAt(0f, 0.01f, south + 1.6f + 0.35f + 0.02f)), "×2: 1.6 m");
+        }
+
         [Test]
         public void DoubleScale_GrowsAndResetPoseReturnsToInitial()
         {

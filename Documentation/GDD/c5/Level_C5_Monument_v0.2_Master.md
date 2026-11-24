@@ -148,7 +148,7 @@ H1_N* ─ N1_S   N1_N ─ N2_S   N2_N ─ N3_S   N3_N ─ N4_S   N4_N ─ N5_S  
 1. **自动通关** `Puzzles/LevelC5MonumentAutoplay`（基类 `NavAutoplay`：第 4 章的网格寻路 `Nav` / `Door` 从 `LevelC4SchoolAutoplay` 原样抽出，加了 `NavFloorMargin`，格子四角都要有地面，影子桥 / 光带上不会贴边走）。分段 S → HW → W → HE → E → HD → D → HN → N；`StartAt`（W / E / D 存档点起、N = 已在 cp_n1）、`StopAfter`、三个变体开关（S3 错误站位、E4 自己钻小门、N 教学线）。主解里判困即 FAIL。从出生点到出口 **338 s 游戏时间、19 步**（旋转 1、CONNECT 1、缩放 7、转镜 10），掉落 0。`AutoplayRunner.TimeoutSeconds`（缺省 150 s，本关 1800 s）供 `AutoplaySession` 放宽单关实时上限。
 2. **机器人** `Tests/PlayMode/LevelC5MonumentPlayTests`（6 项）：S + 大厅第一档（带错误站位）、W、E（带钻小门）、D、整关主解（断言 19 步与各计数）、N（教学线 + 主线 + 区域重置回 cp_n1 再打到出口）。
 3. **M4**：缩放、转镜各计 1 步，揭示不计。`PuzzleDirector.Scales / MirrorTurns / Moves`（订阅 `RoomShell.ScaleCommitted`、`MirrorSystem.TurnCommitted`；进 Undo 计数器、`WorldSnapshot.scaleMoves / mirrorTurns`、存档点），完成日志加 `folds cuts scales mirrors moves`，`[Playtest] level_complete` 加 `scales= mirrors= moves=`，完成画面和关间存档用 `Moves`。`export_pars.py` 的 `COUNTED` 加 `scale` / `mirror`；`LevelPars.json` 本关 par 19（来源 autoplay），第 4 章 par 10 也补进了 `AUTOPLAY`（原来就是 10）。
-4. **进章节表**：`Chapters.json` 加 `ch5`「致牛顿 / TO NEWTON」，副标题暂写「影、镜、一片星空 / SHADOWS, MIRRORS, A SKY OF STARS」（待用户定）；**风格 = Greybox**（Boullée 风格没登记，美术线 `ch5-art` 未合并）；章节强调色、主菜单背景走缺省（Peach、第 1 章大厅）。字体子集重建（新字 致牛顿片空，508 字符）。`ChaptersDataTests` 断言改成 5 章；`LevelFlowPlayTests` 整链 autoplay 的上限 1800 → 2700 s 游戏时间（多了本关约 6 分钟）。
+4. **进章节表**：`Chapters.json` 加 `ch5`「致牛顿 / TO NEWTON」，副标题「白昼里的星空 / STARS AT NOON」（用户 2026-11-24 定）；**风格 = Greybox**（Boullée 风格没登记，美术线 `ch5-art` 未合并）；章节强调色、主菜单背景走缺省（Peach、第 1 章大厅）。字体子集重建（新字 致牛顿片空，508 字符）。`ChaptersDataTests` 断言改成 5 章；`LevelFlowPlayTests` 整链 autoplay 的上限 1800 → 2700 s 游戏时间（多了本关约 6 分钟）。
 
 ### Unity 里发现并修掉的
 - **墓石悬空**（D 区）：落点压在影子面 0.15 m 箱挡上，悬空 0.2 m。D2_H 北移 0.25 m（生成器），sidecar / 求解器测试同步。见 `zones/Zone_D_v0.1.md` §7。
@@ -157,12 +157,19 @@ H1_N* ─ N1_S   N1_N ─ N2_S   N2_N ─ N3_S   N3_N ─ N4_S   N4_N ─ N5_S  
 - 关卡显示名 `level.Level_C5_Monument`「纪念碑 / THE MONUMENT」（EditMode 两项要求序列关卡都有中英名字）。
 
 ### 需要用户定
-- **D1 ×½ 门口区**：E2 / N4 在 ×½ 时站小门正前方缩放会被拒（`InDoorway`）。原因：门口区进深 0.8 m 固定，不随房间缩放。选项：(a) 进深随 `scaleFactor` 缩放（改共享运行时 `RoomRotationTransaction`，需全量回归）；(b) 不改，靠提示；(c) 关卡里把台面加宽 / 门侧加站位标记。机器人目前站在门侧。
-- **D2 F_N 视觉上远处就拼好了**：意外对齐检查报 F_N 9147 个站点里 3080 个"视觉对齐"（≥ 80 % 碎片投回轮廓），大部分在南平台一带（离眼点 20–30 m）——星孔碎片几乎都在北墙轮廓自己的平面里，从入口就像一扇门。玩法不受影响（只有眼点 0.35 m 内才变真）。要不要让碎片离开墙面（美术线 / 碎片烘焙）由用户和美术线定。F_S1（405）、F_W1（168）同类但都在各自眼点 10 m 内。
-- **D3 章节副标题**：上面是占位。
+- **D1 ×½ 门口区**（**用户 2026-11-24 定：a**，见下节「第二轮」）：E2 / N4 在 ×½ 时站小门正前方缩放会被拒（`InDoorway`）。原因：门口区进深 0.8 m 固定，不随房间缩放。选项：(a) 进深随 `scaleFactor` 缩放（改共享运行时 `RoomRotationTransaction`，需全量回归）；(b) 不改，靠提示；(c) 关卡里把台面加宽 / 门侧加站位标记。机器人目前站在门侧。
+- **D2 F_N 视觉上远处就拼好了**（**用户 2026-11-24 定：改**，见下节「第二轮」）：意外对齐检查报 F_N 9147 个站点里 3080 个"视觉对齐"（≥ 80 % 碎片投回轮廓），大部分在南平台一带（离眼点 20–30 m）——星孔碎片几乎都在北墙轮廓自己的平面里，从入口就像一扇门。玩法不受影响（只有眼点 0.35 m 内才变真）。要不要让碎片离开墙面（美术线 / 碎片烘焙）由用户和美术线定。F_S1（405）、F_W1（168）同类但都在各自眼点 10 m 内。
+- **D3 章节副标题**：**用户 2026-11-24 定「白昼里的星空 / STARS AT NOON」**。
 
 ### 验收（2026-11-24）
 - `Tools/verify.sh play`（全量）：EditMode **3603/3603**；PlayMode **527/527**（3 分片，含本关 6 项、`LevelFlowPlayTests` 整链）；求解器 **313** 项通过。之后补显示名再跑 EditMode 3603/3603；改 E4 站点后 `LevelC5MonumentPlayTests` 6/6。
 - Release 构建：**232.9 MB，0 错误**（3 个警告），37 个场景。
 - 构建内整链 `-batchmode -nographics -autoplay`：**30/30 PASS**（第 1–5 章 + Prototype_01，第 3 章教学 + 翼 A、B + 终章），0 异常，0 条 stuck；本关 337.1 s，全链 1207.5 s。
 - 没做：真人试玩、画面截图、帧时（M3）、`verify.sh full`（[Exhaustive] 变体）。
+
+### 第二轮（2026-11-24，用户定的三件事）
+1. **×½ 门口区进深随缩放（D1 = a）**。根因：`RoomRotationTransaction.IsInDoorway` 的门口区里侧进深 0.8 m、外侧进深是常数，只有半宽随门洞缩放；×½ 时 0.8 m 占了小门前台面的大半，站在门正前方缩放就被拒（`InDoorway`）。改法：两个进深都乘房间当前的 `ScaleFactor`（不缩放的房间 = 1，旋转和第 1–4 章不变）；`IsInDoorway` 改成 public static 以便单测。测试：EditMode `RoomScaleRuntimeTests.DoorwayZone_ScalesWithTheRoom`（Sandbox_Scale_02：×½ 小门正前方离墙 1 m 不算门口、站进门洞算；进深 0.8 m × 系数的边界 ±2 cm；×1 / ×2 南墙进深 0.8 / 1.6 m）；PlayMode `LevelC5MonumentPlayTests` 的 E、N 两项开 `NaturalStance`：E2、N4 在 ×½ 先站进门洞缩放必须被拒，再退到离墙 1 m 的正前方缩放必须通过。主解（`LevelC5MonumentAutoplay` 缺省）仍走门侧站位 / E4 房间中部，两种都覆盖。
+2. **F_N 碎片离开北墙（D2）**。根因：星孔碎片全烘在北墙——门洞自己的平面上，投影与轮廓几乎重合，所以从哪儿看都"拼好了"。改法（生成器 `zone_n()`）：北沟上方加两根横贯球体、够不着的石构件当碎片的载体——z 9.5 的门楣石（门槛 + 两侧门柱）、z 8 的薄檐口（门楣横档 + 门柱顶），碎片离眼点 4–6 m、分两层纵深，北墙上不再有碎片。意外对齐检查（≥ 80 % 碎片投回轮廓的站点）：**3080 / 9147 → 0 / 9461**（中间试过只用一根门楣石：64–191 个点，全在 20 m 外，是"缩小的 U 投进横档"骗过了覆盖率指标，所以检查里加了轮廓覆盖率 `StrokeCoverage`，警告里同时报眼点 5 m 内个数、最远距离、5 m 外最多覆盖多少轮廓）。玩法不变（对齐只看眼点位置 / 角度）。PlayMode 断言碎片只在门楣石 / 檐口上、全部在 z < 112 以南。F_S1 / F_W1 只报告不改：F_S1 405 / 5777 个点（眼点 5 m 内 244，最远 8.3 m）；F_W1 168 / 36609（5 m 内 109，最远 14.1 m，5 m 外最多覆盖轮廓 90 %）。碎片的外观归美术线。
+3. **副标题（D3）**「白昼里的星空 / STARS AT NOON」，字体子集重建（511 字符）。
+
+验收（第二轮）：`Tools/verify.sh play` 全量 EditMode **3605/3605**、PlayMode **528/528**、求解器 **319**（含连续转镜求解器的 6 项新测试，见 `Ch5_Mirror_Continuous_Amendment.md`）。Release 构建 **232.9 MB，0 错误**（3 个警告）；构建内整链 `-batchmode -nographics -autoplay` **30/30 PASS**，0 异常，0 条 stuck，本关 336.8 s，全链 1207.1 s。

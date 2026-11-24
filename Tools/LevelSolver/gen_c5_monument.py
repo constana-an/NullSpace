@@ -356,6 +356,13 @@ def zone_n():
     fx.append(block('N5_Sarcophagus', *sc, a1 - a0, sh, b1 - b0))
     EXTRA['casters'].append({'id': 'C_N_Sarcophagus', 'roomId': 'Room_N5', 'center': W(*sc),
                              'size': V(a1 - a0, sh, b1 - b0)})
+    # F_N canvas off the north wall (2026-11-24, user decision): two stone bars span the sphere out of reach above the
+    # north moat's shadow surface (y 16): a lintel at z 9.5 carries the threshold and the jambs, a thin cornice at z 8
+    # the lintel bar and the jamb tops. The paint now sits 4-6 m from the eye instead of on the wall 14 m away, in two
+    # depths, so the outline only closes near the eye (before: 3080 of 9147 stand spots, up to 30 m away, saw >= 80 %
+    # of it aligned; after: none apart from the eye itself).
+    fx.append(block('N5_Lintel', 0, 18.43, 9.5, 39.998, 0.46, 0.4))     # y 18.2..18.66, z 9.3..9.7: threshold + jambs
+    fx.append(block('N5_Cornice', 0, 18.40, 8.0, 39.998, 0.32, 0.1))    # y 18.24..18.56, z 7.95..8.05: lintel bar + jamb tops
     mx = (s0 + s1) / 2
     fx.append(block('N5_MirrorPost', mx, 13.55, -17.5, 0.6, 3.1, 0.6))
     EXTRA['mirrors'].append({'id': 'M_N', 'roomId': 'Room_N5', 'position': W(mx, 15.4, -17.5), 'tilt': N_TILT,

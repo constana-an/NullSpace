@@ -3111,6 +3111,34 @@
           }
         },
         {
+          "id": "N5_Lintel",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 18.43,
+            "z": 9.5
+          },
+          "size": {
+            "x": 39.998,
+            "y": 0.46,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "N5_Cornice",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 18.4,
+            "z": 8.0
+          },
+          "size": {
+            "x": 39.998,
+            "y": 0.32,
+            "z": 0.1
+          }
+        },
+        {
           "id": "N5_MirrorPost",
           "type": "Block",
           "center": {

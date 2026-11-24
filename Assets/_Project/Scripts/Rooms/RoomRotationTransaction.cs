@@ -322,9 +322,11 @@ namespace NullSpace.Rooms
         /// <summary>
         /// §1.5.1. Each opening's trigger zone is a box over the opening (grown by the capsule radius) from
         /// <see cref="DoorwayInnerDepth"/> inside the room to <see cref="DoorwayOuterDepth"/> outside. Sealed doors
-        /// count too: a hatch you stand on is still a hatch.
+        /// count too: a hatch you stand on is still a hatch. Ch5 (2026-11-24, user decision): both depths scale with the
+        /// room's <see cref="RoomShell.ScaleFactor"/> like the opening and the wall do (1 for every room that does not
+        /// scale): at ×½ the unscaled 0.8 m reached over the whole ledge in front of E2's / N4's small door.
         /// </summary>
-        internal static bool IsInDoorway(RoomShell room, RotationOccupant occupant)
+        public static bool IsInDoorway(RoomShell room, RotationOccupant occupant)
         {
             occupant.GetSegment(out Vector3 top, out Vector3 bottom);
             foreach (DoorOpening door in room.Doors)
@@ -334,8 +336,8 @@ namespace NullSpace.Rooms
                 Vector3 center = door.Center;
                 Vector3 half = new Vector3(door.width * 0.5f, door.height * 0.5f, 0f);
                 // Socket origin is on the wall centre plane, forward points out: the inner face is at −t/2.
-                float zMin = -0.5f * room.WallThickness - DoorwayInnerDepth;
-                float zMax = DoorwayOuterDepth;
+                float zMin = -0.5f * room.WallThickness - DoorwayInnerDepth * room.ScaleFactor;
+                float zMax = DoorwayOuterDepth * room.ScaleFactor;
 
                 for (int i = 0; i <= 4; i++)
                 {

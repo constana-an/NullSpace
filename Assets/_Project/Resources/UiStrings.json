@@ -54,7 +54,7 @@
     { "key": "chapter.ch4.title", "en": "THE HIGHEST GOOD", "zh": "止于至善" },
     { "key": "chapter.ch4.subtitle", "en": "ONE BUILDING, ONE BEAM OF LIGHT", "zh": "一栋楼，一束光" },
     { "key": "chapter.ch5.title", "en": "TO NEWTON", "zh": "致牛顿" },
-    { "key": "chapter.ch5.subtitle", "en": "SHADOWS, MIRRORS, A SKY OF STARS", "zh": "影、镜、一片星空" },
+    { "key": "chapter.ch5.subtitle", "en": "STARS AT NOON", "zh": "白昼里的星空" },
     { "key": "chapter.wingProgress", "en": "WINGS {0}/{1}", "zh": "翼 {0}/{1}" },
     { "key": "wing.ch1.b.title", "en": "SWITCHBOARD", "zh": "配电盘" },
     { "key": "wing.ch1.b.subtitle", "en": "SOME DOORS ONLY OPEN ONE WAY", "zh": "有些门只能进，不能出" },
