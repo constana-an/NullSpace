@@ -67,7 +67,7 @@ def load_rooms_cfg(level_id, room_id):
                      # A8: the dome closes over the hall as rings; one star per coffer hole, revealed one by one
                      "domeReveal", "cofferStar2", "starRevealSeconds",
                      # A13: the shadow hall's giant order and coffered barrel vault (bshapes.pit_hall)
-                     "giantOrder", "giantWidth", "giantProud", "giantPitCount", "solidCoping", "endNiche", "endNicheWidth", "endNicheDepth", "vault", "vaultCoffer", "vaultBeam",
+                     "giantOrder", "giantWidth", "giantProud", "giantPitCount", "solidCoping", "endNiche", "endNicheWidth", "endNicheDepth", "endArchInset", "vault", "vaultCoffer", "vaultBeam",
                      "vaultDepth"}
             bad = set(entry) - known
             if bad:

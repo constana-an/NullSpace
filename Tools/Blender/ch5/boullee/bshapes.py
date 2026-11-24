@@ -256,6 +256,23 @@ def bed_rects(holes, top_limit):
     return out
 
 
+def rect_minus(r, holes):
+    """Rectangle r = (u0, u1, v0, v1) minus non-overlapping holes inside it, as rectangles (column slices)."""
+    xs = sorted({r[0], r[1]} | {x for h in holes for x in (h[0], h[1]) if r[0] < x < r[1]})
+    out = []
+    for xa, xb in zip(xs[:-1], xs[1:]):
+        xm = (xa + xb) / 2
+        spans = sorted((h[2], h[3]) for h in holes if h[0] < xm < h[1])
+        v = r[2]
+        for (h0, h1) in spans:
+            if h0 > v + 1e-6:
+                out.append((xa, xb, v, h0))
+            v = max(v, h1)
+        if r[3] > v + 1e-6:
+            out.append((xa, xb, v, r[3]))
+    return out
+
+
 def niche_top(holes):
     """Highest point of the niches of these openings (to keep bands and soffits clear)."""
     return max((h[3] + h[4].get("frameThickness", 0.15) + PLATE_HI + ATTIC_TOP + CORNICE_H for h in holes), default=0.0)
@@ -1301,19 +1318,34 @@ def pit_hall(B, R, cfg):
     # A14 (Ch5_A14_Plan P0.4): the end wall the bridge walks toward read bright and flat; a deep blind niche over its
     # door (above the door's attic, below the cornice) throws a block of shadow and gives the wall a depth
     niche_wall = cfg.get("endNiche")
-    NICHE_W, NICHE_D = cfg.get("endNicheWidth", 4.4), cfg.get("endNicheDepth", 0.75)
-    NICHE_ARCH = 0.32
+    # A15 P1 (user): the framed square niche read as a second door / window over the door; now one shallow round-
+    # arched recess the width of the wall, from the platform to the cornice, the door in a wall-flush block at its
+    # foot: shaped only by the set-back and the arch's shadow (Boullee's small door under a giant arch)
+    ARCH_INSET, NICHE_D = cfg.get("endArchInset", 1.2), cfg.get("endNicheDepth", 0.5)
+    ARCH_SEG = 32
     for wall in ("North", "South", "East", "West"):
         o, U, N, L = R.wall_frame(wall)
         doors = R.door_holes(wall)
         cut = [h[:4] for h in doors] + bed_rects(doors, course - 0.01)
         niche = None
         if wall == niche_wall and doors:
-            dc = (doors[0][0] + doors[0][1]) / 2
-            nv0, nv1 = niche_top(doors) + 0.9, H - CH - 0.9
-            if nv1 - nv0 > 2.0:
-                niche = (dc - NICHE_W / 2, dc + NICHE_W / 2, nv0, nv1)
-                cut.append(niche)
+            au0, au1 = ARCH_INSET, L - ARCH_INSET
+            crown = H - CH - 0.35
+            spring = crown - (au1 - au0) / 2
+            d0 = doors[0]
+            # the door stays in the wall plane on two wall-flush blocks hidden behind its own surround: the
+            # architrave's outline, then the narrower attic with its cornice
+            ft = d0[4].get("frameThickness", 0.15)
+            vt, dc = d0[3] + ft, (d0[0] + d0[1]) / 2
+            lower = (d0[0] - ft - ARCH_W, d0[1] + ft + ARCH_W, ys, vt + ARCH_W)
+            aw = PLATE_HALF_W + ATTIC_SIDE + CORNICE_OVER
+            upper = (dc - aw, dc + aw, vt + ARCH_W, vt + PLATE_HI + ATTIC_TOP + CORNICE_H)
+            blk = (lower, upper)
+            half = max(abs(lower[0] - (au0 + au1) / 2), abs(lower[1] - (au0 + au1) / 2))
+            if spring > ys + 1.0 and upper[3] < spring + math.sqrt(max(0.0, ((au1 - au0) / 2) ** 2 - half ** 2)) - 0.8:
+                niche = (au0, au1, ys, crown, spring, blk)
+                # the recess's bounding box minus the door blocks (the spandrels above the arch are drawn back)
+                cut += rect_minus((au0, au1, ys, crown), list(blk))
         for (_, lo, hi, _) in blocks:      # the parts of the wall hidden inside a block that touches it
             if wall == "North" and hi.y > hy - E or wall == "South" and lo.y < -hy + E:
                 cut.append((lo.x + hx, hi.x + hx, lo.z, hi.z))
@@ -1331,32 +1363,52 @@ def pit_hall(B, R, cfg):
         ptw = lambda u, v, d, P0=P0, U=U, N=N: P0 + U * u + Z * v - N * d
         clear = [(h[0] - 0.75, h[1] + 0.75) for h in doors]
         if niche is not None:
-            (nu0, nu1, nv0, nv1), D = niche, NICHE_D
+            nu0, nu1, nv0, crown, spring, blk = niche
+            D, R_ = NICHE_D, (nu1 - nu0) / 2
+            uc = (nu0 + nu1) / 2
             clear.append((nu0 - 0.9, nu1 + 0.9))
             Uv, Nv = V(U), V(N)
             nm = ("niche", wall)
-            G.grid_rect(lm, ptw(nu0, nv0, -D), Uv, Z, nu1 - nu0, nv1 - nv0, [], "niche_back", -Nv, nm + ("back",))
-            # the reveals are vertex-lit like the pilasters (light-mapped, these thin deep charts baked near black)
-            _vq(vx, [ptw(nu0, nv0, 0), ptw(nu0, nv0, -D), ptw(nu0, nv1, -D), ptw(nu0, nv1, 0)], "pilaster", Uv)
-            _vq(vx, [ptw(nu1, nv0, 0), ptw(nu1, nv1, 0), ptw(nu1, nv1, -D), ptw(nu1, nv0, -D)], "pilaster", -Uv)
-            _vq(vx, [ptw(nu0, nv0, 0), ptw(nu1, nv0, 0), ptw(nu1, nv0, -D), ptw(nu0, nv0, -D)], "cornice", Z)
-            _vq(vx, [ptw(nu0, nv1, 0), ptw(nu0, nv1, -D), ptw(nu1, nv1, -D), ptw(nu1, nv1, 0)], "cornice", -Z)
-            # A14 review: from the bridge the bare opening read as a dark screen on the wall. A stone architrave round
-            # it (proud of the wall) and a projecting sill that catches the light make it a niche in the masonry
-            def bar(u0, u1, v0, v1, p, key):
-                _vq(vx, [ptw(u0, v0, p), ptw(u1, v0, p), ptw(u1, v1, p), ptw(u0, v1, p)], key, -Nv)
-                _vq(vx, [ptw(u0, v1, 0), ptw(u1, v1, 0), ptw(u1, v1, p), ptw(u0, v1, p)], key, Z)
-                _vq(vx, [ptw(u0, v0, 0), ptw(u0, v0, p), ptw(u1, v0, p), ptw(u1, v0, 0)], key, -Z)
-                _vq(vx, [ptw(u0, v0, 0), ptw(u0, v1, 0), ptw(u0, v1, p), ptw(u0, v0, p)], key, -Uv)
-                _vq(vx, [ptw(u1, v0, 0), ptw(u1, v0, p), ptw(u1, v1, p), ptw(u1, v1, 0)], key, Uv)
-            AW, AP = NICHE_ARCH, 0.07
-            bar(nu0 - AW, nu0, nv0, nv1 + AW, AP, "surround")
-            bar(nu1, nu1 + AW, nv0, nv1 + AW, AP, "surround")
-            bar(nu0, nu1, nv1, nv1 + AW, AP, "surround")
-            bar(nu0 - AW - 0.12, nu1 + AW + 0.12, nv0 - 0.2, nv0, 0.24, "cornice")     # the sill
-            # bake-only: closes the niche from outside (no sky through the cut's edges)
-            G.box(occ, (ptw(nu0, nv0, -D - 0.15) + ptw(nu1, nv1, -D - 0.15)) / 2,
-                  V((abs(Uv.x) * (NICHE_W + 0.4) + abs(Nv.x) * 0.3, abs(Uv.y) * (NICHE_W + 0.4) + abs(Nv.y) * 0.3, nv1 - nv0 + 0.4)),
+            # the recess back: one light-mapped panel behind the whole arch (its part above the curve is behind the
+            # spandrels), the door blocks cut out; its courses sit half a course off the front wall's (review: two
+            # planes must read as two layers, not one wall with a line drawn on it)
+            half = P.ASHLAR_MODULE[1] / 2
+            G.grid_rect(lm, ptw(nu0, nv0, -D), Uv, Z, nu1 - nu0, crown - nv0,
+                        [(b[0] - nu0, b[1] - nu0, b[2] - nv0, b[3] - nv0) for b in blk], "niche_back", -Nv, nm + ("back",),
+                        uv_fn=lambda p: G.tex_uv_metric("niche_back", p.dot(Uv) + P.ASHLAR_MODULE[0] / 2, p.z + half))
+            arc = [(uc - R_ * math.cos(math.pi * k / ARCH_SEG), spring + R_ * math.sin(math.pi * k / ARCH_SEG))
+                   for k in range(ARCH_SEG + 1)]
+            # the spandrels: light-mapped fans from the upper corners (A15 review: vertex-lit strips stepped)
+            mid_k = ARCH_SEG // 2
+            for corner, rng in (((nu0, crown), range(0, mid_k)), ((nu1, crown), range(mid_k, ARCH_SEG))):
+                for k in rng:
+                    (ua, va), (ub, vb) = arc[k], arc[k + 1]
+                    G.planar(lm, [ptw(*corner, 0), ptw(ua, va, 0), ptw(ub, vb, 0)], "wall", -Nv, Uv, Z, nm + ("spandrel",))
+            # the soffit (intrados), light-mapped on one chart unrolled along the arc: it takes the bounce light
+            s_len = 0.0
+            for (ua, va), (ub, vb) in zip(arc[:-1], arc[1:]):
+                seg = math.hypot(ub - ua, vb - va)
+                mid = V(((ua + ub) / 2 - uc, (va + vb) / 2 - spring))
+                inward = -(Uv * mid.x + Z * mid.y).normalized()
+                pts = [ptw(ua, va, 0), ptw(ua, va, -D), ptw(ub, vb, -D), ptw(ub, vb, 0)]
+                luv = [(s_len, 0.0), (s_len, D), (s_len + seg, D), (s_len + seg, 0.0)]
+                uv = [G.tex_uv_metric("wall", a, b) for (a, b) in luv]
+                lm.poly(pts, "wall", uv, inward, P.BAKED, nm + ("soffit",), luv)
+                s_len += seg
+            for (u, sgn) in ((nu0, 1.0), (nu1, -1.0)):           # the jambs under the springing
+                G.planar(lm, [ptw(u, nv0, 0), ptw(u, spring, 0), ptw(u, spring, -D), ptw(u, nv0, -D)], "wall", Uv * sgn,
+                         Nv, Z, nm + ("jamb", sgn))
+            lo_b = blk[0]
+            _vq(vx, [ptw(nu0, nv0, 0), ptw(nu0, nv0, -D), ptw(lo_b[0], nv0, -D), ptw(lo_b[0], nv0, 0)], "bank_floor", Z)
+            _vq(vx, [ptw(lo_b[1], nv0, 0), ptw(lo_b[1], nv0, -D), ptw(nu1, nv0, -D), ptw(nu1, nv0, 0)], "bank_floor", Z)
+            # the door blocks' sides and tops (their faces are the wall itself)
+            for (b0, b1, bv0, bv1) in blk:
+                _vq(vx, [ptw(b0, bv0, 0), ptw(b0, bv1, 0), ptw(b0, bv1, -D), ptw(b0, bv0, -D)], "wall", -Uv)
+                _vq(vx, [ptw(b1, bv0, 0), ptw(b1, bv0, -D), ptw(b1, bv1, -D), ptw(b1, bv1, 0)], "wall", Uv)
+                _vq(vx, [ptw(b0, bv1, 0), ptw(b1, bv1, 0), ptw(b1, bv1, -D), ptw(b0, bv1, -D)], "wall", Z)
+            # bake-only: closes the recess from outside (no sky through the cut's edges)
+            G.box(occ, (ptw(nu0, nv0, -D - 0.15) + ptw(nu1, crown, -D - 0.15)) / 2,
+                  V((abs(Uv.x) * (nu1 - nu0 + 0.4) + abs(Nv.x) * 0.3, abs(Uv.y) * (nu1 - nu0 + 0.4) + abs(Nv.y) * 0.3, crown - nv0 + 0.4)),
                   "band", mode=P.VERTEX)
         if giant:
             # A13: a giant order up to the cornice. Over the banks (where the player walks: no collider on the art) the
