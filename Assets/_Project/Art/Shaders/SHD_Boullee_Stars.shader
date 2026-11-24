@@ -27,6 +27,8 @@ Shader "NullSpace/SHD_Boullee_Stars"
         _SkyMode ("A8: draw at infinity (sky stars)", Float) = 0
         _SkyDistance ("A8: sky distance from the camera (m, inside the far plane)", Float) = 120
         _DomeCentre ("A8: dome centre (world)", Vector) = (0, 0, 0, 0)
+        _CentreOcclusion ("A14: occlusion tested at the star's centre only (scene depth), the halo is not cut by the coffer ribs", Float) = 0
+        [Enum(UnityEngine.Rendering.CompareFunction)] _StarZTest ("A14: ZTest (Always with centre occlusion)", Float) = 4
     }
 
     SubShader
@@ -39,7 +41,7 @@ Shader "NullSpace/SHD_Boullee_Stars"
             Tags { "LightMode" = "UniversalForward" }
             Cull Off
             ZWrite Off
-            ZTest LEqual
+            ZTest [_StarZTest]
             Blend One One
 
             HLSLPROGRAM
@@ -47,6 +49,7 @@ Shader "NullSpace/SHD_Boullee_Stars"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half _Gain;
@@ -61,6 +64,8 @@ Shader "NullSpace/SHD_Boullee_Stars"
                 float _SkyMode;
                 float _SkyDistance;
                 float4 _DomeCentre;
+                float _CentreOcclusion;
+                float _StarZTest;
             CBUFFER_END
             float _BoulleeStarClock;   // A8 global (BoulleeDomeReveal): seconds into the star phase
 
@@ -98,6 +103,20 @@ Shader "NullSpace/SHD_Boullee_Stars"
                 float3 ws = TransformObjectToWorld(input.positionOS.xyz);
                 if (_SkyMode > 0.5) ws = _WorldSpaceCameraPos + normalize(ws - _DomeCentre.xyz) * _SkyDistance;
                 float4 cs = TransformWorldToHClip(ws);
+                // A14 (Ch5_A14_Plan P1.4): a star 8 cm inside a coffer had its halo quad depth-tested against the rib
+                // in front of it, cut to a half disc. Test the centre against the scene depth once, here, and draw the
+                // quad without a depth test (glare over the rib edge is what an eye sees)
+                if (_CentreOcclusion > 0.5 && cs.w > 0.0)
+                {
+                    float2 suv = cs.xy / cs.w * 0.5 + 0.5;
+                    if (_ProjectionParams.x < 0.0) suv.y = 1.0 - suv.y;
+                    if (all(suv > 0.0) && all(suv < 1.0))
+                    {
+                        float raw = SAMPLE_TEXTURE2D_LOD(_CameraDepthTexture, sampler_CameraDepthTexture, UnityStereoTransformScreenSpaceTex(suv), 0).r;
+                        float sceneEye = LinearEyeDepth(raw, _ZBufferParams);
+                        if (cs.w > sceneEye + 0.05 + 0.002 * sceneEye) cs = float4(0, 0, -1, 1);
+                    }
+                }
                 float2 dir = input.uv0;
                 cs.xy += dir * half_px * (2.0 / _ScreenParams.xy) * cs.w;
                 o.positionCS = cs;

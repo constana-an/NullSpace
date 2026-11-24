@@ -223,6 +223,12 @@ namespace NullSpace.EditorTools
             // A11 (Ch5_A11_Plan P3.7): the bright stars carry a visible small halo (A6-A10: 1.25 px x 0.18 was lost)
             mat.SetFloat("_HaloSigma", 1.9f);
             mat.SetFloat("_Halo", 0.42f);
+            // A14 (P1.4): halos no longer cut to half discs by the coffer ribs
+            mat.SetFloat("_CentreOcclusion", 1f);
+            mat.SetFloat("_StarZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
+            // A14 (P1.4): the closed dome's Milky Way (A11's extra faint band stars) a little brighter; much more turns
+            // the coffers' star clusters into stickers
+            mat.SetColor("_BandTint", sky ? new Color(0.92f, 0.94f, 1f, 1f) : new Color(1.3f, 1.34f, 1.42f, 1f));
             mat.SetFloat("_Twinkle", 0.08f);
             EditorUtility.SetDirty(mat);
             r.sharedMaterial = mat;
