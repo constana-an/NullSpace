@@ -64,11 +64,16 @@ EXTRA = {'figures': [], 'pits': [], 'mirrors': [], 'shadowSurfaces': [], 'caster
 
 def zone_s():
     """S entrance (Zone_S_v0.1.md): anamorph teaching.
-    S1 yard: the first door is concealed; standing on the emblem at (-4, -6, -90) the carved lines on the north wall,
-    the left pier and the low stone line up into its frame (F_S1). S3 stair: the mid landing is cut by a 5 m well
+    S1 yard: the first door is concealed; standing on the emblem at (-4, -6, -90) the carved lines on the north wall
+    and two standing stones in the yard line up into its frame (F_S1). S3 stair: the mid landing is cut by a 5 m well
     (not jumpable); from a step lower down the stair the lines on the well walls close into a bridge (F_S2)."""
-    yard = [block('S1_PierL', -1.55, 3, 11, 0.8, 6, 0.8),     # painted objects for F_S1 (rays to the frame's left edge)
-            block('S1_StoneR', 0.6, 0.5, 12, 0.6, 1, 0.6)]    # catches the frame's bottom-right corner
+    # F_S1 carriers (user 2026-11-24, as F_N / F_W1): two slender standing stones on the emblem -> door line take the
+    # door's jambs off the north wall, 6 m (left jamb) and 11 m (right jamb) from the eye; the lintel and threshold stay
+    # on the wall 20 m away. Three depths, so the frame only closes near the emblem (before: a pier and a low stone by
+    # the wall, 17-20 m away, and 405 of 5777 stand spots up to 8.3 m off saw >= 80 % aligned). The player walks round
+    # them (0.3 m, the yard is 14 m wide); 2.3 m tall, above a jump.
+    yard = [block('S1_SteleL', -3.17, 1.15, 0, 0.3, 2.3, 0.3),    # world (-3.17, -84): the left jamb's rays
+            block('S1_SteleR', -1.12, 1.15, 5, 0.3, 2.3, 0.3)]    # world (-1.12, -79): the right jamb's rays
     stair = []
     for k in range(1, 13):                       # lower flight: 12 x 0.25 m, 0.55 m treads, z -10.5 .. -3.9 (local)
         z0 = -10.5 + 0.55 * (k - 1)
