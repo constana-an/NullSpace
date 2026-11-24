@@ -133,7 +133,7 @@ namespace NullSpace.Puzzles
             if (level == null || !level.InSequence) return;
             if (state == PuzzleState.Completing)
             {
-                int moves = puzzle.Rotations + puzzle.Connects + puzzle.Folds + puzzle.Cuts;
+                int moves = puzzle.Moves;
                 GameProgress.LevelRecord previous = GameProgress.Current.Record(level.LevelId);
                 RecordImproved = previous == null || previous.bestSeconds <= 0f
                     || puzzle.CompletionSeconds < previous.bestSeconds

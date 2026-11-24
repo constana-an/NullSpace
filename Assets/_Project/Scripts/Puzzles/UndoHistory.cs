@@ -33,9 +33,12 @@ namespace NullSpace.Puzzles
         public readonly struct ActionCounters
         {
             public readonly int Rotations, Connects, Folds, Cuts, Traversals;
-            public ActionCounters(int rotations, int connects, int folds, int cuts, int traversals)
+            /// <summary>Ch5 (M4, user 2026-11-22): committed SCALEs and mirror turns are counted moves too.</summary>
+            public readonly int Scales, MirrorTurns;
+            public ActionCounters(int rotations, int connects, int folds, int cuts, int traversals, int scales = 0, int mirrorTurns = 0)
             {
                 Rotations = rotations; Connects = connects; Folds = folds; Cuts = cuts; Traversals = traversals;
+                Scales = scales; MirrorTurns = mirrorTurns;
             }
         }
 

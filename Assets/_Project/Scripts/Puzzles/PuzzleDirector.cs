@@ -81,7 +81,12 @@ namespace NullSpace.Puzzles
         public int Connects { get; private set; }
         public int Folds { get; private set; }
         public int Cuts { get; private set; }
+        /// <summary>Ch5: committed SCALEs and mirror turns (M4: both count as moves; alignments do not).</summary>
+        public int Scales { get; private set; }
+        public int MirrorTurns { get; private set; }
         public int Traversals { get; private set; }
+        /// <summary>Counted moves (par, best moves): rotate, connect, fold, cut, scale, mirror turn.</summary>
+        public int Moves => Rotations + Connects + Folds + Cuts + Scales + MirrorTurns;
 
         public int UndoDepth => m_Undo.Count;
         /// <summary>Successful undos in this level, including attempts before Reset Puzzle.</summary>
@@ -185,11 +190,16 @@ namespace NullSpace.Puzzles
                 // Ch5 §1.1.9: one SCALE = one undo step (the point is taken before the room changes size).
                 room.ScaleStarting += RecordScale;
                 room.ScaleCommitted += CommitRotationPoint;
+                room.ScaleCommitted += OnScaled;
             }
             if (rotation != null) rotation.RotationCompleted += OnRotated;
             if (traversal != null) traversal.Traversed += OnTraversed;
             // Ch5 §1.1.9 / §3: one mirror turn = one undo step, recorded on the commit frame before the step changes.
-            if (m_Mirrors != null) m_Mirrors.TurnCommitting += OnMirrorCommitting;
+            if (m_Mirrors != null)
+            {
+                m_Mirrors.TurnCommitting += OnMirrorCommitting;
+                m_Mirrors.TurnCommitted += OnMirrorTurned;
+            }
             if (graph.Graph.HasZones)
             {
                 m_Layout = LevelLayout.FromJson(graph.LevelJson.text);
@@ -212,11 +222,16 @@ namespace NullSpace.Puzzles
                         room.Rotated -= CommitRotationPoint;
                         room.ScaleStarting -= RecordScale;
                         room.ScaleCommitted -= CommitRotationPoint;
+                        room.ScaleCommitted -= OnScaled;
                     }
             }
             if (rotation != null) rotation.RotationCompleted -= OnRotated;
             if (traversal != null) traversal.Traversed -= OnTraversed;
-            if (m_Mirrors != null) m_Mirrors.TurnCommitting -= OnMirrorCommitting;
+            if (m_Mirrors != null)
+            {
+                m_Mirrors.TurnCommitting -= OnMirrorCommitting;
+                m_Mirrors.TurnCommitted -= OnMirrorTurned;
+            }
         }
 
         void OnMirrorCommitting(MirrorController _) => RecordAction("mirror");
@@ -225,10 +240,12 @@ namespace NullSpace.Puzzles
         void OnFolded(FoldResult _) => Folds++;
         void OnCut(string a, string b) => Cuts++;
         void OnRotated(RoomShell _) => Rotations++;
+        void OnScaled(RoomShell _) => Scales++;
+        void OnMirrorTurned(MirrorController _) => MirrorTurns++;
         void OnTraversed(string a, string b, TraversalResult r) => Traversals++;
 
         UndoHistory.RestorePoint Capture(string kind) => UndoHistory.RestorePoint.Capture(kind, graph, player, m_Camera,
-            new UndoHistory.ActionCounters(Rotations, Connects, Folds, Cuts, Traversals));
+            Counters);
 
         void RecordAction(string kind)
         {
@@ -400,7 +417,8 @@ namespace NullSpace.Puzzles
             m_Elapsed = 0f;
             if (feedbackAudio != null) feedbackAudio.Play(SpatialCue.Complete);
             Debug.Log($"[PuzzleDirector] PuzzleComplete goal={goal.GoalId} time={CompletionSeconds:F1}s " +
-                      $"rotations={Rotations} connects={Connects} traversals={Traversals} resets={ResetCount}");
+                      $"rotations={Rotations} connects={Connects} folds={Folds} cuts={Cuts} scales={Scales} mirrors={MirrorTurns} " +
+                      $"moves={Moves} traversals={Traversals} resets={ResetCount}");
             SetState(PuzzleState.Completing);
             Completed?.Invoke(goal);
             if (goal.IsEnding && ending != null)
@@ -603,16 +621,18 @@ namespace NullSpace.Puzzles
             m_RotationRoom = null;
             ElapsedSeconds = Mathf.Max(0f, snapshot.elapsedSeconds);
             RestoreCounters(new UndoHistory.ActionCounters(snapshot.rotations, snapshot.connects, snapshot.folds,
-                snapshot.cuts, snapshot.traversals));
+                snapshot.cuts, snapshot.traversals, snapshot.scaleMoves, snapshot.mirrorTurns));
         }
 
         /// <summary>Puzzle time and counters, for a checkpoint save.</summary>
-        internal UndoHistory.ActionCounters Counters => new UndoHistory.ActionCounters(Rotations, Connects, Folds, Cuts, Traversals);
+        internal UndoHistory.ActionCounters Counters =>
+            new UndoHistory.ActionCounters(Rotations, Connects, Folds, Cuts, Traversals, Scales, MirrorTurns);
 
         void RestoreCounters(UndoHistory.ActionCounters counters)
         {
             Rotations = counters.Rotations; Connects = counters.Connects; Folds = counters.Folds;
             Cuts = counters.Cuts; Traversals = counters.Traversals;
+            Scales = counters.Scales; MirrorTurns = counters.MirrorTurns;
         }
 
         void CancelModes()

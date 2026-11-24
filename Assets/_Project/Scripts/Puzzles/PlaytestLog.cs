@@ -236,6 +236,7 @@ namespace NullSpace.Puzzles
         void OnCompleted(GoalZone goal) =>
             Write("level_complete", $"time={F(puzzle.CompletionSeconds)} total={F(Time.time - m_SceneStart)} " +
                                     $"rotations={puzzle.Rotations} connects={puzzle.Connects} folds={puzzle.Folds} cuts={puzzle.Cuts} " +
+                                    $"scales={puzzle.Scales} mirrors={puzzle.MirrorTurns} moves={puzzle.Moves} " +
                                     $"traversals={puzzle.Traversals} resets={puzzle.ResetCount}");
 
         void Write(string evt, string fields)

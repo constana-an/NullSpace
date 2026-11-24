@@ -74,6 +74,8 @@ namespace NullSpace.Puzzles
         public string zoneId;
         public float elapsedSeconds;
         public int rotations, connects, folds, cuts, traversals;
+        /// <summary>Ch5 (M4); absent in older saves = 0.</summary>
+        public int scaleMoves, mirrorTurns;
         public RoomGraph.SnapshotData graph = new RoomGraph.SnapshotData();
         public List<RoomPoseData> rooms = new List<RoomPoseData>();
         public List<BoxData> boxes = new List<BoxData>();
@@ -123,6 +125,7 @@ namespace NullSpace.Puzzles
                 elapsedSeconds = elapsedSeconds,
                 rotations = counters.Rotations, connects = counters.Connects, folds = counters.Folds,
                 cuts = counters.Cuts, traversals = counters.Traversals,
+                scaleMoves = counters.Scales, mirrorTurns = counters.MirrorTurns,
                 graph = graph.Graph.Export(graph.Graph.TakeSnapshot())
             };
             snapshot.graph.powered.Clear(); // recomputed from plates and light on load

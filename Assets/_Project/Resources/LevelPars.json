@@ -159,6 +159,11 @@
       "levelId": "Level_C4_School",
       "parMoves": 10,
       "source": "autoplay"
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "parMoves": 19,
+      "source": "autoplay"
     }
   ]
 }

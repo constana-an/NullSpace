@@ -10,7 +10,8 @@ from solve import Level
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / 'Assets/_Project/Resources/LevelPars.json'
-COUNTED = {'rotate', 'connect', 'fold', 'cut'}
+# Ch5 M4 (user 2026-11-22): a SCALE and a mirror turn are one move each; alignments (reveal) are not.
+COUNTED = {'rotate', 'connect', 'fold', 'cut', 'scale', 'mirror'}
 
 # Successful verb commits in the main Run() routes in Scripts/Puzzles/*Autoplay*.cs.
 # Walking, pushing, traversing and rejected attempts never increment these counters.
@@ -27,6 +28,7 @@ AUTOPLAY = {
     'Level_C3_A1_Crosswise': 3, 'Level_C3_A2_Gimbal': 5,
     'Level_C3_B1_LightRoute': 2, 'Level_C3_B2_ShadowPlay': 2,
     'Level_C3_C1_MeasureTwice': 3, 'Level_C3_C2_PaperWeight': 2,
+    'Level_C4_School': 10, 'Level_C5_Monument': 19,
 }
 
 FALLBACK = {
@@ -34,6 +36,9 @@ FALLBACK = {
     'Level_05_Recursion': 'goal is an elevated ledge in an already reachable room; needs mid-air reconnect',
     'Level_06_Outside': 'exterior goal and side gravity are outside the model',
     'Level_C3_T2_SelfFold': 'self-fold reaches an elevated ledge; room state cannot represent player height',
+    'Level_C4_School': 'one big zoned level; proven zone by zone, the whole-level search is outside the budget',
+    'Level_C5_Monument': 'one big zoned level (whole-level search > 70 min before the wings); zones proven one by one; '
+                         'par = main route: hub mirror 6 + W rotate 1 + E scale 5 / connect 1 + D mirror 2 + N scale 2 / mirror 2',
 }
 
 

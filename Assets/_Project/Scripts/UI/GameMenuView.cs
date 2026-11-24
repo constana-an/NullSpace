@@ -83,7 +83,7 @@ namespace NullSpace.UI
                 float t = puzzle.CompletionSeconds;
                 string stats = UiText.Get("complete.stats", (int)(t / 60f), (int)(t % 60f), puzzle.Rotations, puzzle.Connects);
                 if (level != null && LevelPars.TryGetPar(level.LevelId, out int par))
-                    stats += "\n" + UiText.Get("complete.moves", puzzle.Rotations + puzzle.Connects + puzzle.Folds + puzzle.Cuts, par);
+                    stats += "\n" + UiText.Get("complete.moves", puzzle.Moves, par);
                 GameProgress.LevelRecord record = level != null ? GameProgress.Current.Record(level.LevelId) : null;
                 if (record != null && record.bestSeconds > 0f)
                     stats += "\n" + UiText.Get("complete.bestTime", (int)(record.bestSeconds / 60f), (int)(record.bestSeconds % 60f));
