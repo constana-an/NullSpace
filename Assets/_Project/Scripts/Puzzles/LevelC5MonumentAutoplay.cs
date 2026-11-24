@@ -348,7 +348,9 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return Wait(0.5f);
             Check(m_Graph.Graph.IsPowered("Socket_N2_N") && box.Room.RoomId == "Room_E5", $"the box sits on the chamber's plate (at {box.transform.position})");
-            yield return Nav(new Vector3(56f - 1f, 0f, -24f));
+            // ×½ is a 4 m room: the doorway zone (0.8 m deep, not scaled) of E4_R reaches 1.2 m in, so stand mid-room,
+            // ≥ 1.6 m from every wall (at x 55.1 the build's run was rejected InDoorway, the Editor's passed by millimetres)
+            yield return Nav(new Vector3(56f, 0f, -23.6f));
             if (Passed == false) yield break;
             yield return ScaleTo(ScaleLevel.One);
             if (Passed == false) yield break;
