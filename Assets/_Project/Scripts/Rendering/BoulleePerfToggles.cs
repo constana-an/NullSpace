@@ -13,7 +13,7 @@ namespace NullSpace.Rendering
     /// read from <see cref="FrameTimeProbe"/> / the build tour: <c>mirror</c> (planar reflection), <c>shaft</c>,
     /// <c>beam</c>, <c>shadows</c> (main light), <c>post</c> (camera post-processing), <c>pithaze</c> (the shell's pit
     /// floor gain + haze), <c>shell</c> (compiled shell renderers: overdraw floor), <c>stars</c>, <c>probes</c> (reflection probes);
-    /// <c>prepass</c> and <c>bloomlq</c> are A/B switches: depth priming forced on, bloom at quarter size without HQ filtering. <c>-renderscale s</c> sets
+    /// <c>prepass</c>, <c>bloomlq</c> and <c>withssao</c> (the default renderer, with SSAO) are A/B switches: depth priming forced on, bloom at quarter size without HQ filtering. <c>-renderscale s</c> sets
     /// the URP render scale. Never touches gameplay; logs what it changed as <c>[Perf]</c>.
     /// </summary>
     public sealed class BoulleePerfToggles : MonoBehaviour
@@ -91,6 +91,13 @@ namespace NullSpace.Rendering
             if (Off("shadows"))
                 foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None))
                     if (l.shadows != LightShadows.None) { l.shadows = LightShadows.None; n++; }
+            // withssao (A/B of A15.2): every camera back on the pipeline's default renderer (PC_Renderer, URP SSAO)
+            if (Off("withssao"))
+                foreach (Camera c in FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                {
+                    c.GetUniversalAdditionalCameraData().SetRenderer(0);
+                    n++;
+                }
             if (Off("post"))
                 foreach (Camera c in FindObjectsByType<Camera>(FindObjectsSortMode.None))
                 {
