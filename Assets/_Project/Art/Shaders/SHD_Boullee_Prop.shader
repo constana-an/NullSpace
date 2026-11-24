@@ -36,6 +36,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
         _Lamps ("A11: share of the door lamps this material takes (the plaque: the compiled attic round it ignores them)", Range(0, 1)) = 1
         _MirrorReflOn ("A11: mirror face uses the planar reflection (per renderer, Rendering/BoulleeMirrorReflection)", Float) = 0
         [NoScaleOffset] _MirrorReflTex ("A11: planar reflection (set per renderer)", 2D) = "black" {}
+        _MirrorReflRect ("A15: the screen rectangle the reflection covers (x0, y0, 1/w, 1/h; flipped x; per renderer)", Vector) = (0, 0, 1, 1)
         _MirrorAir ("A14: planar reflection seen through the hall's air: x = shift to the sunlit air's warm white, y = veil", Vector) = (0.55, 0.05, 0, 0)
     }
 
@@ -57,6 +58,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
             half _MetalDiffuse;
             half _Flash;
             half _MirrorReflOn;
+            float4 _MirrorReflRect;
             half4 _MirrorAir;
             half _Lamps;
             half4 _BaseColor;
@@ -213,7 +215,9 @@ Shader "NullSpace/SHD_Boullee_Prop"
                     if (planar)
                     {
                         float2 suv = GetNormalizedScreenSpaceUV(input.positionCS);
-                        env = SAMPLE_TEXTURE2D(_MirrorReflTex, sampler_MirrorReflTex, float2(1.0 - suv.x, suv.y)).rgb / max(_Ambient, 1e-3h);
+                        // A15: the reflection is rendered only over the face's screen rectangle (BoulleeMirrorReflection)
+                        float2 ruv = (float2(1.0 - suv.x, suv.y) - _MirrorReflRect.xy) * _MirrorReflRect.zw;
+                        env = SAMPLE_TEXTURE2D(_MirrorReflTex, sampler_MirrorReflTex, ruv).rgb / max(_Ambient, 1e-3h);
                         // A14 (Ch5_A14_Plan P1.3): the reflection camera renders no sun shaft and no haze, so the sky in
                         // the mirror was a saturated cyan square while the skylight seen directly, through the shaft's
                         // sunlit air, reads warm white. The reflected light takes that air: its hue shifts toward the
