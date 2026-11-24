@@ -24,6 +24,8 @@ namespace NullSpace.Puzzles
         /// <summary>Quit the application when done (single-level runs in a build); tests leave it off.</summary>
         public bool QuitWhenDone { get; set; }
         public abstract string LevelId { get; }
+        /// <summary>Real-time guard of <see cref="AutoplaySession"/> for this run (big one-level chapters take longer).</summary>
+        public virtual float TimeoutSeconds => 150f;
         /// <summary>
         /// Stuck-hint guard (2026-11-14): unless set, the run fails the moment <see cref="StuckDetector"/> reports the
         /// player trapped — a main solution must never look stuck. Fatal-route drivers set it.

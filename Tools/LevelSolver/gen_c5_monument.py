@@ -285,14 +285,16 @@ def zone_d():
     EXTRA['objects'].append(
         {'id': 'Box_D', 'type': 'Box', 'roomId': 'Room_D3', 'position': V(3 - D_BOX / 2, 0, sz), 'size': D_BOX})
     # The stone crosses D3_E 0.4 m below the door centre; the ceiling hatch's up (North) maps that to -0.4 m in z, so
-    # the hatch centre sits 0.4 m north of the landing (z 7.75: the stone's south face 5 cm behind the chasm edge).
+    # the hatch centre sits 0.4 m north of the landing (z 8.0: the stone's south face 0.3 m behind the chasm edge, clear
+    # of the light surface's 0.15 m box kerb; at z 7.75 the stone landed on the kerb and hung 0.2 m in the air, Unity
+    # 2026-11-24).
     return [
         room('D1', (11, -20, -24), (8, 23, 8),
              [door('D1_N', 'North', offset=-1, elevation=20), door('D1_C', 'North', offset=2.6)], fixtures=well),
         room('D2', (0, -20, 0), (30, 9, 30), [
             door('D2_S', 'South', offset=11),
             door('D2_N', 'North', elevation=b, passes='PlayerOnly'),
-            door('D2_H', 'Ceiling', offset=slit, offsetZ=8.15, up='North', passes='ObjectOnly'),
+            door('D2_H', 'Ceiling', offset=slit, offsetZ=8.4, up='North', passes='ObjectOnly'),
         ], fixtures=crypt),
         room('D3', (0, -20, 22), (6, 4, 6), [
             door('D3_S', 'South', passes='PlayerOnly'),

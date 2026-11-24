@@ -21,7 +21,7 @@ from solve import Level, analyze  # noqa: E402
 LEVEL = os.path.join(ROOT, 'Assets', '_Project', 'Data', 'Levels', 'Level_C5_Monument.json')
 SIDECAR = os.path.join(SOLVER, 'levels', 'Level_C5_Monument.solver.json')
 SLIT = (-5.0, -3.6)
-STONE_AT_SLIT = (((-4.3, -15.3, 7.75), 1.4),)     # world centre / size of Box_D on 'slit_head'
+STONE_AT_SLIT = (((-4.3, -15.3, 8.0), 1.4),)     # world centre / size of Box_D on 'slit_head'
 
 _CACHE = {}
 

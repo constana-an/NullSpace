@@ -1592,7 +1592,7 @@
           "socketId": "Socket_D2_H",
           "wall": "Ceiling",
           "offset": -4.3,
-          "offsetZ": 8.15,
+          "offsetZ": 8.4,
           "up": "North",
           "passes": "ObjectOnly"
         }

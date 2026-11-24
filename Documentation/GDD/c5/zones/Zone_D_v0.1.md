@@ -104,3 +104,8 @@ python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Level_C5_Monument
 3. **sidecar 新文件** `Tools/LevelSolver/levels/Level_C5_Monument.solver.json`：目前只有 Box_D；其它区加箱子要合并进来。
 4. （可选，机制层）Floor 托盘 / 压板只能在房间地面：若以后要"岸上的压板"，需要托盘支持块顶。本区已绕开。
 5. 第 5 章 hints 里若有 `EnterShadowSurface` 一类触发，D 区要配"光规则"文案。
+
+## 7. Unity 复核（2026-11-24，整关阶段）
+机器人 `LevelC5MonumentPlayTests.ZoneD_*`（驱动 `LevelC5MonumentAutoplay` 段 D）走完主解：近岸转镜两档 → 光带 13 格全亮 → 过谷 → D3 推墓石进物件滑道 → 感光板亮、第三道锁开 → 墓石影子切断光带远端 → 推到屏风后（aside_e）光带复原 → 回近岸 → 爬井 20 级回大厅。无掉落、无困死误报。
+- **改了一处（保持设计意图）**：墓石原来落在 z 7.75（南面离谷沿 5 cm），正好压在影子面边上 0.15 m 高的箱挡（kerb，`Kerb_1`，z 7.00..7.15）上，悬空 0.2 m（y −15.09，应为 −15.30）。D2_H 舱口北移 0.25 m（`offsetZ` 8.15 → 8.4），落点 z 8.0、南面离谷沿 0.3 m，墓石平放在北岸上。sidecar 三个箱位 z 同步改 8.0，`test_c5_zone_d.py` 的 `STONE_AT_SLIT` 同步；D 区求解器测试 9 项仍过。影子仍切断光带远端（z 3、6 实心不再成立；z −3 仍亮）。
+- 第 1 项（推向北的死角）、第 7、8 项（文案 / 美术）机器人没走，留给试玩。第 5 项观感没看。

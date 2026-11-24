@@ -240,7 +240,7 @@ namespace NullSpace.Puzzles
                     Fail($"no autoplay run for {level}");
                     yield break;
                 }
-                yield return UntilRealtime(() => m_FinishedRunner != null, RunTimeout);
+                yield return UntilRealtime(() => m_FinishedRunner != null, Mathf.Max(RunTimeout, runner.TimeoutSeconds));
                 if (m_FinishedRunner == null)
                 {
                     Fail($"{level}: run timed out");
