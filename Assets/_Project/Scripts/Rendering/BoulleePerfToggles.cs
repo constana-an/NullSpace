@@ -12,7 +12,8 @@ namespace NullSpace.Rendering
     /// <c>-devtools</c>). <c>-perfoff a,b,…</c> turns candidate costs off one by one so their share of the frame can be
     /// read from <see cref="FrameTimeProbe"/> / the build tour: <c>mirror</c> (planar reflection), <c>shaft</c>,
     /// <c>beam</c>, <c>shadows</c> (main light), <c>post</c> (camera post-processing), <c>pithaze</c> (the shell's pit
-    /// floor gain + haze), <c>shell</c> (compiled shell renderers: overdraw floor), <c>stars</c>. <c>-renderscale s</c> sets
+    /// floor gain + haze), <c>shell</c> (compiled shell renderers: overdraw floor), <c>stars</c>, <c>probes</c> (reflection probes);
+    /// <c>prepass</c> and <c>bloomlq</c> are A/B switches: depth priming forced on, bloom at quarter size without HQ filtering. <c>-renderscale s</c> sets
     /// the URP render scale. Never touches gameplay; logs what it changed as <c>[Perf]</c>.
     /// </summary>
     public sealed class BoulleePerfToggles : MonoBehaviour
@@ -64,6 +65,29 @@ namespace NullSpace.Rendering
                 if (Off("pithaze") && s == "NullSpace/SHD_Boullee_Compiled" && mat.HasProperty("_PitFloor"))
                     mat.SetVector("_PitFloor", Vector4.zero);
             }
+            // strip:<bits> (SHD_Boullee_Compiled's measurement switches, see _BoulleePerfStrip)
+            string strip = m_Off.FirstOrDefault(k => k.StartsWith("strip:"));
+            if (strip != null && int.TryParse(strip.Substring(6), out int bits) && Shader.GetGlobalFloat("_BoulleePerfStrip") != bits)
+            { Shader.SetGlobalFloat("_BoulleePerfStrip", bits); n++; }
+            if (Off("probes"))
+                foreach (ReflectionProbe p in FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None))
+                    if (p.enabled) { p.enabled = false; n++; }
+            if (Off("bloomlq"))
+                foreach (Volume v in FindObjectsByType<Volume>(FindObjectsSortMode.None))
+                    if (v.sharedProfile != null && v.sharedProfile.TryGet(out Bloom bloom) && bloom.highQualityFiltering.value)
+                    {
+                        bloom.highQualityFiltering.Override(false);
+                        bloom.downscale.Override(BloomDownscaleMode.Quarter);
+                        n++;
+                    }
+            if (Off("prepass") && m_Applied == 1
+                && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset
+                && typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList",
+                       System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(asset)
+                   is ScriptableRendererData[] list)
+                foreach (ScriptableRendererData d in list)
+                    if (d is UniversalRendererData u && u.depthPrimingMode != DepthPrimingMode.Forced)
+                    { u.depthPrimingMode = DepthPrimingMode.Forced; n++; }
             if (Off("shadows"))
                 foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None))
                     if (l.shadows != LightShadows.None) { l.shadows = LightShadows.None; n++; }

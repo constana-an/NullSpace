@@ -93,6 +93,9 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             float4 _WallSun;
         CBUFFER_END
 
+        // A15 measurement only (BoulleePerfToggles -perfoff strip:<bits>, global, 0 in normal play): 1 = no probe
+        // reflection, 2 = geometric normal (no trim normal), 4 = no real-time sun, 8 = flat albedo (no stone texture)
+        float _BoulleePerfStrip;
         TEXTURE2D(_Light); SAMPLER(sampler_Light);
         TEXTURE2D(_Tex0); SAMPLER(sampler_Tex0);
         TEXTURE2D(_Tex1);
@@ -235,7 +238,8 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     if (_SkyYieldsToMoon > 0.5 && _BoulleeDomeMoon.w > 0.002) discard;
                     return half4(input.tint * _UnlitLight, 1);
                 }
-                half4 tex = Texture(input.id.x, input.uvTex.xy);
+                uint strip = (uint)_BoulleePerfStrip;
+                half4 tex = (strip & 8u) ? half4(_TexMean.xxx, 0.7h) : Texture(input.id.x, input.uvTex.xy);
                 half3 albedo = input.tint * tex.rgb / _TexMean;
                 half rough = tex.a;
                 float finish = input.uvTex.w;
@@ -253,7 +257,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 if (pit) light = dot(light, half3(0.3h, 0.5h, 0.2h)) * half3(0.92h, 0.97h, 1.06h);
                 float3 ng = normalize(input.normalWS);
                 half4 trim = Trim(input.id.x, input.uvTex.xy);
-                float3 n = TrimNormal(ng, input.positionWS, input.uvTex.xy, trim.rg);
+                float3 n = (strip & 2u) ? ng : TrimNormal(ng, input.positionWS, input.uvTex.xy, trim.rg);
                 // baked light has no direction: the bevel catches light as if from above (oculus / skylight / lamp),
                 // so the top arris of a block brightens and the bottom one darkens (review ③: bevel highlights);
                 // micro AO darkens the joints a little
@@ -269,7 +273,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 // Fresnel with roughness (rough stone barely brightens at grazing angles)
                 half fres = f0 + (max(1.0h - rough, f0) - f0) * pow(1.0h - nv, 5.0h);
                 half3 spec = 0;
-                [branch] if (_RealtimeSun > 0.001)
+                [branch] if (_RealtimeSun > 0.001 && !(strip & 4u))
                 {
                     Light ml = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                     half ndl = saturate(min(dot(n, ml.direction), dot(ng, ml.direction)));
@@ -300,7 +304,9 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 // probe reflection of the room for every stone, by its own roughness; the probe sees a baked room, so
                 // it is scaled by this surface's own light (a sill in shadow does not mirror the sunlit hall)
                 half lum = dot(light, half3(0.3h, 0.5h, 0.2h));
-                half3 env = GlossyEnvironmentReflection(reflect(-v, n), input.positionWS, rough, 1.0h, GetNormalizedScreenSpaceUV(input.positionCS));
+                half3 env = 0;
+                [branch] if (!(strip & 1u))
+                    env = GlossyEnvironmentReflection(reflect(-v, n), input.positionWS, rough, 1.0h, GetNormalizedScreenSpaceUV(input.positionCS));
                 // A6 night rooms: _EnvFloor 0.04 (a dark wall must not mirror the probe's glow strips at 25 %)
                 c += env * fres * saturate(_EnvFloor + lum) * (polished ? _Polish : 1.0h) * (pit ? 0.0h : 1.0h);
                 c += spec;
