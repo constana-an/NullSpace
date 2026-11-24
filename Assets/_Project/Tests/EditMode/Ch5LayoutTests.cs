@@ -66,7 +66,7 @@ namespace NullSpace.Tests.EditMode
         }
 
         /// <summary>Levels added for chapter 5 (P2+); they are expected to use chapter 5 data.</summary>
-        static readonly string[] Ch5Sandboxes = { "Sandbox_Shadow_01", "Sandbox_Anamorph_02", "Sandbox_Scale_02" };
+        static readonly string[] Ch5Sandboxes = { "Sandbox_Shadow_01", "Sandbox_Shadow_02", "Sandbox_Anamorph_02", "Sandbox_Scale_02" };
 
         /// <summary>Every shipped level (chapters 1–4, sandboxes, Prototype_01) still validates and uses no chapter 5 data.</summary>
         [Test]

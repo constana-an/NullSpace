@@ -77,6 +77,12 @@ namespace NullSpace.Puzzles
         MirrorSystem m_Mirrors;
         /// <summary>Ch5 §3.3: rooms with shadow surfaces → union-of-steps walk regions.</summary>
         readonly Dictionary<string, ShadowStuckMap> m_ShadowMaps = new Dictionary<string, ShadowStuckMap>();
+        /// <summary>Rooms with a shadow surface; their maps are built off the main thread (continuous mirrors scan the
+        /// whole yaw range: seconds), and until they are ready every door of these rooms counts as departable.</summary>
+        readonly HashSet<string> m_ShadowRooms = new HashSet<string>(StringComparer.Ordinal);
+        System.Threading.Tasks.Task<Dictionary<string, ShadowStuckMap>> m_ShadowMapTask;
+        /// <summary>True once the shadow maps are ready (or the level has none); tests wait for it.</summary>
+        public bool ShadowMapsReady => m_ShadowMapTask == null || PollShadowMaps();
 
         void OnEnable() => Active = this;
 
@@ -176,12 +182,36 @@ namespace NullSpace.Puzzles
                 if (!byRoom.TryGetValue(surface.roomId, out List<ShadowSurfaceModel> list)) byRoom[surface.roomId] = list = new List<ShadowSurfaceModel>();
                 list.Add(new ShadowSurfaceModel(layout, surface));
             }
+            var interiors = new Dictionary<string, Rect>();
             foreach (var pair in byRoom)
             {
                 RoomLayout room = layout.Room(pair.Key);
-                var interior = new Rect(room.position.x - room.size.x * 0.5f, room.position.z - room.size.z * 0.5f, room.size.x, room.size.z);
-                m_ShadowMaps[pair.Key] = new ShadowStuckMap(interior, pair.Value);
+                interiors[pair.Key] = new Rect(room.position.x - room.size.x * 0.5f, room.position.z - room.size.z * 0.5f, room.size.x, room.size.z);
+                m_ShadowRooms.Add(pair.Key);
             }
+            string level = m_LevelId;
+            // Pure math (no engine objects): the 0.25 degree union of a continuous mirror's range costs seconds.
+            m_ShadowMapTask = System.Threading.Tasks.Task.Run(() =>
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                var maps = new Dictionary<string, ShadowStuckMap>();
+                foreach (var pair in byRoom) maps[pair.Key] = new ShadowStuckMap(interiors[pair.Key], pair.Value);
+                Debug.Log($"[Stuck] level={level} shadow maps for {maps.Count} room(s) built in {clock.ElapsedMilliseconds} ms (worker thread)");
+                return maps;
+            });
+        }
+
+        /// <summary>Takes the worker's maps once it is done; false while it still runs.</summary>
+        bool PollShadowMaps()
+        {
+            if (m_ShadowMapTask == null) return true;
+            if (!m_ShadowMapTask.IsCompleted) return false;
+            if (m_ShadowMapTask.IsFaulted)
+                Debug.LogException(m_ShadowMapTask.Exception?.GetBaseException() ?? new Exception("shadow map build failed"));
+            else
+                foreach (var pair in m_ShadowMapTask.Result) m_ShadowMaps[pair.Key] = pair.Value;
+            m_ShadowMapTask = null;
+            return true;
         }
 
         /// <summary>
@@ -405,6 +435,14 @@ namespace NullSpace.Puzzles
         Dictionary<string, bool> ShadowDepartures()
         {
             var result = new Dictionary<string, bool>();
+            if (!PollShadowMaps())
+            {
+                // maps not ready yet: the upper estimate lets the player leave a shadow room by any door
+                foreach (RoomShell room in m_Graph.Rooms)
+                    if (room != null && m_ShadowRooms.Contains(room.RoomId))
+                        foreach (DoorOpening door in room.Doors) result[door.socketId] = true;
+                return result;
+            }
             if (m_ShadowMaps.Count == 0) return result;
             foreach (RoomShell room in m_Graph.Rooms)
             {

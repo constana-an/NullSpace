@@ -116,3 +116,47 @@ class MathTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ThinStripTests(unittest.TestCase):
+    """The solver side of PlayMode ThinShadowStripPlayTests (same strips over the Sandbox_Shadow_02 chasm, same
+    answers): the support model holds the player on any shadow within SUPPORT_RADIUS of the body axis; the body model
+    (a 0.35 m disc entirely on shadow) would refuse every one of these."""
+
+    X, EDGE, END = 7.03125, -6.0, -2.0           # a cell centre: the one-cell strip is exactly one mask cell
+
+    def reach(self, strips, support=G.SUPPORT_RADIUS):
+        grid = G.ShadowGrid(-10, -16, 10, 16, G.CELL_SIZE, [('Bank_Near', G.Rect(-10, -16, 20, 10))])
+        solid = np.zeros(grid.nx * grid.nz, bool)
+        for x, width, z0, z1 in strips:
+            for j in range(grid.nz):
+                for i in range(grid.nx):
+                    cx, cz = grid.center_of(i, j)
+                    if abs(cx - x) < width / 2 and z0 < cz < z1 and grid.is_chasm[i + j * grid.nx]:
+                        solid[i + j * grid.nx] = True
+        return G.Reach(grid, solid, support=support)
+
+    def across(self, line, strips, support=G.SUPPORT_RADIUS):
+        return self.reach(strips, support).connected((line, -8.0), (line, -2.6))
+
+    def test_support_radius_matches_the_playmode_test(self):
+        self.assertEqual(G.SUPPORT_RADIUS, 0.34)   # ThinShadowStripPlayTests.SupportRadius
+
+    def test_one_cell_strip(self):
+        strip = [(self.X, G.CELL_SIZE, self.EDGE - 0.2, self.END)]
+        self.assertTrue(self.across(self.X, strip))
+        self.assertFalse(self.across(self.X, strip, support=None), 'body model: too narrow')
+
+    def test_offset_from_the_strip(self):
+        strip = [(self.X, G.CELL_SIZE, self.EDGE - 0.2, self.END)]
+        self.assertTrue(self.across(self.X + 0.25, strip))
+        self.assertFalse(self.across(self.X + 0.45, strip))
+
+    def test_lit_gaps(self):
+        """ThinShadowStripPlayTests: 0.6 / 0.8 m gaps walked across, 1.6 m jumped, 2.8 m walked into the pit."""
+        self.assertTrue(self.across(self.X, [(self.X, 0.5, self.EDGE - 0.2, -4.3), (self.X, 0.5, -3.7, self.END)]))
+        # walking pace carries the player over a 0.8 m lit gap; gaps up to JUMP_GAP between held centres are jumped
+        self.assertTrue(self.across(self.X, [(self.X, 0.5, self.EDGE - 0.2, -4.4), (self.X, 0.5, -3.6, self.END)]))
+        self.assertTrue(self.across(self.X, [(self.X, 0.5, self.EDGE - 0.2, -4.8), (self.X, 0.5, -3.2, self.END)]))
+        # 2.8 m lit gap: held centres 2.12 m apart, beyond the jump the model accepts
+        self.assertFalse(self.across(self.X, [(self.X, 0.5, self.EDGE - 0.2, -5.7), (self.X, 0.5, -2.9, self.END)]))

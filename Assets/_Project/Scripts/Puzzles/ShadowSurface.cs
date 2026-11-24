@@ -10,6 +10,10 @@ namespace NullSpace.Puzzles
     /// <c>Collision</c> child and writes the same cells into the mask texture its renderer's shader reads (R = solid,
     /// G = previewed step, B = chasm). Picture and floor come from one array, never from a shadow map.
     /// Built by the level generator (<c>ShadowBridgeBuilder</c>); the model is rebuilt from the level JSON at Awake.
+    ///
+    /// Continuous mirrors (Ch5_Mirror_Continuous_Amendment §1.3–4): <see cref="SetYaw"/> applies a yaw to cells,
+    /// colliders and mask; while the crank turns, <see cref="ShowYaw"/> redraws only the mask (the picture follows the
+    /// mirror, the floor stays as it was until the crank is released and <see cref="SetYaw"/> runs with the final yaw).
     /// </summary>
     [DefaultExecutionOrder(20)] // after MovableBody (10): sees this frame's box positions
     public class ShadowSurface : MonoBehaviour
@@ -36,6 +40,12 @@ namespace NullSpace.Puzzles
         public ShadowSurfaceModel Model { get; private set; }
         public int Step { get; private set; } = -1;
         public int PreviewStep { get; private set; } = -1;
+        /// <summary>Continuous mirrors: the yaw the cells and colliders are at (NaN for a stepped mirror / before the first set).</summary>
+        public float Yaw { get; private set; } = float.NaN;
+        /// <summary>Continuous mirrors: the yaw the mask shows (differs from <see cref="Yaw"/> while the crank turns).</summary>
+        public float ShownYaw { get; private set; } = float.NaN;
+        /// <summary>Mask-only redraws while turning (tests, frame-time probes).</summary>
+        public int MaskRedrawCount { get; private set; }
         /// <summary>Enabled floor colliders right now.</summary>
         public int ColliderCount { get; private set; }
         /// <summary>Recomputes so far (tests: a box push recomputes, an idle frame does not).</summary>
@@ -43,7 +53,7 @@ namespace NullSpace.Puzzles
         public Texture2D Mask => m_Mask;
         public Renderer SurfaceRenderer => surfaceRenderer;
 
-        bool[] m_Solid, m_Preview;
+        bool[] m_Solid, m_Preview, m_Shown;
         Texture2D m_Mask;
         Color32[] m_Texels;
         MaterialPropertyBlock m_Block;
@@ -86,6 +96,29 @@ namespace NullSpace.Puzzles
             Recompute();
         }
 
+        /// <summary>Continuous: cells, colliders and mask at <paramref name="yaw"/>. Forces a recompute.</summary>
+        public void SetYaw(float yaw)
+        {
+            Yaw = yaw;
+            ShownYaw = yaw;
+            m_Shown = null;
+            Recompute();
+        }
+
+        /// <summary>
+        /// Continuous, while the crank turns: the mask shows <paramref name="yaw"/>; cells and colliders keep
+        /// <see cref="Yaw"/>. Skips the work when the shown yaw moved less than <see cref="MirrorLayout.YawSample"/>.
+        /// </summary>
+        public void ShowYaw(float yaw, bool force = false)
+        {
+            if (Model == null) return;
+            if (!force && !float.IsNaN(ShownYaw) && Mathf.Abs(yaw - ShownYaw) < MirrorLayout.YawSample - 1e-4f) return;
+            ShownYaw = yaw;
+            m_Shown = Model.SolidAtYaw(yaw, BoxCasters());
+            UploadMask();
+            MaskRedrawCount++;
+        }
+
         /// <summary>§3.1.6: outlines step <paramref name="step"/> in the mask without touching the floor; −1 hides it.</summary>
         public void SetPreview(int step)
         {
@@ -107,7 +140,7 @@ namespace NullSpace.Puzzles
         {
             // §3.1.8: boxes are casters. A pushed box moves its shadow; recompute when one moved (cheap: only the
             // polygons' bounding boxes are rasterised).
-            if (Model == null || Step < 0) return;
+            if (Model == null || (Step < 0 && float.IsNaN(Yaw))) return;
             if (BoxesMoved()) Recompute();
         }
 
@@ -145,8 +178,9 @@ namespace NullSpace.Puzzles
             foreach (MovableBody body in MovableBody.All)
                 if (body != null && InMyRoom(body)) m_Boxes.Add((body, body.transform.position));
             List<(Vector3 center, Vector3 size)> boxes = BoxCasters();
-            m_Solid = Model.Solid(Step, boxes);
+            m_Solid = Model.IsContinuous ? Model.SolidAtYaw(Yaw, boxes) : Model.Solid(Step, boxes);
             if (PreviewStep >= 0) m_Preview = Model.Solid(PreviewStep, boxes);
+            if (m_Shown != null && Model.IsContinuous) m_Shown = Model.SolidAtYaw(ShownYaw, boxes);
             RebuildColliders();
             UploadMask();
             RecomputeCount++;
@@ -182,7 +216,7 @@ namespace NullSpace.Puzzles
         void UploadMask()
         {
             if (m_Mask == null || m_Solid == null) return;
-            m_Texels = Spatial.ShadowMask.Pack(Model.Grid, m_Solid, m_Preview, m_Texels);
+            m_Texels = Spatial.ShadowMask.Pack(Model.Grid, m_Shown ?? m_Solid, m_Preview, m_Texels);
             m_Mask.SetPixels32(m_Texels);
             m_Mask.Apply(updateMipmaps: false);
             if (surfaceRenderer != null) Feed(surfaceRenderer, preview: m_Preview != null);

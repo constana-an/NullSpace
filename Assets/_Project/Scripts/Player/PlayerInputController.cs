@@ -353,15 +353,25 @@ namespace NullSpace.Player
             RoomScaleMode scaleMode = scale != null ? scale.Mode : RoomScaleMode.Idle;
             bool scalePreviewing = scaleMode == RoomScaleMode.Preview;
             bool backPressed = m_Pause.WasPressedThisFrame() || m_Cancel.WasPressedThisFrame();
+            if (m_Grab != null && !m_Grab.IsGrabbed) m_Grab = null; // let go elsewhere (Reset, Undo, checkpoint)
+            bool cranking = m_Grab != null;
 
-            if (UpdateMeta(previewing || connecting || selectingFold || folding || mode == RotateMode.Rotating || scaleMode != RoomScaleMode.Idle || transitioning))
+            if (UpdateMeta(cranking || previewing || connecting || selectingFold || folding || mode == RotateMode.Rotating || scaleMode != RoomScaleMode.Idle || transitioning))
             {
                 Suspend(GamePause.IsPaused ? "paused" : puzzle != null && puzzle.BlocksInput ? "puzzle_" + puzzle.State : "paused");
                 return;
             }
 
             // In a mode, Esc backs out of it instead of releasing the mouse.
-            if (previewing && (backPressed || m_RotateMode.WasPressedThisFrame()))
+            bool releasedCrank = false;
+            if (cranking && (backPressed || m_Interact.WasPressedThisFrame()))
+            {
+                // Amendment §1.5: Interact / Esc / right mouse / B lets go of the crank.
+                ReleaseGrab();
+                cranking = false;
+                releasedCrank = true;
+            }
+            else if (previewing && (backPressed || m_RotateMode.WasPressedThisFrame()))
             {
                 rotation.Cancel();
                 previewing = false;
@@ -398,7 +408,7 @@ namespace NullSpace.Player
             TrackScheme(m_ScaleMode);
 
             Vector2 move = raw;
-            bool canMove = mode == RotateMode.Idle && scaleMode == RoomScaleMode.Idle && connectMode == ConnectMode.Idle && !selectingFold && !transitioning;
+            bool canMove = !cranking && mode == RotateMode.Idle && scaleMode == RoomScaleMode.Idle && connectMode == ConnectMode.Idle && !selectingFold && !transitioning;
             bool idle = canMove && !folding;
             if (cut != null)
             {
@@ -420,6 +430,7 @@ namespace NullSpace.Player
             {
                 // Modes read the strafe keys themselves (direction / target cycling); the body stays put.
                 if (cut != null && cut.IsHolding) Suspend("cut_hold");
+                else if (cranking) Suspend(CrankReason, resetCycle: false);
                 else if (selectingFold && !transitioning && mode == RotateMode.Idle)
                     Suspend("fold_" + foldMode, resetCycle: false);
                 else ClearMotor(transitioning ? "transitioning" : mode != RotateMode.Idle ? "rotate_" + mode
@@ -444,11 +455,20 @@ namespace NullSpace.Player
                 }
             }
             UpdateDriftWatch();
-            if (idle && m_Interact.WasPressedThisFrame() && (cut == null || cut.AimedCut == null))
+            if (idle && !releasedCrank && m_Interact.WasPressedThisFrame() && (cut == null || cut.AimedCut == null))
             {
-                // Ch5 §5: a hold-preview target (mirror crank) acts on release (tap) or previews while held.
+                // Ch5 §5: a hold-preview target (mirror crank) acts on release (tap) or previews while held;
+                // a crank of a continuous mirror is grabbed instead (amendment §1.1).
                 interaction.RefreshTarget();
-                if (interaction.CurrentTarget is IHoldPreviewInteractable hold) BeginHold(hold);
+                if (interaction.CurrentTarget is IGrabTurnInteractable grab && grab.GrabToTurn)
+                {
+                    if (grab.TryGrab())
+                    {
+                        m_Grab = grab;
+                        Suspend(CrankReason, resetCycle: false);
+                    }
+                }
+                else if (interaction.CurrentTarget is IHoldPreviewInteractable hold) BeginHold(hold);
                 else InteractUnclaimed = !interaction.TryInteract();
             }
             else if (m_Hold != null) UpdateHold(idle);
@@ -488,6 +508,7 @@ namespace NullSpace.Player
                 if (connect != null) connect.Exit();
                 if (fold.Enter()) Suspend("fold_" + fold.Mode);
             }
+            else if (cranking) UpdateCrank(move.x);
             else if (previewing) UpdateRotatePreview(move.x);
             else if (scalePreviewing && scale.Mode == RoomScaleMode.Preview) UpdateScalePreview(move.x);
             else if (!transitioning && connecting && connectMode == connect.Mode) UpdateConnect(move.x);
@@ -519,6 +540,40 @@ namespace NullSpace.Player
 
         IHoldPreviewInteractable m_Hold;
         float m_HoldStart;
+
+        /// <summary>Amendment §1.1: the <see cref="BlockReason"/> while a mirror crank is held.</summary>
+        public const string CrankReason = "mirror_crank";
+        IGrabTurnInteractable m_Grab;
+        float m_LastCrankNotchTime = float.NegativeInfinity;
+
+        /// <summary>A crank (continuous mirror) is held: movement is suspended, A / D turn the mirror.</summary>
+        public bool Cranking => m_Grab != null && m_Grab.IsGrabbed;
+
+        void ReleaseGrab()
+        {
+            IGrabTurnInteractable grab = m_Grab;
+            m_Grab = null;
+            grab?.Release();
+        }
+
+        /// <summary>
+        /// Held crank: A / D (any strength past the dead zone), the left stick and a held D-pad turn continuously; a
+        /// wheel notch turns <c>MirrorController.WheelNotchDegrees</c> (repeat delay as elsewhere, for trackpads).
+        /// </summary>
+        void UpdateCrank(float strafe)
+        {
+            float axis = Mathf.Abs(strafe) >= StrafeThreshold ? Mathf.Clamp(strafe, -1f, 1f) : 0f;
+            float cycle = m_RotateCycle.ReadValue<float>();
+            bool gamepadCycle = m_RotateCycle.activeControl?.device is Gamepad;
+            if (gamepadCycle && Mathf.Abs(cycle) > 0.1f && axis == 0f) axis = Mathf.Sign(cycle);
+            m_Grab.Turn(axis, Time.deltaTime);
+            if (!gamepadCycle && Mathf.Abs(cycle) > 0.1f
+                && NullSpace.Core.GameClock.UnscaledTime - m_LastCrankNotchTime >= CycleRepeatDelay)
+            {
+                m_LastCrankNotchTime = NullSpace.Core.GameClock.UnscaledTime;
+                m_Grab.TurnNotches(cycle > 0f ? 1 : -1);
+            }
+        }
 
         /// <summary>Ch5 §5: Interact is held on a hold-preview target (pressed, not yet released or cancelled).</summary>
         public bool HoldingInteract => m_Hold != null;
@@ -564,6 +619,7 @@ namespace NullSpace.Player
         /// <summary>Input is not being read this frame: no move, no jump, no strafe edge; logged once per reason.</summary>
         void Suspend(string reason, bool resetCycle = true)
         {
+            if (reason != CrankReason && m_Grab != null) ReleaseGrab(); // pause, focus loss, door, disable: let go
             CancelHold(); // Ch5: a held crank never keeps previewing (or fires on a later release) while input is blocked
             if (reason != "cut_hold" && cut != null) { cut.CancelHold(); cut.RefreshAim(false); }
             // Selection still reads strafe edges, so it keeps that edge while clearing movement and jump.

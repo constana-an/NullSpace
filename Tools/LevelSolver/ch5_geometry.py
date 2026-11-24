@@ -18,6 +18,15 @@ import numpy as np
 
 CELL_SIZE = 0.0625              # ShadowBridgeMath.CellSize
 PLAYER_RADIUS = 0.35            # ShadowBridgeRuntimeTests.PlayerRadius / physical_model.RADIUS
+# Support model (user, 2026-11-24: "a visible shadow can be stepped on", the runtime does not filter thin strips): the
+# motor's capsule (cast radius 0.35 - skin / 2 = 0.34) rests on any floor edge under its bottom sphere, so a body centre
+# is held up wherever a walkable cell lies within SUPPORT_RADIUS of it: strips of any width carry the player, and lit
+# gaps narrower than ~2 x SUPPORT_RADIUS are stepped across. Checked against the motor by ThinShadowStripPlayTests.
+SUPPORT_RADIUS = 0.34
+# Gap jumps on a shadow surface (support model only): two held-up regions whose centres come within JUMP_GAP of each
+# other across open chasm are one region (ch5_model.GAP_LEVEL, the lower bound the patch model accepts for level jumps;
+# the motor clears about 3.8 m flat). ThinShadowStripPlayTests: a 0.8 m lit gap is walked across.
+JUMP_GAP = 2.0
 SIZE_TOLERANCE = 0.05           # RoomScaleMath.SizeTolerance
 FACTORS = {'Half': 0.5, 'One': 1.0, 'Double': 2.0}
 LEVEL_ORDER = ('Half', 'One', 'Double')
@@ -303,6 +312,72 @@ def _fits(grid, solid, radius):
     return fits
 
 
+def _support_disc(cell, radius):
+    """Structuring element: neighbour cells whose rectangle is within `radius` of a cell centre."""
+    r = int(math.ceil(radius / cell)) + 1
+    disc = np.zeros((2 * r + 1, 2 * r + 1), bool)
+    lim = radius * radius + 1e-9
+    for b in range(-r, r + 1):
+        for a in range(-r, r + 1):
+            dx = max(abs(a) - 0.5, 0.0) * cell       # centre -> nearest point of the neighbour cell
+            dz = max(abs(b) - 0.5, 0.0) * cell
+            disc[b + r, a + r] = dx * dx + dz * dz <= lim
+    return disc
+
+
+def _body_room(grid):
+    """Centres with room for the body: at least PLAYER_RADIUS from the grid's edge (the room walls) and from every
+    blocking fixture (grid.blockers: rects of piers / posts standing above the surface). Cached on the grid."""
+    room = getattr(grid, '_body_room', None)
+    if room is None:
+        cx = grid.x0 + (np.arange(grid.nx) + 0.5) * grid.cell
+        cz = grid.z0 + (np.arange(grid.nz) + 0.5) * grid.cell
+        X, Z = np.meshgrid(cx, cz)
+        rr = PLAYER_RADIUS - 1e-6
+        room = (X >= grid.x0 + rr) & (X <= grid.x0 + grid.nx * grid.cell - rr)
+        room &= (Z >= grid.z0 + rr) & (Z <= grid.z0 + grid.nz * grid.cell - rr)
+        for rect in getattr(grid, 'blockers', ()) or ():
+            dx = np.maximum(np.maximum(rect.x - X, X - rect.x_max), 0.0)
+            dz = np.maximum(np.maximum(rect.y - Z, Z - rect.y_max), 0.0)
+            room &= dx * dx + dz * dz >= rr * rr
+        grid._body_room = room
+    return room
+
+
+def _supported(grid, solid, radius):
+    """Centres held up by a walkable cell (platform or solid) whose rectangle is within `radius` of them, with room
+    for the body (_body_room)."""
+    walk = (~grid.is_chasm | np.asarray(solid, bool)).reshape(grid.nz, grid.nx)
+    disc = _support_disc(grid.cell, radius)
+    try:
+        from scipy import ndimage
+        out = ndimage.binary_dilation(walk, structure=disc)
+    except ImportError:                      # pragma: no cover
+        r = disc.shape[0] // 2
+        pad = np.zeros((grid.nz + 2 * r, grid.nx + 2 * r), bool)
+        pad[r:r + grid.nz, r:r + grid.nx] = walk
+        out = np.zeros_like(walk)
+        for b in range(-r, r + 1):
+            for a in range(-r, r + 1):
+                if disc[b + r, a + r]:
+                    out |= pad[r + b:r + b + grid.nz, r + a:r + a + grid.nx]
+    return out & _body_room(grid)
+
+
+def _jump_join(grid, held, gap):
+    """`held` grown by gap / 2 through the body's room (open chasm, not walls or blockers): two held regions whose
+    centres are within `gap` of each other touch. Octagonal growth (alternating 4- / 8-neighbour steps), a lower bound
+    on the Euclidean reach like the patch model's level jumps."""
+    from scipy import ndimage
+    room = _body_room(grid)
+    cross = ndimage.generate_binary_structure(2, 1)
+    square = ndimage.generate_binary_structure(2, 2)
+    out = held.copy()
+    for k in range(int(round(gap / 2 / grid.cell))):
+        out = ndimage.binary_dilation(out, structure=square if k % 2 else cross) & (room | held)
+    return out
+
+
 def _label(fits):
     try:
         from scipy import ndimage
@@ -332,10 +407,32 @@ def _label(fits):
 class Reach:
     """ShadowBridgeMath.ReachablePlatforms for many start points over one solid-cell configuration."""
 
-    def __init__(self, grid, solid, radius=PLAYER_RADIUS):
+    def __init__(self, grid, solid, radius=PLAYER_RADIUS, support=None, jump=True):
+        """support=None: the body model (a disc of `radius` entirely on walkable cells, the C# ShadowBridgeMath rule);
+        support=r: the support model (any walkable cell within r of the centre, see SUPPORT_RADIUS)."""
         self.grid = grid
-        self.labels = _label(_fits(grid, solid, radius))
+        if support is None:
+            self.labels = _label(_fits(grid, solid, radius))
+        else:
+            held = _supported(grid, solid, support)
+            self.labels = _label(_jump_join(grid, held, JUMP_GAP)) * held if jump else _label(held)
         self._platforms = {}
+
+    def platform_labels(self):
+        """{platform id: labels of the walkable regions its cells belong to} (a platform split by a post or a wall's
+        clearance is still one top: the player walks round)."""
+        out = {}
+        for k, (pid, _) in enumerate(self.grid.platforms):
+            labs = set(np.unique(self.labels[self.grid.platform_index == k]).tolist()) - {0}
+            out.setdefault(pid, set()).update(labs)
+        return out
+
+    def connected(self, a, b):
+        """True when body centres a and b (x, z) are in one walkable region."""
+        ia, ja = self.grid.cell_of(a)
+        ib, jb = self.grid.cell_of(b)
+        la, lb = int(self.labels[ja, ia]), int(self.labels[jb, ib])
+        return la != 0 and la == lb
 
     def platforms(self, start):
         i, j = self.grid.cell_of(start)

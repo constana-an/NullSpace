@@ -8,7 +8,8 @@ namespace NullSpace.Puzzles
     /// Ch5 §3.3 stuck upper estimate for one room with shadow surfaces, pure. The walkable plane of the room is its
     /// platforms plus every chasm cell that is solid in <b>any</b> mirror step (<see cref="ShadowSurfaceModel.UnionOfSteps"/>),
     /// on a <see cref="Cell"/> grid where a coarse cell is walkable when any of its fine cells is (so it only ever
-    /// over-approximates). A body of <see cref="Radius"/> must fit; the fitting cells split into connected regions.
+    /// over-approximates). A body centre is held within <see cref="SupportRadius"/> of walkable floor (support model), and
+    /// held regions closer than <see cref="JumpReach"/> are joined (gap jumps); the result splits into connected regions.
     /// <see cref="StuckDetector"/> uses it to decide which doors of the player's room the player could still reach:
     /// a door is departable when its region is the player's region, or holds another door (enter there, leave here).
     /// Boxes are not modelled: a box in reach makes every door departable in <see cref="StuckSolver"/> already.
@@ -16,8 +17,11 @@ namespace NullSpace.Puzzles
     public sealed class ShadowStuckMap
     {
         public const float Cell = 0.125f;
-        /// <summary>Slightly under the player's 0.35 m so the estimate stays an over-approximation.</summary>
-        public const float Radius = 0.3f;
+        /// <summary>Support model (ch5_geometry.SUPPORT_RADIUS): floor this close to the body axis holds the player.</summary>
+        public const float SupportRadius = 0.34f;
+        /// <summary>A running jump across open chasm, edge to edge of the held regions (the motor clears about 3.8 m flat;
+        /// held regions already reach SupportRadius past the floor's edge, so this stays an over-approximation).</summary>
+        public const float JumpReach = 3.8f;
         /// <summary>A point snaps to every region within this distance (feet at an edge, a door sill next to a kerb).</summary>
         public const float SnapDistance = 0.5f;
         /// <summary>A door is anchored on the plane when its sill is this close to a surface height.</summary>
@@ -65,22 +69,24 @@ namespace NullSpace.Puzzles
                 }
             }
 
-            int r = Mathf.FloorToInt(Radius / Cell);
-            var fits = new bool[walk.Length];
+            // Support model (user 2026-11-24, continuous-mirror amendment §7.3): a body centre is held up wherever walkable
+            // floor lies within SupportRadius of it (cells of any width carry the player).
+            int r = Mathf.CeilToInt(SupportRadius / Cell);   // a coarse cell is walkable when any fine cell is: over-approximates
+            var held = new bool[walk.Length];
             for (int j = 0; j < m_Nz; j++)
             for (int i = 0; i < m_Nx; i++)
             {
-                bool ok = walk[i + j * m_Nx];
-                for (int b = -r; b <= r && ok; b++)
-                for (int a = -r; a <= r && ok; a++)
+                bool ok = false;
+                for (int b = -r; b <= r && !ok; b++)
+                for (int a = -r; a <= r && !ok; a++)
                 {
-                    if ((a * a + b * b) * Cell * Cell > Radius * Radius + 1e-6f) continue;
+                    if ((a * a + b * b) * Cell * Cell > SupportRadius * SupportRadius + 1e-6f) continue;
                     int ii = i + a, jj = j + b;
                     ok = ii >= 0 && jj >= 0 && ii < m_Nx && jj < m_Nz && walk[ii + jj * m_Nx];
                 }
-                fits[i + j * m_Nx] = ok;
+                held[i + j * m_Nx] = ok;
             }
-
+            var fits = held;
             m_Region = new int[walk.Length];
             for (int k = 0; k < m_Region.Length; k++) m_Region[k] = -1;
             int regions = 0;
@@ -106,7 +112,61 @@ namespace NullSpace.Puzzles
                 }
                 regions++;
             }
-            RegionCount = regions;
+            RegionCount = JoinByJumps(regions);
+        }
+
+        /// <summary>
+        /// Gap jumps: regions whose edge cells come within <see cref="JumpReach"/> of each other (Euclidean, cell centres)
+        /// become one region. Edge cells are bucketed by JumpReach, so only neighbouring buckets are compared.
+        /// </summary>
+        int JoinByJumps(int regions)
+        {
+            if (regions < 2) return regions;
+            int nx = m_Nx, nz = m_Nz;
+            var parent = new int[regions];
+            for (int k = 0; k < regions; k++) parent[k] = k;
+            int Find(int a) { while (parent[a] != a) a = parent[a] = parent[parent[a]]; return a; }
+            int bucket = Mathf.Max(1, Mathf.CeilToInt(JumpReach / Cell));
+            var buckets = new Dictionary<(int, int), List<int>>();
+            for (int k = 0; k < m_Region.Length; k++)
+            {
+                if (m_Region[k] < 0) continue;
+                int i = k % nx, j = k / nx;
+                bool edge = i == 0 || j == 0 || i == nx - 1 || j == nz - 1
+                            || m_Region[k - 1] < 0 || m_Region[k + 1] < 0 || m_Region[k - nx] < 0 || m_Region[k + nx] < 0;
+                if (!edge) continue;
+                var key = (i / bucket, j / bucket);
+                if (!buckets.TryGetValue(key, out List<int> list)) buckets[key] = list = new List<int>();
+                list.Add(k);
+            }
+            float limit = JumpReach / Cell;
+            limit *= limit;
+            foreach (var pair in buckets)
+            foreach (int k in pair.Value)
+            {
+                int i = k % nx, j = k / nx;
+                for (int db = -1; db <= 1; db++)
+                for (int da = -1; da <= 1; da++)
+                {
+                    if (!buckets.TryGetValue((pair.Key.Item1 + da, pair.Key.Item2 + db), out List<int> other)) continue;
+                    foreach (int n in other)
+                    {
+                        int ra = Find(m_Region[k]), rb = Find(m_Region[n]);
+                        if (ra == rb) continue;
+                        int di = n % nx - i, dj = n / nx - j;
+                        if (di * di + dj * dj <= limit) parent[ra] = rb;
+                    }
+                }
+            }
+            var index = new Dictionary<int, int>();
+            for (int k = 0; k < m_Region.Length; k++)
+            {
+                if (m_Region[k] < 0) continue;
+                int root = Find(m_Region[k]);
+                if (!index.TryGetValue(root, out int id)) index[root] = id = index.Count;
+                m_Region[k] = id;
+            }
+            return index.Count;
         }
 
         /// <summary>True when <paramref name="y"/> is at one of the surfaces' heights (within <see cref="SillTolerance"/>).</summary>

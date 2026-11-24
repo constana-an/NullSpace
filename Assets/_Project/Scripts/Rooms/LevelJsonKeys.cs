@@ -25,7 +25,7 @@ namespace NullSpace.Rooms
         };
         static readonly string[] PoseKeys = { "roomId", "pose" };
         static readonly string[] PitKeys = { "id", "roomId", "center", "size", "returnTo" };
-        static readonly string[] MirrorKeys = { "id", "roomId", "position", "tilt", "yawSteps", "initial", "cranks" };
+        static readonly string[] MirrorKeys = { "id", "roomId", "position", "tilt", "yawSteps", "initial", "yawRange", "initialYaw", "wideRange", "cranks" };
         static readonly string[] CrankKeys = { "id", "position" };
         static readonly string[] SurfaceKeys = { "id", "roomId", "rule", "y", "area", "pitReturn", "mirror" };
         static readonly string[] AreaKeys = { "xMin", "xMax", "zMin", "zMax" };

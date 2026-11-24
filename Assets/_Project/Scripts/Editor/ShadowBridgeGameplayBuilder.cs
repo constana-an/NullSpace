@@ -186,7 +186,7 @@ namespace NullSpace.EditorTools
 
             var pivot = new GameObject($"Mirror_{m.id}_Pivot").transform;
             pivot.SetParent(root.transform, false);
-            pivot.rotation = Quaternion.LookRotation(ShadowBridgeMath.MirrorNormal(m.tilt, m.yawSteps[m.initial]), Vector3.up);
+            pivot.rotation = Quaternion.LookRotation(ShadowBridgeMath.MirrorNormal(m.tilt, m.StartYaw), Vector3.up);
             Part(pivot, $"Mirror_{m.id}_Plate", Vector3.zero, new Vector3(2.4f, 1.6f, 0.08f), cube, plateMat, shadows: false);
 
             // Pedestal down to whatever is below (a platform top or the floor).

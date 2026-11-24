@@ -16,6 +16,8 @@ the C# and Python may name different ones first (the C# validates the zones befo
 Not ported (Editor warning only): §3.2's "this mirror step lets no light onto the surface" (`unlit_steps` returns them).
 """
 
+import math
+
 import numpy as np
 
 import ch5_geometry as G
@@ -63,7 +65,7 @@ FIGURE_KEYS = ('id', 'shape', 'socket', 'eye', 'lookAt', 'posTolerance', 'angleT
                'from', 'to', 'width', 'pit')
 POSE_KEYS = ('roomId', 'pose')
 PIT_KEYS = ('id', 'roomId', 'center', 'size', 'returnTo')
-MIRROR_KEYS = ('id', 'roomId', 'position', 'tilt', 'yawSteps', 'initial', 'cranks')
+MIRROR_KEYS = ('id', 'roomId', 'position', 'tilt', 'yawSteps', 'initial', 'yawRange', 'initialYaw', 'wideRange', 'cranks')
 CRANK_KEYS = ('id', 'position')
 SURFACE_KEYS = ('id', 'roomId', 'rule', 'y', 'area', 'pitReturn', 'mirror')
 AREA_KEYS = ('xMin', 'xMax', 'zMin', 'zMax')
@@ -467,13 +469,69 @@ def sun_direction(level):
     return d if float(np.dot(d, d)) > 0 else np.array([0, -1.0, 0])
 
 
+YAW_SAMPLE = 0.25          # Ch5_Mirror_Continuous_Amendment §4: continuous mirrors are scanned every 0.25 degrees
+MIN_WINDOW = 5.0           # §3: every window the puzzle may use is at least 5 degrees wide
+
+
+def is_continuous(mirror):
+    """A `yawRange` mirror turns continuously (amendment 2026-11-24); a `yawSteps` mirror is the transitional discrete one."""
+    return bool(mirror.get('yawRange'))      # JsonUtility: a missing list is empty
+
+
+def yaw_samples(mirror):
+    """Every yaw the validation and the solver look at: the authored steps, or yawRange sampled every YAW_SAMPLE degrees
+    (both ends included; an end off the 0.25 grid is added as its own sample)."""
+    if not is_continuous(mirror):
+        return [float(y) for y in mirror.get('yawSteps') or []]
+    lo, hi = (float(v) for v in mirror['yawRange'])
+    n = int(math.floor((hi - lo) / YAW_SAMPLE + 1e-6))
+    out = [round(lo + k * YAW_SAMPLE, 6) for k in range(n + 1)]
+    if hi - out[-1] > 1e-6:
+        out.append(hi)
+    return out
+
+
+def initial_yaw(mirror):
+    if is_continuous(mirror):
+        return float(mirror.get('initialYaw', 0.0))      # JsonUtility: a missing float is 0 (the C# cannot tell)
+    return float(mirror['yawSteps'][int(mirror.get('initial', 0))])
+
+
+def light_at(level, mirror, yaw):
+    return G.step_light(sun_direction(level), g(mirror, 'tilt', 25.0), yaw)
+
+
 def light_of(level, mirror, step):
-    return G.step_light(sun_direction(level), g(mirror, 'tilt', 25.0), mirror['yawSteps'][step])
+    return light_at(level, mirror, mirror['yawSteps'][step])
+
+
+def check_windows(level_id, mirror_id, windows, min_width=MIN_WINDOW):
+    """§3 width rule over the solver's merged windows [(lo, hi, links)] in yaw order; `links` is one set per box
+    placement of what the mirror's surfaces join there. A window narrower than `min_width` (hi - lo between its first
+    and last sample: the conservative width) may only offer what one of its neighbours already offers for every
+    placement (a transition); anything new there is a window the player can hardly stop in, intended or not."""
+    def within(a, b):
+        return all(set(x) <= set(y) for x, y in zip(a, b))
+
+    for k, (lo, hi, links) in enumerate(windows):
+        if hi - lo >= min_width - 1e-6:
+            continue
+        near = [windows[j][2] for j in (k - 1, k + 1) if 0 <= j < len(windows)]
+        if any(within(links, n) for n in near):
+            continue
+        new = sorted(set().union(*links) - set().union(*(set().union(*n) for n in near)))
+        raise Ch5Error(f"Level '{level_id}': mirror '{mirror_id}': window [{fnum(lo)}, {fnum(hi)}] is "
+                       f"{fnum(hi - lo)} degrees wide (< {fnum(min_width)}) but offers what neither neighbour does"
+                       + (f": {new[:4]}" if new else " (a new combination)") + '.')
 
 
 def caster_shadows(level, surface, step):
+    return caster_shadows_at(level, surface, mirror_of(level, surface)['yawSteps'][step])
+
+
+def caster_shadows_at(level, surface, yaw):
     mirror = mirror_of(level, surface)
-    light = light_of(level, mirror, step)
+    light = light_at(level, mirror, yaw)
     return [G.box_shadow(v3(c.get('center')), v3(c.get('size')), light, surface.get('y', 0.0))
             for c in level.get('casters') or [] if c.get('roomId') == surface.get('roomId')]
 
@@ -483,6 +541,8 @@ def unlit_steps(level, surface):
     a = surface.get('area') or {}
     grid = G.ShadowGrid(a.get('xMin', 0), a.get('zMin', 0), a.get('xMax', 0), a.get('zMax', 0))
     mirror = mirror_of(level, surface)
+    if is_continuous(mirror):
+        return [y for y in yaw_samples(mirror) if not G.any_lit_cell(grid, caster_shadows_at(level, surface, y))]
     return [s for s in range(len(mirror['yawSteps'])) if not G.any_lit_cell(grid, caster_shadows(level, surface, s))]
 
 
@@ -727,16 +787,37 @@ def _validate_mirrors(ctx):
         tilt = g(m, 'tilt', 25.0)
         if tilt <= 0 or tilt >= 90:
             raise Ch5Error(f"{label}: tilt {fnum(tilt)} must be in (0, 90) degrees.")
-        steps = m.get('yawSteps') or []
-        if len(steps) < 2:
-            raise Ch5Error(f"{label} needs at least two yawSteps.")
-        for i in range(len(steps)):
-            for j in range(i + 1, len(steps)):
-                if abs(steps[i] - steps[j]) < 1e-3:
-                    raise Ch5Error(f"{label} lists yaw step {fnum(steps[i])} twice.")
-        initial = g(m, 'initial', 0)
-        if initial < 0 or initial >= len(steps):
-            raise Ch5Error(f"{label}: initial step {initial} is out of range (0-{len(steps) - 1}).")
+        if is_continuous(m):
+            if m.get('yawSteps'):
+                raise Ch5Error(f"{label} has both yawRange and yawSteps; use one.")
+            r = m.get('yawRange')
+            if not isinstance(r, list) or len(r) != 2:
+                raise Ch5Error(f"{label}: yawRange must be [min, max].")
+            lo, hi = float(r[0]), float(r[1])
+            if not lo < hi:
+                raise Ch5Error(f"{label}: yawRange [{fnum(lo)}, {fnum(hi)}] needs min < max.")
+            span = 360 if m.get('wideRange') else 180     # amendment §2 (user, 2026-11-24): <= 180 unless wideRange
+            if hi - lo > span + 1e-6:
+                raise Ch5Error(f"{label}: yawRange [{fnum(lo)}, {fnum(hi)}] spans more than {span} degrees"
+                               + ("." if span == 360 else " (set wideRange for up to 360)."))
+            y0 = initial_yaw(m)
+            if y0 < lo - 1e-6 or y0 > hi + 1e-6:
+                raise Ch5Error(f"{label}: initialYaw {fnum(y0)} is outside yawRange [{fnum(lo)}, {fnum(hi)}].")
+        else:
+            if float(m.get('initialYaw') or 0.0) != 0.0:    # C#: a missing initialYaw reads as 0
+                raise Ch5Error(f"{label}: initialYaw needs yawRange.")
+            if m.get('wideRange'):
+                raise Ch5Error(f"{label}: wideRange needs yawRange.")
+            steps = m.get('yawSteps') or []
+            if len(steps) < 2:
+                raise Ch5Error(f"{label} needs at least two yawSteps (or a yawRange).")
+            for i in range(len(steps)):
+                for j in range(i + 1, len(steps)):
+                    if abs(steps[i] - steps[j]) < 1e-3:
+                        raise Ch5Error(f"{label} lists yaw step {fnum(steps[i])} twice.")
+            initial = g(m, 'initial', 0)
+            if initial < 0 or initial >= len(steps):
+                raise Ch5Error(f"{label}: initial step {initial} is out of range (0-{len(steps) - 1}).")
         cranks = m.get('cranks') or []
         if not cranks:
             raise Ch5Error(f"{label} needs at least one crank.")
@@ -801,12 +882,18 @@ def _validate_surfaces(ctx, warnings):
         if mirror is None:
             raise Ch5Error(f"{label}: room '{room['roomId']}' must hold exactly one mirror, or the surface must name one ('mirror')."
                            if not s.get('mirror') else f"{label} names unknown mirror '{s['mirror']}'.")
-        for step in range(len(mirror['yawSteps'])):
-            if light_of(ctx.level, mirror, step)[1] > -0.2:
-                raise Ch5Error(f"{label}: mirror '{mirror['id']}' step {step} sends the sun (nearly) flat or upward; "
+        cont = is_continuous(mirror)
+        for k, yaw in enumerate(yaw_samples(mirror)):
+            if light_at(ctx.level, mirror, yaw)[1] > -0.2:
+                what = f"yaw {fnum(yaw)}" if cont else f"step {k}"
+                raise Ch5Error(f"{label}: mirror '{mirror['id']}' {what} sends the sun (nearly) flat or upward; "
                                f"the light must fall onto the surface.")
         surface_rooms.add(room['roomId'])
-        for step in unlit_steps(ctx.level, s):
+        unlit = unlit_steps(ctx.level, s)
+        if cont and unlit:
+            warnings.append(f"Level '{ctx.lid}': shadow surface '{s['id']}': mirror '{mirror['id']}' lets no light onto it "
+                            f"at {len(unlit)} sampled yaws ({fnum(unlit[0])} .. {fnum(unlit[-1])}).")
+        for step in ([] if cont else unlit):
             warnings.append(f"Level '{ctx.lid}': shadow surface '{s['id']}': mirror '{mirror['id']}' step {step} lets no light onto it.")
     caster_ids = set()
     for c in ctx.level.get('casters') or []:

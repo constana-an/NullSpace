@@ -14,11 +14,14 @@ namespace NullSpace.Puzzles
     /// through the same components a player uses. Route segments (the hub's one mirror decides which wing mouth has a
     /// shadow bridge, so the hub is visited between the wings):
     /// <c>S</c> yard + stair (two alignments) → <c>HW</c> one turn, west bridge → <c>W</c> library + reading cube (three
-    /// bridges, the timed one, X−, the pose figure, down with the light, home by the shortcut) → <c>HE</c> two turns →
+    /// bridges, the timed one, X−, the pose figure, down with the light, home by the shortcut) → <c>HE</c> one turn →
     /// <c>E</c> pavilions (ride up, enlarge, CONNECT, box through the small doors onto the plate) → <c>HD</c> → <c>D</c>
-    /// crypt (light strip, the stone down the chute, push it aside, climb the well) → <c>HN</c> three turns → <c>N</c>
-    /// locks, N4 ½ → ×2, the sphere (two turns, oblique light strip, star-hole door, shadow bridge) → exit.
-    /// Moves (M4: rotate, connect, scale, mirror turn count; alignments do not): 6 + 1 + 6 + 2 + 4 = 19.
+    /// crypt (light strip, the stone down the chute, push it aside, climb the well) → <c>HN</c> one turn → <c>N</c>
+    /// locks, N4 ½ → ×2, the sphere (one turn into the north-east window, oblique light strip, star-hole door, shadow
+    /// bridge) → exit.
+    /// Moves (M4: rotate, connect, scale, mirror turn count; alignments do not): rotations 1, connects 1, scales 7,
+    /// mirror turns 5 = 14. Mirrors turn continuously (Ch5_Mirror_Continuous_Amendment): every turn grabs the crank,
+    /// holds the turn key until the middle of the window the solver reports (ch5_model.mirror_windows) and lets go.
     /// </summary>
     public class LevelC5MonumentAutoplay : NavAutoplay
     {
@@ -54,7 +57,16 @@ namespace NullSpace.Puzzles
         /// <summary>Game seconds at the end of each finished segment.</summary>
         public readonly List<(string segment, float seconds)> SegmentTimes = new List<(string, float)>();
 
+        // Window middles of the continuous mirrors (0.25° scan, Zone_H / Zone_D / Zone_N reviews).
+        public const float HubWest = -101.5f, HubNorth = 3.75f, HubEast = 84.75f;
+        public const float CryptSlit = 177.5f;
+        /// <summary>Centre of the crypt's 0.8 m slit (world x; gen_c5_monument D_SLIT): the light strip runs along it.</summary>
+        const float SlitX = -4.6f;
+        public const float SphereNorth = -6.5f, SphereNorthEast = 51.75f;
+
         MirrorSystem Mirrors => MirrorSystem.Find();
+
+        static bool AtYaw(MirrorController mirror, float yaw) => Mathf.Abs(mirror.CommittedYaw - yaw) < 0.01f;
         AnamorphSystem Figures => AnamorphSystem.Find();
         RoomScaleController ScaleCtl => RoomScaleController.Find();
         RoomGraph G => m_Graph.Graph;
@@ -93,21 +105,21 @@ namespace NullSpace.Puzzles
 
         IEnumerator StartFromCheckpoint(string segment)
         {
-            (Vector3 feet, int hubStep) = segment switch
+            (Vector3 feet, float hubYaw, int kind) = segment switch
             {
-                "W" => (new Vector3(-44f, 0f, 0f), 1),
-                "E" => (new Vector3(34f, 0f, 0f), 3),
-                "D" => (new Vector3(11f, -20f, -12f), 3),
-                "N" => (Vector3.zero, -2), // already on cp_n1 (after a zone reset): nothing to set up
-                _ => (Vector3.zero, -1),
+                "W" => (new Vector3(-44f, 0f, 0f), HubWest, 0),
+                "E" => (new Vector3(34f, 0f, 0f), HubEast, 0),
+                "D" => (new Vector3(11f, -20f, -12f), HubEast, 0),
+                "N" => (Vector3.zero, 0f, -2), // already on cp_n1 (after a zone reset): nothing to set up
+                _ => (Vector3.zero, 0f, -1),
             };
-            if (hubStep == -2)
+            if (kind == -2)
             {
                 Check(InRoom("Room_N1") && m_Motor.IsGrounded, $"standing in N1 (room {PlayerRoomId})");
                 yield break;
             }
-            if (!Check(hubStep >= 0, $"segment {segment} has a checkpoint start")) yield break;
-            Mirrors.Mirror("M_H").SetStepImmediate(hubStep);
+            if (!Check(kind >= 0, $"segment {segment} has a checkpoint start")) yield break;
+            Mirrors.Mirror("M_H").SetYawImmediate(hubYaw);
             m_Motor.Teleport(feet, Quaternion.Euler(0f, segment == "D" ? -90f : segment == "W" ? -90f : 90f, 0f));
             yield return Wait(0.5f);
             Check(m_Motor.IsGrounded, $"standing on the {segment} checkpoint ({m_Motor.FeetPosition}, room {PlayerRoomId})");
@@ -167,8 +179,9 @@ namespace NullSpace.Puzzles
         {
             yield return ToIsland();
             if (Passed == false) yield break;
-            Check(Mirrors.Mirror("M_H").Step == 0, "the hub mirror rests on the south hour");
-            yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, 1);
+            MirrorController hub = Mirrors.Mirror("M_H");
+            Check(AtYaw(hub, hub.InitialYaw), "the hub mirror rests where it starts (light south: the shadow on the south bridge)");
+            yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, HubWest);
             if (Passed == false) yield break;
             yield return OverBridge(new Vector3(-13.5f, 0f, -0.5f));
             if (Passed == false) yield break;
@@ -177,7 +190,7 @@ namespace NullSpace.Puzzles
 
         IEnumerator SegHE()
         {
-            yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, 2);
+            yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, HubEast);
             if (Passed == false) yield break;
             yield return OverBridge(new Vector3(13.5f, 0f, 0.5f));
             if (Passed == false) yield break;
@@ -195,7 +208,7 @@ namespace NullSpace.Puzzles
         {
             yield return ToIsland();
             if (Passed == false) yield break;
-            yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, 3);
+            yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, HubNorth);
             if (Passed == false) yield break;
             yield return OverBridge(new Vector3(0f, 0f, 12.5f));
             if (Passed == false) yield break;
@@ -209,6 +222,21 @@ namespace NullSpace.Puzzles
             yield return Nav(target, 0.25f);
             if (Passed == false) yield break;
             Check(Mirrors.FallCount == falls, $"crossed to {target} without falling (falls {Mirrors.FallCount - falls})");
+        }
+
+        /// <summary>
+        /// Straight along the crypt's 0.8 m slit passage (0.05 m clearance each side of the capsule): the 0.2 m nav grid
+        /// rarely has a cell centre on the passage axis, so walk the line itself, as a player would.
+        /// </summary>
+        IEnumerator StraightOverBridge(Vector3 target)
+        {
+            int falls = Mirrors.FallCount;
+            Vector3 start = m_Motor.FeetPosition;
+            yield return WalkTo(target, 0.25f, 12f);
+            if (Passed == false) yield break;
+            Vector3 miss = Vector3.ProjectOnPlane(target - m_Motor.FeetPosition, m_Motor.Up);
+            Check(Mirrors.FallCount == falls && miss.magnitude < 0.45f,
+                $"walked the slit from {start} to {target} without falling (at {m_Motor.FeetPosition}, falls {Mirrors.FallCount - falls})");
         }
 
         // ------------------------------------------------------------------------------------------- W (library)
@@ -265,7 +293,7 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return Go("Socket_W1_E", "Room_H1");
             if (Passed == false) yield break;
-            Check(Mirrors.Mirror("M_H").Step == 1, "the west bridge is still there");
+            Check(AtYaw(Mirrors.Mirror("M_H"), HubWest), "the west bridge is still there");
             yield return OverBridge(new Vector3(-2.5f, 0f, -0.5f));
             if (Passed == false) yield break;
             yield return Nav(IslandCrankStand);
@@ -377,7 +405,7 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             Check(e2.CurrentScale == ScaleLevel.One && e3.CurrentScale == ScaleLevel.Double && e4.CurrentScale == ScaleLevel.One,
                 "pavilions end ×1 / ×2 / ×1");
-            Check(Mirrors.Mirror("M_H").Step == 3, "the east bridge is still there");
+            Check(AtYaw(Mirrors.Mirror("M_H"), HubEast), "the east bridge is still there");
             yield return OverBridge(new Vector3(2.5f, 0f, 0.5f));
         }
 
@@ -442,13 +470,15 @@ namespace NullSpace.Puzzles
             // up the stair to the near bank, three hours: S lays a strip of light over the chasm
             yield return RunPath(20f, new Vector3(8.6f, -20f, -12.5f), new Vector3(-1.5f, -16f, -12.5f));
             if (Passed == false) yield break;
-            Vector3 crankStand = new Vector3(-2.1f, -16f, -9.6f);
-            Check(!strip.IsSolidAt(new Vector3(-4.3f, -16f, 0f)), "no light over the chasm at the first hour");
-            yield return TurnMirror("M_D", "Crank_D_Near", crankStand, 2);
+            Vector3 crankStand = new Vector3(SlitX + 2.2f, -16f, -9.6f);
+            Check(!strip.IsSolidAt(new Vector3(SlitX, -16f, 0f)), "no light over the chasm at the first hour");
+            yield return TurnMirror("M_D", "Crank_D_Near", crankStand, CryptSlit);
             if (Passed == false) yield break;
             for (float z = -6.5f; z <= 6.5f; z += 1f)
-                if (!Check(strip.IsSolidAt(new Vector3(-4.3f, -16f, z)), $"the strip is lit at z {z:0.0}")) yield break;
-            yield return OverBridge(new Vector3(-4.3f, -16f, 9.0f));
+                if (!Check(strip.IsSolidAt(new Vector3(SlitX, -16f, z)), $"the strip is lit at z {z:0.0}")) yield break;
+            yield return Nav(new Vector3(SlitX, -16f, -8.6f));
+            if (Passed == false) yield break;
+            yield return StraightOverBridge(new Vector3(SlitX, -16f, 9.0f));
             if (Passed == false) yield break;
             yield return Go("Socket_D2_N", "Room_D3");
             if (Passed == false) yield break;
@@ -469,8 +499,8 @@ namespace NullSpace.Puzzles
             yield return Wait(1f);
             Step($"stone at rest at {stone.transform.position}");
             // 1.4 m stone x 4.48: its shadow covers the strip from the slit back to z ≈ 0.8 (Zone_D §2)
-            Check(strip.IsSolidAt(new Vector3(-4.3f, -16f, -3f)) && !strip.IsSolidAt(new Vector3(-4.3f, -16f, 3f))
-                  && !strip.IsSolidAt(new Vector3(-4.3f, -16f, 6f)), "the stone's shadow cuts the far end of the strip");
+            Check(strip.IsSolidAt(new Vector3(SlitX, -16f, -3f)) && !strip.IsSolidAt(new Vector3(SlitX, -16f, 3f))
+                  && !strip.IsSolidAt(new Vector3(SlitX, -16f, 6f)), "the stone's shadow cuts the far end of the strip");
 
             yield return Go("Socket_D3_S", "Room_D2");
             if (Passed == false) yield break;
@@ -480,16 +510,16 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return Nav(new Vector3(s.x - 1.15f, -16f, s.z));
             if (Passed == false) yield break;
-            yield return PushBoxTo(stone, Vector3.right, new Vector3(-2.1f, s.y, s.z));
+            yield return PushBoxTo(stone, Vector3.right, new Vector3(SlitX + 2.2f, s.y, s.z));
             if (Passed == false) yield break;
             yield return Wait(0.3f);
             for (float z = -6.5f; z <= 6.5f; z += 1f)
-                if (!Check(strip.IsSolidAt(new Vector3(-4.3f, -16f, z)), $"stone aside: the strip is lit again at z {z:0.0}")) yield break;
-            yield return Nav(new Vector3(-4.3f, -16f, 9.0f));
+                if (!Check(strip.IsSolidAt(new Vector3(SlitX, -16f, z)), $"stone aside: the strip is lit again at z {z:0.0}")) yield break;
+            yield return Nav(new Vector3(SlitX, -16f, 9.0f));
             if (Passed == false) yield break;
-            yield return OverBridge(new Vector3(-4.3f, -16f, -8.6f));
+            yield return StraightOverBridge(new Vector3(SlitX, -16f, -8.6f));
             if (Passed == false) yield break;
-            Check(mirror.Step == 2, "the crypt mirror stays on the slit hour");
+            Check(AtYaw(mirror, CryptSlit), "the crypt mirror stays on the slit hour");
             yield return RunPath(20f, new Vector3(-1.5f, -16f, -12.5f), new Vector3(8.6f, -20f, -12.5f), new Vector3(11f, -20f, -13.6f));
             if (Passed == false) yield break;
             yield return Go("Socket_D2_S", "Room_D1");
@@ -573,7 +603,7 @@ namespace NullSpace.Puzzles
             Vector3 slit = new Vector3(-4f, 0f, 85.6f);
             if (TeachingLineInN)
             {
-                yield return TurnMirror("M_N", "Crank_N_S", crankStand, 1);
+                yield return TurnMirror("M_N", "Crank_N_S", crankStand, SphereNorth);
                 if (Passed == false) yield break;
                 yield return Nav(slit);
                 if (Passed == false) yield break;
@@ -590,11 +620,11 @@ namespace NullSpace.Puzzles
                 if (Passed == false) yield break;
                 yield return OverBridge(slit);
                 if (Passed == false) yield break;
-                yield return TurnMirror("M_N", "Crank_N_S", crankStand, 1);
+                yield return TurnMirror("M_N", "Crank_N_S", crankStand, SphereNorthEast);
             }
-            else yield return TurnMirror("M_N", "Crank_N_S", crankStand, 2);
+            else yield return TurnMirror("M_N", "Crank_N_S", crankStand, SphereNorthEast);
             if (Passed == false) yield break;
-            if (!Check(mirror.Step == 2, "the sphere's mirror on the north-east hour")) yield break;
+            if (!Check(AtYaw(mirror, SphereNorthEast), "the sphere's mirror in the north-east window")) yield break;
             Check(!south.IsSolidAt(new Vector3(-4f, 0f, 90f)), "north-east: the strip is no longer the straight one");
             Check(north.IsSolidAt(new Vector3(5f, 4f, 113.5f)), "north-east: the shadow lands on the gallery");
 
@@ -618,8 +648,8 @@ namespace NullSpace.Puzzles
             yield return Go("Socket_N5_N", "Room_N6");
             if (Passed == false) yield break;
             Check(Mirrors.FallCount == 0, $"nobody fell into a moat on the main line (falls {Mirrors.FallCount})");
-            // from the spawn: 19 (Level_C5_Monument_v0.2_Master §9 M4); a checkpoint start skips the hub turns before it
-            if (StartAt == null) Check(m_Puzzle.Moves == 19, $"19 counted moves (rotations {m_Puzzle.Rotations}, connects {m_Puzzle.Connects}, " +
+            // from the spawn: 14 (continuous mirrors: one grab per turn; LevelPars.json); a checkpoint start skips the hub turns before it
+            if (StartAt == null) Check(m_Puzzle.Moves == 14, $"14 counted moves (rotations {m_Puzzle.Rotations}, connects {m_Puzzle.Connects}, " +
                                         $"scales {m_Puzzle.Scales}, mirror turns {m_Puzzle.MirrorTurns}; total {m_Puzzle.Moves})");
             yield return CompleteOnGoal();
         }
@@ -792,26 +822,39 @@ namespace NullSpace.Puzzles
             Check(room.CurrentScale == level && m_Motor.IsGrounded, $"{room.RoomId} is ×{level} and the player stands (feet {m_Motor.FeetPosition})");
         }
 
-        IEnumerator TurnMirror(string mirrorId, string crankId, Vector3 stand, int times)
+        /// <summary>
+        /// Amendment §1: aim at the crank, grab it (Interact), hold the turn key until <paramref name="yaw"/> (the last
+        /// frame eases in so it lands on the value), let go (Interact). Movement is frozen meanwhile.
+        /// </summary>
+        IEnumerator TurnMirror(string mirrorId, string crankId, Vector3 stand, float yaw)
         {
             MirrorController mirror = Mirrors.Mirror(mirrorId);
             MirrorCrank crank = mirror.Cranks.FirstOrDefault(c => c.Id == crankId);
             if (!Check(crank != null, $"{mirrorId} has crank {crankId}")) yield break;
+            if (!Check(yaw >= mirror.YawMin && yaw <= mirror.YawMax, $"{mirrorId}: {yaw} inside [{mirror.YawMin}, {mirror.YawMax}]")) yield break;
             yield return WalkToChecked(stand);
             if (Passed == false) yield break;
             var interaction = m_Motor.GetComponent<InteractionController>();
-            for (int i = 0; i < times; i++)
+            float before = mirror.CommittedYaw;
+            int turns = mirror.TurnCount;
+            yield return Aim(crank.transform.position);
+            interaction.RefreshTarget();
+            if (!Check(ReferenceEquals(interaction.CurrentTarget, crank), $"crosshair on {crankId} (got {interaction.CurrentTarget})")) yield break;
+            interaction.TryInteract();
+            if (!Check(mirror.LastResult == MirrorTurnResult.Ok && crank.IsGrabbed, $"{crankId} grabbed ({mirror.LastResult})")) yield break;
+            float limit = Time.time + Mathf.Abs(yaw - before) / Mathf.Max(1f, mirror.TurnSpeed) + 3f;
+            while (Mathf.Abs(yaw - mirror.Yaw) > 1e-4f)
             {
-                int before = mirror.Step;
-                yield return Aim(crank.transform.position);
-                interaction.RefreshTarget();
-                if (!Check(ReferenceEquals(interaction.CurrentTarget, crank), $"crosshair on {crankId} (got {interaction.CurrentTarget})")) yield break;
-                interaction.TryInteract();
-                if (!Check(mirror.LastResult == MirrorTurnResult.Ok, $"{crankId} turned ({mirror.LastResult})")) yield break;
-                yield return Until(() => !mirror.IsTurning, 3f);
-                yield return Wait(0.2f);
-                if (!Check(mirror.Step == (before + 1) % mirror.StepCount, $"{mirrorId} step {before} -> {mirror.Step}")) yield break;
+                if (!Check(Time.time < limit, $"{mirrorId} reaches {yaw} (at {mirror.Yaw})")) yield break;
+                float dt = Mathf.Max(Time.deltaTime, 1e-4f);
+                float input = Mathf.Clamp((yaw - mirror.Yaw) / (mirror.TurnSpeed * dt), -1f, 1f);
+                crank.Turn(input, dt);
+                yield return null;
             }
+            crank.Release();
+            yield return Wait(0.2f);
+            if (!Check(AtYaw(mirror, yaw) && mirror.TurnCount == turns + 1 && !mirror.IsCranking,
+                    $"{mirrorId} yaw {before:0.00} -> {mirror.CommittedYaw:0.00} (wanted {yaw:0.00})")) yield break;
             m_Camera.SetPitch(0f);
         }
 

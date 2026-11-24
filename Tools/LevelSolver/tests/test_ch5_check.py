@@ -256,6 +256,80 @@ class Ch5CheckTests(unittest.TestCase):
         level['mirrors'][0]['position'] = vec(0, 2, 0)
         self.invalid(level, "mirror 'M_1'", 'neither rotatable nor scalable')
 
+    def test_continuous_mirrors(self):
+        """Ch5_Mirror_Continuous_Amendment §2: yawRange [min, max] + initialYaw replaces yawSteps / initial."""
+        def continuous(lo=-40.0, hi=40.0, y0=-40.0):
+            level = base()
+            m = level['mirrors'][0]
+            del m['yawSteps'], m['initial']
+            m['yawRange'] = [lo, hi]
+            m['initialYaw'] = y0
+            return level
+        check_ch5.check(continuous())
+        level = continuous()
+        del level['mirrors'][0]['initialYaw']
+        check_ch5.check(level)                       # initialYaw defaults to 0 (JsonUtility), which must be in range
+        self.assertEqual(check_ch5.initial_yaw(level['mirrors'][0]), 0.0)
+        level = continuous(10, 40, 20)
+        del level['mirrors'][0]['initialYaw']
+        self.invalid(level, "mirror 'M_1'", 'initialYaw 0 is outside yawRange [10, 40]')
+        level = continuous()
+        level['mirrors'][0]['yawSteps'] = [0, 10]
+        self.invalid(level, "mirror 'M_1'", 'both yawRange and yawSteps')
+        self.invalid(continuous(10, 10, 10), "mirror 'M_1'", 'min < max')
+        self.invalid(continuous(-100, 90, 0), "mirror 'M_1'", 'more than 180 degrees (set wideRange for up to 360).')
+        level = continuous(-180, 90, -180)               # user 2026-11-24 (zone H): wideRange allows up to 360
+        level['mirrors'][0]['wideRange'] = True
+        check_ch5.check(level)
+        level = continuous(-200, 200, 0)
+        level['mirrors'][0]['wideRange'] = True
+        self.invalid(level, "mirror 'M_1'", 'more than 360 degrees.')
+        level = base()
+        level['mirrors'][0]['wideRange'] = True
+        self.invalid(level, "mirror 'M_1'", 'wideRange needs yawRange')
+        self.invalid(continuous(-40, 40, 41), "mirror 'M_1'", 'initialYaw 41', 'outside yawRange')
+        level = base()
+        level['mirrors'][0]['initialYaw'] = 5
+        self.invalid(level, "mirror 'M_1'", 'initialYaw needs yawRange')
+        level['mirrors'][0]['initialYaw'] = 0                # indistinguishable from absent in the C#
+        check_ch5.check(level)
+        level = continuous()
+        level['mirrors'][0]['yawRange'] = [10]
+        self.invalid(level, "mirror 'M_1'", 'yawRange must be [min, max]')
+        level = continuous(-40, 40, 0)
+        level['sun'] = dict(direction=vec(1, -0.3, 0))       # low sun: the west half of the range sends the light upward
+        self.invalid(level, "shadow surface 'SS_1'", "mirror 'M_1' yaw -40", 'upward')
+        level = continuous(20, 40, 20)
+        level['sun'] = dict(direction=vec(1, -0.3, 0))
+        check_ch5.check(level)
+
+    def test_yaw_samples_cover_the_range_every_quarter_degree(self):
+        m = dict(yawRange=[-10.0, 10.0])
+        ys = check_ch5.yaw_samples(m)
+        self.assertEqual(len(ys), 81)
+        self.assertEqual((ys[0], ys[1], ys[-1]), (-10.0, -9.75, 10.0))
+        ys = check_ch5.yaw_samples(dict(yawRange=[0.1, 1.0]))   # an end off the grid is its own sample
+        self.assertEqual(ys, [0.1, 0.35, 0.6, 0.85, 1.0])
+        self.assertEqual(check_ch5.yaw_samples(dict(yawSteps=[3, -4])), [3.0, -4.0])
+
+    def test_window_width_rule(self):
+        """§3: a window under 5 degrees may only offer what a neighbour offers (per box placement)."""
+        A, B, AB = {('S', 'a', 'b')}, {('S', 'c', 'd')}, {('S', 'a', 'b'), ('S', 'c', 'd')}
+        ok = [(-40, -10, (A,)), (-9.75, -8, (set(),)), (-7.75, 20, (B,))]
+        check_ch5.check_windows('L', 'M', ok)                               # a narrow gap that offers nothing
+        check_ch5.check_windows('L', 'M', [(-40, -10, (A,)), (-9.75, -9.75, (A,)), (-9.5, 0, (AB,))])
+        with self.assertRaises(check_ch5.Ch5Error) as ctx:                  # 1.5 degrees where both bridges hold
+            check_ch5.check_windows('L', 'M', [(-40, -10, (A,)), (-9.75, -8.25, (AB,)), (-8, 20, (B,))])
+        self.assertIn("mirror 'M': window [-9.75, -8.25] is 1.5 degrees wide (< 5)", str(ctx.exception))
+        self.assertIn('a new combination', str(ctx.exception))
+        with self.assertRaises(check_ch5.Ch5Error) as ctx:                  # a shortcut only in a sliver
+            check_ch5.check_windows('L', 'M', [(-40, -10, (A,)), (-9.75, -9.5, (A | {('S', 'x', 'y')},)), (-9.25, 20, (A,))])
+        self.assertIn("('S', 'x', 'y')", str(ctx.exception))
+        check_ch5.check_windows('L', 'M', [(-40, -10, (A,)), (-9.75, -4.75, (AB,)), (-4.5, 20, (B,))])   # exactly 5
+        # per placement: the sliver matches the neighbour without the box but adds a link with it
+        with self.assertRaises(check_ch5.Ch5Error):
+            check_ch5.check_windows('L', 'M', [(-40, -10, (A, A)), (-9.75, -9.5, (A, AB)), (-9.25, 20, (A, A))])
+
     def test_shadow_surfaces(self):
         level = base()
         level['shadowSurfaces'][0]['rule'] = 'Dark'
@@ -347,7 +421,7 @@ class Ch5CheckTests(unittest.TestCase):
             check_level_json.check(level)
 
     def test_chapter5_sandboxes_pass_and_older_levels_do_not_change(self):
-        for name in ('Sandbox_Shadow_01', 'Sandbox_Anamorph_02', 'Sandbox_Scale_02'):
+        for name in ('Sandbox_Shadow_01', 'Sandbox_Shadow_02', 'Sandbox_Anamorph_02', 'Sandbox_Scale_02'):
             path = os.path.join(LEVELS, name + '.json')
             text = read(path)
             check_level_json.check(json.loads(text), text)

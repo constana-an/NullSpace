@@ -20,8 +20,10 @@ from solve import Level, analyze  # noqa: E402
 
 LEVEL = os.path.join(ROOT, 'Assets', '_Project', 'Data', 'Levels', 'Level_C5_Monument.json')
 SIDECAR = os.path.join(SOLVER, 'levels', 'Level_C5_Monument.solver.json')
-SLIT = (-5.0, -3.6)
-STONE_AT_SLIT = (((-4.3, -15.3, 8.0), 1.4),)     # world centre / size of Box_D on 'slit_head'
+SLIT = (-5.0, -4.2)                              # 0.8 m wide, 4.75 m deep (user 2026-11-24)
+STONE_AT_SLIT = (((-4.6, -15.3, 8.0), 1.4),)     # world centre / size of Box_D on 'slit_head'
+# The three hours of the stepped design, now yaws of the continuous mirror (yawRange [130, 230], initial SE)
+SE, SW, S = 135.0, 225.0, 177.5
 
 _CACHE = {}
 
@@ -49,10 +51,10 @@ def surface(level):
     return next(s for s in level.raw['shadowSurfaces'] if s['id'] == 'S_D')
 
 
-def components(level, step, boxes=()):
+def components(level, yaw, boxes=()):
     """(lit cells reachable from the near bank edge, lit cells joined to the slit head, cell centres X, Z)."""
     from scipy import ndimage
-    area, _, _, solid = level.ch5.surface_solid(surface(level), step, boxes)
+    area, _, _, solid = level.ch5.surface_solid_at(surface(level), yaw, boxes)
     g = solid.reshape(area.nz, area.nx)
     xs = area.x0 + (np.arange(area.nx) + .5) * area.cell
     zs = area.z0 + (np.arange(area.nz) + .5) * area.cell
@@ -67,13 +69,14 @@ class ZoneDSolutionTests(unittest.TestCase):
     def test_main_solution(self):
         r = analyze(zone_d())
         self.assertTrue(r['solvable'])
-        self.assertEqual(r['shortest_length'], 8)
+        self.assertEqual(r['shortest_length'], 7)
         self.assertEqual(r['shortest_solution_count'], 2)      # push the stone west or east of the slit
         self.assertEqual(r['dead_state_count'], 0)
         for sol in r['solutions']:
-            self.assertEqual(sol[:5], ['mirror M_D 0->1 @Crank_D_Near', 'mirror M_D 1->2 @Crank_D_Near',
+            # one grab from the SE window (middle 150) to the slit window (middle 177.5)
+            self.assertEqual(sol[:4], ['mirror M_D 150.00->177.50 @Crank_D_Near',
                                        'traverse D2_N->D3_S', 'box-via Box_D D3_E->D2_H', 'traverse D3_S->D2_N'])
-            self.assertIn(sol[5], ('box Box_D slit_head->aside_w', 'box Box_D slit_head->aside_e'))
+            self.assertIn(sol[4], ('box Box_D slit_head->aside_w', 'box Box_D slit_head->aside_e'))
             self.assertEqual(sol[-1], 'traverse D1_N->H1_D')
 
     def test_each_mechanic_is_necessary(self):
@@ -106,38 +109,50 @@ class ZoneDSolutionTests(unittest.TestCase):
 class ZoneDGeometryTests(unittest.TestCase):
     def test_light_per_hour(self):
         level = zone_d()
-        expected = {0: (0.748, -0.237, -0.620), 1: (-0.778, -0.301, -0.552), 2: (0.001, -0.219, -0.976)}
-        for step, want in expected.items():
-            light = level.ch5.light(surface(level), step)
+        expected = {SE: (0.748, -0.237, -0.620), SW: (-0.778, -0.301, -0.552), S: (0.001, -0.219, -0.976)}
+        for yaw, want in expected.items():
+            light = level.ch5.light_at(surface(level), yaw)
             np.testing.assert_allclose(light, want, atol=2e-3)
             self.assertLess(light[1], -0.2)                     # check_ch5: the light must fall onto the surface
 
     def test_only_the_slit_hour_crosses(self):
         level = zone_d()
-        for step in range(3):
-            near, far, X, Z = components(level, step)
-            self.assertEqual(bool((near & far).any()), step == 2, step)
+        for yaw in (SE, SW, S):
+            near, far, X, Z = components(level, yaw)
+            self.assertEqual(bool((near & far).any()), yaw == S, yaw)
+
+    def test_windows(self):
+        """Continuous (0.25 deg scan, support model): the far bank is joined in one window around S, 14.5 degrees wide
+        (user 2026-11-24: 10-15, the 0.8 m slit is a 4.75 m passage); the stone on the slit head cuts it there."""
+        level = zone_d()
+        ws = level.ch5.mirror_windows('M_D')
+        far = [w for w in ws if any('D2_FarBank' in (a, b) for _, a, b in w.links[0])]
+        self.assertEqual([(w.lo, w.hi) for w in far], [(170.25, 184.75)])
+        configs = level.ch5.mirror_box_configs('M_D')
+        slit = configs.index(STONE_AT_SLIT)
+        self.assertFalse(any('D2_FarBank' in (a, b) for _, a, b in far[0].links[slit]), 'the stone on the slit head cuts it')
+        self.assertEqual(level.ch5.dominated_windows('M_D'), frozenset())
 
     def test_wrong_hours_leave_an_unjumpable_gap(self):
         """Hours 0 / 1 light a lot of the near half; nothing near-connected comes within 4.5 m of the slit head."""
         level = zone_d()
-        for step in (0, 1):
-            near, far, X, Z = components(level, step)
+        for yaw in (SE, SW):
+            near, far, X, Z = components(level, yaw)
             fx = np.concatenate([X[far], np.linspace(SLIT[0] + .35, SLIT[1] - .35, 5)])
             fz = np.concatenate([Z[far], np.full(5, 7.0)])
             nx, nz = X[near], Z[near]
             gap = math.sqrt(min(((nx - x) ** 2 + (nz - z) ** 2).min() for x, z in zip(fx, fz)))
-            self.assertGreater(gap, 6.0, step)
+            self.assertGreater(gap, 6.0, yaw)
 
     def test_stone_shadow_cuts_the_strip_by_more_than_a_jump(self):
         level = zone_d()
-        near, far, X, Z = components(level, 2, STONE_AT_SLIT)
+        near, far, X, Z = components(level, S, STONE_AT_SLIT)
         self.assertFalse(far.any())
         self.assertLess(Z[near].max(), 7.0 - 4.5 - 1.0)        # the lit strip stops > 5.5 m short of the far bank
-        near, far, X, Z = components(level, 2)
+        near, far, X, Z = components(level, S)
         strip = X[near]
-        width = strip.max() - strip.min() + 0.0625     # whole cells only: the 1.4 m slit lights a 1.31 m strip
-        self.assertTrue(1.25 <= width <= 1.4, width)
+        width = strip.max() - strip.min() + 0.0625     # whole cells only: the 0.8 m slit lights a ~0.7 m strip
+        self.assertTrue(0.6 <= width <= 0.8, width)
 
     def test_stone_blocks_the_d3_ray_and_leaves_with_its_centre_first(self):
         """The ray lands under the stone; pushed east, the stone's centre crosses the chute plane (x 3.125) before its

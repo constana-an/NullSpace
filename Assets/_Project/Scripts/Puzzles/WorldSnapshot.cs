@@ -24,11 +24,15 @@ namespace NullSpace.Puzzles
     /// every mirror (<see cref="mirrors"/>), the anamorph figures that are real (<see cref="figures"/>) and, in the graph,
     /// the concealed sockets already revealed. Version 1 files still load: no scales (every room at its initial ×1
     /// default), mirrors at their initial step, nothing revealed.
+    ///
+    /// Version 3 (Ch5_Mirror_Continuous_Amendment §2, 2026-11-24): a mirror is stored by its yaw (<c>yaw</c>, degrees;
+    /// stepped mirrors their step's yaw). Version 2 files still load: their <c>step</c> is turned into the yaw of that
+    /// step by <see cref="MirrorYaws"/> / <see cref="ValidateMechanics"/> (both need the level).
     /// </summary>
     [Serializable]
     public sealed class WorldSnapshot
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
         /// <summary>The oldest checkpoint format <see cref="FromJson"/> still reads.</summary>
         public const int OldestVersion = 1;
 
@@ -49,12 +53,15 @@ namespace NullSpace.Puzzles
             public string level;
         }
 
-        /// <summary>Ch5 §3.3: one mirror's current step index.</summary>
+        /// <summary>Ch5 §3.3: one mirror's state: its yaw (v3); <c>step</c> is what v2 files hold.</summary>
         [Serializable]
         public sealed class MirrorStepData
         {
             public string id;
-            public int step;
+            /// <summary>v2 only: the step index (v3 writes -1).</summary>
+            public int step = -1;
+            /// <summary>v3: the committed yaw, degrees.</summary>
+            public float yaw;
         }
 
         [Serializable]
@@ -97,6 +104,8 @@ namespace NullSpace.Puzzles
         [NonSerialized] Dictionary<string, string> m_BoxHomeZone;
         [NonSerialized] Dictionary<string, string> m_MirrorZone;
         [NonSerialized] Dictionary<string, string> m_FigureZone;
+        /// <summary>Loaded from a v2 file: <see cref="mirrors"/> hold steps, not yaws.</summary>
+        [NonSerialized] bool m_MirrorStepsOnly;
 
         /// <summary>Hex SHA-256 of the level JSON text (UTF-8): a checkpoint only loads into the same level data.</summary>
         public static string LayoutHash(string levelJson)
@@ -188,16 +197,13 @@ namespace NullSpace.Puzzles
         /// from <see cref="Capture"/>). Replaces the lists and sorts them by id; null = none.
         /// </summary>
         public void RecordMechanics(IEnumerable<(string roomId, ScaleLevel level)> roomScales,
-            IEnumerable<(string mirrorId, int step)> mirrorSteps, IEnumerable<string> realFigures)
+            IEnumerable<(string mirrorId, float yaw)> mirrorYaws, IEnumerable<string> realFigures)
         {
             scales = new List<RoomScaleData>();
             if (roomScales != null)
                 foreach (var (roomId, level) in roomScales) scales.Add(new RoomScaleData { roomId = roomId, level = level.ToString() });
             scales.Sort((a, b) => string.CompareOrdinal(a.roomId, b.roomId));
-            mirrors = new List<MirrorStepData>();
-            if (mirrorSteps != null)
-                foreach (var (mirrorId, step) in mirrorSteps) mirrors.Add(new MirrorStepData { id = mirrorId, step = step });
-            mirrors.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+            RecordMirrorYaws(mirrorYaws?.Select(m => new KeyValuePair<string, float>(m.mirrorId, m.yaw)));
             figures = realFigures != null ? new List<string>(realFigures) : new List<string>();
             figures.Sort(StringComparer.Ordinal);
         }
@@ -206,12 +212,13 @@ namespace NullSpace.Puzzles
         /// Ch5 §3.3 (v2): replaces only <see cref="mirrors"/> (sorted by id), leaving scales and figures as they are, so
         /// each mechanism's runtime records its own part. Null = none.
         /// </summary>
-        public void RecordMirrorSteps(IEnumerable<KeyValuePair<string, int>> steps)
+        public void RecordMirrorYaws(IEnumerable<KeyValuePair<string, float>> yaws)
         {
             mirrors = new List<MirrorStepData>();
-            if (steps != null)
-                foreach (KeyValuePair<string, int> step in steps) mirrors.Add(new MirrorStepData { id = step.Key, step = step.Value });
+            if (yaws != null)
+                foreach (KeyValuePair<string, float> m in yaws) mirrors.Add(new MirrorStepData { id = m.Key, step = -1, yaw = m.Value });
             mirrors.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+            m_MirrorStepsOnly = false;
         }
 
         /// <summary>
@@ -224,14 +231,23 @@ namespace NullSpace.Puzzles
             figures.Sort(StringComparer.Ordinal);
         }
 
-        /// <summary>Ch5 §3.3: the saved mirror steps by id (a mirror not listed is at its initial step).</summary>
-        public Dictionary<string, int> MirrorSteps()
+        /// <summary>
+        /// Ch5 §3.3: the saved mirror yaws by id (a mirror not listed is at its initial yaw). A v2 file's steps become
+        /// their steps' yaws (<paramref name="layout"/> is needed for that; unknown mirrors are left out).
+        /// </summary>
+        public Dictionary<string, float> MirrorYaws(LevelLayout layout)
         {
-            var steps = new Dictionary<string, int>(StringComparer.Ordinal);
-            if (mirrors != null)
-                foreach (MirrorStepData m in mirrors)
-                    if (m != null && m.id != null) steps[m.id] = m.step;
-            return steps;
+            var yaws = new Dictionary<string, float>(StringComparer.Ordinal);
+            if (mirrors == null) return yaws;
+            foreach (MirrorStepData m in mirrors)
+            {
+                if (m == null || m.id == null) continue;
+                if (!m_MirrorStepsOnly) { yaws[m.id] = m.yaw; continue; }
+                MirrorLayout mirror = layout?.mirrors?.Find(x => x.id == m.id);
+                if (mirror == null) continue;
+                yaws[m.id] = !mirror.IsContinuous && m.step >= 0 && m.step < mirror.yawSteps.Count ? mirror.yawSteps[m.step] : mirror.StartYaw;
+            }
+            return yaws;
         }
 
         /// <summary>
@@ -257,8 +273,21 @@ namespace NullSpace.Puzzles
                 MirrorLayout mirror = step != null && layout.mirrors != null ? layout.mirrors.Find(m => m.id == step.id) : null;
                 if (mirror == null) throw new FormatException($"World snapshot names unknown mirror '{step?.id}'.");
                 if (!seen.Add("mirror " + mirror.id)) throw new FormatException($"World snapshot lists mirror '{mirror.id}' twice.");
-                if (step.step < 0 || step.step >= mirror.yawSteps.Count)
-                    throw new FormatException($"World snapshot step {step.step} of mirror '{mirror.id}' is out of range.");
+                if (m_MirrorStepsOnly)
+                {
+                    // v2: a step index; a continuous mirror never had one (its level JSON changed, so the hash refuses it first).
+                    if (mirror.IsContinuous)
+                        throw new FormatException($"World snapshot gives continuous mirror '{mirror.id}' a step.");
+                    if (step.step < 0 || step.step >= mirror.yawSteps.Count)
+                        throw new FormatException($"World snapshot step {step.step} of mirror '{mirror.id}' is out of range.");
+                }
+                else if (mirror.IsContinuous)
+                {
+                    if (float.IsNaN(step.yaw) || step.yaw < mirror.YawMin - 1e-3f || step.yaw > mirror.YawMax + 1e-3f)
+                        throw new FormatException($"World snapshot yaw {step.yaw} of mirror '{mirror.id}' is outside its yawRange.");
+                }
+                else if (!mirror.yawSteps.Exists(y => Mathf.Abs(y - step.yaw) < 1e-3f))
+                    throw new FormatException($"World snapshot yaw {step.yaw} of mirror '{mirror.id}' is none of its yawSteps.");
             }
             foreach (string id in figures)
             {
@@ -295,6 +324,12 @@ namespace NullSpace.Puzzles
                 snapshot.scales = new List<RoomScaleData>();
                 snapshot.mirrors = new List<MirrorStepData>();
                 snapshot.figures = new List<string>();
+                snapshot.version = CurrentVersion;
+            }
+            if (snapshot.version < 3)
+            {
+                // v2: mirrors by step index; MirrorYaws / ValidateMechanics read them with the level.
+                snapshot.m_MirrorStepsOnly = true;
                 snapshot.version = CurrentVersion;
             }
             snapshot.scales ??= new List<RoomScaleData>();
@@ -418,7 +453,10 @@ namespace NullSpace.Puzzles
             if (scales != null)
                 foreach (RoomScaleData scale in scales) if (Room(scale.roomId)) lines.Add($"scale {scale.roomId} level={scale.level}");
             if (mirrors != null)
-                foreach (MirrorStepData mirror in mirrors) if (Mirror(mirror.id)) lines.Add($"mirror {mirror.id} step={mirror.step}");
+                foreach (MirrorStepData mirror in mirrors)
+                    if (Mirror(mirror.id))
+                        lines.Add(m_MirrorStepsOnly ? $"mirror {mirror.id} step={mirror.step}"
+                            : $"mirror {mirror.id} yaw={mirror.yaw.ToString("0.###", CultureInfo.InvariantCulture)}");
             if (figures != null)
                 foreach (string id in figures) if (Figure(id)) lines.Add($"figure {id}");
             foreach (RoomPoseData pose in rooms)

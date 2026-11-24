@@ -69,9 +69,13 @@ class SandboxTests(unittest.TestCase):
     def test_shadow_01(self):
         r = self.solve('Sandbox_Shadow_01')
         self.assertTrue(r['solvable'])
-        self.assertEqual(r['solutions'], [['mirror M_1 0->1 @Crank_Near', 'mirror M_1 1->2 @Crank_Near',
-                                           'mirror M_1 2->3 @Crank_Near', 'mirror M_1 3->0 @Crank_Island',
-                                           'traverse H_01->E_01']])
+        # Support model (user 2026-11-24, thin strips walkable): at step 2 a sliver of P1's shadow already reaches the
+        # island, so the third turn can also be made there; both orders are 5 moves.
+        self.assertEqual(sorted(r['solutions']), [
+            ['mirror M_1 0->1 @Crank_Near', 'mirror M_1 1->2 @Crank_Near', 'mirror M_1 2->3 @Crank_Island',
+             'mirror M_1 3->0 @Crank_Island', 'traverse H_01->E_01'],
+            ['mirror M_1 0->1 @Crank_Near', 'mirror M_1 1->2 @Crank_Near', 'mirror M_1 2->3 @Crank_Near',
+             'mirror M_1 3->0 @Crank_Island', 'traverse H_01->E_01']])
         self.assertEqual(r['dead_state_count'], 0)
         self.assert_unsolvable('Sandbox_Shadow_01', 'mirror', 'mirror:M_1')
         self.assertTrue(self.solve('Sandbox_Shadow_01', 'box')['solvable'], 'the box is only a caster here')
@@ -192,6 +196,55 @@ class MechanicTests(unittest.TestCase):
         moves = [mv for mv, _ in lv.moves(lv.initial())]
         self.assertIn(('mirror', 'M_1', 0, 1, 'Crank_Near'), moves)
         self.assertFalse(any(mv[0] == 'mirror' and mv[4] == 'Crank_Island' for mv in moves), 'island crank out of reach')
+
+    def test_continuous_mirror_windows(self):
+        """Ch5_Mirror_Continuous_Amendment §4: a yawRange mirror is scanned every 0.25 degrees and merged into windows;
+        a grab turns to any other window; the solution names the windows' middle yaws."""
+        level = load('Sandbox_Shadow_01')
+        m = level['mirrors'][0]
+        del m['yawSteps'], m['initial']
+        m['yawRange'], m['initialYaw'] = [-45, 45], -40
+        lv = Level(level)
+        ws = lv.ch5.mirror_windows('M_1')
+        self.assertEqual([(w.lo, w.hi) for w in ws], [(-45.0, -10.75), (-10.5, 0.25), (0.5, 45.0)])   # support model + gap jumps
+        self.assertEqual([w.body for w in ws], [(-45.0, -24.75), (-10.5, 0.25), (14.0, 45.0)])        # body model holds too
+        joins = [{tuple(sorted((a, b))) for _, a, b in w.links[0]} for w in ws]
+        self.assertEqual(joins, [{('Bank_Far', 'Island')}, set(), {('Bank_Near', 'Island')}])
+        for w in ws:                       # the middle sample carries the window's signature
+            self.assertTrue(w.lo <= w.yaw <= w.hi)
+        state = lv.initial()
+        self.assertEqual(state.mirrors, (0,))
+        moves = [mv for mv, _ in lv.moves(state) if mv[0] == 'mirror']
+        self.assertEqual(sorted((mv[2], mv[3]) for mv in moves if mv[4] == 'Crank_Near'),
+                         [(-35.0, -5.25), (-35.0, 29.5)])
+        r = analyze(lv)
+        self.assertTrue(r['solvable'])
+        self.assertEqual(r['solutions'][0], ['mirror M_1 -35.00->29.50 @Crank_Near',
+                                             'mirror M_1 29.50->-35.00 @Crank_Island', 'traverse H_01->E_01'])
+        self.assertFalse(analyze(lv, forbid='mirror')['solvable'])
+        self.assertIn('M_1 w2 [0.50, 45.00] width 44.50 mid 29.50 body [14.00, 45.00]: Bank_Near~Island', lv.ch5.window_report('M_1'))
+
+    def test_continuous_mirror_box_placements(self):
+        """Box spots in the mirror's room are part of the window signature (one set per placement, [0] = no box)."""
+        level = load('Sandbox_Shadow_01')
+        m = level['mirrors'][0]
+        del m['yawSteps'], m['initial']
+        m['yawRange'], m['initialYaw'] = [-45, 45], -40
+        lv = Level(level)
+        configs = lv.ch5.mirror_box_configs('M_1')
+        self.assertEqual(configs[0], ())
+        self.assertTrue(all(len(w.links) == len(configs) for w in lv.ch5.mirror_windows('M_1')))
+
+    def test_narrow_window_is_refused(self):
+        """A yawRange whose only useful window is a sliver fails the width rule when the level is loaded."""
+        import check_ch5
+        level = load('Sandbox_Shadow_01')
+        m = level['mirrors'][0]
+        del m['yawSteps'], m['initial']
+        m['yawRange'], m['initialYaw'] = [-11.5, 12], -11.5    # the far bridge only in [-11.5, -10.75] (support model + jumps)
+        with self.assertRaises(check_ch5.Ch5Error) as ctx:
+            Level(level)
+        self.assertIn("mirror 'M_1': window [-11.5", str(ctx.exception))
 
     def test_forbid_specs(self):
         lv = Level(load('Sandbox_Scale_02'))

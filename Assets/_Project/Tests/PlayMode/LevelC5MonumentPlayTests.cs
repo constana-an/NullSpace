@@ -61,7 +61,7 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return Run(null, "HW", 120f, r => r.WrongStandInS3 = true);
             Assert.AreEqual("Room_W1", RoomName);
-            Assert.AreEqual(1, Mirrors.Mirror("M_H").Step);
+            Assert.AreEqual(LevelC5MonumentAutoplay.HubWest, Mirrors.Mirror("M_H").CommittedYaw, 0.01f, "the hub mirror in the west window");
             Assert.AreEqual(1, Puzzle.MirrorTurns, "one mirror turn so far");
             Assert.AreEqual(0, Mirrors.FallCount);
         }
@@ -101,7 +101,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(G.IsPowered("Socket_N3_N"), "the third lock is open");
             MovableBody stone = MovableBody.All.Single(b => b.Id == "Box_D");
             Assert.AreEqual(-15.3f, stone.transform.position.y, 0.03f, "the stone stands on the bank, not on the kerb");
-            Assert.AreEqual(2, Puzzle.MirrorTurns);
+            Assert.AreEqual(1, Puzzle.MirrorTurns, "one grab straight into the slit window");
         }
 
         /// <summary>
@@ -125,17 +125,18 @@ namespace NullSpace.Tests.PlayMode
                 Assert.Less(r.bounds.max.z, 112f, $"{r.name} is within 6 m of the eye (z 106), not on the wall at z 120");
         }
 
-        /// <summary>The whole level from the spawn to the exit (what the build's -autoplay runs): 19 counted moves.</summary>
+        /// <summary>The whole level from the spawn to the exit (what the build's -autoplay runs): 14 counted moves
+        /// (mirrors turn continuously since 2026-11-24: one grab per hour change instead of one per step).</summary>
         [UnityTest, Timeout(2400000)]
-        public IEnumerator MainSolution_SpawnToExit_19Moves()
+        public IEnumerator MainSolution_SpawnToExit_14Moves()
         {
             yield return Run(null, null, 1500f);
             Assert.IsTrue(Puzzle.State == PuzzleState.Completing || Puzzle.IsComplete, "level complete");
-            Assert.AreEqual(19, Puzzle.Moves);
+            Assert.AreEqual(14, Puzzle.Moves);
             Assert.AreEqual(1, Puzzle.Rotations);
             Assert.AreEqual(1, Puzzle.Connects);
             Assert.AreEqual(7, Puzzle.Scales);
-            Assert.AreEqual(10, Puzzle.MirrorTurns);
+            Assert.AreEqual(5, Puzzle.MirrorTurns);
         }
 
         /// <summary>
@@ -150,9 +151,9 @@ namespace NullSpace.Tests.PlayMode
             yield return Run("W", "N5", 1200f, r => { r.TeachingLineInN = true; r.NaturalStance = true; });
             Assert.AreEqual("Room_N5", RoomName);
             Assert.AreEqual(ScaleLevel.Double, Shell("Room_N4").CurrentScale);
-            Assert.AreEqual(2, Mirrors.Mirror("M_N").Step);
+            Assert.AreEqual(LevelC5MonumentAutoplay.SphereNorthEast, Mirrors.Mirror("M_N").CommittedYaw, 0.01f);
             Assert.IsFalse(G.IsConcealed("Socket_N5_N"));
-            int hub = Mirrors.Mirror("M_H").Step, crypt = Mirrors.Mirror("M_D").Step;
+            float hub = Mirrors.Mirror("M_H").CommittedYaw, crypt = Mirrors.Mirror("M_D").CommittedYaw;
 
             Puzzle.RequestZoneReset();
             yield return WaitUntil(() => Puzzle.State == PuzzleState.Resetting, 2f);
@@ -161,11 +162,11 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Room_N1", RoomName, "zone N's first checkpoint is in N1");
             Assert.Less(Vector3.Distance(Motor.FeetPosition, new Vector3(0f, 0f, 22f)), 0.5f, $"on cp_n1 (feet {Motor.FeetPosition})");
             Assert.AreEqual(ScaleLevel.One, Shell("Room_N4").CurrentScale, "N4 back to ×1");
-            Assert.AreEqual(0, Mirrors.Mirror("M_N").Step, "the sphere's mirror back on its first hour");
+            Assert.AreEqual(Mirrors.Mirror("M_N").InitialYaw, Mirrors.Mirror("M_N").CommittedYaw, 1e-4f, "the sphere's mirror back on its initial yaw");
             Assert.IsTrue(G.IsConcealed("Socket_N5_N"), "the star-hole door is a wall again");
             Assert.IsFalse(Figures.Figure("F_N").IsReal);
-            Assert.AreEqual(hub, Mirrors.Mirror("M_H").Step, "the hub (zone H) is not reset");
-            Assert.AreEqual(crypt, Mirrors.Mirror("M_D").Step, "the crypt (zone D) is not reset");
+            Assert.AreEqual(hub, Mirrors.Mirror("M_H").CommittedYaw, 1e-4f, "the hub (zone H) is not reset");
+            Assert.AreEqual(crypt, Mirrors.Mirror("M_D").CommittedYaw, 1e-4f, "the crypt (zone D) is not reset");
             foreach (string lockDoor in new[] { "Socket_N1_N", "Socket_N2_N", "Socket_N3_N" })
                 Assert.IsTrue(G.IsPowered(lockDoor), lockDoor + " stays open: the wings are kept");
 

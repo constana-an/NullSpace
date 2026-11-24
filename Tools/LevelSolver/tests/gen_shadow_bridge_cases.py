@@ -34,6 +34,10 @@ HALL = dict(sun=(0, -1, 0), tilt=25.67, surfaceY=12, area=(-10, 10, -6, 16), bou
 
 CASES = [dict(HALL, name=f'hall_step{i}', yaw=yaw, light=False) for i, yaw in enumerate((-37.5, -12.5, 12.5, 37.5))]
 CASES += [dict(HALL, name='hall_light_step3', yaw=37.5, light=True)]
+# Continuous mirrors (Ch5_Mirror_Continuous_Amendment §4): Sandbox_Shadow_02 is the hall with yawRange [-45, 45]; the
+# solver's 0.25-degree windows are [-45, -24.75] (island <-> far bank), [-24.5, 13.75] (nothing), [14, 45] (near bank
+# <-> island). One sample on each side of both window edges: the reach from the banks must change exactly there.
+CASES += [dict(HALL, name=f'hall_yaw{yaw:g}', yaw=yaw, light=False) for yaw in (-24.75, -24.5, 13.75, 14.0)]
 CASES += [dict(name='oblique_two_casters', sun=(0.35, -1, 0.2), tilt=30, yaw=15, surfaceY=4, light=False,
                area=(-4, 4, -3, 3), bounds=(-6, 6, -5, 5),
                platforms=[('West', -6, -5, 2, 10), ('East', 4, -5, 2, 10)],

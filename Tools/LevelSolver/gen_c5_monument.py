@@ -97,7 +97,11 @@ def zone_s():
 
 
 H_TILT = 30.0
-H_YAWS = [180.0, -90.0, 0.0, 90.0]               # rest (light south, no bridge), west, north, east
+# Mirrors turn continuously (Ch5_Mirror_Continuous_Amendment, 2026-11-24): yawRange + initialYaw; the solver scans
+# every 0.25 degrees and merges windows (ch5_model.mirror_windows). The window bounds are in each zone doc's review.
+H_RANGE = [-180.0, 90.0]                        # south (rest) at the -180 stop, west, north, east at the +90 stop
+H_INITIAL = -180.0                              # rest: light south, the obelisk's shadow lies on the south bridge
+H_WIDE = True                                   # span 270 > 180: zone H's exception (user, 2026-11-24, amendment §2)
 
 
 def zone_h():
@@ -114,7 +118,7 @@ def zone_h():
           block('H1_MirrorPost', 0, 10.6, -3.5, 0.6, 3.2, 0.6)]
     EXTRA['casters'].append({'id': 'C_H_Obelisk', 'roomId': 'Room_H1', 'center': V(0, 5, 0), 'size': V(1.8, 10, 1.8)})
     EXTRA['mirrors'].append({'id': 'M_H', 'roomId': 'Room_H1', 'position': V(0, 4.2, -3.5), 'tilt': H_TILT,
-                             'yawSteps': H_YAWS, 'initial': 0, 'cranks': [
+                             'yawRange': H_RANGE, 'initialYaw': H_INITIAL, 'wideRange': H_WIDE, 'cranks': [
                                  {'id': 'Crank_H_Island', 'position': V(2.5, 0, -3)},
                                  {'id': 'Crank_H_W', 'position': V(-13.5, 0, 2.5)},
                                  {'id': 'Crank_H_E', 'position': V(13.5, 0, -2.5)},
@@ -223,17 +227,22 @@ def zone_e():
 
 
 D_TILT = 33.5
-D_YAWS = [135.0, -135.0, 177.5]                 # light SE (initial), SW, S (the slit hour; 177.5 cancels the sun's x drift)
+D_RANGE = [130.0, 230.0]                        # light SE .. S (through the slit) .. SW
+D_INITIAL = 135.0                               # light SE (initial)
 D_BANK = 4.0                                    # crypt bank top above the crypt floor (world y -16)
-D_SLIT = (-5.0, -3.6)                           # the one gap in the screen of piers (x, world), 1.4 m wide
+D_SLIT = (-5.0, -4.2)                           # the one gap in the screen of piers (x, world), 0.8 m wide
+D_PIER_DEPTH = 4.75                             # screen depth along z (z 2.25 .. 7, ending at the far bank): the slit is a
+                                                # 4.75 m passage, so light gets through only within ~15 degrees of yaw
+                                                # (user 2026-11-24: aiming window 10-15, shallowest depth; support model
+                                                # + gap jumps: 14.5 degrees, 4.5 m gave 15.25)
 D_BOX = 1.4                                     # the crypt stone: taller than a jump (no riding), wider than the slit
 D_SENSOR = (2.45, 0.5)                          # D3-local floor point the D3 sun ray lands on (under the stone)
 
 
 def zone_d():
     """D crypt (Zone_D_v0.1.md): light-rule bridge x box. Crypt floor y = -20 (world), banks y = -16.
-    D2: a screen of stone piers stands in the 14 m chasm along the far bank, with one 1.4 m slit. The mirror (far side,
-    high) throws a low, raking light; only in its third hour (light due south) does the light pass the slit and paint a
+    D2: a screen of stone piers (4.75 m deep) stands in the 14 m chasm along the far bank, with one 0.8 m slit. The mirror (far side,
+    high) throws a low, raking light; only around due south (a 14.5 degree window) does the light pass the slit passage and paint a
     walkable strip across the light-rule surface. D3: the end room's sun ray lands on a stone (1.4 m box) standing on
     the sensor in a niche; the stone only moves east, through an object-only chute that drops it from the crypt ceiling
     onto the head of the light strip, where its long shadow cuts the way back. Push it aside behind the piers."""
@@ -258,13 +267,14 @@ def zone_d():
         piers += [(round(x0 + w * i, 3), round(x0 + w * (i + 1), 3)) for i in range(n)]
     for i, (x0, x1) in enumerate(piers, 1):
         cx = round((x0 + x1) / 2, 6)
-        crypt.append(block(f'D2_Pier{i:02d}', cx, b, 6.5, round(x1 - x0, 6), 2 * b, 1))
-        EXTRA['casters'].append({'id': f'C_D_Pier{i:02d}', 'roomId': 'Room_D2', 'center': V(cx, -14, 6.5),
-                                 'size': V(round(x1 - x0, 6), 4, 1)})
+        pz = 7 - D_PIER_DEPTH / 2
+        crypt.append(block(f'D2_Pier{i:02d}', cx, b, pz, round(x1 - x0, 6), 2 * b, D_PIER_DEPTH))
+        EXTRA['casters'].append({'id': f'C_D_Pier{i:02d}', 'roomId': 'Room_D2', 'center': V(cx, -14, pz),
+                                 'size': V(round(x1 - x0, 6), 4, D_PIER_DEPTH)})
     slit = (s0 + s1) / 2
     crypt.append(block('D2_MirrorPost', slit, b + 1.55, 13.5, 0.6, 3.1, 0.6))
     EXTRA['mirrors'].append({'id': 'M_D', 'roomId': 'Room_D2', 'position': V(slit, -12.6, 13.5), 'tilt': D_TILT,
-                             'yawSteps': D_YAWS, 'initial': 0, 'cranks': [
+                             'yawRange': D_RANGE, 'initialYaw': D_INITIAL, 'cranks': [
                                  {'id': 'Crank_D_Near', 'position': V(slit + 2.2, -16, -8.6)},
                                  {'id': 'Crank_D_Far', 'position': V(slit + 3.0, -16, 10)}]})
     EXTRA['shadowSurfaces'].append({'id': 'S_D', 'roomId': 'Room_D2', 'rule': 'Light', 'y': -16.0,
@@ -304,7 +314,8 @@ def zone_d():
 
 
 N_TILT = 40.0
-N_YAWS = [-80.0, 3.0, 50.0]                     # light WNW (initial, nothing crosses), N (straight strip), NE (both bridges)
+N_RANGE = [-80.0, 64.0]                         # WNW (nothing crosses) .. N (straight strip) .. NE (both bridges) .. the strip fades (> 65 the light is too flat)
+N_INITIAL = -80.0
 N_SLIT = (-5.3, -2.7)                           # the one gap in the south screen (x, N5-local), 2.6 m wide, 1 m deep
 N_SCREEN_TOP = 16.5                             # screen piers stand on the south landing (y 12) up to 16.5
 N_SARC = (-3.0, -1.0, 3.0, 6.0, 3.0)            # sarcophagus x0, x1, z0, z1, height (on the cenotaph top, y 16)
@@ -366,7 +377,7 @@ def zone_n():
     mx = (s0 + s1) / 2
     fx.append(block('N5_MirrorPost', mx, 13.55, -17.5, 0.6, 3.1, 0.6))
     EXTRA['mirrors'].append({'id': 'M_N', 'roomId': 'Room_N5', 'position': W(mx, 15.4, -17.5), 'tilt': N_TILT,
-                             'yawSteps': N_YAWS, 'initial': 0,
+                             'yawRange': N_RANGE, 'initialYaw': N_INITIAL,
                              'cranks': [{'id': 'Crank_N_S', 'position': W(3.0, 12, -17.0)}]})
     EXTRA['shadowSurfaces'] += [
         {'id': 'S_NL', 'roomId': 'Room_N5', 'rule': 'Light', 'y': 12 + oy,

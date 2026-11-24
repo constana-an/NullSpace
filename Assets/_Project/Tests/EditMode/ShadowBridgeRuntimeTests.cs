@@ -210,20 +210,21 @@ namespace NullSpace.Tests.EditMode
         // ------------------------------------------------------------------ snapshots
 
         [Test]
-        public void MirrorSteps_RoundTripThroughACheckpointFile_AndKeepTheOtherLists()
+        public void MirrorYaws_RoundTripThroughACheckpointFile_AndKeepTheOtherLists()
         {
             LevelLayout level = Sandbox();
+            float last = level.mirrors[0].yawSteps[3];
             var snapshot = new WorldSnapshot { levelId = level.levelId };
             snapshot.RecordMechanics(null, null, new[] { "F_x" });
-            snapshot.RecordMirrorSteps(new Dictionary<string, int> { ["M_1"] = 3 });
+            snapshot.RecordMirrorYaws(new Dictionary<string, float> { ["M_1"] = last });
             CollectionAssert.AreEqual(new[] { "F_x" }, snapshot.figures, "figures untouched");
             WorldSnapshot loaded = WorldSnapshot.FromJson(snapshot.ToJson());
-            Assert.AreEqual(3, loaded.MirrorSteps()["M_1"]);
+            Assert.AreEqual(last, loaded.MirrorYaws(level)["M_1"]);
             loaded.figures.Clear();
             Assert.DoesNotThrow(() => loaded.ValidateMechanics(level));
-            loaded.mirrors[0].step = 4;
-            Assert.Throws<System.FormatException>(() => loaded.ValidateMechanics(level), "step out of range");
-            Assert.AreEqual(0, new WorldSnapshot().MirrorSteps().Count, "none listed = every mirror at its initial step");
+            loaded.mirrors[0].yaw = last + 1f;
+            Assert.Throws<System.FormatException>(() => loaded.ValidateMechanics(level), "not one of the steps");
+            Assert.AreEqual(0, new WorldSnapshot().MirrorYaws(level).Count, "none listed = every mirror at its initial yaw");
         }
 
         [Test]

@@ -38,11 +38,16 @@ namespace NullSpace.Puzzles
         public ShadowGrid Grid { get; }
         public IReadOnlyList<(string id, Rect rect)> Platforms => m_Platforms;
         public IReadOnlyList<Caster> Casters => m_Casters;
+        /// <summary>Stepped mirrors: number of steps; continuous mirrors: 0 (use the yaw overloads).</summary>
         public int StepCount => m_Lights.Length;
+        /// <summary>The mirror turns continuously (<see cref="MirrorLayout.yawRange"/>).</summary>
+        public bool IsContinuous => m_Mirror.IsContinuous;
 
         readonly List<(string id, Rect rect)> m_Platforms = new List<(string, Rect)>();
         readonly List<Caster> m_Casters = new List<Caster>();
         readonly Vector3[] m_Lights;
+        readonly LevelLayout m_Level;
+        readonly MirrorLayout m_Mirror;
 
         public ShadowSurfaceModel(LevelLayout level, ShadowSurfaceLayout surface)
         {
@@ -63,7 +68,9 @@ namespace NullSpace.Puzzles
             Grid = new ShadowGrid(a.xMin, a.zMin, a.xMax, a.zMax, ShadowBridgeMath.CellSize, m_Platforms);
             foreach (CasterLayout caster in level.casters)
                 if (caster.roomId == room.roomId) m_Casters.Add(new Caster(caster.id, caster.center, caster.size));
-            m_Lights = new Vector3[mirror.yawSteps.Count];
+            m_Level = level;
+            m_Mirror = mirror;
+            m_Lights = new Vector3[mirror.IsContinuous ? 0 : mirror.yawSteps.Count];
             for (int step = 0; step < m_Lights.Length; step++) m_Lights[step] = level.LightOf(mirror, step);
         }
 
@@ -90,18 +97,30 @@ namespace NullSpace.Puzzles
         /// <summary>Light (direction of travel) at mirror step <paramref name="step"/>.</summary>
         public Vector3 Light(int step) => m_Lights[step];
 
+        /// <summary>Light with the mirror normal at <paramref name="yaw"/> degrees (continuous mirrors; any yaw works).</summary>
+        public Vector3 LightAtYaw(float yaw) => m_Level.LightAt(m_Mirror, yaw);
+
         /// <summary>Shadow polygon of one axis-aligned box under step <paramref name="step"/>'s light.</summary>
-        public Vector2[] ShadowOf(Vector3 center, Vector3 size, int step) =>
+        public Vector2[] ShadowOf(Vector3 center, Vector3 size, int step) => ShadowUnder(center, size, m_Lights[step]);
+
+        Vector2[] ShadowUnder(Vector3 center, Vector3 size, Vector3 light) =>
             ShadowBridgeMath.ShadowPolygon(new Vector2(center.x, center.z), new Vector2(size.x, size.z) * 0.5f,
-                center.y - size.y * 0.5f, center.y + size.y * 0.5f, m_Lights[step], Y);
+                center.y - size.y * 0.5f, center.y + size.y * 0.5f, light, Y);
 
         /// <summary>Shadow polygons of the authored casters plus <paramref name="extra"/> (boxes) at a step.</summary>
-        public List<Vector2[]> Shadows(int step, IEnumerable<(Vector3 center, Vector3 size)> extra = null)
+        public List<Vector2[]> Shadows(int step, IEnumerable<(Vector3 center, Vector3 size)> extra = null) =>
+            ShadowsUnder(m_Lights[step], extra);
+
+        /// <summary>As <see cref="Shadows"/>, with the mirror at <paramref name="yaw"/>.</summary>
+        public List<Vector2[]> ShadowsAtYaw(float yaw, IEnumerable<(Vector3 center, Vector3 size)> extra = null) =>
+            ShadowsUnder(LightAtYaw(yaw), extra);
+
+        List<Vector2[]> ShadowsUnder(Vector3 light, IEnumerable<(Vector3 center, Vector3 size)> extra)
         {
             var shadows = new List<Vector2[]>(m_Casters.Count + 2);
-            foreach (Caster c in m_Casters) shadows.Add(ShadowOf(c.Center, c.Size, step));
+            foreach (Caster c in m_Casters) shadows.Add(ShadowUnder(c.Center, c.Size, light));
             if (extra != null)
-                foreach (var (center, size) in extra) shadows.Add(ShadowOf(center, size, step));
+                foreach (var (center, size) in extra) shadows.Add(ShadowUnder(center, size, light));
             return shadows;
         }
 
@@ -109,13 +128,26 @@ namespace NullSpace.Puzzles
         public bool[] Solid(int step, IEnumerable<(Vector3 center, Vector3 size)> extra = null) =>
             ShadowMask.SolidCells(Grid, Shadows(step, extra), LightIsSolid);
 
-        /// <summary>§3.3 stuck upper estimate: solid in any step (authored casters only; boxes are the solver's box rule).</summary>
+        /// <summary>Solid chasm cells with the mirror at <paramref name="yaw"/> degrees.</summary>
+        public bool[] SolidAtYaw(float yaw, IEnumerable<(Vector3 center, Vector3 size)> extra = null) =>
+            ShadowMask.SolidCells(Grid, ShadowsAtYaw(yaw, extra), LightIsSolid);
+
+        /// <summary>
+        /// §3.3 stuck upper estimate: solid in any step, or (continuous) at any <see cref="MirrorLayout.YawSample"/>°
+        /// sample of the range (authored casters only; boxes are the solver's box rule). Cached: the range scan costs.
+        /// </summary>
         public bool[] UnionOfSteps()
         {
-            var steps = new List<bool[]>(m_Lights.Length);
-            for (int s = 0; s < m_Lights.Length; s++) steps.Add(Solid(s));
-            return ShadowBridgeMath.UnionCells(steps);
+            if (m_Union != null) return m_Union;
+            var steps = new List<bool[]>();
+            if (IsContinuous)
+                foreach (float yaw in m_Mirror.YawSamples()) steps.Add(SolidAtYaw(yaw));
+            else
+                for (int s = 0; s < m_Lights.Length; s++) steps.Add(Solid(s));
+            return m_Union = ShadowBridgeMath.UnionCells(steps);
         }
+
+        bool[] m_Union;
 
         public bool InArea(Vector3 world) => Grid.Contains(new Vector2(world.x, world.z));
 

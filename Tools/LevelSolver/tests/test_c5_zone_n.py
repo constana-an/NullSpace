@@ -25,6 +25,7 @@ LOCKS = ['Socket_N1_N', 'Socket_N2_N', 'Socket_N3_N']
 N5 = np.array([0.0, -12.0, 100.0])
 GALLERY_X0 = 4.0                         # N5-local west edge of the north-east gallery (z 14 .. 20)
 _CACHE = {}
+WNW, N, NE = -80.0, 3.0, 50.0     # the stepped design's hours, now yaws of the continuous mirror (yawRange [-80, 64])
 
 
 def level_json():
@@ -44,9 +45,9 @@ def surface(level, sid):
     return next(s for s in level.raw['shadowSurfaces'] if s['id'] == sid)
 
 
-def solid_cells(level, sid, step):
-    """Solid cells of a surface at a mirror step, as N5-local (x, z) centres."""
-    area, _, _, solid = level.ch5.surface_solid(surface(level, sid), step)
+def solid_cells(level, sid, yaw):
+    """Solid cells of a surface at a mirror yaw, as N5-local (x, z) centres."""
+    area, _, _, solid = level.ch5.surface_solid_at(surface(level, sid), yaw)
     g = solid.reshape(area.nz, area.nx)
     xs = area.x0 + (np.arange(area.nx) + .5) * area.cell - N5[0]
     zs = area.z0 + (np.arange(area.nz) + .5) * area.cell - N5[2]
@@ -58,12 +59,12 @@ class ZoneNSolutionTests(unittest.TestCase):
     def test_main_solution(self):
         r = analyze(zone_n())
         self.assertTrue(r['solvable'])
-        self.assertEqual(r['shortest_length'], 10)
+        self.assertEqual(r['shortest_length'], 9)
         self.assertEqual(r['dead_state_count'], 0, r['death_frontier'])
         for sol in r['solutions']:
             self.assertEqual(sol[3:6], ['scale N4 ->Half @floor', 'scale N4 ->Double @N4_Ledge',
                                         'traverse N4_N->N5_S'])
-            self.assertIn('mirror M_N 1->2 @Crank_N_S', sol)     # the NE hour: both bridges
+            self.assertIn('mirror M_N -74.00->51.75 @Crank_N_S', sol)     # one grab into the NE window: both bridges
             self.assertIn('reveal F_N', sol)
             self.assertEqual(sol[-1], 'traverse N5_N->N6_S')
 
@@ -87,34 +88,47 @@ class ZoneNSolutionTests(unittest.TestCase):
 class ZoneNGeometryTests(unittest.TestCase):
     def test_hours(self):
         level = zone_n()
-        expected = {0: (-0.911, -0.249, 0.329), 1: (-0.009, -0.342, 0.940), 2: (0.624, -0.246, 0.742)}
+        expected = {WNW: (-0.911, -0.249, 0.329), N: (-0.009, -0.342, 0.940), NE: (0.624, -0.246, 0.742)}
         for sid in ('S_NL', 'S_NN'):
-            for step, want in expected.items():
-                light = level.ch5.light(surface(level, sid), step)
+            for yaw, want in expected.items():
+                light = level.ch5.light_at(surface(level, sid), yaw)
                 np.testing.assert_allclose(light, want, atol=2e-3)
                 self.assertLess(light[1], -0.2)                  # check_ch5: the light falls onto the surface
 
     def test_which_hour_joins_what(self):
         level = zone_n()
-        reach = level.ch5.shadow_platform_reach
-        for step, south, north in ((0, False, False), (1, True, False), (2, True, True)):
-            with self.subTest(step=step):
-                self.assertEqual('N5_Base' in reach('S_NL', step, 'N5_LandingS'), south)
-                self.assertEqual('N5_Gallery' in reach('S_NN', step, 'N5_Top'), north)
+        reach = level.ch5.shadow_platform_reach_at
+        for yaw, south, north in ((WNW, False, False), (N, True, False), (NE, True, True), (64.0, True, True)):   # support model: a sliver holds to the stop
+            with self.subTest(yaw=yaw):
+                self.assertEqual('N5_Base' in reach('S_NL', yaw, 'N5_LandingS'), south)
+                self.assertEqual('N5_Gallery' in reach('S_NN', yaw, 'N5_Top'), north)
+
+    def test_windows(self):
+        """Continuous (0.25 deg scan, support model): one window of >= 5 deg where both bridges hold. With thin strips
+        walkable (user 2026-11-24) the south strip's last sliver lasts to the 64 deg stop, so the window ends there; the
+        body model alone (a 0.35 m disc on light) holds both in [41.5, 62.25], where the robots aim (middle 51.75)."""
+        level = zone_n()
+        ws = [(w.lo, w.hi) for w in level.ch5.mirror_windows('M_N')]
+        self.assertEqual(ws, [(-80.0, -67.75), (-67.5, 21.75), (22.0, 64.0)])   # support model + 2 m gap jumps
+        self.assertEqual(level.ch5.mirror_windows('M_N')[2].body, (41.5, 62.25))
+        both = [k for k, w in enumerate(level.ch5.mirror_windows('M_N'))
+                if {('S_NL', 'N5_Base', 'N5_LandingS'), ('S_NN', 'N5_Gallery', 'N5_Top')} <= set(w.links[0])]
+        self.assertEqual(both, [2])
+        self.assertEqual(level.ch5.dominated_windows('M_N'), frozenset())
 
     def test_strip_widths(self):
         """N: the straight 2.6 m strip; NE: the slanted one is narrower but walkable (> 1.25 m across the light)."""
         level = zone_n()
-        for step, lo, hi in ((1, 2.45, 2.65), (2, 1.25, 1.45)):
-            g, X, Z = solid_cells(level, 'S_NL', step)
+        for yaw, lo, hi in ((N, 2.45, 2.65), (NE, 1.25, 1.45)):
+            g, X, Z = solid_cells(level, 'S_NL', yaw)
             row = g[(np.abs(Z - (-10.5)) < 0.04)].reshape(-1)       # a row across the moat's middle
             xs = X[np.abs(Z - (-10.5)) < 0.04][row]
-            width = (xs.max() - xs.min() + 0.0625) * (math.cos(math.atan(0.84)) if step == 2 else 1.0)
-            self.assertTrue(lo <= width <= hi, (step, width))
+            width = (xs.max() - xs.min() + 0.0625) * (math.cos(math.atan(0.84)) if yaw == NE else 1.0)
+            self.assertTrue(lo <= width <= hi, (yaw, width))
 
     def test_n_hour_shadow_misses_the_gallery_by_more_than_a_jump(self):
         level = zone_n()
-        g, X, Z = solid_cells(level, 'S_NN', 1)
+        g, X, Z = solid_cells(level, 'S_NN', N)
         tip = g & (Z > 13.5)
         self.assertTrue(tip.any())
         self.assertGreater(GALLERY_X0 - X[tip].max(), 4.5)

@@ -28,7 +28,7 @@ AUTOPLAY = {
     'Level_C3_A1_Crosswise': 3, 'Level_C3_A2_Gimbal': 5,
     'Level_C3_B1_LightRoute': 2, 'Level_C3_B2_ShadowPlay': 2,
     'Level_C3_C1_MeasureTwice': 3, 'Level_C3_C2_PaperWeight': 2,
-    'Level_C4_School': 10, 'Level_C5_Monument': 19,
+    'Level_C4_School': 10, 'Level_C5_Monument': 14,
 }
 
 FALLBACK = {

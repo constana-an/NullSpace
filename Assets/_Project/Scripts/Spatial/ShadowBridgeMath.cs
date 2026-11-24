@@ -136,7 +136,7 @@ namespace NullSpace.Spatial
 
         /// <summary>True when at least one chasm cell is lit (no corner in shadow) — §3.2's "every step lets light in" warning.</summary>
         public static bool AnyLitCell(ShadowGrid grid, IReadOnlyList<Vector2[]> shadows) =>
-            Array.IndexOf(SolidCells(grid, shadows, lightIsSolid: true), true) >= 0;
+            Array.IndexOf(ShadowMask.SolidCells(grid, shadows, lightIsSolid: true), true) >= 0;   // same cells, bounded per polygon
 
         /// <summary>Greedy merge of true cells into rectangles (x, z, width, depth in cells); covers each true cell once.</summary>
         public static List<RectInt> MergeRects(bool[] cells, int nx, int nz)

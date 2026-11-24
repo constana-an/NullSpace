@@ -7,7 +7,15 @@ State = the legacy State plus
   anchor   where the player stands inside the current room: a *patch* name (see below), canonical per state;
   scales   current level of every scalable room ('Half' | 'One' | 'Double'), in level room order;
   revealed permanently revealed anamorph figures (frozenset of ids; timed figures are never stored);
-  mirrors  current yaw step of every mirror, in JSON order.
+  mirrors  current yaw step of every mirror, in JSON order; for a continuous (`yawRange`) mirror the index of its
+           current *window* (see mirror_windows).
+
+Continuous mirrors (Ch5_Mirror_Continuous_Amendment, 2026-11-24): yawRange is sampled every 0.25 degrees; at each sample
+the signature is what every shadow surface of the mirror joins (shadow_links) with no box and with each placement of
+the room's boxes; consecutive samples with the same signature form a window, and the window is the state. A grab of
+the crank turns to any other window in one move (the turn sweeps the windows between, but the player stands at the
+crank, never on the surface). The light of a window is the one at its middle sample, whose signature is the window's.
+check_ch5.check_windows applies the >= 5 degree rule to the windows.
 
 Patches (the in-room abstraction the chapter needs; older chapters treat a room as one place). Every room with gravity
 -Y (fixed, scalable or rotatable in its current pose) is rasterised on a 0.25 m grid over its interior; each cell keeps
@@ -22,7 +30,10 @@ move). Neighbouring cells within a 0.3 m step (at the room's largest scale) form
   * box tops (riding): a box whose base is on patch P is climbable from P when its size <= 1.0 m; from its top the
     player reaches neighbouring patches up to 1.0 m above it;
   * shadow surfaces: for the current mirror step and the boxes in the room, ShadowBridgeMath on the room footprint
-    (platforms = the room's Blocks whose top is at the surface height, chasm = the `area`, radius 0.35) joins platforms;
+    (platforms = the room's Blocks whose top is at the surface height, chasm = the `area`) joins platforms. Links use
+    the support model (ch5_geometry.SUPPORT_RADIUS: any visible shadow under the capsule's bottom sphere holds the
+    player, user 2026-11-24); continuous mirrors also record where the stricter body model (a 0.35 m disc entirely on
+    shadow) gives the same links and aim there;
   * anamorph bridges that are revealed join the patches under their two ends.
 The player's anchor is canonicalised to the smallest patch of its strongly connected component after every move, so
 walking is never a move of its own: each action is taken at a chosen reachable patch and leaves the player there.
@@ -47,7 +58,8 @@ Moves added by this module (all legacy verbs stay; CONNECT / FOLD refuse conceal
   ('reveal-cross', figure, far)         timed Bridge figure: reveal and run across from the end the player can reach,
                                         eye -> near end -> far end <= 4 m/s x 2.5 s = 10 m; the bridge is never stored.
   ('mirror', id, from, to, crank)       a crank of the mirror within 1.8 m horizontally of a reachable patch, crank height
-                                        within [-0.6, +1.2] m of that patch; next step (cyclic). Anchors are platforms,
+                                        within [-0.6, +1.2] m of that patch; next step (cyclic). Continuous mirrors: any
+                                        other window, `from` / `to` are the windows' middle yaws (floats). Anchors are platforms,
                                         never shadow cells, so "no turn while on the bridge" holds by construction.
   ('rotate', room, axis, landing)       the player stands on a floor patch (<= 0.3 m) and lands on the floor patch(es)
                                         under the same cells in the new pose.
@@ -69,6 +81,7 @@ import numpy as np
 
 import ch5_geometry as G
 from physical_model import v3
+import check_ch5 as C
 
 CELL = 0.25
 STEP = 0.3                 # PlayerTuning.stepHeight
@@ -85,6 +98,9 @@ WALK_SPEED = 4.0           # PlayerTuning walk speed
 PLANK_OVERHANG = 0.6       # AnamorphGameplayBuilder.PlankOverhang (0.3 m past each end)
 PLATFORM_TOP_TOL = 0.05    # ShadowSurfaceModel.PlatformTopTolerance
 HEADROOM_TOL = 0.02
+
+
+MirrorWindow = namedtuple('MirrorWindow', 'lo hi yaw links body')   # body = (lo, hi) of the body-model run or None
 
 
 def ch5_state_type(State):
@@ -332,6 +348,8 @@ class Ch5Model:
         self.casters = {}
         for c in raw.get('casters') or []:
             self.casters.setdefault(c['roomId'], []).append(c)
+        self.surface_model_cache = {}
+        self.mirror_windows_cache = {}
         self.cranks = {}
         for m in raw.get('mirrors') or []:
             for k in m.get('cranks') or []:
@@ -341,6 +359,9 @@ class Ch5Model:
         self.patch_cache, self.graph_cache, self.shadow_cache = {}, {}, {}
         self.exit_cache = {}
         self.notes = level.warnings
+        for mid in self.mirrors:
+            if C.is_continuous(self.mirror_raw[mid]):
+                C.check_windows(raw.get('levelId'), mid, [(w.lo, w.hi, w.links) for w in self.mirror_windows(mid)])
         if any(r.raw.get('apertures') for r in rooms.values()) and self.scale_rooms:
             self.note('beams with scalable rooms: shells / boxes are traced at x1 (beam x scale is not modelled)')
 
@@ -530,9 +551,35 @@ class Ch5Model:
         ms = [m for m in self.mirrors if self.mirror_raw[m]['roomId'] == surface['roomId']]
         return ms[0]
 
+    def yaw_of(self, mid, step):
+        """Yaw of a mirror state: the authored step, or the middle sample of the window."""
+        m = self.mirror_raw[mid]
+        if C.is_continuous(m):
+            return self.mirror_windows(mid)[step].yaw
+        return float(m['yawSteps'][step])
+
+    def mirror_count(self, mid):
+        m = self.mirror_raw[mid]
+        return len(self.mirror_windows(mid)) if C.is_continuous(m) else len(m['yawSteps'])
+
+    def mirror_initial(self, mid):
+        m = self.mirror_raw[mid]
+        if not C.is_continuous(m):
+            return int(m.get('initial', 0))
+        return self.window_at(mid, C.initial_yaw(m))
+
+    def window_at(self, mid, yaw):
+        """Index of the window holding a yaw (the nearest sample's window)."""
+        ws = self.mirror_windows(mid)
+        best = min(range(len(ws)), key=lambda k: 0.0 if ws[k].lo - 1e-6 <= yaw <= ws[k].hi + 1e-6
+                   else min(abs(yaw - ws[k].lo), abs(yaw - ws[k].hi)))
+        return best
+
     def light(self, surface, step):
-        from check_ch5 import light_of
-        return light_of(self.raw, self.mirror_raw[self._mirror_of(surface)], step)
+        return self.light_at(surface, self.yaw_of(self._mirror_of(surface), step))
+
+    def light_at(self, surface, yaw):
+        return C.light_at(self.raw, self.mirror_raw[self._mirror_of(surface)], yaw)
 
     def shadow_links(self, state, surface, boxes):
         """Pairs of platform centres (room-local x, z, y) joined by the surface in this state (ShadowBridgeMath)."""
@@ -544,27 +591,176 @@ class Ch5Model:
             self.shadow_cache[key] = self._shadow_links(surface, step, box_world)
         return self.shadow_cache[key]
 
+    # ------------------------------------------------------------------ continuous mirrors: windows
+
+    def mirror_box_configs(self, mid):
+        """Box placements that can shade the mirror's surfaces: () plus every combination of the room's boxes at their
+        sidecar spots in that room (each box absent or at one of its spots there)."""
+        rid = self.mirror_raw[mid]['roomId']
+        room = self.L.rooms[rid]
+        options = []
+        for bid in self.L.box_ids:
+            size = self.L.objects[bid].get('size', 1)
+            here = [(tuple(np.round(room.pos + v3(d['center']), 6)), size)
+                    for _, d in sorted(self.L.spots[bid].items()) if d['room'] == rid]
+            if here:
+                options.append([None] + here)
+        configs = [()]
+        for opts in options:
+            configs = [c + ((o,) if o is not None else ()) for c in configs for o in opts]
+        if len(configs) > 64:
+            raise ValueError(f'mirror {mid}: {len(configs)} box placements in its room; the window scan is not built for that')
+        return configs
+
+    def _window_inputs(self, mid):
+        m = self.mirror_raw[mid]
+        rid = m['roomId']
+        room = self.L.rooms[rid]
+        surfaces = [s for s in self.surfaces.get(rid, ()) if self._mirror_of(s) == mid]
+        return dict(sun=list(map(float, C.sun_direction(self.raw))), mirror={k: m.get(k) for k in ('tilt', 'yawRange')},
+                    surfaces=surfaces, casters=self.casters.get(rid, []),
+                    fixtures=room.raw.get('fixtures') or [], pos=list(map(float, room.pos)), size=list(map(float, room.size)),
+                    boxes=[[list(c), s] for cfg in self.mirror_box_configs(mid) for c, s in cfg], sample=C.YAW_SAMPLE,
+                    version=6, support=G.SUPPORT_RADIUS, clearance=G.PLAYER_RADIUS, jump=G.JUMP_GAP)
+
+    def mirror_windows(self, mid):
+        """Windows of a continuous mirror: [MirrorWindow(lo, hi, yaw, links)] in yaw order. lo / hi are the first and
+        last samples with the window's signature, yaw its middle sample, links the set of (surface, platform, platform)
+        the surfaces join there, one set per box placement (mirror_box_configs order; [0] = no box). Cached on disk (__pycache__/ch5_windows) by a hash of every
+        input, so the 0.25 degree scan runs once per change of the mirror's room."""
+        if mid in self.mirror_windows_cache:
+            return self.mirror_windows_cache[mid]
+        import hashlib, json, os
+        inputs = self._window_inputs(mid)
+        digest = hashlib.sha1(json.dumps(inputs, sort_keys=True, default=str).encode()).hexdigest()[:16]
+        cache_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '__pycache__', 'ch5_windows')
+        path = os.path.join(cache_dir, f'{mid}_{digest}.json')
+        rows = None
+        if os.environ.get('CH5_WINDOW_CACHE', '1') != '0' and os.path.exists(path):
+            try:
+                with open(path) as f:
+                    rows = json.load(f)
+            except (OSError, ValueError):
+                rows = None
+        if rows is None:
+            rows = self._scan_windows(mid)
+            try:
+                os.makedirs(cache_dir, exist_ok=True)
+                tmp = path + f'.{os.getpid()}.tmp'
+                with open(tmp, 'w') as f:
+                    json.dump(rows, f)
+                os.replace(tmp, path)
+            except OSError:
+                pass
+        ws = [MirrorWindow(r['lo'], r['hi'], r['yaw'], tuple(frozenset(tuple(l) for l in per) for per in r['links']),
+                           tuple(r['body']) if r.get('body') else None)
+              for r in rows]
+        self.mirror_windows_cache[mid] = ws
+        return ws
+
+    def _scan_windows(self, mid):
+        m = self.mirror_raw[mid]
+        rid = m['roomId']
+        surfaces = [s for s in self.surfaces.get(rid, ()) if self._mirror_of(s) == mid]
+        configs = self.mirror_box_configs(mid)
+        samples = C.yaw_samples(m)
+        sigs, body = [], []
+        for yaw in samples:
+            sigs.append(tuple(frozenset((s['id'], a, b) for s in surfaces for a, b in self._shadow_links_at(s, yaw, cfg))
+                              for cfg in configs))
+            body.append(tuple(frozenset((s['id'], a, b) for s in surfaces
+                                        for a, b in self._shadow_links_at(s, yaw, cfg, support=None))
+                              for cfg in configs))
+        rows = []
+        start = 0
+        for k in range(1, len(samples) + 1):
+            if k == len(samples) or sigs[k] != sigs[start]:
+                # aim at the middle of the longest run where the body model gives every link too (the robot walks the bridge's middle
+                # there, not a strip only the capsule's edge can hold); the support window's middle when there is none
+                best, run = None, None
+                for i in range(start, k + 1):
+                    same = i < k and all(a <= b for a, b in zip(sigs[i], body[i]))   # the body model holds every link too
+                    if same and run is None:
+                        run = i
+                    if not same and run is not None:
+                        if best is None or i - run > best[1] - best[0] + 1:
+                            best = (run, i - 1)
+                        run = None
+                mid_k = (best[0] + best[1]) // 2 if best else (start + k - 1) // 2
+                rows.append(dict(lo=samples[start], hi=samples[k - 1], yaw=samples[mid_k],
+                                 links=[sorted(list(t) for t in per) for per in sigs[start]],
+                                 body=[samples[best[0]], samples[best[1]]] if best else None))
+                start = k
+        return rows
+
+    def dominated_windows(self, mid):
+        """Narrow windows (< check_ch5.MIN_WINDOW) whose links are within a neighbour's for every box placement: turning
+        there is never better than turning to that neighbour, so the solver does not offer it (check_windows guarantees
+        every narrow window is one of these)."""
+        key = ('dominated', mid)
+        if key not in self.mirror_windows_cache:
+            ws = self.mirror_windows(mid)
+            out = set()
+            for k, w in enumerate(ws):
+                if w.hi - w.lo >= C.MIN_WINDOW - 1e-6:
+                    continue
+                for j in (k - 1, k + 1):
+                    if 0 <= j < len(ws) and all(set(a) <= set(b) for a, b in zip(w.links, ws[j].links)):
+                        out.add(k)
+            self.mirror_windows_cache[key] = frozenset(out)
+        return self.mirror_windows_cache[key]
+
+    def shadow_platform_reach_at(self, surface_id, yaw, start_platform):
+        """Design helper: platforms reachable from one platform with the mirror at a yaw (authored casters only)."""
+        surface = next(s for ss in self.surfaces.values() for s in ss if s['id'] == surface_id)
+        return {start_platform} | {b for a, b in self._shadow_links_at(surface, yaw, ()) if a == start_platform}
+
+    def window_report(self, mid):
+        """Text lines: every window of a continuous mirror with its bounds, width and what it joins."""
+        out = []
+        for k, w in enumerate(self.mirror_windows(mid)):
+            parts = []
+            for c, per in enumerate(w.links):
+                joins = sorted({f'{a}~{b}' if a < b else f'{b}~{a}' for _, a, b in per})
+                if c == 0 or set(per) != set(w.links[0]):
+                    parts.append(('' if c == 0 else f'box#{c} ') + (', '.join(joins) if joins else '-'))
+            body = f' body [{w.body[0]:.2f}, {w.body[1]:.2f}]' if w.body else ' body -'
+            out.append(f'{mid} w{k} [{w.lo:.2f}, {w.hi:.2f}] width {w.hi - w.lo:.2f} mid {w.yaw:.2f}{body}: ' + ' | '.join(parts))
+        return out
+
     def surface_model(self, surface):
         """(area grid, footprint grid, platforms) of a surface, as ShadowSurfaceModel + the runtime-test footprint grid."""
+        if surface['id'] not in self.surface_model_cache:
+            self.surface_model_cache[surface['id']] = self._surface_model(surface)
+        return self.surface_model_cache[surface['id']]
+
+    def _surface_model(self, surface):
         room = self.L.rooms[surface['roomId']]
         y = surface['y']
-        plats = []
+        plats, blockers = [], []
         for k, fx in enumerate(room.raw.get('fixtures') or []):
             if str(fx.get('type', 'Block')).lower() != 'block':
                 continue
             c, sz = room.pos + v3(fx['center']), v3(fx['size'])
-            if abs(c[1] + sz[1] / 2 - y) > PLATFORM_TOP_TOL:
-                continue
-            plats.append((fx.get('id') or f'Block_{k}', G.Rect(c[0] - sz[0] / 2, c[2] - sz[2] / 2, sz[0], sz[2])))
+            rect = G.Rect(c[0] - sz[0] / 2, c[2] - sz[2] / 2, sz[0], sz[2])
+            top, bottom = c[1] + sz[1] / 2, c[1] - sz[1] / 2
+            if abs(top - y) <= PLATFORM_TOP_TOL:
+                plats.append((fx.get('id') or f'Block_{k}', rect))
+            elif top > y + STEP and bottom < y + PLAYER_HEIGHT:
+                blockers.append(rect)            # a pier / post in the body's way (support model keeps clear of it)
         a = surface['area']
         area = G.ShadowGrid(a['xMin'], a['zMin'], a['xMax'], a['zMax'], G.CELL_SIZE, plats)
         x0, z0 = room.pos[0] - room.size[0] / 2, room.pos[2] - room.size[2] / 2
         foot = G.ShadowGrid(x0, z0, x0 + room.size[0], z0 + room.size[2], G.CELL_SIZE, plats)
+        foot.blockers = blockers
         return area, foot, plats
 
     def surface_solid(self, surface, step, box_world=()):
+        return self.surface_solid_at(surface, self.yaw_of(self._mirror_of(surface), step), box_world)
+
+    def surface_solid_at(self, surface, yaw, box_world=()):
         area, foot, plats = self.surface_model(surface)
-        light = self.light(surface, step)
+        light = self.light_at(surface, yaw)
         shadows = [G.box_shadow(v3(c['center']), v3(c['size']), light, surface['y'])
                    for c in self.casters.get(surface['roomId'], ())]
         shadows += [G.box_shadow(c, (size, size, size), light, surface['y']) for c, size in box_world]
@@ -572,13 +768,17 @@ class Ch5Model:
         return area, foot, plats, G.solid_cells(area, shadows, rule)
 
     def _shadow_links(self, surface, step, box_world):
-        area, foot, plats, solid = self.surface_solid(surface, step, box_world)
+        return self._shadow_links_at(surface, self.yaw_of(self._mirror_of(surface), step), box_world)
+
+    def _shadow_links_at(self, surface, yaw, box_world, support=G.SUPPORT_RADIUS):
+        area, foot, plats, solid = self.surface_solid_at(surface, yaw, box_world)
         fs = G.map_cells(area, solid, foot)   # the area's cells on the footprint grid (ShadowBridgeRuntimeTests.Reach)
-        reach = G.Reach(foot, fs)
-        links = []
-        for pid, r in plats:
-            for qid in reach.platforms((r.x + r.w / 2, r.y + r.h / 2)):
-                if qid != pid:
+        reach = G.Reach(foot, fs, support=support)
+        labels = reach.platform_labels()     # platforms sharing a walkable region (not from each centre: a post or a
+        links = []                           # wall's clearance may cover a centre, and links stay symmetric)
+        for pid, _ in plats:
+            for qid, _ in plats:
+                if qid != pid and labels.get(pid, set()) & labels.get(qid, set()):
                     links.append((pid, qid))
         return tuple(sorted(set(links)))
 
@@ -740,7 +940,7 @@ class Ch5Model:
 
     def initial(self, base):
         scales = tuple(self.scale_initial[r] for r in self.scale_rooms)
-        mirrors = tuple(int(self.mirror_raw[m].get('initial', 0)) for m in self.mirrors)
+        mirrors = tuple(self.mirror_initial(m) for m in self.mirrors)
         state = self.State(*base, anchor=None, scales=scales, revealed=frozenset(), mirrors=mirrors)
         state = state._replace(discovered=state.discovered - self.concealed(state))
         spawn = v3(self.raw['playerSpawn']['position'])
@@ -1041,12 +1241,19 @@ class Ch5Model:
             if not nodes:
                 continue
             i = self.mirror_index[mid]
-            n = len(self.mirror_raw[mid]['yawSteps'])
             step = state.mirrors[i]
-            new = (step + 1) % n
-            st = state._replace(mirrors=tuple(new if k == i else s for k, s in enumerate(state.mirrors)))
             # §3.1.4 "refused while standing on the bridge": anchors are platforms, never bridge cells.
-            yield ('mirror', mid, step, new, kid), self.with_anchor(st, state.room, nodes[0])
+            if not C.is_continuous(self.mirror_raw[mid]):
+                new = (step + 1) % len(self.mirror_raw[mid]['yawSteps'])
+                st = state._replace(mirrors=tuple(new if k == i else s for k, s in enumerate(state.mirrors)))
+                yield ('mirror', mid, step, new, kid), self.with_anchor(st, state.room, nodes[0])
+                continue
+            for new in range(self.mirror_count(mid)):
+                if new == step or new in self.dominated_windows(mid):
+                    continue
+                st = state._replace(mirrors=tuple(new if k == i else s for k, s in enumerate(state.mirrors)))
+                yield (('mirror', mid, self.yaw_of(mid, step), self.yaw_of(mid, new), kid),
+                       self.with_anchor(st, state.room, nodes[0]))
 
     def box_moves(self, state, gr, reach, partners, concealed):
         L = self.L
@@ -1165,7 +1372,7 @@ class Ch5Model:
         rooms = set(L.zone_rooms[zone])
         scales = tuple(self.scale_initial[r] if r in rooms else s for r, s in zip(self.scale_rooms, state.scales))
         revealed = frozenset(fid for fid in state.revealed if self.figure_room[fid] not in rooms)
-        mirrors = tuple(int(self.mirror_raw[m].get('initial', 0)) if self.mirror_raw[m]['roomId'] in rooms else s
+        mirrors = tuple(self.mirror_initial(m) if self.mirror_raw[m]['roomId'] in rooms else s
                         for m, s in zip(self.mirrors, state.mirrors))
         st = state._replace(scales=scales, revealed=revealed, mirrors=mirrors)
         st = st._replace(discovered=st.discovered - self.concealed(st))
@@ -1223,6 +1430,8 @@ def format_move(move, short):
     if verb == 'reveal-cross':
         return f'reveal-cross {args[0]} ->{args[1]}'
     if verb == 'mirror':
+        if isinstance(args[1], float):
+            return f'mirror {args[0]} {args[1]:.2f}->{args[2]:.2f} @{args[3]}'
         return f'mirror {args[0]} {args[1]}->{args[2]} @{args[3]}'
     if verb == 'rotate' and len(args) == 3:
         return f'rotate {short(args[0])} {args[1]} @{args[2]}'
@@ -1240,5 +1449,5 @@ def review_flags(move):
     if verb == 'reveal':
         return ['anamorph: standpoint reached and view held 0.5 s (paint visibility not modelled): robot review']
     if verb == 'mirror':
-        return ['mirror: shadow cells exact on the 0.0625 m grid; walking the bridge uses radius 0.35 (no jumps over lit gaps)']
+        return [f'mirror: shadow cells exact on the 0.0625 m grid; walking uses the support model (any shadow within {G.SUPPORT_RADIUS} m of the body centre holds it)']
     return []

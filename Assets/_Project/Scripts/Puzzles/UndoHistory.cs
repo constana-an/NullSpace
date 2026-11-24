@@ -53,7 +53,7 @@ namespace NullSpace.Puzzles
             public float Pitch;
             public ActionCounters Counters;
             /// <summary>Ch5 §3: every mirror's step (null in levels without mirrors).</summary>
-            public Dictionary<string, int> MirrorSteps;
+            public Dictionary<string, float> MirrorYaws;
 
             public static RestorePoint Capture(string kind, RoomGraphManager graph, PlayerMotor player,
                 PlayerCamera camera, ActionCounters counters)
@@ -69,7 +69,7 @@ namespace NullSpace.Puzzles
                     if (room != null) point.Rooms.Add(room, room.TakeSnapshot());
                 foreach (MovableBody body in MovableBody.All)
                     if (body != null) point.Bodies.Add(body, body.TakeSnapshot());
-                point.MirrorSteps = MirrorSystem.Find()?.CaptureSteps();
+                point.MirrorYaws = MirrorSystem.Find()?.CaptureYaws();
                 return point;
             }
         }

@@ -291,9 +291,11 @@ namespace NullSpace.UI
                 ConnectMode connectMode = connect != null ? connect.Mode : ConnectMode.Idle;
                 FoldMode foldMode = m_Fold != null ? m_Fold.Mode : FoldMode.Idle;
                 bool mirrorPreview = m_Mirrors != null && m_Mirrors.IsPreviewing; // Ch5 §3.1.6
-                m_Hint.EnableInClassList(HintVisibleClass, previewing || scalePreview || connectMode != ConnectMode.Idle || foldMode != FoldMode.Idle || mirrorPreview);
-                if (mirrorPreview && !previewing && connectMode == ConnectMode.Idle && foldMode == FoldMode.Idle)
-                    m_Hint.text = UiText.Get("mirror.preview");
+                bool mirrorCrank = m_Mirrors != null && m_Mirrors.IsCranking;     // continuous-mirror amendment §1.1
+                m_Hint.EnableInClassList(HintVisibleClass, previewing || scalePreview || connectMode != ConnectMode.Idle || foldMode != FoldMode.Idle
+                                                           || mirrorPreview || mirrorCrank);
+                if ((mirrorPreview || mirrorCrank) && !previewing && connectMode == ConnectMode.Idle && foldMode == FoldMode.Idle)
+                    m_Hint.text = mirrorCrank ? UiText.Get("mirror.crank", Key("Move"), Key("Interact")) : UiText.Get("mirror.preview");
                 if (connectMode == ConnectMode.SelectSource)
                 {
                     string aimed = connect.AimedSocket != null ? RoomGraphManager.ShortName(connect.AimedSocket) : "--";
@@ -486,7 +488,7 @@ namespace NullSpace.UI
                 m_ActiveKey = hint.Verb == HintVerb.Scan && trigger == HintTrigger.DoorSpotted ? "hint.scanSpotted"
                     : hint.Verb == HintVerb.Scan ? "hint.scan"
                     : hint.Verb == HintVerb.Rotate ? "hint.rotate" : hint.Verb == HintVerb.Fold ? "hint.fold"
-                    : hint.Verb == HintVerb.Cut ? "hint.cut" : hint.Verb == HintVerb.Mirror ? "hint.mirror"
+                    : hint.Verb == HintVerb.Cut ? "hint.cut" : hint.Verb == HintVerb.Mirror ? (AnyContinuousMirror ? "hint.mirrorCrank" : "hint.mirror")
                     : hint.Verb == HintVerb.Figure ? "hint.figure"
                     : hint.Verb == HintVerb.Scale ? "hint.scale"
                     : "hint.connect";
@@ -715,6 +717,16 @@ namespace NullSpace.UI
         void OnMirrorRefused(MirrorController mirror, string at) => ShowToast(info: false, () => UiText.Get("mirror.refused"));
 
         void OnMirrorTurned(MirrorController mirror) => ClearHint(HintVerb.Mirror);
+
+        bool AnyContinuousMirror
+        {
+            get
+            {
+                if (m_Mirrors == null) return false;
+                foreach (MirrorController m in m_Mirrors.Mirrors) if (m != null && m.IsContinuous) return true;
+                return false;
+            }
+        }
 
         void OnUndone() => ShowToast(info: true, () => UiText.Get("hud.undo.done"));
         void OnUndoRejected() => ShowToast(info: false, () => UiText.Get("hud.undo.none"));

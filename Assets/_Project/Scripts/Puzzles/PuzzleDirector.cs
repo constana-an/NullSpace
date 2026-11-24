@@ -518,7 +518,7 @@ namespace NullSpace.Puzzles
                 foreach (MovableBody body in MovableBody.All)
                     if (body != null) body.ResetToInitial();
             // Ch5 §3: mirror steps after the boxes (box shadows are recomputed with the new step).
-            if (m_Mirrors != null) m_Mirrors.ApplySteps(m_UndoPoint?.MirrorSteps);
+            if (m_Mirrors != null) m_Mirrors.ApplyYaws(m_UndoPoint?.MirrorYaws);
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
             if (m_UndoPoint != null)
@@ -569,7 +569,7 @@ namespace NullSpace.Puzzles
             foreach (MovableBody body in MovableBody.All)
                 if (body != null && body.HomeRoom != null && graph.ZoneOfRoom(body.HomeRoom.RoomId) == zone)
                     body.ResetToInitial();
-            if (m_Mirrors != null) m_Mirrors.ApplySteps(null, roomId => graph.ZoneOfRoom(roomId) == zone);
+            if (m_Mirrors != null) m_Mirrors.ApplyYaws(null, roomId => graph.ZoneOfRoom(roomId) == zone);
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
             PlaceAtCheckpoint(m_Layout?.Zone(zone)?.checkpoints?.Count > 0 ? m_Layout.Zone(zone).checkpoints[0] : null);
@@ -608,7 +608,7 @@ namespace NullSpace.Puzzles
             if (checkpoint == null) throw new ArgumentNullException(nameof(checkpoint));
             if (m_Layout != null) snapshot.ValidateMechanics(m_Layout); // Ch5 v2 lists: throws before anything changes
             snapshot.Apply(graph, MovableBody.All, m_Initial);
-            if (m_Mirrors != null) m_Mirrors.ApplySteps(snapshot.MirrorSteps());
+            if (m_Mirrors != null) m_Mirrors.ApplyYaws(snapshot.MirrorYaws(m_Layout));
             if (m_Anamorph != null) m_Anamorph.ApplyRealFigures(snapshot.figures); // Ch5 §2.3 (v2): graph follows the figures
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
