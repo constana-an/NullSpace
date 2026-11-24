@@ -1134,3 +1134,27 @@ P0：已连接、可通行的门膜显示对面房间（与第 1–4 章同一�
   - 只在构建里生效（Editor / batchmode 不动）。带 `-tour` / `-autoplay` / `-frametimes` 的机器人和测量运行不降帧，因为构建巡检的窗口在后台。
   - 纯逻辑 `DisplaySettings.Timing` 有 EditMode 测试。日志：`[Settings] timing vSync= target= idle=`。
 - **GPU 计时**：`FrameTimeProbe` 现在也记 `FrameTimingManager` 的 GPU 帧时：每秒行里有 `gpuMs=`，结尾有 `[FrameTimes] gpu segment=`。Development 构建自带这项，Release 构建要开 Frame Timing Stats。
+- **测量第 5 批**（干净：lead 确认无其他 Unity 进程，用户离开，全程 `focus=True`）：
+  - A15.2 交替 A/B（关垂直同步，影桥厅平均帧时）：
+
+    | 条件 | 第 1 轮 | 第 2 轮 |
+    |---|---|---|
+    | 无 SSAO（A15.2） | 12.3 ms | 15.0 ms |
+    | 带 SSAO（`withssao`） | 21.2 ms | 23.1 ms |
+
+    **约省 8–9 ms**，是这一轮最大的一项。
+  - 外壳四段剥离：关环境反射 12.8 / 13.8 ms，关法线细节 14.8 / 14.5 ms，关实时太阳 12.2 / 12.1 ms，关纹理 14.6 / 14.3 ms，全在噪声内。外壳着色器本身不贵；之前“关外壳省很多”，是它在深度法线预渲染里的那一份。
+  - 开垂直同步的验收路线（原生、默认设置）：
+    - 每秒帧数：A 厅 60.0、影桥厅 59.1、穹顶厅 60.0。影桥厅只在约 28 s（转镜成桥）有约 1 秒掉到 30 一档，其余每秒都是 60。
+    - GPU 帧时（`FrameTimingManager`）：A 厅 13.3 ms、影桥厅 14.2 ms（p95 24）、穹顶厅 12.6 ms。
+    - 注意：在 Metal 上，关垂直同步时 `FrameTimingManager` 几乎不给 GPU 时间（整轮只有 2 个样本），开垂直同步时才完整。
+  - 参照关卡（构建内 autoplay，原生、开垂直同步，GPU 平均 / p95）：
+
+    | 关卡 | GPU 平均 | GPU p95 | 实际帧率 |
+    |---|---|---|---|
+    | 第 1 章 03（Art_v2，SSAO） | 35.4 ms | 45.5 ms | 约 49 帧 |
+    | 第 4 章 School（SSAO） | 25.6 ms | 45.1 ms | 约 53 帧 |
+    | 第 3 章 F3（连环画，无 SSAO） | 13.8 ms | 14.9 ms | 60 帧 |
+
+    这证实是全局问题。去掉 SSAO 之后，各章还有一个约 13 ms 的共同“底”（最简单的 A 厅也是 13 ms），所以下一步查全屏后处理链（抗锯齿、Bloom、HDR）和原生分辨率本身。
+  - **离用户的 ≤ 8 ms 目标还差约 5 ms**。
