@@ -159,6 +159,10 @@ def zone_w():
         block('W2_TerraceN4', -27, 6, 9.5, 14, 12, 11),      # north, top 12: x -34..-20, z 4..15
         block('W2_WellWall', -27.5, 4.5, 1.5, 1, 9, 5),      # closes the well east side: x -28..-27, z -1..4, top 9
         block('W2_LandingW', -37, 6, 0, 6, 12, 30),          # west landing, top 12: x -40..-34 (door W2_W)
+        # F_W1 carrier (user 2026-11-24, as F_N): a 2.4 m bookcase between the emblem and the bridge's foot takes the
+        # near fragments of the painted bridge off the floor / terrace plane, so it only assembles within ~5 m of the
+        # eye. x 28.8..29.8, z 1.05..1.45 (0.7 m from the emblem -> bridge-start walk, out of the way).
+        block('W2_BookcaseF1', 29.3, 1.2, 1.25, 1.0, 2.4, 0.4),
     ]
     EXTRA['figures'] += [
         {'id': 'F_W1', 'shape': 'Bridge', 'from': L(28, 0, -2), 'to': L(18, 3, -8), 'width': 1.6,
