@@ -226,6 +226,7 @@ namespace NullSpace.Puzzles
         public void ReleaseCrank()
         {
             if (!IsCranking) return;
+            LogTurnFrames();
             IsCranking = false;
             AtLimit = false;
             CrankRate = 0f;
@@ -313,8 +314,40 @@ namespace NullSpace.Puzzles
             PlaceShaft();
         }
 
+        // Frame times while a held crank is actually turning (live mask redraw), logged on release for the
+        // continuous-mirror amendment §5 measurement (Tools/measure_mirror_frametimes.sh): wall-clock seconds let
+        // outside GPU samplers (ioreg, Metal HUD) be matched to the turn.
+        readonly List<float> m_TurnFrames = new List<float>();
+        double m_TurnWallBegin, m_TurnWallEnd;
+
+        static double WallSeconds => (DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds;
+
+        void RecordTurnFrame()
+        {
+            if (!IsCranking || Mathf.Abs(CrankRate) < 0.01f) return;
+            if (m_TurnFrames.Count == 0) m_TurnWallBegin = WallSeconds;
+            m_TurnWallEnd = WallSeconds;
+            m_TurnFrames.Add(Time.unscaledDeltaTime);
+        }
+
+        void LogTurnFrames()
+        {
+            if (m_TurnFrames.Count == 0) return;
+            var sorted = new List<float>(m_TurnFrames);
+            sorted.Sort((x, y) => y.CompareTo(x));
+            float sum = 0f;
+            foreach (float f in sorted) sum += f;
+            float p95 = sorted[Mathf.Min(sorted.Count - 1, sorted.Count / 20)];
+            var c = CultureInfo.InvariantCulture;
+            Debug.Log($"[FrameTimes] mirror-turn level={m_LevelId} id={mirrorId} frames={sorted.Count} " +
+                      $"avgMs={(sum / sorted.Count * 1000f).ToString("F2", c)} p95Ms={(p95 * 1000f).ToString("F2", c)} " +
+                      $"maxMs={(sorted[0] * 1000f).ToString("F2", c)} wallBegin={m_TurnWallBegin.ToString("F3", c)} wallEnd={m_TurnWallEnd.ToString("F3", c)}");
+            m_TurnFrames.Clear();
+        }
+
         void Update()
         {
+            RecordTurnFrame();
             if (m_Turn == null) return;
             bool done = m_Turn.Tick(Time.deltaTime);
             if (platePivot != null) platePivot.rotation = Quaternion.Slerp(m_From, m_To, m_Turn.Eased);
