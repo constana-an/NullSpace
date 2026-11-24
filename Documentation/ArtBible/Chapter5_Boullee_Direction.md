@@ -741,3 +741,73 @@ P0：已连接、可通行的门膜显示对面房间（与第 1–4 章同一�
 6. P2.11 未完：银河带、亮星光晕、月亮、星星画在体积雾之后、运动环边缘暗带、光柱噪声、女儿墙层叠；前景墙脚灯偏亮。
 7. P1.7 要补一张游戏内仰拍（不是立方体面）；P1.6 要补一张"膜里看夜厅"的对照图。
 8. 帧时只有 Editor 数字。
+
+## 16. A11 影桥厅去泳池感 / 镜面 / 门 / 星空与穿门台阶 `Sandbox_Boullee_02`（2026-11-24，依据 `Ch5_A11_Plan.md`）
+
+不改 A8 合穹过场的形式和节奏（录屏仍 759 帧）、不换 A9 穿门视图、不换 A10 探针采集；`QualitySettings` 没动。
+
+### 16.1 做法与根因
+
+- **P0.1 平台地面 / 浅色带**：
+  - 平台地面改用墙面同一套琢石语言：`bpal.bank_floor` = Ashlar `#76736C`、`ASHLAR_MODULE`（`pit_hall` 的两块平台从 `slab_floor` 换过来）；影面的 `_SlabTex` / `_SlabTrim` 也换成 `TEX_Boullee_Ashlar(_N)`，`_SlabOrigin.zw` = `BankTile` (4.8, 2.4)，砌缝从平台一路接到桥上。
+  - 浅色带的根因：拾取（`AgentScripts/PickProbe.cs`，跳过影面）落在编译壳 `Room_B` 的坑壁上段（y 5–8，z −34），即对面平台下方朝向镜头的坑壁上 3 m，烘焙里被阳光照亮，从上往下看压成一条亮带。A10 的 `_PitBands` 还在这一段**提亮**。改法：坑壁上段不提亮，改为压到 `_PitBands.x` = 0.5，在 3 m 内回到正常衰减（`SHD_Boullee_Compiled`）。压顶石 `pit_coping` 单独成色 `#6E6B65`（原来和墙一样浅，近看像泳池池沿）。
+- **P0.2 桥边**（含 lead 对 iter4 的意见）：
+  - 低机位下屏幕导数 + 轴向判定会闪，边线断成虚线。掠射时边改由软覆盖 `shade` 本身取（半影带里一定有过渡，连续），不再按本格是否为影格判定。
+  - 桥面是“影子延续过坑”，不是黑条：影面上的石材按平台在墩影里的亮度打光（`_ShadeGain` = `SlabShadeGain` 8，乘在环境 + 5% 阳光上），保留琢石纹理和砌缝；边缘不再是蓝线，而是同一块石头的受光唇口（石材 × `_EdgeGain` 1.8，只带 15% 冷色）。这些值由 `BoulleeShadowHallStyle` 每次写入（材质资产会保留旧值）。
+- **P1.4 镜面平面反射**：新组件 `Rendering/BoulleeMirrorReflection.cs`（`BoulleeShadowHallStyle.AddMirrorReflection` 找到镜面那组 mode-6 顶点，算中心 / 法线 / 半径后挂上；无碰撞体）。镜面可见时（眼在镜前、40 m 内、在视锥内）用隐藏相机在镜像眼位渲染，斜裁剪面贴镜面，ARGBHalf、半分辨率、4× MSAA；`SHD_Boullee_Prop` 的镜面在屏幕 UV（x 翻转）采样（逐渲染器 MPB `_MirrorReflOn` / `_MirrorReflTex`）。第 4 章的 `PlanarMirror` 没动。
+- **P2.5 门牌**：石刻凹字 + 铜嵌条，不再是浅色卡片：`p_plaque` 改成 `#B4B0A8`，门牌单独用 `MAT_Art_Boullee_Plaque`（道具材质的拷贝，`_Lamps` 0.25，不被灯打成白卡）。
+- **P2.6 藏青内衬 / 离线膜**：门框内衬判定放宽到洞口外 5.8 cm（`build_props.py`），中距离能读出藏青带；门龛底板 `darkstone` → `surround`。离线膜 `_Offline` = (0.60, 0.565, 0.51)，离线时环境光只取亮度，不再偏藏青，与固定门内衬不撞色。
+- **P3.7 星空**：
+  - 合穹终态：藻井星按所在银河带位置追加暗星（band > 0.15 的格子多 3–12 颗，m 4.2–6.2，最后出现），形成一条密带（`bshapes.reveal_sky`，`BoulleeRooms.json` `_02` Room_H `milkyWayPole`）；亮星光晕 `_HaloSigma` 1.9、`_Halo` 0.42。
+  - 开穹阶段：新增 `SHD_Boullee_Moon`（无穷远的四边形：小冷色月盘 + 带月海斑驳 + 16° 宽软光晕）和 `SHD_Boullee_MilkyWay`（无穷远球面，绕 `_Pole` 的高斯带 + 斑驳 + 暗裂缝）；强度 = `_BoulleeDomeMoon.w / MoonPeak`，合穹后为 0，采集姿态也为 0。
+  - 穹顶圆孔里的“天盘”（不透明的 mode-2 面，36 m 高）在开穹阶段把月晕和银河挡成一个带星的暗盘：穹厅材质 `_SkyYieldsToMoon` = 1，月光在天上时（w > 0.002）丢弃天盘，合穹后照旧显示。
+- **P3.8 夜 → 日穿门台阶（根因）**：URP 的泛光在 HDR 图像上、post exposure **之前**做阈值；每个房间曝光不同（夜厅 +0.9 EV，影桥厅 −0.35 EV），同一亮度在两个房间泛光不同，膜里的预览和穿过去后的画面在交换那一帧差一截。
+  - 修法：每个房间的 Profile 用自己的泛光阈值，使“显示亮度上的阈值”相同。URP 把阈值参数按 gamma 解释（`PostProcessPass`: `Mathf.GammaToLinearSpace(threshold)`），所以是 `LinearToGamma(GammaToLinear(0.6) × 2^-EV)`。先按 gamma 值直接乘 2^-EV 时补偿过头（+6 → −5.7/255）。
+  - 中途发现的问题：`profile.Add<T>(true)` 会把**所有**参数标成覆盖，房间 Profile 把泛光强度覆盖成 0，等于各房间都关了泛光（那一版台阶“消失”是假象）。现在房间 Profile 同时写入关卡的强度 0.35 / 散射 0.5 / 高质量过滤。PlayMode 回归：穿门前后相机泛光强度都是 0.35（`BoulleeThroughViewRig.EyeBloom`）。
+  - 改动只在 `Editor/BoulleeLevelStyle.cs`（Boullee 关卡自己生成的 Volume Profile）和 `Rendering/BoulleeThroughViewRig.cs`（第 5 章组件）。共享 Volume、`PC_Renderer`、Renderer Feature、`MembraneThroughView` 都没动；第 1–4 章场景指纹不变。
+
+### 16.2 证据
+
+- 截图（引擎内 1920×1080，UI 关）：`Screenshots/ch5_art/a11_final/`（52 个机位：r1 / r2 美图位、影桥厅、a9_ 每扇门近 / 远、c5a6_ 基线、`p19_film_hall_from_A` / `p19_real_hall_inside_H1`（P1.6 膜里的夜厅对真实夜厅）、`r1_h02_zenith` / `c5a6_04/06`（P1.7 游戏内终态仰拍）、`p17_moon_open(_low)`（开穹月亮 + 银河））。对比图（左 A10 / 右 A11；c5a6 左边是 A7，最后一次拍）：`a11_compare_shadowhall.jpg`、`a11_compare_main.jpg`、`a11_compare_doors.jpg`、`a11_compare_c5a6.jpg`。
+- 录屏：`a11_final/a11_dome_full.mp4`（A8 合穹，759 帧，按 A11 星空 / 月亮重录），`a11_final/a11_through_door.mp4`（夜 → 日 H-2 → B，`seamless=1`），`a11_final/a11_through_door_day_to_night.mp4`（日 → 夜）。
+- **穿门台阶**（交换那一帧的全画面均值变化 / 中央区域，0–255）：夜 → 日 A10 +6.1 → **−0.57 / −0.60**（泛光开着，强度 0.35）；日 → 夜 +1.67 / +1.58。
+- **c5a6 基线重拍**（`c5_night_metrics.py`，灰度中位数 / < 0.15 比例）：01 前室 0.114 / 64%、02 前室门 0.117 / 65%、03 入口 0.115 / 74%、04 入口抬头 0.092 / 89%（星 1402、峰值 p99 0.953）、05 厅中 0.111 / 65%、06 厅中抬头 0.094 / 85%（星 1201）、07 门湾 0.180 / 34%、08 成桥 0.193 / 35%、09 预览 0.175 / 29%。和 A7 比，前室提亮（P2.9 + 探针），厅内平视 0.110–0.115 基本不变。
+- **帧时**（Editor，Game 视图）：大厅稳态 GPU 2.95 / 最大 4.58 ms、CPU 2.95；影桥厅 3.88 / 5.69、3.08；前室 2.07 / 2.74、2.76。镜面反射（站在镜子平台、镜面在视野内）：开 / 关 GPU 3.87 / 3.75 ms（+0.1），CPU 提交 2.2–2.6 ms，每帧渲染一次；镜面不可见时不渲染（有测试）。镜探针一次采集 10.5 ms（A10 记录 2.7–3.9，原因未查；只在开局和转镜时各一次）。构建内未量。
+- **测试**：EditMode `BloomThreshold_IsTheSameDisplayedValueInEveryRoom`（按 URP 的 gamma 解释）；PlayMode `MirrorFace_PlanarReflection_RendersOnlyWhenSeen`，`CrossingIntoTheShadowHall_TheSunIsOn_FromTheFirstFrame` 加泛光强度断言。`PLAY=Boullee Tools/verify.sh smoke`：EditMode 3579/3579、PlayMode 114/114；全量 `Tools/verify.sh play`：EditMode 3579/3579、PlayMode 516/516（3 分片）。
+- **指纹**（对比 `Logs/fp_a10`）：只有 `Sandbox_Boullee_01` / `_02` 变化：门牌改用 `MAT_Art_Boullee_Plaque`，`Room_H/BoulleeDomeReveal` 下新增 `BoulleeMoon`、`BoulleeMilkyWay`，`Mirror_Tilt` 多一个 `BoulleeMirrorReflection`；`Collision/` 行没变；其他关卡的指纹没有变化。
+- **asset-qa**：房间（`qa_room.py`，`_02` 的 B、H、A，H 拼回 11 环）QA_GEOMETRY / QA_LIGHTMAP 全部 passed；警告只有编译壳一贯的重复顶点 / 背靠背面（B 的最低点 −12 m 是坑底）。道具（`qa_check.py --profile game --no-uv`）：两种门框和门牌 pass，只有平直着色的重复顶点警告。QA 用的重编在备份上做，做完恢复，入库的是之前那份编译结果（逐字节相同）。
+- **跨线文件**：无共享运行时改动；`QualitySettings`、`PC_Renderer`、共享 Volume 未改。
+
+### 16.3 审查
+
+只读 reviewer 看了全部截图、4 张对比图（按行切开）、合穹 759 帧逐帧差分，并自己逐帧量了两段穿门：
+- **基本解决**：
+  - P0.1 平台改成琢石、变暗，`r1_b06` 的浅色带没了。
+  - P0.2 低机位 `r1_b05` 不再有蓝线；桥面是带砌缝的石头，墩影从平台连续过坑（`r2_b07`、`c5a6_08`、`r2_b02`），读作"能站上去的影子"。
+  - P1.4 `b04c_mirror_sky` 镜中清楚照出天窗井的方框。
+  - P3.8 夜 → 日亮度台阶 −0.47/255（reviewer 实测）。
+  - P3.9 游戏内对照和仰拍已补，c5a6 已重拍。
+- **部分**：
+  - P0.3 俯瞰（`r2_b01/02/03`）仍像抽干水的泳池（矩形深坑 + 三面连续压顶 + 平顶方天窗）。平视已经不像浴室，读作石厅。剩下的是形体问题，不是材质问题。
+  - P2.5 门牌不再是白卡，但像嵌在石龛里的淡紫灰印刷牌，不像凹刻；低机位第二行被龛沿挡住。
+  - P2.6 中远景读得出藏青，离线膜不再撞色；但近景内衬是饱和宝蓝条纹，比 A10 更亮。
+  - P3.7 开穹的银河 + 月晕好看（`p17_*`）。但月亮是没有月海的白盘，紧贴一颗亮星；合穹录屏里月亮基本不入画；终态读不出银河密带；亮星光晕被藻井切成半圆。
+- **新缺陷**：
+  1. 掠射角下砌缝 / 压顶缝成黑色点状虚线（`r1_b05`、`r2_b02`、`r1_b06`）。
+  2. 门膜采集里影桥边仍是蓝色虚线，穿门交换那一帧消失，是一次内容跳变（`a9_H02_near`、穿门录屏第 154 帧）。
+  3. 预览态预测影子左边是波浪锯齿带蓝灰描边（`c5a6_09`）。
+  4. 镜中天空偏蓝青，和直接看到的天窗（被体积雾冲白）对不上。
+  5. 日 → 夜 +1.4/255，集中在墙脚灯池（膜里的灯池和真实画面不同）。
+  6. 门膜立方体有像素阶梯。
+- **可外发**（已复制到主工作区 `Screenshots/ch5_beauty/a11_share/`）：`r2_b02_overview_s1`、`r2_b07_on_bridge`、`c5a6_08_bridge_formed`、`b04c_mirror_sky`、`p17_moon_open`、`p17_moon_open_low`、`r1_h01_wide_low`（建议裁掉前景的灯）、`r1_h03_doorbay`、`r1_h04_diag_tiers`、`r1_h06_floor_beam`、`h_pools`、`a9_H01_near`、`a9_A01_far`、`c5a6_05_mid_hall`、`a11_dome_full.mp4`、`a11_through_door_day_to_night.mp4`。
+- **不外发**：`r1_b05` / `r1_b06` / `r2_b01` / `r2_b03`（泳池感、点状砌缝）、`r2_b04_mirror`（掠射角下发灰）、`c5a6_09`（锯齿影边）、`a9_H02_near` 和其他 `a9_*_near`（膜里蓝线、内衬过饱和、门牌）、`a11_through_door.mp4`（交换时蓝线跳变）、`r1_h02_zenith`（半圆星晕、无银河）、`p19_film_hall_from_A`（门牌被遮、膜像素化）、`r1_e01_exit`。
+
+### 16.4 剩余差距（下一轮，按优先级）
+
+1. 影桥厅的空间读法：压顶石与平台齐平或取消连续池沿，平台色相向墙的灰靠拢，加厚重形体（看台 / 拱 / 深檐口）或改比例，让一道光成为主导（向 `ch5_06` / `ch5_08` 靠）；修掠射角下的点状砌缝。
+2. 影桥在其他渲染路径上要一致：门膜采集（低分辨率，走不到掠射分支）和预览态的蓝边 / 锯齿。
+3. 门：内衬降饱和、降明度，去掉条纹感；门牌做真正的凹刻，去掉淡紫，修低机位遮挡。
+4. 星空：终态要真正读出银河带；星晕不能被藻井切掉；月亮加月海和尺寸，挪开紧贴的亮星，在合穹演出里入画（不改节奏，调方位）。
+5. 镜面反射要吃到雾和调色（反射相机关了后处理，体积光柱也没进反射）；`r2_b04` 换机位或接受掠射角下偏暗；查镜探针 10.5 ms。
+6. 日 → 夜穿门时墙脚灯池在膜里不一致（+1.4，局部）。
+7. 帧时只有 Editor 数字（包括镜面反射）。

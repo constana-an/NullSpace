@@ -25,12 +25,14 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
         _ShadowMask ("Cell mask (set per renderer)", 2D) = "black" {}
         _ShadowMaskRect ("Mask rect x0 z0 width depth", Vector) = (0, 0, 1, 1)
         _ShadowMaskSize ("Mask size nx nz 1/nx 1/nz", Vector) = (1, 1, 1, 1)
-        _ShadowColor ("Shadowed stone albedo, alpha = opacity", Color) = (0.50, 0.48, 0.46, 0.985)
+        _ShadowColor ("Shadowed stone albedo, alpha = opacity (A11: the banks' ashlar, bpal bank_floor)", Color) = (0.19, 0.18, 0.165, 0.985)
         [NoScaleOffset] _SlabTex ("Banks' floor texture (TEX_Boullee_Slab)", 2D) = "grey" {}
         [NoScaleOffset] _SlabTrim ("Its trim map (TEX_Boullee_Slab_N)", 2D) = "bump" {}
-        _SlabOrigin ("Banks' texture origin xz (room origin), metres per repeat", Vector) = (0, 0, 4, 0)
+        _SlabOrigin ("Banks' texture origin xz (room origin), metres per repeat along x (z) and along z (w; 0 = z)", Vector) = (0, 0, 4, 0)
         _EdgeColor ("Cool Fresnel edge (HDR, below the walls' luminance)", Color) = (0.50, 0.60, 0.78, 1)
         _EdgeMetres ("Edge line width (m)", Float) = 0.04
+        _ShadeGain ("A11 (lead review): light on the slab in shade, x (ambient + 5 % sun): matches the banks' shaded floor", Float) = 1
+        _EdgeGain ("A11: the edge = the slab's own stone, this much brighter (a lit lip, not a coloured line)", Float) = 1.8
         _ContactMetres ("Contact band over the pit (m)", Float) = 0.07
         _LitColor ("Lit floor albedo (_LightSolid)", Color) = (0.80, 0.72, 0.60, 0.96)
         _HazeColor ("Light haze over the pit", Color) = (1.0, 0.84, 0.62, 0.05)
@@ -82,6 +84,8 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 float4 _SlabOrigin;
                 half4 _EdgeColor;
                 float _EdgeMetres;
+                half _ShadeGain;
+                half _EdgeGain;
                 float _ContactMetres;
                 half4 _LitColor;
                 half4 _HazeColor;
@@ -270,14 +274,16 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 ambient = lerp(dot(ambient, half3(0.3h, 0.5h, 0.2h)).xxx, ambient, 0.5h);   // the slab is grey stone, not tan
 
                 // the slab: the banks' floor stone in shade, in the banks' own texture space (joints run on)
-                float2 suv = (p.xz - _SlabOrigin.xy) / _SlabOrigin.z;
+                float2 suv = (p.xz - _SlabOrigin.xy) / float2(_SlabOrigin.z, _SlabOrigin.w > 0.0 ? _SlabOrigin.w : _SlabOrigin.z);
                 half4 stex = SAMPLE_TEXTURE2D(_SlabTex, sampler_SlabTex, suv);
                 half4 strim = SAMPLE_TEXTURE2D(_SlabTrim, sampler_SlabTex, suv);
                 half value = stex.r / 0.62h;                            // the texture's linear mean (gen_textures TARGET_MEAN)
                 half joint = lerp(1.0h, strim.b, 0.6h);                 // sunk joints: a 3-5 % darker line
                 half3 slabAlbedo = lightFloor ? _LitColor.rgb : _ShadowColor.rgb;
                 half3 slab = slabAlbedo * lerp(1.0h, value, 0.5h) * joint;
-                slab *= lightFloor ? _MainLightColor.rgb * 0.6h + ambient : ambient + _MainLightColor.rgb * 0.05h;
+                // A11 (lead review of iter4): the slab is the shadow continuing across the pit, so it is as bright as the
+                // banks' floor in the pier's shadow (the baked bounce of the sunlit hall), not a black strip
+                slab *= lightFloor ? _MainLightColor.rgb * 0.6h + ambient : (ambient + _MainLightColor.rgb * 0.05h) * _ShadeGain;
                 // the walkable boundary: a thin cool Fresnel line on the slab side (stronger at grazing angles)
                 half graze = 0.45h + 0.55h * pow(1.0h - saturate(abs(view.y)), 2.0h);
                 // A10 (Ch5_A10_Plan P0.3): at a low eye the edge is the slab's thickness catching the sky: brighter and
@@ -289,8 +295,20 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 // chasm cell) it drew a dashed blue rule round the pit
                 half bankNear = max(max(1.0h - Cell(c + int2(1, 0)).b, 1.0h - Cell(c - int2(1, 0)).b),
                                     max(1.0h - Cell(c + int2(0, 1)).b, 1.0h - Cell(c - int2(0, 1)).b));
-                edgeLine *= m.r > 0.5h ? 1.0h : 0.0h;
-                if (!lightFloor) slab = lerp(slab, _EdgeColor.rgb * graze, edgeLine * 0.85h);
+                // A11 (Ch5_A11_Plan P0.2): gated by the soft field and the bank test only. A10 also required the pixel's
+                // own cell to be shadow (m.r); along a near-axial border the cells step, so the line dropped out on
+                // every other run of cells: the "blue dashes" at a low eye
+                edgeLine *= 1.0h - bankNear;
+                // A11 (P0.2): at a low eye the screen-space distance (dEdge, from 2x2 derivatives) and the axial test
+                // both flicker along the bridge (the cells' staircase): the line came and went in dashes. There the
+                // rim is taken from the soft coverage itself (continuous by construction: the penumbra band always
+                // contains the transition): the slab's last few centimetres, a thin cool edge of constant presence
+                half low = (half)smoothstep(0.55, 0.85, graze);
+                half rim = (half)(smoothstep(0.5, 0.62, shade) * (1.0 - smoothstep(0.82, 0.97, shade))) * (1.0h - bankNear);
+                edgeLine = lerp(edgeLine, max(edgeLine, rim), low);
+                // A11 (lead review): the edge is the slab's own stone catching light at its lip (x _EdgeGain, a touch of the
+                // cool tint), not a blue rule
+                if (!lightFloor) slab = lerp(slab, slab * _EdgeGain * lerp(half3(1, 1, 1), _EdgeColor.rgb / max(dot(_EdgeColor.rgb, half3(0.3h, 0.5h, 0.2h)), 1e-3h), 0.15h), edgeLine * graze);
 
                 // the light over the pit: thin haze + motes on three layers; over the slab they thin out
                 half motes = 0;

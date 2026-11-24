@@ -46,6 +46,9 @@ namespace NullSpace.Rendering
         public MembraneThroughView View => view;
         /// <summary>The camera's grade last frame (x = exposure EV, y = saturation factor).</summary>
         public Vector4 EyeGrade => m_Eye;
+        /// <summary>The bloom intensity the player camera rendered with last frame (A11: tests that the room volumes keep
+        /// the level's bloom).</summary>
+        public float EyeBloom { get; private set; }
 
         public void Configure(MembraneThroughView through, string[] ids, float[] ev, float[] saturation, Bounds[] boxes,
             BoulleeNightLight night, BoulleeMirrorLight mirror, BoulleeDomeReveal[] domeReveals)
@@ -119,6 +122,8 @@ namespace NullSpace.Rendering
             VolumeStack stack = VolumeManager.instance.stack;
             ColorAdjustments colour = stack != null ? stack.GetComponent<ColorAdjustments>() : null;
             Vignette vignette = stack != null ? stack.GetComponent<Vignette>() : null;
+            Bloom bloom = stack != null ? stack.GetComponent<Bloom>() : null;
+            EyeBloom = bloom != null && bloom.active ? bloom.intensity.value : 0f;
             bool on = colour != null && colour.active;
             m_Eye = new Vector4(on ? colour.postExposure.value : 0f, on ? 1f + colour.saturation.value / 100f : 1f,
                 on ? 1f + colour.contrast.value / 100f : 1f, vignette != null && vignette.active ? vignette.intensity.value : 0f);

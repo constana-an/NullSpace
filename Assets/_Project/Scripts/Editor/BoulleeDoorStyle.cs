@@ -186,6 +186,18 @@ namespace NullSpace.EditorTools
             return n;
         }
 
+        /// <summary>A11 (Ch5_A11_Plan P2.5): the plaque is the attic's stone; the door lamp lit it four times brighter
+        /// than the baked attic round it (the compiled shell ignores the lamps), a pale card. Same prop material, a
+        /// quarter of the lamps.</summary>
+        static Material PlaqueMaterial(Material prop)
+        {
+            Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Plaque", prop.shader.name);
+            m.CopyPropertiesFromMaterial(prop);
+            m.SetFloat("_Lamps", 0.25f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         static int Plaque(Transform socket, Material prop)
         {
             Transform plate = socket.Find(GreyboxRoomBuilder.NameplateName);
@@ -203,7 +215,7 @@ namespace NullSpace.EditorTools
             // where NameplateDecor would put its board (centre between the lines, just behind the letters); named
             // StylePlate so NameplateDecor leaves this plate alone
             float centre = (nameLine.localPosition.y + linkLine.localPosition.y) * 0.5f + 0.02f;
-            GameObject plaque = BoulleeShadowHallStyle.Place(model, plate, new Vector3(0f, centre, 0.012f), Quaternion.identity, prop, ShadowCastingMode.Off);
+            GameObject plaque = BoulleeShadowHallStyle.Place(model, plate, new Vector3(0f, centre, 0.012f), Quaternion.identity, PlaqueMaterial(prop), ShadowCastingMode.Off);
             plaque.name = NameplateDecor.StylePlateName;
             plate.localScale = Vector3.one * PlaqueScale;      // A7: about the board's bottom edge (the bed is cut to it)
             Material letters = LetterMaterial();

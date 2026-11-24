@@ -209,8 +209,9 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Gamma", StarGamma);
             mat.SetFloat("_Floor", 0.012f);
             mat.SetFloat("_CoreSigma", 0.55f);
-            mat.SetFloat("_HaloSigma", 1.25f);
-            mat.SetFloat("_Halo", 0.18f);
+            // A11 (Ch5_A11_Plan P3.7): the bright stars carry a visible small halo (A6-A10: 1.25 px x 0.18 was lost)
+            mat.SetFloat("_HaloSigma", 1.9f);
+            mat.SetFloat("_Halo", 0.42f);
             mat.SetFloat("_Twinkle", 0.08f);
             EditorUtility.SetDirty(mat);
             r.sharedMaterial = mat;
@@ -240,6 +241,52 @@ namespace NullSpace.EditorTools
                 Mathf.Max(2f, dome.floorRadius - DomeTriggerInset), dome.centre + dome.radius + 5f, -travel,
                 shaftT != null ? shaftT.GetComponent<Renderer>() : null, NightShaftIntensity);
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: dome reveal over {root.name} ({rings.Length} rings)");
+            AddMoon(go.transform);
+        }
+
+        public const string MoonName = "BoulleeMoon";
+        public const string MoonShader = "NullSpace/SHD_Boullee_Moon";
+        public const string MilkyWayName = "BoulleeMilkyWay";
+        public const string MilkyWayShader = "NullSpace/SHD_Boullee_MilkyWay";
+        /// <summary>= BoulleeRooms.json milkyWayPole of the night hall (Blender axes x, y, z) in Unity axes (x, z, y).</summary>
+        public static readonly Vector4 MilkyWayPole = new Vector4(0.62f, 0.26f, -0.74f, 0f);
+
+        /// <summary>A11 (Ch5_A11_Plan P3.7): the moon in the open sky over the hall (SHD_Boullee_Moon draws it at infinity
+        /// along the reveal's moon direction while the dome is open; the closed dome hides it by depth). The quad's
+        /// vertices are ignored by the shader; the transform is scaled up so the renderer is never culled.</summary>
+        static void AddMoon(Transform parent)
+        {
+            if (Shader.Find(MoonShader) == null) { Debug.LogWarning($"[BoulleeLevelStyle] {MoonShader} missing; no moon."); return; }
+            var go = new GameObject(MoonName);
+            go.transform.SetParent(parent, false);
+            go.transform.localScale = Vector3.one * 600f;
+            go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            var r = go.AddComponent<MeshRenderer>();
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}Moon", MoonShader);
+            mat.SetFloat("_MoonPeak", BoulleeDomeReveal.MoonPeak);
+            EditorUtility.SetDirty(mat);
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+
+            // the Milky Way's diffuse glow in the same sky (SHD_Boullee_MilkyWay, a sphere re-placed at infinity)
+            if (Shader.Find(MilkyWayShader) == null) return;
+            var band = new GameObject(MilkyWayName);
+            band.transform.SetParent(parent, false);
+            band.transform.localScale = Vector3.one * 600f;
+            band.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+            var br = band.AddComponent<MeshRenderer>();
+            Material bm = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}MilkyWay", MilkyWayShader);
+            bm.SetFloat("_MoonPeak", BoulleeDomeReveal.MoonPeak);
+            bm.SetVector("_Pole", MilkyWayPole);
+            EditorUtility.SetDirty(bm);
+            br.sharedMaterial = bm;
+            br.shadowCastingMode = ShadowCastingMode.Off;
+            br.receiveShadows = false;
+            br.lightProbeUsage = LightProbeUsage.Off;
+            br.reflectionProbeUsage = ReflectionProbeUsage.Off;
         }
 
         /// <summary>A8: the moment starts this far inside the floor disc's edge (a few metres into the hall).</summary>
@@ -249,7 +296,7 @@ namespace NullSpace.EditorTools
         public const float StarGamma = 0.68f;
 
         /// <summary>Metres below the shadow surface over which the mirror's real-time light fades out in a compiled pit.</summary>
-        public const float PitLightFade = 7f;
+        public const float PitLightFade = 2.5f;   // A11 (P0.1): 7 -> 2.5: the reflected sun lit the top courses of the pit wall under the far bank, which read as a pale floor strip seen from above
         public const string RoomProbeName = "BoulleeRoomProbe";
 
         /// <summary>A4: one box-projected reflection probe per compiled room (rendered once at load) so polished dark
@@ -414,6 +461,7 @@ namespace NullSpace.EditorTools
             color.contrast.Override(hall ? 10f : 14f);
             color.saturation.Override(NightSaturation);
             Override<Vignette>(profile).intensity.Override(0.3f);
+            BloomThreshold(profile, hall ? NightHallExposure : NightRoomExposure);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
             return profile;
@@ -432,10 +480,38 @@ namespace NullSpace.EditorTools
             var color = Override<ColorAdjustments>(profile);
             color.postExposure.Override(DuskExposure);
             color.contrast.Override(14f);
+            BloomThreshold(profile, DuskExposure);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
             return profile;
         }
+
+        /// <summary>The level profile's bloom threshold (A5), for a room graded at 0 EV.</summary>
+        public const float BloomThresholdAt0EV = 0.6f;
+
+        /// <summary>
+        /// A11 (Ch5_A11_Plan P3.8): URP bloom runs on the HDR image before post exposure, so with per-room exposures
+        /// the same light bloomed differently in each room; a membrane shows its partner room pre-scaled by the
+        /// exposure difference, so at a seamless night -> day crossing (+0.9 -> -0.35 EV) the sunlit hall bloomed
+        /// harder from the first frame after the swap (the residual +6/255 step of A10). Each room's threshold is set
+        /// so bloom starts at the same displayed value in every room: linear threshold = linear(0.6) x 2^-EV.
+        /// </summary>
+        static void BloomThreshold(VolumeProfile profile, float exposure)
+        {
+            // Add<T>(true) marks every parameter overridden: the room's bloom must keep the level's intensity / scatter
+            // (left at their defaults, the room volumes turned bloom off)
+            Bloom bloom = Override<Bloom>(profile);
+            bloom.intensity.Override(BloomIntensity);
+            bloom.scatter.Override(BloomScatter);
+            bloom.highQualityFiltering.Override(true);
+            bloom.threshold.Override(BloomThresholdFor(exposure));
+        }
+        public const float BloomIntensity = 0.35f, BloomScatter = 0.5f;
+
+        // URP converts the threshold from gamma to linear (Bloom: GammaToLinearSpace): scale the linear value by 2^-EV
+        // (a plain 2^-EV on the gamma value over-corrected: the night -> day step went from +6 to -5.7 / 255)
+        public static float BloomThresholdFor(float exposure) =>
+            Mathf.LinearToGammaSpace(Mathf.GammaToLinearSpace(BloomThresholdAt0EV) * Mathf.Pow(2f, -exposure));
 
         public const float DuskExposure = -0.35f;
         /// <summary>A6: the night grades' saturation (%).</summary>
@@ -515,9 +591,9 @@ namespace NullSpace.EditorTools
             }
             var bloom = Override<Bloom>(profile);
             // A5 (review ①): the open membranes (centre about 0.62 after exposure) get a gentle bloom that marks them walkable
-            bloom.intensity.Override(0.35f);
-            bloom.threshold.Override(0.6f);
-            bloom.scatter.Override(0.5f);
+            bloom.intensity.Override(BloomIntensity);
+            bloom.threshold.Override(BloomThresholdAt0EV);
+            bloom.scatter.Override(BloomScatter);
             bloom.highQualityFiltering.Override(true);
             Override<Tonemapping>(profile).mode.Override(TonemappingMode.ACES);
             var color = Override<ColorAdjustments>(profile);
@@ -543,6 +619,7 @@ namespace NullSpace.EditorTools
             var color = Override<ColorAdjustments>(profile);
             color.postExposure.Override(DayHallExposure);
             color.contrast.Override(32f);
+            BloomThreshold(profile, DayHallExposure);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
             return profile;
@@ -651,6 +728,7 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Emissive", BoulleeLevelStyle.StarGlow);
             mat.SetFloat("_UnlitLight", Manifest.night ? BoulleeLevelStyle.NightSkyLight : BoulleeLevelStyle.SkyLight);
             mat.SetFloat("_RealtimeSun", Manifest.realtimeSun ? BoulleeShadowHallStyle.ShellRealtimeSun : 0f);
+            mat.SetFloat("_SkyYieldsToMoon", Manifest.form == "domeHall" ? 1f : 0f);   // A11: the moon / Milky Way through the open oculus
             // A5: written every time so a material asset never keeps a value from an earlier run
             mat.SetVector("_PitFade", new Vector4(-10000f, 1f, 0f, 0f));
             mat.SetVector("_PitDark", new Vector4(0.45f, 7f, 0f, 0f));

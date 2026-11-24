@@ -32,6 +32,9 @@ Shader "NullSpace/SHD_Boullee_Prop"
         _MirrorSmoothness ("Mirror smoothness (mode 6)", Range(0, 1)) = 0.96
         _MetalDiffuse ("Patina diffuse on metal", Range(0, 1)) = 0.08
         _Flash ("Refusal flash (per renderer, Rendering/BoulleeMirrorArt)", Range(0, 1)) = 0
+        _Lamps ("A11: share of the door lamps this material takes (the plaque: the compiled attic round it ignores them)", Range(0, 1)) = 1
+        _MirrorReflOn ("A11: mirror face uses the planar reflection (per renderer, Rendering/BoulleeMirrorReflection)", Float) = 0
+        [NoScaleOffset] _MirrorReflTex ("A11: planar reflection (set per renderer)", 2D) = "black" {}
     }
 
     SubShader
@@ -50,6 +53,8 @@ Shader "NullSpace/SHD_Boullee_Prop"
             half _MirrorSmoothness;
             half _MetalDiffuse;
             half _Flash;
+            half _MirrorReflOn;
+            half _Lamps;
             half4 _BaseColor;
             half _PolishRoughness;
         CBUFFER_END
@@ -83,6 +88,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
             TEXTURE2D(_Tex0); SAMPLER(sampler_Tex0);
             TEXTURE2D(_Tex1);
             TEXTURE2D(_Tex4);
+            TEXTURE2D(_MirrorReflTex); SAMPLER(sampler_MirrorReflTex);
 
             struct Attributes
             {
@@ -164,6 +170,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
                     LIGHT_LOOP_END
                 }
                 #endif
+                lamps *= _Lamps;
                 ambient += lamps;
                 half3 c;
                 [branch] if (mode < 4.5)
@@ -193,6 +200,16 @@ Shader "NullSpace/SHD_Boullee_Prop"
                     half nv = saturate(dot(n, v));
                     half3 f = albedo + (1.0h - albedo) * pow(1.0h - nv, 5.0h);
                     half3 env = PROBE_ENV(reflect(-v, n), rough, ao);
+                    // A11 (Ch5_A11_Plan P1.4): the mirror face samples a planar reflection when one is bound (the hall
+                    // rendered from the eye mirrored in the face's plane, HDR, before post): sharp, the skylight's frame
+                    // reads. The texture is the reflection flipped left to right (a proper camera); x is flipped back.
+                    // Its radiance is the scene's own, so it is not scaled by _Ambient like the probe.
+                    bool planar = mode > 5.5 && _MirrorReflOn > 0.5h;
+                    if (planar)
+                    {
+                        float2 suv = GetNormalizedScreenSpaceUV(input.positionCS);
+                        env = SAMPLE_TEXTURE2D(_MirrorReflTex, sampler_MirrorReflTex, float2(1.0 - suv.x, suv.y)).rgb / max(_Ambient, 1e-3h);
+                    }
                     // A5 (review ③): the probe sees cool sky / grey stone; tinted by a yellow F0 that reads green. Brass
                     // keeps the reflection's brightness but takes its hue from its own F0 (hue 40-50 deg); only 20 % of
                     // the reflected colour survives. The mirror (mode 6) reflects true colours.

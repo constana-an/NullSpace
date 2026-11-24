@@ -43,6 +43,18 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(1f, BoulleeThroughViewSetup.SaturationOf(Room(false), false));
         }
 
+        // A11 (Ch5_A11_Plan P3.8): bloom runs before post exposure; each room's threshold is scaled so bloom starts at
+        // the same displayed value whatever the room's exposure (the night -> day crossing step)
+        [Test]
+        public void BloomThreshold_IsTheSameDisplayedValueInEveryRoom()
+        {
+            foreach (float ev in new[] { BoulleeLevelStyle.NightHallExposure, BoulleeLevelStyle.NightRoomExposure,
+                         BoulleeLevelStyle.DuskExposure, BoulleeLevelStyle.DayHallExposure })
+                Assert.AreEqual(Mathf.GammaToLinearSpace(BoulleeLevelStyle.BloomThresholdAt0EV),
+                    Mathf.GammaToLinearSpace(BoulleeLevelStyle.BloomThresholdFor(ev)) * Mathf.Pow(2f, ev), 1e-4f, $"EV {ev} (URP's threshold is gamma)");
+            Assert.AreEqual(BoulleeLevelStyle.BloomThresholdAt0EV, BoulleeLevelStyle.BloomThresholdFor(0f), 1e-5f);
+        }
+
         [Test]
         public void ThroughView_ChapterHooks_AreOffByDefault()
         {

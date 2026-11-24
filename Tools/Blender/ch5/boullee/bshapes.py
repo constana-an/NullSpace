@@ -235,9 +235,10 @@ def door_niche(B, R, wall, origin, U, N, holes, top_limit):
         _vq(vx, [pt(b1, e0, D - k), pt(b1, e1, D - k), pt(b1, e1, 0), pt(b1, e0, 0)], "surround", -U)
         _vq(vx, [pt(b1, e1, D - k), pt(b0, e1, D - k), pt(b0, e1, 0), pt(b1, e1, 0)], "surround", -Z)
         _vq(vx, [pt(b0, e1, D - k), pt(b0, e0, D - k), pt(b0, e0, 0), pt(b0, e1, 0)], "surround", U)
-        # the bed's back: dark polished stone in the wall face itself (the wall grid leaves this rectangle out:
-        # bed_rects, A4 QA - no coplanar faces)
-        _vq(vx, [pt(b0, e0, 0.0), pt(b1, e0, 0.0), pt(b1, e1, 0.0), pt(b0, e1, 0.0)], "darkstone", -N, step=2.0)
+        # the bed's back in the wall face itself (the wall grid leaves this rectangle out: bed_rects, A4 QA - no
+        # coplanar faces). A11 (Ch5_A11_Plan P2.5): the attic's stone; A4's dark polished bed round the pale plaque
+        # was the "hotel key card"
+        _vq(vx, [pt(b0, e0, 0.0), pt(b1, e0, 0.0), pt(b1, e1, 0.0), pt(b0, e1, 0.0)], "surround", -N, step=2.0)
         # cornice: a corona with a crisp underside (shadow line)
         _cbox(vx, pt, U, Z, N, w0 - CORNICE_OVER, w1 + CORNICE_OVER, at1, at1 + CORNICE_H, 0.0, CORNICE_D, "surround",
               ("front", "top", "bottom", "left", "right"), c=0.01)
@@ -860,6 +861,16 @@ def reveal_sky(cfg, vault, C, RD, OC, oc_r, lip_top, backs):
             p = p + (C - p).normalized() * 0.03
             m = mag(-1.5, 5.0) if band < 0.5 else mag(0.5, 5.2)
             main.append([p, 10 ** (-0.4 * m), colour(m), rng.random(), 1 if band >= 0.5 else 0, 0.0])
+        # A11 (Ch5_A11_Plan P3.7): the Milky Way as a dense band of faint pinholes: coffers on the band get 3-12 more
+        # faint holes (m 4.2-6.2, no spacing rule: a fine dust), so the band reads across the vault as a river of
+        # light, not as a few more 1-4 star coffers (they come in last: the reveal goes brightest first)
+        if band > 0.15:
+            for _ in range(int(round(band * rng.uniform(3, 12)))):
+                u, v = rng.uniform(0.06, 0.94), rng.uniform(0.06, 0.94)
+                p = (q[0] * (1 - u) + q[1] * u) * (1 - v) + (q[3] * (1 - u) + q[2] * u) * v
+                p = p + (C - p).normalized() * 0.03
+                m = mag(4.2, 6.2)
+                main.append([p, 10 ** (-0.4 * m), colour(m), rng.random(), 1, 0.0])
     # reveal order: brightest first (with jitter), sparse to dense
     T = cfg.get("starRevealSeconds", 8.0)
     order = sorted(range(len(main)), key=lambda i: -(math.log10(main[i][1]) + rng.gauss(0, 0.35)))
@@ -1054,14 +1065,14 @@ def pit_hall(B, R, cfg):
         for bi in range(n_blocks):
             bx0 = -hx + bi * bw + (COPE_J / 2 if bi > 0 else 0.0)
             bx1 = -hx + (bi + 1) * bw - (COPE_J / 2 if bi < n_blocks - 1 else 0.0)
-            _vq(vxb, [ptq(bx0, COPE_T, -COPE_W), ptq(bx1, COPE_T, -COPE_W), ptq(bx1, COPE_T, COPE_LIP - c), ptq(bx0, COPE_T, COPE_LIP - c)], "coping", Z)
-            _vq(vxb, [ptq(bx0, COPE_T, COPE_LIP - c), ptq(bx1, COPE_T, COPE_LIP - c), ptq(bx1, COPE_T - c, COPE_LIP), ptq(bx0, COPE_T - c, COPE_LIP)], "coping", Z - Nq)
-            _vq(vxb, [ptq(bx0, COPE_T - c, COPE_LIP), ptq(bx1, COPE_T - c, COPE_LIP), ptq(bx1, 0.06, COPE_LIP), ptq(bx0, 0.06, COPE_LIP)], "coping", -Nq)
-            _vq(vxb, [ptq(bx0, 0.06, COPE_LIP), ptq(bx1, 0.06, COPE_LIP), ptq(bx1, 0.0, 0.0), ptq(bx0, 0.0, 0.0)], "coping", -Z - Nq)
+            _vq(vxb, [ptq(bx0, COPE_T, -COPE_W), ptq(bx1, COPE_T, -COPE_W), ptq(bx1, COPE_T, COPE_LIP - c), ptq(bx0, COPE_T, COPE_LIP - c)], "pit_coping", Z)
+            _vq(vxb, [ptq(bx0, COPE_T, COPE_LIP - c), ptq(bx1, COPE_T, COPE_LIP - c), ptq(bx1, COPE_T - c, COPE_LIP), ptq(bx0, COPE_T - c, COPE_LIP)], "pit_coping", Z - Nq)
+            _vq(vxb, [ptq(bx0, COPE_T - c, COPE_LIP), ptq(bx1, COPE_T - c, COPE_LIP), ptq(bx1, 0.06, COPE_LIP), ptq(bx0, 0.06, COPE_LIP)], "pit_coping", -Nq)
+            _vq(vxb, [ptq(bx0, 0.06, COPE_LIP), ptq(bx1, 0.06, COPE_LIP), ptq(bx1, 0.0, 0.0), ptq(bx0, 0.0, 0.0)], "pit_coping", -Z - Nq)
             for ux, sgn in ((bx0, -1.0), (bx1, 1.0)):
                 if (sgn < 0 and bi > 0) or (sgn > 0 and bi < n_blocks - 1):     # joint faces (the dark gap's sides)
                     _vq(vxb, [ptq(ux, 0.0, 0.0), ptq(ux, 0.06, COPE_LIP), ptq(ux, COPE_T, COPE_LIP), ptq(ux, COPE_T, -COPE_W)],
-                        "coping", V((sgn, 0, 0)), step=1.0)
+                        "pit_coping", V((sgn, 0, 0)), step=1.0)
 
     # walls (A5, review ③): ashlar above the banks; pilasters from the banks to a proud matte dark string course over
     # the niches (A4's thin polished bands read as blue tape); plain upper wall; a crown cornice under the ceiling
@@ -1113,10 +1124,10 @@ def pit_hall(B, R, cfg):
         if is_bank and bid in cope_holes:
             cy0, cy1 = cope_holes[bid]
             G.grid_rect(lm, (lo.x, lo.y, hi.z), (1, 0, 0), (0, 1, 0), hi.x - lo.x, hi.y - lo.y,
-                        [(0.0, hi.x - lo.x, cy0 - lo.y, cy1 - lo.y)], "slab_floor", (0, 0, 1), ("top", bid))
+                        [(0.0, hi.x - lo.x, cy0 - lo.y, cy1 - lo.y)], "bank_floor", (0, 0, 1), ("top", bid))
         else:
             top = [V((lo.x, lo.y, hi.z)), V((hi.x, lo.y, hi.z)), V((hi.x, hi.y, hi.z)), V((lo.x, hi.y, hi.z))]
-            G.planar(lm, top, "slab_floor", (0, 0, 1), (1, 0, 0), (0, 1, 0), ("top", bid))
+            G.planar(lm, top, "bank_floor", (0, 0, 1), (1, 0, 0), (0, 1, 0), ("top", bid))
         c, sz = (lo + hi) / 2, hi - lo
         sides = {"+x": hi.x > hx - E, "-x": lo.x < -hx + E, "+y": hi.y > hy - E, "-y": lo.y < -hy + E}
         if is_bank:

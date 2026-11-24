@@ -31,7 +31,7 @@ Shader "NullSpace/SHD_Boullee_Membrane"
         [HDR] _Glow ("Open veil centre (HDR)", Color) = (0.43, 0.36, 0.265, 1)
         [HDR] _GlowEdge ("Open veil edge (HDR)", Color) = (0.17, 0.13, 0.085, 1)
         _Stone ("Sealed stone colour", Color) = (0.21, 0.20, 0.19, 1)
-        _Offline ("Offline gauze colour", Color) = (0.52, 0.555, 0.62, 1)
+        _Offline ("Offline gauze colour (A11: neutral linen, not the fixed door's navy)", Color) = (0.60, 0.565, 0.51, 1)
         _Rebate ("Rebate shadow width (m)", Float) = 0.11
         [HDR] _Far ("Open: the colour of the room behind (per renderer)", Color) = (0.43, 0.36, 0.265, 1)
         _Haze ("Open: parallax haze depth (m)", Float) = 1.6
@@ -256,6 +256,9 @@ Shader "NullSpace/SHD_Boullee_Membrane"
                     float cloud = Fbm(float2(p.x * 1.6, p.y * 0.9 - _Time.y * 0.01));
                     // A6: in the night rooms (_BoulleeNight = 1, set by BoulleeNightLight) the gauze follows the dark room
                     half3 ambient = SampleSH(n) * 1.5 + lerp(0.35, 0.09, _BoulleeNight);
+                    // A11 (Ch5_A11_Plan P2.6): the night rooms' blue ambient made the cool gauze read as a navy panel,
+                    // the same colour as a fixed door's lining; the gauze takes only the light's brightness
+                    ambient = dot(ambient, half3(0.2126h, 0.7152h, 0.0722h)).xxx;
                     c = _Offline.rgb * ambient * (0.85 + 0.22 * cloud) * (0.9 + 0.2 * weave) * lerp(0.55, 1.0, rebate);
                 }
                 return half4(c * _Exposure, 1);

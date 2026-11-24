@@ -41,7 +41,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         _BevelLight ("Bevel catch-light from the trim normal", Range(0, 2)) = 0.55
         _NormalStrength ("Trim normal strength", Range(0, 2)) = 1
         _PitDark ("Pit: value at depth (x), metres to reach it (y), below walkway - 1 m", Vector) = (0.45, 7, 0, 0)
-        _PitBands ("Pit stone (A10): top lift, lit band depth (m), dark from (m), bottom value", Vector) = (0.9, 3.0, 11, 0.05)
+        _PitBands ("Pit stone: top value (A11: the top courses darkened to x, not lifted), top band depth (m), dark from (m), bottom value", Vector) = (0.5, 3.0, 11, 0.05)
         _Polish ("Polished stone reflection", Range(0, 2)) = 1
         _PolishRoughness ("Polished stone roughness floor", Range(0, 1)) = 0.12
         _PitFade ("Real-time light fade below y (x = world y, y = metres)", Vector) = (-10000, 1, 0, 0)
@@ -49,6 +49,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         _Exposure ("Exposure", Range(0.1, 8)) = 1
         _Emissive ("Emissive multiplier (mode 1)", Range(0, 100)) = 24
         _UnlitLight ("Light for unlit surfaces (mode 2)", Range(0, 8)) = 1.5
+        _SkyYieldsToMoon ("A11: the oculus sky disc (mode 2) gives way to the open sky while the moon is up (dome hall)", Float) = 0
         _RealtimeSun ("Real-time main light (shadow halls)", Range(0, 4)) = 0
         _EnvFloor ("Probe reflection floor in the dark (A6 night: 0.04)", Range(0, 1)) = 0.25
     }
@@ -74,6 +75,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             half _Exposure;
             half _Emissive;
             half _UnlitLight;
+            half _SkyYieldsToMoon;
             half _RealtimeSun;
             half _EnvFloor;
             half _Polish;
@@ -220,7 +222,13 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 UNITY_SETUP_INSTANCE_ID(input);
                 float mode = input.id.y;
                 [branch] if (mode > 0.5 && mode < 1.5) return half4(input.tint * _Emissive, 1);
-                [branch] if (mode > 1.5 && mode < 2.5) return half4(input.tint * _UnlitLight, 1);
+                [branch] if (mode > 1.5 && mode < 2.5)
+                {
+                    // A11 (Ch5_A11_Plan P3.7): while the dome is open the oculus disc (opaque, at 36 m) hid the moon's
+                    // glow and the Milky Way drawn at infinity behind it as a dark disc; the open sky shows the same stars
+                    if (_SkyYieldsToMoon > 0.5 && _BoulleeDomeMoon.w > 0.002) discard;
+                    return half4(input.tint * _UnlitLight, 1);
+                }
                 half4 tex = Texture(input.id.x, input.uvTex.xy);
                 half3 albedo = input.tint * tex.rgb / _TexMean;
                 half rough = tex.a;
@@ -291,9 +299,11 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 float depth = _PitFade.x - input.positionWS.y;
                 if (pit)
                 {
+                    // A11 (Ch5_A11_Plan P0.1): the bake lights the top courses under the far bank; seen steeply from
+                    // above they were a pale strip at the bank's edge (a pool's rim). They are held at _PitBands.x of
+                    // their light (no lift) and fall off from there
                     half top = saturate(1.0 - depth / max(_PitBands.y, 1e-3));
-                    c += albedo * (_PitBands.x * top * top);
-                    c *= lerp(1.0h, _PitBands.w, smoothstep(_PitBands.y * 0.6, _PitBands.z, depth));
+                    c *= lerp(1.0h, _PitBands.x, top) * lerp(1.0h, _PitBands.w, smoothstep(_PitBands.y * 0.6, _PitBands.z, depth));
                 }
                 else
                 {

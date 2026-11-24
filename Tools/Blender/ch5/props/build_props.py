@@ -65,7 +65,9 @@ P.KEYS.update({
     "p_brass": (P.TEX["Smooth"], "#B9A47E", 0.6),
     "p_brass_dark": (P.TEX["Smooth"], "#9A8866", 0.8),
     # A7 (P2.5): the plaque is dressed limestone with incised letters and a brass fillet (not a polished black board)
-    "p_plaque": (P.TEX["Smooth"], "#A9A59D", 0.9),
+    # A11 (Ch5_A11_Plan P2.5): the attic's own stone (bpal surround), so the plaque reads as the inscribed field of the
+    # attic, not a pale card in a dark box
+    "p_plaque": (P.TEX["Smooth"], "#B4B0A8", 0.9),
     # A7 (P3.8): the casters' dressed limestone (the chapter's stone; detail by grooves, not colour bands)
     "p_caster": (P.TEX["Ashlar"], "#AAA69E", (1.2, 0.6)),
     "p_caster_dressed": (P.TEX["Smooth"], "#B6B2AA", 1.5),
@@ -373,7 +375,9 @@ def build_door_frame(w=2.2, h=2.2, f=0.15, red=False):
             part = "Head" if c.z > h - 0.03 else ("JambL" if c.x < 0 else "JambR")
             # A7: faces inside the opening (the reveal, the rebate's stop lips: s <= 1.5 cm from the clear opening)
             # are the enamel lining (dielectric, polished); the rest is brass (metal)
-            inner = (c.z < h + 0.016) if part == "Head" else (abs(c.x) < w / 2 + 0.016)
+            # A11 (Ch5_A11_Plan P2.6): and the first 4 cm step of the frame's faces round the opening, so the state
+            # colour reads from the front at mid distance (the reveal alone is seen edge-on)
+            inner = (c.z < h + 0.058) if part == "Head" else (abs(c.x) < w / 2 + 0.058)
             if inner:
                 parts[part].poly(pts, lining, uv0, normal, POLISH, None, None, smooth)
             else:

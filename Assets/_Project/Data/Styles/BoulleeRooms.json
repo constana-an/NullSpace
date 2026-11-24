@@ -79,6 +79,7 @@
       "poolSpacing": 2.6,
       "starField": 6500,
       "starBand": 13000,
+      "milkyWayPole": [0.62, -0.74, 0.26],
       "ribStars": 0.12,
       "domeReveal": true
     },

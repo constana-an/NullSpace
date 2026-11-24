@@ -76,6 +76,11 @@ KEYS = {
     "pit_ledge": (TEX["Smooth"], "#64625C", 2.0),
     # A10 (P0.2): the floor far below is one rough dark stone (A5's small brick at #4A4844 read as lit tiles)
     "pit_floor": (TEX["Ashlar"], "#34322E", ASHLAR_MODULE),
+    # A11 (Ch5_A11_Plan P0.1): the shadow hall's banks were 2 m cream slabs (slab_floor), a pool deck brighter than the
+    # walls; they are now paved in the walls' own ashlar (same module, joints and bevels), a step darker than the wall,
+    # and the coping over the pit is a mid honed stone instead of a pale lip
+    "bank_floor": (TEX["Ashlar"], "#76736C", ASHLAR_MODULE),
+    "pit_coping": (TEX["Smooth"], "#6E6B65", 1.5),
     "hall_floor": (TEX["HallFloor"], "#BCB8B0", None),
     "slab_floor": (TEX["Slab"], "#B8B4AC", SLAB_TILE),
     "ceiling": (TEX["Smooth"], "#B3AB9A", 3.0),
@@ -92,7 +97,7 @@ KEYS = {
 }
 
 
-FINISH = {"band": POLISHED, "tablet": POLISHED, "darkstone": POLISHED, "sill": POLISHED, "coping": HONED,
+FINISH = {"band": POLISHED, "tablet": POLISHED, "darkstone": POLISHED, "sill": POLISHED, "coping": HONED, "pit_coping": HONED,
           "pit": PIT, "pit_low": PIT, "pit_ledge": PIT, "pit_floor": PIT}
 
 

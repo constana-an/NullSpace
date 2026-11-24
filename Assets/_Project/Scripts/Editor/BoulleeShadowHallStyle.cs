@@ -49,6 +49,10 @@ namespace NullSpace.EditorTools
         public const float SunAngleDegrees = 1.4f;
         /// <summary>= bpal.py SLAB_TILE: metres per repeat of the banks' floor texture.</summary>
         public const float SlabTile = 4f;
+        /// <summary>= bpal.py tile("bank_floor"): ASHLAR_MODULE x ASHLAR_BLOCKS (A11: the banks' paving).</summary>
+        public static readonly Vector2 BankTile = new Vector2(4.8f, 2.4f);
+        /// <summary>A11: the shadow slab's light in shade, so it matches the banks' floor in the pier's shadow.</summary>
+        public const float SlabShadeGain = 8f;
 
         public static void Decorate(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
         {
@@ -183,6 +187,7 @@ namespace NullSpace.EditorTools
             var art = root.gameObject.AddComponent<BoulleeMirrorArt>();
             art.Configure(controller, pivot, yaw, cranks.ToArray(), wheels.ToArray(), wheelRenderers.ToArray(), axes.ToArray());
             art.ConfigureBeam(beamRenderer);
+            AddMirrorReflection(mirror, m);
 
             // the main light follows this mirror inside its hall
             Light sun = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
@@ -197,6 +202,41 @@ namespace NullSpace.EditorTools
                 lightGo.AddComponent<BoulleeMirrorLight>().Configure(sun, controller, bounds, ReflectedLightColour, ReflectedLightIntensity);
             }
             return 1 + cranks.Count;
+        }
+
+        /// <summary>A11 (Ch5_A11_Plan P1.4): the mirror face (the SM_Ch5_Mirror vertices in prop mode 6) gets a planar
+        /// reflection (<see cref="BoulleeMirrorReflection"/>); its plane is measured from the mesh, in the renderer's space.</summary>
+        static void AddMirrorReflection(GameObject mirror, MirrorLayout m)
+        {
+            foreach (MeshFilter mf in mirror.GetComponentsInChildren<MeshFilter>(true))
+            {
+                Mesh mesh = mf.sharedMesh;
+                if (mesh == null) continue;
+                var ids = new List<Vector2>();
+                mesh.GetUVs(2, ids);
+                if (ids.Count != mesh.vertexCount) continue;
+                Vector3[] verts = mesh.vertices, normals = mesh.normals;
+                Vector3 sumP = Vector3.zero, sumN = Vector3.zero;
+                int count = 0;
+                for (int i = 0; i < ids.Count; i++)
+                    if (ids[i].y > 5.5f && ids[i].y < 6.5f) { sumP += verts[i]; sumN += normals[i]; count++; }
+                if (count == 0) continue;
+                Vector3 centre = sumP / count, normal = sumN.normalized;
+                float radius = 0f;
+                for (int i = 0; i < ids.Count; i++)
+                    if (ids[i].y > 5.5f && ids[i].y < 6.5f) radius = Mathf.Max(radius, Vector3.Distance(verts[i], centre));
+                // the front face (the one whose normal agrees with the mean; a back face would cancel it out)
+                float front = float.NegativeInfinity;
+                for (int i = 0; i < ids.Count; i++)
+                    if (ids[i].y > 5.5f && ids[i].y < 6.5f && Vector3.Dot(normals[i], normal) > 0.9f)
+                        front = Mathf.Max(front, Vector3.Dot(verts[i] - centre, normal));
+                if (front > float.NegativeInfinity) centre += normal * front;
+                Renderer r = mf.GetComponent<Renderer>();
+                var reflection = mf.gameObject.AddComponent<BoulleeMirrorReflection>();
+                reflection.Configure(r, normal, centre, Mathf.Max(radius, 0.2f));
+                return;
+            }
+            Debug.LogWarning($"[BoulleeShadowHallStyle] mirror {m.id}: no mirror face (prop mode 6) in SM_Ch5_Mirror; probe only.");
         }
 
         static void AddMirrorProbe(Transform root, MirrorLayout m, RoomLayout room)
@@ -257,9 +297,14 @@ namespace NullSpace.EditorTools
             // A5: the slab is the banks' own floor stone, in the banks' texture space (compiled room: planar room-local
             // metres / 4, bpal SLAB_TILE), so the 2 m joints run on across the chasm
             RoomLayout hallRoom = level.Room(s.roomId);
-            surface.SetTexture("_SlabTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Slab.png"));
-            surface.SetTexture("_SlabTrim", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Slab_N.png"));
-            surface.SetVector("_SlabOrigin", new Vector4(hallRoom.position.x, hallRoom.position.z, SlabTile, 0f));
+            // A11 (Ch5_A11_Plan P0.1): the banks are paved in the walls' ashlar (bpal bank_floor), so is the bridge
+            surface.SetTexture("_SlabTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Ashlar.png"));
+            surface.SetTexture("_SlabTrim", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Ashlar_N.png"));
+            surface.SetVector("_SlabOrigin", new Vector4(hallRoom.position.x, hallRoom.position.z, BankTile.x, BankTile.y));
+            // A11: written every time (the material asset keeps old values): the banks' shaded stone, its light, the edge
+            surface.SetColor("_ShadowColor", new Color(0.19f, 0.18f, 0.165f, 0.985f));
+            surface.SetFloat("_ShadeGain", SlabShadeGain);
+            surface.SetFloat("_EdgeGain", 1.8f);
             SetCasters(surface, level.casters.Where(c => c.roomId == s.roomId).Take(4).ToList());
             Material fog = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ShadowFog", SurfaceShader);
             fog.SetFloat("_FogLayer", 1f);

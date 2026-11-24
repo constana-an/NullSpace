@@ -120,6 +120,7 @@ namespace NullSpace.Tests.PlayMode
             Motor.Teleport(new Vector3(2.6f, 0f, 8.5f), Quaternion.identity);
             yield return WaitIdle();
             Assert.IsFalse(mirror.Active, "night hall: the mirror sun is off");
+            AssertBloom("night hall");
             Vector3 door = new Vector3(2.6f, 1f, 13f);
             Camera.SetPitch(0f);
             Press(m_Keyboard.wKey);
@@ -135,6 +136,15 @@ namespace NullSpace.Tests.PlayMode
             bool onAtOnce = mirror.Active;
             Release(m_Keyboard.wKey);
             Assert.IsTrue(onAtOnce, "the shadow hall's sun is on in the frame after the swap (camera in the doorway)");
+            yield return WaitSeconds(0.3f);
+            AssertBloom("shadow hall");
+        }
+
+        // A11: the room volumes set a per-room bloom threshold (P3.8); they must keep the level's bloom on (a VolumeProfile
+        // component added with every parameter overridden had turned it off: intensity 0 in every room)
+        static void AssertBloom(string where)
+        {
+            Assert.AreEqual(0.35f, Rig.EyeBloom, 0.01f, $"{where}: the level's bloom");
         }
 
         // A10 (Ch5_A10_Plan P0.1): real-time probes are off in the quality settings; the chapter's probes are Custom probes
@@ -166,6 +176,31 @@ namespace NullSpace.Tests.PlayMode
             var block = new MaterialPropertyBlock();
             beam.GetPropertyBlock(block);
             Assert.Less(Vector3.Distance(mirror.CurrentLight, block.GetVector("_BeamDir")), 1e-3f);
+        }
+
+        // A11 (Ch5_A11_Plan P1.4): the mirror face is a planar reflection, rendered only while the face can be seen
+        [UnityTest]
+        public IEnumerator MirrorFace_PlanarReflection_RendersOnlyWhenSeen()
+        {
+            yield return LoadAndSettle();
+            var reflection = Object.FindAnyObjectByType<BoulleeMirrorReflection>();
+            Assert.IsNotNull(reflection, "the Boullée style gives the mirror face a planar reflection");
+            Assert.IsNull(reflection.Face.GetComponent<Collider>(), "presentation only");
+            // in the night hall, far from the mirror: nothing rendered
+            Motor.Teleport(new Vector3(0f, 0f, 6f), Quaternion.identity);
+            yield return WaitSeconds(0.3f);
+            int idle = reflection.RenderCount;
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual(idle, reflection.RenderCount, "not rendered when the face is out of reach / view");
+            // on the mirror's platform in the shadow hall (the A10 "mirror_sky" view), the crosshair on the face
+            Motor.Teleport(new Vector3(-39.5f, 8f, -47f), Quaternion.identity);
+            yield return WaitSeconds(0.3f);
+            yield return AimAt(reflection.PlanePoint);
+            yield return WaitSeconds(0.3f);
+            Assert.Greater(reflection.RenderCount, idle, "rendered while the face is in view");
+            var block = new MaterialPropertyBlock();
+            reflection.Face.GetPropertyBlock(block);
+            Assert.AreEqual(1f, block.GetFloat("_MirrorReflOn"));
         }
     }
 }
