@@ -240,6 +240,7 @@ namespace NullSpace.EditorTools
                 geometry.TransformPoint(new Vector3(0f, dome.centre, 0f)), dome.radius, root.position,
                 Mathf.Max(2f, dome.floorRadius - DomeTriggerInset), dome.centre + dome.radius + 5f, -travel,
                 shaftT != null ? shaftT.GetComponent<Renderer>() : null, NightShaftIntensity);
+            reveal.ConfigureGaze(MilkyWayPole);   // A12: the look-up pans along the band
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: dome reveal over {root.name} ({rings.Length} rings)");
             AddMoon(go.transform);
         }

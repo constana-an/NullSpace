@@ -811,3 +811,36 @@ P0：已连接、可通行的门膜显示对面房间（与第 1–4 章同一�
 5. 镜面反射要吃到雾和调色（反射相机关了后处理，体积光柱也没进反射）；`r2_b04` 换机位或接受掠射角下偏暗；查镜探针 10.5 ms。
 6. 日 → 夜穿门时墙脚灯池在膜里不一致（+1.4，局部）。
 7. 帧时只有 Editor 数字（包括镜面反射）。
+
+## 17. A12 合穹演出改节奏：先抬头看真实星空，再合拢（2026-11-24，依据 `Ch5_A12_Plan.md` P0）
+
+用户："自动抬头看完整个星空之后，穹顶再开始慢慢合拢……想让玩家多一些时间来看真实星空。"
+
+### 17.1 新时间线与做法
+
+| 段 | 时长 | 内容 |
+|---|---|---|
+| 触发 | 不变（走进大厅，进入触发半径） | `BoulleeDomeReveal.TakeView`：`PlayerInputController.Hold("dome")` |
+| 抬头 | 2.5 s（`LookSeconds`） | 偏航 / 俯仰 smoothstep 插值，从当前视角抬到仰角 75°（`LookElevation`），方位朝大厅中心（开口正下方）；月亮在天顶附近，位于画面上部 |
+| 看星空 | 8 s（`GazeSeconds`） | 绕银河极点慢扫 22°（`GazeSweep`，smoothstep，最快约 4°/s），选让仰角一直接近 75° 的那一侧；穹顶不动，开顶的月亮和银河照常 |
+| 合拢 | 11 s（不变） | 开始的那一帧交还控制，俯仰停在当前值；同时开始播放磨石声（`dome_close` 日志） |
+| 暗场 + 点星 | 1.5 + 8.5 s（不变） | 同 A8 |
+
+- `BoulleeDomeTimeline`：新增 `LookSeconds` / `GazeSeconds` / `ReducedWaitSeconds`、`HoldSeconds`、`CloseEnd`；`RingStart`、减少运动分支的 `RingProgress`、`StarPhaseStart` 都整体后移 `HoldSeconds`。完整版总长 31.5 s，减少运动版 12.2 s。
+- **接管走正规的阻断原因**：`PlayerInputController` 新增 `Hold(reason)` / `Release(reason)` / `IsHeld`。只要有接管，在暂停 / Reset 判定之后、所有模式和视角读取之前 `Suspend("cinematic_<reason>")` 并返回：移动、跳跃缓冲清零，鼠标视角、各动词都不读，日志有 `force move=0 reason=cinematic_dome`。Esc 暂停照常（timeScale = 0，演出计时也停）；Reset → `Finish` → 交还控制；组件被禁用、玩家离开大厅（传送 / 重生）也交还。释放后从下一帧起正常读输入，接管期间按下的键不会补发（测试覆盖跳跃）。
+- **减少运动**：不接管视角，只在淡黑之前多等 8 s（`ReducedWaitSeconds`），让玩家自己抬头，然后走原来的淡黑分支。
+- 已看过（每个存档一次）、`-domeReplay`、穿门视图采集终态（A9）都不变。
+- 风格里调用 `reveal.ConfigureGaze(MilkyWayPole)`，扫视轴就是 A11 银河着色器的极点。
+
+### 17.2 证据
+
+- 录屏（引擎内 1920×1080、30 fps）：`Screenshots/ch5_art/a12_final/a12_dome_full.mp4`（1075 帧：走进 → 抬头 → 看星空 → 第 10.5 s 合拢 → 暗场 → 点星）、`a12_dome_reduced.mp4`（496 帧：不转镜头，录制脚本模拟玩家 3 s 内自己抬头，第 8 s 淡黑合拢）。关键帧 `a12_dome_full_sheet.jpg`。已复制到主工作区 `Screenshots/ch5_beauty/a12_dome/`。
+- 逐帧差分：完整版最大帧差都在抬头那 2.5 s 内，是连续的镜头运动，没有孤立尖峰；交还控制前后（约第 336 帧）帧差 0.6–0.7，与相邻帧相同，俯仰没有跳变。
+- 第一版按月亮方位抬头：录制机位靠北墙，画面一半是鼓座和壁灯，所以改成朝大厅中心抬头。
+- 测试：EditMode `A12_TheOpenSkyIsHeld_BeforeAnythingMoves`（原有时间线测试把等待段设为 0，语义不变）。PlayMode `LookUp_TakesTheView_HoldsTheSky_ThenHandsBackWithoutAJump`：接管 + 阻断原因 → 接管期间 W / 空格无效 → 俯仰到位 → 看星空阶段 11 环都未动、月光是峰值 → 交还那一帧及之后俯仰差 < 1° → 阻断原因清空、跳跃没有补发 → 能走。另外 `ReducedMotion_CutsToTheClosedDome` 加了"不接管、等待期间俯仰不变、穹顶未合"，`ResetPuzzle_WhileClosing_JumpsToTheEndState` 加了"接管中 Reset 交还控制"。
+- 全量 `Tools/verify.sh play`（改了共享的 `PlayerInputController`）：EditMode 3580/3580，PlayMode 517/517（3 分片）。
+- 跨线文件：`Scripts/Player/PlayerInputController.cs`（只新增 Hold / Release / IsHeld 和一处判定，没有接管时行为不变）。
+
+### 17.3 未做（P1，等 P0 录屏给用户看过再说）
+
+影桥厅体量按 lead 要求不动；§16.4 的小项（掠射角砌缝虚线、膜采集 / 预览里的蓝色桥边、镜中天空色、终态银河、门牌、内衬）这一轮没有做。抬头时长、仰角、扫视幅度都是常量（`LookSeconds` / `GazeSeconds` / `LookElevation` / `GazeSweep`），用户看过录屏后好调。

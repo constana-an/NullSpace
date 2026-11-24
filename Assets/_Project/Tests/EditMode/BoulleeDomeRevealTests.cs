@@ -10,7 +10,28 @@ namespace NullSpace.Tests.EditMode
     /// reduced-motion branch, ring fold, and the save flag a new game clears.</summary>
     public class BoulleeDomeRevealTests
     {
-        static BoulleeDomeTimeline Tl(bool reduced = false) => new BoulleeDomeTimeline { Rings = 11, Reduced = reduced };
+        // the A8 phases from the start of the closing (the A12 hold is tested on its own)
+        static BoulleeDomeTimeline Tl(bool reduced = false) =>
+            new BoulleeDomeTimeline { Rings = 11, Reduced = reduced, LookSeconds = 0f, GazeSeconds = 0f, ReducedWaitSeconds = 0f };
+
+        [Test]
+        public void A12_TheOpenSkyIsHeld_BeforeAnythingMoves()
+        {
+            var full = new BoulleeDomeTimeline { Rings = 11 };
+            Assert.AreEqual(10.5f, full.HoldSeconds, 1e-4f, "look up 2.5 s + gaze 8 s");
+            for (int i = 0; i < full.Rings; i++)
+                Assert.AreEqual(0f, full.RingProgress(i, full.HoldSeconds - 0.01f), $"ring {i} still folded during the gaze");
+            Assert.AreEqual(full.HoldSeconds, full.RingStart(0), 1e-4f, "the closing starts when the gaze ends");
+            Assert.AreEqual(full.HoldSeconds + full.CloseSeconds, full.CloseEnd, 1e-4f);
+            Assert.AreEqual(1f, full.Closed(full.CloseEnd), 1e-5f);
+            Assert.Less(full.StarClock(full.HoldSeconds + full.CloseSeconds + full.DarkSeconds * 0.5f), 0f);
+            Assert.AreEqual(full.HoldSeconds + full.CloseSeconds + full.DarkSeconds + full.StarSeconds, full.Duration, 1e-4f);
+
+            var red = new BoulleeDomeTimeline { Rings = 11, Reduced = true };
+            Assert.AreEqual(8f, red.HoldSeconds, 1e-4f, "reduced motion: a plain wait, no look-up");
+            Assert.AreEqual(0f, red.Closed(red.HoldSeconds + red.FadeOutSeconds - 0.01f));
+            Assert.AreEqual(1f, red.Closed(red.HoldSeconds + red.FadeOutSeconds));
+        }
 
         [Test]
         public void Rings_RiseOutsideIn_LastLandsAtCloseSeconds()

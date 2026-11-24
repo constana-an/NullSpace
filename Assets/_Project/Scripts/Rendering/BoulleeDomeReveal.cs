@@ -51,6 +51,7 @@ namespace NullSpace.Rendering
         [SerializeField] Vector3 towardMoon = Vector3.up;
         [SerializeField] Renderer shaft;
         [SerializeField] float shaftIntensity = 0.4f;
+        [SerializeField] Vector3 milkyWayPole = new Vector3(0.62f, 0.26f, -0.74f);   // world (A11 SHD_Boullee_MilkyWay _Pole)
 
         /// <summary>Tests / recording: play even when this save has seen it.</summary>
         public static bool ForceReplay;
@@ -64,6 +65,20 @@ namespace NullSpace.Rendering
         MaterialPropertyBlock m_Block;
         AudioSource m_Audio;
         float m_T;
+        // A12: the look-up (full motion only)
+        PlayerInputController m_Input;
+        PlayerCamera m_Camera;
+        bool m_Holding, m_CloseStarted;
+        float m_StartYaw, m_StartPitch, m_LookYaw, m_LookPitch;
+        Vector3 m_LookDir, m_SweepAxis;
+
+        /// <summary>A12: the elevation the camera looks up to (degrees above the horizon).</summary>
+        public const float LookElevation = 75f;
+        /// <summary>A12: how far the gaze pans along the Milky Way (degrees, about the band's pole).</summary>
+        public const float GazeSweep = 22f;
+        public const string HoldReason = "dome";
+        /// <summary>A12: the presentation holds the player's view (look up + gaze).</summary>
+        public bool HoldsView => m_Holding;
 
         public Phase State { get; private set; } = Phase.Waiting;
         public float Elapsed => m_T;
@@ -104,6 +119,9 @@ namespace NullSpace.Rendering
             shaft = shaftRenderer;
             shaftIntensity = shaftFull;
         }
+
+        /// <summary>A12: the Milky Way's pole (world), the axis the gaze pans about.</summary>
+        public void ConfigureGaze(Vector3 pole) => milkyWayPole = pole.normalized;
 
         /// <summary>Should the moment play on entering? (Pure: EditMode tested.)</summary>
         public static bool ShouldPlay(bool seen, bool replay) => replay || !seen;
@@ -173,9 +191,26 @@ namespace NullSpace.Rendering
             }
             if (State != Phase.Playing) return;
             m_T += Time.deltaTime * TimeScaleForTests;
+            float hold = m_Timeline.HoldSeconds;
+            if (!m_CloseStarted && m_T >= hold)
+            {
+                // A12: the gaze is over: the closing (or the reduced fade) starts and the player has the view back,
+                // at the pitch the camera holds now (no snap back)
+                m_CloseStarted = true;
+                ReleaseView();
+                if (m_Timeline.Reduced)
+                {
+                    if (m_Director != null) m_Director.FadeThrough(m_Timeline.FadeOutSeconds, m_Timeline.FadeSeconds);   // the dome closes while black
+                }
+                else PlayGrind();
+                Debug.Log($"[Playtest] dome_close level={levelId} after={m_T:F1}");
+            }
             // reduced motion: the dome may only change behind full black, whatever the clocks do
-            if (m_Timeline.Reduced && m_Director != null && m_Director.FadingOut)
-                m_T = Mathf.Min(m_T, m_Timeline.FadeOutSeconds - 1e-3f);
+            if (m_Timeline.Reduced && m_CloseStarted && m_Director != null && m_Director.FadingOut)
+                m_T = Mathf.Min(m_T, hold + m_Timeline.FadeOutSeconds - 1e-3f);
+            // the view is the hall's only while the player is in it (a teleport / respawn elsewhere ends the hold)
+            if (m_Holding && (m_Player == null || !InTrigger(m_Player.FeetPosition))) ReleaseView();
+            if (m_Holding) DriveView(m_T);
             if (m_Timeline.Finished(m_T)) Finish(true);
             else Apply(m_T);
         }
@@ -191,12 +226,9 @@ namespace NullSpace.Rendering
             State = Phase.Playing;
             m_T = 0f;
             m_Timeline.Reduced = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
+            m_CloseStarted = false;
             GameProgress.Current.MarkSeen(SeenId);
-            if (m_Timeline.Reduced)
-            {
-                if (m_Director != null) m_Director.FadeThrough(m_Timeline.FadeOutSeconds, m_Timeline.FadeSeconds);   // the dome closes while black
-            }
-            else PlayGrind();
+            if (!m_Timeline.Reduced) TakeView();   // A12: reduced motion never turns the camera
             Debug.Log($"[Playtest] dome_reveal level={levelId} reduced={m_Timeline.Reduced.ToString().ToLowerInvariant()} rings={rings.Length}");
             Apply(0f);
             // A9: the films that show the hall were captured with the open dome; re-capture them (in the end state)
@@ -210,6 +242,7 @@ namespace NullSpace.Rendering
         {
             bool wasPlaying = State == Phase.Playing;
             State = Phase.Done;
+            ReleaseView();
             for (int i = 0; i < rings.Length; i++)
                 if (rings[i] != null) rings[i].localScale = m_BaseScale[i];
             ClosedGlobals();
@@ -302,6 +335,74 @@ namespace NullSpace.Rendering
             SetShaft(closed);
         }
 
+        // ------------------------------------------------------------------ A12: look up at the real sky, then gaze
+
+        void TakeView()
+        {
+            if (m_Player == null) return;
+            m_Input = m_Player.GetComponent<PlayerInputController>();
+            m_Camera = m_Player.GetComponentInChildren<PlayerCamera>();
+            if (m_Input == null || m_Camera == null || m_Camera.Body == null) return;
+            m_Input.Hold(HoldReason);
+            m_Holding = true;
+            m_StartYaw = m_Camera.Body.eulerAngles.y;
+            m_StartPitch = m_Camera.Pitch;
+            // toward the opening: the bearing of the hall's centre from the eye (looking toward the nearest wall would fill
+            // half the frame with the drum), raised to the look elevation; the moon stands near the zenith, high in the frame
+            Vector3 flat = hallCentre - m_Camera.transform.position;
+            flat.y = 0f;
+            if (flat.sqrMagnitude < 1f) flat = new Vector3(towardMoon.x, 0f, towardMoon.z);
+            if (flat.sqrMagnitude < 1e-4f) flat = m_Camera.Body.forward;
+            flat.Normalize();
+            float e = LookElevation * Mathf.Deg2Rad;
+            m_LookDir = flat * Mathf.Cos(e) + Vector3.up * Mathf.Sin(e);
+            ToYawPitch(m_LookDir, out m_LookYaw, out m_LookPitch);
+            // pan along the band (about its pole), the way that keeps the view nearest the look elevation (never into the
+            // pitch limit, never down onto the drum)
+            Vector3 pole = milkyWayPole.sqrMagnitude > 1e-6f ? milkyWayPole.normalized : Vector3.right;
+            float target = Mathf.Sin(e);
+            m_SweepAxis = Mathf.Abs((Quaternion.AngleAxis(GazeSweep, pole) * m_LookDir).y - target)
+                          <= Mathf.Abs((Quaternion.AngleAxis(-GazeSweep, pole) * m_LookDir).y - target) ? pole : -pole;
+            Debug.Log($"[Playtest] dome_lookup level={levelId} fromPitch={m_StartPitch:F1} toPitch={m_LookPitch:F1} yaw={m_LookYaw:F1}");
+        }
+
+        void ReleaseView()
+        {
+            if (!m_Holding) return;
+            m_Holding = false;
+            if (m_Input != null) m_Input.Release(HoldReason);
+        }
+
+        /// <summary>The view direction the presentation holds at <paramref name="t"/> (tests: before the close).</summary>
+        public Vector3 GazeDirection(float t)
+        {
+            float g = Mathf.Clamp01((t - m_Timeline.LookSeconds) / Mathf.Max(1e-3f, m_Timeline.GazeSeconds));
+            return Quaternion.AngleAxis(GazeSweep * g * g * (3f - 2f * g), m_SweepAxis) * m_LookDir;
+        }
+
+        void DriveView(float t)
+        {
+            if (m_Camera == null || m_Camera.Body == null) { ReleaseView(); return; }
+            float yaw, pitch;
+            if (t < m_Timeline.LookSeconds)
+            {
+                float u = Mathf.Clamp01(t / Mathf.Max(1e-3f, m_Timeline.LookSeconds));
+                u = u * u * (3f - 2f * u);
+                yaw = m_StartYaw + Mathf.DeltaAngle(m_StartYaw, m_LookYaw) * u;
+                pitch = Mathf.Lerp(m_StartPitch, m_LookPitch, u);
+            }
+            else ToYawPitch(GazeDirection(t), out yaw, out pitch);
+            Transform body = m_Camera.Body;
+            body.rotation = Quaternion.AngleAxis(yaw - body.eulerAngles.y, body.up) * body.rotation;
+            m_Camera.SetPitch(pitch);
+        }
+
+        static void ToYawPitch(Vector3 d, out float yaw, out float pitch)
+        {
+            yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            pitch = -Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg;   // PlayerCamera: negative = up
+        }
+
         void SetShaft(float k)
         {
             if (shaft == null) return;
@@ -344,7 +445,7 @@ namespace NullSpace.Rendering
                 float s = grind * env;
                 for (int k = 0; k < tl.Rings; k++)
                 {
-                    float dt = t - (tl.RingStart(k) + tl.RingSeconds);
+                    float dt = t - (tl.RingStart(k) - tl.HoldSeconds + tl.RingSeconds);   // A12: the clip starts with the closing
                     if (dt < 0f || dt > 0.8f) continue;
                     bool last = k == tl.Rings - 1;
                     float f = last ? 38f : 62f;
