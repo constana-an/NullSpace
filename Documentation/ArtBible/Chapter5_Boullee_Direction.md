@@ -1183,3 +1183,9 @@ P0：已连接、可通行的门膜显示对面房间（与第 1–4 章同一�
   - **不透明纹理拷贝**：没有可测收益，按 lead 的条件不改。
   - HDR、抗锯齿、Bloom 降质：两轮不一致，判断不了。
   - 需要真正的 GPU 忙碌时间：完整 Xcode 的 Metal System Trace，或 `sudo powermetrics`。已请 lead 和用户决定。
+- **后处理长帧排查（不占屏）**：
+  - Boullée 的后处理栈：Bloom（开高质量过滤）、ACES 色调映射、颜色调整、暗角，穹顶厅叠加 Hall 曲线。
+  - **玩家相机没有抗锯齿**：`PF_Player` 没有序列化 URP 相机数据，Boullée 风格也不调用 `ConfigureAntialiasing`。所以第 6 批的“关抗锯齿 / FXAA”对 Boullée 不是有效对照，关抗锯齿等于没变，FXAA 反而是加了一项。
+  - 偶发长帧只在关后处理时消失。最可能的原因是总 GPU 负载贴着 16.7 ms，后处理那几毫秒（主要是原生分辨率的 Bloom 金字塔加高质量上采样）把一部分帧推过了垂直同步，而不是某个离散事件。第 7 批用新尺子分开量 Bloom。
+  - **新尺子（lead 批准）**：`ioreg -c IOAccelerator` 的 `Device Utilization %`（活动监视器 GPU 历史读的就是它，不用 sudo），每 0.5 s 采样一次；加上 Metal HUD 日志（`MTL_HUD_ENABLED=1 MTL_HUD_LOG_ENABLED=1`）里的逐帧 GPU 时间。用渲染比例 0.8 校验尺子：像素少了，读数必须下降。
+  - **验收（lead 修订）**：开垂直同步、原生分辨率，各厅 GPU 利用率中位 ≤ 约 50%，每秒帧数 60，p95 ≤ 17 ms。
