@@ -1,0 +1,154 @@
+using System.Collections;
+using System.Linq;
+using NullSpace.Puzzles;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace NullSpace.Tests.PlayMode
+{
+    /// <summary>
+    /// Chapter 5 "To Newton" robots (Level_C5_Monument_v0.2_Master.md §6.4): the main solution segment by segment,
+    /// driven through the player's own components by <see cref="LevelC5MonumentAutoplay"/> (also what -autoplay runs in
+    /// a build). The wings start on their checkpoint (the hub mirror set to the hour their return needs); the finale
+    /// needs all three locks, so its tests play the wings first.
+    /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class LevelC5MonumentPlayTests : LevelRobotFixture
+    {
+        protected override string SceneName => LevelC5MonumentAutoplay.Id;
+
+        LevelC5MonumentAutoplay m_Runner;
+
+        IEnumerator Run(string startAt, string stopAfter, float gameSeconds, System.Action<LevelC5MonumentAutoplay> configure = null,
+            bool load = true)
+        {
+            if (load) yield return LoadAndSettle();
+            bool? verdict = null;
+            string reason = $"no verdict before {gameSeconds} game seconds";
+            void OnFinished(AutoplayRunner r) { if (r == m_Runner) { verdict = r.Passed; reason = r.FailReason; } }
+            AutoplayRunner.Finished += OnFinished;
+            var go = new GameObject("C5_Robot");
+            m_Runner = go.AddComponent<LevelC5MonumentAutoplay>();
+            m_Runner.StartAt = startAt;
+            m_Runner.StopAfter = stopAfter;
+            configure?.Invoke(m_Runner);
+            try
+            {
+                yield return WaitUntil(() => verdict.HasValue, gameSeconds);
+                foreach ((string segment, float seconds) in m_Runner.SegmentTimes)
+                    Debug.Log($"[C5Robot] segment {segment} finished at {seconds:F1} s");
+                Assert.AreEqual(true, verdict, $"{startAt ?? "spawn"} -> {stopAfter ?? "the exit"}: {reason}");
+            }
+            finally
+            {
+                AutoplayRunner.Finished -= OnFinished;
+                if (go != null) Object.Destroy(go);
+            }
+        }
+
+        static MirrorSystem Mirrors => MirrorSystem.Find();
+        static AnamorphSystem Figures => AnamorphSystem.Find();
+        static RoomShell Shell(string id) => Graph.Rooms.First(r => r.RoomId == id);
+
+        /// <summary>Zone S + the hub's first hour: both alignments (and the wrong stand on the stair landing, Zone_S §4),
+        /// one mirror turn, the west shadow bridge, into the west gallery.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ZoneS_TwoAlignments_WrongStandFirst_HubWestBridge()
+        {
+            yield return Run(null, "HW", 120f, r => r.WrongStandInS3 = true);
+            Assert.AreEqual("Room_W1", RoomName);
+            Assert.AreEqual(1, Mirrors.Mirror("M_H").Step);
+            Assert.AreEqual(1, Puzzle.MirrorTurns, "one mirror turn so far");
+            Assert.AreEqual(0, Mirrors.FallCount);
+        }
+
+        /// <summary>Zone W: three permanent bridges up the terraces, the timed one over the well, X− in the reading cube,
+        /// the pose figure, down the hatch with the light, home by the shortcut and over the west bridge.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ZoneW_Bridges_TimedBridge_PoseFigure_DownWithTheLight()
+        {
+            yield return Run("W", "W", 200f);
+            Assert.AreEqual("Room_H1", RoomName);
+            Assert.IsTrue(G.IsPowered("Socket_N1_N"), "the first lock is open");
+            Assert.AreEqual(11, Shell("Room_W3").Pose.Index, "the cube stays south-wall-down");
+            Assert.AreEqual(1, Puzzle.Rotations);
+        }
+
+        /// <summary>Zone E: ride up in pavilion 1, enlarge pavilion 2, CONNECT the small red door, the box through it, the
+        /// player too big for the 1.1 m door, the box onto the chamber's plate.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ZoneE_RideUp_Enlarge_Connect_BoxThroughTheSmallDoors()
+        {
+            yield return Run("E", "E", 200f, r => r.TrySmallDoorInE4 = true);
+            Assert.AreEqual("Room_H1", RoomName);
+            Assert.IsTrue(G.IsPowered("Socket_N2_N"), "the second lock is open");
+            Assert.AreEqual(5, Puzzle.Scales, "five SCALEs");
+            Assert.AreEqual(1, Puzzle.Connects);
+        }
+
+        /// <summary>Zone D: the slit hour lays the light strip, the stone down the object chute cuts it with its shadow,
+        /// pushed aside behind the piers the strip comes back; out by climbing the 20 slabs of the well.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ZoneD_LightStrip_StoneDownTheChute_PushedAside_ClimbTheWell()
+        {
+            yield return Run("D", "D", 220f);
+            Assert.AreEqual("Room_H1", RoomName);
+            Assert.IsTrue(G.IsPowered("Socket_N3_N"), "the third lock is open");
+            MovableBody stone = MovableBody.All.Single(b => b.Id == "Box_D");
+            Assert.AreEqual(-15.3f, stone.transform.position.y, 0.03f, "the stone stands on the bank, not on the kerb");
+            Assert.AreEqual(2, Puzzle.MirrorTurns);
+        }
+
+        /// <summary>The whole level from the spawn to the exit (what the build's -autoplay runs): 19 counted moves.</summary>
+        [UnityTest, Timeout(2400000)]
+        public IEnumerator MainSolution_SpawnToExit_19Moves()
+        {
+            yield return Run(null, null, 1500f);
+            Assert.IsTrue(Puzzle.State == PuzzleState.Completing || Puzzle.IsComplete, "level complete");
+            Assert.AreEqual(19, Puzzle.Moves);
+            Assert.AreEqual(1, Puzzle.Rotations);
+            Assert.AreEqual(1, Puzzle.Connects);
+            Assert.AreEqual(7, Puzzle.Scales);
+            Assert.AreEqual(10, Puzzle.MirrorTurns);
+        }
+
+        /// <summary>
+        /// Zone N (Zone_N §4): the wings (from W's checkpoint) open the three locks; in the sphere the teaching line (one
+        /// turn, the straight strip, waiting on the cenotaph at the first hour is not reported stuck), back, second turn,
+        /// the slanted strip, the star-hole door. Then the reset key resets zone N only: back on cp_n1 in N1, N4 ×1, the
+        /// mirror on its first hour, the door a wall again, the wings kept; and from there zone N plays out to the exit.
+        /// </summary>
+        [UnityTest, Timeout(2400000)]
+        public IEnumerator ZoneN_TeachingLine_ZoneResetToN1_ThenToTheExit()
+        {
+            yield return Run("W", "N5", 1200f, r => r.TeachingLineInN = true);
+            Assert.AreEqual("Room_N5", RoomName);
+            Assert.AreEqual(ScaleLevel.Double, Shell("Room_N4").CurrentScale);
+            Assert.AreEqual(2, Mirrors.Mirror("M_N").Step);
+            Assert.IsFalse(G.IsConcealed("Socket_N5_N"));
+            int hub = Mirrors.Mirror("M_H").Step, crypt = Mirrors.Mirror("M_D").Step;
+
+            Puzzle.RequestZoneReset();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Resetting, 2f);
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing, 6f);
+            yield return WaitUntil(() => Motor.IsGrounded, 3f);
+            Assert.AreEqual("Room_N1", RoomName, "zone N's first checkpoint is in N1");
+            Assert.Less(Vector3.Distance(Motor.FeetPosition, new Vector3(0f, 0f, 22f)), 0.5f, $"on cp_n1 (feet {Motor.FeetPosition})");
+            Assert.AreEqual(ScaleLevel.One, Shell("Room_N4").CurrentScale, "N4 back to ×1");
+            Assert.AreEqual(0, Mirrors.Mirror("M_N").Step, "the sphere's mirror back on its first hour");
+            Assert.IsTrue(G.IsConcealed("Socket_N5_N"), "the star-hole door is a wall again");
+            Assert.IsFalse(Figures.Figure("F_N").IsReal);
+            Assert.AreEqual(hub, Mirrors.Mirror("M_H").Step, "the hub (zone H) is not reset");
+            Assert.AreEqual(crypt, Mirrors.Mirror("M_D").Step, "the crypt (zone D) is not reset");
+            foreach (string lockDoor in new[] { "Socket_N1_N", "Socket_N2_N", "Socket_N3_N" })
+                Assert.IsTrue(G.IsPowered(lockDoor), lockDoor + " stays open: the wings are kept");
+
+            yield return Run("N", null, 400f, load: false);
+            Assert.IsTrue(Puzzle.State == PuzzleState.Completing || Puzzle.IsComplete, "level complete after the zone reset");
+        }
+    }
+}
