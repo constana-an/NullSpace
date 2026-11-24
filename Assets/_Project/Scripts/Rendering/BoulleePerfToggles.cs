@@ -13,7 +13,7 @@ namespace NullSpace.Rendering
     /// read from <see cref="FrameTimeProbe"/> / the build tour: <c>mirror</c> (planar reflection), <c>shaft</c>,
     /// <c>beam</c>, <c>shadows</c> (main light), <c>post</c> (camera post-processing), <c>pithaze</c> (the shell's pit
     /// floor gain + haze), <c>shell</c> (compiled shell renderers: overdraw floor), <c>stars</c>, <c>probes</c> (reflection probes);
-    /// <c>prepass</c>, <c>bloomlq</c> and <c>withssao</c> (the default renderer, with SSAO) are A/B switches: depth priming forced on, bloom at quarter size without HQ filtering. <c>-renderscale s</c> sets
+    /// <c>prepass</c>, <c>bloomlq</c> and <c>withssao</c> (the default renderer, with SSAO) are A/B switches; <c>opaquetex</c>, <c>depthtex</c>, <c>hdr</c> turn off the cameras' opaque / depth copies and HDR: depth priming forced on, bloom at quarter size without HQ filtering. <c>-renderscale s</c> sets
     /// the URP render scale. Never touches gameplay; logs what it changed as <c>[Perf]</c>.
     /// </summary>
     public sealed class BoulleePerfToggles : MonoBehaviour
@@ -97,6 +97,15 @@ namespace NullSpace.Rendering
                 {
                     c.GetUniversalAdditionalCameraData().SetRenderer(0);
                     n++;
+                }
+            // full-screen chain (A15 batch 6): the pipeline's opaque / depth copies and HDR, per camera
+            if (Off("opaquetex") || Off("depthtex") || Off("hdr"))
+                foreach (Camera c in FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                {
+                    var data = c.GetUniversalAdditionalCameraData();
+                    if (Off("opaquetex") && data.requiresColorOption != CameraOverrideOption.Off) { data.requiresColorOption = CameraOverrideOption.Off; n++; }
+                    if (Off("depthtex") && data.requiresDepthOption != CameraOverrideOption.Off) { data.requiresDepthOption = CameraOverrideOption.Off; n++; }
+                    if (Off("hdr") && c.allowHDR) { c.allowHDR = false; n++; }
                 }
             if (Off("post"))
                 foreach (Camera c in FindObjectsByType<Camera>(FindObjectsSortMode.None))
