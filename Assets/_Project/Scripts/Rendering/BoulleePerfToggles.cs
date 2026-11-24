@@ -13,7 +13,7 @@ namespace NullSpace.Rendering
     /// read from <see cref="FrameTimeProbe"/> / the build tour: <c>mirror</c> (planar reflection), <c>shaft</c>,
     /// <c>beam</c>, <c>shadows</c> (main light), <c>post</c> (camera post-processing), <c>pithaze</c> (the shell's pit
     /// floor gain + haze), <c>shell</c> (compiled shell renderers: overdraw floor), <c>stars</c>, <c>probes</c> (reflection probes);
-    /// <c>prepass</c>, <c>bloomlq</c> and <c>withssao</c> (the default renderer, with SSAO) are A/B switches; <c>opaquetex</c>, <c>depthtex</c>, <c>hdr</c> turn off the cameras' opaque / depth copies and HDR: depth priming forced on, bloom at quarter size without HQ filtering. <c>-renderscale s</c> sets
+    /// <c>prepass</c>, <c>bloomlq</c> and <c>withssao</c> (the default renderer), <c>ssaoon</c> (SSAO feature re-activated, A15.3 before) are A/B switches; <c>opaquetex</c>, <c>depthtex</c>, <c>hdr</c> turn off the cameras' opaque / depth copies and HDR: depth priming forced on, bloom at quarter size without HQ filtering. <c>-renderscale s</c> sets
     /// the URP render scale. Never touches gameplay; logs what it changed as <c>[Perf]</c>.
     /// </summary>
     public sealed class BoulleePerfToggles : MonoBehaviour
@@ -80,6 +80,16 @@ namespace NullSpace.Rendering
                         bloom.downscale.Override(BloomDownscaleMode.Quarter);
                         n++;
                     }
+            // ssaoon (A/B of A15.3): URP SSAO back on in every renderer that has it (PC_Renderer's is inactive since A15.3)
+            if (Off("ssaoon") && m_Applied == 1
+                && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset ssaoAsset
+                && typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList",
+                       System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(ssaoAsset)
+                   is ScriptableRendererData[] ssaoList)
+                foreach (ScriptableRendererData d in ssaoList)
+                    if (d != null)
+                        foreach (ScriptableRendererFeature f in d.rendererFeatures)
+                            if (f != null && f.GetType().Name == "ScreenSpaceAmbientOcclusion" && !f.isActive) { f.SetActive(true); n++; }
             if (Off("prepass") && m_Applied == 1
                 && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset
                 && typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList",
