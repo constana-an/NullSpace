@@ -63,7 +63,7 @@ P.KEYS.update({
     "p_lining_red": (P.TEX["Smooth"], "#B8302C", 0.6),
     # A14 (Ch5_A14_Plan P1.6): near, the polished navy read as a saturated royal-blue strip with reflection stripes;
     # a darker, greyer navy enamel, matte (STONE mode, see build_door_frame), larger texture repeat
-    "p_lining_navy": (P.TEX["Smooth"], "#2C3550", 1.2),
+    "p_lining_navy": (P.TEX["Smooth"], "#303D62", 1.2),
     "p_brass": (P.TEX["Smooth"], "#B9A47E", 0.6),
     "p_brass_dark": (P.TEX["Smooth"], "#9A8866", 0.8),
     # A7 (P2.5): the plaque is dressed limestone with incised letters and a brass fillet (not a polished black board)

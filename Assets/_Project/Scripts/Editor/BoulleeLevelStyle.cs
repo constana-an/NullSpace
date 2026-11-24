@@ -317,10 +317,10 @@ namespace NullSpace.EditorTools
         /// <summary>A14: gain on the pit floor's baked light (it replaces the bottom band's 5 % for up-facing stone).</summary>
         public const float PitFloorGain = 16f;
         /// <summary>A14: how far the pit's depths fade into <see cref="PitHaze"/> at the bottom, from <see cref="PitHazeFrom"/> m down.</summary>
-        public const float PitHazeAmount = 0.6f;
+        public const float PitHazeAmount = 0.75f;
         public const float PitHazeFrom = 1f;
         /// <summary>A14: the dim cool colour the pit's depths fade into (linear, before exposure).</summary>
-        public static readonly Vector4 PitHaze = new Vector4(0.05f, 0.056f, 0.072f, 1f);
+        public static readonly Vector4 PitHaze = new Vector4(0.058f, 0.066f, 0.086f, 1f);
         /// <summary>A14: share of the mirror's real-time light that vertical stone takes in a shadow hall (floors 1).</summary>
         public const float WallRealtimeSun = 0.3f;
         public const float PitLightFade = 2.5f;   // A11 (P0.1): 7 -> 2.5: the reflected sun lit the top courses of the pit wall under the far bank, which read as a pale floor strip seen from above

@@ -203,8 +203,9 @@ namespace NullSpace.EditorTools
             m.CopyPropertiesFromMaterial(prop);
             m.SetFloat("_Lamps", 0.25f);
             // A14 (Ch5_A14_Plan P1.5): the hall's SH ambient is navy (the oculus sky); mixed with the warm door lamp it
-            // turned the pale plaque lavender. Less ambient: the plaque reads as the attic's warm stone
-            m.SetFloat("_Ambient", 0.7f);
+            // turned the pale plaque lavender. The ambient is made neutral grey for the plaque (lowering it instead
+            // left the plaque unreadable from afar in the dark corners, where the ambient is all the light it gets)
+            m.SetFloat("_AmbientGrey", 1f);
             EditorUtility.SetDirty(m);
             return m;
         }

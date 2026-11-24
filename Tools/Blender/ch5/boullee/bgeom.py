@@ -51,6 +51,14 @@ class Buf:
         pts = [V(p) for p in pts]
         uv0 = list(uv0)
         luv = list(luv) if luv is not None else None
+        # A14 (asset-qa): a mitred quad whose two corners meet (cornice corners) left a zero-length edge; drop corners
+        # that coincide with the previous one (the face becomes the triangle it really is)
+        keep = [k for k in range(len(pts)) if (pts[k] - pts[k - 1]).length > 1e-6]
+        if len(keep) < len(pts):
+            pts, uv0 = [pts[k] for k in keep], [uv0[k] for k in keep]
+            luv = [luv[k] for k in keep] if luv is not None else None
+            if len(pts) < 3:
+                return
         n = V((0, 0, 0))
         for k in range(1, len(pts) - 1):
             n += (pts[k] - pts[0]).cross(pts[k + 1] - pts[0])

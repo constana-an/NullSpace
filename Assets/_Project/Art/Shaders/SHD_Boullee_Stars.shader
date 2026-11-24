@@ -83,6 +83,7 @@ Shader "NullSpace/SHD_Boullee_Stars"
                 float4 positionCS : SV_POSITION;
                 float2 px : TEXCOORD0;               // offset from the star centre in pixels
                 nointerpolation half4 star : TEXCOORD1;   // rgb = colour x peak, a = halo amplitude
+                nointerpolation half haloSigma : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
@@ -95,11 +96,14 @@ Shader "NullSpace/SHD_Boullee_Stars"
                 peak *= tw;
                 // A8: one by one (a star with reveal time >= 0 waits for the global clock)
                 if (input.uv3.y >= 0.0) peak *= saturate((_BoulleeStarClock - input.uv3.y) / _RevealFade);
-                half halo = _Halo * saturate((flux - 0.2) * 1.5);
+                // A14 review: the bright stars were identical hard balls (LEDs); the halo now grows with the flux and
+                // each star gets its own size (0.75-1.25x from its twinkle phase)
+                half halo = _Halo * saturate((flux - 0.2) * 0.9);
+                half hs = _HaloSigma * (0.7 + 0.5 * saturate(flux)) * (0.75 + 0.5 * frac(input.uv1.y * 7.31));
                 half3 col = input.color.rgb;
                 col = input.uv3.x > 0.5 && input.uv3.x < 1.5 ? col * _BandTint.rgb : col;
                 // quad half-size in pixels: the core needs 3 sigma; a halo widens it
-                float half_px = 3.0 * (halo > 0.001 ? _HaloSigma : _CoreSigma) + 0.5;
+                float half_px = 3.0 * (halo > 0.001 ? hs : _CoreSigma) + 0.5;
                 float3 ws = TransformObjectToWorld(input.positionOS.xyz);
                 if (_SkyMode > 0.5) ws = _WorldSpaceCameraPos + normalize(ws - _DomeCentre.xyz) * _SkyDistance;
                 float4 cs = TransformWorldToHClip(ws);
@@ -123,6 +127,7 @@ Shader "NullSpace/SHD_Boullee_Stars"
                 o.px = dir * half_px;
                 if (peak < _Floor) o.positionCS = float4(0, 0, -1, 1);   // culled: below the faintest drawn star
                 o.star = half4(col * peak, halo);
+                o.haloSigma = hs;
                 return o;
             }
 
@@ -130,7 +135,7 @@ Shader "NullSpace/SHD_Boullee_Stars"
             {
                 float r2 = dot(i.px, i.px);
                 half core = exp(-r2 / (2.0 * _CoreSigma * _CoreSigma));
-                half halo = i.star.a * exp(-r2 / (2.0 * _HaloSigma * _HaloSigma));
+                half halo = i.star.a * exp(-r2 / (2.0 * i.haloSigma * i.haloSigma));
                 return half4(i.star.rgb * (core + halo), 0);
             }
             ENDHLSL

@@ -82,7 +82,7 @@ KEYS = {
     "bank_floor": (TEX["Ashlar"], "#76736C", ASHLAR_MODULE),
     "pit_coping": (TEX["Smooth"], "#6E6B65", 1.5),
     # A14 (Ch5_A14_Plan P0.4): the back of the end wall's deep blind niche, a step darker than the wall
-    "niche_back": (TEX["Ashlar"], "#66635D", ASHLAR_MODULE),
+    "niche_back": (TEX["Ashlar"], "#6C6963", ASHLAR_MODULE),
     "hall_floor": (TEX["HallFloor"], "#BCB8B0", None),
     "slab_floor": (TEX["Slab"], "#B8B4AC", SLAB_TILE),
     "ceiling": (TEX["Smooth"], "#B3AB9A", 3.0),

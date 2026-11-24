@@ -26,6 +26,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
         _PolishRoughness ("Polished stone roughness (mode 7)", Range(0, 1)) = 0.1
         _TexMean ("Linear mean of the textures", Float) = 0.62
         _Ambient ("Ambient (SH) multiplier", Range(0, 4)) = 1
+        _AmbientGrey ("A14: ambient made neutral grey (same luminance), 0 = as sampled", Range(0, 1)) = 0
         _Sun ("Main light multiplier", Range(0, 4)) = 1
         _Exposure ("Exposure", Range(0.1, 8)) = 1
         _MetalSmoothness ("Bronze smoothness (mode 5)", Range(0, 1)) = 0.55
@@ -48,6 +49,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
         CBUFFER_START(UnityPerMaterial)
             half _TexMean;
             half _Ambient;
+            half _AmbientGrey;
             half _Sun;
             half _Exposure;
             half _MetalSmoothness;
@@ -155,6 +157,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
                 half ndl = saturate(dot(n, sun.direction));
                 half3 direct = sun.color * (sun.shadowAttenuation * sun.distanceAttenuation * ndl) * _Sun;
                 half3 ambient = SampleSH(n) * _Ambient;
+                ambient = lerp(ambient, dot(ambient, half3(0.2126h, 0.7152h, 0.0722h)).xxx, _AmbientGrey);
                 // A7 (Ch5_A7_Plan P2.1): the night rooms' door lamps (BoulleeDoorStyle.DoorLamps, unshadowed point
                 // lights) light the brass frames, the enamel linings and the plaques; the compiled shell ignores them
                 half3 lamps = 0;

@@ -1301,7 +1301,8 @@ def pit_hall(B, R, cfg):
     # A14 (Ch5_A14_Plan P0.4): the end wall the bridge walks toward read bright and flat; a deep blind niche over its
     # door (above the door's attic, below the cornice) throws a block of shadow and gives the wall a depth
     niche_wall = cfg.get("endNiche")
-    NICHE_W, NICHE_D = cfg.get("endNicheWidth", 6.0), cfg.get("endNicheDepth", 0.75)
+    NICHE_W, NICHE_D = cfg.get("endNicheWidth", 4.4), cfg.get("endNicheDepth", 0.75)
+    NICHE_ARCH = 0.32
     for wall in ("North", "South", "East", "West"):
         o, U, N, L = R.wall_frame(wall)
         doors = R.door_holes(wall)
@@ -1331,7 +1332,7 @@ def pit_hall(B, R, cfg):
         clear = [(h[0] - 0.75, h[1] + 0.75) for h in doors]
         if niche is not None:
             (nu0, nu1, nv0, nv1), D = niche, NICHE_D
-            clear.append((nu0 - 0.5, nu1 + 0.5))
+            clear.append((nu0 - 0.9, nu1 + 0.9))
             Uv, Nv = V(U), V(N)
             nm = ("niche", wall)
             G.grid_rect(lm, ptw(nu0, nv0, -D), Uv, Z, nu1 - nu0, nv1 - nv0, [], "niche_back", -Nv, nm + ("back",))
@@ -1340,6 +1341,19 @@ def pit_hall(B, R, cfg):
             _vq(vx, [ptw(nu1, nv0, 0), ptw(nu1, nv1, 0), ptw(nu1, nv1, -D), ptw(nu1, nv0, -D)], "pilaster", -Uv)
             _vq(vx, [ptw(nu0, nv0, 0), ptw(nu1, nv0, 0), ptw(nu1, nv0, -D), ptw(nu0, nv0, -D)], "cornice", Z)
             _vq(vx, [ptw(nu0, nv1, 0), ptw(nu0, nv1, -D), ptw(nu1, nv1, -D), ptw(nu1, nv1, 0)], "cornice", -Z)
+            # A14 review: from the bridge the bare opening read as a dark screen on the wall. A stone architrave round
+            # it (proud of the wall) and a projecting sill that catches the light make it a niche in the masonry
+            def bar(u0, u1, v0, v1, p, key):
+                _vq(vx, [ptw(u0, v0, p), ptw(u1, v0, p), ptw(u1, v1, p), ptw(u0, v1, p)], key, -Nv)
+                _vq(vx, [ptw(u0, v1, 0), ptw(u1, v1, 0), ptw(u1, v1, p), ptw(u0, v1, p)], key, Z)
+                _vq(vx, [ptw(u0, v0, 0), ptw(u0, v0, p), ptw(u1, v0, p), ptw(u1, v0, 0)], key, -Z)
+                _vq(vx, [ptw(u0, v0, 0), ptw(u0, v1, 0), ptw(u0, v1, p), ptw(u0, v0, p)], key, -Uv)
+                _vq(vx, [ptw(u1, v0, 0), ptw(u1, v0, p), ptw(u1, v1, p), ptw(u1, v1, 0)], key, Uv)
+            AW, AP = NICHE_ARCH, 0.07
+            bar(nu0 - AW, nu0, nv0, nv1 + AW, AP, "surround")
+            bar(nu1, nu1 + AW, nv0, nv1 + AW, AP, "surround")
+            bar(nu0, nu1, nv1, nv1 + AW, AP, "surround")
+            bar(nu0 - AW - 0.12, nu1 + AW + 0.12, nv0 - 0.2, nv0, 0.24, "cornice")     # the sill
             # bake-only: closes the niche from outside (no sky through the cut's edges)
             G.box(occ, (ptw(nu0, nv0, -D - 0.15) + ptw(nu1, nv1, -D - 0.15)) / 2,
                   V((abs(Uv.x) * (NICHE_W + 0.4) + abs(Nv.x) * 0.3, abs(Uv.y) * (NICHE_W + 0.4) + abs(Nv.y) * 0.3, nv1 - nv0 + 0.4)),
