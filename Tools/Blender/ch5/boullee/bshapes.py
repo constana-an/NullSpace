@@ -1250,6 +1250,15 @@ def pit_hall(B, R, cfg):
     # coping along the two bank edges: honed limestone blocks (1 m, 5 mm open joints), top flush with the bank,
     # a 6 cm lip over the pit with a chamfered nose and an undercut; the bank top is cut under it
     COPE_W, COPE_T, COPE_LIP, COPE_J = cfg.get("copingWidth", 0.5), 0.24, 0.06, 0.005
+    # A14 (Ch5_A14_Plan P1.1): seen at a grazing angle the 5 mm open joints (geometry) and the 1.2 cm nose chamfer
+    # were sub-pixel and broke into dotted lines, and the seam where the coping meets the cut bank floor showed a
+    # dotted crack; "solidCoping": one strip (the joints are the texture's, mip-filtered), a 3 cm chamfer, the top
+    # 3 mm proud of the bank and lapped 1.5 cm over the cut edge (art only: no collider)
+    solid_cope = cfg.get("solidCoping", False)
+    if solid_cope:
+        COPE_J = 0.0
+    CC = 0.03 if solid_cope else 0.012
+    PROUD, LAP = (0.003, 0.015) if solid_cope else (0.0, 0.0)
     vxb = B["vx"]
     cope_holes = {}
     for (bank, edge_y, outward) in ((near[0], yS, 1.0), (far[0], yN, -1.0)):
@@ -1260,16 +1269,20 @@ def pit_hall(B, R, cfg):
         Pq = V((0, edge_y, ys - COPE_T))
         Nq = V((0, -outward, 0))         # the wall frame's "outward" = into the bank; d runs toward the pit
         ptq = lambda u, v, d, Pq=Pq, Nq=Nq: Pq + V((1, 0, 0)) * u + Z * v - Nq * d
-        c = 0.012
+        c = CC
+        if solid_cope:
+            n_blocks, bw = 1, 2 * hx
         for bi in range(n_blocks):
             bx0 = -hx + bi * bw + (COPE_J / 2 if bi > 0 else 0.0)
             bx1 = -hx + (bi + 1) * bw - (COPE_J / 2 if bi < n_blocks - 1 else 0.0)
-            _vq(vxb, [ptq(bx0, COPE_T, -COPE_W), ptq(bx1, COPE_T, -COPE_W), ptq(bx1, COPE_T, COPE_LIP - c), ptq(bx0, COPE_T, COPE_LIP - c)], "pit_coping", Z)
-            _vq(vxb, [ptq(bx0, COPE_T, COPE_LIP - c), ptq(bx1, COPE_T, COPE_LIP - c), ptq(bx1, COPE_T - c, COPE_LIP), ptq(bx0, COPE_T - c, COPE_LIP)], "pit_coping", Z - Nq)
+            _vq(vxb, [ptq(bx0, COPE_T + PROUD, -COPE_W - LAP), ptq(bx1, COPE_T + PROUD, -COPE_W - LAP), ptq(bx1, COPE_T + PROUD, COPE_LIP - c), ptq(bx0, COPE_T + PROUD, COPE_LIP - c)], "pit_coping", Z)
+            if solid_cope:     # the 3 mm back edge of the proud top, facing into the bank
+                _vq(vxb, [ptq(bx1, COPE_T, -COPE_W - LAP), ptq(bx0, COPE_T, -COPE_W - LAP), ptq(bx0, COPE_T + PROUD, -COPE_W - LAP), ptq(bx1, COPE_T + PROUD, -COPE_W - LAP)], "pit_coping", Nq)
+            _vq(vxb, [ptq(bx0, COPE_T + PROUD, COPE_LIP - c), ptq(bx1, COPE_T + PROUD, COPE_LIP - c), ptq(bx1, COPE_T - c, COPE_LIP), ptq(bx0, COPE_T - c, COPE_LIP)], "pit_coping", Z - Nq)
             _vq(vxb, [ptq(bx0, COPE_T - c, COPE_LIP), ptq(bx1, COPE_T - c, COPE_LIP), ptq(bx1, 0.06, COPE_LIP), ptq(bx0, 0.06, COPE_LIP)], "pit_coping", -Nq)
             _vq(vxb, [ptq(bx0, 0.06, COPE_LIP), ptq(bx1, 0.06, COPE_LIP), ptq(bx1, 0.0, 0.0), ptq(bx0, 0.0, 0.0)], "pit_coping", -Z - Nq)
             for ux, sgn in ((bx0, -1.0), (bx1, 1.0)):
-                if (sgn < 0 and bi > 0) or (sgn > 0 and bi < n_blocks - 1):     # joint faces (the dark gap's sides)
+                if not solid_cope and ((sgn < 0 and bi > 0) or (sgn > 0 and bi < n_blocks - 1)):   # joint faces (the gap's sides)
                     _vq(vxb, [ptq(ux, 0.0, 0.0), ptq(ux, 0.06, COPE_LIP), ptq(ux, COPE_T, COPE_LIP), ptq(ux, COPE_T, -COPE_W)],
                         "pit_coping", V((sgn, 0, 0)), step=1.0)
 
@@ -1285,10 +1298,21 @@ def pit_hall(B, R, cfg):
     SC_H, SC_D = 0.56, 0.30
     CH, CD = cfg.get("corniceHeight", 0.62), cfg.get("corniceDepth", 0.42)
     stripes = [(ys, H - CH, "wall")]
+    # A14 (Ch5_A14_Plan P0.4): the end wall the bridge walks toward read bright and flat; a deep blind niche over its
+    # door (above the door's attic, below the cornice) throws a block of shadow and gives the wall a depth
+    niche_wall = cfg.get("endNiche")
+    NICHE_W, NICHE_D = cfg.get("endNicheWidth", 6.0), cfg.get("endNicheDepth", 0.75)
     for wall in ("North", "South", "East", "West"):
         o, U, N, L = R.wall_frame(wall)
         doors = R.door_holes(wall)
         cut = [h[:4] for h in doors] + bed_rects(doors, course - 0.01)
+        niche = None
+        if wall == niche_wall and doors:
+            dc = (doors[0][0] + doors[0][1]) / 2
+            nv0, nv1 = niche_top(doors) + 0.9, H - CH - 0.9
+            if nv1 - nv0 > 2.0:
+                niche = (dc - NICHE_W / 2, dc + NICHE_W / 2, nv0, nv1)
+                cut.append(niche)
         for (_, lo, hi, _) in blocks:      # the parts of the wall hidden inside a block that touches it
             if wall == "North" and hi.y > hy - E or wall == "South" and lo.y < -hy + E:
                 cut.append((lo.x + hx, hi.x + hx, lo.z, hi.z))
@@ -1305,6 +1329,21 @@ def pit_hall(B, R, cfg):
         P0 = V(o)
         ptw = lambda u, v, d, P0=P0, U=U, N=N: P0 + U * u + Z * v - N * d
         clear = [(h[0] - 0.75, h[1] + 0.75) for h in doors]
+        if niche is not None:
+            (nu0, nu1, nv0, nv1), D = niche, NICHE_D
+            clear.append((nu0 - 0.5, nu1 + 0.5))
+            Uv, Nv = V(U), V(N)
+            nm = ("niche", wall)
+            G.grid_rect(lm, ptw(nu0, nv0, -D), Uv, Z, nu1 - nu0, nv1 - nv0, [], "niche_back", -Nv, nm + ("back",))
+            # the reveals are vertex-lit like the pilasters (light-mapped, these thin deep charts baked near black)
+            _vq(vx, [ptw(nu0, nv0, 0), ptw(nu0, nv0, -D), ptw(nu0, nv1, -D), ptw(nu0, nv1, 0)], "pilaster", Uv)
+            _vq(vx, [ptw(nu1, nv0, 0), ptw(nu1, nv1, 0), ptw(nu1, nv1, -D), ptw(nu1, nv0, -D)], "pilaster", -Uv)
+            _vq(vx, [ptw(nu0, nv0, 0), ptw(nu1, nv0, 0), ptw(nu1, nv0, -D), ptw(nu0, nv0, -D)], "cornice", Z)
+            _vq(vx, [ptw(nu0, nv1, 0), ptw(nu0, nv1, -D), ptw(nu1, nv1, -D), ptw(nu1, nv1, 0)], "cornice", -Z)
+            # bake-only: closes the niche from outside (no sky through the cut's edges)
+            G.box(occ, (ptw(nu0, nv0, -D - 0.15) + ptw(nu1, nv1, -D - 0.15)) / 2,
+                  V((abs(Uv.x) * (NICHE_W + 0.4) + abs(Nv.x) * 0.3, abs(Uv.y) * (NICHE_W + 0.4) + abs(Nv.y) * 0.3, nv1 - nv0 + 0.4)),
+                  "band", mode=P.VERTEX)
         if giant:
             # A13: a giant order up to the cornice. Over the banks (where the player walks: no collider on the art) the
             # pilasters stay shallow; over the chasm they are deep and wide and rise from far down in the pit

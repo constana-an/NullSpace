@@ -138,6 +138,8 @@ namespace NullSpace.EditorTools
         }
 
         public const string LetterShader = "NullSpace/SHD_Boullee_Letter";
+        /// <summary>A14: width (m, on the plaque) of the incised letters' walls.</summary>
+        public const float LetterCutDepth = 0.007f;
 
         static Material LetterMaterial()
         {
@@ -148,6 +150,12 @@ namespace NullSpace.EditorTools
             m.SetColor("_Gilt", new Color(0.045f, 0.043f, 0.04f, 1f));
             m.SetColor("_Relief", new Color(0.55f, 0.53f, 0.49f, 0.75f));
             m.SetVector("_ReliefOffset", new Vector4(0f, 0.003f, 0.002f, 0f));
+            // A14 (Ch5_A14_Plan P1.5): the A7 letters still read printed (a flat dark fill + an offset pale copy below
+            // it); now a real V-cut drawn inside each glyph: shadowed upper wall, lit lower wall, the floor between
+            m.SetFloat("_CutDepth", LetterCutDepth);
+            m.SetColor("_CutFloor", new Color(0.055f, 0.052f, 0.048f, 1f));
+            m.SetColor("_CutShadow", new Color(0.012f, 0.011f, 0.01f, 1f));
+            m.SetColor("_CutLip", new Color(0.5f, 0.485f, 0.45f, 1f));
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -194,6 +202,9 @@ namespace NullSpace.EditorTools
             Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Plaque", prop.shader.name);
             m.CopyPropertiesFromMaterial(prop);
             m.SetFloat("_Lamps", 0.25f);
+            // A14 (Ch5_A14_Plan P1.5): the hall's SH ambient is navy (the oculus sky); mixed with the warm door lamp it
+            // turned the pale plaque lavender. Less ambient: the plaque reads as the attic's warm stone
+            m.SetFloat("_Ambient", 0.7f);
             EditorUtility.SetDirty(m);
             return m;
         }

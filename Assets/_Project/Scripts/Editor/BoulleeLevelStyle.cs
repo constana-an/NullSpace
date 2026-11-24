@@ -147,6 +147,16 @@ namespace NullSpace.EditorTools
             if (asset.Manifest.report.pit.compiled)   // A4: the mirror's light fades out a few metres down the pit
                 renderer.sharedMaterial.SetVector("_PitFade", new Vector4(root.position.y + asset.Manifest.report.pit.surface, PitLightFade,
                     root.position.y + asset.Manifest.size.y, 1f));   // A13: and none above the ceiling (the vault)
+            if (asset.Manifest.report.pit.compiled)
+            {
+                // A14 (Ch5_A14_Plan P0.1): the floor far below keeps more of its faint baked light and the depths fade
+                // into a dim cool haze, so the pit reads "very deep, and it has a bottom" instead of a black rectangle;
+                // P0.2: the mirror's light on walls / pilasters is held down so their stripes do not out-shout the bridge
+                float pitDepth = asset.Manifest.report.pit.surface - asset.Manifest.report.pit.bottom;
+                renderer.sharedMaterial.SetVector("_PitFloor", new Vector4(PitFloorGain, PitHazeAmount, PitHazeFrom, pitDepth));
+                renderer.sharedMaterial.SetVector("_PitHaze", PitHaze);
+                if (asset.Manifest.realtimeSun) renderer.sharedMaterial.SetVector("_WallSun", new Vector4(WallRealtimeSun, 0f, 0f, 0f));
+            }
             AddRoomProbe(geometry, room);
             MeshFilter stars = parts.FirstOrDefault(p => p.name == StarsName);
             if (stars != null) AddStars(geometry, best * LocalOf(stars), stars.sharedMesh);
@@ -298,6 +308,15 @@ namespace NullSpace.EditorTools
         public const float StarGamma = 0.68f;
 
         /// <summary>Metres below the shadow surface over which the mirror's real-time light fades out in a compiled pit.</summary>
+        /// <summary>A14: gain on the pit floor's baked light (it replaces the bottom band's 5 % for up-facing stone).</summary>
+        public const float PitFloorGain = 16f;
+        /// <summary>A14: how far the pit's depths fade into <see cref="PitHaze"/> at the bottom, from <see cref="PitHazeFrom"/> m down.</summary>
+        public const float PitHazeAmount = 0.6f;
+        public const float PitHazeFrom = 1f;
+        /// <summary>A14: the dim cool colour the pit's depths fade into (linear, before exposure).</summary>
+        public static readonly Vector4 PitHaze = new Vector4(0.05f, 0.056f, 0.072f, 1f);
+        /// <summary>A14: share of the mirror's real-time light that vertical stone takes in a shadow hall (floors 1).</summary>
+        public const float WallRealtimeSun = 0.3f;
         public const float PitLightFade = 2.5f;   // A11 (P0.1): 7 -> 2.5: the reflected sun lit the top courses of the pit wall under the far bank, which read as a pale floor strip seen from above
         public const string RoomProbeName = "BoulleeRoomProbe";
 
@@ -734,6 +753,12 @@ namespace NullSpace.EditorTools
             // A5: written every time so a material asset never keeps a value from an earlier run
             mat.SetVector("_PitFade", new Vector4(-10000f, 1f, 0f, 0f));
             mat.SetVector("_PitDark", new Vector4(0.45f, 7f, 0f, 0f));
+            // A14: the pit bands were never written here, so each local material asset kept whatever an earlier run left
+            // (the shader default differs); written explicitly now, with A11's values as last rendered
+            mat.SetVector("_PitBands", new Vector4(0.35f, 2.5f, 10f, 0.05f));
+            mat.SetVector("_PitFloor", Vector4.zero);
+            mat.SetVector("_PitHaze", Vector4.zero);
+            mat.SetVector("_WallSun", new Vector4(1f, 0f, 0f, 0f));
             mat.SetFloat("_BevelLight", 0.55f);
             mat.SetFloat("_EnvFloor", Manifest.night ? 0.04f : 0.25f);   // A6
             for (int i = 0; i < BoulleeLevelStyle.TextureNames.Length; i++)

@@ -39,6 +39,11 @@ namespace NullSpace.EditorTools
         /// <summary>Shell multiplier of the main light in a shadow hall (SHD_Boullee_Compiled _RealtimeSun).</summary>
         public const float ShellRealtimeSun = 1.0f;
         public const float ReflectedLightIntensity = 2.2f;
+        /// <summary>A14 (Ch5_A14_Plan P0.3): the reflected beam's glow (A10 0.05) and the skylight shaft's density (0.09):
+        /// raised so the path skylight -> mirror -> pier -> shadow reads in the mirror shots (the beam carries the casters'
+        /// shadow and fades above the walkway, so it still never lies on the bridge).</summary>
+        public const float ReflectedBeamStrength = 0.10f;
+        public const float SunShaftDensity = 0.12f;
         static readonly Color ReflectedLightColour = new Color(1f, 0.85f, 0.66f);
         const float KitLift = 0.004f;
         static readonly (string name, float length)[] KitStraights =
@@ -141,7 +146,7 @@ namespace NullSpace.EditorTools
                 // walkway, so it no longer lies over the shadow bridge (A7 had cut it to a third for that: 0.025);
                 // the gap in the beam is the bridge seen in the air, so the beam can glow again
                 Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}ReflectedBeam_{level.levelId}_{m.id}", BeamShader);
-                mat.SetColor("_BaseColor", new Color(1f, 0.82f, 0.6f, 0.05f));
+                mat.SetColor("_BaseColor", new Color(1f, 0.82f, 0.6f, ReflectedBeamStrength));
                 ShadowSurfaceLayout walk = level.shadowSurfaces.FirstOrDefault(s => s.roomId == m.roomId);
                 mat.SetFloat("_SurfaceY", walk != null ? walk.y : -10000f);
                 mat.SetFloat("_SurfaceFade", 0.5f);
@@ -159,7 +164,7 @@ namespace NullSpace.EditorTools
                 Vector3 top = roomRoot.TransformPoint(new Vector3(sh.x, sh.y, sh.z));
                 float length = (top.y - m.position.y) / Mathf.Max(0.05f, -travel.y);
                 BoulleeLevelStyle.AddShaft(roomRoot.Find(GreyboxRoomBuilder.GeometryName), $"BoulleeSunShaft_{m.id}",
-                    $"{BoulleeLevelStyle.MaterialPrefix}Shaft_{level.levelId}_{m.id}", top, travel, length, sh.half * 0.95f, 1.2f, 0.09f);
+                    $"{BoulleeLevelStyle.MaterialPrefix}Shaft_{level.levelId}_{m.id}", top, travel, length, sh.half * 0.95f, 1.2f, SunShaftDensity);
             }
 
             var cranks = new List<MirrorCrank>();

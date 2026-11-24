@@ -42,6 +42,9 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         _NormalStrength ("Trim normal strength", Range(0, 2)) = 1
         _PitDark ("Pit: value at depth (x), metres to reach it (y), below walkway - 1 m", Vector) = (0.45, 7, 0, 0)
         _PitBands ("Pit stone: top value (A11: the top courses darkened to x, not lifted), top band depth (m), dark from (m), bottom value", Vector) = (0.5, 3.0, 11, 0.05)
+        _PitFloor ("A14 pit: floor gain (x, replaces the bottom band for up-facing stone), haze at the bottom (y), haze from depth (z, m), pit depth (w, m); 0 = off", Vector) = (0, 0, 0, 0)
+        _PitHaze ("A14 pit: colour the depths fade into (linear, before exposure)", Color) = (0, 0, 0, 0)
+        _WallSun ("A14: real-time main light on vertical stone (x, 1 = as floors)", Vector) = (1, 0, 0, 0)
         _Polish ("Polished stone reflection", Range(0, 2)) = 1
         _PolishRoughness ("Polished stone roughness floor", Range(0, 1)) = 0.12
         _PitFade ("Real-time light fade below y (x = world y, y = metres); A13: none above z when w > 0", Vector) = (-10000, 1, 0, 0)
@@ -85,6 +88,9 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             half _NormalStrength;
             float4 _PitDark;
             float4 _PitBands;
+            float4 _PitFloor;
+            half4 _PitHaze;
+            float4 _WallSun;
         CBUFFER_END
 
         TEXTURE2D(_Light); SAMPLER(sampler_Light);
@@ -272,7 +278,12 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     // A13: the mirror sits below the hall's ceiling and its light only goes down: nothing above the
                     // ceiling height (the barrel vault; the shell casts no shadow, so its coffers caught the light)
                     half ceilFade = _PitFade.w > 0.5 ? saturate(1.0 - (input.positionWS.y - _PitFade.z) / 0.5) : 1.0h;
-                    half3 radiance = ml.color * (ml.shadowAttenuation * _RealtimeSun * depthFade * ceilFade);
+                    // A14 (Ch5_A14_Plan P0.2): the mirror's light on the walls / pilasters read as bright stripes that
+                    // out-shouted the bridge seen from above; vertical stone takes less of it than the floors (the
+                    // shadow bridge continues on the banks' floor, which keeps the full light)
+                    half vert = 1.0h - saturate(abs(ng.y) * 2.0h);
+                    half wallGain = lerp(1.0h, _WallSun.x, vert);
+                    half3 radiance = ml.color * (ml.shadowAttenuation * _RealtimeSun * depthFade * ceilFade * wallGain);
                     light += radiance * ndl;
                     spec += radiance * GGXSpec(n, v, ml.direction, rough) * f0;
                 }
@@ -306,12 +317,23 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     // above they were a pale strip at the bank's edge (a pool's rim). They are held at _PitBands.x of
                     // their light (no lift) and fall off from there
                     half top = saturate(1.0 - depth / max(_PitBands.y, 1e-3));
-                    c *= lerp(1.0h, _PitBands.x, top) * lerp(1.0h, _PitBands.w, smoothstep(_PitBands.y * 0.6, _PitBands.z, depth));
+                    half bottom = _PitBands.w;
+                    // A14 (Ch5_A14_Plan P0.1): the floor far below keeps more of its (faint, cool) baked light than the
+                    // walls, so seen from above the pit has a bottom with an outline, not a black rectangle
+                    if (_PitFloor.x > 0.0 && ng.y > 0.7) bottom = _PitFloor.x;
+                    c *= lerp(1.0h, _PitBands.x, top) * lerp(1.0h, bottom, smoothstep(_PitBands.y * 0.6, _PitBands.z, depth));
                 }
                 else
                 {
                     float below = depth - 1.0;
                     c *= lerp(1.0h, _PitDark.x, saturate(below / max(_PitDark.y, 1e-3)));
+                }
+                // A14: aerial perspective down the pit: stone fades into a dim cool haze with depth (the giant
+                // pilasters recede into it instead of staying lit to the bottom); never brighter than the haze
+                [branch] if (_PitFloor.y > 0.0 && depth > _PitFloor.z)
+                {
+                    half h = _PitFloor.y * smoothstep(_PitFloor.z, max(_PitFloor.w, _PitFloor.z + 1.0), depth);
+                    c = lerp(c, _PitHaze.rgb, h);
                 }
                 return half4(c * _Exposure, 1);
             }

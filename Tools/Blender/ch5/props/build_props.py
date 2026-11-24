@@ -61,7 +61,9 @@ P.KEYS.update({
     # 4-6 cm faces inside the frame), the outer moulding stays brass: Signal Red = reconfigurable, Navy = fixed; a red
     # keystone over a reconfigurable door. Brass desaturated to hue ~40 deg (P3.5).
     "p_lining_red": (P.TEX["Smooth"], "#B8302C", 0.6),
-    "p_lining_navy": (P.TEX["Smooth"], "#2E3F80", 0.6),
+    # A14 (Ch5_A14_Plan P1.6): near, the polished navy read as a saturated royal-blue strip with reflection stripes;
+    # a darker, greyer navy enamel, matte (STONE mode, see build_door_frame), larger texture repeat
+    "p_lining_navy": (P.TEX["Smooth"], "#2C3550", 1.2),
     "p_brass": (P.TEX["Smooth"], "#B9A47E", 0.6),
     "p_brass_dark": (P.TEX["Smooth"], "#9A8866", 0.8),
     # A7 (P2.5): the plaque is dressed limestone with incised letters and a brass fillet (not a polished black board)
@@ -379,7 +381,7 @@ def build_door_frame(w=2.2, h=2.2, f=0.15, red=False):
             # colour reads from the front at mid distance (the reveal alone is seen edge-on)
             inner = (c.z < h + 0.058) if part == "Head" else (abs(c.x) < w / 2 + 0.058)
             if inner:
-                parts[part].poly(pts, lining, uv0, normal, POLISH, None, None, smooth)
+                parts[part].poly(pts, lining, uv0, normal, POLISH if red else STONE, None, None, smooth)
             else:
                 parts[part].poly(pts, key_, uv0, normal, METAL, None, None, smooth)
 

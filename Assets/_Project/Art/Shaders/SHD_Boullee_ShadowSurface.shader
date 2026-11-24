@@ -76,6 +76,7 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
             SAMPLER(sampler_linear_clamp);
             TEXTURE2D(_SlabTex); SAMPLER(sampler_SlabTex);
             TEXTURE2D(_SlabTrim);
+            float _BoulleeCapturing;   // A14: set by Rendering/BoulleeThroughViewRig while a film / probe capture renders
             CBUFFER_START(UnityPerMaterial)
                 float4 _ShadowMask_ST;
                 float4 _ShadowMaskRect;
@@ -308,6 +309,10 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 edgeLine = lerp(edgeLine, max(edgeLine, rim), low);
                 // A11 (lead review): the edge is the slab's own stone catching light at its lip (x _EdgeGain, a touch of the
                 // cool tint), not a blue rule
+                // A14 (Ch5_A14_Plan P1.2): no thin lines in a film / probe capture (sub-texel there: they aliased into a
+                // jagged rule that the swap frame then dropped); the soft penumbra alone marks the border, as at a distance
+                half lines = 1.0h - (half)saturate(_BoulleeCapturing);
+                edgeLine *= lines;
                 if (!lightFloor) slab = lerp(slab, slab * _EdgeGain * lerp(half3(1, 1, 1), _EdgeColor.rgb / max(dot(_EdgeColor.rgb, half3(0.3h, 0.5h, 0.2h)), 1e-3h), 0.15h), edgeLine * graze);
 
                 // the light over the pit: thin haze + motes on three layers; over the slab they thin out
@@ -330,7 +335,7 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                     // the slab's thickness seen over its edge: a dark contact band on the pit side
                     float cw = max(_ContactMetres, pixel * 1.5);
                     half contact = (dEdge < 0.0 && dEdge > -cw * 1.5) ? (1.0h - smoothstep(cw * 0.5, cw * 1.5, -dEdge)) : 0.0h;
-                    contact *= axial * (1.0h - bankNear);
+                    contact *= axial * (1.0h - bankNear) * lines;
                     voidRgb = lerp(voidRgb, half3(0.012h, 0.011h, 0.010h), contact);
                     voidA = max(voidA, contact * 0.9h);
                 }
@@ -359,7 +364,9 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                     float edgeN = (fn > 0.02 && fn < 0.98) ? 1.0 - smoothstep(1.0, 1.8, abs(fn - 0.5) / fwn) : 0.0;
                     float s = p.x + p.z;
                     half dash = step(0.42, frac(s * 1.25 - _Time.y * 0.5));
-                    half o = edgeN * dash * breathe;
+                    // A14 (P1.2): the next border only where it crosses the chasm, not along the banks' coping (a
+                    // platform cell next to a chasm cell): there it drew dashed rules round the whole pit
+                    half o = edgeN * dash * breathe * (1.0h - bankNear) * lines;
                     col.rgb = lerp(col.rgb, _OutlineColor.rgb, o);
                     col.a = max(col.a, o);
                 }

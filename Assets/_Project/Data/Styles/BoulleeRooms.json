@@ -121,6 +121,8 @@
       "oculusThroat": 3.0,
       "bounceSize": 13.0,
       "giantOrder": true,
+      "solidCoping": true,
+      "endNiche": "North",
       "vault": true
     }
   ]

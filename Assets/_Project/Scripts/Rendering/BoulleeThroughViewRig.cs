@@ -28,6 +28,10 @@ namespace NullSpace.Rendering
     {
         public const string ObjectName = "BoulleeThroughViewRig";
         public static readonly int EyeGradeId = Shader.PropertyToID("_BoulleeEyeGrade");
+        /// <summary>A14 (Ch5_A14_Plan P1.2): 1 while a film / probe capture renders. The shadow bridge drops its thin
+        /// screen-space lines there (edge lip, contact band, preview dashes): at the cube's resolution they aliased into
+        /// a jagged dark / blue rule that vanished in the swap frame.</summary>
+        public static readonly int CapturingId = Shader.PropertyToID("_BoulleeCapturing");
 
         [SerializeField] MembraneThroughView view;
         [SerializeField] string[] roomIds = new string[0];
@@ -114,6 +118,7 @@ namespace NullSpace.Rendering
             MembraneThroughView.CaptureStarting -= OnCaptureStarting;
             MembraneThroughView.CaptureEnded -= OnCaptureEnded;
             Shader.SetGlobalVector(EyeGradeId, new Vector4(0f, 1f, 1f, 0f));
+            Shader.SetGlobalFloat(CapturingId, 0f);
         }
 
         void LateUpdate()
@@ -141,6 +146,7 @@ namespace NullSpace.Rendering
         public void BeginCapture(RoomShell room, Vector3 position)
         {
             m_Capturing = true;
+            Shader.SetGlobalFloat(CapturingId, 1f);
             // the capture point is on the door's centre plane, outside the room's interior bounds the light rigs test:
             // evaluate them just inside the captured room
             Evaluate(room != null ? Inside(room, position) : position);
@@ -155,6 +161,7 @@ namespace NullSpace.Rendering
             Camera cam = Camera.main;
             if (cam != null) Evaluate(cam.transform.position);
             Shader.SetGlobalVector(EyeGradeId, m_Eye);
+            Shader.SetGlobalFloat(CapturingId, 0f);
             m_Capturing = false;
         }
 

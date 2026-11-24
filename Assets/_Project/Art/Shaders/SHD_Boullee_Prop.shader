@@ -35,6 +35,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
         _Lamps ("A11: share of the door lamps this material takes (the plaque: the compiled attic round it ignores them)", Range(0, 1)) = 1
         _MirrorReflOn ("A11: mirror face uses the planar reflection (per renderer, Rendering/BoulleeMirrorReflection)", Float) = 0
         [NoScaleOffset] _MirrorReflTex ("A11: planar reflection (set per renderer)", 2D) = "black" {}
+        _MirrorAir ("A14: planar reflection seen through the hall's air: x = shift to the sunlit air's warm white, y = veil", Vector) = (0.55, 0.05, 0, 0)
     }
 
     SubShader
@@ -54,6 +55,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
             half _MetalDiffuse;
             half _Flash;
             half _MirrorReflOn;
+            half4 _MirrorAir;
             half _Lamps;
             half4 _BaseColor;
             half _PolishRoughness;
@@ -209,6 +211,14 @@ Shader "NullSpace/SHD_Boullee_Prop"
                     {
                         float2 suv = GetNormalizedScreenSpaceUV(input.positionCS);
                         env = SAMPLE_TEXTURE2D(_MirrorReflTex, sampler_MirrorReflTex, float2(1.0 - suv.x, suv.y)).rgb / max(_Ambient, 1e-3h);
+                        // A14 (Ch5_A14_Plan P1.3): the reflection camera renders no sun shaft and no haze, so the sky in
+                        // the mirror was a saturated cyan square while the skylight seen directly, through the shaft's
+                        // sunlit air, reads warm white. The reflected light takes that air: its hue shifts toward the
+                        // shaft's warm white with its brightness, plus a faint veil
+                        half eL = dot(env, half3(0.2126h, 0.7152h, 0.0722h));
+                        half bright = saturate(eL * 1.5h);
+                        env = lerp(env, eL * half3(1.04h, 0.97h, 0.86h), _MirrorAir.x * bright);
+                        env += half3(1.0h, 0.85h, 0.66h) * _MirrorAir.y;
                     }
                     // A5 (review ③): the probe sees cool sky / grey stone; tinted by a yellow F0 that reads green. Brass
                     // keeps the reflection's brightness but takes its hue from its own F0 (hue 40-50 deg); only 20 % of
