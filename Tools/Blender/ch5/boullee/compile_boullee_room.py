@@ -70,7 +70,9 @@ def load_rooms_cfg(level_id, room_id):
                      "giantOrder", "giantWidth", "giantProud", "giantPitCount", "solidCoping", "endNiche", "endNicheWidth", "endNicheDepth", "endArchInset", "vault", "vaultCoffer", "vaultBeam",
                      "vaultDepth",
                      # C5M (Level_C5_Monument): box skylights
-                     "skylightThroat", "keepFixtures", "sconceSpacing", "sconcePower"}
+                     "skylightThroat", "keepFixtures", "sconceSpacing", "sconcePower",
+                     # C5M H1 (bshapes.dome_moat)
+                     "pitFloor", "springing", "entablature", "giantSpacing", "cofferTop", "apertureCells", "variantDoors"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
@@ -459,9 +461,12 @@ def main():
     with open(level_json, encoding="utf-8") as f:
         level = json.load(f)
     rooms = {r["roomId"]: r for r in level["rooms"]}
-    if room_id not in rooms:
-        raise SystemExit(f"no room {room_id} in {level_json}")
-    R = S.Room(rooms[room_id])
+    # C5M: "<roomId>@<variant>" compiles a second look of the same room (its own BoulleeRooms.json entry, folder and
+    # hash; e.g. Room_H1@Night, the dome hall entered from the crypt); the gameplay room is the part before the "@"
+    base_id = room_id.split("@")[0]
+    if base_id not in rooms:
+        raise SystemExit(f"no room {base_id} in {level_json}")
+    R = S.Room(rooms[base_id])
     R.level = level
     cfg = load_rooms_cfg(level["levelId"], room_id)
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(
@@ -544,6 +549,8 @@ def main():
         manifest["realtimeSun"] = True
     if cfg.get("night"):
         manifest["night"] = True
+    if cfg.get("variantDoors"):
+        manifest["variantDoors"] = list(cfg["variantDoors"])
     if stars is not None:
         import statistics
         fl = sorted(s_[1] for s_ in rig["stars"])

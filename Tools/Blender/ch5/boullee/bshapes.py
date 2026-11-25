@@ -1667,4 +1667,289 @@ def pit_hall(B, R, cfg):
                 portals=portals)
 
 
-FORMS = {"domeHall": dome_hall, "box": box_room, "pitHall": pit_hall}
+# ------------------------------------------------------------------------------------------------ C5M dome over a moat
+
+def _face_minus(lo, hi, axis, side, others, E=0.01):
+    """Rectangles (in the face's (u, z) coordinates) a vertical block face leaves uncovered by touching blocks.
+    axis 0: face at x = lo.x / hi.x (u along y); axis 1: face at y (u along x). side -1 = the lo face, +1 = the hi face."""
+    plane = (lo if side < 0 else hi)[axis]
+    ua, ub = (lo.y, hi.y) if axis == 0 else (lo.x, hi.x)
+    holes = []
+    for (_, olo, ohi) in others:
+        oplane = (ohi if side < 0 else olo)[axis]
+        if abs(oplane - plane) > E:
+            continue
+        oa, ob = (olo.y, ohi.y) if axis == 0 else (olo.x, ohi.x)
+        a, b = max(ua, oa), min(ub, ob)
+        if b - a > E:
+            holes.append((a - ua, b - ua))
+    return ua, ub, holes
+
+
+def dome_moat(B, R, cfg):
+    """C5M (Level_C5_Monument H1): a square stone hall whose walls drop into a dark moat round a central island, under a
+    coffered hemisphere. Gameplay data from the level JSON: banks = Block fixtures whose tops are the room's shadow
+    surfaces' height (platforms, bridge, island, landings); the mirror (the coffer the sun crosses on its way to the
+    mirror's centre is opened as the sun aperture: a throat along the sun and the sky); casters and cranks are bake-only
+    stand-ins (their props are drawn at run time). Day: star holes pierce the coffers ("stars at noon").
+    The pit's art floor stays pitDepth under the banks but never deeper than pitFloor (room-local; H1's crypt D2 lies
+    right under it). Collision is never here: the banks' and walls' colliders stay; their greybox renderers are hidden."""
+    level = R.level
+    hx, hy, H = R.sx / 2, R.sy / 2, R.H
+    ox, oy, oz = R.pos
+    rel = lambda w: w - V((ox, oy, oz))
+    lm, vx, fx, occ, vault = B["lm"], B["vx"], B["fx"], B["occ"], B["vault"]
+    Z = V((0, 0, 1))
+    surfs = [s_ for s_ in level.get("shadowSurfaces", []) if s_.get("roomId") == R.id]
+    if not surfs:
+        raise ValueError(f"{R.id}: a dome moat hall needs shadow surfaces (their height = the banks' tops)")
+    zp = surfs[0]["y"] - oz
+    blocks, others = [], []
+    for f in R.fixtures:
+        if f.get("type") != "Block":
+            continue
+        c, sz = _u2b(f["center"]), _u2b(f["size"])
+        lo, hi = c - sz / 2, c + sz / 2
+        (blocks if abs(hi.z - zp) < 0.05 and lo.z < 0.05 else others).append((f["id"], lo, hi))
+    if not blocks:
+        raise ValueError(f"{R.id}: no bank (Block from the floor to the shadow surface height {zp})")
+    zb = max(zp - cfg.get("pitDepth", 20.0), cfg.get("pitFloor", 0.0))
+    zs = zp + cfg.get("springing", 8.0)
+    cd = cfg.get("corniceDepth", 0.6)
+    ent = cfg.get("entablature", 1.4)
+    cz = zs - ent
+    RD = min(hx, hy) - cd
+    if RD <= 4:
+        raise ValueError(f"{R.id}: room too small for a dome")
+
+    # walls: from the pit floor to the entablature, door openings at their elevations
+    for wall in ("North", "South", "East", "West"):
+        o, U, N, L = R.wall_frame(wall)
+        o, U, N = V(o), V(U), V(N)
+        holes = R.door_holes(wall)
+        if any(h[3] + h[4].get("frameThickness", 0.15) + ARCH_W > cz - 0.02 for h in holes):
+            raise ValueError(f"{R.id}: a {wall} door surround reaches the entablature")
+        rects = [(h[0], h[1], h[2] - zb, h[3] - zb) for h in holes] + [(a, b, c_ - zb, d - zb) for (a, b, c_, d) in bed_rects(holes, cz - 0.01)]
+        G.grid_rect(lm, o + Z * zb, U, Z, L, cz - zb, rects, "wall", -N, ("wall", wall))
+        door_reveals_and_closets(B, R, wall, o, U, N, holes)
+        door_niche(B, R, wall, o, U, N, holes, cz - 0.01)
+        # giant order: pilasters from the pit floor to the entablature where the wall stands over the pit (§18.4 ②),
+        # kept clear of the banks against this wall
+        pt = lambda u, v, d, o=o, U=U, N=N: o + U * u + Z * v - N * d
+        cover = []
+        for (_, lo, hi) in blocks:
+            if wall == "North" and hi.y >= hy - 0.01:
+                cover.append((lo.x + hx, hi.x + hx))
+            elif wall == "South" and lo.y <= -hy + 0.01:
+                cover.append((lo.x + hx, hi.x + hx))
+            elif wall == "East" and hi.x >= hx - 0.01:
+                cover.append((lo.y + hy, hi.y + hy))
+            elif wall == "West" and lo.x <= -hx + 0.01:
+                cover.append((lo.y + hy, hi.y + hy))
+        free, u = [], 0.0
+        for (a, b) in sorted(cover):
+            if a > u:
+                free.append((u, a))
+            u = max(u, b)
+        if u < L:
+            free.append((u, L))
+        pw, pp, clear = cfg.get("giantWidth", 1.2), cfg.get("giantProud", 0.45), 1.0
+        for (a, b) in free:
+            a2, b2 = a + clear + pw / 2, b - clear - pw / 2
+            if b2 < a2 - 1e-6:
+                continue
+            n_p = max(1, int((b2 - a2) / cfg.get("giantSpacing", 4.0)) + 1)
+            for k in range(n_p):
+                uu = a2 + (b2 - a2) * (k / (n_p - 1) if n_p > 1 else 0.5)
+                pilaster(vx, pt, U, Z, N, uu, zb, cz, w=pw, proud=pp, base_h=0.6, cap_h=0.4)
+    # entablature: a crown moulding round the four walls, then the flat ring soffit (square -> circle) at the springing
+    ring_sweep(vx, hx, hy, cz, cornice_profile(ent, cd), "cornice", step=0.4)
+    NS = cfg.get("segments", 128)
+    for k in range(NS):
+        a, b = 2 * math.pi * k / NS, 2 * math.pi * (k + 1) / NS
+        def on_square(t, h=hx - cd):
+            c_, s_ = math.cos(t), math.sin(t)
+            m = h / max(abs(c_), abs(s_))
+            return V((m * c_, m * s_, zs))
+        pa, pb = V((RD * math.cos(a), RD * math.sin(a), zs)), V((RD * math.cos(b), RD * math.sin(b), zs))
+        qa, qb = on_square(a), on_square(b)
+        if (qa - pa).length < 0.02 and (qb - pb).length < 0.02:
+            continue
+        quad = 8 * k // NS
+        G.planar(lm, [pa, pb, qb, qa], "ceiling", (0, 0, -1), (1, 0, 0), (0, 1, 0), ("soffit", quad))
+    # springing ring: a dark band and a moulding on the circle, the dome rises from it
+    G.lathe(vx, [(RD, zs, RD - 0.25, zs, "string", -1, 0), (RD - 0.25, zs, RD - 0.25, zs + 0.35, "string", 1, 0),
+                 (RD - 0.25, zs + 0.35, RD, zs + 0.45, "string", 1, 0)], NS, [(0.0, 2 * math.pi)], "spring", mode=P.VERTEX)
+
+    # dome: coffer rows (square coffers: row height ~ the row's arc width), a plain band and a closed crown
+    sun = (level.get("sun", {}) or {}).get("direction") or {"x": -0.05, "y": -1.0, "z": 0.18}
+    sun = _u2b(sun).normalized()
+    up = -sun
+    C = V((0, 0, zs))
+    NCOL = cfg.get("columns", 40)
+    depth = cfg.get("cofferDepth", 0.6)
+    phis, phi = [], 0.0
+    while phi < math.radians(cfg.get("cofferTop", 70)):
+        phis.append(phi)
+        phi += 2 * math.pi * math.cos(phi) / NCOL * 1.05
+    plain_from = len(phis)
+    phis += [math.radians(80), math.radians(89.5)]
+    grid = [[C + RD * V((math.cos(p_) * math.cos(2 * math.pi * i / NCOL), math.cos(p_) * math.sin(2 * math.pi * i / NCOL),
+                         math.sin(p_))) for i in range(NCOL)] for p_ in phis]
+    # the sun aperture: the coffer the ray from the mirror toward the sun crosses
+    mirrors = [m_ for m_ in level.get("mirrors", []) if m_.get("roomId") == R.id]
+    hit_ij, report, portals = None, {}, []
+    if mirrors:
+        mc = rel(_u2b(mirrors[0]["position"]))
+        d0 = mc - C
+        qb_ = 2 * d0.dot(up)
+        qc_ = d0.dot(d0) - RD * RD
+        t_ = (-qb_ + math.sqrt(max(0.0, qb_ * qb_ - 4 * qc_))) / 2
+        hit = mc + up * t_
+        hp = math.asin(max(-1.0, min(1.0, (hit.z - C.z) / RD)))
+        ht = math.atan2(hit.y, hit.x) % (2 * math.pi)
+        # an n x n block of coffers centred on the hit (one coffer high on the dome is narrower than the mirror)
+        na = cfg.get("apertureCells", 2)
+        fj = next((j + (hp - phis[j]) / (phis[j + 1] - phis[j]) for j in range(len(phis) - 1) if phis[j] <= hp < phis[j + 1]),
+                  plain_from - 1.0)
+        hj = max(0, min(plain_from - 1 - na, int(round(fj - na / 2))))
+        hi_ = int(round(ht / (2 * math.pi / NCOL) - na / 2)) % NCOL
+        hit_ij = (hj, hi_)
+        ap_cells = {(hj + a, (hi_ + b) % NCOL) for a in range(na) for b in range(na)}
+        report["sunAperture"] = dict(row=hj, column=hi_, cells=na, phi=round(math.degrees(hp), 2))
+    import random
+    rng = random.Random(cfg.get("seed", 7))
+    star_prob = cfg.get("stars", 0.35)      # day and night: the coffers' pierced stars (Boullée's "stars at noon")
+    stars = 0
+    THROAT = cfg.get("oculusThroat", 2.0)
+    for j in range(len(phis) - 1):
+        for i in range(NCOL):
+            q = [grid[j][i], grid[j][(i + 1) % NCOL], grid[j + 1][(i + 1) % NCOL], grid[j + 1][i]]
+            if j >= plain_from - 1:
+                dome_face(vault, q, C)
+                continue
+            if hit_ij and (j, i) in ap_cells and (j, i) != hit_ij:
+                continue
+            if (j, i) == hit_ij:
+                O = [grid[j][i], grid[j][(i + na) % NCOL], grid[j + na][(i + na) % NCOL], grid[j + na][i]]
+                cc = sum(O, V()) / 4
+                zt = max(p_.z for p_ in O) + THROAT
+                T = [p_ + up * ((zt - p_.z) / up.z) for p_ in O]
+                for k in range(4):
+                    p_, q_ = O[k], O[(k + 1) % 4]
+                    inward = cc - (p_ + q_) / 2
+                    _vq(vx, [p_, q_, T[(k + 1) % 4], T[k]], "entab", inward.normalized(), step=0.5)
+                bil = lambda u, w: (T[0].lerp(T[1], u)).lerp(T[3].lerp(T[2], u), w)
+                n_g = 6
+                for gi in range(n_g):
+                    for gj in range(n_g):
+                        u0, u1, w0, w1 = gi / n_g, (gi + 1) / n_g, gj / n_g, (gj + 1) / n_g
+                        key = "night_sky" if cfg.get("night") else ("sky_hi" if (gi + gj) > n_g else "sky")
+                        fx.poly([bil(u0, w0), bil(u1, w0), bil(u1, w1), bil(u0, w1)], key, [(0, 0)] * 4, sun, P.UNLIT)
+                mid = (sum(O, V()) + sum(T, V())) / 8
+                half = min((O[1] - O[0]).length, (O[3] - O[0]).length) / 2
+                report["shaft"] = dict(x=round(mid.x, 3), y=round(mid.z, 3), z=round(mid.y, 3), half=round(half, 3))
+                tc = sum(T, V()) / 4
+                portals.append(dict(pos=tuple(tc + up * 0.05), size=2 * half, shape="SQUARE", dir=tuple(sun)))
+                continue
+            stars += coffer(vault, fx, q, C, depth, rng.random() < star_prob, cfg.get("starSize", 0.07), occ=occ,
+                            backs=B.setdefault("coffer_backs", []))
+    crown = C + V((0, 0, RD))
+    ring_top = grid[-1]
+    for i in range(NCOL):
+        vault.poly([ring_top[i], ring_top[(i + 1) % NCOL], crown], "dome", [(0, 0)] * 3, C - crown, P.VERTEX)
+
+    # pit floor (dark, never lit from below: §18.4 ⑤) outside the banks
+    G.grid_rect(lm, V((-hx, -hy, zb)), (1, 0, 0), (0, 1, 0), R.sx, R.sy,
+                [(lo.x + hx, hi.x + hx, lo.y + hy, hi.y + hy) for (_, lo, hi) in blocks], "pit_floor", (0, 0, 1), "pit_floor")
+    # banks: tops (the walks; the island gets the hall floor's rings) and their sides down to the pit floor
+    span = P.HALL_FLOOR_SPAN
+    fuv = lambda p_: (p_.x / span + 0.5, p_.y / span + 0.5)
+    for (bid, lo, hi) in blocks:
+        top = [V((lo.x, lo.y, hi.z)), V((hi.x, lo.y, hi.z)), V((hi.x, hi.y, hi.z)), V((lo.x, hi.y, hi.z))]
+        island = lo.x > -hx + 0.01 and hi.x < hx - 0.01 and lo.y > -hy + 0.01 and hi.y < hy - 0.01 and (hi.x - lo.x) > 6
+        if island:
+            n_c = int(round(hi.x - lo.x))
+            for a in range(n_c):
+                for b in range(n_c):
+                    x0 = lo.x + (hi.x - lo.x) * a / n_c
+                    x1 = lo.x + (hi.x - lo.x) * (a + 1) / n_c
+                    y0 = lo.y + (hi.y - lo.y) * b / n_c
+                    y1 = lo.y + (hi.y - lo.y) * (b + 1) / n_c
+                    G.planar(lm, [V((x0, y0, hi.z)), V((x1, y0, hi.z)), V((x1, y1, hi.z)), V((x0, y1, hi.z))], "hall_floor",
+                             (0, 0, 1), (1, 0, 0), (0, 1, 0), ("top", bid), uv_fn=fuv)
+        else:
+            G.grid_rect(lm, top[0], (1, 0, 0), (0, 1, 0), hi.x - lo.x, hi.y - lo.y, [], "slab_floor", (0, 0, 1), ("top", bid))
+        rest = [(o_[0], o_[1], o_[2]) for o_ in blocks if o_[0] != bid]
+        for axis in (0, 1):
+            for side in (-1, 1):
+                plane = (lo if side < 0 else hi)[axis]
+                lim = hx if axis == 0 else hy
+                if abs(abs(plane) - lim) < 0.01:
+                    continue                  # against a wall
+                ua, ub, holes = _face_minus(lo, hi, axis, side, rest)
+                n = V((side, 0, 0)) if axis == 0 else V((0, side, 0))
+                if axis == 0:
+                    o_ = V((plane, ua, zb))
+                    Uax = V((0, 1, 0))
+                else:
+                    o_ = V((ua, plane, zb))
+                    Uax = V((1, 0, 0))
+                G.grid_rect(lm, o_, Uax, Z, ub - ua, hi.z - zb, [(a, b, 0.0, hi.z - zb) for (a, b) in holes], "pit", n,
+                            ("side", bid, axis, side))
+    # other blocks (the mirror's post): dressed stone; the obelisk is the caster prop (it must cast the real-time shadow)
+    keep = set(cfg.get("keepFixtures", []))
+    stone = []
+    for (bid, lo, hi) in others:
+        if bid in keep:
+            continue
+        # 3 cm proud of the gameplay block: its hidden renderer still casts the real-time shadow, and a face on the
+        # caster's own surface caught it as acne
+        x0, y0, z0 = lo - V((0.03, 0.03, 0.0))
+        x1, y1, z1 = hi + V((0.03, 0.03, 0.03))
+        _vq(vx, [V((x0, y0, z1)), V((x1, y0, z1)), V((x1, y1, z1)), V((x0, y1, z1))], "tread", (0, 0, 1))
+        for (a, b_, n) in (((x0, y0), (x1, y0), (0, -1, 0)), ((x1, y0), (x1, y1), (1, 0, 0)), ((x1, y1), (x0, y1), (0, 1, 0)),
+                           ((x0, y1), (x0, y0), (-1, 0, 0))):
+            _vq(vx, [V((a[0], a[1], z0)), V((b_[0], b_[1], z0)), V((b_[0], b_[1], z1)), V((a[0], a[1], z1))], "pilaster", n)
+        stone.append(bid)
+
+    # bake-only stand-ins for the run-time props (they shade the bake as they will stand)
+    for mm in mirrors:
+        m_ = rel(_u2b(mm["position"]))
+        G.box(occ, V((m_.x, m_.y, m_.z)), V((2.4, 0.5, 2.4)), "band", mode=P.VERTEX)
+        for k in mm.get("cranks", []):
+            kp = rel(_u2b(k["position"]))
+            G.box(occ, V((kp.x, kp.y, kp.z + 0.68)), V((0.8, 0.8, 1.36)), "band", mode=P.VERTEX)
+    for cst in level.get("casters", []):
+        if cst.get("roomId") == R.id:
+            G.box(occ, rel(_u2b(cst["center"])), _u2b(cst["size"]), "band", mode=P.VERTEX)
+    # bake-only skin above the soffit and behind the dome (the coffers meet in T-junctions; the aperture stays open)
+    G.grid_rect(occ, V((-hx - 0.5, -hy - 0.5, zs + 0.05)), (1, 0, 0), (0, 1, 0), R.sx + 1, R.sy + 1,
+                [(hx + 0.5 - RD * 0.999, hx + 0.5 + RD * 0.999, hy + 0.5 - RD * 0.999, hy + 0.5 + RD * 0.999)], "band", (0, 0, -1),
+                "occ", mode=P.VERTEX)
+
+    lights = [dict(kind="area", pos=(0, 0, zs + RD * 0.45), dir=(0, 0, -1), size=RD * 1.2,
+                   power=cfg.get("fillPower", 2500.0), colour=_col(cfg, "fillColour", (0.95, 0.93, 0.90))),
+              dict(kind="area", pos=(0, 0, zp + 0.4), dir=(0, 0, 1), size=cfg.get("bounceSize", 14.0),
+                   power=cfg.get("bouncePower", 1500.0), colour=_col(cfg, "bounceColour", (1.0, 0.90, 0.78))),
+              dict(kind="area", pos=(0, 0, zp + 1.5), dir=(0, 0, 1), size=cfg.get("vaultSize", 16.0),
+                   power=cfg.get("vaultPower", 5000.0), colour=_col(cfg, "vaultColour", (0.97, 0.90, 0.80)), receivers="vault")]
+    report.update(stars=stars, cofferRows=plain_from - 1, stoneFixtures=len(stone),
+                  pit=dict(compiled=True, bottom=round(zb, 3), surface=round(zp, 3)),
+                  dome=dict(centre=round(zs, 3), radius=round(RD, 3)))
+    rig = dict(lights=lights, sky=True, sun=True, report=report, realtime_sun=True, portals=portals)
+    if cfg.get("night"):
+        # C5M night (the hall entered from the crypt): the level's sun direction carries a cool moon, a deep blue sky,
+        # and a small warm lamp over each door's landing so the way on reads in the dark
+        report["night"] = True
+        rig["sunColour"] = _col(cfg, "sunColour", (0.62, 0.72, 1.0))
+        rig["skyColour"] = _col(cfg, "skyColour", (0.10, 0.14, 0.26))
+        for (sock, c, n) in R.openings():
+            c, n = V(c), V(n)
+            lights.append(dict(kind="area", pos=tuple(c + n * 1.2 + Z * 1.6), dir=(0, 0, -1), size=1.2,
+                               power=cfg.get("doorLampPower", 30.0), colour=_col(cfg, "lampColour", (1.0, 0.78, 0.52))))
+    rig["hidden_fixtures"] = [b_[0] for b_ in blocks] + stone
+    return rig
+
+
+FORMS = {"domeHall": dome_hall, "box": box_room, "pitHall": pit_hall, "domeMoat": dome_moat}

@@ -40,6 +40,16 @@ namespace NullSpace.Rendering
             intensity = lightIntensity;
         }
 
+        /// <summary>C5M: the reflected light's look (the dome hall's night variant reflects the moon).</summary>
+        public Color Colour => colour;
+        public float Intensity => intensity;
+
+        public void SetLook(Color lightColour, float lightIntensity)
+        {
+            colour = lightColour;
+            intensity = lightIntensity;
+        }
+
         void Save()
         {
             m_Rotation = mainLight.transform.rotation;

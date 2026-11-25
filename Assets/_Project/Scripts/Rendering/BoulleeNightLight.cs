@@ -50,7 +50,16 @@ namespace NullSpace.Rendering
             }
         }
 
-        bool InNightRoom(Vector3 p)
+        /// <summary>C5M: rooms that are night only for the ambient (the dome hall's night variant, <see
+        /// cref="BoulleeHallVariant"/>): the main light there belongs to the hall's mirror (BoulleeMirrorLight, which runs
+        /// after this and reflects the moon), so the moon is not written over it.</summary>
+        public System.Func<Vector3, bool> AmbientOnlyNight;
+
+        bool AmbientOnly(Vector3 p) => AmbientOnlyNight != null && !InListedRoom(p) && AmbientOnlyNight(p);
+
+        bool InNightRoom(Vector3 p) => InListedRoom(p) || (AmbientOnlyNight != null && AmbientOnlyNight(p));
+
+        bool InListedRoom(Vector3 p)
         {
             foreach (Bounds b in rooms)
                 if (b.Contains(p)) return true;
@@ -72,7 +81,8 @@ namespace NullSpace.Rendering
         public void EvaluateFor(Vector3 eye)
         {
             int state = InNightRoom(eye) ? 1 : 0;
-            if (state == 1 && mainLight != null)
+            bool ambientOnly = state == 1 && AmbientOnly(eye);
+            if (state == 1 && mainLight != null && !ambientOnly)
             {
                 // every frame: leaving the shadow hall, BoulleeMirrorLight (70) restores its saved day light after us
                 mainLight.color = moonColour;
@@ -85,7 +95,7 @@ namespace NullSpace.Rendering
             RenderSettings.ambientSkyColor = state == 1 ? ambientSky : m_Sky;
             RenderSettings.ambientEquatorColor = state == 1 ? ambientEquator : m_Equator;
             RenderSettings.ambientGroundColor = state == 1 ? ambientGround : m_Ground;
-            if (mainLight == null) return;
+            if (mainLight == null || ambientOnly) return;
             mainLight.color = state == 1 ? moonColour : m_LightColour;
             mainLight.intensity = state == 1 ? moonIntensity : m_LightIntensity;
         }
