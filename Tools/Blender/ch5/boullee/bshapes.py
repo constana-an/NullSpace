@@ -36,8 +36,14 @@ class Room:
             raise ValueError(f"{self.id}: rotatable rooms are not compiled (the bake would be wrong after a turn)")
         if abs(g.get("y", -1) + 1) > 1e-3:
             raise ValueError(f"{self.id}: only rooms with gravity -Y are compiled")
-        if self.windows:
-            raise ValueError(f"{self.id}: windows are not supported by Boullee_v1 yet")
+        # C5M (Level_C5_Monument): wall windows and ceiling skylights (apertures) are cut by the box form
+        self.apertures = data.get("apertures", []) or []
+        for a in self.apertures:
+            if a.get("wall") != "Ceiling":
+                raise ValueError(f"{self.id}: aperture {a.get('id')} on {a.get('wall')}: only ceiling skylights are supported")
+        for w in self.windows:
+            if w.get("wall") not in ("North", "South", "East", "West"):
+                raise ValueError(f"{self.id}: window on {w.get('wall')}: only wall windows are supported")
         for d in self.doors:
             if d.get("wall") not in ("North", "South", "East", "West"):
                 raise ValueError(f"{self.id}: door {d.get('socketId')} on {d.get('wall')}: only wall doors are supported")
@@ -63,6 +69,26 @@ class Room:
             w, h, e = d.get("width", 2.2), d.get("height", 2.2), d.get("elevation", 0.0)
             c = d.get("offset", 0.0) + L / 2 - origin_u
             out.append((c - w / 2, c + w / 2, e, e + h, d))
+        return out
+
+    def window_holes(self, wall):
+        """(u0, u1, v0, v1, window) per window on the wall, u from the wall's -U end (same axis as door offsets)."""
+        L = self.wall_frame(wall)[3]
+        out = []
+        for w in self.windows:
+            if w["wall"] != wall:
+                continue
+            c = w.get("offset", 0.0) + L / 2
+            e = w.get("elevation", 1.0)
+            out.append((c - w["width"] / 2, c + w["width"] / 2, e, e + w["height"], w))
+        return out
+
+    def skylights(self):
+        """(x0, x1, y0, y1, aperture) per ceiling aperture, Blender room-local (offset = +x, offsetZ = +y)."""
+        out = []
+        for a in self.apertures:
+            cx, cy, h = a.get("offset", 0.0), a.get("offsetZ", 0.0), a["size"] / 2
+            out.append((cx - h, cx + h, cy - h, cy + h, a))
         return out
 
     def openings(self):
@@ -364,28 +390,49 @@ def box_room(B, R, cfg):
     # A5 (review ③): a crown cornice under the ceiling instead of A4's thin dark band, kept above the door niches
     all_holes = [h for w in ("North", "South", "East", "West") for h in R.door_holes(w)]
     cz = H - cfg.get("corniceHeight", 0.24)
-    if niche_top(all_holes) > cz - 0.02:
-        raise ValueError(f"{R.id}: a door niche reaches the cornice (niche top {niche_top(all_holes):.2f} m, cornice {cz:.2f} m)")
+    # C5M: a high door (S3's at 6 m, D1's at 20 m) may lose its attic + nameplate bed (door_niche drops them when they
+    # would reach the cornice); only the architrave itself must stay under the cornice
+    arch_top = max((h[3] + h[4].get("frameThickness", 0.15) + ARCH_W for h in all_holes), default=0.0)
+    if arch_top > cz - 0.02:
+        raise ValueError(f"{R.id}: a door surround reaches the cornice (surround top {arch_top:.2f} m, cornice {cz:.2f} m)")
     cd = cfg.get("corniceDepth", 0.18)
+    portals, wins = [], 0
     for wall in ("North", "South", "East", "West"):
         o, U, N, L = R.wall_frame(wall)
         holes = R.door_holes(wall)
+        whs = R.window_holes(wall)
+        if any(w[3] > cz - 0.02 for w in whs):
+            raise ValueError(f"{R.id}: a {wall} window reaches the cornice")
         Zv = V((0, 0, 1))
-        G.grid_rect(B["lm"], o, U, Zv, L, cz, [h[:4] for h in holes] + bed_rects(holes, cz - 0.01), "wall", -N, ("wall", wall))
+        G.grid_rect(B["lm"], o, U, Zv, L, cz, [h[:4] for h in holes + whs] + bed_rects(holes, cz - 0.01), "wall", -N, ("wall", wall))
         door_reveals_and_closets(B, R, wall, o, U, N, holes)
         door_niche(B, R, wall, o, U, N, holes, cz - 0.01)
+        for wh in whs:
+            portals.append(window_reveal(B, R, o, U, N, wh))
+            wins += 1
     ring_sweep(B["vx"], hx, hy, cz, cornice_profile(H - cz, cd), "cornice", step=0.3)
     if not R.ceiling:
         raise ValueError(f"{R.id}: box rooms need a ceiling (open rooms have no sky model yet)")
     # coffered (panelled) ceiling inside the cornice: about 1.9 m coffers, 0.22 m beams, 0.14 m deep
     n_x, n_y = max(1, round((R.sx - 2 * cd) / 1.9)), max(1, round((R.sy - 2 * cd) / 1.9))
-    coffers = coffered_ceiling(B, -hx + cd, hx - cd, -hy + cd, hy - cd, H, n_x, n_y, 0.22, cfg.get("cofferDepth", 0.14))
-    lights = [dict(kind="area", pos=(0, 0, H - 0.05), dir=(0, 0, -1), size=min(R.sx, R.sy) * 0.5,
-                   power=cfg.get("lampPower", 260.0), colour=(1.0, 0.92, 0.80))]
+    sky = R.skylights()
+    coffers = coffered_ceiling(B, -hx + cd, hx - cd, -hy + cd, hy - cd, H, n_x, n_y, 0.22, cfg.get("cofferDepth", 0.14),
+                               holes=[k[:4] for k in sky])
+    for k in sky:
+        portals.append(skylight_shaft(B, H, k, cfg.get("skylightThroat", 1.2)))
+    # C5M: a long room gets a row of ceiling lamps along its long axis (one per square bay; a square room keeps one)
+    n_l = max(1, round(max(R.sx, R.sy) / min(R.sx, R.sy)))
+    along = V((1, 0, 0)) if R.sx >= R.sy else V((0, 1, 0))
+    span = max(R.sx, R.sy)
+    lights = [dict(kind="area", pos=tuple(along * (span * ((k + 0.5) / n_l - 0.5)) + V((0, 0, H - 0.05))), dir=(0, 0, -1),
+                   size=min(R.sx, R.sy) * 0.5, power=cfg.get("lampPower", 260.0) / n_l, colour=(1.0, 0.92, 0.80))
+              for k in range(n_l)]
+    lights += wall_sconces(B, R, cfg)
+    hidden_fixtures = stone_fixtures(B, R, cfg)
     if cfg.get("bouncePower", 0.0) > 0:       # the lit floor's warm bounce, so the cornice and coffers are not dead black
         lights.append(dict(kind="area", pos=(0, 0, 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.6,
                            power=cfg["bouncePower"], colour=(1.0, 0.90, 0.78)))
-    report = dict(coffers=coffers)
+    report = dict(coffers=coffers, windows=wins, skylights=[k[4]["id"] for k in sky])
     if cfg.get("night"):
         # A6: the room is dark; each door gets a warm downlight (a lens just under the ceiling, 0.55 m out from the
         # wall) that lights its surround, threshold and the floor in front; doorLamps {socketId: W} picks the one
@@ -404,7 +451,117 @@ def box_room(B, R, cfg):
                 lights.append(dict(kind="area", pos=tuple(c + V((0, 0, H - 0.06))), dir=tuple(dn), size=0.5,
                                    power=cfg.get("doorLamps", {}).get(d["socketId"], lamp), colour=(1.0, 0.66, 0.36)))
         report["night"] = True
-    return dict(lights=lights, sky=False, sun=False, hidden_fixtures=[], report=report)
+    # C5M: daylight only through skylights / windows (the sun pool under a skylight is baked: the movable stone that
+    # may stand in it is not part of the bake, and the gameplay beam is drawn at run time)
+    lit = bool(portals)
+    hidden = [f"Window_{w['wall']}_{_fmt(w.get('offset', 0.0))}_Frame{e}" for w in R.windows for e in ("L", "R", "Bottom", "Top")]
+    hidden += [f"ApertureFrame_{a['id']}_{e}" for a in R.apertures for e in ("Left", "Right", "Bottom", "Top")]
+    report["stoneFixtures"] = len(hidden_fixtures)
+    return dict(lights=lights, sky=lit, sun=lit, portals=portals, hidden_fixtures=hidden_fixtures, hidden_parts=hidden,
+                report=report)
+
+
+def stone_fixtures(B, R, cfg):
+    """C5M: the room's Block fixtures (stairs, slabs, niches) as dressed stone in the shell (vertex-lit; treads pale,
+    risers and sides darker). Their greybox renderers are hidden by the style (manifest hiddenFixtures); the colliders
+    stay. cfg keepFixtures lists ids left to the greybox / another renderer. Faces against a wall, the floor or the
+    ceiling are left out."""
+    vx = B["vx"]
+    hx, hy, H = R.sx / 2, R.sy / 2, R.H
+    keep = set(cfg.get("keepFixtures", []))
+    out = []
+    E = 0.005
+    for f in R.fixtures:
+        if f.get("type") != "Block" or f["id"] in keep:
+            continue
+        c, sz = _u2b(f["center"]), _u2b(f["size"])
+        lo, hi = c - sz / 2, c + sz / 2
+        x0, y0, z0 = lo
+        x1, y1, z1 = hi
+        if z1 < H - E:
+            _vq(vx, [V((x0, y0, z1)), V((x1, y0, z1)), V((x1, y1, z1)), V((x0, y1, z1))], "tread", (0, 0, 1))
+        if z0 > E:
+            _vq(vx, [V((x0, y0, z0)), V((x0, y1, z0)), V((x1, y1, z0)), V((x1, y0, z0))], "riser", (0, 0, -1))
+        if y0 > -hy + E:
+            _vq(vx, [V((x0, y0, z0)), V((x1, y0, z0)), V((x1, y0, z1)), V((x0, y0, z1))], "riser", (0, -1, 0))
+        if y1 < hy - E:
+            _vq(vx, [V((x1, y1, z0)), V((x0, y1, z0)), V((x0, y1, z1)), V((x1, y1, z1))], "riser", (0, 1, 0))
+        if x0 > -hx + E:
+            _vq(vx, [V((x0, y1, z0)), V((x0, y0, z0)), V((x0, y0, z1)), V((x0, y1, z1))], "riser", (-1, 0, 0))
+        if x1 < hx - E:
+            _vq(vx, [V((x1, y0, z0)), V((x1, y1, z0)), V((x1, y1, z1)), V((x1, y0, z1))], "riser", (1, 0, 0))
+        out.append(f["id"])
+    return out
+
+
+def wall_sconces(B, R, cfg):
+    """C5M: a tall room (cfg sconceSpacing > 0, e.g. D1's 23 m stair well) gets lamps set flush into its walls every
+    sconceSpacing metres up, turning round the walls and skipping door openings: a warm lens in the wall (emissive, no
+    relief, so nothing pokes into the stairs that run along the walls) and an area light just in front of it."""
+    sp = cfg.get("sconceSpacing", 0.0)
+    if sp <= 0:
+        return []
+    out = []
+    walls = ["East", "South", "West", "North"]
+    z, k = sp, 0
+    while z < R.H - 1.0:
+        for tries in range(4):
+            wall = walls[(k + tries) % 4]
+            o, U, N, L = R.wall_frame(wall)
+            u = L / 2
+            if not any(h[0] - 0.6 < u < h[1] + 0.6 and h[2] - 0.6 < z < h[3] + 0.6 for h in R.door_holes(wall)):
+                break
+        o, U, N = V(o), V(U), V(N)
+        c = o + U * u + V((0, 0, z)) - N * 0.003
+        a, b = U * 0.22, V((0, 0, 0.12))
+        B["fx"].poly([c - a - b, c + a - b, c + a + b, c - a + b], "lens", [(0, 0)] * 4, tuple(-N), P.EMISSIVE)
+        out.append(dict(kind="area", pos=tuple(c - N * 0.25), dir=tuple(-N * 0.5 + V((0, 0, -1))), size=0.6,
+                        power=cfg.get("sconcePower", 40.0), colour=(1.0, 0.70, 0.42)))
+        z += sp
+        k += 1
+    return out
+
+
+def _fmt(x):
+    """C# float.ToString("0.##") (GreyboxRoomSolver.AddWindow names its frames with it)."""
+    s = f"{round(x, 2):.2f}".rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "") else s
+
+
+def window_reveal(B, R, o, U, N, wh):
+    """C5M: a window through the wall: stone reveals (vertex-lit) from the inner face to the outer, a dark polished
+    sill, and a slim dark frame set back in the middle of the wall round the gameplay glass. Returns its sky portal."""
+    u0, u1, v0, v1, w = wh
+    Z = V((0, 0, 1))
+    U, N, P0 = V(U), V(N), V(o)
+    t = R.t
+    pt = lambda u, v, d: P0 + U * u + Z * v - N * d          # d into the room; -t = the outer face
+    vx = B["vx"]
+    _vq(vx, [pt(u0, v0, 0), pt(u0, v1, 0), pt(u0, v1, -t), pt(u0, v0, -t)], "surround", U)
+    _vq(vx, [pt(u1, v0, 0), pt(u1, v0, -t), pt(u1, v1, -t), pt(u1, v1, 0)], "surround", -U)
+    _vq(vx, [pt(u0, v1, 0), pt(u1, v1, 0), pt(u1, v1, -t), pt(u0, v1, -t)], "surround", -Z)
+    _cbox(vx, pt, U, Z, N, u0 - 0.06, u1 + 0.06, v0 - 0.05, v0, -t, 0.06, "sill", ("front", "top", "left", "right"), c=0.008)
+    f, fd = 0.05, 0.04                                         # frame bars round the pane (centre plane of the wall)
+    dm = -t / 2
+    for (a0, a1, b0, b1) in ((u0, u0 + f, v0, v1), (u1 - f, u1, v0, v1), (u0, u1, v0, v0 + f), (u0, u1, v1 - f, v1)):
+        _cbox(vx, pt, U, Z, N, a0, a1, b0, b1, dm - fd, dm + fd, "band", ("front", "top", "bottom", "left", "right"))
+    c = pt((u0 + u1) / 2, (v0 + v1) / 2, -t - 0.05)
+    return dict(pos=tuple(c), size=max(u1 - u0, v1 - v0), shape="RECTANGLE", size_x=u1 - u0, size_y=v1 - v0, dir=tuple(-N))
+
+
+def skylight_shaft(B, H, k, throat):
+    """C5M: a square skylight through the ceiling: a stone throat `throat` m tall (light-mapped: the sun lights one side)
+    and the unlit sky at its top. Returns its sky portal."""
+    x0, x1, y0, y1, a = k
+    lm, fx = B["lm"], B["fx"]
+    z0, z1 = H, H + throat
+    sides = [((x0, y0), (x1, y0), (0, 1, 0)), ((x1, y0), (x1, y1), (-1, 0, 0)),
+             ((x1, y1), (x0, y1), (0, -1, 0)), ((x0, y1), (x0, y0), (1, 0, 0))]
+    for i, ((ax, ay), (bx, by), n) in enumerate(sides):
+        p = V((ax, ay, z0))
+        _quad(lm, p, V((bx - ax, by - ay, 0)), V((0, 0, throat)), "surround", n, ("sky", a["id"], i))
+    fx.poly([V((x0, y0, z1)), V((x0, y1, z1)), V((x1, y1, z1)), V((x1, y0, z1))], "sky", [(0, 0)] * 4, (0, 0, -1), P.UNLIT)
+    return dict(pos=((x0 + x1) / 2, (y0 + y1) / 2, z1 + 0.02), size=x1 - x0, dir=(0, 0, -1))
 
 
 # ------------------------------------------------------------------------------------------------ dome hall

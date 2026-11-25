@@ -68,7 +68,9 @@ def load_rooms_cfg(level_id, room_id):
                      "domeReveal", "cofferStar2", "starRevealSeconds",
                      # A13: the shadow hall's giant order and coffered barrel vault (bshapes.pit_hall)
                      "giantOrder", "giantWidth", "giantProud", "giantPitCount", "solidCoping", "endNiche", "endNicheWidth", "endNicheDepth", "endArchInset", "vault", "vaultCoffer", "vaultBeam",
-                     "vaultDepth"}
+                     "vaultDepth",
+                     # C5M (Level_C5_Monument): box skylights
+                     "skylightThroat", "keepFixtures", "sconceSpacing", "sconcePower"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
@@ -143,11 +145,14 @@ def add_lights(sc, rig, level, cfg, objs):
         # sky portals over the openings (A4 rules): Cycles samples the sky through them, less noise in the bake
         pd = bpy.data.lights.new(f"Portal{i}", "AREA")
         pd.shape = P_.get("shape", "SQUARE")
-        pd.size = P_["size"]
+        pd.size = P_.get("size_x", P_["size"])
+        if pd.shape == "RECTANGLE":
+            pd.size_y = P_["size_y"]
         pd.cycles.is_portal = True
         po = bpy.data.objects.new(f"Portal{i}", pd)
         po.location = P_["pos"]
-        po.rotation_euler = V((0, 0, -1)).to_track_quat("-Z", "Y").to_euler()
+        d = V(P_.get("dir", (0, 0, -1)))     # C5M: window portals look into the room sideways
+        po.rotation_euler = d.to_track_quat("-Z", "Z" if abs(d.z) < 0.9 else "Y").to_euler()
         sc.collection.objects.link(po)
     for i, L in enumerate(rig["lights"]):
         if L["kind"] == "point":
@@ -531,6 +536,7 @@ def main():
                     lightmap=res, texelsPerMetre=round(dens, 2), charts=len(rects),
                     lightMappedArea=round(B["lm"].area()), vertexLitArea=round(B["vx"].area()),
                     triangles=sum(tris.values()), partTriangles=tris, hiddenFixtures=rig.get("hidden_fixtures", []),
+                    hiddenParts=rig.get("hidden_parts", []),
                     openings=[o[0] for o in R.openings()], size=dict(x=R.sx, y=R.H, z=R.sy),
                     report=rig.get("report", {}), bakeStats=stats,
                     samples=samples, bakeSeconds=round(bake_s, 1), totalSeconds=round(time.time() - t_start, 1))

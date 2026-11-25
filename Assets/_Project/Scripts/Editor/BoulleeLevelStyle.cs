@@ -65,7 +65,19 @@ namespace NullSpace.EditorTools
         /// <summary>Base-style renderers a compiled room replaces (gameplay renderers are never in this list).</summary>
         public static bool Replaced(string n) =>
             n.StartsWith("Wall_", StringComparison.Ordinal) || n == "Floor" || n.StartsWith("Floor_", StringComparison.Ordinal)
-            || n == "Ceiling" || n.StartsWith("Ceiling_", StringComparison.Ordinal);
+            || n == "Ceiling" || n.StartsWith("Ceiling_", StringComparison.Ordinal)
+            || (n.StartsWith("Aperture_", StringComparison.Ordinal) && ReplacedAperturePiece(n));
+
+        /// <summary>C5M: GreyboxRoomSolver cuts the wall / ceiling round an aperture into "Aperture_&lt;id&gt;_&lt;part&gt;_&lt;i&gt;"
+        /// pieces; they are replaced when the part they were cut from is (the compiled shell has the hole).</summary>
+        static bool ReplacedAperturePiece(string n)
+        {
+            // the aperture id and the part name may both contain '_': try every split between them
+            int b = n.LastIndexOf('_');
+            for (int a = n.IndexOf('_', "Aperture_".Length); a > 0 && a < b; a = n.IndexOf('_', a + 1))
+                if (Replaced(n.Substring(a + 1, b - a - 1))) return true;
+            return false;
+        }
 
         public void Decorate(LevelBuildContext ctx)
         {
@@ -132,6 +144,8 @@ namespace NullSpace.EditorTools
                 return false;
             }
             var hiddenFixtures = new HashSet<string>((asset.Manifest.hiddenFixtures ?? Array.Empty<string>()).Select(id => $"Fixture_{id}"));
+            // C5M: base-style parts the shell draws itself (window frames, skylight frames); never colliders
+            hiddenFixtures.UnionWith(asset.Manifest.hiddenParts ?? Array.Empty<string>());
             int hidden = 0;
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (Replaced(r.name) || hiddenFixtures.Contains(r.name)) { r.enabled = false; hidden++; }
@@ -841,6 +855,8 @@ namespace NullSpace.EditorTools
             public int lightmap;
             public float texelsPerMetre;
             public string[] hiddenFixtures;
+            /// <summary>C5M: base-style renderer names the shell replaces (window frames, aperture frames).</summary>
+            public string[] hiddenParts;
             public Vector3 sunTravel;
             /// <summary>The room's gameplay size (Unity axes; y = the ceiling height the A13 vault springs from).</summary>
             public Vector3 size;
