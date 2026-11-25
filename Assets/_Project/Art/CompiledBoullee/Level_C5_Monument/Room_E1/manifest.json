@@ -1,19 +1,20 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_E1",
- "hash": "4f04ac9cc30e3c4106f52d04e7999a5f8b7e49049f3d41915ce20a744d1a4fcc",
+ "hash": "6e583582fcd9ca153a116248002ddcea8e961cf37f3e278bf0643c54f244a87c",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "a776d01bd221d7553d829e207de5a48a93e41ff506601f602df181dec6c24d81",
- "form": "box",
+ "scriptVersion": "93ceed9324ac9ee8a30e808d35c86ab9c8d40fb5d85b0af913b1844ac1a39c2c",
+ "form": "vaultGallery",
  "lightmap": 512,
- "texelsPerMetre": 12.89,
- "charts": 6,
- "lightMappedArea": 595,
- "vertexLitArea": 202,
- "triangles": 11160,
+ "texelsPerMetre": 16.0,
+ "charts": 7,
+ "lightMappedArea": 610,
+ "vertexLitArea": 554,
+ "triangles": 20028,
  "partTriangles": {
-  "lm": 496,
-  "vx": 10664
+  "lm": 294,
+  "vx": 19724,
+  "fx": 10
  },
  "hiddenFixtures": [],
  "hiddenParts": [
@@ -36,22 +37,60 @@
   "z": 9.0
  },
  "report": {
-  "coffers": 50,
+  "coffers": 80,
   "windows": 2,
-  "skylights": [],
+  "skylights": [
+   [
+    -9.54,
+    -6.46,
+    -0.642,
+    0.642
+   ],
+   [
+    -5.54,
+    -2.46,
+    -0.642,
+    0.642
+   ],
+   [
+    -1.54,
+    1.54,
+    -0.642,
+    0.642
+   ],
+   [
+    2.46,
+    5.54,
+    -0.642,
+    0.642
+   ],
+   [
+    6.46,
+    9.54,
+    -0.642,
+    0.642
+   ]
+  ],
+  "vault": {
+   "radius": 4.32,
+   "crown": 11.32,
+   "bays": 5,
+   "coffers": 80
+  },
+  "pilasters": 8,
   "stoneFixtures": 0
  },
  "bakeStats": {
-  "max": 0.186680868268013,
-  "p10": 0.040410492569208145,
-  "p50": 0.06639015674591064,
-  "p90": 0.0896066278219223,
-  "p99": 0.11787217110395432,
-  "invalid": 184
+  "max": 7.285125255584717,
+  "p10": 0.060713883489370346,
+  "p50": 0.13043098151683807,
+  "p90": 0.278296560049057,
+  "p99": 6.017960548400879,
+  "invalid": 2853
  },
  "samples": 512,
- "bakeSeconds": 9.2,
- "totalSeconds": 9.4,
+ "bakeSeconds": 15.2,
+ "totalSeconds": 15.6,
  "sunTravel": {
   "x": -0.04915,
   "y": -0.98299,

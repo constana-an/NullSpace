@@ -1,0 +1,91 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_W1",
+ "hash": "e0836563234d958be7941361ee1923ada57a31512341ba23d0d707f79fa17ad9",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "93ceed9324ac9ee8a30e808d35c86ab9c8d40fb5d85b0af913b1844ac1a39c2c",
+ "form": "vaultGallery",
+ "lightmap": 512,
+ "texelsPerMetre": 16.0,
+ "charts": 7,
+ "lightMappedArea": 615,
+ "vertexLitArea": 552,
+ "triangles": 20026,
+ "partTriangles": {
+  "lm": 260,
+  "vx": 19756,
+  "fx": 10
+ },
+ "hiddenFixtures": [],
+ "hiddenParts": [],
+ "openings": [
+  "Socket_W1_E",
+  "Socket_W1_W",
+  "Socket_W1_S"
+ ],
+ "size": {
+  "x": 20.0,
+  "y": 7.0,
+  "z": 9.0
+ },
+ "report": {
+  "coffers": 80,
+  "windows": 0,
+  "skylights": [
+   [
+    -9.54,
+    -6.46,
+    -0.642,
+    0.642
+   ],
+   [
+    -5.54,
+    -2.46,
+    -0.642,
+    0.642
+   ],
+   [
+    -1.54,
+    1.54,
+    -0.642,
+    0.642
+   ],
+   [
+    2.46,
+    5.54,
+    -0.642,
+    0.642
+   ],
+   [
+    6.46,
+    9.54,
+    -0.642,
+    0.642
+   ]
+  ],
+  "vault": {
+   "radius": 4.32,
+   "crown": 11.32,
+   "bays": 5,
+   "coffers": 80
+  },
+  "pilasters": 8,
+  "stoneFixtures": 0
+ },
+ "bakeStats": {
+  "max": 7.282848358154297,
+  "p10": 0.0542135052382946,
+  "p50": 0.12293707579374313,
+  "p90": 0.2636813819408417,
+  "p99": 6.00902795791626,
+  "invalid": 2977
+ },
+ "samples": 512,
+ "bakeSeconds": 15.6,
+ "totalSeconds": 16.0,
+ "sunTravel": {
+  "x": -0.04915,
+  "y": -0.98299,
+  "z": 0.17694
+ }
+}

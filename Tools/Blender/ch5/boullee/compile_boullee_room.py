@@ -74,7 +74,9 @@ def load_rooms_cfg(level_id, room_id):
                      # C5M H1 (bshapes.dome_moat)
                      "pitFloor", "springing", "entablature", "giantSpacing", "cofferTop", "apertureCells", "variantDoors",
                      # C5M D2 (bshapes.crypt_hall)
-                     "hatchThroat", "pierJoint"}
+                     "hatchThroat", "pierJoint",
+                     # C5M W1 / E1 (bshapes.gallery_vault)
+                     "vaultBays", "ribWidth", "ribDepth", "skylights", "pilasterProud", "vaultFillPower", "vaultFillColour"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")

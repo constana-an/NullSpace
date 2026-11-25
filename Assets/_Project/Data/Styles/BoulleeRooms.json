@@ -268,10 +268,18 @@
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_E1",
-      "form": "box",
+      "form": "vaultGallery",
       "floor": "slab_floor",
-      "lampPower": 70.0,
-      "bouncePower": 10.0
+      "bouncePower": 30.0,
+      "vaultFillPower": 120.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_W1",
+      "form": "vaultGallery",
+      "floor": "slab_floor",
+      "bouncePower": 30.0,
+      "vaultFillPower": 120.0
     },
     {
       "levelId": "Level_C5_Monument",

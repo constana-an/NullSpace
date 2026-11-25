@@ -400,6 +400,198 @@ def pilaster(vx, pt, U, Z, N, u, v0, v1, w=0.6, proud=0.12, base_h=0.45, cap_h=0
           ("front", "top", "bottom", "left", "right"), c=0.012)
 
 
+# ------------------------------------------------------------------------------------------------ C5M vaulted gallery
+
+def _vpt(H, a, s, rr):
+    """A point of a barrel vault along x: angle a about the axis (0 = +y side at the springing, pi/2 = crown), x = s."""
+    return V((s, rr * math.cos(a), H + rr * math.sin(a)))
+
+
+def _varc(buf, H, a0, a1, s0, s1, rr, key, inward=-1.0, step=0.5):
+    """A curved strip of the gallery vault (angles a0..a1, x s0..s1, radius rr), facing the axis (inward = -1)."""
+    n = max(1, math.ceil(abs(a1 - a0) * rr / step))
+    for k in range(n):
+        t0, t1 = a0 + (a1 - a0) * k / n, a0 + (a1 - a0) * (k + 1) / n
+        tc = (t0 + t1) / 2
+        nrm = V((0.0, math.cos(tc), math.sin(tc))) * inward
+        _vq(buf, [_vpt(H, t0, s0, rr), _vpt(H, t1, s0, rr), _vpt(H, t1, s1, rr), _vpt(H, t0, s1, rr)], key, nrm, step=step)
+
+
+def _vring(buf, H, a0, a1, s, r0, r1, key, nx, step=0.5):
+    """A flat annular band of the vault at x = s between radii r0 and r1 (a rib side or a coffer end), facing nx."""
+    n = max(1, math.ceil(abs(a1 - a0) * r1 / step))
+    for k in range(n):
+        t0, t1 = a0 + (a1 - a0) * k / n, a0 + (a1 - a0) * (k + 1) / n
+        _vq(buf, [_vpt(H, t0, s, r0), _vpt(H, t1, s, r0), _vpt(H, t1, s, r1), _vpt(H, t0, s, r1)], key, V((nx, 0, 0)), step=step)
+
+
+def gallery_coffer(vx, H, r, a0, a1, b0, b1, beam, depth):
+    """One coffer of the gallery vault in the cell a0..a1 x b0..b1: beam soffits round it (radius r), a chamfer step,
+    straight sides and a back at r + depth (the shadow-bridge hall's coffer, along x)."""
+    ea, eb = (beam / 2) / r, beam / 2
+    c1 = min(0.05, depth * 0.35)
+    ea2 = ea + c1 / r
+    _varc(vx, H, a0, a1, b0, b0 + eb, r, "ceiling")
+    _varc(vx, H, a0, a1, b1 - eb, b1, r, "ceiling")
+    _varc(vx, H, a0, a0 + ea, b0 + eb, b1 - eb, r, "ceiling")
+    _varc(vx, H, a1 - ea, a1, b0 + eb, b1 - eb, r, "ceiling")
+    P_ = lambda a, s, rr: _vpt(H, a, s, rr)
+    ac = (a0 + a1) / 2
+    nin = V((0.0, -math.cos(ac), -math.sin(ac)))
+    for (ra, rb, ia, ib) in ((r, r + c1, ea, ea2), (r + c1, r + depth, ea2, ea2)):
+        ya, yb = (b0 + eb, b1 - eb) if ia == ea else (b0 + eb + c1, b1 - eb - c1)
+        yc, yd = b0 + eb + c1, b1 - eb - c1
+        for (aa, ab, nsign) in ((a0 + ia, a0 + ib, 1.0), (a1 - ia, a1 - ib, -1.0)):
+            tang = V((0.0, -math.sin(aa), math.cos(aa))) * nsign
+            _vq(vx, [P_(aa, ya, ra), P_(aa, yb, ra), P_(ab, yd, rb), P_(ab, yc, rb)], "coffer",
+                (tang + nin).normalized() if ra == r else tang)
+        for (y_a, y_b, ny) in ((ya, yc, 1.0), (yb, yd, -1.0)):
+            n_s = max(1, math.ceil((a1 - a0) * r / 0.5))
+            for k in range(n_s):
+                t0 = a0 + ia + (a1 - a0 - 2 * ia) * k / n_s
+                t1 = a0 + ia + (a1 - a0 - 2 * ia) * (k + 1) / n_s
+                u0 = a0 + ib + (a1 - a0 - 2 * ib) * k / n_s
+                u1 = a0 + ib + (a1 - a0 - 2 * ib) * (k + 1) / n_s
+                tc = (t0 + t1) / 2
+                nr = V((0.0, -math.cos(tc), -math.sin(tc)))
+                n = (V((ny, 0, 0)) + nr).normalized() if ra == r else V((ny, 0, 0))
+                _vq(vx, [P_(t0, y_a, ra), P_(t1, y_a, ra), P_(u1, y_b, rb), P_(u0, y_b, rb)], "coffer", n)
+    _varc(vx, H, a0 + ea2, a1 - ea2, b0 + eb + c1, b1 - eb - c1, r + depth, "coffer_back", step=0.6)
+
+
+def gallery_vault(B, R, cfg, H, cd):
+    """C5M (W1 / E1): a coffered semicircular barrel vault along the room's long axis (x), springing from the top of
+    the cornice (radius = half the width less the cornice's projection), divided into bays by plain transverse ribs
+    over the wall pilasters; the crown coffer of each bay is opened as a skylight (a vertical stone throat and the sky
+    above it: Boullee's library vault). Lunettes close the two ends. Everything is above the gameplay ceiling plane
+    (the ceiling's collider stays where it is; the shell has none). Returns (report, portals, rib x positions)."""
+    vx, fx, occ = B["vx"], B["fx"], B["occ"]
+    if R.sx < R.sy:
+        raise ValueError(f"{R.id}: vaultGallery runs along x (the room must be longer in x than in z)")
+    hx, hy = R.sx / 2, R.sy / 2
+    r = hy - cd
+    nb = cfg.get("vaultBays", max(1, round(R.sx / 4.0)))
+    rib_w, rib_d = cfg.get("ribWidth", 0.7), cfg.get("ribDepth", 0.22)
+    beam, depth = cfg.get("vaultBeam", 0.22), cfg.get("vaultDepth", 0.3)
+    throat = cfg.get("skylightThroat", 1.0)
+    n_a = max(5, round(math.pi * r / cfg.get("vaultCoffer", 1.6)))
+    if n_a % 2 == 0:
+        n_a += 1                                   # an odd count: one coffer row on the crown
+    da = math.pi / n_a
+    crown = n_a // 2
+    ribs = [-hx + k * R.sx / nb for k in range(nb + 1)]
+    portals, made, slots = [], 0, []
+    for k, xr in enumerate(ribs):
+        # transverse rib: the two end ones sit against the lunette walls (one side only)
+        s0 = xr if k == 0 else xr - rib_w / 2
+        s1 = xr if k == nb else xr + rib_w / 2
+        if k == 0:
+            s1 = xr + rib_w / 2
+        if k == nb:
+            s0 = xr - rib_w / 2
+        _varc(vx, H, 0.0, math.pi, s0, s1, r - rib_d, "pilaster")
+        for y in (r, -r):          # the rib's feet on the cornice (seen from below: closed, not a black slot)
+            y_in = y - math.copysign(rib_d, y)
+            _vq(vx, [V((s0, y_in, H)), V((s1, y_in, H)), V((s1, y, H)), V((s0, y, H))], "pilaster", (0, 0, -1))
+        if k > 0:
+            _vring(vx, H, 0.0, math.pi, s0, r - rib_d, r, "pilaster", -1.0)
+        if k < nb:
+            _vring(vx, H, 0.0, math.pi, s1, r - rib_d, r, "pilaster", 1.0)
+    bay_len = R.sx / nb - rib_w
+    n_x = max(1, round(bay_len / cfg.get("vaultCoffer", 1.6)))
+    for b in range(nb):
+        b0, b1 = ribs[b] + rib_w / 2, ribs[b + 1] - rib_w / 2
+        dy = (b1 - b0) / n_x
+        for i in range(n_a):
+            a0, a1 = i * da, (i + 1) * da
+            if i == crown and cfg.get("skylights", True):
+                continue
+            for j in range(n_x):
+                gallery_coffer(vx, H, r, a0, a1, b0 + j * dy, b0 + (j + 1) * dy, beam, depth)
+                made += 1
+        if not cfg.get("skylights", True):
+            continue
+        # the crown skylight of this bay: beam soffits round it, a vertical throat, the sky
+        a0, a1 = crown * da, (crown + 1) * da
+        ea, eb = (beam / 2) / r, beam / 2
+        _varc(vx, H, a0, a1, b0, b0 + eb, r, "ceiling")
+        _varc(vx, H, a0, a1, b1 - eb, b1, r, "ceiling")
+        _varc(vx, H, a0, a0 + ea, b0 + eb, b1 - eb, r, "ceiling")
+        _varc(vx, H, a1 - ea, a1, b0 + eb, b1 - eb, r, "ceiling")
+        oa0, oa1, ob0, ob1 = a0 + ea, a1 - ea, b0 + eb, b1 - eb
+        zt = H + r + throat
+        yN, yS = r * math.cos(oa0), r * math.cos(oa1)         # oa0 < pi/2: the +y (north) side
+        zN, zS = H + r * math.sin(oa0), H + r * math.sin(oa1)
+        _vq(vx, [V((ob0, yN, zN)), V((ob1, yN, zN)), V((ob1, yN, zt)), V((ob0, yN, zt))], "surround", V((0, -1, 0)))
+        _vq(vx, [V((ob0, yS, zS)), V((ob1, yS, zS)), V((ob1, yS, zt)), V((ob0, yS, zt))], "surround", V((0, 1, 0)))
+        n_e = 6
+        for (s, nx) in ((ob0, 1.0), (ob1, -1.0)):
+            for q in range(n_e):
+                t0, t1 = oa0 + (oa1 - oa0) * q / n_e, oa0 + (oa1 - oa0) * (q + 1) / n_e
+                p0, p1 = _vpt(H, t0, s, r), _vpt(H, t1, s, r)
+                _vq(vx, [p0, p1, V((s, p1.y, zt)), V((s, p0.y, zt))], "surround", V((nx, 0, 0)))
+        fx.poly([V((ob0, yS, zt)), V((ob1, yS, zt)), V((ob1, yN, zt)), V((ob0, yN, zt))], "sky", [(0, 0)] * 4, (0, 0, -1), P.UNLIT)
+        portals.append(dict(pos=((ob0 + ob1) / 2, 0.0, zt + 0.02), size=max(ob1 - ob0, yN - yS), dir=(0, 0, -1)))
+        slots.append((round(ob0, 3), round(ob1, 3), round(yS, 3), round(yN, 3)))
+    # lunettes: the end walls above the cornice, under the vault (plain dressed stone, light-mapped: vertex light on
+    # a flat 9 m wall read as patches)
+    n_l = 40
+    for (x, nx) in ((-hx, 1.0), (hx, -1.0)):
+        for k in range(n_l):
+            t0, t1 = math.pi * k / n_l, math.pi * (k + 1) / n_l
+            y0, y1 = hy * math.cos(t0) if k == 0 else r * math.cos(t0), hy * math.cos(t1) if k == n_l - 1 else r * math.cos(t1)
+            G.planar(B["lm"], [V((x, y0, H)), V((x, y1, H)), V((x, r * math.cos(t1), H + r * math.sin(t1))),
+                               V((x, r * math.cos(t0), H + r * math.sin(t0)))], "wall", V((nx, 0, 0)),
+                     V((0, -nx, 0)), V((0, 0, 1)), ("lunette", nx))
+    # the cornice's top (a ledge between the wall and the springing, seen from nowhere but closed for the bake)
+    for (y0, y1) in ((r, hy), (-hy, -r)):
+        _vq(vx, [V((-hx, y0, H)), V((hx, y0, H)), V((hx, y1, H)), V((-hx, y1, H))], "cornice", (0, 0, 1), step=2.0)
+    # bake-only skin behind the vault and the lunettes (the coffer pieces meet in hairline T-junctions; A13)
+    ro = r + depth + 0.1
+    for b in range(nb):
+        s0 = -hx - 0.3 if b == 0 else ribs[b]
+        s1 = hx + 0.3 if b == nb - 1 else ribs[b + 1]
+        for i in range(n_a):
+            if i == crown and cfg.get("skylights", True):
+                bb0, bb1 = ribs[b] + rib_w / 2 + beam / 2, ribs[b + 1] - rib_w / 2 - beam / 2
+                if bb0 > s0:
+                    _varc(occ, H, i * da, (i + 1) * da, s0, bb0, ro, "band", step=2.0)
+                if s1 > bb1:
+                    _varc(occ, H, i * da, (i + 1) * da, bb1, s1, ro, "band", step=2.0)
+                continue
+            _varc(occ, H, i * da, (i + 1) * da, s0, s1, ro, "band", step=2.0)
+    for (x, nx) in ((-hx - 0.3, 1.0), (hx + 0.3, -1.0)):
+        for k in range(32):
+            t0, t1 = math.pi * k / 32, math.pi * (k + 1) / 32
+            _vq(occ, [V((x, 0, H)), V((x, ro * math.cos(t0), H + ro * math.sin(t0))),
+                      V((x, ro * math.cos(t1), H + ro * math.sin(t1))), V((x, 0, H))], "band", V((nx, 0, 0)), step=4.0)
+    report = dict(vault=dict(radius=round(r, 3), crown=round(H + r, 3), bays=nb, coffers=made), skylights=slots)
+    return report, portals, ribs
+
+
+def gallery_pilasters(B, R, cfg, ribs, cz):
+    """C5M: a pilaster under each interior rib on the two long walls (from the floor to the cornice), skipped where a
+    door's surround would meet it. Returns the count."""
+    vx = B["vx"]
+    w, proud = cfg.get("ribWidth", 0.7), cfg.get("pilasterProud", 0.16)
+    n = 0
+    for wall in ("North", "South"):
+        o, U, N, L = R.wall_frame(wall)
+        Z = V((0, 0, 1))
+        P0, U_, N_ = V(o), V(U), V(N)
+        pt = lambda u, v, d, P0=P0, U_=U_, N_=N_: P0 + U_ * u + Z * v - N_ * d
+        holes = R.door_holes(wall)
+        for xr in ribs[1:-1]:
+            u = xr - P0.x
+            clear = w / 2 + 0.12
+            if any(u + clear > h[0] - h[4].get("frameThickness", 0.15) - ARCH_W and
+                   u - clear < h[1] + h[4].get("frameThickness", 0.15) + ARCH_W for h in holes):
+                continue
+            pilaster(vx, pt, U_, Z, N_, u, 0.0, cz, w=w, proud=proud, base_h=0.4, cap_h=0.24)
+            n += 1
+    return n
+
+
 # ------------------------------------------------------------------------------------------------ box room
 
 def box_room(B, R, cfg):
@@ -432,11 +624,21 @@ def box_room(B, R, cfg):
     ring_sweep(B["vx"], hx, hy, cz, cornice_profile(H - cz, cd), "cornice", step=0.3)
     if not R.ceiling:
         raise ValueError(f"{R.id}: box rooms need a ceiling (open rooms have no sky model yet)")
-    # coffered (panelled) ceiling inside the cornice: about 1.9 m coffers, 0.22 m beams, 0.14 m deep
-    n_x, n_y = max(1, round((R.sx - 2 * cd) / 1.9)), max(1, round((R.sy - 2 * cd) / 1.9))
     sky = R.skylights()
-    coffers = coffered_ceiling(B, -hx + cd, hx - cd, -hy + cd, hy - cd, H, n_x, n_y, 0.22, cfg.get("cofferDepth", 0.14),
-                               holes=[k[:4] for k in sky])
+    vault = cfg.get("form") == "vaultGallery"
+    if vault:
+        # C5M (W1 / E1): the barrel vault above the gameplay ceiling instead of the flat coffered ceiling
+        if sky:
+            raise ValueError(f"{R.id}: a vaulted gallery has its own crown skylights (no ceiling apertures)")
+        vreport, vportals, ribs = gallery_vault(B, R, cfg, H, cd)
+        portals += vportals
+        coffers = vreport["vault"]["coffers"]
+        pilasters = gallery_pilasters(B, R, cfg, ribs, cz)
+    else:
+        # coffered (panelled) ceiling inside the cornice: about 1.9 m coffers, 0.22 m beams, 0.14 m deep
+        n_x, n_y = max(1, round((R.sx - 2 * cd) / 1.9)), max(1, round((R.sy - 2 * cd) / 1.9))
+        coffers = coffered_ceiling(B, -hx + cd, hx - cd, -hy + cd, hy - cd, H, n_x, n_y, 0.22, cfg.get("cofferDepth", 0.14),
+                                   holes=[k[:4] for k in sky])
     for k in sky:
         portals.append(skylight_shaft(B, H, k, cfg.get("skylightThroat", 1.2)))
     # C5M: a long room gets a row of ceiling lamps along its long axis (one per square bay; a square room keeps one)
@@ -445,13 +647,20 @@ def box_room(B, R, cfg):
     span = max(R.sx, R.sy)
     lights = [dict(kind="area", pos=tuple(along * (span * ((k + 0.5) / n_l - 0.5)) + V((0, 0, H - 0.05))), dir=(0, 0, -1),
                    size=min(R.sx, R.sy) * 0.5, power=cfg.get("lampPower", 260.0) / n_l, colour=(1.0, 0.92, 0.80))
-              for k in range(n_l)]
+              for k in range(n_l)] if cfg.get("lampPower", 0.0 if vault else 260.0) > 0 else []
+    if vault and cfg.get("vaultFillPower", 0.0) > 0:
+        # the sunlit floor's glow up into the vault (the coffers' lower steps read as lit rims, as in the bridge hall)
+        lights.append(dict(kind="area", pos=(0, 0, 1.0), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.8,
+                           power=cfg["vaultFillPower"], colour=_col(cfg, "vaultFillColour", (1.0, 0.92, 0.80))))
     lights += wall_sconces(B, R, cfg)
     hidden_fixtures = stone_fixtures(B, R, cfg)
     if cfg.get("bouncePower", 0.0) > 0:       # the lit floor's warm bounce, so the cornice and coffers are not dead black
         lights.append(dict(kind="area", pos=(0, 0, 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.6,
                            power=cfg["bouncePower"], colour=(1.0, 0.90, 0.78)))
     report = dict(coffers=coffers, windows=wins, skylights=[k[4]["id"] for k in sky])
+    if vault:
+        report.update(vreport)
+        report["pilasters"] = pilasters
     if cfg.get("night"):
         # A6: the room is dark; each door gets a warm downlight (a lens just under the ceiling, 0.55 m out from the
         # wall) that lights its surround, threshold and the floor in front; doorLamps {socketId: W} picks the one
@@ -2256,6 +2465,6 @@ def crypt_hall(B, R, cfg):
                 hidden_fixtures=stone_ids, hidden_parts=hidden_parts)
 
 
-FORMS = {"domeHall": dome_hall, "box": box_room, "pitHall": pit_hall, "domeMoat": dome_moat, "cryptHall": crypt_hall}
+FORMS = {"domeHall": dome_hall, "box": box_room, "vaultGallery": box_room, "pitHall": pit_hall, "domeMoat": dome_moat, "cryptHall": crypt_hall}
 # C5M: the forms that cut ceiling hatches (any other form refuses a room with one)
 HATCH_FORMS = {"cryptHall"}
