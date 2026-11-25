@@ -1,0 +1,129 @@
+{
+  "rooms": [
+    {
+      "levelId": "Sandbox_Boullee_01",
+      "roomId": "Room_H",
+      "form": "domeHall",
+      "floorRadius": 10.0,
+      "plinthHeight": 4.0,
+      "tiers": 10,
+      "rise": 1.0,
+      "tread": 1.2,
+      "domeRadius": 24.0,
+      "springing": 24.5,
+      "columns": 40,
+      "oculusDeg": 84.0,
+      "bayWidth": 10.0,
+      "bayCeiling": 3.75,
+      "segments": 192,
+      "stars": 0.5,
+      "starSize": 0.1,
+      "cofferDepth": 0.9,
+      "plinthPrefix": "Plinth_",
+      "sun": {
+        "x": -0.05,
+        "y": -1.0,
+        "z": 0.18
+      },
+      "sunAngle": 1.4,
+      "sunStrength": 14.0
+    },
+    {
+      "levelId": "Sandbox_Boullee_01",
+      "roomId": "Room_A",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 100.0
+    },
+    {
+      "levelId": "Sandbox_Boullee_02",
+      "roomId": "Room_H",
+      "form": "domeHall",
+      "floorRadius": 10.0,
+      "plinthHeight": 5.0,
+      "tiers": 12,
+      "rise": 0.45,
+      "tread": 0.6,
+      "domeRadius": 19.0,
+      "springing": 17.0,
+      "columns": 40,
+      "oculusDeg": 81.0,
+      "bayWidth": 10.0,
+      "bayCeiling": 4.4,
+      "segments": 192,
+      "stars": 0.0,
+      "starSize": 0.1,
+      "cofferDepth": 0.9,
+      "plinthPrefix": "Plinth_",
+      "sun": {
+        "x": 0.06,
+        "y": -1.0,
+        "z": -0.12
+      },
+      "sunAngle": 0.53,
+      "sunStrength": 0.6,
+      "fillPower": 200.0,
+      "bouncePower": 20.0,
+      "night": true,
+      "skyStrength": 0.05,
+      "vaultPower": 600.0,
+      "covePower": 4.0,
+      "doorLampPower": 8.0,
+      "doorLamps": {
+        "Socket_H_02": 11.0
+      },
+      "tierPower": 0.0,
+      "nosing": 0.04,
+      "nosingHeight": 0.05,
+      "poolPower": 80.0,
+      "poolSpacing": 2.6,
+      "starField": 6500,
+      "starBand": 13000,
+      "milkyWayPole": [0.62, -0.74, 0.26],
+      "ribStars": 0.12,
+      "domeReveal": true
+    },
+    {
+      "levelId": "Sandbox_Boullee_02",
+      "roomId": "Room_A",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 26.0,
+      "bouncePower": 4.0,
+      "night": true,
+      "doorLampPower": 4.0,
+      "doorLamps": {
+        "Socket_A_01": 11.0
+      }
+    },
+    {
+      "levelId": "Sandbox_Boullee_02",
+      "roomId": "Room_E",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 26.0,
+      "bouncePower": 4.0,
+      "night": true,
+      "doorLampPower": 5.0
+    },
+    {
+      "levelId": "Sandbox_Boullee_02",
+      "roomId": "Room_B",
+      "form": "pitHall",
+      "oculusSize": 2.8,
+      "fillPower": 600.0,
+      "bouncePower": 500.0,
+      "sunStrength": 18.0,
+      "sunAngle": 1.4,
+      "diffuseBounces": 8,
+      "pitGlowPower": 60.0,
+      "pitStep": 0.0,
+      "oculusThroat": 3.0,
+      "bounceSize": 13.0,
+      "giantOrder": true,
+      "solidCoping": true,
+      "endNiche": "North",
+      "vault": true
+    }
+  ]
+}

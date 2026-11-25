@@ -1,0 +1,172 @@
+using System.Collections;
+using NullSpace.Core;
+using NullSpace.Player;
+using NullSpace.Rendering;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace NullSpace.Tests.PlayMode
+{
+    /// <summary>
+    /// Ch5 A8 (ArtBible/Ch5_A8_Plan.md P0): in the generated <c>Sandbox_Boullee_02</c>, the dome waits folded; walking a
+    /// few metres into the hall starts the closing, which ends in the closed pose with every star lit; the save marks it
+    /// seen and the next load starts closed (no second play). Timeline run 6x faster.
+    /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class BoulleeDomeRevealPlayTests : LevelRobotFixture
+    {
+        protected override string SceneName => "Sandbox_Boullee_02";
+
+        static BoulleeDomeReveal Reveal => Object.FindAnyObjectByType<BoulleeDomeReveal>();
+        static PlayerInputController InputCtl => Motor.GetComponent<PlayerInputController>();
+
+        public override void Setup()
+        {
+            base.Setup();
+            BoulleeDomeReveal.ForceReplay = false;
+            BoulleeDomeReveal.TimeScaleForTests = 6f;
+            ComfortSettings.Rotation = RotationComfort.Smooth;
+        }
+
+        public override void TearDown()
+        {
+            BoulleeDomeReveal.TimeScaleForTests = 1f;
+            base.TearDown();
+        }
+
+        [UnityTest]
+        public IEnumerator EnteringTheHall_ClosesTheDome_Once()
+        {
+            yield return LoadAndSettle();
+            BoulleeDomeReveal reveal = Reveal;
+            Assert.IsNotNull(reveal, "the style wires the dome reveal");
+            Assert.Greater(reveal.RingCount, 3);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Waiting, reveal.State, "fresh save: the dome waits folded");
+            Assert.Less(reveal.RingLift(0), 0.5f, "folded ring");
+            Assert.IsFalse(GameProgress.Current.HasSeen(reveal.SeenId));
+
+            Motor.Teleport(new Vector3(0.5f, 0f, 3.5f), Quaternion.Euler(0f, 180f, 0f));
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Playing, 3f);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Playing, reveal.State, "a few metres into the hall starts it");
+            Assert.IsTrue(GameProgress.Current.HasSeen(reveal.SeenId), "seen from the start (an interrupted moment never replays)");
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Done, 10f);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State);
+            Assert.IsTrue(reveal.RingsAtRest, "closed pose, exactly");
+            Assert.AreEqual(BoulleeDomeTimeline.FinalStarClock, Shader.GetGlobalFloat("_BoulleeStarClock"), "every star lit");
+            Assert.AreEqual(0f, Shader.GetGlobalVector("_BoulleeDomeMoon").w, 1e-6f, "no open-sky moon once closed");
+
+            yield return LoadAndSettle();      // the same save: the hall starts closed
+            reveal = Reveal;
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State, "no second play");
+            Assert.IsTrue(reveal.RingsAtRest);
+            Motor.Teleport(new Vector3(0.5f, 0f, 3.5f), Quaternion.Euler(0f, 180f, 0f));
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State);
+        }
+
+        [UnityTest]
+        public IEnumerator ResetPuzzle_WhileClosing_JumpsToTheEndState()
+        {
+            yield return LoadAndSettle();
+            BoulleeDomeReveal reveal = Reveal;
+            BoulleeDomeReveal.TimeScaleForTests = 1f;
+            Motor.Teleport(new Vector3(0.5f, 0f, 3.5f), Quaternion.Euler(0f, 180f, 0f));
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Playing, 3f);
+            yield return WaitSeconds(1f);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Playing, reveal.State);
+            Assert.IsTrue(InputCtl.IsHeld, "A12: still looking up");
+            Puzzle.RequestReset();
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Done, 3f);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State);
+            Assert.IsTrue(reveal.RingsAtRest);
+            Assert.IsFalse(InputCtl.IsHeld, "A12: Reset gives the view back");
+        }
+
+        [UnityTest]
+        public IEnumerator ReducedMotion_CutsToTheClosedDome()
+        {
+            ComfortSettings.Rotation = RotationComfort.ReducedMotion;
+            try
+            {
+                yield return LoadAndSettle();
+                BoulleeDomeReveal reveal = Reveal;
+                Motor.Teleport(new Vector3(0.5f, 0f, 3.5f), Quaternion.Euler(0f, 180f, 0f));
+                yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Playing, 3f);
+                Assert.IsTrue(reveal.Timeline.Reduced);
+                Assert.IsFalse(InputCtl.IsHeld, "A12: reduced motion never takes the camera");
+                Assert.IsFalse(reveal.HoldsView);
+                Assert.Less(Puzzle.FadeAlpha, 0.5f, "no one-frame cut to black: the screen darkens gradually");
+                Assert.IsFalse(reveal.RingsAtRest, "still open while the screen darkens");
+                // A12: the open sky is held (the player may look up by themselves), with the camera theirs
+                float pitch = Camera.Pitch;
+                yield return WaitUntil(() => reveal.Elapsed > reveal.Timeline.HoldSeconds * 0.8f, 3f);
+                Assert.IsFalse(reveal.RingsAtRest, "still open during the wait");
+                Assert.AreEqual(pitch, Camera.Pitch, 1e-3f, "the camera was not turned");
+                Assert.IsFalse(InputCtl.IsHeld);
+                yield return WaitUntil(() => reveal.RingsAtRest, 3f);
+                Assert.IsTrue(reveal.RingsAtRest, "no ring motion: closed while black");
+                Assert.Greater(Puzzle.FadeAlpha, 0.9f, "the dome closes only behind black");
+                yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Done, 6f);
+                Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State);
+            }
+            finally
+            {
+                ComfortSettings.Rotation = RotationComfort.Smooth;
+            }
+        }
+
+        // A12 (Ch5_A12_Plan P0): the moment takes the view, looks up at the real sky, holds it with the dome still,
+        // and gives the view back as the closing starts, at the pitch it holds (no jump); a press during the hold is
+        // never carried over
+        [UnityTest]
+        public IEnumerator LookUp_TakesTheView_HoldsTheSky_ThenHandsBackWithoutAJump()
+        {
+            BoulleeDomeReveal.TimeScaleForTests = 3f;
+            yield return LoadAndSettle();
+            BoulleeDomeReveal reveal = Reveal;
+            Motor.Teleport(new Vector3(0.5f, 0f, 3.5f), Quaternion.Euler(0f, 180f, 0f));
+            Camera.SetPitch(0f);
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Playing, 3f);
+            yield return null;
+            Assert.IsTrue(reveal.HoldsView, "the moment holds the view");
+            Assert.IsTrue(InputCtl.IsHeld);
+            StringAssert.StartsWith("cinematic_dome", InputCtl.BlockReason, "the takeover is a logged block reason");
+
+            // input during the hold does nothing and is not replayed later
+            Press(m_Keyboard.wKey);
+            Press(m_Keyboard.spaceKey);
+            yield return WaitSeconds(0.2f);
+            Assert.AreEqual(Vector2.zero, Motor.MoveInput, "no movement while held");
+            Release(m_Keyboard.spaceKey);
+            Release(m_Keyboard.wKey);
+
+            BoulleeDomeTimeline tl = reveal.Timeline;
+            yield return WaitUntil(() => reveal.Elapsed > tl.LookSeconds + 0.3f, 3f);
+            Assert.Less(Camera.Pitch, -BoulleeDomeReveal.LookElevation + 8f, "looked up to about 72 degrees");
+            Assert.Greater(Camera.Pitch, -85f, "within the pitch limit");
+
+            // the gaze: the dome does not move, the open sky (moon) is up
+            yield return WaitUntil(() => reveal.Elapsed > tl.LookSeconds + tl.GazeSeconds * 0.6f, 4f);
+            Assert.IsTrue(reveal.HoldsView);
+            for (int i = 0; i < reveal.RingCount; i++) Assert.Less(reveal.RingLift(i), 0.5f, $"ring {i} still folded during the gaze");
+            Assert.AreEqual(BoulleeDomeReveal.MoonPeak, Shader.GetGlobalVector("_BoulleeDomeMoon").w, 1e-4f, "the open sky");
+
+            // hand-back: the frame the closing starts; the pitch stays where it is
+            float last = Camera.Pitch;
+            float end = RobotTime + 4f;
+            while (reveal.HoldsView && RobotTime < end) { last = Camera.Pitch; yield return null; }
+            Assert.IsFalse(reveal.HoldsView, "the view is given back");
+            Assert.IsFalse(InputCtl.IsHeld);
+            Assert.AreEqual(last, Camera.Pitch, 1f, "no pitch jump at the hand-back");
+            yield return null;
+            yield return null;
+            Assert.AreEqual(last, Camera.Pitch, 1f, "and none on the next frames");
+            Assert.AreEqual("", InputCtl.BlockReason, "input is read again");
+            Assert.IsFalse(Motor.JumpBuffered, "the jump pressed during the hold was not carried over");
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Playing, reveal.State, "the closing runs");
+            yield return AssertCanMove();
+        }
+    }
+}

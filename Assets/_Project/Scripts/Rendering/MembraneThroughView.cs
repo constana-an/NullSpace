@@ -38,6 +38,12 @@ namespace NullSpace.Rendering
     /// the player camera's URP renderer (<see cref="RendererIndex"/>: the comic ink outline) and clear mode, and in a
     /// level with room culling (<see cref="RoomVisibility"/>) the captured room's visible set is shown for the
     /// duration of the capture only, so a film one door away never shows a culled (empty) room.</para>
+    /// <para>Chapter 5 (Boullée, A9) adds three optional hooks, all unset elsewhere (chapters 1-4 unchanged):
+    /// <see cref="CaptureStarting"/> / <see cref="CaptureEnded"/> around every capture render (the style puts the scene's
+    /// light rig into the captured room's state: night moon vs the shadow hall's mirror sun; the dome reveal's end
+    /// state), <see cref="ViewGradeOf"/> (each film gets its partner room's grade as <c>_ViewGrade</c>: exposure in EV,
+    /// saturation factor; so a sunlit hall seen from a night room keeps its own exposure and colour) and <see cref="ViewBoxOf"/> (the box-projection box
+    /// when a room's art reaches far beyond its gameplay box: the dome hall).</para>
     /// </summary>
     [DefaultExecutionOrder(200)]
     public sealed class MembraneThroughView : MonoBehaviour
@@ -92,7 +98,20 @@ namespace NullSpace.Rendering
             BoxMin = Shader.PropertyToID("_BoxMin"), BoxMax = Shader.PropertyToID("_BoxMax"),
             CapturePos = Shader.PropertyToID("_CapturePos"), HasView = Shader.PropertyToID("_HasView"),
             HalfExtents = Shader.PropertyToID("_HalfExtents"), Fold = Shader.PropertyToID("_Fold"),
-            PlaneWS = Shader.PropertyToID("_PlaneWS");
+            PlaneWS = Shader.PropertyToID("_PlaneWS"), ViewGrade = Shader.PropertyToID("_ViewGrade");
+
+        /// <summary>Raised just before a capture renders <c>room</c> (may be null) from <c>position</c>.</summary>
+        public static event System.Action<RoomShell, Vector3> CaptureStarting;
+        /// <summary>Raised right after the capture render (always paired with <see cref="CaptureStarting"/>).</summary>
+        public static event System.Action<RoomShell> CaptureEnded;
+        /// <summary>Optional: a room's grade (x = exposure EV, y = saturation factor; sent to the films that show it as
+        /// <c>_ViewGrade</c>).</summary>
+        public System.Func<RoomShell, Vector4> ViewGradeOf { get; set; }
+        /// <summary>Optional: a room's box for the box projection (default: its gameplay size around its pivot).</summary>
+        public System.Func<RoomShell, Bounds> ViewBoxOf { get; set; }
+
+        /// <summary>The cubes that capture <paramref name="room"/> are stale (re-captured one face a frame).</summary>
+        public void MarkRoomStale(RoomShell room) => MarkRoomDirty(room);
 
         public RoomGraphManager Graph { get => graph; set => graph = value; }
         public CaptureMode Mode { get => mode; set => mode = value; }
@@ -818,7 +837,8 @@ namespace NullSpace.Rendering
         {
             Matrix4x4 remap = other.T.localToWorldMatrix * Matrix4x4.Rotate(Quaternion.Euler(0f, 180f, 0f)) *
                               s.T.worldToLocalMatrix;
-            Bounds box = RoomBox(other.Room);
+            Bounds box = ViewBoxOf != null ? ViewBoxOf(other.Room) : RoomBox(other.Room);
+            if (ViewGradeOf != null) m_Block.SetVector(ViewGrade, ViewGradeOf(other.Room));
             m_Block.SetMatrix(Remap, remap);
             m_Block.SetVector(BoxMin, box.min);
             m_Block.SetVector(BoxMax, box.max);
@@ -874,8 +894,13 @@ namespace NullSpace.Rendering
             RoomShell room = m_CaptureRoom;
             m_CaptureRoom = null;
             bool shown = m_Visibility != null && room != null && m_Visibility.ShowForCapture(room.RoomId);
+            CaptureStarting?.Invoke(room, position);
             try { m_Capture.RenderToCubemap(target, faceMask); }
-            finally { if (shown) m_Visibility.EndCapture(); }
+            finally
+            {
+                CaptureEnded?.Invoke(room);
+                if (shown) m_Visibility.EndCapture();
+            }
             if (!count) return;
             LastCaptureMs = (Time.realtimeSinceStartup - start) * 1000f;
             CaptureCount++;

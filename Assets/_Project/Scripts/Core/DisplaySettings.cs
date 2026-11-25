@@ -31,6 +31,11 @@ namespace NullSpace.Core
         public const int DefaultFrameCap = 0;
         /// <summary>The caps the screen cycles through (0 = unlimited).</summary>
         public static readonly int[] FrameCaps = { 0, 30, 60, 90, 120, 144 };
+        /// <summary>
+        /// A15 (user: "it should not run flat out all the time"): the rate while nothing needs full frames — the pause
+        /// menu, the main menu, an unfocused window. Never above the player's own cap.
+        /// </summary>
+        public const int IdleFrameRate = 30;
         /// <summary>Resolutions below this are not offered (the HUD is laid out for 720p and up).</summary>
         public static readonly Vector2Int MinResolution = new Vector2Int(1280, 720);
 
@@ -107,7 +112,33 @@ namespace NullSpace.Core
             Changed?.Invoke();
         }
 
+        // --- idle (no full frames needed) ------------------------------------------------------------------------
+
+        static readonly HashSet<string> s_IdleReasons = new HashSet<string>();
+
+        /// <summary>True while some reason (pause, menu, focus) asked for the idle frame rate.</summary>
+        public static bool Idle => s_IdleReasons.Count > 0;
+
+        /// <summary>Asks for (or releases) the idle frame rate for <paramref name="reason"/>; applied at once.</summary>
+        public static void SetIdle(string reason, bool idle)
+        {
+            if (!(idle ? s_IdleReasons.Add(reason) : s_IdleReasons.Remove(reason))) return;
+            ApplyTiming();
+        }
+
         // --- pure helpers (EditMode tests) --------------------------------------------------------------------
+
+        /// <summary>
+        /// The (vSyncCount, targetFrameRate) pair for these settings. Idle turns vSync off (a target frame rate is
+        /// ignored while vSync is on) and caps at <see cref="IdleFrameRate"/>, or the player's lower cap.
+        /// </summary>
+        public static (int vSyncCount, int targetFrameRate) Timing(bool vSync, int frameCap, bool idle)
+        {
+            int cap = SnapFrameCap(frameCap);
+            if (idle) return (0, cap > 0 ? Mathf.Min(cap, IdleFrameRate) : IdleFrameRate);
+            return (vSync ? 1 : 0, cap == 0 ? -1 : cap);
+        }
+
 
         /// <summary>The nearest entry of <see cref="FrameCaps"/> (0 and negatives = unlimited).</summary>
         public static int SnapFrameCap(int fps)
@@ -180,8 +211,11 @@ namespace NullSpace.Core
         static void ApplyTiming()
         {
             if (!CanApply || HasArg("-novsync")) return;
-            QualitySettings.vSyncCount = VSync ? 1 : 0;
-            Application.targetFrameRate = FrameCap == 0 ? -1 : FrameCap;
+            (int vSyncCount, int target) = Timing(VSync, FrameCap, Idle);
+            if (QualitySettings.vSyncCount == vSyncCount && Application.targetFrameRate == target) return;
+            QualitySettings.vSyncCount = vSyncCount;
+            Application.targetFrameRate = target;
+            Debug.Log($"[Settings] timing vSync={vSyncCount} target={target} idle={string.Join(",", s_IdleReasons)}");
         }
 
         static void ApplyScreen(Vector2Int size, DisplayMode mode)
@@ -197,6 +231,15 @@ namespace NullSpace.Core
         static void ApplyAtStartup()
         {
             if (!CanApply) return;
+            // idle reasons: the pause menu, the main menu scene, an unfocused window. Not in robot / measurement runs
+            // (build tours run in a background window, autoplay walks the main menu, frame-time runs measure)
+            if (!HasArg("-tour") && !HasArg("-autoplay") && !HasArg("-frametimes"))
+            {
+                GamePause.Changed += paused => SetIdle("pause", paused);
+                Application.focusChanged += focused => SetIdle("focus", !focused);
+                UnityEngine.SceneManagement.SceneManager.activeSceneChanged +=
+                    (_, scene) => SetIdle("menu", scene.name == LevelSequence.MainMenuScene);
+            }
             ApplyTiming();
             bool launchChoseScreen = Environment.GetCommandLineArgs().Any(a => a.StartsWith("-screen-", StringComparison.Ordinal));
             if (!launchChoseScreen && (HasMode || HasResolution)) ApplyScreen(Resolution(NativeResolution()), Mode);
@@ -204,6 +247,10 @@ namespace NullSpace.Core
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Changed = null;
+        static void ResetStatics()
+        {
+            Changed = null;
+            s_IdleReasons.Clear();
+        }
     }
 }

@@ -1,0 +1,544 @@
+{
+ "source": "Tools/Blender/ch5/props/build_props.py",
+ "pitDepth": 8.0,
+ "props": [
+  {
+   "name": "SM_Ch5_Crank",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Crank.fbx",
+   "triangles": 1458,
+   "parts": [
+    {
+     "object": "Crank_Post",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 298,
+     "boundsMin": {
+      "x": -0.42,
+      "y": 0.0,
+      "z": -0.42
+     },
+     "boundsMax": {
+      "x": 0.42,
+      "y": 1.36,
+      "z": 0.42
+     }
+    },
+    {
+     "object": "Crank_Wheel",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.98,
+      "z": 0.3
+     },
+     "triangles": 1160,
+     "boundsMin": {
+      "x": -0.35,
+      "y": 0.63,
+      "z": 0.38
+     },
+     "boundsMax": {
+      "x": 0.35,
+      "y": 1.347,
+      "z": 0.67
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_PitEdge_Straight_200",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_PitEdge_Straight_200.fbx",
+   "triangles": 82,
+   "parts": [
+    {
+     "object": "PitEdge",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 82,
+     "boundsMin": {
+      "x": -1.003,
+      "y": -8.0,
+      "z": -0.6
+     },
+     "boundsMax": {
+      "x": 1.003,
+      "y": 0.0,
+      "z": 0.06
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_PitEdge_Straight_100",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_PitEdge_Straight_100.fbx",
+   "triangles": 54,
+   "parts": [
+    {
+     "object": "PitEdge",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 54,
+     "boundsMin": {
+      "x": -0.503,
+      "y": -8.0,
+      "z": -0.6
+     },
+     "boundsMax": {
+      "x": 0.503,
+      "y": 0.0,
+      "z": 0.06
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_PitEdge_Straight_50",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_PitEdge_Straight_50.fbx",
+   "triangles": 54,
+   "parts": [
+    {
+     "object": "PitEdge",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 54,
+     "boundsMin": {
+      "x": -0.253,
+      "y": -8.0,
+      "z": -0.6
+     },
+     "boundsMax": {
+      "x": 0.253,
+      "y": 0.0,
+      "z": 0.06
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_PitEdge_CornerOut",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_PitEdge_CornerOut.fbx",
+   "triangles": 74,
+   "parts": [
+    {
+     "object": "PitEdge",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 74,
+     "boundsMin": {
+      "x": -0.602,
+      "y": -8.0,
+      "z": -0.602
+     },
+     "boundsMax": {
+      "x": 0.0621,
+      "y": 0.0005,
+      "z": 0.0621
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_PitEdge_CornerIn",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_PitEdge_CornerIn.fbx",
+   "triangles": 10,
+   "parts": [
+    {
+     "object": "PitEdge",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 10,
+     "boundsMin": {
+      "x": -0.597,
+      "y": -0.24,
+      "z": -0.597
+     },
+     "boundsMax": {
+      "x": -0.003,
+      "y": 0.0,
+      "z": -0.003
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Caster_160x160x900",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_160x160x900.fbx",
+   "triangles": 44,
+   "parts": [
+    {
+     "object": "Caster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 4.5,
+      "z": 0.0
+     },
+     "triangles": 44,
+     "boundsMin": {
+      "x": -0.8,
+      "y": 0.0,
+      "z": -0.8
+     },
+     "boundsMax": {
+      "x": 0.8,
+      "y": 9.0,
+      "z": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Caster_120x120x600",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_120x120x600.fbx",
+   "triangles": 44,
+   "parts": [
+    {
+     "object": "Caster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 3.0,
+      "z": 0.0
+     },
+     "triangles": 44,
+     "boundsMin": {
+      "x": -0.6,
+      "y": 0.0,
+      "z": -0.6
+     },
+     "boundsMax": {
+      "x": 0.6,
+      "y": 6.0,
+      "z": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Mirror",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Mirror.fbx",
+   "triangles": 4066,
+   "parts": [
+    {
+     "object": "Mirror_Base",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 1958,
+     "boundsMin": {
+      "x": -1.6,
+      "y": 0.0,
+      "z": -1.6
+     },
+     "boundsMax": {
+      "x": 1.6,
+      "y": 1.16,
+      "z": 1.6
+     }
+    },
+    {
+     "object": "Mirror_Yaw",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 1.16,
+      "z": 0.0
+     },
+     "triangles": 692,
+     "boundsMin": {
+      "x": -1.64,
+      "y": 1.11,
+      "z": -0.82
+     },
+     "boundsMax": {
+      "x": 1.64,
+      "y": 3.12,
+      "z": 1.068
+     }
+    },
+    {
+     "object": "Mirror_Tilt",
+     "parent": "Mirror_Yaw",
+     "pivot": {
+      "x": 0.0,
+      "y": 2.9,
+      "z": 0.0
+     },
+     "triangles": 1416,
+     "boundsMin": {
+      "x": -1.52,
+      "y": 1.68,
+      "z": -0.34
+     },
+     "boundsMax": {
+      "x": 1.52,
+      "y": 4.12,
+      "z": 0.075
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Caster_200x200x600",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_200x200x600.fbx",
+   "triangles": 332,
+   "parts": [
+    {
+     "object": "Caster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 3.0,
+      "z": 0.0
+     },
+     "triangles": 332,
+     "boundsMin": {
+      "x": -1.0,
+      "y": 0.0,
+      "z": -1.0
+     },
+     "boundsMax": {
+      "x": 1.0,
+      "y": 6.0,
+      "z": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Crank_Low",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Crank_Low.fbx",
+   "triangles": 1624,
+   "parts": [
+    {
+     "object": "Crank_Post",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 200,
+     "boundsMin": {
+      "x": -0.29,
+      "y": 0.0,
+      "z": -0.29
+     },
+     "boundsMax": {
+      "x": 0.29,
+      "y": 0.89,
+      "z": 0.29
+     }
+    },
+    {
+     "object": "Crank_Wheel",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.9,
+      "z": 0.0
+     },
+     "triangles": 1424,
+     "boundsMin": {
+      "x": -0.3,
+      "y": 0.86,
+      "z": -0.304
+     },
+     "boundsMax": {
+      "x": 0.3,
+      "y": 1.04,
+      "z": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_DoorFrame_220x220x15",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_DoorFrame_220x220x15.fbx",
+   "triangles": 490,
+   "parts": [
+    {
+     "object": "Frame_JambL",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 160,
+     "boundsMin": {
+      "x": -1.25,
+      "y": 0.0,
+      "z": -0.175
+     },
+     "boundsMax": {
+      "x": -1.075,
+      "y": 2.35,
+      "z": 0.175
+     }
+    },
+    {
+     "object": "Frame_JambR",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 160,
+     "boundsMin": {
+      "x": 1.075,
+      "y": 0.0,
+      "z": -0.175
+     },
+     "boundsMax": {
+      "x": 1.25,
+      "y": 2.35,
+      "z": 0.175
+     }
+    },
+    {
+     "object": "Frame_Head",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 170,
+     "boundsMin": {
+      "x": -1.25,
+      "y": 2.175,
+      "z": -0.175
+     },
+     "boundsMax": {
+      "x": 1.25,
+      "y": 2.35,
+      "z": 0.175
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_DoorFrame_220x220x15_Red",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_DoorFrame_220x220x15_Red.fbx",
+   "triangles": 510,
+   "parts": [
+    {
+     "object": "Frame_JambL",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 160,
+     "boundsMin": {
+      "x": -1.25,
+      "y": 0.0,
+      "z": -0.175
+     },
+     "boundsMax": {
+      "x": -1.075,
+      "y": 2.35,
+      "z": 0.175
+     }
+    },
+    {
+     "object": "Frame_JambR",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 160,
+     "boundsMin": {
+      "x": 1.075,
+      "y": 0.0,
+      "z": -0.175
+     },
+     "boundsMax": {
+      "x": 1.25,
+      "y": 2.35,
+      "z": 0.175
+     }
+    },
+    {
+     "object": "Frame_Head",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 190,
+     "boundsMin": {
+      "x": -1.25,
+      "y": 2.175,
+      "z": -0.195
+     },
+     "boundsMax": {
+      "x": 1.25,
+      "y": 2.35,
+      "z": 0.195
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Plaque_130x90",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Plaque_130x90.fbx",
+   "triangles": 50,
+   "parts": [
+    {
+     "object": "Plaque",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 50,
+     "boundsMin": {
+      "x": -0.65,
+      "y": -0.45,
+      "z": -0.0115
+     },
+     "boundsMax": {
+      "x": 0.65,
+      "y": 0.45,
+      "z": 0.006
+     }
+    }
+   ]
+  }
+ ]
+}

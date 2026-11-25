@@ -1,0 +1,139 @@
+"""Boullee_v1 palette (chapter 5): textures (id, name, mean linear value), surface keys (texture, sRGB tint, how the
+texture is laid on the face) and surface modes. Texture ids are the order of TEXTURES and must match
+SHD_Boullee_Compiled (_Tex0 .. _Tex3) and BoulleeLevelStyle.TextureNames.
+
+Colours are the concept palette (Screenshots/ch5_concept/README.md). The shader computes albedo = tint x texture /
+mean(texture), so a key's tint is its average colour whatever the texture's own brightness; the bake uses the tint.
+"""
+
+# (name, mean linear value of the texture: filled in by gen_textures.py's report, used by the bake and the shader)
+TEXTURES = ["Ashlar", "Smooth", "HallFloor", "Slab", "Dark", "Brick"]
+TEX = {name: i for i, name in enumerate(TEXTURES)}
+FLAT = 7   # no texture: tint only
+
+# surface modes (UV2.y): 0 light-map, 1 emissive (stars, A6 guide-light slots), 2 unlit (sky in the oculus), 4 light baked
+# per vertex; 5 = A6 night-sky star (not in the shell: the separate "Stars" object, SHD_Boullee_Stars)
+BAKED, EMISSIVE, UNLIT, VERTEX, STAR = 0, 1, 2, 4, 5
+
+# surface finish (UV3.y; A4 value / material separation): 0 matte limestone (light, rough), 1 polished dark stone
+# (near-black, glossy: reflects the room's probe at grazing angles), 2 honed (a faint sheen: coping, thresholds' tops)
+MATTE, POLISHED, HONED = 0, 1, 2
+# A5 (review ①): 3 = rough dark stone with no probe reflection (pit floor and walls: no wet / lacquer look); the shader
+# also darkens it with depth below the walkway
+PIT = 3
+
+# Ashlar texture = 4 blocks x 4 rows (running bond); a key gives the block size in metres, so joints keep their width.
+ASHLAR_BLOCKS = 4
+# A5 (review ③): ONE large ashlar module for the whole chapter (every Ashlar key), so the three spaces share a scale;
+# the trim map (gen_textures.py TRIM "Ashlar" = 4 x this) carries 1.5 cm bevels at this size. Small brick-stone
+# (Brick texture, same 4 x 4 bond) only on the lower pit walls: solemn above, coarse below.
+ASHLAR_MODULE = (1.2, 0.6)
+BRICK_MODULE = (0.4, 0.2)
+# Hall floor texture covers HALL_FLOOR_SPAN metres square centred on the room origin (rings round the centre).
+HALL_FLOOR_SPAN = 24.0
+HALL_FLOOR_RING = 1.6
+SLAB_TILE = 4.0        # Slab texture: 2 x 2 slabs of 2 m
+
+# A4 value ranges (Documentation/ArtBible/Ch5_A4_Blender_Lookdev_Rules.md §1, sRGB): light stone 195-215 (surrounds,
+# treads, entablature, columns, coping), mid 150-175 (coursed walls, plinth, risers, drum, ceilings), dark 45-70
+# (bands, socles, thresholds, plaque beds, pit walls). Roughness is in each texture's alpha (gen_textures.py).
+# A7 (Ch5_A7_Plan P1.3 / P3.1-2): ONE neutral limestone family for every room, night and day (pale grey-beige; the
+# light makes it blue-grey under the moon or warm white in the sun, never the albedo): chroma cut to about a third of
+# A4-A6's, the value ranges kept. Mouldings (string course, pilaster bases and caps) are the wall's own stone, a step
+# lighter or darker, reading by their volume; the dark polished family stays only for the door's threshold, socles and
+# plaque bed (the door language). The pit is the same ashlar, darker only by its light (bake + depth gradient).
+KEYS = {
+    # key: (texture id, sRGB tint, (block width, row height) in metres for Ashlar | metres per repeat | None)
+    "wall": (TEX["Ashlar"], "#AAA69E", ASHLAR_MODULE),
+    # A5 (review ②): the dome hall's lower order is 10-15 % darker than A4 (plinth, risers, treads) so the sun pool and
+    # the dome carry the value range; treads stay lighter than risers (separate treads at eye level)
+    "riser": (TEX["Ashlar"], "#8B8881", ASHLAR_MODULE),
+    "tread": (TEX["Ashlar"], "#BAB6AE", ASHLAR_MODULE),
+    "drum": (TEX["Ashlar"], "#A09C94", ASHLAR_MODULE),
+    "plinth": (TEX["Ashlar"], "#928E86", ASHLAR_MODULE),
+    "entab": (TEX["Smooth"], "#D2CEC6", 3.0),
+    "column": (TEX["Smooth"], "#D0CCC3", 2.0),
+    "dome": (TEX["Smooth"], "#A8A49C", 3.0),
+    # dark stone family (A4): one polished near-black stone for bands, socles, thresholds, plaque beds
+    "band": (TEX["Dark"], "#383735", 1.6),
+    "tablet": (TEX["Dark"], "#363533", 1.2),
+    "darkstone": (TEX["Dark"], "#343331", 1.2),
+    "sill": (TEX["Dark"], "#3A3936", 1.0),
+    # A5 architecture (review ③): mouldings in dressed limestone; the shadow hall's string course is a matte (not
+    # polished: no sky-blue reflection lines) dark stone band, proud of the wall
+    "cornice": (TEX["Smooth"], "#B6B2AA", 1.5),
+    "pilaster": (TEX["Smooth"], "#B0ACA4", 2.0),
+    "coffer": (TEX["Smooth"], "#B6B2AA", 2.0),
+    "coffer_back": (TEX["Smooth"], "#A29E96", 2.0),
+    "string": (TEX["Smooth"], "#9E9A92", 1.6),
+    # door surrounds: a slightly warmer, finer dressed limestone than the coursed walls (reads as a separate stone set in)
+    "surround": (TEX["Smooth"], "#CFCBC3", 1.2),
+    "coping": (TEX["Smooth"], "#CCC8C0", 1.5),
+    # pit (A5, review ①): dark, rough, no reflection (finish PIT); the top course under the coping is the chapter's
+    # large ashlar, everything below is small brick-stone, the floor ~#2A2622; the shader darkens below walkway - 1 m
+    "pit": (TEX["Ashlar"], "#7A7770", ASHLAR_MODULE),
+    "pit_low": (TEX["Ashlar"], "#5A5853", ASHLAR_MODULE),
+    "pit_ledge": (TEX["Smooth"], "#64625C", 2.0),
+    # A10 (P0.2): the floor far below is one rough dark stone (A5's small brick at #4A4844 read as lit tiles)
+    "pit_floor": (TEX["Ashlar"], "#34322E", ASHLAR_MODULE),
+    # A11 (Ch5_A11_Plan P0.1): the shadow hall's banks were 2 m cream slabs (slab_floor), a pool deck brighter than the
+    # walls; they are now paved in the walls' own ashlar (same module, joints and bevels), a step darker than the wall,
+    # and the coping over the pit is a mid honed stone instead of a pale lip
+    "bank_floor": (TEX["Ashlar"], "#76736C", ASHLAR_MODULE),
+    "pit_coping": (TEX["Smooth"], "#6E6B65", 1.5),
+    # A15 P1: the back of the end wall's arched recess, one step darker than the wall (#AAA69E: the recess reads as a face in shadow), courses half a course off the front wall
+    "niche_back": (TEX["Ashlar"], "#96928A", ASHLAR_MODULE),
+    "hall_floor": (TEX["HallFloor"], "#BCB8B0", None),
+    "slab_floor": (TEX["Slab"], "#B8B4AC", SLAB_TILE),
+    "ceiling": (TEX["Smooth"], "#B3AB9A", 3.0),
+    "star": (FLAT, "#EAF0FF", None),
+    "sky": (FLAT, "#8FB2DC", None),
+    # A7 (P3.7): the shadow hall's skylight is graded (pale near the sun, deeper blue away from it)
+    "sky_hi": (FLAT, "#AFC8E4", None),
+    "sky_lo": (FLAT, "#5E86B8", None),
+    # A6 night dome: the moonlit sky in the oculus (x _UnlitLight), the low warm guide-light slots / lamp lenses
+    # (x _Emissive: about 1.7 / 0.9 / 0.4 linear, a 2000-2400 K glow)
+    "night_sky": (FLAT, "#1B2538", None),
+    "glow": (FLAT, "#18130E", None),
+    "lens": (FLAT, "#221B14", None),
+}
+
+
+FINISH = {"band": POLISHED, "tablet": POLISHED, "darkstone": POLISHED, "sill": POLISHED, "coping": HONED, "pit_coping": HONED,
+          "pit": PIT, "pit_low": PIT, "pit_ledge": PIT, "pit_floor": PIT}
+
+
+def finish(key):
+    return FINISH.get(key, MATTE)
+
+
+def srgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def lin(c):
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+def tex(key):
+    return KEYS[key][0]
+
+
+def tint(key):
+    return srgb(KEYS[key][1])
+
+
+def albedo_linear(key):
+    """Bounce albedo for the bake: the key's average colour (the shader normalises the texture to its mean)."""
+    return lin(tint(key))
+
+
+def tile(key):
+    """(metres per texture repeat along u, along v) for metric keys, or None."""
+    t = KEYS[key][2]
+    if t is None:
+        return None
+    if isinstance(t, tuple):
+        return (t[0] * ASHLAR_BLOCKS, t[1] * ASHLAR_BLOCKS)
+    return (t, t)

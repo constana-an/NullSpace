@@ -421,7 +421,7 @@ class Ch5CheckTests(unittest.TestCase):
             check_level_json.check(level)
 
     def test_chapter5_sandboxes_pass_and_older_levels_do_not_change(self):
-        for name in ('Sandbox_Shadow_01', 'Sandbox_Shadow_02', 'Sandbox_Anamorph_02', 'Sandbox_Scale_02'):
+        for name in ('Sandbox_Shadow_01', 'Sandbox_Shadow_02', 'Sandbox_Anamorph_02', 'Sandbox_Scale_02', 'Sandbox_Boullee_02'):
             path = os.path.join(LEVELS, name + '.json')
             text = read(path)
             check_level_json.check(json.loads(text), text)

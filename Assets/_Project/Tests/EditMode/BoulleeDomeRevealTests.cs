@@ -1,0 +1,143 @@
+using System.IO;
+using NullSpace.Core;
+using NullSpace.Rendering;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace NullSpace.Tests.EditMode
+{
+    /// <summary>Ch5 A8 (ArtBible/Ch5_A8_Plan.md P0): the dome-closing moment's pure logic: timeline, play-once rule,
+    /// reduced-motion branch, ring fold, and the save flag a new game clears.</summary>
+    public class BoulleeDomeRevealTests
+    {
+        // the A8 phases from the start of the closing (the A12 hold is tested on its own)
+        static BoulleeDomeTimeline Tl(bool reduced = false) =>
+            new BoulleeDomeTimeline { Rings = 11, Reduced = reduced, LookSeconds = 0f, GazeSeconds = 0f, ReducedWaitSeconds = 0f };
+
+        [Test]
+        public void A12_TheOpenSkyIsHeld_BeforeAnythingMoves()
+        {
+            var full = new BoulleeDomeTimeline { Rings = 11 };
+            Assert.AreEqual(10.5f, full.HoldSeconds, 1e-4f, "look up 2.5 s + gaze 8 s");
+            for (int i = 0; i < full.Rings; i++)
+                Assert.AreEqual(0f, full.RingProgress(i, full.HoldSeconds - 0.01f), $"ring {i} still folded during the gaze");
+            Assert.AreEqual(full.HoldSeconds, full.RingStart(0), 1e-4f, "the closing starts when the gaze ends");
+            Assert.AreEqual(full.HoldSeconds + full.CloseSeconds, full.CloseEnd, 1e-4f);
+            Assert.AreEqual(1f, full.Closed(full.CloseEnd), 1e-5f);
+            Assert.Less(full.StarClock(full.HoldSeconds + full.CloseSeconds + full.DarkSeconds * 0.5f), 0f);
+            Assert.AreEqual(full.HoldSeconds + full.CloseSeconds + full.DarkSeconds + full.StarSeconds, full.Duration, 1e-4f);
+
+            var red = new BoulleeDomeTimeline { Rings = 11, Reduced = true };
+            Assert.AreEqual(8f, red.HoldSeconds, 1e-4f, "reduced motion: a plain wait, no look-up");
+            Assert.AreEqual(0f, red.Closed(red.HoldSeconds + red.FadeOutSeconds - 0.01f));
+            Assert.AreEqual(1f, red.Closed(red.HoldSeconds + red.FadeOutSeconds));
+        }
+
+        [Test]
+        public void Rings_RiseOutsideIn_LastLandsAtCloseSeconds()
+        {
+            BoulleeDomeTimeline tl = Tl();
+            for (int i = 1; i < tl.Rings; i++) Assert.Greater(tl.RingStart(i), tl.RingStart(i - 1));
+            Assert.AreEqual(0f, tl.RingStart(0), 1e-5f);
+            Assert.AreEqual(tl.CloseSeconds, tl.RingStart(tl.Rings - 1) + tl.RingSeconds, 1e-4f);
+            for (int i = 0; i < tl.Rings; i++)
+            {
+                Assert.AreEqual(0f, tl.RingProgress(i, tl.RingStart(i) - 0.01f), 1e-5f, $"ring {i} before its start");
+                Assert.AreEqual(1f, tl.RingProgress(i, tl.RingStart(i) + tl.RingSeconds + 0.01f), 1e-5f, $"ring {i} after");
+            }
+            Assert.AreEqual(0f, tl.Closed(tl.CloseSeconds * 0.5f), 1e-5f, "the last ring waits for the others");
+            Assert.AreEqual(1f, tl.Closed(tl.CloseSeconds), 1e-5f);
+        }
+
+        [Test]
+        public void Stars_WaitForTheDarkBeat_ThenRun_ThenFinal()
+        {
+            BoulleeDomeTimeline tl = Tl();
+            Assert.Less(tl.StarClock(tl.CloseSeconds + tl.DarkSeconds * 0.5f), 0f, "no star while the dome is dark");
+            Assert.AreEqual(0f, tl.StarClock(tl.StarPhaseStart), 1e-5f);
+            Assert.AreEqual(3f, tl.StarClock(tl.StarPhaseStart + 3f), 1e-4f);
+            Assert.AreEqual(BoulleeDomeTimeline.FinalStarClock, tl.StarClock(tl.Duration));
+            Assert.IsTrue(tl.Finished(tl.Duration));
+            Assert.AreEqual(tl.CloseSeconds + tl.DarkSeconds + tl.StarSeconds, tl.Duration, 1e-4f);
+        }
+
+        [Test]
+        public void ReducedMotion_NoRingMotion_ShorterStarPhase()
+        {
+            BoulleeDomeTimeline full = Tl(), red = Tl(true);
+            for (int i = 0; i < red.Rings; i++)
+            {
+                Assert.AreEqual(0f, red.RingProgress(i, red.FadeOutSeconds - 0.01f), "still open while the screen darkens");
+                Assert.AreEqual(1f, red.RingProgress(i, red.FadeOutSeconds), "closed while black");
+            }
+            Assert.AreEqual(1f, red.Closed(red.FadeOutSeconds));
+            Assert.LessOrEqual(red.FadeOutSeconds + red.FadeSeconds, 1.2f, "about a 1 s fade");
+            Assert.Less(red.Duration, full.Duration * 0.5f);
+            Assert.AreEqual(red.ReducedStarSpeed, red.StarClock(red.StarPhaseStart + 1f), 1e-4f, "stars run faster");
+        }
+
+        [Test]
+        public void Opening_NeverWidens_WhileTheRingsClose()
+        {
+            // A8 review: the light pumped each time a ring launched because the hole was read off the front-most ring.
+            BoulleeDomeTimeline tl = Tl();
+            var phiHi = new float[tl.Rings];
+            for (int i = 0; i < phiHi.Length; i++) phiHi[i] = 5f + 7f * (i + 1);   // 12..82 deg, like the compiled dome
+            var u = new float[tl.Rings];
+            float last = float.MaxValue;
+            for (float t = 0f; t <= tl.CloseSeconds + 0.5f; t += 0.01f)
+            {
+                for (int i = 0; i < u.Length; i++) u[i] = tl.RingProgress(i, t);
+                BoulleeDomeReveal.Opening(phiHi, u, 20f, out float r, out _);
+                Assert.LessOrEqual(r, last + 1e-4f, $"the opening widened at t={t:F2}");
+                last = r;
+            }
+            Assert.AreEqual(20f * Mathf.Cos(phiHi[phiHi.Length - 1] * Mathf.Deg2Rad), last, 1e-3f, "ends at the oculus");
+        }
+
+        [Test]
+        public void PlaysOnce_UnlessReplayed()
+        {
+            Assert.IsTrue(BoulleeDomeReveal.ShouldPlay(false, false));
+            Assert.IsFalse(BoulleeDomeReveal.ShouldPlay(true, false));
+            Assert.IsTrue(BoulleeDomeReveal.ShouldPlay(true, true));
+        }
+
+        [Test]
+        public void RingFold_FlatInTheCornice_ExactWhenClosed()
+        {
+            Vector2 closed = BoulleeDomeReveal.RingScale(40f, 1f);
+            Assert.AreEqual(1f, closed.x, 1e-6f);
+            Assert.AreEqual(1f, closed.y, 1e-6f);
+            Vector2 folded = BoulleeDomeReveal.RingScale(60f, 0f);
+            Assert.AreEqual(BoulleeDomeReveal.FoldOut / Mathf.Cos(60f * Mathf.Deg2Rad), folded.x, 1e-4f,
+                "the ring's upper edge lies just outside the dome radius");
+            Assert.AreEqual(BoulleeDomeReveal.FoldFlat, folded.y, 1e-6f);
+        }
+
+        [Test]
+        public void SeenFlag_Saved_AndClearedByNewGame()
+        {
+            string path = Path.Combine(Path.GetTempPath(), $"ns-dome-{System.Guid.NewGuid():N}.json");
+            string old = GameProgress.FilePathOverride;
+            try
+            {
+                GameProgress.FilePathOverride = path;
+                GameProgress.Reload();
+                Assert.IsFalse(GameProgress.Current.HasSeen("dome:Test"));
+                GameProgress.Current.MarkSeen("dome:Test");
+                GameProgress.Reload();
+                Assert.IsTrue(GameProgress.Current.HasSeen("dome:Test"), "kept across a reload");
+                GameProgress.Current.ClearSeen();     // what LevelFlow.NewGame does
+                GameProgress.Reload();
+                Assert.IsFalse(GameProgress.Current.HasSeen("dome:Test"));
+            }
+            finally
+            {
+                GameProgress.FilePathOverride = old;
+                GameProgress.Reload();
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
+    }
+}

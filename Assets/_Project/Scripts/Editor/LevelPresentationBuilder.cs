@@ -86,6 +86,7 @@ namespace NullSpace.EditorTools
                 case ComicLevelStyle.StyleName: return new ComicLevelStyle();   // chapter 3 comic, real-time only
                 case ComicCompiledStyle.StyleName: return new ComicCompiledStyle(new ComicLevelStyle());   // chapter 3 default: Comic_v1 + Blender-compiled rooms
                 case SchoolLevelStyle.StyleName: return new SchoolLevelStyle(new GreyboxLevelStyle());   // chapter 4: Greybox + compiled school rooms
+                case BoulleeLevelStyle.StyleName: return new BoulleeLevelStyle(new GreyboxLevelStyle());   // chapter 5: Greybox + Blender-compiled Boullée rooms
                 default: throw new ArgumentException($"Unknown level style '{name}' in {StylesPath}.");
             }
         }

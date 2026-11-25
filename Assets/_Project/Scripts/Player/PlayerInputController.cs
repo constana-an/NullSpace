@@ -80,6 +80,21 @@ namespace NullSpace.Player
         /// <summary>Why move input is not reaching the motor this frame ("" = it is). For the F3 overlay and tests.</summary>
         public string BlockReason { get; private set; } = "";
 
+        // A12 (Ch5 dome look-up): a presentation that takes the view (e.g. BoulleeDomeReveal turning the camera to the
+        // sky). While any hold is active, nothing is read (Suspend "cinematic_<reason>": no move, jump, look, verbs);
+        // pause and Reset still work. Release reads input again from the next frame, with nothing carried over.
+        readonly System.Collections.Generic.List<string> m_Holds = new System.Collections.Generic.List<string>();
+
+        /// <summary>A presentation holds the view (cinematic).</summary>
+        public bool IsHeld => m_Holds.Count > 0;
+
+        public void Hold(string reason)
+        {
+            if (!m_Holds.Contains(reason)) m_Holds.Add(reason);
+        }
+
+        public void Release(string reason) => m_Holds.Remove(reason);
+
         /// <summary>Interact went down this frame with input free and neither a cut nor an interactable took it
         /// (chapter 4 props: "put the chalk back").</summary>
         public bool InteractUnclaimed { get; private set; }
@@ -359,6 +374,11 @@ namespace NullSpace.Player
             if (UpdateMeta(cranking || previewing || connecting || selectingFold || folding || mode == RotateMode.Rotating || scaleMode != RoomScaleMode.Idle || transitioning))
             {
                 Suspend(GamePause.IsPaused ? "paused" : puzzle != null && puzzle.BlocksInput ? "puzzle_" + puzzle.State : "paused");
+                return;
+            }
+            if (m_Holds.Count > 0)
+            {
+                Suspend("cinematic_" + m_Holds[m_Holds.Count - 1]);
                 return;
             }
 

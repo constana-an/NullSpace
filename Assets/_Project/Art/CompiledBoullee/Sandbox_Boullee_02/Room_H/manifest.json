@@ -1,0 +1,226 @@
+{
+ "levelId": "Sandbox_Boullee_02",
+ "roomId": "Room_H",
+ "hash": "0d421d7792a0df04fe23077da1c7b5c64bb1382c19702fd7ee98202255c79181",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "14fecb0f826c960687c8802617ec8f08a4e7d7770c30bdc19f0334bcfb93da36",
+ "form": "domeHall",
+ "lightmap": 2048,
+ "texelsPerMetre": 16.0,
+ "charts": 565,
+ "lightMappedArea": 3618,
+ "vertexLitArea": 912,
+ "triangles": 45618,
+ "partTriangles": {
+  "lm": 27424,
+  "vx": 10456,
+  "vault": 7488,
+  "fx": 250
+ },
+ "hiddenFixtures": [
+  "Plinth_000",
+  "Plinth_001",
+  "Plinth_002",
+  "Plinth_003",
+  "Plinth_004",
+  "Plinth_005",
+  "Plinth_006",
+  "Plinth_007",
+  "Plinth_008",
+  "Plinth_009",
+  "Plinth_010",
+  "Plinth_011",
+  "Plinth_012",
+  "Plinth_013",
+  "Plinth_014",
+  "Plinth_015",
+  "Plinth_016",
+  "Plinth_017",
+  "Plinth_018",
+  "Plinth_019",
+  "Plinth_020",
+  "Plinth_021",
+  "Plinth_022",
+  "Plinth_023",
+  "Plinth_024",
+  "Plinth_025",
+  "Plinth_026",
+  "Plinth_027",
+  "Plinth_028",
+  "Plinth_029",
+  "Plinth_030",
+  "Plinth_031",
+  "Plinth_032",
+  "Plinth_033",
+  "Plinth_034",
+  "Plinth_035",
+  "Plinth_036",
+  "Plinth_037",
+  "Plinth_038",
+  "Plinth_039",
+  "Plinth_040",
+  "Plinth_041",
+  "Plinth_042",
+  "Plinth_043",
+  "Plinth_044",
+  "Plinth_045",
+  "Plinth_046",
+  "Plinth_047",
+  "Plinth_048",
+  "Plinth_049",
+  "Plinth_050",
+  "Plinth_051",
+  "Plinth_052",
+  "Plinth_053",
+  "Plinth_054",
+  "Plinth_055",
+  "Plinth_056",
+  "Plinth_057",
+  "Plinth_058",
+  "Plinth_059",
+  "Plinth_060",
+  "Plinth_061",
+  "Plinth_062",
+  "Plinth_063",
+  "Plinth_064",
+  "Plinth_065",
+  "Plinth_066",
+  "Plinth_067",
+  "Plinth_068",
+  "Plinth_069",
+  "Plinth_070",
+  "Plinth_071",
+  "Plinth_072",
+  "Plinth_073",
+  "Plinth_074",
+  "Plinth_075",
+  "Plinth_076",
+  "Plinth_077",
+  "Plinth_078",
+  "Plinth_079",
+  "Plinth_080",
+  "Plinth_081",
+  "Plinth_082",
+  "Plinth_083",
+  "Plinth_084",
+  "Plinth_085",
+  "Plinth_086",
+  "Plinth_087",
+  "Plinth_088",
+  "Plinth_089",
+  "Plinth_090",
+  "Plinth_091",
+  "Plinth_092",
+  "Plinth_093",
+  "Plinth_094",
+  "Plinth_095"
+ ],
+ "openings": [
+  "Socket_H_01",
+  "Socket_H_02"
+ ],
+ "size": {
+  "x": 22.4,
+  "y": 4.0,
+  "z": 22.4
+ },
+ "report": {
+  "stars": 1347,
+  "cofferRows": 10,
+  "tiersTop": 10.399999999999997,
+  "oculus": {
+   "r": 2.972,
+   "z": 35.966
+  },
+  "skyStars": 16162,
+  "dome": {
+   "centre": 17.2,
+   "radius": 19.0,
+   "oculus": 81.0,
+   "floorRadius": 10.0,
+   "rings": [
+    {
+     "name": "DomeRing_00",
+     "phiLo": 0.0,
+     "phiHi": 9.45
+    },
+    {
+     "name": "DomeRing_01",
+     "phiLo": 9.45,
+     "phiHi": 18.7718
+    },
+    {
+     "name": "DomeRing_02",
+     "phiLo": 18.7718,
+     "phiHi": 27.7191
+    },
+    {
+     "name": "DomeRing_03",
+     "phiLo": 27.7191,
+     "phiHi": 36.0846
+    },
+    {
+     "name": "DomeRing_04",
+     "phiLo": 36.0846,
+     "phiHi": 43.7216
+    },
+    {
+     "name": "DomeRing_05",
+     "phiLo": 43.7216,
+     "phiHi": 50.5512
+    },
+    {
+     "name": "DomeRing_06",
+     "phiLo": 50.5512,
+     "phiHi": 56.5556
+    },
+    {
+     "name": "DomeRing_07",
+     "phiLo": 56.5556,
+     "phiHi": 61.7638
+    },
+    {
+     "name": "DomeRing_08",
+     "phiLo": 61.7638,
+     "phiHi": 66.2346
+    },
+    {
+     "name": "DomeRing_09",
+     "phiLo": 66.2346,
+     "phiHi": 70.0429
+    },
+    {
+     "name": "DomeRing_10",
+     "phiLo": 70.0429,
+     "phiHi": 81.0
+    }
+   ]
+  },
+  "night": true
+ },
+ "bakeStats": {
+  "max": 334.5174865722656,
+  "p10": 0.014547353610396385,
+  "p50": 0.03510536253452301,
+  "p90": 0.12325045466423035,
+  "p99": 0.25815287232398987,
+  "invalid": 583
+ },
+ "samples": 512,
+ "bakeSeconds": 91.1,
+ "totalSeconds": 92.2,
+ "night": true,
+ "starStats": {
+  "count": 1347,
+  "fluxMedian": 0.01117,
+  "fluxMax": 3.712,
+  "brighterThanMag2": 28,
+  "band": 771,
+  "clusters": 0
+ },
+ "sunTravel": {
+  "x": 0.05947,
+  "y": -0.99112,
+  "z": -0.11893
+ }
+}

@@ -84,5 +84,16 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(R(2560, 1440), DisplaySettings.StepResolution(options, R(1900, 1000), +1), "nearest is 1920x1080");
             Assert.AreEqual(R(7, 7), DisplaySettings.StepResolution(new List<Vector2Int>(), R(7, 7), +1));
         }
+
+        [Test]
+        public void Timing_IdleDropsToThirtyWithoutVSync_NeverAboveThePlayersCap()
+        {
+            Assert.AreEqual((1, -1), DisplaySettings.Timing(vSync: true, frameCap: 0, idle: false));
+            Assert.AreEqual((0, 90), DisplaySettings.Timing(vSync: false, frameCap: 90, idle: false));
+            Assert.AreEqual((0, DisplaySettings.IdleFrameRate), DisplaySettings.Timing(vSync: true, frameCap: 0, idle: true),
+                "a target frame rate is ignored under vSync, so idle turns it off");
+            Assert.AreEqual((0, 30), DisplaySettings.Timing(vSync: true, frameCap: 144, idle: true));
+            Assert.AreEqual(30, DisplaySettings.IdleFrameRate);
+        }
     }
 }
