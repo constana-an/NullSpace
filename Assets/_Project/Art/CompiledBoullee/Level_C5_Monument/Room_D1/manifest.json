@@ -1,0 +1,70 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_D1",
+ "hash": "5afd5ab01a5fae62b3118c36fc7d2367b5bcca254a546841ac93e944aaf4a775",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "3bca7d6323e39c98f0a6233972d385d52a2d4ccd233abcd23079ef358dfa28c0",
+ "form": "box",
+ "lightmap": 512,
+ "texelsPerMetre": 15.12,
+ "charts": 6,
+ "lightMappedArea": 798,
+ "vertexLitArea": 290,
+ "triangles": 9330,
+ "partTriangles": {
+  "lm": 212,
+  "vx": 9106,
+  "fx": 12
+ },
+ "hiddenFixtures": [
+  "D1_Step01",
+  "D1_Step02",
+  "D1_Step03",
+  "D1_Step04",
+  "D1_Step05",
+  "D1_Step06",
+  "D1_Step07",
+  "D1_Step08",
+  "D1_Step09",
+  "D1_Step10",
+  "D1_Step11",
+  "D1_Step12",
+  "D1_Step13",
+  "D1_Step14",
+  "D1_Step15",
+  "D1_Step16",
+  "D1_Step17",
+  "D1_Step18",
+  "D1_Step19",
+  "D1_Step20"
+ ],
+ "hiddenParts": [],
+ "openings": [
+  "Socket_D1_N",
+  "Socket_D1_C"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 23.0,
+  "z": 8.0
+ },
+ "report": {
+  "coffers": 16,
+  "windows": 0,
+  "skylights": [],
+  "night": true,
+  "stoneFixtures": 20
+ },
+ "bakeStats": {
+  "max": 8.642820358276367,
+  "p10": 0.025992674753069878,
+  "p50": 0.06667007505893707,
+  "p90": 0.10259056091308594,
+  "p99": 0.2276640236377716,
+  "invalid": 1096
+ },
+ "samples": 512,
+ "bakeSeconds": 15.2,
+ "totalSeconds": 15.6,
+ "night": true
+}

@@ -124,6 +124,124 @@
       "solidCoping": true,
       "endNiche": "North",
       "vault": true
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_S2",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 104.0,
+      "bouncePower": 16.0,
+      "night": true,
+      "doorLampPower": 5.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_S3",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 69.3,
+      "bouncePower": 10.7,
+      "night": true,
+      "doorLampPower": 5.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_S4",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 65.0,
+      "bouncePower": 10.0,
+      "night": true,
+      "doorLampPower": 5.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_W4",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 26.0,
+      "bouncePower": 4.0,
+      "night": true,
+      "doorLampPower": 5.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_E5",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 72.2,
+      "bouncePower": 11.1,
+      "night": true,
+      "doorLampPower": 5.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_D1",
+      "form": "box",
+      "floor": "slab_floor",
+      "sconceSpacing": 4.5,
+      "sconcePower": 40.0,
+      "lampPower": 46.2,
+      "bouncePower": 7.1,
+      "night": true,
+      "doorLampPower": 5.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_N1",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 52.0,
+      "bouncePower": 8.0,
+      "night": true,
+      "doorLampPower": 5.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_N2",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 52.0,
+      "bouncePower": 8.0,
+      "night": true,
+      "doorLampPower": 5.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_N3",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 52.0,
+      "bouncePower": 8.0,
+      "night": true,
+      "doorLampPower": 5.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_N6",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 26.0,
+      "bouncePower": 4.0,
+      "night": true,
+      "doorLampPower": 5.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_E1",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 70.0,
+      "bouncePower": 10.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_D3",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 14.0,
+      "bouncePower": 2.0
     }
   ]
 }

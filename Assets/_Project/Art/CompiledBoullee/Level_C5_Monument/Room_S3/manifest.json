@@ -1,0 +1,77 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_S3",
+ "hash": "d421fc6c054c541bf40a9aa8e0fbdc6f08f84323937b6ab9c5b8a09cc31e42a3",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "3bca7d6323e39c98f0a6233972d385d52a2d4ccd233abcd23079ef358dfa28c0",
+ "form": "box",
+ "lightmap": 512,
+ "texelsPerMetre": 15.18,
+ "charts": 6,
+ "lightMappedArea": 601,
+ "vertexLitArea": 851,
+ "triangles": 21226,
+ "partTriangles": {
+  "lm": 256,
+  "vx": 20966,
+  "fx": 4
+ },
+ "hiddenFixtures": [
+  "S3_Step01",
+  "S3_Step02",
+  "S3_Step03",
+  "S3_Step04",
+  "S3_Step05",
+  "S3_Step06",
+  "S3_Step07",
+  "S3_Step08",
+  "S3_Step09",
+  "S3_Step10",
+  "S3_Step11",
+  "S3_Step12",
+  "S3_LandingNear",
+  "S3_LandingFar",
+  "S3_Step13",
+  "S3_Step14",
+  "S3_Step15",
+  "S3_Step16",
+  "S3_Step17",
+  "S3_Step18",
+  "S3_Step19",
+  "S3_Step20",
+  "S3_Step21",
+  "S3_Step22",
+  "S3_Step23",
+  "S3_Step24",
+  "S3_Top"
+ ],
+ "hiddenParts": [],
+ "openings": [
+  "Socket_S3_1",
+  "Socket_S3_2"
+ ],
+ "size": {
+  "x": 4.0,
+  "y": 9.0,
+  "z": 24.0
+ },
+ "report": {
+  "coffers": 24,
+  "windows": 0,
+  "skylights": [],
+  "night": true,
+  "stoneFixtures": 27
+ },
+ "bakeStats": {
+  "max": 0.779078483581543,
+  "p10": 0.022003011777997017,
+  "p50": 0.06527884304523468,
+  "p90": 0.10533823817968369,
+  "p99": 0.12977853417396545,
+  "invalid": 43817
+ },
+ "samples": 512,
+ "bakeSeconds": 17.5,
+ "totalSeconds": 18.3,
+ "night": true
+}

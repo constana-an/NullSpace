@@ -1,0 +1,49 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_S2",
+ "hash": "82f16aa7835752ef354ec0c15ac22e2315fe3de9fca9589f691a98b1a3fc26f3",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "3bca7d6323e39c98f0a6233972d385d52a2d4ccd233abcd23079ef358dfa28c0",
+ "form": "box",
+ "lightmap": 512,
+ "texelsPerMetre": 16.0,
+ "charts": 6,
+ "lightMappedArea": 443,
+ "vertexLitArea": 157,
+ "triangles": 8540,
+ "partTriangles": {
+  "lm": 336,
+  "vx": 8200,
+  "fx": 4
+ },
+ "hiddenFixtures": [],
+ "hiddenParts": [],
+ "openings": [
+  "Socket_S2_1",
+  "Socket_S2_2"
+ ],
+ "size": {
+  "x": 12.0,
+  "y": 6.0,
+  "z": 12.0
+ },
+ "report": {
+  "coffers": 36,
+  "windows": 0,
+  "skylights": [],
+  "night": true,
+  "stoneFixtures": 0
+ },
+ "bakeStats": {
+  "max": 0.772906482219696,
+  "p10": 0.0612318255007267,
+  "p50": 0.10428659617900848,
+  "p90": 0.172938734292984,
+  "p99": 0.24227862060070038,
+  "invalid": 229
+ },
+ "samples": 512,
+ "bakeSeconds": 16.4,
+ "totalSeconds": 16.8,
+ "night": true
+}
