@@ -72,7 +72,9 @@ def load_rooms_cfg(level_id, room_id):
                      # C5M (Level_C5_Monument): box skylights
                      "skylightThroat", "keepFixtures", "sconceSpacing", "sconcePower",
                      # C5M H1 (bshapes.dome_moat)
-                     "pitFloor", "springing", "entablature", "giantSpacing", "cofferTop", "apertureCells", "variantDoors"}
+                     "pitFloor", "springing", "entablature", "giantSpacing", "cofferTop", "apertureCells", "variantDoors",
+                     # C5M D2 (bshapes.crypt_hall)
+                     "hatchThroat", "pierJoint"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
@@ -474,6 +476,8 @@ def main():
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     B = {k: G.Buf(k) for k in ("lm", "vx", "vault", "fx", "occ")}
+    if R.hatches() and cfg.get("form", "box") not in S.HATCH_FORMS:
+        raise ValueError(f"{room_id}: form {cfg.get('form', 'box')} does not cut ceiling hatches")
     rig = S.FORMS[cfg.get("form", "box")](B, R, cfg)
     rects = B["lm"].chart_rects()
     res, dens, placement = G.pack_charts(rects, density)

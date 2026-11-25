@@ -45,8 +45,9 @@ class Room:
             if w.get("wall") not in ("North", "South", "East", "West"):
                 raise ValueError(f"{self.id}: window on {w.get('wall')}: only wall windows are supported")
         for d in self.doors:
-            if d.get("wall") not in ("North", "South", "East", "West"):
-                raise ValueError(f"{self.id}: door {d.get('socketId')} on {d.get('wall')}: only wall doors are supported")
+            # C5M (D2): ceiling hatches are cut by the forms in HATCH_FORMS only (compile_boullee_room checks)
+            if d.get("wall") not in ("North", "South", "East", "West", "Ceiling"):
+                raise ValueError(f"{self.id}: door {d.get('socketId')} on {d.get('wall')}: only wall doors and ceiling hatches are supported")
 
     def wall_frame(self, wall):
         """(inner-face origin at the wall's -U end on the floor, U along the wall (offset axis), outward normal, length)."""
@@ -91,10 +92,28 @@ class Room:
             out.append((cx - h, cx + h, cy - h, cy + h, a))
         return out
 
+    def hatches(self):
+        """(x0, x1, y0, y1, door) per ceiling hatch opening (inside the frame), Blender room-local: offset = +x, offsetZ = +y
+        is the opening's centre (GreyboxRoomSolver.HatchCenter); width runs across the hatch's up, height along it."""
+        out = []
+        for d in self.doors:
+            if d["wall"] != "Ceiling":
+                continue
+            w, h = d.get("width", 2.2), d.get("height", 2.2)
+            along_x = d.get("up", "North") in ("East", "West")
+            hx_, hy_ = (h / 2, w / 2) if along_x else (w / 2, h / 2)
+            cx, cy = d.get("offset", 0.0), d.get("offsetZ", 0.0)
+            out.append((cx - hx_, cx + hx_, cy - hy_, cy + hy_, d))
+        return out
+
     def openings(self):
         """Opening markers: (socketId, centre 1 cm inside the inner face, inward normal)."""
         out = []
+        for (x0, x1, y0, y1, d) in self.hatches():
+            out.append((d["socketId"], V(((x0 + x1) / 2, (y0 + y1) / 2, self.H - OPEN_MARGIN)), V((0, 0, -1))))
         for d in self.doors:
+            if d["wall"] == "Ceiling":
+                continue
             o, U, N, L = self.wall_frame(d["wall"])
             c = o + U * (d.get("offset", 0.0) + L / 2) + V((0, 0, d.get("elevation", 0.0) + d.get("height", 2.2) / 2)) - N * OPEN_MARGIN
             out.append((d["socketId"], c, -N))
@@ -1305,12 +1324,13 @@ def barrel_vault(B, r, H, y0, y1, m, sun, THROAT, cfg):
     return report, portals
 
 
-def flat_oculus_ceiling(B, R, cfg, oc, OS, THROAT, sun, ix0, ix1, iy0, iy1, H):
-    """The pit hall's flat coffered ceiling with a square oculus (A5 - A12; unchanged), returns (report, portals)."""
+def flat_oculus_ceiling(B, R, cfg, oc, OS, THROAT, sun, ix0, ix1, iy0, iy1, H, extra_holes=()):
+    """The pit hall's flat coffered ceiling with a square oculus (A5 - A12; unchanged), returns (report, portals).
+    C5M: extra_holes (x0, x1, y0, y1) are cut too (D2's ceiling hatch)."""
     lm, fx = B["lm"], B["fx"]
     Z = V((0, 0, 1))
     # A5: a coffered ceiling inside the cornice (about 2.6 m coffers); the coffers round the oculus stay flat
-    holes = [(oc.x - OS / 2, oc.x + OS / 2, oc.y - OS / 2, oc.y + OS / 2)] if oc else []
+    holes = ([(oc.x - OS / 2, oc.x + OS / 2, oc.y - OS / 2, oc.y + OS / 2)] if oc else []) + list(extra_holes)
     report = dict(coffers=coffered_ceiling(B, ix0, ix1, iy0, iy1, H, max(1, round((ix1 - ix0) / 2.6)),
                                            max(1, round((iy1 - iy0) / 2.6)), 0.34, 0.32, holes))
     if oc:
@@ -1951,5 +1971,291 @@ def dome_moat(B, R, cfg):
     rig["hidden_fixtures"] = [b_[0] for b_ in blocks] + stone
     return rig
 
+# ------------------------------------------------------------------------------------------------ C5M crypt over a chasm
 
-FORMS = {"domeHall": dome_hall, "box": box_room, "pitHall": pit_hall, "domeMoat": dome_moat}
+def _merge_runs(blocks, E=0.01):
+    """Blocks [(ids, lo, hi, flags)] whose y and z extents match and that touch along x are merged into one run (D2's
+    pier screens: 15 piers, two runs either side of the slit). Returns [(ids, lo, hi, flags, joints_x)]."""
+    rows = sorted(blocks, key=lambda b: (round(b[1].y, 2), round(b[2].y, 2), round(b[1].z, 2), round(b[2].z, 2), b[1].x))
+    out = []
+    for (ids, lo, hi, fl) in rows:
+        if out:
+            pids, plo, phi, pfl, pj = out[-1]
+            if (abs(plo.y - lo.y) < E and abs(phi.y - hi.y) < E and abs(plo.z - lo.z) < E and abs(phi.z - hi.z) < E
+                    and abs(phi.x - lo.x) < E and pfl == fl):
+                out[-1] = (pids + ids, plo, V((hi.x, phi.y, phi.z)), pfl, pj + [lo.x])
+                continue
+        out.append((list(ids), V(lo), V(hi), fl, []))
+    return out
+
+
+def crypt_hall(B, R, cfg):
+    """C5M (Level_C5_Monument D2, "light is the way"): a low dark stone crypt over a chasm. Gameplay data from the level
+    JSON: the room's shadow surface (its area = the chasm, its height = the banks' tops), Block fixtures (banks from
+    the floor to the surface; the pier screen, the stair, the mirror's post), the mirror (a square oculus in the flat
+    coffered ceiling where the sun passes on its way to it, a short throat: H1's moat floor is 2 m above), casters and
+    cranks (bake-only stand-ins) and the ceiling hatch the tomb stone drops through (a stone-lined hole; the greybox
+    frame is hidden). The chasm's art floor is pitDepth under the banks (nothing lies under D2; the pit trigger returns
+    the player long before); the walls, the banks' chasm faces and the piers go down to it. Piers that are casters are
+    drawn 3 cm proud of the gameplay block (their hidden renderers still cast the real-time shadow). The chasm is never
+    lit from below (§18.4 ⑤); the only daylight is the oculus. Collision is never here."""
+    level = R.level
+    hx, hy, H = R.sx / 2, R.sy / 2, R.H
+    ox, oy, oz = R.pos
+    rel = lambda w: w - V((ox, oy, oz))
+    lm, vx, fx, occ = B["lm"], B["vx"], B["fx"], B["occ"]
+    Z = V((0, 0, 1))
+    E = 0.01
+    surfs = [s_ for s_ in level.get("shadowSurfaces", []) if s_.get("roomId") == R.id]
+    if len(surfs) != 1:
+        raise ValueError(f"{R.id}: a crypt hall needs exactly one shadow surface")
+    sf = surfs[0]
+    zp = sf["y"] - oz
+    ar = sf["area"]
+    ch = (ar["xMin"] - ox, ar["xMax"] - ox, ar["zMin"] - oy, ar["zMax"] - oy)       # the chasm (x0, x1, y0, y1)
+    zb = zp - cfg.get("pitDepth", 12.0)
+    in_ch = lambda x, y: ch[0] - E < x < ch[1] + E and ch[2] < y < ch[3]
+    casters = [(rel(_u2b(c_["center"])), _u2b(c_["size"])) for c_ in level.get("casters", []) if c_.get("roomId") == R.id]
+
+    def is_caster(lo, hi):
+        for (c_, sz) in casters:
+            a, b = c_ - sz / 2, c_ + sz / 2
+            if all(min(hi[i], b[i]) - max(lo[i], a[i]) > E for i in range(3)):
+                return True
+        return False
+
+    raw = []
+    for f in R.fixtures:
+        if f.get("type") != "Block":
+            continue
+        c_, sz = _u2b(f["center"]), _u2b(f["size"])
+        lo, hi = c_ - sz / 2, c_ + sz / 2
+        bank = abs(hi.z - zp) < 0.05 and lo.z < 0.05
+        pit = lo.z < 0.05 and in_ch((lo.x + hi.x) / 2, (lo.y + hi.y) / 2)     # stands in the chasm: drawn down to zb
+        raw.append(([f["id"]], lo, hi, ("bank" if bank else ("caster" if is_caster(lo, hi) else "stone"), pit)))
+    if not any(b[3][0] == "bank" for b in raw):
+        raise ValueError(f"{R.id}: no bank (Block from the floor to the shadow surface height {zp})")
+    blocks = _merge_runs([b for b in raw if b[3][0] == "caster"]) + [(b[0], b[1], b[2], b[3], []) for b in raw if b[3][0] != "caster"]
+
+    # every vertical face of every block, with the z range it is drawn over: a face that looks into the chasm (or
+    # belongs to a block standing in it) goes down to the art pit floor
+    faces = []        # (block index, axis, side, plane, ua, ub, z0, z1)
+    for bi, (ids, lo, hi, (kind, pit), _) in enumerate(blocks):
+        for axis in (0, 1):
+            for side in (-1, 1):
+                plane = (lo if side < 0 else hi)[axis]
+                lim = hx if axis == 0 else hy
+                if abs(abs(plane) - lim) < E:
+                    continue                                    # against a wall
+                ua, ub = (lo.y, hi.y) if axis == 0 else (lo.x, hi.x)
+                mid = (ua + ub) / 2
+                ox_, oy_ = (plane + side * 0.05, mid) if axis == 0 else (mid, plane + side * 0.05)
+                down = pit or in_ch(ox_, oy_)
+                faces.append((bi, axis, side, plane, ua, ub, zb if down else lo.z, hi.z))
+
+    def face_holes(fi):
+        bi, axis, side, plane, ua, ub, z0, z1 = faces[fi]
+        holes = []
+        for (bj, ax2, sd2, pl2, ua2, ub2, z02, z12) in faces:
+            if bj == bi or ax2 != axis or sd2 != -side or abs(pl2 - plane) > E:
+                continue
+            a, b = max(ua, ua2), min(ub, ub2)
+            c0, c1 = max(z0, z02), min(z1, z12)
+            if b - a > E and c1 - c0 > E:
+                holes.append((a - ua, b - ua, c0 - z0, c1 - z0))
+        return holes
+
+    # room floor (outside the chasm and the blocks) and the chasm's art floor far below
+    foot = lambda b: (b[1].x + hx, b[2].x + hx, b[1].y + hy, b[2].y + hy)
+    G.grid_rect(lm, V((-hx, -hy, 0)), (1, 0, 0), (0, 1, 0), R.sx, R.sy,
+                [foot(b) for b in blocks if b[1].z < E] + [(ch[0] + hx, ch[1] + hx, ch[2] + hy, ch[3] + hy)],
+                cfg.get("floor", "slab_floor"), (0, 0, 1), "floor")
+    G.grid_rect(lm, V((ch[0], ch[2], zb)), (1, 0, 0), (0, 1, 0), ch[1] - ch[0], ch[3] - ch[2],
+                [(b[1].x - ch[0], b[2].x - ch[0], b[1].y - ch[2], b[2].y - ch[2]) for b in blocks if b[3][1]],
+                "pit_floor", (0, 0, 1), "pit_floor")
+
+    # walls: 0 .. the cornice, and down to the art pit floor where they stand over the chasm; giant pilasters from
+    # whatever is under them (the pit floor over the chasm, the floor, a bank) to the cornice, clear of blocks and doors
+    CH, CD = cfg.get("corniceHeight", 0.62), cfg.get("corniceDepth", 0.42)
+    cz = H - CH
+    for wall in ("North", "South", "East", "West"):
+        o, U, N, L = R.wall_frame(wall)
+        o, U, N = V(o), V(U), V(N)
+        holes = R.door_holes(wall)
+        if any(h[3] + h[4].get("frameThickness", 0.15) + ARCH_W > cz - 0.02 for h in holes):
+            raise ValueError(f"{R.id}: a {wall} door surround reaches the cornice")
+        # the wall's u range over the chasm
+        if wall in ("East", "West"):
+            cu0, cu1 = ch[2] + hy, ch[3] + hy
+            touches = (lambda b: b[2].x > hx - E) if wall == "East" else (lambda b: b[1].x < -hx + E)
+            span = lambda b: (b[1].y + hy, b[2].y + hy)
+            reach = abs(ch[1] if wall == "East" else ch[0]) > hx - E
+        else:
+            cu0, cu1 = ch[0] + hx, ch[1] + hx
+            touches = (lambda b: b[2].y > hy - E) if wall == "North" else (lambda b: b[1].y < -hy + E)
+            span = lambda b: (b[1].x + hx, b[2].x + hx)
+            reach = abs(ch[3] if wall == "North" else ch[2]) > hy - E
+        cut = [h[:4] for h in holes] + bed_rects(holes, cz - 0.01)
+        on_wall = [b for b in blocks if touches(b)]
+        for b in on_wall:
+            u0, u1 = span(b)
+            cut.append((u0, u1, b[1].z, min(b[2].z, cz)))
+        G.grid_rect(lm, o, U, Z, L, cz, cut, "wall", -N, ("wall", wall))
+        if reach:
+            strip = [(u0 - cu0, u1 - cu0, 0.0, -zb) for b in on_wall if b[3][1] for (u0, u1) in [span(b)]]
+            G.grid_rect(lm, o + U * cu0 + Z * zb, U, Z, cu1 - cu0, -zb, strip, "pit_low", -N, ("pitwall", wall))
+        door_reveals_and_closets(B, R, wall, o, U, N, holes)
+        door_niche(B, R, wall, o, U, N, holes, cz - 0.01)
+        # what stands under each metre of the wall: the highest block against it, else the pit floor / the floor
+        def base(u):
+            top = None
+            for b in on_wall:
+                a0, a1 = span(b)
+                if a0 - E < u < a1 + E:
+                    top = max(top or -1e9, b[2].z)
+            if top is not None:
+                return round(top, 3)
+            return round(zb, 3) if reach and cu0 < u < cu1 else 0.0
+        step_u = 0.05
+        runs, u = [], 0.0
+        while u < L - 1e-6:
+            bz = base(u + step_u / 2)
+            if runs and runs[-1][2] == bz:
+                runs[-1][1] = u + step_u
+            else:
+                runs.append([u, u + step_u, bz])
+            u += step_u
+        pt = lambda uu, v, d, o=o, U=U, N=N: o + U * uu + Z * v - N * d
+        clear = [(h[0] - 0.9, h[1] + 0.9) for h in holes]
+        for (a, b_, bz) in runs:
+            if cz - bz < 2.0:
+                continue
+            walk = bz > zb + E          # over a floor or a bank: shallow; over the chasm: the giant order
+            pw = cfg.get("giantWidth", 1.2) if not walk else 0.9
+            pp = cfg.get("giantProud", 0.45) if not walk else 0.2
+            a2, b2 = a + 1.0 + pw / 2, b_ - 1.0 - pw / 2
+            if b2 < a2 - 1e-6:
+                continue
+            n_p = max(1, int((b2 - a2) / cfg.get("giantSpacing", 3.6)) + 1)
+            for k in range(n_p):
+                uu = a2 + (b2 - a2) * (k / (n_p - 1) if n_p > 1 else 0.5)
+                if any(c0 < uu < c1 for (c0, c1) in clear):
+                    continue
+                pilaster(vx, pt, U, Z, N, uu, bz, cz, w=pw, proud=pp, base_h=0.55, cap_h=0.4,
+                         base_key="pilaster", cap_key="pilaster")
+    ring_sweep(vx, hx, hy, cz, cornice_profile(CH, CD), "cornice", step=0.4)
+
+    # blocks: tops and the visible parts of their sides; piers proud and jointed; below the floor = dark pit stone
+    GROOVE, GD = cfg.get("pierJoint", 0.24), cfg.get("pierJoint", 0.24) / 2
+    stone_ids = []
+    for fi, (bi, axis, side, plane, ua, ub, z0, z1) in enumerate(faces):
+        ids, lo, hi, (kind, pit), joints = blocks[bi]
+        inf = 0.03 if kind == "caster" else 0.0
+        n = V((side, 0, 0)) if axis == 0 else V((0, side, 0))
+        Uax = V((0, 1, 0)) if axis == 0 else V((1, 0, 0))
+        pl = plane + side * inf
+        ua_i, ub_i = ua - inf, ub + inf
+        o_ = V((pl, ua_i, z0)) if axis == 0 else V((ua_i, pl, z0))
+        holes = [(a + inf, b + inf, c0, c1) for (a, b, c0, c1) in face_holes(fi)]
+        top = z1 + inf - z0
+        grooves = [(j - ua + inf - GROOVE / 2, j - ua + inf + GROOVE / 2) for j in joints] if axis == 1 else []
+        holes += [(g0, g1, 0.0, top) for (g0, g1) in grooves]
+        # a face that drops into the chasm reads as the pit's coursed wall; piers their own stone; stair and the
+        # banks' faces onto the floor as risers
+        key_hi = "plinth" if kind == "caster" else ("pit" if z0 < -E else "riser")
+        # above the floor: the block's own stone; below it (in the chasm) the dark pit courses
+        lo_part = max(0.0, min(top, 0.0 - z0))
+        if lo_part > E:
+            G.grid_rect(lm, o_, Uax, Z, ub_i - ua_i, lo_part, [h for h in holes if h[2] < lo_part - E], "pit_low", n,
+                        ("side", fi, "low"))
+        if top - lo_part > E:
+            G.grid_rect(lm, o_ + Z * lo_part, Uax, Z, ub_i - ua_i, top - lo_part,
+                        [(a, b, max(0.0, c0 - lo_part), c1 - lo_part) for (a, b, c0, c1) in holes if c1 > lo_part + E],
+                        key_hi, n, ("side", fi))
+        for (g0, g1) in grooves:        # a V joint between two piers: two 45-degree chamfers (each pier reads whole)
+            # only where the face shows (not where a bank covers it: the recess would open a slot into the bank)
+            gz = max([0.0] + [c1 for (a, b, c0, c1) in holes if a < g1 - E and b > g0 + E and (b - a) > GROOVE + E])
+            if top - gz < E:
+                continue
+            p0, p1 = o_ + Uax * g0 + Z * gz, o_ + Uax * g1 + Z * gz
+            pm = o_ + Uax * ((g0 + g1) / 2) - n * GD + Z * gz
+            h_ = top - gz
+            _vq(vx, [p0, pm, pm + Z * h_, p0 + Z * h_], key_hi, (n + Uax).normalized())
+            _vq(vx, [pm, p1, p1 + Z * h_, pm + Z * h_], key_hi, (n - Uax).normalized())
+    for (ids, lo, hi, (kind, pit), joints) in blocks:
+        inf = 0.03 if kind == "caster" else 0.0
+        x0, y0 = lo.x - inf, lo.y - inf
+        x1, y1 = hi.x + inf, hi.y + inf
+        zt = hi.z + inf
+        key = "slab_floor" if kind == "bank" else "tread"
+        G.grid_rect(lm, V((x0, y0, zt)), (1, 0, 0), (0, 1, 0), x1 - x0, y1 - y0, [], key, (0, 0, 1), ("top", ids[0]))
+        stone_ids += ids
+
+    # the ceiling hatch the tomb stone drops through: a stone lining through the slab and a frame flush with the
+    # ceiling where the greybox frame was (hidden); a dark closet above it for the bake
+    hatches = R.hatches()
+    hidden_parts = []
+    hatch_holes = []
+    for (x0, x1, y0, y1, d) in hatches:
+        f_ = d.get("frameThickness", 0.15)
+        hatch_holes.append((x0 - f_, x1 + f_, y0 - f_, y1 + f_))
+        lin = cfg.get("hatchThroat", 0.6)
+        for (a, b_, n) in (((x0, y0), (x1, y0), (0, 1, 0)), ((x1, y0), (x1, y1), (-1, 0, 0)), ((x1, y1), (x0, y1), (0, -1, 0)),
+                           ((x0, y1), (x0, y0), (1, 0, 0))):
+            _vq(vx, [V((a[0], a[1], H)), V((b_[0], b_[1], H)), V((b_[0], b_[1], H + lin)), V((a[0], a[1], H + lin))], "surround", n)
+        ring = [((x0 - f_, y0 - f_), (x1 + f_, y0)), ((x0 - f_, y1), (x1 + f_, y1 + f_)), ((x0 - f_, y0), (x0, y1)), ((x1, y0), (x1 + f_, y1))]
+        for ((a0, b0), (a1, b1)) in ring:
+            _vq(vx, [V((a0, b0, H)), V((a0, b1, H)), V((a1, b1, H)), V((a1, b0, H))], "darkstone", (0, 0, -1))
+        G.box(occ, V(((x0 + x1) / 2, (y0 + y1) / 2, H + lin + 0.6)), V((x1 - x0 + 0.6, y1 - y0 + 0.6, 1.2)), "band", mode=P.VERTEX)
+        hidden_parts += [f"DoorFrame_{d['socketId']}_{e}" for e in ("South", "North", "West", "East")]
+
+    # flat coffered ceiling with a square oculus over the mirror (pit_hall's), clear of the cornice and the hatch
+    sun = (level.get("sun", {}) or {}).get("direction") or {"x": -0.05, "y": -1.0, "z": 0.18}
+    sun = _u2b(sun).normalized()
+    mirrors = [m_ for m_ in level.get("mirrors", []) if m_.get("roomId") == R.id]
+    OS = cfg.get("oculusSize", 2.6)
+    THROAT = cfg.get("oculusThroat", 1.2)
+    oc = None
+    m_off = CD + 0.12
+    if mirrors:
+        m_ = rel(_u2b(mirrors[0]["position"]))
+        rise = (H - m_.z) / max(0.05, -sun.z)
+        e = m_ - sun * rise
+        oc = V((min(max(e.x, -hx + OS / 2 + m_off), hx - OS / 2 - m_off), min(max(e.y, -hy + OS / 2 + m_off), hy - OS / 2 - m_off), H))
+        for (a0, a1, b0, b1) in hatch_holes:
+            if oc.x - OS / 2 < a1 and oc.x + OS / 2 > a0 and oc.y - OS / 2 < b1 and oc.y + OS / 2 > b0:
+                raise ValueError(f"{R.id}: the oculus over the mirror overlaps the ceiling hatch")
+    report, portals = flat_oculus_ceiling(B, R, cfg, oc, OS, THROAT, sun, -hx + CD, hx - CD, -hy + CD, hy - CD, H,
+                                          extra_holes=hatch_holes)
+    if oc is not None:
+        report["oculusMiss"] = round(math.hypot(oc.x - e.x, oc.y - e.y), 3)     # sun pool off the mirror's centre
+
+    # bake-only stand-ins for the run-time props: the mirror, its cranks (the casters are the piers themselves)
+    for mm in mirrors:
+        m_ = rel(_u2b(mm["position"]))
+        G.box(occ, V((m_.x, m_.y, m_.z)), V((2.4, 0.5, 2.4)), "band", mode=P.VERTEX)
+        for k in mm.get("cranks", []):
+            kp = rel(_u2b(k["position"]))
+            G.box(occ, V((kp.x, kp.y, kp.z + 0.68)), V((0.8, 0.8, 1.36)), "band", mode=P.VERTEX)
+
+    lights = [dict(kind="area", pos=(0, 0, H - 0.4), dir=(0, 0, -1), size=min(R.sx, R.sy) * 0.5,
+                   power=cfg.get("fillPower", 260.0), colour=_col(cfg, "fillColour", (0.86, 0.88, 0.95))),
+              dict(kind="area", pos=(0, 0, zp + 0.3), dir=(0, 0, 1), size=cfg.get("bounceSize", 12.0),
+                   power=cfg.get("bouncePower", 90.0), colour=_col(cfg, "bounceColour", (1.0, 0.90, 0.78)))]
+    # a small warm lamp in front of each wall door, so the way in and on reads in the dark
+    for (sock, c_, n) in R.openings():
+        c_, n = V(c_), V(n)
+        if abs(n.z) > 0.5:
+            continue
+        lights.append(dict(kind="area", pos=tuple(c_ + n * 1.0 + Z * 1.5), dir=(0, 0, -1), size=0.9,
+                           power=cfg.get("doorLamps", {}).get(sock, cfg.get("doorLampPower", 25.0)),
+                           colour=_col(cfg, "lampColour", (1.0, 0.74, 0.46))))
+    report.update(pit=dict(compiled=True, bottom=round(zb, 3), surface=round(zp, 3)), stoneFixtures=len(stone_ids),
+                  pierRuns=sum(1 for b in blocks if b[3][0] == "caster"), hatches=[h[4]["socketId"] for h in hatches])
+    return dict(lights=lights, sky=True, sun=True, report=report, realtime_sun=True, portals=portals,
+                hidden_fixtures=stone_ids, hidden_parts=hidden_parts)
+
+
+FORMS = {"domeHall": dome_hall, "box": box_room, "pitHall": pit_hall, "domeMoat": dome_moat, "cryptHall": crypt_hall}
+# C5M: the forms that cut ceiling hatches (any other form refuses a room with one)
+HATCH_FORMS = {"cryptHall"}

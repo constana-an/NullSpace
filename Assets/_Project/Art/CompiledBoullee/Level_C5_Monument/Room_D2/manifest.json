@@ -1,0 +1,109 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_D2",
+ "hash": "595c40d6ee56410b40e5e09714c1be8d8947914d5721d5bf705f4bc8d7f5632a",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "a776d01bd221d7553d829e207de5a48a93e41ff506601f602df181dec6c24d81",
+ "form": "cryptHall",
+ "lightmap": 2048,
+ "texelsPerMetre": 16.0,
+ "charts": 72,
+ "lightMappedArea": 3038,
+ "vertexLitArea": 1379,
+ "triangles": 38694,
+ "partTriangles": {
+  "lm": 2154,
+  "vx": 36412,
+  "fx": 128
+ },
+ "hiddenFixtures": [
+  "D2_Pier01",
+  "D2_Pier02",
+  "D2_Pier03",
+  "D2_Pier04",
+  "D2_Pier05",
+  "D2_Pier06",
+  "D2_Pier07",
+  "D2_Pier08",
+  "D2_Pier09",
+  "D2_Pier10",
+  "D2_Pier11",
+  "D2_Pier12",
+  "D2_Pier13",
+  "D2_Pier14",
+  "D2_Pier15",
+  "D2_NearLanding",
+  "D2_NearBank",
+  "D2_FarBank",
+  "D2_Step01",
+  "D2_Step02",
+  "D2_Step03",
+  "D2_Step04",
+  "D2_Step05",
+  "D2_Step06",
+  "D2_Step07",
+  "D2_Step08",
+  "D2_Step09",
+  "D2_Step10",
+  "D2_Step11",
+  "D2_Step12",
+  "D2_Step13",
+  "D2_Step14",
+  "D2_Step15",
+  "D2_Step16",
+  "D2_MirrorPost"
+ ],
+ "hiddenParts": [
+  "DoorFrame_Socket_D2_H_South",
+  "DoorFrame_Socket_D2_H_North",
+  "DoorFrame_Socket_D2_H_West",
+  "DoorFrame_Socket_D2_H_East"
+ ],
+ "openings": [
+  "Socket_D2_H",
+  "Socket_D2_S",
+  "Socket_D2_N"
+ ],
+ "size": {
+  "x": 30.0,
+  "y": 9.0,
+  "z": 30.0
+ },
+ "report": {
+  "coffers": 115,
+  "shaft": {
+   "x": -4.52,
+   "y": 9.6,
+   "z": 13.16,
+   "half": 1.3
+  },
+  "oculusMiss": 0.052,
+  "pit": {
+   "compiled": true,
+   "bottom": -8.0,
+   "surface": 4.0
+  },
+  "stoneFixtures": 35,
+  "pierRuns": 2,
+  "hatches": [
+   "Socket_D2_H"
+  ]
+ },
+ "bakeStats": {
+  "max": 7.420135498046875,
+  "p10": 0.0060540153644979,
+  "p50": 0.057366352528333664,
+  "p90": 0.1793619841337204,
+  "p99": 1.240810513496399,
+  "invalid": 6374
+ },
+ "samples": 512,
+ "bakeSeconds": 55.0,
+ "totalSeconds": 55.7,
+ "realtimeSun": true,
+ "sunTravel": {
+  "x": -0.04915,
+  "y": -0.98299,
+  "z": 0.17694
+ }
+}

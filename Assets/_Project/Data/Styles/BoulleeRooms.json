@@ -280,6 +280,19 @@
       "floor": "slab_floor",
       "lampPower": 14.0,
       "bouncePower": 2.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_D2",
+      "form": "cryptHall",
+      "floor": "slab_floor",
+      "pitDepth": 12.0,
+      "oculusSize": 2.6,
+      "oculusThroat": 1.2,
+      "fillPower": 700.0,
+      "bouncePower": 220.0,
+      "doorLampPower": 25.0,
+      "diffuseBounces": 6
     }
   ]
 }
