@@ -45,7 +45,6 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return LoadAndSettle();
             Assert.AreEqual("Room_A", RoomName);
-            Assert.IsTrue(Mirror.IsContinuous);
             Assert.AreEqual(-60f, Mirror.Yaw, 1e-3f);
             Assert.IsFalse(Surface.IsSolidAt(B(1.5f, 0f)), "no bridge over the chasm at the start");
 

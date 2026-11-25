@@ -58,7 +58,7 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void Version2_MirrorStepsBecomeYaws()
+        public void Version2_MirrorStepsResetToInitialYaw_WithWarning()
         {
             const string v2 = "{\"version\":2,\"levelId\":\"Ch5_T\",\"layoutHash\":\"h\",\"graph\":{\"links\":[],\"folds\":[],\"cut\":[]," +
                               "\"discovered\":[],\"powered\":[],\"revealed\":[]},\"mirrors\":[{\"id\":\"M_1\",\"step\":2}]}";
@@ -66,10 +66,10 @@ namespace NullSpace.Tests.EditMode
             WorldSnapshot snapshot = WorldSnapshot.FromJson(v2);
             Assert.AreEqual(3, snapshot.version, "upgraded in memory");
             Assert.DoesNotThrow(() => snapshot.ValidateMechanics(layout));
-            Assert.AreEqual(12.5f, snapshot.MirrorYaws(layout)["M_1"], "step 2 of [-37.5, -12.5, 12.5, 37.5]");
+            UnityEngine.TestTools.LogAssert.Expect(UnityEngine.LogType.Warning,
+                new System.Text.RegularExpressions.Regex("M_1"));
+            Assert.AreEqual(-37.5f, snapshot.MirrorYaws(layout)["M_1"], "v2 step resets to initialYaw");
             Assert.AreEqual("mirror M_1 step=2", snapshot.StateText());
-            snapshot.mirrors[0].step = 4;
-            Assert.Throws<FormatException>(() => snapshot.ValidateMechanics(layout), "v2 step out of range");
             snapshot.RecordMirrorYaws(new Dictionary<string, float> { ["M_1"] = -37.5f });
             Assert.AreEqual("mirror M_1 yaw=-37.5", snapshot.StateText(), "re-recorded: yaws from now on");
         }
@@ -114,7 +114,7 @@ namespace NullSpace.Tests.EditMode
             Bad(s => s.scales[0].roomId = "Room_Q", "unknown room 'Room_Q'");
             Bad(s => s.scales[0].level = "Triple", "level 'Triple'");
             Bad(s => s.scales.Add(new WorldSnapshot.RoomScaleData { roomId = "Room_S", level = "One" }), "twice");
-            Bad(s => s.mirrors[0].yaw = 13f, "none of its yawSteps");
+            Bad(s => s.mirrors[0].yaw = 50f, "outside its yawRange");
             Bad(s => s.mirrors[0].id = "M_9", "unknown mirror 'M_9'");
             Bad(s => s.figures.Add("F_9"), "unknown figure 'F_9'");
             Bad(s => s.figures.Add("F_1"), "twice");

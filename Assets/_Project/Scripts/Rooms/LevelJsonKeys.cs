@@ -25,7 +25,7 @@ namespace NullSpace.Rooms
         };
         static readonly string[] PoseKeys = { "roomId", "pose" };
         static readonly string[] PitKeys = { "id", "roomId", "center", "size", "returnTo" };
-        static readonly string[] MirrorKeys = { "id", "roomId", "position", "tilt", "yawSteps", "initial", "yawRange", "initialYaw", "wideRange", "cranks" };
+        static readonly string[] MirrorKeys = { "id", "roomId", "position", "tilt", "yawRange", "initialYaw", "wideRange", "cranks" };
         static readonly string[] CrankKeys = { "id", "position" };
         static readonly string[] SurfaceKeys = { "id", "roomId", "rule", "y", "area", "pitReturn", "mirror" };
         static readonly string[] AreaKeys = { "xMin", "xMax", "zMin", "zMax" };
@@ -91,6 +91,8 @@ namespace NullSpace.Rooms
                 if (!(items[i] is Obj o)) continue;
                 string id = o.Get("id") as string;
                 string where = $"Level '{level}': {what} '{(string.IsNullOrEmpty(id) ? "#" + i : id)}'";
+                if (what == "mirror" && o.Has("yawSteps"))
+                    throw new FormatException($"{where}: yawSteps is no longer supported; use yawRange + initialYaw.");
                 Keys(o, where, allowed);
                 inner(o, where);
             }
@@ -123,6 +125,13 @@ namespace NullSpace.Rooms
                 foreach (KeyValuePair<string, object> pair in Pairs)
                     if (pair.Key == key) return pair.Value;
                 return null;
+            }
+
+            public bool Has(string key)
+            {
+                foreach (KeyValuePair<string, object> pair in Pairs)
+                    if (pair.Key == key) return true;
+                return false;
             }
         }
 

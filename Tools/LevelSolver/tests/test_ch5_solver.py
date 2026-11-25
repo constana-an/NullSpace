@@ -69,13 +69,8 @@ class SandboxTests(unittest.TestCase):
     def test_shadow_01(self):
         r = self.solve('Sandbox_Shadow_01')
         self.assertTrue(r['solvable'])
-        # Support model (user 2026-11-24, thin strips walkable): at step 2 a sliver of P1's shadow already reaches the
-        # island, so the third turn can also be made there; both orders are 5 moves.
-        self.assertEqual(sorted(r['solutions']), [
-            ['mirror M_1 0->1 @Crank_Near', 'mirror M_1 1->2 @Crank_Near', 'mirror M_1 2->3 @Crank_Island',
-             'mirror M_1 3->0 @Crank_Island', 'traverse H_01->E_01'],
-            ['mirror M_1 0->1 @Crank_Near', 'mirror M_1 1->2 @Crank_Near', 'mirror M_1 2->3 @Crank_Near',
-             'mirror M_1 3->0 @Crank_Island', 'traverse H_01->E_01']])
+        self.assertEqual(r['solutions'], [
+            ['mirror M_1 -31.25->25.75 @Crank_Near', 'mirror M_1 25.75->-31.25 @Crank_Island', 'traverse H_01->E_01']])
         self.assertEqual(r['dead_state_count'], 0)
         self.assert_unsolvable('Sandbox_Shadow_01', 'mirror', 'mirror:M_1')
         self.assertTrue(self.solve('Sandbox_Shadow_01', 'box')['solvable'], 'the box is only a caster here')
@@ -194,7 +189,7 @@ class MechanicTests(unittest.TestCase):
     def test_mirror_turn_needs_a_reachable_crank(self):
         lv = Level(load('Sandbox_Shadow_01'))
         moves = [mv for mv, _ in lv.moves(lv.initial())]
-        self.assertIn(('mirror', 'M_1', 0, 1, 'Crank_Near'), moves)
+        self.assertIn(('mirror', 'M_1', -31.25, 25.75, 'Crank_Near'), moves)
         self.assertFalse(any(mv[0] == 'mirror' and mv[4] == 'Crank_Island' for mv in moves), 'island crank out of reach')
 
     def test_continuous_mirror_windows(self):
@@ -202,7 +197,6 @@ class MechanicTests(unittest.TestCase):
         a grab turns to any other window; the solution names the windows' middle yaws."""
         level = load('Sandbox_Shadow_01')
         m = level['mirrors'][0]
-        del m['yawSteps'], m['initial']
         m['yawRange'], m['initialYaw'] = [-45, 45], -40
         lv = Level(level)
         ws = lv.ch5.mirror_windows('M_1')
@@ -228,7 +222,6 @@ class MechanicTests(unittest.TestCase):
         """Box spots in the mirror's room are part of the window signature (one set per placement, [0] = no box)."""
         level = load('Sandbox_Shadow_01')
         m = level['mirrors'][0]
-        del m['yawSteps'], m['initial']
         m['yawRange'], m['initialYaw'] = [-45, 45], -40
         lv = Level(level)
         configs = lv.ch5.mirror_box_configs('M_1')
@@ -240,7 +233,6 @@ class MechanicTests(unittest.TestCase):
         import check_ch5
         level = load('Sandbox_Shadow_01')
         m = level['mirrors'][0]
-        del m['yawSteps'], m['initial']
         m['yawRange'], m['initialYaw'] = [-11.5, 12], -11.5    # the far bridge only in [-11.5, -10.75] (support model + jumps)
         with self.assertRaises(check_ch5.Ch5Error) as ctx:
             Level(level)

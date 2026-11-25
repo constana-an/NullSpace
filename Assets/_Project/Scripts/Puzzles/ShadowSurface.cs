@@ -38,11 +38,9 @@ namespace NullSpace.Puzzles
 
         public string Id => surfaceId;
         public ShadowSurfaceModel Model { get; private set; }
-        public int Step { get; private set; } = -1;
-        public int PreviewStep { get; private set; } = -1;
-        /// <summary>Continuous mirrors: the yaw the cells and colliders are at (NaN for a stepped mirror / before the first set).</summary>
+        /// <summary>The yaw the cells and colliders are at (NaN before the first set).</summary>
         public float Yaw { get; private set; } = float.NaN;
-        /// <summary>Continuous mirrors: the yaw the mask shows (differs from <see cref="Yaw"/> while the crank turns).</summary>
+        /// <summary>The yaw the mask shows (differs from <see cref="Yaw"/> while the crank turns).</summary>
         public float ShownYaw { get; private set; } = float.NaN;
         /// <summary>Mask-only redraws while turning (tests, frame-time probes).</summary>
         public int MaskRedrawCount { get; private set; }
@@ -53,7 +51,7 @@ namespace NullSpace.Puzzles
         public Texture2D Mask => m_Mask;
         public Renderer SurfaceRenderer => surfaceRenderer;
 
-        bool[] m_Solid, m_Preview, m_Shown;
+        bool[] m_Solid, m_Shown;
         Texture2D m_Mask;
         Color32[] m_Texels;
         MaterialPropertyBlock m_Block;
@@ -89,14 +87,7 @@ namespace NullSpace.Puzzles
             m_Block = new MaterialPropertyBlock();
         }
 
-        /// <summary>Shows step <paramref name="step"/>: cells, colliders, mask. Forces a recompute.</summary>
-        public void SetStep(int step)
-        {
-            Step = step;
-            Recompute();
-        }
-
-        /// <summary>Continuous: cells, colliders and mask at <paramref name="yaw"/>. Forces a recompute.</summary>
+        /// <summary>Cells, colliders and mask at <paramref name="yaw"/>. Forces a recompute.</summary>
         public void SetYaw(float yaw)
         {
             Yaw = yaw;
@@ -106,8 +97,8 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>
-        /// Continuous, while the crank turns: the mask shows <paramref name="yaw"/>; cells and colliders keep
-        /// <see cref="Yaw"/>. Skips the work when the shown yaw moved less than <see cref="MirrorLayout.YawSample"/>.
+        /// While the crank turns: the mask shows <paramref name="yaw"/>; cells and colliders keep <see cref="Yaw"/>.
+        /// Skips the work when the shown yaw moved less than <see cref="MirrorLayout.YawSample"/>.
         /// </summary>
         public void ShowYaw(float yaw, bool force = false)
         {
@@ -119,20 +110,8 @@ namespace NullSpace.Puzzles
             MaskRedrawCount++;
         }
 
-        /// <summary>§3.1.6: outlines step <paramref name="step"/> in the mask without touching the floor; −1 hides it.</summary>
-        public void SetPreview(int step)
-        {
-            if (PreviewStep == step) return;
-            PreviewStep = step;
-            m_Preview = step >= 0 ? Model.Solid(step, BoxCasters()) : null;
-            UploadMask();
-        }
-
         /// <summary>Walkable at <paramref name="world"/> (x / z) now: a platform or a solid cell.</summary>
         public bool IsSolidAt(Vector3 world) => Model != null && Model.IsSolidAt(m_Solid, world);
-
-        /// <summary>Walkable at <paramref name="world"/> in step <paramref name="step"/> with the boxes where they are.</summary>
-        public bool IsSolidAt(Vector3 world, int step) => Model != null && Model.IsSolidAt(Model.Solid(step, BoxCasters()), world);
 
         public bool IsOnBridge(Vector3 feet) => Model != null && Model.IsOnBridge(feet);
 
@@ -140,7 +119,7 @@ namespace NullSpace.Puzzles
         {
             // §3.1.8: boxes are casters. A pushed box moves its shadow; recompute when one moved (cheap: only the
             // polygons' bounding boxes are rasterised).
-            if (Model == null || (Step < 0 && float.IsNaN(Yaw))) return;
+            if (Model == null || float.IsNaN(Yaw)) return;
             if (BoxesMoved()) Recompute();
         }
 
@@ -178,9 +157,8 @@ namespace NullSpace.Puzzles
             foreach (MovableBody body in MovableBody.All)
                 if (body != null && InMyRoom(body)) m_Boxes.Add((body, body.transform.position));
             List<(Vector3 center, Vector3 size)> boxes = BoxCasters();
-            m_Solid = Model.IsContinuous ? Model.SolidAtYaw(Yaw, boxes) : Model.Solid(Step, boxes);
-            if (PreviewStep >= 0) m_Preview = Model.Solid(PreviewStep, boxes);
-            if (m_Shown != null && Model.IsContinuous) m_Shown = Model.SolidAtYaw(ShownYaw, boxes);
+            m_Solid = Model.SolidAtYaw(Yaw, boxes);
+            if (m_Shown != null) m_Shown = Model.SolidAtYaw(ShownYaw, boxes);
             RebuildColliders();
             UploadMask();
             RecomputeCount++;
@@ -216,10 +194,10 @@ namespace NullSpace.Puzzles
         void UploadMask()
         {
             if (m_Mask == null || m_Solid == null) return;
-            m_Texels = Spatial.ShadowMask.Pack(Model.Grid, m_Shown ?? m_Solid, m_Preview, m_Texels);
+            m_Texels = Spatial.ShadowMask.Pack(Model.Grid, m_Shown ?? m_Solid, null, m_Texels);
             m_Mask.SetPixels32(m_Texels);
             m_Mask.Apply(updateMipmaps: false);
-            if (surfaceRenderer != null) Feed(surfaceRenderer, preview: m_Preview != null);
+            if (surfaceRenderer != null) Feed(surfaceRenderer, preview: false);
             foreach (Renderer fog in fogRenderers) if (fog != null) Feed(fog, preview: false);
         }
 

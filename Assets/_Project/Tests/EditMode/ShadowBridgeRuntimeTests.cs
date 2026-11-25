@@ -86,11 +86,12 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void Sandbox_PlatformsAreTheBlocksAtSurfaceHeight()
         {
-            ShadowSurfaceModel model = SandboxSurface();
+            LevelLayout level = Sandbox();
+            ShadowSurfaceModel model = SandboxSurface(level);
             CollectionAssert.AreEquivalent(new[] { "Bank_Near", "Island", "Bank_Far" }, model.Platforms.Select(p => p.id));
             Assert.AreEqual("M_1", model.MirrorId);
             Assert.AreEqual("Pit_H", model.PitId);
-            Assert.AreEqual(4, model.StepCount);
+            Assert.AreEqual((-37.5f, 37.5f, -37.5f), (level.mirrors[0].YawMin, level.mirrors[0].YawMax, level.mirrors[0].StartYaw));
             Assert.IsFalse(model.Grid.IsChasm[model.Grid.CellOf(Island).x + model.Grid.CellOf(Island).y * model.Grid.Nx], "island is not chasm");
         }
 
@@ -98,16 +99,17 @@ namespace NullSpace.Tests.EditMode
         public void Sandbox_OnlyTheIntendedRouteCrossesTheChasm()
         {
             ShadowSurfaceModel model = SandboxSurface();
-            var steps = Enumerable.Range(0, model.StepCount).Select(s => model.Solid(s)).ToArray();
-            for (int s = 0; s < steps.Length; s++)
+            float[] yaws = { -37.5f, -12.5f, 12.5f, 37.5f };
+            var solids = yaws.Select(y => model.SolidAtYaw(y)).ToArray();
+            for (int s = 0; s < solids.Length; s++)
             {
-                HashSet<string> fromNear = Reach(model, steps[s], Near), fromIsland = Reach(model, steps[s], Island);
-                Assert.IsFalse(fromNear.Contains("Bank_Far"), $"step {s}: no direct way from the near bank to the far bank");
-                Assert.AreEqual(s == 3, fromNear.Contains("Island"), $"step {s}: near bank ↔ island only at step 3");
-                Assert.AreEqual(s == 0, fromIsland.Contains("Bank_Far"), $"step {s}: island ↔ far bank only at step 0");
+                HashSet<string> fromNear = Reach(model, solids[s], Near), fromIsland = Reach(model, solids[s], Island);
+                Assert.IsFalse(fromNear.Contains("Bank_Far"), $"yaw {yaws[s]}: no direct way from the near bank to the far bank");
+                Assert.AreEqual(s == 3, fromNear.Contains("Island"), $"yaw {yaws[s]}: near bank ↔ island only at 37.5");
+                Assert.AreEqual(s == 0, fromIsland.Contains("Bank_Far"), $"yaw {yaws[s]}: island ↔ far bank only at -37.5");
             }
-            // Steps 1 and 2 are dead ends: some shadow reaches into the chasm but connects nothing.
-            Assert.Greater(steps[1].Count(c => c) + steps[2].Count(c => c), 0);
+            // Middle yaws (-12.5 and 12.5) are dead ends: some shadow reaches into the chasm but connects nothing.
+            Assert.Greater(solids[1].Count(c => c) + solids[2].Count(c => c), 0);
         }
 
         [Test]
@@ -125,14 +127,15 @@ namespace NullSpace.Tests.EditMode
         public void Box_IsACaster()
         {
             ShadowSurfaceModel model = SandboxSurface();
-            int without = model.Solid(0).Count(c => c);
-            // A box on the near bank right at the edge throws some shadow over the chasm (light travels toward +z at step 0? any step does).
+            float[] yaws = { -37.5f, -12.5f, 12.5f, 37.5f };
+            int without = model.SolidAtYaw(-37.5f).Count(c => c);
+            // A box on the near bank right at the edge throws some shadow over the chasm.
             int best = 0;
-            for (int s = 0; s < model.StepCount; s++)
-                best = Mathf.Max(best, model.Solid(s, new[] { (new Vector3(0f, 13.5f, -6.6f), new Vector3(1f, 3f, 1f)) }).Count(c => c)
-                                       - model.Solid(s).Count(c => c));
-            Assert.Greater(best, 0, "a box adds solid cells in some step");
-            Assert.AreEqual(without, model.Solid(0, new (Vector3, Vector3)[0]).Count(c => c));
+            foreach (float y in yaws)
+                best = Mathf.Max(best, model.SolidAtYaw(y, new[] { (new Vector3(0f, 13.5f, -6.6f), new Vector3(1f, 3f, 1f)) }).Count(c => c)
+                                       - model.SolidAtYaw(y).Count(c => c));
+            Assert.Greater(best, 0, "a box adds solid cells at some yaw");
+            Assert.AreEqual(without, model.SolidAtYaw(-37.5f, new (Vector3, Vector3)[0]).Count(c => c));
         }
 
         [Test]
@@ -143,7 +146,7 @@ namespace NullSpace.Tests.EditMode
             var light = new ShadowSurfaceModel(level, level.shadowSurfaces[0]);
             ShadowSurfaceModel shadow = SandboxSurface();
             Assert.IsTrue(light.LightIsSolid);
-            bool[] a = shadow.Solid(3), b = light.Solid(3);
+            bool[] a = shadow.SolidAtYaw(37.5f), b = light.SolidAtYaw(37.5f);
             int both = 0, neither = 0;
             for (int k = 0; k < a.Length; k++)
             {
@@ -153,31 +156,13 @@ namespace NullSpace.Tests.EditMode
             }
             Assert.AreEqual(0, both, "never solid under both rules");
             Assert.Less(neither, a.Count(c => c) / 4 + 200, "only the one-cell seam along shadow edges is neither");
-            // Mid-bridge at step 3: shadow → floor, light rule → hole; a lit spot → the other way round.
+            // Mid-bridge at yaw 37.5: shadow → floor, light rule → hole; a lit spot → the other way round.
             var mid = new Vector3(0.83f, 12f, -3.5f);
             Assert.IsTrue(shadow.IsSolidAt(a, mid));
             Assert.IsFalse(light.IsSolidAt(b, mid));
             var lit = new Vector3(8f, 12f, 12f);
             Assert.IsFalse(shadow.IsSolidAt(a, lit));
             Assert.IsTrue(light.IsSolidAt(b, lit));
-        }
-
-        // ------------------------------------------------------------------ turn rules
-
-        [Test]
-        public void Turn_RefusedOnTheBridgeAtStart_OtherwiseRunsToTheNextStep()
-        {
-            Assert.AreEqual(MirrorTurnResult.OnBridge, MirrorTurn.Begin(1, 4, playerOnBridge: true, out MirrorTurn none));
-            Assert.IsNull(none);
-            Assert.AreEqual(MirrorTurnResult.Ok, MirrorTurn.Begin(3, 4, playerOnBridge: false, out MirrorTurn turn));
-            Assert.AreEqual(3, turn.From);
-            Assert.AreEqual(0, turn.To, "cyclic");
-            Assert.IsFalse(turn.Tick(0.2f));
-            Assert.Less(turn.LightFactor, 0.9f, "the light dims mid-turn");
-            Assert.IsTrue(turn.Tick(0.3f));
-            Assert.AreEqual(1f, turn.LightFactor, 1e-4f, "full light again at the end");
-            Assert.AreEqual(MirrorTurnResult.OnBridge, MirrorTurn.Commit(playerOnBridge: true), "second check before the commit");
-            Assert.AreEqual(MirrorTurnResult.Ok, MirrorTurn.Commit(playerOnBridge: false));
         }
 
         // ------------------------------------------------------------------ stuck map
@@ -213,7 +198,7 @@ namespace NullSpace.Tests.EditMode
         public void MirrorYaws_RoundTripThroughACheckpointFile_AndKeepTheOtherLists()
         {
             LevelLayout level = Sandbox();
-            float last = level.mirrors[0].yawSteps[3];
+            float last = level.mirrors[0].YawMax;
             var snapshot = new WorldSnapshot { levelId = level.levelId };
             snapshot.RecordMechanics(null, null, new[] { "F_x" });
             snapshot.RecordMirrorYaws(new Dictionary<string, float> { ["M_1"] = last });
@@ -223,7 +208,7 @@ namespace NullSpace.Tests.EditMode
             loaded.figures.Clear();
             Assert.DoesNotThrow(() => loaded.ValidateMechanics(level));
             loaded.mirrors[0].yaw = last + 1f;
-            Assert.Throws<System.FormatException>(() => loaded.ValidateMechanics(level), "not one of the steps");
+            Assert.Throws<System.FormatException>(() => loaded.ValidateMechanics(level), "outside yawRange");
             Assert.AreEqual(0, new WorldSnapshot().MirrorYaws(level).Count, "none listed = every mirror at its initial yaw");
         }
 

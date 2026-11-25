@@ -39,7 +39,7 @@
   "mirrors": [
     {
       "id": "M_1", "roomId": "Room_H", "position": { "x": 0, "y": 15.5, "z": -14.5 }, "tilt": 25.67,
-      "yawSteps": [ -37.5, -12.5, 12.5, 37.5 ], "initial": 0,
+      "yawRange": [ -37.5, 37.5 ], "initialYaw": -37.5,
       "cranks": [
         { "id": "Crank_Near", "position": { "x": 3, "y": 12, "z": -10 } },
         { "id": "Crank_Island", "position": { "x": 1.1, "y": 12, "z": 0.4 } }

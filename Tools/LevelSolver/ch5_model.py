@@ -7,8 +7,7 @@ State = the legacy State plus
   anchor   where the player stands inside the current room: a *patch* name (see below), canonical per state;
   scales   current level of every scalable room ('Half' | 'One' | 'Double'), in level room order;
   revealed permanently revealed anamorph figures (frozenset of ids; timed figures are never stored);
-  mirrors  current yaw step of every mirror, in JSON order; for a continuous (`yawRange`) mirror the index of its
-           current *window* (see mirror_windows).
+  mirrors  current window index of every mirror, in JSON order (see mirror_windows).
 
 Continuous mirrors (Ch5_Mirror_Continuous_Amendment, 2026-11-24): yawRange is sampled every 0.25 degrees; at each sample
 the signature is what every shadow surface of the mirror joins (shadow_links) with no box and with each placement of
@@ -58,9 +57,9 @@ Moves added by this module (all legacy verbs stay; CONNECT / FOLD refuse conceal
   ('reveal-cross', figure, far)         timed Bridge figure: reveal and run across from the end the player can reach,
                                         eye -> near end -> far end <= 4 m/s x 2.5 s = 10 m; the bridge is never stored.
   ('mirror', id, from, to, crank)       a crank of the mirror within 1.8 m horizontally of a reachable patch, crank height
-                                        within [-0.6, +1.2] m of that patch; next step (cyclic). Continuous mirrors: any
-                                        other window, `from` / `to` are the windows' middle yaws (floats). Anchors are platforms,
-                                        never shadow cells, so "no turn while on the bridge" holds by construction.
+                                        within [-0.6, +1.2] m of that patch; turns to any other window (`from` / `to`
+                                        are the windows' middle yaws, floats). Anchors are platforms, never shadow cells,
+                                        so "no turn while on the bridge" holds by construction.
   ('rotate', room, axis, landing)       the player stands on a floor patch (<= 0.3 m) and lands on the floor patch(es)
                                         under the same cells in the new pose.
   ('box', ...) / ('box-via', ...)       as before, plus: a box is pushed only from a reachable patch it rests on, slides
@@ -360,8 +359,7 @@ class Ch5Model:
         self.exit_cache = {}
         self.notes = level.warnings
         for mid in self.mirrors:
-            if C.is_continuous(self.mirror_raw[mid]):
-                C.check_windows(raw.get('levelId'), mid, [(w.lo, w.hi, w.links) for w in self.mirror_windows(mid)])
+            C.check_windows(raw.get('levelId'), mid, [(w.lo, w.hi, w.links) for w in self.mirror_windows(mid)])
         if any(r.raw.get('apertures') for r in rooms.values()) and self.scale_rooms:
             self.note('beams with scalable rooms: shells / boxes are traced at x1 (beam x scale is not modelled)')
 
@@ -552,21 +550,14 @@ class Ch5Model:
         return ms[0]
 
     def yaw_of(self, mid, step):
-        """Yaw of a mirror state: the authored step, or the middle sample of the window."""
-        m = self.mirror_raw[mid]
-        if C.is_continuous(m):
-            return self.mirror_windows(mid)[step].yaw
-        return float(m['yawSteps'][step])
+        """Yaw of a mirror window state: the middle sample of the window."""
+        return self.mirror_windows(mid)[step].yaw
 
     def mirror_count(self, mid):
-        m = self.mirror_raw[mid]
-        return len(self.mirror_windows(mid)) if C.is_continuous(m) else len(m['yawSteps'])
+        return len(self.mirror_windows(mid))
 
     def mirror_initial(self, mid):
-        m = self.mirror_raw[mid]
-        if not C.is_continuous(m):
-            return int(m.get('initial', 0))
-        return self.window_at(mid, C.initial_yaw(m))
+        return self.window_at(mid, C.initial_yaw(self.mirror_raw[mid]))
 
     def window_at(self, mid, yaw):
         """Index of the window holding a yaw (the nearest sample's window)."""
@@ -1243,11 +1234,6 @@ class Ch5Model:
             i = self.mirror_index[mid]
             step = state.mirrors[i]
             # §3.1.4 "refused while standing on the bridge": anchors are platforms, never bridge cells.
-            if not C.is_continuous(self.mirror_raw[mid]):
-                new = (step + 1) % len(self.mirror_raw[mid]['yawSteps'])
-                st = state._replace(mirrors=tuple(new if k == i else s for k, s in enumerate(state.mirrors)))
-                yield ('mirror', mid, step, new, kid), self.with_anchor(st, state.room, nodes[0])
-                continue
             for new in range(self.mirror_count(mid)):
                 if new == step or new in self.dominated_windows(mid):
                     continue

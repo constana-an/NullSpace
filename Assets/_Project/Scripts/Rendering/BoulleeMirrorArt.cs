@@ -27,7 +27,7 @@ namespace NullSpace.Rendering
         [SerializeField] Renderer beam;          // A10: the reflected shaft (SHD_Boullee_Beam), told the light's direction
 
         int m_Turns;
-        float m_TurnStart = -1f, m_LastFlash = float.NegativeInfinity;
+        float m_LastFlash = float.NegativeInfinity;
         MaterialPropertyBlock m_Block, m_BeamBlock;
         static readonly int BeamDirId = Shader.PropertyToID("_BeamDir");
 
@@ -74,18 +74,15 @@ namespace NullSpace.Rendering
                 yawHead.localRotation = Quaternion.Euler(0f, YawDegrees, 0f);
             }
 
-            // wheel: whole steps done (TurnCount) plus the running turn's eased fraction
-            if (mirror.IsTurning && m_TurnStart < 0f) m_TurnStart = Time.time;
-            if (!mirror.IsTurning) m_TurnStart = -1f;
+            // wheel: whole turns done (TurnCount)
             m_Turns = mirror.TurnCount;
-            float running = m_TurnStart >= 0f ? Mathf.SmoothStep(0f, 1f, (Time.time - m_TurnStart) / 0.45f) : 0f;
             float shake = 0f;
             if (mirror.FlashUntil > Time.time)
             {
                 float t = MirrorController.FlashSeconds - (mirror.FlashUntil - Time.time);
                 shake = 8f * Mathf.Sin(t / MirrorController.FlashSeconds * Mathf.PI * 4f) * (1f - t / MirrorController.FlashSeconds);
             }
-            WheelDegrees = (m_Turns + running) * WheelStepDegrees + shake;
+            WheelDegrees = m_Turns * WheelStepDegrees + shake;
             for (int i = 0; i < wheels.Length; i++)
             {
                 if (wheels[i] == null) continue;

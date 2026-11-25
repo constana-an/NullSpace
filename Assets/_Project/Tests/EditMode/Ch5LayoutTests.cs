@@ -327,12 +327,12 @@ namespace NullSpace.Tests.EditMode
         public void Mirrors_AreChecked()
         {
             LevelLayout level = Ch5TestLevels.Unvalidated();
-            level.mirrors[0].yawSteps = new List<float> { 10f };
-            AssertMentions(Invalid(level), "mirror 'M_1'", "two yawSteps");
+            level.mirrors[0].yawRange = new List<float> { 10f };
+            AssertMentions(Invalid(level), "mirror 'M_1'", "yawRange must be [min, max]");
 
             level = Ch5TestLevels.Unvalidated();
-            level.mirrors[0].initial = 4;
-            AssertMentions(Invalid(level), "mirror 'M_1'", "initial step 4");
+            level.mirrors[0].initialYaw = 50f;
+            AssertMentions(Invalid(level), "mirror 'M_1'", "initialYaw 50", "outside yawRange");
 
             level = Ch5TestLevels.Unvalidated();
             level.mirrors[0].cranks.Clear();
@@ -346,6 +346,16 @@ namespace NullSpace.Tests.EditMode
             level.mirrors[0].roomId = "Room_S";
             level.mirrors[0].position = new Vector3(0, 2, 0);
             AssertMentions(Invalid(level), "mirror 'M_1'", "neither rotatable nor scalable");
+        }
+
+        [Test]
+        public void Mirrors_RejectYawSteps()
+        {
+            string json = Ch5TestLevels.Base.Replace(
+                @"""yawRange"": [-37.5, 37.5], ""initialYaw"": -37.5,",
+                @"""yawSteps"": [-37.5, -12.5, 12.5, 37.5], ""initial"": 0,");
+            var e = Assert.Throws<FormatException>(() => LevelLayout.FromJson(json));
+            AssertMentions(e, "Level 'Ch5_T'", "mirror 'M_1'", "yawSteps is no longer supported; use yawRange + initialYaw.");
         }
 
         [Test]
@@ -378,7 +388,8 @@ namespace NullSpace.Tests.EditMode
             level = Ch5TestLevels.Unvalidated();
             level.mirrors.Add(new MirrorLayout
             {
-                id = "M_2", roomId = "Room_H", position = new Vector3(45, 8, -14), yawSteps = new List<float> { 0, 10 },
+                id = "M_2", roomId = "Room_H", position = new Vector3(45, 8, -14),
+                yawRange = new List<float> { 0, 10 }, initialYaw = 0,
                 cranks = new List<CrankLayout> { new CrankLayout { id = "C_2", position = new Vector3(44, 0.5f, -12) } }
             });
             AssertMentions(Invalid(level), "shadow surface 'SS_1'", "exactly one mirror");

@@ -108,9 +108,8 @@ namespace NullSpace.Puzzles
         {
             FallCount++;
             string surface = m_Surfaces.Count > 0 && m_Surfaces[0] != null ? m_Surfaces[0].Id : null;
-            string step = surface == null ? "" : m_Surfaces[0].Model.IsContinuous
-                ? $" surface={surface} yaw={m_Surfaces[0].Yaw.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}"
-                : $" surface={surface} step={m_Surfaces[0].Step}";
+            string step = surface == null ? ""
+                : $" surface={surface} yaw={m_Surfaces[0].Yaw.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}";
             PlaytestLog.Emit($"{PlaytestLog.Prefix} {(surface != null ? "shadow_fall" : "pit_fall")} level={m_LevelId} pit={pitId}{step} " +
                       $"at={MirrorController.Xz(feet)} back={MirrorController.Xz(LastStableFeet)}");
             Quaternion rotation = m_HasStable ? m_StableRotation : m_Player.transform.rotation;

@@ -25,9 +25,9 @@ namespace NullSpace.Puzzles
     /// the concealed sockets already revealed. Version 1 files still load: no scales (every room at its initial ×1
     /// default), mirrors at their initial step, nothing revealed.
     ///
-    /// Version 3 (Ch5_Mirror_Continuous_Amendment §2, 2026-11-24): a mirror is stored by its yaw (<c>yaw</c>, degrees;
-    /// stepped mirrors their step's yaw). Version 2 files still load: their <c>step</c> is turned into the yaw of that
-    /// step by <see cref="MirrorYaws"/> / <see cref="ValidateMechanics"/> (both need the level).
+    /// Version 3 (Ch5_Mirror_Continuous_Amendment §2, 2026-11-24): a mirror is stored by its yaw (<c>yaw</c>, degrees).
+    /// Version 2 files still load without crashing: their legacy <c>step</c> can no longer be converted, so
+    /// <see cref="MirrorYaws"/> puts those mirrors at <c>initialYaw</c> with one warning.
     /// </summary>
     [Serializable]
     public sealed class WorldSnapshot
@@ -106,6 +106,7 @@ namespace NullSpace.Puzzles
         [NonSerialized] Dictionary<string, string> m_FigureZone;
         /// <summary>Loaded from a v2 file: <see cref="mirrors"/> hold steps, not yaws.</summary>
         [NonSerialized] bool m_MirrorStepsOnly;
+        [NonSerialized] HashSet<string> m_WarnedV2Mirrors;
 
         /// <summary>Hex SHA-256 of the level JSON text (UTF-8): a checkpoint only loads into the same level data.</summary>
         public static string LayoutHash(string levelJson)
@@ -232,8 +233,8 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>
-        /// Ch5 §3.3: the saved mirror yaws by id (a mirror not listed is at its initial yaw). A v2 file's steps become
-        /// their steps' yaws (<paramref name="layout"/> is needed for that; unknown mirrors are left out).
+        /// Ch5 §3.3: the saved mirror yaws by id (a mirror not listed is at its initial yaw). A v2 file's <c>step</c>
+        /// can no longer be converted: that mirror goes to its <see cref="MirrorLayout.initialYaw"/> with one warning.
         /// </summary>
         public Dictionary<string, float> MirrorYaws(LevelLayout layout)
         {
@@ -245,15 +246,17 @@ namespace NullSpace.Puzzles
                 if (!m_MirrorStepsOnly) { yaws[m.id] = m.yaw; continue; }
                 MirrorLayout mirror = layout?.mirrors?.Find(x => x.id == m.id);
                 if (mirror == null) continue;
-                yaws[m.id] = !mirror.IsContinuous && m.step >= 0 && m.step < mirror.yawSteps.Count ? mirror.yawSteps[m.step] : mirror.StartYaw;
+                yaws[m.id] = mirror.initialYaw;
+                if ((m_WarnedV2Mirrors ??= new HashSet<string>(StringComparer.Ordinal)).Add(mirror.id))
+                    Debug.LogWarning($"World snapshot v2 mirror '{mirror.id}' step {m.step} can no longer be converted; using initialYaw {mirror.initialYaw}.");
             }
             return yaws;
         }
 
         /// <summary>
         /// Ch5 (v2): checks the chapter 5 lists against the level: known scalable rooms at an allowed level, known
-        /// mirrors at an existing step, known figures, each id once. Throws <see cref="FormatException"/> (treated like a
-        /// corrupt checkpoint). The runtime calls this before applying them.
+        /// mirrors within yawRange (v2 step entries are reset to initialYaw when applied), known figures, each id once.
+        /// Throws <see cref="FormatException"/> (treated like a corrupt checkpoint). The runtime calls this before applying them.
         /// </summary>
         public void ValidateMechanics(LevelLayout layout)
         {
@@ -273,21 +276,8 @@ namespace NullSpace.Puzzles
                 MirrorLayout mirror = step != null && layout.mirrors != null ? layout.mirrors.Find(m => m.id == step.id) : null;
                 if (mirror == null) throw new FormatException($"World snapshot names unknown mirror '{step?.id}'.");
                 if (!seen.Add("mirror " + mirror.id)) throw new FormatException($"World snapshot lists mirror '{mirror.id}' twice.");
-                if (m_MirrorStepsOnly)
-                {
-                    // v2: a step index; a continuous mirror never had one (its level JSON changed, so the hash refuses it first).
-                    if (mirror.IsContinuous)
-                        throw new FormatException($"World snapshot gives continuous mirror '{mirror.id}' a step.");
-                    if (step.step < 0 || step.step >= mirror.yawSteps.Count)
-                        throw new FormatException($"World snapshot step {step.step} of mirror '{mirror.id}' is out of range.");
-                }
-                else if (mirror.IsContinuous)
-                {
-                    if (float.IsNaN(step.yaw) || step.yaw < mirror.YawMin - 1e-3f || step.yaw > mirror.YawMax + 1e-3f)
-                        throw new FormatException($"World snapshot yaw {step.yaw} of mirror '{mirror.id}' is outside its yawRange.");
-                }
-                else if (!mirror.yawSteps.Exists(y => Mathf.Abs(y - step.yaw) < 1e-3f))
-                    throw new FormatException($"World snapshot yaw {step.yaw} of mirror '{mirror.id}' is none of its yawSteps.");
+                if (!m_MirrorStepsOnly && (float.IsNaN(step.yaw) || step.yaw < mirror.YawMin - 1e-3f || step.yaw > mirror.YawMax + 1e-3f))
+                    throw new FormatException($"World snapshot yaw {step.yaw} of mirror '{mirror.id}' is outside its yawRange.");
             }
             foreach (string id in figures)
             {

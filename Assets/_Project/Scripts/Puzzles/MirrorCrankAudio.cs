@@ -94,7 +94,7 @@ namespace NullSpace.Puzzles
 
         void OnTurned(MirrorController mirror)
         {
-            if (mirror == null || !mirror.IsContinuous) return;
+            if (mirror == null) return;
             ReleaseClunks++;
             m_Shots.PlayOneShot(m_Clunk, volume * 0.8f);
         }

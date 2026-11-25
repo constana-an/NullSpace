@@ -22,7 +22,7 @@
               "yawRange": [-80, 50], "initialYaw": -80, "cranks": [...] }]
 ```
 - `yawRange` = [min, max]（度，min < max，跨度缺省 ≤ 180°；`"wideRange": true` 时 ≤ 360°，只给 H 区用，见 §7）；`initialYaw` ∈ 范围。两端仍有限位，不循环。
-- **过渡期**：`yawSteps` 仍可解析（旧沙盒 / 美术样板 `Sandbox_Boullee_*`、`Sandbox_Shadow_01`），运行时按旧的离散行为；`Level_C5_Monument` 的全部镜子改为 `yawRange`。美术线合并时 `Sandbox_Boullee_*` 迁移到 `yawRange`，之后再删除 `yawSteps` 路径。
+- **已移除（2026-11-25）**：`yawSteps` 路径已全面删除，关卡 JSON 中若仍包含 `yawSteps` 将被直接拒绝（请改用 `yawRange` + `initialYaw`）。
 - `WorldSnapshot`：镜子存 `yaw`（float）；旧存档里的 `step` 读入时换算成对应 yaw。
 
 ## 3. 谜题设计规则（新）

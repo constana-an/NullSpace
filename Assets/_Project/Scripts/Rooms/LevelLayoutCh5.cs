@@ -357,40 +357,19 @@ namespace NullSpace.Rooms
                     throw new FormatException($"{label}: its position {mirror.position} must be inside room '{room.roomId}'.");
                 if (mirror.tilt <= 0f || mirror.tilt >= 90f)
                     throw new FormatException($"{label}: tilt {mirror.tilt} must be in (0, 90) degrees.");
-                mirror.yawSteps ??= new List<float>();
                 mirror.yawRange ??= new List<float>();
-                if (mirror.IsContinuous)
-                {
-                    // Python check_ch5.py has the same rules and messages.
-                    if (mirror.yawSteps.Count > 0)
-                        throw new FormatException($"{label} has both yawRange and yawSteps; use one.");
-                    if (mirror.yawRange.Count != 2)
-                        throw new FormatException($"{label}: yawRange must be [min, max].");
-                    float lo = mirror.YawMin, hi = mirror.YawMax;
-                    if (!(lo < hi))
-                        throw new FormatException($"{label}: yawRange [{F(lo)}, {F(hi)}] needs min < max.");
-                    float span = mirror.wideRange ? 360f : 180f; // amendment §2 (user, 2026-11-24): <= 180 unless wideRange
-                    if (hi - lo > span + 1e-4f)
-                        throw new FormatException($"{label}: yawRange [{F(lo)}, {F(hi)}] spans more than {F(span)} degrees"
-                                                  + (mirror.wideRange ? "." : " (set wideRange for up to 360)."));
-                    if (mirror.initialYaw < lo - 1e-4f || mirror.initialYaw > hi + 1e-4f)
-                        throw new FormatException($"{label}: initialYaw {F(mirror.initialYaw)} is outside yawRange [{F(lo)}, {F(hi)}].");
-                }
-                else
-                {
-                    if (mirror.initialYaw != 0f)
-                        throw new FormatException($"{label}: initialYaw needs yawRange.");
-                    if (mirror.wideRange)
-                        throw new FormatException($"{label}: wideRange needs yawRange.");
-                    if (mirror.yawSteps.Count < 2)
-                        throw new FormatException($"{label} needs at least two yawSteps (or a yawRange).");
-                    for (int i = 0; i < mirror.yawSteps.Count; i++)
-                        for (int j = i + 1; j < mirror.yawSteps.Count; j++)
-                            if (Mathf.Abs(mirror.yawSteps[i] - mirror.yawSteps[j]) < 1e-3f)
-                                throw new FormatException($"{label} lists yaw step {mirror.yawSteps[i]} twice.");
-                    if (mirror.initial < 0 || mirror.initial >= mirror.yawSteps.Count)
-                        throw new FormatException($"{label}: initial step {mirror.initial} is out of range (0-{mirror.yawSteps.Count - 1}).");
-                }
+                // Python check_ch5.py has the same rules and messages.
+                if (mirror.yawRange.Count != 2)
+                    throw new FormatException($"{label}: yawRange must be [min, max].");
+                float lo = mirror.YawMin, hi = mirror.YawMax;
+                if (!(lo < hi))
+                    throw new FormatException($"{label}: yawRange [{F(lo)}, {F(hi)}] needs min < max.");
+                float span = mirror.wideRange ? 360f : 180f; // amendment §2 (user, 2026-11-24): <= 180 unless wideRange
+                if (hi - lo > span + 1e-4f)
+                    throw new FormatException($"{label}: yawRange [{F(lo)}, {F(hi)}] spans more than {F(span)} degrees"
+                                              + (mirror.wideRange ? "." : " (set wideRange for up to 360)."));
+                if (mirror.initialYaw < lo - 1e-4f || mirror.initialYaw > hi + 1e-4f)
+                    throw new FormatException($"{label}: initialYaw {F(mirror.initialYaw)} is outside yawRange [{F(lo)}, {F(hi)}].");
                 mirror.cranks ??= new List<CrankLayout>();
                 if (mirror.cranks.Count == 0)
                     throw new FormatException($"{label} needs at least one crank.");
@@ -450,9 +429,9 @@ namespace NullSpace.Rooms
                 for (int k = 0; k < yaws.Count; k++)
                     if (LightAt(mirror, yaws[k]).y > -0.2f)
                         throw new FormatException(
-                            $"{label}: mirror '{mirror.id}' {(mirror.IsContinuous ? "yaw " + F(yaws[k]) : "step " + k)} sends the sun (nearly) flat or upward; the light must fall onto the surface.");
+                            $"{label}: mirror '{mirror.id}' yaw {F(yaws[k])} sends the sun (nearly) flat or upward; the light must fall onto the surface.");
                 surfaceRooms.Add(room.roomId);
-                WarnUnlitSteps(surface, mirror);
+                WarnUnlitYaws(surface, mirror);
             }
 
             var casterIds = new HashSet<string>(StringComparer.Ordinal);
@@ -490,9 +469,6 @@ namespace NullSpace.Rooms
             return only;
         }
 
-        /// <summary>§3.2: the light falling on a surface at mirror <paramref name="step"/> (the <see cref="sun"/> reflected).</summary>
-        public Vector3 LightOf(MirrorLayout mirror, int step) => LightAt(mirror, mirror.yawSteps[step]);
-
         /// <summary>The light falling on a surface with the mirror normal at <paramref name="yaw"/> degrees.</summary>
         public Vector3 LightAt(MirrorLayout mirror, float yaw)
         {
@@ -506,10 +482,6 @@ namespace NullSpace.Rooms
         /// <summary>The surface's grid (all chasm) in world x / z.</summary>
         public static ShadowGrid GridOf(ShadowSurfaceLayout surface) =>
             new ShadowGrid(surface.area.xMin, surface.area.zMin, surface.area.xMax, surface.area.zMax);
-
-        /// <summary>Shadow polygons of the authored casters of the surface's room at mirror <paramref name="step"/>.</summary>
-        public List<Vector2[]> CasterShadows(ShadowSurfaceLayout surface, int step) =>
-            CasterShadowsAt(surface, MirrorOf(surface).yawSteps[step]);
 
         /// <summary>Shadow polygons of the authored casters of the surface's room with the mirror at <paramref name="yaw"/>.</summary>
         public List<Vector2[]> CasterShadowsAt(ShadowSurfaceLayout surface, float yaw)
@@ -525,27 +497,20 @@ namespace NullSpace.Rooms
             return shadows;
         }
 
-        /// <summary>§3.2 warning (Editor only): a mirror step in which no light at all reaches the surface is pointless.</summary>
-        void WarnUnlitSteps(ShadowSurfaceLayout surface, MirrorLayout mirror)
+        /// <summary>§3.2 warning (Editor only): mirror yaws in which no light at all reaches the surface.</summary>
+        void WarnUnlitYaws(ShadowSurfaceLayout surface, MirrorLayout mirror)
         {
 #if UNITY_EDITOR
             ShadowGrid grid = GridOf(surface);
-            if (mirror.IsContinuous)
-            {
-                // a warning only: every 4th sample (1 degree) and the far end keep a level load cheap
-                var unlit = new List<float>();
-                List<float> yaws = mirror.YawSamples();
-                for (int k = 0; k < yaws.Count; k++)
-                    if ((k % 4 == 0 || k == yaws.Count - 1) && !ShadowBridgeMath.AnyLitCell(grid, CasterShadowsAt(surface, yaws[k])))
-                        unlit.Add(yaws[k]);
-                if (unlit.Count > 0)
-                    Debug.LogWarning($"Level '{levelId}': shadow surface '{surface.id}': mirror '{mirror.id}' lets no light onto it " +
-                                     $"at {unlit.Count} sampled yaws ({F(unlit[0])} .. {F(unlit[unlit.Count - 1])}).");
-                return;
-            }
-            for (int step = 0; step < mirror.yawSteps.Count; step++)
-                if (!ShadowBridgeMath.AnyLitCell(grid, CasterShadows(surface, step)))
-                    Debug.LogWarning($"Level '{levelId}': shadow surface '{surface.id}': mirror '{mirror.id}' step {step} lets no light onto it.");
+            // a warning only: every 4th sample (1 degree) and the far end keep a level load cheap
+            var unlit = new List<float>();
+            List<float> yaws = mirror.YawSamples();
+            for (int k = 0; k < yaws.Count; k++)
+                if ((k % 4 == 0 || k == yaws.Count - 1) && !ShadowBridgeMath.AnyLitCell(grid, CasterShadowsAt(surface, yaws[k])))
+                    unlit.Add(yaws[k]);
+            if (unlit.Count > 0)
+                Debug.LogWarning($"Level '{levelId}': shadow surface '{surface.id}': mirror '{mirror.id}' lets no light onto it " +
+                                 $"at {unlit.Count} sampled yaws ({F(unlit[0])} .. {F(unlit[unlit.Count - 1])}).");
 #endif
         }
     }
@@ -692,14 +657,13 @@ namespace NullSpace.Rooms
     }
 
     /// <summary>
-    /// Ch5 §3.2 mirror, world space. Continuous (Ch5_Mirror_Continuous_Amendment, 2026-11-24): <see cref="yawRange"/>
-    /// [min, max] + <see cref="initialYaw"/>; holding a crank turns it anywhere inside the range. Transitional: a mirror
-    /// with <see cref="yawSteps"/> instead still turns one step per crank interaction (cyclic).
+    /// Ch5 §3.2 mirror, world space (Ch5_Mirror_Continuous_Amendment, 2026-11-24): <see cref="yawRange"/> [min, max] +
+    /// <see cref="initialYaw"/>; holding a crank turns it anywhere inside the range.
     /// </summary>
     [Serializable]
     public class MirrorLayout
     {
-        /// <summary>Continuous mirrors: the validation and the stuck map sample the range this finely (degrees).</summary>
+        /// <summary>Validation and stuck map sample the range this finely (degrees).</summary>
         public const float YawSample = 0.25f;
 
         public string id;
@@ -707,28 +671,22 @@ namespace NullSpace.Rooms
         public Vector3 position;
         /// <summary>Elevation of the mirror normal above horizontal, degrees.</summary>
         public float tilt = 25f;
-        /// <summary>Yaw of the normal per step, degrees (0 = facing +Z).</summary>
-        public List<float> yawSteps = new List<float>();
-        /// <summary>Starting step index.</summary>
-        public int initial;
-        /// <summary>Continuous: [min, max] yaw of the normal, degrees (min &lt; max, span ≤ 180, ≤ 360 with <see cref="wideRange"/>). Empty = a stepped mirror.</summary>
+        /// <summary>[min, max] yaw of the normal, degrees (min &lt; max, span ≤ 180, ≤ 360 with <see cref="wideRange"/>).</summary>
         public List<float> yawRange = new List<float>();
-        /// <summary>Continuous: starting yaw, inside <see cref="yawRange"/> (a missing value reads as 0).</summary>
+        /// <summary>Starting yaw, inside <see cref="yawRange"/> (a missing value reads as 0).</summary>
         public float initialYaw;
-        /// <summary>Continuous: allow a span up to 360° instead of 180° (still with stops at both ends; zone H only).</summary>
+        /// <summary>Allow a span up to 360° instead of 180° (still with stops at both ends; zone H only).</summary>
         public bool wideRange;
         public List<CrankLayout> cranks = new List<CrankLayout>();
 
-        public bool IsContinuous => yawRange != null && yawRange.Count > 0;
-        public float YawMin => IsContinuous ? yawRange[0] : 0f;
-        public float YawMax => IsContinuous && yawRange.Count > 1 ? yawRange[1] : 0f;
-        /// <summary>The yaw the mirror starts at (continuous: <see cref="initialYaw"/>; stepped: its initial step's yaw).</summary>
-        public float StartYaw => IsContinuous ? initialYaw : yawSteps[initial];
+        public float YawMin => yawRange != null && yawRange.Count > 0 ? yawRange[0] : 0f;
+        public float YawMax => yawRange != null && yawRange.Count > 1 ? yawRange[1] : 0f;
+        /// <summary>The yaw the mirror starts at (<see cref="initialYaw"/>).</summary>
+        public float StartYaw => initialYaw;
 
-        /// <summary>Every yaw the checks look at: the steps, or the range every <see cref="YawSample"/>° (both ends included).</summary>
+        /// <summary>Every yaw the checks look at: <see cref="yawRange"/> every <see cref="YawSample"/>° (both ends included).</summary>
         public List<float> YawSamples()
         {
-            if (!IsContinuous) return new List<float>(yawSteps);
             var samples = new List<float>();
             float lo = YawMin, hi = YawMax;
             int n = Mathf.FloorToInt((hi - lo) / YawSample + 1e-4f);
@@ -737,17 +695,8 @@ namespace NullSpace.Rooms
             return samples;
         }
 
-        /// <summary>Clamps a yaw into the range (continuous mirrors).</summary>
-        public float ClampYaw(float yaw) => IsContinuous ? Mathf.Clamp(yaw, YawMin, YawMax) : yaw;
-
-        /// <summary>Stepped mirrors: the step whose yaw is nearest (old checkpoints, Undo points).</summary>
-        public int NearestStep(float yaw)
-        {
-            int best = 0;
-            for (int k = 1; k < yawSteps.Count; k++)
-                if (Mathf.Abs(Mathf.DeltaAngle(yawSteps[k], yaw)) < Mathf.Abs(Mathf.DeltaAngle(yawSteps[best], yaw))) best = k;
-            return best;
-        }
+        /// <summary>Clamps a yaw into <see cref="yawRange"/>.</summary>
+        public float ClampYaw(float yaw) => Mathf.Clamp(yaw, YawMin, YawMax);
     }
 
     [Serializable]

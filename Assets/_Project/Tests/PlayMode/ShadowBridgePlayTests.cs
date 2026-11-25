@@ -13,10 +13,10 @@ using Object = UnityEngine.Object;
 namespace NullSpace.Tests.PlayMode
 {
     /// <summary>
-    /// Ch5 P2a: <c>Sandbox_Shadow_01</c> driven by real input. Near bank → three turns at Crank_Near (step 3: P1's
-    /// shadow reaches the island) → walk the shadow → a turn from the bridge is refused → island → one turn at
-    /// Crank_Island (step 0: P2's shadow reaches the far bank) → far bank → door → EXIT. Plus Reset / Undo, the pit,
-    /// the hold-to-preview, boxes as casters behind a kerb, and the light rule on a runtime surface.
+    /// Ch5 P2a: <c>Sandbox_Shadow_01</c> driven by real input. Near bank → turn Crank_Near to 37.5° (P1's shadow
+    /// reaches the island) → walk the shadow → a grab from the bridge is refused → island → turn Crank_Island to
+    /// −37.5° (P2's shadow reaches the far bank) → far bank → door → EXIT. Plus Reset / Undo, the pit, boxes as
+    /// casters behind a kerb, and the light rule on a runtime surface.
     /// </summary>
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class ShadowBridgePlayTests : LevelRobotFixture
@@ -49,17 +49,24 @@ namespace NullSpace.Tests.PlayMode
         static readonly Vector3 MidBridge1 = W(0.83f, -3.5f);
         static readonly Vector3 MidBridge2 = W(-0.4f, 5.6f);
 
-        IEnumerator TurnAt(string crank, int times)
+        IEnumerator TurnTo(string crank, float targetYaw, float timeout = 8f)
         {
-            for (int k = 0; k < times; k++)
-            {
-                int before = Mirror.Step;
-                yield return AimAt(Crank(crank).transform.position);
-                Assert.AreSame(Crank(crank), Motor.GetComponent<InteractionController>().CurrentTarget, $"crosshair on {crank}");
-                yield return Tap(m_Keyboard.eKey);
-                yield return WaitUntil(() => !Mirror.IsTurning, 2f);
-                Assert.AreEqual((before + 1) % 4, Mirror.Step, $"{crank} turned the mirror one step");
-            }
+            int turns = Mirror.TurnCount;
+            yield return AimAt(Crank(crank).transform.position);
+            Assert.AreSame(Crank(crank), Motor.GetComponent<InteractionController>().CurrentTarget, $"crosshair on {crank}");
+            yield return Tap(m_Keyboard.eKey);
+            Assert.IsTrue(Mirror.IsCranking, $"{crank} grabbed");
+            bool up = targetYaw > Mirror.Yaw;
+            var key = up ? m_Keyboard.dKey : m_Keyboard.aKey;
+            Press(key);
+            yield return WaitUntil(() => up ? Mirror.Yaw >= targetYaw - 1e-4f : Mirror.Yaw <= targetYaw + 1e-4f, timeout);
+            Release(key);
+            yield return null;
+            Assert.IsTrue(up ? Mirror.Yaw >= targetYaw - 1e-3f : Mirror.Yaw <= targetYaw + 1e-3f,
+                $"{crank} reached {targetYaw} (at {Mirror.Yaw})");
+            yield return Tap(m_Keyboard.eKey);
+            Assert.IsFalse(Mirror.IsCranking, "E lets go");
+            Assert.AreEqual(turns + 1, Mirror.TurnCount);
             Camera.SetPitch(0f);
         }
 
@@ -73,18 +80,18 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator MainRoute_TurnWalkTheShadow_RefusedOnTheBridge_TurnAgain_Exit()
         {
             yield return LoadAndSettle();
-            Assert.AreEqual(0, Mirror.Step);
+            Assert.AreEqual(-37.5f, Mirror.Yaw, 1e-4f);
             Assert.IsFalse(Surface.IsSolidAt(MidBridge1), "no bridge to the island at the start");
-            Assert.IsTrue(Surface.IsSolidAt(MidBridge2), "step 0: P2's shadow already spans island → far bank");
+            Assert.IsTrue(Surface.IsSolidAt(MidBridge2), "initial -37.5: P2's shadow already spans island → far bank");
             StuckWorld world = Object.FindAnyObjectByType<StuckDetector>().BuildWorld();
-            Assert.IsTrue(world.Sockets["Socket_H_01"].Departable, "union of the steps reaches the far-bank door (§3.3 estimate)");
+            Assert.IsTrue(world.Sockets["Socket_H_01"].Departable, "union of the range reaches the far-bank door (§3.3 estimate)");
 
             yield return WalkTo(W(3f, -11.3f));
-            yield return TurnAt("Crank_Near", 3);
-            Assert.IsTrue(Surface.IsSolidAt(MidBridge1), "step 3: P1's shadow spans the chasm to the island");
+            yield return TurnTo("Crank_Near", 37.5f);
+            Assert.IsTrue(Surface.IsSolidAt(MidBridge1), "37.5: P1's shadow spans the chasm to the island");
             Assert.IsFalse(Surface.IsSolidAt(MidBridge2), "and P2's no longer reaches the far bank");
             Assert.Greater(Surface.ColliderCount, 0);
-            StringAssert.Contains("mirror level=Sandbox_Shadow_01 id=M_1 step=3 ok", Log.LastLine);
+            StringAssert.Contains("mirror level=Sandbox_Shadow_01 id=M_1 yaw=-37.5→37.5 ok", Log.LastLine);
 
             yield return WalkTo(W(-1.1f, -6.7f));
             yield return WalkTo(MidBridge1);
@@ -105,8 +112,8 @@ namespace NullSpace.Tests.PlayMode
             yield return Tap(m_Keyboard.eKey);
             Assert.AreEqual(1, Mirror.RefusedCount, "turning while standing on the shadow is refused");
             Assert.AreEqual("start", Mirror.LastRefusedAt);
-            Assert.AreEqual(3, Mirror.Step);
-            Assert.IsFalse(Mirror.IsTurning);
+            Assert.AreEqual(37.5f, Mirror.CommittedYaw, 1e-3f);
+            Assert.IsFalse(Mirror.IsCranking);
             StringAssert.Contains("rejected reason=on_bridge at=start", Log.LastLine);
             yield return WaitUntil(() => Crank("Crank_Island").ShowingRed, 0.5f);
             Assert.IsTrue(Crank("Crank_Island").ShowingRed, "the crank flashes red");
@@ -115,8 +122,8 @@ namespace NullSpace.Tests.PlayMode
             yield return WalkTo(W(2.6f, -0.4f));
             AssertOnSurface("island");
             yield return WalkTo(W(2.1f, -0.3f), 0.25f);
-            yield return TurnAt("Crank_Island", 1);
-            Assert.IsFalse(Surface.IsSolidAt(MidBridge1), "step 0: the first bridge is gone");
+            yield return TurnTo("Crank_Island", -37.5f);
+            Assert.IsFalse(Surface.IsSolidAt(MidBridge1), "-37.5: the first bridge is gone");
 
             yield return WalkTo(W(2.0f, 2.6f));
             yield return WalkTo(MidBridge2);
@@ -128,61 +135,28 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Room_E", RoomName);
             yield return WalkOntoGoal();
             Assert.AreEqual(0, System.FallCount);
-            Assert.AreEqual(4, Mirror.TurnCount);
+            Assert.AreEqual(2, Mirror.TurnCount);
         }
 
         [UnityTest]
-        public IEnumerator HoldInteract_PreviewsTheNextStep_WithoutTurning()
-        {
-            yield return LoadAndSettle();
-            yield return WalkTo(W(3f, -11.3f));
-            yield return AimAt(Crank("Crank_Near").transform.position);
-            Press(m_Keyboard.eKey);
-            yield return WaitSeconds(MirrorCrank.HoldSeconds + 0.25f);
-            Assert.IsTrue(Input.HoldPreviewing, "held past the threshold: preview");
-            Assert.IsTrue(Mirror.IsPreviewing);
-            Assert.AreEqual(1, Surface.PreviewStep, "the next step's shadow is outlined");
-            Assert.AreEqual(0, Surface.Step);
-            StringAssert.Contains("Dashed outline", Hud.ModeHintText);
-            Release(m_Keyboard.eKey);
-            yield return null;
-            yield return null;
-            Assert.IsFalse(Mirror.IsPreviewing, "released: preview gone");
-            Assert.AreEqual(-1, Surface.PreviewStep);
-            Assert.AreEqual(0, Mirror.Step, "a hold never turns");
-            Assert.AreEqual(0, Mirror.TurnCount);
-
-            // A hold cut short by a pause neither previews on nor turns on a later release.
-            Press(m_Keyboard.eKey);
-            yield return WaitSeconds(MirrorCrank.HoldSeconds + 0.2f);
-            Assert.IsTrue(Mirror.IsPreviewing);
-            yield return Tap(m_Keyboard.escapeKey);
-            Assert.IsTrue(GamePause.IsPaused);
-            Assert.IsFalse(Mirror.IsPreviewing, "input suspended: preview cancelled");
-            Release(m_Keyboard.eKey);
-            yield return Tap(m_Keyboard.escapeKey);
-            yield return WaitSeconds(0.2f);
-            Assert.AreEqual(0, Mirror.TurnCount);
-        }
-
-        [UnityTest]
-        public IEnumerator UndoRestoresOneTurn_ResetRestoresTheInitialStep()
+        public IEnumerator UndoRestoresOneTurn_ResetRestoresTheInitialYaw()
         {
             yield return LoadAndSettle();
             int colliders = Surface.ColliderCount;
             yield return WalkTo(W(3f, -11.3f));
-            yield return TurnAt("Crank_Near", 2);
-            Assert.AreEqual(2, Mirror.Step);
+            yield return TurnTo("Crank_Near", -12.5f);
+            float first = Mirror.CommittedYaw;
+            yield return TurnTo("Crank_Near", 12.5f);
 
             int undo = Puzzle.UndoCount;
             yield return Tap(m_Keyboard.zKey);
             yield return WaitUntil(() => Puzzle.UndoCount > undo && Puzzle.State == PuzzleState.Playing, 3f);
-            Assert.AreEqual(1, Mirror.Step, "one undo = one turn back");
-            Assert.AreEqual(1, Surface.Step);
+            Assert.AreEqual(first, Mirror.CommittedYaw, 1e-3f, "one undo = one turn back");
+            Assert.AreEqual(first, Surface.Yaw, 1e-3f);
 
             yield return ResetByKey();
-            Assert.AreEqual(0, Mirror.Step, "Reset: initial step");
-            Assert.AreEqual(0, Surface.Step);
+            Assert.AreEqual(-37.5f, Mirror.Yaw, 1e-4f, "Reset: initial yaw");
+            Assert.AreEqual(-37.5f, Surface.Yaw, 1e-4f);
             Assert.AreEqual(colliders, Surface.ColliderCount, "the initial floor is back");
             Assert.IsFalse(Surface.IsSolidAt(MidBridge1));
         }
@@ -247,15 +221,15 @@ namespace NullSpace.Tests.PlayMode
             light.Bind(level, Graph);
             Assert.IsTrue(light.Model.LightIsSolid);
 
-            light.SetStep(3);
+            light.SetYaw(37.5f);
             Vector3 lit = W(8f, 12f);
             Assert.IsTrue(light.IsSolidAt(lit), "light rule: a lit spot is floor");
             Assert.IsFalse(light.IsSolidAt(MidBridge1), "and P1's shadow is a hole");
             Assert.IsTrue(HitsProbe(go, lit), "a real collider under the lit spot");
             Assert.IsFalse(HitsProbe(go, MidBridge1), "none in the shadow");
 
-            light.SetStep(0);
-            Assert.IsTrue(light.IsSolidAt(MidBridge1), "step 0: the shadow moved away, the same spot is lit floor");
+            light.SetYaw(-37.5f);
+            Assert.IsTrue(light.IsSolidAt(MidBridge1), "-37.5: the shadow moved away, the same spot is lit floor");
             Assert.IsTrue(HitsProbe(go, MidBridge1));
             Object.Destroy(go);
         }

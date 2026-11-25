@@ -38,7 +38,7 @@ BASE = """{
   "pits": [ { "id": "Pit_B", "roomId": "Room_H", "center": { "x": 40, "y": 0, "z": 8 },
              "size": { "x": 20, "y": 1, "z": 4 }, "returnTo": { "x": 40, "y": 0, "z": 4 } } ],
   "mirrors": [ { "id": "M_1", "roomId": "Room_H", "position": { "x": 40, "y": 8, "z": -14 }, "tilt": 25.67,
-                "yawSteps": [-37.5, -12.5, 12.5, 37.5], "initial": 0,
+                "yawRange": [-37.5, 37.5], "initialYaw": -37.5,
                 "cranks": [ { "id": "C_1", "position": { "x": 42, "y": 0.5, "z": -12 } } ] } ],
   "shadowSurfaces": [ { "id": "SS_1", "roomId": "Room_H", "rule": "Shadow", "y": 4,
                        "area": { "xMin": 31, "xMax": 49, "zMin": -6, "zMax": 10 } } ],
@@ -239,12 +239,11 @@ class Ch5CheckTests(unittest.TestCase):
     # ---- §3.2 mirrors, surfaces, casters
     def test_mirrors(self):
         level = base()
-        level['mirrors'][0]['yawSteps'] = [10]
-        self.invalid(level, "mirror 'M_1'", 'two yawSteps')
+        level['mirrors'][0]['yawRange'] = [10]
+        self.invalid(level, "mirror 'M_1'", 'yawRange must be [min, max]')
         level = base()
-        level['mirrors'][0]['initial'] = 4
-        self.assertEqual(self.invalid(level, "mirror 'M_1'", 'initial step 4'),
-                         "Level 'Ch5_T': mirror 'M_1': initial step 4 is out of range (0-3).")
+        level['mirrors'][0]['initialYaw'] = 50
+        self.invalid(level, "mirror 'M_1'", 'initialYaw 50', 'outside yawRange')
         level = base()
         level['mirrors'][0]['cranks'] = []
         self.invalid(level, "mirror 'M_1'", 'crank')
@@ -256,12 +255,23 @@ class Ch5CheckTests(unittest.TestCase):
         level['mirrors'][0]['position'] = vec(0, 2, 0)
         self.invalid(level, "mirror 'M_1'", 'neither rotatable nor scalable')
 
+    def test_yaw_steps_is_rejected(self):
+        level = base()
+        level['mirrors'][0]['yawSteps'] = [-37.5, -12.5, 12.5, 37.5]
+        msg = self.invalid(level, "mirror 'M_1'", 'yawSteps is no longer supported; use yawRange + initialYaw.')
+        self.assertEqual(msg, "Level 'Ch5_T': mirror 'M_1': yawSteps is no longer supported; use yawRange + initialYaw.")
+        raw = BASE.replace('"yawRange": [-37.5, 37.5], "initialYaw": -37.5,',
+                           '"yawSteps": [-37.5, -12.5, 12.5, 37.5], "initial": 0,')
+        with self.assertRaises(check_ch5.Ch5Error) as ctx:
+            check_ch5.check_keys(raw)
+        self.assertEqual(str(ctx.exception),
+                         "Level 'Ch5_T': mirror 'M_1': yawSteps is no longer supported; use yawRange + initialYaw.")
+
     def test_continuous_mirrors(self):
-        """Ch5_Mirror_Continuous_Amendment §2: yawRange [min, max] + initialYaw replaces yawSteps / initial."""
+        """Ch5_Mirror_Continuous_Amendment §2: yawRange [min, max] + initialYaw is required for every mirror."""
         def continuous(lo=-40.0, hi=40.0, y0=-40.0):
             level = base()
             m = level['mirrors'][0]
-            del m['yawSteps'], m['initial']
             m['yawRange'] = [lo, hi]
             m['initialYaw'] = y0
             return level
@@ -273,9 +283,6 @@ class Ch5CheckTests(unittest.TestCase):
         level = continuous(10, 40, 20)
         del level['mirrors'][0]['initialYaw']
         self.invalid(level, "mirror 'M_1'", 'initialYaw 0 is outside yawRange [10, 40]')
-        level = continuous()
-        level['mirrors'][0]['yawSteps'] = [0, 10]
-        self.invalid(level, "mirror 'M_1'", 'both yawRange and yawSteps')
         self.invalid(continuous(10, 10, 10), "mirror 'M_1'", 'min < max')
         self.invalid(continuous(-100, 90, 0), "mirror 'M_1'", 'more than 180 degrees (set wideRange for up to 360).')
         level = continuous(-180, 90, -180)               # user 2026-11-24 (zone H): wideRange allows up to 360
@@ -284,15 +291,10 @@ class Ch5CheckTests(unittest.TestCase):
         level = continuous(-200, 200, 0)
         level['mirrors'][0]['wideRange'] = True
         self.invalid(level, "mirror 'M_1'", 'more than 360 degrees.')
-        level = base()
-        level['mirrors'][0]['wideRange'] = True
-        self.invalid(level, "mirror 'M_1'", 'wideRange needs yawRange')
         self.invalid(continuous(-40, 40, 41), "mirror 'M_1'", 'initialYaw 41', 'outside yawRange')
         level = base()
-        level['mirrors'][0]['initialYaw'] = 5
-        self.invalid(level, "mirror 'M_1'", 'initialYaw needs yawRange')
-        level['mirrors'][0]['initialYaw'] = 0                # indistinguishable from absent in the C#
-        check_ch5.check(level)
+        del level['mirrors'][0]['yawRange']
+        self.invalid(level, "mirror 'M_1'", 'yawRange must be [min, max]')
         level = continuous()
         level['mirrors'][0]['yawRange'] = [10]
         self.invalid(level, "mirror 'M_1'", 'yawRange must be [min, max]')
@@ -310,7 +312,6 @@ class Ch5CheckTests(unittest.TestCase):
         self.assertEqual((ys[0], ys[1], ys[-1]), (-10.0, -9.75, 10.0))
         ys = check_ch5.yaw_samples(dict(yawRange=[0.1, 1.0]))   # an end off the grid is its own sample
         self.assertEqual(ys, [0.1, 0.35, 0.6, 0.85, 1.0])
-        self.assertEqual(check_ch5.yaw_samples(dict(yawSteps=[3, -4])), [3.0, -4.0])
 
     def test_window_width_rule(self):
         """§3: a window under 5 degrees may only offer what a neighbour offers (per box placement)."""
@@ -351,7 +352,7 @@ class Ch5CheckTests(unittest.TestCase):
         level['shadowSurfaces'][0]['mirror'] = 'M_9'
         self.invalid(level, "shadow surface 'SS_1'", "unknown mirror 'M_9'")
         level = base()
-        level['mirrors'].append(dict(id='M_2', roomId='Room_H', position=vec(45, 8, -14), yawSteps=[0, 10],
+        level['mirrors'].append(dict(id='M_2', roomId='Room_H', position=vec(45, 8, -14), yawRange=[0, 10], initialYaw=0,
                                      cranks=[dict(id='C_2', position=vec(44, 0.5, -12))]))
         self.invalid(level, "shadow surface 'SS_1'", 'exactly one mirror')
         level['shadowSurfaces'][0]['mirror'] = 'M_2'

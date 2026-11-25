@@ -33,9 +33,7 @@ namespace NullSpace.Puzzles
         public IReadOnlyList<MirrorController> Mirrors => m_Mirrors;
         public IReadOnlyList<ShadowSurface> Surfaces => m_Surfaces;
         public IReadOnlyList<PitZone> Pits => m_Pits;
-        public bool IsTurning => m_Mirrors.Exists(m => m != null && m.IsTurning);
-        public bool IsPreviewing => m_Mirrors.Exists(m => m != null && m.IsPreviewing);
-        /// <summary>A crank of a continuous mirror is held.</summary>
+        /// <summary>A crank of a mirror is held.</summary>
         public bool IsCranking => m_Mirrors.Exists(m => m != null && m.IsCranking);
         public int FallCount { get { int n = 0; foreach (PitZone p in m_Pits) if (p != null) n += p.FallCount; return n; } }
 
@@ -100,7 +98,7 @@ namespace NullSpace.Puzzles
                 pit.Bind(m_Surfaces.FindAll(s => s.Model.PitId == pit.Id), player, Layout.levelId);
 
             // Continuous-mirror amendment §2: the crank's placeholder sound (runtime only; scenes stay as generated).
-            if (m_Mirrors.Exists(m => m.IsContinuous))
+            if (m_Mirrors.Count > 0)
             {
                 CrankAudio = gameObject.GetComponent<MirrorCrankAudio>();
                 if (CrankAudio == null) CrankAudio = gameObject.AddComponent<MirrorCrankAudio>();
@@ -136,7 +134,7 @@ namespace NullSpace.Puzzles
             if (m_Sun == null || m_Mirrors.Count != 1) return;
             MirrorController mirror = m_Mirrors[0];
             m_Sun.transform.rotation = Quaternion.LookRotation(mirror.CurrentLight, Vector3.up);
-            m_Sun.intensity = m_SunIntensity * mirror.LightFactor;
+            m_Sun.intensity = m_SunIntensity;
         }
 
         void OnCommitted(MirrorController mirror) => TurnCommitted?.Invoke(mirror);
@@ -171,43 +169,14 @@ namespace NullSpace.Puzzles
             Physics.SyncTransforms();
         }
 
-        /// <summary>Stepped mirrors only (transitional): every mirror's step, by id.</summary>
-        public Dictionary<string, int> CaptureSteps()
-        {
-            var steps = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (MirrorController m in m_Mirrors) if (m != null) steps[m.Id] = m.Step;
-            return steps;
-        }
-
-        /// <summary>
-        /// Puts each mirror at its step in <paramref name="steps"/>; a mirror not listed goes to its initial step.
-        /// With <paramref name="onlyRoom"/> only mirrors whose room passes are touched (zone reset). Cancels turns and
-        /// previews; no refusal check.
-        /// </summary>
-        public void ApplySteps(IReadOnlyDictionary<string, int> steps, Func<string, bool> onlyRoom = null)
-        {
-            foreach (MirrorController m in m_Mirrors)
-            {
-                if (m == null || (onlyRoom != null && !onlyRoom(m.RoomId))) continue;
-                if (m.IsContinuous) { m.SetYawImmediate(m.InitialYaw); continue; }
-                int step = steps != null && steps.TryGetValue(m.Id, out int s) ? s : m.InitialStep;
-                m.SetStepImmediate(step);
-            }
-            Physics.SyncTransforms();
-        }
-
-        /// <summary>Reset Puzzle: every mirror back to its initial step.</summary>
+        /// <summary>Reset Puzzle: every mirror back to its initial yaw.</summary>
         public void ResetAll() => ApplyYaws(null);
 
-        /// <summary>Cancels a running turn / preview without changing steps (a Reset is about to restore them).</summary>
+        /// <summary>Lets go of any held crank without committing (a Reset is about to restore the yaw).</summary>
         public void CancelTurns()
         {
             foreach (MirrorController m in m_Mirrors)
-            {
-                if (m == null) continue;
-                if (m.IsCranking) m.SetYawImmediate(m.CommittedYaw);
-                else if (!m.IsContinuous && (m.IsTurning || m.IsPreviewing)) m.SetStepImmediate(m.Step);
-            }
+                if (m != null && m.IsCranking) m.SetYawImmediate(m.CommittedYaw);
         }
 
         /// <summary>§5 MirrorSpotted: a crank of any mirror is in view (range, cone, not hidden by anything solid).</summary>

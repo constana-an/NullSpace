@@ -89,7 +89,7 @@ namespace NullSpace.Rendering
             if (!m_Active) return;
             Vector3 light = mirror.CurrentLight;
             mainLight.transform.rotation = Quaternion.LookRotation(light, Mathf.Abs(light.y) > 0.99f ? Vector3.forward : Vector3.up);
-            mainLight.intensity = intensity * mirror.LightFactor;
+            mainLight.intensity = intensity;
             mainLight.color = colour;
             mainLight.shadows = LightShadows.Soft;
             mainLight.shadowStrength = shadowStrength;

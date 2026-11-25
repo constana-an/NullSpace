@@ -408,7 +408,6 @@ namespace NullSpace.Puzzles
                 || (m_Scale != null && m_Scale.Mode == RoomScaleMode.Scaling);
             bool transitioning = traversal != null && traversal.IsTransitioning;
             if (rotating || transitioning) return false;
-            if (m_Mirrors != null && m_Mirrors.IsTurning) return false; // a 0.45 s turn finishes first (Ch5 §3.1.5)
             foreach (RoomShell room in graph.Rooms)
                 if (room != null && room.IsBusy) return false;
             return true;

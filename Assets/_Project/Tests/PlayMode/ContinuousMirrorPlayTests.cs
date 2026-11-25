@@ -85,7 +85,6 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator HoldTurnsLive_FloorFollowsOnRelease_LogLine()
         {
             yield return LoadAndSettle();
-            Assert.IsTrue(Mirror.IsContinuous);
             Assert.AreEqual(-40f, Mirror.Yaw, 1e-4f);
             Assert.AreEqual(-40f, Surface.Yaw, 1e-4f);
             Assert.IsTrue(Surface.IsSolidAt(MidBridge2), "initial -40: P2's shadow spans island -> far bank");
