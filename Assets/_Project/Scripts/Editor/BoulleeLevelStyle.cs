@@ -306,6 +306,7 @@ namespace NullSpace.EditorTools
             go.AddComponent<MeshFilter>().sharedMesh = shell.sharedMesh;
             var renderer = go.AddComponent<MeshRenderer>();
             SetupShellRenderer(renderer, root, asset);
+            ApplyConcealInfills(geometry, room, parts, best, renderer.sharedMaterial);
             AddRoomProbe(geometry, room);
             MeshFilter stars = parts.FirstOrDefault(p => p.name == StarsName);
             if (stars != null) AddStars(geometry, best * LocalOf(stars), stars.sharedMesh);
@@ -346,6 +347,45 @@ namespace NullSpace.EditorTools
             Debug.Log($"[BoulleeLevelStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris, atlas {asset.Light.width}), " +
                       $"worst opening error {err:F3} m over {openings}, {hidden} base renderers hidden");
             return true;
+        }
+
+        /// <summary>C5M (S1): Room.fbx part with a concealed door's stone infill (flush with the wall, the shell's atlas).</summary>
+        public const string ConcealInfillPrefix = "Conceal_";
+        /// <summary>C5M (S1): Room.fbx part with a Block fixture's dressed stone, drawn on the block's own renderer.</summary>
+        public const string FixtureStonePrefix = "Stone_";
+
+        /// <summary>
+        /// C5M (S1, Ch5 §2.3): the compiled shell cuts a concealed door as a real opening and exports the stone that fills
+        /// it as <c>Conceal_&lt;socketId&gt;</c>. It is drawn on the door's own <c>ConcealPanel_&lt;socketId&gt;</c> object
+        /// (mesh + the shell's material; same object, so the reveal still hides it by name and the figure's infill paint
+        /// still lands on it). The panel's collider is in Collision and is not touched.
+        /// </summary>
+        static void ApplyConcealInfills(Transform geometry, RoomLayout room, MeshFilter[] parts, Matrix4x4 best, Material material)
+        {
+            foreach (MeshFilter part in parts)
+            {
+                // Conceal_<socket> -> ConcealPanel_<socket>; Stone_<fixture> -> Fixture_<fixture> (a block kept as its own
+                // object: the anamorph paint baker splits paint at object edges)
+                string target;
+                if (part.name.StartsWith(ConcealInfillPrefix, StringComparison.Ordinal))
+                    target = GreyboxRoomSolver.ConcealPanelPrefix + part.name.Substring(ConcealInfillPrefix.Length);
+                else if (part.name.StartsWith(FixtureStonePrefix, StringComparison.Ordinal))
+                    target = "Fixture_" + part.name.Substring(FixtureStonePrefix.Length);
+                else continue;
+                Transform panel = geometry.Find(target);
+                if (panel == null || !panel.TryGetComponent(out MeshFilter filter) || !panel.TryGetComponent(out MeshRenderer pr))
+                {
+                    Debug.LogWarning($"[BoulleeLevelStyle] {room.roomId}: Room.fbx has {part.name} but the room has no {target} renderer; not drawn.");
+                    continue;
+                }
+                if (panel.GetComponent<Collider>() != null)
+                    throw new InvalidOperationException($"{room.roomId}: {panel.name} carries a collider (presentation contract)");
+                SetLocal(panel, best * LocalOf(part));
+                filter.sharedMesh = part.sharedMesh;
+                pr.sharedMaterial = material;
+                pr.shadowCastingMode = ShadowCastingMode.Off;
+                pr.receiveShadows = false;
+            }
         }
 
         public const string StarsName = "Stars";

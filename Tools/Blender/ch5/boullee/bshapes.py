@@ -336,7 +336,7 @@ def cornice_profile(h, d):
     return [(px * d, pz * h) for (px, pz) in pts]
 
 
-def ring_sweep(buf, hx, hy, z0, profile, key, step=VX_STEP, ox=0.0, oy=0.0):
+def ring_sweep(buf, hx, hy, z0, profile, key, step=VX_STEP, ox=0.0, oy=0.0, skip=()):
     """Sweep a profile [(d, z)] (d into the room from the walls of the box |x| <= hx, |y| <= hy centred at ox, oy) round
     all four walls, mitred at the corners. Faces look into the room (the profile's left side, walking up)."""
     for (d0, z_0), (d1, z_1) in zip(profile[:-1], profile[1:]):
@@ -346,6 +346,8 @@ def ring_sweep(buf, hx, hy, z0, profile, key, step=VX_STEP, ox=0.0, oy=0.0):
             continue
         nd, nz = dz / L, -dd / L          # normal in (d, z): into the room for a rising face, down for an overhang
         for (wx, wy) in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            if (wx, wy) in skip:
+                continue
             # wall outward normal (wx, wy); corners along the wall
             def corner(d, z, side):
                 if wy != 0:
@@ -592,6 +594,126 @@ def gallery_pilasters(B, R, cfg, ribs, cz):
     return n
 
 
+# ------------------------------------------------------------------------------------------------ C5M approach court
+
+def approach_court(B, R, cfg):
+    """C5M (S1): the open processional court in front of the monument, sunk one storey below the outer ground. Within
+    reach everything stands on the gameplay planes (floor, the three walls, the facade): the walls rise to the grade
+    (cfg grade, 6 m) under a coping, then step back above reach as gradins (stepped terraces) up to the outer ground,
+    which runs off to the horizon (vertex-lit, never reached: the collision walls stay where they are). The north wall
+    is the monument's facade, wider and taller than the court: a giant arch outline on two piers (kept clear of the
+    door figure's sight lines: the door zone stays a plain wall on the gameplay plane), a crowning entablature.
+    A concealed door (Ch5 §2.3) is cut as a real opening with a stone infill flush with the wall (same light-map chart)
+    that the compiler splits into "Conceal_<socketId>" (the style puts it on the ConcealPanel, which the reveal hides).
+    No surround / nameplate bed: the door must read as wall until the figure is real. Returns the rig."""
+    lm, vx = B["lm"], B["vx"]
+    if R.ceiling:
+        raise ValueError(f"{R.id}: an approach court is open to the sky")
+    hx, hy, H = R.sx / 2, R.sy / 2, R.H
+    G0 = cfg.get("grade", 6.0)
+    n_st, rise, tread = cfg.get("gradins", 3), cfg.get("gradinRise", 1.0), cfg.get("gradinTread", 1.4)
+    out_w = cfg.get("groundReach", 40.0)
+    FW, FH = cfg.get("facadeHalfWidth", 22.0), cfg.get("facadeHeight", 21.0)
+    for d in R.doors:
+        if d["wall"] != "North":
+            raise ValueError(f"{R.id}: an approach court has doors only in its north facade ({d['socketId']})")
+    Z = V((0, 0, 1))
+    # floor: paving, with a darker processional strip down the axis to the facade
+    strip = cfg.get("stripWidth", 3.0) / 2
+    G.grid_rect(lm, (-hx, -hy, 0), (1, 0, 0), (0, 1, 0), R.sx, R.sy, [(hx - strip, hx + strip, 0, R.sy)], "slab_floor",
+                (0, 0, 1), "floor")
+    G.grid_rect(lm, (-strip, -hy, 0), (1, 0, 0), (0, 1, 0), 2 * strip, R.sy, [], "bank_floor", (0, 0, 1), "floor")
+    # the three court walls up to the grade
+    for wall in ("East", "West", "South"):
+        o, U, N, L = R.wall_frame(wall)
+        G.grid_rect(lm, o, U, Z, L, G0, [], "wall", -N, ("wall", wall))
+    # coping cornice round the court at the grade (the facade's string course on the north side)
+    cd = cfg.get("copingDepth", 0.35)
+    ring_sweep(vx, hx, hy, G0 - 0.5, cornice_profile(0.5, cd), "cornice", step=0.5, skip=((0, 1),))
+    # gradins: ring k (E, W, S strips) - riser on the plane k*tread out, tread at G0 + (k+1) rise
+    for k in range(n_st + 1):
+        off, z0 = k * tread, G0 + k * rise
+        if k < n_st:
+            z1 = z0 + rise
+            # risers (face the court)
+            G.grid_rect(lm, (hx + off, -hy - off, z0), (0, 1, 0), Z, R.sy + off, rise, [], "riser", (-1, 0, 0), ("riser", k, "E"))
+            G.grid_rect(lm, (-hx - off, hy, z0), (0, -1, 0), Z, R.sy + off, rise, [], "riser", (1, 0, 0), ("riser", k, "W"))
+            G.grid_rect(lm, (-hx - off, -hy - off, z0), (1, 0, 0), Z, R.sx + 2 * off, rise, [], "riser", (0, 1, 0), ("riser", k, "S"))
+            # treads
+            o2 = off + tread
+            G.grid_rect(lm, (hx + off, -hy - o2, z1), (1, 0, 0), (0, 1, 0), tread, R.sy + o2, [], "tread", (0, 0, 1), ("tread", k, "E"))
+            G.grid_rect(lm, (-hx - o2, -hy - o2, z1), (1, 0, 0), (0, 1, 0), tread, R.sy + o2, [], "tread", (0, 0, 1), ("tread", k, "W"))
+            G.grid_rect(lm, (-hx - off, -hy - o2, z1), (1, 0, 0), (0, 1, 0), R.sx + 2 * off, tread, [], "tread", (0, 0, 1), ("tread", k, "S"))
+    # the outer ground (vertex-lit: seen only at a grazing angle over the top gradin, never reached)
+    og, zg = n_st * tread, G0 + n_st * rise
+    for (x0, x1, y0, y1) in ((hx + og, hx + out_w, -hy - out_w, hy), (-hx - out_w, -hx - og, -hy - out_w, hy),
+                             (-hx - og, hx + og, -hy - out_w, -hy - og)):
+        _vq(vx, [V((x0, y0, zg)), V((x1, y0, zg)), V((x1, y1, zg)), V((x0, y1, zg))], "bank_floor", (0, 0, 1), step=4.0)
+    # ---- the facade (north): a plane wider and taller than the court, the door cut through it
+    o = V((-FW, hy, 0))
+    U = V((1, 0, 0))
+    Nf = V((0, 1, 0))
+    holes = [(h[0] - hx + FW, h[1] - hx + FW, h[2], h[3]) for h in R.door_holes("North")]
+    G.grid_rect(lm, o, U, Z, 2 * FW, FH, holes, "wall", -Nf, ("wall", "North"))
+    infill = []
+    for (u0, u1, v0, v1, d) in R.door_holes("North"):
+        if not d.get("concealed"):
+            continue
+        a = len(lm.faces)
+        x0, x1 = u0 - hx, u1 - hx
+        G.planar(lm, [V((x0, hy, v0)), V((x1, hy, v0)), V((x1, hy, v1)), V((x0, hy, v1))], "wall", -Nf, U, Z, ("wall", "North"))
+        infill.append((d["socketId"], a, len(lm.faces)))
+    B["infills"] = infill
+    door_reveals_and_closets(B, R, "North", *R.wall_frame("North")[:3], R.door_holes("North"))
+    pt = lambda u, v, d: V((u, hy - d, v))
+    # giant arch outline: two piers and a semicircular band (clear of the door figure's strokes: |x| >= pierX)
+    px, pw, pp = cfg.get("pierX", 5.6), cfg.get("pierWidth", 1.2), cfg.get("pierProud", 0.25)
+    spring = cfg.get("archSpring", 10.0)
+    for sx in (-1, 1):
+        pilaster(vx, pt, U, Z, Nf, sx * px, 0.0, spring, w=pw, proud=pp, base_h=0.6, cap_h=0.35)
+    ri, ro = px - pw / 2, px + pw / 2
+    n_a = 48
+    for k in range(n_a):
+        t0, t1 = math.pi * k / n_a, math.pi * (k + 1) / n_a
+        c0, s0, c1, s1 = math.cos(t0), math.sin(t0), math.cos(t1), math.sin(t1)
+        P_ = lambda r, c, s_, d: V((r * c, hy - d, spring + r * s_))
+        _vq(vx, [P_(ri, c0, s0, pp), P_(ro, c0, s0, pp), P_(ro, c1, s1, pp), P_(ri, c1, s1, pp)], "pilaster", -Nf)
+        _vq(vx, [P_(ri, c0, s0, 0), P_(ri, c1, s1, 0), P_(ri, c1, s1, pp), P_(ri, c0, s0, pp)], "pilaster",
+            V((-(c0 + c1) / 2, 0, -(s0 + s1) / 2)))
+        _vq(vx, [P_(ro, c0, s0, 0), P_(ro, c0, s0, pp), P_(ro, c1, s1, pp), P_(ro, c1, s1, 0)], "pilaster",
+            V(((c0 + c1) / 2, 0, (s0 + s1) / 2)))
+    # crowning entablature across the facade: architrave, a dark frieze, a deep cornice
+    for (z0, z1, dp, key) in ((FH - 2.6, FH - 1.9, 0.30, "entab"), (FH - 1.9, FH - 0.8, 0.18, "band"),
+                              (FH - 0.8, FH - 0.35, 0.55, "cornice"), (FH - 0.35, FH, 0.75, "cornice")):
+        _cbox(vx, pt, U, Z, Nf, -FW, FW, z0, z1, 0.0, dp, key, ("front", "top", "bottom"))
+    # the sky: an unlit dome over the court (the style's camera background is the interiors' near-black), banded from
+    # the horizon to the zenith; a skirt down to the floor level closes it under the outer ground's edge
+    SR = cfg.get("skyRadius", 160.0)
+    n_s, n_r = 64, 32
+    ring = lambda e: [V((SR * math.cos(e) * math.cos(2 * math.pi * i / n_s), SR * math.cos(e) * math.sin(2 * math.pi * i / n_s),
+                         SR * math.sin(e))) for i in range(n_s)]
+    for j in range(n_r):
+        e0, e1 = (math.pi / 2) * j / n_r, (math.pi / 2) * (j + 1) / n_r
+        r0, r1 = ring(e0), ring(e1)
+        key = f"sky_g{min(31, int(32 * (j + 0.5) / n_r))}"
+        for i in range(n_s):
+            q = [r0[i], r0[(i + 1) % n_s], r1[(i + 1) % n_s], r1[i]]
+            B["fx"].poly(q, key, [(0, 0)] * 4, -(q[0] + q[2]) / 2, P.UNLIT)
+    r0 = ring(0.0)
+    for i in range(n_s):
+        a, b = r0[i], r0[(i + 1) % n_s]
+        B["fx"].poly([a - V((0, 0, SR * 0.2)), b - V((0, 0, SR * 0.2)), b, a], "sky_g0", [(0, 0)] * 4, -(a + b) / 2, P.UNLIT)
+    hidden_fixtures = stone_fixtures(B, R, cfg)
+    lights = []
+    if cfg.get("bouncePower", 0.0) > 0:        # the sunlit paving's warm bounce on the shaded walls
+        lights.append(dict(kind="area", pos=(0, 0, 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.7,
+                           power=cfg["bouncePower"], colour=(1.0, 0.90, 0.78)))
+    report = dict(grade=G0, gradins=n_st, outerGround=round(zg, 3), facade=dict(halfWidth=FW, height=FH),
+                  infills=[i[0] for i in infill], stoneFixtures=len(hidden_fixtures))
+    return dict(lights=lights, sky=True, sun=True, portals=[], hidden_fixtures=hidden_fixtures, hidden_parts=[],
+                report=report)
+
+
 # ------------------------------------------------------------------------------------------------ box room
 
 def box_room(B, R, cfg):
@@ -699,9 +821,11 @@ def stone_fixtures(B, R, cfg):
     keep = set(cfg.get("keepFixtures", []))
     out = []
     E = 0.005
+    parts = cfg.get("fixtureParts", False)
     for f in R.fixtures:
         if f.get("type") != "Block" or f["id"] in keep:
             continue
+        first = len(vx.faces)
         c, sz = _u2b(f["center"]), _u2b(f["size"])
         lo, hi = c - sz / 2, c + sz / 2
         x0, y0, z0 = lo
@@ -718,6 +842,12 @@ def stone_fixtures(B, R, cfg):
             _vq(vx, [V((x0, y1, z0)), V((x0, y0, z0)), V((x0, y0, z1)), V((x0, y1, z1))], "riser", (-1, 0, 0))
         if x1 < hx - E:
             _vq(vx, [V((x1, y0, z0)), V((x1, y1, z0)), V((x1, y1, z1)), V((x1, y0, z1))], "riser", (1, 0, 0))
+        if parts:
+            # C5M (S1): the block's stone leaves the shell as "Stone_<id>", drawn on the block's own greybox renderer
+            # (so it stays a separate object: the anamorph paint baker splits paint at object edges, and a stele in
+            # the shell let a paint cell bridge from its face to the facade behind it)
+            B.setdefault("fixture_parts", []).append((f["id"], first, len(vx.faces)))
+            continue
         out.append(f["id"])
     return out
 
@@ -2465,6 +2595,6 @@ def crypt_hall(B, R, cfg):
                 hidden_fixtures=stone_ids, hidden_parts=hidden_parts)
 
 
-FORMS = {"domeHall": dome_hall, "box": box_room, "vaultGallery": box_room, "pitHall": pit_hall, "domeMoat": dome_moat, "cryptHall": crypt_hall}
+FORMS = {"domeHall": dome_hall, "box": box_room, "vaultGallery": box_room, "approachCourt": approach_court, "pitHall": pit_hall, "domeMoat": dome_moat, "cryptHall": crypt_hall}
 # C5M: the forms that cut ceiling hatches (any other form refuses a room with one)
 HATCH_FORMS = {"cryptHall"}

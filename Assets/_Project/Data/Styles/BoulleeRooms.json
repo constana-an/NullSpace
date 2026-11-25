@@ -165,6 +165,21 @@
     },
     {
       "levelId": "Level_C5_Monument",
+      "roomId": "Room_S1",
+      "form": "approachCourt",
+      "fixtureParts": true,
+      "grade": 3.0,
+      "gradins": 6,
+      "gradinRise": 1.0,
+      "gradinTread": 1.6,
+      "copingDepth": 0.18,
+      "sun": {"x": -0.35, "y": -0.6, "z": 0.72},
+      "sunStrength": 7.0,
+      "skyStrength": 0.5,
+      "bouncePower": 20.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
       "roomId": "Room_S2",
       "form": "box",
       "floor": "slab_floor",

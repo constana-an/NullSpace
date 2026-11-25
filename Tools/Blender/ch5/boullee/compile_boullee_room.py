@@ -76,7 +76,10 @@ def load_rooms_cfg(level_id, room_id):
                      # C5M D2 (bshapes.crypt_hall)
                      "hatchThroat", "pierJoint",
                      # C5M W1 / E1 (bshapes.gallery_vault)
-                     "vaultBays", "ribWidth", "ribDepth", "skylights", "pilasterProud", "vaultFillPower", "vaultFillColour"}
+                     "vaultBays", "ribWidth", "ribDepth", "skylights", "pilasterProud", "vaultFillPower", "vaultFillColour",
+                     # C5M S1 (bshapes.approach_court)
+                     "grade", "gradins", "gradinRise", "gradinTread", "groundReach", "facadeHalfWidth", "facadeHeight",
+                     "stripWidth", "copingDepth", "pierX", "pierWidth", "pierProud", "archSpring", "skyRadius", "fixtureParts"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
@@ -446,6 +449,35 @@ def split_rings(vault, rings, centre):
     return out
 
 
+def split_infills(lm, infills, prefix="Conceal_"):
+    """C5M (S1): the light-mapped faces [start, end) of each concealed door's stone infill -> object "Conceal_<socketId>"
+    (origin at the room's; same atlas as the shell). Baked with the wall closed; the style draws it on the door's
+    ConcealPanel, which the reveal hides. The faces leave the light-mapped object (the shell keeps the opening)."""
+    import bmesh
+    out = []
+    for (sock, a, b) in infills:
+        bm = bmesh.new()
+        bm.from_mesh(lm.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for i, f in enumerate(bm.faces) if not (a <= i < b)], context="FACES")
+        nm = bpy.data.meshes.new(f"{prefix}{sock}")
+        bm.to_mesh(nm)
+        bm.free()
+        ob = bpy.data.objects.new(nm.name, nm)
+        bpy.context.scene.collection.objects.link(ob)
+        out.append(ob)
+        print(f"INFILL {nm.name} faces {len(nm.polygons)}")
+    if infills:
+        drop = set(i for (_, a, b) in infills for i in range(a, b))
+        bm = bmesh.new()
+        bm.from_mesh(lm.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for i, f in enumerate(bm.faces) if i in drop], context="FACES")
+        bm.to_mesh(lm.data)
+        bm.free()
+    return out
+
+
 def marker(name, c, n=(0, 0, 1)):
     b = G.Buf(name)
     n = V(n).normalized()
@@ -507,6 +539,8 @@ def main():
     stars = build_stars(rig["stars"]) if rig.get("stars") else None
     sky_stars = build_stars(rig["sky_stars"], "SkyStars") if rig.get("sky_stars") else None
     rings = split_rings(objs["vault"], B["dome_rings"], B["dome_centre"]) if B.get("dome_rings") else []
+    rings += split_infills(objs["lm"], B.get("infills", []))
+    rings += split_infills(objs["vx"], B.get("fixture_parts", []), prefix="Stone_")
     for o in rings:
         a = o.data.color_attributes.get("Alb")
         if a is not None:
