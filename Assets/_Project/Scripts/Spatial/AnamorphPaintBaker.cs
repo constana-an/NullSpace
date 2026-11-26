@@ -39,6 +39,123 @@ namespace NullSpace.Spatial
                 b.Expand(1e-3f);
                 Bounds = b;
             }
+
+            TriangleTree tree;
+            bool treeBuilt;
+
+            /// <summary>Triangle BVH, built on first use; null for small meshes (brute force is as fast).</summary>
+            internal TriangleTree Tree
+            {
+                get
+                {
+                    if (!treeBuilt) { tree = Triangles.Length / 3 > TriangleTree.MinTriangles ? new TriangleTree(Vertices, Triangles) : null; treeBuilt = true; }
+                    return tree;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Bounding-volume tree over one target's triangles (median split, leaf ≤ <see cref="LeafSize"/>). Only prunes:
+        /// every triangle that could beat the current best is still tested with the same <see cref="RayTriangle"/>, and
+        /// ties keep the lowest triangle index, so <see cref="Cast"/> returns exactly what the plain loop returned.
+        /// </summary>
+        public sealed class TriangleTree
+        {
+            public const int MinTriangles = 64, LeafSize = 8;
+            // node arrays: bounds; a leaf (left = −1) owns order[start, start + count); an inner node has left / right children
+            readonly Vector3[] min, max;
+            readonly int[] left, right, start, count;
+            readonly int[] order; // triangle indices (0-based triangle number), leaves own contiguous ranges
+            int nodes;
+
+            public TriangleTree(Vector3[] v, int[] tri)
+            {
+                int n = tri.Length / 3;
+                order = new int[n];
+                var cmin = new Vector3[n];
+                var cmax = new Vector3[n];
+                var centre = new Vector3[n];
+                for (int i = 0; i < n; i++)
+                {
+                    order[i] = i;
+                    Vector3 a = v[tri[3 * i]], b = v[tri[3 * i + 1]], c = v[tri[3 * i + 2]];
+                    cmin[i] = Vector3.Min(a, Vector3.Min(b, c));
+                    cmax[i] = Vector3.Max(a, Vector3.Max(b, c));
+                    centre[i] = (cmin[i] + cmax[i]) * 0.5f;
+                }
+                int cap = n + 2; // leaves hold ≥ LeafSize / 2 triangles, so nodes < n / 2
+                min = new Vector3[cap]; max = new Vector3[cap];
+                left = new int[cap]; right = new int[cap]; start = new int[cap]; count = new int[cap];
+                Build(0, n, cmin, cmax, centre);
+            }
+
+            int Build(int from, int to, Vector3[] cmin, Vector3[] cmax, Vector3[] centre)
+            {
+                int node = nodes++;
+                Vector3 lo = cmin[order[from]], hi = cmax[order[from]];
+                Vector3 clo = centre[order[from]], chi = clo;
+                for (int i = from + 1; i < to; i++)
+                {
+                    int t = order[i];
+                    lo = Vector3.Min(lo, cmin[t]); hi = Vector3.Max(hi, cmax[t]);
+                    clo = Vector3.Min(clo, centre[t]); chi = Vector3.Max(chi, centre[t]);
+                }
+                min[node] = lo - Vector3.one * 1e-3f;
+                max[node] = hi + Vector3.one * 1e-3f;
+                Vector3 ext = chi - clo;
+                int axis = ext.x >= ext.y && ext.x >= ext.z ? 0 : ext.y >= ext.z ? 1 : 2;
+                if (to - from <= LeafSize || ext[axis] <= 0f)
+                {
+                    left[node] = -1; start[node] = from; count[node] = to - from;
+                    return node;
+                }
+                int mid = (from + to) / 2;
+                Array.Sort(order, from, to - from, new AxisComparer(centre, axis));
+                left[node] = Build(from, mid, cmin, cmax, centre);
+                right[node] = Build(mid, to, cmin, cmax, centre);
+                return node;
+            }
+
+            sealed class AxisComparer : IComparer<int>
+            {
+                readonly Vector3[] c; readonly int axis;
+                public AxisComparer(Vector3[] c, int axis) { this.c = c; this.axis = axis; }
+                public int Compare(int x, int y) { int r = c[x][axis].CompareTo(c[y][axis]); return r != 0 ? r : x.CompareTo(y); }
+            }
+
+            /// <summary>
+            /// Nearest hit in this target that the plain loop would have taken: t &lt; <paramref name="best"/>, or (when
+            /// <paramref name="haveOwn"/>, i.e. best came from this target) t == best with a lower triangle index.
+            /// </summary>
+            public void Cast(Vector3[] v, int[] tri, Vector3 origin, Vector3 dir, ref float best, ref int bestTri, ref Vector3 bestNormal, ref bool haveOwn)
+            {
+                int[] stack = new int[64]; // depth ≤ log2(n) + 1 for a median split
+                int sp = 0;
+                stack[sp++] = 0;
+                while (sp > 0)
+                {
+                    int node = stack[--sp];
+                    if (!RayBounds(origin, dir, new Bounds { min = min[node], max = max[node] }, best)) continue;
+                    if (left[node] < 0)
+                    {
+                        for (int i = start[node], e = start[node] + count[node]; i < e; i++)
+                        {
+                            int t3 = order[i] * 3;
+                            Vector3 a = v[tri[t3]], b = v[tri[t3 + 1]], c = v[tri[t3 + 2]];
+                            if (!RayTriangle(origin, dir, a, b, c, out float t)) continue;
+                            if (t > best || (t == best && (!haveOwn || order[i] > bestTri))) continue;
+                            Vector3 n = Vector3.Cross(b - a, c - a);
+                            if (n.sqrMagnitude < 1e-12f) continue;
+                            n.Normalize();
+                            if (Vector3.Dot(n, dir) > 0f) n = -n;
+                            best = t; bestTri = order[i]; bestNormal = n; haveOwn = true;
+                        }
+                        continue;
+                    }
+                    stack[sp++] = right[node];
+                    stack[sp++] = left[node];
+                }
+            }
         }
 
         /// <summary>Where a ray landed: target index (into the list passed in), point, normal facing the ray, distance.</summary>
@@ -76,6 +193,19 @@ namespace NullSpace.Spatial
                 if (target == null || !RayBounds(origin, dir, target.Bounds, best)) continue;
                 Vector3[] v = target.Vertices;
                 int[] tri = target.Triangles;
+                TriangleTree tree = target.Tree;
+                if (tree != null)
+                {
+                    float t = best; int bestTri = -1; Vector3 n = default; bool own = false;
+                    tree.Cast(v, tri, origin, dir, ref t, ref bestTri, ref n, ref own);
+                    if (own)
+                    {
+                        best = t;
+                        found = true;
+                        hit = new Hit { Target = i, Point = origin + dir * t, Normal = n, Distance = t };
+                    }
+                    continue;
+                }
                 for (int k = 0; k + 2 < tri.Length; k += 3)
                 {
                     Vector3 a = v[tri[k]], b = v[tri[k + 1]], c = v[tri[k + 2]];
