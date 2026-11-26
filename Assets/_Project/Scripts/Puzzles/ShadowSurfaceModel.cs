@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NullSpace.Core;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
 using UnityEngine;
@@ -43,6 +44,17 @@ namespace NullSpace.Puzzles
         readonly List<Caster> m_Casters = new List<Caster>();
         readonly LevelLayout m_Level;
         readonly MirrorLayout m_Mirror;
+        readonly string m_TimeText;
+
+        /// <summary>
+        /// Ch5_Night_Amendment §2 / §4.2: the level time the runtime surface is judged at (<see cref="SolidNow"/>). Day by
+        /// default; only the night director sets it. <see cref="SolidAtYaw"/> / <see cref="UnionOfSteps"/> stay Day.
+        /// </summary>
+        public TimeOfDay CurrentTime { get; set; } = TimeOfDay.Day;
+        /// <summary>The JSON <c>time</c> of the surface ("both" when unset).</summary>
+        public string TimeText => m_TimeText;
+        /// <summary>§4.2: the surface exists at <see cref="CurrentTime"/>.</summary>
+        public bool PresentNow => NightRules.SurfacePresent(m_TimeText, CurrentTime);
 
         public ShadowSurfaceModel(LevelLayout level, ShadowSurfaceLayout surface)
         {
@@ -65,6 +77,7 @@ namespace NullSpace.Puzzles
                 if (caster.roomId == room.roomId) m_Casters.Add(new Caster(caster.id, caster.center, caster.size));
             m_Level = level;
             m_Mirror = mirror;
+            m_TimeText = surface.TimeText;
         }
 
         /// <summary>
@@ -105,6 +118,24 @@ namespace NullSpace.Puzzles
             if (extra != null)
                 foreach (var (center, size) in extra) shadows.Add(ShadowUnder(center, size, light));
             return shadows;
+        }
+
+        /// <summary>
+        /// §2.2: the mirror at <paramref name="yaw"/> catches light at <see cref="CurrentTime"/> (Day: always; Night: the moon on
+        /// the plate's face and reflected steeply enough, <see cref="ShadowBridgeMath.TryLight"/>).
+        /// </summary>
+        public bool HasLightAtYaw(float yaw) => CurrentTime == TimeOfDay.Day || m_Level.TryLightAt(m_Mirror, yaw, CurrentTime, out _);
+
+        /// <summary>
+        /// The runtime cells at <see cref="CurrentTime"/>: <see cref="SolidAtYaw"/> by day; at night with the moon's reflection.
+        /// An absent surface (§4.2) or a mirror without light (§2.3, fog) has no solid cell at all.
+        /// </summary>
+        public bool[] SolidNow(float yaw, IEnumerable<(Vector3 center, Vector3 size)> extra = null)
+        {
+            if (CurrentTime == TimeOfDay.Day && PresentNow) return SolidAtYaw(yaw, extra);
+            if (!PresentNow || !m_Level.TryLightAt(m_Mirror, yaw, CurrentTime, out Vector3 light))
+                return new bool[Grid.Nx * Grid.Nz];
+            return ShadowMask.SolidCells(Grid, ShadowsUnder(light, extra), LightIsSolid);
         }
 
         /// <summary>Solid chasm cells with the mirror at <paramref name="yaw"/> degrees.</summary>

@@ -82,6 +82,19 @@ namespace NullSpace.Puzzles
         public Renderer[] InfillPaint => infillPaint;
 
         public bool IsReal => m_State != null && m_State.IsReal;
+        /// <summary>
+        /// Ch5 night §4.1: the figure exists at the current level time (a night figure only at night). An absent figure
+        /// is not shown or judged, and a real one is not solid (bridge gone, door concealed). Always true for day figures.
+        /// </summary>
+        public bool PresentNow { get; private set; } = true;
+        /// <summary>Ch5 night §4.1: every night star the figure <c>requires</c> is lit (true without requirements).</summary>
+        public bool RequiresMet { get; private set; } = true;
+        /// <summary>A night-gated figure (<c>time: night</c>): its paint, marker and solidity follow the level time.</summary>
+        public bool TimeGated { get; private set; }
+        /// <summary>The figure is judged now: present and its required stars lit.</summary>
+        public bool Judged => PresentNow && RequiresMet;
+        /// <summary>Real and present: the bridge plank stands / the door is open (Ch5 night: only at night for night figures).</summary>
+        public bool IsSolid => IsReal && PresentNow;
         public bool IsAligned => m_State != null && m_State.IsAligned;
         /// <summary>The bound room is in the figure's pose (always true without a binding).</summary>
         public bool PoseMatches { get; private set; } = true;
@@ -194,7 +207,7 @@ namespace NullSpace.Puzzles
             bool playing = (m_Puzzle == null || m_Puzzle.State == PuzzleState.Playing)
                            && (m_Traversal == null || !m_Traversal.IsTransitioning)
                            && (m_Player == null || !m_Player.InStasis);
-            bool aligned = playing && PoseMatches && AnamorphMath.IsAligned(distance, angle, posTolerance, angleTolerance);
+            bool aligned = playing && Judged && PoseMatches && AnamorphMath.IsAligned(distance, angle, posTolerance, angleTolerance);
             Brightness = AnamorphMath.Brightness(AnamorphMath.Closeness(distance, angle, posTolerance, angleTolerance), PoseMatches);
 
             bool mayVanish = MayVanish();
@@ -265,9 +278,42 @@ namespace NullSpace.Puzzles
 
         void ApplyLook(bool real)
         {
-            if (bridge != null && bridge.activeSelf != real) bridge.SetActive(real);
-            foreach (Renderer r in infillPaint) if (r != null) r.enabled = !real;
+            bool solid = real && PresentNow;
+            if (bridge != null && bridge.activeSelf != solid) bridge.SetActive(solid);
+            foreach (Renderer r in infillPaint) if (r != null) r.enabled = !solid && (!TimeGated || PaintShown);
+            if (TimeGated)
+            {
+                foreach (Renderer r in paint) if (r != null) r.enabled = PaintShown;
+                foreach (Renderer r in marker) if (r != null) r.enabled = PaintShown && !real;
+            }
             if (IsBridge) Physics.SyncTransforms();
+        }
+
+        /// <summary>
+        /// §4.1 greybox: the paint shows while the figure is present and either its required stars are lit or it is real
+        /// already. (The contract's "only the pieces of lit stars" is simplified to "none until all are lit".)
+        /// </summary>
+        bool PaintShown => PresentNow && (RequiresMet || IsReal);
+
+        /// <summary>Ch5 night: marks the figure as time-gated (AnamorphSystem, levels with a night only).</summary>
+        internal void ConfigureTime(bool nightOnly) => TimeGated = nightOnly;
+
+        /// <summary>
+        /// Ch5 night: presence at the level time and whether the required stars are lit. A figure that stops being judged
+        /// loses its hold progress (no reveal can complete across a time switch). No sound, flash or log beyond one
+        /// <c>[Playtest] anamorph … waiting requires=</c> line when a present figure still lacks stars.
+        /// </summary>
+        public void SetNightState(bool present, bool requiresMet, string missing = null)
+        {
+            bool changed = present != PresentNow || requiresMet != RequiresMet;
+            PresentNow = present;
+            RequiresMet = requiresMet;
+            if (!changed) return;
+            if (!Judged && m_State != null && !m_State.IsReal) m_State.Set(false);
+            if (present && !requiresMet && !IsReal)
+                PlaytestLog.Emit($"{PlaytestLog.Prefix} anamorph level={m_LevelId} id={figureId} waiting requires={missing}");
+            ApplyLook(IsReal);
+            Recolour(0f);
         }
 
         void Recolour(float dt)

@@ -84,6 +84,7 @@ namespace NullSpace.UI
                 string stats = UiText.Get("complete.stats", (int)(t / 60f), (int)(t % 60f), puzzle.Rotations, puzzle.Connects);
                 if (level != null && LevelPars.TryGetPar(level.LevelId, out int par))
                     stats += "\n" + UiText.Get("complete.moves", puzzle.Moves, par);
+                if (puzzle.NightEnding) stats += "\n" + UiText.Get("chapter.nightLineComplete"); // Ch5 night §4.6
                 GameProgress.LevelRecord record = level != null ? GameProgress.Current.Record(level.LevelId) : null;
                 if (record != null && record.bestSeconds > 0f)
                     stats += "\n" + UiText.Get("complete.bestTime", (int)(record.bestSeconds / 60f), (int)(record.bestSeconds % 60f));
@@ -354,6 +355,8 @@ namespace NullSpace.UI
             if (CompleteScreenVisible)
             {
                 if (m_Stats != null) m_Stats.text = StatsText;
+                if (m_CompleteTitle != null && puzzle != null && puzzle.NightEnding)
+                    m_CompleteTitle.text = UiText.Get("ending.night.title"); // Ch5 night §4.6 (outside the chapter flow)
                 if (m_NewBest != null)
                 {
                     m_NewBest.text = NewBestText;
@@ -369,7 +372,9 @@ namespace NullSpace.UI
         {
             ChapterInfo chapter = Chapters.Of(level.LevelId);
             if (chapter == null) return;
-            if (m_ChapterTitle != null) m_ChapterTitle.text = UiText.Get("chapter.complete", Chapters.NumberOf(chapter));
+            bool night = puzzle != null && puzzle.NightEnding; // Ch5 night §4.6: the night ending's title and extra line
+            if (m_ChapterTitle != null)
+                m_ChapterTitle.text = night ? UiText.Get("ending.night.title") : UiText.Get("chapter.complete", Chapters.NumberOf(chapter));
             if (m_ChapterSubtitle != null) m_ChapterSubtitle.text = UiText.Get(chapter.TitleKey);
             if (m_ChapterStats != null)
             {
@@ -380,6 +385,7 @@ namespace NullSpace.UI
                 if (chapter.HasStructure && chapter.Wings.Count > 0)
                     stats += "    " + UiText.Get("chapter.wingProgress",
                         GameProgress.Current.CompletedWingCount(chapter.Id), chapter.Wings.Count);
+                if (night) stats += "\n" + UiText.Get("chapter.nightLineComplete");
                 m_ChapterStats.text = stats;
             }
             ChapterInfo next = Chapters.NextChapter(chapter);

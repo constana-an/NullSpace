@@ -19,6 +19,52 @@ namespace NullSpace.Core
     /// </summary>
     public sealed class LevelTime
     {
+        // ------------------------------------------------------------------ the loaded level's time (§1.7, art API)
+
+        /// <summary>
+        /// The time of the loaded level, installed by the night director (<c>NightDirector</c>) only in levels with
+        /// <c>sun.night</c>; null everywhere else. Art readers use <see cref="LevelCurrent"/> and
+        /// <see cref="LevelChanged"/> instead of judging the time themselves.
+        /// </summary>
+        public static LevelTime Level { get; private set; }
+
+        /// <summary>The loaded level's time; Day in levels without a night (and between scenes).</summary>
+        public static TimeOfDay LevelCurrent => Level != null ? Level.Current : TimeOfDay.Day;
+
+        /// <summary>
+        /// The loaded level's time changed (a time-switch arrival, a checkpoint load restoring the other time, a full
+        /// restart back to Day). Raised after the gameplay (mirrors, surfaces, figures, beams) has already followed.
+        /// </summary>
+        public static event Action<TimeOfDay> LevelChanged;
+
+        /// <summary>Makes <paramref name="time"/> the loaded level's time (the previous one is dropped).</summary>
+        public static void Install(LevelTime time)
+        {
+            if (Level != null) Level.Changed -= RaiseLevelChanged;
+            Level = time;
+            if (Level != null) Level.Changed += RaiseLevelChanged;
+        }
+
+        /// <summary>Drops <paramref name="time"/> if it is the installed one (scene teardown).</summary>
+        public static void Uninstall(LevelTime time)
+        {
+            if (time == null || Level != time) return;
+            Level.Changed -= RaiseLevelChanged;
+            Level = null;
+        }
+
+        static void RaiseLevelChanged(TimeOfDay time) => LevelChanged?.Invoke(time);
+
+        // Domain reload may be off in the Editor.
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Level = null;
+            LevelChanged = null;
+        }
+
+        // ------------------------------------------------------------------ instance
+
         public TimeOfDay Current { get; private set; } = TimeOfDay.Day;
         public bool IsNight => Current == TimeOfDay.Night;
 

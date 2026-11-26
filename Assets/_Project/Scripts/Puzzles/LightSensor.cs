@@ -24,6 +24,11 @@ namespace NullSpace.Puzzles
         // Just above the structural face, so the disc wins the floor/wall hit without a collider.
         public Vector3 WorldCenter => room.transform.TransformPoint(localCenter) + WorldNormal * 0.008f;
         public event Action<IPowerSource, bool> ActiveChanged;
+        /// <summary>
+        /// The last change came from an immediate sample (level start, Reset, zone reset, checkpoint load, Ch5 time
+        /// switch) rather than from play (Ch5 night §10 A: those never light a sensor star).
+        /// </summary>
+        public bool LastChangeImmediate { get; private set; }
 
         public void Configure(RoomShell shell, RoomSensor data, Material off, Material on)
         {
@@ -42,6 +47,7 @@ namespace NullSpace.Puzzles
             bool state = immediate ? raw : next.state;
             if (state == IsActive) return;
             IsActive = state;
+            LastChangeImmediate = immediate;
             RefreshSurface();
             ActiveChanged?.Invoke(this, state);
         }

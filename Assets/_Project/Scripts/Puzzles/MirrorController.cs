@@ -57,8 +57,17 @@ namespace NullSpace.Puzzles
         public float CrankDelta => IsCranking ? Yaw - CommittedYaw : 0f;
         /// <summary>Degrees per second the plate moved in the last <see cref="Crank"/> (audio).</summary>
         public float CrankRate { get; private set; }
-        /// <summary>Light direction (travel) at the current yaw, world.</summary>
+        /// <summary>
+        /// Light direction (travel) at the current yaw, world: the reflection of the current source (Ch5 night: the moon
+        /// at night). Always a vector; at night it may be a reflection that does not count as light (<see cref="HasLight"/>).
+        /// </summary>
         public Vector3 CurrentLight => LightAt(Yaw);
+        /// <summary>Ch5 night §2.2: the plate catches light at the current yaw (always true by day and in day-only levels).</summary>
+        public bool HasLight => HasLightAt(Yaw);
+        /// <summary>The level time the mirror reflects (Day unless the night director set it).</summary>
+        public TimeOfDay CurrentTime { get; private set; } = TimeOfDay.Day;
+        /// <summary>The source travel direction now: the sun by day, the moon at night.</summary>
+        public Vector3 Source => CurrentTime == TimeOfDay.Night && m_HasNight ? m_Night : m_Sun;
         public IReadOnlyList<ShadowSurface> Surfaces => m_Surfaces;
         public IReadOnlyList<MirrorCrank> Cranks => m_Cranks;
         public int TurnCount { get; private set; }
@@ -80,6 +89,8 @@ namespace NullSpace.Puzzles
         readonly List<MirrorCrank> m_Cranks = new List<MirrorCrank>();
         float m_Tilt;
         Vector3 m_Sun = Vector3.down;
+        Vector3 m_Night = Vector3.down;
+        bool m_HasNight;
         PlayerMotor m_Player;
         string m_LevelId = "";
 
@@ -96,6 +107,8 @@ namespace NullSpace.Puzzles
             RoomId = layout.roomId;
             m_Tilt = layout.tilt;
             m_Sun = level.sun != null && level.sun.direction.sqrMagnitude > 0f ? level.sun.direction.normalized : Vector3.down;
+            m_HasNight = level.HasNight;
+            m_Night = m_HasNight ? level.LightDirection(TimeOfDay.Night) : Vector3.down;
             InitialYaw = layout.StartYaw;
             YawMin = layout.YawMin;
             YawMax = layout.YawMax;
@@ -108,8 +121,25 @@ namespace NullSpace.Puzzles
             SetYawImmediate(InitialYaw);
         }
 
-        /// <summary>Light with the normal at <paramref name="yaw"/> (same sun / tilt).</summary>
-        public Vector3 LightAt(float yaw) => ShadowBridgeMath.StepLight(m_Sun, m_Tilt, yaw);
+        /// <summary>Light with the normal at <paramref name="yaw"/> (same source / tilt).</summary>
+        public Vector3 LightAt(float yaw) => ShadowBridgeMath.StepLight(Source, m_Tilt, yaw);
+
+        /// <summary>Ch5 night §2.2: the plate at <paramref name="yaw"/> catches light from the current source.</summary>
+        public bool HasLightAt(float yaw) =>
+            CurrentTime == TimeOfDay.Day || !m_HasNight || ShadowBridgeMath.TryLight(m_Night, m_Tilt, yaw, night: true, out _);
+
+        /// <summary>
+        /// Ch5 night: reflects <paramref name="time"/>'s source from now on; the surfaces are re-judged at the committed yaw
+        /// (a held crank keeps showing its yaw). Only the night director calls it.
+        /// </summary>
+        public void SetTime(TimeOfDay time)
+        {
+            if (!m_HasNight) time = TimeOfDay.Day;
+            CurrentTime = time;
+            foreach (ShadowSurface s in m_Surfaces) if (s != null) s.SetTime(time);
+            if (IsCranking) foreach (ShadowSurface s in m_Surfaces) if (s != null) s.ShowYaw(Yaw, force: true);
+            PlaceShaft();
+        }
 
         public Quaternion PlateRotationAt(float yaw) =>
             Quaternion.LookRotation(ShadowBridgeMath.MirrorNormal(m_Tilt, yaw), Vector3.up);
@@ -277,6 +307,12 @@ namespace NullSpace.Puzzles
                 }
             reflectedShaft.SetPositionAndRotation(platePivot.position + light * (length * 0.5f), Quaternion.LookRotation(light));
             reflectedShaft.localScale = new Vector3(shaftWidth, shaftWidth * 0.65f, length);
+            // Ch5 night §2.2: no light, no shaft (greybox; only ever touched in levels with a night).
+            if (m_HasNight)
+            {
+                bool lit = HasLightAt(Yaw);
+                foreach (Renderer r in reflectedShaft.GetComponentsInChildren<Renderer>(true)) r.enabled = lit;
+            }
         }
 
         /// <summary>For logs: "x,z" with one decimal.</summary>

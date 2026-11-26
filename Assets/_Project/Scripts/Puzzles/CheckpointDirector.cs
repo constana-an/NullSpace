@@ -282,6 +282,7 @@ namespace NullSpace.Puzzles
             if (mirrors != null) snapshot.RecordMirrorYaws(mirrors.CaptureYaws());
             AnamorphSystem anamorph = AnamorphSystem.Find(); // Ch5 §2.3 (v2): permanent real figures
             if (anamorph != null) snapshot.RecordRealFigures(anamorph.CaptureRealFigures());
+            NightDirector.Active?.Record(snapshot); // Ch5 night §4.8: time, lit stars, latched sources
             if (!CheckpointStore.Save(snapshot.ToJson()))
             {
                 // Not saved: keep the previous checkpoint as the last one, so standing here (or coming back) retries.

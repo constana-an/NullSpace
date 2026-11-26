@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NullSpace.Core;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
 using UnityEngine;
@@ -28,6 +29,14 @@ namespace NullSpace.Puzzles
         public IReadOnlyCollection<string> OccludedApertures => m_Occluded;
         /// <summary>Ch4 X2: the level has <c>sun.occlusion: true</c>.</summary>
         public bool OcclusionEnabled => m_Occlusion != null;
+        /// <summary>
+        /// The light travel direction beams use now: <c>sun.direction</c>, or at night (Ch5 night §2.1) the moon.
+        /// </summary>
+        public Vector3 CurrentSun => m_HasNight && LevelTime.LevelCurrent == TimeOfDay.Night ? m_Moon : sunDirection;
+        bool m_HasNight;
+        Vector3 m_Moon;
+        // Ch5 night §4.5: per-aperture occlusion (null = every aperture when sun.occlusion, the Ch4 behaviour).
+        HashSet<string> m_OccludingApertures;
         public event Action Recomputed;
 
         public void Configure(RoomGraphManager manager, Vector3 sun, Material material)
@@ -44,6 +53,26 @@ namespace NullSpace.Puzzles
             {
                 m_Occlusion = SunOcclusion.FromLayout(graph.Layout);
                 foreach (RoomShell room in graph.Rooms) m_RoomById[room.RoomId] = room;
+            }
+            // Ch5 night: the moon, and per-aperture occlusion with the rooms' current scale. Levels without a night keep
+            // the code path above untouched.
+            if (graph.Layout != null && graph.Layout.HasNight)
+            {
+                m_HasNight = true;
+                m_Moon = graph.Layout.LightDirection(TimeOfDay.Night);
+                if (m_Occlusion == null && graph.Layout.NeedsSunOcclusionModel)
+                {
+                    m_Occlusion = SunOcclusion.FromLayout(graph.Layout);
+                    foreach (RoomShell room in graph.Rooms) m_RoomById[room.RoomId] = room;
+                }
+                if (m_Occlusion != null && !graph.Layout.sun.occlusion)
+                {
+                    m_OccludingApertures = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (RoomLayout room in graph.Layout.rooms)
+                        if (room.apertures != null)
+                            foreach (ApertureLayout a in room.apertures)
+                                if (graph.Layout.ApertureTestsOcclusion(a)) m_OccludingApertures.Add(a.id);
+                }
             }
             m_Started = true;
             // Level start: no debounce, so beam-powered doors never flash OFFLINE for the first 0.1 s.
@@ -64,17 +93,18 @@ namespace NullSpace.Puzzles
             Physics.SyncTransforms();
             m_Traces.Clear(); m_Lit.Clear(); m_Occluded.Clear();
             int visualIndex = 0;
+            Vector3 sun = CurrentSun;
             foreach (RoomShell room in graph.Rooms)
                 foreach (RoomAperture aperture in room.Apertures)
                 {
-                    if (!LightBeamSolver.ApertureAdmits(room.transform.TransformDirection(aperture.LocalOutwardNormal), sunDirection)) continue;
+                    if (!LightBeamSolver.ApertureAdmits(room.transform.TransformDirection(aperture.LocalOutwardNormal), sun)) continue;
                     Vector3 origin = room.transform.TransformPoint(aperture.LocalCenter);
-                    if (m_Occlusion != null && m_Occlusion.IsOccluded(room.RoomId, origin, sunDirection, WorldToLocal, SunDoorState, out _))
+                    if (IsOccluded(room, aperture, origin, sun))
                     {
                         m_Occluded.Add(aperture.Id);
                         continue;
                     }
-                    BeamTrace trace = LightBeamSolver.Trace(origin, sunDirection, m_World);
+                    BeamTrace trace = LightBeamSolver.Trace(origin, sun, m_World);
                     m_Traces.Add(trace);
                     if (trace.LitSensor != null) m_Lit.Add(trace.LitSensor);
                     for (int i = 0; i < trace.Segments.Count; i++)
@@ -89,7 +119,24 @@ namespace NullSpace.Puzzles
             Recomputed?.Invoke();
         }
 
+        bool IsOccluded(RoomShell room, RoomAperture aperture, Vector3 origin, Vector3 sun)
+        {
+            if (m_Occlusion == null) return false;
+            if (!m_HasNight) return m_Occlusion.IsOccluded(room.RoomId, origin, sun, WorldToLocal, SunDoorState, out _);
+            if (m_OccludingApertures != null && !m_OccludingApertures.Contains(aperture.Id)) return false;
+            return m_Occlusion.IsOccluded(room.RoomId, origin, sun, WorldToLocalAtOne, ScaleFactor, SunDoorState, out _);
+        }
+
         Matrix4x4 WorldToLocal(string roomId) => m_RoomById[roomId].transform.worldToLocalMatrix;
+
+        /// <summary>Ch5 night §4.5: the room's pose at ×1 (a scaled shell's transform carries its scale factor).</summary>
+        Matrix4x4 WorldToLocalAtOne(string roomId)
+        {
+            Transform t = m_RoomById[roomId].transform;
+            return Matrix4x4.TRS(t.position, t.rotation, Vector3.one).inverse;
+        }
+
+        float ScaleFactor(string roomId) => m_RoomById.TryGetValue(roomId, out RoomShell room) ? room.ScaleFactor : 1f;
 
         /// <summary>X2 door states, with the same rule as <see cref="PhysicsBeamWorld"/>: power never gates light.</summary>
         SunOpeningState SunDoorState(string socketId)

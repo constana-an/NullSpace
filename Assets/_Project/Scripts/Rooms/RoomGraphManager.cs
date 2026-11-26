@@ -90,6 +90,25 @@ namespace NullSpace.Rooms
         readonly HashSet<string> m_Touched = new HashSet<string>();
         readonly List<PowerIndicator> m_Indicators = new List<PowerIndicator>();
 
+        /// <summary>
+        /// Ch5 night §4.4: the latch of the level's <c>latch: true</c> sources (null when it has none). Sources it latches
+        /// are wrapped in <see cref="LatchingPowerSource"/>; the inner plate / sensor still reports its own state.
+        /// </summary>
+        public PowerLatch Latch { get; private set; }
+
+        /// <summary>Ch5 night §1.4 full restart: every latch released; power recomputed from the sources' own state.</summary>
+        public void ClearLatches() => RestoreLatches(null);
+
+        /// <summary>Snapshot load: exactly these sources latched (then power recomputed). No-op without latch sources.</summary>
+        public void RestoreLatches(IEnumerable<string> latched)
+        {
+            if (Latch == null) return;
+            Latch.Restore(latched);
+            foreach (IPowerSource source in m_PowerSources)
+                if (source is LatchingPowerSource l) l.Refresh();
+            RecomputePowered();
+        }
+
         /// <summary>S10B SYS-35: every power lamp and sign in the scene, kept in step with the graph's power state.</summary>
         public IReadOnlyList<PowerIndicator> PowerIndicators => m_Indicators;
 
@@ -99,7 +118,7 @@ namespace NullSpace.Rooms
             foreach (IPowerSource source in m_PowerSources)
                 foreach (string target in source.Powers)
                     if (target == socketId)
-                        return source is PressurePlate && source.Id != null && source.Id.StartsWith("Plate_", StringComparison.Ordinal)
+                        return (source is LatchingPowerSource l ? l.Inner : source) is PressurePlate && source.Id != null && source.Id.StartsWith("Plate_", StringComparison.Ordinal)
                             ? source.Id.Substring("Plate_".Length) : source.Id;
             return null;
         }
@@ -167,6 +186,15 @@ namespace NullSpace.Rooms
             // Keep the existing plate order; sensors join the same per-socket OR.
             m_PowerSources.AddRange(FindObjectsByType<PressurePlate>(FindObjectsSortMode.None));
             m_PowerSources.AddRange(FindObjectsByType<LightSensor>(FindObjectsSortMode.None));
+            // Ch5 night §4.4: latch sources power for good once active (only levels with latch: true sources).
+            List<string> latchIds = layout.LatchSourceIds();
+            if (latchIds.Count > 0)
+            {
+                Latch = new PowerLatch(latchIds);
+                for (int i = 0; i < m_PowerSources.Count; i++)
+                    if (Latch.IsLatchable(m_PowerSources[i].Id))
+                        m_PowerSources[i] = new LatchingPowerSource(m_PowerSources[i], Latch);
+            }
             foreach (IPowerSource source in m_PowerSources)
                 source.ActiveChanged += OnPowerSourceChanged;
             Graph.PoweredChanged += OnPoweredChanged;
@@ -190,7 +218,10 @@ namespace NullSpace.Rooms
             s_DisplayNames.Clear();
             RestoreCutMaterials();
             foreach (IPowerSource source in m_PowerSources)
+            {
                 if (!(source is UnityEngine.Object obj) || obj != null) source.ActiveChanged -= OnPowerSourceChanged;
+                if (source is LatchingPowerSource latching) latching.Dispose();
+            }
             if (Graph != null)
             {
                 Graph.PoweredChanged -= OnPoweredChanged;
