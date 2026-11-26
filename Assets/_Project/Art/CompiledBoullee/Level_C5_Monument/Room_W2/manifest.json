@@ -1,0 +1,127 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_W2",
+ "hash": "9b6a6df9ea72281dd96e09daa5f05017c05b1638fa0569698ce816cd747c444c",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "99e49ec5183aeccb56884ac58d9ecce92e908078f728b28a1397fa6bfada0b0d",
+ "form": "libraryHall",
+ "lightmap": 1024,
+ "texelsPerMetre": 13.74,
+ "charts": 5,
+ "lightMappedArea": 2653,
+ "vertexLitArea": 11143,
+ "triangles": 102696,
+ "partTriangles": {
+  "lm": 312,
+  "vx": 102364,
+  "fx": 20
+ },
+ "hiddenFixtures": [],
+ "hiddenParts": [],
+ "openings": [
+  "Socket_W2_E",
+  "Socket_W2_W"
+ ],
+ "size": {
+  "x": 80.0,
+  "y": 16.0,
+  "z": 30.0
+ },
+ "report": {
+  "bookCells": 3179,
+  "blockParts": [
+   "W2_TerraceS1",
+   "W2_TerraceN2",
+   "W2_TerraceS3",
+   "W2_BalconyS3",
+   "W2_TerraceN4",
+   "W2_WellWall",
+   "W2_LandingW",
+   "W2_BookcaseF1"
+  ],
+  "vault": {
+   "radius": 14.82,
+   "crown": 30.82,
+   "bays": 10,
+   "coffers": 320
+  },
+  "skylights": [
+   [
+    -39.39,
+    -32.61,
+    -1.208,
+    1.208
+   ],
+   [
+    -31.39,
+    -24.61,
+    -1.208,
+    1.208
+   ],
+   [
+    -23.39,
+    -16.61,
+    -1.208,
+    1.208
+   ],
+   [
+    -15.39,
+    -8.61,
+    -1.208,
+    1.208
+   ],
+   [
+    -7.39,
+    -0.61,
+    -1.208,
+    1.208
+   ],
+   [
+    0.61,
+    7.39,
+    -1.208,
+    1.208
+   ],
+   [
+    8.61,
+    15.39,
+    -1.208,
+    1.208
+   ],
+   [
+    16.61,
+    23.39,
+    -1.208,
+    1.208
+   ],
+   [
+    24.61,
+    31.39,
+    -1.208,
+    1.208
+   ],
+   [
+    32.61,
+    39.39,
+    -1.208,
+    1.208
+   ]
+  ]
+ },
+ "bakeStats": {
+  "max": 7.3409857749938965,
+  "p10": 0.15810193121433258,
+  "p50": 0.2484769970178604,
+  "p90": 0.3741992712020874,
+  "p99": 6.267377853393555,
+  "invalid": 5224
+ },
+ "samples": 512,
+ "bakeSeconds": 48.7,
+ "totalSeconds": 50.4,
+ "sunTravel": {
+  "x": -0.04915,
+  "y": -0.98299,
+  "z": 0.17694
+ }
+}

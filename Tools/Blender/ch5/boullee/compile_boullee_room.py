@@ -79,7 +79,10 @@ def load_rooms_cfg(level_id, room_id):
                      "vaultBays", "ribWidth", "ribDepth", "skylights", "pilasterProud", "vaultFillPower", "vaultFillColour",
                      # C5M S1 (bshapes.approach_court)
                      "grade", "gradins", "gradinRise", "gradinTread", "groundReach", "facadeHalfWidth", "facadeHeight",
-                     "stripWidth", "copingDepth", "pierX", "pierWidth", "pierProud", "archSpring", "skyRadius", "fixtureParts"}
+                     "stripWidth", "copingDepth", "pierX", "pierWidth", "pierProud", "archSpring", "skyRadius", "fixtureParts",
+                     # C5M W2 (bshapes.library_hall / bookcase)
+                     "shelfBay", "shelfPitch", "shelfDepth", "uprightWidth", "boardThickness", "shelfPierWidth",
+                     "shelfSocle", "shelfCoping", "shelfStep", "friezeHeight", "freeBookcases", "treadStep", "vaultStep", "shelfFillPower", "shelfFillHeight", "shelfDepthBy"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")

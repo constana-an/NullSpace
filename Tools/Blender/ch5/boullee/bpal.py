@@ -7,7 +7,7 @@ mean(texture), so a key's tint is its average colour whatever the texture's own 
 """
 
 # (name, mean linear value of the texture: filled in by gen_textures.py's report, used by the bake and the shader)
-TEXTURES = ["Ashlar", "Smooth", "HallFloor", "Slab", "Dark", "Brick"]
+TEXTURES = ["Ashlar", "Smooth", "HallFloor", "Slab", "Dark", "Brick", "Books"]
 TEX = {name: i for i, name in enumerate(TEXTURES)}
 FLAT = 7   # no texture: tint only
 
@@ -84,6 +84,13 @@ KEYS = {
     # A15 P1: the back of the end wall's arched recess, one step darker than the wall (#AAA69E: the recess reads as a face in shadow), courses half a course off the front wall
     "niche_back": (TEX["Ashlar"], "#96928A", ASHLAR_MODULE),
     "hall_floor": (TEX["HallFloor"], "#BCB8B0", None),
+    # C5M (W2 library): book rows (gen_books.py: the colour is the texture's own, so the tint is the neutral grey it
+    # prints and the bake uses BAKE_ALBEDO; u = BOOK_SPAN metres per repeat, v = one shelf row: bshapes.book_cell)
+    "books": (TEX["Books"], "#929292", None),
+    # the bookcases' frame (uprights, shelf boards, the socle and the coping of each case): the walls' dressed stone a
+    # step lighter at the front, darker in the reveals
+    "case": (TEX["Smooth"], "#C2BEB6", 1.5),
+    "case_in": (TEX["Smooth"], "#8A867E", 1.5),
     "slab_floor": (TEX["Slab"], "#B8B4AC", SLAB_TILE),
     "ceiling": (TEX["Smooth"], "#B3AB9A", 3.0),
     "star": (FLAT, "#EAF0FF", None),
@@ -157,8 +164,15 @@ def tint(key):
     return srgb(KEYS[key][1])
 
 
+BOOK_SPAN = 2.0
+# keys whose texture carries its own colour: the bake's bounce albedo is the texture's true mean (gen_books.py prints it)
+BAKE_ALBEDO = {"books": (0.1004, 0.0542, 0.0314)}
+
+
 def albedo_linear(key):
     """Bounce albedo for the bake: the key's average colour (the shader normalises the texture to its mean)."""
+    if key in BAKE_ALBEDO:
+        return BAKE_ALBEDO[key]
     return lin(tint(key))
 
 

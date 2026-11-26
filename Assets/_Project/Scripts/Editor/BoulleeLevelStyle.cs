@@ -36,9 +36,9 @@ namespace NullSpace.EditorTools
         /// <summary>= bhash.py ROOMS_DATA.</summary>
         public const string RoomsData = "Assets/_Project/Data/Styles/BoulleeRooms.json";
         /// <summary>= bpal.TEXTURES order (shader _Tex0.._Tex4). Alpha = roughness (A4, gen_textures.py ROUGHNESS).</summary>
-        public static readonly string[] TextureNames = { "Ashlar", "Smooth", "HallFloor", "Slab", "Dark", "Brick" };
+        public static readonly string[] TextureNames = { "Ashlar", "Smooth", "HallFloor", "Slab", "Dark", "Brick", "Books" };
         /// <summary>A5: textures with a trim map TEX_Boullee_&lt;name&gt;_N (normal + micro AO), shader _Nrm&lt;id&gt;.</summary>
-        public static readonly int[] TrimIds = { 0, 1, 2, 3, 5 };
+        public static readonly int[] TrimIds = { 0, 1, 2, 3, 5, 6 };
         /// <summary>= gen_textures.py TARGET_MEAN.</summary>
         public const float TextureMean = 0.62f;
         public const string ShellShader = "NullSpace/SHD_Boullee_Compiled";

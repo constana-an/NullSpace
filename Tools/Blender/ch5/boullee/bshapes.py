@@ -427,16 +427,18 @@ def _vring(buf, H, a0, a1, s, r0, r1, key, nx, step=0.5):
         _vq(buf, [_vpt(H, t0, s, r0), _vpt(H, t1, s, r0), _vpt(H, t1, s, r1), _vpt(H, t0, s, r1)], key, V((nx, 0, 0)), step=step)
 
 
-def gallery_coffer(vx, H, r, a0, a1, b0, b1, beam, depth):
+def gallery_coffer(vx, H, r, a0, a1, b0, b1, beam, depth, step=None):
     """One coffer of the gallery vault in the cell a0..a1 x b0..b1: beam soffits round it (radius r), a chamfer step,
-    straight sides and a back at r + depth (the shadow-bridge hall's coffer, along x)."""
+    straight sides and a back at r + depth (the shadow-bridge hall's coffer, along x). step: cell size (None = W1's
+    0.5 / 0.35 / 0.6; W2's 3 m coffers on a 15 m vault use larger cells)."""
+    sa, sq, sb = (0.5, VX_STEP, 0.6) if step is None else (step, step, step * 1.2)
     ea, eb = (beam / 2) / r, beam / 2
     c1 = min(0.05, depth * 0.35)
     ea2 = ea + c1 / r
-    _varc(vx, H, a0, a1, b0, b0 + eb, r, "ceiling")
-    _varc(vx, H, a0, a1, b1 - eb, b1, r, "ceiling")
-    _varc(vx, H, a0, a0 + ea, b0 + eb, b1 - eb, r, "ceiling")
-    _varc(vx, H, a1 - ea, a1, b0 + eb, b1 - eb, r, "ceiling")
+    _varc(vx, H, a0, a1, b0, b0 + eb, r, "ceiling", step=sa)
+    _varc(vx, H, a0, a1, b1 - eb, b1, r, "ceiling", step=sa)
+    _varc(vx, H, a0, a0 + ea, b0 + eb, b1 - eb, r, "ceiling", step=sa)
+    _varc(vx, H, a1 - ea, a1, b0 + eb, b1 - eb, r, "ceiling", step=sa)
     P_ = lambda a, s, rr: _vpt(H, a, s, rr)
     ac = (a0 + a1) / 2
     nin = V((0.0, -math.cos(ac), -math.sin(ac)))
@@ -446,9 +448,9 @@ def gallery_coffer(vx, H, r, a0, a1, b0, b1, beam, depth):
         for (aa, ab, nsign) in ((a0 + ia, a0 + ib, 1.0), (a1 - ia, a1 - ib, -1.0)):
             tang = V((0.0, -math.sin(aa), math.cos(aa))) * nsign
             _vq(vx, [P_(aa, ya, ra), P_(aa, yb, ra), P_(ab, yd, rb), P_(ab, yc, rb)], "coffer",
-                (tang + nin).normalized() if ra == r else tang)
+                (tang + nin).normalized() if ra == r else tang, step=sq)
         for (y_a, y_b, ny) in ((ya, yc, 1.0), (yb, yd, -1.0)):
-            n_s = max(1, math.ceil((a1 - a0) * r / 0.5))
+            n_s = max(1, math.ceil((a1 - a0) * r / sa))
             for k in range(n_s):
                 t0 = a0 + ia + (a1 - a0 - 2 * ia) * k / n_s
                 t1 = a0 + ia + (a1 - a0 - 2 * ia) * (k + 1) / n_s
@@ -457,8 +459,8 @@ def gallery_coffer(vx, H, r, a0, a1, b0, b1, beam, depth):
                 tc = (t0 + t1) / 2
                 nr = V((0.0, -math.cos(tc), -math.sin(tc)))
                 n = (V((ny, 0, 0)) + nr).normalized() if ra == r else V((ny, 0, 0))
-                _vq(vx, [P_(t0, y_a, ra), P_(t1, y_a, ra), P_(u1, y_b, rb), P_(u0, y_b, rb)], "coffer", n)
-    _varc(vx, H, a0 + ea2, a1 - ea2, b0 + eb + c1, b1 - eb - c1, r + depth, "coffer_back", step=0.6)
+                _vq(vx, [P_(t0, y_a, ra), P_(t1, y_a, ra), P_(u1, y_b, rb), P_(u0, y_b, rb)], "coffer", n, step=sq)
+    _varc(vx, H, a0 + ea2, a1 - ea2, b0 + eb + c1, b1 - eb - c1, r + depth, "coffer_back", step=sb)
 
 
 def gallery_vault(B, R, cfg, H, cd):
@@ -509,7 +511,7 @@ def gallery_vault(B, R, cfg, H, cd):
             if i == crown and cfg.get("skylights", True):
                 continue
             for j in range(n_x):
-                gallery_coffer(vx, H, r, a0, a1, b0 + j * dy, b0 + (j + 1) * dy, beam, depth)
+                gallery_coffer(vx, H, r, a0, a1, b0 + j * dy, b0 + (j + 1) * dy, beam, depth, cfg.get("vaultStep"))
                 made += 1
         if not cfg.get("skylights", True):
             continue
@@ -2595,6 +2597,254 @@ def crypt_hall(B, R, cfg):
                 hidden_fixtures=stone_ids, hidden_parts=hidden_parts)
 
 
-FORMS = {"domeHall": dome_hall, "box": box_room, "vaultGallery": box_room, "approachCourt": approach_court, "pitHall": pit_hall, "domeMoat": dome_moat, "cryptHall": crypt_hall}
+# ------------------------------------------------------------------------------------------------ C5M library hall
+
+def _vq_uv(buf, pts, key, normal, uvs, step):
+    """_vq with given corner texture coordinates (bilinear inside), for keys laid by hand (book rows)."""
+    p0, p1, p2, p3 = [V(p) for p in pts]
+    lu, lv = max((p1 - p0).length, (p2 - p3).length), max((p3 - p0).length, (p2 - p1).length)
+    if lu < 1e-6 or lv < 1e-6:
+        return
+    nu, nv = max(1, math.ceil(lu / step - 1e-6)), max(1, math.ceil(lv / step - 1e-6))
+    t0, t1, t2, t3 = [V((u, v, 0)) for (u, v) in uvs]
+    at = lambda a, b, c, d, i, j: (a.lerp(b, i / nu)).lerp(d.lerp(c, i / nu), j / nv)
+    for i in range(nu):
+        for j in range(nv):
+            q = [at(p0, p1, p2, p3, i + di, j + dj) for (di, dj) in ((0, 0), (1, 0), (1, 1), (0, 1))]
+            uv = [tuple(at(t0, t1, t2, t3, i + di, j + dj)[:2]) for (di, dj) in ((0, 0), (1, 0), (1, 1), (0, 1))]
+            buf.poly(q, key, uv, normal, P.VERTEX)
+
+
+def _uncovered(u0, u1, v0, v1, covers, E=0.01):
+    """Rectangles of [u0, u1] x [v0, v1] not covered by the rectangles `covers` (a, b, c, d): cut on all their edges,
+    merged into runs along u per band, then bands with the same runs merged up."""
+    us = sorted({u0, u1} | {x for (a, b, c, d) in covers for x in (a, b) if u0 + E < x < u1 - E})
+    vs = sorted({v0, v1} | {x for (a, b, c, d) in covers for x in (c, d) if v0 + E < x < v1 - E})
+    bands = []
+    for j in range(len(vs) - 1):
+        cv = (vs[j] + vs[j + 1]) / 2
+        runs, cur = [], None
+        for i in range(len(us) - 1):
+            cu = (us[i] + us[i + 1]) / 2
+            free = not any(a < cu < b and c < cv < d for (a, b, c, d) in covers)
+            if free and cur is None:
+                cur = us[i]
+            if not free and cur is not None:
+                runs.append((cur, us[i]))
+                cur = None
+        if cur is not None:
+            runs.append((cur, us[-1]))
+        bands.append((vs[j], vs[j + 1], runs))
+    out, open_ = [], {}
+    for (va, vb, runs) in bands:
+        nxt = {}
+        for r in runs:
+            nxt[r] = open_.pop(r, va)
+        for r, vs0 in open_.items():
+            out.append((r[0], r[1], vs0, va))
+        open_ = nxt
+        last = vb
+    for r, vs0 in open_.items():
+        out.append((r[0], r[1], vs0, last))
+    return [o for o in out if o[1] - o[0] > E and o[3] - o[2] > E]
+
+
+def bookcase(vx, pt, n, U, Z, u0, u1, v0, v1, cfg, rng_seed, piers=(), top_band=None, bottom_band=None):
+    """C5M (W2): a bookcase in the face rectangle [u0, u1] x [v0, v1] of a frame pt(u, v, d) (d along n, the face's
+    outward normal; d = 0 is the gameplay plane). The frame (socle, coping, uprights, shelf boards) is flush with the
+    plane; the books stand in bays recessed shelfDepth behind it (never in front of a collider). Uprights fall on the
+    absolute grid u = k x shelfBay (cases on different faces and storeys line up); `piers` (absolute u) are wider
+    stone strips (under the vault's ribs). Returns the number of book cells."""
+    bay, pitch = cfg.get("shelfBay", 1.6), cfg.get("shelfPitch", 0.5)
+    rd, uw, bt = cfg.get("_depth", cfg.get("shelfDepth", 0.14)), cfg.get("uprightWidth", 0.12), cfg.get("boardThickness", 0.05)
+    pw = cfg.get("shelfPierWidth", 0.7)
+    sb = cfg.get("shelfSocle", 0.32) if bottom_band is None else bottom_band
+    sc = cfg.get("shelfCoping", 0.28) if top_band is None else top_band
+    step = cfg.get("shelfStep", 1.6)
+    rs = 4.0          # reveals: one cell (thin; corner light at their ends is enough)
+    front = lambda a, b, c, d, key="case": _vq(vx, [pt(a, c, 0), pt(b, c, 0), pt(b, d, 0), pt(a, d, 0)], key, n, step)
+    a_, b_ = v0 + sb, v1 - sc
+    if u1 - u0 < 2 * uw + 0.3 or b_ - a_ < pitch * 0.6:
+        front(u0, u1, v0, v1)
+        return 0
+    if sb > 0:
+        front(u0, u1, v0, a_, "plinth")
+    if sc > 0:
+        front(u0, u1, b_, v1)
+    # uprights: the two ends, the grid lines between (not too close to an end), piers
+    posts = [(u0, u0 + uw), (u1 - uw, u1)]
+    for (pu) in piers:
+        if u0 + pw / 2 + 0.3 < pu < u1 - pw / 2 - 0.3:
+            posts.append((pu - pw / 2, pu + pw / 2))
+    k0, k1 = math.ceil((u0 + 0.5) / bay), math.floor((u1 - 0.5) / bay)
+    for k in range(k0, k1 + 1):
+        g = k * bay
+        if all(g + uw / 2 < a - 0.4 or g - uw / 2 > b + 0.4 for (a, b) in posts):
+            posts.append((g - uw / 2, g + uw / 2))
+    posts.sort()
+    for (a, b) in posts:
+        front(a, b, a_, b_)
+    nr = max(1, round((b_ - a_) / pitch))
+    rows = [a_ + (b_ - a_) * j / nr for j in range(nr + 1)]
+    cells = 0
+    h = rng_seed
+    for (pa, pb) in zip(posts[:-1], posts[1:]):
+        ua, ub = pa[1], pb[0]
+        if ub - ua < 0.05:
+            continue
+        for j in range(nr):
+            va = rows[j] + (bt / 2 if j > 0 else 0.0)
+            vb = rows[j + 1] - (bt / 2 if j < nr - 1 else 0.0)
+            if j > 0:
+                front(ua, ub, rows[j] - bt / 2, va)
+            # the bay: four reveals and the book row at the back
+            _vq(vx, [pt(ua, va, 0), pt(ua, vb, 0), pt(ua, vb, -rd), pt(ua, va, -rd)], "case_in", U, rs)
+            _vq(vx, [pt(ub, va, 0), pt(ub, vb, 0), pt(ub, vb, -rd), pt(ub, va, -rd)], "case_in", -U, rs)
+            _vq(vx, [pt(ua, vb, 0), pt(ub, vb, 0), pt(ub, vb, -rd), pt(ua, vb, -rd)], "case_in", -Z, rs)
+            _vq(vx, [pt(ua, va, 0), pt(ub, va, 0), pt(ub, va, -rd), pt(ua, va, -rd)], "case", Z, rs)
+            h = (h * 1103515245 + 12345) & 0x7FFFFFFF
+            off = (h % 997) / 997.0
+            uvs = [(ua / P.BOOK_SPAN + off, 0.0), (ub / P.BOOK_SPAN + off, 0.0), (ub / P.BOOK_SPAN + off, 1.0),
+                   (ua / P.BOOK_SPAN + off, 1.0)]
+            _vq_uv(vx, [pt(ua, va, -rd), pt(ub, va, -rd), pt(ub, vb, -rd), pt(ua, vb, -rd)], "books", n, uvs, step)
+            cells += 1
+    return cells
+
+
+def _block_faces(R, f, others, walls, E=0.01):
+    """The vertical faces of a Block fixture (Blender axes) not lying on a wall: [(axis, side, plane, ua, ub, z0, z1,
+    covers)], covers = the parts other blocks touching it hide, in the face's (u, z) coordinates (u = absolute y for an
+    x face, absolute x for a y face)."""
+    c, sz = _u2b(f["center"]), _u2b(f["size"])
+    lo, hi = c - sz / 2, c + sz / 2
+    out = []
+    for axis in (0, 1):
+        for side in (-1, 1):
+            plane = (lo if side < 0 else hi)[axis]
+            if any(abs(plane - w) < E for w in walls[axis]):
+                continue
+            ua, ub = (lo.y, hi.y) if axis == 0 else (lo.x, hi.x)
+            covers = []
+            for (olo, ohi) in others:
+                if abs((ohi if side < 0 else olo)[axis] - plane) > E:
+                    continue
+                oa, ob = (olo.y, ohi.y) if axis == 0 else (olo.x, ohi.x)
+                a, b = max(ua, oa), min(ub, ob)
+                zc, zd = max(lo.z, olo.z), min(hi.z, ohi.z)
+                if b - a > E and zd - zc > E:
+                    covers.append((a, b, zc, zd))
+            out.append((axis, side, plane, ua, ub, lo.z, hi.z, covers))
+    return lo, hi, out
+
+
+def library_hall(B, R, cfg):
+    """C5M (W2, Boullee's Bibliotheque du Roi): the long hall's terraces and walls lined with bookcases, a coffered
+    barrel vault with crown skylights over the gameplay ceiling. Gameplay data from the level JSON: the Block fixtures
+    (terraces, the balcony, the well's wall, the west landing, the freestanding bookcase W2_BookcaseF1), the doors.
+    Every case's frame is flush with its gameplay plane and the books are recessed behind it, so nothing stands in
+    front of a collider. Each block is drawn as its own part (Stone_<id> on the block's renderer: the anamorph paint
+    baker splits paint at object edges, as in greybox: a terrace's face and the wall behind it never share a target).
+    East / west end walls: dressed stone with the door surrounds; lunettes above the cornice."""
+    hx, hy, H = R.sx / 2, R.sy / 2, R.H
+    lm, vx = B["lm"], B["vx"]
+    if not R.ceiling:
+        raise ValueError(f"{R.id}: libraryHall needs a ceiling (the vault stands over it)")
+    if R.skylights() or R.windows:
+        raise ValueError(f"{R.id}: libraryHall has its own crown skylights (no ceiling apertures or windows)")
+    for d in R.doors:
+        if d["wall"] not in ("East", "West"):
+            raise ValueError(f"{R.id}: libraryHall doors go in the end walls (door {d['socketId']} on {d['wall']})")
+    blocks = [(f, *(lambda c, s: (c - s / 2, c + s / 2))(_u2b(f["center"]), _u2b(f["size"])))
+              for f in R.fixtures if f.get("type") == "Block"]
+    E = 0.01
+    for (f, lo, hi) in blocks:
+        if lo.z > E:
+            raise ValueError(f"{R.id}: {f['id']} does not stand on the floor (libraryHall blocks do)")
+    cz = H - cfg.get("corniceHeight", 0.24)
+    cd = cfg.get("corniceDepth", 0.18)
+    # floor (light-mapped) minus the blocks' footprints
+    holes = [(max(lo.x, -hx) + hx, min(hi.x, hx) + hx, max(lo.y, -hy) + hy, min(hi.y, hy) + hy) for (f, lo, hi) in blocks]
+    G.grid_rect(lm, (-hx, -hy, 0), (1, 0, 0), (0, 1, 0), R.sx, R.sy, holes, cfg.get("floor", "slab_floor"), (0, 0, 1), "floor")
+    walls = ((-hx, hx), (-hy, hy))
+    nb = cfg.get("vaultBays", max(1, round(R.sx / 8.0)))
+    ribs = [-hx + k * R.sx / nb for k in range(nb + 1)]
+    cells = 0
+    seed = 1
+    # the two end walls: dressed stone, door surrounds (the parts a block hides are left out)
+    for wall in ("East", "West"):
+        o, U, N, L = R.wall_frame(wall)
+        dh = R.door_holes(wall)
+        x = o.x
+        cov = []
+        for (f, lo, hi) in blocks:
+            if abs((hi.x if x > 0 else lo.x) - x) < E:
+                cov.append((lo.y - o.y, hi.y - o.y, 0.0, hi.z))
+        G.grid_rect(lm, o, U, V((0, 0, 1)), L, cz, [h[:4] for h in dh] + cov + bed_rects(dh, cz - 0.01), "wall", -N, ("wall", wall))
+        door_reveals_and_closets(B, R, wall, o, U, N, dh)
+        door_niche(B, R, wall, o, U, N, dh, cz - 0.01)
+    # the two long walls: bookcases wherever no block hides them, piers under the ribs
+    for wall in ("North", "South"):
+        o, U, N, L = R.wall_frame(wall)
+        y = o.y
+        cov = [(lo.x, hi.x, 0.0, hi.z) for (f, lo, hi) in blocks if abs((hi.y if y > 0 else lo.y) - y) < E]
+        n_in = -V(N)
+        pt = lambda u, v, d, y=y, n_in=n_in: V((u, y, v)) + n_in * d
+        for (a, b, c, d) in _uncovered(-hx, hx, 0.0, cz, cov):
+            seed += 17
+            # the top case on the wall closes under the cornice with a deeper frieze
+            cells += bookcase(vx, pt, n_in, V((1, 0, 0)), V((0, 0, 1)), a, b, c, d, cfg, seed, piers=ribs[1:-1],
+                              top_band=cfg.get("friezeHeight", 0.9) if d > cz - E else None)
+    # the blocks, each its own part
+    parts = []
+    for i, (f, lo, hi) in enumerate(blocks):
+        first = len(vx.faces)
+        others = [(olo, ohi) for j, (g, olo, ohi) in enumerate(blocks) if j != i]
+        _, _, faces = _block_faces(R, f, others, walls)
+        free_case = f["id"] in cfg.get("freeBookcases", [])
+        # the tread (walkable top), a pale honed stone; small cells keep the vault's sun pools
+        if hi.z < H - E:
+            _vq(vx, [V((lo.x, lo.y, hi.z)), V((hi.x, lo.y, hi.z)), V((hi.x, hi.y, hi.z)), V((lo.x, hi.y, hi.z))],
+                "case" if free_case else "tread", (0, 0, 1), step=cfg.get("treadStep", 0.5))
+        for (axis, side, plane, ua, ub, z0, z1, covers) in faces:
+            n = V((side, 0, 0)) if axis == 0 else V((0, side, 0))
+            U = V((0, 1, 0)) if axis == 0 else V((1, 0, 0))
+            if axis == 0:
+                pt = lambda u, v, d, plane=plane, n=n: V((plane, u, v)) + n * d
+            else:
+                pt = lambda u, v, d, plane=plane, n=n: V((u, plane, v)) + n * d
+            for (a, b, c, d) in _uncovered(ua, ub, z0, z1, covers):
+                if free_case and (ub - ua) < 0.6:
+                    _vq(vx, [pt(a, c, 0), pt(b, c, 0), pt(b, d, 0), pt(a, d, 0)], "case", n, 0.7)
+                    continue
+                seed += 17
+                fcfg = dict(cfg, _depth=cfg["shelfDepthBy"][f["id"]]) if f["id"] in cfg.get("shelfDepthBy", {}) else cfg
+                cells += bookcase(vx, pt, n, U, V((0, 0, 1)), a, b, c, d, fcfg, seed,
+                                  bottom_band=0.12 if free_case else None, top_band=0.12 if free_case else None)
+        B.setdefault("fixture_parts", []).append((f["id"], first, len(vx.faces)))
+        parts.append(f["id"])
+    ring_sweep(vx, hx, hy, cz, cornice_profile(H - cz, cd), "cornice", step=0.5)
+    vreport, portals, _ = gallery_vault(B, R, cfg, H, cd)
+    lights = []
+    if cfg.get("vaultFillPower", 0.0) > 0:
+        lights.append(dict(kind="area", pos=(0, 0, 1.0), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.8,
+                           power=cfg["vaultFillPower"], colour=_col(cfg, "vaultFillColour", (1.0, 0.92, 0.80))))
+    if cfg.get("bouncePower", 0.0) > 0:
+        lights.append(dict(kind="area", pos=(0, 0, 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.6,
+                           power=cfg["bouncePower"], colour=(1.0, 0.90, 0.78)))
+    if cfg.get("shelfFillPower", 0.0) > 0:
+        # the sunlit floor and vault seen from the cases: soft lights down the nave facing each long wall
+        k_n = max(1, round(R.sx / 20.0))
+        for k in range(k_n):
+            x = -hx + R.sx * (k + 0.5) / k_n
+            for sy in (1, -1):
+                lights.append(dict(kind="area", pos=(x, 0.0, cfg.get("shelfFillHeight", 8.0)), dir=(0, sy, 0),
+                                   size=R.sx / k_n * 0.8, power=cfg["shelfFillPower"] / (2 * k_n),
+                                   colour=_col(cfg, "vaultFillColour", (1.0, 0.92, 0.80))))
+    report = dict(bookCells=cells, blockParts=parts)
+    report.update(vreport)
+    return dict(lights=lights, sky=True, sun=True, portals=portals, hidden_fixtures=[], hidden_parts=[], report=report)
+
+
+FORMS = {"domeHall": dome_hall, "box": box_room, "vaultGallery": box_room, "approachCourt": approach_court, "libraryHall": library_hall, "pitHall": pit_hall, "domeMoat": dome_moat, "cryptHall": crypt_hall}
 # C5M: the forms that cut ceiling hatches (any other form refuses a room with one)
 HATCH_FORMS = {"cryptHall"}
