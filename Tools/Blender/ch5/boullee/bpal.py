@@ -103,6 +103,10 @@ KEYS = {
     # round 4 (§21.11): page tops toned down (#8E8370 read as card box lids), the back = the texture's empty shelf
     "book_top": (TEX["Smooth"], "#5E5446", 0.6),
     "book_back": (TEX["Smooth"], "#54473A", 1.5),     # round 4b (was #3A322A) = gen_books.BACK
+    # W2 night look (bshapes.library_night_lamps): dark bronze wall lanterns; the glass a warm pale tone (lit by the
+    # lantern's own light just in front of it)
+    "lamp_bronze": (TEX["Smooth"], "#3E3124", 0.6),
+    "lamp_glass": (TEX["Smooth"], "#F4DDB0", 0.6),
     # the colonnade over the top terrace (bshapes.library_colonnade): a darker wall behind pale columns, the loggia's
     # floor and soffit; the terraces' balustrades (pale balusters before the same dark wall), library ladders (dark oak,
     # brass hooks)

@@ -101,8 +101,8 @@ namespace NullSpace.EditorTools
                 if (BoulleeCompiledRoom.TryLoad(ctx.Level.levelId, $"{room.roomId}{VariantSeparator}{NightVariant}",
                         out BoulleeCompiledRoom night, out string whyNight))
                 {
-                    MeshRenderer nightShell = ApplyVariant(root, room, night, NightVariant);
-                    if (nightShell != null) m_PendingVariants.Add((root, room, night, nightShell));
+                    Renderer[] nightParts = ApplyVariant(root, room, night, NightVariant);
+                    if (nightParts != null) m_PendingVariants.Add((root, room, night, nightParts));
                 }
                 else if (whyNight != null)
                     Debug.LogWarning($"[BoulleeLevelStyle] {ctx.Level.levelId}/{room.roomId}{VariantSeparator}{NightVariant}: {whyNight}; day look only.");
@@ -122,8 +122,8 @@ namespace NullSpace.EditorTools
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
         }
 
-        readonly List<(Transform root, RoomLayout room, BoulleeCompiledRoom night, MeshRenderer shell)> m_PendingVariants =
-            new List<(Transform, RoomLayout, BoulleeCompiledRoom, MeshRenderer)>();
+        readonly List<(Transform root, RoomLayout room, BoulleeCompiledRoom night, Renderer[] parts)> m_PendingVariants =
+            new List<(Transform, RoomLayout, BoulleeCompiledRoom, Renderer[])>();
 
         /// <summary>C5M night shaft / beam tints and the moon the mirror reflects in a hall's night look.</summary>
         public static readonly Color VariantNightShaft = new Color(0.62f, 0.72f, 0.95f) * 0.45f;
@@ -142,7 +142,7 @@ namespace NullSpace.EditorTools
             BoulleeNightLight nightLight = UnityEngine.Object.FindAnyObjectByType<BoulleeNightLight>(FindObjectsInactive.Include);
             BoulleeProbeCapture probes = UnityEngine.Object.FindAnyObjectByType<BoulleeProbeCapture>(FindObjectsInactive.Include);
             BoulleeMirrorLight[] mirrorLights = UnityEngine.Object.FindObjectsByType<BoulleeMirrorLight>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID);
-            foreach (var (root, room, night, nightShell) in m_PendingVariants)
+            foreach (var (root, room, night, nightParts) in m_PendingVariants)
             {
                 Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
                 Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
@@ -177,7 +177,7 @@ namespace NullSpace.EditorTools
                 go.transform.SetParent(root, false);
                 var variant = go.AddComponent<BoulleeHallVariant>();
                 variant.Configure(root.GetComponent<RoomShell>(), b, day != null ? new[] { day } : Array.Empty<Renderer>(),
-                    new Renderer[] { nightShell }, dayVolume, nv, nightGrade, centres.ToArray(), isNight.ToArray());
+                    nightParts, dayVolume, nv, nightGrade, centres.ToArray(), isNight.ToArray());
 
                 var tinted = new List<Renderer>();
                 var props = new List<string>();
@@ -252,8 +252,10 @@ namespace NullSpace.EditorTools
         public const string NightVariant = "Night";
 
         /// <summary>C5M: a second compiled look of the room, added hidden next to the base shell (same material setup,
-        /// its own light map); <see cref="BoulleeHallVariant"/> switches between them. Null when it cannot be placed.</summary>
-        static MeshRenderer ApplyVariant(Transform root, RoomLayout room, BoulleeCompiledRoom asset, string variant)
+        /// its own light map) and its star field if it has one (C5M W2 night: the skylights' stars, depth-tested);
+        /// <see cref="BoulleeHallVariant"/> switches between them. The look's renderers (all disabled), or null when it
+        /// cannot be placed.</summary>
+        static Renderer[] ApplyVariant(Transform root, RoomLayout room, BoulleeCompiledRoom asset, string variant)
         {
             if (!Align(root, room, asset, out Transform geometry, out MeshFilter[] parts, out MeshFilter shell, out Matrix4x4 best,
                     out float err, out int openings)) return null;
@@ -264,9 +266,20 @@ namespace NullSpace.EditorTools
             var renderer = go.AddComponent<MeshRenderer>();
             SetupShellRenderer(renderer, root, asset);
             renderer.enabled = false;
+            var looks = new List<Renderer> { renderer };
+            MeshFilter stars = parts.FirstOrDefault(p => p.name == StarsName);
+            if (stars != null)
+            {
+                Transform st = AddStars(geometry, best * LocalOf(stars), stars.sharedMesh, StarsName, SkylightStarsMaterial,
+                    CompareFunction.LessEqual);
+                st.name = $"BoulleeStars{VariantSeparator}{variant}";
+                Renderer sr = st.GetComponent<Renderer>();
+                sr.enabled = false;
+                looks.Add(sr);
+            }
             Debug.Log($"[BoulleeLevelStyle] {room.roomId}: {variant} shell ({shell.sharedMesh.triangles.Length / 3} tris, atlas {asset.Light.width}), " +
-                      $"worst opening error {err:F3} m over {openings}");
-            return renderer;
+                      $"worst opening error {err:F3} m over {openings}{(stars != null ? ", stars" : "")}");
+            return looks.ToArray();
         }
 
         static void SetupShellRenderer(MeshRenderer renderer, Transform root, BoulleeCompiledRoom asset)
@@ -424,7 +437,8 @@ namespace NullSpace.EditorTools
 
         /// <summary>A6: the Blender star catalog (Room.fbx "Stars": one tiny quad per star) drawn by SHD_Boullee_Stars,
         /// which keeps every star 1-3 px wide on screen. Same transform as the shell. Never a collider.</summary>
-        static Transform AddStars(Transform geometry, Matrix4x4 local, Mesh mesh, string kind = StarsName)
+        static Transform AddStars(Transform geometry, Matrix4x4 local, Mesh mesh, string kind = StarsName,
+            string materialName = null, CompareFunction zTest = CompareFunction.Always)
         {
             bool sky = kind == SkyStarsName;
             var go = new GameObject(sky ? "BoulleeSkyStars" : "BoulleeStars");
@@ -432,7 +446,7 @@ namespace NullSpace.EditorTools
             SetLocal(go.transform, local);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
-            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}{(sky ? SkyStarsName : StarsName)}", StarsShader);
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}{materialName ?? (sky ? SkyStarsName : StarsName)}", StarsShader);
             mat.SetFloat("_SkyMode", sky ? 1f : 0f);       // A8: the open sky at infinity
             mat.SetFloat("_SkyDistance", 120f);
             mat.SetFloat("_RevealFade", 0.3f);
@@ -445,7 +459,7 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Halo", 0.42f);
             // A14 (P1.4): halos no longer cut to half discs by the coffer ribs
             mat.SetFloat("_CentreOcclusion", 1f);
-            mat.SetFloat("_StarZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
+            mat.SetFloat("_StarZTest", (float)zTest);
             // A14 (P1.4): the closed dome's Milky Way (A11's extra faint band stars) a little brighter; much more turns
             // the coffers' star clusters into stickers
             mat.SetColor("_BandTint", sky ? new Color(0.92f, 0.94f, 1f, 1f) : new Color(1.3f, 1.34f, 1.42f, 1f));
@@ -460,6 +474,8 @@ namespace NullSpace.EditorTools
         }
 
         public const string SkyStarsName = "SkyStars";
+        /// <summary>C5M W2 night: the skylights' stars (behind the vault from most eyes: depth-tested, unlike the dome's).</summary>
+        public const string SkylightStarsMaterial = "SkylightStars";
         public const string DomeRingPrefix = "BoulleeDomeRing_";
         public const string DomeRevealName = "BoulleeDomeReveal";
 

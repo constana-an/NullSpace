@@ -104,8 +104,16 @@ namespace NullSpace.Rendering
 
         bool InNightHall(Vector3 p) => m_Night && hall.Contains(p);
 
+        /// <summary>Preview / capture hook (AgentScripts, art review): forces the night look of the named room until
+        /// cleared. Interim until the gameplay line's global level time drives the looks (Ch5_Night_Amendment §1.7).</summary>
+        public static string ForceNightRoom;
+
         void Update()
         {
+            if (ForceNightRoom != null)
+            {
+                if (ForceNightRoom == RoomId) { SetNight(true); return; }
+            }
             if (m_Camera == null) m_Camera = Camera.main;
             if (m_Camera == null) return;
             Vector3 eye = m_Camera.transform.position;

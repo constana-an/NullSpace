@@ -463,6 +463,25 @@ def gallery_coffer(vx, H, r, a0, a1, b0, b1, beam, depth, step=None):
     _varc(vx, H, a0 + ea2, a1 - ea2, b0 + eb + c1, b1 - eb - c1, r + depth, "coffer_back", step=sb)
 
 
+def skylight_stars(cfg, x0, x1, y0, y1, z, k):
+    """C5M W2 night look: a star field just under a skylight's sky plane (x0..x1 x y0..y1 at height z, Blender axes),
+    in build_stars' format [(pos, flux, sRGB colour, twinkle phase, kind, reveal)]: field-star magnitudes (many faint,
+    a few bright), colours 3500-11000 K desaturated; density `skylightStars` per m2 (default 4). Seeded per skylight."""
+    import random
+    rng = random.Random(cfg.get("starSeed", 23) * 101 + k)
+    n = int(round((x1 - x0) * (y1 - y0) * cfg.get("skylightStars", 4.0)))
+    lo, hi, kk = 0.5, cfg.get("starFaintest", 6.5), 0.42
+    out = []
+    for _ in range(n):
+        a, b = 10 ** (kk * lo), 10 ** (kk * hi)
+        m = math.log10(a + (b - a) * rng.random()) / kk
+        t = rng.random()
+        c = (0.82 + 0.18 * t, 0.86 + 0.08 * t, 1.0) if rng.random() < 0.6 else (1.0, 0.90 + 0.06 * t, 0.78 + 0.12 * t)
+        p = (x0 + 0.1 + (x1 - x0 - 0.2) * rng.random(), y0 + 0.1 + (y1 - y0 - 0.2) * rng.random(), z)
+        out.append((p, 10 ** (-0.4 * m), c, rng.random(), 0, -1.0))
+    return out
+
+
 def gallery_vault(B, R, cfg, H, cd):
     """C5M (W1 / E1): a coffered semicircular barrel vault along the room's long axis (x), springing from the top of
     the cornice (radius = half the width less the cornice's projection), divided into bays by plain transverse ribs
@@ -534,7 +553,11 @@ def gallery_vault(B, R, cfg, H, cd):
                 t0, t1 = oa0 + (oa1 - oa0) * q / n_e, oa0 + (oa1 - oa0) * (q + 1) / n_e
                 p0, p1 = _vpt(H, t0, s, r), _vpt(H, t1, s, r)
                 _vq(vx, [p0, p1, V((s, p1.y, zt)), V((s, p0.y, zt))], "surround", V((nx, 0, 0)))
-        fx.poly([V((ob0, yS, zt)), V((ob1, yS, zt)), V((ob1, yN, zt)), V((ob0, yN, zt))], "sky", [(0, 0)] * 4, (0, 0, -1), P.UNLIT)
+        night = bool(cfg.get("night"))
+        fx.poly([V((ob0, yS, zt)), V((ob1, yS, zt)), V((ob1, yN, zt)), V((ob0, yN, zt))], "night_sky" if night else "sky",
+                [(0, 0)] * 4, (0, 0, -1), P.UNLIT)
+        if night:   # C5M W2 night look (user 2026-11-26: stars in the skylights, not a blue sky)
+            B.setdefault("skylight_stars", []).extend(skylight_stars(cfg, ob0, ob1, yS, yN, zt - 0.03, len(slots)))
         portals.append(dict(pos=((ob0 + ob1) / 2, 0.0, zt + 0.02), size=max(ob1 - ob0, yN - yS), dir=(0, 0, -1)))
         slots.append((round(ob0, 3), round(ob1, 3), round(yS, 3), round(yN, 3)))
     # lunettes: the end walls above the cornice, under the vault (plain dressed stone, light-mapped: vertex light on
@@ -3264,10 +3287,66 @@ def library_hall(B, R, cfg):
                                    size=R.sx / k_n * 0.8, power=cfg["shelfFillPower"] / (2 * k_n),
                                    colour=_col(cfg, "vaultFillColour", (1.0, 0.92, 0.80))))
     report = dict(bookCells=cells, blockParts=parts)
+    if cfg.get("nightLamps"):
+        lamp_lights, n_lamps = library_night_lamps(vx, R, cfg, blocks, hx, hy, cz, ribs)
+        lights += lamp_lights
+        report["nightLamps"] = n_lamps
     if r3 is not None:
         report["round3"] = r3["report"]
     report.update(vreport)
-    return dict(lights=lights, sky=True, sun=True, portals=portals, hidden_fixtures=[], hidden_parts=[], report=report)
+    rig = dict(lights=lights, sky=True, sun=True, portals=portals, hidden_fixtures=[], hidden_parts=[], report=report)
+    if B.get("skylight_stars"):
+        rig["stars"] = B["skylight_stars"]
+        report["skylightStars"] = len(B["skylight_stars"])
+    if cfg.get("sunColour"):
+        rig["sunColour"] = tuple(cfg["sunColour"])
+    if cfg.get("skyColour"):
+        rig["skyColour"] = tuple(cfg["skyColour"])
+    return rig
+
+
+def library_night_lamps(vx, R, cfg, blocks, hx, hy, cz, ribs):
+    """C5M W2 night look (user 2026-11-26: night rooms are never fully dark): a bronze wall lantern on each stone pier
+    of the two long walls, one per storey: wherever a storey's wall is uncovered (the band above a terrace tread or the
+    floor) at `height` above the band's foot and at least `clear` below its top. Render only (no collider); lanterns
+    inside a `paintKeep` box (grown by `keepMargin`) are left out (the anamorph paint and its sight lines). Each lantern
+    gets a small warm point light just in front of its glass (the glass reads as lit; the light is not trapped in the
+    box). cfg nightLamps = {height, clear, power, colour, every}. Returns (lights, count)."""
+    nl = cfg["nightLamps"]
+    h_up, clear = nl.get("height", 3.0), nl.get("clear", 0.6)
+    power, colour, every = nl.get("power", 60.0), tuple(nl.get("colour", (1.0, 0.62, 0.30))), nl.get("every", 1)
+    margin = nl.get("keepMargin", 0.6)
+    keeps = [(V(k[0:3]) - V((margin,) * 3), V(k[3:6]) + V((margin,) * 3)) for k in cfg.get("paintKeep", [])]
+    E = 0.01
+    lights, n = [], 0
+    piers = ribs[1:-1][::every]
+    for wall in ("North", "South"):
+        o, U, N, L = R.wall_frame(wall)
+        y = o.y
+        s_in = -1.0 if y > 0 else 1.0                       # into the room along y
+        cov = [(lo.x, hi.x, 0.0, hi.z) for (f, lo, hi) in blocks if abs((hi.y if y > 0 else lo.y) - y) < E]
+        for (a, b, c, d) in _uncovered(-hx, hx, 0.0, cz, cov):
+            z = c + h_up
+            if z > d - clear:
+                continue
+            for x in piers:
+                if not (a + 0.5 < x < b - 0.5):
+                    continue
+                def box(d0, d1, w, z0, z1, key):
+                    ya, yb = y + s_in * d0, y + s_in * d1
+                    _vbox(vx, (x - w, min(ya, yb), z0), (x + w, max(ya, yb), z1), key, step=0.5)
+                lo_, hi_ = V((x - 0.2, min(y, y + s_in * 0.5), z - 0.25)), V((x + 0.2, max(y, y + s_in * 0.5), z + 0.45))
+                if any(all(lo_[i] < khi[i] and hi_[i] > klo[i] for i in range(3)) for (klo, khi) in keeps):
+                    continue
+                box(0.0, 0.03, 0.08, z - 0.22, z + 0.12, "lamp_bronze")          # wall plate
+                box(0.03, 0.24, 0.025, z - 0.04, z + 0.0, "lamp_bronze")         # arm
+                box(0.20, 0.42, 0.11, z - 0.05, z - 0.02, "lamp_bronze")         # tray
+                box(0.22, 0.40, 0.09, z - 0.02, z + 0.22, "lamp_glass")          # glass
+                box(0.20, 0.42, 0.11, z + 0.22, z + 0.26, "lamp_bronze")         # cap
+                box(0.27, 0.35, 0.03, z + 0.26, z + 0.34, "lamp_bronze")         # finial
+                lights.append(dict(kind="point", pos=(x, y + s_in * 0.55, z + 0.10), power=power, colour=colour))
+                n += 1
+    return lights, n
 
 
 # ------------------------------------------------------------------------------------------------ C5M cenotaph sphere

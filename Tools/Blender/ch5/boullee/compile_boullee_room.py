@@ -59,7 +59,7 @@ def load_rooms_cfg(level_id, room_id):
                      "copingWidth", "pitGlowPower", "diffuseBounces", "corniceHeight", "corniceDepth",
                      # A6 night dome (bshapes.night_hall / night_sky, box rooms' door lamps)
                      "night", "envFloor", "shellSun", "sunColour", "skyColour", "fillColour", "bounceColour", "vaultColour", "slotPower",
-                     "slotColour", "covePower", "coveColour", "doorLampPower", "doorLamps", "lampColour", "starSeed",
+                     "skylightStars", "slotColour", "covePower", "coveColour", "doorLampPower", "doorLamps", "lampColour", "starSeed",
                      "starFaintest", "milkyWayPole", "starField", "starBand", "bandWidthDeg", "starClusters", "tierPower",
                      "tierColour",
                      # A7: stone light pools round the floor, stars kept mostly in the coffer holes, the vault's moon fill
@@ -82,7 +82,7 @@ def load_rooms_cfg(level_id, room_id):
                      "stripWidth", "copingDepth", "pierX", "pierWidth", "pierProud", "archSpring", "skyRadius", "fixtureParts",
                      # C5M W2 (bshapes.library_hall / bookcase)
                      "shelfBay", "shelfPitch", "shelfDepth", "uprightWidth", "boardThickness", "shelfPierWidth",
-                     "shelfSocle", "shelfCoping", "shelfStep", "friezeHeight", "freeBookcases", "treadStep", "vaultStep", "shelfFillPower", "shelfFillHeight", "shelfDepthBy", "bookLightFloor",
+                     "shelfSocle", "shelfCoping", "shelfStep", "friezeHeight", "freeBookcases", "treadStep", "vaultStep", "shelfFillPower", "shelfFillHeight", "shelfDepthBy", "bookLightFloor", "nightLamps",
                      # C5M N5 (bshapes.cenotaph_sphere)
                      "sphereRadius", "sphereCentre", "sphereRings", "clearBoxes", "stoneParts", "headroom", "starCount",
                      "starCone", "pitTop", "pitSurface", "realtimeSun", "fillPos", "sarcophagus", "walkLamps", "walkLampSize",
