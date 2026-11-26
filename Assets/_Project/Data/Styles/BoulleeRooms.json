@@ -312,6 +312,7 @@
       "shelfPierWidth": 0.9,
       "freeBookcases": ["W2_BookcaseF1"],
       "shelfDepthBy": {"W2_BookcaseF1": 0.04},
+      "bookLightFloor": 0.6,
       "skyStrength": 3.0,
       "bouncePower": 1200.0,
       "vaultFillPower": 4000.0,

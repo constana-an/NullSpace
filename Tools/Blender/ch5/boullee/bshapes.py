@@ -2662,7 +2662,12 @@ def bookcase(vx, pt, n, U, Z, u0, u1, v0, v1, cfg, rng_seed, piers=(), top_band=
     sc = cfg.get("shelfCoping", 0.28) if top_band is None else top_band
     step = cfg.get("shelfStep", 1.6)
     rs = 4.0          # reveals: one cell (thin; corner light at their ends is enough)
-    front = lambda a, b, c, d, key="case": _vq(vx, [pt(a, c, 0), pt(b, c, 0), pt(b, d, 0), pt(a, d, 0)], key, n, step)
+    fronts, books = [], []
+
+    def front(a, b, c, d, key="case"):
+        f0 = len(vx.faces)
+        _vq(vx, [pt(a, c, 0), pt(b, c, 0), pt(b, d, 0), pt(a, d, 0)], key, n, step)
+        fronts.append((f0, len(vx.faces)))
     a_, b_ = v0 + sb, v1 - sc
     if u1 - u0 < 2 * uw + 0.3 or b_ - a_ < pitch * 0.6:
         front(u0, u1, v0, v1)
@@ -2706,8 +2711,16 @@ def bookcase(vx, pt, n, U, Z, u0, u1, v0, v1, cfg, rng_seed, piers=(), top_band=
             off = (h % 997) / 997.0
             uvs = [(ua / P.BOOK_SPAN + off, 0.0), (ub / P.BOOK_SPAN + off, 0.0), (ub / P.BOOK_SPAN + off, 1.0),
                    (ua / P.BOOK_SPAN + off, 1.0)]
+            f0 = len(vx.faces)
             _vq_uv(vx, [pt(ua, va, -rd), pt(ub, va, -rd), pt(ub, vb, -rd), pt(ua, vb, -rd)], "books", n, uvs, step)
+            books.append((f0, len(vx.faces)))
             cells += 1
+    # W2 review: the books' baked light may not fall below bookLightFloor x the light on the case's front next to them
+    # (compile_boullee_room.book_light_floor, after the vertex bake): the recess otherwise reads as a black hole
+    B_ = getattr(vx, "_book_groups", None)
+    if B_ is None:
+        vx._book_groups = B_ = []
+    B_.append((fronts, books))
     return cells
 
 
