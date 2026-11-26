@@ -2649,33 +2649,44 @@ def _uncovered(u0, u1, v0, v1, covers, E=0.01):
     return [o for o in out if o[1] - o[0] > E and o[3] - o[2] > E]
 
 
-def bookcase(vx, pt, n, U, Z, u0, u1, v0, v1, cfg, rng_seed, piers=(), top_band=None, bottom_band=None):
+def bookcase(vx, pt, n, U, Z, u0, u1, v0, v1, cfg, rng_seed, piers=(), top_band=None, bottom_band=None, opts=None):
     """C5M (W2): a bookcase in the face rectangle [u0, u1] x [v0, v1] of a frame pt(u, v, d) (d along n, the face's
     outward normal; d = 0 is the gameplay plane). The frame (socle, coping, uprights, shelf boards) is flush with the
     plane; the books stand in bays recessed shelfDepth behind it (never in front of a collider). Uprights fall on the
     absolute grid u = k x shelfBay (cases on different faces and storeys line up); `piers` (absolute u) are wider
-    stone strips (under the vault's ribs). Returns the number of book cells."""
+    stone strips (under the vault's ribs). Returns the number of book cells.
+
+    W2 round 3 (§21.10), `opts` (None = the round-1 case, face for face): a dict with
+      frozen(p) -> bool   cells (and top bands) whose centre p (on the plane) is frozen keep the round-1 geometry
+                          exactly (the anamorph paint lands there: its targets must not move);
+      near(p) -> bool     cells built as real books (book_blocks) with a near-black back;
+      balustrade          the top row and the coping become a balustrade (the terrace's edge) where not frozen;
+      ladders             u positions: that bay is recessed ladderDepth from the socle to the coping and a library
+                          ladder stands in it, flush with the plane;
+      keys                (front, reveal, socle) palette keys of the frame."""
+    o = opts or {}
+    kf, ki, ks = o.get("keys", ("case", "case_in", "plinth"))
+    frozen, near = o.get("frozen", lambda p: False), o.get("near", lambda p: False)
     bay, pitch = cfg.get("shelfBay", 1.6), cfg.get("shelfPitch", 0.5)
     rd, uw, bt = cfg.get("_depth", cfg.get("shelfDepth", 0.14)), cfg.get("uprightWidth", 0.12), cfg.get("boardThickness", 0.05)
     pw = cfg.get("shelfPierWidth", 0.7)
     sb = cfg.get("shelfSocle", 0.32) if bottom_band is None else bottom_band
     sc = cfg.get("shelfCoping", 0.28) if top_band is None else top_band
     step = cfg.get("shelfStep", 1.6)
+    ld = cfg.get("ladderDepth", 0.11)
+    rail = cfg.get("balustradeRail", 0.12)
     rs = 4.0          # reveals: one cell (thin; corner light at their ends is enough)
     fronts, books = [], []
+    report = o.get("report", {})
 
-    def front(a, b, c, d, key="case"):
+    def front(a, b, c, d, key=None, off=0.0):
         f0 = len(vx.faces)
-        _vq(vx, [pt(a, c, 0), pt(b, c, 0), pt(b, d, 0), pt(a, d, 0)], key, n, step)
+        _vq(vx, [pt(a, c, off), pt(b, c, off), pt(b, d, off), pt(a, d, off)], key or kf, n, step)
         fronts.append((f0, len(vx.faces)))
     a_, b_ = v0 + sb, v1 - sc
     if u1 - u0 < 2 * uw + 0.3 or b_ - a_ < pitch * 0.6:
         front(u0, u1, v0, v1)
         return 0
-    if sb > 0:
-        front(u0, u1, v0, a_, "plinth")
-    if sc > 0:
-        front(u0, u1, b_, v1)
     # uprights: the two ends, the grid lines between (not too close to an end), piers
     posts = [(u0, u0 + uw), (u1 - uw, u1)]
     for (pu) in piers:
@@ -2687,32 +2698,109 @@ def bookcase(vx, pt, n, U, Z, u0, u1, v0, v1, cfg, rng_seed, piers=(), top_band=
         if all(g + uw / 2 < a - 0.4 or g - uw / 2 > b + 0.4 for (a, b) in posts):
             posts.append((g - uw / 2, g + uw / 2))
     posts.sort()
-    for (a, b) in posts:
-        front(a, b, a_, b_)
     nr = max(1, round((b_ - a_) / pitch))
     rows = [a_ + (b_ - a_) * j / nr for j in range(nr + 1)]
+    bays = [(pa, pb) for (pa, pb) in zip(posts[:-1], posts[1:]) if pb[0] - pa[1] >= 0.05]
+    # round 3: per bay, a ladder (not frozen anywhere up its height) and the balustrade (its top row not frozen)
+    lad = [any(pa[1] + 0.3 < lu < pb[0] - 0.3 for lu in o.get("ladders", ())) and
+           not any(frozen(pt((pa[1] + pb[0]) / 2, v, 0)) for v in rows) for (pa, pb) in bays]
+    bal = [bool(o.get("balustrade")) and nr >= 2 and sc > 0 and not lad[i] and
+           not frozen(pt((pa[1] + pb[0]) / 2, (rows[-2] + v1) / 2, 0)) for i, (pa, pb) in enumerate(bays)]
+    lad_iv = [(pa[1], pb[0]) for i, (pa, pb) in enumerate(bays) if lad[i]]
+    bal_iv = _merge_iv([(pa[0], pb[1]) for i, (pa, pb) in enumerate(bays) if bal[i]])
+
+    def plain(a, b, ivs):
+        """[a, b] minus the intervals ivs."""
+        out, x = [], a
+        for (p, q) in sorted(ivs):
+            if q <= x or p >= b:
+                continue
+            if p > x:
+                out.append((x, p))
+            x = max(x, q)
+        if x < b:
+            out.append((x, b))
+        return out
+    def band(c, d, ivs, key=None):
+        """A full-width front [u0, u1] x [c, d] with the intervals ivs left out: the round-1 cells (the anamorph paint
+        is clipped at their triangles) except those whose centre is in ivs, and the rest of those filled in."""
+        if not ivs:
+            front(u0, u1, c, d, key)
+            return [(u0, u1)]
+        inside = lambda u: any(p - 1e-6 <= u <= q + 1e-6 for (p, q) in ivs)
+        f0 = len(vx.faces)
+        _vq(_Clip(vx, U, lambda u: not inside(u)), [pt(u0, c, 0), pt(u1, c, 0), pt(u1, d, 0), pt(u0, d, 0)], key or kf, n, step)
+        fronts.append((f0, len(vx.faces)))
+        ncell = max(1, math.ceil((u1 - u0) / step - 1e-6))
+        kept = []
+        for i in range(ncell):
+            ca, cb = u0 + (u1 - u0) * i / ncell, u0 + (u1 - u0) * (i + 1) / ncell
+            if inside((ca + cb) / 2):
+                for (a, b) in plain(ca, cb, ivs):
+                    front(a, b, c, d, key)
+            else:
+                kept.append((ca, cb))
+        return _merge_iv(kept)
+    if sb > 0:
+        band(v0, a_, lad_iv, ks)
+    kept = []
+    if sc > 0:
+        kept = band(b_, v1, bal_iv)
+        if not bal_iv:
+            kept = []                                       # (no balustrade: nothing to trim)
+        for (a, b) in bal_iv:
+            for (p, q) in plain(a, b, kept):
+                front(p, q, v1 - rail, v1)                  # the balustrade's hand rail (not over a kept coping cell)
+    for (a, b) in posts:
+        front(a, b, a_, b_)
+        if any(a < q + 1e-6 and b > p - 1e-6 for (p, q) in bal_iv):
+            for (p, q) in plain(a, b, kept):
+                front(p, q, b_, v1 - rail)                  # the upright goes on up as the balustrade's pedestal
     cells = 0
     h = rng_seed
-    for (pa, pb) in zip(posts[:-1], posts[1:]):
+    for i, (pa, pb) in enumerate(bays):
         ua, ub = pa[1], pb[0]
-        if ub - ua < 0.05:
-            continue
+        off = -ld if lad[i] else 0.0
+        if lad[i]:
+            # the ladder's bay: the socle, the boards and the books all set back ld; the posts' sides and the coping's
+            # soffit close the step, the floor runs in under the ladder; the ladder stands in front, flush with the plane
+            vlo = v0 if sb > 0 else a_
+            if sb > 0:
+                front(ua, ub, v0, a_, ks, off)
+            _vq(vx, [pt(ua, vlo, 0), pt(ua, b_, 0), pt(ua, b_, off), pt(ua, vlo, off)], ki, U, rs)
+            _vq(vx, [pt(ub, vlo, 0), pt(ub, b_, 0), pt(ub, b_, off), pt(ub, vlo, off)], ki, -U, rs)
+            _vq(vx, [pt(ua, b_, 0), pt(ub, b_, 0), pt(ub, b_, off), pt(ua, b_, off)], ki, -Z, rs)
+            if o.get("ladderFloor") is not None and abs(vlo - o["ladderFloor"]) < 0.01:
+                _vq(vx, [pt(ua, vlo, 0), pt(ub, vlo, 0), pt(ub, vlo, off), pt(ua, vlo, off)], o.get("floorKey", "slab_floor"), Z, rs)
+            library_ladder(vx, pt, U, Z, (ua + ub) / 2, vlo, b_ - 0.03, off)
+            report["ladders"] = report.get("ladders", 0) + 1
         for j in range(nr):
             va = rows[j] + (bt / 2 if j > 0 else 0.0)
             vb = rows[j + 1] - (bt / 2 if j < nr - 1 else 0.0)
             if j > 0:
-                front(ua, ub, rows[j] - bt / 2, va)
-            # the bay: four reveals and the book row at the back
-            _vq(vx, [pt(ua, va, 0), pt(ua, vb, 0), pt(ua, vb, -rd), pt(ua, va, -rd)], "case_in", U, rs)
-            _vq(vx, [pt(ub, va, 0), pt(ub, vb, 0), pt(ub, vb, -rd), pt(ub, va, -rd)], "case_in", -U, rs)
-            _vq(vx, [pt(ua, vb, 0), pt(ub, vb, 0), pt(ub, vb, -rd), pt(ua, vb, -rd)], "case_in", -Z, rs)
-            _vq(vx, [pt(ua, va, 0), pt(ub, va, 0), pt(ub, va, -rd), pt(ua, va, -rd)], "case", Z, rs)
+                front(ua, ub, rows[j] - bt / 2, va, None, off)
             h = (h * 1103515245 + 12345) & 0x7FFFFFFF
-            off = (h % 997) / 997.0
-            uvs = [(ua / P.BOOK_SPAN + off, 0.0), (ub / P.BOOK_SPAN + off, 0.0), (ub / P.BOOK_SPAN + off, 1.0),
-                   (ua / P.BOOK_SPAN + off, 1.0)]
+            uoff = (h % 997) / 997.0
+            if bal[i] and j == nr - 1:
+                balustrade_bay(vx, pt, U, Z, ua, ub, va, v1 - rail, cfg)
+                report["balustradeBays"] = report.get("balustradeBays", 0) + 1
+                continue
+            # the bay: four reveals and the book row at the back
+            _vq(vx, [pt(ua, va, off), pt(ua, vb, off), pt(ua, vb, off - rd), pt(ua, va, off - rd)], ki, U, rs)
+            _vq(vx, [pt(ub, va, off), pt(ub, vb, off), pt(ub, vb, off - rd), pt(ub, va, off - rd)], ki, -U, rs)
+            _vq(vx, [pt(ua, vb, off), pt(ub, vb, off), pt(ub, vb, off - rd), pt(ua, vb, off - rd)], ki, -Z, rs)
+            _vq(vx, [pt(ua, va, off), pt(ub, va, off), pt(ub, va, off - rd), pt(ua, va, off - rd)], kf, Z, rs)
+            c_mid = pt((ua + ub) / 2, (va + vb) / 2, 0)
             f0 = len(vx.faces)
-            _vq_uv(vx, [pt(ua, va, -rd), pt(ub, va, -rd), pt(ub, vb, -rd), pt(ua, vb, -rd)], "books", n, uvs, step)
+            if not lad[i] and not frozen(c_mid) and near(c_mid):
+                _vq(vx, [pt(ua, va, -rd), pt(ub, va, -rd), pt(ub, vb, -rd), pt(ua, vb, -rd)], "book_back", n, step)
+                book_blocks(vx, pt, n, U, Z, ua, ub, va, vb, rd, uoff, h)
+                report["nearCells"] = report.get("nearCells", 0) + 1
+            else:
+                uvs = [(ua / P.BOOK_SPAN + uoff, 0.0), (ub / P.BOOK_SPAN + uoff, 0.0), (ub / P.BOOK_SPAN + uoff, 1.0),
+                       (ua / P.BOOK_SPAN + uoff, 1.0)]
+                _vq_uv(vx, [pt(ua, va, off - rd), pt(ub, va, off - rd), pt(ub, vb, off - rd), pt(ua, vb, off - rd)], "books", n,
+                       uvs, step)
             books.append((f0, len(vx.faces)))
             cells += 1
     # W2 review: the books' baked light may not fall below bookLightFloor x the light on the case's front next to them
@@ -2722,6 +2810,130 @@ def bookcase(vx, pt, n, U, Z, u0, u1, v0, v1, cfg, rng_seed, piers=(), top_band=
         vx._book_groups = B_ = []
     B_.append((fronts, books))
     return cells
+
+
+def _merge_iv(ivs, E=1e-6):
+    out = []
+    for (a, b) in sorted(ivs):
+        if out and a <= out[-1][1] + E:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+def _book_groups(tol=0.035):
+    """bpal.BOOK_BLOCKS with touching upright books of (almost) one height merged into one block (the sets the texture
+    draws: their heights differ by < 3.5 %; the texture still draws each spine): a third of the triangles."""
+    out = []
+    for (a, b, h, k) in P.BOOK_BLOCKS:
+        if out and k == 0 and out[-1][3] == 0 and a - out[-1][1] < 0.004 and abs(h - out[-1][4]) <= tol:
+            out[-1] = (out[-1][0], b, max(out[-1][2], h), 0, h)
+        else:
+            out.append((a, b, h, k, h))
+    return [o[:4] for o in out]
+
+
+def book_blocks(vx, pt, n, U, Z, ua, ub, va, vb, rd, uoff, seed):
+    """W2 round 3: one shelf row [ua, ub] x [va, vb] as real books: the blocks of the row texture (bpal.BOOK_BLOCKS, the
+    same widths and heights the texture draws, mapped with the cell's own texture offset uoff) stand on the board, each
+    a front (the texture's spine), a top (page edges) and the sides a neighbour leaves open; fronts are set back by
+    runs (sets of 2-6 books share a depth, a few books stand proud), never past the plane. Returns the block count."""
+    span = P.BOOK_SPAN
+    t0 = ua / span + uoff                                   # texture u of the cell's left edge (repeats)
+    out = []
+    k0 = math.floor(t0) - 1
+    for k in range(k0, k0 + int((ub - ua) / span) + 3):
+        for (a, b, hf, kind) in _book_groups():
+            if kind == 2:
+                continue
+            # wall u of the book: t = u / span + uoff  ->  u = (t - uoff) x span
+            wa, wb = ((k + a / span) - uoff) * span, ((k + b / span) - uoff) * span
+            wa, wb = max(wa, ua + 0.003), min(wb, ub - 0.003)
+            if wb - wa < 0.012:
+                continue
+            out.append((wa, wb, hf, kind))
+    out.sort()
+    if not out:
+        return 0
+    rh = vb - va
+    hsh = seed
+    depth, left = 0.0, 0
+    dims = []
+    for (wa, wb, hf, kind) in out:
+        hsh = (hsh * 1103515245 + 12345) & 0x7FFFFFFF
+        r = (hsh >> 8) % 1000 / 1000.0
+        if left <= 0:                                       # a new run: its depth and length
+            depth = 0.012 + 0.07 * r * r
+            left = 2 + (hsh >> 4) % 5
+        left -= 1
+        d = depth
+        if kind == 0 and (hsh >> 12) % 23 == 0:
+            d = 0.004                                       # a book pulled forward
+        if kind == 1:
+            d = 0.03 + 0.03 * r                            # a flat stack sits a little back
+        dims.append((wa, wb, va + rh * min(hf, 0.985), d))
+    for q, (wa, wb, top, d) in enumerate(dims):
+        ta, tb = wa / span + uoff, wb / span + uoff
+        hv = (top - va) / rh
+        f = -d
+        vx.poly([pt(wa, va, f), pt(wb, va, f), pt(wb, top, f), pt(wa, top, f)], "books",
+                [(ta, 0.0), (tb, 0.0), (tb, hv), (ta, hv)], n, P.VERTEX)
+        vx.poly([pt(wa, top, f), pt(wb, top, f), pt(wb, top, -rd), pt(wa, top, -rd)], "book_top",
+                [(0, 0), ((wb - wa) / 0.6, 0), ((wb - wa) / 0.6, (rd - d) / 0.6), (0, (rd - d) / 0.6)], Z, P.VERTEX)
+        tm = (ta + tb) / 2
+        for side, nb, sgn in ((wa, dims[q - 1] if q > 0 else None, -1), (wb, dims[q + 1] if q + 1 < len(dims) else None, 1)):
+            # a side shows where the neighbour is set further back, is lower, or leaves a gap
+            if nb is not None and abs((nb[1] if sgn < 0 else nb[0]) - side) < 0.004 and nb[3] <= d + 0.003 and nb[2] >= top - 0.004:
+                continue
+            vx.poly([pt(side, va, f), pt(side, top, f), pt(side, top, -rd), pt(side, va, -rd)], "books",
+                    [(tm, 0.0), (tm, hv), (tm, hv), (tm, 0.0)], U * sgn, P.VERTEX)
+    return len(dims)
+
+
+def balustrade_bay(vx, pt, U, Z, ua, ub, va, vb, cfg):
+    """W2 round 3: the terrace's edge as a balustrade, sunk into the face's top band (nothing above the tread, nothing
+    in front of the plane): an opening [ua, ub] x [va, vb] (between the board under it and the hand rail) with a dark
+    back balustradeDepth deep and square balusters (a swelling under the middle, a neck under the rail) standing in it."""
+    db = cfg.get("balustradeDepth", 0.3)
+    br = cfg.get("balusterRadius", 0.05)
+    n_b = max(2, round((ub - ua) / cfg.get("balusterPitch", 0.28)))
+    N = -(pt(0, 0, 1) - pt(0, 0, 0))                        # into the solid
+    _vq(vx, [pt(ua, va, 0), pt(ua, vb, 0), pt(ua, vb, -db), pt(ua, va, -db)], "case_dark_in", U, 4.0)
+    _vq(vx, [pt(ub, va, 0), pt(ub, vb, 0), pt(ub, vb, -db), pt(ub, va, -db)], "case_dark_in", -U, 4.0)
+    _vq(vx, [pt(ua, vb, 0), pt(ub, vb, 0), pt(ub, vb, -db), pt(ua, vb, -db)], "loggia_soffit", -Z, 4.0)
+    _vq(vx, [pt(ua, va, 0), pt(ub, va, 0), pt(ub, va, -db), pt(ua, va, -db)], "coping", Z, 4.0)
+    _vq(vx, [pt(ua, va, -db), pt(ub, va, -db), pt(ub, vb, -db), pt(ua, vb, -db)], "loggia", -N, 1.6)
+    dc = -(br * 1.5 + 0.02)
+    h = vb - va
+    prof = [(0.0, 0.85), (0.34, 1.3), (0.8, 0.62), (1.0, 0.9)]
+    for i in range(n_b):
+        uc = ua + (i + 0.5) * (ub - ua) / n_b
+        c = pt(uc, va, dc)
+        for (s0, r0), (s1, r1) in zip(prof[:-1], prof[1:]):
+            for k in range(4):
+                a0, a1 = 2 * math.pi * (k + 0.5) / 4, 2 * math.pi * (k + 1.5) / 4
+                e0, e1 = U * math.cos(a0) + N * math.sin(a0), U * math.cos(a1) + N * math.sin(a1)
+                q = [c + Z * (h * s0) + e0 * (br * r0), c + Z * (h * s0) + e1 * (br * r0),
+                     c + Z * (h * s1) + e1 * (br * r1), c + Z * (h * s1) + e0 * (br * r1)]
+                vx.poly(q, "baluster", [(0, 0)] * 4, (e0 + e1), P.VERTEX)
+
+
+def library_ladder(vx, pt, U, Z, uc, v0, v1, off):
+    """W2 round 3: a library ladder parked in its recessed bay: two oak rails and round-ish rungs every 0.3 m, brass
+    hooks over the coping's soffit; all of it between the recessed shelves (d = off) and the plane (d = 0)."""
+    hw, rw, rdp = 0.24, 0.05, -off - 0.015                 # half width, rail width, rail depth
+    for s in (-1, 1):
+        u = uc + s * hw
+        _cbox(vx, pt, U, Z, -(pt(0, 0, 1) - pt(0, 0, 0)), u - rw / 2, u + rw / 2, v0, v1, off + 0.005, off + 0.005 + rdp,
+              "ladder", faces=("front", "left", "right", "top"))
+        _cbox(vx, pt, U, Z, -(pt(0, 0, 1) - pt(0, 0, 0)), u - rw / 2 - 0.006, u + rw / 2 + 0.006, v1 - 0.12, v1,
+              off + 0.004, -0.004, "brass", faces=("front", "left", "right", "bottom"))
+    nr = int((v1 - v0 - 0.3) / 0.3)
+    for k in range(1, nr + 1):
+        v = v0 + 0.3 * k
+        _cbox(vx, pt, U, Z, -(pt(0, 0, 1) - pt(0, 0, 0)), uc - hw + rw / 2, uc + hw - rw / 2, v - 0.018, v + 0.018,
+              off + 0.03, off + 0.03 + 0.045, "ladder", faces=("front", "top", "bottom"))
 
 
 def _block_faces(R, f, others, walls, E=0.01):
@@ -2748,6 +2960,160 @@ def _block_faces(R, f, others, walls, E=0.01):
                     covers.append((a, b, zc, zd))
             out.append((axis, side, plane, ua, ub, lo.z, hi.z, covers))
     return lo, hi, out
+
+
+class _Clip:
+    """W2 round 3: a Buf stand-in that passes on only the faces whose centre's coordinate along `axis` is kept
+    (keep(u) -> bool); the rest of the Buf (faces, the book groups) is the real one's."""
+
+    def __init__(self, buf, axis, keep):
+        object.__setattr__(self, "_buf", buf)
+        object.__setattr__(self, "_axis", V(axis))
+        object.__setattr__(self, "_keep", keep)
+
+    def poly(self, pts, *a, **k):
+        c = sum((V(p) for p in pts), V((0, 0, 0))) / len(pts)
+        if self._keep(c.dot(self._axis)):
+            self._buf.poly(pts, *a, **k)
+
+    def __getattr__(self, name):
+        return getattr(self._buf, name)
+
+    def __setattr__(self, name, value):
+        setattr(self._buf, name, value)
+
+
+def library_round3(R, cfg, blocks, hx, hy):
+    """W2 round 3 (§21.10, BoulleeRooms.json "round3": true): what the cases of library_hall need to know.
+      paintKeep      boxes [x0, y0, z0, x1, y1, z1] (room-local, Blender axes): the anamorph paint lands in them (taken
+                     from the baked paint, see §21.10); cases there keep their round-1 geometry exactly and nothing
+                     stands there;
+      nearBooks      [lo, hi]: a cell whose centre is lo..hi m above the walkable ground in front of it is real books
+                     (no ground = the well's pit: never);
+      colonnadeFrom  the long walls' top case from this height up is a colonnade;
+      ladders        [{"face": "North" | "South" | <block id>, "u": x}] library ladders (u along the face, absolute)."""
+    keep = [(V(b[:3]), V(b[3:])) for b in cfg.get("paintKeep", [])]
+    frozen = lambda p: any(lo.x <= p.x <= hi.x and lo.y <= p.y <= hi.y and lo.z <= p.z <= hi.z for (lo, hi) in keep)
+    ox, oy, oz = R.pos
+    pits = []
+    for p in (R.level or {}).get("pits", []):
+        if p.get("roomId") != R.id:
+            continue
+        c, s = _u2b(p["center"]) - V((ox, oy, oz)), _u2b(p["size"])
+        pits.append((c - s / 2, c + s / 2))
+    tops = [(lo, hi) for (f, lo, hi) in blocks if f["id"] not in cfg.get("freeBookcases", [])]
+
+    def ground(p):
+        if any(lo.x <= p.x <= hi.x and lo.y <= p.y <= hi.y for (lo, hi) in pits):
+            return None
+        g = 0.0
+        for (lo, hi) in tops:
+            if lo.x - 1e-3 <= p.x <= hi.x + 1e-3 and lo.y - 1e-3 <= p.y <= hi.y + 1e-3:
+                g = max(g, hi.z)
+        return g
+    nlo, nhi = cfg.get("nearBooks", [0.5, 2.4])
+    rep = {}
+    keys = tuple(cfg.get("caseKeys", ["case_dark", "case_dark_in", "case_socle"]))
+    ladders = cfg.get("ladders", [])
+
+    def opts(face, pt, n, v0, balustrade, frozen_all=False):
+        def near(p):
+            g = ground(p + V(n) * 0.4)
+            return g is not None and nlo <= p.z - g <= nhi and p.z > g
+        return dict(keys=keys, frozen=(lambda p: True) if frozen_all else frozen, near=near, balustrade=balustrade,
+                    ladders=[l["u"] for l in ladders if l["face"] == face and v0 < 1e-3], ladderFloor=0.0 if v0 < 1e-3 else None,
+                    floorKey=cfg.get("floor", "slab_floor"), report=rep)
+    return dict(opts=opts, frozen=frozen, report=rep, colonnade_from=cfg.get("colonnadeFrom"))
+
+
+def library_colonnade(B, R, cfg, wall, pt, n, u0, u1, v0, v1, seed, ribs, top_band, r3):
+    """W2 round 3: the long wall's top case [u0, u1] x [v0, v1] as Boullee's colonnade: an unbroken row of columns on
+    the shelfBay grid standing on the case's socle (the stylobate) in a loggia colonnadeDepth deep, before a darker
+    wall, under the entablature (the case's frieze band, flush with the plane). Nothing stands in front of the plane
+    (the columns' abaci are 1 cm behind it). Where the anamorph paint lands (r3 frozen) the round-1 case stays, face
+    for face, between antae."""
+    lm, vx = B["lm"], B["vx"]
+    U, Z = V((1, 0, 0)), V((0, 0, 1))
+    Nn = -V(n)                                              # into the solid
+    bay = cfg.get("shelfBay", 1.6)
+    sb = cfg.get("shelfSocle", 0.32)
+    fh = top_band
+    D = cfg.get("colonnadeDepth", 1.4)
+    r = cfg.get("colonnadeRadius", 0.21)
+    aw = cfg.get("antaWidth", 0.45)
+    frozen = r3["frozen"]
+    rep = r3["report"]
+    # frozen intervals: whole grid bays whose band holds paint
+    fiv = []
+    k0, k1 = math.floor(u0 / bay), math.ceil(u1 / bay)
+    for k in range(k0, k1):
+        a, b = max(u0, k * bay), min(u1, (k + 1) * bay)
+        if any(frozen(pt((a + b) / 2, v0 + (v1 - v0) * t / 12, 0)) or frozen(pt(a + 0.05, v0 + (v1 - v0) * t / 12, 0)) or
+               frozen(pt(b - 0.05, v0 + (v1 - v0) * t / 12, 0)) for t in range(13)):
+            fiv.append((a, b))
+    fiv = _merge_iv(fiv)
+    if fiv:
+        clip = _Clip(vx, U, lambda u: any(a - 1e-6 <= u < b - 1e-6 for (a, b) in fiv))
+        bookcase(clip, pt, n, U, Z, u0, u1, v0, v1, cfg, seed, piers=ribs[1:-1], top_band=top_band,
+                 opts=dict(keys=r3["opts"](wall, pt, n, v0, False)["keys"]))
+        rep["colonnadeKept"] = rep.get("colonnadeKept", []) + [[round(a, 2), round(b, 2)] for (a, b) in fiv]
+    spans, x = [], u0
+    for (a, b) in fiv:
+        if a > x + 1e-6:
+            spans.append((x, a))
+        x = b
+    if x < u1 - 1e-6:
+        spans.append((x, u1))
+    vs, ve = v0 + sb, v1 - fh
+    uw = cfg.get("uprightWidth", 0.12)
+    for si, (a, b) in enumerate(spans):
+        # stylobate (the case's socle) and entablature (architrave + frieze, the case's frieze band) across the span;
+        # antae at its ends: flush with an end wall, or meeting a kept case's end upright (it stops 6 cm short of b)
+        _vq(vx, [pt(a, v0, 0), pt(b, v0, 0), pt(b, vs, 0), pt(a, vs, 0)], "plinth", n, 1.6)
+        _vq(vx, [pt(a, ve, 0), pt(b, ve, 0), pt(b, ve + 0.3, 0), pt(a, ve + 0.3, 0)], "cornice", n, 1.6)
+        _vq(vx, [pt(a, ve + 0.3, 0), pt(b, ve + 0.3, 0), pt(b, v1, 0), pt(a, v1, 0)], "entab", n, 1.6)
+        lo_a = a if abs(a - u0) < 1e-6 else a - uw / 2
+        hi_b = b if abs(b - u1) < 1e-6 else b - uw / 2
+        ia, ib = lo_a + aw, hi_b - aw
+        _vq(vx, [pt(lo_a, vs, 0), pt(ia, vs, 0), pt(ia, ve, 0), pt(lo_a, ve, 0)], "pilaster", n, 1.6)
+        _vq(vx, [pt(ib, vs, 0), pt(hi_b, vs, 0), pt(hi_b, ve, 0), pt(ib, ve, 0)], "pilaster", n, 1.6)
+        _vq(vx, [pt(ia, vs, 0), pt(ia, ve, 0), pt(ia, ve, -D), pt(ia, vs, -D)], "pilaster", U, 1.6)
+        _vq(vx, [pt(ib, vs, 0), pt(ib, ve, 0), pt(ib, ve, -D), pt(ib, vs, -D)], "pilaster", -U, 1.6)
+        # the loggia: floor, soffit (vertex-lit), the dark back wall light-mapped (the columns' shadows), by bays
+        _vq(vx, [pt(ia, vs, 0), pt(ib, vs, 0), pt(ib, vs, -D), pt(ia, vs, -D)], "tread", Z, 0.8)
+        _vq(vx, [pt(ia, ve, 0), pt(ib, ve, 0), pt(ib, ve, -D), pt(ia, ve, -D)], "loggia_soffit", -Z, 0.8)
+        nseg = max(1, math.ceil((ib - ia) / 8.0))
+        for q in range(nseg):
+            sa, sb_ = ia + (ib - ia) * q / nseg, ia + (ib - ia) * (q + 1) / nseg
+            G.grid_rect(lm, pt(sa, vs, -D), U, Z, sb_ - sa, ve - vs, [], "loggia", n, ("loggia", wall, si, q))
+        # the columns on the grid, clear of the antae
+        dc = -(r + 0.09)
+        for k in range(math.ceil((ia + r + 0.25) / bay), math.floor((ib - r - 0.25) / bay) + 1):
+            colonnade_column(vx, pt(k * bay, vs, dc), U, Nn, Z, ve - vs, r)
+            rep["columns"] = rep.get("columns", 0) + 1
+
+
+def colonnade_column(vx, base, U, N, Z, h, r, sides=12):
+    """W2 round 3: an unfluted column (Boullee's Doric without base mouldings, a plinth, an echinus and an abacus): a
+    square plinth 0.1 m, a torus, the shaft tapering to 0.86 r, the echinus and the abacus (square, r + 0.08)."""
+    b = V(base)
+    pl, ab, ec = 0.10, 0.08, 0.10
+    _cbox(vx, lambda u, v, d: b + U * u + Z * v - N * d, U, Z, N, -(r + 0.06), r + 0.06, 0.0, pl, -(r + 0.06), r + 0.06,
+          "column", faces=("front", "left", "right", "top"))
+    _cbox(vx, lambda u, v, d: b + U * u + Z * v - N * d, U, Z, N, -(r + 0.08), r + 0.08, h - ab, h, -(r + 0.08), r + 0.08,
+          "column", faces=("front", "left", "right", "bottom"))
+    prof = [(pl, r + 0.035), (pl + 0.07, r), (h - ab - ec, r * 0.86), (h - ab, r + 0.07)]
+    for (z0, r0), (z1, r1) in zip(prof[:-1], prof[1:]):
+        nz = 1
+        for j in range(nz):
+            za, zb = z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz
+            ra, rb = r0 + (r1 - r0) * j / nz, r0 + (r1 - r0) * (j + 1) / nz
+            for k in range(sides):
+                a0, a1 = 2 * math.pi * k / sides, 2 * math.pi * (k + 1) / sides
+                e0, e1 = U * math.cos(a0) + N * math.sin(a0), U * math.cos(a1) + N * math.sin(a1)
+                vx.poly([b + Z * za + e0 * ra, b + Z * za + e1 * ra, b + Z * zb + e1 * rb, b + Z * zb + e0 * rb], "column",
+                        [(k / sides * 2, za / 2), ((k + 1) / sides * 2, za / 2), ((k + 1) / sides * 2, zb / 2),
+                         (k / sides * 2, zb / 2)], (e0 + e1), P.VERTEX)
 
 
 def library_hall(B, R, cfg):
@@ -2783,6 +3149,7 @@ def library_hall(B, R, cfg):
     ribs = [-hx + k * R.sx / nb for k in range(nb + 1)]
     cells = 0
     seed = 1
+    r3 = library_round3(R, cfg, blocks, hx, hy) if cfg.get("round3") else None
     # the two end walls: dressed stone, door surrounds (the parts a block hides are left out)
     for wall in ("East", "West"):
         o, U, N, L = R.wall_frame(wall)
@@ -2805,8 +3172,15 @@ def library_hall(B, R, cfg):
         for (a, b, c, d) in _uncovered(-hx, hx, 0.0, cz, cov):
             seed += 17
             # the top case on the wall closes under the cornice with a deeper frieze
+            top_band = cfg.get("friezeHeight", 0.9) if d > cz - E else None
+            if r3 is not None and r3["colonnade_from"] is not None and d > cz - E and c > r3["colonnade_from"] - E:
+                # round 3: above the top terrace a colonnade instead of books (Boullee's Bibliotheque du Roi)
+                library_colonnade(B, R, cfg, wall, pt, n_in, a, b, c, d, seed, ribs, top_band, r3)
+                continue
+            if r3 is not None and r3["colonnade_from"] is not None and c < r3["colonnade_from"] - E < d - 2 * E and d > cz - E:
+                raise ValueError(f"{R.id}: the {wall} wall's top case {c:.2f}..{d:.2f} straddles colonnadeFrom")
             cells += bookcase(vx, pt, n_in, V((1, 0, 0)), V((0, 0, 1)), a, b, c, d, cfg, seed, piers=ribs[1:-1],
-                              top_band=cfg.get("friezeHeight", 0.9) if d > cz - E else None)
+                              top_band=top_band, opts=None if r3 is None else r3["opts"](wall, pt, n_in, c, False))
     # the blocks, each its own part
     parts = []
     for i, (f, lo, hi) in enumerate(blocks):
@@ -2815,9 +3189,10 @@ def library_hall(B, R, cfg):
         _, _, faces = _block_faces(R, f, others, walls)
         free_case = f["id"] in cfg.get("freeBookcases", [])
         # the tread (walkable top), a pale honed stone; small cells keep the vault's sun pools
+        ck = "case" if r3 is None else r3["opts"](f["id"], None, (0, 0, 1), 0.0, False)["keys"][0]
         if hi.z < H - E:
             _vq(vx, [V((lo.x, lo.y, hi.z)), V((hi.x, lo.y, hi.z)), V((hi.x, hi.y, hi.z)), V((lo.x, hi.y, hi.z))],
-                "case" if free_case else "tread", (0, 0, 1), step=cfg.get("treadStep", 0.5))
+                ck if free_case else "tread", (0, 0, 1), step=cfg.get("treadStep", 0.5))
         for (axis, side, plane, ua, ub, z0, z1, covers) in faces:
             n = V((side, 0, 0)) if axis == 0 else V((0, side, 0))
             U = V((0, 1, 0)) if axis == 0 else V((1, 0, 0))
@@ -2827,12 +3202,18 @@ def library_hall(B, R, cfg):
                 pt = lambda u, v, d, plane=plane, n=n: V((u, plane, v)) + n * d
             for (a, b, c, d) in _uncovered(ua, ub, z0, z1, covers):
                 if free_case and (ub - ua) < 0.6:
-                    _vq(vx, [pt(a, c, 0), pt(b, c, 0), pt(b, d, 0), pt(a, d, 0)], "case", n, 0.7)
+                    _vq(vx, [pt(a, c, 0), pt(b, c, 0), pt(b, d, 0), pt(a, d, 0)], ck, n, 0.7)
                     continue
                 seed += 17
                 fcfg = dict(cfg, _depth=cfg["shelfDepthBy"][f["id"]]) if f["id"] in cfg.get("shelfDepthBy", {}) else cfg
+                opts = None
+                if r3 is not None:
+                    # the free bookcase (F_W1's paint carrier) only changes colour; terrace faces reaching the tread get
+                    # the balustrade
+                    whole = free_case or f["id"] in cfg.get("frozenParts", [])
+                    opts = r3["opts"](f["id"], pt, n, c, (not whole) and abs(d - hi.z) < E, frozen_all=whole)
                 cells += bookcase(vx, pt, n, U, V((0, 0, 1)), a, b, c, d, fcfg, seed,
-                                  bottom_band=0.12 if free_case else None, top_band=0.12 if free_case else None)
+                                  bottom_band=0.12 if free_case else None, top_band=0.12 if free_case else None, opts=opts)
         B.setdefault("fixture_parts", []).append((f["id"], first, len(vx.faces)))
         parts.append(f["id"])
     ring_sweep(vx, hx, hy, cz, cornice_profile(H - cz, cd), "cornice", step=0.5)
@@ -2854,6 +3235,8 @@ def library_hall(B, R, cfg):
                                    size=R.sx / k_n * 0.8, power=cfg["shelfFillPower"] / (2 * k_n),
                                    colour=_col(cfg, "vaultFillColour", (1.0, 0.92, 0.80))))
     report = dict(bookCells=cells, blockParts=parts)
+    if r3 is not None:
+        report["round3"] = r3["report"]
     report.update(vreport)
     return dict(lights=lights, sky=True, sun=True, portals=portals, hidden_fixtures=[], hidden_parts=[], report=report)
 

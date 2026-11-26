@@ -1550,3 +1550,43 @@ S1 是开场的无顶甬道（14 × 28 m，墙 16 m），北墙上是被封住�
 - 南平台的平顶贴着头顶（4.5 m），仍然偏暗；
 - 同一关其余房间要重编（只因 `BoulleeRooms.json` 改动，不是几何变化）；
 - 帧时没测。
+
+### 21.10 W2 第 3 轮：按 Boullée 国王图书馆方案（书只在退台、上面一圈柱廊、深色书架、近处真书、人体尺度）
+
+用户评审：书架远看像假的。lead 的诊断：① 80 × 16 m 整面墙从地面到拱脚是同一种书格，像墙纸 / 表格；② 白色书架框是全场对比最强的东西，读成一张白网；③ 书是缩在格子里的平贴图，没有厚度、视差和阴影；④ 没有人体尺度的东西。用户定（照 Boullée 自己的方案）：书只在下面的退台上；最上一级退台以上是一圈连续柱廊；书架框改深色；近处的书做成真几何；加栏杆、书梯、阅览桌 / 灯。全部只改外观。
+
+做法（`BoulleeRooms.json` 的 W2 加 `"round3": true`，没有这个键时 `library_hall` / `bookcase` 输出与上一轮逐面相同）：
+
+- **柱廊**（`bshapes.library_colonnade`，`colonnadeFrom` 12）：两面长墙最上一层书架（12 m 退台顶到檐口）换成柱廊。
+  - 原来书架的踢脚就是柱座（stylobate），原来 0.9 m 的檐壁就是额枋 + 檐壁，都还在玩法平面上；
+  - 中间开成 1.4 m 深的廊（`colonnadeDepth`）：廊底、廊顶、深色后墙（新键 `loggia`，进光照图集，每 8 m 一张图表，能接住柱子的影子）；
+  - 柱子落在书架同一套 1.6 m 网格上，一根不断（98 根，半径 0.21 m，柱础、收分柱身、钟形柱头、方形柱冠），柱冠前面离玩法平面 1 cm，**整个柱廊都在墙面后面**，不进可走空间；两端是贴端墙的壁柱。
+  - 柱廊所在的墙段没有任何油漆（见下面的“油漆区”），所以没有保留原书架的段。
+- **深色书架**：书架框 `case_dark` #4C4239（深色油橡木 / 深石），格内侧面 `case_dark_in` #2E2823，书架踢脚 `case_socle` #57524B。书的亮度现在高于框，白网消失。F_W1 书柜也换成深色（只换颜色）。
+- **近处真书**（`book_blocks`）：离脚下可走地面 0.8–2.0 m 的书格（`nearBooks`，即齐眼高的两排）换成真几何：
+  - 书块就是贴图里的书：新脚本 `books_layout.py` 把 `gen_books.py` 画的每一本书的位置和高度导出成 `bpal.BOOK_BLOCKS`（49 块），同一套书（高度差 < 3.5 %）合成一块；
+  - 每块有正面（书脊贴图，UV 与贴图对齐）、顶面（书口，`book_top`）和露出来的侧面；按 2–6 本一组错开前沿（离平面 1.2–8 cm，偶尔一本抽出来到 0.4 cm），**都不超出玩法平面**；后面是近黑的 `book_back`；
+  - 书井（`Pit_W2`）前的格子不算“近处”。
+- **栏杆**（`balustrade_bay`）：每级退台立面的最上一排书格 + 压顶，改成嵌在立面里的栏杆：底板、0.3 m 深的暗色背板、方形宝瓶柱（中下部鼓、上部收颈）、0.12 m 扶手，立柱向上延伸成栏杆墩。**栏杆在踏面以下、在立面里**，踏面和可走空间都没变（玩家站在退台上看不到它，从大厅看退台边是一道栏杆）。
+- **书梯**（`library_ladder`）：4 架，北墙 x 20 / 34.4、南墙 x 31.2（入口段落地书架）和南 3 m 退台北立面 x 2.4。所在书格整列后退 0.11 m（踢脚、隔板、书一起退，两侧和压顶下有回面，地面伸进去），书梯（橡木梯梁 + 横档 + 顶上铜钩）立在这 11 cm 里，前面离平面 0.4 cm。
+- **阅览桌 / 灯：没做**。大厅地面和所有退台顶都是可走的，桌子放哪里都在可走空间里、又没有碰撞（玩家会穿过去）；要做就得加碰撞体 = 改玩法，交给用户 / lead 决定。
+- **油漆区**（`paintKeep`）：F_W1–F_W4 的油漆落在退台立面、书柜和长墙上；这些地方的几何必须一面不差（油漆是逐三角形打上去的）。
+  - 做法：Editor 里生成场景，用 `AgentScripts/PaintDump.cs`（不入库）导出所有 `AnamorphPaint_*` 四边形，`paint_keep.py` 按图形、按竖直面分组，每组的包围盒沿面放大 1 m、垂直面 0.5 m，写进 `paintKeep`（31 个盒子）。中心落在盒子里的书格、栏杆格保持第 1 轮几何（只换颜色），踢脚 / 压顶按第 1 轮的分格保留（`bookcase` 里的 `band`）。
+  - **N2（6 m 退台，F_W2 的油漆载体）整块保持第 1 轮几何**（`frozenParts`）：只按盒子冻结时，F_W2 的对齐自检从 25 处变成 20 处（差在 N2 踏面边上一个 4 mm 的油漆碎片：Unity 导入时三角形顺序变了，边上的命中归属跟着变）。冻结整块后回到 25，和基线逐字相同。
+  - 盒子是从当前的油漆算出来的。**以后改图形（F_W1–F_W4 的位置 / 眼点）要重跑 `PaintDump` + `paint_keep.py` 更新 `paintKeep`**。
+- 新键：`round3`、`paintKeep`、`frozenParts`、`nearBooks`、`colonnadeFrom`、`colonnadeDepth`、`colonnadeRadius`、`antaWidth`、`ladders`、`ladderDepth`、`caseKeys`、`balustradeRail`、`balustradeDepth`、`balusterRadius`、`balusterPitch`。新调色板键：`case_dark`、`case_dark_in`、`case_socle`、`book_top`、`book_back`、`loggia`、`loggia_soffit`、`baluster`、`ladder`、`brass`（`FINISH` 里 brass = HONED）。
+
+数据（改前 → 改后）：三角形 102 696 → 146 024（预算 15 万内）；图集 1024、13.74 texel/m 不变（图表 5 → 25）；烘焙 512 采样，p50 0.250 → 0.225；书格 3179 → 2603，其中真书 323 格，栏杆 76 格，柱子 98 根，书梯 4 架。
+
+验证：
+- **碰撞**：基线 `Logs/fp_lib_base`（改动前，W2 先用原脚本重编，所以基线是编译外观），改后 `Logs/fp_lib_after`：56 个场景的 `Collision/` 行逐字节相同（本关 650 行）。
+- **视角对齐**：本关 8 行 `[AnamorphGameplayBuilder] … figure …` 与基线逐字相同（F_W1 0 处、1083 个油漆四边形；F_W2 25；F_W3 28；F_W4 15；F_W5 46；F_N、F_S1、F_S2 不变）。
+- **qa_clearance**（W2）：改前 4 簇、改后 4 簇，都是原来东西门套的那 4 处（最大深度 0.12 m），没有新的侵入；采样点 256 740 → 365 060。
+- **截图**：同机位、同曝光（`AgentScripts/BeautyShots.cs`），`Screenshots/c5m_lib/{before,after}/`；左改前右改后的对比图在 `Screenshots/c5m_lib/sheets/`（`sheet_entry` / `sheet_vault` / `sheet_colonnade` / `sheet_bookcase` / `sheet_terrace` / `sheet_ladder` / `sheet_n4top` …，远墙 100 % 裁切 `sheet_farwall_crop100`）。柱廊在 `sheet_entry` 和 `sheet_vault` 里最清楚（`w2_colonnade` 机位偏低，主要拍到地面）。
+- **Console**：Play 模式 0 条游戏错误（只有 Unity 自带搜索索引 `SearchDatabase.EnumerateAll` 在域重载后的一条 ArgumentOutOfRange，与本改动无关）。
+
+剩余 / 待决定：
+- N2 立面为了 F_W2 的自检数字保持第 1 轮几何（深色框、平贴图书、没有栏杆）；S1 / S3 / N4 立面的油漆区也是。要不要接受自检数字小幅变化来换这些面也做栏杆和真书，由用户定。
+- 阅览桌和灯没做（要碰撞）。
+- 真书只有齐眼高两排；更多排会超三角形预算。
+- 其余房间 STALE（脚本和 `BoulleeRooms.json` 改了），合并时 lead 统一重编。
