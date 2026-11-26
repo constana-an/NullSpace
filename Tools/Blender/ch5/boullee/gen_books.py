@@ -43,7 +43,7 @@ BOOK_SPAN = 2.0              # metres per repeat along the shelf (bpal.BOOK_SPAN
 ROW_HEIGHT_M = 0.45          # clear row height between shelf boards in bshapes.bookcase (pitch 0.50 - board 0.05)
 PXU = W / BOOK_SPAN          # 1024 px / m along the shelf
 PXV = BH / ROW_HEIGHT_M      # 1067 px / m up the row
-SPINE_GAIN = 1.15            # round 4: 1.45 -> 1.15 (the review's saturated flat colours)
+SPINE_GAIN = 1.38            # round 4b: x1.2 brighter (round 4: 1.45 -> 1.15, the review's saturated flat colours)
 CHROMA = 0.85                # keep 85 % of the (already muted) swatches' chroma
 SEED = 20261126
 
@@ -59,7 +59,7 @@ FAMILIES = [("calf", CALF, 0.74), ("vellum", VELLUM, 0.12), ("oxblood", OXBLOOD,
             ("blue", BLUE, 0.01)]
 LABEL_RED, LABEL_BLACK, LABEL_GREEN = "#5C1E16", "#2A211B", "#2E3A26"
 GILT = "#A8884E"
-BACK = "#3A322A"            # the case's back between and above the books (= bpal "book_back")
+BACK = "#54473A"            # round 4b: lighter (was #3A322A); the case's back between and above the books (= bpal "book_back")
 BOOKEND = "#3B3630"
 
 # per band: format (heights / widths in metres) and its features (kind, position along the band in metres)
@@ -488,7 +488,7 @@ class Band:
         self.col[crack] *= 0.7
         # the board above shades the top of the row; the board under the books a thin contact line
         v = (np.arange(BH) + 0.5) / BH
-        self.ao *= (np.clip(0.62 + 0.38 * (1.0 - v) / 0.22, 0.62, 1.0) ** 0.8)[:, None]
+        self.ao *= (np.clip(0.72 + 0.28 * (1.0 - v) / 0.22, 0.72, 1.0) ** 0.8)[:, None]
         self.ao[:3] *= 0.65
 
 

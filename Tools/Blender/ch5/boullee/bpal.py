@@ -89,7 +89,7 @@ KEYS = {
     "sphere": (TEX["Ashlar"], "#8A867F", ASHLAR_MODULE),
     # C5M (W2 library): book rows (gen_books.py: the colour is the texture's own, so the tint is the neutral grey it
     # prints and the bake uses BAKE_ALBEDO; u = BOOK_SPAN metres per repeat, v = one atlas band: bpal.book_band_v)
-    "books": (TEX["Books"], "#8A8A8A", None),
+    "books": (TEX["Books"], "#969696", None),
     # the bookcases' frame (uprights, shelf boards, the socle and the coping of each case): the walls' dressed stone a
     # step lighter at the front, darker in the reveals
     "case": (TEX["Smooth"], "#C2BEB6", 1.5),
@@ -102,7 +102,7 @@ KEYS = {
     "case_socle": (TEX["Smooth"], "#57524B", 1.5),
     # round 4 (§21.11): page tops toned down (#8E8370 read as card box lids), the back = the texture's empty shelf
     "book_top": (TEX["Smooth"], "#5E5446", 0.6),
-    "book_back": (TEX["Smooth"], "#3A322A", 1.5),
+    "book_back": (TEX["Smooth"], "#54473A", 1.5),     # round 4b (was #3A322A) = gen_books.BACK
     # the colonnade over the top terrace (bshapes.library_colonnade): a darker wall behind pale columns, the loggia's
     # floor and soffit; the terraces' balustrades (pale balusters before the same dark wall), library ladders (dark oak,
     # brass hooks)
@@ -189,7 +189,7 @@ def tint(key):
 
 BOOK_SPAN = 2.0
 # keys whose texture carries its own colour: the bake's bounce albedo is the texture's true mean (gen_books.py prints it)
-BAKE_ALBEDO = {"books": (0.0881, 0.0592, 0.0373)}   # round 4 atlas (gen_books.py prints it)
+BAKE_ALBEDO = {"books": (0.1165, 0.0783, 0.0491)}   # round 4b atlas (gen_books.py prints it)
 # W2 round 4 (§21.11): TEX_Boullee_Books is an atlas of NBANDS book rows stacked in v (gen_books.py), each BOOK_SPAN
 # wide in u (tiles) and one shelf row in v, BOOK_BAND_PAD texels of copied edge rows above and below each band
 BOOK_BANDS = 4
