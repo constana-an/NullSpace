@@ -119,6 +119,7 @@ KEYS = {
     "slab_floor": (TEX["Slab"], "#B8B4AC", SLAB_TILE),
     "ceiling": (TEX["Smooth"], "#B3AB9A", 3.0),
     "star": (FLAT, "#EAF0FF", None),
+    "moon": (FLAT, "#F4F1E4", None),      # C5M H1 night: the moon disc in the moon coffer (emissive)
     "sky": (FLAT, "#8FB2DC", None),
     # A7 (P3.7): the shadow hall's skylight is graded (pale near the sun, deeper blue away from it)
     "sky_hi": (FLAT, "#AFC8E4", None),

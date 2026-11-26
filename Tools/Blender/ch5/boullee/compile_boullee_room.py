@@ -59,7 +59,7 @@ def load_rooms_cfg(level_id, room_id):
                      "copingWidth", "pitGlowPower", "diffuseBounces", "corniceHeight", "corniceDepth",
                      # A6 night dome (bshapes.night_hall / night_sky, box rooms' door lamps)
                      "night", "envFloor", "shellSun", "sunColour", "skyColour", "fillColour", "bounceColour", "vaultColour", "slotPower",
-                     "skylightStars", "slotColour", "covePower", "coveColour", "doorLampPower", "doorLamps", "lampColour", "starSeed",
+                     "skylightStars", "moonDisc", "moonCofferStars", "slotColour", "covePower", "coveColour", "doorLampPower", "doorLamps", "lampColour", "starSeed",
                      "starFaintest", "milkyWayPole", "starField", "starBand", "bandWidthDeg", "starClusters", "tierPower",
                      "tierColour",
                      # A7: stone light pools round the floor, stars kept mostly in the coffer holes, the vault's moon fill

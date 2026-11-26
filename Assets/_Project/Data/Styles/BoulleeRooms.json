@@ -153,6 +153,7 @@
       "starSize": 0.07,
       "oculusThroat": 2.0,
       "night": true,
+      "sun": {"x": -0.457, "y": -0.407, "z": 0.791},
       "sunStrength": 1.2,
       "skyStrength": 0.08,
       "fillPower": 160.0,

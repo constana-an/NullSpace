@@ -195,6 +195,13 @@ namespace NullSpace.EditorTools
                         tinted.Add(r); props.Add("_BaseColor"); dayTint.Add(r.sharedMaterial.GetColor("_BaseColor")); nightTint.Add(VariantNightBeam);
                     }
                 }
+                // C5M: a night look lit from another direction (H1: the moon's coffer) has no shaft through the day's
+                // aperture: the day shaft and its reflection are hidden in it (the moon beam waits for the gameplay
+                // line's moon, Ch5_Night_Amendment §2)
+                Vector3 nightTravel = night.Manifest.sunTravel;
+                Vector3 levelTravel = ctx.Level.sun != null ? ctx.Level.sun.direction : Vector3.down;
+                if (nightTravel.sqrMagnitude > 1e-6f && Vector3.Angle(nightTravel, levelTravel) > 1f)
+                    for (int i = 0; i < nightTint.Count; i++) nightTint[i] = Color.clear;
                 variant.ConfigureTints(tinted.ToArray(), props.ToArray(), dayTint.ToArray(), nightTint.ToArray());
                 BoulleeMirrorLight mirrorLight = mirrorLights.FirstOrDefault(m => m.Hall.Contains(b.center));
                 variant.ConfigureLights(mirrorLight, VariantMoonColour, VariantMoonIntensity, nightLight, probes);

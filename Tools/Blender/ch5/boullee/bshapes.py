@@ -2166,7 +2166,9 @@ def dome_moat(B, R, cfg):
                  (RD - 0.25, zs + 0.35, RD, zs + 0.45, "string", 1, 0)], NS, [(0.0, 2 * math.pi)], "spring", mode=P.VERTEX)
 
     # dome: coffer rows (square coffers: row height ~ the row's arc width), a plain band and a closed crown
-    sun = (level.get("sun", {}) or {}).get("direction") or {"x": -0.05, "y": -1.0, "z": 0.18}
+    # (C5M night look: the room's own "sun" = the moon, so the aperture opens where the moon reaches the mirror:
+    # Ch5_Night_Amendment Q6, a low coffer on the south side of the dome)
+    sun = cfg.get("sun") or (level.get("sun", {}) or {}).get("direction") or {"x": -0.05, "y": -1.0, "z": 0.18}
     sun = _u2b(sun).normalized()
     up = -sun
     C = V((0, 0, zs))
@@ -2230,6 +2232,24 @@ def dome_moat(B, R, cfg):
                         u0, u1, w0, w1 = gi / n_g, (gi + 1) / n_g, gj / n_g, (gj + 1) / n_g
                         key = "night_sky" if cfg.get("night") else ("sky_hi" if (gi + gj) > n_g else "sky")
                         fx.poly([bil(u0, w0), bil(u1, w0), bil(u1, w1), bil(u0, w1)], key, [(0, 0)] * 4, sun, P.UNLIT)
+                if cfg.get("night"):
+                    # C5M H1 night: the moon (a pale emissive disc) and a few stars in the moon coffer's sky
+                    ea, eb = (T[1] - T[0]), (T[3] - T[0])
+                    ca, cb = ea.normalized(), eb.normalized()
+                    tcen = sum(T, V()) / 4 - up * 0.03
+                    rm = min(ea.length, eb.length) * cfg.get("moonDisc", 0.22)
+                    disc = [tcen + (ca * math.cos(2 * math.pi * k / 24) + cb * math.sin(2 * math.pi * k / 24)) * rm
+                            for k in range(24)]
+                    fx.poly(disc, "moon", [(0, 0)] * 24, sun, P.EMISSIVE)
+                    srng = random.Random(cfg.get("starSeed", 23) + 5)
+                    for _ in range(cfg.get("moonCofferStars", 10)):
+                        u_, w_ = 0.08 + 0.84 * srng.random(), 0.08 + 0.84 * srng.random()
+                        p_s = bil(u_, w_) - up * 0.02
+                        if (p_s - tcen).length < rm * 1.8:
+                            continue
+                        e_ = 0.025 + 0.02 * srng.random()
+                        fx.poly([p_s - ca * e_ - cb * e_, p_s + ca * e_ - cb * e_, p_s + ca * e_ + cb * e_, p_s - ca * e_ + cb * e_],
+                                "star", [(0, 0)] * 4, sun, P.EMISSIVE)
                 mid = (sum(O, V()) + sum(T, V())) / 8
                 half = min((O[1] - O[0]).length, (O[3] - O[0]).length) / 2
                 report["shaft"] = dict(x=round(mid.x, 3), y=round(mid.z, 3), z=round(mid.y, 3), half=round(half, 3))
