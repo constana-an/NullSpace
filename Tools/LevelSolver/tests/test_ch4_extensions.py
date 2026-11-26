@@ -116,7 +116,7 @@ def stack(over_extra, sun=(0, -1, 0)):
 def occluded(rooms, sun, state=lambda sid: 'closed', poses=None):
     u = rooms[0]
     origin = u.world_point(u.aperture_center(u.raw['apertures'][0]), 0)
-    return sun_occluded([SunRoom(r) for r in rooms], 'Room_U', origin, sun, poses or (0,) * len(rooms), state)
+    return sun_occluded([SunRoom(r, k) for k, r in enumerate(rooms)], 'Room_U', origin, sun, poses or (0,) * len(rooms), state)
 
 
 class SunOcclusionTests(unittest.TestCase):

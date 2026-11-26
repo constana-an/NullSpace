@@ -314,7 +314,25 @@ class Level:
         self.assumed_links, self.assumed_folds, self.assumed_cuts = frozenset(), frozenset(), frozenset()
         self.assumed_beams, self.goal_poses, self.goal_light = (), (), frozenset()
         self.goal_plates = frozenset()
+        self.goal_time, self.goal_stars = None, frozenset()
         scope = self.zone_scope
+        night = (self.raw.get('sun') or {}).get('night')
+        stars = {st['id'] for st in self.raw.get('nightStars') or []}
+        if scope:
+            for k in ('time', 'stars', 'goal_stars', 'night_goal'):
+                if scope.get(k) and not night:
+                    raise ValueError(f'--{k.replace("_", "-")} needs a level with sun.night')
+            if scope.get('time') not in (None, 'Day', 'Night'):
+                raise ValueError(f"--time {scope.get('time')}: use day or night")
+            for sid in list(scope.get('stars') or ()) + list(scope.get('goal_stars') or ()):
+                if sid not in stars:
+                    raise ValueError(f'Unknown night star: {sid}')
+            self.goal_stars = frozenset(scope.get('goal_stars') or ())
+            if scope.get('night_goal'):
+                goal = self.raw.get('nightGoal') or {}
+                if not goal.get('roomId'):
+                    raise ValueError('--night-goal: the level has no nightGoal')
+                self.goal_time = 'Night'
         if not scope:
             return
         zone = scope['zone']
@@ -334,8 +352,8 @@ class Level:
             return matches[0]
 
         self._apply_goal_conditions(scope, rooms, resolve)
-        goal = scope.get('goal')
-        state_goal = bool(self.goal_poses or self.goal_light or self.goal_plates or scope.get('exits'))  # exit-only goal: leave through a --zone-exit (README)
+        goal = scope.get('goal') or ((self.raw.get('nightGoal') or {}).get('roomId') if scope.get('night_goal') else None)
+        state_goal = bool(self.goal_poses or self.goal_light or self.goal_plates or scope.get('exits') or self.goal_stars)  # exit-only goal: leave through a --zone-exit (README)
         goal = resolve(goal, self.rooms, 'room') if goal else (None if state_goal else self.goal if self.goal in rooms else None)
         if goal is None and not state_goal:
             raise ValueError(f'Level goal {self.goal} is not in zone {zone}: give --zone-goal ROOM')
@@ -462,7 +480,11 @@ class Level:
             self.has_beams = True
 
     def light_reached(self, state):
-        return self.beams.reached(state.poses, self.light_edges(state), state.cuts, state.boxes) if self.has_beams else frozenset()
+        if not self.has_beams:
+            return frozenset()
+        time, factors = self.beam_context(state)
+        key = state.poses, self.light_edges(state), state.cuts, state.boxes
+        return self.beams.reached(*key, time=time, factors=factors) if factors is not None else self.beams.reached(*key)
 
     def light_edges(self, state):
         """Edges light can pass: chapter 5 removes links with a concealed or size-locked end (RoomGraph.BlocksLight)."""
@@ -470,6 +492,10 @@ class Level:
         return self.ch5.light_edges(state, edges) if self.ch5 else edges
 
     def is_goal(self, state):
+        if self.goal_time and state.time != self.goal_time:
+            return False
+        if self.goal_stars and not self.goal_stars <= state.stars:
+            return False
         if self.goal_poses and any(state.poses[i] != p for i, p in self.goal_poses):
             return False
         if self.goal_light and not self.goal_light <= self.light_reached(state):
@@ -600,14 +626,35 @@ class Level:
             self.frame_cache[key] = d.frame(pose)
         return self.frame_cache[key]
 
+    def beam_context(self, state):
+        """(time, room scale factors) the light depends on: ('Day', None) except in chapter 5 levels with a night
+        (Ch5_Night_Amendment §4.5: the moon, and per-aperture occlusion by scaled rooms at their current factor)."""
+        if self.ch5 and self.ch5.night:
+            return state.time, tuple(self.ch5.factor(state, rid) for rid in self.room_order)
+        return 'Day', None
+
+    def lit_sensors(self, state):
+        time, factors = self.beam_context(state)
+        key = state.poses, self.light_edges(state), state.cuts, state.boxes
+        if not self.has_beams:
+            return frozenset()
+        return self.beams.lit(*key, time=time, factors=factors) if factors is not None else self.beams.lit(*key)
+
+    def active_sources(self, state):
+        """Lit sensors and pressed plates (each source's own output; latching is on top, see powered)."""
+        active = set(self.lit_sensors(state)) | self.pressed_plates(state)
+        if self.scope_rooms is not None:
+            # Zone isolation: only plates / sensors inside the zone count; outside influence is assumed.
+            active = {pid for pid in active if self.source_room.get(pid, next(iter(self.scope_rooms))) in self.scope_rooms}
+        return frozenset(active)
+
     def powered(self, state):
         key = state.poses, self.light_edges(state), state.cuts, state.boxes
+        latched = getattr(state, 'latched', frozenset())
+        if latched or (self.ch5 and self.ch5.night):
+            key = key + self.beam_context(state) + (latched,)
         if key not in self.power_cache:
-            lit = self.beams.lit(*key) if self.has_beams else frozenset()
-            active = set(lit) | self.pressed_plates(state)
-            if self.scope_rooms is not None:
-                # Zone isolation: only plates / sensors inside the zone count; outside influence is assumed.
-                active = {pid for pid in active if self.source_room.get(pid, next(iter(self.scope_rooms))) in self.scope_rooms}
+            active = set(self.active_sources(state)) | latched
             powered = {s for s, d in self.doors.items() if self.kind[s] in ('fold', 'cut')
                        or (s not in self.controlled and d.raw.get('powered', True))}
             powered.update(t for pid in active for t in self.sources.get(pid, ()))
@@ -955,6 +1002,8 @@ def state_json(state):
                 folds=state.folds, cuts=sorted(state.cuts), boxes=state.boxes)
     if hasattr(state, 'revealed'):
         result.update(anchor=state.anchor, scales=state.scales, revealed=sorted(state.revealed), mirrors=state.mirrors)
+    if hasattr(state, 'time'):
+        result.update(time=state.time, stars=sorted(state.stars), latched=sorted(state.latched))
     if hasattr(state, 'disarmed'):
         result.update(disarmed=[sorted(s) for s in state.disarmed], player=state.player)
     return result
@@ -973,7 +1022,8 @@ def report(result):
     if 'zone_scope' in result:
         sc = result['zone_scope']
         print(f"zone-scope: {sc['zone']} rooms={len(sc['rooms'])} goal={sc['goal']} exits={sc['exits']}")
-        extra = {k: sc[k] for k in ('goal_poses', 'goal_light', 'goal_plates', 'assume_links', 'assume_cuts', 'assume_beams') if sc.get(k)}
+        extra = {k: sc[k] for k in ('goal_poses', 'goal_light', 'goal_plates', 'assume_links', 'assume_cuts', 'assume_beams',
+                                     'time', 'stars', 'goal_stars', 'night_goal') if sc.get(k)}
         if extra:
             print('zone-scope: ' + ' '.join(f'{k.replace("_", "-")}={v}' for k, v in extra.items()))
     if result.get('zone_reset'):
@@ -1004,6 +1054,10 @@ def main(argv=None):
     parser.add_argument('--zone-goal-pose', action='append', default=[], help='ROOM:POSE (index 0-23 or turns X+,Z+) must hold (with --zone)')
     parser.add_argument('--zone-goal-light', action='append', default=[], help='Sensor lit / aperture or socket the light passes (with --zone)')
     parser.add_argument('--zone-goal-plate', action='append', default=[], help='Plate a box must hold down (with --zone)')
+    parser.add_argument('--time', choices=('day', 'night'), help='Time at the zone start (with --zone; levels with sun.night)')
+    parser.add_argument('--stars', default='', help='Night stars already lit at the zone start, comma separated (with --zone)')
+    parser.add_argument('--zone-goal-star', action='append', default=[], help='Night star that must be lit (with --zone)')
+    parser.add_argument('--night-goal', action='store_true', help='Goal = the nightGoal room, reached at night (with --zone)')
     parser.add_argument('--physical-doors', action='store_true',
                         help='Refuse player departures that portal_clearance.py finds blocked by a neighbour room in that state')
     args = parser.parse_args(argv)
@@ -1015,14 +1069,18 @@ def main(argv=None):
             scope = dict(zone=args.zone, goal=args.zone_goal, exits=list(args.zone_exit), powered=[], unpowered=[],
                          assume_links=list(args.assume_link), assume_cuts=list(args.assume_cut),
                          assume_beams=list(args.assume_beam), goal_poses=list(args.zone_goal_pose),
-                         goal_light=list(args.zone_goal_light), goal_plates=list(args.zone_goal_plate))
+                         goal_light=list(args.zone_goal_light), goal_plates=list(args.zone_goal_plate),
+                         time=args.time.capitalize() if args.time else None,
+                         stars=[x for x in args.stars.split(',') if x], goal_stars=list(args.zone_goal_star),
+                         night_goal=args.night_goal)
             for item in args.assume:
                 key, _, ids = item.partition('=')
                 if key not in ('powered', 'unpowered') or not ids:
                     raise ValueError('Use --assume powered=ID,ID or --assume unpowered=ID,ID')
                 scope[key].extend(x for x in ids.split(',') if x)
         elif (args.zone_goal or args.zone_exit or args.assume or args.assume_link or args.assume_cut or args.assume_beam
-              or args.zone_goal_pose or args.zone_goal_light or args.zone_goal_plate):
+              or args.zone_goal_pose or args.zone_goal_light or args.zone_goal_plate or args.time or args.stars
+              or args.zone_goal_star or args.night_goal):
             raise ValueError('--zone-goal* / --zone-exit / --assume* need --zone')
         level = Level(args.level, zone_scope=scope, zone_reset=args.zone_reset)
         if args.physical_doors:

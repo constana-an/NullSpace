@@ -99,15 +99,22 @@ PLATFORM_TOP_TOL = 0.05    # ShadowSurfaceModel.PlatformTopTolerance
 HEADROOM_TOL = 0.02
 
 
-MirrorWindow = namedtuple('MirrorWindow', 'lo hi yaw links body')   # body = (lo, hi) of the body-model run or None
+# body = (lo, hi) of the body-model run or None; links = the day's links per box placement; night = the same under the
+# moon (None without sun.night). With a night the windows split wherever either light's links change (one state per
+# combined window, so the mirror keeps its yaw across a time switch).
+MirrorWindow = namedtuple('MirrorWindow', 'lo hi yaw links body night')
 
 
-def ch5_state_type(State):
-    return namedtuple('Ch5State', State._fields + ('anchor', 'scales', 'revealed', 'mirrors'))
+def ch5_state_type(State, night=False):
+    fields = ('anchor', 'scales', 'revealed', 'mirrors')
+    if night:
+        # Ch5_Night_Amendment §5.1: time ('Day' | 'Night'), lit night stars, latched power sources
+        fields += ('time', 'stars', 'latched')
+    return namedtuple('Ch5NightState' if night else 'Ch5State', State._fields + fields)
 
 
 def has_ch5_data(raw):
-    if any(raw.get(k) for k in ('figures', 'pits', 'mirrors', 'shadowSurfaces', 'casters')):
+    if any(raw.get(k) for k in ('figures', 'pits', 'mirrors', 'shadowSurfaces', 'casters', 'nightStars', 'timeSwitch')):
         return True
     for r in raw.get('rooms') or []:
         if (r.get('scale') or {}).get('levels'):
@@ -307,7 +314,15 @@ class Ch5Model:
         raw = level.raw
         self.raw = raw
         from solve import State
-        self.State = ch5_state_type(State)
+        # Night (Ch5_Night_Amendment): only levels with sun.night have a time; others keep the plain Ch5State.
+        self.night = C.has_night(raw)
+        self.State = ch5_state_type(State, self.night)
+        self.times = C.TIMES if self.night else ('Day',)
+        ts = raw.get('timeSwitch') or {}
+        self.time_room = ts.get('roomId')
+        self.night_doors = frozenset(ts.get('nightDoors') or ())
+        self.stars = {st['id']: st for st in raw.get('nightStars') or []}
+        self.latch_sources = frozenset(sid for sid, (_, o, _) in C._sources(raw).items() if o.get('latch'))
         rooms = level.rooms
         self.scale_rooms = tuple(rid for rid in level.room_order if (rooms[rid].raw.get('scale') or {}).get('levels'))
         self.scale_index = {rid: i for i, rid in enumerate(self.scale_rooms)}
@@ -359,9 +374,42 @@ class Ch5Model:
         self.exit_cache = {}
         self.notes = level.warnings
         for mid in self.mirrors:
-            C.check_windows(raw.get('levelId'), mid, [(w.lo, w.hi, w.links) for w in self.mirror_windows(mid)])
+            for time in self.times:
+                C.check_windows(raw.get('levelId'), mid, self.time_windows(mid, time), time=time)
         if any(r.raw.get('apertures') for r in rooms.values()) and self.scale_rooms:
             self.note('beams with scalable rooms: shells / boxes are traced at x1 (beam x scale is not modelled)')
+        if self.night:
+            self._check_boxes_off_timed_surfaces()
+
+    def _check_boxes_off_timed_surfaces(self):
+        """Ch5_Night_Amendment §10 B: no box may rest on a surface that exists at one time only (a time-gated shadow
+        surface, a night figure's bridge plank), or the time switch would drop it. Checked on every sidecar spot."""
+        L = self.L
+        for bid in L.box_ids:
+            size = L.objects[bid].get('size', 1)
+            for spot, data in L.spots[bid].items():
+                room = L.rooms[data['room']]
+                c = room.pos + v3(data['center'])
+                base = c[1] - size / 2
+                for sf in self.surfaces.get(room.rid, ()):
+                    if C.surface_time(sf) == 'both':
+                        continue
+                    a = sf['area']
+                    if abs(base - sf['y']) <= 0.05 and a['xMin'] - size / 2 < c[0] < a['xMax'] + size / 2 \
+                            and a['zMin'] - size / 2 < c[2] < a['zMax'] + size / 2:
+                        raise ValueError(f"{bid}:{spot} rests on shadow surface {sf['id']} (time {sf['time']}); "
+                                         f"a box may not stand on a time-gated surface (Ch5_Night_Amendment §10 B)")
+                for fid, f in self.figures.items():
+                    if C.figure_time(f) != 'night' or not self._is_bridge(fid):
+                        continue
+                    a, b = v3(f['from']), v3(f['to'])
+                    d = b - a
+                    t = float(np.clip(np.dot(c - a, d) / max(1e-9, float(np.dot(d, d))), 0.0, 1.0))
+                    p = a + d * t
+                    side = np.linalg.norm((c - p)[[0, 2]])
+                    if side < f.get('width', 1.6) / 2 + size / 2 and abs(base - p[1]) <= 0.3:
+                        raise ValueError(f"{bid}:{spot} rests on night bridge {fid}; a box may not stand on a "
+                                         f"time-gated surface (Ch5_Night_Amendment §10 B)")
 
     # ------------------------------------------------------------------ helpers
 
@@ -394,7 +442,9 @@ class Ch5Model:
 
     def concealed(self, state):
         """Sockets concealed right now: every figure socket whose (permanent) figure has not been revealed."""
-        return frozenset(s for s in self.concealable if self.socket_figure[s] not in state.revealed)
+        day = getattr(state, 'time', 'Day') == 'Day'
+        return frozenset(s for s in self.concealable if self.socket_figure[s] not in state.revealed
+                         or (day and not C.figure_present(self.figures[self.socket_figure[s]], 'Day')))
 
     def modelled(self, rid):
         r = self.L.rooms[rid]
@@ -441,9 +491,11 @@ class Ch5Model:
         pose = self.pose(state, rid)
         f = self.factor(state, rid)
         boxes = self.box_spots_in(state, rid)
+        time = getattr(state, 'time', 'Day')
         surf_key = tuple((s['id'], state.mirrors[self.mirror_index[self._mirror_of(s)]]) for s in self.surfaces.get(rid, ()))
-        bridges = tuple(sorted(fid for fid in state.revealed if self._is_bridge(fid) and self.figure_room[fid] == rid))
-        key = rid, pose, f, tuple((b[0], b[1]) for b in boxes), surf_key, bridges
+        bridges = tuple(sorted(fid for fid in state.revealed if self._is_bridge(fid) and self.figure_room[fid] == rid
+                               and C.figure_present(self.figures[fid], time)))
+        key = rid, pose, f, tuple((b[0], b[1]) for b in boxes), surf_key, bridges, time
         if key in self.graph_cache:
             return self.graph_cache[key]
         P = self.patches(rid, pose)
@@ -566,21 +618,38 @@ class Ch5Model:
                    else min(abs(yaw - ws[k].lo), abs(yaw - ws[k].hi)))
         return best
 
-    def light(self, surface, step):
-        return self.light_at(surface, self.yaw_of(self._mirror_of(surface), step))
+    def light(self, surface, step, time='Day'):
+        return self.light_at(surface, self.yaw_of(self._mirror_of(surface), step), time)
 
-    def light_at(self, surface, yaw):
-        return C.light_at(self.raw, self.mirror_raw[self._mirror_of(surface)], yaw)
+    def light_at(self, surface, yaw, time='Day'):
+        """The mirror's reflected light (None = no light: night only, Ch5_Night_Amendment §2.2)."""
+        return C.light_at(self.raw, self.mirror_raw[self._mirror_of(surface)], yaw, time)
 
     def shadow_links(self, state, surface, boxes):
-        """Pairs of platform centres (room-local x, z, y) joined by the surface in this state (ShadowBridgeMath)."""
+        """Pairs of platform centres (room-local x, z, y) joined by the surface in this state (ShadowBridgeMath).
+        A surface absent at the state's time, or without light, joins nothing (§2.3: all fog)."""
+        time = getattr(state, 'time', 'Day')
+        if not C.surface_present(surface, time):
+            return ()
         step = state.mirrors[self.mirror_index[self._mirror_of(surface)]]
         room = self.L.rooms[surface['roomId']]
         box_world = tuple((tuple(np.round(room.pos + c, 6)), size) for _, _, c, size in boxes)
-        key = surface['id'], step, box_world
+        key = surface['id'], step, box_world, time
         if key not in self.shadow_cache:
-            self.shadow_cache[key] = self._shadow_links(surface, step, box_world)
+            self.shadow_cache[key] = self._shadow_links(surface, step, box_world, time)
         return self.shadow_cache[key]
+
+    def time_windows(self, mid, time):
+        """[(lo, hi, links)] of one light: the combined windows merged where that light's links do not change
+        (the windows a player sees at that time; check_ch5.check_windows applies the width rule to them)."""
+        out = []
+        for w in self.mirror_windows(mid):
+            links = w.links if time == 'Day' else w.night
+            if out and out[-1][2] == links:
+                out[-1] = (out[-1][0], w.hi, links)
+            else:
+                out.append((w.lo, w.hi, links))
+        return out
 
     # ------------------------------------------------------------------ continuous mirrors: windows
 
@@ -612,7 +681,8 @@ class Ch5Model:
                     surfaces=surfaces, casters=self.casters.get(rid, []),
                     fixtures=room.raw.get('fixtures') or [], pos=list(map(float, room.pos)), size=list(map(float, room.size)),
                     boxes=[[list(c), s] for cfg in self.mirror_box_configs(mid) for c, s in cfg], sample=C.YAW_SAMPLE,
-                    version=6, support=G.SUPPORT_RADIUS, clearance=G.PLAYER_RADIUS, jump=G.JUMP_GAP)
+                    version=6, support=G.SUPPORT_RADIUS, clearance=G.PLAYER_RADIUS, jump=G.JUMP_GAP,
+                    **(dict(night=list(map(float, C.night_direction(self.raw))), night_version=1) if self.night else {}))
 
     def mirror_windows(self, mid):
         """Windows of a continuous mirror: [MirrorWindow(lo, hi, yaw, links)] in yaw order. lo / hi are the first and
@@ -643,8 +713,10 @@ class Ch5Model:
                 os.replace(tmp, path)
             except OSError:
                 pass
-        ws = [MirrorWindow(r['lo'], r['hi'], r['yaw'], tuple(frozenset(tuple(l) for l in per) for per in r['links']),
-                           tuple(r['body']) if r.get('body') else None)
+        def links(rows_):
+            return tuple(frozenset(tuple(l) for l in per) for per in rows_)
+        ws = [MirrorWindow(r['lo'], r['hi'], r['yaw'], links(r['links']), tuple(r['body']) if r.get('body') else None,
+                           links(r['night']) if r.get('night') is not None else None)
               for r in rows]
         self.mirror_windows_cache[mid] = ws
         return ws
@@ -656,12 +728,14 @@ class Ch5Model:
         configs = self.mirror_box_configs(mid)
         samples = C.yaw_samples(m)
         sigs, body = [], []
+
+        def sig(yaw, support):
+            return tuple(tuple(frozenset((s['id'], a, b) for s in surfaces if C.surface_present(s, time)
+                                         for a, b in self._shadow_links_at(s, yaw, cfg, support=support, time=time))
+                               for cfg in configs) for time in self.times)
         for yaw in samples:
-            sigs.append(tuple(frozenset((s['id'], a, b) for s in surfaces for a, b in self._shadow_links_at(s, yaw, cfg))
-                              for cfg in configs))
-            body.append(tuple(frozenset((s['id'], a, b) for s in surfaces
-                                        for a, b in self._shadow_links_at(s, yaw, cfg, support=None))
-                              for cfg in configs))
+            sigs.append(sig(yaw, G.SUPPORT_RADIUS))
+            body.append(sig(yaw, None))
         rows = []
         start = 0
         for k in range(1, len(samples) + 1):
@@ -670,7 +744,7 @@ class Ch5Model:
                 # there, not a strip only the capsule's edge can hold); the support window's middle when there is none
                 best, run = None, None
                 for i in range(start, k + 1):
-                    same = i < k and all(a <= b for a, b in zip(sigs[i], body[i]))   # the body model holds every link too
+                    same = i < k and all(a <= b for st, bt in zip(sigs[i], body[i]) for a, b in zip(st, bt))   # the body model holds every link too
                     if same and run is None:
                         run = i
                     if not same and run is not None:
@@ -679,8 +753,9 @@ class Ch5Model:
                         run = None
                 mid_k = (best[0] + best[1]) // 2 if best else (start + k - 1) // 2
                 rows.append(dict(lo=samples[start], hi=samples[k - 1], yaw=samples[mid_k],
-                                 links=[sorted(list(t) for t in per) for per in sigs[start]],
-                                 body=[samples[best[0]], samples[best[1]]] if best else None))
+                                 links=[sorted(list(t) for t in per) for per in sigs[start][0]],
+                                 body=[samples[best[0]], samples[best[1]]] if best else None,
+                                 **(dict(night=[sorted(list(t) for t in per) for per in sigs[start][1]]) if self.night else {})))
                 start = k
         return rows
 
@@ -696,7 +771,8 @@ class Ch5Model:
                 if w.hi - w.lo >= C.MIN_WINDOW - 1e-6:
                     continue
                 for j in (k - 1, k + 1):
-                    if 0 <= j < len(ws) and all(set(a) <= set(b) for a, b in zip(w.links, ws[j].links)):
+                    if 0 <= j < len(ws) and all(set(a) <= set(b) for a, b in zip(w.links, ws[j].links)) \
+                            and (w.night is None or all(set(a) <= set(b) for a, b in zip(w.night, ws[j].night))):
                         out.add(k)
             self.mirror_windows_cache[key] = frozenset(out)
         return self.mirror_windows_cache[key]
@@ -716,6 +792,9 @@ class Ch5Model:
                 if c == 0 or set(per) != set(w.links[0]):
                     parts.append(('' if c == 0 else f'box#{c} ') + (', '.join(joins) if joins else '-'))
             body = f' body [{w.body[0]:.2f}, {w.body[1]:.2f}]' if w.body else ' body -'
+            if w.night is not None:
+                joins = sorted({f'{a}~{b}' if a < b else f'{b}~{a}' for _, a, b in w.night[0]})
+                parts.append('night ' + (', '.join(joins) if joins else '-'))
             out.append(f'{mid} w{k} [{w.lo:.2f}, {w.hi:.2f}] width {w.hi - w.lo:.2f} mid {w.yaw:.2f}{body}: ' + ' | '.join(parts))
         return out
 
@@ -746,23 +825,27 @@ class Ch5Model:
         foot.blockers = blockers
         return area, foot, plats
 
-    def surface_solid(self, surface, step, box_world=()):
-        return self.surface_solid_at(surface, self.yaw_of(self._mirror_of(surface), step), box_world)
+    def surface_solid(self, surface, step, box_world=(), time='Day'):
+        return self.surface_solid_at(surface, self.yaw_of(self._mirror_of(surface), step), box_world, time)
 
-    def surface_solid_at(self, surface, yaw, box_world=()):
+    def surface_solid_at(self, surface, yaw, box_world=(), time='Day'):
         area, foot, plats = self.surface_model(surface)
-        light = self.light_at(surface, yaw)
+        light = self.light_at(surface, yaw, time)
+        if light is None or not C.surface_present(surface, time):     # §2.3: no light / absent = all fog
+            return area, foot, plats, np.zeros_like(G.solid_cells(area, [], False))
         shadows = [G.box_shadow(v3(c['center']), v3(c['size']), light, surface['y'])
                    for c in self.casters.get(surface['roomId'], ())]
         shadows += [G.box_shadow(c, (size, size, size), light, surface['y']) for c, size in box_world]
         rule = str(surface.get('rule') or 'Shadow').lower() == 'light'
         return area, foot, plats, G.solid_cells(area, shadows, rule)
 
-    def _shadow_links(self, surface, step, box_world):
-        return self._shadow_links_at(surface, self.yaw_of(self._mirror_of(surface), step), box_world)
+    def _shadow_links(self, surface, step, box_world, time='Day'):
+        return self._shadow_links_at(surface, self.yaw_of(self._mirror_of(surface), step), box_world, time=time)
 
-    def _shadow_links_at(self, surface, yaw, box_world, support=G.SUPPORT_RADIUS):
-        area, foot, plats, solid = self.surface_solid_at(surface, yaw, box_world)
+    def _shadow_links_at(self, surface, yaw, box_world, support=G.SUPPORT_RADIUS, time='Day'):
+        if self.light_at(surface, yaw, time) is None or not C.surface_present(surface, time):
+            return ()
+        area, foot, plats, solid = self.surface_solid_at(surface, yaw, box_world, time)
         fs = G.map_cells(area, solid, foot)   # the area's cells on the footprint grid (ShadowBridgeRuntimeTests.Reach)
         reach = G.Reach(foot, fs, support=support)
         labels = reach.platform_labels()     # platforms sharing a walkable region (not from each centre: a post or a
@@ -932,12 +1015,84 @@ class Ch5Model:
     def initial(self, base):
         scales = tuple(self.scale_initial[r] for r in self.scale_rooms)
         mirrors = tuple(self.mirror_initial(m) for m in self.mirrors)
-        state = self.State(*base, anchor=None, scales=scales, revealed=frozenset(), mirrors=mirrors)
+        extra = {}
+        if self.night:
+            time = (self.L.zone_scope or {}).get('time') or 'Day'
+            extra = dict(time=time, stars=frozenset(self.L.zone_scope.get('stars') or ()) if self.L.zone_scope else frozenset(),
+                         latched=frozenset())
+        state = self.State(*base, anchor=None, scales=scales, revealed=frozenset(), mirrors=mirrors, **extra)
         state = state._replace(discovered=state.discovered - self.concealed(state))
         spawn = v3(self.raw['playerSpawn']['position'])
         if self.L.zone_scope:
-            return self.at_checkpoint(state, self.L.zone_checkpoints[self.L.zone_scope['zone']][0])
-        return self.locate(state, state.room, spawn)
+            return self.settle(self.at_checkpoint(state, self.L.zone_checkpoints[self.L.zone_scope['zone']][0]))
+        return self.settle(self.locate(state, state.room, spawn))
+
+    # ------------------------------------------------------------------ night (Ch5_Night_Amendment)
+
+    def time_after_arrival(self, state, b):
+        """§1.2: the only switch - arriving in the timeSwitch room through socket b."""
+        if not self.night or self.L.doors[b].room.rid != self.time_room:
+            return getattr(state, 'time', 'Day')
+        return 'Night' if b in self.night_doors else 'Day'
+
+    def active_sources(self, state):
+        """Sensors lit and plates pressed in this state (their own output, before latching)."""
+        return self.L.active_sources(state)
+
+    def settle(self, state):
+        """§4.4: latch every latch source that is active now (a latched source stays powered until a full restart)."""
+        if not self.night or not self.latch_sources:
+            return state
+        add = (self.active_sources(state) & self.latch_sources) - state.latched
+        return state._replace(latched=state.latched | add) if add else state
+
+    def sensor_stars(self, before, after):
+        """§10 A (user 2026-11-26): a sensor star lights when, at night, the player's move turns its sensor into the
+        wanted state (when lit: dark -> lit; when dark: lit -> dark). Never for the time switch itself."""
+        if before.time != 'Night' or after.time != 'Night':
+            return frozenset()
+        sensors = [(sid, st) for sid, st in self.stars.items() if st.get('sensor') and sid not in after.stars]
+        if not sensors:
+            return frozenset()
+        a, b = self.active_sources(before), self.active_sources(after)
+        out = set()
+        for sid, st in sensors:
+            was, now = st['sensor'] in a, st['sensor'] in b
+            if (st['when'] == 'lit' and not was and now) or (st['when'] == 'dark' and was and not now):
+                out.add(sid)
+        return frozenset(out)
+
+    def star_moves(self, state, gr, reach):
+        """('star', id): at night, a reachable patch stands inside the star's trigger box. The trigger is written like
+        `goal`: room-local, center = the box's bottom centre (GoalZone), size = full extent; the feet point decides."""
+        if not self.night or state.time != 'Night' or gr is None:
+            return
+        rid = state.room
+        room = self.L.rooms[rid]
+        f = self.factor(state, rid)
+        P = gr[0]
+        for sid in sorted(self.stars):
+            st = self.stars[sid]
+            trig = st.get('trigger')
+            if sid in state.stars or not trig or trig['roomId'] != rid:
+                continue
+            c, half = v3(trig['center']), v3(trig['size']) / 2
+            hit = None
+            for p in sorted(reach):
+                if p >= len(P.names):
+                    continue
+                for i in P.patch_nodes[p]:
+                    cell, h, _, _ = P.nodes[i]
+                    q = np.array([P.X[cell], h, P.Z[cell]]) * f      # feet, room-local at the current scale
+                    if abs(q[0] - c[0]) <= half[0] + 1e-6 and abs(q[2] - c[2]) <= half[2] + 1e-6 \
+                            and c[1] - 0.05 <= q[1] <= c[1] + 2 * half[1] + 1e-6:
+                        hit = p
+                        break
+                if hit is not None:
+                    break
+            if hit is not None:
+                ns = state._replace(stars=state.stars | {sid})
+                yield ('star', sid), self.with_anchor(ns, rid, hit)
 
     def at_checkpoint(self, state, cp):
         """CheckpointLayout.spawn is room-local feet position."""
@@ -982,9 +1137,11 @@ class Ch5Model:
         return state._replace(discovered=state.discovered | seen)
 
     def arrive(self, state, b):
-        """Player arrives through socket b: room, anchor, discovery."""
+        """Player arrives through socket b: room, anchor, discovery (and, with a night, the time switch)."""
         rid = self.L.doors[b].room.rid
         st = state._replace(room=rid)
+        if self.night:
+            st = st._replace(time=self.time_after_arrival(state, b))
         if not self.modelled(rid):
             return self.enter(st._replace(anchor='room'))
         land = self.attachments(st, b, arrival=True)
@@ -995,6 +1152,17 @@ class Ch5Model:
     # ------------------------------------------------------------------ moves
 
     def moves(self, state):
+        if not self.night:
+            yield from self._moves(state)
+            return
+        for mv, ns in self._moves(state):
+            if mv[0] != 'zone-reset':
+                stars = self.sensor_stars(state, ns)
+                if stars:
+                    ns = ns._replace(stars=ns.stars | stars)
+            yield mv, self.settle(ns)
+
+    def _moves(self, state):
         L = self.L
         gr, reach = self.reachable(state)
         rid = state.room
@@ -1021,6 +1189,8 @@ class Ch5Model:
             yield from self.scale_moves(state, gr, reach)
         # anamorph figures
         yield from self.figure_moves(state, gr, reach, concealed)
+        # night stars (trigger boxes)
+        yield from self.star_moves(state, gr, reach)
         # mirrors
         yield from self.mirror_moves(state, gr, reach)
         # CONNECT / FOLD / CUT (legacy graph moves; concealed sockets cannot be chosen)
@@ -1156,6 +1326,11 @@ class Ch5Model:
             f = self.figures[fid]
             if fid in state.revealed:
                 continue
+            if not C.figure_present(f, getattr(state, 'time', 'Day')):
+                continue      # §4.1: a night figure is shown and judged only at night
+            need = (f.get('requires') or {}).get('nightStars') or ()
+            if need and not set(need) <= state.stars:
+                continue      # §4.1: until every required star is lit the figure shows only some of its pieces
             if self._room_containing(v3(f['eye'])) != rid:
                 continue
             pose = f.get('pose') or {}
@@ -1365,7 +1540,7 @@ class Ch5Model:
         return self.at_checkpoint(st, L.zone_checkpoints[zone][0])
 
 
-FORBID_VERBS = ('scale', 'reveal', 'mirror')
+FORBID_VERBS = ('scale', 'reveal', 'mirror', 'star')
 
 
 def parse_forbid(parts, level):
@@ -1402,6 +1577,13 @@ def parse_forbid(parts, level):
         if mid is not None and (not level.ch5 or mid not in level.ch5.mirror_index):
             raise ValueError(f'Unknown mirror: {mid}')
         return lambda mv: mv[0] == 'mirror' and (mid is None or mv[1] == mid)
+    if verb == 'star':
+        if len(parts) > 2:
+            raise ValueError('Use star or star:ID')
+        sid = parts[1] if len(parts) == 2 else None
+        if sid is not None and (not level.ch5 or sid not in level.ch5.stars):
+            raise ValueError(f'Unknown night star: {sid}')
+        return lambda mv: mv[0] == 'star' and (sid is None or mv[1] == sid)
     raise ValueError(f'Unknown forbidden verb: {":".join(parts)}')
 
 
@@ -1421,6 +1603,8 @@ def format_move(move, short):
         return f'mirror {args[0]} {args[1]}->{args[2]} @{args[3]}'
     if verb == 'rotate' and len(args) == 3:
         return f'rotate {short(args[0])} {args[1]} @{args[2]}'
+    if verb == 'star':
+        return f'star {args[0]}'
     return None
 
 

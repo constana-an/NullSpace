@@ -172,9 +172,9 @@ def _clip(lo, hi, origin, direction):
 class SunRoom:
     """A room's shell in its own frame: outer box, interior (open top without a ceiling) and opening prisms
     (socket id or None, lo, hi, outward normal): apertures, windows, doors (clear opening x wall depth)."""
-    def __init__(self, room):
+    def __init__(self, room, index):
         t, s = room.t, room.size
-        self.rid, self.room = room.rid, room
+        self.rid, self.room, self.index = room.rid, room, index     # index = position in the level's room list
         self.outer = (np.array([-s[0] / 2 - t, -t, -s[2] / 2 - t]),
                       np.array([s[0] / 2 + t, s[1] + (t if room.ceiling else 0), s[2] / 2 + t]))
         # Without a ceiling the outer box ends at the wall tops (= the interior top), so the top is open.
@@ -233,16 +233,22 @@ class SunRoom:
         return t1 - s1 > SUN_EPS and not self._covered(origin, direction, s1, t1, door_state)
 
 
-def sun_occluded(sun_rooms, aperture_rid, origin, sun, poses, door_state):
+def sun_occluded(sun_rooms, aperture_rid, origin, sun, poses, door_state, factors=None):
     """First room (level order) whose shell blocks the line from origin toward the sun, or None.
-    door_state(sid) -> 'open' (physical) | 'in' (connected: open where the line leaves the room) | 'closed'."""
+    door_state(sid) -> 'open' (physical) | 'in' (connected: open where the line leaves the room) | 'closed'.
+    factors: current scale factor per level room (None = all x1). A scaled room's whole shell, openings included, is
+    scaled about its position (the floor-top pivot, as RoomShell scaling), so the line is tested in the x1 frame with
+    the offset from the position divided by the factor (Ch5_Night_Amendment §4.5)."""
     toward = -unit(sun)
-    for sr, pose in zip(sun_rooms, poses):
+    for sr in sun_rooms:
         if sr.rid == aperture_rid:
             continue
         r = sr.room
-        matrix = ALL24[pose]
-        local = r.pivot + matrix.T @ (np.asarray(origin, float) - r.pos - r.pivot)
+        # poses / factors are per level room; sun_rooms skips exterior cells, so index by the room's own position
+        # (zipping the two lists misaligned the rooms after an exterior cell; harmless so far: none of them rotates)
+        matrix = ALL24[poses[sr.index]]
+        f = 1.0 if factors is None else factors[sr.index]
+        local = r.pivot + matrix.T @ ((np.asarray(origin, float) - r.pos) / f - r.pivot)
         if sr.blocks(local, unit(matrix.T @ toward), door_state):
             return sr.rid
     return None
@@ -259,16 +265,28 @@ class BeamModel:
             self.sun = np.array([0., -1., 0.])
         # Ch4 X2: only levels with sun.occlusion build shell models; others trace exactly as before.
         self.occlusion = bool((physical.d.get('sun') or {}).get('occlusion', False))
+        # Ch5_Night_Amendment §4.5: apertures[].occlusion = that aperture alone is tested (never with sun.occlusion).
+        self.occluding = frozenset(a['id'] for r in physical.rooms for a in r.raw.get('apertures', []) if a.get('occlusion'))
+        # Night: the moon (sun.night.direction) replaces the sun for every beam when the state's time is Night.
+        night = (physical.d.get('sun') or {}).get('night')
+        self.moon = unit(v3(night.get('direction'))) if night else None
         # exterior cells (gravity -Y, validated) are a ground slab only: they never block a line rising to the sun
-        self.sun_rooms = [SunRoom(r) for r in physical.rooms
-                          if not r.exterior] if self.occlusion else []
+        self.sun_rooms = [SunRoom(r, k) for k, r in enumerate(physical.rooms)
+                          if not r.exterior] if self.occlusion or self.occluding else []
         # Solver assumption (--assume-beam): extra beam origins, each a function poses -> world point. They are traced
         # in the sun direction from that point with fresh hop / length budgets and no occlusion test.
         self.injected = []
         self.reached_cache = {}
 
-    def geometry(self, poses):
-        if poses not in self.geometry_cache:
+    def light(self, time):
+        return self.sun if time == 'Day' else self.moon
+
+    def tests_occlusion(self, aid):
+        return self.occlusion or aid in self.occluding
+
+    def geometry(self, poses, time='Day'):
+        key = poses if time == 'Day' else (poses, time)
+        if key not in self.geometry_cache:
             boxes, doors, sensors, apertures = [], {}, [], []
             for room, pose in zip(self.model.rooms, poses):
                 matrix = ALL24[pose]
@@ -280,40 +298,45 @@ class BeamModel:
                         sensors.append(Sensor(f['id'], room.world_point(v3(f['center']), pose) + normal * .008, normal))
                 for a in room.raw.get('apertures', []):
                     normal = matrix @ np.array(NORMAL[a['wall']], float)
-                    if aperture_admits(normal, self.sun):
+                    if aperture_admits(normal, self.light(time)):
                         apertures.append((room.rid, a['id'], room.world_point(room.aperture_center(a), pose)))
-            self.geometry_cache[poses] = boxes, doors, sensors, apertures
-        return self.geometry_cache[poses]
+            self.geometry_cache[key] = boxes, doors, sensors, apertures
+        return self.geometry_cache[key]
 
-    def lit(self, poses, edges, cuts, placements):
+    def lit(self, poses, edges, cuts, placements, time='Day', factors=None):
         key = poses, frozenset(edges), frozenset(cuts), placements
+        if time != 'Day' or factors is not None:
+            key = key + (time, factors)
         if key not in self.cache:
-            boxes, doors, sensors, apertures = self.geometry(poses)
+            boxes, doors, sensors, apertures = self.geometry(poses, time)
             partners = {a: b for edge in edges for a, b in (edge, edge[::-1])}
             physical = {s for edge in cuts for s in edge}
             world = BeamWorld(boxes + self.box_geometry(placements), doors, partners, sensors, physical)
-            self.cache[key] = frozenset(t.lit_sensor for t in self._traces(poses, partners, physical, world, apertures)
+            self.cache[key] = frozenset(t.lit_sensor for t in self._traces(poses, partners, physical, world, apertures,
+                                                                            time, factors)
                                         if t.lit_sensor is not None)
         return self.cache[key]
 
-    def _traces(self, poses, partners, physical, world, apertures):
+    def _traces(self, poses, partners, physical, world, apertures, time='Day', factors=None):
         origins = [p for rid, aid, p in apertures
-                   if not self.occlusion or self.occluded(poses, partners, physical, rid, p) is None]
+                   if not self.tests_occlusion(aid) or self.occluded(poses, partners, physical, rid, p, time, factors) is None]
         origins += [f(poses) for f in self.injected]
-        return [trace(origin, self.sun, world) for origin in origins]
+        return [trace(origin, self.light(time), world) for origin in origins]
 
-    def reached(self, poses, edges, cuts, placements):
+    def reached(self, poses, edges, cuts, placements, time='Day', factors=None):
         """Ids the light reaches: lit sensors, door sockets it passes (both sides) and apertures it crosses (emitting
         apertures included). Used by solve.py's --zone-goal-light."""
         key = poses, frozenset(edges), frozenset(cuts), placements
+        if time != 'Day' or factors is not None:
+            key = key + (time, factors)
         if key not in self.reached_cache:
-            boxes, doors, sensors, apertures = self.geometry(poses)
+            boxes, doors, sensors, apertures = self.geometry(poses, time)
             partners = {a: b for edge in edges for a, b in (edge, edge[::-1])}
             physical = {s for edge in cuts for s in edge}
             world = BeamWorld(boxes + self.box_geometry(placements), doors, partners, sensors, physical)
             ids = set()
             planes = self.aperture_planes(poses)
-            for t in self._traces(poses, partners, physical, world, apertures):
+            for t in self._traces(poses, partners, physical, world, apertures, time, factors):
                 if t.lit_sensor:
                     ids.add(t.lit_sensor)
                 ids.update(t.passed)
@@ -341,16 +364,16 @@ class BeamModel:
                             a.get('size', 1.2) / 2))
         return out
 
-    def occluded(self, poses, partners, physical, rid, origin):
+    def occluded(self, poses, partners, physical, rid, origin, time='Day', factors=None):
         """X2: the blocking room for an admitting aperture of room rid at origin, or None."""
         def state(sid):
             return 'open' if sid in physical else 'in' if sid in partners else 'closed'
-        return sun_occluded(self.sun_rooms, rid, origin, self.sun, poses, state)
+        return sun_occluded(self.sun_rooms, rid, origin, self.light(time), poses, state, factors)
 
-    def emitting(self, poses, edges, cuts):
-        """Ids of the apertures that emit a beam (admit the sun and, with occlusion, see it)."""
-        _, _, _, apertures = self.geometry(poses)
+    def emitting(self, poses, edges, cuts, time='Day', factors=None):
+        """Ids of the apertures that emit a beam (admit the light and, with occlusion, see it)."""
+        _, _, _, apertures = self.geometry(poses, time)
         partners = {a: b for edge in edges for a, b in (edge, edge[::-1])}
         physical = {s for edge in cuts for s in edge}
         return [aid for rid, aid, p in apertures
-                if not self.occlusion or self.occluded(poses, partners, physical, rid, p) is None]
+                if not self.tests_occlusion(aid) or self.occluded(poses, partners, physical, rid, p, time, factors) is None]
