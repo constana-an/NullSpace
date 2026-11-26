@@ -58,7 +58,7 @@ def load_rooms_cfg(level_id, room_id):
                      "sunAngle", "nosing", "nosingHeight", "oculusSize", "oculusThroat", "pitDepth", "pitLevel", "pitStep",
                      "copingWidth", "pitGlowPower", "diffuseBounces", "corniceHeight", "corniceDepth",
                      # A6 night dome (bshapes.night_hall / night_sky, box rooms' door lamps)
-                     "night", "envFloor", "sunColour", "skyColour", "fillColour", "bounceColour", "vaultColour", "slotPower",
+                     "night", "envFloor", "shellSun", "sunColour", "skyColour", "fillColour", "bounceColour", "vaultColour", "slotPower",
                      "slotColour", "covePower", "coveColour", "doorLampPower", "doorLamps", "lampColour", "starSeed",
                      "starFaintest", "milkyWayPole", "starField", "starBand", "bandWidthDeg", "starClusters", "tierPower",
                      "tierColour",
@@ -672,6 +672,8 @@ def main():
         manifest["realtimeSun"] = True
     if cfg.get("night"):
         manifest["night"] = True
+    if "shellSun" in cfg:      # C5M N5: the shell's share of the real-time (mirror) sun; the room stays a shadow hall
+        manifest["shellSun"] = float(cfg["shellSun"])
     if "envFloor" in cfg:      # C5M N5: per-room probe-reflection floor (default 0.25 day / 0.04 night, BoulleeLevelStyle)
         manifest["envFloor"] = float(cfg["envFloor"])
     if cfg.get("variantDoors"):

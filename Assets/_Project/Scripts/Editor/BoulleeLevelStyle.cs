@@ -982,7 +982,7 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Exposure", BoulleeLevelStyle.Exposure);
             mat.SetFloat("_Emissive", BoulleeLevelStyle.StarGlow);
             mat.SetFloat("_UnlitLight", Manifest.night ? BoulleeLevelStyle.NightSkyLight : BoulleeLevelStyle.SkyLight);
-            mat.SetFloat("_RealtimeSun", Manifest.realtimeSun ? BoulleeShadowHallStyle.ShellRealtimeSun : 0f);
+            mat.SetFloat("_RealtimeSun", !Manifest.realtimeSun ? 0f : Manifest.shellSun >= 0f ? Manifest.shellSun : BoulleeShadowHallStyle.ShellRealtimeSun);   // C5M N5: shellSun
             mat.SetFloat("_SkyYieldsToMoon", Manifest.form == "domeHall" ? 1f : 0f);   // A11: the moon / Milky Way through the open oculus
             // A5: written every time so a material asset never keeps a value from an earlier run
             mat.SetVector("_PitFade", new Vector4(-10000f, 1f, 0f, 0f));
@@ -1074,6 +1074,9 @@ namespace NullSpace.EditorTools
             /// <summary>C5M N5: the room's own probe-reflection floor (<c>envFloor</c> in BoulleeRooms.json; a night variant
             /// carries its own); negative = the default (0.25 day, 0.04 night).</summary>
             public float envFloor = -1f;
+            /// <summary>C5M N5: the shell's real-time sun multiplier (<c>shellSun</c>; the room keeps its shadow-hall grade,
+            /// mirror light and real shadows on gameplay objects); negative = the default.</summary>
+            public float shellSun = -1f;
             public ReportData report = new ReportData();
         }
 
