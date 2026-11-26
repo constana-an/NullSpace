@@ -1,59 +1,42 @@
-"""C5M (W2 library, 3D books): the layout of the book-row texture (gen_books.py variant 1) as blocks, for the compiler.
+"""C5M (W2 library, 3D books): the layout of the book atlas (gen_books.py) as blocks, for the compiler.
 
-  Blender -b --factory-startup -P Tools/Blender/ch5/boullee/books_layout.py
+  Blender -b --factory-startup -P Tools/Blender/ch5/boullee/books_layout.py [-- --write]
 
-Runs gen_books.make() with its drawing functions wrapped (nothing is written to disk) and prints the line to paste into
-bpal.py as BOOK_BLOCKS: [(u0, u1, height fraction, kind)] along one BOOK_SPAN tile (u in metres from the tile's left
-edge, height as a fraction of the row: v = 0 the board, 1 the board above). kind 0 = an upright book, 1 = a flat stack
-(one block, as tall as the stack), 2 = a leaning group (no block: the texture at the back of the cell shows it).
-bshapes.book_blocks builds the near rows from it, so the geometry's books are the texture's books (same widths, same
-heights): rerun this and paste the result whenever gen_books.py changes.
+Imports gen_books (nothing is drawn or written by it) and prints bpal.BOOK_BLOCKS: one list per atlas band of
+(u0, u1, top, kind, base) along one BOOK_SPAN tile (u in metres from the tile's left edge; top / base as fractions of the
+row: 0 the board, 1 the board above). kind 0 = an upright book or a bookend, 1 = a flat stack (one block, as tall as the
+stack), 2 = a leaning group (no block: the texture on the cell's back shows it), 3 = a book laid on top of others (from
+base to top). bshapes.book_blocks builds the near rows from it, so the geometry's books are the texture's books (same
+widths, same heights). --write replaces the block between "# BOOK_BLOCKS begin / end" in bpal.py; rerun whenever
+gen_books.py changes.
 """
+import importlib.util
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-src = open(os.path.join(HERE, "gen_books.py"), encoding="utf-8").read()
-src = src[:src.rindex("\nmain()")]          # the module ends by calling main(): leave it out (no files written)
-ns = {"__name__": "gen_books_layout", "__file__": os.path.join(HERE, "gen_books.py")}
-exec(compile(src, "gen_books.py", "exec"), ns)
+spec = importlib.util.spec_from_file_location("gen_books_layout", os.path.join(HERE, "gen_books.py"))
+gb = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gb)
 
-W, PXM = ns["W"], ns["W"] / ns["BOOK_SPAN"]
-blocks = []
-_up, _flat, _lean = ns["_draw_upright_book"], ns["_draw_flat_stack"], ns["_draw_leaning_group"]
-
-
-def up(col, height, ao, rough, x, w, h_frac, *a, **k):
-    if w > 0:
-        blocks.append((x, x + w, min(1.0, round(h_frac * ns["H"]) / ns["H"]), 0))
-    return _up(col, height, ao, rough, x, w, h_frac, *a, **k)
-
-
-def flat(col, height, ao, rough, x, w_max_px, n_flat, rng, family, px_m):
-    before = height.copy()
-    sw = _flat(col, height, ao, rough, x, w_max_px, n_flat, rng, family, px_m)
-    rows = (height != before).any(axis=1).nonzero()[0]
-    top = (rows.max() + 1) / ns["H"] if len(rows) else 0.0
-    blocks.append((x, x + sw, top, 1))
-    return sw
-
-
-def lean(col, height, ao, rough, lean_left, wall_x, books_spec, theta_deg, back_c):
-    before = height.copy()
-    r = _lean(col, height, ao, rough, lean_left, wall_x, books_spec, theta_deg, back_c)
-    cols = (height != before).any(axis=0).nonzero()[0]
-    if len(cols):
-        blocks.append((int(cols.min()), int(cols.max()) + 1, 0.0, 2))
-    return r
-
-
-ns["_draw_upright_book"], ns["_draw_flat_stack"], ns["_draw_leaning_group"] = up, flat, lean
-import numpy as np  # noqa: E402
-
-ns["make"](np.random.default_rng(20261125), variant=1)
-blocks.sort()
-out = [(round(float(a) / PXM, 4), round(float(b) / PXM, 4), round(float(h), 3), int(k)) for (a, b, h, k) in blocks]
-assert all(b <= W / PXM + 1e-6 for (_, b, _, _) in out), "a book wraps the tile seam"
-print("BOOK_BLOCKS =", out)
-print("BOOKS", len(out), "blocks:", sum(1 for o in out if o[3] == 0), "upright,", sum(1 for o in out if o[3] == 1), "stacks,",
-      sum(1 for o in out if o[3] == 2), "lean groups", file=sys.stderr)
+bands = [gb.blocks(gb.layout(bi)) for bi in range(gb.NBANDS)]
+for bi, bl in enumerate(bands):
+    assert all(b <= gb.BOOK_SPAN + 1e-6 for (_, b, _, _, _) in bl), "a book wraps the tile seam"
+    kinds = [k for (_, _, _, k, _) in bl]
+    print(f"BAND {bi} {gb.BANDS[bi]['name']}: {len(bl)} blocks: {kinds.count(0)} upright, {kinds.count(1)} stacks, "
+          f"{kinds.count(2)} lean groups, {kinds.count(3)} laid", file=sys.stderr)
+lines = ["BOOK_BLOCKS = ["]
+for bl in bands:
+    lines.append("    [")
+    for i in range(0, len(bl), 4):
+        lines.append("        " + " ".join(f"{t}," for t in bl[i:i + 4]))
+    lines.append("    ],")
+lines.append("]")
+text = "\n".join(lines)
+print(text)
+if "--write" in sys.argv:
+    p = os.path.join(HERE, "bpal.py")
+    s = open(p, encoding="utf-8").read()
+    a, b = s.index("# BOOK_BLOCKS begin\n") + len("# BOOK_BLOCKS begin\n"), s.index("# BOOK_BLOCKS end")
+    open(p, "w", encoding="utf-8").write(s[:a] + text + "\n" + s[b:])
+    print("WROTE", p, file=sys.stderr)

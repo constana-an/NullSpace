@@ -1590,3 +1590,13 @@ S1 是开场的无顶甬道（14 × 28 m，墙 16 m），北墙上是被封住�
 - 阅览桌和灯没做（要碰撞）。
 - 真书只有齐眼高两排；更多排会超三角形预算。
 - 其余房间 STALE（脚本和 `BoulleeRooms.json` 改了），合并时 lead 统一重编。
+
+### 21.11 W2 round 4: books and stone (2026-11-26)
+
+Review (art playtest subagent): the books read as one 2 m spine strip stamped into every 1.48 m cell (same colour bars and flat stack in every cell), saturated red/green/blue, all folio height, a flat light floor, black voids behind the real book blocks, white baluster "pins", dark piers.
+
+- `gen_books.py`: 2048² atlas with 4 rows of 2 m each (two folio, one quarto, one octavo; 16 px guard rows). 18th-century calf palette (brown/caramel ~74 %, vellum 12 %, oxblood 9 %, green 4 %, blue 1 %), `SPINE_GAIN` 1.15. Raised bands, labels, gilt, grain and wear; sets of 3–12 books mixed with odd volumes; bookends, gaps, one flat stack and one leaning book per 8 m.
+- `bshapes.bookcase`: each cell picks a row by hash (bottom two shelves folio, higher shelves quarto/octavo), half the cells mirrored. Real book blocks use the same row (`books_layout.py --write` regenerates `bpal.BOOK_BLOCKS`).
+- `bookLightFloor` `[0.45, 0.7, 12.0]` (rises with height). `book_back` is #3A322A, `book_top` #5E5446, `baluster` #5A4632. W2 `caseKeys` give piers, coping, rail and plinth light stone; uprights and shelves stay dark.
+- Evidence: triangles 146 024 → 141 890; atlas unchanged (13.74 texel/m); bake p50 0.225 → 0.230; qa_clearance unchanged (4 door-surround clusters); `/Collision/` and figure lines identical to the round-3 baseline over 56 scenes (`Logs/fp_r4_base` vs `fp_r4_after`).
+- Open: books overall still dark; the quarto/octavo shelves leave a large black band above the books at close range.
