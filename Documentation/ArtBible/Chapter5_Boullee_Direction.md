@@ -1541,6 +1541,7 @@ S1 是开场的无顶甬道（14 × 28 m，墙 16 m），北墙上是被封住�
 - **视角对齐**：F_N 仍是 0 处意外对齐、157 个油漆块；站点 9448 → 9283，少的是球外立方体角落里的地面（球面挡住了往下的射线，那里在画面上已经看不到）。
   - 其余图形的变化来自本关别的房间变 STALE（`BoulleeRooms.json` 改了，哈希覆盖整个文件），它们退回灰盒，数字和 §21.8 记录的灰盒值一致；重编这些房间后应回到上一步的数字。
 - **引擎内**：F_N 眼点看过去，门框在门楣和檐口上对齐，与灰盒同机位一致。
+- **测试**：`PLAY=Boullee Tools/verify.sh smoke`：EditMode 3641/3641；PlayMode 冒烟 107/115，8 项失败全在 `BoulleeDomeRevealPlayTests` / `BoulleeThroughViewPlayTests`。原因是两个沙盒的编译房间 STALE（脚本和 `BoulleeRooms.json` 改了），退回灰盒后找不到穹顶和透视膜组件。在本地重编两个沙盒 6 间后，这两个类 9/9 通过；重编结果没有提交（只编 N5，交给合并时统一重编）。Editor console 0 错误。
 - **截图**：`Screenshots/c5m_n5/boullee/`（7 张：南门进场、球体总览、底座仰望天窗、F_N 眼点、石棺顶台、东北走廊楼梯、影桥）、`Screenshots/c5m_n5/greybox/` 和对比图 `Screenshots/c5m_n5/N5_greybox_vs_boullee.jpg`。
 
 剩余：
