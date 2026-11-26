@@ -813,7 +813,7 @@ class Level:
 def parse_forbid(spec, level):
     parts = spec.split(':')
     verb = parts[0].lower()
-    if verb in ('scale', 'reveal', 'mirror'):
+    if verb in ('scale', 'reveal', 'mirror') or (verb == 'star' and level.ch5 and level.ch5.night):
         from ch5_model import parse_forbid as ch5_forbid
         return ch5_forbid(parts, level)
     if verb == 'box-via':
