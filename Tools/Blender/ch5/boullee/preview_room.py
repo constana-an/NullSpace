@@ -44,7 +44,7 @@ def main():
     bpy.ops.import_scene.fbx(filepath=os.path.join(room_dir, "Room.fbx"))
     shell = bpy.data.objects["Shell"]
     # C5M: parts drawn on gameplay renderers (Stone_<fixture>, Conceal_<socket>) are part of the room's look too
-    parts = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("Stone_", "Conceal_"))]
+    parts = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("Stone_", "Conceal_", "Roof"))]
     for o in list(bpy.data.objects):
         if o.name != "Shell" and o not in parts:
             bpy.data.objects.remove(o)

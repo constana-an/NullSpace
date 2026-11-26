@@ -307,6 +307,7 @@ namespace NullSpace.EditorTools
             var renderer = go.AddComponent<MeshRenderer>();
             SetupShellRenderer(renderer, root, asset);
             ApplyConcealInfills(geometry, room, parts, best, renderer.sharedMaterial);
+            AddRoof(geometry, room, parts, best, renderer.sharedMaterial);
             AddRoomProbe(geometry, room);
             MeshFilter stars = parts.FirstOrDefault(p => p.name == StarsName);
             if (stars != null) AddStars(geometry, best * LocalOf(stars), stars.sharedMesh);
@@ -347,6 +348,36 @@ namespace NullSpace.EditorTools
             Debug.Log($"[BoulleeLevelStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris, atlas {asset.Light.width}), " +
                       $"worst opening error {err:F3} m over {openings}, {hidden} base renderers hidden");
             return true;
+        }
+
+        /// <summary>C5M (N5): Room.fbx part with everything overhead (the cenotaph sphere's upper half, its soffits, the
+        /// oculus and the star holes).</summary>
+        public const string RoofPartName = "Roof";
+        public const string RoofName = "BoulleeRoof";
+        /// <summary>The roof's render queue: still the opaque pass (URP draws queues up to 2500 as opaque), but at the
+        /// queue the anamorph paint baker and its stand-spot check skip (<c>renderQueue &gt;= 2450</c>): a vault seen
+        /// from below is never a floor the figure's eye could stand on, nor a surface its paint should land on.</summary>
+        public const int RoofRenderQueue = 2450;
+
+        /// <summary>C5M (N5): the overhead part drawn by its own renderer, a copy of the shell's material (same atlas)
+        /// at <see cref="RoofRenderQueue"/>. Never a collider.</summary>
+        static void AddRoof(Transform geometry, RoomLayout room, MeshFilter[] parts, Matrix4x4 best, Material shellMaterial)
+        {
+            MeshFilter part = parts.FirstOrDefault(p => p.name == RoofPartName);
+            if (part == null) return;
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{shellMaterial.name}_Roof", ShellShader);
+            mat.CopyPropertiesFromMaterial(shellMaterial);
+            mat.renderQueue = RoofRenderQueue;
+            EditorUtility.SetDirty(mat);
+            var go = new GameObject(RoofName);
+            go.transform.SetParent(geometry, false);
+            SetLocal(go.transform, best * LocalOf(part));
+            go.AddComponent<MeshFilter>().sharedMesh = part.sharedMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            Debug.Log($"[BoulleeLevelStyle] {room.roomId}: roof ({part.sharedMesh.triangles.Length / 3} tris, queue {RoofRenderQueue})");
         }
 
         /// <summary>C5M (S1): Room.fbx part with a concealed door's stone infill (flush with the wall, the shell's atlas).</summary>

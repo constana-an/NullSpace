@@ -82,7 +82,10 @@ def load_rooms_cfg(level_id, room_id):
                      "stripWidth", "copingDepth", "pierX", "pierWidth", "pierProud", "archSpring", "skyRadius", "fixtureParts",
                      # C5M W2 (bshapes.library_hall / bookcase)
                      "shelfBay", "shelfPitch", "shelfDepth", "uprightWidth", "boardThickness", "shelfPierWidth",
-                     "shelfSocle", "shelfCoping", "shelfStep", "friezeHeight", "freeBookcases", "treadStep", "vaultStep", "shelfFillPower", "shelfFillHeight", "shelfDepthBy", "bookLightFloor"}
+                     "shelfSocle", "shelfCoping", "shelfStep", "friezeHeight", "freeBookcases", "treadStep", "vaultStep", "shelfFillPower", "shelfFillHeight", "shelfDepthBy", "bookLightFloor",
+                     # C5M N5 (bshapes.cenotaph_sphere)
+                     "sphereRadius", "sphereCentre", "sphereRings", "clearBoxes", "stoneParts", "headroom", "starCount",
+                     "starCone", "pitTop", "pitSurface", "realtimeSun", "fillPos", "sarcophagus", "walkLamps", "walkLampSize"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
@@ -557,26 +560,40 @@ def main():
         raise ValueError(f"{room_id}: form {cfg.get('form', 'box')} does not cut ceiling hatches")
     rig = S.FORMS[cfg.get("form", "box")](B, R, cfg)
     rects = B["lm"].chart_rects()
+    # C5M (N5): a form may put the overhead parts in a separate "Roof" (light-mapped "roof" in the same atlas, unlit /
+    # emissive "roof_fx" kept out of the bake like fx); it is exported as its own object, not joined into the shell
+    roof_rects = B["roof"].chart_rects() if "roof" in B and not B["roof"].empty() else {}
+    if set(roof_rects) & set(rects):
+        raise ValueError(f"{room_id}: chart ids shared by the shell and the roof: {sorted(set(roof_rects) & set(rects))[:4]}")
+    rects.update(roof_rects)
     res, dens, placement = G.pack_charts(rects, density)
-    print(f"ATLAS {res} density {dens:.2f} texels/m, {len(rects)} charts, light-mapped area {B['lm'].area():.0f} m2, "
-          f"vertex-lit {B['vx'].area():.0f} m2")
+    print(f"ATLAS {res} density {dens:.2f} texels/m, {len(rects)} charts, light-mapped area "
+          f"{B['lm'].area() + (B['roof'].area() if roof_rects else 0):.0f} m2, vertex-lit {B['vx'].area():.0f} m2")
     objs = {"lm": B["lm"].build(placement, res)}
     for k in ("vx", "vault", "fx", "occ"):
         if not B[k].empty():
             objs[k] = B[k].build()
+    roof = {}
+    if roof_rects:
+        roof["roof"] = B["roof"].build(placement, res)
+    if "roof_fx" in B and not B["roof_fx"].empty():
+        roof["roof_fx"] = B["roof_fx"].build()
+        roof["roof_fx"].hide_render = True
     for o in [objs.get("vx"), objs.get("vault")]:
         if o is not None:
             o.data.set_sharp_from_angle(angle=math.radians(40))
-    tris = {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in objs.items() if k != "occ"}
+    tris = {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in list(objs.items()) + list(roof.items()) if k != "occ"}
     if "fx" in objs:
         objs["fx"].hide_render = True     # stars and the sky disc are not in the bake (the disc would close the oculus)
     tb = time.time()
-    img, stats = bake([objs["lm"]], [objs["occ"]] if "occ" in objs else [], [objs[k] for k in ("vx", "vault") if k in objs],
-                      rig, level, cfg, res, samples, objs)
+    img, stats = bake([objs["lm"]] + ([roof["roof"]] if "roof" in roof else []), [objs["occ"]] if "occ" in objs else [],
+                      [objs[k] for k in ("vx", "vault") if k in objs], rig, level, cfg, res, samples, objs)
     bake_s = time.time() - tb
     save_exr(img, os.path.join(out, "Light.exr"))
     if "fx" in objs:
         objs["fx"].hide_render = False
+    if "roof_fx" in roof:
+        roof["roof_fx"].hide_render = False
     if "occ" in objs:
         bpy.data.objects.remove(objs.pop("occ"))
     stars = build_stars(rig["stars"]) if rig.get("stars") else None
@@ -593,6 +610,22 @@ def main():
             o.data.color_attributes.remove(a)
         o.data.color_attributes.active_color = o.data.color_attributes["Col"]
         o.data.materials.append(bpy.data.materials.get("MAT_Boullee_Compiled") or bpy.data.materials.new("MAT_Boullee_Compiled"))
+    if roof:
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in roof.values():
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = roof.get("roof") or roof["roof_fx"]
+        if len(roof) > 1:
+            bpy.ops.object.join()
+        ro = bpy.context.active_object
+        ro.name = ro.data.name = "Roof"
+        ro.data.materials.clear()
+        a = ro.data.color_attributes.get("Alb")
+        if a is not None:
+            ro.data.color_attributes.remove(a)
+        ro.data.color_attributes.active_color = ro.data.color_attributes["Col"]
+        ro.data.materials.append(bpy.data.materials.get("MAT_Boullee_Compiled") or bpy.data.materials.new("MAT_Boullee_Compiled"))
+        rings.append(ro)
     markers = [marker(f"Opening_{sock}", c, n) for (sock, c, n) in R.openings()]
     markers += [marker("Axis_X", (1.0, 0.0, 0.5)), marker("Axis_Z", (0.0, 1.0, 0.5))]
     bpy.ops.object.select_all(action="DESELECT")

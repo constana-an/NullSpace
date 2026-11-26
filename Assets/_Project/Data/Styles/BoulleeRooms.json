@@ -338,6 +338,28 @@
       "bouncePower": 220.0,
       "doorLampPower": 25.0,
       "diffuseBounces": 6
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_N5",
+      "form": "cenotaphSphere",
+      "sphereRadius": 19.75,
+      "sphereCentre": 20.0,
+      "clearBoxes": [[-20.0, 20.0, -20.0, -13.0, 12.0, 16.5], [4.0, 20.0, 14.0, 20.0, 16.0, 19.6], [4.0, 18.0, 17.0, 20.0, 16.0, 23.6]],
+      "stoneParts": ["N5_Lintel", "N5_Cornice"],
+      "sarcophagus": "N5_Sarcophagus",
+      "segments": 128,
+      "apertureCells": 3,
+      "oculusThroat": 2.0,
+      "starCount": 420,
+      "starSize": [0.05, 0.13],
+      "starCone": 16.0,
+      "fillPos": [0.0, -2.0, 21.0],
+      "fillSize": 10.0,
+      "fillPower": 2500.0,
+      "bouncePower": 250.0,
+      "doorLampPower": 25.0,
+      "walkLamps": [[12.0, 17.0, 19.3, 60.0], [18.5, 15.5, 19.3, 40.0], [6.3, 18.5, 23.3, 40.0], [-15.0, -16.5, 16.2, 40.0], [15.0, -16.5, 16.2, 40.0]]
     }
   ]
 }
