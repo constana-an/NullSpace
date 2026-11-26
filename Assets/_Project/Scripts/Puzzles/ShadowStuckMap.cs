@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using NullSpace.Core;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
 using UnityEngine;
 
 namespace NullSpace.Puzzles
@@ -36,7 +39,9 @@ namespace NullSpace.Puzzles
         public int RegionCount { get; }
 
         /// <param name="interior">The room's interior in world x / z.</param>
-        public ShadowStuckMap(Rect interior, IReadOnlyList<ShadowSurfaceModel> surfaces)
+        /// <param name="surfaces">Every authored surface in the room, regardless of time.</param>
+        /// <param name="layout">When it has a night light, use both lights over the entire yaw range.</param>
+        public ShadowStuckMap(Rect interior, IReadOnlyList<ShadowSurfaceModel> surfaces, LevelLayout layout = null)
         {
             if (surfaces == null || surfaces.Count == 0) throw new ArgumentException("No shadow surface.", nameof(surfaces));
             m_X0 = interior.xMin;
@@ -47,7 +52,7 @@ namespace NullSpace.Puzzles
             foreach (ShadowSurfaceModel surface in surfaces)
             {
                 m_Heights.Add(surface.Y);
-                bool[] union = surface.UnionOfSteps();
+                bool[] union = layout != null && layout.HasNight ? UnionOfLights(layout, surface) : surface.UnionOfSteps();
                 for (int j = 0; j < m_Nz; j++)
                 for (int i = 0; i < m_Nx; i++)
                 {
@@ -113,6 +118,68 @@ namespace NullSpace.Puzzles
                 regions++;
             }
             RegionCount = JoinByJumps(regions);
+        }
+
+        static bool[] UnionOfLights(LevelLayout layout, ShadowSurfaceModel surface)
+        {
+            MirrorLayout mirror = layout.mirrors.Find(m => m.id == surface.MirrorId);
+            var union = new bool[surface.Grid.Nx * surface.Grid.Nz];
+            List<float> yaws = mirror.YawSamples();
+            foreach (TimeOfDay time in new[] { TimeOfDay.Day, TimeOfDay.Night })
+            {
+                Vector3 incoming = layout.LightDirection(time).normalized;
+                for (int i = 0; i < yaws.Count; i++)
+                {
+                    float yaw = yaws[i];
+                    float left = i == 0 ? 0f : yaw - yaws[i - 1];
+                    float right = i + 1 == yaws.Count ? mirror.YawMax - yaw : yaws[i + 1] - yaw;
+                    // The nearest sample covers half of each adjacent interval (and any endpoint rounding remainder).
+                    float angle = Mathf.Max(left * 0.5f, i + 1 == yaws.Count ? right : right * 0.5f) * Mathf.Deg2Rad;
+                    // The normal moves by at most angle radians. In d - 2(d·n)n this moves the reflection by at most 4*angle.
+                    float drift = 4f * angle;
+                    bool hasLight = layout.TryLightAt(mirror, yaw, time, out Vector3 light);
+                    if (!hasLight)
+                    {
+                        if (angle == 0f) continue;
+                        Vector3 normal = ShadowBridgeMath.MirrorNormal(mirror.tilt, yaw);
+                        if (Vector3.Dot(incoming, normal) >= angle + 1e-6f) continue;
+                        light = ShadowBridgeMath.Reflect(incoming, normal);
+                        if (light.y > ShadowBridgeMath.NoLightY + drift + 1e-6f) continue;
+                    }
+
+                    float down = -light.y;
+                    float minDown = time == TimeOfDay.Night
+                        ? Mathf.Max(-ShadowBridgeMath.NoLightY, down - drift)
+                        : down - drift;
+                    if (minDown <= 1e-4f)
+                    {
+                        // Day projection can be unbounded near horizontal, including on a night-only surface.
+                        Array.Copy(surface.Grid.IsChasm, union, union.Length);
+                        return union;
+                    }
+
+                    var shadows = new List<Vector2[]>(surface.Casters.Count);
+                    foreach (ShadowSurfaceModel.Caster caster in surface.Casters)
+                    {
+                        Vector3 half = caster.Size * 0.5f;
+                        float top = caster.Center.y + half.y;
+                        if (top <= surface.Y) continue;
+                        // At any caster height the projected rectangle moves by at most this margin on either axis.
+                        // Inflate shadows that can support the player and shrink shadows that can block support.
+                        float margin = (top - surface.Y) * drift / minDown
+                            * (1f + Mathf.Max(Mathf.Abs(light.x), Mathf.Abs(light.z)) / down);
+                        if (drift > 0f) margin += 1e-5f;
+                        if (surface.LightIsSolid) margin = -margin;
+                        var footprint = new Vector2(half.x + margin, half.z + margin);
+                        if (footprint.x <= 0f || footprint.y <= 0f) continue;
+                        shadows.Add(ShadowBridgeMath.ShadowPolygon(new Vector2(caster.Center.x, caster.Center.z),
+                            footprint, caster.Center.y - half.y, top, light, surface.Y));
+                    }
+                    bool[] solid = ShadowMask.SolidCells(surface.Grid, shadows, surface.LightIsSolid);
+                    for (int k = 0; k < union.Length; k++) union[k] |= solid[k];
+                }
+            }
+            return union;
         }
 
         /// <summary>

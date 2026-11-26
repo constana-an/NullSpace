@@ -62,6 +62,8 @@ namespace NullSpace.Puzzles
         PuzzleDirector m_Puzzle;
         LightBeamSystem m_Beams;
         string m_Goal;
+        string m_NightGoal;
+        bool m_HasNight;
         string m_LevelId;
         readonly Dictionary<string, float> m_Stand = new Dictionary<string, float>();
         readonly HashSet<string> m_Unjudgeable = new HashSet<string>();
@@ -69,6 +71,7 @@ namespace NullSpace.Puzzles
         readonly HashSet<string> m_FigureBridgeRooms = new HashSet<string>();
         readonly Dictionary<string, int> m_Openings = new Dictionary<string, int>();
         readonly HashSet<string> m_Controlled = new HashSet<string>();
+        readonly HashSet<string> m_LatchSources = new HashSet<string>(StringComparer.Ordinal);
         PressurePlate[] m_Plates = new PressurePlate[0];
         LightSensor[] m_Sensors = new LightSensor[0];
         bool m_Ready, m_Dirty;
@@ -107,6 +110,12 @@ namespace NullSpace.Puzzles
 
             LevelLayout layout = LevelLayout.FromJson(m_Graph.LevelJson.text);
             m_Goal = layout.HasGoal ? layout.goal.roomId : null;
+            m_HasNight = layout.HasNight;
+            if (m_HasNight)
+            {
+                m_NightGoal = layout.HasNightGoal ? layout.nightGoal.roomId : null;
+                m_LatchSources.UnionWith(layout.LatchSourceIds());
+            }
             foreach (RoomLayout room in layout.rooms)
             {
                 bool sideways = (room.GravityAxisDirection - Vector3.down).sqrMagnitude > 1e-4f;
@@ -115,7 +124,7 @@ namespace NullSpace.Puzzles
                 m_Stand[room.roomId] = StandHeight(room, sideways);
             }
             BuildShadowMaps(layout);
-            // Ch5 §2.3 upper estimate: a room where an anamorph bridge lies may have it (every figure counts as real).
+            // Ch5 §2.3 and night §4.7: every authored bridge counts, regardless of time, reveal, or star requirements.
             foreach (FigureLayout figure in layout.figures)
                 if (figure.IsBridge && layout.RoomContaining((figure.from + figure.to) * 0.5f) is RoomLayout bridgeRoom)
                     m_FigureBridgeRooms.Add(bridgeRoom.roomId);
@@ -195,7 +204,7 @@ namespace NullSpace.Puzzles
             {
                 var clock = System.Diagnostics.Stopwatch.StartNew();
                 var maps = new Dictionary<string, ShadowStuckMap>();
-                foreach (var pair in byRoom) maps[pair.Key] = new ShadowStuckMap(interiors[pair.Key], pair.Value);
+                foreach (var pair in byRoom) maps[pair.Key] = new ShadowStuckMap(interiors[pair.Key], pair.Value, layout);
                 Debug.Log($"[Stuck] level={level} shadow maps for {maps.Count} room(s) built in {clock.ElapsedMilliseconds} ms (worker thread)");
                 return maps;
             });
@@ -347,7 +356,9 @@ namespace NullSpace.Puzzles
             var world = new StuckWorld
             {
                 PlayerRoom = m_Graph.PlayerRoom != null ? m_Graph.PlayerRoom.RoomId : null,
-                GoalRoom = m_Goal
+                GoalRoom = m_Goal,
+                NightGoalRoom = m_NightGoal,
+                HasNight = m_HasNight
             };
             if (m_Graph.PlayerRoom != null && m_Gravity != null
                 && Vector3.Dot(m_Gravity.Down, m_Graph.PlayerRoom.CellGravity.normalized) < 0.99f)
@@ -406,7 +417,7 @@ namespace NullSpace.Puzzles
                 world.PowerSources.Add(new StuckPowerSource
                 {
                     Id = plate.Id, RoomId = room != null ? room.RoomId : null, IsPlate = true,
-                    Active = plate.IsActive || room == null, Powers = plate.Powers
+                    Active = plate.IsActive || room == null, AssumeLatched = m_LatchSources.Contains(plate.Id), Powers = plate.Powers
                 });
             }
             foreach (LightSensor sensor in m_Sensors)
@@ -415,7 +426,8 @@ namespace NullSpace.Puzzles
                 world.PowerSources.Add(new StuckPowerSource
                 {
                     Id = sensor.Id, RoomId = sensor.Room != null ? sensor.Room.RoomId : null,
-                    Active = sensor.IsActive || beamLit.Contains(sensor.Id) || sensor.Room == null, Powers = sensor.Powers
+                    Active = sensor.IsActive || beamLit.Contains(sensor.Id) || sensor.Room == null,
+                    AssumeLatched = m_LatchSources.Contains(sensor.Id), Powers = sensor.Powers
                 });
             }
             foreach (MovableBody body in MovableBody.All)
@@ -435,13 +447,14 @@ namespace NullSpace.Puzzles
         Dictionary<string, bool> ShadowDepartures()
         {
             var result = new Dictionary<string, bool>();
-            if (!PollShadowMaps())
+            bool ready = PollShadowMaps();
+            if (!ready || m_HasNight)
             {
-                // maps not ready yet: the upper estimate lets the player leave a shadow room by any door
+                // Pending maps (or a failed night map) leave every door of the affected room available.
                 foreach (RoomShell room in m_Graph.Rooms)
-                    if (room != null && m_ShadowRooms.Contains(room.RoomId))
+                    if (room != null && m_ShadowRooms.Contains(room.RoomId) && (!ready || !m_ShadowMaps.ContainsKey(room.RoomId)))
                         foreach (DoorOpening door in room.Doors) result[door.socketId] = true;
-                return result;
+                if (!ready) return result;
             }
             if (m_ShadowMaps.Count == 0) return result;
             foreach (RoomShell room in m_Graph.Rooms)
