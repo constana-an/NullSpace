@@ -3,6 +3,8 @@
 #   Tools/Blender/ch5/boullee/compile_level.sh <levelId> [roomId ...]      (no rooms: a sandbox = every room that neither rotates nor scales; a level = its BoulleeRooms.json entries)
 # Output: Assets/_Project/Art/CompiledBoullee/<levelId>/<roomId>/{Room.fbx, Light.exr, manifest.json}.
 # Env: BOULLEE_DENSITY (texels/m, default 16), BOULLEE_SAMPLES (default 512), BLENDER, BLENDER_LOCK.
+#      Rooms whose manifest hash already matches their inputs (bhash.py) are skipped ("FRESH <room>"); FORCE=1
+#      recompiles them anyway (e.g. after changing BOULLEE_SAMPLES / density, which are not hashed).
 # Textures (shared, not per room): Tools/Blender/ch5/boullee/gen_textures.sh.
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
@@ -24,7 +26,19 @@ print(" ".join(rooms + [e for e in entries if e not in rooms]))
 PY
 )
 fi
+fresh() {  # $1 = room: true when its manifest's hash equals the current input hash
+  python3 - "$JSON" "$LEVEL" "$1" <<'PY'
+import json, os, sys
+sys.path.insert(0, "Tools/Blender/ch5/boullee")
+import bhash
+level_json, level, room = sys.argv[1:4]
+m = f"Assets/_Project/Art/CompiledBoullee/{level}/{room}/manifest.json"
+ok = os.path.exists(m) and json.load(open(m)).get("hash") == bhash.input_hash(level_json, room)
+sys.exit(0 if ok else 1)
+PY
+}
 for R in $ROOMS; do
+  if [ -z "${FORCE:-}" ] && fresh "$R"; then echo "FRESH $R"; continue; fi
   run Tools/Blender/ch5/boullee/compile_boullee_room.py -- "$JSON" "$R" --density "${BOULLEE_DENSITY:-16}" --samples "${BOULLEE_SAMPLES:-512}" 2>&1 \
     | grep -E "^(COMPILED|ATLAS|BAKE|Error|Traceback)|rror:|  File " | tee "${TMPDIR:-/tmp}/boullee_compile_$$.txt" || true
   grep -q "^COMPILED" "${TMPDIR:-/tmp}/boullee_compile_$$.txt" || { echo "compile failed: $R"; exit 1; }

@@ -17,7 +17,7 @@ namespace NullSpace.EditorTools
     /// Chapter 5 Boullée look (ArtBible/Chapter5_Boullee_Direction.md, Boullee_v1), Blender first (Ch5 contract §7.1):
     /// the Greybox style decorates the level (door frames, membranes, nameplates, EXIT, every gameplay renderer); then
     /// every room with a fresh compiled asset (Art/CompiledBoullee/&lt;levelId&gt;/&lt;roomId&gt;, manifest hash = level JSON +
-    /// room + style version + the compiler scripts + Data/Styles/BoulleeRooms.json) shows the Blender-compiled shell
+    /// room + style version + the compiler scripts + the room's own entry in Data/Styles/BoulleeRooms.json) shows the Blender-compiled shell
     /// (architecture, UVs, Blender-made stone textures, Cycles-baked light: SHD_Boullee_Compiled) instead of Greybox's
     /// walls, floor, ceiling and the fixture blocks the manifest says the shell draws (a dome hall's plinth collision
     /// blocks). A room without a fresh asset keeps the Greybox look and warns.
@@ -1027,7 +1027,7 @@ namespace NullSpace.EditorTools
         {
             using var sha = SHA256.Create();
             var data = new List<byte>(Lf(levelJsonPath));
-            data.AddRange(Encoding.UTF8.GetBytes($"\n{roomId}\n{BoulleeLevelStyle.StyleVersion}\n{ScriptVersion()}\n{DataVersion()}"));
+            data.AddRange(Encoding.UTF8.GetBytes($"\n{roomId}\n{BoulleeLevelStyle.StyleVersion}\n{ScriptVersion()}\n{DataVersion(Path.GetFileNameWithoutExtension(levelJsonPath), roomId)}"));
             return Hex(sha.ComputeHash(data.ToArray()));
         }
 
@@ -1044,11 +1044,64 @@ namespace NullSpace.EditorTools
             return Hex(sha.ComputeHash(data.ToArray()));
         }
 
-        public static string DataVersion()
+        /// <summary>= bhash.py data_version: sha256 of this room's own entry text in BoulleeRooms.json ("" when none), so
+        /// editing one room's entry leaves the other rooms fresh.</summary>
+        public static string DataVersion(string levelId, string roomId)
         {
             using var sha = SHA256.Create();
+            return Hex(sha.ComputeHash(Encoding.UTF8.GetBytes(EntryText(levelId, roomId))));
+        }
+
+        static readonly System.Text.RegularExpressions.Regex LevelIdRx = new("\"levelId\"\\s*:\\s*\"([^\"]*)\"");
+        static readonly System.Text.RegularExpressions.Regex RoomIdRx = new("\"roomId\"\\s*:\\s*\"([^\"]*)\"");
+
+        /// <summary>= bhash.py entry_text: the first "rooms" object whose first levelId / roomId strings match.</summary>
+        public static string EntryText(string levelId, string roomId)
+        {
             string path = BoulleeLevelStyle.RoomsData;
-            return Hex(sha.ComputeHash(File.Exists(path) ? Lf(path) : Array.Empty<byte>()));
+            if (!File.Exists(path)) return "";
+            foreach (string obj in EntryObjects(Encoding.UTF8.GetString(Lf(path))))
+            {
+                var lv = LevelIdRx.Match(obj);
+                var rm = RoomIdRx.Match(obj);
+                if (lv.Success && rm.Success && lv.Groups[1].Value == levelId && rm.Groups[1].Value == roomId) return obj;
+            }
+            return "";
+        }
+
+        /// <summary>= bhash.py entry_objects: each object at depth 2 (root > "rooms" > entry), string-aware.</summary>
+        public static List<string> EntryObjects(string text)
+        {
+            var output = new List<string>();
+            int depth = 0, start = -1;
+            bool inStr = false, esc = false;
+            for (int i = 0; i < text.Length; i++)
+            {
+                char ch = text[i];
+                if (inStr)
+                {
+                    if (esc) esc = false;
+                    else if (ch == '\\') esc = true;
+                    else if (ch == '"') inStr = false;
+                    continue;
+                }
+                if (ch == '"') inStr = true;
+                else if (ch == '{' || ch == '[')
+                {
+                    if (ch == '{' && depth == 2) start = i;
+                    depth++;
+                }
+                else if (ch == '}' || ch == ']')
+                {
+                    depth--;
+                    if (ch == '}' && depth == 2 && start >= 0)
+                    {
+                        output.Add(text.Substring(start, i - start + 1));
+                        start = -1;
+                    }
+                }
+            }
+            return output;
         }
 
         static string Hex(byte[] b) => string.Concat(b.Select(x => x.ToString("x2")));
