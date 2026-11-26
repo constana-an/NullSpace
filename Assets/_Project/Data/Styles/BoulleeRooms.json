@@ -342,7 +342,7 @@
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_N5",
-      "form": "cenotaphSphere",
+      "form": "cenotaphSphere", "envFloor": 0.06,
       "sphereRadius": 19.75,
       "sphereCentre": 20.0,
       "clearBoxes": [[-20.0, 20.0, -20.0, -13.0, 12.0, 16.5], [4.0, 20.0, 14.0, 20.0, 16.0, 19.6], [4.0, 18.0, 17.0, 20.0, 16.0, 23.6]],

@@ -994,7 +994,7 @@ namespace NullSpace.EditorTools
             mat.SetVector("_PitHaze", Vector4.zero);
             mat.SetVector("_WallSun", new Vector4(1f, 0f, 0f, 0f));
             mat.SetFloat("_BevelLight", 0.55f);
-            mat.SetFloat("_EnvFloor", Manifest.night ? 0.04f : 0.25f);   // A6
+            mat.SetFloat("_EnvFloor", Manifest.envFloor >= 0f ? Manifest.envFloor : Manifest.night ? 0.04f : 0.25f);   // A6, C5M N5
             for (int i = 0; i < BoulleeLevelStyle.TextureNames.Length; i++)
             {
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_{BoulleeLevelStyle.TextureNames[i]}.png");
@@ -1071,6 +1071,9 @@ namespace NullSpace.EditorTools
             public bool realtimeSun;
             /// <summary>A6: the room was compiled at night (dark bake, guide light, a star catalog in "Stars").</summary>
             public bool night;
+            /// <summary>C5M N5: the room's own probe-reflection floor (<c>envFloor</c> in BoulleeRooms.json; a night variant
+            /// carries its own); negative = the default (0.25 day, 0.04 night).</summary>
+            public float envFloor = -1f;
             public ReportData report = new ReportData();
         }
 
