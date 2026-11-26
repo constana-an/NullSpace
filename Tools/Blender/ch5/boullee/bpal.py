@@ -94,6 +94,22 @@ KEYS = {
     # step lighter at the front, darker in the reveals
     "case": (TEX["Smooth"], "#C2BEB6", 1.5),
     "case_in": (TEX["Smooth"], "#8A867E", 1.5),
+    # W2 round 3 (§21.10, user: Boullee's own scheme): the frames go dark (a dark oiled oak / dark stone tone below the
+    # books' value: the white net is gone and the books carry the wall), the reveals darker still, the case socle a dark
+    # stone; near rows are real books (bshapes.book_blocks): their page tops, a near-black back between them
+    "case_dark": (TEX["Smooth"], "#4C4239", 1.5),
+    "case_dark_in": (TEX["Smooth"], "#2E2823", 1.5),
+    "case_socle": (TEX["Smooth"], "#57524B", 1.5),
+    "book_top": (TEX["Smooth"], "#8E8370", 0.6),
+    "book_back": (TEX["Smooth"], "#1E1915", 1.5),
+    # the colonnade over the top terrace (bshapes.library_colonnade): a darker wall behind pale columns, the loggia's
+    # floor and soffit; the terraces' balustrades (pale balusters before the same dark wall), library ladders (dark oak,
+    # brass hooks)
+    "loggia": (TEX["Ashlar"], "#77736C", ASHLAR_MODULE),
+    "loggia_soffit": (TEX["Smooth"], "#8E8A83", 2.0),
+    "baluster": (TEX["Smooth"], "#A6A29A", 1.0),
+    "ladder": (TEX["Smooth"], "#6E5038", 0.8),
+    "brass": (FLAT, "#8A6D3B", None),
     "slab_floor": (TEX["Slab"], "#B8B4AC", SLAB_TILE),
     "ceiling": (TEX["Smooth"], "#B3AB9A", 3.0),
     "star": (FLAT, "#EAF0FF", None),
@@ -145,6 +161,8 @@ KEYS = {
 FINISH = {"band": POLISHED, "tablet": POLISHED, "darkstone": POLISHED, "sill": POLISHED, "coping": HONED, "pit_coping": HONED,
           "pit": PIT, "pit_low": PIT, "pit_ledge": PIT, "pit_floor": PIT}
 
+FINISH["brass"] = HONED     # W2 round 3: the ladders' hooks
+
 
 def finish(key):
     return FINISH.get(key, MATTE)
@@ -170,6 +188,23 @@ def tint(key):
 BOOK_SPAN = 2.0
 # keys whose texture carries its own colour: the bake's bounce albedo is the texture's true mean (gen_books.py prints it)
 BAKE_ALBEDO = {"books": (0.1156, 0.0821, 0.0516)}
+# W2 round 3: the books of TEX_Boullee_Books (variant 1) as blocks along one BOOK_SPAN tile: (u0, u1 metres, height
+# as a fraction of the row, kind 0 upright / 1 flat stack / 2 leaning group); from books_layout.py (rerun when gen_books changes)
+BOOK_BLOCKS = [
+    (0.0, 0.04, 0.928, 0), (0.041, 0.085, 0.908, 0), (0.085, 0.1143, 0.855, 0), (0.1152, 0.1494, 0.803, 0),
+    (0.1504, 0.1865, 0.91, 0), (0.1885, 0.2246, 0.891, 0), (0.2246, 0.2568, 0.898, 0), (0.2578, 0.2842, 0.91, 0),
+    (0.2842, 0.3135, 0.871, 0), (0.3135, 0.3467, 0.883, 0), (0.3477, 0.3799, 0.924, 0), (0.3799, 0.4053, 0.918, 0),
+    (0.4053, 0.4316, 0.863, 0), (0.4326, 0.4814, 0.844, 0), (0.4824, 0.5049, 0.861, 0), (0.5059, 0.6777, 0.461, 1),
+    (0.6787, 0.7314, 0.945, 0), (0.7324, 0.7559, 0.924, 0), (0.7559, 0.8027, 0.854, 0), (0.8037, 0.8516, 0.824, 0),
+    (0.8516, 0.9004, 0.824, 0), (0.9014, 0.9531, 0.807, 0), (0.9541, 1.0029, 0.881, 0), (1.0039, 1.0498, 0.883, 0),
+    (1.0498, 1.1006, 0.883, 0), (1.1006, 1.1533, 0.865, 0), (1.1533, 1.1865, 0.805, 0), (1.1875, 1.2129, 0.863, 0),
+    (1.2129, 1.2393, 0.881, 0), (1.2412, 1.2949, 0.871, 0), (1.2969, 1.3213, 0.889, 0), (1.3223, 1.3496, 0.895, 0),
+    (1.3506, 1.376, 0.895, 0), (1.377, 1.4141, 0.875, 0), (1.4141, 1.4355, 0.928, 0), (1.4375, 1.46, 0.938, 0),
+    (1.4609, 1.5068, 0.854, 0), (1.5078, 1.5439, 0.816, 0), (1.5449, 1.5723, 0.84, 0), (1.5723, 1.6152, 0.881, 0),
+    (1.6152, 1.6631, 0.873, 0), (1.665, 1.6924, 0.9, 0), (1.6924, 1.7422, 0.844, 0), (1.7432, 1.79, 0.854, 0),
+    (1.791, 1.8379, 0.869, 0), (1.8389, 1.8848, 0.891, 0), (1.8848, 1.9307, 0.887, 0), (1.9326, 1.9658, 0.871, 0),
+    (1.9668, 2.0, 0.928, 0),
+]
 
 
 def albedo_linear(key):

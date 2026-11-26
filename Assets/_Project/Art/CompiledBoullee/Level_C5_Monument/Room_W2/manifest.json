@@ -1,19 +1,19 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_W2",
- "hash": "83775317dcb46e9f57792f6bb38b0a0d15af707461b13eb8d6fcf123da9b1fd7",
+ "hash": "61be041f24d598f169e47aac49e7a7afa1f928f3f76e4de5d99bd767aed09284",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "e4145ee8545f40a6a1d2c09d0f565bfa1e932fb8d22740453a45ecceb744d130",
+ "scriptVersion": "22dc9311bc81f1ef09e0c5767683bd253e59ebf3862b475b895c3ad3de53eaac",
  "form": "libraryHall",
  "lightmap": 1024,
  "texelsPerMetre": 13.74,
- "charts": 5,
- "lightMappedArea": 2653,
- "vertexLitArea": 11143,
- "triangles": 102696,
+ "charts": 25,
+ "lightMappedArea": 3055,
+ "vertexLitArea": 11861,
+ "triangles": 146024,
  "partTriangles": {
-  "lm": 312,
-  "vx": 102364,
+  "lm": 352,
+  "vx": 145652,
   "fx": 20
  },
  "hiddenFixtures": [],
@@ -28,7 +28,7 @@
   "z": 30.0
  },
  "report": {
-  "bookCells": 3179,
+  "bookCells": 2603,
   "blockParts": [
    "W2_TerraceS1",
    "W2_TerraceN2",
@@ -39,6 +39,12 @@
    "W2_LandingW",
    "W2_BookcaseF1"
   ],
+  "round3": {
+   "nearCells": 323,
+   "ladders": 4,
+   "columns": 98,
+   "balustradeBays": 76
+  },
   "vault": {
    "radius": 14.82,
    "crown": 30.82,
@@ -109,16 +115,16 @@
   ]
  },
  "bakeStats": {
-  "max": 7.347718715667725,
-  "p10": 0.1590583324432373,
-  "p50": 0.24969030916690826,
-  "p90": 0.37774956226348877,
-  "p99": 6.271721839904785,
-  "invalid": 5224
+  "max": 7.239924430847168,
+  "p10": 0.12545691430568695,
+  "p50": 0.2253170907497406,
+  "p90": 0.33911746740341187,
+  "p99": 6.190340518951416,
+  "invalid": 5229
  },
  "samples": 512,
- "bakeSeconds": 72.1,
- "totalSeconds": 74.8,
+ "bakeSeconds": 42.5,
+ "totalSeconds": 45.2,
  "sunTravel": {
   "x": -0.04915,
   "y": -0.98299,

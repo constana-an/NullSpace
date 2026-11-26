@@ -85,7 +85,11 @@ def load_rooms_cfg(level_id, room_id):
                      "shelfSocle", "shelfCoping", "shelfStep", "friezeHeight", "freeBookcases", "treadStep", "vaultStep", "shelfFillPower", "shelfFillHeight", "shelfDepthBy", "bookLightFloor",
                      # C5M N5 (bshapes.cenotaph_sphere)
                      "sphereRadius", "sphereCentre", "sphereRings", "clearBoxes", "stoneParts", "headroom", "starCount",
-                     "starCone", "pitTop", "pitSurface", "realtimeSun", "fillPos", "sarcophagus", "walkLamps", "walkLampSize"}
+                     "starCone", "pitTop", "pitSurface", "realtimeSun", "fillPos", "sarcophagus", "walkLamps", "walkLampSize",
+                     # C5M W2 round 3 (bshapes.library_round3 / library_colonnade / book_blocks / balustrade_bay)
+                     "round3", "paintKeep", "nearBooks", "colonnadeFrom", "colonnadeDepth", "colonnadeRadius",
+                     "antaWidth", "ladders", "ladderDepth", "caseKeys", "balustradeRail", "balustradeDepth",
+                     "balusterRadius", "balusterPitch", "frozenParts"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
