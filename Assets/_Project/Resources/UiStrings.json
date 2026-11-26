@@ -43,6 +43,7 @@
     { "key": "chapter.progress", "en": "{0}/{1}", "zh": "{0}/{1}" },
     { "key": "chapter.complete", "en": "CHAPTER {0} COMPLETE", "zh": "第 {0} 章完成" },
     { "key": "chapter.continueNext", "en": "CONTINUE TO CHAPTER {0}", "zh": "继续第 {0} 章" },
+    { "key": "chapter.nightLineComplete", "en": "Night line complete", "zh": "夜线完成" },
     { "key": "chapter.cardKicker", "en": "CHAPTER {0}", "zh": "第 {0} 章" },
     { "key": "chapter.cardSkip", "en": "PRESS ANY KEY TO SKIP", "zh": "按任意键跳过" },
     { "key": "chapter.ch1.title", "en": "THE TUTORIAL", "zh": "新手教程" },
@@ -298,6 +299,7 @@
     { "key": "connect.listSeparator", "en": ", ", "zh": "、" },
     { "key": "rotate.hint", "en": "ROTATE {0}   [{1}] switch   [{2}] rotate   [{3}] cancel   ({4}, [{5}])", "zh": "旋转 {0}   [{1}] 切换   [{2}] 旋转   [{3}] 取消   （{4}，[{5}]）" },
     { "key": "ending.title", "en": "NULL SPACE", "zh": "NULL SPACE" },
+    { "key": "ending.night.title", "en": "SUN AT MIDNIGHT", "zh": "午夜的太阳" },
     { "key": "ending.keys", "en": "[{0}] continue", "zh": "[{0}] 继续" },
     {"key": "fold.aimSource", "en": "FOLD: aim at a fold panel  {0}   [{1}] SELECT   [{2}] BACK", "zh": "折叠：瞄准折痕板  {0}   [{1}] 选择   [{2}] 返回"},
     {"key": "fold.chooseTarget", "en": "FOLD: {0} -> {1}   [{2}] TARGET   [{3}] FOLD   [{4}] BACK", "zh": "折叠：{0} -> {1}   [{2}] 切换目标   [{3}] 折叠   [{4}] 返回"},
@@ -364,6 +366,8 @@
     {"key": "hint.mirror", "en": "Aim at a mirror handle: [{0}] turns the mirror, hold [{0}] to see the next shadow.", "zh": "对准镜子的把手：按 [{0}] 转动镜子，按住 [{0}] 看下一档的影子。"},
     {"key": "hint.mirrorCrank", "en": "Aim at a mirror handle: [{0}] takes hold of it, then turn the mirror left / right.", "zh": "对准镜子的把手：按 [{0}] 握住，再向左 / 向右转动镜子。"},
     {"key": "mirror.crank", "en": "Turning the mirror: hold left / right ({0}). [{1}] lets go; the shadow becomes floor when you let go.", "zh": "正在转动镜子：按住 {0} 的左 / 右。按 [{1}] 放开，放开后影子才变成地面。"},
-    {"key": "hint.figure", "en": "Stand in the ring on the floor and look the way its triangle points. Hold still: the drawing becomes real.", "zh": "站进地上的环里，往环上三角的方向看，别动：画会变成实物。"}
+    {"key": "hint.figure", "en": "Stand in the ring on the floor and look the way its triangle points. Hold still: the drawing becomes real.", "zh": "站进地上的环里，往环上三角的方向看，别动：画会变成实物。"},
+    {"key": "hint.night", "en": "Night. Enter the hall through any other door and it is day again.", "zh": "夜。从别的门进大厅就是白天。"},
+    {"key": "night.star", "en": "Night star {0} / {1}", "zh": "夜星 {0} / {1}"}
   ]
 }
