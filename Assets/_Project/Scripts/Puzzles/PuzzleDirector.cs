@@ -185,6 +185,13 @@ namespace NullSpace.Puzzles
             if (ending == null) ending = FindAnyObjectByType<EndingDirector>();
             m_Respawn = player.GetComponent<PlayerRespawn>();
             m_Camera = player.GetComponentInChildren<PlayerCamera>();
+            // Ch5 night (P2): the level time, stars and night goal, runtime only and only in levels with sun.night.
+            if (graph.Layout != null && graph.Layout.HasNight)
+            {
+                m_Night = GetComponent<NightDirector>();
+                if (m_Night == null) m_Night = gameObject.AddComponent<NightDirector>();
+                m_Night.Init(this, graph, player, traversal);
+            }
             m_Goals.AddRange(FindObjectsByType<GoalZone>(FindObjectsSortMode.None));
             // Stuck hint (2026-11-14): judged at runtime from the live level, no scene data.
             if (GetComponent<StuckDetector>() == null) gameObject.AddComponent<StuckDetector>();
@@ -355,6 +362,12 @@ namespace NullSpace.Puzzles
         /// <summary>A reset or undo is queued; held interactions must not start before it is applied.</summary>
         public bool ResetPending => m_ResetPending || m_UndoPending;
 
+        /// <summary>Ch5 night §4.6: the last completion was the night goal (cleared by the full restart).</summary>
+        public bool NightEnding { get; private set; }
+        /// <summary>The level's night director (null without a night).</summary>
+        public NightDirector Night => m_Night;
+        NightDirector m_Night;
+
         void Update()
         {
             switch (State)
@@ -420,6 +433,7 @@ namespace NullSpace.Puzzles
             foreach (GoalZone goal in m_Goals)
             {
                 if (goal == null || !goal.Contains(feet)) continue;
+                if (m_Night != null && goal == m_Night.NightGoal && !m_Night.IsNight) continue; // §4.6: night only
                 BeginComplete(goal);
                 return;
             }
@@ -431,6 +445,8 @@ namespace NullSpace.Puzzles
             m_FadeOutLeft = 0f;
             CompletionSeconds = ElapsedSeconds;
             CompletionCount++;
+            NightEnding = m_Night != null && goal == m_Night.NightGoal;
+            if (NightEnding) GameProgress.Current.MarkC5NightEnding(); // §4.6 save flag
             m_Undo.Clear();
             m_RotationPoint = null;
             m_UndoPending = false;
@@ -530,6 +546,13 @@ namespace NullSpace.Puzzles
             {
                 if (m_UndoPoint != null) m_Anamorph.SyncGraph();
                 else m_Anamorph.ResetAll();
+            }
+            // Ch5 night §1.4: the whole-level reset ("restart the level") is Day with no stars and no latches; Undo keeps
+            // the time (§1.3).
+            if (m_Night != null && m_UndoPoint == null)
+            {
+                m_Night.RestartLevel();
+                NightEnding = false;
             }
             if (m_UndoPoint != null)
             {
@@ -632,6 +655,7 @@ namespace NullSpace.Puzzles
             snapshot.Apply(graph, MovableBody.All, m_Initial);
             if (m_Mirrors != null) m_Mirrors.ApplyYaws(snapshot.MirrorYaws(m_Layout));
             if (m_Anamorph != null) m_Anamorph.ApplyRealFigures(snapshot.figures); // Ch5 §2.3 (v2): graph follows the figures
+            if (m_Night != null) m_Night.Apply(snapshot); // Ch5 night §4.8: time, stars, latches restored (not a switch)
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
             PlaceAtCheckpoint(checkpoint);

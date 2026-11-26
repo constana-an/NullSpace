@@ -153,6 +153,8 @@ namespace NullSpace.UI
                 traversal.Traversed -= OnTraversed;
             }
             LightOnlyHatch.SteppedOn -= OnLightOnlyHatch;
+            NightDirector.NightFell -= OnNightFell;
+            NightDirector.StarLit -= OnNightStar;
             if (discovery != null) discovery.Discovered -= OnSpotted;
             if (m_Anamorph != null) m_Anamorph.FigureReal -= OnFigureReal;
             if (m_Mirrors != null)
@@ -200,6 +202,9 @@ namespace NullSpace.UI
                 traversal.Traversed += OnTraversed;
             }
             LightOnlyHatch.SteppedOn += OnLightOnlyHatch;
+            // Ch5 night §1 / §4.3 (static: the night director is added at runtime and may start after this).
+            NightDirector.NightFell += OnNightFell;
+            NightDirector.StarLit += OnNightStar;
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
             if (puzzle != null)
             {
@@ -470,6 +475,7 @@ namespace NullSpace.UI
                 case HintVerb.Cut: return UiText.Get(key, Key("Interact"));
                 case HintVerb.Mirror: return UiText.Get(key, Key("Interact"));
                 case HintVerb.Figure: return UiText.Get(key);
+                case HintVerb.Night: return UiText.Get(key);
                 case HintVerb.Scale: return UiText.Get(key, Key("ScaleMode"));
                 default: return "";
             }
@@ -482,13 +488,15 @@ namespace NullSpace.UI
             foreach (LevelHint hint in m_Hints)
             {
                 if (hint.Trigger != trigger || hint.Verb == HintVerb.Move) continue;
-                if (hint.Verb != HintVerb.Mirror && hint.Verb != HintVerb.Figure && !LevelInfo.IsAllowed(level, VerbOf(hint.Verb))) continue;
+                if (hint.Verb != HintVerb.Mirror && hint.Verb != HintVerb.Figure && hint.Verb != HintVerb.Night
+                    && !LevelInfo.IsAllowed(level, VerbOf(hint.Verb))) continue;
                 m_ActiveHint = hint.Verb;
                 m_ActiveKey = hint.Verb == HintVerb.Scan && trigger == HintTrigger.DoorSpotted ? "hint.scanSpotted"
                     : hint.Verb == HintVerb.Scan ? "hint.scan"
                     : hint.Verb == HintVerb.Rotate ? "hint.rotate" : hint.Verb == HintVerb.Fold ? "hint.fold"
                     : hint.Verb == HintVerb.Cut ? "hint.cut" : hint.Verb == HintVerb.Mirror ? "hint.mirrorCrank"
                     : hint.Verb == HintVerb.Figure ? "hint.figure"
+                    : hint.Verb == HintVerb.Night ? "hint.night"
                     : hint.Verb == HintVerb.Scale ? "hint.scale"
                     : "hint.connect";
                 m_ActiveUntil = Time.time + (hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
@@ -760,6 +768,12 @@ namespace NullSpace.UI
         }
 
         Func<string> m_ToastRender;
+
+        // Ch5 night: the first nightfall shows the NightFall hints; each lit star a toast "Night star n / total".
+        void OnNightFell() => Fire(HintTrigger.NightFall);
+
+        void OnNightStar(string id, int count, int total) =>
+            ShowToast(info: true, () => UiText.Get("night.star", count, total));
 
         void ShowToast(bool info, Func<string> render, float seconds = ToastSeconds)
         {

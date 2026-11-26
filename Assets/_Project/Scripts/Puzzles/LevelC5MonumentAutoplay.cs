@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
@@ -29,7 +30,8 @@ namespace NullSpace.Puzzles
         public override string LevelId => Id;
         public override float TimeoutSeconds => 1800f;
 
-        public static readonly string[] Segments = { "S", "HW", "W", "HE", "E", "HD", "D", "HN", "N" };
+        /// <summary>"HS" (Ch5 night §6): out through the hall's south door and back after D; a no-op without a night.</summary>
+        public static readonly string[] Segments = { "S", "HW", "W", "HE", "E", "HD", "D", "HS", "HN", "N" };
 
         /// <summary>Ends the run with a PASS after this segment (null = to the exit); "N5" = in the sphere, right after the
         /// star-hole door is revealed (zone-reset tests).</summary>
@@ -86,7 +88,7 @@ namespace NullSpace.Puzzles
             var steps = new Dictionary<string, Func<IEnumerator>>
             {
                 ["S"] = SegS, ["HW"] = SegHW, ["W"] = SegW, ["HE"] = SegHE, ["E"] = SegE,
-                ["HD"] = SegHD, ["D"] = SegD, ["HN"] = SegHN, ["N"] = SegN,
+                ["HD"] = SegHD, ["D"] = SegD, ["HS"] = SegHS, ["HN"] = SegHN, ["N"] = SegN,
             };
             for (int i = first; i < Segments.Length; i++)
             {
@@ -202,6 +204,27 @@ namespace NullSpace.Puzzles
             yield return RunPath(20f, new Vector3(0f, 0f, -5.5f), new Vector3(0f, 0f, -11.5f), new Vector3(11f, 0f, -13.5f));
             if (Passed == false) yield break;
             yield return Go("Socket_H1_D", "Room_D1");
+        }
+
+        /// <summary>
+        /// Ch5_Night_Amendment §1 / §6: D ends in the hall through the crypt door, so the hall is night; out through
+        /// <c>Socket_H1_S</c> into S4 (still night: S4 is not the hall) and straight back in = day again. Only in a level
+        /// with a night (P3 gives the monument one); counts no step, par unchanged.
+        /// </summary>
+        IEnumerator SegHS()
+        {
+            if (m_Graph.Layout == null || !m_Graph.Layout.HasNight) yield break;
+            if (!Check(LevelTime.LevelCurrent == TimeOfDay.Night, "back in the hall from the crypt: night")) yield break;
+            int moves = m_Puzzle.Moves;
+            yield return RunPath(20f, new Vector3(0f, 0f, -13.5f));
+            if (Passed == false) yield break;
+            yield return Go("Socket_H1_S", "Room_S4");
+            if (Passed == false) yield break;
+            if (!Check(LevelTime.LevelCurrent == TimeOfDay.Night, "S4 is not the hall: still night")) yield break;
+            yield return Go("Socket_S4_2", "Room_H1");
+            if (Passed == false) yield break;
+            if (!Check(LevelTime.LevelCurrent == TimeOfDay.Day, "back in through the south door: day")) yield break;
+            Check(m_Puzzle.Moves == moves, "the detour counts no step");
         }
 
         IEnumerator SegHN()

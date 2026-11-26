@@ -1,0 +1,193 @@
+{
+  "levelId": "Sandbox_Night_01",
+  "sun": {
+    "direction": { "x": 0, "y": -1, "z": 0 },
+    "night": { "direction": { "x": -0.9506608227964377, "y": -0.31, "z": -0.012 } }
+  },
+  "playerSpawn": { "position": { "x": 0, "y": 0, "z": -40 }, "yawDegrees": 0 },
+  "abilities": { "scan": false, "rotate": false, "connect": false, "fold": false },
+  "hints": [
+    { "on": "LevelStart", "show": "Move" },
+    { "on": "MirrorSpotted", "show": "Mirror" }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_H",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": { "x": 20, "y": 26, "z": 32 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_H_01", "wall": "North", "offset": -6, "elevation": 12 },
+        { "socketId": "Socket_H_D", "wall": "South", "offset": -6, "elevation": 12 },
+        { "socketId": "Socket_H_S", "wall": "South", "offset": 6, "elevation": 12 },
+        { "socketId": "Socket_H_N", "wall": "East", "offset": 11, "elevation": 13 }
+      ],
+      "fixtures": [
+        {
+          "id": "Bank_Near",
+          "type": "Block",
+          "center": { "x": 0, "y": 6, "z": -11 },
+          "size": { "x": 20, "y": 12, "z": 10 }
+        },
+        { "id": "Island", "type": "Block", "center": { "x": 3, "y": 6, "z": 1 }, "size": { "x": 5, "y": 12, "z": 4 } },
+        {
+          "id": "Bank_Far",
+          "type": "Block",
+          "center": { "x": -6, "y": 6, "z": 12 },
+          "size": { "x": 8, "y": 12, "z": 8 }
+        },
+        {
+          "id": "Moonwalk_Step",
+          "type": "Block",
+          "center": { "x": 9, "y": 12.5, "z": -7.5 },
+          "size": { "x": 2, "y": 1, "z": 3 }
+        },
+        {
+          "id": "Star_Platform",
+          "type": "Block",
+          "center": { "x": 8.85, "y": 6.5, "z": 1.5 },
+          "size": { "x": 2.3, "y": 13, "z": 3 }
+        },
+        {
+          "id": "Night_Landing",
+          "type": "Block",
+          "center": { "x": 8.5, "y": 6.5, "z": 11 },
+          "size": { "x": 3, "y": 13, "z": 4 }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_E",
+      "position": { "x": 40, "y": 0, "z": 0 },
+      "size": { "x": 6, "y": 4, "z": 6 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_E_01", "wall": "South", "offset": 0 }
+      ]
+    },
+    {
+      "roomId": "Room_A",
+      "position": { "x": 0, "y": 0, "z": -40 },
+      "size": { "x": 12, "y": 4, "z": 8 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_A_D", "wall": "North", "offset": -3 },
+        { "socketId": "Socket_A_S", "wall": "North", "offset": 3 }
+      ]
+    },
+    {
+      "roomId": "Room_N",
+      "position": { "x": 23, "y": 0, "z": 29 },
+      "size": { "x": 6, "y": 4, "z": 6 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_N_01", "wall": "West", "offset": 0 }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_H_01", "b": "Socket_E_01" },
+    { "a": "Socket_H_D", "b": "Socket_A_D" },
+    { "a": "Socket_H_S", "b": "Socket_A_S" },
+    { "a": "Socket_H_N", "b": "Socket_N_01" }
+  ],
+  "objects": [
+    { "id": "Box_Near", "type": "Box", "roomId": "Room_H", "position": { "x": -7, "y": 12, "z": -12 }, "size": 1 }
+  ],
+  "mirrors": [
+    {
+      "id": "M_1",
+      "roomId": "Room_H",
+      "position": { "x": 0, "y": 15.5, "z": -14.5 },
+      "tilt": 25.67,
+      "yawRange": [ -37.5, 37.5 ],
+      "initialYaw": -37.5,
+      "cranks": [
+        { "id": "Crank_Near", "position": { "x": 3, "y": 12, "z": -10 } },
+        { "id": "Crank_Island", "position": { "x": 1.1, "y": 12, "z": 0.4 } }
+      ]
+    }
+  ],
+  "shadowSurfaces": [
+    {
+      "id": "S_Chasm",
+      "roomId": "Room_H",
+      "rule": "Shadow",
+      "y": 12,
+      "area": { "xMin": -10, "xMax": 10, "zMin": -6, "zMax": 16 },
+      "pitReturn": "Pit_H",
+      "time": "day"
+    },
+    {
+      "id": "S_Moonwalk",
+      "roomId": "Room_H",
+      "rule": "Light",
+      "time": "night",
+      "y": 13,
+      "area": { "xMin": 7.75, "xMax": 10, "zMin": -6, "zMax": 0.5 },
+      "pitReturn": "Pit_H"
+    }
+  ],
+  "casters": [
+    {
+      "id": "P1",
+      "roomId": "Room_H",
+      "center": { "x": -3, "y": 16.5, "z": -8.5 },
+      "size": { "x": 1.6, "y": 9, "z": 1.6 }
+    },
+    {
+      "id": "P2",
+      "roomId": "Room_H",
+      "center": { "x": 3.5, "y": 16.5, "z": 1 },
+      "size": { "x": 1.6, "y": 9, "z": 1.6 }
+    }
+  ],
+  "pits": [
+    {
+      "id": "Pit_H",
+      "roomId": "Room_H",
+      "center": { "x": 0, "y": 4.5, "z": 5 },
+      "size": { "x": 20, "y": 9, "z": 22 },
+      "returnTo": { "x": 0, "y": 12, "z": -12.5 }
+    }
+  ],
+  "goal": { "roomId": "Room_E", "center": { "x": 0, "y": 0, "z": 0.5 }, "size": { "x": 2, "y": 1, "z": 2 } },
+  "timeSwitch": { "roomId": "Room_H", "nightDoors": [ "Socket_H_D" ] },
+  "zones": [
+    {
+      "id": "H",
+      "rooms": [ "Room_H", "Room_E", "Room_A", "Room_N" ],
+      "checkpoints": [
+        {
+          "id": "cp_H",
+          "roomId": "Room_A",
+          "center": { "x": 0, "y": 0, "z": 0 },
+          "size": { "x": 2, "y": 2, "z": 2 },
+          "spawn": { "x": 0, "y": 0, "z": 0 }
+        }
+      ]
+    }
+  ],
+  "nightStars": [
+    {
+      "id": "Star_H",
+      "zone": "H",
+      "trigger": { "roomId": "Room_H", "center": { "x": 8.75, "y": 13, "z": 1.5 }, "size": { "x": 1.5, "y": 1, "z": 1.5 } }
+    }
+  ],
+  "figures": [
+    {
+      "id": "F_Night_Bridge",
+      "shape": "Bridge",
+      "time": "night",
+      "requires": { "nightStars": [ "Star_H" ] },
+      "eye": { "x": 8.75, "y": 14.65, "z": 1.5 },
+      "lookAt": { "x": 8.75, "y": 13, "z": 6 },
+      "from": { "x": 8.75, "y": 13, "z": 2.75 },
+      "to": { "x": 8.75, "y": 13, "z": 9.25 },
+      "width": 1.6,
+      "pit": "Pit_H"
+    }
+  ],
+  "nightGoal": { "roomId": "Room_N", "center": { "x": 0, "y": 0, "z": 0 }, "size": { "x": 2, "y": 1, "z": 2 } }
+}

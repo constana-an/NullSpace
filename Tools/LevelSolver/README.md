@@ -538,6 +538,28 @@ longer needs them stripped; Fold / Cut socket kinds are accepted without project
 只是 C# 会把消息再包一层 `Level '<id>': `（房间消息再包 `Room '<id>': `），Python 每个前缀只打一次。
 `tests/test_ch5_check.py` 逐条对应 `Ch5LayoutTests.cs`。
 
+## Chapter 5 night (Ch5_Night_Amendment)
+
+Levels that declare `sun.night` and `timeSwitch` enable the night model (`Ch5NightState` in `ch5_model.py`). In `--json` output, each state includes three additional fields:
+
+* `time`: `"Day"` or `"Night"` (starts `"Day"` at level start; switches only upon arriving in `timeSwitch.roomId`, becoming `"Night"` if the entry socket is in `timeSwitch.nightDoors` and `"Day"` otherwise).
+* `stars`: sorted list of lit `nightStars` ids.
+* `latched`: sorted list of latched power source ids (`"latch": true`).
+
+New zone-scoped CLI flags (all require `--zone`, and require a level with `sun.night`):
+
+* `--time day|night` — time of day at the zone start (`Day` if omitted).
+* `--stars A,B` — comma-separated `nightStars` ids already lit at the zone start.
+* `--zone-goal-star ID` — repeatable; requires night star `ID` to be lit at the goal.
+* `--night-goal` — sets the goal to the level's `nightGoal` room reached at `"Night"` (requires `nightGoal.roomId`).
+
+Moves and forbids:
+
+* Move `star ID` — lights a trigger-based night star `ID` at night when a reachable patch lies inside its `trigger` box (sensor-based stars light on the move whose edge transitions the sensor to its `when` state).
+* `--forbid star` / `--forbid star:ID` — forbids all `star` moves or the `star` move for `ID`.
+
+`check_ch5.check_aperture_margins` validates every aperture in every reachable pose under both `"Day"` and `"Night"` lights for levels with `sun.night`, raising `Ch5Error` if `abs(dot(-light, normal) - 0.2) < APERTURE_MARGIN` (`0.05`) unless `(levelId, aperture_id, pose, time)` is entered in `APERTURE_MARGIN_ACCEPTED` in `check_ch5.py` with the reason the near-threshold facing cannot matter.
+
 ## Fixture checks and legacy tools
 
 | Fixture | Shortest abstract actions | Shortest sequences |

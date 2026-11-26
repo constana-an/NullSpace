@@ -49,6 +49,8 @@ namespace NullSpace.Core
             /// <summary>One-shot presentation moments already shown in this save (e.g. ch5's dome closing, A8).
             /// Cleared by a new game (<see cref="ClearSeen"/>); absent in older saves.</summary>
             public List<string> seen = new List<string>();
+            /// <summary>Ch5_Night_Amendment §4.6: the chapter 5 night ending has been reached. Absent (false) in older saves.</summary>
+            public bool c5NightEnding;
         }
 
         /// <summary>Tests and autoplay: save somewhere other than the player's file. Null = default location.</summary>
@@ -417,6 +419,17 @@ namespace NullSpace.Core
                     m_Data.chaptersCompleted.Add(chapter.Id);
             foreach (string levelId in LevelSequence.Levels) GetOrAdd(levelId).completed = true;
             m_Data.gameCompleted = true;
+            Save();
+        }
+
+        /// <summary>Ch5_Night_Amendment §4.6: the chapter 5 night ending has been reached in this save.</summary>
+        public bool C5NightEnding => m_Data.c5NightEnding;
+
+        /// <summary>Records the chapter 5 night ending (saved at once; idempotent).</summary>
+        public void MarkC5NightEnding()
+        {
+            if (m_Data.c5NightEnding) return;
+            m_Data.c5NightEnding = true;
             Save();
         }
 

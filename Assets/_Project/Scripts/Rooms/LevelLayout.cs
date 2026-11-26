@@ -1266,6 +1266,19 @@ namespace NullSpace.Rooms
         /// room's shell (<see cref="NullSpace.Spatial.SunOcclusion"/>). Default false = every sun-facing skylight shines (Ch3).
         /// </summary>
         public bool occlusion;
+        /// <summary>
+        /// Ch5_Night_Amendment §3: <c>"night": { "direction": {…} }</c>, the moon. JsonUtility gives a missing
+        /// <c>night</c> as an all-default instance, so presence is a non-zero direction (<see cref="HasNight"/>).
+        /// </summary>
+        public NightSunLayout night = new NightSunLayout();
+        public bool HasNight => night != null && night.direction != Vector3.zero;
+    }
+
+    /// <summary>Ch5_Night_Amendment §3: the moon's direction of travel (unit, pointing down).</summary>
+    [Serializable]
+    public class NightSunLayout
+    {
+        public Vector3 direction;
     }
 
     /// <summary>An unglazed square opening. Wall elevation is its centre, unlike a door/window sill.</summary>
@@ -1278,6 +1291,11 @@ namespace NullSpace.Rooms
         public float offsetZ;
         public float elevation;
         public float size = 1.2f;
+        /// <summary>
+        /// Ch5_Night_Amendment §3 / §4.5: this aperture alone gets the <see cref="NullSpace.Spatial.SunOcclusion"/> query
+        /// (scaled rooms at their current factor). Cannot be combined with the level's <see cref="SunLayout.occlusion"/>.
+        /// </summary>
+        public bool occlusion;
 
         public WallSide Side => Enum.TryParse(wall, true, out WallSide side) && Enum.IsDefined(typeof(WallSide), side)
             ? side : throw new FormatException($"Aperture '{id}' has invalid wall '{wall}'.");
@@ -1458,6 +1476,8 @@ namespace NullSpace.Rooms
         public PlateLayout plate;
         /// <summary>Sensor only: socket ids powered while lit.</summary>
         public List<string> powers = new List<string>();
+        /// <summary>Sensor only, Ch5_Night_Amendment §4.4: once lit it stays powered until a full restart (night levels only).</summary>
+        public bool latch;
         /// <summary>True for a Tray that really has a plate. JsonUtility instantiates a missing <see cref="plate"/> as a non-null empty object, so test this, not null.</summary>
         public bool HasPlate => IsTray && plate != null && !string.IsNullOrEmpty(plate.id);
 
@@ -1568,6 +1588,8 @@ namespace NullSpace.Rooms
         public string id;
         /// <summary>Socket ids powered by this plate. Targets are validated against the whole level.</summary>
         public List<string> powers = new List<string>();
+        /// <summary>Ch5_Night_Amendment §4.4: once pressed it stays powered until a full restart (night levels only).</summary>
+        public bool latch;
     }
 
     /// <summary>

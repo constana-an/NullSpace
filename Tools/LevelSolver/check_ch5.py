@@ -58,18 +58,26 @@ def f02(v):
 
 # ---------------------------------------------------------------- unknown / duplicate keys (LevelJsonKeys.cs)
 
-CH5_KEYS = ('"scale"', '"figures"', '"pits"', '"mirrors"', '"shadowSurfaces"', '"casters"')
+CH5_KEYS = ('"scale"', '"figures"', '"pits"', '"mirrors"', '"shadowSurfaces"', '"casters"', '"nightStars"', '"timeSwitch"',
+            '"nightGoal"', '"night"')
 VECTOR = ('x', 'y', 'z')
 SCALE_KEYS = ('levels', 'initial')
 FIGURE_KEYS = ('id', 'shape', 'socket', 'eye', 'lookAt', 'posTolerance', 'angleTolerance', 'hold', 'pose', 'timed',
-               'from', 'to', 'width', 'pit')
+               'from', 'to', 'width', 'pit', 'time', 'requires')
+REQUIRES_KEYS = ('nightStars',)
 POSE_KEYS = ('roomId', 'pose')
 PIT_KEYS = ('id', 'roomId', 'center', 'size', 'returnTo')
 MIRROR_KEYS = ('id', 'roomId', 'position', 'tilt', 'yawRange', 'initialYaw', 'wideRange', 'cranks')
 CRANK_KEYS = ('id', 'position')
-SURFACE_KEYS = ('id', 'roomId', 'rule', 'y', 'area', 'pitReturn', 'mirror')
+SURFACE_KEYS = ('id', 'roomId', 'rule', 'y', 'area', 'pitReturn', 'mirror', 'time')
 AREA_KEYS = ('xMin', 'xMax', 'zMin', 'zMax')
 CASTER_KEYS = ('id', 'roomId', 'center', 'size')
+# Ch5_Night_Amendment §3
+NIGHT_SUN_KEYS = ('direction',)
+TIME_SWITCH_KEYS = ('roomId', 'nightDoors')
+STAR_KEYS = ('id', 'zone', 'trigger', 'sensor', 'when')
+TRIGGER_KEYS = ('roomId', 'center', 'size')
+NIGHT_GOAL_KEYS = ('roomId', 'center', 'size')
 
 
 class Pairs(list):
@@ -149,6 +157,8 @@ def check_keys(text_or_level):
     def figure(o, where):
         for v in ('eye', 'lookAt', 'from', 'to'):
             _vec(o, v, where)
+        if isinstance(o.get('requires'), Pairs):
+            _keys(o.get('requires'), where + ' requires', REQUIRES_KEYS)
         if isinstance(o.get('pose'), Pairs):
             _keys(o.get('pose'), where + ' pose', POSE_KEYS)
 
@@ -179,6 +189,24 @@ def check_keys(text_or_level):
     each('mirrors', 'mirror', MIRROR_KEYS, mirror)
     each('shadowSurfaces', 'shadow surface', SURFACE_KEYS, surface)
     each('casters', 'caster', CASTER_KEYS, caster)
+
+    def star(o, where):
+        if isinstance(o.get('trigger'), Pairs):
+            _keys(o.get('trigger'), where + ' trigger', TRIGGER_KEYS)
+            _vec(o.get('trigger'), 'center', where + ' trigger')
+            _vec(o.get('trigger'), 'size', where + ' trigger')
+
+    each('nightStars', 'night star', STAR_KEYS, star)
+    sun = root.get('sun')
+    if isinstance(sun, Pairs) and isinstance(sun.get('night'), Pairs):
+        _keys(sun.get('night'), f"Level '{level}': sun night", NIGHT_SUN_KEYS)
+        _vec(sun.get('night'), 'direction', f"Level '{level}': sun night")
+    if isinstance(root.get('timeSwitch'), Pairs):
+        _keys(root.get('timeSwitch'), f"Level '{level}': timeSwitch", TIME_SWITCH_KEYS)
+    if isinstance(root.get('nightGoal'), Pairs):
+        _keys(root.get('nightGoal'), f"Level '{level}': nightGoal", NIGHT_GOAL_KEYS)
+        for v in ('center', 'size'):
+            _vec(root.get('nightGoal'), v, f"Level '{level}': nightGoal")
 
 
 # ---------------------------------------------------------------- level model helpers (LevelLayout / GreyboxRoomSolver)
@@ -490,11 +518,73 @@ def initial_yaw(mirror):
     return float(mirror.get('initialYaw', 0.0))      # JsonUtility: a missing float is 0 (the C# cannot tell)
 
 
-def light_at(level, mirror, yaw):
-    return G.step_light(sun_direction(level), g(mirror, 'tilt', 25.0), yaw)
+def light_at(level, mirror, yaw, time='Day'):
+    """Reflected light of a mirror at a yaw. Day: the sun, always a light (validation keeps it falling). Night
+    (Ch5_Night_Amendment §2.2): the moon, or None when the mirror catches no moonlight - it hits the mirror's back
+    (dot(moon, normal) >= 0) or the reflection is (nearly) flat or rising (L.y > NO_LIGHT_Y)."""
+    if time == 'Day':
+        return G.step_light(sun_direction(level), g(mirror, 'tilt', 25.0), yaw)
+    moon = night_direction(level)
+    if moon is None:
+        raise ValueError(f"Level '{level.get('levelId')}' has no sun.night")
+    n = G.mirror_normal(g(mirror, 'tilt', 25.0), yaw)
+    if float(np.dot(moon, n)) >= 0.0:
+        return None
+    light = G.reflect(moon, n)
+    return None if light[1] > NO_LIGHT_Y else light
 
 
-def check_windows(level_id, mirror_id, windows, min_width=MIN_WINDOW):
+# ---------------------------------------------------------------- night (Ch5_Night_Amendment)
+
+TIMES = ('Day', 'Night')
+NO_LIGHT_Y = -0.2          # §2.2: a reflection with L.y above this is no light (the day rule's flat limit, §3.2)
+APERTURE_MARGIN = 0.05     # §10 T2: an aperture's facing (dot) may not sit this close to the 0.2 threshold
+# (levelId, aperture id, pose, time) -> why a facing within APERTURE_MARGIN of the threshold cannot matter
+APERTURE_MARGIN_ACCEPTED = {}
+
+
+def night_direction(level):
+    night = (level.get('sun') or {}).get('night')
+    if not night:
+        return None
+    d = v3(night.get('direction'))
+    n = float(np.linalg.norm(d))
+    return d / n if n > 1e-9 else None
+
+
+def has_night(level):
+    return bool((level.get('sun') or {}).get('night'))
+
+
+def light_direction(level, time):
+    """Unit light direction at a time (the authored sun need not be unit: Monument's has length 1.014)."""
+    d = sun_direction(level) if time == 'Day' else night_direction(level)
+    return d / float(np.linalg.norm(d))
+
+
+def figure_time(figure):
+    """'day' (default: valid at any time, the existing figures) or 'night' (shown, judged and solid only at night)."""
+    return str(figure.get('time') or 'day').lower()
+
+
+def figure_present(figure, time):
+    return figure_time(figure) != 'night' or time == 'Night'
+
+
+def surface_time(surface):
+    return str(surface.get('time') or 'both').lower()
+
+
+def surface_present(surface, time):
+    t = surface_time(surface)
+    return t == 'both' or t == time.lower()
+
+
+def surface_times(level, surface):
+    return [t for t in (TIMES if has_night(level) else ('Day',)) if surface_present(surface, t)]
+
+
+def check_windows(level_id, mirror_id, windows, min_width=MIN_WINDOW, time='Day'):
     """§3 width rule over the solver's merged windows [(lo, hi, links)] in yaw order; `links` is one set per box
     placement of what the mirror's surfaces join there. A window narrower than `min_width` (hi - lo between its first
     and last sample: the conservative width) may only offer what one of its neighbours already offers for every
@@ -509,7 +599,7 @@ def check_windows(level_id, mirror_id, windows, min_width=MIN_WINDOW):
         if any(within(links, n) for n in near):
             continue
         new = sorted(set().union(*links) - set().union(*(set().union(*n) for n in near)))
-        raise Ch5Error(f"Level '{level_id}': mirror '{mirror_id}': window [{fnum(lo)}, {fnum(hi)}] is "
+        raise Ch5Error(f"Level '{level_id}': mirror '{mirror_id}'{' at night' if time == 'Night' else ''}: window [{fnum(lo)}, {fnum(hi)}] is "
                        f"{fnum(hi - lo)} degrees wide (< {fnum(min_width)}) but offers what neither neighbour does"
                        + (f": {new[:4]}" if new else " (a new combination)") + '.')
 
@@ -849,12 +939,12 @@ def _validate_surfaces(ctx, warnings):
         if mirror is None:
             raise Ch5Error(f"{label}: room '{room['roomId']}' must hold exactly one mirror, or the surface must name one ('mirror')."
                            if not s.get('mirror') else f"{label} names unknown mirror '{s['mirror']}'.")
-        for yaw in yaw_samples(mirror):
+        for yaw in yaw_samples(mirror) if surface_present(s, 'Day') else ():
             if light_at(ctx.level, mirror, yaw)[1] > -0.2:
                 raise Ch5Error(f"{label}: mirror '{mirror['id']}' yaw {fnum(yaw)} sends the sun (nearly) flat or upward; "
                                f"the light must fall onto the surface.")
         surface_rooms.add(room['roomId'])
-        unlit = unlit_steps(ctx.level, s)
+        unlit = unlit_steps(ctx.level, s) if surface_present(s, 'Day') else []
         if unlit:
             warnings.append(f"Level '{ctx.lid}': shadow surface '{s['id']}': mirror '{mirror['id']}' lets no light onto it "
                             f"at {len(unlit)} sampled yaws ({fnum(unlit[0])} .. {fnum(unlit[-1])}).")
@@ -882,7 +972,7 @@ def _validate_surfaces(ctx, warnings):
 
 
 def has_ch5_data(level):
-    if any(level.get(k) for k in ('figures', 'pits', 'mirrors', 'shadowSurfaces', 'casters')):
+    if any(level.get(k) for k in ('figures', 'pits', 'mirrors', 'shadowSurfaces', 'casters', 'nightStars', 'timeSwitch')):
         return True
     return any(is_scalable(r) for r in level.get('rooms') or [])
 
@@ -906,4 +996,154 @@ def check(level, warnings=None):
     _validate_figures(ctx)
     _validate_mirrors(ctx)
     _validate_surfaces(ctx, warnings)
+    _validate_night(ctx)
     return warnings
+
+
+def _sources(level):
+    """{id: (room, fixture or plate dict, 'sensor' | 'plate')} of every power source (LevelLayout fixtures)."""
+    out = {}
+    for room in level.get('rooms') or []:
+        for f in room.get('fixtures') or []:
+            if str(f.get('type', '')).lower() == 'sensor' and f.get('id'):
+                out[f['id']] = (room, f, 'sensor')
+            elif isinstance(f.get('plate'), dict) and f['plate'].get('id'):
+                out[f['plate']['id']] = (room, f['plate'], 'plate')
+    return out
+
+
+def _validate_night(ctx):
+    """Ch5_Night_Amendment §3: every night field, and none of them without sun.night."""
+    level, lid = ctx.level, ctx.lid
+    sources = _sources(level)
+    night = has_night(level)
+    figures = level.get('figures') or []
+    surfaces = level.get('shadowSurfaces') or []
+    stars = level.get('nightStars') or []
+    sun = level.get('sun') or {}
+    for room in level.get('rooms') or []:
+        for a in room.get('apertures') or []:
+            if a.get('occlusion') and sun.get('occlusion'):
+                raise Ch5Error(f"Level '{lid}': aperture '{a.get('id')}' has occlusion, which cannot be combined with "
+                               f"the level's sun.occlusion (§3).")
+    if not night:
+        used = [k for k in ('timeSwitch', 'nightStars', 'nightGoal') if level.get(k)]
+        used += [f"figure '{f.get('id')}' time night" for f in figures if figure_time(f) == 'night']
+        used += [f"figure '{f.get('id')}' requires" for f in figures if f.get('requires')]
+        used += [f"shadow surface '{s.get('id')}' time {s.get('time')}" for s in surfaces if s.get('time')]
+        used += [f"source '{sid}' latch" for sid, (_, o, _) in sources.items() if o.get('latch')]
+        used += [f"hint on {h.get('on')}" for h in level.get('hints') or [] if h.get('on') == 'NightFall' or h.get('show') == 'Night']
+        if used:
+            raise Ch5Error(f"Level '{lid}': {used[0]} needs sun.night (a level without night may not use night fields).")
+        return
+    d = v3((sun.get('night') or {}).get('direction'))
+    if abs(float(np.linalg.norm(d)) - 1.0) > 1e-3 or d[1] >= 0:
+        raise Ch5Error(f"Level '{lid}': sun.night.direction {fvec(d)} must be a unit vector pointing down (y < 0).")
+    ts = level.get('timeSwitch') or {}
+    if not ts:
+        raise Ch5Error(f"Level '{lid}': a level with sun.night needs timeSwitch.")
+    room = ctx.room(ts.get('roomId'))
+    if room is None:
+        raise Ch5Error(f"Level '{lid}': timeSwitch names unknown room '{ts.get('roomId')}'.")
+    if is_rotatable(room) or is_scalable(room):
+        raise Ch5Error(f"Level '{lid}': timeSwitch room '{room['roomId']}' must be neither rotatable nor scalable.")
+    own = {d.get('socketId') for d in room.get('doors') or []}
+    doors = ts.get('nightDoors') or []
+    if not doors:
+        raise Ch5Error(f"Level '{lid}': timeSwitch.nightDoors must name at least one door of '{room['roomId']}'.")
+    for sid in doors:
+        if sid not in own:
+            raise Ch5Error(f"Level '{lid}': timeSwitch night door '{sid}' is not a door of room '{room['roomId']}'.")
+    if len(set(doors)) != len(doors):
+        raise Ch5Error(f"Level '{lid}': timeSwitch.nightDoors lists a door twice.")
+    zones = {z.get('id'): set(z.get('rooms') or []) for z in level.get('zones') or []}
+    star_ids, star_zones = set(), {}
+    for k, st in enumerate(stars):
+        sid = st.get('id')
+        if not sid:
+            raise Ch5Error(f"Level '{lid}': night star #{k} is missing 'id'.")
+        label = f"Level '{lid}': night star '{sid}'"
+        if sid in star_ids:
+            raise Ch5Error(f"Level '{lid}': duplicate night star id '{sid}'.")
+        star_ids.add(sid)
+        if zones:
+            z = st.get('zone')
+            if z not in zones:
+                raise Ch5Error(f"{label} names unknown zone '{z}'.")
+            if z in star_zones:
+                raise Ch5Error(f"{label}: zone '{z}' already has night star '{star_zones[z]}' (at most one per zone).")
+            star_zones[z] = sid
+        trig, sensor = st.get('trigger'), st.get('sensor')
+        if bool(trig) == bool(sensor):
+            raise Ch5Error(f"{label} needs exactly one of 'trigger' and 'sensor'.")
+        if trig:
+            tr = ctx.room(trig.get('roomId'))
+            if tr is None:
+                raise Ch5Error(f"{label}: trigger names unknown room '{trig.get('roomId')}'.")
+            if min(v3(trig.get('size'))) <= 0:
+                raise Ch5Error(f"{label}: trigger size must be positive.")
+            if zones and tr['roomId'] not in zones[st.get('zone')]:
+                raise Ch5Error(f"{label}: trigger room '{tr['roomId']}' is not in zone '{st.get('zone')}'.")
+            if st.get('when'):
+                raise Ch5Error(f"{label}: 'when' is only for sensor stars.")
+        else:
+            src = sources.get(sensor)
+            if src is None or src[2] != 'sensor':
+                raise Ch5Error(f"{label} names unknown sensor '{sensor}'.")
+            if st.get('when') not in ('lit', 'dark'):
+                raise Ch5Error(f"{label}: when must be 'lit' or 'dark'.")
+            if zones and src[0]['roomId'] not in zones[st.get('zone')]:
+                raise Ch5Error(f"{label}: sensor '{sensor}' is not in zone '{st.get('zone')}'.")
+    for f in figures:
+        label = f"Level '{lid}': figure '{f.get('id')}'"
+        if figure_time(f) not in ('day', 'night'):
+            raise Ch5Error(f"{label} has unknown time '{f.get('time')}' (day | night).")
+        req = f.get('requires') or {}
+        if req:
+            if figure_time(f) != 'night':
+                raise Ch5Error(f"{label}: requires is only for night figures.")
+            for star in req.get('nightStars') or []:
+                if star not in star_ids:
+                    raise Ch5Error(f"{label} requires unknown night star '{star}'.")
+    for s in surfaces:
+        if surface_time(s) not in ('both', 'day', 'night'):
+            raise Ch5Error(f"Level '{lid}': shadow surface '{s.get('id')}' has unknown time '{s.get('time')}' (both | day | night).")
+    for sid, (_, o, kind) in sources.items():
+        if 'latch' in o and not isinstance(o['latch'], bool):
+            raise Ch5Error(f"Level '{lid}': source '{sid}' latch must be true or false.")
+    goal = level.get('nightGoal')
+    if goal:
+        gr = ctx.room(goal.get('roomId'))
+        if gr is None:
+            raise Ch5Error(f"Level '{lid}': nightGoal names unknown room '{goal.get('roomId')}'.")
+        if is_rotatable(gr):
+            raise Ch5Error(f"Level '{lid}': nightGoal room '{gr['roomId']}' must not be rotatable.")
+        if min(v3(goal.get('size'))) <= 0:
+            raise Ch5Error(f"Level '{lid}': nightGoal size must be positive.")
+    check_aperture_margins(level)
+
+
+def check_aperture_margins(level):
+    """§10 T2: in every reachable pose of its room and under each light, an aperture's facing dot(-light, normal)
+    keeps APERTURE_MARGIN from LightBeamSolver.FacingThreshold (0.2), unless APERTURE_MARGIN_ACCEPTED explains it.
+    Only levels with sun.night (the rule came with the moon)."""
+    if not has_night(level):
+        return
+    from pose24 import ALL24
+    from physical_model import NORMAL
+    lid = level.get('levelId')
+    for room in level.get('rooms') or []:
+        apertures = room.get('apertures') or []
+        if not apertures:
+            continue
+        for pose in reachable_poses(room):
+            m = ALL24[pose]
+            for a in apertures:
+                n = m @ np.array(NORMAL[a['wall']], float)
+                for time in TIMES:
+                    dot = float(np.dot(-light_direction(level, time), n))
+                    if abs(dot - 0.2) < APERTURE_MARGIN and (lid, a.get('id'), pose, time) not in APERTURE_MARGIN_ACCEPTED:
+                        raise Ch5Error(f"Level '{lid}': aperture '{a.get('id')}' of room '{room['roomId']}' in pose {pose} "
+                                       f"faces the {'sun' if time == 'Day' else 'moon'} at {dot:.3f}, within "
+                                       f"{APERTURE_MARGIN} of the 0.2 threshold; move it or explain it in "
+                                       f"APERTURE_MARGIN_ACCEPTED.")

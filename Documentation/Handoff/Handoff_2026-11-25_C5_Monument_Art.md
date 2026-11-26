@@ -65,7 +65,7 @@
 - **Unity 互斥**：跑测试用 `Tools/verify.sh`（带锁、自动排队）；直接开 Editor / 跑构建前确认没有别的 Unity 进程在同一工程（`pgrep -fl "^/Applications/Unity/Hub/Editor/.*Unity"`）。Blender 编译器自带 `BLENDER_LOCK`。
 - **占屏 / 帧时测量**要先问用户（或 lead）"可以测"再跑，用户离开电脑、开盖、插电；合盖用电池会睡眠，`caffeinate` 拦不住。
 - **全量 PlayMode 会放声音 5–10 分钟**，开跑前告诉用户。
-- **并行中的改动**：lead 正在让外部代理清理镜子旧的 `yawSteps` 离散路径（会改 `Rendering/BoulleeMirrorArt.cs`、`BoulleeMirrorLight.cs`、`MirrorController` 等）。这两个美术文件暂时别动；lead 合并后会通知，届时 rebase。
+- **并行中的改动**：清理镜子旧的 `yawSteps` 离散路径（改了 `Rendering/BoulleeMirrorArt.cs`、`BoulleeMirrorLight.cs`、`MirrorController` 等）已在 main 上完成（`4239583`，2026-11-25 验收），美术会话从当前 main 开分支即可。
 - 提交：逐个路径 `git add`，**不要 `git add -A`**；提交信息说明目的，结尾 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`；**不推送**（用户点头才推）。
 - 用户的规矩：美术 Blender 优先（建模、UV、贴图、烘焙都在 Blender），Unity 只做玩法和实时光；给用户看的图必须是引擎内带光影的渲染；不用百分比自评；不改系统设置。
 - 文档：每轮写进 `Chapter5_Boullee_Direction.md` 新节（§21 起），被打断前把进度写进去。

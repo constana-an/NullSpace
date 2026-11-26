@@ -73,6 +73,11 @@ namespace NullSpace.Rooms
 
         /// <summary>(source socket, target socket, result) after the mapping is applied.</summary>
         public event Action<string, string, TraversalResult> Traversed;
+        /// <summary>
+        /// The player has just been placed in the target room (both paths, on the frame of the crossing, before
+        /// <see cref="Traversed"/>): (arrival room id, arrival = exit socket id). Ch5 night §1.2: the only time switch.
+        /// </summary>
+        public event Action<string, string> Arriving;
         /// <summary>Raised with the target socket when its exit box is blocked.</summary>
         public event Action<string> Blocked;
         /// <summary>
@@ -356,6 +361,7 @@ namespace NullSpace.Rooms
             if (r.ExitCategory == DoorCategory.Floor) graph.SetForcedSolid(m_Target, true);
             RoomShell targetRoom = graph.RoomOf(m_Target);
             if (targetRoom != null) graph.Graph.DiscoverRoom(targetRoom.RoomId);
+            if (targetRoom != null) Arriving?.Invoke(targetRoom.RoomId, m_Target);
 
             m_Applied = true;
             m_Last = r.Position;

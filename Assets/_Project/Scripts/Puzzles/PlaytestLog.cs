@@ -237,7 +237,9 @@ namespace NullSpace.Puzzles
             Write("level_complete", $"time={F(puzzle.CompletionSeconds)} total={F(Time.time - m_SceneStart)} " +
                                     $"rotations={puzzle.Rotations} connects={puzzle.Connects} folds={puzzle.Folds} cuts={puzzle.Cuts} " +
                                     $"scales={puzzle.Scales} mirrors={puzzle.MirrorTurns} moves={puzzle.Moves} " +
-                                    $"traversals={puzzle.Traversals} resets={puzzle.ResetCount}");
+                                    $"traversals={puzzle.Traversals} resets={puzzle.ResetCount}" +
+                                    // Ch5 night §4.6: which ending, and how many night stars (levels with a night only)
+                                    (puzzle.Night != null ? $" ending={(puzzle.NightEnding ? "night" : "day")} stars={puzzle.Night.Stars.Count}" : ""));
 
         void Write(string evt, string fields)
         {

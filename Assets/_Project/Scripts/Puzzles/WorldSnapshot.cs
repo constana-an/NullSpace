@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using NullSpace.Core;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
 using UnityEngine;
@@ -28,6 +29,10 @@ namespace NullSpace.Puzzles
     /// Version 3 (Ch5_Mirror_Continuous_Amendment §2, 2026-11-24): a mirror is stored by its yaw (<c>yaw</c>, degrees).
     /// Version 2 files still load without crashing: their legacy <c>step</c> can no longer be converted, so
     /// <see cref="MirrorYaws"/> puts those mirrors at <c>initialYaw</c> with one warning.
+    ///
+    /// Ch5_Night_Amendment §4.8 adds <see cref="time"/>, the lit <see cref="nightStars"/> and the <see cref="latched"/>
+    /// power sources (still version 3: the fields are additive). Files without them load as Day, no stars, nothing
+    /// latched (the runtime then latches whatever is powered now). Zone resets never touch them.
     /// </summary>
     [Serializable]
     public sealed class WorldSnapshot
@@ -97,6 +102,15 @@ namespace NullSpace.Puzzles
         /// <see cref="StateText"/>, not touched by <see cref="Apply"/>; <see cref="RoomVisitLog"/> restores it.
         /// </summary>
         public List<string> visited = new List<string>();
+        /// <summary>Ch5_Night_Amendment §4.8: "Day" | "Night"; empty (older files) = Day.</summary>
+        public string time = "";
+        /// <summary>Ch5_Night_Amendment §4.8: lit night star ids, sorted.</summary>
+        public List<string> nightStars = new List<string>();
+        /// <summary>Ch5_Night_Amendment §4.8: latched power source ids (sensors / plates with latch), sorted.</summary>
+        public List<string> latched = new List<string>();
+
+        /// <summary>The saved time (an unreadable value reads as Day; <see cref="ValidateMechanics"/> rejects it).</summary>
+        public TimeOfDay Time => LevelTime.TryParse(time, out TimeOfDay t) ? t : TimeOfDay.Day;
 
         // Zone lookup for StateText(zoneId): filled by Capture / Bind from the level layout; never serialized.
         [NonSerialized] Dictionary<string, string> m_SocketZone;
@@ -104,6 +118,8 @@ namespace NullSpace.Puzzles
         [NonSerialized] Dictionary<string, string> m_BoxHomeZone;
         [NonSerialized] Dictionary<string, string> m_MirrorZone;
         [NonSerialized] Dictionary<string, string> m_FigureZone;
+        [NonSerialized] Dictionary<string, string> m_StarZone;
+        [NonSerialized] Dictionary<string, string> m_SourceZone;
         /// <summary>Loaded from a v2 file: <see cref="mirrors"/> hold steps, not yaws.</summary>
         [NonSerialized] bool m_MirrorStepsOnly;
         [NonSerialized] HashSet<string> m_WarnedV2Mirrors;
@@ -191,6 +207,17 @@ namespace NullSpace.Puzzles
                 foreach (MirrorLayout mirror in layout.mirrors) m_MirrorZone[mirror.id] = layout.ZoneOf(mirror.roomId);
             if (layout.figures != null)
                 foreach (FigureLayout figure in layout.figures) m_FigureZone[figure.id] = layout.ZoneOf(layout.FigureRoomId(figure));
+            m_StarZone = new Dictionary<string, string>();
+            if (layout.nightStars != null)
+                foreach (NightStarLayout star in layout.nightStars)
+                    if (star?.id != null) m_StarZone[star.id] = star.zone;
+            m_SourceZone = new Dictionary<string, string>();
+            foreach (RoomLayout room in layout.rooms)
+                foreach (FixtureLayout fixture in room.fixtures)
+                {
+                    if (fixture.IsSensor && fixture.id != null) m_SourceZone[fixture.id] = layout.ZoneOf(room.roomId);
+                    else if (fixture.HasPlate) m_SourceZone[fixture.plate.id] = layout.ZoneOf(room.roomId);
+                }
         }
 
         /// <summary>
@@ -230,6 +257,19 @@ namespace NullSpace.Puzzles
         {
             figures = realFigures != null ? new List<string>(realFigures) : new List<string>();
             figures.Sort(StringComparer.Ordinal);
+        }
+
+        /// <summary>
+        /// Ch5_Night_Amendment §4.8: records the night state the runtime owns (time, lit stars, latched sources). Lists are
+        /// sorted; null = none.
+        /// </summary>
+        public void RecordNight(TimeOfDay timeOfDay, IEnumerable<string> litStars, IEnumerable<string> latchedSources)
+        {
+            time = LevelTime.ToText(timeOfDay);
+            nightStars = litStars != null ? new List<string>(litStars) : new List<string>();
+            nightStars.Sort(StringComparer.Ordinal);
+            latched = latchedSources != null ? new List<string>(latchedSources) : new List<string>();
+            latched.Sort(StringComparer.Ordinal);
         }
 
         /// <summary>
@@ -285,6 +325,23 @@ namespace NullSpace.Puzzles
                     throw new FormatException($"World snapshot names unknown figure '{id}'.");
                 if (!seen.Add("figure " + id)) throw new FormatException($"World snapshot lists figure '{id}' twice.");
             }
+            // Ch5_Night_Amendment §4.8
+            if (!LevelTime.TryParse(time, out TimeOfDay saved))
+                throw new FormatException($"World snapshot has unknown time '{time}' (Day | Night).");
+            if (saved == TimeOfDay.Night && !layout.HasNight)
+                throw new FormatException("World snapshot is at night, but the level has no sun.night.");
+            foreach (string id in nightStars ?? new List<string>())
+            {
+                if (id == null || layout.NightStar(id) == null) throw new FormatException($"World snapshot names unknown night star '{id}'.");
+                if (!seen.Add("star " + id)) throw new FormatException($"World snapshot lists night star '{id}' twice.");
+            }
+            List<string> latchable = layout.LatchSourceIds();
+            foreach (string id in latched ?? new List<string>())
+            {
+                if (id == null || !latchable.Contains(id))
+                    throw new FormatException($"World snapshot latches '{id}', which is not a latch power source.");
+                if (!seen.Add("latch " + id)) throw new FormatException($"World snapshot latches '{id}' twice.");
+            }
         }
 
         public string ToJson() => JsonUtility.ToJson(this, prettyPrint: true);
@@ -328,6 +385,9 @@ namespace NullSpace.Puzzles
             snapshot.rooms ??= new List<RoomPoseData>();
             snapshot.boxes ??= new List<BoxData>();
             snapshot.visited ??= new List<string>();
+            snapshot.time ??= "";
+            snapshot.nightStars ??= new List<string>();
+            snapshot.latched ??= new List<string>();
             return snapshot;
         }
 
@@ -429,6 +489,8 @@ namespace NullSpace.Puzzles
             bool Box(string id) => zoneId == null || (m_BoxHomeZone.TryGetValue(id ?? "", out string z) && z == zoneId);
             bool Mirror(string id) => zoneId == null || (m_MirrorZone.TryGetValue(id ?? "", out string z) && z == zoneId);
             bool Figure(string id) => zoneId == null || (m_FigureZone.TryGetValue(id ?? "", out string z) && z == zoneId);
+            bool Star(string id) => zoneId == null || (m_StarZone != null && m_StarZone.TryGetValue(id ?? "", out string z) && z == zoneId);
+            bool Latch(string id) => zoneId == null || (m_SourceZone != null && m_SourceZone.TryGetValue(id ?? "", out string z) && z == zoneId);
 
             var lines = new List<string>();
             foreach (RoomGraph.SnapshotLink link in graph.links)
@@ -451,6 +513,13 @@ namespace NullSpace.Puzzles
                 foreach (string id in figures) if (Figure(id)) lines.Add($"figure {id}");
             foreach (RoomPoseData pose in rooms)
                 if (Room(pose.roomId)) lines.Add($"room {pose.roomId} pose={pose.pose} turns={pose.quarterTurns}");
+            // Ch5_Night_Amendment §4.8: the time is level-wide (whole-level text only, and only when it is night, so
+            // day snapshots read exactly as before); stars by their zone, latches by their source's room.
+            if (zoneId == null && Time == TimeOfDay.Night) lines.Add("time night");
+            if (nightStars != null)
+                foreach (string id in nightStars) if (Star(id)) lines.Add($"star {id}");
+            if (latched != null)
+                foreach (string id in latched) if (Latch(id)) lines.Add($"latched {id}");
             foreach (BoxData box in boxes)
                 if (Box(box.id))
                 {

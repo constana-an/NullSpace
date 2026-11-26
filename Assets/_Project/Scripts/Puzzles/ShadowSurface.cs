@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NullSpace.Core;
 using NullSpace.Rooms;
 using UnityEngine;
 
@@ -50,6 +51,19 @@ namespace NullSpace.Puzzles
         public int RecomputeCount { get; private set; }
         public Texture2D Mask => m_Mask;
         public Renderer SurfaceRenderer => surfaceRenderer;
+        /// <summary>Ch5 night §4.2: the surface exists at the current level time (always true in levels without a night).</summary>
+        public bool IsPresent => Model == null || Model.PresentNow;
+        /// <summary>
+        /// Ch5 night §2.3: the surface exists but its mirror catches no light at the committed yaw — the whole surface is
+        /// fog (no cell solid, nothing to stand on). Art reads this (and <see cref="ShownFog"/> while the crank turns).
+        /// </summary>
+        public bool IsFog => Model != null && Model.PresentNow && !float.IsNaN(Yaw) && !Model.HasLightAtYaw(Yaw);
+        /// <summary>Fog at the yaw the picture shows (differs from <see cref="IsFog"/> while the crank turns).</summary>
+        public bool ShownFog => Model != null && Model.PresentNow && !float.IsNaN(ShownYaw) && !Model.HasLightAtYaw(ShownYaw);
+        /// <summary>The level time the surface is judged at (Day unless the night director set it).</summary>
+        public TimeOfDay CurrentTime => Model != null ? Model.CurrentTime : TimeOfDay.Day;
+        /// <summary>Raised after a time change re-evaluated the surface (art: presence / fog may have changed).</summary>
+        public event System.Action<ShadowSurface> TimeApplied;
 
         bool[] m_Solid, m_Shown;
         Texture2D m_Mask;
@@ -105,7 +119,7 @@ namespace NullSpace.Puzzles
             if (Model == null) return;
             if (!force && !float.IsNaN(ShownYaw) && Mathf.Abs(yaw - ShownYaw) < MirrorLayout.YawSample - 1e-4f) return;
             ShownYaw = yaw;
-            m_Shown = Model.SolidAtYaw(yaw, BoxCasters());
+            m_Shown = Model.SolidNow(yaw, BoxCasters());
             UploadMask();
             MaskRedrawCount++;
         }
@@ -113,7 +127,19 @@ namespace NullSpace.Puzzles
         /// <summary>Walkable at <paramref name="world"/> (x / z) now: a platform or a solid cell.</summary>
         public bool IsSolidAt(Vector3 world) => Model != null && Model.IsSolidAt(m_Solid, world);
 
-        public bool IsOnBridge(Vector3 feet) => Model != null && Model.IsOnBridge(feet);
+        public bool IsOnBridge(Vector3 feet) => Model != null && Model.PresentNow && Model.IsOnBridge(feet);
+
+        /// <summary>
+        /// Ch5 night: judges the surface at <paramref name="time"/> from now on (presence §4.2, the moon's reflection,
+        /// fog §2.3) and recomputes cells, colliders, mask and look at once. Only the night director calls it.
+        /// </summary>
+        public void SetTime(TimeOfDay time)
+        {
+            if (Model == null) return;
+            Model.CurrentTime = time;
+            if (!float.IsNaN(Yaw)) Recompute();
+            TimeApplied?.Invoke(this);
+        }
 
         void LateUpdate()
         {
@@ -157,8 +183,8 @@ namespace NullSpace.Puzzles
             foreach (MovableBody body in MovableBody.All)
                 if (body != null && InMyRoom(body)) m_Boxes.Add((body, body.transform.position));
             List<(Vector3 center, Vector3 size)> boxes = BoxCasters();
-            m_Solid = Model.SolidAtYaw(Yaw, boxes);
-            if (m_Shown != null) m_Shown = Model.SolidAtYaw(ShownYaw, boxes);
+            m_Solid = Model.SolidNow(Yaw, boxes);
+            if (m_Shown != null) m_Shown = Model.SolidNow(ShownYaw, boxes);
             RebuildColliders();
             UploadMask();
             RecomputeCount++;
@@ -199,6 +225,47 @@ namespace NullSpace.Puzzles
             m_Mask.Apply(updateMipmaps: false);
             if (surfaceRenderer != null) Feed(surfaceRenderer, preview: false);
             foreach (Renderer fog in fogRenderers) if (fog != null) Feed(fog, preview: false);
+            ApplyTimeLook();
+        }
+
+        // Ch5 night look (greybox; the art line restyles it). Touched only once the surface has been judged at night or
+        // is time-gated, so day-only levels keep their renderers exactly as generated.
+        Material m_GridMaterial;
+        static Material s_FogMaterial;
+        bool m_TimeLookApplied;
+
+        void ApplyTimeLook()
+        {
+            if (Model == null || (!m_TimeLookApplied && Model.CurrentTime == TimeOfDay.Day && Model.TimeText == Spatial.NightRules.BothSurface)) return;
+            m_TimeLookApplied = true;
+            bool present = Model.PresentNow;
+            bool fog = present && !float.IsNaN(ShownYaw) && !Model.HasLightAtYaw(ShownYaw);
+            if (surfaceRenderer != null)
+            {
+                surfaceRenderer.enabled = present;
+                if (m_GridMaterial == null) m_GridMaterial = surfaceRenderer.sharedMaterial;
+                Material wanted = fog ? FogMaterial() : m_GridMaterial;
+                if (wanted != null && surfaceRenderer.sharedMaterial != wanted) surfaceRenderer.sharedMaterial = wanted;
+            }
+            foreach (Renderer r in fogRenderers) if (r != null) r.enabled = present;
+        }
+
+        /// <summary>§2.3 greybox fog: a faint cold grey, translucent, no grid.</summary>
+        public static Material FogMaterial()
+        {
+            if (s_FogMaterial != null) return s_FogMaterial;
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null) return null;
+            var m = new Material(shader) { name = "MAT_Night_Fog_Greybox", renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent };
+            m.SetColor("_BaseColor", new Color(0.72f, 0.78f, 0.86f, 0.22f));
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            return s_FogMaterial = m;
         }
 
         void Feed(Renderer target, bool preview)

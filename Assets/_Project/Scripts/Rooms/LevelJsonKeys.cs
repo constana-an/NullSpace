@@ -14,22 +14,33 @@ namespace NullSpace.Rooms
     /// </summary>
     internal static class LevelJsonKeys
     {
-        static readonly string[] s_Ch5Keys = { "\"scale\"", "\"figures\"", "\"pits\"", "\"mirrors\"", "\"shadowSurfaces\"", "\"casters\"" };
+        static readonly string[] s_Ch5Keys =
+        {
+            "\"scale\"", "\"figures\"", "\"pits\"", "\"mirrors\"", "\"shadowSurfaces\"", "\"casters\"",
+            "\"nightStars\"", "\"timeSwitch\"", "\"nightGoal\"", "\"night\""
+        };
 
         static readonly string[] Vector = { "x", "y", "z" };
         static readonly string[] ScaleKeys = { "levels", "initial" };
         static readonly string[] FigureKeys =
         {
             "id", "shape", "socket", "eye", "lookAt", "posTolerance", "angleTolerance", "hold", "pose", "timed",
-            "from", "to", "width", "pit"
+            "from", "to", "width", "pit", "time", "requires"
         };
+        static readonly string[] RequiresKeys = { "nightStars" };
         static readonly string[] PoseKeys = { "roomId", "pose" };
         static readonly string[] PitKeys = { "id", "roomId", "center", "size", "returnTo" };
         static readonly string[] MirrorKeys = { "id", "roomId", "position", "tilt", "yawRange", "initialYaw", "wideRange", "cranks" };
         static readonly string[] CrankKeys = { "id", "position" };
-        static readonly string[] SurfaceKeys = { "id", "roomId", "rule", "y", "area", "pitReturn", "mirror" };
+        static readonly string[] SurfaceKeys = { "id", "roomId", "rule", "y", "area", "pitReturn", "mirror", "time" };
         static readonly string[] AreaKeys = { "xMin", "xMax", "zMin", "zMax" };
         static readonly string[] CasterKeys = { "id", "roomId", "center", "size" };
+        // Ch5_Night_Amendment §3
+        static readonly string[] NightSunKeys = { "direction" };
+        static readonly string[] TimeSwitchKeys = { "roomId", "nightDoors" };
+        static readonly string[] StarKeys = { "id", "zone", "trigger", "sensor", "when" };
+        static readonly string[] TriggerKeys = { "roomId", "center", "size" };
+        static readonly string[] NightGoalKeys = { "roomId", "center", "size" };
 
         /// <summary>Throws <see cref="FormatException"/> for an unknown or duplicate key inside chapter 5 data.</summary>
         public static void Check(string json)
@@ -54,6 +65,7 @@ namespace NullSpace.Rooms
             Each(root, "figures", level, "figure", FigureKeys, (o, where) =>
             {
                 foreach (string v in new[] { "eye", "lookAt", "from", "to" }) Vec(o, v, where);
+                if (o.Get("requires") is Obj requires) Keys(requires, where + " requires", RequiresKeys);
                 if (o.Get("pose") is Obj pose) Keys(pose, where + " pose", PoseKeys);
             });
             Each(root, "pits", level, "pit", PitKeys, (o, where) =>
@@ -81,6 +93,25 @@ namespace NullSpace.Rooms
                 Vec(o, "center", where);
                 Vec(o, "size", where);
             });
+
+            Each(root, "nightStars", level, "night star", StarKeys, (o, where) =>
+            {
+                if (!(o.Get("trigger") is Obj trigger)) return;
+                Keys(trigger, where + " trigger", TriggerKeys);
+                Vec(trigger, "center", where + " trigger");
+                Vec(trigger, "size", where + " trigger");
+            });
+            if (root.Get("sun") is Obj sun && sun.Get("night") is Obj night)
+            {
+                Keys(night, $"Level '{level}': sun night", NightSunKeys);
+                Vec(night, "direction", $"Level '{level}': sun night");
+            }
+            if (root.Get("timeSwitch") is Obj timeSwitch) Keys(timeSwitch, $"Level '{level}': timeSwitch", TimeSwitchKeys);
+            if (root.Get("nightGoal") is Obj nightGoal)
+            {
+                Keys(nightGoal, $"Level '{level}': nightGoal", NightGoalKeys);
+                foreach (string v in new[] { "center", "size" }) Vec(nightGoal, v, $"Level '{level}': nightGoal");
+            }
         }
 
         static void Each(Obj root, string array, string level, string what, string[] allowed, Action<Obj, string> inner)

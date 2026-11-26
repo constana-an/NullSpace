@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Rooms;
 using UnityEngine;
@@ -90,6 +91,40 @@ namespace NullSpace.Puzzles
                 figure.Bind(m_Graph, player, Layout.levelId);
                 figure.RealChanged += OnRealChanged;
             }
+            // Ch5 night §4.1: only levels with a night gate figures; everything else is exactly as before.
+            if (Layout.HasNight)
+            {
+                foreach (AnamorphFigure figure in m_Figures)
+                    figure.ConfigureTime(Layout.figures.Find(f => f.id == figure.Id).IsNightFigure);
+                SetTime(TimeOfDay.Day, null);
+            }
+        }
+
+        /// <summary>
+        /// Ch5 night §4.1: each figure's presence at <paramref name="time"/> and its <c>requires</c> against
+        /// <paramref name="litStars"/>, then the graph (a revealed night door is concealed again by day, as
+        /// ch5_model.concealed). Called by the night director on every time change, star and load.
+        /// </summary>
+        public void SetTime(TimeOfDay time, NightStarSet litStars)
+        {
+            if (Layout == null || !Layout.HasNight) return;
+            foreach (AnamorphFigure figure in m_Figures)
+            {
+                if (figure == null) continue;
+                FigureLayout f = Layout.figures.Find(x => x.id == figure.Id);
+                List<string> need = f.HasRequires ? f.requires.nightStars : null;
+                bool met = need == null || (litStars != null && litStars.ContainsAll(need));
+                string missing = null;
+                if (!met)
+                {
+                    var lacking = new List<string>();
+                    foreach (string id in need) if (litStars == null || !litStars.Contains(id)) lacking.Add(id);
+                    missing = string.Join(",", lacking);
+                }
+                figure.SetNightState(f.PresentAt(time), met, missing);
+            }
+            SyncGraph();
+            Physics.SyncTransforms();
         }
 
         void OnDestroy()
@@ -117,7 +152,7 @@ namespace NullSpace.Puzzles
             foreach (AnamorphFigure f in m_Figures)
             {
                 if (f == null || !f.IsDoor) continue;
-                if (f.IsReal) g.Reveal(f.SocketId);
+                if (f.IsSolid) g.Reveal(f.SocketId);
                 else g.Conceal(f.SocketId);
             }
         }
