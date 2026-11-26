@@ -86,7 +86,7 @@ KEYS = {
     "hall_floor": (TEX["HallFloor"], "#BCB8B0", None),
     # C5M (W2 library): book rows (gen_books.py: the colour is the texture's own, so the tint is the neutral grey it
     # prints and the bake uses BAKE_ALBEDO; u = BOOK_SPAN metres per repeat, v = one shelf row: bshapes.book_cell)
-    "books": (TEX["Books"], "#929292", None),
+    "books": (TEX["Books"], "#ADADAD", None),
     # the bookcases' frame (uprights, shelf boards, the socle and the coping of each case): the walls' dressed stone a
     # step lighter at the front, darker in the reveals
     "case": (TEX["Smooth"], "#C2BEB6", 1.5),
@@ -166,7 +166,7 @@ def tint(key):
 
 BOOK_SPAN = 2.0
 # keys whose texture carries its own colour: the bake's bounce albedo is the texture's true mean (gen_books.py prints it)
-BAKE_ALBEDO = {"books": (0.1004, 0.0542, 0.0314)}
+BAKE_ALBEDO = {"books": (0.1493, 0.0833, 0.0468)}
 
 
 def albedo_linear(key):

@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_D1",
- "hash": "5871c9e92dc169f0b1125657a4c3bf3aa473df76ba6aaf30aba1bb356c8718ca",
+ "hash": "d477559d223a789c0e9991bba0b082154b33791d004377df0193985d0911c0bc",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "99e49ec5183aeccb56884ac58d9ecce92e908078f728b28a1397fa6bfada0b0d",
+ "scriptVersion": "4f89a6165686703dd46e2dcb558bdcd7412e899ff3e9c8d01a19163630cd8e70",
  "form": "box",
  "lightmap": 512,
  "texelsPerMetre": 15.12,
@@ -56,15 +56,15 @@
   "stoneFixtures": 20
  },
  "bakeStats": {
-  "max": 8.642820358276367,
+  "max": 8.642821311950684,
   "p10": 0.025992678478360176,
   "p50": 0.06667007505893707,
-  "p90": 0.10259056091308594,
+  "p90": 0.10259056836366653,
   "p99": 0.2276640385389328,
   "invalid": 1096
  },
  "samples": 512,
- "bakeSeconds": 10.3,
- "totalSeconds": 10.5,
+ "bakeSeconds": 10.4,
+ "totalSeconds": 10.6,
  "night": true
 }

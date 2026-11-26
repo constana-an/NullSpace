@@ -23,6 +23,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
 TARGET_MEAN = 0.62
 W, H = 2048, 512
 BOOK_SPAN = 2.0            # metres per repeat along the shelf (bpal "books")
+SPINE_GAIN = 1.45          # W2 review (user): spines lighter than the leather swatches (the case frame read, the books did not)
 
 LEATHER = ["#5E2622", "#6E3427", "#4A2C1F", "#7A4A2C", "#3E3A26", "#4F5233", "#2F3A3C", "#3A3F4E", "#8C7454",
            "#B9A98A", "#6B5A40", "#55402F", "#742E2A", "#2E2A26", "#9A8462"]
@@ -46,7 +47,7 @@ def hexc(h):
 def make(rng):
     px_m = W / BOOK_SPAN
     col = np.zeros((H, W, 3))
-    back = srgb_to_lin(hexc("#1C1814"))
+    back = srgb_to_lin(hexc("#3A322A"))
     col[:] = back
     height = np.zeros((H, W))          # spine relief (0 gap .. 1 crown of the spine)
     ao = np.full((H, W), 0.35)
@@ -57,15 +58,15 @@ def make(rng):
         n_set = int(rng.choice([1, 1, 1, 1, 2, 2, 3, 4, 5, 7]))
         base = srgb_to_lin(hexc(LEATHER[int(rng.integers(len(LEATHER)))]))
         bw = rng.uniform(0.022, 0.055)
-        bh = rng.uniform(0.70, 0.93)
+        bh = rng.uniform(0.82, 0.96)
         for k in range(n_set):
             if x >= W:
                 break
-            if rng.random() < 0.07:        # a gap
-                x += int(rng.uniform(0.01, 0.05) * px_m)
+            if rng.random() < 0.03:        # a gap
+                x += int(rng.uniform(0.005, 0.02) * px_m)
                 continue
             w = int(max(8, (bw * rng.uniform(0.93, 1.07) if n_set > 1 else rng.uniform(0.018, 0.065)) * px_m))
-            h = (bh * rng.uniform(0.98, 1.02)) if n_set > 1 else rng.uniform(0.62, 0.94)
+            h = (bh * rng.uniform(0.98, 1.02)) if n_set > 1 else rng.uniform(0.80, 0.97)
             c = base * (rng.uniform(0.85, 1.12) if n_set > 1 else 1.0)
             if n_set == 1:
                 c = srgb_to_lin(hexc(LEATHER[int(rng.integers(len(LEATHER)))])) * rng.uniform(0.8, 1.15)
@@ -83,7 +84,7 @@ def make(rng):
                 # rounded spine: darker towards the edges
                 shade = 0.62 + 0.38 * np.sin(np.pi * np.clip(t, 0.02, 0.98)) ** 0.6
                 v = rows[ok] / H
-                pix = np.outer(np.ones(len(r_)), c * shade)
+                pix = np.outer(np.ones(len(r_)), c * shade * SPINE_GAIN)
                 # gilt bands near the head and tail, a darker label between them
                 hb = (np.abs(v - h * 0.88) < 0.012) | (np.abs(v - h * 0.84) < 0.006) | (np.abs(v - h * 0.10) < 0.010)
                 lab = (v > h * 0.66) & (v < h * 0.78)
@@ -93,15 +94,15 @@ def make(rng):
                 pix *= (1.0 + 0.05 * np.sin(rows[ok] * 0.37 + xi * 1.3))[:, None]
                 col[r_, c_] = pix
                 height[r_, c_] = np.sin(np.pi * np.clip(t, 0.0, 1.0)) ** 0.5
-                ao[r_, c_] = 0.75 + 0.25 * np.sin(np.pi * np.clip(t, 0.0, 1.0))
+                ao[r_, c_] = 0.88 + 0.12 * np.sin(np.pi * np.clip(t, 0.0, 1.0))
                 rough[r_, c_] = 0.62 if not hb.any() else 0.62
                 rough[r_[hb], c_[hb]] = 0.45
-            x = x1 + (1 if rng.random() < 0.5 else 0)
+            x = x1 + (1 if rng.random() < 0.25 else 0)
     # the board above casts a shadow on the top of the row; the board under the books a thin contact line
     v = np.linspace(0.0, 1.0, H)[:, None]
-    ao *= np.clip(0.55 + 0.45 * (1.0 - v) / 0.25, 0.55, 1.0) ** 0.8
+    ao *= np.clip(0.75 + 0.25 * (1.0 - v) / 0.25, 0.75, 1.0) ** 0.8
     ao[:3] *= 0.6
-    col *= ao[:, :, None] ** 0.6
+    # (W2 review: the AO lives in the trim map only; the shader multiplies it in, so the colour carries none)
     return col, height, ao, rough
 
 
