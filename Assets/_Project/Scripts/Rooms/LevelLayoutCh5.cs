@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NullSpace.Core;
 using NullSpace.Spatial;
 using UnityEngine;
 
@@ -29,7 +30,8 @@ namespace NullSpace.Rooms
         {
             get
             {
-                if (figures?.Count > 0 || pits?.Count > 0 || mirrors?.Count > 0 || shadowSurfaces?.Count > 0 || casters?.Count > 0)
+                if (figures?.Count > 0 || pits?.Count > 0 || mirrors?.Count > 0 || shadowSurfaces?.Count > 0 || casters?.Count > 0
+                    || nightStars?.Count > 0 || HasTimeSwitch)
                     return true;
                 if (rooms != null)
                     foreach (RoomLayout room in rooms)
@@ -75,6 +77,7 @@ namespace NullSpace.Rooms
             ValidateFigures(sockets);
             ValidateMirrors();
             ValidateShadowSurfaces();
+            ValidateNight();
         }
 
         // ---------------------------------------------------------------- §1.2 room scale
@@ -425,13 +428,15 @@ namespace NullSpace.Rooms
                                       ?? throw new FormatException(string.IsNullOrEmpty(surface.mirror)
                                           ? $"{label}: room '{room.roomId}' must hold exactly one mirror, or the surface must name one ('mirror')."
                                           : $"{label} names unknown mirror '{surface.mirror}'.");
-                List<float> yaws = mirror.YawSamples();
+                // Night amendment §2.4: the flat-sun rule (and the unlit warning) only for surfaces that exist by day.
+                bool byDay = surface.PresentAt(TimeOfDay.Day);
+                List<float> yaws = byDay ? mirror.YawSamples() : new List<float>();
                 for (int k = 0; k < yaws.Count; k++)
                     if (LightAt(mirror, yaws[k]).y > -0.2f)
                         throw new FormatException(
                             $"{label}: mirror '{mirror.id}' yaw {F(yaws[k])} sends the sun (nearly) flat or upward; the light must fall onto the surface.");
                 surfaceRooms.Add(room.roomId);
-                WarnUnlitYaws(surface, mirror);
+                if (byDay) WarnUnlitYaws(surface, mirror);
             }
 
             var casterIds = new HashSet<string>(StringComparer.Ordinal);
@@ -629,11 +634,32 @@ namespace NullSpace.Rooms
         public float width = 1.6f;
         /// <summary>Bridge figures, optional: the pit below (falling in returns the player to its near bank).</summary>
         public string pit;
+        /// <summary>
+        /// Ch5_Night_Amendment §3 / §4.1: "day" (default: valid at any time, every existing figure) or "night" (shown,
+        /// judged and solid only at night). Only levels with <c>sun.night</c> may write "night".
+        /// </summary>
+        public string time;
+        /// <summary>Night figures only, optional: night stars that must be lit before it can assemble (§4.1).</summary>
+        public FigureRequiresLayout requires = new FigureRequiresLayout();
 
         public bool IsDoor => string.Equals(shape, DoorShape, StringComparison.OrdinalIgnoreCase);
         public bool IsBridge => string.Equals(shape, BridgeShape, StringComparison.OrdinalIgnoreCase);
         public bool HasPose => pose != null && !string.IsNullOrEmpty(pose.roomId);
         public Vector3 ViewDirection => (lookAt - eye).normalized;
+        /// <summary>The figure's time, lower case (check_ch5.figure_time): "day" when absent.</summary>
+        public string TimeText => string.IsNullOrEmpty(time) ? NightRules.DayFigure : time.ToLowerInvariant();
+        public bool IsNightFigure => TimeText == NightRules.NightFigure;
+        /// <summary>JsonUtility gives a missing <see cref="requires"/> as an all-default instance: present = stars listed.</summary>
+        public bool HasRequires => requires != null && requires.nightStars != null && requires.nightStars.Count > 0;
+        /// <summary>§4.1: shown / judged / solid at <paramref name="t"/> (check_ch5.figure_present).</summary>
+        public bool PresentAt(TimeOfDay t) => NightRules.FigurePresent(TimeText, t);
+    }
+
+    /// <summary>Ch5_Night_Amendment §3: <c>"requires": { "nightStars": ["Star_S"] }</c>.</summary>
+    [Serializable]
+    public class FigureRequiresLayout
+    {
+        public List<string> nightStars = new List<string>();
     }
 
     /// <summary>Ch5 §2.1.5: <c>"pose": { "roomId": "Room_R", "pose": 6 }</c>, a <see cref="RoomPose.Index"/> (0–23).</summary>
@@ -722,9 +748,15 @@ namespace NullSpace.Rooms
         public string pitReturn;
         /// <summary>Optional mirror id; default = the only mirror in the room.</summary>
         public string mirror;
+        /// <summary>Ch5_Night_Amendment §3 / §4.2: "both" (default) | "day" | "night". Only levels with <c>sun.night</c>.</summary>
+        public string time;
 
         public bool IsShadowRule => string.IsNullOrEmpty(rule) || string.Equals(rule, ShadowRule, StringComparison.OrdinalIgnoreCase);
         public bool IsLightRule => string.Equals(rule, LightRule, StringComparison.OrdinalIgnoreCase);
+        /// <summary>The surface's time, lower case (check_ch5.surface_time): "both" when absent.</summary>
+        public string TimeText => string.IsNullOrEmpty(time) ? NightRules.BothSurface : time.ToLowerInvariant();
+        /// <summary>§4.2: exists (collides, shows) at <paramref name="t"/> (check_ch5.surface_present).</summary>
+        public bool PresentAt(TimeOfDay t) => NightRules.SurfacePresent(TimeText, t);
     }
 
     [Serializable]

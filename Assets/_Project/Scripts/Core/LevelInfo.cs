@@ -65,7 +65,9 @@ namespace NullSpace.Core
         /// <summary>Ch5 §5: an anamorph standpoint marker came into view (P2 raises it).</summary>
         FigureSpotted,
         /// <summary>Ch5 §5: a mirror (or its crank) came into view (P2 raises it).</summary>
-        MirrorSpotted
+        MirrorSpotted,
+        /// <summary>Ch5_Night_Amendment §3: the level turned to night for the first time (needs <c>sun.night</c>; P2 raises it).</summary>
+        NightFall
     }
 
     /// <summary>What a hint teaches.</summary>
@@ -82,7 +84,9 @@ namespace NullSpace.Core
         /// <summary>Ch5 §5: turning a mirror at its crank (tap) and previewing (hold). Not a verb: no ability switch.</summary>
         Mirror,
         /// <summary>Ch5 §5: an anamorph stand marker — stand in the ring, look where the arrow points. Not a verb: no switch.</summary>
-        Figure
+        Figure,
+        /// <summary>Ch5_Night_Amendment §3: the first-night hint (needs <c>sun.night</c>). Not a verb: no ability switch.</summary>
+        Night
     }
 
     /// <summary>Level JSON <c>hints: [{ "on": "FirstTraversal", "show": "Scan" }]</c>. Each fires once per level.</summary>

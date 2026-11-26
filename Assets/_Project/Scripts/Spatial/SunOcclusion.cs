@@ -54,6 +54,11 @@ namespace NullSpace.Spatial
         public sealed class Room
         {
             public string Id;
+            /// <summary>
+            /// World position of the room (floor-top centre, <see cref="RoomLayout.position"/>): the point a scalable shell
+            /// scales about (Ch5_Night_Amendment §4.5).
+            /// </summary>
+            public Vector3 Position;
             /// <summary>Room-local outer box of the solid shell and interior volume.</summary>
             public Bounds Outer, Inner;
             public readonly List<Opening> Openings = new List<Opening>();
@@ -76,7 +81,7 @@ namespace NullSpace.Spatial
                 var inner = new Bounds();
                 // No ceiling: the outer box ends at the wall tops (= the interior top), so the top is open.
                 inner.SetMinMax(new Vector3(-s.x * 0.5f, 0f, -s.z * 0.5f), new Vector3(s.x * 0.5f, s.y, s.z * 0.5f));
-                var room = new Room { Id = layout.roomId, Outer = outer, Inner = inner };
+                var room = new Room { Id = layout.roomId, Position = layout.position, Outer = outer, Inner = inner };
                 float t = layout.wallThickness;
                 foreach (ApertureLayout aperture in layout.apertures)
                 {
@@ -132,6 +137,36 @@ namespace NullSpace.Spatial
                 if (room.Id == apertureRoom) continue;
                 Matrix4x4 m = worldToLocal(room.Id);
                 if (Blocks(room, m.MultiplyPoint3x4(origin), m.MultiplyVector(toward).normalized, doorState))
+                {
+                    blocker = room.Id;
+                    return true;
+                }
+            }
+            blocker = null;
+            return false;
+        }
+
+        /// <summary>
+        /// Ch5_Night_Amendment §4.5 (beam_model.sun_occluded with factors): as the other overload, with each room's current
+        /// scale factor. A scaled room's whole shell, openings included, is scaled about its <see cref="Room.Position"/>,
+        /// so the line is tested in the ×1 frame: the origin becomes <c>position + (origin − position) / factor</c> and
+        /// then goes through <paramref name="worldToLocal"/> (the room's ×1 pose; the direction is unchanged by a uniform
+        /// scale). A factor of exactly 1 (or a null <paramref name="scaleFactor"/>) is the unscaled query, bit for bit.
+        /// <paramref name="lightDirection"/> is the current light (sun by day, moon at night).
+        /// </summary>
+        public bool IsOccluded(string apertureRoom, Vector3 origin, Vector3 lightDirection,
+            Func<string, Matrix4x4> worldToLocal, Func<string, float> scaleFactor, Func<string, SunOpeningState> doorState,
+            out string blocker)
+        {
+            if (scaleFactor == null) return IsOccluded(apertureRoom, origin, lightDirection, worldToLocal, doorState, out blocker);
+            Vector3 toward = -lightDirection.normalized;
+            foreach (Room room in m_Rooms)
+            {
+                if (room.Id == apertureRoom) continue;
+                Matrix4x4 m = worldToLocal(room.Id);
+                float f = scaleFactor(room.Id);
+                Vector3 p = f == 1f ? origin : room.Position + (origin - room.Position) / f;
+                if (Blocks(room, m.MultiplyPoint3x4(p), m.MultiplyVector(toward).normalized, doorState))
                 {
                     blocker = room.Id;
                     return true;

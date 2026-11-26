@@ -37,6 +37,40 @@ namespace NullSpace.Spatial
             Reflect(sun, MirrorNormal(tiltDegrees, yawDegrees));
 
         /// <summary>
+        /// Ch5_Night_Amendment §2.2: a reflection with <c>L.y</c> above this is no light (the day rule's flat limit; the
+        /// day validation keeps every sun reflection below it, so only the moon can produce "no light").
+        /// </summary>
+        public const float NoLightY = -0.2f;
+
+        /// <summary>
+        /// Ch5_Night_Amendment §2 (check_ch5.light_at): the mirror's reflected light. Day: exactly
+        /// <see cref="StepLight"/> of <paramref name="light"/> (the sun), always true. Night: <paramref name="light"/> is
+        /// the moon; false (no light) when it hits the mirror's back (dot(moon, normal) ≥ 0) or the reflection is (nearly)
+        /// flat or rising (<c>reflected.y &gt; </c><see cref="NoLightY"/>).
+        /// </summary>
+        public static bool TryLight(Vector3 light, float tiltDegrees, float yawDegrees, bool night, out Vector3 reflected)
+        {
+            if (!night)
+            {
+                reflected = StepLight(light, tiltDegrees, yawDegrees);
+                return true;
+            }
+            Vector3 n = MirrorNormal(tiltDegrees, yawDegrees);
+            if (Vector3.Dot(light.normalized, n) >= 0f)
+            {
+                reflected = Vector3.zero;
+                return false;
+            }
+            reflected = Reflect(light, n);
+            if (reflected.y > NoLightY)
+            {
+                reflected = Vector3.zero;
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
         /// Shadow of an axis-aligned box on the plane y = <paramref name="planeY"/> under directional light travelling
         /// along <paramref name="light"/> (must point down). The part of the box below the plane casts nothing on it.
         /// Returns a counter-clockwise convex polygon in (x, z), or an empty array when the box is entirely below.
