@@ -557,7 +557,9 @@ def has_night(level):
 
 
 def light_direction(level, time):
-    return sun_direction(level) if time == 'Day' else night_direction(level)
+    """Unit light direction at a time (the authored sun need not be unit: Monument's has length 1.014)."""
+    d = sun_direction(level) if time == 'Day' else night_direction(level)
+    return d / float(np.linalg.norm(d))
 
 
 def figure_time(figure):

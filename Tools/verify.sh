@@ -100,8 +100,17 @@ if [ -z "$RUN_SOLVER" ]; then
   elif { [ "$MODE" = play ] || [ "$MODE" = full ]; } && [ -z "${FILTER:-}" ]; then RUN_SOLVER=1
   else RUN_SOLVER=0; fi
 fi
+# The solver needs numpy: Homebrew python3 has none, so prefer an interpreter that imports it (SOLVER_PYTHON overrides).
+if [ -z "${SOLVER_PYTHON:-}" ]; then
+  for p in python3 /opt/miniconda3/bin/python3; do
+    if "$p" -c 'import numpy' >/dev/null 2>&1; then SOLVER_PYTHON=$p; break; fi
+  done
+fi
+if [ "$RUN_SOLVER" = 1 ] && [ -z "${SOLVER_PYTHON:-}" ]; then
+  echo "[verify] solver: no python3 with numpy found (set SOLVER_PYTHON)"; exit 1
+fi
 if [ "$RUN_SOLVER" = 1 ] && ls Tools/LevelSolver/tests/test_*.py >/dev/null 2>&1; then
-  (cd Tools/LevelSolver && python3 -m unittest discover -s tests -q) >Logs/solver-tests.log 2>&1 & SOLVER_PID=$!
+  (cd Tools/LevelSolver && "$SOLVER_PYTHON" -m unittest discover -s tests -q) >Logs/solver-tests.log 2>&1 & SOLVER_PID=$!
 fi
 solver_report() {
   [ -z "$SOLVER_PID" ] && return 0

@@ -249,12 +249,12 @@ namespace NullSpace.Rooms
         /// <summary>
         /// §10 T2 (check_ch5.check_aperture_margins): in every reachable pose of its room and under each light, an
         /// aperture's facing dot(−light, normal) keeps <see cref="ApertureMargin"/> from the 0.2 threshold unless
-        /// <see cref="ApertureMarginAccepted"/> explains it. Like the Python, the day light is <c>sun.direction</c> as
-        /// written (not normalized), the moon normalized.
+        /// <see cref="ApertureMarginAccepted"/> explains it. Both lights normalized (the authored sun need not be unit),
+        /// as check_ch5.light_direction.
         /// </summary>
         void ValidateApertureMargins()
         {
-            Vector3 sunLight = LightDirection(TimeOfDay.Day), moon = LightDirection(TimeOfDay.Night);
+            Vector3 sunLight = LightDirection(TimeOfDay.Day).normalized, moon = LightDirection(TimeOfDay.Night);
             foreach (RoomLayout room in rooms)
             {
                 if (room.apertures == null || room.apertures.Count == 0) continue;
