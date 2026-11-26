@@ -84,6 +84,9 @@ KEYS = {
     # A15 P1: the back of the end wall's arched recess, one step darker than the wall (#AAA69E: the recess reads as a face in shadow), courses half a course off the front wall
     "niche_back": (TEX["Ashlar"], "#96928A", ASHLAR_MODULE),
     "hall_floor": (TEX["HallFloor"], "#BCB8B0", None),
+    # C5M (N5 cenotaph): the sphere's shell, the chapter's ashlar a step darker than the pit's top courses (the dark
+    # interior is the light's doing; the stone stays the same limestone family)
+    "sphere": (TEX["Ashlar"], "#8A867F", ASHLAR_MODULE),
     # C5M (W2 library): book rows (gen_books.py: the colour is the texture's own, so the tint is the neutral grey it
     # prints and the bake uses BAKE_ALBEDO; u = BOOK_SPAN metres per repeat, v = one shelf row: bshapes.book_cell)
     "books": (TEX["Books"], "#9F9F9F", None),

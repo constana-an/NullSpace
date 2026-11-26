@@ -2858,6 +2858,674 @@ def library_hall(B, R, cfg):
     return dict(lights=lights, sky=True, sun=True, portals=portals, hidden_fixtures=[], hidden_parts=[], report=report)
 
 
-FORMS = {"domeHall": dome_hall, "box": box_room, "vaultGallery": box_room, "approachCourt": approach_court, "libraryHall": library_hall, "pitHall": pit_hall, "domeMoat": dome_moat, "cryptHall": crypt_hall}
+# ------------------------------------------------------------------------------------------------ C5M cenotaph sphere
+# N5 (Boullee's Cenotaph for Newton): a great dark sphere inside the 40 m gameplay cube. The cube's corners hold the
+# walks (the south landing, the NE gallery with its stair and the exit's landing), so the sphere cannot simply be
+# inscribed: the air the player may occupy is (the sphere U the clear boxes) n the cube, and the shell is the boundary
+# of that air: the sphere's surface outside the clear boxes, the clear boxes' faces outside the sphere (the cube's walls
+# where a box meets them, flat soffits over the corner walks) and every gameplay block's faces where they face the air.
+# Planar faces are cut by the sphere with an inscribed polygon of the circle (0.3 m chords, shared by every face on a
+# plane) and overlap it by SPHERE_SEAM, so no crack opens between the tessellated sphere and the flat faces.
+
+
+SPHERE_SEAM = 0.03
+
+
+def _clip_half(poly, n, d):
+    """The part of convex polygon `poly` (Vectors) with n . p <= d."""
+    out = []
+    m = len(poly)
+    for i in range(m):
+        a, b = poly[i], poly[(i + 1) % m]
+        da, db = n.dot(a) - d, n.dot(b) - d
+        if da <= 0.0:
+            out.append(a)
+        if (da < 0.0 < db) or (db < 0.0 < da):
+            out.append(a.lerp(b, da / (da - db)))
+    return out if len(out) >= 3 else []
+
+
+def _minus_box(poly, lo, hi):
+    """Convex polygon minus an axis-aligned box (lo, hi): the convex pieces outside it."""
+    for k in range(3):
+        if min(p[k] for p in poly) >= hi[k] - 1e-9 or max(p[k] for p in poly) <= lo[k] + 1e-9:
+            return [poly]
+    pieces, rest = [], poly
+    for k in range(3):
+        for (sgn, val) in ((1.0, hi[k]), (-1.0, -lo[k])):
+            n = V((0, 0, 0))
+            n[k] = sgn
+            out = _clip_half(rest, -n, -val)
+            if out:
+                pieces.append(out)
+            rest = _clip_half(rest, n, val)
+            if not rest:
+                return pieces
+    return pieces
+
+
+def _poly_area(poly):
+    a = V((0, 0, 0))
+    for k in range(1, len(poly) - 1):
+        a += (poly[k] - poly[0]).cross(poly[k + 1] - poly[0])
+    return a.length / 2
+
+
+class _Disk:
+    """A circle in a face's (u, w) coordinates as an inscribed polygon: h(u) = the half-chord, piecewise linear between
+    the polygon's vertices (about 0.3 m apart), so every face on one plane cuts it along the same chords."""
+
+    def __init__(self, cu, cw, r):
+        self.cu, self.cw, self.r = cu, cw, r
+        n = max(24, int(math.ceil(math.pi * r / 0.3)))
+        pts = [(cu + r * math.cos(math.pi * k / n), r * math.sin(math.pi * k / n)) for k in range(n + 1)]
+        pts.sort()
+        self.us = [p[0] for p in pts]
+        self.hs = [p[1] for p in pts]
+
+    def h(self, u):
+        if u < self.us[0] - 1e-9 or u > self.us[-1] + 1e-9:
+            return None
+        import bisect
+        i = min(max(bisect.bisect_right(self.us, u) - 1, 0), len(self.us) - 2)
+        a, b = self.us[i], self.us[i + 1]
+        t = 0.0 if b - a < 1e-12 else (u - a) / (b - a)
+        return self.hs[i] + (self.hs[i + 1] - self.hs[i]) * min(max(t, 0.0), 1.0)
+
+
+def _disk_pieces(ua, ub, wa, wb, disk, inside):
+    """Rectangle [ua, ub] x [wa, wb] intersected with (inside) or minus (not inside) the disk: 2D polygons."""
+    if disk is None or ub <= disk.us[0] or ua >= disk.us[-1]:
+        return [] if inside else [[(ua, wa), (ub, wa), (ub, wb), (ua, wb)]]
+    br = sorted({ua, ub} | {u for u in disk.us if ua < u < ub})
+    cuts = set(br)
+    for s0, s1 in zip(br[:-1], br[1:]):
+        h0, h1 = disk.h(s0), disk.h(s1)
+        if h0 is None or h1 is None:
+            continue
+        for sgn in (-1.0, 1.0):
+            f0, f1 = disk.cw + sgn * h0, disk.cw + sgn * h1
+            for wl in (wa, wb):
+                if (f0 - wl) * (f1 - wl) < 0.0:
+                    cuts.add(s0 + (s1 - s0) * (wl - f0) / (f1 - f0))
+    br = sorted(cuts)
+    out = []
+    for s0, s1 in zip(br[:-1], br[1:]):
+        if s1 - s0 < 1e-7:
+            continue
+        h0, h1 = disk.h(s0), disk.h(s1)
+        if h0 is None or h1 is None:
+            if not inside:
+                out.append([(s0, wa), (s1, wa), (s1, wb), (s0, wb)])
+            continue
+        lo0, lo1, hi0, hi1 = disk.cw - h0, disk.cw - h1, disk.cw + h0, disk.cw + h1
+        spans = []
+        if inside:
+            spans.append((max(wa, lo0), max(wa, lo1), min(wb, hi0), min(wb, hi1)))
+        else:
+            spans.append((wa, wa, min(wb, lo0), min(wb, lo1)))
+            spans.append((max(wa, hi0), max(wa, hi1), wb, wb))
+        for (b0, b1, t0, t1) in spans:
+            if t0 - b0 < 1e-6 and t1 - b1 < 1e-6:
+                continue
+            t0, t1 = max(t0, b0), max(t1, b1)
+            out.append([(s0, b0), (s1, b1), (s1, t1), (s0, t0)])
+    return out
+
+
+def _box_in(p, lo, hi, E=1e-7):
+    return all(lo[k] - E < p[k] < hi[k] + E for k in range(3))
+
+
+def cenotaph_sphere(B, R, cfg):
+    """C5M (Level_C5_Monument N5, Boullee's Cenotaph for Newton): a dark stone sphere filling the 40 m gameplay cube,
+    pierced by small star holes and one bright oculus (the gameplay light: the coffer the sun crosses on its way to the
+    mirror). Gameplay data from the level JSON: the Block fixtures (landing, pier screen, base, stair, top, sarcophagus,
+    gallery and its stair, the exit's landing, the figure's lintel and cornice, the mirror's post), the doors (the
+    concealed exit is cut as a real opening with its stone infill split out as Conceal_<socketId>), the mirror, the
+    casters, the figure F_N (no star near its outline seen from its eye). Look parameters (BoulleeRooms.json):
+    sphereRadius / sphereCentre, clearBoxes [[x0, x1, z0, z1, y0, y1] room-local Unity metres] = the corner walks the
+    sphere is opened for (checked: every walkable top plus headroom must lie in the sphere or a clear box), stoneParts
+    (blocks drawn as their own Stone_<id> part on the block's renderer: the figure's paint carriers keep their object).
+    Everything overhead (the sphere's upper half, the soffits, the oculus throat, its sky and the stars) goes to the
+    separate part "Roof": it is not a floor, so the anamorph stand-spot check (rays cast down from the room's top) must
+    not take it for one (the style gives it its own material, render queue 2450, which the paint baker skips).
+    Collision is never here: the blocks' and walls' colliders stay; their greybox renderers are hidden."""
+    level = R.level
+    hx, hy, H = R.sx / 2, R.sy / 2, R.H
+    ox, oy, oz = R.pos
+    rel = lambda w: w - V((ox, oy, oz))
+    lm, vx, occ = B["lm"], B["vx"], B["occ"]
+    B["roof"] = roof = G.Buf("roof")
+    B["roof_fx"] = rfx = G.Buf("roof_fx")
+    Z = V((0, 0, 1))
+    E = 0.005
+    if not R.ceiling:
+        raise ValueError(f"{R.id}: the cenotaph sphere is a closed room")
+    RS = cfg.get("sphereRadius", min(hx, hy) - 0.25)
+    C = V((0, 0, cfg.get("sphereCentre", H / 2)))
+    if RS > min(hx, hy) - 0.05 or C.z - RS < -1e-6 or C.z + RS > H:
+        raise ValueError(f"{R.id}: the sphere (r {RS}, centre {C.z}) must stay inside the cube")
+    in_sphere = lambda p, r=RS: (V(p) - C).length < r
+
+    def ubox(b):
+        x0, x1, z0, z1, y0, y1 = b
+        return V((x0, z0, y0)), V((x1, z1, y1))
+    clears = [ubox(b) for b in cfg.get("clearBoxes", [])]
+    for (lo, hi) in clears:
+        if lo.x < -hx - 1e-6 or hi.x > hx + 1e-6 or lo.y < -hy - 1e-6 or hi.y > hy + 1e-6 or hi.z > H + 1e-6:
+            raise ValueError(f"{R.id}: a clear box leaves the room: {tuple(lo)} {tuple(hi)}")
+    in_clear = lambda p: any(_box_in(p, lo, hi) for (lo, hi) in clears)
+    in_air = lambda p: (in_sphere(p) or in_clear(p)) and abs(p.x) < hx and abs(p.y) < hy and 0 < p.z < H
+
+    # blocks: casters 3 cm proud (their greybox caster renderers stay and must be covered), the mirror's post too;
+    # stone parts exact (the figure's paint lands on them, as on the greybox block)
+    casters = [(rel(_u2b(c_["center"])) - _u2b(c_["size"]) / 2, rel(_u2b(c_["center"])) + _u2b(c_["size"]) / 2)
+               for c_ in level.get("casters", []) if c_.get("roomId") == R.id]
+    mirrors = [m_ for m_ in level.get("mirrors", []) if m_.get("roomId") == R.id]
+    posts = set()
+    for mm in mirrors:
+        mc = rel(_u2b(mm["position"]))
+        for f in R.fixtures:
+            if f.get("type") != "Block":
+                continue
+            c_, sz = _u2b(f["center"]), _u2b(f["size"])
+            if abs(c_.x - mc.x) < 0.05 and abs(c_.y - mc.y) < 0.05 and c_.z + sz.z / 2 <= mc.z + 0.05:
+                posts.add(f["id"])
+    stone_parts = set(cfg.get("stoneParts", []))
+    blocks = []      # (id, lo, hi, kind)  kind: walk | caster | post | part
+    for f in R.fixtures:
+        if f.get("type") != "Block":
+            continue
+        c_, sz = _u2b(f["center"]), _u2b(f["size"])
+        lo, hi = c_ - sz / 2, c_ + sz / 2
+        if f["id"] in stone_parts:
+            kind = "part"
+        elif any(all(min(hi[k], b[k]) - max(lo[k], a[k]) > 0.01 for k in range(3)) for (a, b) in casters):
+            kind = "caster"
+        elif f["id"] in posts:
+            kind = "post"
+        else:
+            kind = "walk"
+        if kind in ("caster", "post"):
+            lo, hi = lo - V((0.03, 0.03, 0.0)), hi + V((0.03, 0.03, 0.03))
+        blocks.append((f["id"], lo, hi, kind))
+    for sid in stone_parts:
+        if not any(b[0] == sid for b in blocks):
+            raise ValueError(f"{R.id}: stoneParts names {sid}, which is not a Block of the room")
+    solids = [(b[1], b[2]) for b in blocks]
+    in_solid = lambda p: any(_box_in(p, lo, hi, -1e-7) for (lo, hi) in solids)
+
+    # headroom check: every walkable top (and the light / shadow walks the level declares) plus the player's height
+    # and a jump must be air, with the sphere's surface at least 0.35 m away (the camera's near plane, the capsule)
+    head = cfg.get("headroom", 2.95)
+    bad = []
+
+    def check(p):
+        if in_clear(p) or in_sphere(p, RS - 0.35) or in_solid(p):
+            return
+        bad.append(tuple(round(c, 2) for c in p))
+    for (bid, lo, hi, kind) in blocks:
+        if kind != "walk":
+            continue
+        for x in _steps(lo.x + 0.3, hi.x - 0.3, 0.5):
+            for y in _steps(lo.y + 0.3, hi.y - 0.3, 0.5):
+                if any(_box_in(V((x, y, hi.z + 0.05)), a, b) for (a, b) in solids):
+                    continue        # under another block (the stair on the base)
+                for dz in (0.05, 1.0, 2.0, head):
+                    check(V((x, y, hi.z + dz)))
+    for s_ in level.get("shadowSurfaces", []):
+        if s_.get("roomId") != R.id:
+            continue
+        a = s_["area"]
+        x0, x1, y0, y1 = a["xMin"] - ox, a["xMax"] - ox, a["zMin"] - oy, a["zMax"] - oy
+        zs = s_["y"] - oz
+        if s_.get("rule") == "Shadow":
+            # the walk is the casters' shadows over the mirror's whole yaw range, plus the 0.34 m support radius
+            pts = _shadow_walk(level, s_, R, rel, zs)
+        else:
+            pts = [(x, y) for x in _steps(x0 + 0.3, x1 - 0.3, 0.5) for y in _steps(y0 + 0.3, y1 - 0.3, 0.5)]
+        for (x, y) in pts:
+            if not (x0 <= x <= x1 and y0 <= y <= y1):
+                continue
+            for dz in (0.05, 1.0, 2.0, head):
+                check(V((x, y, zs + dz)))
+    if bad:
+        raise ValueError(f"{R.id}: {len(bad)} walk / headroom points are neither in the sphere nor in a clear box, "
+                         f"e.g. {bad[:6]}")
+
+    # --- planar faces of the air's boundary
+    def plane_rects(origin, U, W, n, off, boxes):
+        """Boxes containing the plane's points moved off along n, as (u0, u1, w0, w1) on the face."""
+        out = []
+        q = origin + n * off
+        ax = max(range(3), key=lambda k: abs(n[k]))
+        for (lo, hi) in boxes:
+            if not (lo[ax] < q[ax] < hi[ax]):
+                continue
+            a0, a1 = (lo - origin).dot(U), (hi - origin).dot(U)
+            b0, b1 = (lo - origin).dot(W), (hi - origin).dot(W)
+            out.append((min(a0, a1), max(a0, a1), min(b0, b1), max(b0, b1)))
+        return out
+
+    def plane_disk(origin, U, W, n, r):
+        d = (C - origin).dot(n)
+        if abs(d) >= r:
+            return None
+        return _Disk((C - origin).dot(U), (C - origin).dot(W), math.sqrt(r * r - d * d))
+
+    def face(buf, origin, U, W, ulen, wlen, n, key, chart, kind, holes=(), uv_fn=None):
+        """Draw the rectangle origin + U u + W w (n = the side it faces) where it bounds the air.
+        kind "solid": a block's face (keep where the side it faces is air, no other block there);
+        kind "clear": a clear box's face (n into the box; keep where the far side is neither sphere nor another box)."""
+        origin, U, W, n = V(origin), V(U), V(W), V(n)
+        if kind == "solid":
+            labels = [("air", r) for r in plane_rects(origin, U, W, n, E, clears)]
+            labels += [("solid", r) for r in plane_rects(origin, U, W, n, E, solids)]
+            disk = plane_disk(origin, U, W, n, RS + SPHERE_SEAM)
+        else:
+            labels = [("other", r) for r in plane_rects(origin, U, W, n, -E, clears)]
+            labels += [("solid", r) for r in plane_rects(origin, U, W, n, E, solids)]
+            disk = plane_disk(origin, U, W, n, RS - SPHERE_SEAM)
+        labels += [("hole", h) for h in holes]
+        us, ws = {0.0, ulen}, {0.0, wlen}
+        for (_, (a, b, c_, d)) in labels:
+            us.update(x for x in (a, b) if 0 < x < ulen)
+            ws.update(x for x in (c_, d) if 0 < x < wlen)
+        us, ws = sorted(us), sorted(ws)
+        drawn = 0
+        for i in range(len(us) - 1):
+            for j in range(len(ws) - 1):
+                ua, ub, wa, wb = us[i], us[i + 1], ws[j], ws[j + 1]
+                cu, cw = (ua + ub) / 2, (wa + wb) / 2
+                tags = {t for (t, (a, b, c_, d)) in labels if a < cu < b and c_ < cw < d}
+                if "hole" in tags or "solid" in tags:
+                    continue
+                if kind == "solid":
+                    k_in, k_out = True, "air" in tags
+                else:
+                    k_in, k_out = False, "other" not in tags
+                if k_in and k_out:
+                    polys = [[(ua, wa), (ub, wa), (ub, wb), (ua, wb)]]
+                elif not k_in and not k_out:
+                    continue
+                else:
+                    polys = _disk_pieces(ua, ub, wa, wb, disk, k_in)
+                for pl in polys:
+                    pts = [origin + U * u + W * w for (u, w) in pl]
+                    if _poly_area(pts) < 1e-5:
+                        continue
+                    G.planar(buf, pts, key, n, U, W, chart, uv_fn=uv_fn)
+                    drawn += 1
+        return drawn
+
+    # --- the cube's walls and the soffits: the clear boxes' faces (bottoms stand on blocks: not drawn)
+    door_holes = {w: R.door_holes(w) for w in ("North", "South", "East", "West")}
+    walls_used = set()
+    infill = []
+    for bi, (lo, hi) in enumerate(clears):
+        for k in range(3):
+            for side in (-1, 1):
+                if k == 2 and side < 0:
+                    continue
+                plane = (lo if side < 0 else hi)[k]
+                n = V((0, 0, 0))
+                n[k] = -side                     # into the box
+                a_, b_ = [j for j in range(3) if j != k]
+                U = V((0, 0, 0))
+                U[a_] = 1.0
+                W = V((0, 0, 0))
+                W[b_] = 1.0
+                origin = V((0, 0, 0))
+                origin[k] = plane
+                origin[a_], origin[b_] = lo[a_], lo[b_]
+                ulen, wlen = hi[a_] - lo[a_], hi[b_] - lo[b_]
+                holes = []
+                wall = None
+                if k == 0 and abs(abs(plane) - hx) < 1e-6:
+                    wall = "East" if plane > 0 else "West"
+                elif k == 1 and abs(abs(plane) - hy) < 1e-6:
+                    wall = "North" if plane > 0 else "South"
+                if wall:
+                    walls_used.add(wall)
+                    wo, wU, wN, wL = R.wall_frame(wall)
+                    # wall frame u (from the wall's -U end) -> this face's u (along +axis a_ from lo)
+                    for (u0, u1, v0, v1, d) in door_holes[wall]:
+                        x0, x1 = (wo + wU * u0)[a_], (wo + wU * u1)[a_]
+                        holes.append((min(x0, x1) - lo[a_], max(x0, x1) - lo[a_], v0 - lo.z, v1 - lo.z))
+                    for (b0, b1, c0, c1) in bed_rects([h for h in door_holes[wall] if not h[4].get("concealed")], hi.z - 0.01):
+                        x0, x1 = (wo + wU * b0)[a_], (wo + wU * b1)[a_]
+                        holes.append((min(x0, x1) - lo[a_], max(x0, x1) - lo[a_], c0 - lo.z, c1 - lo.z))
+                key = "ceiling" if k == 2 else "wall"
+                buf = roof if k == 2 else lm
+                face(buf, origin, U, W, ulen, wlen, n, key, ("clear", bi, k, side), "clear", holes)
+                if wall:
+                    for (u0, u1, v0, v1, d) in door_holes[wall]:
+                        if not d.get("concealed"):
+                            continue
+                        x0, x1 = (wo + wU * u0)[a_], (wo + wU * u1)[a_]
+                        if (min(x0, x1) < lo[a_] - 1e-6 or max(x0, x1) > hi[a_] + 1e-6 or v0 < lo.z - 1e-6 or v1 > hi.z + 1e-6
+                                or any(s_[0] == d["socketId"] for s_ in infill)):
+                            continue
+                        a = len(lm.faces)
+                        pts = [origin + U * (min(x0, x1) - lo[a_]) + W * (v0 - lo.z), origin + U * (max(x0, x1) - lo[a_]) + W * (v0 - lo.z),
+                               origin + U * (max(x0, x1) - lo[a_]) + W * (v1 - lo.z), origin + U * (min(x0, x1) - lo[a_]) + W * (v1 - lo.z)]
+                        G.planar(lm, pts, "wall", n, U, W, ("clear", bi, k, side))
+                        infill.append((d["socketId"], a, len(lm.faces)))
+    for d in R.doors:
+        if d["wall"] not in walls_used and d["wall"] != "Ceiling":
+            raise ValueError(f"{R.id}: door {d['socketId']} is on the {d['wall']} wall, which no clear box opens")
+    B["infills"] = infill
+    for wall in walls_used:
+        wo, wU, wN, wL = R.wall_frame(wall)
+        holes = door_holes[wall]
+        door_reveals_and_closets(B, R, wall, wo, wU, wN, holes)
+        top = min(hi.z for (lo, hi) in clears if any(_box_in(wo + wU * ((h[0] + h[1]) / 2) + Z * (h[2] + 0.1) - wN * 0.1, lo, hi)
+                                                       for h in holes)) if holes else H
+        door_niche(B, R, wall, wo, wU, wN, [h for h in holes if not h[4].get("concealed")], top - 0.01)
+
+    # --- the blocks' faces (walks, piers, post): light-mapped; tops of walks paved, faces into the pits dark
+    span = P.HALL_FLOOR_SPAN
+    rings_uv = lambda p_: (p_.x / span + 0.5, p_.y / span + 0.5)
+    hidden = []
+    for bi, (bid, lo, hi, kind) in enumerate(blocks):
+        if kind == "part":
+            continue
+        is_stair = (hi - lo).y < 0.6 or (hi - lo).x < 0.6
+        central = kind == "walk" and lo.x < 0 < hi.x and lo.y < 0 < hi.y and lo.z < 0.01
+        if bid == cfg.get("sarcophagus"):
+            continue            # its own dressed model below
+        top_key = ("hall_floor" if central else ("tread" if is_stair else ("coping" if kind == "caster" else
+                   ("tread" if kind == "post" else "bank_floor"))))
+        side_key = "riser" if is_stair else ("plinth" if kind in ("caster", "post") else "pit")
+        uvf = rings_uv if top_key == "hall_floor" else None
+        sz = hi - lo
+        # top
+        face(lm, V((lo.x, lo.y, hi.z)), (1, 0, 0), (0, 1, 0), sz.x, sz.y, (0, 0, 1), top_key, ("top", bid), "solid", uv_fn=uvf)
+        # bottom (the lintel-like spans only: blocks off the floor)
+        if lo.z > 0.01:
+            face(lm, V((lo.x, lo.y, lo.z)), (1, 0, 0), (0, 1, 0), sz.x, sz.y, (0, 0, -1), side_key, ("bot", bid), "solid")
+        for axis in (0, 1):
+            for side in (-1, 1):
+                plane = (lo if side < 0 else hi)[axis]
+                lim = hx if axis == 0 else hy
+                if abs(abs(plane) - lim) < 0.04 and plane * side > 0:
+                    continue                  # against a wall
+                n = V((side, 0, 0)) if axis == 0 else V((0, side, 0))
+                U = V((0, 1, 0)) if axis == 0 else V((1, 0, 0))
+                o_ = V((plane, lo.y, lo.z)) if axis == 0 else V((lo.x, plane, lo.z))
+                ulen = sz.y if axis == 0 else sz.x
+                # the part below the walkway - 1 m reads as the pit's coursed wall
+                key = side_key
+                face(lm, o_, U, Z, ulen, sz.z, n, key, ("side", bid, axis, side), "solid")
+        hidden.append(bid)
+
+    # the sarcophagus (a caster): plinth, body with a sunk panel band, a moulded lid; 3 cm proud of the gameplay box
+    for (bid, lo, hi, kind) in blocks:
+        if bid != cfg.get("sarcophagus"):
+            continue
+        x0, y0, z0 = lo
+        x1, y1, z1 = hi
+        _vbox(vx, V((x0 - 0.06, y0 - 0.06, z0)), V((x1 + 0.06, y1 + 0.06, z0 + 0.32)), "darkstone", skip=("-z",))
+        _vbox(vx, V((x0, y0, z0 + 0.32)), V((x1, y1, z1 - 0.42)), "entab", skip=("-z", "+z"))
+        _vbox(vx, V((x0 - 0.02, y0 - 0.02, z1 - 0.95)), V((x1 + 0.02, y1 + 0.02, z1 - 0.80)), "band", skip=("-z",))
+        _vbox(vx, V((x0 - 0.08, y0 - 0.08, z1 - 0.42)), V((x1 + 0.08, y1 + 0.08, z1 - 0.12)), "cornice", skip=())
+        _vbox(vx, V((x0 + 0.05, y0 + 0.05, z1 - 0.12)), V((x1 - 0.05, y1 - 0.05, z1)), "cornice", skip=("-z",))
+        hidden.append(bid)
+
+    # the stone parts (the figure's lintel and cornice): exact boxes, each its own Stone_<id> part
+    for (bid, lo, hi, kind) in blocks:
+        if kind != "part":
+            continue
+        first = len(vx.faces)
+        key = "entab" if (hi - lo).z > 0.4 else "cornice"
+        _vbox(vx, lo, hi, key, skip=(), step=0.5)
+        B.setdefault("fixture_parts", []).append((bid, first, len(vx.faces)))
+
+    # --- the sphere: light-mapped latitude rings of ashlar (two courses a ring), cut by the clear boxes; the lower half
+    # in the shell (pit stone below the walks), the upper half in the roof
+    NS = cfg.get("segments", 128)
+    NR = cfg.get("sphereRings", max(8, round(math.pi * RS / 1.2)))
+    ring_h = math.pi * RS / NR
+    t_u = P.tile("sphere")[0]
+    sun = (level.get("sun", {}) or {}).get("direction") or {"x": -0.05, "y": -1.0, "z": 0.18}
+    sun = _u2b(sun).normalized()
+    up = -sun
+    phi = lambda j: -math.pi / 2 + math.pi * j / NR
+    sp = lambda j, i: C + RS * V((math.cos(phi(j)) * math.cos(2 * math.pi * i / NS),
+                                  math.cos(phi(j)) * math.sin(2 * math.pi * i / NS), math.sin(phi(j))))
+    # the oculus: an n x n block of cells round the point where the ray from the mirror toward the sun leaves the sphere
+    report, portals = {}, []
+    hole = set()
+    hit_ij = None
+    if mirrors:
+        mc = rel(_u2b(mirrors[0]["position"]))
+        d0 = mc - C
+        qb_ = 2 * d0.dot(up)
+        qc_ = d0.dot(d0) - RS * RS
+        t_ = (-qb_ + math.sqrt(max(0.0, qb_ * qb_ - 4 * qc_))) / 2
+        hit = mc + up * t_
+        hp = math.asin(max(-1.0, min(1.0, (hit.z - C.z) / RS)))
+        ht = math.atan2(hit.y, hit.x) % (2 * math.pi)
+        na = cfg.get("apertureCells", 3)
+        fj = (hp + math.pi / 2) / (math.pi / NR)
+        fi = ht / (2 * math.pi / NS)
+        j0 = int(round(fj - na / 2))
+        i0 = int(round(fi - na / 2)) % NS
+        hit_ij = (j0, i0, na)
+        hole = {(j0 + a, (i0 + b) % NS) for a in range(na) for b in range(na)}
+        report["sunAperture"] = dict(row=j0, column=i0, cells=na, phi=round(math.degrees(hp), 2),
+                                     hit=[round(hit.x, 3), round(hit.z, 3), round(hit.y, 3)])
+    cut = 0
+    lower = upper = 0
+    for j in range(NR):
+        pm = (phi(j) + phi(j + 1)) / 2
+        rm = RS * math.cos(pm)
+        n_rep = max(1, round(2 * math.pi * rm / t_u))
+        per_chart = max(1, int(12.0 / max(rm * 2 * math.pi / NS, 1e-3)))
+        for i in range(NS):
+            if (j, i) in hole:
+                continue
+            q = [sp(j, i), sp(j, i + 1), sp(j + 1, i + 1), sp(j + 1, i)]
+            if all(in_solid(p_ + (C - p_).normalized() * 0.02) for p_ in q):
+                continue
+            pieces = [q]
+            for (lo, hi) in clears:
+                nxt = []
+                for pc in pieces:
+                    nxt += _minus_box(pc, lo, hi)
+                pieces = nxt
+                if not pieces:
+                    break
+            if len(pieces) != 1 or len(pieces[0]) != 4:
+                cut += 1
+            cz_ = sum((p_.z for p_ in q), 0.0) / 4
+            buf = roof if cz_ >= C.z else lm
+            key = "pit" if cz_ < cfg.get("pitTop", 11.0) else "sphere"
+            th0 = 2 * math.pi * i / NS
+            for pc in pieces:
+                if _poly_area(pc) < 1e-5:
+                    continue
+                uv, luv = [], []
+                for p_ in pc:
+                    d_ = p_ - C
+                    th = th0 + ((math.atan2(d_.y, d_.x) - th0 + math.pi) % (2 * math.pi) - math.pi)
+                    ph = math.asin(max(-1.0, min(1.0, d_.z / max(d_.length, 1e-9))))
+                    uv.append((th / (2 * math.pi) * n_rep, (ph + math.pi / 2) * RS / (2 * ring_h)))
+                    luv.append((th * rm, (ph - phi(j)) * RS))
+                buf.poly(pc, key, uv, C - sum(pc, V()) / len(pc), P.BAKED, ("sph", j, i // per_chart), luv)
+                if buf is roof:
+                    upper += 1
+                else:
+                    lower += 1
+    # the oculus' throat (along the sun) and its sky
+    THROAT = cfg.get("oculusThroat", 2.0)
+    if hit_ij:
+        j0, i0, na = hit_ij
+        O = [sp(j0, i0), sp(j0, i0 + na), sp(j0 + na, i0 + na), sp(j0 + na, i0)]
+        cc = sum(O, V()) / 4
+        zt = max(p_.z for p_ in O) + THROAT
+        T = [p_ + up * ((zt - p_.z) / up.z) for p_ in O]
+        for k in range(4):
+            p_, q_ = O[k], O[(k + 1) % 4]
+            inward = (cc - (p_ + q_) / 2).normalized()
+            Uq = (q_ - p_).normalized()
+            Wq = (T[k] - p_) - Uq * (T[k] - p_).dot(Uq)
+            G.planar(roof, [p_, q_, T[(k + 1) % 4], T[k]], "entab", inward, Uq, Wq.normalized(), ("throat", k))
+        bil = lambda u, w: (T[0].lerp(T[1], u)).lerp(T[3].lerp(T[2], u), w)
+        n_g = 6
+        for gi in range(n_g):
+            for gj in range(n_g):
+                u0, u1, w0, w1 = gi / n_g, (gi + 1) / n_g, gj / n_g, (gj + 1) / n_g
+                key = "sky_hi" if (gi + gj) > n_g else "sky"
+                rfx.poly([bil(u0, w0), bil(u1, w0), bil(u1, w1), bil(u0, w1)], key, [(0, 0)] * 4, sun, P.UNLIT)
+        mid = (sum(O, V()) + sum(T, V())) / 8
+        half = min((O[1] - O[0]).length, (O[3] - O[0]).length) / 2
+        report["shaft"] = dict(x=round(mid.x, 3), y=round(mid.z, 3), z=round(mid.y, 3), half=round(half, 3))
+        tc = sum(T, V()) / 4
+        portals.append(dict(pos=tuple(tc + up * 0.05), size=2 * half, shape="SQUARE", dir=tuple(sun)))
+        # the throat's outside: a bake-only sleeve so no sky leaks round it
+        for k in range(4):
+            p_, q_ = O[k], O[(k + 1) % 4]
+            out_ = ((p_ + q_) / 2 - cc).normalized()
+            occ.poly([p_ + out_ * 0.3, q_ + out_ * 0.3, T[(k + 1) % 4] + out_ * 0.3, T[k] + out_ * 0.3], "band", [(0, 0)] * 4, out_, P.VERTEX)
+
+    # --- star holes: small emissive squares on the upper sphere (in the roof), none near the oculus, none near the
+    # figure F_N's door outline seen from its eye (they must neither complete nor fake it), none in a clear box
+    import random
+    rng = random.Random(cfg.get("starSeed", 5))
+    cones = []
+    for fg in level.get("figures", []):
+        eye = rel(_u2b(fg["eye"]))
+        if not (abs(eye.x) < hx and abs(eye.y) < hy and 0 < eye.z < H):
+            continue
+        look = rel(_u2b(fg["lookAt"]))
+        cones.append((eye, (look - eye).normalized()))
+    cone = math.cos(math.radians(cfg.get("starCone", 16.0)))
+    n_star = cfg.get("starCount", 420)
+    s_lo, s_hi = cfg.get("starSize", [0.05, 0.13])
+    stars = tries = 0
+    oc_dir = (hit - C).normalized() if hit_ij else None
+    while stars < n_star and tries < n_star * 40:
+        tries += 1
+        z_ = rng.uniform(-0.1, 1.0)              # uniform on the sphere's area above a little below the equator
+        a_ = rng.uniform(0, 2 * math.pi)
+        r_ = math.sqrt(max(0.0, 1 - z_ * z_))
+        d_ = V((r_ * math.cos(a_), r_ * math.sin(a_), z_))
+        p_ = C + d_ * (RS - 0.012)
+        if in_clear(p_ + d_ * 0.05) or in_solid(p_):
+            continue
+        if oc_dir is not None and d_.dot(oc_dir) > math.cos(math.radians(9.0)):
+            continue
+        if any((p_ - e).normalized().dot(v) > cone for (e, v) in cones):
+            continue
+        s_ = s_lo + (s_hi - s_lo) * rng.random() ** 3
+        t1 = d_.orthogonal().normalized()
+        t2 = d_.cross(t1).normalized()
+        sq = [p_ + (t1 * a + t2 * b) * s_ / 2 for (a, b) in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        rfx.poly(sq, "star", [(0, 0)] * 4, -d_, P.EMISSIVE)
+        stars += 1
+
+    # bake-only stand-ins for the run-time props: the mirror and its crank
+    for mm in mirrors:
+        m_ = rel(_u2b(mm["position"]))
+        G.box(occ, V((m_.x, m_.y, m_.z)), V((2.4, 0.5, 2.4)), "band", mode=P.VERTEX)
+        for k_ in mm.get("cranks", []):
+            kp = rel(_u2b(k_["position"]))
+            G.box(occ, V((kp.x, kp.y, kp.z + 0.68)), V((0.8, 0.8, 1.36)), "band", mode=P.VERTEX)
+
+    # light: the sun through the oculus only (+ the sky in it); a faint cool glow up the shell from the walks so the
+    # sphere reads in the dark; a small warm lamp in front of each open door
+    lights = []
+    if cfg.get("fillPower", 0.0) > 0:
+        fp = cfg.get("fillPos", [0.0, -10.5, 12.5])            # room-local Unity (x, z, y)
+        lights.append(dict(kind="area", pos=(fp[0], fp[1], fp[2]), dir=(0, 0, 1), size=cfg.get("fillSize", 12.0),
+                           power=cfg["fillPower"], colour=_col(cfg, "fillColour", (0.80, 0.84, 0.95))))
+    if cfg.get("bouncePower", 0.0) > 0:
+        lights.append(dict(kind="area", pos=(0, 0, C.z + RS * 0.6), dir=(0, 0, -1), size=cfg.get("bounceSize", 14.0),
+                           power=cfg["bouncePower"], colour=_col(cfg, "bounceColour", (1.0, 0.90, 0.78))))
+    for (sock, c_, n) in R.openings():
+        c_, n = V(c_), V(n)
+        d = next(d for d in R.doors if d["socketId"] == sock)
+        if abs(n.z) > 0.5 or d.get("concealed"):
+            continue
+        lights.append(dict(kind="area", pos=tuple(c_ + n * 1.0 + Z * 1.5), dir=(0, 0, -1), size=0.9,
+                           power=cfg.get("doorLamps", {}).get(sock, cfg.get("doorLampPower", 25.0)),
+                           colour=_col(cfg, "lampColour", (1.0, 0.74, 0.46))))
+    # lamps under the corner walks' soffits (the gallery to the concealed exit, the landing's ends): room-local Unity
+    # [x, z, y, power], small warm squares facing down
+    for (lx, lz, ly, lp) in cfg.get("walkLamps", []):
+        lights.append(dict(kind="area", pos=(lx, lz, ly), dir=(0, 0, -1), size=cfg.get("walkLampSize", 1.2), power=lp,
+                           colour=_col(cfg, "lampColour", (1.0, 0.74, 0.46))))
+    report.update(stars=stars, sphere=dict(radius=round(RS, 3), centre=round(C.z, 3), rings=NR, segments=NS,
+                                           cellsCut=cut, lowerFaces=lower, upperFaces=upper),
+                  clearBoxes=len(clears), stoneFixtures=len(hidden), stoneParts=sorted(stone_parts),
+                  pit=dict(compiled=True, bottom=round(C.z - RS, 3), surface=cfg.get("pitSurface", 12.0)),
+                  infills=[i[0] for i in infill])
+    return dict(lights=lights, sky=True, sun=True, report=report, realtime_sun=cfg.get("realtimeSun", True),
+                portals=portals, hidden_fixtures=hidden, hidden_parts=[])
+
+
+def _shadow_walk(level, surf, R, rel, zs, support=0.34):
+    """Sample points (x, y Blender, room-local) of every caster shadow a Shadow-rule surface can show over its mirror's
+    yaw range (2 degree steps; ShadowBridgeMath: n = (cos t sin y, sin t, cos t cos y), light = d - 2 (d.n) n)."""
+    m = next((m_ for m_ in level.get("mirrors", []) if m_["id"] == surf.get("mirror")), None)
+    if m is None:
+        return []
+    sd = (level.get("sun", {}) or {}).get("direction") or {"x": -0.05, "y": -1.0, "z": 0.18}
+    d = V((sd["x"], sd["y"], sd["z"])).normalized()
+    yr = m.get("yawRange") or [min(m.get("yawSteps", [0])), max(m.get("yawSteps", [0]))]
+    t = math.radians(m.get("tilt", 0.0))
+    out = []
+    casters = [c_ for c_ in level.get("casters", []) if c_.get("roomId") == surf["roomId"]]
+    yaw = yr[0]
+    while yaw <= yr[1] + 1e-6:
+        y_ = math.radians(yaw)
+        n = V((math.cos(t) * math.sin(y_), math.sin(t), math.cos(t) * math.cos(y_)))
+        L = (d - n * (2 * d.dot(n))).normalized()          # Unity axes
+        yaw += 2.0
+        if L.y > -0.05:
+            continue
+        for c_ in casters:
+            c0 = rel(_u2b(c_["center"]))
+            sz = _u2b(c_["size"])
+            top = c0.z + sz.z / 2
+            if top <= zs:
+                continue
+            k = (top - zs) / -L.y
+            for u in _steps(c0.x - sz.x / 2, c0.x + sz.x / 2, 0.5):
+                for v in _steps(c0.y - sz.y / 2, c0.y + sz.y / 2, 0.5):
+                    for s in _steps(0.0, 1.0, 0.04):
+                        px, py = u + L.x * k * s, v + L.z * k * s
+                        for (dx, dy) in ((0, 0), (support, 0), (-support, 0), (0, support), (0, -support)):
+                            out.append((px + dx, py + dy))
+    return out
+
+
+def _steps(a, b, step):
+    if b < a:
+        return [(a + b) / 2]
+    n = max(1, int(math.ceil((b - a) / step)))
+    return [a + (b - a) * k / n for k in range(n + 1)]
+
+
+def _vbox(vx, lo, hi, key, skip=(), step=VX_STEP):
+    """A vertex-lit box lo..hi (Blender axes), faces cut into cells <= step; skip: "+x", "-x", "+y", "-y", "+z", "-z"."""
+    x0, y0, z0 = lo
+    x1, y1, z1 = hi
+    F = {"+z": ([V((x0, y0, z1)), V((x1, y0, z1)), V((x1, y1, z1)), V((x0, y1, z1))], (0, 0, 1)),
+         "-z": ([V((x0, y0, z0)), V((x0, y1, z0)), V((x1, y1, z0)), V((x1, y0, z0))], (0, 0, -1)),
+         "+x": ([V((x1, y0, z0)), V((x1, y1, z0)), V((x1, y1, z1)), V((x1, y0, z1))], (1, 0, 0)),
+         "-x": ([V((x0, y1, z0)), V((x0, y0, z0)), V((x0, y0, z1)), V((x0, y1, z1))], (-1, 0, 0)),
+         "+y": ([V((x1, y1, z0)), V((x0, y1, z0)), V((x0, y1, z1)), V((x1, y1, z1))], (0, 1, 0)),
+         "-y": ([V((x0, y0, z0)), V((x1, y0, z0)), V((x1, y0, z1)), V((x0, y0, z1))], (0, -1, 0))}
+    for k_, (pts, n) in F.items():
+        if k_ in skip:
+            continue
+        _vq(vx, pts, key, n, step=step)
+
+
+FORMS = {"domeHall": dome_hall, "box": box_room, "vaultGallery": box_room, "approachCourt": approach_court, "libraryHall": library_hall, "pitHall": pit_hall, "domeMoat": dome_moat, "cryptHall": crypt_hall,
+         "cenotaphSphere": cenotaph_sphere}
 # C5M: the forms that cut ceiling hatches (any other form refuses a room with one)
 HATCH_FORMS = {"cryptHall"}

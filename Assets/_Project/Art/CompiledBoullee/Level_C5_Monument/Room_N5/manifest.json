@@ -1,0 +1,150 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_N5",
+ "hash": "6fedad8be69075924988a79d8726cbd5e26cd2900af4899d446ebd1d5d418134",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "03672688f2fbf866c1828dfbb0ea822817387c9b01d769f96ec44bb1eea7298b",
+ "form": "cenotaphSphere",
+ "lightmap": 2048,
+ "texelsPerMetre": 16.0,
+ "charts": 563,
+ "lightMappedArea": 4198,
+ "vertexLitArea": 176,
+ "triangles": 22678,
+ "partTriangles": {
+  "lm": 11217,
+  "vx": 3196,
+  "roof": 7353,
+  "roof_fx": 912
+ },
+ "hiddenFixtures": [
+  "N5_LandingS",
+  "N5_Base",
+  "N5_Top",
+  "N5_Gallery",
+  "N5_DoorLanding",
+  "N5_Stair01",
+  "N5_Stair02",
+  "N5_Stair03",
+  "N5_Stair04",
+  "N5_Stair05",
+  "N5_Stair06",
+  "N5_Stair07",
+  "N5_Stair08",
+  "N5_Stair09",
+  "N5_Stair10",
+  "N5_Stair11",
+  "N5_Stair12",
+  "N5_Stair13",
+  "N5_Stair14",
+  "N5_Stair15",
+  "N5_Stair16",
+  "N5_GStair01",
+  "N5_GStair02",
+  "N5_GStair03",
+  "N5_GStair04",
+  "N5_GStair05",
+  "N5_GStair06",
+  "N5_GStair07",
+  "N5_GStair08",
+  "N5_GStair09",
+  "N5_GStair10",
+  "N5_GStair11",
+  "N5_GStair12",
+  "N5_GStair13",
+  "N5_GStair14",
+  "N5_GStair15",
+  "N5_GStair16",
+  "N5_Pier01",
+  "N5_Pier02",
+  "N5_Pier03",
+  "N5_Pier04",
+  "N5_Pier05",
+  "N5_Pier06",
+  "N5_Pier07",
+  "N5_Pier08",
+  "N5_Pier09",
+  "N5_Pier10",
+  "N5_Pier11",
+  "N5_Pier12",
+  "N5_Pier13",
+  "N5_Pier14",
+  "N5_Pier15",
+  "N5_Pier16",
+  "N5_Pier17",
+  "N5_Pier18",
+  "N5_MirrorPost",
+  "N5_Sarcophagus"
+ ],
+ "hiddenParts": [],
+ "openings": [
+  "Socket_N5_S",
+  "Socket_N5_N"
+ ],
+ "size": {
+  "x": 40.0,
+  "y": 40.0,
+  "z": 40.0
+ },
+ "report": {
+  "sunAperture": {
+   "row": 28,
+   "column": 91,
+   "cells": 3,
+   "phi": 11.37,
+   "hit": [
+    -3.575,
+    23.895,
+    -19.029
+   ]
+  },
+  "shaft": {
+   "x": -3.185,
+   "y": 26.002,
+   "z": -19.234,
+   "half": 1.442
+  },
+  "stars": 420,
+  "sphere": {
+   "radius": 19.75,
+   "centre": 20.0,
+   "rings": 52,
+   "segments": 128,
+   "cellsCut": 140,
+   "lowerFaces": 2155,
+   "upperFaces": 3307
+  },
+  "clearBoxes": 3,
+  "stoneFixtures": 57,
+  "stoneParts": [
+   "N5_Cornice",
+   "N5_Lintel"
+  ],
+  "pit": {
+   "compiled": true,
+   "bottom": 0.25,
+   "surface": 12.0
+  },
+  "infills": [
+   "Socket_N5_N"
+  ]
+ },
+ "bakeStats": {
+  "max": 8.660990715026855,
+  "p10": 0.01774008199572563,
+  "p50": 0.06724803149700165,
+  "p90": 0.4745335578918457,
+  "p99": 0.6310537457466125,
+  "invalid": 883
+ },
+ "samples": 512,
+ "bakeSeconds": 95.0,
+ "totalSeconds": 97.3,
+ "realtimeSun": true,
+ "envFloor": 0.06,
+ "sunTravel": {
+  "x": -0.04915,
+  "y": -0.98299,
+  "z": 0.17694
+ }
+}
