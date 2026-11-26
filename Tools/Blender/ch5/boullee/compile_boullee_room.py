@@ -246,7 +246,14 @@ def bake_vertex_light(vobjs):
 def book_light_floor(vx_obj, groups, ratio):
     """C5M (W2 review): each book-row face corner gets at least `ratio` x the baked light of the nearest front-face
     corner of its own bookcase (the frame flush with the gameplay plane). groups: [(front face ranges, book face
-    ranges)] in the vertex-lit object's face order (bgeom.Buf keeps it). Returns (book corners, corners raised)."""
+    ranges)] in the vertex-lit object's face order (bgeom.Buf keeps it). Returns (book corners, corners raised).
+    W2 round 4 (§21.11): `ratio` may be [at the floor, at zTop, zTop] (room-local height of the corner, linear between,
+    held above zTop): a low floor near the ground lets the skylight's top-down gradient show."""
+    if isinstance(ratio, (list, tuple)):
+        r0, r1, zt = ratio
+        rfn = lambda z: r0 + (r1 - r0) * min(1.0, max(0.0, z / zt))
+    else:
+        rfn = lambda z: ratio
     import numpy as np
     from mathutils import kdtree
     me = vx_obj.data
@@ -272,7 +279,7 @@ def book_light_floor(vx_obj, groups, ratio):
             for fi in range(a, b):
                 for li in me.polygons[fi].loop_indices:
                     _, i, _ = kd.find(co[li])
-                    floor = rgb[floops[i]] * ratio
+                    floor = rgb[floops[i]] * rfn(co[li].z)
                     total += 1
                     if (floor > rgb[li]).any():
                         rgb[li] = np.maximum(rgb[li], floor)
@@ -602,8 +609,9 @@ def main():
         bpy.data.objects.remove(objs.pop("occ"))
     stars = build_stars(rig["stars"]) if rig.get("stars") else None
     sky_stars = build_stars(rig["sky_stars"], "SkyStars") if rig.get("sky_stars") else None
-    if getattr(B["vx"], "_book_groups", None) and cfg.get("bookLightFloor", 0.0) > 0:
-        tot, up = book_light_floor(objs["vx"], B["vx"]._book_groups, cfg["bookLightFloor"])
+    blf = cfg.get("bookLightFloor", 0.0)
+    if getattr(B["vx"], "_book_groups", None) and (max(blf[:2]) if isinstance(blf, list) else blf) > 0:
+        tot, up = book_light_floor(objs["vx"], B["vx"]._book_groups, blf)
         print(f"BAKE book light floor {cfg['bookLightFloor']}: {up} of {tot} book corners raised")
     rings = split_rings(objs["vault"], B["dome_rings"], B["dome_centre"]) if B.get("dome_rings") else []
     rings += split_infills(objs["lm"], B.get("infills", []))

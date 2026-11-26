@@ -2663,9 +2663,18 @@ def bookcase(vx, pt, n, U, Z, u0, u1, v0, v1, cfg, rng_seed, piers=(), top_band=
       balustrade          the top row and the coping become a balustrade (the terrace's edge) where not frozen;
       ladders             u positions: that bay is recessed ladderDepth from the socle to the coping and a library
                           ladder stands in it, flush with the plane;
-      keys                (front, reveal, socle) palette keys of the frame."""
+      keys                (front, reveal, socle[, pier, coping]) palette keys of the frame (round 4: the 0.9 m piers
+                          under the ribs, the coping and the socle in light stone, the uprights and boards dark).
+
+    Book rows (round 4, §21.11): each cell picks one of the atlas' four bands (bpal.BOOK_BAND_FORMAT) by a hash, by its
+    row: the two lowest rows of a case folios, the rows above quartos / octavos (near rows: folios / quartos), at a
+    hashed u offset, mirrored for half the cells; near rows build the same band's books (book_blocks) before the same
+    texture on the cell's back."""
     o = opts or {}
-    kf, ki, ks = o.get("keys", ("case", "case_in", "plinth"))
+    keys = tuple(o.get("keys", ("case", "case_in", "plinth")))
+    kf, ki, ks = keys[:3]
+    kp = keys[3] if len(keys) > 3 else kf
+    kc = keys[4] if len(keys) > 4 else kf
     frozen, near = o.get("frozen", lambda p: False), o.get("near", lambda p: False)
     bay, pitch = cfg.get("shelfBay", 1.6), cfg.get("shelfPitch", 0.5)
     rd, uw, bt = cfg.get("_depth", cfg.get("shelfDepth", 0.14)), cfg.get("uprightWidth", 0.12), cfg.get("boardThickness", 0.05)
@@ -2745,17 +2754,18 @@ def bookcase(vx, pt, n, U, Z, u0, u1, v0, v1, cfg, rng_seed, piers=(), top_band=
         band(v0, a_, lad_iv, ks)
     kept = []
     if sc > 0:
-        kept = band(b_, v1, bal_iv)
+        kept = band(b_, v1, bal_iv, kc)
         if not bal_iv:
             kept = []                                       # (no balustrade: nothing to trim)
         for (a, b) in bal_iv:
             for (p, q) in plain(a, b, kept):
-                front(p, q, v1 - rail, v1)                  # the balustrade's hand rail (not over a kept coping cell)
+                front(p, q, v1 - rail, v1, kc)              # the balustrade's hand rail (not over a kept coping cell)
     for (a, b) in posts:
-        front(a, b, a_, b_)
+        kpost = kp if b - a > uw + 0.05 else kf             # round 4: a pier (wider than an upright) in light stone
+        front(a, b, a_, b_, kpost)
         if any(a < q + 1e-6 and b > p - 1e-6 for (p, q) in bal_iv):
             for (p, q) in plain(a, b, kept):
-                front(p, q, b_, v1 - rail)                  # the upright goes on up as the balustrade's pedestal
+                front(p, q, b_, v1 - rail, kpost)           # the upright goes on up as the balustrade's pedestal
     cells = 0
     h = rng_seed
     for i, (pa, pb) in enumerate(bays):
@@ -2781,6 +2791,13 @@ def bookcase(vx, pt, n, U, Z, u0, u1, v0, v1, cfg, rng_seed, piers=(), top_band=
                 front(ua, ub, rows[j] - bt / 2, va, None, off)
             h = (h * 1103515245 + 12345) & 0x7FFFFFFF
             uoff = (h % 997) / 997.0
+            c_mid = pt((ua + ub) / 2, (va + vb) / 2, 0)
+            is_near = not lad[i] and not frozen(c_mid) and near(c_mid)
+            cand = (0, 1) if j < 2 else ((2,) if is_near else (2, 3))
+            bnd = cand[(h >> 16) % len(cand)]
+            sgn = -1.0 if (h >> 9) & 1 else 1.0             # half the cells mirrored
+            bv0, bv1 = P.book_band_v(bnd)
+            tu = lambda u, uoff=uoff, sgn=sgn: uoff + sgn * u / P.BOOK_SPAN
             if bal[i] and j == nr - 1:
                 balustrade_bay(vx, pt, U, Z, ua, ub, va, v1 - rail, cfg)
                 report["balustradeBays"] = report.get("balustradeBays", 0) + 1
@@ -2790,15 +2807,14 @@ def bookcase(vx, pt, n, U, Z, u0, u1, v0, v1, cfg, rng_seed, piers=(), top_band=
             _vq(vx, [pt(ub, va, off), pt(ub, vb, off), pt(ub, vb, off - rd), pt(ub, va, off - rd)], ki, -U, rs)
             _vq(vx, [pt(ua, vb, off), pt(ub, vb, off), pt(ub, vb, off - rd), pt(ua, vb, off - rd)], ki, -Z, rs)
             _vq(vx, [pt(ua, va, off), pt(ub, va, off), pt(ub, va, off - rd), pt(ua, va, off - rd)], kf, Z, rs)
-            c_mid = pt((ua + ub) / 2, (va + vb) / 2, 0)
             f0 = len(vx.faces)
-            if not lad[i] and not frozen(c_mid) and near(c_mid):
-                _vq(vx, [pt(ua, va, -rd), pt(ub, va, -rd), pt(ub, vb, -rd), pt(ua, vb, -rd)], "book_back", n, step)
-                book_blocks(vx, pt, n, U, Z, ua, ub, va, vb, rd, uoff, h)
+            uvs = [(tu(ua), bv0), (tu(ub), bv0), (tu(ub), bv1), (tu(ua), bv1)]
+            if is_near:
+                # round 4: the back of a near cell carries the same band's texture (gaps, leaning books)
+                _vq_uv(vx, [pt(ua, va, -rd), pt(ub, va, -rd), pt(ub, vb, -rd), pt(ua, vb, -rd)], "books", n, uvs, step)
+                book_blocks(vx, pt, n, U, Z, ua, ub, va, vb, rd, uoff, h, band=bnd, sgn=sgn)
                 report["nearCells"] = report.get("nearCells", 0) + 1
             else:
-                uvs = [(ua / P.BOOK_SPAN + uoff, 0.0), (ub / P.BOOK_SPAN + uoff, 0.0), (ub / P.BOOK_SPAN + uoff, 1.0),
-                       (ua / P.BOOK_SPAN + uoff, 1.0)]
                 _vq_uv(vx, [pt(ua, va, off - rd), pt(ub, va, off - rd), pt(ub, vb, off - rd), pt(ua, vb, off - rd)], "books", n,
                        uvs, step)
             books.append((f0, len(vx.faces)))
@@ -2822,37 +2838,40 @@ def _merge_iv(ivs, E=1e-6):
     return out
 
 
-def _book_groups(tol=0.035):
-    """bpal.BOOK_BLOCKS with touching upright books of (almost) one height merged into one block (the sets the texture
-    draws: their heights differ by < 3.5 %; the texture still draws each spine): a third of the triangles."""
+def _book_groups(band, tol=0.035):
+    """bpal.BOOK_BLOCKS[band] with touching upright books of (almost) one height merged into one block (the sets the
+    texture draws: their heights differ by < 3.5 %; the texture still draws each spine): fewer triangles."""
     out = []
-    for (a, b, h, k) in P.BOOK_BLOCKS:
-        if out and k == 0 and out[-1][3] == 0 and a - out[-1][1] < 0.004 and abs(h - out[-1][4]) <= tol:
-            out[-1] = (out[-1][0], b, max(out[-1][2], h), 0, h)
+    for (a, b, h, k, base) in P.BOOK_BLOCKS[band]:
+        if out and k == 0 and out[-1][3] == 0 and a - out[-1][1] < 0.004 and abs(h - out[-1][5]) <= tol:
+            out[-1] = (out[-1][0], b, max(out[-1][2], h), 0, 0.0, out[-1][5])
         else:
-            out.append((a, b, h, k, h))
-    return [o[:4] for o in out]
+            out.append((a, b, h, k, base, h))
+    return [o[:5] for o in out]
 
 
-def book_blocks(vx, pt, n, U, Z, ua, ub, va, vb, rd, uoff, seed):
-    """W2 round 3: one shelf row [ua, ub] x [va, vb] as real books: the blocks of the row texture (bpal.BOOK_BLOCKS, the
-    same widths and heights the texture draws, mapped with the cell's own texture offset uoff) stand on the board, each
-    a front (the texture's spine), a top (page edges) and the sides a neighbour leaves open; fronts are set back by
-    runs (sets of 2-6 books share a depth, a few books stand proud), never past the plane. Returns the block count."""
+def book_blocks(vx, pt, n, U, Z, ua, ub, va, vb, rd, uoff, seed, band=0, sgn=1.0):
+    """W2 round 3 / 4: one shelf row [ua, ub] x [va, vb] as real books: the blocks of the atlas band (bpal.BOOK_BLOCKS
+    [band], the same widths and heights the texture draws, mapped with the cell's own texture offset uoff and mirror
+    sgn: texture u = uoff + sgn x u / span) stand on the board, each a front (the texture's spine), a top (page edges)
+    and the sides a neighbour leaves open; fronts are set back by runs (sets of 2-6 books share a depth, a few books
+    stand proud), never past the plane. A book laid on top of others (kind 3) lies a little behind the books under it.
+    Returns the block count."""
     span = P.BOOK_SPAN
-    t0 = ua / span + uoff                                   # texture u of the cell's left edge (repeats)
+    tex = lambda u: uoff + sgn * u / span
+    bv0, bv1 = P.book_band_v(band)
     out = []
-    k0 = math.floor(t0) - 1
-    for k in range(k0, k0 + int((ub - ua) / span) + 3):
-        for (a, b, hf, kind) in _book_groups():
+    t0, t1 = sorted((tex(ua), tex(ub)))
+    for k in range(math.floor(t0) - 1, math.floor(t1) + 2):
+        for (a, b, hf, kind, base) in _book_groups(band):
             if kind == 2:
                 continue
-            # wall u of the book: t = u / span + uoff  ->  u = (t - uoff) x span
-            wa, wb = ((k + a / span) - uoff) * span, ((k + b / span) - uoff) * span
+            # wall u of the texture's [k + a / span, k + b / span]: u = (t - uoff) x span x sgn
+            wa, wb = sorted((((k + a / span) - uoff) * span * sgn, ((k + b / span) - uoff) * span * sgn))
             wa, wb = max(wa, ua + 0.003), min(wb, ub - 0.003)
             if wb - wa < 0.012:
                 continue
-            out.append((wa, wb, hf, kind))
+            out.append((wa, wb, hf, kind, base))
     out.sort()
     if not out:
         return 0
@@ -2860,7 +2879,9 @@ def book_blocks(vx, pt, n, U, Z, ua, ub, va, vb, rd, uoff, seed):
     hsh = seed
     depth, left = 0.0, 0
     dims = []
-    for (wa, wb, hf, kind) in out:
+    for (wa, wb, hf, kind, base) in out:
+        if kind == 3:
+            continue
         hsh = (hsh * 1103515245 + 12345) & 0x7FFFFFFF
         r = (hsh >> 8) % 1000 / 1000.0
         if left <= 0:                                       # a new run: its depth and length
@@ -2872,22 +2893,30 @@ def book_blocks(vx, pt, n, U, Z, ua, ub, va, vb, rd, uoff, seed):
             d = 0.004                                       # a book pulled forward
         if kind == 1:
             d = 0.03 + 0.03 * r                            # a flat stack sits a little back
-        dims.append((wa, wb, va + rh * min(hf, 0.985), d))
-    for q, (wa, wb, top, d) in enumerate(dims):
-        ta, tb = wa / span + uoff, wb / span + uoff
-        hv = (top - va) / rh
+        dims.append((wa, wb, va + rh * min(hf, 0.985), d, va))
+    nup = len(dims)
+    for (wa, wb, hf, kind, base) in out:
+        if kind != 3:
+            continue
+        under = [q[3] for q in dims[:nup] if q[0] < wb and q[1] > wa]
+        dims.append((wa, wb, va + rh * min(hf, 0.985), (max(under) if under else 0.02) + 0.012, va + rh * base))
+    vt = lambda v: bv0 + (bv1 - bv0) * (v - va) / rh
+    for q, (wa, wb, top, d, bot) in enumerate(dims):
+        ta, tb = tex(wa), tex(wb)
         f = -d
-        vx.poly([pt(wa, va, f), pt(wb, va, f), pt(wb, top, f), pt(wa, top, f)], "books",
-                [(ta, 0.0), (tb, 0.0), (tb, hv), (ta, hv)], n, P.VERTEX)
+        vx.poly([pt(wa, bot, f), pt(wb, bot, f), pt(wb, top, f), pt(wa, top, f)], "books",
+                [(ta, vt(bot)), (tb, vt(bot)), (tb, vt(top)), (ta, vt(top))], n, P.VERTEX)
         vx.poly([pt(wa, top, f), pt(wb, top, f), pt(wb, top, -rd), pt(wa, top, -rd)], "book_top",
                 [(0, 0), ((wb - wa) / 0.6, 0), ((wb - wa) / 0.6, (rd - d) / 0.6), (0, (rd - d) / 0.6)], Z, P.VERTEX)
-        tm = (ta + tb) / 2
-        for side, nb, sgn in ((wa, dims[q - 1] if q > 0 else None, -1), (wb, dims[q + 1] if q + 1 < len(dims) else None, 1)):
+        tm, vm = (ta + tb) / 2, vt((bot + top) / 2)
+        upright = q < nup
+        for side, nb, sg in ((wa, dims[q - 1] if upright and q > 0 else None, -1),
+                             (wb, dims[q + 1] if upright and q + 1 < nup else None, 1)):
             # a side shows where the neighbour is set further back, is lower, or leaves a gap
-            if nb is not None and abs((nb[1] if sgn < 0 else nb[0]) - side) < 0.004 and nb[3] <= d + 0.003 and nb[2] >= top - 0.004:
+            if nb is not None and abs((nb[1] if sg < 0 else nb[0]) - side) < 0.004 and nb[3] <= d + 0.003 and nb[2] >= top - 0.004:
                 continue
-            vx.poly([pt(side, va, f), pt(side, top, f), pt(side, top, -rd), pt(side, va, -rd)], "books",
-                    [(tm, 0.0), (tm, hv), (tm, hv), (tm, 0.0)], U * sgn, P.VERTEX)
+            vx.poly([pt(side, bot, f), pt(side, top, f), pt(side, top, -rd), pt(side, bot, -rd)], "books",
+                    [(tm, vt(bot)), (tm, vm), (tm, vm), (tm, vt(bot))], U * sg, P.VERTEX)
     return len(dims)
 
 
