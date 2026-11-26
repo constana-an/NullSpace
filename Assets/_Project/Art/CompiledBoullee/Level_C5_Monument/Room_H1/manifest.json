@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_H1",
- "hash": "9a93f390fbc07a4b9ae3e779b5c36d839291d7ee3956e8ada057b859aed8dc3e",
+ "hash": "4fc9ec843d4e7d9176e801a7c752bec67d4ff9aaf6135b3d827387d9cef86882",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "8040c762ee8aadf26ebb523e3d322904a57a69164573f09653f70f7c1c78e6ea",
+ "scriptVersion": "22dc9311bc81f1ef09e0c5767683bd253e59ebf3862b475b895c3ad3de53eaac",
  "form": "domeMoat",
  "lightmap": 2048,
  "texelsPerMetre": 16.0,
@@ -67,16 +67,16 @@
   }
  },
  "bakeStats": {
-  "max": 7.692749500274658,
-  "p10": 0.04094497114419937,
-  "p50": 0.17371493577957153,
-  "p90": 0.4278613328933716,
-  "p99": 0.7587820291519165,
-  "invalid": 46951
+  "max": 7.6927490234375,
+  "p10": 0.040940046310424805,
+  "p50": 0.1737128049135208,
+  "p90": 0.42785972356796265,
+  "p99": 0.7587786316871643,
+  "invalid": 46925
  },
  "samples": 512,
- "bakeSeconds": 63.1,
- "totalSeconds": 63.6,
+ "bakeSeconds": 69.9,
+ "totalSeconds": 70.5,
  "realtimeSun": true,
  "sunTravel": {
   "x": -0.04915,
