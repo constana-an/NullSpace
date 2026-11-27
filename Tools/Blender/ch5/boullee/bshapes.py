@@ -39,8 +39,8 @@ class Room:
         # C5M (Level_C5_Monument): wall windows and ceiling skylights (apertures) are cut by the box form
         self.apertures = data.get("apertures", []) or []
         for a in self.apertures:
-            if a.get("wall") != "Ceiling":
-                raise ValueError(f"{self.id}: aperture {a.get('id')} on {a.get('wall')}: only ceiling skylights are supported")
+            if a.get("wall") not in ("Ceiling", "North", "South", "East", "West"):
+                raise ValueError(f"{self.id}: aperture {a.get('id')} on {a.get('wall')}: only ceiling skylights and wall holes are supported")
         for w in self.windows:
             if w.get("wall") not in ("North", "South", "East", "West"):
                 raise ValueError(f"{self.id}: window on {w.get('wall')}: only wall windows are supported")
@@ -84,10 +84,24 @@ class Room:
             out.append((c - w["width"] / 2, c + w["width"] / 2, e, e + w["height"], w))
         return out
 
+    def aperture_holes(self, wall):
+        """C5M night (E1's Moon_E1): (u0, u1, v0, v1, aperture) per square wall aperture, u from the wall's -U end;
+        elevation is the hole's centre (ApertureLayout.FaceRect)."""
+        L = self.wall_frame(wall)[3]
+        out = []
+        for a in self.apertures:
+            if a.get("wall") != wall:
+                continue
+            c, e, h = a.get("offset", 0.0) + L / 2, a.get("elevation", 0.0), a["size"] / 2
+            out.append((c - h, c + h, e - h, e + h, a))
+        return out
+
     def skylights(self):
         """(x0, x1, y0, y1, aperture) per ceiling aperture, Blender room-local (offset = +x, offsetZ = +y)."""
         out = []
         for a in self.apertures:
+            if a.get("wall") != "Ceiling":
+                continue
             cx, cy, h = a.get("offset", 0.0), a.get("offsetZ", 0.0), a["size"] / 2
             out.append((cx - h, cx + h, cy - h, cy + h, a))
         return out
@@ -759,15 +773,18 @@ def box_room(B, R, cfg):
         o, U, N, L = R.wall_frame(wall)
         holes = R.door_holes(wall)
         whs = R.window_holes(wall)
-        if any(w[3] > cz - 0.02 for w in whs):
-            raise ValueError(f"{R.id}: a {wall} window reaches the cornice")
+        ahs = R.aperture_holes(wall)
+        if any(w[3] > cz - 0.02 for w in whs + ahs):
+            raise ValueError(f"{R.id}: a {wall} window / aperture reaches the cornice")
         Zv = V((0, 0, 1))
-        G.grid_rect(B["lm"], o, U, Zv, L, cz, [h[:4] for h in holes + whs] + bed_rects(holes, cz - 0.01), "wall", -N, ("wall", wall))
+        G.grid_rect(B["lm"], o, U, Zv, L, cz, [h[:4] for h in holes + whs + ahs] + bed_rects(holes, cz - 0.01), "wall", -N, ("wall", wall))
         door_reveals_and_closets(B, R, wall, o, U, N, holes)
         door_niche(B, R, wall, o, U, N, holes, cz - 0.01)
         for wh in whs:
             portals.append(window_reveal(B, R, o, U, N, wh))
             wins += 1
+        for ah in ahs:
+            portals.append(window_reveal(B, R, o, U, N, ah, frame=False))
     ring_sweep(B["vx"], hx, hy, cz, cornice_profile(H - cz, cd), "cornice", step=0.3)
     if not R.ceiling:
         raise ValueError(f"{R.id}: box rooms need a ceiling (open rooms have no sky model yet)")
@@ -811,6 +828,9 @@ def box_room(B, R, cfg):
         lights.append(dict(kind="area", pos=(0, 0, 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.6,
                            power=cfg["bouncePower"], colour=(1.0, 0.90, 0.78)))
     report = dict(coffers=coffers, windows=wins, skylights=[k[4]["id"] for k in sky])
+    wall_aps = [a["id"] for a in R.apertures if a.get("wall") != "Ceiling"]
+    if wall_aps:
+        report["wallApertures"] = wall_aps
     if vault:
         report.update(vreport)
         report["pilasters"] = pilasters
@@ -927,9 +947,10 @@ def _fmt(x):
     return "0" if s in ("-0", "") else s
 
 
-def window_reveal(B, R, o, U, N, wh):
+def window_reveal(B, R, o, U, N, wh, frame=True):
     """C5M: a window through the wall: stone reveals (vertex-lit) from the inner face to the outer, a dark polished
-    sill, and a slim dark frame set back in the middle of the wall round the gameplay glass. Returns its sky portal."""
+    sill, and a slim dark frame set back in the middle of the wall round the gameplay glass. Returns its sky portal.
+    frame=False: an open wall aperture (no glass, so no frame bars), still with its reveals and sill."""
     u0, u1, v0, v1, w = wh
     Z = V((0, 0, 1))
     U, N, P0 = V(U), V(N), V(o)
@@ -942,7 +963,7 @@ def window_reveal(B, R, o, U, N, wh):
     _cbox(vx, pt, U, Z, N, u0 - 0.06, u1 + 0.06, v0 - 0.05, v0, -t, 0.06, "sill", ("front", "top", "left", "right"), c=0.008)
     f, fd = 0.05, 0.04                                         # frame bars round the pane (centre plane of the wall)
     dm = -t / 2
-    for (a0, a1, b0, b1) in ((u0, u0 + f, v0, v1), (u1 - f, u1, v0, v1), (u0, u1, v0, v0 + f), (u0, u1, v1 - f, v1)):
+    for (a0, a1, b0, b1) in ((u0, u0 + f, v0, v1), (u1 - f, u1, v0, v1), (u0, u1, v0, v0 + f), (u0, u1, v1 - f, v1)) if frame else ():
         _cbox(vx, pt, U, Z, N, a0, a1, b0, b1, dm - fd, dm + fd, "band", ("front", "top", "bottom", "left", "right"))
     c = pt((u0 + u1) / 2, (v0 + v1) / 2, -t - 0.05)
     return dict(pos=tuple(c), size=max(u1 - u0, v1 - v0), shape="RECTANGLE", size_x=u1 - u0, size_y=v1 - v0, dir=tuple(-N))

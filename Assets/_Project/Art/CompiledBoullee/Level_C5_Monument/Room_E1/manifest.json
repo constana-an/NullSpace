@@ -1,19 +1,19 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_E1",
- "hash": "22d99812f4bf5b69fa50d75560a871f56bae89d51aaaa732ad0dca77561c0391",
+ "hash": "1dc0576f2d8d4f9e27aa48c1bf28c6c7e72da2ae83af85a4787b54494d623866",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "fd511aa872a198b470c049a00c525634d4e91e0e14cce3b67c955080db25d9f0",
+ "scriptVersion": "e13d53b4272b76fd96bac9bd5435aafdf4041c93668846dc4140f926f4b9e0ad",
  "form": "vaultGallery",
  "lightmap": 512,
  "texelsPerMetre": 16.0,
  "charts": 7,
  "lightMappedArea": 610,
- "vertexLitArea": 554,
- "triangles": 20028,
+ "vertexLitArea": 555,
+ "triangles": 20116,
  "partTriangles": {
-  "lm": 294,
-  "vx": 19724,
+  "lm": 344,
+  "vx": 19762,
   "fx": 10
  },
  "hiddenFixtures": [],
@@ -25,7 +25,11 @@
   "Window_East_3_FrameL",
   "Window_East_3_FrameR",
   "Window_East_3_FrameBottom",
-  "Window_East_3_FrameTop"
+  "Window_East_3_FrameTop",
+  "ApertureFrame_Moon_E1_Left",
+  "ApertureFrame_Moon_E1_Right",
+  "ApertureFrame_Moon_E1_Bottom",
+  "ApertureFrame_Moon_E1_Top"
  ],
  "openings": [
   "Socket_E1_W",
@@ -71,6 +75,9 @@
     0.642
    ]
   ],
+  "wallApertures": [
+   "Moon_E1"
+  ],
   "vault": {
    "radius": 4.32,
    "crown": 11.32,
@@ -81,16 +88,16 @@
   "stoneFixtures": 0
  },
  "bakeStats": {
-  "max": 7.285125255584717,
-  "p10": 0.060713883489370346,
-  "p50": 0.13043098151683807,
-  "p90": 0.2782965302467346,
-  "p99": 6.017961025238037,
-  "invalid": 2853
+  "max": 7.285078525543213,
+  "p10": 0.061931658536195755,
+  "p50": 0.13062195479869843,
+  "p90": 0.27845683693885803,
+  "p99": 6.018066883087158,
+  "invalid": 2844
  },
  "samples": 512,
- "bakeSeconds": 19.7,
- "totalSeconds": 20.9,
+ "bakeSeconds": 13.0,
+ "totalSeconds": 13.4,
  "sunTravel": {
   "x": -0.04915,
   "y": -0.98299,

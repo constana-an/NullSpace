@@ -569,6 +569,8 @@ def main():
     B = {k: G.Buf(k) for k in ("lm", "vx", "vault", "fx", "occ")}
     if R.hatches() and cfg.get("form", "box") not in S.HATCH_FORMS:
         raise ValueError(f"{room_id}: form {cfg.get('form', 'box')} does not cut ceiling hatches")
+    if any(a.get("wall") != "Ceiling" for a in R.apertures) and cfg.get("form", "box") not in ("box", "vaultGallery"):
+        raise ValueError(f"{R.id}: wall apertures are cut by the box / vaultGallery forms only")
     rig = S.FORMS[cfg.get("form", "box")](B, R, cfg)
     rects = B["lm"].chart_rects()
     # C5M (N5): a form may put the overhead parts in a separate "Roof" (light-mapped "roof" in the same atlas, unlit /
