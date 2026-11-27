@@ -321,6 +321,7 @@ class Ch5Model:
         ts = raw.get('timeSwitch') or {}
         self.time_room = ts.get('roomId')
         self.night_doors = frozenset(ts.get('nightDoors') or ())
+        self.switch_latches = frozenset((ts.get('requires') or {}).get('latched') or ())   # night only after these
         self.stars = {st['id']: st for st in raw.get('nightStars') or []}
         self.latch_sources = frozenset(sid for sid, (_, o, _) in C._sources(raw).items() if o.get('latch'))
         rooms = level.rooms
@@ -1033,7 +1034,9 @@ class Ch5Model:
         """§1.2: the only switch - arriving in the timeSwitch room through socket b."""
         if not self.night or self.L.doors[b].room.rid != self.time_room:
             return getattr(state, 'time', 'Day')
-        return 'Night' if b in self.night_doors else 'Day'
+        if b in self.night_doors and self.switch_latches <= getattr(state, 'latched', frozenset()):
+            return 'Night'
+        return 'Day'   # a day door, or the night door before every required lock latched (user 2026-11-27)
 
     def active_sources(self, state):
         """Sensors lit and plates pressed in this state (their own output, before latching)."""

@@ -74,7 +74,8 @@ AREA_KEYS = ('xMin', 'xMax', 'zMin', 'zMax')
 CASTER_KEYS = ('id', 'roomId', 'center', 'size')
 # Ch5_Night_Amendment §3
 NIGHT_SUN_KEYS = ('direction',)
-TIME_SWITCH_KEYS = ('roomId', 'nightDoors')
+TIME_SWITCH_KEYS = ('roomId', 'nightDoors', 'requires')
+TIME_SWITCH_REQUIRES_KEYS = ('latched',)
 STAR_KEYS = ('id', 'zone', 'trigger', 'sensor', 'when')
 TRIGGER_KEYS = ('roomId', 'center', 'size')
 NIGHT_GOAL_KEYS = ('roomId', 'center', 'size')
@@ -203,6 +204,8 @@ def check_keys(text_or_level):
         _vec(sun.get('night'), 'direction', f"Level '{level}': sun night")
     if isinstance(root.get('timeSwitch'), Pairs):
         _keys(root.get('timeSwitch'), f"Level '{level}': timeSwitch", TIME_SWITCH_KEYS)
+        if isinstance(root.get('timeSwitch').get('requires'), Pairs):
+            _keys(root.get('timeSwitch').get('requires'), f"Level '{level}': timeSwitch requires", TIME_SWITCH_REQUIRES_KEYS)
     if isinstance(root.get('nightGoal'), Pairs):
         _keys(root.get('nightGoal'), f"Level '{level}': nightGoal", NIGHT_GOAL_KEYS)
         for v in ('center', 'size'):
@@ -1071,6 +1074,19 @@ def _validate_night(ctx):
             raise Ch5Error(f"Level '{lid}': timeSwitch night door '{sid}' is not a door of room '{room['roomId']}'.")
     if len(set(doors)) != len(doors):
         raise Ch5Error(f"Level '{lid}': timeSwitch.nightDoors lists a door twice.")
+    req = ts.get('requires')
+    if req is not None:   # user 2026-11-27: night only after the day locks (no night route around a day puzzle)
+        need = req.get('latched') if isinstance(req, dict) else None
+        if not isinstance(need, list) or not need:
+            raise Ch5Error(f"Level '{lid}': timeSwitch.requires.latched must list at least one latch source.")
+        if len(set(need)) != len(need):
+            raise Ch5Error(f"Level '{lid}': timeSwitch.requires.latched lists a source twice.")
+        srcs = _sources(level)
+        for sid in need:
+            if sid not in srcs:
+                raise Ch5Error(f"Level '{lid}': timeSwitch requires unknown source '{sid}'.")
+            if not srcs[sid][1].get('latch'):
+                raise Ch5Error(f"Level '{lid}': timeSwitch requires source '{sid}', which does not latch.")
     zones = {z.get('id'): set(z.get('rooms') or []) for z in level.get('zones') or []}
     star_ids, star_zones = set(), {}
     for k, st in enumerate(stars):

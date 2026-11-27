@@ -18,7 +18,14 @@
     "roomId": "Room_H1",
     "nightDoors": [
       "Socket_H1_D"
-    ]
+    ],
+    "requires": {
+      "latched": [
+        "Sensor_W4",
+        "Plate_E5",
+        "D3_Sensor"
+      ]
+    }
   },
   "playerSpawn": {
     "position": {

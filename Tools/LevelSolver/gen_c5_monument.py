@@ -32,8 +32,10 @@ GAP = 1.5
 SUN = {'x': -0.05, 'y': -1.0, 'z': 0.18}      # same as the art sample Sandbox_Boullee_02 (noon, user 2026-11-22)
 SCALE3 = ['Half', 'One', 'Double']
 MOON = (-0.457, -0.407, 0.791)                # night light, user Q6 (Ch5_Night_Amendment.md §0); normalised below
-TIME_SWITCH = {'roomId': 'Room_H1', 'nightDoors': ['Socket_H1_D']}   # contract §1: enter H1 from the crypt = night
 LATCHES = ('Sensor_W4', 'Plate_E5', 'D3_Sensor')                    # the three lock sources (contract §3, Q2)
+# contract §1: enter H1 from the crypt = night, but only once all three locks latched (user 2026-11-27: the night
+# line must not route around a day puzzle - e.g. the D night bridge would replace the D mirror puzzle).
+TIME_SWITCH = {'roomId': 'Room_H1', 'nightDoors': ['Socket_H1_D'], 'requires': {'latched': list(LATCHES)}}
 
 
 def V(x, y, z):
