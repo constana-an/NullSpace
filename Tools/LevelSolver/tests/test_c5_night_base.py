@@ -19,7 +19,8 @@ import gen_c5_monument as GEN  # noqa: E402
 MOON = (-0.457, -0.407, 0.791)                    # night light, user Q6 (Ch5_Night_Amendment.md §0)
 LATCHES = {'Sensor_W4': True, 'Plate_E5': True, 'D3_Sensor': True}
 NIGHT_HINT = {'on': 'NightFall', 'show': 'Night'}
-TIME_SWITCH = {'roomId': 'Room_H1', 'nightDoors': ['Socket_H1_D']}
+TIME_SWITCH = {'roomId': 'Room_H1', 'nightDoors': ['Socket_H1_D'],
+               'requires': {'latched': ['Sensor_W4', 'Plate_E5', 'D3_Sensor']}}   # rule C (user 2026-11-27)
 
 
 def moon_unit():
