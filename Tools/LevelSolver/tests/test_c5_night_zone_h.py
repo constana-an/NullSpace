@@ -256,7 +256,7 @@ class ZoneHNightTests(unittest.TestCase):
 
     def test_generator_self_check_and_check_ch5(self):
         self.assertEqual(GEN.self_check(self.level), [])
-        self.assertNotIn(('Level_C5_Monument', 'M_H', 'Night'), C.WINDOW_PENDING)
+        self.assertNotIn(('Level_C5_Monument', 'M_H', 'Night'), getattr(C, 'WINDOW_PENDING', {}))
         C.check(self.level)
 
     def test_json_in_sync(self):
