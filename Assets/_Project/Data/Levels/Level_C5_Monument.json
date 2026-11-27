@@ -5,7 +5,20 @@
       "x": -0.05,
       "y": -1.0,
       "z": 0.18
+    },
+    "night": {
+      "direction": {
+        "x": -0.456959104,
+        "y": -0.4069635784,
+        "z": 0.790929215
+      }
     }
+  },
+  "timeSwitch": {
+    "roomId": "Room_H1",
+    "nightDoors": [
+      "Socket_H1_D"
+    ]
   },
   "playerSpawn": {
     "position": {
@@ -45,6 +58,10 @@
     {
       "on": "EnterScalableRoom",
       "show": "Scale"
+    },
+    {
+      "on": "NightFall",
+      "show": "Night"
     }
   ],
   "rooms": [
@@ -1003,7 +1020,8 @@
           "powers": [
             "Socket_N1_N",
             "Socket_W4_E"
-          ]
+          ],
+          "latch": true
         }
       ]
     },
@@ -1259,7 +1277,8 @@
             "id": "Plate_E5",
             "powers": [
               "Socket_N2_N"
-            ]
+            ],
+            "latch": true
           }
         }
       ]
@@ -2172,7 +2191,8 @@
           },
           "powers": [
             "Socket_N3_N"
-          ]
+          ],
+          "latch": true
         }
       ],
       "apertures": [

@@ -20,6 +20,8 @@ import json
 import sys
 from pathlib import Path
 
+import c5_night
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 LEVEL_ID = 'Level_C5_Monument'
@@ -29,6 +31,9 @@ T = 0.25
 GAP = 1.5
 SUN = {'x': -0.05, 'y': -1.0, 'z': 0.18}      # same as the art sample Sandbox_Boullee_02 (noon, user 2026-11-22)
 SCALE3 = ['Half', 'One', 'Double']
+MOON = (-0.457, -0.407, 0.791)                # night light, user Q6 (Ch5_Night_Amendment.md §0); normalised below
+TIME_SWITCH = {'roomId': 'Room_H1', 'nightDoors': ['Socket_H1_D']}   # contract §1: enter H1 from the crypt = night
+LATCHES = ('Sensor_W4', 'Plate_E5', 'D3_Sensor')                    # the three lock sources (contract §3, Q2)
 
 
 def V(x, y, z):
@@ -437,6 +442,9 @@ def build():
     for v in EXTRA.values():
         v.clear()
     rooms = zone_s() + zone_h() + zone_w() + zone_e() + zone_d() + zone_n()
+    night = {'nightStars': [], 'nightGoal': None}
+    c5_night.apply_all({r['roomId']: r for r in rooms}, EXTRA, night)
+    set_latches(rooms)
     zone_of = {f'Room_{r}': zid for zid, rids, _, _ in ZONES for r in rids}
     room_of = {d['socketId']: r['roomId'] for r in rooms for d in r['doors']}
     door_of = {d['socketId']: d for r in rooms for d in r['doors']}
@@ -454,7 +462,8 @@ def build():
             for cid, r, c in cps]})
     return {
         'levelId': LEVEL_ID,
-        'sun': {'direction': SUN},
+        'sun': {'direction': SUN, 'night': {'direction': V(*moon_unit())}},
+        'timeSwitch': TIME_SWITCH,
         'playerSpawn': {'position': V(0, -6, -96), 'yawDegrees': 0},
         'abilities': {'scan': True, 'rotate': True, 'connect': True, 'fold': False, 'cut': False, 'scale': True},
         'objectTraversal': True,
@@ -462,13 +471,35 @@ def build():
         'hints': [{'on': 'LevelStart', 'show': 'Move'}, {'on': 'FigureSpotted', 'show': 'Figure'},
                   {'on': 'MirrorSpotted', 'show': 'Mirror'},
                   {'on': 'EnterRotatableRoom', 'show': 'Rotate'},
-                  {'on': 'EnterScalableRoom', 'show': 'Scale'}] + EXTRA['hints'],  # first ROTATE of ch5 is W3
+                  {'on': 'EnterScalableRoom', 'show': 'Scale'},
+                  {'on': 'NightFall', 'show': 'Night'}] + EXTRA['hints'],  # first ROTATE of ch5 is W3
         'rooms': rooms,
         'connections': [{'a': f'Socket_{a}', 'b': f'Socket_{b}'} for a, b in CONNECTIONS],
         'goal': {'roomId': 'Room_N6', 'center': V(0, 0, 0), 'size': V(2, 1, 2)},
         'zones': zones,
         **{k: v for k, v in EXTRA.items() if v and k != 'hints'},  # zone hints are appended above
+        **({'nightStars': night['nightStars']} if night['nightStars'] else {}),
+        **({'nightGoal': night['nightGoal']} if night['nightGoal'] else {}),
     }
+
+
+def moon_unit():
+    n = sum(c * c for c in MOON) ** 0.5
+    return tuple(round(c / n, 10) for c in MOON)
+
+
+def set_latches(rooms):
+    """Contract §3 / Q2: each lock source stays powered once powered (until 'restart level')."""
+    found = set()
+    for r in rooms:
+        for fx in r.get('fixtures', []):
+            for o in (fx, fx.get('plate') or {}):
+                if o.get('id') in LATCHES:
+                    o['latch'] = True
+                    found.add(o['id'])
+    missing = set(LATCHES) - found
+    if missing:
+        raise SystemExit(f'latch sources not found: {sorted(missing)}')
 
 
 # ---------------------------------------------------------------- self-check

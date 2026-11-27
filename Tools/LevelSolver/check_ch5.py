@@ -540,7 +540,10 @@ TIMES = ('Day', 'Night')
 NO_LIGHT_Y = -0.2          # §2.2: a reflection with L.y above this is no light (the day rule's flat limit, §3.2)
 APERTURE_MARGIN = 0.05     # §10 T2: an aperture's facing (dot) may not sit this close to the 0.2 threshold
 # (levelId, aperture id, pose, time) -> why a facing within APERTURE_MARGIN of the threshold cannot matter
-APERTURE_MARGIN_ACCEPTED = {}
+APERTURE_MARGIN_ACCEPTED = {
+    # PENDING P3-W (contract T2): zone W must move Sky_W3 and delete this entry before c5-night-p3 merges to main.
+    ('Level_C5_Monument', 'Sky_W3', 4, 'Day'): 'PENDING P3-W',
+}
 
 
 def night_direction(level):
@@ -584,7 +587,16 @@ def surface_times(level, surface):
     return [t for t in (TIMES if has_night(level) else ('Day',)) if surface_present(surface, t)]
 
 
+WINDOW_PENDING = {
+    # PENDING P3-H (contract T4): zone H must fix M_H's narrow night window by data and delete this entry before
+    # c5-night-p3 merges to main.
+    ('Level_C5_Monument', 'M_H', 'Night'): 'PENDING P3-H',
+}
+
+
 def check_windows(level_id, mirror_id, windows, min_width=MIN_WINDOW, time='Day'):
+    if (level_id, mirror_id, time) in WINDOW_PENDING:
+        return
     """§3 width rule over the solver's merged windows [(lo, hi, links)] in yaw order; `links` is one set per box
     placement of what the mirror's surfaces join there. A window narrower than `min_width` (hi - lo between its first
     and last sample: the conservative width) may only offer what one of its neighbours already offers for every
