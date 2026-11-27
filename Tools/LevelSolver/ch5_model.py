@@ -1124,6 +1124,27 @@ class Ch5Model:
         gr = self.graph(state, rid)
         return state._replace(anchor=gr[2][self.canonical(gr, node)])
 
+    def feet_in_box(self, state, box):
+        """Some patch reachable from the player's anchor has a cell whose standing point (cell centre, surface height,
+        authored room-local frame like the box) lies inside the box: x / z within size/2 of center, height within
+        [center.y, center.y + size.y]. Unmodelled rooms: True (the caller has already checked the room)."""
+        gr, reach = self.reachable(state)
+        if gr is None:
+            return True
+        P = gr[0]
+        key = (box['roomId'],) + tuple(float(box[k][c]) for k in ('center', 'size') for c in 'xyz')
+        cache = P.__dict__.setdefault('_box_patches', {})
+        if key not in cache:
+            c, s = v3(box['center']), v3(box['size'])
+            eps = 1e-6
+            inside = set()
+            for i, (cell, h, _, _) in enumerate(P.nodes):
+                if (abs(P.X[cell] - c[0]) <= s[0] / 2 + eps and abs(P.Z[cell] - c[2]) <= s[2] / 2 + eps
+                        and c[1] - eps <= h <= c[1] + s[1] + eps):
+                    inside.add(P.node_patch[i])
+            cache[key] = frozenset(inside)
+        return bool(cache[key] & set(reach))
+
     def reachable(self, state):
         """(graph, set of reachable node indices) for the player's current room and anchor."""
         rid = state.room

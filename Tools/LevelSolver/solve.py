@@ -316,6 +316,7 @@ class Level:
         self.goal_plates = frozenset()
         self.goal_time, self.goal_stars = None, frozenset()
         self.scope_latched = frozenset()
+        self.night_goal_box = None
         scope = self.zone_scope
         night = (self.raw.get('sun') or {}).get('night')
         stars = {st['id'] for st in self.raw.get('nightStars') or []}
@@ -344,6 +345,7 @@ class Level:
                 if not goal.get('roomId'):
                     raise ValueError('--night-goal: the level has no nightGoal')
                 self.goal_time = 'Night'
+                self.night_goal_box = goal   # the feet must stand inside the box, not just be in its room
         if not scope:
             return
         zone = scope['zone']
@@ -507,6 +509,8 @@ class Level:
             return False
         if self.goal_stars and not self.goal_stars <= state.stars:
             return False
+        if self.night_goal_box and not self.feet_in_box(state, self.night_goal_box):
+            return False
         if self.goal_poses and any(state.poses[i] != p for i, p in self.goal_poses):
             return False
         if self.goal_light and not self.goal_light <= (self.light_reached(state) | getattr(state, 'latched', frozenset())):
@@ -518,6 +522,14 @@ class Level:
         if self.goal_rooms is None:
             return not self.exit_sockets  # state goals only: anywhere in the zone, unless an exit is also required
         return state.room in self.goal_rooms
+
+    def feet_in_box(self, state, box):
+        """GoalZone semantics (feet inside the box): the player is in box.roomId and some patch reachable from where they
+        stand has a standing point inside the box (room-local bottom centre `center`, `size`). Used by --night-goal; the
+        day goal stays room-only. Rooms without patches (not modelled by ch5) fall back to the room test."""
+        if state.room != box['roomId']:
+            return False
+        return self.ch5.feet_in_box(state, box) if self.ch5 else True
 
     def zone_reset_state(self, state, zone):
         """RoomGraph.ResetSockets + the zone's rooms, boxes and player landing; discovery is kept."""
