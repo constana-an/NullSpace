@@ -8,7 +8,8 @@
   "abilities": { "scan": false, "rotate": false, "connect": false, "fold": false },
   "hints": [
     { "on": "LevelStart", "show": "Move" },
-    { "on": "MirrorSpotted", "show": "Mirror" }
+    { "on": "MirrorSpotted", "show": "Mirror" },
+    { "on": "NightFall", "show": "Night" }
   ],
   "rooms": [
     {

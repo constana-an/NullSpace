@@ -481,6 +481,11 @@ namespace NullSpace.UI
             }
         }
 
+        readonly Dictionary<string, int> m_HintShows = new Dictionary<string, int>();
+
+        /// <summary>How often the hint with this string key has been shown in this level (tests: "first time only").</summary>
+        public int HintShowCount(string key) => key != null && m_HintShows.TryGetValue(key, out int n) ? n : 0;
+
         /// <summary>Shows every hint listed for <paramref name="trigger"/> (once per level; disabled verbs never).</summary>
         void Fire(HintTrigger trigger)
         {
@@ -500,6 +505,7 @@ namespace NullSpace.UI
                     : hint.Verb == HintVerb.Scale ? "hint.scale"
                     : "hint.connect";
                 m_ActiveUntil = Time.time + (hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
+                m_HintShows[m_ActiveKey] = HintShowCount(m_ActiveKey) + 1;
                 // A "door spotted" hint belongs to the window it was spotted from.
                 m_ActiveClearsOnTraversal = trigger == HintTrigger.DoorSpotted;
             }
