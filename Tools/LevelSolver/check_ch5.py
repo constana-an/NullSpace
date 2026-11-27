@@ -594,9 +594,6 @@ def surface_times(level, surface):
 
 
 WINDOW_PENDING = {
-    # PENDING P3-H (contract T4): zone H must fix M_H's narrow night window by data and delete this entry before
-    # c5-night-p3 merges to main.
-    ('Level_C5_Monument', 'M_H', 'Night'): 'PENDING P3-H',
 }
 
 
