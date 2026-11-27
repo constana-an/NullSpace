@@ -36,6 +36,11 @@ namespace NullSpace.Puzzles
         public static event Action NightFell;
         /// <summary>A night star was lit: (id, lit count, total stars) (HUD toast).</summary>
         public static event Action<string, int, int> StarLit;
+        /// <summary>
+        /// The crypt door was used by day but rule C kept it day: (locks still unlatched, locks required) (HUD toast,
+        /// so the player learns the door is the night door and what it waits for).
+        /// </summary>
+        public static event Action<int, int> NightRefused;
 
         public LevelLayout Layout { get; private set; }
         /// <summary>The level's time (also <see cref="LevelTime.Level"/>).</summary>
@@ -48,6 +53,8 @@ namespace NullSpace.Puzzles
         public GoalZone NightGoal { get; private set; }
         /// <summary>Door switches so far (tests).</summary>
         public int SwitchCount { get; private set; }
+        /// <summary>Crypt-door arrivals that rule C kept day (each raised <see cref="NightRefused"/>; tests).</summary>
+        public int RefusedCount { get; private set; }
         /// <summary>The socket of the last door switch ("" before any).</summary>
         public string LastSwitchVia { get; private set; } = "";
 
@@ -130,12 +137,30 @@ namespace NullSpace.Puzzles
             PowerLatch latch = m_Graph != null ? m_Graph.Latch : null;
             TimeOfDay next = LevelTime.TimeAfterArrival(Clock.Current, roomId, socketId, Layout.timeSwitch,
                 latch != null ? latch.IsLatched : (Func<string, bool>)null);
-            if (next == Clock.Current) return;
+            if (next == Clock.Current)
+            {
+                if (next == TimeOfDay.Day) ReportRefusedNight(roomId, socketId, latch);
+                return;
+            }
             SwitchCount++;
             LastSwitchVia = socketId ?? "";
             PlaytestLog.Emit($"{PlaytestLog.Prefix} time level={m_LevelId} to={(next == TimeOfDay.Night ? "night" : "day")} via={socketId}");
             Clock.Set(next);
             if (next == TimeOfDay.Night) NightFell?.Invoke();
+        }
+
+        void ReportRefusedNight(string roomId, string socketId, PowerLatch latch)
+        {
+            TimeSwitchLayout ts = Layout.timeSwitch;
+            if (ts == null || !ts.IsPresent || !string.Equals(roomId, ts.roomId, StringComparison.Ordinal)
+                || !ts.IsNightDoor(socketId)) return;
+            int total = ts.RequiredLatches.Count, missing = 0;
+            foreach (string id in ts.RequiredLatches)
+                if (latch == null || !latch.IsLatched(id)) missing++;
+            if (missing == 0) return;
+            RefusedCount++;
+            PlaytestLog.Emit($"{PlaytestLog.Prefix} night_refused level={m_LevelId} via={socketId} missing={missing}/{total}");
+            NightRefused?.Invoke(missing, total);
         }
 
         /// <summary>
@@ -248,6 +273,7 @@ namespace NullSpace.Puzzles
             Active = null;
             NightFell = null;
             StarLit = null;
+            NightRefused = null;
         }
     }
 }

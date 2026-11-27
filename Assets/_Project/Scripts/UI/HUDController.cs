@@ -155,6 +155,7 @@ namespace NullSpace.UI
             LightOnlyHatch.SteppedOn -= OnLightOnlyHatch;
             NightDirector.NightFell -= OnNightFell;
             NightDirector.StarLit -= OnNightStar;
+            NightDirector.NightRefused -= OnNightRefused;
             if (discovery != null) discovery.Discovered -= OnSpotted;
             if (m_Anamorph != null) m_Anamorph.FigureReal -= OnFigureReal;
             if (m_Mirrors != null)
@@ -205,6 +206,7 @@ namespace NullSpace.UI
             // Ch5 night §1 / §4.3 (static: the night director is added at runtime and may start after this).
             NightDirector.NightFell += OnNightFell;
             NightDirector.StarLit += OnNightStar;
+            NightDirector.NightRefused += OnNightRefused;
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
             if (puzzle != null)
             {
@@ -780,6 +782,10 @@ namespace NullSpace.UI
 
         void OnNightStar(string id, int count, int total) =>
             ShowToast(info: true, () => UiText.Get("night.star", count, total));
+
+        // Rule C kept the crypt door a day door: say how many locks it still waits for.
+        void OnNightRefused(int missing, int total) =>
+            ShowToast(info: true, () => UiText.Get("night.refused", missing, total));
 
         void ShowToast(bool info, Func<string> render, float seconds = ToastSeconds)
         {
