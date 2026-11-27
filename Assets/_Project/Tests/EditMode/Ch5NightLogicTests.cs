@@ -122,6 +122,38 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void TimeAfterArrival_RuleC_NightDoorWaitsForEveryRequiredLatch()
+        {
+            var ts = new TimeSwitchLayout { roomId = "Room_H1", nightDoors = { "Socket_H1_D" }, requires = new TimeSwitchRequiresLayout() };
+            ts.requires.latched.AddRange(new[] { "Sensor_W4", "Plate_E5", "D3_Sensor" });
+            var latch = new PowerLatch(new[] { "Sensor_W4", "Plate_E5", "D3_Sensor" });
+            TimeOfDay Arrive(TimeOfDay now, string socket) =>
+                LevelTime.TimeAfterArrival(now, "Room_H1", socket, ts, latch.IsLatched);
+
+            Assert.AreEqual(TimeOfDay.Day, Arrive(TimeOfDay.Day, "Socket_H1_D"), "0 of 3 latched: day");
+            Assert.AreEqual(TimeOfDay.Day, LevelTime.TimeAfterArrival(TimeOfDay.Day, "Room_H1", "Socket_H1_D", ts), "no latch state = none latched");
+            latch.Observe("Sensor_W4", true);
+            latch.Observe("D3_Sensor", true);
+            Assert.AreEqual(TimeOfDay.Day, Arrive(TimeOfDay.Day, "Socket_H1_D"), "2 of 3 latched: day");
+            Assert.AreEqual(TimeOfDay.Day, Arrive(TimeOfDay.Night, "Socket_H1_D"), "2 of 3: the night door gives day even from night");
+            latch.Observe("Plate_E5", true);
+            Assert.AreEqual(TimeOfDay.Night, Arrive(TimeOfDay.Day, "Socket_H1_D"), "3 of 3 latched: night");
+            Assert.AreEqual(TimeOfDay.Day, Arrive(TimeOfDay.Night, "Socket_H1_S"), "a day door is day whatever is latched");
+            Assert.AreEqual(TimeOfDay.Night, LevelTime.TimeAfterArrival(TimeOfDay.Night, "Room_D1", "Socket_D1_A", ts, latch.IsLatched), "other rooms keep the time");
+            latch.Clear();
+            Assert.AreEqual(TimeOfDay.Day, Arrive(TimeOfDay.Day, "Socket_H1_D"), "a full restart clears the latches: day again");
+        }
+
+        [Test]
+        public void TimeAfterArrival_WithoutRequires_IgnoresLatches()
+        {
+            var ts = new TimeSwitchLayout { roomId = "Room_H1", nightDoors = { "Socket_H1_D" } };
+            Assert.IsTrue(ts.NightAllowed(null));
+            Assert.AreEqual(TimeOfDay.Night, LevelTime.TimeAfterArrival(TimeOfDay.Day, "Room_H1", "Socket_H1_D", ts, _ => false));
+            Assert.AreEqual(TimeOfDay.Night, LevelTime.TimeAfterArrival(TimeOfDay.Day, "Room_H1", "Socket_H1_D", ts, null));
+        }
+
+        [Test]
         public void LevelTime_TextRoundTrip()
         {
             Assert.IsTrue(LevelTime.TryParse(null, out TimeOfDay t) && t == TimeOfDay.Day);
@@ -412,6 +444,27 @@ namespace NullSpace.Tests.EditMode
             Rejects(Make(s => s.RecordNight(TimeOfDay.Night, new[] { "Star_X" }, null)), night, "World snapshot names unknown night star 'Star_X'.");
             Rejects(Make(s => s.RecordNight(TimeOfDay.Night, new[] { "Star_T", "Star_T" }, null)), night, "World snapshot lists night star 'Star_T' twice.");
             Rejects(Make(s => s.RecordNight(TimeOfDay.Night, null, new[] { "Sensor_X" })), night, "World snapshot latches 'Sensor_X', which is not a latch power source.");
+        }
+
+        /// <summary>§10 rule C: a night save of a gated level must latch every timeSwitch.requires source (rule C review §4.2).</summary>
+        [Test]
+        public void Snapshot_NightWithoutTheRequiredLatches_IsRejected()
+        {
+            string json = Ch5NightTestLevels.Night.Replace(@"""nightDoors"": [""H_1""] }",
+                @"""nightDoors"": [""H_1""], ""requires"": { ""latched"": [""Sensor_H""] } }");
+            LevelLayout gated = LevelLayout.FromJson(json);
+            WorldSnapshot Make(TimeOfDay time, string[] latched)
+            {
+                var s = new WorldSnapshot { levelId = "Ch5_N" };
+                s.RecordNight(time, null, latched);
+                return WorldSnapshot.FromJson(s.ToJson());
+            }
+            StringAssert.Contains("World snapshot is at night, but timeSwitch requires 'Sensor_H', which it does not latch.",
+                Assert.Throws<FormatException>(() => Make(TimeOfDay.Night, null).ValidateMechanics(gated)).Message);
+            Assert.DoesNotThrow(() => Make(TimeOfDay.Night, new[] { "Sensor_H" }).ValidateMechanics(gated), "all required latched");
+            Assert.DoesNotThrow(() => Make(TimeOfDay.Day, null).ValidateMechanics(gated), "a day save needs no latch");
+            Assert.DoesNotThrow(() => Make(TimeOfDay.Night, null).ValidateMechanics(LevelLayout.FromJson(Ch5NightTestLevels.Night)),
+                "an ungated level: night without latches");
         }
 
         [Test]

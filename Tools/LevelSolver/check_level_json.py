@@ -33,9 +33,22 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_ch5  # noqa: E402
 
-HINT_TRIGGERS = {'LevelStart', 'DoorSpotted', 'RedDoorSpotted', 'FirstTraversal', 'EnterRotatableRoom',
-                 'FoldPanelSpotted', 'CutLineSpotted', 'EnterScalableRoom', 'FigureSpotted', 'MirrorSpotted'}
-HINT_SHOWS = {'Move', 'Scan', 'Rotate', 'Connect', 'Fold', 'Cut', 'Scale', 'Mirror', 'Figure'}
+# In the order of Core/LevelInfo.cs HintTrigger / HintVerb (the C# error lists them in that order).
+HINT_TRIGGERS = ('LevelStart', 'DoorSpotted', 'RedDoorSpotted', 'FirstTraversal', 'EnterRotatableRoom',
+                 'FoldPanelSpotted', 'CutLineSpotted', 'EnterScalableRoom', 'FigureSpotted', 'MirrorSpotted',
+                 'NightFall')  # NightFall: ch5 night line, only with sun.night (check_ch5)
+HINT_SHOWS = ('Move', 'Scan', 'Rotate', 'Connect', 'Fold', 'Cut', 'Scale', 'Mirror', 'Figure', 'Night')
+
+
+def hint_value(level, hint, field, names):
+    """LevelHint.Parse: Enum.TryParse ignoring case; the canonical name, or the C# FormatException text."""
+    value = hint.get(field)
+    if isinstance(value, str):
+        for name in names:
+            if name.lower() == value.strip().lower():
+                return name
+    shown = '' if value is None else value
+    raise Err(f"Level '{level.get('levelId')}': Hint has unknown '{field}' value '{shown}' ({' | '.join(names)}).")
 # Verb -> (abilities key, default). Mirror / Figure / Move have no switch (Core/LevelInfo.cs HintVerb).
 HINT_ABILITY = {'Scan': ('scan', True), 'Rotate': ('rotate', True), 'Connect': ('connect', True),
                 'Fold': ('fold', False), 'Cut': ('cut', False), 'Scale': ('scale', False)}
@@ -491,9 +504,9 @@ def check(level, text=None):
             warnings.append("Goal box pokes out of the goal room interior.")
     ab = level.get('abilities') or {}
     for hnt in level.get('hints', []) or []:
-        if hnt.get('on') not in HINT_TRIGGERS or hnt.get('show') not in HINT_SHOWS:
-            raise Err(f"Unknown hint {hnt}.")
-        verb, default = HINT_ABILITY.get(hnt['show'], (None, True))
+        hint_value(level, hnt, 'on', HINT_TRIGGERS)
+        show = hint_value(level, hnt, 'show', HINT_SHOWS)
+        verb, default = HINT_ABILITY.get(show, (None, True))
         if verb and not ab.get(verb, default):
             raise Err(f"Level '{level.get('levelId')}' hints {hnt['show']}, which its abilities disable.")
     # extra: outer boxes must not overlap

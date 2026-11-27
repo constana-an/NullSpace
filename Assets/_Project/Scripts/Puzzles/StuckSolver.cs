@@ -65,13 +65,17 @@ namespace NullSpace.Puzzles
         public bool IsPlate;
         /// <summary>Active now (sensor: lit now, or hit by a current beam still inside its debounce).</summary>
         public bool Active;
+        /// <summary>The layout declares a latch and the detector has no latch snapshot.</summary>
+        public bool AssumeLatched;
         public IReadOnlyList<string> Powers = new string[0];
     }
 
     /// <summary>A snapshot of everything the stuck check needs.</summary>
     public sealed class StuckWorld
     {
-        public string PlayerRoom, GoalRoom;
+        public string PlayerRoom, GoalRoom, NightGoalRoom;
+        /// <summary>The level has a second light direction that the current beam traces cannot rule out.</summary>
+        public bool HasNight;
         /// <summary>Non-null: the situation cannot be judged safely (the verdict is "not stuck").</summary>
         public string Unjudgeable;
         public readonly Dictionary<string, StuckRoom> Rooms = new Dictionary<string, StuckRoom>();
@@ -112,7 +116,7 @@ namespace NullSpace.Puzzles
         public HashSet<string> Reachable = new HashSet<string>();
         /// <summary>Why the verdict is "not stuck" without a full search, or a short summary.</summary>
         public string Reason = "";
-        /// <summary>Light could change anywhere (a lit room has an opening to the outside), so every sensor may light.</summary>
+        /// <summary>Light could reach any room (through an exterior opening or under the other light), so every sensor may light.</summary>
         public bool LightUnbounded;
         public HashSet<string> LitRooms = new HashSet<string>();
         public HashSet<string> VolatileRooms = new HashSet<string>();
@@ -151,9 +155,12 @@ namespace NullSpace.Puzzles
         {
             var verdict = new StuckVerdict();
             if (world.Unjudgeable != null) return NotStuck(verdict, world.Unjudgeable);
-            if (string.IsNullOrEmpty(world.GoalRoom)) return NotStuck(verdict, "level has no goal");
+            if (string.IsNullOrEmpty(world.GoalRoom) && string.IsNullOrEmpty(world.NightGoalRoom))
+                return NotStuck(verdict, "level has no goal");
             if (world.PlayerRoom == null || !world.Rooms.ContainsKey(world.PlayerRoom)) return NotStuck(verdict, "player outside every room");
-            if (world.PlayerRoom == world.GoalRoom) return NotStuck(verdict, "player in the goal room");
+            if (world.PlayerRoom == world.GoalRoom || world.PlayerRoom == world.NightGoalRoom)
+                return NotStuck(verdict, "player in the goal room");
+            bool GoalReachable(HashSet<string> rooms) => rooms.Contains(world.GoalRoom) || rooms.Contains(world.NightGoalRoom);
 
             var byRoom = new Dictionary<string, List<StuckSocket>>();
             foreach (StuckRoom room in world.Rooms.Values) byRoom[room.Id] = new List<StuckSocket>();
@@ -175,7 +182,7 @@ namespace NullSpace.Puzzles
             {
                 foreach (string id in reach)
                     if (world.Rooms[id].Unjudgeable) return NotStuck(verdict, $"{id} cannot be judged", reach);
-                if (reach.Contains(world.GoalRoom)) return NotStuck(verdict, "goal reachable", reach);
+                if (GoalReachable(reach)) return NotStuck(verdict, "goal reachable", reach);
 
                 // Boxes: a box in reach (or one that an action may move, i.e. in a volatile room) can be stacked under any
                 // opening and dropped on any plate.
@@ -191,10 +198,12 @@ namespace NullSpace.Puzzles
 
                 HashSet<string> lit = LitRooms(world, byRoom, reach, volatileRooms, out bool lightUnbounded, out string why);
                 if (why != null) return NotStuck(verdict, why, reach);
+                // Only the current light is traced. In a night level the other light could reach a sensor.
+                lightUnbounded |= world.HasNight;
 
                 bool PossiblyActive(StuckPowerSource source) =>
-                    source.Active || (source.IsPlate ? boxInReach || reach.Contains(source.RoomId)
-                                                     : lightUnbounded || lit.Contains(source.RoomId));
+                    source.Active || source.AssumeLatched
+                    || (source.IsPlate ? boxInReach || reach.Contains(source.RoomId) : lightUnbounded || lit.Contains(source.RoomId));
                 bool PossiblyPowered(StuckSocket s)
                 {
                     if (s.Powered) return true;
@@ -225,7 +234,7 @@ namespace NullSpace.Puzzles
                 if (next.SetEquals(reach))
                 {
                     verdict.Reachable = reach;
-                    if (reach.Contains(world.GoalRoom)) return NotStuck(verdict, "goal reachable", reach);
+                    if (GoalReachable(reach)) return NotStuck(verdict, "goal reachable", reach);
                     verdict.Stuck = true;
                     verdict.Reason = "goal unreachable from " + string.Join(", ", Sorted(reach));
                     return verdict;

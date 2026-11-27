@@ -37,10 +37,39 @@ namespace NullSpace.Rooms
         static readonly string[] CasterKeys = { "id", "roomId", "center", "size" };
         // Ch5_Night_Amendment §3
         static readonly string[] NightSunKeys = { "direction" };
-        static readonly string[] TimeSwitchKeys = { "roomId", "nightDoors" };
+        static readonly string[] TimeSwitchKeys = { "roomId", "nightDoors", "requires" };
+        static readonly string[] TimeSwitchRequiresKeys = { "latched" };
         static readonly string[] StarKeys = { "id", "zone", "trigger", "sensor", "when" };
         static readonly string[] TriggerKeys = { "roomId", "center", "size" };
         static readonly string[] NightGoalKeys = { "roomId", "center", "size" };
+
+        /// <summary>
+        /// Ch5 night §10 rule C: whether the level JSON writes a <c>timeSwitch.requires</c> key (any value, null
+        /// included). JsonUtility cannot tell an unwritten nested object from an empty one.
+        /// </summary>
+        public static bool TimeSwitchWritesRequires(string json)
+        {
+            if (string.IsNullOrEmpty(json) || json.IndexOf("\"timeSwitch\"", StringComparison.Ordinal) < 0
+                || json.IndexOf("\"requires\"", StringComparison.Ordinal) < 0) return false;
+            object rootValue;
+            try { rootValue = new Reader(json).ReadDocument(); }
+            catch (FormatException) { return false; }
+            return rootValue is Obj root && root.Get("timeSwitch") is Obj timeSwitch && timeSwitch.Has("requires")
+                   && !IsSerializedDefault(timeSwitch);
+        }
+
+        /// <summary>
+        /// The all-default timeSwitch <c>JsonUtility.ToJson</c> writes for any LevelLayout (no room, no night doors,
+        /// <c>"requires": { "latched": [] }</c>): a round-tripped level, not an authored timeSwitch.
+        /// </summary>
+        static bool IsSerializedDefault(Obj timeSwitch)
+        {
+            object room = timeSwitch.Get("roomId");
+            if (!(room == null || room is string r && r.Length == 0)) return false;
+            object doors = timeSwitch.Get("nightDoors");
+            if (!(doors == null || doors is List<object> d && d.Count == 0)) return false;
+            return timeSwitch.Get("requires") is Obj req && req.Get("latched") is List<object> l && l.Count == 0;
+        }
 
         /// <summary>Throws <see cref="FormatException"/> for an unknown or duplicate key inside chapter 5 data.</summary>
         public static void Check(string json)
@@ -106,7 +135,13 @@ namespace NullSpace.Rooms
                 Keys(night, $"Level '{level}': sun night", NightSunKeys);
                 Vec(night, "direction", $"Level '{level}': sun night");
             }
-            if (root.Get("timeSwitch") is Obj timeSwitch) Keys(timeSwitch, $"Level '{level}': timeSwitch", TimeSwitchKeys);
+            if (root.Get("timeSwitch") is Obj timeSwitch)
+            {
+                Keys(timeSwitch, $"Level '{level}': timeSwitch", TimeSwitchKeys);
+                // keys only: an empty / missing "latched" is LevelLayout.Validate's (after the room / door rules, as
+                // check_ch5 orders it; FromJson marks the written "requires" via TimeSwitchWritesRequires)
+                if (timeSwitch.Get("requires") is Obj requires) Keys(requires, $"Level '{level}': timeSwitch requires", TimeSwitchRequiresKeys);
+            }
             if (root.Get("nightGoal") is Obj nightGoal)
             {
                 Keys(nightGoal, $"Level '{level}': nightGoal", NightGoalKeys);

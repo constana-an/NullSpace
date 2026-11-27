@@ -126,7 +126,10 @@ namespace NullSpace.Puzzles
 
         void OnArriving(string roomId, string socketId)
         {
-            TimeOfDay next = LevelTime.TimeAfterArrival(Clock.Current, roomId, socketId, Layout.timeSwitch);
+            // §10 rule C: the night door gives Night only once every timeSwitch.requires.latched source is latched.
+            PowerLatch latch = m_Graph != null ? m_Graph.Latch : null;
+            TimeOfDay next = LevelTime.TimeAfterArrival(Clock.Current, roomId, socketId, Layout.timeSwitch,
+                latch != null ? latch.IsLatched : (Func<string, bool>)null);
             if (next == Clock.Current) return;
             SwitchCount++;
             LastSwitchVia = socketId ?? "";
@@ -195,13 +198,23 @@ namespace NullSpace.Puzzles
 
         // ------------------------------------------------------------------ restart, snapshots
 
-        /// <summary>§1.4 full restart (Reset Puzzle of the whole level): Day, no stars, no latches.</summary>
-        internal void RestartLevel()
+        /// <summary>
+        /// §1.4 full restart (Reset Puzzle of the whole level), first half: Day and no stars. The latches are released by
+        /// <see cref="FinishRestart"/> once the world is back at its start — releasing them here would let every lock
+        /// source that is still active in the old world (a box still on its plate, a sensor still lit) latch again at
+        /// once (§10 rule C: night on a fresh run before any wing is solved).
+        /// </summary>
+        internal void BeginRestart()
         {
             Stars.Clear();
-            m_Graph.ClearLatches();
             if (!Clock.Set(TimeOfDay.Day)) ApplyGameplay(TimeOfDay.Day);
         }
+
+        /// <summary>
+        /// §1.4 full restart, second half: called after boxes, mirrors, the player, plates and beams have their initial
+        /// state. Releases every latch; a source re-latches only if it is active in the start world.
+        /// </summary>
+        internal void FinishRestart() => m_Graph.ClearLatches();
 
         /// <summary>§4.8 checkpoint save: time, lit stars, latched sources.</summary>
         internal void Record(WorldSnapshot snapshot) =>

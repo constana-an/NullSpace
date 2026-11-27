@@ -16,9 +16,12 @@ Coordinates (CLAUDE.md): x = east, z = north, y = up; a room's position is its f
 The hub ring / gallery level is y = 0. Rooms are separated by >= GAP metres of air (portal clearance, Issue #43);
 all cross-room doors are connected Fixed doors (seamless traversal), not shared walls.
 """
+import copy
 import json
 import sys
 from pathlib import Path
+
+import c5_night
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -29,6 +32,11 @@ T = 0.25
 GAP = 1.5
 SUN = {'x': -0.05, 'y': -1.0, 'z': 0.18}      # same as the art sample Sandbox_Boullee_02 (noon, user 2026-11-22)
 SCALE3 = ['Half', 'One', 'Double']
+MOON = (-0.457, -0.407, 0.791)                # night light, user Q6 (Ch5_Night_Amendment.md §0); normalised below
+LATCHES = ('Sensor_W4', 'Plate_E5', 'D3_Sensor')                    # the three lock sources (contract §3, Q2)
+# contract §1: enter H1 from the crypt = night, but only once all three locks latched (user 2026-11-27: the night
+# line must not route around a day puzzle - e.g. the D night bridge would replace the D mirror puzzle).
+TIME_SWITCH = {'roomId': 'Room_H1', 'nightDoors': ['Socket_H1_D'], 'requires': {'latched': list(LATCHES)}}
 
 
 def V(x, y, z):
@@ -88,7 +96,9 @@ def zone_s():
         {'id': 'F_S1', 'shape': 'Door', 'socket': 'Socket_S1_1',
          'eye': V(-4, -4.35, -90), 'lookAt': V(0, -4.9, -69.9)},
         {'id': 'F_S2', 'shape': 'Bridge', 'from': V(0, -3, -44.5), 'to': V(0, -3, -39.5), 'width': 1.6,
-         'pit': 'Pit_S3', 'eye': V(0.8, -2.85, -49.4), 'lookAt': V(0, -3, -42)},
+         # eye over Step06 (top -4.5, z -49.75 .. -49.2), 0.38 m from Step07's riser: the r 0.35 capsule stands flat on
+         # Step06 (at z -49.4 it rested on Step07's edge, +0.187 m; AnamorphFootingCheck 2026-11-27)
+         'pit': 'Pit_S3', 'eye': V(0.8, -2.85, -49.58), 'lookAt': V(0, -3, -42)},
     ]
     EXTRA['pits'].append({'id': 'Pit_S3', 'roomId': 'Room_S3', 'center': V(0, -4.6, -42), 'size': V(4, 2.8, 5),
                           'returnTo': V(0, -3, -45.3)})
@@ -437,6 +447,9 @@ def build():
     for v in EXTRA.values():
         v.clear()
     rooms = zone_s() + zone_h() + zone_w() + zone_e() + zone_d() + zone_n()
+    night = {'nightStars': [], 'nightGoal': None}
+    c5_night.apply_all({r['roomId']: r for r in rooms}, EXTRA, night)
+    set_latches(rooms)
     zone_of = {f'Room_{r}': zid for zid, rids, _, _ in ZONES for r in rids}
     room_of = {d['socketId']: r['roomId'] for r in rooms for d in r['doors']}
     door_of = {d['socketId']: d for r in rooms for d in r['doors']}
@@ -452,9 +465,12 @@ def build():
         zones.append({'id': zid, 'rooms': [f'Room_{r}' for r in rids], 'checkpoints': [{
             'id': cid, 'roomId': f'Room_{r}', 'center': V(*c), 'size': V(3, 2.5, 3), 'spawn': V(*c), 'yaw': 0}
             for cid, r, c in cps]})
-    return {
+    # Fresh data on every call: EXTRA's lists and the module-level constants (TIME_SWITCH, SUN, ...) are never handed out,
+    # so two builds never share a list or dict.
+    return copy.deepcopy({
         'levelId': LEVEL_ID,
-        'sun': {'direction': SUN},
+        'sun': {'direction': SUN, 'night': {'direction': V(*moon_unit())}},
+        'timeSwitch': TIME_SWITCH,
         'playerSpawn': {'position': V(0, -6, -96), 'yawDegrees': 0},
         'abilities': {'scan': True, 'rotate': True, 'connect': True, 'fold': False, 'cut': False, 'scale': True},
         'objectTraversal': True,
@@ -462,13 +478,35 @@ def build():
         'hints': [{'on': 'LevelStart', 'show': 'Move'}, {'on': 'FigureSpotted', 'show': 'Figure'},
                   {'on': 'MirrorSpotted', 'show': 'Mirror'},
                   {'on': 'EnterRotatableRoom', 'show': 'Rotate'},
-                  {'on': 'EnterScalableRoom', 'show': 'Scale'}] + EXTRA['hints'],  # first ROTATE of ch5 is W3
+                  {'on': 'EnterScalableRoom', 'show': 'Scale'},
+                  {'on': 'NightFall', 'show': 'Night'}] + EXTRA['hints'],  # first ROTATE of ch5 is W3
         'rooms': rooms,
         'connections': [{'a': f'Socket_{a}', 'b': f'Socket_{b}'} for a, b in CONNECTIONS],
         'goal': {'roomId': 'Room_N6', 'center': V(0, 0, 0), 'size': V(2, 1, 2)},
         'zones': zones,
         **{k: v for k, v in EXTRA.items() if v and k != 'hints'},  # zone hints are appended above
-    }
+        **({'nightStars': night['nightStars']} if night['nightStars'] else {}),
+        **({'nightGoal': night['nightGoal']} if night['nightGoal'] else {}),
+    })
+
+
+def moon_unit():
+    n = sum(c * c for c in MOON) ** 0.5
+    return tuple(round(c / n, 10) for c in MOON)
+
+
+def set_latches(rooms):
+    """Contract §3 / Q2: each lock source stays powered once powered (until 'restart level')."""
+    found = set()
+    for r in rooms:
+        for fx in r.get('fixtures', []):
+            for o in (fx, fx.get('plate') or {}):
+                if o.get('id') in LATCHES:
+                    o['latch'] = True
+                    found.add(o['id'])
+    missing = set(LATCHES) - found
+    if missing:
+        raise SystemExit(f'latch sources not found: {sorted(missing)}')
 
 
 # ---------------------------------------------------------------- self-check

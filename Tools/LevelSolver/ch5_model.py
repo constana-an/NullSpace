@@ -321,8 +321,16 @@ class Ch5Model:
         ts = raw.get('timeSwitch') or {}
         self.time_room = ts.get('roomId')
         self.night_doors = frozenset(ts.get('nightDoors') or ())
+        self.switch_latches = frozenset((ts.get('requires') or {}).get('latched') or ())   # night only after these
         self.stars = {st['id']: st for st in raw.get('nightStars') or []}
         self.latch_sources = frozenset(sid for sid, (_, o, _) in C._sources(raw).items() if o.get('latch'))
+        # rule C review §1.6: solve.py loads a level without check_ch5.check; a bad "requires" must not be proved as
+        # "no gate" (empty) or "never night" (a source that cannot latch). Same messages as check_ch5.
+        lid = raw.get('levelId')
+        if 'requires' in ts and not self.switch_latches:
+            raise C.Ch5Error(f"Level '{lid}': timeSwitch.requires.latched must list at least one latch source.")
+        for sid in sorted(self.switch_latches - self.latch_sources, key=str):
+            raise C.Ch5Error(f"Level '{lid}': timeSwitch requires source '{sid}', which is unknown or does not latch.")
         rooms = level.rooms
         self.scale_rooms = tuple(rid for rid in level.room_order if (rooms[rid].raw.get('scale') or {}).get('levels'))
         self.scale_index = {rid: i for i, rid in enumerate(self.scale_rooms)}
@@ -1033,7 +1041,9 @@ class Ch5Model:
         """§1.2: the only switch - arriving in the timeSwitch room through socket b."""
         if not self.night or self.L.doors[b].room.rid != self.time_room:
             return getattr(state, 'time', 'Day')
-        return 'Night' if b in self.night_doors else 'Day'
+        if b in self.night_doors and self.switch_latches <= getattr(state, 'latched', frozenset()):
+            return 'Night'
+        return 'Day'   # a day door, or the night door before every required lock latched (user 2026-11-27)
 
     def active_sources(self, state):
         """Sensors lit and plates pressed in this state (their own output, before latching)."""
@@ -1121,6 +1131,27 @@ class Ch5Model:
         gr = self.graph(state, rid)
         return state._replace(anchor=gr[2][self.canonical(gr, node)])
 
+    def feet_in_box(self, state, box):
+        """Some patch reachable from the player's anchor has a cell whose standing point (cell centre, surface height,
+        authored room-local frame like the box) lies inside the box: x / z within size/2 of center, height within
+        [center.y, center.y + size.y]. Unmodelled rooms: True (the caller has already checked the room)."""
+        gr, reach = self.reachable(state)
+        if gr is None:
+            return True
+        P = gr[0]
+        key = (box['roomId'],) + tuple(float(box[k][c]) for k in ('center', 'size') for c in 'xyz')
+        cache = P.__dict__.setdefault('_box_patches', {})
+        if key not in cache:
+            c, s = v3(box['center']), v3(box['size'])
+            eps = 1e-6
+            inside = set()
+            for i, (cell, h, _, _) in enumerate(P.nodes):
+                if (abs(P.X[cell] - c[0]) <= s[0] / 2 + eps and abs(P.Z[cell] - c[2]) <= s[2] / 2 + eps
+                        and c[1] - eps <= h <= c[1] + s[1] + eps):
+                    inside.add(P.node_patch[i])
+            cache[key] = frozenset(inside)
+        return bool(cache[key] & set(reach))
+
     def reachable(self, state):
         """(graph, set of reachable node indices) for the player's current room and anchor."""
         rid = state.room
@@ -1161,6 +1192,15 @@ class Ch5Model:
                 if stars:
                     ns = ns._replace(stars=ns.stars | stars)
             yield mv, self.settle(ns)
+        # --zone without the time room: a player who stepped out into it at night can walk out of one of its day doors
+        # and come back in = Day. Zone H proves that walk (contract §5.5 ②: at night every H platform reaches
+        # Socket_H1_S); without this move every early exit through a night door is an artefact dead state (zone D: 228).
+        L = self.L
+        if (L.scope_rooms is not None and self.time_room not in L.scope_rooms and state.room == self.time_room
+                and state.time == 'Night'):
+            day_doors = sorted(s for s in L.by_room[self.time_room] if s not in self.night_doors)
+            if day_doors:
+                yield ('day-via', day_doors[0]), self.settle(state._replace(time='Day'))
 
     def _moves(self, state):
         L = self.L

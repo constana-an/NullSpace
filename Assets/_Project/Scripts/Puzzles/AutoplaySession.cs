@@ -24,6 +24,14 @@ namespace NullSpace.Puzzles
     {
         public const string Argument = "-autoplay";
         public const string AllWingsArgument = "-allwings";
+        /// <summary>
+        /// Ch5 night §6: with <c>-autoplay</c>, play only the chapter 5 night line (<see cref="LevelC5NightAutoplay"/>:
+        /// the day line through D, then the night tasks). Never part of the default chain.
+        /// </summary>
+        public const string NightArgument = "-night";
+        /// <summary>True for a <c>-autoplay -night</c> session: <see cref="LevelAutoplays.Create"/> picks the night runner
+        /// for <see cref="LevelC5MonumentAutoplay.Id"/>.</summary>
+        public static bool NightLine { get; set; }
         public const string ProgressFileName = "progress-autoplay.json";
         const float LoadTimeout = 20f;
         const float RunTimeout = 150f;
@@ -49,6 +57,15 @@ namespace NullSpace.Puzzles
             if (Application.isEditor || Array.IndexOf(args, Argument) < 0) return;
             GameProgress.FilePathOverride = Path.Combine(Application.persistentDataPath, ProgressFileName);
             string requested = LevelCommandLine.Find(args);
+            NightLine = Array.IndexOf(args, NightArgument) >= 0;
+            if (NightLine)
+            {
+                // the night line is one level; -level (if any) must name it
+                if (requested != null && requested != LevelC5MonumentAutoplay.Id)
+                    Debug.LogWarning($"[Autoplay] {NightArgument} plays {LevelC5MonumentAutoplay.Id}, not {requested}");
+                Begin(new List<string> { LevelC5MonumentAutoplay.Id }, startFromMenu: false, freshProgress: true).QuitWhenDone = true;
+                return;
+            }
             List<string> plan = requested != null
                 ? new List<string> { requested }
                 : BuildPlan(Array.IndexOf(args, AllWingsArgument) >= 0);
@@ -252,6 +269,18 @@ namespace NullSpace.Puzzles
                     yield break;
                 }
                 m_PassedLevels.Add(level);
+                if (NightLine)
+                {
+                    // Ch5 night §4.6: the night line completes the level on nightGoal (the night ending); the
+                    // chapter-complete screen below is confirmed like the day finale's.
+                    var puzzle = FindAnyObjectByType<PuzzleDirector>();
+                    if (puzzle == null || !puzzle.NightEnding || !GameProgress.Current.C5NightEnding)
+                    {
+                        Fail($"{level}: the night line did not end on the night goal");
+                        yield break;
+                    }
+                    Debug.Log("[Autoplay]    ok: night ending (c5NightEnding saved)");
+                }
 
                 var ending = FindAnyObjectByType<EndingDirector>();
                 if (ending != null && ending.IsActive)

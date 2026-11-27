@@ -540,25 +540,61 @@ longer needs them stripped; Fold / Cut socket kinds are accepted without project
 
 ## Chapter 5 night (Ch5_Night_Amendment)
 
-Levels that declare `sun.night` and `timeSwitch` enable the night model (`Ch5NightState` in `ch5_model.py`). In `--json` output, each state includes three additional fields:
+Levels that declare `sun.night` (and `timeSwitch`) enable the night model (`Ch5NightState` in `ch5_model.py`). In `--json` output, each state includes three additional fields:
 
-* `time`: `"Day"` or `"Night"` (starts `"Day"` at level start; switches only upon arriving in `timeSwitch.roomId`, becoming `"Night"` if the entry socket is in `timeSwitch.nightDoors` and `"Day"` otherwise).
+* `time`: `"Day"` or `"Night"` (starts `"Day"` at level start; switches only in `time_after_arrival` upon arriving in `timeSwitch.roomId`, becoming `"Night"` only if the entry socket is in `timeSwitch.nightDoors` **and** every source in `timeSwitch.requires.latched` — §10 rule C — is already in `latched`, and `"Day"` otherwise). `zone-reset` preserves `time`, `stars`, and `latched`.
 * `stars`: sorted list of lit `nightStars` ids.
-* `latched`: sorted list of latched power source ids (`"latch": true`).
+* `latched`: sorted list of latched power source ids (`"latch": true`). `settle` latches active latch sources at `initial` and after every move; latched sources keep powering across time switches and resets and count as lit for `--zone-goal-light` in `solve.Level.is_goal`.
 
-New zone-scoped CLI flags (all require `--zone`, and require a level with `sun.night`):
+Night figures (`"time": "night"`) are shown, judged, and unconcealed/solid only at `"Night"` (returning to `"Day"` reconceals them; figures with `requires.nightStars` require all listed stars in `stars`). Time-gated `shadowSurfaces` (`"day"` / `"night"`) exist only at their time, and mirrors catching no moonlight (`light_at` returns `None`) join nothing.
+
+Zone-scoped CLI flags (all require `--zone`, and require a level with `sun.night`):
 
 * `--time day|night` — time of day at the zone start (`Day` if omitted).
 * `--stars A,B` — comma-separated `nightStars` ids already lit at the zone start.
+* `--latched A,B` — comma-separated latch sources (`"latch": true`) already latched at the zone start; e.g. a night start after the day wings (rule C: `timeSwitch.requires.latched`).
 * `--zone-goal-star ID` — repeatable; requires night star `ID` to be lit at the goal.
-* `--night-goal` — sets the goal to the level's `nightGoal` room reached at `"Night"` (requires `nightGoal.roomId`).
+* `--night-goal` — sets the goal to the level's `nightGoal.roomId` (unless `--zone-goal` overrides) reached at `"Night"` (requires `nightGoal.roomId`).
 
 Moves and forbids:
 
-* Move `star ID` — lights a trigger-based night star `ID` at night when a reachable patch lies inside its `trigger` box (sensor-based stars light on the move whose edge transitions the sensor to its `when` state).
+* `star ID` — lights a trigger-based night star `ID` at `"Night"` when a reachable patch lies inside its `trigger` box. Sensor-based stars (`sensor`, `when: "lit"|"dark"`) are edge-triggered (§10 rule A): they light automatically on any non-`zone-reset` move with before/after `time == "Night"` whose edge transitions the sensor to its `when` state (`dark -> lit` or `lit -> dark`).
+* `day-via DOOR` (`('day-via', door)`) — in `--zone` scopes that do not contain `timeSwitch.roomId`, if the player stands in `timeSwitch.roomId` at `"Night"` (after exiting the zone), this abstract move sets `time` to `"Day"` (standing in for walking out a day door and back in, proven separately by zone H, so early night exits do not produce artefact dead states).
 * `--forbid star` / `--forbid star:ID` — forbids all `star` moves or the `star` move for `ID`.
 
-`check_ch5.check_aperture_margins` validates every aperture in every reachable pose under both `"Day"` and `"Night"` lights for levels with `sun.night`, raising `Ch5Error` if `abs(dot(-light, normal) - 0.2) < APERTURE_MARGIN` (`0.05`) unless `(levelId, aperture_id, pose, time)` is entered in `APERTURE_MARGIN_ACCEPTED` in `check_ch5.py` with the reason the near-threshold facing cannot matter.
+Per-zone hooks (`Tools/LevelSolver/c5_night/`): `gen_c5_monument.py` invokes `c5_night.apply_all(rooms, extra, night)` across one module per zone (`zone_s.py`, `zone_h.py`, `zone_w.py`, `zone_e.py`, `zone_d.py`, `zone_n.py`). Each module defines `apply(rooms, extra, night)` to add only its own zone's night fixtures/apertures, level `figures`/`shadowSurfaces`, and at most one star in `night['nightStars']` without changing daytime content, geometry, or par (see each module for its zone's night content).
+
+Validation (`check_ch5.py` and §10 rule B):
+
+* `_validate_night` (and `check_keys`) rejects night fields when `sun.night` is absent and validates `sun.night.direction` (unit, `y < 0`), `timeSwitch` (non-rotatable/non-scalable `roomId`, non-empty unique own `nightDoors`), `timeSwitch.requires.latched` (rule C: non-empty unique list of existing `"latch": true` sources), `nightStars` (unique ids, at most one per zone, `trigger` or `sensor` + `when`), `figures[].time` / `requires.nightStars`, `shadowSurfaces[].time`, `latch` bool, `nightGoal`, and `apertures[].occlusion` (disallowed with `sun.occlusion`).
+* `Ch5Model._check_boxes_off_timed_surfaces` (rule B) rejects any sidecar box spot resting on a time-gated `shadowSurfaces` area or a `"time": "night"` bridge figure.
+* `check_ch5.check_aperture_margins` validates every aperture in every reachable pose under both `"Day"` and `"Night"` lights for levels with `sun.night`, raising `Ch5Error` if `abs(dot(-light, normal) - 0.2) < APERTURE_MARGIN` (`0.05`) unless `(levelId, aperture_id, pose, time)` is entered in `APERTURE_MARGIN_ACCEPTED` in `check_ch5.py` (currently `('Level_C5_Monument', 'Sky_W3', 4, 'Day')`).
+* `check_ch5.check_windows` checks the `>= 5`° (`MIN_WINDOW`) rule separately for `"Day"` and `"Night"` (no exceptions; zone H fixed the T4 sliver by data).
+
+Running a zone's night proof (for zone D's full night + return proof with pre-latched rule-C locks and `Box_D` at `aside_e`, run `tests/test_c5_night_zone_d.py`):
+
+```sh
+python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Level_C5_Monument.json --zone E --zone-goal Room_E1 --time night --zone-goal-star Star_E
+python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Level_C5_Monument.json --zone W --time night --zone-goal-star Star_W
+python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Sandbox_Night_01.json --zone H --time night --zone-goal-star Star_H
+python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Sandbox_Night_01.json --zone H --night-goal
+```
+
+Running the night tests (`tests/` must be on `sys.path`, which `discover -s tests` from `Tools/LevelSolver` sets):
+
+```sh
+cd Tools/LevelSolver; python3 -m unittest discover -s tests -p '<file>'
+```
+
+Night test files:
+
+* `tests/test_ch5_night.py`
+* `tests/test_ch5_night_check.py`
+* `tests/test_c5_night_base.py`
+* `tests/test_c5_night_scope.py`
+* `tests/test_c5_night_zone_w.py`
+* `tests/test_c5_night_zone_e.py`
+* `tests/test_c5_night_zone_d.py`
 
 ## Fixture checks and legacy tools
 

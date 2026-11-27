@@ -92,7 +92,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(yaw, Mirror.CommittedYaw, 1e-3f);
         }
 
-        [UnityTest, AllowStuck("night: the stuck relaxation (Amendment §4.7) lands separately")]
+        [UnityTest]
         public IEnumerator DoorsSwitchTime_OnlyOnArrivalInTheHall_LogLines()
         {
             yield return LoadAndSettle();
@@ -136,7 +136,28 @@ namespace NullSpace.Tests.PlayMode
             finally { LevelTime.LevelChanged -= Count; }
         }
 
-        [UnityTest, AllowStuck("night: the stuck relaxation (Amendment §4.7) lands separately")]
+        [UnityTest]
+        public IEnumerator NightFallHint_OnTheFirstNightfallOnly()
+        {
+            yield return LoadAndSettle();
+            Assert.AreEqual(0, Hud.HintShowCount("hint.night"), "no night hint by day");
+            yield return EnterHall(nightDoor: true);
+            Assert.AreEqual(1, Hud.HintShowCount("hint.night"), "the first nightfall shows the night hint");
+            yield return null;
+            if (Hud.HintShowCount("hint.mirrorCrank") == 0)
+                Assert.AreEqual(UiText.Get("hint.night"), Hud.TutorialText, "and it is on screen");
+
+            yield return LeaveHall(nightDoor: true);
+            yield return EnterHall(nightDoor: false);
+            Assert.AreEqual(TimeOfDay.Day, LevelTime.LevelCurrent);
+            yield return LeaveHall(nightDoor: false);
+            yield return EnterHall(nightDoor: true);
+            Assert.AreEqual(TimeOfDay.Night, LevelTime.LevelCurrent);
+            Assert.AreEqual(3, Night.SwitchCount, "night → day → night");
+            Assert.AreEqual(1, Hud.HintShowCount("hint.night"), "the second nightfall shows no hint");
+        }
+
+        [UnityTest]
         public IEnumerator NoMoonlight_SurfaceIsFog_NoCollision()
         {
             yield return LoadAndSettle();
@@ -164,7 +185,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreNotSame(ShadowSurface.FogMaterial(), Moonwalk.SurfaceRenderer.sharedMaterial, "grid look back");
         }
 
-        [UnityTest, AllowStuck("night: the stuck relaxation (Amendment §4.7) lands separately")]
+        [UnityTest]
         public IEnumerator NightRoute_Star_Bridge_NightGoal_NightEnding()
         {
             yield return LoadAndSettle();
@@ -203,7 +224,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("SUN AT MIDNIGHT", Menu.CompleteTitle);
         }
 
-        [UnityTest, AllowStuck("night: the stuck relaxation (Amendment §4.7) lands separately")]
+        [UnityTest]
         public IEnumerator NightGoal_NotByDay()
         {
             yield return LoadAndSettle();
@@ -213,7 +234,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(Puzzle.IsComplete, "the night goal does nothing by day");
         }
 
-        [UnityTest, AllowStuck("night: the stuck relaxation (Amendment §4.7) lands separately")]
+        [UnityTest]
         public IEnumerator RevealedNightBridge_AbsentByDay_BackAtNight()
         {
             yield return LoadAndSettle();
@@ -239,7 +260,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(Bridge.IsSolid && Bridge.Bridge.activeSelf, "back at night the plank is there again");
         }
 
-        [UnityTest, AllowStuck("night: the stuck relaxation (Amendment §4.7) lands separately")]
+        [UnityTest]
         public IEnumerator PitZoneResetCheckpointLoad_KeepTime_RestartIsDay()
         {
             yield return LoadAndSettle();

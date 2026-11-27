@@ -8,10 +8,10 @@ Port of the C# reference, rule for rule and message for message:
   * LevelLayoutCh5.ValidateCh5  scalable rooms (cuts, x2 envelope, door exit clearance at every level), pits, figures
                                 (tolerances, pose, standpoint, scale exclusion, door / bridge rules, every concealed
                                 socket has one figure), mirrors, shadow surfaces, casters.
-Message text: the C# wraps every validation message once more in "Level '<id>': " (LevelLayout.Validate) and room
-messages also in "Room '<id>': " (the room loop), so a C# message can read "Level 'X': Level 'X': figure ...". Python
-prints each prefix once: level-level messages exactly as the C# `throw` text (they already start with the level id),
-room-level ones as "Level '<id>': " + the C# text. Only the first error is reported; when a level breaks several rules
+Message text: the C# LevelLayout.Validate adds "Level '<id>': " to a message that does not already start with it,
+and room messages also carry "Room '<id>': " (the room loop). Python prints each prefix once: level-level messages
+exactly as the C# `throw` text (they already start with the level id), room-level ones as "Level '<id>': " + the C#
+text. Only the first error is reported; when a level breaks several rules
 the C# and Python may name different ones first (the C# validates the zones before chapter 5, Python after).
 Not ported (Editor warning only): §3.2's "this mirror lets no light onto the surface" (`unlit_steps` returns them).
 """
@@ -74,7 +74,8 @@ AREA_KEYS = ('xMin', 'xMax', 'zMin', 'zMax')
 CASTER_KEYS = ('id', 'roomId', 'center', 'size')
 # Ch5_Night_Amendment §3
 NIGHT_SUN_KEYS = ('direction',)
-TIME_SWITCH_KEYS = ('roomId', 'nightDoors')
+TIME_SWITCH_KEYS = ('roomId', 'nightDoors', 'requires')
+TIME_SWITCH_REQUIRES_KEYS = ('latched',)
 STAR_KEYS = ('id', 'zone', 'trigger', 'sensor', 'when')
 TRIGGER_KEYS = ('roomId', 'center', 'size')
 NIGHT_GOAL_KEYS = ('roomId', 'center', 'size')
@@ -203,6 +204,8 @@ def check_keys(text_or_level):
         _vec(sun.get('night'), 'direction', f"Level '{level}': sun night")
     if isinstance(root.get('timeSwitch'), Pairs):
         _keys(root.get('timeSwitch'), f"Level '{level}': timeSwitch", TIME_SWITCH_KEYS)
+        if isinstance(root.get('timeSwitch').get('requires'), Pairs):
+            _keys(root.get('timeSwitch').get('requires'), f"Level '{level}': timeSwitch requires", TIME_SWITCH_REQUIRES_KEYS)
     if isinstance(root.get('nightGoal'), Pairs):
         _keys(root.get('nightGoal'), f"Level '{level}': nightGoal", NIGHT_GOAL_KEYS)
         for v in ('center', 'size'):
@@ -540,7 +543,13 @@ TIMES = ('Day', 'Night')
 NO_LIGHT_Y = -0.2          # §2.2: a reflection with L.y above this is no light (the day rule's flat limit, §3.2)
 APERTURE_MARGIN = 0.05     # §10 T2: an aperture's facing (dot) may not sit this close to the 0.2 threshold
 # (levelId, aperture id, pose, time) -> why a facing within APERTURE_MARGIN of the threshold cannot matter
-APERTURE_MARGIN_ACCEPTED = {}
+APERTURE_MARGIN_ACCEPTED = {
+    # Contract T2, lead ruling 2026-11-27 (§10): the facing is fixed by the wall normal, so moving / resizing the slit
+    # cannot change it (zone W, codex trace). In pose 4 (180 deg) the day sun meets the slit at 0.177 < 0.2: no light,
+    # and even forced in, the day ray misses Moon_W3 by 9.07 m and lights nothing else in W3. Same 0.2 constant in C#
+    # (LightBeamSolver.FacingThreshold); mirrored in LevelLayoutCh5Night.ApertureMarginAccepted.
+    ('Level_C5_Monument', 'Sky_W3', 4, 'Day'): 'T2: wall normal fixes the facing; day ray misses Moon_W3 by 9.07 m',
+}
 
 
 def night_direction(level):
@@ -553,7 +562,9 @@ def night_direction(level):
 
 
 def has_night(level):
-    return bool((level.get('sun') or {}).get('night'))
+    """C# SunLayout.HasNight: sun.night with a non-zero direction (JsonUtility gives an unwritten sun.night as an all-zero
+    instance, so a zero direction cannot mean "night" there; a zero direction here is no night either)."""
+    return night_direction(level) is not None
 
 
 def light_direction(level, time):
@@ -972,9 +983,28 @@ def _validate_surfaces(ctx, warnings):
 
 
 def has_ch5_data(level):
-    if any(level.get(k) for k in ('figures', 'pits', 'mirrors', 'shadowSurfaces', 'casters', 'nightStars', 'timeSwitch')):
+    if any(level.get(k) for k in ('figures', 'pits', 'mirrors', 'shadowSurfaces', 'casters', 'nightStars', 'timeSwitch',
+                                  'nightGoal')):
         return True
-    return any(is_scalable(r) for r in level.get('rooms') or [])
+    # night fields that may appear alone (C# LevelLayout.Validate always runs ValidateNight): sun.night, a latch, a
+    # night hint, a per-aperture occlusion (Ch5_Night_Amendment §3)
+    if (level.get('sun') or {}).get('night') is not None:
+        return True
+    if any('latch' in o for _, o, _ in _sources(level).values()):
+        return True
+    if any(is_night_hint(h) for h in level.get('hints') or []):
+        return True
+    rooms = level.get('rooms') or []
+    if any(a.get('occlusion') for r in rooms for a in r.get('apertures') or []):
+        return True
+    return any(is_scalable(r) for r in rooms)
+
+
+def is_night_hint(hint):
+    """C# IsNightFallHint / IsNightVerbHint: Enum.TryParse ignoring case."""
+    on, show = hint.get('on'), hint.get('show')
+    return (isinstance(on, str) and on.strip().lower() == 'nightfall') or \
+           (isinstance(show, str) and show.strip().lower() == 'night')
 
 
 def check(level, warnings=None):
@@ -1026,13 +1056,18 @@ def _validate_night(ctx):
             if a.get('occlusion') and sun.get('occlusion'):
                 raise Ch5Error(f"Level '{lid}': aperture '{a.get('id')}' has occlusion, which cannot be combined with "
                                f"the level's sun.occlusion (§3).")
+    # a figure's time is checked on every level (a day level too: "dusk" is no time), C# the same
+    for f in figures:
+        if figure_time(f) not in ('day', 'night'):
+            raise Ch5Error(f"Level '{lid}': figure '{f.get('id')}' has unknown time '{f.get('time')}' (day | night).")
     if not night:
         used = [k for k in ('timeSwitch', 'nightStars', 'nightGoal') if level.get(k)]
         used += [f"figure '{f.get('id')}' time night" for f in figures if figure_time(f) == 'night']
-        used += [f"figure '{f.get('id')}' requires" for f in figures if f.get('requires')]
+        # C# FigureLayout.HasRequires: stars listed (an empty "requires" is the all-default instance)
+        used += [f"figure '{f.get('id')}' requires" for f in figures if (f.get('requires') or {}).get('nightStars')]
         used += [f"shadow surface '{s.get('id')}' time {s.get('time')}" for s in surfaces if s.get('time')]
         used += [f"source '{sid}' latch" for sid, (_, o, _) in sources.items() if o.get('latch')]
-        used += [f"hint on {h.get('on')}" for h in level.get('hints') or [] if h.get('on') == 'NightFall' or h.get('show') == 'Night']
+        used += [f"hint on {h.get('on')}" for h in level.get('hints') or [] if is_night_hint(h)]
         if used:
             raise Ch5Error(f"Level '{lid}': {used[0]} needs sun.night (a level without night may not use night fields).")
         return
@@ -1056,6 +1091,22 @@ def _validate_night(ctx):
             raise Ch5Error(f"Level '{lid}': timeSwitch night door '{sid}' is not a door of room '{room['roomId']}'.")
     if len(set(doors)) != len(doors):
         raise Ch5Error(f"Level '{lid}': timeSwitch.nightDoors lists a door twice.")
+    req = ts.get('requires')
+    if 'requires' in ts:  # user 2026-11-27: night only after the day locks (no night route around a day puzzle);
+        # a written "requires": null is an error like an empty one (C# LevelJsonKeys / LevelLayout.Validate)
+        need = req.get('latched') if isinstance(req, dict) else None
+        if not isinstance(need, list) or not need:
+            raise Ch5Error(f"Level '{lid}': timeSwitch.requires.latched must list at least one latch source.")
+        # JsonUtility reads a non-string entry of a List<string> (null, an object) as "": same message as the C#
+        need = [sid if isinstance(sid, str) else '' for sid in need]
+        if len(set(need)) != len(need):
+            raise Ch5Error(f"Level '{lid}': timeSwitch.requires.latched lists a source twice.")
+        srcs = _sources(level)
+        for sid in need:
+            if sid not in srcs:
+                raise Ch5Error(f"Level '{lid}': timeSwitch requires unknown source '{sid}'.")
+            if not srcs[sid][1].get('latch'):
+                raise Ch5Error(f"Level '{lid}': timeSwitch requires source '{sid}', which does not latch.")
     zones = {z.get('id'): set(z.get('rooms') or []) for z in level.get('zones') or []}
     star_ids, star_zones = set(), {}
     for k, st in enumerate(stars):
@@ -1099,7 +1150,7 @@ def _validate_night(ctx):
         if figure_time(f) not in ('day', 'night'):
             raise Ch5Error(f"{label} has unknown time '{f.get('time')}' (day | night).")
         req = f.get('requires') or {}
-        if req:
+        if req.get('nightStars'):
             if figure_time(f) != 'night':
                 raise Ch5Error(f"{label}: requires is only for night figures.")
             for star in req.get('nightStars') or []:

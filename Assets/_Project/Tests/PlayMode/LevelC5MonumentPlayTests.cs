@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using NullSpace.Core;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
@@ -172,6 +173,114 @@ namespace NullSpace.Tests.PlayMode
 
             yield return Run("N", null, 400f, load: false);
             Assert.IsTrue(Puzzle.State == PuzzleState.Completing || Puzzle.IsComplete, "level complete after the zone reset");
+        }
+
+        // ------------------------------------------------------------------ §10 rule C: the three locks and the crypt door
+
+        static readonly string[] Locks = { "Sensor_W4", "Plate_E5", "D3_Sensor" };
+        /// <summary>Top of D1's 20th slab, in front of the crypt door Socket_D1_N (LevelC5MonumentAutoplay.Slab(20)).</summary>
+        static readonly Vector3 CryptDoorSlab = new Vector3(10f, 0f, -21f);
+
+        static PowerLatch Latch => Graph.Latch;
+        static PressurePlate PlateE5 => Object.FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single(p => p.Id == "Plate_E5");
+        static LightSensor Sensor(string id) => Object.FindObjectsByType<LightSensor>(FindObjectsSortMode.None).Single(x => x.Id == id);
+
+        /// <summary>Box_E on Plate_E5 (as zone E leaves it), held until the plate's debounce latches it.</summary>
+        IEnumerator BoxOnPlateE5()
+        {
+            MovableBody box = MovableBody.All.Single(b => b.Id == "Box_E");
+            float lift = box.InitialPosition.y - Shell("Room_E3").transform.position.y;
+            box.PlaceSaved(PlateE5.transform.position + Vector3.up * lift, box.InitialRotation, Shell("Room_E5"));
+            yield return WaitUntil(() => Latch.IsLatched("Plate_E5"), 2f);
+            Assert.IsTrue(PlateE5.IsPressed, "the box presses the plate");
+            Assert.IsTrue(Latch.IsLatched("Plate_E5"), "Plate_E5 latched");
+        }
+
+        /// <summary>From the top slab of D1 through the crypt door into the hall.</summary>
+        IEnumerator ThroughTheCryptDoor()
+        {
+            Motor.Teleport(CryptDoorSlab, Quaternion.identity);
+            yield return WaitSeconds(0.5f);
+            Assert.IsTrue(Motor.IsGrounded, $"standing on the top slab ({Motor.FeetPosition}, room {RoomName})");
+            Assert.AreEqual("Room_D1", RoomName);
+            DoorFrame frame = Graph.FrameOf("Socket_D1_N");
+            yield return WalkThrough(frame.Center + frame.Normal * 3f, Traversal.TraversalCount + 1);
+            Assert.AreEqual("Room_H1", RoomName, "through the crypt door into the hall");
+        }
+
+        /// <summary>
+        /// Rule C review §3: through the crypt door with only two of the three locks latched — the hall stays day, no
+        /// switch, no night hint (the wings are not skipped by walking up the crypt early).
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator RuleC_CryptDoorWithTwoOfThreeLocks_StaysDay_NoNightHint()
+        {
+            yield return LoadAndSettle();
+            Assert.AreEqual(0, Latch.LatchedCount, "a level starts with nothing latched");
+            yield return BoxOnPlateE5();
+            Sensor("D3_Sensor").Sample(true, 0f, immediate: true); // as if the crypt's light strip had reached it
+            Assert.IsTrue(Latch.IsLatched("D3_Sensor"));
+            Assert.IsFalse(Latch.IsLatched("Sensor_W4"));
+            yield return ThroughTheCryptDoor();
+            Assert.AreEqual(TimeOfDay.Day, LevelTime.LevelCurrent, "2 of 3 locks: the crypt door gives day");
+            Assert.AreEqual(0, NightDirector.Active.SwitchCount, "no time switch");
+            Assert.AreEqual(0, Hud.HintShowCount("hint.night"), "no night hint");
+        }
+
+        /// <summary>
+        /// Rule C review §4.1: Restart Level with every lock source still active (box on Plate_E5, both sensors lit)
+        /// releases all three latches and they stay released in the reset world, so the crypt door gives day again.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator RuleC_RestartLevel_ReleasesEveryLatch_CryptDoorIsDayAgain()
+        {
+            yield return LoadAndSettle();
+            yield return BoxOnPlateE5();
+            var go = new GameObject("KeepSensorsLit");
+            var keep = go.AddComponent<KeepSensorsLit>();
+            keep.Sensors = new[] { Sensor("D3_Sensor"), Sensor("Sensor_W4") };
+            try
+            {
+                yield return WaitSeconds(0.2f);
+                foreach (string id in Locks) Assert.IsTrue(Latch.IsLatched(id), id + " latched before the restart");
+                Assert.IsTrue(Sensor("D3_Sensor").IsActive && Sensor("Sensor_W4").IsActive && PlateE5.IsPressed,
+                    "every lock source still active when the restart is applied");
+                int resets = Puzzle.ResetCount;
+                Puzzle.PuzzleReset += keep.Stop; // the world is back at its start: the forced light goes with it
+                Puzzle.RequestRestart();
+                yield return WaitUntil(() => Puzzle.ResetCount > resets && Puzzle.State == PuzzleState.Playing, 6f);
+                Assert.Greater(Puzzle.ResetCount, resets, "restart applied");
+                Assert.IsFalse(keep.enabled, "the forcing stopped on the reset");
+            }
+            finally
+            {
+                Puzzle.PuzzleReset -= keep.Stop;
+                Object.Destroy(go);
+            }
+            Assert.AreEqual(0, Latch.LatchedCount, "nothing latched right after the restart: " + string.Join(", ", Latch.Sorted()));
+            Assert.IsFalse(PlateE5.IsPressed, "the plate is up at once (the box went home)");
+            yield return WaitSeconds(0.5f); // past every debounce
+            Assert.AreEqual(0, Latch.LatchedCount, "and it stays empty: " + string.Join(", ", Latch.Sorted()));
+            foreach (string lockDoor in new[] { "Socket_N1_N", "Socket_N2_N", "Socket_N3_N" })
+                Assert.IsFalse(G.IsPowered(lockDoor), lockDoor + " closed again");
+            Assert.AreEqual(TimeOfDay.Day, LevelTime.LevelCurrent);
+
+            yield return ThroughTheCryptDoor();
+            Assert.AreEqual(TimeOfDay.Day, LevelTime.LevelCurrent, "0 of 3 locks after the restart: the crypt door gives day");
+            Assert.AreEqual(0, NightDirector.Active.SwitchCount);
+            Assert.AreEqual(0, Hud.HintShowCount("hint.night"));
+        }
+
+        /// <summary>Holds sensors lit after the beam system's own sampling until <see cref="Stop"/>.</summary>
+        [DefaultExecutionOrder(1000)]
+        sealed class KeepSensorsLit : MonoBehaviour
+        {
+            public LightSensor[] Sensors;
+            public void Stop() => enabled = false;
+            void Hold() { foreach (LightSensor s in Sensors) if (s != null) s.Sample(true, 0f, immediate: true); }
+            void Start() => Hold();
+            void FixedUpdate() => Hold();
+            void Update() => Hold();
         }
     }
 }
