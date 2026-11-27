@@ -106,7 +106,12 @@ namespace NullSpace.Rooms
         /// <see cref="ApertureMargin"/> of the threshold is explained as harmless. Keep in step with the Python table.
         /// </summary>
         public static readonly HashSet<(string level, string aperture, int pose, TimeOfDay time)> ApertureMarginAccepted =
-            new HashSet<(string, string, int, TimeOfDay)>();
+            new HashSet<(string, string, int, TimeOfDay)>
+            {
+                // T2 lead ruling 2026-11-27: the wall normal fixes the facing (0.177 by day in pose 4, no light);
+                // even forced in, the day ray misses Moon_W3 by 9.07 m. Same entry as check_ch5.
+                ("Level_C5_Monument", "Sky_W3", 4, TimeOfDay.Day),
+            };
 
         /// <summary>§10 T2: an aperture's facing may not sit this close to <see cref="LightBeamSolver.FacingThreshold"/>.</summary>
         public const float ApertureMargin = 0.05f;

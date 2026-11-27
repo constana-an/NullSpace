@@ -34,8 +34,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_ch5  # noqa: E402
 
 HINT_TRIGGERS = {'LevelStart', 'DoorSpotted', 'RedDoorSpotted', 'FirstTraversal', 'EnterRotatableRoom',
-                 'FoldPanelSpotted', 'CutLineSpotted', 'EnterScalableRoom', 'FigureSpotted', 'MirrorSpotted'}
-HINT_SHOWS = {'Move', 'Scan', 'Rotate', 'Connect', 'Fold', 'Cut', 'Scale', 'Mirror', 'Figure'}
+                 'FoldPanelSpotted', 'CutLineSpotted', 'EnterScalableRoom', 'FigureSpotted', 'MirrorSpotted',
+                 'NightFall'}  # NightFall: ch5 night line, only with sun.night (check_ch5)
+HINT_SHOWS = {'Move', 'Scan', 'Rotate', 'Connect', 'Fold', 'Cut', 'Scale', 'Mirror', 'Figure', 'Night'}
 # Verb -> (abilities key, default). Mirror / Figure / Move have no switch (Core/LevelInfo.cs HintVerb).
 HINT_ABILITY = {'Scan': ('scan', True), 'Rotate': ('rotate', True), 'Connect': ('connect', True),
                 'Fold': ('fold', False), 'Cut': ('cut', False), 'Scale': ('scale', False)}

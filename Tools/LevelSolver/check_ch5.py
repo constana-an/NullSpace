@@ -541,8 +541,11 @@ NO_LIGHT_Y = -0.2          # §2.2: a reflection with L.y above this is no light
 APERTURE_MARGIN = 0.05     # §10 T2: an aperture's facing (dot) may not sit this close to the 0.2 threshold
 # (levelId, aperture id, pose, time) -> why a facing within APERTURE_MARGIN of the threshold cannot matter
 APERTURE_MARGIN_ACCEPTED = {
-    # PENDING P3-W (contract T2): zone W must move Sky_W3 and delete this entry before c5-night-p3 merges to main.
-    ('Level_C5_Monument', 'Sky_W3', 4, 'Day'): 'PENDING P3-W',
+    # Contract T2, lead ruling 2026-11-27 (§10): the facing is fixed by the wall normal, so moving / resizing the slit
+    # cannot change it (zone W, codex trace). In pose 4 (180 deg) the day sun meets the slit at 0.177 < 0.2: no light,
+    # and even forced in, the day ray misses Moon_W3 by 9.07 m and lights nothing else in W3. Same 0.2 constant in C#
+    # (LightBeamSolver.FacingThreshold); mirrored in LevelLayoutCh5Night.ApertureMarginAccepted.
+    ('Level_C5_Monument', 'Sky_W3', 4, 'Day'): 'T2: wall normal fixes the facing; day ray misses Moon_W3 by 9.07 m',
 }
 
 
