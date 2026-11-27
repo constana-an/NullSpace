@@ -90,16 +90,15 @@ reap() {
   rm -f Assets/InitTestScene*.unity Assets/InitTestScene*.unity.meta
 }
 
-# ---- level solver tests (pure Python, ~2.5 min): run beside Unity, reported at the end ----
-# Only when level data / the solver changed in the working tree, on a full play run, or with SOLVER=1: under
-# load it takes 10-20 min and holds the lock for art-only runs (2026-11-19).
+# ---- level solver tests (pure Python): run beside Unity, reported at the end ----
+# Only when level data / the solver changed in the working tree, or with SOLVER=1 (milestones). The whole suite
+# is 486 tests / ~86 min single-threaded (2026-11-27) and the run waits for it.
 SOLVER_PID=""
 RUN_SOLVER="${SOLVER:-}"
 if [ -z "$RUN_SOLVER" ]; then
   # --untracked-files=all: this repo sets status.showUntrackedFiles=no, so a new level JSON would not count (#52).
   if [ -n "$(git status --porcelain --untracked-files=all -- Assets/_Project/Data/Levels Tools/LevelSolver 2>/dev/null)" ]; then RUN_SOLVER=1
-  # FILTER defaults to NullSpace (above), so "no FILTER given" means FILTER=NullSpace (Issue #53).
-  elif [ "$MODE" = play ] && [ "$FILTER" = NullSpace ]; then RUN_SOLVER=1
+  # Not on every full play run any more (#53): the whole suite takes ~90 min (2026-11-27); milestones use SOLVER=1.
   else RUN_SOLVER=0; fi
 fi
 # The solver needs numpy: Homebrew python3 has none, so prefer an interpreter that imports it (SOLVER_PYTHON overrides).

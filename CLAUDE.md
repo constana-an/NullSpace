@@ -225,7 +225,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **Unity 6000.3 `JsonUtility` 会给缺省的嵌套对象字段一个"全默认实例"**（永远不是 null）：可选的嵌套结构（如 `Chapters.json` 的 `structure`）要按"全默认 = 缺省"防御；要区分"缺省"和"值为 0"就别用 JsonUtility（`LevelAudioMoods` 用的是小型手写解析器）。
 - **UI Toolkit `<ui:Instance>`**：实例的 host 是一个独立的 relative 元素，默认高度 0，模板根里的 absolute 定位会解析到它身上，整个画面看起来被压扁 / 高度为 0。必须在实例上写内联 `position: absolute; left: 0; top: 0; right: 0; bottom: 0`（Settings 和 WingSelect 都这样做）。UXML 改动在 Play 模式里不会热重载；改了 UXML 后要强制重导入再重进 Play。
 - **macOS 构建的可执行文件叫 `NULL SPACE`**（productName）：命令行跑构建内 autoplay 用 `"Builds/macOS/NullSpace.app/Contents/MacOS/NULL SPACE" -batchmode -nographics -autoplay -logFile <绝对路径>`；写错名字时 `perl … exec` 静默失败、退出码 0、没有日志。`unity build` 不接受 `--` 之后的自定义参数，要传 `-buildOutput` 之类时用 `unity run … -- -executeMethod … -buildTarget OSXUniversal -buildOutput …`。
-- **`verify.sh` 的求解器测试**只在关卡数据 / 求解器有改动、全量 play、或 `SOLVER=1` 时跑（2026-11-19；负载下 10–20 分钟且占着锁）。
+- **`verify.sh` 的求解器测试**只在关卡数据 / 求解器有改动或 `SOLVER=1` 时跑；全量 play **不会**自动跑（以前文档这么写，但条件从没成立过，见 Issues #53）。全套 486 项约 86 分钟（2026-11-27），里程碑验收要带 `SOLVER=1` 或单独跑 `cd Tools/LevelSolver && /opt/miniconda3/bin/python3 -m unittest discover -s tests -q`。
 - **外部试玩包发到公开仓库**时，提交作者用 GitHub noreply 邮箱（`<id>+<login>@users.noreply.github.com`），不要带出用户的真实邮箱。
 - **数据解析器的报错要点名容器**：未知键 / 重复键的异常消息必须带上所在的关卡 id / 章 id / 翼 id（先定位条目再校验键，不要先全文扫描）。
 - 生成器给 URP Lit 材质 `EnableKeyword("_EMISSION")` 在运行时不生效；需要"发光"的东西（已连接的膜、灯）用 `Universal Render Pipeline/Unlit`。
