@@ -239,73 +239,6 @@
    ]
   },
   {
-   "name": "SM_Ch5_Mirror",
-   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Mirror.fbx",
-   "triangles": 4066,
-   "parts": [
-    {
-     "object": "Mirror_Base",
-     "parent": null,
-     "pivot": {
-      "x": 0.0,
-      "y": 0.0,
-      "z": 0.0
-     },
-     "triangles": 1958,
-     "boundsMin": {
-      "x": -1.6,
-      "y": 0.0,
-      "z": -1.6
-     },
-     "boundsMax": {
-      "x": 1.6,
-      "y": 1.16,
-      "z": 1.6
-     }
-    },
-    {
-     "object": "Mirror_Yaw",
-     "parent": null,
-     "pivot": {
-      "x": 0.0,
-      "y": 1.16,
-      "z": 0.0
-     },
-     "triangles": 692,
-     "boundsMin": {
-      "x": -1.64,
-      "y": 1.11,
-      "z": -0.82
-     },
-     "boundsMax": {
-      "x": 1.64,
-      "y": 3.12,
-      "z": 1.068
-     }
-    },
-    {
-     "object": "Mirror_Tilt",
-     "parent": "Mirror_Yaw",
-     "pivot": {
-      "x": 0.0,
-      "y": 2.9,
-      "z": 0.0
-     },
-     "triangles": 1416,
-     "boundsMin": {
-      "x": -1.52,
-      "y": 1.68,
-      "z": -0.34
-     },
-     "boundsMax": {
-      "x": 1.52,
-      "y": 4.12,
-      "z": 0.075
-     }
-    }
-   ]
-  },
-  {
    "name": "SM_Ch5_Caster_200x200x600",
    "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_200x200x600.fbx",
    "triangles": 332,
@@ -536,6 +469,154 @@
       "x": 0.65,
       "y": 0.45,
       "z": 0.006
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Mirror",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Mirror.fbx",
+   "triangles": 4044,
+   "parts": [
+    {
+     "object": "Mirror_Base",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 1936,
+     "boundsMin": {
+      "x": -1.036,
+      "y": 0.4,
+      "z": -1.036
+     },
+     "boundsMax": {
+      "x": 1.036,
+      "y": 1.16,
+      "z": 1.036
+     }
+    },
+    {
+     "object": "Mirror_Yaw",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 1.16,
+      "z": 0.0
+     },
+     "triangles": 692,
+     "boundsMin": {
+      "x": -1.64,
+      "y": 1.11,
+      "z": -0.82
+     },
+     "boundsMax": {
+      "x": 1.64,
+      "y": 3.12,
+      "z": 1.068
+     }
+    },
+    {
+     "object": "Mirror_Tilt",
+     "parent": "Mirror_Yaw",
+     "pivot": {
+      "x": 0.0,
+      "y": 2.9,
+      "z": 0.0
+     },
+     "triangles": 1416,
+     "boundsMin": {
+      "x": -1.52,
+      "y": 1.68,
+      "z": -0.34
+     },
+     "boundsMax": {
+      "x": 1.52,
+      "y": 4.12,
+      "z": 0.075
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_MirrorDais_170",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_MirrorDais_170.fbx",
+   "triangles": 150,
+   "parts": [
+    {
+     "object": "Dais",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 150,
+     "boundsMin": {
+      "x": -1.0,
+      "y": 0.0,
+      "z": -1.0
+     },
+     "boundsMax": {
+      "x": 1.0,
+      "y": 1.7,
+      "z": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_MirrorDais_90",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_MirrorDais_90.fbx",
+   "triangles": 150,
+   "parts": [
+    {
+     "object": "Dais",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 150,
+     "boundsMin": {
+      "x": -1.0,
+      "y": 0.0,
+      "z": -1.0
+     },
+     "boundsMax": {
+      "x": 1.0,
+      "y": 0.9,
+      "z": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_MirrorDais_40",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_MirrorDais_40.fbx",
+   "triangles": 86,
+   "parts": [
+    {
+     "object": "Dais",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 86,
+     "boundsMin": {
+      "x": -1.0,
+      "y": 0.0,
+      "z": -1.0
+     },
+     "boundsMax": {
+      "x": 1.0,
+      "y": 0.4,
+      "z": 1.0
      }
     }
    ]

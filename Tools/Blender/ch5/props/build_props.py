@@ -207,8 +207,8 @@ ARM_X = 1.42
 
 def build_mirror():
     base = TBuf("Mirror_Base")
-    column_box(base, 1.6, 1.6, [(0.0, 0.2, "p_plinth")])
-    column_box(base, 1.38, 1.38, [(0.2, 0.4, "p_plinth")], bottom=False)
+    # 2026-11-27 playtest: the square two-step plinth (half 1.6 / 1.38 m) went; the drum stands on an octagonal dais
+    # (SM_Ch5_MirrorDais_<cm>, build_dais) that reaches the floor, matching the gameplay dais collider
     lathe(base, [(1.0, 0.4, 1.0, 1.02, "p_post", -1, 0), (0.0, 1.02, 0.84, 1.02, "p_smooth", 1, 0)], 64)   # the band ring closes 0.84-1.0
     # the dark band ring: its inner wall closes onto the pedestal's top disc, only its overhang has an underside
     lathe(base, [(1.03, 1.02, 1.03, 1.12, "p_band", -1, 0), (0.84, 1.02, 0.84, 1.12, "p_band", 1, 0),
@@ -515,6 +515,69 @@ def build_caster(w, d, h):
         elif ea > eb:
             _groove_ring(buf, hx - eb, hy - eb, ea - eb, zb_, False, key)
     return caster_name(w, d, h), [make(buf, (0, 0, H / 2))]
+
+
+DAIS_APOTHEM = 1.0        # = ShadowBridgeGameplayBuilder.DaisApothem (the collider octagon); nothing may stand out of it
+DAIS_TOP = 0.4            # the mirror model's drum stands on z = 0.4 (2.50 m below the centre)
+
+
+def dais_name(h):
+    return f"SM_Ch5_MirrorDais_{int(round(h * 100))}"
+
+
+def _oct(a):
+    """Octagon corners for apothem a, faces normal to +-x, +-y and the diagonals (the collider: a box and the box
+    turned 45 deg)."""
+    r = a / math.cos(math.pi / 8)
+    return [V((r * math.cos(math.pi / 8 + k * math.pi / 4), r * math.sin(math.pi / 8 + k * math.pi / 4), 0)) for k in range(8)]
+
+
+def build_dais(h):
+    """The mirror's dais: an octagonal limestone drum (apothem DAIS_APOTHEM) from the floor (z 0) up to h, where the
+    mirror's round drum (r 1.0) stands. Like the casters, every detail is cut INTO the octagon (a dressed plinth and
+    cap set off by sunk grooves, an ashlar shaft), so its outline is exactly the gameplay collider's.
+    Origin = the base centre on the floor."""
+    buf = TBuf("Dais")
+    A, E = DAIS_APOTHEM, 0.03
+    g = 0.04
+    plinth = min(0.30, 0.10 + 0.08 * h)
+    cap = min(0.16, 0.06 + 0.05 * h)
+    bands = [(0.0, plinth, 0.0, "p_plinth"), (plinth, plinth + g, E, "p_plinth")]
+    if h - cap - g - (plinth + g) > 0.12:
+        bands += [(plinth + g, h - cap - g, 0.0, "p_ashlar"), (h - cap - g, h - cap, E, "p_plinth")]
+    else:
+        cap = h - plinth - g
+    bands.append((h - cap, h, 0.0, "p_plinth"))
+    perim = 8 * 2 * A * math.tan(math.pi / 8)
+    for (z0, z1, e, key) in bands:
+        t = P.tile(key) or (1.0, 1.0)
+        c = _oct(A - e)
+        s = 0.0
+        for k in range(8):
+            a_, b_ = c[k], c[(k + 1) % 8]
+            L = (b_ - a_).length
+            n = ((a_ + b_) * 0.5).normalized()
+            pts = [a_ + V((0, 0, z0)), b_ + V((0, 0, z0)), b_ + V((0, 0, z1)), a_ + V((0, 0, z1))]
+            uv = [(s / t[0], z0 / t[1]), ((s + L) / t[0], z0 / t[1]), ((s + L) / t[0], z1 / t[1]), (s / t[0], z1 / t[1])]
+            buf.poly(pts, key, uv, tuple(n), STONE)
+            s += L
+    # annuli where the inset changes (groove floors / ceilings), and the top
+    for (za, zb, ea, _), (_, _, eb, key) in zip(bands[:-1], bands[1:]):
+        if ea == eb:
+            continue
+        up = ea < eb
+        o, i = _oct(A - min(ea, eb)), _oct(A - max(ea, eb))
+        t = P.tile(key) or (1.0, 1.0)
+        for k in range(8):
+            q = [o[k], o[(k + 1) % 8], i[(k + 1) % 8], i[k]]
+            if not up:
+                q = q[::-1]
+            q = [p_ + V((0, 0, zb)) for p_ in q]
+            buf.poly(q, key, [(p_.x / t[0], p_.y / t[1]) for p_ in q], (0, 0, 1) if up else (0, 0, -1), STONE)
+    top = [p_ + V((0, 0, h)) for p_ in _oct(A)]
+    t = P.tile("p_plinth") or (1.0, 1.0)
+    buf.poly(top, "p_plinth", [(p_.x / t[0], p_.y / t[1]) for p_ in top], (0, 0, 1), STONE)
+    return dais_name(h), [make(buf)]
 
 
 def _keep_faces(buf, keep):
@@ -864,7 +927,7 @@ def pose_mirror(objs, tilt, yaw):
 
 def parse():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    o = {"out": os.path.join(ROOT, "Assets/_Project/Art/Models/Ch5/Props"), "casters": [], "depth": 8.0,
+    o = {"out": os.path.join(ROOT, "Assets/_Project/Art/Models/Ch5/Props"), "casters": [], "daises": [], "depth": 8.0,
          "ao": 256, "preview": None, "preview_only": False, "samples": 160, "only": None}
     i = 0
     while i < len(argv):
@@ -873,6 +936,8 @@ def parse():
             o["out"] = argv[i + 1]; i += 1
         elif a == "--caster":
             o["casters"].append(tuple(float(x) for x in argv[i + 1].lower().split("x"))); i += 1
+        elif a == "--dais":       # height of the octagon (floor to the drum's foot), m
+            o["daises"].append(float(argv[i + 1])); i += 1
         elif a == "--pit-depth":
             o["depth"] = float(argv[i + 1]); i += 1
         elif a == "--ao-samples":
@@ -888,6 +953,8 @@ def parse():
         else:
             raise SystemExit(f"unknown argument {a}")
         i += 1
+    if not o["daises"]:
+        o["daises"] = [1.70, 0.90, 0.40]
     if not o["casters"]:
         o["casters"] = [(1.6, 1.6, 9.0), (1.2, 1.2, 6.0)]
     return o
@@ -898,6 +965,8 @@ def build_all(o):
     jobs = [("mirror", build_mirror, 0.8, None), ("crank", build_crank, 0.35, None)]
     for (w, d, h) in o["casters"]:          # --caster WxDxH: plan x, plan z (Unity), height
         jobs.append(("caster", (lambda a=w, b=d, c=h: build_caster(a, b, c)), 0.9, None))
+    for h in o["daises"]:
+        jobs.append(("dais", (lambda h=h: build_dais(h)), 0.6, None))
     depth = o["depth"]
     dark = lambda z: pit_dark(z, depth)
     for L in (2.0, 1.0, 0.5):
@@ -933,6 +1002,8 @@ def main():
             occ.append(ground(z=0.0))                 # the wall behind the plaque (plate space: +y)
             occ[-1].rotation_euler = (math.radians(90), 0, 0)
             occ[-1].location = (0, 0.0075, 0)
+        elif kind == "mirror":
+            occ.append(ground(z=DAIS_TOP))            # the drum stands on its dais (a separate prop)
         elif kind != "pit":
             occ.append(ground(z=0.0))
         else:
