@@ -197,7 +197,7 @@ namespace NullSpace.Puzzles
             }
             yield return Align("F_N_N");
             if (Passed == false) yield break;
-            ReportN($"N: F_N_N aligned at feet {m_Motor.FeetPosition}, distance {bridge.LastDistance:0.000} m, angle {bridge.LastAngle:0.00}°, solid {bridge.IsSolid}");
+            ReportN($"N: F_N_N aligned at feet {m_Motor.FeetPosition}, distance {bridge.LastDistance:0.000} m, angle {bridge.LastAngle:0.00}°, solid {bridge.IsSolid}; under the feet: {Under(m_Motor.FeetPosition)}");
             if (!Check(bridge.IsSolid, "F_N_N stands")) yield break;
             Vector3 axis = Vector3.ProjectOnPlane(NBridgeTop - NBridgeFoot, Vector3.up).normalized;
             Vector3 approach = NBridgeFoot - axis * 1.0f;
@@ -215,6 +215,15 @@ namespace NullSpace.Puzzles
 
         /// <summary>The night ending (P2 runtime): the level completes on nightGoal with <c>NightEnding</c>, the save flag
         /// c5NightEnding is set, and the chapter-complete screen comes up with the night line.</summary>
+        /// <summary>Diagnostics: the colliders straight under a point (name and hit height), top first.</summary>
+        string Under(Vector3 p)
+        {
+            var hits = Physics.RaycastAll(p + Vector3.up * 1.0f, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore)
+                .Where(h => h.collider.attachedRigidbody == null || h.collider.attachedRigidbody.gameObject != m_Motor.gameObject)
+                .OrderByDescending(h => h.point.y).Take(3);
+            return string.Join(" | ", hits.Select(h => $"{h.collider.name} y {h.point.y:0.000}"));
+        }
+
         IEnumerator SegNEnd()
         {
             if (!Check(m_Puzzle.NightEnding && m_Puzzle.State != PuzzleState.Playing, "completed on the night goal")) yield break;
@@ -786,6 +795,7 @@ namespace NullSpace.Puzzles
             float t0 = Time.time, end = Time.time + 15f;
             int frames = 0, airborne = 0, airRun = 0, longestAir = 0, stalls = 0;
             float minH = float.MaxValue, maxH = 0f, minClimb = float.MaxValue, maxClimb = float.MinValue, maxLat = 0f;
+            string spike = "";
             Vector3 axis = Vector3.ProjectOnPlane(rampTop - rampFoot, Vector3.up);
             float length = axis.magnitude;
             axis /= length;
@@ -815,6 +825,8 @@ namespace NullSpace.Puzzles
                 float h = Vector3.ProjectOnPlane(m_Motor.Velocity, Vector3.up).magnitude;
                 if (h < 1f) stalls++;
                 minH = Mathf.Min(minH, h); maxH = Mathf.Max(maxH, h);
+                if (Mathf.Abs(climb) > Mathf.Max(Mathf.Abs(maxClimb), Mathf.Abs(minClimb)) && Mathf.Abs(climb) > 4f)
+                    spike = $"; largest climb {climb:0.00} m/s at {along:0.00} m along (feet {now}, dy {climb * dt:0.000} m, under: {Under(now)})";
                 minClimb = Mathf.Min(minClimb, climb); maxClimb = Mathf.Max(maxClimb, climb);
                 maxLat = Mathf.Max(maxLat, Mathf.Abs(Vector3.Dot(now - rampFoot, side)));
             }
@@ -824,7 +836,7 @@ namespace NullSpace.Puzzles
             float slope = Mathf.Atan2(rampTop.y - rampFoot.y, length) * Mathf.Rad2Deg;
             ReportRamp($"{what} ({slope:0.00}°){(stopped ? " [stopped: goal]" : "")}: {Time.time - t0:0.00} s, plank frames {frames}, not grounded {airborne} (longest run {longestAir}), " +
                        $"slow (< 1 m/s) {stalls}, horizontal speed {minH:0.00}..{maxH:0.00} m/s, climb rate {minClimb:0.00}..{maxClimb:0.00} m/s, " +
-                       $"lateral drift ≤ {maxLat:0.000} m (half-width {halfWidth:0.0}, capsule r {CapsuleRadius:0.00}), falls {Mirrors.FallCount - falls}, end {m_Motor.FeetPosition}");
+                       $"lateral drift ≤ {maxLat:0.000} m (half-width {halfWidth:0.0}, capsule r {CapsuleRadius:0.00}), falls {Mirrors.FallCount - falls}, end {m_Motor.FeetPosition}{spike}");
             Vector3 miss = Vector3.ProjectOnPlane(to - m_Motor.FeetPosition, Vector3.up);
             if (stopped) { Check(Mirrors.FallCount == falls, $"{what}: no fall before the goal"); yield break; }
             Check(Mirrors.FallCount == falls && miss.magnitude < 0.5f && Mathf.Abs(m_Motor.FeetPosition.y - to.y) < 0.15f,
