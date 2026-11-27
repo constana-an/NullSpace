@@ -12,8 +12,9 @@ STARS = ['Star_S', 'Star_H', 'Star_W', 'Star_E', 'Star_D']
 DISC = (0.0, 19.3, -0.5)                           # N5-local top centre of the star-disc platform (sphere centre y 20)
 DISC_SIZE = (3.0, 0.3, 3.0)
 BRIDGE_FROM = (4.0, 16.0, 6.6)                     # on the cenotaph top (y 16, x -5..5, z 1.4..8), north-east part
-BRIDGE_TO = (1.2, 19.3, 0.6)                       # on the disc (x -1.5..1.5, z -2..1)
-EYE = (4.4, 17.65, 7.75)                           # stand at the top's north-east corner, behind the bridge's foot
+BRIDGE_TO = (1.3, 19.3, 1.0)                       # on the disc's south edge (x -1.5..1.5, z -2..1): no step at the end
+EYE = (4.4, 17.65, 7.4)                            # top's north-east corner, behind the bridge's foot; the r 0.35 capsule
+                                                   # clears the chasm kerbs (north z 7.85, east x 4.85) by 10 cm
 
 
 def V(x, y, z):

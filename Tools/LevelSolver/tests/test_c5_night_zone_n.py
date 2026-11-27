@@ -3,8 +3,9 @@ Documentation/Architecture/Ch5_Night_Amendment.md §4.6): solver proof of c5_nig
 
 Content: the star-disc platform N5_StarDisc (N5-local top centre (0, 19.3, -0.5), 3 x 0.3 x 3, 0.7 m under the sphere
 centre (0, 20, 0)); the night figure F_N_N (Bridge, time night, requires the five night stars) from the cenotaph top's
-north-east part (4.0, 16, 6.6) up to the disc (1.2, 19.3, 0.6): 6.62 m horizontal, 3.3 m rise, slope 26.5 deg,
-width 1.6, eye at the top's north-east corner (4.4, 17.65, 7.75) behind the bridge's foot, looking up along it;
+north-east part (4.0, 16, 6.6) up to the disc's south edge (1.3, 19.3, 1.0): 6.22 m horizontal, 3.3 m rise, slope
+28.0 deg, width 1.6, eye at the top's north-east corner (4.4, 17.65, 7.4) behind the bridge's foot, looking up along it
+(the r 0.35 capsule clears the generator's chasm kerbs: north kerb z 7.85 by 0.10 m, east kerb x 4.85 by 0.10 m);
 nightGoal = the disc (room-local bottom centre (0, 19.3, -0.5), 3 x 1 x 3). N has no night star.
 
 Night start (contract rule C): arrive in N1 from H1_N at night after the day wings, i.e. time Night, the three lock
@@ -240,7 +241,14 @@ class NightZoneNTests(unittest.TestCase):
                     if f['id'] == DISC)
         c, s = (np.array([disc[k][q] for q in 'xyz']) for k in ('center', 'size'))
         self.assertAlmostEqual(c[1] + s[1] / 2, 19.3)
-        self.assertTrue(np.all(np.abs((b - c)[[0, 2]]) < s[[0, 2]] / 2), 'bridge ends on the disc')
+        self.assertTrue(np.all(np.abs((b - c)[[0, 2]]) <= s[[0, 2]] / 2 + 1e-6), 'bridge ends on the disc')
+        self.assertAlmostEqual(b[2], c[2] + s[2] / 2, msg='on the disc edge: no step up at the end of the walk')
+        self.assertLess(math.degrees(math.atan2(rise, run)), 35.0)
+        eye = np.array([fig['eye'][q] for q in 'xyz']) - N5
+        self.assertLessEqual(eye[2] + 0.35, 7.85 - 0.01, 'capsule clears the north chasm kerb')
+        self.assertLessEqual(eye[0] + 0.35, 4.85 - 0.01, 'capsule clears the east chasm kerb')
+        g = self.raw['nightGoal']
+        self.assertTrue(all(abs(b[i] - g['center'][q]) <= g['size'][q] / 2 + 1e-6 for i, q in ((0, 'x'), (2, 'z'))))
         self.assertGreaterEqual(c[1] - s[1] / 2 - 16.0, 3.0, 'disc >= 3 m above the top: no jump onto it')
         goal = self.raw['nightGoal']
         self.assertEqual(goal['roomId'], 'Room_N5')
@@ -261,6 +269,34 @@ class NightZoneNTests(unittest.TestCase):
             with self.subTest(figure=fid):
                 self.assertGreater(float(np.linalg.norm(me - eye)), tol + 2.0)
         self.assertIn('reveal F_N_N', self.base['solutions'][0])
+
+    def test_bridge_has_no_far_accidental_alignment(self):
+        """Visual accidental alignment, Python port of AnamorphAlignmentCheck as in zones H / S (same stand grid,
+        1.5 m ring, 80 % coverage): paint of F_N_N cast onto N5's blocks and shell from its eye. Measured: 834 paint
+        samples, 9417 off-ring spots, 3 findings (on the bridge's own line, up to 3.95 m), worst coverage beyond 5 m
+        46.4 %."""
+        from test_c5_night_zone_h import COVER, RING, boxes_of, bridge_strokes, coverage, paint, stand_eyes
+        n5 = next(r for r in self.raw['rooms'] if r['roomId'] == 'Room_N5')
+        fig = next(f for f in self.raw['figures'] if f['id'] == BRIDGE)
+        pits = [(np.array([p['center'][k] - p['size'][k] / 2 for k in 'xyz']),
+                 np.array([p['center'][k] + p['size'][k] / 2 for k in 'xyz'])) for p in self.raw['pits']
+                if p['roomId'] == 'Room_N5']
+        eye, a, b = (np.array([fig[k][c] for c in 'xyz']) for k in ('eye', 'from', 'to'))
+        boxes = boxes_of(n5, n5['fixtures'])
+        ramp = bridge_strokes(a, b, fig['width'])
+        samples = paint(eye, ramp, boxes)
+        self.assertGreater(coverage(eye[None], ramp, samples)[0], .99)
+        stand = stand_eyes(n5, boxes, pits)
+        off = stand[np.linalg.norm((stand - eye)[:, [0, 2]], axis=1) > RING]
+        cov = coverage(off, ramp, samples)
+        dist = np.linalg.norm(off - eye, axis=1)
+        flags = dist[cov >= COVER]
+        report = (f'F_N_N alignment: {len(samples)} samples, {len(off)} spots, {len(flags)} findings, farthest '
+                  f'{flags.max(initial=0):.2f} m, worst coverage beyond 5 m {cov[dist > 5].max(initial=0):.1%}')
+        print(report)
+        self.assertLessEqual(len(flags), 50, report)
+        self.assertLessEqual(flags.max(initial=0), 4.5, report)
+        self.assertLess(cov[dist > 5].max(initial=0), COVER, report)
 
     # 4 + 5: the day zone is unchanged and cannot use the night content
     def test_day_disc_unreachable(self):
