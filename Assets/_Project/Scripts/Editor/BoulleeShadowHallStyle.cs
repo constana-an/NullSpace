@@ -36,6 +36,8 @@ namespace NullSpace.EditorTools
         public const string BeamShader = "NullSpace/SHD_Boullee_Beam";
         /// <summary>Height of the mirror centre (trunnion axis) above the FBX root (A2 §2.1).</summary>
         public const float MirrorCentreHeight = 2.90f;
+        /// <summary>The mirror model's drum foot (its octagonal dais's top), below the centre: 2.90 - 0.40.</summary>
+        public const float DaisTopBelowCentre = 2.50f;
         /// <summary>Shell multiplier of the main light in a shadow hall (SHD_Boullee_Compiled _RealtimeSun).</summary>
         public const float ShellRealtimeSun = 1.0f;
         public const float ReflectedLightIntensity = 2.2f;
@@ -129,6 +131,7 @@ namespace NullSpace.EditorTools
             Transform tilt = yaw != null ? yaw.Find("Mirror_Tilt") : null;
             if (tilt != null) tilt.localRotation = Quaternion.Euler(-m.tilt, 0f, 0f);
             if (yaw != null) yaw.localRotation = Quaternion.Euler(0f, m.StartYaw, 0f);
+            PlaceDais(root, m, prop);
 
             // reflection probe so the mirror face reflects the hall (real time, rendered once at load); a compiled
             // room already has one (BoulleeLevelStyle.AddRoomProbe)
@@ -207,6 +210,34 @@ namespace NullSpace.EditorTools
                 lightGo.AddComponent<BoulleeMirrorLight>().Configure(sun, controller, bounds, ReflectedLightColour, ReflectedLightIntensity);
             }
             return 1 + cranks.Count;
+        }
+
+        /// <summary>
+        /// Playtest 2026-11-27: the mirror's drum stands on an octagonal limestone dais down to the floor
+        /// (SM_Ch5_MirrorDais_&lt;cm&gt;, build_props.py build_dais: apothem = ShadowBridgeGameplayBuilder.DaisApothem), in
+        /// place of the gameplay greybox <c>Mirror_&lt;id&gt;_Dais</c> / <c>_DaisB</c>. The floor is the greybox's bounds
+        /// bottom; the octagon reaches the drum's foot (<see cref="DaisTopBelowCentre"/> below the centre), the model's
+        /// round drum the collider's top. Without the greybox there is nothing to do; without the model the greybox is
+        /// kept (warning).
+        /// </summary>
+        static void PlaceDais(Transform root, MirrorLayout m, Material prop)
+        {
+            Renderer[] grey = root.GetComponentsInChildren<Renderer>(true)
+                .Where(r => r.name == $"Mirror_{m.id}_Dais" || r.name == $"Mirror_{m.id}_DaisB").ToArray();
+            if (grey.Length == 0) return;
+            float floor = grey.Min(r => r.bounds.min.y);
+            float height = root.position.y - DaisTopBelowCentre - floor;
+            string name = $"SM_Ch5_MirrorDais_{Mathf.RoundToInt(height * 100f)}";
+            GameObject model = height > 0.05f ? Load(name) : null;
+            if (model == null)
+            {
+                Debug.LogWarning($"[BoulleeShadowHallStyle] mirror {m.id}: no {name}.fbx (Tools/Blender/ch5/props/build_all.sh with " +
+                                 $"DAISES={height:0.##}); greybox dais kept.");
+                return;
+            }
+            foreach (Renderer r in grey) r.enabled = false;
+            Place(model, root, root.InverseTransformPoint(new Vector3(root.position.x, floor, root.position.z)),
+                Quaternion.identity, prop, ShadowCastingMode.On);
         }
 
         /// <summary>A11 (Ch5_A11_Plan P1.4): the mirror face (the SM_Ch5_Mirror vertices in prop mode 6) gets a planar
