@@ -42,10 +42,17 @@ EditMode 3759/3759；全量 PlayMode 571/571；Python 第 5 章求解器 243 项
 8. NH 夜路跳两次、S 区 40.6° 坡：维持原样，等真人试玩再改。
 9. 仍未推送 main。
 
+## 4b. 美术合并与里程碑验收（2026-11-27 下午）
+
+- 美术线 `c5-monument-art` `29542ea` 以 `--no-ff` 合进 main（`4693fa2`）：第 5 章风格 = `Boullee_v1`（E2/E3/E4/N4/W3 仍灰盒，用户同意），日 / 夜烘焙、月光色光束。关卡 JSON 无改动，美术线证明碰撞逐行不变。
+- 验收（`4693fa2`）：EditMode 3771/3771；全量 PlayMode 572/575（3 项 `SchoolPropsPlayTests` 声音断言，单跑 5/5，记 #54 偶发）；求解器全套 486 项通过（3 跳过，86 分钟）；Release 构建 0 错误 292.4 MB；构建内 `-autoplay` 整链 30/30 PASS（1241 s），`-autoplay -night` PASS（669 s，五星、夜结局、21 步），0 异常 0 困死。
+- **试玩包** = `~/Dev/NullSpace/Builds/macOS/NullSpace.app`（含美术和墓室门提示）；说明 `Documentation/Testing/Playtest_Ch5_v0.1.md`；看日志用 `Tools/playtest_timeline.py`。
+- 顺手修：`verify.sh` 全量从没跑过求解器（#53，现在按实际：只在数据改动或 `SOLVER=1` 时跑）。
+
 ## 5. 待用户定 / 待做
 
 - 设计点（试玩后定）：NH 夜路要跳两次；S 区 40.6° / 1.6 m 坡道真人会不会走偏；墓室门提示的文案 / 去留。注意 `macOS-integ` 构建早于 `cc26d72`，**没有这条提示**。
-- 真人试玩第 5 章（白天 + 夜线），可用 §1 的 `macOS-integ` 构建。
+- 真人试玩第 5 章（白天 + 夜线），用 §4b 的试玩包（`macOS-integ` 已过时）。
 - 推送 main（用户点头才推）。
 - 美术线重编、夜版烘焙后再合（美术会话负责）。
 - 零碎：`Builds/macOS-integ` 用完可删（字体许可记录已更新，`e6e28d8`）。

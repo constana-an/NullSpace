@@ -264,7 +264,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 
 ## 当前状态（快照，2026-11-19；每次里程碑覆盖重写，不要往下追加流水账）
 
-- **交接（2026-11-27）**：主线下一个会话从 `Documentation/Handoff/Handoff_2026-11-27_Main.md` 开始（第 5 章夜线 P3 六区 + P4 夜间自动通关 `-autoplay -night` 已合进 main `51834e2`；规则 C：三道锁都锁存才入夜；验证 EditMode 3759、PlayMode 571、构建内整链 30/30 + 夜线 PASS）。
+- **交接（2026-11-27）**：主线下一个会话从 `Documentation/Handoff/Handoff_2026-11-27_Main.md` 开始（第 5 章夜线 P3 六区 + P4 夜间自动通关 `-autoplay -night` 已合进 main `51834e2`；规则 C：三道锁都锁存才入夜；美术线 Boullée 已合进 main `4693fa2`，**第 5 章风格 = `Boullee_v1`**（E2/E3/E4/N4/W3 仍灰盒）；里程碑：EditMode 3771、PlayMode 572/575（#54 偶发）、求解器 486、Release 292 MB、构建内整链 30/30 + 夜线 PASS；试玩说明 `Documentation/Testing/Playtest_Ch5_v0.1.md`）。
 - **交接（2026-11-25）**：下一个会话从 `Documentation/Handoff/Handoff_2026-11-25.md` 开始（第 5 章整关阶段完成；美术线 `ch5-art` A1–A15 `1162f50` **已合并进 main**（2026-11-24，`--no-ff`），跨线改动和迁移见该文 §6，删除 `yawSteps` 的验收见 §7；美术线冻结，之后的美术改动在 main 上做）。`Handoff_2026-11-19.md` 仍有规矩与加章清单。
 - **第 5 章（2026-11-24）**：`Level_C5_Monument`（致牛顿，一整关 6 区）已进 `Chapters.json`（ch5，**风格暂 Greybox**）；自动通关 `Puzzles/LevelC5MonumentAutoplay`（基类 `NavAutoplay`，主解 19 步）、机器人 `LevelC5MonumentPlayTests`；计步：缩放、转镜各 1 步（`PuzzleDirector.Moves`）。第二轮（用户定）：×½ 门口区进深随缩放、F_N 碎片移到门楣石 / 檐口（视觉对齐 3080 → 0）、副标题「白昼里的星空」。镜子**连续转动**已做（`Architecture/Ch5_Mirror_Continuous_Amendment.md`：按住曲柄转、角度窗口；影面支撑 0.34 m + 跳跃 2 m 模型，C# `ShadowStuckMap` 同规则；H / D / N 三面镜子的窗口见各区文档）；F_W1（书架）/ F_S1（两块立石）把碎片分到不同纵深。Boullée 样本 `Sandbox_Boullee_02` 已迁到连续转镜（`yawRange [-60, 52]`）；改它的 JSON 会让编译房间 STALE，要跑 `Tools/Blender/ch5/boullee/compile_level.sh Sandbox_Boullee_02`。旧 `yawSteps` 离散路径已删除（`4239583`，`Sandbox_Shadow_01` 改成连续，关卡 JSON 再写 `yawSteps` 直接报错；2026-11-25 验收）。
 
