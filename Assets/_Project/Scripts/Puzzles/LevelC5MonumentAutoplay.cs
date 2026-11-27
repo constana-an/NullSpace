@@ -63,15 +63,15 @@ namespace NullSpace.Puzzles
         public const float HubWest = -101.5f, HubNorth = 3.75f, HubEast = 84.75f;
         public const float CryptSlit = 177.5f;
         /// <summary>Centre of the crypt's 0.8 m slit (world x; gen_c5_monument D_SLIT): the light strip runs along it.</summary>
-        const float SlitX = -4.6f;
+        protected const float SlitX = -4.6f;
         public const float SphereNorth = -6.5f, SphereNorthEast = 51.75f;
 
-        MirrorSystem Mirrors => MirrorSystem.Find();
+        protected MirrorSystem Mirrors => MirrorSystem.Find();
 
-        static bool AtYaw(MirrorController mirror, float yaw) => Mathf.Abs(mirror.CommittedYaw - yaw) < 0.01f;
-        AnamorphSystem Figures => AnamorphSystem.Find();
-        RoomScaleController ScaleCtl => RoomScaleController.Find();
-        RoomGraph G => m_Graph.Graph;
+        protected static bool AtYaw(MirrorController mirror, float yaw) => Mathf.Abs(mirror.CommittedYaw - yaw) < 0.01f;
+        protected AnamorphSystem Figures => AnamorphSystem.Find();
+        protected RoomScaleController ScaleCtl => RoomScaleController.Find();
+        protected RoomGraph G => m_Graph.Graph;
 
         protected override IEnumerator Run()
         {
@@ -129,7 +129,7 @@ namespace NullSpace.Puzzles
 
         // ------------------------------------------------------------------------------------------- S (entrance)
 
-        IEnumerator SegS()
+        protected IEnumerator SegS()
         {
             Check(InRoom("Room_S1"), "starts in the yard");
             Check(G.IsConcealed("Socket_S1_1"), "the first door is a wall");
@@ -167,9 +167,9 @@ namespace NullSpace.Puzzles
 
         // ------------------------------------------------------------------------------------------------ hub
 
-        static readonly Vector3 IslandCrankStand = new Vector3(2.5f, 0f, -4.3f);
+        protected static readonly Vector3 IslandCrankStand = new Vector3(2.5f, 0f, -4.3f);
 
-        IEnumerator ToIsland()
+        protected IEnumerator ToIsland()
         {
             if (m_Motor.FeetPosition.z < -10.5f) // south platform: over the fixed stone bridge
                 yield return RunPath(20f, new Vector3(0f, 0f, -11.5f), new Vector3(0f, 0f, -5.5f));
@@ -177,7 +177,7 @@ namespace NullSpace.Puzzles
             yield return Nav(IslandCrankStand);
         }
 
-        IEnumerator SegHW()
+        protected IEnumerator SegHW()
         {
             yield return ToIsland();
             if (Passed == false) yield break;
@@ -190,7 +190,7 @@ namespace NullSpace.Puzzles
             yield return Go("Socket_H1_W", "Room_W1");
         }
 
-        IEnumerator SegHE()
+        protected IEnumerator SegHE()
         {
             yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, HubEast);
             if (Passed == false) yield break;
@@ -199,7 +199,7 @@ namespace NullSpace.Puzzles
             yield return Go("Socket_H1_E", "Room_E1");
         }
 
-        IEnumerator SegHD()
+        protected IEnumerator SegHD()
         {
             yield return RunPath(20f, new Vector3(0f, 0f, -5.5f), new Vector3(0f, 0f, -11.5f), new Vector3(11f, 0f, -13.5f));
             if (Passed == false) yield break;
@@ -210,10 +210,20 @@ namespace NullSpace.Puzzles
         /// Ch5_Night_Amendment §1 / §6: D ends in the hall through the crypt door, so the hall is night; out through
         /// <c>Socket_H1_S</c> into S4 (still night: S4 is not the hall) and straight back in = day again. Only in a level
         /// with a night (P3 gives the monument one); counts no step, par unchanged.
+        /// §10 rule C: the crypt door gives night only once every <c>timeSwitch.requires.latched</c> lock is latched. A run
+        /// started at a later segment (StartAt "D" with W / E not done in this run) arrives in a day hall: then this
+        /// segment only checks that and does nothing else (the full run and StartAt "W" latch all three before D).
         /// </summary>
-        IEnumerator SegHS()
+        protected IEnumerator SegHS()
         {
             if (m_Graph.Layout == null || !m_Graph.Layout.HasNight) yield break;
+            PowerLatch latch = m_Graph.Latch;
+            bool locksLatched = m_Graph.Layout.timeSwitch.NightAllowed(latch != null ? latch.IsLatched : (Func<string, bool>)null);
+            if (!locksLatched)
+            {
+                Check(LevelTime.LevelCurrent == TimeOfDay.Day, "back in the hall from the crypt before every lock latched: day (rule C)");
+                yield break;
+            }
             if (!Check(LevelTime.LevelCurrent == TimeOfDay.Night, "back in the hall from the crypt: night")) yield break;
             int moves = m_Puzzle.Moves;
             yield return RunPath(20f, new Vector3(0f, 0f, -13.5f));
@@ -227,7 +237,7 @@ namespace NullSpace.Puzzles
             Check(m_Puzzle.Moves == moves, "the detour counts no step");
         }
 
-        IEnumerator SegHN()
+        protected IEnumerator SegHN()
         {
             yield return ToIsland();
             if (Passed == false) yield break;
@@ -239,7 +249,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Walks over a shadow / light bridge (grid search over the real floor colliders); nobody falls.</summary>
-        IEnumerator OverBridge(Vector3 target)
+        protected IEnumerator OverBridge(Vector3 target)
         {
             int falls = Mirrors.FallCount;
             yield return Nav(target, 0.25f);
@@ -251,7 +261,7 @@ namespace NullSpace.Puzzles
         /// Straight along the crypt's 0.8 m slit passage (0.05 m clearance each side of the capsule): the 0.2 m nav grid
         /// rarely has a cell centre on the passage axis, so walk the line itself, as a player would.
         /// </summary>
-        IEnumerator StraightOverBridge(Vector3 target)
+        protected IEnumerator StraightOverBridge(Vector3 target)
         {
             int falls = Mirrors.FallCount;
             Vector3 start = m_Motor.FeetPosition;
@@ -264,7 +274,9 @@ namespace NullSpace.Puzzles
 
         // ------------------------------------------------------------------------------------------- W (library)
 
-        IEnumerator SegW()
+        /// <summary>W1 / W2 (from W1 or the W2 checkpoint): the three permanent bridges, the timed one, into the reading cube W3.
+        /// Alignments only, so the same by day and by night (Ch5 night §3.3).</summary>
+        protected IEnumerator WUpToCube()
         {
             if (InRoom("Room_W1")) yield return Go("Socket_W1_W", "Room_W2");
             if (Passed == false) yield break;
@@ -291,6 +303,12 @@ namespace NullSpace.Puzzles
             yield return RunPath(15f, new Vector3(-116.5f, 12f, 6f), new Vector3(-118.5f, 12f, 0f));
             if (Passed == false) yield break;
             yield return Go("Socket_W2_W", "Room_W3");
+            if (Passed == false) yield break;
+        }
+
+        protected IEnumerator SegW()
+        {
+            yield return WUpToCube();
             if (Passed == false) yield break;
 
             // the reading cube: the emblem is painted on the south wall -> make that wall the floor (X−, pose 11)
@@ -324,7 +342,7 @@ namespace NullSpace.Puzzles
 
         // ------------------------------------------------------------------------------------------- E (pavilions)
 
-        IEnumerator SegE()
+        protected IEnumerator SegE()
         {
             RoomShell e2 = Shell("Room_E2"), e3 = Shell("Room_E3"), e4 = Shell("Room_E4");
             MovableBody box = MovableBody.All.Single(b => b.Id == "Box_E");
@@ -433,7 +451,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Pushes the box (axis moves only) until it stands on <paramref name="target"/> within 0.15 m.</summary>
-        IEnumerator LineUpBox(MovableBody box, Vector3 target)
+        protected IEnumerator LineUpBox(MovableBody box, Vector3 target)
         {
             for (int pass = 0; pass < 3; pass++)
             {
@@ -470,13 +488,12 @@ namespace NullSpace.Puzzles
             { (-3, -3), (-1, -3), (1, -3), (3, -3), (3, -1), (3, 1), (3, 3), (1, 3), (-1, 3), (-3, 3), (-3, 1), (-3, -1) };
 
         /// <summary>D1 slab k: centre of its top (world). Slab k's top is k m above the well floor (y −20).</summary>
-        static Vector3 Slab(int k) => new Vector3(11f + WellRing[k % 12].x, -20f + k, -24f + WellRing[k % 12].z);
+        protected static Vector3 Slab(int k) => new Vector3(11f + WellRing[k % 12].x, -20f + k, -24f + WellRing[k % 12].z);
 
-        IEnumerator SegD()
+        /// <summary>From the D1 arrival (or the D2 checkpoint): down the spiral, through the floor door, up the stair to
+        /// the near bank at (−1.5, −16, −12.5). The same by day and by night.</summary>
+        protected IEnumerator DDescend()
         {
-            MovableBody stone = MovableBody.All.Single(b => b.Id == "Box_D");
-            MirrorController mirror = Mirrors.Mirror("M_D");
-            ShadowSurface strip = Mirrors.Surface("S_D");
             if (InRoom("Room_D1"))
             {
                 // down the spiral: 1 m slab after slab, then the floor door
@@ -492,6 +509,34 @@ namespace NullSpace.Puzzles
             }
             // up the stair to the near bank, three hours: S lays a strip of light over the chasm
             yield return RunPath(20f, new Vector3(8.6f, -20f, -12.5f), new Vector3(-1.5f, -16f, -12.5f));
+            if (Passed == false) yield break;
+        }
+
+        /// <summary>From the near bank's slit end: down the stair, into D1 and up the 20 slabs to the hall.</summary>
+        protected IEnumerator DAscend()
+        {
+            yield return RunPath(20f, new Vector3(-1.5f, -16f, -12.5f), new Vector3(8.6f, -20f, -12.5f), new Vector3(11f, -20f, -13.6f));
+            if (Passed == false) yield break;
+            yield return Go("Socket_D2_S", "Room_D1");
+            if (Passed == false) yield break;
+
+            // up the spiral: a jump onto every 1 m slab (jump apex 1.1 m)
+            yield return RunPath(8f, new Vector3(11.5f, -20f, -23.5f));
+            if (Passed == false) yield break;
+            for (int k = 1; k <= 20; k++)
+            {
+                yield return ClimbOnto(k == 1 ? (Vector3?)null : Slab(k - 1), Slab(k));
+                if (Passed == false) yield break;
+            }
+            yield return Go("Socket_D1_N", "Room_H1");
+        }
+
+        protected IEnumerator SegD()
+        {
+            MovableBody stone = MovableBody.All.Single(b => b.Id == "Box_D");
+            MirrorController mirror = Mirrors.Mirror("M_D");
+            ShadowSurface strip = Mirrors.Surface("S_D");
+            yield return DDescend();
             if (Passed == false) yield break;
             Vector3 crankStand = new Vector3(SlitX + 2.2f, -16f, -9.6f);
             Check(!strip.IsSolidAt(new Vector3(SlitX, -16f, 0f)), "no light over the chasm at the first hour");
@@ -543,24 +588,11 @@ namespace NullSpace.Puzzles
             yield return StraightOverBridge(new Vector3(SlitX, -16f, -8.6f));
             if (Passed == false) yield break;
             Check(AtYaw(mirror, CryptSlit), "the crypt mirror stays on the slit hour");
-            yield return RunPath(20f, new Vector3(-1.5f, -16f, -12.5f), new Vector3(8.6f, -20f, -12.5f), new Vector3(11f, -20f, -13.6f));
-            if (Passed == false) yield break;
-            yield return Go("Socket_D2_S", "Room_D1");
-            if (Passed == false) yield break;
-
-            // up the spiral: a jump onto every 1 m slab (jump apex 1.1 m)
-            yield return RunPath(8f, new Vector3(11.5f, -20f, -23.5f));
-            if (Passed == false) yield break;
-            for (int k = 1; k <= 20; k++)
-            {
-                yield return ClimbOnto(k == 1 ? (Vector3?)null : Slab(k - 1), Slab(k));
-                if (Passed == false) yield break;
-            }
-            yield return Go("Socket_D1_N", "Room_H1");
+            yield return DAscend();
         }
 
         /// <summary>From the centre of the slab below (or the floor), a running jump onto the next slab's top.</summary>
-        IEnumerator ClimbOnto(Vector3? from, Vector3 top)
+        protected IEnumerator ClimbOnto(Vector3? from, Vector3 top)
         {
             for (int attempt = 0; attempt < 3; attempt++)
             {
@@ -584,7 +616,9 @@ namespace NullSpace.Puzzles
 
         // ---------------------------------------------------------------------------------------------- N (finale)
 
-        IEnumerator SegN()
+        /// <summary>N1 → N4 (×½ onto the ledge, straight to ×2) → through the small door onto the sphere's south landing
+        /// (the same by day and at night).</summary>
+        protected IEnumerator NToSphere()
         {
             foreach (string lockDoor in new[] { "Socket_N1_N", "Socket_N2_N", "Socket_N3_N" })
                 if (!Check(G.IsPowered(lockDoor), lockDoor + " is open (its wing is done)")) yield break;
@@ -619,6 +653,12 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             Check(n4.CurrentScale == ScaleLevel.Double, "N4 stays ×2");
             Check(Mathf.Abs(m_Motor.FeetPosition.y) < 0.06f, $"on the sphere's south landing (feet {m_Motor.FeetPosition})");
+        }
+
+        protected IEnumerator SegN()
+        {
+            yield return NToSphere();
+            if (Passed == false) yield break;
 
             MirrorController mirror = Mirrors.Mirror("M_N");
             ShadowSurface south = Mirrors.Surface("S_NL"), north = Mirrors.Surface("S_NN");
@@ -679,9 +719,9 @@ namespace NullSpace.Puzzles
 
         // ------------------------------------------------------------------------------------------- helpers
 
-        RoomShell Shell(string roomId) => m_Graph.Rooms.Single(r => r.RoomId == roomId);
+        protected RoomShell Shell(string roomId) => m_Graph.Rooms.Single(r => r.RoomId == roomId);
 
-        IEnumerator WalkToChecked(Vector3 feet)
+        protected IEnumerator WalkToChecked(Vector3 feet)
         {
             yield return WalkTo(feet, 0.12f, 15f);
             Check(Vector3.ProjectOnPlane(feet - m_Motor.FeetPosition, m_Motor.Up).magnitude < 0.3f,
@@ -689,7 +729,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Walks through the points without stopping in between (timed bridge, stairs).</summary>
-        IEnumerator RunPath(float timeout, params Vector3[] points)
+        protected IEnumerator RunPath(float timeout, params Vector3[] points)
         {
             float end = Time.time + timeout;
             for (int i = 0; i < points.Length; i++)
@@ -715,7 +755,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Steps off a ledge onto the lower <paramref name="spot"/> (landings overshoot), then settles on it.</summary>
-        IEnumerator DropTo(Vector3 spot)
+        protected IEnumerator DropTo(Vector3 spot)
         {
             float end = Time.time + 4f;
             while (Time.time < end && Vector3.Dot(m_Motor.FeetPosition - spot, m_Motor.Up) > 0.3f)
@@ -734,7 +774,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Holds forward toward a point for <paramref name="seconds"/>, then stops.</summary>
-        IEnumerator HoldToward(Vector3 point, float seconds)
+        protected IEnumerator HoldToward(Vector3 point, float seconds)
         {
             float end = Time.time + seconds;
             while (Time.time < end)
@@ -748,7 +788,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>From <paramref name="from"/>, runs at <paramref name="onto"/> and jumps; lands on a top at <paramref name="topY"/>.</summary>
-        IEnumerator JumpOnto(Vector3 from, Vector3 onto, float topY)
+        protected IEnumerator JumpOnto(Vector3 from, Vector3 onto, float topY)
         {
             if (Vector3.ProjectOnPlane(from - m_Motor.FeetPosition, Vector3.up).magnitude > 0.2f)
             {
@@ -778,7 +818,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Walks into the box along <paramref name="axis"/> until <paramref name="done"/> (it left the room).</summary>
-        IEnumerator PushUntil(MovableBody box, Vector3 axis, Func<bool> done, float timeout)
+        protected IEnumerator PushUntil(MovableBody box, Vector3 axis, Func<bool> done, float timeout)
         {
             float end = Time.time + timeout;
             m_Camera.SetPitch(0f);
@@ -794,7 +834,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Walks to the figure's stand spot, looks along its view and waits for it to become real.</summary>
-        IEnumerator Align(string id)
+        protected IEnumerator Align(string id)
         {
             AnamorphFigure f = Figures.Figure(id);
             if (!Check(f != null, "figure " + id)) yield break;
@@ -833,7 +873,7 @@ namespace NullSpace.Puzzles
             yield return ScaleTo(level);
         }
 
-        IEnumerator ScaleTo(ScaleLevel level)
+        protected IEnumerator ScaleTo(ScaleLevel level)
         {
             RoomScaleController scale = ScaleCtl;
             RoomShell room = m_Graph.PlayerRoom;
@@ -849,7 +889,7 @@ namespace NullSpace.Puzzles
         /// Amendment §1: aim at the crank, grab it (Interact), hold the turn key until <paramref name="yaw"/> (the last
         /// frame eases in so it lands on the value), let go (Interact). Movement is frozen meanwhile.
         /// </summary>
-        IEnumerator TurnMirror(string mirrorId, string crankId, Vector3 stand, float yaw)
+        protected IEnumerator TurnMirror(string mirrorId, string crankId, Vector3 stand, float yaw)
         {
             MirrorController mirror = Mirrors.Mirror(mirrorId);
             MirrorCrank crank = mirror.Cranks.FirstOrDefault(c => c.Id == crankId);
@@ -886,7 +926,7 @@ namespace NullSpace.Puzzles
         /// a ledge / landing (class HighWall: its sill is high above the room floor, but level with where the player
         /// stands) by walking up to it on the player's level and through.
         /// </summary>
-        IEnumerator Go(string source, string room, Vector3? landFeet = null)
+        protected IEnumerator Go(string source, string room, Vector3? landFeet = null)
         {
             DoorFrame frame = m_Graph.FrameOf(source);
             if (frame.Class != DoorClass.HighWall)
@@ -903,7 +943,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Through a connected wall door from where the player stands (no approach walk).</summary>
-        IEnumerator Through(string source, string room)
+        protected IEnumerator Through(string source, string room)
         {
             DoorFrame frame = m_Graph.FrameOf(source);
             if (!Check(m_Graph.IsTraversable(source), source + " is open")) yield break;

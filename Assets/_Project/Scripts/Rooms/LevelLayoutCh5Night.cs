@@ -106,7 +106,12 @@ namespace NullSpace.Rooms
         /// <see cref="ApertureMargin"/> of the threshold is explained as harmless. Keep in step with the Python table.
         /// </summary>
         public static readonly HashSet<(string level, string aperture, int pose, TimeOfDay time)> ApertureMarginAccepted =
-            new HashSet<(string, string, int, TimeOfDay)>();
+            new HashSet<(string, string, int, TimeOfDay)>
+            {
+                // T2 lead ruling 2026-11-27: the wall normal fixes the facing (0.177 by day in pose 4, no light);
+                // even forced in, the day ray misses Moon_W3 by 9.07 m. Same entry as check_ch5.
+                ("Level_C5_Monument", "Sky_W3", 4, TimeOfDay.Day),
+            };
 
         /// <summary>§10 T2: an aperture's facing may not sit this close to <see cref="LightBeamSolver.FacingThreshold"/>.</summary>
         public const float ApertureMargin = 0.05f;
@@ -133,6 +138,11 @@ namespace NullSpace.Rooms
                 sources[id] = (room, sensor, latch);
             }
             var latchUsers = order.FindAll(id => sources[id].latch);
+
+            // a figure's time is checked on every level (a day level too: "dusk" is no time), as check_ch5
+            foreach (FigureLayout f in figures)
+                if (f.TimeText != NightRules.DayFigure && f.TimeText != NightRules.NightFigure)
+                    throw new FormatException($"Level '{lid}': figure '{f.id}' has unknown time '{f.time}' (day | night).");
 
             if (!HasNight)
             {
@@ -170,6 +180,24 @@ namespace NullSpace.Rooms
                     throw new FormatException($"Level '{lid}': timeSwitch night door '{sid}' is not a door of room '{switchRoom.roomId}'.");
             if (new HashSet<string>(doors, StringComparer.Ordinal).Count != doors.Count)
                 throw new FormatException($"Level '{lid}': timeSwitch.nightDoors lists a door twice.");
+            // §10 rule C (user 2026-11-27): night only after the day locks. A written "requires" (FromJson marks it)
+            // must list at least one source; LevelJsonKeys reports the same from the raw JSON.
+            TimeSwitchRequiresLayout requires = timeSwitch.requires;
+            if (requires != null && (requires.written || (requires.latched != null && requires.latched.Count > 0)))
+            {
+                List<string> need = requires.latched;
+                if (need == null || need.Count == 0)
+                    throw new FormatException($"Level '{lid}': timeSwitch.requires.latched must list at least one latch source.");
+                if (new HashSet<string>(need, StringComparer.Ordinal).Count != need.Count)
+                    throw new FormatException($"Level '{lid}': timeSwitch.requires.latched lists a source twice.");
+                foreach (string sid in need)
+                {
+                    if (sid == null || !sources.TryGetValue(sid, out var src))
+                        throw new FormatException($"Level '{lid}': timeSwitch requires unknown source '{sid}'.");
+                    if (!src.latch)
+                        throw new FormatException($"Level '{lid}': timeSwitch requires source '{sid}', which does not latch.");
+                }
+            }
 
             var starIds = new HashSet<string>(StringComparer.Ordinal);
             var starZones = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -285,18 +313,56 @@ namespace NullSpace.Rooms
             Enum.TryParse(h.show, true, out HintVerb v) && v == HintVerb.Night;
     }
 
-    /// <summary>Ch5_Night_Amendment §1.2 / §3: <c>"timeSwitch": { "roomId": "Room_H1", "nightDoors": ["Socket_H1_D"] }</c>.</summary>
+    /// <summary>
+    /// Ch5_Night_Amendment §1.2 / §3 / §10 rule C: <c>"timeSwitch": { "roomId": "Room_H1", "nightDoors": ["Socket_H1_D"],
+    /// "requires": { "latched": ["Sensor_W4", "Plate_E5", "D3_Sensor"] } }</c>. A night door gives Night only once every
+    /// <see cref="TimeSwitchRequiresLayout.latched"/> source is latched (user 2026-11-27: no night route around a day
+    /// puzzle); without <c>requires</c> a night door always gives Night (as before).
+    /// </summary>
     [Serializable]
     public class TimeSwitchLayout
     {
         public string roomId;
         public List<string> nightDoors = new List<string>();
+        /// <summary>Rule C gate. JsonUtility gives a missing <c>requires</c> as an empty one = no gate.</summary>
+        /// <summary>
+        /// Rule C gate (empty <c>latched</c> = no gate). JsonUtility gives an unwritten <c>requires</c> as an empty
+        /// instance; <see cref="LevelLayout.FromJson"/> marks a written one (<see cref="TimeSwitchRequiresLayout.written"/>),
+        /// so a written <c>requires</c> without a source is an error in <see cref="LevelLayout.Validate"/>.
+        /// </summary>
+        public TimeSwitchRequiresLayout requires = new TimeSwitchRequiresLayout();
+
+        /// <summary>The latch sources a night door waits for (empty = no gate).</summary>
+        public IReadOnlyList<string> RequiredLatches =>
+            requires?.latched ?? (IReadOnlyList<string>)Array.Empty<string>();
+
+        /// <summary>
+        /// Rule C (ch5_model.time_after_arrival): every required source is latched. <paramref name="isLatched"/> null =
+        /// nothing latched (so only a switch without <c>requires</c> passes).
+        /// </summary>
+        public bool NightAllowed(Func<string, bool> isLatched)
+        {
+            foreach (string id in RequiredLatches)
+                if (isLatched == null || !isLatched(id)) return false;
+            return true;
+        }
 
         /// <summary>JsonUtility gives a missing <c>timeSwitch</c> as an all-default instance: present = anything written.</summary>
-        public bool IsPresent => !string.IsNullOrEmpty(roomId) || (nightDoors != null && nightDoors.Count > 0);
+        public bool IsPresent => !string.IsNullOrEmpty(roomId) || (nightDoors != null && nightDoors.Count > 0)
+                                 || (requires != null && (requires.written || (requires.latched != null && requires.latched.Count > 0)));
 
         public bool IsNightDoor(string socketId) =>
             socketId != null && nightDoors != null && nightDoors.Contains(socketId);
+    }
+
+    /// <summary>Ch5_Night_Amendment §10 rule C: <c>timeSwitch.requires</c>.</summary>
+    [Serializable]
+    public class TimeSwitchRequiresLayout
+    {
+        public List<string> latched = new List<string>();
+
+        /// <summary>The level JSON writes this <c>requires</c> (set by <see cref="LevelLayout.FromJson"/>; not serialized).</summary>
+        [NonSerialized] public bool written;
     }
 
     /// <summary>

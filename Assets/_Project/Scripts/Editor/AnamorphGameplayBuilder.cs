@@ -150,6 +150,26 @@ namespace NullSpace.EditorTools
                     if (shell != null) shell.transform.SetPositionAndRotation(savedPos, savedRot);
                 }
             }
+            CheckFooting(level, figures.Values, scene);
+        }
+
+        /// <summary>
+        /// Footing checks (<see cref="AnamorphFootingCheck"/>) against the built colliders: a stand spot where the player's
+        /// capsule rests above the support (the eye height is unreachable) and a support edge proud of a plank end warn;
+        /// overhang ridges are logged as info. Creates nothing (the scene fingerprint is unchanged).
+        /// </summary>
+        static void CheckFooting(LevelLayout level, IEnumerable<AnamorphFigure> figures, Scene scene)
+        {
+            PlayerMotor motor = UnityEngine.Object.FindObjectsByType<PlayerMotor>(FindObjectsSortMode.None)
+                .FirstOrDefault(m => m.gameObject.scene == scene);
+            var capsule = motor != null ? motor.GetComponent<CapsuleCollider>() : null;
+            float radius = capsule != null ? capsule.radius : 0.35f, height = capsule != null ? capsule.height : 1.8f;
+            foreach (AnamorphFootingCheck.Finding finding in AnamorphFootingCheck.CheckAll(figures, EyeHeight, PlankOverhang, radius, height))
+            {
+                string line = $"[AnamorphGameplayBuilder] Level '{level.levelId}': figure '{finding.FigureId}': footing {finding.Kind}: {finding.Message}";
+                if (finding.Warn) Debug.LogWarning(line);
+                else Debug.Log(line);
+            }
         }
 
         static void BakeFigure(LevelLayout level, FigureLayout layout, AnamorphFigure figure, LevelBuildContext ctx, Scene scene,

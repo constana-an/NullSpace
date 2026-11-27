@@ -32,6 +32,7 @@ namespace NullSpace.Tests.EditMode
         }
 
         static RoomLayout H(LevelLayout l) => l.Room("Room_H");
+        static TimeSwitchRequiresLayout Requires(LevelLayout l) => l.timeSwitch.requires ??= new TimeSwitchRequiresLayout();
 
         // ---------------------------------------------------------------- parsing and defaults
 
@@ -168,6 +169,107 @@ namespace NullSpace.Tests.EditMode
             Assert.DoesNotThrow(alone.Validate, "per-aperture occlusion alone needs no night");
         }
 
+        [Test]
+        public void TimeSwitchRequires_ParsesAndGates()
+        {
+            LevelLayout plain = LevelLayout.FromJson(Ch5NightTestLevels.Night);
+            Assert.AreEqual(0, plain.timeSwitch.RequiredLatches.Count, "no requires = no gate (old behaviour)");
+            Assert.IsTrue(plain.timeSwitch.NightAllowed(null));
+
+            string json = Ch5NightTestLevels.Night.Replace(@"""nightDoors"": [""H_1""] }",
+                @"""nightDoors"": [""H_1""], ""requires"": { ""latched"": [""Sensor_H""] } }");
+            LevelLayout gated = LevelLayout.FromJson(json);
+            CollectionAssert.AreEqual(new[] { "Sensor_H" }, gated.timeSwitch.RequiredLatches);
+            Assert.IsFalse(gated.timeSwitch.NightAllowed(null));
+            Assert.IsFalse(gated.timeSwitch.NightAllowed(_ => false));
+            Assert.IsTrue(gated.timeSwitch.NightAllowed(id => id == "Sensor_H"));
+        }
+
+        [Test]
+        public void TimeSwitchRequires_NeedsNight()
+        {
+            // a level without sun.night may not write a timeSwitch at all (requires included): the existing rule
+            LevelLayout day = Day(l => l.timeSwitch = new TimeSwitchLayout { roomId = "Room_S", requires = new TimeSwitchRequiresLayout { latched = { "X" } } });
+            AssertMentions(Invalid(day), "Ch5_T", "timeSwitch needs sun.night");
+        }
+
+        /// <summary>Rule C review §1.2: a timeSwitch with only <c>requires</c> is a written timeSwitch (check_ch5 parity).</summary>
+        [Test]
+        public void TimeSwitchRequiresOnly_IsATimeSwitch()
+        {
+            LevelLayout day = Day(l => l.timeSwitch = new TimeSwitchLayout { requires = new TimeSwitchRequiresLayout { latched = { "X" } } });
+            AssertMentions(Invalid(day), "Ch5_T", "timeSwitch needs sun.night");
+            LevelLayout night = LevelLayout.FromJson(Ch5NightTestLevels.Night);
+            night.timeSwitch = new TimeSwitchLayout { requires = new TimeSwitchRequiresLayout { latched = { "Sensor_H" } } };
+            AssertMentions(Invalid(night), "Ch5_N", "timeSwitch names unknown room");
+        }
+
+        /// <summary>
+        /// Rule C review §1.1 / §1.3 C: a written <c>requires</c> without a source is an error in Validate too, not only
+        /// in the key check; an unwritten one (FromJson leaves <c>written</c> false) is no gate.
+        /// </summary>
+        [Test]
+        public void TimeSwitchRequires_EmptyIsRejectedByValidate()
+        {
+            LevelLayout level = LevelLayout.FromJson(Ch5NightTestLevels.Night);
+            Assert.IsFalse(level.timeSwitch.requires.written, "no requires written = no gate");
+            Assert.DoesNotThrow(level.Validate);
+            level.timeSwitch.requires = new TimeSwitchRequiresLayout { written = true };
+            Assert.AreEqual("Level 'Ch5_N': timeSwitch.requires.latched must list at least one latch source.", Invalid(level).Message);
+        }
+
+        const string NightSunJson = @"""sun"": { ""night"": { ""direction"": { ""x"": -0.457, ""y"": -0.407, ""z"": 0.791 } } },";
+        const string SwitchJson = @"""timeSwitch"": { ""roomId"": ""Room_H"", ""nightDoors"": [""H_1""] },";
+
+        static string Json(string sun, string timeSwitch)
+        {
+            StringAssert.Contains(NightSunJson, Ch5NightTestLevels.Night);
+            StringAssert.Contains(SwitchJson, Ch5NightTestLevels.Night);
+            return Ch5NightTestLevels.Night.Replace(NightSunJson, sun).Replace(SwitchJson, timeSwitch);
+        }
+
+        static string FromJsonError(string json) => Assert.Throws<FormatException>(() => LevelLayout.FromJson(json)).Message;
+
+        /// <summary>
+        /// Rule C review §1.3 A / B: an empty written <c>requires</c> is reported after the errors check_ch5 reports
+        /// first (no sun.night; an unknown room), not by the key check ahead of them.
+        /// </summary>
+        [Test]
+        public void TimeSwitchRequires_Empty_ReportedInCheckCh5Order()
+        {
+            string day = Json(@"""sun"": { },", @"""timeSwitch"": { ""roomId"": ""Room_H"", ""nightDoors"": [""H_1""], ""requires"": { } },");
+            StringAssert.Contains("Level 'Ch5_N': timeSwitch needs sun.night", FromJsonError(day));
+            string unknownRoom = Json(NightSunJson, @"""timeSwitch"": { ""roomId"": ""Room_X"", ""nightDoors"": [""H_1""], ""requires"": { } },");
+            Assert.AreEqual("Level 'Ch5_N': timeSwitch names unknown room 'Room_X'.", FromJsonError(unknownRoom));
+        }
+
+        /// <summary>Rule C review §1.2 / parity §3.2 item 4: a timeSwitch that writes only an empty <c>requires</c> is a timeSwitch.</summary>
+        [Test]
+        public void TimeSwitchWithOnlyEmptyRequires_IsATimeSwitch()
+        {
+            string day = Json(@"""sun"": { },", @"""timeSwitch"": { ""requires"": { } },");
+            StringAssert.Contains("Level 'Ch5_N': timeSwitch needs sun.night", FromJsonError(day));
+            string night = Json(NightSunJson, @"""timeSwitch"": { ""requires"": null },");
+            StringAssert.Contains("Level 'Ch5_N': timeSwitch names unknown room", FromJsonError(night));
+        }
+
+        /// <summary>Parity §3.2 item 6: an unknown figure time is an error on a level without night too (check_ch5).</summary>
+        [Test]
+        public void UnknownFigureTime_OnADayLevel_IsAnError()
+        {
+            LevelLayout day = Day(l => l.figures[0].time = "dusk");
+            Assert.AreEqual($"Level 'Ch5_T': figure '{day.figures[0].id}' has unknown time 'dusk' (day | night).", Invalid(day).Message);
+        }
+
+        /// <summary>Parity review §1 item 1: a night / aperture message names the level once.</summary>
+        [Test]
+        public void NightMessages_NameTheLevelOnce()
+        {
+            LevelLayout level = LevelLayout.FromJson(Ch5NightTestLevels.Night);
+            level.timeSwitch.roomId = "Room_X";
+            Assert.AreEqual("Level 'Ch5_N': timeSwitch names unknown room 'Room_X'.", Invalid(level).Message);
+        }
+
         // ---------------------------------------------------------------- night validation, one case per error
 
         static IEnumerable<TestCaseData> NightErrors()
@@ -183,6 +285,14 @@ namespace NullSpace.Tests.EditMode
             yield return Case("NoNightDoors", l => l.timeSwitch.nightDoors.Clear(), "timeSwitch.nightDoors must name at least one door of 'Room_H'.");
             yield return Case("ForeignNightDoor", l => l.timeSwitch.nightDoors.Add("S_1"), "timeSwitch night door 'S_1' is not a door of room 'Room_H'.");
             yield return Case("NightDoorTwice", l => l.timeSwitch.nightDoors.Add("H_1"), "timeSwitch.nightDoors lists a door twice.");
+            // §10 rule C (check_ch5: timeSwitch.requires.latched); the empty list is a key-level check (see below)
+            yield return Case("RequiresTwice", l => Requires(l).latched.AddRange(new[] { "Sensor_H", "Sensor_H" }), "timeSwitch.requires.latched lists a source twice.");
+            yield return Case("RequiresUnknown", l => Requires(l).latched.Add("Nope"), "timeSwitch requires unknown source 'Nope'.");
+            yield return Case("RequiresNotLatching", l =>
+            {
+                H(l).fixtures.Add(new FixtureLayout { id = "Sensor_Free", type = "Sensor", face = "North", center = new Vector3(2f, 2f, 16f) });
+                Requires(l).latched.Add("Sensor_Free");
+            }, "timeSwitch requires source 'Sensor_Free', which does not latch.");
             yield return Case("StarNoId", l => l.nightStars[1].id = "", "night star #1 is missing 'id'.");
             yield return Case("StarDuplicate", l => l.nightStars[1].id = "Star_T", "duplicate night star id 'Star_T'.");
             yield return Case("StarNeither", l => l.nightStars[1].sensor = null, "night star 'Star_S' needs exactly one of 'trigger' and 'sensor'.");
@@ -296,6 +406,10 @@ namespace NullSpace.Tests.EditMode
         [TestCase(@"""nightDoors"": [""H_1""] }", @"""nightDoors"": [""H_1""], ""room"": ""X"" }", "Level 'Ch5_N': timeSwitch has unknown key 'room'")]
         [TestCase(@"""nightDoors"": [""H_1""] }", @"""nightDoors"": [""H_1""], ""nightDoors"": [] }", "Level 'Ch5_N': timeSwitch has duplicate key 'nightDoors'")]
         [TestCase(@"""z"": -12 }, ""size""", @"""z"": -12 }, ""ending"": true, ""size""", "Level 'Ch5_N': nightGoal has unknown key 'ending'")]
+        [TestCase(@"""nightDoors"": [""H_1""] }", @"""nightDoors"": [""H_1""], ""requires"": { ""latchd"": [""Sensor_H""] } }", "Level 'Ch5_N': timeSwitch requires has unknown key 'latchd'")]
+        [TestCase(@"""nightDoors"": [""H_1""] }", @"""nightDoors"": [""H_1""], ""requires"": { ""latched"": [] } }", "Level 'Ch5_N': timeSwitch.requires.latched must list at least one latch source.")]
+        [TestCase(@"""nightDoors"": [""H_1""] }", @"""nightDoors"": [""H_1""], ""requires"": { } }", "Level 'Ch5_N': timeSwitch.requires.latched must list at least one latch source.")]
+        [TestCase(@"""nightDoors"": [""H_1""] }", @"""nightDoors"": [""H_1""], ""requires"": null }", "Level 'Ch5_N': timeSwitch.requires.latched must list at least one latch source.")]
         [TestCase(@"""requires"": { ""nightStars"": [""Star_T""] }", @"""requires"": { ""stars"": [""Star_T""] }", "Level 'Ch5_N': figure 'F_2' requires has unknown key 'stars'")]
         public void UnknownOrDuplicateNightKeys_NameTheLevel(string find, string replace, string message)
         {

@@ -64,7 +64,11 @@ class ZoneNSolutionTests(unittest.TestCase):
         for sol in r['solutions']:
             self.assertEqual(sol[3:6], ['scale N4 ->Half @floor', 'scale N4 ->Double @N4_Ledge',
                                         'traverse N4_N->N5_S'])
-            self.assertIn('mirror M_N -74.00->51.75 @Crank_N_S', sol)     # one grab into the NE window: both bridges
+            # one grab into the NE window (both bridges). Since the night line the windows are split by the combined
+            # day/night signature, so the move lands in one of the sub-windows of the day window [22, 64].
+            grabs = [m for m in sol if m.startswith('mirror M_N -74.00->') and m.endswith(' @Crank_N_S')]
+            self.assertEqual(len(grabs), 1, sol)
+            self.assertTrue(22.0 <= float(grabs[0].split('->')[1].split()[0]) <= 64.0, grabs)
             self.assertIn('reveal F_N', sol)
             self.assertEqual(sol[-1], 'traverse N5_N->N6_S')
 
@@ -108,11 +112,13 @@ class ZoneNGeometryTests(unittest.TestCase):
         walkable (user 2026-11-24) the south strip's last sliver lasts to the 64 deg stop, so the window ends there; the
         body model alone (a 0.35 m disc on light) holds both in [41.5, 62.25], where the robots aim (middle 51.75)."""
         level = zone_n()
-        ws = [(w.lo, w.hi) for w in level.ch5.mirror_windows('M_N')]
-        self.assertEqual(ws, [(-80.0, -67.75), (-67.5, 21.75), (22.0, 64.0)])   # support model + 2 m gap jumps
-        self.assertEqual(level.ch5.mirror_windows('M_N')[2].body, (41.5, 62.25))
-        both = [k for k, w in enumerate(level.ch5.mirror_windows('M_N'))
-                if {('S_NL', 'N5_Base', 'N5_LandingS'), ('S_NN', 'N5_Gallery', 'N5_Top')} <= set(w.links[0])]
+        # Day projection of the combined day/night windows (night line, contract §5.2): unchanged by the night line.
+        day = level.ch5.time_windows('M_N', 'Day')
+        self.assertEqual([(lo, hi) for lo, hi, _ in day], [(-80.0, -67.75), (-67.5, 21.75), (22.0, 64.0)])
+        ne = [w for w in level.ch5.mirror_windows('M_N') if 22.0 <= w.lo and w.hi <= 64.0]
+        self.assertEqual((min(w.body[0] for w in ne if w.body), max(w.body[1] for w in ne if w.body)), (41.5, 62.25))
+        both = [k for k, (lo, hi, links) in enumerate(day)
+                if {('S_NL', 'N5_Base', 'N5_LandingS'), ('S_NN', 'N5_Gallery', 'N5_Top')} <= set(links[0])]
         self.assertEqual(both, [2])
         self.assertEqual(level.ch5.dominated_windows('M_N'), frozenset())
 
