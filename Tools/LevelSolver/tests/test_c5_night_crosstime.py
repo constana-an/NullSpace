@@ -16,8 +16,8 @@ constant time and the level is proved by chaining zone solves through explicit i
   (mirror targets normalised to the mirror's day window: the night content only moves the split points of the
   combined day x night windows, test_c5_night_zone_h pins the day windows) are identical to the level generated without
   any night content (every c5_night zone hook off; sun.night, timeSwitch with requires.latched and the latches kept,
-  so the mirror model is the same). Slow: separate class CrossTimeForbidTests (skip it in quick runs:
-  `-k CrossTimeQuick`).
+  so the mirror model is the same). Slow: separate class CrossTimeForbidTests, skipped unless NULLSPACE_TEST_EXHAUSTIVE
+  is set (Tools/verify.sh full, the release gate).
 rule C: in the restricted whole-level searches no state is at night unless all three locks are latched, for every one
   of the 8 latch subsets; zone scopes (whose out-of-zone locks are never latched) never reach night at all.
 Runtimes (M3, load ~25): CrossTimeQuickTests 8 min (7.6 min CPU); CrossTimeForbidTests 28 min wall / 14 min CPU (two
@@ -26,6 +26,7 @@ from pathlib import Path
 import copy
 import itertools
 import json
+import os
 import re
 import sys
 import unittest
@@ -76,12 +77,12 @@ WING_LOCK = {'W': 'Sensor_W4', 'E': 'Plate_E5', 'D': 'D3_Sensor'}
 def build(night_content=True):
     """The generated level; night_content=False = every c5_night zone hook off (base night model kept)."""
     if night_content:
-        return copy.deepcopy(GEN.build())          # build() hands out its module-level EXTRA lists: copy
+        return GEN.build()
     saved = [m.apply for m in c5_night.ZONE_MODULES]
     try:
         for m in c5_night.ZONE_MODULES:
             m.apply = lambda rooms, extra, night: None
-        return copy.deepcopy(GEN.build())
+        return GEN.build()
     finally:
         for m, f in zip(c5_night.ZONE_MODULES, saved):
             m.apply = f
@@ -260,8 +261,10 @@ class CrossTimeQuickTests(unittest.TestCase):
             self.assertFalse(set(LOCK_DOORS) <= set(self.full.powered(self.cp_h._replace(latched=LOCKS - {lock}))), lock)
 
 
+@unittest.skipUnless(os.environ.get('NULLSPACE_TEST_EXHAUSTIVE'),
+                     'slow (~28 min under load): set NULLSPACE_TEST_EXHAUSTIVE (Tools/verify.sh full exports it)')
 class CrossTimeForbidTests(unittest.TestCase):
-    """④ (slow): day zone results with the night content == without it."""
+    """④ (slow, only with NULLSPACE_TEST_EXHAUSTIVE set): day zone results with the night content == without it."""
 
     @classmethod
     def setUpClass(cls):
