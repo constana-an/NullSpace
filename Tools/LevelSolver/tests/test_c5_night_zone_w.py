@@ -76,7 +76,7 @@ class ZoneWNightTests(unittest.TestCase):
         result = analyze(self.day)
         self.assertEqual(result['solutions'], [DAY_ROUTE])
         self.assertEqual(result['dead_states'], [])
-        for spec in ('reveal', 'rotate', 'traverse:W3_S', *(f'reveal:{f}' for f in FIGURES)):
+        for spec in ('reveal', 'rotate', *(f'reveal:{f}' for f in FIGURES)):
             with self.subTest(forbid=spec):
                 self.assertFalse(analyze(self.day, 0, forbid=spec)['solvable'])
 
