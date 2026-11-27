@@ -65,6 +65,22 @@ namespace NullSpace.Puzzles
             Changed?.Invoke(this, state);
         }
 
+        /// <summary>
+        /// Takes the current raw state without the debounce (full restart: the world was just put back). Raises the
+        /// change events like a debounced change. Needs the physics transforms synced first.
+        /// </summary>
+        public void ResyncImmediate()
+        {
+            if (m_Room == null) m_Room = GetComponentInParent<RoomShell>();
+            if (m_Player == null) m_Player = FindAnyObjectByType<PlayerMotor>();
+            m_Timer = 0f;
+            bool raw = ComputeRaw();
+            if (raw == IsPressed) return;
+            IsPressed = raw;
+            ActiveChanged?.Invoke(this, raw);
+            Changed?.Invoke(this, raw);
+        }
+
         bool ComputeRaw()
         {
             if (m_Room == null || m_Player == null)

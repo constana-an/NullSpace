@@ -175,11 +175,14 @@ namespace NullSpace.Rooms
                     throw new FormatException($"Level '{lid}': timeSwitch night door '{sid}' is not a door of room '{switchRoom.roomId}'.");
             if (new HashSet<string>(doors, StringComparer.Ordinal).Count != doors.Count)
                 throw new FormatException($"Level '{lid}': timeSwitch.nightDoors lists a door twice.");
-            // §10 rule C (user 2026-11-27): night only after the day locks. An empty / missing "latched" under a written
-            // "requires" is reported by LevelJsonKeys (JsonUtility cannot tell it from no "requires").
-            List<string> need = timeSwitch.requires?.latched;
-            if (need != null && need.Count > 0)
+            // §10 rule C (user 2026-11-27): night only after the day locks. A written "requires" (FromJson marks it)
+            // must list at least one source; LevelJsonKeys reports the same from the raw JSON.
+            TimeSwitchRequiresLayout requires = timeSwitch.requires;
+            if (requires != null && (requires.written || (requires.latched != null && requires.latched.Count > 0)))
             {
+                List<string> need = requires.latched;
+                if (need == null || need.Count == 0)
+                    throw new FormatException($"Level '{lid}': timeSwitch.requires.latched must list at least one latch source.");
                 if (new HashSet<string>(need, StringComparer.Ordinal).Count != need.Count)
                     throw new FormatException($"Level '{lid}': timeSwitch.requires.latched lists a source twice.");
                 foreach (string sid in need)
@@ -317,6 +320,11 @@ namespace NullSpace.Rooms
         public string roomId;
         public List<string> nightDoors = new List<string>();
         /// <summary>Rule C gate. JsonUtility gives a missing <c>requires</c> as an empty one = no gate.</summary>
+        /// <summary>
+        /// Rule C gate (empty <c>latched</c> = no gate). JsonUtility gives an unwritten <c>requires</c> as an empty
+        /// instance; <see cref="LevelLayout.FromJson"/> marks a written one (<see cref="TimeSwitchRequiresLayout.written"/>),
+        /// so a written <c>requires</c> without a source is an error in <see cref="LevelLayout.Validate"/>.
+        /// </summary>
         public TimeSwitchRequiresLayout requires = new TimeSwitchRequiresLayout();
 
         /// <summary>The latch sources a night door waits for (empty = no gate).</summary>
@@ -335,7 +343,8 @@ namespace NullSpace.Rooms
         }
 
         /// <summary>JsonUtility gives a missing <c>timeSwitch</c> as an all-default instance: present = anything written.</summary>
-        public bool IsPresent => !string.IsNullOrEmpty(roomId) || (nightDoors != null && nightDoors.Count > 0);
+        public bool IsPresent => !string.IsNullOrEmpty(roomId) || (nightDoors != null && nightDoors.Count > 0)
+                                 || (requires?.latched != null && requires.latched.Count > 0);
 
         public bool IsNightDoor(string socketId) =>
             socketId != null && nightDoors != null && nightDoors.Contains(socketId);
@@ -346,6 +355,9 @@ namespace NullSpace.Rooms
     public class TimeSwitchRequiresLayout
     {
         public List<string> latched = new List<string>();
+
+        /// <summary>The level JSON writes this <c>requires</c> (set by <see cref="LevelLayout.FromJson"/>; not serialized).</summary>
+        [NonSerialized] public bool written;
     }
 
     /// <summary>
