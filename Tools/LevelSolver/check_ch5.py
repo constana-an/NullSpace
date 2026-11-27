@@ -562,7 +562,9 @@ def night_direction(level):
 
 
 def has_night(level):
-    return bool((level.get('sun') or {}).get('night'))
+    """C# SunLayout.HasNight: sun.night with a non-zero direction (JsonUtility gives an unwritten sun.night as an all-zero
+    instance, so a zero direction cannot mean "night" there; a zero direction here is no night either)."""
+    return night_direction(level) is not None
 
 
 def light_direction(level, time):
@@ -981,9 +983,28 @@ def _validate_surfaces(ctx, warnings):
 
 
 def has_ch5_data(level):
-    if any(level.get(k) for k in ('figures', 'pits', 'mirrors', 'shadowSurfaces', 'casters', 'nightStars', 'timeSwitch')):
+    if any(level.get(k) for k in ('figures', 'pits', 'mirrors', 'shadowSurfaces', 'casters', 'nightStars', 'timeSwitch',
+                                  'nightGoal')):
         return True
-    return any(is_scalable(r) for r in level.get('rooms') or [])
+    # night fields that may appear alone (C# LevelLayout.Validate always runs ValidateNight): sun.night, a latch, a
+    # night hint, a per-aperture occlusion (Ch5_Night_Amendment §3)
+    if (level.get('sun') or {}).get('night') is not None:
+        return True
+    if any('latch' in o for _, o, _ in _sources(level).values()):
+        return True
+    if any(is_night_hint(h) for h in level.get('hints') or []):
+        return True
+    rooms = level.get('rooms') or []
+    if any(a.get('occlusion') for r in rooms for a in r.get('apertures') or []):
+        return True
+    return any(is_scalable(r) for r in rooms)
+
+
+def is_night_hint(hint):
+    """C# IsNightFallHint / IsNightVerbHint: Enum.TryParse ignoring case."""
+    on, show = hint.get('on'), hint.get('show')
+    return (isinstance(on, str) and on.strip().lower() == 'nightfall') or \
+           (isinstance(show, str) and show.strip().lower() == 'night')
 
 
 def check(level, warnings=None):
@@ -1035,13 +1056,18 @@ def _validate_night(ctx):
             if a.get('occlusion') and sun.get('occlusion'):
                 raise Ch5Error(f"Level '{lid}': aperture '{a.get('id')}' has occlusion, which cannot be combined with "
                                f"the level's sun.occlusion (§3).")
+    # a figure's time is checked on every level (a day level too: "dusk" is no time), C# the same
+    for f in figures:
+        if figure_time(f) not in ('day', 'night'):
+            raise Ch5Error(f"Level '{lid}': figure '{f.get('id')}' has unknown time '{f.get('time')}' (day | night).")
     if not night:
         used = [k for k in ('timeSwitch', 'nightStars', 'nightGoal') if level.get(k)]
         used += [f"figure '{f.get('id')}' time night" for f in figures if figure_time(f) == 'night']
-        used += [f"figure '{f.get('id')}' requires" for f in figures if f.get('requires')]
+        # C# FigureLayout.HasRequires: stars listed (an empty "requires" is the all-default instance)
+        used += [f"figure '{f.get('id')}' requires" for f in figures if (f.get('requires') or {}).get('nightStars')]
         used += [f"shadow surface '{s.get('id')}' time {s.get('time')}" for s in surfaces if s.get('time')]
         used += [f"source '{sid}' latch" for sid, (_, o, _) in sources.items() if o.get('latch')]
-        used += [f"hint on {h.get('on')}" for h in level.get('hints') or [] if h.get('on') == 'NightFall' or h.get('show') == 'Night']
+        used += [f"hint on {h.get('on')}" for h in level.get('hints') or [] if is_night_hint(h)]
         if used:
             raise Ch5Error(f"Level '{lid}': {used[0]} needs sun.night (a level without night may not use night fields).")
         return
@@ -1071,6 +1097,8 @@ def _validate_night(ctx):
         need = req.get('latched') if isinstance(req, dict) else None
         if not isinstance(need, list) or not need:
             raise Ch5Error(f"Level '{lid}': timeSwitch.requires.latched must list at least one latch source.")
+        # JsonUtility reads a non-string entry of a List<string> (null, an object) as "": same message as the C#
+        need = [sid if isinstance(sid, str) else '' for sid in need]
         if len(set(need)) != len(need):
             raise Ch5Error(f"Level '{lid}': timeSwitch.requires.latched lists a source twice.")
         srcs = _sources(level)
@@ -1122,7 +1150,7 @@ def _validate_night(ctx):
         if figure_time(f) not in ('day', 'night'):
             raise Ch5Error(f"{label} has unknown time '{f.get('time')}' (day | night).")
         req = f.get('requires') or {}
-        if req:
+        if req.get('nightStars'):
             if figure_time(f) != 'night':
                 raise Ch5Error(f"{label}: requires is only for night figures.")
             for star in req.get('nightStars') or []:

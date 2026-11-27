@@ -324,6 +324,13 @@ class Ch5Model:
         self.switch_latches = frozenset((ts.get('requires') or {}).get('latched') or ())   # night only after these
         self.stars = {st['id']: st for st in raw.get('nightStars') or []}
         self.latch_sources = frozenset(sid for sid, (_, o, _) in C._sources(raw).items() if o.get('latch'))
+        # rule C review §1.6: solve.py loads a level without check_ch5.check; a bad "requires" must not be proved as
+        # "no gate" (empty) or "never night" (a source that cannot latch). Same messages as check_ch5.
+        lid = raw.get('levelId')
+        if 'requires' in ts and not self.switch_latches:
+            raise C.Ch5Error(f"Level '{lid}': timeSwitch.requires.latched must list at least one latch source.")
+        for sid in sorted(self.switch_latches - self.latch_sources, key=str):
+            raise C.Ch5Error(f"Level '{lid}': timeSwitch requires source '{sid}', which is unknown or does not latch.")
         rooms = level.rooms
         self.scale_rooms = tuple(rid for rid in level.room_order if (rooms[rid].raw.get('scale') or {}).get('levels'))
         self.scale_index = {rid: i for i, rid in enumerate(self.scale_rooms)}

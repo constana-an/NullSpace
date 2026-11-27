@@ -138,15 +138,9 @@ namespace NullSpace.Rooms
             if (root.Get("timeSwitch") is Obj timeSwitch)
             {
                 Keys(timeSwitch, $"Level '{level}': timeSwitch", TimeSwitchKeys);
-                if (timeSwitch.Has("requires") && !IsSerializedDefault(timeSwitch))
-                {
-                    // check_ch5: keys first, then "requires" must carry a non-empty "latched" list (rule C). Checked here
-                    // because JsonUtility gives an empty / missing list exactly like no "requires" at all.
-                    object req = timeSwitch.Get("requires");
-                    if (req is Obj requires) Keys(requires, $"Level '{level}': timeSwitch requires", TimeSwitchRequiresKeys);
-                    if (!(req is Obj r && r.Get("latched") is List<object> latched && latched.Count > 0))
-                        throw new FormatException($"Level '{level}': timeSwitch.requires.latched must list at least one latch source.");
-                }
+                // keys only: an empty / missing "latched" is LevelLayout.Validate's (after the room / door rules, as
+                // check_ch5 orders it; FromJson marks the written "requires" via TimeSwitchWritesRequires)
+                if (timeSwitch.Get("requires") is Obj requires) Keys(requires, $"Level '{level}': timeSwitch requires", TimeSwitchRequiresKeys);
             }
             if (root.Get("nightGoal") is Obj nightGoal)
             {
