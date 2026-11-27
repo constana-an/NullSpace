@@ -616,7 +616,9 @@ namespace NullSpace.Puzzles
 
         // ---------------------------------------------------------------------------------------------- N (finale)
 
-        protected IEnumerator SegN()
+        /// <summary>N1 → N4 (×½ onto the ledge, straight to ×2) → through the small door onto the sphere's south landing
+        /// (the same by day and at night).</summary>
+        protected IEnumerator NToSphere()
         {
             foreach (string lockDoor in new[] { "Socket_N1_N", "Socket_N2_N", "Socket_N3_N" })
                 if (!Check(G.IsPowered(lockDoor), lockDoor + " is open (its wing is done)")) yield break;
@@ -651,6 +653,12 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             Check(n4.CurrentScale == ScaleLevel.Double, "N4 stays ×2");
             Check(Mathf.Abs(m_Motor.FeetPosition.y) < 0.06f, $"on the sphere's south landing (feet {m_Motor.FeetPosition})");
+        }
+
+        protected IEnumerator SegN()
+        {
+            yield return NToSphere();
+            if (Passed == false) yield break;
 
             MirrorController mirror = Mirrors.Mirror("M_N");
             ShadowSurface south = Mirrors.Surface("S_NL"), north = Mirrors.Surface("S_NN");

@@ -269,9 +269,18 @@ namespace NullSpace.Puzzles
                     yield break;
                 }
                 m_PassedLevels.Add(level);
-                // TODO(night ending): the night line ends before the level completes until nightGoal lands; then
-                // confirm the night chapter-complete screen like the day finale below.
-                if (NightLine) continue;
+                if (NightLine)
+                {
+                    // Ch5 night §4.6: the night line completes the level on nightGoal (the night ending); the
+                    // chapter-complete screen below is confirmed like the day finale's.
+                    var puzzle = FindAnyObjectByType<PuzzleDirector>();
+                    if (puzzle == null || !puzzle.NightEnding || !GameProgress.Current.C5NightEnding)
+                    {
+                        Fail($"{level}: the night line did not end on the night goal");
+                        yield break;
+                    }
+                    Debug.Log("[Autoplay]    ok: night ending (c5NightEnding saved)");
+                }
 
                 var ending = FindAnyObjectByType<EndingDirector>();
                 if (ending != null && ending.IsActive)

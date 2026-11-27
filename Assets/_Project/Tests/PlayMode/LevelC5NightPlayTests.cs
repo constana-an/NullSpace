@@ -50,6 +50,7 @@ namespace NullSpace.Tests.PlayMode
 
         static NightDirector Night => NightDirector.Active;
         static MirrorSystem Mirrors => MirrorSystem.Find();
+        static AnamorphSystem Figures => AnamorphSystem.Find();
         static TimeOfDay Now => LevelTime.LevelCurrent;
         static string LogTail() => string.Join("\n", s_Lines);
         static RoomShell Shell(string id) => Graph.Rooms.First(r => r.RoomId == id);
@@ -225,7 +226,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         /// <summary>S: the day's S segment by play first (F_S1 / F_S2 revealed), night by the crypt door; out the south door
-        /// (still night), down through S3 / S2 into the yard, F_S3 from just inside the north door, up the 36.87° ramp onto
+        /// (still night), down through S3 / S2 into the yard, F_S3 from just inside the north door, up the 40.6° ramp (across the view) onto
         /// S1_MoonLedge = Star_S, back down, home (= day) and the crypt dip (= night). Logs the ramp walk.</summary>
         [UnityTest, Timeout(1200000)]
         public IEnumerator NightS_RampFromInsideTheNorthDoor_StarS()
@@ -245,6 +246,97 @@ namespace NullSpace.Tests.PlayMode
             finally { foreach (string line in m_Runner.NightHReport) Debug.Log("[C5NightRobot] " + line); }
             Assert.AreEqual("Room_N1", RoomName);
             Assert.AreEqual(TimeOfDay.Night, Now);
+        }
+
+        static void LightStars(IEnumerable<string> ids)
+        {
+            foreach (string id in ids) Night.LightStarForTest(id);
+        }
+
+        /// <summary>
+        /// Zone N at night (zone_n.py, solver NIGHT solution): the five stars lit (given, as a checkpoint load would),
+        /// the route north into N1, N4 ×½ → ×2, the sphere's mirror into the moon window (46.5), over the moon strip and
+        /// up the cenotaph, F_N_N from the top's north-east corner, up the bridge onto the star disc = nightGoal; the
+        /// night ending (NightEnding, save flag, chapter-complete screen). Logs the F_N_N alignment and the bridge walk.
+        /// </summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator NightN_FiveStars_MoonStripCenotaphBridge_StarDisc_NightEnding()
+        {
+            Assert.IsFalse(GameProgress.Current.C5NightEnding);
+            try
+            {
+                yield return RunNight("N", 600f, r =>
+                {
+                    LightStars(LevelC5NightAutoplay.NightStarIds);
+                    r.StopAfter = "NEnd";
+                });
+            }
+            finally
+            {
+                foreach (string line in m_Runner.NightNReport) Debug.Log("[C5NightRobot] " + line);
+                foreach (string line in m_Runner.RampReport) Debug.Log("[C5NightRobot] " + line);
+            }
+            Assert.IsTrue(Puzzle.NightEnding, "the night goal ends the level the night way");
+            Assert.IsTrue(GameProgress.Current.C5NightEnding, "save flag c5NightEnding");
+            Assert.AreEqual("Room_N5", RoomName);
+        }
+
+        /// <summary>Wrong route: four stars only. Everything else as the main line; at F_N_N's eye spot the bridge never
+        /// appears, walking its line stays on the cenotaph top, no ending.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator NightN_FourStars_NoBridge_DiscOutOfReach()
+        {
+            try
+            {
+                yield return RunNight("N", 600f, r =>
+                {
+                    LightStars(LevelC5NightAutoplay.NightStarIds.Where(id => id != "Star_D"));
+                    r.WrongMissingStar = true;
+                });
+            }
+            finally { foreach (string line in m_Runner.NightNReport) Debug.Log("[C5NightRobot] " + line); }
+            Assert.IsFalse(Figures.Figure("F_N_N").IsSolid);
+            Assert.IsFalse(Puzzle.NightEnding);
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+            Assert.IsFalse(GameProgress.Current.C5NightEnding);
+        }
+
+        /// <summary>
+        /// The whole night line from the spawn (what the build's <c>-autoplay -night</c> runs): the day line through D
+        /// (the three locks latched by play), night by the crypt door, D / H / W / E / S night stars, the route north,
+        /// zone N to the star disc and the night ending. Logs each segment's end time.
+        /// </summary>
+        [UnityTest, Timeout(5400000)]
+        public IEnumerator NightLine_SpawnToNightEnding()
+        {
+            yield return LoadAndSettle();
+            bool? verdict = null;
+            string reason = "no verdict before 3600 game seconds";
+            void OnFinished(AutoplayRunner r) { if (r == m_Runner) { verdict = r.Passed; reason = r.FailReason; } }
+            AutoplayRunner.Finished += OnFinished;
+            var go = new GameObject("C5_NightRobot");
+            m_Runner = go.AddComponent<LevelC5NightAutoplay>();
+            try
+            {
+                yield return WaitUntil(() => verdict.HasValue, 3600f);
+                foreach ((string segment, float seconds) in m_Runner.SegmentTimes)
+                    Debug.Log($"[C5NightRobot] chain: segment {segment} done at {seconds:F1} s");
+                foreach (string line in m_Runner.NightNReport) Debug.Log("[C5NightRobot] " + line);
+                foreach (string line in m_Runner.RampReport) Debug.Log("[C5NightRobot] " + line);
+                Debug.Log($"[C5NightRobot] chain: moves {Puzzle.Moves} (rotations {Puzzle.Rotations}, connects {Puzzle.Connects}, " +
+                          $"scales {Puzzle.Scales}, mirror turns {Puzzle.MirrorTurns}), falls {Mirrors.FallCount}, " +
+                          $"completion {Puzzle.CompletionSeconds:F1} s, stars {string.Join(",", Night.Stars.Sorted())}");
+                Assert.AreEqual(true, verdict, "night line: " + reason);
+            }
+            finally
+            {
+                AutoplayRunner.Finished -= OnFinished;
+                if (go != null) Object.Destroy(go);
+            }
+            CollectionAssert.AreEquivalent(LevelC5NightAutoplay.NightStarIds, Night.Stars.Sorted());
+            Assert.IsTrue(Puzzle.NightEnding);
+            Assert.IsTrue(GameProgress.Current.C5NightEnding);
+            Assert.AreEqual(0, Mirrors.FallCount, "no fall on the night main line");
         }
 
         /// <summary>W: over F_HW_N from the island, zone reset, one X− (the day's answer) leaves Moon_W3 dark; the second X− (W3 upside down) lights it = Star_W;

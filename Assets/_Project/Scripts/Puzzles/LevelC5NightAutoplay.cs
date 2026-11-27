@@ -5,6 +5,7 @@ using System.Linq;
 using NullSpace.Core;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
+using NullSpace.UI;
 using UnityEngine;
 
 namespace NullSpace.Puzzles
@@ -97,8 +98,7 @@ namespace NullSpace.Puzzles
             var steps = new Dictionary<string, Func<IEnumerator>>
             {
                 ["Day"] = SegDay, ["ND"] = SegND, ["NH"] = SegNH, ["NW"] = SegNW, ["NE"] = SegNE, ["NS"] = SegNS, ["NN"] = SegNN,
-                ["N"] = () => Todo("N", "zone N night (F_N_N, the star dial) not designed yet"),
-                ["NEnd"] = () => Todo("NEnd", "night ending (nightGoal) not in the level yet"),
+                ["N"] = SegNightN, ["NEnd"] = SegNEnd,
             };
             for (int i = first; i < NightSegments.Length; i++)
             {
@@ -114,10 +114,130 @@ namespace NullSpace.Puzzles
             Pass();
         }
 
-        IEnumerator Todo(string segment, string why)
+        // ------------------------------------------------------------------------------------- N at night (hidden ending)
+
+        /// <summary>The five night stars F_N_N requires (zone_n.py STARS).</summary>
+        public static readonly string[] NightStarIds = { "Star_S", "Star_H", "Star_W", "Star_E", "Star_D" };
+        /// <summary>M_N's yaw for the night (zone N solver: the only moon window is [38.25, 51.5]).</summary>
+        public const float MoonSphere = 46.5f;
+        /// <summary>F_N_N (zone_n.py, N5 at (0, −12, 100)): from the cenotaph top (4.0, 16, 6.6) up to the star disc
+        /// (1.2, 19.3, 0.6), width 1.6; the disc's top centre (0, 19.3, −0.5), 3 × 3 = nightGoal.</summary>
+        static readonly Vector3 NBridgeFoot = new Vector3(4.0f, 4f, 106.6f), NBridgeTop = new Vector3(1.2f, 7.3f, 100.6f);
+        static readonly Vector3 NDisc = new Vector3(0f, 7.3f, 99.5f);
+
+        /// <summary>N wrong route: started with a star missing; at F_N_N's eye spot, aimed, the bridge never appears and
+        /// the disc is not reached (then the run passes without a goal).</summary>
+        public bool WrongMissingStar { get; set; }
+        /// <summary>N: F_N_N alignment, the bridge walk (as the NS ramp), the S_NL strip at the night hour.</summary>
+        public readonly List<string> NightNReport = new List<string>();
+        void ReportN(string line) { NightNReport.Add(line); Step(line); }
+
+        /// <summary>
+        /// Zone N at night (zone_n.py; solver: N1→N2→N3→N4, ×½, ×2, N4_N→N5_S, M_N −74 → 46.5 at Crank_N_S, reveal
+        /// F_N_N): from the hall first the night route north (NN) if not in N1 yet, then N1 → N4 → the sphere as by day,
+        /// the mirror into the night window, over the strip to the cenotaph, up its stairs, F_N_N from the top's
+        /// north-east corner, up the bridge onto the star disc = nightGoal.
+        /// </summary>
+        IEnumerator SegNightN()
         {
-            Step($"TODO {segment}: {why}");
-            yield break;
+            if (InRoom("Room_H1"))
+            {
+                yield return SegNN();
+                if (Passed == false) yield break;
+            }
+            if (!Check(IsNight && InRoom("Room_N1"), "in N1 at night")) yield break;
+            bool allStars = Night.Stars.ContainsAll(NightStarIds);
+            if (WrongMissingStar) { if (!Check(!allStars, "wrong route: a star is missing")) yield break; }
+            else if (!Check(allStars, $"all five night stars lit ({string.Join(",", Night.Stars.Sorted())})")) yield break;
+            int switches = Night.SwitchCount;
+            yield return NToSphere();
+            if (Passed == false) yield break;
+            if (!Check(IsNight && Night.SwitchCount == switches, "on the sphere's landing, still night")) yield break;
+
+            MirrorController mirror = Mirrors.Mirror("M_N");
+            yield return TurnMirror("M_N", "Crank_N_S", new Vector3(3f, 0f, 81.8f), MoonSphere);
+            if (Passed == false) yield break;
+            ShadowSurface strip = Mirrors.Surface("S_NL"), north = Mirrors.Surface("S_NN");
+            int solid = 0;
+            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            if (strip != null)
+                for (float x = -8f; x < 8f; x += 0.1f)
+                    for (float z = 84f; z < 94f; z += 0.1f)
+                        if (strip.IsSolidAt(new Vector3(x, 0f, z)))
+                        {
+                            solid++;
+                            x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); z0 = Mathf.Min(z0, z); z1 = Mathf.Max(z1, z);
+                        }
+            ReportN($"N: M_N at {MoonSphere} by night: light {mirror.HasLight}; S_NL {solid} solid 0.1 m cells, x {x0:0.00}..{x1:0.00}, z {z0:0.00}..{z1:0.00}");
+            if (!Check(mirror.HasLight && strip != null && solid > 0, "46.5 at night: the moon strip lies over the south moat")) yield break;
+            Check(north == null || !north.IsSolidAt(new Vector3(5f, 4f, 113.5f)), "night: the sarcophagus' shadow misses the gallery (no day exit)");
+            yield return OverBridge(new Vector3(0f, 0f, 92.3f));
+            if (Passed == false) yield break;
+            yield return RunPath(20f, new Vector3(0f, 4f, 101.8f));
+            if (Passed == false) yield break;
+
+            AnamorphFigure bridge = Figures.Figure("F_N_N");
+            if (!Check(bridge != null, "figure F_N_N")) yield break;
+            if (WrongMissingStar)
+            {
+                float eyeH = Vector3.Dot(m_Camera.transform.position - m_Motor.FeetPosition, m_Motor.Up);
+                yield return WalkTo(bridge.Eye - m_Motor.Up * eyeH, 0.08f, 25f);
+                yield return Aim(bridge.LookPoint);
+                yield return Wait(3f);
+                m_Camera.SetPitch(0f);
+                ReportN($"N wrong: stars {Night.Stars.Count}/5, F_N_N requires met {bridge.RequiresMet}, real {bridge.IsReal}, solid {bridge.IsSolid}");
+                if (!Check(!bridge.RequiresMet && !bridge.IsSolid, "a star missing: F_N_N never appears")) yield break;
+                // walk the bridge's line: no plank, the feet stay on the cenotaph top, no ending
+                Vector3 dir = Vector3.ProjectOnPlane(NBridgeTop - NBridgeFoot, Vector3.up).normalized;
+                yield return WalkTo(NBridgeFoot + dir * 1.5f, 0.2f, 6f);
+                ReportN($"N wrong: walked onto the bridge's line, feet {m_Motor.FeetPosition}, state {m_Puzzle.State}");
+                Check(m_Motor.FeetPosition.y < 4.2f && m_Puzzle.State == PuzzleState.Playing, "no bridge: the disc stays out of reach");
+                Pass();
+                yield break;
+            }
+            yield return Align("F_N_N");
+            if (Passed == false) yield break;
+            ReportN($"N: F_N_N aligned at feet {m_Motor.FeetPosition}, distance {bridge.LastDistance:0.000} m, angle {bridge.LastAngle:0.00}°, solid {bridge.IsSolid}");
+            if (!Check(bridge.IsSolid, "F_N_N stands")) yield break;
+            Vector3 axis = Vector3.ProjectOnPlane(NBridgeTop - NBridgeFoot, Vector3.up).normalized;
+            Vector3 approach = NBridgeFoot - axis * 1.0f;
+            yield return WalkTo(approach, 0.1f, 6f);
+            if (Passed == false) yield break;
+            yield return RampWalk(approach, NBridgeTop + axis * 1.2f, "N bridge up", NBridgeFoot, NBridgeTop,
+                () => m_Puzzle.State != PuzzleState.Playing);
+            if (Passed == false) yield break;
+            if (m_Puzzle.State == PuzzleState.Playing) yield return WalkTo(NDisc, 0.3f, 6f, () => m_Puzzle.State != PuzzleState.Playing);
+            yield return Until(() => m_Puzzle.State != PuzzleState.Playing, 3f);
+            ReportN($"N: on the disc at {m_Motor.FeetPosition}, state {m_Puzzle.State}, night ending {m_Puzzle.NightEnding}, " +
+                    $"moves {m_Puzzle.Moves} (scales {m_Puzzle.Scales}, mirror turns {m_Puzzle.MirrorTurns}), time {RunSeconds:F1}s");
+            Check(m_Puzzle.State != PuzzleState.Playing && m_Puzzle.NightEnding, "the star disc ends the level the night way");
+        }
+
+        /// <summary>The night ending (P2 runtime): the level completes on nightGoal with <c>NightEnding</c>, the save flag
+        /// c5NightEnding is set, and the chapter-complete screen comes up with the night line.</summary>
+        IEnumerator SegNEnd()
+        {
+            if (!Check(m_Puzzle.NightEnding && m_Puzzle.State != PuzzleState.Playing, "completed on the night goal")) yield break;
+            if (!Check(GameProgress.Current.C5NightEnding, "save flag c5NightEnding")) yield break;
+            float t0 = Time.unscaledTime;
+            GameMenuView view = null;
+            float end = Time.unscaledTime + 8f + ChapterOutroDirector.MoveSeconds;
+            while (Time.unscaledTime < end)
+            {
+                view = FindAnyObjectByType<GameMenuView>();
+                if (view != null && view.ChapterCompleteVisible) break;
+                yield return null;
+            }
+            bool shown = view != null && view.ChapterCompleteVisible;
+            float shownAt = Time.unscaledTime - t0;
+            // the texts follow the screen's own Update: wait for the night title (UXML placeholder until then)
+            string title = UiText.Get("ending.night.title");
+            float textEnd = Time.unscaledTime + 2f;
+            while (shown && Time.unscaledTime < textEnd && view.ChapterCompleteTitle != title) yield return null;
+            ReportN($"NEnd: chapter-complete {(shown ? "shown" : "NOT shown")} after {shownAt:0.0} s, title \"{view?.ChapterCompleteTitle}\", " +
+                    $"puzzle state {m_Puzzle.State}, outro {(FindAnyObjectByType<ChapterOutroDirector>()?.IsPlaying ?? false)}");
+            if (!Check(shown, "the chapter-complete screen after the night ending")) yield break;
+            Check(view.ChapterCompleteTitle == title, $"the night title \"{title}\" (got \"{view.ChapterCompleteTitle}\")");
         }
 
         // ------------------------------------------------------------------------------------------- start
@@ -628,11 +748,11 @@ namespace NullSpace.Puzzles
             ReportRamp($"NS: F_S3 aligned at feet {m_Motor.FeetPosition}, distance {ramp.LastDistance:0.000} m, angle {ramp.LastAngle:0.00}°");
             yield return Nav(RampApproach);
             if (Passed == false) yield break;
-            yield return RampWalk(RampApproach, StarSSpot, "up");
+            yield return RampWalk(RampApproach, StarSSpot, "NS ramp up", RampFoot, RampTop);
             if (Passed == false) yield break;
             yield return Until(() => Night.Stars.Contains("Star_S"), 2f);
             if (!Check(Night.Stars.Contains("Star_S"), $"on S1_MoonLedge at night: Star_S (feet {m_Motor.FeetPosition})")) yield break;
-            yield return RampWalk(StarSSpot, RampApproach, "down");
+            yield return RampWalk(StarSSpot, RampApproach, "NS ramp down", RampFoot, RampTop);
             if (Passed == false) yield break;
 
             // home: back through the entrance (F_S2 up the well), into the hall by the south door = day, crypt dip = night
@@ -660,13 +780,13 @@ namespace NullSpace.Puzzles
         /// foot and top): frames not grounded, horizontal speed, climb rate from the feet's height, lateral drift from the
         /// ramp's centre line (half-width 0.8), and whether the step from the plank's top onto the ledge is clean.
         /// </summary>
-        IEnumerator RampWalk(Vector3 from, Vector3 to, string what)
+        IEnumerator RampWalk(Vector3 from, Vector3 to, string what, Vector3 rampFoot, Vector3 rampTop, Func<bool> stop = null, float halfWidth = 0.8f)
         {
             int falls = Mirrors.FallCount;
             float t0 = Time.time, end = Time.time + 15f;
             int frames = 0, airborne = 0, airRun = 0, longestAir = 0, stalls = 0;
             float minH = float.MaxValue, maxH = 0f, minClimb = float.MaxValue, maxClimb = float.MinValue, maxLat = 0f;
-            Vector3 axis = Vector3.ProjectOnPlane(RampTop - RampFoot, Vector3.up);
+            Vector3 axis = Vector3.ProjectOnPlane(rampTop - rampFoot, Vector3.up);
             float length = axis.magnitude;
             axis /= length;
             Vector3 side = Vector3.Cross(Vector3.up, axis); // + = right when walking up
@@ -677,15 +797,15 @@ namespace NullSpace.Puzzles
             {
                 Vector3 feet = m_Motor.FeetPosition;
                 Vector3 left = Vector3.ProjectOnPlane(to - feet, Vector3.up);
-                if (left.magnitude < 0.2f) break;
+                if (left.magnitude < 0.2f || (stop != null && stop())) break;
                 float angle = TurnToward(dir);
-                float lateral = Vector3.Dot(feet - RampFoot, side); // off the centre line
+                float lateral = Vector3.Dot(feet - rampFoot, side); // off the centre line
                 Vector2 input = Mathf.Abs(angle) < 20f ? Vector2.up : Vector2.zero;
                 input.x = Mathf.Clamp(-lateral / 0.3f, -1f, 1f) * Mathf.Sign(Vector3.Dot(side, right));
                 m_Motor.MoveInput = left.magnitude < 0.8f ? input * Mathf.Clamp(left.magnitude / 0.8f, 0.25f, 1f) : input;
                 yield return null;
                 Vector3 now = m_Motor.FeetPosition;
-                float along = Vector3.Dot(now - RampFoot, axis);
+                float along = Vector3.Dot(now - rampFoot, axis);
                 float dt = Mathf.Max(Time.deltaTime, 1e-4f);
                 float climb = (now.y - lastY) / dt;
                 lastY = now.y;
@@ -696,15 +816,17 @@ namespace NullSpace.Puzzles
                 if (h < 1f) stalls++;
                 minH = Mathf.Min(minH, h); maxH = Mathf.Max(maxH, h);
                 minClimb = Mathf.Min(minClimb, climb); maxClimb = Mathf.Max(maxClimb, climb);
-                maxLat = Mathf.Max(maxLat, Mathf.Abs(Vector3.Dot(now - RampFoot, side)));
+                maxLat = Mathf.Max(maxLat, Mathf.Abs(Vector3.Dot(now - rampFoot, side)));
             }
             m_Motor.MoveInput = Vector2.zero;
-            yield return Until(() => m_Motor.IsGrounded && m_Motor.Velocity.magnitude < 0.05f, 2f);
-            float slope = Mathf.Atan2(RampTop.y - RampFoot.y, length) * Mathf.Rad2Deg;
-            ReportRamp($"NS ramp {what} ({slope:0.00}°): {Time.time - t0:0.00} s, plank frames {frames}, not grounded {airborne} (longest run {longestAir}), " +
+            bool stopped = stop != null && stop();
+            if (!stopped) yield return Until(() => m_Motor.IsGrounded && m_Motor.Velocity.magnitude < 0.05f, 2f);
+            float slope = Mathf.Atan2(rampTop.y - rampFoot.y, length) * Mathf.Rad2Deg;
+            ReportRamp($"{what} ({slope:0.00}°){(stopped ? " [stopped: goal]" : "")}: {Time.time - t0:0.00} s, plank frames {frames}, not grounded {airborne} (longest run {longestAir}), " +
                        $"slow (< 1 m/s) {stalls}, horizontal speed {minH:0.00}..{maxH:0.00} m/s, climb rate {minClimb:0.00}..{maxClimb:0.00} m/s, " +
-                       $"lateral drift ≤ {maxLat:0.000} m (half-width 0.8, capsule r {CapsuleRadius:0.00}), falls {Mirrors.FallCount - falls}, end {m_Motor.FeetPosition}");
+                       $"lateral drift ≤ {maxLat:0.000} m (half-width {halfWidth:0.0}, capsule r {CapsuleRadius:0.00}), falls {Mirrors.FallCount - falls}, end {m_Motor.FeetPosition}");
             Vector3 miss = Vector3.ProjectOnPlane(to - m_Motor.FeetPosition, Vector3.up);
+            if (stopped) { Check(Mirrors.FallCount == falls, $"{what}: no fall before the goal"); yield break; }
             Check(Mirrors.FallCount == falls && miss.magnitude < 0.5f && Mathf.Abs(m_Motor.FeetPosition.y - to.y) < 0.15f,
                 $"walked the ramp {what} to {to} (at {m_Motor.FeetPosition})");
         }
