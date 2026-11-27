@@ -787,7 +787,7 @@ def box_room(B, R, cfg):
         coffers = coffered_ceiling(B, -hx + cd, hx - cd, -hy + cd, hy - cd, H, n_x, n_y, 0.22, cfg.get("cofferDepth", 0.14),
                                    holes=[k[:4] for k in sky])
     for k in sky:
-        portals.append(skylight_shaft(B, H, k, cfg.get("skylightThroat", 1.2)))
+        portals.append(skylight_shaft(B, H, k, cfg.get("skylightThroat", 1.2), cfg))
     # C5M: a long room gets a row of ceiling lamps along its long axis (one per square bay; a square room keeps one)
     n_l = max(1, round(max(R.sx, R.sy) / min(R.sx, R.sy)))
     along = V((1, 0, 0)) if R.sx >= R.sy else V((0, 1, 0))
@@ -801,6 +801,12 @@ def box_room(B, R, cfg):
                            power=cfg["vaultFillPower"], colour=_col(cfg, "vaultFillColour", (1.0, 0.92, 0.80))))
     lights += wall_sconces(B, R, cfg)
     hidden_fixtures = stone_fixtures(B, R, cfg)
+    n_lamps = 0
+    if vault and cfg.get("nightLamps"):
+        # C5M night look (W1 / E1): a bronze lantern on each pilaster, as in the W2 library
+        lamp_lights, n_lamps = library_night_lamps(B["vx"], R, cfg, [], hx, hy, cz, ribs,
+                                                   proud=cfg.get("pilasterProud", 0.16))
+        lights += lamp_lights
     if cfg.get("bouncePower", 0.0) > 0:       # the lit floor's warm bounce, so the cornice and coffers are not dead black
         lights.append(dict(kind="area", pos=(0, 0, 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.6,
                            power=cfg["bouncePower"], colour=(1.0, 0.90, 0.78)))
@@ -832,8 +838,18 @@ def box_room(B, R, cfg):
     hidden = [f"Window_{w['wall']}_{_fmt(w.get('offset', 0.0))}_Frame{e}" for w in R.windows for e in ("L", "R", "Bottom", "Top")]
     hidden += [f"ApertureFrame_{a['id']}_{e}" for a in R.apertures for e in ("Left", "Right", "Bottom", "Top")]
     report["stoneFixtures"] = len(hidden_fixtures)
-    return dict(lights=lights, sky=lit, sun=lit, portals=portals, hidden_fixtures=hidden_fixtures, hidden_parts=hidden,
-                report=report)
+    if n_lamps:
+        report["nightLamps"] = n_lamps
+    rig = dict(lights=lights, sky=lit, sun=lit, portals=portals, hidden_fixtures=hidden_fixtures, hidden_parts=hidden,
+               report=report)
+    if B.get("skylight_stars"):
+        rig["stars"] = B["skylight_stars"]
+        report["skylightStars"] = len(B["skylight_stars"])
+    if cfg.get("sunColour"):
+        rig["sunColour"] = tuple(cfg["sunColour"])
+    if cfg.get("skyColour"):
+        rig["skyColour"] = tuple(cfg["skyColour"])
+    return rig
 
 
 def stone_fixtures(B, R, cfg):
@@ -932,9 +948,10 @@ def window_reveal(B, R, o, U, N, wh):
     return dict(pos=tuple(c), size=max(u1 - u0, v1 - v0), shape="RECTANGLE", size_x=u1 - u0, size_y=v1 - v0, dir=tuple(-N))
 
 
-def skylight_shaft(B, H, k, throat):
+def skylight_shaft(B, H, k, throat, cfg=None):
     """C5M: a square skylight through the ceiling: a stone throat `throat` m tall (light-mapped: the sun lights one side)
-    and the unlit sky at its top. Returns its sky portal."""
+    and the unlit sky at its top (a night look: the night sky and a few stars). Returns its sky portal."""
+    night = bool(cfg and cfg.get("night") and cfg.get("nightSky"))
     x0, x1, y0, y1, a = k
     lm, fx = B["lm"], B["fx"]
     z0, z1 = H, H + throat
@@ -943,7 +960,10 @@ def skylight_shaft(B, H, k, throat):
     for i, ((ax, ay), (bx, by), n) in enumerate(sides):
         p = V((ax, ay, z0))
         _quad(lm, p, V((bx - ax, by - ay, 0)), V((0, 0, throat)), "surround", n, ("sky", a["id"], i))
-    fx.poly([V((x0, y0, z1)), V((x0, y1, z1)), V((x1, y1, z1)), V((x1, y0, z1))], "sky", [(0, 0)] * 4, (0, 0, -1), P.UNLIT)
+    fx.poly([V((x0, y0, z1)), V((x0, y1, z1)), V((x1, y1, z1)), V((x1, y0, z1))], "night_sky" if night else "sky",
+            [(0, 0)] * 4, (0, 0, -1), P.UNLIT)
+    if night:
+        B.setdefault("skylight_stars", []).extend(skylight_stars(cfg, x0, x1, y0, y1, z1 - 0.03, sum(map(ord, a["id"]))))
     return dict(pos=((x0 + x1) / 2, (y0 + y1) / 2, z1 + 0.02), size=x1 - x0, dir=(0, 0, -1))
 
 
@@ -3325,13 +3345,14 @@ def library_hall(B, R, cfg):
     return rig
 
 
-def library_night_lamps(vx, R, cfg, blocks, hx, hy, cz, ribs):
+def library_night_lamps(vx, R, cfg, blocks, hx, hy, cz, ribs, proud=0.0):
     """C5M W2 night look (user 2026-11-26: night rooms are never fully dark): a bronze wall lantern on each stone pier
     of the two long walls, one per storey: wherever a storey's wall is uncovered (the band above a terrace tread or the
     floor) at `height` above the band's foot and at least `clear` below its top. Render only (no collider); lanterns
     inside a `paintKeep` box (grown by `keepMargin`) are left out (the anamorph paint and its sight lines). Each lantern
     gets a small warm point light just in front of its glass (the glass reads as lit; the light is not trapped in the
-    box). cfg nightLamps = {height, clear, power, colour, every}. Returns (lights, count)."""
+    box). cfg nightLamps = {height, clear, power, colour, every}. `proud`: the lanterns hang on pilasters this far out
+    of the wall (W1 / E1); no lantern within 0.6 m of a door surround. Returns (lights, count)."""
     nl = cfg["nightLamps"]
     h_up, clear = nl.get("height", 3.0), nl.get("clear", 0.6)
     power, colour, every = nl.get("power", 60.0), tuple(nl.get("colour", (1.0, 0.62, 0.30))), nl.get("every", 1)
@@ -3342,8 +3363,10 @@ def library_night_lamps(vx, R, cfg, blocks, hx, hy, cz, ribs):
     piers = ribs[1:-1][::every]
     for wall in ("North", "South"):
         o, U, N, L = R.wall_frame(wall)
-        y = o.y
-        s_in = -1.0 if y > 0 else 1.0                       # into the room along y
+        s_in = -1.0 if o.y > 0 else 1.0                     # into the room along y
+        y = o.y + s_in * proud
+        doors = [(V(o).x + h[0] - h[4].get("frameThickness", 0.15) - ARCH_W - 0.6,
+                  V(o).x + h[1] + h[4].get("frameThickness", 0.15) + ARCH_W + 0.6, h[3]) for h in R.door_holes(wall)]
         cov = [(lo.x, hi.x, 0.0, hi.z) for (f, lo, hi) in blocks if abs((hi.y if y > 0 else lo.y) - y) < E]
         for (a, b, c, d) in _uncovered(-hx, hx, 0.0, cz, cov):
             z = c + h_up
@@ -3351,6 +3374,8 @@ def library_night_lamps(vx, R, cfg, blocks, hx, hy, cz, ribs):
                 continue
             for x in piers:
                 if not (a + 0.5 < x < b - 0.5):
+                    continue
+                if any(min(d0, d1) < x < max(d0, d1) and z - 0.3 < top + 0.9 for (d0, d1, top) in doors):
                     continue
                 def box(d0, d1, w, z0, z1, key):
                     ya, yb = y + s_in * d0, y + s_in * d1

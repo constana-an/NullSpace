@@ -82,7 +82,7 @@ def load_rooms_cfg(level_id, room_id):
                      "stripWidth", "copingDepth", "pierX", "pierWidth", "pierProud", "archSpring", "skyRadius", "fixtureParts",
                      # C5M W2 (bshapes.library_hall / bookcase)
                      "shelfBay", "shelfPitch", "shelfDepth", "uprightWidth", "boardThickness", "shelfPierWidth",
-                     "shelfSocle", "shelfCoping", "shelfStep", "friezeHeight", "freeBookcases", "treadStep", "vaultStep", "shelfFillPower", "shelfFillHeight", "shelfDepthBy", "bookLightFloor", "nightLamps",
+                     "shelfSocle", "shelfCoping", "shelfStep", "friezeHeight", "freeBookcases", "treadStep", "vaultStep", "shelfFillPower", "shelfFillHeight", "shelfDepthBy", "bookLightFloor", "nightLamps", "nightSky",
                      # C5M N5 (bshapes.cenotaph_sphere)
                      "sphereRadius", "sphereCentre", "sphereRings", "clearBoxes", "stoneParts", "headroom", "starCount",
                      "starCone", "pitTop", "pitSurface", "realtimeSun", "fillPos", "sarcophagus", "walkLamps", "walkLampSize",

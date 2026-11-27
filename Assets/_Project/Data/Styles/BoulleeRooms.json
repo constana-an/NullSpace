@@ -462,6 +462,78 @@
       "bouncePower": 250.0,
       "doorLampPower": 25.0,
       "walkLamps": [[12.0, 17.0, 19.3, 60.0], [18.5, 15.5, 19.3, 40.0], [6.3, 18.5, 23.3, 40.0], [-15.0, -16.5, 16.2, 40.0], [15.0, -16.5, 16.2, 40.0]]
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_W1@Night",
+      "form": "vaultGallery",
+      "floor": "slab_floor",
+      "night": true,
+      "variantDoors": [],
+      "sun": {
+        "x": -0.457,
+        "y": -0.407,
+        "z": 0.791
+      },
+      "sunStrength": 0.8,
+      "sunColour": [
+        0.62,
+        0.72,
+        1.0
+      ],
+      "skyStrength": 0.12,
+      "skyColour": [
+        0.35,
+        0.45,
+        0.75
+      ],
+      "vaultFillPower": 60.0,
+      "vaultFillColour": [
+        0.55,
+        0.65,
+        0.95
+      ],
+      "doorLampPower": 2.0,
+      "nightLamps": {
+        "height": 3.2,
+        "clear": 0.5,
+        "power": 30.0,
+        "colour": [
+          1.0,
+          0.6,
+          0.28
+        ]
+      }
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_D3@Night",
+      "form": "box",
+      "floor": "slab_floor",
+      "lampPower": 7.0,
+      "bouncePower": 2.0,
+      "night": true,
+      "nightSky": true,
+      "variantDoors": [],
+      "sun": {
+        "x": -0.457,
+        "y": -0.407,
+        "z": 0.791
+      },
+      "sunStrength": 0.8,
+      "sunColour": [
+        0.62,
+        0.72,
+        1.0
+      ],
+      "skyStrength": 0.12,
+      "skyColour": [
+        0.35,
+        0.45,
+        0.75
+      ],
+      "skylightStars": 30.0,
+      "doorLampPower": 6.0
     }
   ]
 }
