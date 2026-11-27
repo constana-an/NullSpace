@@ -98,6 +98,8 @@ namespace NullSpace.Tests.PlayMode
             yield return UpTheCryptDoor();
             Assert.AreEqual(TimeOfDay.Day, Now, "crypt door, no lock latched: day");
             Assert.AreEqual(0, Night.SwitchCount);
+            Assert.AreEqual(1, Night.RefusedCount, "the refused crypt door says why");
+            StringAssert.Contains("night_refused level=Level_C5_Monument via=Socket_H1_D missing=3/3", LogTail());
 
             // two of three is still day
             Latch("Sensor_W4", "Plate_E5");
@@ -105,6 +107,8 @@ namespace NullSpace.Tests.PlayMode
             yield return CrossDoor("Socket_D1_N", "Room_H1");
             Assert.AreEqual(TimeOfDay.Day, Now, "crypt door, two locks latched: day");
             Assert.AreEqual(0, Night.SwitchCount);
+            Assert.AreEqual(2, Night.RefusedCount);
+            StringAssert.Contains("missing=1/3", LogTail());
 
             // all three: night
             Latch(LevelC5NightAutoplay.Locks);
@@ -113,6 +117,7 @@ namespace NullSpace.Tests.PlayMode
             yield return CrossDoor("Socket_D1_N", "Room_H1");
             Assert.AreEqual(TimeOfDay.Night, Now, "crypt door, all three latched: night");
             Assert.AreEqual(1, Night.SwitchCount);
+            Assert.AreEqual(2, Night.RefusedCount, "a granted night is not a refusal");
             StringAssert.Contains("time level=Level_C5_Monument to=night via=Socket_H1_D", LogTail());
 
             // out through the south door: S4 is not the hall (still night); back in = day
