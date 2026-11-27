@@ -224,6 +224,19 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(LevelC5NightAutoplay.MoonNorthWest, Mirrors.Mirror("M_H").CommittedYaw, 0.01f);
         }
 
+        /// <summary>S: the day's S segment by play first (F_S1 / F_S2 revealed), night by the crypt door; out the south door
+        /// (still night), down through S3 / S2 into the yard, F_S3 from just inside the north door, up the 36.87° ramp onto
+        /// S1_MoonLedge = Star_S, back down, home (= day) and the crypt dip (= night). Logs the ramp walk.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator NightS_RampFromInsideTheNorthDoor_StarS()
+        {
+            try { yield return RunNight("NS", 600f, r => r.PlayDaySFirst = true); }
+            finally { foreach (string line in m_Runner.RampReport) Debug.Log("[C5NightRobot] " + line); }
+            CollectionAssert.AreEqual(new[] { "Star_S" }, Night.Stars.Sorted());
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            Assert.AreEqual("Room_H1", RoomName);
+        }
+
         /// <summary>The night route north: M_H to 56, the shadow over S_HN_N, into N1 (still night, the locks latched).</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator NightN_RouteNorth_MoonWindow56_IntoN1()

@@ -24,8 +24,9 @@ namespace NullSpace.Puzzles
     /// to ×1), home through the wing door (= day), then night again by the crypt door.</item>
     /// <item><c>NH</c>: Star_H — M_H to −114, over the NW shadow onto H1_LandingNW and back.</item>
     /// <item><c>NN</c>: M_H to 56, over S_HN_N to the north platform, into N1.</item>
-    /// <item><c>NS</c>, <c>N</c>, <c>NEnd</c>: TODO — zones S and N and the night ending are still being designed (P3);
-    /// the segments only log.</item>
+    /// <item><c>NS</c>: out the south door into the entrance (still night), through S4 / S3 / S2 into the yard, F_S3 from
+    /// just inside S1's north door, up the ramp onto S1_MoonLedge (Star_S), back to the hall (= day), crypt dip = night.</item>
+    /// <item><c>N</c>, <c>NEnd</c>: TODO — zone N and the night ending are still being designed (P3); log only.</item>
     /// </list>
     /// <para>Robots: <see cref="LevelC5MonumentAutoplay.StartAt"/> = "ND" / "NW" / "NE" starts there instead of the day
     /// line (also "NH", "NN"). The caller must have latched the three locks (a robot restores them as a checkpoint load would); the run
@@ -41,6 +42,11 @@ namespace NullSpace.Puzzles
         /// <summary>Robot start "NW": first play the day's W segment from cp_w (by day), so W is in the real post-day state
         /// (W3 south-wall-down, W3_S open, Sensor_W4 latched by play); then night by the crypt door.</summary>
         public bool PlayDayWFirst { get; set; }
+        /// <summary>Robot start "NS": first the day's S segment from the spawn (F_S1 / F_S2 revealed by play, ends in the
+        /// hall through Socket_H1_S), then night by the crypt door.</summary>
+        public bool PlayDaySFirst { get; set; }
+        /// <summary>NS: the ramp walk measurements (speed, grounding, lateral drift), one line per direction.</summary>
+        public readonly List<string> RampReport = new List<string>();
         /// <summary>W wrong route: after one X− turn (the day's pose) wait and check Moon_W3 stays dark, no star.</summary>
         public bool WrongXMinusOnlyInW3 { get; set; }
         /// <summary>E wrong route: E4 at ×1 and at ×½ give no star (Moon_E1 still lit), before the ×2 eclipse.</summary>
@@ -74,6 +80,12 @@ namespace NullSpace.Puzzles
             {
                 first = Array.IndexOf(NightSegments, StartAt);
                 if (!Check(first > 0, "known night start segment " + StartAt)) yield break;
+                if (PlayDaySFirst)
+                {
+                    yield return SegS();
+                    if (Passed == false) yield break;
+                    if (!Check(InRoom("Room_H1") && LevelTime.LevelCurrent == TimeOfDay.Day, "day S done: in the hall by day")) yield break;
+                }
                 if (PlayDayWFirst)
                 {
                     yield return DayWFromCheckpoint();
@@ -84,8 +96,7 @@ namespace NullSpace.Puzzles
             }
             var steps = new Dictionary<string, Func<IEnumerator>>
             {
-                ["Day"] = SegDay, ["ND"] = SegND, ["NH"] = SegNH, ["NW"] = SegNW, ["NE"] = SegNE, ["NN"] = SegNN,
-                ["NS"] = () => Todo("NS", "zone S night (F_S3, Star_S) not designed yet"),
+                ["Day"] = SegDay, ["ND"] = SegND, ["NH"] = SegNH, ["NW"] = SegNW, ["NE"] = SegNE, ["NS"] = SegNS, ["NN"] = SegNN,
                 ["N"] = () => Todo("N", "zone N night (F_N_N, the star dial) not designed yet"),
                 ["NEnd"] = () => Todo("NEnd", "night ending (nightGoal) not in the level yet"),
             };
@@ -574,6 +585,126 @@ namespace NullSpace.Puzzles
             foreach (string lockDoor in new[] { "Socket_N1_N", "Socket_N2_N", "Socket_N3_N" })
                 if (!Check(G.IsPowered(lockDoor), lockDoor + " open at night (latched)")) yield break;
             Check(IsNight && Night.SwitchCount == switches, "N1 at night");
+        }
+
+        // ---------------------------------------------------------------------------------------- S at night
+
+        /// <summary>F_S3's ramp (zone_s.py): S1-local (5, 0, −4) → (5, 6, −12), width 1.6, 36.87°; S1 at (0, −6, −84).</summary>
+        static readonly Vector3 RampFoot = new Vector3(5f, -6f, -88f), RampTop = new Vector3(5f, 0f, -96f);
+        /// <summary>Star_S's trigger on S1_MoonLedge (S1-local (5, 6, −13), 1.5 × 1.5).</summary>
+        static readonly Vector3 StarSSpot = new Vector3(5f, 0f, -97f);
+
+        IEnumerator SegNS()
+        {
+            if (!Check(IsNight && InRoom("Room_H1"), "in the hall at night")) yield break;
+            int switches = Night.SwitchCount;
+            AnamorphFigure ramp = Figures.Figure("F_S3");
+            if (!Check(ramp != null && !ramp.IsReal, "F_S3 not revealed yet")) yield break;
+            if (!Check(Figures.Figure("F_S1").IsReal && Figures.Figure("F_S2").IsReal, "the entrance's day figures are revealed (day line)")) yield break;
+            yield return RunPath(20f, new Vector3(0f, 0f, -13.5f));
+            if (Passed == false) yield break;
+            yield return Go("Socket_H1_S", "Room_S4");
+            if (Passed == false) yield break;
+            if (!Check(IsNight && Night.SwitchCount == switches, "S4 is not the hall: still night")) yield break;
+            yield return Go("Socket_S4_1", "Room_S3");
+            if (Passed == false) yield break;
+            // down the stair and over F_S2 (a day figure: solid by night too) to the well's floor
+            yield return RunPath(25f, new Vector3(0f, 0f, -31.4f), new Vector3(0f, -3f, -39.1f), new Vector3(0f, -3f, -45.1f),
+                new Vector3(0f, -6f, -53f));
+            if (Passed == false) yield break;
+            yield return Go("Socket_S3_1", "Room_S2");
+            if (Passed == false) yield break;
+            yield return Go("Socket_S2_1", "Room_S1");
+            if (Passed == false) yield break;
+            if (!Check(IsNight, "the yard at night")) yield break;
+
+            // just inside the north door, looking south: the night pieces close into the ramp
+            yield return Align("F_S3");
+            if (Passed == false) yield break;
+            if (!Check(ramp.IsSolid, $"F_S3 real and solid (distance {ramp.LastDistance:0.00} m, angle {ramp.LastAngle:0.0}°)")) yield break;
+            ReportRamp($"NS: F_S3 aligned at feet {m_Motor.FeetPosition}, distance {ramp.LastDistance:0.000} m, angle {ramp.LastAngle:0.00}°");
+            yield return Nav(RampFoot + new Vector3(0f, 0f, 1.5f));
+            if (Passed == false) yield break;
+            yield return RampWalk(RampFoot + new Vector3(0f, 0f, 1.5f), StarSSpot, "up");
+            if (Passed == false) yield break;
+            yield return Until(() => Night.Stars.Contains("Star_S"), 2f);
+            if (!Check(Night.Stars.Contains("Star_S"), $"on S1_MoonLedge at night: Star_S (feet {m_Motor.FeetPosition})")) yield break;
+            yield return RampWalk(StarSSpot, RampFoot + new Vector3(0f, 0f, 1.5f), "down");
+            if (Passed == false) yield break;
+
+            // home: back through the entrance (F_S2 up the well), into the hall by the south door = day, crypt dip = night
+            yield return Nav(new Vector3(0f, -6f, -71.5f));
+            if (Passed == false) yield break;
+            yield return Go("Socket_S1_1", "Room_S2");
+            if (Passed == false) yield break;
+            yield return Go("Socket_S2_2", "Room_S3");
+            if (Passed == false) yield break;
+            yield return RunPath(25f, new Vector3(0f, -6f, -53f), new Vector3(0f, -3f, -45.1f), new Vector3(0f, -3f, -39.1f),
+                new Vector3(0f, 0f, -31.4f));
+            if (Passed == false) yield break;
+            yield return Go("Socket_S3_2", "Room_S4");
+            if (Passed == false) yield break;
+            yield return Go("Socket_S4_2", "Room_H1");
+            if (Passed == false) yield break;
+            if (!Check(LevelTime.LevelCurrent == TimeOfDay.Day && Night.LastSwitchVia == "Socket_H1_S", "into the hall by the south door: day")) yield break;
+            yield return CryptDip();
+        }
+
+        void ReportRamp(string line) { RampReport.Add(line); Step(line); }
+
+        /// <summary>
+        /// Straight up / down the F_S3 ramp at walking speed, measuring what a player would feel: speed along the ramp,
+        /// frames not grounded, upward speed spikes, lateral drift from the centre line x = 5 (half-width 0.8).
+        /// </summary>
+        IEnumerator RampWalk(Vector3 from, Vector3 to, string what)
+        {
+            int falls = Mirrors.FallCount;
+            float t0 = Time.time, end = Time.time + 15f;
+            int frames = 0, airborne = 0, airRun = 0, longestAir = 0;
+            float minH = float.MaxValue, maxH = 0f, maxUp = 0f, maxDown = 0f, maxLat = 0f, onRampMin = float.MaxValue;
+            Vector3 dir = Vector3.ProjectOnPlane(to - from, Vector3.up).normalized;
+            while (Time.time < end && Mirrors.FallCount == falls)
+            {
+                Vector3 feet = m_Motor.FeetPosition;
+                Vector3 left = Vector3.ProjectOnPlane(to - feet, Vector3.up);
+                if (left.magnitude < 0.2f) break;
+                float angle = TurnToward(dir);
+                float err = 5f - feet.x;
+                Vector2 input = Mathf.Abs(angle) < 20f ? Vector2.up : Vector2.zero;
+                input.x = Mathf.Clamp(err / 0.3f, -1f, 1f) * Mathf.Sign(dir.z); // strafe right = +x facing +z, −x facing −z
+                m_Motor.MoveInput = left.magnitude < 0.8f ? input * Mathf.Clamp(left.magnitude / 0.8f, 0.25f, 1f) : input;
+                yield return null;
+                bool onRamp = feet.z < -88.2f && feet.z > -95.8f;
+                if (!onRamp) continue;
+                frames++;
+                if (!m_Motor.IsGrounded) { airborne++; airRun++; longestAir = Mathf.Max(longestAir, airRun); } else airRun = 0;
+                Vector3 v = m_Motor.Velocity;
+                float h = Vector3.ProjectOnPlane(v, Vector3.up).magnitude;
+                minH = Mathf.Min(minH, h); maxH = Mathf.Max(maxH, h);
+                onRampMin = Mathf.Min(onRampMin, v.magnitude);
+                maxUp = Mathf.Max(maxUp, v.y); maxDown = Mathf.Min(maxDown, v.y);
+                maxLat = Mathf.Max(maxLat, Mathf.Abs(feet.x - 5f));
+            }
+            m_Motor.MoveInput = Vector2.zero;
+            yield return Until(() => m_Motor.IsGrounded && m_Motor.Velocity.magnitude < 0.05f, 2f);
+            ReportRamp($"NS ramp {what}: {Time.time - t0:0.00} s, ramp frames {frames}, not grounded {airborne} (longest run {longestAir}), " +
+                       $"horizontal speed {minH:0.00}..{maxH:0.00} m/s, vertical {maxDown:0.00}..{maxUp:0.00} m/s, lateral drift ≤ {maxLat:0.000} m " +
+                       $"(half-width 0.8, capsule r {CapsuleRadius:0.00}), falls {Mirrors.FallCount - falls}, end {m_Motor.FeetPosition}");
+            Vector3 miss = Vector3.ProjectOnPlane(to - m_Motor.FeetPosition, Vector3.up);
+            Check(Mirrors.FallCount == falls && miss.magnitude < 0.5f && Mathf.Abs(m_Motor.FeetPosition.y - to.y) < 0.15f,
+                $"walked the ramp {what} to {to} (at {m_Motor.FeetPosition})");
+        }
+
+        /// <summary>From the hall's south platform (by day): into D1 through the crypt door and straight back = night.</summary>
+        IEnumerator CryptDip()
+        {
+            yield return RunPath(20f, new Vector3(11f, 0f, -13.5f));
+            if (Passed == false) yield break;
+            yield return Go("Socket_H1_D", "Room_D1");
+            if (Passed == false) yield break;
+            yield return Go("Socket_D1_N", "Room_H1");
+            if (Passed == false) yield break;
+            Check(IsNight && Night.LastSwitchVia == "Socket_H1_D", "in again by the crypt door: night");
         }
 
         // ---------------------------------------------------------------------------------------- W at night
