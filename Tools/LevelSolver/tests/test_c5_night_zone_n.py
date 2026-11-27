@@ -9,8 +9,9 @@ nightGoal = the disc (room-local bottom centre (0, 19.3, -0.5), 3 x 1 x 3). N ha
 
 Night start (contract rule C): arrive in N1 from H1_N at night after the day wings, i.e. time Night, the three lock
 sources latched (Sensor_W4, Plate_E5, D3_Sensor) and the locks N1_N / N2_N / N3_N assumed powered (out of zone, as the
-day scope), stars given by the scope. Goal = on the disc at night (the solver's --night-goal only checks the room, see
-NIGHT_GOAL_NOTE). Single shortest solution, 8 steps, 0 dead states (with or without zone reset):
+day scope), stars given by the scope. Goal = --night-goal: at night, the feet inside the nightGoal box (solve.Level.
+is_goal -> feet_in_box: a reachable patch with a standing point in the box; entering N5 alone is not enough).
+Single shortest solution, 8 steps, 0 dead states (with or without zone reset):
   1. traverse N1_N->N2_S
   2. traverse N2_N->N3_S
   3. traverse N3_N->N4_S
@@ -56,9 +57,8 @@ SOLUTION = ['traverse N1_N->N2_S', 'traverse N2_N->N3_S', 'traverse N3_N->N4_S',
 DAY_UNSOLVABLE = ('mirror', 'mirror:M_N', 'scale', 'scale:N4', 'scale:N4:Half', 'scale:N4:Double', 'reveal',
                   'reveal:F_N')
 DAY_SOLVABLE = ('scale:N4:One',)
-NIGHT_GOAL_NOTE = 'solve.is_goal checks only nightGoal.roomId; this test checks the disc patch (see the report)'
-# Stars of zones S, H, D are not in the JSON yet (the lead merges S / H / D before N). Only for these proofs a copy of
-# the level gets trigger stubs for the missing ids, so check_ch5 accepts F_N_N's requires list; the generator does not.
+# Stars not in the JSON yet (Star_S: zone S merges before N). Only for these proofs a copy of the level gets trigger
+# stubs for the missing ids, so check_ch5 accepts F_N_N's requires list; the generator does not. No-op once all exist.
 STUB_ROOMS = {'Star_S': ('S', 'Room_S1'), 'Star_H': ('H', 'Room_H1'), 'Star_D': ('D', 'Room_D1')}
 
 
@@ -96,14 +96,6 @@ def day_level(raw):
     return Level(raw, zone_scope=scope)
 
 
-def on_disc(level, state):
-    """At night, in N5, with the disc's patch reachable from where the player stands (the nightGoal box)."""
-    if state.time != 'Night' or state.room != 'Room_N5':
-        return False
-    gr, reach = level.ch5.reachable(state)
-    return bool(set(level.ch5.platform_patches(gr[0], DISC)) & set(reach))
-
-
 def night_level(raw, stars=STARS, zone_reset=False):
     scope = dict(zone='N', goal=None, exits=[], powered=LOCKS, unpowered=[], assume_links=[], assume_cuts=[],
                  assume_beams=[], goal_poses=[], goal_light=[], time='Night', stars=list(stars), night_goal=True)
@@ -111,7 +103,6 @@ def night_level(raw, stars=STARS, zone_reset=False):
     start = lv.initial
     # contract rule C: the night line starts after the day wings, so the three lock sources are latched
     lv.initial = functools.partial(lambda: start()._replace(latched=LATCHES))
-    lv.is_goal = functools.partial(on_disc, lv)
     return lv
 
 
@@ -209,10 +200,31 @@ class NightZoneNTests(unittest.TestCase):
                 for block in ('N5_Gallery', 'N5_DoorLanding'):
                     self.assertFalse(patches_reached(self.level, st, block), (block, st))
 
+    def test_entering_n5_is_not_the_night_goal(self):
+        """--night-goal needs the feet in the nightGoal box: in N5 at night but not on the disc does not count."""
+        lv = self.level
+        self.assertEqual((lv.goal, lv.goal_time, lv.night_goal_box['roomId']), ('Room_N5', 'Night', 'Room_N5'))
+        states = [lv.initial()]
+        for label in SOLUTION:
+            states.append(next(ns for mv, ns in lv.moves(states[-1]) if solve.format_move(mv) == label))
+        arrived, turned, revealed = states[6], states[7], states[8]
+        for st in (arrived, turned):
+            self.assertEqual((st.room, st.time), ('Room_N5', 'Night'))
+            self.assertFalse(lv.is_goal(st), 'in N5 but the disc is out of reach')
+            self.assertFalse(lv.feet_in_box(st, lv.night_goal_box))
+        self.assertTrue(lv.is_goal(revealed))
+        n5 = [st for st in self.states if st.room == 'Room_N5' and st.time == 'Night']
+        self.assertTrue(any(not lv.is_goal(st) for st in n5))
+        # with a star missing N5 is still entered at night, but never the disc
+        short = night_level(self.raw, stars=STARS[:-1])
+        n5 = [st for st in all_states(short) if st.room == 'Room_N5' and st.time == 'Night']
+        self.assertTrue(n5)
+        self.assertFalse(any(short.is_goal(st) for st in n5))
+
     # contract §5.5 (3)
     def test_from_n5_back_to_n1_at_night(self):
         n5 = [st for st in self.states if st.time == 'Night' and st.room == 'Room_N5']
-        self.assertTrue(any(on_disc(self.level, st) for st in n5))
+        self.assertTrue(any(self.level.is_goal(st) for st in n5))
         for st in n5:
             self.assertTrue(can_reach(self.states, st, lambda s: s.time == 'Night' and s.room == 'Room_N1'), st)
 
