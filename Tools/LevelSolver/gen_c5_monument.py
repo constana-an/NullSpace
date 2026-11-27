@@ -96,7 +96,9 @@ def zone_s():
         {'id': 'F_S1', 'shape': 'Door', 'socket': 'Socket_S1_1',
          'eye': V(-4, -4.35, -90), 'lookAt': V(0, -4.9, -69.9)},
         {'id': 'F_S2', 'shape': 'Bridge', 'from': V(0, -3, -44.5), 'to': V(0, -3, -39.5), 'width': 1.6,
-         'pit': 'Pit_S3', 'eye': V(0.8, -2.85, -49.4), 'lookAt': V(0, -3, -42)},
+         # eye over Step06 (top -4.5, z -49.75 .. -49.2), 0.38 m from Step07's riser: the r 0.35 capsule stands flat on
+         # Step06 (at z -49.4 it rested on Step07's edge, +0.187 m; AnamorphFootingCheck 2026-11-27)
+         'pit': 'Pit_S3', 'eye': V(0.8, -2.85, -49.58), 'lookAt': V(0, -3, -42)},
     ]
     EXTRA['pits'].append({'id': 'Pit_S3', 'roomId': 'Room_S3', 'center': V(0, -4.6, -42), 'size': V(4, 2.8, 5),
                           'returnTo': V(0, -3, -45.3)})

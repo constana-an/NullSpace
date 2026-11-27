@@ -21,10 +21,9 @@ namespace NullSpace.Tests.EditMode
         /// <summary>
         /// Figures with known footing warnings waiting on a data fix — remove an id when its fix lands (the test fails
         /// while a listed figure is already clean, so the list cannot go stale). Empty = strict.
-        /// F_S2 (day, zone S): its eye stands on S3's Step06 beside Step07's riser; the capsule rests on Step07's edge,
-        /// +0.187 m (reported 2026-11-27, waiting on the lead's decision).
+        /// (F_S2's eye moved 0.18 m off Step07's riser, 2026-11-27.)
         /// </summary>
-        static readonly string[] PendingDataFix = { "F_S2" };
+        static readonly string[] PendingDataFix = { };
 
         [Test]
         public void Monument_Figures_HaveNoFootingWarnings()
