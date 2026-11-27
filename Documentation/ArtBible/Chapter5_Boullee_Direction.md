@@ -1226,3 +1226,377 @@ P0：已连接、可通行的门膜显示对面房间（与第 1–4 章同一�
     - 第 4 章 School：14.4 → 11.9，p95 19.8 → 13.9；利用率 88% → 82%。
   - **Boullée 三厅**：每秒 60 帧，p95 帧时 17.2–17.6 ms，已没有第 5 批那种 30 帧长帧。关后处理、Bloom 降质在这一批都分不出差别，第 6 批的 p95 尖峰在 A15.3 之后没有复现。
   - Metal HUD 日志（`MTL_HUD_LOG_ENABLED`）在构建里只打出初始化行，没有逐帧数据，这条路不通。
+
+## 21. 整关 `Level_C5_Monument`（C5M，2026-11-25 起；交接 `Handoff/Handoff_2026-11-25_C5_Monument_Art.md`）
+
+工作区：worktree `~/Dev/NullSpace-c5-monument-art`，分支 `c5-monument-art`。
+
+### 21.1 阶段 0 审计（不改代码）
+
+现有形体逐房间试编（只建几何、不烘焙）：
+
+| 类别 | 房间 |
+|---|---|
+| box 直接编 | S2、S4、W4、E5、N1、N2、N3、N6 |
+| box 小扩展 | S3、D1（高处的门：门龛顶到檐口）、D3（天窗）、E1（窗）；W1 / E1 拱顶长廊（复用影桥厅筒拱） |
+| 新形体 | H1（domeHall 要求无顶、门只在北龛；H1 有顶、五扇 9 m 高环层门 + 环沟三座影子桥）、D2（天花板舱口 D2_H + 石缝墩柱）、S1（无顶室外）、W2（80 m 图书馆）、N5（球） |
+| 不编译（实时外观） | W3（可旋转）、E2 / E3 / E4 / N4（可缩放） |
+
+- 风格登记后"未编译房间回落灰盒"**成立**：`NULLSPACE_STYLE_OVERRIDE=Level_C5_Monument=Boullee_v1` 生成，日志 `compiled rooms [Room_S2] (1/23)`，其余房间留灰盒，0 异常；本关碰撞 650 行逐字节相同，其余 55 个场景不变。
+- 副作用：Boullee 的光照对整关生效（方向光 1.2 软阴影 → 0.25 无阴影 + Boullee Volume），未编译的灰盒房间偏暗偏浑，能玩不好看。
+- 投影体道具（方尖碑、D / N 墩柱、石棺，35 个）还没有 Blender 模型，灰盒保留。
+
+### 21.2 用户决定（2026-11-25）
+
+1. `Chapters.json` 的 ch5 **保持 Greybox**；开发时用环境变量切换，大部分区做完再一次登记。
+2. H1 **白天和黑夜两套**（各烘一套），**按进门方向切换**：从地下口（D1 螺旋井上来）进 = 夜，其余门 = 白天。玩家在 H1 里不切，只在门外切；门膜里看到的 H1 跟着对应那一套。玩法上的太阳方向不变，夜里镜子反射的是月光。
+3. 帧时验收：开垂直同步 60 帧、p95 ≤ 17.7 ms、无 30 帧长帧（构建内测，测前先问）。
+4. **外景做成能看的**：S1 室外、E 区庭院（E1 高窗看亭子）、房间之间的空当与外立面。
+
+### 21.3 第 1 步：小房间成批编 + box 扩展
+
+编译器（`bshapes.box_room`）：
+- **高处的门**：只要求门套（architrave）在檐口下；放不下的门楣小屋顶（attic）和门牌槽自动省掉（S3 北门 6 m、D1 顶门 20 m）。
+- **窗**（`Room.window_holes`、`window_reveal`）：墙上开洞，石材侧壁、深色抛光窗台、墙中面一圈细框；窗外放天空 portal 烘焙天光。灰盒窗框经 manifest `hiddenParts` 由风格隐藏，玻璃（带碰撞）保留。
+- **天窗**（`Room.skylights`、`skylight_shaft`，只支持天花板）：藻井避开洞口，1.2 m 石喉（光照图，太阳照亮一侧）+ 顶上的不受光天空；烘焙开太阳 + 天光（感光板上的光斑烘进去，可推的墓石不进烘焙，光束仍是运行时的）。灰盒在开口四周切出的 `Aperture_<id>_<部件>_<i>` 和 `ApertureFrame_*` 由风格隐藏（`BoulleeLevelStyle.Replaced` 认这些切块）。
+- **石材固定物**（`stone_fixtures`）：房间的 Block 固定物（台阶、石板、壁龛）画进外壳，踏面浅、立面深，顶点光；灰盒块经 `hiddenFixtures` 隐藏，碰撞不变。`keepFixtures` 可排除。
+- **长房间一排灯**：天花灯数 = 长边 / 短边取整（方房间仍一盏，样板房间不变）。
+- **高房间壁灯**（`sconceSpacing`、`sconcePower`）：D1 每 4.5 m 一盏，嵌在墙里（无凸起，不会戳进沿墙的石板），绕墙转、避开门洞。
+- `compile_level.sh` 缺省跳过可缩放房间（契约 §11）。
+
+`BoulleeRooms.json`：本关 12 间（S2 S3 S4 W4 E5 D1 N1 N2 N3 N6 夜色灯光，同样板前室；E1、D3 白天，靠窗 / 天窗）。编译 12 间约 1.5 分钟。
+
+**坑**：Editor 开着时 Blender 重编了 FBX，Editor 不会自动重新导入（后台没有焦点）。生成前必须 `AssetDatabase.Refresh`，否则用旧网格 + 新 manifest：S3 的台阶被藏掉却没画出来，F_S2 的油漆打不到踏面（"no floor under the eye; no stand marker"）。
+
+验证：
+- 指纹（覆盖风格，批处理）：只有本关变；本关 `Collision/` 650 行与基线逐字节相同；两个样板关和其余场景不变；0 STALE。
+- 样板 6 间房因编译脚本变了全部重编，三角形数 / chart 数 / 图集尺寸与改前一致。
+- 视角对齐：8 个图形的意外对齐结果与灰盒逐项相同（F_S2 / F_W1 / F_N 无，其余都在眼点 5 m 内）；F_S2 眼点画面与灰盒对照一致。
+- 截图（Editor 离屏 1920×1080，worktree `Screenshots/c5m_step1/r1–r4`、`grey/`）。
+
+剩余（第 1 步之外）：E1 窗外是空的（等外景）；W1 / E1 拱顶（第 4 步）；夜色房间整体偏暗，试玩时再定曝光。
+
+### 21.4 第 2 步：H1 穹顶厅（新形体 `domeMoat` + 日夜两套）
+
+H1 不能用 `domeHall`（有玩法天花板、四面墙都有 9 m 高的门、房高 26 m）也不能用 `pitHall`（三块影子面）。新形体 `bshapes.dome_moat`：
+- **方厅 + 壕**：四面墙从坑底（房间地面，`pitFloor` 缺省 0：H1 正下方是 D2，不往下画）到檐部；岸 = 顶面在影子面高度、从地面起的 Block（南台、南桥、中岛、东 / 西 / 北平台），画顶面（中岛用大厅地面的同心圆纹）和朝坑的侧面（紧贴另一块岸的部分挖掉）。坑底不补光（§18.4 ⑤）。
+- **巨柱式**：墙上没有岸贴着的地方，壁柱从坑底直通檐部（§18.4 ②），离岸 1 m。
+- **穹顶**：檐部（冠线脚）上一圈方 → 圆的平拱腹，起拱线在岸顶 + 8 m（`springing`），半径 = 半宽 − 檐深（15.4 m），顶点 32.4 m，**在 26 m 的玩法天花板之上**（碰撞天花板不可见，§18.4 "拱放在碰撞盒之上"）。藻井到 70°，上面平带 + 封顶。
+- **日光孔**：从镜子中心逆太阳方向的射线打到穹顶的位置，开一块 2×2 藻井（`apertureCells`；单格在 64° 只有 1.1 m，比镜子窄），石喉沿太阳方向斜切（光线不被喉切），上面是天空；manifest `report.shaft` 给运行时光柱（`BoulleeShadowHallStyle` 的镜子光柱照旧读它）。
+- **藻井星孔**：白天也有（Boullée 牛顿纪念堂"白昼里的星空"），夜里更密。
+- 其他 Block（镜座立柱、方尖碑）画成石材，比玩法块大 3 cm（方尖碑同时是投影体，隐藏的灰盒渲染器仍投实时阴影，石面贴在它表面上会出阴影痤疮）。
+
+**日夜两套**（用户决定 21.2-2）：
+- 编译：`BoulleeRooms.json` 里 `"roomId": "Room_H1@Night"` 是同一房间的第二套（自己的哈希、目录 `CompiledBoullee/<关>/Room_H1@Night/`、材质）；`compile_level.sh` 缺省会编 `@` 条目。夜版：冷色月光（同一太阳方向，`sunColour` / `sunStrength`）、深蓝天、弱冷色补光，每扇门的平台上方一盏暖色小灯；manifest `variantDoors: ["Socket_H1_D"]` = 通往夜版的门。
+- Unity：`BoulleeLevelStyle.ApplyVariant` 把夜壳放在白天壳旁边（隐藏）；`HallVariants` 加 `Rendering/BoulleeHallVariant`：相机进入大厅的那一帧，离它 2.5 m 内最近的门决定日 / 夜（瞬移、复活、掉坑回位都不在门边 → 保持原样；从别处第一次进来 = 白天）。切换：两个壳、调色 Volume（白天 = 房间原有的黄昏 Volume，夜 = 夜厅 Volume）、镜子光柱和反射光束的颜色（各自的材质实例）、镜子实时光的颜色 / 强度（月光 0.6，`BoulleeMirrorLight.SetLook`）、夜间环境光（`BoulleeNightLight.AmbientOnlyNight`：只管环境光，主光留给镜子）、大厅的反射探针重拍（`BoulleeProbeCapture.MarkRoom`）。
+- 门膜：`BoulleeThroughViewRig.BeginCapture` 先让变体按拍摄点选外观（拍摄点在门中面上 → 那扇门通往哪套就拍哪套），再算灯光；`GradeOf` 在夜版时给夜厅调色。探针（拍摄点在厅内）不改外观。
+- 测试：EditMode `BoulleeHallVariantTests`（门的判定、切换、拍摄时按门选外观并复原、厅内 / 别的房间的拍摄不改）。
+
+`compile_level.sh` 缺省列表改了：沙盒仍是所有不旋转 / 不缩放的房间；正式关卡（逐间做）只编 `BoulleeRooms.json` 里有条目的房间（含 `@` 变体）——原来会把还没设计的房间（S1、W2、N5……）按 box 编出来。某间编译失败（Python 报错）现在整个脚本失败，不再继续。
+
+验证（H1）：
+- 指纹（覆盖风格，批处理）：只有本关与第 1 步不同；本关 `Collision/` 650 行与灰盒基线逐字节相同；两个样板关和其余场景与第 1 步相同；0 STALE。编译 13/23 间。
+- 样板 6 间、第 1 步 12 间因脚本变了全部重编：三角形 / chart / 图集 / report 与改前一致。
+- 视角对齐：8 个图形的意外对齐与灰盒逐项相同（H 区没有图形）。
+- 真走门（Play 模式探针，无缝穿门 `seamless=true`）：D1→H1_D = 夜，S4→H1_S = 昼，再 D = 夜，W1→H1_W = 昼。门膜：D1 看进去是夜厅（藻井星点、暗），S4 看进去是昼厅。
+- 测试：EditMode 3641/3641（含新的 `BoulleeHallVariantTests`），PlayMode 冒烟 + Boullee 115/115。
+- 截图 `Screenshots/c5m_h1/`（worktree）：`H1_review.jpg`（南望 / 北望 / 仰望 昼 | 夜，D1 | S4 门膜）。
+
+剩余：H1 白天藻井略平、偏奶白（试玩时看曝光）；岸的侧面与坑基本全黑（§18.4 ⑤ 不补光，读作深渊，若试玩觉得"像洞"再加竖向元素）；封顶是平的扇形（以后可做采光亭）；方尖碑和镜座是简单石块（方尖碑的 Blender 道具归"投影体道具"那一步）；帧时未测（32 m 穹顶，构建内测前先问）。
+
+### 21.5 第 3 步：D2 暗厅（新形体 `cryptHall`）
+
+D2 是 30 × 9 × 30 的低矮墓室，正上方 2 m 就是 H1 的壕底。`pitHall` 要求南北各一整条岸，`domeMoat` 是穹顶，都不合适。新形体 `bshapes.crypt_hall` 的做法：
+
+- **数据来源**：全部取自关卡 JSON。
+  - 影子面 S_D 的范围就是裂谷，它的高度就是岸顶。
+  - Block 固定物：从地面到岸顶的是岸，与投影体重叠的是墩柱，其余（台阶、镜座）是石材。
+  - 天花板舱口 D2_H。
+- **深坑**：裂谷的美术地面在岸顶下 `pitDepth`（12 m，比玩法地面低 8 m；D2 下面没有房间，坑底触发区早就把人送回去了）。
+  - 东西墙在裂谷段、两岸朝谷的侧面、墩柱，都一直画到坑底；0 以下用深色 `pit_low`。
+  - 入口地面、台阶在玩法地面上。
+- **石墩屏风**：15 根墩柱合成缝两侧的两段（`_merge_runs`）。
+  - 墩柱之间是 24 cm 的 V 形倒角缝（`pierJoint`），每根墩柱读成一根完整的石柱。一开始做的是 7 cm 暗缝，看起来像一排柜门。
+  - 墩柱也是投影体，所以和 H1 方尖碑一样比玩法块大 3 cm。
+  - 被北岸盖住的那段不开缝，不然会在岸里开出一条槽。
+- **墙**：巨柱式。
+  - 裂谷段的壁柱从坑底直通檐口（1.2 m 宽、凸 0.45 m）。
+  - 岸上、入口地面上的壁柱浅一些（0.9 m / 0.2 m）。
+  - 避开门洞和贴墙的块。
+- **天花板**：沿用 `pit_hall` 的平顶藻井 + 方形日光孔（`flat_oculus_ceiling` 新增参数 `extra_holes`，用来挖出舱口）。
+  - 日光孔落在从镜子逆太阳方向的射线上，离檐口留够距离，和镜子中心差 5 cm（`report.oculusMiss`）。
+  - 喉部 1.2 m，顶面在世界 y −9.8，在 H1 地板（−9.25）以下。
+  - `report.shaft` 交给运行时的镜子光柱。
+- **舱口**（编译器原来不支持天花板门）：
+  - `Room.hatches()`；开口标记放在舱口中心、天花板下 1 cm，Unity 对齐误差 0.000 m。
+  - 石材内衬穿过楼板，和天花板齐平的一圈深色石框占住原来灰盒框的位置；灰盒的 `DoorFrame_Socket_D2_H_*` 由 manifest `hiddenParts` 隐藏，上面放一个只用于烘焙的暗室。
+  - 其他形体遇到带舱口的房间直接报错（`HATCH_FORMS`）。
+- **灯光**：
+  - 烘焙：日光孔的天光和太阳、弱冷补光、岸顶的暖反弹、每扇墙门前一盏暖色小灯。坑不补光。
+  - 实时：镜子反射光穿过石缝，在裂谷上铺成光带。这是唯一的"桥"（§18.4 第 4 条）。
+
+验证：
+- 编译：本关 15 间、两个沙盒 6 间全部重编（脚本变了），除 D2 外三角形 / chart / 图集 / report / 隐藏件与上一步逐项相同。
+- 指纹（覆盖风格，批处理，`Logs/fp_step3`）：只有本关不同；变化只在 D2（外壳、光柱、Boullee 门框和铭牌、新的 `BoulleeVolume_Dusk_Room_D2`）。本关 `Collision/` 650 行与灰盒基线逐字节相同；0 STALE；编译 14/23 间。
+- 视角对齐：碎片判定只看眼点位置和角度，D 区没有碎片，D2 的美术也没出 D2 自己的范围（坑在 D2 地面下，喉部在 H1 地板下），结果与上一步相同。
+- 测试：EditMode 3641/3641，PlayMode 冒烟 + Boullee 115/115。
+- 截图 `Screenshots/c5m_d2/`（worktree）：`D2_review.jpg` 四行。
+  1. 南岸望缝：镜子 177.5°（光带成桥）| 135°（初始，光带斜落在近岸）。
+  2. 东南角俯瞰 | 入口。
+  3. 岸边看裂谷 | 北岸回望。
+  4. 仰望藻井 | D3 门膜看进 D2。
+
+剩余：
+- 整体很暗（有意为之，试玩时再定曝光）。
+- 墩柱上半段的南面偏平；墩柱顶面在眼高以上，没做顶帽。
+- 深坑基本被影子面遮住，只在光带边缘能看出深度。
+- 镜子反射光束是一个硬边盒子，和样板关一样。
+- 曲柄、镜子是运行时道具，没动。
+- 帧时未测。
+
+### 21.6 第 4 步：W1 / E1 拱顶长廊（新形体 `vaultGallery`）
+
+两条 20 × 7 × 9 m 的长廊（H1 东西两侧）。房间本身和碰撞不变：玩法天花板仍在 7 m，拱顶全部在它上面，外壳没有碰撞体。
+
+编译器（`bshapes.gallery_vault` / `gallery_pilasters`，由 `box_room` 在 `form == "vaultGallery"` 时调用）：
+- **拱顶**：半圆筒拱沿长轴（x），从檐口顶起拱，半径 = 半宽 − 檐口出挑（4.32 m），拱顶高 11.32 m。
+  - 5 跨，跨之间是平素的横拱肋（宽 0.7 m、凸出 0.22 m）。
+  - 每跨 8 × 2 个藻井，沿用影桥厅的两级藻井做法。
+  - 拱肋落在檐口上的底面封住了（第一轮从下面看是黑缝）。
+- **顶光**：每跨的拱顶那一排藻井打开成天窗，像布雷的国王图书馆。
+  - 竖直石喉 1 m，上面是天空。
+  - 烘焙时用关卡的太阳方向，所以地上每跨有一块日斑，偏北约 2 m。
+  - 天窗只是外观；W1 / E1 没有玩法用的光。
+- **墙**：长墙上每根拱肋下有壁柱（离门套太近的自动省掉；W1 南门两侧的四根都放得下）；两端是弧形山墙，用光照贴图（顶点光在 9 m 的平墙上会读成一块块的斑）。
+- 只参与烘焙的遮光皮包住拱顶背面和山墙。
+- 灯光：天空 portal + 太阳、地面暖色反弹（`bouncePower`）、朝上照拱顶的补光（`vaultFillPower`）；没有吊灯。
+- 新键：`vaultBays`、`ribWidth`、`ribDepth`、`skylights`、`pilasterProud`、`vaultFillPower`、`vaultFillColour`（`vaultCoffer` / `vaultBeam` / `vaultDepth` / `skylightThroat` 沿用已有的键）。
+- `BoulleeRooms.json`：E1 从 box 改为 `vaultGallery`（保留东墙两扇高窗）；W1 新增。
+
+验证：
+- 编译：本关 17 项（新增 W1）和两个沙盒 6 间全部重编（脚本变了）。除 E1 / W1 外，三角形 / chart / 图集 / report / 隐藏件都与上一步逐项相同。W1 和 E1 各约 2 万三角形，图集 512。
+- 指纹（覆盖风格，批处理，`Logs/fp_step4b`）：只有本关不同，变化只在 W1（外壳、探针、Boullee 门框和铭牌）；E1 原本就是编译房间，对象没变。本关 `Collision/` 650 行与灰盒基线逐字节相同；0 STALE；编译 15/23 间。
+- 视角对齐：W1 / E1 里没有碎片，眼点也不在这里（F_W1 的眼点在 W2）。拱顶在两条走廊自己的范围上方（上方没有别的房间），结果不变。
+- 测试：EditMode 3641/3641，PlayMode 冒烟 + Boullee 115/115；控制台 0 错误。
+- 截图 `Screenshots/c5m_w1e1/`（worktree）：`W1E1_review.jpg` 四行。
+  1. W1 东望西 | W1 西望东。
+  2. W1 仰望拱顶 | W1 南墙（壁柱 + 门）。
+  3. E1 西望东（高窗）| E1 东望西。
+  4. E1 高窗 | E1 西端山墙。
+
+剩余：
+- E1 高窗外是空的（灰色），等外景（E 区庭院）。
+- 日斑是硬边亮块，曝光试玩时再定。
+- 端墙上没有装饰，可以考虑加一个浅龛或铭文板。
+- 帧时未测。
+
+### 21.7 第 5 步：S1 入口外立面和室外台阶（新形体 `approachCourt`）
+
+S1 是开场的无顶甬道（14 × 28 m，墙 16 m），北墙上是被封住的门 S1_1（F_S1 对齐后才变真）。做成一条下沉的礼仪甬道，尽头是纪念堂的正立面。
+
+- **伸手够得到的地方都在玩法平面上**：地面、三面墙、北立面都在原位。玩家跳起时头顶约 2.9 m，所以：
+  - 三面墙只砌到 3 m（`grade`），顶上一道薄压顶；
+  - 往上是 6 级后退的看台式台阶（每级高 1 m、深 1.6 m，`gradins`），到 9 m 是外面的地面（顶点光，一直铺到 40 m 外）；
+  - 碰撞墙仍在原处（16 m 高），但那个高度玩家碰不到。
+- **北立面**：比甬道宽、比甬道高（宽 44 m、高 21 m）。
+  - 两根大墩柱托着一道半圆券（墩柱在 |x| ≥ 5 m，门四周保持平墙：F_S1 的视线和油漆都不碰它们）；
+  - 顶部是额枋、深色檐壁和深挑檐。
+  - 门周围不做门套、不留门牌槽：门变真之前它必须读作墙。
+- **封住的门**：外壳里是真门洞，门洞里的石块由编译器拆成 `Conceal_<socketId>`（和墙同一张光照图、同一块 chart，烘焙时门洞是封着的）。风格把这块石头画在门自己的 `ConcealPanel_<socketId>` 上（换 mesh 和材质，对象不变）：
+  - 揭示时照旧按名字把它藏起来；
+  - F_S1 落在门里的油漆照旧算 infill paint；
+  - 碰撞体在 Collision 里，没动。
+- **两块立石**：石材拆成 `Stone_<fixtureId>`，画在立石自己的 `Fixture_*` 渲染器上，不进外壳（`fixtureParts`）。原因：立石并进外壳后，油漆烘焙把立石和后面的立面当成同一个物体，一个油漆格从立石正面连到 9 m 外的立面，正面看门时出现一道黑楔子。拆开后和灰盒一样在物体边界断开。
+- **天空**：甬道上方一个不受光的天穹（32 档渐变，半径 160 m）。Boullée 风格的相机背景是给室内用的近黑色，没改。
+- **光**：S1 自己的烘焙用东南方 35° 的斜阳（`sun` 覆盖），强度 7、天光 0.5。
+  - 关卡太阳几乎是直射，照在朝南的立面上只是擦边光，立面读不出来；
+  - 这只影响 S1 的烘焙外观。运行时没有阴影，玩法（镜子、影子面）用的仍是关卡太阳。
+- 新键：`grade`、`gradins`、`gradinRise`、`gradinTread`、`groundReach`、`facadeHalfWidth`、`facadeHeight`、`stripWidth`、`copingDepth`、`pierX`、`pierWidth`、`pierProud`、`archSpring`、`skyRadius`、`fixtureParts`；`ring_sweep` 加了 `skip`；`bpal` 加了 `sky_g0..31`。
+- Unity：`BoulleeLevelStyle.ApplyConcealInfills`（`Conceal_*` → `ConcealPanel_*`，`Stone_*` → `Fixture_*`；目标对象带碰撞体就抛异常）。
+
+验证：
+- 编译：本关 18 项（新增 S1）和两个沙盒 6 间全部重编（脚本变了）。除 S1 外，三角形 / chart / 图集 / report / 隐藏件与上一步逐项相同。S1 约 1.6 万三角形，图集 2048。
+- 指纹（覆盖风格，批处理，`Logs/fp_step5`）：只有本关不同，变化只在 S1 的外观对象（外壳、探针、门框和铭牌、立石和门里石块的渲染器、油漆网格）。本关 `Collision/` 650 行与灰盒基线逐字节相同；0 STALE；编译 16/23 间。
+- 视角对齐（生成器自检）：F_S1 仍是 6 个意外对齐点，全部在眼点 2.9 m 内，与灰盒相同；其余 7 个图形的结果与上一步逐项相同。
+- 引擎内：在纹章上朝北看 → 门变真（Boullée 门框出现、石块消失）；离开纹章，三段刻线是断开的。
+- 测试：EditMode 3641/3641，PlayMode 冒烟 + Boullee 115/115；控制台 0 错误。
+- 截图 `Screenshots/c5m_s1/`（worktree）：`S1_review.jpg` 四行。
+  1. 出生点 | 立面仰视。
+  2. 立面和台阶仰视 | 从东墙看西侧台阶。
+  3. 离开纹章（刻线断开）| 站上纹章（门已变真）。
+  4. 回望南端 | 门近景（揭示后）。
+
+剩余：
+- 立面上部远看有轻微斜纹（石缝贴图的摩尔纹），要试 mip 或贴图尺度。
+- 台阶顶上的外地面只有一圈石板，远处没有景物（树、远处的建筑和穹顶都没做）。
+- 门变真之后，门洞侧壁是按"封住"烘焙的，偏暗。
+- 斜阳只用于 S1 的烘焙；从 S2 往回看 S1 的门膜里是同一套光。
+- 帧时未测。
+
+### 21.8 第 6 步：W2 图书馆长厅，首轮做大厅和书架（新形体 `libraryHall`）
+
+参照 Boullée 的国王图书馆方案：两侧书架退台，上面是带天窗的藻井筒拱。
+
+- **筒拱**：复用 W1 的 `gallery_vault`。跨 30 m，半径 14.8 m，拱顶 30.8 m。
+  - 10 个开间，320 个藻井。每个开间在冠顶开一扇天窗。
+  - 全部在 16 m 玩法顶板之上；W2 上方没有别的房间。
+  - 藻井网格按 `vaultStep` 加大，W1 的输出不变。
+- **书架**（`bshapes.bookcase`）：
+  - 书架框（踢脚、压顶、立柱、隔板）的前表面就在玩法平面上，书往里缩 14 cm（`shelfDepth`）。碰撞体前面不多出任何东西。
+  - 立柱落在绝对网格上（每 1.6 m），所以不同退台、不同楼层的书架竖线对齐。拱肋正下方是 0.9 m 宽的石墩。
+  - 长墙最上一层书架用 0.9 m 的檐壁收在檐口下。
+- **哪些面做书架**：四级退台、阳台、书井井壁、西平台的竖面都做（被别的块挡住的部分自动去掉），两面长墙上没被退台挡住的部分也做。东西两道端墙是石墙加门套，拱下是半圆端墙。
+- **退台各自是独立零件**：每块退台的石材和书架拆成 `Stone_<id>`，画在它自己的 `Fixture_*` 渲染器上（`fixtureParts` 的做法，见 §21.7）。油漆烘焙按物体断开，和灰盒一致；退台立面和后面的长墙不会被一个油漆格连起来。
+- **F_W1 书柜**（`W2_BookcaseF1`）：两面有书，两端和顶是石。它的书只往里缩 4 cm（`shelfDepthBy`），原因见下面的验证。
+- **书脊贴图**：新贴图 `TEX_Boullee_Books`（`gen_books.py`，numpy 直接写，不烘焙）。
+  - 成套的书和零散的书混排，有烫金带和书标，皮革色都压暗。
+  - 法线贴图做出圆书脊；AO 贴图做出书缝和上层隔板的阴影。
+  - 颜色来自贴图本身：调色板色调是中性灰，烘焙反照率另给（`bpal.BAKE_ALBEDO`）。
+  - 着色器加了 `_Tex6` / `_Nrm6`；风格的 `TextureNames` / `TrimIds` 加了 Books。
+- **光**：烘焙里加了三组补光，冠顶天窗的天光强度 3。
+  - 地面向上的拱顶补光；
+  - 地面反光；
+  - 中线上朝两面长墙的书架补光（`shelfFillPower`）。
+- 预览工具 `preview_room.py` 现在会把 `Stone_*` / `Conceal_*` 零件一起渲染。
+- 新键：`shelfBay`、`shelfPitch`、`shelfDepth`、`uprightWidth`、`boardThickness`、`shelfPierWidth`、`shelfSocle`、`shelfCoping`、`shelfStep`、`friezeHeight`、`freeBookcases`、`treadStep`、`vaultStep`、`shelfFillPower`、`shelfFillHeight`、`shelfDepthBy`。
+
+验证：
+- **编译**：本关 19 项（新增 W2）和两个沙盒 6 间全部重编（脚本和调色板变了）。除 W2 外，三角形 / 图集 / report 与上一步逐项相同。W2 共 10.3 万三角形：外壳 7.6 万，零件 2.7 万；图集 1024；3179 个书格。
+- **指纹**（`Logs/fp_step6`）：只有本关不同，变化只在 W2 的外观对象上。本关 `Collision/` 650 行与灰盒基线逐字节相同；0 STALE；编译 17/23 间。
+- **视角对齐**：
+  - F_W1 仍是 0 处意外对齐。第一次试编时变成 2 处（眼点正后方 1.8–2.7 m，覆盖率 80–81 %），书柜的书改成只缩 4 cm 后回到 0。
+  - F_W2 27 → 25、F_W3 23 → 28、F_W4 12 → 15，都还是灰盒就有的那几簇（紧挨眼点、沿视线往后），最远距离没变或更近（F_W2 3.7 → 3.4 m、F_W3 4.0 → 3.7 m、F_W4 2.4 m）。增减的是簇边缘覆盖率 80 % 上下的点：检查器把油漆抽样到 600 个点，书架让油漆块变多，抽到的点不同。把这几块退台的书也做浅，数字不变，所以没做浅。
+  - F_W5 / F_S1 / F_S2 / F_N 与上一步相同。
+- **引擎内**：在 F_W1 纹章上看，桥变真；在 F_W2 纹章上看，同样变真。
+- **截图**：`Screenshots/c5m_w2/W2_review.jpg`，共四行：
+  1. 入口 | 筒拱仰视；
+  2. 西平台回望 | F_W3 眼点；
+  3. 离开 F_W1 纹章 | 站上纹章（桥已变真）；
+  4. F_W1 书柜近景 | 阳台看书井。
+
+剩余：
+- 桥（F_W1–F_W4）还是灰盒的黑色玩法物体；
+- 端墙只有石墙和半圆端墙，没有 Boullée 那种大券；
+- 退台顶面是逐顶点光，近看有轻微斑块；
+- 书架近看偏暗、偏一律，可以加书梯、半空的格子；
+- 帧时没测（这间三角形最多）。
+
+**W2 书籍可读性第 1 轮（用户评审 P0 前两项）**：
+- 改了什么（`gen_books.py`）：
+  - 书高从占排高 62–94 % 提到 80–97 %；
+  - 书顶留空从 #1C1814 提到 #3A322A；
+  - 书间黑缝和空档大大减少；
+  - 书脊颜色 ×1.45（`SPINE_GAIN`）；
+  - AO 不再乘进颜色，只留在法线贴图里，强度也减弱。原来着色器里还要再乘一次，等于压暗两遍。
+- 调色板：色调 `#929292` → `#ADADAD`，烘焙反照率改为 (0.149, 0.083, 0.047)。
+- 不变的：石框和 F_W1 书柜的 4 cm 内缩都没动。几何、碰撞、指纹与上一步逐字节相同，所有图形的对齐自检结果不变（F_W1 仍是 0）。
+- 对比图：`Screenshots/c5m_w2/W2_books_before_after.jpg`（同机位、同曝光，左改前、右改后）和 `_crop.jpg`（100 % 局部）。
+  - 近景：书变高、缝少了，能看出单本书。
+  - 远景：书格仍然偏暗，主要原因应该是缩在框里的书格分到的烘焙光太少，这一轮没动光。
+
+**W2 书籍可读性第 2 轮：书格光照下限**：
+- 做法：编译时逐顶点烘焙之后加一步 `book_light_floor`：每个书格顶点的光不低于同一书架上最近的框正面顶点光 × `bookLightFloor`（W2 = 0.6，在 `BoulleeRooms.json`）。不加灯、不改几何。
+- 结果：W2 的 12872 个书格顶点里，有 11730 个被抬到下限。远景长墙从黑洞变成读得出颜色的书排。
+- 证据：
+  - 对比图 `Screenshots/c5m_w2/W2_books_lightfloor_before_after.jpg` / `_crop.jpg`（r2 → r3，同机位、同曝光）；
+  - 指纹与上一步逐字节相同，碰撞不变，对齐自检结果不变（F_W1 仍是 0）；
+  - EditMode 3641/3641，PlayMode 冒烟 115/115。
+
+### 21.9 第 7 步：N5 牛顿衣冠冢（新形体 `cenotaphSphere`）
+
+参照 Boullée 的牛顿纪念堂：一个巨大的暗色石球，白天从球壳上的小孔透进星光，唯一的亮处是一扇天窗。
+
+- **球**：半径 19.75 m，球心在房间中心（局部 y = 20），完全在 40 m 玩法立方体之内，离 N6 还有余量。
+  - 经纬分格：128 段 × 52 环，环高约 1.19 m，每环两皮石（新调色板键 `sphere`，比坑壁石暗一档）。
+  - 走道面以下（局部 y < 11）用 `pit` 键，和 D2 的坑壁同一套。
+  - 球面进光照图集，每段一张图表（≤ 12 m）。
+- **角上的走道**：立方体的角里是玩法走道，球不能只是内切。做法：
+  - `clearBoxes`（房间局部坐标）开出三块空间：南平台（y 12–16.5）、东北走廊（y 16–19.6）、走廊楼梯和出口平台（y 16–23.6）；
+  - 可走的空间 = 立方体 ∩（球 ∪ 这些盒子）；外壳就是这块空间的边界：
+    - 球面减去盒子（精确裁切）；
+    - 盒子在球外的面（立方体的墙、走道上方的平顶）；
+    - 每个玩法块朝向这块空间的面。
+  - 平面和球交接处用内接多边形裁（弦长 0.3 m，同一平面上的面共用这些弦），平面伸进球面 3 cm，接缝不漏光。
+  - 编译时检查：每个可走顶面、`S_NL` 光桥、`S_NN` 影桥（按 M_N 的整个转角范围扫影子，加 0.34 m 支撑半径）往上 2.95 m 都必须在球里（离球面 ≥ 0.35 m）或在盒子里，否则编译报错。
+- **玩法块**：
+  - 平台、底座、楼梯、顶台、走廊、出口平台的石面全部画在外壳上（灰盒渲染器隐藏，碰撞体不动）；
+  - 18 根墩柱和镜子立柱凸出 3 cm（盖住灰盒投影体）；
+  - 石棺单独做：深色基座、浅色棺身、棺盖线脚，同样凸出 3 cm；
+  - F_N 的两块载体（`N5_Lintel`、`N5_Cornice`）是尺寸精确的 `Stone_<id>` 零件，画在各自的 `Fixture_*` 渲染器上，油漆照旧落在它们上面（`stoneParts`）。
+- **门**：南门用标准门龛（门槛、门套、门楣、阁楼，阁楼高度不超过平台顶）。北门（隐藏门）在出口平台北墙上开真洞，石面封板拆成 `Conceal_Socket_N5_N`，和 S1 同一套做法。
+- **天窗**：从镜子往太阳反方向找到出球点，挖掉 3 × 3 格，沿太阳方向做 2 m 喉道，喉道顶是天空，烘焙用一个门户灯。`report.shaft` 交给 `BoulleeShadowHallStyle` 画光柱，`realtimeSun` 开（同 D2）。
+- **星孔**：420 个发光小方块（5–13 cm），都在赤道以上；天窗周围 9° 内不放；F_N 眼点看向门的 16° 锥内不放，不会补全或伪造图形。
+- **头顶部分单独成一个零件 `Roof`**（上半球、走道平顶、天窗喉道、天空、星孔）：
+  - Unity 侧 `BoulleeLevelStyle.AddRoof` 给它一个独立渲染器 `BoulleeRoof`，材质复制外壳材质，渲染队列 2450；
+  - 2450 仍在不透明通道（URP 不透明到 2500），但油漆烘焙器和站位自检会跳过它（`renderQueue >= 2450`）；
+  - 原因：站位自检从房间顶往下打射线找站点，头顶的球面会挡住所有射线。
+- **光**：太阳和天光只从天窗进；球心附近一盏朝上的补光，让球面在暗处读得出形；南门一盏暖灯；走道平顶下 5 盏小暖灯（`walkLamps`），走廊和平台两端不再是黑的。
+- 编译器主流程的新能力（只是加法）：形体可以产出 `roof` / `roof_fx` 缓冲，图集一起排、一起烘焙，导出时单独成 `Roof` 对象。`preview_room.py` 会一起渲染 `Roof`。
+- 新键：`sphereRadius`、`sphereCentre`、`sphereRings`、`clearBoxes`、`stoneParts`、`sarcophagus`、`headroom`、`starCount`、`starCone`、`pitTop`、`pitSurface`、`realtimeSun`、`fillPos`、`walkLamps`、`walkLampSize`。
+
+数据：三角形 22678（外壳 11217 + 零件 3196 + Roof 7353 + 星孔 / 天空 912）；图集 2048，16 texel/m，563 张图表；烘焙 512 采样 120 s，p10 0.018 / **p50 0.067** / p90 0.47 / p99 0.63（D2 p50 0.057）。
+
+验证：
+- **指纹**（基线 `Logs/fp_n5_base` 在改动前导出，之后 `Logs/fp_n5`）：56 个场景的 `Collision/` 行全部逐字节相同（本关 650 行）。N5 的差别只在外观对象（`BoulleeShell`、`BoulleeRoof`、光柱、反射探针、门牌样式、隐藏门封板）。
+- **视角对齐**：F_N 仍是 0 处意外对齐、157 个油漆块；站点 9448 → 9283，少的是球外立方体角落里的地面（球面挡住了往下的射线，那里在画面上已经看不到）。
+  - 其余图形的变化来自本关别的房间变 STALE（`BoulleeRooms.json` 改了，哈希覆盖整个文件），它们退回灰盒，数字和 §21.8 记录的灰盒值一致；重编这些房间后应回到上一步的数字。
+- **引擎内**：F_N 眼点看过去，门框在门楣和檐口上对齐，与灰盒同机位一致。
+- **测试**：`PLAY=Boullee Tools/verify.sh smoke`：EditMode 3641/3641；PlayMode 冒烟 107/115，8 项失败全在 `BoulleeDomeRevealPlayTests` / `BoulleeThroughViewPlayTests`。原因是两个沙盒的编译房间 STALE（脚本和 `BoulleeRooms.json` 改了），退回灰盒后找不到穹顶和透视膜组件。在本地重编两个沙盒 6 间后，这两个类 9/9 通过；重编结果没有提交（只编 N5，交给合并时统一重编）。Editor console 0 错误。
+- **截图**：`Screenshots/c5m_n5/boullee/`（7 张：南门进场、球体总览、底座仰望天窗、F_N 眼点、石棺顶台、东北走廊楼梯、影桥）、`Screenshots/c5m_n5/greybox/` 和对比图 `Screenshots/c5m_n5/N5_greybox_vs_boullee.jpg`。
+
+剩余：
+- 球顶极点处经纬格收拢成漩涡状，近看明显；
+- 隐藏门封板在暗处比周围墙面亮一点；
+- 南平台的平顶贴着头顶（4.5 m），仍然偏暗；
+- 同一关其余房间要重编（只因 `BoulleeRooms.json` 改动，不是几何变化）；
+- 帧时没测。
+
+### 21.10 W2 第 3 轮：按 Boullée 国王图书馆方案（书只在退台、上面一圈柱廊、深色书架、近处真书、人体尺度）
+
+用户评审：书架远看像假的。lead 的诊断：① 80 × 16 m 整面墙从地面到拱脚是同一种书格，像墙纸 / 表格；② 白色书架框是全场对比最强的东西，读成一张白网；③ 书是缩在格子里的平贴图，没有厚度、视差和阴影；④ 没有人体尺度的东西。用户定（照 Boullée 自己的方案）：书只在下面的退台上；最上一级退台以上是一圈连续柱廊；书架框改深色；近处的书做成真几何；加栏杆、书梯、阅览桌 / 灯。全部只改外观。
+
+做法（`BoulleeRooms.json` 的 W2 加 `"round3": true`，没有这个键时 `library_hall` / `bookcase` 输出与上一轮逐面相同）：
+
+- **柱廊**（`bshapes.library_colonnade`，`colonnadeFrom` 12）：两面长墙最上一层书架（12 m 退台顶到檐口）换成柱廊。
+  - 原来书架的踢脚就是柱座（stylobate），原来 0.9 m 的檐壁就是额枋 + 檐壁，都还在玩法平面上；
+  - 中间开成 1.4 m 深的廊（`colonnadeDepth`）：廊底、廊顶、深色后墙（新键 `loggia`，进光照图集，每 8 m 一张图表，能接住柱子的影子）；
+  - 柱子落在书架同一套 1.6 m 网格上，一根不断（98 根，半径 0.21 m，柱础、收分柱身、钟形柱头、方形柱冠），柱冠前面离玩法平面 1 cm，**整个柱廊都在墙面后面**，不进可走空间；两端是贴端墙的壁柱。
+  - 柱廊所在的墙段没有任何油漆（见下面的“油漆区”），所以没有保留原书架的段。
+- **深色书架**：书架框 `case_dark` #4C4239（深色油橡木 / 深石），格内侧面 `case_dark_in` #2E2823，书架踢脚 `case_socle` #57524B。书的亮度现在高于框，白网消失。F_W1 书柜也换成深色（只换颜色）。
+- **近处真书**（`book_blocks`）：离脚下可走地面 0.8–2.0 m 的书格（`nearBooks`，即齐眼高的两排）换成真几何：
+  - 书块就是贴图里的书：新脚本 `books_layout.py` 把 `gen_books.py` 画的每一本书的位置和高度导出成 `bpal.BOOK_BLOCKS`（49 块），同一套书（高度差 < 3.5 %）合成一块；
+  - 每块有正面（书脊贴图，UV 与贴图对齐）、顶面（书口，`book_top`）和露出来的侧面；按 2–6 本一组错开前沿（离平面 1.2–8 cm，偶尔一本抽出来到 0.4 cm），**都不超出玩法平面**；后面是近黑的 `book_back`；
+  - 书井（`Pit_W2`）前的格子不算“近处”。
+- **栏杆**（`balustrade_bay`）：每级退台立面的最上一排书格 + 压顶，改成嵌在立面里的栏杆：底板、0.3 m 深的暗色背板、方形宝瓶柱（中下部鼓、上部收颈）、0.12 m 扶手，立柱向上延伸成栏杆墩。**栏杆在踏面以下、在立面里**，踏面和可走空间都没变（玩家站在退台上看不到它，从大厅看退台边是一道栏杆）。
+- **书梯**（`library_ladder`）：4 架，北墙 x 20 / 34.4、南墙 x 31.2（入口段落地书架）和南 3 m 退台北立面 x 2.4。所在书格整列后退 0.11 m（踢脚、隔板、书一起退，两侧和压顶下有回面，地面伸进去），书梯（橡木梯梁 + 横档 + 顶上铜钩）立在这 11 cm 里，前面离平面 0.4 cm。
+- **阅览桌 / 灯：没做**。大厅地面和所有退台顶都是可走的，桌子放哪里都在可走空间里、又没有碰撞（玩家会穿过去）；要做就得加碰撞体 = 改玩法，交给用户 / lead 决定。
+- **油漆区**（`paintKeep`）：F_W1–F_W4 的油漆落在退台立面、书柜和长墙上；这些地方的几何必须一面不差（油漆是逐三角形打上去的）。
+  - 做法：Editor 里生成场景，用 `AgentScripts/PaintDump.cs`（不入库）导出所有 `AnamorphPaint_*` 四边形，`paint_keep.py` 按图形、按竖直面分组，每组的包围盒沿面放大 1 m、垂直面 0.5 m，写进 `paintKeep`（31 个盒子）。中心落在盒子里的书格、栏杆格保持第 1 轮几何（只换颜色），踢脚 / 压顶按第 1 轮的分格保留（`bookcase` 里的 `band`）。
+  - **N2（6 m 退台，F_W2 的油漆载体）整块保持第 1 轮几何**（`frozenParts`）：只按盒子冻结时，F_W2 的对齐自检从 25 处变成 20 处（差在 N2 踏面边上一个 4 mm 的油漆碎片：Unity 导入时三角形顺序变了，边上的命中归属跟着变）。冻结整块后回到 25，和基线逐字相同。
+  - 盒子是从当前的油漆算出来的。**以后改图形（F_W1–F_W4 的位置 / 眼点）要重跑 `PaintDump` + `paint_keep.py` 更新 `paintKeep`**。
+- 新键：`round3`、`paintKeep`、`frozenParts`、`nearBooks`、`colonnadeFrom`、`colonnadeDepth`、`colonnadeRadius`、`antaWidth`、`ladders`、`ladderDepth`、`caseKeys`、`balustradeRail`、`balustradeDepth`、`balusterRadius`、`balusterPitch`。新调色板键：`case_dark`、`case_dark_in`、`case_socle`、`book_top`、`book_back`、`loggia`、`loggia_soffit`、`baluster`、`ladder`、`brass`（`FINISH` 里 brass = HONED）。
+
+数据（改前 → 改后）：三角形 102 696 → 146 024（预算 15 万内）；图集 1024、13.74 texel/m 不变（图表 5 → 25）；烘焙 512 采样，p50 0.250 → 0.225；书格 3179 → 2603，其中真书 323 格，栏杆 76 格，柱子 98 根，书梯 4 架。
+
+验证：
+- **碰撞**：基线 `Logs/fp_lib_base`（改动前，W2 先用原脚本重编，所以基线是编译外观），改后 `Logs/fp_lib_after`：56 个场景的 `Collision/` 行逐字节相同（本关 650 行）。
+- **视角对齐**：本关 8 行 `[AnamorphGameplayBuilder] … figure …` 与基线逐字相同（F_W1 0 处、1083 个油漆四边形；F_W2 25；F_W3 28；F_W4 15；F_W5 46；F_N、F_S1、F_S2 不变）。
+- **qa_clearance**（W2）：改前 4 簇、改后 4 簇，都是原来东西门套的那 4 处（最大深度 0.12 m），没有新的侵入；采样点 256 740 → 365 060。
+- **截图**：同机位、同曝光（`AgentScripts/BeautyShots.cs`），`Screenshots/c5m_lib/{before,after}/`；左改前右改后的对比图在 `Screenshots/c5m_lib/sheets/`（`sheet_entry` / `sheet_vault` / `sheet_colonnade` / `sheet_bookcase` / `sheet_terrace` / `sheet_ladder` / `sheet_n4top` …，远墙 100 % 裁切 `sheet_farwall_crop100`）。柱廊在 `sheet_entry` 和 `sheet_vault` 里最清楚（`w2_colonnade` 机位偏低，主要拍到地面）。
+- **Console**：Play 模式 0 条游戏错误（只有 Unity 自带搜索索引 `SearchDatabase.EnumerateAll` 在域重载后的一条 ArgumentOutOfRange，与本改动无关）。
+
+剩余 / 待决定：
+- N2 立面为了 F_W2 的自检数字保持第 1 轮几何（深色框、平贴图书、没有栏杆）；S1 / S3 / N4 立面的油漆区也是。要不要接受自检数字小幅变化来换这些面也做栏杆和真书，由用户定。
+- 阅览桌和灯没做（要碰撞）。
+- 真书只有齐眼高两排；更多排会超三角形预算。
+- 其余房间 STALE（脚本和 `BoulleeRooms.json` 改了），合并时 lead 统一重编。
+
+### 21.11 W2 round 4: books and stone (2026-11-26)
+
+Review (art playtest subagent): the books read as one 2 m spine strip stamped into every 1.48 m cell (same colour bars and flat stack in every cell), saturated red/green/blue, all folio height, a flat light floor, black voids behind the real book blocks, white baluster "pins", dark piers.
+
+- `gen_books.py`: 2048² atlas with 4 rows of 2 m each (two folio, one quarto, one octavo; 16 px guard rows). 18th-century calf palette (brown/caramel ~74 %, vellum 12 %, oxblood 9 %, green 4 %, blue 1 %), `SPINE_GAIN` 1.15. Raised bands, labels, gilt, grain and wear; sets of 3–12 books mixed with odd volumes; bookends, gaps, one flat stack and one leaning book per 8 m.
+- `bshapes.bookcase`: each cell picks a row by hash (bottom two shelves folio, higher shelves quarto/octavo), half the cells mirrored. Real book blocks use the same row (`books_layout.py --write` regenerates `bpal.BOOK_BLOCKS`).
+- `bookLightFloor` `[0.45, 0.7, 12.0]` (rises with height). `book_back` is #3A322A, `book_top` #5E5446, `baluster` #5A4632. W2 `caseKeys` give piers, coping, rail and plinth light stone; uprights and shelves stay dark.
+- Evidence: triangles 146 024 → 141 890; atlas unchanged (13.74 texel/m); bake p50 0.225 → 0.230; qa_clearance unchanged (4 door-surround clusters); `/Collision/` and figure lines identical to the round-3 baseline over 56 scenes (`Logs/fp_r4_base` vs `fp_r4_after`).
+- Open: books overall still dark; the quarto/octavo shelves leave a large black band above the books at close range.

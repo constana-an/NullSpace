@@ -122,7 +122,7 @@ namespace NullSpace.EditorTools
         public static float SaturationOf(BoulleeCompiledRoom.ManifestData m, bool nightLevel) =>
             nightLevel && m.night ? 1f + BoulleeLevelStyle.NightSaturation / 100f : 1f;
 
-        /// <summary>World bounds of the room's compiled art (the shell, plus the dome rings when the dome is split).</summary>
+        /// <summary>World bounds of the room's compiled art (the shell, plus the dome rings when the dome is split, plus a roof part).</summary>
         static Bounds ArtBox(Transform root)
         {
             Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
@@ -131,7 +131,8 @@ namespace NullSpace.EditorTools
             if (geometry != null)
                 foreach (Renderer r in geometry.GetComponentsInChildren<Renderer>(true))
                 {
-                    if (r.name != BoulleeLevelStyle.ShellName && !r.name.StartsWith(BoulleeLevelStyle.DomeRingPrefix)) continue;
+                    if (r.name != BoulleeLevelStyle.ShellName && r.name != BoulleeLevelStyle.RoofName   // C5M N5: the sphere's upper half
+                        && !r.name.StartsWith(BoulleeLevelStyle.DomeRingPrefix)) continue;
                     if (!any) { b = r.bounds; any = true; }
                     else b.Encapsulate(r.bounds);
                 }

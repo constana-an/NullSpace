@@ -3,7 +3,7 @@
 //   COLOR      tint, sRGB bytes (linearised here)
 //   TEXCOORD0  texture coordinates in repeats
 //   TEXCOORD1  light-map atlas (Light.exr: linear half-float irradiance from Cycles) | mode 4: red, green of the corner light
-//   TEXCOORD2  x = texture id (0..3 = _Tex0.._Tex3, 7 = none), y = surface mode
+//   TEXCOORD2  x = texture id (0..6 = _Tex0.._Tex6, 7 = none), y = surface mode
 //   TEXCOORD3  x = blue of the per-corner light (mode 4), y = finish (A4): 0 matte limestone, 1 polished dark stone,
 //              2 honed.
 // A4 surface model (Documentation/ArtBible/Ch5_A4_Blender_Lookdev_Rules.md §1): each texture's alpha is roughness
@@ -33,11 +33,13 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         [NoScaleOffset] _Tex3 ("Slab", 2D) = "white" {}
         [NoScaleOffset] _Tex4 ("Dark stone", 2D) = "white" {}
         [NoScaleOffset] _Tex5 ("Brick (lower pit walls, A5)", 2D) = "white" {}
+        [NoScaleOffset] _Tex6 ("Books (C5M W2 library: the colour is the texture's own)", 2D) = "white" {}
         [NoScaleOffset] _Nrm0 ("Ashlar trim (RG normal, B AO; linear)", 2D) = "bump" {}
         [NoScaleOffset] _Nrm1 ("Smooth trim", 2D) = "bump" {}
         [NoScaleOffset] _Nrm2 ("Hall floor trim", 2D) = "bump" {}
         [NoScaleOffset] _Nrm3 ("Slab trim", 2D) = "bump" {}
         [NoScaleOffset] _Nrm5 ("Brick trim", 2D) = "bump" {}
+        [NoScaleOffset] _Nrm6 ("Books trim", 2D) = "bump" {}
         _BevelLight ("Bevel catch-light from the trim normal", Range(0, 2)) = 0.55
         _NormalStrength ("Trim normal strength", Range(0, 2)) = 1
         _PitDark ("Pit: value at depth (x), metres to reach it (y), below walkway - 1 m", Vector) = (0.45, 7, 0, 0)
@@ -103,11 +105,13 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         TEXTURE2D(_Tex3);
         TEXTURE2D(_Tex4);
         TEXTURE2D(_Tex5);
+        TEXTURE2D(_Tex6);
         TEXTURE2D(_Nrm0);
         TEXTURE2D(_Nrm1);
         TEXTURE2D(_Nrm2);
         TEXTURE2D(_Nrm3);
         TEXTURE2D(_Nrm5);
+        TEXTURE2D(_Nrm6);
         ENDHLSL
 
         Pass
@@ -184,6 +188,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 [branch] if (id < 3.5) return SAMPLE_TEXTURE2D(_Tex3, sampler_Tex0, uv);
                 [branch] if (id < 4.5) return SAMPLE_TEXTURE2D(_Tex4, sampler_Tex0, uv);
                 [branch] if (id < 5.5) return SAMPLE_TEXTURE2D(_Tex5, sampler_Tex0, uv);
+                [branch] if (id < 6.5) return SAMPLE_TEXTURE2D(_Tex6, sampler_Tex0, uv);
                 return half4(_TexMean.xxx, 0.8h);
             }
 
@@ -195,6 +200,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 [branch] if (id < 2.5) return SAMPLE_TEXTURE2D(_Nrm2, sampler_Tex2, uv);
                 [branch] if (id < 3.5) return SAMPLE_TEXTURE2D(_Nrm3, sampler_Tex0, uv);
                 [branch] if (id > 4.5 && id < 5.5) return SAMPLE_TEXTURE2D(_Nrm5, sampler_Tex0, uv);
+                [branch] if (id > 5.5 && id < 6.5) return SAMPLE_TEXTURE2D(_Nrm6, sampler_Tex0, uv);
                 return half4(0.5h, 0.5h, 1.0h, 1.0h);
             }
 

@@ -1,0 +1,92 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_H1@Night",
+ "hash": "ddea7a5968fd66645c86c158106c9968b2e5f6fcceacb345ceee9df53a697c8c",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "ca844e18c12b3f559d1b0bc7f500d751291bdb8d5bb891c2dfba20480a673554",
+ "form": "domeMoat",
+ "lightmap": 2048,
+ "texelsPerMetre": 16.0,
+ "charts": 38,
+ "lightMappedArea": 4494,
+ "vertexLitArea": 969,
+ "triangles": 35478,
+ "partTriangles": {
+  "lm": 782,
+  "vx": 26512,
+  "vault": 7706,
+  "fx": 478
+ },
+ "hiddenFixtures": [
+  "H1_PlatformS",
+  "H1_BridgeS",
+  "H1_Island",
+  "H1_LandingW",
+  "H1_LandingE",
+  "H1_LandingN",
+  "H1_LandingNW",
+  "H1_Obelisk",
+  "H1_MirrorPost"
+ ],
+ "hiddenParts": [],
+ "openings": [
+  "Socket_H1_S",
+  "Socket_H1_W",
+  "Socket_H1_E",
+  "Socket_H1_N",
+  "Socket_H1_D"
+ ],
+ "size": {
+  "x": 32.0,
+  "y": 26.0,
+  "z": 32.0
+ },
+ "report": {
+  "sunAperture": {
+   "row": 0,
+   "column": 32,
+   "cells": 2,
+   "phi": 6.07
+  },
+  "shaft": {
+   "x": 9.236,
+   "y": 21.717,
+   "z": -17.543,
+   "half": 2.409
+  },
+  "stars": 183,
+  "cofferRows": 9,
+  "stoneFixtures": 2,
+  "pit": {
+   "compiled": true,
+   "bottom": 0.0,
+   "surface": 9.0
+  },
+  "dome": {
+   "centre": 17.0,
+   "radius": 15.4
+  },
+  "night": true
+ },
+ "bakeStats": {
+  "max": 0.7078028917312622,
+  "p10": 0.002066526561975479,
+  "p50": 0.010836702771484852,
+  "p90": 0.03416724503040314,
+  "p99": 0.1905544549226761,
+  "invalid": 64494
+ },
+ "samples": 512,
+ "bakeSeconds": 72.2,
+ "totalSeconds": 72.7,
+ "realtimeSun": true,
+ "night": true,
+ "variantDoors": [
+  "Socket_H1_D"
+ ],
+ "sunTravel": {
+  "x": -0.45696,
+  "y": -0.40696,
+  "z": 0.79093
+ }
+}

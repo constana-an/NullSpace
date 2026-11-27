@@ -43,6 +43,7 @@ namespace NullSpace.Rendering
         [SerializeField] BoulleeNightLight nightLight;
         [SerializeField] BoulleeMirrorLight mirrorLight;
         [SerializeField] BoulleeDomeReveal[] domes = new BoulleeDomeReveal[0];
+        [SerializeField] BoulleeHallVariant[] variants = new BoulleeHallVariant[0];   // C5M: day / night halls
 
         Vector4 m_Eye = new Vector4(0f, 1f, 1f, 0f);
         bool m_Capturing;
@@ -72,6 +73,10 @@ namespace NullSpace.Rendering
         /// <summary>A10 (Ch5_A10_Plan P1.4): each room's contrast and vignette, so the film at a crossing matches the
         /// room it shows in every part of the grade (the step after a night -> day crossing was contrast 10 -> 14 and
         /// vignette 0.3 -> 0.2).</summary>
+        /// <summary>C5M: halls with a day and a night look: a capture through one of their doors shows the look that
+        /// door leads into, and their grade follows the look.</summary>
+        public void ConfigureVariants(BoulleeHallVariant[] hallVariants) => variants = hallVariants ?? new BoulleeHallVariant[0];
+
         public void ConfigureGradeExtras(float[] contrast, float[] vignette)
         {
             roomContrast = contrast;
@@ -84,6 +89,9 @@ namespace NullSpace.Rendering
         /// z = contrast factor (1 + contrast / 100), w = vignette intensity.</summary>
         public Vector4 GradeOf(RoomShell room)
         {
+            if (room != null)
+                foreach (BoulleeHallVariant v in variants)
+                    if (v != null && v.Night && v.RoomId == room.RoomId) return v.NightGrade;
             int i = IndexOf(room);
             float ev = i >= 0 && i < roomEV.Length ? roomEV[i] : 0f;
             float sat = i >= 0 && i < roomSaturation.Length ? roomSaturation[i] : 1f;
@@ -147,6 +155,7 @@ namespace NullSpace.Rendering
         {
             m_Capturing = true;
             Shader.SetGlobalFloat(CapturingId, 1f);
+            foreach (BoulleeHallVariant v in variants) if (v != null) v.BeginCapturePose(room, position);
             // the capture point is on the door's centre plane, outside the room's interior bounds the light rigs test:
             // evaluate them just inside the captured room
             Evaluate(room != null ? Inside(room, position) : position);
@@ -158,6 +167,7 @@ namespace NullSpace.Rendering
         public void EndCapture(RoomShell room)
         {
             foreach (BoulleeDomeReveal d in domes) if (d != null) d.EndCapturePose();
+            foreach (BoulleeHallVariant v in variants) if (v != null) v.EndCapturePose();
             Camera cam = Camera.main;
             if (cam != null) Evaluate(cam.transform.position);
             Shader.SetGlobalVector(EyeGradeId, m_Eye);

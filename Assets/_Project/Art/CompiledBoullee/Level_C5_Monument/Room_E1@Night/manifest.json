@@ -1,0 +1,118 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_E1@Night",
+ "hash": "5b8e3913da9c7825056b60c8cbec1f960fa312618736cf6bcbe805a8d96f1686",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "ca844e18c12b3f559d1b0bc7f500d751291bdb8d5bb891c2dfba20480a673554",
+ "form": "vaultGallery",
+ "lightmap": 512,
+ "texelsPerMetre": 16.0,
+ "charts": 7,
+ "lightMappedArea": 610,
+ "vertexLitArea": 560,
+ "triangles": 20696,
+ "partTriangles": {
+  "lm": 344,
+  "vx": 20338,
+  "fx": 14
+ },
+ "hiddenFixtures": [],
+ "hiddenParts": [
+  "Window_East_-3_FrameL",
+  "Window_East_-3_FrameR",
+  "Window_East_-3_FrameBottom",
+  "Window_East_-3_FrameTop",
+  "Window_East_3_FrameL",
+  "Window_East_3_FrameR",
+  "Window_East_3_FrameBottom",
+  "Window_East_3_FrameTop",
+  "ApertureFrame_Moon_E1_Left",
+  "ApertureFrame_Moon_E1_Right",
+  "ApertureFrame_Moon_E1_Bottom",
+  "ApertureFrame_Moon_E1_Top"
+ ],
+ "openings": [
+  "Socket_E1_W",
+  "Socket_E1_E"
+ ],
+ "size": {
+  "x": 20.0,
+  "y": 7.0,
+  "z": 9.0
+ },
+ "report": {
+  "coffers": 80,
+  "windows": 2,
+  "skylights": [
+   [
+    -9.54,
+    -6.46,
+    -0.642,
+    0.642
+   ],
+   [
+    -5.54,
+    -2.46,
+    -0.642,
+    0.642
+   ],
+   [
+    -1.54,
+    1.54,
+    -0.642,
+    0.642
+   ],
+   [
+    2.46,
+    5.54,
+    -0.642,
+    0.642
+   ],
+   [
+    6.46,
+    9.54,
+    -0.642,
+    0.642
+   ]
+  ],
+  "wallApertures": [
+   "Moon_E1"
+  ],
+  "vault": {
+   "radius": 4.32,
+   "crown": 11.32,
+   "bays": 5,
+   "coffers": 80
+  },
+  "pilasters": 8,
+  "night": true,
+  "stoneFixtures": 0,
+  "nightLamps": 8,
+  "skylightStars": 80
+ },
+ "bakeStats": {
+  "max": 0.44055411219596863,
+  "p10": 0.04605982080101967,
+  "p50": 0.07797509431838989,
+  "p90": 0.1363244354724884,
+  "p99": 0.22784560918807983,
+  "invalid": 2848
+ },
+ "samples": 512,
+ "bakeSeconds": 17.2,
+ "totalSeconds": 17.6,
+ "night": true,
+ "starStats": {
+  "count": 80,
+  "fluxMedian": 0.00466,
+  "fluxMax": 0.118,
+  "brighterThanMag2": 0,
+  "band": 0,
+  "clusters": 0
+ },
+ "sunTravel": {
+  "x": -0.45696,
+  "y": -0.40696,
+  "z": 0.79093
+ }
+}

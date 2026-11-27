@@ -113,6 +113,12 @@ namespace NullSpace.Rendering
         /// <summary>The cubes that capture <paramref name="room"/> are stale (re-captured one face a frame).</summary>
         public void MarkRoomStale(RoomShell room) => MarkRoomDirty(room);
 
+        /// <summary>Every cube is stale (C5M: the level's time changed, every room looks different).</summary>
+        public void MarkAllStale()
+        {
+            foreach (Cube c in m_Cubes.Values) c.Dirty = true;
+        }
+
         public RoomGraphManager Graph { get => graph; set => graph = value; }
         public CaptureMode Mode { get => mode; set => mode = value; }
         public int CubeSize { get => cubeSize; set => cubeSize = value; }

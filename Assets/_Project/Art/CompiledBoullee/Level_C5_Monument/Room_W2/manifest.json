@@ -1,0 +1,133 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_W2",
+ "hash": "5c8856d0ecacdfa999b9f302b9664d026b7aae0f49a6998ba6e36456125b263d",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "ca844e18c12b3f559d1b0bc7f500d751291bdb8d5bb891c2dfba20480a673554",
+ "form": "libraryHall",
+ "lightmap": 1024,
+ "texelsPerMetre": 13.74,
+ "charts": 25,
+ "lightMappedArea": 3055,
+ "vertexLitArea": 11765,
+ "triangles": 141890,
+ "partTriangles": {
+  "lm": 352,
+  "vx": 141518,
+  "fx": 20
+ },
+ "hiddenFixtures": [],
+ "hiddenParts": [],
+ "openings": [
+  "Socket_W2_E",
+  "Socket_W2_W"
+ ],
+ "size": {
+  "x": 80.0,
+  "y": 16.0,
+  "z": 30.0
+ },
+ "report": {
+  "bookCells": 2603,
+  "blockParts": [
+   "W2_TerraceS1",
+   "W2_TerraceN2",
+   "W2_TerraceS3",
+   "W2_BalconyS3",
+   "W2_TerraceN4",
+   "W2_WellWall",
+   "W2_LandingW",
+   "W2_BookcaseF1"
+  ],
+  "round3": {
+   "nearCells": 323,
+   "ladders": 4,
+   "columns": 98,
+   "balustradeBays": 76
+  },
+  "vault": {
+   "radius": 14.82,
+   "crown": 30.82,
+   "bays": 10,
+   "coffers": 320
+  },
+  "skylights": [
+   [
+    -39.39,
+    -32.61,
+    -1.208,
+    1.208
+   ],
+   [
+    -31.39,
+    -24.61,
+    -1.208,
+    1.208
+   ],
+   [
+    -23.39,
+    -16.61,
+    -1.208,
+    1.208
+   ],
+   [
+    -15.39,
+    -8.61,
+    -1.208,
+    1.208
+   ],
+   [
+    -7.39,
+    -0.61,
+    -1.208,
+    1.208
+   ],
+   [
+    0.61,
+    7.39,
+    -1.208,
+    1.208
+   ],
+   [
+    8.61,
+    15.39,
+    -1.208,
+    1.208
+   ],
+   [
+    16.61,
+    23.39,
+    -1.208,
+    1.208
+   ],
+   [
+    24.61,
+    31.39,
+    -1.208,
+    1.208
+   ],
+   [
+    32.61,
+    39.39,
+    -1.208,
+    1.208
+   ]
+  ]
+ },
+ "bakeStats": {
+  "max": 7.25283670425415,
+  "p10": 0.13028371334075928,
+  "p50": 0.2311221808195114,
+  "p90": 0.34640344977378845,
+  "p99": 6.198486804962158,
+  "invalid": 5228
+ },
+ "samples": 512,
+ "bakeSeconds": 49.4,
+ "totalSeconds": 52.1,
+ "sunTravel": {
+  "x": -0.04915,
+  "y": -0.98299,
+  "z": 0.17694
+ }
+}

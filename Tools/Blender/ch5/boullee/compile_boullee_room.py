@@ -58,8 +58,8 @@ def load_rooms_cfg(level_id, room_id):
                      "sunAngle", "nosing", "nosingHeight", "oculusSize", "oculusThroat", "pitDepth", "pitLevel", "pitStep",
                      "copingWidth", "pitGlowPower", "diffuseBounces", "corniceHeight", "corniceDepth",
                      # A6 night dome (bshapes.night_hall / night_sky, box rooms' door lamps)
-                     "night", "sunColour", "skyColour", "fillColour", "bounceColour", "vaultColour", "slotPower",
-                     "slotColour", "covePower", "coveColour", "doorLampPower", "doorLamps", "lampColour", "starSeed",
+                     "night", "envFloor", "shellSun", "sunColour", "skyColour", "fillColour", "bounceColour", "vaultColour", "slotPower",
+                     "skylightStars", "moonDisc", "moonCofferStars", "slotColour", "covePower", "coveColour", "doorLampPower", "doorLamps", "lampColour", "starSeed",
                      "starFaintest", "milkyWayPole", "starField", "starBand", "bandWidthDeg", "starClusters", "tierPower",
                      "tierColour",
                      # A7: stone light pools round the floor, stars kept mostly in the coffer holes, the vault's moon fill
@@ -68,7 +68,32 @@ def load_rooms_cfg(level_id, room_id):
                      "domeReveal", "cofferStar2", "starRevealSeconds",
                      # A13: the shadow hall's giant order and coffered barrel vault (bshapes.pit_hall)
                      "giantOrder", "giantWidth", "giantProud", "giantPitCount", "solidCoping", "endNiche", "endNicheWidth", "endNicheDepth", "endArchInset", "vault", "vaultCoffer", "vaultBeam",
-                     "vaultDepth"}
+                     "vaultDepth",
+                     # C5M (Level_C5_Monument): box skylights
+                     "skylightThroat", "keepFixtures", "sconceSpacing", "sconcePower",
+                     # C5M H1 (bshapes.dome_moat)
+                     "pitFloor", "springing", "entablature", "giantSpacing", "cofferTop", "apertureCells", "variantDoors",
+                     # C5M D2 (bshapes.crypt_hall)
+                     "hatchThroat", "pierJoint",
+                     # C5M W1 / E1 (bshapes.gallery_vault)
+                     "vaultBays", "ribWidth", "ribDepth", "skylights", "pilasterProud", "vaultFillPower", "vaultFillColour",
+                     # C5M S1 (bshapes.approach_court)
+                     "grade", "gradins", "gradinRise", "gradinTread", "groundReach", "facadeHalfWidth", "facadeHeight",
+                     "stripWidth", "copingDepth", "pierX", "pierWidth", "pierProud", "archSpring", "skyRadius", "fixtureParts",
+                     # C5M W2 (bshapes.library_hall / bookcase)
+                     "shelfBay", "shelfPitch", "shelfDepth", "uprightWidth", "boardThickness", "shelfPierWidth",
+                     "shelfSocle", "shelfCoping", "shelfStep", "friezeHeight", "freeBookcases", "treadStep", "vaultStep", "shelfFillPower", "shelfFillHeight", "shelfDepthBy", "bookLightFloor", "nightLamps", "nightSky",
+                     # C5M N5 (bshapes.cenotaph_sphere)
+                     "sphereRadius", "sphereCentre", "sphereRings", "clearBoxes", "stoneParts", "headroom", "starCount",
+                     "starCone", "pitTop", "pitSurface", "realtimeSun", "fillPos", "sarcophagus", "walkLamps", "walkLampSize",
+                     # C5M W2 round 3 (bshapes.library_round3 / library_colonnade / book_blocks / balustrade_bay)
+                     "round3", "paintKeep", "nearBooks", "colonnadeFrom", "colonnadeDepth", "colonnadeRadius",
+                     "antaWidth", "ladders", "ladderDepth", "caseKeys", "balustradeRail", "balustradeDepth",
+                     "balusterRadius", "balusterPitch", "frozenParts",
+                     # C5M S1 night (bshapes.approach_court): dome stars, lanterns on the facade piers
+                     "starCount", "lanternHeight", "lanternPower", "lanternColour",
+                     # C5M N5 night (bshapes.cenotaph_sphere): the moon window
+                     "moonWindowCells", "moonWindowThroat", "apertureStars", "moonWindowSky", "moonWindowDisc", "moonWindowStars", "oculusNightSky", "oculusStars"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
@@ -143,11 +168,14 @@ def add_lights(sc, rig, level, cfg, objs):
         # sky portals over the openings (A4 rules): Cycles samples the sky through them, less noise in the bake
         pd = bpy.data.lights.new(f"Portal{i}", "AREA")
         pd.shape = P_.get("shape", "SQUARE")
-        pd.size = P_["size"]
+        pd.size = P_.get("size_x", P_["size"])
+        if pd.shape == "RECTANGLE":
+            pd.size_y = P_["size_y"]
         pd.cycles.is_portal = True
         po = bpy.data.objects.new(f"Portal{i}", pd)
         po.location = P_["pos"]
-        po.rotation_euler = V((0, 0, -1)).to_track_quat("-Z", "Y").to_euler()
+        d = V(P_.get("dir", (0, 0, -1)))     # C5M: window portals look into the room sideways
+        po.rotation_euler = d.to_track_quat("-Z", "Z" if abs(d.z) < 0.9 else "Y").to_euler()
         sc.collection.objects.link(po)
     for i, L in enumerate(rig["lights"]):
         if L["kind"] == "point":
@@ -217,6 +245,53 @@ def bake_vertex_light(vobjs):
         me.uv_layers["VL"].data.foreach_set("uv", b.ravel())
         me.color_attributes.remove(me.color_attributes["VLc"])
         print(f"BAKE vertex {o.name}: corners {n} mean {float(c.mean()):.4f} max {float(c.max()):.3f}")
+
+
+def book_light_floor(vx_obj, groups, ratio):
+    """C5M (W2 review): each book-row face corner gets at least `ratio` x the baked light of the nearest front-face
+    corner of its own bookcase (the frame flush with the gameplay plane). groups: [(front face ranges, book face
+    ranges)] in the vertex-lit object's face order (bgeom.Buf keeps it). Returns (book corners, corners raised).
+    W2 round 4 (§21.11): `ratio` may be [at the floor, at zTop, zTop] (room-local height of the corner, linear between,
+    held above zTop): a low floor near the ground lets the skylight's top-down gradient show."""
+    if isinstance(ratio, (list, tuple)):
+        r0, r1, zt = ratio
+        rfn = lambda z: r0 + (r1 - r0) * min(1.0, max(0.0, z / zt))
+    else:
+        rfn = lambda z: ratio
+    import numpy as np
+    from mathutils import kdtree
+    me = vx_obj.data
+    n = len(me.loops)
+    lt = np.empty(n * 2, np.float32)
+    me.uv_layers["Light"].data.foreach_get("uv", lt)
+    lt = lt.reshape(n, 2)
+    vl = np.empty(n * 2, np.float32)
+    me.uv_layers["VL"].data.foreach_get("uv", vl)
+    vl = vl.reshape(n, 2)
+    rgb = np.column_stack([lt[:, 0], lt[:, 1], vl[:, 0]])
+    co = [me.vertices[l.vertex_index].co.copy() for l in me.loops]
+    total = raised = 0
+    for (fronts, books) in groups:
+        floops = [li for (a, b) in fronts for fi in range(a, b) for li in me.polygons[fi].loop_indices]
+        if not floops:
+            continue
+        kd = kdtree.KDTree(len(floops))
+        for i, li in enumerate(floops):
+            kd.insert(co[li], i)
+        kd.balance()
+        for (a, b) in books:
+            for fi in range(a, b):
+                for li in me.polygons[fi].loop_indices:
+                    _, i, _ = kd.find(co[li])
+                    floor = rgb[floops[i]] * rfn(co[li].z)
+                    total += 1
+                    if (floor > rgb[li]).any():
+                        rgb[li] = np.maximum(rgb[li], floor)
+                        raised += 1
+    lt[:, 0], lt[:, 1], vl[:, 0] = rgb[:, 0], rgb[:, 1], rgb[:, 2]
+    me.uv_layers["Light"].data.foreach_set("uv", lt.ravel())
+    me.uv_layers["VL"].data.foreach_set("uv", vl.ravel())
+    return total, raised
 
 
 def bake(targets, occluders, vertex_objs, rig, level, cfg, res, samples, objs):
@@ -435,6 +510,35 @@ def split_rings(vault, rings, centre):
     return out
 
 
+def split_infills(lm, infills, prefix="Conceal_"):
+    """C5M (S1): the light-mapped faces [start, end) of each concealed door's stone infill -> object "Conceal_<socketId>"
+    (origin at the room's; same atlas as the shell). Baked with the wall closed; the style draws it on the door's
+    ConcealPanel, which the reveal hides. The faces leave the light-mapped object (the shell keeps the opening)."""
+    import bmesh
+    out = []
+    for (sock, a, b) in infills:
+        bm = bmesh.new()
+        bm.from_mesh(lm.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for i, f in enumerate(bm.faces) if not (a <= i < b)], context="FACES")
+        nm = bpy.data.meshes.new(f"{prefix}{sock}")
+        bm.to_mesh(nm)
+        bm.free()
+        ob = bpy.data.objects.new(nm.name, nm)
+        bpy.context.scene.collection.objects.link(ob)
+        out.append(ob)
+        print(f"INFILL {nm.name} faces {len(nm.polygons)}")
+    if infills:
+        drop = set(i for (_, a, b) in infills for i in range(a, b))
+        bm = bmesh.new()
+        bm.from_mesh(lm.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for i, f in enumerate(bm.faces) if i in drop], context="FACES")
+        bm.to_mesh(lm.data)
+        bm.free()
+    return out
+
+
 def marker(name, c, n=(0, 0, 1)):
     b = G.Buf(name)
     n = V(n).normalized()
@@ -454,9 +558,12 @@ def main():
     with open(level_json, encoding="utf-8") as f:
         level = json.load(f)
     rooms = {r["roomId"]: r for r in level["rooms"]}
-    if room_id not in rooms:
-        raise SystemExit(f"no room {room_id} in {level_json}")
-    R = S.Room(rooms[room_id])
+    # C5M: "<roomId>@<variant>" compiles a second look of the same room (its own BoulleeRooms.json entry, folder and
+    # hash; e.g. Room_H1@Night, the dome hall entered from the crypt); the gameplay room is the part before the "@"
+    base_id = room_id.split("@")[0]
+    if base_id not in rooms:
+        raise SystemExit(f"no room {base_id} in {level_json}")
+    R = S.Room(rooms[base_id])
     R.level = level
     cfg = load_rooms_cfg(level["levelId"], room_id)
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(
@@ -464,39 +571,79 @@ def main():
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     B = {k: G.Buf(k) for k in ("lm", "vx", "vault", "fx", "occ")}
+    if R.hatches() and cfg.get("form", "box") not in S.HATCH_FORMS:
+        raise ValueError(f"{room_id}: form {cfg.get('form', 'box')} does not cut ceiling hatches")
+    if any(a.get("wall") != "Ceiling" for a in R.apertures) and cfg.get("form", "box") not in ("box", "vaultGallery"):
+        raise ValueError(f"{R.id}: wall apertures are cut by the box / vaultGallery forms only")
     rig = S.FORMS[cfg.get("form", "box")](B, R, cfg)
     rects = B["lm"].chart_rects()
+    # C5M (N5): a form may put the overhead parts in a separate "Roof" (light-mapped "roof" in the same atlas, unlit /
+    # emissive "roof_fx" kept out of the bake like fx); it is exported as its own object, not joined into the shell
+    roof_rects = B["roof"].chart_rects() if "roof" in B and not B["roof"].empty() else {}
+    if set(roof_rects) & set(rects):
+        raise ValueError(f"{room_id}: chart ids shared by the shell and the roof: {sorted(set(roof_rects) & set(rects))[:4]}")
+    rects.update(roof_rects)
     res, dens, placement = G.pack_charts(rects, density)
-    print(f"ATLAS {res} density {dens:.2f} texels/m, {len(rects)} charts, light-mapped area {B['lm'].area():.0f} m2, "
-          f"vertex-lit {B['vx'].area():.0f} m2")
+    print(f"ATLAS {res} density {dens:.2f} texels/m, {len(rects)} charts, light-mapped area "
+          f"{B['lm'].area() + (B['roof'].area() if roof_rects else 0):.0f} m2, vertex-lit {B['vx'].area():.0f} m2")
     objs = {"lm": B["lm"].build(placement, res)}
     for k in ("vx", "vault", "fx", "occ"):
         if not B[k].empty():
             objs[k] = B[k].build()
+    roof = {}
+    if roof_rects:
+        roof["roof"] = B["roof"].build(placement, res)
+    if "roof_fx" in B and not B["roof_fx"].empty():
+        roof["roof_fx"] = B["roof_fx"].build()
+        roof["roof_fx"].hide_render = True
     for o in [objs.get("vx"), objs.get("vault")]:
         if o is not None:
             o.data.set_sharp_from_angle(angle=math.radians(40))
-    tris = {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in objs.items() if k != "occ"}
+    tris = {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in list(objs.items()) + list(roof.items()) if k != "occ"}
     if "fx" in objs:
         objs["fx"].hide_render = True     # stars and the sky disc are not in the bake (the disc would close the oculus)
     tb = time.time()
-    img, stats = bake([objs["lm"]], [objs["occ"]] if "occ" in objs else [], [objs[k] for k in ("vx", "vault") if k in objs],
-                      rig, level, cfg, res, samples, objs)
+    img, stats = bake([objs["lm"]] + ([roof["roof"]] if "roof" in roof else []), [objs["occ"]] if "occ" in objs else [],
+                      [objs[k] for k in ("vx", "vault") if k in objs], rig, level, cfg, res, samples, objs)
     bake_s = time.time() - tb
     save_exr(img, os.path.join(out, "Light.exr"))
     if "fx" in objs:
         objs["fx"].hide_render = False
+    if "roof_fx" in roof:
+        roof["roof_fx"].hide_render = False
     if "occ" in objs:
         bpy.data.objects.remove(objs.pop("occ"))
     stars = build_stars(rig["stars"]) if rig.get("stars") else None
     sky_stars = build_stars(rig["sky_stars"], "SkyStars") if rig.get("sky_stars") else None
+    blf = cfg.get("bookLightFloor", 0.0)
+    if getattr(B["vx"], "_book_groups", None) and (max(blf[:2]) if isinstance(blf, list) else blf) > 0:
+        tot, up = book_light_floor(objs["vx"], B["vx"]._book_groups, blf)
+        print(f"BAKE book light floor {cfg['bookLightFloor']}: {up} of {tot} book corners raised")
     rings = split_rings(objs["vault"], B["dome_rings"], B["dome_centre"]) if B.get("dome_rings") else []
+    rings += split_infills(objs["lm"], B.get("infills", []))
+    rings += split_infills(objs["vx"], B.get("fixture_parts", []), prefix="Stone_")
     for o in rings:
         a = o.data.color_attributes.get("Alb")
         if a is not None:
             o.data.color_attributes.remove(a)
         o.data.color_attributes.active_color = o.data.color_attributes["Col"]
         o.data.materials.append(bpy.data.materials.get("MAT_Boullee_Compiled") or bpy.data.materials.new("MAT_Boullee_Compiled"))
+    if roof:
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in roof.values():
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = roof.get("roof") or roof["roof_fx"]
+        if len(roof) > 1:
+            bpy.ops.object.join()
+        ro = bpy.context.active_object
+        ro.name = ro.data.name = "Roof"
+        ro.data.materials.clear()
+        a = ro.data.color_attributes.get("Alb")
+        if a is not None:
+            ro.data.color_attributes.remove(a)
+        ro.data.color_attributes.active_color = ro.data.color_attributes["Col"]
+        ro.data.materials.append(bpy.data.materials.get("MAT_Boullee_Compiled") or bpy.data.materials.new("MAT_Boullee_Compiled"))
+        rings.append(ro)
     markers = [marker(f"Opening_{sock}", c, n) for (sock, c, n) in R.openings()]
     markers += [marker("Axis_X", (1.0, 0.0, 0.5)), marker("Axis_Z", (0.0, 1.0, 0.5))]
     bpy.ops.object.select_all(action="DESELECT")
@@ -531,6 +678,7 @@ def main():
                     lightmap=res, texelsPerMetre=round(dens, 2), charts=len(rects),
                     lightMappedArea=round(B["lm"].area()), vertexLitArea=round(B["vx"].area()),
                     triangles=sum(tris.values()), partTriangles=tris, hiddenFixtures=rig.get("hidden_fixtures", []),
+                    hiddenParts=rig.get("hidden_parts", []),
                     openings=[o[0] for o in R.openings()], size=dict(x=R.sx, y=R.H, z=R.sy),
                     report=rig.get("report", {}), bakeStats=stats,
                     samples=samples, bakeSeconds=round(bake_s, 1), totalSeconds=round(time.time() - t_start, 1))
@@ -538,6 +686,12 @@ def main():
         manifest["realtimeSun"] = True
     if cfg.get("night"):
         manifest["night"] = True
+    if "shellSun" in cfg:      # C5M N5: the shell's share of the real-time (mirror) sun; the room stays a shadow hall
+        manifest["shellSun"] = float(cfg["shellSun"])
+    if "envFloor" in cfg:      # C5M N5: per-room probe-reflection floor (default 0.25 day / 0.04 night, BoulleeLevelStyle)
+        manifest["envFloor"] = float(cfg["envFloor"])
+    if cfg.get("variantDoors"):
+        manifest["variantDoors"] = list(cfg["variantDoors"])
     if stars is not None:
         import statistics
         fl = sorted(s_[1] for s_ in rig["stars"])
