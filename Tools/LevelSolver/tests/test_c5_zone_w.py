@@ -116,8 +116,14 @@ class ZoneWTests(unittest.TestCase):
             'traverse W1_E->H1_W']])
 
     def test_every_figure_and_the_rotation_are_needed(self):
-        for spec in ('reveal', 'rotate', 'traverse:W3_S') + tuple(f'reveal:{f}' for f in FIGURES):
+        for spec in ('reveal', 'rotate') + tuple(f'reveal:{f}' for f in FIGURES):
             self.assertFalse(analyze(self.solver, 0, forbid=spec)['solvable'], spec)
+
+    def test_latch_makes_the_hatch_drop_optional(self):
+        """Night line (contract §4.4, Q2): Sensor_W4 latches, so after lighting it in pose X- the player may turn the
+        cube back and leave through W3_E instead of dropping through W3_S (the loosening the contract names). The
+        shortest day solution is unchanged (test_zone_solve)."""
+        self.assertTrue(analyze(self.solver, 0, forbid='traverse:W3_S')['solvable'])
 
 
 if __name__ == '__main__':
