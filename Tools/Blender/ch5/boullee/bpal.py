@@ -165,6 +165,13 @@ KEYS = {
 }
 
 
+# C5M (S1 night): the open court's night dome, 32 bands from a moonlit horizon (ng0) to the deep zenith (ng31)
+for _j in range(32):
+    _t = _j / 31.0
+    _c = [round(a + (b - a) * (_t ** 0.7)) for a, b in ((0x34, 0x0C), (0x42, 0x13), (0x5C, 0x24))]
+    KEYS[f"nsky_g{_j}"] = (FLAT, "#%02X%02X%02X" % tuple(_c), None)
+
+
 FINISH = {"band": POLISHED, "tablet": POLISHED, "darkstone": POLISHED, "sill": POLISHED, "coping": HONED, "pit_coping": HONED,
           "pit": PIT, "pit_low": PIT, "pit_ledge": PIT, "pit_floor": PIT}
 

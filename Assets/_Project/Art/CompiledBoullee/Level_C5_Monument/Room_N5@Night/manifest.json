@@ -1,0 +1,179 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_N5@Night",
+ "hash": "35f144a36711ea60f122351ae1400dda08e3a4443d84ba3ce447d7bc2b9a9422",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "e21eecb4841ecf1cd1047481c56f8302a8ed2039ecb6b934ba52a18d23653073",
+ "form": "cenotaphSphere",
+ "lightmap": 2048,
+ "texelsPerMetre": 16.0,
+ "charts": 573,
+ "lightMappedArea": 4216,
+ "vertexLitArea": 176,
+ "triangles": 22086,
+ "partTriangles": {
+  "lm": 11385,
+  "vx": 3196,
+  "roof": 7361,
+  "roof_fx": 144
+ },
+ "hiddenFixtures": [
+  "N5_LandingS",
+  "N5_Base",
+  "N5_Top",
+  "N5_Gallery",
+  "N5_DoorLanding",
+  "N5_Stair01",
+  "N5_Stair02",
+  "N5_Stair03",
+  "N5_Stair04",
+  "N5_Stair05",
+  "N5_Stair06",
+  "N5_Stair07",
+  "N5_Stair08",
+  "N5_Stair09",
+  "N5_Stair10",
+  "N5_Stair11",
+  "N5_Stair12",
+  "N5_Stair13",
+  "N5_Stair14",
+  "N5_Stair15",
+  "N5_Stair16",
+  "N5_GStair01",
+  "N5_GStair02",
+  "N5_GStair03",
+  "N5_GStair04",
+  "N5_GStair05",
+  "N5_GStair06",
+  "N5_GStair07",
+  "N5_GStair08",
+  "N5_GStair09",
+  "N5_GStair10",
+  "N5_GStair11",
+  "N5_GStair12",
+  "N5_GStair13",
+  "N5_GStair14",
+  "N5_GStair15",
+  "N5_GStair16",
+  "N5_Pier01",
+  "N5_Pier02",
+  "N5_Pier03",
+  "N5_Pier04",
+  "N5_Pier05",
+  "N5_Pier06",
+  "N5_Pier07",
+  "N5_Pier08",
+  "N5_Pier09",
+  "N5_Pier10",
+  "N5_Pier11",
+  "N5_Pier12",
+  "N5_Pier13",
+  "N5_Pier14",
+  "N5_Pier15",
+  "N5_Pier16",
+  "N5_Pier17",
+  "N5_Pier18",
+  "N5_MirrorPost",
+  "N5_StarDisc",
+  "N5_Sarcophagus"
+ ],
+ "hiddenParts": [],
+ "openings": [
+  "Socket_N5_S",
+  "Socket_N5_N"
+ ],
+ "size": {
+  "x": 40.0,
+  "y": 40.0,
+  "z": 40.0
+ },
+ "report": {
+  "sunAperture": {
+   "row": 28,
+   "column": 91,
+   "cells": 3,
+   "phi": 11.37,
+   "hit": [
+    -3.575,
+    23.895,
+    -19.029
+   ]
+  },
+  "moonWindow": {
+   "row": 21,
+   "column": 91,
+   "cells": 3,
+   "phi": -10.95,
+   "hit": [
+    -3.047,
+    16.249,
+    -19.15
+   ]
+  },
+  "shaft": {
+   "x": -3.185,
+   "y": 26.002,
+   "z": -19.234,
+   "half": 1.442
+  },
+  "moonShaft": {
+   "x": -1.961,
+   "y": 17.046,
+   "z": -21.178,
+   "half": 1.387
+  },
+  "stars": 0,
+  "sphere": {
+   "radius": 19.75,
+   "centre": 20.0,
+   "rings": 52,
+   "segments": 128,
+   "cellsCut": 134,
+   "lowerFaces": 2152,
+   "upperFaces": 3307
+  },
+  "clearBoxes": 3,
+  "stoneFixtures": 58,
+  "stoneParts": [
+   "N5_Cornice",
+   "N5_Lintel"
+  ],
+  "pit": {
+   "compiled": true,
+   "bottom": 0.25,
+   "surface": 12.0
+  },
+  "infills": [
+   "Socket_N5_N"
+  ],
+  "night": true
+ },
+ "bakeStats": {
+  "max": 12.987736701965332,
+  "p10": 0.012681026943027973,
+  "p50": 0.05403060093522072,
+  "p90": 0.1620437502861023,
+  "p99": 0.27559080719947815,
+  "invalid": 5986
+ },
+ "samples": 512,
+ "bakeSeconds": 94.3,
+ "totalSeconds": 96.5,
+ "realtimeSun": true,
+ "night": true,
+ "shellSun": 0.3,
+ "envFloor": 0.04,
+ "starStats": {
+  "count": 120,
+  "fluxMedian": 0.05996,
+  "fluxMax": 0.449,
+  "brighterThanMag2": 20,
+  "band": 0,
+  "clusters": 0
+ },
+ "sunTravel": {
+  "x": -0.45696,
+  "y": -0.40696,
+  "z": 0.79093
+ }
+}

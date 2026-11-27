@@ -1,0 +1,75 @@
+{
+ "levelId": "Level_C5_Monument",
+ "roomId": "Room_S1@Night",
+ "hash": "f306d429fbdb715d77e2596c8fd097b8ebbcb09106926331fd7c0fe1633f68e5",
+ "styleVersion": "boullee-compiled-1",
+ "scriptVersion": "e21eecb4841ecf1cd1047481c56f8302a8ed2039ecb6b934ba52a18d23653073",
+ "form": "approachCourt",
+ "lightmap": 2048,
+ "texelsPerMetre": 16.0,
+ "charts": 41,
+ "lightMappedArea": 2898,
+ "vertexLitArea": 5592,
+ "triangles": 17782,
+ "partTriangles": {
+  "lm": 96,
+  "vx": 13500,
+  "fx": 4186
+ },
+ "hiddenFixtures": [],
+ "hiddenParts": [],
+ "openings": [
+  "Socket_S1_1"
+ ],
+ "size": {
+  "x": 14.0,
+  "y": 16.0,
+  "z": 28.0
+ },
+ "report": {
+  "grade": 3.0,
+  "gradins": 6,
+  "outerGround": 9.0,
+  "facade": {
+   "halfWidth": 22.0,
+   "height": 21.0
+  },
+  "infills": [
+   "Socket_S1_1"
+  ],
+  "stoneFixtures": 0,
+  "stars": 900,
+  "moon": [
+   70.19,
+   -121.49,
+   62.51
+  ],
+  "lanterns": 2,
+  "night": true
+ },
+ "bakeStats": {
+  "max": 1.6279633045196533,
+  "p10": 0.032081205397844315,
+  "p50": 0.12546692788600922,
+  "p90": 0.20913586020469666,
+  "p99": 0.40969496965408325,
+  "invalid": 7393
+ },
+ "samples": 512,
+ "bakeSeconds": 45.6,
+ "totalSeconds": 45.9,
+ "night": true,
+ "starStats": {
+  "count": 900,
+  "fluxMedian": 0.00785,
+  "fluxMax": 0.559,
+  "brighterThanMag2": 20,
+  "band": 0,
+  "clusters": 0
+ },
+ "sunTravel": {
+  "x": -0.45696,
+  "y": -0.40696,
+  "z": 0.79093
+ }
+}

@@ -89,7 +89,11 @@ def load_rooms_cfg(level_id, room_id):
                      # C5M W2 round 3 (bshapes.library_round3 / library_colonnade / book_blocks / balustrade_bay)
                      "round3", "paintKeep", "nearBooks", "colonnadeFrom", "colonnadeDepth", "colonnadeRadius",
                      "antaWidth", "ladders", "ladderDepth", "caseKeys", "balustradeRail", "balustradeDepth",
-                     "balusterRadius", "balusterPitch", "frozenParts"}
+                     "balusterRadius", "balusterPitch", "frozenParts",
+                     # C5M S1 night (bshapes.approach_court): dome stars, lanterns on the facade piers
+                     "starCount", "lanternHeight", "lanternPower", "lanternColour",
+                     # C5M N5 night (bshapes.cenotaph_sphere): the moon window
+                     "moonWindowCells", "moonWindowThroat", "apertureStars"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")

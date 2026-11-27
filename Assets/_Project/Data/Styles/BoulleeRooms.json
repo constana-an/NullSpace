@@ -534,6 +534,241 @@
       ],
       "skylightStars": 30.0,
       "doorLampPower": 6.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_E1@Night",
+      "form": "vaultGallery",
+      "floor": "slab_floor",
+      "night": true,
+      "variantDoors": [],
+      "sun": {
+        "x": -0.457,
+        "y": -0.407,
+        "z": 0.791
+      },
+      "sunStrength": 0.8,
+      "sunColour": [
+        0.62,
+        0.72,
+        1.0
+      ],
+      "skyStrength": 0.12,
+      "skyColour": [
+        0.35,
+        0.45,
+        0.75
+      ],
+      "vaultFillPower": 60.0,
+      "vaultFillColour": [
+        0.55,
+        0.65,
+        0.95
+      ],
+      "doorLampPower": 2.0,
+      "nightLamps": {
+        "height": 3.2,
+        "clear": 0.5,
+        "power": 30.0,
+        "colour": [
+          1.0,
+          0.6,
+          0.28
+        ]
+      }
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_S1@Night",
+      "form": "approachCourt",
+      "fixtureParts": true,
+      "grade": 3.0,
+      "gradins": 6,
+      "gradinRise": 1.0,
+      "gradinTread": 1.6,
+      "copingDepth": 0.18,
+      "night": true,
+      "variantDoors": [],
+      "sun": {
+        "x": -0.457,
+        "y": -0.407,
+        "z": 0.791
+      },
+      "sunStrength": 0.8,
+      "sunColour": [
+        0.62,
+        0.72,
+        1.0
+      ],
+      "skyStrength": 0.12,
+      "skyColour": [
+        0.35,
+        0.45,
+        0.75
+      ],
+      "bouncePower": 6.0,
+      "bounceColour": [
+        0.6,
+        0.68,
+        0.9
+      ],
+      "lanternPower": 90.0,
+      "moonDisc": 1.6,
+      "starCount": 900
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_D2@Night",
+      "form": "cryptHall",
+      "floor": "slab_floor",
+      "pitDepth": 12.0,
+      "oculusSize": 2.6,
+      "oculusThroat": 1.2,
+      "night": true,
+      "nightSky": true,
+      "variantDoors": [],
+      "sunStrength": 0.0,
+      "skyStrength": 0.05,
+      "skyColour": [
+        0.35,
+        0.45,
+        0.75
+      ],
+      "fillPower": 900.0,
+      "fillColour": [
+        0.55,
+        0.65,
+        0.95
+      ],
+      "bouncePower": 600.0,
+      "bounceColour": [
+        0.6,
+        0.68,
+        0.9
+      ],
+      "doorLampPower": 35.0,
+      "diffuseBounces": 6,
+      "skylightStars": 30.0
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_N5@Night",
+      "form": "cenotaphSphere",
+      "envFloor": 0.04,
+      "shellSun": 0.3,
+      "sphereRadius": 19.75,
+      "sphereCentre": 20.0,
+      "clearBoxes": [
+        [
+          -20.0,
+          20.0,
+          -20.0,
+          -13.0,
+          12.0,
+          16.5
+        ],
+        [
+          4.0,
+          20.0,
+          14.0,
+          20.0,
+          16.0,
+          19.6
+        ],
+        [
+          4.0,
+          18.0,
+          17.0,
+          20.0,
+          16.0,
+          23.6
+        ]
+      ],
+      "stoneParts": [
+        "N5_Lintel",
+        "N5_Cornice"
+      ],
+      "sarcophagus": "N5_Sarcophagus",
+      "segments": 128,
+      "apertureCells": 3,
+      "oculusThroat": 2.0,
+      "starCount": 0,
+      "starSize": [
+        0.05,
+        0.13
+      ],
+      "starCone": 16.0,
+      "fillPos": [
+        0.0,
+        -2.0,
+        21.0
+      ],
+      "fillSize": 10.0,
+      "fillPower": 900.0,
+      "bouncePower": 500.0,
+      "doorLampPower": 35.0,
+      "walkLamps": [
+        [
+          12.0,
+          17.0,
+          19.3,
+          90.0
+        ],
+        [
+          18.5,
+          15.5,
+          19.3,
+          60.0
+        ],
+        [
+          6.3,
+          18.5,
+          23.3,
+          60.0
+        ],
+        [
+          -15.0,
+          -16.5,
+          16.2,
+          60.0
+        ],
+        [
+          15.0,
+          -16.5,
+          16.2,
+          60.0
+        ]
+      ],
+      "night": true,
+      "variantDoors": [],
+      "sun": {
+        "x": -0.457,
+        "y": -0.407,
+        "z": 0.791
+      },
+      "sunStrength": 0.8,
+      "sunColour": [
+        0.62,
+        0.72,
+        1.0
+      ],
+      "skyStrength": 0.05,
+      "skyColour": [
+        0.35,
+        0.45,
+        0.75
+      ],
+      "fillColour": [
+        0.55,
+        0.65,
+        0.95
+      ],
+      "bounceColour": [
+        0.6,
+        0.68,
+        0.9
+      ],
+      "apertureStars": 60
     }
   ]
 }

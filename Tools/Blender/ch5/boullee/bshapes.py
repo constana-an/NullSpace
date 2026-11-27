@@ -728,29 +728,85 @@ def approach_court(B, R, cfg):
     # the sky: an unlit dome over the court (the style's camera background is the interiors' near-black), banded from
     # the horizon to the zenith; a skirt down to the floor level closes it under the outer ground's edge
     SR = cfg.get("skyRadius", 160.0)
+    night = bool(cfg.get("night"))
+    sky_pre = "nsky_g" if night else "sky_g"
     n_s, n_r = 64, 32
     ring = lambda e: [V((SR * math.cos(e) * math.cos(2 * math.pi * i / n_s), SR * math.cos(e) * math.sin(2 * math.pi * i / n_s),
                          SR * math.sin(e))) for i in range(n_s)]
     for j in range(n_r):
         e0, e1 = (math.pi / 2) * j / n_r, (math.pi / 2) * (j + 1) / n_r
         r0, r1 = ring(e0), ring(e1)
-        key = f"sky_g{min(31, int(32 * (j + 0.5) / n_r))}"
+        key = f"{sky_pre}{min(31, int(32 * (j + 0.5) / n_r))}"
         for i in range(n_s):
             q = [r0[i], r0[(i + 1) % n_s], r1[(i + 1) % n_s], r1[i]]
             B["fx"].poly(q, key, [(0, 0)] * 4, -(q[0] + q[2]) / 2, P.UNLIT)
     r0 = ring(0.0)
     for i in range(n_s):
         a, b = r0[i], r0[(i + 1) % n_s]
-        B["fx"].poly([a - V((0, 0, SR * 0.2)), b - V((0, 0, SR * 0.2)), b, a], "sky_g0", [(0, 0)] * 4, -(a + b) / 2, P.UNLIT)
+        B["fx"].poly([a - V((0, 0, SR * 0.2)), b - V((0, 0, SR * 0.2)), b, a], sky_pre + "0", [(0, 0)] * 4, -(a + b) / 2, P.UNLIT)
     hidden_fixtures = stone_fixtures(B, R, cfg)
     lights = []
     if cfg.get("bouncePower", 0.0) > 0:        # the sunlit paving's warm bounce on the shaded walls
         lights.append(dict(kind="area", pos=(0, 0, 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.7,
-                           power=cfg["bouncePower"], colour=(1.0, 0.90, 0.78)))
+                           power=cfg["bouncePower"], colour=_col(cfg, "bounceColour", (1.0, 0.90, 0.78))))
     report = dict(grade=G0, gradins=n_st, outerGround=round(zg, 3), facade=dict(halfWidth=FW, height=FH),
                   infills=[i[0] for i in infill], stoneFixtures=len(hidden_fixtures))
-    return dict(lights=lights, sky=True, sun=True, portals=[], hidden_fixtures=hidden_fixtures, hidden_parts=[],
-                report=report)
+    rig = dict(lights=lights, sky=True, sun=True, portals=[], hidden_fixtures=hidden_fixtures, hidden_parts=[],
+               report=report)
+    if night:
+        # C5M night (S1): stars and the moon on the dome, a bronze lantern on each facade pier (the court never goes
+        # black: the lanterns light the door zone and the paving in front of it)
+        rig["stars"] = court_stars(cfg, SR * 0.97)
+        report["stars"] = len(rig["stars"])
+        mt = cfg.get("sun")
+        if mt and cfg.get("moonDisc", 1.6) > 0:
+            md = -V((mt["x"], mt["z"], mt["y"])).normalized()          # Unity travel -> Blender, towards the moon
+            if md.z > 0.05:
+                c = md * SR * 0.96
+                r_ = SR * 0.96 * math.tan(math.radians(cfg.get("moonDisc", 1.6)))
+                t1 = md.orthogonal().normalized()
+                t2 = md.cross(t1).normalized()
+                disc = [c + (t1 * math.cos(2 * math.pi * k / 24) + t2 * math.sin(2 * math.pi * k / 24)) * r_ for k in range(24)]
+                B["fx"].poly(disc, "moon", [(0, 0)] * 24, tuple(-md), P.EMISSIVE)
+                report["moon"] = [round(v, 2) for v in c]
+        lz, lp = cfg.get("lanternHeight", 3.4), cfg.get("lanternPower", 90.0)
+        for sx in (-1, 1):
+            x = sx * px
+            f = hy - pp - 0.004                                         # the pier's front face
+            a, b = V((0.16, 0, 0)), V((0, 0, 0.26))
+            c = V((x, f, lz))
+            B["fx"].poly([c - a - b, c + a - b, c + a + b, c - a + b], "lens", [(0, 0)] * 4, (0, -1, 0), P.EMISSIVE)
+            _cbox(vx, pt, U, Z, Nf, x - 0.24, x + 0.24, lz + 0.26, lz + 0.36, pp, pp + 0.16, "brass",
+                  ("front", "top", "bottom", "left", "right"))
+            lights.append(dict(kind="area", pos=(x, f - 0.3, lz), dir=(0, -0.6, -1), size=0.5, power=lp,
+                               colour=_col(cfg, "lanternColour", (1.0, 0.62, 0.32))))
+        report["lanterns"] = 2
+        report["night"] = True
+        if cfg.get("sunColour"):
+            rig["sunColour"] = tuple(cfg["sunColour"])
+        if cfg.get("skyColour"):
+            rig["skyColour"] = tuple(cfg["skyColour"])
+    return rig
+
+
+def court_stars(cfg, radius):
+    """C5M (S1 night): field stars over the court's sky dome (Blender axes, the court's centre), elevations 5-90 deg,
+    in build_stars' format; magnitudes and colours as skylight_stars; cfg starCount (default 900), seeded."""
+    import random
+    rng = random.Random(cfg.get("starSeed", 23) * 7919)
+    lo, hi, kk = 0.5, cfg.get("starFaintest", 6.0), 0.42
+    out = []
+    for _ in range(int(cfg.get("starCount", 900))):
+        z = math.sin(math.radians(5.0)) + (1 - math.sin(math.radians(5.0))) * rng.random()   # uniform on the cap
+        az = 2 * math.pi * rng.random()
+        rr = math.sqrt(max(0.0, 1 - z * z))
+        p = (radius * rr * math.cos(az), radius * rr * math.sin(az), radius * z)
+        a, b = 10 ** (kk * lo), 10 ** (kk * hi)
+        m = math.log10(a + (b - a) * rng.random()) / kk
+        t = rng.random()
+        c = (0.82 + 0.18 * t, 0.86 + 0.08 * t, 1.0) if rng.random() < 0.6 else (1.0, 0.90 + 0.06 * t, 0.78 + 0.12 * t)
+        out.append((p, 10 ** (-0.4 * m), c, rng.random(), 0, -1.0))
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ box room
@@ -1734,6 +1790,7 @@ def flat_oculus_ceiling(B, R, cfg, oc, OS, THROAT, sun, ix0, ix1, iy0, iy1, H, e
     C5M: extra_holes (x0, x1, y0, y1) are cut too (D2's ceiling hatch)."""
     lm, fx = B["lm"], B["fx"]
     Z = V((0, 0, 1))
+    night_sky = bool(cfg.get("night") and cfg.get("nightSky"))
     # A5: a coffered ceiling inside the cornice (about 2.6 m coffers); the coffers round the oculus stay flat
     holes = ([(oc.x - OS / 2, oc.x + OS / 2, oc.y - OS / 2, oc.y + OS / 2)] if oc else []) + list(extra_holes)
     report = dict(coffers=coffered_ceiling(B, ix0, ix1, iy0, iy1, H, max(1, round((ix1 - ix0) / 2.6)),
@@ -1759,9 +1816,15 @@ def flat_oculus_ceiling(B, R, cfg, oc, OS, THROAT, sun, ix0, ix1, iy0, iy1, H, e
                 cu, cw = (u0 + u1) / 2, (w0 + w1) / 2
                 t = 0.5 + 0.5 * max(-1.0, min(1.0, (cu * sx + cw * sy) / 1.2))     # 1 toward the sun
                 key = "sky_hi" if t > 0.72 else ("sky" if t > 0.4 else "sky_lo")
+                if night_sky:
+                    key = "night_sky"
                 q = [V((oc.x + a * u0, oc.y + a * w0, H + THROAT)), V((oc.x + a * u1, oc.y + a * w0, H + THROAT)),
                      V((oc.x + a * u1, oc.y + a * w1, H + THROAT)), V((oc.x + a * u0, oc.y + a * w1, H + THROAT))]
                 fx.poly(q, key, [(0, 0)] * 4, (0, 0, -1), P.UNLIT)
+        if night_sky:          # C5M night (D2): a few stars just under the oculus' night sky
+            B.setdefault("skylight_stars", []).extend(
+                skylight_stars(cfg, oc.x - a, oc.x + a, oc.y - a, oc.y + a, H + THROAT - 0.03, 2))
+            report["night"] = True
         # Unity axes, room-local: where the style's shaft starts (oculus throat) and its half size
         report["shaft"] = dict(x=round(oc.x, 3), y=round(H + THROAT * 0.5, 3), z=round(oc.y, 3), half=round(a, 3))
 
@@ -2677,8 +2740,14 @@ def crypt_hall(B, R, cfg):
                            colour=_col(cfg, "lampColour", (1.0, 0.74, 0.46))))
     report.update(pit=dict(compiled=True, bottom=round(zb, 3), surface=round(zp, 3)), stoneFixtures=len(stone_ids),
                   pierRuns=sum(1 for b in blocks if b[3][0] == "caster"), hatches=[h[4]["socketId"] for h in hatches])
-    return dict(lights=lights, sky=True, sun=True, report=report, realtime_sun=True, portals=portals,
-                hidden_fixtures=stone_ids, hidden_parts=hidden_parts)
+    rig = dict(lights=lights, sky=True, sun=True, report=report, realtime_sun=True, portals=portals,
+               hidden_fixtures=stone_ids, hidden_parts=hidden_parts)
+    if B.get("skylight_stars"):
+        rig["stars"] = B["skylight_stars"]
+    for k in ("sunColour", "skyColour"):
+        if cfg.get(k):
+            rig[k] = tuple(cfg[k])
+    return rig
 
 
 # ------------------------------------------------------------------------------------------------ C5M library hall
@@ -3855,24 +3924,41 @@ def cenotaph_sphere(B, R, cfg):
     report, portals = {}, []
     hole = set()
     hit_ij = None
-    if mirrors:
+    night = bool(cfg.get("night"))
+
+    def sphere_aperture(upd, na):
+        """(hit, (j0, i0, na), cells): the n x n cells round where the ray from the mirror along upd leaves the sphere."""
         mc = rel(_u2b(mirrors[0]["position"]))
         d0 = mc - C
-        qb_ = 2 * d0.dot(up)
+        qb_ = 2 * d0.dot(upd)
         qc_ = d0.dot(d0) - RS * RS
         t_ = (-qb_ + math.sqrt(max(0.0, qb_ * qb_ - 4 * qc_))) / 2
-        hit = mc + up * t_
-        hp = math.asin(max(-1.0, min(1.0, (hit.z - C.z) / RS)))
-        ht = math.atan2(hit.y, hit.x) % (2 * math.pi)
+        hit_ = mc + upd * t_
+        hp_ = math.asin(max(-1.0, min(1.0, (hit_.z - C.z) / RS)))
+        ht_ = math.atan2(hit_.y, hit_.x) % (2 * math.pi)
+        j0_ = int(round((hp_ + math.pi / 2) / (math.pi / NR) - na / 2))
+        i0_ = int(round(ht_ / (2 * math.pi / NS) - na / 2)) % NS
+        return hit_, hp_, (j0_, i0_, na), {(j0_ + a, (i0_ + b) % NS) for a in range(na) for b in range(na)}
+
+    moon_ij = None
+    if mirrors:
         na = cfg.get("apertureCells", 3)
-        fj = (hp + math.pi / 2) / (math.pi / NR)
-        fi = ht / (2 * math.pi / NS)
-        j0 = int(round(fj - na / 2))
-        i0 = int(round(fi - na / 2)) % NS
-        hit_ij = (j0, i0, na)
-        hole = {(j0 + a, (i0 + b) % NS) for a in range(na) for b in range(na)}
+        hit, hp, hit_ij, hole = sphere_aperture(up, na)
+        j0, i0 = hit_ij[0], hit_ij[1]
         report["sunAperture"] = dict(row=j0, column=i0, cells=na, phi=round(math.degrees(hp), 2),
                                      hit=[round(hit.x, 3), round(hit.z, 3), round(hit.y, 3)])
+        if night and cfg.get("sun"):
+            # C5M night (N5): the moon window, an art-only opening where the moonlight on its way to the mirror crosses
+            # the sphere (Level_C5_Night §2.2 4: the gameplay moon is not occluded; the window makes it read)
+            mt = cfg["sun"]
+            mup = -V((mt["x"], mt["z"], mt["y"])).normalized()
+            mhit, mhp, moon_ij, mcells = sphere_aperture(mup, cfg.get("moonWindowCells", 3))
+            if mcells & hole:
+                raise ValueError(f"{R.id}: the moon window overlaps the sun oculus")
+            hole |= mcells
+            report["moonWindow"] = dict(row=moon_ij[0], column=moon_ij[1], cells=moon_ij[2],
+                                        phi=round(math.degrees(mhp), 2),
+                                        hit=[round(mhit.x, 3), round(mhit.z, 3), round(mhit.y, 3)])
     cut = 0
     lower = upper = 0
     for j in range(NR):
@@ -3915,32 +4001,50 @@ def cenotaph_sphere(B, R, cfg):
                     upper += 1
                 else:
                     lower += 1
-    # the oculus' throat (along the sun) and its sky
-    THROAT = cfg.get("oculusThroat", 2.0)
+    # the oculus' throat (along the sun) and its sky; at night the moon window's too (shorter: it opens low on the
+    # south, toward the cube's wall)
+    apertures_ = []
     if hit_ij:
-        j0, i0, na = hit_ij
+        apertures_.append((hit_ij, up, cfg.get("oculusThroat", 2.0), "sun"))
+    if moon_ij:
+        apertures_.append((moon_ij, mup, cfg.get("moonWindowThroat", 0.6), "moon"))
+    for (ap_ij, upd, THROAT, which) in apertures_:
+        j0, i0, na = ap_ij
+        up_ = upd
         O = [sp(j0, i0), sp(j0, i0 + na), sp(j0 + na, i0 + na), sp(j0 + na, i0)]
         cc = sum(O, V()) / 4
         zt = max(p_.z for p_ in O) + THROAT
-        T = [p_ + up * ((zt - p_.z) / up.z) for p_ in O]
+        T = [p_ + up_ * ((zt - p_.z) / up_.z) for p_ in O]
         for k in range(4):
             p_, q_ = O[k], O[(k + 1) % 4]
             inward = (cc - (p_ + q_) / 2).normalized()
             Uq = (q_ - p_).normalized()
             Wq = (T[k] - p_) - Uq * (T[k] - p_).dot(Uq)
-            G.planar(roof, [p_, q_, T[(k + 1) % 4], T[k]], "entab", inward, Uq, Wq.normalized(), ("throat", k))
+            G.planar(roof, [p_, q_, T[(k + 1) % 4], T[k]], "entab", inward, Uq, Wq.normalized(), ("throat", which, k))
         bil = lambda u, w: (T[0].lerp(T[1], u)).lerp(T[3].lerp(T[2], u), w)
         n_g = 6
         for gi in range(n_g):
             for gj in range(n_g):
                 u0, u1, w0, w1 = gi / n_g, (gi + 1) / n_g, gj / n_g, (gj + 1) / n_g
-                key = "sky_hi" if (gi + gj) > n_g else "sky"
-                rfx.poly([bil(u0, w0), bil(u1, w0), bil(u1, w1), bil(u0, w1)], key, [(0, 0)] * 4, sun, P.UNLIT)
+                key = "night_sky" if night else ("sky_hi" if (gi + gj) > n_g else "sky")
+                rfx.poly([bil(u0, w0), bil(u1, w0), bil(u1, w1), bil(u0, w1)], key, [(0, 0)] * 4, -up_, P.UNLIT)
+        if night:
+            # a few stars just inside the night sky of the opening (build_stars' format, in the roof's frame)
+            import random as _rnd
+            rr_ = _rnd.Random(cfg.get("starSeed", 5) * 31 + len(apertures_) + j0)
+            sky_stars_ = B.setdefault("aperture_stars", [])
+            for _ in range(int(cfg.get("apertureStars", 24))):
+                q_ = bil(0.1 + 0.8 * rr_.random(), 0.1 + 0.8 * rr_.random()) - up_ * 0.03
+                m_ = 0.5 + 3.5 * rr_.random() ** 0.6
+                sky_stars_.append((tuple(q_), 10 ** (-0.4 * m_), (0.9, 0.93, 1.0), rr_.random(), 0, -1.0))
         mid = (sum(O, V()) + sum(T, V())) / 8
         half = min((O[1] - O[0]).length, (O[3] - O[0]).length) / 2
-        report["shaft"] = dict(x=round(mid.x, 3), y=round(mid.z, 3), z=round(mid.y, 3), half=round(half, 3))
+        if which == "sun":
+            report["shaft"] = dict(x=round(mid.x, 3), y=round(mid.z, 3), z=round(mid.y, 3), half=round(half, 3))
+        else:
+            report["moonShaft"] = dict(x=round(mid.x, 3), y=round(mid.z, 3), z=round(mid.y, 3), half=round(half, 3))
         tc = sum(T, V()) / 4
-        portals.append(dict(pos=tuple(tc + up * 0.05), size=2 * half, shape="SQUARE", dir=tuple(sun)))
+        portals.append(dict(pos=tuple(tc + up_ * 0.05), size=2 * half, shape="SQUARE", dir=tuple(-up_)))
         # the throat's outside: a bake-only sleeve so no sky leaks round it
         for k in range(4):
             p_, q_ = O[k], O[(k + 1) % 4]
@@ -3973,6 +4077,8 @@ def cenotaph_sphere(B, R, cfg):
         if in_clear(p_ + d_ * 0.05) or in_solid(p_):
             continue
         if oc_dir is not None and d_.dot(oc_dir) > math.cos(math.radians(9.0)):
+            continue
+        if moon_ij and d_.dot((mhit - C).normalized()) > math.cos(math.radians(9.0)):
             continue
         if any((p_ - e).normalized().dot(v) > cone for (e, v) in cones):
             continue
@@ -4019,8 +4125,16 @@ def cenotaph_sphere(B, R, cfg):
                   clearBoxes=len(clears), stoneFixtures=len(hidden), stoneParts=sorted(stone_parts),
                   pit=dict(compiled=True, bottom=round(C.z - RS, 3), surface=cfg.get("pitSurface", 12.0)),
                   infills=[i[0] for i in infill])
-    return dict(lights=lights, sky=True, sun=True, report=report, realtime_sun=cfg.get("realtimeSun", True),
-                portals=portals, hidden_fixtures=hidden, hidden_parts=[])
+    rig = dict(lights=lights, sky=True, sun=True, report=report, realtime_sun=cfg.get("realtimeSun", True),
+               portals=portals, hidden_fixtures=hidden, hidden_parts=[])
+    if B.get("aperture_stars"):
+        rig["stars"] = B["aperture_stars"]
+    if night:
+        report["night"] = True
+        for k in ("sunColour", "skyColour"):
+            if cfg.get(k):
+                rig[k] = tuple(cfg[k])
+    return rig
 
 
 def _shadow_walk(level, surf, R, rel, zs, support=0.34):

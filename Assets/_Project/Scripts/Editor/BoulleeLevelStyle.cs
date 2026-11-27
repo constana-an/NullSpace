@@ -147,7 +147,13 @@ namespace NullSpace.EditorTools
             {
                 Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
                 Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
-                Renderer day = geometry.Find(ShellName)?.GetComponent<Renderer>();
+                // the day look: the shell, plus its roof when it has one (N5: the star holes are in it; hidden at night)
+                var day = new List<Renderer>();
+                foreach (string n in new[] { ShellName, RoofName })
+                {
+                    Renderer dr = geometry.Find(n)?.GetComponent<Renderer>();
+                    if (dr != null) day.Add(dr);
+                }
                 var b = new Bounds(root.TransformPoint(new Vector3(0f, room.size.y * 0.5f, 0f)), room.size + Vector3.one * 0.4f);
                 GameObject dayVolume = UnityEngine.Object.FindObjectsByType<BoulleeRoomGrade>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
                     .Where(g => g.Room.Contains(b.center)).Select(g => g.gameObject).FirstOrDefault();
@@ -177,7 +183,7 @@ namespace NullSpace.EditorTools
                 var go = new GameObject(BoulleeHallVariant.ObjectName);
                 go.transform.SetParent(root, false);
                 var variant = go.AddComponent<BoulleeHallVariant>();
-                variant.Configure(root.GetComponent<RoomShell>(), b, day != null ? new[] { day } : Array.Empty<Renderer>(),
+                variant.Configure(root.GetComponent<RoomShell>(), b, day.ToArray(),
                     nightParts, dayVolume, nv, nightGrade, centres.ToArray(), isNight.ToArray());
 
                 var tinted = new List<Renderer>();
@@ -275,6 +281,9 @@ namespace NullSpace.EditorTools
             SetupShellRenderer(renderer, root, asset);
             renderer.enabled = false;
             var looks = new List<Renderer> { renderer };
+            // C5M night (N5): the night look's own overhead part (the moon window, no star holes)
+            Renderer roof = AddRoof(geometry, room, parts, best, renderer.sharedMaterial, $"{RoofName}{VariantSeparator}{variant}");
+            if (roof != null) { roof.enabled = false; looks.Add(roof); }
             MeshFilter stars = parts.FirstOrDefault(p => p.name == StarsName);
             if (stars != null)
             {
@@ -382,15 +391,16 @@ namespace NullSpace.EditorTools
 
         /// <summary>C5M (N5): the overhead part drawn by its own renderer, a copy of the shell's material (same atlas)
         /// at <see cref="RoofRenderQueue"/>. Never a collider.</summary>
-        static void AddRoof(Transform geometry, RoomLayout room, MeshFilter[] parts, Matrix4x4 best, Material shellMaterial)
+        static Renderer AddRoof(Transform geometry, RoomLayout room, MeshFilter[] parts, Matrix4x4 best, Material shellMaterial,
+            string name = RoofName)
         {
             MeshFilter part = parts.FirstOrDefault(p => p.name == RoofPartName);
-            if (part == null) return;
+            if (part == null) return null;
             Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{shellMaterial.name}_Roof", ShellShader);
             mat.CopyPropertiesFromMaterial(shellMaterial);
             mat.renderQueue = RoofRenderQueue;
             EditorUtility.SetDirty(mat);
-            var go = new GameObject(RoofName);
+            var go = new GameObject(name);
             go.transform.SetParent(geometry, false);
             SetLocal(go.transform, best * LocalOf(part));
             go.AddComponent<MeshFilter>().sharedMesh = part.sharedMesh;
@@ -398,7 +408,8 @@ namespace NullSpace.EditorTools
             r.sharedMaterial = mat;
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
-            Debug.Log($"[BoulleeLevelStyle] {room.roomId}: roof ({part.sharedMesh.triangles.Length / 3} tris, queue {RoofRenderQueue})");
+            Debug.Log($"[BoulleeLevelStyle] {room.roomId}: {name} ({part.sharedMesh.triangles.Length / 3} tris, queue {RoofRenderQueue})");
+            return r;
         }
 
         /// <summary>C5M (S1): Room.fbx part with a concealed door's stone infill (flush with the wall, the shell's atlas).</summary>
