@@ -27,6 +27,8 @@ namespace NullSpace.EditorTools
             ComicLevelStyle.StyleName, ComicCompiledStyle.StyleName,
             // chapter 4 school (ArtBible/Chapter4_School_Direction.md): Greybox + Blender-compiled, light-baked rooms
             SchoolLevelStyle.StyleName,
+            // chapter 5 Boullée (ArtBible/Chapter5_Boullee_Direction.md): Greybox + Blender-compiled, light-baked rooms
+            BoulleeLevelStyle.StyleName,
         };
 
         /// <summary>The style names LevelPresentationBuilder can build (Chapters.json validation, contract §1).</summary>

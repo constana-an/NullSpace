@@ -158,11 +158,11 @@ namespace NullSpace.Tests.EditMode
             Assert.IsFalse(table["ch4"].HasStructure, "ch4 is a single big level");
             CollectionAssert.AreEqual(new[] { "Level_C4_School" }, table["ch4"].Levels);
             Assert.AreEqual("School_v1", table["ch4"].Style);
-            // ch5 published 2026-11-24 (whole-level stage): one level, the monument; Greybox until the Boullée style is registered
+            // ch5 published 2026-11-24 (whole-level stage): one level, the monument; Boullée style from the art merge (2026-11-27, user)
             Assert.IsTrue(table["ch5"].IsPlayable, "ch5 published 2026-11-24");
             Assert.IsFalse(table["ch5"].HasStructure, "ch5 is a single big level");
             CollectionAssert.AreEqual(new[] { "Level_C5_Monument" }, table["ch5"].Levels);
-            Assert.AreEqual("Greybox", table["ch5"].Style);
+            Assert.AreEqual("Boullee_v1", table["ch5"].Style);
             Assert.AreEqual("Level_C5_Monument", LevelSequence.Levels[LevelSequence.Levels.Count - 1], "ch5 is the last chapter");
         }
 
