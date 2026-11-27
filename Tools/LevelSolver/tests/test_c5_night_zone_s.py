@@ -58,7 +58,7 @@ class ZoneSNightTests(unittest.TestCase):
         for p in (eye, a, b, C.v3(f['lookAt'])):
             self.assertIs(C.room_containing(self.raw['rooms'], p), self.yard)
         horizontal = np.linalg.norm((b - a)[[0, 2]])
-        self.assertLess(math.degrees(math.atan2(b[1] - a[1], horizontal)), 45)
+        self.assertLessEqual(math.degrees(math.atan2(b[1] - a[1], horizontal)), 42)
         local_eye = eye - C.v3(self.yard['position'])
         trigger_min, _ = C.door_trigger_zone(self.yard, self.yard['doors'][0])
         self.assertGreater(trigger_min[2] - local_eye[2], C.DEFAULT_POS)
@@ -157,12 +157,18 @@ class ZoneSNightTests(unittest.TestCase):
         for k in ('eye', 'from', 'to'):
             self.assertEqual(C.room_containing(self.raw['rooms'], C.v3(f2[k]))['roomId'], 'Room_S3')
 
-        # Same stand-grid check as Zone H. A visual resemblance from another spot
-        # does not meet the gameplay position tolerance.
+        # Same stand grid, exclusion ring and coverage threshold as Zone H.
         stand = stand_eyes(self.yard, boxes, [])
         dist = np.linalg.norm((stand - eyes[1])[:, [0, 2]], axis=1)
-        far = stand[dist > RING]
-        cov = coverage(far, ramp, night_paint)
-        flags = np.linalg.norm(far[cov >= COVER] - eyes[1], axis=1)
-        print(f'F_S3 alignment: {len(night_paint)} paint samples, {len(far)} off-ring stand spots, '
-              f'{len(flags)} visual findings, farthest {flags.max(initial=0):.2f} m')
+        off_ring = stand[dist > RING]
+        cov = coverage(off_ring, ramp, night_paint)
+        distances = np.linalg.norm(off_ring - eyes[1], axis=1)
+        flags = distances[cov >= COVER]
+        farthest = flags.max(initial=0)
+        worst_far_coverage = cov[distances > 5].max(initial=0)
+        report = (f'F_S3 alignment: {len(night_paint)} paint samples, {len(off_ring)} off-ring stand spots, '
+                  f'{len(flags)} visual findings, farthest {farthest:.2f} m, '
+                  f'worst coverage beyond 5 m {worst_far_coverage:.2%}')
+        print(report)
+        self.assertLessEqual(len(flags), 50, report)
+        self.assertLessEqual(farthest, 4.0, report)
