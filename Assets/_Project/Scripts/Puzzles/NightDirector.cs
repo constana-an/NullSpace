@@ -126,7 +126,10 @@ namespace NullSpace.Puzzles
 
         void OnArriving(string roomId, string socketId)
         {
-            TimeOfDay next = LevelTime.TimeAfterArrival(Clock.Current, roomId, socketId, Layout.timeSwitch);
+            // §10 rule C: the night door gives Night only once every timeSwitch.requires.latched source is latched.
+            PowerLatch latch = m_Graph != null ? m_Graph.Latch : null;
+            TimeOfDay next = LevelTime.TimeAfterArrival(Clock.Current, roomId, socketId, Layout.timeSwitch,
+                latch != null ? latch.IsLatched : (Func<string, bool>)null);
             if (next == Clock.Current) return;
             SwitchCount++;
             LastSwitchVia = socketId ?? "";

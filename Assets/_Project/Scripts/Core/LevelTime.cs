@@ -86,13 +86,16 @@ namespace NullSpace.Core
         /// <summary>
         /// §1.2 (check_ch5 / ch5_model.time_after_arrival): the time after the player arrives in
         /// <paramref name="arrivalRoomId"/> through its socket <paramref name="arrivalSocketId"/> (the exit socket of the
-        /// traversal). Arriving in the time-switch room: Night when the socket is one of its night doors, otherwise Day.
-        /// Arriving anywhere else, or a level without a time switch: unchanged.
+        /// traversal). Arriving in the time-switch room: Night when the socket is one of its night doors and (§10 rule C)
+        /// every source in <c>timeSwitch.requires.latched</c> is latched (<paramref name="isLatched"/>; null = none
+        /// latched); otherwise Day. Arriving anywhere else, or a level without a time switch: unchanged. Without
+        /// <c>requires</c> the latch state is not read (behaviour as before rule C).
         /// </summary>
-        public static TimeOfDay TimeAfterArrival(TimeOfDay current, string arrivalRoomId, string arrivalSocketId, TimeSwitchLayout ts)
+        public static TimeOfDay TimeAfterArrival(TimeOfDay current, string arrivalRoomId, string arrivalSocketId, TimeSwitchLayout ts,
+            Func<string, bool> isLatched = null)
         {
             if (ts == null || !ts.IsPresent || !string.Equals(arrivalRoomId, ts.roomId, StringComparison.Ordinal)) return current;
-            return ts.IsNightDoor(arrivalSocketId) ? TimeOfDay.Night : TimeOfDay.Day;
+            return ts.IsNightDoor(arrivalSocketId) && ts.NightAllowed(isLatched) ? TimeOfDay.Night : TimeOfDay.Day;
         }
 
         /// <summary>The saved spelling (<see cref="TimeOfDay"/> name).</summary>

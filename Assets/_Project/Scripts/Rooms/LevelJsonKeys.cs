@@ -37,7 +37,8 @@ namespace NullSpace.Rooms
         static readonly string[] CasterKeys = { "id", "roomId", "center", "size" };
         // Ch5_Night_Amendment §3
         static readonly string[] NightSunKeys = { "direction" };
-        static readonly string[] TimeSwitchKeys = { "roomId", "nightDoors" };
+        static readonly string[] TimeSwitchKeys = { "roomId", "nightDoors", "requires" };
+        static readonly string[] TimeSwitchRequiresKeys = { "latched" };
         static readonly string[] StarKeys = { "id", "zone", "trigger", "sensor", "when" };
         static readonly string[] TriggerKeys = { "roomId", "center", "size" };
         static readonly string[] NightGoalKeys = { "roomId", "center", "size" };
@@ -106,7 +107,19 @@ namespace NullSpace.Rooms
                 Keys(night, $"Level '{level}': sun night", NightSunKeys);
                 Vec(night, "direction", $"Level '{level}': sun night");
             }
-            if (root.Get("timeSwitch") is Obj timeSwitch) Keys(timeSwitch, $"Level '{level}': timeSwitch", TimeSwitchKeys);
+            if (root.Get("timeSwitch") is Obj timeSwitch)
+            {
+                Keys(timeSwitch, $"Level '{level}': timeSwitch", TimeSwitchKeys);
+                if (timeSwitch.Has("requires"))
+                {
+                    // check_ch5: keys first, then "requires" must carry a non-empty "latched" list (rule C). Checked here
+                    // because JsonUtility gives an empty / missing list exactly like no "requires" at all.
+                    object req = timeSwitch.Get("requires");
+                    if (req is Obj requires) Keys(requires, $"Level '{level}': timeSwitch requires", TimeSwitchRequiresKeys);
+                    if (!(req is Obj r && r.Get("latched") is List<object> latched && latched.Count > 0))
+                        throw new FormatException($"Level '{level}': timeSwitch.requires.latched must list at least one latch source.");
+                }
+            }
             if (root.Get("nightGoal") is Obj nightGoal)
             {
                 Keys(nightGoal, $"Level '{level}': nightGoal", NightGoalKeys);

@@ -122,6 +122,38 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void TimeAfterArrival_RuleC_NightDoorWaitsForEveryRequiredLatch()
+        {
+            var ts = new TimeSwitchLayout { roomId = "Room_H1", nightDoors = { "Socket_H1_D" } };
+            ts.requires.latched.AddRange(new[] { "Sensor_W4", "Plate_E5", "D3_Sensor" });
+            var latch = new PowerLatch(new[] { "Sensor_W4", "Plate_E5", "D3_Sensor" });
+            TimeOfDay Arrive(TimeOfDay now, string socket) =>
+                LevelTime.TimeAfterArrival(now, "Room_H1", socket, ts, latch.IsLatched);
+
+            Assert.AreEqual(TimeOfDay.Day, Arrive(TimeOfDay.Day, "Socket_H1_D"), "0 of 3 latched: day");
+            Assert.AreEqual(TimeOfDay.Day, LevelTime.TimeAfterArrival(TimeOfDay.Day, "Room_H1", "Socket_H1_D", ts), "no latch state = none latched");
+            latch.Observe("Sensor_W4", true);
+            latch.Observe("D3_Sensor", true);
+            Assert.AreEqual(TimeOfDay.Day, Arrive(TimeOfDay.Day, "Socket_H1_D"), "2 of 3 latched: day");
+            Assert.AreEqual(TimeOfDay.Day, Arrive(TimeOfDay.Night, "Socket_H1_D"), "2 of 3: the night door gives day even from night");
+            latch.Observe("Plate_E5", true);
+            Assert.AreEqual(TimeOfDay.Night, Arrive(TimeOfDay.Day, "Socket_H1_D"), "3 of 3 latched: night");
+            Assert.AreEqual(TimeOfDay.Day, Arrive(TimeOfDay.Night, "Socket_H1_S"), "a day door is day whatever is latched");
+            Assert.AreEqual(TimeOfDay.Night, LevelTime.TimeAfterArrival(TimeOfDay.Night, "Room_D1", "Socket_D1_A", ts, latch.IsLatched), "other rooms keep the time");
+            latch.Clear();
+            Assert.AreEqual(TimeOfDay.Day, Arrive(TimeOfDay.Day, "Socket_H1_D"), "a full restart clears the latches: day again");
+        }
+
+        [Test]
+        public void TimeAfterArrival_WithoutRequires_IgnoresLatches()
+        {
+            var ts = new TimeSwitchLayout { roomId = "Room_H1", nightDoors = { "Socket_H1_D" } };
+            Assert.IsTrue(ts.NightAllowed(null));
+            Assert.AreEqual(TimeOfDay.Night, LevelTime.TimeAfterArrival(TimeOfDay.Day, "Room_H1", "Socket_H1_D", ts, _ => false));
+            Assert.AreEqual(TimeOfDay.Night, LevelTime.TimeAfterArrival(TimeOfDay.Day, "Room_H1", "Socket_H1_D", ts, null));
+        }
+
+        [Test]
         public void LevelTime_TextRoundTrip()
         {
             Assert.IsTrue(LevelTime.TryParse(null, out TimeOfDay t) && t == TimeOfDay.Day);
