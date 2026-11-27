@@ -20,6 +20,7 @@ namespace NullSpace.EditorTools
     /// <list type="bullet">
     /// <item><c>Caster_&lt;id&gt;</c> (BoxCollider) / <c>Caster_&lt;id&gt;_Visual</c></item>
     /// <item><c>Mirror_&lt;id&gt;</c> (MirrorController) / <c>_Pivot/_Plate</c>, <c>_Pedestal</c> + <c>_PedestalCollider</c>,
+    /// <c>_Dais</c> / <c>_DaisB</c> + <c>_DaisCollider</c> / <c>_DaisColliderB</c> (the mirror's drum footprint, octagon),
     /// <c>_SunShaft</c>, <c>_Oculus</c>, <c>_ReflectedShaft</c></item>
     /// <item><c>Crank_&lt;id&gt;</c> (BoxCollider + MirrorCrank) / <c>Crank_&lt;id&gt;_Base</c>, <c>Crank_&lt;id&gt;_Wheel</c></item>
     /// <item><c>ShadowSurface_&lt;id&gt;</c> (ShadowSurface) / <c>_Surface</c> (mask shader), <c>_Fog_&lt;k&gt;</c>, <c>Collision</c>
@@ -32,6 +33,13 @@ namespace NullSpace.EditorTools
     {
         /// <summary>Kerb at a platform's chasm edge: boxes cannot be pushed over it (> MovableBody.MaxStepOver), the player steps over (≤ 0.3 m).</summary>
         public const float KerbHeight = 0.2f, KerbWidth = 0.15f;
+        /// <summary>
+        /// The mirror's dais: an octagonal drum (two square boxes, one turned 45°; apothem <see cref="DaisApothem"/>) from
+        /// the floor under the mirror up to <see cref="DaisTopBelowCentre"/> below the mirror centre. It matches the art
+        /// mirror's base (Tools/Blender/ch5/props/build_props.py: drum radius 1.0 m, top 1.12 m above a root 2.90 m below
+        /// the centre), so the player cannot walk into it (playtest 2026-11-27).
+        /// </summary>
+        public const float DaisApothem = 1.0f, DaisTopBelowCentre = 1.78f;
         public const int FogLayers = 6;
         const float FogSpacing = 1.0f;
         const float FogTop = 0.4f;
@@ -208,6 +216,36 @@ namespace NullSpace.EditorTools
                 col.transform.SetParent(root.transform, false);
                 col.transform.localPosition = center;
                 col.AddComponent<BoxCollider>().size = new Vector3(0.7f, height, 0.7f);
+            }
+
+            // The dais stands on the highest platform top below its own top (not on the mirror's post Block, which reaches
+            // up into the drum).
+            float daisTop = m.position.y - DaisTopBelowCentre, daisBase = room.position.y;
+            foreach (FixtureLayout f in room.fixtures)
+            {
+                if (!f.IsBlock) continue;
+                Vector3 c = room.position + f.center;
+                float top = c.y + f.size.y * 0.5f;
+                if (top <= daisTop && Mathf.Abs(m.position.x - c.x) <= f.size.x * 0.5f
+                    && Mathf.Abs(m.position.z - c.z) <= f.size.z * 0.5f) daisBase = Mathf.Max(daisBase, top);
+            }
+            float daisHeight = daisTop - daisBase;
+            if (daisHeight > 0.05f)
+            {
+                var center = new Vector3(0f, daisBase + daisHeight * 0.5f - m.position.y, 0f);
+                var size = new Vector3(DaisApothem * 2f, daisHeight, DaisApothem * 2f);
+                for (int k = 0; k < 2; k++)
+                {
+                    string suffix = k == 0 ? "" : "B";
+                    Quaternion turn = Quaternion.Euler(0f, k * 45f, 0f);
+                    Renderer r = Part(root.transform, $"Mirror_{m.id}_Dais{suffix}", center, size, cube, pedestalMat, shadows: true);
+                    r.transform.localRotation = turn;
+                    var col = new GameObject($"Mirror_{m.id}_DaisCollider{suffix}");
+                    col.transform.SetParent(root.transform, false);
+                    col.transform.localPosition = center;
+                    col.transform.localRotation = turn;
+                    col.AddComponent<BoxCollider>().size = size;
+                }
             }
 
             // The sun's way in (fixed: the level sun never moves) and its reflection (placed by the controller).

@@ -40,6 +40,9 @@ namespace NullSpace.EditorTools
         public const string PlankMaterialName = "MAT_Greybox_AnamorphPlank";
 
         public const float PlankThickness = 0.25f, PlankOverhang = 0.6f;
+        /// <summary>The plank's renderer sits this far above its collider: the overhang ends lie on the landings at the
+        /// same height, and a coplanar top z-fights (flickers) there. Collision is unchanged.</summary>
+        public const float PlankVisualLift = 0.005f;
         public const float DoorBar = 0.28f, BridgeBar = 0.22f, PlankStep = 1.0f;
         public const float MarkerRadius = 0.42f, MarkerWidth = 0.07f;
         public const float EyeHeight = 1.65f;
@@ -105,6 +108,7 @@ namespace NullSpace.EditorTools
             var visual = new GameObject(BridgePrefix + figure.id + "_Visual");
             visual.transform.SetParent(go.transform, false);
             visual.transform.localScale = size;
+            visual.transform.localPosition = Vector3.up * PlankVisualLift;
             visual.AddComponent<MeshFilter>().sharedMesh = cube;
             var renderer = visual.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = mat;
