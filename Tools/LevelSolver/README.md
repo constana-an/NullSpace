@@ -561,14 +561,14 @@ Moves and forbids:
 * `day-via DOOR` (`('day-via', door)`) — in `--zone` scopes that do not contain `timeSwitch.roomId`, if the player stands in `timeSwitch.roomId` at `"Night"` (after exiting the zone), this abstract move sets `time` to `"Day"` (standing in for walking out a day door and back in, proven separately by zone H, so early night exits do not produce artefact dead states).
 * `--forbid star` / `--forbid star:ID` — forbids all `star` moves or the `star` move for `ID`.
 
-Per-zone hooks (`Tools/LevelSolver/c5_night/`): `gen_c5_monument.py` invokes `c5_night.apply_all(rooms, extra, night)` across one module per zone (`zone_s.py`, `zone_h.py`, `zone_w.py`, `zone_e.py`, `zone_d.py`, `zone_n.py`). Each module defines `apply(rooms, extra, night)` to add only its own zone's night fixtures/apertures, level `figures`/`shadowSurfaces`, and at most one star in `night['nightStars']` without changing daytime content, geometry, or par (`zone_s`, `zone_h`, `zone_n` are currently stubs).
+Per-zone hooks (`Tools/LevelSolver/c5_night/`): `gen_c5_monument.py` invokes `c5_night.apply_all(rooms, extra, night)` across one module per zone (`zone_s.py`, `zone_h.py`, `zone_w.py`, `zone_e.py`, `zone_d.py`, `zone_n.py`). Each module defines `apply(rooms, extra, night)` to add only its own zone's night fixtures/apertures, level `figures`/`shadowSurfaces`, and at most one star in `night['nightStars']` without changing daytime content, geometry, or par (see each module for its zone's night content).
 
 Validation (`check_ch5.py` and §10 rule B):
 
 * `_validate_night` (and `check_keys`) rejects night fields when `sun.night` is absent and validates `sun.night.direction` (unit, `y < 0`), `timeSwitch` (non-rotatable/non-scalable `roomId`, non-empty unique own `nightDoors`), `timeSwitch.requires.latched` (rule C: non-empty unique list of existing `"latch": true` sources), `nightStars` (unique ids, at most one per zone, `trigger` or `sensor` + `when`), `figures[].time` / `requires.nightStars`, `shadowSurfaces[].time`, `latch` bool, `nightGoal`, and `apertures[].occlusion` (disallowed with `sun.occlusion`).
 * `Ch5Model._check_boxes_off_timed_surfaces` (rule B) rejects any sidecar box spot resting on a time-gated `shadowSurfaces` area or a `"time": "night"` bridge figure.
 * `check_ch5.check_aperture_margins` validates every aperture in every reachable pose under both `"Day"` and `"Night"` lights for levels with `sun.night`, raising `Ch5Error` if `abs(dot(-light, normal) - 0.2) < APERTURE_MARGIN` (`0.05`) unless `(levelId, aperture_id, pose, time)` is entered in `APERTURE_MARGIN_ACCEPTED` in `check_ch5.py` (currently `('Level_C5_Monument', 'Sky_W3', 4, 'Day')`).
-* `check_ch5.check_windows` checks the `>= 5`° (`MIN_WINDOW`) rule separately for `"Day"` and `"Night"` unless `(levelId, mirror_id, time)` is listed in `WINDOW_PENDING` in `check_ch5.py` (currently `('Level_C5_Monument', 'M_H', 'Night')`).
+* `check_ch5.check_windows` checks the `>= 5`° (`MIN_WINDOW`) rule separately for `"Day"` and `"Night"` (no exceptions; zone H fixed the T4 sliver by data).
 
 Running a zone's night proof (for zone D's full night + return proof with pre-latched rule-C locks and `Box_D` at `aside_e`, run `tests/test_c5_night_zone_d.py`):
 
