@@ -1,3 +1,4 @@
+using NullSpace.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -23,8 +24,18 @@ namespace NullSpace.Rendering
         [SerializeField] Color moonColour = new Color(0.70f, 0.78f, 1.0f);
         [SerializeField] float moonIntensity = 0.06f;
 
+        [Header("C5M: night by the level's time (Ch5_Night_Amendment §1.7)")]
+        [SerializeField] bool levelTimeNight;
+        [SerializeField] Vector3 moonTravel;
+        [SerializeField] Light[] lamps = new Light[0];
+        [SerializeField] Color lampNightColour = new Color(1f, 0.72f, 0.45f);
+        [SerializeField] float lampNightFactor = 1.1f;
+
         Color m_Sky, m_Equator, m_Ground, m_LightColour;
         float m_LightIntensity;
+        Quaternion m_LightRotation;
+        Color[] m_LampColour = new Color[0];
+        float[] m_LampIntensity = new float[0];
         int m_State = -1;   // -1 unknown, 0 day, 1 night
         Camera m_Camera;
 
@@ -38,6 +49,21 @@ namespace NullSpace.Rendering
             rooms = nightRooms;
         }
 
+        /// <summary>
+        /// C5M: the whole level is night while <see cref="LevelTime.LevelCurrent"/> is Night (wherever the camera is).
+        /// The moon travels along <paramref name="moon"/> (zero: the main light keeps its direction); the real-time
+        /// rooms' <paramref name="roomLamps"/> turn into warm lanterns (colour, intensity × factor). Presentation only.
+        /// </summary>
+        public void ConfigureLevelTime(Vector3 moon, float moon01, Light[] roomLamps)
+        {
+            levelTimeNight = true;
+            moonTravel = moon;
+            moonIntensity = moon01;
+            lamps = roomLamps ?? new Light[0];
+        }
+
+        public bool LevelTimeNight => levelTimeNight;
+
         void Awake()
         {
             m_Sky = RenderSettings.ambientSkyColor;
@@ -47,7 +73,16 @@ namespace NullSpace.Rendering
             {
                 m_LightColour = mainLight.color;
                 m_LightIntensity = mainLight.intensity;
+                m_LightRotation = mainLight.transform.rotation;
             }
+            m_LampColour = new Color[lamps.Length];
+            m_LampIntensity = new float[lamps.Length];
+            for (int i = 0; i < lamps.Length; i++)
+                if (lamps[i] != null)
+                {
+                    m_LampColour[i] = lamps[i].color;
+                    m_LampIntensity[i] = lamps[i].intensity;
+                }
         }
 
         /// <summary>C5M: rooms that are night only for the ambient (the dome hall's night variant, <see
@@ -55,15 +90,38 @@ namespace NullSpace.Rendering
         /// after this and reflects the moon), so the moon is not written over it.</summary>
         public System.Func<Vector3, bool> AmbientOnlyNight;
 
-        bool AmbientOnly(Vector3 p) => AmbientOnlyNight != null && !InListedRoom(p) && AmbientOnlyNight(p);
+        bool AmbientOnly(Vector3 p) => !InListedRoom(p) && AnyAmbientOnly(p);
 
-        bool InNightRoom(Vector3 p) => InListedRoom(p) || (AmbientOnlyNight != null && AmbientOnlyNight(p));
+        bool InNightRoom(Vector3 p) => InListedRoom(p) || AnyAmbientOnly(p) || TimeNight;
+
+        bool TimeNight => levelTimeNight && LevelTime.LevelCurrent == TimeOfDay.Night;
+
+        /// <summary>Every subscriber (one per hall with a night look), not just the last one a multicast call returns.</summary>
+        bool AnyAmbientOnly(Vector3 p)
+        {
+            if (AmbientOnlyNight == null) return false;
+            foreach (System.Delegate d in AmbientOnlyNight.GetInvocationList())
+                if (((System.Func<Vector3, bool>)d)(p)) return true;
+            return false;
+        }
 
         bool InListedRoom(Vector3 p)
         {
             foreach (Bounds b in rooms)
                 if (b.Contains(p)) return true;
             return false;
+        }
+
+        void OnEnable()
+        {
+            if (levelTimeNight) LevelTime.LevelChanged += OnLevelTimeChanged;
+        }
+
+        /// <summary>C5M: the films through the doors show the other rooms in the old time until re-captured.</summary>
+        void OnLevelTimeChanged(TimeOfDay time)
+        {
+            foreach (MembraneThroughView view in FindObjectsByType<MembraneThroughView>(FindObjectsSortMode.None))
+                view.MarkAllStale();
         }
 
         void LateUpdate()
@@ -87,6 +145,8 @@ namespace NullSpace.Rendering
                 // every frame: leaving the shadow hall, BoulleeMirrorLight (70) restores its saved day light after us
                 mainLight.color = moonColour;
                 mainLight.intensity = moonIntensity;
+                if (TimeNight && moonTravel.sqrMagnitude > 1e-6f)
+                    mainLight.transform.rotation = Quaternion.LookRotation(moonTravel, Vector3.forward);
             }
             if (state == m_State) return;
             m_State = state;
@@ -95,13 +155,22 @@ namespace NullSpace.Rendering
             RenderSettings.ambientSkyColor = state == 1 ? ambientSky : m_Sky;
             RenderSettings.ambientEquatorColor = state == 1 ? ambientEquator : m_Equator;
             RenderSettings.ambientGroundColor = state == 1 ? ambientGround : m_Ground;
+            bool lit = state == 1 && TimeNight;
+            for (int i = 0; i < lamps.Length && i < m_LampColour.Length; i++)
+                if (lamps[i] != null)
+                {
+                    lamps[i].color = lit ? lampNightColour : m_LampColour[i];
+                    lamps[i].intensity = lit ? m_LampIntensity[i] * lampNightFactor : m_LampIntensity[i];
+                }
             if (mainLight == null || ambientOnly) return;
             mainLight.color = state == 1 ? moonColour : m_LightColour;
             mainLight.intensity = state == 1 ? moonIntensity : m_LightIntensity;
+            if (state == 0) mainLight.transform.rotation = m_LightRotation;
         }
 
         void OnDisable()
         {
+            LevelTime.LevelChanged -= OnLevelTimeChanged;
             if (m_State == 1)
             {
                 RenderSettings.ambientSkyColor = m_Sky;
@@ -111,7 +180,14 @@ namespace NullSpace.Rendering
                 {
                     mainLight.color = m_LightColour;
                     mainLight.intensity = m_LightIntensity;
+                    mainLight.transform.rotation = m_LightRotation;
                 }
+                for (int i = 0; i < lamps.Length && i < m_LampColour.Length; i++)
+                    if (lamps[i] != null)
+                    {
+                        lamps[i].color = m_LampColour[i];
+                        lamps[i].intensity = m_LampIntensity[i];
+                    }
             }
             Shader.SetGlobalFloat(NightId, 0f);
             m_State = -1;

@@ -116,6 +116,7 @@ namespace NullSpace.EditorTools
             foreach (var pending in m_PendingDomes) DomeReveal(ctx, pending.root, pending.asset, pending.rings);
             m_PendingDomes.Clear();
             NightRig(ctx, compiledRooms);
+            TimeRig(ctx, compiledRooms);
             BoulleeShadowHallStyle.Decorate(ctx, compiledRooms);
             BoulleeThroughViewSetup.Install(ctx, compiledRooms);   // A9: after the night rig, shadow hall and doors
             HallVariants(ctx);                                     // C5M: after the through-view rig and its probes
@@ -714,6 +715,41 @@ namespace NullSpace.EditorTools
             Light main = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .FirstOrDefault(l => l.type == LightType.Directional && l.transform.parent == null);
             new GameObject("BoulleeNightLight").AddComponent<BoulleeNightLight>().Configure(main, bounds.ToArray());
+        }
+
+        /// <summary>C5M: the main light's moon in a level-time night (a quarter of the day sun's 0.25 would not show
+        /// through W3's sky slit; the baked shells do not take it).</summary>
+        public const float TimeMoonIntensity = 0.15f;
+
+        /// <summary>
+        /// C5M (Ch5_Night_Amendment §1.7): a level with a time of day (sun.night) or a hall with a night look is night
+        /// everywhere while <see cref="NullSpace.Core.LevelTime"/> says so. The rooms without a compiled shell (the
+        /// scalable / rotatable real-time rooms) keep their real-time lamp: at night it turns into a warm lantern (no
+        /// night grade: on the plain real-time walls it only muddied the lamp); the moon lights through their
+        /// apertures (sun.night direction).
+        /// </summary>
+        void TimeRig(LevelBuildContext ctx, Dictionary<string, BoulleeCompiledRoom> compiled)
+        {
+            bool hasNight = ctx.Level.sun != null && ctx.Level.sun.HasNight;
+            if (!hasNight && m_PendingVariants.Count == 0) return;
+            var lamps = new List<Light>();
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (compiled.ContainsKey(room.roomId) || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                Transform lamp = root.Find("RoomLight");
+                if (lamp == null || !lamp.TryGetComponent(out Light l)) continue;
+                lamps.Add(l);
+            }
+            BoulleeNightLight night = UnityEngine.Object.FindAnyObjectByType<BoulleeNightLight>(FindObjectsInactive.Include);
+            if (night == null)
+            {
+                Light main = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .FirstOrDefault(l => l.type == LightType.Directional && l.transform.parent == null);
+                night = new GameObject("BoulleeNightLight").AddComponent<BoulleeNightLight>();
+                night.Configure(main, Array.Empty<Bounds>());
+            }
+            night.ConfigureLevelTime(hasNight ? ctx.Level.sun.night.direction.normalized : Vector3.zero, TimeMoonIntensity,
+                lamps.ToArray());
         }
 
         /// <summary>A6 night grade (on top of the level profile): darker, a little desaturated (night vision), more
