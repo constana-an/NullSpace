@@ -210,10 +210,20 @@ namespace NullSpace.Puzzles
         /// Ch5_Night_Amendment §1 / §6: D ends in the hall through the crypt door, so the hall is night; out through
         /// <c>Socket_H1_S</c> into S4 (still night: S4 is not the hall) and straight back in = day again. Only in a level
         /// with a night (P3 gives the monument one); counts no step, par unchanged.
+        /// §10 rule C: the crypt door gives night only once every <c>timeSwitch.requires.latched</c> lock is latched. A run
+        /// started at a later segment (StartAt "D" with W / E not done in this run) arrives in a day hall: then this
+        /// segment only checks that and does nothing else (the full run and StartAt "W" latch all three before D).
         /// </summary>
         IEnumerator SegHS()
         {
             if (m_Graph.Layout == null || !m_Graph.Layout.HasNight) yield break;
+            PowerLatch latch = m_Graph.Latch;
+            bool locksLatched = m_Graph.Layout.timeSwitch.NightAllowed(latch != null ? latch.IsLatched : (Func<string, bool>)null);
+            if (!locksLatched)
+            {
+                Check(LevelTime.LevelCurrent == TimeOfDay.Day, "back in the hall from the crypt before every lock latched: day (rule C)");
+                yield break;
+            }
             if (!Check(LevelTime.LevelCurrent == TimeOfDay.Night, "back in the hall from the crypt: night")) yield break;
             int moves = m_Puzzle.Moves;
             yield return RunPath(20f, new Vector3(0f, 0f, -13.5f));
