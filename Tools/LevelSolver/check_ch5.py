@@ -593,16 +593,7 @@ def surface_times(level, surface):
     return [t for t in (TIMES if has_night(level) else ('Day',)) if surface_present(surface, t)]
 
 
-WINDOW_PENDING = {
-    # PENDING P3-H (contract T4): zone H must fix M_H's narrow night window by data and delete this entry before
-    # c5-night-p3 merges to main.
-    ('Level_C5_Monument', 'M_H', 'Night'): 'PENDING P3-H',
-}
-
-
 def check_windows(level_id, mirror_id, windows, min_width=MIN_WINDOW, time='Day'):
-    if (level_id, mirror_id, time) in WINDOW_PENDING:
-        return
     """§3 width rule over the solver's merged windows [(lo, hi, links)] in yaw order; `links` is one set per box
     placement of what the mirror's surfaces join there. A window narrower than `min_width` (hi - lo between its first
     and last sample: the conservative width) may only offer what one of its neighbours already offers for every

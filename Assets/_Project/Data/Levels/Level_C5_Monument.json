@@ -751,6 +751,20 @@
             "y": 3.2,
             "z": 0.6
           }
+        },
+        {
+          "id": "H1_LandingNW",
+          "type": "Block",
+          "center": {
+            "x": -13.0,
+            "y": 4.5,
+            "z": 13.0
+          },
+          "size": {
+            "x": 6.0,
+            "y": 9.0,
+            "z": 6.0
+          }
         }
       ]
     },
@@ -3761,6 +3775,60 @@
       }
     },
     {
+      "id": "F_HW_N",
+      "shape": "Bridge",
+      "time": "night",
+      "from": {
+        "x": -5.0,
+        "y": 0.0,
+        "z": -2.0
+      },
+      "to": {
+        "x": -11.0,
+        "y": 0.0,
+        "z": -2.0
+      },
+      "width": 1.6,
+      "pit": "Pit_H",
+      "eye": {
+        "x": -4.5,
+        "y": 1.65,
+        "z": 2.5
+      },
+      "lookAt": {
+        "x": -8.0,
+        "y": 0.0,
+        "z": -2.0
+      }
+    },
+    {
+      "id": "F_HE_N",
+      "shape": "Bridge",
+      "time": "night",
+      "from": {
+        "x": 5.0,
+        "y": 0.0,
+        "z": -2.0
+      },
+      "to": {
+        "x": 11.0,
+        "y": 0.0,
+        "z": -2.0
+      },
+      "width": 1.6,
+      "pit": "Pit_H",
+      "eye": {
+        "x": 4.5,
+        "y": 1.65,
+        "z": 2.5
+      },
+      "lookAt": {
+        "x": 8.0,
+        "y": 0.0,
+        "z": -2.0
+      }
+    },
+    {
       "id": "F_D_N",
       "shape": "Bridge",
       "time": "night",
@@ -4041,7 +4109,8 @@
         "zMax": 11.0
       },
       "pitReturn": "Pit_H",
-      "mirror": "M_H"
+      "mirror": "M_H",
+      "time": "day"
     },
     {
       "id": "S_HE",
@@ -4098,6 +4167,36 @@
       },
       "pitReturn": "Pit_NN",
       "mirror": "M_N"
+    },
+    {
+      "id": "S_HN_N",
+      "roomId": "Room_H1",
+      "rule": "Shadow",
+      "y": 0.0,
+      "area": {
+        "xMin": -3.5,
+        "xMax": 4.0,
+        "zMin": 5.0,
+        "zMax": 11.0
+      },
+      "pitReturn": "Pit_H",
+      "mirror": "M_H",
+      "time": "night"
+    },
+    {
+      "id": "S_HNW",
+      "roomId": "Room_H1",
+      "rule": "Shadow",
+      "y": 0.0,
+      "area": {
+        "xMin": -9.0,
+        "xMax": -6.0,
+        "zMin": 6.0,
+        "zMax": 9.0
+      },
+      "pitReturn": "Pit_H",
+      "mirror": "M_H",
+      "time": "night"
     }
   ],
   "casters": [
@@ -4617,6 +4716,23 @@
     }
   ],
   "nightStars": [
+    {
+      "id": "Star_H",
+      "zone": "H",
+      "trigger": {
+        "roomId": "Room_H1",
+        "center": {
+          "x": -13.0,
+          "y": 9.0,
+          "z": 13.0
+        },
+        "size": {
+          "x": 3.0,
+          "y": 1.0,
+          "z": 3.0
+        }
+      }
+    },
     {
       "id": "Star_W",
       "zone": "W",
