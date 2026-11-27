@@ -1161,6 +1161,15 @@ class Ch5Model:
                 if stars:
                     ns = ns._replace(stars=ns.stars | stars)
             yield mv, self.settle(ns)
+        # --zone without the time room: a player who stepped out into it at night can walk out of one of its day doors
+        # and come back in = Day. Zone H proves that walk (contract §5.5 ②: at night every H platform reaches
+        # Socket_H1_S); without this move every early exit through a night door is an artefact dead state (zone D: 228).
+        L = self.L
+        if (L.scope_rooms is not None and self.time_room not in L.scope_rooms and state.room == self.time_room
+                and state.time == 'Night'):
+            day_doors = sorted(s for s in L.by_room[self.time_room] if s not in self.night_doors)
+            if day_doors:
+                yield ('day-via', day_doors[0]), self.settle(state._replace(time='Day'))
 
     def _moves(self, state):
         L = self.L

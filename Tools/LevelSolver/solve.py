@@ -498,8 +498,8 @@ class Level:
             return False
         if self.goal_poses and any(state.poses[i] != p for i, p in self.goal_poses):
             return False
-        if self.goal_light and not self.goal_light <= self.light_reached(state):
-            return False
+        if self.goal_light and not self.goal_light <= (self.light_reached(state) | getattr(state, 'latched', frozenset())):
+            return False  # a latched source counts as lit (contract §4.4: it keeps powering after the light goes)
         if self.goal_plates and not self.goal_plates <= self.pressed_plates(state):
             return False
         if self.scope_rooms is not None and state.room not in self.scope_rooms:
