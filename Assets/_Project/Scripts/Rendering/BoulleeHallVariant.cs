@@ -1,3 +1,4 @@
+using NullSpace.Core;
 using NullSpace.Rooms;
 using UnityEngine;
 
@@ -11,6 +12,9 @@ namespace NullSpace.Rendering
     /// of the hall through one of its doors (through-view films) shows the look that door leads into; any other capture
     /// (reflection probes) keeps the current look. Presentation only: gameplay (the sun, the mirror's light path, the
     /// shadow surfaces) is the same in both looks; no collider.
+    /// Ch5_Night_Amendment §1.7: in a level with a night (<see cref="LevelTime.Level"/> installed) the look simply
+    /// follows <see cref="LevelTime.LevelCurrent"/> / <see cref="LevelTime.LevelChanged"/> (the gameplay owns the
+    /// switch); the door judgement above is only the fallback for levels without one (the Boullée sandboxes).
     /// </summary>
     [DefaultExecutionOrder(50)]   // before the night light (60), the mirror light (70) and the room grades (80)
     public sealed class BoulleeHallVariant : MonoBehaviour
@@ -93,16 +97,37 @@ namespace NullSpace.Rendering
             if (nightLight != null) nightLight.AmbientOnlyNight += InNightHall;
             m_Tints = new Material[tinted.Length];
             for (int i = 0; i < tinted.Length; i++) m_Tints[i] = tinted[i] != null ? tinted[i].material : null;
-            Apply(false);
+            Apply(LevelTime.Level != null && LevelTime.LevelCurrent == TimeOfDay.Night);
+            LevelTime.LevelChanged += OnLevelTimeChanged;
         }
 
         void OnDestroy()
         {
+            LevelTime.LevelChanged -= OnLevelTimeChanged;
             if (nightLight != null) nightLight.AmbientOnlyNight -= InNightHall;
             if (m_Applied) Apply(false);
         }
 
         bool InNightHall(Vector3 p) => m_Night && hall.Contains(p);
+
+        void OnLevelTimeChanged(TimeOfDay time)
+        {
+            if (ForceNightRoom != null && ForceNightRoom == RoomId) return;
+            SetNight(time == TimeOfDay.Night);
+        }
+
+        /// <summary>True when the level's time drives the look (a level with a night).</summary>
+        public static bool LevelTimeDriven => LevelTime.Level != null;
+
+        /// <summary>Whether any of this hall's doors leads into the night look (the time-switch hall, H1).</summary>
+        bool HasNightDoor
+        {
+            get
+            {
+                foreach (bool n in doorNight) if (n) return true;
+                return false;
+            }
+        }
 
         /// <summary>Preview / capture hook (AgentScripts, art review): forces the night look of the named room until
         /// cleared. Interim until the gameplay line's global level time drives the looks (Ch5_Night_Amendment §1.7).</summary>
@@ -113,6 +138,12 @@ namespace NullSpace.Rendering
             if (ForceNightRoom != null)
             {
                 if (ForceNightRoom == RoomId) { SetNight(true); return; }
+            }
+            if (LevelTimeDriven)
+            {
+                // the event is the switch; this only catches an install after Awake (scene load order)
+                SetNight(LevelTime.LevelCurrent == TimeOfDay.Night);
+                return;
             }
             if (m_Camera == null) m_Camera = Camera.main;
             if (m_Camera == null) return;
@@ -171,6 +202,9 @@ namespace NullSpace.Rendering
             if (captured != room || room == null) return;
             bool? night = NightDoorNear(position);
             if (night == null) return;
+            // level time: only the time-switch hall looks different through its doors (arriving there sets the
+            // time); any other hall is filmed in the level's current time
+            if (LevelTimeDriven && !HasNightDoor) return;
             m_SavedNight = m_Night;
             m_CaptureSaved = true;
             if (night.Value != m_Night) Apply(night.Value);

@@ -20,6 +20,9 @@ namespace NullSpace.Rendering
         [SerializeField] Color colour = new Color(1f, 0.86f, 0.68f);
         [SerializeField] float intensity = 2.4f;
         [SerializeField] float shadowStrength = 1f;
+        /// <summary>Ch5 night: a reflection that is not light (<see cref="MirrorController.HasLight"/> false: the moon
+        /// outside the mirror's night window) keeps only this fraction, so it never reads as a working beam.</summary>
+        [SerializeField] float unlitFactor = 0.15f;
 
         Quaternion m_Rotation;
         float m_Intensity;
@@ -99,7 +102,7 @@ namespace NullSpace.Rendering
             if (!m_Active) return;
             Vector3 light = mirror.CurrentLight;
             mainLight.transform.rotation = Quaternion.LookRotation(light, Mathf.Abs(light.y) > 0.99f ? Vector3.forward : Vector3.up);
-            mainLight.intensity = intensity;
+            mainLight.intensity = mirror.HasLight ? intensity : intensity * unlitFactor;
             mainLight.color = colour;
             mainLight.shadows = LightShadows.Soft;
             mainLight.shadowStrength = shadowStrength;
