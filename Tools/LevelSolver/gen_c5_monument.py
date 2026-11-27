@@ -16,6 +16,7 @@ Coordinates (CLAUDE.md): x = east, z = north, y = up; a room's position is its f
 The hub ring / gallery level is y = 0. Rooms are separated by >= GAP metres of air (portal clearance, Issue #43);
 all cross-room doors are connected Fixed doors (seamless traversal), not shared walls.
 """
+import copy
 import json
 import sys
 from pathlib import Path
@@ -462,7 +463,9 @@ def build():
         zones.append({'id': zid, 'rooms': [f'Room_{r}' for r in rids], 'checkpoints': [{
             'id': cid, 'roomId': f'Room_{r}', 'center': V(*c), 'size': V(3, 2.5, 3), 'spawn': V(*c), 'yaw': 0}
             for cid, r, c in cps]})
-    return {
+    # Fresh data on every call: EXTRA's lists and the module-level constants (TIME_SWITCH, SUN, ...) are never handed out,
+    # so two builds never share a list or dict.
+    return copy.deepcopy({
         'levelId': LEVEL_ID,
         'sun': {'direction': SUN, 'night': {'direction': V(*moon_unit())}},
         'timeSwitch': TIME_SWITCH,
@@ -482,7 +485,7 @@ def build():
         **{k: v for k, v in EXTRA.items() if v and k != 'hints'},  # zone hints are appended above
         **({'nightStars': night['nightStars']} if night['nightStars'] else {}),
         **({'nightGoal': night['nightGoal']} if night['nightGoal'] else {}),
-    }
+    })
 
 
 def moon_unit():

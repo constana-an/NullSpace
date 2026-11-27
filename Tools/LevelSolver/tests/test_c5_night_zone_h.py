@@ -18,7 +18,6 @@ Runtime: a few minutes (one M_H window scan, cached on disk by the solver)."""
 from pathlib import Path
 import copy
 import sys
-import types
 import unittest
 
 import numpy as np
@@ -75,11 +74,8 @@ LOCKS = frozenset(('Sensor_W4', 'Plate_E5', 'D3_Sensor'))   # rule C: night only
 
 def night_level(raw, **kw):
     """Zone-H solver at night. The night line starts after the day wings (rule C, timeSwitch.requires.latched), so the
-    start state carries the three latched lock sources (a zone scope would start with none)."""
-    lv = Level(raw, zone_scope=scope(time='Night', **kw))
-    initial = lv.initial
-    lv.initial = types.MethodType(lambda self: initial()._replace(latched=LOCKS), lv)   # stays bound inside analyze()
-    return lv
+    start state carries the three latched lock sources (solve.py --latched)."""
+    return Level(raw, zone_scope=scope(time='Night', latched=sorted(LOCKS), **kw))
 
 
 def short_links(links):

@@ -552,6 +552,7 @@ Zone-scoped CLI flags (all require `--zone`, and require a level with `sun.night
 
 * `--time day|night` — time of day at the zone start (`Day` if omitted).
 * `--stars A,B` — comma-separated `nightStars` ids already lit at the zone start.
+* `--latched A,B` — comma-separated latch sources (`"latch": true`) already latched at the zone start; e.g. a night start after the day wings (rule C: `timeSwitch.requires.latched`).
 * `--zone-goal-star ID` — repeatable; requires night star `ID` to be lit at the goal.
 * `--night-goal` — sets the goal to the level's `nightGoal.roomId` (unless `--zone-goal` overrides) reached at `"Night"` (requires `nightGoal.roomId`).
 

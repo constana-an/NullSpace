@@ -315,11 +315,12 @@ class Level:
         self.assumed_beams, self.goal_poses, self.goal_light = (), (), frozenset()
         self.goal_plates = frozenset()
         self.goal_time, self.goal_stars = None, frozenset()
+        self.scope_latched = frozenset()
         scope = self.zone_scope
         night = (self.raw.get('sun') or {}).get('night')
         stars = {st['id'] for st in self.raw.get('nightStars') or []}
         if scope:
-            for k in ('time', 'stars', 'goal_stars', 'night_goal'):
+            for k in ('time', 'stars', 'goal_stars', 'night_goal', 'latched'):
                 if scope.get(k) and not night:
                     raise ValueError(f'--{k.replace("_", "-")} needs a level with sun.night')
             if scope.get('time') not in (None, 'Day', 'Night'):
@@ -328,6 +329,16 @@ class Level:
                 if sid not in stars:
                     raise ValueError(f'Unknown night star: {sid}')
             self.goal_stars = frozenset(scope.get('goal_stars') or ())
+            if scope.get('latched'):
+                # --latched: lock sources already latched at the zone start (e.g. the night line starts after the wings,
+                # Ch5_Night_Amendment rule C); only sources with "latch": true
+                import check_ch5
+                sources = {sid for sid, (_, o, _) in check_ch5._sources(self.raw).items() if o.get('latch')}
+                for sid in scope['latched']:
+                    if sid not in sources:
+                        raise ValueError(f"Level '{self.raw.get('levelId')}': --latched {sid} is not a latch source "
+                                         f"(latch sources: {sorted(sources)})")
+                self.scope_latched = frozenset(scope['latched'])
             if scope.get('night_goal'):
                 goal = self.raw.get('nightGoal') or {}
                 if not goal.get('roomId'):
@@ -616,6 +627,8 @@ class Level:
             state = self.ch2.settle(state, [])
         if self.ch5:
             state = self.ch5.initial(state)
+            if self.scope_latched:
+                state = self.ch5.settle(state._replace(latched=state.latched | self.scope_latched))
         return state
 
     def frame(self, state, sid):
@@ -959,7 +972,8 @@ def analyze(level, max_solutions=None, cap=None, forbid=None):
                                     assume_links=sorted(map(list, level.assumed_links | level.assumed_folds)),
                                     assume_cuts=sorted(map(list, level.assumed_cuts)), assume_beams=list(level.assumed_beams),
                                     goal_poses=[[level.room_order[i], p] for i, p in level.goal_poses],
-                                    goal_light=sorted(level.goal_light), goal_plates=sorted(level.goal_plates))
+                                    goal_light=sorted(level.goal_light), goal_plates=sorted(level.goal_plates),
+                                    latched=sorted(level.scope_latched))
     if level.ch2:
         result['model'] = 'ch2'
         result['rejections'] = [dict(state=ids[st], move=format_move(row['action']),
@@ -1023,7 +1037,7 @@ def report(result):
         sc = result['zone_scope']
         print(f"zone-scope: {sc['zone']} rooms={len(sc['rooms'])} goal={sc['goal']} exits={sc['exits']}")
         extra = {k: sc[k] for k in ('goal_poses', 'goal_light', 'goal_plates', 'assume_links', 'assume_cuts', 'assume_beams',
-                                     'time', 'stars', 'goal_stars', 'night_goal') if sc.get(k)}
+                                     'time', 'stars', 'goal_stars', 'night_goal', 'latched') if sc.get(k)}
         if extra:
             print('zone-scope: ' + ' '.join(f'{k.replace("_", "-")}={v}' for k, v in extra.items()))
     if result.get('zone_reset'):
@@ -1057,6 +1071,7 @@ def main(argv=None):
     parser.add_argument('--time', choices=('day', 'night'), help='Time at the zone start (with --zone; levels with sun.night)')
     parser.add_argument('--stars', default='', help='Night stars already lit at the zone start, comma separated (with --zone)')
     parser.add_argument('--zone-goal-star', action='append', default=[], help='Night star that must be lit (with --zone)')
+    parser.add_argument('--latched', default='', help='Latch sources already latched at the zone start, comma separated (with --zone)')
     parser.add_argument('--night-goal', action='store_true', help='Goal = the nightGoal room, reached at night (with --zone)')
     parser.add_argument('--physical-doors', action='store_true',
                         help='Refuse player departures that portal_clearance.py finds blocked by a neighbour room in that state')
@@ -1072,6 +1087,7 @@ def main(argv=None):
                          goal_light=list(args.zone_goal_light), goal_plates=list(args.zone_goal_plate),
                          time=args.time.capitalize() if args.time else None,
                          stars=[x for x in args.stars.split(',') if x], goal_stars=list(args.zone_goal_star),
+                         latched=[x for x in args.latched.split(',') if x],
                          night_goal=args.night_goal)
             for item in args.assume:
                 key, _, ids = item.partition('=')
@@ -1079,7 +1095,7 @@ def main(argv=None):
                     raise ValueError('Use --assume powered=ID,ID or --assume unpowered=ID,ID')
                 scope[key].extend(x for x in ids.split(',') if x)
         elif (args.zone_goal or args.zone_exit or args.assume or args.assume_link or args.assume_cut or args.assume_beam
-              or args.zone_goal_pose or args.zone_goal_light or args.zone_goal_plate or args.time or args.stars
+              or args.zone_goal_pose or args.zone_goal_light or args.zone_goal_plate or args.time or args.stars or args.latched
               or args.zone_goal_star or args.night_goal):
             raise ValueError('--zone-goal* / --zone-exit / --assume* need --zone')
         level = Level(args.level, zone_scope=scope, zone_reset=args.zone_reset)
