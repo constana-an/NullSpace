@@ -61,6 +61,9 @@ namespace NullSpace.Rooms
 
             var layout = JsonUtility.FromJson<LevelLayout>(json);
             LevelJsonKeys.Check(json); // Ch5: unknown / duplicate keys in chapter 5 data (no-op for older levels)
+            // Ch5 night §10 rule C: JsonUtility cannot tell an unwritten timeSwitch.requires from an empty one.
+            if (layout.timeSwitch != null && LevelJsonKeys.TimeSwitchWritesRequires(json))
+                (layout.timeSwitch.requires ??= new TimeSwitchRequiresLayout()).written = true;
             layout.Validate();
             return layout;
         }
@@ -68,7 +71,13 @@ namespace NullSpace.Rooms
         public void Validate()
         {
             try { ValidateContents(); }
-            catch (FormatException e) { throw new FormatException($"Level '{levelId}': {e.Message}", e); }
+            catch (FormatException e)
+            {
+                // name the level once: chapter 5 night / aperture messages already start with it (as check_ch5 prints them)
+                string prefix = $"Level '{levelId}'";
+                if (e.Message.StartsWith(prefix, StringComparison.Ordinal)) throw;
+                throw new FormatException($"{prefix}: {e.Message}", e);
+            }
         }
 
         void ValidateContents()

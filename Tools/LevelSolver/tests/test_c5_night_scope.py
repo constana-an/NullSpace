@@ -80,6 +80,13 @@ class TimeSwitchRequiresValidationTests(unittest.TestCase):
     def test_empty(self):
         self.assertIn('at least one latch source', self.check(lambda ts: ts.update(requires={'latched': []})))
 
+    def test_null(self):
+        # parity with C# (LevelJsonKeys + LevelLayout.Validate): a written "requires": null is not "no gate"
+        self.assertIn('at least one latch source', self.check(lambda ts: ts.update(requires=None)))
+
+    def test_missing_latched(self):
+        self.assertIn('at least one latch source', self.check(lambda ts: ts.update(requires={})))
+
     def test_duplicate(self):
         self.assertIn('twice', self.check(lambda ts: ts.update(requires={'latched': ['D3_Sensor', 'D3_Sensor']})))
 

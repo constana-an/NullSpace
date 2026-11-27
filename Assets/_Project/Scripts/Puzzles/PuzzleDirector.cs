@@ -551,7 +551,7 @@ namespace NullSpace.Puzzles
             // the time (§1.3).
             if (m_Night != null && m_UndoPoint == null)
             {
-                m_Night.RestartLevel();
+                m_Night.BeginRestart();
                 NightEnding = false;
             }
             if (m_UndoPoint != null)
@@ -580,7 +580,13 @@ namespace NullSpace.Puzzles
             }
             Physics.SyncTransforms();
 
+            // Ch5 night §1.4 / §10 rule C: a full restart of a night level reads the plates now (not after their debounce), so a plate
+            // whose box went home is up before the latches are released below.
+            if (m_Night != null && m_UndoPoint == null)
+                foreach (PressurePlate plate in FindObjectsByType<PressurePlate>(FindObjectsSortMode.None))
+                    if (plate != null) plate.ResyncImmediate();
             FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
+            if (m_Night != null && m_UndoPoint == null) m_Night.FinishRestart();
 
             m_ResetApplied = true;
             if (m_UndoPoint != null)

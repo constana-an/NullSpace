@@ -342,6 +342,11 @@ namespace NullSpace.Puzzles
                     throw new FormatException($"World snapshot latches '{id}', which is not a latch power source.");
                 if (!seen.Add("latch " + id)) throw new FormatException($"World snapshot latches '{id}' twice.");
             }
+            // §10 rule C: night only once every timeSwitch.requires source is latched; a save cannot skip the locks.
+            if (saved == TimeOfDay.Night && layout.timeSwitch != null)
+                foreach (string id in layout.timeSwitch.RequiredLatches)
+                    if (latched == null || !latched.Contains(id))
+                        throw new FormatException($"World snapshot is at night, but timeSwitch requires '{id}', which it does not latch.");
         }
 
         public string ToJson() => JsonUtility.ToJson(this, prettyPrint: true);

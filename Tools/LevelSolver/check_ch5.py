@@ -8,10 +8,10 @@ Port of the C# reference, rule for rule and message for message:
   * LevelLayoutCh5.ValidateCh5  scalable rooms (cuts, x2 envelope, door exit clearance at every level), pits, figures
                                 (tolerances, pose, standpoint, scale exclusion, door / bridge rules, every concealed
                                 socket has one figure), mirrors, shadow surfaces, casters.
-Message text: the C# wraps every validation message once more in "Level '<id>': " (LevelLayout.Validate) and room
-messages also in "Room '<id>': " (the room loop), so a C# message can read "Level 'X': Level 'X': figure ...". Python
-prints each prefix once: level-level messages exactly as the C# `throw` text (they already start with the level id),
-room-level ones as "Level '<id>': " + the C# text. Only the first error is reported; when a level breaks several rules
+Message text: the C# LevelLayout.Validate adds "Level '<id>': " to a message that does not already start with it,
+and room messages also carry "Room '<id>': " (the room loop). Python prints each prefix once: level-level messages
+exactly as the C# `throw` text (they already start with the level id), room-level ones as "Level '<id>': " + the C#
+text. Only the first error is reported; when a level breaks several rules
 the C# and Python may name different ones first (the C# validates the zones before chapter 5, Python after).
 Not ported (Editor warning only): §3.2's "this mirror lets no light onto the surface" (`unlit_steps` returns them).
 """
@@ -1066,7 +1066,8 @@ def _validate_night(ctx):
     if len(set(doors)) != len(doors):
         raise Ch5Error(f"Level '{lid}': timeSwitch.nightDoors lists a door twice.")
     req = ts.get('requires')
-    if req is not None:   # user 2026-11-27: night only after the day locks (no night route around a day puzzle)
+    if 'requires' in ts:  # user 2026-11-27: night only after the day locks (no night route around a day puzzle);
+        # a written "requires": null is an error like an empty one (C# LevelJsonKeys / LevelLayout.Validate)
         need = req.get('latched') if isinstance(req, dict) else None
         if not isinstance(need, list) or not need:
             raise Ch5Error(f"Level '{lid}': timeSwitch.requires.latched must list at least one latch source.")
