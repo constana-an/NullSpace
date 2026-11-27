@@ -96,8 +96,10 @@ reap() {
 SOLVER_PID=""
 RUN_SOLVER="${SOLVER:-}"
 if [ -z "$RUN_SOLVER" ]; then
-  if [ -n "$(git status --porcelain -- Assets/_Project/Data/Levels Tools/LevelSolver 2>/dev/null)" ]; then RUN_SOLVER=1
-  elif { [ "$MODE" = play ] || [ "$MODE" = full ]; } && [ -z "${FILTER:-}" ]; then RUN_SOLVER=1
+  # --untracked-files=all: this repo sets status.showUntrackedFiles=no, so a new level JSON would not count (#52).
+  if [ -n "$(git status --porcelain --untracked-files=all -- Assets/_Project/Data/Levels Tools/LevelSolver 2>/dev/null)" ]; then RUN_SOLVER=1
+  # FILTER defaults to NullSpace (above), so "no FILTER given" means FILTER=NullSpace (Issue #53).
+  elif [ "$MODE" = play ] && [ "$FILTER" = NullSpace ]; then RUN_SOLVER=1
   else RUN_SOLVER=0; fi
 fi
 # The solver needs numpy: Homebrew python3 has none, so prefer an interpreter that imports it (SOLVER_PYTHON overrides).
@@ -114,7 +116,10 @@ if [ "$RUN_SOLVER" = 1 ] && ls Tools/LevelSolver/tests/test_*.py >/dev/null 2>&1
 fi
 solver_report() {
   [ -z "$SOLVER_PID" ] && return 0
-  if wait "$SOLVER_PID"; then echo "[verify] solver tests: $(grep -E '^Ran ' Logs/solver-tests.log)"; return 0; fi
+  # Import errors / zero tests must not pass silently (#52).
+  if wait "$SOLVER_PID" && grep -qE '^Ran [1-9]' Logs/solver-tests.log && ! grep -qE '^(ERROR|FAIL):' Logs/solver-tests.log; then
+    echo "[verify] solver tests: $(grep -E '^Ran ' Logs/solver-tests.log) ($SOLVER_PYTHON)"; return 0
+  fi
   echo "[verify] SOLVER TESTS FAILED (Logs/solver-tests.log):"; grep -E "^(FAIL|ERROR):|^Ran |^FAILED" Logs/solver-tests.log | head -20; return 2
 }
 
