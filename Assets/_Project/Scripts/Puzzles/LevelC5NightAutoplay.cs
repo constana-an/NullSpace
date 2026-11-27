@@ -20,26 +20,27 @@ namespace NullSpace.Puzzles
     /// standing in the hall at night" start state, reached by play.</item>
     /// <item><c>ND</c>: from the hall at night down the crypt, reveal the night bridge F_D_N, over the 0.8 m slit, stand
     /// under D3's moon patch (Star_D), back over the bridge and up the well into the hall (still night: the crypt door).</item>
-    /// <item><c>NW</c> / <c>NE</c>: to the wing at night, zone reset (the wing back to its level start; time and latches
-    /// kept), the night task (W: W3 flipped to 180° lights Moon_W3 = Star_W; E: E4 ×2 eclipses Moon_E1 = Star_E, back
+    /// <item><c>NW</c> / <c>NE</c>: to the wing at night over its painted bridge (F_HW_N / F_HE_N), the night task (W: W3 flipped to 180° lights Moon_W3 = Star_W; E: E4 ×2 eclipses Moon_E1 = Star_E, back
     /// to ×1), home through the wing door (= day), then night again by the crypt door.</item>
-    /// <item><c>NS</c>, <c>NH</c>, <c>NN</c>, <c>NEnd</c>: TODO — zones S, H, N and the night ending are still being
-    /// designed (P3); the segments only log.</item>
+    /// <item><c>NH</c>: Star_H — M_H to −114, over the NW shadow onto H1_LandingNW and back.</item>
+    /// <item><c>NN</c>: M_H to 56, over S_HN_N to the north platform, into N1.</item>
+    /// <item><c>NS</c>, <c>N</c>, <c>NEnd</c>: TODO — zones S and N and the night ending are still being designed (P3);
+    /// the segments only log.</item>
     /// </list>
-    /// <para>TODO(H night): the hall's night routes to the wings (F_HW_N / F_HE_N, Level_C5_Night_v0.1 §3.2) are not in
-    /// the level yet, so <see cref="ToWingAtNight"/> teleports to the wing's checkpoint (a teleport never switches the
-    /// time, §1.3). Replace it with the walk once zone H's night geometry lands.</para>
     /// <para>Robots: <see cref="LevelC5MonumentAutoplay.StartAt"/> = "ND" / "NW" / "NE" starts there instead of the day
-    /// line. The caller must have latched the three locks (a robot restores them as a checkpoint load would); the run
+    /// line (also "NH", "NN"). The caller must have latched the three locks (a robot restores them as a checkpoint load would); the run
     /// then gets the night by play: from the top of the crypt well through the crypt door into the hall.</para>
     /// </summary>
     public class LevelC5NightAutoplay : LevelC5MonumentAutoplay
     {
         public override float TimeoutSeconds => 3600f;
 
-        public static readonly string[] NightSegments = { "Day", "ND", "NW", "NE", "NS", "NH", "NN", "NEnd" };
+        public static readonly string[] NightSegments = { "Day", "ND", "NH", "NW", "NE", "NS", "NN", "N", "NEnd" };
         public static readonly string[] Locks = { "Sensor_W4", "Plate_E5", "D3_Sensor" };
 
+        /// <summary>Robot start "NW": first play the day's W segment from cp_w (by day), so W is in the real post-day state
+        /// (W3 south-wall-down, W3_S open, Sensor_W4 latched by play); then night by the crypt door.</summary>
+        public bool PlayDayWFirst { get; set; }
         /// <summary>W wrong route: after one X− turn (the day's pose) wait and check Moon_W3 stays dark, no star.</summary>
         public bool WrongXMinusOnlyInW3 { get; set; }
         /// <summary>E wrong route: E4 at ×1 and at ×½ give no star (Moon_E1 still lit), before the ×2 eclipse.</summary>
@@ -73,15 +74,19 @@ namespace NullSpace.Puzzles
             {
                 first = Array.IndexOf(NightSegments, StartAt);
                 if (!Check(first > 0, "known night start segment " + StartAt)) yield break;
+                if (PlayDayWFirst)
+                {
+                    yield return DayWFromCheckpoint();
+                    if (Passed == false) yield break;
+                }
                 yield return NightByTheCryptDoor();
                 if (Passed == false) yield break;
             }
             var steps = new Dictionary<string, Func<IEnumerator>>
             {
-                ["Day"] = SegDay, ["ND"] = SegND, ["NW"] = SegNW, ["NE"] = SegNE,
+                ["Day"] = SegDay, ["ND"] = SegND, ["NH"] = SegNH, ["NW"] = SegNW, ["NE"] = SegNE, ["NN"] = SegNN,
                 ["NS"] = () => Todo("NS", "zone S night (F_S3, Star_S) not designed yet"),
-                ["NH"] = () => Todo("NH", "zone H night (H1_LandingNW, S_HNW, Star_H) not designed yet"),
-                ["NN"] = () => Todo("NN", "zone N night (F_N_N, the star dial) not designed yet"),
+                ["N"] = () => Todo("N", "zone N night (F_N_N, the star dial) not designed yet"),
                 ["NEnd"] = () => Todo("NEnd", "night ending (nightGoal) not in the level yet"),
             };
             for (int i = first; i < NightSegments.Length; i++)
@@ -124,6 +129,18 @@ namespace NullSpace.Puzzles
             if (!Check(AllLatched, "the day line latched all three locks")) yield break;
             if (!Check(InRoom("Room_H1") && IsNight, $"day line done: in the hall at night (room {PlayerRoomId}, {LevelTime.LevelCurrent})")) yield break;
             Check(Night.SwitchCount == 1 && Night.LastSwitchVia == "Socket_H1_D", "the only switch so far: the crypt door");
+        }
+
+        /// <summary>The day's W segment from cp_w as LevelC5MonumentAutoplay's StartAt "W" plays it (hub mirror at the west hour).</summary>
+        IEnumerator DayWFromCheckpoint()
+        {
+            Mirrors.Mirror("M_H").SetYawImmediate(HubWest);
+            m_Motor.Teleport(new Vector3(-44f, 0f, 0f), Quaternion.Euler(0f, -90f, 0f));
+            yield return Wait(0.5f);
+            if (!Check(m_Motor.IsGrounded && InRoom("Room_W2"), "on cp_w by day")) yield break;
+            yield return SegW();
+            if (Passed == false) yield break;
+            Check(m_Graph.Latch.IsLatched("Sensor_W4") && Shell("Room_W3").Pose.Index == 11, "day W done: Sensor_W4 latched by play, W3 in pose 11");
         }
 
         /// <summary>
@@ -309,24 +326,43 @@ namespace NullSpace.Puzzles
         // --------------------------------------------------------------------------------- wings at night
 
         /// <summary>
-        /// TODO(H night): until zone H's night bridges F_HW_N / F_HE_N exist, a teleport to the wing's checkpoint stands in
-        /// for the walk (a teleport never switches the time). Then a zone reset puts the wing back to its level start, as a
-        /// player who comes back for the star would (time and latches are kept, §4.8).
+        /// From the hall at night to a wing over its painted night bridge (zone H night, Level_C5_Night_v0.1 §3.2): onto
+        /// the island, the emblem on its west / east edge (F_HW_N / F_HE_N), over the plank to the wing's platform, through
+        /// the wing door (not the hall: still night). No zone reset: W after the day line goes back up the day's shortcut
+        /// (W1_S → W4 → W3_S, see <see cref="SegNW"/>), E's pavilions end ×1 / ×2 / ×1 with E4 reachable.
         /// </summary>
-        IEnumerator ToWingAtNight(string zone)
+        IEnumerator HallToWingAtNight(string zone)
         {
-            if (!Check(IsNight, $"to zone {zone} at night")) yield break;
-            (Vector3 feet, float yaw, string room) = zone == "W" ? (new Vector3(-44f, 0f, 0f), -90f, "Room_W2") : (new Vector3(34f, 0f, 0f), 90f, "Room_E1");
-            Step($"TODO(H night): teleport to cp_{zone.ToLowerInvariant()} instead of the hall's night route");
-            m_Motor.Teleport(feet, Quaternion.Euler(0f, yaw, 0f));
-            yield return Wait(0.5f);
-            if (!Check(InRoom(room) && m_Motor.IsGrounded, $"on cp_{zone.ToLowerInvariant()} (room {PlayerRoomId}, feet {m_Motor.FeetPosition})")) yield break;
-            int resets = m_Puzzle.ZoneResetCount, switches = Night.SwitchCount;
-            m_Puzzle.RequestZoneReset();
-            yield return Until(() => m_Puzzle.ZoneResetCount > resets && m_Puzzle.State == PuzzleState.Playing && !m_Puzzle.ResetPending, 5f);
-            yield return Wait(0.5f);
-            if (!Check(m_Puzzle.ZoneResetCount == resets + 1 && InRoom(room), $"zone {zone} reset (room {PlayerRoomId})")) yield break;
-            Check(IsNight && Night.SwitchCount == switches && AllLatched, "a zone reset keeps the night and the latches");
+            if (!Check(IsNight && InRoom("Room_H1"), $"to zone {zone} from the hall at night (room {PlayerRoomId})")) yield break;
+            bool west = zone == "W";
+            AnamorphFigure bridge = Figures.Figure(west ? "F_HW_N" : "F_HE_N");
+            if (!Check(bridge != null, "night bridge for " + zone)) yield break;
+            yield return ToIslandAnywhere();
+            if (Passed == false) yield break;
+            if (!bridge.IsSolid)
+            {
+                yield return Nav(new Vector3(west ? -4.5f : 4.5f, 0f, 2.5f));
+                if (Passed == false) yield break;
+                yield return Align(bridge.Id);
+                if (Passed == false) yield break;
+            }
+            if (!Check(bridge.IsSolid, $"{bridge.Id} solid at night")) yield break;
+            yield return OverBridge(new Vector3(west ? -13.5f : 13.5f, 0f, -2f));
+            if (Passed == false) yield break;
+            int switches = Night.SwitchCount;
+            yield return Go(west ? "Socket_H1_W" : "Socket_H1_E", west ? "Room_W1" : "Room_E1");
+            if (Passed == false) yield break;
+            if (!Check(IsNight && Night.SwitchCount == switches, "in the wing at night")) yield break;
+        }
+
+        /// <summary>Onto the island from the south platform (stone bridge) or from anywhere already on it.</summary>
+        IEnumerator ToIslandAnywhere()
+        {
+            Vector3 f = m_Motor.FeetPosition;
+            if (Mathf.Abs(f.x) <= 5f && Mathf.Abs(f.z) <= 5f) yield break;
+            if (f.z < -10.5f && Mathf.Abs(f.x) > 1f) yield return RunPath(20f, new Vector3(0f, 0f, -13.5f));
+            if (Passed == false) yield break;
+            yield return ToIsland();
         }
 
         /// <summary>
@@ -362,23 +398,234 @@ namespace NullSpace.Puzzles
                 $"home through {wingDoor}: day ({LevelTime.LevelCurrent}, via {Night.LastSwitchVia})");
         }
 
+        // ---------------------------------------------------------------------------------------- H at night
+
+        /// <summary>Zone H's two moon windows (zone_h.py / test_c5_night_zone_h.py): NW [−120.25, −107.5], north [45.25, 60].</summary>
+        public const float MoonNorthWest = -114f, MoonNorth = 56f;
+        /// <summary>Star_H's trigger on H1_LandingNW (x −16..−10, z 10..16): centre (−13, 0, 13), 3 × 3 m.</summary>
+        static readonly Vector3 StarHSpot = new Vector3(-13f, 0f, 13f);
+        /// <summary>NH measurements (shadow extent at −114, gaps, jumps), one line each.</summary>
+        public readonly List<string> NightHReport = new List<string>();
+        /// <summary>NH: running jumps needed (and attempts made) island → S_HNW → LandingNW and back.</summary>
+        public int NightHJumps { get; private set; }
+        public int NightHJumpAttempts { get; private set; }
+
+        void ReportH(string line) { NightHReport.Add(line); Step(line); }
+
+        /// <summary>
+        /// Star_H: the island crank to −114 (NW moon window), the obelisk's shadow lies across S_HNW in the NW moat corner;
+        /// over it onto H1_LandingNW, back the same way. The solver connects this window under the support + 2 m jump
+        /// model: the island (to (−5, 5)), S_HNW (x −9..−6, z 6..9) and the landing (from (−10, 10)) are 1 m apart on both
+        /// axes, so a body walks where the shadow lets it and jumps the corner gaps (the lead's Unity check).
+        /// </summary>
+        IEnumerator SegNH()
+        {
+            if (!Check(IsNight && InRoom("Room_H1"), "in the hall at night")) yield break;
+            int switches = Night.SwitchCount;
+            yield return ToIslandAnywhere();
+            if (Passed == false) yield break;
+            yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, MoonNorthWest);
+            if (Passed == false) yield break;
+            ShadowSurface nw = Mirrors.Surface("S_HNW");
+            if (!Check(nw != null && Mirrors.Mirror("M_H").HasLight && !nw.IsFog, "−114: M_H catches the moon, S_HNW is not fog")) yield break;
+
+            // where the shadow is (0.1 m scan) and how wide the gaps are along the diagonal
+            int solid = 0;
+            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            Vector3 nearIsland = Vector3.zero, nearLanding = Vector3.zero;
+            float bestI = float.MaxValue, bestL = float.MaxValue;
+            for (float x = -8.95f; x < -6f; x += 0.1f)
+                for (float z = 6.05f; z < 9f; z += 0.1f)
+                {
+                    var p = new Vector3(x, 0f, z);
+                    if (!nw.IsSolidAt(p)) continue;
+                    solid++;
+                    x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); z0 = Mathf.Min(z0, z); z1 = Mathf.Max(z1, z);
+                    // keep 0.5 m inside the shadow's own edge so the whole foot lands on it
+                    bool inner = nw.IsSolidAt(p + new Vector3(0.5f, 0f, 0f)) && nw.IsSolidAt(p - new Vector3(0.5f, 0f, 0f))
+                                 && nw.IsSolidAt(p + new Vector3(0f, 0f, 0.5f)) && nw.IsSolidAt(p - new Vector3(0f, 0f, 0.5f));
+                    if (!inner) continue;
+                    float dI = Vector2.Distance(new Vector2(x, z), new Vector2(-5f, 5f));
+                    float dL = Vector2.Distance(new Vector2(x, z), new Vector2(-10f, 10f));
+                    if (dI < bestI) { bestI = dI; nearIsland = p; }
+                    if (dL < bestL) { bestL = dL; nearLanding = p; }
+                }
+            ReportH($"NH: S_HNW at {MoonNorthWest}: {solid} solid 0.1 m cells, x {x0:0.00}..{x1:0.00}, z {z0:0.00}..{z1:0.00}; " +
+                    $"safe spot nearest the island corner {nearIsland} ({bestI:0.00} m), nearest the landing corner {nearLanding} ({bestL:0.00} m)");
+            if (!Check(solid > 0 && bestI < float.MaxValue && bestL < float.MaxValue, "the NW shadow has room to stand")) yield break;
+            ReportH($"NH: gaps along island→shadow {Gap(new Vector3(-4.7f, 0f, 4.7f), nearIsland):0.00} m, shadow→landing {Gap(nearLanding, new Vector3(-10.3f, 0f, 10.3f)):0.00} m (straight line, no floor)");
+
+            int falls = Mirrors.FallCount;
+            yield return Leap(new Vector3(-4.6f, 0f, 4.6f), nearIsland, "island → S_HNW");
+            if (Passed == false) yield break;
+            bool run = Vector3.Distance(nearIsland, nearLanding) > 1f;
+            yield return Leap(nearLanding, new Vector3(-10.8f, 0f, 10.8f), "S_HNW → LandingNW", run ? nearIsland : (Vector3?)null);
+            if (Passed == false) yield break;
+            yield return Nav(StarHSpot, 0.3f);
+            if (Passed == false) yield break;
+            yield return Until(() => Night.Stars.Contains("Star_H"), 2f);
+            if (!Check(Night.Stars.Contains("Star_H"), $"on H1_LandingNW at night: Star_H (feet {m_Motor.FeetPosition})")) yield break;
+
+            // back over the same shadow (no crank on the landing; nobody turned the mirror)
+            yield return Nav(new Vector3(-10.6f, 0f, 10.6f), 0.15f);
+            if (Passed == false) yield break;
+            yield return Leap(new Vector3(-10.4f, 0f, 10.4f), nearLanding, "LandingNW → S_HNW");
+            if (Passed == false) yield break;
+            yield return Leap(nearIsland, new Vector3(-4.2f, 0f, 4.2f), "S_HNW → island", run ? nearLanding : (Vector3?)null);
+            if (Passed == false) yield break;
+            ReportH($"NH: {NightHJumps} jumps landed in {NightHJumpAttempts} attempts, falls {Mirrors.FallCount - falls}");
+            Check(IsNight && Night.SwitchCount == switches && Mathf.Abs(m_Motor.FeetPosition.x) <= 5f && Mathf.Abs(m_Motor.FeetPosition.z) <= 5f,
+                $"back on the island at night (feet {m_Motor.FeetPosition})");
+        }
+
+        /// <summary>Metres of the straight line a → b without floor under it (0.05 m steps, any collider counts).</summary>
+        static float Gap(Vector3 a, Vector3 b)
+        {
+            float gap = 0f;
+            const float step = 0.05f;
+            int n = Mathf.CeilToInt(Vector3.Distance(a, b) / step);
+            for (int i = 0; i <= n; i++)
+            {
+                Vector3 p = Vector3.Lerp(a, b, i / (float)n);
+                if (!Physics.Raycast(p + Vector3.up * 0.45f, Vector3.down, 1f, ~0, QueryTriggerInteraction.Ignore)) gap += step;
+            }
+            return gap;
+        }
+
+        /// <summary>
+        /// From <paramref name="from"/> a running jump toward <paramref name="to"/> (same height): 1.2 m run-up, full
+        /// forward input, jump at the take-off point, let go on landing. A fall puts the player back on the island (Pit_H's
+        /// return spot): the first leg (from the island) is tried again, up to three times; a fall on a later leg fails.
+        /// </summary>
+        IEnumerator Leap(Vector3 from, Vector3 to, string what, Vector3? runUpAt = null)
+        {
+            bool fromIsland = Mathf.Abs(from.x) <= 5f && Mathf.Abs(from.z) <= 5f;
+            for (int attempt = 1; attempt <= 3; attempt++)
+            {
+                NightHJumpAttempts++;
+                int falls = Mirrors.FallCount;
+                Vector3 dir = Vector3.ProjectOnPlane(to - from, Vector3.up).normalized;
+                // a run-up on the shadow itself (it may be too narrow 1.2 m behind the take-off across its width)
+                Vector3 runUp = runUpAt ?? from - dir * 1.2f;
+                if (runUpAt.HasValue) dir = Vector3.ProjectOnPlane(to - runUp, Vector3.up).normalized;
+                yield return WalkTo(runUp, 0.12f, 8f);
+                bool jumped = false;
+                float end = Time.time + 4f;
+                while (Time.time < end && Mirrors.FallCount == falls)
+                {
+                    if (jumped && m_Motor.IsGrounded) break;
+                    float angle = TurnToward(dir);
+                    m_Motor.MoveInput = Mathf.Abs(angle) < 15f ? Vector2.up : Vector2.zero;
+                    if (!jumped && m_Motor.IsGrounded && Vector3.Dot(m_Motor.FeetPosition - from, dir) > -0.05f)
+                    {
+                        m_Motor.RequestJump();
+                        jumped = true;
+                        yield return Wait(0.15f); // off the ground before looking for the landing
+                        continue;
+                    }
+                    yield return null;
+                }
+                m_Motor.MoveInput = Vector2.zero;
+                yield return Until(() => Mirrors.FallCount > falls || (m_Motor.IsGrounded && m_Motor.Velocity.magnitude < 0.05f), 4f);
+                bool fell = Mirrors.FallCount > falls;
+                if (fell) yield return Until(() => m_Motor.IsGrounded, 4f);
+                float miss = Vector3.ProjectOnPlane(to - m_Motor.FeetPosition, Vector3.up).magnitude;
+                ReportH($"NH jump {what} attempt {attempt}: {(fell ? "FELL, put back" : "landed")} at {m_Motor.FeetPosition} " +
+                        $"({miss:0.00} m from the aim {to}), run-up {runUp}, take-off {from}");
+                if (!fell && Mathf.Abs(m_Motor.FeetPosition.y) < 0.1f)
+                {
+                    NightHJumps++;
+                    yield return WalkTo(to, 0.12f, 4f);
+                    yield break;
+                }
+                if (!fromIsland) { Check(false, $"{what}: fell on attempt {attempt}"); yield break; }
+                yield return Wait(0.5f);
+            }
+            Check(false, $"{what}: no landing in three attempts");
+        }
+
+        /// <summary>Night route north (zone_h.py): the island crank to 56 (north moon window, S_HN_N), over to the north
+        /// platform and through Socket_H1_N into N1 (not the hall: still night). Zone N's night is TODO.</summary>
+        IEnumerator SegNN()
+        {
+            if (!Check(IsNight && InRoom("Room_H1"), "in the hall at night")) yield break;
+            int switches = Night.SwitchCount;
+            yield return ToIslandAnywhere();
+            if (Passed == false) yield break;
+            yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, MoonNorth);
+            if (Passed == false) yield break;
+            ShadowSurface north = Mirrors.Surface("S_HN_N");
+            int solid = 0;
+            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            if (north != null)
+                for (float x = -3.45f; x < 4f; x += 0.1f)
+                    for (float z = 5.05f; z < 11f; z += 0.1f)
+                        if (north.IsSolidAt(new Vector3(x, 0f, z)))
+                        {
+                            solid++;
+                            x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); z0 = Mathf.Min(z0, z); z1 = Mathf.Max(z1, z);
+                        }
+            ReportH($"NN: S_HN_N at {MoonNorth}: fog {north?.IsFog}, light {Mirrors.Mirror("M_H").HasLight}, {solid} solid 0.1 m cells, x {x0:0.00}..{x1:0.00}, z {z0:0.00}..{z1:0.00}");
+            if (!Check(north != null && !north.IsFog && solid > 0, "56: the shadow lies over S_HN_N")) yield break;
+            yield return OverBridge(new Vector3(0f, 0f, 12.5f));
+            if (Passed == false) yield break;
+            yield return Go("Socket_H1_N", "Room_N1");
+            if (Passed == false) yield break;
+            foreach (string lockDoor in new[] { "Socket_N1_N", "Socket_N2_N", "Socket_N3_N" })
+                if (!Check(G.IsPowered(lockDoor), lockDoor + " open at night (latched)")) yield break;
+            Check(IsNight && Night.SwitchCount == switches, "N1 at night");
+        }
+
         // ---------------------------------------------------------------------------------------- W at night
 
         static readonly Vector3 CubeStand = new Vector3(-125.5f, 12f, -0.5f);
 
         IEnumerator SegNW()
         {
-            yield return ToWingAtNight("W");
+            yield return HallToWingAtNight("W");
             if (Passed == false) yield break;
-            yield return WUpToCube();
-            if (Passed == false) yield break;
-            RoomShell cube = m_Graph.PlayerRoom;
+            RoomShell cube = Shell("Room_W3");
             LightSensor moon = Sensor("Moon_W3");
-            if (!Check(cube.RoomId == "Room_W3" && cube.Pose.Index == 0 && moon != null && !moon.IsActive, "W3 at its start pose, Moon_W3 dark")) yield break;
-
-            // the day's answer (X−, skylight up): the moon hits the north wall, not the inverted moon disc
-            yield return RotateAbout(RotationAxis.X, -1, CubeStand);
-            if (Passed == false) yield break;
+            if (!Check(moon != null, "W3 has Moon_W3")) yield break;
+            if (cube.Pose.Index == 0)
+            {
+                // the wing as the level starts it (a robot start, or a player who reset it): up the terraces into W3
+                yield return WUpToCube();
+                if (Passed == false) yield break;
+                if (!Check(InRoom("Room_W3") && !moon.IsActive, "W3 at its start pose, Moon_W3 dark")) yield break;
+                // the day's answer (X−, skylight up): the moon hits the north wall, not the inverted moon disc
+                yield return RotateAbout(RotationAxis.X, -1, CubeStand);
+                if (Passed == false) yield break;
+            }
+            else
+            {
+                // after the day line (W3 left south-wall-down, W3_S open, the first lock latched): the day's shortcut
+                // backwards (solver, lead 2026-11-26): W1_S → W4, W4_N → W3_S, up out of W3's floor hatch
+                if (!Check(cube.Pose.Index == 11 && !G.IsConcealed("Socket_W3_S"), $"W3 as the day line left it (pose {cube.Pose.Index}, W3_S open)")) yield break;
+                yield return Door("Socket_W1_S", "Room_W4");
+                if (Passed == false) yield break;
+                if (!Check(G.IsPowered("Socket_W4_E"), "W4_E stays powered at night (Sensor_W4 latched)")) yield break;
+                DoorFrame hatch = m_Graph.FrameOf("Socket_W3_S");
+                Vector3 c = hatch.Center;
+                RoomLayout cubeLayout = m_Graph.Layout.Room("Room_W3");
+                Vector3 centre = cubeLayout.position + Vector3.up * (cubeLayout.size.y * 0.5f); // the rotation pivot
+                Vector3 inward = Vector3.ProjectOnPlane(centre - c, Vector3.up);
+                inward.y = 0f;
+                Vector3 land = new Vector3(c.x, 12f, c.z) + (inward.sqrMagnitude > 1e-4f ? inward.normalized : Vector3.forward) * 1.6f;
+                Step($"W3_S in pose 11: {hatch.Class} at {c}; landing aim {land}");
+                DoorFrame w4n = m_Graph.FrameOf("Socket_W4_N");
+                Vector3 approach = w4n.Center - w4n.Normal * 1.5f;
+                approach.y = m_Motor.FeetPosition.y;
+                yield return Nav(approach);
+                if (Passed == false) yield break;
+                yield return Cross("Socket_W4_N", "Room_W3", land);
+                if (Passed == false) yield break;
+                yield return Wait(0.5f);
+                Step($"up through W3_S: feet {m_Motor.FeetPosition}, grounded {m_Motor.IsGrounded}, room {PlayerRoomId}");
+                if (!Check(InRoom("Room_W3") && m_Motor.IsGrounded && Mathf.Abs(m_Motor.FeetPosition.y - 12f) < 0.1f,
+                        $"up out of W3's floor hatch onto its floor (feet {m_Motor.FeetPosition}, room {PlayerRoomId})")) yield break;
+            }
+            // pose 11 = the day's X−: the moon lands on the north wall, not on the disc
             if (WrongXMinusOnlyInW3)
             {
                 yield return Wait(1.5f);
@@ -397,7 +644,7 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             if (!Check(cube.Pose.Index == 11, $"W3 back to pose 11, got {cube.Pose.Index}")) yield break;
             if (!Check(Night.Stars.Contains("Star_W"), "the star stays lit")) yield break;
-            yield return Align("F_W5");
+            if (G.IsConcealed("Socket_W3_S")) yield return Align("F_W5");
             if (Passed == false) yield break;
             yield return WaitForPower("Socket_W4_E", true); // the first lock's latch: Sensor_W4 is dark at night
             if (Passed == false) yield break;
@@ -419,7 +666,7 @@ namespace NullSpace.Puzzles
 
         IEnumerator SegNE()
         {
-            yield return ToWingAtNight("E");
+            yield return HallToWingAtNight("E");
             if (Passed == false) yield break;
             RoomShell e4 = Shell("Room_E4");
             LightSensor disc = Sensor("Sensor_E1_Moon");

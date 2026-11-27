@@ -185,10 +185,10 @@ namespace NullSpace.Tests.PlayMode
 
         LevelC5NightAutoplay m_Runner;
 
-        IEnumerator RunNight(string segment, float gameSeconds, Action<LevelC5NightAutoplay> configure)
+        IEnumerator RunNight(string segment, float gameSeconds, Action<LevelC5NightAutoplay> configure, string[] latches = null)
         {
             yield return LoadAndSettle();
-            Latch(LevelC5NightAutoplay.Locks);
+            Latch(latches ?? LevelC5NightAutoplay.Locks);
             bool? verdict = null;
             string reason = $"no verdict before {gameSeconds} game seconds";
             void OnFinished(AutoplayRunner r) { if (r == m_Runner) { verdict = r.Passed; reason = r.FailReason; } }
@@ -211,7 +211,30 @@ namespace NullSpace.Tests.PlayMode
             }
         }
 
-        /// <summary>W: one X− (the day's answer) leaves Moon_W3 dark; the second X− (W3 upside down) lights it = Star_W;
+        /// <summary>H: the island crank to −114 (NW moon window), over the obelisk's shadow on S_HNW onto H1_LandingNW =
+        /// Star_H, back the same way. The lead's Unity check: the solver connects this window only under its support +
+        /// 2 m jump model; this walks it with the real body (running jumps over the 1 m corner gaps) and logs it.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator NightH_MoonNorthWest_ShadowToLandingNW_StarH()
+        {
+            try { yield return RunNight("NH", 300f, null); }
+            finally { foreach (string line in m_Runner.NightHReport) Debug.Log("[C5NightRobot] " + line); }
+            CollectionAssert.AreEqual(new[] { "Star_H" }, Night.Stars.Sorted());
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            Assert.AreEqual(LevelC5NightAutoplay.MoonNorthWest, Mirrors.Mirror("M_H").CommittedYaw, 0.01f);
+        }
+
+        /// <summary>The night route north: M_H to 56, the shadow over S_HN_N, into N1 (still night, the locks latched).</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator NightN_RouteNorth_MoonWindow56_IntoN1()
+        {
+            try { yield return RunNight("NN", 300f, null); }
+            finally { foreach (string line in m_Runner.NightHReport) Debug.Log("[C5NightRobot] " + line); }
+            Assert.AreEqual("Room_N1", RoomName);
+            Assert.AreEqual(TimeOfDay.Night, Now);
+        }
+
+        /// <summary>W: over F_HW_N from the island, zone reset, one X− (the day's answer) leaves Moon_W3 dark; the second X− (W3 upside down) lights it = Star_W;
         /// home by the hatch and W1 (= day), night again by the crypt door.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator NightW_XMinusAloneNoStar_UpsideDownLightsMoonW3()
@@ -223,7 +246,24 @@ namespace NullSpace.Tests.PlayMode
             StringAssert.Contains("night_star level=Level_C5_Monument id=Star_W count=1", LogTail());
         }
 
-        /// <summary>E: E4 ×1 and ×½ leave the moon disc lit (no star); ×2 eclipses Moon_E1 = Star_E; back to ×1, home.
+        /// <summary>
+        /// W from the real post-day state (the lead's solver route, 2026-11-26): the day's W segment by play first (W3 left
+        /// south-wall-down, W3_S open, Sensor_W4 latched by play; the other two locks restored), night by the crypt door,
+        /// over F_HW_N, then W1_S → W4, W4_N → up out of W3's floor hatch, one X− (pose 11 alone gives no star) = Star_W.
+        /// No zone reset.
+        /// </summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator NightW_AfterTheDayLine_UpThroughW4_NoZoneReset()
+        {
+            yield return RunNight("NW", 700f, r => { r.PlayDayWFirst = true; r.WrongXMinusOnlyInW3 = true; },
+                new[] { "Plate_E5", "D3_Sensor" });
+            CollectionAssert.AreEqual(new[] { "Star_W" }, Night.Stars.Sorted());
+            Assert.AreEqual(0, Puzzle.ZoneResetCount, "no zone reset");
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            Assert.AreEqual("Room_H1", RoomName);
+        }
+
+        /// <summary>E: over F_HE_N from the island; E4 ×1 and ×½ leave the moon disc lit (no star); ×2 eclipses Moon_E1 = Star_E; back to ×1, home.
         /// T3: the ray from Moon_E1's centre toward the moon against E4's real colliders, at each scale.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator NightE_HalfAndOneNoStar_DoubleEclipses_T3Margins()
