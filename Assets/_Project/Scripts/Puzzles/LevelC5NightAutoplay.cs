@@ -589,10 +589,13 @@ namespace NullSpace.Puzzles
 
         // ---------------------------------------------------------------------------------------- S at night
 
-        /// <summary>F_S3's ramp (zone_s.py): S1-local (5, 0, −4) → (5, 6, −12), width 1.6, 36.87°; S1 at (0, −6, −84).</summary>
-        static readonly Vector3 RampFoot = new Vector3(5f, -6f, -88f), RampTop = new Vector3(5f, 0f, -96f);
-        /// <summary>Star_S's trigger on S1_MoonLedge (S1-local (5, 6, −13), 1.5 × 1.5).</summary>
-        static readonly Vector3 StarSSpot = new Vector3(5f, 0f, -97f);
+        /// <summary>F_S3's ramp (zone_s.py, reworked 2026-11-27): across the view, S1-local (3, 0, −10) → (−4, 6, −10),
+        /// width 1.6, 40.60°, onto S1_MoonLedge (x −6..−4, z −11.5..−8.5, top 6); S1 at (0, −6, −84).</summary>
+        static readonly Vector3 RampFoot = new Vector3(3f, -6f, -94f), RampTop = new Vector3(-4f, 0f, -94f);
+        /// <summary>Where the walk up starts / the walk down ends: on the floor 1.5 m before the ramp's foot, on its line.</summary>
+        static readonly Vector3 RampApproach = new Vector3(4.5f, -6f, -94f);
+        /// <summary>Star_S's trigger on S1_MoonLedge (S1-local (−5, 6, −10), 1.5 × 1.5).</summary>
+        static readonly Vector3 StarSSpot = new Vector3(-5f, 0f, -94f);
 
         IEnumerator SegNS()
         {
@@ -623,13 +626,13 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             if (!Check(ramp.IsSolid, $"F_S3 real and solid (distance {ramp.LastDistance:0.00} m, angle {ramp.LastAngle:0.0}°)")) yield break;
             ReportRamp($"NS: F_S3 aligned at feet {m_Motor.FeetPosition}, distance {ramp.LastDistance:0.000} m, angle {ramp.LastAngle:0.00}°");
-            yield return Nav(RampFoot + new Vector3(0f, 0f, 1.5f));
+            yield return Nav(RampApproach);
             if (Passed == false) yield break;
-            yield return RampWalk(RampFoot + new Vector3(0f, 0f, 1.5f), StarSSpot, "up");
+            yield return RampWalk(RampApproach, StarSSpot, "up");
             if (Passed == false) yield break;
             yield return Until(() => Night.Stars.Contains("Star_S"), 2f);
             if (!Check(Night.Stars.Contains("Star_S"), $"on S1_MoonLedge at night: Star_S (feet {m_Motor.FeetPosition})")) yield break;
-            yield return RampWalk(StarSSpot, RampFoot + new Vector3(0f, 0f, 1.5f), "down");
+            yield return RampWalk(StarSSpot, RampApproach, "down");
             if (Passed == false) yield break;
 
             // home: back through the entrance (F_S2 up the well), into the hall by the south door = day, crypt dip = night
@@ -653,43 +656,54 @@ namespace NullSpace.Puzzles
         void ReportRamp(string line) { RampReport.Add(line); Step(line); }
 
         /// <summary>
-        /// Straight up / down the F_S3 ramp at walking speed, measuring what a player would feel: speed along the ramp,
-        /// frames not grounded, upward speed spikes, lateral drift from the centre line x = 5 (half-width 0.8).
+        /// Straight up / down the F_S3 ramp at walking speed, measuring what a player would feel on the plank (between its
+        /// foot and top): frames not grounded, horizontal speed, climb rate from the feet's height, lateral drift from the
+        /// ramp's centre line (half-width 0.8), and whether the step from the plank's top onto the ledge is clean.
         /// </summary>
         IEnumerator RampWalk(Vector3 from, Vector3 to, string what)
         {
             int falls = Mirrors.FallCount;
             float t0 = Time.time, end = Time.time + 15f;
-            int frames = 0, airborne = 0, airRun = 0, longestAir = 0;
-            float minH = float.MaxValue, maxH = 0f, maxUp = 0f, maxDown = 0f, maxLat = 0f, onRampMin = float.MaxValue;
+            int frames = 0, airborne = 0, airRun = 0, longestAir = 0, stalls = 0;
+            float minH = float.MaxValue, maxH = 0f, minClimb = float.MaxValue, maxClimb = float.MinValue, maxLat = 0f;
+            Vector3 axis = Vector3.ProjectOnPlane(RampTop - RampFoot, Vector3.up);
+            float length = axis.magnitude;
+            axis /= length;
+            Vector3 side = Vector3.Cross(Vector3.up, axis); // + = right when walking up
             Vector3 dir = Vector3.ProjectOnPlane(to - from, Vector3.up).normalized;
+            Vector3 right = Vector3.Cross(Vector3.up, dir);
+            float lastY = m_Motor.FeetPosition.y;
             while (Time.time < end && Mirrors.FallCount == falls)
             {
                 Vector3 feet = m_Motor.FeetPosition;
                 Vector3 left = Vector3.ProjectOnPlane(to - feet, Vector3.up);
                 if (left.magnitude < 0.2f) break;
                 float angle = TurnToward(dir);
-                float err = 5f - feet.x;
+                float lateral = Vector3.Dot(feet - RampFoot, side); // off the centre line
                 Vector2 input = Mathf.Abs(angle) < 20f ? Vector2.up : Vector2.zero;
-                input.x = Mathf.Clamp(err / 0.3f, -1f, 1f) * Mathf.Sign(dir.z); // strafe right = +x facing +z, −x facing −z
+                input.x = Mathf.Clamp(-lateral / 0.3f, -1f, 1f) * Mathf.Sign(Vector3.Dot(side, right));
                 m_Motor.MoveInput = left.magnitude < 0.8f ? input * Mathf.Clamp(left.magnitude / 0.8f, 0.25f, 1f) : input;
                 yield return null;
-                bool onRamp = feet.z < -88.2f && feet.z > -95.8f;
-                if (!onRamp) continue;
+                Vector3 now = m_Motor.FeetPosition;
+                float along = Vector3.Dot(now - RampFoot, axis);
+                float dt = Mathf.Max(Time.deltaTime, 1e-4f);
+                float climb = (now.y - lastY) / dt;
+                lastY = now.y;
+                if (along < 0.2f || along > length - 0.2f) continue;
                 frames++;
                 if (!m_Motor.IsGrounded) { airborne++; airRun++; longestAir = Mathf.Max(longestAir, airRun); } else airRun = 0;
-                Vector3 v = m_Motor.Velocity;
-                float h = Vector3.ProjectOnPlane(v, Vector3.up).magnitude;
+                float h = Vector3.ProjectOnPlane(m_Motor.Velocity, Vector3.up).magnitude;
+                if (h < 1f) stalls++;
                 minH = Mathf.Min(minH, h); maxH = Mathf.Max(maxH, h);
-                onRampMin = Mathf.Min(onRampMin, v.magnitude);
-                maxUp = Mathf.Max(maxUp, v.y); maxDown = Mathf.Min(maxDown, v.y);
-                maxLat = Mathf.Max(maxLat, Mathf.Abs(feet.x - 5f));
+                minClimb = Mathf.Min(minClimb, climb); maxClimb = Mathf.Max(maxClimb, climb);
+                maxLat = Mathf.Max(maxLat, Mathf.Abs(Vector3.Dot(now - RampFoot, side)));
             }
             m_Motor.MoveInput = Vector2.zero;
             yield return Until(() => m_Motor.IsGrounded && m_Motor.Velocity.magnitude < 0.05f, 2f);
-            ReportRamp($"NS ramp {what}: {Time.time - t0:0.00} s, ramp frames {frames}, not grounded {airborne} (longest run {longestAir}), " +
-                       $"horizontal speed {minH:0.00}..{maxH:0.00} m/s, vertical {maxDown:0.00}..{maxUp:0.00} m/s, lateral drift ≤ {maxLat:0.000} m " +
-                       $"(half-width 0.8, capsule r {CapsuleRadius:0.00}), falls {Mirrors.FallCount - falls}, end {m_Motor.FeetPosition}");
+            float slope = Mathf.Atan2(RampTop.y - RampFoot.y, length) * Mathf.Rad2Deg;
+            ReportRamp($"NS ramp {what} ({slope:0.00}°): {Time.time - t0:0.00} s, plank frames {frames}, not grounded {airborne} (longest run {longestAir}), " +
+                       $"slow (< 1 m/s) {stalls}, horizontal speed {minH:0.00}..{maxH:0.00} m/s, climb rate {minClimb:0.00}..{maxClimb:0.00} m/s, " +
+                       $"lateral drift ≤ {maxLat:0.000} m (half-width 0.8, capsule r {CapsuleRadius:0.00}), falls {Mirrors.FallCount - falls}, end {m_Motor.FeetPosition}");
             Vector3 miss = Vector3.ProjectOnPlane(to - m_Motor.FeetPosition, Vector3.up);
             Check(Mirrors.FallCount == falls && miss.magnitude < 0.5f && Mathf.Abs(m_Motor.FeetPosition.y - to.y) < 0.15f,
                 $"walked the ramp {what} to {to} (at {m_Motor.FeetPosition})");
