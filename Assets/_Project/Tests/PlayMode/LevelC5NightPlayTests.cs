@@ -1,0 +1,342 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NullSpace.Core;
+using NullSpace.Player;
+using NullSpace.Puzzles;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace NullSpace.Tests.PlayMode
+{
+    /// <summary>
+    /// Chapter 5 night line robots on <c>Level_C5_Monument</c> (Ch5_Night_Amendment §6 / §10):
+    /// (a) the time switch — the crypt door gives night only once the three locks are latched (rule C), every other hall
+    /// door gives day, and a pit return / respawn / zone reset / checkpoint load never switch (the load restores);
+    /// (b) the W / E / D night tasks through <see cref="LevelC5NightAutoplay"/>, each with its wrong route first;
+    /// plus contract T1 (the 0.8 m plank F_D_N off-centre with a sideways nudge) and T3 (the E4 ×2 eclipse of
+    /// Moon_E1 measured against the real colliders).
+    /// The robots restore the three latches as a checkpoint load would (the day line that earns them is
+    /// <c>LevelC5MonumentPlayTests</c>' job); the night itself always comes by play, through the crypt door.
+    /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class LevelC5NightPlayTests : LevelRobotFixture
+    {
+        protected override string SceneName => LevelC5MonumentAutoplay.Id;
+
+        static readonly List<string> s_Lines = new List<string>();
+        static void OnLog(string message, string stack, LogType type)
+        {
+            if (message != null && message.StartsWith(PlaytestLog.Prefix)) s_Lines.Add(message);
+        }
+
+        public override void Setup()
+        {
+            base.Setup();
+            s_Lines.Clear();
+            Application.logMessageReceived += OnLog;
+        }
+
+        public override void TearDown()
+        {
+            Application.logMessageReceived -= OnLog;
+            base.TearDown();
+        }
+
+        static NightDirector Night => NightDirector.Active;
+        static MirrorSystem Mirrors => MirrorSystem.Find();
+        static TimeOfDay Now => LevelTime.LevelCurrent;
+        static string LogTail() => string.Join("\n", s_Lines);
+        static RoomShell Shell(string id) => Graph.Rooms.First(r => r.RoomId == id);
+
+        /// <summary>D1's top slab (k = 20) by the crypt door Socket_D1_N.</summary>
+        static readonly Vector3 WellTop = new Vector3(10f, 0f, -21f);
+
+        static void Latch(params string[] ids)
+        {
+            Graph.RestoreLatches(ids);
+            Assert.AreEqual(ids.Length, Graph.Latch.LatchedCount);
+        }
+
+        /// <summary>Walks to 1.2 m in front of a door (on the player's level) and through it.</summary>
+        IEnumerator CrossDoor(string socket, string room)
+        {
+            DoorFrame f = Graph.FrameOf(socket);
+            Vector3 front = f.Center - f.Normal * 1.2f;
+            front += Motor.Up * Vector3.Dot(Motor.FeetPosition - front, Motor.Up);
+            yield return WalkTo(front, 0.25f);
+            int n = Traversal.TraversalCount;
+            yield return WalkThrough(f.Center + f.Normal * 3f, n + 1, 10f);
+            Assert.AreEqual(room, RoomName, $"through {socket}");
+        }
+
+        /// <summary>From the top of the well through the crypt door into the hall.</summary>
+        IEnumerator UpTheCryptDoor()
+        {
+            Motor.Teleport(WellTop, Quaternion.identity);
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual("Room_D1", RoomName);
+            yield return CrossDoor("Socket_D1_N", "Room_H1");
+        }
+
+        // ------------------------------------------------------------------------------------ (a) time switch
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TimeSwitch_CryptDoorNeedsAllThreeLatches_OtherHallDoorsAreDay()
+        {
+            yield return LoadAndSettle();
+            Assert.AreEqual(TimeOfDay.Day, Now, "the level starts by day");
+            Assert.AreEqual(0, Graph.Latch.LatchedCount);
+
+            // rule C: nothing latched → the crypt door is a day door
+            yield return UpTheCryptDoor();
+            Assert.AreEqual(TimeOfDay.Day, Now, "crypt door, no lock latched: day");
+            Assert.AreEqual(0, Night.SwitchCount);
+
+            // two of three is still day
+            Latch("Sensor_W4", "Plate_E5");
+            yield return CrossDoor("Socket_H1_D", "Room_D1");
+            yield return CrossDoor("Socket_D1_N", "Room_H1");
+            Assert.AreEqual(TimeOfDay.Day, Now, "crypt door, two locks latched: day");
+            Assert.AreEqual(0, Night.SwitchCount);
+
+            // all three: night
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return CrossDoor("Socket_H1_D", "Room_D1");
+            Assert.AreEqual(TimeOfDay.Day, Now, "D1 is not the hall: no switch on the way down");
+            yield return CrossDoor("Socket_D1_N", "Room_H1");
+            Assert.AreEqual(TimeOfDay.Night, Now, "crypt door, all three latched: night");
+            Assert.AreEqual(1, Night.SwitchCount);
+            StringAssert.Contains("time level=Level_C5_Monument to=night via=Socket_H1_D", LogTail());
+
+            // out through the south door: S4 is not the hall (still night); back in = day
+            yield return WalkTo(new Vector3(0f, 0f, -13.5f), 0.3f, 12f);
+            yield return CrossDoor("Socket_H1_S", "Room_S4");
+            Assert.AreEqual(TimeOfDay.Night, Now, "S4: still night");
+            yield return CrossDoor("Socket_S4_2", "Room_H1");
+            Assert.AreEqual(TimeOfDay.Day, Now, "into the hall by the south door: day");
+            Assert.AreEqual(2, Night.SwitchCount);
+            StringAssert.Contains("time level=Level_C5_Monument to=day via=Socket_H1_S", LogTail());
+
+            // and the crypt door again: night again
+            yield return WalkTo(new Vector3(11f, 0f, -13.5f), 0.3f, 12f);
+            yield return CrossDoor("Socket_H1_D", "Room_D1");
+            yield return CrossDoor("Socket_D1_N", "Room_H1");
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            Assert.AreEqual(3, Night.SwitchCount);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TimeKeeps_PitReturn_Respawn_ZoneReset_CheckpointLoadRestoresNight()
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return UpTheCryptDoor();
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            int switches = Night.SwitchCount;
+
+            // pit: at night the hub's shadow trenches are fog; the moat takes the player and Pit_H puts them back
+            int falls = Mirrors.FallCount;
+            Motor.Teleport(new Vector3(7f, 0.3f, -8f), Quaternion.identity);
+            yield return WaitUntil(() => Mirrors.FallCount > falls, 8f);
+            yield return WaitSeconds(0.6f);
+            Assert.Greater(Mirrors.FallCount, falls, $"fell into the moat (feet {Motor.FeetPosition})");
+            Assert.AreEqual(TimeOfDay.Night, Now, "a pit return keeps the night");
+            Assert.AreEqual(switches, Night.SwitchCount);
+
+            // respawn: out of the level → PlayerRespawn's fall-out handler puts the player on the zone's checkpoint
+            Motor.Teleport(new Vector3(0f, -400f, 0f), Quaternion.identity);
+            yield return WaitUntil(() => RoomName == "Room_H1" && Motor.IsGrounded, 6f);
+            yield return WaitSeconds(0.6f);
+            Assert.AreEqual("Room_H1", RoomName, $"respawned in the hall (feet {Motor.FeetPosition})");
+            Assert.AreEqual(TimeOfDay.Night, Now, "a respawn keeps the night");
+            Assert.AreEqual(switches, Night.SwitchCount);
+
+            // zone reset in H: lands on cp_h, keeps time and latches; cp_h saves the night
+            CheckpointDirector checkpoints = Object.FindAnyObjectByType<CheckpointDirector>();
+            int saves = checkpoints.SaveCount, resets = Puzzle.ZoneResetCount;
+            Puzzle.RequestZoneReset();
+            yield return WaitUntil(() => Puzzle.ZoneResetCount > resets && Puzzle.State == PuzzleState.Playing && !Puzzle.ResetPending, 4f);
+            Assert.AreEqual(resets + 1, Puzzle.ZoneResetCount);
+            Assert.AreEqual("Room_H1", RoomName);
+            Assert.AreEqual(TimeOfDay.Night, Now, "a zone reset keeps the night");
+            Assert.AreEqual(switches, Night.SwitchCount);
+            Assert.AreEqual(3, Graph.Latch.LatchedCount, "and the latches");
+            yield return WaitUntil(() => checkpoints.SaveCount > saves, 4f);
+            Assert.Greater(checkpoints.SaveCount, saves, "cp_h saved");
+            Assert.AreEqual("cp_h", checkpoints.LastCheckpoint);
+            Assert.AreEqual("Night", checkpoints.LastSaved.time);
+
+            // a reload starts by day, then the checkpoint load restores night without a switch
+            yield return LoadAndSettle();
+            Assert.AreEqual("cp_h", Object.FindAnyObjectByType<CheckpointDirector>().LoadedCheckpoint);
+            Assert.AreEqual(TimeOfDay.Night, Now, "the load restores the saved night");
+            Assert.AreEqual(0, Night.SwitchCount, "a restore is no switch");
+            Assert.AreEqual(3, Graph.Latch.LatchedCount, "the latches come back with it");
+            Assert.IsTrue(Mirrors.Mirror("M_H").CurrentTime == TimeOfDay.Night, "the gameplay follows the restored night");
+        }
+
+        // ------------------------------------------------------------------------------- (b) night tasks
+
+        LevelC5NightAutoplay m_Runner;
+
+        IEnumerator RunNight(string segment, float gameSeconds, Action<LevelC5NightAutoplay> configure)
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            bool? verdict = null;
+            string reason = $"no verdict before {gameSeconds} game seconds";
+            void OnFinished(AutoplayRunner r) { if (r == m_Runner) { verdict = r.Passed; reason = r.FailReason; } }
+            AutoplayRunner.Finished += OnFinished;
+            var go = new GameObject("C5_NightRobot");
+            m_Runner = go.AddComponent<LevelC5NightAutoplay>();
+            m_Runner.StartAt = segment;
+            m_Runner.StopAfter = segment;
+            configure?.Invoke(m_Runner);
+            try
+            {
+                yield return WaitUntil(() => verdict.HasValue, gameSeconds);
+                foreach (string line in m_Runner.SlitReport) Debug.Log("[C5NightRobot] " + line);
+                Assert.AreEqual(true, verdict, $"night {segment}: {reason}");
+            }
+            finally
+            {
+                AutoplayRunner.Finished -= OnFinished;
+                if (go != null) Object.Destroy(go);
+            }
+        }
+
+        /// <summary>W: one X− (the day's answer) leaves Moon_W3 dark; the second X− (W3 upside down) lights it = Star_W;
+        /// home by the hatch and W1 (= day), night again by the crypt door.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator NightW_XMinusAloneNoStar_UpsideDownLightsMoonW3()
+        {
+            yield return RunNight("NW", 400f, r => r.WrongXMinusOnlyInW3 = true);
+            CollectionAssert.AreEqual(new[] { "Star_W" }, Night.Stars.Sorted());
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            Assert.AreEqual("Room_H1", RoomName);
+            StringAssert.Contains("night_star level=Level_C5_Monument id=Star_W count=1", LogTail());
+        }
+
+        /// <summary>E: E4 ×1 and ×½ leave the moon disc lit (no star); ×2 eclipses Moon_E1 = Star_E; back to ×1, home.
+        /// T3: the ray from Moon_E1's centre toward the moon against E4's real colliders, at each scale.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator NightE_HalfAndOneNoStar_DoubleEclipses_T3Margins()
+        {
+            var probes = new Dictionary<ScaleLevel, (bool blocked, float margin, float modelMargin, string first)>();
+            yield return RunNight("NE", 400f, r =>
+            {
+                r.WrongScalesInE4 = true;
+                r.OnE4Scale = (_, level) => probes[level] = Eclipse();
+            });
+            CollectionAssert.AreEqual(new[] { "Star_E" }, Night.Stars.Sorted());
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            foreach (var p in probes)
+                Debug.Log($"[C5NightRobot] T3 E4 x{p.Key}: real collider box {(p.Value.blocked ? "BLOCKS" : "misses")} the Moon_E1 ray, " +
+                          $"margin {p.Value.margin:0.000} m (model box {p.Value.modelMargin:+0.000;-0.000} m), first hit beyond E1: {p.Value.first}");
+            Assert.IsTrue(probes.ContainsKey(ScaleLevel.One) && probes.ContainsKey(ScaleLevel.Half) && probes.ContainsKey(ScaleLevel.Double));
+            Assert.IsFalse(probes[ScaleLevel.One].blocked, "×1 does not block the moon");
+            Assert.IsFalse(probes[ScaleLevel.Half].blocked, "×½ does not block the moon");
+            Assert.IsTrue(probes[ScaleLevel.Double].blocked, "×2 blocks the moon");
+            Assert.GreaterOrEqual(probes[ScaleLevel.One].margin, 1f, "T3: ×1 misses by ≥ 1 m");
+            Assert.GreaterOrEqual(probes[ScaleLevel.Double].margin, 1f, "T3: ×2 blocks with ≥ 1 m to spare");
+        }
+
+        /// <summary>D: into the dark chasm without the bridge = a fall (night kept); F_D_N revealed, over the 0.8 m slit,
+        /// Star_D under D3's moon patch, back over and up the well into the hall (still night).</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator NightD_NoBridgeWithoutFDN_BridgeAndMoonPatch()
+        {
+            yield return RunNight("ND", 400f, r => r.WrongStepIntoDarkChasm = true);
+            CollectionAssert.AreEqual(new[] { "Star_D" }, Night.Stars.Sorted());
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            Assert.AreEqual("Room_H1", RoomName);
+            Assert.AreEqual(1, Mirrors.FallCount, "the one fall of the wrong route");
+        }
+
+        /// <summary>
+        /// T1: the plank off-centre both ways (±0.2 m) with a 0.1 s sideways pulse outwards on the open stretch: no fall,
+        /// the piers keep the body in the slit. Logs the lateral extremes against the pier faces (x −5.0 / −4.2).
+        /// </summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator T1_SlitPlank_OffCentreWithNudge_NoFall()
+        {
+            yield return RunNight("ND", 400f, r =>
+            {
+                r.SlitOffsets = new[] { -0.2f, 0.2f };
+                r.SlitNudges = new[] { -0.1f, 0.1f };
+            });
+            Assert.AreEqual(0, Mirrors.FallCount, "nobody fell off the 0.8 m plank");
+            Assert.AreEqual(2, m_Runner.SlitReport.Count);
+            float r0 = m_Runner.CapsuleRadius;
+            Debug.Log($"[C5NightRobot] T1 capsule r {r0:0.000}; open plank x {m_Runner.OpenMinX:0.000}..{m_Runner.OpenMaxX:0.000}; " +
+                      $"between piers x {m_Runner.PierMinX:0.000}..{m_Runner.PierMaxX:0.000}");
+            Assert.GreaterOrEqual(m_Runner.PierMinX - r0, -5.0f - 0.03f, "the body stays out of the west pier");
+            Assert.LessOrEqual(m_Runner.PierMaxX + r0, -4.2f + 0.03f, "the body stays out of the east pier");
+        }
+
+        // ---------------------------------------------------------------------------------------------- T3
+
+        /// <summary>
+        /// The line from Moon_E1's centre toward the moon against E4's real shell: the union of its Collision colliders'
+        /// world bounds. Margin = how far that box can shrink (blocked) or grow (missing) on every side before the answer
+        /// flips. Also the model's margin (LevelLayout.OuterBounds × the scale factor about the room position, what
+        /// SunOcclusion uses) and the first collider beyond E1 the physics ray hits.
+        /// </summary>
+        static (bool blocked, float margin, float modelMargin, string first) Eclipse()
+        {
+            RoomShell e1 = Shell("Room_E1"), e4 = Shell("Room_E4");
+            RoomAperture aperture = e1.Apertures.First(a => a.Id == "Moon_E1");
+            Vector3 origin = e1.transform.TransformPoint(aperture.LocalCenter);
+            Vector3 toward = -Graph.Layout.LightDirection(TimeOfDay.Night).normalized;
+            Physics.SyncTransforms();
+            Collider[] colliders = e4.CollisionRoot.GetComponentsInChildren<Collider>().Where(c => c.enabled && !c.isTrigger).ToArray();
+            Bounds real = colliders[0].bounds;
+            foreach (Collider c in colliders) real.Encapsulate(c.bounds);
+            bool blocked = Hits(real, origin, toward, 0f);
+            float margin = Margin(real, origin, toward, blocked);
+
+            RoomLayout layout = Graph.Layout.Room("Room_E4");
+            Bounds outer = LevelLayout.OuterBounds(layout);
+            float f = e4.ScaleFactor;
+            var model = new Bounds(layout.position + (outer.center - layout.position) * f, outer.size * f);
+            bool modelBlocked = Hits(model, origin, toward, 0f);
+            float modelMargin = Margin(model, origin, toward, modelBlocked) * (modelBlocked == blocked ? 1f : -1f);
+
+            string first = "nothing";
+            foreach (RaycastHit hit in Physics.RaycastAll(origin, toward, 200f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            {
+                RoomShell owner = hit.collider.GetComponentInParent<RoomShell>();
+                if (owner == e1 || hit.collider.GetComponentInParent<PlayerMotor>() != null) continue;
+                first = $"{hit.collider.name} ({owner?.RoomId ?? "-"}) at {hit.distance:0.00} m";
+                break;
+            }
+            return (blocked, margin, modelMargin, first);
+        }
+
+        /// <summary>The ray (t ≥ 0) meets the box grown by <paramref name="grow"/> (negative = shrunk) on every side.</summary>
+        static bool Hits(Bounds box, Vector3 origin, Vector3 dir, float grow)
+        {
+            var b = new Bounds(box.center, box.size + Vector3.one * (2f * grow));
+            if (b.size.x <= 0f || b.size.y <= 0f || b.size.z <= 0f) return false;
+            return SunOcclusion.Clip(b, origin, dir, out float t0, out float t1) && t1 > Mathf.Max(t0, 0f);
+        }
+
+        static float Margin(Bounds box, Vector3 origin, Vector3 dir, bool blocked)
+        {
+            float lo = 0f, hi = 20f;
+            for (int i = 0; i < 40; i++)
+            {
+                float mid = (lo + hi) * 0.5f;
+                bool stillSame = blocked ? Hits(box, origin, dir, -mid) : !Hits(box, origin, dir, mid);
+                if (stillSame) lo = mid; else hi = mid;
+            }
+            return lo;
+        }
+    }
+}
