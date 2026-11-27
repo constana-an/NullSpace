@@ -42,6 +42,12 @@ namespace NullSpace.Rendering
         [SerializeField] float mirrorNightIntensity = 0.6f;
         [SerializeField] BoulleeNightLight nightLight;
         [SerializeField] BoulleeProbeCapture probes;
+        [Header("C5M: gameplay renderers that draw a baked part (Stone_ blocks, Conceal_ infills): mesh + material per look")]
+        [SerializeField] MeshFilter[] swapFilters = new MeshFilter[0];
+        [SerializeField] Mesh[] swapDayMesh = new Mesh[0];
+        [SerializeField] Mesh[] swapNightMesh = new Mesh[0];
+        [SerializeField] Material[] swapDayMaterial = new Material[0];
+        [SerializeField] Material[] swapNightMaterial = new Material[0];
 
         Material[] m_Tints = new Material[0];
         Color m_MirrorDayColour;
@@ -76,6 +82,27 @@ namespace NullSpace.Rendering
             tintDay = day;
             tintNight = night;
         }
+
+        /// <summary>
+        /// C5M: renderers that stay the same object in both looks (a fixture block, a concealed door's infill: other code
+        /// finds them by name and hides them) but draw the look's own baked mesh and material. The day pair is what the
+        /// renderer has now.
+        /// </summary>
+        public void ConfigureSwaps(MeshFilter[] filters, Mesh[] nightMeshes, Material[] nightMaterials)
+        {
+            swapFilters = filters ?? new MeshFilter[0];
+            swapNightMesh = nightMeshes ?? new Mesh[0];
+            swapNightMaterial = nightMaterials ?? new Material[0];
+            swapDayMesh = new Mesh[swapFilters.Length];
+            swapDayMaterial = new Material[swapFilters.Length];
+            for (int i = 0; i < swapFilters.Length; i++)
+            {
+                swapDayMesh[i] = swapFilters[i].sharedMesh;
+                swapDayMaterial[i] = swapFilters[i].GetComponent<Renderer>().sharedMaterial;
+            }
+        }
+
+        public int SwapCount => swapFilters.Length;
 
         public void ConfigureLights(BoulleeMirrorLight mirror, Color nightColour, float nightIntensity, BoulleeNightLight night,
             BoulleeProbeCapture probeCapture)
@@ -188,6 +215,12 @@ namespace NullSpace.Rendering
             foreach (Renderer r in nightParts) if (r != null) r.enabled = night;
             if (dayGrade != null) dayGrade.SetActive(!night);
             if (nightGrade != null) nightGrade.SetActive(night);
+            for (int i = 0; i < swapFilters.Length; i++)
+            {
+                if (swapFilters[i] == null) continue;
+                swapFilters[i].sharedMesh = night ? swapNightMesh[i] : swapDayMesh[i];
+                if (swapFilters[i].TryGetComponent(out Renderer sr)) sr.sharedMaterial = night ? swapNightMaterial[i] : swapDayMaterial[i];
+            }
             for (int i = 0; i < m_Tints.Length; i++)
                 if (m_Tints[i] != null && i < tintProperty.Length)
                     m_Tints[i].SetColor(tintProperty[i], night ? tintNight[i] : tintDay[i]);

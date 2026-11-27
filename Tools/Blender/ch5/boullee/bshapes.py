@@ -4020,15 +4020,57 @@ def cenotaph_sphere(B, R, cfg):
             inward = (cc - (p_ + q_) / 2).normalized()
             Uq = (q_ - p_).normalized()
             Wq = (T[k] - p_) - Uq * (T[k] - p_).dot(Uq)
-            G.planar(roof, [p_, q_, T[(k + 1) % 4], T[k]], "entab", inward, Uq, Wq.normalized(), ("throat", which, k))
+            G.planar(roof, [p_, q_, T[(k + 1) % 4], T[k]], ("darkstone" if night else "entab"), inward, Uq, Wq.normalized(), ("throat", which, k))
         bil = lambda u, w: (T[0].lerp(T[1], u)).lerp(T[3].lerp(T[2], u), w)
         n_g = 6
         for gi in range(n_g):
             for gj in range(n_g):
                 u0, u1, w0, w1 = gi / n_g, (gi + 1) / n_g, gj / n_g, (gj + 1) / n_g
-                key = "night_sky" if night else ("sky_hi" if (gi + gj) > n_g else "sky")
+                if which == "moon":
+                    # the low moon window: the court's night gradient (darker than night_sky, which read as a plaque)
+                    key = f"nsky_g{cfg.get('moonWindowSky', 6) + gj}"
+                elif night:
+                    # the oculus at night: the deep end of the same gradient (night_sky read as a grey plaque)
+                    key = f"nsky_g{cfg.get('oculusNightSky', 20) + gj}"
+                else:
+                    key = "sky_hi" if (gi + gj) > n_g else "sky"
                 rfx.poly([bil(u0, w0), bil(u1, w0), bil(u1, w1), bil(u0, w1)], key, [(0, 0)] * 4, -up_, P.UNLIT)
-        if night:
+        if night and which == "sun":
+            # a few real star quads on the oculus' plate (the screen-space aperture stars alone were lost at this depth)
+            import random as _rnd
+            srng_ = _rnd.Random(cfg.get("starSeed", 5) + 29)
+            for _ in range(int(cfg.get("oculusStars", 14))):
+                p_s = bil(0.06 + 0.88 * srng_.random(), 0.06 + 0.88 * srng_.random()) - up_ * 0.03
+                e_ = 0.025 + 0.035 * srng_.random() ** 2
+                ca_, cb_ = (T[1] - T[0]).normalized(), (T[3] - T[0]).normalized()
+                rfx.poly([p_s + (ca_ * a + cb_ * b) * e_ for (a, b) in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
+                         "star", [(0, 0)] * 4, -up_, P.EMISSIVE)
+        if which == "moon":
+            # the moon itself in the window, and a few stars round it: drawn on the (level) sky plate but projected along
+            # the moonlight, so the disc is round as seen from the mirror / along the window's axis
+            import random as _rnd
+            onto = lambda p_: p_ + up_ * ((zt - p_.z) / up_.z) - up_ * 0.03
+            t1_ = up_.orthogonal().normalized()
+            t2_ = up_.cross(t1_).normalized()
+            tcen_ = onto(sum(T, V()) / 4 - up_ * 0.5)
+            rm_ = min((O[1] - O[0]).length, (O[3] - O[0]).length) * cfg.get("moonWindowDisc", 0.16)
+            disc_ = [onto(tcen_ + (t1_ * math.cos(2 * math.pi * k / 24) + t2_ * math.sin(2 * math.pi * k / 24)) * rm_)
+                     for k in range(24)]
+            rfx.poly(disc_, "moon", [(0, 0)] * 24, -up_, P.EMISSIVE)
+            srng_ = _rnd.Random(cfg.get("starSeed", 5) + 17)
+            n_ms = 0
+            for _ in range(200):
+                if n_ms >= cfg.get("moonWindowStars", 9):
+                    break
+                p_s = onto(bil(0.08 + 0.84 * srng_.random(), 0.08 + 0.84 * srng_.random()))
+                if (p_s - tcen_).length < rm_ * 2.2:
+                    continue
+                e_ = 0.02 + 0.025 * srng_.random() ** 2
+                rfx.poly([onto(p_s + (t1_ * a + t2_ * b) * e_) for (a, b) in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
+                         "star", [(0, 0)] * 4, -up_, P.EMISSIVE)
+                n_ms += 1
+            report["moonWindowDisc"] = dict(radius=round(rm_, 3), stars=n_ms)
+        elif night:
             # a few stars just inside the night sky of the opening (build_stars' format, in the roof's frame)
             import random as _rnd
             rr_ = _rnd.Random(cfg.get("starSeed", 5) * 31 + len(apertures_) + j0)

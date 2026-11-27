@@ -93,7 +93,7 @@ def load_rooms_cfg(level_id, room_id):
                      # C5M S1 night (bshapes.approach_court): dome stars, lanterns on the facade piers
                      "starCount", "lanternHeight", "lanternPower", "lanternColour",
                      # C5M N5 night (bshapes.cenotaph_sphere): the moon window
-                     "moonWindowCells", "moonWindowThroat", "apertureStars"}
+                     "moonWindowCells", "moonWindowThroat", "apertureStars", "moonWindowSky", "moonWindowDisc", "moonWindowStars", "oculusNightSky", "oculusStars"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")

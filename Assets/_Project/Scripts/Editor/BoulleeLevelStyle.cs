@@ -101,8 +101,12 @@ namespace NullSpace.EditorTools
                 if (BoulleeCompiledRoom.TryLoad(ctx.Level.levelId, $"{room.roomId}{VariantSeparator}{NightVariant}",
                         out BoulleeCompiledRoom night, out string whyNight))
                 {
-                    Renderer[] nightParts = ApplyVariant(root, room, night, NightVariant);
-                    if (nightParts != null) m_PendingVariants.Add((root, room, night, nightParts));
+                    Renderer[] nightParts = ApplyVariant(root, room, night, NightVariant, out VariantSwaps swaps);
+                    if (nightParts != null)
+                    {
+                        nightParts = AddMoonShaft(ctx, root, room, night, nightParts);
+                        m_PendingVariants.Add((root, room, night, nightParts, swaps));
+                    }
                 }
                 else if (whyNight != null)
                     Debug.LogWarning($"[BoulleeLevelStyle] {ctx.Level.levelId}/{room.roomId}{VariantSeparator}{NightVariant}: {whyNight}; day look only.");
@@ -123,8 +127,16 @@ namespace NullSpace.EditorTools
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
         }
 
-        readonly List<(Transform root, RoomLayout room, BoulleeCompiledRoom night, Renderer[] parts)> m_PendingVariants =
-            new List<(Transform, RoomLayout, BoulleeCompiledRoom, Renderer[])>();
+        readonly List<(Transform root, RoomLayout room, BoulleeCompiledRoom night, Renderer[] parts, VariantSwaps swaps)> m_PendingVariants =
+            new List<(Transform, RoomLayout, BoulleeCompiledRoom, Renderer[], VariantSwaps)>();
+
+        /// <summary>C5M: the night look's baked meshes for renderers both looks share (Stone_ blocks, Conceal_ infills).</summary>
+        sealed class VariantSwaps
+        {
+            public readonly List<MeshFilter> Filters = new List<MeshFilter>();
+            public readonly List<Mesh> Meshes = new List<Mesh>();
+            public readonly List<Material> Materials = new List<Material>();
+        }
 
         /// <summary>C5M night shaft / beam tints and the moon the mirror reflects in a hall's night look.</summary>
         public static readonly Color VariantNightShaft = new Color(0.62f, 0.72f, 0.95f) * 0.45f;
@@ -143,7 +155,7 @@ namespace NullSpace.EditorTools
             BoulleeNightLight nightLight = UnityEngine.Object.FindAnyObjectByType<BoulleeNightLight>(FindObjectsInactive.Include);
             BoulleeProbeCapture probes = UnityEngine.Object.FindAnyObjectByType<BoulleeProbeCapture>(FindObjectsInactive.Include);
             BoulleeMirrorLight[] mirrorLights = UnityEngine.Object.FindObjectsByType<BoulleeMirrorLight>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID);
-            foreach (var (root, room, night, nightParts) in m_PendingVariants)
+            foreach (var (root, room, night, nightParts, swaps) in m_PendingVariants)
             {
                 Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
                 Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
@@ -185,6 +197,7 @@ namespace NullSpace.EditorTools
                 var variant = go.AddComponent<BoulleeHallVariant>();
                 variant.Configure(root.GetComponent<RoomShell>(), b, day.ToArray(),
                     nightParts, dayVolume, nv, nightGrade, centres.ToArray(), isNight.ToArray());
+                variant.ConfigureSwaps(swaps.Filters.ToArray(), swaps.Meshes.ToArray(), swaps.Materials.ToArray());
 
                 var tinted = new List<Renderer>();
                 var props = new List<string>();
@@ -214,7 +227,7 @@ namespace NullSpace.EditorTools
                 variant.ConfigureLights(mirrorLight, VariantMoonColour, VariantMoonIntensity, nightLight, probes);
                 made.Add(variant);
                 Debug.Log($"[BoulleeLevelStyle] {room.roomId}: day / night looks ({isNight.Count(n => n)} night door(s) of {isNight.Count}, " +
-                          $"{tinted.Count} tinted, mirror light {(mirrorLight != null ? "yes" : "no")}, day grade {(dayVolume != null ? dayVolume.name : "none")})");
+                          $"{tinted.Count} tinted, {swaps.Filters.Count} swapped, mirror light {(mirrorLight != null ? "yes" : "no")}, day grade {(dayVolume != null ? dayVolume.name : "none")})");
             }
             m_PendingVariants.Clear();
             if (made.Count > 0)
@@ -269,8 +282,9 @@ namespace NullSpace.EditorTools
         /// its own light map) and its star field if it has one (C5M W2 night: the skylights' stars, depth-tested);
         /// <see cref="BoulleeHallVariant"/> switches between them. The look's renderers (all disabled), or null when it
         /// cannot be placed.</summary>
-        static Renderer[] ApplyVariant(Transform root, RoomLayout room, BoulleeCompiledRoom asset, string variant)
+        static Renderer[] ApplyVariant(Transform root, RoomLayout room, BoulleeCompiledRoom asset, string variant, out VariantSwaps swaps)
         {
+            swaps = new VariantSwaps();
             if (!Align(root, room, asset, out Transform geometry, out MeshFilter[] parts, out MeshFilter shell, out Matrix4x4 best,
                     out float err, out int openings)) return null;
             var go = new GameObject($"{ShellName}{VariantSeparator}{variant}");
@@ -293,6 +307,30 @@ namespace NullSpace.EditorTools
                 Renderer sr = st.GetComponent<Renderer>();
                 sr.enabled = false;
                 looks.Add(sr);
+            }
+            // the fixture blocks / concealed infills the day look already drew on their own renderers: same objects, the
+            // night bake's mesh and material (else they keep the day's light, sun patches and all, in the night hall)
+            foreach (MeshFilter part in parts)
+            {
+                string target;
+                if (part.name.StartsWith(ConcealInfillPrefix, StringComparison.Ordinal))
+                    target = GreyboxRoomSolver.ConcealPanelPrefix + part.name.Substring(ConcealInfillPrefix.Length);
+                else if (part.name.StartsWith(FixtureStonePrefix, StringComparison.Ordinal))
+                    target = "Fixture_" + part.name.Substring(FixtureStonePrefix.Length);
+                else continue;
+                Transform panel = geometry.Find(target);
+                if (panel == null || !panel.TryGetComponent(out MeshFilter filter) || !panel.TryGetComponent(out MeshRenderer _))
+                {
+                    Debug.LogWarning($"[BoulleeLevelStyle] {room.roomId}: {variant} Room.fbx has {part.name} but the room has no {target} renderer; day look only.");
+                    continue;
+                }
+                Matrix4x4 local = best * LocalOf(part);
+                Vector3 pos = local.GetColumn(3);
+                if ((panel.localPosition - pos).sqrMagnitude > 1e-6f)
+                    Debug.LogWarning($"[BoulleeLevelStyle] {room.roomId}: {variant} {part.name} sits {Vector3.Distance(panel.localPosition, pos):F4} m from the day one; drawn at the day pose.");
+                swaps.Filters.Add(filter);
+                swaps.Meshes.Add(part.sharedMesh);
+                swaps.Materials.Add(renderer.sharedMaterial);
             }
             Debug.Log($"[BoulleeLevelStyle] {room.roomId}: {variant} shell ({shell.sharedMesh.triangles.Length / 3} tris, atlas {asset.Light.width}), " +
                       $"worst opening error {err:F3} m over {openings}{(stars != null ? ", stars" : "")}");
@@ -761,6 +799,46 @@ namespace NullSpace.EditorTools
             }
             night.ConfigureLevelTime(hasNight ? ctx.Level.sun.night.direction.normalized : Vector3.zero, TimeMoonIntensity,
                 lamps.ToArray());
+            // the gameplay beams (D3's skylight onto its sensor) take the moon's colour at night, not the day's peach
+            if (hasNight)
+            {
+                UnityEngine.SceneManagement.Scene scene = ctx.Graph.gameObject.scene;
+                foreach (NullSpace.Puzzles.LightBeamSystem beams in UnityEngine.Object.FindObjectsByType<NullSpace.Puzzles.LightBeamSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (beams.gameObject.scene == scene && beams.GetComponent<BoulleeBeamTime>() == null)
+                        beams.gameObject.AddComponent<BoulleeBeamTime>()
+                            .Configure(new Color(VariantMoonColour.r, VariantMoonColour.g, VariantMoonColour.b, NightBeamAlpha));
+            }
+        }
+
+        /// <summary>The gameplay beam's opacity at night (additive; the day material's peach is 0.22).</summary>
+        public const float NightBeamAlpha = 0.2f;
+
+        /// <summary>The moon shaft's look (SHD_Boullee_Shaft): fainter than the day's sun shaft (1.2, density 0.12).</summary>
+        public const float MoonShaftIntensity = 0.35f, MoonShaftDensity = 0.06f;
+
+        /// <summary>
+        /// C5M night (N5): a night look compiled with a moon window (<c>report.moonShaft</c>) gets the moonlight's volume
+        /// from the window down to the room's mirror (or the floor), part of the night look only.
+        /// </summary>
+        static Renderer[] AddMoonShaft(LevelBuildContext ctx, Transform root, RoomLayout room, BoulleeCompiledRoom night, Renderer[] parts)
+        {
+            BoulleeCompiledRoom.ReportData.Shaft ms = night.Manifest.report.moonShaft;
+            Vector3 travel = night.Manifest.sunTravel;
+            if (ms == null || ms.half <= 0f || travel.sqrMagnitude < 1e-6f) return parts;
+            travel.Normalize();
+            Vector3 top = root.TransformPoint(new Vector3(ms.x, ms.y, ms.z));
+            MirrorLayout mirror = ctx.Level.mirrors?.FirstOrDefault(m => m.roomId == room.roomId);
+            float length = mirror != null ? Vector3.Dot(mirror.position - top, travel)
+                                          : (top.y - root.position.y) / Mathf.Max(0.05f, -travel.y);
+            if (length <= 1f) return parts;
+            MeshRenderer r = AddShaft(root.Find(GreyboxRoomBuilder.GeometryName), $"BoulleeMoonShaft_{room.roomId}",
+                $"{MaterialPrefix}MoonShaft_{ctx.Level.levelId}_{room.roomId}", top, travel, length, ms.half * 0.95f,
+                MoonShaftIntensity, MoonShaftDensity);
+            r.sharedMaterial.SetColor("_Color", VariantMoonColour);
+            EditorUtility.SetDirty(r.sharedMaterial);
+            r.enabled = false;
+            Debug.Log($"[BoulleeLevelStyle] {room.roomId}: moon shaft {length:F1} m (night look)");
+            return parts.Append(r).ToArray();
         }
 
         /// <summary>A6 night grade (on top of the level profile): darker, a little desaturated (night vision), more
@@ -1208,6 +1286,8 @@ namespace NullSpace.EditorTools
         {
             public Oculus oculus = new Oculus();
             public Shaft shaft = new Shaft();
+            /// <summary>C5M night (N5): the moon window's throat (half = 0: none).</summary>
+            public Shaft moonShaft = new Shaft();
             public Pit pit = new Pit();
             public Dome dome = new Dome();
 
