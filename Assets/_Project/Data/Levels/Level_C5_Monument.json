@@ -963,6 +963,16 @@
             "y": 0.4,
             "z": 1.0
           }
+        },
+        {
+          "id": "Moon_W3",
+          "type": "Sensor",
+          "face": "West",
+          "center": {
+            "x": -4,
+            "y": 7.04,
+            "z": -3.3
+          }
         }
       ],
       "rotation": {
@@ -4548,6 +4558,14 @@
         "z": 0.5
       },
       "size": 1.4
+    }
+  ],
+  "nightStars": [
+    {
+      "id": "Star_W",
+      "zone": "W",
+      "sensor": "Moon_W3",
+      "when": "lit"
     }
   ]
 }
