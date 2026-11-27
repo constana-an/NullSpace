@@ -1077,6 +1077,28 @@
           "width": 2.0,
           "height": 2.5
         }
+      ],
+      "apertures": [
+        {
+          "id": "Moon_E1",
+          "wall": "East",
+          "offset": -3.6,
+          "elevation": 0.8,
+          "size": 0.6,
+          "occlusion": true
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Sensor_E1_Moon",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": 9.23,
+            "y": 0.0,
+            "z": -2.05
+          }
+        }
       ]
     },
     {
@@ -4566,6 +4588,12 @@
       "zone": "W",
       "sensor": "Moon_W3",
       "when": "lit"
+    },
+    {
+      "id": "Star_E",
+      "zone": "E",
+      "sensor": "Sensor_E1_Moon",
+      "when": "dark"
     }
   ]
 }
