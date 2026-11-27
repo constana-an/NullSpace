@@ -139,6 +139,11 @@ namespace NullSpace.Rooms
             }
             var latchUsers = order.FindAll(id => sources[id].latch);
 
+            // a figure's time is checked on every level (a day level too: "dusk" is no time), as check_ch5
+            foreach (FigureLayout f in figures)
+                if (f.TimeText != NightRules.DayFigure && f.TimeText != NightRules.NightFigure)
+                    throw new FormatException($"Level '{lid}': figure '{f.id}' has unknown time '{f.time}' (day | night).");
+
             if (!HasNight)
             {
                 var used = new List<string>();
@@ -344,7 +349,7 @@ namespace NullSpace.Rooms
 
         /// <summary>JsonUtility gives a missing <c>timeSwitch</c> as an all-default instance: present = anything written.</summary>
         public bool IsPresent => !string.IsNullOrEmpty(roomId) || (nightDoors != null && nightDoors.Count > 0)
-                                 || (requires?.latched != null && requires.latched.Count > 0);
+                                 || (requires != null && (requires.written || (requires.latched != null && requires.latched.Count > 0)));
 
         public bool IsNightDoor(string socketId) =>
             socketId != null && nightDoors != null && nightDoors.Contains(socketId);

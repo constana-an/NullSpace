@@ -502,5 +502,111 @@ class Ch5NightCheckTests(unittest.TestCase):
         self.assertTrue(check_ch5.surface_present({'time': 'night'}, 'Night'))
 
 
+class NightParityTests(unittest.TestCase):
+    """C# / Python parity (night_validation_parity.md §3.2, rule_c_review.md §1.3 / §1.4 / §1.6)."""
+
+    def invalid(self, level, *parts):
+        with self.assertRaises(check_ch5.Ch5Error) as ctx:
+            check_ch5.check(level)
+        msg = str(ctx.exception)
+        for part in parts:
+            self.assertIn(part, msg)
+        return msg
+
+    # §3.2 item 2: a zero sun.night.direction is no night (C# HasNight: direction != zero)
+    def test_zero_night_direction_is_no_night(self):
+        level = base_day()
+        level['sun']['night'] = {'direction': vec(0.0, 0.0, 0.0)}
+        self.assertFalse(check_ch5.has_night(level))
+        check_ch5.check(level)  # alone: accepted, as the C#
+        level['timeSwitch'] = {'roomId': 'Room_H', 'nightDoors': ['Socket_H_01']}
+        self.invalid(level, 'timeSwitch needs sun.night')
+
+    # §3.2 item 3: night-only data runs check_ch5 from check_level_json
+    def test_night_only_data_is_ch5_data(self):
+        import check_level_json as CJ
+        for mutate in (lambda l: l['sun'].update(night={'direction': vec(0.0, -1.0, 0.0)}),
+                       lambda l: l.update(nightGoal={'roomId': 'Room_E', 'center': vec(0, 0, 0), 'size': vec(2, 1, 2)}),
+                       lambda l: l['hints'].append({'on': 'nightfall', 'show': 'Move'})):
+            level = base_day()
+            for k in ('figures', 'pits', 'mirrors', 'shadowSurfaces', 'casters'):
+                level.pop(k, None)
+            level['rooms'] = [r for r in level['rooms'] if not (r.get('scale') or {}).get('levels')]
+            self.assertFalse(check_ch5.has_ch5_data(level))
+            mutate(level)
+            self.assertTrue(check_ch5.has_ch5_data(level))
+        level = base_day()
+        add_sensor(level)
+        level['rooms'][0]['fixtures'][-1]['latch'] = True
+        with self.assertRaisesRegex(CJ.Err, "source 'Sens_1' latch needs sun.night"):
+            CJ.check(level)
+
+    # §3.2 item 4: an empty figure requires is no requires (C# HasRequires)
+    def test_empty_figure_requires_is_none(self):
+        level = base_day()
+        add_figure(level, time='day', requires={'nightStars': []})
+        check_ch5.check(level)
+
+    # §3.2 item 5: night hints ignore case (C# Enum.TryParse ignoreCase)
+    def test_night_hint_ignores_case(self):
+        level = base_day()
+        level['hints'].append({'on': 'nightFALL', 'show': 'Move'})
+        self.invalid(level, 'hint on nightFALL', 'needs sun.night')
+
+    # §3.2 item 6: an unknown figure time is an error on a day level too
+    def test_unknown_figure_time_on_day_level(self):
+        level = base_day()
+        add_figure(level, time='dusk')
+        self.invalid(level, "Level 'Sandbox_Shadow_01': figure 'F_1' has unknown time 'dusk' (day | night).")
+
+    # §3.2 item 8: hint errors as LevelHint.Parse (level named, case ignored)
+    def test_hint_errors_name_the_level(self):
+        import check_level_json as CJ
+        level = base_day()
+        level['hints'].append({'on': 'Sunrise', 'show': 'Move'})
+        with self.assertRaises(CJ.Err) as e:
+            CJ.check(level)
+        self.assertEqual(str(e.exception), "Level 'Sandbox_Shadow_01': Hint has unknown 'on' value 'Sunrise' "
+                         "(LevelStart | DoorSpotted | RedDoorSpotted | FirstTraversal | EnterRotatableRoom | "
+                         "FoldPanelSpotted | CutLineSpotted | EnterScalableRoom | FigureSpotted | MirrorSpotted | NightFall).")
+        level = base_day()
+        level['hints'].append({'on': 'levelstart', 'show': 'move'})
+        CJ.check(level)  # case ignored, as Enum.TryParse(value, true)
+
+    # rule C review §1.3: a written "requires" without sources reports the earlier error first
+    def test_requires_order_day_level_needs_night_first(self):
+        level = base_day()
+        level['timeSwitch'] = {'roomId': 'Room_H', 'nightDoors': ['Socket_H_01'], 'requires': {}}
+        self.invalid(level, 'timeSwitch needs sun.night')
+        level = base_night()
+        level['timeSwitch'] = {'roomId': 'Room_X', 'nightDoors': ['Socket_H_01'], 'requires': {}}
+        self.invalid(level, "timeSwitch names unknown room 'Room_X'")
+
+    # rule C review §1.4: non-string sources read as '' (JsonUtility), no TypeError
+    def test_requires_non_string_sources(self):
+        for bad in ([None], [{}]):
+            level = base_night()
+            level['timeSwitch']['requires'] = {'latched': bad}
+            self.invalid(level, "timeSwitch requires unknown source ''.")
+        level = base_night()
+        level['timeSwitch']['requires'] = {'latched': [None, {}]}
+        self.invalid(level, 'lists a source twice')
+
+    # rule C review §1.6: the solver model refuses a bad "requires" instead of proving it ungated / never night
+    def test_solver_model_refuses_bad_requires(self):
+        from solve import Level
+        level = base_night()
+        level['timeSwitch']['requires'] = {'latched': []}
+        with self.assertRaisesRegex(check_ch5.Ch5Error, 'at least one latch source'):
+            Level(level)
+        level = base_night()
+        add_sensor(level)
+        level['timeSwitch']['requires'] = {'latched': ['Sens_1']}
+        with self.assertRaisesRegex(check_ch5.Ch5Error, "'Sens_1', which is unknown or does not latch"):
+            Level(level)
+        level['rooms'][0]['fixtures'][-1]['latch'] = True
+        Level(level)
+
+
 if __name__ == '__main__':
     unittest.main()

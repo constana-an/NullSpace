@@ -218,6 +218,49 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual("Level 'Ch5_N': timeSwitch.requires.latched must list at least one latch source.", Invalid(level).Message);
         }
 
+        const string NightSunJson = @"""sun"": { ""night"": { ""direction"": { ""x"": -0.457, ""y"": -0.407, ""z"": 0.791 } } },";
+        const string SwitchJson = @"""timeSwitch"": { ""roomId"": ""Room_H"", ""nightDoors"": [""H_1""] },";
+
+        static string Json(string sun, string timeSwitch)
+        {
+            StringAssert.Contains(NightSunJson, Ch5NightTestLevels.Night);
+            StringAssert.Contains(SwitchJson, Ch5NightTestLevels.Night);
+            return Ch5NightTestLevels.Night.Replace(NightSunJson, sun).Replace(SwitchJson, timeSwitch);
+        }
+
+        static string FromJsonError(string json) => Assert.Throws<FormatException>(() => LevelLayout.FromJson(json)).Message;
+
+        /// <summary>
+        /// Rule C review §1.3 A / B: an empty written <c>requires</c> is reported after the errors check_ch5 reports
+        /// first (no sun.night; an unknown room), not by the key check ahead of them.
+        /// </summary>
+        [Test]
+        public void TimeSwitchRequires_Empty_ReportedInCheckCh5Order()
+        {
+            string day = Json(@"""sun"": { },", @"""timeSwitch"": { ""roomId"": ""Room_H"", ""nightDoors"": [""H_1""], ""requires"": { } },");
+            StringAssert.Contains("Level 'Ch5_N': timeSwitch needs sun.night", FromJsonError(day));
+            string unknownRoom = Json(NightSunJson, @"""timeSwitch"": { ""roomId"": ""Room_X"", ""nightDoors"": [""H_1""], ""requires"": { } },");
+            Assert.AreEqual("Level 'Ch5_N': timeSwitch names unknown room 'Room_X'.", FromJsonError(unknownRoom));
+        }
+
+        /// <summary>Rule C review §1.2 / parity §3.2 item 4: a timeSwitch that writes only an empty <c>requires</c> is a timeSwitch.</summary>
+        [Test]
+        public void TimeSwitchWithOnlyEmptyRequires_IsATimeSwitch()
+        {
+            string day = Json(@"""sun"": { },", @"""timeSwitch"": { ""requires"": { } },");
+            StringAssert.Contains("Level 'Ch5_N': timeSwitch needs sun.night", FromJsonError(day));
+            string night = Json(NightSunJson, @"""timeSwitch"": { ""requires"": null },");
+            StringAssert.Contains("Level 'Ch5_N': timeSwitch names unknown room", FromJsonError(night));
+        }
+
+        /// <summary>Parity §3.2 item 6: an unknown figure time is an error on a level without night too (check_ch5).</summary>
+        [Test]
+        public void UnknownFigureTime_OnADayLevel_IsAnError()
+        {
+            LevelLayout day = Day(l => l.figures[0].time = "dusk");
+            Assert.AreEqual($"Level 'Ch5_T': figure '{day.figures[0].id}' has unknown time 'dusk' (day | night).", Invalid(day).Message);
+        }
+
         /// <summary>Parity review §1 item 1: a night / aperture message names the level once.</summary>
         [Test]
         public void NightMessages_NameTheLevelOnce()
