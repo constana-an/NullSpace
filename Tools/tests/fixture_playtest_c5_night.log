@@ -1,0 +1,160 @@
+[Playtest] input start screen=640x480 dpi=266 fullscreen=Windowed ime=off devtools=False sensitivity=0.22 invertY=False fov=75 bob=1 ui=1 comfort=Smooth master=1 music=0.6 effects=1 t=3.404
+[Playtest] chapter_start level=Level_C5_Monument chapter=ch5
+[Playtest] level_start level=Level_C5_Monument comfort=Smooth
+[Playtest] input force move=0 reason=disabled was=(0.00,0.00) jump=none raw=(0.00,0.00) speed=0.00 t=3.778
+[Playtest] anamorph level=Level_C5_Monument id=F_S1 real dist=0.07 angle=1.2
+[Playtest] traverse level=Level_C5_Monument source=S1_1 target=S2_1 entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_s zone=S time=9.29
+[Playtest] traverse level=Level_C5_Monument source=S2_2 target=S3_1 entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] anamorph level=Level_C5_Monument id=F_S2 real dist=0.07 angle=0.8
+[Playtest] traverse level=Level_C5_Monument source=S3_2 target=S4_1 entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=S4_2 target=H1_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_h zone=H time=22.11
+[Playtest] mirror level=Level_C5_Monument id=M_H yaw=-180.0→-101.5 ok
+[Playtest] traverse level=Level_C5_Monument source=H1_W target=W1_E entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=W1_W target=W2_E entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_w zone=W time=43.90
+[Playtest] anamorph level=Level_C5_Monument id=F_W1 real dist=0.07 angle=1.3
+[Playtest] anamorph level=Level_C5_Monument id=F_W2 real dist=0.07 angle=1.3
+[Playtest] anamorph level=Level_C5_Monument id=F_W3 real dist=0.07 angle=0.8
+[Playtest] anamorph level=Level_C5_Monument id=F_W4 real dist=0.07 angle=0.5 timed=true
+[Playtest] anamorph level=Level_C5_Monument id=F_W4 gone dist=9.92 angle=1.4 timed=true
+[Playtest] traverse level=Level_C5_Monument source=W2_W target=W3_E entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] rotate level=Level_C5_Monument room=Room_W3 dir=-90 comfort=Smooth turns=3 result=ok axis=X pose=11
+[Playtest] anamorph level=Level_C5_Monument id=F_W5 real dist=0.07 angle=0.8
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_W4 lit=1
+[Playtest] traverse level=Level_C5_Monument source=W3_S target=W4_N entry=FloorHatch exit=Wall compatible=false seamless=false exitSpeed=3.85 result=ok
+[Playtest] traverse level=Level_C5_Monument source=W4_E target=W1_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=W1_E target=H1_W entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] mirror level=Level_C5_Monument id=M_H yaw=-101.5→84.8 ok
+[Playtest] traverse level=Level_C5_Monument source=H1_E target=E1_W entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_e zone=E time=126.78
+[Playtest] traverse level=Level_C5_Monument source=E1_E target=E2_W entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=E2_S target=E4_N entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=E4_N target=E2_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] scale level=Level_C5_Monument room=Room_E2 from=One to=Half comfort=Smooth result=ok ride=0
+[Playtest] scale level=Level_C5_Monument room=Room_E2 from=Half to=One comfort=Smooth result=ok ride=0
+[Playtest] traverse level=Level_C5_Monument source=E2_N target=E3_S entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] scale level=Level_C5_Monument room=Room_E3 from=One to=Double comfort=Smooth result=ok ride=0
+[Playtest] connect level=Level_C5_Monument source=E3_R target=E4_R result=ok sealed=-
+[Playtest] object_traverse level=Level_C5_Monument id=Box_E from=E3_R to=E4_R result=ok
+[Playtest] traverse level=Level_C5_Monument source=E3_R target=E4_R entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] scale level=Level_C5_Monument room=Room_E4 from=One to=Half comfort=Smooth result=ok ride=0
+[Playtest] object_traverse level=Level_C5_Monument id=Box_E from=E4_E to=E5_W result=ok
+[Playtest] scale level=Level_C5_Monument room=Room_E4 from=Half to=One comfort=Smooth result=ok ride=0
+[Playtest] traverse level=Level_C5_Monument source=E4_N target=E2_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=E2_W target=E1_E entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=E1_W target=H1_E entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_h zone=H time=182.33
+[Playtest] traverse level=Level_C5_Monument source=H1_D target=D1_N entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=D1_C target=D2_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_d zone=D time=221.14
+[Playtest] mirror level=Level_C5_Monument id=M_D yaw=135.0→177.5 ok
+[Playtest] traverse level=Level_C5_Monument source=D2_N target=D3_S entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] object_traverse level=Level_C5_Monument id=Box_D from=D3_E to=D2_H result=ok
+[Playtest] beam level=Level_C5_Monument sensor=D3_Sensor lit=1
+[Playtest] traverse level=Level_C5_Monument source=D3_S target=D2_N entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=D2_S target=D1_C entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] time level=Level_C5_Monument to=night via=Socket_H1_D
+[Playtest] anamorph level=Level_C5_Monument id=F_N_N waiting requires=Star_S,Star_H,Star_W,Star_E,Star_D
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_W4 lit=0
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_E1_Moon lit=1
+[Playtest] beam level=Level_C5_Monument sensor=D3_Sensor lit=0
+[Playtest] traverse level=Level_C5_Monument source=D1_N target=H1_D entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=H1_D target=D1_N entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=D1_C target=D2_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] anamorph level=Level_C5_Monument id=F_D_N real dist=0.07 angle=1.1
+[Playtest] traverse level=Level_C5_Monument source=D2_N target=D3_S entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] night_star level=Level_C5_Monument id=Star_D count=1
+[Playtest] traverse level=Level_C5_Monument source=D3_S target=D2_N entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=D2_S target=D1_C entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=D1_N target=H1_D entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_h zone=H time=409.26
+[Playtest] mirror level=Level_C5_Monument id=M_H yaw=84.8→-114.0 ok
+[Playtest] night_star level=Level_C5_Monument id=Star_H count=2
+[Playtest] anamorph level=Level_C5_Monument id=F_HW_N real dist=0.07 angle=0.9
+[Playtest] traverse level=Level_C5_Monument source=H1_W target=W1_E entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=W1_S target=W4_E entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=W4_N target=W3_S entry=LowWall exit=Floor compatible=false seamless=false exitSpeed=0.00 result=ok
+[Playtest] rotate level=Level_C5_Monument room=Room_W3 dir=-90 comfort=Smooth turns=2 result=ok axis=X pose=4
+[Playtest] beam level=Level_C5_Monument sensor=Moon_W3 lit=1
+[Playtest] night_star level=Level_C5_Monument id=Star_W count=3
+[Playtest] rotate level=Level_C5_Monument room=Room_W3 dir=+90 comfort=Smooth turns=3 result=ok axis=X pose=11
+[Playtest] beam level=Level_C5_Monument sensor=Moon_W3 lit=0
+[Playtest] traverse level=Level_C5_Monument source=W3_S target=W4_N entry=FloorHatch exit=Wall compatible=false seamless=false exitSpeed=3.85 result=ok
+[Playtest] traverse level=Level_C5_Monument source=W4_E target=W1_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] time level=Level_C5_Monument to=day via=Socket_H1_W
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_W4 lit=1
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_E1_Moon lit=0
+[Playtest] beam level=Level_C5_Monument sensor=D3_Sensor lit=1
+[Playtest] traverse level=Level_C5_Monument source=W1_E target=H1_W entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] mirror level=Level_C5_Monument id=M_H yaw=-114.0→-101.5 ok
+[Playtest] traverse level=Level_C5_Monument source=H1_D target=D1_N entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] time level=Level_C5_Monument to=night via=Socket_H1_D
+[Playtest] anamorph level=Level_C5_Monument id=F_N_N waiting requires=Star_S,Star_E
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_W4 lit=0
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_E1_Moon lit=1
+[Playtest] beam level=Level_C5_Monument sensor=D3_Sensor lit=0
+[Playtest] traverse level=Level_C5_Monument source=D1_N target=H1_D entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] anamorph level=Level_C5_Monument id=F_HE_N real dist=0.07 angle=1.2
+[Playtest] traverse level=Level_C5_Monument source=H1_E target=E1_W entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_e zone=E time=506.05
+[Playtest] traverse level=Level_C5_Monument source=E1_E target=E2_W entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=E2_S target=E4_N entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] scale level=Level_C5_Monument room=Room_E4 from=One to=Double comfort=Smooth result=ok ride=0
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_E1_Moon lit=0
+[Playtest] night_star level=Level_C5_Monument id=Star_E count=4
+[Playtest] scale level=Level_C5_Monument room=Room_E4 from=Double to=One comfort=Smooth result=ok ride=0
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_E1_Moon lit=1
+[Playtest] traverse level=Level_C5_Monument source=E4_N target=E2_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=E2_W target=E1_E entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] time level=Level_C5_Monument to=day via=Socket_H1_E
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_W4 lit=1
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_E1_Moon lit=0
+[Playtest] beam level=Level_C5_Monument sensor=D3_Sensor lit=1
+[Playtest] traverse level=Level_C5_Monument source=E1_W target=H1_E entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] mirror level=Level_C5_Monument id=M_H yaw=-101.5→84.8 ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_h zone=H time=545.72
+[Playtest] traverse level=Level_C5_Monument source=H1_D target=D1_N entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] time level=Level_C5_Monument to=night via=Socket_H1_D
+[Playtest] anamorph level=Level_C5_Monument id=F_N_N waiting requires=Star_S
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_W4 lit=0
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_E1_Moon lit=1
+[Playtest] beam level=Level_C5_Monument sensor=D3_Sensor lit=0
+[Playtest] traverse level=Level_C5_Monument source=D1_N target=H1_D entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=H1_S target=S4_2 entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=S4_1 target=S3_2 entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=S3_1 target=S2_2 entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_s zone=S time=569.37
+[Playtest] traverse level=Level_C5_Monument source=S2_1 target=S1_1 entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] anamorph level=Level_C5_Monument id=F_S3 real dist=0.07 angle=0.9
+[Playtest] night_star level=Level_C5_Monument id=Star_S count=5
+[Playtest] traverse level=Level_C5_Monument source=S1_1 target=S2_1 entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=S2_2 target=S3_1 entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=S3_2 target=S4_1 entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] time level=Level_C5_Monument to=day via=Socket_H1_S
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_W4 lit=1
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_E1_Moon lit=0
+[Playtest] beam level=Level_C5_Monument sensor=D3_Sensor lit=1
+[Playtest] traverse level=Level_C5_Monument source=S4_2 target=H1_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=H1_D target=D1_N entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] time level=Level_C5_Monument to=night via=Socket_H1_D
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_W4 lit=0
+[Playtest] beam level=Level_C5_Monument sensor=Sensor_E1_Moon lit=1
+[Playtest] beam level=Level_C5_Monument sensor=D3_Sensor lit=0
+[Playtest] traverse level=Level_C5_Monument source=D1_N target=H1_D entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_h zone=H time=614.49
+[Playtest] mirror level=Level_C5_Monument id=M_H yaw=84.8→56.0 ok
+[Playtest] traverse level=Level_C5_Monument source=H1_N target=N1_S entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_n1 zone=N time=630.96
+[Playtest] traverse level=Level_C5_Monument source=N1_N target=N2_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=N2_N target=N3_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] traverse level=Level_C5_Monument source=N3_N target=N4_S entry=LowWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] scale level=Level_C5_Monument room=Room_N4 from=One to=Half comfort=Smooth result=ok ride=0
+[Playtest] scale level=Level_C5_Monument room=Room_N4 from=Half to=Double comfort=Smooth result=ok ride=0
+[Playtest] traverse level=Level_C5_Monument source=N4_N target=N5_S entry=HighWall exit=Wall compatible=true seamless=true exitSpeed=4.00 result=ok
+[Playtest] mirror level=Level_C5_Monument id=M_N yaw=-80.0→46.5 ok
+[Playtest] checkpoint level=Level_C5_Monument id=cp_n zone=N time=656.81
+[Playtest] anamorph level=Level_C5_Monument id=F_N_N real dist=0.07 angle=0.7
+[Playtest] chapter_complete level=Level_C5_Monument chapter=ch5 time=671.72 levels=1
+[Playtest] level_complete level=Level_C5_Monument time=671.72 total=664.02 rotations=3 connects=1 folds=0 cuts=0 scales=9 mirrors=8 moves=21 traversals=62 resets=0 ending=night stars=5
