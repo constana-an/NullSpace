@@ -120,9 +120,10 @@ namespace NullSpace.Puzzles
         public static readonly string[] NightStarIds = { "Star_S", "Star_H", "Star_W", "Star_E", "Star_D" };
         /// <summary>M_N's yaw for the night (zone N solver: the only moon window is [38.25, 51.5]).</summary>
         public const float MoonSphere = 46.5f;
-        /// <summary>F_N_N (zone_n.py, N5 at (0, −12, 100)): from the cenotaph top (4.0, 16, 6.6) up to the star disc
-        /// (1.2, 19.3, 0.6), width 1.6; the disc's top centre (0, 19.3, −0.5), 3 × 3 = nightGoal.</summary>
-        static readonly Vector3 NBridgeFoot = new Vector3(4.0f, 4f, 106.6f), NBridgeTop = new Vector3(1.2f, 7.3f, 100.6f);
+        /// <summary>F_N_N (zone_n.py, N5 at (0, −12, 100); data fix 25880b7): from the cenotaph top (4.0, 16, 6.6) up to
+        /// the star disc's south edge (1.3, 19.3, 1.0), 28.0°, width 1.6; the disc's top centre (0, 19.3, −0.5), 3 × 3 =
+        /// nightGoal. The eye (4.4, 17.65, 7.4) clears the top's north / east kerbs.</summary>
+        static readonly Vector3 NBridgeFoot = new Vector3(4.0f, 4f, 106.6f), NBridgeTop = new Vector3(1.3f, 7.3f, 101.0f);
         static readonly Vector3 NDisc = new Vector3(0f, 7.3f, 99.5f);
 
         /// <summary>N wrong route: started with a star missing; at F_N_N's eye spot, aimed, the bridge never appears and
@@ -200,7 +201,7 @@ namespace NullSpace.Puzzles
             ReportN($"N: F_N_N aligned at feet {m_Motor.FeetPosition}, distance {bridge.LastDistance:0.000} m, angle {bridge.LastAngle:0.00}°, solid {bridge.IsSolid}; under the feet: {Under(m_Motor.FeetPosition)}");
             if (!Check(bridge.IsSolid, "F_N_N stands")) yield break;
             Vector3 axis = Vector3.ProjectOnPlane(NBridgeTop - NBridgeFoot, Vector3.up).normalized;
-            Vector3 approach = NBridgeFoot - axis * 1.0f;
+            Vector3 approach = NBridgeFoot - axis * 0.8f; // 0.8: the capsule stays clear of the north kerb (z 107.85)
             yield return WalkTo(approach, 0.1f, 6f);
             if (Passed == false) yield break;
             yield return RampWalk(approach, NBridgeTop + axis * 1.2f, "N bridge up", NBridgeFoot, NBridgeTop,
