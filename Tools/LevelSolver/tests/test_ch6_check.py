@@ -28,7 +28,7 @@ BASE = """{
       "iceFloors": [ { "id": "IceF_P_1", "face": "Floor", "center": { "x": 0, "y": 0, "z": -1.5 }, "size": { "x": 4, "y": 0, "z": 1.2 } } ] },
     { "roomId": "Room_R", "position": { "x": 0, "y": 0, "z": 20 }, "size": { "x": 6, "y": 4, "z": 6 },
       "doors": [ { "socketId": "R_1", "wall": "South", "offset": 0, "kind": "Reconfigurable" },
-                 { "socketId": "R_2", "wall": "Floor", "offset": 0, "offsetZ": 0, "up": "North" } ],
+                 { "socketId": "R_2", "wall": "Floor", "offset": -1.5, "offsetZ": 1.5, "up": "North" } ],
       "ice": [ { "id": "Ice_R_1", "seal": "R_2", "meltFrom": ["R_1"] },
                { "id": "Ice_R_2", "center": { "x": 1.5, "y": 0, "z": 1.5 }, "size": { "x": 1.2, "y": 0.6, "z": 1.2 }, "meltFrom": ["R_1"] } ],
       "standingDoors": [ { "id": "TF_R_1", "center": { "x": -1.5, "y": 0, "z": 0 }, "facing": "East",
@@ -93,7 +93,160 @@ class Ch6P0KeysTest(unittest.TestCase):
             with open(path) as f:
                 text = f.read()
             check_ch6.check_keys(text)
-            self.assertFalse(check_ch6.has_ch6_data(json.loads(text)), path)
+            if not os.path.basename(path).startswith('Sandbox_SnowInn_'):
+                self.assertFalse(check_ch6.has_ch6_data(json.loads(text)), path)
+
+
+ICE_VAL_BASE = """{
+  "levelId": "Ch6_IceVal",
+  "playerSpawn": { "position": { "x": 0, "y": 0, "z": -1.5 } },
+  "meltSeconds": 1.5,
+  "objects": [
+    { "id": "Box_R", "type": "Box", "roomId": "Room_R", "position": { "x": -1.8, "y": 0.6, "z": 1.8 }, "size": 1.0 }
+  ],
+  "rooms": [
+    { "roomId": "Room_P", "position": { "x": 0, "y": 0, "z": 0 }, "size": { "x": 6, "y": 4, "z": 6 }, "ceiling": true,
+      "doors": [
+        { "socketId": "P_1", "wall": "West", "offset": 0, "kind": "Reconfigurable", "steam": true },
+        { "socketId": "P_2", "wall": "North", "offset": -1.6, "kind": "Fixed" }
+      ]
+    },
+    { "roomId": "Room_R", "position": { "x": 0, "y": 0, "z": 10 }, "size": { "x": 6, "y": 4, "z": 6 }, "ceiling": true,
+      "windows": [ { "wall": "South", "offset": 1.4, "elevation": 1.0, "width": 1.8, "height": 1.4 } ],
+      "doors": [
+        { "socketId": "R_1", "wall": "East", "offset": 0, "kind": "Reconfigurable" },
+        { "socketId": "R_2", "wall": "Floor", "offset": 0, "offsetZ": 1.0, "up": "North", "kind": "Fixed" },
+        { "socketId": "R_4", "wall": "South", "offset": -1.6, "kind": "Fixed" }
+      ],
+      "ice": [
+        { "id": "Ice_R_1", "seal": "R_2", "meltFrom": ["R_1"] },
+        { "id": "Ice_R_2", "center": { "x": -1.8, "y": 0, "z": 1.8 }, "size": { "x": 1.2, "y": 0.6, "z": 1.2 }, "meltFrom": ["R_1"] }
+      ]
+    },
+    { "roomId": "Room_L", "position": { "x": 0, "y": -4, "z": 10 }, "size": { "x": 6, "y": 3.5, "z": 6 }, "ceiling": true,
+      "doors": [ { "socketId": "L_1", "wall": "Ceiling", "offset": 0, "offsetZ": 1.0, "up": "North", "kind": "Fixed" } ]
+    }
+  ],
+  "connections": [
+    { "a": "P_2", "b": "R_4" },
+    { "a": "R_2", "b": "L_1" }
+  ]
+}"""
+
+
+class Ch6SteamAndIceTests(unittest.TestCase):
+    def expect_err(self, text, *fragments):
+        with self.assertRaises(check_level_json.Err) as caught:
+            run(text)
+        for f in fragments:
+            self.assertIn(f, str(caught.exception))
+
+    def test_sandbox_snow_inn_melt_01_validates(self):
+        path = os.path.join(LEVELS, 'Sandbox_SnowInn_Melt_01.json')
+        with open(path) as f:
+            text = f.read()
+        home, _ = run(text)
+        self.assertEqual('Room_P', home)
+
+    def test_base_and_melt_seconds(self):
+        run(ICE_VAL_BASE)
+        run(ICE_VAL_BASE.replace('"meltSeconds": 1.5', '"meltSeconds": 0.25'))
+        run(ICE_VAL_BASE.replace('"meltSeconds": 1.5', '"meltSeconds": 5.0'))
+        self.expect_err(ICE_VAL_BASE.replace('"meltSeconds": 1.5', '"meltSeconds": 0.2'), 'Ch6_IceVal', 'meltSeconds')
+        self.expect_err(ICE_VAL_BASE.replace('"meltSeconds": 1.5', '"meltSeconds": 5.5'), 'Ch6_IceVal', 'meltSeconds')
+
+    def test_steam_door_rules(self):
+        fixed = (ICE_VAL_BASE
+                 .replace('"socketId": "P_1", "wall": "West", "offset": 0, "kind": "Reconfigurable", "steam": true',
+                          '"socketId": "P_1", "wall": "West", "offset": 0, "kind": "Fixed", "steam": true')
+                 .replace('"socketId": "R_1", "wall": "East", "offset": 0, "kind": "Reconfigurable"',
+                          '"socketId": "R_1", "wall": "East", "offset": 0, "kind": "Fixed"')
+                 .replace('{ "a": "R_2", "b": "L_1" }',
+                          '{ "a": "R_2", "b": "L_1" }, { "a": "P_1", "b": "R_1" }'))
+        run(fixed)
+        self.expect_err(
+            ICE_VAL_BASE.replace('"socketId": "P_1", "wall": "West", "offset": 0, "kind": "Reconfigurable", "steam": true',
+                                 '"socketId": "P_1", "wall": "West", "offset": 0, "kind": "Fold", "steam": true'),
+            'Ch6_IceVal', 'Room_P', 'P_1')
+        self.expect_err(
+            ICE_VAL_BASE.replace('"socketId": "P_1", "wall": "West", "offset": 0, "kind": "Reconfigurable", "steam": true',
+                                 '"socketId": "P_1", "wall": "West", "offset": 0, "kind": "Reconfigurable", "steam": true, "concealed": true'),
+            'Ch6_IceVal', 'Room_P', 'P_1')
+
+    def test_ice_id_and_shape(self):
+        self.expect_err(ICE_VAL_BASE.replace('"id": "Ice_R_1", ', ''), 'Ch6_IceVal', 'Room_R', '#0')
+        self.expect_err(ICE_VAL_BASE.replace('"id": "Ice_R_2"', '"id": "Ice_R_1"'), 'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+        self.expect_err(ICE_VAL_BASE.replace('"seal": "R_2"', '"seal": "R_2", "size": { "x": 1, "y": 1, "z": 1 }'),
+                        'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+        self.expect_err(ICE_VAL_BASE.replace('"seal": "R_2", ', ''), 'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+
+    def test_seal_rules(self):
+        self.expect_err(ICE_VAL_BASE.replace('"seal": "R_2"', '"seal": "P_2"'), 'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+        self.expect_err(
+            ICE_VAL_BASE.replace('"seal": "R_2"', '"seal": "R_1"')
+            .replace('"R_1", "wall": "East", "offset": 0, "kind": "Reconfigurable"',
+                     '"R_1", "wall": "East", "offset": 0, "kind": "Reconfigurable", "steam": true'),
+            'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+        self.expect_err(
+            ICE_VAL_BASE.replace(
+                '"socketId": "R_2", "wall": "Floor", "offset": 0, "offsetZ": 1.0, "up": "North", "kind": "Fixed"',
+                '"socketId": "R_2", "wall": "Floor", "offset": 0, "offsetZ": 1.0, "up": "North", "kind": "Fold"')
+            .replace(',\n    { "a": "R_2", "b": "L_1" }', ''),
+            'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+        self.expect_err(
+            ICE_VAL_BASE.replace(
+                '{ "id": "Ice_R_2", "center": { "x": -1.8, "y": 0, "z": 1.8 }, "size": { "x": 1.2, "y": 0.6, "z": 1.2 }, "meltFrom": ["R_1"] }',
+                '{ "id": "Ice_R_2", "seal": "R_2", "meltFrom": ["R_1"] }'),
+            'Ch6_IceVal', 'Room_R', 'Ice_R_2')
+
+    def test_box_ice_size_interior_and_overlaps(self):
+        self.expect_err(ICE_VAL_BASE.replace('"size": { "x": 1.2, "y": 0.6, "z": 1.2 }', '"size": { "x": 0.15, "y": 0.6, "z": 1.2 }'),
+                        'Ch6_IceVal', 'Room_R', 'Ice_R_2')
+        self.expect_err(ICE_VAL_BASE.replace('"size": { "x": 1.2, "y": 0.6, "z": 1.2 }', '"size": { "x": 6.5, "y": 0.6, "z": 1.2 }'),
+                        'Ch6_IceVal', 'Room_R', 'Ice_R_2')
+        self.expect_err(ICE_VAL_BASE.replace('"center": { "x": -1.8, "y": 0, "z": 1.8 }', '"center": { "x": -2.6, "y": 0, "z": 1.8 }'),
+                        'Ch6_IceVal', 'Room_R', 'Ice_R_2')
+        # Touching door extrusion is ok; overlapping is rejected
+        run(ICE_VAL_BASE.replace('"x": -1.8, "y": 0, "z": 1.8', '"x": 1.9, "y": 0, "z": 0'))
+        self.expect_err(ICE_VAL_BASE.replace('"x": -1.8, "y": 0, "z": 1.8', '"x": 2.0, "y": 0, "z": 0'),
+                        'Ch6_IceVal', 'Room_R', 'Ice_R_2')
+        # Window overlap
+        self.expect_err(ICE_VAL_BASE.replace('"x": -1.8, "y": 0, "z": 1.8', '"x": 1.4, "y": 0.8, "z": -2.2'),
+                        'Ch6_IceVal', 'Room_R', 'Ice_R_2')
+        # Aperture overlap
+        with_ap = ICE_VAL_BASE.replace('"ice": [',
+                                       '"apertures": [ { "id": "Ap_1", "wall": "Ceiling", "offset": 2.0, "offsetZ": 2.0, "size": 1.2 } ], "ice": [')
+        run(with_ap)
+        self.expect_err(with_ap.replace('"x": -1.8, "y": 0, "z": 1.8', '"x": 2.0, "y": 3.0, "z": 2.0'),
+                        'Ch6_IceVal', 'Room_R', 'Ice_R_2')
+        # Fixture overlap
+        with_fix = ICE_VAL_BASE.replace('"ice": [',
+                                        '"fixtures": [ { "id": "Blk_1", "type": "Block", "center": { "x": 2.0, "y": 0.5, "z": 2.0 }, "size": { "x": 1, "y": 1, "z": 1 } } ], "ice": [')
+        run(with_fix)
+        self.expect_err(with_fix.replace('"x": -1.8, "y": 0, "z": 1.8', '"x": 2.0, "y": 0, "z": 2.0'),
+                        'Ch6_IceVal', 'Room_R', 'Ice_R_2')
+        # Box object overlap (sitting on top is valid in ICE_VAL_BASE; sinking into ice fails)
+        self.expect_err(ICE_VAL_BASE.replace('"x": -1.8, "y": 0.6, "z": 1.8', '"x": -1.8, "y": 0.4, "z": 1.8'),
+                        'Ch6_IceVal', 'Room_R', 'Ice_R_2')
+
+    def test_melt_from_rules(self):
+        self.expect_err(ICE_VAL_BASE.replace('"meltFrom": ["R_1"]', '"meltFrom": []'), 'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+        self.expect_err(ICE_VAL_BASE.replace('"meltFrom": ["R_1"]', '"meltFrom": ["P_1"]'), 'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+        self.expect_err(
+            ICE_VAL_BASE.replace('"R_1", "wall": "East", "offset": 0, "kind": "Reconfigurable"',
+                                 '"R_1", "wall": "East", "offset": 0, "kind": "Fold"'),
+            'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+        self.expect_err(
+            ICE_VAL_BASE.replace('"R_1", "wall": "East", "offset": 0, "kind": "Reconfigurable"',
+                                 '"R_1", "wall": "East", "offset": 0, "kind": "Reconfigurable", "type": "Alt"'),
+            'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+        self.expect_err(ICE_VAL_BASE.replace('"meltFrom": ["R_1"]', '"meltFrom": ["R_4"]'), 'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+        zoned = ICE_VAL_BASE.replace('"connections": [',
+            '"zones": [\n'
+            '  { "id": "Z1", "rooms": ["Room_P"], "checkpoints": [{ "id": "CP1", "roomId": "Room_P", "center": {"x":0,"y":0,"z":0}, "size": {"x":2,"y":2,"z":2}, "spawn": {"x":0,"y":0,"z":0} }] },\n'
+            '  { "id": "Z2", "rooms": ["Room_R", "Room_L"], "checkpoints": [{ "id": "CP2", "roomId": "Room_R", "center": {"x":0,"y":0,"z":0}, "size": {"x":2,"y":2,"z":2}, "spawn": {"x":0,"y":0,"z":-2} }] }\n'
+            '],\n"connections": [')
+        self.expect_err(zoned, 'Ch6_IceVal', 'Room_R', 'Ice_R_1')
 
 
 if __name__ == '__main__':
