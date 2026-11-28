@@ -1,18 +1,18 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_N5@Night",
- "hash": "5238256e30b392e9e7bbfac0c49526bfff6d2ddff76fde257204b83eb45b0815",
+ "hash": "26f2d6c1b9d3dfa798dced142c96ffe9817145959d6a18b700d3642bf9308cb1",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "ca844e18c12b3f559d1b0bc7f500d751291bdb8d5bb891c2dfba20480a673554",
+ "scriptVersion": "15d16faf1eeb8d7f89d2e3241b5525c077460eafa87bce4e743d2e7e829c45eb",
  "form": "cenotaphSphere",
  "lightmap": 2048,
  "texelsPerMetre": 16.0,
- "charts": 573,
- "lightMappedArea": 4216,
+ "charts": 568,
+ "lightMappedArea": 4208,
  "vertexLitArea": 176,
- "triangles": 22154,
+ "triangles": 21902,
  "partTriangles": {
-  "lm": 11385,
+  "lm": 11133,
   "vx": 3196,
   "roof": 7361,
   "roof_fx": 212
@@ -73,7 +73,6 @@
   "N5_Pier16",
   "N5_Pier17",
   "N5_Pier18",
-  "N5_MirrorPost",
   "N5_StarDisc",
   "N5_Sarcophagus"
  ],
@@ -137,7 +136,7 @@
    "upperFaces": 3307
   },
   "clearBoxes": 3,
-  "stoneFixtures": 58,
+  "stoneFixtures": 57,
   "stoneParts": [
    "N5_Cornice",
    "N5_Lintel"
@@ -153,16 +152,16 @@
   "night": true
  },
  "bakeStats": {
-  "max": 12.987738609313965,
-  "p10": 0.012209153734147549,
-  "p50": 0.05392644926905632,
-  "p90": 0.16188108921051025,
-  "p99": 0.2755172848701477,
-  "invalid": 5986
+  "max": 12.960219383239746,
+  "p10": 0.012242283672094345,
+  "p50": 0.05396289750933647,
+  "p90": 0.16194403171539307,
+  "p99": 0.2757340371608734,
+  "invalid": 5955
  },
  "samples": 512,
- "bakeSeconds": 99.5,
- "totalSeconds": 101.6,
+ "bakeSeconds": 118.7,
+ "totalSeconds": 121.0,
  "realtimeSun": true,
  "night": true,
  "shellSun": 0.3,

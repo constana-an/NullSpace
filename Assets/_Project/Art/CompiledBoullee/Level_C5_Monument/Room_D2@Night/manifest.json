@@ -1,18 +1,18 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_D2@Night",
- "hash": "d1ed180faf7e66d8c34892d8561681b07cc30afe301f09a441807a140508607e",
+ "hash": "c7a6476a515ca15c60cd805efd25a414078bff767fcd9bc15404366604fd7c4a",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "ca844e18c12b3f559d1b0bc7f500d751291bdb8d5bb891c2dfba20480a673554",
+ "scriptVersion": "15d16faf1eeb8d7f89d2e3241b5525c077460eafa87bce4e743d2e7e829c45eb",
  "form": "cryptHall",
  "lightmap": 2048,
  "texelsPerMetre": 16.0,
- "charts": 72,
- "lightMappedArea": 3038,
+ "charts": 67,
+ "lightMappedArea": 3030,
  "vertexLitArea": 1379,
- "triangles": 38694,
+ "triangles": 38684,
  "partTriangles": {
-  "lm": 2154,
+  "lm": 2144,
   "vx": 36412,
   "fx": 128
  },
@@ -50,8 +50,7 @@
   "D2_Step13",
   "D2_Step14",
   "D2_Step15",
-  "D2_Step16",
-  "D2_MirrorPost"
+  "D2_Step16"
  ],
  "hiddenParts": [
   "DoorFrame_Socket_D2_H_South",
@@ -84,23 +83,23 @@
    "bottom": -8.0,
    "surface": 4.0
   },
-  "stoneFixtures": 35,
+  "stoneFixtures": 34,
   "pierRuns": 2,
   "hatches": [
    "Socket_D2_H"
   ]
  },
  "bakeStats": {
-  "max": 1.7419885396957397,
-  "p10": 0.00432167761027813,
-  "p50": 0.061720799654722214,
-  "p90": 0.191919207572937,
-  "p99": 1.2399072647094727,
-  "invalid": 6374
+  "max": 1.7419884204864502,
+  "p10": 0.004421222489327192,
+  "p50": 0.061868879944086075,
+  "p90": 0.19245806336402893,
+  "p99": 1.2403168678283691,
+  "invalid": 6362
  },
  "samples": 512,
- "bakeSeconds": 62.0,
- "totalSeconds": 62.5,
+ "bakeSeconds": 76.3,
+ "totalSeconds": 76.9,
  "realtimeSun": true,
  "night": true,
  "starStats": {
