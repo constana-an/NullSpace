@@ -138,6 +138,17 @@ namespace NullSpace.Puzzles
             return ShadowMask.SolidCells(Grid, ShadowsUnder(light, extra), LightIsSolid);
         }
 
+        /// <summary>
+        /// B2 fix (the night slab's analytic edge, Spatial/ShadowEdgeField): the shadow polygons <see cref="SolidNow"/>
+        /// makes its cells from at <paramref name="yaw"/>, same light and casters; null when no cell can be solid.
+        /// </summary>
+        public List<Vector2[]> ShadowsNow(float yaw, IEnumerable<(Vector3 center, Vector3 size)> extra = null)
+        {
+            if (CurrentTime == TimeOfDay.Day && PresentNow) return ShadowsAtYaw(yaw, extra);
+            if (!PresentNow || !m_Level.TryLightAt(m_Mirror, yaw, CurrentTime, out Vector3 light)) return null;
+            return ShadowsUnder(light, extra);
+        }
+
         /// <summary>Solid chasm cells with the mirror at <paramref name="yaw"/> degrees.</summary>
         public bool[] SolidAtYaw(float yaw, IEnumerable<(Vector3 center, Vector3 size)> extra = null) =>
             ShadowMask.SolidCells(Grid, ShadowsAtYaw(yaw, extra), LightIsSolid);
