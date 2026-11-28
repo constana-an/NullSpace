@@ -67,14 +67,14 @@ class Level:
         if self.goal not in self.rooms:
             raise ValueError('A known goal.roomId is required')
         # Exterior cells (SYS-30) are modelled as walled rooms: reachability through their doors / open doorways is
-        # exact, but gaze from them is under-counted (an exterior cell has no walls). Allowed only with zones (chapter
-        # 4: Level_C4_School's playground, reachable only after the level's exit door is powered, so no proof
-        # depends on what can be seen from it). Anything else is still refused.
+        # exact, but gaze from them is under-counted (an exterior cell has no walls). Allowed with zones (chapter 4:
+        # Level_C4_School's playground) or when the level uses standing doors (chapter 6); anything else is still refused.
+        has_standing = any(rm.raw.get('standingDoors') for rm in self.rooms.values())
         for r in self.rooms.values():
             kind = r.raw.get('type', 'Room').lower()
             if kind == 'room':
                 continue
-            if kind != 'exterior' or not self.raw.get('zones'):
+            if kind != 'exterior' or (not self.raw.get('zones') and not has_standing):
                 raise ValueError('Exterior rooms are not modelled (outside zoned levels)')
         if len(self.doors) != sum(len(r.doors) for r in self.rooms.values()):
             raise ValueError('Duplicate socket id')
@@ -104,6 +104,8 @@ class Level:
             a, b = c['a'], c['b']
             if a == b or a not in self.doors or b not in self.doors or a in used or b in used:
                 raise ValueError(f'Invalid initial connection {a}, {b}')
+            if self.doors[a].standing and b in self.doors[a].standing_sids:
+                raise ValueError(f'Invalid initial connection {a}, {b}: front and back of the same standing door')
             used.update((a, b))
             if 'cut' in (self.kind[a], self.kind[b]) or ((self.kind[a] == 'fold') != (self.kind[b] == 'fold')):
                 raise ValueError(f'Invalid kinds in initial connection {a}, {b}')
@@ -796,6 +798,8 @@ class Level:
                     if self.has_zones and self.socket_zone[a] != self.socket_zone[b]:
                         continue  # RoomGraph OtherZone
                     if verb == 'connect':
+                        if self.doors[a].standing and b in self.doors[a].standing_sids:
+                            continue
                         da, db = self.doors[a].raw, self.doors[b].raw
                         if not da.get('enabled', True) or not db.get('enabled', True) or da.get('type', 'Standard') != db.get('type', 'Standard'):
                             continue
