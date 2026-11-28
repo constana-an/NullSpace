@@ -40,7 +40,8 @@ namespace NullSpace.EditorTools
                 ids.Add(pair.Key);
                 ev.Add(ExposureOf(pair.Value.Manifest, anyNight));
                 sat.Add(SaturationOf(pair.Value.Manifest, anyNight));
-                boxes.Add(ArtBox(root));
+                // C5M: a room that scales / turns has no fixed art box (the rig falls back to the shell's current box)
+                boxes.Add(pair.Value.Manifest.dynamic ? new Bounds() : ArtBox(root));
             }
             var rig = new GameObject(BoulleeThroughViewRig.ObjectName).AddComponent<BoulleeThroughViewRig>();
             rig.Configure(view, ids.ToArray(), ev.ToArray(), sat.ToArray(), boxes.ToArray(),

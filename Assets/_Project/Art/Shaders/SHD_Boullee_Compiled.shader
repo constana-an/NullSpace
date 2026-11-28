@@ -18,6 +18,11 @@
 // light x its real-time shadows x _RealtimeSun: the mirror's reflected sun (Rendering/BoulleeMirrorLight), so the
 // piers' real shadows on the banks continue the bridge the shadow surface draws. _RealtimeSun 0 = fully baked (every
 // other room). The shell itself casts no shadow (no ShadowCaster pass). SRP Batcher compatible.
+// C5M (2026-11-27) run-time rooms (_RtRoom 1: the scaling rooms and the rotatable cube, compile_dynamic_room.py): the
+// light map / per-corner light hold ambient OCCLUSION, and the light is computed here in the renderer's OBJECT space
+// from up to six lamps (_RtLampP = position, range; _RtLampC = colour x intensity, softness^2; _RtLampD = direction,
+// spot mix; all in object units, BoulleeLevelStyle.ConfigureRealtimeLamps), so it scales / turns with the shell; plus
+// an ambient and a bounce from the room's current floor (world down). _RtRoom 0 (every baked room): unchanged.
 // A5 (Ch5_A4_Review ① ③): _Tex5 Brick (lower pit walls); _Nrm* trim maps (normal + micro AO baked in Blender from the
 // textures' height: 1-2 cm bevels and sunk joints without geometry), lit by a tangent frame from screen derivatives;
 // finish 3 = pit stone (rough >= 0.9, no probe reflection: no wet look); below walkway - 1 m (_PitFade.x - 1) the
@@ -57,6 +62,28 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         _SkyYieldsToMoon ("A11: the oculus sky disc (mode 2) gives way to the open sky while the moon is up (dome hall)", Float) = 0
         _RealtimeSun ("Real-time main light (shadow halls)", Range(0, 4)) = 0
         _EnvFloor ("Probe reflection floor in the dark (A6 night: 0.04)", Range(0, 1)) = 0.25
+        _RtRoom ("C5M run-time room: light map = AO, lit by the lamps below in object space", Float) = 0
+        _RtLampCount ("C5M run-time lamps used", Float) = 0
+        _RtAmbient ("C5M run-time ambient (linear rgb)", Vector) = (0, 0, 0, 0)
+        _RtBounce ("C5M run-time bounce from the current floor (linear rgb)", Vector) = (0, 0, 0, 0)
+        _RtLampP0 ("Lamp 0 position (object), range", Vector) = (0, 0, 0, 1)
+        _RtLampC0 ("Lamp 0 colour x intensity, softness^2", Vector) = (0, 0, 0, 0)
+        _RtLampD0 ("Lamp 0 direction (object), spot", Vector) = (0, -1, 0, 0)
+        _RtLampP1 ("Lamp 1 position (object), range", Vector) = (0, 0, 0, 1)
+        _RtLampC1 ("Lamp 1 colour x intensity, softness^2", Vector) = (0, 0, 0, 0)
+        _RtLampD1 ("Lamp 1 direction (object), spot", Vector) = (0, -1, 0, 0)
+        _RtLampP2 ("Lamp 2 position (object), range", Vector) = (0, 0, 0, 1)
+        _RtLampC2 ("Lamp 2 colour x intensity, softness^2", Vector) = (0, 0, 0, 0)
+        _RtLampD2 ("Lamp 2 direction (object), spot", Vector) = (0, -1, 0, 0)
+        _RtLampP3 ("Lamp 3 position (object), range", Vector) = (0, 0, 0, 1)
+        _RtLampC3 ("Lamp 3 colour x intensity, softness^2", Vector) = (0, 0, 0, 0)
+        _RtLampD3 ("Lamp 3 direction (object), spot", Vector) = (0, -1, 0, 0)
+        _RtLampP4 ("Lamp 4 position (object), range", Vector) = (0, 0, 0, 1)
+        _RtLampC4 ("Lamp 4 colour x intensity, softness^2", Vector) = (0, 0, 0, 0)
+        _RtLampD4 ("Lamp 4 direction (object), spot", Vector) = (0, -1, 0, 0)
+        _RtLampP5 ("Lamp 5 position (object), range", Vector) = (0, 0, 0, 1)
+        _RtLampC5 ("Lamp 5 colour x intensity, softness^2", Vector) = (0, 0, 0, 0)
+        _RtLampD5 ("Lamp 5 direction (object), spot", Vector) = (0, -1, 0, 0)
     }
 
     SubShader
@@ -97,7 +124,30 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             float4 _PitFloor;
             half4 _PitHaze;
             float4 _WallSun;
+            half _RtRoom;
+            half _RtLampCount;
+            float4 _RtAmbient;
+            float4 _RtBounce;
+            float4 _RtLampP0, _RtLampC0, _RtLampD0;
+            float4 _RtLampP1, _RtLampC1, _RtLampD1;
+            float4 _RtLampP2, _RtLampC2, _RtLampD2;
+            float4 _RtLampP3, _RtLampC3, _RtLampD3;
+            float4 _RtLampP4, _RtLampC4, _RtLampD4;
+            float4 _RtLampP5, _RtLampC5, _RtLampD5;
         CBUFFER_END
+
+        // C5M run-time room lamp (object space): colour x n.l / (d^2 + soft^2) x a smooth window to 0 at range, mixed
+        // with a cosine lobe round the lamp's direction by its spot weight
+        float3 RtLamp(float4 p, float4 c, float4 d, float3 pos, float3 n, float3 ng)
+        {
+            float3 L = p.xyz - pos;
+            float d2 = max(dot(L, L), 1e-6);
+            L *= rsqrt(d2);
+            float ndl = saturate(min(dot(n, L), dot(ng, L) + 0.15));
+            float w = saturate(1.0 - (d2 * d2) / (p.w * p.w * p.w * p.w));
+            float lobe = lerp(1.0, saturate(dot(-L, d.xyz)) * 1.6, d.w);
+            return c.rgb * (ndl * w * w * lobe / (d2 + c.w));
+        }
 
         // A15 measurement only (BoulleePerfToggles -perfoff strip:<bits>, global, 0 in normal play): 1 = no probe
         // reflection, 2 = geometric normal (no trim normal), 4 = no real-time sun, 8 = flat albedo (no stone texture)
@@ -274,6 +324,24 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 float3 ng = normalize(input.normalWS);
                 half4 trim = Trim(input.id.x, input.uvTex.xy);
                 float3 n = (strip & 2u) ? ng : TrimNormal(ng, input.positionWS, input.uvTex.xy, trim.rg);
+                [branch] if (_RtRoom > 0.5)
+                {
+                    // C5M run-time room: the "light" baked is ambient occlusion; the lamps move with the renderer
+                    half ao = saturate(dot(light, half3(0.3333h, 0.3333h, 0.3334h)));
+                    float4x4 w2o = GetWorldToObjectMatrix();
+                    float3 po = mul(w2o, float4(input.positionWS, 1.0)).xyz;
+                    float3 no = normalize(mul((float3x3)w2o, n));
+                    float3 ngo = normalize(mul((float3x3)w2o, ng));
+                    float3 lit = _RtAmbient.rgb + _RtBounce.rgb * saturate(0.5 - 0.5 * ng.y);
+                    int count = (int)_RtLampCount;
+                    if (count > 0) lit += RtLamp(_RtLampP0, _RtLampC0, _RtLampD0, po, no, ngo);
+                    if (count > 1) lit += RtLamp(_RtLampP1, _RtLampC1, _RtLampD1, po, no, ngo);
+                    if (count > 2) lit += RtLamp(_RtLampP2, _RtLampC2, _RtLampD2, po, no, ngo);
+                    if (count > 3) lit += RtLamp(_RtLampP3, _RtLampC3, _RtLampD3, po, no, ngo);
+                    if (count > 4) lit += RtLamp(_RtLampP4, _RtLampC4, _RtLampD4, po, no, ngo);
+                    if (count > 5) lit += RtLamp(_RtLampP5, _RtLampC5, _RtLampD5, po, no, ngo);
+                    light = (half3)(lit * ao);
+                }
                 // baked light has no direction: the bevel catches light as if from above (oculus / skylight / lamp),
                 // so the top arris of a block brightens and the bottom one darkens (review ③: bevel highlights);
                 // micro AO darkens the joints a little

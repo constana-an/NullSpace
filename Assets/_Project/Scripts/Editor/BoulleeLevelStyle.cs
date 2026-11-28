@@ -33,6 +33,8 @@ namespace NullSpace.EditorTools
         public const string ScriptsFolder = "Tools/Blender/ch5/boullee";
         /// <summary>= bhash.py ROOM_SCRIPTS.</summary>
         public static readonly string[] RoomScripts = { "bgeom.py", "bhash.py", "bpal.py", "bshapes.py", "compile_boullee_room.py" };
+        /// <summary>C5M (2026-11-27): = bdynhash.py DYN_SCRIPTS, hashed only into rooms with a run-time ("rt…") form.</summary>
+        public static readonly string[] DynamicScripts = { "bdynamic.py", "bdynhash.py", "compile_dynamic_room.py" };
         /// <summary>= bhash.py ROOMS_DATA.</summary>
         public const string RoomsData = "Assets/_Project/Data/Styles/BoulleeRooms.json";
         /// <summary>= bpal.TEXTURES order (shader _Tex0.._Tex4). Alpha = roughness (A4, gen_textures.py ROUGHNESS).</summary>
@@ -177,7 +179,10 @@ namespace NullSpace.EditorTools
                 volume.priority = 11f;
                 volume.weight = 0f;
                 volume.sharedProfile = NightProfileAsset(true);
-                nv.AddComponent<BoulleeRoomGrade>().Configure(b, 0.25f);
+                var nightRoomGrade = nv.AddComponent<BoulleeRoomGrade>();
+                nightRoomGrade.Configure(b, 0.25f);
+                // C5M: a room that scales / turns: the grade's box follows the shell
+                if (night.Manifest.dynamic) nightRoomGrade.Follow(root.GetComponent<RoomShell>());
                 nv.SetActive(false);
                 var nightGrade = new Vector4(NightHallExposure, 1f + NightSaturation / 100f, 1f + 10f / 100f, 0.3f);
 
@@ -191,7 +196,8 @@ namespace NullSpace.EditorTools
                     centres.Add(s.position + s.up * (d.height * 0.5f));
                     isNight.Add(nightDoors.Contains(d.socketId));
                 }
-                if (!isNight.Contains(true))
+                // a level with a time of day switches every look by its time (variantDoors only pick the capture look)
+                if (!isNight.Contains(true) && !(ctx.Level.sun != null && ctx.Level.sun.HasNight))
                     Debug.LogWarning($"[BoulleeLevelStyle] {room.roomId}: night look has no variantDoors; it is never shown.");
 
                 var go = new GameObject(BoulleeHallVariant.ObjectName);
@@ -200,6 +206,8 @@ namespace NullSpace.EditorTools
                 variant.Configure(root.GetComponent<RoomShell>(), b, day.ToArray(),
                     nightParts, dayVolume, nv, nightGrade, centres.ToArray(), isNight.ToArray());
                 variant.ConfigureSwaps(swaps.Filters.ToArray(), swaps.Meshes.ToArray(), swaps.Materials.ToArray());
+                // C5M: only a hall whose main light belongs to its mirror keeps the moon off the main light at night
+                variant.ConfigureAmbientOnly(!night.Manifest.dynamic);
 
                 var tinted = new List<Renderer>();
                 var props = new List<string>();
@@ -340,6 +348,7 @@ namespace NullSpace.EditorTools
             go.AddComponent<MeshFilter>().sharedMesh = shell.sharedMesh;
             var renderer = go.AddComponent<MeshRenderer>();
             SetupShellRenderer(renderer, root, asset);
+            ConfigureRealtimeLamps(renderer.sharedMaterial, asset, go.transform, geometry, room);
             renderer.enabled = false;
             var looks = new List<Renderer> { renderer };
             // C5M night (N5): the night look's own overhead part (the moon window, no star holes)
@@ -426,6 +435,50 @@ namespace NullSpace.EditorTools
             return looks.ToArray();
         }
 
+        /// <summary>SHD_Boullee_Compiled's real-time lamp slots (_RtLampP/C/D 0..5).</summary>
+        public const int MaxRtLamps = 6;
+
+        /// <summary>
+        /// C5M (2026-11-27): a room that scales / rotates at run time (manifest <c>dynamic</c>, compile_dynamic_room.py)
+        /// has ambient occlusion in its light map; the shell material gets the room's real-time lamps in the SHELL's
+        /// object space (position, range and softness in object units, intensity x units²), so the light scales and
+        /// turns with the room exactly as the stone does (no Unity light: nothing leaks into the next room, nothing
+        /// depends on the light's range not following the transform). Every other room: _RtRoom 0 (baked light).
+        /// The Conceal_ / Stone_ parts share the shell's object space (same origin, same import transform).
+        /// </summary>
+        static void ConfigureRealtimeLamps(Material mat, BoulleeCompiledRoom asset, Transform shell, Transform geometry, RoomLayout room)
+        {
+            BoulleeCompiledRoom.ManifestData m = asset.Manifest;
+            mat.SetFloat("_RtRoom", m.dynamic ? 1f : 0f);
+            int n = m.dynamic && m.rtLamps != null ? Mathf.Min(MaxRtLamps, m.rtLamps.Length) : 0;
+            if (m.dynamic && m.rtLamps != null && m.rtLamps.Length > MaxRtLamps)
+                Debug.LogWarning($"[BoulleeLevelStyle] {room.roomId}: {m.rtLamps.Length} real-time lamps, the shader takes {MaxRtLamps}.");
+            static Vector4 Rgb(float[] a) => a != null && a.Length >= 3 ? new Vector4(a[0], a[1], a[2], 0f) : Vector4.zero;
+            mat.SetVector("_RtAmbient", m.dynamic ? Rgb(m.rtAmbient) : Vector4.zero);
+            mat.SetVector("_RtBounce", m.dynamic ? Rgb(m.rtBounce) : Vector4.zero);
+            mat.SetFloat("_RtLampCount", n);
+            // object units per room-local metre (the shell's import scale; the room is at scale 1 while it is built)
+            float k = shell.InverseTransformVector(geometry.TransformVector(Vector3.right)).magnitude;
+            for (int i = 0; i < MaxRtLamps; i++)
+            {
+                Vector4 pos = Vector4.zero, col = Vector4.zero, dir = new Vector4(0f, -1f, 0f, 0f);
+                if (i < n)
+                {
+                    BoulleeCompiledRoom.RtLamp l = m.rtLamps[i];
+                    Vector3 p = shell.InverseTransformPoint(geometry.TransformPoint(new Vector3(l.x, l.y, l.z)));
+                    Vector3 d = shell.InverseTransformVector(geometry.TransformVector(new Vector3(l.dx, l.dy, l.dz))).normalized;
+                    pos = new Vector4(p.x, p.y, p.z, Mathf.Max(0.01f, l.range * k));
+                    float e = l.intensity * k * k;
+                    col = new Vector4(l.r * e, l.g * e, l.b * e, l.soft * k * l.soft * k);
+                    dir = new Vector4(d.x, d.y, d.z, Mathf.Clamp01(l.spot));
+                }
+                mat.SetVector($"_RtLampP{i}", pos);
+                mat.SetVector($"_RtLampC{i}", col);
+                mat.SetVector($"_RtLampD{i}", dir);
+            }
+            EditorUtility.SetDirty(mat);
+        }
+
         static void SetupShellRenderer(MeshRenderer renderer, Transform root, BoulleeCompiledRoom asset)
         {
             renderer.sharedMaterial = asset.CreateMaterial();
@@ -463,9 +516,10 @@ namespace NullSpace.EditorTools
             go.AddComponent<MeshFilter>().sharedMesh = shell.sharedMesh;
             var renderer = go.AddComponent<MeshRenderer>();
             SetupShellRenderer(renderer, root, asset);
+            ConfigureRealtimeLamps(renderer.sharedMaterial, asset, go.transform, geometry, room);
             ApplyConcealInfills(geometry, room, parts, best, renderer.sharedMaterial);
             AddRoof(geometry, room, parts, best, renderer.sharedMaterial);
-            AddRoomProbe(geometry, room);
+            AddRoomProbe(geometry, room, !asset.Manifest.dynamic);
             MeshFilter stars = parts.FirstOrDefault(p => p.name == StarsName);
             if (stars != null) AddStars(geometry, best * LocalOf(stars), stars.sharedMesh);
             // A8 (Ch5_A8_Plan P0): the dome that closes over the hall: ring renderers (same material as the shell, pivot on
@@ -813,7 +867,7 @@ namespace NullSpace.EditorTools
 
         /// <summary>A4: one box-projected reflection probe per compiled room (rendered once at load) so polished dark
         /// stone, honed floors and the bronze / brass props reflect their own room (look-dev rules §1).</summary>
-        static void AddRoomProbe(Transform geometry, RoomLayout room)
+        static void AddRoomProbe(Transform geometry, RoomLayout room, bool boxProjection = true)
         {
             var go = new GameObject(RoomProbeName);
             go.transform.SetParent(geometry, false);
@@ -825,7 +879,7 @@ namespace NullSpace.EditorTools
             probe.resolution = 128;
             probe.hdr = true;
             probe.size = room.size + Vector3.one * 0.5f;
-            probe.boxProjection = true;
+            probe.boxProjection = boxProjection;   // C5M: a room that scales / turns has no fixed box (the probe moves with it)
             probe.blendDistance = 0.5f;
             probe.importance = 2;
         }
@@ -976,7 +1030,9 @@ namespace NullSpace.EditorTools
             var lamps = new List<Light>();
             foreach (RoomLayout room in ctx.Level.rooms)
             {
-                if (compiled.ContainsKey(room.roomId) || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                // C5M: a run-time (scaling / rotatable) compiled room keeps its real-time lamp for the gameplay objects
+                if ((compiled.TryGetValue(room.roomId, out BoulleeCompiledRoom ca) && !ca.Manifest.dynamic)
+                    || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
                 Transform lamp = root.Find("RoomLight");
                 if (lamp == null || !lamp.TryGetComponent(out Light l)) continue;
                 lamps.Add(l);
@@ -1337,6 +1393,7 @@ namespace NullSpace.EditorTools
             mat.SetVector("_WallSun", new Vector4(1f, 0f, 0f, 0f));
             mat.SetFloat("_BevelLight", 0.55f);
             mat.SetFloat("_EnvFloor", Manifest.envFloor >= 0f ? Manifest.envFloor : Manifest.night ? 0.04f : 0.25f);   // A6, C5M N5
+            mat.SetFloat("_RtRoom", 0f);   // C5M: BoulleeLevelStyle.ConfigureRealtimeLamps turns it on for run-time rooms
             for (int i = 0; i < BoulleeLevelStyle.TextureNames.Length; i++)
             {
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_{BoulleeLevelStyle.TextureNames[i]}.png");
@@ -1364,12 +1421,39 @@ namespace NullSpace.EditorTools
             return o.ToArray();
         }
 
-        /// <summary>= bhash.py input_hash.</summary>
+        /// <summary>= bdynhash.py input_hash: bhash.py input_hash, and for a room with a run-time form (C5M scaling /
+        /// rotatable rooms, compile_dynamic_room.py) sha256 of that + "\n" + <see cref="DynamicVersion"/>.</summary>
         public static string HashOf(string levelJsonPath, string roomId)
         {
             using var sha = SHA256.Create();
             var data = new List<byte>(Lf(levelJsonPath));
-            data.AddRange(Encoding.UTF8.GetBytes($"\n{roomId}\n{BoulleeLevelStyle.StyleVersion}\n{ScriptVersion()}\n{DataVersion(Path.GetFileNameWithoutExtension(levelJsonPath), roomId)}"));
+            string levelId = Path.GetFileNameWithoutExtension(levelJsonPath);
+            data.AddRange(Encoding.UTF8.GetBytes($"\n{roomId}\n{BoulleeLevelStyle.StyleVersion}\n{ScriptVersion()}\n{DataVersion(levelId, roomId)}"));
+            string h = Hex(sha.ComputeHash(data.ToArray()));
+            if (DynamicForm(levelId, roomId) == null) return h;
+            return Hex(sha.ComputeHash(Encoding.UTF8.GetBytes($"{h}\n{DynamicVersion()}")));
+        }
+
+        static readonly System.Text.RegularExpressions.Regex DynamicFormRx = new("\"form\"\\s*:\\s*\"(rt[A-Za-z0-9]*)\"");
+
+        /// <summary>= bdynhash.py dynamic_form: the room entry's run-time form ("rtScaleRoom", "rtTurnCube"), or null.</summary>
+        public static string DynamicForm(string levelId, string roomId)
+        {
+            var m = DynamicFormRx.Match(EntryText(levelId, roomId));
+            return m.Success ? m.Groups[1].Value : null;
+        }
+
+        /// <summary>= bdynhash.py dyn_version.</summary>
+        public static string DynamicVersion()
+        {
+            using var sha = SHA256.Create();
+            var data = new List<byte>();
+            foreach (string rel in BoulleeLevelStyle.DynamicScripts)
+            {
+                data.AddRange(Encoding.UTF8.GetBytes(rel + "\n"));
+                data.AddRange(Lf($"{BoulleeLevelStyle.ScriptsFolder}/{rel}"));
+                data.Add((byte)'\n');
+            }
             return Hex(sha.ComputeHash(data.ToArray()));
         }
 
@@ -1472,7 +1556,21 @@ namespace NullSpace.EditorTools
             /// <summary>C5M N5: the shell's real-time sun multiplier (<c>shellSun</c>; the room keeps its shadow-hall grade,
             /// mirror light and real shadows on gameplay objects); negative = the default.</summary>
             public float shellSun = -1f;
+            /// <summary>C5M (2026-11-27): a room that scales / rotates at run time (compile_dynamic_room.py): the light map
+            /// holds ambient occlusion and the shell is lit by <see cref="rtLamps"/> + <see cref="rtAmbient"/> /
+            /// <see cref="rtBounce"/> in its own object space (SHD_Boullee_Compiled _RtRoom).</summary>
+            public bool dynamic;
+            public RtLamp[] rtLamps;
+            public float[] rtAmbient;
+            public float[] rtBounce;
             public ReportData report = new ReportData();
+        }
+
+        /// <summary>C5M: one real-time lamp of a run-time room (room-local Unity metres, bdynamic.lamp).</summary>
+        [Serializable]
+        public sealed class RtLamp
+        {
+            public float x, y, z, r, g, b, intensity, soft, range, spot, dx, dy, dz;
         }
 
         [Serializable]

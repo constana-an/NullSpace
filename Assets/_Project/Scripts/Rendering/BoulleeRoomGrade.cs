@@ -15,6 +15,8 @@ namespace NullSpace.Rendering
     {
         [SerializeField] Bounds room;
         [SerializeField] float fadeSeconds = 0.5f;
+        [Tooltip("C5M: a room that scales / turns at run time: the box follows its shell (null = the fixed bounds)")]
+        [SerializeField] NullSpace.Rooms.RoomShell follow;
         Volume m_Volume;
         Camera m_Camera;
         Vector3 m_LastEye;
@@ -25,8 +27,22 @@ namespace NullSpace.Rendering
         /// would flash it too bright / too dark.</summary>
         public const float SnapDistance = 1f;
 
-        /// <summary>The room this grade belongs to (world bounds).</summary>
-        public Bounds Room => room;
+        /// <summary>The room this grade belongs to (world bounds; a followed shell's current box).</summary>
+        public Bounds Room
+        {
+            get
+            {
+                if (follow == null) return room;
+                Vector3 size = follow.transform.rotation * follow.Size;
+                return new Bounds(follow.PivotWorld, new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)) + Vector3.one * Margin);
+            }
+        }
+
+        /// <summary>The margin a followed shell's box gets (as the fixed bounds the style builds: room size + 0.4 m).</summary>
+        public const float Margin = 0.4f;
+
+        /// <summary>C5M: follow a shell that scales / rotates (its current box instead of the fixed bounds).</summary>
+        public void Follow(NullSpace.Rooms.RoomShell shell) => follow = shell;
 
         public void Configure(Bounds bounds, float fade)
         {
@@ -43,7 +59,7 @@ namespace NullSpace.Rendering
         bool Inside()
         {
             if (m_Camera == null) m_Camera = Camera.main;
-            return m_Camera != null && room.Contains(m_Camera.transform.position);
+            return m_Camera != null && Room.Contains(m_Camera.transform.position);
         }
 
         void Update()

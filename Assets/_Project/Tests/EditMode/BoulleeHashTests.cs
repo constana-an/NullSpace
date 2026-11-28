@@ -44,6 +44,21 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(py, BoulleeCompiledRoom.HashOf(LevelJson, roomId));
         }
 
+        /// <summary>C5M run-time rooms (form "rt…", compile_dynamic_room.py): = bdynhash.py; every other room's
+        /// bdynhash equals its bhash (the dynamic scripts never stale a baked room).</summary>
+        [TestCase("Room_E2")]
+        [TestCase("Room_W3@Night")]
+        [TestCase("Room_N5")]
+        public void DynamicInputHash_MatchesThePythonCompiler(string roomId)
+        {
+            string py = Python("Tools/Blender/ch5/boullee/bdynhash.py", LevelJson, roomId);
+            Assume.That(py, Is.Not.Null, "python3 not available");
+            Assert.AreEqual(py, BoulleeCompiledRoom.HashOf(LevelJson, roomId));
+            bool dynamic = BoulleeCompiledRoom.DynamicForm("Level_C5_Monument", roomId) != null;
+            Assert.AreEqual(roomId != "Room_N5", dynamic);
+            if (!dynamic) Assert.AreEqual(Python("Tools/Blender/ch5/boullee/bhash.py", LevelJson, roomId), py);
+        }
+
         [Test]
         public void EntryText_IsEachRoomsOwnObject()
         {
