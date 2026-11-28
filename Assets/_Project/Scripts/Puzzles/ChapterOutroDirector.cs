@@ -92,6 +92,7 @@ namespace NullSpace.Puzzles
             {
                 // One room, so its culling set stays on (it follows the camera); no bounds, no longer far clip.
                 m_Culling = null;
+                ShowDomeClosed(shot.RoomId);
                 Seconds = 0f;
                 IsPlaying = true;
                 Debug.Log($"[ChapterOutro] Begin shot={shot.Name}");
@@ -116,6 +117,24 @@ namespace NullSpace.Puzzles
             IsPlaying = true;
             Debug.Log($"[ChapterOutro] Begin focus={m_Focus} radius={m_Radius:F1}");
             return true;
+        }
+
+        /// <summary>Seconds into the dome reveal that are past its whole timeline (the closed dome, stars lit).</summary>
+        public const float DomeClosedSeconds = 600f;
+
+        /// <summary>
+        /// A staged shot in a hall whose dome reveal has not played (a save that skipped it) or is still playing shows
+        /// the dome as it ends: closed, coffers and stars lit. Normally it has played long before the ending.
+        /// </summary>
+        static void ShowDomeClosed(string roomId)
+        {
+            foreach (BoulleeDomeReveal reveal in FindObjectsByType<BoulleeDomeReveal>(FindObjectsSortMode.None))
+            {
+                RoomShell room = reveal.GetComponentInParent<RoomShell>();
+                if (reveal.State == BoulleeDomeReveal.Phase.Done || room == null || room.RoomId != roomId) continue;
+                Debug.Log($"[ChapterOutro] {roomId}: dome reveal was {reveal.State}, shown closed for the ending");
+                reveal.PreviewAt(DomeClosedSeconds);
+            }
         }
 
         /// <summary>Gives the camera back to the player (Reset from the completion screen, scene teardown).</summary>

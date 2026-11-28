@@ -13,6 +13,8 @@ namespace NullSpace.Puzzles
     public sealed class StagedOutroShot
     {
         public string Name { get; private set; }
+        /// <summary>The room the whole shot stays in (its dome reveal, if any, is shown closed).</summary>
+        public string RoomId { get; private set; }
         public Vector3 EyeFrom { get; private set; }
         public Vector3 EyeTo { get; private set; }
         public Vector3 LookFrom { get; private set; }
@@ -24,22 +26,26 @@ namespace NullSpace.Puzzles
         /// <summary>The glide after the cut; afterwards the framing is held (the chapter-complete band is up by then).</summary>
         public const float GlideSeconds = 9f;
 
-        /// <summary>Noon in the cenotaph sphere (N5): from the sarcophagus up to the star holes ("stars at noon").</summary>
+        /// <summary>
+        /// Noon in the domed hall (H1, user 2026-11-28): straight down the south axis at the mirror and the obelisk,
+        /// tilting up the obelisk to the lit coffers, ending with the oculus above the chapter-complete band and the mirror below it. Frontal and symmetric, where the night shot is a
+        /// diagonal from the south-east corner.
+        /// </summary>
         public static readonly StagedOutroShot MonumentDay = new StagedOutroShot
         {
-            Name = "monument-day",
-            EyeFrom = new Vector3(-11f, 2.2f, 91.5f), EyeTo = new Vector3(-12f, 3f, 90f),
-            LookFrom = new Vector3(3f, 4f, 106f), LookTo = new Vector3(3f, 16.5f, 107f),
-            FieldOfView = 75f
+            Name = "monument-day", RoomId = "Room_H1",
+            EyeFrom = new Vector3(0f, 1.3f, -14.2f), EyeTo = new Vector3(0f, 2f, -12.4f),
+            LookFrom = new Vector3(0f, 5f, 0f), LookTo = new Vector3(0f, 13f, 1f),
+            FieldOfView = 78f
         };
 
         /// <summary>
-        /// Night under the hall's dome (H1): up the obelisk to its lit star coffers. N5's star holes are dark at night,
-        /// so the sphere has nothing to look up at.
+        /// Night under the hall's dome (H1): from the south-east corner, diagonally up the obelisk to its lit star
+        /// coffers.
         /// </summary>
         public static readonly StagedOutroShot MonumentNight = new StagedOutroShot
         {
-            Name = "monument-night",
+            Name = "monument-night", RoomId = "Room_H1",
             EyeFrom = new Vector3(12f, 2f, -12f), EyeTo = new Vector3(11f, 2f, -11f),
             LookFrom = new Vector3(-2f, 9f, 2f), LookTo = new Vector3(-1f, 13.5f, 1f),
             FieldOfView = 80f

@@ -126,9 +126,9 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
-        public IEnumerator DayEnding_HoldsInsideTheSphere_AndResetReturnsTheCamera()
+        public IEnumerator DayEnding_HoldsUnderTheDome_AndResetReturnsTheCamera()
         {
-            yield return PlaysItsShot(false, StagedOutroShot.MonumentDay, "Room_N5");
+            yield return PlaysItsShot(false, StagedOutroShot.MonumentDay, "Room_H1");
             Puzzle.RequestReset();
             yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing, 6f);
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
@@ -144,6 +144,24 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator NightEnding_HoldsUnderTheDome()
         {
             yield return PlaysItsShot(true, StagedOutroShot.MonumentNight, "Room_H1");
+        }
+
+        /// <summary>A save that never saw the dome reveal still ends on the closed, lit dome, not the open sky.</summary>
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator DayEnding_DomeRevealNotPlayed_ShowsTheClosedDome()
+        {
+            yield return LoadAndSettle();
+            var reveal = Object.FindAnyObjectByType<BoulleeDomeReveal>();
+            Assert.IsNotNull(reveal, "Level_C5_Monument's hall has its dome reveal");
+            reveal.Replay(); // folded, as before the player first enters the hall
+            yield return null;
+            Assert.AreNotEqual(BoulleeDomeReveal.Phase.Done, reveal.State);
+            Motor.Teleport(DayGoal, Quaternion.identity);
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Completing, 3f);
+            Assert.AreSame(StagedOutroShot.MonumentDay, Outro.Shot);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State);
+            yield return WaitUntil(() => Outro.Seconds > 2f, 4f);
+            Assert.IsFalse(reveal.SkyShown, "no open sky in the ending");
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
