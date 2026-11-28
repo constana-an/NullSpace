@@ -6,7 +6,8 @@ namespace NullSpace.Rooms
 {
     /// <summary>
     /// Ch4 §3.1 display names: room id → name (its optional <see cref="RoomLayout.nameKey"/>, else the short id) and
-    /// zone id → name (its <see cref="ZoneLayout.nameKey"/>, else the id). Resolved through <see cref="UiText"/> on every
+    /// zone id → name (its <see cref="ZoneLayout.nameKey"/>, else the string <c>zone.&lt;levelId&gt;.&lt;zoneId&gt;</c> when the
+    /// table has one, so a level can be named without touching its JSON, else the id). Resolved through <see cref="UiText"/> on every
     /// call, so a language switch shows at once.
     /// </summary>
     public sealed class LevelNames
@@ -25,7 +26,9 @@ namespace NullSpace.Rooms
             foreach (ZoneLayout zone in layout.zones)
             {
                 m_Zones.Add(zone.id);
+                string byId = $"zone.{layout.levelId}.{zone.id}";
                 if (!string.IsNullOrEmpty(zone.nameKey)) m_ZoneKeys[zone.id] = zone.nameKey;
+                else if (UiText.Has(byId)) m_ZoneKeys[zone.id] = byId;
                 foreach (string room in zone.rooms) m_RoomZone[room] = zone.id;
             }
         }

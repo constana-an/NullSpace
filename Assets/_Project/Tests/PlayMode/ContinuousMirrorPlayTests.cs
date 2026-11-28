@@ -54,6 +54,9 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return AimAt(Crank(crank).transform.position);
             Assert.AreSame(Crank(crank), Motor.GetComponent<InteractionController>().CurrentTarget, $"crosshair on {crank}");
+            Assert.AreEqual("GRIP THE MIRROR", Crank(crank).Verb);
+            yield return null;
+            Assert.AreNotEqual(UiText.Get("hint.mirrorCrank", "E"), Hud.TutorialText, "at the crank only its own prompt shows");
             yield return Tap(m_Keyboard.eKey);
         }
 
@@ -96,7 +99,10 @@ namespace NullSpace.Tests.PlayMode
             yield return Grab("Crank_Near");
             Assert.IsTrue(Mirror.IsCranking);
             Assert.AreEqual(PlayerInputController.CrankReason, Input.BlockReason, "holding the crank suspends walking");
-            StringAssert.Contains("Turning the mirror", Hud.ModeHintText);
+            yield return null;
+            Assert.AreEqual(UiText.Get("mirror.crank", Input.StrafeLabel, Input.BindingLabel("Interact")), Hud.ModeHintText);
+            StringAssert.StartsWith("[A/D]", Hud.ModeHintText, "only the left / right keys");
+            Assert.AreEqual("", Hud.TutorialText, "no first-use hint while the crank is held");
             Vector3 feet = Motor.FeetPosition;
             int recomputes = Surface.RecomputeCount, redraws = Surface.MaskRedrawCount, colliders = Surface.ColliderCount;
 

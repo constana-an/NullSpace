@@ -193,6 +193,22 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void LevelNames_FallBackToTheLevelAndZoneKey()
+        {
+            LevelLayout level = LevelLayout.FromJson(File.ReadAllText(LevelSceneGenerator.LevelsFolder + "/Level_C5_Monument.json"));
+            Assert.IsTrue(level.zones.TrueForAll(z => string.IsNullOrEmpty(z.nameKey)), "its JSON names no zone");
+            var names = new LevelNames(level);
+            foreach (string zone in names.Zones)
+            {
+                Assert.IsTrue(UiText.Has($"zone.Level_C5_Monument.{zone}"), zone);
+                Assert.AreEqual(UiText.Get($"zone.Level_C5_Monument.{zone}"), names.ZoneName(zone));
+            }
+            Assert.AreEqual("穹顶厅", UiText.Get(UiLanguage.Chinese, "zone.Level_C5_Monument.H"));
+            level.levelId = "Level_Without_Keys";
+            Assert.AreEqual("H", new LevelNames(level).ZoneName("H"));
+        }
+
+        [Test]
         public void ProgressLamps_AreValidated()
         {
             LevelLayout zoned = LevelLayout.FromJson(File.ReadAllText(LevelSceneGenerator.LevelsFolder + "/Sandbox_Zones_01.json"));
