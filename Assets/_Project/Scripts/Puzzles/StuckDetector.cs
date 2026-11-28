@@ -78,6 +78,7 @@ namespace NullSpace.Puzzles
         float m_DueTime, m_StuckSince;
         RoomShell m_LastRoom;
         MirrorSystem m_Mirrors;
+        SteamSystem m_Steam;
         /// <summary>Ch5 §3.3: rooms with shadow surfaces → union-of-steps walk regions.</summary>
         readonly Dictionary<string, ShadowStuckMap> m_ShadowMaps = new Dictionary<string, ShadowStuckMap>();
         /// <summary>Rooms with a shadow surface; their maps are built off the main thread (continuous mirrors scan the
@@ -146,6 +147,8 @@ namespace NullSpace.Puzzles
             ObjectTraversal.Traversed += OnObjectTraversed;
             m_Mirrors = MirrorSystem.Find();
             if (m_Mirrors != null) m_Mirrors.TurnCommitted += OnMirrorTurned;
+            m_Steam = SteamSystem.Find(); // Ch6 §1: a melt is an event like a connect
+            if (m_Steam != null) { m_Steam.IceMelted += OnIceMelted; m_Steam.Refrozen += MarkDirty; }
             m_Graph.Graph.ConcealedChanged += OnConcealed; // Ch5 §2.3: a reveal / re-conceal is an event like a connect
             m_Graph.Graph.SizeLocksChanged += OnSizeLocks; // Ch5 §1: a SCALE commit (or its start) changes which doors open
             m_Ready = true;
@@ -172,7 +175,10 @@ namespace NullSpace.Puzzles
             }
             ObjectTraversal.Traversed -= OnObjectTraversed;
             if (m_Mirrors != null) m_Mirrors.TurnCommitted -= OnMirrorTurned;
+            if (m_Steam != null) { m_Steam.IceMelted -= OnIceMelted; m_Steam.Refrozen -= MarkDirty; }
         }
+
+        void OnIceMelted(string _) => MarkDirty();
 
         void OnMirrorTurned(MirrorController _) => MarkDirty();
         void OnConcealed(string socketId, bool concealed) => MarkDirty();
@@ -364,6 +370,7 @@ namespace NullSpace.Puzzles
                 && Vector3.Dot(m_Gravity.Down, m_Graph.PlayerRoom.CellGravity.normalized) < 0.99f)
                 world.Unjudgeable = "player gravity differs from the room's";
 
+            var frozenIce = m_Steam != null ? new HashSet<string>(m_Steam.RoomsWithFrozenIce()) : null;
             foreach (RoomShell room in m_Graph.Rooms)
             {
                 if (room == null) continue;
@@ -375,7 +382,8 @@ namespace NullSpace.Puzzles
                     HasApertures = room.Apertures.Count > 0,
                     ExteriorOpenings = m_Openings.TryGetValue(room.RoomId, out int n) ? n : 1,
                     Scalable = m_Graph.Graph.IsScalable(room.RoomId),
-                    HasFigureBridge = m_FigureBridgeRooms.Contains(room.RoomId)
+                    HasFigureBridge = m_FigureBridgeRooms.Contains(room.RoomId),
+                    HasFrozenIce = frozenIce != null && frozenIce.Contains(room.RoomId)
                 };
             }
 

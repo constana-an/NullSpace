@@ -25,6 +25,12 @@ namespace NullSpace.Puzzles
         /// door counts as departable.
         /// </summary>
         public bool HasFigureBridge;
+        /// <summary>
+        /// Ch6 §1.4: ice that has not melted yet stands in the room. Upper estimate "every ice may melt": its seals never
+        /// block a departure (doors are judged by their frame alone) and the room counts as volatile, since melting can
+        /// open a light path.
+        /// </summary>
+        public bool HasFrozenIce;
     }
 
     public sealed class StuckSocket
@@ -337,6 +343,9 @@ namespace NullSpace.Puzzles
                 // Its old partner loses the link (replace semantics, fold eviction).
                 if (s.Partner != null && world.Sockets.TryGetValue(s.Partner, out StuckSocket old)) rooms.Add(old.RoomId);
             }
+            // Ch6 §1.4: ice may melt at any time (upper estimate) and opens whatever it blocked.
+            foreach (StuckRoom room in world.Rooms.Values)
+                if (room.HasFrozenIce) rooms.Add(room.Id);
             // Ch5: revealing a concealed socket may happen at any time (upper estimate), and changes where light goes.
             foreach (StuckSocket s in world.Sockets.Values)
                 if (s.Concealed) Changeable(s);

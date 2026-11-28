@@ -283,6 +283,8 @@ namespace NullSpace.Puzzles
             AnamorphSystem anamorph = AnamorphSystem.Find(); // Ch5 §2.3 (v2): permanent real figures
             if (anamorph != null) snapshot.RecordRealFigures(anamorph.CaptureRealFigures());
             NightDirector.Active?.Record(snapshot); // Ch5 night §4.8: time, lit stars, latched sources
+            SteamSystem steam = SteamSystem.Find(); // Ch6 §1.4 (v4): melted ice (melting in progress is not saved)
+            if (steam != null) snapshot.RecordMelted(steam.CaptureMelted());
             if (!CheckpointStore.Save(snapshot.ToJson()))
             {
                 // Not saved: keep the previous checkpoint as the last one, so standing here (or coming back) retries.

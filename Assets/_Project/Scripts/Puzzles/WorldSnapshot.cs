@@ -111,7 +111,7 @@ namespace NullSpace.Puzzles
         public List<string> nightStars = new List<string>();
         /// <summary>Ch5_Night_Amendment §4.8: latched power source ids (sensors / plates with latch), sorted.</summary>
         public List<string> latched = new List<string>();
-        /// <summary>Ch6 §1.4 (v4): ids of the melted ice blocks, sorted. Older files = none melted. P0: slot only.</summary>
+        /// <summary>Ch6 §1.4 (v4): ids of the melted ice blocks, sorted. Older files = none melted.</summary>
         public List<string> melted = new List<string>();
 
         /// <summary>The saved time (an unreadable value reads as Day; <see cref="ValidateMechanics"/> rejects it).</summary>
@@ -122,6 +122,7 @@ namespace NullSpace.Puzzles
         [NonSerialized] Dictionary<string, string> m_RoomZone;
         [NonSerialized] Dictionary<string, string> m_BoxHomeZone;
         [NonSerialized] Dictionary<string, string> m_MirrorZone;
+        [NonSerialized] Dictionary<string, string> m_IceZone;
         [NonSerialized] Dictionary<string, string> m_FigureZone;
         [NonSerialized] Dictionary<string, string> m_StarZone;
         [NonSerialized] Dictionary<string, string> m_SourceZone;
@@ -212,6 +213,11 @@ namespace NullSpace.Puzzles
                 foreach (MirrorLayout mirror in layout.mirrors) m_MirrorZone[mirror.id] = layout.ZoneOf(mirror.roomId);
             if (layout.figures != null)
                 foreach (FigureLayout figure in layout.figures) m_FigureZone[figure.id] = layout.ZoneOf(layout.FigureRoomId(figure));
+            m_IceZone = new Dictionary<string, string>();
+            foreach (RoomLayout room in layout.rooms)
+                if (room.ice != null)
+                    foreach (IceLayout ice in room.ice)
+                        if (ice?.id != null) m_IceZone[ice.id] = layout.ZoneOf(room.roomId);
             m_StarZone = new Dictionary<string, string>();
             if (layout.nightStars != null)
                 foreach (NightStarLayout star in layout.nightStars)
@@ -239,6 +245,13 @@ namespace NullSpace.Puzzles
             RecordMirrorYaws(mirrorYaws?.Select(m => new KeyValuePair<string, float>(m.mirrorId, m.yaw)));
             figures = realFigures != null ? new List<string>(realFigures) : new List<string>();
             figures.Sort(StringComparer.Ordinal);
+        }
+
+        /// <summary>Ch6 §1.4 (v4): replaces only <see cref="melted"/> (sorted, distinct); null = nothing melted.</summary>
+        public void RecordMelted(IEnumerable<string> ids)
+        {
+            melted = ids != null ? ids.Where(id => !string.IsNullOrEmpty(id)).Distinct(StringComparer.Ordinal).ToList() : new List<string>();
+            melted.Sort(StringComparer.Ordinal);
         }
 
         /// <summary>
@@ -329,6 +342,13 @@ namespace NullSpace.Puzzles
                 if (id == null || layout.figures == null || layout.figures.Find(f => f.id == id) == null)
                     throw new FormatException($"World snapshot names unknown figure '{id}'.");
                 if (!seen.Add("figure " + id)) throw new FormatException($"World snapshot lists figure '{id}' twice.");
+            }
+            // Ch6 §1.4 (v4): every melted id is an ice block of the level, listed once.
+            foreach (string id in melted ?? new List<string>())
+            {
+                bool known = id != null && layout.rooms.Exists(r => r.ice != null && r.ice.Exists(i => i != null && i.id == id));
+                if (!known) throw new FormatException($"World snapshot names unknown ice '{id}'.");
+                if (!seen.Add("ice " + id)) throw new FormatException($"World snapshot lists ice '{id}' twice.");
             }
             // Ch5_Night_Amendment §4.8
             if (!LevelTime.TryParse(time, out TimeOfDay saved))
@@ -507,6 +527,7 @@ namespace NullSpace.Puzzles
             bool Mirror(string id) => zoneId == null || (m_MirrorZone.TryGetValue(id ?? "", out string z) && z == zoneId);
             bool Figure(string id) => zoneId == null || (m_FigureZone.TryGetValue(id ?? "", out string z) && z == zoneId);
             bool Star(string id) => zoneId == null || (m_StarZone != null && m_StarZone.TryGetValue(id ?? "", out string z) && z == zoneId);
+            bool Ice(string id) => zoneId == null || (m_IceZone != null && m_IceZone.TryGetValue(id ?? "", out string z) && z == zoneId);
             bool Latch(string id) => zoneId == null || (m_SourceZone != null && m_SourceZone.TryGetValue(id ?? "", out string z) && z == zoneId);
 
             var lines = new List<string>();
@@ -537,6 +558,8 @@ namespace NullSpace.Puzzles
                 foreach (string id in nightStars) if (Star(id)) lines.Add($"star {id}");
             if (latched != null)
                 foreach (string id in latched) if (Latch(id)) lines.Add($"latched {id}");
+            if (melted != null)
+                foreach (string id in melted) if (Ice(id)) lines.Add($"melted {id}"); // Ch6 §1.4 (v4)
             foreach (BoxData box in boxes)
                 if (Box(box.id))
                 {

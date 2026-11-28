@@ -231,6 +231,12 @@ class Level:
                 raise ValueError('model: ch2 sidecars do not combine with chapter 5 data')
             from ch5_model import Ch5Model
             self.ch5 = Ch5Model(self)
+        from ch6_model import Ch6Model, has_ch6_ice
+        self.ch6 = None
+        if has_ch6_ice(self.raw):
+            if self.ch2 or self.ch5:
+                raise ValueError('chapter 6 ice does not combine with ch2 or chapter 5 data (P1)')
+            self.ch6 = Ch6Model(self)
 
     # ---- Chapter 4 zones (Ch4_BigLevel_Systems_Design.md section 0; RoomGraph.cs is the reference) ----
 
@@ -641,6 +647,8 @@ class Level:
             state = self.ch5.initial(state)
             if self.scope_latched:
                 state = self.ch5.settle(state._replace(latched=state.latched | self.scope_latched))
+        if self.ch6:
+            state = self.ch6.initial(state)
         return state
 
     def frame(self, state, sid):
@@ -754,6 +762,8 @@ class Level:
             yield from self.ch2.transitions(state)[0]
         elif self.ch5:
             yield from self.ch5.moves(state)
+        elif self.ch6:
+            yield from self.ch6.moves(state)
         else:
             yield from self.legacy_moves(state)
 
@@ -1032,6 +1042,8 @@ def state_json(state):
         result.update(time=state.time, stars=sorted(state.stars), latched=sorted(state.latched))
     if hasattr(state, 'disarmed'):
         result.update(disarmed=[sorted(s) for s in state.disarmed], player=state.player)
+    if hasattr(state, 'melted'):
+        result['melted'] = sorted(state.melted)
     return result
 
 
