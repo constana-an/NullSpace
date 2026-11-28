@@ -62,3 +62,4 @@ Issue 记在这里（GDD 9.4：已知问题要记录，不用临时 workaround �
 | 56 | 不是问题（2026-11-28：月亮藻井格看得见，旧截图机位挡住；`c5m_domefix/night_6_end_moon.png`） | 第 5 章 H1 穹顶合拢过场（美术线 `d5df83e`，合并 `5b0606f`） | 夜间过场结束时看不到月亮藻井格（`night_6_end` / `night_7_moon`） | 截图在美术工作区 `Screenshots/c5m_dome/` |
 | 57 | 已修复（2026-11-28，美术 `1eacccf`：暗段加 −7 EV 体积，只对 H1 内相机生效，`BoulleeDomeDarkPlayTests`；白天过场 31.5 → 34 s） | 同上 | 白天过场的"暗"段仍是白天烘焙外观，偏亮，星孔很淡 | 同上 |
 | 58 | 已修复（2026-11-28，美术 `1eacccf`） | 同上 | 穹顶合拢途中开口喉部偶尔穿出天空壳（`SHD_Boullee_OpenSky`） | 同上 |
+| 59 | 开放（2026-11-28，正在修夹具） | 测试夹具（全量 PlayMode，3 个分片） | 第 6 章集成分支 `ch6-int`（`d2870f6`，W3 双面门 + W2p 玩家滑）全量 PlayMode 612/614：`LevelC3B2` `Fatal_PrematureLightFold…` 和 `LevelC3A1` `FoldBeforePush…` 在开局断言失败。日志显示加载的是别的关（`Level_C2_T3_Handoff`、`Level_C3_A2_Gimbal`），正好是上一条测试通关那一关的下一关 | **推断，未复现**：上一条测试通关后 `LevelFlowDirector` 的自动换关和下一条测试的 `LoadAndSettle` 撞上；TearDown 没有停掉换关，`LoadAndSettle` 也不核对当前场景。C2T2 + C3A1 + C3B2 单进程重跑 2 次都是 16/16，但没有复现三分片并行的条件。没在 main 上跑全量对照，不能确定是旧问题。两条分支等全量全绿后再合并 |
