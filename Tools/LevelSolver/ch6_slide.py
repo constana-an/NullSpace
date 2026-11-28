@@ -3,7 +3,7 @@ import math
 import numpy as np
 
 from beam_model import rigid_rotation
-from physical_model import NORMAL, MEMBRANE_T, object_exit_position, opening_fits, v3
+from physical_model import NORMAL, object_exit_position, opening_fits, v3
 from pose24 import ALL24
 
 OVERLAP_EPSILON = 1e-4
@@ -243,11 +243,17 @@ class SlideHelper:
             d_stop = min(d_ice, d_col, d_sup)
 
             door_hit = self._next_door(state, bid, rid, center, size, direction, disarmed)
+            if door_hit is None:
+                # ObjectTraversal.Clamp (SYS-15): without an open door ahead the room clamp holds the box inside the
+                # interior, before it reaches a solid membrane in the middle of the wall.
+                world_half = np.abs(ALL24[state.poses[self.l.room_index[rid]]]) @ (room.size / 2)
+                d_stop = min(d_stop, max(0.0, float(np.dot(world_half, np.abs(direction))) - half
+                                         - float(np.dot(center - room.pos - room.pivot, direction))))
             if door_hit is not None and door_hit[0] <= d_stop + 1e-6:
                 d_cross, sid, b, fr, target, crossing = door_hit
                 if self.ch2.exit_blockers(state, b, bid):
-                    front = max(0.0, d_cross - half - MEMBRANE_T * 0.5)
-                    center = center + direction * front
+                    # Runtime: held where the step that would have crossed began (at most one step short of the plane).
+                    center = center + direction * d_cross
                     events.append(dict(box=bid, source=sid, target=b, reason='ExitBlocked', automatic=True))
                     break
                 arrival = object_exit_position(fr, target, crossing, size)
@@ -288,11 +294,10 @@ class SlideHelper:
         i = self.l.box_ids.index(bid)
         return self.slide_from(state, bid, rid, new_pos, direction, state.disarmed[i])
 
-    def after_box_via(self, state, bid, source_sid, target_sid, pre_pos, arrival):
-        src_rid = self.l.doors[source_sid].room.rid
+    def after_box_via(self, state, bid, source_sid, target_sid, arrival):
+        """§2.6: a push through a door that ends on the far side's ice slides on there (MovableBody.ArriveAt); whether
+        the near side is ice does not matter."""
         half = self.l.objects[bid].get('size', 1) * 0.5
-        if not self.is_on_ice(state, src_rid, pre_pos, half):
-            return None, []
         target_rid = self.l.doors[target_sid].room.rid
         if not self.is_on_ice(state, target_rid, arrival, half):
             return None, []

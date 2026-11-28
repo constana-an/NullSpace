@@ -91,7 +91,7 @@ class Ch6SlideUnitTests(unittest.TestCase):
         ra['iceFloors'] = [{'id': 'Ice_A', 'face': 'Floor', 'center': [2.0, 0, 0], 'size': [4.0, 0, 1.2]}]
         raw = layout([ra, room('B', [door('b', 'West')], x=20)], [], objectTraversal=True,
                      objects=[dict(id='box', roomId='A', position=[-1.0, 0, 0], size=1.0)])
-        # East wall is at x=4.0, wallThickness=0.25 -> membrane x in [4.10, 4.15] -> box centre stops at 4.10 - 0.5 = 3.60.
+        # The room clamp (ObjectTraversal.Clamp), not the membrane in the wall, stops it: 4.0 - 0.5 = 3.5.
         side = {
             'model': 'ch2',
             'boxSpots': {
@@ -100,7 +100,7 @@ class Ch6SlideUnitTests(unittest.TestCase):
                     'spots': {
                         'start': spot('A', [-1.0, 0.5, 0.0]),
                         'push': spot('A', [0.5, 0.5, 0.0]),
-                        'membrane': spot('A', [3.6, 0.5, 0.0]),
+                        'membrane': spot('A', [3.5, 0.5, 0.0]),
                     },
                     'pushes': [{'from': 'start', 'to': 'push'}],
                 }
@@ -112,7 +112,7 @@ class Ch6SlideUnitTests(unittest.TestCase):
         self.assertEqual(('membrane',), res.state.boxes)
         slide_ev = [e for e in res.events if 'slide' in e]
         self.assertEqual([], slide_ev[0]['slide']['doors'])
-        np.testing.assert_allclose(slide_ev[0]['slide']['to'], [3.6, 0.5, 0.0])
+        np.testing.assert_allclose(slide_ev[0]['slide']['to'], [3.5, 0.5, 0.0])
 
     def test_exit_blocked_stops_in_front_of_door(self):
         ra = room('A', [door('a', 'East')], x=0)
@@ -131,7 +131,7 @@ class Ch6SlideUnitTests(unittest.TestCase):
                     'spots': {
                         'start': spot('A', [-1.0, 0.5, 0.0]),
                         'push': spot('A', [0.5, 0.5, 0.0]),
-                        'front': spot('A', [3.6, 0.5, 0.0]),
+                        'front': spot('A', [4.125, 0.5, 0.0]),
                     },
                     'pushes': [{'from': 'start', 'to': 'push'}],
                 }
@@ -200,37 +200,44 @@ class SandboxSnowInnIceTests(unittest.TestCase):
         )
         self.assertEqual(0, self.result['dead_state_count'])
 
-    def test_closed_a01_stops_at_membrane(self):
-        s0 = self.level.initial()
-        res = self.level.replay(s0, ('box', 'Box_A', 'start', 'A_on_ice'))
-        self.assertTrue(res.accepted)
-        self.assertEqual('A_east_membrane', res.state.boxes[0])
-        np.testing.assert_allclose(self.level.ch2.position('Box_A', 'A_east_membrane'), [5.6, 0.5, 2.5])
+    def test_every_declared_push_has_standing_room_for_the_player(self):
+        l, state = self.level, self.level.initial()
+        for bid, rows in l.ch2.pushes.items():
+            half = l.objects[bid].get('size', 1) / 2
+            for row in rows:
+                rid = l.spots[bid][row['from']]['room']
+                room, c = l.rooms[rid], l.ch2.position(bid, row['from'])
+                d = (l.ch2.position(bid, row['to']) - c if 'to' in row else l.frame(state, row['via'])['normal'])
+                d = d / np.linalg.norm(d)
+                body = np.array([.35, .85, .35])
+                stand = c - d * (half + .36)
+                stand[1] = room.pos[1] + .9  # feet 5 cm up: clear of the floor itself
+                with self.subTest(box=bid, row=row):
+                    local = np.abs(stand - room.pos - room.pivot)[[0, 2]]
+                    self.assertTrue(np.all(local + .35 <= (room.size / 2)[[0, 2]] + 1e-6), f'no room behind the box: {stand}')
+                    for _, name, lo, hi, _ in l.ch2.shell(state, rid):
+                        self.assertFalse(np.all(stand - body < hi - 1e-6) and np.all(stand + body > lo + 1e-6), name)
 
-    def test_wrong_route_c01_stops_at_c_arrival_and_recovers_to_a(self):
+    def test_closed_a01_stops_at_the_room_clamp_then_goes_on_when_connected(self):
         l = self.level
-        s = l.initial()
-        s = l.replay(s, ('connect', 'Socket_A_01', 'Socket_C_01')).state
-        r = l.replay(s, ('box', 'Box_A', 'start', 'A_on_ice'))
-        self.assertTrue(r.accepted)
-        self.assertEqual('C_arrival', r.state.boxes[0])
-        # Come back from C via C_02->A_03, rearm C_01, send back to A_arrival, traverse and push west onto ice.
-        s = r.state
-        s = l.replay(s, ('traverse', 'Socket_A_03', 'Socket_C_02')).state
-        s = l.replay(s, ('box', 'Box_A', 'C_arrival', 'C_clear')).state
-        s = l.replay(s, ('box-via', 'Box_A', 'Socket_C_01', 'Socket_A_01')).state
-        self.assertEqual('A_arrival', s.boxes[0])
-        s = l.replay(s, ('traverse', 'Socket_C_02', 'Socket_A_03')).state
-        r_back = l.replay(s, ('box', 'Box_A', 'A_arrival', 'A_push_west'))
-        self.assertTrue(r_back.accepted)
-        self.assertEqual('A_west_stop', r_back.state.boxes[0])
-        # From A_west_stop, still solvable to goal.
-        s = r_back.state
+        s = l.replay(l.initial(), ('box', 'Box_A', 'start', 'A_on_ice')).state
+        self.assertEqual('A_east_stop', s.boxes[0])
         s = l.replay(s, ('connect', 'Socket_A_01', 'Socket_B_01')).state
-        s = l.replay(s, ('box', 'Box_A', 'A_west_stop', 'A_on_ice')).state
-        self.assertEqual('B_plate', s.boxes[0])
-        s = l.replay(s, ('traverse', 'Socket_A_02', 'Socket_E_01')).state
-        self.assertTrue(l.is_goal(s))
+        r = l.replay(s, ('box-via', 'Box_A', 'Socket_A_01', 'Socket_B_01'))
+        self.assertTrue(r.accepted, r.reason)
+        self.assertEqual('B_plate', r.state.boxes[0], 'a push through a door onto ice slides on')
+
+    def test_wrong_route_c_recovers_only_through_the_nudge(self):
+        l = self.level
+        s = l.replay(l.initial(), ('connect', 'Socket_A_01', 'Socket_C_01')).state
+        s = l.replay(s, ('box', 'Box_A', 'start', 'A_on_ice')).state
+        self.assertEqual('C_arrival', s.boxes[0])
+        r = l.replay(s, ('traverse', 'Socket_A_01', 'Socket_C_01'))
+        self.assertTrue(r.accepted, r.detail)
+        self.assertEqual('C_nudge', r.state.boxes[0])
+        r = l.replay(r.state, ('box-via', 'Box_A', 'Socket_C_01', 'Socket_A_01'))
+        self.assertTrue(r.accepted, r.reason)
+        self.assertEqual('A_west_stop', r.state.boxes[0])
 
     def test_rotatable_room_ice_only_active_when_facing_up(self):
         l = self.level

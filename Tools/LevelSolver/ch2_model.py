@@ -409,7 +409,7 @@ class Ch2Model:
             events.append(dict(box=bid, source=a, target=b, automatic=False, arrival=arrival.tolist()))
             slid = None
             if self.slide:
-                slid, slide_events = self.slide.after_box_via(state, bid, a, b, c, arrival)
+                slid, slide_events = self.slide.after_box_via(state, bid, a, b, arrival)
                 events.extend(slide_events)
             state = slid if slid is not None else self.settle_box(state, bid, l.doors[b].room.rid, arrival, set(state.disarmed[i]) | {b}, events)
         elif verb == 'walk':

@@ -667,12 +667,12 @@ solver's abstraction boundaries above still apply.
 契约 `Documentation/Architecture/Ch6_Mechanics_Contract.md` §2.1 / §2.3 / §2.6。仅当关卡有 `rooms[].iceFloors[]` 且 sidecar 声明 `"model": "ch2"` 时启用（无 `iceFloors` 的关卡行为与之前完全一致）。
 
 * **冰面几何**：每间房的 `iceFloors`（含可旋转房间按当前 `pose24` 旋转后的法向与位置，仅法向 · `−gravity` > 0.7 且在箱底 ±0.1 m 平面内有效）加上沿用 C# `IceFloorLayout.Thresholds` 的门槛条（半墙厚 × 门宽重叠）。
-* **滑行规则**：接受 `box` 推箱边 `from → to` 后，若箱底在 `to` 与冰面矩形面积重叠（两轴均 > 1e−4 m），沿推箱方向（吸附到房间主轴）持续滑行，直到最先遇到：① 前方碰撞体（墙、固定物——高度 ≤ 0.1 m 的唇如托盘沿 `Tray_B` `depth=0.02` 跨过、其他箱子、实心膜 / 关闭的门）；② 整个箱底离开冰面（停点 = 冰缘 + 箱长）；③ 箱心穿过对箱开放的门平面（按 `object_exit_position` 刚性映射位置与方向；`ExitBlocked` 时停在门前；到达端踩在冰上才继续，否则停在到达点）；④ 下方失去支撑（调用 `ch2` `settle_box` 下落并停止）。终点须唯一匹配已声明 `boxSpots`；`events` 记录 `slide`（`from` / `to` / `doors`）。P1 不把玩家建为滑行阻挡物。
+* **滑行规则**：接受 `box` 推箱边 `from → to` 后，若箱底在 `to` 与冰面矩形面积重叠（两轴均 > 1e−4 m），沿推箱方向（吸附到房间主轴）持续滑行，直到最先遇到：① 前方碰撞体（墙、固定物——高度 ≤ 0.1 m 的唇如托盘沿 `Tray_B` `depth=0.02` 跨过、其他箱子；关闭的门由房间夹取停在内表面，不是墙中的膜）；`box-via` 推过门后到达端有冰也继续滑（§2.6）；② 整个箱底离开冰面（停点 = 冰缘 + 箱长）；③ 箱心穿过对箱开放的门平面（按 `object_exit_position` 刚性映射位置与方向；`ExitBlocked` 时停在门平面处（运行时最多早一步）；到达端踩在冰上才继续，否则停在到达点）；④ 下方失去支撑（调用 `ch2` `settle_box` 下落并停止）。终点须唯一匹配已声明 `boxSpots`；`events` 记录 `slide`（`from` / `to` / `doors`）。P1 不把玩家建为滑行阻挡物。
 * **校验**：`check_ch6.check_ice_floors` 镜像 C# `ValidateIceFloors`（`id` 唯一、`face`、面内范围、不与门洞 / 同面冰面重叠、非 `Floor` 仅限可旋转房间、`slideSpeed` ∈ [1, 6]）。
-* **沙盒**：`levels/Sandbox_SnowInn_Ice_01.solver.json`（测试 `tests/test_ch6_slide.py`、`tests/test_ch6_check.py`）。主解（1197 状态，0 死状态）：
+* **沙盒**：`levels/Sandbox_SnowInn_Ice_01.solver.json`（测试 `tests/test_ch6_slide.py`、`tests/test_ch6_check.py`）。主解（771 状态；死状态 0 只针对 sidecar 里声明的推法——每条都有测试确认玩家站得到箱子另一侧；把箱子推到普通墙边仍要 Reset）：
 
 ```text
-start=Room_A goal=Room_E states=1197
+start=Room_A goal=Room_E states=771
 solvable=True shortest=3 shortest-solutions=1
   #1: connect A_01 B_01 | box Box_A start->A_on_ice | traverse A_02->E_01
 dead-states=0
