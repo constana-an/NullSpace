@@ -65,6 +65,8 @@ namespace NullSpace.EditorTools
         {
             BoulleeDoorStyle.Decorate(ctx, compiled);
             LevelLayout level = ctx.Level;
+            int planks = StyleBridgePlanks(ctx);
+            if (planks > 0) Debug.Log($"[BoulleeShadowHallStyle] {level.levelId}: {planks} figure bridge plank(s) restyled");
             if (!ShadowBridgeGameplayBuilder.Uses(level)) return;
             Material prop = PropMaterial();
             int swapped = 0;
@@ -374,16 +376,66 @@ namespace NullSpace.EditorTools
             fog.SetColor("_FogColor", new Color(0.035f, 0.03f, 0.03f, 0.26f));
             EditorUtility.SetDirty(surface);
             EditorUtility.SetDirty(fog);
+            Renderer surfaceRenderer = null;
+            var sheets = new List<Renderer>();
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
             {
-                if (r.name == $"ShadowSurface_{s.id}_Surface") r.sharedMaterial = surface;
+                if (r.name == $"ShadowSurface_{s.id}_Surface") { r.sharedMaterial = surface; surfaceRenderer = r; }
                 else if (r.name.StartsWith($"ShadowSurface_{s.id}_Fog_", System.StringComparison.Ordinal))
                 {
                     r.sharedMaterial = fog;
                     // A4: a compiled pit falls into darkness by its own baked light, not by flat fog planes
-                    if (pitCompiled) r.enabled = false;
+                    if (pitCompiled) { r.enabled = false; sheets.Add(r); }
                 }
             }
+            // B2 (Playtest_Ch5_ExpertReview_v1): a surface that is fog at night (no light on its mirror) reads as depth,
+            // not as the greybox's pale sheet; one rule and one material for every such surface (D2, H1, N5)
+            if (level.sun != null && level.sun.HasNight && surfaceRenderer != null)
+                root.gameObject.AddComponent<BoulleeNightFog>().Configure(surfaceRenderer, NightFogMaterial(), sheets.ToArray());
+        }
+
+        public const string NightFogShader = "NullSpace/SHD_Boullee_NightFog";
+        public const string BridgeShader = "NullSpace/SHD_Boullee_Bridge";
+
+        /// <summary>B2: the depth fog of every fogged surface (SHD_Boullee_NightFog; the shader's defaults are the look).</summary>
+        static Material NightFogMaterial()
+        {
+            Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}NightFog", NightFogShader);
+            m.CopyPropertiesFromMaterial(new Material(m.shader));
+            m.renderQueue = (int)RenderQueue.Transparent - 20;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>
+        /// B2 / P1 (Playtest_Ch5_ExpertReview_v1): every alignment-figure bridge plank (<c>AnamorphBridge_&lt;id&gt;_Visual</c>,
+        /// the gameplay builder's navy cube) takes the stone-slab look (SHD_Boullee_Bridge: joints, a lit lip, side faces and
+        /// soffit for its thickness, a moon-white floor of light at night). Material only: same mesh, transform, shadow
+        /// casting and collider, so neither the gameplay nor any shadow on a gameplay surface changes.
+        /// </summary>
+        public static int StyleBridgePlanks(LevelBuildContext ctx)
+        {
+            if (ctx.Level.figures == null || ctx.Level.figures.Count == 0) return 0;
+            Texture2D stone = AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Ashlar.png");
+            int n = 0;
+            UnityEngine.SceneManagement.Scene scene = ctx.Graph.gameObject.scene;
+            foreach (MeshRenderer r in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (r.gameObject.scene != scene || !r.name.StartsWith(AnamorphGameplayBuilder.BridgePrefix, System.StringComparison.Ordinal)
+                    || !r.name.EndsWith("_Visual", System.StringComparison.Ordinal)) continue;
+                // one material per plank: each plank's blink / reveal flash is its own _BaseColor (property block), and
+                // planks sharing one material were drawn with another plank's block (a timed bridge's blink turned all
+                // the library's bridges chalk-cyan)
+                string id = r.name.Substring(AnamorphGameplayBuilder.BridgePrefix.Length, r.name.Length - AnamorphGameplayBuilder.BridgePrefix.Length - "_Visual".Length);
+                Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}FigureBridge_{ctx.Level.levelId}_{id}", BridgeShader);
+                m.CopyPropertiesFromMaterial(new Material(m.shader));
+                m.SetTexture("_Tex0", stone);
+                m.enableInstancing = false;
+                EditorUtility.SetDirty(m);
+                r.sharedMaterial = m;
+                n++;
+            }
+            return n;
         }
 
         /// <summary>The A2 pit-edge kit along every platform side that borders the chasm (local X along the edge, the
