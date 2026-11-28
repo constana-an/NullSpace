@@ -928,7 +928,7 @@ def pose_mirror(objs, tilt, yaw):
 def parse():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     o = {"out": os.path.join(ROOT, "Assets/_Project/Art/Models/Ch5/Props"), "casters": [], "daises": [], "depth": 8.0,
-         "ao": 256, "preview": None, "preview_only": False, "samples": 160, "only": None}
+         "ao": 256, "preview": None, "preview_only": False, "samples": 160, "only": None, "frames": []}
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -936,6 +936,9 @@ def parse():
             o["out"] = argv[i + 1]; i += 1
         elif a == "--caster":
             o["casters"].append(tuple(float(x) for x in argv[i + 1].lower().split("x"))); i += 1
+        elif a == "--frame":      # extra door frame WxHxF (clear opening w x h, frame face f; m), ":red" = Reconfigurable
+            spec, _, red = argv[i + 1].lower().partition(":")
+            o["frames"].append(tuple(float(x) for x in spec.split("x")) + (red == "red",)); i += 1
         elif a == "--dais":       # height of the octagon (floor to the drum's foot), m
             o["daises"].append(float(argv[i + 1])); i += 1
         elif a == "--pit-depth":
@@ -977,6 +980,8 @@ def build_all(o):
     jobs.append(("crank", build_crank_low, 0.35, None))
     jobs.append(("frame", build_door_frame, 0.25, None))
     jobs.append(("frame", lambda: build_door_frame(red=True), 0.25, None))
+    for (w, h, f, red) in o["frames"]:      # --frame WxHxF[:red]: other door sizes (the 2.2 m pair above is always built)
+        jobs.append(("frame", (lambda a=w, b=h, c=f, r=red: build_door_frame(a, b, c, r)), 0.25, None))
     jobs.append(("plaque", build_plaque, 0.05, None))
     return jobs
 

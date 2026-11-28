@@ -620,6 +620,235 @@
      }
     }
    ]
+  },
+  {
+   "name": "SM_Ch5_Caster_180x180x1000",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_180x180x1000.fbx",
+   "triangles": 524,
+   "parts": [
+    {
+     "object": "Caster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 5.0,
+      "z": 0.0
+     },
+     "triangles": 524,
+     "boundsMin": {
+      "x": -0.9,
+      "y": 0.0,
+      "z": -0.9
+     },
+     "boundsMax": {
+      "x": 0.9,
+      "y": 10.0,
+      "z": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Caster_192x475x400",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_192x475x400.fbx",
+   "triangles": 236,
+   "parts": [
+    {
+     "object": "Caster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 2.0,
+      "z": 0.0
+     },
+     "triangles": 236,
+     "boundsMin": {
+      "x": -0.96,
+      "y": 0.0,
+      "z": -2.375
+     },
+     "boundsMax": {
+      "x": 0.96,
+      "y": 4.0,
+      "z": 2.375
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Caster_200x475x400",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_200x475x400.fbx",
+   "triangles": 236,
+   "parts": [
+    {
+     "object": "Caster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 2.0,
+      "z": 0.0
+     },
+     "triangles": 236,
+     "boundsMin": {
+      "x": -1.0,
+      "y": 0.0,
+      "z": -2.375
+     },
+     "boundsMax": {
+      "x": 1.0,
+      "y": 4.0,
+      "z": 2.375
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Caster_200x300x300",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_200x300x300.fbx",
+   "triangles": 204,
+   "parts": [
+    {
+     "object": "Caster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 1.5,
+      "z": 0.0
+     },
+     "triangles": 204,
+     "boundsMin": {
+      "x": -1.0,
+      "y": 0.0,
+      "z": -1.5
+     },
+     "boundsMax": {
+      "x": 1.0,
+      "y": 3.0,
+      "z": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Caster_206x100x450",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_206x100x450.fbx",
+   "triangles": 268,
+   "parts": [
+    {
+     "object": "Caster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 2.25,
+      "z": 0.0
+     },
+     "triangles": 268,
+     "boundsMin": {
+      "x": -1.032,
+      "y": 0.0,
+      "z": -0.5
+     },
+     "boundsMax": {
+      "x": 1.032,
+      "y": 4.5,
+      "z": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Caster_210x100x450",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_210x100x450.fbx",
+   "triangles": 268,
+   "parts": [
+    {
+     "object": "Caster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 2.25,
+      "z": 0.0
+     },
+     "triangles": 268,
+     "boundsMin": {
+      "x": -1.05,
+      "y": 0.0,
+      "z": -0.5
+     },
+     "boundsMax": {
+      "x": 1.05,
+      "y": 4.5,
+      "z": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_DoorFrame_110x110x15",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_DoorFrame_110x110x15.fbx",
+   "triangles": 278,
+   "parts": [
+    {
+     "object": "Frame_JambL",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 90,
+     "boundsMin": {
+      "x": -0.7,
+      "y": 0.0,
+      "z": -0.175
+     },
+     "boundsMax": {
+      "x": -0.525,
+      "y": 1.25,
+      "z": 0.175
+     }
+    },
+    {
+     "object": "Frame_JambR",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 90,
+     "boundsMin": {
+      "x": 0.525,
+      "y": 0.0,
+      "z": -0.175
+     },
+     "boundsMax": {
+      "x": 0.7,
+      "y": 1.25,
+      "z": 0.175
+     }
+    },
+    {
+     "object": "Frame_Head",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 98,
+     "boundsMin": {
+      "x": -0.7,
+      "y": 1.075,
+      "z": -0.175
+     },
+     "boundsMax": {
+      "x": 0.7,
+      "y": 1.25,
+      "z": 0.175
+     }
+    }
+   ]
   }
  ]
 }
