@@ -28,7 +28,7 @@ namespace NullSpace.Tests.EditMode
         {
             WorldSnapshot snapshot = WorldSnapshot.FromJson(V1);
             Assert.AreEqual(WorldSnapshot.CurrentVersion, snapshot.version, "upgraded in memory");
-            Assert.AreEqual(3, WorldSnapshot.CurrentVersion);
+            Assert.AreEqual(4, WorldSnapshot.CurrentVersion, "Ch6 P0: v4 adds melted");
             CollectionAssert.IsEmpty(snapshot.scales, "every room at its initial scale");
             CollectionAssert.IsEmpty(snapshot.mirrors, "mirrors at their initial step");
             CollectionAssert.IsEmpty(snapshot.figures, "nothing revealed");
@@ -41,7 +41,7 @@ namespace NullSpace.Tests.EditMode
         public void Version3_RoundTripsTheNewLists()
         {
             WorldSnapshot snapshot = Sample();
-            Assert.AreEqual(3, snapshot.version);
+            Assert.AreEqual(WorldSnapshot.CurrentVersion, snapshot.version);
             string json = snapshot.ToJson();
             WorldSnapshot back = WorldSnapshot.FromJson(json);
             Assert.AreEqual(json, back.ToJson());
@@ -64,7 +64,7 @@ namespace NullSpace.Tests.EditMode
                               "\"discovered\":[],\"powered\":[],\"revealed\":[]},\"mirrors\":[{\"id\":\"M_1\",\"step\":2}]}";
             LevelLayout layout = LevelLayout.FromJson(Ch5TestLevels.Base);
             WorldSnapshot snapshot = WorldSnapshot.FromJson(v2);
-            Assert.AreEqual(3, snapshot.version, "upgraded in memory");
+            Assert.AreEqual(WorldSnapshot.CurrentVersion, snapshot.version, "upgraded in memory");
             Assert.DoesNotThrow(() => snapshot.ValidateMechanics(layout));
             UnityEngine.TestTools.LogAssert.Expect(UnityEngine.LogType.Warning,
                 new System.Text.RegularExpressions.Regex("M_1"));
@@ -77,7 +77,7 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void UnknownVersions_AreRejected()
         {
-            Assert.Throws<FormatException>(() => WorldSnapshot.FromJson("{\"version\":4,\"levelId\":\"X\"}"));
+            Assert.Throws<FormatException>(() => WorldSnapshot.FromJson("{\"version\":5,\"levelId\":\"X\"}"));
             Assert.Throws<FormatException>(() => WorldSnapshot.FromJson("{\"version\":0,\"levelId\":\"X\"}"));
         }
 

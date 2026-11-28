@@ -33,11 +33,14 @@ namespace NullSpace.Puzzles
     /// Ch5_Night_Amendment §4.8 adds <see cref="time"/>, the lit <see cref="nightStars"/> and the <see cref="latched"/>
     /// power sources (still version 3: the fields are additive). Files without them load as Day, no stars, nothing
     /// latched (the runtime then latches whatever is powered now). Zone resets never touch them.
+    ///
+    /// Version 4 (Ch6_Mechanics_Contract §1.4, P0): <see cref="melted"/>, the ids of the ice blocks already melted
+    /// (melting in progress is not saved). Version 1–3 files load with nothing melted.
     /// </summary>
     [Serializable]
     public sealed class WorldSnapshot
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
         /// <summary>The oldest checkpoint format <see cref="FromJson"/> still reads.</summary>
         public const int OldestVersion = 1;
 
@@ -108,6 +111,8 @@ namespace NullSpace.Puzzles
         public List<string> nightStars = new List<string>();
         /// <summary>Ch5_Night_Amendment §4.8: latched power source ids (sensors / plates with latch), sorted.</summary>
         public List<string> latched = new List<string>();
+        /// <summary>Ch6 §1.4 (v4): ids of the melted ice blocks, sorted. Older files = none melted. P0: slot only.</summary>
+        public List<string> melted = new List<string>();
 
         /// <summary>The saved time (an unreadable value reads as Day; <see cref="ValidateMechanics"/> rejects it).</summary>
         public TimeOfDay Time => LevelTime.TryParse(time, out TimeOfDay t) ? t : TimeOfDay.Day;
@@ -384,6 +389,12 @@ namespace NullSpace.Puzzles
                 snapshot.m_MirrorStepsOnly = true;
                 snapshot.version = CurrentVersion;
             }
+            if (snapshot.version < 4)
+            {
+                // v3: no chapter 6 state (no ice melted).
+                snapshot.melted = new List<string>();
+                snapshot.version = CurrentVersion;
+            }
             snapshot.scales ??= new List<RoomScaleData>();
             snapshot.mirrors ??= new List<MirrorStepData>();
             snapshot.figures ??= new List<string>();
@@ -393,6 +404,7 @@ namespace NullSpace.Puzzles
             snapshot.time ??= "";
             snapshot.nightStars ??= new List<string>();
             snapshot.latched ??= new List<string>();
+            snapshot.melted ??= new List<string>();
             return snapshot;
         }
 

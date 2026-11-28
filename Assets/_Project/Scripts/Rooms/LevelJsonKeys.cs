@@ -20,6 +20,9 @@ namespace NullSpace.Rooms
             "\"nightStars\"", "\"timeSwitch\"", "\"nightGoal\"", "\"night\""
         };
 
+        // Ch6_Mechanics_Contract §1.3 / §2.3 / §3.3 (P0: keys only; the values are LevelLayout.ValidateCh6's)
+        static readonly string[] s_Ch6Keys = { "\"ice\"", "\"iceFloors\"", "\"standingDoors\"" };
+
         static readonly string[] Vector = { "x", "y", "z" };
         static readonly string[] ScaleKeys = { "levels", "initial" };
         static readonly string[] FigureKeys =
@@ -42,6 +45,11 @@ namespace NullSpace.Rooms
         static readonly string[] StarKeys = { "id", "zone", "trigger", "sensor", "when" };
         static readonly string[] TriggerKeys = { "roomId", "center", "size" };
         static readonly string[] NightGoalKeys = { "roomId", "center", "size" };
+        static readonly string[] IceKeys = { "id", "seal", "center", "size", "meltFrom" };
+        static readonly string[] IceFloorKeys = { "id", "face", "center", "size" };
+        static readonly string[] StandingDoorKeys = { "id", "center", "facing", "front", "back" };
+        static readonly string[] StandingDoorFaceKeys =
+            { "socketId", "kind", "type", "enabled", "discovered", "powered", "passes", "maxObjectSize" };
 
         /// <summary>
         /// Ch5 night §10 rule C: whether the level JSON writes a <c>timeSwitch.requires</c> key (any value, null
@@ -78,6 +86,8 @@ namespace NullSpace.Rooms
             bool any = false;
             foreach (string key in s_Ch5Keys)
                 if (json.IndexOf(key, StringComparison.Ordinal) >= 0) { any = true; break; }
+            foreach (string key in s_Ch6Keys)
+                if (!any && json.IndexOf(key, StringComparison.Ordinal) >= 0) { any = true; break; }
             if (!any) return;
 
             object rootValue;
@@ -88,8 +98,12 @@ namespace NullSpace.Rooms
 
             if (root.Get("rooms") is List<object> rooms)
                 foreach (object r in rooms)
-                    if (r is Obj room && room.Get("scale") is Obj scale)
-                        Keys(scale, $"Level '{level}': room '{room.Get("roomId") as string}' scale", ScaleKeys);
+                    if (r is Obj room)
+                    {
+                        if (room.Get("scale") is Obj scale)
+                            Keys(scale, $"Level '{level}': room '{room.Get("roomId") as string}' scale", ScaleKeys);
+                        CheckCh6Room(room, level);
+                    }
 
             Each(root, "figures", level, "figure", FigureKeys, (o, where) =>
             {
@@ -146,6 +160,41 @@ namespace NullSpace.Rooms
             {
                 Keys(nightGoal, $"Level '{level}': nightGoal", NightGoalKeys);
                 foreach (string v in new[] { "center", "size" }) Vec(nightGoal, v, $"Level '{level}': nightGoal");
+            }
+        }
+
+        /// <summary>Ch6 P0: unknown / duplicate keys in a room's <c>ice</c>, <c>iceFloors</c> and <c>standingDoors</c>.</summary>
+        static void CheckCh6Room(Obj room, string level)
+        {
+            string label = $"Level '{level}': room '{room.Get("roomId") as string}'";
+            RoomEach(room, "ice", label, "ice", IceKeys, (o, where) =>
+            {
+                Vec(o, "center", where);
+                Vec(o, "size", where);
+            });
+            RoomEach(room, "iceFloors", label, "ice floor", IceFloorKeys, (o, where) =>
+            {
+                Vec(o, "center", where);
+                Vec(o, "size", where);
+            });
+            RoomEach(room, "standingDoors", label, "standing door", StandingDoorKeys, (o, where) =>
+            {
+                Vec(o, "center", where);
+                foreach (string face in new[] { "front", "back" })
+                    if (o.Get(face) is Obj f) Keys(f, $"{where} {face}", StandingDoorFaceKeys);
+            });
+        }
+
+        static void RoomEach(Obj room, string array, string label, string what, string[] allowed, Action<Obj, string> inner)
+        {
+            if (!(room.Get(array) is List<object> items)) return;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (!(items[i] is Obj o)) continue;
+                string id = o.Get("id") as string;
+                string where = $"{label} {what} '{(string.IsNullOrEmpty(id) ? "#" + i : id)}'";
+                Keys(o, where, allowed);
+                inner(o, where);
             }
         }
 
