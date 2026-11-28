@@ -35,7 +35,7 @@ FRAMETIMES_RE = re.compile(
     rf"{_LINE_PREFIX}\[FrameTimes\]\s+(.*)"
 )
 EXCEPTION_RE = re.compile(
-    rf"{_LINE_PREFIX}\w*Exception\b:"
+    rf"{_LINE_PREFIX}((?:[A-Za-z_]\w*\.)*\w*Exception)\b:"
 )
 KV_RE = re.compile(r"([^\s=]+)=(\S+)")
 
@@ -77,12 +77,13 @@ def parse(lines: Iterable[str]) -> dict:
     total_stuck = 0
     total_exceptions = 0
     unattributed_exceptions = 0
+    exception_groups: dict[str, dict] = {}
     pass_all = False
     pass_all_count: int | None = None
     total_seconds: float | None = None
     session_fail: str | None = None
 
-    for raw_line in lines:
+    for lineno, raw_line in enumerate(lines, start=1):
         line = raw_line.rstrip("\r\n")
         if not line:
             continue
@@ -156,8 +157,19 @@ def parse(lines: Iterable[str]) -> dict:
                         entry["worst_max_ms"] = max_ms
             continue
 
-        if EXCEPTION_RE.match(line):
+        m = EXCEPTION_RE.match(line)
+        if m:
+            exc_type = m.group(1)
             total_exceptions += 1
+            group = exception_groups.get(exc_type)
+            if group is None:
+                exception_groups[exc_type] = {
+                    "type": exc_type,
+                    "count": 1,
+                    "first_line": lineno,
+                }
+            else:
+                group["count"] += 1
             if current_level is not None:
                 entry = _ensure_level(levels, current_level)
                 entry["exceptions"] += 1
@@ -206,6 +218,7 @@ def parse(lines: Iterable[str]) -> dict:
         "total_stuck": total_stuck,
         "total_exceptions": total_exceptions,
         "unattributed_exceptions": unattributed_exceptions,
+        "exception_types": list(exception_groups.values()),
         "pass_all": pass_all,
         "pass_all_count": pass_all_count,
         "total_seconds": total_seconds,
