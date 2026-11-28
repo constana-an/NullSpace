@@ -47,7 +47,9 @@ namespace NullSpace.Tests.EditMode
             foreach (RoomLayout room in level.rooms)
             {
                 List<BoxSpec> boxes = GreyboxRoomSolver.SolveBoxes(room);
-                var frames = boxes.Where(b => b.Name.StartsWith("DoorFrame_")).ToArray();
+                // Ch6 §3.4: standing-door frames are free-standing (not flush with a wall); Ch6StandingDoorTests covers them.
+                var standing = new HashSet<string>(room.StandingFaces().Select(f => $"DoorFrame_{f.socketId}_"));
+                var frames = boxes.Where(b => b.Name.StartsWith("DoorFrame_") && !standing.Any(b.Name.StartsWith)).ToArray();
                 int expectedCount = room.doors.Sum(d => d.frameThickness <= 0f || d.IsFold || d.IsCut ? 0 : d.IsHatch ? 4 : 3); // Fold/Cut panels have no DoorFrame_*
                 Assert.AreEqual(expectedCount, frames.Length, $"{level.levelId}/{room.roomId}: frame count");
                 if (frames.Length == 0) continue;

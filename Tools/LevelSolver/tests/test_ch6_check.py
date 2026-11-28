@@ -1,6 +1,5 @@
-"""check_ch6.py / check_level_json.py chapter 6 P0 entry: the new keys are accepted, unknown / duplicate keys inside
-chapter 6 objects are reported with the level and room (mirrors Assets/_Project/Tests/EditMode/Ch6P0Tests.cs), and
-every existing level still passes the key check."""
+"""check_ch6.py / check_level_json.py chapter 6 validation tests."""
+import copy
 import glob
 import json
 import os
@@ -31,7 +30,7 @@ BASE = """{
                  { "socketId": "R_2", "wall": "Floor", "offset": -1.5, "offsetZ": 1.5, "up": "North" } ],
       "ice": [ { "id": "Ice_R_1", "seal": "R_2", "meltFrom": ["R_1"] },
                { "id": "Ice_R_2", "center": { "x": 1.5, "y": 0, "z": 1.5 }, "size": { "x": 1.2, "y": 0.6, "z": 1.2 }, "meltFrom": ["R_1"] } ],
-      "standingDoors": [ { "id": "TF_R_1", "center": { "x": -1.5, "y": 0, "z": 0 }, "facing": "East",
+      "standingDoors": [ { "id": "TF_R_1", "center": { "x": -1.3, "y": 0, "z": 0 }, "facing": "East",
                            "front": { "socketId": "R_3", "kind": "Fixed" },
                            "back": { "socketId": "R_4", "kind": "Reconfigurable", "type": "Standard" } } ] }
   ]
@@ -247,6 +246,226 @@ class Ch6SteamAndIceTests(unittest.TestCase):
             '  { "id": "Z2", "rooms": ["Room_R", "Room_L"], "checkpoints": [{ "id": "CP2", "roomId": "Room_R", "center": {"x":0,"y":0,"z":0}, "size": {"x":2,"y":2,"z":2}, "spawn": {"x":0,"y":0,"z":-2} }] }\n'
             '],\n"connections": [')
         self.expect_err(zoned, 'Ch6_IceVal', 'Room_R', 'Ice_R_1')
+
+
+ICE_FLOOR_VAL_BASE = """{
+  "levelId": "Ch6_IceFVal",
+  "playerSpawn": { "position": { "x": 0, "y": 0, "z": 0 } },
+  "slideSpeed": 3.0,
+  "rooms": [
+    { "roomId": "Room_V", "position": { "x": 0, "y": 0, "z": 0 }, "size": { "x": 6, "y": 4, "z": 6 },
+      "doors": [ { "socketId": "D_E", "wall": "East", "offset": 0, "kind": "Fixed" } ],
+      "iceFloors": [
+        { "id": "IceF_1", "face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 } }
+      ] }
+  ]
+}"""
+
+
+class Ch6IceFloorValidationTests(unittest.TestCase):
+    def expect_err(self, text, *fragments):
+        with self.assertRaises(check_level_json.Err) as caught:
+            run(text)
+        for f in fragments:
+            self.assertIn(f, str(caught.exception))
+
+    def test_sandbox_snow_inn_ice_01_validates(self):
+        path = os.path.join(LEVELS, 'Sandbox_SnowInn_Ice_01.json')
+        with open(path) as f:
+            text = f.read()
+        home, _ = run(text)
+        self.assertEqual('Room_A', home)
+
+    def test_valid_touching_sill_and_slide_speed_bounds(self):
+        run(ICE_FLOOR_VAL_BASE)
+        run(ICE_FLOOR_VAL_BASE.replace('"slideSpeed": 3.0', '"slideSpeed": 1.0'))
+        run(ICE_FLOOR_VAL_BASE.replace('"slideSpeed": 3.0', '"slideSpeed": 6.0'))
+        self.expect_err(ICE_FLOOR_VAL_BASE.replace('"slideSpeed": 3.0', '"slideSpeed": 0.5'), 'Ch6_IceFVal', 'slideSpeed')
+        self.expect_err(ICE_FLOOR_VAL_BASE.replace('"slideSpeed": 3.0', '"slideSpeed": 7'), 'Ch6_IceFVal', 'slideSpeed')
+
+    def test_ice_floor_rules_negative(self):
+        self.expect_err(ICE_FLOOR_VAL_BASE.replace('"id": "IceF_1", ', ''), 'Ch6_IceFVal', 'Room_V', '#0')
+        dup = ICE_FLOOR_VAL_BASE.replace(
+            '{ "id": "IceF_1", "face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 } }',
+            '{ "id": "IceF_1", "face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 } },\n'
+            '{ "id": "IceF_1", "face": "Floor", "center": { "x": -1.5, "y": 0, "z": 0 }, "size": { "x": 1.0, "y": 0, "z": 1.0 } }'
+        )
+        self.expect_err(dup, 'Ch6_IceFVal', 'Room_V', 'IceF_1', 'duplicate')
+        self.expect_err(ICE_FLOOR_VAL_BASE.replace('"x": 1.5', '"x": 2.0'), 'Ch6_IceFVal', 'Room_V', 'IceF_1', 'inside the Floor face')
+        self.expect_err(
+            ICE_FLOOR_VAL_BASE.replace('"face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 }',
+                                       '"face": "North", "center": { "x": 0, "y": 2.0, "z": 0 }, "size": { "x": 2.0, "y": 1.0, "z": 0 }'),
+            'Ch6_IceFVal', 'Room_V', 'IceF_1', 'cannot rotate'
+        )
+        with_hatch = (ICE_FLOOR_VAL_BASE
+                      .replace('"wall": "East", "offset": 0, "kind": "Fixed"',
+                               '"wall": "Floor", "offset": 0, "offsetZ": 0, "up": "North", "kind": "Fixed"')
+                      .replace('"x": 1.5', '"x": 0.0'))
+        self.expect_err(with_hatch, 'Ch6_IceFVal', 'Room_V', 'IceF_1', 'overlaps the opening of door')
+        overlap = ICE_FLOOR_VAL_BASE.replace(
+            '{ "id": "IceF_1", "face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 } }',
+            '{ "id": "IceF_1", "face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 } },\n'
+            '{ "id": "IceF_2", "face": "Floor", "center": { "x": 0.5, "y": 0, "z": 0 }, "size": { "x": 1.0, "y": 0, "z": 1.0 } }'
+        )
+        self.expect_err(overlap, 'Ch6_IceFVal', 'Room_V', 'IceF_2', 'overlaps ice floor')
+
+
+class Ch6StandingDoorsCheckTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = os.path.join(LEVELS, 'Sandbox_SnowInn_TwoFace_01.json')
+        with open(path) as f:
+            cls.sandbox_text = f.read()
+        cls.sandbox = json.loads(cls.sandbox_text)
+
+    def _mut(self):
+        return copy.deepcopy(self.sandbox)
+
+    def _expect_fail(self, level, *fragments, prefix="Level 'Sandbox_SnowInn_TwoFace_01': room 'Room_Y' standing door 'TF_Y_1': "):
+        with self.assertRaises(check_level_json.Err) as ctx:
+            check_level_json.check(level)
+        msg = str(ctx.exception)
+        if prefix:
+            self.assertTrue(msg.startswith(prefix), msg)
+        for frag in fragments:
+            self.assertIn(frag, msg)
+        return msg
+
+    def test_sandbox_passes_check_level_json(self):
+        home, _ = check_level_json.check(self._mut(), self.sandbox_text)
+        self.assertEqual(home, 'Room_Y')
+
+    def test_rule1_id_required_and_unique(self):
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'][0]['id'] = ''
+        self._expect_fail(lv, 'id', prefix="Level 'Sandbox_SnowInn_TwoFace_01': room 'Room_Y' standing door '#0': ")
+
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'].append({
+            'id': 'TF_Y_1',
+            'center': {'x': 4.0, 'y': 0.0, 'z': 0.0},
+            'facing': 'North',
+            'front': {'socketId': 'Socket_Y_03', 'kind': 'Fixed'},
+            'back': {'socketId': 'Socket_Y_04', 'kind': 'Fixed'},
+        })
+        self._expect_fail(lv, 'duplicate')
+
+    def test_rule2_room_not_rotatable_not_scalable_gravity_minus_y(self):
+        lv = self._mut()
+        lv['rooms'][0]['rotation'] = {'allowedAxes': ['X']}
+        self._expect_fail(lv, 'rotatable')
+
+        lv = self._mut()
+        lv['rooms'][0]['scale'] = {'levels': ['Half', 'One'], 'initial': 'One'}
+        self._expect_fail(lv, 'scalable')
+
+        lv = self._mut()
+        lv['rooms'][0]['gravity'] = {'x': 1.0, 'y': 0.0, 'z': 0.0}
+        self._expect_fail(lv, 'gravity')
+
+    def test_rule3_facing_cardinal_case_insensitive(self):
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'][0]['facing'] = 'east'
+        check_level_json.check(lv)
+
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'][0]['facing'] = 'Ceiling'
+        self._expect_fail(lv, 'facing')
+
+    def test_rule4_center_y_must_be_zero(self):
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'][0]['center']['y'] = 0.5
+        self._expect_fail(lv, 'center.y')
+
+    def test_rule5_interior_and_overlap_checks(self):
+        # Outside room interior
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'][0]['center']['z'] = 6.5
+        self._expect_fail(lv, 'interior')
+
+        # Overlaps fixture (Block)
+        lv = self._mut()
+        lv['rooms'][0]['fixtures'].append({
+            'id': 'Crate_Block', 'type': 'Block',
+            'center': {'x': 0.0, 'y': 0.5, 'z': 1.5}, 'size': {'x': 1.0, 'y': 1.0, 'z': 1.0}
+        })
+        self._expect_fail(lv, 'Crate_Block')
+
+        # Touching clearance box is fine (z=1.6 + 0.5 = 2.1)
+        lv = self._mut()
+        lv['rooms'][0]['fixtures'].append({
+            'id': 'Crate_Touch', 'type': 'Block',
+            'center': {'x': 0.0, 'y': 0.5, 'z': 2.1}, 'size': {'x': 1.0, 'y': 1.0, 'z': 1.0}
+        })
+        check_level_json.check(lv)
+
+        # Overlaps another standing door
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'].append({
+            'id': 'TF_Y_2',
+            'center': {'x': 0.0, 'y': 0.0, 'z': 2.5},
+            'facing': 'North',
+            'front': {'socketId': 'Socket_Y_03', 'kind': 'Fixed'},
+            'back': {'socketId': 'Socket_Y_04', 'kind': 'Fixed'},
+        })
+        self._expect_fail(lv, 'TF_Y_1', prefix="Level 'Sandbox_SnowInn_TwoFace_01': room 'Room_Y' standing door 'TF_Y_2': ")
+
+        # Overlaps level object in same room
+        lv = self._mut()
+        lv['objects'] = [{'id': 'Box_1', 'type': 'Box', 'roomId': 'Room_Y',
+                          'position': {'x': 0.0, 'y': 0.0, 'z': 1.5}, 'size': 1.0}]
+        self._expect_fail(lv, 'Box_1')
+
+    def test_rule6_socket_ids_required_different_and_unique(self):
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'][0]['front']['socketId'] = ''
+        self._expect_fail(lv, 'socketId')
+
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'][0]['back']['socketId'] = 'Socket_Y_01'
+        self._expect_fail(lv, 'different')
+
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'][0]['back']['socketId'] = 'Socket_K_01'
+        self._expect_fail(lv, 'Socket_K_01')
+
+    def test_rule7_kind_fixed_or_reconfigurable_only(self):
+        for bad_kind in ('Fold', 'Cut', 'Portal'):
+            lv = self._mut()
+            lv['rooms'][0]['standingDoors'][0]['back']['kind'] = bad_kind
+            self._expect_fail(lv, bad_kind)
+
+    def test_rule8_passes_and_max_object_size_need_object_traversal(self):
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'][0]['back']['passes'] = 'PlayerOnly'
+        self._expect_fail(lv, 'objectTraversal')
+
+        lv = self._mut()
+        lv['rooms'][0]['standingDoors'][0]['back']['maxObjectSize'] = 1.0
+        self._expect_fail(lv, 'objectTraversal')
+
+        lv['objectTraversal'] = True
+        check_level_json.check(lv)
+
+    def test_rule9_same_standing_door_connection_rejected(self):
+        lv = self._mut()
+        lv['connections'] = [{'a': 'Socket_Y_01', 'b': 'Socket_Y_02'}]
+        self._expect_fail(lv, 'front and back of the same standing door cannot be connected')
+
+    def test_rule10_no_sun_apertures_or_sensor_in_p1(self):
+        lv = self._mut()
+        lv['sun'] = {'direction': {'x': 0.0, 'y': -1.0, 'z': 0.0}}
+        self._expect_fail(lv, 'sun', 'P1', prefix="Level 'Sandbox_SnowInn_TwoFace_01': ")
+
+        lv = self._mut()
+        lv['rooms'][1]['apertures'] = [{'id': 'Ap_1', 'wall': 'North', 'offset': 0.0, 'elevation': 1.0}]
+        self._expect_fail(lv, 'sun', 'P1', prefix="Level 'Sandbox_SnowInn_TwoFace_01': ")
+
+        lv = self._mut()
+        lv['rooms'][1].setdefault('fixtures', []).append({
+            'id': 'Sen_1', 'type': 'Sensor', 'face': 'North', 'center': {'x': 0.0, 'y': 1.0, 'z': 0.0}
+        })
+        self._expect_fail(lv, 'sun', 'P1', prefix="Level 'Sandbox_SnowInn_TwoFace_01': ")
 
 
 if __name__ == '__main__':

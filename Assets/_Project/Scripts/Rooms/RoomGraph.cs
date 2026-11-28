@@ -128,7 +128,9 @@ namespace NullSpace.Rooms
         /// <summary>Ch4 §0.2: red doors only link within one zone (appended last: numeric values never shift).</summary>
         OtherZone,
         /// <summary>Ch5 §2.3: an end is still concealed (its anamorph figure is not real yet).</summary>
-        Concealed
+        Concealed,
+        /// <summary>Ch6 §3.3: the two ends are the front and back face of one standing door.</summary>
+        SameStandingDoor
     }
 
     /// <summary>What a successful connect changed: the new edge and the edges it replaced.</summary>
@@ -236,8 +238,9 @@ namespace NullSpace.Rooms
             {
                 var node = new RoomNode(room.roomId);
                 graph.m_Rooms.Add(room.roomId, node);
-                foreach (DoorLayout door in room.doors)
+                foreach (DoorLayout door in room.DoorsAndFaces()) // Ch6 §3.3: standing-door faces are ordinary sockets
                 {
+                    if (door.IsStandingFace) graph.m_StandingDoorOf[door.socketId] = door.StandingDoor.id;
                     node.m_SocketIds.Add(door.socketId);
                     graph.m_Sockets.Add(door.socketId, new DoorSocketInfo(door.socketId, room.roomId,
                         door.IsFold ? SocketKind.Fold : door.IsCut ? SocketKind.Cut
@@ -277,7 +280,7 @@ namespace NullSpace.Rooms
                 foreach (RoomLayout room in level.rooms)
                 {
                     string zone = level.ZoneOf(room.roomId);
-                    foreach (DoorLayout door in room.doors) graph.m_SocketZone[door.socketId] = zone;
+                    foreach (DoorLayout door in room.DoorsAndFaces()) graph.m_SocketZone[door.socketId] = zone;
                 }
                 if (level.cuts != null)
                     foreach (ConnectionLayout pair in level.cuts)
@@ -289,6 +292,12 @@ namespace NullSpace.Rooms
             }
             return graph;
         }
+
+        readonly Dictionary<string, string> m_StandingDoorOf = new Dictionary<string, string>();
+
+        /// <summary>Ch6 §3.3: the id of the standing door <paramref name="socketId"/> is a face of, or null.</summary>
+        public string StandingDoorOf(string socketId) =>
+            socketId != null && m_StandingDoorOf.TryGetValue(socketId, out string id) ? id : null;
 
         public RoomNode Room(string roomId) => m_Rooms.TryGetValue(roomId, out RoomNode node) ? node : null;
         public DoorSocketInfo Socket(string socketId) =>
@@ -611,6 +620,8 @@ namespace NullSpace.Rooms
             DoorSocketInfo source = Socket(sourceId), target = Socket(targetId);
             if (source == null || target == null) return ConnectRejection.UnknownSocket;
             if (sourceId == targetId) return ConnectRejection.SameSocket;
+            if (StandingDoorOf(sourceId) is string standing && StandingDoorOf(targetId) == standing)
+                return ConnectRejection.SameStandingDoor;
             if (!source.IsEnabled || !target.IsEnabled) return ConnectRejection.Disabled;
             if (!source.IsReconfigurable || !target.IsReconfigurable) return ConnectRejection.NotReconfigurable;
             if (source.SocketType != target.SocketType) return ConnectRejection.IncompatibleType;

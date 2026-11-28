@@ -1,0 +1,220 @@
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_A": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_A",
+          "center": [
+            -2.5,
+            0.5,
+            2.5
+          ]
+        },
+        "A_on_ice": {
+          "room": "Room_A",
+          "center": [
+            -1.5,
+            0.5,
+            2.5
+          ]
+        },
+        "A_east_stop": {
+          "room": "Room_A",
+          "center": [
+            5.5,
+            0.5,
+            2.5
+          ]
+        },
+        "A_nudge": {
+          "room": "Room_A",
+          "center": [
+            4.5,
+            0.5,
+            2.5
+          ]
+        },
+        "A_mid_west": {
+          "room": "Room_A",
+          "center": [
+            3.5,
+            0.5,
+            2.5
+          ]
+        },
+        "A_mid_east": {
+          "room": "Room_A",
+          "center": [
+            5.0,
+            0.5,
+            2.5
+          ]
+        },
+        "A_west_stop": {
+          "room": "Room_A",
+          "center": [
+            -2.0,
+            0.5,
+            2.5
+          ]
+        },
+        "B_plate": {
+          "room": "Room_B",
+          "center": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "plates": [
+            "Plate_B"
+          ]
+        },
+        "B_off_plate": {
+          "room": "Room_B",
+          "center": [
+            1.0,
+            0.5,
+            0.0
+          ]
+        },
+        "B_west_stop": {
+          "room": "Room_B",
+          "center": [
+            -2.5,
+            0.5,
+            0.0
+          ]
+        },
+        "B_nudge": {
+          "room": "Room_B",
+          "center": [
+            -1.5,
+            0.5,
+            0.0
+          ]
+        },
+        "B_push_east": {
+          "room": "Room_B",
+          "center": [
+            -0.5,
+            0.5,
+            0.0
+          ]
+        },
+        "C_slot_stop": {
+          "room": "Room_C",
+          "center": [
+            0.0,
+            0.5,
+            0.0
+          ]
+        },
+        "C_push_west": {
+          "room": "Room_C",
+          "center": [
+            -0.05,
+            0.5,
+            0.0
+          ]
+        },
+        "C_pocket": {
+          "room": "Room_C",
+          "center": [
+            -2.5,
+            0.5,
+            0.0
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "start",
+          "to": "A_on_ice"
+        },
+        {
+          "from": "A_west_stop",
+          "to": "A_on_ice"
+        },
+        {
+          "from": "A_east_stop",
+          "via": "Socket_A_01"
+        },
+        {
+          "from": "A_nudge",
+          "to": "A_mid_west"
+        },
+        {
+          "from": "A_nudge",
+          "to": "A_mid_east"
+        },
+        {
+          "from": "B_plate",
+          "to": "B_off_plate"
+        },
+        {
+          "from": "B_west_stop",
+          "via": "Socket_B_01"
+        },
+        {
+          "from": "B_nudge",
+          "to": "B_push_east"
+        },
+        {
+          "from": "B_nudge",
+          "via": "Socket_B_01"
+        },
+        {
+          "from": "C_slot_stop",
+          "to": "C_push_west"
+        },
+        {
+          "from": "C_pocket",
+          "via": "Socket_C_01"
+        }
+      ]
+    },
+    "Box_R": {
+      "start": "start",
+      "spots": {
+        "start": {
+          "room": "Room_R",
+          "center": [
+            1.5,
+            0.5,
+            -1.5
+          ]
+        },
+        "R_push_north": {
+          "room": "Room_R",
+          "center": [
+            1.5,
+            0.5,
+            -0.5
+          ]
+        },
+        "R_north_stop": {
+          "room": "Room_R",
+          "center": [
+            1.5,
+            0.5,
+            2.5
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "start",
+          "to": "R_push_north",
+          "poses": {
+            "Room_R": [
+              0
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "notes": "Ch6 \u00a72.2/\u00a72.6. Only pushes the player can physically make (tests check there is standing room opposite each one). In C the box slides along the slot (ice x -2 ... -0.5) to C_slot_stop; pushed back west it slides to C_pocket in front of C_01 (the doorway pocket is not iced, so a box there can be pushed sideways and recentred) and is then pushed out through C_01. Every push the player can make in C, not just these, is enumerated by ch6_room_pushes.py (0 dead states). Closed doors stop the box at the room clamp (A_east_stop 5.5). dead-states here counts the declared pushes only; rooms other than C are not enumerated."
+}

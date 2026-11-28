@@ -193,6 +193,8 @@ class SunRoom:
             add(None, tangent * w.offset + n * nd + np.array([0, w.elevation + w.h / 2, 0]),
                 tangent * w.w + np.array([0, w.h, 0]) + np.abs(n) * t, n)
         for d in room.doors:
+            if d.standing:
+                continue
             n, up = np.array(NORMAL[d.wall], float), d.local_up()
             if d.hatch:
                 c = np.array([d.offset, s[1] + t / 2 if d.wall == 'Ceiling' else -t / 2, d.offsetZ])

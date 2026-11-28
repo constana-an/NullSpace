@@ -30,7 +30,7 @@ namespace NullSpace.Tests.EditMode
                  { ""socketId"": ""R_2"", ""wall"": ""Floor"", ""offset"": 0, ""offsetZ"": 0, ""up"": ""North"" } ],
       ""ice"": [ { ""id"": ""Ice_R_1"", ""seal"": ""R_2"", ""meltFrom"": [""R_1""] },
                { ""id"": ""Ice_R_2"", ""center"": { ""x"": 2.0, ""y"": 0, ""z"": 2.0 }, ""size"": { ""x"": 1.2, ""y"": 0.6, ""z"": 1.2 }, ""meltFrom"": [""R_1""] } ],
-      ""standingDoors"": [ { ""id"": ""TF_R_1"", ""center"": { ""x"": -1.5, ""y"": 0, ""z"": 0 }, ""facing"": ""East"",
+      ""standingDoors"": [ { ""id"": ""TF_R_1"", ""center"": { ""x"": -1.3, ""y"": 0, ""z"": 0 }, ""facing"": ""East"",
                            ""front"": { ""socketId"": ""R_3"", ""kind"": ""Fixed"" },
                            ""back"": { ""socketId"": ""R_4"", ""kind"": ""Reconfigurable"", ""type"": ""Standard"" } } ] }
   ]

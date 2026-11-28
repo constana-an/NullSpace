@@ -92,7 +92,9 @@ namespace NullSpace.Player
             Vector3 up = body.up;
             Vector3 horizontal = Vector3.ProjectOnPlane(motor.Velocity, up);
             float speed = horizontal.magnitude;
-            bool walking = motor.IsGrounded && speed > MinWalkSpeed;
+            // Ch6 §2.4b: gliding on ice with no input is a slide, not steps: no stride clock, no bob, no footsteps.
+            bool gliding = motor.OnIce && motor.MoveInput.sqrMagnitude < 1e-6f;
+            bool walking = motor.IsGrounded && speed > MinWalkSpeed && !gliding;
 
             // Stride clock: advances with distance walked on the ground, so cadence follows speed.
             if (walking)

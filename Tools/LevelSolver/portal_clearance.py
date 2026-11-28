@@ -134,14 +134,29 @@ def _seamless_possible(level, model, door, pose):
 
 
 def _obstacles(model, level, door, pose_of):
-    """World AABBs of every other room's colliders, given a pose for each rotatable room."""
+    """World AABBs of colliders behind the portal: other rooms' shells, plus (for a standing-door face) the same
+    room's colliders on the far side of the panel (excluding the floor and the standing door's own membranes)."""
     keep_open = _open_doorways(level)
     partner = _permanent_partner(level, model, door)
     if partner:
         keep_open.add(partner)
+    fr = door.frame(pose_of.get(door.room.rid)) if door.standing else None
+    n = fr['normal'] if fr is not None else None
+    c_n = float(np.dot(fr['center'], n)) if fr is not None else None
     out = []
     for room in model.rooms:
         if room is door.room:
+            if not door.standing:
+                continue
+            for kind, name, lo, hi, sid in room.boxes(pose_of.get(room.rid)):
+                if name == 'Floor' or sid in door.standing_sids:
+                    continue
+                if kind == 'membrane' and sid in keep_open:
+                    continue
+                max_n = float(np.dot(np.where(n > 0, hi, lo), n))
+                if max_n <= c_n - fr['thickness'] / 2 + 1e-4:
+                    continue
+                out.append((lo - SKIN_GAP, hi + SKIN_GAP, room.rid, name, sid))
             continue
         for kind, name, lo, hi, sid in room.boxes(pose_of.get(room.rid)):
             if kind == 'membrane' and sid in keep_open:

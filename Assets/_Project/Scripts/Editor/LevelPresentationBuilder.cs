@@ -219,6 +219,7 @@ namespace NullSpace.EditorTools
             if (ctx.RotationPreview != null) ctx.RotationPreview.LineMaterial = m_PreviewLine;
             ctx.Graph.MembraneSealed = m_Materials.Membrane;
             ctx.Graph.MembraneOpen = m_Materials.MembraneOpen;
+            StandingDoorThroughView.Apply(ctx); // Ch6 §3.4 (W3): see-through films, only in levels with standing doors
             ctx.Graph.MembraneOffline = GetOrCreateUnlitMaterial("MAT_Greybox_MembraneOffline", NullSpacePalette.Navy);
             // Referenced by RoomGraphManager in every scene, so the shader ships in builds without Always Included.
             ctx.Graph.MembraneRecursive = ConfigureRecursiveShaft(

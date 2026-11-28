@@ -79,6 +79,19 @@ namespace NullSpace.Rooms
             return timeSwitch.Get("requires") is Obj req && req.Get("latched") is List<object> l && l.Count == 0;
         }
 
+        /// <summary>
+        /// Ch6 §3.3: whether the level JSON writes the top-level key <paramref name="key"/> (any value). JsonUtility gives a
+        /// missing nested object as an all-default instance, so presence needs the raw text.
+        /// </summary>
+        public static bool WritesRootKey(string json, string key)
+        {
+            if (string.IsNullOrEmpty(json) || json.IndexOf("\"" + key + "\"", StringComparison.Ordinal) < 0) return false;
+            object rootValue;
+            try { rootValue = new Reader(json).ReadDocument(); }
+            catch (FormatException) { return false; }
+            return rootValue is Obj root && root.Has(key);
+        }
+
         /// <summary>Throws <see cref="FormatException"/> for an unknown or duplicate key inside chapter 5 data.</summary>
         public static void Check(string json)
         {

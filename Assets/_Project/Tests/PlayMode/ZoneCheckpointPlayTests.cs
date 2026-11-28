@@ -399,6 +399,44 @@ namespace NullSpace.Tests.PlayMode
             yield return AssertCanMove();
         }
 
+        // ---- Ch6 §2.4: a box sliding on ice is not settled ----
+
+        [UnityTest]
+        public IEnumerator Checkpoint_WaitsForASlidingBox_ReloadPutsItAtItsStop_AtRest()
+        {
+            yield return LoadAndSettle();
+            CheckpointDirector cp = Checkpoints;
+            MovableBody box = TheBox;
+            // Runtime ice under the box's row in ANNEX, x 6.5 ... 10.4: pushed west, it stops at 6.5 − 0.5.
+            var ice = new GameObject("IceSurface_Test");
+            ice.transform.position = new Vector3(8.45f, box.transform.position.y - 0.5f, box.transform.position.z);
+            ice.AddComponent<IceSurface>().Configure("Test", new Vector2(3.9f, 1.2f));
+            yield return WaitSeconds(0.2f);
+            for (int i = 0; i < 20 && !box.IsSliding; i++) box.TryPush(Vector3.left, 0.05f);
+            Assert.IsTrue(box.IsSliding, $"box slides (at {box.transform.position})");
+
+            Motor.Teleport(GateSpawn, Quaternion.Euler(0f, 90f, 0f));
+            yield return WaitUntil(() => cp.InsideCheckpoint == "cp_z2" && Motor.IsGrounded, 1f);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(box.IsSliding, "still sliding while the player stands on cp_z2");
+            Assert.AreEqual("cp_z2", cp.InsideCheckpoint);
+            Assert.IsTrue(cp.Busy);
+            Assert.AreEqual(0, cp.SaveCount, "no save while the box slides");
+
+            yield return WaitUntil(() => cp.SaveCount == 1, 5f);
+            Assert.AreEqual(1, cp.SaveCount, "saved once the box stopped");
+            Assert.IsFalse(box.IsSliding);
+            Vector3 stop = box.transform.position;
+            Assert.AreEqual(6f, stop.x, 0.02f, "ice edge + half a box");
+
+            yield return LoadAndSettle(); // the runtime ice is gone; the box must simply be where it was saved
+            Assert.AreEqual("cp_z2", Checkpoints.LoadedCheckpoint);
+            Assert.IsFalse(TheBox.IsSliding, "loaded at rest");
+            yield return WaitSeconds(0.5f);
+            Assert.Less(Vector3.Distance(stop, TheBox.transform.position), 0.02f, "at its saved stop");
+        }
+
         // ---- (2) only settled, only once per checkpoint ----
 
         [UnityTest]

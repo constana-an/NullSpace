@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NullSpace.Spatial;
+using NullSpace.Puzzles;
 using UnityEngine;
 
 namespace NullSpace.Rooms
@@ -17,14 +18,20 @@ namespace NullSpace.Rooms
         public readonly float Radius;
         /// <summary>Eye height above the feet; the safety band is judged at the eye (§1.5.2).</summary>
         public readonly float EyeHeight;
+        /// <summary>
+        /// Ch6 §2.5: horizontal speed (m/s) while standing on ice, else 0. Above
+        /// <see cref="RoomRotationTransaction.PlayerSlideThreshold"/> the turn is refused (<see cref="RotationRejection.PlayerSliding"/>).
+        /// </summary>
+        public readonly float IceSlideSpeed;
 
-        public RotationOccupant(Vector3 center, Vector3 up, float height, float radius, float eyeHeight)
+        public RotationOccupant(Vector3 center, Vector3 up, float height, float radius, float eyeHeight, float iceSlideSpeed = 0f)
         {
             Center = center;
             Up = up.normalized;
             Height = height;
             Radius = radius;
             EyeHeight = eyeHeight;
+            IceSlideSpeed = iceSlideSpeed;
         }
 
         public Vector3 Eye => Center + Up * (EyeHeight - Height * 0.5f);
@@ -364,21 +371,43 @@ namespace NullSpace.Rooms
 
         /// <summary>
         /// Ch6 §2.5 <see cref="RotationRejection.BodySliding"/>: a box in this room has a non-zero
-        /// <c>MovableBody.SlideVelocity</c>, or is sliding towards a door that leads into it. P0: empty hook (W2 fills it).
+        /// <c>MovableBody.SlideVelocity</c>, or is sliding towards an open door (in its own room, ahead of it, the box fitting the
+        /// opening) whose other end is in this room.
         /// </summary>
         static bool IsBodySliding(RoomShell room)
         {
+            foreach (MovableBody body in MovableBody.All)
+            {
+                if (body == null || !body.IsSliding) continue;
+                if (body.Room == room) return true;
+                if (body.Room == null || body.Graph == null) continue;
+                // Sliding towards an open door of its room whose other end is in this room.
+                Vector3 dir = body.SlideVelocity.normalized;
+                foreach (DoorOpening door in body.Room.Doors)
+                {
+                    if (door.socket == null || !body.Traversal.IsOpen(door.socketId)) continue;
+                    if (!ObjectTraversal.FacesBody(door.socketId, body.transform.position)) continue; // §3.4: its side's face
+                    if (body.Graph.RoomOf(body.Graph.Graph.PartnerOf(door.socketId)) != room) continue;
+                    DoorFrame frame = body.Room.GetDoorFrame(door.socketId);
+                    if (Vector3.Dot(dir, frame.Normal) > 0.5f && Vector3.Dot(frame.Center - body.transform.position, frame.Normal) > 0f
+                        && ObjectTraversal.Fits(frame, body.transform.position + frame.Normal * Vector3.Dot(frame.Center - body.transform.position, frame.Normal), body.Size))
+                        return true;
+                }
+            }
             return false;
         }
 
         /// <summary>
         /// Ch6 §2.5 <see cref="RotationRejection.PlayerSliding"/>: the occupant stands on ice with a horizontal speed
-        /// above 0.2 m/s. P0: empty hook (W2p fills it).
+        /// above <see cref="PlayerSlideThreshold"/> (the motor's state, carried in <see cref="RotationOccupant.IceSlideSpeed"/>).
         /// </summary>
         static bool IsPlayerSliding(RoomShell room, RotationOccupant occupant)
         {
-            return false;
+            return occupant.IceSlideSpeed > PlayerSlideThreshold;
         }
+
+        /// <summary>Ch6 §2.5: an occupant on ice faster than this (m/s) blocks ROTATE.</summary>
+        public const float PlayerSlideThreshold = 0.2f;
 
         /// <summary>
         /// §1.5.3. Turning the shell by Δ about the pivot is equivalent, for overlap, to turning the occupant by Δ⁻¹:

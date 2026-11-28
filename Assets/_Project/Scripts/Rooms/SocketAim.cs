@@ -36,7 +36,9 @@ namespace NullSpace.Rooms
         {
             distance = 0f;
             float denominator = Vector3.Dot(direction, frame.Normal);
-            if (Mathf.Abs(denominator) < 1e-3f) return false;
+            // Ch6 §3.4: only a door facing the eye (looking into it, along its forward) — a standing door's far face
+            // shares the plane with the near one. Wall doors seen from their own room always pass.
+            if (denominator < 1e-3f) return false;
             distance = Vector3.Dot(frame.Center - origin, frame.Normal) / denominator;
             if (distance <= 0f || distance >= maxDistance) return false;
             Vector3 local = origin + direction * distance - frame.Center;

@@ -24,18 +24,21 @@ namespace NullSpace.Tests.EditMode
         {
             LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
             Dictionary<string, string> names = DoorLabels.DisplayNames(level);
-            Assert.AreEqual(level.rooms.Sum(r => r.doors.Count), names.Count, level.levelId);
+            Assert.AreEqual(level.rooms.Sum(r => r.DoorsAndFaces().Count()), names.Count, level.levelId);
             Assert.AreEqual(names.Count, names.Values.Distinct().Count(), level.levelId);
             foreach (RoomLayout room in level.rooms)
-                for (int i = 0; i < room.doors.Count; i++)
+            {
+                var doors = room.DoorsAndFaces().ToList(); // Ch6 §3.3: standing-door faces after the wall doors
+                for (int i = 0; i < doors.Count; i++)
                 {
-                    string name = names[room.doors[i].socketId];
+                    string name = names[doors[i].socketId];
                     string letter = room.roomId.StartsWith("Room_", StringComparison.Ordinal) ? room.roomId.Substring(5) : room.roomId;
-                    Assert.AreEqual($"{letter}-{i + 1}", name, room.doors[i].socketId);
+                    Assert.AreEqual($"{letter}-{i + 1}", name, doors[i].socketId);
                     StringAssert.IsMatch(@"^[A-Z0-9]+-\d+$", name, level.levelId);
                     foreach (string hint in new[] { "bad", "good", "exit", "box", "entry", "goal", "return" })
-                        StringAssert.DoesNotContain(hint, name.ToLowerInvariant(), room.doors[i].socketId);
+                        StringAssert.DoesNotContain(hint, name.ToLowerInvariant(), doors[i].socketId);
                 }
+            }
         }
 
         [Test]

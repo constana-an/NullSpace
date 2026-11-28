@@ -142,6 +142,7 @@ namespace NullSpace.Rooms
             {
                 SolveExterior(room, boxes);
                 foreach (ApertureLayout aperture in room.apertures) AddAperture(room, aperture, boxes);
+                AddStandingDoors(room, boxes);
                 return boxes;
             }
 
@@ -166,8 +167,51 @@ namespace NullSpace.Rooms
 
             if (room.IsRotatable) AddRotationMarkings(room, bandEyeHeight, boxes);
             foreach (ApertureLayout aperture in room.apertures) AddAperture(room, aperture, boxes);
+            AddStandingDoors(room, boxes);
             return boxes;
         }
+
+        /// <summary>
+        /// Ch6 §3.4: per standing door, the frame split into a front and a back half along the panel's depth (each half
+        /// named after its face's socket, coloured by that face's kind: <c>DoorFrame_&lt;socket&gt;_JambL / JambR / Head</c>,
+        /// 0.1 m deep each, together the 0.2 m panel; solid) and the two back-to-back membranes
+        /// (<c>Membrane_&lt;socket&gt;</c>, 0.02 m thick, offset 0.01 m to their own side). No sill bar.
+        /// </summary>
+        static void AddStandingDoors(RoomLayout room, List<BoxSpec> boxes)
+        {
+            if (room.standingDoors == null) return;
+            foreach (StandingDoorLayout sd in room.standingDoors)
+            {
+                Vector3 f = sd.FacingVector, t = sd.Tangent, n = Abs(f), up = Vector3.up;
+                float w = StandingDoorLayout.Opening, h = StandingDoorLayout.Opening, ft = StandingDoorLayout.FrameThickness;
+                float halfDepth = StandingDoorLayout.PanelThickness * 0.5f;
+                foreach (bool back in new[] { false, true })
+                {
+                    DoorLayout face = sd.FaceDoor(back);
+                    Vector3 side = back ? -f : f; // the side this face is seen from
+                    Vector3 c = sd.center + side * (halfDepth * 0.5f);
+                    string prefix = $"DoorFrame_{face.socketId}";
+                    GreyboxPart part = FramePart(face);
+                    boxes.Add(new BoxSpec($"{prefix}_JambL", part, c - t * (w * 0.5f + ft * 0.5f) + up * ((h + ft) * 0.5f),
+                        t * ft + up * (h + ft) + n * halfDepth));
+                    boxes.Add(new BoxSpec($"{prefix}_JambR", part, c + t * (w * 0.5f + ft * 0.5f) + up * ((h + ft) * 0.5f),
+                        t * ft + up * (h + ft) + n * halfDepth));
+                    boxes.Add(new BoxSpec($"{prefix}_Head", part, c + up * (h + ft * 0.5f), t * w + up * ft + n * halfDepth));
+                }
+                foreach (bool back in new[] { false, true })
+                {
+                    DoorLayout face = sd.FaceDoor(back);
+                    Vector3 side = back ? -f : f;
+                    boxes.Add(new BoxSpec(MembranePrefixName + face.socketId, GreyboxPart.Membrane,
+                        sd.center + up * (h * 0.5f) + side * (StandingMembraneThickness * 0.5f),
+                        t * w + up * h + n * StandingMembraneThickness));
+                }
+            }
+        }
+
+        /// <summary>Ch6 §3.3: each standing-door membrane is 2 cm thick, on its own side of the centre plane.</summary>
+        public const float StandingMembraneThickness = 0.02f;
+        const string MembranePrefixName = "Membrane_";
 
         /// <summary>
         /// Socket origin = centre of the opening's sill edge on the wall/slab centre plane; forward points out of the
@@ -201,6 +245,13 @@ namespace NullSpace.Rooms
                 sockets.Add(new SocketSpec(door.socketId, center - door.LocalUp * (door.height * 0.5f),
                     Quaternion.LookRotation(wallNormal, door.LocalUp)));
             }
+            if (room.standingDoors != null) // Ch6 §3.3: front then back, forward into the face
+                foreach (StandingDoorLayout sd in room.standingDoors)
+                    foreach (bool back in new[] { false, true })
+                    {
+                        (Vector3 position, Quaternion rotation) = sd.SocketPose(back);
+                        sockets.Add(new SocketSpec(sd.FaceDoor(back).socketId, position, rotation));
+                    }
             return sockets;
         }
 
