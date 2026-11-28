@@ -386,6 +386,7 @@ namespace NullSpace.Rooms
                 foreach (DoorOpening door in body.Room.Doors)
                 {
                     if (door.socket == null || !body.Traversal.IsOpen(door.socketId)) continue;
+                    if (!ObjectTraversal.FacesBody(door.socketId, body.transform.position)) continue; // §3.4: its side's face
                     if (body.Graph.RoomOf(body.Graph.Graph.PartnerOf(door.socketId)) != room) continue;
                     DoorFrame frame = body.Room.GetDoorFrame(door.socketId);
                     if (Vector3.Dot(dir, frame.Normal) > 0.5f && Vector3.Dot(frame.Center - body.transform.position, frame.Normal) > 0f

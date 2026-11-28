@@ -1,4 +1,7 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using NullSpace.Player;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
@@ -11,7 +14,7 @@ namespace NullSpace.Tests.PlayMode
     /// <summary>
     /// Ch6 §3.7 two-faced door on <c>Sandbox_SnowInn_TwoFace_01</c>: Room_Y (exterior yard, spawn on the front side,
     /// +Z) with standing door TF_Y_1 (front Socket_Y_01 Fixed ↔ Socket_K_01, back Socket_Y_02 red, starts sealed),
-    /// Room_K (x = 30) and Room_G (x = −30, EXIT; Socket_G_01 red, discovered). Box-side behaviour is W3b.
+    /// Room_K (x = 30) and Room_G (x = −30, EXIT; Socket_G_01 red, discovered). The box side (W3b) uses boxes and ice made by the tests.
     /// </summary>
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class SandboxSnowInnTwoFacePlayTests : LevelRobotFixture
@@ -178,6 +181,241 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Y-1", RoomGraphManager.ShortName(Front));
             Assert.AreEqual("Y-2", RoomGraphManager.ShortName(Back));
             yield return Tap(m_Keyboard.tabKey);
+        }
+
+        // ---- W3b: boxes ----
+
+        readonly List<GameObject> m_Made = new List<GameObject>();
+
+        public override void TearDown()
+        {
+            foreach (GameObject go in m_Made) if (go != null) Object.DestroyImmediate(go);
+            m_Made.Clear();
+            base.TearDown();
+        }
+
+        /// <summary>The sandbox has no boxes: switch object traversal on and make one (1 m, at rest on the yard floor).</summary>
+        MovableBody MakeBox(Vector3 floor, string name = "Box_Test")
+        {
+            typeof(RoomGraphManager).GetProperty(nameof(RoomGraphManager.ObjectTraversalEnabled)).SetValue(Graph, true);
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.position = floor + Vector3.up * 0.51f;
+            go.AddComponent<Rigidbody>().isKinematic = true;
+            var box = go.AddComponent<MovableBody>();
+            box.Configure(name, 1f, Graph);
+            m_Made.Add(go);
+            Physics.SyncTransforms();
+            return box;
+        }
+
+        void MakeIce(Vector3 center, Vector2 size)
+        {
+            var go = new GameObject("IceSurface_Test");
+            go.transform.position = center;
+            go.AddComponent<IceSurface>().Configure("Test", size);
+            m_Made.Add(go);
+        }
+
+        /// <summary>Pushes every frame (no player behind the box) until <paramref name="done"/> or the time is up.</summary>
+        static IEnumerator ScriptedPush(MovableBody box, Vector3 dir, System.Func<bool> done, float seconds)
+        {
+            float end = RobotTime + seconds;
+            while (!done() && RobotTime < end)
+            {
+                box.TryPush(dir, Time.deltaTime);
+                yield return null;
+            }
+        }
+
+        static float Z(MovableBody box) => box.transform.position.z;
+
+        /// <summary>The player stands clear of the door's line, on the side given.</summary>
+        static void ParkPlayer(bool front) =>
+            Motor.Teleport(new Vector3(4f, 0f, front ? 4f : -4f), Quaternion.LookRotation(Vector3.left));
+
+        [UnityTest]
+        public IEnumerator Box_GoesThroughEachFace_FarFaceClosed([Values(false, true)] bool back, [Values(false, true)] bool slide)
+        {
+            yield return LoadAndSettle();
+            float s = back ? -1f : 1f;
+            Vector3 dir = new Vector3(0f, 0f, -s);
+            if (back)
+            {
+                yield return LinkBackToG();
+                Assert.IsTrue(G.SetPowered(Front, false)); // the far (front) face is solid
+                Graph.RefreshMembranes();
+            }
+            Assert.IsTrue(Graph.IsMembraneSolid(back ? Front : Back), "the far face is solid");
+            MovableBody box = MakeBox(new Vector3(0f, 0f, s * 2.5f));
+            if (slide)
+            {
+                MakeIce(new Vector3(0f, 0f, s * 1f), new Vector2(1.6f, 2f)); // |z| 0 … 2
+                ParkPlayer(front: back); // on the other side: the player's collider rule is the opposite one
+                yield return WaitSeconds(0.4f);
+                yield return ScriptedPush(box, dir, () => box.IsSliding, 3f);
+                Assert.IsTrue(box.IsSliding, $"slides at the door (at {box.transform.position})");
+            }
+            else
+            {
+                Motor.Teleport(new Vector3(0f, 0f, s * 4f), Quaternion.LookRotation(dir));
+                yield return WaitSeconds(0.4f);
+                Press(m_Keyboard.wKey);
+            }
+            string room = back ? "Room_G" : "Room_K";
+            yield return WaitUntil(() => box.Room.RoomId == room, 6f);
+            if (!slide) Release(m_Keyboard.wKey);
+            Assert.AreEqual(room, box.Room.RoomId, $"through its own face (at {box.transform.position})");
+            Assert.AreEqual(1, box.Traversal.TraversalCount);
+            Assert.AreEqual(back ? Back : Front, box.Traversal.LastSource);
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual(room, box.Room.RoomId);
+            Assert.IsFalse(box.IsSliding, "no ice on the far side");
+        }
+
+        /// <summary>The player is on the open front side, so StandingDoor switched the sealed back film's collider off.</summary>
+        [UnityTest]
+        public IEnumerator Box_AtASealedFace_IsHeld_EvenWhileThePlayersRuleOpensThatFilm([Values(false, true)] bool slide)
+        {
+            yield return LoadAndSettle();
+            MovableBody box = MakeBox(new Vector3(0f, 0f, -2.5f));
+            if (slide) MakeIce(new Vector3(0f, 0f, -1f), new Vector2(1.6f, 2f));
+            ParkPlayer(front: true);
+            yield return WaitSeconds(0.4f);
+            Assert.AreEqual(StandingDoorFace.Front, Door.PlayerSide);
+            Assert.IsFalse(Door.BackCollider.enabled, "precondition: the back film does not collide");
+            if (slide)
+            {
+                yield return ScriptedPush(box, Vector3.forward, () => box.IsSliding, 3f);
+                Assert.IsTrue(box.IsSliding);
+                yield return WaitUntil(() => !box.IsSliding, 4f);
+            }
+            else yield return ScriptedPush(box, Vector3.forward, () => false, 3f);
+            Assert.IsFalse(box.IsSliding);
+            Assert.AreEqual(-0.53f, Z(box), 0.01f, "stopped at the back film");
+            Assert.AreEqual(0, box.Traversal.TraversalCount);
+            Assert.AreEqual("Room_Y", box.Room.RoomId);
+            yield return ScriptedPush(box, Vector3.back, () => Z(box) < -1.5f, 3f);
+            Assert.Less(Z(box), -1.5f, "free to move away again");
+        }
+
+        [UnityTest]
+        public IEnumerator Box_BlockedExit_StaysOnItsSide_ThenGoesThrough_AndComesBackOnTheSameSide()
+        {
+            yield return LoadAndSettle();
+            ParkPlayer(front: false);
+            MovableBody blocker = MakeBox(new Vector3(30f, 0f, -2.4f), "Box_Blocker");
+            MovableBody box = MakeBox(new Vector3(0f, 0f, 2f));
+            yield return WaitSeconds(0.4f);
+            // Connected but closed to this box while the exit is blocked; the open film has no collider at all.
+            float min = float.PositiveInfinity;
+            yield return ScriptedPush(box, Vector3.back, () => { min = Mathf.Min(min, Z(box)); return false; }, 4f);
+            Assert.AreEqual(ObjectTraversalRejection.ExitBlocked, box.Traversal.LastRejection);
+            Assert.Greater(min, 0f, "never past the plane");
+            Assert.Less(min, 0.2f, "reached the open doorway (the sealed back film does not stop it)");
+            Assert.AreEqual(0, box.Traversal.TraversalCount);
+            Assert.AreEqual(StandingDoorFace.Front, ObjectTraversal.SideOf(Door, box.transform.position));
+
+            Object.Destroy(blocker.gameObject);
+            yield return null;
+            yield return ScriptedPush(box, Vector3.back, () => box.Room.RoomId == "Room_K", 4f);
+            Assert.AreEqual("Room_K", box.Room.RoomId);
+
+            // Away from K_01 (re-arms), then back out of the front face.
+            yield return WaitSeconds(0.3f);
+            yield return ScriptedPush(box, Vector3.forward, () => box.Traversal.IsArmed("Socket_K_01"), 4f);
+            Assert.IsTrue(box.Traversal.IsArmed("Socket_K_01"));
+            yield return ScriptedPush(box, Vector3.back, () => box.Room.RoomId == "Room_Y", 4f);
+            Assert.AreEqual("Room_Y", box.Room.RoomId);
+            Assert.AreEqual(StandingDoorFace.Front, ObjectTraversal.SideOf(Door, box.transform.position), "out of the front face");
+            Assert.IsFalse(box.Traversal.IsArmed(Front), "disarmed until it leaves the doorway");
+            yield return WaitSeconds(0.3f);
+            yield return ScriptedPush(box, Vector3.back, () => false, 1.5f);
+            Assert.AreEqual("Room_Y", box.Room.RoomId);
+            Assert.AreEqual(0.53f, Z(box), 0.02f, "held in front of the disarmed face");
+        }
+
+        [UnityTest]
+        public IEnumerator Box_Side_FollowsLoadUndoResetAndNudge_AndNothingLeaksThroughThePlane()
+        {
+            yield return LoadAndSettle();
+            yield return LinkBackToG();
+            ParkPlayer(front: true);
+            MovableBody box = MakeBox(new Vector3(0f, 0f, -2f));
+            yield return WaitSeconds(0.4f);
+            RoomShell yard = Graph.RoomOf(Front);
+            float y = box.transform.position.y;
+            void Expect(StandingDoorFace side, string after)
+            {
+                Assert.AreEqual(side, ObjectTraversal.SideOf(Door, box.transform.position), after);
+                Assert.AreEqual(side == StandingDoorFace.Front, ObjectTraversal.FacesBody(Front, box.transform.position), after);
+                Assert.AreEqual(side == StandingDoorFace.Back, ObjectTraversal.FacesBody(Back, box.transform.position), after);
+            }
+
+            Expect(StandingDoorFace.Back, "start");
+            MovableBody.Snapshot undo = box.TakeSnapshot();
+            box.PlaceSaved(new Vector3(0f, y, 2f), Quaternion.identity, yard);
+            Expect(StandingDoorFace.Front, "saved load");
+            box.RestoreSnapshot(undo);
+            Expect(StandingDoorFace.Back, "Undo");
+            box.ApplyNudge(new Vector3(0f, y, 1.5f));
+            Expect(StandingDoorFace.Front, "nudge");
+            box.ResetToInitial();
+            Expect(StandingDoorFace.Back, "Reset");
+
+            // Loaded right in front of the open front face: crossings are not judged in that frame, so it must be held.
+            box.PlaceSaved(new Vector3(0f, y, 0.02f), Quaternion.identity, yard);
+            yield return WaitUntil(() => box.IsGrounded, 1f);
+            Assert.AreEqual("Room_Y", box.Room.RoomId);
+            MovableBody.Snapshot near = box.TakeSnapshot();
+            box.RestoreSnapshot(near); // grounded, and no crossing is judged in this frame
+            box.TryPush(Vector3.back, 0.1f);
+            Assert.AreEqual("Room_Y", box.Room.RoomId);
+            Assert.Greater(Z(box), 0f, "held on its side");
+            yield return null;
+            yield return ScriptedPush(box, Vector3.back, () => box.Room.RoomId != "Room_Y", 2f);
+            Assert.AreEqual("Room_K", box.Room.RoomId, "then through its own face, not out of the back");
+
+            // A nudge may not carry a box through the opening: a made-up exit on the front side pushing 1.5 m towards −Z.
+            box.PlaceSaved(new Vector3(0f, y, 1f), Quaternion.identity, yard);
+            yield return WaitSeconds(0.2f);
+            var exit = new DoorFrame(new Vector3(0f, 1.1f, 2f), Quaternion.LookRotation(Vector3.forward), 2.2f, 2.2f, 0.2f,
+                Vector3.down, Vector3.zero);
+            var exitCenter = new Vector3(0f, 1.1f, 1.4f);
+            Assert.IsFalse(box.TryPlanNudge(exit, exitCenter, new Vector3(1.1f, 1.1f, 1.2f), Quaternion.identity, out _),
+                "1.5 m would come out behind the door");
+            Assert.IsTrue(box.TryPlanNudge(exit, exitCenter, new Vector3(1.1f, 1.1f, 0.5f), Quaternion.identity, out Vector3 to));
+            Assert.AreEqual(StandingDoorFace.Front, ObjectTraversal.SideOf(Door, to), "a short nudge stays on its side");
+
+            // In line with the open door, the yard's own bounds are not relaxed.
+            Vector3 clamped = box.Traversal.Clamp(yard, new Vector3(0f, y, -8.3f), new Vector3(0f, y, -7.4f), out _);
+            Assert.AreEqual(-7.5f, clamped.z, 1e-3f, "room bound");
+        }
+
+        [UnityTest]
+        public IEnumerator BoxSliding_CountsOnlyTheFaceOnItsSide()
+        {
+            yield return LoadAndSettle();
+            yield return LinkBackToG();
+            ParkPlayer(front: true);
+            MakeIce(new Vector3(0f, 0f, 2f), new Vector2(1.6f, 3f));  // z 0.5 … 3.5
+            MakeIce(new Vector3(0f, 0f, -2f), new Vector2(1.6f, 3f)); // z −3.5 … −0.5
+            MovableBody box = MakeBox(new Vector3(0f, 0f, 4.3f));
+            yield return WaitSeconds(0.4f);
+            MethodInfo sliding = typeof(RoomRotationTransaction).GetMethod("IsBodySliding", BindingFlags.NonPublic | BindingFlags.Static);
+            bool Towards(string socket) => (bool)sliding.Invoke(null, new object[] { Graph.RoomOf(socket) });
+
+            yield return ScriptedPush(box, Vector3.back, () => box.IsSliding, 3f);
+            Assert.IsTrue(box.IsSliding);
+            Assert.IsTrue(Towards("Socket_K_01"), "front side, heading for the front face -> K");
+            Assert.IsFalse(Towards("Socket_G_01"), "not G: that face is on the other side");
+
+            box.PlaceSaved(new Vector3(0f, box.transform.position.y, -4.3f), Quaternion.identity, Graph.RoomOf(Front));
+            yield return WaitSeconds(0.3f);
+            yield return ScriptedPush(box, Vector3.forward, () => box.IsSliding, 3f);
+            Assert.IsTrue(box.IsSliding);
+            Assert.IsTrue(Towards("Socket_G_01"), "back side, heading for the back face -> G");
+            Assert.IsFalse(Towards("Socket_K_01"));
         }
 
         [UnityTest]

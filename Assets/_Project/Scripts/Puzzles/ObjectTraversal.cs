@@ -133,6 +133,90 @@ namespace NullSpace.Puzzles
         /// </summary>
         public Vector3 Clamp(RoomShell room, Vector3 center, Vector3 from, out string refused)
         {
+            Vector3 inside = ClampInterior(room, center, from, out refused);
+            return StandingDoor.All.Count == 0 ? inside : ClampStanding(room, inside, from, ref refused);
+        }
+
+        // ---- Ch6 §3.4 standing doors, box side (W3b) ----
+        // A box centre passes a standing door's centre plane only by being traversed (TryCross), so its side is simply the
+        // side its centre is on: nothing is stored, and an arrival, Reset, saved load, Undo or nudge needs no update. The film
+        // colliders are no use here: they follow the player's side, and a connected film has none even when it is closed to
+        // this box (pass rule, re-arming, blocked exit). Boxes ignore them (MovableBody.CastBox) and are held by geometry.
+
+        /// <summary>Centre's closest distance to the plane while its side's face is closed: half a box + film + skin.</summary>
+        const float StandingFilmGap = GreyboxRoomSolver.StandingMembraneThickness + ExitSkin;
+        /// <summary>An uncrossed centre stays at least this far on its own side of the plane.</summary>
+        const float StandingPlaneGap = 1e-3f;
+
+        /// <summary>The side of <paramref name="door"/> a box centred at <paramref name="center"/> is on.</summary>
+        public static StandingDoorFace SideOf(StandingDoor door, Vector3 center) =>
+            StandingDoorSide.Of(door.Plane.SignedDistance(center));
+
+        /// <summary>False only for the face of a standing door on the other side of it from <paramref name="center"/>.</summary>
+        public static bool FacesBody(string socketId, Vector3 center) =>
+            !StandingDoor.TryFind(socketId, out StandingDoor door, out StandingDoorFace face) || SideOf(door, center) == face;
+
+        /// <summary>
+        /// The face on the box's side (judged at <paramref name="from"/>) closed to it: the box stops at that film, whatever
+        /// the far face is. A box already reaching into the opening stays where it is and may only move out. An open face:
+        /// no limit here (<see cref="TryCross"/>, then <see cref="HoldSide"/>).
+        /// </summary>
+        Vector3 ClampStanding(RoomShell room, Vector3 center, Vector3 from, ref string refused)
+        {
+            float half = m_Body.Size * 0.5f;
+            foreach (StandingDoor door in StandingDoor.All)
+            {
+                if (door == null || door.Room != room) continue;
+                StandingDoorPlane plane = door.Plane;
+                if (!plane.WithinOpening(center, half)) continue; // beside the posts or above the lintel
+                float start = plane.SignedDistance(from);
+                StandingDoorFace side = StandingDoorSide.Of(start);
+                string near = door.SocketOf(side);
+                if (IsOpen(near)) continue;
+                float sign = side == StandingDoorFace.Front ? 1f : -1f;
+                float limit = Mathf.Min(half + StandingFilmGap, Mathf.Max(sign * start, StandingPlaneGap));
+                float depth = sign * plane.SignedDistance(center);
+                if (depth >= limit - 1e-5f) continue;
+                RoomGraph g = Graph;
+                if (g != null && g.IsTraversable(near) && PassBlockAt(near) != PassBlock.None) refused = near;
+                center += plane.FrontNormal * (sign * (limit - depth));
+            }
+            return center;
+        }
+
+        /// <summary>
+        /// After <see cref="TryCross"/> did not take the step: the centre may not pass a standing door's plane through its
+        /// opening (a frame in which crossings are not judged would otherwise let it out on the other side).
+        /// </summary>
+        public Vector3 HoldSide(RoomShell room, Vector3 from, Vector3 to)
+        {
+            if (StandingDoor.All.Count == 0) return to;
+            float half = m_Body.Size * 0.5f;
+            foreach (StandingDoor door in StandingDoor.All)
+            {
+                if (door == null || door.Room != room) continue;
+                StandingDoorPlane plane = door.Plane;
+                float start = plane.SignedDistance(from), end = plane.SignedDistance(to);
+                float sign = start >= 0f ? 1f : -1f;
+                if (sign * end >= StandingPlaneGap) continue;
+                float t = Mathf.Abs(start - end) > 1e-6f ? Mathf.Clamp01(start / (start - end)) : 0f;
+                if (!plane.WithinOpening(Vector3.Lerp(from, to, t), half)) continue;
+                to += plane.FrontNormal * (sign * StandingPlaneGap - end);
+            }
+            return to;
+        }
+
+        /// <summary>A nudge from <paramref name="from"/> to <paramref name="to"/> would enter a closed face or pass a standing door.</summary>
+        public bool StandingDoorBlocks(RoomShell room, Vector3 from, Vector3 to)
+        {
+            if (StandingDoor.All.Count == 0) return false;
+            string refused = null;
+            return (ClampStanding(room, to, from, ref refused) - to).sqrMagnitude > 1e-8f
+                   || (HoldSide(room, from, to) - to).sqrMagnitude > 1e-8f;
+        }
+
+        Vector3 ClampInterior(RoomShell room, Vector3 center, Vector3 from, out string refused)
+        {
             refused = null;
             float half = m_Body.Size * 0.5f;
             Vector3 interior = room.Size * 0.5f - Vector3.one * half;
@@ -148,6 +232,8 @@ namespace NullSpace.Puzzles
                 foreach (DoorOpening door in room.Doors)
                 {
                     if (door.socket == null || (!Enabled && !g.IsPhysical(door.socketId))) continue;
+                    // A standing door is not in a wall: it has no tunnel and must not relax the room's bounds.
+                    if (StandingDoor.TryFind(door.socketId, out _, out _)) continue;
                     DoorFrame frame = room.GetDoorFrame(door.socketId);
                     if (!Fits(frame, center, m_Body.Size)) continue;
                     Vector3 n = shell.InverseTransformDirection(frame.Normal);
@@ -209,6 +295,7 @@ namespace NullSpace.Puzzles
             foreach (DoorOpening door in room.Doors)
             {
                 if (door.socket == null || g.IsPhysical(door.socketId) || !IsOpen(door.socketId)) continue;
+                if (!FacesBody(door.socketId, from)) continue; // Ch6 §3.4: only the face on the box's own side
                 DoorFrame frame = room.GetDoorFrame(door.socketId);
                 Vector3 n = frame.Normal;
                 float before = Vector3.Dot(from - frame.Center, n);

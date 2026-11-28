@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NullSpace.Player;
 using NullSpace.Spatial;
 using UnityEngine;
@@ -20,7 +21,8 @@ namespace NullSpace.Rooms
     /// <item>Each film is drawn only for a player camera on its own side (SHD_MembraneView folds a film onto the far
     /// surface of its wall, so back-to-back films would otherwise both show from either side).</item>
     /// </list>
-    /// Boxes (W3b) are not handled here.
+    /// Boxes never collide with the films (the colliders follow the <b>player's</b> side): <c>ObjectTraversal</c> keeps them on
+    /// their own side by geometry (W3b), finding the doors through <see cref="All"/>.
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public sealed class StandingDoor : MonoBehaviour
@@ -46,6 +48,42 @@ namespace NullSpace.Rooms
         public StandingDoorFace PlayerSide { get; private set; }
         /// <summary>The side the player camera was on at its last render.</summary>
         public StandingDoorFace CameraSide { get; private set; }
+
+        static readonly List<StandingDoor> s_All = new List<StandingDoor>();
+        /// <summary>Every live standing door (empty in levels without any).</summary>
+        public static IReadOnlyList<StandingDoor> All => s_All;
+
+        /// <summary>The room the door stands in.</summary>
+        public RoomShell Room => m_Room != null ? m_Room : m_Room = GetComponentInParent<RoomShell>();
+        RoomShell m_Room;
+
+        public string SocketOf(StandingDoorFace face) => face == StandingDoorFace.Front ? frontSocketId : backSocketId;
+
+        /// <summary>The standing door <paramref name="socketId"/> is a face of (false for every ordinary door).</summary>
+        public static bool TryFind(string socketId, out StandingDoor door, out StandingDoorFace face)
+        {
+            foreach (StandingDoor d in s_All)
+            {
+                if (d == null || (d.frontSocketId != socketId && d.backSocketId != socketId)) continue;
+                door = d;
+                face = d.frontSocketId == socketId ? StandingDoorFace.Front : StandingDoorFace.Back;
+                return true;
+            }
+            door = null;
+            face = default;
+            return false;
+        }
+
+        /// <summary><paramref name="collider"/> is one of the films of a standing door.</summary>
+        public static bool IsFilm(Collider collider)
+        {
+            foreach (StandingDoor d in s_All)
+                if (d != null && (d.frontCollider == collider || d.backCollider == collider)) return true;
+            return false;
+        }
+
+        void OnEnable() => s_All.Add(this);
+        void OnDisable() => s_All.Remove(this);
 
         Camera m_PlayerCamera;
         bool m_Started;

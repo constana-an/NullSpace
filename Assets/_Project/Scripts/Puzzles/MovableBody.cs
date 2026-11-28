@@ -286,6 +286,7 @@ namespace NullSpace.Puzzles
                 m_FallSpeed = 0f;
                 StopSlide();
             }
+            else next = Traversal.HoldSide(Room, start, next); // Ch6 §3.4: never past a standing door untraversed
             // §2.1.1: anything that shortened the slide (wall, box, player, solid membrane, room clamp) stops it dead.
             if (IsSliding && slideWanted > 0f && (slideEnds || Vector3.Dot(next - slideFrom, slideDir) < slideWanted - 1e-4f))
                 StopSlide();
@@ -332,6 +333,15 @@ namespace NullSpace.Puzzles
                 if (traversed) return Mathf.Max(0f, moved); // gone through the door (ArriveAt ended the push)
                 target = heldAt;
                 moved = Vector3.Dot(target - from, axis);
+            }
+            else
+            {
+                Vector3 held = Traversal.HoldSide(Room, from, target); // Ch6 §3.4
+                if (held != target)
+                {
+                    target = held;
+                    moved = Vector3.Dot(target - from, axis);
+                }
             }
             if (moved <= 1e-5f) return 0f;
             transform.position = target;
@@ -652,7 +662,7 @@ namespace NullSpace.Puzzles
                     Vector3 lift = IsGrounded ? up * PushSweepLift : Vector3.zero;
                     if (CastBox(c + lift, dir, d, out _)) break; // the path is blocked; farther is blocked too
                     Vector3 candidate = c + dir * d;
-                    if (!InsideInterior(candidate)) break;
+                    if (!InsideInterior(candidate) || Traversal.StandingDoorBlocks(Room, c, candidate)) break;
                     if (IsGrounded && !Supported(candidate, down)) continue;
                     target = candidate;
                     return true;
@@ -715,6 +725,7 @@ namespace NullSpace.Puzzles
                 RaycastHit hit = m_Hits[i];
                 if (hit.collider == Box || hit.distance >= best) continue;
                 if (IsOpenMembrane(hit.collider)) continue; // Ch2: a door open for this box is not a wall
+                if (StandingDoor.IsFilm(hit.collider)) continue; // Ch6 §3.4: ObjectTraversal holds boxes there, by side
                 best = hit.distance;
                 closest = hit;
             }
