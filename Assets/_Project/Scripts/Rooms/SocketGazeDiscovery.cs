@@ -73,6 +73,9 @@ namespace NullSpace.Rooms
                     DoorFrame frame = room.GetDoorFrame(door.socketId);
                     float denom = Vector3.Dot(direction, frame.Normal);
                     if (Mathf.Abs(denom) < 1e-3f) continue;
+                    // Ch6 §3.4: a standing door's face counts only seen from its own side (its far face shares the plane).
+                    // Wall doors keep the old rule: seen from outside their room (through glass) they still count.
+                    if (denom < 0f && graph.Graph.StandingDoorOf(door.socketId) != null) continue;
                     float t = Vector3.Dot(frame.Center - origin, frame.Normal) / denom;
                     if (t <= 0f || t >= bestDistance) continue;
                     Vector3 local = origin + direction * t - frame.Center;

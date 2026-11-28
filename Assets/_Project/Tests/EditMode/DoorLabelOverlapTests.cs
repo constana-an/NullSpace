@@ -96,7 +96,9 @@ namespace NullSpace.Tests.EditMode
                 var hits = new List<string>();
                 for (int i = 0; i < labels.Count; i++)
                     for (int j = i + 1; j < labels.Count; j++)
-                        if (labels[i].Group != labels[j].Group && Covers(labels[i].Bounds, labels[j].Bounds))
+                        if (labels[i].Group != labels[j].Group && Covers(labels[i].Bounds, labels[j].Bounds)
+                            // Ch6 §3.3: the two faces of a standing door carry back-to-back plates (facing opposite ways)
+                            && Vector3.Dot(labels[i].Group.forward, labels[j].Group.forward) > -0.5f)
                             hits.Add($"{labels[i].Name} x {labels[j].Name}");
                 Assert.IsEmpty(hits, $"{scene.name}: overlapping wall labels:\n  " + string.Join("\n  ", hits));
             }
