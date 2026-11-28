@@ -810,6 +810,8 @@ namespace NullSpace.UI
                 case RotationRejection.InDoorway: return "rotate.reject.doorway";
                 case RotationRejection.TargetPoseBlocked: return "rotate.reject.blocked";
                 case RotationRejection.ObjectBlocked: return "rotate.reject.objectBlocked";
+                case RotationRejection.BodySliding: return "rotate.reject.sliding";
+                case RotationRejection.PlayerSliding: return "rotate.reject.playerSliding";
                 case RotationRejection.NotRotatable:
                 case RotationRejection.OccupantOutsideRoom: return "rotate.reject.notRotatable";
                 default: return null;

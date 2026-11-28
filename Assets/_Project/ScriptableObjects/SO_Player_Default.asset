@@ -22,6 +22,8 @@ MonoBehaviour:
   maxSlopeAngle: 45
   stepHeight: 0.3
   groundSnapDistance: 0.3
+  iceAcceleration: 4
+  iceDeceleration: 1.5
   airAcceleration: 12
   jumpHeight: 1.1
   coyoteTime: 0.1

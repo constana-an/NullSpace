@@ -108,7 +108,9 @@ namespace NullSpace.Rooms
         public RotationOccupant PlayerOccupant()
         {
             PlayerTuning tuning = player.Tuning;
-            return new RotationOccupant(player.transform.position, player.Up, tuning.height, tuning.radius, tuning.eyeHeight);
+            // Ch6 §2.5: sliding on ice is refused (PlayerSliding), checked on Q as well as on confirm.
+            return new RotationOccupant(player.transform.position, player.Up, tuning.height, tuning.radius, tuning.eyeHeight,
+                player.OnIce ? player.HorizontalSpeed : 0f);
         }
 
         /// <summary>Rotatable room the player is in, or null.</summary>
