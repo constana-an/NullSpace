@@ -241,7 +241,110 @@
           "socketId": "Socket_C_02",
           "wall": "South",
           "offset": 1.5,
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "passes": "PlayerOnly"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Pocket_C_N",
+          "type": "Block",
+          "center": {
+            "x": -2.1,
+            "y": 0.125,
+            "z": 1.25
+          },
+          "size": {
+            "x": 0.2,
+            "y": 0.25,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "Pocket_C_S",
+          "type": "Block",
+          "center": {
+            "x": -2.1,
+            "y": 0.125,
+            "z": -1.25
+          },
+          "size": {
+            "x": 0.2,
+            "y": 0.25,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "Slot_C_N",
+          "type": "Block",
+          "center": {
+            "x": -0.1,
+            "y": 0.125,
+            "z": 1.0
+          },
+          "size": {
+            "x": 3.8,
+            "y": 0.25,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "Slot_C_S",
+          "type": "Block",
+          "center": {
+            "x": -0.1,
+            "y": 0.125,
+            "z": -1.0
+          },
+          "size": {
+            "x": 3.8,
+            "y": 0.25,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "Cap_C_N",
+          "type": "Block",
+          "center": {
+            "x": 1.65,
+            "y": 0.125,
+            "z": 0.525
+          },
+          "size": {
+            "x": 0.3,
+            "y": 0.25,
+            "z": 0.15
+          }
+        },
+        {
+          "id": "Cap_C_S",
+          "type": "Block",
+          "center": {
+            "x": 1.65,
+            "y": 0.125,
+            "z": -0.525
+          },
+          "size": {
+            "x": 0.3,
+            "y": 0.25,
+            "z": 0.15
+          }
+        }
+      ],
+      "iceFloors": [
+        {
+          "id": "IceF_C_1",
+          "face": "Floor",
+          "center": {
+            "x": -1.25,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 1.5,
+            "y": 0,
+            "z": 1.2
+          }
         }
       ]
     },

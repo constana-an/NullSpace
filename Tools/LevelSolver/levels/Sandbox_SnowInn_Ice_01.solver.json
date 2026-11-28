@@ -103,18 +103,26 @@
             0.0
           ]
         },
-        "C_arrival": {
+        "C_slot_stop": {
           "room": "Room_C",
           "center": [
-            -2.49,
+            0.0,
             0.5,
             0.0
           ]
         },
-        "C_nudge": {
+        "C_push_west": {
           "room": "Room_C",
           "center": [
-            -1.49,
+            -0.05,
+            0.5,
+            0.0
+          ]
+        },
+        "C_pocket": {
+          "room": "Room_C",
+          "center": [
+            -2.5,
             0.5,
             0.0
           ]
@@ -158,7 +166,11 @@
           "via": "Socket_B_01"
         },
         {
-          "from": "C_nudge",
+          "from": "C_slot_stop",
+          "to": "C_push_west"
+        },
+        {
+          "from": "C_pocket",
           "via": "Socket_C_01"
         }
       ]
@@ -204,5 +216,5 @@
       ]
     }
   },
-  "notes": "Ch6 \u00a72.2/\u00a72.6. Only pushes the player can physically make (tests check there is standing room opposite each one). C_arrival is flush with the wall, so the box comes back only after the player's own arrival through C_01 auto-nudges it to C_nudge. Closed doors stop the box at the room clamp (A_east_stop 5.5). dead-states counts declared pushes only (pushing a box against an ordinary wall still needs Reset). Player-as-stopper and lateral pushes are not modelled."
+  "notes": "Ch6 \u00a72.2/\u00a72.6. Only pushes the player can physically make (tests check there is standing room opposite each one). In C the box slides along the slot (ice x -2 ... -0.5) to C_slot_stop; pushed back west it slides to C_pocket in front of C_01 (the doorway pocket is not iced, so a box there can be pushed sideways and recentred) and is then pushed out through C_01. Every push the player can make in C, not just these, is enumerated by ch6_room_pushes.py (0 dead states). Closed doors stop the box at the room clamp (A_east_stop 5.5). dead-states here counts the declared pushes only; rooms other than C are not enumerated."
 }

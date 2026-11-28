@@ -9,8 +9,7 @@ namespace NullSpace.Tests.PlayMode
 {
     /// <summary>
     /// Ch6 §2 box sliding on ice on <c>Sandbox_SnowInn_Ice_01</c> (contract §2.2 / §2.7): the main solution (slide through
-    /// a door and on along the far side's ice onto a plate), the wrong route (C: wooden floor, the box stops at the door
-    /// and can be brought back — it then slides back and stops exactly one box length past the ice), a closed door, the
+    /// a door and on along the far side's ice onto a plate), the wrong route (C: a slot with ice; every push brings the box back), a closed door, the
     /// player and another box as obstacles, re-routing and Reset mid-slide, and ROTATE refused while a box slides.
     /// World: A at the origin (ice strip z 2.5, x −1.5 … 6; red door A_01 east), B at x 24, C at (24, 0, 14), D at
     /// (0, 0, −14), rotatable R at (14, 0, −14), exit room E at x −16.
@@ -71,43 +70,6 @@ namespace NullSpace.Tests.PlayMode
             yield return WalkThrough(SandboxSnowInnIceAutoplay.BeyondA02, Traversal.TraversalCount + 1, 12f);
             Assert.AreEqual("Room_E", RoomName);
             yield return WalkOntoGoal();
-        }
-
-        [UnityTest]
-        public IEnumerator WrongRoute_C_StopsAtTheDoor_NotStuck_PushBack_StopsOneBoxPastTheIce()
-        {
-            yield return LoadAndSettle();
-            yield return ConnectByInput("Socket_A_01", "Socket_C_01");
-            yield return PushBoxOntoIce();
-            yield return WaitUntil(() => BoxA.Room.RoomId == "Room_C", 6f);
-            yield return WaitStopped(BoxA);
-            Assert.AreEqual("Room_C", BoxA.Room.RoomId, "slid into C");
-            Assert.AreEqual(21.51f, X(BoxA), 0.05f, "C's floor is wood: it stops right at the arrival point");
-            yield return WaitSeconds(1f);
-            Assert.IsFalse(StuckDetector.Active != null && StuckDetector.Active.IsStuck, "C has a door back: not stuck");
-
-            // The box is flush with C's wall (and C_01 is disarmed for it), so nobody can get behind it. Following it through
-            // A_01 nudges it 1 m inward; then walk round it and push it back west through C_01.
-            // From the wood west of the strip straight along the slot: nothing can stop precisely on the ice (§2.4b).
-            yield return WalkTo(SandboxSnowInnIceAutoplay.BehindBox, 0.2f);
-            yield return WalkThrough(new Vector3(8f, 0f, 2.5f), Traversal.TraversalCount + 1, 8f);
-            Assert.AreEqual("Room_C", RoomName);
-            Assert.AreEqual(1, BoxA.NudgeCount, "the player's arrival nudged the box");
-            // The nudge itself is exactly the solver's C_arrival -> C_nudge; WalkThrough's last 0.3 s of W may push on.
-            Assert.Less(Vector3.Distance(Vector3.right, BoxA.LastNudge), 0.01f, $"1 m inward (was {BoxA.LastNudge})");
-            Assert.That(X(BoxA), Is.InRange(22.4f, 23.2f));
-            yield return WalkTo(new Vector3(21.9f, 0f, 12.4f), 0.2f);
-            yield return WalkTo(new Vector3(24.5f, 0f, 12.4f), 0.2f);
-            yield return WalkTo(new Vector3(24.5f, 0f, 14f), 0.1f);
-            FaceToward(new Vector3(18f, 0f, 14f));
-            Press(m_Keyboard.wKey);
-            yield return WaitUntil(() => BoxA.Room.RoomId == "Room_A", 5f);
-            Release(m_Keyboard.wKey);
-            Assert.AreEqual("Room_A", BoxA.Room.RoomId, "pushed back through C_01 into A");
-            Assert.IsTrue(BoxA.IsSliding, "arrived on A's ice: slides on, west (rigid map of the push)");
-            Assert.Less(BoxA.SlideVelocity.x, 0f);
-            yield return WaitStopped(BoxA);
-            Assert.AreEqual(-2f, X(BoxA), 0.01f, "stops when its whole footprint is off the ice: ice edge −1.5 + a box length");
         }
 
         [UnityTest]
@@ -224,15 +186,15 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator OffALedge_KeepsHorizontalSpeedInTheAir_StopsWhereItLandsOffIce()
         {
             yield return LoadAndSettle();
-            // A 1 m platform in C (wooden floor) with ice on top, x 21.5 ... 23.5.
+            // A 1 m platform in E (plain floor, no fixtures) with ice on top, x -18.5 ... -16.5.
             GameObject platform = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            platform.transform.position = new Vector3(22.5f, 0.5f, 14f);
+            platform.transform.position = new Vector3(-17.5f, 0.5f, 0f);
             platform.transform.localScale = new Vector3(2f, 1f, 2f);
             var ice = new GameObject("IceSurface_Test");
-            ice.transform.position = new Vector3(22.5f, 1f, 14f);
+            ice.transform.position = new Vector3(-17.5f, 1f, 0f);
             ice.AddComponent<IceSurface>().Configure("Test", new Vector2(2f, 2f));
             Physics.SyncTransforms();
-            GameObject copy = Object.Instantiate(BoxA.gameObject, new Vector3(22.2f, 1.51f, 14f), Quaternion.identity);
+            GameObject copy = Object.Instantiate(BoxA.gameObject, new Vector3(-17.8f, 1.51f, 0f), Quaternion.identity);
             var box = copy.GetComponent<MovableBody>();
             yield return WaitSeconds(0.4f);
             Assert.IsTrue(box.IsGrounded && !box.IsSliding, "at rest on the platform: ice alone does not start a slide");
@@ -241,8 +203,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(box.IsGrounded, "slid off the edge");
             Assert.AreEqual(3f, box.SlideVelocity.x, 1e-3f, "keeps its horizontal speed in the air");
             yield return WaitStopped(box);
-            Assert.Less(box.transform.position.y, 0.6f, "on C's floor");
-            Assert.That(X(box), Is.InRange(24.8f, 25.9f), "1 m fall (0.45 s) at 3 m/s past the edge, then no sliding on wood");
+            Assert.Less(box.transform.position.y, 0.6f, "on E's floor");
+            Assert.That(X(box), Is.InRange(-15.2f, -14.1f), "1 m fall (0.45 s) at 3 m/s past the edge, then no sliding on wood");
             Object.Destroy(copy);
             Object.Destroy(ice);
             Object.Destroy(platform);
@@ -256,7 +218,7 @@ namespace NullSpace.Tests.PlayMode
         /// runs several sub-steps per frame and can be past the wall's centre plane before the door takes it.
         /// </summary>
         [UnityTest]
-        public IEnumerator PlayerGlide_AcrossTheSillIce_IsNotBraked([Values(60, 20)] int fps)
+        public IEnumerator PlayerGlide_AcrossTheSillIce_IsNotBraked([Values(60, 30, 20)] int fps)
         {
             yield return LoadAndSettle();
             Motor.Teleport(new Vector3(0f, 0f, -3f), Quaternion.LookRotation(Vector3.back));
@@ -285,6 +247,52 @@ namespace NullSpace.Tests.PlayMode
                 Assert.AreEqual("Room_D", RoomName);
                 Assert.Less(worst, Motor.Tuning.iceDeceleration + 0.5f, $"braked hard at z {worstZ:F3} (fps {fps})");
                 Assert.Greater(atDoor, 2.5f, "speed carried over the sill");
+            }
+            finally
+            {
+                Time.captureDeltaTime = capture;
+            }
+        }
+
+        /// <summary>
+        /// Ice on one side only: D is iced up to D_02 (so its sill is ice), R's floor at R_01 is plain. A glide east from
+        /// D through D_02 into R is braked at groundDeceleration as soon as the feet are off the ice, the same at every
+        /// frame rate.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator PlayerGlide_FromIceOntoPlainFloor_BrakesAtGroundRate([Values(60, 30, 20)] int fps)
+        {
+            yield return LoadAndSettle();
+            Motor.Teleport(new Vector3(0f, 0f, -14f), Quaternion.LookRotation(Vector3.right));
+            Traversal.ResetState();
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual("Room_D", RoomName);
+            float capture = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / fps;
+            try
+            {
+                yield return null;
+                int seamless = Traversal.SeamlessPassCount;
+                Motor.Place(Motor.transform.position, Motor.transform.rotation, Vector3.right * 6f);
+                float last = 6f, atDoor = 0f, worstInR = 0f;
+                float end = RobotTime + 6f;
+                while (RobotTime < end)
+                {
+                    yield return null;
+                    float v = Motor.HorizontalSpeed;
+                    if (atDoor == 0f && Traversal.SeamlessPassCount > seamless) atDoor = v;
+                    else if (atDoor > 0f && last > 0f) worstInR = Mathf.Max(worstInR, (last - v) / Time.deltaTime);
+                    last = v;
+                    if (v == 0f) break;
+                }
+                Assert.AreEqual(seamless + 1, Traversal.SeamlessPassCount, $"one pass (at {Motor.FeetPosition})");
+                Assert.AreEqual("Room_R", RoomName, $"at {Motor.FeetPosition}");
+                // 3 m of D's ice at iceDeceleration: sqrt(36 - 2 * 1.5 * 3) = 5.2 m/s; a ground brake would leave nothing.
+                Assert.Greater(atDoor, 4.5f, "the glide on D's ice and sill is not braked");
+                Assert.Greater(worstInR, Motor.Tuning.groundDeceleration * 0.75f, $"braked at the ground rate in R (fps {fps})");
+                float past = Motor.FeetPosition.x - 11f; // R_01's centre plane
+                float glide = atDoor * atDoor / (2f * Motor.Tuning.groundDeceleration);
+                Assert.Less(past, glide + 0.6f, $"stopped one ground stop past the door, not a glide ({past:F2} m, fps {fps})");
             }
             finally
             {
@@ -342,91 +350,270 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(SandboxSnowInnIceAutoplay.PlateStopX, X(BoxA), 0.02f);
         }
 
-        /// <summary>
-        /// C reached only through A_03: C_01 is still disarmed for the box (it lies against that wall), so pushing it west does
-        /// nothing. Leaving it there costs nothing: following it through A_01 still nudges it.
-        /// </summary>
-        [UnityTest]
-        public IEnumerator BoxInC_ReachedOnlyThroughA03_PushWestIsRefused_A01StillRecoversIt()
+        // ---- the wrong route C (slot + ice, contract §2.2 sandbox fix 2026-11-28) ----
+        // C (24, 0, 14): a 1.2 m slot on the door's line (walls 0.25 m, the player steps over them) with ice on it
+        // (x 22 ... 23.5), a cap at x 25.5 with a 0.9 m gap (the player passes, the box does not) and low posts beside the
+        // doorway pocket. The pocket in front of C_01 is not iced, so a box held there can be pushed sideways. C_02 is
+        // PlayerOnly. Every push the player can make in C keeps the box recoverable (Tools/LevelSolver/ch6_room_pushes.py).
+
+        static readonly Vector3 CGapEast = new Vector3(26.4f, 0f, 14f);
+        const float CSlotStopX = 24f, CCapStopX = 25f, CPocketX = 21.5f;
+
+        IEnumerator SlideBoxIntoC(bool byHand)
         {
-            yield return LoadAndSettle();
-            yield return SlideBoxIntoC_AndEnterThroughA03();
-            yield return PushBoxInC(new Vector3(23.2f, 0f, 14f), Vector3.left, () => false, 1.5f);
-            Assert.AreEqual("Room_C", BoxA.Room.RoomId);
-            Assert.IsFalse(BoxA.Traversal.IsArmed("Socket_C_01"), "the box never left the doorway");
-            Assert.AreEqual(21.5f, X(BoxA), 0.05f, "still against the wall");
-
-            // Back to A through C_02, then in through A_01.
-            yield return WalkTo(new Vector3(25.5f, 0f, 12.4f), 0.2f);
-            yield return WalkThrough(new Vector3(25.5f, 0f, 8f), Traversal.TraversalCount + 1, 8f);
-            yield return WalkTo(new Vector3(-3.5f, 0f, 0f), 0.3f);
-            yield return WalkTo(SandboxSnowInnIceAutoplay.BehindBox, 0.2f);
-            yield return WalkThrough(new Vector3(8f, 0f, 2.5f), Traversal.TraversalCount + 1, 8f);
-            Assert.AreEqual("Room_C", RoomName);
-            Assert.AreEqual(1, BoxA.NudgeCount, "the arrival through A_01 moves it off the wall");
-        }
-
-        /// <summary>
-        /// KNOWN LIMITATION, recorded for the level design (not a wanted rule): pushed sideways along C's west wall, the box
-        /// re-arms C_01 only when it is too close to the corner for the player to get behind it, and it is then outside the
-        /// A_01 exit box, so nothing nudges it any more. Only Undo / Reset bring it back. Change this test with the sandbox.
-        /// </summary>
-        [UnityTest]
-        public IEnumerator BoxInC_PushedSidewaysAlongTheWall_IsLostUntilReset_KnownLimitation()
-        {
-            yield return LoadAndSettle();
-            yield return SlideBoxIntoC_AndEnterThroughA03();
-            yield return PushBoxInC(new Vector3(21.5f, 0f, 12.3f), Vector3.forward,
-                () => BoxA.Traversal.IsArmed("Socket_C_01"), 5f);
-            Vector3 box = BoxA.transform.position;
-            Assert.IsTrue(BoxA.Traversal.IsArmed("Socket_C_01"), $"left the doorway (box {box})");
-            float gap = 17f - (box.z + 0.5f);
-            Assert.Less(gap, 2f * Motor.Tuning.radius, $"the player does not fit behind it (box {box})");
-
-            // Try anyway: along the north wall into the gap.
-            yield return PushBoxInC(new Vector3(23.2f, 0f, 16.5f), Vector3.left, () => false, 2f);
-            Assert.Greater(Motor.FeetPosition.x, 21.9f, "cannot get between the box and the wall");
-            Assert.Less(Vector3.Distance(box, BoxA.transform.position), 0.1f, "the box is still there");
-
-            // The A_01 arrival does not nudge it either: it is outside the exit box.
-            Motor.Teleport(new Vector3(4.5f, 0f, 2.5f), Quaternion.LookRotation(Vector3.right));
-            Traversal.ResetState();
-            yield return WaitSeconds(0.3f);
-            yield return WalkThrough(new Vector3(8f, 0f, 2.5f), Traversal.TraversalCount + 1, 8f);
-            Assert.AreEqual("Room_C", RoomName);
-            Assert.AreEqual(0, BoxA.NudgeCount, "no nudge");
-
-            int resets = Puzzle.ResetCount;
-            Puzzle.RequestReset();
-            yield return WaitUntil(() => Puzzle.ResetCount > resets && Puzzle.State == PuzzleState.Playing, 3f);
-            Assert.AreEqual("Room_A", BoxA.Room.RoomId, "Reset brings it back");
-        }
-
-        IEnumerator SlideBoxIntoC_AndEnterThroughA03()
-        {
-            Assert.IsTrue(Graph.TryConnect("Socket_A_01", "Socket_C_01").Succeeded);
-            ScriptedPushOntoIce(BoxA);
+            if (byHand)
+            {
+                yield return ConnectByInput("Socket_A_01", "Socket_C_01");
+                yield return PushBoxOntoIce();
+            }
+            else
+            {
+                Assert.IsTrue(Graph.TryConnect("Socket_A_01", "Socket_C_01").Succeeded);
+                ScriptedPushOntoIce(BoxA);
+            }
             yield return WaitUntil(() => BoxA.Room.RoomId == "Room_C", 8f);
             yield return WaitStopped(BoxA);
             Assert.AreEqual("Room_C", BoxA.Room.RoomId);
+            Assert.AreEqual(CSlotStopX, X(BoxA), 0.02f, "slid along C's slot to the end of its ice");
+            Assert.AreEqual(14f, BoxA.transform.position.z, 0.11f, "on the door's line");
+        }
+
+        IEnumerator EnterCThroughA03()
+        {
             yield return WalkTo(new Vector3(-3.5f, 0f, 0f), 0.3f);
             yield return WalkTo(new Vector3(-3.5f, 0f, 3.9f), 0.2f);
             yield return WalkThrough(new Vector3(-3.5f, 0f, 8f), Traversal.TraversalCount + 1, 8f);
             Assert.AreEqual("Room_C", RoomName, "through A_03 / C_02");
-            Assert.AreEqual(0, BoxA.NudgeCount);
+            yield return WalkTo(new Vector3(25.5f, 0f, 12.2f), 0.3f);
         }
 
-        /// <summary>Walks (along C's free east and south sides) to <paramref name="from"/> and holds W along
-        /// <paramref name="dir"/> until <paramref name="done"/> or the time is up.</summary>
-        IEnumerator PushBoxInC(Vector3 from, Vector3 dir, System.Func<bool> done, float seconds)
+        /// <summary>Through A_01 into the doorway pocket, then out of it north over its low post (the box is east of us).</summary>
+        IEnumerator EnterCThroughA01()
         {
-            yield return WalkTo(new Vector3(23.2f, 0f, 12.3f), 0.2f);
-            yield return WalkTo(from, 0.12f);
-            FaceToward(Motor.FeetPosition + dir * 5f);
+            yield return WalkTo(SandboxSnowInnIceAutoplay.BehindBox, 0.2f);
+            yield return WalkThrough(new Vector3(8f, 0f, 2.5f), Traversal.TraversalCount + 1, 8f);
+            Assert.AreEqual("Room_C", RoomName, "through A_01 / C_01");
+            Assert.AreEqual(0, BoxA.NudgeCount, "the box is far from the doorway: nothing to nudge");
+            yield return WalkTo(new Vector3(21.6f, 0f, 14f), 0.15f); // the pocket is not iced
+            yield return WalkTo(new Vector3(21.6f, 0f, 16.2f), 0.3f);
+            yield return WalkTo(new Vector3(26.4f, 0f, 16.2f), 0.3f);
+        }
+
+        /// <summary>Into the cap's gap from the east and push west: the box slides back to the end of the ice, in front of C_01
+        /// (the doorway pocket is not iced).</summary>
+        IEnumerator SlideBackToThePocket()
+        {
+            yield return WalkTo(CGapEast, 0.12f);
+            FaceToward(new Vector3(18f, 0f, Motor.FeetPosition.z));
             Press(m_Keyboard.wKey);
-            yield return WaitUntil(done, seconds);
+            yield return WaitUntil(() => BoxA.IsSliding, 6f);
+            Release(m_Keyboard.wKey);
+            Assert.IsTrue(BoxA.IsSliding, "pushed onto the ice, it slides");
+            yield return WaitStopped(BoxA);
+            Assert.AreEqual("Room_C", BoxA.Room.RoomId);
+            Assert.AreEqual(CPocketX, X(BoxA), 0.02f, $"stopped at the end of the ice, in front of C_01 ({BoxA.transform.position})");
+        }
+
+        /// <summary>A push by hand from the slot (along world z <paramref name="z"/>) sends the pocket's box out through C_01 and on
+        /// along A's strip to its west stop; the player stays in C.</summary>
+        IEnumerator PushOutThroughC01(float z)
+        {
+            // From the slot east of the ice (the robot cannot stop on ice), walking west onto it and into the box.
+            yield return WalkTo(new Vector3(Mathf.Max(Motor.FeetPosition.x, 24.2f), 0f, 12.2f), 0.3f);
+            yield return WalkTo(new Vector3(24.2f, 0f, 12.2f), 0.3f);
+            yield return WalkTo(new Vector3(24.2f, 0f, z), 0.12f);
+            FaceToward(new Vector3(18f, 0f, z));
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(() => BoxA.Room.RoomId != "Room_C", 6f);
+            Release(m_Keyboard.wKey); // the player must not follow it through C_01
+            Assert.AreEqual("Room_A", BoxA.Room.RoomId, $"pushed out through C_01 (box at {BoxA.transform.position})");
+            yield return WaitStopped(BoxA);
+            Assert.AreEqual(-2f, X(BoxA), 0.02f, "and on along A's strip to its west stop");
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual("Room_C", RoomName);
+        }
+
+        IEnumerator PushBackWestFromTheGap()
+        {
+            yield return SlideBackToThePocket();
+            yield return PushOutThroughC01(14f);
+        }
+
+        /// <summary>From A's west stop: back to A through C_02 / A_03, then the main solution (connect B, slide onto the plate).</summary>
+        IEnumerator BackToTheMainSolution()
+        {
+            yield return WalkTo(new Vector3(Mathf.Max(Motor.FeetPosition.x, 24.2f), 0f, 16.2f), 0.3f);
+            yield return WalkTo(new Vector3(26.4f, 0f, 16.2f), 0.3f);
+            yield return WalkTo(new Vector3(25.5f, 0f, 11.6f), 0.2f);
+            yield return WalkThrough(new Vector3(25.5f, 0f, 8f), Traversal.TraversalCount + 1, 8f);
+            Assert.AreEqual("Room_A", RoomName);
+            yield return ConnectByInput("Socket_A_01", "Socket_B_01");
+            yield return PushBoxOntoIce();
+            yield return WaitUntil(() => BoxA.Room.RoomId == "Room_B" && !BoxA.IsSliding, 8f);
+            Assert.AreEqual(SandboxSnowInnIceAutoplay.PlateStopX, X(BoxA), 0.02f, "on Plate_B");
+            yield return WaitUntil(() => G.IsPowered("Socket_A_02"), 2f);
+            Assert.IsTrue(G.IsPowered("Socket_A_02"), "the main solution goes on from here");
+        }
+
+        [UnityTest]
+        public IEnumerator C_FollowedThroughA01_PushedBackFromTheSlotEnd_ThenMainSolution()
+        {
+            yield return LoadAndSettle();
+            yield return SlideBoxIntoC(byHand: true);
+            yield return WaitSeconds(1f);
+            Assert.IsFalse(StuckDetector.Active != null && StuckDetector.Active.IsStuck);
+            yield return EnterCThroughA01();
+            yield return PushBackWestFromTheGap();
+            yield return BackToTheMainSolution();
+        }
+
+        [UnityTest]
+        public IEnumerator C_OnlyThroughA03_PushedBack_ThenMainSolution()
+        {
+            yield return LoadAndSettle();
+            Assert.AreNotEqual(PassBlock.None, BoxA.Traversal.PassBlockAt("Socket_A_03"), "boxes never come in through C_02");
+            yield return SlideBoxIntoC(byHand: false);
+            yield return EnterCThroughA03();
+            yield return PushBackWestFromTheGap();
+            yield return BackToTheMainSolution();
+        }
+
+        /// <summary>From on top of a slot wall (the only place beside the box): it moves 0.1 m at most and stays on the line.</summary>
+        [UnityTest]
+        public IEnumerator C_PushedNorthOrSouthToTheEnd_StaysInTheSlot_PushedBack_ThenMainSolution([Values(1f, -1f)] float north)
+        {
+            yield return LoadAndSettle();
+            yield return SlideBoxIntoC(byHand: false);
+            yield return EnterCThroughA03();
+            if (north < 0f)
+            {
+                yield return WalkTo(new Vector3(26.4f, 0f, 16.2f), 0.3f);
+                yield return WalkTo(new Vector3(24f, 0f, 16.2f), 0.3f);
+            }
+            yield return WalkTo(new Vector3(24f, 0f, 14f - north * 0.87f), 0.12f);
+            FaceToward(new Vector3(24f, 0f, 14f + north * 6f));
+            Press(m_Keyboard.wKey);
+            yield return WaitSeconds(1.5f);
             Release(m_Keyboard.wKey);
             yield return WaitSeconds(0.4f);
+            Vector3 box = BoxA.transform.position;
+            Assert.AreEqual("Room_C", BoxA.Room.RoomId);
+            Assert.That(north * (box.z - 14f), Is.InRange(-0.11f, 0.11f), $"held by the slot ({box})");
+            Assert.AreEqual(CSlotStopX, box.x, 0.02f);
+            yield return WalkTo(new Vector3(26.4f, 0f, Motor.FeetPosition.z), 0.3f);
+            yield return PushBackWestFromTheGap();
+            yield return BackToTheMainSolution();
+        }
+
+        [UnityTest]
+        public IEnumerator C_PushedEastToTheCap_PushedBackThroughTheGap_ThenMainSolution()
+        {
+            yield return LoadAndSettle();
+            yield return SlideBoxIntoC(byHand: false);
+            yield return EnterCThroughA03();
+            yield return WalkTo(new Vector3(21.6f, 0f, 12.2f), 0.3f);
+            yield return WalkTo(new Vector3(21.6f, 0f, 14f), 0.15f); // into the doorway pocket (not iced), west of the box
+            FaceToward(new Vector3(30f, 0f, 14f));
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(() => X(BoxA) > CCapStopX - 0.01f, 5f);
+            yield return WaitSeconds(0.5f);
+            Release(m_Keyboard.wKey);
+            yield return WaitSeconds(0.4f);
+            Assert.AreEqual(CCapStopX, X(BoxA), 0.02f, "stopped by the cap: it does not leave the slot");
+            Assert.AreEqual("Room_C", BoxA.Room.RoomId);
+            yield return WalkTo(new Vector3(Motor.FeetPosition.x, 0f, 16.2f), 0.3f);
+            yield return WalkTo(new Vector3(26.4f, 0f, 16.2f), 0.3f);
+            yield return PushBackWestFromTheGap();
+            yield return BackToTheMainSolution();
+        }
+
+        /// <summary>
+        /// The old dead end (the box pushed into C's north-west corner) is gone: from the pocket the box is pushed north as
+        /// far as it goes and the pocket's posts hold it on the door's span, short of the corner; from there it still goes
+        /// out through C_01 and the main solution goes on.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator C_PushedTowardTheNorthWestCorner_HeldByThePocket_PushedBackToA_ThenMainSolution()
+        {
+            yield return LoadAndSettle();
+            yield return SlideBoxIntoC(byHand: false);
+            yield return EnterCThroughA03();
+            yield return SlideBackToThePocket();
+            yield return WalkTo(new Vector3(26.4f, 0f, 12.2f), 0.3f);
+            yield return WalkTo(new Vector3(CPocketX, 0f, 12.2f), 0.3f);
+            yield return WalkTo(new Vector3(CPocketX, 0f, 13.1f), 0.12f);
+            FaceToward(new Vector3(CPocketX, 0f, 20f));
+            Press(m_Keyboard.wKey); // north, toward the corner (a push west would take it out through C_01)
+            yield return WaitSeconds(2.5f);
+            Release(m_Keyboard.wKey);
+            yield return WaitSeconds(0.4f);
+            Vector3 box = BoxA.transform.position;
+            Assert.AreEqual("Room_C", BoxA.Room.RoomId);
+            Assert.LessOrEqual(box.z, 14.61f, $"the pocket's north post holds it on the door's span ({box})");
+            Assert.GreaterOrEqual(box.x, CPocketX - 0.01f, "the doorway clamp holds it off the wall");
+            Assert.IsFalse(StuckDetector.Active != null && StuckDetector.Active.IsStuck);
+            // The pocket is not iced, so the box can be pushed back south onto the door's line from its north side.
+            yield return WalkTo(new Vector3(CPocketX, 0f, 12.2f), 0.3f);
+            yield return WalkTo(new Vector3(26.4f, 0f, 12.2f), 0.3f);
+            yield return WalkTo(new Vector3(26.4f, 0f, 16.2f), 0.3f);
+            yield return WalkTo(new Vector3(CPocketX, 0f, 16.2f), 0.3f);
+            yield return WalkTo(new Vector3(CPocketX, 0f, 15.65f), 0.12f);
+            FaceToward(new Vector3(CPocketX, 0f, 10f));
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(() => BoxA.transform.position.z < 14.03f, 4f);
+            Release(m_Keyboard.wKey);
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual(14f, BoxA.transform.position.z, 0.06f, "recentred on the door's line");
+            Assert.IsFalse(BoxA.IsSliding, "the pocket is not iced");
+            yield return WalkTo(new Vector3(CPocketX, 0f, 16.2f), 0.3f); // around the north side, not across the box
+            yield return WalkTo(new Vector3(26.4f, 0f, 16.2f), 0.3f);
+            yield return PushOutThroughC01(14f);
+            yield return BackToTheMainSolution();
+        }
+
+        /// <summary>Undo after the box has slid into C takes the level back to before the CONNECT A_01 → C_01.</summary>
+        [UnityTest]
+        public IEnumerator C_UndoAfterTheSlide_BackToBeforeTheConnect_ThenMainSolution()
+        {
+            yield return LoadAndSettle();
+            Vector3 home = BoxA.transform.position;
+            yield return SlideBoxIntoC(byHand: true);
+            yield return Undo();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing, 3f);
+            Assert.IsNull(G.PartnerOf("Socket_A_01"), "the CONNECT was undone");
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual("Room_A", BoxA.Room.RoomId);
+            Assert.IsFalse(BoxA.IsSliding);
+            Assert.Less(Vector3.Distance(home, BoxA.transform.position), 0.02f, "Box_A back at its start");
+            Assert.AreEqual("Room_A", RoomName);
+            yield return ConnectByInput("Socket_A_01", "Socket_B_01");
+            yield return PushBoxOntoIce();
+            yield return WaitUntil(() => BoxA.Room.RoomId == "Room_B" && !BoxA.IsSliding, 8f);
+            Assert.AreEqual(SandboxSnowInnIceAutoplay.PlateStopX, X(BoxA), 0.02f, "on Plate_B");
+        }
+
+        /// <summary>
+        /// The solver's sure push: a box held in the doorway pocket against its north wall (C_01 was closed) is pushed out
+        /// from the slot, the player 0.35 m off the box's middle.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator C_BoxInThePocketOffCentre_PushedFromTheSlot_GoesOut()
+        {
+            yield return LoadAndSettle();
+            Assert.IsTrue(Graph.TryConnect("Socket_A_01", "Socket_C_01").Succeeded);
+            RoomShell roomC = Graph.RoomOf("Socket_C_01");
+            BoxA.PlaceSaved(new Vector3(21.5f, BoxA.transform.position.y, 14.6f), Quaternion.identity, roomC);
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual(14.6f, BoxA.transform.position.z, 0.01f, "against the pocket's north wall");
+            yield return EnterCThroughA03();
+            yield return WalkTo(new Vector3(24.2f, 0f, 12.2f), 0.3f); // east of the ice: walk west onto it and into the box
+            yield return WalkTo(new Vector3(24.2f, 0f, 14.2f), 0.12f);
+            FaceToward(new Vector3(18f, 0f, Motor.FeetPosition.z));
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(() => BoxA.Room.RoomId != "Room_C" || BoxA.IsSliding, 5f);
+            Release(m_Keyboard.wKey);
+            yield return WaitUntil(() => BoxA.Room.RoomId == "Room_A", 5f);
+            Assert.AreEqual("Room_A", BoxA.Room.RoomId, $"out through C_01 (box at {BoxA.transform.position})");
         }
 
         [UnityTest]

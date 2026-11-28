@@ -227,17 +227,47 @@ class SandboxSnowInnIceTests(unittest.TestCase):
         self.assertTrue(r.accepted, r.reason)
         self.assertEqual('B_plate', r.state.boxes[0], 'a push through a door onto ice slides on')
 
-    def test_wrong_route_c_recovers_only_through_the_nudge(self):
+    def test_wrong_route_c_slides_along_the_slot_and_back_out(self):
         l = self.level
         s = l.replay(l.initial(), ('connect', 'Socket_A_01', 'Socket_C_01')).state
         s = l.replay(s, ('box', 'Box_A', 'start', 'A_on_ice')).state
-        self.assertEqual('C_arrival', s.boxes[0])
-        r = l.replay(s, ('traverse', 'Socket_A_01', 'Socket_C_01'))
-        self.assertTrue(r.accepted, r.detail)
-        self.assertEqual('C_nudge', r.state.boxes[0])
+        self.assertEqual('C_slot_stop', s.boxes[0], 'slid in along the slot to the end of C\'s ice')
+        s = l.replay(s, ('traverse', 'Socket_A_03', 'Socket_C_02')).state
+        r = l.replay(s, ('box', 'Box_A', 'C_slot_stop', 'C_push_west'))
+        self.assertTrue(r.accepted, r.reason)
+        self.assertEqual('C_pocket', r.state.boxes[0], 'slides back to the end of the ice, in front of C_01')
         r = l.replay(r.state, ('box-via', 'Box_A', 'Socket_C_01', 'Socket_A_01'))
         self.assertTrue(r.accepted, r.reason)
+        self.assertEqual('A_west_stop', r.state.boxes[0], 'pushed out through C_01, it slides on along A\'s strip')
+
+    def test_c_closed_door_holds_the_box_in_the_pocket_then_it_goes_out(self):
+        l = self.level
+        s = l.replay(l.initial(), ('connect', 'Socket_A_01', 'Socket_C_01')).state
+        s = l.replay(s, ('box', 'Box_A', 'start', 'A_on_ice')).state
+        s = l.replay(s, ('connect', 'Socket_A_01', 'Socket_B_01')).state
+        s = l.replay(s, ('traverse', 'Socket_A_03', 'Socket_C_02')).state
+        r = l.replay(s, ('box', 'Box_A', 'C_slot_stop', 'C_push_west'))
+        self.assertTrue(r.accepted, r.reason)
+        self.assertEqual('C_pocket', r.state.boxes[0], 'C_01 sealed: the room clamp holds it')
+        s = l.replay(r.state, ('connect', 'Socket_C_01', 'Socket_A_01')).state
+        r = l.replay(s, ('box-via', 'Box_A', 'Socket_C_01', 'Socket_A_01'))
+        self.assertTrue(r.accepted, r.reason)
         self.assertEqual('A_west_stop', r.state.boxes[0])
+
+    def test_room_c_every_push_recoverable(self):
+        import ch6_room_pushes
+        with open(DATA / 'Sandbox_SnowInn_Ice_01.json') as f:
+            level = json.load(f)
+        r = ch6_room_pushes.check(level, 'Room_C', 'Socket_C_01')
+        self.assertGreater(r['reachable'], 100)
+        self.assertEqual([], r['dead'])
+
+    def test_room_pushes_finds_the_corner_in_a_plain_room(self):
+        import ch6_room_pushes
+        level = {'rooms': [{'roomId': 'Room_P', 'size': {'x': 4, 'y': 4, 'z': 4},
+                            'doors': [{'socketId': 'P_W', 'wall': 'West', 'offset': 0}]}]}
+        r = ch6_room_pushes.check(level, 'Room_P', 'P_W')
+        self.assertTrue(any(abs(c[0]) > 1.45 and abs(c[1]) > 1.45 for c, _ in r['dead']), 'a box in a corner is dead')
 
     def test_rotatable_room_ice_only_active_when_facing_up(self):
         l = self.level
