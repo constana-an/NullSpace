@@ -54,7 +54,7 @@ namespace NullSpace.EditorTools
             {
                 IceRect rect = IceRect.LocalFor(room, floor);
                 BuildIceFloor(floor.id, rect, points, geometry, roomRoot, material, cube);
-                // W2 / W2p 实施记录: the ice continues over the sills of the wall doors it touches (half the wall each side).
+                // W2 / W2p 实施记录: the ice continues over the sills of the wall doors it touches (the whole wall thickness).
                 foreach (var (socketId, center, size) in floor.Thresholds(room))
                     BuildIceFloor(floor.id + "_" + socketId,
                         new IceRect(center, Quaternion.identity, new Vector2(size.x, size.z) * 0.5f),

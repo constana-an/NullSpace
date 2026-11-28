@@ -513,10 +513,10 @@ namespace NullSpace.Rooms
         /// <summary>
         /// Ch6 §2.4 (W2p 实施记录): the strips of door threshold this Floor ice continues onto, room-local
         /// (centre on the floor plane, full size; y = 0). For every upright wall door at floor level whose sill the
-        /// rectangle touches, the part of the sill the rectangle spans, from the wall's inner surface to its centre
-        /// plane (half the wall thickness: the other half belongs to the room on the other side, which registers it
-        /// when its own ice touches the door). Without it the floor inside the wall thickness is not ice and a body
-        /// sliding through brakes hard at the threshold. Empty for non-Floor faces.
+        /// rectangle touches, the part of the sill the rectangle spans, through the whole wall thickness. Without it
+        /// the floor inside the wall is not ice and a body sliding through brakes hard at the threshold. Past the
+        /// centre plane too: the door takes the player once per frame, after all of the motor's sub-steps, so below
+        /// 60 fps some sub-steps stand on the outer half of the sill. Empty for non-Floor faces.
         /// </summary>
         public List<(string socketId, Vector3 center, Vector3 size)> Thresholds(RoomLayout room)
         {
@@ -540,7 +540,7 @@ namespace NullSpace.Rooms
                 float lo = Mathf.Max(along0, pivotAlong + door.offset - door.width * 0.5f);
                 float hi = Mathf.Min(along1, pivotAlong + door.offset + door.width * 0.5f);
                 if (hi - lo <= 1e-3f) continue;
-                float depth = t * 0.5f;
+                float depth = t;
                 float mid = (inner + depth * 0.5f) * (alongX ? n.z : n.x);
                 Vector3 c = alongX ? new Vector3((lo + hi) * 0.5f, y, mid) : new Vector3(mid, y, (lo + hi) * 0.5f);
                 Vector3 sz = alongX ? new Vector3(hi - lo, 0f, depth) : new Vector3(depth, 0f, hi - lo);

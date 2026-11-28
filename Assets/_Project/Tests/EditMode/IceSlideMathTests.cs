@@ -154,14 +154,14 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void Thresholds_TouchingNotTouchingAndPartialOverlap()
         {
-            // Touching East wall (x=3.0) at D_E (z in [-1.1, 1.1]) -> threshold of width 1.2, depth wallThickness/2 = 0.125.
+            // Touching East wall (x=3.0) at D_E (z in [-1.1, 1.1]) -> threshold of width 1.2, depth wallThickness = 0.25.
             LevelLayout full = LevelLayout.FromJson(ThresholdTemplate);
             RoomLayout roomFull = full.rooms[0];
             List<(string socketId, Vector3 center, Vector3 size)> tFull = roomFull.iceFloors[0].Thresholds(roomFull);
             Assert.AreEqual(1, tFull.Count);
             Assert.AreEqual("D_E", tFull[0].socketId);
-            AssertVec3(new Vector3(3.0625f, 0f, 0f), tFull[0].center, "centred between inner x=3.0 and wall centre x=3.125");
-            AssertVec3(new Vector3(roomFull.wallThickness * 0.5f, 0f, 1.2f), tFull[0].size);
+            AssertVec3(new Vector3(3.125f, 0f, 0f), tFull[0].center, "centred in the wall, x 3.0 ... 3.25");
+            AssertVec3(new Vector3(roomFull.wallThickness, 0f, 1.2f), tFull[0].size);
 
             // Not touching East wall (x in [-0.5, 2.5]) -> none.
             LevelLayout gap = LevelLayout.FromJson(ThresholdTemplate.Replace(@"""x"": 1.5", @"""x"": 1.0"));
@@ -175,8 +175,8 @@ namespace NullSpace.Tests.EditMode
             List<(string socketId, Vector3 center, Vector3 size)> tPartial = roomPartial.iceFloors[0].Thresholds(roomPartial);
             Assert.AreEqual(1, tPartial.Count);
             Assert.AreEqual("D_E", tPartial[0].socketId);
-            AssertVec3(new Vector3(3.0625f, 0f, 0.55f), tPartial[0].center);
-            AssertVec3(new Vector3(roomPartial.wallThickness * 0.5f, 0f, 1.1f), tPartial[0].size);
+            AssertVec3(new Vector3(3.125f, 0f, 0.55f), tPartial[0].center);
+            AssertVec3(new Vector3(roomPartial.wallThickness, 0f, 1.1f), tPartial[0].size);
         }
 
         // ---------------------------------------------------------------- ValidateIceFloors

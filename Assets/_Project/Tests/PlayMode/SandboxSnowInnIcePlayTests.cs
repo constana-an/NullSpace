@@ -88,7 +88,8 @@ namespace NullSpace.Tests.PlayMode
 
             // The box is flush with C's wall (and C_01 is disarmed for it), so nobody can get behind it. Following it through
             // A_01 nudges it 1 m inward; then walk round it and push it back west through C_01.
-            yield return WalkTo(new Vector3(4f, 0f, 2.5f), 0.2f);
+            // From the wood west of the strip straight along the slot: nothing can stop precisely on the ice (§2.4b).
+            yield return WalkTo(SandboxSnowInnIceAutoplay.BehindBox, 0.2f);
             yield return WalkThrough(new Vector3(8f, 0f, 2.5f), Traversal.TraversalCount + 1, 8f);
             Assert.AreEqual("Room_C", RoomName);
             Assert.AreEqual(1, BoxA.NudgeCount, "the player's arrival nudged the box");
@@ -247,12 +248,194 @@ namespace NullSpace.Tests.PlayMode
             Object.Destroy(platform);
         }
 
+        // ---- integration gaps (W2 + W2p) ----
+
+        /// <summary>
+        /// The player glides (no input) from A's check area through A_05 into D. Nothing may brake at groundDeceleration
+        /// (40 m/s²) on the generated sill ice, so the glide ends where one uninterrupted glide would. At 20 fps the motor
+        /// runs several sub-steps per frame and can be past the wall's centre plane before the door takes it.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator PlayerGlide_AcrossTheSillIce_IsNotBraked([Values(60, 20)] int fps)
+        {
+            yield return LoadAndSettle();
+            Motor.Teleport(new Vector3(0f, 0f, -3f), Quaternion.LookRotation(Vector3.back));
+            Traversal.ResetState();
+            yield return WaitSeconds(0.3f);
+            float capture = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / fps;
+            try
+            {
+                yield return null;
+                int seamless = Traversal.SeamlessPassCount;
+                Motor.Place(Motor.transform.position, Motor.transform.rotation, Vector3.back * 4f);
+                float last = 4f, worst = 0f, worstZ = 0f, atDoor = 0f;
+                float end = RobotTime + 6f;
+                while (RobotTime < end)
+                {
+                    yield return null;
+                    float v = Motor.HorizontalSpeed;
+                    float rate = (last - v) / Time.deltaTime;
+                    if (v > 0f && rate > worst) { worst = rate; worstZ = Motor.FeetPosition.z; }
+                    if (atDoor == 0f && Traversal.SeamlessPassCount > seamless) atDoor = v;
+                    last = v;
+                    if (v == 0f) break;
+                }
+                Assert.AreEqual(seamless + 1, Traversal.SeamlessPassCount, $"one pass (at {Motor.FeetPosition})");
+                Assert.AreEqual("Room_D", RoomName);
+                Assert.Less(worst, Motor.Tuning.iceDeceleration + 0.5f, $"braked hard at z {worstZ:F3} (fps {fps})");
+                Assert.Greater(atDoor, 2.5f, "speed carried over the sill");
+            }
+            finally
+            {
+                Time.captureDeltaTime = capture;
+            }
+        }
+
+        static IEnumerator Undo()
+        {
+            int before = Puzzle.UndoCount;
+            Puzzle.RequestUndo();
+            yield return WaitUntil(() => Puzzle.UndoCount == before + 1, 3f);
+            Assert.AreEqual(before + 1, Puzzle.UndoCount);
+        }
+
+        [UnityTest]
+        public IEnumerator UndoMidSlide_ToARestingPoint_BoxBackAtRest()
+        {
+            yield return LoadAndSettle();
+            Vector3 home = BoxA.transform.position;
+            Motor.Teleport(new Vector3(-4.5f, 0f, -2f), Quaternion.identity);
+            Assert.IsTrue(Graph.TryConnect("Socket_A_01", "Socket_B_01").Succeeded);
+            ScriptedPushOntoIce(BoxA);
+            yield return WaitSeconds(0.4f);
+            Assert.IsTrue(BoxA.IsSliding);
+            yield return Undo();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing, 3f);
+            Assert.IsNull(G.PartnerOf("Socket_A_01"), "the CONNECT was undone");
+            yield return WaitSeconds(1f);
+            Assert.IsFalse(BoxA.IsSliding, "the point was recorded before the push: no slide");
+            Assert.Less(Vector3.Distance(home, BoxA.transform.position), 0.02f, "back at rest and staying there");
+        }
+
+        [UnityTest]
+        public IEnumerator UndoMidSlide_ToASlidingPoint_SlidesOnFromThere_ThroughTheRestoredLink()
+        {
+            yield return LoadAndSettle();
+            Motor.Teleport(new Vector3(-4.5f, 0f, -2f), Quaternion.identity);
+            Assert.IsTrue(Graph.TryConnect("Socket_A_01", "Socket_B_01").Succeeded);
+            ScriptedPushOntoIce(BoxA);
+            yield return WaitSeconds(0.4f);
+            Vector3 at = BoxA.transform.position, velocity = BoxA.SlideVelocity;
+            Assert.IsTrue(Graph.TryConnect("Socket_A_01", "Socket_C_01").Succeeded); // recorded while the box slides
+            yield return WaitSeconds(0.4f);
+            Assert.IsTrue(BoxA.IsSliding && X(BoxA) > at.x + 0.5f, "slid on after the re-route");
+            Vector3 restored = Vector3.zero, restoredVelocity = Vector3.zero;
+            Puzzle.Undone += () => { restored = BoxA.transform.position; restoredVelocity = BoxA.SlideVelocity; };
+            yield return Undo();
+            Assert.Less(Vector3.Distance(at, restored), 0.01f, "back where the box was at the CONNECT");
+            Assert.Less(Vector3.Distance(velocity, restoredVelocity), 1e-4f, "with its slide");
+            Assert.AreEqual("Socket_B_01", G.PartnerOf("Socket_A_01"));
+            yield return WaitUntil(() => BoxA.Room.RoomId != "Room_A", 8f);
+            yield return WaitStopped(BoxA);
+            Assert.AreEqual("Room_B", BoxA.Room.RoomId, "the restored link decides");
+            Assert.AreEqual(SandboxSnowInnIceAutoplay.PlateStopX, X(BoxA), 0.02f);
+        }
+
+        /// <summary>
+        /// C reached only through A_03: C_01 is still disarmed for the box (it lies against that wall), so pushing it west does
+        /// nothing. Leaving it there costs nothing: following it through A_01 still nudges it.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator BoxInC_ReachedOnlyThroughA03_PushWestIsRefused_A01StillRecoversIt()
+        {
+            yield return LoadAndSettle();
+            yield return SlideBoxIntoC_AndEnterThroughA03();
+            yield return PushBoxInC(new Vector3(23.2f, 0f, 14f), Vector3.left, () => false, 1.5f);
+            Assert.AreEqual("Room_C", BoxA.Room.RoomId);
+            Assert.IsFalse(BoxA.Traversal.IsArmed("Socket_C_01"), "the box never left the doorway");
+            Assert.AreEqual(21.5f, X(BoxA), 0.05f, "still against the wall");
+
+            // Back to A through C_02, then in through A_01.
+            yield return WalkTo(new Vector3(25.5f, 0f, 12.4f), 0.2f);
+            yield return WalkThrough(new Vector3(25.5f, 0f, 8f), Traversal.TraversalCount + 1, 8f);
+            yield return WalkTo(new Vector3(-3.5f, 0f, 0f), 0.3f);
+            yield return WalkTo(SandboxSnowInnIceAutoplay.BehindBox, 0.2f);
+            yield return WalkThrough(new Vector3(8f, 0f, 2.5f), Traversal.TraversalCount + 1, 8f);
+            Assert.AreEqual("Room_C", RoomName);
+            Assert.AreEqual(1, BoxA.NudgeCount, "the arrival through A_01 moves it off the wall");
+        }
+
+        /// <summary>
+        /// KNOWN LIMITATION, recorded for the level design (not a wanted rule): pushed sideways along C's west wall, the box
+        /// re-arms C_01 only when it is too close to the corner for the player to get behind it, and it is then outside the
+        /// A_01 exit box, so nothing nudges it any more. Only Undo / Reset bring it back. Change this test with the sandbox.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator BoxInC_PushedSidewaysAlongTheWall_IsLostUntilReset_KnownLimitation()
+        {
+            yield return LoadAndSettle();
+            yield return SlideBoxIntoC_AndEnterThroughA03();
+            yield return PushBoxInC(new Vector3(21.5f, 0f, 12.3f), Vector3.forward,
+                () => BoxA.Traversal.IsArmed("Socket_C_01"), 5f);
+            Vector3 box = BoxA.transform.position;
+            Assert.IsTrue(BoxA.Traversal.IsArmed("Socket_C_01"), $"left the doorway (box {box})");
+            float gap = 17f - (box.z + 0.5f);
+            Assert.Less(gap, 2f * Motor.Tuning.radius, $"the player does not fit behind it (box {box})");
+
+            // Try anyway: along the north wall into the gap.
+            yield return PushBoxInC(new Vector3(23.2f, 0f, 16.5f), Vector3.left, () => false, 2f);
+            Assert.Greater(Motor.FeetPosition.x, 21.9f, "cannot get between the box and the wall");
+            Assert.Less(Vector3.Distance(box, BoxA.transform.position), 0.1f, "the box is still there");
+
+            // The A_01 arrival does not nudge it either: it is outside the exit box.
+            Motor.Teleport(new Vector3(4.5f, 0f, 2.5f), Quaternion.LookRotation(Vector3.right));
+            Traversal.ResetState();
+            yield return WaitSeconds(0.3f);
+            yield return WalkThrough(new Vector3(8f, 0f, 2.5f), Traversal.TraversalCount + 1, 8f);
+            Assert.AreEqual("Room_C", RoomName);
+            Assert.AreEqual(0, BoxA.NudgeCount, "no nudge");
+
+            int resets = Puzzle.ResetCount;
+            Puzzle.RequestReset();
+            yield return WaitUntil(() => Puzzle.ResetCount > resets && Puzzle.State == PuzzleState.Playing, 3f);
+            Assert.AreEqual("Room_A", BoxA.Room.RoomId, "Reset brings it back");
+        }
+
+        IEnumerator SlideBoxIntoC_AndEnterThroughA03()
+        {
+            Assert.IsTrue(Graph.TryConnect("Socket_A_01", "Socket_C_01").Succeeded);
+            ScriptedPushOntoIce(BoxA);
+            yield return WaitUntil(() => BoxA.Room.RoomId == "Room_C", 8f);
+            yield return WaitStopped(BoxA);
+            Assert.AreEqual("Room_C", BoxA.Room.RoomId);
+            yield return WalkTo(new Vector3(-3.5f, 0f, 0f), 0.3f);
+            yield return WalkTo(new Vector3(-3.5f, 0f, 3.9f), 0.2f);
+            yield return WalkThrough(new Vector3(-3.5f, 0f, 8f), Traversal.TraversalCount + 1, 8f);
+            Assert.AreEqual("Room_C", RoomName, "through A_03 / C_02");
+            Assert.AreEqual(0, BoxA.NudgeCount);
+        }
+
+        /// <summary>Walks (along C's free east and south sides) to <paramref name="from"/> and holds W along
+        /// <paramref name="dir"/> until <paramref name="done"/> or the time is up.</summary>
+        IEnumerator PushBoxInC(Vector3 from, Vector3 dir, System.Func<bool> done, float seconds)
+        {
+            yield return WalkTo(new Vector3(23.2f, 0f, 12.3f), 0.2f);
+            yield return WalkTo(from, 0.12f);
+            FaceToward(Motor.FeetPosition + dir * 5f);
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(done, seconds);
+            Release(m_Keyboard.wKey);
+            yield return WaitSeconds(0.4f);
+        }
+
         [UnityTest]
         public IEnumerator Thresholds_AreIce_PlayerRegistry()
         {
             yield return LoadAndSettle();
-            // The floor inside A_01's wall thickness (x 6 … 6.125) counts as ice; just past the wall centre plane it does not.
-            Assert.IsTrue(IceSurfaces.IsIceAt(new Vector3(6.06f, 0f, 2.5f), Vector3.up), "A side of the A_01 sill");
+            // The floor inside A_01's wall thickness (x 6 … 6.25) counts as ice, past the wall's centre plane too.
+            Assert.IsTrue(IceSurfaces.IsIceAt(new Vector3(6.06f, 0f, 2.5f), Vector3.up), "inner half of the A_01 sill");
+            Assert.IsTrue(IceSurfaces.IsIceAt(new Vector3(6.2f, 0f, 2.5f), Vector3.up), "outer half of the A_01 sill");
             Assert.IsFalse(IceSurfaces.IsIceAt(new Vector3(6.06f, 0f, 3.3f), Vector3.up), "only where the strip meets the door");
             Assert.IsTrue(IceSurfaces.IsIceAt(new Vector3(0f, 0f, -5.06f), Vector3.up), "A_05 sill (player area)");
             Assert.IsTrue(IceSurfaces.IsIceAt(new Vector3(0f, 0f, -10.94f), Vector3.up), "D_01 sill (D side)");

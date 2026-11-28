@@ -95,7 +95,7 @@ def _thresholds_for_floor(room, c_local, sz_local):
         hi = min(along1, door.offset + door.w * 0.5)
         if hi - lo <= THRESHOLD_TOUCH:
             continue
-        depth = t * 0.5
+        depth = t  # the whole wall (C# IceFloorLayout.Thresholds)
         mid = (inner + depth * 0.5) * (n[2] if along_x else n[0])
         tc = np.array([(lo + hi) * 0.5, 0.0, mid]) if along_x else np.array([mid, 0.0, (lo + hi) * 0.5])
         tsz = np.array([hi - lo, 0.0, depth]) if along_x else np.array([depth, 0.0, hi - lo])
