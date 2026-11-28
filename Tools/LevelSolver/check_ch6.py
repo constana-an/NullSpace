@@ -12,7 +12,7 @@ import numpy as np
 from check_ch5 import (
     Pairs, _as_pairs, Ch5Error, VECTOR,
     fnum, fvec, g, v3, kind, local_up, outward_normal, opening_center, door_dims,
-    SIDES, ROOM_OVERLAP_TOLERANCE, intersects,
+    SIDES, ROOM_OVERLAP_TOLERANCE, intersects, is_rotatable, door_cut,
 )
 
 CH6_KEYS = ('"ice"', '"iceFloors"', '"standingDoors"')
@@ -26,6 +26,10 @@ MIN_MELT_SECONDS = 0.25
 MAX_MELT_SECONDS = 5.0
 OPENING_EXTRUSION_DEPTH = 0.5
 DEFAULT_SLIDE_SPEED = 3.0    # LevelLayout.DefaultSlideSpeed
+MIN_SLIDE_SPEED = 1.0
+MAX_SLIDE_SPEED = 6.0
+ICE_FLOOR_TOUCH = 1e-3
+FACE_NAMES = {'floor': 'Floor', 'ceiling': 'Ceiling', 'north': 'North', 'south': 'South', 'east': 'East', 'west': 'West'}
 
 
 class Ch6Error(Ch5Error):
@@ -341,8 +345,75 @@ def _can_receive_steam(target_rid, entry_door, steam_doors, connections, zones, 
     return False
 
 
+def _face_project(side, center, size):
+    c = np.asarray(center, float)
+    ext = np.abs(np.asarray(size, float)) * (1.0 - np.abs(np.array(SIDES[side], float)))
+    lo = c - ext * 0.5
+    hi = c + ext * 0.5
+    if side in ('Floor', 'Ceiling'):
+        return float(lo[0]), float(lo[2]), float(hi[0]), float(hi[2])
+    if side in ('North', 'South'):
+        return float(lo[0]), float(lo[1]), float(hi[0]), float(hi[1])
+    return float(lo[2]), float(lo[1]), float(hi[2]), float(hi[1])
+
+
+def _rect_overlaps(a, b):
+    return a[2] > b[0] and a[0] < b[2] and a[3] > b[1] and a[1] < b[3]
+
+
 def check_ice_floors(level, warnings):
-    """§2.3 (W2). P0: accepts everything."""
+    """§2.3 (W2): ids, face, rectangle inside face, no overlap with doors or other ice floors, non-Floor only in rotatable rooms, slideSpeed in [1, 6]."""
+    lid = level.get('levelId', '?')
+    ss = level.get('slideSpeed', DEFAULT_SLIDE_SPEED)
+    if ss is None:
+        ss = DEFAULT_SLIDE_SPEED
+    if isinstance(ss, bool) or not isinstance(ss, (int, float)) or math.isnan(ss) or ss < MIN_SLIDE_SPEED or ss > MAX_SLIDE_SPEED:
+        raise Ch6Error(f"Level '{lid}': slideSpeed {fnum(ss) if isinstance(ss, (int, float)) and not isinstance(ss, bool) else ss} must be in [1, 6].")
+
+    ids = set()
+    for room in level.get('rooms') or []:
+        if not room:
+            continue
+        rid = room.get('roomId')
+        rs = v3(room.get('size'))
+        rotatable = is_rotatable(room)
+        placed = []
+        for i, floor in enumerate(room.get('iceFloors') or []):
+            if not floor or not floor.get('id'):
+                raise Ch6Error(f"Level '{lid}' room '{rid}' ice floor '#{i}': is missing 'id'.")
+            fid = floor['id']
+            prefix = f"Level '{lid}' room '{rid}' ice floor '{fid}'"
+            if fid in ids:
+                raise Ch6Error(f"{prefix}: duplicate ice floor id '{fid}'.")
+            ids.add(fid)
+
+            raw_face = floor.get('face')
+            if not raw_face:
+                side = 'Floor'
+            else:
+                side = FACE_NAMES.get(str(raw_face).lower())
+                if side is None:
+                    raise Ch6Error(f"{prefix}: Ice floor '{fid}' has unknown face '{raw_face}' (Floor | Ceiling | North | South | East | West).")
+            if side != 'Floor' and not rotatable:
+                raise Ch6Error(f"{prefix}: face '{side}' is never underfoot in a room that cannot rotate (only Floor ice outside rotatable rooms).")
+            if side == 'Ceiling' and not room.get('ceiling'):
+                raise Ch6Error(f"{prefix}: is on the ceiling, but the room has none.")
+
+            rect = _face_project(side, v3(floor.get('center')), v3(floor.get('size')))
+            if not all(math.isfinite(v) for v in rect) or rect[2] - rect[0] <= 0.0 or rect[3] - rect[1] <= 0.0:
+                raise Ch6Error(f"{prefix}: size must be positive in the plane of the {side} face.")
+            shrunk = (rect[0] + ICE_FLOOR_TOUCH, rect[1] + ICE_FLOOR_TOUCH, rect[2] - ICE_FLOOR_TOUCH, rect[3] - ICE_FLOOR_TOUCH)
+            face_bounds = _face_project(side, (0.0, float(rs[1]) * 0.5, 0.0), rs)
+            if not (shrunk[0] >= face_bounds[0] and shrunk[2] <= face_bounds[2]
+                    and shrunk[1] >= face_bounds[1] and shrunk[3] <= face_bounds[3]):
+                raise Ch6Error(f"{prefix}: rectangle must lie inside the {side} face of the room.")
+            for door in room.get('doors') or []:
+                if door and door.get('wall') == side and _rect_overlaps(shrunk, _face_project(side, *door_cut(room, door))):
+                    raise Ch6Error(f"{prefix}: overlaps the opening of door '{door.get('socketId')}' (it may only touch its sill).")
+            for other_side, other_rect, other_id in placed:
+                if other_side == side and _rect_overlaps(shrunk, other_rect):
+                    raise Ch6Error(f"{prefix}: overlaps ice floor '{other_id}' on the {side} face.")
+            placed.append((side, rect, fid))
 
 
 def check_standing_doors(level, warnings):

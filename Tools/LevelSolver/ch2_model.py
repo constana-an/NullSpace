@@ -102,6 +102,8 @@ class Ch2Model:
             raise ValueError(f'Ch2 plates need a fixture face or sidecar room/normal: {sorted(memberships - self.plate_frames.keys())}')
         if self.player_start is None or set(l.doors) - self.player_arrivals.keys():
             l.warnings.append('ch2: player exit occupancy is unverified where playerStart/playerArrivals are absent; room-only player is assumed clear. Declare playerSpots for occupancy proofs.')
+        from ch6_slide import has_ice_floors, SlideHelper
+        self.slide = SlideHelper(self) if has_ice_floors(l.raw) else None
 
     def validate_conditions(self, row):
         for rid, poses in row.get('poses', {}).items():
@@ -381,6 +383,9 @@ class Ch2Model:
             if any(overlaps(c, l.objects[bid].get('size', 1) / 2, lo, hi) for _, _, lo, hi, _ in self.colliders(state, rid, bid)):
                 return rejected('ExitBlocked', 'push destination occupied')
             state = self.place(state, bid, new)
+            if self.slide:
+                state, slide_events = self.slide.after_push(state, bid, old, new)
+                events.extend(slide_events)
         elif verb == 'box-via':
             _, bid, a, b = move
             if not l.raw.get('objectTraversal'):
@@ -402,7 +407,11 @@ class Ch2Model:
             crossing = c - source['normal'] * np.dot(c - source['center'], source['normal'])
             arrival = object_exit_position(source, target, crossing, l.objects[bid].get('size', 1))
             events.append(dict(box=bid, source=a, target=b, automatic=False, arrival=arrival.tolist()))
-            state = self.settle_box(state, bid, l.doors[b].room.rid, arrival, set(state.disarmed[i]) | {b}, events)
+            slid = None
+            if self.slide:
+                slid, slide_events = self.slide.after_box_via(state, bid, a, b, c, arrival)
+                events.extend(slide_events)
+            state = slid if slid is not None else self.settle_box(state, bid, l.doors[b].room.rid, arrival, set(state.disarmed[i]) | {b}, events)
         elif verb == 'walk':
             data = self.player_spots[move[2]]
             center = l.rooms[data['room']].pos + v3(data['center'])

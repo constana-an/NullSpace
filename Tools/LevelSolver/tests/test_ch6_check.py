@@ -249,5 +249,67 @@ class Ch6SteamAndIceTests(unittest.TestCase):
         self.expect_err(zoned, 'Ch6_IceVal', 'Room_R', 'Ice_R_1')
 
 
+ICE_FLOOR_VAL_BASE = """{
+  "levelId": "Ch6_IceFVal",
+  "playerSpawn": { "position": { "x": 0, "y": 0, "z": 0 } },
+  "slideSpeed": 3.0,
+  "rooms": [
+    { "roomId": "Room_V", "position": { "x": 0, "y": 0, "z": 0 }, "size": { "x": 6, "y": 4, "z": 6 },
+      "doors": [ { "socketId": "D_E", "wall": "East", "offset": 0, "kind": "Fixed" } ],
+      "iceFloors": [
+        { "id": "IceF_1", "face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 } }
+      ] }
+  ]
+}"""
+
+
+class Ch6IceFloorValidationTests(unittest.TestCase):
+    def expect_err(self, text, *fragments):
+        with self.assertRaises(check_level_json.Err) as caught:
+            run(text)
+        for f in fragments:
+            self.assertIn(f, str(caught.exception))
+
+    def test_sandbox_snow_inn_ice_01_validates(self):
+        path = os.path.join(LEVELS, 'Sandbox_SnowInn_Ice_01.json')
+        with open(path) as f:
+            text = f.read()
+        home, _ = run(text)
+        self.assertEqual('Room_A', home)
+
+    def test_valid_touching_sill_and_slide_speed_bounds(self):
+        run(ICE_FLOOR_VAL_BASE)
+        run(ICE_FLOOR_VAL_BASE.replace('"slideSpeed": 3.0', '"slideSpeed": 1.0'))
+        run(ICE_FLOOR_VAL_BASE.replace('"slideSpeed": 3.0', '"slideSpeed": 6.0'))
+        self.expect_err(ICE_FLOOR_VAL_BASE.replace('"slideSpeed": 3.0', '"slideSpeed": 0.5'), 'Ch6_IceFVal', 'slideSpeed')
+        self.expect_err(ICE_FLOOR_VAL_BASE.replace('"slideSpeed": 3.0', '"slideSpeed": 7'), 'Ch6_IceFVal', 'slideSpeed')
+
+    def test_ice_floor_rules_negative(self):
+        self.expect_err(ICE_FLOOR_VAL_BASE.replace('"id": "IceF_1", ', ''), 'Ch6_IceFVal', 'Room_V', '#0')
+        dup = ICE_FLOOR_VAL_BASE.replace(
+            '{ "id": "IceF_1", "face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 } }',
+            '{ "id": "IceF_1", "face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 } },\n'
+            '{ "id": "IceF_1", "face": "Floor", "center": { "x": -1.5, "y": 0, "z": 0 }, "size": { "x": 1.0, "y": 0, "z": 1.0 } }'
+        )
+        self.expect_err(dup, 'Ch6_IceFVal', 'Room_V', 'IceF_1', 'duplicate')
+        self.expect_err(ICE_FLOOR_VAL_BASE.replace('"x": 1.5', '"x": 2.0'), 'Ch6_IceFVal', 'Room_V', 'IceF_1', 'inside the Floor face')
+        self.expect_err(
+            ICE_FLOOR_VAL_BASE.replace('"face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 }',
+                                       '"face": "North", "center": { "x": 0, "y": 2.0, "z": 0 }, "size": { "x": 2.0, "y": 1.0, "z": 0 }'),
+            'Ch6_IceFVal', 'Room_V', 'IceF_1', 'cannot rotate'
+        )
+        with_hatch = (ICE_FLOOR_VAL_BASE
+                      .replace('"wall": "East", "offset": 0, "kind": "Fixed"',
+                               '"wall": "Floor", "offset": 0, "offsetZ": 0, "up": "North", "kind": "Fixed"')
+                      .replace('"x": 1.5', '"x": 0.0'))
+        self.expect_err(with_hatch, 'Ch6_IceFVal', 'Room_V', 'IceF_1', 'overlaps the opening of door')
+        overlap = ICE_FLOOR_VAL_BASE.replace(
+            '{ "id": "IceF_1", "face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 } }',
+            '{ "id": "IceF_1", "face": "Floor", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 3.0, "y": 0, "z": 1.2 } },\n'
+            '{ "id": "IceF_2", "face": "Floor", "center": { "x": 0.5, "y": 0, "z": 0 }, "size": { "x": 1.0, "y": 0, "z": 1.0 } }'
+        )
+        self.expect_err(overlap, 'Ch6_IceFVal', 'Room_V', 'IceF_2', 'overlaps ice floor')
+
+
 if __name__ == '__main__':
     unittest.main()
