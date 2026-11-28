@@ -17,6 +17,10 @@
 //                   chapter "glowing = walkable")
 //   _LightSolid = 1 light is the floor: the slab is warm lit stone, the void a dark haze
 //   _FogLayer = 1   one of the pit's depth-fog sheets: flat colour over chasm cells only (compiled pits hide them)
+//   night (B2, Playtest_Ch5_ExpertReview_v1; _BoulleeNight = 1, Rendering/BoulleeNightLight) a walkable slab is moon-white
+//                   stone (_NightStone at least) with a moon-white lip and the dark contact band of its thickness, for
+//                   both rules, so the walkway always reads brighter than the pit. Day path unchanged (branch on the
+//                   global). A surface that is fog takes SHD_Boullee_NightFog instead (Rendering/BoulleeNightFog).
 // Hand-written HLSL (project rule: no Shader Graph).
 Shader "NullSpace/SHD_Boullee_ShadowSurface"
 {
@@ -57,6 +61,8 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
         _LightSolid ("Light is floor", Float) = 0
         _PreviewOn ("Preview on", Float) = 0
         _FogLayer ("Pit fog layer", Float) = 0
+        _NightStone ("B2 night: the slab's moon-white stone (linear radiance, before exposure)", Color) = (0.20, 0.22, 0.27, 1)
+        _NightLip ("B2 night: the slab's lip", Color) = (0.50, 0.55, 0.66, 1)
     }
     SubShader
     {
@@ -76,6 +82,7 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
             SAMPLER(sampler_linear_clamp);
             TEXTURE2D(_SlabTex); SAMPLER(sampler_SlabTex);
             TEXTURE2D(_SlabTrim);
+            float _BoulleeNight;       // B2: global (Rendering/BoulleeNightLight)
             float _BoulleeCapturing;   // A14: set by Rendering/BoulleeThroughViewRig while a film / probe capture renders
             CBUFFER_START(UnityPerMaterial)
                 float4 _ShadowMask_ST;
@@ -104,6 +111,8 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 float _LightSolid;
                 float _PreviewOn;
                 float _FogLayer;
+                half4 _NightStone;
+                half4 _NightLip;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; };
@@ -285,6 +294,8 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 // A11 (lead review of iter4): the slab is the shadow continuing across the pit, so it is as bright as the
                 // banks' floor in the pier's shadow (the baked bounce of the sunlit hall), not a black strip
                 slab *= lightFloor ? _MainLightColor.rgb * 0.6h + ambient : (ambient + _MainLightColor.rgb * 0.05h) * _ShadeGain;
+                bool night = _BoulleeNight > 0.5;
+                if (night) slab = max(slab, _NightStone.rgb * lerp(1.0h, value, 0.5h) * joint);
                 // the walkable boundary: a thin cool Fresnel line on the slab side (stronger at grazing angles)
                 half graze = 0.45h + 0.55h * pow(1.0h - saturate(abs(view.y)), 2.0h);
                 // A10 (Ch5_A10_Plan P0.3): at a low eye the edge is the slab's thickness catching the sky: brighter and
@@ -313,7 +324,8 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 // jagged rule that the swap frame then dropped); the soft penumbra alone marks the border, as at a distance
                 half lines = 1.0h - (half)saturate(_BoulleeCapturing);
                 edgeLine *= lines;
-                if (!lightFloor) slab = lerp(slab, slab * _EdgeGain * lerp(half3(1, 1, 1), _EdgeColor.rgb / max(dot(_EdgeColor.rgb, half3(0.3h, 0.5h, 0.2h)), 1e-3h), 0.15h), edgeLine * graze);
+                if (night) slab = lerp(slab, _NightLip.rgb, edgeLine * graze);
+                else if (!lightFloor) slab = lerp(slab, slab * _EdgeGain * lerp(half3(1, 1, 1), _EdgeColor.rgb / max(dot(_EdgeColor.rgb, half3(0.3h, 0.5h, 0.2h)), 1e-3h), 0.15h), edgeLine * graze);
 
                 // the light over the pit: thin haze + motes on three layers; over the slab they thin out
                 half motes = 0;
@@ -328,10 +340,13 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 half hazeA = lightFloor ? 0.5h : _HazeColor.a;
                 half3 voidRgb = haze;
                 half voidA = hazeA;
-                if (!lightFloor)
+                if (!lightFloor || night)
                 {
-                    voidRgb = lerp(haze, _MoteColor.rgb, saturate(motes));
-                    voidA = saturate(hazeA + motes * 0.8h);
+                    if (!lightFloor)
+                    {
+                        voidRgb = lerp(haze, _MoteColor.rgb, saturate(motes));
+                        voidA = saturate(hazeA + motes * 0.8h);
+                    }
                     // the slab's thickness seen over its edge: a dark contact band on the pit side
                     float cw = max(_ContactMetres, pixel * 1.5);
                     half contact = (dEdge < 0.0 && dEdge > -cw * 1.5) ? (1.0h - smoothstep(cw * 0.5, cw * 1.5, -dEdge)) : 0.0h;
