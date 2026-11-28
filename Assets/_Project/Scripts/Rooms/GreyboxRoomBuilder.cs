@@ -145,9 +145,9 @@ namespace NullSpace.Rooms
                 Transform s = CreateChild(socketRoot, socket.SocketId);
                 s.localPosition = socket.Position;
                 s.localRotation = socket.Rotation;
-                DoorLayout door = room.doors.Find(d => d.socketId == socket.SocketId);
+                DoorLayout door = room.FindDoorOrFace(socket.SocketId); // Ch6 §3.3: standing-door faces too
                 openings.Add(new DoorOpening { socketId = socket.SocketId, socket = s, width = door.width, height = door.height });
-                AddGateSign(s, door, room.wallThickness);
+                AddGateSign(s, door, FaceDepth(room, door));
                 AddNameplate(s, room, door, displayNames);
                 if (door.concealed) ApplyConcealedLook(geometry, collision, s, door.socketId, true);
             }
@@ -248,7 +248,7 @@ namespace NullSpace.Rooms
             }
 
             Transform plate = CreateChild(socket, NameplateName);
-            plate.localPosition = new Vector3(x, y, -(room.wallThickness * 0.5f + 0.02f));
+            plate.localPosition = new Vector3(x, y, -(FaceDepth(room, door) * 0.5f + 0.02f));
             plate.localRotation = Quaternion.identity;
             // Above: block bottom at y. Below/beside: block centred on the position. The style layer adds the board.
             float centre = above ? NameplateHeight * 0.5f : 0f;
@@ -256,6 +256,10 @@ namespace NullSpace.Rooms
             TextMesh link = AddNameplateText(plate, NameplateLinkLine, DoorNameplate.Unlinked, NameplateLinkSize, centre - 0.2f);
             plate.gameObject.AddComponent<DoorNameplate>().Configure(door.socketId, link);
         }
+
+        /// <summary>Depth of the wall a door's signs sit in front of: the wall, or a standing door's panel (Ch6 §3.3).</summary>
+        static float FaceDepth(RoomLayout room, DoorLayout door) =>
+            door.IsStandingFace ? StandingDoorLayout.PanelThickness : room.wallThickness;
 
         static TextMesh AddNameplateText(Transform plate, string name, string text, float height, float y)
         {

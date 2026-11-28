@@ -310,9 +310,156 @@ namespace NullSpace.Rooms
 
         // ---------------------------------------------------------------- §3.3 standing doors (W3)
 
-        /// <summary>P0: empty hook. W3 fills in §3.3 (room rules, clearance, socket ids, no sun).</summary>
+        /// <summary>Ch6 §3.3 (W3): the JSON writes a top-level <c>sun</c> key (set by <see cref="FromJson"/>; not a JSON key).</summary>
+        [NonSerialized] internal bool m_WritesSun;
+
+        /// <summary>
+        /// Ch6 §3.3 (W3), from <see cref="ValidateContents"/>'s room loop: checks a room's standing-door ids and face socket
+        /// ids, then registers both faces (as <see cref="StandingDoorLayout.FaceDoor"/>) in the level's socket table, so
+        /// connections, power targets and zones see them as ordinary sockets of the room.
+        /// </summary>
+        void RegisterStandingFaces(RoomLayout room, HashSet<string> socketIds,
+            Dictionary<string, (RoomLayout room, DoorLayout door)> sockets, HashSet<string> standingIds)
+        {
+            if (room.standingDoors == null) return;
+            for (int i = 0; i < room.standingDoors.Count; i++)
+            {
+                StandingDoorLayout sd = room.standingDoors[i];
+                string label = StandingLabel(room, sd, i);
+                if (sd == null) throw new FormatException($"{label}: is null.");
+                if (string.IsNullOrEmpty(sd.id)) throw new FormatException($"{label}: is missing 'id'.");
+                if (!standingIds.Add(sd.id)) throw new FormatException($"{label}: duplicate standing door id.");
+                if (sd.front == null || sd.back == null) throw new FormatException($"{label}: needs both 'front' and 'back'.");
+                if (string.IsNullOrEmpty(sd.front.socketId) || string.IsNullOrEmpty(sd.back.socketId))
+                    throw new FormatException($"{label}: 'front' and 'back' each need a 'socketId'.");
+                if (sd.front.socketId == sd.back.socketId)
+                    throw new FormatException($"{label}: front and back need different socket ids ('{sd.front.socketId}').");
+                try { _ = sd.FacingSide; }
+                catch (FormatException e) { throw new FormatException($"{label}: {e.Message}", e); }
+                foreach (bool back in new[] { false, true })
+                {
+                    StandingDoorFaceLayout face = back ? sd.back : sd.front;
+                    string kind = string.IsNullOrEmpty(face.kind) ? DoorKinds.Fixed : face.kind;
+                    if (!string.Equals(kind, DoorKinds.Fixed, StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(kind, DoorKinds.Reconfigurable, StringComparison.OrdinalIgnoreCase))
+                        throw new FormatException($"{label}: {(back ? "back" : "front")} kind '{face.kind}' must be Fixed or Reconfigurable.");
+                    DoorLayout door = sd.FaceDoor(back);
+                    _ = door.PassRule; // throws on unknown values
+                    if (!socketIds.Add(door.socketId))
+                        throw new FormatException($"{label}: duplicate socketId '{door.socketId}'.");
+                    sockets.Add(door.socketId, (room, door));
+                    if (!objectTraversal && (door.PassRule != DoorPasses.Both || door.maxObjectSize != 0f))
+                        throw new FormatException(
+                            $"{label}: face '{door.socketId}' sets passes / maxObjectSize, which need \"objectTraversal\": true on the level.");
+                }
+            }
+        }
+
+        static string StandingLabel(RoomLayout room, StandingDoorLayout sd, int index) =>
+            $"Room '{room.roomId}' standing door '{(sd != null && !string.IsNullOrEmpty(sd.id) ? sd.id : "#" + index)}'";
+
+        /// <summary>Clear space each side of a standing door, from the panel surface (§3.3 / Issue #43 two-sided).</summary>
+        public const float StandingDoorClearance = 1.5f;
+
+        /// <summary>Ch6 §3.3 (W3): room rules, footprint + clearance, initial links, no sun.</summary>
         void ValidateStandingDoors(Dictionary<string, (RoomLayout room, DoorLayout door)> sockets)
         {
+            bool any = false;
+            foreach (RoomLayout room in rooms)
+            {
+                if (room == null || room.standingDoors.Count == 0) continue;
+                any = true;
+                for (int i = 0; i < room.standingDoors.Count; i++)
+                {
+                    StandingDoorLayout sd = room.standingDoors[i];
+                    string label = StandingLabel(room, sd, i);
+                    if (room.IsRotatable) throw new FormatException($"{label}: a room with standing doors must not be rotatable.");
+                    if (room.IsScalable) throw new FormatException($"{label}: a room with standing doors must not be scalable.");
+                    if (room.GravityAxisDirection != Vector3.down)
+                        throw new FormatException($"{label}: a room with standing doors needs gravity -Y.");
+                    if (Mathf.Abs(sd.center.y) > 1e-4f)
+                        throw new FormatException($"{label}: center.y must be 0 (the sill stands on the floor).");
+                    Vector3 half = room.size * 0.5f;
+                    foreach (Bounds b in sd.SpaceBounds())
+                        if (b.min.x < -half.x - 1e-4f || b.max.x > half.x + 1e-4f || b.min.z < -half.z - 1e-4f
+                            || b.max.z > half.z + 1e-4f || b.max.y > room.size.y + 1e-4f)
+                            throw new FormatException(
+                                $"{label}: the frame and {StandingDoorClearance} m of clear space on each side must be inside the room.");
+                    foreach (FixtureLayout fixture in room.fixtures)
+                    {
+                        Bounds fb = fixture.GetBounds(room);
+                        foreach (Bounds b in sd.SpaceBounds())
+                            if (StrictOverlap(b, fb))
+                                throw new FormatException($"{label}: the frame or its clear space overlaps fixture '{fixture.id}'.");
+                    }
+                    for (int j = 0; j < room.standingDoors.Count; j++)
+                    {
+                        if (j == i) continue;
+                        foreach (Bounds a in sd.SpaceBounds())
+                        foreach (Bounds b in room.standingDoors[j].SpaceBounds())
+                            if (StrictOverlap(a, b))
+                                throw new FormatException(
+                                    $"{label}: the frame or its clear space overlaps standing door '{room.standingDoors[j].id}'.");
+                    }
+                    if (objects != null)
+                        foreach (ObjectLayout obj in objects)
+                        {
+                            if (obj == null || obj.roomId != room.roomId) continue;
+                            var box = new Bounds(obj.position + Vector3.up * (obj.size * 0.5f), Vector3.one * obj.size);
+                            foreach (Bounds b in sd.SpaceBounds())
+                                if (StrictOverlap(b, box))
+                                    throw new FormatException($"{label}: the frame or its clear space overlaps object '{obj.id}'.");
+                        }
+                }
+            }
+            if (!any) return;
+
+            foreach (ConnectionLayout c in connections)
+                if (StandingDoorOf(c.a) is StandingDoorLayout sd && StandingDoorOf(c.b) == sd)
+                    throw new FormatException(
+                        $"Connection '{c.a}' <-> '{c.b}': the front and back of standing door '{sd.id}' cannot be connected to each other.");
+
+            if (m_WritesSun)
+                throw new FormatException("a level with standing doors cannot have a 'sun' in P1 (beams through standing doors come later).");
+            foreach (RoomLayout room in rooms)
+            {
+                if (room.apertures.Count > 0)
+                    throw new FormatException(
+                        $"a level with standing doors cannot use the sun in P1: room '{room.roomId}' has apertures.");
+                foreach (FixtureLayout fixture in room.fixtures)
+                    if (fixture.IsSensor)
+                        throw new FormatException(
+                            $"a level with standing doors cannot use the sun in P1: room '{room.roomId}' has sensor '{fixture.id}'.");
+            }
+        }
+
+        static bool StrictOverlap(Bounds a, Bounds b) =>
+            a.min.x < b.max.x - 1e-4f && a.max.x > b.min.x + 1e-4f && a.min.y < b.max.y - 1e-4f && a.max.y > b.min.y + 1e-4f
+            && a.min.z < b.max.z - 1e-4f && a.max.z > b.min.z + 1e-4f;
+
+        /// <summary>The standing door one of whose faces is <paramref name="socketId"/>, or null.</summary>
+        public StandingDoorLayout StandingDoorOf(string socketId)
+        {
+            if (socketId == null || rooms == null) return null;
+            foreach (RoomLayout room in rooms)
+            {
+                if (room?.standingDoors == null) continue;
+                foreach (StandingDoorLayout sd in room.standingDoors)
+                    if (sd?.front?.socketId == socketId || sd?.back?.socketId == socketId) return sd;
+            }
+            return null;
+        }
+
+        /// <summary>The level has at least one standing door.</summary>
+        public bool HasStandingDoors
+        {
+            get
+            {
+                if (rooms != null)
+                    foreach (RoomLayout room in rooms)
+                        if (room?.standingDoors?.Count > 0) return true;
+                return false;
+            }
         }
     }
 
@@ -432,6 +579,88 @@ namespace NullSpace.Rooms
         public string facing;
         public StandingDoorFaceLayout front = new StandingDoorFaceLayout();
         public StandingDoorFaceLayout back = new StandingDoorFaceLayout();
+
+        /// <summary>Clear opening (v1.1 Q3) and frame of each face.</summary>
+        public const float Opening = DoorLayout.StandardOpening, FrameThickness = 0.15f;
+
+        /// <summary><see cref="facing"/> parsed (North / South / East / West). Throws naming the door otherwise.</summary>
+        public WallSide FacingSide
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(facing) && Enum.TryParse(facing, true, out WallSide side)
+                    && (side == WallSide.North || side == WallSide.South || side == WallSide.East || side == WallSide.West))
+                    return side;
+                throw new FormatException($"Standing door '{id}' has facing '{facing}' (North | South | East | West).");
+            }
+        }
+
+        /// <summary>Room-local unit vector the front face looks along (+facing).</summary>
+        public Vector3 FacingVector => FaceGeometry.Normal(FacingSide);
+
+        /// <summary>Room-local in-plane axis across the opening (facing × ... : +X for North/South, +Z for East/West).</summary>
+        public Vector3 Tangent => Mathf.Abs(FacingVector.z) > 0.5f ? Vector3.right : Vector3.forward;
+
+        [NonSerialized] DoorLayout m_Front, m_Back;
+
+        /// <summary>
+        /// The face as an ordinary <see cref="DoorLayout"/> (cached; not serialised): its <c>wall</c> is the wall a wall
+        /// door with the same forward would be on (front: the side opposite <see cref="facing"/>, forward = −facing; back:
+        /// <see cref="facing"/>, forward = +facing), so <see cref="GreyboxRoomSolver.OutwardNormal"/> is right; it is never
+        /// placed on that wall (<see cref="DoorLayout.IsStandingFace"/>).
+        /// </summary>
+        public DoorLayout FaceDoor(bool backFace)
+        {
+            ref DoorLayout cached = ref backFace ? ref m_Back : ref m_Front;
+            StandingDoorFaceLayout f = backFace ? back : front;
+            if (cached != null && cached.socketId == f.socketId) return cached;
+            WallSide side = FacingSide;
+            WallSide wall = backFace ? side : Opposite(side);
+            cached = new DoorLayout
+            {
+                socketId = f.socketId, wall = wall.ToString(),
+                kind = string.IsNullOrEmpty(f.kind) ? DoorKinds.Fixed : f.kind,
+                type = string.IsNullOrEmpty(f.type) ? "Standard" : f.type,
+                enabled = f.enabled, discovered = f.discovered, powered = f.powered,
+                passes = f.passes, maxObjectSize = f.maxObjectSize,
+                width = Opening, height = Opening, frameThickness = FrameThickness,
+                m_StandingDoor = this, m_StandingBack = backFace,
+            };
+            return cached;
+        }
+
+        static WallSide Opposite(WallSide side) => side switch
+        {
+            WallSide.North => WallSide.South, WallSide.South => WallSide.North,
+            WallSide.East => WallSide.West, _ => WallSide.East,
+        };
+
+        /// <summary>Room-local socket pose of a face: origin = sill midpoint on the centre plane, forward into the face.</summary>
+        public (Vector3 position, Quaternion rotation) SocketPose(bool backFace) =>
+            (center, Quaternion.LookRotation(backFace ? FacingVector : -FacingVector, Vector3.up));
+
+        /// <summary>Room-local bounds of the frame (posts + lintel + panel depth), 2.5 × 2.35 × 0.2.</summary>
+        public Bounds FrameBounds
+        {
+            get
+            {
+                Vector3 t = Tangent, n = FaceGeometry.Abs(FacingVector);
+                float w = Opening + 2f * FrameThickness, h = Opening + FrameThickness;
+                return new Bounds(center + Vector3.up * (h * 0.5f), t * w + Vector3.up * h + n * PanelThickness);
+            }
+        }
+
+        /// <summary>The frame and the clear-space box on each side (<see cref="LevelLayout.StandingDoorClearance"/> deep).</summary>
+        public IEnumerable<Bounds> SpaceBounds()
+        {
+            Bounds frame = FrameBounds;
+            yield return frame;
+            Vector3 f = FacingVector, n = FaceGeometry.Abs(f);
+            float depth = LevelLayout.StandingDoorClearance, offset = PanelThickness * 0.5f + depth * 0.5f;
+            Vector3 size = frame.size - n * PanelThickness + n * depth;
+            yield return new Bounds(frame.center + f * offset, size);
+            yield return new Bounds(frame.center - f * offset, size);
+        }
     }
 
     /// <summary>Ch6 §3.3 one face of a standing door: a trimmed <see cref="DoorLayout"/> (size fixed at 2.2 m).</summary>
@@ -447,5 +676,36 @@ namespace NullSpace.Rooms
         public bool powered = true;
         public string passes = nameof(DoorPasses.Both);
         public float maxObjectSize;
+    }
+
+    /// <summary>Ch6 §3.3 room helpers: wall doors and standing-door faces together.</summary>
+    public static class StandingDoorRooms
+    {
+        /// <summary>Both faces of every standing door of the room (front, back, in JSON order).</summary>
+        public static IEnumerable<DoorLayout> StandingFaces(this RoomLayout room)
+        {
+            if (room?.standingDoors == null) yield break;
+            foreach (StandingDoorLayout sd in room.standingDoors)
+            {
+                if (sd == null) continue;
+                yield return sd.FaceDoor(false);
+                yield return sd.FaceDoor(true);
+            }
+        }
+
+        /// <summary>Wall doors / hatches first, then standing-door faces.</summary>
+        public static IEnumerable<DoorLayout> DoorsAndFaces(this RoomLayout room)
+        {
+            foreach (DoorLayout door in room.doors) yield return door;
+            foreach (DoorLayout face in room.StandingFaces()) yield return face;
+        }
+
+        /// <summary>The room's door or standing-door face <paramref name="socketId"/>, or null.</summary>
+        public static DoorLayout FindDoorOrFace(this RoomLayout room, string socketId)
+        {
+            foreach (DoorLayout door in room.DoorsAndFaces())
+                if (door.socketId == socketId) return door;
+            return null;
+        }
     }
 }

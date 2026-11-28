@@ -83,20 +83,43 @@ def exit_box(frame):
 
 
 class Door:
-    def __init__(self, d, room):
+    def __init__(self, d, room, standing=None):
         self.raw = d
         self.sid = d['socketId']
-        self.wall = d['wall']
-        self.offset = d.get('offset', 0.0)
-        self.offsetZ = d.get('offsetZ', 0.0)
-        self.elevation = d.get('elevation', 0.0)
-        self.up = d.get('up')
-        self.kind = d.get('kind', 'Fixed')
-        self.w = d.get('width', 2.2)
-        self.h = d.get('height', 2.2)
-        self.f = 0.0 if self.kind.lower() in ('fold', 'cut') else d.get('frameThickness', 0.15)
         self.room = room
-        self.hatch = self.wall in ('Ceiling', 'Floor')
+        self.kind = d.get('kind') or 'Fixed'
+        if standing is not None:
+            sd, sign = standing
+            facing = str(sd['facing']).strip().capitalize()
+            self.standing = True
+            self.standing_id = sd.get('id')
+            self.standing_center = v3(sd.get('center', (0.0, 0.0, 0.0)))
+            self.standing_facing = facing
+            self.standing_f = np.array(NORMAL[facing], float)
+            self.standing_normal = sign * self.standing_f
+            self.standing_sids = (sd['front']['socketId'], sd['back']['socketId'])
+            self.standing_thickness = 0.2
+            self.wall = 'Standing'
+            self.offset = 0.0
+            self.offsetZ = 0.0
+            self.elevation = 0.0
+            self.up = None
+            self.w = 2.2
+            self.h = 2.2
+            self.f = 0.15
+            self.hatch = False
+        else:
+            self.standing = False
+            self.standing_sids = ()
+            self.wall = d['wall']
+            self.offset = d.get('offset', 0.0)
+            self.offsetZ = d.get('offsetZ', 0.0)
+            self.elevation = d.get('elevation', 0.0)
+            self.up = d.get('up')
+            self.w = d.get('width', 2.2)
+            self.h = d.get('height', 2.2)
+            self.f = 0.0 if self.kind.lower() in ('fold', 'cut') else d.get('frameThickness', 0.15)
+            self.hatch = self.wall in ('Ceiling', 'Floor')
 
     @property
     def red(self):
@@ -134,24 +157,31 @@ class Door:
     # --- DoorFrame (world) ---
     def frame(self, pose=None):
         r = self.room
-        t = r.t
-        n = np.array(NORMAL[self.wall], float)
-        if self.hatch:
-            y = r.size[1] + t / 2 if self.wall == 'Ceiling' else -t / 2
-            c = np.array([self.offset, y, self.offsetZ])
-            up = self.local_up()
+        if self.standing:
+            c = self.standing_center + np.array([0.0, self.h / 2, 0.0])
+            n = self.standing_normal
+            up = np.array([0.0, 1.0, 0.0])
+            thickness = self.standing_thickness
         else:
-            tangent = np.array(TANGENT[self.wall], float)
-            nd = (r.size[2] / 2 + t / 2) if self.wall in ('North', 'South') else (r.size[0] / 2 + t / 2)
-            u = self.local_up()
-            vext = self.h if abs(u[1]) > 0.5 else self.w
-            c = tangent * self.offset + n * nd + np.array([0, self.elevation + vext / 2, 0])
-            up = u
+            t = r.t
+            n = np.array(NORMAL[self.wall], float)
+            if self.hatch:
+                y = r.size[1] + t / 2 if self.wall == 'Ceiling' else -t / 2
+                c = np.array([self.offset, y, self.offsetZ])
+                up = self.local_up()
+            else:
+                tangent = np.array(TANGENT[self.wall], float)
+                nd = (r.size[2] / 2 + t / 2) if self.wall in ('North', 'South') else (r.size[0] / 2 + t / 2)
+                u = self.local_up()
+                vext = self.h if abs(u[1]) > 0.5 else self.w
+                c = tangent * self.offset + n * nd + np.array([0, self.elevation + vext / 2, 0])
+                up = u
+            thickness = t
         from pose24 import ALL24
         matrix = ALL24[r.pose if pose is None else pose]
         up, n = matrix @ up, matrix @ n
         right = np.cross(up, n)
-        return dict(center=r.world_point(c, pose), normal=n, up=up, right=right, w=self.w, h=self.h, thickness=t)
+        return dict(center=r.world_point(c, pose), normal=n, up=up, right=right, w=self.w, h=self.h, thickness=thickness)
 
     def door_class(self, pose=None):
         """DoorFrame.Class from the current world frame and the cell gravity."""
@@ -216,6 +246,9 @@ class Room:
             raise ValueError(f'{self.rid}: invalid cell gravity')
         self.gravity = self.gravity / np.linalg.norm(self.gravity)
         self.doors = [Door(x, self) for x in d.get('doors', [])]
+        for sd in d.get('standingDoors', []):
+            for face_name, sign in (('front', -1.0), ('back', 1.0)):
+                self.doors.append(Door(sd[face_name], self, standing=(sd, sign)))
         self.windows = [Window(x) for x in d.get('windows', [])]
         self.raw = d
 
@@ -335,12 +368,28 @@ class Room:
         # Greybox's frame CollisionSize is flush with the wall. Fold frames and
         # aperture rims are visual only; Cut panels have the full wall thickness.
         for door in self.doors:
-            if door.kind.lower() == 'cut':
+            if not door.standing and door.kind.lower() == 'cut':
                 for i, (kind, name, lo, hi, sid) in enumerate(out):
                     if sid == door.sid:
                         c = (lo + hi) / 2
                         z = hi - lo + np.abs(NORMAL[door.wall]) * (t - MEMBRANE_T)
                         out[i] = (kind, name, c - z / 2, c + z / 2, sid)
+        # Standing doors (Ch6 §3): two posts + lintel (0.2 deep) + two single-sided membranes (±0.01 m).
+        for door in self.doors:
+            if not door.standing:
+                continue
+            f, depth = door.f, door.standing_thickness
+            F = door.standing_f
+            T = np.array(TANGENT[door.standing_facing], float)
+            c = door.standing_center
+            if np.dot(door.standing_normal, F) < 0:  # add panel posts + lintel once per standing door (on front face)
+                jh = door.h + f
+                hc = door.w / 2
+                add('solid', 'jamb', c - T * (hc + f / 2) + [0, jh / 2, 0], axis_size(T, F, f, jh, depth))
+                add('solid', 'jamb', c + T * (hc + f / 2) + [0, jh / 2, 0], axis_size(T, F, f, jh, depth))
+                add('solid', 'head', c + [0, door.h + f / 2, 0], axis_size(T, F, door.w, f, depth))
+            mc = c - door.standing_normal * 0.01 + [0, door.h / 2, 0]
+            add('membrane', 'mem', mc, axis_size(T, F, door.w, door.h, 0.02), door.sid)
         out.extend(self.fixture_boxes())
         out = self._cut_apertures(out)
         from pose24 import ALL24
@@ -499,7 +548,7 @@ class Room:
         if guard:
             # standing in the recess of a wall doorway (capsule centre may reach the wall centre plane)
             for d in self.doors:
-                if d.hatch or not d.upright_floor():
+                if d.hatch or d.standing or not d.upright_floor():
                     continue
                 tangent = np.array(TANGENT[d.wall], float)
                 normal = np.array(NORMAL[d.wall], float)
@@ -628,9 +677,8 @@ class LevelModel:
                 sees.setdefault(rid, set()).add(sid)
         # doors flagged "discovered": true in the JSON start discovered: model as seen from the start room
         for sid, d in self.doors.items():
-            for raw in d.room.raw.get('doors', []):
-                if raw['socketId'] == sid and raw.get('discovered'):
-                    sees.setdefault(start, set()).add(sid)
+            if d.raw.get('discovered'):
+                sees.setdefault(start, set()).add(sid)
         links = [(c['a'], c['b']) for c in self.d.get('connections', [])]
         rooms = [r.rid for r in self.rooms]
         return Level(rooms, socks, links, sees, start, goal, allow_self=True), sees

@@ -538,6 +538,17 @@ longer needs them stripped; Fold / Cut socket kinds are accepted without project
 只是 C# 会把消息再包一层 `Level '<id>': `（房间消息再包 `Room '<id>': `），Python 每个前缀只打一次。
 `tests/test_ch5_check.py` 逐条对应 `Ch5LayoutTests.cs`。
 
+## Chapter 6 standing doors
+
+Chapter 6 adds free-standing two-faced doors (`rooms[].standingDoors[]` with `front` and `back` faces, 2.2 m x 2.2 m
+openings in a 0.2 m thick panel). `physical_model.Room` exposes each face as an ordinary `LowWall` `Door` of that room
+(with opposite forwards `-F` for `front` and `+F` for `back`, threshold 0, departable, and the two posts + lintel +
+face membranes in `room.boxes()`), while `solve.py` allows `Exterior` rooms when standing doors are present and
+forbids linking a standing door's front face to its back face. `portal_clearance.py` checks clearance on both sides of
+each standing door (treating the same room's colliders on the far side of the panel as behind the portal), and
+`check_ch6.check_standing_doors` validates id/room/facing/floor/clearance/socket/kind/objectTraversal/self-link/no-sun
+rules (`tests/test_ch6_check.py`, `tests/test_ch6_standing.py`).
+
 ## Chapter 5 night (Ch5_Night_Amendment)
 
 Levels that declare `sun.night` (and `timeSwitch`) enable the night model (`Ch5NightState` in `ch5_model.py`). In `--json` output, each state includes three additional fields:

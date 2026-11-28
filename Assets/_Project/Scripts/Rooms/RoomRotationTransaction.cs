@@ -18,14 +18,20 @@ namespace NullSpace.Rooms
         public readonly float Radius;
         /// <summary>Eye height above the feet; the safety band is judged at the eye (§1.5.2).</summary>
         public readonly float EyeHeight;
+        /// <summary>
+        /// Ch6 §2.5: horizontal speed (m/s) while standing on ice, else 0. Above
+        /// <see cref="RoomRotationTransaction.PlayerSlideThreshold"/> the turn is refused (<see cref="RotationRejection.PlayerSliding"/>).
+        /// </summary>
+        public readonly float IceSlideSpeed;
 
-        public RotationOccupant(Vector3 center, Vector3 up, float height, float radius, float eyeHeight)
+        public RotationOccupant(Vector3 center, Vector3 up, float height, float radius, float eyeHeight, float iceSlideSpeed = 0f)
         {
             Center = center;
             Up = up.normalized;
             Height = height;
             Radius = radius;
             EyeHeight = eyeHeight;
+            IceSlideSpeed = iceSlideSpeed;
         }
 
         public Vector3 Eye => Center + Up * (EyeHeight - Height * 0.5f);
@@ -392,12 +398,15 @@ namespace NullSpace.Rooms
 
         /// <summary>
         /// Ch6 §2.5 <see cref="RotationRejection.PlayerSliding"/>: the occupant stands on ice with a horizontal speed
-        /// above 0.2 m/s. P0: empty hook (W2p fills it).
+        /// above <see cref="PlayerSlideThreshold"/> (the motor's state, carried in <see cref="RotationOccupant.IceSlideSpeed"/>).
         /// </summary>
         static bool IsPlayerSliding(RoomShell room, RotationOccupant occupant)
         {
-            return false;
+            return occupant.IceSlideSpeed > PlayerSlideThreshold;
         }
+
+        /// <summary>Ch6 §2.5: an occupant on ice faster than this (m/s) blocks ROTATE.</summary>
+        public const float PlayerSlideThreshold = 0.2f;
 
         /// <summary>
         /// §1.5.3. Turning the shell by Δ about the pivot is equivalent, for overlap, to turning the occupant by Δ⁻¹:

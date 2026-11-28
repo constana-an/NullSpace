@@ -1,0 +1,61 @@
+{
+  "levelId": "Sandbox_SnowInn_TwoFace_01",
+  "playerSpawn": {
+    "position": { "x": 0.0, "y": 0.0, "z": 4.0 },
+    "yawDegrees": 180.0
+  },
+  "rooms": [
+    {
+      "roomId": "Room_Y",
+      "type": "Exterior",
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 16.0, "y": 6.0, "z": 16.0 },
+      "wallThickness": 0.2,
+      "ceiling": false,
+      "doors": [],
+      "standingDoors": [
+        {
+          "id": "TF_Y_1",
+          "center": { "x": 0.0, "y": 0.0, "z": 0.0 },
+          "facing": "North",
+          "front": { "socketId": "Socket_Y_01", "kind": "Fixed" },
+          "back": { "socketId": "Socket_Y_02", "kind": "Reconfigurable", "type": "Standard" }
+        }
+      ],
+      "fixtures": [
+        { "id": "Yard_Wall_N", "type": "Block", "center": { "x": 0.0, "y": 1.1, "z": 7.84 }, "size": { "x": 15.98, "y": 2.2, "z": 0.3 } },
+        { "id": "Yard_Wall_S", "type": "Block", "center": { "x": 0.0, "y": 1.1, "z": -7.84 }, "size": { "x": 15.98, "y": 2.2, "z": 0.3 } },
+        { "id": "Yard_Wall_E", "type": "Block", "center": { "x": 7.84, "y": 1.1, "z": 0.0 }, "size": { "x": 0.3, "y": 2.2, "z": 15.36 } },
+        { "id": "Yard_Wall_W", "type": "Block", "center": { "x": -7.84, "y": 1.1, "z": 0.0 }, "size": { "x": 0.3, "y": 2.2, "z": 15.36 } }
+      ]
+    },
+    {
+      "roomId": "Room_K",
+      "position": { "x": 30.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 6.0, "y": 5.0, "z": 6.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_K_01", "wall": "South", "offset": 0.0, "kind": "Fixed" },
+        { "socketId": "Socket_K_02", "wall": "North", "offset": 0.0, "elevation": 2.0, "kind": "Reconfigurable" }
+      ]
+    },
+    {
+      "roomId": "Room_G",
+      "position": { "x": -30.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 8.0, "y": 4.0, "z": 4.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_G_01", "wall": "South", "offset": -2.0, "kind": "Reconfigurable", "discovered": true },
+        { "socketId": "Socket_G_02", "wall": "South", "offset": 2.0, "kind": "Reconfigurable" }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_Y_01", "b": "Socket_K_01" }
+  ],
+  "goal": { "roomId": "Room_G", "center": { "x": 0.0, "y": 0.0, "z": 1.0 }, "size": { "x": 2.0, "y": 1.0, "z": 1.5 } },
+  "signs": [],
+  "interactables": []
+}

@@ -417,4 +417,188 @@ def check_ice_floors(level, warnings):
 
 
 def check_standing_doors(level, warnings):
-    """§3.3 (W3). P0: accepts everything."""
+    """§3.3 (W3): validate rooms[].standingDoors[], plus level rules (no self-link, no sun in P1)."""
+    lid = level.get('levelId', '?')
+    rooms = level.get('rooms') or []
+    used_sids = {
+        d.get('socketId')
+        for r in rooms
+        for d in (r.get('doors') or [])
+        if isinstance(d, dict) and d.get('socketId')
+    }
+    seen_sd_ids = set()
+    sd_pairs = {}  # frozenset({front_sid, back_sid}) -> (rid, sd_label)
+    facings = {
+        'north': (0.0, 0.0, 1.0),
+        'south': (0.0, 0.0, -1.0),
+        'east': (1.0, 0.0, 0.0),
+        'west': (-1.0, 0.0, 0.0),
+    }
+
+    def v3(val, default=(0.0, 0.0, 0.0)):
+        if val is None:
+            return list(default)
+        if isinstance(val, dict):
+            return [float(val.get('x', 0.0)), float(val.get('y', 0.0)), float(val.get('z', 0.0))]
+        return [float(val[0]), float(val[1]), float(val[2])]
+
+    def overlaps(alo, ahi, blo, bhi, eps=1e-4):
+        return all(alo[k] < bhi[k] - eps and ahi[k] > blo[k] + eps for k in range(3))
+
+    for room in rooms:
+        rid = room.get('roomId', '?')
+        sds = room.get('standingDoors') or []
+        if not sds:
+            continue
+        room_sd_boxes = []
+        rsize = v3(room.get('size'))
+        rot = room.get('rotation') or {}
+        rotatable = bool(rot.get('allowedAxes'))
+        scalable = isinstance(room.get('scale'), dict)
+        grav_raw = room.get('gravity')
+        grav = [0.0, -1.0, 0.0] if grav_raw is None else v3(grav_raw)
+        bad_gravity = abs(grav[0]) > 1e-6 or abs(grav[1] + 1.0) > 1e-6 or abs(grav[2]) > 1e-6
+
+        for idx, sd in enumerate(sds):
+            raw_id = sd.get('id') if isinstance(sd, dict) else None
+            sd_label = raw_id if isinstance(raw_id, str) and raw_id else f'#{idx}'
+            where = f"Level '{lid}': room '{rid}' standing door '{sd_label}'"
+
+            # 1. id required (non-empty string), unique across all standing doors in the level.
+            if not isinstance(raw_id, str) or not raw_id.strip():
+                raise Ch6Error(f"{where}: missing 'id'.")
+            if raw_id in seen_sd_ids:
+                raise Ch6Error(f"{where}: duplicate standing door id '{raw_id}'.")
+            seen_sd_ids.add(raw_id)
+
+            # 2. room: not rotatable, not scalable, gravity -Y.
+            if rotatable:
+                raise Ch6Error(f"{where}: standing door cannot be in a rotatable room.")
+            if scalable:
+                raise Ch6Error(f"{where}: standing door cannot be in a scalable room.")
+            if bad_gravity:
+                raise Ch6Error(f"{where}: standing door requires gravity -Y (got {grav}).")
+
+            # 3. facing must be North/South/East/West (case-insensitive).
+            facing_raw = sd.get('facing')
+            if not isinstance(facing_raw, str) or facing_raw.strip().lower() not in facings:
+                raise Ch6Error(f"{where}: invalid facing '{facing_raw}' (expected North | South | East | West).")
+            fx, _, fz = facings[facing_raw.strip().lower()]
+            tx, tz = abs(fz), abs(fx)
+
+            # 4. center.y must be 0 ("on the floor").
+            c = v3(sd.get('center'))
+            if abs(c[1]) > 1e-6:
+                raise Ch6Error(f"{where}: center.y must be 0 (on the floor), got {c[1]}.")
+
+            # 5. frame (2.5 x 0.2) + clearance (2.5 x 1.5 each side) x 2.35 high inside room and non-overlapping.
+            hx = 1.25 * tx + 1.6 * abs(fx)
+            hz = 1.25 * tz + 1.6 * abs(fz)
+            lo = [c[0] - hx, 0.0, c[2] - hz]
+            hi = [c[0] + hx, 2.35, c[2] + hz]
+            eps = 1e-4
+            if (lo[0] < -rsize[0] / 2 - eps or hi[0] > rsize[0] / 2 + eps
+                    or lo[2] < -rsize[2] / 2 - eps or hi[2] > rsize[2] / 2 + eps
+                    or 2.35 > rsize[1] + eps):
+                raise Ch6Error(f"{where}: frame and clearance boxes ({lo}..{hi}) must lie inside room '{rid}' interior.")
+
+            for f in room.get('fixtures') or []:
+                if not isinstance(f, dict):
+                    continue
+                if f.get('center') is not None and f.get('size') is not None:
+                    fc, fs = v3(f['center']), v3(f['size'])
+                    flo = [fc[k] - abs(fs[k]) / 2 for k in range(3)]
+                    fhi = [fc[k] + abs(fs[k]) / 2 for k in range(3)]
+                    if overlaps(lo, hi, flo, fhi):
+                        raise Ch6Error(f"{where}: overlaps fixture '{f.get('id')}'.")
+                elif str(f.get('type', 'Block')).lower() == 'tray' and f.get('face') in ('North', 'South', 'East', 'West', 'Ceiling', 'Floor'):
+                    import physical_model as pm
+                    r_copy = dict(room)
+                    if 'position' not in r_copy:
+                        r_copy['position'] = [0.0, 0.0, 0.0]
+                    for _, _, flo, fhi, _ in pm.Room(r_copy).fixture_boxes():
+                        if overlaps(lo, hi, flo, fhi):
+                            raise Ch6Error(f"{where}: overlaps fixture '{f.get('id')}'.")
+
+            for other_id, olo, ohi in room_sd_boxes:
+                if overlaps(lo, hi, olo, ohi):
+                    raise Ch6Error(f"{where}: overlaps standing door '{other_id}'.")
+            room_sd_boxes.append((sd_label, lo, hi))
+
+            for obj in level.get('objects') or []:
+                if obj.get('roomId') != rid:
+                    continue
+                pos_raw = obj.get('position') if obj.get('position') is not None else obj.get('center')
+                if pos_raw is None:
+                    continue
+                op = v3(pos_raw)
+                osz = float(obj.get('size', 1.0))
+                olo = [op[0] - osz / 2, op[1], op[2] - osz / 2]
+                ohi = [op[0] + osz / 2, op[1] + osz, op[2] + osz / 2]
+                if overlaps(lo, hi, olo, ohi):
+                    raise Ch6Error(f"{where}: overlaps object '{obj.get('id')}'.")
+
+            # 6. front.socketId / back.socketId required, different, and unique among all socket ids of the level.
+            for face_name in ('front', 'back'):
+                face = sd.get(face_name)
+                if not isinstance(face, dict) or not isinstance(face.get('socketId'), str) or not face['socketId'].strip():
+                    raise Ch6Error(f"{where}: {face_name}.socketId is required.")
+            fsid = sd['front']['socketId']
+            bsid = sd['back']['socketId']
+            if fsid == bsid:
+                raise Ch6Error(f"{where}: front and back socketId must be different ('{fsid}').")
+            for sid in (fsid, bsid):
+                if sid in used_sids:
+                    raise Ch6Error(f"{where}: duplicate socketId '{sid}'.")
+            used_sids.update((fsid, bsid))
+            sd_pairs[frozenset((fsid, bsid))] = (rid, sd_label)
+
+            # 7. each face kind in Fixed / Reconfigurable (case-insensitive, default Fixed); Fold / Cut rejected.
+            for face_name in ('front', 'back'):
+                face = sd[face_name]
+                fkind = face.get('kind')
+                if fkind is None:
+                    fkind = 'Fixed'
+                if not isinstance(fkind, str) or fkind.strip().lower() not in ('fixed', 'reconfigurable'):
+                    raise Ch6Error(
+                        f"{where}: {face_name} face '{face['socketId']}' has invalid kind '{fkind}' "
+                        f"(expected Fixed | Reconfigurable)."
+                    )
+
+            # 8. faces setting passes != Both or maxObjectSize != 0 need objectTraversal: true.
+            if not level.get('objectTraversal'):
+                for face_name in ('front', 'back'):
+                    face = sd[face_name]
+                    passes = face.get('passes', 'Both')
+                    if passes is None:
+                        passes = 'Both'
+                    max_sz = face.get('maxObjectSize', 0)
+                    if max_sz is None:
+                        max_sz = 0
+                    if str(passes).strip().lower() not in ('', 'both') or max_sz != 0:
+                        raise Ch6Error(
+                            f"{where}: Door '{face['socketId']}' ({face_name}) sets passes / maxObjectSize "
+                            f"without objectTraversal."
+                        )
+
+    if not sd_pairs:
+        return
+
+    # 9. an initial connections entry linking the front and back face of the same standing door is rejected.
+    for c in level.get('connections') or []:
+        a, b = c.get('a'), c.get('b')
+        key = frozenset((a, b))
+        if key in sd_pairs:
+            rid, sd_label = sd_pairs[key]
+            raise Ch6Error(
+                f"Level '{lid}': room '{rid}' standing door '{sd_label}': "
+                f"front and back of the same standing door cannot be connected ('{a}' <-> '{b}')."
+            )
+
+    # 10. a level with any standing door must not use the sun (P1).
+    if 'sun' in level:
+        raise Ch6Error(f"Level '{lid}': a level with standing doors must not use the sun (P1).")
+    if any(r.get('apertures') for r in rooms):
+        raise Ch6Error(f"Level '{lid}': a level with standing doors must not use apertures / the sun (P1).")
+    if any(str(f.get('type', '')).lower() == 'sensor' for r in rooms for f in (r.get('fixtures') or [])):
+        raise Ch6Error(f"Level '{lid}': a level with standing doors must not use Sensor fixtures / the sun (P1).")
