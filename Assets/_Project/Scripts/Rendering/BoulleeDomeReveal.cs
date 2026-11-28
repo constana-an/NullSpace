@@ -4,6 +4,8 @@ using NullSpace.Player;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace NullSpace.Rendering
 {
@@ -47,6 +49,38 @@ namespace NullSpace.Rendering
         public static readonly Color DaySunColour = new Color(1.0f, 0.93f, 0.80f);
         public const float DaySunPeak = 0.6f;
         public static readonly Color DaySkyAmbient = new Color(0.20f, 0.23f, 0.28f);
+        /// <summary>C5M #57: the day look's dark phase. The hall's look is the baked day light (the closed dome by day),
+        /// so the reveal darkens it with a grade of its own (post exposure, EV) while the dome closes and the stars light,
+        /// then lifts it over <see cref="DayReturnSeconds"/> back to the normal day look. The night look is dark already.</summary>
+        public const float DayDarkExposure = -7f;
+        /// <summary>#57: the day star holes' extra glow at full dark (x (1 + this)): they are small and must read
+        /// through the grade, with bloom.</summary>
+        public const float DayHoleBoost = 110f;
+        static readonly int HoleBoostId = Shader.PropertyToID("_BoulleeHoleBoost");
+        public const float DayReturnSeconds = 2.5f;
+        /// <summary>C5M #58: while the dome is open, ring geometry farther than the dome radius + this (metres, at rest:
+        /// beyond the coffers' backs, R + 0.6) is not drawn: the sun / moon coffer's throat would hang out of the folded
+        /// ring and cut through the open-sky shell (R + 1.2). It is drawn again once the dome is closed.</summary>
+        public const float ThroatClipMargin = 0.65f;
+        static readonly int RingClipId = Shader.PropertyToID("_RingClip");
+        static readonly int ThroatOId = Shader.PropertyToID("_RingThroatO");
+        static readonly int ThroatAId = Shader.PropertyToID("_RingThroatA");
+        static readonly int ThroatBId = Shader.PropertyToID("_RingThroatB");
+        static readonly int ThroatUId = Shader.PropertyToID("_RingThroatU");
+
+        /// <summary>
+        /// #58: a ring's sun / moon coffer throat in the ring's object space (Editor/BoulleeLevelStyle measures it from the
+        /// look's ring mesh): a square prism along the light (<see cref="u"/>), footprint centre <see cref="o"/>.xyz,
+        /// in-plane axes scaled by 1 / half extent (<see cref="a"/>, <see cref="b"/>), o.w = the dome radius. While the
+        /// dome is open, SHD_Boullee_Compiled drops the ring's faces inside it beyond the dome (the whole throat, its
+        /// collar too). u = 0: the ring has no throat.
+        /// </summary>
+        [Serializable]
+        public struct Throat
+        {
+            public Vector4 o, a, b, u;
+            public bool Valid => u.sqrMagnitude > 0.5f;
+        }
 
         static readonly int HoleId = Shader.PropertyToID("_BoulleeDomeHole");
         static readonly int MoonId = Shader.PropertyToID("_BoulleeDomeMoon");
@@ -77,6 +111,8 @@ namespace NullSpace.Rendering
         [SerializeField] Renderer[] daySky = Array.Empty<Renderer>();
         [SerializeField] Renderer[] shafts = Array.Empty<Renderer>();   // more light shafts that fade while the dome is open
         [SerializeField] float[] shaftsFull = Array.Empty<float>();
+        [SerializeField] Throat[] baseThroats = Array.Empty<Throat>();      // #58: per ring, the base asset's look
+        [SerializeField] Throat[] variantThroats = Array.Empty<Throat>();   // per ring, the hall variant's other look
 
         /// <summary>Tests / recording: play even when this save has seen it.</summary>
         public static bool ForceReplay;
@@ -85,6 +121,13 @@ namespace NullSpace.Rendering
 
         readonly BoulleeDomeTimeline m_Timeline = new BoulleeDomeTimeline();
         Vector3[] m_BaseScale = Array.Empty<Vector3>();
+        float[] m_ClipOS = Array.Empty<float>();
+        Renderer[] m_RingRenderers = Array.Empty<Renderer>();
+        MaterialPropertyBlock m_RingBlock;
+        bool m_ClipOn, m_ClipKnown, m_ClipNight;
+        Volume m_DarkVolume;
+        float m_Dark;
+        float m_DarkTarget;   // #57: the dark phase's weight for a camera in the hall (0 for any other camera)
         PlayerMotor m_Player;
         PuzzleDirector m_Director;
         MaterialPropertyBlock m_Block;
@@ -107,9 +150,14 @@ namespace NullSpace.Rendering
 
         public Phase State { get; private set; } = Phase.Waiting;
         public float Elapsed => m_T;
+        /// <summary>The hall's floor centre (world) and the trigger radius round it (tests).</summary>
+        public Vector3 HallCentre => hallCentre;
+        public float TriggerRadius => triggerRadius;
         public BoulleeDomeTimeline Timeline => m_Timeline;
         public string SeenId => $"dome:{levelId}";
         public int RingCount => rings.Length;
+        public Transform RingAt(int i) => rings[i];
+        public float DomeRadius => domeRadius;
 
         /// <summary>Every ring in its closed pose (tests).</summary>
         public bool RingsAtRest
@@ -164,6 +212,27 @@ namespace NullSpace.Rendering
             shaftsFull = moreShaftsFull ?? Array.Empty<float>();
         }
 
+        /// <summary>#58: each ring's throat for the base look and the variant's look (Editor).</summary>
+        public void ConfigureThroats(Throat[] baseLook, Throat[] variantLook)
+        {
+            baseThroats = baseLook ?? Array.Empty<Throat>();
+            variantThroats = variantLook ?? Array.Empty<Throat>();
+        }
+
+        /// <summary>#58: the rings that have a throat in the active look (tests).</summary>
+        public int ThroatCount
+        {
+            get
+            {
+                Throat[] t = ActiveThroats;
+                int n = 0;
+                foreach (Throat x in t) if (x.Valid) n++;
+                return n;
+            }
+        }
+
+        Throat[] ActiveThroats => variant != null && NightLook != baseNight ? variantThroats : baseThroats;
+
         /// <summary>The active look: the variant's when the hall has one, else the base asset's.</summary>
         public bool NightLook => variant != null ? variant.Night : baseNight;
         public BoulleeHallVariant Variant => variant;
@@ -182,26 +251,126 @@ namespace NullSpace.Rendering
             m_BaseScale = new Vector3[rings.Length];
             for (int i = 0; i < rings.Length; i++) m_BaseScale[i] = rings[i] != null ? rings[i].localScale : Vector3.one;
             m_Timeline.Rings = Mathf.Max(1, rings.Length);
+            // #58: the throat clip radius in each ring's object units (rings are built at rest: pivot on the dome centre)
+            m_ClipOS = new float[rings.Length];
+            m_RingRenderers = new Renderer[rings.Length];
+            for (int i = 0; i < rings.Length; i++)
+            {
+                if (rings[i] == null) continue;
+                Vector3 ls = rings[i].lossyScale;
+                float k = Mathf.Max(1e-4f, Mathf.Max(Mathf.Abs(ls.x), Mathf.Max(Mathf.Abs(ls.y), Mathf.Abs(ls.z))));
+                m_ClipOS[i] = (domeRadius + ThroatClipMargin) / k;
+                m_RingRenderers[i] = rings[i].GetComponent<Renderer>();
+            }
+            CreateDarkVolume();
+        }
+
+        /// <summary>#57: the day look's dark phase, a global grade above the level / hall grades (weight 0 = off).</summary>
+        void CreateDarkVolume()
+        {
+            var go = new GameObject("BoulleeDomeDark");
+            go.transform.SetParent(transform, false);
+            m_DarkVolume = go.AddComponent<Volume>();
+            m_DarkVolume.isGlobal = true;
+            m_DarkVolume.priority = 50f;
+            m_DarkVolume.weight = 0f;
+            VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            profile.name = "BoulleeDomeDark";
+            profile.hideFlags = HideFlags.DontSave;
+            ColorAdjustments ca = profile.Add<ColorAdjustments>(true);
+            ca.postExposure.Override(DayDarkExposure);
+            m_DarkVolume.profile = profile;
+        }
+
+        /// <summary>#57: the dark phase's weight now (tests).</summary>
+        public float DarkWeight => m_DarkVolume != null ? m_DarkVolume.weight : 0f;
+
+        /// <summary>#57: whether <paramref name="cam"/> stands in the hall (the dark grade is for it alone).</summary>
+        public bool CameraInHall(Camera cam)
+        {
+            if (cam == null) return false;
+            Vector3 p = cam.transform.position;
+            return hall.size.sqrMagnitude > 1e-6f ? hall.Contains(p) : InTrigger(p);
+        }
+
+        void OnEnable() => RenderPipelineManager.beginCameraRendering += OnBeginCamera;
+
+        /// <summary>#57: the grade is global (a Volume): set its weight for each camera as it renders, so a camera
+        /// anywhere but the hall (the player after leaving it, a membrane / probe capture, a shot rig) never sees it.</summary>
+        void OnBeginCamera(ScriptableRenderContext context, Camera cam) => ApplyDark(CameraInHall(cam) ? m_DarkTarget : 0f);
+
+        void ApplyDark(float w)
+        {
+            if (m_DarkVolume != null) m_DarkVolume.weight = w;
+            Shader.SetGlobalFloat(HoleBoostId, w * DayHoleBoost);
+        }
+
+        /// <summary>#57: the dark phase off at once (finish, skip, reset, zone reset, disable).</summary>
+        void ClearDark()
+        {
+            m_Dark = 0f;
+            m_DarkTarget = 0f;
+            ApplyDark(0f);
+        }
+        /// <summary>#58: whether the rings' throat clip is on (tests).</summary>
+        public bool ThroatClipped => m_ClipOn;
+
+        void SetRingClip(bool on)
+        {
+            bool wasKnown = m_ClipKnown;
+            bool night = NightLook;
+            if (wasKnown && on == m_ClipOn && (!on || night == m_ClipNight)) return;
+            m_ClipKnown = true;
+            m_ClipOn = on;
+            m_ClipNight = night;
+            Throat[] throats = ActiveThroats;
+            if (!wasKnown && !on) return;     // never clipped: no property block (the rings stay SRP-batched)
+            m_RingBlock ??= new MaterialPropertyBlock();
+            for (int i = 0; i < m_RingRenderers.Length; i++)
+            {
+                Renderer r = m_RingRenderers[i];
+                if (r == null) continue;
+                if (!on) { r.SetPropertyBlock(null); continue; }   // nothing else writes the rings' blocks
+                m_RingBlock.Clear();
+                m_RingBlock.SetFloat(RingClipId, m_ClipOS[i]);
+                Throat th = i < throats.Length ? throats[i] : default;
+                m_RingBlock.SetVector(ThroatOId, th.o);
+                m_RingBlock.SetVector(ThroatAId, th.a);
+                m_RingBlock.SetVector(ThroatBId, th.b);
+                m_RingBlock.SetVector(ThroatUId, th.u);
+                r.SetPropertyBlock(m_RingBlock);
+            }
         }
 
         void Start()
         {
             m_Player = FindAnyObjectByType<PlayerMotor>();
             m_Director = FindAnyObjectByType<PuzzleDirector>();
-            if (m_Director != null) m_Director.PuzzleReset += OnPuzzleReset;
+            if (m_Director != null)
+            {
+                m_Director.PuzzleReset += OnPuzzleReset;
+                m_Director.ZoneReset += OnZoneReset;
+            }
             if (ShouldPlay(GameProgress.Current.HasSeen(SeenId), ReplayRequested)) Fold();
             else Finish(false);
         }
 
         void OnDestroy()
         {
-            if (m_Director != null) m_Director.PuzzleReset -= OnPuzzleReset;
+            if (m_Director != null)
+            {
+                m_Director.PuzzleReset -= OnPuzzleReset;
+                m_Director.ZoneReset -= OnZoneReset;
+            }
             ClosedGlobals();
+            if (m_DarkVolume != null && m_DarkVolume.profile != null) Destroy(m_DarkVolume.profile);
         }
 
         void OnDisable()
         {
+            RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
             if (State == Phase.Playing) Finish(true);
+            ClearDark();
         }
 
         /// <summary>Key frames / debugging: hold the full-motion timeline at <paramref name="t"/> seconds (t &lt; 0 =
@@ -212,6 +381,7 @@ namespace NullSpace.Rendering
             m_Preview = true;
             m_T = t;
             m_Timeline.Reduced = false;
+            m_Timeline.ReturnSeconds = NightLook ? 0f : DayReturnSeconds;
             Apply(t);
         }
 
@@ -221,7 +391,11 @@ namespace NullSpace.Rendering
         void OnPuzzleReset()
         {
             if (State == Phase.Playing) Finish(true);
+            ClearDark();
         }
+
+        // a zone reset (incl. a fall back to the zone's checkpoint) moves the player: the moment ends like a reset
+        void OnZoneReset(string zone) => OnPuzzleReset();
 
         void Fold()
         {
@@ -232,7 +406,7 @@ namespace NullSpace.Rendering
             Apply(-1f);
         }
 
-        bool m_Preview, m_Capturing, m_CaptureSky, m_LastNight, m_LookKnown;
+        bool m_Preview, m_Capturing, m_CaptureSky, m_CaptureOpen, m_LastNight, m_LookKnown;
         float m_Closed;
 
         void Update()
@@ -290,6 +464,7 @@ namespace NullSpace.Rendering
             State = Phase.Playing;
             m_T = 0f;
             m_Timeline.Reduced = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
+            m_Timeline.ReturnSeconds = NightLook ? 0f : DayReturnSeconds;   // #57: the day look lifts back after the stars
             m_CloseStarted = false;
             GameProgress.Current.MarkSeen(SeenId);
             if (!m_Timeline.Reduced) TakeView();   // A12: reduced motion never turns the camera
@@ -312,6 +487,8 @@ namespace NullSpace.Rendering
                 if (rings[i] != null) rings[i].localScale = m_BaseScale[i];
             ClosedGlobals();
             SetShaft(1f);
+            ClearDark();
+            UpdateSky();
             if (m_Audio != null) m_Audio.Stop();
             if (wasPlaying)
             {
@@ -342,6 +519,7 @@ namespace NullSpace.Rendering
             m_Capturing = true;
             RoomShell own = GetComponentInParent<RoomShell>();
             m_CaptureSky = State == Phase.Waiting && captured != null && captured == own;
+            m_CaptureOpen = State == Phase.Waiting;     // #58: a capture of the waiting (open) dome keeps the throat clip
             if (State == Phase.Waiting) Apply(-1f);     // the capture's look (a hall variant may switch it for the capture)
             UpdateSky();
             if (State != Phase.Playing) return;
@@ -361,15 +539,26 @@ namespace NullSpace.Rendering
 
         void UpdateSky()
         {
-            bool show;
-            if (m_Capturing) show = m_CaptureSky;
+            bool show, inHall = false, darkCam = false;
+            if (m_Capturing)
+            {
+                show = m_CaptureSky;
+                SetRingClip(m_CaptureOpen);
+            }
             else
             {
                 // the open sky is there until the last ring lands (then the aperture's own sky / moon coffer show)
                 bool open = (m_Preview || State != Phase.Done) && m_Closed < 0.999f;
                 Camera cam = Camera.main;
-                show = open && (cam == null || hall.size.sqrMagnitude < 1e-6f || hall.Contains(cam.transform.position));
+                inHall = cam == null || hall.size.sqrMagnitude < 1e-6f || hall.Contains(cam.transform.position);
+                darkCam = CameraInHall(cam);
+                show = open && inHall;
+                SetRingClip(open);   // #58: the throats only once the dome is closed (wherever the camera is)
             }
+            // #57: the day's dark phase grades the view only from inside the hall (a capture never films it); the weight
+            // is set again per camera as each renders (OnBeginCamera), this is the main camera's for the frame
+            m_DarkTarget = !m_Capturing && !NightLook ? m_Dark : 0f;
+            ApplyDark(darkCam ? m_DarkTarget : 0f);
             bool night = NightLook;
             SkyShown = show;
             foreach (Renderer r in nightSky) if (r != null) r.enabled = show && night;
@@ -382,6 +571,7 @@ namespace NullSpace.Rendering
             Shader.SetGlobalVector(SkyId, Vector4.zero);
             Shader.SetGlobalFloat(StarClockId, BoulleeDomeTimeline.FinalStarClock);
             Shader.SetGlobalFloat(HoleClockId, HoleClock(BoulleeDomeTimeline.FinalStarClock));
+            Shader.SetGlobalFloat(HoleBoostId, 0f);
         }
 
         /// <summary>C5M: SHD_Boullee_Compiled's star-hole clock for a star clock (0 would mean "no reveal": never written).</summary>
@@ -446,6 +636,7 @@ namespace NullSpace.Rendering
             Shader.SetGlobalColor(MoonColourId, night ? MoonColour : DaySunColour);
             float open = (1f - closed) * Mathf.Clamp01(r * r / (domeRadius * domeRadius * FoldOut * FoldOut));
             Shader.SetGlobalVector(SkyId, (Vector4)((night ? SkyAmbient : DaySkyAmbient) * open));
+            m_Dark = t < 0f ? 0f : m_Timeline.Dark(t);
             float clock = t < 0f ? -1f : m_Timeline.StarClock(t);
             Shader.SetGlobalFloat(StarClockId, clock);
             Shader.SetGlobalFloat(HoleClockId, HoleClock(clock));

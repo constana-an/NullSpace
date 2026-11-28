@@ -84,6 +84,11 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         _RtLampP5 ("Lamp 5 position (object), range", Vector) = (0, 0, 0, 1)
         _RtLampC5 ("Lamp 5 colour x intensity, softness^2", Vector) = (0, 0, 0, 0)
         _RtLampD5 ("Lamp 5 direction (object), spot", Vector) = (0, -1, 0, 0)
+        _RingClip ("C5M #58: dome ring throat clip radius (object units, per renderer while the dome is open; 0 = off)", Float) = 0
+        _RingThroatO ("C5M #58: throat footprint centre (object), w = dome radius", Vector) = (0, 0, 0, 0)
+        _RingThroatA ("C5M #58: throat axis a / half extent", Vector) = (0, 0, 0, 0)
+        _RingThroatB ("C5M #58: throat axis b / half extent", Vector) = (0, 0, 0, 0)
+        _RingThroatU ("C5M #58: throat direction (object; 0 = no throat)", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -104,6 +109,9 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         // 1 + their reveal time in seconds into the star phase) light one by one: 0 = no reveal in the level (every
         // star on); otherwise the star clock + 2 (1 = before the stars, a huge value = the end state)
         float _BoulleeHoleClock;
+        // C5M #57: the day look's dark phase (BoulleeDomeReveal): the star holes (TEXCOORD3.x > 0.5) glow x (1 + this) so
+        // the small day holes read through the darkening grade and bloom (0 = off: every other moment / room)
+        float _BoulleeHoleBoost;
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
@@ -134,7 +142,28 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             float4 _RtLampP3, _RtLampC3, _RtLampD3;
             float4 _RtLampP4, _RtLampC4, _RtLampD4;
             float4 _RtLampP5, _RtLampC5, _RtLampD5;
+            float _RingClip;
+            float4 _RingThroatO, _RingThroatA, _RingThroatB, _RingThroatU;
         CBUFFER_END
+
+        // C5M #58 (Rendering/BoulleeDomeReveal): while the dome is open, a ring renderer (pivot on the dome centre) drops
+        // everything farther than _RingClip from its origin: the sun / moon coffer's throat, which would hang out of the
+        // folded ring and cut through the open-sky shell. Object space, so the ring's fold scale does not matter.
+        // The sun / moon coffer's throat (a square prism along the light through the opening) is dropped as a whole,
+        // its collar between the dome and the clip radius too (a stray edge-on strip over the cornice otherwise).
+        void RingClip(float3 positionOS)
+        {
+            if (_RingClip <= 0.0) return;
+            float r2 = dot(positionOS, positionOS);
+            if (r2 > _RingClip * _RingClip) discard;
+            if (dot(_RingThroatU.xyz, _RingThroatU.xyz) > 0.5)
+            {
+                float3 q = positionOS - _RingThroatO.xyz;
+                float rr = _RingThroatO.w + 0.01;
+                if (dot(positionOS, _RingThroatU.xyz) > 0.0 && r2 > rr * rr
+                    && abs(dot(q, _RingThroatA.xyz)) <= 1.0 && abs(dot(q, _RingThroatB.xyz)) <= 1.0) discard;
+            }
+        }
 
         // C5M run-time room lamp (object space): colour x n.l / (d^2 + soft^2) x a smooth window to 0 at range, mixed
         // with a cosine lobe round the lamp's direction by its spot weight
@@ -289,12 +318,14 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
+                [branch] if (_RingClip > 0.0) RingClip(TransformWorldToObject(input.positionWS));
                 float mode = input.id.y;
                 [branch] if (mode > 0.5 && mode < 1.5)
                 {
                     half lit = 1.0h;
                     if (input.uvTex.z > 0.5 && _BoulleeHoleClock > 0.5)
                         lit = (half)saturate((_BoulleeHoleClock - 2.0 - (input.uvTex.z - 1.0)) / 0.3);
+                    if (input.uvTex.z > 0.5) lit *= (half)(1.0 + _BoulleeHoleBoost);
                     return half4(input.tint * (_Emissive * lit), 1);
                 }
                 [branch] if (mode > 1.5 && mode < 2.5)
@@ -443,9 +474,9 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             #pragma vertex DepthVert
             #pragma fragment DepthFrag
             struct A { float4 positionOS : POSITION; };
-            struct Vd { float4 positionCS : SV_POSITION; };
-            Vd DepthVert(A i) { Vd o; o.positionCS = TransformObjectToHClip(i.positionOS.xyz); return o; }
-            half DepthFrag(Vd i) : SV_Target { return 0; }
+            struct Vd { float4 positionCS : SV_POSITION; float3 os : TEXCOORD0; };
+            Vd DepthVert(A i) { Vd o; o.positionCS = TransformObjectToHClip(i.positionOS.xyz); o.os = i.positionOS.xyz; return o; }
+            half DepthFrag(Vd i) : SV_Target { RingClip(i.os); return 0; }
             ENDHLSL
         }
 
@@ -461,9 +492,9 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             #pragma vertex DNVert
             #pragma fragment DNFrag
             struct A { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
-            struct Vd { float4 positionCS : SV_POSITION; float3 n : TEXCOORD0; };
-            Vd DNVert(A i) { Vd o; o.positionCS = TransformObjectToHClip(i.positionOS.xyz); o.n = TransformObjectToWorldNormal(i.normalOS); return o; }
-            half4 DNFrag(Vd i) : SV_Target { return half4(normalize(i.n), 0); }
+            struct Vd { float4 positionCS : SV_POSITION; float3 n : TEXCOORD0; float3 os : TEXCOORD1; };
+            Vd DNVert(A i) { Vd o; o.positionCS = TransformObjectToHClip(i.positionOS.xyz); o.n = TransformObjectToWorldNormal(i.normalOS); o.os = i.positionOS.xyz; return o; }
+            half4 DNFrag(Vd i) : SV_Target { RingClip(i.os); return half4(normalize(i.n), 0); }
             ENDHLSL
         }
     }

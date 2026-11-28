@@ -28,6 +28,9 @@ namespace NullSpace.Rendering
         public float LookSeconds = 2.5f;
         public float GazeSeconds = 8f;
         public float ReducedWaitSeconds = 8f;
+        /// <summary>C5M #57 (day look): after the last star the hall's darkness lifts back to the normal day look over
+        /// this many seconds (0 = no return phase: the night look, and every caller that does not set it).</summary>
+        public float ReturnSeconds;
 
         /// <summary>A12: the open sky before anything moves (full: look up + gaze; reduced: a plain wait).</summary>
         public float HoldSeconds => Reduced ? ReducedWaitSeconds : LookSeconds + GazeSeconds;
@@ -39,7 +42,34 @@ namespace NullSpace.Rendering
 
         public float StarPhaseStart => HoldSeconds + (Reduced ? FadeOutSeconds + FadeSeconds * 0.5f : CloseSeconds + DarkSeconds);
 
-        public float Duration => Reduced ? StarPhaseStart + StarSeconds / ReducedStarSpeed : StarPhaseStart + StarSeconds;
+        /// <summary>When the last star is lit (the star phase is over).</summary>
+        public float StarPhaseEnd => Reduced ? StarPhaseStart + StarSeconds / ReducedStarSpeed : StarPhaseStart + StarSeconds;
+
+        public float Duration => StarPhaseEnd + Mathf.Max(0f, ReturnSeconds);
+
+        /// <summary>
+        /// C5M #57: how dark the hall is (0 = its baked look, 1 = the closed dome's dark). Full motion: it darkens with
+        /// the closing (eased, mostly at the end), stays dark through DARK and STARS (the stars light in the dark), then
+        /// lifts over <see cref="ReturnSeconds"/>. Reduced motion: dark from the black screen on, the same lift.
+        /// </summary>
+        public float Dark(float t)
+        {
+            if (t < 0f || t >= Duration) return 0f;
+            float d;
+            if (Reduced) d = t >= HoldSeconds + FadeOutSeconds ? 1f : 0f;
+            else
+            {
+                float p = Mathf.Clamp01((t - HoldSeconds) / Mathf.Max(1e-3f, CloseSeconds));
+                d = p * p * (3f - 2f * p);
+                d *= d;
+            }
+            if (t > StarPhaseEnd)
+            {
+                float r = Mathf.Clamp01((t - StarPhaseEnd) / Mathf.Max(1e-3f, ReturnSeconds));
+                d *= 1f - r * r * (3f - 2f * r);
+            }
+            return d;
+        }
 
         /// <summary>When ring <paramref name="i"/> (0 = the springing) starts to rise.</summary>
         public float RingStart(int i) =>

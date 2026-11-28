@@ -62,6 +62,39 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void C5M57_DayDark_DeepensWithTheClosing_HoldsThroughTheStars_ThenLifts()
+        {
+            BoulleeDomeTimeline tl = Tl();
+            tl.ReturnSeconds = 2.5f;
+            Assert.AreEqual(tl.StarPhaseEnd + 2.5f, tl.Duration, 1e-4f, "the lift is added after the last star");
+            Assert.AreEqual(0f, tl.Dark(-1f), "waiting: the hall's own look");
+            Assert.AreEqual(0f, tl.Dark(0f), 1e-5f);
+            float prev = 0f;
+            for (float t = 0f; t <= tl.CloseSeconds; t += 0.05f)
+            {
+                float d = tl.Dark(t);
+                Assert.GreaterOrEqual(d, prev - 1e-5f, $"never lighter while closing (t={t})");
+                prev = d;
+            }
+            Assert.AreEqual(1f, tl.Dark(tl.CloseSeconds), 1e-4f, "dark once closed");
+            Assert.AreEqual(1f, tl.Dark(tl.StarPhaseStart + 4f), 1e-5f, "the stars light in the dark");
+            Assert.AreEqual(1f, tl.Dark(tl.StarPhaseEnd), 1e-5f);
+            Assert.AreEqual(0.5f, tl.Dark(tl.StarPhaseEnd + 1.25f), 1e-3f, "lifts over the return seconds");
+            Assert.AreEqual(BoulleeDomeTimeline.FinalStarClock, tl.StarClock(tl.Duration));
+            Assert.Greater(tl.StarClock(tl.StarPhaseEnd + 0.1f), tl.StarSeconds - 1e-3f, "every star lit while it lifts");
+            Assert.AreEqual(0f, tl.Dark(tl.Duration), "the normal day look at the end");
+
+            BoulleeDomeTimeline red = Tl(true);
+            red.ReturnSeconds = 2.5f;
+            Assert.AreEqual(0f, red.Dark(red.FadeOutSeconds - 0.01f), "reduced: not before the screen is black");
+            Assert.AreEqual(1f, red.Dark(red.FadeOutSeconds), "reduced: dark from the black screen");
+            Assert.AreEqual(0f, red.Dark(red.Duration));
+
+            BoulleeDomeTimeline night = Tl();
+            Assert.AreEqual(night.StarPhaseEnd, night.Duration, 1e-5f, "no return phase unless asked (night look)");
+        }
+
+        [Test]
         public void ReducedMotion_NoRingMotion_ShorterStarPhase()
         {
             BoulleeDomeTimeline full = Tl(), red = Tl(true);
