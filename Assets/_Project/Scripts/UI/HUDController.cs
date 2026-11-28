@@ -631,12 +631,12 @@ namespace NullSpace.UI
         const float FigureHintRange = 10f;
         const float FigureHintAngle = 35f;
 
-        /// <summary>Ch5 §5 FigureSpotted: a stand marker is in view (range, cone, not hidden).</summary>
+        /// <summary>Ch5 §5 FigureSpotted: a figure's paint is in view (range, cone, not hidden).</summary>
         public bool FigureInView()
         {
             if (m_Anamorph == null || input == null) return false;
             if (m_HintCamera == null) m_HintCamera = input.GetComponentInChildren<Camera>();
-            return m_Anamorph.AnyMarkerInView(m_HintCamera, FigureHintRange, FigureHintAngle);
+            return m_Anamorph.AnyFigureInView(m_HintCamera, FigureHintRange, FigureHintAngle);
         }
 
         void OnFigureReal(AnamorphFigure figure) => ClearHint(HintVerb.Figure);

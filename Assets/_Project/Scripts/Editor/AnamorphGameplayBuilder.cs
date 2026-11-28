@@ -24,9 +24,8 @@ namespace NullSpace.EditorTools
     /// projected from the eye onto the <b>render meshes</b> of the current scene with the pose-bound room placed at the
     /// figure's pose, one mesh <c>AnamorphPaint_&lt;figure&gt;_&lt;object&gt;</c> per painted object under that object's
     /// room <c>Geometry</c> (paint on the door's own <c>ConcealPanel_&lt;socket&gt;</c> is the infill paint, hidden once
-    /// the door is real); the stand marker <c>AnamorphMarker_&lt;figure&gt;</c> (ring + chevron) is dropped onto the
-    /// floor under the eye, on the shell when the stand room rotates. Then the accidental-alignment check warns with the
-    /// offending stand spots.</item>
+    /// the door is real). No stand marker on the floor (removed 2026-11-27, user: players find the spot themselves).
+    /// Then the accidental-alignment check warns with the offending stand spots.</item>
     /// </list>
     /// All visuals are greybox placeholders with stable names and no colliders (§7.1).
     /// </summary>
@@ -35,7 +34,6 @@ namespace NullSpace.EditorTools
         public const string FigurePrefix = "AnamorphFigure_";
         public const string BridgePrefix = "AnamorphBridge_";
         public const string PaintPrefix = "AnamorphPaint_";
-        public const string MarkerPrefix = "AnamorphMarker_";
         public const string PaintMaterialName = "MAT_Greybox_AnamorphPaint";
         public const string PlankMaterialName = "MAT_Greybox_AnamorphPlank";
 
@@ -44,7 +42,6 @@ namespace NullSpace.EditorTools
         /// same height, and a coplanar top z-fights (flickers) there. Collision is unchanged.</summary>
         public const float PlankVisualLift = 0.005f;
         public const float DoorBar = 0.28f, BridgeBar = 0.22f, PlankStep = 1.0f;
-        public const float MarkerRadius = 0.42f, MarkerWidth = 0.07f;
         public const float EyeHeight = 1.65f;
         /// <summary>Stand spots this close (across the floor) to the stand point are "the ring" and not checked.</summary>
         public const float CheckExclusionRadius = 1.5f;
@@ -119,7 +116,7 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------------ paint
 
-        /// <summary>Bakes every figure's paint and marker; call after the style decorated the scene.</summary>
+        /// <summary>Bakes every figure's paint; call after the style decorated the scene.</summary>
         public static void BakePaint(LevelBuildContext ctx)
         {
             LevelLayout level = ctx.Level;
@@ -198,20 +195,12 @@ namespace NullSpace.EditorTools
                 (target.name == infillName ? infill : paint).Add(r);
             }
 
-            // Stand marker: dropped onto the floor straight under the eye.
+            // No stand marker (user 2026-11-27: players find the spot themselves); the floor under the eye still anchors
+            // the accidental-alignment check.
             Vector3 up = Vector3.up;
-            var markerRenderers = new List<Renderer>();
-            if (AnamorphPaintBaker.Cast(targets, eye, -up, EyeHeight + 1f, out AnamorphPaintBaker.Hit ground))
-            {
-                var markerQuads = new List<AnamorphPaintBaker.Quad>();
-                foreach (var s in MarkerStrokes(ground.Point + up * 0.02f, layout.ViewDirection, up))
-                    AnamorphPaintBaker.PaintStroke(targets, s.origin, s.along, s.across, p => (p + up * 0.6f, -up), markerQuads,
-                        cell: 0.1f);
-                foreach (var group in markerQuads.GroupBy(q => OwnerOf(owners[q.Target], fallbackOwner)).OrderBy(g => g.Key.name, StringComparer.Ordinal))
-                    markerRenderers.Add(EmitMesh(MarkerPrefix + layout.id, group.Key, group, mat));
-            }
-            else Debug.LogWarning($"[AnamorphGameplayBuilder] {label}: no floor under the eye; no stand marker.");
-            figure.SetPaint(paint.ToArray(), infill.ToArray(), markerRenderers.ToArray());
+            if (!AnamorphPaintBaker.Cast(targets, eye, -up, EyeHeight + 1f, out AnamorphPaintBaker.Hit ground))
+                Debug.LogWarning($"[AnamorphGameplayBuilder] {label}: no floor under the eye.");
+            figure.SetPaint(paint.ToArray(), infill.ToArray(), Array.Empty<Renderer>());
 
             CheckAlignment(level, layout, targets, strokes, quads, ground.Point, label);
         }
@@ -233,26 +222,6 @@ namespace NullSpace.EditorTools
                     return AnamorphMath.DoorFrameStrokes(sill, Vector3.Cross(doorUp, outward).normalized, doorUp, door.width, DoorBar);
                 }
             throw new FormatException($"{label}: unknown socket '{layout.socket}'.");
-        }
-
-        static IEnumerable<(Vector3 origin, Vector3 along, Vector3 across)> MarkerStrokes(Vector3 c, Vector3 forward, Vector3 up)
-        {
-            Vector3 flat = Vector3.ProjectOnPlane(forward, up);
-            if (flat.sqrMagnitude < 1e-6f) flat = Vector3.ProjectOnPlane(Vector3.forward, up);
-            flat.Normalize();
-            Vector3 side = Vector3.Cross(up, flat);
-            const int n = 28;
-            for (int i = 0; i < n; i++)
-            {
-                float a0 = i * Mathf.PI * 2f / n, a1 = (i + 1) * Mathf.PI * 2f / n;
-                Vector3 p0 = c + (flat * Mathf.Cos(a0) + side * Mathf.Sin(a0)) * MarkerRadius;
-                Vector3 p1 = c + (flat * Mathf.Cos(a1) + side * Mathf.Sin(a1)) * MarkerRadius;
-                yield return (p0, p1 - p0, (c - p0).normalized * MarkerWidth);
-            }
-            // Chevron just outside the ring, pointing along the view.
-            Vector3 tip = c + flat * (MarkerRadius + 0.32f);
-            yield return (tip, (-flat + side) * 0.2f, (flat + side).normalized * 0.07f);
-            yield return (tip, (-flat - side) * 0.2f, (flat - side).normalized * 0.07f);
         }
 
         /// <summary>Render meshes paint may land on: enabled, opaque, in this scene; not membranes, glass, text, the player or other anamorph parts.</summary>

@@ -194,17 +194,18 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>
-        /// §5 FigureSpotted: a stand marker is in view — within <paramref name="range"/> and <paramref name="angle"/> of
-        /// the view and not hidden by anything solid (the marker lies on a surface, so a hit within 0.4 m of it counts).
+        /// §5 FigureSpotted: some of a figure's paint is in view — within <paramref name="range"/> and
+        /// <paramref name="angle"/> of the view and not hidden by anything solid (paint lies on a surface, so a hit within
+        /// 0.4 m of it counts). (Was the stand marker until 2026-11-27, when the markers were removed.)
         /// </summary>
-        public bool AnyMarkerInView(Camera camera, float range, float angle)
+        public bool AnyFigureInView(Camera camera, float range, float angle)
         {
             if (camera == null) return false;
             Vector3 eye = camera.transform.position, forward = camera.transform.forward;
             foreach (AnamorphFigure f in m_Figures)
             {
                 if (f == null || f.IsReal) continue;
-                foreach (Renderer r in f.Marker)
+                foreach (Renderer r in f.Paint)
                 {
                     if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
                     Vector3 to = r.bounds.center - eye;

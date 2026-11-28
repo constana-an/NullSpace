@@ -83,7 +83,7 @@ namespace NullSpace.Core
         Scale,
         /// <summary>Ch5 §5: turning a mirror at its crank (tap) and previewing (hold). Not a verb: no ability switch.</summary>
         Mirror,
-        /// <summary>Ch5 §5: an anamorph stand marker — stand in the ring, look where the arrow points. Not a verb: no switch.</summary>
+        /// <summary>Ch5 §5: an anamorph figure's paint is in view — find the spot where it lines up. Not a verb: no switch.</summary>
         Figure,
         /// <summary>Ch5_Night_Amendment §3: the first-night hint (needs <c>sun.night</c>). Not a verb: no ability switch.</summary>
         Night
