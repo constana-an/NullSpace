@@ -25,6 +25,8 @@ the capsule to reach its trigger plane (another room's shell or a sealable membr
 Chapter 5 (check_ch5.py, ports of LevelJsonKeys / RoomScaleLayout.Validate / DoorLayout.concealed / ValidateCh5 with
 the same messages): room `scale`, door `concealed`, level `figures` / `pits` / `mirrors` / `shadowSurfaces` / `casters`,
 the new hint triggers / verbs and `abilities.scale`. Pass the raw text (main does) to catch duplicate keys too.
+Chapter 6 (check_ch6.py, P0 entry): unknown / duplicate keys in room `ice` / `iceFloors` / `standingDoors`; door `steam`
+and level `meltSeconds` / `slideSpeed` are accepted. Value rules come with the work packages (W1 / W2 / W3).
 Not checked (needs Unity): JsonUtility parsing quirks, LevelStyles/Chapters registration, generator output,
 lighting / performance, art presentation contract.
 Usage: python3 check_level_json.py <level.json> [...]"""
@@ -32,6 +34,7 @@ import json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_ch5  # noqa: E402
+import check_ch6  # noqa: E402
 
 # In the order of Core/LevelInfo.cs HintTrigger / HintVerb (the C# error lists them in that order).
 HINT_TRIGGERS = ('LevelStart', 'DoorSpotted', 'RedDoorSpotted', 'FirstTraversal', 'EnterRotatableRoom',
@@ -434,6 +437,10 @@ def check(level, text=None):
         check_ch5.check_keys(text if text is not None else level)
     except check_ch5.Ch5Error as e:
         raise Err(str(e)) from None
+    try:
+        check_ch6.check_keys(text if text is not None else level)
+    except check_ch6.Ch6Error as e:
+        raise Err(str(e)) from None
     if not level.get('levelId'):
         raise Err("Level is missing 'levelId'.")
     rooms = level.get('rooms') or []
@@ -488,6 +495,11 @@ def check(level, text=None):
         try:
             check_ch5.check(level, warnings)
         except check_ch5.Ch5Error as e:
+            raise Err(str(e)) from None
+    if check_ch6.has_ch6_data(level):
+        try:
+            check_ch6.check(level, warnings)
+        except check_ch6.Ch6Error as e:
             raise Err(str(e)) from None
     goal = level.get('goal') or {}
     if goal.get('roomId'):

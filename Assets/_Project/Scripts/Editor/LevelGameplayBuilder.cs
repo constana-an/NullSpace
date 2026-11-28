@@ -35,7 +35,7 @@ namespace NullSpace.EditorTools
     /// collision, sockets, goals, interactables, the player and every runtime controller. Looks come from the
     /// <see cref="IRoomPartRenderer"/> of the level's style and from <see cref="ILevelStyle.Decorate"/> afterwards.
     /// </summary>
-    public static class LevelGameplayBuilder
+    public static partial class LevelGameplayBuilder
     {
         public const string LevelRootName = "Level";
         public const string InteractablesRootName = "Interactables";
@@ -111,6 +111,11 @@ namespace NullSpace.EditorTools
             // Ch5 §2: anamorph figures and bridge planks (paint is baked after Decorate; nothing for levels without figures).
             AnamorphGameplayBuilder.Build(level, levelJson, ctx, motor);
             BuildLightOnlyHatches(level, ctx);
+            // Ch6 (Ch6_Mechanics_Contract §5 P0): one partial file per work package; each builds nothing for levels
+            // without its data, so existing scenes stay byte-identical.
+            BuildCh6Ice(level, ctx);
+            BuildCh6IceFloors(level, ctx);
+            BuildCh6StandingDoors(level, ctx);
             // Ch4 §1: checkpoints and zone tracking, only in levels with zones (other scenes stay byte-identical).
             if (level.HasZones) new GameObject(CheckpointDirector.ObjectName).AddComponent<CheckpointDirector>();
             // Ch4 §5: wayfinding (light progress per zone, visited rooms for the floor plan, progress lamps), zoned only.

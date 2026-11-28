@@ -54,7 +54,11 @@ namespace NullSpace.Rooms
         /// <summary>§1.5.3: the shell's fixtures would overlap the occupant in the target pose.</summary>
         TargetPoseBlocked,
         /// <summary>SYS-12: the shell's fixtures would land inside a movable object (passenger) in the target pose.</summary>
-        ObjectBlocked
+        ObjectBlocked,
+        /// <summary>Ch6 §2.5: a box in (or sliding towards) this room is still sliding on ice (check filled by W2).</summary>
+        BodySliding,
+        /// <summary>Ch6 §2.5: the occupant is sliding on ice faster than 0.2 m/s (check filled by W2p).</summary>
+        PlayerSliding
     }
 
     public enum RotationTransactionState
@@ -181,6 +185,9 @@ namespace NullSpace.Rooms
                 if (IsInDoorway(room, occupant)) return RotationRejection.InDoorway;
                 if (!RoomRotationMath.IsInSafetyBand(occupant.Eye, room.PivotWorld, RoomRotationMath.AxisVector(axis), room.Edge, room.SafetyMargin))
                     return RotationRejection.OutsideSafetyBand;
+                // Ch6 §2.5: after the safety band, before the target pose (P0: both hooks always pass).
+                if (IsPlayerSliding(room, occupant)) return RotationRejection.PlayerSliding;
+                if (IsBodySliding(room)) return RotationRejection.BodySliding;
                 if (IsTargetPoseBlocked(room, delta, occupant)) return RotationRejection.TargetPoseBlocked;
             }
 
@@ -352,6 +359,24 @@ namespace NullSpace.Rooms
                     if (dx * dx + dy * dy + dz * dz <= occupant.Radius * occupant.Radius) return true;
                 }
             }
+            return false;
+        }
+
+        /// <summary>
+        /// Ch6 §2.5 <see cref="RotationRejection.BodySliding"/>: a box in this room has a non-zero
+        /// <c>MovableBody.SlideVelocity</c>, or is sliding towards a door that leads into it. P0: empty hook (W2 fills it).
+        /// </summary>
+        static bool IsBodySliding(RoomShell room)
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Ch6 §2.5 <see cref="RotationRejection.PlayerSliding"/>: the occupant stands on ice with a horizontal speed
+        /// above 0.2 m/s. P0: empty hook (W2p fills it).
+        /// </summary>
+        static bool IsPlayerSliding(RoomShell room, RotationOccupant occupant)
+        {
             return false;
         }
 
