@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_H1",
- "hash": "275734b539038857fcc36bfd1a9dd26c04af0856f7dbd9afb77b7ed58018835d",
+ "hash": "25c6d4288c54fdddbb13512d3d1ca027112d92d19ffa69232def397c9a68a31c",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "15d16faf1eeb8d7f89d2e3241b5525c077460eafa87bce4e743d2e7e829c45eb",
+ "scriptVersion": "78e51a62636b4eeeadcf6745bcef1268e77d56975799f783df5a1461787da7fe",
  "form": "domeMoat",
  "lightmap": 2048,
  "texelsPerMetre": 16.0,
@@ -63,20 +63,75 @@
   },
   "dome": {
    "centre": 17.0,
-   "radius": 15.4
+   "radius": 15.4,
+   "oculus": 90.0,
+   "floorRadius": 10.0,
+   "rings": [
+    {
+     "name": "DomeRing_00",
+     "phiLo": 0.0,
+     "phiHi": 9.45
+    },
+    {
+     "name": "DomeRing_01",
+     "phiLo": 9.45,
+     "phiHi": 18.7718
+    },
+    {
+     "name": "DomeRing_02",
+     "phiLo": 18.7718,
+     "phiHi": 27.7191
+    },
+    {
+     "name": "DomeRing_03",
+     "phiLo": 27.7191,
+     "phiHi": 36.0846
+    },
+    {
+     "name": "DomeRing_04",
+     "phiLo": 36.0846,
+     "phiHi": 43.7216
+    },
+    {
+     "name": "DomeRing_05",
+     "phiLo": 43.7216,
+     "phiHi": 50.5512
+    },
+    {
+     "name": "DomeRing_06",
+     "phiLo": 50.5512,
+     "phiHi": 56.5556
+    },
+    {
+     "name": "DomeRing_07",
+     "phiLo": 56.5556,
+     "phiHi": 61.7638
+    },
+    {
+     "name": "DomeRing_08",
+     "phiLo": 61.7638,
+     "phiHi": 66.2346
+    },
+    {
+     "name": "DomeRing_09",
+     "phiLo": 66.2346,
+     "phiHi": 90.0
+    }
+   ],
+   "litStars": 131
   }
  },
  "bakeStats": {
   "max": 7.613657474517822,
-  "p10": 0.04502694308757782,
+  "p10": 0.045027874410152435,
   "p50": 0.178236186504364,
-  "p90": 0.4307469129562378,
+  "p90": 0.4307468831539154,
   "p99": 0.7576618790626526,
   "invalid": 64286
  },
  "samples": 512,
- "bakeSeconds": 84.3,
- "totalSeconds": 84.8,
+ "bakeSeconds": 70.5,
+ "totalSeconds": 71.0,
  "realtimeSun": true,
  "sunTravel": {
   "x": -0.04915,

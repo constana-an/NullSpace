@@ -2312,7 +2312,19 @@ def dome_moat(B, R, cfg):
     star_prob = cfg.get("stars", 0.35)      # day and night: the coffers' pierced stars (Boullée's "stars at noon")
     stars = 0
     THROAT = cfg.get("oculusThroat", 2.0)
+    # A8 for C5M (2026-11-27, user: the dome closing in chapter 5's hall too): each coffer row is one ring (its coffers
+    # in the vault buffer, its star holes and, in the aperture's row, the sun / moon coffer's throat, sky, moon and
+    # stars: the parts that would hang in the open sky), the plain band and the closed crown the last ring ("cap": it
+    # closes from the axis outward, BoulleeDomeReveal.RingScale). The faces are split into "DomeRing_<k>" objects after
+    # the bake (compile_boullee_room.split_rings); the day and the night look have the same rows, so the rings match.
+    # The emissive star holes / moon fade in one by one after the dome has closed (UV "VL".x = 1 + reveal seconds,
+    # SHD_Boullee_Compiled + the reveal's _BoulleeHoleClock)
+    reveal = bool(cfg.get("domeReveal", True))
+    rings, ring_parts, lit = [], [], []
     for j in range(len(phis) - 1):
+        if reveal and j < plain_from:
+            rings.append([len(vault.faces), None, phis[j], phis[j + 1] if j < plain_from - 1 else 90.0 * math.pi / 180])
+            ring_parts.append([len(fx.faces), len(vx.faces)])
         for i in range(NCOL):
             q = [grid[j][i], grid[j][(i + 1) % NCOL], grid[j + 1][(i + 1) % NCOL], grid[j + 1][i]]
             if j >= plain_from - 1:
@@ -2321,6 +2333,7 @@ def dome_moat(B, R, cfg):
             if hit_ij and (j, i) in ap_cells and (j, i) != hit_ij:
                 continue
             if (j, i) == hit_ij:
+                fx0 = len(fx.faces)
                 O = [grid[j][i], grid[j][(i + na) % NCOL], grid[j + na][(i + na) % NCOL], grid[j + na][i]]
                 cc = sum(O, V()) / 4
                 zt = max(p_.z for p_ in O) + THROAT
@@ -2354,18 +2367,43 @@ def dome_moat(B, R, cfg):
                         e_ = 0.025 + 0.02 * srng.random()
                         fx.poly([p_s - ca * e_ - cb * e_, p_s + ca * e_ - cb * e_, p_s + ca * e_ + cb * e_, p_s - ca * e_ + cb * e_],
                                 "star", [(0, 0)] * 4, sun, P.EMISSIVE)
+                if cfg.get("night"):
+                    lit += [fi_ for fi_ in range(fx0, len(fx.faces)) if fx.modes[fi_] == P.EMISSIVE]
                 mid = (sum(O, V()) + sum(T, V())) / 8
                 half = min((O[1] - O[0]).length, (O[3] - O[0]).length) / 2
                 report["shaft"] = dict(x=round(mid.x, 3), y=round(mid.z, 3), z=round(mid.y, 3), half=round(half, 3))
                 tc = sum(T, V()) / 4
                 portals.append(dict(pos=tuple(tc + up * 0.05), size=2 * half, shape="SQUARE", dir=tuple(sun)))
                 continue
-            stars += coffer(vault, fx, q, C, depth, rng.random() < star_prob, cfg.get("starSize", 0.07), occ=occ,
-                            backs=B.setdefault("coffer_backs", []))
+            s_ = coffer(vault, fx, q, C, depth, rng.random() < star_prob, cfg.get("starSize", 0.07), occ=occ,
+                        backs=B.setdefault("coffer_backs", []))
+            if s_:
+                lit.append(len(fx.faces) - 1)
+            stars += s_
+        if reveal and j < plain_from - 1:
+            rings[-1][1] = len(vault.faces)
+            ring_parts[-1] = [("fx", ring_parts[-1][0], len(fx.faces)), ("vx", ring_parts[-1][1], len(vx.faces))]
     crown = C + V((0, 0, RD))
     ring_top = grid[-1]
     for i in range(NCOL):
         vault.poly([ring_top[i], ring_top[(i + 1) % NCOL], crown], "dome", [(0, 0)] * 3, C - crown, P.VERTEX)
+    if reveal:
+        rings[-1][1] = len(vault.faces)        # the plain band rows + the crown: the last ring (the cap)
+        ring_parts[-1] = []
+        B["dome_rings"] = [tuple(r_) for r_ in rings]
+        B["dome_ring_parts"] = [[p_ for p_ in parts if p_[2] > p_[1]] for parts in ring_parts]
+        B["dome_centre"] = V(C)
+        # reveal order of the emissive stars (and the night moon): the moon first, then sparse to dense
+        # (t = T (rank / n)^0.55, as the A8 coffer stars); a dedicated seed keeps the dome's own random draws unchanged
+        T_ = cfg.get("starRevealSeconds", 8.0)
+        rr_ = random.Random(cfg.get("starSeed", 23) + 202)
+        moon_faces = [fi_ for fi_ in lit if fx.keys[fi_] == "moon"]
+        rest = [fi_ for fi_ in lit if fx.keys[fi_] != "moon"]
+        rr_.shuffle(rest)
+        for fi_ in moon_faces:
+            fx.vlx[fi_] = 1.0
+        for rank, fi_ in enumerate(rest):
+            fx.vlx[fi_] = 1.0 + round(T_ * (rank / max(1, len(rest) - 1)) ** 0.55, 4)
 
     # pit floor (dark, never lit from below: §18.4 ⑤) outside the banks
     G.grid_rect(lm, V((-hx, -hy, zb)), (1, 0, 0), (0, 1, 0), R.sx, R.sy,
@@ -2445,6 +2483,14 @@ def dome_moat(B, R, cfg):
     report.update(stars=stars, cofferRows=plain_from - 1, stoneFixtures=len(stone),
                   pit=dict(compiled=True, bottom=round(zb, 3), surface=round(zp, 3)),
                   dome=dict(centre=round(zs, 3), radius=round(RD, 3)))
+    if reveal:
+        # floorRadius: the moment starts DomeTriggerInset (2.5 m) inside it, room-local from the hall's centre (H1: 7.5 m,
+        # half-way along the south bridge; the island's corners are 7.1 m out)
+        report["dome"].update(oculus=90.0, floorRadius=cfg.get("revealRadius", 10.0),
+                              rings=[dict(name=f"DomeRing_{k:02d}", phiLo=round(math.degrees(a_), 4),
+                                          phiHi=round(math.degrees(b_), 4))
+                                     for k, (_, _, a_, b_) in enumerate(B["dome_rings"])],
+                              litStars=len(lit))
     rig = dict(lights=lights, sky=True, sun=True, report=report, realtime_sun=True, portals=portals)
     if cfg.get("night"):
         # C5M night (the hall entered from the crypt): the level's sun direction carries a cool moon, a deep blue sky,
@@ -2456,6 +2502,12 @@ def dome_moat(B, R, cfg):
             c, n = V(c), V(n)
             lights.append(dict(kind="area", pos=tuple(c + n * 1.2 + Z * 1.6), dir=(0, 0, -1), size=1.2,
                                power=cfg.get("doorLampPower", 30.0), colour=_col(cfg, "lampColour", (1.0, 0.78, 0.52))))
+        if reveal:
+            # A8: the real night sky over the open hall (the A6 catalogue as directions, drawn at infinity)
+            sky = []
+            night_sky(cfg, vault, C, RD, math.radians(89.5), 0.0, zs + RD, None, catalogue=sky)
+            rig["sky_stars"] = sky
+            report["skyStars"] = len(sky)
     rig["hidden_fixtures"] = [b_[0] for b_ in blocks] + stone
     return rig
 

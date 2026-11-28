@@ -73,6 +73,10 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         float4 _BoulleeDomeMoon;    // direction to the moon (xyz), intensity
         float4 _BoulleeDomeMoonColour;
         float4 _BoulleeDomeSky;     // rgb = sky ambient (already x the open amount)
+        // A8 for C5M H1 (2026-11-27): emissive faces with TEXCOORD3.x > 0.5 (the dome_moat star holes / moon, written as
+        // 1 + their reveal time in seconds into the star phase) light one by one: 0 = no reveal in the level (every
+        // star on); otherwise the star clock + 2 (1 = before the stars, a huge value = the end state)
+        float _BoulleeHoleClock;
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
@@ -236,7 +240,13 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 float mode = input.id.y;
-                [branch] if (mode > 0.5 && mode < 1.5) return half4(input.tint * _Emissive, 1);
+                [branch] if (mode > 0.5 && mode < 1.5)
+                {
+                    half lit = 1.0h;
+                    if (input.uvTex.z > 0.5 && _BoulleeHoleClock > 0.5)
+                        lit = (half)saturate((_BoulleeHoleClock - 2.0 - (input.uvTex.z - 1.0)) / 0.3);
+                    return half4(input.tint * (_Emissive * lit), 1);
+                }
                 [branch] if (mode > 1.5 && mode < 2.5)
                 {
                     // A11 (Ch5_A11_Plan P3.7): while the dome is open the oculus disc (opaque, at 36 m) hid the moon's

@@ -96,6 +96,31 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void C5M_ClosedCrown_IsACap_ThatClosesTheOpening()
+        {
+            // H1 (domeMoat): 9 coffer rows up to 66 deg, then the plain band and the closed crown (upper edge 90 deg)
+            BoulleeDomeTimeline tl = Tl();
+            tl.Rings = 10;
+            var phiHi = new float[] { 9.45f, 18.77f, 27.72f, 36.08f, 43.72f, 50.55f, 56.56f, 61.76f, 66.23f, 90f };
+            Vector2 capFolded = BoulleeDomeReveal.RingScale(90f, 0f);
+            Assert.Less(capFolded.x, 0.01f, "the folded cap is a speck on the axis (never a disc spread over the hall)");
+            Assert.AreEqual(1f, capFolded.y, 1e-6f, "at its own height");
+            Assert.AreEqual(Vector2.one, BoulleeDomeReveal.RingScale(90f, 1f), "exact when closed");
+            var u = new float[tl.Rings];
+            float last = float.MaxValue;
+            for (float t = 0f; t <= tl.CloseSeconds + 0.5f; t += 0.01f)
+            {
+                for (int i = 0; i < u.Length; i++) u[i] = tl.RingProgress(i, t);
+                BoulleeDomeReveal.Opening(phiHi, u, 15.4f, out float r, out _);
+                Assert.LessOrEqual(r, last + 1e-4f, $"the opening widened at t={t:F2}");
+                last = r;
+            }
+            Assert.AreEqual(0f, last, 1e-4f, "the crown closes the dome (no oculus)");
+            Assert.AreEqual(1f, BoulleeDomeReveal.HoleClock(-500f), 1e-6f, "before the stars: the holes are dark, never 'no reveal' (0)");
+            Assert.Greater(BoulleeDomeReveal.HoleClock(BoulleeDomeTimeline.FinalStarClock), 9000f, "end state: every hole lit");
+        }
+
+        [Test]
         public void PlaysOnce_UnlessReplayed()
         {
             Assert.IsTrue(BoulleeDomeReveal.ShouldPlay(false, false));

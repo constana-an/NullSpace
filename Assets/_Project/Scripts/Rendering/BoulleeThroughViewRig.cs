@@ -159,7 +159,7 @@ namespace NullSpace.Rendering
             // the capture point is on the door's centre plane, outside the room's interior bounds the light rigs test:
             // evaluate them just inside the captured room
             Evaluate(room != null ? Inside(room, position) : position);
-            foreach (BoulleeDomeReveal d in domes) if (d != null) d.BeginCapturePose();
+            foreach (BoulleeDomeReveal d in domes) if (d != null) d.BeginCapturePose(room, position);
             // films inside the captured room show their partners relative to that room's exposure
             Shader.SetGlobalVector(EyeGradeId, room != null ? GradeOf(room) : m_Eye);
         }

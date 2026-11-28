@@ -31,6 +31,7 @@ class Buf:
         self.verts, self.faces, self.keys, self.modes, self.uv0, self.smooth = [], [], [], [], [], []
         self.chart_of, self.luv = [], []      # per face: chart id (or None), per-corner chart coordinates (metres)
         self.charts = {}                      # chart id -> [face indices]
+        self.vlx = {}                         # face index -> UV "VL".x (A8 C5M: 1 + reveal seconds of an emissive star)
         self._index = {}
 
     def _v(self, p, share):
@@ -132,7 +133,7 @@ class Buf:
             place = placement.get(cid) if (placement is not None and cid is not None) else None
             fin = float(P.finish(key))
             for k, li in enumerate(p.loop_indices):
-                vl.data[li].uv = (0.0, fin)
+                vl.data[li].uv = (self.vlx.get(fi, 0.0), fin)
                 col.data[li].color_srgb = (*c, 1.0)
                 alb.data[li].color = (*a, 1.0)
                 tex.data[li].uv = self.uv0[fi][k]

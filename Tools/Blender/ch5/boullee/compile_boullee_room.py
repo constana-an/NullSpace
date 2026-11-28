@@ -72,7 +72,7 @@ def load_rooms_cfg(level_id, room_id):
                      # C5M (Level_C5_Monument): box skylights
                      "skylightThroat", "keepFixtures", "sconceSpacing", "sconcePower",
                      # C5M H1 (bshapes.dome_moat)
-                     "pitFloor", "springing", "entablature", "giantSpacing", "cofferTop", "apertureCells", "variantDoors",
+                     "pitFloor", "springing", "entablature", "giantSpacing", "cofferTop", "apertureCells", "variantDoors", "revealRadius",
                      # C5M D2 (bshapes.crypt_hall)
                      "hatchThroat", "pierJoint",
                      # C5M W1 / E1 (bshapes.gallery_vault)
@@ -477,36 +477,57 @@ def build_stars(stars, name="Stars"):
     return ob
 
 
-def split_rings(vault, rings, centre):
+def split_rings(vault, rings, centre, parts=None, objs=None):
     """A8: the vault object's faces [start, end) of each ring -> object "DomeRing_<k>" with its origin on the dome centre
     (Unity scales it about that pivot to fold / unfold the ring). Rings share their boundary edges in the vault mesh, so
-    the closed dome is seamless; the faces left in the vault (none for a reveal dome) stay in the shell."""
+    the closed dome is seamless; the faces left in the vault (none for a reveal dome) stay in the shell.
+    C5M (dome_moat): parts[k] = [(buffer key, start, end), ...] more faces of ring k in other objects (objs[key]: the
+    star holes / aperture sky in "fx", the aperture throat in "vx"); they join the ring and leave their object."""
     import bmesh
-    out = []
-    for k, (a, b, _, _) in enumerate(rings):
-        me = vault.data
+
+    def cut(ob, a, b, name):
         bm = bmesh.new()
-        bm.from_mesh(me)
+        bm.from_mesh(ob.data)
         bm.faces.ensure_lookup_table()
-        drop = [f for i, f in enumerate(bm.faces) if not (a <= i < b)]
-        bmesh.ops.delete(bm, geom=drop, context="FACES")
-        nm = bpy.data.meshes.new(f"DomeRing_{k:02d}")
+        bmesh.ops.delete(bm, geom=[f for i, f in enumerate(bm.faces) if not (a <= i < b)], context="FACES")
+        nm = bpy.data.meshes.new(name)
         bm.to_mesh(nm)
         bm.free()
         nm.transform(__import__("mathutils").Matrix.Translation(-V(centre)))
-        ob = bpy.data.objects.new(nm.name, nm)
-        ob.location = V(centre)
-        bpy.context.scene.collection.objects.link(ob)
+        o = bpy.data.objects.new(nm.name, nm)
+        o.location = V(centre)
+        bpy.context.scene.collection.objects.link(o)
+        return o
+
+    out, drop = [], {}
+    for k, (a, b, _, _) in enumerate(rings):
+        ob = cut(vault, a, b, f"DomeRing_{k:02d}")
+        extra = []
+        for (key, pa, pb) in (parts[k] if parts else []):
+            extra.append(cut(objs[key], pa, pb, f"DomeRing_{k:02d}_{key}"))
+            drop.setdefault(key, set()).update(range(pa, pb))
+        if extra:
+            bpy.ops.object.select_all(action="DESELECT")
+            for o in [ob] + extra:
+                o.select_set(True)
+            bpy.context.view_layer.objects.active = ob
+            bpy.ops.object.join()
+            ob = bpy.context.active_object
+            ob.name = ob.data.name = f"DomeRing_{k:02d}"
         out.append(ob)
-        print(f"RING {nm.name} faces {len(nm.polygons)}")
+        print(f"RING {ob.name} faces {len(ob.data.polygons)}" + (f" (+{sum(pb - pa for (_, pa, pb) in parts[k])} from "
+                                                                  f"{'/'.join(p_[0] for p_ in parts[k])})" if extra else ""))
     lo = min(a for a, _, _, _ in rings)
     hi = max(b for _, b, _, _ in rings)
-    bm = bmesh.new()
-    bm.from_mesh(vault.data)
-    bm.faces.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[f for i, f in enumerate(bm.faces) if lo <= i < hi], context="FACES")
-    bm.to_mesh(vault.data)
-    bm.free()
+    drop.setdefault(None, set()).update(range(lo, hi))
+    for key, idx in drop.items():
+        ob = vault if key is None else objs[key]
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for i, f in enumerate(bm.faces) if i in idx], context="FACES")
+        bm.to_mesh(ob.data)
+        bm.free()
     return out
 
 
@@ -619,7 +640,11 @@ def main():
     if getattr(B["vx"], "_book_groups", None) and (max(blf[:2]) if isinstance(blf, list) else blf) > 0:
         tot, up = book_light_floor(objs["vx"], B["vx"]._book_groups, blf)
         print(f"BAKE book light floor {cfg['bookLightFloor']}: {up} of {tot} book corners raised")
-    rings = split_rings(objs["vault"], B["dome_rings"], B["dome_centre"]) if B.get("dome_rings") else []
+    if B.get("dome_ring_parts") and any(p_[0] == "vx" for parts in B["dome_ring_parts"] for p_ in parts) \
+            and B.get("fixture_parts"):
+        raise ValueError(f"{room_id}: dome ring faces taken from vx and Stone_ fixture parts in one room (face ranges)")
+    rings = split_rings(objs["vault"], B["dome_rings"], B["dome_centre"], B.get("dome_ring_parts"), objs) \
+        if B.get("dome_rings") else []
     rings += split_infills(objs["lm"], B.get("infills", []))
     rings += split_infills(objs["vx"], B.get("fixture_parts", []), prefix="Stone_")
     for o in rings:

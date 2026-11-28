@@ -18,6 +18,14 @@ namespace NullSpace.Rendering
     /// (<see cref="ComfortSettings.Rotation"/>): a cut to black onto the closed dome, then a faster star phase. Reset
     /// Puzzle while it plays jumps to the end state. Written by Editor/BoulleeLevelStyle; globals read by
     /// SHD_Boullee_Compiled (moon through the opening) and SHD_Boullee_Stars (star clock).
+    /// C5M (Level_C5_Monument H1, 2026-11-27): a hall with a day and a night look (<see cref="BoulleeHallVariant"/>)
+    /// plays it with whichever look is active. The variant swaps each ring's mesh and material (never its transform or
+    /// renderer), the reveal scales the rings and owns the open-sky renderers (never in the variant's lists): the night
+    /// look's real sky (sky stars, moon, Milky Way on the night open-sky shell) or the day look's open-sky shell
+    /// (SHD_Boullee_OpenSky: it also hides the rest of the level from the opening), shown only while the dome is still
+    /// open (until the last ring lands) and the camera (or a capture of this hall) is in the hall. The light through the opening is the moon at
+    /// night, the sun by day. A ring whose upper edge is the zenith (H1's closed crown) is a cap: it closes from the axis
+    /// outward. The look-up is only taken from a live input controller (autoplay robots drive the camera themselves).
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed class BoulleeDomeReveal : MonoBehaviour
@@ -32,6 +40,13 @@ namespace NullSpace.Rendering
         public static readonly Color MoonColour = new Color(0.70f, 0.80f, 1.0f);
         public static readonly Color SkyAmbient = new Color(0.05f, 0.06f, 0.09f);
         public const string ReplayArg = "-domeReplay";
+        /// <summary>C5M: a ring whose upper edge is at least this high (degrees) is the dome's closed crown (a cap).</summary>
+        public const float CapPhi = 89f;
+        /// <summary>C5M day look: the sun through the open dome (colour, peak = SHD_Boullee_OpenSky's _SunPeak) and the
+        /// open sky's ambient.</summary>
+        public static readonly Color DaySunColour = new Color(1.0f, 0.93f, 0.80f);
+        public const float DaySunPeak = 0.6f;
+        public static readonly Color DaySkyAmbient = new Color(0.20f, 0.23f, 0.28f);
 
         static readonly int HoleId = Shader.PropertyToID("_BoulleeDomeHole");
         static readonly int MoonId = Shader.PropertyToID("_BoulleeDomeMoon");
@@ -39,6 +54,7 @@ namespace NullSpace.Rendering
         static readonly int SkyId = Shader.PropertyToID("_BoulleeDomeSky");
         static readonly int StarClockId = Shader.PropertyToID("_BoulleeStarClock");
         static readonly int IntensityId = Shader.PropertyToID("_Intensity");
+        static readonly int HoleClockId = Shader.PropertyToID("_BoulleeHoleClock");
 
         [SerializeField] string levelId = "";
         [SerializeField] Transform[] rings = Array.Empty<Transform>();
@@ -52,6 +68,15 @@ namespace NullSpace.Rendering
         [SerializeField] Renderer shaft;
         [SerializeField] float shaftIntensity = 0.4f;
         [SerializeField] Vector3 milkyWayPole = new Vector3(0.62f, 0.26f, -0.74f);   // world (A11 SHD_Boullee_MilkyWay _Pole)
+        [Header("C5M: looks (day / night) and the open sky")]
+        [SerializeField] bool baseNight = true;                       // the look when there is no variant
+        [SerializeField] BoulleeHallVariant variant;
+        [SerializeField] Vector3 nightTowardMoon = Vector3.up;        // world: the night look's moon (variant halls)
+        [SerializeField] Bounds hall;                                 // world; size 0 = no camera test
+        [SerializeField] Renderer[] nightSky = Array.Empty<Renderer>();
+        [SerializeField] Renderer[] daySky = Array.Empty<Renderer>();
+        [SerializeField] Renderer[] shafts = Array.Empty<Renderer>();   // more light shafts that fade while the dome is open
+        [SerializeField] float[] shaftsFull = Array.Empty<float>();
 
         /// <summary>Tests / recording: play even when this save has seen it.</summary>
         public static bool ForceReplay;
@@ -123,6 +148,30 @@ namespace NullSpace.Rendering
         /// <summary>A12: the Milky Way's pole (world), the axis the gaze pans about.</summary>
         public void ConfigureGaze(Vector3 pole) => milkyWayPole = pole.normalized;
 
+        /// <summary>C5M: the hall's looks (<paramref name="night"/> = the base asset's look; a variant overrides it), the
+        /// night look's moon direction, the hall's bounds (the open-sky renderers show only while the camera is in it),
+        /// the open-sky renderers of each look and more shafts (their full <c>_Intensity</c>).</summary>
+        public void ConfigureLooks(bool night, BoulleeHallVariant hallVariant, Vector3 nightMoon, Bounds hallBounds,
+            Renderer[] nightSkyRenderers, Renderer[] daySkyRenderers, Renderer[] moreShafts, float[] moreShaftsFull)
+        {
+            baseNight = night;
+            variant = hallVariant;
+            nightTowardMoon = nightMoon.sqrMagnitude > 1e-6f ? nightMoon.normalized : towardMoon;
+            hall = hallBounds;
+            nightSky = nightSkyRenderers ?? Array.Empty<Renderer>();
+            daySky = daySkyRenderers ?? Array.Empty<Renderer>();
+            shafts = moreShafts ?? Array.Empty<Renderer>();
+            shaftsFull = moreShaftsFull ?? Array.Empty<float>();
+        }
+
+        /// <summary>The active look: the variant's when the hall has one, else the base asset's.</summary>
+        public bool NightLook => variant != null ? variant.Night : baseNight;
+        public BoulleeHallVariant Variant => variant;
+        Vector3 TowardLight => variant != null && variant.Night ? nightTowardMoon : towardMoon;
+
+        /// <summary>Whether the open-sky renderers of the current look are on (tests).</summary>
+        public bool SkyShown { get; private set; }
+
         /// <summary>Should the moment play on entering? (Pure: EditMode tested.)</summary>
         public static bool ShouldPlay(bool seen, bool replay) => replay || !seen;
 
@@ -160,6 +209,7 @@ namespace NullSpace.Rendering
         public void PreviewAt(float t)
         {
             State = Phase.Done;
+            m_Preview = true;
             m_T = t;
             m_Timeline.Reduced = false;
             Apply(t);
@@ -175,14 +225,28 @@ namespace NullSpace.Rendering
 
         void Fold()
         {
+            m_Preview = false;
             State = Phase.Waiting;
             m_T = 0f;
             m_Timeline.Reduced = false;
             Apply(-1f);
         }
 
+        bool m_Preview, m_Capturing, m_CaptureSky, m_LastNight, m_LookKnown;
+        float m_Closed;
+
         void Update()
         {
+            bool night = NightLook;
+            if (!m_LookKnown || night != m_LastNight)
+            {
+                // the look changed (a night door, the level's time): the light through the opening follows it
+                m_LookKnown = true;
+                m_LastNight = night;
+                if (State == Phase.Waiting) Apply(-1f);
+                else if (m_Preview) Apply(m_T);
+            }
+            UpdateSky();
             if (State == Phase.Waiting)
             {
                 if (m_Player == null) m_Player = FindAnyObjectByType<PlayerMotor>();
@@ -242,12 +306,20 @@ namespace NullSpace.Rendering
         {
             bool wasPlaying = State == Phase.Playing;
             State = Phase.Done;
+            m_Preview = false;
             ReleaseView();
             for (int i = 0; i < rings.Length; i++)
                 if (rings[i] != null) rings[i].localScale = m_BaseScale[i];
             ClosedGlobals();
             SetShaft(1f);
             if (m_Audio != null) m_Audio.Stop();
+            if (wasPlaying)
+            {
+                // C5M: the hall's reflection probes were captured with the dome open (waiting): capture the closed one
+                RoomShell hallShell = GetComponentInParent<RoomShell>();
+                BoulleeProbeCapture probes = FindAnyObjectByType<BoulleeProbeCapture>();
+                if (hallShell != null && probes != null) probes.MarkRoom(hallShell);
+            }
             if (notify && wasPlaying)
             {
                 Debug.Log($"[Playtest] dome_reveal_done level={levelId} after={m_T:F1}");
@@ -260,8 +332,18 @@ namespace NullSpace.Rendering
         /// capture sees the end state (closed dome, every star); before it starts, the open dome as it is (the reveal
         /// has not happened yet). <see cref="EndCapturePose"/> puts the running pose back.
         /// </summary>
-        public void BeginCapturePose()
+        public void BeginCapturePose() => BeginCapturePose(null, Vector3.zero);
+
+        /// <summary>C5M: a capture of <paramref name="captured"/> (this hall or another room) from
+        /// <paramref name="position"/>: the open-sky renderers are on only in a capture of this hall while the dome is
+        /// still open (waiting); the closing itself is never filmed half done.</summary>
+        public void BeginCapturePose(RoomShell captured, Vector3 position)
         {
+            m_Capturing = true;
+            RoomShell own = GetComponentInParent<RoomShell>();
+            m_CaptureSky = State == Phase.Waiting && captured != null && captured == own;
+            if (State == Phase.Waiting) Apply(-1f);     // the capture's look (a hall variant may switch it for the capture)
+            UpdateSky();
             if (State != Phase.Playing) return;
             for (int i = 0; i < rings.Length; i++)
                 if (rings[i] != null) rings[i].localScale = m_BaseScale[i];
@@ -271,7 +353,27 @@ namespace NullSpace.Rendering
 
         public void EndCapturePose()
         {
+            m_Capturing = false;
+            m_LookKnown = false;      // re-evaluated next frame (the hall variant restores its look after this)
             if (State == Phase.Playing) Apply(m_T);
+            UpdateSky();
+        }
+
+        void UpdateSky()
+        {
+            bool show;
+            if (m_Capturing) show = m_CaptureSky;
+            else
+            {
+                // the open sky is there until the last ring lands (then the aperture's own sky / moon coffer show)
+                bool open = (m_Preview || State != Phase.Done) && m_Closed < 0.999f;
+                Camera cam = Camera.main;
+                show = open && (cam == null || hall.size.sqrMagnitude < 1e-6f || hall.Contains(cam.transform.position));
+            }
+            bool night = NightLook;
+            SkyShown = show;
+            foreach (Renderer r in nightSky) if (r != null) r.enabled = show && night;
+            foreach (Renderer r in daySky) if (r != null) r.enabled = show && !night;
         }
 
         static void ClosedGlobals()
@@ -279,11 +381,17 @@ namespace NullSpace.Rendering
             Shader.SetGlobalVector(MoonId, Vector4.zero);
             Shader.SetGlobalVector(SkyId, Vector4.zero);
             Shader.SetGlobalFloat(StarClockId, BoulleeDomeTimeline.FinalStarClock);
+            Shader.SetGlobalFloat(HoleClockId, HoleClock(BoulleeDomeTimeline.FinalStarClock));
         }
 
-        /// <summary>The ring's fold factor at progress u (0 folded .. 1 in place): xz scale, y scale.</summary>
+        /// <summary>C5M: SHD_Boullee_Compiled's star-hole clock for a star clock (0 would mean "no reveal": never written).</summary>
+        public static float HoleClock(float starClock) => Mathf.Max(starClock, -1f) + 2f;
+
+        /// <summary>The ring's fold factor at progress u (0 folded .. 1 in place): xz scale, y scale. A cap (upper edge at
+        /// the zenith, <see cref="CapPhi"/>) cannot lie folded outside the dome: it grows from the axis (xz = u).</summary>
         public static Vector2 RingScale(float phiHiDeg, float u)
         {
+            if (phiHiDeg >= CapPhi) return new Vector2(Mathf.Max(1e-3f, u), 1f);
             float k = FoldOut / Mathf.Max(0.05f, Mathf.Cos(phiHiDeg * Mathf.Deg2Rad));
             return new Vector2(Mathf.Lerp(k, 1f, u), Mathf.Lerp(FoldFlat, 1f, u));
         }
@@ -297,14 +405,18 @@ namespace NullSpace.Rendering
         {
             r = float.MaxValue;
             rise = 0f;
+            float cap = 0f;
             for (int i = 0; i < phiHiDeg.Length && i < progress.Length; i++)
             {
+                if (phiHiDeg[i] >= CapPhi) { cap = Mathf.Max(cap, Mathf.Clamp01(progress[i])); continue; }
                 Vector2 sc = RingScale(phiHiDeg[i], progress[i]);
                 float phi = phiHiDeg[i] * Mathf.Deg2Rad;
                 float ri = radius * Mathf.Cos(phi) * sc.x;
                 if (ri < r) { r = ri; rise = radius * Mathf.Sin(phi) * sc.y; }
             }
             if (r == float.MaxValue) r = radius * FoldOut;
+            // a cap growing from the axis leaves an annulus open: the disc of the same area
+            r *= Mathf.Sqrt(Mathf.Max(0f, 1f - cap * cap));
         }
 
         float[] m_U;
@@ -323,15 +435,20 @@ namespace NullSpace.Rendering
                 rings[i].localScale = new Vector3(b.x * s.x, b.y * s.y, b.z * s.x);
             }
             float closed = t < 0f ? 0f : m_Timeline.Closed(t);
+            m_Closed = closed;
             Opening(phiHi, m_U, domeRadius, out float r, out float rise);
             float y = domeCentre.y + rise;
             Shader.SetGlobalVector(HoleId, new Vector4(domeCentre.x, domeCentre.z, y, r));
-            float moon = MoonPeak * (1f - closed);
-            Shader.SetGlobalVector(MoonId, new Vector4(towardMoon.x, towardMoon.y, towardMoon.z, moon));
-            Shader.SetGlobalColor(MoonColourId, MoonColour);
+            bool night = NightLook;
+            Vector3 toward = TowardLight;
+            float moon = (night ? MoonPeak : DaySunPeak) * (1f - closed);
+            Shader.SetGlobalVector(MoonId, new Vector4(toward.x, toward.y, toward.z, moon));
+            Shader.SetGlobalColor(MoonColourId, night ? MoonColour : DaySunColour);
             float open = (1f - closed) * Mathf.Clamp01(r * r / (domeRadius * domeRadius * FoldOut * FoldOut));
-            Shader.SetGlobalVector(SkyId, (Vector4)(SkyAmbient * open));
-            Shader.SetGlobalFloat(StarClockId, t < 0f ? -1f : m_Timeline.StarClock(t));
+            Shader.SetGlobalVector(SkyId, (Vector4)((night ? SkyAmbient : DaySkyAmbient) * open));
+            float clock = t < 0f ? -1f : m_Timeline.StarClock(t);
+            Shader.SetGlobalFloat(StarClockId, clock);
+            Shader.SetGlobalFloat(HoleClockId, HoleClock(clock));
             SetShaft(closed);
         }
 
@@ -342,7 +459,8 @@ namespace NullSpace.Rendering
             if (m_Player == null) return;
             m_Input = m_Player.GetComponent<PlayerInputController>();
             m_Camera = m_Player.GetComponentInChildren<PlayerCamera>();
-            if (m_Input == null || m_Camera == null || m_Camera.Body == null) return;
+            // C5M: only a player's live input is held (an autoplay robot disables the controller and steers itself)
+            if (m_Input == null || !m_Input.isActiveAndEnabled || m_Camera == null || m_Camera.Body == null) return;
             m_Input.Hold(HoldReason);
             m_Holding = true;
             m_StartYaw = m_Camera.Body.eulerAngles.y;
@@ -351,7 +469,7 @@ namespace NullSpace.Rendering
             // half the frame with the drum), raised to the look elevation; the moon stands near the zenith, high in the frame
             Vector3 flat = hallCentre - m_Camera.transform.position;
             flat.y = 0f;
-            if (flat.sqrMagnitude < 1f) flat = new Vector3(towardMoon.x, 0f, towardMoon.z);
+            if (flat.sqrMagnitude < 1f) flat = new Vector3(TowardLight.x, 0f, TowardLight.z);
             if (flat.sqrMagnitude < 1e-4f) flat = m_Camera.Body.forward;
             flat.Normalize();
             float e = LookElevation * Mathf.Deg2Rad;
@@ -405,11 +523,20 @@ namespace NullSpace.Rendering
 
         void SetShaft(float k)
         {
-            if (shaft == null) return;
             m_Block ??= new MaterialPropertyBlock();
-            shaft.GetPropertyBlock(m_Block);
-            m_Block.SetFloat(IntensityId, shaftIntensity * k);
-            shaft.SetPropertyBlock(m_Block);
+            if (shaft != null)
+            {
+                shaft.GetPropertyBlock(m_Block);
+                m_Block.SetFloat(IntensityId, shaftIntensity * k);
+                shaft.SetPropertyBlock(m_Block);
+            }
+            for (int i = 0; i < shafts.Length; i++)
+            {
+                if (shafts[i] == null) continue;
+                shafts[i].GetPropertyBlock(m_Block);
+                m_Block.SetFloat(IntensityId, (i < shaftsFull.Length ? shaftsFull[i] : 1f) * k);
+                shafts[i].SetPropertyBlock(m_Block);
+            }
         }
 
         void PlayGrind()
