@@ -191,20 +191,22 @@
       "roomId": "Room_S2",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 104.0,
-      "bouncePower": 16.0,
+      "lampPower": 92.0,
+      "bouncePower": 26.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 8.0,
+      "doorLamps": {"Socket_S2_2": 18.0}
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_S3",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 69.3,
-      "bouncePower": 10.7,
+      "lampPower": 100.0,
+      "bouncePower": 24.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 8.0,
+      "doorLamps": {"Socket_S3_2": 22.0}
     },
     {
       "levelId": "Level_C5_Monument",
@@ -785,64 +787,108 @@
       "levelId": "Level_C5_Monument",
       "roomId": "Room_E2",
       "form": "rtScaleRoom",
-      "floor": "slab_floor"
+      "floor": "slab_floor",
+      "accent": {"wall": "East", "colour": [1.0, 0.8, 0.45], "intensity": 1.5, "nightIntensity": 1.0},
+      "lampIntensity": 3.0,
+      "dayDoorLampIntensity": 0.45,
+      "ambient": [0.036, 0.034, 0.031],
+      "bounce": [0.036, 0.03, 0.024]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_E2@Night",
       "form": "rtScaleRoom",
       "floor": "slab_floor",
-      "night": true
+      "night": true,
+      "accent": {"wall": "East", "colour": [1.0, 0.8, 0.45], "intensity": 1.5, "nightIntensity": 1.0},
+      "nightLampIntensity": 1.5,
+      "doorLampIntensity": 0.7,
+      "ambient": [0.016, 0.017, 0.022]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_E3",
       "form": "rtScaleRoom",
-      "floor": "slab_floor"
+      "floor": "slab_floor",
+      "accent": {"wall": "North", "colour": [0.5, 0.92, 0.78], "intensity": 1.5, "nightIntensity": 1.0},
+      "lampIntensity": 3.0,
+      "dayDoorLampIntensity": 0.45,
+      "ambient": [0.036, 0.034, 0.031],
+      "bounce": [0.036, 0.03, 0.024]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_E3@Night",
       "form": "rtScaleRoom",
       "floor": "slab_floor",
-      "night": true
+      "night": true,
+      "accent": {"wall": "North", "colour": [0.5, 0.92, 0.78], "intensity": 1.5, "nightIntensity": 1.0},
+      "nightLampIntensity": 1.5,
+      "doorLampIntensity": 0.7,
+      "ambient": [0.016, 0.017, 0.022]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_E4",
       "form": "rtScaleRoom",
-      "floor": "slab_floor"
+      "floor": "slab_floor",
+      "accent": {"wall": "South", "colour": [1.0, 0.58, 0.48], "intensity": 1.5, "nightIntensity": 1.0},
+      "lampIntensity": 3.0,
+      "dayDoorLampIntensity": 0.45,
+      "ambient": [0.036, 0.034, 0.031],
+      "bounce": [0.036, 0.03, 0.024]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_E4@Night",
       "form": "rtScaleRoom",
       "floor": "slab_floor",
-      "night": true
+      "night": true,
+      "accent": {"wall": "South", "colour": [1.0, 0.58, 0.48], "intensity": 1.5, "nightIntensity": 1.0},
+      "nightLampIntensity": 1.5,
+      "doorLampIntensity": 0.7,
+      "ambient": [0.016, 0.017, 0.022]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_N4",
       "form": "rtScaleRoom",
-      "floor": "slab_floor"
+      "floor": "slab_floor",
+      "accent": {"wall": "North", "colour": [0.72, 0.8, 1.0], "intensity": 1.4, "nightIntensity": 1.0},
+      "lampIntensity": 3.0,
+      "dayDoorLampIntensity": 0.45,
+      "ambient": [0.036, 0.034, 0.031],
+      "bounce": [0.036, 0.03, 0.024]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_N4@Night",
       "form": "rtScaleRoom",
       "floor": "slab_floor",
-      "night": true
+      "night": true,
+      "accent": {"wall": "North", "colour": [0.72, 0.8, 1.0], "intensity": 1.4, "nightIntensity": 1.0},
+      "nightLampIntensity": 1.5,
+      "doorLampIntensity": 0.7,
+      "ambient": [0.016, 0.017, 0.022]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_W3",
-      "form": "rtTurnCube"
+      "form": "rtTurnCube",
+      "practicals": {"face": "West", "u": [1.0, 7.0], "v": 2.6, "intensity": 0.7, "nightIntensity": 0.8},
+      "windowFill": 0.6,
+      "ambient": [0.036, 0.034, 0.031],
+      "bounce": [0.036, 0.03, 0.024]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_W3@Night",
       "form": "rtTurnCube",
-      "night": true
+      "night": true,
+      "practicals": {"face": "West", "u": [1.0, 7.0], "v": 2.6, "intensity": 0.7, "nightIntensity": 0.8},
+      "nightLampIntensity": 1.8,
+      "moonSpill": 0.5,
+      "ambient": [0.016, 0.017, 0.022]
     }
   ]
 }

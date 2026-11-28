@@ -36,11 +36,30 @@ P.KEYS.setdefault("lantern_day", (P.FLAT, "#6E5838", None))
 P.KEYS.setdefault("lantern_night", (P.FLAT, "#4A3418", None))
 P.KEYS.setdefault("lamp_lens_day", (P.FLAT, "#5E5040", None))
 P.KEYS.setdefault("lamp_lens_night", (P.FLAT, "#3C2C1A", None))
+P.KEYS.setdefault("practical_lens_day", (P.FLAT, "#2A2016", None))    # C5M I4: W3's reading lamps (a soft glow, not a panel)
+P.KEYS.setdefault("practical_lens_night", (P.FLAT, "#2A1C10", None))
+
+
+def accent_key(colour):
+    """C5M I4: a flush glazed frieze in the accent colour (emissive, well below the light it stands for: a glazed band
+    in the stone, not a lamp tube)."""
+    k = "accent_%02x%02x%02x" % tuple(int(round(max(0.0, min(1.0, c)) * 255 * 0.2)) for c in colour)
+    P.KEYS.setdefault(k, (P.FLAT, "#" + k[7:], None))
+    return k
 
 KEYS = {"levelId", "roomId", "form", "night", "floor", "fieldKey", "axisKey", "borderKey", "ringKey", "border",
         "ringRadius", "ringWidth", "lanternDrop", "lanternSize", "lampIntensity", "lampColour", "lampSoft",
         "nightLampIntensity", "nightLampColour", "doorLampIntensity", "moonSpill", "ambient", "bounce",
-        "aoDistance", "corniceHeight", "corniceDepth", "cofferDepth", "fixtureParts", "keepFixtures", "doorLamps"}
+        "aoDistance", "corniceHeight", "corniceDepth", "cofferDepth", "fixtureParts", "keepFixtures", "doorLamps",
+        "accent", "dayDoorLampIntensity", "practicals", "windowFill"}
+
+# C5M I4 (Playtest_Ch5_ExpertReview_v1 §2 I4: "E1-E4 too dark, the rooms hard to tell apart"): the run-time rooms are lit
+# in layers instead of one centre lamp: KEY (the lantern / ceiling lamp), FILL (ambient + the floor's bounce), EDGE /
+# PRACTICALS (a warm lens and downlight over every door, day and night: the surrounds and thresholds read) and an ACCENT
+# per room (cfg "accent": {"wall", "colour", "intensity"}): a coloured wash from under the cornice onto one wall and a
+# flush glazed frieze of the same colour along it (the pavilion's colour: E2 gold, E3 verdigris, E4 rose, N4 silver), so
+# each room has a focal wall and its own identity. At most 6 lamps (SHD_Boullee_Compiled).
+MAX_LAMPS = 6
 
 DAY_LAMP = (1.0, 0.90, 0.78)
 NIGHT_LAMP = (1.0, 0.66, 0.36)       # = box_room's door lamps / BoulleeNightLight's lantern (warm 2000-2400 K)
@@ -115,6 +134,57 @@ def lantern(B, cx, cy, top, drop, size, night):
     return V((cx, cy, zc))
 
 
+def door_lamps(B, R, intensity, night, lens=True):
+    """C5M I4: a warm lens just under the ceiling 0.55 m out from every wall door and a downlight onto its surround and
+    threshold (box_room's night door lamps, also by day). Returns the lamps (Unity room-local)."""
+    out = []
+    H = R.H
+    for wall in ("North", "South", "East", "West"):
+        o, U, N, L = R.wall_frame(wall)
+        for (u0, u1, v0, v1, d) in R.door_holes(wall):
+            c = V(o) + V(U) * ((u0 + u1) / 2) - V(N) * 0.55
+            if lens:
+                t, n2, z = V(U) * 0.28, V(N) * 0.07, H - 0.012
+                B["fx"].poly([c - t - n2 + V((0, 0, z)), c + t - n2 + V((0, 0, z)), c + t + n2 + V((0, 0, z)), c - t + n2 + V((0, 0, z))],
+                             "lamp_lens_night" if night else "lamp_lens_day", [(0, 0)] * 4, (0, 0, -1), P.EMISSIVE)
+            dn = V(N) * 0.42 + V((0, 0, -1))
+            out.append(lamp(b2u(c + V((0, 0, H - 0.06))), NIGHT_LAMP if night else DAY_LAMP, intensity, soft=0.35, rng=9.0,
+                            direction=b2u(dn), spot=0.85))
+    return out
+
+
+def accent(B, R, cfg, night):
+    """C5M I4: the room's accent (cfg "accent": wall, colour, intensity, frieze height): a coloured wash from under the
+    cornice down the wall and a flush glazed frieze along it (skipping doors). Returns its lamp, or None."""
+    a = cfg.get("accent")
+    if not a:
+        return None
+    wall, col = a["wall"], tuple(a["colour"])
+    H = R.H
+    o, U, N, L = R.wall_frame(wall)
+    o, U, N = V(o), V(U), V(N)
+    zf = H - a.get("friezeDrop", 0.62)
+    hf = a.get("friezeHeight", 0.16)
+    holes = [(u0 - 0.3, u1 + 0.3) for (u0, u1, v0, v1, d) in R.door_holes(wall) if v1 > zf - 0.3]
+    cuts, u = [], 0.5
+    for (h0, h1) in sorted(holes):
+        if h0 > u:
+            cuts.append((u, h0))
+        u = max(u, h1)
+    if L - 0.5 > u:
+        cuts.append((u, L - 0.5))
+    key = accent_key(col)
+    for (u0, u1) in cuts:
+        q = [o + U * u0 + V((0, 0, zf)) - N * 0.004, o + U * u1 + V((0, 0, zf)) - N * 0.004,
+             o + U * u1 + V((0, 0, zf + hf)) - N * 0.004, o + U * u0 + V((0, 0, zf + hf)) - N * 0.004]
+        B["fx"].poly(q, key, [(0, 0)] * 4, tuple(-N), P.EMISSIVE)
+    # the wash: from under the cornice, 1.1 m out from the wall's centre, aimed at the wall 1.6 m above the floor
+    src = o + U * (L / 2) - N * 1.1 + V((0, 0, H - 0.45))
+    tgt = o + U * (L / 2) + V((0, 0, 1.6))
+    k = a.get("nightIntensity", a.get("intensity", 1.2) * 0.8) if night else a.get("intensity", 1.2)
+    return lamp(b2u(src), col, k, soft=0.6, rng=10.0, direction=b2u(tgt - src), spot=0.75)
+
+
 def scale_room(B, R, cfg):
     night = bool(cfg.get("night"))
     c2 = dict(cfg)
@@ -137,6 +207,14 @@ def scale_room(B, R, cfg):
     else:
         lamps.append(lamp(b2u(centre), _col(cfg, "lampColour", DAY_LAMP), cfg.get("lampIntensity", 3.2),
                           soft=cfg.get("lampSoft", 0.6)))
+        # C5M I4: the door lamps by day too (edge layer), when the entry asks for them
+        if cfg.get("dayDoorLampIntensity", 0.0) > 0:
+            lamps += door_lamps(B, R, cfg["dayDoorLampIntensity"], False)
+    acc = accent(B, R, cfg, night)
+    if acc:
+        lamps.append(acc)
+    if len(lamps) > MAX_LAMPS:
+        raise ValueError(f"{R.id}: {len(lamps)} run-time lamps (at most {MAX_LAMPS})")
     rig["lights"], rig["portals"], rig["sun"], rig["sky"] = [], [], False, False
     rig["bakeType"] = "AO"
     rig["aoDistance"] = cfg.get("aoDistance", 1.0)
@@ -290,6 +368,30 @@ def turn_cube(B, R, cfg):
                                   direction=b2u(-V(N) + V((0, 0, -0.5))), spot=0.6))
     else:
         lamps.append(lamp(lp, _col(cfg, "lampColour", DAY_LAMP), cfg.get("lampIntensity", 4.2), soft=cfg.get("lampSoft", 1.0)))
+        # C5M I4: the daylight through the wall aperture as a soft cool fill into the room (cfg windowFill)
+        if cfg.get("windowFill", 0.0) > 0:
+            for a in R.apertures:
+                if a.get("wall") in ("North", "South", "East", "West"):
+                    o, U, N, L = R.wall_frame(a["wall"])
+                    c = V(o) + V(U) * (a.get("offset", 0.0) + L / 2) + V((0, 0, a.get("elevation", 0.0))) - V(N) * 0.4
+                    lamps.append(lamp(b2u(c), (0.86, 0.92, 1.0), cfg["windowFill"], soft=1.0, rng=12.0,
+                                      direction=b2u(-V(N) + V((0, 0, -0.6))), spot=0.5))
+    # C5M I4: reading lamps (practicals) flush in the plain axis face (cfg practicals: {"face": "West", "u": [...], "v",
+    # "intensity", "nightIntensity"}): a bronze-framed warm lens, flush (nothing proud of a face: any face may become
+    # the floor), each lighting the face round it and the room in front
+    pr = cfg.get("practicals")
+    if pr:
+        o, U, Vax, n, ul, vl = _faces(R)[pr.get("face", "West")]
+        for uu in pr["u"]:
+            c = o + U * uu + Vax * pr.get("v", 2.6) + n * 0.004
+            a_, b_ = U * 0.16, Vax * 0.22
+            fx.poly([c - a_ - b_, c + a_ - b_, c + a_ + b_, c - a_ + b_], "practical_lens_night" if night else "practical_lens_day",
+                    [(0, 0)] * 4, tuple(n), P.EMISSIVE)
+            lamps.append(lamp(b2u(c + n * 0.25), NIGHT_LAMP if night else DAY_LAMP,
+                              pr.get("nightIntensity", 0.7) if night else pr.get("intensity", 0.6), soft=0.5, rng=8.0,
+                              direction=b2u(n + V((0, 0, -0.4))), spot=0.4))
+    if len(lamps) > MAX_LAMPS:
+        raise ValueError(f"{R.id}: {len(lamps)} run-time lamps (at most {MAX_LAMPS})")
     hidden = [f"ApertureFrame_{a['id']}_{x}" for a in R.apertures for x in ("Left", "Right", "Bottom", "Top")] + ["Lamp"]
     report.update(infills=conceal, stoneFixtures=len(hidden_fixtures), apertures=portals)
     rig = dict(lights=[], sky=False, sun=False, portals=[], hidden_fixtures=hidden_fixtures, hidden_parts=hidden, report=report)

@@ -5,7 +5,11 @@
 // Mesh: Unity's unit cube scaled by the transform (LevelPresentationBuilder), so the face's size in metres comes from the
 // object-to-world column lengths. Lighting: _RoomLight (a constant per look standing in for the room's own lamps, which
 // live in the compiled shell's object space; the main light would shine through the shell, which casts no shadow) plus
-// the scene's ambient SH x _Ambient, plus a soft sheen on bronze. Never a collider. Hand-written HLSL (project rule: no Shader Graph). SRP Batcher compatible.
+// the scene's ambient SH x _Ambient, plus a soft sheen on bronze. Never a collider.
+// C5M I4 (Playtest_Ch5_ExpertReview_v1 §2: "W3's shelves read as near-black panels"): _Books 1 draws the inlay as a
+// library shelf: rows of book spines (muted leather colours, varied heights, a few gilt title bands, the odd gap) on
+// shelf boards running along the face's first axis (the rotation axis on every band face, so the shelves turn with the
+// room like its courses). A rejection flash (_BaseColor away from _BooksRef) still floods the band red. Hand-written HLSL (project rule: no Shader Graph). SRP Batcher compatible.
 Shader "NullSpace/SHD_Boullee_Band"
 {
     Properties
@@ -21,6 +25,8 @@ Shader "NullSpace/SHD_Boullee_Band"
         _RoomLight ("The room's lamp light on the band (linear; day / night set by the hall variant)", Color) = (0.9, 0.85, 0.78, 1)
         _Sheen ("Bronze sheen", Range(0, 2)) = 0.6
         _Exposure ("Exposure", Range(0.1, 8)) = 1
+        _Books ("C5M I4: draw the inlay as book shelves (1) or plain stone (0)", Range(0, 1)) = 0
+        _BooksRef ("C5M I4: the inlay colour the shelves stand for (a flash moves _BaseColor away from it)", Color) = (0.13, 0.12, 0.11, 1)
     }
 
     SubShader
@@ -40,6 +46,8 @@ Shader "NullSpace/SHD_Boullee_Band"
             half _Ambient;
             half _Sheen;
             half _Exposure;
+            half _Books;
+            half4 _BooksRef;
         CBUFFER_END
         ENDHLSL
 
@@ -106,6 +114,45 @@ Shader "NullSpace/SHD_Boullee_Band"
                 half grain = SAMPLE_TEXTURE2D(_Tex, sampler_Tex, uvAxis * _TexScale).r / max(_TexMean, 1e-3h);
                 half3 albedo = _BaseColor.rgb * lerp(grain, 1.0h, _Metal * 0.7h);
                 half metal = _Metal;
+                // C5M I4: the books stand on the faces that are walls in the room's current pose (rows across world up,
+                // spines upright); faces turned to floor / ceiling keep the plain dark inlay (no books lying flat)
+                float3 nW = normalize(input.normalWS);
+                half wallK = (half)(1.0 - smoothstep(0.5, 0.75, abs(nW.y)));
+                [branch] if (_Books > 0.5 && wallK > 0.0)
+                {
+                    float3 e1, e2;
+                    if (an.x > an.y && an.x > an.z) { e1 = float3(0, 1, 0); e2 = float3(0, 0, 1); }
+                    else if (an.y > an.z)           { e1 = float3(1, 0, 0); e2 = float3(0, 0, 1); }
+                    else                            { e1 = float3(1, 0, 0); e2 = float3(0, 1, 0); }
+                    float3 upOS = normalize(TransformWorldToObjectDir(float3(0, 1, 0)));
+                    float2 upF = float2(dot(e1, upOS), dot(e2, upOS));
+                    float2 bu = uvAxis, bh = half2D;
+                    if (abs(upF.x) > abs(upF.y)) { bu = uvAxis.yx; bh = half2D.yx; upF = upF.yx; }
+                    // shelves 0.42 m apart up the wall, a 3.5 cm board; spines 4-7 cm along it (a hash per slot)
+                    const float rowH = 0.42, board = 0.035;
+                    float yy = (upF.y >= 0.0 ? bu.y : -bu.y) + bh.y;
+                    float row = floor(yy / rowH);
+                    float v = yy - row * rowH;
+                    float xx = bu.x + bh.x + frac(sin(row * 12.9898) * 43758.5453) * 0.3;
+                    float slot = floor(xx / 0.055);
+                    float u = frac(xx / 0.055);
+                    float h1 = frac(sin(dot(float2(row, slot), float2(127.1, 311.7))) * 43758.5453);
+                    float h2 = frac(sin(dot(float2(row, slot), float2(269.5, 183.3))) * 43758.5453);
+                    float bookTop = board + rowH * (0.62 + 0.26 * h2);
+                    // old leather, sun-faded: kept dark so the shelves sit in the stone instead of shouting
+                    static const half3 leather[6] = { half3(0.11h, 0.035h, 0.025h), half3(0.15h, 0.095h, 0.04h), half3(0.04h, 0.07h, 0.045h),
+                                                      half3(0.16h, 0.12h, 0.08h), half3(0.035h, 0.045h, 0.075h), half3(0.09h, 0.05h, 0.03h) };
+                    half3 spine = leather[(int)floor(h1 * 5.999)] * (half)(0.75 + 0.35 * h2);
+                    float px = max(fwidth(xx) * 18.0, 1e-3);
+                    half gap = (half)(smoothstep(0.0, px, u) * smoothstep(0.0, px, 1.0 - u));     // the dark joint between spines
+                    half3 c3 = lerp(half3(0.015h, 0.012h, 0.009h), spine, gap);                    // shelf back behind the gaps
+                    half gilt = (half)(step(abs(v - bookTop * 0.78), 0.007) * step(h1, 0.4));
+                    c3 = lerp(c3, half3(0.26h, 0.19h, 0.08h), gilt);
+                    if (v > bookTop || h1 > 0.95) c3 = half3(0.015h, 0.012h, 0.009h);             // above the books / an empty slot
+                    if (v < board) c3 = half3(0.12h, 0.075h, 0.04h);                               // the shelf board (dark oak)
+                    half flash = (half)saturate(distance(_BaseColor.rgb, _BooksRef.rgb) * 4.0);
+                    albedo = lerp(albedo, lerp(c3, _BaseColor.rgb, flash), wallK);
+                }
                 // the fine bronze fillet inset from the face's edge (stone inlays only)
                 if (_Fillet.y > 0.0)
                 {

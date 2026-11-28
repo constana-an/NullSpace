@@ -1,21 +1,21 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_E2",
- "hash": "84d64ce6ef43d30d9772acd16f6f47baab118438ea5353bf855bbeaf312e64bd",
+ "hash": "7982ec8e4ee55d5b781874fe355033e2904b958d65a7b64427aee4c16a9b4267",
  "styleVersion": "boullee-compiled-1",
  "scriptVersion": "78e51a62636b4eeeadcf6745bcef1268e77d56975799f783df5a1461787da7fe",
- "dynamicVersion": "2818054466a9c40b7cb2778ed87bb8698399d1f967d45368f5a68ee45429208a",
+ "dynamicVersion": "82bdfd5e5fae5694308ed54490567c0d9528b1cf723318571024ea51389170b9",
  "form": "rtScaleRoom",
  "lightmap": 512,
  "texelsPerMetre": 16.0,
  "charts": 6,
  "lightMappedArea": 248,
  "vertexLitArea": 122,
- "triangles": 6718,
+ "triangles": 6726,
  "partTriangles": {
   "lm": 240,
   "vx": 6468,
-  "fx": 10
+  "fx": 18
  },
  "hiddenFixtures": [
   "E2_Ledge"
@@ -60,26 +60,86 @@
    "r": 1.0,
    "g": 0.9,
    "b": 0.78,
-   "intensity": 3.2,
+   "intensity": 3.0,
    "soft": 0.6,
    "range": 30.0,
    "spot": 0.0,
    "dx": 0.0,
    "dy": -1.0,
    "dz": 0.0
+  },
+  {
+   "x": 0.0,
+   "y": 5.94,
+   "z": 3.45,
+   "r": 1.0,
+   "g": 0.9,
+   "b": 0.78,
+   "intensity": 0.45,
+   "soft": 0.35,
+   "range": 9.0,
+   "spot": 0.85,
+   "dx": 0.0,
+   "dy": -0.9219821056073613,
+   "dz": 0.3872324843550917
+  },
+  {
+   "x": 0.0,
+   "y": 5.94,
+   "z": -3.45,
+   "r": 1.0,
+   "g": 0.9,
+   "b": 0.78,
+   "intensity": 0.45,
+   "soft": 0.35,
+   "range": 9.0,
+   "spot": 0.85,
+   "dx": 0.0,
+   "dy": -0.9219821056073613,
+   "dz": -0.3872324843550917
+  },
+  {
+   "x": -3.45,
+   "y": 5.94,
+   "z": 0.0,
+   "r": 1.0,
+   "g": 0.9,
+   "b": 0.78,
+   "intensity": 0.45,
+   "soft": 0.35,
+   "range": 9.0,
+   "spot": 0.85,
+   "dx": -0.3872324843550917,
+   "dy": -0.9219821056073613,
+   "dz": 0.0
+  },
+  {
+   "x": 2.9,
+   "y": 5.55,
+   "z": 0.0,
+   "r": 1.0,
+   "g": 0.8,
+   "b": 0.45,
+   "intensity": 1.5,
+   "soft": 0.6,
+   "range": 10.0,
+   "spot": 0.75,
+   "dx": 0.26827273477386465,
+   "dy": -0.9633430021425139,
+   "dz": 0.0
   }
  ],
  "rtAmbient": [
-  0.03,
-  0.029,
-  0.027
+  0.036,
+  0.034,
+  0.031
  ],
  "rtBounce": [
-  0.028,
-  0.024,
-  0.019
+  0.036,
+  0.03,
+  0.024
  ],
  "samples": 512,
- "bakeSeconds": 5.3,
- "totalSeconds": 5.6
+ "bakeSeconds": 5.4,
+ "totalSeconds": 5.7
 }
