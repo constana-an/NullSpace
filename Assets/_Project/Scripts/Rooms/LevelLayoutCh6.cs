@@ -255,10 +255,58 @@ namespace NullSpace.Rooms
 
         // ---------------------------------------------------------------- §2.3 ice floors (W2)
 
-        /// <summary>P0: empty hook. W2 fills in §2.3 (rect on the face, door overlap, non-Floor faces, slideSpeed range).</summary>
+        const float MinSlideSpeed = 1f, MaxSlideSpeed = 6f, IceFloorTouch = 1e-3f;
+
+        /// <summary>
+        /// Ch6 §2.3: ids (level-unique), face, rectangle inside the face's inner surface, no overlap with that face's door
+        /// openings (touching a sill is fine: that is how a box slides into a door) or with other ice floors on the face,
+        /// non-Floor faces only in rotatable rooms, slideSpeed in [1, 6].
+        /// </summary>
         void ValidateIceFloors(Dictionary<string, (RoomLayout room, DoorLayout door)> sockets)
         {
+            if (float.IsNaN(slideSpeed) || slideSpeed < MinSlideSpeed || slideSpeed > MaxSlideSpeed)
+                throw new FormatException(
+                    $"Level '{levelId}': slideSpeed {slideSpeed.ToString(System.Globalization.CultureInfo.InvariantCulture)} must be in [1, 6].");
+            if (rooms == null) return;
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (RoomLayout room in rooms)
+            {
+                if (room == null || room.iceFloors == null) continue;
+                var placed = new List<(WallSide side, Rect rect, string id)>();
+                for (int i = 0; i < room.iceFloors.Count; i++)
+                {
+                    IceFloorLayout floor = room.iceFloors[i];
+                    if (floor == null || string.IsNullOrEmpty(floor.id))
+                        throw new FormatException($"Level '{levelId}' room '{room.roomId}' ice floor '#{i}': is missing 'id'.");
+                    string prefix = $"Level '{levelId}' room '{room.roomId}' ice floor '{floor.id}'";
+                    if (!ids.Add(floor.id))
+                        throw new FormatException($"{prefix}: duplicate ice floor id '{floor.id}'.");
+                    WallSide side;
+                    try { side = floor.FaceSide; }
+                    catch (FormatException e) { throw new FormatException($"{prefix}: {e.Message}"); }
+                    if (side != WallSide.Floor && !room.IsRotatable)
+                        throw new FormatException(
+                            $"{prefix}: face '{side}' is never underfoot in a room that cannot rotate (only Floor ice outside rotatable rooms).");
+                    if (side == WallSide.Ceiling && !room.ceiling)
+                        throw new FormatException($"{prefix}: is on the ceiling, but the room has none.");
+                    Rect rect = floor.FaceRect(room);
+                    if (rect.width <= 0f || rect.height <= 0f || float.IsNaN(rect.width) || float.IsNaN(rect.height))
+                        throw new FormatException($"{prefix}: size must be positive in the plane of the {side} face.");
+                    if (!FaceGeometry.Fits(room, side, Shrink(rect, IceFloorTouch)))
+                        throw new FormatException($"{prefix}: rectangle must lie inside the {side} face of the room.");
+                    foreach (DoorLayout door in room.doors)
+                        if (door != null && door.Side == side
+                            && Shrink(rect, IceFloorTouch).Overlaps(FaceGeometry.Project(side, GreyboxRoomSolver.DoorCut(room, door))))
+                            throw new FormatException($"{prefix}: overlaps the opening of door '{door.socketId}' (it may only touch its sill).");
+                    foreach (var other in placed)
+                        if (other.side == side && Shrink(rect, IceFloorTouch).Overlaps(other.rect))
+                            throw new FormatException($"{prefix}: overlaps ice floor '{other.id}' on the {side} face.");
+                    placed.Add((side, rect, floor.id));
+                }
+            }
         }
+
+        static Rect Shrink(Rect r, float by) => Rect.MinMaxRect(r.xMin + by, r.yMin + by, r.xMax - by, r.yMax - by);
 
         // ---------------------------------------------------------------- §3.3 standing doors (W3)
 
@@ -305,6 +353,54 @@ namespace NullSpace.Rooms
         public Vector3 center;
         /// <summary>Rectangle size; the component along the face normal is ignored.</summary>
         public Vector3 size;
+
+        /// <summary>The rectangle projected onto its face (<c>FaceGeometry.Project</c> coordinates; room-local).</summary>
+        public Rect FaceRect(RoomLayout room)
+        {
+            WallSide side = FaceSide;
+            Vector3 n = FaceGeometry.Abs(FaceGeometry.Normal(side));
+            Vector3 extent = Vector3.Scale(FaceGeometry.Abs(size), Vector3.one - n);
+            return FaceGeometry.Project(side, new Bounds(center, extent));
+        }
+
+        /// <summary>
+        /// Ch6 §2.4 (W2p 实施记录): the strips of door threshold this Floor ice continues onto, room-local
+        /// (centre on the floor plane, full size; y = 0). For every upright wall door at floor level whose sill the
+        /// rectangle touches, the part of the sill the rectangle spans, from the wall's inner surface to its centre
+        /// plane (half the wall thickness: the other half belongs to the room on the other side, which registers it
+        /// when its own ice touches the door). Without it the floor inside the wall thickness is not ice and a body
+        /// sliding through brakes hard at the threshold. Empty for non-Floor faces.
+        /// </summary>
+        public List<(string socketId, Vector3 center, Vector3 size)> Thresholds(RoomLayout room)
+        {
+            var result = new List<(string, Vector3, Vector3)>();
+            if (FaceSide != WallSide.Floor || room?.doors == null) return result;
+            Rect rect = FaceRect(room); // x = room x, y = room z
+            float y = room.LocalPivot.y - room.size.y * 0.5f;
+            float t = room.wallThickness;
+            foreach (DoorLayout door in room.doors)
+            {
+                if (door == null || !door.IsUprightFloorDoor || door.IsCut || door.IsFold) continue;
+                WallSide side = door.Side;
+                Vector3 n = FaceGeometry.Normal(side);
+                bool alongX = side == WallSide.North || side == WallSide.South;
+                float inner = Vector3.Dot(FaceGeometry.InnerCenter(room, side), n);
+                // The rectangle reaches the wall: its edge on that side is (within tolerance) on the inner surface.
+                float edge = alongX ? (n.z > 0f ? rect.yMax : -rect.yMin) : (n.x > 0f ? rect.xMax : -rect.xMin);
+                if (Mathf.Abs(edge - inner) > 1e-3f) continue;
+                float along0 = alongX ? rect.xMin : rect.yMin, along1 = alongX ? rect.xMax : rect.yMax;
+                float pivotAlong = alongX ? room.LocalPivot.x : room.LocalPivot.z;
+                float lo = Mathf.Max(along0, pivotAlong + door.offset - door.width * 0.5f);
+                float hi = Mathf.Min(along1, pivotAlong + door.offset + door.width * 0.5f);
+                if (hi - lo <= 1e-3f) continue;
+                float depth = t * 0.5f;
+                float mid = (inner + depth * 0.5f) * (alongX ? n.z : n.x);
+                Vector3 c = alongX ? new Vector3((lo + hi) * 0.5f, y, mid) : new Vector3(mid, y, (lo + hi) * 0.5f);
+                Vector3 sz = alongX ? new Vector3(hi - lo, 0f, depth) : new Vector3(depth, 0f, hi - lo);
+                result.Add((door.socketId, c, sz));
+            }
+            return result;
+        }
 
         /// <summary><see cref="face"/> parsed; missing / empty = Floor. Unknown values throw (naming the ice floor).</summary>
         public WallSide FaceSide

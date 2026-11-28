@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NullSpace.Spatial;
+using NullSpace.Puzzles;
 using UnityEngine;
 
 namespace NullSpace.Rooms
@@ -364,10 +365,28 @@ namespace NullSpace.Rooms
 
         /// <summary>
         /// Ch6 §2.5 <see cref="RotationRejection.BodySliding"/>: a box in this room has a non-zero
-        /// <c>MovableBody.SlideVelocity</c>, or is sliding towards a door that leads into it. P0: empty hook (W2 fills it).
+        /// <c>MovableBody.SlideVelocity</c>, or is sliding towards an open door (in its own room, ahead of it, the box fitting the
+        /// opening) whose other end is in this room.
         /// </summary>
         static bool IsBodySliding(RoomShell room)
         {
+            foreach (MovableBody body in MovableBody.All)
+            {
+                if (body == null || !body.IsSliding) continue;
+                if (body.Room == room) return true;
+                if (body.Room == null || body.Graph == null) continue;
+                // Sliding towards an open door of its room whose other end is in this room.
+                Vector3 dir = body.SlideVelocity.normalized;
+                foreach (DoorOpening door in body.Room.Doors)
+                {
+                    if (door.socket == null || !body.Traversal.IsOpen(door.socketId)) continue;
+                    if (body.Graph.RoomOf(body.Graph.Graph.PartnerOf(door.socketId)) != room) continue;
+                    DoorFrame frame = body.Room.GetDoorFrame(door.socketId);
+                    if (Vector3.Dot(dir, frame.Normal) > 0.5f && Vector3.Dot(frame.Center - body.transform.position, frame.Normal) > 0f
+                        && ObjectTraversal.Fits(frame, body.transform.position + frame.Normal * Vector3.Dot(frame.Center - body.transform.position, frame.Normal), body.Size))
+                        return true;
+                }
+            }
             return false;
         }
 

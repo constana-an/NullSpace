@@ -35,6 +35,7 @@ namespace NullSpace.Puzzles
 
         [SerializeField] string id;
         [SerializeField] float size = 1f;
+        [SerializeField] float slideSpeed = LevelLayout.DefaultSlideSpeed;
 
         public string Id => id;
         /// <summary>Cube edge length in metres (world).</summary>
@@ -50,10 +51,26 @@ namespace NullSpace.Puzzles
         /// <summary>SYS-06: the fall speed the body landed with last (m/s; 0 if it never fell).</summary>
         public float LastLandingSpeed { get; private set; }
         /// <summary>
-        /// Ch6 §2.4: horizontal slide velocity on ice (world, m/s). P0: read-only slot, always zero; W2 sets and clears it
-        /// (push onto ice, stop on obstacle / off ice, stasis, reset). Undo snapshots carry it.
+        /// Ch6 §2.4: horizontal slide velocity on ice (world, m/s; zero = not sliding). Set when a push ends with the
+        /// footprint on ice (<see cref="TryPush"/>); cleared when the box hits anything, leaves the ice, lands off ice,
+        /// enters stasis, is reset / nudged / loaded; carried through doors by the rigid map (<see cref="ArriveAt"/>).
+        /// Undo snapshots carry it.
         /// </summary>
         public Vector3 SlideVelocity { get; private set; }
+        /// <summary>Ch6 §2.4: the box is sliding on ice right now.</summary>
+        public bool IsSliding => SlideVelocity != Vector3.zero;
+        /// <summary>Ch6 §2.3 level <c>slideSpeed</c> (m/s), written by the generator on levels with ice floors.</summary>
+        public float SlideSpeed => slideSpeed;
+        /// <summary>Ch6 §2.4: any live box is sliding (stuck detection and checkpoints wait for it).</summary>
+        public static bool AnySliding
+        {
+            get
+            {
+                foreach (MovableBody body in s_All)
+                    if (body != null && body.IsSliding) return true;
+                return false;
+            }
+        }
         /// <summary>The graph is only needed to find the containing room; the generator wires it.</summary>
         public RoomGraphManager Graph { get; set; }
 
@@ -63,6 +80,10 @@ namespace NullSpace.Puzzles
         public event Action<MovableBody> PushStarted;
         /// <summary>SYS-06: raised when a push stops moving the body (the player let go or the box jammed).</summary>
         public event Action<MovableBody> PushStopped;
+        /// <summary>Ch6 §2.4: raised when the box starts sliding on ice.</summary>
+        public event Action<MovableBody> SlideStarted;
+        /// <summary>Ch6 §2.4: raised when a slide ends (obstacle, off the ice, stasis, reset).</summary>
+        public event Action<MovableBody> SlideStopped;
 
         BoxCollider m_Box;
         MovableBodyVisuals m_Visuals;
@@ -74,6 +95,7 @@ namespace NullSpace.Puzzles
         Vector3 m_InitialPosition;
         Quaternion m_InitialRotation;
         readonly RaycastHit[] m_Hits = new RaycastHit[16];
+        static readonly List<IceSlideMath.Rect2> s_IceRects = new List<IceSlideMath.Rect2>();
 
         BoxCollider Box => m_Box != null ? m_Box : m_Box = GetComponent<BoxCollider>();
 
@@ -84,6 +106,9 @@ namespace NullSpace.Puzzles
             size = objectSize;
             Graph = graph;
         }
+
+        /// <summary>Ch6 §2.3: the level's slide speed (generator, edit mode; levels with ice floors only).</summary>
+        public void ConfigureSlideSpeed(float speed) => slideSpeed = speed;
 
         /// <summary>SYS-12 flash / phase rendering (added at runtime if the scene object has none).</summary>
         public MovableBodyVisuals Visuals
@@ -163,6 +188,7 @@ namespace NullSpace.Puzzles
             m_FallSpeed = 0f;
             IsGrounded = false;
             InStasis = false;
+            StopSlide();
             if (IsBeingPushed) EndPush();
             m_PhaseUntil = 0f;
             m_NoCrossingFrame = Time.frameCount;
@@ -238,6 +264,12 @@ namespace NullSpace.Puzzles
                 }
             }
 
+            // Ch6 §2.1: slide on ice (grounded) or keep the slide's horizontal speed while airborne.
+            Vector3 slideFrom = center, slideDir = Vector3.zero;
+            float slideWanted = 0f;
+            bool slideEnds = false;
+            if (IsSliding) center = SlideStep(center, down, dt, out slideDir, out slideWanted, out slideEnds);
+
             Vector3 next = ClampToRoom(center, start, out _);
             if (CrossingAllowed && Traversal.TryCross(Room, start, next, out bool traversed, out Vector3 heldAt))
             {
@@ -250,10 +282,15 @@ namespace NullSpace.Puzzles
                 }
                 next = heldAt; // exit blocked: stay in front of the door
                 m_FallSpeed = 0f;
+                StopSlide();
             }
+            // §2.1.1: anything that shortened the slide (wall, box, player, solid membrane, room clamp) stops it dead.
+            if (IsSliding && slideWanted > 0f && (slideEnds || Vector3.Dot(next - slideFrom, slideDir) < slideWanted - 1e-4f))
+                StopSlide();
             transform.position = next;
             Traversal.UpdateArming(next);
             if (IsGrounded && !wasGrounded) Landed?.Invoke(this);
+            if (next != start && IsSliding) Physics.SyncTransforms();
             // SYS-06: the motor pushes before this body's Update each frame; a frame without a push ends the push.
             if (IsBeingPushed && Time.frameCount > m_PushedFrame) EndPush();
         }
@@ -266,6 +303,7 @@ namespace NullSpace.Puzzles
         public float TryPush(Vector3 axis, float dt)
         {
             if (InStasis || !IsGrounded || dt <= 0f || axis.sqrMagnitude < 1e-6f) return 0f;
+            if (IsSliding) return 0f; // Ch6 §2.1: a sliding box runs ahead on its own; the push does not add to it
             Vector3 from = transform.position;
             float distance = MovableBodyMath.PushSpeed * dt;
             // Sweep from slightly above the resting pose: the body rests within PhysX's contact offset of the floor,
@@ -299,6 +337,13 @@ namespace NullSpace.Puzzles
             }
             PushSpeed = moved / dt;
             m_PushedFrame = Time.frameCount;
+            // Ch6 §2.1: a push that ends with the footprint on ice sets the box sliding along the push axis.
+            if (slideSpeed > 0f && IceSurfaces.All.Count > 0 && Room != null)
+            {
+                Vector3 dir = IceSlideMath.SnapAxis(axis, Room.transform.rotation, up);
+                if (dir != Vector3.zero && IceDistance(target, dir, up, float.PositiveInfinity) > 1e-4f)
+                    StartSlide(dir * slideSpeed);
+            }
             return moved;
         }
 
@@ -336,6 +381,7 @@ namespace NullSpace.Puzzles
         {
             InStasis = true;
             m_FallSpeed = 0f;
+            StopSlide();
             if (IsBeingPushed) EndPush();
             Visuals.SetPhased(true);
         }
@@ -359,6 +405,7 @@ namespace NullSpace.Puzzles
             m_FallSpeed = 0f;
             IsGrounded = false;
             InStasis = false;
+            StopSlide();
             if (IsBeingPushed) EndPush();
             m_PhaseUntil = 0f;
             Visuals.SetPhased(false);
@@ -399,7 +446,11 @@ namespace NullSpace.Puzzles
             LastLandingSpeed = snapshot.LandingSpeed;
             NudgeCount = snapshot.Nudges;
             LastNudge = snapshot.LastNudge;
-            SlideVelocity = snapshot.SlideVelocity; // Ch6 §2.5 (P0: always zero)
+            // Ch6 §2.5: Undo to "just pushed onto the ice" slides on from there.
+            bool was = IsSliding;
+            SlideVelocity = snapshot.SlideVelocity;
+            if (was && !IsSliding) SlideStopped?.Invoke(this);
+            else if (!was && IsSliding) SlideStarted?.Invoke(this);
             InStasis = false;
             if (IsBeingPushed) EndPush();
             m_PhaseUntil = 0f;
@@ -412,16 +463,109 @@ namespace NullSpace.Puzzles
         /// Ch2 §2: called by <see cref="ObjectTraversal"/> when the box comes out of a door: placed in the target
         /// room's exit box, at rest (or still falling when the map kept gravity), shown phased for a moment.
         /// </summary>
-        internal void ArriveAt(RoomShell room, Vector3 position, bool keepFallSpeed)
+        internal void ArriveAt(RoomShell room, Vector3 position, bool keepFallSpeed, Quaternion map)
         {
             Room = room;
             transform.position = position;
             if (!keepFallSpeed) m_FallSpeed = 0f;
+            // Ch6 §2.1.3: the slide turns with the door's rigid map; the landing step decides whether it goes on.
+            if (IsSliding)
+            {
+                Vector3 up = -room.CellGravity.normalized;
+                Vector3 mapped = map * SlideVelocity;
+                Vector3 dir = IceSlideMath.SnapAxis(mapped, room.transform.rotation, up);
+                if (dir == Vector3.zero) StopSlide();
+                else SlideVelocity = dir * Vector3.ProjectOnPlane(mapped, up).magnitude;
+            }
             IsGrounded = false;
             if (IsBeingPushed) EndPush();
             Physics.SyncTransforms();
             Visuals.SetPhased(true);
             m_PhaseUntil = Time.time + ObjectTraversal.ArrivalPhaseSeconds;
+        }
+
+        void StartSlide(Vector3 velocity)
+        {
+            bool was = IsSliding;
+            SlideVelocity = velocity;
+            if (was) return;
+            Debug.Log($"{PlaytestLog.Prefix} slide box={id} on=1 room={(Room != null ? Room.RoomId : "-")} speed={velocity.magnitude:F2}");
+            SlideStarted?.Invoke(this);
+        }
+
+        void StopSlide()
+        {
+            if (!IsSliding) return;
+            SlideVelocity = Vector3.zero;
+            Debug.Log($"{PlaytestLog.Prefix} slide box={id} on=0 room={(Room != null ? Room.RoomId : "-")}");
+            SlideStopped?.Invoke(this);
+        }
+
+        /// <summary>
+        /// Ch6 §2.1 one slide step from <paramref name="center"/>. Grounded: along the slide axis up to the end of the ice
+        /// (exactly "ice edge + box length", <see cref="IceSlideMath.DistanceOnIce"/>), stopped by the first obstacle
+        /// (same lifted sweep and lip step-over as a push). Airborne: the horizontal speed is kept (§2.1.4) and only
+        /// obstacles stop it. Returns the new centre; <paramref name="wanted"/> is the distance the step tried to cover
+        /// (the caller stops the slide when the clamp / door shortened it) and <paramref name="ends"/> says the box
+        /// reaches the end of the ice this step (and is supported there).
+        /// </summary>
+        Vector3 SlideStep(Vector3 center, Vector3 down, float dt, out Vector3 dir, out float wanted, out bool ends)
+        {
+            Vector3 up = -down;
+            Vector3 v = Vector3.ProjectOnPlane(SlideVelocity, up);
+            dir = Vector3.zero;
+            wanted = 0f;
+            ends = false;
+            if (v.sqrMagnitude < 1e-8f)
+            {
+                StopSlide();
+                return center;
+            }
+            float speed = v.magnitude;
+            dir = v / speed;
+            float distance = speed * dt;
+            if (IsGrounded)
+            {
+                float onIce = IceDistance(center, dir, up, distance);
+                if (onIce <= 1e-5f)
+                {
+                    StopSlide(); // §2.1.2 (also: landed off the ice)
+                    return center;
+                }
+                // Off the end of the ice over a drop (no support there): keep the speed and fall (§2.1.4).
+                if (onIce < distance - 1e-6f) ends = Supported(center + dir * onIce, down);
+                distance = onIce;
+            }
+            wanted = distance;
+            Vector3 lift = IsGrounded ? up * PushSweepLift : Vector3.zero;
+            float flat = distance;
+            if (CastBox(center + lift, dir, distance, out RaycastHit hit))
+                flat = Mathf.Max(0f, hit.distance - SkinWidth);
+            Vector3 target = center + dir * flat;
+            if (IsGrounded && flat < distance - 1e-4f && TryStepOver(center, up, dir, distance, flat, out Vector3 stepped))
+                target = stepped;
+            return target;
+        }
+
+        /// <summary>
+        /// Ch6 §2.1: how far (m, up to <paramref name="max"/>) the box at <paramref name="center"/> can slide along the
+        /// slide-plane axis <paramref name="dir"/> with its footprint still on ice (live <see cref="IceSurfaces"/> lying
+        /// in the plane of the box bottom and facing <paramref name="up"/>). 0 = not on ice.
+        /// </summary>
+        float IceDistance(Vector3 center, Vector3 dir, Vector3 up, float max)
+        {
+            float half = size * 0.5f;
+            Vector3 bottom = center - up * half;
+            Vector3 w = Vector3.Cross(up, dir);
+            s_IceRects.Clear();
+            foreach (IceSurface surface in IceSurfaces.All)
+            {
+                if (surface == null) continue;
+                IceRect rect = surface.WorldRect;
+                if (!rect.FacesUp(up) || Mathf.Abs(Vector3.Dot(bottom - rect.Center, rect.Normal)) > IceRect.PlaneTolerance) continue;
+                s_IceRects.Add(IceSlideMath.Project(rect.Center, rect.Rotation, rect.HalfSize, bottom, dir, w));
+            }
+            return IceSlideMath.DistanceOnIce(Vector2.zero, new Vector2(half, half), Vector2.right, s_IceRects, max);
         }
 
         void UpdateRoom()
@@ -512,6 +656,7 @@ namespace NullSpace.Puzzles
         {
             LastNudge = target - transform.position;
             transform.position = target;
+            StopSlide();
             if (IsBeingPushed) EndPush();
             Physics.SyncTransforms();
             NudgeCount++;

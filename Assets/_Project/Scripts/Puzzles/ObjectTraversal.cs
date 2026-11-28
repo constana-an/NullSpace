@@ -233,7 +233,8 @@ namespace NullSpace.Puzzles
                 Vector3 arrival = ExitPosition(frame, target, to, m_Body.Size);
                 bool compatible = DoorTraversalSolver.IsCompatible(frame, target);
                 m_Disarmed.Add(partner);
-                m_Body.ArriveAt(targetRoom, arrival, compatible);
+                // Ch6 §2.1.3: a sliding box keeps its slide, turned by the same rigid map as its position.
+                m_Body.ArriveAt(targetRoom, arrival, compatible, DoorTraversalSolver.RigidRotation(frame, target));
                 TraversalCount++;
                 LastSource = door.socketId;
                 LastTarget = partner;
