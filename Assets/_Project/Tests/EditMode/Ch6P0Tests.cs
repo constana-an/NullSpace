@@ -29,7 +29,7 @@ namespace NullSpace.Tests.EditMode
       ""doors"": [ { ""socketId"": ""R_1"", ""wall"": ""South"", ""offset"": 0, ""kind"": ""Reconfigurable"" },
                  { ""socketId"": ""R_2"", ""wall"": ""Floor"", ""offset"": 0, ""offsetZ"": 0, ""up"": ""North"" } ],
       ""ice"": [ { ""id"": ""Ice_R_1"", ""seal"": ""R_2"", ""meltFrom"": [""R_1""] },
-               { ""id"": ""Ice_R_2"", ""center"": { ""x"": 1.5, ""y"": 0, ""z"": 1.5 }, ""size"": { ""x"": 1.2, ""y"": 0.6, ""z"": 1.2 }, ""meltFrom"": [""R_1""] } ],
+               { ""id"": ""Ice_R_2"", ""center"": { ""x"": 2.0, ""y"": 0, ""z"": 2.0 }, ""size"": { ""x"": 1.2, ""y"": 0.6, ""z"": 1.2 }, ""meltFrom"": [""R_1""] } ],
       ""standingDoors"": [ { ""id"": ""TF_R_1"", ""center"": { ""x"": -1.5, ""y"": 0, ""z"": 0 }, ""facing"": ""East"",
                            ""front"": { ""socketId"": ""R_3"", ""kind"": ""Fixed"" },
                            ""back"": { ""socketId"": ""R_4"", ""kind"": ""Reconfigurable"", ""type"": ""Standard"" } } ] }
@@ -77,7 +77,12 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void LevelWithoutCh6Data_KeepsTheDefaults()
         {
-            LevelLayout level = LevelLayout.FromJson(Base
+            // W1: ice needs a steam door, so the no-steam variant drops the ice array too (it is cleared below anyway).
+            int iceStart = Base.IndexOf(@"""ice"": [", StringComparison.Ordinal);
+            int iceEnd = Base.IndexOf(@"""standingDoors""", StringComparison.Ordinal);
+            Assert.That(iceStart > 0 && iceEnd > iceStart, "test edit must apply: ice array");
+            string noIce = Base.Remove(iceStart, iceEnd - iceStart);
+            LevelLayout level = LevelLayout.FromJson(noIce
                 .Replace(@", ""steam"": true", "")
                 .Replace(@"""meltSeconds"": 2.0,", "").Replace(@"""slideSpeed"": 3.5,", ""));
             foreach (RoomLayout room in level.rooms)
@@ -113,6 +118,7 @@ namespace NullSpace.Tests.EditMode
             Assert.IsNotEmpty(paths);
             foreach (string path in paths)
             {
+                if (Path.GetFileName(path).StartsWith("Sandbox_SnowInn_", StringComparison.Ordinal)) continue; // ch6 sandboxes
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 Assert.IsFalse(level.HasCh6Data, path);
                 Assert.AreEqual(LevelLayout.DefaultMeltSeconds, level.meltSeconds, path);
@@ -143,7 +149,7 @@ namespace NullSpace.Tests.EditMode
 
         [Test]
         public void UnknownVectorKey_IsRejected() =>
-            AssertRejected(@"""x"": 1.5, ""y"": 0, ""z"": 1.5", @"""x"": 1.5, ""y"": 0, ""w"": 1.5",
+            AssertRejected(@"""x"": 2.0, ""y"": 0, ""z"": 2.0", @"""x"": 2.0, ""y"": 0, ""w"": 2.0",
                 "ice 'Ice_R_2' 'center' has unknown key 'w'");
 
         [Test]

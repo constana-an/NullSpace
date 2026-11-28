@@ -54,6 +54,8 @@ namespace NullSpace.Puzzles
             public ActionCounters Counters;
             /// <summary>Ch5 §3: every mirror's step (null in levels without mirrors).</summary>
             public Dictionary<string, float> MirrorYaws;
+            /// <summary>Ch6 §1.4: melted ice + melting progress (null in levels without ice).</summary>
+            public SteamMeltRules.State Steam;
 
             public static RestorePoint Capture(string kind, RoomGraphManager graph, PlayerMotor player,
                 PlayerCamera camera, ActionCounters counters)
@@ -70,6 +72,7 @@ namespace NullSpace.Puzzles
                 foreach (MovableBody body in MovableBody.All)
                     if (body != null) point.Bodies.Add(body, body.TakeSnapshot());
                 point.MirrorYaws = MirrorSystem.Find()?.CaptureYaws();
+                point.Steam = SteamSystem.Find()?.CaptureState();
                 return point;
             }
         }
