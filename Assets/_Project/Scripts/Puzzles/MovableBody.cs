@@ -49,6 +49,11 @@ namespace NullSpace.Puzzles
         public float PushSpeed { get; private set; }
         /// <summary>SYS-06: the fall speed the body landed with last (m/s; 0 if it never fell).</summary>
         public float LastLandingSpeed { get; private set; }
+        /// <summary>
+        /// Ch6 §2.4: horizontal slide velocity on ice (world, m/s). P0: read-only slot, always zero; W2 sets and clears it
+        /// (push onto ice, stop on obstacle / off ice, stasis, reset). Undo snapshots carry it.
+        /// </summary>
+        public Vector3 SlideVelocity { get; private set; }
         /// <summary>The graph is only needed to find the containing room; the generator wires it.</summary>
         public RoomGraphManager Graph { get; set; }
 
@@ -368,7 +373,7 @@ namespace NullSpace.Puzzles
         /// <summary>Undo preserves the kinematic fall velocity and containing room; traversal holds are cleared.</summary>
         public readonly struct Snapshot
         {
-            internal readonly Vector3 Position, LastNudge;
+            internal readonly Vector3 Position, LastNudge, SlideVelocity;
             internal readonly Quaternion Rotation;
             internal readonly RoomShell Room;
             internal readonly float FallSpeed, LandingSpeed;
@@ -379,6 +384,7 @@ namespace NullSpace.Puzzles
                 Position = body.transform.position; Rotation = body.transform.rotation; Room = body.Room;
                 FallSpeed = body.m_FallSpeed; Grounded = body.IsGrounded; LandingSpeed = body.LastLandingSpeed;
                 Nudges = body.NudgeCount; LastNudge = body.LastNudge;
+                SlideVelocity = body.SlideVelocity;
             }
         }
 
@@ -393,6 +399,7 @@ namespace NullSpace.Puzzles
             LastLandingSpeed = snapshot.LandingSpeed;
             NudgeCount = snapshot.Nudges;
             LastNudge = snapshot.LastNudge;
+            SlideVelocity = snapshot.SlideVelocity; // Ch6 §2.5 (P0: always zero)
             InStasis = false;
             if (IsBeingPushed) EndPush();
             m_PhaseUntil = 0f;

@@ -201,6 +201,7 @@ namespace NullSpace.Rooms
             if (HasZones) ValidateZones(sockets);
             ValidateProgressLamps();
             ValidateCh5(sockets);
+            ValidateCh6(sockets); // Ch6 P0: hooks only (LevelLayoutCh6.cs)
 
             WarnObjectOnlySpawnExit();
 
@@ -808,6 +809,12 @@ namespace NullSpace.Rooms
         /// Ch5 §1.2 room scale. Missing (an all-default instance: no levels) = the room never scales, exactly as before.
         /// </summary>
         public RoomScaleLayout scale = new RoomScaleLayout();
+        /// <summary>Ch6 §1.3 ice blocks (seals and boxes) melted by steam. Empty / missing = none.</summary>
+        public List<IceLayout> ice = new List<IceLayout>();
+        /// <summary>Ch6 §2.3 ice floors (slide rectangles on a face; visual + registry only). Empty / missing = none.</summary>
+        public List<IceFloorLayout> iceFloors = new List<IceFloorLayout>();
+        /// <summary>Ch6 §3.3 free-standing two-faced doors. Empty / missing = none.</summary>
+        public List<StandingDoorLayout> standingDoors = new List<StandingDoorLayout>();
 
         /// <summary>Ch5 §1: the room lists scale levels (SCALE mode works in it).</summary>
         public bool IsScalable => scale != null && scale.IsPresent;
@@ -1086,6 +1093,11 @@ namespace NullSpace.Rooms
         /// exactly one Door figure must name it.
         /// </summary>
         public bool concealed;
+        /// <summary>
+        /// Ch6 §1.3: the door is a steam vent: while it is linked and open (<c>RoomGraph.IsOpen</c>) steam comes out of
+        /// its partner door. Default false.
+        /// </summary>
+        public bool steam;
 
         /// <summary><see cref="passes"/> parsed; missing / empty = Both. Unknown values throw.</summary>
         public DoorPasses PassRule
