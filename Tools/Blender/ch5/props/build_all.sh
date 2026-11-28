@@ -13,7 +13,7 @@ BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
 LOCK="${BLENDER_LOCK:-${TMPDIR:-/tmp}/nullspace-blender.lock}"
 ARGS=(--pit-depth "${PIT_DEPTH:-8}" --ao-samples "${AO_SAMPLES:-256}")
 for c in ${CASTERS:-1.6x1.6x9 1.2x1.2x6 2x2x6 1.8x1.8x10 1.92x4.75x4 2x4.75x4 2x3x3 2.064x1x4.5 2.1x1x4.5}; do ARGS+=(--caster "$c"); done
-for fr in ${FRAMES:-1.1x1.1x0.15}; do ARGS+=(--frame "$fr"); done
+for fr in ${FRAMES:-1.1x1.1x0.15 1.1x1.1x0.15:red}; do ARGS+=(--frame "$fr"); done
 for h in ${DAISES:-1.7 0.9 0.4}; do ARGS+=(--dais "$h"); done
 if [ -n "${PREVIEW:-}" ]; then
   ARGS+=(--preview "${PREVIEW_DIR:-$HOME/Dev/NullSpace/Screenshots/ch5_art/a2}" --samples "${SAMPLES:-256}")

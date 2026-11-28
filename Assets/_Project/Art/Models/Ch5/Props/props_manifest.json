@@ -849,6 +849,73 @@
      }
     }
    ]
+  },
+  {
+   "name": "SM_Ch5_DoorFrame_110x110x15_Red",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_DoorFrame_110x110x15_Red.fbx",
+   "triangles": 298,
+   "parts": [
+    {
+     "object": "Frame_JambL",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 90,
+     "boundsMin": {
+      "x": -0.7,
+      "y": 0.0,
+      "z": -0.175
+     },
+     "boundsMax": {
+      "x": -0.525,
+      "y": 1.25,
+      "z": 0.175
+     }
+    },
+    {
+     "object": "Frame_JambR",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 90,
+     "boundsMin": {
+      "x": 0.525,
+      "y": 0.0,
+      "z": -0.175
+     },
+     "boundsMax": {
+      "x": 0.7,
+      "y": 1.25,
+      "z": 0.175
+     }
+    },
+    {
+     "object": "Frame_Head",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 118,
+     "boundsMin": {
+      "x": -0.7,
+      "y": 1.075,
+      "z": -0.195
+     },
+     "boundsMax": {
+      "x": 0.7,
+      "y": 1.25,
+      "z": 0.195
+     }
+    }
+   ]
   }
  ]
 }
