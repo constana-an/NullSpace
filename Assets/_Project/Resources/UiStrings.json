@@ -366,7 +366,7 @@
     {"key": "hint.mirror", "en": "Aim at a mirror handle: [{0}] turns the mirror, hold [{0}] to see the next shadow.", "zh": "对准镜子的把手：按 [{0}] 转动镜子，按住 [{0}] 看下一档的影子。"},
     {"key": "hint.mirrorCrank", "en": "Aim at a mirror handle: [{0}] takes hold of it, then turn the mirror left / right.", "zh": "对准镜子的把手：按 [{0}] 握住，再向左 / 向右转动镜子。"},
     {"key": "mirror.crank", "en": "Turning the mirror: hold left / right ({0}). [{1}] lets go; the shadow becomes floor when you let go.", "zh": "正在转动镜子：按住 {0} 的左 / 右。按 [{1}] 放开，放开后影子才变成地面。"},
-    {"key": "hint.figure", "en": "Stand in the ring on the floor and look the way its triangle points. Hold still: the drawing becomes real.", "zh": "站进地上的环里，往环上三角的方向看，别动：画会变成实物。"},
+    {"key": "hint.figure", "en": "The strokes line up from one spot only. Find it and hold still: the drawing becomes real.", "zh": "线条只在一处才会对上。找到那里站定别动：画会变成实物。"},
     {"key": "hint.night", "en": "Night. Enter the hall through any other door and it is day again.", "zh": "夜。从别的门进大厅就是白天。"},
     {"key": "night.star", "en": "Night star {0} / {1}", "zh": "夜星 {0} / {1}"},
     {"key": "night.refused", "en": "Still day outside · {0} of {1} locks not yet locked", "zh": "门外还是白昼 · {1} 道锁还有 {0} 道没锁上"}
