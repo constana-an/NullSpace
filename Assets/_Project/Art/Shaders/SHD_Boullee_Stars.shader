@@ -29,6 +29,10 @@ Shader "NullSpace/SHD_Boullee_Stars"
         _DomeCentre ("A8: dome centre (world)", Vector) = (0, 0, 0, 0)
         _CentreOcclusion ("A14: occlusion tested at the star's centre only (scene depth), the halo is not cut by the coffer ribs", Float) = 0
         [Enum(UnityEngine.Rendering.CompareFunction)] _StarZTest ("A14: ZTest (Always with centre occlusion)", Float) = 4
+        // C5M (H1 open dome, 2026-11-27): drawn only where the open-sky shell (SHD_Boullee_OpenSky) is the visible
+        // surface: ref 64 + Equal + ZTest Always; the defaults (0, Always, LEqual) change nothing
+        _StencilRef ("C5M: stencil ref (64 = the open-sky shell)", Float) = 0
+        [Enum(UnityEngine.Rendering.CompareFunction)] _StencilComp ("C5M: stencil comparison", Float) = 8
     }
 
     SubShader
@@ -42,6 +46,7 @@ Shader "NullSpace/SHD_Boullee_Stars"
             Cull Off
             ZWrite Off
             ZTest [_StarZTest]
+            Stencil { Ref [_StencilRef] ReadMask [_StencilRef] Comp [_StencilComp] }
             Blend One One
 
             HLSLPROGRAM

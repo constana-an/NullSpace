@@ -16,6 +16,11 @@ Shader "NullSpace/SHD_Boullee_Moon"
         _GlowDeg ("Glow angular radius (deg)", Range(2, 40)) = 16
         _SkyDistance ("Distance from the camera (m, inside the far plane)", Float) = 140
         _MoonPeak ("BoulleeDomeReveal.MoonPeak (w at full open)", Float) = 0.10
+        // C5M (H1 open dome, 2026-11-27): drawn only where the open-sky shell (SHD_Boullee_OpenSky) is the visible
+        // surface: ref 64 + Equal + ZTest Always; the defaults (0, Always, LEqual) change nothing
+        _StencilRef ("C5M: stencil ref (64 = the open-sky shell)", Float) = 0
+        [Enum(UnityEngine.Rendering.CompareFunction)] _StencilComp ("C5M: stencil comparison", Float) = 8
+        [Enum(UnityEngine.Rendering.CompareFunction)] _SkyZTest ("C5M: ZTest", Float) = 4
     }
     SubShader
     {
@@ -26,7 +31,9 @@ Shader "NullSpace/SHD_Boullee_Moon"
             Tags { "LightMode" = "UniversalForward" }
             Blend One One
             ZWrite Off
+            ZTest [_SkyZTest]
             Cull Off
+            Stencil { Ref [_StencilRef] ReadMask [_StencilRef] Comp [_StencilComp] }
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex Vert

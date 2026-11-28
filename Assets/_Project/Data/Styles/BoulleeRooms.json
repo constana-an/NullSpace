@@ -139,7 +139,8 @@
       "oculusThroat": 2.0,
       "fillPower": 2500.0,
       "bouncePower": 1500.0,
-      "vaultPower": 5000.0
+      "vaultPower": 5000.0,
+      "domeReveal": true
     },
     {
       "levelId": "Level_C5_Monument",
@@ -164,7 +165,11 @@
       "bounceColour": [0.6, 0.7, 1.0],
       "vaultPower": 500.0,
       "vaultColour": [0.55, 0.65, 0.95],
-      "doorLampPower": 30.0
+      "doorLampPower": 30.0,
+      "domeReveal": true,
+      "starField": 6500,
+      "starBand": 13000,
+      "milkyWayPole": [0.62, -0.74, 0.26]
     },
     {
       "levelId": "Level_C5_Monument",

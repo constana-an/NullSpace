@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_H1@Night",
- "hash": "982fd4d2418d24863593d105e986065147cea6fc73e212d16c1e2d1fc2b96a7a",
+ "hash": "c7e49f490260904cc7888d88066677f24812c5184a6ac32679bdfd858afe3a18",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "15d16faf1eeb8d7f89d2e3241b5525c077460eafa87bce4e743d2e7e829c45eb",
+ "scriptVersion": "78e51a62636b4eeeadcf6745bcef1268e77d56975799f783df5a1461787da7fe",
  "form": "domeMoat",
  "lightmap": 2048,
  "texelsPerMetre": 16.0,
@@ -63,21 +63,77 @@
   },
   "dome": {
    "centre": 17.0,
-   "radius": 15.4
+   "radius": 15.4,
+   "oculus": 90.0,
+   "floorRadius": 10.0,
+   "rings": [
+    {
+     "name": "DomeRing_00",
+     "phiLo": 0.0,
+     "phiHi": 9.45
+    },
+    {
+     "name": "DomeRing_01",
+     "phiLo": 9.45,
+     "phiHi": 18.7718
+    },
+    {
+     "name": "DomeRing_02",
+     "phiLo": 18.7718,
+     "phiHi": 27.7191
+    },
+    {
+     "name": "DomeRing_03",
+     "phiLo": 27.7191,
+     "phiHi": 36.0846
+    },
+    {
+     "name": "DomeRing_04",
+     "phiLo": 36.0846,
+     "phiHi": 43.7216
+    },
+    {
+     "name": "DomeRing_05",
+     "phiLo": 43.7216,
+     "phiHi": 50.5512
+    },
+    {
+     "name": "DomeRing_06",
+     "phiLo": 50.5512,
+     "phiHi": 56.5556
+    },
+    {
+     "name": "DomeRing_07",
+     "phiLo": 56.5556,
+     "phiHi": 61.7638
+    },
+    {
+     "name": "DomeRing_08",
+     "phiLo": 61.7638,
+     "phiHi": 66.2346
+    },
+    {
+     "name": "DomeRing_09",
+     "phiLo": 66.2346,
+     "phiHi": 90.0
+    }
+   ],
+   "litStars": 193
   },
-  "night": true
+  "night": true,
+  "skyStars": 16162
  },
  "bakeStats": {
   "max": 0.7078296542167664,
-  "p10": 0.002068758010864258,
+  "p10": 0.0020687610376626253,
   "p50": 0.01085548847913742,
   "p90": 0.0344141460955143,
-  "p99": 0.19055689871311188,
+  "p99": 0.19055688381195068,
   "invalid": 64491
  },
  "samples": 512,
- "bakeSeconds": 79.3,
- "totalSeconds": 79.9,
+ "bakeSeconds": 78.2,
+ "totalSeconds": 79.2,
  "realtimeSun": true,
  "night": true,
  "variantDoors": [

@@ -101,9 +101,10 @@ namespace NullSpace.EditorTools
                 if (BoulleeCompiledRoom.TryLoad(ctx.Level.levelId, $"{room.roomId}{VariantSeparator}{NightVariant}",
                         out BoulleeCompiledRoom night, out string whyNight))
                 {
-                    Renderer[] nightParts = ApplyVariant(root, room, night, NightVariant, out VariantSwaps swaps);
+                    Renderer[] nightParts = ApplyVariant(root, room, night, NightVariant, out VariantSwaps swaps, out Renderer nightSky);
                     if (nightParts != null)
                     {
+                        m_NightLooks[root] = (night, nightSky);
                         nightParts = AddMoonShaft(ctx, root, room, night, nightParts);
                         m_PendingVariants.Add((root, room, night, nightParts, swaps));
                     }
@@ -124,6 +125,7 @@ namespace NullSpace.EditorTools
             BoulleeShadowHallStyle.Decorate(ctx, compiledRooms);
             BoulleeThroughViewSetup.Install(ctx, compiledRooms);   // A9: after the night rig, shadow hall and doors
             HallVariants(ctx);                                     // C5M: after the through-view rig and its probes
+            WireDomes();                                           // C5M: the reveals learn the hall's looks and shafts
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
         }
 
@@ -236,6 +238,49 @@ namespace NullSpace.EditorTools
 
         readonly List<(Transform root, BoulleeCompiledRoom asset, Transform[] rings)> m_PendingDomes =
             new List<(Transform, BoulleeCompiledRoom, Transform[])>();
+        /// <summary>C5M: the night look of a hall and its open-sky stars (null when it has none).</summary>
+        readonly Dictionary<Transform, (BoulleeCompiledRoom asset, Renderer sky)> m_NightLooks =
+            new Dictionary<Transform, (BoulleeCompiledRoom, Renderer)>();
+        /// <summary>A8 / C5M: the reveals made by <see cref="DomeReveal"/>, their open-sky renderers and hall bounds.</summary>
+        readonly List<(Transform root, BoulleeCompiledRoom asset, BoulleeDomeReveal reveal, Renderer[] nightSky, Renderer[] daySky, Bounds hall)> m_Reveals =
+            new List<(Transform, BoulleeCompiledRoom, BoulleeDomeReveal, Renderer[], Renderer[], Bounds)>();
+
+        /// <summary>
+        /// C5M (2026-11-27): after the hall variants exist, each dome reveal gets its hall's looks: the variant (the
+        /// active look; it swaps the rings' meshes / materials, the reveal only scales them), the night look's moon,
+        /// the open-sky renderers per look (never in the variant's lists, so the two never fight over a renderer) and
+        /// the light shafts in the hall, which fade while the dome is open.
+        /// </summary>
+        void WireDomes()
+        {
+            foreach (var (root, asset, reveal, nightSky, daySky, hall) in m_Reveals)
+            {
+                BoulleeHallVariant variant = root.GetComponentInChildren<BoulleeHallVariant>(true);
+                var sky = new List<Renderer>(nightSky);
+                Vector3 nightMoon = Vector3.zero;
+                if (m_NightLooks.TryGetValue(root, out var nl))
+                {
+                    if (nl.sky != null) sky.Add(nl.sky);
+                    if (nl.asset.Manifest.sunTravel.sqrMagnitude > 1e-6f) nightMoon = -nl.asset.Manifest.sunTravel.normalized;
+                }
+                var shafts = new List<Renderer>();
+                var full = new List<float>();
+                foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (!r.name.StartsWith("BoulleeSunShaft_", StringComparison.Ordinal) && !r.name.StartsWith("BoulleeMoonShaft_", StringComparison.Ordinal)) continue;
+                    if (r.sharedMaterial == null || !r.sharedMaterial.HasProperty("_Intensity")) continue;
+                    shafts.Add(r);
+                    full.Add(r.sharedMaterial.GetFloat("_Intensity"));
+                }
+                foreach (Renderer r in sky) r.enabled = false;      // the reveal shows them (open dome, camera in the hall)
+                foreach (Renderer r in daySky) r.enabled = false;
+                reveal.ConfigureLooks(asset.Manifest.night, variant, nightMoon, hall, sky.ToArray(), daySky, shafts.ToArray(), full.ToArray());
+                Debug.Log($"[BoulleeLevelStyle] {root.name}: dome reveal looks ({(variant != null ? "day / night" : asset.Manifest.night ? "night" : "day")}, " +
+                          $"{sky.Count} night sky, {daySky.Length} day sky, {shafts.Count} shafts)");
+            }
+            m_Reveals.Clear();
+            m_NightLooks.Clear();
+        }
 
         /// <summary>The shell's transform under the room's Geometry: the compiled opening markers fitted to the
         /// gameplay sockets (false, with a warning, when the model has no shell or the openings do not match).</summary>
@@ -282,9 +327,11 @@ namespace NullSpace.EditorTools
         /// its own light map) and its star field if it has one (C5M W2 night: the skylights' stars, depth-tested);
         /// <see cref="BoulleeHallVariant"/> switches between them. The look's renderers (all disabled), or null when it
         /// cannot be placed.</summary>
-        static Renderer[] ApplyVariant(Transform root, RoomLayout room, BoulleeCompiledRoom asset, string variant, out VariantSwaps swaps)
+        static Renderer[] ApplyVariant(Transform root, RoomLayout room, BoulleeCompiledRoom asset, string variant, out VariantSwaps swaps,
+            out Renderer skyStars)
         {
             swaps = new VariantSwaps();
+            skyStars = null;
             if (!Align(root, room, asset, out Transform geometry, out MeshFilter[] parts, out MeshFilter shell, out Matrix4x4 best,
                     out float err, out int openings)) return null;
             var go = new GameObject($"{ShellName}{VariantSeparator}{variant}");
@@ -332,8 +379,50 @@ namespace NullSpace.EditorTools
                 swaps.Meshes.Add(part.sharedMesh);
                 swaps.Materials.Add(renderer.sharedMaterial);
             }
+            // C5M (2026-11-27): the dome's rings are the same objects in both looks (the reveal scales them): the night
+            // bake's ring meshes and material are swapped in like the blocks above; the night sky over the open dome
+            // goes to the reveal (never to the variant: the reveal alone switches it)
+            BoulleeCompiledRoom.ReportData.Dome dome = asset.Manifest.report.dome;
+            int ringSwaps = 0;
+            if (dome != null && dome.rings != null && dome.rings.Length > 0)
+            {
+                for (int i = 0; i < dome.rings.Length; i++)
+                {
+                    MeshFilter part = parts.FirstOrDefault(p => p.name == dome.rings[i].name);
+                    Transform day = geometry.Find($"{DomeRingPrefix}{i:00}");
+                    if (part == null || day == null || !day.TryGetComponent(out MeshFilter dayFilter))
+                    {
+                        Debug.LogWarning($"[BoulleeLevelStyle] {asset.LevelId}/{room.roomId}: {variant} dome ring {dome.rings[i].name} " +
+                                         $"{(part == null ? "missing in its Room.fbx" : "has no day ring")}; the {variant} look keeps the day's rings.");
+                        continue;
+                    }
+                    Matrix4x4 local = best * LocalOf(part);
+                    Vector3 pos = local.GetColumn(3);
+                    if ((day.localPosition - pos).sqrMagnitude > 1e-6f)
+                        Debug.LogWarning($"[BoulleeLevelStyle] {room.roomId}: {variant} {part.name} pivot is {Vector3.Distance(day.localPosition, pos):F4} m from the day ring's; drawn at the day pose.");
+                    swaps.Filters.Add(dayFilter);
+                    swaps.Meshes.Add(part.sharedMesh);
+                    swaps.Materials.Add(renderer.sharedMaterial);
+                    ringSwaps++;
+                }
+                MeshFilter sky = parts.FirstOrDefault(p => p.name == SkyStarsName);
+                if (sky != null)
+                {
+                    Transform skyT = AddStars(geometry, best * LocalOf(sky), sky.sharedMesh, SkyStarsName,
+                        $"{SkyStarsName}_{asset.LevelId}_{room.roomId}");
+                    skyT.name = $"BoulleeSkyStars{VariantSeparator}{variant}";
+                    skyStars = skyT.GetComponent<Renderer>();
+                    skyStars.sharedMaterial.SetVector("_DomeCentre", geometry.TransformPoint(new Vector3(0f, dome.centre, 0f)));
+                    // drawn only on the open-sky shell (the shell's depth would hide them; the stencil keeps them off the rings)
+                    OnOpenSky(skyStars.sharedMaterial, "_StarZTest");
+                    skyStars.sharedMaterial.SetFloat("_CentreOcclusion", 0f);
+                    EditorUtility.SetDirty(skyStars.sharedMaterial);
+                    skyStars.enabled = false;
+                }
+            }
             Debug.Log($"[BoulleeLevelStyle] {room.roomId}: {variant} shell ({shell.sharedMesh.triangles.Length / 3} tris, atlas {asset.Light.width}), " +
-                      $"worst opening error {err:F3} m over {openings}{(stars != null ? ", stars" : "")}");
+                      $"worst opening error {err:F3} m over {openings}{(stars != null ? ", stars" : "")}" +
+                      $"{(ringSwaps > 0 ? $", {ringSwaps} dome rings" : "")}{(skyStars != null ? ", sky stars" : "")}");
             return looks.ToArray();
         }
 
@@ -382,6 +471,9 @@ namespace NullSpace.EditorTools
             // A8 (Ch5_A8_Plan P0): the dome that closes over the hall: ring renderers (same material as the shell, pivot on
             // the dome centre) and the real sky over the open hall; the moment itself is wired after Relight (the shaft)
             BoulleeCompiledRoom.ReportData.Dome dome = asset.Manifest.report.dome;
+            if (dome != null && dome.radius > 0f && (dome.rings == null || dome.rings.Length == 0))
+                Debug.LogWarning($"[BoulleeLevelStyle] {asset.LevelId}/{room.roomId}: the room has a dome but its compiled asset " +
+                                 "has no rings (no DomeRing_* in the manifest); no dome reveal.");
             if (dome != null && dome.rings != null && dome.rings.Length > 0)
             {
                 var ringTransforms = new Transform[dome.rings.Length];
@@ -537,7 +629,7 @@ namespace NullSpace.EditorTools
         public const string DomeRevealName = "BoulleeDomeReveal";
 
         /// <summary>A8: the moment of the dome closing over the hall (Rendering/BoulleeDomeReveal), runtime only.</summary>
-        static void DomeReveal(LevelBuildContext ctx, Transform root, BoulleeCompiledRoom asset, Transform[] rings)
+        void DomeReveal(LevelBuildContext ctx, Transform root, BoulleeCompiledRoom asset, Transform[] rings)
         {
             BoulleeCompiledRoom.ReportData.Dome dome = asset.Manifest.report.dome;
             Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
@@ -552,7 +644,104 @@ namespace NullSpace.EditorTools
                 shaftT != null ? shaftT.GetComponent<Renderer>() : null, NightShaftIntensity);
             reveal.ConfigureGaze(MilkyWayPole);   // A12: the look-up pans along the band
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: dome reveal over {root.name} ({rings.Length} rings)");
-            AddMoon(go.transform);
+            // C5M: a hall with a day look (H1) has the open-sky shells: the sky over the open dome hides the rest of the
+            // level; the night sky's moon, Milky Way and stars are drawn only on the night shell (stencil)
+            bool shelled = !asset.Manifest.night || m_NightLooks.ContainsKey(root);
+            string skyKey = shelled ? $"_{ctx.Level.levelId}_{root.name}" : null;
+            var nightSky = new List<Renderer>(AddMoon(go.transform, skyKey));
+            Renderer baseSky = geometry != null ? geometry.Find("BoulleeSkyStars")?.GetComponent<Renderer>() : null;
+            if (baseSky != null && asset.Manifest.night) nightSky.Add(baseSky);
+            var daySky = new List<Renderer>();
+            if (shelled)
+            {
+                Vector3 centre = geometry.TransformPoint(new Vector3(0f, dome.centre, 0f));
+                daySky.Add(AddOpenSky(go.transform, centre, dome.radius + OpenSkyMargin, false, skyKey));
+                nightSky.Add(AddOpenSky(go.transform, centre, dome.radius + OpenSkyMargin, true, skyKey));
+            }
+            RoomLayout room = ctx.Level.rooms.First(r => ctx.Rooms.TryGetValue(r.roomId, out Transform t) && t == root);
+            var hall = new Bounds(root.TransformPoint(new Vector3(0f, room.size.y * 0.5f, 0f)), room.size + Vector3.one * 0.4f);
+            hall.Encapsulate(root.TransformPoint(new Vector3(0f, dome.centre + dome.radius + 5f, 0f)));
+            m_Reveals.Add((root, asset, reveal, nightSky.Where(r => r != null).ToArray(), daySky.Where(r => r != null).ToArray(), hall));
+        }
+
+        public const string OpenSkyName = "BoulleeOpenSky";
+        public const string OpenSkyShader = "NullSpace/SHD_Boullee_OpenSky";
+        /// <summary>C5M: the open-sky shell's radius beyond the dome (coffer depth 0.6 m + clearance).</summary>
+        public const float OpenSkyMargin = 1.2f;
+        /// <summary>C5M: stencil bit the open-sky shell writes; the night sky draws only there.</summary>
+        public const int OpenSkyStencil = 64;
+
+        /// <summary>
+        /// C5M: the sky over the open dome (SHD_Boullee_OpenSky): an opaque hemisphere on the springing just outside the
+        /// dome, so the opening shows a sky and never the rest of the level. One per look (day: gradient + sun; night:
+        /// the ground of the stars); the reveal switches them. Presentation only, never a collider.
+        /// </summary>
+        static Renderer AddOpenSky(Transform parent, Vector3 centre, float radius, bool night, string key)
+        {
+            if (Shader.Find(OpenSkyShader) == null) { Debug.LogWarning($"[BoulleeLevelStyle] {OpenSkyShader} missing; no open sky."); return null; }
+            var go = new GameObject($"{OpenSkyName}_{(night ? "Night" : "Day")}");
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(centre, Quaternion.identity);
+            go.AddComponent<MeshFilter>().sharedMesh = HemisphereMesh(radius);
+            var r = go.AddComponent<MeshRenderer>();
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}OpenSky{(night ? "Night" : "Day")}{key}", OpenSkyShader);
+            mat.SetFloat("_SunPeak", BoulleeDomeReveal.DaySunPeak);
+            mat.SetFloat("_Night", night ? 1f : 0f);
+            if (night)
+            {
+                mat.SetColor("_Horizon", new Color(0.012f, 0.016f, 0.030f));
+                mat.SetColor("_Zenith", new Color(0.004f, 0.006f, 0.014f));
+            }
+            else
+            {
+                mat.SetColor("_Horizon", new Color(0.45f, 0.52f, 0.60f));
+                mat.SetColor("_Zenith", new Color(0.16f, 0.28f, 0.52f));
+            }
+            EditorUtility.SetDirty(mat);
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            r.enabled = false;
+            return r;
+        }
+
+        /// <summary>An upper hemisphere (local origin = its centre on the base plane), faces toward the centre.</summary>
+        static Mesh HemisphereMesh(float radius, int segments = 96, int rings = 24)
+        {
+            var v = new List<Vector3>();
+            var tris = new List<int>();
+            for (int j = 0; j <= rings; j++)
+            {
+                float e = 0.5f * Mathf.PI * j / rings;
+                for (int i = 0; i <= segments; i++)
+                {
+                    float a = 2f * Mathf.PI * i / segments;
+                    v.Add(new Vector3(Mathf.Cos(e) * Mathf.Cos(a), Mathf.Sin(e), Mathf.Cos(e) * Mathf.Sin(a)) * radius);
+                }
+            }
+            int w = segments + 1;
+            for (int j = 0; j < rings; j++)
+                for (int i = 0; i < segments; i++)
+                {
+                    int a0 = j * w + i, a1 = a0 + 1, b0 = a0 + w, b1 = b0 + 1;
+                    tris.AddRange(new[] { a0, b0, a1, a1, b0, b1 });
+                }
+            var m = new Mesh { name = "BoulleeOpenSkyShell" };
+            m.SetVertices(v);
+            m.SetTriangles(tris, 0);
+            m.RecalculateNormals();
+            m.RecalculateBounds();
+            return m;
+        }
+
+        /// <summary>C5M: a sky renderer drawn only on the open-sky shell (stencil, no depth test against it).</summary>
+        static void OnOpenSky(Material mat, string zTestProperty)
+        {
+            mat.SetFloat("_StencilRef", OpenSkyStencil);
+            mat.SetFloat("_StencilComp", (float)CompareFunction.Equal);
+            mat.SetFloat(zTestProperty, (float)CompareFunction.Always);
         }
 
         public const string MoonName = "BoulleeMoon";
@@ -565,16 +754,17 @@ namespace NullSpace.EditorTools
         /// <summary>A11 (Ch5_A11_Plan P3.7): the moon in the open sky over the hall (SHD_Boullee_Moon draws it at infinity
         /// along the reveal's moon direction while the dome is open; the closed dome hides it by depth). The quad's
         /// vertices are ignored by the shader; the transform is scaled up so the renderer is never culled.</summary>
-        static void AddMoon(Transform parent)
+        static Renderer[] AddMoon(Transform parent, string key = null)
         {
-            if (Shader.Find(MoonShader) == null) { Debug.LogWarning($"[BoulleeLevelStyle] {MoonShader} missing; no moon."); return; }
+            if (Shader.Find(MoonShader) == null) { Debug.LogWarning($"[BoulleeLevelStyle] {MoonShader} missing; no moon."); return Array.Empty<Renderer>(); }
             var go = new GameObject(MoonName);
             go.transform.SetParent(parent, false);
             go.transform.localScale = Vector3.one * 600f;
             go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
             var r = go.AddComponent<MeshRenderer>();
-            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}Moon", MoonShader);
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}Moon{key}", MoonShader);
             mat.SetFloat("_MoonPeak", BoulleeDomeReveal.MoonPeak);
+            if (key != null) OnOpenSky(mat, "_SkyZTest");
             EditorUtility.SetDirty(mat);
             r.sharedMaterial = mat;
             r.shadowCastingMode = ShadowCastingMode.Off;
@@ -583,14 +773,15 @@ namespace NullSpace.EditorTools
             r.reflectionProbeUsage = ReflectionProbeUsage.Off;
 
             // the Milky Way's diffuse glow in the same sky (SHD_Boullee_MilkyWay, a sphere re-placed at infinity)
-            if (Shader.Find(MilkyWayShader) == null) return;
+            if (Shader.Find(MilkyWayShader) == null) return new Renderer[] { r };
             var band = new GameObject(MilkyWayName);
             band.transform.SetParent(parent, false);
             band.transform.localScale = Vector3.one * 600f;
             band.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
             var br = band.AddComponent<MeshRenderer>();
-            Material bm = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}MilkyWay", MilkyWayShader);
+            Material bm = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}MilkyWay{key}", MilkyWayShader);
             bm.SetFloat("_MoonPeak", BoulleeDomeReveal.MoonPeak);
+            if (key != null) OnOpenSky(bm, "_SkyZTest");
             bm.SetVector("_Pole", MilkyWayPole);
             EditorUtility.SetDirty(bm);
             br.sharedMaterial = bm;
@@ -598,6 +789,7 @@ namespace NullSpace.EditorTools
             br.receiveShadows = false;
             br.lightProbeUsage = LightProbeUsage.Off;
             br.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            return new Renderer[] { r, br };
         }
 
         /// <summary>A8: the moment starts this far inside the floor disc's edge (a few metres into the hall).</summary>
@@ -1095,6 +1287,8 @@ namespace NullSpace.EditorTools
         public GameObject Model;
         public Texture2D Light;
         public ManifestData Manifest;
+        /// <summary>The level the room was compiled for (its folder's parent).</summary>
+        public string LevelId => Path.GetFileName(Path.GetDirectoryName(Folder));
 
         public static string FolderOf(string levelId, string roomId) => $"{BoulleeLevelStyle.CompiledFolder}/{levelId}/{roomId}";
 
