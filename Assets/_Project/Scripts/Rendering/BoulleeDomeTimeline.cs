@@ -13,6 +13,10 @@ namespace NullSpace.Rendering
     /// starts after <see cref="HoldSeconds"/>: the camera looks up (<see cref="LookSeconds"/>) and holds on the open sky
     /// (<see cref="GazeSeconds"/>) with the dome still; reduced motion takes no camera and just waits
     /// <see cref="ReducedWaitSeconds"/> before its fade.
+    /// C5M I1 (Playtest_Ch5_ExpertReview_v1 §2, the day look in Level_C5_Monument H1): <see cref="Day"/> is a shorter
+    /// preset (about 20 s instead of 34 s: a 3.5 s open sky, a 7 s close, faster stars) whose camera lock
+    /// (<see cref="LockEnd"/>) runs through the whole closing until the first coffer stars are lit
+    /// (<see cref="LockUntilStars"/>). The night look keeps the defaults (lock = the open-sky hold).
     /// </summary>
     public sealed class BoulleeDomeTimeline
     {
@@ -28,6 +32,49 @@ namespace NullSpace.Rendering
         public float LookSeconds = 2.5f;
         public float GazeSeconds = 8f;
         public float ReducedWaitSeconds = 8f;
+        /// <summary>C5M I1: full motion's star clock speed (1 = the stars' authored 8 s reveal).</summary>
+        public float StarSpeed = 1f;
+        /// <summary>C5M I1: the camera stays locked until the first stars are lit (<see cref="LockEnd"/>); false = it is
+        /// handed back when the closing starts (the night look, A12).</summary>
+        public bool LockUntilStars;
+        /// <summary>C5M I1: the star clock at which the "first batch" of stars reads as lit (the brightest stars reveal
+        /// from clock 0, brightest first, each fading in over 0.3 s; bshapes.py reveal_sky).</summary>
+        public const float FirstStarsClock = 1.2f;
+        /// <summary>C5M I1: a skip press is ignored for this long after the moment starts (no accidental skip with the
+        /// jump that carried the player in).</summary>
+        public const float SkipDelaySeconds = 0.75f;
+
+        /// <summary>C5M I1: the day look's preset (H1 in Level_C5_Monument; Playtest_Ch5_ExpertReview_v1 I1). Phases at
+        /// full motion: look up 0-1.5, open sky to 3.5, close 3.5-10.5, dark to 12, stars 12-17.3 (lock ends at 12.75,
+        /// first stars), return to the day look 17.3-19.8. Reduced motion: 2 s open sky, fade, stars, return (~8.6 s).</summary>
+        public static BoulleeDomeTimeline Day(int rings) => new BoulleeDomeTimeline
+        {
+            Rings = Mathf.Max(1, rings),
+            LookSeconds = 1.5f,
+            GazeSeconds = 2f,
+            CloseSeconds = 7f,
+            RingSeconds = 2.4f,
+            DarkSeconds = 1.5f,
+            StarSpeed = 1.6f,
+            ReducedWaitSeconds = 2f,
+            LockUntilStars = true,
+        };
+
+        /// <summary>C5M I1: copies the timing (not the reduced flag) from <paramref name="o"/>.</summary>
+        public void CopyTiming(BoulleeDomeTimeline o)
+        {
+            Rings = o.Rings; RingSeconds = o.RingSeconds; CloseSeconds = o.CloseSeconds; DarkSeconds = o.DarkSeconds;
+            StarSeconds = o.StarSeconds; FadeOutSeconds = o.FadeOutSeconds; FadeSeconds = o.FadeSeconds;
+            ReducedStarSpeed = o.ReducedStarSpeed; LookSeconds = o.LookSeconds; GazeSeconds = o.GazeSeconds;
+            ReducedWaitSeconds = o.ReducedWaitSeconds; ReturnSeconds = o.ReturnSeconds; StarSpeed = o.StarSpeed;
+            LockUntilStars = o.LockUntilStars;
+        }
+
+        /// <summary>C5M I1: when the camera lock ends (full motion; reduced motion never locks: 0). The night look (A12):
+        /// the end of the open-sky hold; the day look: the first stars are lit.</summary>
+        public float LockEnd => Reduced ? 0f
+            : LockUntilStars ? StarPhaseStart + FirstStarsClock / Mathf.Max(1e-3f, StarSpeed) : HoldSeconds;
+
         /// <summary>C5M #57 (day look): after the last star the hall's darkness lifts back to the normal day look over
         /// this many seconds (0 = no return phase: the night look, and every caller that does not set it).</summary>
         public float ReturnSeconds;
@@ -43,7 +90,7 @@ namespace NullSpace.Rendering
         public float StarPhaseStart => HoldSeconds + (Reduced ? FadeOutSeconds + FadeSeconds * 0.5f : CloseSeconds + DarkSeconds);
 
         /// <summary>When the last star is lit (the star phase is over).</summary>
-        public float StarPhaseEnd => Reduced ? StarPhaseStart + StarSeconds / ReducedStarSpeed : StarPhaseStart + StarSeconds;
+        public float StarPhaseEnd => StarPhaseStart + StarSeconds / Mathf.Max(1e-3f, Reduced ? ReducedStarSpeed : StarSpeed);
 
         public float Duration => StarPhaseEnd + Mathf.Max(0f, ReturnSeconds);
 
@@ -91,7 +138,7 @@ namespace NullSpace.Rendering
         {
             if (t >= Duration) return FinalStarClock;
             float s = t - StarPhaseStart;
-            return Reduced ? s * ReducedStarSpeed : s;
+            return s * (Reduced ? ReducedStarSpeed : StarSpeed);
         }
 
         public bool Finished(float t) => t >= Duration;

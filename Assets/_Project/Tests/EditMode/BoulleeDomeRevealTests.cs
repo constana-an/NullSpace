@@ -94,6 +94,55 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(night.StarPhaseEnd, night.Duration, 1e-5f, "no return phase unless asked (night look)");
         }
 
+        // C5M I1 (Playtest_Ch5_ExpertReview_v1 §2): the day look is 18-22 s, the open sky 3-4 s, the order kept, the
+        // camera locked through the whole closing until the first stars
+        [Test]
+        public void I1_DayTimeline_Within18To22s_ShortOpenSky_LockUntilFirstStars()
+        {
+            BoulleeDomeTimeline day = BoulleeDomeTimeline.Day(10);
+            day.ReturnSeconds = BoulleeDomeReveal.DayReturnSeconds;
+            Assert.That(day.Duration, Is.InRange(18f, 22f), $"day total {day.Duration:F2} s");
+            Assert.That(day.HoldSeconds, Is.InRange(3f, 4f), "open sky (look up + hold) before anything moves");
+            for (int i = 0; i < day.Rings; i++)
+                Assert.AreEqual(0f, day.RingProgress(i, day.HoldSeconds - 0.01f), $"ring {i} still folded during the open sky");
+            Assert.AreEqual(1f, day.Closed(day.CloseEnd), 1e-5f, "closed at the end of the close");
+            // order: open sky < close < dark < stars < return
+            Assert.Less(day.HoldSeconds, day.CloseEnd);
+            Assert.Less(day.CloseEnd, day.StarPhaseStart, "a dark beat between the close and the first star");
+            Assert.Less(day.StarClock(day.StarPhaseStart - 0.01f), 0f, "no star in the dark beat");
+            Assert.AreEqual(1f, day.Dark(day.CloseEnd), 1e-4f, "truly dark once closed");
+            Assert.AreEqual(1f, day.Dark(day.StarPhaseEnd), 1e-5f, "dark until the last star");
+            Assert.Greater(day.StarClock(day.StarPhaseEnd), day.StarSeconds - 1e-3f, "every authored star reveal is reached");
+            Assert.Less(day.StarPhaseEnd, day.Duration, "then the return to the day look");
+            Assert.AreEqual(0f, day.Dark(day.Duration), "the normal day look at the end");
+            // the lock: through the whole close, until the first batch of stars is lit
+            Assert.IsTrue(day.LockUntilStars);
+            Assert.Greater(day.LockEnd, day.CloseEnd, "locked through the whole closing");
+            Assert.Greater(day.LockEnd, day.StarPhaseStart);
+            Assert.AreEqual(BoulleeDomeTimeline.FirstStarsClock, day.StarClock(day.LockEnd), 1e-4f, "released when the first stars are lit");
+            Assert.Less(day.LockEnd, day.StarPhaseEnd, "not held for the whole star phase");
+            // the night look keeps A12's timing (hand-back when the closing starts, 34 s with no return)
+            var night = new BoulleeDomeTimeline { Rings = 10 };
+            Assert.IsFalse(night.LockUntilStars);
+            Assert.AreEqual(night.HoldSeconds, night.LockEnd, 1e-5f);
+            Assert.AreEqual(10.5f, night.HoldSeconds, 1e-4f);
+            Assert.AreEqual(34f - 2.5f, night.Duration, 1e-3f);
+        }
+
+        [Test]
+        public void I1_DayTimeline_ReducedMotion_Short_NoLock()
+        {
+            BoulleeDomeTimeline red = BoulleeDomeTimeline.Day(10);
+            red.Reduced = true;
+            red.ReturnSeconds = BoulleeDomeReveal.DayReturnSeconds;
+            Assert.AreEqual(0f, red.LockEnd, "reduced motion never takes the camera");
+            Assert.Less(red.Duration, 10f, $"short version ({red.Duration:F2} s)");
+            Assert.AreEqual(0f, red.Closed(red.HoldSeconds + red.FadeOutSeconds - 0.01f), "open until the screen is black");
+            Assert.AreEqual(1f, red.Closed(red.HoldSeconds + red.FadeOutSeconds), "closed while black");
+            Assert.AreEqual(0f, red.Dark(red.Duration), "ends in the normal day look");
+            Assert.AreEqual(BoulleeDomeTimeline.FinalStarClock, red.StarClock(red.Duration));
+        }
+
         [Test]
         public void ReducedMotion_NoRingMotion_ShorterStarPhase()
         {
