@@ -28,9 +28,9 @@ namespace NullSpace.Rendering
     /// open (until the last ring lands) and the camera (or a capture of this hall) is in the hall. The light through the opening is the moon at
     /// night, the sun by day. A ring whose upper edge is the zenith (H1's closed crown) is a cap: it closes from the axis
     /// outward. The look-up is only taken from a live input controller (autoplay robots drive the camera themselves).
-    /// C5M I1 (Playtest_Ch5_ExpertReview_v1 §2): the day look plays <see cref="BoulleeDomeTimeline.Day"/> (~20 s); its
-    /// camera lock lasts through the closing until the first stars (<see cref="BoulleeDomeTimeline.LockEnd"/>), the gaze
-    /// pan easing to rest exactly then (no jump at the hand-back). While the view is held, Jump / Interact / Confirm
+    /// C5M I1 (Playtest_Ch5_ExpertReview_v1 §2): the day look plays <see cref="BoulleeDomeTimeline.Day"/> (~18 s); its
+    /// camera lock lasts through the closing until the star ceiling is mostly lit (<see cref="BoulleeDomeTimeline.LockEnd"/>,
+    /// I1b), the view lowering to the hall over the last seconds and easing to rest exactly then (no jump at the hand-back). While the view is held, Jump / Interact / Confirm
     /// (<see cref="PlayerInputController.CinematicSkipPressed"/>) skips to the end state (<see cref="Skip"/>). The night
     /// look keeps its A12 timing.
     /// </summary>
@@ -438,7 +438,7 @@ namespace NullSpace.Rendering
             if (!m_CloseStarted && m_T >= hold)
             {
                 // A12: the gaze is over: the closing (or the reduced fade) starts; the night look gives the view back
-                // now (LockEnd = the hold), the day look keeps it until the first stars (C5M I1)
+                // now (LockEnd = the hold), the day look keeps it until the ceiling is lit (C5M I1b)
                 m_CloseStarted = true;
                 if (m_Timeline.Reduced)
                 {
@@ -725,11 +725,13 @@ namespace NullSpace.Rendering
             if (m_Input != null) m_Input.Release(HoldReason);
         }
 
-        /// <summary>The view direction the presentation holds at <paramref name="t"/> (tests: before the close).</summary>
+        /// <summary>The view direction the presentation holds at <paramref name="t"/> (tests: before the close; the day
+        /// look's settle to the hall after <see cref="BoulleeDomeTimeline.SettleStart"/> is not included).</summary>
         public Vector3 GazeDirection(float t)
         {
-            // C5M I1: the pan runs until the lock ends (night: the gaze; day: through the closing to the first stars)
-            float g = Mathf.Clamp01((t - m_Timeline.LookSeconds) / Mathf.Max(1e-3f, m_Timeline.LockEnd - m_Timeline.LookSeconds));
+            // C5M I1: the pan runs until the lock ends (night: the gaze; day: through the closing and the stars until the
+            // view starts settling back to the hall, I1b)
+            float g = Mathf.Clamp01((t - m_Timeline.LookSeconds) / Mathf.Max(1e-3f, m_Timeline.SettleStart - m_Timeline.LookSeconds));
             return Quaternion.AngleAxis(GazeSweep * g * g * (3f - 2f * g), m_SweepAxis) * m_LookDir;
         }
 
@@ -744,7 +746,19 @@ namespace NullSpace.Rendering
                 yaw = m_StartYaw + Mathf.DeltaAngle(m_StartYaw, m_LookYaw) * u;
                 pitch = Mathf.Lerp(m_StartPitch, m_LookPitch, u);
             }
-            else ToYawPitch(GazeDirection(t), out yaw, out pitch);
+            else if (t <= m_Timeline.SettleStart) ToYawPitch(GazeDirection(t), out yaw, out pitch);
+            else
+            {
+                // C5M I1b: the last seconds of the lock lower the view from the lit ceiling to the hall (toward its
+                // centre, pitched down), easing to rest at the hand-back: the pit rim and the bridges are in view. A quintic
+                // ease (zero speed and zero acceleration at the hand-back): the ~95 degree drop must come to rest softly.
+                ToYawPitch(GazeDirection(m_Timeline.SettleStart), out float gy, out float gp);
+                float u = Mathf.Clamp01((t - m_Timeline.SettleStart) / Mathf.Max(1e-3f, m_Timeline.LockEnd - m_Timeline.SettleStart));
+                u = u * u * u * (u * (u * 6f - 15f) + 10f);
+                ToYawPitch(m_LookDir, out float ly, out _);
+                yaw = gy + Mathf.DeltaAngle(gy, ly) * u;
+                pitch = Mathf.Lerp(gp, m_Timeline.SettlePitch, u);
+            }
             Transform body = m_Camera.Body;
             body.rotation = Quaternion.AngleAxis(yaw - body.eulerAngles.y, body.up) * body.rotation;
             m_Camera.SetPitch(pitch);

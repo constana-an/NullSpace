@@ -15,8 +15,12 @@ namespace NullSpace.Rendering
     /// <see cref="ReducedWaitSeconds"/> before its fade.
     /// C5M I1 (Playtest_Ch5_ExpertReview_v1 §2, the day look in Level_C5_Monument H1): <see cref="Day"/> is a shorter
     /// preset (about 20 s instead of 34 s: a 3.5 s open sky, a 7 s close, faster stars) whose camera lock
-    /// (<see cref="LockEnd"/>) runs through the whole closing until the first coffer stars are lit
-    /// (<see cref="LockUntilStars"/>). The night look keeps the defaults (lock = the open-sky hold).
+    /// (<see cref="LockEnd"/>) runs through the whole closing until the coffer star ceiling is mostly lit
+    /// (<see cref="LockUntilCeilingLit"/>). The night look keeps the defaults (lock = the open-sky hold).
+    /// C5M I1b (lead, 2026-11-28): the first-stars hand-back (12.75 s) left the player in a black hall beside the pit.
+    /// The lock now lasts until the ceiling is lit (<see cref="CeilingLitClock"/>, 17 s); in its last
+    /// <see cref="SettleSeconds"/> the view lowers back to the hall, and the dark grade starts lifting
+    /// <see cref="ReturnLead"/> before the last star, so the pit rim and the bridges read at the hand-back.
     /// </summary>
     public sealed class BoulleeDomeTimeline
     {
@@ -34,9 +38,20 @@ namespace NullSpace.Rendering
         public float ReducedWaitSeconds = 8f;
         /// <summary>C5M I1: full motion's star clock speed (1 = the stars' authored 8 s reveal).</summary>
         public float StarSpeed = 1f;
-        /// <summary>C5M I1: the camera stays locked until the first stars are lit (<see cref="LockEnd"/>); false = it is
-        /// handed back when the closing starts (the night look, A12).</summary>
-        public bool LockUntilStars;
+        /// <summary>C5M I1b: the camera stays locked until the star ceiling is mostly lit (<see cref="LockEnd"/>); false =
+        /// it is handed back when the closing starts (the night look, A12).</summary>
+        public bool LockUntilCeilingLit;
+        /// <summary>C5M I1b: the last part of the lock (s) in which the held view eases from the gaze down to the hall
+        /// (<see cref="SettlePitch"/>), coming to rest exactly at <see cref="LockEnd"/>; 0 = no settle (the night look).</summary>
+        public float SettleSeconds;
+        /// <summary>C5M I1b: the settled view's pitch (degrees, positive = down: PlayerCamera's sign).</summary>
+        public float SettlePitch = 20f;
+        /// <summary>C5M I1b: full motion: the dark grade starts lifting this long before the star phase ends (0 = after
+        /// the last star, A12 / #57).</summary>
+        public float ReturnLead;
+        /// <summary>C5M I1b: the star clock at which the coffer ceiling reads as mostly lit (the authored reveal places
+        /// its last star at 8 s; bshapes.py reveal_sky).</summary>
+        public const float CeilingLitClock = 8f;
         /// <summary>C5M I1: the star clock at which the "first batch" of stars reads as lit (the brightest stars reveal
         /// from clock 0, brightest first, each fading in over 0.3 s; bshapes.py reveal_sky).</summary>
         public const float FirstStarsClock = 1.2f;
@@ -46,7 +61,9 @@ namespace NullSpace.Rendering
 
         /// <summary>C5M I1: the day look's preset (H1 in Level_C5_Monument; Playtest_Ch5_ExpertReview_v1 I1). Phases at
         /// full motion: look up 0-1.5, open sky to 3.5, close 3.5-10.5, dark to 12, stars 12-17.3 (lock ends at 12.75,
-        /// first stars), return to the day look 17.3-19.8. Reduced motion: 2 s open sky, fade, stars, return (~8.6 s).</summary>
+        /// first stars), return to the day look 17.3-19.8. Reduced motion: 2 s open sky, fade, stars, return (~8.6 s).
+        /// I1b: the lock lasts to 17.0 s (ceiling lit), the view lowering to the hall over its last 2 s; the dark grade
+        /// lifts from 15.6 s (ReturnLead 1.7 s before the last star) over the return; total 18.1 s.</summary>
         public static BoulleeDomeTimeline Day(int rings) => new BoulleeDomeTimeline
         {
             Rings = Mathf.Max(1, rings),
@@ -57,7 +74,10 @@ namespace NullSpace.Rendering
             DarkSeconds = 1.5f,
             StarSpeed = 1.6f,
             ReducedWaitSeconds = 2f,
-            LockUntilStars = true,
+            LockUntilCeilingLit = true,
+            SettleSeconds = 2f,
+            SettlePitch = 20f,
+            ReturnLead = 1.7f,
         };
 
         /// <summary>C5M I1: copies the timing (not the reduced flag) from <paramref name="o"/>.</summary>
@@ -67,13 +87,17 @@ namespace NullSpace.Rendering
             StarSeconds = o.StarSeconds; FadeOutSeconds = o.FadeOutSeconds; FadeSeconds = o.FadeSeconds;
             ReducedStarSpeed = o.ReducedStarSpeed; LookSeconds = o.LookSeconds; GazeSeconds = o.GazeSeconds;
             ReducedWaitSeconds = o.ReducedWaitSeconds; ReturnSeconds = o.ReturnSeconds; StarSpeed = o.StarSpeed;
-            LockUntilStars = o.LockUntilStars;
+            LockUntilCeilingLit = o.LockUntilCeilingLit; SettleSeconds = o.SettleSeconds; SettlePitch = o.SettlePitch;
+            ReturnLead = o.ReturnLead;
         }
 
         /// <summary>C5M I1: when the camera lock ends (full motion; reduced motion never locks: 0). The night look (A12):
-        /// the end of the open-sky hold; the day look: the first stars are lit.</summary>
+        /// the end of the open-sky hold; the day look (I1b): the star ceiling is mostly lit.</summary>
         public float LockEnd => Reduced ? 0f
-            : LockUntilStars ? StarPhaseStart + FirstStarsClock / Mathf.Max(1e-3f, StarSpeed) : HoldSeconds;
+            : LockUntilCeilingLit ? StarPhaseStart + CeilingLitClock / Mathf.Max(1e-3f, StarSpeed) : HoldSeconds;
+
+        /// <summary>C5M I1b: when the held view starts lowering to the hall (= <see cref="LockEnd"/> without a settle).</summary>
+        public float SettleStart => Mathf.Max(LookSeconds, LockEnd - (Reduced ? 0f : Mathf.Max(0f, SettleSeconds)));
 
         /// <summary>C5M #57 (day look): after the last star the hall's darkness lifts back to the normal day look over
         /// this many seconds (0 = no return phase: the night look, and every caller that does not set it).</summary>
@@ -92,7 +116,11 @@ namespace NullSpace.Rendering
         /// <summary>When the last star is lit (the star phase is over).</summary>
         public float StarPhaseEnd => StarPhaseStart + StarSeconds / Mathf.Max(1e-3f, Reduced ? ReducedStarSpeed : StarSpeed);
 
-        public float Duration => StarPhaseEnd + Mathf.Max(0f, ReturnSeconds);
+        /// <summary>C5M I1b: when the dark grade starts lifting back to the day look (full motion: <see cref="ReturnLead"/>
+        /// before the last star; reduced motion: after it).</summary>
+        public float ReturnStart => StarPhaseEnd - (Reduced ? 0f : Mathf.Clamp(ReturnLead, 0f, StarPhaseEnd - StarPhaseStart));
+
+        public float Duration => Mathf.Max(StarPhaseEnd, ReturnStart + Mathf.Max(0f, ReturnSeconds));
 
         /// <summary>
         /// C5M #57: how dark the hall is (0 = its baked look, 1 = the closed dome's dark). Full motion: it darkens with
@@ -110,9 +138,9 @@ namespace NullSpace.Rendering
                 d = p * p * (3f - 2f * p);
                 d *= d;
             }
-            if (t > StarPhaseEnd)
+            if (t > ReturnStart && ReturnSeconds > 0f)
             {
-                float r = Mathf.Clamp01((t - StarPhaseEnd) / Mathf.Max(1e-3f, ReturnSeconds));
+                float r = Mathf.Clamp01((t - ReturnStart) / ReturnSeconds);
                 d *= 1f - r * r * (3f - 2f * r);
             }
             return d;

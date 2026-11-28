@@ -264,10 +264,10 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(reveal.HoldsView, what + ": view given back");
         }
 
-        // C5M I1: the day look keeps the camera through the whole closing and hands it back (eased, no jump) when the
-        // first stars are lit; the whole moment is 18-22 s
+        // C5M I1 / I1b: the day look keeps the camera through the whole closing and the stars and hands it back (eased,
+        // no jump, lowered to the hall, the dark lifting) when the star ceiling is mostly lit; the whole moment is 18-22 s
         [UnityTest, Timeout(300000)]
-        public IEnumerator I1_DayLook_LocksThroughTheClose_UntilFirstStars()
+        public IEnumerator I1_DayLook_LocksThroughTheClose_UntilCeilingLit()
         {
             BoulleeDomeReveal.TimeScaleForTests = 3f;
             yield return LoadAndSettle();
@@ -275,6 +275,7 @@ namespace NullSpace.Tests.PlayMode
             yield return EnterHall(reveal);
             BoulleeDomeTimeline tl = reveal.Timeline;
             Assert.That(tl.Duration, Is.InRange(18f, 22f), "day total");
+            Assert.LessOrEqual(tl.Duration, 22f, "day total <= 22 s");
             Assert.That(tl.HoldSeconds, Is.InRange(3f, 4f), "open sky");
             yield return null;
             Assert.IsTrue(reveal.HoldsView);
@@ -286,6 +287,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(Vector2.zero, Motor.MoveInput);
             yield return WaitUntil(() => reveal.Elapsed > tl.CloseEnd + 0.1f, 5f);
             Assert.IsTrue(reveal.HoldsView, "still locked in the dark beat");
+            yield return WaitUntil(() => Shader.GetGlobalFloat("_BoulleeStarClock") > BoulleeDomeTimeline.FirstStarsClock + 0.5f, 5f);
+            Assert.IsTrue(reveal.HoldsView, "still locked after the first stars (I1b)");
 
             float last = Camera.Pitch, step = 0f;
             float end = RobotTime + 5f;
@@ -296,9 +299,11 @@ namespace NullSpace.Tests.PlayMode
                 yield return null;
             }
             Assert.IsFalse(reveal.HoldsView, "handed back");
-            Assert.GreaterOrEqual(reveal.Elapsed, tl.LockEnd - 1e-3f, "not before the first stars");
+            Assert.GreaterOrEqual(reveal.Elapsed, tl.LockEnd - 1e-3f, "not before the ceiling is lit");
             Assert.Less(reveal.Elapsed, tl.LockEnd + 0.5f);
-            Assert.GreaterOrEqual(Shader.GetGlobalFloat("_BoulleeStarClock"), BoulleeDomeTimeline.FirstStarsClock - 0.1f, "first stars lit");
+            Assert.GreaterOrEqual(Shader.GetGlobalFloat("_BoulleeStarClock"), BoulleeDomeTimeline.CeilingLitClock - 0.1f, "the star ceiling is mostly lit");
+            Assert.Less(reveal.DarkWeight, 0.9f, "the dark is lifting at the hand-back");
+            Assert.Greater(Camera.Pitch, 0f, "lowered to the hall (looking down at the hand-back)");
             Assert.Less(step, 0.5f, "the pan had eased to rest");
             Assert.AreEqual(last, Camera.Pitch, 1f, "no pitch jump at the hand-back");
             yield return null;
