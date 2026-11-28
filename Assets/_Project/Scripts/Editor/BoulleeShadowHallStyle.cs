@@ -132,6 +132,7 @@ namespace NullSpace.EditorTools
             if (tilt != null) tilt.localRotation = Quaternion.Euler(-m.tilt, 0f, 0f);
             if (yaw != null) yaw.localRotation = Quaternion.Euler(0f, m.StartYaw, 0f);
             PlaceDais(root, m, prop);
+            HidePostsInDrum(ctx, m);
 
             // reflection probe so the mirror face reflects the hall (real time, rendered once at load); a compiled
             // room already has one (BoulleeLevelStyle.AddRoomProbe)
@@ -238,6 +239,31 @@ namespace NullSpace.EditorTools
             foreach (Renderer r in grey) r.enabled = false;
             Place(model, root, root.InverseTransformPoint(new Vector3(root.position.x, floor, root.position.z)),
                 Quaternion.identity, prop, ShadowCastingMode.On);
+        }
+
+        /// <summary>
+        /// Playtest 2026-11-27 (user): a level-JSON post under the mirror (<c>H1/D2/N5_MirrorPost</c>, 0.6 m square, its
+        /// top 0.75–1.0 m below the centre) stood out of the drum (top 1.78 m below the centre) as a white box in the
+        /// fork. Every block fixture of the mirror's room whose plan lies inside the drum (radius 1.0) and whose top is
+        /// above the drum but not above the centre loses its renderer: below the drum top it is inside the dais and the
+        /// drum anyway, so this is the same as cutting it at the drum top. Its collider stays (hidden by the fork).
+        /// </summary>
+        static void HidePostsInDrum(LevelBuildContext ctx, MirrorLayout m)
+        {
+            RoomLayout room = ctx.Level.Room(m.roomId);
+            if (room == null) return;
+            const float drumRadius = 1.0f;
+            float drumTop = m.position.y - (MirrorCentreHeight - 1.12f);
+            foreach (FixtureLayout f in room.fixtures)
+            {
+                if (!f.IsBlock) continue;
+                Vector3 c = room.position + f.center;
+                float hx = f.size.x * 0.5f, hz = f.size.z * 0.5f, top = c.y + f.size.y * 0.5f;
+                float reach = new Vector2(Mathf.Abs(c.x - m.position.x) + hx, Mathf.Abs(c.z - m.position.z) + hz).magnitude;
+                if (reach > drumRadius || top <= drumTop || top > m.position.y) continue;
+                // (the Collision child has the same name and no renderer)
+                if (ctx.Rooms.TryGetValue(m.roomId, out Transform roomRoot)) Hide(roomRoot, $"Fixture_{f.id}");
+            }
         }
 
         /// <summary>A11 (Ch5_A11_Plan P1.4): the mirror face (the SM_Ch5_Mirror vertices in prop mode 6) gets a planar

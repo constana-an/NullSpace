@@ -2513,8 +2513,9 @@ def crypt_hall(B, R, cfg):
         return False
 
     raw = []
+    keep = set(cfg.get("keepFixtures", []))      # left to the greybox / the style (e.g. the mirror's post, 2026-11-27)
     for f in R.fixtures:
-        if f.get("type") != "Block":
+        if f.get("type") != "Block" or f["id"] in keep:
             continue
         c_, sz = _u2b(f["center"]), _u2b(f["size"])
         lo, hi = c_ - sz / 2, c_ + sz / 2
@@ -3660,8 +3661,9 @@ def cenotaph_sphere(B, R, cfg):
                 posts.add(f["id"])
     stone_parts = set(cfg.get("stoneParts", []))
     blocks = []      # (id, lo, hi, kind)  kind: walk | caster | post | part
+    keep = set(cfg.get("keepFixtures", []))      # left to the greybox / the style (e.g. the mirror's post, 2026-11-27)
     for f in R.fixtures:
-        if f.get("type") != "Block":
+        if f.get("type") != "Block" or f["id"] in keep:
             continue
         c_, sz = _u2b(f["center"]), _u2b(f["size"])
         lo, hi = c_ - sz / 2, c_ + sz / 2

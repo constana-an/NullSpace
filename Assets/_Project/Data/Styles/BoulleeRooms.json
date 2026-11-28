@@ -128,6 +128,7 @@
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_H1",
+      "keepFixtures": ["H1_MirrorPost"],
       "form": "domeMoat",
       "springing": 8.0,
       "segments": 128,
@@ -143,6 +144,7 @@
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_H1@Night",
+      "keepFixtures": ["H1_MirrorPost"],
       "form": "domeMoat",
       "variantDoors": ["Socket_H1_D"],
       "springing": 8.0,
@@ -431,6 +433,7 @@
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_D2",
+      "keepFixtures": ["D2_MirrorPost"],
       "form": "cryptHall",
       "floor": "slab_floor",
       "pitDepth": 12.0,
@@ -444,6 +447,7 @@
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_N5",
+      "keepFixtures": ["N5_MirrorPost"],
       "form": "cenotaphSphere", "envFloor": 0.06, "shellSun": 0.3,
       "sphereRadius": 19.75,
       "sphereCentre": 20.0,
@@ -619,6 +623,7 @@
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_D2@Night",
+      "keepFixtures": ["D2_MirrorPost"],
       "form": "cryptHall",
       "floor": "slab_floor",
       "pitDepth": 12.0,
@@ -653,6 +658,7 @@
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_N5@Night",
+      "keepFixtures": ["N5_MirrorPost"],
       "form": "cenotaphSphere",
       "envFloor": 0.04,
       "shellSun": 0.3,

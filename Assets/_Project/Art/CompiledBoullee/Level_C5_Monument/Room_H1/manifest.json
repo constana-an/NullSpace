@@ -1,19 +1,19 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_H1",
- "hash": "968a2d108ecb294f6f9c3b257bcf4c2ba5e02a4804fc6f71cd0bb1b1508f2220",
+ "hash": "275734b539038857fcc36bfd1a9dd26c04af0856f7dbd9afb77b7ed58018835d",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "ca844e18c12b3f559d1b0bc7f500d751291bdb8d5bb891c2dfba20480a673554",
+ "scriptVersion": "15d16faf1eeb8d7f89d2e3241b5525c077460eafa87bce4e743d2e7e829c45eb",
  "form": "domeMoat",
  "lightmap": 2048,
  "texelsPerMetre": 16.0,
  "charts": 38,
  "lightMappedArea": 4494,
- "vertexLitArea": 783,
- "triangles": 31054,
+ "vertexLitArea": 774,
+ "triangles": 30886,
  "partTriangles": {
   "lm": 782,
-  "vx": 22544,
+  "vx": 22376,
   "vault": 7394,
   "fx": 334
  },
@@ -25,8 +25,7 @@
   "H1_LandingE",
   "H1_LandingN",
   "H1_LandingNW",
-  "H1_Obelisk",
-  "H1_MirrorPost"
+  "H1_Obelisk"
  ],
  "hiddenParts": [],
  "openings": [
@@ -56,7 +55,7 @@
   },
   "stars": 131,
   "cofferRows": 9,
-  "stoneFixtures": 2,
+  "stoneFixtures": 1,
   "pit": {
    "compiled": true,
    "bottom": 0.0,
@@ -68,16 +67,16 @@
   }
  },
  "bakeStats": {
-  "max": 7.692460060119629,
-  "p10": 0.04492310807108879,
-  "p50": 0.17770865559577942,
-  "p90": 0.4295678734779358,
-  "p99": 0.7587763667106628,
-  "invalid": 64296
+  "max": 7.613657474517822,
+  "p10": 0.04502694308757782,
+  "p50": 0.178236186504364,
+  "p90": 0.4307469129562378,
+  "p99": 0.7576618790626526,
+  "invalid": 64286
  },
  "samples": 512,
- "bakeSeconds": 65.3,
- "totalSeconds": 65.8,
+ "bakeSeconds": 84.3,
+ "totalSeconds": 84.8,
  "realtimeSun": true,
  "sunTravel": {
   "x": -0.04915,
