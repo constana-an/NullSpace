@@ -86,10 +86,18 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(1f);
             Assert.IsFalse(StuckDetector.Active != null && StuckDetector.Active.IsStuck, "C has a door back: not stuck");
 
-            // Through the Fixed door A_03 into C, round the box, push it back west through C_01 (still linked to A_01).
-            yield return WalkThrough(new Vector3(-3.5f, 0f, 7f), Traversal.TraversalCount + 1, 10f);
+            // The box is flush with C's wall (and C_01 is disarmed for it), so nobody can get behind it. Following it through
+            // A_01 nudges it 1 m inward; then walk round it and push it back west through C_01.
+            yield return WalkTo(new Vector3(4f, 0f, 2.5f), 0.2f);
+            yield return WalkThrough(new Vector3(8f, 0f, 2.5f), Traversal.TraversalCount + 1, 8f);
             Assert.AreEqual("Room_C", RoomName);
-            yield return WalkTo(new Vector3(23.4f, 0f, 14f), 0.15f);
+            Assert.AreEqual(1, BoxA.NudgeCount, "the player's arrival nudged the box");
+            // The nudge itself is exactly the solver's C_arrival -> C_nudge; WalkThrough's last 0.3 s of W may push on.
+            Assert.Less(Vector3.Distance(Vector3.right, BoxA.LastNudge), 0.01f, $"1 m inward (was {BoxA.LastNudge})");
+            Assert.That(X(BoxA), Is.InRange(22.4f, 23.2f));
+            yield return WalkTo(new Vector3(21.9f, 0f, 12.4f), 0.2f);
+            yield return WalkTo(new Vector3(24.5f, 0f, 12.4f), 0.2f);
+            yield return WalkTo(new Vector3(24.5f, 0f, 14f), 0.1f);
             FaceToward(new Vector3(18f, 0f, 14f));
             Press(m_Keyboard.wKey);
             yield return WaitUntil(() => BoxA.Room.RoomId == "Room_A", 5f);
@@ -110,7 +118,7 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitStopped(BoxA);
             Assert.AreEqual("Room_A", BoxA.Room.RoomId);
             Assert.AreEqual(0, BoxA.Traversal.TraversalCount);
-            Assert.That(X(BoxA), Is.InRange(5.3f, 5.52f), "stopped against the solid membrane of A_01");
+            Assert.AreEqual(5.5f, X(BoxA), 0.02f, "the closed door A_01 holds it at the room clamp (solver spot A_east_stop)");
         }
 
         [UnityTest]
@@ -193,6 +201,50 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitStopped(BoxR);
             Assert.IsTrue(Rotation.RotateNow(1), $"allowed once it stopped ({Rotation.LastRejection})");
             yield return WaitUntil(() => Rotation.Mode == RotateMode.Idle, 5f);
+        }
+
+        [UnityTest]
+        public IEnumerator BoxSlidingTowardsTheRoom_AlsoRefusesRotate()
+        {
+            yield return LoadAndSettle();
+            Motor.Teleport(new Vector3(14f, 0f, -14f), Quaternion.LookRotation(Vector3.forward));
+            GameObject copy = Object.Instantiate(BoxA.gameObject, new Vector3(-1.5f, BoxA.transform.position.y, -14f), Quaternion.identity);
+            var box = copy.GetComponent<MovableBody>();
+            yield return WaitSeconds(0.4f);
+            Assert.AreEqual("Room_R", RoomName);
+            ScriptedPushOntoIce(box);
+            Assert.AreEqual("Room_D", box.Room.RoomId, "still in D, heading for D_02 -> R_01");
+            Assert.IsFalse(Rotation.RotateNow(1));
+            Assert.AreEqual(RotationRejection.BodySliding, Rotation.LastRejection);
+            Object.Destroy(copy);
+        }
+
+        [UnityTest]
+        public IEnumerator OffALedge_KeepsHorizontalSpeedInTheAir_StopsWhereItLandsOffIce()
+        {
+            yield return LoadAndSettle();
+            // A 1 m platform in C (wooden floor) with ice on top, x 21.5 ... 23.5.
+            GameObject platform = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            platform.transform.position = new Vector3(22.5f, 0.5f, 14f);
+            platform.transform.localScale = new Vector3(2f, 1f, 2f);
+            var ice = new GameObject("IceSurface_Test");
+            ice.transform.position = new Vector3(22.5f, 1f, 14f);
+            ice.AddComponent<IceSurface>().Configure("Test", new Vector2(2f, 2f));
+            Physics.SyncTransforms();
+            GameObject copy = Object.Instantiate(BoxA.gameObject, new Vector3(22.2f, 1.51f, 14f), Quaternion.identity);
+            var box = copy.GetComponent<MovableBody>();
+            yield return WaitSeconds(0.4f);
+            Assert.IsTrue(box.IsGrounded && !box.IsSliding, "at rest on the platform: ice alone does not start a slide");
+            ScriptedPushOntoIce(box);
+            yield return WaitUntil(() => !box.IsGrounded, 3f);
+            Assert.IsFalse(box.IsGrounded, "slid off the edge");
+            Assert.AreEqual(3f, box.SlideVelocity.x, 1e-3f, "keeps its horizontal speed in the air");
+            yield return WaitStopped(box);
+            Assert.Less(box.transform.position.y, 0.6f, "on C's floor");
+            Assert.That(X(box), Is.InRange(24.8f, 25.9f), "1 m fall (0.45 s) at 3 m/s past the edge, then no sliding on wood");
+            Object.Destroy(copy);
+            Object.Destroy(ice);
+            Object.Destroy(platform);
         }
 
         [UnityTest]

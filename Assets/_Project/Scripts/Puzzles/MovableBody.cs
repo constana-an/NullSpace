@@ -92,6 +92,8 @@ namespace NullSpace.Puzzles
         float m_PhaseUntil;
         float m_FallSpeed;
         int m_PushedFrame = -1;
+        /// <summary>Ch6 §2.6: the push axis while <see cref="TryPush"/> tests door crossings (zero otherwise).</summary>
+        Vector3 m_PushAxis;
         Vector3 m_InitialPosition;
         Quaternion m_InitialRotation;
         readonly RaycastHit[] m_Hits = new RaycastHit[16];
@@ -320,7 +322,12 @@ namespace NullSpace.Puzzles
             target = ClampToRoom(target, from, out string refused);
             if (refused != null) Traversal.ReportRefused(refused);
             float moved = Vector3.Dot(target - from, axis);
-            if (CrossingAllowed && Traversal.TryCross(Room, from, target, out bool traversed, out Vector3 heldAt))
+            bool traversed = false;
+            Vector3 heldAt = target;
+            m_PushAxis = axis; // ArriveAt: a push that ends on the far side's ice slides on there (§2.6)
+            bool handled = CrossingAllowed && Traversal.TryCross(Room, from, target, out traversed, out heldAt);
+            m_PushAxis = Vector3.zero;
+            if (handled)
             {
                 if (traversed) return Mathf.Max(0f, moved); // gone through the door (ArriveAt ended the push)
                 target = heldAt;
@@ -468,14 +475,17 @@ namespace NullSpace.Puzzles
             Room = room;
             transform.position = position;
             if (!keepFallSpeed) m_FallSpeed = 0f;
-            // Ch6 §2.1.3: the slide turns with the door's rigid map; the landing step decides whether it goes on.
-            if (IsSliding)
+            // Ch6 §2.1.3 / §2.6: the slide (or the push that sent the box through) turns with the door's rigid map. A slide's
+            // landing step decides whether it goes on; a push only starts one when the box arrives on ice.
+            Vector3 carried = IsSliding ? SlideVelocity : m_PushAxis * slideSpeed;
+            if (carried != Vector3.zero && (IsSliding || IceSurfaces.All.Count > 0))
             {
                 Vector3 up = -room.CellGravity.normalized;
-                Vector3 mapped = map * SlideVelocity;
+                Vector3 mapped = map * carried;
                 Vector3 dir = IceSlideMath.SnapAxis(mapped, room.transform.rotation, up);
                 if (dir == Vector3.zero) StopSlide();
-                else SlideVelocity = dir * Vector3.ProjectOnPlane(mapped, up).magnitude;
+                else if (IsSliding) SlideVelocity = dir * Vector3.ProjectOnPlane(mapped, up).magnitude;
+                else if (IceDistance(position, dir, up, float.PositiveInfinity) > 1e-4f) StartSlide(dir * slideSpeed);
             }
             IsGrounded = false;
             if (IsBeingPushed) EndPush();
