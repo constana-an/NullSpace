@@ -365,15 +365,24 @@
     {"key": "room.scale.f6cor", "en": "6F Corridor", "zh": "六楼走廊"},
     {"key": "room.scale.f6sh", "en": "6F Stairwell", "zh": "六楼楼梯间"},
     {"key": "room.scale.f6cube", "en": "6F Turning Room", "zh": "六楼旋转室"},
-    {"key": "verb.turnMirror", "en": "TURN MIRROR (HOLD: NEXT SHADOW)", "zh": "转动镜子（按住：看下一档）"},
+    {"key": "verb.turnMirror", "en": "GRIP THE MIRROR", "zh": "握住镜子"},
     {"key": "mirror.refused", "en": "The mirror won't turn while you stand on the shadow. Step back onto solid ground first.", "zh": "站在影子上时镜子不能转动，先回到地面上。"},
     {"key": "mirror.preview", "en": "Dashed outline: the shadow after one more turn. Let go to cancel.", "zh": "虚线：再转一下后的影子。放开即取消。"},
     {"key": "hint.mirror", "en": "Aim at a mirror handle: [{0}] turns the mirror, hold [{0}] to see the next shadow.", "zh": "对准镜子的把手：按 [{0}] 转动镜子，按住 [{0}] 看下一档的影子。"},
     {"key": "hint.mirrorCrank", "en": "Aim at a mirror handle: [{0}] takes hold of it, then turn the mirror left / right.", "zh": "对准镜子的把手：按 [{0}] 握住，再向左 / 向右转动镜子。"},
-    {"key": "mirror.crank", "en": "Turning the mirror: hold left / right ({0}). [{1}] lets go; the shadow becomes floor when you let go.", "zh": "正在转动镜子：按住 {0} 的左 / 右。按 [{1}] 放开，放开后影子才变成地面。"},
+    {"key": "mirror.crank", "en": "[{0}] TURN LEFT / RIGHT   [{1}] LET GO: THE SHADOW TURNS SOLID", "zh": "[{0}] 向左 / 向右转动   [{1}] 放开，影子变成地面"},
     {"key": "hint.figure", "en": "The strokes line up from one spot only. Find it and hold still: the drawing becomes real.", "zh": "线条只在一处才会对上。找到那里站定别动：画会变成实物。"},
-    {"key": "hint.night", "en": "Night. Enter the hall through any other door and it is day again.", "zh": "夜。从别的门进大厅就是白天。"},
+    {"key": "hint.night", "en": "Night. Enter the hall by any other door and it is day; come back through the crypt door and night returns.", "zh": "夜。从别的门进大厅会变回白天；从墓室门回来，夜色会再来。"},
     {"key": "night.star", "en": "Night star {0} / {1}", "zh": "夜星 {0} / {1}"},
-    {"key": "night.refused", "en": "Still day outside · {0} of {1} locks not yet locked", "zh": "门外还是白昼 · {1} 道锁还有 {0} 道没锁上"}
+    {"key": "night.refused", "en": "Still day outside · {0} of {1} wings still unlit", "zh": "门外还是白昼 · {1} 翼中还有 {0} 翼未点亮"},
+    {"key": "night.star.named", "en": "Night star {0} / {1}: {2} · Still dark: {3}", "zh": "夜星 {0} / {1}：{2} · 还差：{3}"},
+    {"key": "night.star.last", "en": "Night star {0} / {1}: {2} · All lit", "zh": "夜星 {0} / {1}：{2} · 全部点亮"},
+    {"key": "toast.linkedSize", "en": "LINKED {0} <-> {1} · THE TWO DOORS ARE DIFFERENT SIZES", "zh": "已连接 {0} <-> {1} · 两边门不一样大"},
+    {"key": "zone.Level_C5_Monument.S", "en": "Entrance", "zh": "入口"},
+    {"key": "zone.Level_C5_Monument.H", "en": "Domed Hall", "zh": "穹顶厅"},
+    {"key": "zone.Level_C5_Monument.W", "en": "Library", "zh": "图书馆"},
+    {"key": "zone.Level_C5_Monument.E", "en": "Pavilions", "zh": "亭园"},
+    {"key": "zone.Level_C5_Monument.D", "en": "Crypt", "zh": "墓室"},
+    {"key": "zone.Level_C5_Monument.N", "en": "Cenotaph", "zh": "衣冠冢"}
   ]
 }

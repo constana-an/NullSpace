@@ -161,6 +161,7 @@ namespace NullSpace.UI
             if (m_Mirrors != null)
             {
                 m_Mirrors.TurnRefused -= OnMirrorRefused;
+                m_Mirrors.CrankGrabbed -= OnMirrorTurned;
                 m_Mirrors.TurnCommitted -= OnMirrorTurned;
             }
             if (m_Checkpoints != null) m_Checkpoints.ZoneEntered -= OnZoneEntered;
@@ -227,6 +228,7 @@ namespace NullSpace.UI
             if (m_Mirrors != null)
             {
                 m_Mirrors.TurnRefused += OnMirrorRefused;
+                m_Mirrors.CrankGrabbed += OnMirrorTurned; // holding it is what the first-use hint asks for
                 m_Mirrors.TurnCommitted += OnMirrorTurned;
             }
             if (level == null) level = LevelInfo.Find();
@@ -277,6 +279,7 @@ namespace NullSpace.UI
             RotateMode mode = rotation != null ? rotation.Mode : RotateMode.Idle;
             RoomScaleMode scaleMode = m_Scale != null ? m_Scale.Mode : RoomScaleMode.Idle;
             if (scaleMode != RoomScaleMode.Idle && mode == RotateMode.Idle) mode = RotateMode.Rotating; // modal like ROTATE
+            bool mirrorCrank = m_Mirrors != null && m_Mirrors.IsCranking;     // continuous-mirror amendment §1.1
 
             if (m_Prompt != null)
             {
@@ -285,7 +288,7 @@ namespace NullSpace.UI
                 bool cutting = m_Cut != null && m_Cut.AimedCut != null && mode == RotateMode.Idle && !connecting
                     && (m_Fold == null || m_Fold.Mode == FoldMode.Idle) && !GamePause.IsPaused
                     && (puzzle == null || !puzzle.BlocksInput) && (traversal == null || !traversal.IsTransitioning);
-                bool visible = target != null || cutting;
+                bool visible = (target != null || cutting) && !mirrorCrank; // the mode line says how to let go
                 m_Prompt.EnableInClassList(VisibleClass, visible);
                 if (cutting) m_Prompt.text = UiText.Get("cut.hold", Key("Interact"));
                 else if (target != null) m_Prompt.text = UiText.Get("prompt.interact", Key("Interact"), target.Verb);
@@ -297,11 +300,14 @@ namespace NullSpace.UI
                 bool scalePreview = scaleMode == RoomScaleMode.Preview;
                 ConnectMode connectMode = connect != null ? connect.Mode : ConnectMode.Idle;
                 FoldMode foldMode = m_Fold != null ? m_Fold.Mode : FoldMode.Idle;
-                bool mirrorCrank = m_Mirrors != null && m_Mirrors.IsCranking;     // continuous-mirror amendment §1.1
                 m_Hint.EnableInClassList(HintVisibleClass, previewing || scalePreview || connectMode != ConnectMode.Idle || foldMode != FoldMode.Idle
                                                            || mirrorCrank);
                 if (mirrorCrank && !previewing && connectMode == ConnectMode.Idle && foldMode == FoldMode.Idle)
-                    m_Hint.text = UiText.Get("mirror.crank", Key("Move"), Key("Interact"));
+                {
+                    // Only the left / right keys turn it (a stick has no separate ones: its whole binding).
+                    string turn = input != null ? input.StrafeLabel : "";
+                    m_Hint.text = UiText.Get("mirror.crank", turn.Length > 0 ? turn : Key("Move"), Key("Interact"));
+                }
                 if (connectMode == ConnectMode.SelectSource)
                 {
                     string aimed = connect.AimedSocket != null ? RoomGraphManager.ShortName(connect.AimedSocket) : "--";
@@ -395,17 +401,24 @@ namespace NullSpace.UI
                 Fire(HintTrigger.EnterRotatableRoom);
             if (m_Scale != null && !m_Fired.Contains(HintTrigger.EnterScalableRoom) && m_Scale.FindPlayerRoom() != null)
                 Fire(HintTrigger.EnterScalableRoom);
+            // Ch5 review I3: the SCALE hint belongs to the scalable rooms (PlayerRoom, so no gap inside a doorway).
+            if (m_ActiveHint == HintVerb.Scale && m_Graph != null && m_Graph.PlayerRoom != null && !m_Graph.PlayerRoom.IsScalable)
+                ClearHint(HintVerb.Scale);
+            if (!m_SizeDoorHintDone && !m_ActiveHint.HasValue && !CardsShowing && RedSizeDoorInView()) ShowSizeDoorHint();
             if (!m_Fired.Contains(HintTrigger.FoldPanelSpotted) && m_Graph != null && m_Graph.PlayerRoom != null
                 && m_Graph.PlayerRoom.Doors.Any(d => m_Graph.Graph.Socket(d.socketId).Kind == SocketKind.Fold))
                 Fire(HintTrigger.FoldPanelSpotted);
             if (!m_Fired.Contains(HintTrigger.CutLineSpotted) && CutLineInView()) Fire(HintTrigger.CutLineSpotted);
             if (!m_Fired.Contains(HintTrigger.MirrorSpotted) && m_Mirrors != null && MirrorInView()) Fire(HintTrigger.MirrorSpotted);
-            if (!m_Fired.Contains(HintTrigger.FigureSpotted) && m_Anamorph != null && FigureInView()) Fire(HintTrigger.FigureSpotted);
+            if (!m_Fired.Contains(HintTrigger.FigureSpotted) && m_Anamorph != null && !CardsShowing && FigureInView()) Fire(HintTrigger.FigureSpotted);
             if (m_ActiveHint.HasValue && Time.time >= m_ActiveUntil) m_ActiveHint = null;
 
             bool busy = mode != RotateMode.Idle || (connect != null && connect.Mode != ConnectMode.Idle)
-                        || (m_Fold != null && m_Fold.Mode != FoldMode.Idle) || (puzzle != null && puzzle.BlocksInput) || (m_Cut != null && m_Cut.IsHolding);
+                        || (m_Fold != null && m_Fold.Mode != FoldMode.Idle) || (puzzle != null && puzzle.BlocksInput) || (m_Cut != null && m_Cut.IsHolding)
+                        || (m_Mirrors != null && m_Mirrors.IsCranking);
             string text = "";
+            // At the crank the prompt already says "[E] grip the mirror": one line, not two.
+            busy |= m_ActiveHint == HintVerb.Mirror && interaction != null && interaction.CurrentTarget is MirrorCrank;
             if (!busy && m_ActiveHint.HasValue)
                 text = HintText(m_ActiveHint.Value, m_ActiveKey);
             else if (!busy && m_MoveHintEnabled && !m_MoveHintDone)
@@ -424,7 +437,10 @@ namespace NullSpace.UI
         /// (Playtest 2026-11-19: the cut hint used to fire on entering any room with a cut socket, e.g. chapter 4's 403,
         /// whose panel is out of sight; the user wants it only when a cuttable panel is seen.)
         /// </summary>
-        public bool CutLineInView()
+        public bool CutLineInView() =>
+            DoorInView(id => m_Graph.Graph.Socket(id).Kind == SocketKind.Cut && !m_Graph.Graph.IsCut(id));
+
+        bool DoorInView(Predicate<string> wanted)
         {
             if (m_Graph == null || m_Graph.PlayerRoom == null || input == null) return false;
             if (m_HintCamera == null) m_HintCamera = input.GetComponentInChildren<Camera>();
@@ -432,7 +448,7 @@ namespace NullSpace.UI
             Vector3 eye = m_HintCamera.transform.position, forward = m_HintCamera.transform.forward;
             foreach (DoorOpening door in m_Graph.PlayerRoom.Doors)
             {
-                if (m_Graph.Graph.Socket(door.socketId).Kind != SocketKind.Cut || m_Graph.Graph.IsCut(door.socketId)) continue;
+                if (!wanted(door.socketId)) continue;
                 DoorFrame frame = m_Graph.PlayerRoom.GetDoorFrame(door.socketId);
                 Vector3 to = frame.Center - eye;
                 float distance = to.magnitude;
@@ -447,6 +463,42 @@ namespace NullSpace.UI
                 return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// Ch5 review I5: a red door of a scalable room is in view and not linked. Opening it takes CONNECT as well as
+        /// SCALE, so the first one seen shows the CONNECT hint, unless the level's own hints already teach CONNECT.
+        /// </summary>
+        public bool RedSizeDoorInView() =>
+            m_Graph != null && m_Graph.PlayerRoom != null && m_Graph.PlayerRoom.IsScalable
+            && !m_Hints.Exists(h => h.Verb == HintVerb.Connect) && LevelInfo.IsAllowed(level, PlayerVerb.Connect)
+            && DoorInView(id => m_Graph.Graph.Socket(id).IsReconfigurable && m_Graph.Graph.PartnerOf(id) == null);
+
+        bool m_SizeDoorHintDone;
+
+        void ShowSizeDoorHint()
+        {
+            m_SizeDoorHintDone = true;
+            m_ActiveHint = HintVerb.Connect;
+            m_ActiveKey = "hint.connect";
+            m_ActiveUntil = Time.time + VerbHintSeconds;
+            m_ActiveClearsOnTraversal = true;
+            m_HintShows[m_ActiveKey] = HintShowCount(m_ActiveKey) + 1;
+        }
+
+        ChapterView m_ChapterCard;
+        LevelCardView m_LevelCard;
+
+        /// <summary>The chapter card or the level card is up: first-time hints that would overlap them wait.</summary>
+        bool CardsShowing
+        {
+            get
+            {
+                // GameMenuView adds both at runtime, in its own Start.
+                if (m_ChapterCard == null) m_ChapterCard = FindAnyObjectByType<ChapterView>();
+                if (m_LevelCard == null) m_LevelCard = FindAnyObjectByType<LevelCardView>();
+                return (m_ChapterCard != null && m_ChapterCard.IsShowing) || (m_LevelCard != null && m_LevelCard.IsShowing);
+            }
         }
 
         const float MirrorHintRange = 12f;
@@ -579,7 +631,9 @@ namespace NullSpace.UI
 
         void OnConnectModeChanged(ConnectMode mode)
         {
-            if (mode != ConnectMode.Idle) ClearHint(HintVerb.Connect);
+            if (mode == ConnectMode.Idle) return;
+            ClearHint(HintVerb.Connect);
+            m_SizeDoorHintDone = true;
         }
 
         /// <summary>Ch5 §2.1.2: hold progress of the figure being aligned (0 when none); the HUD draws it as a bar.</summary>
@@ -740,14 +794,16 @@ namespace NullSpace.UI
         {
             string a = RoomGraphManager.ShortName(result.Added.SourceSocketId);
             string b = RoomGraphManager.ShortName(result.Added.TargetSocketId);
+            // Ch5 review I5: linked, but the membrane stays solid until both openings have the same size.
+            bool sizeLocked = m_Graph != null && m_Graph.Graph.IsSizeLocked(result.Added.SourceSocketId);
             ShowToast(info: true, () =>
             {
                 string sealedNote = result.NewlySealed.Count > 0
                     ? "   " + UiText.Get("toast.sealed",
                         string.Join(", ", result.NewlySealed.Select(RoomGraphManager.ShortName)))
                     : "";
-                return UiText.Get("toast.linked", a, b) + sealedNote;
-            });
+                return UiText.Get(sizeLocked ? "toast.linkedSize" : "toast.linked", a, b) + sealedNote;
+            }, sizeLocked ? ToastSeconds * 2f : ToastSeconds);
         }
 
         void OnBlocked(string socketId)
@@ -777,13 +833,27 @@ namespace NullSpace.UI
 
         Func<string> m_ToastRender;
 
-        // Ch5 night: the first nightfall shows the NightFall hints; each lit star a toast "Night star n / total".
+        // Ch5 night: the first nightfall shows the NightFall hints; each lit star a toast with its zone and the zones
+        // still dark (a star without a named zone: just "Night star n / total").
         void OnNightFell() => Fire(HintTrigger.NightFall);
 
         void OnNightStar(string id, int count, int total) =>
-            ShowToast(info: true, () => UiText.Get("night.star", count, total));
+            ShowToast(info: true, () => StarText(id, count, total), ToastSeconds * 2f);
 
-        // Rule C kept the crypt door a day door: say how many locks it still waits for.
+        string StarText(string id, int count, int total)
+        {
+            NightDirector night = NightDirector.Active;
+            string zone = night != null ? night.Layout.NightStar(id)?.zone : null;
+            if (m_ZoneNames == null || string.IsNullOrEmpty(zone)) return UiText.Get("night.star", count, total);
+            string name = m_ZoneNames.ZoneName(zone);
+            if (name == zone) return UiText.Get("night.star", count, total); // a zone without a name: no bare id
+            string dark = string.Join(UiText.Get("scanner.separator"), night.Layout.nightStars
+                .Where(s => !night.Stars.Contains(s.id)).Select(s => m_ZoneNames.ZoneName(s.zone)));
+            return dark.Length > 0 ? UiText.Get("night.star.named", count, total, name, dark)
+                : UiText.Get("night.star.last", count, total, name);
+        }
+
+        // Rule C kept the crypt door a day door: say how many wings it still waits for.
         void OnNightRefused(int missing, int total) =>
             ShowToast(info: true, () => UiText.Get("night.refused", missing, total));
 
