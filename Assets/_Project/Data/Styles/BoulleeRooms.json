@@ -780,6 +780,69 @@
         0.9
       ],
       "apertureStars": 60
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_E2",
+      "form": "rtScaleRoom",
+      "floor": "slab_floor"
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_E2@Night",
+      "form": "rtScaleRoom",
+      "floor": "slab_floor",
+      "night": true
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_E3",
+      "form": "rtScaleRoom",
+      "floor": "slab_floor"
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_E3@Night",
+      "form": "rtScaleRoom",
+      "floor": "slab_floor",
+      "night": true
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_E4",
+      "form": "rtScaleRoom",
+      "floor": "slab_floor"
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_E4@Night",
+      "form": "rtScaleRoom",
+      "floor": "slab_floor",
+      "night": true
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_N4",
+      "form": "rtScaleRoom",
+      "floor": "slab_floor"
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_N4@Night",
+      "form": "rtScaleRoom",
+      "floor": "slab_floor",
+      "night": true
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_W3",
+      "form": "rtTurnCube"
+    },
+    {
+      "levelId": "Level_C5_Monument",
+      "roomId": "Room_W3@Night",
+      "form": "rtTurnCube",
+      "night": true
     }
   ]
 }

@@ -42,6 +42,8 @@ namespace NullSpace.Rendering
         [SerializeField] float mirrorNightIntensity = 0.6f;
         [SerializeField] BoulleeNightLight nightLight;
         [SerializeField] BoulleeProbeCapture probes;
+        [Tooltip("C5M: at night the night light leaves the main light to this hall (its mirror light); off for halls without one")]
+        [SerializeField] bool ambientOnlyNight = true;
         [Header("C5M: gameplay renderers that draw a baked part (Stone_ blocks, Conceal_ infills): mesh + material per look")]
         [SerializeField] MeshFilter[] swapFilters = new MeshFilter[0];
         [SerializeField] Mesh[] swapDayMesh = new Mesh[0];
@@ -114,6 +116,9 @@ namespace NullSpace.Rendering
             probes = probeCapture;
         }
 
+        /// <summary>C5M: false for a look without a mirror light (a run-time room): the night light keeps the moon there.</summary>
+        public void ConfigureAmbientOnly(bool on) => ambientOnlyNight = on;
+
         void Awake()
         {
             if (mirrorLight != null)
@@ -121,7 +126,7 @@ namespace NullSpace.Rendering
                 m_MirrorDayColour = mirrorLight.Colour;
                 m_MirrorDayIntensity = mirrorLight.Intensity;
             }
-            if (nightLight != null) nightLight.AmbientOnlyNight += InNightHall;
+            if (nightLight != null && ambientOnlyNight) nightLight.AmbientOnlyNight += InNightHall;
             m_Tints = new Material[tinted.Length];
             for (int i = 0; i < tinted.Length; i++) m_Tints[i] = tinted[i] != null ? tinted[i].material : null;
             Apply(LevelTime.Level != null && LevelTime.LevelCurrent == TimeOfDay.Night);
@@ -131,7 +136,7 @@ namespace NullSpace.Rendering
         void OnDestroy()
         {
             LevelTime.LevelChanged -= OnLevelTimeChanged;
-            if (nightLight != null) nightLight.AmbientOnlyNight -= InNightHall;
+            if (nightLight != null && ambientOnlyNight) nightLight.AmbientOnlyNight -= InNightHall;
             if (m_Applied) Apply(false);
         }
 
