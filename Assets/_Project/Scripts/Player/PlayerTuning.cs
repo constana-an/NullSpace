@@ -30,6 +30,13 @@ namespace NullSpace.Player
         [Tooltip("How far below the feet the motor looks for ground to stay attached on steps down and slopes.")]
         [Min(0f)] public float groundSnapDistance = 0.3f;
 
+        [Header("Ice (Ch6 §2.4b; replaces only the two ground accelerations while standing on an ice floor)")]
+        [Tooltip("m/s² on ice while input is held (start, steer, brake against the slide). 4 ≈ 1 s to full speed. " +
+                 "Never below MinIceAcceleration, so the player can always stop on ice.")]
+        [Min(MinIceAcceleration)] public float iceAcceleration = 4f;
+        [Tooltip("m/s² on ice with no input. 1.5 = about 2.7 s / 5.3 m to stop from walking speed.")]
+        [Min(0f)] public float iceDeceleration = 1.5f;
+
         [Header("Air")]
         [Tooltip("m/s² of steering while airborne.")]
         [Min(0f)] public float airAcceleration = 12f;
@@ -93,5 +100,14 @@ namespace NullSpace.Player
         [Min(0.5f)] public float interactDistance = 2.5f;
 
         public float JumpSpeed => Mathf.Sqrt(2f * gravity * jumpHeight);
+
+        /// <summary>Ch6 §2.4b N5: the lowest ice acceleration allowed (the player must always be able to stop on ice).</summary>
+        public const float MinIceAcceleration = 0.5f;
+
+        /// <summary>Ice acceleration with input, validated (≥ <see cref="MinIceAcceleration"/>).</summary>
+        public float IceAcceleration => Mathf.Max(MinIceAcceleration, iceAcceleration);
+
+        /// <summary>Ice deceleration without input, validated (≥ 0).</summary>
+        public float IceDeceleration => Mathf.Max(0f, iceDeceleration);
     }
 }
