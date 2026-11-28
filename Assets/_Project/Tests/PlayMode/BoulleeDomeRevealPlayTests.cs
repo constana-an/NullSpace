@@ -46,6 +46,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(BoulleeDomeReveal.Phase.Waiting, reveal.State, "fresh save: the dome waits folded");
             Assert.Less(reveal.RingLift(0), 0.5f, "folded ring");
             Assert.IsFalse(GameProgress.Current.HasSeen(reveal.SeenId));
+            Assert.IsTrue(reveal.ThroatClipped, "C5M #58: the coffer throat is not drawn while the dome is open");
 
             Motor.Teleport(new Vector3(0.5f, 0f, 3.5f), Quaternion.Euler(0f, 180f, 0f));
             yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Playing, 3f);
@@ -56,6 +57,9 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(reveal.RingsAtRest, "closed pose, exactly");
             Assert.AreEqual(BoulleeDomeTimeline.FinalStarClock, Shader.GetGlobalFloat("_BoulleeStarClock"), "every star lit");
             Assert.AreEqual(0f, Shader.GetGlobalVector("_BoulleeDomeMoon").w, 1e-6f, "no open-sky moon once closed");
+            Assert.IsFalse(reveal.ThroatClipped, "C5M #58: the closed dome draws its throat again");
+            Assert.AreEqual(0f, reveal.DarkWeight, "C5M #57: no dark grade after the moment");
+            Assert.AreEqual(0f, Shader.GetGlobalFloat("_BoulleeHoleBoost"), "C5M #57: no star boost after the moment");
 
             yield return LoadAndSettle();      // the same save: the hall starts closed
             reveal = Reveal;
@@ -167,6 +171,75 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(Motor.JumpBuffered, "the jump pressed during the hold was not carried over");
             Assert.AreEqual(BoulleeDomeReveal.Phase.Playing, reveal.State, "the closing runs");
             yield return AssertCanMove();
+        }
+    }
+    /// <summary>
+    /// C5M #57 (lead review): the day look's dark grade is a global Volume; it may only grade a camera in the hall. In
+    /// the real <c>Level_C5_Monument</c> (H1 is the day look from the yard): the dark phase grades the hall, leaving the
+    /// hall mid-moment drops it at once, coming back picks it up again, and a (zone) reset ends it.
+    /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class BoulleeDomeDarkPlayTests : LevelRobotFixture
+    {
+        protected override string SceneName => "Level_C5_Monument";
+
+        public override void Setup()
+        {
+            base.Setup();
+            BoulleeDomeReveal.ForceReplay = false;
+            BoulleeDomeReveal.TimeScaleForTests = 6f;
+            ComfortSettings.Rotation = RotationComfort.Smooth;
+        }
+
+        public override void TearDown()
+        {
+            BoulleeDomeReveal.TimeScaleForTests = 1f;
+            base.TearDown();
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator DayDark_OnlyInTheHall_LeavingDropsIt_ResetEndsIt()
+        {
+            yield return LoadAndSettle();
+            BoulleeDomeReveal reveal = Object.FindAnyObjectByType<BoulleeDomeReveal>();
+            Assert.IsNotNull(reveal);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Waiting, reveal.State);
+            Assert.IsFalse(reveal.NightLook, "H1 from the yard is the day look");
+            Vector3 outside = Motor.FeetPosition;
+            Quaternion outsideRot = Motor.transform.rotation;
+            // the hall's ring floor (y 0) south of the sunken centre (y -9), inside the trigger
+            Vector3 inside = new Vector3(0f, 0f, -7f);
+            Assert.IsTrue(reveal.InTrigger(inside), $"(0, 0, -7) is in the reveal's trigger (centre {reveal.HallCentre}, r {reveal.TriggerRadius})");
+
+            Motor.Teleport(inside, Quaternion.identity);
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Playing, 3f);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Playing, reveal.State, $"entering the hall starts it (feet {Motor.FeetPosition})");
+            BoulleeDomeTimeline tl = reveal.Timeline;
+            yield return WaitUntil(() => reveal.Elapsed > tl.StarPhaseStart + 0.5f, 10f);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Playing, reveal.State, "still in the dark / star phase");
+            Assert.Greater(reveal.DarkWeight, 0.9f, "the hall is dark");
+            Assert.Greater(Shader.GetGlobalFloat("_BoulleeHoleBoost"), 1f, "the stars are boosted");
+
+            // leave the hall during the dark phase: no grade anywhere else
+            Motor.Teleport(outside, outsideRot);
+            yield return null;
+            yield return null;
+            Assert.IsFalse(reveal.CameraInHall(UnityEngine.Camera.main));
+            Assert.AreEqual(0f, reveal.DarkWeight, "outside the hall the level is not darkened");
+            Assert.AreEqual(0f, Shader.GetGlobalFloat("_BoulleeHoleBoost"));
+
+            // back in while it still runs: the hall is dark again; a reset ends it for good
+            Motor.Teleport(inside, Quaternion.identity);
+            yield return null;
+            yield return null;
+            if (reveal.State == BoulleeDomeReveal.Phase.Playing && reveal.Elapsed < tl.StarPhaseEnd)
+                Assert.Greater(reveal.DarkWeight, 0.9f, "back in the hall mid-moment: dark again");
+            Puzzle.RequestReset();
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Done, 3f);
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State);
+            Assert.AreEqual(0f, reveal.DarkWeight, "a reset ends the dark phase");
+            Assert.AreEqual(0f, Shader.GetGlobalFloat("_BoulleeHoleBoost"));
         }
     }
 }

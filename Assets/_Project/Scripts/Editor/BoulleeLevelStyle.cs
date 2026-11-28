@@ -220,6 +220,11 @@ namespace NullSpace.EditorTools
                     {
                         tinted.Add(r); props.Add("_Color"); dayTint.Add(r.sharedMaterial.GetColor("_Color")); nightTint.Add(VariantNightShaft);
                     }
+                    else if (r.sharedMaterial.shader != null && r.sharedMaterial.shader.name == BandShader)
+                    {
+                        // C5M W3: the safety band inlay's stand-in for the room's lamps, per look
+                        tinted.Add(r); props.Add("_RoomLight"); dayTint.Add(BandDayLight); nightTint.Add(BandNightLight);
+                    }
                     else if (r.name.EndsWith("_ReflectedShaft", StringComparison.Ordinal) && r.sharedMaterial.HasProperty("_BaseColor"))
                     {
                         tinted.Add(r); props.Add("_BaseColor"); dayTint.Add(r.sharedMaterial.GetColor("_BaseColor")); nightTint.Add(VariantNightBeam);
@@ -283,11 +288,94 @@ namespace NullSpace.EditorTools
                 foreach (Renderer r in sky) r.enabled = false;      // the reveal shows them (open dome, camera in the hall)
                 foreach (Renderer r in daySky) r.enabled = false;
                 reveal.ConfigureLooks(asset.Manifest.night, variant, nightMoon, hall, sky.ToArray(), daySky, shafts.ToArray(), full.ToArray());
+                ConfigureThroats(reveal, variant, asset, nightMoon);
                 Debug.Log($"[BoulleeLevelStyle] {root.name}: dome reveal looks ({(variant != null ? "day / night" : asset.Manifest.night ? "night" : "day")}, " +
                           $"{sky.Count} night sky, {daySky.Length} day sky, {shafts.Count} shafts)");
             }
             m_Reveals.Clear();
             m_NightLooks.Clear();
+        }
+
+        /// <summary>
+        /// C5M #58: each ring's sun / moon coffer throat, measured from the look's ring mesh (the base asset's mesh on the
+        /// ring now, the variant's swapped-in mesh for its other look): the vertices beyond the coffers' backs
+        /// (dome radius + <see cref="ThroatFarMargin"/>) are the throat; its footprint across the light's direction is
+        /// their bounding rectangle (the throat's walls run along the light). The reveal clips it while the dome is open.
+        /// </summary>
+        static void ConfigureThroats(BoulleeDomeReveal reveal, BoulleeHallVariant variant, BoulleeCompiledRoom asset, Vector3 variantLight)
+        {
+            int n = reveal.RingCount;
+            float radius = reveal.DomeRadius;
+            Vector3 baseLight = asset.Manifest.sunTravel.sqrMagnitude > 1e-6f ? -asset.Manifest.sunTravel.normalized : Vector3.up;
+            var baseLook = new BoulleeDomeReveal.Throat[n];
+            var variantLook = new BoulleeDomeReveal.Throat[n];
+            var swaps = new Dictionary<MeshFilter, Mesh>();
+            if (variant != null)
+            {
+                var so = new SerializedObject(variant);
+                SerializedProperty filters = so.FindProperty("swapFilters"), nights = so.FindProperty("swapNightMesh");
+                for (int i = 0; i < filters.arraySize && i < nights.arraySize; i++)
+                    if (filters.GetArrayElementAtIndex(i).objectReferenceValue is MeshFilter f)
+                        swaps[f] = nights.GetArrayElementAtIndex(i).objectReferenceValue as Mesh;
+            }
+            int found = 0, foundVariant = 0;
+            for (int i = 0; i < n; i++)
+            {
+                Transform ring = reveal.RingAt(i);
+                if (ring == null || !ring.TryGetComponent(out MeshFilter mf)) continue;
+                baseLook[i] = MeasureThroat(mf.sharedMesh, ring, baseLight, radius);
+                if (baseLook[i].Valid) found++;
+                if (variant != null && swaps.TryGetValue(mf, out Mesh other) && other != null && variantLight.sqrMagnitude > 1e-6f)
+                {
+                    variantLook[i] = MeasureThroat(other, ring, variantLight.normalized, radius);
+                    if (variantLook[i].Valid) foundVariant++;
+                }
+                else variantLook[i] = baseLook[i];
+            }
+            reveal.ConfigureThroats(baseLook, variantLook);
+            Debug.Log($"[BoulleeLevelStyle] {reveal.transform.parent.name}: dome throats {found} (base look), {foundVariant} (variant look)");
+        }
+
+        /// <summary>C5M #58: beyond the coffers' backs (coffer depth 0.6 m, measured backs at R + 0.59).</summary>
+        public const float ThroatFarMargin = 0.62f;
+
+        static BoulleeDomeReveal.Throat MeasureThroat(Mesh mesh, Transform ring, Vector3 lightWorld, float radius)
+        {
+            var none = new BoulleeDomeReveal.Throat();
+            if (mesh == null) return none;
+            Vector3 lossy = ring.lossyScale;
+            float k = Mathf.Max(1e-4f, Mathf.Max(Mathf.Abs(lossy.x), Mathf.Max(Mathf.Abs(lossy.y), Mathf.Abs(lossy.z))));
+            float rObj = radius / k, farObj = (radius + ThroatFarMargin) / k;
+            Vector3 up = ring.InverseTransformDirection(lightWorld).normalized;
+            var far = new List<Vector3>();
+            foreach (Vector3 v in mesh.vertices)
+                if (v.sqrMagnitude > farObj * farObj && Vector3.Dot(v, up) > 0f) far.Add(v);
+            if (far.Count < 4) return none;
+            Vector3 c = Vector3.zero;
+            foreach (Vector3 v in far) c += v;
+            c /= far.Count;
+            Vector3 ea = Vector3.Cross(up, c);
+            if (ea.sqrMagnitude < 1e-8f) ea = Vector3.Cross(up, Vector3.right);
+            ea.Normalize();
+            Vector3 eb = Vector3.Cross(ea, up).normalized;
+            float aMin = float.MaxValue, aMax = float.MinValue, bMin = float.MaxValue, bMax = float.MinValue;
+            foreach (Vector3 v in far)
+            {
+                float a = Vector3.Dot(v - c, ea), b = Vector3.Dot(v - c, eb);
+                aMin = Mathf.Min(aMin, a); aMax = Mathf.Max(aMax, a);
+                bMin = Mathf.Min(bMin, b); bMax = Mathf.Max(bMax, b);
+            }
+            const float pad = 0.03f;   // the walls lie on the footprint's edge
+            Vector3 o = c + ea * ((aMin + aMax) * 0.5f) + eb * ((bMin + bMax) * 0.5f);
+            float ha = (aMax - aMin) * 0.5f + pad / k, hb = (bMax - bMin) * 0.5f + pad / k;
+            Debug.Log($"[BoulleeLevelStyle] {ring.name} ({mesh.name}): throat {far.Count} far vertices, footprint {2f * ha * k:F2} x {2f * hb * k:F2} m");
+            return new BoulleeDomeReveal.Throat
+            {
+                o = new Vector4(o.x, o.y, o.z, rObj),
+                a = (Vector4)(ea / ha),
+                b = (Vector4)(eb / hb),
+                u = (Vector4)up,
+            };
         }
 
         /// <summary>The shell's transform under the room's Geometry: the compiled opening markers fitted to the
@@ -435,6 +523,56 @@ namespace NullSpace.EditorTools
             return looks.ToArray();
         }
 
+        public const string BandShader = "NullSpace/SHD_Boullee_Band";
+        /// <summary>C5M W3: the band inlay's dark stone and the bronze of its fillet / edge lines (linear).</summary>
+        public static readonly Color BandInlayColour = new Color(0.13f, 0.12f, 0.11f);
+        public static readonly Color BandBronzeColour = new Color(0.40f, 0.28f, 0.15f);
+        /// <summary>C5M W3: the band's light per look (SHD_Boullee_Band _RoomLight, linear).</summary>
+        public static readonly Color BandDayLight = new Color(0.95f, 0.88f, 0.78f), BandNightLight = new Color(0.55f, 0.42f, 0.28f);
+
+        /// <summary>
+        /// C5M W3 (rotatable cube): the greybox safety band stays (same boxes, names and positions under
+        /// Geometry/SafetyBand, never a collider: RoomRotationController finds them there and flashes _BaseColor red on a
+        /// refused turn); in Boullee_v1 it is drawn as an inlay of darker stone with a fine bronze fillet (band paint)
+        /// and bronze strips (its edge lines), SHD_Boullee_Band, instead of flat ivory / navy paint.
+        /// </summary>
+        static void StyleSafetyBand(Transform geometry, RoomLayout room, Material shellMaterial)
+        {
+            Transform band = geometry.Find(GreyboxRoomBuilder.SafetyBandName);
+            if (band == null) return;
+            if (Shader.Find(BandShader) == null) { Debug.LogWarning($"[BoulleeLevelStyle] {BandShader} missing; greybox band kept."); return; }
+            Texture grain = shellMaterial != null && shellMaterial.HasProperty("_Tex4") ? shellMaterial.GetTexture("_Tex4") : null;
+            Material inlay = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}BandInlay", BandShader);
+            inlay.SetTexture("_Tex", grain);
+            inlay.SetColor("_BaseColor", BandInlayColour);
+            inlay.SetFloat("_Metal", 0f);
+            inlay.SetVector("_Fillet", new Vector4(0.05f, 0.022f, 0f, 0f));
+            inlay.SetColor("_FilletColour", BandBronzeColour);
+            inlay.SetColor("_RoomLight", BandDayLight);
+            inlay.SetFloat("_Exposure", Exposure);
+            EditorUtility.SetDirty(inlay);
+            Material bronze = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}BandBronze", BandShader);
+            bronze.SetTexture("_Tex", grain);
+            bronze.SetColor("_BaseColor", BandBronzeColour);
+            bronze.SetFloat("_Metal", 1f);
+            bronze.SetVector("_Fillet", Vector4.zero);
+            bronze.SetColor("_RoomLight", BandDayLight);
+            bronze.SetFloat("_Exposure", Exposure);
+            EditorUtility.SetDirty(bronze);
+            int fills = 0, lines = 0;
+            foreach (Renderer r in band.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.GetComponent<Collider>() != null)
+                    throw new InvalidOperationException($"{room.roomId}: safety band renderer {r.name} has a collider.");
+                // band paint split round an opening is named Aperture_<id>_Band_* / Aperture_<id>_BandLine_*
+                if (r.name.Contains("BandLine_")) { r.sharedMaterial = bronze; lines++; }
+                else if (r.name.Contains("Band_")) { r.sharedMaterial = inlay; fills++; }
+                else continue;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            Debug.Log($"[BoulleeLevelStyle] {room.roomId}: safety band as stone inlay ({fills} fills, {lines} bronze lines)");
+        }
+
         /// <summary>SHD_Boullee_Compiled's real-time lamp slots (_RtLampP/C/D 0..5).</summary>
         public const int MaxRtLamps = 6;
 
@@ -520,6 +658,7 @@ namespace NullSpace.EditorTools
             ApplyConcealInfills(geometry, room, parts, best, renderer.sharedMaterial);
             AddRoof(geometry, room, parts, best, renderer.sharedMaterial);
             AddRoomProbe(geometry, room, !asset.Manifest.dynamic);
+            if (room.IsRotatable) StyleSafetyBand(geometry, room, renderer.sharedMaterial);
             MeshFilter stars = parts.FirstOrDefault(p => p.name == StarsName);
             if (stars != null) AddStars(geometry, best * LocalOf(stars), stars.sharedMesh);
             // A8 (Ch5_A8_Plan P0): the dome that closes over the hall: ring renderers (same material as the shell, pivot on
