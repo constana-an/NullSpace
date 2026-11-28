@@ -15,7 +15,8 @@ namespace NullSpace.Puzzles
     /// <see cref="PuzzleDirector"/> starts it from <c>BeginComplete</c> and enters Complete after
     /// <see cref="MoveSeconds"/> with no black fade. The level's 06-style ending goal (<see cref="EndingDirector"/>)
     /// and "reduced motion" keep the old behaviour (fade to black). Runtime only: added by the PuzzleDirector, no
-    /// scene data.
+    /// scene data. A level with its own <see cref="StagedOutroShot"/> (chapter 5) plays that instead, with the same
+    /// timing, letterbox and hand-back; every other level keeps the overview.
     /// </summary>
     [DefaultExecutionOrder(200)] // after PlayerCamera / PlayerViewMotion: the pose written here is the final one each frame
     public sealed class ChapterOutroDirector : MonoBehaviour
@@ -51,6 +52,10 @@ namespace NullSpace.Puzzles
         public Vector3 Focus => m_Focus;
         public float Radius => m_Radius;
         public Camera OutroCamera => m_Camera;
+        /// <summary>The staged shot being played; null during the generic overview.</summary>
+        public StagedOutroShot Shot { get; private set; }
+        /// <summary>Black over the picture: the dip around a staged shot's cut, always 0 in the generic overview.</summary>
+        public float FadeAlpha => IsPlaying && Shot != null ? StagedOutroShot.FadeAt(Seconds) : 0f;
 
         /// <summary>
         /// True for the last level of a chapter in the sequence, outside the 06-style ending, unless the comfort
@@ -63,8 +68,11 @@ namespace NullSpace.Puzzles
             return ComfortSettings.Rotation != RotationComfort.ReducedMotion;
         }
 
-        /// <summary>Takes the player camera. Returns false (nothing changed) without one.</summary>
-        public bool Begin(PlayerMotor player)
+        /// <summary>
+        /// Takes the player camera for <paramref name="shot"/> (null = the generic overview). Returns false (nothing
+        /// changed) without a camera.
+        /// </summary>
+        public bool Begin(PlayerMotor player, StagedOutroShot shot = null)
         {
             if (IsPlaying || player == null) return false;
             var playerCamera = player.GetComponentInChildren<PlayerCamera>();
@@ -79,6 +87,16 @@ namespace NullSpace.Puzzles
             m_StartFieldOfView = camera.fieldOfView;
             m_Start = camera.transform.position;
             m_StartRotation = camera.transform.rotation;
+            Shot = shot;
+            if (shot != null)
+            {
+                // One room, so its culling set stays on (it follows the camera); no bounds, no longer far clip.
+                m_Culling = null;
+                Seconds = 0f;
+                IsPlaying = true;
+                Debug.Log($"[ChapterOutro] Begin shot={shot.Name}");
+                return true;
+            }
             m_Feet = player.FeetPosition;
             m_Heading = Vector3.ProjectOnPlane(player.transform.forward, Vector3.up);
             if (m_Heading.sqrMagnitude < 1e-4f) m_Heading = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up);
@@ -126,6 +144,14 @@ namespace NullSpace.Puzzles
         void LateUpdate()
         {
             if (!IsPlaying || m_Camera == null) return;
+            if (Shot != null)
+            {
+                bool cut = Seconds >= StagedOutroShot.CutSeconds;
+                Pose staged = cut ? Shot.PoseAt(Seconds) : new Pose(m_Start, m_StartRotation);
+                m_Camera.transform.SetPositionAndRotation(staged.position, staged.rotation);
+                m_Camera.fieldOfView = cut ? Shot.FieldOfView : m_StartFieldOfView;
+                return;
+            }
             Pose pose = PoseAt(m_Start, m_StartRotation, m_Feet, m_Focus, m_Radius, m_Heading, Seconds, out float fovBlend);
             m_Camera.transform.SetPositionAndRotation(pose.position, pose.rotation);
             m_Camera.fieldOfView = Mathf.Lerp(m_StartFieldOfView, FinalFieldOfView, fovBlend);

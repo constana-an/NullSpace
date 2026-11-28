@@ -405,8 +405,9 @@ namespace NullSpace.Puzzles
                 case PuzzleState.Completing:
                     if (m_Outro != null && m_Outro.IsPlaying)
                     {
-                        // Chapter outro: no black fade; the chapter-complete band comes up over the circling overview.
-                        FadeAlpha = 0f;
+                        // Chapter outro: no black fade (a staged shot dips to black around its cut); the
+                        // chapter-complete band comes up over the circling overview or the staged shot.
+                        FadeAlpha = m_Outro.FadeAlpha;
                         if (m_Outro.MoveDone) SetState(PuzzleState.Complete);
                         break;
                     }
@@ -474,7 +475,7 @@ namespace NullSpace.Puzzles
                 if (info != null && ChapterOutroDirector.ShouldPlay(info.LevelId, goal.IsEnding))
                 {
                     player.ClearInput();
-                    m_Outro.Begin(player);
+                    m_Outro.Begin(player, StagedOutroShot.For(info.LevelId, m_Night != null && m_Night.IsNight));
                 }
             }
         }

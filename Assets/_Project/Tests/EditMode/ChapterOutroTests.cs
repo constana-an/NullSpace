@@ -22,6 +22,32 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void OnlyChapterFive_HasItsOwnShots()
+        {
+            Assert.AreSame(StagedOutroShot.MonumentDay, StagedOutroShot.For("Level_C5_Monument", night: false));
+            Assert.AreSame(StagedOutroShot.MonumentNight, StagedOutroShot.For("Level_C5_Monument", night: true));
+            foreach (string id in new[] { "Level_06_Outside", "Level_C3_F3_Origami", "Level_C4_School", "Prototype_01", null })
+                foreach (bool night in new[] { false, true })
+                    Assert.IsNull(StagedOutroShot.For(id, night), id);
+        }
+
+        [Test]
+        public void StagedShot_CutsOnBlack_ThenGlidesAndHolds_WithThePictureUpBeforeTheBand()
+        {
+            Assert.AreEqual(0f, StagedOutroShot.FadeAt(0f));
+            Assert.AreEqual(1f, StagedOutroShot.FadeAt(StagedOutroShot.CutSeconds), 1e-5f);
+            Assert.AreEqual(0f, StagedOutroShot.FadeAt(ChapterOutroDirector.MoveSeconds));
+            foreach (StagedOutroShot shot in new[] { StagedOutroShot.MonumentDay, StagedOutroShot.MonumentNight })
+            {
+                float end = StagedOutroShot.CutSeconds + StagedOutroShot.GlideSeconds;
+                Assert.Less(Vector3.Distance(shot.EyeTo, shot.PoseAt(end).position), 1e-4f);
+                Assert.Less(Quaternion.Angle(shot.PoseAt(end).rotation, shot.PoseAt(end + 5f).rotation), 0.01f);
+                for (float t = StagedOutroShot.CutSeconds; t < end; t += 1f / 60f)
+                    Assert.Less(Quaternion.Angle(shot.PoseAt(t).rotation, shot.PoseAt(t + 1f / 60f).rotation), 0.2f, shot.Name);
+            }
+        }
+
+        [Test]
         public void StartsExactlyAtTheEye()
         {
             Pose p = At(0f);
