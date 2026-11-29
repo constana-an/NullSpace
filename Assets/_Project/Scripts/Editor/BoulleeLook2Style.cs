@@ -238,22 +238,25 @@ namespace NullSpace.EditorTools
                 Transform plank = fig.Bridge.transform;
                 Renderer visual = plank.GetComponentsInChildren<Renderer>(true).FirstOrDefault();
                 Vector3 along = f.to - f.from;
-                Vector3 side = Vector3.Cross(Vector3.up, along).normalized;
                 float seg = along.magnitude / TimedInlayPairs;
                 var a = new Renderer[TimedInlayPairs];
                 var b = new Renderer[TimedInlayPairs];
+                float len = along.magnitude;
                 for (int i = 0; i < TimedInlayPairs; i++)
                 {
-                    Vector3 c = Vector3.Lerp(f.from, f.to, (i + 0.5f) / TimedInlayPairs) + Vector3.up * (AnamorphGameplayBuilder.PlankVisualLift + 0.003f);
+                    // plank-local (its forward runs from -> to, origin at the slab's centre): on the top face, 4 mm proud
+                    float z = -len / 2f + (i + 0.5f) * seg;
+                    float y = AnamorphGameplayBuilder.PlankThickness / 2f + AnamorphGameplayBuilder.PlankVisualLift + 0.002f;
                     for (int s = 0; s < 2; s++)
                     {
                         float sg = s == 0 ? -1f : 1f;
                         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
                         UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
                         go.name = $"Look2Copper_{f.id}_{(s == 0 ? "L" : "R")}{i}";
-                        go.transform.SetPositionAndRotation(c + side * sg * (f.width * 0.5f - 0.09f), Quaternion.LookRotation(along.normalized, Vector3.up));
+                        go.transform.SetParent(plank, false);
+                        go.transform.localPosition = new Vector3(sg * (f.width * 0.5f - 0.09f), y, z);
+                        go.transform.localRotation = Quaternion.identity;
                         go.transform.localScale = new Vector3(0.035f, 0.008f, seg - 0.14f);
-                        go.transform.SetParent(plank, true);
                         var r = go.GetComponent<MeshRenderer>();
                         r.sharedMaterial = mat;
                         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

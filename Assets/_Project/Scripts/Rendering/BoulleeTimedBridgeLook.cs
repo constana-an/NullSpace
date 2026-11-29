@@ -21,7 +21,7 @@ namespace NullSpace.Rendering
     {
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         /// <summary>Copper inlay, lit (linear HDR) and spent.</summary>
-        public static readonly Color Lit = new Color(2.2f, 1.05f, 0.42f), Spent = new Color(0.16f, 0.085f, 0.05f);
+        public static readonly Color Lit = new Color(1.7f, 0.62f, 0.2f), Spent = new Color(0.16f, 0.085f, 0.05f);
 
         [SerializeField] AnamorphFigure figure;
         [SerializeField] Renderer plank;
@@ -51,7 +51,9 @@ namespace NullSpace.Rendering
             return Mathf.Clamp(Mathf.CeilToInt(count * Mathf.Clamp01(lingerLeft / linger) - 1e-4f), 0, count);
         }
 
-        void LateUpdate()
+        // a late Update (order 150, after AnamorphFigure 100 wrote its blink colour) rather than LateUpdate, so the
+        // steady colour is in place in the same frame for every reader (project rule for presentation read by tests)
+        void Update()
         {
             if (figure == null) return;
             m_Block ??= new MaterialPropertyBlock();
