@@ -987,7 +987,7 @@
   {
    "name": "SM_Ch5_Mirror_D",
    "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Mirror_D.fbx",
-   "triangles": 3980,
+   "triangles": 4646,
    "parts": [
     {
      "object": "Mirror_Base",
@@ -1017,16 +1017,16 @@
       "y": 1.16,
       "z": 0.0
      },
-     "triangles": 628,
+     "triangles": 1294,
      "boundsMin": {
-      "x": -1.53,
+      "x": -1.31,
       "y": 1.11,
-      "z": -0.84
+      "z": -1.28
      },
      "boundsMax": {
-      "x": 1.53,
-      "y": 3.3,
-      "z": 1.068
+      "x": 1.31,
+      "y": 4.02,
+      "z": 1.28
      }
     },
     {
@@ -1039,12 +1039,12 @@
      },
      "triangles": 1416,
      "boundsMin": {
-      "x": -1.4,
+      "x": -1.35,
       "y": 1.68,
       "z": -0.34
      },
      "boundsMax": {
-      "x": 1.4,
+      "x": 1.35,
       "y": 4.12,
       "z": 0.075
      }
@@ -1222,7 +1222,7 @@
   {
    "name": "SM_Ch5_LitPilaster",
    "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_LitPilaster.fbx",
-   "triangles": 26,
+   "triangles": 148,
    "parts": [
     {
      "object": "LitPilaster",
@@ -1232,7 +1232,7 @@
       "y": 0.0,
       "z": 0.0
      },
-     "triangles": 26,
+     "triangles": 148,
      "boundsMin": {
       "x": -0.63,
       "y": -6.0,
@@ -1249,7 +1249,7 @@
   {
    "name": "SM_Ch5_H1_NWMarker",
    "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_H1_NWMarker.fbx",
-   "triangles": 1566,
+   "triangles": 1638,
    "parts": [
     {
      "object": "NWMarker",
@@ -1259,10 +1259,10 @@
       "y": 0.0,
       "z": 0.0
      },
-     "triangles": 1566,
+     "triangles": 1638,
      "boundsMin": {
       "x": -3.0,
-      "y": -3.0,
+      "y": -5.2,
       "z": -3.1
      },
      "boundsMax": {

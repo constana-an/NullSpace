@@ -283,10 +283,8 @@ P.KEYS.update({
     "p_oxide": (P.TEX["Smooth"], "#4C5449", 0.5),        # dark oxidised bronze (matte, read as stone mode)
     "p_brass_worn": (P.TEX["Smooth"], "#E6CF98", 0.5),   # hand-polished brass (the crank's knob and tyre)
     "p_polished": (P.TEX["Dark"], "#D9D4C8", 0.9),       # the obelisk's polished arris (low-roughness texture)
-    "p_lit": (P.TEX["Smooth"], "#D8D2C4", 1.5),           # the west bank's pale pilaster
-    "p_lit1": (P.TEX["Smooth"], "#A09A8E", 1.5),
-    "p_lit2": (P.TEX["Smooth"], "#6A655C", 1.5),
-    "p_lit3": (P.TEX["Smooth"], "#3E3A34", 1.5),
+    "p_lit": (P.TEX["Smooth"], "#A8A193", 0.9),           # the west bank's pilaster: pale, below clipping in the mirror's light
+    "p_relief": (P.TEX["Smooth"], "#D8D2C4", 0.9),        # the north-west landing's edge and stone moon
     "p_seat": (P.TEX["Ashlar"], "#9C978D", (1.0, 0.5)),  # the crypt mirror's stone seat (a shade darker than the casters)
 })
 
@@ -441,34 +439,77 @@ def build_mirror_h():
 
 
 def build_mirror_d():
-    """D2: the crypt's hidden mechanism: the disc sunk in a low, thick stone seat. A stone turntable, a block under the
-    disc whose back slopes parallel to the face (at D_TILT, 0.42 m behind the face's centre, so the back cone clears
-    it) and two stone cheeks the trunnions run into: from the front only the face and the axle show."""
+    """D2: the crypt's hidden mechanism: a low, thick stone drum (radius SEAT_R: inside the reach of the player's eye
+    beside the dais collider) cut by the mirror's own plane (at D_TILT); the disc is sunk in a round well in the cut,
+    its face flush with the stone, so only the face and the ends of the axle show."""
     base = _mirror_base()
     yaw = TBuf("Mirror_Yaw")
-    cyl(yaw, 0.84, YAW_Z, YAW_Z + 0.14, "p_caster_dressed", 64, STONE, bottom=False)
     _yaw_pointer(yaw)
-    z0 = YAW_Z + 0.14
+    R, Z0, ZL, ZT, OFF, WELL, n = 1.28, 1.36, 1.86, 4.02, 0.045, 1.235, 96
     t = math.radians(D_TILT)
-    ny, nz = math.cos(t), math.sin(t)
-    off = -0.42
-    plane_y = lambda z: (off - (z - CENTRE_Z) * nz) / ny
-    plane_z = lambda y: CENTRE_Z + (off - y * ny) / nz
-    YB, YF, ZS = -0.56, 0.56, 1.80
-    sec = [(YB, z0), (YF, z0), (YF, ZS), (plane_y(ZS), ZS), (YB, plane_z(YB))]
-    XI = 1.24
-    _hull(yaw, [(-XI, y, z) for (y, z) in sec] + [(XI, y, z) for (y, z) in sec], "p_seat", STONE)
-    # a dressed lip along the seat's front edge
-    box(yaw, (-XI, YF - 0.06, ZS - 0.05), (XI, YF + 0.015, ZS + 0.015), "p_caster_dressed")
+    ct, st = math.cos(t), math.sin(t)
+    lathe(yaw, [(0.88, YAW_Z + 0.01, R, Z0, "p_caster_dressed", -1, 0)], n)       # a corbel down to the yaw bearing
+    at_plane = lambda x, w: V((x, OFF * ct - w * st, CENTRE_Z + OFF * st + w * ct))
+    w_of = lambda z: (z - CENTRE_Z - OFF * st) / ct
+    wl, wt = w_of(ZL), w_of(ZT)
+    def inside(x, w):
+        y = OFF * ct - w * st
+        return wl <= w <= wt and x * x + y * y <= R * R
+    corners = []
+    for w in (wl, wt):
+        x = math.sqrt(R * R - at_plane(0, w).y ** 2)
+        corners += [(x, w), (-x, w)]
+    angles = sorted([TAU * k / n for k in range(n)] + [math.atan2(w, x) % TAU for (x, w) in corners])
+    outline = []
+    for a in angles:
+        exact = [c for c in corners if abs(math.atan2(c[1], c[0]) % TAU - a) < 1e-9]
+        if exact:
+            outline.append(exact[0])
+            continue
+        lo, hi = 0.0, 3.0
+        for _ in range(48):
+            m = (lo + hi) / 2
+            lo, hi = (m, hi) if inside(m * math.cos(a), m * math.sin(a)) else (lo, m)
+        outline.append((lo * math.cos(a), lo * math.sin(a)))
+    ts = P.tile("p_seat")
+    td = P.tile("p_caster_dressed")
+    for k in range(len(angles)):
+        j = (k + 1) % len(angles)
+        q2 = [(WELL * math.cos(angles[k]), WELL * math.sin(angles[k])), outline[k], outline[j],
+              (WELL * math.cos(angles[j]), WELL * math.sin(angles[j]))]
+        yaw.poly([at_plane(*q) for q in q2], "p_caster_dressed", [(x / td[0], w / td[1]) for (x, w) in q2],
+                 (0, ct, st), STONE)
+    # the drum's side: its top edge follows the cut (the same points), flat over the back and the front ledge
+    tops = {}
+    for (x, w) in outline:
+        q = at_plane(x, w)
+        if abs(math.hypot(q.x, q.y) - R) < 1e-4:
+            tops[round(math.atan2(q.y, q.x) % TAU, 6)] = q.z
+    tc = sorted(math.atan2(at_plane(x, w).y, x) % TAU for (x, w) in corners)     # front pair, then back pair
+    for (a0, a1, z) in ((tc[0], tc[1], ZL), (tc[2], tc[3], ZT)):
+        for k in range(1, 32):
+            tops[round(a0 + (a1 - a0) * k / 32, 6)] = z
+    th = sorted(tops)
+    for k in range(len(th)):
+        a0, a1 = th[k], th[(k + 1) % len(th)]
+        z0, z1 = tops[a0], tops[a1]
+        e1 = a1 if a1 > a0 else a1 + TAU
+        e = lambda a, z: V((R * math.cos(a), R * math.sin(a), z))
+        yaw.poly([e(a0, Z0), e(e1, Z0), e(e1, z1), e(a0, z0)], "p_seat",
+                 [(a0 * R / ts[0], 0), (e1 * R / ts[0], 0), (e1 * R / ts[0], (z1 - Z0) / ts[1]), (a0 * R / ts[0], (z0 - Z0) / ts[1])],
+                 (math.cos((a0 + e1) / 2), math.sin((a0 + e1) / 2), 0), STONE)
+    for (a0, a1, z) in ((tc[0], tc[1], ZL), (tc[2], tc[3], ZT)):
+        arc = [V((R * math.cos(a), R * math.sin(a), z)) for a in [a0] + [x for x in th if a0 + 1e-5 < x < a1 - 1e-5] + [a1]]
+        for k in range(1, len(arc) - 1):
+            tri = [arc[0], arc[k], arc[k + 1]]
+            yaw.poly(tri, "p_caster_dressed", [(p_.x / td[0], p_.y / td[1]) for p_ in tri], (0, 0, 1), STONE)
+    at(yaw, tr(0, 0, CENTRE_Z) @ rot_x(D_TILT - 90))
+    lathe(yaw, [(WELL, -0.16, WELL, OFF, "p_seat", 1, 0), (0.70, -0.16, WELL, -0.16, "p_band", 1, 0)], n)
     for s in (-1, 1):
-        xa, xb = sorted((s * XI, s * 1.46))
-        box(yaw, (xa, -0.56, z0), (xb, 0.56, CENTRE_Z + 0.30), "p_seat")
-        box(yaw, (min(xa, xb) - 0.02, -0.58, CENTRE_Z + 0.30), (max(xa, xb) + 0.02, 0.58, CENTRE_Z + 0.40), "p_caster_dressed")
-        at(yaw, tr(s * 1.46, 0, CENTRE_Z) @ Matrix.Rotation(math.radians(90 * s), 4, "Y"))
-        cyl(yaw, 0.16, 0.0, 0.035, "p_bronze_dark", 32, METAL, bottom=False)
-        cyl(yaw, 0.08, 0.035, 0.07, "p_bronze", 24, METAL, bottom=False)
+        at(yaw, tr(s * (R - 0.06), 0, CENTRE_Z) @ Matrix.Rotation(math.radians(90 * s), 4, "Y"))
+        cyl(yaw, 0.17, 0.0, 0.09, "p_bronze_dark", 32, METAL, bottom=False)
         at(yaw, Matrix.Identity(4))
-    return _finish_mirror("SM_Ch5_Mirror_D", base, yaw, _mirror_tilt(1.30))
+    return _finish_mirror("SM_Ch5_Mirror_D", base, yaw, _mirror_tilt(R - 0.03))
 
 
 def build_mirror_n():
@@ -483,7 +524,7 @@ def build_mirror_n():
     zb = CENTRE_Z - RA
     cyl(yaw, 0.055, YAW_Z + 0.12, zb + 0.02, "p_bronze_dark", 24, METAL, bottom=False)
     at(yaw, tr(0, 0, zb - 0.02))
-    lathe(yaw, [(0.0, -0.06, 0.07, -0.02, "p_bronze", -1, 0), (0.07, -0.02, 0.0, 0.05, "p_bronze", 1, 0)], 24, METAL)
+    lathe(yaw, [(0.0, -0.06, 0.07, -0.02, "p_bronze", -1, 0), (0.07, -0.02, 0.0, 0.05, "p_bronze", -1, 0)], 24, METAL)
     at(yaw, Matrix.Identity(4))
     na = 64
     for k in range(na):
@@ -902,14 +943,27 @@ def build_dais(h, rough=False):
     return dais_name(h) + ("_Rough" if rough else ""), [make(buf)]
 
 
+def moat_dark(z):
+    """The dressed stone going down into the moat falls off smoothly (no steps), 1 at the walkway."""
+    f = min(1.0, max(0.0, (-0.6 - z) / 4.6))
+    return 1.0 - 0.93 * f * f * (3 - 2 * f)
+
+
+def _stack(buf, lo, hi, key, step, skip=()):
+    """A box split into coplanar courses (the AO / moat falloff is per vertex)."""
+    n = max(1, round((hi[2] - lo[2]) / step))
+    for k in range(n):
+        z0, z1 = (lo[2] + (hi[2] - lo[2]) * (k + i) / n for i in (0, 1))
+        box(buf, (lo[0], lo[1], z0), (hi[0], hi[1], z1), key,
+            skip=tuple(skip) + (("+z",) if k < n - 1 else ()) + (("-z",) if k else ()))
+
+
 def build_lit_pilaster():
     """c5-look3 (H1's far west bank): a pale dressed face on the compiled giant pilaster (1.2 m wide, 0.45 m proud): it
     takes the mirror's light like a screen, so the obelisk's shadow is seen crossing it before it reaches the landing.
-    Origin = on the wall plane at the walkway's height, +y = out of the wall; it darkens into the moat."""
+    Origin = on the wall plane at the walkway's height, +y = out of the wall; it falls off into the moat."""
     buf = TBuf("LitPilaster")
-    hw, y1 = 0.63, 0.49
-    for (z0, z1, key) in ((-6.0, -4.2, "p_lit3"), (-4.2, -2.8, "p_lit2"), (-2.8, -1.5, "p_lit1"), (-1.5, 6.0, "p_lit")):
-        box(buf, (-hw, 0.0, z0), (hw, y1, z1), key, skip=("-y", "-z") + (("+z",) if z1 < 6.0 else ()))
+    _stack(buf, (-0.63, 0.0, -6.0), (0.63, 0.49, 6.0), "p_lit", 0.5, skip=("-y",))
     return "SM_Ch5_LitPilaster", [make(buf)]
 
 
@@ -920,16 +974,16 @@ def build_nw_marker():
     relief, a stone moon in a bronze rim, with no door under it. Never a collider."""
     buf = TBuf("NWMarker")
     e = 0.10
-    box(buf, (3.0, -3.0 - e, -0.42), (3.0 + e, 3.0, -0.004), "p_lit", skip=("-x",))
-    box(buf, (-3.0, -3.0 - e, -0.42), (3.0, -3.0, -0.004), "p_lit", skip=("+y", "+x"))
-    for (z0, z1, key) in ((-3.0, -1.6, "p_lit2"), (-1.6, -0.42, "p_lit1")):
-        box(buf, (2.3, -3.0 - e, z0), (3.0 + e, -3.0, z1), key, skip=("+y",))
-        box(buf, (3.0, -3.0, z0), (3.0 + e, -2.3, z1), key, skip=("-x", "-y"))
+    box(buf, (3.0, -3.0 - e, -0.42), (3.0 + e, 3.0, -0.004), "p_relief", skip=("-x",))
+    box(buf, (-3.0, -3.0 - e, -0.42), (3.0, -3.0, -0.004), "p_relief", skip=("+y", "+x"))
+    _stack(buf, (2.3, -3.0 - e, -5.2), (3.0 + e, -3.0, -0.42), "p_relief", 0.5, skip=("+y",))
+    _stack(buf, (3.0, -3.0, -5.2), (3.0 + e, -2.3, -0.42), "p_relief", 0.5, skip=("-x", "-y"))
     at(buf, tr(0.0, 3.0, 4.4) @ rot_x(90))                        # disc axis: out of the north wall (-y)
     lathe(buf, [(1.32, 0.0, 1.32, 0.16, "p_brass", -1, 0), (1.18, 0.16, 1.32, 0.16, "p_brass", 1, 0),
                 (1.18, 0.05, 1.18, 0.16, "p_brass_dark", 1, 0)], 72, METAL)
     prof = [(1.18 * math.sin(math.pi / 2 * k / 8), 0.05 + 0.16 * math.cos(math.pi / 2 * k / 8)) for k in range(9)]
-    lathe(buf, [(prof[k][0], prof[k][1], prof[k + 1][0], prof[k + 1][1], "p_lit", 1, 0) for k in range(8)], 72)
+    # facing -1 = away from the axis (lathe()): the convex stone moon
+    lathe(buf, [(prof[k][0], prof[k][1], prof[k + 1][0], prof[k + 1][1], "p_relief", -1, 0) for k in range(8)], 72)
     at(buf, Matrix.Identity(4))
     return "SM_Ch5_H1_NWMarker", [make(buf)]
 
@@ -1336,7 +1390,7 @@ def build_all(o):
     jobs += [("mirror", build_mirror_h, 0.8, None), ("mirror", build_mirror_d, 0.8, None), ("mirror", build_mirror_n, 0.8, None),
              ("crank", lambda: build_crank_low(worn=True), 0.35, None), ("dais", lambda: build_dais(1.7, rough=True), 0.3, None),
              ("caster", lambda: build_caster(1.8, 1.8, 10.0, arris=True), 0.9, None),
-             ("free", build_lit_pilaster, 0.4, None), ("free", build_nw_marker, 0.4, None)]
+             ("free", build_lit_pilaster, 0.4, moat_dark), ("free", build_nw_marker, 0.4, moat_dark)]
     jobs.append(("frame", build_door_frame, 0.25, None))
     jobs.append(("frame", lambda: build_door_frame(red=True), 0.25, None))
     for (w, h, f, red) in o["frames"]:      # --frame WxHxF[:red]: other door sizes (the 2.2 m pair above is always built)
