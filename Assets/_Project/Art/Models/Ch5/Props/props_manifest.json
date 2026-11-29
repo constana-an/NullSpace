@@ -916,6 +916,362 @@
      }
     }
    ]
+  },
+  {
+   "name": "SM_Ch5_Mirror_H",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Mirror_H.fbx",
+   "triangles": 4476,
+   "parts": [
+    {
+     "object": "Mirror_Base",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 2020,
+     "boundsMin": {
+      "x": -1.036,
+      "y": 0.4,
+      "z": -1.036
+     },
+     "boundsMax": {
+      "x": 1.036,
+      "y": 1.1743,
+      "z": 1.036
+     }
+    },
+    {
+     "object": "Mirror_Yaw",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 1.16,
+      "z": 0.0
+     },
+     "triangles": 980,
+     "boundsMin": {
+      "x": -1.712,
+      "y": 1.11,
+      "z": -0.82
+     },
+     "boundsMax": {
+      "x": 1.712,
+      "y": 3.16,
+      "z": 1.068
+     }
+    },
+    {
+     "object": "Mirror_Tilt",
+     "parent": "Mirror_Yaw",
+     "pivot": {
+      "x": 0.0,
+      "y": 2.9,
+      "z": 0.0
+     },
+     "triangles": 1476,
+     "boundsMin": {
+      "x": -1.54,
+      "y": 1.68,
+      "z": -0.34
+     },
+     "boundsMax": {
+      "x": 1.54,
+      "y": 4.12,
+      "z": 0.0769
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Mirror_D",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Mirror_D.fbx",
+   "triangles": 3980,
+   "parts": [
+    {
+     "object": "Mirror_Base",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 1936,
+     "boundsMin": {
+      "x": -1.036,
+      "y": 0.4,
+      "z": -1.036
+     },
+     "boundsMax": {
+      "x": 1.036,
+      "y": 1.16,
+      "z": 1.036
+     }
+    },
+    {
+     "object": "Mirror_Yaw",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 1.16,
+      "z": 0.0
+     },
+     "triangles": 628,
+     "boundsMin": {
+      "x": -1.53,
+      "y": 1.11,
+      "z": -0.84
+     },
+     "boundsMax": {
+      "x": 1.53,
+      "y": 3.3,
+      "z": 1.068
+     }
+    },
+    {
+     "object": "Mirror_Tilt",
+     "parent": "Mirror_Yaw",
+     "pivot": {
+      "x": 0.0,
+      "y": 2.9,
+      "z": 0.0
+     },
+     "triangles": 1416,
+     "boundsMin": {
+      "x": -1.4,
+      "y": 1.68,
+      "z": -0.34
+     },
+     "boundsMax": {
+      "x": 1.4,
+      "y": 4.12,
+      "z": 0.075
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Mirror_N",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Mirror_N.fbx",
+   "triangles": 4894,
+   "parts": [
+    {
+     "object": "Mirror_Base",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 1936,
+     "boundsMin": {
+      "x": -1.036,
+      "y": 0.4,
+      "z": -1.036
+     },
+     "boundsMax": {
+      "x": 1.036,
+      "y": 1.16,
+      "z": 1.036
+     }
+    },
+    {
+     "object": "Mirror_Yaw",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 1.16,
+      "z": 0.0
+     },
+     "triangles": 1542,
+     "boundsMin": {
+      "x": -1.41,
+      "y": 1.11,
+      "z": -0.62
+     },
+     "boundsMax": {
+      "x": 1.41,
+      "y": 2.975,
+      "z": 1.068
+     }
+    },
+    {
+     "object": "Mirror_Tilt",
+     "parent": "Mirror_Yaw",
+     "pivot": {
+      "x": 0.0,
+      "y": 2.9,
+      "z": 0.0
+     },
+     "triangles": 1416,
+     "boundsMin": {
+      "x": -1.36,
+      "y": 1.68,
+      "z": -0.34
+     },
+     "boundsMax": {
+      "x": 1.36,
+      "y": 4.12,
+      "z": 0.075
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Crank_Low_Worn",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Crank_Low_Worn.fbx",
+   "triangles": 1702,
+   "parts": [
+    {
+     "object": "Crank_Post",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 242,
+     "boundsMin": {
+      "x": -0.29,
+      "y": 0.0,
+      "z": -0.29
+     },
+     "boundsMax": {
+      "x": 0.29,
+      "y": 0.89,
+      "z": 0.29
+     }
+    },
+    {
+     "object": "Crank_Wheel",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.9,
+      "z": 0.0
+     },
+     "triangles": 1460,
+     "boundsMin": {
+      "x": -0.3,
+      "y": 0.86,
+      "z": -0.304
+     },
+     "boundsMax": {
+      "x": 0.3,
+      "y": 1.04,
+      "z": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_MirrorDais_170_Rough",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_MirrorDais_170_Rough.fbx",
+   "triangles": 1934,
+   "parts": [
+    {
+     "object": "Dais",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 1934,
+     "boundsMin": {
+      "x": -1.0,
+      "y": 0.0,
+      "z": -1.0
+     },
+     "boundsMax": {
+      "x": 1.0,
+      "y": 1.7,
+      "z": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_Caster_180x180x1000_Arris",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_180x180x1000_Arris.fbx",
+   "triangles": 632,
+   "parts": [
+    {
+     "object": "Caster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 5.0,
+      "z": 0.0
+     },
+     "triangles": 632,
+     "boundsMin": {
+      "x": -0.9,
+      "y": 0.0,
+      "z": -0.9
+     },
+     "boundsMax": {
+      "x": 0.9,
+      "y": 10.0,
+      "z": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_LitPilaster",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_LitPilaster.fbx",
+   "triangles": 26,
+   "parts": [
+    {
+     "object": "LitPilaster",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 26,
+     "boundsMin": {
+      "x": -0.63,
+      "y": -6.0,
+      "z": 0.0
+     },
+     "boundsMax": {
+      "x": 0.63,
+      "y": 6.0,
+      "z": 0.49
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_H1_NWMarker",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_H1_NWMarker.fbx",
+   "triangles": 1566,
+   "parts": [
+    {
+     "object": "NWMarker",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 1566,
+     "boundsMin": {
+      "x": -3.0,
+      "y": -3.0,
+      "z": -3.1
+     },
+     "boundsMax": {
+      "x": 3.1,
+      "y": 5.72,
+      "z": 3.0
+     }
+    }
+   ]
   }
  ]
 }

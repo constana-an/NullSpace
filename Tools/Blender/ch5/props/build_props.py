@@ -268,6 +268,247 @@ def build_mirror():
     return "SM_Ch5_Mirror", [ob_base, ob_yaw, ob_tilt]
 
 
+# ------------------------------------------------------------------------------------------------ c5-look3 mirrors
+# User 2026-11-29: one mechanism, three instruments. The same drum, yaw scale, disc, trunnion axis (CENTRE_Z) and object
+# hierarchy (Mirror_Base / Mirror_Yaw / Mirror_Tilt, the face in prop mode 6) as SM_Ch5_Mirror, so the style, the
+# planar reflection and BoulleeMirrorArt treat every variant alike; only the yoke differs:
+#   _H (H1): a wide bronze yoke with gussets and an altitude quadrant: the hall's public instrument; worn (oxide on
+#            the bronze axle and bearings);
+#   _D (D2): sunk in a low, thick stone seat cut round the disc (at D_TILT): only the face and the axle show;
+#   _N (N5): a thin graduated bronze arc under the disc: the silhouette of an astronomical instrument.
+# The cranks keep one handle (SM_Ch5_Crank_Low; H1's is the worn copy, same geometry).
+D_TILT = 33.5             # Level_C5_Monument M_D tilt: the seat's sloped back follows the disc at this tilt
+OXIDE = "p_oxide"
+P.KEYS.update({
+    "p_oxide": (P.TEX["Smooth"], "#4C5449", 0.5),        # dark oxidised bronze (matte, read as stone mode)
+    "p_brass_worn": (P.TEX["Smooth"], "#E6CF98", 0.5),   # hand-polished brass (the crank's knob and tyre)
+    "p_polished": (P.TEX["Dark"], "#D9D4C8", 0.9),       # the obelisk's polished arris (low-roughness texture)
+    "p_lit": (P.TEX["Smooth"], "#D8D2C4", 1.5),           # the west bank's pale pilaster
+    "p_lit1": (P.TEX["Smooth"], "#A09A8E", 1.5),
+    "p_lit2": (P.TEX["Smooth"], "#6A655C", 1.5),
+    "p_lit3": (P.TEX["Smooth"], "#3E3A34", 1.5),
+    "p_seat": (P.TEX["Ashlar"], "#9C978D", (1.0, 0.5)),  # the crypt mirror's stone seat (a shade darker than the casters)
+})
+
+
+def _hull(buf, pts, key, mode):
+    """A convex solid from a bottom polygon and a top polygon of the same corner count (pts = bottom + top)."""
+    n = len(pts) // 2
+    bot, top = pts[:n], pts[n:]
+    c = sum((V(p_) for p_ in pts), V()) / len(pts)
+    t = P.tile(key) or (1.0, 1.0)
+    def face(q):
+        q = [V(p_) for p_ in q]
+        fc = sum(q, V()) / len(q)
+        nrm = (q[1] - q[0]).cross(q[2] - q[0])
+        if nrm.dot(fc - c) < 0:
+            nrm = -nrm
+        nrm.normalize()
+        a = V((1, 0, 0)) if abs(nrm.x) < 0.9 else V((0, 1, 0))
+        u_ = nrm.cross(a).normalized()
+        w_ = nrm.cross(u_)
+        buf.poly(q, key, [(p_.dot(u_) / t[0], p_.dot(w_) / t[1]) for p_ in q], tuple(nrm), mode)
+    face(bot)
+    face(top)
+    for k in range(n):
+        face([bot[k], bot[(k + 1) % n], top[(k + 1) % n], top[k]])
+
+
+def _patch_cyl(buf, axis_o, axis_d, r, a0, a1, l0, l1, key, mode=STONE, seg=3):
+    """A thin patch on a cylinder's side (radius r about axis_o + axis_d * l), angles a0..a1 (rad), length l0..l1."""
+    axis_d = V(axis_d).normalized()
+    e1 = axis_d.orthogonal().normalized()
+    e2 = axis_d.cross(e1)
+    for k in range(seg):
+        b0, b1 = a0 + (a1 - a0) * k / seg, a0 + (a1 - a0) * (k + 1) / seg
+        r0 = (e1 * math.cos(b0) + e2 * math.sin(b0)) * r
+        r1 = (e1 * math.cos(b1) + e2 * math.sin(b1)) * r
+        o = V(axis_o)
+        q = [o + axis_d * l0 + r0, o + axis_d * l0 + r1, o + axis_d * l1 + r1, o + axis_d * l1 + r0]
+        buf.poly(q, key, [(0, 0)] * 4, tuple((r0 + r1).normalized()), mode)
+
+
+def _oxide(buf, rng, axis_o, axis_d, r, length, n):
+    """n dark oxide spots (2 mm proud) scattered over a bronze cylinder's side."""
+    for _ in range(n):
+        a = rng.uniform(0, TAU)
+        da = rng.uniform(0.25, 0.55)
+        l0 = rng.uniform(0.0, max(0.0, length - 0.06))
+        _patch_cyl(buf, axis_o, axis_d, r + 0.002, a, a + da, l0, l0 + rng.uniform(0.025, 0.06), OXIDE)
+
+
+def _mirror_base(oxide=None):
+    """SM_Ch5_Mirror's drum, band, yaw scale and bearing ring (unchanged), with optional oxide on the bearing ring."""
+    base = TBuf("Mirror_Base")
+    lathe(base, [(1.0, 0.4, 1.0, 1.02, "p_post", -1, 0), (0.0, 1.02, 0.84, 1.02, "p_smooth", 1, 0)], 64)
+    lathe(base, [(1.03, 1.02, 1.03, 1.12, "p_band", -1, 0), (0.84, 1.02, 0.84, 1.12, "p_band", 1, 0),
+                 (0.84, 1.12, 1.03, 1.12, "p_band", 1, 0), (1.0, 1.02, 1.03, 1.02, "p_band", -1, 0)], 64)
+    for k in range(72):
+        long = k % 3 == 0
+        at(base, rot_z(k * 5))
+        box(base, (-0.008, 1.025, 1.035 if long else 1.06), (0.008, 1.036, 1.112), "p_tick", skip=("-y",))
+        at(base, Matrix.Identity(4))
+    ring(base, 0.70, 0.86, 1.12, YAW_Z, "p_bronze_dark", 64, METAL)
+    if oxide is not None:
+        _oxide(base, oxide, (0, 0, 1.12), (0, 0, 1), 0.86, YAW_Z - 1.12, 14)
+    return base
+
+
+def _mirror_tilt(arm_x, oxide=None):
+    """SM_Ch5_Mirror's disc (rim, back cone, polished face) with trunnions out to arm_x + 0.10."""
+    tilt = TBuf("Mirror_Tilt")
+    at(tilt, tr(0, 0, CENTRE_Z) @ rot_x(-90))
+    lathe(tilt, [(FACE_R, 0.04, MIRROR_R, 0.04, "p_bronze", 1, 0),
+                 (MIRROR_R, -0.10, MIRROR_R, 0.04, "p_bronze", -1, 0),
+                 (FACE_R, 0.012, FACE_R, 0.04, "p_bronze_dark", 1, 0),
+                 (0.86, -0.185, MIRROR_R, -0.10, "p_bronze_dark", -1, 0),
+                 (0.40, -0.30, 0.86, -0.215, "p_bronze_dark", -1, 0),
+                 (0.0, -0.34, 0.40, -0.30, "p_bronze", -1, 0)], 96, METAL)
+    lathe(tilt, [(0.86, -0.215, 0.86, -0.185, "p_bronze_dark", -1, 0)], 72, METAL)
+    length = arm_x - MIRROR_R + 0.14
+    for s in (-1, 1):
+        at(tilt, tr(s * (MIRROR_R - 0.04), 0, CENTRE_Z) @ Matrix.Rotation(math.radians(90 * s), 4, "Y"))
+        cyl(tilt, 0.075, 0.0, length, "p_bronze_dark", 24, METAL, bottom=False)
+        at(tilt, Matrix.Identity(4))
+        if oxide is not None:
+            _oxide(tilt, oxide, (s * (MIRROR_R - 0.04), 0, CENTRE_Z), (s, 0, 0), 0.075, length, 5)
+    at(tilt, tr(0, 0, CENTRE_Z) @ rot_x(-90))
+    lathe(tilt, [(0.0, 0.012, FACE_R, 0.012, "p_mirror", 1, 0)], 72, MIRROR)
+    at(tilt, Matrix.Identity(4))
+    return tilt
+
+
+def _yaw_pointer(yaw, z0=YAW_Z):
+    box(yaw, (-0.03, 0.80, z0 + 0.02), (0.03, 1.06, z0 + 0.08), "p_bronze_dark", METAL)
+    box(yaw, (-0.012, 1.04, z0 - 0.05), (0.012, 1.068, z0 + 0.088), "p_bronze_dark", METAL)
+
+
+def _finish_mirror(name, base, yaw, tilt):
+    ob_base = make(base)
+    ob_yaw = make(yaw, (0, 0, YAW_Z))
+    ob_tilt = make(tilt, (0, 0, CENTRE_Z), ob_yaw)
+    return name, [ob_base, ob_yaw, ob_tilt]
+
+
+def build_mirror_h():
+    """H1: the hall's public instrument: a broad bronze yoke (a deep crossbar, tapering arms braced by gussets), big
+    bearing housings and an altitude quadrant on the east arm; oxide spots on the axle and the bearing ring."""
+    import random
+    rng = random.Random(51)
+    base = _mirror_base(oxide=rng)
+    yaw = TBuf("Mirror_Yaw")
+    cyl(yaw, 0.82, YAW_Z, YAW_Z + 0.14, "p_bronze", 64, METAL, bottom=False)
+    _yaw_pointer(yaw)
+    AX = 1.44
+    cz0, cz1 = YAW_Z + 0.14, YAW_Z + 0.46
+    box(yaw, (-1.70, -0.34, cz0), (1.70, 0.34, cz1), "p_bronze_dark", METAL)
+    box(yaw, (-1.712, -0.352, cz1 - 0.09), (1.712, 0.352, cz1 - 0.05), "p_bronze", METAL)
+    for s in (-1, 1):
+        x0, x1 = sorted((s * (AX - 0.12), s * (AX + 0.12)))
+        zt = CENTRE_Z + 0.26
+        _hull(yaw, [(x0, -0.34, cz1), (x1, -0.34, cz1), (x1, 0.34, cz1), (x0, 0.34, cz1),
+                    (x0, -0.17, zt), (x1, -0.17, zt), (x1, 0.17, zt), (x0, 0.17, zt)], "p_bronze_dark", METAL)
+        # gusset from the crossbar's end up the arm's outer face
+        xo, xe = s * (AX + 0.12), s * 1.70
+        for gy in (-0.20, 0.20):
+            tri = [(xo, cz1), (xe, cz1), (xe, cz1 + 0.02), (xo, cz1 + 0.78)]
+            _hull(yaw, [(x, gy - 0.03, z) for (x, z) in tri] + [(x, gy + 0.03, z) for (x, z) in tri],
+                  "p_bronze", METAL)
+        # bearing housing on the trunnion axis, outside the arm (larger than the A2 mirror's)
+        at(yaw, tr(s * (AX + 0.12), 0, CENTRE_Z) @ Matrix.Rotation(math.radians(90 * s), 4, "Y"))
+        cyl(yaw, 0.24, 0.0, 0.07, "p_bronze", 40, METAL, bottom=False)
+        cyl(yaw, 0.12, 0.07, 0.12, "p_bronze_dark", 32, METAL, bottom=False)
+        at(yaw, Matrix.Identity(4))
+        _oxide(yaw, rng, (s * (AX + 0.12), 0, CENTRE_Z), (s, 0, 0), 0.24, 0.07, 6)
+    # altitude quadrant on the east arm's outer face (a sector plate with a tick every 10 degrees)
+    xq = AX + 0.12 + 0.07 + 0.012
+    RQ, nq = 0.62, 18
+    for k in range(nq):
+        a0, a1 = math.radians(-100 + 90 * k / nq), math.radians(-100 + 90 * (k + 1) / nq)
+        p0 = V((xq, RQ * math.cos(a0), CENTRE_Z + RQ * math.sin(a0)))
+        p1 = V((xq, RQ * math.cos(a1), CENTRE_Z + RQ * math.sin(a1)))
+        o = V((xq, 0, CENTRE_Z))
+        _hull(yaw, [o + V((-0.012, 0, 0)), p0 + V((-0.012, 0, 0)), p1 + V((-0.012, 0, 0)),
+                    o + V((0.004, 0, 0)), p0 + V((0.004, 0, 0)), p1 + V((0.004, 0, 0))], "p_bronze", METAL)
+    for k in range(10):
+        a = math.radians(-100 + 10 * k)
+        c_, s_ = math.cos(a), math.sin(a)
+        r0 = RQ - (0.10 if k % 3 == 0 else 0.06)
+        p0, p1 = V((xq + 0.006, r0 * c_, CENTRE_Z + r0 * s_)), V((xq + 0.006, (RQ - 0.012) * c_, CENTRE_Z + (RQ - 0.012) * s_))
+        tv = V((0, -s_, c_)) * 0.006
+        yaw.poly([p0 - tv, p1 - tv, p1 + tv, p0 + tv], "p_tick", [(0, 0)] * 4, (1, 0, 0), STONE)
+    return _finish_mirror("SM_Ch5_Mirror_H", base, yaw, _mirror_tilt(AX, oxide=rng))
+
+
+def build_mirror_d():
+    """D2: the crypt's hidden mechanism: the disc sunk in a low, thick stone seat. A stone turntable, a block under the
+    disc whose back slopes parallel to the face (at D_TILT, 0.42 m behind the face's centre, so the back cone clears
+    it) and two stone cheeks the trunnions run into: from the front only the face and the axle show."""
+    base = _mirror_base()
+    yaw = TBuf("Mirror_Yaw")
+    cyl(yaw, 0.84, YAW_Z, YAW_Z + 0.14, "p_caster_dressed", 64, STONE, bottom=False)
+    _yaw_pointer(yaw)
+    z0 = YAW_Z + 0.14
+    t = math.radians(D_TILT)
+    ny, nz = math.cos(t), math.sin(t)
+    off = -0.42
+    plane_y = lambda z: (off - (z - CENTRE_Z) * nz) / ny
+    plane_z = lambda y: CENTRE_Z + (off - y * ny) / nz
+    YB, YF, ZS = -0.56, 0.56, 1.80
+    sec = [(YB, z0), (YF, z0), (YF, ZS), (plane_y(ZS), ZS), (YB, plane_z(YB))]
+    XI = 1.24
+    _hull(yaw, [(-XI, y, z) for (y, z) in sec] + [(XI, y, z) for (y, z) in sec], "p_seat", STONE)
+    # a dressed lip along the seat's front edge
+    box(yaw, (-XI, YF - 0.06, ZS - 0.05), (XI, YF + 0.015, ZS + 0.015), "p_caster_dressed")
+    for s in (-1, 1):
+        xa, xb = sorted((s * XI, s * 1.46))
+        box(yaw, (xa, -0.56, z0), (xb, 0.56, CENTRE_Z + 0.30), "p_seat")
+        box(yaw, (min(xa, xb) - 0.02, -0.58, CENTRE_Z + 0.30), (max(xa, xb) + 0.02, 0.58, CENTRE_Z + 0.40), "p_caster_dressed")
+        at(yaw, tr(s * 1.46, 0, CENTRE_Z) @ Matrix.Rotation(math.radians(90 * s), 4, "Y"))
+        cyl(yaw, 0.16, 0.0, 0.035, "p_bronze_dark", 32, METAL, bottom=False)
+        cyl(yaw, 0.08, 0.035, 0.07, "p_bronze", 24, METAL, bottom=False)
+        at(yaw, Matrix.Identity(4))
+    return _finish_mirror("SM_Ch5_Mirror_D", base, yaw, _mirror_tilt(1.30))
+
+
+def build_mirror_n():
+    """N5: an astronomical instrument: a slender column and a thin graduated bronze arc (a half meridian ring) under
+    the disc, the trunnions in collars at its ends."""
+    base = _mirror_base()
+    yaw = TBuf("Mirror_Yaw")
+    cyl(yaw, 0.62, YAW_Z, YAW_Z + 0.08, "p_bronze", 64, METAL, bottom=False)
+    cyl(yaw, 0.36, YAW_Z + 0.08, YAW_Z + 0.12, "p_bronze_dark", 48, METAL, bottom=False)
+    _yaw_pointer(yaw)
+    RA, TH, WY = 1.36, 0.028, 0.032
+    zb = CENTRE_Z - RA
+    cyl(yaw, 0.055, YAW_Z + 0.12, zb + 0.02, "p_bronze_dark", 24, METAL, bottom=False)
+    at(yaw, tr(0, 0, zb - 0.02))
+    lathe(yaw, [(0.0, -0.06, 0.07, -0.02, "p_bronze", -1, 0), (0.07, -0.02, 0.0, 0.05, "p_bronze", 1, 0)], 24, METAL)
+    at(yaw, Matrix.Identity(4))
+    na = 64
+    for k in range(na):
+        a0, a1 = math.pi + math.pi * k / na, math.pi + math.pi * (k + 1) / na
+        ring_pts = lambda a, r: V((r * math.cos(a), 0, CENTRE_Z + r * math.sin(a)))
+        pts = []
+        for y in (-WY, WY):
+            for (a, r) in ((a0, RA - TH), (a0, RA + TH), (a1, RA + TH), (a1, RA - TH)):
+                pts.append(ring_pts(a, r) + V((0, y, 0)))
+        _hull(yaw, pts, "p_bronze", METAL)
+    for k in range(19):
+        a = math.pi + math.pi * k / 18
+        r0 = RA - TH + 0.004
+        r1 = RA + TH - (0.004 if k % 3 == 0 else 0.03)
+        c_, s_ = math.cos(a), math.sin(a)
+        tv = V((-s_, 0, c_)) * 0.004
+        p0, p1 = V((r0 * c_, WY + 0.0015, CENTRE_Z + r0 * s_)), V((r1 * c_, WY + 0.0015, CENTRE_Z + r1 * s_))
+        yaw.poly([p0 - tv, p1 - tv, p1 + tv, p0 + tv], "p_tick", [(0, 0)] * 4, (0, 1, 0), STONE)
+    for s in (-1, 1):
+        at(yaw, tr(s * (RA - 0.05), 0, CENTRE_Z) @ Matrix.Rotation(math.radians(90 * s), 4, "Y"))
+        cyl(yaw, 0.075, 0.0, 0.10, "p_bronze", 32, METAL)
+        at(yaw, Matrix.Identity(4))
+    return _finish_mirror("SM_Ch5_Mirror_N", base, yaw, _mirror_tilt(RA - 0.10))
+
+
 # Crank: faces +Y (Unity +Z): the player stands in front of it.
 AXLE_Z = 0.98
 AXLE_Y = 0.30
@@ -311,7 +552,12 @@ def build_crank():
 LOW_WHEEL_Z = 0.90      # A7 (P3.6): 1.04 -> 0.90, on a stone pier
 
 
-def build_crank_low():
+def build_crank_low(worn=False):
+    """worn (c5-look3, H1): the same geometry; the knob and the tyre, where hands go, polished bright, the hub and the
+    boss with dark oxide."""
+    import random
+    rng = random.Random(77)
+    hand = "p_brass_worn" if worn else "p_bronze"
     post = TBuf("Crank_Post")
     # A7 (P3.6): a squat dressed-stone pier (the chapter's limestone), not a slim post with a dark collar
     column_box(post, 0.29, 0.29, [(0.0, 0.10, "p_caster_dressed")])
@@ -326,8 +572,8 @@ def build_crank_low():
     W = LOW_WHEEL_Z
     at(wheel, tr(0, 0, W))
     ring(wheel, 0.255, 0.29, -0.018, 0.018, "p_bronze_dark", 72, METAL)   # A7: brass, not red (red = reconfigurable door)
-    lathe(wheel, [(0.30, -0.012, 0.30, 0.012, "p_bronze", -1, 0), (0.29, 0.012, 0.30, 0.012, "p_bronze", 1, 0),
-                  (0.29, -0.012, 0.30, -0.012, "p_bronze", -1, 0)], 72, METAL)   # a brass tyre on the rim's outside
+    lathe(wheel, [(0.30, -0.012, 0.30, 0.012, hand, -1, 0), (0.29, 0.012, 0.30, 0.012, hand, 1, 0),
+                  (0.29, -0.012, 0.30, -0.012, hand, -1, 0)], 72, METAL)   # a brass tyre on the rim's outside
     cyl(wheel, 0.06, -0.04, 0.035, "p_bronze", 32, METAL)
     cyl(wheel, 0.03, 0.035, 0.06, "p_bronze_dark", 24, METAL, bottom=False)
     for k in range(5):
@@ -336,11 +582,14 @@ def build_crank_low():
     # handle knob standing up on the rim (reads the turn), on the side away from the player (+Y = Unity +Z = front)
     at(wheel, tr(0, -0.272, W))
     cyl(wheel, 0.016, 0.018, 0.09, "p_bronze_dark", 20, METAL, bottom=False)
-    cyl(wheel, 0.032, 0.09, 0.14, "p_bronze", 24, METAL)
+    cyl(wheel, 0.032, 0.09, 0.14, hand, 24, METAL)
     at(wheel, Matrix.Identity(4))
+    if worn:
+        _oxide(post, rng, (0, 0, 0.81), (0, 0, 1), 0.10, 0.035, 7)
+        _oxide(wheel, rng, (0, 0, W - 0.04), (0, 0, 1), 0.06, 0.075, 6)
     ob_post = make(post)
     ob_wheel = make(wheel, (0, 0, W))
-    return "SM_Ch5_Crank_Low", [ob_post, ob_wheel]
+    return "SM_Ch5_Crank_Low" + ("_Worn" if worn else ""), [ob_post, ob_wheel]
 
 
 # Door frame (A4): bronze (Fixed doors) or red-lacquered bronze (Reconfigurable), swept round the opening with a
@@ -466,7 +715,46 @@ def _groove_ring(buf, hx, hy, e, z, up, key):
         buf.poly(q, key, [(p_.x / t[0], p_.y / t[1]) for p_ in q] if t else [(0, 0)] * 4, n, STONE)
 
 
-def build_caster(w, d, h):
+POLISH_W = 0.06
+
+
+def _polish_arris(buf, hx, hy, z0, z1):
+    """c5-look3 (H1's obelisk): the two faces' last POLISH_W m at the corner (+x, -y) (Unity +x, -z) become polished
+    stone (mode POLISH) between z0 and z1: the vertical arris toward the mirror. Coplanar, so the outline is unchanged."""
+    keep, add = [], []
+    for fi, f in enumerate(buf.faces):
+        pts = [V(buf.verts[j]) for j in f]
+        zs = [p_.z for p_ in pts]
+        n = (pts[1] - pts[0]).cross(pts[2] - pts[0]).normalized()
+        axis = 1 if n.x > 0.9 else (0 if n.y < -0.9 else None)      # the face's horizontal axis
+        if axis is None or len(pts) != 4 or min(zs) < z0 - 1e-4 or max(zs) > z1 + 1e-4:
+            keep.append(fi)
+            continue
+        uv = buf.uv0[fi]
+        key = buf.keys[fi]
+        ends = [p_[axis] for p_ in pts]
+        lo, hi = min(ends), max(ends)
+        cut = lo + POLISH_W if axis == 1 else hi - POLISH_W
+        def part(a, b):
+            q, u = [], []
+            for p_, t_ in zip(pts, uv):
+                other = next(k for k in range(4) if abs(pts[k].z - p_.z) < 1e-6 and abs(pts[k][axis] - p_[axis]) > 1e-6)
+                x = a if abs(p_[axis] - lo) < 1e-6 else b
+                f_ = (x - p_[axis]) / (pts[other][axis] - p_[axis])
+                r = V(p_)
+                r[axis] = x
+                q.append(r)
+                u.append(tuple(t_[i] + (uv[other][i] - t_[i]) * f_ for i in range(2)))
+            return q, u
+        body, edge = (part(cut, hi), part(lo, cut)) if axis == 1 else (part(lo, cut), part(cut, hi))
+        add.append((body, key, STONE, n))
+        add.append((edge, "p_polished", POLISH, n))
+    _keep_faces(buf, keep)
+    for ((q, u), key, mode, n) in add:
+        buf.poly(q, key, u, tuple(n), mode)
+
+
+def build_caster(w, d, h, arris=False):
     """A square pier whose silhouette is exactly the box: plan w (Unity x) x d (Unity z), height h (Unity y); origin =
     box centre (the level JSON gives casters as center + size).
     A7 (Ch5_A7_Plan P3.8): a Boullee pier in the chapter's limestone instead of A2's colour bands: a dressed plinth and
@@ -514,7 +802,9 @@ def build_caster(w, d, h):
             _groove_ring(buf, hx - ea, hy - ea, eb - ea, zb_, True, key)
         elif ea > eb:
             _groove_ring(buf, hx - eb, hy - eb, ea - eb, zb_, False, key)
-    return caster_name(w, d, h), [make(buf, (0, 0, H / 2))]
+    if arris:
+        _polish_arris(buf, hx, hy, plinth + g, shaft_top)
+    return caster_name(w, d, h) + ("_Arris" if arris else ""), [make(buf, (0, 0, H / 2))]
 
 
 DAIS_APOTHEM = 1.0        # = ShadowBridgeGameplayBuilder.DaisApothem (the collider octagon); nothing may stand out of it
@@ -532,11 +822,40 @@ def _oct(a):
     return [V((r * math.cos(math.pi / 8 + k * math.pi / 4), r * math.sin(math.pi / 8 + k * math.pi / 4), 0)) for k in range(8)]
 
 
-def build_dais(h):
+def _rough_band(buf, a, z0, z1, key, rng):
+    """c5-look3 (H1): a tooled shaft: courses of blocks, each face a fan of flat facets cut 0.4-2.8 cm INTO the octagon
+    (never proud of it); the block edges stay on it as crisp arrises, so neighbours and corners meet without gaps."""
+    t = P.tile(key) or (1.0, 1.0)
+    c = _oct(a)
+    nc = max(1, round((z1 - z0) / 0.42))
+    for k in range(8):
+        A0, B0 = c[k], c[(k + 1) % 8]
+        L = (B0 - A0).length
+        d, n = (B0 - A0) / L, ((A0 + B0) * 0.5).normalized()
+        for j in range(nc):
+            v0, v1 = z0 + (z1 - z0) * j / nc, z0 + (z1 - z0) * (j + 1) / nc
+            cuts = [0.0, L] if (j + k) % 2 else [0.0, L * 0.5, L]
+            for u0, u1 in zip(cuts[:-1], cuts[1:]):
+                nu, nv = (7, 5) if u1 - u0 > 0.6 else (4, 5)
+                g = [[(u0 + (u1 - u0) * i / nu, v0 + (v1 - v0) * m / nv,
+                       0.0 if i in (0, nu) or m in (0, nv) else rng.uniform(0.004, 0.028)) for m in range(nv + 1)]
+                     for i in range(nu + 1)]
+                pos = lambda q: A0 + d * q[0] + V((0, 0, q[1])) - n * q[2]
+                for i in range(nu):
+                    for m in range(nv):
+                        q = [g[i][m], g[i + 1][m], g[i + 1][m + 1], g[i][m + 1]]
+                        for tri in (((0, 1, 2), (0, 2, 3)) if rng.random() < 0.5 else ((0, 1, 3), (1, 2, 3))):
+                            buf.poly([pos(q[x]) for x in tri], key,
+                                     [((k * L + q[x][0]) / t[0], q[x][1] / t[1]) for x in tri], tuple(n), STONE)
+
+
+def build_dais(h, rough=False):
     """The mirror's dais: an octagonal limestone drum (apothem DAIS_APOTHEM) from the floor (z 0) up to h, where the
     mirror's round drum (r 1.0) stands. Like the casters, every detail is cut INTO the octagon (a dressed plinth and
     cap set off by sunk grooves, an ashlar shaft), so its outline is exactly the gameplay collider's.
     Origin = the base centre on the floor."""
+    import random
+    rng = random.Random(31)
     buf = TBuf("Dais")
     A, E = DAIS_APOTHEM, 0.03
     g = 0.04
@@ -550,6 +869,9 @@ def build_dais(h):
     bands.append((h - cap, h, 0.0, "p_plinth"))
     perim = 8 * 2 * A * math.tan(math.pi / 8)
     for (z0, z1, e, key) in bands:
+        if rough and key == "p_ashlar":
+            _rough_band(buf, A - e, z0, z1, key, rng)
+            continue
         t = P.tile(key) or (1.0, 1.0)
         c = _oct(A - e)
         s = 0.0
@@ -577,7 +899,39 @@ def build_dais(h):
     top = [p_ + V((0, 0, h)) for p_ in _oct(A)]
     t = P.tile("p_plinth") or (1.0, 1.0)
     buf.poly(top, "p_plinth", [(p_.x / t[0], p_.y / t[1]) for p_ in top], (0, 0, 1), STONE)
-    return dais_name(h), [make(buf)]
+    return dais_name(h) + ("_Rough" if rough else ""), [make(buf)]
+
+
+def build_lit_pilaster():
+    """c5-look3 (H1's far west bank): a pale dressed face on the compiled giant pilaster (1.2 m wide, 0.45 m proud): it
+    takes the mirror's light like a screen, so the obelisk's shadow is seen crossing it before it reaches the landing.
+    Origin = on the wall plane at the walkway's height, +y = out of the wall; it darkens into the moat."""
+    buf = TBuf("LitPilaster")
+    hw, y1 = 0.63, 0.49
+    for (z0, z1, key) in ((-6.0, -4.2, "p_lit3"), (-4.2, -2.8, "p_lit2"), (-2.8, -1.5, "p_lit1"), (-1.5, 6.0, "p_lit")):
+        box(buf, (-hw, 0.0, z0), (hw, y1, z1), key, skip=("-y", "-z") + (("+z",) if z1 < 6.0 else ()))
+    return "SM_Ch5_LitPilaster", [make(buf)]
+
+
+def build_nw_marker():
+    """c5-look3 (H1's north-west landing, reached only at night): what makes the player remember it by day. Origin = the
+    landing's centre (6 x 6 m, in the corner: walls at x = -3 and y = +3), z = 0 its top. A pale coping and a corner
+    quoin on its two exposed sides (over the moat, below the top), and above head height on the north wall a round
+    relief, a stone moon in a bronze rim, with no door under it. Never a collider."""
+    buf = TBuf("NWMarker")
+    e = 0.10
+    box(buf, (3.0, -3.0 - e, -0.42), (3.0 + e, 3.0, -0.004), "p_lit", skip=("-x",))
+    box(buf, (-3.0, -3.0 - e, -0.42), (3.0, -3.0, -0.004), "p_lit", skip=("+y", "+x"))
+    for (z0, z1, key) in ((-3.0, -1.6, "p_lit2"), (-1.6, -0.42, "p_lit1")):
+        box(buf, (2.3, -3.0 - e, z0), (3.0 + e, -3.0, z1), key, skip=("+y",))
+        box(buf, (3.0, -3.0, z0), (3.0 + e, -2.3, z1), key, skip=("-x", "-y"))
+    at(buf, tr(0.0, 3.0, 4.4) @ rot_x(90))                        # disc axis: out of the north wall (-y)
+    lathe(buf, [(1.32, 0.0, 1.32, 0.16, "p_brass", -1, 0), (1.18, 0.16, 1.32, 0.16, "p_brass", 1, 0),
+                (1.18, 0.05, 1.18, 0.16, "p_brass_dark", 1, 0)], 72, METAL)
+    prof = [(1.18 * math.sin(math.pi / 2 * k / 8), 0.05 + 0.16 * math.cos(math.pi / 2 * k / 8)) for k in range(9)]
+    lathe(buf, [(prof[k][0], prof[k][1], prof[k + 1][0], prof[k + 1][1], "p_lit", 1, 0) for k in range(8)], 72)
+    at(buf, Matrix.Identity(4))
+    return "SM_Ch5_H1_NWMarker", [make(buf)]
 
 
 def _keep_faces(buf, keep):
@@ -978,6 +1332,11 @@ def build_all(o):
     jobs.append(("pit", build_pit_corner_in, 0.6, None))
     # A4
     jobs.append(("crank", build_crank_low, 0.35, None))
+    # c5-look3: three instruments, H1's worn pieces, the west bank's pilaster, the north-west landing
+    jobs += [("mirror", build_mirror_h, 0.8, None), ("mirror", build_mirror_d, 0.8, None), ("mirror", build_mirror_n, 0.8, None),
+             ("crank", lambda: build_crank_low(worn=True), 0.35, None), ("dais", lambda: build_dais(1.7, rough=True), 0.3, None),
+             ("caster", lambda: build_caster(1.8, 1.8, 10.0, arris=True), 0.9, None),
+             ("free", build_lit_pilaster, 0.4, None), ("free", build_nw_marker, 0.4, None)]
     jobs.append(("frame", build_door_frame, 0.25, None))
     jobs.append(("frame", lambda: build_door_frame(red=True), 0.25, None))
     for (w, h, f, red) in o["frames"]:      # --frame WxHxF[:red]: other door sizes (the 2.2 m pair above is always built)
@@ -1009,6 +1368,8 @@ def main():
             occ[-1].location = (0, 0.0075, 0)
         elif kind == "mirror":
             occ.append(ground(z=DAIS_TOP))            # the drum stands on its dais (a separate prop)
+        elif kind == "free":
+            pass                                      # stands out of a wall over the moat: no ground
         elif kind != "pit":
             occ.append(ground(z=0.0))
         else:

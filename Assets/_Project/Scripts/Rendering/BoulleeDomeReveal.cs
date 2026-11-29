@@ -160,6 +160,8 @@ namespace NullSpace.Rendering
 
         public Phase State { get; private set; } = Phase.Waiting;
         public float Elapsed => m_T;
+        /// <summary>Held at <see cref="Elapsed"/> by <see cref="PreviewAt"/> (c5-look3: the seam follows it).</summary>
+        public bool Previewing => m_Preview;
         /// <summary>The hall's floor centre (world) and the trigger radius round it (tests).</summary>
         public Vector3 HallCentre => hallCentre;
         public float TriggerRadius => triggerRadius;
@@ -727,7 +729,7 @@ namespace NullSpace.Rendering
             m_Dark = t < 0f ? 0f : m_Timeline.Dark(t);
             float clock = t < 0f ? -1f : m_Timeline.StarClock(t);
             Shader.SetGlobalFloat(StarClockId, clock);
-            Shader.SetGlobalFloat(HoleClockId, HoleClock(clock));
+            Shader.SetGlobalFloat(HoleClockId, HoleClock(m_Timeline.HoleStarClock(clock)));   // c5-look3: after the anchors
             SetShaft(closed);
         }
 

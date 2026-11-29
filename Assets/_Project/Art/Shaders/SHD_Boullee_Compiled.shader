@@ -84,6 +84,10 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         _RtLampP5 ("Lamp 5 position (object), range", Vector) = (0, 0, 0, 1)
         _RtLampC5 ("Lamp 5 colour x intensity, softness^2", Vector) = (0, 0, 0, 0)
         _RtLampD5 ("Lamp 5 direction (object), spot", Vector) = (0, -1, 0, 0)
+        _Coffer ("c5-look3 coffer depth: dome radius, coffer depth (object units), amount (0 = off)", Vector) = (0, 1, 0, 0)
+        _CofferWell ("c5-look3: the coffers' backs (x albedo)", Color) = (1, 1, 1, 1)
+        _CofferKey ("c5-look3: direction of the sun's coffer from the dome centre (object), cosine of the reach", Vector) = (0, 1, 0, 1)
+        [HDR] _CofferGlint ("c5-look3: the light the coffers near it bounce", Color) = (0, 0, 0, 1)
         _RingClip ("C5M #58: dome ring throat clip radius (object units, per renderer while the dome is open; 0 = off)", Float) = 0
         _RingThroatO ("C5M #58: throat footprint centre (object), w = dome radius", Vector) = (0, 0, 0, 0)
         _RingThroatA ("C5M #58: throat axis a / half extent", Vector) = (0, 0, 0, 0)
@@ -112,6 +116,11 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         // C5M #57: the day look's dark phase (BoulleeDomeReveal): the star holes (TEXCOORD3.x > 0.5) glow x (1 + this) so
         // the small day holes read through the darkening grade and bloom (0 = off: every other moment / room)
         float _BoulleeHoleBoost;
+        // c5-look3 (Rendering/BoulleeHallAccents): one analytic, unshadowed spot on the shell (H1 at night: the moon on
+        // the north-west landing); colour.a = 0: off
+        float4 _BoulleePoolPos;      // world
+        float4 _BoulleePoolDir;      // direction the light travels, cosine of the outer angle
+        float4 _BoulleePoolColour;   // received light, on
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
@@ -142,6 +151,10 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             float4 _RtLampP3, _RtLampC3, _RtLampD3;
             float4 _RtLampP4, _RtLampC4, _RtLampD4;
             float4 _RtLampP5, _RtLampC5, _RtLampD5;
+            float4 _Coffer;
+            half4 _CofferWell;
+            float4 _CofferKey;
+            half4 _CofferGlint;
             float _RingClip;
             float4 _RingThroatO, _RingThroatA, _RingThroatB, _RingThroatU;
         CBUFFER_END
@@ -418,6 +431,26 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     half inside = t > 0.0 ? saturate((_BoulleeDomeHole.w - length(hit)) * 4.0 + 0.5) : 1.0h;
                     light += _BoulleeDomeMoonColour.rgb * (_BoulleeDomeMoon.w * inside * saturate(dot(ng, L)));
                     light += _BoulleeDomeSky.rgb * saturate(ng.y * 0.5 + 0.5);
+                }
+                // c5-look3: a coffered ring in the round (pivot = the dome centre, object space, so the closing does not
+                // matter): the rib arrises stay pale, the steps fall off into a warm grey back; only the coffers near the
+                // sun's opening bounce its light, on the faces turned toward it
+                [branch] if (_Coffer.z > 0.0)
+                {
+                    float3 po = TransformWorldToObject(input.positionWS);
+                    float rr = max(length(po), 1e-3);
+                    half d = (half)saturate((rr - _Coffer.x) / _Coffer.y);
+                    albedo *= lerp(half3(1.08h, 1.07h, 1.05h), _CofferWell.rgb, smoothstep(0.02h, 0.85h, d) * (half)_Coffer.z);
+                    half near = (half)smoothstep(_CofferKey.w, lerp(_CofferKey.w, 1.0, 0.7), dot(po / rr, _CofferKey.xyz));
+                    half facing = (half)saturate(dot(normalize(TransformWorldToObjectDir(ng)), normalize(_CofferKey.xyz * _Coffer.x - po)));
+                    light += _CofferGlint.rgb * (near * facing * facing * step(0.02h, d));
+                }
+                [branch] if (_BoulleePoolColour.a > 0.5)
+                {
+                    float3 L = _BoulleePoolPos.xyz - input.positionWS;
+                    L *= rsqrt(max(dot(L, L), 1e-4));
+                    half cone = (half)smoothstep(_BoulleePoolDir.w, lerp(_BoulleePoolDir.w, 1.0, 0.75), dot(-L, _BoulleePoolDir.xyz));
+                    light += _BoulleePoolColour.rgb * (cone * saturate(dot(ng, L) * 0.8 + 0.2));
                 }
                 half3 c = albedo * light * (1.0h - fres);
                 // probe reflection of the room for every stone, by its own roughness; the probe sees a baked room, so

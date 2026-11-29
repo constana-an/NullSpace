@@ -14,6 +14,9 @@ Shader "NullSpace/SHD_Boullee_Moon"
         [HDR] _Glow ("Glow (HDR)", Color) = (0.10, 0.13, 0.20, 1)
         _DiscDeg ("Disc angular radius (deg)", Range(0.2, 3)) = 1.1
         _GlowDeg ("Glow angular radius (deg)", Range(2, 40)) = 16
+        // c5-look3: 0 / 1 = the A11 look; H1 (BoulleeLevelStyle.AddMoon) draws the maria and a tighter aureole
+        _Mare ("c5-look3: maria (0 = a faint mottle, 1 = readable seas)", Range(0, 1)) = 0
+        _Aureole ("c5-look3: width of the bright aureole (x disc radius / 1.6)", Range(0.2, 1)) = 1
         _SkyDistance ("Distance from the camera (m, inside the far plane)", Float) = 140
         _MoonPeak ("BoulleeDomeReveal.MoonPeak (w at full open)", Float) = 0.10
         // C5M (H1 open dome, 2026-11-27): drawn only where the open-sky shell (SHD_Boullee_OpenSky) is the visible
@@ -46,6 +49,8 @@ Shader "NullSpace/SHD_Boullee_Moon"
                 float _GlowDeg;
                 float _SkyDistance;
                 float _MoonPeak;
+                float _Mare;
+                float _Aureole;
             CBUFFER_END
             float4 _BoulleeDomeMoon;
 
@@ -86,10 +91,13 @@ Shader "NullSpace/SHD_Boullee_Moon"
                 // maria: a soft mottle, darker toward one side (the disc is not a flat lamp)
                 float2 u = input.q / _DiscDeg;
                 half mare = (half)(0.78 + 0.22 * Noise(u * 2.3 + 7.1) - 0.10 * smoothstep(0.2, 1.0, Noise(u * 1.3 + 2.0)));
+                // a few large seas with soft shores: they must survive at the ~25 px the disc has on screen
+                half sea = (half)smoothstep(0.42, 0.62, 0.65 * Noise(u * 1.55 + 4.3) + 0.35 * Noise(u * 3.4 + 11.0));
+                mare = lerp(mare, 1.0h - 0.52h * sea, (half)_Mare);
                 half limb = (half)(0.85 + 0.15 * sqrt(saturate(1.0 - dot(u, u))));
                 // the glow: a narrow bright aureole and a wide faint one
                 float x = r / _GlowDeg;
-                half glow = (half)(exp(-r / (_DiscDeg * 1.6)) * 0.6 + exp(-x * x * 6.0) * 0.4) * (half)(1.0 - smoothstep(0.85, 1.0, x));
+                half glow = (half)(exp(-r / (_DiscDeg * 1.6 * _Aureole)) * 0.6 + exp(-x * x * 6.0) * 0.4) * (half)(1.0 - smoothstep(0.85, 1.0, x));
                 half3 c = _Disc.rgb * disc * mare * limb + _Glow.rgb * glow * (1.0h - disc);
                 return half4(c * input.k, 1);
             }
