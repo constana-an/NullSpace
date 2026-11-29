@@ -124,10 +124,13 @@ namespace NullSpace.EditorTools
             m_PendingDomes.Clear();
             NightRig(ctx, compiledRooms);
             TimeRig(ctx, compiledRooms);
+            BeamLook(ctx);                                         // C5M P2: after the time rig (it adds BoulleeBeamTime)
             BoulleeShadowHallStyle.Decorate(ctx, compiledRooms);
             BoulleeThroughViewSetup.Install(ctx, compiledRooms);   // A9: after the night rig, shadow hall and doors
             HallVariants(ctx);                                     // C5M: after the through-view rig and its probes
             WireDomes();                                           // C5M: the reveals learn the hall's looks and shafts
+            PaintLooks(ctx);                                       // C5M P7: the night bridge fragments' thin, dim paint
+            StyleObjects(ctx);                                     // C5M I4: boxes in light stone
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
         }
 
@@ -550,6 +553,10 @@ namespace NullSpace.EditorTools
             inlay.SetColor("_FilletColour", BandBronzeColour);
             inlay.SetColor("_RoomLight", BandDayLight);
             inlay.SetFloat("_Exposure", Exposure);
+            // C5M I4 (Playtest_Ch5_ExpertReview_v1 §2): W3 is the library; its band (the only rotatable room in Boullee
+            // levels) reads as book shelves instead of near-black panels. A refused turn still floods it red.
+            inlay.SetFloat("_Books", 1f);
+            inlay.SetColor("_BooksRef", BandInlayColour);
             EditorUtility.SetDirty(inlay);
             Material bronze = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}BandBronze", BandShader);
             bronze.SetTexture("_Tex", grain);
@@ -570,8 +577,25 @@ namespace NullSpace.EditorTools
                 else continue;
                 r.shadowCastingMode = ShadowCastingMode.Off;
             }
-            Debug.Log($"[BoulleeLevelStyle] {room.roomId}: safety band as stone inlay ({fills} fills, {lines} bronze lines)");
+            // C5M I4 (review: "a less saturated red disc"): the axis discs keep the rotation red's meaning in a muted
+            // oxblood bronze that sits in the stone instead of a flat signal-red sticker
+            Material disc = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}AxisDisc", BandShader);
+            disc.SetTexture("_Tex", grain);
+            disc.SetColor("_BaseColor", AxisDiscColour);
+            disc.SetFloat("_Metal", 1f);
+            disc.SetFloat("_Books", 0f);
+            disc.SetVector("_Fillet", Vector4.zero);
+            disc.SetColor("_RoomLight", BandDayLight);
+            disc.SetFloat("_Exposure", Exposure);
+            EditorUtility.SetDirty(disc);
+            int discs = 0;
+            foreach (Renderer r in geometry.GetComponentsInChildren<Renderer>(true))
+                if (r.name == "AxisDisc_Pos" || r.name == "AxisDisc_Neg") { r.sharedMaterial = disc; discs++; }
+            Debug.Log($"[BoulleeLevelStyle] {room.roomId}: safety band as stone inlay ({fills} fills, {lines} bronze lines, book shelves), {discs} bronze axis discs");
         }
+
+        /// <summary>C5M I4: the axis disc's muted oxblood bronze (the greybox disc is Signal Red).</summary>
+        public static readonly Color AxisDiscColour = new Color(0.32f, 0.18f, 0.13f);
 
         /// <summary>SHD_Boullee_Compiled's real-time lamp slots (_RtLampP/C/D 0..5).</summary>
         public const int MaxRtLamps = 6;
@@ -1149,6 +1173,106 @@ namespace NullSpace.EditorTools
             Light main = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .FirstOrDefault(l => l.type == LightType.Directional && l.transform.parent == null);
             new GameObject("BoulleeNightLight").AddComponent<BoulleeNightLight>().Configure(main, bounds.ToArray());
+        }
+
+        public const string GameplayBeamShader = "NullSpace/SHD_Boullee_GameplayBeam";
+        /// <summary>C5M P2: the gameplay beam by day (a thin warm-white ray, a = strength in SHD_Boullee_GameplayBeam)
+        /// and its strength at night (moon white).</summary>
+        public static readonly Color BeamDayColour = new Color(1f, 0.94f, 0.84f, 0.9f);
+        public const float BeamNightStrength = 0.75f;
+
+        /// <summary>
+        /// C5M P2 (Playtest_Ch5_ExpertReview_v1 §2: "the translucent pink prism reads as a UI marker, not sunlight"): the
+        /// gameplay beams (LightBeamSystem) draw as a thin ray with a soft core (SHD_Boullee_GameplayBeam), warm white by
+        /// day and moon white at night; BoulleeBeamTime swaps the material per renderer. Path, mesh and size unchanged.
+        /// </summary>
+        void BeamLook(LevelBuildContext ctx)
+        {
+            if (Shader.Find(GameplayBeamShader) == null) { Debug.LogWarning($"[BoulleeLevelStyle] {GameplayBeamShader} missing; greybox beams kept."); return; }
+            Material shaft = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}GameplayBeam", GameplayBeamShader);
+            shaft.SetFloat("_Spot", 0f);
+            shaft.SetColor("_BaseColor", BeamDayColour);
+            EditorUtility.SetDirty(shaft);
+            Material spot = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}GameplayBeamSpot", GameplayBeamShader);
+            spot.SetFloat("_Spot", 1f);
+            spot.SetColor("_BaseColor", BeamDayColour);
+            EditorUtility.SetDirty(spot);
+            UnityEngine.SceneManagement.Scene scene = ctx.Graph.gameObject.scene;
+            int n = 0;
+            foreach (NullSpace.Puzzles.LightBeamSystem beams in UnityEngine.Object.FindObjectsByType<NullSpace.Puzzles.LightBeamSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (beams.gameObject.scene != scene) continue;
+                BoulleeBeamTime time = beams.GetComponent<BoulleeBeamTime>() ?? beams.gameObject.AddComponent<BoulleeBeamTime>();
+                time.Configure(new Color(VariantMoonColour.r, VariantMoonColour.g, VariantMoonColour.b, BeamNightStrength));
+                time.ConfigureLook(BeamDayColour, shaft, spot);
+                n++;
+            }
+            if (n > 0) Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: {n} gameplay beam system(s) as thin warm / moon rays");
+        }
+
+        public const string AnamorphPaintShader = "NullSpace/SHD_Boullee_AnamorphPaint";
+        /// <summary>C5M P7: the night bridge figures whose paint is drawn thin and dim away from the eye (N5).</summary>
+        public static readonly string[] SoftPaintFigures = { "F_N_N" };
+        /// <summary>C5M P7: the line core (fraction of the 0.22 m bar), the rest of the bar's strength, and the strength
+        /// beyond 12 m of the eye (the far fragments project the bars several times wider, so the core stays slim).</summary>
+        public const float PaintCore = 0.25f, PaintFill = 0.1f, PaintFarDim = 0.22f;
+
+        /// <summary>
+        /// C5M P7 (Playtest_Ch5_ExpertReview_v1 §2: N5's big bright cyan fragments steal the room): the paint of the
+        /// figures in <see cref="SoftPaintFigures"/> is drawn with SHD_Boullee_AnamorphPaint while the figure is not real:
+        /// thin cores along each rail and plank (mapped back through the eye onto the bridge plane), a faint fill, dimmer
+        /// away from the eye, full again at the correct spot. Same meshes, same eye, same alignment tests.
+        /// </summary>
+        void PaintLooks(LevelBuildContext ctx)
+        {
+            if (ctx.Level.figures == null || ctx.Level.figures.Count == 0) return;
+            Shader shader = Shader.Find(AnamorphPaintShader);
+            if (shader == null) { Debug.LogWarning($"[BoulleeLevelStyle] {AnamorphPaintShader} missing; flat paint kept."); return; }
+            UnityEngine.SceneManagement.Scene scene = ctx.Graph.gameObject.scene;
+            var figures = UnityEngine.Object.FindObjectsByType<NullSpace.Puzzles.AnamorphFigure>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(f => f.gameObject.scene == scene).ToDictionary(f => f.Id);
+            foreach (NullSpace.Rooms.FigureLayout f in ctx.Level.figures)
+            {
+                if (!SoftPaintFigures.Contains(f.id) || !f.IsBridge || !figures.TryGetValue(f.id, out NullSpace.Puzzles.AnamorphFigure fig)) continue;
+                Vector3 along = f.to - f.from;
+                Vector3 side = Vector3.Cross(Vector3.up, along).normalized;
+                float planks = Mathf.Max(1, Mathf.RoundToInt(along.magnitude / AnamorphGameplayBuilder.PlankStep));
+                Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}AnamorphPaint_{f.id}", AnamorphPaintShader);
+                mat.SetVector("_Eye", f.eye);
+                mat.SetVector("_From", f.from);
+                mat.SetVector("_Along", along);
+                mat.SetVector("_Side", side);
+                mat.SetVector("_Bridge", new Vector4(f.width, AnamorphGameplayBuilder.BridgeBar, planks, 0f));
+                mat.SetFloat("_Core", PaintCore);
+                mat.SetFloat("_Fill", PaintFill);
+                mat.SetFloat("_FarDim", PaintFarDim);
+                EditorUtility.SetDirty(mat);
+                BoulleePaintLook look = fig.GetComponent<BoulleePaintLook>() ?? fig.gameObject.AddComponent<BoulleePaintLook>();
+                look.Configure(mat);
+                Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}/{f.id}: night paint thin and dim away from the eye (the paint is baked later; BoulleePaintLook takes it at run time)");
+            }
+        }
+
+        /// <summary>C5M I4 (review: "the boxes are navy plastic in a stone world"): movable boxes in a light dressed stone
+        /// (URP Lit; MovableBodyVisuals still tints _BaseColor for its flashes). Colliders untouched.</summary>
+        public static readonly Color BoxStoneColour = new Color(0.72f, 0.70f, 0.65f);
+
+        static void StyleObjects(LevelBuildContext ctx)
+        {
+            if (ctx.Objects.Count == 0) return;
+            string path = $"{GreyboxLevelStyle.MaterialsFolder}/{MaterialPrefix}BoxStone.mat";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.SetColor("_BaseColor", BoxStoneColour);
+            mat.SetFloat("_Smoothness", 0.12f);
+            mat.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(mat);
+            foreach (var (_, go) in ctx.Objects)
+                if (go.TryGetComponent(out Renderer r)) r.sharedMaterial = mat;
         }
 
         /// <summary>C5M: the main light's moon in a level-time night (a quarter of the day sun's 0.25 would not show

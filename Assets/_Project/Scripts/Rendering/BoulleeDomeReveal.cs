@@ -28,6 +28,11 @@ namespace NullSpace.Rendering
     /// open (until the last ring lands) and the camera (or a capture of this hall) is in the hall. The light through the opening is the moon at
     /// night, the sun by day. A ring whose upper edge is the zenith (H1's closed crown) is a cap: it closes from the axis
     /// outward. The look-up is only taken from a live input controller (autoplay robots drive the camera themselves).
+    /// C5M I1 (Playtest_Ch5_ExpertReview_v1 §2): the day look plays <see cref="BoulleeDomeTimeline.Day"/> (~18 s); its
+    /// camera lock lasts through the closing until the star ceiling is mostly lit (<see cref="BoulleeDomeTimeline.LockEnd"/>,
+    /// I1b), the view lowering to the hall over the last seconds and easing to rest exactly then (no jump at the hand-back). While the view is held, Jump / Interact / Confirm
+    /// (<see cref="PlayerInputController.CinematicSkipPressed"/>) skips to the end state (<see cref="Skip"/>). The night
+    /// look keeps its A12 timing.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed class BoulleeDomeReveal : MonoBehaviour
@@ -136,7 +141,7 @@ namespace NullSpace.Rendering
         // A12: the look-up (full motion only)
         PlayerInputController m_Input;
         PlayerCamera m_Camera;
-        bool m_Holding, m_CloseStarted;
+        bool m_Holding, m_CloseStarted, m_SkipArmed;
         float m_StartYaw, m_StartPitch, m_LookYaw, m_LookPitch;
         Vector3 m_LookDir, m_SweepAxis;
 
@@ -381,7 +386,7 @@ namespace NullSpace.Rendering
             m_Preview = true;
             m_T = t;
             m_Timeline.Reduced = false;
-            m_Timeline.ReturnSeconds = NightLook ? 0f : DayReturnSeconds;
+            ConfigureTimeline();
             Apply(t);
         }
 
@@ -432,10 +437,9 @@ namespace NullSpace.Rendering
             float hold = m_Timeline.HoldSeconds;
             if (!m_CloseStarted && m_T >= hold)
             {
-                // A12: the gaze is over: the closing (or the reduced fade) starts and the player has the view back,
-                // at the pitch the camera holds now (no snap back)
+                // A12: the gaze is over: the closing (or the reduced fade) starts; the night look gives the view back
+                // now (LockEnd = the hold), the day look keeps it until the ceiling is lit (C5M I1b)
                 m_CloseStarted = true;
-                ReleaseView();
                 if (m_Timeline.Reduced)
                 {
                     if (m_Director != null) m_Director.FadeThrough(m_Timeline.FadeOutSeconds, m_Timeline.FadeSeconds);   // the dome closes while black
@@ -448,7 +452,25 @@ namespace NullSpace.Rendering
                 m_T = Mathf.Min(m_T, hold + m_Timeline.FadeOutSeconds - 1e-3f);
             // the view is the hall's only while the player is in it (a teleport / respawn elsewhere ends the hold)
             if (m_Holding && (m_Player == null || !InTrigger(m_Player.FeetPosition))) ReleaseView();
-            if (m_Holding) DriveView(m_T);
+            if (m_Holding)
+            {
+                // C5M I1: skip (Jump / Interact / Confirm) while the view is held: a fresh press after the delay, with
+                // every skip key up first (a key held from before the moment, or pressed early, never skips)
+                if (m_Input != null && m_T >= BoulleeDomeTimeline.SkipDelaySeconds && !m_SkipArmed && !m_Input.CinematicSkipHeld)
+                    m_SkipArmed = true;
+                if (m_SkipArmed && m_Input != null && m_Input.CinematicSkipPressed)
+                {
+                    Skip();
+                    return;
+                }
+                DriveView(Mathf.Min(m_T, m_Timeline.LockEnd));
+                if (m_T >= m_Timeline.LockEnd)
+                {
+                    // at the pitch the camera holds now: the gaze pan has eased to rest (no snap back)
+                    ReleaseView();
+                    Debug.Log($"[Playtest] dome_release level={levelId} after={m_T:F1}");
+                }
+            }
             if (m_Timeline.Finished(m_T)) Finish(true);
             else Apply(m_T);
         }
@@ -464,8 +486,9 @@ namespace NullSpace.Rendering
             State = Phase.Playing;
             m_T = 0f;
             m_Timeline.Reduced = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
-            m_Timeline.ReturnSeconds = NightLook ? 0f : DayReturnSeconds;   // #57: the day look lifts back after the stars
+            ConfigureTimeline();
             m_CloseStarted = false;
+            m_SkipArmed = false;
             GameProgress.Current.MarkSeen(SeenId);
             if (!m_Timeline.Reduced) TakeView();   // A12: reduced motion never turns the camera
             Debug.Log($"[Playtest] dome_reveal level={levelId} reduced={m_Timeline.Reduced.ToString().ToLowerInvariant()} rings={rings.Length}");
@@ -475,6 +498,26 @@ namespace NullSpace.Rendering
             MembraneThroughView view = FindAnyObjectByType<MembraneThroughView>();
             if (hall != null && view != null) view.MarkRoomStale(hall);
             Started?.Invoke(m_Timeline.Reduced);
+        }
+
+        /// <summary>C5M I1: the active look's timing: the night look keeps A12's (34 s with its stars), the day look
+        /// plays <see cref="BoulleeDomeTimeline.Day"/> and lifts back to the day look after the stars (#57).</summary>
+        void ConfigureTimeline()
+        {
+            bool night = NightLook;
+            m_Timeline.CopyTiming(night ? new BoulleeDomeTimeline() : BoulleeDomeTimeline.Day(rings.Length));
+            m_Timeline.Rings = Mathf.Max(1, rings.Length);
+            m_Timeline.ReturnSeconds = night ? 0f : DayReturnSeconds;
+        }
+
+        /// <summary>C5M I1: skip the moment to its end state (closed dome, every star, no dark grade or star boost, the
+        /// throat drawn, the normal look, the view and input given back). False when it is not playing.</summary>
+        public bool Skip()
+        {
+            if (State != Phase.Playing) return false;
+            Debug.Log($"[Playtest] dome_skip level={levelId} after={m_T:F1}");
+            Finish(true);
+            return true;
         }
 
         void Finish(bool notify)
@@ -682,10 +725,13 @@ namespace NullSpace.Rendering
             if (m_Input != null) m_Input.Release(HoldReason);
         }
 
-        /// <summary>The view direction the presentation holds at <paramref name="t"/> (tests: before the close).</summary>
+        /// <summary>The view direction the presentation holds at <paramref name="t"/> (tests: before the close; the day
+        /// look's settle to the hall after <see cref="BoulleeDomeTimeline.SettleStart"/> is not included).</summary>
         public Vector3 GazeDirection(float t)
         {
-            float g = Mathf.Clamp01((t - m_Timeline.LookSeconds) / Mathf.Max(1e-3f, m_Timeline.GazeSeconds));
+            // C5M I1: the pan runs until the lock ends (night: the gaze; day: through the closing and the stars until the
+            // view starts settling back to the hall, I1b)
+            float g = Mathf.Clamp01((t - m_Timeline.LookSeconds) / Mathf.Max(1e-3f, m_Timeline.SettleStart - m_Timeline.LookSeconds));
             return Quaternion.AngleAxis(GazeSweep * g * g * (3f - 2f * g), m_SweepAxis) * m_LookDir;
         }
 
@@ -700,7 +746,19 @@ namespace NullSpace.Rendering
                 yaw = m_StartYaw + Mathf.DeltaAngle(m_StartYaw, m_LookYaw) * u;
                 pitch = Mathf.Lerp(m_StartPitch, m_LookPitch, u);
             }
-            else ToYawPitch(GazeDirection(t), out yaw, out pitch);
+            else if (t <= m_Timeline.SettleStart) ToYawPitch(GazeDirection(t), out yaw, out pitch);
+            else
+            {
+                // C5M I1b: the last seconds of the lock lower the view from the lit ceiling to the hall (toward its
+                // centre, pitched down), easing to rest at the hand-back: the pit rim and the bridges are in view. A quintic
+                // ease (zero speed and zero acceleration at the hand-back): the ~95 degree drop must come to rest softly.
+                ToYawPitch(GazeDirection(m_Timeline.SettleStart), out float gy, out float gp);
+                float u = Mathf.Clamp01((t - m_Timeline.SettleStart) / Mathf.Max(1e-3f, m_Timeline.LockEnd - m_Timeline.SettleStart));
+                u = u * u * u * (u * (u * 6f - 15f) + 10f);
+                ToYawPitch(m_LookDir, out float ly, out _);
+                yaw = gy + Mathf.DeltaAngle(gy, ly) * u;
+                pitch = Mathf.Lerp(gp, m_Timeline.SettlePitch, u);
+            }
             Transform body = m_Camera.Body;
             body.rotation = Quaternion.AngleAxis(yaw - body.eulerAngles.y, body.up) * body.rotation;
             m_Camera.SetPitch(pitch);
@@ -730,6 +788,8 @@ namespace NullSpace.Rendering
             }
         }
 
+        float m_GrindClose;
+
         void PlayGrind()
         {
             if (m_Audio == null)
@@ -738,6 +798,11 @@ namespace NullSpace.Rendering
                 m_Audio.playOnAwake = false;
                 m_Audio.spatialBlend = 0f;
                 m_Audio.volume = 0.55f;
+            }
+            if (m_Audio.clip == null || !Mathf.Approximately(m_GrindClose, m_Timeline.CloseSeconds))
+            {
+                // C5M I1: the day and night looks close at different speeds
+                m_GrindClose = m_Timeline.CloseSeconds;
                 m_Audio.clip = GrindClip(m_Timeline, 44100);
             }
             m_Audio.Play();

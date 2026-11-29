@@ -151,6 +151,10 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         // folded ring and cut through the open-sky shell. Object space, so the ring's fold scale does not matter.
         // The sun / moon coffer's throat (a square prism along the light through the opening) is dropped as a whole,
         // its collar between the dome and the clip radius too (a stray edge-on strip over the cornice otherwise).
+        // C5M P4 (Playtest_Ch5_ExpertReview_v1, the thin dashed lines in the open day sky): the throat is sheared along the
+        // sun, so its walls start a little INSIDE the dome's inner radius (the coffer frame's opening); those pieces
+        // (r in [R - 0.5, R]) survived the clip and, with the ring folded flat, read as edge-on dashed slivers against the
+        // open-sky shell. The throat footprint is now dropped from R - 0.5 m (only while the dome is open).
         void RingClip(float3 positionOS)
         {
             if (_RingClip <= 0.0) return;
@@ -159,7 +163,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             if (dot(_RingThroatU.xyz, _RingThroatU.xyz) > 0.5)
             {
                 float3 q = positionOS - _RingThroatO.xyz;
-                float rr = _RingThroatO.w + 0.01;
+                float rr = _RingThroatO.w - 0.5;
                 if (dot(positionOS, _RingThroatU.xyz) > 0.0 && r2 > rr * rr
                     && abs(dot(q, _RingThroatA.xyz)) <= 1.0 && abs(dot(q, _RingThroatB.xyz)) <= 1.0) discard;
             }

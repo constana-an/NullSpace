@@ -21,6 +21,11 @@
 //                   stone (_NightStone at least) with a moon-white lip and the dark contact band of its thickness, for
 //                   both rules, so the walkway always reads brighter than the pit. Day path unchanged (branch on the
 //                   global). A surface that is fog takes SHD_Boullee_NightFog instead (Rendering/BoulleeNightFog).
+//   night edge (B2 fix) the slab's outline at night is analytic: Puzzles/ShadowSurface packs the shadow polygons the cells
+//                   are made from (_ShadowPolys, Spatial/ShadowEdgeField); EdgeMargin is the signed distance to the inner
+//                   envelope of the cells' staircase (> 0 = the whole cell under the pixel is solid). The slab ends there
+//                   and the lip lies just inside it: straight, anti-aliased, never wider than the collider. Without
+//                   polygons (count 0) the mask-only edge as before.
 // Hand-written HLSL (project rule: no Shader Graph).
 Shader "NullSpace/SHD_Boullee_ShadowSurface"
 {
@@ -63,6 +68,8 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
         _FogLayer ("Pit fog layer", Float) = 0
         _NightStone ("B2 night: the slab's moon-white stone (linear radiance, before exposure)", Color) = (0.20, 0.22, 0.27, 1)
         _NightLip ("B2 night: the slab's lip", Color) = (0.50, 0.55, 0.66, 1)
+        [NoScaleOffset] _ShadowPolys ("B2 fix: shadow polygons' half-planes (set per renderer)", 2D) = "black" {}
+        _ShadowPolyCount ("B2 fix: polygon rows in _ShadowPolys (set per renderer; 0 = mask-only edge)", Float) = 0
     }
     SubShader
     {
@@ -82,6 +89,7 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
             SAMPLER(sampler_linear_clamp);
             TEXTURE2D(_SlabTex); SAMPLER(sampler_SlabTex);
             TEXTURE2D(_SlabTrim);
+            TEXTURE2D_FLOAT(_ShadowPolys);   // B2 fix: Spatial/ShadowEdgeField rows (9 texels: 8 half-planes + bbox)
             float _BoulleeNight;       // B2: global (Rendering/BoulleeNightLight)
             float _BoulleeCapturing;   // A14: set by Rendering/BoulleeThroughViewRig while a film / probe capture renders
             CBUFFER_START(UnityPerMaterial)
@@ -113,6 +121,7 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 float _FogLayer;
                 half4 _NightStone;
                 half4 _NightLip;
+                float _ShadowPolyCount;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; };
@@ -168,6 +177,27 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 float2 h0 = (i - 0.5 + w1 / g0) / n, h1 = (i + 1.5 + w3 / g1) / n;
                 return g0.y * (g0.x * Walk(float2(h0.x, h0.y), channel) + g1.x * Walk(float2(h1.x, h0.y), channel))
                      + g1.y * (g0.x * Walk(float2(h0.x, h1.y), channel) + g1.x * Walk(float2(h1.x, h1.y), channel));
+            }
+
+            // B2 fix: Spatial/ShadowEdgeField.Margin (same arithmetic): signed metres to the inner envelope of the solid
+            // cells' staircase (> 0: the whole cell under q is solid), exact within ShadowEdgeField.Reach of an edge
+            float EdgeMargin(float2 q, bool lightRule)
+            {
+                float w = lightRule ? 1e4 : -1e4;
+                int n = (int)_ShadowPolyCount;
+                for (int k = 0; k < n; k++)
+                {
+                    float4 bb = LOAD_TEXTURE2D(_ShadowPolys, int2(8, k));
+                    if (any(q < bb.xy - 1.5) || any(q > bb.zw + 1.5)) continue;   // ShadowEdgeField.SkipMetres
+                    float m = -1e9;
+                    [unroll] for (int i = 0; i < 8; i++)
+                    {
+                        float4 e = LOAD_TEXTURE2D(_ShadowPolys, int2(i, k));
+                        m = max(m, dot(e.xy, q) - e.z + (lightRule ? -e.w : e.w));
+                    }
+                    w = lightRule ? min(w, m) : max(w, -m);
+                }
+                return w;
             }
 
             // distance along the light from p to the nearest caster (slab test against the boxes grown by 0.4 m so
@@ -274,6 +304,17 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                     float gl = length(gw);
                     axial = gl > 1e-3 ? smoothstep(0.97, 0.995, max(abs(gw.x), abs(gw.y)) / gl) : 0.0;
                 }
+                // B2 fix: at night the slab's outline is analytic (EdgeMargin): the slab ends on the inner envelope of the
+                // cells, anti-aliased over a pixel, so it is straight and never drawn beyond the collider
+                bool night = _BoulleeNight > 0.5;
+                bool exact = night && _ShadowPolyCount > 0.5;
+                float margin = 0.0;
+                float aa = max(pixel * 0.6, 1e-4);
+                if (exact)
+                {
+                    margin = EdgeMargin(p.xz, lightFloor);
+                    shade = min(shade, (float)saturate(margin / aa + 0.5));
+                }
                 // signed distance to the border in metres (+ on the slab) for the edge line and the contact band
                 float sg = max(length(float2(ddx(wide), ddy(wide))) / max(pixel, 1e-5), 1e-3);
                 float dEdge = uni < 0.0 ? (wide - 0.5) / sg : (uni > 0.5 ? 10.0 : -10.0);
@@ -294,7 +335,6 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 // A11 (lead review of iter4): the slab is the shadow continuing across the pit, so it is as bright as the
                 // banks' floor in the pier's shadow (the baked bounce of the sunlit hall), not a black strip
                 slab *= lightFloor ? _MainLightColor.rgb * 0.6h + ambient : (ambient + _MainLightColor.rgb * 0.05h) * _ShadeGain;
-                bool night = _BoulleeNight > 0.5;
                 if (night) slab = max(slab, _NightStone.rgb * lerp(1.0h, value, 0.5h) * joint);
                 // the walkable boundary: a thin cool Fresnel line on the slab side (stronger at grazing angles)
                 half graze = 0.45h + 0.55h * pow(1.0h - saturate(abs(view.y)), 2.0h);
@@ -323,6 +363,9 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 // A14 (Ch5_A14_Plan P1.2): no thin lines in a film / probe capture (sub-texel there: they aliased into a
                 // jagged rule that the swap frame then dropped); the soft penumbra alone marks the border, as at a distance
                 half lines = 1.0h - (half)saturate(_BoulleeCapturing);
+                // B2 fix: the night lip is the band just inside the analytic outline (inside the collider), not the soft
+                // field's rim (that traced the cells' staircase: a jagged lip)
+                if (exact) edgeLine = (half)(saturate(margin / aa + 0.5) * saturate((min(ew, 0.3) - margin) / aa + 0.5));
                 edgeLine *= lines;
                 if (night) slab = lerp(slab, _NightLip.rgb, edgeLine * graze);
                 else if (!lightFloor) slab = lerp(slab, slab * _EdgeGain * lerp(half3(1, 1, 1), _EdgeColor.rgb / max(dot(_EdgeColor.rgb, half3(0.3h, 0.5h, 0.2h)), 1e-3h), 0.15h), edgeLine * graze);
@@ -350,7 +393,10 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                     // the slab's thickness seen over its edge: a dark contact band on the pit side
                     float cw = max(_ContactMetres, pixel * 1.5);
                     half contact = (dEdge < 0.0 && dEdge > -cw * 1.5) ? (1.0h - smoothstep(cw * 0.5, cw * 1.5, -dEdge)) : 0.0h;
-                    contact *= axial * (1.0h - bankNear) * lines;
+                    contact *= axial * (1.0h - bankNear);
+                    // B2 fix: outside the analytic outline (a pit-side band, smooth like the lip)
+                    if (exact) contact = (half)(saturate(-margin / aa + 0.5) * (1.0 - smoothstep(cw * 0.5, cw * 1.5, -margin)));
+                    contact *= lines;
                     voidRgb = lerp(voidRgb, half3(0.012h, 0.011h, 0.010h), contact);
                     voidA = max(voidA, contact * 0.9h);
                 }
