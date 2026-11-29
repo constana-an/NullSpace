@@ -387,9 +387,14 @@ namespace NullSpace.Rendering
                 m_Director.PuzzleReset += OnPuzzleReset;
                 m_Director.ZoneReset += OnZoneReset;
             }
+            m_DecidedNight = NightLook;
             if (ShouldPlay(GameProgress.Current.HasSeen(ActiveSeenId), ReplayRequested)) Fold();
             else Finish(false);
         }
+
+        // Ch5 review: the look the play-or-not decision was last made for (re-decided only when the look really changes,
+        // not when a capture re-evaluates it)
+        bool m_DecidedNight;
 
         void OnDestroy()
         {
@@ -455,8 +460,9 @@ namespace NullSpace.Rendering
                 m_LastNight = night;
                 // Ch5 review: a hall with both looks opens the dome again for the look whose moment is unseen (the
                 // first night), and closes it for a look already seen (back to day) - never while playing or filming
-                if (HasBothLooks && !m_Preview && !m_Capturing && State != Phase.Playing)
+                if (HasBothLooks && !m_Preview && !m_Capturing && State != Phase.Playing && night != m_DecidedNight)
                 {
+                    m_DecidedNight = night;
                     bool want = ShouldPlay(GameProgress.Current.HasSeen(ActiveSeenId), ReplayRequested);
                     if (want && State == Phase.Done) Fold();
                     else if (!want && State == Phase.Waiting) Finish(false);
