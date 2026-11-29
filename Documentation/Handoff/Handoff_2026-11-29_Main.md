@@ -14,7 +14,7 @@
 
 | 位置 | 分支 | HEAD | 说明 |
 |---|---|---|---|
-| `~/Dev/NullSpace` | `main` | 见 §2 | 用户的新会话正在这里修 bug（2026-11-28 20:18 起，未提交，改的是穹顶过场：`BoulleeDomeReveal` / `BoulleeDomeTimeline` / `SHD_Boullee_OpenSky` 等 6 个文件） |
+| `~/Dev/NullSpace` | `main` | `4ea2ecd` | **有用户新会话的大量未提交改动**（2026-11-28 20:18–22:36，117 个文件，见 §2） |
 | `~/Dev/NullSpace-ch6-w3` | `int-all` | `d57ef3f` | **集成分支，全量已绿**，待合进 main（§2） |
 | `~/Dev/NullSpace-c5-monument-art` | `c5-monument-art` | `90dfa21` | 第 5 章美术线（会话 nullspace-76），**已收口**，内容都在 `int-all` 里 |
 | `~/Dev/NullSpace-ch6-w1` | `ch5-fixes` | `487f824` | 第 5 章结局 / 提示修复，已在 `int-all` 里 |
@@ -24,12 +24,52 @@
 
 上面这几个工作区，确认分支已在 main 里之后都可以用 `git worktree remove` 删掉；不加 `--force`，删之前先看有没有未提交文件。各自的 `Library` 很大。
 
-## 2. 第一件事：把 `int-all` 合进 main
+## 2. 第一件事：主工作区的未提交改动 + 合并 `int-all`
+
+### 2.1 主工作区里的改动（用户新会话做的，lead 没验证过）
+
+`git status` 有 117 个文件：19 个源码 / 数据 / 文档，98 个 `CompiledBoullee/Level_C5_Monument/**` 编译房间。内容按评审编号：
+- **结局 B1（另一版）**：`ChapterOutroDirector` 的第 5 章片尾留在 N5 衣冠冢球内（r < 19.75 m，剔除开着）；白天从 N6 短暂淡出跨进 N5，夜里从星盘升起；`PuzzleDirector` 的 `FadeAlpha` 改为跟随片尾。测试 `ChapterOutroTests`。
+- **穹顶过场**：`BoulleeDomeReveal` / `BoulleeDomeTimeline` / `SHD_Boullee_OpenSky`，太阳盘可放大、日冕从盘边起算。测试 `BoulleeDomeReveal{,Play}Tests`。
+- **文案**：
+  - 镜子动词 / 曲柄提示（I2）。
+  - 夜间提示、入夜被拒提示（I8）。
+  - 区域名 `zone.ch5.*`：南庭·日晷入口 / 中央星穹大厅 / 西翼·图书馆 / 东翼·尺度亭园 / 地下墓室 / 北翼·牛顿衣冠冢（I3，走 `zones[].nameKey`）。
+  - 尺寸不符连接提示 `toast.linkedSizeLocked`（I5）。
+  - 改了这些就要重建字体子集（ttf、`UI_Font_Corpus.txt`）。
+- **外观**（`BoulleeLevelStyle`、`BoulleeRooms.json`、`DoorNameplate`、`AnamorphFigure`、`BoulleeBeamTime`、`HUDController`）：
+  - I4：W3 轴盘、Box_D/E 换材质。
+  - I5：门下铜条。
+  - I8：穹顶檐口 5 颗星钉。
+  - P2：光束改成昼暖夜冷。
+  - P3：转过的门牌保持正立。
+  - P6：N6 出口垫改成石台。
+  - P7：远处夜间碎片压暗。
+- **关卡 JSON**（`gen_c5_monument.py` → `Level_C5_Monument.json`）：
+  - 东翼画廊窗改成平视高度，并在南北墙加窗，能看到 E3 / E4。
+  - I7：N5 南门正中的屏风降到 15.0 m，两侧仍是 16.5 m。
+  - 加了 `RedDoorSpotted → Connect` 提示。
+  - 改的是会影响碰撞的数据，编译房间已重编，但求解器 / `--check` / 落脚检查 / 指纹都**没确认跑过**。
+
+### 2.2 和 `int-all` 的冲突（重点）
 
 `int-all`（`d57ef3f`）= main `caf9f4a` + `ch6-int2` + `ch6-int`（#59 夹具修复）+ `ch5-fixes` + 美术 `90dfa21`。
-- 全量 PlayMode **663/663**（3 个分片 258 / 192 / 213），EditMode 3877/3877，冒烟 155/155，第 5 章 + Boullée 48/48。
-- 场景指纹：和 main 共有的 58 个场景里，57 个逐字节相同；`Level_C5_Monument` 只有 5 行外观差异，碰撞完全相同。另外新增两个沙盒 `Sandbox_SnowInn_Ice_01`、`Sandbox_SnowInn_TwoFace_01`。
-- **为什么还没合**：主工作区有用户新会话未提交的穹顶改动，正好和美术线的 I1 / I1b（穹顶节奏）改的是同一批文件。顺序：新会话先提交自己的改动 → `git merge --no-ff d57ef3f` → 在穹顶文件上解冲突，两边意图都要保住：美术线的 18 s 节奏、跳过、松手安全亮度，加上新会话的太阳盘改动 → 跑 `Tools/verify.sh` + 第 5 章与 Boullée 的相关类。冲突只要动到运行时代码，就要再跑一次全量（先问用户）。
+- 测试：全量 PlayMode **663/663**（3 个分片 258 / 192 / 213），EditMode 3877/3877，冒烟 155/155，第 5 章 + Boullée 48/48。
+- 场景：57 / 58 个场景逐字节相同，C5 碰撞相同；另外新增 `Sandbox_SnowInn_{Ice,TwoFace}_01`。
+
+**`int-all` 和 §2.1 修的是同一份评审**（`Playtest_Ch5_ExpertReview_v1.md`）。上一轮 lead 派 subagent 做了 B1 / I1–I5 / I8 / P1 / P2 / P4 / P7，用户新会话又独立做了一遍。两边重叠在 14 个源码文件和 26 个编译房间（E2 / E3 / E4 / N4 / S2 / S3 / W3，含 @Night）。两版不同的地方：
+- **结局**：`int-all` = 淡黑后切进 **H1 大厅**的固定机位（白天南轴正对称，是用户当时选的；夜里东南角仰望），慢推 9 s；新会话 = 留在 **N5 衣冠冢**里。
+- **区域名**：`int-all` 是 入口 / 穹顶厅 / 图书馆 / 亭园 / 墓室 / 衣冠冢；新会话用的是更长的名字（见上）。
+- **穹顶**：`int-all` 是 18.1 s 节奏、可跳过、松手时有安全亮度；新会话改的是太阳盘。
+- **I4 / I5 / I8 / P2 / P7**：两边各有实现。
+- **I7 N5 屏风**：只有新会话改了（lead 当时建议不动）。`Level_C5_Monument.json` 只在新会话改过，`int-all` 没碰它。
+
+**建议顺序**：
+1. 先问用户：每个重叠项要哪一版，尤其是结局在 H1 还是 N5、区域名用哪套。
+2. 把新会话的改动在新分支上逐个路径提交，比如 `ch5-review-b`，不要直接提交到 main。
+3. 合并分两步：先 `git merge --no-ff d57ef3f` 进 main（这一步干净，`int-all` 是 main 的后代，已全绿），再把 `ch5-review-b` 合进来，按用户的选择解冲突。
+4. 编译房间按最终的关卡 JSON 和风格重编（`Tools/Blender/ch5/boullee/compile_level.sh Level_C5_Monument`），不要手挑两边的 fbx。
+5. 验证：`gen_c5_monument.py --check`、第 5 章求解器测试、指纹（C5 的 `Collision/` 会因为窗和屏风而变，其余 57 个场景必须不变）、`verify.sh` + 第 5 章 / Boullée / ChapterOutro 相关类。动到了 `PuzzleDirector` 这种共享运行时，所以还要跑全量 PlayMode（先问用户）。
 
 ## 3. 这一轮做完的事（2026-11-27 晚 → 11-28）
 
@@ -74,8 +114,8 @@
 
 ## 4. 待办（按顺序）
 
-1. **§2 合并**，然后在 main 上做 Release 构建：`check_player_log.py --max-greybox 0 --expect-dome Level_C5_Monument`，再跑构建内 `-autoplay` 整链 + `-autoplay -night`（不开窗口）。
-2. **用户在新会话修 bug**（用户 2026-11-28 说要修很多），修完再做第 3、4 项。
+1. **§2 合并**（先问用户重叠项选哪版），然后在 main 上做 Release 构建：`check_player_log.py --max-greybox 0 --expect-dome Level_C5_Monument`，再跑构建内 `-autoplay` 整链 + `-autoplay -night`（不开窗口）。
+2. **继续修 bug**：用户会陆续报，逐个派人修、验收。修完再做第 3、4 项。
 3. **在构建里复查画面**（开窗口，先问用户）：两个结局、白天和夜晚的穹顶过场、D2 / H1 / N5 夜间。
 4. **录视频**（开窗口、有声音，先问用户）：`Tools/c5_milestone.sh day-record` 与 `night-record`，`-recordFps 60`（30 会触发 #55），依次录、不要并行；然后 `encode`（ffprobe 校验通过才删帧）、`check`；录完 `open` 两段视频。输出 `Screenshots/c5_video/Ch5_Monument_{DayEnding,DayNight}_v2.mp4`。录之前确认磁盘剩余 ≥ 10 GB。
 5. 第 6 章：用户试玩三个沙盒（`-level Sandbox_SnowInn_{Melt,Ice,TwoFace}_01` 只在 Development 构建可用），按反馈调冰参数等；然后做其余四个机制（③ 水位与倒影、④ 积雪配重、⑥ 脚印重放、⑦ 暖光障子；风险见契约附录：③④ 要能站人的移动平台，⑦ 要新的拾取系统）。
