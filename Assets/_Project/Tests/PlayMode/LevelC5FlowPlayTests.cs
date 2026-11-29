@@ -1,0 +1,364 @@
+using System.Collections;
+using System.IO;
+using System.Linq;
+using NullSpace.Core;
+using NullSpace.Puzzles;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace NullSpace.Tests.PlayMode
+{
+    /// <summary>
+    /// Chapter 5 flow (user 2026-11-29) on <c>Level_C5_Monument</c>:
+    /// <list type="bullet">
+    /// <item>the day ending's "return to the hall" keeps the world (latches, time), lands on the hall's south platform,
+    /// and Continue (a reload) lands there again; "replay from the start" clears it; the night ending offers neither;</item>
+    /// <item>the hall's three lock ticks and the crypt door's crescent follow the latches, with the HUD lines;</item>
+    /// <item>the east wing's E4 crescent flashes only when E4 eclipses E1's moon disc at night.</item>
+    /// </list>
+    /// The endings are reached by teleporting onto the goals, and the latches are set directly: earning them is the
+    /// robots' job (<c>LevelC5MonumentPlayTests</c>, <c>LevelC5NightPlayTests</c>).
+    /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class LevelC5FlowPlayTests : LevelRobotFixture
+    {
+        protected override string SceneName => LevelC5MonumentAutoplay.Id;
+
+        static readonly Vector3 DayGoal = new Vector3(0f, 8f, 126f), NightGoal = new Vector3(0f, 7.3f, 99.5f);
+        /// <summary>cp_h's spawn in the world: Room_H1 at y −9, the spawn 9 m up on the south platform.</summary>
+        static readonly Vector3 HallSpawn = new Vector3(0f, 0f, -12f);
+
+        UiLanguage m_Language;
+        RotationComfort m_Comfort;
+
+        public override void Setup()
+        {
+            base.Setup();
+            m_Language = UiText.Language;
+            m_Comfort = ComfortSettings.Rotation;
+            UiText.Language = UiLanguage.English;
+            ComfortSettings.Rotation = RotationComfort.Smooth;
+            s_Lines.Clear();
+            Application.logMessageReceived += OnLog;
+        }
+
+        public override void TearDown()
+        {
+            Application.logMessageReceived -= OnLog;
+            UiText.Language = m_Language;
+            ComfortSettings.Rotation = m_Comfort;
+            base.TearDown();
+        }
+
+        static NightDirector Night => NightDirector.Active;
+        static PowerLatch Latches => Graph.Latch;
+        static CheckpointDirector Checkpoints => Object.FindAnyObjectByType<CheckpointDirector>();
+
+        static void Latch(params string[] ids)
+        {
+            Graph.RestoreLatches(ids);
+            Assert.AreEqual(ids.Length, Latches.LatchedCount);
+        }
+
+        IEnumerator CompleteAt(Vector3 goal, bool night)
+        {
+            if (night) Night.SetTimeForTest(TimeOfDay.Night);
+            Motor.Teleport(goal, Quaternion.identity);
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Complete, ChapterOutroDirector.MoveSeconds + 4f);
+            Assert.AreEqual(PuzzleState.Complete, Puzzle.State);
+            Assert.AreEqual(night, Puzzle.NightEnding);
+            yield return WaitUntil(() => Menu.ChapterCompleteVisible, 2f);
+            Assert.IsTrue(Menu.ChapterCompleteVisible);
+        }
+
+        static bool CheckpointStored(out string json) =>
+            CheckpointStore.TryLoad(Checkpoints.LevelId, Checkpoints.LayoutHash, out json);
+
+        // ------------------------------------------------------------------------------------ return to the hall
+
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator DayEnding_ReturnToHall_KeepsTheWorld_AndContinueLandsInTheHall()
+        {
+            yield return LoadAndSettle();
+            string start = World();
+            ChangeTheWorld();
+            yield return null;
+            string solved = World();
+            Assert.AreNotEqual(start, solved);
+            StringAssert.Contains("F_S1,F_S2,F_W1", solved);
+            StringAssert.Contains("M_H=30.00", solved);
+            yield return CompleteAt(DayGoal, night: false);
+            Assert.IsTrue(Menu.ReturnToExploreVisible, "the day ending offers the hall");
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch5"), "the chapter is completed as before");
+            Assert.IsTrue(CheckpointStored(out _), "the completed world is kept as the hall checkpoint");
+
+            Menu.ChooseReturnToExplore();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && !Puzzle.FadingIn, 4f);
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+            Assert.AreEqual(1, Puzzle.ReturnCount);
+            Assert.IsFalse(Puzzle.Outro.IsPlaying, "the camera is back on the player");
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual("Room_H1", RoomName);
+            Assert.Less(Vector3.Distance(Motor.FeetPosition, HallSpawn), 0.6f, $"on the south platform (feet {Motor.FeetPosition})");
+            Assert.AreEqual(2, Latches.LatchedCount, "the mechanisms stay");
+            Assert.AreEqual(solved, World(), "every solved puzzle stays");
+            Assert.IsTrue(Latches.IsLatched("Sensor_W4") && Latches.IsLatched("Plate_E5"));
+            Assert.AreEqual(TimeOfDay.Day, Night.Current);
+            StringAssert.Contains("Back in the domed hall", Hud.ToastText);
+            Assert.AreEqual(LevelC5MonumentAutoplay.Id, GameProgress.Current.CurrentLevel, "Continue opens chapter 5");
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch5"), "still completed");
+            Assert.IsTrue(CheckpointStored(out string json));
+            StringAssert.Contains("\"cp_h\"", json);
+
+            // Continue = the level loaded again: the stored hall checkpoint, the latches with it.
+            yield return LoadAndSettle();
+            Assert.AreEqual("cp_h", Checkpoints.LoadedCheckpoint);
+            Assert.AreEqual("Room_H1", RoomName);
+            Assert.AreEqual(2, Latches.LatchedCount, "the latches come back with it");
+            Assert.AreEqual(solved, World(), "and every solved puzzle");
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+            yield return AssertCanMove();
+        }
+
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator DayEnding_MainMenuThenContinue_AlsoLandsInTheHall()
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return CompleteAt(DayGoal, night: false);
+            // No choice made (Main Menu / quit from the band): the level still continues in the hall.
+            yield return LoadAndSettle();
+            Assert.AreEqual("cp_h", Checkpoints.LoadedCheckpoint);
+            Assert.AreEqual(3, Latches.LatchedCount);
+            Assert.AreEqual(LevelC5MonumentAutoplay.Id, GameProgress.Current.CurrentLevel);
+        }
+
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator DayEnding_ReplayFromStart_ClearsEverything()
+        {
+            yield return LoadAndSettle();
+            string start = World();
+            ChangeTheWorld();
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return CompleteAt(DayGoal, night: false);
+            Menu.ChooseReplayFromStart();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && !Puzzle.FadingIn, 4f);
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+            Assert.AreEqual(0, Puzzle.ReturnCount);
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual("Room_S1", RoomName, "the level start");
+            Assert.AreEqual(0, Latches.LatchedCount, "no latches");
+            Assert.AreEqual(start, World(), "the whole world is back at its start");
+            Assert.AreEqual(TimeOfDay.Day, Night.Current);
+            Assert.IsFalse(File.Exists(CheckpointStore.FilePath), "no checkpoint");
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch5"), "the completion record stays");
+
+            yield return LoadAndSettle();
+            Assert.IsNull(Checkpoints.LoadedCheckpoint, "Continue starts from the entrance");
+            Assert.AreEqual(0, Latches.LatchedCount);
+        }
+
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator NightEnding_IsUnchanged_NoReturn_CheckpointCleared()
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return CompleteAt(NightGoal, night: true);
+            Assert.IsFalse(Menu.ReturnToExploreVisible, "the night ending keeps its screen");
+            Assert.IsFalse(Puzzle.CanReturnToExplore);
+            Menu.ChooseReturnToExplore();
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual(PuzzleState.Complete, Puzzle.State, "ignored");
+            Assert.IsFalse(File.Exists(CheckpointStore.FilePath), "cleared on completion as before");
+        }
+
+        // ------------------------------------------------------------------------------------ hall lock marks
+
+        [UnityTest, AllowStuck("teleported around the hall")]
+        public IEnumerator HallMarks_FollowTheLatches_CryptMoonLightsWhenAllThree()
+        {
+            yield return LoadAndSettle();
+            NightLockMarkers marks = NightLockMarkers.Active;
+            Assert.IsNotNull(marks);
+            Assert.AreEqual("Socket_H1_D", marks.DoorSocketId);
+            Assert.AreEqual(3, marks.Ticks.Count);
+            CollectionAssert.AreEquivalent(LevelC5NightAutoplay.Locks, marks.Locks);
+            CollectionAssert.AreEquivalent(new[] { "W", "E", "D" }, marks.LockZones);
+            RoomShell hall = Graph.Rooms.First(r => r.RoomId == "Room_H1");
+            foreach (MeshRenderer r in marks.Ticks.Append(marks.Moon))
+            {
+                Assert.IsTrue(r.transform.IsChildOf(hall.transform), r.name);
+                Assert.IsNull(r.GetComponent<Collider>(), $"{r.name}: no collider");
+                Assert.IsTrue(r.bounds.center.z > -16.05f && r.bounds.center.z < -15.9f, $"{r.name} on the south wall's hall face ({r.bounds.center})");
+                Assert.Less(Mathf.Abs(r.bounds.center.x - 11f), 3f, $"{r.name} by the crypt door");
+            }
+            Assert.IsEmpty(hall.GetComponentsInChildren<Collider>(true).Where(c => c.name.StartsWith("NightLock")), "renderers only");
+            // Geography: the west wing's tick lies west of the east wing's.
+            MeshRenderer west = marks.Ticks[marks.Locks.ToList().IndexOf("Sensor_W4")], east = marks.Ticks[marks.Locks.ToList().IndexOf("Plate_E5")];
+            Assert.Less(west.bounds.center.x, east.bounds.center.x);
+            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.Carved)) && Is(marks.Moon, MonumentGlyphs.Carved), "all carved at the start");
+
+            Latch("Sensor_W4");
+            yield return null;
+            yield return null;
+            Assert.IsTrue(Is(west, MonumentGlyphs.SunLit));
+            Assert.IsTrue(Is(east, MonumentGlyphs.Carved));
+            Assert.IsTrue(Is(marks.Moon, MonumentGlyphs.Carved));
+            Assert.IsFalse(marks.AllLatched);
+
+            // Near the crypt door by day: which wings are still unlit.
+            Motor.Teleport(marks.DoorSill + new Vector3(-1.5f, 0f, 2f), Quaternion.identity);
+            yield return WaitUntil(() => marks.ApproachCount == 1, 2f);
+            Assert.AreEqual(1, marks.ApproachCount);
+            StringAssert.StartsWith("Light all three mechanisms, then return to the hall through the crypt door: night will fall. Still unlit: ", Hud.ToastText);
+            StringAssert.Contains("EAST SCALE PAVILIONS", Hud.ToastText);
+            StringAssert.Contains("LOWER CRYPT", Hud.ToastText);
+            StringAssert.DoesNotContain("WEST LIBRARY", Hud.ToastText, "the lit wing is not listed");
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual(1, marks.ApproachCount, "once per approach");
+
+            Latch(LevelC5NightAutoplay.Locks); // the last lock latches by day, wherever the player is
+            yield return null;
+            yield return null;
+            Assert.AreEqual(1, marks.AllLitCount);
+            Assert.IsTrue(marks.AllLatched);
+            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.SunLit)));
+            Assert.IsTrue(Is(marks.Moon, MonumentGlyphs.MoonLit), "the crypt door's crescent lights");
+            Assert.AreEqual("All three mechanisms are lit. Return to the hall through the crypt door and night will fall.", Hud.ToastText);
+            UiText.Language = UiLanguage.Chinese;
+            Assert.AreEqual("三处机关都已点亮。从墓室门回到大厅，就会入夜。", Hud.ToastText);
+            UiText.Language = UiLanguage.English;
+
+            // Walk off and back: the approach line now says the same.
+            Motor.Teleport(HallSpawn, Quaternion.identity);
+            yield return WaitSeconds(0.3f);
+            Motor.Teleport(marks.DoorSill + new Vector3(-1.5f, 0f, 2f), Quaternion.identity);
+            yield return WaitUntil(() => marks.ApproachCount == 2, 2f);
+            StringAssert.StartsWith("All three mechanisms are lit", Hud.ToastText);
+
+            // A full restart releases the latches: carved again, and no "all lit" line.
+            Puzzle.RequestRestart(); // only queued: still Playing until the next Update
+            yield return WaitUntil(() => Puzzle.ResetCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.AreEqual(1, Puzzle.ResetCount);
+            yield return null;
+            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.Carved)) && Is(marks.Moon, MonumentGlyphs.Carved));
+            Assert.AreEqual(1, marks.AllLitCount);
+        }
+
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator HallMarks_LoadedLatches_LightTheMarksWithoutTheLine()
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return CompleteAt(DayGoal, night: false); // saves the hall checkpoint with all three
+            yield return LoadAndSettle();
+            NightLockMarkers marks = NightLockMarkers.Active;
+            Assert.AreEqual("cp_h", Checkpoints.LoadedCheckpoint);
+            Assert.IsTrue(marks.AllLatched);
+            Assert.IsTrue(Is(marks.Moon, MonumentGlyphs.MoonLit));
+            Assert.AreEqual(0, marks.AllLitCount, "a load lights the marks but is not 'the last one just latched'");
+        }
+
+        /// <summary>Within rounding: a material colour goes through gamma / linear on the way in and out.</summary>
+        static bool Is(Renderer r, Color expected)
+        {
+            Color c = r.sharedMaterial.GetColor("_BaseColor");
+            return Mathf.Abs(c.r - expected.r) < 1e-3f && Mathf.Abs(c.g - expected.g) < 1e-3f && Mathf.Abs(c.b - expected.b) < 1e-3f;
+        }
+
+        /// <summary>Solved puzzles off their start state: a real figure, a turned mirror, a scaled room, two locks.</summary>
+        static void ChangeTheWorld()
+        {
+            Latch("Sensor_W4", "Plate_E5");
+            AnamorphSystem.Find().ApplyRealFigures(new[] { "F_S1", "F_S2", "F_W1" });
+            MirrorSystem.Find().ApplyYaws(new System.Collections.Generic.Dictionary<string, float> { { "M_H", 30f } });
+            Graph.Rooms.First(r => r.RoomId == "Room_E2").PlaceSavedScale(ScaleLevel.Double);
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>Everything a checkpoint keeps (the solved state), without the player.</summary>
+        static string World()
+        {
+            CheckpointDirector cp = Checkpoints;
+            WorldSnapshot s = WorldSnapshot.Capture(Graph, MovableBody.All, cp.Layout, cp.LevelId, cp.LayoutHash, null, null, 0f, default);
+            string yaws = string.Join(",", MirrorSystem.Find().CaptureYaws().OrderBy(p => p.Key).Select(p => $"{p.Key}={p.Value:F2}"));
+            // Discovery also grows by standing in a room, so it is not part of "kept".
+            return string.Join("\n", s.StateText().Split('\n').Where(l => !l.StartsWith("discovered ")))
+                   + "\nmirrors " + yaws + "\nfigures " + string.Join(",", AnamorphSystem.Find().CaptureRealFigures())
+                   + "\nlatched " + string.Join(",", Latches.Sorted()) + "\ntime " + Night.Current;
+        }
+
+        // ------------------------------------------------------------------------------------ eclipse glyphs
+
+        [UnityTest]
+        public IEnumerator EclipseGlyph_E4FlashesOnlyWhenE4EclipsesTheMoonAtNight()
+        {
+            yield return LoadAndSettle();
+            var glyphs = Object.FindAnyObjectByType<EclipseGlyphs>();
+            Assert.IsNotNull(glyphs);
+            RoomShell e1 = Graph.Rooms.First(r => r.RoomId == "Room_E1"), e4 = Graph.Rooms.First(r => r.RoomId == "Room_E4");
+            Assert.IsTrue(glyphs.WatchGlyph.transform.IsChildOf(e1.transform), "beside E1's moon disc");
+            Assert.IsTrue(glyphs.ActGlyph.transform.IsChildOf(e4.transform), "on E4's wall (scales with the room)");
+            Assert.AreEqual(glyphs.WatchGlyph.GetComponent<MeshFilter>().sharedMesh.vertexCount,
+                glyphs.ActGlyph.GetComponent<MeshFilter>().sharedMesh.vertexCount, "the same crescent");
+            Assert.IsNull(glyphs.WatchGlyph.GetComponent<Collider>());
+            Assert.IsNull(glyphs.ActGlyph.GetComponent<Collider>());
+            Assert.AreEqual(e1.transform.TransformPoint(10f, 0.75f, -2.4f).x, glyphs.WatchGlyph.bounds.center.x, 0.05f, "on E1's east wall face");
+            Assert.AreEqual(e4.transform.TransformPoint(-4f, 3.1f, 2f).x, glyphs.ActGlyph.bounds.center.x, 0.05f, "on E4's west wall face");
+            LightSensor disc = Object.FindObjectsByType<LightSensor>(FindObjectsSortMode.None).First(s => s.Id == "Sensor_E1_Moon");
+            var beams = Object.FindAnyObjectByType<LightBeamSystem>();
+
+            // By day ×2 changes nothing on the glyph.
+            yield return ScaleE4(e4, beams, ScaleLevel.Double);
+            Assert.AreEqual(0, glyphs.FlashCount, "day: no flash");
+            yield return ScaleE4(e4, beams, ScaleLevel.One);
+
+            // Nightfall (immediate recompute) lights the disc, no flash.
+            Night.SetTimeForTest(TimeOfDay.Night);
+            yield return WaitSeconds(0.6f);
+            Assert.IsTrue(disc.IsActive, "the moon reaches E1's disc at ×1");
+            Assert.AreEqual(0, glyphs.FlashCount);
+
+            // ×½ leaves the moon on the disc: no flash.
+            yield return ScaleE4(e4, beams, ScaleLevel.Half);
+            Assert.IsTrue(disc.IsActive);
+            Assert.AreEqual(0, glyphs.FlashCount);
+
+            // ×2 eclipses it: the E4 crescent flashes, then settles back to carved.
+            yield return ScaleE4(e4, beams, ScaleLevel.Double);
+            Assert.IsFalse(disc.IsActive, "×2 blocks the moon");
+            Assert.AreEqual(1, glyphs.FlashCount);
+            Assert.IsTrue(Is(glyphs.WatchGlyph, MonumentGlyphs.Carved), "E1's stays carved");
+            yield return WaitSeconds(EclipseGlyphs.FlashSeconds + 0.2f);
+            Assert.IsFalse(glyphs.Flashing);
+            Assert.IsTrue(Is(glyphs.ActGlyph, MonumentGlyphs.Carved));
+            StringAssert.Contains("eclipse_glyph", LogTail());
+        }
+
+        static IEnumerator ScaleE4(RoomShell e4, LightBeamSystem beams, ScaleLevel level)
+        {
+            e4.PlaceSavedScale(level);
+            Physics.SyncTransforms();
+            beams.Recompute();
+            float peak = 0f;
+            var glyphs = Object.FindAnyObjectByType<EclipseGlyphs>();
+            for (float end = RobotTime + 1f; RobotTime < end;)
+            {
+                yield return null;
+                peak = Mathf.Max(peak, glyphs.FlashLevel);
+            }
+            if (glyphs.FlashCount > 0 && level == ScaleLevel.Double) Assert.Greater(peak, 0.5f, "it visibly flashes");
+        }
+
+        static readonly System.Collections.Generic.List<string> s_Lines = new System.Collections.Generic.List<string>();
+        static void OnLog(string message, string stack, LogType type)
+        {
+            if (message != null && message.StartsWith(PlaytestLog.Prefix)) s_Lines.Add(message);
+        }
+        static string LogTail() => string.Join("\n", s_Lines);
+    }
+}

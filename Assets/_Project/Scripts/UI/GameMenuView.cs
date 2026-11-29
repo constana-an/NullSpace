@@ -31,6 +31,9 @@ namespace NullSpace.UI
         Label m_ChapterTitle, m_ChapterSubtitle, m_ChapterStats;
         Label m_NewBest;
         Button m_ChapterContinue;
+        // Post-game (user 2026-11-29): "return to the hall" and "replay from the start" on a chapter-complete screen
+        // whose level has a return point (chapter 5's day ending). Created at runtime before MAIN MENU.
+        Button m_ChapterReturn, m_ChapterReplay;
         // Ch4: "restart level" (levels with zones only; second click confirms). Created at runtime next to reset.
         Button m_Restart;
         bool m_RestartArmed;
@@ -66,6 +69,9 @@ namespace NullSpace.UI
                                               && Chapters.Of(level.LevelId) != null;
 
         bool InSequence => level != null && level.InSequence;
+
+        /// <summary>Post-game: the chapter-complete screen offers "return to the hall" / "replay from the start".</summary>
+        public bool ReturnToExploreVisible => ChapterCompleteVisible && puzzle != null && puzzle.CanReturnToExplore;
 
         /// <summary>The completion screen's title: "PROTOTYPE COMPLETE" outside the level sequence.</summary>
         public string CompleteTitle => m_CompleteTitle != null ? m_CompleteTitle.text : "";
@@ -118,6 +124,12 @@ namespace NullSpace.UI
             m_ChapterSubtitle = root.Q<Label>("chapter-complete-subtitle");
             m_ChapterStats = root.Q<Label>("chapter-complete-stats");
             m_ChapterContinue = root.Q<Button>("chapter-continue");
+            Button chapterMenu = root.Q<Button>("chapter-mainmenu");
+            if (chapterMenu != null)
+            {
+                m_ChapterReturn = root.Q<Button>("chapter-return") ?? InsertBefore(chapterMenu, "chapter-return");
+                m_ChapterReplay = root.Q<Button>("chapter-replay") ?? InsertBefore(chapterMenu, "chapter-replay");
+            }
             Bind(root, "pause-resume", ChooseResume);
             Bind(root, "pause-undo", ChooseUndo);
             Bind(root, "pause-reset", ChooseReset);
@@ -139,6 +151,8 @@ namespace NullSpace.UI
             Bind(root, "pause-settings", ChooseSettings);
             Bind(root, "chapter-continue", ChooseChapterContinue);
             Bind(root, "chapter-mainmenu", ChooseMainMenu);
+            Bind(root, "chapter-return", ChooseReturnToExplore);
+            Bind(root, "chapter-replay", ChooseReplayFromStart);
             ApplyTexts(root);
             m_Settings = new SettingsView(root);
             m_Settings.Closed += OnSettingsClosed;
@@ -163,6 +177,18 @@ namespace NullSpace.UI
             SetText(root, "complete-mainmenu", UiText.Get("pause.mainMenu"));
             SetText(root, "complete-quit", UiText.Get("menu.quit"));
             SetText(root, "chapter-mainmenu", UiText.Get("pause.mainMenu"));
+            SetText(root, "chapter-return", UiText.Get("chapter.returnToHall"));
+            SetText(root, "chapter-replay", UiText.Get("chapter.replayFromStart"));
+        }
+
+        /// <summary>A button styled like <paramref name="sibling"/>, inserted just before it, hidden until needed.</summary>
+        static Button InsertBefore(Button sibling, string name)
+        {
+            var button = new Button { name = name };
+            foreach (string cls in sibling.GetClasses()) button.AddToClassList(cls);
+            sibling.parent.Insert(sibling.parent.IndexOf(sibling), button);
+            button.style.display = DisplayStyle.None;
+            return button;
         }
 
         void OnLanguageChanged()
@@ -269,6 +295,25 @@ namespace NullSpace.UI
             if (next == null || next.Levels.Count == 0) return;
             Debug.Log($"[GameMenu] Continue to chapter {next.Id}");
             LevelFlow.LoadLevel(next.Levels[0]);
+        }
+
+        /// <summary>
+        /// Post-game (chapter 5 day ending): back to the hall's south platform, every mechanism and solved puzzle kept;
+        /// the night line can still be explored. Continue lands there too.
+        /// </summary>
+        public void ChooseReturnToExplore()
+        {
+            if (puzzle == null || !puzzle.CanReturnToExplore) return;
+            Debug.Log("[GameMenu] Return to the hall");
+            puzzle.RequestReturnToExplore();
+        }
+
+        /// <summary>Post-game: the whole level from its start (checkpoint cleared, Day, no stars, no latches).</summary>
+        public void ChooseReplayFromStart()
+        {
+            if (puzzle == null || !puzzle.IsComplete) return;
+            Debug.Log("[GameMenu] Replay from the start");
+            puzzle.RequestRestart();
         }
 
         void OnDestroy()
@@ -388,6 +433,9 @@ namespace NullSpace.UI
                 if (night) stats += "\n" + UiText.Get("chapter.nightLineComplete");
                 m_ChapterStats.text = stats;
             }
+            bool explore = puzzle != null && puzzle.CanReturnToExplore;
+            foreach (Button b in new[] { m_ChapterReturn, m_ChapterReplay })
+                if (b != null) b.style.display = explore ? DisplayStyle.Flex : DisplayStyle.None;
             ChapterInfo next = Chapters.NextChapter(chapter);
             if (m_ChapterContinue != null)
             {

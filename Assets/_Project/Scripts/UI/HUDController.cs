@@ -156,6 +156,9 @@ namespace NullSpace.UI
             NightDirector.NightFell -= OnNightFell;
             NightDirector.StarLit -= OnNightStar;
             NightDirector.NightRefused -= OnNightRefused;
+            NightLockMarkers.Approached -= OnNightLocksApproached;
+            NightLockMarkers.AllLit -= OnNightLocksAllLit;
+            if (puzzle != null) puzzle.ReturnedToExplore -= OnReturnedToExplore;
             if (discovery != null) discovery.Discovered -= OnSpotted;
             if (m_Anamorph != null) m_Anamorph.FigureReal -= OnFigureReal;
             if (m_Mirrors != null)
@@ -208,9 +211,12 @@ namespace NullSpace.UI
             NightDirector.NightFell += OnNightFell;
             NightDirector.StarLit += OnNightStar;
             NightDirector.NightRefused += OnNightRefused;
+            NightLockMarkers.Approached += OnNightLocksApproached; // Ch5 rule C at the crypt door (user 2026-11-29)
+            NightLockMarkers.AllLit += OnNightLocksAllLit;
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
             if (puzzle != null)
             {
+                puzzle.ReturnedToExplore += OnReturnedToExplore;
                 puzzle.Undone += OnUndone;
                 puzzle.UndoRejected += OnUndoRejected;
             }
@@ -845,6 +851,29 @@ namespace NullSpace.UI
         // Rule C kept the crypt door a day door: say how many wings it still waits for.
         void OnNightRefused(int missing, int total) =>
             ShowToast(info: true, () => UiText.Get("night.refused", missing, total));
+
+        // Ch5 rule C at the night door (user 2026-11-29): near the crypt door by day, which wings are still unlit (or that
+        // all are and the way into the night is down and back up); the moment the last lock latches, the same.
+        void OnNightLocksApproached(IReadOnlyList<string> missing) =>
+            ShowToast(info: true, () => NightLocksText(missing), ToastSeconds * 2f);
+
+        void OnNightLocksAllLit() => ShowToast(info: true, () => UiText.Get("night.locks.ready"), ToastSeconds * 2f);
+
+        string NightLocksText(IReadOnlyList<string> missing)
+        {
+            if (missing == null || missing.Count == 0) return UiText.Get("night.locks.ready");
+            NightLockMarkers markers = NightLockMarkers.Active;
+            var names = new List<string>();
+            foreach (string id in missing)
+            {
+                string zone = markers != null ? markers.ZoneOfLock(id) : "";
+                names.Add(m_ZoneNames != null && !string.IsNullOrEmpty(zone) ? m_ZoneNames.ZoneName(zone) : id);
+            }
+            return UiText.Get("night.locks.status", string.Join(UiText.Get("scanner.separator"), names));
+        }
+
+        void OnReturnedToExplore(string checkpointId) =>
+            ShowToast(info: true, () => UiText.Get("toast.returnedToHall"), ToastSeconds * 2f);
 
         void ShowToast(bool info, Func<string> render, float seconds = ToastSeconds)
         {

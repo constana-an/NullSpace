@@ -24,7 +24,9 @@ namespace NullSpace.Puzzles
     ///  - <b>Load</b>: in <c>Start</c> (after <see cref="PuzzleDirector"/> took the level-start snapshot, before the first
     ///    frame renders) a stored checkpoint of this level with the same layout hash is applied through
     ///    <see cref="PuzzleDirector.RestoreCheckpoint"/>. Anything wrong → one warning, level start.
-    ///  - <b>Clear</b>: level completion; restart level (<see cref="PuzzleDirector.RequestRestart"/>); New Game
+    ///  - <b>Clear</b>: level completion (except the day ending of a level with a <see cref="PostGameReturn"/> point,
+    ///    which saves the completed world on that checkpoint instead, and saves it again when the player returns there);
+    ///    a whole-level reset (Reset / "play again" from the completion screen); restart level (<see cref="PuzzleDirector.RequestRestart"/>); New Game
     ///    (<see cref="LevelFlow.NewGame"/>).
     ///  - After a zone reset the landing checkpoint saves the reset state (even if it was the last one saved).
     ///  - <see cref="CurrentZone"/>: zone of the player's room; the last known zone while in no room.
@@ -118,6 +120,7 @@ namespace NullSpace.Puzzles
             m_Puzzle.Completed += OnCompleted;
             m_Puzzle.PuzzleReset += OnPuzzleReset;
             m_Puzzle.ZoneReset += OnZoneReset;
+            m_Puzzle.ReturnedToExplore += OnReturnedToExplore;
             m_Respawn = m_Player.GetComponent<PlayerRespawn>();
             if (m_Respawn != null)
             {
@@ -143,6 +146,7 @@ namespace NullSpace.Puzzles
             m_Puzzle.Completed -= OnCompleted;
             m_Puzzle.PuzzleReset -= OnPuzzleReset;
             m_Puzzle.ZoneReset -= OnZoneReset;
+            m_Puzzle.ReturnedToExplore -= OnReturnedToExplore;
         }
 
         bool TryLoadStored()
@@ -184,6 +188,9 @@ namespace NullSpace.Puzzles
 
         void OnPuzzleReset()
         {
+            // A whole-level reset is the level start: a stored checkpoint (the post-game hall save, or one a test left)
+            // must not bring the old world back on Continue. Zone resets and Undo never get here.
+            CheckpointStore.Clear();
             m_Reached.Clear();
             ForgetSaved();
         }
@@ -198,11 +205,47 @@ namespace NullSpace.Puzzles
             CurrentZone = ZoneOfPlayer(fresh: true) ?? CurrentZone;
         }
 
-        void OnCompleted(GoalZone _)
+        void OnCompleted(GoalZone goal)
         {
+            // Post-game (user 2026-11-29): the day ending of a level with a return point keeps the completed world, on
+            // the return checkpoint, so Continue lands in the hall with every mechanism kept.
+            Volume hall = ReturnVolume(goal);
+            if (hall != null)
+            {
+                SaveForced(hall, "completion");
+                return;
+            }
             CheckpointStore.Clear();
             LastSaved = null;
             Debug.Log($"[Checkpoint] Cleared on completion of {LevelId}");
+        }
+
+        /// <summary>The return point's volume for a completion through <paramref name="goal"/>; null = clear as before.</summary>
+        Volume ReturnVolume(GoalZone goal)
+        {
+            NightDirector night = NightDirector.Active;
+            if (goal == null || (night != null && goal == night.NightGoal)) return null; // the night ending is unchanged
+            string id = PostGameReturn.CheckpointFor(Layout.levelId);
+            return id != null ? m_Volumes.Find(v => v.Layout.id == id) : null;
+        }
+
+        /// <summary>
+        /// "Return to the hall": the player stands on the return checkpoint with the world as it was. Saved at once
+        /// (not on the next settled frame), so quitting right away still continues here.
+        /// </summary>
+        void OnReturnedToExplore(string checkpointId)
+        {
+            Volume volume = m_Volumes.Find(v => v.Layout.id == checkpointId);
+            if (volume == null) return;
+            CurrentZone = volume.Zone;
+            m_Reached[volume.Zone] = volume.Layout.id;
+            SaveForced(volume, "return");
+        }
+
+        void SaveForced(Volume volume, string reason)
+        {
+            Save(volume);
+            Debug.Log($"[Checkpoint] Saved on {reason} of {LevelId} at {volume.Layout.id}");
         }
 
         Volume VolumeAtFeet()
