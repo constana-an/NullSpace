@@ -221,6 +221,11 @@ def main():
     img, stats = bake_ao([objs["lm"]], [objs["occ"]] if "occ" in objs else [],
                          [objs[k] for k in ("vx", "vault") if k in objs], rig, res, samples)
     bake_s = time.time() - tb
+    # C5M look pass (W3's book niches): the recessed rows keep at least bookAoFloor x their case front's AO
+    groups = getattr(B["vx"], "_book_groups", None)
+    if groups and "vx" in objs:
+        tot, up = C.book_light_floor(objs["vx"], groups, cfg.get("bookAoFloor", 0.85))
+        print(f"BAKE book AO floor: {up} of {tot} corners raised")
     C.save_exr(img, os.path.join(out, "Light.exr"))
     if "fx" in objs:
         objs["fx"].hide_render = False
@@ -271,6 +276,7 @@ def main():
                     openings=[o[0] for o in R.openings()], size=dict(x=R.sx, y=R.H, z=R.sy),
                     report=rig.get("report", {}), bakeStats=stats, bakeType="AO", dynamic=True,
                     rtLamps=rig["rtLamps"], rtAmbient=rig["rtAmbient"], rtBounce=rig["rtBounce"],
+                    rtExterior=rig.get("rtExterior", []),
                     samples=samples, bakeSeconds=round(bake_s, 1), totalSeconds=round(time.time() - t_start, 1))
     if cfg.get("night"):
         manifest["night"] = True

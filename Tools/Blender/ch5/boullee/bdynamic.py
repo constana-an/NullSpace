@@ -40,6 +40,31 @@ P.KEYS.setdefault("practical_lens_day", (P.FLAT, "#2A2016", None))    # C5M I4: 
 P.KEYS.setdefault("practical_lens_night", (P.FLAT, "#2A1C10", None))
 
 
+# C5M look pass (2026-11-29): the pavilions' outside (E2 / E3 / E4 seen from E1's windows) and their stone motifs.
+# Finish 4 = EXTERIOR (SHD_Boullee_Compiled): a run-time room's outside face is lit by the manifest's rtExterior (a sun
+# from outside + a sky), never by the room's own lamps.
+EXTERIOR = 4
+for _k, _v in (("ext_wall", (P.TEX["Ashlar"], "#B4B0A8", P.ASHLAR_MODULE)), ("ext_plinth", (P.TEX["Ashlar"], "#8E8A83", P.ASHLAR_MODULE)),
+               ("ext_cornice", (P.TEX["Smooth"], "#C4C0B8", 1.5)), ("ext_band", (P.TEX["Smooth"], "#E2DED4", 1.5)),
+               ("ext_dark", (P.TEX["Dark"], "#3A3836", 1.2))):
+    P.KEYS.setdefault(_k, _v)
+    P.FINISH[_k] = EXTERIOR
+# W3's sky slit (finish 5 = SLIT, SHD_Boullee_Compiled): reveals that catch the outside sun as the room turns, and a sky
+# that stays dim, but for a bright line round its outer edge, until the slit faces the light
+SLIT = 5
+P.KEYS.setdefault("slit_stone", (P.TEX["Smooth"], "#C4BEB2", 1.5))
+P.KEYS.setdefault("slit_sky", (P.FLAT, "#8FB2DC", None))
+P.KEYS.setdefault("slit_sky_night", (P.FLAT, "#3A4A70", None))
+P.KEYS.setdefault("slit_rim", (P.FLAT, "#DCE8F6", None))
+P.KEYS.setdefault("slit_rim_night", (P.FLAT, "#7C92C4", None))
+for _k in ("slit_stone", "slit_sky", "slit_sky_night"):
+    P.FINISH[_k] = SLIT
+P.KEYS.setdefault("door_stone", (P.TEX["Dark"], "#6A6560", 1.6))      # E3: the one block round the small red door
+P.FINISH.setdefault("door_stone", P.HONED)
+P.KEYS.setdefault("pale_path", (P.TEX["Smooth"], "#FAF6EC", 1.5))   # E4: the light stone band between the doors
+P.FINISH.setdefault("pale_path", P.HONED)
+
+
 def accent_key(colour):
     """C5M I4: a flush glazed frieze in the accent colour (restrained mineral glaze in stone, never a neon bar)."""
     k = "accent_%02x%02x%02x" % tuple(int(round(max(0.0, min(1.0, c)) * 255 * 0.075)) for c in colour)
@@ -50,7 +75,9 @@ KEYS = {"levelId", "roomId", "form", "night", "floor", "fieldKey", "axisKey", "b
         "ringRadius", "ringWidth", "lanternDrop", "lanternSize", "lampIntensity", "lampColour", "lampSoft",
         "nightLampIntensity", "nightLampColour", "doorLampIntensity", "moonSpill", "ambient", "bounce",
         "aoDistance", "corniceHeight", "corniceDepth", "cofferDepth", "fixtureParts", "keepFixtures", "doorLamps",
-        "accent", "dayDoorLampIntensity", "practicals", "windowFill"}
+        "accent", "dayDoorLampIntensity", "practicals", "windowFill",
+        # C5M look pass (2026-11-29)
+        "motif", "exterior", "niches", "bookAoFloor", "slit"}
 
 # C5M I4 (Playtest_Ch5_ExpertReview_v1 §2 I4: "E1-E4 too dark, the rooms hard to tell apart"): the run-time rooms are lit
 # in layers instead of one centre lamp: KEY (the lantern / ceiling lamp), FILL (ambient + the floor's bounce), EDGE /
@@ -212,8 +239,12 @@ def scale_room(B, R, cfg):
     acc = accent(B, R, cfg, night)
     if acc:
         lamps.append(acc)
+    lamps += motif(B, R, cfg, night)
     if len(lamps) > MAX_LAMPS:
         raise ValueError(f"{R.id}: {len(lamps)} run-time lamps (at most {MAX_LAMPS})")
+    if cfg.get("exterior"):
+        rig["rtExterior"] = exterior(B, R, cfg, night)
+        rig["report"]["exterior"] = cfg["exterior"].get("motif", "plain")
     rig["lights"], rig["portals"], rig["sun"], rig["sky"] = [], [], False, False
     rig["bakeType"] = "AO"
     rig["aoDistance"] = cfg.get("aoDistance", 0.75)
@@ -222,6 +253,160 @@ def scale_room(B, R, cfg):
     rig["rtBounce"] = list(_col(cfg, "bounce", (0.010, 0.008, 0.006) if night else (0.028, 0.024, 0.019)))
     rig["report"]["lantern"] = b2u(centre)
     return rig
+
+
+def _fixture_box(R, fid):
+    """(lo, hi) Blender room-local of a Block fixture."""
+    f = next(f for f in R.fixtures if f["id"] == fid)
+    c, s = f["center"], f["size"]
+    lo = V((c["x"] - s["x"] / 2, c["z"] - s["z"] / 2, c["y"] - s["y"] / 2))
+    return lo, lo + V((s["x"], s["z"], s["y"]))
+
+
+def motif(B, R, cfg, night):
+    """C5M look pass (user 2026-11-29: "three pavilions, three ways of working the stone", all at eye level). cfg "motif":
+      {"kind": "graze", "fixture": id, "intensity", "nightIntensity"}  E2: the ledge's front edge in pale honed stone (a
+            nosing on its top and riser) and a raking lamp from its east end along it, so the step catches one long
+            horizontal line of light;
+      {"kind": "slab", "socket": id, "margin", "height", "proud"}  E3: the small red door set in one whole block of dark
+            polished door stone (a slab proud of the wall round the opening, chamfered, its own arrises);
+      {"kind": "path", "from": socket, "to": socket, "width"}  E4: a band of light stone across the floor from door to
+            door with dark fillets (flush, nothing on the walls: the moon motif's wall stays clear).
+    Returns extra run-time lamps. Presentation only: the gameplay boxes and colliders are the level's."""
+    m = cfg.get("motif")
+    if not m:
+        return []
+    vx = B["vx"]
+    kind = m["kind"]
+    if kind == "graze":
+        lo, hi = _fixture_box(R, m["fixture"])
+        y0, z1 = lo.y, hi.z
+        e = 0.002
+        S._vq(vx, [V((lo.x, y0, z1 + e)), V((hi.x, y0, z1 + e)), V((hi.x, y0 + 0.32, z1 + e)), V((lo.x, y0 + 0.32, z1 + e))], "coping", (0, 0, 1))
+        S._vq(vx, [V((lo.x, y0 - e, z1 - 0.16)), V((lo.x, y0 - e, z1)), V((hi.x, y0 - e, z1)), V((hi.x, y0 - e, z1 - 0.16))], "coping", (0, -1, 0))
+        # a dark shadow fillet under the nosing: the line reads by contrast
+        S._vq(vx, [V((lo.x, y0 - e, z1 - 0.20)), V((lo.x, y0 - e, z1 - 0.16)), V((hi.x, y0 - e, z1 - 0.16)), V((hi.x, y0 - e, z1 - 0.20))], "band", (0, -1, 0))
+        src = V((hi.x - 1.0, y0 - 0.45, z1 + 0.30))
+        tgt = V((lo.x + 0.5, y0 + 0.05, z1 - 0.05))
+        k = m.get("nightIntensity", 1.2) if night else m.get("intensity", 2.2)
+        return [lamp(b2u(src), NIGHT_LAMP if night else (1.0, 0.86, 0.66), k, soft=0.2, rng=m.get("range", 10.0),
+                     direction=b2u(tgt - src), spot=0.95)]
+    if kind == "slab":
+        d = next(d for d in R.doors if d["socketId"] == m["socket"])
+        o, U, N, L = R.wall_frame(d["wall"])
+        o, U, N = V(o), V(U), V(N)
+        (u0, u1, v0, v1, _), = [h for h in R.door_holes(d["wall"]) if h[4]["socketId"] == m["socket"]]
+        ft = d.get("frameThickness", 0.15)
+        mg, top, pr = m.get("margin", 1.15), m.get("height", 3.1), m.get("proud", 0.05)
+        a0, a1, b0, b1 = u0 - mg, u1 + mg, 0.0, top
+        h0, h1, hv = u0 - ft, u1 + ft, v1 + ft
+        Z = V((0, 0, 1))
+        p = lambda u, v, dd: o + U * u + Z * v - N * dd
+        n_in = tuple(-N)
+        # the door's attic (nameplate bed) stays proud of the slab: cut round it
+        c = (u0 + u1) / 2
+        aw = S.PLATE_HALF_W + S.BED_GAP + S.ATTIC_SIDE
+        attic = (c - aw, c + aw, hv + S.PLATE_LO - S.BED_GAP - 0.06, hv + S.PLATE_HI + S.ATTIC_TOP + S.CORNICE_H + 0.02)
+        for (ua, ub, va, vb) in S.rect_minus((a0, a1, b0, b1), [(h0, h1, b0 - 1.0, hv), attic]):
+            S._vq(vx, [p(ua, va, pr), p(ub, va, pr), p(ub, vb, pr), p(ua, vb, pr)], "door_stone", n_in)
+        # its sides and top (the slab's thickness), chamfer-free: polished dark arrises catch the room's lamps
+        S._vq(vx, [p(a0, b0, 0), p(a0, b0, pr), p(a0, b1, pr), p(a0, b1, 0)], "door_stone", tuple(-U))
+        S._vq(vx, [p(a1, b0, pr), p(a1, b0, 0), p(a1, b1, 0), p(a1, b1, pr)], "door_stone", tuple(U))
+        S._vq(vx, [p(a0, b1, pr), p(a1, b1, pr), p(a1, b1, 0), p(a0, b1, 0)], "door_stone", (0, 0, 1))
+        # the opening's reveal through the slab
+        S._vq(vx, [p(h0, b0, 0), p(h0, b0, pr), p(h0, hv, pr), p(h0, hv, 0)], "door_stone", tuple(U))
+        S._vq(vx, [p(h1, b0, pr), p(h1, b0, 0), p(h1, hv, 0), p(h1, hv, pr)], "door_stone", tuple(-U))
+        S._vq(vx, [p(h0, hv, pr), p(h1, hv, pr), p(h1, hv, 0), p(h0, hv, 0)], "door_stone", (0, 0, -1))
+        return []
+    if kind == "path":
+        ends = []
+        for sid in (m["from"], m["to"]):
+            d = next(d for d in R.doors if d["socketId"] == sid)
+            o, U, N, L = R.wall_frame(d["wall"])
+            ends.append(V(o) + V(U) * (d.get("offset", 0.0) + L / 2))
+        a, b = ends
+        along = (b - a)
+        ln = along.length
+        along.normalize()
+        across = V((-along.y, along.x, 0))
+        w, f = m.get("width", 2.2) / 2, m.get("fillet", 0.12)
+        z = 0.002
+        q = lambda s_, t_: a + along * s_ + across * t_ + V((0, 0, z))
+        S._vq(vx, [q(0, -w + f), q(ln, -w + f), q(ln, w - f), q(0, w - f)], "pale_path", (0, 0, 1))
+        for (t0, t1) in ((-w, -w + f), (w - f, w)):
+            S._vq(vx, [q(0, t0), q(ln, t0), q(ln, t1), q(0, t1)], "band", (0, 0, 1))
+        return []
+    if kind == "slots":
+        # N4: a column of broad stone courses with wide open joints on each side of the high door, from the ledge's foot
+        # to the lintel (on the ledge's riser, then on the wall above it): the joints scale with the room
+        lo, hi = _fixture_box(R, m["fixture"])
+        d = next(d for d in R.doors if d["socketId"] == m["socket"])
+        o, U, N, L = R.wall_frame(d["wall"])
+        (u0, u1, v0, v1, _), = [h for h in R.door_holes(d["wall"]) if h[4]["socketId"] == m["socket"]]
+        xc = V(o).x + V(U).x * (u0 + u1) / 2
+        top, pitch, gap, pr = v1 + d.get("frameThickness", 0.15), m.get("pitch", 0.32), m.get("gap", 0.07), m.get("proud", 0.05)
+        a, w = m.get("from", 1.1), m.get("width", 0.8)
+        for sgn in (-1, 1):
+            x0, x1 = sorted((xc + sgn * a, xc + sgn * (a + w)))
+            for (yb, z0, z1) in ((lo.y, 0.0, hi.z), (R.sy / 2, hi.z, top)):
+                S._vq(vx, [V((x0, yb - 0.002, z0)), V((x1, yb - 0.002, z0)), V((x1, yb - 0.002, z1)), V((x0, yb - 0.002, z1))], "bore", (0, -1, 0))
+                nr = max(1, round((z1 - z0) / pitch))
+                h_ = (z1 - z0) / nr
+                for j in range(nr):
+                    S._vbox(vx, V((x0, yb - pr, z0 + j * h_ + gap / 2)), V((x1, yb, z0 + (j + 1) * h_ - gap / 2)), "coping", skip=("+y",))
+        return []
+    raise ValueError(f"{R.id}: unknown motif {kind}")
+
+
+def exterior(B, R, cfg, night):
+    """C5M look pass: the pavilion's outside (seen from E1's windows: before this the room was an open cut-away box). Four
+    coursed walls t outside the gameplay walls (door / window holes cut), a plinth under the floor, a cornice and a
+    capped roof; the motif repeated outside (cfg exterior.motif): "graze" a pale string course at the ledge's height,
+    "slab" a dark door-stone panel round every door, "path" a pale foot course all round. Light: finish EXTERIOR (the
+    manifest's rtExterior sun + sky, not the room's lamps). Returns rtExterior [sun dir to light (Unity room-local) xyz,
+    sun rgb, sky rgb]."""
+    e = cfg["exterior"]
+    lm = B["lm"]
+    hx, hy, H, t = R.sx / 2, R.sy / 2, R.H, R.t
+    zb, zp = -e.get("plinthDepth", 0.7), e.get("plinthTop", 0.45)
+    zc = H + t + e.get("parapet", 0.3)
+    zk = zc - e.get("corniceHeight", 0.5)
+    mot = e.get("motif", "plain")
+    Z = V((0, 0, 1))
+    for wall in ("North", "South", "East", "West"):
+        o, U, N, L = R.wall_frame(wall)
+        o, U, N = V(o), V(U), V(N)
+        oo = o + N * t - U * t + Z * zb
+        ul = L + 2 * t
+        holes = [(u0 + t, u1 + t, v0 - zb, v1 - zb) for (u0, u1, v0, v1, _) in R.door_holes(wall) + R.window_holes(wall) + R.aperture_holes(wall)]
+        layers = [(0.0, zp - zb, "ext_plinth"), (zp - zb, zk - zb, "ext_wall"), (zk - zb, zc - zb, "ext_cornice")]
+        if mot == "graze":
+            gb, gt = e.get("bandFrom", 1.72) - zb, e.get("bandTo", 2.06) - zb
+            layers = [(0.0, zp - zb, "ext_plinth"), (zp - zb, gb, "ext_wall"), (gb, gt, "ext_band"), (gt, zk - zb, "ext_wall"),
+                      (zk - zb, zc - zb, "ext_cornice")]
+        elif mot == "path":
+            layers = [(0.0, zp - zb, "ext_band"), (zp - zb, zk - zb, "ext_wall"), (zk - zb, zc - zb, "ext_cornice")]
+        panels = []
+        if mot == "slab":
+            mg, top = e.get("slabMargin", 1.0), e.get("slabTop", 1.1)
+            for (u0, u1, v0, v1, d) in R.door_holes(wall):
+                panels.append((max(0.0, u0 + t - mg), min(ul, u1 + t + mg), zp - zb, min(zk - zb - 0.15, v1 - zb + top)))
+        if wall in e.get("panelWalls", ()):         # the same dark block on a facade that has no door to carry it
+            panels.append((ul / 2 - 1.5, ul / 2 + 1.5, zp - zb, zk - zb - 0.6))
+        for (va, vb, key) in layers:
+            hs = [(a, b, max(c, va) - va, min(d, vb) - va) for (a, b, c, d) in holes + panels if d > va and c < vb]
+            G.grid_rect(lm, oo + Z * va, U, Z, ul, vb - va, hs, key, N, ("ext", wall, key, round(va, 2)))
+        for (a, b, c, d) in panels:
+            hs = [(ha - a, hb - a, max(hc, c) - c, min(hd, d) - c) for (ha, hb, hc, hd) in holes if hd > c and hc < d and hb > a and ha < b]
+            G.grid_rect(lm, oo + U * a + Z * c, U, Z, b - a, d - c, hs, "ext_dark", N, ("extslab", wall, round(a, 2)))
+    # roof cap and the soffit under the plinth
+    G.grid_rect(lm, V((-hx - t, -hy - t, zc)), V((1, 0, 0)), V((0, 1, 0)), R.sx + 2 * t, R.sy + 2 * t, [], "ext_cornice", (0, 0, 1), ("ext", "roof"))
+    G.grid_rect(lm, V((-hx - t, hy + t, zb)), V((1, 0, 0)), V((0, -1, 0)), R.sx + 2 * t, R.sy + 2 * t, [], "ext_plinth", (0, 0, -1), ("ext", "soffit"))
+    sd = e.get("nightSun" if night else "sun", [0.0, 0.85, -0.53] if night else [-0.55, 0.64, -0.53])
+    n_ = math.sqrt(sum(c * c for c in sd)) or 1.0
+    sc = e.get("nightSunColour" if night else "sunColour", [0.10, 0.12, 0.17] if night else [1.05, 0.95, 0.80])
+    sk = e.get("nightSky" if night else "sky", [0.030, 0.035, 0.050] if night else [0.30, 0.32, 0.36])
+    return [sd[0] / n_, sd[1] / n_, sd[2] / n_] + list(sc) + list(sk)
 
 
 # ------------------------------------------------------------------------------------------------ rtTurnCube
@@ -294,9 +479,12 @@ def turn_cube(B, R, cfg):
     infill, conceal = [], []
     report = dict(faces={})
     portals = []
+    nch = cfg.get("niches")
     for name, (o, U, Vax, n, ul, vl) in _faces(R).items():
         ops = _openings(R, name)
         holes = [h[:4] for h in ops]
+        if nch and nch.get("face", "West") == name:
+            holes += [(c0, c1, nch["v"][0], nch["v"][1]) for (c0, c1) in nch["columns"]]
         fk = axis_key if name in ("East", "West") else field
         chart = ("face", name)
         # border (everything outside the field rectangle), then the field
@@ -332,17 +520,27 @@ def turn_cube(B, R, cfg):
                 # reveals through the wall (vertex-lit), the sky behind (unlit), no sill: nothing proud of the face
                 out = -n
                 p = lambda u, v, d: o + U * u + Vax * v + out * d
-                S._vq(vx, [p(u0, v0, 0), p(u0, v1, 0), p(u0, v1, t), p(u0, v0, t)], "surround", U)
-                S._vq(vx, [p(u1, v0, 0), p(u1, v0, t), p(u1, v1, t), p(u1, v1, 0)], "surround", -U)
-                S._vq(vx, [p(u0, v1, 0), p(u1, v1, 0), p(u1, v1, t), p(u0, v1, t)], "surround", -Vax)
-                S._vq(vx, [p(u0, v0, 0), p(u0, v0, t), p(u1, v0, t), p(u1, v0, 0)], "sill", Vax)
+                slit = cfg.get("slit")
+                kr, ks = ("slit_stone", "slit_stone") if slit else ("surround", "sill")
+                S._vq(vx, [p(u0, v0, 0), p(u0, v1, 0), p(u0, v1, t), p(u0, v0, t)], kr, U)
+                S._vq(vx, [p(u1, v0, 0), p(u1, v0, t), p(u1, v1, t), p(u1, v1, 0)], kr, -U)
+                S._vq(vx, [p(u0, v1, 0), p(u0, v1, t), p(u1, v1, t), p(u1, v1, 0)], kr, -Vax)
+                S._vq(vx, [p(u0, v0, 0), p(u0, v0, t), p(u1, v0, t), p(u1, v0, 0)], ks, Vax)
                 m = 0.1
+                sky = ("slit_sky_night" if night else "slit_sky") if slit else ("night_sky" if night else "sky")
                 fx.poly([p(u0 - m, v0 - m, t + 0.06), p(u1 + m, v0 - m, t + 0.06), p(u1 + m, v1 + m, t + 0.06), p(u0 - m, v1 + m, t + 0.06)],
-                        "night_sky" if night else "sky", [(0, 0)] * 4, n, P.UNLIT)
+                        sky, [(0, 0)] * 4, n, P.UNLIT)
+                if slit:
+                    w_, dz = slit.get("rim", 0.05), t + 0.05
+                    for (ra, rb, rc, rd) in ((u0, u1, v0, v0 + w_), (u0, u1, v1 - w_, v1), (u0, u0 + w_, v0 + w_, v1 - w_), (u1 - w_, u1, v0 + w_, v1 - w_)):
+                        fx.poly([p(ra, rc, dz), p(rb, rc, dz), p(rb, rd, dz), p(ra, rd, dz)], "slit_rim_night" if night else "slit_rim",
+                                [(0, 0)] * 4, n, P.UNLIT)
                 portals.append(item["id"])
         S.door_reveals_and_closets(B, R, name, o, U, -n, [h[:4] + (h[5],) for h in ops if h[4] == "door"]) \
             if name in ("North", "South", "East", "West") else None
         report["faces"][name] = dict(openings=[(h[4], h[5].get("socketId", h[5].get("id"))) for h in ops])
+        if nch and nch.get("face", "West") == name:
+            report["niches"] = niche_cases(B, R, cfg, nch, o, U, Vax, n)
     B["infills"] = infill
     # the ceiling lamp: the greybox lamp's footprint (1.2 x 0.06 x 1.2 under the ceiling centre), bronze, a lens below
     ls, ld = 0.6, 0.06
@@ -381,14 +579,17 @@ def turn_cube(B, R, cfg):
     pr = cfg.get("practicals")
     if pr:
         o, U, Vax, n, ul, vl = _faces(R)[pr.get("face", "West")]
-        for uu in pr["u"]:
+        for k_, uu in enumerate(pr["u"]):
             c = o + U * uu + Vax * pr.get("v", 2.6) + n * 0.004
             a_, b_ = U * 0.16, Vax * 0.22
             fx.poly([c - a_ - b_, c + a_ - b_, c + a_ + b_, c - a_ + b_], "practical_lens_night" if night else "practical_lens_day",
                     [(0, 0)] * 4, tuple(n), P.EMISSIVE)
-            lamps.append(lamp(b2u(c + n * 0.25), NIGHT_LAMP if night else DAY_LAMP,
-                              pr.get("nightIntensity", 0.7) if night else pr.get("intensity", 0.6), soft=0.5, rng=8.0,
-                              direction=b2u(n + V((0, 0, -0.4))), spot=0.4))
+            aim = pr.get("aim")
+            # C5M look pass: a practical may aim across the book niches beside it (a raking side light on the spines)
+            dvec = ((o + U * aim[k_][0] + Vax * aim[k_][1] + n * aim[k_][2]) - (c + n * pr.get("out", 0.25))) if aim else n + V((0, 0, -0.4))
+            lamps.append(lamp(b2u(c + n * pr.get("out", 0.25)), NIGHT_LAMP if night else DAY_LAMP,
+                              pr.get("nightIntensity", 0.7) if night else pr.get("intensity", 0.6), soft=pr.get("soft", 0.5),
+                              rng=pr.get("range", 8.0), direction=b2u(dvec), spot=pr.get("spot", 0.4)))
     if len(lamps) > MAX_LAMPS:
         raise ValueError(f"{R.id}: {len(lamps)} run-time lamps (at most {MAX_LAMPS})")
     hidden = [f"ApertureFrame_{a['id']}_{x}" for a in R.apertures for x in ("Left", "Right", "Bottom", "Top")] + ["Lamp"]
@@ -399,7 +600,40 @@ def turn_cube(B, R, cfg):
     rig["rtLamps"] = lamps
     rig["rtAmbient"] = list(_col(cfg, "ambient", (0.012, 0.013, 0.018) if night else (0.030, 0.029, 0.027)))
     rig["rtBounce"] = list(_col(cfg, "bounce", (0.010, 0.008, 0.006) if night else (0.028, 0.024, 0.019)))
+    sl = cfg.get("slit")
+    if sl:                                       # the light outside the turning room: fixed in the world
+        d_ = sl["toLight"]
+        k_ = math.sqrt(sum(c * c for c in d_))
+        rig["rtExterior"] = [c / k_ for c in d_] + list(sl["colour"]) + [0.0, 0.0, 0.0]
     return rig
+
+
+def niche_cases(B, R, cfg, nch, o, U, Vax, n):
+    """C5M look pass (user 2026-11-29: "make W3 read as part of W2"): shallow book niches in the face (cfg niches: {"face",
+    "columns": [[u0, u1], ...], "v": [v0, v1], "depth"}): W2's dark-wood case (bshapes.bookcase, the frame flush with the
+    gameplay plane, the books recessed `depth` behind it, near rows as real book blocks) with a brass strip along every
+    shelf edge (2 mm proud: paint depth, never a collider). An axis face spins in place: the niches turn with the room."""
+    vx = B["vx"]
+    pt = lambda u, v, d: o + U * u + Vax * v + n * d
+    c2 = dict(shelfDepth=nch.get("depth", 0.14), shelfPitch=nch.get("pitch", 0.46), shelfBay=99.0,
+              uprightWidth=0.1, boardThickness=0.045, shelfSocle=nch.get("socle", 0.36), shelfCoping=nch.get("coping", 0.26))
+    keys = tuple(nch.get("keys", ("case_dark", "case_dark_in", "plinth", "case_dark", "case_dark")))
+    v0, v1 = nch["v"]
+    cells = 0
+    for i, (u0, u1) in enumerate(nch["columns"]):
+        cells += S.bookcase(vx, pt, n, U, Vax, u0, u1, v0, v1, c2, 7919 * (i + 3),
+                            opts=dict(keys=keys, near=lambda p_: True))
+        # brass strips on the shelf edges (the same rows bookcase cut)
+        a_, b_ = v0 + c2["shelfSocle"], v1 - c2["shelfCoping"]
+        nr = max(1, round((b_ - a_) / c2["shelfPitch"]))
+        for j in range(nr + 1):
+            vv = a_ + (b_ - a_) * j / nr
+            S._vq(vx, [pt(u0, vv - 0.012, 0.002), pt(u1, vv - 0.012, 0.002), pt(u1, vv + 0.012, 0.002), pt(u0, vv + 0.012, 0.002)],
+                  "brass", tuple(n))
+        for uu in (u0, u1):
+            S._vq(vx, [pt(uu - 0.01, a_, 0.002), pt(uu + 0.01, a_, 0.002), pt(uu + 0.01, b_, 0.002), pt(uu - 0.01, b_, 0.002)],
+                  "brass", tuple(n))
+    return cells
 
 
 FORMS = {"rtScaleRoom": scale_room, "rtTurnCube": turn_cube}

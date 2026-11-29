@@ -30,6 +30,8 @@ Shader "NullSpace/SHD_Boullee_Bridge"
         _Lamps ("Lamp share", Range(0, 1)) = 1
         _NightStone ("Night: moon-white light on the top (linear radiance, before exposure)", Color) = (0.26, 0.28, 0.34, 1)
         _NightLip ("Night: lip radiance", Color) = (0.55, 0.60, 0.72, 1)
+        _NightEnds ("Night (C5M look pass): lit head length m, lit landing length m, middle level, landing cool share", Vector) = (0, 0, 1, 0)
+        _NightLanding ("Night: the landing's cool light (linear radiance)", Color) = (0.20, 0.27, 0.42, 1)
         _FlashColor ("Reveal flash (chalk white, HDR)", Color) = (0.55, 0.85, 0.95, 1)
         _Exposure ("Exposure", Range(0.1, 8)) = 1.45
         _BaseColor ("Written by AnamorphFigure (flash amount only)", Color) = (0, 0, 0, 0)
@@ -58,6 +60,8 @@ Shader "NullSpace/SHD_Boullee_Bridge"
             half _Lamps;
             half4 _NightStone;
             half4 _NightLip;
+            float4 _NightEnds;
+            half4 _NightLanding;
             half4 _FlashColor;
             half _Exposure;
             half4 _BaseColor;
@@ -192,11 +196,19 @@ Shader "NullSpace/SHD_Boullee_Bridge"
                 }
                 #endif
                 half3 light = ambient + direct + lamps * _Lamps;
+                // C5M look pass (user 2026-11-29: "spend the light where you step off and where you land"): by night the
+                // first _NightEnds.x metres from the bridge's start keep the full moon-white, the middle falls to
+                // _NightEnds.z of it, the last _NightEnds.y metres take a small cool light of their own (_NightLanding)
+                float along = lp.z + hs.z, toEnd = hs.z - lp.z;
+                half head = _NightEnds.x > 0.0 ? (half)(1.0 - smoothstep(_NightEnds.x * 0.45, _NightEnds.x, along)) : 0.0h;
+                half land = _NightEnds.y > 0.0 ? (half)(1.0 - smoothstep(_NightEnds.y * 0.45, _NightEnds.y, toEnd)) : 0.0h;
+                half level = lerp((half)_NightEnds.z, 1.0h, max(head, land * (1.0h - (half)_NightEnds.w)));
                 // night: the moon-white stone's own floor of light (the form shading still separates top, sides, soffit)
-                light += _NightStone.rgb / max(dot(_StoneColor.rgb, half3(0.3h, 0.5h, 0.2h)), 1e-3h) * night;
+                half lum = max(dot(_StoneColor.rgb, half3(0.3h, 0.5h, 0.2h)), 1e-3h);
+                light += (_NightStone.rgb * level + _NightLanding.rgb * (land * (half)_NightEnds.w)) / lum * night;
                 half3 c = albedo * light * form;
                 // the lip: the top's own stone, brighter; by night a moon-white edge of its own
-                half3 lipC = c * _LipGain + _NightLip.rgb * night;
+                half3 lipC = c * _LipGain + _NightLip.rgb * night * lerp(0.35h, 1.0h, saturate(level));
                 c = lerp(c, lipC, lip * lines);
 
                 // reveal / blink feedback from AnamorphFigure's _BaseColor (Navy = none)

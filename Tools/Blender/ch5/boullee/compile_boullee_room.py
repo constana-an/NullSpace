@@ -93,7 +93,11 @@ def load_rooms_cfg(level_id, room_id):
                      # C5M S1 night (bshapes.approach_court): dome stars, lanterns on the facade piers
                      "starCount", "lanternHeight", "lanternPower", "lanternColour",
                      # C5M N5 night (bshapes.cenotaph_sphere): the moon window
-                     "moonWindowCells", "moonWindowThroat", "apertureStars", "moonWindowSky", "moonWindowDisc", "moonWindowStars", "oculusNightSky", "oculusStars"}
+                     "moonWindowCells", "moonWindowThroat", "apertureStars", "moonWindowSky", "moonWindowDisc", "moonWindowStars", "oculusNightSky", "oculusStars",
+                     # C5M look pass (2026-11-29): composition lights (any form), N5's star disc glow / star arc
+                     "accentLights", "discGlow", "starArc", "boredStars", "crown", "starChart",
+                     # E1 deep side windows, E5 back panel
+                     "windowSleeves", "sleeveDepth", "sleeveSplay", "backPanel"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
@@ -200,6 +204,43 @@ def add_lights(sc, rig, level, cfg, objs):
         if L.get("receivers"):          # lights only the named part, in that part's own vertex pass (bake_vertex_light)
             lo["receivers"] = L["receivers"]
             lo.hide_render = True
+    for A in accent_lights(cfg):
+        if A.get("spot") is not None:
+            ld = bpy.data.lights.new(f"Accent{A['i']}", "SPOT")
+            ld.spot_size = math.radians(A["spot"])
+            ld.spot_blend = A.get("blend", 0.5)
+            ld.shadow_soft_size = A.get("radius", 0.1)
+        else:
+            ld = bpy.data.lights.new(f"Accent{A['i']}", "AREA")
+            if A.get("sizeY"):
+                ld.shape = "RECTANGLE"
+                ld.size = A.get("size", 0.5)
+                ld.size_y = A["sizeY"]
+            else:
+                ld.shape = "DISK"
+                ld.size = A.get("size", 0.5)
+            ld.spread = math.radians(A.get("spread", 180.0))
+        ld.energy = A["power"]
+        ld.color = A.get("colour", (1.0, 0.9, 0.78))
+        lo = bpy.data.objects.new(f"Accent{A['i']}", ld)
+        lo.location = A["pos"]
+        lo.rotation_euler = A["dir"].to_track_quat("-Z", "Y" if abs(A["dir"].z) < 0.9 else "X").to_euler()
+        sc.collection.objects.link(lo)
+
+
+def accent_lights(cfg):
+    """C5M look pass (2026-11-29, user: "spend the light where the eye should go"): cfg "accentLights", a list of baked
+    composition lights in Unity room-local metres (any form): {"pos": [x, y, z], "aim": [x, y, z] (the point it looks at),
+    "power": W, "colour": [r, g, b], "size": m (disk) or "size" + "sizeY" (rectangle, sizeY along the aim's up), "spread":
+    degrees (area light spread: 180 = a plain area light, small = a narrow raking beam), "spot": degrees (a spot light
+    instead of an area light; "blend" 0..1, "radius" m)}. Rendered by Cycles into the light map like every other lamp."""
+    out = []
+    for i, a in enumerate(cfg.get("accentLights", []) or []):
+        p, q = a["pos"], a.get("aim", [a["pos"][0], a["pos"][1] - 1.0, a["pos"][2]])
+        pos = V((p[0], p[2], p[1]))
+        d = (V((q[0], q[2], q[1])) - pos).normalized()
+        out.append(dict(a, pos=pos, dir=d, i=i))
+    return out
 
 
 def sun_travel(level, cfg):

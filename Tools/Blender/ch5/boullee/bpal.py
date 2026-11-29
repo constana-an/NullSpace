@@ -117,6 +117,12 @@ KEYS = {
     "ladder": (TEX["Smooth"], "#6E5038", 0.8),
     "brass": (FLAT, "#8A6D3B", None),
     "slab_floor": (TEX["Slab"], "#B8B4AC", SLAB_TILE),
+    # C5M look pass (2026-11-29): E1's wide square slabs (3 m; W1 has narrow strips), N5's stone crown, the star map
+    "slab_square": (TEX["Slab"], "#C6C1B6", 6.0),
+    "crown": (TEX["Smooth"], "#A9A49A", 3.0),
+    "bore": (TEX["Smooth"], "#1E1C1B", 1.0),
+    "brass_dark": (TEX["Smooth"], "#4A3A22", 0.8),
+    "brass_bright": (TEX["Smooth"], "#B58F4E", 0.8),
     "ceiling": (TEX["Smooth"], "#B3AB9A", 3.0),
     "star": (FLAT, "#EAF0FF", None),
     "moon": (FLAT, "#F4F1E4", None),      # C5M H1 night: the moon disc in the moon coffer (emissive)
@@ -176,6 +182,7 @@ FINISH = {"band": POLISHED, "tablet": POLISHED, "darkstone": POLISHED, "sill": P
           "pit": PIT, "pit_low": PIT, "pit_ledge": PIT, "pit_floor": PIT}
 
 FINISH["brass"] = HONED     # W2 round 3: the ladders' hooks
+FINISH["brass_dark"] = FINISH["brass_bright"] = HONED
 
 
 def finish(key):
