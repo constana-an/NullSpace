@@ -32,6 +32,7 @@ import bgeom as G  # noqa: E402
 import bhash as BH  # noqa: E402
 import bpal as P  # noqa: E402
 import bshapes as S  # noqa: E402
+import blook2 as L2  # noqa: E402  (C5M look pass 2: data-driven parts / lights)
 
 V = Vector
 
@@ -94,7 +95,7 @@ def load_rooms_cfg(level_id, room_id):
                      "starCount", "lanternHeight", "lanternPower", "lanternColour",
                      # C5M N5 night (bshapes.cenotaph_sphere): the moon window
                      "moonWindowCells", "moonWindowThroat", "apertureStars", "moonWindowSky", "moonWindowDisc", "moonWindowStars", "oculusNightSky", "oculusStars"}
-            bad = set(entry) - known
+            bad = set(entry) - known - L2.KEYS     # look2 keys: blook2.py
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
             if entry.get("form", "box") not in S.FORMS:
@@ -597,6 +598,7 @@ def main():
     if any(a.get("wall") != "Ceiling" for a in R.apertures) and cfg.get("form", "box") not in ("box", "vaultGallery"):
         raise ValueError(f"{R.id}: wall apertures are cut by the box / vaultGallery forms only")
     rig = S.FORMS[cfg.get("form", "box")](B, R, cfg)
+    rig = L2.apply(B, R, cfg, rig)
     rects = B["lm"].chart_rects()
     # C5M (N5): a form may put the overhead parts in a separate "Roof" (light-mapped "roof" in the same atlas, unlit /
     # emissive "roof_fx" kept out of the bake like fx); it is exported as its own object, not joined into the shell

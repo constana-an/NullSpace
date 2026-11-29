@@ -989,9 +989,13 @@ def wall_sconces(B, R, cfg):
         o, U, N = V(o), V(U), V(N)
         c = o + U * u + V((0, 0, z)) - N * 0.003
         a, b = U * 0.22, V((0, 0, 0.12))
-        B["fx"].poly([c - a - b, c + a - b, c + a + b, c - a + b], "lens", [(0, 0)] * 4, tuple(-N), P.EMISSIVE)
-        out.append(dict(kind="area", pos=tuple(c - N * 0.25), dir=tuple(-N * 0.5 + V((0, 0, -1))), size=0.6,
-                        power=cfg.get("sconcePower", 40.0), colour=(1.0, 0.70, 0.42)))
+        # look2 (D1 rhythm): sconceGains scales each sconce (bottom up); a turned-down one keeps a barely warm lens
+        gains = cfg.get("sconceGains", [])
+        g = gains[k] if k < len(gains) else 1.0
+        B["fx"].poly([c - a - b, c + a - b, c + a + b, c - a + b], "lens" if g >= 0.3 else "lens_dim", [(0, 0)] * 4, tuple(-N), P.EMISSIVE)
+        if g > 0:
+            out.append(dict(kind="area", pos=tuple(c - N * 0.25), dir=tuple(-N * 0.5 + V((0, 0, -1))), size=0.6,
+                            power=cfg.get("sconcePower", 40.0) * g, colour=(1.0, 0.70, 0.42)))
         z += sp
         k += 1
     return out

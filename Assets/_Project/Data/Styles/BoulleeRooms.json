@@ -184,39 +184,43 @@
       "sun": {"x": -0.35, "y": -0.6, "z": 0.72},
       "sunStrength": 5.0,
       "skyStrength": 0.42,
-      "bouncePower": 14.0
+      "bouncePower": 14.0,
+      "look2": [{"type": "box", "id": "S1_Coping", "key": "coping", "lo": [-6.03, 5.97, -8.76], "hi": [-3.97, 6.06, -8.4]}]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_S2",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 92.0,
-      "bouncePower": 26.0,
       "night": true,
       "doorLampPower": 8.0,
-      "doorLamps": {"Socket_S2_2": 18.0}
+      "doorLamps": {"Socket_S2_2": 18.0},
+      "lampPower": 34.0,
+      "bouncePower": 9.0,
+      "look2Lights": [{"pos": [0, 2.15, -5.85], "dir": [0, -0.62, 1], "size": 1.3, "size_y": 0.12, "power": 70, "colour": [1.0, 0.94, 0.84]}]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_S3",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 100.0,
-      "bouncePower": 24.0,
       "night": true,
       "doorLampPower": 8.0,
-      "doorLamps": {"Socket_S3_2": 22.0}
+      "doorLamps": {"Socket_S3_2": 22.0},
+      "lampPower": 20.0,
+      "bouncePower": 6.0,
+      "look2Lights": [{"pos": [-1.8, 0.95, -9.4], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}, {"pos": [-1.8, 1.95, -7.2], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}, {"pos": [-1.8, 2.95, -5.0], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}, {"pos": [-1.8, 4.2, 4.4], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}, {"pos": [-1.8, 5.2, 6.6], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}, {"pos": [-1.8, 6.2, 8.8], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_S4",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 65.0,
-      "bouncePower": 10.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "lampPower": 24.0,
+      "bouncePower": 4.0,
+      "doorLamps": {"Socket_S4_2": 2.0}
     },
     {
       "levelId": "Level_C5_Monument",
@@ -226,7 +230,8 @@
       "lampPower": 26.0,
       "bouncePower": 4.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "look2": [{"type": "dial", "id": "W4_Dial", "wall": "South", "centre": [-0.4, 0.6], "radii": [0.78, 0.98, 1.18], "deg": [8, 172], "width": 0.024, "ticks": [1.26, 1.42, 15], "lit": 1}, {"type": "wash", "id": "W4_DoorE", "door": "Socket_W4_E"}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -245,10 +250,13 @@
       "floor": "slab_floor",
       "sconceSpacing": 4.5,
       "sconcePower": 40.0,
-      "lampPower": 46.2,
-      "bouncePower": 7.1,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "lampPower": 24.0,
+      "bouncePower": 2.5,
+      "sconceGains": [0.0, 0.1, 0.12, 1.7],
+      "doorLamps": {"Socket_D1_C": 16.0, "Socket_D1_N": 12.0},
+      "look2Lights": [{"pos": [-1.0, 22.6, 2.6], "dir": [0, -1, 0], "size": 0.9, "power": 55, "colour": [1.0, 0.78, 0.55]}, {"pos": [1.2, 3.4, -2.4], "dir": [0.15, -1, -0.25], "size": 0.7, "power": 14, "colour": [1.0, 0.68, 0.4]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -258,7 +266,8 @@
       "lampPower": 52.0,
       "bouncePower": 8.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "look2": [{"type": "lintel", "door": "Socket_N1_N", "motif": "books"}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -268,7 +277,8 @@
       "lampPower": 52.0,
       "bouncePower": 8.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "look2": [{"type": "lintel", "door": "Socket_N2_N", "motif": "squares"}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -278,7 +288,8 @@
       "lampPower": 52.0,
       "bouncePower": 8.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "look2": [{"type": "lintel", "door": "Socket_N3_N", "motif": "slit"}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -302,9 +313,10 @@
       "levelId": "Level_C5_Monument",
       "roomId": "Room_W1",
       "form": "vaultGallery",
-      "floor": "slab_floor",
       "bouncePower": 30.0,
-      "vaultFillPower": 120.0
+      "vaultFillPower": 120.0,
+      "floor": "strip_floor",
+      "look2": [{"type": "lattice", "id": "W1_GrilleTop", "wall": "West", "u": [-1.5, 1.5], "v": [3.75, 5.85], "cells": [8, 5]}, {"type": "lattice", "id": "W1_GrilleL", "wall": "West", "u": [-3.6, -2.2], "v": [0.6, 5.85], "cells": [3, 12]}, {"type": "lattice", "id": "W1_GrilleR", "wall": "West", "u": [2.2, 3.6], "v": [0.6, 5.85], "cells": [3, 12]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -435,7 +447,8 @@
       "form": "box",
       "floor": "slab_floor",
       "lampPower": 14.0,
-      "bouncePower": 2.0
+      "bouncePower": 2.0,
+      "look2": [{"type": "floorMarks", "id": "D3_Drag", "y": 0.0275, "width": 0.045, "lines": [[2.78, 0.2, 3.24, 0.2], [2.78, 0.8, 3.24, 0.8]]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -478,7 +491,6 @@
       "levelId": "Level_C5_Monument",
       "roomId": "Room_W1@Night",
       "form": "vaultGallery",
-      "floor": "slab_floor",
       "night": true,
       "variantDoors": [],
       "sun": {
@@ -514,7 +526,9 @@
           0.6,
           0.28
         ]
-      }
+      },
+      "floor": "strip_floor",
+      "look2": [{"type": "lattice", "id": "W1_GrilleTop", "wall": "West", "u": [-1.5, 1.5], "v": [3.75, 5.85], "cells": [8, 5]}, {"type": "lattice", "id": "W1_GrilleL", "wall": "West", "u": [-3.6, -2.2], "v": [0.6, 5.85], "cells": [3, 12]}, {"type": "lattice", "id": "W1_GrilleR", "wall": "West", "u": [2.2, 3.6], "v": [0.6, 5.85], "cells": [3, 12]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -544,7 +558,8 @@
         0.75
       ],
       "skylightStars": 30.0,
-      "doorLampPower": 6.0
+      "doorLampPower": 6.0,
+      "look2": [{"type": "floorMarks", "id": "D3_Drag", "y": 0.0275, "width": 0.045, "lines": [[2.78, 0.2, 3.24, 0.2], [2.78, 0.8, 3.24, 0.8]]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -625,7 +640,8 @@
       ],
       "lanternPower": 90.0,
       "moonDisc": 1.6,
-      "starCount": 900
+      "starCount": 900,
+      "look2": [{"type": "box", "id": "S1_Coping", "key": "coping", "lo": [-6.03, 5.97, -8.76], "hi": [-3.97, 6.06, -8.4]}]
     },
     {
       "levelId": "Level_C5_Monument",

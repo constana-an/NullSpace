@@ -1,19 +1,19 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_W4",
- "hash": "befcb82c0195de668f16c349d3f6a6544a44720cdef0390b49cba13ac9139624",
+ "hash": "6bd894086f0ffc5543debcaa6da275b63db1dff94eeca0993232d4937e7b0ac8",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "78e51a62636b4eeeadcf6745bcef1268e77d56975799f783df5a1461787da7fe",
+ "scriptVersion": "0c9f2bfc6fdf6c60752696322dd6ddd3549aa1bb875f6fff1fc7557800137384",
  "form": "box",
  "lightmap": 256,
  "texelsPerMetre": 16.0,
  "charts": 6,
  "lightMappedArea": 125,
  "vertexLitArea": 50,
- "triangles": 3948,
+ "triangles": 4210,
  "partTriangles": {
   "lm": 150,
-  "vx": 3794,
+  "vx": 4056,
   "fx": 4
  },
  "hiddenFixtures": [],
@@ -32,18 +32,70 @@
   "windows": 0,
   "skylights": [],
   "night": true,
-  "stoneFixtures": 0
+  "stoneFixtures": 0,
+  "look2": [
+   {
+    "id": "W4_Dial",
+    "kind": "arc",
+    "c": [
+     -0.4,
+     0.6,
+     -2.99
+    ],
+    "n": [
+     -0.0,
+     -0.0,
+     1.0
+    ],
+    "u": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "w": 2.76,
+    "h": 2.76,
+    "r": 0.98,
+    "rw": 0.0528,
+    "a0": 8.0,
+    "a1": 172.0
+   },
+   {
+    "id": "W4_DoorE",
+    "kind": "frame",
+    "c": [
+     2.98,
+     1.345,
+     0.0
+    ],
+    "n": [
+     -1.0,
+     -0.0,
+     -0.0
+    ],
+    "u": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "w": 3.18,
+    "h": 2.69,
+    "iw": 2.2,
+    "ih": 2.2
+   }
+  ],
+  "look2Parts": 2,
+  "look2Lights": 0
  },
  "bakeStats": {
-  "max": 0.8065993189811707,
-  "p10": 0.05494844540953636,
-  "p50": 0.09607186168432236,
-  "p90": 0.14532607793807983,
-  "p99": 0.20811967551708221,
+  "max": 0.8065254092216492,
+  "p10": 0.054864440113306046,
+  "p50": 0.09567749500274658,
+  "p90": 0.14517609775066376,
+  "p99": 0.20790494978427887,
   "invalid": 251
  },
  "samples": 512,
- "bakeSeconds": 5.1,
- "totalSeconds": 5.2,
+ "bakeSeconds": 7.4,
+ "totalSeconds": 7.6,
  "night": true
 }

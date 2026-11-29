@@ -1,0 +1,18 @@
+{
+ "source": "Tools/Blender/ch5/props/build_look2_props.py",
+ "props": [
+  {
+   "name": "SM_Ch5_TombMarks_140",
+   "size": 1.4,
+   "grooveZ": 0.3,
+   "stud": {
+    "x": 0.42,
+    "z": -0.36
+   },
+   "triangles": {
+    "TombMarks": 36,
+    "TombStud": 288
+   }
+  }
+ ]
+}

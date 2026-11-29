@@ -17,7 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
 STYLE_VERSION = "boullee-compiled-1"     # = BoulleeLevelStyle.StyleVersion
-ROOM_SCRIPTS = ["bgeom.py", "bhash.py", "bpal.py", "bshapes.py", "compile_boullee_room.py"]
+ROOM_SCRIPTS = ["bgeom.py", "bhash.py", "blook2.py", "bpal.py", "bshapes.py", "compile_boullee_room.py"]
 ROOMS_DATA = "Assets/_Project/Data/Styles/BoulleeRooms.json"
 
 
