@@ -1,7 +1,7 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_S1",
- "hash": "a83435c49d5ae3645ec32cb98b4a49e4d19f10def1cedde8da82158e7e95fa0e",
+ "hash": "d8df3a0313316daba91ae3a218020724080aeabae7067d8d0e27ef045fb8d99d",
  "styleVersion": "boullee-compiled-1",
  "scriptVersion": "78e51a62636b4eeeadcf6745bcef1268e77d56975799f783df5a1461787da7fe",
  "form": "approachCourt",
@@ -40,16 +40,16 @@
   "stoneFixtures": 0
  },
  "bakeStats": {
-  "max": 2.235063314437866,
-  "p10": 0.1973140835762024,
-  "p50": 1.2071943283081055,
+  "max": 2.2350635528564453,
+  "p10": 0.19731505215168,
+  "p50": 1.207194447517395,
   "p90": 1.7453680038452148,
   "p99": 1.8134870529174805,
   "invalid": 7413
  },
  "samples": 512,
- "bakeSeconds": 50.4,
- "totalSeconds": 50.7,
+ "bakeSeconds": 46.0,
+ "totalSeconds": 46.3,
  "sunTravel": {
   "x": -0.34984,
   "y": -0.59973,

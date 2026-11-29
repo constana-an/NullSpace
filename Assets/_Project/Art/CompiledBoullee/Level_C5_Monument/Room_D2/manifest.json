@@ -1,7 +1,7 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_D2",
- "hash": "f1da216f17802afd49218ce7170da278d68510029332154b30b406e07b327395",
+ "hash": "50c24c5e3c3a774e2259a26dd176a0f5ca38bd822c35fd6435b7690d692e49a2",
  "styleVersion": "boullee-compiled-1",
  "scriptVersion": "78e51a62636b4eeeadcf6745bcef1268e77d56975799f783df5a1461787da7fe",
  "form": "cryptHall",
@@ -89,16 +89,16 @@
   ]
  },
  "bakeStats": {
-  "max": 7.420425891876221,
-  "p10": 0.0061164312064647675,
+  "max": 7.4204254150390625,
+  "p10": 0.006116496864706278,
   "p50": 0.057715270668268204,
   "p90": 0.1770799309015274,
   "p99": 1.2419928312301636,
   "invalid": 6362
  },
  "samples": 512,
- "bakeSeconds": 68.8,
- "totalSeconds": 69.5,
+ "bakeSeconds": 72.6,
+ "totalSeconds": 73.3,
  "realtimeSun": true,
  "sunTravel": {
   "x": -0.04915,

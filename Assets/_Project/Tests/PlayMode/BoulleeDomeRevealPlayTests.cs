@@ -1,6 +1,7 @@
 using System.Collections;
 using NullSpace.Core;
 using NullSpace.Player;
+using NullSpace.Puzzles;
 using NullSpace.Rendering;
 using NUnit.Framework;
 using UnityEngine;
@@ -344,6 +345,58 @@ namespace NullSpace.Tests.PlayMode
         }
 
         // C5M I1: reduced motion: no camera, a short fade version, the same clean end
+        // Ch5 review (user 2026-11-29): after the day moment, the first night opens the dome again and plays the short
+        // night moment (8-10 s, skippable, no dark grade); a second night and a return to day do not replay anything.
+        [UnityTest, Timeout(300000)]
+        public IEnumerator NightShort_FirstNightOnly_DayAndNightSeparate()
+        {
+            yield return LoadAndSettle();
+            BoulleeDomeReveal reveal = Object.FindAnyObjectByType<BoulleeDomeReveal>();
+            Assert.IsNotNull(reveal);
+            Assert.IsTrue(reveal.HasBothLooks, "H1 has a day and a night look");
+            Vector3 outside = Motor.FeetPosition;
+            Quaternion outsideRot = Motor.transform.rotation;
+
+            yield return EnterHall(reveal);
+            Assert.IsTrue(GameProgress.Current.HasSeen(reveal.SeenId));
+            Assert.IsFalse(GameProgress.Current.HasSeen(reveal.NightSeenId), "the day moment does not count for the night");
+            Assert.IsTrue(reveal.Skip());
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State);
+
+            Motor.Teleport(outside, outsideRot);
+            yield return null;
+            NightDirector.Active.SetTimeForTest(TimeOfDay.Night);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(reveal.NightLook);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Waiting, reveal.State, "the first night opens the dome again");
+
+            Motor.Teleport(new Vector3(0f, 0f, -7f), Quaternion.identity);
+            Camera.SetPitch(0f);
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Playing, 3f);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Playing, reveal.State);
+            Assert.IsTrue(reveal.ShortNight);
+            Assert.That(reveal.Timeline.Duration, Is.InRange(8f, 10f));
+            Assert.IsTrue(GameProgress.Current.HasSeen(reveal.NightSeenId));
+            Assert.IsTrue(reveal.HoldsView, "the short night takes the view (skippable)");
+            yield return WaitUntil(() => reveal.Elapsed > reveal.Timeline.StarPhaseStart + 0.2f, 4f);
+            Assert.AreEqual(0f, reveal.DarkWeight, "no day dark grade at night");
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Done, 4f);
+            AssertCleanEnd(reveal, "short night");
+
+            // a second night, and back to day: nothing replays
+            Motor.Teleport(outside, outsideRot);
+            yield return null;
+            NightDirector.Active.SetTimeForTest(TimeOfDay.Day);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State, "day seen: stays closed");
+            NightDirector.Active.SetTimeForTest(TimeOfDay.Night);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State, "night seen: stays closed");
+        }
+
         [UnityTest, Timeout(300000)]
         public IEnumerator I1_DayLook_ReducedMotion_ShortFade_CleanEnd()
         {

@@ -253,5 +253,76 @@ namespace NullSpace.Tests.EditMode
                 if (File.Exists(path)) File.Delete(path);
             }
         }
+
+        // Ch5 review (user 2026-11-29): the first night in a hall with both looks plays a short night moment once; the
+        // day and night moments are remembered separately; single-look halls keep one flag and the full A12 night.
+        [Test]
+        public void NightShort_FirstNightPlays_SecondDoesNot_DaySeenDoesNotCount()
+        {
+            const string level = "Level_C5_Monument";
+            Assert.AreEqual("dome:Level_C5_Monument", BoulleeDomeReveal.SeenIdFor(true, false, level));
+            Assert.AreEqual("dome:Level_C5_Monument:night", BoulleeDomeReveal.SeenIdFor(true, true, level));
+            Assert.AreEqual("dome:Level_C5_Monument", BoulleeDomeReveal.SeenIdFor(false, true, level), "one look, one flag");
+
+            // first night after the day moment: plays
+            Assert.IsTrue(BoulleeDomeReveal.ShouldPlayLook(true, night: true, daySeen: true, nightSeen: false, replay: false));
+            // second night: does not
+            Assert.IsFalse(BoulleeDomeReveal.ShouldPlayLook(true, night: true, daySeen: true, nightSeen: true, replay: false));
+            // back to day after both: does not; the day moment is not replayed by the night one
+            Assert.IsFalse(BoulleeDomeReveal.ShouldPlayLook(true, night: false, daySeen: true, nightSeen: true, replay: false));
+            Assert.IsTrue(BoulleeDomeReveal.ShouldPlayLook(true, night: false, daySeen: false, nightSeen: true, replay: false));
+            // a single-look (night) hall: its one flag
+            Assert.IsFalse(BoulleeDomeReveal.ShouldPlayLook(false, night: true, daySeen: true, nightSeen: false, replay: false));
+            Assert.IsTrue(BoulleeDomeReveal.ShouldPlayLook(true, night: true, daySeen: true, nightSeen: true, replay: true), "replay");
+        }
+
+        [Test]
+        public void NightShort_SeenFlags_AreSeparateInTheSave()
+        {
+            string path = Path.Combine(Path.GetTempPath(), $"ns-dome-{System.Guid.NewGuid():N}.json");
+            string old = GameProgress.FilePathOverride;
+            try
+            {
+                GameProgress.FilePathOverride = path;
+                GameProgress.Reload();
+                string day = BoulleeDomeReveal.SeenIdFor(true, false, "Test"), night = BoulleeDomeReveal.SeenIdFor(true, true, "Test");
+                GameProgress.Current.MarkSeen(day);
+                GameProgress.Reload();
+                Assert.IsTrue(BoulleeDomeReveal.ShouldPlayLook(true, true, GameProgress.Current.HasSeen(day),
+                    GameProgress.Current.HasSeen(night), false), "the day moment seen: the first night still plays");
+                GameProgress.Current.MarkSeen(night);
+                GameProgress.Reload();
+                Assert.IsFalse(BoulleeDomeReveal.ShouldPlayLook(true, true, GameProgress.Current.HasSeen(day),
+                    GameProgress.Current.HasSeen(night), false), "the second night does not");
+            }
+            finally
+            {
+                GameProgress.FilePathOverride = old;
+                GameProgress.Reload();
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
+        [Test]
+        public void NightShort_IsEightToTenSeconds_Skippable_ReducedShorter_FullNightKept()
+        {
+            BoulleeDomeTimeline full = BoulleeDomeReveal.TimingFor(bothLooks: true, night: true, rings: 11);
+            Assert.That(full.Duration, Is.InRange(8f, 10f), $"short night {full.Duration:F2} s");
+            Assert.AreEqual(0f, full.ReturnSeconds, "no return phase at night");
+            Assert.Greater(full.LockEnd, BoulleeDomeTimeline.SkipDelaySeconds + 1f, "the view is held long enough to skip");
+            Assert.LessOrEqual(full.LockEnd, full.Duration);
+            Assert.Less(full.CloseEnd, full.StarPhaseStart);
+
+            BoulleeDomeTimeline reduced = BoulleeDomeReveal.TimingFor(true, true, 11);
+            reduced.Reduced = true;
+            Assert.Less(reduced.Duration, full.Duration, "reduced motion is shorter");
+            Assert.Less(reduced.Duration, 5f);
+            Assert.AreEqual(0f, reduced.LockEnd, "reduced motion never takes the view");
+
+            BoulleeDomeTimeline single = BoulleeDomeReveal.TimingFor(bothLooks: false, night: true, rings: 11);
+            Assert.Greater(single.Duration, 30f, "a single-look night hall keeps the full A12 moment");
+            BoulleeDomeTimeline day = BoulleeDomeReveal.TimingFor(true, false, 11);
+            Assert.AreEqual(BoulleeDomeTimeline.Day(11).Duration, day.Duration, 1e-4f, "the day look keeps its I1 preset");
+        }
     }
 }

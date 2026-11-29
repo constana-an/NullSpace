@@ -203,7 +203,7 @@ namespace NullSpace.Tests.EditMode
                 Assert.IsTrue(UiText.Has($"zone.Level_C5_Monument.{zone}"), zone);
                 Assert.AreEqual(UiText.Get($"zone.Level_C5_Monument.{zone}"), names.ZoneName(zone));
             }
-            Assert.AreEqual("穹顶厅", UiText.Get(UiLanguage.Chinese, "zone.Level_C5_Monument.H"));
+            Assert.AreEqual("中央星穹大厅", UiText.Get(UiLanguage.Chinese, "zone.Level_C5_Monument.H"));
             level.levelId = "Level_Without_Keys";
             Assert.AreEqual("H", new LevelNames(level).ZoneName("H"));
         }

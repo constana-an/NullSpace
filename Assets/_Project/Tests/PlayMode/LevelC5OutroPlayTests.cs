@@ -212,7 +212,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported into the pavilions")]
-        public IEnumerator Pavilions_ScaleHintEndsOutside_RedDoorTeachesConnect_LinkSaysSizesDiffer()
+        public IEnumerator Pavilions_ScaleHintEndsOutside_LinkSaysSizesDiffer()
         {
             yield return LoadAndSettle();
             Motor.Teleport(new Vector3(56f, 0f, 0f), Quaternion.identity);
@@ -223,12 +223,13 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitUntil(() => Hud.TutorialText.Length == 0, 1f);
             Assert.AreEqual("", Hud.TutorialText, "E1 cannot be scaled");
 
+            // The CONNECT hint comes from the level's RedDoorSpotted hint (red door seen through a window), not from
+            // a scalable-room rule of the HUD's own.
             Motor.Teleport(new Vector3(56f, 0f, 24f), Quaternion.identity);
             yield return WaitSeconds(0.3f);
             yield return AimAt(Graph.FrameOf("Socket_E3_R").Center);
-            yield return WaitUntil(() => Hud.HintShowCount("hint.connect") == 1, 12f); // after the opening cards
-            Assert.AreEqual(1, Hud.HintShowCount("hint.connect"));
-            Assert.AreEqual(UiText.Get("hint.connect", "C"), Hud.TutorialText);
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual(0, Hud.HintShowCount("hint.connect"), "a red door of the room you stand in is not 'spotted'");
 
             Graph.Graph.Discover("Socket_E4_R");
             yield return ConnectByInput("Socket_E3_R", "Socket_E4_R");
@@ -243,9 +244,9 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return LoadAndSettle();
             NightDirector.Active.LightStarForTest("Star_W");
-            Assert.AreEqual("Night star 1 / 5: Library · Still dark: Entrance, Domed Hall, Pavilions, Crypt", Hud.ToastText);
+            Assert.AreEqual("Night star 1 / 5: WEST LIBRARY · Still dark: SOUTH COURT — SUNDIAL, CENTRAL DOME HALL, EAST SCALE PAVILIONS, LOWER CRYPT", Hud.ToastText);
             foreach (string id in new[] { "Star_S", "Star_H", "Star_E", "Star_D" }) NightDirector.Active.LightStarForTest(id);
-            Assert.AreEqual("Night star 5 / 5: Crypt · All lit", Hud.ToastText);
+            Assert.AreEqual("Night star 5 / 5: LOWER CRYPT · All lit", Hud.ToastText);
         }
     }
 }

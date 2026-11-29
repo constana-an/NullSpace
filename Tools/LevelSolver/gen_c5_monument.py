@@ -230,10 +230,12 @@ def zone_e():
     # The level has no `objects` key in EXTRA yet (shared code); build() clears and re-fills it like the others.
     EXTRA['objects'].append(
         {'id': 'Box_E', 'type': 'Box', 'roomId': 'Room_E3', 'position': V(-1.5, 0, 0.5), 'size': 0.6})
-    high = {'elevation': 3.5, 'width': 2.0, 'height': 2.5}             # gallery high windows: the pavilions grow / shrink
+    win_e = {'elevation': 1.4, 'width': 1.6, 'height': 3.0}             # eye-level gallery bays clear of Moon_E1 ([-3.9,-3.3], y<=1.1)
+    win_side = {'elevation': 1.1, 'width': 2.4, 'height': 3.2, 'offset': 4.0}  # N / S bay windows revealing E3 & E4
     return [
         room('E1', (28, 0, 0), (20, 7, 9), [door('E1_W', 'West'), door('E1_E', 'East')],
-             windows=[dict(wall='East', offset=-3.0, **high), dict(wall='East', offset=3.0, **high)]),
+             windows=[dict(wall='East', offset=-2.4, **win_e), dict(wall='East', offset=2.4, **win_e),
+                      dict(wall='North', **win_side), dict(wall='South', **win_side)]),
         room('E2', (56, 0, 0), (8, 6, 8), [door('E2_W', 'West'), door('E2_N', 'North', elevation=1.9),
                                            door('E2_S', 'South')], fixtures=e2, scale=dict(sc)),
         room('E3', (56, 0, 24), (8, 6, 8), [door('E3_S', 'South', elevation=1.9),
@@ -479,6 +481,7 @@ def build():
                   {'on': 'MirrorSpotted', 'show': 'Mirror'},
                   {'on': 'EnterRotatableRoom', 'show': 'Rotate'},
                   {'on': 'EnterScalableRoom', 'show': 'Scale'},
+                  {'on': 'RedDoorSpotted', 'show': 'Connect'},
                   {'on': 'NightFall', 'show': 'Night'}] + EXTRA['hints'],  # first ROTATE of ch5 is W3
         'rooms': rooms,
         'connections': [{'a': f'Socket_{a}', 'b': f'Socket_{b}'} for a, b in CONNECTIONS],

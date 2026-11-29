@@ -33,6 +33,11 @@ namespace NullSpace.Rendering
     /// I1b), the view lowering to the hall over the last seconds and easing to rest exactly then (no jump at the hand-back). While the view is held, Jump / Interact / Confirm
     /// (<see cref="PlayerInputController.CinematicSkipPressed"/>) skips to the end state (<see cref="Skip"/>). The night
     /// look keeps its A12 timing.
+    /// Ch5 review (night short, user 2026-11-29): a hall with both looks (a <see cref="BoulleeHallVariant"/>) remembers
+    /// the day and the night moment separately (<see cref="SeenId"/> / <see cref="NightSeenId"/>). The first time its
+    /// look turns to night with the night moment unseen, the dome opens again and the next walk into the hall plays
+    /// <see cref="BoulleeDomeTimeline.NightShort"/> (~9.8 s, skippable, a star chime; reduced motion ~3.9 s). Halls with
+    /// one look (base night, no variant) keep the full A12 night timing (~34 s) and the single seen flag.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed class BoulleeDomeReveal : MonoBehaviour
@@ -160,6 +165,14 @@ namespace NullSpace.Rendering
         public float TriggerRadius => triggerRadius;
         public BoulleeDomeTimeline Timeline => m_Timeline;
         public string SeenId => $"dome:{levelId}";
+        /// <summary>Ch5 review: the night moment's own seen flag (halls with both looks).</summary>
+        public string NightSeenId => $"dome:{levelId}:night";
+        /// <summary>The hall has a day and a night look (H1): each look's moment plays once.</summary>
+        public bool HasBothLooks => variant != null;
+        /// <summary>The seen flag of the moment the current look would play.</summary>
+        public string ActiveSeenId => SeenIdFor(HasBothLooks, NightLook, levelId);
+        /// <summary>The current look plays the short night moment (<see cref="BoulleeDomeTimeline.NightShort"/>).</summary>
+        public bool ShortNight => HasBothLooks && NightLook;
         public int RingCount => rings.Length;
         public Transform RingAt(int i) => rings[i];
         public float DomeRadius => domeRadius;
@@ -248,6 +261,24 @@ namespace NullSpace.Rendering
 
         /// <summary>Should the moment play on entering? (Pure: EditMode tested.)</summary>
         public static bool ShouldPlay(bool seen, bool replay) => replay || !seen;
+
+        /// <summary>Ch5 review (pure, EditMode tested): the seen flag a look's moment uses. Only a hall with both looks
+        /// keeps a separate night flag.</summary>
+        public static string SeenIdFor(bool bothLooks, bool night, string level) =>
+            bothLooks && night ? $"dome:{level}:night" : $"dome:{level}";
+
+        /// <summary>Ch5 review (pure, EditMode tested): should the moment of the current look play, given which of the
+        /// day / night moments this save has seen.</summary>
+        public static bool ShouldPlayLook(bool bothLooks, bool night, bool daySeen, bool nightSeen, bool replay) =>
+            ShouldPlay(bothLooks && night ? nightSeen : daySeen, replay);
+
+        /// <summary>The timing a look plays (pure): the day look <see cref="BoulleeDomeTimeline.Day"/>, the night look of
+        /// a hall with both looks <see cref="BoulleeDomeTimeline.NightShort"/>, any other hall the A12 defaults.</summary>
+        public static BoulleeDomeTimeline TimingFor(bool bothLooks, bool night, int rings)
+        {
+            if (!night) return BoulleeDomeTimeline.Day(rings);
+            return bothLooks ? BoulleeDomeTimeline.NightShort(rings) : new BoulleeDomeTimeline { Rings = Mathf.Max(1, rings) };
+        }
 
         static bool ReplayRequested => ForceReplay || Array.IndexOf(Environment.GetCommandLineArgs(), ReplayArg) >= 0;
 
@@ -356,7 +387,7 @@ namespace NullSpace.Rendering
                 m_Director.PuzzleReset += OnPuzzleReset;
                 m_Director.ZoneReset += OnZoneReset;
             }
-            if (ShouldPlay(GameProgress.Current.HasSeen(SeenId), ReplayRequested)) Fold();
+            if (ShouldPlay(GameProgress.Current.HasSeen(ActiveSeenId), ReplayRequested)) Fold();
             else Finish(false);
         }
 
@@ -422,6 +453,14 @@ namespace NullSpace.Rendering
                 // the look changed (a night door, the level's time): the light through the opening follows it
                 m_LookKnown = true;
                 m_LastNight = night;
+                // Ch5 review: a hall with both looks opens the dome again for the look whose moment is unseen (the
+                // first night), and closes it for a look already seen (back to day) - never while playing or filming
+                if (HasBothLooks && !m_Preview && !m_Capturing && State != Phase.Playing)
+                {
+                    bool want = ShouldPlay(GameProgress.Current.HasSeen(ActiveSeenId), ReplayRequested);
+                    if (want && State == Phase.Done) Fold();
+                    else if (!want && State == Phase.Waiting) Finish(false);
+                }
                 if (State == Phase.Waiting) Apply(-1f);
                 else if (m_Preview) Apply(m_T);
             }
@@ -489,9 +528,9 @@ namespace NullSpace.Rendering
             ConfigureTimeline();
             m_CloseStarted = false;
             m_SkipArmed = false;
-            GameProgress.Current.MarkSeen(SeenId);
+            GameProgress.Current.MarkSeen(ActiveSeenId);
             if (!m_Timeline.Reduced) TakeView();   // A12: reduced motion never turns the camera
-            Debug.Log($"[Playtest] dome_reveal level={levelId} reduced={m_Timeline.Reduced.ToString().ToLowerInvariant()} rings={rings.Length}");
+            Debug.Log($"[Playtest] dome_reveal level={levelId} look={(NightLook ? (ShortNight ? "night_short" : "night") : "day")} reduced={m_Timeline.Reduced.ToString().ToLowerInvariant()} rings={rings.Length}");
             Apply(0f);
             // A9: the films that show the hall were captured with the open dome; re-capture them (in the end state)
             RoomShell hall = GetComponentInParent<RoomShell>();
@@ -505,7 +544,7 @@ namespace NullSpace.Rendering
         void ConfigureTimeline()
         {
             bool night = NightLook;
-            m_Timeline.CopyTiming(night ? new BoulleeDomeTimeline() : BoulleeDomeTimeline.Day(rings.Length));
+            m_Timeline.CopyTiming(TimingFor(HasBothLooks, night, rings.Length));
             m_Timeline.Rings = Mathf.Max(1, rings.Length);
             m_Timeline.ReturnSeconds = night ? 0f : DayReturnSeconds;
         }
@@ -789,6 +828,7 @@ namespace NullSpace.Rendering
         }
 
         float m_GrindClose;
+        bool m_GrindChime;
 
         void PlayGrind()
         {
@@ -797,15 +837,57 @@ namespace NullSpace.Rendering
                 m_Audio = gameObject.AddComponent<AudioSource>();
                 m_Audio.playOnAwake = false;
                 m_Audio.spatialBlend = 0f;
-                m_Audio.volume = 0.55f;
             }
-            if (m_Audio.clip == null || !Mathf.Approximately(m_GrindClose, m_Timeline.CloseSeconds))
+            bool chime = ShortNight;
+            m_Audio.volume = chime ? 0.45f : 0.55f;
+            if (m_Audio.clip == null || chime != m_GrindChime || !Mathf.Approximately(m_GrindClose, m_Timeline.CloseSeconds))
             {
-                // C5M I1: the day and night looks close at different speeds
+                // C5M I1: the day and night looks close at different speeds; the short night moment has its own chime
+                if (m_Audio.clip != null) Destroy(m_Audio.clip);
                 m_GrindClose = m_Timeline.CloseSeconds;
-                m_Audio.clip = GrindClip(m_Timeline, 44100);
+                m_GrindChime = chime;
+                m_Audio.clip = chime ? NightChimeClip(m_Timeline, 44100) : GrindClip(m_Timeline, 44100);
             }
             m_Audio.Play();
+        }
+
+        /// <summary>Ch5 review (from the user's session): the short night moment's sound (procedural placeholder): a
+        /// hushed stone slide while the real stars are closed off, a soft knock as the dome shuts, then a rising chime as
+        /// the coffer stars wake (spread over the star phase as it plays, <see cref="BoulleeDomeTimeline.StarSpeed"/>).</summary>
+        static AudioClip NightChimeClip(BoulleeDomeTimeline tl, int rate)
+        {
+            float starOffset = tl.CloseSeconds + tl.DarkSeconds;
+            float starReal = tl.StarSeconds / Mathf.Max(1e-3f, tl.StarSpeed);
+            float len = starOffset + starReal + 2.2f;
+            int n = Mathf.CeilToInt(len * rate);
+            var data = new float[n];
+            var rng = new System.Random(19);
+            float brown = 0f, lp = 0f;
+            float[] notes = { 261.63f, 329.63f, 392.00f, 493.88f, 587.33f, 659.25f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)rate;
+                float env = Mathf.Clamp01(t / 0.6f) * Mathf.Clamp01((tl.CloseSeconds - t) / 0.6f);
+                brown = Mathf.Clamp(brown + ((float)rng.NextDouble() * 2f - 1f) * 0.012f, -1f, 1f) * 0.9985f;
+                lp += (brown - lp) * 0.03f;
+                float s = lp * 1.1f * env;
+                if (t >= tl.CloseSeconds && t < tl.CloseSeconds + 0.9f)
+                {
+                    float dt = t - tl.CloseSeconds;
+                    s += 0.25f * Mathf.Sin(2f * Mathf.PI * 44f * dt) * Mathf.Exp(-dt * 4.5f);
+                }
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float st = t - (starOffset + k * (starReal / (notes.Length + 1f)));
+                    if (st < 0f || st > 2.2f) continue;
+                    float a = Mathf.Clamp01(st / 0.08f) * Mathf.Exp(-st * 1.6f);
+                    s += 0.14f * a * (Mathf.Sin(2f * Mathf.PI * notes[k] * st) + 0.3f * Mathf.Sin(4f * Mathf.PI * notes[k] * st));
+                }
+                data[i] = Mathf.Clamp(s, -1f, 1f) * 0.8f;
+            }
+            AudioClip clip = AudioClip.Create("BoulleeDomeNightChime", n, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         /// <summary>Placeholder sound (procedural): a low stone grind under the closing, a soft knock as each ring

@@ -80,6 +80,26 @@ namespace NullSpace.Rendering
             ReturnLead = 1.7f,
         };
 
+        /// <summary>Ch5 review (user 2026-11-29): the short night moment, played once the first time a hall with both
+        /// looks (H1) turns to night. Full motion: look up 0-1.2, open sky (real stars) to 3.0, close 3.0-6.5, dark to
+        /// 7.0, the coffer stars at 3x to 9.83 (the lock, skippable, settles to the hall by 9.67). Reduced motion: a 1 s
+        /// wait, the fade, stars at 4x (~3.9 s). No return phase (the night look is dark already).</summary>
+        public static BoulleeDomeTimeline NightShort(int rings) => new BoulleeDomeTimeline
+        {
+            Rings = Mathf.Max(1, rings),
+            LookSeconds = 1.2f,
+            GazeSeconds = 1.8f,
+            CloseSeconds = 3.5f,
+            RingSeconds = 1.4f,
+            DarkSeconds = 0.5f,
+            StarSpeed = 3f,
+            ReducedWaitSeconds = 1f,
+            ReducedStarSpeed = 4f,
+            LockUntilCeilingLit = true,
+            SettleSeconds = 1.2f,
+            SettlePitch = 20f,
+        };
+
         /// <summary>C5M I1: copies the timing (not the reduced flag) from <paramref name="o"/>.</summary>
         public void CopyTiming(BoulleeDomeTimeline o)
         {

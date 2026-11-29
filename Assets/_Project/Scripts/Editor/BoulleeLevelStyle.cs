@@ -126,6 +126,8 @@ namespace NullSpace.EditorTools
             TimeRig(ctx, compiledRooms);
             BeamLook(ctx);                                         // C5M P2: after the time rig (it adds BoulleeBeamTime)
             BoulleeShadowHallStyle.Decorate(ctx, compiledRooms);
+            StyleGoalPads(ctx, compiledRooms);                     // C5M P6: N6's exit pad as a basalt plinth
+            StyleScalableDoorMarkers(ctx, compiledRooms);          // C5M I5: brass sill strips under scalable red doors
             BoulleeThroughViewSetup.Install(ctx, compiledRooms);   // A9: after the night rig, shadow hall and doors
             HallVariants(ctx);                                     // C5M: after the through-view rig and its probes
             WireDomes();                                           // C5M: the reveals learn the hall's looks and shafts
@@ -597,6 +599,81 @@ namespace NullSpace.EditorTools
         /// <summary>C5M I4: the axis disc's muted oxblood bronze (the greybox disc is Signal Red).</summary>
         public static readonly Color AxisDiscColour = new Color(0.32f, 0.18f, 0.13f);
 
+        /// <summary>C5M P6: replace the bright pink greybox ExitPad / Navy EXIT label inside compiled Boullée rooms
+        /// (Room_N6) with a recessed dark-basalt plinth and gilt-bronze fillet matching the Monument vocabulary.</summary>
+        static void StyleGoalPads(LevelBuildContext ctx, Dictionary<string, BoulleeCompiledRoom> compiled)
+        {
+            if (Shader.Find(BandShader) == null) return;
+            foreach (var (goal, room, zone) in ctx.Goals)
+            {
+                if (goal.ending || zone == null || !compiled.ContainsKey(room.roomId)) continue;
+                Transform pad = zone.transform.Find("ExitPad");
+                if (pad != null && pad.TryGetComponent(out Renderer pr))
+                {
+                    Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}ExitPad", BandShader);
+                    mat.SetColor("_BaseColor", new Color(0.085f, 0.080f, 0.075f, 1f));
+                    mat.SetFloat("_Metal", 0f);
+                    mat.SetVector("_Fillet", new Vector4(0.09f, 0.03f, 0f, 0f));
+                    mat.SetColor("_FilletColour", BandBronzeColour);
+                    mat.SetColor("_RoomLight", new Color(0.75f, 0.68f, 0.58f, 1f));
+                    mat.SetFloat("_Exposure", Exposure);
+                    EditorUtility.SetDirty(mat);
+                    pr.sharedMaterial = mat;
+                    pad.localPosition = Vector3.up * 0.003f;
+                    pad.localScale = new Vector3(goal.size.x, 0.005f, goal.size.z);
+                }
+                Transform label = zone.transform.Find("ExitLabel");
+                if (label != null && label.TryGetComponent(out TextMesh tm))
+                {
+                    tm.color = new Color(0.72f, 0.56f, 0.30f, 0.92f);
+                    label.localPosition = Vector3.up * 0.009f;
+                    label.localScale = Vector3.one * 0.72f;
+                }
+                Transform skylight = zone.transform.Find("Skylight");
+                if (skylight != null && skylight.TryGetComponent(out Light sl))
+                {
+                    sl.color = new Color(1f, 0.88f, 0.70f);
+                    sl.intensity = 3.2f;
+                    sl.spotAngle = 55f;
+                }
+            }
+        }
+
+        /// <summary>C5M I5: slim inlaid brass sill markers under reconfigurable doors in scalable rooms so
+        /// players can visually judge each door's scaled width at a glance.</summary>
+        static void StyleScalableDoorMarkers(LevelBuildContext ctx, Dictionary<string, BoulleeCompiledRoom> compiled)
+        {
+            if (Shader.Find(BandShader) == null) return;
+            Material brass = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}ScaleDoorBrass", BandShader);
+            brass.SetColor("_BaseColor", BandBronzeColour * 1.45f);
+            brass.SetFloat("_Metal", 1f);
+            brass.SetVector("_Fillet", Vector4.zero);
+            brass.SetColor("_RoomLight", BandDayLight);
+            brass.SetFloat("_Exposure", Exposure);
+            EditorUtility.SetDirty(brass);
+            Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (!room.IsScalable || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
+                if (sockets == null) continue;
+                foreach (DoorLayout door in room.doors)
+                {
+                    if (!door.IsReconfigurable || door.IsHatch) continue;
+                    Transform socket = sockets.Find(door.socketId);
+                    if (socket == null || socket.Find($"BoulleeScaleMarker_{door.socketId}") != null) continue;
+                    var marker = new GameObject($"BoulleeScaleMarker_{door.socketId}");
+                    marker.transform.SetParent(socket, false);
+                    marker.transform.localPosition = new Vector3(0f, 0.012f, -0.32f);
+                    marker.transform.localScale = new Vector3(door.width * 0.88f, 0.022f, 0.08f);
+                    marker.AddComponent<MeshFilter>().sharedMesh = cube;
+                    var mr = marker.AddComponent<MeshRenderer>();
+                    mr.sharedMaterial = brass;
+                    mr.shadowCastingMode = ShadowCastingMode.Off;
+                }
+            }
+        }
+
         /// <summary>SHD_Boullee_Compiled's real-time lamp slots (_RtLampP/C/D 0..5).</summary>
         public const int MaxRtLamps = 6;
 
@@ -876,9 +953,46 @@ namespace NullSpace.EditorTools
                 nightSky.Add(AddOpenSky(go.transform, centre, dome.radius + OpenSkyMargin, true, skyKey));
             }
             RoomLayout room = ctx.Level.rooms.First(r => ctx.Rooms.TryGetValue(r.roomId, out Transform t) && t == root);
+            AddStarCrown(ctx, root, room, dome);
             var hall = new Bounds(root.TransformPoint(new Vector3(0f, room.size.y * 0.5f, 0f)), room.size + Vector3.one * 0.4f);
             hall.Encapsulate(root.TransformPoint(new Vector3(0f, dome.centre + dome.radius + 5f, 0f)));
             m_Reveals.Add((root, asset, reveal, nightSky.Where(r => r != null).ToArray(), daySky.Where(r => r != null).ToArray(), hall));
+        }
+
+        /// <summary>C5M I8: 5 star studs around the dome cornice (1 per night star, positioned in each wing's azimuth)
+        /// so looking up inside H1 immediately shows which night stars are lit vs unlit.</summary>
+        static void AddStarCrown(LevelBuildContext ctx, Transform root, RoomLayout room, BoulleeCompiledRoom.ReportData.Dome dome)
+        {
+            if (ctx.Level.nightStars == null || ctx.Level.nightStars.Count == 0 || room.roomId != "Room_H1") return;
+            var crown = new GameObject("BoulleeStarCrown");
+            crown.transform.SetParent(root, false);
+            Material mat = GreyboxLevelStyle.GetOrCreateUnlitMaterial($"{MaterialPrefix}StarCrownBeacon", Color.white);
+            Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            float ringR = Mathf.Max(4f, dome.radius - 1.1f);
+            float ringY = dome.centre + 0.35f;
+            var ids = new List<string>();
+            var renderers = new List<Renderer>();
+            foreach (NightStarLayout star in ctx.Level.nightStars)
+            {
+                if (star == null || string.IsNullOrEmpty(star.id)) continue;
+                Vector3 dir = star.zone == "S" ? Vector3.back
+                    : star.zone == "W" ? Vector3.left
+                    : star.zone == "E" ? Vector3.right
+                    : star.zone == "D" ? Vector3.forward
+                    : new Vector3(-0.707f, 0f, 0.707f);
+                var stud = new GameObject($"StarStud_{star.id}");
+                stud.transform.SetParent(crown.transform, false);
+                stud.transform.localPosition = dir * ringR + Vector3.up * ringY;
+                stud.transform.localRotation = Quaternion.LookRotation(-dir, Vector3.up) * Quaternion.Euler(45f, 45f, 0f);
+                stud.transform.localScale = Vector3.one * 0.42f;
+                stud.AddComponent<MeshFilter>().sharedMesh = cube;
+                var mr = stud.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = ShadowCastingMode.Off;
+                ids.Add(star.id);
+                renderers.Add(mr);
+            }
+            crown.AddComponent<BoulleeNightStarCrown>().Configure(ids.ToArray(), renderers.ToArray());
         }
 
         public const string OpenSkyName = "BoulleeOpenSky";
@@ -911,8 +1025,13 @@ namespace NullSpace.EditorTools
             }
             else
             {
-                mat.SetColor("_Horizon", new Color(0.45f, 0.52f, 0.60f));
-                mat.SetColor("_Zenith", new Color(0.16f, 0.28f, 0.52f));
+                // Ch5 review (sun disc): a warmer sky and a large solar disc whose aureole starts at the limb.
+                mat.SetColor("_Horizon", new Color(0.68f, 0.64f, 0.56f));
+                mat.SetColor("_Zenith", new Color(0.20f, 0.36f, 0.64f));
+                mat.SetColor("_Sun", new Color(28f, 22f, 11f, 1f));
+                mat.SetColor("_Aureole", new Color(1.75f, 1.15f, 0.48f, 1f));
+                mat.SetFloat("_SunDeg", 6.5f);
+                mat.SetFloat("_AureoleDeg", 34f);
             }
             EditorUtility.SetDirty(mat);
             r.sharedMaterial = mat;

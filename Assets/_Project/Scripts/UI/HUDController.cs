@@ -321,8 +321,17 @@ namespace NullSpace.UI
                 }
                 else if (connectMode == ConnectMode.SelectTarget)
                 {
-                    m_Hint.text = UiText.Get("connect.chooseTarget", RoomGraphManager.ShortName(connect.Source),
+                    string hint = UiText.Get("connect.chooseTarget", RoomGraphManager.ShortName(connect.Source),
                         RoomGraphManager.ShortName(connect.Target), Key("RotateCycle"), Key("RotateExecute"), Key("Cancel"));
+                    // Ch5 review I5: say up front when the chosen target's opening is a different size.
+                    if (m_Graph != null && connect.Source != null && connect.Target != null)
+                    {
+                        Vector2 sa = m_Graph.Graph.WorldOpeningSize(connect.Source);
+                        Vector2 sb = m_Graph.Graph.WorldOpeningSize(connect.Target);
+                        if (Mathf.Abs(sa.x - sb.x) > 0.05f || Mathf.Abs(sa.y - sb.y) > 0.05f)
+                            hint += "\n" + UiText.Get("scanner.sizeMismatch", RoomScalePreview.Metres(sa.x), RoomScalePreview.Metres(sb.x));
+                    }
+                    m_Hint.text = hint;
                 }
                 else if (foldMode == FoldMode.SelectSource)
                 {
@@ -399,12 +408,14 @@ namespace NullSpace.UI
             }
             if (rotation != null && !m_Fired.Contains(HintTrigger.EnterRotatableRoom) && rotation.FindPlayerRoom() != null)
                 Fire(HintTrigger.EnterRotatableRoom);
+            // Ch5 review: the ROTATE hint belongs to the rotatable room it was fired in.
+            if (m_ActiveHint == HintVerb.Rotate && (rotation == null || rotation.FindPlayerRoom() == null))
+                ClearHint(HintVerb.Rotate);
             if (m_Scale != null && !m_Fired.Contains(HintTrigger.EnterScalableRoom) && m_Scale.FindPlayerRoom() != null)
                 Fire(HintTrigger.EnterScalableRoom);
             // Ch5 review I3: the SCALE hint belongs to the scalable rooms (PlayerRoom, so no gap inside a doorway).
             if (m_ActiveHint == HintVerb.Scale && m_Graph != null && m_Graph.PlayerRoom != null && !m_Graph.PlayerRoom.IsScalable)
                 ClearHint(HintVerb.Scale);
-            if (!m_SizeDoorHintDone && !m_ActiveHint.HasValue && !CardsShowing && RedSizeDoorInView()) ShowSizeDoorHint();
             if (!m_Fired.Contains(HintTrigger.FoldPanelSpotted) && m_Graph != null && m_Graph.PlayerRoom != null
                 && m_Graph.PlayerRoom.Doors.Any(d => m_Graph.Graph.Socket(d.socketId).Kind == SocketKind.Fold))
                 Fire(HintTrigger.FoldPanelSpotted);
@@ -463,27 +474,6 @@ namespace NullSpace.UI
                 return true;
             }
             return false;
-        }
-
-        /// <summary>
-        /// Ch5 review I5: a red door of a scalable room is in view and not linked. Opening it takes CONNECT as well as
-        /// SCALE, so the first one seen shows the CONNECT hint, unless the level's own hints already teach CONNECT.
-        /// </summary>
-        public bool RedSizeDoorInView() =>
-            m_Graph != null && m_Graph.PlayerRoom != null && m_Graph.PlayerRoom.IsScalable
-            && !m_Hints.Exists(h => h.Verb == HintVerb.Connect) && LevelInfo.IsAllowed(level, PlayerVerb.Connect)
-            && DoorInView(id => m_Graph.Graph.Socket(id).IsReconfigurable && m_Graph.Graph.PartnerOf(id) == null);
-
-        bool m_SizeDoorHintDone;
-
-        void ShowSizeDoorHint()
-        {
-            m_SizeDoorHintDone = true;
-            m_ActiveHint = HintVerb.Connect;
-            m_ActiveKey = "hint.connect";
-            m_ActiveUntil = Time.time + VerbHintSeconds;
-            m_ActiveClearsOnTraversal = true;
-            m_HintShows[m_ActiveKey] = HintShowCount(m_ActiveKey) + 1;
         }
 
         ChapterView m_ChapterCard;
@@ -633,7 +623,6 @@ namespace NullSpace.UI
         {
             if (mode == ConnectMode.Idle) return;
             ClearHint(HintVerb.Connect);
-            m_SizeDoorHintDone = true;
         }
 
         /// <summary>Ch5 §2.1.2: hold progress of the figure being aligned (0 when none); the HUD draws it as a bar.</summary>

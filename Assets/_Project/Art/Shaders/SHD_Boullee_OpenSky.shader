@@ -16,8 +16,8 @@ Shader "NullSpace/SHD_Boullee_OpenSky"
         [HDR] _Zenith ("Zenith (HDR, linear)", Color) = (0.16, 0.28, 0.52, 1)
         [HDR] _Sun ("Sun disc (HDR)", Color) = (20, 18, 14, 1)
         [HDR] _Aureole ("Aureole (HDR)", Color) = (0.9, 0.8, 0.62, 1)
-        _SunDeg ("Sun disc angular radius (deg)", Range(0.2, 3)) = 0.8
-        _AureoleDeg ("Aureole angular radius (deg)", Range(2, 40)) = 12
+        _SunDeg ("Sun disc angular radius (deg)", Range(0.2, 16)) = 0.8
+        _AureoleDeg ("Aureole angular radius (deg)", Range(2, 50)) = 12
         _SunPeak ("BoulleeDomeReveal.DaySunPeak", Float) = 0.6
         _Night ("Night (no sun, no fade)", Float) = 0
     }
@@ -71,8 +71,11 @@ Shader "NullSpace/SHD_Boullee_OpenSky"
                     float a = degrees(acos(clamp(dot(d, s / sl), -1.0, 1.0)));
                     float px = max(fwidth(a), 1e-4);
                     half disc = (half)(1.0 - smoothstep(_SunDeg - px, _SunDeg + px, a));
-                    float x = a / _AureoleDeg;
-                    half aureole = (half)(exp(-x * x * 4.0) + 0.25 * exp(-x * 1.5));
+                    // Measure the aureole from the sun's limb so a huge solar disc still keeps a soft fiery rim.
+                    float edge = max(0.0, a - _SunDeg * 0.85);
+                    float x = edge / max(_AureoleDeg, 1e-3);
+                    half limb = (half)exp(-edge * 0.55);
+                    half aureole = (half)(exp(-x * x * 3.5) + 0.35 * exp(-x * 1.4) + 0.65 * limb);
                     c += _Sun.rgb * disc + _Aureole.rgb * aureole;
                 }
                 half k = (half)saturate(_BoulleeDomeMoon.w / max(_SunPeak, 1e-4));

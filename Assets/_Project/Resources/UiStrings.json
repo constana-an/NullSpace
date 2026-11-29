@@ -378,11 +378,11 @@
     {"key": "night.star.named", "en": "Night star {0} / {1}: {2} · Still dark: {3}", "zh": "夜星 {0} / {1}：{2} · 还差：{3}"},
     {"key": "night.star.last", "en": "Night star {0} / {1}: {2} · All lit", "zh": "夜星 {0} / {1}：{2} · 全部点亮"},
     {"key": "toast.linkedSize", "en": "LINKED {0} <-> {1} · THE TWO DOORS ARE DIFFERENT SIZES", "zh": "已连接 {0} <-> {1} · 两边门不一样大"},
-    {"key": "zone.Level_C5_Monument.S", "en": "Entrance", "zh": "入口"},
-    {"key": "zone.Level_C5_Monument.H", "en": "Domed Hall", "zh": "穹顶厅"},
-    {"key": "zone.Level_C5_Monument.W", "en": "Library", "zh": "图书馆"},
-    {"key": "zone.Level_C5_Monument.E", "en": "Pavilions", "zh": "亭园"},
-    {"key": "zone.Level_C5_Monument.D", "en": "Crypt", "zh": "墓室"},
-    {"key": "zone.Level_C5_Monument.N", "en": "Cenotaph", "zh": "衣冠冢"}
+    {"key": "zone.Level_C5_Monument.S", "en": "SOUTH COURT — SUNDIAL", "zh": "南庭 · 日晷入口"},
+    {"key": "zone.Level_C5_Monument.H", "en": "CENTRAL DOME HALL", "zh": "中央星穹大厅"},
+    {"key": "zone.Level_C5_Monument.W", "en": "WEST LIBRARY", "zh": "西翼 · 图书馆"},
+    {"key": "zone.Level_C5_Monument.E", "en": "EAST SCALE PAVILIONS", "zh": "东翼 · 尺度亭园"},
+    {"key": "zone.Level_C5_Monument.D", "en": "LOWER CRYPT", "zh": "地下墓室"},
+    {"key": "zone.Level_C5_Monument.N", "en": "NORTH CENOTAPH", "zh": "北翼 · 牛顿衣冠冢"}
   ]
 }
