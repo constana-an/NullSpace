@@ -76,6 +76,7 @@ namespace NullSpace.Tests.PlayMode
         public override void Setup()
         {
             base.Setup();
+            CancelPendingSceneChange(); // left behind by a fixture that is not a robot fixture
             TestRunClock.Restore(); // in case an earlier test left its own frame step behind
             m_Keyboard = InputSystem.AddDevice<Keyboard>();
             m_Mouse = InputSystem.AddDevice<Mouse>();
@@ -92,6 +93,7 @@ namespace NullSpace.Tests.PlayMode
 
         public override void TearDown()
         {
+            CancelPendingSceneChange();
             // Issue #42: silence any live AutoplayRunners so destroying them or unloading
             // the scene cannot log a FAIL error that the test runner blames on the next test.
             foreach (AutoplayRunner runner in Object.FindObjectsByType<AutoplayRunner>(FindObjectsSortMode.None))
@@ -102,7 +104,6 @@ namespace NullSpace.Tests.PlayMode
 
             GamePause.Resume();
             ComfortSettings.Rotation = m_SavedComfort;
-            foreach (AutoplaySession s in Object.FindObjectsByType<AutoplaySession>(FindObjectsSortMode.None)) Object.Destroy(s.gameObject);
             if (File.Exists(m_ProgressPath)) File.Delete(m_ProgressPath);
             // Ch4: no checkpoint may be written after the override is gone (the scene lives until the next load).
             foreach (CheckpointDirector d in Object.FindObjectsByType<CheckpointDirector>(FindObjectsSortMode.None)) d.enabled = false;
@@ -115,6 +116,24 @@ namespace NullSpace.Tests.PlayMode
             // Stuck-hint guard (2026-11-14): robots walk solvable states unless the test says otherwise.
             if (episodes > 0 && !TestContext.CurrentContext.Test.Properties.ContainsKey(AllowStuckAttribute.Key))
                 Assert.Fail($"The stuck hint fired {episodes}x in a test that never traps the player: {last}");
+        }
+
+        /// <summary>
+        /// Issue #59: a level completed by the last step of a test keeps running until the next test's scene load
+        /// activates, and moves on to its next level 1.5 s (90 fixed steps) after completion. When that falls inside
+        /// the load, Unity activates the requested scene and replaces it with the next level in the same frame.
+        /// Stops everything that changes scenes by itself; the stopped objects go away with their scene. A LoadScene
+        /// already requested cannot be recalled, but it is queued before any load the next test requests.
+        /// </summary>
+        static void CancelPendingSceneChange()
+        {
+            foreach (AutoplaySession s in Object.FindObjectsByType<AutoplaySession>(FindObjectsSortMode.None))
+            {
+                s.StopAllCoroutines(); // Destroy only takes effect at the end of the frame
+                Object.Destroy(s.gameObject);
+            }
+            foreach (PuzzleDirector d in Object.FindObjectsByType<PuzzleDirector>(FindObjectsSortMode.None)) d.enabled = false;
+            foreach (EndingDirector d in Object.FindObjectsByType<EndingDirector>(FindObjectsSortMode.None)) d.enabled = false;
         }
 
         protected static PlayerMotor Motor => Object.FindAnyObjectByType<PlayerMotor>();
@@ -135,9 +154,14 @@ namespace NullSpace.Tests.PlayMode
         protected IEnumerator LoadAndSettle()
         {
             yield return SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
+            AssertSceneLoaded("after the load");
             yield return WaitSeconds(0.3f);
+            AssertSceneLoaded("after settling"); // a competing load takes over after the first check (Issue #59)
             Assert.IsTrue(Motor.IsGrounded, "Player should start grounded");
         }
+
+        void AssertSceneLoaded(string when) => Assert.AreEqual(SceneName, ActiveScene,
+            $"LoadAndSettle asked for {SceneName}, but {ActiveScene} is active {when}: another scene load won (Issue #59)");
 
         /// <summary>See <see cref="RobotClock"/>.</summary>
         protected static float RobotTime => RobotClock.Now;

@@ -54,6 +54,11 @@ namespace NullSpace.Player
 
         public Vector3 Velocity { get; private set; }
         public bool IsGrounded { get; private set; }
+        /// <summary>
+        /// Ch6 §2.4b: grounded on a registered ice floor (<see cref="IceSurfaces.IsIceAt"/> at the ground contact) after the
+        /// last step. Always false in levels without ice.
+        /// </summary>
+        public bool OnIce { get; private set; }
         public Vector3 GroundNormal { get; private set; }
         public Vector3 Up => transform.up;
         public Vector3 FeetPosition => transform.position - transform.up * (Capsule.height * 0.5f);
@@ -107,7 +112,7 @@ namespace NullSpace.Player
         /// <summary>
         /// No intent: zero move input and no buffered jump. Called whenever input is not being read (pause, menus,
         /// focus loss, transitions, a disabled input reader), so the last value read can never keep driving the body.
-        /// Velocity is untouched: the body decelerates normally (ground) or keeps its momentum (air).
+        /// Velocity is untouched: the body decelerates normally (ground; slowly on ice, Ch6 §2.4b) or keeps its momentum (air).
         /// </summary>
         public void ClearInput()
         {
@@ -122,6 +127,7 @@ namespace NullSpace.Player
         {
             InStasis = true;
             Velocity = Vector3.zero;
+            OnIce = false;
             m_JumpRequestTime = float.NegativeInfinity;
         }
 
@@ -132,6 +138,7 @@ namespace NullSpace.Player
             InStasis = false;
             Velocity = Vector3.zero;
             IsGrounded = false;
+            OnIce = false;
         }
 
         /// <summary>Places the feet at <paramref name="feetPosition"/> and clears all motion state.</summary>
@@ -140,6 +147,7 @@ namespace NullSpace.Player
             transform.SetPositionAndRotation(feetPosition + rotation * Vector3.up * (Capsule.height * 0.5f), rotation);
             Velocity = Vector3.zero;
             IsGrounded = false;
+            OnIce = false;
             m_JumpRequestTime = float.NegativeInfinity;
             Physics.SyncTransforms();
         }
@@ -153,6 +161,7 @@ namespace NullSpace.Player
             transform.SetPositionAndRotation(center, rotation);
             Velocity = velocity;
             IsGrounded = false;
+            OnIce = false;
             m_JumpRequestTime = float.NegativeInfinity;
             Physics.SyncTransforms();
         }
@@ -170,8 +179,11 @@ namespace NullSpace.Player
 
             // A body moving away from the ground (just jumped) is never grounded, even while the probe still touches.
             Vector3 groundNormal = up;
+            Vector3 groundPoint = position;
             bool wasGrounded = Vector3.Dot(Velocity, up) <= RisingSpeedThreshold
-                && ProbeGround(position, up, out groundNormal);
+                && ProbeGround(position, up, out groundNormal, out groundPoint);
+            // Ch6 §2.4b: ice swaps only the two ground accelerations below; nothing else reads it.
+            bool onIce = wasGrounded && IsIce(groundPoint, up);
             if (wasGrounded)
             {
                 m_LastGroundedTime = m_Clock;
@@ -186,7 +198,9 @@ namespace NullSpace.Player
 
             if (wasGrounded)
             {
-                float accel = wish.sqrMagnitude > 0f ? tuning.groundAcceleration : tuning.groundDeceleration;
+                float accel = onIce
+                    ? (wish.sqrMagnitude > 0f ? tuning.IceAcceleration : tuning.IceDeceleration)
+                    : (wish.sqrMagnitude > 0f ? tuning.groundAcceleration : tuning.groundDeceleration);
                 horizontal = Vector3.MoveTowards(horizontal, wish * tuning.walkSpeed, accel * dt);
             }
             else
@@ -233,8 +247,9 @@ namespace NullSpace.Player
             }
 
             IsGrounded = !jumped && Vector3.Dot(velocity, up) <= RisingSpeedThreshold
-                && ProbeGround(position, up, out groundNormal);
+                && ProbeGround(position, up, out groundNormal, out groundPoint);
             GroundNormal = IsGrounded ? groundNormal : up;
+            OnIce = IsGrounded && IsIce(groundPoint, up);
             if (IsGrounded)
             {
                 m_LastGroundedTime = m_Clock;
@@ -263,12 +278,19 @@ namespace NullSpace.Player
 
         bool IsWalkable(Vector3 normal, Vector3 up) => Vector3.Angle(normal, up) <= tuning.maxSlopeAngle;
 
-        bool ProbeGround(Vector3 position, Vector3 up, out Vector3 normal)
+        bool ProbeGround(Vector3 position, Vector3 up, out Vector3 normal, out Vector3 point)
         {
             normal = up;
+            point = position - up * (Capsule.height * 0.5f);
             if (!CastCapsule(position, -up, tuning.skinWidth + GroundProbeExtra, out RaycastHit hit)) return false;
+            // An initial overlap has no reliable contact point: keep the feet.
+            if (hit.distance > 0f) point = hit.point;
             return TryGetWalkableNormal(hit, position, up, out normal);
         }
+
+        /// <summary>Ch6 §2.4b: the ground contact lies on an ice floor facing <paramref name="up"/>. No ice registered → false.</summary>
+        static bool IsIce(Vector3 groundPoint, Vector3 up) =>
+            IceSurfaces.All.Count > 0 && IceSurfaces.IsIceAt(groundPoint, up);
 
         /// <summary>
         /// A capsule resting on a box edge gets a diagonal "edge" normal from the cast, which would read as too steep.

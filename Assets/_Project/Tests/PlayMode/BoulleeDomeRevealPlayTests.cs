@@ -241,5 +241,136 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(0f, reveal.DarkWeight, "a reset ends the dark phase");
             Assert.AreEqual(0f, Shader.GetGlobalFloat("_BoulleeHoleBoost"));
         }
+
+        PlayerInputController InputCtl => Motor.GetComponent<PlayerInputController>();
+
+        IEnumerator EnterHall(BoulleeDomeReveal reveal)
+        {
+            Motor.Teleport(new Vector3(0f, 0f, -7f), Quaternion.identity);
+            Camera.SetPitch(0f);
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Playing, 3f);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Playing, reveal.State);
+            Assert.IsFalse(reveal.NightLook, "H1 from the yard is the day look");
+        }
+
+        static void AssertCleanEnd(BoulleeDomeReveal reveal, string what)
+        {
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State, what);
+            Assert.IsTrue(reveal.RingsAtRest, what + ": dome closed");
+            Assert.AreEqual(0f, reveal.DarkWeight, what + ": no dark grade");
+            Assert.AreEqual(0f, Shader.GetGlobalFloat("_BoulleeHoleBoost"), what + ": no star boost");
+            Assert.IsFalse(reveal.ThroatClipped, what + ": throat clip off");
+            Assert.AreEqual(BoulleeDomeTimeline.FinalStarClock, Shader.GetGlobalFloat("_BoulleeStarClock"), what + ": every star lit");
+            Assert.IsFalse(reveal.HoldsView, what + ": view given back");
+        }
+
+        // C5M I1 / I1b: the day look keeps the camera through the whole closing and the stars and hands it back (eased,
+        // no jump, lowered to the hall, the dark lifting) when the star ceiling is mostly lit; the whole moment is 18-22 s
+        [UnityTest, Timeout(300000)]
+        public IEnumerator I1_DayLook_LocksThroughTheClose_UntilCeilingLit()
+        {
+            BoulleeDomeReveal.TimeScaleForTests = 3f;
+            yield return LoadAndSettle();
+            BoulleeDomeReveal reveal = Object.FindAnyObjectByType<BoulleeDomeReveal>();
+            yield return EnterHall(reveal);
+            BoulleeDomeTimeline tl = reveal.Timeline;
+            Assert.That(tl.Duration, Is.InRange(18f, 22f), "day total");
+            Assert.LessOrEqual(tl.Duration, 22f, "day total <= 22 s");
+            Assert.That(tl.HoldSeconds, Is.InRange(3f, 4f), "open sky");
+            yield return null;
+            Assert.IsTrue(reveal.HoldsView);
+            StringAssert.StartsWith("cinematic_dome", InputCtl.BlockReason, "held through Suspend (input hygiene)");
+
+            yield return WaitUntil(() => reveal.Elapsed > tl.HoldSeconds + tl.CloseSeconds * 0.5f, 5f);
+            Assert.IsTrue(reveal.HoldsView, "still locked mid-close");
+            Assert.IsTrue(InputCtl.IsHeld);
+            Assert.AreEqual(Vector2.zero, Motor.MoveInput);
+            yield return WaitUntil(() => reveal.Elapsed > tl.CloseEnd + 0.1f, 5f);
+            Assert.IsTrue(reveal.HoldsView, "still locked in the dark beat");
+            yield return WaitUntil(() => Shader.GetGlobalFloat("_BoulleeStarClock") > BoulleeDomeTimeline.FirstStarsClock + 0.5f, 5f);
+            Assert.IsTrue(reveal.HoldsView, "still locked after the first stars (I1b)");
+
+            float last = Camera.Pitch, step = 0f;
+            float end = RobotTime + 5f;
+            while (reveal.HoldsView && RobotTime < end)
+            {
+                step = Mathf.Abs(Camera.Pitch - last);
+                last = Camera.Pitch;
+                yield return null;
+            }
+            Assert.IsFalse(reveal.HoldsView, "handed back");
+            Assert.GreaterOrEqual(reveal.Elapsed, tl.LockEnd - 1e-3f, "not before the ceiling is lit");
+            Assert.Less(reveal.Elapsed, tl.LockEnd + 0.5f);
+            Assert.GreaterOrEqual(Shader.GetGlobalFloat("_BoulleeStarClock"), BoulleeDomeTimeline.CeilingLitClock - 0.1f, "the star ceiling is mostly lit");
+            Assert.Less(reveal.DarkWeight, 0.9f, "the dark is lifting at the hand-back");
+            Assert.Greater(Camera.Pitch, 0f, "lowered to the hall (looking down at the hand-back)");
+            Assert.Less(step, 0.5f, "the pan had eased to rest");
+            Assert.AreEqual(last, Camera.Pitch, 1f, "no pitch jump at the hand-back");
+            yield return null;
+            yield return null;
+            Assert.AreEqual("", InputCtl.BlockReason, "input is read again (resumed)");
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Playing, reveal.State, "the stars and the return run on");
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Done, 6f);
+            AssertCleanEnd(reveal, "after the moment");
+        }
+
+        // C5M I1: Jump while the view is held skips to the clean end state, input resumed, the press not carried over
+        [UnityTest, Timeout(300000)]
+        public IEnumerator I1_DayLook_Skip_EndsInTheCleanState()
+        {
+            BoulleeDomeReveal.TimeScaleForTests = 1f;
+            yield return LoadAndSettle();
+            BoulleeDomeReveal reveal = Object.FindAnyObjectByType<BoulleeDomeReveal>();
+            yield return EnterHall(reveal);
+            BoulleeDomeTimeline tl = reveal.Timeline;
+            // a press inside the first moments never skips (it may be the jump that carried the player in)
+            Press(m_Keyboard.spaceKey);
+            yield return null;
+            Release(m_Keyboard.spaceKey);
+            yield return WaitUntil(() => reveal.Elapsed > tl.HoldSeconds + 1f, 8f);   // closing, dark grade on its way
+            Assert.IsTrue(reveal.HoldsView, "an early press did not skip");
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Playing, reveal.State);
+            Press(m_Keyboard.spaceKey);
+            yield return null;
+            yield return null;
+            Release(m_Keyboard.spaceKey);
+            AssertCleanEnd(reveal, "skipped");
+            Assert.IsFalse(InputCtl.IsHeld);
+            yield return null;
+            yield return null;
+            Assert.AreEqual("", InputCtl.BlockReason, "input resumed");
+            Assert.IsFalse(Motor.JumpBuffered, "the skip press is not a jump");
+            yield return AssertCanMove();
+        }
+
+        // C5M I1: reduced motion: no camera, a short fade version, the same clean end
+        [UnityTest, Timeout(300000)]
+        public IEnumerator I1_DayLook_ReducedMotion_ShortFade_CleanEnd()
+        {
+            ComfortSettings.Rotation = RotationComfort.ReducedMotion;
+            try
+            {
+                BoulleeDomeReveal.TimeScaleForTests = 2f;
+                yield return LoadAndSettle();
+                BoulleeDomeReveal reveal = Object.FindAnyObjectByType<BoulleeDomeReveal>();
+                yield return EnterHall(reveal);
+                Assert.IsTrue(reveal.Timeline.Reduced);
+                Assert.Less(reveal.Timeline.Duration, 10f, "short version");
+                yield return null;
+                Assert.IsFalse(reveal.HoldsView, "no forced camera");
+                Assert.IsFalse(InputCtl.IsHeld);
+                float pitch = Camera.Pitch;
+                yield return WaitUntil(() => reveal.RingsAtRest, 4f);
+                Assert.Greater(Puzzle.FadeAlpha, 0.9f, "the dome closes only behind black");
+                Assert.AreEqual(pitch, Camera.Pitch, 1e-3f, "the camera was not turned");
+                yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Done, 8f);
+                AssertCleanEnd(reveal, "reduced");
+                Assert.AreEqual("", InputCtl.BlockReason);
+            }
+            finally
+            {
+                ComfortSettings.Rotation = RotationComfort.Smooth;
+            }
+        }
     }
 }

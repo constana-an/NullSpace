@@ -30,6 +30,8 @@ namespace NullSpace.Puzzles
         static readonly int MaskSizeId = Shader.PropertyToID("_ShadowMaskSize");
         static readonly int LightSolidId = Shader.PropertyToID("_LightSolid");
         static readonly int PreviewOnId = Shader.PropertyToID("_PreviewOn");
+        static readonly int PolysId = Shader.PropertyToID("_ShadowPolys");
+        static readonly int PolyCountId = Shader.PropertyToID("_ShadowPolyCount");
 
         [SerializeField] string surfaceId;
         [SerializeField] Renderer surfaceRenderer;
@@ -68,6 +70,10 @@ namespace NullSpace.Puzzles
         bool[] m_Solid, m_Shown;
         Texture2D m_Mask;
         Color32[] m_Texels;
+        // B2 fix: the shadow polygons of the mask's cells (Spatial/ShadowEdgeField), for the night slab's analytic edge
+        Texture2D m_Polys;
+        Color[] m_PolyTexels;
+        int m_PolyCount;
         MaterialPropertyBlock m_Block;
         readonly List<BoxCollider> m_Colliders = new List<BoxCollider>();
         readonly List<(MovableBody body, Vector3 position)> m_Boxes = new List<(MovableBody, Vector3)>();
@@ -99,7 +105,17 @@ namespace NullSpace.Puzzles
                 name = $"ShadowMask_{surfaceId}", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
             };
             m_Block = new MaterialPropertyBlock();
+            m_Polys = new Texture2D(Spatial.ShadowEdgeField.Width, Spatial.ShadowEdgeField.MaxPolygons, TextureFormat.RGBAFloat,
+                mipChain: false, linear: true)
+            {
+                name = $"ShadowPolys_{surfaceId}", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
+            };
+            m_PolyTexels = Spatial.ShadowEdgeField.NewTexels();
         }
+
+        /// <summary>B2 fix: shadow polygons packed for the shader (0 = none: the mask-only edge). Tests.</summary>
+        public int EdgePolygonCount => m_PolyCount;
+        public Color[] EdgePolygonTexels => m_PolyTexels;
 
         /// <summary>Cells, colliders and mask at <paramref name="yaw"/>. Forces a recompute.</summary>
         public void SetYaw(float yaw)
@@ -223,6 +239,14 @@ namespace NullSpace.Puzzles
             m_Texels = Spatial.ShadowMask.Pack(Model.Grid, m_Shown ?? m_Solid, null, m_Texels);
             m_Mask.SetPixels32(m_Texels);
             m_Mask.Apply(updateMipmaps: false);
+            if (m_Polys != null)
+            {
+                // the same yaw, light and casters as the mask's cells (presentation only: never the colliders)
+                float yaw = m_Shown != null ? ShownYaw : Yaw;
+                m_PolyCount = Spatial.ShadowEdgeField.Pack(float.IsNaN(yaw) ? null : Model.ShadowsNow(yaw, BoxCasters()), Model.Grid.Cell, m_PolyTexels);
+                m_Polys.SetPixels(m_PolyTexels);
+                m_Polys.Apply(updateMipmaps: false);
+            }
             if (surfaceRenderer != null) Feed(surfaceRenderer, preview: false);
             foreach (Renderer fog in fogRenderers) if (fog != null) Feed(fog, preview: false);
             ApplyTimeLook();
@@ -277,12 +301,18 @@ namespace NullSpace.Puzzles
             m_Block.SetVector(MaskSizeId, new Vector4(grid.Nx, grid.Nz, 1f / grid.Nx, 1f / grid.Nz));
             m_Block.SetFloat(LightSolidId, Model.LightIsSolid ? 1f : 0f);
             m_Block.SetFloat(PreviewOnId, preview ? 1f : 0f);
+            if (m_Polys != null)
+            {
+                m_Block.SetTexture(PolysId, m_Polys);
+                m_Block.SetFloat(PolyCountId, m_PolyCount);
+            }
             target.SetPropertyBlock(m_Block);
         }
 
         void OnDestroy()
         {
             if (m_Mask != null) Destroy(m_Mask);
+            if (m_Polys != null) Destroy(m_Polys);
         }
     }
 }

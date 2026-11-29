@@ -61,6 +61,8 @@ namespace NullSpace.Rooms
 
             var layout = JsonUtility.FromJson<LevelLayout>(json);
             LevelJsonKeys.Check(json); // Ch5: unknown / duplicate keys in chapter 5 data (no-op for older levels)
+            // Ch6 §3.3: standing doors forbid a sun in P1 (only parsed again for levels that have standing doors)
+            layout.m_WritesSun = json.IndexOf("\"standingDoors\"", StringComparison.Ordinal) >= 0 && LevelJsonKeys.WritesRootKey(json, "sun");
             // Ch5 night §10 rule C: JsonUtility cannot tell an unwritten timeSwitch.requires from an empty one.
             if (layout.timeSwitch != null && LevelJsonKeys.TimeSwitchWritesRequires(json))
                 (layout.timeSwitch.requires ??= new TimeSwitchRequiresLayout()).written = true;
@@ -91,6 +93,7 @@ namespace NullSpace.Rooms
             var socketIds = new HashSet<string>();
             var sockets = new Dictionary<string, (RoomLayout room, DoorLayout door)>();
             var apertureIds = new HashSet<string>();
+            var standingIds = new HashSet<string>();
             foreach (var room in rooms)
             {
                 try { room.Validate(); }
@@ -106,6 +109,7 @@ namespace NullSpace.Rooms
                         throw new FormatException(
                             $"Door '{door.socketId}' sets passes / maxObjectSize, which need \"objectTraversal\": true on the level.");
                 }
+                RegisterStandingFaces(room, socketIds, sockets, standingIds); // Ch6 §3.3: faces are ordinary sockets
                 foreach (ApertureLayout aperture in room.apertures)
                     if (!apertureIds.Add(aperture.id))
                         throw new FormatException($"Duplicate aperture id '{aperture.id}'.");
@@ -1119,6 +1123,17 @@ namespace NullSpace.Rooms
         /// </summary>
         public bool IsOpenDoorway => IsCut && m_OpenDoorway;
         [NonSerialized] internal bool m_OpenDoorway;
+        /// <summary>
+        /// Ch6 §3.3: this door is one face of a standing door (built by <see cref="StandingDoorLayout.FaceDoor"/>; not a
+        /// JSON key). Its <see cref="wall"/> only names its forward; it stands inside the room, not on that wall.
+        /// </summary>
+        public bool IsStandingFace => m_StandingDoor != null;
+        /// <summary>Ch6 §3.3: the standing door this face belongs to, or null.</summary>
+        public StandingDoorLayout StandingDoor => m_StandingDoor;
+        /// <summary>Ch6 §3.3: this is the back face of its standing door.</summary>
+        public bool IsStandingBack => m_StandingDoor != null && m_StandingBack;
+        [NonSerialized] internal StandingDoorLayout m_StandingDoor;
+        [NonSerialized] internal bool m_StandingBack;
         /// <summary>Clear opening width inside the frame. GDD v1.1 Q3: doors are a 2.2 m square so they stay passable in any 90° pose.</summary>
         public float width = StandardOpening;
         /// <summary>Clear opening height inside the frame.</summary>

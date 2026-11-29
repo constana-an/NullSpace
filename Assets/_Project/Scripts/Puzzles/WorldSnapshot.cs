@@ -196,7 +196,7 @@ namespace NullSpace.Puzzles
             {
                 string zone = layout.ZoneOf(room.roomId);
                 m_RoomZone[room.roomId] = zone;
-                foreach (DoorLayout door in room.doors) m_SocketZone[door.socketId] = zone;
+                foreach (DoorLayout door in room.DoorsAndFaces()) m_SocketZone[door.socketId] = zone;
             }
             if (layout.cuts != null)
                 foreach (ConnectionLayout pair in layout.cuts)

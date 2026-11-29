@@ -95,6 +95,18 @@ namespace NullSpace.Player
 
         public void Release(string reason) => m_Holds.Remove(reason);
 
+        /// <summary>C5M I1: a held presentation may be skipped with Jump / Interact / Confirm (the keys the ending's title
+        /// takes, EndingDirector). Only meaningful while <see cref="IsHeld"/>: nothing else reads these presses then, and
+        /// the press is not carried over (Suspend clears the jump buffer; the next frame is no longer a press).</summary>
+        public bool CinematicSkipPressed =>
+            (m_Jump != null && m_Jump.WasPressedThisFrame()) || (m_Interact != null && m_Interact.WasPressedThisFrame())
+            || (m_Confirm != null && m_Confirm.WasPressedThisFrame());
+
+        /// <summary>C5M I1: any of the skip keys is down (a skip needs a fresh press after they were all up).</summary>
+        public bool CinematicSkipHeld =>
+            (m_Jump != null && m_Jump.IsPressed()) || (m_Interact != null && m_Interact.IsPressed())
+            || (m_Confirm != null && m_Confirm.IsPressed());
+
         /// <summary>Interact went down this frame with input free and neither a cut nor an interactable took it
         /// (chapter 4 props: "put the chalk back").</summary>
         public bool InteractUnclaimed { get; private set; }
@@ -162,6 +174,7 @@ namespace NullSpace.Player
         Vector2 m_LoggedMove;
         float m_DriftTime;
         bool m_DriftLogged;
+        bool m_IceSlideLogged;
 
         void Awake()
         {
@@ -710,7 +723,8 @@ namespace NullSpace.Player
 
         /// <summary>
         /// Symptom detector: the body keeps sliding with no move input for 0.3 s (grounded deceleration stops it in
-        /// ~0.1 s). Logged once per episode with everything needed to tell lost input from physics.
+        /// ~0.1 s). Logged once per episode with everything needed to tell lost input from physics. Silent on ice
+        /// (Ch6 §2.4b), where a glide logs <c>input slide speed=…</c> once instead.
         /// </summary>
         void UpdateDriftWatch()
         {
@@ -719,6 +733,18 @@ namespace NullSpace.Player
             {
                 m_DriftTime = 0f;
                 m_DriftLogged = false;
+                m_IceSlideLogged = false;
+                return;
+            }
+            // Ch6 §2.4b: gliding on ice with no input is the mechanic, not a lost key release. One line per glide.
+            if (motor.OnIce)
+            {
+                m_DriftTime = 0f;
+                if (!m_IceSlideLogged)
+                {
+                    m_IceSlideLogged = true;
+                    Log($"slide speed={motor.HorizontalSpeed:0.00} {Pose()}");
+                }
                 return;
             }
             m_DriftTime += Time.deltaTime;

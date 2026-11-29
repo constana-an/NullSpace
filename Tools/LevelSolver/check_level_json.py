@@ -162,7 +162,7 @@ def win_ext(wd):
 AXES = ([1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1])
 
 
-def check_room(room, zoned=False):
+def check_room(room, zoned=False, allow_exterior=False):
     rid = room.get('roomId')
     if not rid:
         raise Err("Room is missing 'roomId'.")
@@ -178,13 +178,13 @@ def check_room(room, zoned=False):
         # does not depend on gravity; checkpoints still require -Y rooms (checked with the zones).
         if [float(c) for c in grav] not in [[float(c) for c in a] for a in AXES]:
             raise Err(f"Room '{rid}' gravity {grav} must be one of the six axis directions.")
-    elif grav != [0, -1, 0]:
+    elif grav != [0, -1, 0] and not room.get('standingDoors'):
         raise Err(f"Room '{rid}': this checker only models gravity -Y (got {grav}).")
     rot = room.get('rotation') or {}
     rotatable = bool(rot.get('allowedAxes'))
     # Chapter 4 (zoned levels) may end outside: Level_C4_School's playground is an Exterior cell reached through an
     # always-open doorway. Its door is a wall door like any other; it has no walls, which only makes this check lenient.
-    if g(room, 'type', 'Room') != 'Room' and not (zoned and g(room, 'type', 'Room') == 'Exterior'):
+    if g(room, 'type', 'Room') != 'Room' and not ((zoned or allow_exterior) and g(room, 'type', 'Room') == 'Exterior'):
         raise Err(f"Room '{rid}': exterior rooms are not allowed in chapter-1 challenge levels.")
     doors = room.get('doors', [])
     for d in doors:
@@ -447,8 +447,9 @@ def check(level, text=None):
     if not rooms:
         raise Err("Level has no rooms.")
     rids, sids, socks = set(), set(), {}
+    has_standing = any(r.get('standingDoors') for r in rooms)
     for r in rooms:
-        check_room(r, zoned=bool(level.get('zones')))
+        check_room(r, zoned=bool(level.get('zones')), allow_exterior=has_standing)
         if r['roomId'] in rids:
             raise Err(f"Duplicate roomId '{r['roomId']}'.")
         rids.add(r['roomId'])
@@ -461,6 +462,21 @@ def check(level, text=None):
                 raise Err(f"Door '{d['socketId']}' sets passes / maxObjectSize without objectTraversal.")
             if g(d, 'type', 'Standard') != 'Standard':
                 warnings.append(f"Door '{d['socketId']}' uses SocketType '{d.get('type')}' (not taught in chapter 1).")
+    if check_ch6.has_ch6_data(level):
+        try:
+            check_ch6.check(level, warnings)
+        except check_ch6.Ch6Error as e:
+            raise Err(str(e)) from None
+    for r in rooms:
+        for sd in r.get('standingDoors') or []:
+            for face_key in ('front', 'back'):
+                face = sd.get(face_key) or {}
+                sid = face.get('socketId')
+                if sid:
+                    sids.add(sid)
+                    socks[sid] = (r, face)
+                    if g(face, 'type', 'Standard') != 'Standard':
+                        warnings.append(f"Door '{sid}' uses SocketType '{face.get('type')}' (not taught in chapter 1).")
     used = set()
     for c in level.get('connections', []) or []:
         a, b = c.get('a'), c.get('b')
@@ -495,11 +511,6 @@ def check(level, text=None):
         try:
             check_ch5.check(level, warnings)
         except check_ch5.Ch5Error as e:
-            raise Err(str(e)) from None
-    if check_ch6.has_ch6_data(level):
-        try:
-            check_ch6.check(level, warnings)
-        except check_ch6.Ch6Error as e:
             raise Err(str(e)) from None
     goal = level.get('goal') or {}
     if goal.get('roomId'):
