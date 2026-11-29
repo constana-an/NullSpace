@@ -225,6 +225,139 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(3, Latches.LatchedCount);
         }
 
+        // ------------------------------------------------------------------------------------ E1 return cue
+
+        static readonly Vector3 InE2 = new Vector3(56f, 0f, 0f), InE1 = new Vector3(34f, 0f, 0f), InH1 = new Vector3(0f, 0f, -12f);
+        static ReturnCue Cue => Object.FindAnyObjectByType<ReturnCue>();
+        static RoomShell Shell(string id) => Graph.Rooms.Single(r => r.RoomId == id);
+
+        IEnumerator Cross(Vector3 from, string fromRoom, Vector3 to, string toRoom)
+        {
+            Motor.Teleport(from, Quaternion.identity);
+            yield return WaitUntil(() => RoomName == fromRoom, 2f);
+            Assert.AreEqual(fromRoom, RoomName);
+            yield return WaitSeconds(0.1f);
+            Motor.Teleport(to, Quaternion.identity);
+            yield return WaitUntil(() => RoomName == toRoom, 2f);
+            Assert.AreEqual(toRoom, RoomName);
+            yield return WaitSeconds(0.2f);
+        }
+
+        [UnityTest, AllowStuck("teleported through the east wing")]
+        public IEnumerator ReturnCue_OnlyOnTheWayBack_WithE3AtDouble_OncePerRun()
+        {
+            yield return LoadAndSettle();
+            ReturnCue cue = Cue;
+            Assert.IsNotNull(cue);
+            Assert.IsFalse(cue.Glow.GetComponent<Collider>(), "presentation only");
+            Assert.AreEqual(4, cue.Frame.Length);
+            Assert.IsTrue(cue.Frame.All(f => !f.enabled && f.GetComponent<Collider>() == null), "hidden, no colliders");
+            int cued = 0;
+            ReturnCue.Cued += () => cued++;
+
+            // Outbound (from the hall): never, even with everything in place.
+            Latch("Plate_E5");
+            Shell("Room_E3").PlaceSavedScale(ScaleLevel.Double);
+            yield return Cross(InH1, "Room_H1", InE1, "Room_E1");
+            Assert.AreEqual(0, cue.CueCount, "outbound");
+
+            // Back from E2 with E3 at ×1: no.
+            Shell("Room_E3").PlaceSavedScale(ScaleLevel.One);
+            yield return Cross(InE2, "Room_E2", InE1, "Room_E1");
+            Assert.AreEqual(0, cue.CueCount, "E3 is not ×2");
+            Shell("Room_E3").PlaceSavedScale(ScaleLevel.Half);
+            yield return Cross(InE2, "Room_E2", InE1, "Room_E1");
+            Assert.AreEqual(0, cue.CueCount, "E3 at ×½");
+
+            // Back from E2 with E3 at ×2 and the wing done: once.
+            Shell("Room_E3").PlaceSavedScale(ScaleLevel.Double);
+            yield return Cross(InE2, "Room_E2", InE1, "Room_E1");
+            Assert.AreEqual(1, cue.CueCount);
+            Assert.AreEqual(1, cued);
+            Assert.IsTrue(cue.Playing);
+            yield return WaitUntil(() => cue.Level > 0.3f, 2f);
+            Assert.Greater(cue.Glow.intensity, 0f);
+            Assert.IsTrue(cue.Frame.All(f => f.enabled), "the window rim glows");
+            Assert.IsTrue(cue.Chime.isPlaying || cue.Chime.time > 0f || !cue.Playing);
+            Assert.AreEqual(ScaleLevel.Double, Shell("Room_E3").CurrentScale, "no puzzle state touched");
+            Assert.IsTrue(Latches.IsLatched("Plate_E5"));
+            yield return WaitUntil(() => !cue.Playing, ReturnCue.Seconds + 1f);
+            Assert.IsFalse(cue.Glow.enabled);
+            Assert.IsTrue(cue.Frame.All(f => !f.enabled));
+
+            // Not again in the same run.
+            yield return Cross(InE2, "Room_E2", InE1, "Room_E1");
+            Assert.AreEqual(1, cue.CueCount, "once per run");
+
+            // The reset key resets the zone: still the same run, still spent.
+            Puzzle.RequestPlayerReset();
+            yield return WaitUntil(() => Puzzle.ZoneResetCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.AreEqual(1, Puzzle.ZoneResetCount);
+            Assert.IsTrue(cue.Spent, "a zone reset is the same run");
+            Assert.AreEqual(ScaleLevel.One, Shell("Room_E3").CurrentScale, "the zone reset put E3 back");
+            Assert.IsFalse(cue.Playing);
+
+            // Restarting the level is a new run: armed again, and it still asks for E3 at ×2.
+            Puzzle.RequestRestart();
+            yield return WaitUntil(() => Puzzle.ResetCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.IsFalse(cue.Spent);
+            yield return Cross(InE2, "Room_E2", InE1, "Room_E1");
+            Assert.AreEqual(1, cue.CueCount, "E3 at ×1 after the restart");
+            Latch("Plate_E5");
+            Shell("Room_E3").PlaceSavedScale(ScaleLevel.Double);
+            yield return Cross(InE2, "Room_E2", InE1, "Room_E1");
+            Assert.AreEqual(2, cue.CueCount, "a new run cues again");
+        }
+
+        [UnityTest, AllowStuck("teleported through the east wing and to the goal")]
+        public IEnumerator ReturnCue_NeedsTheWingDone_AndALoadedCheckpointStillNeedsTheCrossing()
+        {
+            yield return LoadAndSettle();
+            Shell("Room_E3").PlaceSavedScale(ScaleLevel.Double);
+            yield return Cross(InE2, "Room_E2", InE1, "Room_E1");
+            Assert.AreEqual(0, Cue.CueCount, "Plate_E5 not latched");
+
+            // Saved with everything in place, then loaded: standing in E1 does not cue; the crossing does.
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return CompleteAt(DayGoal, night: false);
+            Menu.ChooseReturnToExplore(); // saves cp_h with the world as it is (E3 at ×2)
+            yield return WaitUntil(() => Puzzle.ReturnCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.AreEqual(0, Cue.CueCount, "the return to the hall is not an E2 → E1 crossing");
+            yield return LoadAndSettle();
+            Assert.AreEqual("cp_h", Checkpoints.LoadedCheckpoint);
+            Assert.AreEqual(ScaleLevel.Double, Shell("Room_E3").CurrentScale, "restored");
+            Assert.AreEqual(0, Cue.CueCount);
+            Motor.Teleport(InE1, Quaternion.identity);
+            yield return WaitUntil(() => RoomName == "Room_E1", 2f);
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual(0, Cue.CueCount, "arriving by teleport / load is not a return");
+            yield return Cross(InE2, "Room_E2", InE1, "Room_E1");
+            Assert.AreEqual(1, Cue.CueCount);
+        }
+
+        [UnityTest, AllowStuck("teleported through the east wing")]
+        public IEnumerator ReturnCue_ReducedMotion_IsOneSlowSwell()
+        {
+            ComfortSettings.Rotation = RotationComfort.ReducedMotion;
+            yield return LoadAndSettle();
+            Latch("Plate_E5");
+            Shell("Room_E3").PlaceSavedScale(ScaleLevel.Double);
+            yield return Cross(InE2, "Room_E2", InE1, "Room_E1");
+            Assert.AreEqual(1, Cue.CueCount);
+            float last = -1f;
+            int turns = 0;
+            bool rising = true;
+            while (Cue.Playing)
+            {
+                float l = Cue.Level;
+                if (last >= 0f && rising && l < last - 1e-4f) { rising = false; turns++; }
+                else if (last >= 0f && !rising && l > last + 1e-4f) { rising = true; turns++; }
+                last = l;
+                yield return null;
+            }
+            Assert.LessOrEqual(turns, 1, "no flicker: one rise, one fall");
+        }
+
         // ------------------------------------------------------------------------------------ title and scanner
 
         [UnityTest]

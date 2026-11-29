@@ -201,6 +201,7 @@ namespace NullSpace.Puzzles
                 // Ch5 flow hints (user 2026-11-29): the hall's lock ticks + crypt-door crescent, the east wing's eclipse glyphs.
                 if (GetComponent<NightLockMarkers>() == null) NightLockMarkers.Attach(gameObject, this, graph, player);
                 if (GetComponent<EclipseGlyphs>() == null) EclipseGlyphs.Attach(gameObject, graph, graph.Layout.levelId);
+                if (GetComponent<ReturnCue>() == null) ReturnCue.Attach(gameObject, this, graph); // E1 window, on the way back from the wing
             }
             m_Goals.AddRange(FindObjectsByType<GoalZone>(FindObjectsSortMode.None));
             // Stuck hint (2026-11-14): judged at runtime from the live level, no scene data.
