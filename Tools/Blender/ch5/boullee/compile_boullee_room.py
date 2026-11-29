@@ -97,7 +97,7 @@ def load_rooms_cfg(level_id, room_id):
                      # C5M look pass (2026-11-29): composition lights (any form), N5's star disc glow / star arc
                      "accentLights", "discGlow", "starArc", "boredStars", "crown", "starChart",
                      # E1 deep side windows, E5 back panel
-                     "windowSleeves", "sleeveDepth", "sleeveSplay", "backPanel"}
+                     "windowSleeves", "sleeveDepth", "sleeveSplay", "backPanel", "court", "paleBlocks"}
             bad = set(entry) - known
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")

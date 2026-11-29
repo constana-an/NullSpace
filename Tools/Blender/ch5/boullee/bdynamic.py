@@ -59,7 +59,7 @@ P.KEYS.setdefault("slit_rim", (P.FLAT, "#DCE8F6", None))
 P.KEYS.setdefault("slit_rim_night", (P.FLAT, "#7C92C4", None))
 for _k in ("slit_stone", "slit_sky", "slit_sky_night"):
     P.FINISH[_k] = SLIT
-P.KEYS.setdefault("door_stone", (P.TEX["Dark"], "#6A6560", 1.6))      # E3: the one block round the small red door
+P.KEYS.setdefault("door_stone", (P.TEX["Smooth"], "#4C4844", 1.6))      # E3: the one block round the small red door
 P.FINISH.setdefault("door_stone", P.HONED)
 P.KEYS.setdefault("pale_path", (P.TEX["Smooth"], "#FAF6EC", 1.5))   # E4: the light stone band between the doors
 P.FINISH.setdefault("pale_path", P.HONED)
@@ -206,7 +206,7 @@ def accent(B, R, cfg, night):
         B["fx"].poly(q, key, [(0, 0)] * 4, tuple(-N), P.EMISSIVE)
     # the wash: from under the cornice, 1.1 m out from the wall's centre, aimed at the wall 1.6 m above the floor
     src = o + U * (L / 2) - N * 1.1 + V((0, 0, H - 0.45))
-    tgt = o + U * (L / 2) + V((0, 0, 1.6))
+    tgt = o + U * (L / 2) + V((0, 0, a.get("aimHeight", 1.6)))
     k = a.get("nightIntensity", a.get("intensity", 1.2) * 0.8) if night else a.get("intensity", 1.2)
     return lamp(b2u(src), col, k, soft=0.6, rng=10.0, direction=b2u(tgt - src), spot=0.75)
 
@@ -263,6 +263,15 @@ def _fixture_box(R, fid):
     return lo, lo + V((s["x"], s["z"], s["y"]))
 
 
+def _motif_lamp(m, night, src, tgt):
+    """The motif's own run-time lamp (cfg motif "intensity" / "nightIntensity"; none when absent or 0)."""
+    k = m.get("nightIntensity", m.get("intensity", 0.0) * 0.6) if night else m.get("intensity", 0.0)
+    if k <= 0:
+        return []
+    return [lamp(b2u(src), NIGHT_LAMP if night else (1.0, 0.86, 0.66), k, soft=m.get("soft", 0.6), rng=m.get("range", 7.0),
+                 direction=b2u(tgt - src), spot=1.0)]
+
+
 def motif(B, R, cfg, night):
     """C5M look pass (user 2026-11-29: "three pavilions, three ways of working the stone", all at eye level). cfg "motif":
       {"kind": "graze", "fixture": id, "intensity", "nightIntensity"}  E2: the ledge's front edge in pale honed stone (a
@@ -282,15 +291,15 @@ def motif(B, R, cfg, night):
         lo, hi = _fixture_box(R, m["fixture"])
         y0, z1 = lo.y, hi.z
         e = 0.002
-        S._vq(vx, [V((lo.x, y0, z1 + e)), V((hi.x, y0, z1 + e)), V((hi.x, y0 + 0.32, z1 + e)), V((lo.x, y0 + 0.32, z1 + e))], "coping", (0, 0, 1))
-        S._vq(vx, [V((lo.x, y0 - e, z1 - 0.16)), V((lo.x, y0 - e, z1)), V((hi.x, y0 - e, z1)), V((hi.x, y0 - e, z1 - 0.16))], "coping", (0, -1, 0))
+        S._vq(vx, [V((lo.x, y0, z1 + e)), V((hi.x, y0, z1 + e)), V((hi.x, y0 + 0.32, z1 + e)), V((lo.x, y0 + 0.32, z1 + e))], "pale_path", (0, 0, 1))
+        S._vq(vx, [V((lo.x, y0 - e, z1 - 0.16)), V((lo.x, y0 - e, z1)), V((hi.x, y0 - e, z1)), V((hi.x, y0 - e, z1 - 0.16))], "pale_path", (0, -1, 0))
         # a dark shadow fillet under the nosing: the line reads by contrast
         S._vq(vx, [V((lo.x, y0 - e, z1 - 0.20)), V((lo.x, y0 - e, z1 - 0.16)), V((hi.x, y0 - e, z1 - 0.16)), V((hi.x, y0 - e, z1 - 0.20))], "band", (0, -1, 0))
-        src = V((hi.x - 1.0, y0 - 0.45, z1 + 0.30))
+        src = V((hi.x + m.get("out", -1.0), y0 - 0.45, z1 + 0.30))     # past the room end: the line fades slowly
         tgt = V((lo.x + 0.5, y0 + 0.05, z1 - 0.05))
         k = m.get("nightIntensity", 1.2) if night else m.get("intensity", 2.2)
-        return [lamp(b2u(src), NIGHT_LAMP if night else (1.0, 0.86, 0.66), k, soft=0.2, rng=m.get("range", 10.0),
-                     direction=b2u(tgt - src), spot=0.95)]
+        return [lamp(b2u(src), NIGHT_LAMP if night else (1.0, 0.86, 0.66), k, soft=m.get("soft", 0.45), rng=m.get("range", 10.0),
+                     direction=b2u(tgt - src), spot=1.0)]
     if kind == "slab":
         d = next(d for d in R.doors if d["socketId"] == m["socket"])
         o, U, N, L = R.wall_frame(d["wall"])
@@ -317,7 +326,8 @@ def motif(B, R, cfg, night):
         S._vq(vx, [p(h0, b0, 0), p(h0, b0, pr), p(h0, hv, pr), p(h0, hv, 0)], "door_stone", tuple(U))
         S._vq(vx, [p(h1, b0, pr), p(h1, b0, 0), p(h1, hv, 0), p(h1, hv, pr)], "door_stone", tuple(-U))
         S._vq(vx, [p(h0, hv, pr), p(h1, hv, pr), p(h1, hv, 0), p(h0, hv, 0)], "door_stone", (0, 0, -1))
-        return []
+        mid = (a0 + a1) / 2
+        return _motif_lamp(m, night, p(mid, top + 0.5, 1.6), p(mid, top * 0.45, 0))
     if kind == "path":
         ends = []
         for sid in (m["from"], m["to"]):
@@ -335,7 +345,7 @@ def motif(B, R, cfg, night):
         S._vq(vx, [q(0, -w + f), q(ln, -w + f), q(ln, w - f), q(0, w - f)], "pale_path", (0, 0, 1))
         for (t0, t1) in ((-w, -w + f), (w - f, w)):
             S._vq(vx, [q(0, t0), q(ln, t0), q(ln, t1), q(0, t1)], "band", (0, 0, 1))
-        return []
+        return _motif_lamp(m, night, a + along * (ln / 2) + V((0, 0, m.get("lampHeight", 2.6))), a + along * (ln / 2))
     if kind == "slots":
         # N4: a column of broad stone courses with wide open joints on each side of the high door, from the ledge's foot
         # to the lintel (on the ledge's riser, then on the wall above it): the joints scale with the room
@@ -354,7 +364,10 @@ def motif(B, R, cfg, night):
                 h_ = (z1 - z0) / nr
                 for j in range(nr):
                     S._vbox(vx, V((x0, yb - pr, z0 + j * h_ + gap / 2)), V((x1, yb, z0 + (j + 1) * h_ - gap / 2)), "coping", skip=("+y",))
-        return []
+        # the light belongs to the near step edge and the small door's sill, not to the wall over the door
+        e = 0.002
+        S._vq(vx, [V((xc - 1.1, lo.y, hi.z + e)), V((xc + 1.1, lo.y, hi.z + e)), V((xc + 1.1, lo.y + 0.28, hi.z + e)), V((xc - 1.1, lo.y + 0.28, hi.z + e))], "coping", (0, 0, 1))
+        return _motif_lamp(m, night, V((xc, lo.y - 0.5, hi.z + 1.5)), V((xc, lo.y + 0.6, hi.z)))
     raise ValueError(f"{R.id}: unknown motif {kind}")
 
 
@@ -522,16 +535,17 @@ def turn_cube(B, R, cfg):
                 p = lambda u, v, d: o + U * u + Vax * v + out * d
                 slit = cfg.get("slit")
                 kr, ks = ("slit_stone", "slit_stone") if slit else ("surround", "sill")
-                S._vq(vx, [p(u0, v0, 0), p(u0, v1, 0), p(u0, v1, t), p(u0, v0, t)], kr, U)
-                S._vq(vx, [p(u1, v0, 0), p(u1, v0, t), p(u1, v1, t), p(u1, v1, 0)], kr, -U)
-                S._vq(vx, [p(u0, v1, 0), p(u0, v1, t), p(u1, v1, t), p(u1, v1, 0)], kr, -Vax)
-                S._vq(vx, [p(u0, v0, 0), p(u0, v0, t), p(u1, v0, t), p(u1, v0, 0)], ks, Vax)
+                dp = t + (slit.get("deeper", 0.0) if slit else 0.0)      # outside the wall: no collider, nothing in the room
+                S._vq(vx, [p(u0, v0, 0), p(u0, v1, 0), p(u0, v1, dp), p(u0, v0, dp)], kr, U)
+                S._vq(vx, [p(u1, v0, 0), p(u1, v0, dp), p(u1, v1, dp), p(u1, v1, 0)], kr, -U)
+                S._vq(vx, [p(u0, v1, 0), p(u0, v1, dp), p(u1, v1, dp), p(u1, v1, 0)], kr, -Vax)
+                S._vq(vx, [p(u0, v0, 0), p(u0, v0, dp), p(u1, v0, dp), p(u1, v0, 0)], ks, Vax)
                 m = 0.1
                 sky = ("slit_sky_night" if night else "slit_sky") if slit else ("night_sky" if night else "sky")
-                fx.poly([p(u0 - m, v0 - m, t + 0.06), p(u1 + m, v0 - m, t + 0.06), p(u1 + m, v1 + m, t + 0.06), p(u0 - m, v1 + m, t + 0.06)],
+                fx.poly([p(u0 - m, v0 - m, dp + 0.06), p(u1 + m, v0 - m, dp + 0.06), p(u1 + m, v1 + m, dp + 0.06), p(u0 - m, v1 + m, dp + 0.06)],
                         sky, [(0, 0)] * 4, n, P.UNLIT)
                 if slit:
-                    w_, dz = slit.get("rim", 0.05), t + 0.05
+                    w_, dz = slit.get("rim", 0.05), dp + 0.05
                     for (ra, rb, rc, rd) in ((u0, u1, v0, v0 + w_), (u0, u1, v1 - w_, v1), (u0, u0 + w_, v0 + w_, v1 - w_), (u1 - w_, u1, v0 + w_, v1 - w_)):
                         fx.poly([p(ra, rc, dz), p(rb, rc, dz), p(rb, rd, dz), p(ra, rd, dz)], "slit_rim_night" if night else "slit_rim",
                                 [(0, 0)] * 4, n, P.UNLIT)

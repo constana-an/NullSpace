@@ -35,6 +35,32 @@ namespace NullSpace.EditorTools
             PlateGlow(ctx, compiled);
             StarChart(ctx, compiled);
             BoxPassage(ctx);
+            HatchGlow(ctx, compiled);
+        }
+
+        /// <summary>W3: the hatch the beam falls through, the light's figure, </summary>
+        public const string HatchRoom = "Room_W3", HatchFigure = "F_W5", HatchGlowName = "BoulleeHatchGlow";
+
+        static void HatchGlow(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
+        {
+            if (!compiled.ContainsKey(HatchRoom) || !ctx.Rooms.TryGetValue(HatchRoom, out Transform room) || Shader.Find(GlowShader) == null) return;
+            AnamorphFigure fig = InScene<AnamorphFigure>(ctx).FirstOrDefault(f => f.Id == HatchFigure);
+            RoomShell shell = room.GetComponent<RoomShell>();
+            if (fig == null || shell == null || ctx.Level.sun == null) return;
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Art_Boullee_HatchGlow", GlowShader);
+            mat.SetFloat("_Radial", 0f);
+            mat.SetFloat("_Falloff", 3.2f);
+            mat.SetFloat("_Level", 1f);
+            mat.SetColor("_Color", new Color(1.5f, 1.2f, 0.8f, 1f));
+            EditorUtility.SetDirty(mat);
+            var root = new GameObject(HatchGlowName);
+            root.transform.SetParent(room, false);
+            Renderer wall = Draw("Wall", root.transform, "Quad.fbx", mat), lip = Draw("Lip", root.transform, "Quad.fbx", mat);
+            wall.enabled = lip.enabled = false;
+            Vector3 sun = ctx.Level.sun.direction;
+            root.AddComponent<BoulleeHatchGlow>().Configure(fig, shell, wall, lip, new Vector3(sun.x, 0f, sun.z).normalized,
+                ctx.Level.Room(HatchRoom).wallThickness);
+            Debug.Log($"[BoulleeLookPass] {ctx.Level.levelId}: {HatchFigure} lights its far lip when it lies in the floor");
         }
 
         static T[] InScene<T>(LevelBuildContext ctx) where T : Component =>

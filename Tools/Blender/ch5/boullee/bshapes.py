@@ -843,6 +843,7 @@ def box_room(B, R, cfg):
             wins += 1
         for ah in ahs:
             portals.append(window_reveal(B, R, o, U, N, ah, frame=False))
+    n_court = court(B, R, cfg["court"]) if cfg.get("court") else 0
     bp = cfg.get("backPanel")
     if bp:
         # C5M look pass (E5): a low pale panel behind the plate on a set-back dark foot; the light under its edge is the
@@ -893,6 +894,8 @@ def box_room(B, R, cfg):
         lights.append(dict(kind="area", pos=(0, 0, 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.6,
                            power=cfg["bouncePower"], colour=(1.0, 0.90, 0.78)))
     report = dict(coffers=coffers, windows=wins, skylights=[k[4]["id"] for k in sky])
+    if n_court:
+        report["court"] = n_court
     wall_aps = [a["id"] for a in R.apertures if a.get("wall") != "Ceiling"]
     if wall_aps:
         report["wallApertures"] = wall_aps
@@ -1034,6 +1037,35 @@ def window_reveal(B, R, o, U, N, wh, frame=True):
     return dict(pos=tuple(c), size=max(u1 - u0, v1 - v0), shape="RECTANGLE", size_x=u1 - u0, size_y=v1 - v0, dir=tuple(-N))
 
 
+def court(B, R, c):
+    """C5M look pass (Ch5_Study_v1 §7, user chose A): what E1's east windows look out on. A ground plane, and under
+    each pavilion a fixed two-tier podium (it never scales: the pavilion grows and shrinks on it) with the footprints of
+    its three sizes cut into the upper tier as dark lines (outer wall faces at x1/2, x1, x2), so the change of size reads
+    against something that stays. cfg court {"ground": [x0, x1, z0, z1] Unity room-local, "groundY", "pavilions":
+    [[x, z], ...] room-local floor centres, "size": interior m at x1, "wall": m, "tiers": [[half, top y], ...], "line": m}.
+    Vertex-lit (the bake's own near-vertical sun); never a collider. Returns the pavilion count."""
+    vx = B["vx"]
+    gy = c.get("groundY", -0.65)
+    x0, x1, z0, z1 = c["ground"]
+    _vq(vx, [V((x0, z0, gy)), V((x1, z0, gy)), V((x1, z1, gy)), V((x0, z1, gy))], "court_ground", (0, 0, 1), step=3.0)
+    size, wall, lw = c.get("size", 8.0), c.get("wall", 0.25), c.get("line", 0.07)
+    tiers = c.get("tiers", [[10.5, -0.35], [9.5, -0.05]])
+    for (px, pz) in c["pavilions"]:
+        lo_y = gy
+        for (h, top) in tiers:
+            _vbox(vx, (px - h, pz - h, lo_y), (px + h, pz + h, top), "court_riser", skip=("-z", "+z"), step=1.0)
+            _vq(vx, [V((px - h, pz - h, top)), V((px + h, pz - h, top)), V((px + h, pz + h, top)), V((px - h, pz + h, top))],
+                "court_podium", (0, 0, 1), step=1.0)
+            lo_y = top
+        top = tiers[-1][1] + 0.003
+        for k in (0.5, 1.0, 2.0):
+            o_, i_ = (size / 2 + wall) * k, (size / 2 + wall) * k - lw
+            for (a0, a1, b0, b1) in ((-o_, o_, -o_, -i_), (-o_, o_, i_, o_), (-o_, -i_, -i_, i_), (i_, o_, -i_, i_)):
+                _vq(vx, [V((px + a0, pz + b0, top)), V((px + a1, pz + b0, top)), V((px + a1, pz + b1, top)), V((px + a0, pz + b1, top))],
+                    "court_line", (0, 0, 1), step=2.0)
+    return len(c["pavilions"])
+
+
 def window_sleeve(B, R, o, U, N, wh, depth, splay, portal):
     """C5M look pass (E1): the window's reveals carried on outside the wall as a deep, slightly splayed embrasure. The
     window's sky portal moves to its outer end."""
@@ -1041,7 +1073,7 @@ def window_sleeve(B, R, o, U, N, wh, depth, splay, portal):
     Z, U, N, P0, t = V((0, 0, 1)), V(U), V(N), V(o), R.t
     I = [P0 + U * u + Z * v + N * t for (u, v) in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]
     O = [P0 + U * u + Z * v + N * (t + depth) for (u, v) in ((u0 - splay, v0), (u1 + splay, v0), (u1 + splay, v1 + splay), (u0 - splay, v1 + splay))]
-    for k, (n, key) in enumerate(((Z, "sill"), (-U, "surround"), (-Z, "surround"), (U, "surround"))):
+    for k, (n, key) in enumerate(((Z, "plinth"), (-U, "riser"), (-Z, "riser"), (U, "riser"))):    # darker than the room: depth
         _vq(B["vx"], [I[k], I[(k + 1) % 4], O[(k + 1) % 4], O[k]], key, n)
     portal["pos"] = tuple(sum(O, V()) / 4 + N * 0.05)
     portal["size_x"], portal["size_y"] = u1 - u0 + 2 * splay, v1 - v0 + splay
@@ -4089,6 +4121,10 @@ def cenotaph_sphere(B, R, cfg):
         top_key = ("hall_floor" if central else ("tread" if is_stair else ("coping" if kind == "caster" else
                    ("tread" if kind == "post" else "bank_floor"))))
         side_key = "riser" if is_stair else ("plinth" if kind in ("caster", "post") else "pit")
+        if bid in cfg.get("paleBlocks", ()):
+            # C5M look pass (N5 by day): the star disc read as a black board hanging over the stair; it is a pale
+            # honed canopy stone like the crown (the night look keeps the dark stone: its own entry)
+            top_key, side_key = "coping", "crown"
         uvf = rings_uv if top_key == "hall_floor" else None
         sz = hi - lo
         # top

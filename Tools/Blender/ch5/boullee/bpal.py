@@ -120,6 +120,11 @@ KEYS = {
     # C5M look pass (2026-11-29): E1's wide square slabs (3 m; W1 has narrow strips), N5's stone crown, the star map
     "slab_square": (TEX["Slab"], "#C6C1B6", 6.0),
     "crown": (TEX["Smooth"], "#A9A49A", 3.0),
+    # E1's court (Ch5_Study_v1 §7 A): the ground outside the east windows, the fixed podiums, the cut footprints
+    "court_ground": (TEX["Slab"], "#8F8A82", 6.0),
+    "court_podium": (TEX["Ashlar"], "#ABA69D", ASHLAR_MODULE),
+    "court_riser": (TEX["Ashlar"], "#7E7A73", ASHLAR_MODULE),
+    "court_line": (TEX["Dark"], "#2A2826", 1.2),
     "bore": (TEX["Smooth"], "#1E1C1B", 1.0),
     "brass_dark": (TEX["Smooth"], "#4A3A22", 0.8),
     "brass_bright": (TEX["Smooth"], "#B58F4E", 0.8),
