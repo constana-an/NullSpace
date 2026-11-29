@@ -46,18 +46,17 @@ namespace NullSpace.Rendering
         public const float CapPhi = 89f;
         /// <summary>C5M day look: the sun through the open dome (colour, peak = SHD_Boullee_OpenSky's _SunPeak) and the
         /// open sky's ambient.</summary>
-        public static readonly Color DaySunColour = new Color(1.0f, 0.93f, 0.80f);
-        public const float DaySunPeak = 0.6f;
-        public static readonly Color DaySkyAmbient = new Color(0.20f, 0.23f, 0.28f);
-        /// <summary>C5M #57: the day look's dark phase. The hall's look is the baked day light (the closed dome by day),
-        /// so the reveal darkens it with a grade of its own (post exposure, EV) while the dome closes and the stars light,
-        /// then lifts it over <see cref="DayReturnSeconds"/> back to the normal day look. The night look is dark already.</summary>
-        public const float DayDarkExposure = -7f;
+        public static readonly Color DaySunColour = new Color(1.0f, 0.90f, 0.72f);
+        public const float DaySunPeak = 0.90f;
+        public static readonly Color DaySkyAmbient = new Color(0.24f, 0.27f, 0.32f);
+        /// <summary>C5M #57: the day look's dark phase. Deep enough for the artificial star holes to gleam while
+        /// keeping stone piers and pit rims readable, then lifts over <see cref="DayReturnSeconds"/> back to day.</summary>
+        public const float DayDarkExposure = -4.6f;
         /// <summary>#57: the day star holes' extra glow at full dark (x (1 + this)): they are small and must read
         /// through the grade, with bloom.</summary>
-        public const float DayHoleBoost = 110f;
+        public const float DayHoleBoost = 95f;
         static readonly int HoleBoostId = Shader.PropertyToID("_BoulleeHoleBoost");
-        public const float DayReturnSeconds = 2.5f;
+        public const float DayReturnSeconds = 2.4f;
         /// <summary>C5M #58: while the dome is open, ring geometry farther than the dome radius + this (metres, at rest:
         /// beyond the coffers' backs, R + 0.6) is not drawn: the sun / moon coffer's throat would hang out of the folded
         /// ring and cut through the open-sky shell (R + 1.2). It is drawn again once the dome is closed.</summary>
@@ -132,11 +131,12 @@ namespace NullSpace.Rendering
         PuzzleDirector m_Director;
         MaterialPropertyBlock m_Block;
         AudioSource m_Audio;
+        AudioClip m_DayClip, m_NightClip;
         float m_T;
         // A12: the look-up (full motion only)
         PlayerInputController m_Input;
         PlayerCamera m_Camera;
-        bool m_Holding, m_CloseStarted;
+        bool m_Holding, m_CloseStarted, m_ViewReleased, m_ViewNight;
         float m_StartYaw, m_StartPitch, m_LookYaw, m_LookPitch;
         Vector3 m_LookDir, m_SweepAxis;
 
@@ -144,6 +144,8 @@ namespace NullSpace.Rendering
         public const float LookElevation = 75f;
         /// <summary>A12: how far the gaze pans along the Milky Way (degrees, about the band's pole).</summary>
         public const float GazeSweep = 22f;
+        /// <summary>Day reveal: subtle upward tilt centered on the Big Sun while the stone rings swallow it.</summary>
+        public const float DaySunLiftDegrees = 5f;
         public const string HoldReason = "dome";
         /// <summary>A12: the presentation holds the player's view (look up + gaze).</summary>
         public bool HoldsView => m_Holding;
@@ -155,6 +157,9 @@ namespace NullSpace.Rendering
         public float TriggerRadius => triggerRadius;
         public BoulleeDomeTimeline Timeline => m_Timeline;
         public string SeenId => $"dome:{levelId}";
+        public string NightSeenId => $"dome:{levelId}:night";
+        /// <summary>Halls with both Day and Night looks track each reveal independently so players experience both.</summary>
+        public string ActiveSeenId => variant != null && NightLook ? NightSeenId : SeenId;
         public int RingCount => rings.Length;
         public Transform RingAt(int i) => rings[i];
         public float DomeRadius => domeRadius;
@@ -351,7 +356,7 @@ namespace NullSpace.Rendering
                 m_Director.PuzzleReset += OnPuzzleReset;
                 m_Director.ZoneReset += OnZoneReset;
             }
-            if (ShouldPlay(GameProgress.Current.HasSeen(SeenId), ReplayRequested)) Fold();
+            if (ShouldPlay(GameProgress.Current.HasSeen(ActiveSeenId), ReplayRequested)) Fold();
             else Finish(false);
         }
 
@@ -364,6 +369,8 @@ namespace NullSpace.Rendering
             }
             ClosedGlobals();
             if (m_DarkVolume != null && m_DarkVolume.profile != null) Destroy(m_DarkVolume.profile);
+            if (m_DayClip != null) Destroy(m_DayClip);
+            if (m_NightClip != null) Destroy(m_NightClip);
         }
 
         void OnDisable()
@@ -380,8 +387,8 @@ namespace NullSpace.Rendering
             State = Phase.Done;
             m_Preview = true;
             m_T = t;
+            m_Timeline.ConfigureForLook(NightLook, DayReturnSeconds);
             m_Timeline.Reduced = false;
-            m_Timeline.ReturnSeconds = NightLook ? 0f : DayReturnSeconds;
             Apply(t);
         }
 
@@ -402,6 +409,7 @@ namespace NullSpace.Rendering
             m_Preview = false;
             State = Phase.Waiting;
             m_T = 0f;
+            m_Timeline.ConfigureForLook(NightLook, DayReturnSeconds);
             m_Timeline.Reduced = false;
             Apply(-1f);
         }
@@ -412,12 +420,21 @@ namespace NullSpace.Rendering
         void Update()
         {
             bool night = NightLook;
-            if (!m_LookKnown || night != m_LastNight)
+            if (!m_Capturing && (!m_LookKnown || night != m_LastNight))
             {
-                // the look changed (a night door, the level's time): the light through the opening follows it
+                // The look changed (entering H1 at night for the first time, or returning to day):
+                // each look tracks its own reveal so players experience both Day (sun -> stars) and Night (stars -> stars).
+                bool lookChanged = m_LookKnown && night != m_LastNight;
                 m_LookKnown = true;
                 m_LastNight = night;
-                if (State == Phase.Waiting) Apply(-1f);
+                if (lookChanged)
+                {
+                    if (State == Phase.Playing) Finish(true);
+                    ClearDark();
+                    if (ShouldPlay(GameProgress.Current.HasSeen(ActiveSeenId), ReplayRequested)) Fold();
+                    else Finish(false);
+                }
+                else if (State == Phase.Waiting) Apply(-1f);
                 else if (m_Preview) Apply(m_T);
             }
             UpdateSky();
@@ -432,16 +449,19 @@ namespace NullSpace.Rendering
             float hold = m_Timeline.HoldSeconds;
             if (!m_CloseStarted && m_T >= hold)
             {
-                // A12: the gaze is over: the closing (or the reduced fade) starts and the player has the view back,
-                // at the pitch the camera holds now (no snap back)
                 m_CloseStarted = true;
-                ReleaseView();
                 if (m_Timeline.Reduced)
                 {
                     if (m_Director != null) m_Director.FadeThrough(m_Timeline.FadeOutSeconds, m_Timeline.FadeSeconds);   // the dome closes while black
                 }
-                else PlayGrind();
-                Debug.Log($"[Playtest] dome_close level={levelId} after={m_T:F1}");
+                else PlayGrind(NightLook);
+                Debug.Log($"[Playtest] dome_close level={levelId} look={(NightLook ? "night" : "day")} after={m_T:F1}");
+            }
+            if (!m_ViewReleased && m_T >= m_Timeline.ViewHoldEnd)
+            {
+                // Night hands back right as closing begins; Day holds until the Big Sun is swallowed by the rings.
+                m_ViewReleased = true;
+                ReleaseView();
             }
             // reduced motion: the dome may only change behind full black, whatever the clocks do
             if (m_Timeline.Reduced && m_CloseStarted && m_Director != null && m_Director.FadingOut)
@@ -463,12 +483,14 @@ namespace NullSpace.Rendering
         {
             State = Phase.Playing;
             m_T = 0f;
+            bool night = NightLook;
+            m_Timeline.ConfigureForLook(night, DayReturnSeconds);
             m_Timeline.Reduced = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
-            m_Timeline.ReturnSeconds = NightLook ? 0f : DayReturnSeconds;   // #57: the day look lifts back after the stars
             m_CloseStarted = false;
-            GameProgress.Current.MarkSeen(SeenId);
+            m_ViewReleased = false;
+            GameProgress.Current.MarkSeen(ActiveSeenId);
             if (!m_Timeline.Reduced) TakeView();   // A12: reduced motion never turns the camera
-            Debug.Log($"[Playtest] dome_reveal level={levelId} reduced={m_Timeline.Reduced.ToString().ToLowerInvariant()} rings={rings.Length}");
+            Debug.Log($"[Playtest] dome_reveal level={levelId} look={(night ? "night" : "day")} reduced={m_Timeline.Reduced.ToString().ToLowerInvariant()} rings={rings.Length}");
             Apply(0f);
             // A9: the films that show the hall were captured with the open dome; re-capture them (in the end state)
             RoomShell hall = GetComponentInParent<RoomShell>();
@@ -532,8 +554,9 @@ namespace NullSpace.Rendering
         public void EndCapturePose()
         {
             m_Capturing = false;
-            m_LookKnown = false;      // re-evaluated next frame (the hall variant restores its look after this)
-            if (State == Phase.Playing) Apply(m_T);
+            if (State == Phase.Waiting) Apply(-1f);
+            else if (m_Preview) Apply(m_T);
+            else if (State == Phase.Playing) Apply(m_T);
             UpdateSky();
         }
 
@@ -654,25 +677,39 @@ namespace NullSpace.Rendering
             if (m_Input == null || !m_Input.isActiveAndEnabled || m_Camera == null || m_Camera.Body == null) return;
             m_Input.Hold(HoldReason);
             m_Holding = true;
+            m_ViewNight = NightLook;
             m_StartYaw = m_Camera.Body.eulerAngles.y;
             m_StartPitch = m_Camera.Pitch;
-            // toward the opening: the bearing of the hall's centre from the eye (looking toward the nearest wall would fill
-            // half the frame with the drum), raised to the look elevation; the moon stands near the zenith, high in the frame
-            Vector3 flat = hallCentre - m_Camera.transform.position;
-            flat.y = 0f;
-            if (flat.sqrMagnitude < 1f) flat = new Vector3(TowardLight.x, 0f, TowardLight.z);
-            if (flat.sqrMagnitude < 1e-4f) flat = m_Camera.Body.forward;
-            flat.Normalize();
-            float e = LookElevation * Mathf.Deg2Rad;
-            m_LookDir = flat * Mathf.Cos(e) + Vector3.up * Mathf.Sin(e);
-            ToYawPitch(m_LookDir, out m_LookYaw, out m_LookPitch);
-            // pan along the band (about its pole), the way that keeps the view nearest the look elevation (never into the
-            // pitch limit, never down onto the drum)
-            Vector3 pole = milkyWayPole.sqrMagnitude > 1e-6f ? milkyWayPole.normalized : Vector3.right;
-            float target = Mathf.Sin(e);
-            m_SweepAxis = Mathf.Abs((Quaternion.AngleAxis(GazeSweep, pole) * m_LookDir).y - target)
-                          <= Mathf.Abs((Quaternion.AngleAxis(-GazeSweep, pole) * m_LookDir).y - target) ? pole : -pole;
-            Debug.Log($"[Playtest] dome_lookup level={levelId} fromPitch={m_StartPitch:F1} toPitch={m_LookPitch:F1} yaw={m_LookYaw:F1}");
+            if (m_ViewNight)
+            {
+                // Night: look toward the opening over the hall centre and pan along the Milky Way.
+                Vector3 flat = hallCentre - m_Camera.transform.position;
+                flat.y = 0f;
+                if (flat.sqrMagnitude < 1f) flat = new Vector3(TowardLight.x, 0f, TowardLight.z);
+                if (flat.sqrMagnitude < 1e-4f) flat = m_Camera.Body.forward;
+                flat.Normalize();
+                float e = LookElevation * Mathf.Deg2Rad;
+                m_LookDir = flat * Mathf.Cos(e) + Vector3.up * Mathf.Sin(e);
+                ToYawPitch(m_LookDir, out m_LookYaw, out m_LookPitch);
+                Vector3 pole = milkyWayPole.sqrMagnitude > 1e-6f ? milkyWayPole.normalized : Vector3.right;
+                float target = Mathf.Sin(e);
+                m_SweepAxis = Mathf.Abs((Quaternion.AngleAxis(GazeSweep, pole) * m_LookDir).y - target)
+                              <= Mathf.Abs((Quaternion.AngleAxis(-GazeSweep, pole) * m_LookDir).y - target) ? pole : -pole;
+            }
+            else
+            {
+                // Day: frame the Big Sun directly so the player watches it get swallowed by the rising stone rings.
+                Vector3 sun = TowardLight.sqrMagnitude > 1e-6f ? TowardLight.normalized : Vector3.up;
+                Vector3 sunFlat = new Vector3(sun.x, 0f, sun.z);
+                if (sunFlat.sqrMagnitude < 1e-4f) sunFlat = m_Camera.Body.forward;
+                sunFlat.Normalize();
+                float elevDeg = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(sun.y, -1f, 1f)) * Mathf.Rad2Deg, 58f, 80f);
+                float e = elevDeg * Mathf.Deg2Rad;
+                m_LookDir = sunFlat * Mathf.Cos(e) + Vector3.up * Mathf.Sin(e);
+                ToYawPitch(m_LookDir, out m_LookYaw, out m_LookPitch);
+                m_SweepAxis = Vector3.Cross(sunFlat, Vector3.up).normalized;
+            }
+            Debug.Log($"[Playtest] dome_lookup level={levelId} look={(m_ViewNight ? "night" : "day")} fromPitch={m_StartPitch:F1} toPitch={m_LookPitch:F1} yaw={m_LookYaw:F1}");
         }
 
         void ReleaseView()
@@ -685,8 +722,14 @@ namespace NullSpace.Rendering
         /// <summary>The view direction the presentation holds at <paramref name="t"/> (tests: before the close).</summary>
         public Vector3 GazeDirection(float t)
         {
-            float g = Mathf.Clamp01((t - m_Timeline.LookSeconds) / Mathf.Max(1e-3f, m_Timeline.GazeSeconds));
-            return Quaternion.AngleAxis(GazeSweep * g * g * (3f - 2f * g), m_SweepAxis) * m_LookDir;
+            if (m_ViewNight)
+            {
+                float g = Mathf.Clamp01((t - m_Timeline.LookSeconds) / Mathf.Max(1e-3f, m_Timeline.GazeSeconds));
+                return Quaternion.AngleAxis(GazeSweep * g * g * (3f - 2f * g), m_SweepAxis) * m_LookDir;
+            }
+            float span = Mathf.Max(1e-3f, m_Timeline.ViewHoldEnd - m_Timeline.LookSeconds);
+            float d = Mathf.Clamp01((t - m_Timeline.LookSeconds) / span);
+            return Quaternion.AngleAxis(-DaySunLiftDegrees * d * d * (3f - 2f * d), m_SweepAxis) * m_LookDir;
         }
 
         void DriveView(float t)
@@ -730,21 +773,22 @@ namespace NullSpace.Rendering
             }
         }
 
-        void PlayGrind()
+        void PlayGrind(bool night)
         {
             if (m_Audio == null)
             {
                 m_Audio = gameObject.AddComponent<AudioSource>();
                 m_Audio.playOnAwake = false;
                 m_Audio.spatialBlend = 0f;
-                m_Audio.volume = 0.55f;
-                m_Audio.clip = GrindClip(m_Timeline, 44100);
             }
+            m_Audio.volume = night ? 0.42f : 0.62f;
+            if (night) m_Audio.clip = m_NightClip ??= NightGrindClip(m_Timeline, 44100);
+            else m_Audio.clip = m_DayClip ??= GrindClip(m_Timeline, 44100);
             m_Audio.Play();
         }
 
-        /// <summary>Placeholder sound (procedural): a low stone grind under the closing, a soft knock as each ring
-        /// lands, a deeper one when the dome closes.</summary>
+        /// <summary>Day reveal sound: heavy stone grinding under the closing, and deep knocks as each ring locks
+        /// into place to eclipse the sun.</summary>
         static AudioClip GrindClip(BoulleeDomeTimeline tl, int rate)
         {
             float len = tl.CloseSeconds + 1.5f;
@@ -763,15 +807,52 @@ namespace NullSpace.Rendering
                 float s = grind * env;
                 for (int k = 0; k < tl.Rings; k++)
                 {
-                    float dt = t - (tl.RingStart(k) - tl.HoldSeconds + tl.RingSeconds);   // A12: the clip starts with the closing
+                    float dt = t - (tl.RingStart(k) - tl.HoldSeconds + tl.RingSeconds);
                     if (dt < 0f || dt > 0.8f) continue;
                     bool last = k == tl.Rings - 1;
-                    float f = last ? 38f : 62f;
-                    s += (last ? 0.7f : 0.3f) * Mathf.Sin(2f * Mathf.PI * f * dt) * Mathf.Exp(-dt * (last ? 4f : 9f));
+                    float f = last ? 36f : 58f;
+                    s += (last ? 0.8f : 0.35f) * Mathf.Sin(2f * Mathf.PI * f * dt) * Mathf.Exp(-dt * (last ? 4f : 9f));
                 }
                 data[i] = Mathf.Clamp(s, -1f, 1f) * 0.8f;
             }
-            AudioClip clip = AudioClip.Create("BoulleeDomeGrind", n, 1, rate, false);
+            AudioClip clip = AudioClip.Create("BoulleeDomeDayGrind", n, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        /// <summary>Night reveal sound: hushed celestial stone slide as the real stars are enclosed, then gentle
+        /// crystalline resonance tones as the artificial coffer stars awaken.</summary>
+        static AudioClip NightGrindClip(BoulleeDomeTimeline tl, int rate)
+        {
+            float starOffset = tl.CloseSeconds + tl.DarkSeconds;
+            float len = starOffset + tl.StarSeconds + 1.0f;
+            int n = Mathf.CeilToInt(len * rate);
+            var data = new float[n];
+            var rng = new System.Random(19);
+            float brown = 0f, lp = 0f;
+            float[] notes = { 261.63f, 329.63f, 392.00f, 493.88f, 587.33f, 659.25f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)rate;
+                float env = Mathf.Clamp01(t / 1.0f) * Mathf.Clamp01((tl.CloseSeconds - t) / 0.8f);
+                brown = Mathf.Clamp(brown + ((float)rng.NextDouble() * 2f - 1f) * 0.012f, -1f, 1f) * 0.9985f;
+                lp += (brown - lp) * 0.03f;
+                float s = lp * 1.1f * env;
+                if (t >= tl.CloseSeconds && t < tl.CloseSeconds + 0.9f)
+                {
+                    float dt = t - tl.CloseSeconds;
+                    s += 0.25f * Mathf.Sin(2f * Mathf.PI * 44f * dt) * Mathf.Exp(-dt * 4.5f);
+                }
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float st = t - (starOffset + k * (tl.StarSeconds / (notes.Length + 1f)));
+                    if (st < 0f || st > 2.2f) continue;
+                    float a = Mathf.Clamp01(st / 0.08f) * Mathf.Exp(-st * 1.6f);
+                    s += 0.14f * a * (Mathf.Sin(2f * Mathf.PI * notes[k] * st) + 0.3f * Mathf.Sin(4f * Mathf.PI * notes[k] * st));
+                }
+                data[i] = Mathf.Clamp(s, -1f, 1f) * 0.8f;
+            }
+            AudioClip clip = AudioClip.Create("BoulleeDomeNightChime", n, 1, rate, false);
             clip.SetData(data, 0);
             return clip;
         }

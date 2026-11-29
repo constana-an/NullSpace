@@ -77,6 +77,7 @@ namespace NullSpace.Tests.EditMode
                 ComfortSettings.Rotation = RotationComfort.Smooth;
                 Assert.IsTrue(ChapterOutroDirector.ShouldPlay("Level_C3_F3_Origami", endingGoal: false));
                 Assert.IsTrue(ChapterOutroDirector.ShouldPlay("Level_C4_School", endingGoal: false));
+                Assert.IsTrue(ChapterOutroDirector.ShouldPlay("Level_C5_Monument", endingGoal: false));
                 Assert.IsFalse(ChapterOutroDirector.ShouldPlay("Level_06_Outside", endingGoal: true), "06 has its crane ending");
                 Assert.IsFalse(ChapterOutroDirector.ShouldPlay("Level_C3_T1_FirstCrease", endingGoal: false));
                 Assert.IsFalse(ChapterOutroDirector.ShouldPlay("Prototype_01", endingGoal: false));
@@ -84,6 +85,28 @@ namespace NullSpace.Tests.EditMode
                 Assert.IsFalse(ChapterOutroDirector.ShouldPlay("Level_C3_F3_Origami", endingGoal: false));
             }
             finally { ComfortSettings.Rotation = saved; }
+        }
+
+        [Test]
+        public void MonumentOutro_StaysInsideCenotaphSphere_DayAndNight()
+        {
+            Vector3 sphereCenter = new Vector3(0f, 8f, 100f);
+            Vector3 nightStart = new Vector3(0f, 8.9f, 99.5f);
+            const float dt = 1f / 60f;
+            for (float t = 0f; t <= ChapterOutroDirector.MoveSeconds + 2f; t += dt)
+            {
+                Pose night = ChapterOutroDirector.MonumentPoseAt(nightStart, Quaternion.identity, sphereCenter,
+                    ChapterOutroDirector.MonumentInteriorRadius, Vector3.forward, t, crossRoom: false, out _, out float nightFade);
+                Assert.AreEqual(0f, nightFade, 1e-6f);
+                Assert.Less(Vector3.Distance(night.position, sphereCenter), 16f, $"night stays inside N5 sphere at t={t:F2}");
+
+                Pose day = ChapterOutroDirector.MonumentPoseAt(new Vector3(0f, 9.6f, 126f), Quaternion.LookRotation(Vector3.forward),
+                    sphereCenter, ChapterOutroDirector.MonumentInteriorRadius, Vector3.forward, t, crossRoom: true, out _, out float dayFade);
+                if (t >= ChapterOutroDirector.MonumentCutAt)
+                    Assert.Less(Vector3.Distance(day.position, sphereCenter), 16f, $"day stays inside N5 sphere at t={t:F2}");
+                if (t >= ChapterOutroDirector.MonumentCutAt + ChapterOutroDirector.MonumentFadeSeconds + 0.05f)
+                    Assert.AreEqual(0f, dayFade, 1e-4f);
+            }
         }
     }
 }

@@ -9,6 +9,9 @@ namespace NullSpace.Rooms
         [SerializeField] string socketId;
         [SerializeField] TextMesh linkText;
         RoomGraphManager m_Graph;
+        RoomShell m_Room;
+        Quaternion m_BaseLocalRotation;
+        Camera m_Camera;
         string m_LastPartner, m_LastSizeLine;
         bool m_Refreshed;
 
@@ -46,10 +49,16 @@ namespace NullSpace.Rooms
             linkText = link;
         }
 
-        void Start() => m_Graph = FindAnyObjectByType<RoomGraphManager>();
+        void Start()
+        {
+            m_Graph = FindAnyObjectByType<RoomGraphManager>();
+            m_Room = GetComponentInParent<RoomShell>();
+            m_BaseLocalRotation = transform.localRotation;
+        }
 
         void Update()
         {
+            KeepUprightWhenRotated();
             if (m_Graph == null || m_Graph.Graph == null) return; // keep the JSON-authored text in editor builds
             // PartnerOf includes active FOLD edges as well as CONNECT edges.
             string partner = m_Graph.Graph.PartnerOf(socketId);
@@ -63,6 +72,29 @@ namespace NullSpace.Rooms
             string text = LinkText(partner == null ? null : RoomGraphManager.ShortName(partner));
             if (sizeLine != null) text += "\n" + sizeLine;
             if (linkText.text != text) linkText.text = text;
+        }
+
+        /// <summary>Ch5 P3: keep rotated plaques/nameplates (e.g. W3-2) right-side up when a wall turns upside down or
+        /// becomes the floor/ceiling, rotating 180° around local Z so the plaque stone stays aligned with its bed.</summary>
+        void KeepUprightWhenRotated()
+        {
+            if (m_Room == null || !m_Room.IsRotatable || transform.parent == null) return;
+            Quaternion baseWorldRot = transform.parent.rotation * m_BaseLocalRotation;
+            Vector3 baseUp = baseWorldRot * Vector3.up;
+            Vector3 baseForward = baseWorldRot * Vector3.forward;
+            bool flip = baseUp.y < -0.35f;
+            if (!flip && Mathf.Abs(baseForward.y) > 0.7f)
+            {
+                if (m_Camera == null) m_Camera = Camera.main;
+                if (m_Camera != null)
+                {
+                    Vector3 flat = Vector3.ProjectOnPlane(m_Camera.transform.forward, baseForward);
+                    if (flat.sqrMagnitude > 1e-4f && Vector3.Dot(flat.normalized, baseUp) < -0.15f)
+                        flip = true;
+                }
+            }
+            Quaternion want = flip ? m_BaseLocalRotation * Quaternion.Euler(0f, 0f, 180f) : m_BaseLocalRotation;
+            if (transform.localRotation != want) transform.localRotation = want;
         }
     }
 }

@@ -405,8 +405,8 @@ namespace NullSpace.Puzzles
                 case PuzzleState.Completing:
                     if (m_Outro != null && m_Outro.IsPlaying)
                     {
-                        // Chapter outro: no black fade; the chapter-complete band comes up over the circling overview.
-                        FadeAlpha = 0f;
+                        // Chapter outro: FadeAlpha stays 0 unless the Monument cross-room cut briefly dims across rooms.
+                        FadeAlpha = m_Outro.FadeAlpha;
                         if (m_Outro.MoveDone) SetState(PuzzleState.Complete);
                         break;
                     }

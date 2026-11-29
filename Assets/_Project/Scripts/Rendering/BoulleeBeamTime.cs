@@ -13,15 +13,18 @@ namespace NullSpace.Rendering
     [RequireComponent(typeof(LightBeamSystem))]
     public sealed class BoulleeBeamTime : MonoBehaviour
     {
-        [SerializeField] Color nightColour = new Color(0.66f, 0.76f, 1f, 0.2f);
+        [SerializeField] Color dayColour = new Color(1.0f, 0.94f, 0.80f, 0.11f);
+        [SerializeField] Color nightColour = new Color(0.72f, 0.82f, 1f, 0.10f);
 
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         LightBeamSystem m_System;
         MaterialPropertyBlock m_Block;
 
+        public Color DayColour => dayColour;
         public Color NightColour => nightColour;
 
         public void Configure(Color night) => nightColour = night;
+        public void Configure(Color day, Color night) { dayColour = day; nightColour = night; }
 
         void OnEnable()
         {
@@ -43,11 +46,11 @@ namespace NullSpace.Rendering
         void Apply()
         {
             bool night = LevelTime.LevelCurrent == TimeOfDay.Night;
+            Color c = night ? nightColour : dayColour;
             foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
             {
-                if (!night) { r.SetPropertyBlock(null); continue; }
                 r.GetPropertyBlock(m_Block);
-                m_Block.SetColor(BaseColorId, nightColour);
+                m_Block.SetColor(BaseColorId, c);
                 r.SetPropertyBlock(m_Block);
             }
         }

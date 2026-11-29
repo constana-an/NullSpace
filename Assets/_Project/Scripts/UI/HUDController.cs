@@ -83,6 +83,7 @@ namespace NullSpace.UI
         Label m_ZoneBanner;
         CheckpointDirector m_Checkpoints;
         LevelNames m_ZoneNames;
+        ChapterView m_ChapterCard;
         string m_BannerZone;
         float m_BannerStart = float.NegativeInfinity;
 
@@ -301,7 +302,10 @@ namespace NullSpace.UI
                 m_Hint.EnableInClassList(HintVisibleClass, previewing || scalePreview || connectMode != ConnectMode.Idle || foldMode != FoldMode.Idle
                                                            || mirrorCrank);
                 if (mirrorCrank && !previewing && connectMode == ConnectMode.Idle && foldMode == FoldMode.Idle)
-                    m_Hint.text = UiText.Get("mirror.crank", Key("Move"), Key("Interact"));
+                {
+                    string turnKeys = input != null && input.StrafeLabel.Length > 0 ? input.StrafeLabel : Key("Move");
+                    m_Hint.text = UiText.Get("mirror.crank", turnKeys, Key("Interact"));
+                }
                 if (connectMode == ConnectMode.SelectSource)
                 {
                     string aimed = connect.AimedSocket != null ? RoomGraphManager.ShortName(connect.AimedSocket) : "--";
@@ -315,8 +319,16 @@ namespace NullSpace.UI
                 }
                 else if (connectMode == ConnectMode.SelectTarget)
                 {
-                    m_Hint.text = UiText.Get("connect.chooseTarget", RoomGraphManager.ShortName(connect.Source),
+                    string hint = UiText.Get("connect.chooseTarget", RoomGraphManager.ShortName(connect.Source),
                         RoomGraphManager.ShortName(connect.Target), Key("RotateCycle"), Key("RotateExecute"), Key("Cancel"));
+                    if (m_Graph != null && connect.Source != null && connect.Target != null)
+                    {
+                        Vector2 sa = m_Graph.Graph.WorldOpeningSize(connect.Source);
+                        Vector2 sb = m_Graph.Graph.WorldOpeningSize(connect.Target);
+                        if (Mathf.Abs(sa.x - sb.x) > 0.05f || Mathf.Abs(sa.y - sb.y) > 0.05f)
+                            hint += "\n" + UiText.Get("scanner.sizeMismatch", FormatMetres(sa.x), FormatMetres(sb.x));
+                    }
+                    m_Hint.text = hint;
                 }
                 else if (foldMode == FoldMode.SelectSource)
                 {
@@ -386,6 +398,9 @@ namespace NullSpace.UI
             if (!m_MoveHintDone && (input.transform.position - m_StartPosition).sqrMagnitude > MoveHintDistance * MoveHintDistance)
                 m_MoveHintDone = true;
 
+            if (m_ChapterCard == null) m_ChapterCard = FindAnyObjectByType<ChapterView>();
+            bool cardShowing = m_ChapterCard != null && m_ChapterCard.IsShowing;
+
             if (m_TraversalPending && (traversal == null || !traversal.IsTransitioning))
             {
                 m_TraversalPending = false;
@@ -393,18 +408,27 @@ namespace NullSpace.UI
             }
             if (rotation != null && !m_Fired.Contains(HintTrigger.EnterRotatableRoom) && rotation.FindPlayerRoom() != null)
                 Fire(HintTrigger.EnterRotatableRoom);
+            if (m_ActiveHint == HintVerb.Rotate && (rotation == null || rotation.FindPlayerRoom() == null))
+                ClearHint(HintVerb.Rotate);
             if (m_Scale != null && !m_Fired.Contains(HintTrigger.EnterScalableRoom) && m_Scale.FindPlayerRoom() != null)
                 Fire(HintTrigger.EnterScalableRoom);
+            if (m_ActiveHint == HintVerb.Scale && (m_Scale == null || m_Scale.FindPlayerRoom() == null))
+                ClearHint(HintVerb.Scale);
             if (!m_Fired.Contains(HintTrigger.FoldPanelSpotted) && m_Graph != null && m_Graph.PlayerRoom != null
                 && m_Graph.PlayerRoom.Doors.Any(d => m_Graph.Graph.Socket(d.socketId).Kind == SocketKind.Fold))
                 Fire(HintTrigger.FoldPanelSpotted);
             if (!m_Fired.Contains(HintTrigger.CutLineSpotted) && CutLineInView()) Fire(HintTrigger.CutLineSpotted);
             if (!m_Fired.Contains(HintTrigger.MirrorSpotted) && m_Mirrors != null && MirrorInView()) Fire(HintTrigger.MirrorSpotted);
-            if (!m_Fired.Contains(HintTrigger.FigureSpotted) && m_Anamorph != null && FigureInView()) Fire(HintTrigger.FigureSpotted);
-            if (m_ActiveHint.HasValue && Time.time >= m_ActiveUntil) m_ActiveHint = null;
+            if (!cardShowing && !m_Fired.Contains(HintTrigger.FigureSpotted) && m_Anamorph != null && FigureInView()) Fire(HintTrigger.FigureSpotted);
+            if (m_ActiveHint.HasValue)
+            {
+                if (cardShowing) m_ActiveUntil += Time.deltaTime; // pause countdown while chapter card covers screen
+                else if (Time.time >= m_ActiveUntil) m_ActiveHint = null;
+            }
 
-            bool busy = mode != RotateMode.Idle || (connect != null && connect.Mode != ConnectMode.Idle)
-                        || (m_Fold != null && m_Fold.Mode != FoldMode.Idle) || (puzzle != null && puzzle.BlocksInput) || (m_Cut != null && m_Cut.IsHolding);
+            bool busy = cardShowing || mode != RotateMode.Idle || (connect != null && connect.Mode != ConnectMode.Idle)
+                        || (m_Fold != null && m_Fold.Mode != FoldMode.Idle) || (puzzle != null && puzzle.BlocksInput)
+                        || (m_Cut != null && m_Cut.IsHolding) || (m_Mirrors != null && m_Mirrors.IsCranking);
             string text = "";
             if (!busy && m_ActiveHint.HasValue)
                 text = HintText(m_ActiveHint.Value, m_ActiveKey);
@@ -659,6 +683,9 @@ namespace NullSpace.UI
             m_LockUntil = Time.time + LockSeconds;
         }
 
+        static string FormatMetres(float value) => value.ToString(Mathf.Abs(value - Mathf.Round(value)) < 0.01f ? "0" : "0.0#",
+            System.Globalization.CultureInfo.InvariantCulture);
+
         string Key(string action) => input != null ? input.BindingLabel(action) : "?";
 
         void OnRejected(RotationRejection rejection)
@@ -740,8 +767,10 @@ namespace NullSpace.UI
         {
             string a = RoomGraphManager.ShortName(result.Added.SourceSocketId);
             string b = RoomGraphManager.ShortName(result.Added.TargetSocketId);
+            bool sizeLocked = m_Graph != null && m_Graph.Graph.IsSizeLocked(result.Added.SourceSocketId);
             ShowToast(info: true, () =>
             {
+                if (sizeLocked) return UiText.Get("toast.linkedSizeLocked", a, b);
                 string sealedNote = result.NewlySealed.Count > 0
                     ? "   " + UiText.Get("toast.sealed",
                         string.Join(", ", result.NewlySealed.Select(RoomGraphManager.ShortName)))

@@ -29,6 +29,9 @@ namespace NullSpace.Puzzles
         public const float Elevation = 32f, FinalFieldOfView = 38f, OrbitDegreesPerSecond = 3.5f, YawOffset = 30f;
         /// <summary>Overview distance = bounds radius / sin(FOV/2) × this.</summary>
         public const float Framing = 0.82f;
+        /// <summary>Ch5 Monument outro: stays inside the 40 m Cenotaph sphere (Room_N5, r ≈ 19.75 m) with culling ON.</summary>
+        public const float MonumentInteriorRadius = 11.2f, MonumentElevation = 18f, MonumentFieldOfView = 56f;
+        public const float MonumentCutAt = 0.7f, MonumentFadeSeconds = 0.35f;
 
         Camera m_Camera;
         Transform m_CameraParent;
@@ -40,6 +43,7 @@ namespace NullSpace.Puzzles
         float m_Radius;
         RoomVisibility m_Culling;
         bool m_CullingWasEnabled;
+        bool m_MonumentMode, m_MonumentCrossRoom;
 
         public bool IsPlaying { get; private set; }
         /// <summary>Seconds since <see cref="Begin"/>.</summary>
@@ -47,6 +51,8 @@ namespace NullSpace.Puzzles
         public bool MoveDone => IsPlaying && Seconds >= MoveSeconds;
         /// <summary>0..1 letterbox amount (the view draws it).</summary>
         public float Letterbox => IsPlaying ? Smooth(Mathf.Clamp01(Seconds / 0.7f)) : 0f;
+        /// <summary>Optional brief fade (Ch5 day cross-room transition from N6 into N5 Cenotaph).</summary>
+        public float FadeAlpha { get; private set; }
         /// <summary>The overview's look point and the radius it frames (tests).</summary>
         public Vector3 Focus => m_Focus;
         public float Radius => m_Radius;
@@ -84,19 +90,35 @@ namespace NullSpace.Puzzles
             if (m_Heading.sqrMagnitude < 1e-4f) m_Heading = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up);
             if (m_Heading.sqrMagnitude < 1e-4f) m_Heading = Vector3.forward;
             m_Heading.Normalize();
-            LevelBounds(out m_Focus, out m_Radius);
             ChapterInfo chapter = Chapters.Of(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-            m_Radius *= ChapterFraming(chapter != null ? Chapters.NumberOf(chapter) : 0);
-            camera.farClipPlane = Mathf.Max(camera.farClipPlane, OverviewDistance(m_Radius) * 4f);
-            m_Culling = FindAnyObjectByType<RoomVisibility>();
-            if (m_Culling != null)
+            int chapterNumber = chapter != null ? Chapters.NumberOf(chapter) : 0;
+            RoomShell monumentHall = chapterNumber == 5 ? FindMonumentHall() : null;
+            m_MonumentMode = monumentHall != null;
+            m_Culling = null;
+            if (m_MonumentMode)
             {
-                m_CullingWasEnabled = m_Culling.Enabled;
-                m_Culling.Enabled = false; // the overview sees every room
+                m_Focus = monumentHall.PivotWorld + Vector3.up * 0.2f;
+                m_Radius = MonumentInteriorRadius;
+                m_MonumentCrossRoom = !monumentHall.Contains(m_Feet, 0.5f);
+                camera.farClipPlane = Mathf.Max(camera.farClipPlane, 120f);
             }
+            else
+            {
+                LevelBounds(out m_Focus, out m_Radius);
+                m_Radius *= ChapterFraming(chapterNumber);
+                m_MonumentCrossRoom = false;
+                camera.farClipPlane = Mathf.Max(camera.farClipPlane, OverviewDistance(m_Radius) * 4f);
+                m_Culling = FindAnyObjectByType<RoomVisibility>();
+                if (m_Culling != null)
+                {
+                    m_CullingWasEnabled = m_Culling.Enabled;
+                    m_Culling.Enabled = false; // the overview sees every room
+                }
+            }
+            FadeAlpha = 0f;
             Seconds = 0f;
             IsPlaying = true;
-            Debug.Log($"[ChapterOutro] Begin focus={m_Focus} radius={m_Radius:F1}");
+            Debug.Log($"[ChapterOutro] Begin focus={m_Focus} radius={m_Radius:F1} monument={m_MonumentMode}");
             return true;
         }
 
@@ -105,6 +127,7 @@ namespace NullSpace.Puzzles
         {
             if (!IsPlaying) return;
             IsPlaying = false;
+            FadeAlpha = 0f;
             if (m_Camera != null)
             {
                 m_Camera.transform.SetParent(m_CameraParent, false);
@@ -126,9 +149,29 @@ namespace NullSpace.Puzzles
         void LateUpdate()
         {
             if (!IsPlaying || m_Camera == null) return;
-            Pose pose = PoseAt(m_Start, m_StartRotation, m_Feet, m_Focus, m_Radius, m_Heading, Seconds, out float fovBlend);
+            Pose pose;
+            float fovBlend;
+            float endFov = m_MonumentMode ? MonumentFieldOfView : FinalFieldOfView;
+            if (m_MonumentMode)
+            {
+                pose = MonumentPoseAt(m_Start, m_StartRotation, m_Focus, m_Radius, m_Heading, Seconds,
+                    m_MonumentCrossRoom, out fovBlend, out float fadeAlpha);
+                FadeAlpha = fadeAlpha;
+            }
+            else
+            {
+                pose = PoseAt(m_Start, m_StartRotation, m_Feet, m_Focus, m_Radius, m_Heading, Seconds, out fovBlend);
+                FadeAlpha = 0f;
+            }
             m_Camera.transform.SetPositionAndRotation(pose.position, pose.rotation);
-            m_Camera.fieldOfView = Mathf.Lerp(m_StartFieldOfView, FinalFieldOfView, fovBlend);
+            m_Camera.fieldOfView = Mathf.Lerp(m_StartFieldOfView, endFov, fovBlend);
+        }
+
+        static RoomShell FindMonumentHall()
+        {
+            foreach (RoomShell shell in FindObjectsByType<RoomShell>(FindObjectsSortMode.None))
+                if (shell != null && shell.RoomId == "Room_N5") return shell;
+            return null;
         }
 
         /// <summary>The level's rooms (every <see cref="RoomShell"/>'s renderers): centre and bounding radius.</summary>
@@ -184,6 +227,56 @@ namespace NullSpace.Puzzles
             float headingWeight = 2f * (1f - Smooth(Mathf.Clamp01((t - RiseSeconds * 1.4f) / (MoveSeconds * 0.4f))));
             Vector3 up = Vector3.ProjectOnPlane(Vector3.up + heading * headingWeight, look);
             if (up.sqrMagnitude < 1e-4f) up = Vector3.ProjectOnPlane(heading, look);
+            if (up.sqrMagnitude < 1e-4f) up = Vector3.ProjectOnPlane(Vector3.forward, look);
+            Quaternion aim = Quaternion.LookRotation(look, up.normalized);
+            float turn = Smooth(Mathf.Clamp01(t / RiseSeconds));
+            return new Pose(position, Quaternion.Slerp(startRotation, aim, turn));
+        }
+
+        /// <summary>
+        /// Chapter 5 Monument interior outro (pure; tests): never leaves the Cenotaph sphere (r &lt; 19.75 m) or opens
+        /// the culling void. Night (<paramref name="crossRoom"/> false) rises gently from the star disc and pulls into an
+        /// interior orbit; Day (<paramref name="crossRoom"/> true) fades briefly from N6's shrine threshold into the sunlit
+        /// N5 Cenotaph before sweeping into the same monumental framing.
+        /// </summary>
+        public static Pose MonumentPoseAt(Vector3 start, Quaternion startRotation, Vector3 focus, float interiorRadius,
+            Vector3 heading, float t, bool crossRoom, out float fovBlend, out float fadeAlpha)
+        {
+            float baseYaw = Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg + YawOffset;
+            float yaw = baseYaw + OrbitDegreesPerSecond * t;
+            Vector3 target = focus + Vector3.down * 0.5f;
+            if (crossRoom)
+            {
+                float dCut = Mathf.Abs(t - MonumentCutAt);
+                fadeAlpha = Smooth(1f - Mathf.Clamp01(dCut / MonumentFadeSeconds));
+                if (t < MonumentCutAt)
+                {
+                    float u = Smooth(Mathf.Clamp01(t / MonumentCutAt));
+                    fovBlend = 0f;
+                    Vector3 pos = start + (startRotation * Vector3.back * 0.5f + Vector3.up * 0.35f) * u;
+                    return new Pose(pos, startRotation);
+                }
+                float post = Smooth(Mathf.Clamp01((t - MonumentCutAt) / (MoveSeconds - MonumentCutAt)));
+                fovBlend = post;
+                float r = Mathf.Lerp(interiorRadius * 0.65f, interiorRadius, post);
+                float el = Mathf.Lerp(12f, MonumentElevation, post);
+                Vector3 posInHall = focus - Quaternion.Euler(el, yaw, 0f) * Vector3.forward * r;
+                Vector3 lookInHall = (target - posInHall).normalized;
+                return new Pose(posInHall, Quaternion.LookRotation(lookInHall, Vector3.up));
+            }
+
+            fadeAlpha = 0f;
+            float s = Smoother(Mathf.Clamp01(t / MoveSeconds));
+            fovBlend = s;
+            Vector3 end = focus - Quaternion.Euler(MonumentElevation, yaw, 0f) * Vector3.forward * interiorRadius;
+            Vector3 rise = start + Vector3.up * 2.6f;
+            Vector3 position = (1 - s) * (1 - s) * start + 2f * (1 - s) * s * rise + s * s * end;
+            Vector3 look = (target - position);
+            if (look.sqrMagnitude < 1e-6f) look = Vector3.forward;
+            look.Normalize();
+            float headingWeight = 1.5f * (1f - Smooth(Mathf.Clamp01((t - RiseSeconds * 1.2f) / (MoveSeconds * 0.4f))));
+            Vector3 up = Vector3.ProjectOnPlane(Vector3.up + heading * headingWeight, look);
+            if (up.sqrMagnitude < 1e-4f) up = Vector3.ProjectOnPlane(Vector3.up, look);
             if (up.sqrMagnitude < 1e-4f) up = Vector3.ProjectOnPlane(Vector3.forward, look);
             Quaternion aim = Quaternion.LookRotation(look, up.normalized);
             float turn = Smooth(Mathf.Clamp01(t / RiseSeconds));

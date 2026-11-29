@@ -230,10 +230,12 @@ def zone_e():
     # The level has no `objects` key in EXTRA yet (shared code); build() clears and re-fills it like the others.
     EXTRA['objects'].append(
         {'id': 'Box_E', 'type': 'Box', 'roomId': 'Room_E3', 'position': V(-1.5, 0, 0.5), 'size': 0.6})
-    high = {'elevation': 3.5, 'width': 2.0, 'height': 2.5}             # gallery high windows: the pavilions grow / shrink
+    win_e = {'elevation': 1.4, 'width': 1.6, 'height': 3.0}             # eye-level gallery bays clear of Moon_E1 ([-3.9,-3.3], y<=1.1)
+    win_side = {'elevation': 1.1, 'width': 2.4, 'height': 3.2, 'offset': 4.0}  # N / S bay windows revealing E3 & E4
     return [
         room('E1', (28, 0, 0), (20, 7, 9), [door('E1_W', 'West'), door('E1_E', 'East')],
-             windows=[dict(wall='East', offset=-3.0, **high), dict(wall='East', offset=3.0, **high)]),
+             windows=[dict(wall='East', offset=-2.4, **win_e), dict(wall='East', offset=2.4, **win_e),
+                      dict(wall='North', **win_side), dict(wall='South', **win_side)]),
         room('E2', (56, 0, 0), (8, 6, 8), [door('E2_W', 'West'), door('E2_N', 'North', elevation=1.9),
                                            door('E2_S', 'South')], fixtures=e2, scale=dict(sc)),
         room('E3', (56, 0, 24), (8, 6, 8), [door('E3_S', 'South', elevation=1.9),
@@ -336,7 +338,8 @@ N_TILT = 40.0
 N_RANGE = [-80.0, 64.0]                         # WNW (nothing crosses) .. N (straight strip) .. NE (both bridges) .. the strip fades (> 65 the light is too flat)
 N_INITIAL = -80.0
 N_SLIT = (-5.3, -2.7)                           # the one gap in the south screen (x, N5-local), 2.6 m wide, 1 m deep
-N_SCREEN_TOP = 16.5                             # screen piers stand on the south landing (y 12) up to 16.5
+N_SCREEN_TOP = 16.5                             # flanking piers stand up to 16.5; central entrance bay (-2.5..4.5) steps to 15.0 (I7)
+N_PORTAL_TOP = 15.0                             # lower screen across the south doorway sightline (preserves exact M_N optical windows)
 N_SARC = (-3.0, -1.0, 3.0, 6.0, 3.0)            # sarcophagus x0, x1, z0, z1, height (on the cenotaph top, y 16)
 N5_POS = (0.0, -12.0, 100.0)
 
@@ -375,12 +378,12 @@ def zone_n():
         n = max(1, round((x1 - x0) / 2))
         w = (x1 - x0) / n
         piers += [(round(x0 + w * i, 3), round(x0 + w * (i + 1), 3)) for i in range(n)]
-    ph = N_SCREEN_TOP - 12
     for i, (x0, x1) in enumerate(piers, 1):
         cx, wx = round((x0 + x1) / 2, 6), round(x1 - x0, 6)
-        fx.append(block(f'N5_Pier{i:02d}', cx, 12 + ph / 2, -13.5, wx, ph, 1))
-        EXTRA['casters'].append({'id': f'C_N_Pier{i:02d}', 'roomId': 'Room_N5', 'center': W(cx, 12 + ph / 2, -13.5),
-                                 'size': V(wx, ph, 1)})
+        pier_ph = (N_PORTAL_TOP if -2.5 <= cx <= 4.5 else N_SCREEN_TOP) - 12
+        fx.append(block(f'N5_Pier{i:02d}', cx, 12 + pier_ph / 2, -13.5, wx, pier_ph, 1))
+        EXTRA['casters'].append({'id': f'C_N_Pier{i:02d}', 'roomId': 'Room_N5', 'center': W(cx, 12 + pier_ph / 2, -13.5),
+                                 'size': V(wx, pier_ph, 1)})
     a0, a1, b0, b1, sh = N_SARC
     sc = ((a0 + a1) / 2, 16 + sh / 2, (b0 + b1) / 2)
     fx.append(block('N5_Sarcophagus', *sc, a1 - a0, sh, b1 - b0))
@@ -462,7 +465,7 @@ def build():
         cps = [(f'cp_{zid.lower()}', cp_room, (cx, cy, cz))]
         if zid in EARLY_CHECKPOINTS:
             cps.insert(0, EARLY_CHECKPOINTS[zid])
-        zones.append({'id': zid, 'rooms': [f'Room_{r}' for r in rids], 'checkpoints': [{
+        zones.append({'id': zid, 'nameKey': f'zone.ch5.{zid.lower()}', 'rooms': [f'Room_{r}' for r in rids], 'checkpoints': [{
             'id': cid, 'roomId': f'Room_{r}', 'center': V(*c), 'size': V(3, 2.5, 3), 'spawn': V(*c), 'yaw': 0}
             for cid, r, c in cps]})
     # Fresh data on every call: EXTRA's lists and the module-level constants (TIME_SWITCH, SUN, ...) are never handed out,
@@ -479,6 +482,7 @@ def build():
                   {'on': 'MirrorSpotted', 'show': 'Mirror'},
                   {'on': 'EnterRotatableRoom', 'show': 'Rotate'},
                   {'on': 'EnterScalableRoom', 'show': 'Scale'},
+                  {'on': 'RedDoorSpotted', 'show': 'Connect'},
                   {'on': 'NightFall', 'show': 'Night'}] + EXTRA['hints'],  # first ROTATE of ch5 is W3
         'rooms': rooms,
         'connections': [{'a': f'Socket_{a}', 'b': f'Socket_{b}'} for a, b in CONNECTIONS],

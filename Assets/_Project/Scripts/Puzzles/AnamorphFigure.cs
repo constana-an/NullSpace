@@ -31,6 +31,8 @@ namespace NullSpace.Puzzles
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         /// <summary>Greybox paint: a chalky teal, outside the palette so it never reads as a door / power cue.</summary>
         public static readonly Color Chalk = new Color(0.16f, 0.45f, 0.5f), ChalkLit = new Color(0.45f, 0.92f, 1f);
+        /// <summary>Ch5 P7: muted slate-teal for night-gated figures seen from afar so fragments don't overpower the room.</summary>
+        public static readonly Color NightFarChalk = new Color(0.055f, 0.14f, 0.18f);
         public const float FlashSeconds = 0.6f;
         /// <summary>A timed door stays open while the player's body is this close to its opening (m, beyond the opening).</summary>
         public const float DoorClearance = 0.8f;
@@ -330,7 +332,11 @@ namespace NullSpace.Puzzles
                 c = Color.Lerp(ChalkLit, Color.white, 0.5f + 0.5f * Mathf.Sin(t * speed));
             }
             else
-                c = Color.Lerp(Chalk, Color.Lerp(Chalk, ChalkLit, 0.85f), Brightness);
+            {
+                float proximity = TimeGated ? 1f - Mathf.Clamp01((LastDistance - 5f) / 6f) : 1f;
+                Color baseChalk = Color.Lerp(NightFarChalk, Chalk, proximity);
+                c = Color.Lerp(baseChalk, Color.Lerp(Chalk, ChalkLit, 0.85f), Brightness);
+            }
             if (m_Flash > 0f) c = Color.Lerp(c, Color.white, m_Flash / FlashSeconds);
             m_Block.SetColor(BaseColor, c);
             foreach (Renderer r in paint) if (r != null) r.SetPropertyBlock(m_Block);

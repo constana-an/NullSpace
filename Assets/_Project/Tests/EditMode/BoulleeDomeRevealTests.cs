@@ -174,6 +174,40 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void DayAndNight_TimelinesAndCurves_AreDistinct()
+        {
+            var day = new BoulleeDomeTimeline { Rings = 10 };
+            day.ConfigureForLook(night: false, dayReturnSeconds: 2.4f);
+            var night = new BoulleeDomeTimeline { Rings = 10 };
+            night.ConfigureForLook(night: true, dayReturnSeconds: 2.4f);
+
+            Assert.IsTrue(day.DayMode);
+            Assert.IsFalse(night.DayMode);
+            Assert.Greater(day.ViewHoldEnd, day.HoldSeconds, "day holds view into the sun eclipse");
+            Assert.AreEqual(night.HoldSeconds, night.ViewHoldEnd, 1e-5f, "night hands back right as closing begins");
+            Assert.Greater(day.ReturnSeconds, 0f, "day lifts exposure back after artificial stars");
+            Assert.AreEqual(0f, night.ReturnSeconds, 1e-5f, "night stays dark");
+            Assert.Less(day.HoldSeconds, night.HoldSeconds, "day frames the big sun promptly without Milky Way sweep");
+
+            // Day snap-lock curve rises faster early than Night's serene smoothstep, and both keep Opening monotonic.
+            float dayMid = day.RingProgress(0, day.RingStart(0) + day.RingSeconds * 0.25f);
+            float nightMid = night.RingProgress(0, night.RingStart(0) + night.RingSeconds * 0.25f);
+            Assert.Greater(dayMid, nightMid, "day heavy rings snap out faster than night's gentle curve");
+
+            var phiHi = new float[] { 9.45f, 18.77f, 27.72f, 36.08f, 43.72f, 50.55f, 56.56f, 61.76f, 66.23f, 90f };
+            var u = new float[10];
+            float last = float.MaxValue;
+            for (float t = day.HoldSeconds; t <= day.CloseEnd + 0.1f; t += 0.02f)
+            {
+                for (int i = 0; i < u.Length; i++) u[i] = day.RingProgress(i, t);
+                BoulleeDomeReveal.Opening(phiHi, u, 15.4f, out float r, out _);
+                Assert.LessOrEqual(r, last + 1e-4f, $"day opening never widens (t={t:F2})");
+                last = r;
+            }
+            Assert.AreEqual(0f, last, 1e-4f);
+        }
+
+        [Test]
         public void SeenFlag_Saved_AndClearedByNewGame()
         {
             string path = Path.Combine(Path.GetTempPath(), $"ns-dome-{System.Guid.NewGuid():N}.json");

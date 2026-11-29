@@ -31,9 +31,49 @@ namespace NullSpace.Rendering
         /// <summary>C5M #57 (day look): after the last star the hall's darkness lifts back to the normal day look over
         /// this many seconds (0 = no return phase: the night look, and every caller that does not set it).</summary>
         public float ReturnSeconds;
+        /// <summary>True for the Day eclipse reveal (big sun -> heavy stone rings -> artificial star sky -> day return);
+        /// false for the Night reveal (real stars &amp; Milky Way -> serene vault closing -> artificial star sky).</summary>
+        public bool DayMode;
+        /// <summary>Extra seconds beyond <see cref="HoldSeconds"/> that the camera stays aimed up during closing (full
+        /// motion only). Day holds through the sun eclipse so the player sees the sun swallowed; Night hands back at
+        /// <see cref="HoldSeconds"/> as the vault begins to close.</summary>
+        public float ViewHoldExtra;
+
+        /// <summary>Applies distinct timings and motion feel for Day vs Night reveals.</summary>
+        public void ConfigureForLook(bool night, float dayReturnSeconds)
+        {
+            if (night)
+            {
+                DayMode = false;
+                LookSeconds = 2.0f;
+                GazeSeconds = 4.5f;
+                ReducedWaitSeconds = 5.0f;
+                CloseSeconds = 7.5f;
+                RingSeconds = 2.6f;
+                DarkSeconds = 1.4f;
+                StarSeconds = 8.0f;
+                ReturnSeconds = 0f;
+                ViewHoldExtra = 0f;
+            }
+            else
+            {
+                DayMode = true;
+                LookSeconds = 1.6f;
+                GazeSeconds = 2.0f;
+                ReducedWaitSeconds = 3.0f;
+                CloseSeconds = 8.4f;
+                RingSeconds = 1.5f;
+                DarkSeconds = 0.8f;
+                StarSeconds = 6.5f;
+                ReturnSeconds = Mathf.Max(0f, dayReturnSeconds);
+                ViewHoldExtra = CloseSeconds * 0.78f;
+            }
+        }
 
         /// <summary>A12: the open sky before anything moves (full: look up + gaze; reduced: a plain wait).</summary>
         public float HoldSeconds => Reduced ? ReducedWaitSeconds : LookSeconds + GazeSeconds;
+        /// <summary>When the view hold ends (full motion only; reduced never takes the camera).</summary>
+        public float ViewHoldEnd => HoldSeconds + (Reduced ? 0f : Mathf.Max(0f, ViewHoldExtra));
         /// <summary>A12: when the last ring lands (full) / the screen is black (reduced).</summary>
         public float CloseEnd => HoldSeconds + (Reduced ? FadeOutSeconds : CloseSeconds);
 
@@ -75,11 +115,16 @@ namespace NullSpace.Rendering
         public float RingStart(int i) =>
             HoldSeconds + (Rings <= 1 ? 0f : i * Mathf.Max(0f, CloseSeconds - RingSeconds) / (Rings - 1));
 
-        /// <summary>0 = folded into the cornice, 1 = in place (eased).</summary>
+        /// <summary>0 = folded into the cornice, 1 = in place. Day uses a heavy snap-lock curve; Night glides smoothly.</summary>
         public float RingProgress(int i, float t)
         {
             if (Reduced) return t >= HoldSeconds + FadeOutSeconds ? 1f : 0f;   // snaps while the screen is black
             float u = Mathf.Clamp01((t - RingStart(i)) / Mathf.Max(1e-3f, RingSeconds));
+            if (DayMode)
+            {
+                float inv = 1f - u;
+                return 1f - inv * inv * inv;
+            }
             return u * u * (3f - 2f * u);
         }
 

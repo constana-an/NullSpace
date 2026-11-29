@@ -365,15 +365,22 @@
     {"key": "room.scale.f6cor", "en": "6F Corridor", "zh": "六楼走廊"},
     {"key": "room.scale.f6sh", "en": "6F Stairwell", "zh": "六楼楼梯间"},
     {"key": "room.scale.f6cube", "en": "6F Turning Room", "zh": "六楼旋转室"},
-    {"key": "verb.turnMirror", "en": "TURN MIRROR (HOLD: NEXT SHADOW)", "zh": "转动镜子（按住：看下一档）"},
+    {"key": "verb.turnMirror", "en": "GRAB MIRROR HANDLE", "zh": "握住镜子把手"},
     {"key": "mirror.refused", "en": "The mirror won't turn while you stand on the shadow. Step back onto solid ground first.", "zh": "站在影子上时镜子不能转动，先回到地面上。"},
     {"key": "mirror.preview", "en": "Dashed outline: the shadow after one more turn. Let go to cancel.", "zh": "虚线：再转一下后的影子。放开即取消。"},
     {"key": "hint.mirror", "en": "Aim at a mirror handle: [{0}] turns the mirror, hold [{0}] to see the next shadow.", "zh": "对准镜子的把手：按 [{0}] 转动镜子，按住 [{0}] 看下一档的影子。"},
     {"key": "hint.mirrorCrank", "en": "Aim at a mirror handle: [{0}] takes hold of it, then turn the mirror left / right.", "zh": "对准镜子的把手：按 [{0}] 握住，再向左 / 向右转动镜子。"},
-    {"key": "mirror.crank", "en": "Turning the mirror: hold left / right ({0}). [{1}] lets go; the shadow becomes floor when you let go.", "zh": "正在转动镜子：按住 {0} 的左 / 右。按 [{1}] 放开，放开后影子才变成地面。"},
+    {"key": "mirror.crank", "en": "Turning mirror: hold [{0}] left / right. Press [{1}] to release (shadow solidifies on release).", "zh": "正在转动镜子：按住 [{0}] 向左 / 向右转。按 [{1}] 放开，放开后影子才变成地面。"},
     {"key": "hint.figure", "en": "The strokes line up from one spot only. Find it and hold still: the drawing becomes real.", "zh": "线条只在一处才会对上。找到那里站定别动：画会变成实物。"},
-    {"key": "hint.night", "en": "Night. Enter the hall through any other door and it is day again.", "zh": "夜。从别的门进大厅就是白天。"},
+    {"key": "hint.night", "en": "Night. Enter the hall through any wing door for Day, or return via the crypt door for Night.", "zh": "黑夜。从任意侧翼门进大厅可回到白昼；从地下墓室门返回即可重入黑夜。"},
     {"key": "night.star", "en": "Night star {0} / {1}", "zh": "夜星 {0} / {1}"},
-    {"key": "night.refused", "en": "Still day outside · {0} of {1} locks not yet locked", "zh": "门外还是白昼 · {1} 道锁还有 {0} 道没锁上"}
+    {"key": "night.refused", "en": "Day outside · {0} of {1} wing seals remain before Night falls", "zh": "门外仍是白昼 · 尚余 {0}/{1} 处侧翼未点亮，暂不能入夜"},
+    {"key": "zone.ch5.s", "en": "SOUTH COURT — SUNDIAL", "zh": "南庭 · 日晷入口"},
+    {"key": "zone.ch5.h", "en": "CENTRAL DOME HALL", "zh": "中央星穹大厅"},
+    {"key": "zone.ch5.w", "en": "WEST LIBRARY", "zh": "西翼 · 图书馆"},
+    {"key": "zone.ch5.e", "en": "EAST SCALE PAVILIONS", "zh": "东翼 · 尺度亭园"},
+    {"key": "zone.ch5.d", "en": "LOWER CRYPT", "zh": "地下墓室"},
+    {"key": "zone.ch5.n", "en": "NORTH CENOTAPH", "zh": "北翼 · 牛顿衣冠冢"},
+    {"key": "toast.linkedSizeLocked", "en": "LINKED {0} ↔ {1}  (size mismatch: rescale a room to cross)", "zh": "已连接 {0} ↔ {1}（两门尺寸不同 · 请先缩放房间再通行）"}
   ]
 }

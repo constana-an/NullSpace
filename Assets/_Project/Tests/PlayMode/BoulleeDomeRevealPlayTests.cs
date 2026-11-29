@@ -1,6 +1,7 @@
 using System.Collections;
 using NullSpace.Core;
 using NullSpace.Player;
+using NullSpace.Puzzles;
 using NullSpace.Rendering;
 using NUnit.Framework;
 using UnityEngine;
@@ -240,6 +241,49 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State);
             Assert.AreEqual(0f, reveal.DarkWeight, "a reset ends the dark phase");
             Assert.AreEqual(0f, Shader.GetGlobalFloat("_BoulleeHoleBoost"));
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator DayAndNight_PlaySeparately_WithDistinctModes()
+        {
+            yield return LoadAndSettle();
+            BoulleeDomeReveal reveal = Object.FindAnyObjectByType<BoulleeDomeReveal>();
+            Assert.IsNotNull(reveal);
+            Vector3 outside = Motor.FeetPosition;
+            Vector3 inside = new Vector3(0f, 0f, -7f);
+
+            // 1. Enter H1 by day: plays the Day Big-Sun reveal and marks only SeenId.
+            Motor.Teleport(inside, Quaternion.identity);
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Playing, 3f);
+            Assert.IsTrue(reveal.Timeline.DayMode, "day look uses the Day timeline");
+            Assert.IsTrue(GameProgress.Current.HasSeen(reveal.SeenId));
+            Assert.IsFalse(GameProgress.Current.HasSeen(reveal.NightSeenId));
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Done, 10f);
+
+            // 2. Step outside and switch to Night: the dome unfolds for the unseen Night reveal ("real stars -> artificial stars").
+            Motor.Teleport(outside, Quaternion.identity);
+            yield return null;
+            NightDirector.Active.Clock.Set(TimeOfDay.Night);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(reveal.NightLook);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Waiting, reveal.State, "first night entry unfolds the dome for the Night reveal");
+
+            // 3. Enter H1 at night: plays the Night reveal without dark exposure grade, marks NightSeenId.
+            Motor.Teleport(inside, Quaternion.identity);
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Playing, 3f);
+            Assert.IsFalse(reveal.Timeline.DayMode, "night look uses the Night timeline");
+            Assert.IsTrue(GameProgress.Current.HasSeen(reveal.NightSeenId));
+            Assert.AreEqual(0f, reveal.DarkWeight, "night reveal does not apply day dark grade");
+            yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Done, 10f);
+
+            // 4. Returning to Day after seeing Day stays closed (no replay).
+            Motor.Teleport(outside, Quaternion.identity);
+            yield return null;
+            NightDirector.Active.Clock.Set(TimeOfDay.Day);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State, "already-seen day reveal does not replay");
         }
     }
 }
