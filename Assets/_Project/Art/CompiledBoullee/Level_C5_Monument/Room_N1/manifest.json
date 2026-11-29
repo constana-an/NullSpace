@@ -1,19 +1,19 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_N1",
- "hash": "6d478135d33afd41299c22527b7a27a5442a9f1b3ba974bb252439584f04b448",
+ "hash": "e299abb7b61366dc3e046904a18715be3c3e85c7ac93b214be41b256b859a15f",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "0c9f2bfc6fdf6c60752696322dd6ddd3549aa1bb875f6fff1fc7557800137384",
+ "scriptVersion": "954e05667ed9c40c2c82d5333a34e991169f0d7b3aa8671fda44daef8952107d",
  "form": "box",
  "lightmap": 512,
  "texelsPerMetre": 16.0,
  "charts": 6,
  "lightMappedArea": 309,
- "vertexLitArea": 90,
- "triangles": 6578,
+ "vertexLitArea": 99,
+ "triangles": 8250,
  "partTriangles": {
   "lm": 228,
-  "vx": 6346,
+  "vx": 8018,
   "fx": 4
  },
  "hiddenFixtures": [],
@@ -58,19 +58,19 @@
     "motif": "books"
    }
   ],
-  "look2Parts": 1,
+  "look2Parts": 2,
   "look2Lights": 0
  },
  "bakeStats": {
-  "max": 0.7705478072166443,
-  "p10": 0.04864025488495827,
-  "p50": 0.08257105201482773,
-  "p90": 0.11754534393548965,
-  "p99": 0.18240177631378174,
-  "invalid": 268
+  "max": 0.758013904094696,
+  "p10": 0.038106441497802734,
+  "p50": 0.060492586344480515,
+  "p90": 0.0863826796412468,
+  "p99": 0.1522054672241211,
+  "invalid": 367
  },
  "samples": 512,
- "bakeSeconds": 19.2,
- "totalSeconds": 19.7,
+ "bakeSeconds": 12.9,
+ "totalSeconds": 13.2,
  "night": true
 }
