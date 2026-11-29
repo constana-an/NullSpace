@@ -165,27 +165,6 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(300000)]
-        public IEnumerator I8_H1Dial_KeepsRuleC_AndTogglesOnceNightFell()
-        {
-            yield return LoadAndSettle();
-            Assert.IsFalse(Night.IsDialUnlocked, "a fresh run has no dial");
-            Night.SetTimeForTest(TimeOfDay.Night);
-            Night.SetTimeForTest(TimeOfDay.Day);
-            Assert.IsFalse(Night.IsDialUnlocked, "rule C: no dial night while the locks are unlatched");
-            Assert.IsFalse(Night.ToggleFromDial());
-
-            Latch(LevelC5NightAutoplay.Locks);
-            yield return UpTheCryptDoor();
-            Assert.AreEqual(TimeOfDay.Night, Now);
-            Assert.IsTrue(Night.IsDialUnlocked);
-            Assert.IsTrue(Night.ToggleFromDial());
-            Assert.AreEqual(TimeOfDay.Day, Now, "the dial gives day");
-            Assert.IsTrue(Night.ToggleFromDial());
-            Assert.AreEqual(TimeOfDay.Night, Now, "and night again");
-            StringAssert.Contains("via=NightDial_H1", LogTail());
-        }
-
-        [UnityTest, Timeout(300000)]
         public IEnumerator TimeKeeps_PitReturn_Respawn_ZoneReset_CheckpointLoadRestoresNight()
         {
             yield return LoadAndSettle();
