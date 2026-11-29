@@ -133,6 +133,7 @@ namespace NullSpace.EditorTools
             WireDomes();                                           // C5M: the reveals learn the hall's looks and shafts
             PaintLooks(ctx);                                       // C5M P7: the night bridge fragments' thin, dim paint
             StyleObjects(ctx);                                     // C5M I4: boxes in light stone
+            StyleD1ReturnLift(ctx);                                // C5M I6: flush basalt plinth + unlit status inlay
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
         }
 
@@ -1392,6 +1393,29 @@ namespace NullSpace.EditorTools
             EditorUtility.SetDirty(mat);
             foreach (var (_, go) in ctx.Objects)
                 if (go.TryGetComponent(out Renderer r)) r.sharedMaterial = mat;
+        }
+
+        static void StyleD1ReturnLift(LevelBuildContext ctx)
+        {
+            if (!ctx.Rooms.TryGetValue("Room_D1", out Transform d1Root)) return;
+            Transform lift = d1Root.Find("D1_ReturnLift");
+            if (lift == null) return;
+            Transform visual = lift.Find("D1_ReturnLift_Visual");
+            if (visual != null && visual.TryGetComponent(out Renderer vr) && Shader.Find(BandShader) != null)
+            {
+                Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}D1ReturnLift", BandShader);
+                mat.SetColor("_BaseColor", new Color(0.11f, 0.105f, 0.10f, 1f));
+                mat.SetFloat("_Metal", 0f);
+                mat.SetVector("_Fillet", new Vector4(0.11f, 0.03f, 0f, 0f));
+                mat.SetColor("_FilletColour", BandBronzeColour);
+                mat.SetColor("_RoomLight", new Color(0.70f, 0.65f, 0.58f, 1f));
+                mat.SetFloat("_Exposure", Exposure);
+                EditorUtility.SetDirty(mat);
+                vr.sharedMaterial = mat;
+            }
+            Transform beacon = lift.Find("D1_ReturnLift_Beacon");
+            if (beacon != null && beacon.TryGetComponent(out Renderer br))
+                br.sharedMaterial = GreyboxLevelStyle.GetOrCreateUnlitMaterial($"{MaterialPrefix}StarCrownBeacon", Color.white);
         }
 
         /// <summary>C5M: the main light's moon in a level-time night (a quarter of the day sun's 0.25 would not show

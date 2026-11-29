@@ -99,7 +99,53 @@ namespace NullSpace.Puzzles
                     sensor.ActiveChanged += OnSensorChanged;
                 }
             if (Layout.HasNightGoal) NightGoal = BuildNightGoal(Layout.nightGoal);
+            SpawnDialForMonument();
             ApplyGameplay(Clock.Current);
+        }
+
+        void SpawnDialForMonument()
+        {
+            if (m_LevelId != "Level_C5_Monument" || m_Graph == null) return;
+            foreach (RoomShell r in m_Graph.Rooms)
+            {
+                if (r != null && r.RoomId == "Room_H1")
+                {
+                    NightDialInteractable.CreateOnRoom(r.transform, this);
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// The H1 dial works only after Night has fallen in this run (or a star is lit) AND rule C still holds (every
+        /// timeSwitch.requires.latched source latched): a full restart clears both, so the dial never gives a fresh run
+        /// a night the crypt door would refuse.
+        /// </summary>
+        public bool IsDialUnlocked => Clock != null && (m_NightReached || IsNight || Stars.Count >= 1) && AllRequiredLatched();
+
+        bool m_NightReached;
+
+        bool AllRequiredLatched()
+        {
+            TimeSwitchLayout ts = Layout != null ? Layout.timeSwitch : null;
+            if (ts == null || !ts.IsPresent) return true;
+            PowerLatch latch = m_Graph != null ? m_Graph.Latch : null;
+            foreach (string id in ts.RequiredLatches)
+                if (latch == null || !latch.IsLatched(id)) return false;
+            return true;
+        }
+
+        /// <summary>Toggles Day &lt;-&gt; Night from H1_Island's dial once Night has already been unlocked in this run.</summary>
+        public bool ToggleFromDial()
+        {
+            if (!IsDialUnlocked) return false;
+            TimeOfDay next = Clock.Current == TimeOfDay.Day ? TimeOfDay.Night : TimeOfDay.Day;
+            SwitchCount++;
+            LastSwitchVia = "NightDial_H1";
+            PlaytestLog.Emit($"{PlaytestLog.Prefix} time level={m_LevelId} to={(next == TimeOfDay.Night ? "night" : "day")} via=NightDial_H1");
+            Clock.Set(next);
+            if (next == TimeOfDay.Night) NightFell?.Invoke();
+            return true;
         }
 
         GoalZone BuildNightGoal(RoomBoxLayout box)
@@ -170,6 +216,7 @@ namespace NullSpace.Puzzles
         /// </summary>
         void ApplyGameplay(TimeOfDay time)
         {
+            if (time == TimeOfDay.Night) m_NightReached = true;
             if (m_Mirrors != null)
                 foreach (MirrorController mirror in m_Mirrors.Mirrors)
                     if (mirror != null) mirror.SetTime(time);
@@ -232,6 +279,7 @@ namespace NullSpace.Puzzles
         internal void BeginRestart()
         {
             Stars.Clear();
+            m_NightReached = false;
             if (!Clock.Set(TimeOfDay.Day)) ApplyGameplay(TimeOfDay.Day);
         }
 

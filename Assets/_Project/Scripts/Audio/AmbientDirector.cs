@@ -89,11 +89,16 @@ namespace NullSpace.Audio
         EndingDirector m_Ending;
         float m_EndingDuckT = -1f;          // seconds since the ending started; -1 = no ending
         float m_FindCooldown;
+        bool m_IsNight;
+        float m_TimePitch = 1f;
+        float m_TimeWind = 1f;
 
         void Awake()
         {
             m_Music = MakeSource("Drone");
             m_Wind = MakeSource("WindBed");
+            LevelTime.LevelChanged += OnTimeChanged;
+            m_IsNight = LevelTime.LevelCurrent == TimeOfDay.Night;
             ApplyMood(); // the scene this director was created in
             PlayLayers();
         }
@@ -113,16 +118,20 @@ namespace NullSpace.Audio
 
         void OnDestroy()
         {
+            LevelTime.LevelChanged -= OnTimeChanged;
             if (s_Instance == this) s_Instance = null;
             foreach (AudioClip clip in m_DroneClips.Values) if (clip != null) Destroy(clip); // synthesised here
             foreach (AudioClip clip in m_WindClips.Values) if (clip != null) Destroy(clip);
         }
+
+        void OnTimeChanged(TimeOfDay time) => m_IsNight = time == TimeOfDay.Night;
 
         void OnSceneLoaded()
         {
             AudioBus.ResetDucks();       // ducks are per-scene (the ending's fade must not leak into the menu)
             m_Ending = null;
             m_EndingDuckT = -1f;
+            m_IsNight = LevelTime.LevelCurrent == TimeOfDay.Night;
             ApplyMood();
             Resume();
         }
@@ -255,10 +264,16 @@ namespace NullSpace.Audio
                 ? MenuSceneGainScale
                 : 1f;
             float level = m_Gain * sceneScale;
+            float dt = NullSpace.Core.GameClock.UnscaledDeltaTime;
+            m_TimePitch = Mathf.MoveTowards(m_TimePitch, m_IsNight ? 0.944f : 1f, dt * 0.04f);
+            m_TimeWind = Mathf.MoveTowards(m_TimeWind, m_IsNight ? 0.78f : 1f, dt * 0.12f);
             if (m_Music != null)
+            {
+                m_Music.pitch = m_TimePitch;
                 m_Music.volume = m_Mood.DroneGain * level * m_MusicFade * AudioBus.Effective(AudioBusId.Music);
+            }
             if (m_Wind != null)
-                m_Wind.volume = m_Mood.WindGain * level * AudioBus.Effective(AudioBusId.Ambient);
+                m_Wind.volume = m_Mood.WindGain * level * m_TimeWind * AudioBus.Effective(AudioBusId.Ambient);
         }
 
         // --- Synthesis -----------------------------------------------------------------------------------------

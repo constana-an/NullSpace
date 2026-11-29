@@ -13,7 +13,8 @@ namespace NullSpace.Tests.EditMode
         static readonly string[] ExpectedIds =
         {
             "Level_01_Entry", "Level_02_Rotation", "Level_03_Connection",
-            "Level_04_Gravity", "Level_05_Recursion", "Level_06_Outside"
+            "Level_04_Gravity", "Level_05_Recursion", "Level_06_Outside",
+            "Level_C5_Monument"
         };
 
         static Dictionary<string, LevelAudioMood> ShippedTable() => LevelAudioMoods.Parse(
@@ -29,10 +30,10 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void ShippedTable_ContainsExactlySixLevelIds_AndMatchesResourceLookup()
+        public void ShippedTable_ContainsExpectedLevelIds_AndMatchesResourceLookup()
         {
             Dictionary<string, LevelAudioMood> table = ShippedTable();
-            Assert.AreEqual(6, table.Count);
+            Assert.AreEqual(7, table.Count);
             CollectionAssert.AreEquivalent(ExpectedIds, table.Keys);
             CollectionAssert.AreEquivalent(ExpectedIds, LevelAudioMoods.LevelIds);
             foreach (string id in ExpectedIds)
@@ -184,6 +185,8 @@ namespace NullSpace.Tests.EditMode
             Assert.Greater(moods["Level_05_Recursion"].WindGain, LevelAudioMoods.DefaultWindGain, "05 stronger wind");
             Assert.Less(moods["Level_06_Outside"].DroneGain, LevelAudioMoods.DefaultDroneGain, "06 weaker drone");
             Assert.Greater(moods["Level_06_Outside"].WindGain, LevelAudioMoods.DefaultWindGain, "06 stronger wind");
+            Assert.AreEqual(44f, moods["Level_C5_Monument"].DroneHz, 0.01f, "C5 deep Monument drone");
+            Assert.AreEqual(480f, moods["Level_C5_Monument"].WindCutoffHz, 0.01f, "C5 Monument wind cutoff");
         }
     }
 }

@@ -138,6 +138,54 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(300000)]
+        public IEnumerator I6_D1ReturnLift_DormantUntilD3Latched_RidesToTheCryptDoor()
+        {
+            yield return LoadAndSettle();
+            var lift = Object.FindAnyObjectByType<D1ReturnLift>();
+            Assert.IsNotNull(lift, "Room_D1 has the return plinth");
+            Motor.Teleport(new Vector3(11f, -19.96f, -23.7f), Quaternion.identity); // on the slab at the well floor
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual("Room_D1", RoomName);
+            Assert.IsFalse(lift.CanInteract, "dormant before D3's sensor latched");
+
+            Latch("D3_Sensor");
+            yield return null;
+            Assert.IsTrue(lift.CanInteract, "unlocked once D3 latched, player on the slab");
+            lift.Interact();
+            Assert.IsTrue(lift.IsMoving);
+            yield return WaitSeconds(D1ReturnLift.TravelSeconds + 0.8f);
+            Assert.IsFalse(lift.IsMoving);
+            Assert.IsTrue(lift.IsAtTop);
+            Assert.IsFalse(Motor.InStasis, "the ride ends out of stasis");
+            Assert.AreEqual(0f, Motor.FeetPosition.y, 0.15f, "feet at the crypt-door landing height");
+            Assert.AreEqual("Room_D1", RoomName);
+            yield return CrossDoor("Socket_D1_N", "Room_H1");
+            yield return WaitSeconds(0.3f);
+            Assert.IsFalse(lift.IsAtTop, "out of D1 the slab goes back down");
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator I8_H1Dial_KeepsRuleC_AndTogglesOnceNightFell()
+        {
+            yield return LoadAndSettle();
+            Assert.IsFalse(Night.IsDialUnlocked, "a fresh run has no dial");
+            Night.SetTimeForTest(TimeOfDay.Night);
+            Night.SetTimeForTest(TimeOfDay.Day);
+            Assert.IsFalse(Night.IsDialUnlocked, "rule C: no dial night while the locks are unlatched");
+            Assert.IsFalse(Night.ToggleFromDial());
+
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return UpTheCryptDoor();
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            Assert.IsTrue(Night.IsDialUnlocked);
+            Assert.IsTrue(Night.ToggleFromDial());
+            Assert.AreEqual(TimeOfDay.Day, Now, "the dial gives day");
+            Assert.IsTrue(Night.ToggleFromDial());
+            Assert.AreEqual(TimeOfDay.Night, Now, "and night again");
+            StringAssert.Contains("via=NightDial_H1", LogTail());
+        }
+
+        [UnityTest, Timeout(300000)]
         public IEnumerator TimeKeeps_PitReturn_Respawn_ZoneReset_CheckpointLoadRestoresNight()
         {
             yield return LoadAndSettle();

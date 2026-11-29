@@ -142,7 +142,7 @@ def bake_ao(targets, occluders, vertex_objs, rig, res, samples):
     valid = covered & (back < 0.08)
     out = np.where(valid[..., None], ao, 0.0).astype(np.float32)
     lum = out.mean(axis=2)
-    for _ in range(2):      # edge-preserving smoothing of the Monte Carlo noise
+    for _ in range(3):      # smooth staircase AO contour bands without bleeding across chart seams
         acc = np.zeros_like(out)
         wsum = np.zeros_like(lum)
         for dy in (-1, 0, 1):
@@ -150,7 +150,8 @@ def bake_ao(targets, occluders, vertex_objs, rig, res, samples):
                 nb = np.roll(np.roll(out, dy, 0), dx, 1)
                 nv = np.roll(np.roll(valid, dy, 0), dx, 1)
                 nl = nb.mean(axis=2)
-                wgt = nv * np.exp(-((nl - lum) / (0.15 * lum + 0.02)) ** 2)
+                spatial = 1.0 if (dx == 0 and dy == 0) else (0.75 if (dx == 0 or dy == 0) else 0.5)
+                wgt = nv * spatial * np.exp(-((nl - lum) / (0.38 * lum + 0.06)) ** 2)
                 acc += nb * wgt[..., None]
                 wsum += wgt
         out = np.where(valid[..., None], acc / np.maximum(wsum, 1e-6)[..., None], 0.0).astype(np.float32)

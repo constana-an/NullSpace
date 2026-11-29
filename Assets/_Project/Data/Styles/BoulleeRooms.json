@@ -182,9 +182,9 @@
       "gradinTread": 1.6,
       "copingDepth": 0.18,
       "sun": {"x": -0.35, "y": -0.6, "z": 0.72},
-      "sunStrength": 7.0,
-      "skyStrength": 0.5,
-      "bouncePower": 20.0
+      "sunStrength": 5.0,
+      "skyStrength": 0.42,
+      "bouncePower": 14.0
     },
     {
       "levelId": "Level_C5_Monument",
