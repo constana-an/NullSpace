@@ -1220,33 +1220,6 @@
    ]
   },
   {
-   "name": "SM_Ch5_LitPilaster",
-   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_LitPilaster.fbx",
-   "triangles": 148,
-   "parts": [
-    {
-     "object": "LitPilaster",
-     "parent": null,
-     "pivot": {
-      "x": 0.0,
-      "y": 0.0,
-      "z": 0.0
-     },
-     "triangles": 148,
-     "boundsMin": {
-      "x": -0.63,
-      "y": -6.0,
-      "z": 0.0
-     },
-     "boundsMax": {
-      "x": 0.63,
-      "y": 6.0,
-      "z": 0.49
-     }
-    }
-   ]
-  },
-  {
    "name": "SM_Ch5_H1_NWMarker",
    "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_H1_NWMarker.fbx",
    "triangles": 1638,

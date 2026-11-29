@@ -21,7 +21,10 @@ namespace NullSpace.Tests.PlayMode
     /// HUD and renders the player camera (its renderer, post, real-time light) for each line of
     /// AgentScripts/c5look3_&lt;NULLSPACE_C5LOOK3_LIST&gt;.txt: "name|feet x,y,z|yaw|pitch|actions", actions (cumulative,
     /// run before the shot): night / day, mirror:&lt;id&gt;:&lt;yaw&gt;, dome:&lt;t&gt; (hold the dome timeline at t s of the
-    /// active look; dome:end = closed), wait:&lt;s&gt;.
+    /// active look; dome:end = closed; dome:waiting = open, as before the moment), wait:&lt;s&gt;, global:sky0 / moon0 / none
+    /// (zero one of the dome's light globals for the shots that follow: isolates what it lights), live:&lt;t1,t2..&gt; (play
+    /// the moment for real with a live input controller, its own camera, from the shot's feet; one frame per time,
+    /// "name_t"). Each shot's displayed luminance (mean, p50, p95) goes to stats.csv.
     /// </summary>
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class C5Look3ShotsPlayTests : LevelRobotFixture
@@ -50,6 +53,7 @@ namespace NullSpace.Tests.PlayMode
             if (input != null) input.enabled = false;
             Camera cam = Camera.GetComponent<Camera>();
             var log = new List<string>();
+            string global = "none";
             foreach (string line in shots)
             {
                 string[] a = line.Split('|');
@@ -72,35 +76,75 @@ namespace NullSpace.Tests.PlayMode
                     }
                     else if (p[0] == "dome" && reveal != null)
                     {
-                        reveal.PreviewAt(p[1] == "end" ? 10000f : float.Parse(p[1]));
+                        if (p[1] == "waiting") reveal.Replay();
+                        else reveal.PreviewAt(p[1] == "end" ? 10000f : float.Parse(p[1]));
                         yield return null;
+                    }
+                    else if (p[0] == "global")
+                    {
+                        global = p[1];
+                        if (reveal != null && reveal.State == BoulleeDomeReveal.Phase.Waiting) reveal.Replay();   // the real values again
+                    }
+                    else if (p[0] == "live" && reveal != null)
+                    {
+                        HideHud();
+                        reveal.Replay();
+                        if (input != null) input.enabled = true;
+                        Motor.Teleport(V(a[1]), Quaternion.Euler(0f, float.Parse(a[2]), 0f));
+                        Camera.SetPitch(float.Parse(a[3]));
+                        while (reveal.State != BoulleeDomeReveal.Phase.Playing) yield return null;
+                        foreach (string at in p[1].Split(','))
+                        {
+                            while (reveal.State == BoulleeDomeReveal.Phase.Playing && reveal.Elapsed < float.Parse(at)) yield return null;
+                            yield return null;
+                            Shoot(cam, outDir, $"{a[0]}_{at}", log);
+                        }
+                        while (reveal.State == BoulleeDomeReveal.Phase.Playing) yield return null;
+                        if (input != null) input.enabled = false;
+                        reveal.PreviewAt(10000f);
                     }
                     else if (p[0] == "wait") yield return WaitSeconds(float.Parse(p[1]));
                 }
-                foreach (UIDocument doc in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) doc.enabled = false;
+                if ((a.Length > 4 ? a[4] : "").Contains("live:")) continue;
+                HideHud();
                 Motor.MoveInput = Vector2.zero;
                 Motor.Teleport(V(a[1]), Quaternion.Euler(0f, float.Parse(a[2]), 0f));
                 Camera.SetPitch(float.Parse(a[3]));
                 yield return WaitSeconds(1.2f);
                 Camera.SetPitch(float.Parse(a[3]));
                 yield return null;
-                var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
-                RenderTexture keep = cam.targetTexture;
-                cam.targetTexture = rt;
-                cam.Render();
-                cam.targetTexture = keep;
-                RenderTexture.active = rt;
-                var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
-                tex.Apply();
-                RenderTexture.active = null;
-                File.WriteAllBytes(Path.Combine(outDir, a[0] + ".png"), tex.EncodeToPNG());
-                Object.Destroy(tex);
-                rt.Release();
-                Object.Destroy(rt);
-                log.Add($"{a[0]} ok feet={Motor.FeetPosition}");
+                if (global == "sky0") Shader.SetGlobalVector("_BoulleeDomeSky", Vector4.zero);
+                if (global == "moon0") Shader.SetGlobalVector("_BoulleeDomeMoon", Vector4.zero);
+                Shoot(cam, outDir, a[0], log);
             }
             Debug.Log($"[C5Look3Shots] {string.Join(" / ", log)}");
+        }
+
+        static void HideHud()
+        {
+            foreach (UIDocument doc in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) doc.enabled = false;
+        }
+
+        void Shoot(Camera cam, string outDir, string name, List<string> log)
+        {
+            var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+            RenderTexture keep = cam.targetTexture;
+            cam.targetTexture = rt;
+            cam.Render();
+            cam.targetTexture = keep;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            float[] lum = tex.GetPixels32().Select(c => (0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b) / 255f).OrderBy(x => x).ToArray();
+            File.AppendAllText(Path.Combine(outDir, "stats.csv"),
+                $"{name},{lum.Average():F4},{lum[lum.Length / 2]:F4},{lum[(int)(lum.Length * 0.95f)]:F4}\n");
+            File.WriteAllBytes(Path.Combine(outDir, name + ".png"), tex.EncodeToPNG());
+            Object.Destroy(tex);
+            rt.Release();
+            Object.Destroy(rt);
+            log.Add($"{name} ok feet={Motor.FeetPosition}");
         }
     }
 }

@@ -283,7 +283,6 @@ P.KEYS.update({
     "p_oxide": (P.TEX["Smooth"], "#4C5449", 0.5),        # dark oxidised bronze (matte, read as stone mode)
     "p_brass_worn": (P.TEX["Smooth"], "#E6CF98", 0.5),   # hand-polished brass (the crank's knob and tyre)
     "p_polished": (P.TEX["Dark"], "#D9D4C8", 0.9),       # the obelisk's polished arris (low-roughness texture)
-    "p_lit": (P.TEX["Smooth"], "#A8A193", 0.9),           # the west bank's pilaster: pale, below clipping in the mirror's light
     "p_relief": (P.TEX["Smooth"], "#D8D2C4", 0.9),        # the north-west landing's edge and stone moon
     "p_seat": (P.TEX["Ashlar"], "#9C978D", (1.0, 0.5)),  # the crypt mirror's stone seat (a shade darker than the casters)
 })
@@ -958,15 +957,6 @@ def _stack(buf, lo, hi, key, step, skip=()):
             skip=tuple(skip) + (("+z",) if k < n - 1 else ()) + (("-z",) if k else ()))
 
 
-def build_lit_pilaster():
-    """c5-look3 (H1's far west bank): a pale dressed face on the compiled giant pilaster (1.2 m wide, 0.45 m proud): it
-    takes the mirror's light like a screen, so the obelisk's shadow is seen crossing it before it reaches the landing.
-    Origin = on the wall plane at the walkway's height, +y = out of the wall; it falls off into the moat."""
-    buf = TBuf("LitPilaster")
-    _stack(buf, (-0.63, 0.0, -6.0), (0.63, 0.49, 6.0), "p_lit", 0.5, skip=("-y",))
-    return "SM_Ch5_LitPilaster", [make(buf)]
-
-
 def build_nw_marker():
     """c5-look3 (H1's north-west landing, reached only at night): what makes the player remember it by day. Origin = the
     landing's centre (6 x 6 m, in the corner: walls at x = -3 and y = +3), z = 0 its top. A pale coping and a corner
@@ -1386,11 +1376,11 @@ def build_all(o):
     jobs.append(("pit", build_pit_corner_in, 0.6, None))
     # A4
     jobs.append(("crank", build_crank_low, 0.35, None))
-    # c5-look3: three instruments, H1's worn pieces, the west bank's pilaster, the north-west landing
+    # c5-look3: three instruments, H1's worn pieces, the north-west landing
     jobs += [("mirror", build_mirror_h, 0.8, None), ("mirror", build_mirror_d, 0.8, None), ("mirror", build_mirror_n, 0.8, None),
              ("crank", lambda: build_crank_low(worn=True), 0.35, None), ("dais", lambda: build_dais(1.7, rough=True), 0.3, None),
              ("caster", lambda: build_caster(1.8, 1.8, 10.0, arris=True), 0.9, None),
-             ("free", build_lit_pilaster, 0.4, moat_dark), ("free", build_nw_marker, 0.4, moat_dark)]
+             ("free", build_nw_marker, 0.4, moat_dark)]
     jobs.append(("frame", build_door_frame, 0.25, None))
     jobs.append(("frame", lambda: build_door_frame(red=True), 0.25, None))
     for (w, h, f, red) in o["frames"]:      # --frame WxHxF[:red]: other door sizes (the 2.2 m pair above is always built)

@@ -449,7 +449,8 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 {
                     float3 L = _BoulleePoolPos.xyz - input.positionWS;
                     L *= rsqrt(max(dot(L, L), 1e-4));
-                    half cone = (half)smoothstep(_BoulleePoolDir.w, lerp(_BoulleePoolDir.w, 1.0, 0.75), dot(-L, _BoulleePoolDir.xyz));
+                    half cone = (half)smoothstep(_BoulleePoolDir.w, 1.0, dot(-L, _BoulleePoolDir.xyz));
+                    cone *= cone;
                     light += _BoulleePoolColour.rgb * (cone * saturate(dot(ng, L) * 0.8 + 0.2));
                 }
                 half3 c = albedo * light * (1.0h - fres);

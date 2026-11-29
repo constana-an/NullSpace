@@ -22,7 +22,11 @@ namespace NullSpace.EditorTools
 
         // ---------------------------------------------------------------------------------- which model (items 1, 2)
 
-        static bool Ours(LevelLayout level) => level.levelId == LevelId;
+        /// <summary>Captures only: <c>NULLSPACE_C5LOOK3_OFF=1</c> generates the level without this pass (the shared models,
+        /// no hall accents), for before / after frames of framings that did not exist at the start.</summary>
+        public static bool Off => System.Environment.GetEnvironmentVariable("NULLSPACE_C5LOOK3_OFF") == "1";
+
+        static bool Ours(LevelLayout level) => level.levelId == LevelId && !Off;
 
         static string Pick(string wanted, string shared)
         {
@@ -54,7 +58,7 @@ namespace NullSpace.EditorTools
             Ours(level) && m.id == "M_H" ? Pick("SM_Ch5_Crank_Low_Worn", "SM_Ch5_Crank_Low") : "SM_Ch5_Crank_Low";
 
         public static string DaisModel(MirrorLayout m, string shared) =>
-            m.id == "M_H" && m.roomId == HallId && BoulleeShadowHallStyle.Load(shared + "_Rough") != null ? shared + "_Rough" : shared;
+            !Off && m.id == "M_H" && m.roomId == HallId && BoulleeShadowHallStyle.Load(shared + "_Rough") != null ? shared + "_Rough" : shared;
 
         /// <summary>The obelisk's model has one polished vertical arris (local +x, -z); a square pier may turn by quarter
         /// turns without changing its outline, so that corner faces the mirror.</summary>
@@ -83,7 +87,7 @@ namespace NullSpace.EditorTools
         /// <summary>The rings that get the coffer depth. The user asked to try ONE ring first: 6 = the row right under the
         /// sun's coffer (rows 7-8). Every coffer row = 0..8.</summary>
         public static readonly int[] CofferRings = { 6 };
-        static readonly Color CofferWell = new Color(0.40f, 0.355f, 0.31f);
+        static readonly Color CofferWell = new Color(0.62f, 0.59f, 0.55f);   // warm grey (0.40 read black on the baked backs, 0.70 / 0.62 / 0.53 read as wood)
         static readonly Color CofferGlint = new Color(2.6f, 2.25f, 1.75f);
         const float CofferGlintAngle = 24f;
 
@@ -132,11 +136,16 @@ namespace NullSpace.EditorTools
 
         public static void Install(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
         {
+            if (ctx.Level.levelId == LevelId && Off && ctx.Rooms.TryGetValue(HallId, out Transform offRoot))
+            {
+                SetSkyHalo(offRoot, Color.black);    // the generated material persists: put the start's look back
+                return;
+            }
             if (!Hall(ctx, compiled, out Transform root, out BoulleeCompiledRoom asset)) return;
             RoomLayout room = ctx.Level.Room(HallId);
+            SkyFocus(root);
             Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
             float walk = room.position.y + asset.Manifest.report.pit.surface;
-            WestPilasters(root, room, walk);
             LandingMarker(root, room, walk);
 
             var reveal = root.GetComponentInChildren<BoulleeDomeReveal>(true);
@@ -150,32 +159,31 @@ namespace NullSpace.EditorTools
                 GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}DomeSeam", "NullSpace/SHD_Boullee_DomeSeam"),
                 dome.radius, dome.rings[dome.rings.Length - 1].phiLo);
             int anchors = Anchors(reveal, geometry, dome, centre, walk);
-            Debug.Log($"[BoulleeHallLook] {LevelId}/{HallId}: coffer rings [{string.Join(",", CofferRings)}], dome seat, {anchors} star anchor(s), west pilasters, NW landing");
+            Debug.Log($"[BoulleeHallLook] {LevelId}/{HallId}: coffer rings [{string.Join(",", CofferRings)}], dome seat, {anchors} star anchor(s), NW landing");
         }
 
         /// <summary>
-        /// The far west bank: pale faces on the two giant pilasters beside the landing. The compiled walls take only
-        /// <see cref="BoulleeLevelStyle.WallRealtimeSun"/> of the mirror's light; these take all of it. Turning the mirror
-        /// toward the west bridge carries the obelisk's shadow over the southern one (yaw about -126) before it reaches the
-        /// landing (-101.5), and over the northern one past it (about -78).
+        /// Ch5_Study_v1 §1 (H1 open, first look-up): the sky was one flat blue-grey with no bright focus (p95 .65). A wide
+        /// warm glow round the sun (SHD_Boullee_OpenSky _Halo; the sun stands near the zenith behind a player entering
+        /// from the south, so the glow, not the disc, reaches the top of that frame), from the sun toward the zenith.
         /// </summary>
-        public static readonly float[] WestPilasterZ = { -7.5f, 7f };   // = the compiled pilasters (bshapes.py dome_moat)
+        public static readonly Color SkyHalo = new Color(0.60f, 0.50f, 0.34f);   // 1.25 at 46 deg washed the whole opening white
+        public const float SkyHaloDeg = 34f;
 
-        static void WestPilasters(Transform root, RoomLayout room, float walk)
+        static void SkyFocus(Transform root) => SetSkyHalo(root, SkyHalo);
+
+        static void SetSkyHalo(Transform root, Color halo)
         {
-            GameObject model = BoulleeShadowHallStyle.Load("SM_Ch5_LitPilaster");
-            if (model == null) { Debug.LogWarning("[BoulleeHallLook] SM_Ch5_LitPilaster.fbx missing; no west pilasters."); return; }
-            foreach (float z in WestPilasterZ)
-            {
-                Vector3 p = room.position + new Vector3(-room.size.x * 0.5f, walk - room.position.y, z);
-                BoulleeShadowHallStyle.Place(model, root, root.InverseTransformPoint(p),
-                    Quaternion.LookRotation(Vector3.right, Vector3.up), BoulleeShadowHallStyle.PropMaterial(), ShadowCastingMode.Off);
-            }
+            Renderer day = root.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r.name == BoulleeLevelStyle.OpenSkyName + "_Day");
+            if (day == null) { Debug.LogWarning("[BoulleeHallLook] no day open sky; no sky focus."); return; }
+            day.sharedMaterial.SetColor("_Halo", halo);
+            day.sharedMaterial.SetFloat("_HaloDeg", SkyHaloDeg);
+            EditorUtility.SetDirty(day.sharedMaterial);
         }
 
         /// <summary>Moonlight on the north-west landing (received linear light on the shell).</summary>
-        static readonly Color PoolColour = new Color(0.62f, 0.80f, 1.25f) * 0.55f;
-        const float PoolRadius = 6.2f;
+        static readonly Color PoolColour = new Color(0.62f, 0.80f, 1.25f) * 0.42f;
+        const float PoolRadius = 9f;   // wide, with a falloff over the whole cone (SHD_Boullee_Compiled): no visible edge
 
         /// <summary>The north-west landing (bare, no door, reached only at night): a pale edge and a round relief high on
         /// the wall make it a place to remember by day; at night the moon's coffer lights the same outline.</summary>
@@ -197,10 +205,10 @@ namespace NullSpace.EditorTools
             lightGo.transform.rotation = Quaternion.LookRotation(to - from);
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Spot;
-            light.spotAngle = 62f;
-            light.innerSpotAngle = 40f;
+            light.spotAngle = 66f;
+            light.innerSpotAngle = 18f;
             light.range = 17f;
-            light.intensity = 75f;
+            light.intensity = 55f;
             light.color = new Color(0.60f, 0.76f, 1f);
             light.shadows = LightShadows.None;
             light.enabled = false;
@@ -237,11 +245,11 @@ namespace NullSpace.EditorTools
 
             float top = dome.rings[dome.rings.Length - 1].phiLo;
             var places = new List<(Vector3 dir, Vector3 at, float flux, float phase, Color colour)>();
-            foreach (int i in Enumerable.Range(0, verts.Length).Where(i => flux[i].x > 0.3f).OrderByDescending(i => flux[i].x))
+            foreach (int i in Enumerable.Range(0, verts.Length).Where(i => flux[i].x > 0.25f).OrderByDescending(i => flux[i].x))
             {
                 Vector3 d = (sky.transform.TransformPoint(verts[i]) - centre).normalized;
-                if (Vector3.Angle(d, first) > 38f || Vector3.Angle(d, last) > 38f) continue;
-                if (places.Any(p => Vector3.Angle(p.dir, d) < 9f)) continue;
+                if (Vector3.Angle(d, first) > 40f && Vector3.Angle(d, last) > 40f) continue;   // in view at some point of the gaze
+                if (places.Any(p => Vector3.Angle(p.dir, d) < 7f)) continue;
                 Vector3 hit = Hit(eye, d, centre, dome.radius) - centre;
                 float phi = Mathf.Asin(Mathf.Clamp(hit.y / dome.radius, -1f, 1f)) * Mathf.Rad2Deg;
                 var row = dome.rings.FirstOrDefault(r => phi >= r.phiLo && phi < r.phiHi);
