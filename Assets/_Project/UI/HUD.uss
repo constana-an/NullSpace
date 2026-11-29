@@ -242,6 +242,11 @@
     display: flex;
 }
 
+/* Chapter 5 (MonumentPlanView): the plan over the north-south section. */
+.scanner-map--monument {
+    height: 440px;
+}
+
 .scanner-map-label {
     position: absolute;
     width: 80px;

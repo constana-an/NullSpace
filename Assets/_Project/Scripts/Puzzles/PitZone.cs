@@ -52,13 +52,15 @@ namespace NullSpace.Puzzles
             m_LevelId = levelId ?? "";
             m_Puzzle = FindAnyObjectByType<PuzzleDirector>();
             m_Traversal = FindAnyObjectByType<DoorTraversalController>();
-            if (m_Puzzle != null) m_Puzzle.PuzzleReset += Forget;
+            if (m_Puzzle != null) { m_Puzzle.PuzzleReset += Forget; m_Puzzle.ReturnedToExplore += OnReturned; }
         }
 
         void OnDestroy()
         {
-            if (m_Puzzle != null) m_Puzzle.PuzzleReset -= Forget;
+            if (m_Puzzle != null) { m_Puzzle.PuzzleReset -= Forget; m_Puzzle.ReturnedToExplore -= OnReturned; }
         }
+
+        void OnReturned(string _) => Forget(); // post-game: the last platform was in another wing
 
         /// <summary>Reset: the level start has no "last platform" yet.</summary>
         public void Forget() => m_HasStable = false;

@@ -148,14 +148,18 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsNull(hallSelector.ActiveBackdrop, level ?? "no save");
                 Assert.IsTrue(hallSelector.hall.activeSelf, level ?? "no save");
             }
-            foreach ((string level, int chapter) in new[] { ("Level_C3_T1_FirstCrease", 3), ("Level_C4_School", 4), ("Level_C5_Monument", 5) })
+            foreach ((string level, int chapter, bool night) in new[] { ("Level_C3_T1_FirstCrease", 3, true), ("Level_C4_School", 4, false),
+                         ("Level_C5_Monument", 5, false), ("Level_C5_Monument", 5, true) })
             {
                 GameProgress.Current.Clear();
+                if (night) GameProgress.Current.MarkC5NightEnding();
+                bool nightScene = night && chapter == 5; // only chapter 5's own backdrop has a night version
                 GameProgress.Current.MarkReached(level);
                 yield return LoadMenu();
                 yield return WaitSeconds(0.2f);
                 var selector = Object.FindAnyObjectByType<NullSpace.Rendering.MenuBackdropSelector>();
-                Assert.AreEqual(NullSpace.Rendering.MenuBackdropSelector.SceneName(chapter), selector.ActiveBackdrop, level);
+                Assert.AreEqual(NullSpace.Rendering.MenuBackdropSelector.SceneName(chapter, nightScene), selector.ActiveBackdrop, level);
+                Assert.AreEqual(nightScene ? 1f : 0f, Shader.GetGlobalFloat("_BoulleeNight"), level);
                 Assert.IsFalse(selector.hall.activeSelf, "the hall makes way");
                 Scene scene = SceneManager.GetSceneByName(selector.ActiveBackdrop);
                 Assert.IsTrue(scene.isLoaded);
@@ -172,6 +176,13 @@ namespace NullSpace.Tests.PlayMode
                 Assert.Greater(roots.SelectMany(r => r.GetComponentsInChildren<Renderer>(true)).Count(), 50, "the level's rooms render");
                 var anchor = roots.Select(r => r.GetComponent<NullSpace.Rendering.MenuBackdropAnchor>()).Single(a => a != null);
                 var drift = Object.FindAnyObjectByType<NullSpace.Rendering.MenuCameraDrift>();
+                Assert.AreEqual(nightScene, anchor.night, level);
+                Assert.AreEqual(nightScene ? 1 : 0, roots.SelectMany(r => r.GetComponentsInChildren<Light>(true)).Count(l => l.name == "MenuNight_MirrorGlint"));
+                if (chapter == 5)
+                {
+                    Assert.AreEqual(new Vector3(9.5f, 2f, -12.5f), anchor.eyePosition, "the same camera by day and night");
+                    if (nightScene) Assert.Less(anchor.ambientSky.grayscale, 0.1f, "night ambient");
+                }
                 Assert.AreEqual(anchor.eyePosition, drift.basePosition);
                 Assert.AreEqual(anchor.yaw, drift.baseYaw);
                 Assert.IsNull(drift.turning, "the hall's turning cube is not in this backdrop");

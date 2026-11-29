@@ -19,6 +19,9 @@ namespace NullSpace.UI
         public const float FadeSeconds = 0.4f;
         const float SkipFadeSeconds = 0.15f;
         const string VisibleClass = "chapter-card--visible";
+        /// <summary>Chapter 5 (user 2026-11-29): a small panel in the lower-left corner instead of the band across the
+        /// middle, which covered the façade the player has to read.</summary>
+        public const string CornerClass = "chapter-card--corner";
 
         enum Phase { Hidden, FadingIn, Holding, FadingOut }
 
@@ -78,6 +81,7 @@ namespace NullSpace.UI
             if (m_Subtitle != null) m_Subtitle.text = UiText.Get(chapter.SubtitleKey);
             if (m_Skip != null) m_Skip.text = UiText.Get("chapter.cardSkip");
             Color accent = Accent(Chapters.NumberOf(chapter));
+            m_Card.EnableInClassList(CornerClass, Chapters.NumberOf(chapter) == 5);
             if (m_Kicker != null) m_Kicker.style.color = accent;
             if (m_Rule != null) m_Rule.style.backgroundColor = accent;
             if (m_Mark != null)

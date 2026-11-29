@@ -13,8 +13,8 @@ namespace NullSpace.Puzzles
     {
         /// <summary>Carved look on the pale stone: a dark, slightly cold groove.</summary>
         public static readonly Color Carved = new Color(0.20f, 0.22f, 0.28f, 1f);
-        /// <summary>A lit lock: warm sunlight gold (HDR, blooms).</summary>
-        public static readonly Color SunLit = new Color(1.9f, 1.35f, 0.55f, 1f);
+        /// <summary>A lit lock: warm sunlight gold (barely HDR: brighter clips to yellow-green).</summary>
+        public static readonly Color SunLit = new Color(1.15f, 0.8f, 0.26f, 1f);
         /// <summary>The moon motif lit: cold moon white (HDR, blooms).</summary>
         public static readonly Color MoonLit = new Color(1.5f, 1.85f, 2.6f, 1f);
 

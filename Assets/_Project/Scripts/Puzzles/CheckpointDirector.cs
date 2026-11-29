@@ -26,7 +26,7 @@ namespace NullSpace.Puzzles
     ///    <see cref="PuzzleDirector.RestoreCheckpoint"/>. Anything wrong → one warning, level start.
     ///  - <b>Clear</b>: level completion (except the day ending of a level with a <see cref="PostGameReturn"/> point,
     ///    which saves the completed world on that checkpoint instead, and saves it again when the player returns there);
-    ///    a whole-level reset (Reset / "play again" from the completion screen); restart level (<see cref="PuzzleDirector.RequestRestart"/>); New Game
+    ///    "play again" from that completion screen; restart level (<see cref="PuzzleDirector.RequestRestart"/>); New Game
     ///    (<see cref="LevelFlow.NewGame"/>).
     ///  - After a zone reset the landing checkpoint saves the reset state (even if it was the last one saved).
     ///  - <see cref="CurrentZone"/>: zone of the player's room; the last known zone while in no room.
@@ -90,6 +90,8 @@ namespace NullSpace.Puzzles
         readonly Dictionary<string, string> m_Reached = new Dictionary<string, string>();
         PlayerRespawn m_Respawn;
         bool m_Ready;
+        /// <summary>The completed world was saved and the player has not chosen yet (hall, replay, menu).</summary>
+        bool m_KeptOnCompletion;
 
         void Start()
         {
@@ -188,9 +190,10 @@ namespace NullSpace.Puzzles
 
         void OnPuzzleReset()
         {
-            // A whole-level reset is the level start: a stored checkpoint (the post-game hall save, or one a test left)
-            // must not bring the old world back on Continue. Zone resets and Undo never get here.
-            CheckpointStore.Clear();
+            // "Play again" from the day ending: the completed world kept for the hall must not come back on Continue.
+            // Only this session's own post-game save (other levels and resets keep the old behaviour).
+            if (m_KeptOnCompletion) CheckpointStore.Clear();
+            m_KeptOnCompletion = false;
             m_Reached.Clear();
             ForgetSaved();
         }
@@ -212,6 +215,7 @@ namespace NullSpace.Puzzles
             Volume hall = ReturnVolume(goal);
             if (hall != null)
             {
+                m_KeptOnCompletion = true;
                 SaveForced(hall, "completion");
                 return;
             }
@@ -237,6 +241,7 @@ namespace NullSpace.Puzzles
         {
             Volume volume = m_Volumes.Find(v => v.Layout.id == checkpointId);
             if (volume == null) return;
+            m_KeptOnCompletion = false;
             CurrentZone = volume.Zone;
             m_Reached[volume.Zone] = volume.Layout.id;
             SaveForced(volume, "return");

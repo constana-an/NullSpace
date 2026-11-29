@@ -142,6 +142,7 @@ namespace NullSpace.Puzzles
             {
                 m_Puzzle.PuzzleReset += OnReset;
                 m_Puzzle.ZoneReset += OnZoneReset;
+                m_Puzzle.ReturnedToExplore += OnZoneReset; // post-game return: the player jumped
                 m_Puzzle.Undone += OnUndone;
             }
             ObjectTraversal.Traversed += OnObjectTraversed;
@@ -171,6 +172,7 @@ namespace NullSpace.Puzzles
             {
                 m_Puzzle.PuzzleReset -= OnReset;
                 m_Puzzle.ZoneReset -= OnZoneReset;
+                m_Puzzle.ReturnedToExplore -= OnZoneReset; // post-game return: the player jumped
                 m_Puzzle.Undone -= OnUndone;
             }
             ObjectTraversal.Traversed -= OnObjectTraversed;

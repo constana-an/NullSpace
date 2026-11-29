@@ -390,6 +390,11 @@
     {"key": "chapter.replayFromStart", "en": "REPLAY FROM THE START", "zh": "从头重玩"},
     {"key": "toast.returnedToHall", "en": "Back in the domed hall. Every mechanism and solved puzzle is as you left it.", "zh": "回到星穹大厅。机关和解开的谜题都保持原样。"},
     {"key": "night.locks.status", "en": "Light all three mechanisms, then return to the hall through the crypt door: night will fall. Still unlit: {0}", "zh": "三处机关都点亮后，从墓室门回到大厅才会入夜。还没点亮：{0}"},
-    {"key": "night.locks.ready", "en": "All three mechanisms are lit. Return to the hall through the crypt door and night will fall.", "zh": "三处机关都已点亮。从墓室门回到大厅，就会入夜。"}
+    {"key": "night.locks.ready", "en": "All three mechanisms are lit. Return to the hall through the crypt door and night will fall.", "zh": "三处机关都已点亮。从墓室门回到大厅，就会入夜。"},
+    {"key": "monument.youAreOn", "en": "YOU ARE ON · {0}", "zh": "你在 · {0}"},
+    {"key": "monument.showing", "en": "Showing · {0}", "zh": "正在显示 · {0}"},
+    {"key": "monument.level.0", "en": "CRYPT LEVEL, UNDER THE DOMED HALL", "zh": "墓室层，星穹大厅正下方"},
+    {"key": "monument.level.1", "en": "HALL LEVEL", "zh": "大厅层"},
+    {"key": "monument.level.2", "en": "UPPER LEVEL, ABOVE THE HALL FLOOR", "zh": "上层，高于大厅地面"}
   ]
 }

@@ -5,9 +5,12 @@ using NullSpace.Core;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
+using NullSpace.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
 namespace NullSpace.Tests.PlayMode
@@ -113,6 +116,17 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch5"), "still completed");
             Assert.IsTrue(CheckpointStored(out string json));
             StringAssert.Contains("\"cp_h\"", json);
+            yield return WaitSeconds(2f);
+            Assert.AreEqual(1, Puzzle.CompletionCount, "standing on the platform does not complete again");
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+            Assert.AreEqual("Room_H1", RoomName);
+            // …and the goal still works a second time, with the choice offered again.
+            yield return CompleteAt(DayGoal, night: false);
+            Assert.AreEqual(2, Puzzle.CompletionCount);
+            Assert.IsTrue(Menu.ReturnToExploreVisible);
+            Menu.ChooseReturnToExplore();
+            yield return WaitUntil(() => Puzzle.ReturnCount == 2 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.AreEqual(2, Puzzle.ReturnCount);
 
             // Continue = the level loaded again: the stored hall checkpoint, the latches with it.
             yield return LoadAndSettle();
@@ -174,6 +188,94 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.5f);
             Assert.AreEqual(PuzzleState.Complete, Puzzle.State, "ignored");
             Assert.IsFalse(File.Exists(CheckpointStore.FilePath), "cleared on completion as before");
+        }
+
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator DayEnding_PlayAgainReset_DoesNotBringTheOldWorldBack()
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return CompleteAt(DayGoal, night: false);
+            Assert.IsTrue(CheckpointStored(out _));
+            Puzzle.RequestPlayerReset(); // the reset key on the completion screen
+            yield return WaitUntil(() => Puzzle.ResetCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.AreEqual(1, Puzzle.ResetCount);
+            Assert.IsFalse(File.Exists(CheckpointStore.FilePath));
+        }
+
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator DayEndingAtNight_KeepsStarsAndNight_AcrossReturnAndContinue()
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            Night.SetTimeForTest(TimeOfDay.Night);
+            Night.LightStarForTest("Star_E");
+            Motor.Teleport(DayGoal, Quaternion.identity);
+            yield return WaitUntil(() => Menu.ReturnToExploreVisible, ChapterOutroDirector.MoveSeconds + 6f);
+            Assert.IsFalse(Puzzle.NightEnding, "the day goal, reached at night");
+            Menu.ChooseReturnToExplore();
+            yield return WaitUntil(() => Puzzle.ReturnCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.AreEqual(TimeOfDay.Night, Night.Current);
+            CollectionAssert.AreEqual(new[] { "Star_E" }, Night.Stars.Sorted());
+
+            yield return LoadAndSettle();
+            Assert.AreEqual("cp_h", Checkpoints.LoadedCheckpoint);
+            Assert.AreEqual(TimeOfDay.Night, Night.Current);
+            CollectionAssert.AreEqual(new[] { "Star_E" }, Night.Stars.Sorted());
+            Assert.AreEqual(3, Latches.LatchedCount);
+        }
+
+        // ------------------------------------------------------------------------------------ title and scanner
+
+        [UnityTest]
+        public IEnumerator Title_SitsInTheLowerLeft_OnItsOwnGround()
+        {
+            yield return SceneManager.LoadSceneAsync(SceneName);
+            yield return WaitUntil(() => Object.FindAnyObjectByType<ChapterView>()?.IsShowing == true, 5f);
+            ChapterView card = Object.FindAnyObjectByType<ChapterView>();
+            Assert.IsTrue(card.IsShowing);
+            yield return WaitSeconds(0.6f);
+            VisualElement root = card.GetComponent<UIDocument>().rootVisualElement, layer = root.Q("chapter-card");
+            Assert.IsTrue(layer.ClassListContains(ChapterView.CornerClass));
+            Rect screen = layer.worldBound, band = layer.Q(className: "chapter-card-band").worldBound;
+            Assert.Less(band.xMax, screen.center.x, $"left half ({band} in {screen})");
+            Assert.Greater(band.yMin, screen.center.y, $"lower half ({band} in {screen})");
+            Assert.Greater(band.width, 100f);
+            Assert.AreEqual(0f, layer.resolvedStyle.backgroundColor.a, 1e-3f, "the view is not dimmed");
+            Assert.That(layer.Q(className: "chapter-card-band").resolvedStyle.backgroundColor.a, NUnit.Framework.Is.InRange(0.4f, 0.8f));
+        }
+
+        [UnityTest, AllowStuck("teleported into the crypt")]
+        public IEnumerator Scanner_SaysWhichLevel_AndDrawsTheCryptUnderTheHall()
+        {
+            yield return LoadAndSettle();
+            var scanner = Object.FindAnyObjectByType<ScannerView>();
+            Motor.Teleport(HallSpawn, Quaternion.identity);
+            yield return WaitUntil(() => RoomName == "Room_H1", 2f);
+            scanner.Toggle();
+            scanner.Toggle();
+            Assert.IsTrue(scanner.ShowingMap);
+            yield return WaitSeconds(0.4f);
+            Assert.AreEqual(MonumentPlan.Main, scanner.Plan.PlayerStorey);
+            StringAssert.Contains("YOU ARE ON · HALL LEVEL", scanner.Text);
+            Assert.IsFalse(scanner.Section.Rooms.Any(r => r.RoomId == "Room_D2"), "no crypt before it is known");
+
+            Motor.Teleport(new Vector3(11f, -20f, -12f), Quaternion.identity); // D2, past the well
+            yield return WaitUntil(() => RoomName == "Room_D2", 2f);
+            yield return WaitSeconds(0.4f);
+            Assert.AreEqual(MonumentPlan.Crypt, scanner.Plan.Storey);
+            StringAssert.Contains("YOU ARE ON · CRYPT LEVEL, UNDER THE DOMED HALL", scanner.Text);
+            MonumentPlan.SectionRoom hall = scanner.Section.Rooms.Single(r => r.RoomId == "Room_H1");
+            MonumentPlan.SectionRoom crypt = scanner.Section.Rooms.Single(r => r.RoomId == "Room_D2");
+            Assert.IsTrue(crypt.Current);
+            Assert.GreaterOrEqual(crypt.Rect.yMin, hall.Rect.yMax);
+            Assert.IsTrue(crypt.Rect.Contains(scanner.Section.Player + Vector2.down * 0.5f));
+            StringAssert.Contains("cut D2 current", scanner.MapText);
+
+            scanner.OnCycle(1);
+            yield return WaitSeconds(0.4f);
+            StringAssert.Contains("Showing · HALL LEVEL", scanner.Text);
+            StringAssert.Contains("YOU ARE ON · CRYPT LEVEL", scanner.Text, "browsing does not move the player");
         }
 
         // ------------------------------------------------------------------------------------ hall lock marks

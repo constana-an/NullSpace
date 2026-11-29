@@ -65,6 +65,7 @@ namespace NullSpace.Puzzles
             {
                 puzzle.PuzzleReset += OnPuzzleReset;
                 puzzle.ZoneReset += OnZoneReset;
+                puzzle.ReturnedToExplore += OnZoneReset; // post-game return: the player jumped
             }
             // A level that starts outside: the spawn is the first arrival.
             if (Room.Contains(player.transform.position)) RecordArrival();
@@ -77,6 +78,7 @@ namespace NullSpace.Puzzles
             {
                 puzzle.PuzzleReset -= OnPuzzleReset;
                 puzzle.ZoneReset -= OnZoneReset;
+                puzzle.ReturnedToExplore -= OnZoneReset; // post-game return: the player jumped
             }
         }
 

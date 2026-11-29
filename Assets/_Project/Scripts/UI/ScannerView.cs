@@ -48,6 +48,8 @@ namespace NullSpace.UI
         public string MapText { get; private set; } = "";
         /// <summary>The last floor plan painted (tests).</summary>
         public FloorPlanModel.Plan Plan { get; private set; }
+        /// <summary>Chapter 5: the last section painted under the plan (tests); null in every other level.</summary>
+        public MonumentPlan.Section Section { get; private set; }
         public bool IsVisible => (Open || (connect != null && connect.Mode != ConnectMode.Idle) || (m_Fold != null && m_Fold.Mode != FoldMode.Idle)) && graph != null;
         /// <summary>Plain text of the last render (for tests and logs).</summary>
         public string Text { get; private set; } = "";
@@ -96,6 +98,7 @@ namespace NullSpace.UI
         RoomVisitLog m_Visits;
         CheckpointDirector m_Checkpoints;
         FloorPlanView m_Map;
+        MonumentPlanView m_Monument; // chapter 5 only (user 2026-11-29)
         int m_SelectedStorey = -1;
         int m_LastPlayerStorey = -1;
 
@@ -129,6 +132,8 @@ namespace NullSpace.UI
                     m_Visits = FindAnyObjectByType<RoomVisitLog>();
                     m_Checkpoints = FindAnyObjectByType<CheckpointDirector>();
                     if (input != null) input.ScanCycled += OnCycle;
+                    VisualElement host = GetComponent<UIDocument>().rootVisualElement?.Q("scanner-map");
+                    if (MonumentPlan.IsFor(layout.levelId) && host != null) m_Monument = new MonumentPlanView(host);
                 }
             }
         }
@@ -311,7 +316,13 @@ namespace NullSpace.UI
             if (map)
             {
                 BuildPlan(room);
-                Line(UiText.Get("scanner.map.storey", Plan.Storey + 1, Plan.Storeys.Count), "scanner-cell--section");
+                if (m_Monument != null)
+                {
+                    Line(UiText.Get("monument.youAreOn", MonumentLevel(Plan.PlayerStorey)), "scanner-cell--section");
+                    if (Plan.Storey != Plan.PlayerStorey)
+                        Line(UiText.Get("monument.showing", MonumentLevel(Plan.Storey)), "scanner-cell--note");
+                }
+                else Line(UiText.Get("scanner.map.storey", Plan.Storey + 1, Plan.Storeys.Count), "scanner-cell--section");
                 Line(UiText.Get("scanner.map.hint", Key("Scan"), Key("RotateCycle")), "scanner-cell--note");
                 return;
             }
@@ -459,12 +470,59 @@ namespace NullSpace.UI
                     });
                 }
             PlayerMotor player = graph.Player;
+            if (m_Monument != null)
+            {
+                BuildMonument(rooms, visited, discoveredRooms, current, player, doors);
+                return;
+            }
             float feet = player != null ? player.FeetPosition.y : 0f;
             int playerStorey = FloorPlanModel.StoreyAt(FloorPlanModel.Storeys(rooms), feet);
             if (playerStorey != m_LastPlayerStorey) { m_LastPlayerStorey = playerStorey; m_SelectedStorey = -1; }
             Plan = FloorPlanModel.Build(rooms, m_Names.Zones, visited, discoveredRooms, current?.RoomId, feet, m_SelectedStorey, doors);
             MapText = Plan.Text;
             m_Map?.Show(Plan);
+        }
+
+        static string MonumentLevel(int level) => UiText.Get("monument.level." + level);
+
+        /// <summary>Chapter 5: three named levels, and the section that places them under / over each other.</summary>
+        void BuildMonument(List<FloorPlanModel.RoomInput> rooms, HashSet<string> visited, HashSet<string> discoveredRooms,
+            RoomShell current, PlayerMotor player, List<FloorPlanModel.DoorInput> doors)
+        {
+            RoomGraph g = graph.Graph;
+            Vector3 feet = player != null ? player.FeetPosition : Vector3.zero;
+            int at = rooms.FindIndex(r => current != null && r.RoomId == current.RoomId);
+            int level = at >= 0 ? MonumentPlan.LevelAt(rooms[at], feet.y)
+                : m_LastPlayerStorey >= 0 ? m_LastPlayerStorey : MonumentPlan.Main; // between rooms: the last one
+            if (level != m_LastPlayerStorey) { m_LastPlayerStorey = level; m_SelectedStorey = -1; }
+            Plan = FloorPlanModel.Build(MonumentPlan.OnLevels(rooms), m_Names.Zones, visited, discoveredRooms,
+                current?.RoomId, level * MonumentPlan.Step, m_SelectedStorey, doors);
+
+            var links = new List<MonumentPlan.LinkInput>();
+            foreach (DoorConnection c in g.Connections)
+            {
+                string a = c.SourceSocketId, b = c.TargetSocketId;
+                if (!g.Socket(a).IsDiscovered || !g.Socket(b).IsDiscovered || g.IsConcealed(a) || g.IsConcealed(b)) continue;
+                links.Add(new MonumentPlan.LinkInput
+                {
+                    RoomA = graph.RoomOf(a)?.RoomId, RoomB = graph.RoomOf(b)?.RoomId,
+                    A = graph.FrameOf(a).Center, B = graph.FrameOf(b).Center
+                });
+            }
+            Section = MonumentPlan.BuildSection(rooms, visited, discoveredRooms, current?.RoomId,
+                player != null ? feet : (Vector3?)null, links);
+
+            var marks = new List<MonumentPlanView.Door>();
+            if (current != null)
+                foreach (DoorOpening door in current.Doors)
+                    if (!g.IsConcealed(door.socketId))
+                        marks.Add(new MonumentPlanView.Door
+                        {
+                            At = FloorPlanModel.ToMap(current.GetDoorFrame(door.socketId).Center),
+                            Open = g.IsTraversable(door.socketId)
+                        });
+            MapText = Plan.Text + "\n" + Section.Text;
+            m_Monument.Show(Plan, Section, player != null && Plan.Storey == Plan.PlayerStorey ? FloorPlanModel.ToMap(feet) : (Vector2?)null, marks);
         }
 
         void SocketRow(RoomGraph g, string socketId, RoomShell room, bool marked, string note)
