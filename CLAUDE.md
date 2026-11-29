@@ -264,6 +264,11 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 
 ## 当前状态（快照，2026-11-19；每次里程碑覆盖重写，不要往下追加流水账）
 
+- **交接（2026-11-29，最新，以它为准）**：先读 `Documentation/Handoff/Handoff_2026-11-29_Main.md`。主要几件事：
+  - 集成分支 `int-all` `d57ef3f`（全量 PlayMode 663/663）**待合进 main**：它含第 5 章评审修复、第 5 章美术收口，以及第 6 章 P1 的冰滑、双面门、#59 夹具修复。
+  - 主工作区有用户新会话未提交的穹顶改动，要先提交再合并。
+  - 第 5 章视频留到 bug 修完后再录。
+  - 第 6 章三个灰盒沙盒等用户试玩。
 - **交接（2026-11-27 晚）**：主线新会话先读 `Documentation/Handoff/Handoff_2026-11-27b_Main.md`（试玩反馈修复、删拼图提示圆圈、录像工具 `-record`、待合并的美术石柱 / 门框、**大厅穹顶合拢过场没接进第 5 章**；用户要求新会话多用 subagent 省 token）。
 - **交接（2026-11-27）**：主线下一个会话从 `Documentation/Handoff/Handoff_2026-11-27_Main.md` 开始（第 5 章夜线 P3 六区 + P4 夜间自动通关 `-autoplay -night` 已合进 main `51834e2`；规则 C：三道锁都锁存才入夜；美术线 Boullée 已合进 main `4693fa2`，**第 5 章风格 = `Boullee_v1`**（E2/E3/E4/N4/W3 仍灰盒）；里程碑：EditMode 3771、PlayMode 572/575（#54 偶发）、求解器 486、Release 292 MB、构建内整链 30/30 + 夜线 PASS；试玩说明 `Documentation/Testing/Playtest_Ch5_v0.1.md`）。
 - **交接（2026-11-25）**：下一个会话从 `Documentation/Handoff/Handoff_2026-11-25.md` 开始（第 5 章整关阶段完成；美术线 `ch5-art` A1–A15 `1162f50` **已合并进 main**（2026-11-24，`--no-ff`），跨线改动和迁移见该文 §6，删除 `yawSteps` 的验收见 §7；美术线冻结，之后的美术改动在 main 上做）。`Handoff_2026-11-19.md` 仍有规矩与加章清单。
