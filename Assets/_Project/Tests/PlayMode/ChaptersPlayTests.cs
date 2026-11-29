@@ -148,7 +148,7 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsNull(hallSelector.ActiveBackdrop, level ?? "no save");
                 Assert.IsTrue(hallSelector.hall.activeSelf, level ?? "no save");
             }
-            foreach ((string level, int chapter) in new[] { ("Level_C3_T1_FirstCrease", 3), ("Level_C4_School", 4) })
+            foreach ((string level, int chapter) in new[] { ("Level_C3_T1_FirstCrease", 3), ("Level_C4_School", 4), ("Level_C5_Monument", 5) })
             {
                 GameProgress.Current.Clear();
                 GameProgress.Current.MarkReached(level);

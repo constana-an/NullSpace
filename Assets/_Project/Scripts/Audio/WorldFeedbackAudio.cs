@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NullSpace.Core;
 using NullSpace.Puzzles;
+using NullSpace.Rooms;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -49,24 +50,35 @@ namespace NullSpace.Audio
         // Synthesised fallbacks: the scrape always (no bank clip, built up front — 4 s of samples is too much for a
         // mid-push frame); the short knocks lazily, only if the bank ever lacks them.
         AudioClip m_ScrapeClip, m_ContactClip, m_LandClip, m_PressClip, m_ReleaseClip;
+        AudioClip m_NightBellClip;
+        readonly AudioClip[] m_StarChimeClips = new AudioClip[5];
+        AudioSource m_NightCueSource;
 
         void Awake() => m_ScrapeClip = SynthesizeScrape();
 
         void OnEnable()
         {
             SceneManager.sceneLoaded += OnSceneLoaded;
+            NightDirector.StarLit += OnStarLit;
+            NightDirector.NightFell += OnNightFell;
             Rescan(); // re-enabled mid-scene: pick the current boxes / plates up again
         }
 
         void OnDisable()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            NightDirector.StarLit -= OnStarLit;
+            NightDirector.NightFell -= OnNightFell;
             Cleanup();
         }
 
         void OnDestroy()
         {
             Cleanup();
+            if (m_NightCueSource != null) AudioBus.Unregister(m_NightCueSource);
+            if (m_NightBellClip != null) Destroy(m_NightBellClip);
+            for (int i = 0; i < m_StarChimeClips.Length; i++)
+                if (m_StarChimeClips[i] != null) Destroy(m_StarChimeClips[i]);
             foreach (AudioClip clip in new[] { m_ScrapeClip, m_ContactClip, m_LandClip, m_PressClip, m_ReleaseClip })
                 if (clip != null) Destroy(clip); // synthesised here, owned here
             if (s_Instance == this) s_Instance = null;
@@ -249,6 +261,63 @@ namespace NullSpace.Audio
             float normalize = peak > 0f ? 0.8f / peak : 1f;
             for (int i = 0; i < count; i++) data[i] *= normalize;
             var clip = AudioClip.Create("BoxScrape", count, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        void OnStarLit(string _, int count, int __)
+        {
+            AudioSource src = EnsureNightCueSource();
+            if (src == null) return;
+            int idx = Mathf.Clamp(count - 1, 0, m_StarChimeClips.Length - 1);
+            if (m_StarChimeClips[idx] == null)
+            {
+                float[] notes = { 523.25f, 587.33f, 659.25f, 783.99f, 880.0f };
+                m_StarChimeClips[idx] = SynthesizeChime($"StarChime_{idx + 1}", notes[idx], 1.45f, 0.38f, warmBell: false);
+            }
+            src.PlayOneShot(m_StarChimeClips[idx], 0.55f);
+        }
+
+        void OnNightFell()
+        {
+            AudioSource src = EnsureNightCueSource();
+            if (src == null) return;
+            if (m_NightBellClip == null)
+                m_NightBellClip = SynthesizeChime("NightBell", 110.0f, 2.2f, 0.72f, warmBell: true);
+            src.PlayOneShot(m_NightBellClip, 0.50f);
+        }
+
+        AudioSource EnsureNightCueSource()
+        {
+            if (m_NightCueSource != null) return m_NightCueSource;
+            var go = new GameObject("NightCues");
+            go.transform.SetParent(transform, false);
+            m_NightCueSource = go.AddComponent<AudioSource>();
+            m_NightCueSource.spatialBlend = 0f;
+            m_NightCueSource.playOnAwake = false;
+            AudioBus.Register(m_NightCueSource, AudioBusId.Sfx, 1f);
+            return m_NightCueSource;
+        }
+
+        static AudioClip SynthesizeChime(string name, float fundamentalHz, float seconds, float decay, bool warmBell)
+        {
+            const int rate = 44100;
+            int count = Mathf.CeilToInt(seconds * rate);
+            var data = new float[count];
+            float peak = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)rate;
+                float env = Mathf.Clamp01(t / (warmBell ? 0.018f : 0.008f)) * Mathf.Exp(-t / decay);
+                float f1 = Mathf.Sin(2f * Mathf.PI * fundamentalHz * t);
+                float f2 = (warmBell ? 0.55f : 0.35f) * Mathf.Sin(2f * Mathf.PI * (fundamentalHz * 2f) * t) * Mathf.Exp(-t / (decay * 0.7f));
+                float f3 = (warmBell ? 0.25f : 0.18f) * Mathf.Sin(2f * Mathf.PI * (fundamentalHz * (warmBell ? 1.5f : 3f)) * t) * Mathf.Exp(-t / (decay * 0.45f));
+                data[i] = env * (f1 + f2 + f3);
+                peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+            }
+            float norm = peak > 0f ? 0.78f / peak : 1f;
+            for (int i = 0; i < count; i++) data[i] *= norm;
+            var clip = AudioClip.Create(name, count, 1, rate, false);
             clip.SetData(data, 0);
             return clip;
         }

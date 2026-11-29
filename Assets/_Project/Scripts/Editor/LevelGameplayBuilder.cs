@@ -110,6 +110,7 @@ namespace NullSpace.EditorTools
             ShadowBridgeGameplayBuilder.Build(level, levelJson, ctx, motor);
             // Ch5 §2: anamorph figures and bridge planks (paint is baked after Decorate; nothing for levels without figures).
             AnamorphGameplayBuilder.Build(level, levelJson, ctx, motor);
+            BuildD1ReturnLift(level, ctx);
             BuildLightOnlyHatches(level, ctx);
             // Ch6 (Ch6_Mechanics_Contract §5 P0): one partial file per work package; each builds nothing for levels
             // without its data, so existing scenes stay byte-identical.
@@ -398,6 +399,35 @@ namespace NullSpace.EditorTools
         /// Devices are solid: a unit BoxCollider scaled to the size. The toggle recolours its own renderer, so the
         /// renderer exists here (empty); mesh and material are presentation.
         /// </summary>
+        static void BuildD1ReturnLift(LevelLayout level, LevelBuildContext ctx)
+        {
+            if (level.levelId != "Level_C5_Monument" || !ctx.Rooms.TryGetValue("Room_D1", out Transform roomRoot)) return;
+            RoomShell shell = roomRoot.GetComponent<RoomShell>();
+            if (shell == null) return;
+            var lift = new GameObject("D1_ReturnLift");
+            lift.transform.SetParent(roomRoot, false);
+            lift.transform.localPosition = new Vector3(0f, D1ReturnLift.BottomTopY - D1ReturnLift.HalfThickness, 0.3f);
+            var col = lift.AddComponent<BoxCollider>();
+            col.size = new Vector3(2.4f, D1ReturnLift.HalfThickness * 2f, 2.6f);
+
+            var visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            UnityEngine.Object.DestroyImmediate(visual.GetComponent<Collider>());
+            visual.name = "D1_ReturnLift_Visual";
+            visual.transform.SetParent(lift.transform, false);
+            visual.transform.localScale = new Vector3(2.4f, D1ReturnLift.HalfThickness * 2f, 2.6f);
+
+            var beacon = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            UnityEngine.Object.DestroyImmediate(beacon.GetComponent<Collider>());
+            beacon.name = "D1_ReturnLift_Beacon";
+            beacon.transform.SetParent(lift.transform, false);
+            beacon.transform.localPosition = new Vector3(0f, D1ReturnLift.HalfThickness + 0.008f, 0f);
+            beacon.transform.localScale = new Vector3(0.9f, 0.014f, 0.9f);
+            var br = beacon.GetComponent<Renderer>();
+            br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            lift.AddComponent<D1ReturnLift>().Configure(shell, br);
+        }
+
         static GameObject BuildInteractable(InteractableLayout item, Transform parent)
         {
             var go = new GameObject(item.id);

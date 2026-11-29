@@ -42,6 +42,8 @@ namespace NullSpace.EditorTools
                 Yaw = 40f, Pitch = 4f, Dolly = new Vector3(0.25f, 0f, 0.25f), Scrim = 0.42f },
             new Variant { Chapter = 4, LevelId = "Level_C4_School", Eye = new Vector3(36f, 1.7f, -33f),
                 Yaw = -10f, Pitch = 7f, Dolly = new Vector3(-1.5f, 0f, 0.6f), Scrim = 0.45f, Veil = 0f },
+            new Variant { Chapter = 5, LevelId = "Level_C5_Monument", Eye = new Vector3(9.5f, 2.0f, -12.5f),
+                Yaw = -34f, Pitch = -6f, Dolly = new Vector3(-0.8f, 0f, 0.5f), Scrim = 0.44f, Veil = 0f },
         };
 
         public static string ScenePath(Variant v) =>

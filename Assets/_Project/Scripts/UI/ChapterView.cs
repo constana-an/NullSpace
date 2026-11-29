@@ -162,6 +162,7 @@ namespace NullSpace.UI
                 case 2: return NullSpacePalette.SignalRed;
                 case 3: return new Color(1f, 0.788f, 0.235f);    // #FFC93C, ComicBeamDecor.BeamTint
                 case 4: return new Color(0.498f, 0.722f, 0.459f); // #7FB875
+                case 5: return new Color(0.784f, 0.608f, 0.329f); // #C89B54, Monument gilt-bronze
                 default: return NullSpacePalette.Peach;
             }
         }

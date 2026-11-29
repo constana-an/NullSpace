@@ -41,9 +41,8 @@ P.KEYS.setdefault("practical_lens_night", (P.FLAT, "#2A1C10", None))
 
 
 def accent_key(colour):
-    """C5M I4: a flush glazed frieze in the accent colour (emissive, well below the light it stands for: a glazed band
-    in the stone, not a lamp tube)."""
-    k = "accent_%02x%02x%02x" % tuple(int(round(max(0.0, min(1.0, c)) * 255 * 0.2)) for c in colour)
+    """C5M I4: a flush glazed frieze in the accent colour (restrained mineral glaze in stone, never a neon bar)."""
+    k = "accent_%02x%02x%02x" % tuple(int(round(max(0.0, min(1.0, c)) * 255 * 0.075)) for c in colour)
     P.KEYS.setdefault(k, (P.FLAT, "#" + k[7:], None))
     return k
 
@@ -164,7 +163,7 @@ def accent(B, R, cfg, night):
     o, U, N, L = R.wall_frame(wall)
     o, U, N = V(o), V(U), V(N)
     zf = H - a.get("friezeDrop", 0.62)
-    hf = a.get("friezeHeight", 0.16)
+    hf = a.get("friezeHeight", 0.10)
     holes = [(u0 - 0.3, u1 + 0.3) for (u0, u1, v0, v1, d) in R.door_holes(wall) if v1 > zf - 0.3]
     cuts, u = [], 0.5
     for (h0, h1) in sorted(holes):
@@ -217,7 +216,7 @@ def scale_room(B, R, cfg):
         raise ValueError(f"{R.id}: {len(lamps)} run-time lamps (at most {MAX_LAMPS})")
     rig["lights"], rig["portals"], rig["sun"], rig["sky"] = [], [], False, False
     rig["bakeType"] = "AO"
-    rig["aoDistance"] = cfg.get("aoDistance", 1.0)
+    rig["aoDistance"] = cfg.get("aoDistance", 0.75)
     rig["rtLamps"] = lamps
     rig["rtAmbient"] = list(_col(cfg, "ambient", (0.012, 0.013, 0.018) if night else (0.030, 0.029, 0.027)))
     rig["rtBounce"] = list(_col(cfg, "bounce", (0.010, 0.008, 0.006) if night else (0.028, 0.024, 0.019)))

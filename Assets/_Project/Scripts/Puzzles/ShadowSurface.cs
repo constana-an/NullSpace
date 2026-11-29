@@ -47,6 +47,8 @@ namespace NullSpace.Puzzles
         public float ShownYaw { get; private set; } = float.NaN;
         /// <summary>Mask-only redraws while turning (tests, frame-time probes).</summary>
         public int MaskRedrawCount { get; private set; }
+        /// <summary>Actual GPU uploads of the discrete cell mask texture (skips duplicate cell states).</summary>
+        public int MaskUploadCount { get; private set; }
         /// <summary>Enabled floor colliders right now.</summary>
         public int ColliderCount { get; private set; }
         /// <summary>Recomputes so far (tests: a box push recomputes, an idle frame does not).</summary>
@@ -67,13 +69,15 @@ namespace NullSpace.Puzzles
         /// <summary>Raised after a time change re-evaluated the surface (art: presence / fog may have changed).</summary>
         public event System.Action<ShadowSurface> TimeApplied;
 
-        bool[] m_Solid, m_Shown;
+        bool[] m_Solid, m_Shown, m_UploadedMaskCells;
         Texture2D m_Mask;
         Color32[] m_Texels;
         // B2 fix: the shadow polygons of the mask's cells (Spatial/ShadowEdgeField), for the night slab's analytic edge
         Texture2D m_Polys;
         Color[] m_PolyTexels;
         int m_PolyCount;
+        int m_UploadedPolyCount = -1;
+        float m_UploadedPolyYaw = float.NaN;
         MaterialPropertyBlock m_Block;
         readonly List<BoxCollider> m_Colliders = new List<BoxCollider>();
         readonly List<(MovableBody body, Vector3 position)> m_Boxes = new List<(MovableBody, Vector3)>();
@@ -100,6 +104,8 @@ namespace NullSpace.Puzzles
                 collisionRoot = new GameObject(CollisionName).transform;
                 collisionRoot.SetParent(transform, false);
             }
+            m_UploadedMaskCells = null; // a new texture: the next upload is real
+            m_UploadedPolyCount = -1;
             m_Mask = new Texture2D(Model.Grid.Nx, Model.Grid.Nz, TextureFormat.RGBA32, mipChain: false, linear: true)
             {
                 name = $"ShadowMask_{surfaceId}", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
@@ -202,6 +208,10 @@ namespace NullSpace.Puzzles
             m_Solid = Model.SolidNow(Yaw, boxes);
             if (m_Shown != null) m_Shown = Model.SolidNow(ShownYaw, boxes);
             RebuildColliders();
+            // a full recompute (yaw set, time, a box moved) can move the shadow polygons and the light's solidity
+            // without changing a cell: repack the polygons and re-feed the renderers (only ShowYaw skips duplicates)
+            m_UploadedPolyCount = -1;
+            m_UploadedMaskCells = null;
             UploadMask();
             RecomputeCount++;
         }
@@ -236,20 +246,52 @@ namespace NullSpace.Puzzles
         void UploadMask()
         {
             if (m_Mask == null || m_Solid == null) return;
-            m_Texels = Spatial.ShadowMask.Pack(Model.Grid, m_Shown ?? m_Solid, null, m_Texels);
-            m_Mask.SetPixels32(m_Texels);
-            m_Mask.Apply(updateMipmaps: false);
+            bool[] active = m_Shown ?? m_Solid;
+            bool maskChanged = !CellsMatch(m_UploadedMaskCells, active);
+            if (maskChanged)
+            {
+                if (m_UploadedMaskCells == null || m_UploadedMaskCells.Length != active.Length)
+                    m_UploadedMaskCells = new bool[active.Length];
+                System.Array.Copy(active, m_UploadedMaskCells, active.Length);
+                m_Texels = Spatial.ShadowMask.Pack(Model.Grid, active, null, m_Texels);
+                m_Mask.SetPixels32(m_Texels);
+                m_Mask.Apply(updateMipmaps: false);
+                MaskUploadCount++;
+            }
+            bool polyChanged = false;
             if (m_Polys != null)
             {
                 // the same yaw, light and casters as the mask's cells (presentation only: never the colliders)
                 float yaw = m_Shown != null ? ShownYaw : Yaw;
-                m_PolyCount = Spatial.ShadowEdgeField.Pack(float.IsNaN(yaw) ? null : Model.ShadowsNow(yaw, BoxCasters()), Model.Grid.Cell, m_PolyTexels);
-                m_Polys.SetPixels(m_PolyTexels);
-                m_Polys.Apply(updateMipmaps: false);
+                int prevCount = m_PolyCount;
+                bool yawUnchanged = !maskChanged && m_UploadedPolyCount >= 0
+                    && ((float.IsNaN(yaw) && float.IsNaN(m_UploadedPolyYaw)) || (!float.IsNaN(yaw) && Mathf.Approximately(yaw, m_UploadedPolyYaw)));
+                if (!yawUnchanged)
+                {
+                    m_PolyCount = Spatial.ShadowEdgeField.Pack(float.IsNaN(yaw) ? null : Model.ShadowsNow(yaw, BoxCasters()), Model.Grid.Cell, m_PolyTexels);
+                    if (m_PolyCount > 0 || prevCount > 0 || m_UploadedPolyCount < 0)
+                    {
+                        m_Polys.SetPixels(m_PolyTexels);
+                        m_Polys.Apply(updateMipmaps: false);
+                        polyChanged = true;
+                    }
+                    m_UploadedPolyYaw = yaw;
+                    m_UploadedPolyCount = m_PolyCount;
+                }
             }
-            if (surfaceRenderer != null) Feed(surfaceRenderer, preview: false);
-            foreach (Renderer fog in fogRenderers) if (fog != null) Feed(fog, preview: false);
+            if (maskChanged || polyChanged)
+            {
+                if (surfaceRenderer != null) Feed(surfaceRenderer, preview: false);
+                foreach (Renderer fog in fogRenderers) if (fog != null) Feed(fog, preview: false);
+            }
             ApplyTimeLook();
+        }
+
+        static bool CellsMatch(bool[] a, bool[] b)
+        {
+            if (a == null || b == null || a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
+            return true;
         }
 
         // Ch5 night look (greybox; the art line restyles it). Touched only once the surface has been judged at night or

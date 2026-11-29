@@ -152,5 +152,40 @@ namespace NullSpace.Tests.EditMode
                 if (File.Exists(path)) File.Delete(path);
             }
         }
+
+        [Test]
+        public void Chapter5Accent_IsDistinctMonumentBronze()
+        {
+            Color c5 = NullSpace.UI.ChapterView.Accent(5);
+            Assert.AreNotEqual(NullSpace.UI.ChapterView.Accent(1), c5, "Chapter 5 should not fall back to default Peach");
+            Assert.Greater(c5.r, c5.b, "Monument accent is warm gilt-bronze");
+        }
+
+        [Test]
+        public void ShadowSurface_ShowYawWithIdenticalCells_SkipsRedundantMaskUpload()
+        {
+            LevelLayout level = LevelLayout.FromJson(Ch5NightTestLevels.Night);
+            var go = new GameObject("TestShadowSurface");
+            try
+            {
+                var surface = go.AddComponent<ShadowSurface>();
+                surface.Configure("SS_1", null, null, null);
+                surface.Bind(level, null);
+                surface.SetYaw(-37.5f);
+                Assert.AreEqual(1, surface.MaskUploadCount, "initial SetYaw uploads mask once");
+
+                surface.ShowYaw(-37.5f, force: true);
+                Assert.AreEqual(1, surface.MaskRedrawCount);
+                Assert.AreEqual(1, surface.MaskUploadCount, "forced ShowYaw with unchanged cells skips redundant GPU mask upload");
+
+                surface.ShowYaw(0f);
+                Assert.AreEqual(2, surface.MaskRedrawCount);
+                Assert.AreEqual(2, surface.MaskUploadCount, "turning far enough to change cells triggers GPU upload");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
     }
 }
