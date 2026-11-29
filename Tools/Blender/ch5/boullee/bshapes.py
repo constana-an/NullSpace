@@ -1036,16 +1036,28 @@ def skylight_shaft(B, H, k, throat, cfg=None):
     x0, x1, y0, y1, a = k
     lm, fx = B["lm"], B["fx"]
     z0, z1 = H, H + throat
-    sides = [((x0, y0), (x1, y0), (0, 1, 0)), ((x1, y0), (x1, y1), (-1, 0, 0)),
-             ((x1, y1), (x0, y1), (0, -1, 0)), ((x0, y1), (x0, y0), (1, 0, 0))]
-    for i, ((ax, ay), (bx, by), n) in enumerate(sides):
-        p = V((ax, ay, z0))
-        _quad(lm, p, V((bx - ax, by - ay, 0)), V((0, 0, throat)), "surround", n, ("sky", a["id"], i))
-    fx.poly([V((x0, y0, z1)), V((x0, y1, z1)), V((x1, y1, z1)), V((x1, y0, z1))], "night_sky" if night else "sky",
+    # c5-look2 (D3): "skylightLean" {"South": m, "East": m, ...} leans that face's top edge outwards by m over the
+    # throat (a deeper throat that still clears the sun's path; the faces stay planar trapezoids)
+    ln = (cfg or {}).get("skylightLean", {}) or {}
+    lS, lN, lE, lW = (ln.get(w, 0.0) for w in ("South", "North", "East", "West"))
+    X0, X1, Y0, Y1 = x0 - lW, x1 + lE, y0 - lS, y1 + lN
+    sides = [((x0, y0, X0, Y0), (x1, y0, X1, Y0), (0, 1, 0)), ((x1, y0, X1, Y0), (x1, y1, X1, Y1), (-1, 0, 0)),
+             ((x1, y1, X1, Y1), (x0, y1, X0, Y1), (0, -1, 0)), ((x0, y1, X0, Y1), (x0, y0, X0, Y0), (1, 0, 0))]
+    for i, ((ax, ay, AX, AY), (bx, by, BX, BY), n) in enumerate(sides):
+        if not ln:
+            _quad(lm, V((ax, ay, z0)), V((bx - ax, by - ay, 0)), V((0, 0, throat)), "surround", n, ("sky", a["id"], i))
+            continue
+        q = [V((ax, ay, z0)), V((bx, by, z0)), V((BX, BY, z1)), V((AX, AY, z1))]
+        du = (q[1] - q[0]).normalized()
+        nn = du.cross(q[3] - q[0]).normalized()
+        if nn.dot(V(n)) < 0:
+            nn = -nn
+        G.planar(lm, q, "surround", tuple(nn), du, nn.cross(du), ("sky", a["id"], i))
+    fx.poly([V((X0, Y0, z1)), V((X0, Y1, z1)), V((X1, Y1, z1)), V((X1, Y0, z1))], "night_sky" if night else "sky",
             [(0, 0)] * 4, (0, 0, -1), P.UNLIT)
     if night:
-        B.setdefault("skylight_stars", []).extend(skylight_stars(cfg, x0, x1, y0, y1, z1 - 0.03, sum(map(ord, a["id"]))))
-    return dict(pos=((x0 + x1) / 2, (y0 + y1) / 2, z1 + 0.02), size=x1 - x0, dir=(0, 0, -1))
+        B.setdefault("skylight_stars", []).extend(skylight_stars(cfg, X0, X1, Y0, Y1, z1 - 0.03, sum(map(ord, a["id"]))))
+    return dict(pos=((X0 + X1) / 2, (Y0 + Y1) / 2, z1 + 0.02), size=max(X1 - X0, Y1 - Y0), dir=(0, 0, -1))
 
 
 # ------------------------------------------------------------------------------------------------ dome hall

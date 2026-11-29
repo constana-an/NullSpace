@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using NullSpace.EditorTools;
+using NullSpace.Rendering;
 using NullSpace.Rooms;
 using NUnit.Framework;
 using UnityEngine;
@@ -76,6 +77,35 @@ namespace NullSpace.Tests.EditMode
             Assert.That(level.objects.Any(o => o.id == BoulleeLook2Style.TombStoneId), Is.True);
             foreach (string id in BoulleeLook2Style.InlayFigures)
                 Assert.That(level.figures.Any(f => f.id == id && f.IsBridge), Is.True, id);
+        }
+    
+        [Test]
+        public void TimedBridgeInlays_GoOutBackToFront_LastOneWhenTheLingerEnds()
+        {
+            const int n = BoulleeLook2Style.TimedInlayPairs;
+            float linger = NullSpace.Spatial.AnamorphMath.TimedLinger;
+            Assert.That(BoulleeTimedBridgeLook.LitPairs(n, true, 0f, linger), Is.EqualTo(n));
+            Assert.That(BoulleeTimedBridgeLook.LitPairs(n, false, linger, linger), Is.EqualTo(n));
+            Assert.That(BoulleeTimedBridgeLook.LitPairs(n, false, linger * 0.5f, linger), Is.EqualTo(n / 2));
+            Assert.That(BoulleeTimedBridgeLook.LitPairs(n, false, 0.01f, linger), Is.EqualTo(1));
+            Assert.That(BoulleeTimedBridgeLook.LitPairs(n, false, 0f, linger), Is.EqualTo(0));
+            int prev = n;
+            for (float left = linger; left >= 0f; left -= 0.05f)
+            {
+                int lit = BoulleeTimedBridgeLook.LitPairs(n, false, left, linger);
+                Assert.That(lit, Is.LessThanOrEqualTo(prev));
+                prev = lit;
+            }
+        }
+
+        [Test]
+        public void TimedBridge_AndSensorPlate_AndDustRoom_ExistInTheLevel()
+        {
+            LevelLayout level = LevelLayout.FromJson(File.ReadAllText($"Assets/_Project/Data/Levels/{Level}.json"));
+            Assert.That(level.figures.Any(f => f.IsBridge && f.timed), Is.True);
+            Assert.That(level.rooms.Any(r => r.roomId == BoulleeLook2Style.DustRoom), Is.True);
+            Assert.That(Shader.Find(BoulleeLook2Style.DustShader), Is.Not.Null);
+            Assert.That(File.ReadAllText($"Assets/_Project/Data/Levels/{Level}.json"), Does.Contain(BoulleeLook2Style.PlateSensorId));
         }
     }
 }

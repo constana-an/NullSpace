@@ -21,11 +21,27 @@ Entry keys (coordinates are Unity room-local: x east, y up, z north; converted t
          arc "lit" goes to report.look2 (lit when the sensor latches)
      {"type": "wash", "id": "...", "door": "<socketId>"}  only a report entry: the door surround's rectangle for a
          run-time wash (W4: the side door lights when the light lands)
+     {"type": "course", "id": "...", "v": 2.7, "h": 0.16, "proud": 0.06, "grooves": n, "skipDoors": 0.55}
+         a string course round the four walls (N1-N3: a low horizontal line that holds the eye down), broken at each
+         door's surround; n thin dark joints above it (one more per lock passed)
+     {"type": "wallMarks", "id": "...", "wall": "North", "strokes": [[u0, v0, u1, v1], ...], "width": 0.02,
+      "depth": 0.006, "key": "relief_field"}  shallow chisel cuts in a wall (D3: where the moon lands at night)
+     {"type": "carve", "id": "...", "wall": "East", "strokes": [[u0, v0, u1, v1], ...], "width": 0.014,
+      "proud": 0.007, "key": "wall"}  a low relief of raised strokes in the wall's own stone (S2: light through a prism;
+         read only in a grazing light)
+     {"type": "molding", "id": "...", "x": [x0, x1], "z": z, "dir": +1 | -1, "top": y}  the same stone moulding across
+         a stair landing's edge (S3: both halves of the broken stair), dir = the side the edge faces (+z / -z)
+     {"type": "toothing", "id": "...", "z": z, "y": [y0, y1], "dir": +1 | -1, "course": 0.3, "tooth": 0.16}  a toothed
+         dark joint up both side walls (x = +/- half width) where the masonry broke off (S3)
+     {"type": "pierEdges", "prefix": "D2_Pier", "face": "-z", "width": 0.05, "key": "edge_lit", "z": [z0, z1]}  a
+         narrow pale chamfer on both front arrises of each Block whose id starts with prefix (D2: the piers read one
+         by one)
   "look2Lights": [{"pos": [x, y, z], "dir": [x, y, z], "size": 0.6, "size_y": 0.1 (rect), "power": 20,
                    "colour": [r, g, b]}, ...]   extra baked lights (S2's strip of daylight, S3's nosing graze, D1's
                    rhythm, W2's view through the W1 door)
   "sconceGains": [g0, g1, ...]   handled in bshapes.wall_sconces (one gain per wall sconce, bottom up)
-Keys registered here (bpal stays untouched): strip_floor (W1), worn (D3), lens_dim (D1's dimmed sconces).
+  "skylightLean": {"South": m, "East": m}   handled in bshapes.skylight_shaft (D3's deeper, leaning throat)
+Keys registered here (bpal stays untouched): strip_floor (W1), worn (D3), lens_dim (D1's dimmed sconces), edge_lit (D2).
 """
 import math
 
@@ -44,6 +60,7 @@ P.KEYS.setdefault("worn", (P.TEX["Smooth"], "#CFCAC0", 0.6))
 P.KEYS.setdefault("relief", (P.TEX["Smooth"], "#C9C5BC", 1.2))      # carved relief: the surround's stone, a touch lighter
 P.KEYS.setdefault("relief_field", (P.TEX["Smooth"], "#8E8A82", 1.2))  # the sunk field behind it, one step darker
 P.KEYS.setdefault("lens_dim", (P.FLAT, "#0A0806", None))               # a sconce turned down (its lens barely warm)
+P.KEYS.setdefault("edge_lit", (P.TEX["Smooth"], "#E4E0D6", 1.2))     # a pale dressed arris (D2's pier fronts)
 P.FINISH.setdefault("worn", P.HONED)
 
 
@@ -248,9 +265,128 @@ def wash(B, R, spec, report):
                                                 w + 2 * outer, h + outer, iw=round(w, 4), ih=round(h, 4)))
 
 
-KEYS = {"look2", "look2Lights", "sconceGains"}   # entry keys this module (and bshapes.wall_sconces) reads
+def _stroke(vx, pt, N, a, b, w, d, key, d0=0.0):
+    """A straight raised (d > d0) strip in a wall frame from (u, v) a to b: front face and its two long sides."""
+    A, Bp = V((a[0], a[1])), V((b[0], b[1]))
+    t = Bp - A
+    if t.length < 1e-6:
+        return
+    s = V((-t.y, t.x)).normalized() * (w / 2)
+    P_ = lambda q, dd: pt(q.x, q.y, dd)
+    c = [A - s, Bp - s, Bp + s, A + s]
+    S._vq(vx, [P_(c[0], d), P_(c[1], d), P_(c[2], d), P_(c[3], d)], key, -N, step=1.0)
+    for (p, q) in ((c[0], c[1]), (c[2], c[3])):
+        S._vq(vx, [P_(p, d0), P_(q, d0), P_(q, d), P_(p, d)], key, -N, step=1.0)
 
-PARTS = {"lintel": lintel, "box": box, "lattice": lattice, "floorMarks": floor_marks, "dial": dial, "wash": wash}
+
+def course(B, R, spec, report):
+    vx = B["vx"]
+    v, h, pr = spec.get("v", 2.7), spec.get("h", 0.16), spec.get("proud", 0.06)
+    clear = spec.get("skipDoors", 0.55)
+    for wall in ("North", "South", "East", "West"):
+        o, U, N, L, Z, pt = _wall(R, wall)
+        cuts = sorted((u0 - clear, u1 + clear) for (u0, u1, v0, v1, d) in R.door_holes(wall) if v0 < v + h and v1 + 1.2 > v)
+        runs, u = [], 0.0
+        for (a, b) in cuts:
+            if a > u:
+                runs.append((u, a))
+            u = max(u, b)
+        if u < L:
+            runs.append((u, L))
+        for (a, b) in runs:
+            if b - a < 0.05:
+                continue
+            ends = ("front", "top", "bottom") + (("left",) if a > 1e-3 else ()) + (("right",) if b < L - 1e-3 else ())
+            S._cbox(vx, pt, U, Z, N, a, b, v, v + h * 0.35, 0.0, pr, "cornice", ends, c=0.01)
+            S._cbox(vx, pt, U, Z, N, a, b, v + h * 0.35, v + h, 0.0, pr * 0.55, "cornice", ends, c=0.008)
+            for g in range(spec.get("grooves", 0)):
+                gv = v + h + 0.22 + 0.16 * g
+                S._vq(vx, [pt(a, gv, 0.003), pt(b, gv, 0.003), pt(b, gv + 0.018, 0.003), pt(a, gv + 0.018, 0.003)],
+                      "case_dark_in", -N, step=2.0)
+
+
+def wall_marks(B, R, spec, report):
+    o, U, N, L, Z, pt = _wall(R, spec["wall"])
+    w, d, key = spec.get("width", 0.02), spec.get("depth", 0.006), spec.get("key", "relief_field")
+    ptc = lambda u, vv, dd: pt(u + L / 2, vv, dd)
+    for (u0, v0, u1, v1) in spec["strokes"]:
+        # a shallow cut: its dark floor 2 mm proud of the wall (no hole in the shell) between two raised lips of the
+        # wall's stone that catch a grazing light
+        t_ = V((u1 - u0, v1 - v0))
+        if t_.length < 1e-6:
+            continue
+        s = V((-t_.y, t_.x)).normalized()
+        _stroke(B["vx"], ptc, N, (u0, v0), (u1, v1), w, 0.002, key)
+        for sg in (-1, 1):
+            off = s * (sg * w * 0.85)
+            _stroke(B["vx"], ptc, N, (u0 + off.x, v0 + off.y), (u1 + off.x, v1 + off.y), w * 0.7, d, "wall")
+
+
+def carve(B, R, spec, report):
+    o, U, N, L, Z, pt = _wall(R, spec["wall"])
+    w, d, key = spec.get("width", 0.014), spec.get("proud", 0.007), spec.get("key", "wall")
+    for (u0, v0, u1, v1) in spec["strokes"]:
+        _stroke(B["vx"], lambda u, vv, dd: pt(u + L / 2, vv, dd), N, (u0, v0), (u1, v1), w, d, key)
+
+
+def molding(B, R, spec, report):
+    vx = B["vx"]
+    x0, x1 = spec["x"]
+    zf, sg, top = spec["z"], spec.get("dir", 1), spec.get("top", 3.0)
+    # a frame on the landing's edge face: u along +x, d out of the face (towards the gap), v up
+    pt = lambda u, v, d: V((u, zf + sg * d, v))
+    U, Z, N = V((1, 0, 0)), V((0, 0, 1)), V((0, -sg, 0))
+    for (v0, v1, d1) in ((top - 0.045, top - 0.012, 0.05), (top - 0.16, top - 0.045, 0.075), (top - 0.21, top - 0.17, 0.03)):
+        S._cbox(vx, pt, U, Z, N, x0, x1, v0, v1, 0.0, d1, "coping", ("front", "top", "bottom"), c=0.008)
+
+
+def toothing(B, R, spec, report):
+    vx = B["vx"]
+    hx = R.sx / 2
+    z, sg = spec["z"], spec.get("dir", 1)
+    y0, y1 = spec["y"]
+    c, tt = spec.get("course", 0.3), spec.get("tooth", 0.16)
+    for side in (-1, 1):
+        x = side * (hx - 0.003)
+        n = V((-side, 0, 0))
+        y, k = y0, 0
+        while y < y1 - 1e-6:
+            ya = min(y + c, y1)
+            zz = z + sg * (tt if k % 2 else 0.0)
+            # the vertical joint of this course and the bed joint to the next course's offset
+            S._vq(vx, [V((x, zz - 0.009, y)), V((x, zz + 0.009, y)), V((x, zz + 0.009, ya)), V((x, zz - 0.009, ya))], "case_dark_in", n, step=1.0)
+            if ya < y1 - 1e-6:
+                za, zb = sorted((zz, z + sg * (0.0 if k % 2 else tt)))
+                S._vq(vx, [V((x, za, ya - 0.009)), V((x, zb, ya - 0.009)), V((x, zb, ya + 0.009)), V((x, za, ya + 0.009))], "case_dark_in", n, step=1.0)
+            y, k = ya, k + 1
+
+
+def pier_edges(B, R, spec, report):
+    vx = B["vx"]
+    w, key = spec.get("width", 0.05), spec.get("key", "edge_lit")
+    face = spec.get("face", "-z")
+    z0, z1 = spec.get("z", [0.0, 8.0])
+    inf = spec.get("inflate", 0.03)          # cryptHall draws caster piers 3 cm proud of the gameplay block
+    sg = -1 if face == "-z" else 1
+    n = 0
+    for f in R.fixtures:
+        if f.get("type") != "Block" or not f["id"].startswith(spec["prefix"]):
+            continue
+        c, s = f["center"], f["size"]
+        xa, xb = c["x"] - s["x"] / 2 - inf, c["x"] + s["x"] / 2 + inf
+        yf = (c["z"] + sg * (s["z"] / 2 + inf)) + sg * 0.004
+        za, zb = max(z0, c["y"] - s["y"] / 2), min(z1, c["y"] + s["y"] / 2)
+        for (u0, u1) in ((xa, xa + w), (xb - w, xb)):
+            S._vq(vx, [V((u0, yf, za)), V((u1, yf, za)), V((u1, yf, zb)), V((u0, yf, zb))], key, (0, sg, 0), step=0.5)
+        n += 1
+    report["look2PierEdges"] = n
+
+
+KEYS = {"look2", "look2Lights", "sconceGains", "skylightLean"}   # entry keys this module (and bshapes.wall_sconces) reads
+
+PARTS = {"lintel": lintel, "box": box, "lattice": lattice, "floorMarks": floor_marks, "dial": dial, "wash": wash,
+         "course": course, "wallMarks": wall_marks, "carve": carve, "molding": molding, "toothing": toothing,
+         "pierEdges": pier_edges}
 
 
 def apply(B, R, cfg, rig):

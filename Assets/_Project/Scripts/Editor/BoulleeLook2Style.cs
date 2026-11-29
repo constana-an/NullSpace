@@ -78,8 +78,12 @@ namespace NullSpace.EditorTools
             int lift = LiftWashes(ctx, compiled);
             bool marks = TombMarks(ctx);
             int inlays = Inlays(ctx);
+            int timed = TimedBridges(ctx);
+            bool plate = SensorPlate(ctx);
+            int dust = SunDust(ctx);
             Debug.Log($"[BoulleeLook2Style] {ctx.Level.levelId}: {washes} latch wash(es), {lift} lift wall wash(es), " +
-                      $"tomb marks {(marks ? "on" : "off")}, {inlays} inlay figure(s)");
+                      $"tomb marks {(marks ? "on" : "off")}, {inlays} inlay figure(s), {timed} timed bridge inlay set(s), " +
+                      $"sensor plate {(plate ? "mid-tone" : "default")}, {dust} dust mote(s)");
         }
 
         static Vector3 V(float[] a) => new Vector3(a[0], a[1], a[2]);
@@ -211,6 +215,123 @@ namespace NullSpace.EditorTools
                 r.sharedMaterial = prop;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
+            return true;
+        }
+
+        /// <summary>user batch 2 item 1: copper inlay pairs down each timed bridge (BoulleeTimedBridgeLook).</summary>
+        public const int TimedInlayPairs = 6;
+
+        /// <summary>user batch 2 item 1: every timed bridge figure counts its linger down in copper inlays (no blink).</summary>
+        static int TimedBridges(LevelBuildContext ctx)
+        {
+            if (ctx.Level.figures == null) return 0;
+            UnityEngine.SceneManagement.Scene scene = ctx.Graph.gameObject.scene;
+            var figures = UnityEngine.Object.FindObjectsByType<AnamorphFigure>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(f => f.gameObject.scene == scene).ToDictionary(f => f.Id);
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Look2CopperInlay", "Universal Render Pipeline/Unlit");
+            mat.SetColor("_BaseColor", BoulleeTimedBridgeLook.Spent);
+            EditorUtility.SetDirty(mat);
+            int n = 0;
+            foreach (FigureLayout f in ctx.Level.figures)
+            {
+                if (!f.IsBridge || !f.timed || !figures.TryGetValue(f.id, out AnamorphFigure fig) || fig.Bridge == null) continue;
+                Transform plank = fig.Bridge.transform;
+                Renderer visual = plank.GetComponentsInChildren<Renderer>(true).FirstOrDefault();
+                Vector3 along = f.to - f.from;
+                Vector3 side = Vector3.Cross(Vector3.up, along).normalized;
+                float seg = along.magnitude / TimedInlayPairs;
+                var a = new Renderer[TimedInlayPairs];
+                var b = new Renderer[TimedInlayPairs];
+                for (int i = 0; i < TimedInlayPairs; i++)
+                {
+                    Vector3 c = Vector3.Lerp(f.from, f.to, (i + 0.5f) / TimedInlayPairs) + Vector3.up * (AnamorphGameplayBuilder.PlankVisualLift + 0.003f);
+                    for (int s = 0; s < 2; s++)
+                    {
+                        float sg = s == 0 ? -1f : 1f;
+                        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+                        go.name = $"Look2Copper_{f.id}_{(s == 0 ? "L" : "R")}{i}";
+                        go.transform.SetPositionAndRotation(c + side * sg * (f.width * 0.5f - 0.09f), Quaternion.LookRotation(along.normalized, Vector3.up));
+                        go.transform.localScale = new Vector3(0.035f, 0.008f, seg - 0.14f);
+                        go.transform.SetParent(plank, true);
+                        var r = go.GetComponent<MeshRenderer>();
+                        r.sharedMaterial = mat;
+                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        r.receiveShadows = false;
+                        (s == 0 ? a : b)[i] = r;
+                    }
+                }
+                BoulleeTimedBridgeLook look = fig.GetComponent<BoulleeTimedBridgeLook>();
+                if (look == null) look = fig.gameObject.AddComponent<BoulleeTimedBridgeLook>();
+                look.Configure(fig, visual, a, b);
+                n++;
+            }
+            return n;
+        }
+
+        public const string DustShader = "NullSpace/SHD_Boullee_SunDust";
+        public const string DustRoom = "Room_W2";
+        /// <summary>user batch 2 item 5: the W2 skylight over the highest terrace (W2_TerraceN4), room-local x range, z
+        /// half width, crown height (= the compiled room's report.skylights / vault crown), the beam's dusty y range.</summary>
+        public static readonly Vector2 DustSkylightX = new Vector2(-31.39f, -24.61f);
+        public const float DustSkylightHalfZ = 1.208f, DustCrown = 30.82f, DustLowY = 12.3f, DustHighY = 22f;
+        public const int DustMotes = 700;
+
+        /// <summary>user batch 2 item 5: a faint dust in the sunbeam of the skylight over W2's highest terrace.</summary>
+        static int SunDust(LevelBuildContext ctx)
+        {
+            if (!ctx.Rooms.TryGetValue(DustRoom, out Transform root) || Shader.Find(DustShader) == null || ctx.Level.sun == null) return 0;
+            Vector3 sun = ctx.Level.sun.direction.normalized;
+            if (sun.y > -0.2f) return 0;
+            var rng = new System.Random(5291);
+            float R() => (float)rng.NextDouble();
+            var verts = new List<Vector3>(); var uv = new List<Vector2>(); var uv2 = new List<Vector2>(); var tris = new List<int>();
+            for (int i = 0; i < DustMotes; i++)
+            {
+                var top = new Vector3(Mathf.Lerp(DustSkylightX.x, DustSkylightX.y, R()), DustCrown, (R() * 2f - 1f) * DustSkylightHalfZ);
+                float y = Mathf.Lerp(DustLowY, DustHighY, Mathf.Pow(R(), 0.7f));
+                Vector3 c = top + sun * ((DustCrown - y) / -sun.y);
+                int b = verts.Count;
+                var data = new Vector2(R(), Mathf.Lerp(0.003f, 0.007f, R()));
+                foreach (Vector2 k in new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) })
+                {
+                    verts.Add(c); uv.Add(k); uv2.Add(data);
+                }
+                tris.AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3 });
+            }
+            var mesh = new Mesh { name = "Look2_SunDust_W2" };
+            mesh.SetVertices(verts); mesh.SetUVs(0, uv); mesh.SetUVs(1, uv2); mesh.SetTriangles(tris, 0);
+            mesh.bounds = new Bounds(new Vector3((DustSkylightX.x + DustSkylightX.y) / 2f, (DustLowY + DustCrown) / 2f, 2f), new Vector3(10f, 22f, 10f));
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Look2SunDust", DustShader);
+            EditorUtility.SetDirty(mat);
+            var go = new GameObject("Look2_SunDust");
+            go.transform.SetParent(root.Find(GreyboxRoomBuilder.GeometryName) ?? root, false);
+            go.transform.SetPositionAndRotation(root.position, root.rotation);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            go.AddComponent<BoulleeSunDust>().Configure(r);
+            return DustMotes;
+        }
+
+        public const string PlateSensorId = "D3_Sensor";
+        /// <summary>Ch5_Study_v1 §4 (D3): the lit plate in a middle tone (the beam's own spot stays the brightest thing on it).</summary>
+        public static readonly Color PlateLitColour = new Color(0.56f, 0.52f, 0.46f);
+
+        /// <summary>Ch5_Study_v1 §4: D3's sensor plate gets its own lit material in a middle tone (the shared greybox lit
+        /// material is not changed; the sensor's size, centre and judgement are untouched).</summary>
+        static bool SensorPlate(LevelBuildContext ctx)
+        {
+            UnityEngine.SceneManagement.Scene scene = ctx.Graph.gameObject.scene;
+            LightSensor sensor = UnityEngine.Object.FindObjectsByType<LightSensor>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(s => s.gameObject.scene == scene && s.Id == PlateSensorId);
+            if (sensor == null) return false;
+            Material lit = GreyboxLevelStyle.GetOrCreateUnlitMaterial($"{BoulleeLevelStyle.MaterialPrefix}Look2SensorLit_{PlateSensorId}", PlateLitColour);
+            var so = new SerializedObject(sensor);
+            so.FindProperty("lit").objectReferenceValue = lit;
+            so.ApplyModifiedPropertiesWithoutUndo();
             return true;
         }
 
