@@ -53,7 +53,7 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Falloff", 3.2f);
             mat.SetFloat("_Level", 1f);
             // r3 (user): the brightest point is the hatch's far inner lip, brighter than the white lectern beside it
-            mat.SetColor("_Color", new Color(1.9f, 1.5f, 0.98f, 1f));
+            mat.SetColor("_Color", new Color(1.3f, 0.9f, 0.45f, 1f));
             EditorUtility.SetDirty(mat);
             Material sideMat = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Art_Boullee_HatchGlowSide", GlowShader);
             sideMat.SetFloat("_Radial", 0f);

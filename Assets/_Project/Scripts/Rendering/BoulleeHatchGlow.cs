@@ -59,6 +59,10 @@ namespace NullSpace.Rendering
             return Vector3.Dot(a, eyePoint - centre) > 0f ? -a : a;
         }
 
+        /// <summary>r3: the lit share of the far lip, on the side wall's end: it meets the lit side wall and leaves the part
+        /// of the lip next to the white lectern dark, so the two do not read as one white shape.</summary>
+        public const float LitShare = 0.6f;
+
         void LateUpdate()
         {
             bool on = IsOn;
@@ -72,14 +76,17 @@ namespace NullSpace.Rendering
             float half = alongUp ? f.Height * 0.5f : f.Width * 0.5f, across = alongUp ? f.Width : f.Height;
             Vector3 top = f.Center + e * half - f.Normal * floorHalf;       // the far lip, on the floor's top
             float depth = floorHalf * 2f + ExtraDepth;
+            Vector3 sideDir = SideAwayFrom(e, f.Right, f.Up, f.Center, eye);
+            float lit = across * LitShare;
+            Vector3 litTop = top + sideDir * ((across - lit) * 0.5f);
             if (wall != null)
             {
-                wall.transform.SetPositionAndRotation(top - e * 0.003f + f.Normal * (depth * 0.5f), Quaternion.LookRotation(e, f.Normal));
-                wall.transform.localScale = new Vector3(across, depth, 1f);
+                wall.transform.SetPositionAndRotation(litTop - e * 0.003f + f.Normal * (depth * 0.5f), Quaternion.LookRotation(e, f.Normal));
+                wall.transform.localScale = new Vector3(lit, depth, 1f);
             }
             if (side != null)
             {
-                Vector3 s = SideAwayFrom(e, f.Right, f.Up, f.Center, eye);
+                Vector3 s = sideDir;
                 float sideHalf = alongUp ? f.Width * 0.5f : f.Height * 0.5f;
                 Vector3 sTop = f.Center + s * sideHalf - f.Normal * floorHalf;
                 side.transform.SetPositionAndRotation(sTop - s * 0.003f + f.Normal * (depth * 0.5f), Quaternion.LookRotation(s, f.Normal));
@@ -87,8 +94,8 @@ namespace NullSpace.Rendering
             }
             if (lip != null)
             {
-                lip.transform.SetPositionAndRotation(top + e * 0.09f - f.Normal * 0.004f, Quaternion.LookRotation(f.Normal, e));
-                lip.transform.localScale = new Vector3(across, 0.18f, 1f);
+                lip.transform.SetPositionAndRotation(litTop + e * 0.09f - f.Normal * 0.004f, Quaternion.LookRotation(f.Normal, e));
+                lip.transform.localScale = new Vector3(lit, 0.18f, 1f);
             }
         }
     }
