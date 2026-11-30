@@ -1,4 +1,5 @@
 using System;
+using NullSpace.Core;
 using NullSpace.Puzzles;
 using UnityEngine;
 
@@ -156,7 +157,7 @@ namespace NullSpace.Rendering
                 }
             }
             if (m_Time < 0f) return;
-            m_Time += Time.unscaledDeltaTime;     // the completion may pause time; the show still plays
+            m_Time += GameClock.UnscaledDeltaTime;   // the completion may pause time; the show still plays (GameClock: = unscaled in the game, the fixed step in a fixed-step test run)
             Apply();
             if (!m_Finished && m_Time >= Seconds)
             {
