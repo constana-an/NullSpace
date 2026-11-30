@@ -85,7 +85,11 @@ namespace NullSpace.EditorTools
         /// bridge figure (but an inlay trial) gets a broken-paint material of its own.</summary>
         static bool BrokenPaint(LevelLayout level, FigureLayout f, AnamorphFigure fig)
         {
-            if (fig.GetComponent<BoulleeInlayLook>() != null) return false;
+            if (fig.GetComponent<BoulleeInlayLook>() != null)
+            {
+                fig.GetComponent<BoulleeBridgeState>().ConfigureInlay();
+                return true;
+            }
             BoulleePaintLook look = fig.GetComponent<BoulleePaintLook>();
             if (look != null && look.Material != null)
             {

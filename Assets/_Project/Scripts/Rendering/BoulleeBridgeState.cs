@@ -19,13 +19,17 @@ namespace NullSpace.Rendering
     public sealed class BoulleeBridgeState : MonoBehaviour
     {
         static readonly int JoinId = Shader.PropertyToID("_BridgeJoin"), JoinColourId = Shader.PropertyToID("_JoinColour"),
-            MapId = Shader.PropertyToID("_BridgeMap"), OnId = Shader.PropertyToID("_BridgeOn");
+            MapId = Shader.PropertyToID("_BridgeMap"), OnId = Shader.PropertyToID("_BridgeOn"),
+            BrokenId = Shader.PropertyToID("_Broken");
         /// <summary>Cells (Chebyshev) over which the join light fades from a bank into the span.</summary>
         public const int JoinCells = 7;
 
         [SerializeField] AnamorphFigure figure;
         [SerializeField] ShadowSurface surface;
         [SerializeField] Renderer[] treads = new Renderer[0];
+        /// <summary>The figure's paint is the mineral inlay (SHD_Boullee_AnamorphInlay keeps its material when real):
+        /// _Broken = 1 on the paint renderers (baked at run time) while not real.</summary>
+        [SerializeField] bool inlayPaint;
         [SerializeField] Color dayJoin = new Color(1.5f, 1.15f, 0.7f), nightJoin = new Color(0.9f, 1.05f, 1.4f);
 
         readonly BridgeStateClock m_Clock = new BridgeStateClock();
@@ -51,6 +55,10 @@ namespace NullSpace.Rendering
             nightJoin = night;
         }
 
+        /// <summary>The figure's inlay paint is broken while the bridge is not real.</summary>
+        public void ConfigureInlay() => inlayPaint = true;
+        public bool InlayPaint => inlayPaint;
+
         public void ConfigureSurface(ShadowSurface s, Color day, Color night)
         {
             surface = s;
@@ -74,6 +82,14 @@ namespace NullSpace.Rendering
             m_Block ??= new MaterialPropertyBlock();
             if (surface != null) Apply(surface.SurfaceRenderer, colour);
             else foreach (Renderer r in treads) Apply(r, colour);
+            if (inlayPaint && figure != null && figure.Paint != null)
+            foreach (Renderer r in figure.Paint)
+            {
+                if (r == null) continue;
+                r.GetPropertyBlock(m_Block);
+                m_Block.SetFloat(BrokenId, inForce ? 0f : 1f);
+                r.SetPropertyBlock(m_Block);
+            }
         }
 
         void Apply(Renderer r, Color colour)

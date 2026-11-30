@@ -100,7 +100,7 @@ namespace NullSpace.Tests.EditMode
         public void Shaders_ShareTheThreeStateInclude()
         {
             Assert.That(File.Exists("Assets/_Project/Art/Shaders/BoulleeBridgeState.hlsl"), Is.True);
-            foreach (string s in new[] { "SHD_Boullee_Bridge", "SHD_Boullee_AnamorphPaint", "SHD_Boullee_ShadowSurface" })
+            foreach (string s in new[] { "SHD_Boullee_Bridge", "SHD_Boullee_AnamorphPaint", "SHD_Boullee_AnamorphInlay", "SHD_Boullee_ShadowSurface" })
             {
                 Assert.That(File.ReadAllText($"Assets/_Project/Art/Shaders/{s}.shader"), Does.Contain("#include \"BoulleeBridgeState.hlsl\""), s);
                 Assert.That(Shader.Find($"NullSpace/{s}"), Is.Not.Null, s);
