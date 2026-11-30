@@ -194,6 +194,32 @@ def finish(key):
     return FINISH.get(key, MATTE)
 
 
+def palette_overrides(entry, where):
+    """A room entry's "palette": {key: "#RRGGBB"} (BoulleeRooms.json): its own tints for palette keys, so a colour
+    tuned for one room stales only that room (the compile scripts are in every room's hash, the entry only in its own).
+    Unknown keys / bad colours raise, naming the room (<where>)."""
+    over = entry.get("palette", {})
+    if not isinstance(over, dict):
+        raise ValueError(f"{where}: palette must be an object of key: \"#RRGGBB\"")
+    bad = sorted(k for k in over if k not in KEYS)
+    if bad:
+        raise ValueError(f"{where}: palette: unknown keys {bad}")
+    for k, v in over.items():
+        h = str(v)
+        if len(h) != 7 or h[0] != "#" or any(c not in "0123456789abcdefABCDEF" for c in h[1:]):
+            raise ValueError(f"{where}: palette {k}: not #RRGGBB: {v!r}")
+    return over
+
+
+def apply_palette(entry, where):
+    """Applies the entry's palette overrides to KEYS (one room per compile process). Returns the keys changed."""
+    over = palette_overrides(entry, where)
+    for k, v in over.items():
+        t = KEYS[k]
+        KEYS[k] = (t[0], v.upper()) + tuple(t[2:])
+    return sorted(over)
+
+
 def srgb(h):
     h = h.lstrip("#")
     return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
