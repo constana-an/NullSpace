@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NullSpace.Core;
 using NullSpace.EditorTools;
@@ -146,6 +147,57 @@ namespace NullSpace.Tests.EditMode
             finally
             {
                 EditorSceneManager.ClosePreviewScene(level);
+            }
+        }
+
+        [Test]
+        public void SceneGuard_NightBackdrop_MainLightMustBeThisScenesMoon()
+        {
+            Color moon = BuildSceneGuard.NightMoonColour();
+            float intensity = BoulleeLevelStyle.TimeMoonIntensity;
+            Vector3 travel = new Vector3(0.3f, -0.6f, 0.7f);
+            Scene backdrop = EditorSceneManager.NewPreviewScene(), other = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                List<string> Check() => BuildSceneGuard.CheckNightBackdrop(backdrop, "B", moon, intensity, travel);
+                Light Directional(Scene scene, string name)
+                {
+                    var go = new GameObject(name);
+                    SceneManager.MoveGameObjectToScene(go, scene);
+                    var l = go.AddComponent<Light>();
+                    l.type = LightType.Directional;
+                    return l;
+                }
+
+                Directional(other, "Sun"); // another open scene's light never counts
+                StringAssert.Contains("0 root directional lights", Check().Single());
+
+                Light main = Directional(backdrop, "Main");
+                main.color = moon;
+                main.intensity = intensity;
+                main.transform.rotation = Quaternion.LookRotation(travel, Vector3.forward);
+                Assert.IsEmpty(Check(), "the moon");
+
+                main.color = new Color(1f, 0.93f, 0.82f); // the day sun's colour
+                StringAssert.Contains("colour", Check().Single());
+                main.color = moon;
+                main.intensity = 0.25f; // the day sun's intensity
+                StringAssert.Contains("intensity", Check().Single());
+                main.intensity = intensity;
+                main.transform.rotation = Quaternion.LookRotation(Vector3.down + Vector3.forward * 0.2f, Vector3.forward);
+                StringAssert.Contains("degrees off", Check().Single());
+                main.transform.rotation = Quaternion.LookRotation(travel, Vector3.forward);
+                main.enabled = false;
+                StringAssert.Contains("is off", Check().Single());
+                main.enabled = true;
+
+                Directional(backdrop, "Second");
+                StringAssert.Contains("2 root directional lights", Check().Single());
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(backdrop);
+                EditorSceneManager.ClosePreviewScene(other);
             }
         }
 

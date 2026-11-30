@@ -55,6 +55,7 @@ namespace NullSpace.EditorTools
             }
             problems.AddRange(pending.Select(m => $"(scene unknown) {m}"));
             problems.AddRange(CheckSavedMonument(MonumentScenePath));
+            problems.AddRange(CheckSavedNightBackdrops());
             ThrowIfAny(problems);
         }
 
@@ -221,6 +222,76 @@ namespace NullSpace.EditorTools
             if (source != 2) return $"unknown source {source} (update BuildSceneGuard)";
             if (string.IsNullOrEmpty(hash)) return "no hash";
             return string.IsNullOrEmpty(key) ? "no key" : null;
+        }
+
+        // ---- night menu backdrops (c5-look2 f453520d, BoulleeMainLightTests.Backdrop_Night_HasTheMoon) ----------------
+
+        /// <summary>Tolerances of BoulleeMainLightTests.AssertLight: colour (sum of |dr|+|dg|+|db|), intensity, degrees.</summary>
+        const float ColourTolerance = 0.01f, IntensityTolerance = 1e-3f, AngleTolerance = 0.1f;
+
+        /// <summary>Every night variant of <see cref="MenuBackdropScenes.Variants"/>, opened from its saved file.</summary>
+        public static List<string> CheckSavedNightBackdrops()
+        {
+            var problems = new List<string>();
+            foreach (MenuBackdropScenes.Variant v in MenuBackdropScenes.Variants.Where(v => v.Night))
+            {
+                string path = MenuBackdropScenes.ScenePath(v);
+                if (!File.Exists(path)) { problems.Add($"{path}: the scene was not generated"); continue; }
+                LevelLayout level = LevelLayout.FromJson(File.ReadAllText($"{LevelSceneGenerator.LevelsFolder}/{v.LevelId}.json"));
+                if (level.sun?.night == null || level.sun.night.direction.sqrMagnitude < 1e-6f)
+                {
+                    problems.Add($"{path}: {v.LevelId} has no sun.night direction to check the moon against");
+                    continue;
+                }
+                Scene scene = EditorSceneManager.OpenPreviewScene(path);
+                try
+                {
+                    problems.AddRange(CheckNightBackdrop(scene, path, NightMoonColour(), BoulleeLevelStyle.TimeMoonIntensity,
+                        level.sun.night.direction));
+                }
+                finally
+                {
+                    EditorSceneManager.ClosePreviewScene(scene);
+                }
+            }
+            return problems;
+        }
+
+        /// <summary>The moon the night look gives the main light: <see cref="BoulleeNightLight"/>'s own default colour (the
+        /// rig is stripped from the saved backdrop, so it is read from the code, not repeated here).</summary>
+        public static Color NightMoonColour()
+        {
+            var go = new GameObject("BuildSceneGuard_Moon") { hideFlags = HideFlags.HideAndDontSave };
+            try
+            {
+                return new SerializedObject(go.AddComponent<BoulleeNightLight>()).FindProperty("moonColour").colorValue;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        /// <summary>
+        /// The scene's main light (its only root directional light: the rule of BoulleeLevelStyle.MainLight) is on and
+        /// is the moon: colour, intensity, direction. A day light here is what the unsorted search used to leave.
+        /// </summary>
+        public static List<string> CheckNightBackdrop(Scene scene, string label, Color colour, float intensity, Vector3 travel)
+        {
+            Light[] roots = scene.GetRootGameObjects().SelectMany(g => g.GetComponents<Light>())
+                .Where(l => l.type == LightType.Directional).ToArray();
+            if (roots.Length != 1)
+                return new List<string> { $"{label}: {roots.Length} root directional lights, expected exactly one main light in this scene" };
+            Light main = roots[0];
+            var problems = new List<string>();
+            string at = $"{label}: main light '{main.name}'";
+            if (!main.enabled || !main.gameObject.activeSelf) problems.Add($"{at} is off");
+            float dc = Mathf.Abs(main.color.r - colour.r) + Mathf.Abs(main.color.g - colour.g) + Mathf.Abs(main.color.b - colour.b);
+            if (!(dc < ColourTolerance)) problems.Add($"{at} colour {main.color}, the night moon is {colour}");
+            if (!(Mathf.Abs(main.intensity - intensity) <= IntensityTolerance)) problems.Add($"{at} intensity {main.intensity}, the night moon is {intensity}");
+            float angle = Vector3.Angle(main.transform.forward, travel);
+            if (!(angle < AngleTolerance)) problems.Add($"{at} points {main.transform.forward}, {angle:F2} degrees off the night direction {travel.normalized}");
+            return problems;
         }
 
         /// <summary>Invalid for null and for assets (a prefab asset's objects are in no scene).</summary>
