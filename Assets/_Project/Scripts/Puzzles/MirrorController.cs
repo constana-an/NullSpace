@@ -62,6 +62,8 @@ namespace NullSpace.Puzzles
         /// at night). Always a vector; at night it may be a reflection that does not count as light (<see cref="HasLight"/>).
         /// </summary>
         public Vector3 CurrentLight => LightAt(Yaw);
+        /// <summary>The mirror plate's pivot (its centre), for looks that point at the mirror.</summary>
+        public Transform PlatePivot => platePivot;
         /// <summary>Ch5 night §2.2: the plate catches light at the current yaw (always true by day and in day-only levels).</summary>
         public bool HasLight => HasLightAt(Yaw);
         /// <summary>The level time the mirror reflects (Day unless the night director set it).</summary>

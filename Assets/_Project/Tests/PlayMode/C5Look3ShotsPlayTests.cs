@@ -162,7 +162,10 @@ namespace NullSpace.Tests.PlayMode
             interaction.RefreshTarget();
             Assert.AreSame(crank, interaction.CurrentTarget, $"{name}: the crosshair is on {p[2]}");
             Assert.IsTrue(interaction.TryInteract() && crank.IsGrabbed, $"{name}: {p[2]} grabbed ({mirror.LastResult})");
-            yield return WaitSeconds(1f);   // whatever the grab itself does to the view has settled
+            yield return WaitSeconds(0.2f);
+            for (float t = 0f; Camera.Guiding && t < 3f; t += 0.1f) yield return WaitSeconds(0.1f);   // the grab's guided look ran
+            yield return WaitSeconds(0.5f);
+            Debug.Log($"[C5Look3Shots] {name}: guide completed {Camera.GuideCompleted} pitch {Camera.Pitch:F1}");
             for (int k = 0; k < frames; k++)
             {
                 mirror.TurnBy(Mathf.Lerp(mirror.YawMin, mirror.YawMax, k / (frames - 1f)) - mirror.Yaw);

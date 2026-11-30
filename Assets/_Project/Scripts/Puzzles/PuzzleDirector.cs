@@ -206,6 +206,8 @@ namespace NullSpace.Puzzles
             m_Goals.AddRange(FindObjectsByType<GoalZone>(FindObjectsSortMode.None));
             // Stuck hint (2026-11-14): judged at runtime from the live level, no scene data.
             if (GetComponent<StuckDetector>() == null) gameObject.AddComponent<StuckDetector>();
+            // Mirror crank framing (c5-look3 r3): a one-off guided look when a crank with a guide row is grabbed.
+            if (graph.Layout != null) MirrorCrankGuide.AttachAll(graph.Layout.levelId);
             // Chapter outro (2026-11-18): the camera move at a chapter's last goal, runtime only.
             m_Outro = GetComponent<ChapterOutroDirector>();
             if (m_Outro == null) m_Outro = gameObject.AddComponent<ChapterOutroDirector>();

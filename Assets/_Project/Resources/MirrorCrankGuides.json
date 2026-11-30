@@ -1,0 +1,11 @@
+{
+  "_comment": "c5-look3 r3 (lead 2026-11-30): where the view turns once, at the moment a crank is grabbed (MirrorCrankGuide). World points; the mirror itself is its plate pivot. wheelLow = also keep the crank's wheel low in the frame. A crank without a row gets no guide: Crank_H_W / Crank_H_E / Crank_H_N (H's west / east / north cranks) and Crank_D_Far have no frame with the mirror and a landing from their stands (see the c5-look3 r3 report).",
+  "guides": [
+    { "level": "Level_C5_Monument", "mirror": "M_H", "crank": "Crank_H_Island", "landing": [0.0, 0.0, 8.0], "wheelLow": false, "wheelHeight": 1.0,
+      "note": "the north landing (day S_HN, night S_HN_N); the wheel cannot be in frame with the high mirror from the island stand" },
+    { "level": "Level_C5_Monument", "mirror": "M_D", "crank": "Crank_D_Near", "landing": [-4.6, -16.0, 0.0], "wheelLow": true, "wheelHeight": 1.0,
+      "note": "the crypt floor S_D under the slit" },
+    { "level": "Level_C5_Monument", "mirror": "M_N", "crank": "Crank_N_S", "landing": [0.0, 0.0, 89.5], "wheelLow": true, "wheelHeight": 1.0,
+      "note": "the near light surface S_NL" }
+  ]
+}
