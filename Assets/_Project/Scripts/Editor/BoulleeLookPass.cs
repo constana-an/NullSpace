@@ -36,6 +36,7 @@ namespace NullSpace.EditorTools
             StarChart(ctx, compiled);
             BoxPassage(ctx);
             HatchGlow(ctx, compiled);
+            NightFinale(ctx, compiled);
         }
 
         /// <summary>W3: the hatch the beam falls through, the light's figure, </summary>
@@ -51,16 +52,42 @@ namespace NullSpace.EditorTools
             mat.SetFloat("_Radial", 0f);
             mat.SetFloat("_Falloff", 3.2f);
             mat.SetFloat("_Level", 1f);
-            mat.SetColor("_Color", new Color(1.5f, 1.2f, 0.8f, 1f));
+            // r3 (user): the brightest point is the hatch's far inner lip, brighter than the white lectern beside it
+            mat.SetColor("_Color", new Color(1.9f, 1.5f, 0.98f, 1f));
             EditorUtility.SetDirty(mat);
+            Material sideMat = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Art_Boullee_HatchGlowSide", GlowShader);
+            sideMat.SetFloat("_Radial", 0f);
+            sideMat.SetFloat("_Falloff", 2.2f);
+            sideMat.SetFloat("_Level", 1f);
+            sideMat.SetColor("_Color", new Color(0.95f, 0.74f, 0.46f, 1f));
+            EditorUtility.SetDirty(sideMat);
             var root = new GameObject(HatchGlowName);
             root.transform.SetParent(room, false);
-            Renderer wall = Draw("Wall", root.transform, "Quad.fbx", mat), lip = Draw("Lip", root.transform, "Quad.fbx", mat);
-            wall.enabled = lip.enabled = false;
+            Renderer wall = Draw("Wall", root.transform, "Quad.fbx", mat), lip = Draw("Lip", root.transform, "Quad.fbx", mat),
+                side = Draw("Side", root.transform, "Quad.fbx", sideMat);
+            wall.enabled = lip.enabled = side.enabled = false;
             Vector3 sun = ctx.Level.sun.direction;
+            FigureLayout figLayout = ctx.Level.figures.First(f => f.id == HatchFigure);
             root.AddComponent<BoulleeHatchGlow>().Configure(fig, shell, wall, lip, new Vector3(sun.x, 0f, sun.z).normalized,
-                ctx.Level.Room(HatchRoom).wallThickness);
+                ctx.Level.Room(HatchRoom).wallThickness, side, figLayout.eye);
             Debug.Log($"[BoulleeLookPass] {ctx.Level.levelId}: {HatchFigure} lights its far lip when it lies in the floor");
+        }
+
+        /// <summary>r3 (N5 night ending): the star map becomes the sphere hall's lamp (BoulleeNightFinale).</summary>
+        static void NightFinale(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
+        {
+            if (!compiled.ContainsKey("Room_N5") || !ctx.Rooms.TryGetValue("Room_N5", out Transform room) || !ctx.Level.HasNightGoal) return;
+            RoomLayout n5 = ctx.Level.Room("Room_N5");
+            Vector3 disc = room.TransformPoint(ctx.Level.nightGoal.center);
+            Vector3 lamp = disc + Vector3.up * 0.6f;
+            // far enough to reach the hall's farthest wall from the lamp (the room box's far corner)
+            Vector3 c = room.position + Vector3.up * (n5.size.y * 0.5f);
+            Vector3 h = n5.size * 0.5f;
+            float wall = (new Vector3(Mathf.Abs(lamp.x - c.x) + h.x, Mathf.Abs(lamp.y - c.y) + h.y, Mathf.Abs(lamp.z - c.z) + h.z)).magnitude;
+            var go = new GameObject(BoulleeNightFinale.ObjectName);
+            go.transform.SetParent(room, false);
+            go.AddComponent<BoulleeNightFinale>().Configure(lamp, wall);
+            Debug.Log($"[BoulleeLookPass] {ctx.Level.levelId}: night finale lamp at {lamp}, reach {wall:F1} m");
         }
 
         static T[] InScene<T>(LevelBuildContext ctx) where T : Component =>

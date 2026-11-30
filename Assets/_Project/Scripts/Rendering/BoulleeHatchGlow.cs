@@ -12,18 +12,23 @@ namespace NullSpace.Rendering
     /// </summary>
     public sealed class BoulleeHatchGlow : MonoBehaviour
     {
-        /// <summary>How deep (m below the floor's top) the lit band of the far wall reaches.</summary>
-        public const float Depth = 0.7f;
+        /// <summary>The lit throat reaches the slab's whole thickness (the film sits at its outer face) plus a little.</summary>
+        public const float ExtraDepth = 0.02f;
 
         [SerializeField] AnamorphFigure figure;
         [SerializeField] RoomShell room;
         [SerializeField] Renderer wall;     // the far wall's lit band, bright at the lip
         [SerializeField] Renderer lip;      // a thin line on the floor along the far edge
+        [SerializeField] Renderer side;     // r3: the throat wall the eye sees, a dimmer bounce off the far lip
+        [SerializeField] Vector3 eye;       // the figure's eye point (picks which side wall faces the viewer)
         [SerializeField] Vector3 sunTravel = Vector3.forward;
         [SerializeField] float floorHalf = 0.125f;
 
-        public void Configure(AnamorphFigure hatch, RoomShell shell, Renderer wallBand, Renderer lipLine, Vector3 sunDirection, float wallThickness)
+        public void Configure(AnamorphFigure hatch, RoomShell shell, Renderer wallBand, Renderer lipLine, Vector3 sunDirection, float wallThickness,
+            Renderer sideWall = null, Vector3 eyePoint = default)
         {
+            side = sideWall;
+            eye = eyePoint;
             figure = hatch;
             room = shell;
             wall = wallBand;
@@ -46,21 +51,39 @@ namespace NullSpace.Rendering
             return best;
         }
 
+        /// <summary>Of the two edge directions across <paramref name="far"/>, the one away from the eye: the throat wall
+        /// there faces the viewer.</summary>
+        public static Vector3 SideAwayFrom(Vector3 far, Vector3 right, Vector3 up, Vector3 centre, Vector3 eyePoint)
+        {
+            Vector3 a = Mathf.Abs(Vector3.Dot(far, up)) > 0.5f ? right : up;
+            return Vector3.Dot(a, eyePoint - centre) > 0f ? -a : a;
+        }
+
         void LateUpdate()
         {
             bool on = IsOn;
             if (wall != null && wall.enabled != on) wall.enabled = on;
             if (lip != null && lip.enabled != on) lip.enabled = on;
+            if (side != null && side.enabled != on) side.enabled = on;
             if (!on) return;
             DoorFrame f = room.GetDoorFrame(figure.SocketId);
             Vector3 e = FarEdge(f.Right, f.Up, sunTravel);
             bool alongUp = Mathf.Abs(Vector3.Dot(e, f.Up)) > 0.5f;
             float half = alongUp ? f.Height * 0.5f : f.Width * 0.5f, across = alongUp ? f.Width : f.Height;
             Vector3 top = f.Center + e * half - f.Normal * floorHalf;       // the far lip, on the floor's top
+            float depth = floorHalf * 2f + ExtraDepth;
             if (wall != null)
             {
-                wall.transform.SetPositionAndRotation(top + f.Normal * (Depth * 0.5f), Quaternion.LookRotation(e, f.Normal));
-                wall.transform.localScale = new Vector3(across, Depth, 1f);
+                wall.transform.SetPositionAndRotation(top - e * 0.003f + f.Normal * (depth * 0.5f), Quaternion.LookRotation(e, f.Normal));
+                wall.transform.localScale = new Vector3(across, depth, 1f);
+            }
+            if (side != null)
+            {
+                Vector3 s = SideAwayFrom(e, f.Right, f.Up, f.Center, eye);
+                float sideHalf = alongUp ? f.Width * 0.5f : f.Height * 0.5f;
+                Vector3 sTop = f.Center + s * sideHalf - f.Normal * floorHalf;
+                side.transform.SetPositionAndRotation(sTop - s * 0.003f + f.Normal * (depth * 0.5f), Quaternion.LookRotation(s, f.Normal));
+                side.transform.localScale = new Vector3(half * 2f, depth, 1f);
             }
             if (lip != null)
             {
