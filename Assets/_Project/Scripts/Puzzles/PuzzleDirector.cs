@@ -390,10 +390,10 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>
-        /// The chapter-complete screen may offer "return to the hall": the level has a return point and the completion was
-        /// the day goal (the night ending keeps its screen as it was).
+        /// The chapter-complete screen may offer "return to the hall": the level has a return point. Both endings offer it
+        /// (user 2026-11-29: the night one too; the player comes back still at night, stars and latches kept).
         /// </summary>
-        public bool CanReturnToExplore => State == PuzzleState.Complete && !NightEnding && !m_ResetPending
+        public bool CanReturnToExplore => State == PuzzleState.Complete && !m_ResetPending
                                           && ReturnCheckpoint != null;
 
         /// <summary>Returns to the hall so far (tests).</summary>

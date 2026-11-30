@@ -24,7 +24,7 @@ namespace NullSpace.Puzzles
     ///  - <b>Load</b>: in <c>Start</c> (after <see cref="PuzzleDirector"/> took the level-start snapshot, before the first
     ///    frame renders) a stored checkpoint of this level with the same layout hash is applied through
     ///    <see cref="PuzzleDirector.RestoreCheckpoint"/>. Anything wrong → one warning, level start.
-    ///  - <b>Clear</b>: level completion (except the day ending of a level with a <see cref="PostGameReturn"/> point,
+    ///  - <b>Clear</b>: level completion (except either ending of a level with a <see cref="PostGameReturn"/> point,
     ///    which saves the completed world on that checkpoint instead, and saves it again when the player returns there);
     ///    "play again" from that completion screen; restart level (<see cref="PuzzleDirector.RequestRestart"/>); New Game
     ///    (<see cref="LevelFlow.NewGame"/>).
@@ -224,11 +224,11 @@ namespace NullSpace.Puzzles
             Debug.Log($"[Checkpoint] Cleared on completion of {LevelId}");
         }
 
-        /// <summary>The return point's volume for a completion through <paramref name="goal"/>; null = clear as before.</summary>
+        /// <summary>The return point's volume for a completion through <paramref name="goal"/> (either ending, user
+        /// 2026-11-29); null = clear as before.</summary>
         Volume ReturnVolume(GoalZone goal)
         {
-            NightDirector night = NightDirector.Active;
-            if (goal == null || (night != null && goal == night.NightGoal)) return null; // the night ending is unchanged
+            if (goal == null) return null;
             string id = PostGameReturn.CheckpointFor(Layout.levelId);
             return id != null ? m_Volumes.Find(v => v.Layout.id == id) : null;
         }

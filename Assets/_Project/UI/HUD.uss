@@ -242,6 +242,18 @@
     display: flex;
 }
 
+/* Not playing (completion, outro, completion screen, reset fade, ending): no gameplay panel over the picture. */
+.hud--cinematic #crosshair-layer,
+.hud--cinematic #prompt-layer,
+.hud--cinematic #lock-layer,
+.hud--cinematic #toast-layer,
+.hud--cinematic #zone-banner-layer,
+.hud--cinematic #stuck-layer,
+.hud--cinematic #rotate-layer,
+.hud--cinematic #scanner-layer {
+    display: none;
+}
+
 /* Chapter 5 (MonumentPlanView): the plan over the north-south section. */
 .scanner-map--monument {
     height: 440px;

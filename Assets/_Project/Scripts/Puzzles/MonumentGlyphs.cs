@@ -18,6 +18,16 @@ namespace NullSpace.Puzzles
         /// <summary>The moon motif lit: cold moon white (HDR, blooms).</summary>
         public static readonly Color MoonLit = new Color(1.5f, 1.85f, 2.6f, 1f);
 
+        /// <summary>Unlit brass inlay (user 2026-11-29: inlaid metal, not painted tape): dark bronze, metallic, lit by the
+        /// room (URP Lit).</summary>
+        public static readonly Color BrassDark = new Color(0.13f, 0.095f, 0.06f, 1f);
+        /// <summary>A lit brass inlay: the chapter's gilt bronze (<c>ChapterView.Accent(5)</c>, #C89B54), unlit so it glows.</summary>
+        public static readonly Color BrassLit = new Color(0.784f, 0.608f, 0.329f, 1f) * 1.25f;
+        /// <summary>The groove the inlay sits in: deeper than <see cref="Carved"/>.</summary>
+        public static readonly Color Groove = new Color(0.10f, 0.10f, 0.12f, 1f);
+        /// <summary>A carved motif's floor: stone in the groove's shade (only its upper lip shows the dark groove).</summary>
+        public static readonly Color CarvedFloor = new Color(0.46f, 0.44f, 0.41f, 1f);
+
         /// <summary>Lift off the wall face, metres (no z-fighting, reads as inlaid).</summary>
         public const float Lift = 0.012f;
 
@@ -89,6 +99,35 @@ namespace NullSpace.Puzzles
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             return renderer;
+        }
+
+        /// <summary>A metallic URP Lit material (dark brass), null without URP.</summary>
+        public static Material Metal(string name, Color color)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) return null;
+            var m = new Material(shader) { name = name };
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Metallic", 1f);
+            m.SetFloat("_Smoothness", 0.45f);
+            return m;
+        }
+
+        /// <summary>
+        /// A brass strip <paramref name="width"/> × <paramref name="height"/>, <paramref name="depth"/> proud of the wall, in
+        /// a dark groove a little larger: renderer-only, children of <paramref name="parent"/>. Returns the strip.
+        /// </summary>
+        public static MeshRenderer Inlay(Transform parent, string name, float width, float height, float depth, Material brass,
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp)
+        {
+            Place(parent, name + "_Groove", Bar(width + 0.03f, height + 0.03f), Unlit("MAT_" + name + "_Groove", Groove),
+                localFace + localNormal * (Lift * 0.5f), localNormal, localUp);
+            MeshRenderer strip = Place(parent, name, Resources.GetBuiltinResource<Mesh>("Cube.fbx"), brass,
+                localFace + localNormal * (depth * 0.5f), localNormal, localUp);
+            strip.transform.localScale = new Vector3(width, height, depth);
+            strip.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            strip.receiveShadows = true;
+            return strip;
         }
 
         public static void SetColor(Renderer renderer, Color color)

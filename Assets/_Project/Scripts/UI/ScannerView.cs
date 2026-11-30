@@ -36,6 +36,7 @@ namespace NullSpace.UI
 
         /// <summary>Toggled by the Scan action.</summary>
         public bool Open { get; set; }
+        PuzzleDirector m_Puzzle;
         /// <summary>Ch4 §5.2: list or floor-plan page (only levels with zones have the plan).</summary>
         public ScannerPage Page { get; set; }
         /// <summary>The level has zones: location line, zone-grouped lists, row cap, floor plan (Ch4 §3.2 / §5.2).</summary>
@@ -118,6 +119,7 @@ namespace NullSpace.UI
         {
             if (graph == null) graph = FindAnyObjectByType<RoomGraphManager>();
             if (connect == null) connect = FindAnyObjectByType<ConnectController>();
+            m_Puzzle = FindAnyObjectByType<PuzzleDirector>();
             m_Fold = FindAnyObjectByType<FoldController>();
             if (input == null) input = FindAnyObjectByType<PlayerInputController>();
             if (input != null) input.ScanToggled += Toggle;
@@ -172,6 +174,9 @@ namespace NullSpace.UI
 
         void Update()
         {
+            // Closed when play stops (completion, outro, reset, ending): it never sits over the completion band, and is
+            // not left open behind the player's back when they return to the hall (2026-11-29).
+            if (Open && m_Puzzle != null && m_Puzzle.State is PuzzleState.Completing or PuzzleState.Complete or PuzzleState.Ending) { Open = false; Page = ScannerPage.List; }
             bool visible = IsVisible;
             m_Panel?.EnableInClassList(VisibleClass, visible);
             bool map = ShowingMap;

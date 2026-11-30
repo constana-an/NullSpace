@@ -41,13 +41,42 @@ namespace NullSpace.Core
         /// <see cref="LanguageChanged"/> on every change so visible UI retranslates at once.</summary>
         public static UiLanguage Language
         {
-            get => GameSettings.Language;
+            get => s_InMemory ? s_MemoryLanguage : GameSettings.Language;
             set
             {
-                if (GameSettings.Language == value) return;
-                GameSettings.Language = value;
+                if (Language == value) return;
+                if (s_InMemory) s_MemoryLanguage = value;
+                else GameSettings.Language = value;
                 LanguageChanged?.Invoke();
             }
+        }
+
+        static bool s_InMemory;
+        static UiLanguage s_MemoryLanguage;
+
+        /// <summary>True while <see cref="UseInMemoryLanguage"/> holds the language.</summary>
+        public static bool LanguageInMemory => s_InMemory;
+
+        /// <summary>
+        /// Tests (2026-11-29): from now on <see cref="Language"/> lives in memory only, starting at
+        /// <paramref name="language"/>; PlayerPrefs (the player's own choice, shared by every Editor of this product)
+        /// is neither read nor written until <see cref="ReleaseInMemoryLanguage"/>.
+        /// </summary>
+        public static void UseInMemoryLanguage(UiLanguage language)
+        {
+            UiLanguage before = Language;
+            s_InMemory = true;
+            s_MemoryLanguage = language;
+            if (before != language) LanguageChanged?.Invoke();
+        }
+
+        /// <summary>Back to the persisted language.</summary>
+        public static void ReleaseInMemoryLanguage()
+        {
+            if (!s_InMemory) return;
+            UiLanguage before = s_MemoryLanguage;
+            s_InMemory = false;
+            if (before != Language) LanguageChanged?.Invoke();
         }
 
         /// <summary>Raised after <see cref="Language"/> changed; every visible view re-renders its copy.</summary>

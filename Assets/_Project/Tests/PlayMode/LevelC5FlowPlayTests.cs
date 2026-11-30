@@ -94,7 +94,10 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreNotEqual(start, solved);
             StringAssert.Contains("F_S1,F_S2,F_W1", solved);
             StringAssert.Contains("M_H=30.00", solved);
+            Object.FindAnyObjectByType<ScannerView>().Open = true; // must not stay over the outro / completion band
             yield return CompleteAt(DayGoal, night: false);
+            HudCinematicPlayTests.AssertHidden(Hud, true, "on the completion band");
+            Assert.IsFalse(Object.FindAnyObjectByType<ScannerView>().IsVisible);
             Assert.IsTrue(Menu.ReturnToExploreVisible, "the day ending offers the hall");
             Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch5"), "the chapter is completed as before");
             Assert.IsTrue(CheckpointStored(out _), "the completed world is kept as the hall checkpoint");
@@ -106,6 +109,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(Puzzle.Outro.IsPlaying, "the camera is back on the player");
             yield return WaitSeconds(0.3f);
             Assert.AreEqual("Room_H1", RoomName);
+            HudCinematicPlayTests.AssertHidden(Hud, false, "back in the hall");
             Assert.Less(Vector3.Distance(Motor.FeetPosition, HallSpawn), 0.6f, $"on the south platform (feet {Motor.FeetPosition})");
             Assert.AreEqual(2, Latches.LatchedCount, "the mechanisms stay");
             Assert.AreEqual(solved, World(), "every solved puzzle stays");
@@ -177,17 +181,85 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
-        public IEnumerator NightEnding_IsUnchanged_NoReturn_CheckpointCleared()
+        public IEnumerator NightEnding_ReturnToHall_StaysNight_KeepsStars_AndContinueLandsInTheHall()
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            Night.SetTimeForTest(TimeOfDay.Night);
+            Night.LightStarForTest("Star_E");
+            yield return CompleteAt(NightGoal, night: true);
+            Assert.IsTrue(GameProgress.Current.C5NightEnding, "the night ending is recorded as before");
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch5"));
+            Assert.IsTrue(Menu.ReturnToExploreVisible, "the night ending offers the hall too");
+            Assert.IsTrue(CheckpointStored(out string saved));
+            StringAssert.Contains("\"cp_h\"", saved);
+
+            Menu.ChooseReturnToExplore();
+            yield return WaitUntil(() => Puzzle.ReturnCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.AreEqual(1, Puzzle.ReturnCount);
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual("Room_H1", RoomName);
+            Assert.Less(Vector3.Distance(Motor.FeetPosition, HallSpawn), 0.6f);
+            Assert.AreEqual(TimeOfDay.Night, Night.Current, "still night");
+            CollectionAssert.AreEqual(new[] { "Star_E" }, Night.Stars.Sorted());
+            Assert.AreEqual(3, Latches.LatchedCount);
+            yield return WaitSeconds(2f);
+            Assert.AreEqual(1, Puzzle.CompletionCount, "no second ending from the platform");
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+
+            yield return LoadAndSettle(); // quit + Continue
+            Assert.AreEqual("cp_h", Checkpoints.LoadedCheckpoint);
+            Assert.AreEqual("Room_H1", RoomName);
+            Assert.AreEqual(TimeOfDay.Night, Night.Current);
+            CollectionAssert.AreEqual(new[] { "Star_E" }, Night.Stars.Sorted());
+            Assert.AreEqual(3, Latches.LatchedCount);
+            Assert.IsTrue(GameProgress.Current.C5NightEnding);
+        }
+
+        [UnityTest, AllowStuck("teleported to the goals")]
+        public IEnumerator NightThenDay_AndDayThenNight_BothEndingsFromTheHall()
         {
             yield return LoadAndSettle();
             Latch(LevelC5NightAutoplay.Locks);
             yield return CompleteAt(NightGoal, night: true);
-            Assert.IsFalse(Menu.ReturnToExploreVisible, "the night ending keeps its screen");
-            Assert.IsFalse(Puzzle.CanReturnToExplore);
             Menu.ChooseReturnToExplore();
-            yield return WaitSeconds(0.5f);
-            Assert.AreEqual(PuzzleState.Complete, Puzzle.State, "ignored");
-            Assert.IsFalse(File.Exists(CheckpointStore.FilePath), "cleared on completion as before");
+            yield return WaitUntil(() => Puzzle.ReturnCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
+            // …then the day goal (reached at night here): the day screen, still offering the hall.
+            yield return CompleteAt(DayGoal, night: false);
+            Assert.AreEqual(2, Puzzle.CompletionCount);
+            Assert.IsTrue(GameProgress.Current.C5NightEnding, "the night record stays");
+            Assert.IsTrue(Menu.ReturnToExploreVisible);
+            Menu.ChooseReturnToExplore();
+            yield return WaitUntil(() => Puzzle.ReturnCount == 2 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.AreEqual(2, Puzzle.ReturnCount);
+            Assert.AreEqual(3, Latches.LatchedCount);
+            // …and the night one again.
+            yield return CompleteAt(NightGoal, night: true);
+            Assert.AreEqual(3, Puzzle.CompletionCount);
+            Assert.IsTrue(Menu.ReturnToExploreVisible);
+            Menu.ChooseReturnToExplore();
+            yield return WaitUntil(() => Puzzle.ReturnCount == 3 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.AreEqual(TimeOfDay.Night, Night.Current);
+            Assert.IsTrue(CheckpointStored(out _));
+        }
+
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator NightEnding_ReplayFromStart_ClearsEverything_ButKeepsTheRecord()
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            Night.SetTimeForTest(TimeOfDay.Night);
+            Night.LightStarForTest("Star_E");
+            yield return CompleteAt(NightGoal, night: true);
+            Menu.ChooseReplayFromStart();
+            yield return WaitUntil(() => Puzzle.ResetCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.AreEqual(1, Puzzle.ResetCount);
+            Assert.IsFalse(File.Exists(CheckpointStore.FilePath));
+            Assert.AreEqual(TimeOfDay.Day, Night.Current);
+            Assert.AreEqual(0, Night.Stars.Count);
+            Assert.AreEqual(0, Latches.LatchedCount);
+            Assert.IsFalse(Puzzle.NightEnding);
+            Assert.IsTrue(GameProgress.Current.C5NightEnding, "the ending's record (night menu) is kept");
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
@@ -435,14 +507,15 @@ namespace NullSpace.Tests.PlayMode
             // Geography: the west wing's tick lies west of the east wing's.
             MeshRenderer west = marks.Ticks[marks.Locks.ToList().IndexOf("Sensor_W4")], east = marks.Ticks[marks.Locks.ToList().IndexOf("Plate_E5")];
             Assert.Less(west.bounds.center.x, east.bounds.center.x);
-            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.Carved)) && Is(marks.Moon, MonumentGlyphs.Carved), "all carved at the start");
+            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.BrassDark)) && Is(marks.Moon, MonumentGlyphs.CarvedFloor), "all dark at the start");
+            Assert.IsTrue(marks.Ticks.All(t => t.sharedMaterial.shader.name == "Universal Render Pipeline/Lit" && t.sharedMaterial.GetFloat("_Metallic") > 0.9f), "inlaid metal, not paint");
 
             Latch("Sensor_W4");
             yield return null;
             yield return null;
-            Assert.IsTrue(Is(west, MonumentGlyphs.SunLit));
-            Assert.IsTrue(Is(east, MonumentGlyphs.Carved));
-            Assert.IsTrue(Is(marks.Moon, MonumentGlyphs.Carved));
+            Assert.IsTrue(Is(west, MonumentGlyphs.BrassLit));
+            Assert.IsTrue(Is(east, MonumentGlyphs.BrassDark));
+            Assert.IsTrue(Is(marks.Moon, MonumentGlyphs.CarvedFloor));
             Assert.IsFalse(marks.AllLatched);
 
             // Near the crypt door by day: which wings are still unlit.
@@ -461,7 +534,7 @@ namespace NullSpace.Tests.PlayMode
             yield return null;
             Assert.AreEqual(1, marks.AllLitCount);
             Assert.IsTrue(marks.AllLatched);
-            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.SunLit)));
+            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.BrassLit)));
             Assert.IsTrue(Is(marks.Moon, MonumentGlyphs.MoonLit), "the crypt door's crescent lights");
             Assert.AreEqual("All three mechanisms are lit. Return to the hall through the crypt door and night will fall.", Hud.ToastText);
             UiText.Language = UiLanguage.Chinese;
@@ -480,7 +553,7 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitUntil(() => Puzzle.ResetCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
             Assert.AreEqual(1, Puzzle.ResetCount);
             yield return null;
-            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.Carved)) && Is(marks.Moon, MonumentGlyphs.Carved));
+            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.BrassDark)) && Is(marks.Moon, MonumentGlyphs.CarvedFloor));
             Assert.AreEqual(1, marks.AllLitCount);
         }
 

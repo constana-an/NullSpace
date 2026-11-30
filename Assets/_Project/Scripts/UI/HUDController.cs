@@ -100,9 +100,20 @@ namespace NullSpace.UI
         /// <summary>The ROTATE / CONNECT / FOLD mode line while it is shown (tests).</summary>
         public string ModeHintText => m_Hint != null && m_Hint.ClassListContains(HintVisibleClass) ? m_Hint.text : "";
 
+        /// <summary>Applied to the HUD root while the puzzle is not being played (completion, chapter outro, completion
+        /// screen, reset fade, ending): every gameplay panel (crosshair, prompts, toasts, banners, mode lines, scanner)
+        /// is hidden so nothing sits over the outro or the completion band (2026-11-29, all chapters).</summary>
+        public const string CinematicClass = "hud--cinematic";
+
+        /// <summary>True while <see cref="CinematicClass"/> hides the gameplay panels (tests).</summary>
+        public bool GameplayHidden { get; private set; }
+
+        VisualElement m_Root;
+
         void OnEnable()
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
+            m_Root = root;
             m_Prompt = root.Q<Label>("prompt");
             m_Hint = root.Q<Label>("rotate-hint");
             m_Toast = root.Q("toast");
@@ -282,6 +293,12 @@ namespace NullSpace.UI
 
         void Update()
         {
+            bool cinematic = puzzle != null && puzzle.State is PuzzleState.Completing or PuzzleState.Complete or PuzzleState.Ending; // not the brief Reset fade
+            if (cinematic != GameplayHidden)
+            {
+                GameplayHidden = cinematic;
+                m_Root?.EnableInClassList(CinematicClass, cinematic);
+            }
             RotateMode mode = rotation != null ? rotation.Mode : RotateMode.Idle;
             RoomScaleMode scaleMode = m_Scale != null ? m_Scale.Mode : RoomScaleMode.Idle;
             if (scaleMode != RoomScaleMode.Idle && mode == RotateMode.Idle) mode = RotateMode.Rotating; // modal like ROTATE

@@ -72,6 +72,7 @@ namespace NullSpace.Puzzles
         readonly List<MeshRenderer> m_Ticks = new List<MeshRenderer>();
         MeshRenderer m_Moon;
         PowerLatch m_Latch;
+        Material m_BrassDark, m_BrassLit;
         PlayerMotor m_Player;
         PuzzleDirector m_Puzzle;
         Transform m_Door;
@@ -140,19 +141,26 @@ namespace NullSpace.Puzzles
                 order.Add((id, zone, along));
             }
             order.Sort((a, b) => a.along.CompareTo(b.along));
-            Mesh tick = MonumentGlyphs.Bar(0.075f, 0.42f);
+            // Inlaid brass strips in dark grooves (user 2026-11-29: not painted tape): dark bronze metal until their lock
+            // latches, then the chapter's gilt, unlit.
+            Vector3 faceFlush = face - (-outward) * MonumentGlyphs.Lift; // the wall face itself
+            m_BrassDark = MonumentGlyphs.Metal("MAT_NightLock_BrassDark", MonumentGlyphs.BrassDark);
+            m_BrassLit = MonumentGlyphs.Unlit("MAT_NightLock_BrassLit", MonumentGlyphs.BrassLit);
             for (int i = 0; i < order.Count; i++)
             {
                 m_Locks.Add(order[i].id);
                 m_Zones.Add(order[i].zone);
-                Vector3 at = face + side * (halfWidth + 0.8f + 0.26f * i) + up * 1.5f;
-                m_Ticks.Add(MonumentGlyphs.Place(root, "NightLock_" + order[i].id, tick,
-                    MonumentGlyphs.Unlit("MAT_NightLock_" + order[i].id, MonumentGlyphs.Carved), at, -outward, up));
+                Vector3 at = faceFlush + side * (halfWidth + 0.8f + 0.26f * i) + up * 1.5f;
+                m_Ticks.Add(MonumentGlyphs.Inlay(root, "NightLock_" + order[i].id, 0.06f, 0.42f, 0.014f, m_BrassDark, at, -outward, up));
             }
-            // Clear above the nameplate and the pediment the Boullée style puts on it.
-            m_Moon = MonumentGlyphs.Place(root, "NightLock_Moon", MonumentGlyphs.Crescent(0.36f),
-                MonumentGlyphs.Unlit("MAT_NightLock_Moon", MonumentGlyphs.Carved),
-                face + up * (height + 1.95f), -outward, up);
+            // Clear above the nameplate and the pediment the Boullée style puts on it. Cut into the stone: a dark groove
+            // with the crescent's floor set a little low inside it, so the shadow sits on the upper lip.
+            Vector3 moonAt = face + up * (height + 1.95f);
+            MonumentGlyphs.Place(root, "NightLock_Moon_Groove", MonumentGlyphs.Crescent(0.38f),
+                MonumentGlyphs.Unlit("MAT_NightLock_Moon_Groove", MonumentGlyphs.Groove), moonAt - (-outward) * (MonumentGlyphs.Lift * 0.5f), -outward, up);
+            m_Moon = MonumentGlyphs.Place(root, "NightLock_Moon", MonumentGlyphs.Crescent(0.34f),
+                MonumentGlyphs.Unlit("MAT_NightLock_Moon", MonumentGlyphs.CarvedFloor),
+                moonAt - up * 0.022f + side * 0.008f, -outward, up);
             Refresh();
         }
 
@@ -216,10 +224,10 @@ namespace NullSpace.Puzzles
             {
                 bool on = IsLatched(m_Locks[i]);
                 if (on) latched++;
-                MonumentGlyphs.SetColor(m_Ticks[i], on ? MonumentGlyphs.SunLit : MonumentGlyphs.Carved);
+                if (m_Ticks[i] != null) m_Ticks[i].sharedMaterial = on ? m_BrassLit : m_BrassDark;
             }
             AllLatched = m_Locks.Count > 0 && latched == m_Locks.Count;
-            MonumentGlyphs.SetColor(m_Moon, AllLatched ? MonumentGlyphs.MoonLit : MonumentGlyphs.Carved);
+            MonumentGlyphs.SetColor(m_Moon, AllLatched ? MonumentGlyphs.MoonLit : MonumentGlyphs.CarvedFloor);
             return latched;
         }
 
