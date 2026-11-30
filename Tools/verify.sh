@@ -6,10 +6,21 @@
 #   Tools/verify.sh play       generate + EditMode + PlayMode without the [Exhaustive] robot tests (core + main solutions)
 #   Tools/verify.sh full       the same with every [Exhaustive] test: the release gate (milestones, shared runtime)
 #   Tools/verify.sh play-only  generate + PlayMode
-#   FILTER=NullSpace.Tests.PlayMode.ObjectsPlayTests Tools/verify.sh play-only   (narrow the PlayMode run)
+#   FILTER='^NullSpace\.Tests\.PlayMode\.(ObjectsPlayTests|UndoPlayTests)\.' Tools/verify.sh play-only   (narrow run)
+#       FILTER is a regex that Unity matches, unanchored, against the full name of EVERY node of the test tree, parents
+#       included: 'Language' matched [SetUpFixture] TestLanguageSetUp and ran all 689 tests (2026-11-30). Anchor it.
 #   EXHAUSTIVE=LevelC2 Tools/verify.sh play   also run the [Exhaustive] tests of classes matching that regex (a chapter)
 #   Tools/verify.sh smoke      generate + EditMode (all) + PlayMode smoke set (fast core tests)
-#   PLAY=LevelC3A Tools/verify.sh smoke   smoke + the PlayMode classes whose name starts with LevelC3A
+#   PLAY='LevelC5|Boullee' Tools/verify.sh smoke   smoke + the PlayMode classes whose name starts with any '|' item
+#       (a trailing [A-Za-z0-9_]* on an item is accepted and not needed; no other regex syntax)
+#   Scope guard (Tools/test_filter.py), for smoke and for a given FILTER:
+#     before anything starts (no lock, no Unity): refuses a FILTER that matches a known parent of the whole suite (a
+#       [SetUpFixture] in Tests/PlayMode, the namespaces, the dll) or that it cannot check ('!', ';', bad regex), a
+#       PLAY item that starts no class, and SHARDS > 1 (the shard plan ignores the filter). It knows those causes
+#       only: it reads the sources, not Unity's real test tree, and Python's regex dialect is not .NET's.
+#     after the run: lists every class that ran with its test count; fails if a test that ran does not match the
+#       filter by its own full name, or a PLAY item ran no class. This only REPORTS a too-wide run: it already ran.
+#     Not covered: EditMode (FILTER also narrows it in edit / play), and runs with no FILTER (the whole suite, on purpose).
 #   Tiered policy (CLAUDE.md): new level content -> smoke + its own tests; one mechanic -> smoke + that mechanic's
 #   tests; shared runtime (motor, traversal, RoomGraph, flow, generator) -> `play`; a milestone -> `full`.
 #
@@ -21,13 +32,15 @@
 #                                    sibling copies ../NullSpace-shardN (rsync of this tree + their own Library).
 #   Every run also runs the level solver's Python tests (wrong routes are proved there, not walked by robots).
 #
-# Exit code: 0 = all green; 1 = compile error / generator exception; 2 = test failures; 3 = lock timeout.
+# Exit code: 0 = all green; 1 = compile error / generator exception; 2 = test failures; 3 = lock timeout;
+#            4 = tests green, but what ran is not what was asked for; 64 = bad arguments or refused, nothing started.
 # Requires the Unity Editor for this project to be closed.
 set -u
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.unity/bin:$PATH" UNITY_NON_INTERACTIVE=1 UNITY_NO_BANNER=1 UNITY_NO_CONSENT_PROMPT=1
 t(){ perl -e 'alarm shift; exec @ARGV' "$@" </dev/null; }
 MODE="${1:-edit}"
+FILTER_GIVEN="${FILTER:-}"
 FILTER="${FILTER:-NullSpace}"
 # Fast core PlayMode classes (2026-11-09 timings, ~4 min): movement, traversal, rotation, connect, boxes, each ch3 mechanic.
 SMOKE="PlayerMovementTests|InputHygienePlayTests|DoorFrameSlidePlayTests|ConnectTraversalPlayTests|RoomRotationPlayTests|ObjectsPlayTests|FoldPlayTests|DualAxisPlayTests|LightBeamPlayTests|CutPlayTests|ChaptersV2PlayTests|GreyboxScenePlayTests"
@@ -42,6 +55,18 @@ if [ "$MODE" = full ]; then MODE=play; EXHAUSTIVE='.*'; fi
 export NULLSPACE_TEST_EXHAUSTIVE="$EXHAUSTIVE"
 if [ -z "${SHARDS:-}" ]; then
   SHARDS=1; [ "$MODE" = play ] && [ "$FILTER" = NullSpace ] && SHARDS=3
+fi
+# ---- scope guard, before the lock: a refused run starts nothing ----
+SCOPED=""   # the PlayMode filter to hold the run to; empty = the whole suite was asked for
+case "$MODE" in
+  smoke) SCOPED=$(python3 Tools/test_filter.py smoke "$SMOKE" "$PLAY") || exit 64 ;;
+  play|play-only) SCOPED="$FILTER_GIVEN" ;;
+esac
+if [ -n "$SCOPED" ]; then
+  python3 Tools/test_filter.py preflight "$SCOPED" || exit 64
+  if [ "$SHARDS" -gt 1 ]; then
+    echo "[verify] REFUSED: SHARDS=$SHARDS ignores the filter and would run the whole suite; unset SHARDS"; exit 64
+  fi
 fi
 LOCK="Logs/.verify.lock"
 mkdir -p Logs TestResults
@@ -144,10 +169,7 @@ if [ "$MODE" = edit ] || [ "$MODE" = play ] || [ "$MODE" = smoke ]; then
   reap
   summary TestResults/EditMode.xml $ERC || RC=2
 fi
-if [ "$MODE" = smoke ]; then
-  PF="$SMOKE"; [ -n "$PLAY" ] && PF="$PF|$PLAY[A-Za-z0-9_]*"
-  FILTER="^NullSpace\.Tests\.PlayMode\.($PF)\."
-fi
+[ "$MODE" = smoke ] && FILTER="$SCOPED"
 # One PlayMode shard: $1 = project dir, $2 = filter, $3 = results xml (absolute or relative to this tree).
 run_play() {
   rm -f "$3.rc"
@@ -170,6 +192,10 @@ if [ "$MODE" = play ] || [ "$MODE" = play-only ] || [ "$MODE" = smoke ]; then
     run_play "$PWD" "$FILTER" TestResults/PlayMode.xml
     reap
     summary TestResults/PlayMode.xml "$(cat TestResults/PlayMode.xml.rc 2>/dev/null || echo 1)" || RC=2
+    if [ -n "$SCOPED" ]; then
+      ITEMS=""; [ "$MODE" = smoke ] && ITEMS="$PLAY"
+      python3 Tools/test_filter.py check TestResults/PlayMode.xml "$SCOPED" "$ITEMS" || { [ "$RC" = 0 ] && RC=4; }
+    fi
   else
     PLAN=$(python3 Tools/test_shards.py plan "$SHARDS" 2>Logs/shard-plan.log) || { echo "[verify] shard plan failed"; exit 1; }
     echo "[verify] PlayMode in $SHARDS shards ($(cat Logs/shard-plan.log)); fixed step fps=$NULLSPACE_TEST_FPS; exhaustive='$EXHAUSTIVE'"
