@@ -194,7 +194,7 @@ def zone_w():
 
     # W3 reading cube, authored in pose 0 (local, pivot (0, 4, 0)). Pose 11 maps a pivot-relative point (x, y, z) to
     # (x, z, -y): the south wall is the floor, its door W3_S a floor hatch at world z +1.8..+4 from the cube centre.
-    cube = [block('W3_Lectern', 0.8, 3.2, -3.5, 0.8, 0.4, 1.0)]   # pose 11: a 1 m lectern at x .4..1.2, z .6..1 (rel)
+    cube = [block('W3_Lectern', 1.2, 3.2, -3.5, 0.8, 0.4, 1.0)]   # pose 11: a 1 m lectern at x .8..1.6, z .6..1 (rel), world x -125.2..-124.4
     cube_world = (-126, 12, 0)
     EXTRA['figures'].append(
         {'id': 'F_W5', 'shape': 'Door', 'socket': 'Socket_W3_S', 'pose': {'roomId': 'Room_W3', 'pose': W3_POSE_SOUTH_DOWN},
