@@ -81,9 +81,10 @@ namespace NullSpace.EditorTools
             int timed = TimedBridges(ctx);
             bool plate = SensorPlate(ctx);
             int dust = SunDust(ctx);
+            int far = FarSilhouette(ctx);
             Debug.Log($"[BoulleeLook2Style] {ctx.Level.levelId}: {washes} latch wash(es), {lift} lift wall wash(es), " +
                       $"tomb marks {(marks ? "on" : "off")}, {inlays} inlay figure(s), {timed} timed bridge inlay set(s), " +
-                      $"sensor plate {(plate ? "mid-tone" : "default")}, {dust} dust mote(s)");
+                      $"sensor plate {(plate ? "mid-tone" : "default")}, {dust} dust mote(s), {far} far mass(es) over S1");
         }
 
         static Vector3 V(float[] a) => new Vector3(a[0], a[1], a[2]);
@@ -317,6 +318,91 @@ namespace NullSpace.EditorTools
             r.receiveShadows = false;
             go.AddComponent<BoulleeSunDust>().Configure(r);
             return DustMotes;
+        }
+
+        public const string FarShader = "NullSpace/SHD_Boullee_FarMass";
+        public const string FarRoom = "Room_S1";
+        /// <summary>Ch5_Study_v1 §3 option A (user decision 2026-11-29): world centre / size of the long plinth and the
+        /// thick wall (= the apse behind the deep eaves), and the sphere's centre / radius. Stand-in values (nearer and
+        /// larger than N5 so it is recognised from S1), all inside S1's 160 m sky.</summary>
+        public static readonly Vector3 FarPlinthCentre = new Vector3(0f, 7f, -57f), FarPlinthSize = new Vector3(220f, 28f, 10f);
+        public static readonly Vector3 FarWallCentre = new Vector3(0f, 14f, -41f), FarWallSize = new Vector3(84f, 42f, 22f);
+        public static readonly Vector3 FarSphereCentre = new Vector3(0f, 66f, 4f);
+        public const float FarSphereRadius = 45f;
+
+        /// <summary>Ch5_Study_v1 §3 option A: the plinth, the thick wall and the sphere seen over S1's facade
+        /// (BoulleeFarSilhouette draws them only for the player camera with the player in S1).</summary>
+        static int FarSilhouette(LevelBuildContext ctx)
+        {
+            if (!ctx.Rooms.TryGetValue(FarRoom, out Transform s1) || Shader.Find(FarShader) == null) return 0;
+            NullSpace.Rooms.RoomLayout layout = ctx.Level.rooms.FirstOrDefault(r => r.roomId == FarRoom);
+            if (layout == null) return 0;
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Look2FarMass", FarShader);
+            EditorUtility.SetDirty(mat);
+            var root = new GameObject("Look2_FarSilhouette");
+            root.transform.SetParent(s1.Find(GreyboxRoomBuilder.GeometryName) ?? s1, false);
+            root.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            root.transform.localScale = Vector3.one;
+            Renderer Mass(string name, Mesh mesh, Vector3 centre, Vector3 scale)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(root.transform, false);
+                go.transform.SetPositionAndRotation(centre, Quaternion.identity);
+                go.transform.localScale = scale;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                return r;
+            }
+            GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Mesh cubeMesh = cube.GetComponent<MeshFilter>().sharedMesh;
+            UnityEngine.Object.DestroyImmediate(cube);
+            var parts = new[]
+            {
+                // linear, HDR where needed: measured through the level's exposure / tonemapping in engine shots so
+                // the plinth sits ~0.15 below the day sky, the wall a step darker, the ball light with a soft terminator;
+                // at night the moon (east, in front) lights the ball's right side and the masses sit just above the sky
+                new BoulleeFarSilhouette.Part { renderer = Mass("Far_Plinth", cubeMesh, FarPlinthCentre, FarPlinthSize),
+                    day = new Color(0.74f, 0.735f, 0.71f), night = new Color(0.075f, 0.082f, 0.11f), shadeDay = 0.9f, shadeNight = 0.6f },
+                new BoulleeFarSilhouette.Part { renderer = Mass("Far_Wall", cubeMesh, FarWallCentre, FarWallSize),
+                    day = new Color(0.60f, 0.585f, 0.56f), night = new Color(0.13f, 0.14f, 0.19f), shadeDay = 0.72f, shadeNight = 0.45f },
+                new BoulleeFarSilhouette.Part { renderer = Mass("Far_Sphere", SphereMesh(), FarSphereCentre, Vector3.one * FarSphereRadius),
+                    day = new Color(1.05f, 1.03f, 0.98f), night = new Color(1.0f, 1.1f, 1.45f), shadeDay = 0.42f, shadeNight = 0.07f },
+            };
+            Vector3 c = layout.position + Vector3.up * (layout.size.y / 2f);
+            var bounds = new Bounds(c, layout.size + Vector3.one * 0.6f);
+            root.AddComponent<BoulleeFarSilhouette>().Configure(parts, bounds);
+            return parts.Length;
+        }
+
+        /// <summary>A unit UV sphere fine enough for a 45 m ball seen from 100 m (the built-in sphere's facets show).</summary>
+        static Mesh SphereMesh(int lon = 128, int lat = 64)
+        {
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var tris = new List<int>();
+            for (int j = 0; j <= lat; j++)
+            {
+                float th = Mathf.PI * j / lat;
+                for (int i = 0; i <= lon; i++)
+                {
+                    float ph = 2f * Mathf.PI * i / lon;
+                    var p = new Vector3(Mathf.Sin(th) * Mathf.Cos(ph), Mathf.Cos(th), Mathf.Sin(th) * Mathf.Sin(ph));
+                    v.Add(p); n.Add(p);
+                }
+            }
+            for (int j = 0; j < lat; j++)
+                for (int i = 0; i < lon; i++)
+                {
+                    int a = j * (lon + 1) + i, b = a + lon + 1;
+                    tris.AddRange(new[] { a, a + 1, b, a + 1, b + 1, b });
+                }
+            var m = new Mesh { name = "Look2_FarSphere" };
+            m.SetVertices(v); m.SetNormals(n); m.SetTriangles(tris, 0);
+            m.RecalculateBounds();
+            return m;
         }
 
         public const string PlateSensorId = "D3_Sensor";

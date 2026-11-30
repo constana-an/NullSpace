@@ -107,5 +107,35 @@ namespace NullSpace.Tests.EditMode
             Assert.That(Shader.Find(BoulleeLook2Style.DustShader), Is.Not.Null);
             Assert.That(File.ReadAllText($"Assets/_Project/Data/Levels/{Level}.json"), Does.Contain(BoulleeLook2Style.PlateSensorId));
         }
+
+        [Test]
+        public void FarSilhouette_OptionA_Layers_FitTheStudyRules_AndStayInsideS1Sky()
+        {
+            LevelLayout level = LevelLayout.FromJson(File.ReadAllText($"Assets/_Project/Data/Levels/{Level}.json"));
+            RoomLayout s1 = level.rooms.First(r => r.roomId == BoulleeLook2Style.FarRoom);
+            Vector3 eye = s1.position + Vector3.up * 1.66f;
+            Vector3 pc = BoulleeLook2Style.FarPlinthCentre, ps = BoulleeLook2Style.FarPlinthSize;
+            Vector3 wc = BoulleeLook2Style.FarWallCentre, ws = BoulleeLook2Style.FarWallSize;
+            Vector3 sc = BoulleeLook2Style.FarSphereCentre;
+            float r = BoulleeLook2Style.FarSphereRadius;
+            float crown = sc.y + r, wallTop = wc.y + ws.y / 2f;
+            Assert.That(ws.x, Is.LessThanOrEqualTo(ps.x), "thick wall no wider than the plinth");
+            Assert.That(wallTop, Is.LessThan(crown), "thick wall below the crown");
+            Assert.That(crown - wallTop, Is.GreaterThanOrEqualTo(r), "at least half the crown above the wall");
+            Assert.That(wc.z - ws.z / 2f, Is.GreaterThan(pc.z - ps.z / 2f), "plinth in front of the wall");
+            Assert.That(sc.z, Is.GreaterThan(wc.z), "ball behind the wall");
+            foreach (Vector3 corner in Corners(pc, ps).Concat(Corners(wc, ws)))
+                Assert.That(Vector3.Distance(eye, corner), Is.LessThan(160f), "inside S1's sky");
+            Assert.That(Vector3.Distance(eye, sc) + r, Is.LessThan(160f), "ball inside S1's sky");
+            Assert.That(Shader.Find(BoulleeLook2Style.FarShader), Is.Not.Null);
+        }
+
+        static Vector3[] Corners(Vector3 c, Vector3 s)
+        {
+            var o = new Vector3[8];
+            for (int i = 0; i < 8; i++)
+                o[i] = c + Vector3.Scale(s / 2f, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+            return o;
+        }
     }
 }
