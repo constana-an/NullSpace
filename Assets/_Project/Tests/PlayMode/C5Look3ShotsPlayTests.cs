@@ -170,6 +170,8 @@ namespace NullSpace.Tests.PlayMode
             var interaction = Motor.GetComponent<InteractionController>();
             interaction.RefreshTarget();
             Assert.AreSame(crank, interaction.CurrentTarget, $"{name}: the crosshair is on {p[2]}");
+            MirrorCrankGuide guide = mirror.GetComponent<MirrorCrankGuide>();
+            int guidesBefore = guide != null ? guide.GuidesStarted : 0;
             Assert.IsTrue(interaction.TryInteract() && crank.IsGrabbed, $"{name}: {p[2]} grabbed ({mirror.LastResult})");
             yield return WaitSeconds(0.2f);
             for (float t = 0f; Camera.Guiding && t < 3f; t += 0.1f) yield return WaitSeconds(0.1f);   // the grab's guided look ran
@@ -178,7 +180,9 @@ namespace NullSpace.Tests.PlayMode
             bool look = p.Length > 4 && p[4] == "look";
             MirrorCrankGuide.Row row = MirrorCrankGuide.Find("Level_C5_Monument", mirror.Id, crank.Id);
             float floorY = row != null ? row.landing[1] : Motor.FeetPosition.y;
-            if (ComfortSettings.Rotation == RotationComfort.ReducedMotion) Assert.IsFalse(Camera.GuideCompleted, $"{name}: noguide");
+            // noguide: this grab started no guide (Camera.GuideCompleted is left over from an earlier grab's guide)
+            if (ComfortSettings.Rotation == RotationComfort.ReducedMotion)
+                Assert.AreEqual(guidesBefore, guide != null ? guide.GuidesStarted : 0, $"{name}: noguide");
             else if (row != null) Assert.IsTrue(Camera.GuideCompleted, $"{name}: the guided look ran to its end");
             else Assert.IsFalse(Camera.GuideCompleted, $"{name}: no guide row, no guide");
             for (int k = 0; k < frames; k++)
