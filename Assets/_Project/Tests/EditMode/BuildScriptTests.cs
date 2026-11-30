@@ -222,6 +222,7 @@ namespace NullSpace.Tests.EditMode
                 Assert.IsEmpty(Check(), "the day sun");
                 main.intensity = BoulleeLevelStyle.SunIntensity * 1.2f;
                 StringAssert.Contains("the day sun is", Check().Single());
+                main.intensity = BoulleeLevelStyle.SunIntensity;
 
                 main.color = moon;
                 StringAssert.Contains("colour", Check().Single());
