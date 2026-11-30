@@ -529,6 +529,11 @@ def turn_cube(B, R, cfg):
                     G.grid_rect(lm, o + U * (u0 + a0) + Vax * (v0 + b0), U, Vax, a1 - a0, b1 - b0, [], fk, n, chart)
                 infill.append((item["socketId"], a, len(lm.faces)))
                 conceal.append(item["socketId"])
+                # r3 (W3): the revealed opening's threshold through the wall (a plain door's threshold slab closes it, a
+                # concealed one has none): turned into a floor hatch, its far edge showed the open sky. The frame
+                # lines the other three sides; behind the infill while concealed
+                q = lambda u, d: o + U * u + Vax * v0 - n * d
+                S._vq(vx, [q(u0, 0.0), q(u0, t + 0.05), q(u1, t + 0.05), q(u1, 0.0)], "sill", Vax)
             elif kind == "aperture":
                 # reveals through the wall (vertex-lit), the sky behind (unlit), no sill: nothing proud of the face
                 out = -n

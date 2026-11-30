@@ -112,6 +112,13 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         float4 _BoulleeDomeMoon;    // direction to the moon (xyz), intensity
         float4 _BoulleeDomeMoonColour;
         float4 _BoulleeDomeSky;     // rgb = sky ambient (already x the open amount)
+        // c5-look r3: the night ending's light (BoulleeNightFinale): the star map becomes the hall's lamp; a point light
+        // (xyz, intensity) whose reach grows outward (x = radius reached, y = soft edge, z = the bright front's gain,
+        // w = falloff k in 1 / (1 + k r^2))
+        float4 _BoulleeFinale;
+        float4 _BoulleeFinaleColour;
+        float4 _BoulleeFinaleReach;
+        float4 _BoulleeFinaleArc;   // x = the lit arc's top (sine of the elevation seen from the lamp), y = its soft edge, z = light left above it
         // A8 for C5M H1 (2026-11-27): emissive faces with TEXCOORD3.x > 0.5 (the dome_moat star holes / moon, written as
         // 1 + their reveal time in seconds into the star phase) light one by one: 0 = no reveal in the level (every
         // star on); otherwise the star clock + 2 (1 = before the stars, a huge value = the end state)
@@ -445,6 +452,20 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     half3 radiance = ml.color * (ml.shadowAttenuation * _RealtimeSun * depthFade * ceilFade * wallGain);
                     light += radiance * ndl;
                     spec += radiance * GGXSpec(n, v, ml.direction, rough) * f0;
+                }
+                [branch] if (_BoulleeFinale.w > 1e-4)
+                {
+                    float3 d = _BoulleeFinale.xyz - input.positionWS;
+                    float r = max(length(d), 1e-3);
+                    half reach = (half)saturate((_BoulleeFinaleReach.x - r) / max(_BoulleeFinaleReach.y, 1e-3));
+                    float q = (r - _BoulleeFinaleReach.x) / max(_BoulleeFinaleReach.y, 1e-3);
+                    half front = (half)exp(-q * q);
+                    half fall = (half)(1.0 / (1.0 + _BoulleeFinaleReach.w * r * r));
+                    half ndl = (half)saturate(dot(ng, d / r) * 0.85 + 0.15);
+                    // the lamp is near the sphere's centre, so distance alone lights the whole wall at once: the arc's top
+                    // edge climbs from the horizon and stops below the crown, which keeps its dark and its stars
+                    half arc = lerp(1.0h, (half)_BoulleeFinaleArc.z, (half)smoothstep(_BoulleeFinaleArc.x, _BoulleeFinaleArc.x + max(_BoulleeFinaleArc.y, 1e-3), -d.y / r));
+                    light += _BoulleeFinaleColour.rgb * (_BoulleeFinale.w * fall * ndl * arc * (reach + front * _BoulleeFinaleReach.z));
                 }
                 [branch] if (_BoulleeDomeMoon.w > 1e-4)
                 {
