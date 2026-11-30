@@ -1,9 +1,9 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_E2@Night",
- "hash": "e9121a50df2279b57cfd61dfbfc7c745a0dfa2b7652032e0191e24e12acc69b1",
+ "hash": "be33040df57b3c378b883345d8445412a3eb2423658e6bda8e3f46c5d906deee",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "be40850761fcf87867c0906d2988c228646877b5dc5cede5bb45c3ad8113976a",
+ "scriptVersion": "e3d02ee48e4cb803b03de677e3844ea4794eb33480ba67402f652ddfa0acb40f",
  "dynamicVersion": "2ec692b22aeb3665569ac7b81c3a9d374b415068b96c7dc1227dbbf3e9b449ec",
  "form": "rtScaleRoom",
  "lightmap": 512,
@@ -137,7 +137,7 @@
    "r": 1.0,
    "g": 0.66,
    "b": 0.36,
-   "intensity": 3.5,
+   "intensity": 5.5,
    "soft": 1.0,
    "range": 10.0,
    "spot": 1.0,
@@ -168,7 +168,7 @@
   0.03
  ],
  "samples": 512,
- "bakeSeconds": 5.1,
- "totalSeconds": 5.5,
+ "bakeSeconds": 6.8,
+ "totalSeconds": 7.2,
  "night": true
 }
