@@ -1,8 +1,13 @@
+using System;
 using System.Linq;
 using NullSpace.Core;
 using NullSpace.EditorTools;
+using NullSpace.Rendering;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace NullSpace.Tests.EditMode
 {
@@ -30,6 +35,67 @@ namespace NullSpace.Tests.EditMode
             foreach (string level in LevelSequence.Levels) Assert.Contains(Scene(level), release);
 
             CollectionAssert.AreEqual(all, BuildScript.PlayerScenes(all, development: true), "Development keeps every scene");
+        }
+
+        /// <summary>The line the 02:37 Release build logged on 2026-11-30 (its source scene is unsaved, so unnamed).</summary>
+        const string LostReference = "Cross scene references are not supported: 'BoulleeNightLight' in scene  has an invalid " +
+            "reference to 'Sun' in scene Level_01_Entry. This reference will not be saved in the scene.";
+
+        [Test]
+        public void SceneGuard_RecognisesUnitysLostReferenceMessage()
+        {
+            Assert.IsTrue(BuildSceneGuard.IsCrossSceneMessage(LostReference));
+            Assert.IsFalse(BuildSceneGuard.IsCrossSceneMessage("'Sun' in scene Level_01_Entry (click to ping it)"));
+            Assert.IsFalse(BuildSceneGuard.IsCrossSceneMessage(null));
+        }
+
+        [Test]
+        public void SceneGuard_NamesTheComponentAndField_AndFailsANullOrForeignNightLight()
+        {
+            Scene level = EditorSceneManager.NewPreviewScene(), other = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                Light Sun(Scene scene)
+                {
+                    var go = new GameObject("Sun");
+                    SceneManager.MoveGameObjectToScene(go, scene);
+                    return go.AddComponent<Light>();
+                }
+
+                StringAssert.Contains("no BoulleeNightLight", BuildSceneGuard.CheckNightLight(level, "L").Single());
+
+                var nightGo = new GameObject("BoulleeNightLight");
+                SceneManager.MoveGameObjectToScene(nightGo, level);
+                var night = nightGo.AddComponent<BoulleeNightLight>();
+                StringAssert.Contains("L: BoulleeNightLight/BoulleeNightLight.mainLight is null",
+                    BuildSceneGuard.CheckNightLight(level, "L").Single());
+
+                night.Configure(Sun(other), new Bounds[0]);
+                StringAssert.Contains("is not in this scene", BuildSceneGuard.CheckNightLight(level, "L").Single());
+                StringAssert.Contains("BoulleeNightLight/BoulleeNightLight.mainLight -> 'Sun'",
+                    BuildSceneGuard.CrossSceneFields(level, "BoulleeNightLight").Single());
+                StringAssert.Contains("BoulleeNightLight.mainLight", BuildSceneGuard.DescribeCrossScene(LostReference, level));
+
+                night.Configure(Sun(level), new Bounds[0]);
+                Assert.IsEmpty(BuildSceneGuard.CheckNightLight(level, "L"));
+                Assert.IsEmpty(BuildSceneGuard.CrossSceneFields(level, "BoulleeNightLight"));
+                StringAssert.Contains(LostReference, BuildSceneGuard.DescribeCrossScene(LostReference, level),
+                    "nothing found on the object: the original message is kept");
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(level);
+                EditorSceneManager.ClosePreviewScene(other);
+            }
+        }
+
+        [Test]
+        public void SceneGuard_MissingScene_AndAnyProblem_StopTheBuild()
+        {
+            StringAssert.Contains("not generated", BuildSceneGuard.CheckSavedNightLight("Assets/NoSuchScene.unity").Single());
+            Assert.DoesNotThrow(() => BuildSceneGuard.ThrowIfAny(new string[0]));
+            var e = Assert.Throws<InvalidOperationException>(() => BuildSceneGuard.ThrowIfAny(new[] { "a", "b" }));
+            StringAssert.Contains("- a\n- b", e.Message);
         }
     }
 }
