@@ -979,8 +979,9 @@ namespace NullSpace.EditorTools
             m_Reveals.Add((root, asset, reveal, nightSky.Where(r => r != null).ToArray(), daySky.Where(r => r != null).ToArray(), hall));
         }
 
-        /// <summary>C5M I8: 5 star studs around the dome cornice (1 per night star, positioned in each wing's azimuth)
-        /// so looking up inside H1 immediately shows which night stars are lit vs unlit.</summary>
+        /// <summary>C5M I8: 5 star studs around the dome cornice (1 per night star, in the azimuth of its zone's door out
+        /// of the hall; the hall's own star, which has no wing, north-west) so looking up inside H1 immediately shows
+        /// which night stars are lit vs unlit.</summary>
         static void AddStarCrown(LevelBuildContext ctx, Transform root, RoomLayout room, BoulleeCompiledRoom.ReportData.Dome dome)
         {
             if (ctx.Level.nightStars == null || ctx.Level.nightStars.Count == 0 || room.roomId != "Room_H1") return;
@@ -990,16 +991,18 @@ namespace NullSpace.EditorTools
             Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             float ringR = Mathf.Max(4f, dome.radius - 1.1f);
             float ringY = dome.centre + 0.35f;
+            Dictionary<string, DoorOpening> zoneDoors = NullSpace.Puzzles.NightStarMap.ZoneDoors(ctx.Level, root.GetComponent<RoomShell>());
             var ids = new List<string>();
             var renderers = new List<Renderer>();
             foreach (NightStarLayout star in ctx.Level.nightStars)
             {
                 if (star == null || string.IsNullOrEmpty(star.id)) continue;
-                Vector3 dir = star.zone == "S" ? Vector3.back
-                    : star.zone == "W" ? Vector3.left
-                    : star.zone == "E" ? Vector3.right
-                    : star.zone == "D" ? Vector3.forward
-                    : new Vector3(-0.707f, 0f, 0.707f);
+                var dir = new Vector3(-0.707f, 0f, 0.707f);
+                if (zoneDoors.TryGetValue(star.zone ?? "", out DoorOpening door))
+                {
+                    Vector3 at = root.InverseTransformPoint(door.socket.position);
+                    dir = new Vector3(at.x, 0f, at.z).normalized;
+                }
                 var stud = new GameObject($"StarStud_{star.id}");
                 stud.transform.SetParent(crown.transform, false);
                 stud.transform.localPosition = dir * ringR + Vector3.up * ringY;

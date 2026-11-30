@@ -156,16 +156,7 @@ namespace NullSpace.Puzzles
             if (hall == null) return false;
             string hallZone = ZoneOf(layout, hallId);
             string goalZone = ZoneOf(layout, layout.nightGoal.roomId);
-
-            // Each zone's door out of the hall (initial connections): the zone of the room on the other side.
-            var zoneDoor = new Dictionary<string, DoorOpening>(StringComparer.Ordinal);
-            foreach (DoorOpening d in hall.Doors)
-            {
-                if (d.socket == null) continue;
-                string other = Partner(layout, d.socketId);
-                string zone = other != null ? ZoneOf(layout, RoomOfSocket(layout, other)) : "";
-                if (zone.Length > 0 && zone != hallZone && !zoneDoor.ContainsKey(zone)) zoneDoor[zone] = d;
-            }
+            Dictionary<string, DoorOpening> zoneDoor = ZoneDoors(layout, hall);
             if (goalZone.Length == 0 || !zoneDoor.TryGetValue(goalZone, out DoorOpening north)) return false;
 
             Transform shell = hall.transform;
@@ -260,6 +251,24 @@ namespace NullSpace.Puzzles
             foreach (Part part in plan.Parts)
                 spots.Add(new MonumentGlyphs.Spot { Glyph = part.Name, RoomId = plan.Room.RoomId, Position = shell.TransformPoint(part.At), Normal = normal });
             return spots;
+        }
+
+        /// <summary>
+        /// Each other zone's door out of <paramref name="hall"/> (initial connections: the zone of the room on the other
+        /// side). Also places the hall's star studs (Editor BoulleeLevelStyle.AddStarCrown).
+        /// </summary>
+        public static Dictionary<string, DoorOpening> ZoneDoors(LevelLayout layout, RoomShell hall)
+        {
+            var zoneDoor = new Dictionary<string, DoorOpening>(StringComparer.Ordinal);
+            string hallZone = ZoneOf(layout, hall.RoomId);
+            foreach (DoorOpening d in hall.Doors)
+            {
+                if (d.socket == null) continue;
+                string other = Partner(layout, d.socketId);
+                string zone = other != null ? ZoneOf(layout, RoomOfSocket(layout, other)) : "";
+                if (zone.Length > 0 && zone != hallZone && !zoneDoor.ContainsKey(zone)) zoneDoor[zone] = d;
+            }
+            return zoneDoor;
         }
 
         static string Partner(LevelLayout layout, string socketId)
