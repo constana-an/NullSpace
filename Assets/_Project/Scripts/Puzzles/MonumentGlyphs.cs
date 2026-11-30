@@ -135,6 +135,88 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>
+        /// A plain groove <paramref name="width"/> × <paramref name="height"/> (no strip) cut into the wall face; its long
+        /// axis follows <paramref name="localUp"/> (any direction in the wall). Lit like a crescent (<see cref="SetGlow"/>).
+        /// </summary>
+        public static MeshRenderer Groove(Transform parent, string name, float width, float height,
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone, Color glow)
+        {
+            Material m = Material("MAT_" + name);
+            if (m != null)
+            {
+                m.SetFloat(ShapeId, 0f);
+                m.SetVector(HalfId, new Vector4(width * 0.5f, height * 0.5f, 0f, 0f));
+                m.SetFloat(InlayId, 0f);
+                m.SetColor(GlowColorId, glow);
+                m.SetFloat(GlowId, 0f);
+            }
+            return Finish(parent, name, Bar(width + 0.01f, height + 0.01f), m, localFace, localNormal, localUp, stone);
+        }
+
+        /// <summary>A ring groove of centre-line radius <paramref name="radius"/>, <paramref name="width"/> wide.</summary>
+        public static MeshRenderer Ring(Transform parent, string name, float radius, float width,
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone, Color glow)
+        {
+            Material m = Material("MAT_" + name);
+            if (m != null)
+            {
+                m.SetFloat(ShapeId, 2f);
+                m.SetFloat(RadiusId, radius);
+                m.SetVector(HalfId, new Vector4(width * 0.5f, 0f, 0f, 0f));
+                m.SetFloat(InlayId, 0f);
+                m.SetColor(GlowColorId, glow);
+                m.SetFloat(GlowId, 0f);
+            }
+            float size = 2f * radius + width + 0.01f;
+            return Finish(parent, name, Bar(size, size), m, localFace, localNormal, localUp, stone);
+        }
+
+        /// <summary>Inner / outer radius of a star groove.</summary>
+        public const float StarInner = 0.45f;
+
+        /// <summary>A five-point star groove of outer radius <paramref name="radius"/>, a point towards <paramref name="localUp"/>.</summary>
+        public static MeshRenderer Star(Transform parent, string name, float radius,
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone, Color glow)
+        {
+            Material m = Material("MAT_" + name);
+            if (m != null)
+            {
+                m.SetFloat(ShapeId, 3f);
+                m.SetFloat(RadiusId, radius);
+                m.SetFloat(BiteId, StarInner);
+                m.SetFloat(InlayId, 0f);
+                m.SetColor(GlowColorId, glow);
+                m.SetFloat(GlowId, 0f);
+            }
+            float size = 2f * radius + 0.01f;
+            return Finish(parent, name, Bar(size, size), m, localFace, localNormal, localUp, stone);
+        }
+
+        static MeshRenderer Finish(Transform parent, string name, Mesh mesh, Material m,
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone)
+        {
+            MeshRenderer r = Place(parent, name, mesh, m, localFace + localNormal.normalized * RecessLift, localNormal, localUp);
+            MatchStone(r, stone);
+            ApplyFill(r, GlyphFillTable.Find());
+            return r;
+        }
+
+        /// <summary>Signed distance to a five-point star (negative inside; same as the shader's SdStar5).</summary>
+        public static float StarDistance(Vector2 p, float r, float rf = StarInner)
+        {
+            var k1 = new Vector2(0.809016994375f, -0.587785252292f);
+            var k2 = new Vector2(-k1.x, k1.y);
+            p.x = Mathf.Abs(p.x);
+            p -= 2f * Mathf.Max(Vector2.Dot(k1, p), 0f) * k1;
+            p -= 2f * Mathf.Max(Vector2.Dot(k2, p), 0f) * k2;
+            p.x = Mathf.Abs(p.x);
+            p.y -= r;
+            Vector2 ba = rf * new Vector2(-k1.y, k1.x) - new Vector2(0f, 1f);
+            float h = Mathf.Clamp(Vector2.Dot(p, ba) / Vector2.Dot(ba, ba), 0f, r);
+            return (p - ba * h).magnitude * Mathf.Sign(p.y * ba.x - p.x * ba.y);
+        }
+
+        /// <summary>
         /// A renderer-only child of <paramref name="parent"/> at <paramref name="localPosition"/>, lying in the plane whose
         /// normal is <paramref name="localNormal"/> (towards the viewer; the quad's +Z points into the wall), with
         /// <paramref name="localUp"/> as its up.
@@ -181,7 +263,9 @@ namespace NullSpace.Puzzles
             if (m == null) return;
             m.SetVector(TintId, (Vector4)WallTint.linear); // linear already: SetVector, not SetColor (no sRGB conversion)
             m.SetVector(TileId, AshlarTile);
-            m.SetVector(UAxisId, glyph.transform.right);
+            // u runs level along the wall, whatever way the quad is turned in it (a slanted groove keeps the wall's courses)
+            Vector3 normal = -glyph.transform.forward, along = Vector3.Cross(normal, Vector3.up);
+            m.SetVector(UAxisId, along.sqrMagnitude > 1e-6f ? along.normalized : glyph.transform.right);
             Material wall = WallMaterial(stone);
             if (wall == null) return;
             if (wall.HasProperty(TexId)) m.SetTexture(TexId, wall.GetTexture(TexId));

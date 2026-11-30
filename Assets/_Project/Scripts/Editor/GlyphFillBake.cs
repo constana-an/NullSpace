@@ -34,6 +34,7 @@ namespace NullSpace.EditorTools
             var spots = new List<MonumentGlyphs.Spot>();
             spots.AddRange(NightLockMarkers.Spots(ctx.Level, rooms));
             spots.AddRange(EclipseGlyphs.Spots(ctx.Level.levelId, rooms));
+            spots.AddRange(NightStarMap.Spots(ctx.Level, rooms));
             if (spots.Count == 0) return;
 
             var entries = new List<GlyphFillTable.Entry>();

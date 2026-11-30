@@ -297,6 +297,210 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(3, Latches.LatchedCount);
         }
 
+        // ------------------------------------------------------------------------------------ night-star map (round 3)
+
+        static NightStarMap Map => NightStarMap.Active;
+        static readonly string[] AllStars = { "Star_D", "Star_E", "Star_H", "Star_S", "Star_W" };
+
+        static void AssertMap(params string[] lit)
+        {
+            Assert.IsNotNull(Map, "the hall's star map");
+            bool shown = lit.Length > 0;
+            Assert.AreEqual(shown, Map.Shown, $"shown with {lit.Length} star(s)");
+            foreach (MeshRenderer r in Map.Outline.Concat(Map.Slots)) Assert.AreEqual(shown, r.enabled, r.name);
+            if (!shown) return;
+            Assert.AreEqual(NightStarMap.OutlineGlow, Map.OutlineGlowNow, 1e-4f, "outline");
+            foreach (string id in AllStars)
+                Assert.AreEqual(lit.Contains(id) ? NightStarMap.LitGlow : NightStarMap.EmptyGlow, Map.SlotGlow(id), 1e-4f, id);
+        }
+
+        [UnityTest]
+        public IEnumerator StarMap_LaidOutLikeTheHall_AboveTheNorthDoor()
+        {
+            yield return LoadAndSettle();
+            Assert.IsNotNull(Map);
+            Assert.AreEqual("Room_H1", Map.RoomId);
+            CollectionAssert.AreEquivalent(AllStars, Map.Stars, "one slot per night star");
+            CollectionAssert.AreEquivalent(new[] { "D", "E", "H", "S", "W" }, Map.Zones);
+            Transform hub = Map.Outline.First(r => r.name == NightStarMap.HubName).transform;
+            Transform chart = Map.Outline.First(r => r.name == NightStarMap.ChartName).transform;
+            Vector3 Slot(string id) => Map.Slot(id).transform.position;
+            Vector3 h = hub.position;
+            // the north wall, seen from the hall: east (+X) to the right, up the wall = north
+            Assert.Greater(h.z, 15.8f, "on the north wall's hall face");
+            Assert.Less(Mathf.Abs(h.x), 0.01f, "above the north door");
+            Assert.Greater(chart.position.y, h.y + 1f, "the line goes up (north, through this door) to the star chart");
+            Assert.Less(Vector3.Distance(Slot("Star_H"), h), 0.01f, "the hall's own star in the hall ring");
+            Assert.Less(Slot("Star_W").x, h.x - 1f, "west on the left");
+            Assert.Greater(Slot("Star_E").x, h.x + 1f, "east on the right");
+            Assert.Less(Slot("Star_S").y, h.y - 0.4f, "south below");
+            Assert.Less(Mathf.Abs(Slot("Star_S").x - h.x), 0.01f);
+            Assert.Less(Slot("Star_D").y, h.y - 0.2f, "the crypt door (south wall, east side) below right");
+            Assert.Greater(Slot("Star_D").x, h.x + 0.4f);
+            foreach (MeshRenderer r in Map.Outline.Concat(Map.Slots))
+            {
+                Assert.IsEmpty(r.GetComponentsInChildren<Collider>(), r.name);
+                Assert.AreEqual("NullSpace/SHD_GlyphRecess", r.sharedMaterial.shader.name, r.name);
+                Vector3 local = Shell("Room_H1").transform.InverseTransformPoint(r.transform.position);
+                // the panel between the nameplate and the cornice, between the pilasters
+                Assert.That(local.x, Is.InRange(-3.4f, 3.4f), r.name);
+                Assert.That(local.y, Is.InRange(9f + 3.6f, 9f + 6.3f), r.name);
+            }
+            AssertMap(); // hidden before any star
+        }
+
+        [UnityTest, AllowStuck("teleports")]
+        public IEnumerator StarMap_ShowsFromTheFirstStar_FollowsStars_ThroughZoneReset_Return_Load_AndRestart()
+        {
+            yield return LoadAndSettle();
+            yield return WaitSeconds(NightStarMap.SettleSeconds);
+            AssertMap();
+            Motor.Teleport(InE1, Quaternion.identity); // away from the hall
+            yield return WaitSeconds(0.3f);
+            Night.SetTimeForTest(TimeOfDay.Night);
+            Night.LightStarForTest("Star_E");
+            yield return WaitSeconds(0.5f);
+            Assert.IsTrue(Map.Shown, "carved once the first star is lit");
+            Assert.AreEqual(0f, Map.SlotGlow("Star_E"), 1e-4f, "not lit yet: the player is not in the hall to see it");
+            Motor.Teleport(InH1, Quaternion.identity);
+            yield return WaitSeconds(0.4f);
+            Assert.Greater(Map.SlotGlow("Star_E"), 0.05f, "fades up once the player is back in the hall");
+            yield return WaitSeconds(2.2f);
+            AssertMap("Star_E");
+
+            // zone reset (the east wing): stars are kept
+            Motor.Teleport(InE1, Quaternion.identity);
+            yield return WaitSeconds(0.3f);
+            Puzzle.RequestZoneReset();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && !Puzzle.FadingIn, 4f);
+            Assert.AreEqual(1, Puzzle.ZoneResetCount);
+            Map.SnapForTest();
+            AssertMap("Star_E");
+
+            // back to day, a second star (lit at night earlier), then the day ending and the return to the hall
+            Night.LightStarForTest("Star_W");
+            Night.SetTimeForTest(TimeOfDay.Day);
+            Motor.Teleport(DayGoal, Quaternion.identity);
+            yield return WaitUntil(() => Menu.ReturnToExploreVisible, ChapterOutroDirector.MoveSeconds + 6f);
+            Menu.ChooseReturnToExplore();
+            yield return WaitUntil(() => Puzzle.ReturnCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
+            yield return WaitSeconds(2.2f);
+            Assert.AreEqual("Room_H1", RoomName);
+            Assert.AreEqual(TimeOfDay.Day, Night.Current);
+            AssertMap("Star_E", "Star_W");
+
+            // Continue: the stored hall checkpoint brings the map back at once
+            yield return LoadAndSettle();
+            Assert.AreEqual("cp_h", Checkpoints.LoadedCheckpoint);
+            yield return WaitSeconds(0.1f);
+            AssertMap("Star_E", "Star_W");
+
+            // the full restart clears the stars: the map is gone
+            Puzzle.RequestReset();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && !Puzzle.FadingIn, 6f);
+            yield return null;
+            Assert.AreEqual(0, Night.Stars.Count);
+            AssertMap();
+        }
+
+        // ------------------------------------------------------------------------------------ night finale hold (round 3)
+
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator NightFinale_HoldKeepsThePlayersView_LookOnly_ThenTheOutro()
+        {
+            yield return LoadAndSettle();
+            var show = new object();
+            void Hold(GoalZone _) { if (Puzzle.NightEnding) NightFinaleShow.Hold(show); }
+            Puzzle.Completed += Hold;
+            try
+            {
+                Camera playerCamera = Motor.GetComponentInChildren<Camera>();
+                Night.SetTimeForTest(TimeOfDay.Night);
+                Motor.Teleport(NightGoal, Quaternion.identity);
+                yield return WaitUntil(() => Puzzle.State == PuzzleState.Completing, 2f);
+                Assert.IsTrue(Puzzle.NightEnding);
+                yield return WaitSeconds(ChapterOutroDirector.MoveSeconds + 0.5f); // longer than the outro would take
+                Assert.AreEqual(PuzzleState.Completing, Puzzle.State, "no result while the show holds");
+                Assert.IsTrue(Puzzle.FinaleWatch);
+                Assert.IsFalse(Puzzle.Outro.IsPlaying, "the outro camera waits");
+                Assert.AreEqual(0f, Puzzle.FadeAlpha, "no fade");
+                Assert.IsTrue(playerCamera.enabled, "the player's own camera");
+                Assert.IsFalse(Menu.ChapterCompleteVisible);
+                HudCinematicPlayTests.AssertHidden(Hud, true, "during the show");
+                var input = Object.FindAnyObjectByType<NullSpace.Player.PlayerInputController>();
+
+                Vector3 feet = Motor.FeetPosition;
+                float yaw = Motor.transform.eulerAngles.y;
+                Press(m_Keyboard.wKey);
+                Set(m_Mouse.delta, new Vector2(100f, 0f), queueEventOnly: true);
+                yield return WaitSeconds(0.4f);
+                Assert.AreEqual("finale_watch", input.BlockReason);
+                Release(m_Keyboard.wKey);
+                Assert.Less((Motor.FeetPosition - feet).magnitude, 0.02f, "no walking during the show");
+                Assert.Greater(Mathf.Abs(Mathf.DeltaAngle(yaw, Motor.transform.eulerAngles.y)), 5f, "looking round works");
+
+                NightFinaleShow.Release(show);
+                yield return null;
+                yield return null;
+                Assert.IsFalse(Puzzle.FinaleWatch);
+                Assert.IsTrue(Puzzle.Outro.IsPlaying, "the outro starts after the show");
+                yield return WaitUntil(() => Menu.ChapterCompleteVisible, ChapterOutroDirector.MoveSeconds + 3f);
+                Assert.AreEqual(PuzzleState.Complete, Puzzle.State);
+            }
+            finally
+            {
+                Puzzle.Completed -= Hold;
+                NightFinaleShow.Clear();
+            }
+        }
+
+        [UnityTest, AllowStuck("teleported to the goals")]
+        public IEnumerator NightFinale_NoHoldNoWait_DayEndingNeverWaits_AndAForgottenHoldTimesOut()
+        {
+            yield return LoadAndSettle();
+            NightFinaleShow.Hold(this); // something holds, but this is the day ending
+            try
+            {
+                Motor.Teleport(DayGoal, Quaternion.identity);
+                yield return WaitUntil(() => Puzzle.State == PuzzleState.Completing, 2f);
+                yield return null;
+                Assert.IsFalse(Puzzle.FinaleWatch, "only the night ending waits");
+                Assert.IsTrue(Puzzle.Outro.IsPlaying);
+            }
+            finally { NightFinaleShow.Clear(); }
+
+            // no hold: the night ending goes straight to the outro
+            yield return LoadAndSettle();
+            Night.SetTimeForTest(TimeOfDay.Night);
+            Motor.Teleport(NightGoal, Quaternion.identity);
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Completing, 2f);
+            yield return null;
+            Assert.IsFalse(Puzzle.FinaleWatch);
+            Assert.IsTrue(Puzzle.Outro.IsPlaying, "no show: no wait");
+
+            // a hold nobody releases: the result still comes up after MaxSeconds
+            yield return LoadAndSettle();
+            var show = new object();
+            void Hold(GoalZone _) { if (Puzzle.NightEnding) NightFinaleShow.Hold(show); }
+            Puzzle.Completed += Hold;
+            try
+            {
+                LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Night finale show still holding"));
+                Night.SetTimeForTest(TimeOfDay.Night);
+                Motor.Teleport(NightGoal, Quaternion.identity);
+                yield return WaitUntil(() => Puzzle.FinaleWatch, 2f);
+                yield return WaitUntil(() => !Puzzle.FinaleWatch, NightFinaleShow.MaxSeconds + 2f);
+                Assert.IsFalse(Puzzle.FinaleWatch, "timed out");
+                Assert.IsFalse(NightFinaleShow.Busy, "the forgotten hold is dropped");
+                Assert.IsTrue(Puzzle.Outro.IsPlaying);
+            }
+            finally
+            {
+                Puzzle.Completed -= Hold;
+                NightFinaleShow.Clear();
+            }
+        }
+
         // ------------------------------------------------------------------------------------ E1 return cue
 
         static readonly Vector3 InE2 = new Vector3(56f, 0f, 0f), InE1 = new Vector3(34f, 0f, 0f), InH1 = new Vector3(0f, 0f, -12f);
@@ -574,7 +778,10 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotNull(table, "the generator measured the walls");
             NightLockMarkers marks = NightLockMarkers.Active;
             var glyphs = Object.FindAnyObjectByType<EclipseGlyphs>();
-            MeshRenderer[] all = marks.Ticks.Append(marks.Moon).Append(glyphs.WatchGlyph).Append(glyphs.ActGlyph).ToArray();
+            NightStarMap map = NightStarMap.Active;
+            Assert.IsNotNull(map, "the hall's star map");
+            MeshRenderer[] all = marks.Ticks.Append(marks.Moon).Append(glyphs.WatchGlyph).Append(glyphs.ActGlyph)
+                .Concat(map.Outline).Concat(map.Slots).ToArray();
             Assert.AreEqual(all.Length, table.Entries.Count);
             foreach (MeshRenderer r in all)
             {

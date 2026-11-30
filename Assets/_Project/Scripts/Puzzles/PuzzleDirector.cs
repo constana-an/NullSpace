@@ -178,6 +178,7 @@ namespace NullSpace.Puzzles
 
         void Start()
         {
+            NightFinaleShow.Clear(); // a new level: no show from the last one holds
             if (graph == null) graph = FindAnyObjectByType<RoomGraphManager>();
             if (player == null) player = FindAnyObjectByType<PlayerMotor>();
             if (rotation == null) rotation = FindAnyObjectByType<RoomRotationController>();
@@ -202,6 +203,7 @@ namespace NullSpace.Puzzles
                 if (GetComponent<NightLockMarkers>() == null) NightLockMarkers.Attach(gameObject, this, graph, player);
                 if (GetComponent<EclipseGlyphs>() == null) EclipseGlyphs.Attach(gameObject, graph, graph.Layout.levelId);
                 if (GetComponent<ReturnCue>() == null) ReturnCue.Attach(gameObject, this, graph); // E1 window, on the way back from the wing
+                if (GetComponent<NightStarMap>() == null) NightStarMap.Attach(gameObject, graph); // hall: what the night stars open
             }
             m_Goals.AddRange(FindObjectsByType<GoalZone>(FindObjectsSortMode.None));
             // Stuck hint (2026-11-14): judged at runtime from the live level, no scene data.
@@ -457,6 +459,23 @@ namespace NullSpace.Puzzles
                     AdvanceReset();
                     break;
                 case PuzzleState.Completing:
+                    if (FinaleWatch)
+                    {
+                        // Ch5 night finale: the show plays where the player solved it, seen through their own eyes
+                        // (look free, movement frozen by PlayerInputController); then the outro / fade as usual.
+                        FadeAlpha = 0f;
+                        if (WaitingForFinaleShow()) break;
+                        FinaleWatch = false;
+                        m_Elapsed = 0f;
+                        if (m_PendingOutro && m_Outro != null && player != null)
+                        {
+                            player.ClearInput();
+                            m_Outro.Begin(player, m_PendingShot);
+                        }
+                        m_PendingOutro = false;
+                        m_PendingShot = null;
+                        break;
+                    }
                     if (m_Outro != null && m_Outro.IsPlaying)
                     {
                         // Chapter outro: no black fade (a staged shot dips to black around its cut); the
@@ -470,6 +489,33 @@ namespace NullSpace.Puzzles
                     if (m_Elapsed >= completeFadeDuration) SetState(PuzzleState.Complete);
                     break;
             }
+        }
+
+        /// <summary>Ch5 night finale: time spent waiting for <see cref="NightFinaleShow"/> in this completion.</summary>
+        public float FinaleWaitSeconds { get; private set; }
+
+        /// <summary>
+        /// Ch5 night finale (lead 2026-11-30): the night goal was reached and a show holds <see cref="NightFinaleShow"/>:
+        /// the player keeps their own camera (look free, no movement), the HUD stays hidden, and neither the chapter
+        /// outro nor the black fade has started. Cleared on <see cref="NightFinaleShow.Release"/> or the time-out.
+        /// </summary>
+        public bool FinaleWatch { get; private set; }
+
+        bool m_PendingOutro;
+        StagedOutroShot m_PendingShot;
+
+        /// <summary>
+        /// The night ending's completion waits while a show holds <see cref="NightFinaleShow"/>, at most
+        /// <see cref="NightFinaleShow.MaxSeconds"/>; other completions never wait.
+        /// </summary>
+        bool WaitingForFinaleShow()
+        {
+            if (!NightEnding || !NightFinaleShow.Busy) return false;
+            FinaleWaitSeconds += Time.deltaTime;
+            if (FinaleWaitSeconds < NightFinaleShow.MaxSeconds) return true;
+            Debug.LogWarning($"[PuzzleDirector] Night finale show still holding after {NightFinaleShow.MaxSeconds:F0} s; showing the result");
+            NightFinaleShow.Clear();
+            return false;
         }
 
         bool CanResetNow()
@@ -509,12 +555,16 @@ namespace NullSpace.Puzzles
             m_UndoPending = false;
             CancelModes();
             m_Elapsed = 0f;
+            FinaleWaitSeconds = 0f;
             if (feedbackAudio != null) feedbackAudio.Play(SpatialCue.Complete);
             Debug.Log($"[PuzzleDirector] PuzzleComplete goal={goal.GoalId} time={CompletionSeconds:F1}s " +
                       $"rotations={Rotations} connects={Connects} folds={Folds} cuts={Cuts} scales={Scales} mirrors={MirrorTurns} " +
                       $"moves={Moves} traversals={Traversals} resets={ResetCount}");
             SetState(PuzzleState.Completing);
-            Completed?.Invoke(goal);
+            m_PendingOutro = false;
+            m_PendingShot = null;
+            Completed?.Invoke(goal); // a night finale show holds NightFinaleShow from here
+            FinaleWatch = NightEnding && NightFinaleShow.Busy;
             if (goal.IsEnding && ending != null)
             {
                 // S10B: no fade to the completion screen; the ending sequence takes the camera from here.
@@ -529,13 +579,19 @@ namespace NullSpace.Puzzles
                 if (info != null && ChapterOutroDirector.ShouldPlay(info.LevelId, goal.IsEnding))
                 {
                     player.ClearInput();
-                    m_Outro.Begin(player, StagedOutroShot.For(info.LevelId, m_Night != null && m_Night.IsNight));
+                    StagedOutroShot shot = StagedOutroShot.For(info.LevelId, m_Night != null && m_Night.IsNight);
+                    if (FinaleWatch) { m_PendingOutro = true; m_PendingShot = shot; } // after the night finale show
+                    else m_Outro.Begin(player, shot);
                 }
             }
         }
 
         void BeginReset(bool fromBlack)
         {
+            NightFinaleShow.Clear(); // leaving the completion (reset / return to explore): a show cannot hold any more
+            FinaleWatch = false;
+            m_PendingOutro = false;
+            m_PendingShot = null;
             m_FadeInLeft = 0f;
             m_FadeOutLeft = 0f;
             m_ResetPending = false;

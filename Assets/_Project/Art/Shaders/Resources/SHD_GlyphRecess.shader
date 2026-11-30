@@ -17,10 +17,10 @@ Shader "NullSpace/SHD_GlyphRecess"
 {
     Properties
     {
-        _Shape ("Shape (0 rect, 1 crescent)", Float) = 0
-        _Half ("Rect half size (xy)", Vector) = (0.04, 0.22, 0, 0)
+        _Shape ("Shape (0 rect, 1 crescent, 2 ring, 3 five-point star)", Float) = 0
+        _Half ("Rect half size (xy); ring: x = half the groove's width", Vector) = (0.04, 0.22, 0, 0)
         _Radius ("Crescent radius", Float) = 0.3
-        _Bite ("Crescent bite (x radius)", Float) = 0.48
+        _Bite ("Crescent bite (x radius); star: inner / outer radius", Float) = 0.48
         _Depth ("Groove depth", Float) = 0.025
         _Inlay ("Brass strip (0/1)", Float) = 0
         _InlayMargin ("Strip margin in the groove", Float) = 0.006
@@ -121,9 +121,26 @@ Shader "NullSpace/SHD_GlyphRecess"
                 return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
             }
 
+            // A five-point star of outer radius r, inner radius rf * r, a point up (Inigo Quilez's sdStar5).
+            float SdStar5(float2 p, float r, float rf)
+            {
+                const float2 k1 = float2(0.809016994375, -0.587785252292);
+                const float2 k2 = float2(-k1.x, k1.y);
+                p.x = abs(p.x);
+                p -= 2.0 * max(dot(k1, p), 0.0) * k1;
+                p -= 2.0 * max(dot(k2, p), 0.0) * k2;
+                p.x = abs(p.x);
+                p.y -= r;
+                float2 ba = rf * float2(-k1.y, k1.x) - float2(0, 1);
+                float h = clamp(dot(p, ba) / dot(ba, ba), 0.0, r);
+                return length(p - ba * h) * sign(p.y * ba.x - p.x * ba.y);
+            }
+
             float SdShape(float2 p)
             {
                 if (_Shape < 0.5) return SdBox(p, _Half.xy);
+                if (_Shape > 2.5) return SdStar5(p, _Radius, _Bite);
+                if (_Shape > 1.5) return abs(length(p) - _Radius) - _Half.x;
                 float outer = length(p) - _Radius;
                 float bite = length(p - float2(_Bite * _Radius, 0.0)) - _Radius;
                 return max(outer, -bite);
