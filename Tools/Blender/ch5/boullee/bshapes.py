@@ -1057,12 +1057,12 @@ def court(B, R, c):
             _vq(vx, [V((px - h, pz - h, top)), V((px + h, pz - h, top)), V((px + h, pz + h, top)), V((px - h, pz + h, top))],
                 "court_podium", (0, 0, 1), step=1.0)
             lo_y = top
-        top = tiers[-1][1] + 0.003
+        top = tiers[-1][1]
+        kerb = c.get("kerb", 0.12)     # raised dark kerbs: a flat line vanishes from E1's eye height at 10-20 m
         for k in (0.5, 1.0, 2.0):
             o_, i_ = (size / 2 + wall) * k, (size / 2 + wall) * k - lw
             for (a0, a1, b0, b1) in ((-o_, o_, -o_, -i_), (-o_, o_, i_, o_), (-o_, -i_, -i_, i_), (i_, o_, -i_, i_)):
-                _vq(vx, [V((px + a0, pz + b0, top)), V((px + a1, pz + b0, top)), V((px + a1, pz + b1, top)), V((px + a0, pz + b1, top))],
-                    "court_line", (0, 0, 1), step=2.0)
+                _vbox(vx, (px + a0, pz + b0, top), (px + a1, pz + b1, top + kerb), "court_line", skip=("-z",), step=2.0)
     return len(c["pavilions"])
 
 
