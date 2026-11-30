@@ -329,7 +329,11 @@ namespace NullSpace.Tests.PlayMode
             // the north wall, seen from the hall: east (+X) to the right, up the wall = north
             Assert.Greater(h.z, 15.8f, "on the north wall's hall face");
             Assert.Less(Mathf.Abs(h.x), 0.01f, "above the north door");
-            Assert.Greater(chart.position.y, h.y + 1f, "the line goes up (north, through this door) to the star chart");
+            Assert.Greater(chart.position.y, h.y + 1f, "the star chart is above the hall ring");
+            Transform doorTop = Map.Outline.First(r => r.name == NightStarMap.DoorTopName).transform;
+            Assert.IsTrue(Map.Outline.Any(r => r.name == NightStarMap.DoorLeftName) && Map.Outline.Any(r => r.name == NightStarMap.DoorRightName));
+            Assert.Greater(doorTop.position.y, h.y + NightStarMap.HubRadius, "a doorway between the hall ring and the chart");
+            Assert.Less(doorTop.position.y, chart.position.y - NightStarMap.ChartRadius, "the chart is through that doorway");
             Assert.Less(Vector3.Distance(Slot("Star_H"), h), 0.01f, "the hall's own star in the hall ring");
             Assert.Less(Slot("Star_W").x, h.x - 1f, "west on the left");
             Assert.Greater(Slot("Star_E").x, h.x + 1f, "east on the right");
