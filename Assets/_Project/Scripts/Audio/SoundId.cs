@@ -29,6 +29,22 @@ namespace NullSpace.Audio
         UiTick,
         FallWind,
         AmbientDrone,
-        AmbientWind
+        AmbientWind,
+        MonumentBell,
+        MonumentStone,
+        MonumentStar,
+        MonumentBrass,
+        MonumentLatch,
+        MonumentCreak,
+        MonumentPianoA3,
+        MonumentPianoA4,
+        MonumentHarpD4,
+        MonumentHarpA4,
+        MonumentCelloD2,
+        MonumentCelloA2,
+        MonumentOrganC3,
+        MonumentOrganFs3,
+        MonumentTubularBell,
+        MonumentBowedCymbal
     }
 }

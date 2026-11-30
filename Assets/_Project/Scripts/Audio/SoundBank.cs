@@ -14,8 +14,9 @@ namespace NullSpace.Audio
 
         static SO_SoundBank s_Bank;   // null = not loaded yet OR missing; re-attempted so a late-built asset is found
         static bool s_Loaded;
-        static readonly int[] s_LastVariant = new int[(int)SoundId.AmbientWind + 1];
-        static readonly string[] s_LastPickedName = new string[(int)SoundId.AmbientWind + 1];
+        static readonly int s_IdCount = System.Enum.GetValues(typeof(SoundId)).Length;
+        static readonly int[] s_LastVariant = new int[s_IdCount];
+        static readonly string[] s_LastPickedName = new string[s_IdCount];
 
         /// <summary>
         /// True when the id has at least one usable (non-null) clip; false = the caller's synthesised fallback plays

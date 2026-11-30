@@ -166,3 +166,103 @@ MonoBehaviour:
   - id: 22
     paths: []
     clips: []
+  - id: 23
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactBell_heavy_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactBell_heavy_001.ogg
+    clips:
+    - {fileID: 8300000, guid: df01446adece7495b88dc3fa81a4701b, type: 3}
+    - {fileID: 8300000, guid: f1f06d4db12354b938eecad15b250923, type: 3}
+  - id: 24
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactMining_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactMining_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactMining_002.ogg
+    clips:
+    - {fileID: 8300000, guid: a2e8205eb99ee45889b995bab60fe471, type: 3}
+    - {fileID: 8300000, guid: 251f7432fb9364d94ba89a50e5d70a1f, type: 3}
+    - {fileID: 8300000, guid: 237a0e870c2674abc8847cacd12f4293, type: 3}
+  - id: 25
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactGlass_light_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactGlass_light_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactGlass_light_002.ogg
+    clips:
+    - {fileID: 8300000, guid: 9c9554afea7e4408d8db28b8fb2c478d, type: 3}
+    - {fileID: 8300000, guid: a567f1ab6001543d396167becff56078, type: 3}
+    - {fileID: 8300000, guid: 2cab571f810e64861b8877318de87743, type: 3}
+  - id: 26
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/impactMetal_light_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactMetal_light_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/impactMetal_light_002.ogg
+    clips:
+    - {fileID: 8300000, guid: 66ecbb7807c254bac8e233f2f3b3cf65, type: 3}
+    - {fileID: 8300000, guid: bd0138e2dce454409bd2503ee1aa7d3d, type: 3}
+    - {fileID: 8300000, guid: 94231b33eb7164db0ace07624491b996, type: 3}
+  - id: 27
+    paths:
+    - Assets/ThirdParty/KenneyRpgAudio/metal_click.ogg
+    - Assets/ThirdParty/KenneyRpgAudio/metal_latch.ogg
+    clips:
+    - {fileID: 8300000, guid: 51ed40f1291aa4a798b650e59074ffa1, type: 3}
+    - {fileID: 8300000, guid: 8b0deaf63d0a749dd971181d3aebbaf4, type: 3}
+  - id: 28
+    paths:
+    - Assets/ThirdParty/KenneyRpgAudio/creak_1.ogg
+    - Assets/ThirdParty/KenneyRpgAudio/creak_2.ogg
+    - Assets/ThirdParty/KenneyRpgAudio/creak_3.ogg
+    clips:
+    - {fileID: 8300000, guid: b539d51972bb1495896a96bcf5317684, type: 3}
+    - {fileID: 8300000, guid: 50686ad5c261b4889807914c760e1ecc, type: 3}
+    - {fileID: 8300000, guid: c378ea253ded243d4b79ceb1de1a38ee, type: 3}
+  - id: 29
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_piano_A3.wav
+    clips:
+    - {fileID: 8300000, guid: 90111cb214115423dbcf450609a6dd0c, type: 3}
+  - id: 30
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_piano_A4.wav
+    clips:
+    - {fileID: 8300000, guid: 4ba318b9602334239914b0307377eb85, type: 3}
+  - id: 31
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_harp_D4.wav
+    clips:
+    - {fileID: 8300000, guid: 58c9b36dd3e1f4a369047f4c044ced94, type: 3}
+  - id: 32
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_harp_A4.wav
+    clips:
+    - {fileID: 8300000, guid: b24db7d00bade43dab09c4cda04e677a, type: 3}
+  - id: 33
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_cello_D2.wav
+    clips:
+    - {fileID: 8300000, guid: 241ae879113ad46ae90150f29d7cd250, type: 3}
+  - id: 34
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_cello_A2.wav
+    clips:
+    - {fileID: 8300000, guid: 0e7ebd551f09641e5b575c5b4b04162d, type: 3}
+  - id: 35
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_organ_C3.wav
+    clips:
+    - {fileID: 8300000, guid: fba84ac3e751842669f4daf648343b9d, type: 3}
+  - id: 36
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_organ_Fs3.wav
+    clips:
+    - {fileID: 8300000, guid: 27b4c0697b8a94ebba18b248be158ddf, type: 3}
+  - id: 37
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_bell_G4.wav
+    clips:
+    - {fileID: 8300000, guid: 593468aa8e2ae4e949a5a796f31c84a9, type: 3}
+  - id: 38
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_bowed_cymb.wav
+    clips:
+    - {fileID: 8300000, guid: d8d98d84265ed4200bf7ed0eb1f37efc, type: 3}
