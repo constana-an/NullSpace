@@ -3,6 +3,7 @@ using System.Linq;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
+using NullSpace.Rooms;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -197,6 +198,39 @@ namespace NullSpace.Tests.PlayMode
             }
         }
 
+        /// <summary>Any suspension of input other than the held crank (here a cinematic hold, as the night finale and the
+        /// chapter outro use) and stasis end the guide, whether or not the crank is let go.</summary>
+        [UnityTest]
+        public IEnumerator SuspendAndStasis_CancelTheGuide()
+        {
+            yield return LoadAndSettle();
+            var input = Motor.GetComponent<PlayerInputController>();
+            yield return GrabAt(HStand, "M_H", "Crank_H_Island");
+            yield return WaitSeconds(0.2f);
+            Assert.IsTrue(Camera.Guiding);
+            input.Hold("test_cinematic");
+            yield return null;
+            yield return null;
+            Assert.IsFalse(Camera.Guiding, "a cinematic hold stops the guide");
+            float pitch = Camera.Pitch;
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual(pitch, Camera.Pitch, 1e-3f, "and it does not resume");
+            input.Release("test_cinematic");
+            yield return WaitSeconds(0.3f);
+            Assert.IsFalse(Camera.Guiding, "still not after the hold ends");
+
+            // stasis (a veiled traversal, a room rotation): a guide started by hand, then the body enters stasis
+            Camera.BeginGuide(60f, 10f);
+            yield return null;
+            Assert.IsTrue(Camera.Guiding);
+            Motor.EnterStasis();
+            yield return null;
+            yield return null;
+            Assert.IsFalse(Camera.Guiding, "stasis stops the guide");
+            Motor.ExitStasis();
+            yield return null;
+        }
+
         [UnityTest]
         public IEnumerator Gamepad_StickCancels_CrankKeepsTurning()
         {
@@ -222,6 +256,36 @@ namespace NullSpace.Tests.PlayMode
             Release(pad.buttonWest);
             yield return null;
             Assert.IsFalse(Mirror("M_N").IsCranking, "X lets go");
+        }
+    }
+
+    /// <summary>The guided look is generic (PlayerCamera): a seamless door traversal mid-guide ends it (Sandbox_Connect_01:
+    /// holding W from the spawn crosses A_01 into C_01, see SeamlessTraversalPlayTests).</summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class CameraGuideTraversalPlayTests : LevelRobotFixture
+    {
+        protected override string SceneName => "Sandbox_Connect_01";
+
+        [UnityTest]
+        public IEnumerator DoorTraversal_CancelsTheGuide()
+        {
+            yield return LoadAndSettle();
+            DoorTraversalController traversal = Object.FindAnyObjectByType<DoorTraversalController>();
+            NullSpace.Spatial.DoorFrame source = Graph.FrameOf("Socket_A_01");
+            Press(m_Keyboard.wKey);
+            try
+            {
+                yield return WaitUntil(() => Vector3.Dot(Motor.transform.position - source.Center, source.Normal) > -0.5f, 4f);
+                Assert.AreEqual(0, traversal.TraversalCount, "not crossed yet");
+                Camera.BeginGuide(0f, 40f);   // pitch only (stays on course), 0.83 s: still running at the plane
+                yield return WaitUntil(() => traversal.TraversalCount > 0, 2f);
+                Assert.AreEqual(1, traversal.TraversalCount, "crossed A_01");
+                yield return null;
+                Assert.IsFalse(Camera.Guiding, "the traversal ended the guide");
+                Assert.IsFalse(Camera.GuideCompleted, "cancelled, not completed");
+            }
+            finally { Release(m_Keyboard.wKey); }
+            yield return null;
         }
     }
 }
