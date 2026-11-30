@@ -15,7 +15,7 @@ namespace NullSpace.Puzzles
     /// direction that door really lies as the player faces the wall (west left, east right, south and the crypt door
     /// below); a star slot at the end of each spoke and one in the hall's ring, one per night star by its
     /// <c>zone</c>;</item>
-    /// <item>a small doorway above the hall ring (the north door, drawn like it) with a double ring above it: the north wing's star chart.</item>
+    /// <item>a line from the hall ring up (north, through this door) to a double ring: the north wing's star chart.</item>
     /// </list>
     /// A lit star's slot fills with starlight; empty slots stay carved (a faint glow at night so their shapes read). The
     /// map stays hidden until a star is lit and follows <see cref="NightDirector.Stars"/> every frame, so loads (the hall
@@ -28,25 +28,23 @@ namespace NullSpace.Puzzles
     public sealed class NightStarMap : MonoBehaviour
     {
         public const string RootName = "NightStarMap";
-        public const string HubName = "StarMap_Hall", ChartName = "StarMap_Chart", ChartInnerName = "StarMap_ChartInner";
+        public const string HubName = "StarMap_Hall", LineName = "StarMap_Line", ChartName = "StarMap_Chart", ChartInnerName = "StarMap_ChartInner";
         public static string SlotName(string starId) => "StarMap_Slot_" + starId;
         public static string SpokeName(string zone) => "StarMap_Spoke_" + zone;
-        /// <summary>The little doorway between the hall ring and the chart: "through the door below, the chart".</summary>
-        public const string DoorLeftName = "StarMap_Door_L", DoorRightName = "StarMap_Door_R", DoorTopName = "StarMap_Door_Top";
 
         // Sizes on the wall (metres). The panel above the north door: from the nameplate (≈ 1.3 m above the lintel) to the
         // cornice (≈ 4.1 m above it), between the pilasters (≈ ±3.5 m).
         public const float Groove = 0.1f;
-        public const float HubRadius = 0.26f, SlotRadius = 0.22f, HallSlotRadius = 0.17f;
-        public const float ChartRadius = 0.36f, ChartInnerRadius = 0.2f;
+        public const float HubRadius = 0.3f, SlotRadius = 0.22f, HallSlotRadius = 0.17f;
+        public const float ChartRadius = 0.46f, ChartInnerRadius = 0.27f;
         /// <summary>Hub centre above the door's sill = door height + this.</summary>
         public const float HubAboveLintel = 2.45f;
-        /// <summary>The doorway glyph (outer half width, outer height; square like the hall's doors) and its gap to the rings.</summary>
-        public const float DoorHalfWidth = 0.21f, DoorHeight = 0.42f, DoorGap = 0.02f;
+        /// <summary>Chart centre above the hub centre.</summary>
+        public const float ChartAboveHub = 1.12f;
         /// <summary>Spoke reach: across (west / east) and down (south / the crypt) — the panel is wide and low.</summary>
         public const float ReachAcross = 2.4f, ReachDown = 0.8f;
 
-        /// <summary>Glow of the outline (rings, spokes, doorway) once shown; of an empty slot; of a lit slot.</summary>
+        /// <summary>Glow of the outline (rings, spokes, line) once shown; of an empty slot; of a lit slot.</summary>
         public const float OutlineGlow = 0.35f, EmptyGlow = 0.08f, LitGlow = 1f;
         /// <summary>Glow per second while fading up in the hall.</summary>
         public const float FadeRate = 0.6f;
@@ -164,15 +162,10 @@ namespace NullSpace.Puzzles
             }
 
             parts.Add(new Part { Name = HubName, Shape = 2, At = At(hub), Up = up, Size = HubRadius, Star = "" });
-            // hall ring → a doorway (the north door, drawn like it) → the chart: the chart is behind that door
-            float doorBottom = hub.y + HubRadius + Groove * 0.5f + DoorGap, doorTop = doorBottom + DoorHeight;
-            float jamb = DoorHalfWidth - Groove * 0.5f;
-            AddGroove(DoorLeftName, new Vector2(-jamb, doorBottom), new Vector2(-jamb, doorTop - Groove));
-            AddGroove(DoorRightName, new Vector2(jamb, doorBottom), new Vector2(jamb, doorTop - Groove));
-            AddGroove(DoorTopName, new Vector2(-DoorHalfWidth, doorTop - Groove * 0.5f), new Vector2(DoorHalfWidth, doorTop - Groove * 0.5f));
-            Vector2 chart = new Vector2(0f, doorTop + DoorGap + Groove * 0.5f + ChartRadius);
+            Vector2 chart = hub + new Vector2(0f, ChartAboveHub);
             parts.Add(new Part { Name = ChartName, Shape = 2, At = At(chart), Up = up, Size = ChartRadius, Star = "" });
             parts.Add(new Part { Name = ChartInnerName, Shape = 2, At = At(chart), Up = up, Size = ChartInnerRadius, Star = "" });
+            AddGroove(LineName, hub + new Vector2(0f, HubRadius + Groove * 0.5f), chart - new Vector2(0f, ChartRadius + Groove * 0.5f));
 
             foreach (NightStarLayout star in layout.nightStars)
             {
