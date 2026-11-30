@@ -6,6 +6,7 @@ using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
