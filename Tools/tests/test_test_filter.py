@@ -54,10 +54,12 @@ class FilterTests(unittest.TestCase):
         for f in (NS + "UndoPlayTests", "(Boullee|LevelC5)", r"^NullSpace\.Tests\.PlayMode\.(Undo\w*)\."):
             tf.preflight(f, self.dir.name)
 
-    def test_the_repo_language_fixture_is_caught(self):
-        self.assertIn(NS + "TestLanguageSetUp", tf.containers())
-        with self.assertRaises(tf.Refused):
-            tf.preflight(FLOW)
+    def test_every_setup_fixture_in_the_repo_is_caught(self):
+        fixtures = [c for c in tf.containers() if c.startswith(NS) and c != NS + "dll"]   # whatever they are called
+        self.assertTrue(fixtures)
+        for fixture in fixtures:
+            with self.assertRaises(tf.Refused, msg=fixture):
+                tf.preflight(fixture.rpartition(".")[2])
 
     def test_check_lists_classes_and_accepts_a_narrow_run(self):
         rc, out = self.check(self.xml("UndoPlayTests.A", "UndoPlayTests.B(1.5f)", "BoulleeSamplePlayTests.C"), "Undo|Boullee")
