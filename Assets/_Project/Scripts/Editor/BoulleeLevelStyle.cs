@@ -1200,18 +1200,31 @@ namespace NullSpace.EditorTools
             probe.importance = 2;
         }
 
+        /// <summary>
+        /// The main light of the scene being generated: its only root directional light (the base style's). Never a
+        /// search over the open scenes: scenes are generated next to an open one (in batch mode Level_01_Entry, with its
+        /// own "Sun"), an unsorted search took either, and a reference into another scene is saved as null.
+        /// Throws unless there is exactly one.
+        /// </summary>
+        public static Light MainLight(UnityEngine.SceneManagement.Scene scene)
+        {
+            Light[] found = scene.GetRootGameObjects().SelectMany(g => g.GetComponents<Light>())
+                .Where(l => l.type == LightType.Directional).ToArray();
+            if (found.Length != 1)
+                throw new InvalidOperationException($"[BoulleeLevelStyle] Scene '{scene.name}' must have exactly one root directional " +
+                                                    $"light, found {found.Length}: {string.Join(", ", found.Select(l => l.name))}.");
+            return found[0];
+        }
+
         /// <summary>Real-time light for the gameplay objects, the sun shaft, post-processing, camera.</summary>
         static void Relight(LevelBuildContext ctx, BoulleeCompiledRoom sunRoom, Transform sunRoot)
         {
             Vector3 travel = sunRoom != null ? sunRoom.Manifest.sunTravel.normalized : new Vector3(-0.05f, -1f, 0.18f).normalized;
-            foreach (Light l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            {
-                if (l.type != LightType.Directional || l.transform.parent != null) continue;
-                l.transform.rotation = Quaternion.LookRotation(travel, Vector3.forward);
-                l.shadows = LightShadows.None;    // the rooms are baked; nothing real-time in the halls casts a visible shadow yet
-                l.color = SunColour;
-                l.intensity = 0.25f;
-            }
+            Light main = MainLight(ctx.Graph.gameObject.scene);
+            main.transform.rotation = Quaternion.LookRotation(travel, Vector3.forward);
+            main.shadows = LightShadows.None;    // the rooms are baked; nothing real-time in the halls casts a visible shadow yet
+            main.color = SunColour;
+            main.intensity = 0.25f;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.36f, 0.34f, 0.31f);
             RenderSettings.ambientEquatorColor = new Color(0.40f, 0.37f, 0.33f);
@@ -1323,8 +1336,7 @@ namespace NullSpace.EditorTools
                 go.AddComponent<BoulleeRoomGrade>().Configure(b, 0.25f);
             }
             if (bounds.Count == 0) return;
-            Light main = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                .FirstOrDefault(l => l.type == LightType.Directional && l.transform.parent == null);
+            Light main = MainLight(ctx.Graph.gameObject.scene);
             new GameObject("BoulleeNightLight").AddComponent<BoulleeNightLight>().Configure(main, bounds.ToArray());
         }
 
@@ -1476,11 +1488,11 @@ namespace NullSpace.EditorTools
                 if (lamp == null || !lamp.TryGetComponent(out Light l)) continue;
                 lamps.Add(l);
             }
-            BoulleeNightLight night = UnityEngine.Object.FindAnyObjectByType<BoulleeNightLight>(FindObjectsInactive.Include);
+            BoulleeNightLight night = ctx.Graph.gameObject.scene.GetRootGameObjects()
+                .Select(g => g.GetComponent<BoulleeNightLight>()).FirstOrDefault(n => n != null); // NightRig's, of this scene
             if (night == null)
             {
-                Light main = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                    .FirstOrDefault(l => l.type == LightType.Directional && l.transform.parent == null);
+                Light main = MainLight(ctx.Graph.gameObject.scene);
                 night = new GameObject("BoulleeNightLight").AddComponent<BoulleeNightLight>();
                 night.Configure(main, Array.Empty<Bounds>());
             }
