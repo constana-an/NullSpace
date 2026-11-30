@@ -32,7 +32,7 @@ namespace NullSpace.EditorTools
         public const string TexturesFolder = "Assets/_Project/Art/Textures/Boullee";
         public const string ScriptsFolder = "Tools/Blender/ch5/boullee";
         /// <summary>= bhash.py ROOM_SCRIPTS.</summary>
-        public static readonly string[] RoomScripts = { "bgeom.py", "bhash.py", "bpal.py", "bshapes.py", "compile_boullee_room.py" };
+        public static readonly string[] RoomScripts = { "bgeom.py", "bhash.py", "blook2.py", "bpal.py", "bshapes.py", "compile_boullee_room.py" };
         /// <summary>C5M (2026-11-27): = bdynhash.py DYN_SCRIPTS, hashed only into rooms with a run-time ("rt…") form.</summary>
         public static readonly string[] DynamicScripts = { "bdynamic.py", "bdynhash.py", "compile_dynamic_room.py" };
         /// <summary>= bhash.py ROOMS_DATA.</summary>
@@ -137,6 +137,7 @@ namespace NullSpace.EditorTools
             StyleObjects(ctx);                                     // C5M I4: boxes in light stone
             StyleD1ReturnLift(ctx);                                // C5M I6: flush basalt plinth + unlit status inlay
             BoulleeLookPass.Decorate(ctx, compiledRooms);          // C5M look pass (2026-11-29), its own class
+            BoulleeLook2Style.Decorate(ctx, compiledRooms);        // c5-look2: lit lintels / dial, D1 lift walls, tomb marks, W2 inlay
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
         }
 

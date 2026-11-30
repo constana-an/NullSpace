@@ -1,19 +1,19 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_N3",
- "hash": "d66e354597a5addb4f1adb824e25ffbff05a7f0ad0f0b65e6f20b0888e9a5f62",
+ "hash": "08d6db962682e22d5e43cccbc041950493f6e91abf4e7c95d0db489a1f056de7",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "78e51a62636b4eeeadcf6745bcef1268e77d56975799f783df5a1461787da7fe",
+ "scriptVersion": "954e05667ed9c40c2c82d5333a34e991169f0d7b3aa8671fda44daef8952107d",
  "form": "box",
  "lightmap": 512,
  "texelsPerMetre": 16.0,
  "charts": 6,
  "lightMappedArea": 309,
- "vertexLitArea": 86,
- "triangles": 5760,
+ "vertexLitArea": 99,
+ "triangles": 7724,
  "partTriangles": {
   "lm": 228,
-  "vx": 5528,
+  "vx": 7492,
   "fx": 4
  },
  "hiddenFixtures": [],
@@ -32,18 +32,44 @@
   "windows": 0,
   "skylights": [],
   "night": true,
-  "stoneFixtures": 0
+  "stoneFixtures": 0,
+  "look2": [
+   {
+    "id": "Lintel_Socket_N3_N",
+    "kind": "rect",
+    "c": [
+     -0.0,
+     3.98,
+     3.89
+    ],
+    "n": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "u": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "w": 2.4,
+    "h": 0.86,
+    "motif": "slit"
+   }
+  ],
+  "look2Parts": 2,
+  "look2Lights": 0
  },
  "bakeStats": {
-  "max": 0.7704294323921204,
-  "p10": 0.04959060624241829,
-  "p50": 0.08304115384817123,
-  "p90": 0.11866267770528793,
-  "p99": 0.182256817817688,
-  "invalid": 269
+  "max": 0.7578842043876648,
+  "p10": 0.03795386478304863,
+  "p50": 0.05996941402554512,
+  "p90": 0.08536643534898758,
+  "p99": 0.1520315706729889,
+  "invalid": 369
  },
  "samples": 512,
- "bakeSeconds": 9.2,
- "totalSeconds": 9.4,
+ "bakeSeconds": 10.9,
+ "totalSeconds": 11.5,
  "night": true
 }

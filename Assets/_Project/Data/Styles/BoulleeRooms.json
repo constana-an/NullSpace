@@ -186,39 +186,45 @@
       "sun": {"x": -0.35, "y": -0.6, "z": 0.72},
       "sunStrength": 5.0,
       "skyStrength": 0.42,
-      "bouncePower": 14.0
+      "bouncePower": 14.0,
+      "look2": [{"type": "box", "id": "S1_Coping", "key": "coping", "lo": [-6.08, 5.96, -8.81], "hi": [-3.92, 6.13, -8.35]}, {"type": "box", "id": "S1_CopingShadeN", "key": "case_dark_in", "lo": [-6.0, 5.91, -8.4], "hi": [-4.0, 5.96, -8.385]}, {"type": "box", "id": "S1_CopingShadeE", "key": "case_dark_in", "lo": [-3.985, 5.91, -8.76], "hi": [-3.97, 5.96, -8.4]}]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_S2",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 92.0,
-      "bouncePower": 26.0,
       "night": true,
       "doorLampPower": 8.0,
-      "doorLamps": {"Socket_S2_2": 18.0}
+      "doorLamps": {"Socket_S2_2": 18.0},
+      "lampPower": 34.0,
+      "bouncePower": 9.0,
+      "look2Lights": [{"pos": [0, 2.15, -5.85], "dir": [0, -0.62, 1], "size": 1.3, "size_y": 0.12, "power": 70, "colour": [1.0, 0.94, 0.84]}, {"pos": [5.78, 1.62, -4.3], "dir": [0.17, -0.13, 1], "size": 0.12, "power": 2.5, "colour": [1.0, 0.86, 0.66]}],
+      "look2": [{"type": "carve", "id": "S2_Prism", "wall": "East", "width": 0.014, "proud": 0.009, "strokes": [[-3.9, 1.535, -3.9765, 1.399], [-3.9765, 1.399, -3.8235, 1.399], [-3.8235, 1.399, -3.9, 1.535], [-4.189, 1.433, -3.951, 1.4755], [-3.8575, 1.4585, -3.611, 1.535], [-3.8575, 1.4585, -3.611, 1.4925], [-3.8575, 1.4585, -3.611, 1.45], [-3.8575, 1.4585, -3.611, 1.4075], [-3.8575, 1.4585, -3.611, 1.365]]}]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_S3",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 100.0,
-      "bouncePower": 24.0,
       "night": true,
       "doorLampPower": 8.0,
-      "doorLamps": {"Socket_S3_2": 22.0}
+      "doorLamps": {"Socket_S3_2": 22.0},
+      "lampPower": 20.0,
+      "bouncePower": 6.0,
+      "look2Lights": [{"pos": [-1.8, 0.95, -9.4], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}, {"pos": [-1.8, 1.95, -7.2], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}, {"pos": [-1.8, 2.95, -5.0], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}, {"pos": [-1.8, 4.2, 4.4], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}, {"pos": [-1.8, 5.2, 6.6], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}, {"pos": [-1.8, 6.2, 8.8], "dir": [1, -0.25, -0.35], "size": 0.25, "power": 5, "colour": [1.0, 0.72, 0.45]}, {"pos": [-1.85, 3.4, -2.25], "dir": [1, -0.4, 0.12], "size": 0.2, "power": 4, "colour": [1.0, 0.8, 0.58]}],
+      "look2": [{"type": "molding", "id": "S3_MoldNear", "x": [-2, 2], "z": -2.5, "dir": 1, "top": 3.0}, {"type": "molding", "id": "S3_MoldFar", "x": [-2, 2], "z": 2.5, "dir": -1, "top": 3.0}, {"type": "toothing", "id": "S3_ToothNear", "z": -2.5, "dir": 1, "y": [0.3, 3.0]}, {"type": "toothing", "id": "S3_ToothFar", "z": 2.5, "dir": -1, "y": [0.3, 3.0]}]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_S4",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 65.0,
-      "bouncePower": 10.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "lampPower": 24.0,
+      "bouncePower": 4.0,
+      "doorLamps": {"Socket_S4_2": 2.0}
     },
     {
       "levelId": "Level_C5_Monument",
@@ -228,7 +234,8 @@
       "lampPower": 26.0,
       "bouncePower": 4.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "look2": [{"type": "dial", "id": "W4_Dial", "wall": "South", "centre": [-0.4, 0.6], "radii": [0.78, 0.98, 1.18], "deg": [8, 172], "width": 0.024, "ticks": [1.26, 1.42, 15], "lit": 1}, {"type": "wash", "id": "W4_DoorE", "door": "Socket_W4_E"}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -248,40 +255,46 @@
       "floor": "slab_floor",
       "sconceSpacing": 4.5,
       "sconcePower": 40.0,
-      "lampPower": 46.2,
-      "bouncePower": 7.1,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "lampPower": 24.0,
+      "bouncePower": 2.5,
+      "sconceGains": [0.0, 0.1, 0.12, 1.7],
+      "doorLamps": {"Socket_D1_C": 16.0, "Socket_D1_N": 12.0},
+      "look2Lights": [{"pos": [-1.0, 22.6, 2.6], "dir": [0, -1, 0], "size": 0.9, "power": 55, "colour": [1.0, 0.78, 0.55]}, {"pos": [1.2, 3.4, -2.4], "dir": [0.15, -1, -0.25], "size": 0.7, "power": 14, "colour": [1.0, 0.68, 0.4]}, {"pos": [-1.0, 21.1, 3.75], "dir": [0, -0.15, 1], "size": 0.3, "power": 6, "colour": [1.0, 0.74, 0.48]}]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_N1",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 52.0,
-      "bouncePower": 8.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "lampPower": 30.0,
+      "bouncePower": 16.0,
+      "look2": [{"type": "lintel", "door": "Socket_N1_N", "motif": "books"}, {"type": "course", "id": "N_Course", "v": 2.7, "h": 0.16, "proud": 0.06, "grooves": 0}]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_N2",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 52.0,
-      "bouncePower": 8.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "lampPower": 30.0,
+      "bouncePower": 16.0,
+      "look2": [{"type": "lintel", "door": "Socket_N2_N", "motif": "squares"}, {"type": "course", "id": "N_Course", "v": 2.7, "h": 0.16, "proud": 0.06, "grooves": 1}]
     },
     {
       "levelId": "Level_C5_Monument",
       "roomId": "Room_N3",
       "form": "box",
       "floor": "slab_floor",
-      "lampPower": 52.0,
-      "bouncePower": 8.0,
       "night": true,
-      "doorLampPower": 5.0
+      "doorLampPower": 5.0,
+      "lampPower": 30.0,
+      "bouncePower": 16.0,
+      "look2": [{"type": "lintel", "door": "Socket_N3_N", "motif": "slit"}, {"type": "course", "id": "N_Course", "v": 2.7, "h": 0.16, "proud": 0.06, "grooves": 2}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -309,9 +322,10 @@
       "levelId": "Level_C5_Monument",
       "roomId": "Room_W1",
       "form": "vaultGallery",
-      "floor": "slab_floor",
       "bouncePower": 30.0,
-      "vaultFillPower": 120.0
+      "vaultFillPower": 120.0,
+      "floor": "strip_floor",
+      "look2": [{"type": "lattice", "id": "W1_GrilleTop", "wall": "West", "u": [-1.5, 1.5], "v": [3.75, 5.85], "cells": [8, 5]}, {"type": "lattice", "id": "W1_GrilleL", "wall": "West", "u": [-3.6, -2.2], "v": [0.6, 5.85], "cells": [3, 12]}, {"type": "lattice", "id": "W1_GrilleR", "wall": "West", "u": [2.2, 3.6], "v": [0.6, 5.85], "cells": [3, 12]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -370,7 +384,9 @@
       "skyStrength": 3.0,
       "bouncePower": 1200.0,
       "vaultFillPower": 4000.0,
-      "shelfFillPower": 3000.0
+      "shelfFillPower": 3000.0,
+      "look2Lights": [{"pos": [14.0, 2.3, -7.2], "dir": [0, -1, -0.55], "size": 0.5, "power": 5, "colour": [1.0, 0.95, 0.86]}],
+      "look2": [{"type": "box", "id": "W2_ReadBack", "key": "case_dark_in", "lo": [13.55, 1.15, -8.135], "hi": [14.450000000000001, 1.48, -8.125]}, {"type": "box", "id": "W2_ReadBoard", "key": "case_dark", "lo": [13.530000000000001, 1.12, -8.135], "hi": [14.47, 1.15, -8.0]}, {"type": "box", "id": "W2_ReadLeafL", "key": "coping", "lo": [13.690000000000001, 1.15, -8.11], "hi": [13.9, 1.162, -8.0]}, {"type": "box", "id": "W2_ReadLeafR", "key": "coping", "lo": [13.91, 1.15, -8.11], "hi": [14.120000000000001, 1.162, -8.0]}, {"type": "box", "id": "W2_ReadSpine", "key": "case_dark", "lo": [13.9, 1.15, -8.11], "hi": [13.91, 1.156, -8.0]}, {"type": "box", "id": "W2_ReadVol1", "key": "case_dark", "lo": [14.17, 1.15, -8.12], "hi": [14.41, 1.168, -8.01]}, {"type": "box", "id": "W2_ReadVol2", "key": "plinth", "lo": [14.180000000000001, 1.168, -8.115], "hi": [14.4, 1.184, -8.015]}, {"type": "box", "id": "W2_ReadVol3", "key": "case_dark_in", "lo": [14.195, 1.184, -8.11], "hi": [14.385000000000002, 1.198, -8.02]}, {"type": "box", "id": "W2_DoorRevealN", "key": "darkstone", "lo": [39.25, 0.0, 1.1], "hi": [39.875, 2.5, 1.25]}, {"type": "box", "id": "W2_DoorRevealS", "key": "darkstone", "lo": [39.25, 0.0, -1.25], "hi": [39.875, 2.5, -1.1]}, {"type": "box", "id": "W2_DoorRevealTop", "key": "darkstone", "lo": [39.25, 2.2, -1.25], "hi": [39.875, 2.5, 1.25]}, {"type": "box", "id": "W2_DoorThreshold", "key": "darkstone", "lo": [37.6, 0.0, -1.25], "hi": [39.875, 0.006, 1.25]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -442,7 +458,10 @@
       "form": "box",
       "floor": "slab_floor",
       "lampPower": 14.0,
-      "bouncePower": 2.0
+      "bouncePower": 2.0,
+      "skylightThroat": 2.4,
+      "skylightLean": {"South": 0.2, "East": 0.6},
+      "look2": [{"type": "floorMarks", "id": "D3_Drag", "y": 0.0275, "width": 0.045, "lines": [[2.78, 0.2, 3.24, 0.2], [2.78, 0.8, 3.24, 0.8]]}, {"type": "carve", "id": "D3_MoonMarks", "wall": "North", "width": 0.012, "proud": 0.0025, "key": "riser", "strokes": [[0.42, 2.3, 0.7, 2.62], [0.6, 2.22, 0.92, 2.58], [0.8, 2.3, 1.04, 2.56], [0.52, 2.66, 0.86, 2.74], [0.98, 2.2, 1.16, 2.44]]}, {"type": "box", "id": "D3_SkyRim0", "key": "darkstone", "lo": [2.3062, 3.984, -0.5925], "hi": [3.0062, 3.998, -0.5425]}, {"type": "box", "id": "D3_SkyRim1", "key": "darkstone", "lo": [2.3062, 3.984, 0.0575], "hi": [3.0062, 3.998, 0.1075]}, {"type": "box", "id": "D3_SkyRim2", "key": "darkstone", "lo": [2.3062, 3.984, -0.5425], "hi": [2.3562, 3.998, 0.0575]}, {"type": "box", "id": "D3_SkyRim3", "key": "darkstone", "lo": [2.9562, 3.984, -0.5425], "hi": [3.0062, 3.998, 0.0575]}, {"type": "box", "id": "D3_ThroatShade", "key": "darkstone", "lo": [2.3562, 4.0, -0.5425], "hi": [2.3682, 6.38, 0.0575]}, {"type": "box", "id": "D3_ThroatLit", "key": "edge_lit", "lo": [2.3562, 4.0, 0.0455], "hi": [2.9562, 6.38, 0.0575]}, {"type": "box", "id": "D3_ThroatShadeS", "key": "darkstone", "lo": [2.3562, 4.0, -0.5425], "hi": [2.9562, 6.38, -0.5305]}, {"type": "box", "id": "D3_ThroatLitE", "key": "edge_lit", "lo": [2.9442, 4.0, -0.5305], "hi": [2.9562, 6.38, 0.0455]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -456,7 +475,8 @@
       "fillPower": 700.0,
       "bouncePower": 220.0,
       "doorLampPower": 25.0,
-      "diffuseBounces": 6
+      "diffuseBounces": 6,
+      "look2": [{"type": "pierEdges", "prefix": "D2_Pier", "face": "-z", "width": 0.05, "z": [0, 8]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -491,7 +511,6 @@
       "levelId": "Level_C5_Monument",
       "roomId": "Room_W1@Night",
       "form": "vaultGallery",
-      "floor": "slab_floor",
       "night": true,
       "variantDoors": [],
       "sun": {
@@ -527,7 +546,9 @@
           0.6,
           0.28
         ]
-      }
+      },
+      "floor": "strip_floor",
+      "look2": [{"type": "lattice", "id": "W1_GrilleTop", "wall": "West", "u": [-1.5, 1.5], "v": [3.75, 5.85], "cells": [8, 5]}, {"type": "lattice", "id": "W1_GrilleL", "wall": "West", "u": [-3.6, -2.2], "v": [0.6, 5.85], "cells": [3, 12]}, {"type": "lattice", "id": "W1_GrilleR", "wall": "West", "u": [2.2, 3.6], "v": [0.6, 5.85], "cells": [3, 12]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -557,7 +578,11 @@
         0.75
       ],
       "skylightStars": 30.0,
-      "doorLampPower": 6.0
+      "doorLampPower": 6.0,
+      "skylightThroat": 2.4,
+      "skylightLean": {"South": 0.2, "East": 0.6},
+      "look2Lights": [{"pos": [2.45, 3.75, 0.05], "dir": [-0.457, -0.407, 0.791], "size": 0.6, "power": 8, "colour": [0.62, 0.72, 1.0]}],
+      "look2": [{"type": "floorMarks", "id": "D3_Drag", "y": 0.0275, "width": 0.045, "lines": [[2.78, 0.2, 3.24, 0.2], [2.78, 0.8, 3.24, 0.8]]}, {"type": "carve", "id": "D3_MoonMarks", "wall": "North", "width": 0.012, "proud": 0.0025, "key": "riser", "strokes": [[0.42, 2.3, 0.7, 2.62], [0.6, 2.22, 0.92, 2.58], [0.8, 2.3, 1.04, 2.56], [0.52, 2.66, 0.86, 2.74], [0.98, 2.2, 1.16, 2.44]]}, {"type": "box", "id": "D3_SkyRim0", "key": "darkstone", "lo": [2.3062, 3.984, -0.5925], "hi": [3.0062, 3.998, -0.5425]}, {"type": "box", "id": "D3_SkyRim1", "key": "darkstone", "lo": [2.3062, 3.984, 0.0575], "hi": [3.0062, 3.998, 0.1075]}, {"type": "box", "id": "D3_SkyRim2", "key": "darkstone", "lo": [2.3062, 3.984, -0.5425], "hi": [2.3562, 3.998, 0.0575]}, {"type": "box", "id": "D3_SkyRim3", "key": "darkstone", "lo": [2.9562, 3.984, -0.5425], "hi": [3.0062, 3.998, 0.0575]}, {"type": "box", "id": "D3_ThroatShade", "key": "darkstone", "lo": [2.3562, 4.0, -0.5425], "hi": [2.3682, 6.38, 0.0575]}, {"type": "box", "id": "D3_ThroatLit", "key": "edge_lit", "lo": [2.3562, 4.0, 0.0455], "hi": [2.9562, 6.38, 0.0575]}, {"type": "box", "id": "D3_ThroatShadeS", "key": "darkstone", "lo": [2.3562, 4.0, -0.5425], "hi": [2.9562, 6.38, -0.5305]}, {"type": "box", "id": "D3_ThroatLitE", "key": "edge_lit", "lo": [2.9442, 4.0, -0.5305], "hi": [2.9562, 6.38, 0.0455]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -641,8 +666,9 @@
         0.9
       ],
       "lanternPower": 90.0,
-      "moonDisc": 1.6,
-      "starCount": 900
+      "starCount": 900,
+      "moonDisc": 0.0,
+      "look2": [{"type": "box", "id": "S1_Coping", "key": "coping", "lo": [-6.08, 5.96, -8.81], "hi": [-3.92, 6.13, -8.35]}, {"type": "box", "id": "S1_CopingShadeN", "key": "case_dark_in", "lo": [-6.0, 5.91, -8.4], "hi": [-4.0, 5.96, -8.385]}, {"type": "box", "id": "S1_CopingShadeE", "key": "case_dark_in", "lo": [-3.985, 5.91, -8.76], "hi": [-3.97, 5.96, -8.4]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -678,7 +704,8 @@
       "doorLampPower": 35.0,
       "diffuseBounces": 6,
       "skylightStars": 30.0,
-      "accentLights": [{"pos": [-4.6, 5.7, -8.4], "aim": [-4.6, 3.95, -7.05], "size": 1.7, "sizeY": 0.3, "spread": 40.0, "power": 55.0, "colour": [0.7, 0.8, 1.0]}, {"pos": [-4.6, 5.9, 8.7], "aim": [-4.6, 4.0, 7.4], "size": 0.6, "spread": 45.0, "power": 40.0, "colour": [0.55, 0.68, 1.0]}]
+      "accentLights": [{"pos": [-4.6, 5.7, -8.4], "aim": [-4.6, 3.95, -7.05], "size": 1.7, "sizeY": 0.3, "spread": 40.0, "power": 55.0, "colour": [0.7, 0.8, 1.0]}, {"pos": [-4.6, 5.9, 8.7], "aim": [-4.6, 4.0, 7.4], "size": 0.6, "spread": 45.0, "power": 40.0, "colour": [0.55, 0.68, 1.0]}],
+      "look2": [{"type": "pierEdges", "prefix": "D2_Pier", "face": "-z", "width": 0.05, "z": [0, 8]}]
     },
     {
       "levelId": "Level_C5_Monument",
