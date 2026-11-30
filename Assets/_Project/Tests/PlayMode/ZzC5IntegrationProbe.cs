@@ -253,33 +253,55 @@ namespace NullSpace.Tests.PlayMode
 
         // ---- crescent ----------------------------------------------------------------------------------------------
 
-        /// <summary>The body on H1's floor in front of the crescent (a free spot from 6 to 11 m out), the camera at it.</summary>
+        /// <summary>
+        /// The body on a place to stand in H1 from which the crescent is seen (line of sight from the eye), the camera
+        /// at it. Candidates: a 1 m grid within 18 m of the mark; for each, the ray starts ABOVE the candidate (the mark's
+        /// height + 12 m, under the dome) and goes down; the first upward-facing hit counts if it is above H1's pit floor
+        /// (the room's floor, 9 m under the island: standing there sends the player back to the island). Nearest first; a candidate counts
+        /// only if the player really stands there in Room_H1.
+        /// </summary>
         IEnumerator StandBefore(Transform mark)
         {
             Vector3 at = mark.position, normal = -mark.forward; // the quad's +Z points into the wall
             Vector3 flat = new Vector3(normal.x, 0f, normal.z).normalized;
-            var body = Motor.GetComponent<CapsuleCollider>();
-            foreach (float d in new[] { 7f, 6f, 8f, 9f, 10f, 11f })
+            float eyeHeight = Camera.ViewCamera.transform.position.y - Motor.FeetPosition.y;
+            float pitFloor = Graph.Rooms.First(r => r.RoomId == "Room_H1").transform.position.y; // room origin = floor top
+            var stands = new System.Collections.Generic.List<(float d, RaycastHit hit)>();
+            for (int ix = -18; ix <= 18; ix++)
+            for (int iz = -18; iz <= 18; iz++)
             {
-                Vector3 p = at + flat * d;
-                if (!Physics.Raycast(new Vector3(p.x, at.y - 1f, p.z), Vector3.down, out RaycastHit hit, 40f, ~0, QueryTriggerInteraction.Ignore)) continue;
-                if (hit.normal.y < 0.9f) continue;
+                Vector3 p = new Vector3(at.x + ix, at.y + 12f, at.z + iz);
+                float d = new Vector2(p.x - at.x, p.z - at.z).magnitude;
+                if (d < 3f || d > 18f || Vector3.Dot(new Vector3(p.x - at.x, 0f, p.z - at.z), flat) <= 0f) continue; // in front of the wall
+                RaycastHit hit = Physics.RaycastAll(p, Vector3.down, 40f, ~0, QueryTriggerInteraction.Ignore)
+                    .Where(h => !h.collider.transform.IsChildOf(Motor.transform)).OrderBy(h => h.distance).FirstOrDefault(); // not the player's own body
+                if (hit.collider == null) continue;
+                if (hit.normal.y < 0.9f || hit.point.y < pitFloor + 1f) continue; // not the pit bottom
+                Vector3 eye = hit.point + Vector3.up * eyeHeight;
+                Vector3 front = at + normal * 0.05f;
+                if (Physics.Linecast(eye, front, ~0, QueryTriggerInteraction.Ignore)) continue; // the crescent is not seen from there
+                stands.Add((Vector3.Distance(eye, at), hit));
+            }
+            Note($"   crescent at {at:F2}: {stands.Count} candidate stand(s) with a line of sight");
+            foreach ((float d, RaycastHit hit) in stands.OrderBy(x => x.d).Take(12))
+            {
                 Vector3 feet = hit.point;
-                Motor.Teleport(feet, Quaternion.LookRotation(-flat, Vector3.up));
+                Vector3 look = new Vector3(at.x - feet.x, 0f, at.z - feet.z);
+                Motor.Teleport(feet, Quaternion.LookRotation(look.sqrMagnitude > 1e-4f ? look.normalized : -flat, Vector3.up));
                 yield return WaitSeconds(1.5f);
                 if (RoomName != "Room_H1" || !Motor.IsGrounded || (Motor.FeetPosition - feet).sqrMagnitude > 0.05f * 0.05f)
                 {
-                    Note($"   crescent: {d} m out ({feet:F2}) is not a place to stand (room {RoomName}, grounded {Motor.IsGrounded}, feet {Motor.FeetPosition:F2})");
+                    Note($"   crescent: {d:F1} m away ({feet:F2}, on {hit.collider.name}) is not a place to stand (room {RoomName}, grounded {Motor.IsGrounded}, feet {Motor.FeetPosition:F2})");
                     continue;
                 }
                 Vector3 to = at - Camera.ViewCamera.transform.position;
                 Camera.SetPitch(-Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
                 yield return WaitSeconds(1.5f);
                 Assert.Less(Vector3.Angle(Camera.ViewCamera.transform.forward, at - Camera.ViewCamera.transform.position), 1f, "aimed");
-                Note($"   crescent at {at:F3} normal {normal:F3}; standing {d} m out at {Motor.FeetPosition:F3} on {hit.collider.name}");
+                Note($"   crescent at {at:F3} normal {normal:F3}; standing {d:F1} m away at {Motor.FeetPosition:F3} on {hit.collider.name}");
                 yield break;
             }
-            Assert.Fail("no place to stand on H1's floor in front of the crescent");
+            Assert.Fail("no place to stand in H1 with a line of sight to the crescent");
         }
 
         [UnityTest, Explicit, AllowStuck("probe")]
@@ -307,6 +329,10 @@ namespace NullSpace.Tests.PlayMode
             {
                 if (time == TimeOfDay.Night)
                 {
+                    // back in the hall's reveal trigger (the island, as MirrorState does): the night moment plays on the
+                    // next walk into the hall, so from the south platform the dome would stay Waiting
+                    Motor.Teleport(new Vector3(0f, 0f, 3f), Quaternion.identity);
+                    yield return WaitSeconds(0.5f);
                     NightDirector.Active.SetTimeForTest(TimeOfDay.Night);
                     yield return WaitSeconds(1f);
                     yield return DomeSettled("night");
