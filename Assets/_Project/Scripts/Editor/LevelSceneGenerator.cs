@@ -167,6 +167,7 @@ namespace NullSpace.EditorTools
                 LevelBuildContext ctx = LevelGameplayBuilder.Build(level, Load<TextAsset>(jsonPath), shared, style.PartRenderer);
                 LevelPresentationBuilder.Decorate(style, ctx);
                 AnamorphGameplayBuilder.BakePaint(ctx); // Ch5 §2.3: onto the final render meshes (no-op without figures)
+                GlyphFillBake.Bake(ctx); // Ch5 flow marks: the compiled walls' light at each mark (no-op without marks)
                 if (style is SchoolLevelStyle && SchoolProps.Build(ctx) is string props) Debug.Log(props); // ch4 interactive props (own colliders)
                 RoomVisibilityBake.Bake(level); // Ch4 §4: only levels with "culling": true get the table
 

@@ -507,15 +507,24 @@ namespace NullSpace.Tests.PlayMode
             // Geography: the west wing's tick lies west of the east wing's.
             MeshRenderer west = marks.Ticks[marks.Locks.ToList().IndexOf("Sensor_W4")], east = marks.Ticks[marks.Locks.ToList().IndexOf("Plate_E5")];
             Assert.Less(west.bounds.center.x, east.bounds.center.x);
-            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.BrassDark)) && Is(marks.Moon, MonumentGlyphs.CarvedFloor), "all dark at the start");
-            Assert.IsTrue(marks.Ticks.All(t => t.sharedMaterial.shader.name == "Universal Render Pipeline/Lit" && t.sharedMaterial.GetFloat("_Metallic") > 0.9f), "inlaid metal, not paint");
+            Assert.IsTrue(marks.Ticks.All(t => Brass(t, false)) && Carved(marks.Moon), "all dark at the start");
+            foreach (MeshRenderer r in marks.Ticks.Append(marks.Moon))
+            {
+                Material m = r.sharedMaterial;
+                Assert.AreEqual("NullSpace/SHD_GlyphRecess", m.shader.name, $"{r.name}: cut into the stone, not painted on");
+                Assert.That(m.GetFloat("_Depth"), NUnit.Framework.Is.InRange(0.02f, 0.03f), "a 2-3 cm groove");
+            }
+            Assert.IsTrue(marks.Ticks.All(t => t.sharedMaterial.GetFloat("_Inlay") > 0.5f && t.sharedMaterial.GetFloat("_InlayDepth") > 0f
+                && Mathf.Abs(t.sharedMaterial.GetFloat("_Metallic") - 0.9f) < 1e-3f && Mathf.Abs(t.sharedMaterial.GetFloat("_Roughness") - 0.35f) < 1e-3f),
+                "brass PBR strips set a little below the face");
+            Assert.AreEqual(1f, marks.Moon.sharedMaterial.GetFloat("_Shape"), "the moon is a crescent");
 
             Latch("Sensor_W4");
             yield return null;
             yield return null;
-            Assert.IsTrue(Is(west, MonumentGlyphs.BrassLit));
-            Assert.IsTrue(Is(east, MonumentGlyphs.BrassDark));
-            Assert.IsTrue(Is(marks.Moon, MonumentGlyphs.CarvedFloor));
+            Assert.IsTrue(Brass(west, true));
+            Assert.IsTrue(Brass(east, false));
+            Assert.IsTrue(Carved(marks.Moon));
             Assert.IsFalse(marks.AllLatched);
 
             // Near the crypt door by day: which wings are still unlit.
@@ -534,8 +543,8 @@ namespace NullSpace.Tests.PlayMode
             yield return null;
             Assert.AreEqual(1, marks.AllLitCount);
             Assert.IsTrue(marks.AllLatched);
-            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.BrassLit)));
-            Assert.IsTrue(Is(marks.Moon, MonumentGlyphs.MoonLit), "the crypt door's crescent lights");
+            Assert.IsTrue(marks.Ticks.All(t => Brass(t, true)));
+            Assert.IsTrue(Glowing(marks.Moon), "the crypt door's crescent lights");
             Assert.AreEqual("All three mechanisms are lit. Return to the hall through the crypt door and night will fall.", Hud.ToastText);
             UiText.Language = UiLanguage.Chinese;
             Assert.AreEqual("三处机关都已点亮。从墓室门回到大厅，就会入夜。", Hud.ToastText);
@@ -553,8 +562,61 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitUntil(() => Puzzle.ResetCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
             Assert.AreEqual(1, Puzzle.ResetCount);
             yield return null;
-            Assert.IsTrue(marks.Ticks.All(t => Is(t, MonumentGlyphs.BrassDark)) && Is(marks.Moon, MonumentGlyphs.CarvedFloor));
+            Assert.IsTrue(marks.Ticks.All(t => Brass(t, false)) && Carved(marks.Moon));
             Assert.AreEqual(1, marks.AllLitCount);
+        }
+
+        [UnityTest]
+        public IEnumerator Marks_StoneLight_IsTheCompiledWallsOwn_MeasuredAtGeneration()
+        {
+            yield return LoadAndSettle();
+            GlyphFillTable table = GlyphFillTable.Find();
+            Assert.IsNotNull(table, "the generator measured the walls");
+            NightLockMarkers marks = NightLockMarkers.Active;
+            var glyphs = Object.FindAnyObjectByType<EclipseGlyphs>();
+            MeshRenderer[] all = marks.Ticks.Append(marks.Moon).Append(glyphs.WatchGlyph).Append(glyphs.ActGlyph).ToArray();
+            Assert.AreEqual(all.Length, table.Entries.Count);
+            foreach (MeshRenderer r in all)
+            {
+                Assert.IsTrue(table.TryGet(r.name, out GlyphFillTable.Entry e), r.name);
+                Assert.IsFalse(e.fallback, $"{r.name}: measured, not the fallback");
+                // the compiled room it was measured from is the one in the project now (a recompile re-measures)
+                string folder = $"Assets/_Project/Art/CompiledBoullee/Level_C5_Monument/{e.roomId}";
+                string expected = Hash($"{folder}/manifest.json");
+                // rooms with a night shell (H1, E1, E4) are measured in both looks
+                if (Object.FindObjectsByType<NullSpace.Rendering.BoulleeHallVariant>(FindObjectsSortMode.None).Any(h => h.RoomId == e.roomId))
+                    expected += "|" + Hash($"{folder}@Night/manifest.json");
+                Assert.AreEqual(expected, e.hash, $"{r.name}: measured from the current compiled room");
+                Assert.IsTrue(e.day.maxColorComponent > 0.01f && e.day.maxColorComponent < 50f, $"{r.name} day {e.day}");
+                Assert.IsTrue(e.night.maxColorComponent > 1e-4f, $"{r.name} night {e.night}");
+                Assert.AreEqual(e.day, MonumentGlyphs.FillOf(r, false), $"{r.name}: the groove uses it");
+                Assert.AreEqual(e.night, MonumentGlyphs.FillOf(r, true));
+            }
+            table.TryGet(NightLockMarkers.MoonName, out GlyphFillTable.Entry moon);
+            Assert.Less(moon.night.maxColorComponent, moon.day.maxColorComponent * 0.7f, "the hall's night shell is darker than its day");
+
+            // The hall's night shell switches the marks to the night light.
+            var hall = Object.FindObjectsByType<NullSpace.Rendering.BoulleeHallVariant>(FindObjectsSortMode.None).First(h => h.RoomId == "Room_H1");
+            Assert.AreEqual(0f, marks.Moon.sharedMaterial.GetFloat("_NightMix"));
+            Night.SetTimeForTest(TimeOfDay.Night);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(hall.Night);
+            Assert.AreEqual(1f, marks.Moon.sharedMaterial.GetFloat("_NightMix"));
+            Assert.IsTrue(marks.Ticks.All(t => t.sharedMaterial.GetFloat("_NightMix") == 1f));
+            Assert.AreEqual(1f, glyphs.ActGlyph.sharedMaterial.GetFloat("_NightMix"), "no hall look: the level's night");
+            Night.SetTimeForTest(TimeOfDay.Day);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0f, marks.Moon.sharedMaterial.GetFloat("_NightMix"));
+        }
+
+        static string Hash(string manifest)
+        {
+            string text = File.ReadAllText(manifest);
+            var m = System.Text.RegularExpressions.Regex.Match(text, "\"hash\":\\s*\"([0-9a-f]+)\"");
+            Assert.IsTrue(m.Success, manifest);
+            return m.Groups[1].Value;
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
@@ -567,16 +629,20 @@ namespace NullSpace.Tests.PlayMode
             NightLockMarkers marks = NightLockMarkers.Active;
             Assert.AreEqual("cp_h", Checkpoints.LoadedCheckpoint);
             Assert.IsTrue(marks.AllLatched);
-            Assert.IsTrue(Is(marks.Moon, MonumentGlyphs.MoonLit));
+            Assert.IsTrue(Glowing(marks.Moon));
             Assert.AreEqual(0, marks.AllLitCount, "a load lights the marks but is not 'the last one just latched'");
         }
 
-        /// <summary>Within rounding: a material colour goes through gamma / linear on the way in and out.</summary>
-        static bool Is(Renderer r, Color expected)
+        /// <summary>A strip's brass and glow (colours within rounding: gamma / linear on the way in and out).</summary>
+        static bool Brass(Renderer r, bool lit)
         {
-            Color c = r.sharedMaterial.GetColor("_BaseColor");
-            return Mathf.Abs(c.r - expected.r) < 1e-3f && Mathf.Abs(c.g - expected.g) < 1e-3f && Mathf.Abs(c.b - expected.b) < 1e-3f;
+            Color c = MonumentGlyphs.BrassOf(r), expected = lit ? MonumentGlyphs.BrassLit : MonumentGlyphs.BrassDark;
+            return Mathf.Abs(c.r - expected.r) < 1e-3f && Mathf.Abs(c.g - expected.g) < 1e-3f && Mathf.Abs(c.b - expected.b) < 1e-3f
+                && Mathf.Abs(MonumentGlyphs.GlowOf(r) - (lit ? 1f : 0f)) < 1e-3f;
         }
+
+        static bool Carved(Renderer r) => MonumentGlyphs.GlowOf(r) < 1e-3f;
+        static bool Glowing(Renderer r) => MonumentGlyphs.GlowOf(r) > 0.999f;
 
         /// <summary>Solved puzzles off their start state: a real figure, a turned mirror, a scaled room, two locks.</summary>
         static void ChangeTheWorld()
@@ -611,8 +677,8 @@ namespace NullSpace.Tests.PlayMode
             RoomShell e1 = Graph.Rooms.First(r => r.RoomId == "Room_E1"), e4 = Graph.Rooms.First(r => r.RoomId == "Room_E4");
             Assert.IsTrue(glyphs.WatchGlyph.transform.IsChildOf(e1.transform), "beside E1's moon disc");
             Assert.IsTrue(glyphs.ActGlyph.transform.IsChildOf(e4.transform), "on E4's wall (scales with the room)");
-            Assert.AreEqual(glyphs.WatchGlyph.GetComponent<MeshFilter>().sharedMesh.vertexCount,
-                glyphs.ActGlyph.GetComponent<MeshFilter>().sharedMesh.vertexCount, "the same crescent");
+            Assert.IsTrue(new[] { glyphs.WatchGlyph, glyphs.ActGlyph }.All(g => g.sharedMaterial.shader.name == "NullSpace/SHD_GlyphRecess"
+                && g.sharedMaterial.GetFloat("_Shape") == 1f), "the same crescent, cut into the stone");
             Assert.IsNull(glyphs.WatchGlyph.GetComponent<Collider>());
             Assert.IsNull(glyphs.ActGlyph.GetComponent<Collider>());
             Assert.AreEqual(e1.transform.TransformPoint(10f, 0.75f, -2.4f).x, glyphs.WatchGlyph.bounds.center.x, 0.05f, "on E1's east wall face");
@@ -640,10 +706,10 @@ namespace NullSpace.Tests.PlayMode
             yield return ScaleE4(e4, beams, ScaleLevel.Double);
             Assert.IsFalse(disc.IsActive, "×2 blocks the moon");
             Assert.AreEqual(1, glyphs.FlashCount);
-            Assert.IsTrue(Is(glyphs.WatchGlyph, MonumentGlyphs.Carved), "E1's stays carved");
+            Assert.IsTrue(Carved(glyphs.WatchGlyph), "E1's stays carved");
             yield return WaitSeconds(EclipseGlyphs.FlashSeconds + 0.2f);
             Assert.IsFalse(glyphs.Flashing);
-            Assert.IsTrue(Is(glyphs.ActGlyph, MonumentGlyphs.Carved));
+            Assert.IsTrue(Carved(glyphs.ActGlyph));
             StringAssert.Contains("eclipse_glyph", LogTail());
         }
 

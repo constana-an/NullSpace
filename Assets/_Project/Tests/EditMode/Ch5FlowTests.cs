@@ -20,18 +20,12 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void Crescent_IsADiscWithABite_HornsTowardsPlusX()
         {
-            Mesh mesh = MonumentGlyphs.Crescent(1f);
-            Vector3[] v = mesh.vertices;
-            Assert.Greater(mesh.triangles.Length, 0);
-            foreach (Vector3 p in v)
-            {
-                Assert.LessOrEqual(p.magnitude, 1f + 1e-4f, "inside the outer disc");
-                Assert.GreaterOrEqual((p - new Vector3(0.48f, 0f, 0f)).magnitude, 1f - 1e-4f, "outside the bite");
-                Assert.AreEqual(0f, p.z, 1e-6f, "flat");
-            }
-            Assert.AreEqual(v[0].x, v[1].x, 1e-4f, "the strip starts at a horn");
-            Assert.Less(mesh.bounds.min.x, -0.99f, "the full curve on −X");
-            Object.DestroyImmediate(mesh);
+            const float r = 1f;
+            Assert.Less(MonumentGlyphs.CrescentDistance(new Vector2(-0.9f, 0f), r), 0f, "the full curve on -X is inside");
+            Assert.Greater(MonumentGlyphs.CrescentDistance(new Vector2(0.6f, 0f), r), 0f, "the bite is outside");
+            Assert.Greater(MonumentGlyphs.CrescentDistance(new Vector2(-1.1f, 0f), r), 0f, "beyond the outer disc");
+            Assert.Less(MonumentGlyphs.CrescentDistance(new Vector2(0.1f, 0.95f), r), 0f, "a horn reaches towards +X");
+            Assert.AreEqual(-0.05f, MonumentGlyphs.CrescentDistance(new Vector2(-0.95f, 0f), r), 1e-4f, "a distance, not just a sign");
         }
 
         [Test]

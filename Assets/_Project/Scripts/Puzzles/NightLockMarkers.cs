@@ -72,8 +72,8 @@ namespace NullSpace.Puzzles
         readonly List<MeshRenderer> m_Ticks = new List<MeshRenderer>();
         MeshRenderer m_Moon;
         PowerLatch m_Latch;
-        Material m_BrassDark, m_BrassLit;
         PlayerMotor m_Player;
+        NullSpace.Rendering.BoulleeHallVariant m_Hall;
         PuzzleDirector m_Puzzle;
         Transform m_Door;
         bool m_Initialised, m_Near;
@@ -86,39 +86,43 @@ namespace NullSpace.Puzzles
         public static NightLockMarkers Attach(GameObject host, PuzzleDirector puzzle, RoomGraphManager graph, PlayerMotor player)
         {
             LevelLayout layout = graph != null ? graph.Layout : null;
+            if (!TryPlan(layout, graph != null ? graph.Rooms : null, out Plan plan)) return null;
+            var markers = host.AddComponent<NightLockMarkers>();
+            markers.Build(plan, graph, puzzle, player);
+            return markers;
+        }
+
+        /// <summary>Where the marks go (shell-local), from the level data and the generated room alone.</summary>
+        public struct Plan
+        {
+            public RoomShell Room;
+            public DoorOpening Door;
+            public List<(string id, string zone, Vector3 at)> Ticks;
+            public Vector3 Moon, Outward, Up;
+        }
+
+        public const string MoonName = "NightLock_Moon";
+        public static string TickName(string lockId) => "NightLock_" + lockId;
+
+        public static bool TryPlan(LevelLayout layout, IEnumerable<RoomShell> rooms, out Plan plan)
+        {
+            plan = default;
             TimeSwitchLayout ts = layout != null ? layout.timeSwitch : null;
-            if (ts == null || !ts.IsPresent || ts.RequiredLatches.Count == 0 || ts.nightDoors == null || ts.nightDoors.Count == 0)
-                return null;
+            if (ts == null || !ts.IsPresent || ts.RequiredLatches.Count == 0 || ts.nightDoors == null || ts.nightDoors.Count == 0
+                || rooms == null)
+                return false;
             RoomShell room = null;
-            foreach (RoomShell r in graph.Rooms) if (r != null && r.RoomId == ts.roomId) room = r;
-            if (room == null) return null;
+            foreach (RoomShell r in rooms) if (r != null && r.RoomId == ts.roomId) room = r;
+            if (room == null) return false;
             DoorOpening door = default;
             bool found = false;
             foreach (DoorOpening d in room.Doors)
                 if (d.socketId == ts.nightDoors[0] && d.socket != null) { door = d; found = true; }
-            if (!found) return null;
-            var markers = host.AddComponent<NightLockMarkers>();
-            markers.Build(layout, ts, room, door, graph, puzzle, player);
-            return markers;
-        }
-
-        void Build(LevelLayout layout, TimeSwitchLayout ts, RoomShell room, DoorOpening door, RoomGraphManager graph,
-            PuzzleDirector puzzle, PlayerMotor player)
-        {
-            m_Latch = graph.Latch;
-            m_Player = player;
-            m_Puzzle = puzzle;
-            m_Door = door.socket;
-            DoorSocketId = door.socketId;
-            Active = this;
+            if (!found) return false;
 
             RoomLayout roomLayout = layout.Room(room.RoomId);
             float wall = roomLayout != null ? roomLayout.wallThickness : 0.25f;
             Transform shell = room.transform;
-            Transform parent = shell.Find("Geometry") ?? shell;
-            var root = new GameObject("NightLockMarkers").transform;
-            root.SetParent(parent, false);
-
             // Socket frame in the shell's space: forward points out of the room, up from sill to lintel.
             Vector3 sill = shell.InverseTransformPoint(door.socket.position);
             Vector3 outward = shell.InverseTransformDirection(door.socket.forward).normalized;
@@ -127,7 +131,7 @@ namespace NullSpace.Puzzles
             // The ticks go on the side towards the middle of the wall (more free wall, away from the corner).
             Vector3 wallMid = Vector3.ProjectOnPlane(Vector3.up * sill.y - sill, outward);
             if (Vector3.Dot(wallMid, side) < 0f) side = -side;
-            Vector3 face = sill - outward * (wall * 0.5f + MonumentGlyphs.Lift);
+            Vector3 face = sill - outward * (wall * 0.5f); // the hall-side wall face
             float halfWidth = door.width / Mathf.Max(1e-3f, room.ScaleFactor) * 0.5f;
             float height = door.height / Mathf.Max(1e-3f, room.ScaleFactor);
 
@@ -141,28 +145,71 @@ namespace NullSpace.Puzzles
                 order.Add((id, zone, along));
             }
             order.Sort((a, b) => a.along.CompareTo(b.along));
-            // Inlaid brass strips in dark grooves (user 2026-11-29: not painted tape): dark bronze metal until their lock
-            // latches, then the chapter's gilt, unlit.
-            Vector3 faceFlush = face - (-outward) * MonumentGlyphs.Lift; // the wall face itself
-            m_BrassDark = MonumentGlyphs.Metal("MAT_NightLock_BrassDark", MonumentGlyphs.BrassDark);
-            m_BrassLit = MonumentGlyphs.Unlit("MAT_NightLock_BrassLit", MonumentGlyphs.BrassLit);
+            var ticks = new List<(string id, string zone, Vector3 at)>();
             for (int i = 0; i < order.Count; i++)
+                ticks.Add((order[i].id, order[i].zone, face + side * (halfWidth + 0.8f + 0.26f * i) + up * 1.5f));
+            plan = new Plan
             {
-                m_Locks.Add(order[i].id);
-                m_Zones.Add(order[i].zone);
-                Vector3 at = faceFlush + side * (halfWidth + 0.8f + 0.26f * i) + up * 1.5f;
-                m_Ticks.Add(MonumentGlyphs.Inlay(root, "NightLock_" + order[i].id, 0.06f, 0.42f, 0.014f, m_BrassDark, at, -outward, up));
+                Room = room, Door = door, Ticks = ticks, Outward = outward, Up = up,
+                // clear above the nameplate and the pediment the Boullée style puts on it
+                Moon = face + up * (height + 1.95f),
+            };
+            return true;
+        }
+
+        /// <summary>The marks' places in world space (scene generation measures the wall light there).</summary>
+        public static List<MonumentGlyphs.Spot> Spots(LevelLayout layout, IEnumerable<RoomShell> rooms)
+        {
+            var spots = new List<MonumentGlyphs.Spot>();
+            if (!TryPlan(layout, rooms, out Plan plan)) return spots;
+            Transform shell = plan.Room.transform;
+            Vector3 normal = shell.TransformDirection(-plan.Outward).normalized;
+            foreach ((string id, string _, Vector3 at) in plan.Ticks)
+                spots.Add(new MonumentGlyphs.Spot { Glyph = TickName(id), RoomId = plan.Room.RoomId, Position = shell.TransformPoint(at), Normal = normal });
+            spots.Add(new MonumentGlyphs.Spot { Glyph = MoonName, RoomId = plan.Room.RoomId, Position = shell.TransformPoint(plan.Moon), Normal = normal });
+            return spots;
+        }
+
+        void Build(Plan plan, RoomGraphManager graph, PuzzleDirector puzzle, PlayerMotor player)
+        {
+            m_Latch = graph.Latch;
+            m_Player = player;
+            m_Puzzle = puzzle;
+            m_Door = plan.Door.socket;
+            DoorSocketId = plan.Door.socketId;
+            Active = this;
+
+            Transform shell = plan.Room.transform;
+            Transform parent = shell.Find("Geometry") ?? shell;
+            var root = new GameObject("NightLockMarkers").transform;
+            root.SetParent(parent, false);
+            // Brass strips set in grooves cut into the stone (user 2026-11-29, lead review: metal, no outline, the groove's
+            // lip shading it): dark bronze until their lock latches, then the chapter's gilt with a soft glow.
+            foreach ((string id, string zone, Vector3 at) in plan.Ticks)
+            {
+                m_Locks.Add(id);
+                m_Zones.Add(zone);
+                m_Ticks.Add(MonumentGlyphs.Inlay(root, TickName(id), 0.06f, 0.42f, at, -plan.Outward, plan.Up, shell));
             }
-            // Clear above the nameplate and the pediment the Boullée style puts on it. Cut into the stone: a dark groove
-            // with the crescent's floor set a little low inside it, so the shadow sits on the upper lip.
-            Vector3 moonAt = face + up * (height + 1.95f);
-            MonumentGlyphs.Place(root, "NightLock_Moon_Groove", MonumentGlyphs.Crescent(0.38f),
-                MonumentGlyphs.Unlit("MAT_NightLock_Moon_Groove", MonumentGlyphs.Groove), moonAt - (-outward) * (MonumentGlyphs.Lift * 0.5f), -outward, up);
-            m_Moon = MonumentGlyphs.Place(root, "NightLock_Moon", MonumentGlyphs.Crescent(0.34f),
-                MonumentGlyphs.Unlit("MAT_NightLock_Moon", MonumentGlyphs.CarvedFloor),
-                moonAt - up * 0.022f + side * 0.008f, -outward, up);
+            // A crescent cut into the stone, read by its lip's shadow; the groove's floor fills with a soft moon white once
+            // every lock is lit.
+            m_Moon = MonumentGlyphs.Crescent(root, MoonName, 0.34f, plan.Moon, -plan.Outward, plan.Up, shell);
+            m_Hall = FindHall(plan.Room);
             Refresh();
         }
+
+        /// <summary>The hall look switcher whose hall holds <paramref name="room"/>, if any (night shell = night light).</summary>
+        internal static NullSpace.Rendering.BoulleeHallVariant FindHall(RoomShell room)
+        {
+            if (room == null) return null;
+            foreach (NullSpace.Rendering.BoulleeHallVariant v in FindObjectsByType<NullSpace.Rendering.BoulleeHallVariant>(FindObjectsSortMode.None))
+                if (v != null && v.RoomId == room.RoomId) return v;
+            return null;
+        }
+
+        /// <summary>Night light on the wall now: the hall's night shell is showing, or (no hall look) the level's night.</summary>
+        internal static bool WallNight(NullSpace.Rendering.BoulleeHallVariant hall) =>
+            hall != null ? hall.Night : LevelTime.LevelCurrent == TimeOfDay.Night;
 
         static RoomLayout RoomOfSource(LevelLayout layout, string id)
         {
@@ -224,10 +271,13 @@ namespace NullSpace.Puzzles
             {
                 bool on = IsLatched(m_Locks[i]);
                 if (on) latched++;
-                if (m_Ticks[i] != null) m_Ticks[i].sharedMaterial = on ? m_BrassLit : m_BrassDark;
+                MonumentGlyphs.SetBrass(m_Ticks[i], on);
             }
             AllLatched = m_Locks.Count > 0 && latched == m_Locks.Count;
-            MonumentGlyphs.SetColor(m_Moon, AllLatched ? MonumentGlyphs.MoonLit : MonumentGlyphs.CarvedFloor);
+            MonumentGlyphs.SetGlow(m_Moon, AllLatched ? 1f : 0f);
+            bool night = WallNight(m_Hall);
+            foreach (MeshRenderer t in m_Ticks) MonumentGlyphs.SetNight(t, night);
+            MonumentGlyphs.SetNight(m_Moon, night);
             return latched;
         }
 
