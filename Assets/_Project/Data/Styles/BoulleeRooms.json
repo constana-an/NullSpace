@@ -185,7 +185,7 @@
       "sunStrength": 5.0,
       "skyStrength": 0.42,
       "bouncePower": 14.0,
-      "look2": [{"type": "box", "id": "S1_Coping", "key": "coping", "lo": [-6.03, 5.97, -8.76], "hi": [-3.97, 6.06, -8.4]}]
+      "look2": [{"type": "box", "id": "S1_Coping", "key": "coping", "lo": [-6.08, 5.96, -8.81], "hi": [-3.92, 6.13, -8.35]}, {"type": "box", "id": "S1_CopingShadeN", "key": "case_dark_in", "lo": [-6.0, 5.91, -8.4], "hi": [-4.0, 5.96, -8.385]}, {"type": "box", "id": "S1_CopingShadeE", "key": "case_dark_in", "lo": [-3.985, 5.91, -8.76], "hi": [-3.97, 5.96, -8.4]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -452,7 +452,7 @@
       "bouncePower": 2.0,
       "skylightThroat": 2.4,
       "skylightLean": {"South": 0.2, "East": 0.6},
-      "look2": [{"type": "floorMarks", "id": "D3_Drag", "y": 0.0275, "width": 0.045, "lines": [[2.78, 0.2, 3.24, 0.2], [2.78, 0.8, 3.24, 0.8]]}, {"type": "carve", "id": "D3_MoonMarks", "wall": "North", "width": 0.012, "proud": 0.0025, "key": "riser", "strokes": [[0.42, 2.3, 0.7, 2.62], [0.6, 2.22, 0.92, 2.58], [0.8, 2.3, 1.04, 2.56], [0.52, 2.66, 0.86, 2.74], [0.98, 2.2, 1.16, 2.44]]}, {"type": "box", "id": "D3_SkyRim0", "key": "darkstone", "lo": [2.3062, 3.984, -0.5925], "hi": [3.0062, 3.998, -0.5425]}, {"type": "box", "id": "D3_SkyRim1", "key": "darkstone", "lo": [2.3062, 3.984, 0.0575], "hi": [3.0062, 3.998, 0.1075]}, {"type": "box", "id": "D3_SkyRim2", "key": "darkstone", "lo": [2.3062, 3.984, -0.5425], "hi": [2.3562, 3.998, 0.0575]}, {"type": "box", "id": "D3_SkyRim3", "key": "darkstone", "lo": [2.9562, 3.984, -0.5425], "hi": [3.0062, 3.998, 0.0575]}]
+      "look2": [{"type": "floorMarks", "id": "D3_Drag", "y": 0.0275, "width": 0.045, "lines": [[2.78, 0.2, 3.24, 0.2], [2.78, 0.8, 3.24, 0.8]]}, {"type": "carve", "id": "D3_MoonMarks", "wall": "North", "width": 0.012, "proud": 0.0025, "key": "riser", "strokes": [[0.42, 2.3, 0.7, 2.62], [0.6, 2.22, 0.92, 2.58], [0.8, 2.3, 1.04, 2.56], [0.52, 2.66, 0.86, 2.74], [0.98, 2.2, 1.16, 2.44]]}, {"type": "box", "id": "D3_SkyRim0", "key": "darkstone", "lo": [2.3062, 3.984, -0.5925], "hi": [3.0062, 3.998, -0.5425]}, {"type": "box", "id": "D3_SkyRim1", "key": "darkstone", "lo": [2.3062, 3.984, 0.0575], "hi": [3.0062, 3.998, 0.1075]}, {"type": "box", "id": "D3_SkyRim2", "key": "darkstone", "lo": [2.3062, 3.984, -0.5425], "hi": [2.3562, 3.998, 0.0575]}, {"type": "box", "id": "D3_SkyRim3", "key": "darkstone", "lo": [2.9562, 3.984, -0.5425], "hi": [3.0062, 3.998, 0.0575]}, {"type": "box", "id": "D3_ThroatShade", "key": "darkstone", "lo": [2.3562, 4.0, -0.5425], "hi": [2.3682, 6.38, 0.0575]}, {"type": "box", "id": "D3_ThroatLit", "key": "edge_lit", "lo": [2.3562, 4.0, 0.0455], "hi": [2.9562, 6.38, 0.0575]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -567,7 +567,7 @@
       "skylightThroat": 2.4,
       "skylightLean": {"South": 0.2, "East": 0.6},
       "look2Lights": [{"pos": [2.45, 3.75, 0.05], "dir": [-0.457, -0.407, 0.791], "size": 0.6, "power": 8, "colour": [0.62, 0.72, 1.0]}],
-      "look2": [{"type": "floorMarks", "id": "D3_Drag", "y": 0.0275, "width": 0.045, "lines": [[2.78, 0.2, 3.24, 0.2], [2.78, 0.8, 3.24, 0.8]]}, {"type": "carve", "id": "D3_MoonMarks", "wall": "North", "width": 0.012, "proud": 0.0025, "key": "riser", "strokes": [[0.42, 2.3, 0.7, 2.62], [0.6, 2.22, 0.92, 2.58], [0.8, 2.3, 1.04, 2.56], [0.52, 2.66, 0.86, 2.74], [0.98, 2.2, 1.16, 2.44]]}, {"type": "box", "id": "D3_SkyRim0", "key": "darkstone", "lo": [2.3062, 3.984, -0.5925], "hi": [3.0062, 3.998, -0.5425]}, {"type": "box", "id": "D3_SkyRim1", "key": "darkstone", "lo": [2.3062, 3.984, 0.0575], "hi": [3.0062, 3.998, 0.1075]}, {"type": "box", "id": "D3_SkyRim2", "key": "darkstone", "lo": [2.3062, 3.984, -0.5425], "hi": [2.3562, 3.998, 0.0575]}, {"type": "box", "id": "D3_SkyRim3", "key": "darkstone", "lo": [2.9562, 3.984, -0.5425], "hi": [3.0062, 3.998, 0.0575]}]
+      "look2": [{"type": "floorMarks", "id": "D3_Drag", "y": 0.0275, "width": 0.045, "lines": [[2.78, 0.2, 3.24, 0.2], [2.78, 0.8, 3.24, 0.8]]}, {"type": "carve", "id": "D3_MoonMarks", "wall": "North", "width": 0.012, "proud": 0.0025, "key": "riser", "strokes": [[0.42, 2.3, 0.7, 2.62], [0.6, 2.22, 0.92, 2.58], [0.8, 2.3, 1.04, 2.56], [0.52, 2.66, 0.86, 2.74], [0.98, 2.2, 1.16, 2.44]]}, {"type": "box", "id": "D3_SkyRim0", "key": "darkstone", "lo": [2.3062, 3.984, -0.5925], "hi": [3.0062, 3.998, -0.5425]}, {"type": "box", "id": "D3_SkyRim1", "key": "darkstone", "lo": [2.3062, 3.984, 0.0575], "hi": [3.0062, 3.998, 0.1075]}, {"type": "box", "id": "D3_SkyRim2", "key": "darkstone", "lo": [2.3062, 3.984, -0.5425], "hi": [2.3562, 3.998, 0.0575]}, {"type": "box", "id": "D3_SkyRim3", "key": "darkstone", "lo": [2.9562, 3.984, -0.5425], "hi": [3.0062, 3.998, 0.0575]}, {"type": "box", "id": "D3_ThroatShade", "key": "darkstone", "lo": [2.3562, 4.0, -0.5425], "hi": [2.3682, 6.38, 0.0575]}, {"type": "box", "id": "D3_ThroatLit", "key": "edge_lit", "lo": [2.3562, 4.0, 0.0455], "hi": [2.9562, 6.38, 0.0575]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -647,9 +647,9 @@
         0.9
       ],
       "lanternPower": 90.0,
-      "moonDisc": 1.6,
       "starCount": 900,
-      "look2": [{"type": "box", "id": "S1_Coping", "key": "coping", "lo": [-6.03, 5.97, -8.76], "hi": [-3.97, 6.06, -8.4]}]
+      "moonDisc": 0.0,
+      "look2": [{"type": "box", "id": "S1_Coping", "key": "coping", "lo": [-6.08, 5.96, -8.81], "hi": [-3.92, 6.13, -8.35]}, {"type": "box", "id": "S1_CopingShadeN", "key": "case_dark_in", "lo": [-6.0, 5.91, -8.4], "hi": [-4.0, 5.96, -8.385]}, {"type": "box", "id": "S1_CopingShadeE", "key": "case_dark_in", "lo": [-3.985, 5.91, -8.76], "hi": [-3.97, 5.96, -8.4]}]
     },
     {
       "levelId": "Level_C5_Monument",

@@ -1,7 +1,7 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_D3@Night",
- "hash": "eddc9630c4c8b74d9bcc22195d7d2a7995972244e4894d86f48339fce2db7ffd",
+ "hash": "d0e0b3715e6c30b5a3188d33e7472597a96a3f474b5db795662775c028aa39b0",
  "styleVersion": "boullee-compiled-1",
  "scriptVersion": "954e05667ed9c40c2c82d5333a34e991169f0d7b3aa8671fda44daef8952107d",
  "form": "box",
@@ -9,11 +9,11 @@
  "texelsPerMetre": 14.17,
  "charts": 10,
  "lightMappedArea": 135,
- "vertexLitArea": 62,
- "triangles": 4310,
+ "vertexLitArea": 68,
+ "triangles": 4518,
  "partTriangles": {
   "lm": 190,
-  "vx": 4114,
+  "vx": 4322,
   "fx": 6
  },
  "hiddenFixtures": [
@@ -44,20 +44,20 @@
   "night": true,
   "stoneFixtures": 2,
   "skylightStars": 29,
-  "look2Parts": 6,
+  "look2Parts": 8,
   "look2Lights": 1
  },
  "bakeStats": {
-  "max": 1.7891685962677002,
-  "p10": 0.020767517387866974,
-  "p50": 0.04696313664317131,
-  "p90": 0.08637012541294098,
-  "p99": 0.30032268166542053,
-  "invalid": 216
+  "max": 1.789180874824524,
+  "p10": 0.019332280382514,
+  "p50": 0.0468965582549572,
+  "p90": 0.08579658716917038,
+  "p99": 0.30247989296913147,
+  "invalid": 392
  },
  "samples": 512,
- "bakeSeconds": 8.1,
- "totalSeconds": 8.4,
+ "bakeSeconds": 6.1,
+ "totalSeconds": 6.3,
  "night": true,
  "starStats": {
   "count": 29,

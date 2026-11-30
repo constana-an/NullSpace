@@ -47,8 +47,8 @@ namespace NullSpace.EditorTools
                 ["Lintel_Socket_N2_N"] = ("Plate_E5", 0f, new Color(1.0f, 0.80f, 0.56f), 2.6f),
                 ["Lintel_Socket_N3_N"] = ("D3_Sensor", 0f, new Color(1.0f, 0.80f, 0.56f), 2.6f),
                 // W4: the light lands on one arc of the dial, then the side door to the cloister comes up
-                ["W4_Dial"] = ("Sensor_W4", 0f, new Color(1.0f, 0.93f, 0.78f), 5.0f),
-                ["W4_DoorE"] = ("Sensor_W4", 0.7f, new Color(1.0f, 0.80f, 0.55f), 1.4f),
+                ["W4_Dial"] = ("Sensor_W4", 0f, new Color(1.0f, 0.90f, 0.70f), 11.0f),
+                ["W4_DoorE"] = ("Sensor_W4", 0.7f, new Color(1.0f, 0.80f, 0.55f), 3.4f),
             };
 
         [Serializable] sealed class Manifest { public Report report; }
@@ -82,9 +82,10 @@ namespace NullSpace.EditorTools
             bool plate = SensorPlate(ctx);
             int dust = SunDust(ctx);
             int far = FarSilhouette(ctx);
+            bool moon = S1Moon(ctx);
             Debug.Log($"[BoulleeLook2Style] {ctx.Level.levelId}: {washes} latch wash(es), {lift} lift wall wash(es), " +
                       $"tomb marks {(marks ? "on" : "off")}, {inlays} inlay figure(s), {timed} timed bridge inlay set(s), " +
-                      $"sensor plate {(plate ? "mid-tone" : "default")}, {dust} dust mote(s), {far} far mass(es) over S1");
+                      $"sensor plate {(plate ? "mid-tone" : "default")}, {dust} dust mote(s), {far} far mass(es) over S1, S1 moon {(moon ? "maria" : "off")}");
         }
 
         static Vector3 V(float[] a) => new Vector3(a[0], a[1], a[2]);
@@ -377,6 +378,44 @@ namespace NullSpace.EditorTools
             var bounds = new Bounds(c, layout.size + Vector3.one * 0.6f);
             root.AddComponent<BoulleeFarSilhouette>().Configure(parts, bounds);
             return parts.Length;
+        }
+
+        public const string S1MoonName = "Look2_S1Moon";
+        /// <summary>S1's moon: angular radius (deg; the compiled disc was 1.6) and the c5-look3 maria / aureole values
+        /// (_Mare, _Aureole exist once c5-look3's SHD_Boullee_Moon is merged; until then the shader ignores them and
+        /// draws its faint mottle). Disc kept below the tonemapper's shoulder so the seas are not burnt out.</summary>
+        public const float S1MoonDiscDeg = 2.0f, S1MoonGlowDeg = 9f, S1MoonMare = 1f, S1MoonAureole = 0.4f;
+        public static readonly Color S1MoonDisc = new Color(0.60f, 0.64f, 0.72f), S1MoonGlow = new Color(0.05f, 0.065f, 0.10f);
+
+        /// <summary>user (2026-11-29): S1's night moon with H1's moon face (SHD_Boullee_Moon), see BoulleeS1Moon.</summary>
+        static bool S1Moon(LevelBuildContext ctx)
+        {
+            if (!ctx.Level.sun.HasNight || !ctx.Rooms.TryGetValue(FarRoom, out Transform s1) || Shader.Find(BoulleeLevelStyle.MoonShader) == null) return false;
+            NullSpace.Rooms.RoomLayout layout = ctx.Level.rooms.FirstOrDefault(r => r.roomId == FarRoom);
+            if (layout == null) return false;
+            var go = new GameObject(S1MoonName);
+            go.transform.SetParent(s1.Find(GreyboxRoomBuilder.GeometryName) ?? s1, false);
+            go.transform.localScale = Vector3.one * 600f;           // vertices ignored by the shader; never culled
+            go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            var r = go.AddComponent<MeshRenderer>();
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Look2S1Moon", BoulleeLevelStyle.MoonShader);
+            mat.SetColor("_Disc", S1MoonDisc);
+            mat.SetColor("_Glow", S1MoonGlow);
+            mat.SetFloat("_DiscDeg", S1MoonDiscDeg);
+            mat.SetFloat("_GlowDeg", S1MoonGlowDeg);
+            mat.SetFloat("_Mare", S1MoonMare);
+            mat.SetFloat("_Aureole", S1MoonAureole);
+            mat.SetFloat("_MoonPeak", BoulleeDomeReveal.MoonPeak);
+            EditorUtility.SetDirty(mat);
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            Vector3 c = layout.position + Vector3.up * (layout.size.y / 2f);
+            go.AddComponent<BoulleeS1Moon>().Configure(r, -ctx.Level.sun.night.direction.normalized, BoulleeDomeReveal.MoonPeak,
+                new Bounds(c, layout.size + Vector3.one * 0.6f));
+            return true;
         }
 
         /// <summary>A unit UV sphere fine enough for a 45 m ball seen from 100 m (the built-in sphere's facets show).</summary>

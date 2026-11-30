@@ -1,7 +1,7 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_S1",
- "hash": "fedcc03f20bf7b5399286032f7c4bc1f7c4185ecff77585db89a29cc9970ada3",
+ "hash": "c26be496939301897199c74a88e0b0076442c138ee2ad5eecc8024a7cab43cd0",
  "styleVersion": "boullee-compiled-1",
  "scriptVersion": "954e05667ed9c40c2c82d5333a34e991169f0d7b3aa8671fda44daef8952107d",
  "form": "approachCourt",
@@ -9,11 +9,11 @@
  "texelsPerMetre": 16.0,
  "charts": 41,
  "lightMappedArea": 2898,
- "vertexLitArea": 5594,
- "triangles": 17816,
+ "vertexLitArea": 5595,
+ "triangles": 17908,
  "partTriangles": {
   "lm": 96,
-  "vx": 13560,
+  "vx": 13652,
   "fx": 4160
  },
  "hiddenFixtures": [],
@@ -38,20 +38,20 @@
    "Socket_S1_1"
   ],
   "stoneFixtures": 0,
-  "look2Parts": 1,
+  "look2Parts": 3,
   "look2Lights": 0
  },
  "bakeStats": {
-  "max": 1.605047583580017,
-  "p10": 0.16332609951496124,
-  "p50": 0.8819572329521179,
-  "p90": 1.2750025987625122,
-  "p99": 1.320902943611145,
-  "invalid": 7409
+  "max": 1.6050106287002563,
+  "p10": 0.16330033540725708,
+  "p50": 0.8818982839584351,
+  "p90": 1.2749778032302856,
+  "p99": 1.3208723068237305,
+  "invalid": 7406
  },
  "samples": 512,
- "bakeSeconds": 77.8,
- "totalSeconds": 78.4,
+ "bakeSeconds": 54.7,
+ "totalSeconds": 55.2,
  "sunTravel": {
   "x": -0.34984,
   "y": -0.59973,
