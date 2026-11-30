@@ -143,6 +143,10 @@ namespace NullSpace.EditorTools
             foreach (GameObject root in scene.GetRootGameObjects())
             {
                 if (root == anchorGo) continue;
+                // renderers only a behaviour draws on its own condition go with it (the behaviour is stripped below):
+                // chapter 5's far silhouette (player camera with the player in S1)
+                foreach (BoulleeFarSilhouette far in root.GetComponentsInChildren<BoulleeFarSilhouette>(true).ToList())
+                    if (far != null) UnityEngine.Object.DestroyImmediate(far.gameObject);
                 DestroyBehaviours(root); // first: some require their collider / audio source
                 foreach (Collider c in root.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
                 foreach (AudioSource a in root.GetComponentsInChildren<AudioSource>(true)) UnityEngine.Object.DestroyImmediate(a);

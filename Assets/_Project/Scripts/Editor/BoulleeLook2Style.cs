@@ -390,6 +390,9 @@ namespace NullSpace.EditorTools
                 r.receiveShadows = false;
                 r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                 r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                // saved off: drawn only while BoulleeFarSilhouette turns it on (player camera, player in S1); a scene
+                // that loses the component (the menu backdrops strip it) must never show the masses
+                r.enabled = false;
                 return r;
             }
             GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
