@@ -91,35 +91,57 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void SceneGuard_GlyphFills_OnlyMeasuredOrStoredWithHashAndKeyPass()
+        public void SceneGuard_GlyphFills_OnlyStoredWithHashAndKeyPass()
         {
-            Assert.IsNull(BuildSceneGuard.GlyphFillProblem(1, "day|night", "key"), "measured");
-            Assert.IsNull(BuildSceneGuard.GlyphFillProblem(2, "day", "key"), "stored");
+            Assert.IsNull(BuildSceneGuard.GlyphFillProblem(2, "day|night", "key"), "stored");
+            StringAssert.Contains("MEASURED", BuildSceneGuard.GlyphFillProblem(1, "day", "key"));
             StringAssert.Contains("FALLBACK", BuildSceneGuard.GlyphFillProblem(0, "day", "key"));
             StringAssert.Contains("no 'source'", BuildSceneGuard.GlyphFillProblem(null, "day", "key"));
             StringAssert.Contains("unknown source 3", BuildSceneGuard.GlyphFillProblem(3, "day", "key"));
-            Assert.AreEqual("no hash", BuildSceneGuard.GlyphFillProblem(1, "", "key"));
+            Assert.AreEqual("no hash", BuildSceneGuard.GlyphFillProblem(2, "", "key"));
             Assert.AreEqual("no key", BuildSceneGuard.GlyphFillProblem(2, "day", null));
         }
 
+        static BuildSceneGuard.GlyphFillRow Row(string glyph, int? source = 2, string hash = "d|n", string key = "k") =>
+            new BuildSceneGuard.GlyphFillRow { Glyph = glyph, Source = source, Hash = hash, Key = key };
+
         [Test]
-        public void SceneGuard_GlyphFillTable_MissingEmptyOrUnsetEntriesFail()
+        public void SceneGuard_GlyphFills_NameLevelAndMark_ForMissingDuplicateAndUnstoredMarks()
+        {
+            string[] expected = { "NightLock_Moon", "EclipseGlyph_Watch", "EclipseGlyph_Act" };
+            Assert.IsEmpty(BuildSceneGuard.GlyphFillProblems("L", expected.Select(g => Row(g)).ToList(), expected), "all stored");
+
+            var problems = BuildSceneGuard.GlyphFillProblems("L", new[]
+            {
+                Row("NightLock_Moon"), Row("EclipseGlyph_Watch", source: 1), Row("NightLock_Moon"), Row("Star_A", source: 0, hash: "", key: ""),
+            }, expected);
+            CollectionAssert.AreEquivalent(new[]
+            {
+                "L GlyphFillTable: mark 'EclipseGlyph_Watch': MEASURED in this generation, not read from the checked-in file",
+                "L GlyphFillTable: mark 'NightLock_Moon' appears twice",
+                "L GlyphFillTable: mark 'Star_A': FALLBACK wall light",
+                "L GlyphFillTable: mark 'EclipseGlyph_Act' is missing",
+                "L GlyphFillTable: " + BuildSceneGuard.RemeasureHint,
+            }, problems);
+
+            var empty = BuildSceneGuard.GlyphFillProblems("L", new BuildSceneGuard.GlyphFillRow[0], expected);
+            Assert.Contains("L GlyphFillTable is empty", empty);
+            Assert.AreEqual(3, empty.Count(p => p.EndsWith("is missing")), "an empty table names every mark");
+            StringAssert.Contains("gives no marks", BuildSceneGuard.GlyphFillProblems("L", new[] { Row("A") }, new string[0])[0]);
+        }
+
+        [Test]
+        public void SceneGuard_GlyphFillTable_MissingOrWithoutSourceFails()
         {
             Scene level = EditorSceneManager.NewPreviewScene();
             try
             {
-                StringAssert.Contains("0 GlyphFillTables", BuildSceneGuard.CheckGlyphFills(level, "L").Single());
-
+                StringAssert.Contains("L GlyphFillTable: 0 tables", BuildSceneGuard.CheckGlyphFills(level, "L", new[] { "A" }).Single());
                 var go = new GameObject(GlyphFillTable.ObjectName);
                 SceneManager.MoveGameObjectToScene(go, level);
-                var table = go.AddComponent<GlyphFillTable>();
-                StringAssert.Contains("is empty", BuildSceneGuard.CheckGlyphFills(level, "L").Single());
-
-                table.Set(new[] { new GlyphFillTable.Entry { glyph = "Moon" }, new GlyphFillTable.Entry { glyph = "Watch" } });
-                var problems = BuildSceneGuard.CheckGlyphFills(level, "L");
-                Assert.AreEqual(2, problems.Count, "every bad entry is listed");
-                StringAssert.Contains("'Moon'", problems[0]);
-                StringAssert.Contains("'Watch'", problems[1]);
+                go.AddComponent<GlyphFillTable>().Set(new[] { new GlyphFillTable.Entry { glyph = "A" } });
+                // before c5-flow's merge the entry has no 'source'; after it an unset entry is Fallback (0): both fail
+                StringAssert.Contains("mark 'A': ", BuildSceneGuard.CheckGlyphFills(level, "L", new[] { "A" })[0]);
             }
             finally
             {

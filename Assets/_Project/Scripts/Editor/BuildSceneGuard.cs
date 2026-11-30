@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NullSpace.Puzzles;
 using NullSpace.Rendering;
+using NullSpace.Rooms;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -102,7 +103,9 @@ namespace NullSpace.EditorTools
             Scene scene = EditorSceneManager.OpenPreviewScene(scenePath);
             try
             {
-                return CheckNightLight(scene, scenePath).Concat(CheckGlyphFills(scene, scenePath)).ToList();
+                string levelId = Path.GetFileNameWithoutExtension(scenePath);
+                return CheckNightLight(scene, scenePath)
+                    .Concat(CheckGlyphFills(scene, levelId, ExpectedGlyphs(scene, levelId))).ToList();
             }
             finally
             {
@@ -129,40 +132,93 @@ namespace NullSpace.EditorTools
             return problems;
         }
 
+        public const string RemeasureHint = "measure on a machine with a graphics device: "
+            + "NULLSPACE_GLYPH_FILLS=remeasure Tools/verify.sh edit, then commit Assets/_Project/Data/Styles/GlyphFills.json and its .meta";
+
         /// <summary>
-        /// Exactly one GlyphFillTable, not empty, every entry measured or stored (<see cref="GlyphFillProblem"/>). No
-        /// fixed count: the marks change. Read as serialized data: <c>fallback</c> is not saved, <c>source</c> is, and a
-        /// scene made before that field existed must fail, not pass.
+        /// The marks the generator measures, from the level JSON and the saved rooms (initial pose, as generated): the
+        /// lists <c>GlyphFillBake.Bake</c> asks for. INCOMPLETE until c5-flow is merged: the night star map's parts
+        /// (<c>NightStarMap.Spots</c>) are not on this branch, so they are not required yet and an entry that is not in
+        /// this list is not reported. After the merge, GlyphFillBake and this read one shared list (with a test).
         /// </summary>
-        public static List<string> CheckGlyphFills(Scene scene, string label)
+        public static List<string> ExpectedGlyphs(Scene scene, string levelId)
         {
+            LevelLayout level = LevelLayout.FromJson(File.ReadAllText($"{LevelSceneGenerator.LevelsFolder}/{levelId}.json"));
+            List<RoomShell> rooms = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RoomShell>(true)).ToList();
+            var spots = new List<MonumentGlyphs.Spot>();
+            spots.AddRange(NightLockMarkers.Spots(level, rooms));
+            spots.AddRange(EclipseGlyphs.Spots(level.levelId, rooms));
+            return spots.Select(s => s.Glyph).ToList();
+        }
+
+        /// <summary>One serialized GlyphFillTable entry (null: the field does not exist).</summary>
+        public struct GlyphFillRow
+        {
+            public string Glyph, Hash, Key;
+            public int? Source;
+        }
+
+        /// <summary>
+        /// Exactly one GlyphFillTable in the saved scene, read as serialized data (<c>fallback</c> is not saved,
+        /// <c>source</c> is; a scene without that field fails), then <see cref="GlyphFillProblems"/>.
+        /// </summary>
+        public static List<string> CheckGlyphFills(Scene scene, string levelId, IReadOnlyCollection<string> expected)
+        {
+            string at = $"{levelId} {nameof(GlyphFillTable)}";
             GlyphFillTable[] tables = scene.GetRootGameObjects()
                 .SelectMany(g => g.GetComponentsInChildren<GlyphFillTable>(true)).ToArray();
-            if (tables.Length != 1) return new List<string> { $"{label}: {tables.Length} {nameof(GlyphFillTable)}s, expected 1" };
+            if (tables.Length != 1) return new List<string> { $"{at}: {tables.Length} tables, expected 1" };
             SerializedProperty entries = new SerializedObject(tables[0]).FindProperty("entries");
             if (entries == null || !entries.isArray)
-                return new List<string> { $"{label}: {nameof(GlyphFillTable)}.entries does not exist any more (update BuildSceneGuard)" };
-            if (entries.arraySize == 0) return new List<string> { $"{label}: {nameof(GlyphFillTable)} is empty" };
-
-            var problems = new List<string>();
+                return new List<string> { $"{at}.entries does not exist any more (update BuildSceneGuard)" };
+            var rows = new List<GlyphFillRow>();
             for (int i = 0; i < entries.arraySize; i++)
             {
                 SerializedProperty e = entries.GetArrayElementAtIndex(i);
-                string problem = GlyphFillProblem(e.FindPropertyRelative("source")?.intValue,
-                    e.FindPropertyRelative("hash")?.stringValue, e.FindPropertyRelative("key")?.stringValue);
-                if (problem != null)
-                    problems.Add($"{label}: {nameof(GlyphFillTable)} entry {i} '{e.FindPropertyRelative("glyph")?.stringValue}': {problem}");
+                SerializedProperty source = e.FindPropertyRelative("source");
+                rows.Add(new GlyphFillRow
+                {
+                    Glyph = e.FindPropertyRelative("glyph")?.stringValue ?? "", Hash = e.FindPropertyRelative("hash")?.stringValue,
+                    Key = e.FindPropertyRelative("key")?.stringValue,
+                    Source = source == null ? (int?)null : source.propertyType == SerializedPropertyType.Enum ? source.intValue
+                        : source.propertyType == SerializedPropertyType.Integer ? source.intValue : -1,
+                });
             }
+            return GlyphFillProblems(levelId, rows, expected);
+        }
+
+        /// <summary>
+        /// A release build uses the checked-in light only: not empty, every <paramref name="expected"/> mark present,
+        /// none twice, each <see cref="GlyphFillProblem"/> free; every line names the level and the mark. An empty
+        /// <paramref name="expected"/> fails (this level has marks).
+        /// </summary>
+        public static List<string> GlyphFillProblems(string levelId, IReadOnlyList<GlyphFillRow> rows, IReadOnlyCollection<string> expected)
+        {
+            string at = $"{levelId} {nameof(GlyphFillTable)}";
+            var problems = new List<string>();
+            if (expected == null || expected.Count == 0) problems.Add($"{levelId}: the level data gives no marks to check");
+            if (rows.Count == 0) problems.Add($"{at} is empty");
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (GlyphFillRow row in rows)
+            {
+                if (!seen.Add(row.Glyph)) problems.Add($"{at}: mark '{row.Glyph}' appears twice");
+                string problem = GlyphFillProblem(row.Source, row.Hash, row.Key);
+                if (problem != null) problems.Add($"{at}: mark '{row.Glyph}': {problem}");
+            }
+            foreach (string glyph in expected ?? new string[0])
+                if (!seen.Contains(glyph)) problems.Add($"{at}: mark '{glyph}' is missing");
+            if (problems.Count > 0) problems.Add($"{at}: {RemeasureHint}");
             return problems;
         }
 
-        /// <summary>Null when fine. <paramref name="source"/> is GlyphFillTable.Source: 0 fallback, 1 measured, 2 stored;
-        /// null (no such field) and any other value are problems too.</summary>
+        /// <summary>Null when fine. Only Stored (2) passes: GlyphFillTable.Source is 0 fallback, 1 measured (in this
+        /// generation, in memory: the checked-in file lacks it or is out of date), 2 stored. A missing field fails too.</summary>
         public static string GlyphFillProblem(int? source, string hash, string key)
         {
             if (source == null) return "no 'source' field";
             if (source == 0) return "FALLBACK wall light";
-            if (source != 1 && source != 2) return $"unknown source {source} (update BuildSceneGuard)";
+            if (source == 1) return "MEASURED in this generation, not read from the checked-in file";
+            if (source != 2) return $"unknown source {source} (update BuildSceneGuard)";
             if (string.IsNullOrEmpty(hash)) return "no hash";
             return string.IsNullOrEmpty(key) ? "no key" : null;
         }
