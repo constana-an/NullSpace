@@ -115,6 +115,12 @@ namespace NullSpace.Tests.PlayMode
                             if (b.gameObject.name == "BoulleeDomeDark") b.enabled = false;
                 }
                 if ((a.Length > 4 ? a[4] : "").Contains("live:")) continue;
+                string grabAct = (a.Length > 4 ? a[4] : "").Split(';').FirstOrDefault(x => x.StartsWith("grab:"));
+                if (grabAct != null)
+                {
+                    yield return GrabSweep(cam, outDir, a[0], V(a[1]), grabAct.Split(':'), log);
+                    continue;
+                }
                 HideHud();
                 Motor.MoveInput = Vector2.zero;
                 Motor.Teleport(V(a[1]), Quaternion.Euler(0f, float.Parse(a[2]), 0f));
@@ -124,7 +130,7 @@ namespace NullSpace.Tests.PlayMode
                 yield return null;
                 if (global == "sky0") Shader.SetGlobalVector("_BoulleeDomeSky", Vector4.zero);
                 if (global == "moon0") Shader.SetGlobalVector("_BoulleeDomeMoon", Vector4.zero);
-                Debug.Log($"[C5Look3Shots] pose {a[0]}: cam {cam.transform.position} fwd {cam.transform.forward} feet {Motor.FeetPosition}");
+                LogPose(cam, a[0]);
                 var seat = Object.FindAnyObjectByType<BoulleeDomeSeat>();
                 if (reveal != null)
                     Debug.Log($"[C5Look3Shots] state {a[0]}: phase {reveal.State} previewing {reveal.Previewing} t {reveal.Elapsed:F2} " +
@@ -132,6 +138,51 @@ namespace NullSpace.Tests.PlayMode
                 Shoot(cam, outDir, a[0], log);
             }
             Debug.Log($"[C5Look3Shots] {string.Join(" / ", log)}");
+        }
+
+        /// <summary>grab:&lt;mirror&gt;:&lt;crank&gt;:&lt;frames&gt; from the line's feet: aims at the crank, takes hold of it through the
+        /// interaction ray as a player does (fails when the ray does not hit it), then turns across the whole window
+        /// without touching the view: "name_k" at evenly spaced yaws.</summary>
+        IEnumerator GrabSweep(Camera cam, string outDir, string name, Vector3 feet, string[] p, List<string> log)
+        {
+            HideHud();
+            MirrorController mirror = Object.FindObjectsByType<MirrorController>(FindObjectsSortMode.None).Single(m => m.Id == p[1]);
+            MirrorCrank crank = mirror.Cranks.Single(c => c.Id == p[2]);
+            int frames = int.Parse(p[3]);
+            Motor.MoveInput = Vector2.zero;
+            Motor.Teleport(feet, Quaternion.identity);
+            yield return WaitSeconds(0.6f);
+            Vector3 d = crank.transform.position - cam.transform.position;
+            Motor.Teleport(Motor.FeetPosition, Quaternion.Euler(0f, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 0f));
+            Camera.SetPitch(Mathf.Atan2(-d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg);
+            yield return WaitSeconds(0.6f);
+            var interaction = Motor.GetComponent<InteractionController>();
+            interaction.RefreshTarget();
+            Assert.AreSame(crank, interaction.CurrentTarget, $"{name}: the crosshair is on {p[2]}");
+            Assert.IsTrue(interaction.TryInteract() && crank.IsGrabbed, $"{name}: {p[2]} grabbed ({mirror.LastResult})");
+            yield return WaitSeconds(1f);   // whatever the grab itself does to the view has settled
+            for (int k = 0; k < frames; k++)
+            {
+                mirror.TurnBy(Mathf.Lerp(mirror.YawMin, mirror.YawMax, k / (frames - 1f)) - mirror.Yaw);
+                yield return WaitSeconds(0.3f);
+                Assert.IsTrue(crank.IsGrabbed, $"{name}: still held");
+                LogPose(cam, $"{name}_{k} mirror {mirror.Id} yaw {mirror.Yaw:F1} of [{mirror.YawMin}, {mirror.YawMax}] light {mirror.HasLight}");
+                Shoot(cam, outDir, $"{name}_{k}", log);
+            }
+            crank.Release();
+            yield return WaitSeconds(0.2f);
+        }
+
+        /// <summary>Where the player really stands (room), and whether the night light has its main light.</summary>
+        void LogPose(Camera cam, string what)
+        {
+            string rooms = string.Join(",", Object.FindObjectsByType<NullSpace.Rooms.RoomShell>(FindObjectsSortMode.None)
+                .Where(r => r.Contains(Motor.FeetPosition + Vector3.up)).Select(r => r.RoomId));
+            var night = Object.FindAnyObjectByType<BoulleeNightLight>();
+            string main = night == null ? "no BoulleeNightLight" : ((Light)typeof(BoulleeNightLight).GetField("mainLight",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(night)) != null ? "set" : "NULL";
+            Debug.Log($"[C5Look3Shots] pose {what}: cam {cam.transform.position} fwd {cam.transform.forward} feet {Motor.FeetPosition} " +
+                      $"room [{rooms}] mainLight {main} night {(night != null && night.Night)}");
         }
 
         static void HideHud()
@@ -165,7 +216,7 @@ namespace NullSpace.Tests.PlayMode
             float[] lum = tex.GetPixels32().Select(c => (0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b) / 255f).OrderBy(x => x).ToArray();
             File.AppendAllText(Path.Combine(outDir, "stats.csv"),
                 $"{name},{lum.Average():F4},{lum[lum.Length / 2]:F4},{lum[(int)(lum.Length * 0.95f)]:F4}\n");
-            File.WriteAllBytes(Path.Combine(outDir, name + ".png"), tex.EncodeToPNG());
+            File.WriteAllBytes(Path.Combine(outDir, name + ".jpg"), tex.EncodeToJPG(92));
             Object.Destroy(tex);
             rt.Release();
             Object.Destroy(rt);
