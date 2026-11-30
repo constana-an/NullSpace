@@ -16,6 +16,7 @@ namespace NullSpace.Rendering
     public sealed class MenuBackdropSelector : MonoBehaviour
     {
         public const string ScenePrefix = "MenuBackdrop_ch";
+        public const string NightSuffix = "_night";
 
         [Tooltip("The built-in hall backdrop root (chapters 1–2 and the fallback).")]
         public GameObject hall;
@@ -23,22 +24,29 @@ namespace NullSpace.Rendering
         /// <summary>The backdrop scene in use, or null for the hall (tests).</summary>
         public string ActiveBackdrop { get; private set; }
 
-        public static string SceneName(int chapterNumber) => ScenePrefix + chapterNumber;
+        public static string SceneName(int chapterNumber, bool night = false) =>
+            ScenePrefix + chapterNumber + (night ? NightSuffix : "");
 
-        /// <summary>The backdrop scene for a saved level, or null for the hall.</summary>
-        public static string SceneFor(string levelId)
+        /// <summary>
+        /// The backdrop scene for a saved level, or null for the hall. Chapter 5 shows its night scene once the save has
+        /// the night ending (<paramref name="c5NightEnding"/>); the day scene if the build has no night one.
+        /// </summary>
+        public static string SceneFor(string levelId, bool c5NightEnding = false)
         {
             if (string.IsNullOrEmpty(levelId)) return null;
             ChapterInfo chapter = Chapters.Of(levelId);
             if (chapter == null) return null;
-            string scene = SceneName(Chapters.NumberOf(chapter));
+            int number = Chapters.NumberOf(chapter);
+            if (c5NightEnding && number == 5 && Application.CanStreamedLevelBeLoaded(SceneName(number, night: true)))
+                return SceneName(number, night: true);
+            string scene = SceneName(number);
             return Application.CanStreamedLevelBeLoaded(scene) ? scene : null;
         }
 
         void Awake()
         {
             GameProgress progress = GameProgress.Current;
-            string scene = SceneFor(progress.HasContinue ? progress.CurrentLevel : null);
+            string scene = SceneFor(progress.HasContinue ? progress.CurrentLevel : null, progress.C5NightEnding);
             if (scene == null) return;
             if (hall != null) hall.SetActive(false);
             ActiveBackdrop = scene;
@@ -46,7 +54,13 @@ namespace NullSpace.Rendering
             SceneManager.LoadScene(scene, LoadSceneMode.Additive);
         }
 
-        void OnDestroy() => SceneManager.sceneLoaded -= OnLoaded;
+        bool m_Night;
+
+        void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnLoaded;
+            if (m_Night) Shader.SetGlobalFloat(BoulleeNightLight.NightId, 0f);
+        }
 
         void OnLoaded(Scene scene, LoadSceneMode mode)
         {
@@ -63,6 +77,8 @@ namespace NullSpace.Rendering
         void Apply(MenuBackdropAnchor anchor)
         {
             anchor.ApplyLighting();
+            m_Night = anchor.night;
+            if (m_Night) Shader.SetGlobalFloat(BoulleeNightLight.NightId, 1f);
             var cam = GetComponent<Camera>();
             if (cam != null)
             {

@@ -32,6 +32,8 @@ namespace NullSpace.EditorTools
             public Vector3 Dolly;
             public float Scrim;
             public float Veil = 0.16f;
+            /// <summary>Shown instead of the chapter's day scene once the save has its night ending.</summary>
+            public bool Night;
         }
 
         /// <summary>Chapter 3: the first level's second room (Room_P: a window into the next room, two fold panels; no wall numeral). Chapter 4: the school seen
@@ -44,10 +46,13 @@ namespace NullSpace.EditorTools
                 Yaw = -10f, Pitch = 7f, Dolly = new Vector3(-1.5f, 0f, 0.6f), Scrim = 0.45f, Veil = 0f },
             new Variant { Chapter = 5, LevelId = "Level_C5_Monument", Eye = new Vector3(9.5f, 2.0f, -12.5f),
                 Yaw = -34f, Pitch = -6f, Dolly = new Vector3(-0.8f, 0f, 0.5f), Scrim = 0.44f, Veil = 0f },
+            // user 2026-11-29: the same camera at night, once the save has "The Midnight Sun"
+            new Variant { Chapter = 5, LevelId = "Level_C5_Monument", Eye = new Vector3(9.5f, 2.0f, -12.5f),
+                Yaw = -34f, Pitch = -6f, Dolly = new Vector3(-0.8f, 0f, 0.5f), Scrim = 0.44f, Veil = 0f, Night = true },
         };
 
         public static string ScenePath(Variant v) =>
-            $"{LevelSceneGenerator.ScenesFolder}/{MenuBackdropSelector.SceneName(v.Chapter)}.unity";
+            $"{LevelSceneGenerator.ScenesFolder}/{MenuBackdropSelector.SceneName(v.Chapter, v.Night)}.unity";
 
         public static IEnumerable<string> ScenePaths() => Variants.Select(ScenePath);
 
@@ -80,7 +85,9 @@ namespace NullSpace.EditorTools
             {
                 LevelBuildContext ctx = LevelGameplayBuilder.Build(level, AssetDatabase.LoadAssetAtPath<TextAsset>(jsonPath), shared, style.PartRenderer);
                 LevelPresentationBuilder.Decorate(style, ctx);
+                if (v.Night) MenuBackdropNightLook.Apply(scene, v.Eye); // before Strip: the components know the look
                 MenuBackdropAnchor anchor = Strip(scene);
+                anchor.night = v.Night;
                 anchor.eyePosition = v.Eye;
                 anchor.yaw = v.Yaw;
                 anchor.pitch = v.Pitch;

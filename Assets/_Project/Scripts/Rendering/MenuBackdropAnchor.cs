@@ -70,6 +70,9 @@ namespace NullSpace.Rendering
             if (ambientMode == UnityEngine.Rendering.AmbientMode.Skybox) DynamicGI.UpdateEnvironment();
         }
 
+        [Tooltip("The scene is in the Boullée night look: sets its shader global while the menu shows it.")]
+        public bool night;
+
         [Header("Menu")]
         [Tooltip("Navy scrim behind the menu column (0..1); bright chapters need one for the Ivory title.")]
         [Range(0f, 1f)] public float scrim = 0.5f;

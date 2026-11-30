@@ -87,6 +87,7 @@ namespace NullSpace.Rooms
             {
                 m_Puzzle.PuzzleReset += CancelTraverse;
                 m_Puzzle.ZoneReset += OnZoneReset;
+                m_Puzzle.ReturnedToExplore += OnZoneReset; // post-game return: the player jumped
             }
         }
 
@@ -100,6 +101,7 @@ namespace NullSpace.Rooms
             {
                 m_Puzzle.PuzzleReset -= CancelTraverse;
                 m_Puzzle.ZoneReset -= OnZoneReset;
+                m_Puzzle.ReturnedToExplore -= OnZoneReset; // post-game return: the player jumped
             }
             AudioBus.Unregister(m_Source);
             if (m_Clips != null)

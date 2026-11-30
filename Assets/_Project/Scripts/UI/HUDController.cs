@@ -100,9 +100,20 @@ namespace NullSpace.UI
         /// <summary>The ROTATE / CONNECT / FOLD mode line while it is shown (tests).</summary>
         public string ModeHintText => m_Hint != null && m_Hint.ClassListContains(HintVisibleClass) ? m_Hint.text : "";
 
+        /// <summary>Applied to the HUD root while the puzzle is not being played (completion, chapter outro, completion
+        /// screen, reset fade, ending): every gameplay panel (crosshair, prompts, toasts, banners, mode lines, scanner)
+        /// is hidden so nothing sits over the outro or the completion band (2026-11-29, all chapters).</summary>
+        public const string CinematicClass = "hud--cinematic";
+
+        /// <summary>True while <see cref="CinematicClass"/> hides the gameplay panels (tests).</summary>
+        public bool GameplayHidden { get; private set; }
+
+        VisualElement m_Root;
+
         void OnEnable()
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
+            m_Root = root;
             m_Prompt = root.Q<Label>("prompt");
             m_Hint = root.Q<Label>("rotate-hint");
             m_Toast = root.Q("toast");
@@ -156,6 +167,9 @@ namespace NullSpace.UI
             NightDirector.NightFell -= OnNightFell;
             NightDirector.StarLit -= OnNightStar;
             NightDirector.NightRefused -= OnNightRefused;
+            NightLockMarkers.Approached -= OnNightLocksApproached;
+            NightLockMarkers.AllLit -= OnNightLocksAllLit;
+            if (puzzle != null) puzzle.ReturnedToExplore -= OnReturnedToExplore;
             if (discovery != null) discovery.Discovered -= OnSpotted;
             if (m_Anamorph != null) m_Anamorph.FigureReal -= OnFigureReal;
             if (m_Mirrors != null)
@@ -208,9 +222,12 @@ namespace NullSpace.UI
             NightDirector.NightFell += OnNightFell;
             NightDirector.StarLit += OnNightStar;
             NightDirector.NightRefused += OnNightRefused;
+            NightLockMarkers.Approached += OnNightLocksApproached; // Ch5 rule C at the crypt door (user 2026-11-29)
+            NightLockMarkers.AllLit += OnNightLocksAllLit;
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
             if (puzzle != null)
             {
+                puzzle.ReturnedToExplore += OnReturnedToExplore;
                 puzzle.Undone += OnUndone;
                 puzzle.UndoRejected += OnUndoRejected;
             }
@@ -276,6 +293,12 @@ namespace NullSpace.UI
 
         void Update()
         {
+            bool cinematic = puzzle != null && puzzle.State is PuzzleState.Completing or PuzzleState.Complete or PuzzleState.Ending; // not the brief Reset fade
+            if (cinematic != GameplayHidden)
+            {
+                GameplayHidden = cinematic;
+                m_Root?.EnableInClassList(CinematicClass, cinematic);
+            }
             RotateMode mode = rotation != null ? rotation.Mode : RotateMode.Idle;
             RoomScaleMode scaleMode = m_Scale != null ? m_Scale.Mode : RoomScaleMode.Idle;
             if (scaleMode != RoomScaleMode.Idle && mode == RotateMode.Idle) mode = RotateMode.Rotating; // modal like ROTATE
@@ -845,6 +868,29 @@ namespace NullSpace.UI
         // Rule C kept the crypt door a day door: say how many wings it still waits for.
         void OnNightRefused(int missing, int total) =>
             ShowToast(info: true, () => UiText.Get("night.refused", missing, total));
+
+        // Ch5 rule C at the night door (user 2026-11-29): near the crypt door by day, which wings are still unlit (or that
+        // all are and the way into the night is down and back up); the moment the last lock latches, the same.
+        void OnNightLocksApproached(IReadOnlyList<string> missing) =>
+            ShowToast(info: true, () => NightLocksText(missing), ToastSeconds * 2f);
+
+        void OnNightLocksAllLit() => ShowToast(info: true, () => UiText.Get("night.locks.ready"), ToastSeconds * 2f);
+
+        string NightLocksText(IReadOnlyList<string> missing)
+        {
+            if (missing == null || missing.Count == 0) return UiText.Get("night.locks.ready");
+            NightLockMarkers markers = NightLockMarkers.Active;
+            var names = new List<string>();
+            foreach (string id in missing)
+            {
+                string zone = markers != null ? markers.ZoneOfLock(id) : "";
+                names.Add(m_ZoneNames != null && !string.IsNullOrEmpty(zone) ? m_ZoneNames.ZoneName(zone) : id);
+            }
+            return UiText.Get("night.locks.status", string.Join(UiText.Get("scanner.separator"), names));
+        }
+
+        void OnReturnedToExplore(string checkpointId) =>
+            ShowToast(info: true, () => UiText.Get("toast.returnedToHall"), ToastSeconds * 2f);
 
         void ShowToast(bool info, Func<string> render, float seconds = ToastSeconds)
         {

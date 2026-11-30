@@ -77,6 +77,7 @@ namespace NullSpace.Puzzles
             if (puzzle != null)
             {
                 puzzle.StateChanged += OnStateChanged;
+                puzzle.ReturnedToExplore += OnReturnedToExplore;
                 if (LevelFlow.TakePendingFadeIn()) puzzle.FadeIn(LevelFlow.FadeInSeconds);
             }
             if (level != null && level.InSequence)
@@ -93,7 +94,11 @@ namespace NullSpace.Puzzles
 
         void OnDestroy()
         {
-            if (puzzle != null) puzzle.StateChanged -= OnStateChanged;
+            if (puzzle != null)
+            {
+                puzzle.StateChanged -= OnStateChanged;
+                puzzle.ReturnedToExplore -= OnReturnedToExplore;
+            }
             if (ending != null) ending.Finished -= OnEndingFinished;
         }
 
@@ -176,6 +181,19 @@ namespace NullSpace.Puzzles
             Debug.Log($"{PlaytestLog.Prefix} wing_complete level={level.LevelId} wing={wing.Id} " +
                       $"time={s_WingSeconds:F2} levels={wing.Levels.Count}");
             s_WingId = null;
+        }
+
+        /// <summary>
+        /// Post-game "return to the hall" (user 2026-11-29): Continue opens this level again (a chapter end may have moved
+        /// it on to the next chapter; the chapter stays completed and the next one unlocked). The chapter totals start
+        /// over, so a later completion does not add the first run's time twice.
+        /// </summary>
+        void OnReturnedToExplore(string checkpointId)
+        {
+            if (level == null || !level.InSequence) return;
+            GameProgress.Current.MarkReached(level.LevelId);
+            if (m_Chapter != null) StartPartialRun();
+            Debug.Log($"{PlaytestLog.Prefix} chapter_explore level={level.LevelId} checkpoint={checkpointId}");
         }
 
         void OnEndingFinished()

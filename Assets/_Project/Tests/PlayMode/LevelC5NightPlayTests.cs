@@ -412,6 +412,7 @@ namespace NullSpace.Tests.PlayMode
                 r.OnE4Scale = (_, level) => probes[level] = Eclipse();
             });
             CollectionAssert.AreEqual(new[] { "Star_E" }, Night.Stars.Sorted());
+            Assert.AreEqual(1, Object.FindAnyObjectByType<EclipseGlyphs>().FlashCount, "E4's crescent flashed for ×2 only, scaled by real input");
             Assert.AreEqual(TimeOfDay.Night, Now);
             foreach (var p in probes)
                 Debug.Log($"[C5NightRobot] T3 E4 x{p.Key}: real collider box {(p.Value.blocked ? "BLOCKS" : "misses")} the Moon_E1 ray, " +

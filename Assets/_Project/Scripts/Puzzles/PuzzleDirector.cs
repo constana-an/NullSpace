@@ -113,6 +113,11 @@ namespace NullSpace.Puzzles
         /// jumped, drop transient state" subscribe to both (StuckDetector, SpatialFeedbackAudio, ExteriorBounds).
         /// </summary>
         public event Action<string> ZoneReset;
+        /// <summary>
+        /// Post-game (user 2026-11-29): the player left the chapter-complete screen with "return to the hall": the world
+        /// kept as it was, the player on this checkpoint (id).
+        /// </summary>
+        public event Action<string> ReturnedToExplore;
 
         /// <summary>Ch4: the level has zones (reset key and pause menu reset the current zone; restart is separate).</summary>
         public bool HasZones => graph != null && graph.Graph != null && graph.Graph.HasZones;
@@ -193,6 +198,10 @@ namespace NullSpace.Puzzles
                 m_Night = GetComponent<NightDirector>();
                 if (m_Night == null) m_Night = gameObject.AddComponent<NightDirector>();
                 m_Night.Init(this, graph, player, traversal);
+                // Ch5 flow hints (user 2026-11-29): the hall's lock ticks + crypt-door crescent, the east wing's eclipse glyphs.
+                if (GetComponent<NightLockMarkers>() == null) NightLockMarkers.Attach(gameObject, this, graph, player);
+                if (GetComponent<EclipseGlyphs>() == null) EclipseGlyphs.Attach(gameObject, graph, graph.Layout.levelId);
+                if (GetComponent<ReturnCue>() == null) ReturnCue.Attach(gameObject, this, graph); // E1 window, on the way back from the wing
             }
             m_Goals.AddRange(FindObjectsByType<GoalZone>(FindObjectsSortMode.None));
             // Stuck hint (2026-11-14): judged at runtime from the live level, no scene data.
@@ -319,6 +328,7 @@ namespace NullSpace.Puzzles
         public void RequestReset()
         {
             if (State == PuzzleState.Resetting || State == PuzzleState.Completing || State == PuzzleState.Ending) return;
+            m_ReturnTo = null;
             m_Cut?.CancelHold();
             m_Undo.Clear();
             m_RotationPoint = m_UndoPoint = null;
@@ -359,6 +369,50 @@ namespace NullSpace.Puzzles
             CheckpointStore.Clear(); // the CheckpointDirector forgets its last save on PuzzleReset
             Debug.Log("[PuzzleDirector] Restart level (checkpoint cleared)");
             RequestReset();
+        }
+
+        /// <summary>
+        /// Post-game return point of this level (<see cref="PostGameReturn"/>): the checkpoint the chapter-complete screen's
+        /// "return to the hall" puts the player on; null when the level has none.
+        /// </summary>
+        public CheckpointLayout ReturnCheckpoint
+        {
+            get
+            {
+                if (m_Layout == null) return null;
+                string id = PostGameReturn.CheckpointFor(m_Layout.levelId);
+                if (id == null) return null;
+                foreach (ZoneLayout zone in m_Layout.zones)
+                    foreach (CheckpointLayout checkpoint in zone.checkpoints)
+                        if (checkpoint.id == id) return checkpoint;
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// The chapter-complete screen may offer "return to the hall": the level has a return point. Both endings offer it
+        /// (user 2026-11-29: the night one too; the player comes back still at night, stars and latches kept).
+        /// </summary>
+        public bool CanReturnToExplore => State == PuzzleState.Complete && !m_ResetPending
+                                          && ReturnCheckpoint != null;
+
+        /// <summary>Returns to the hall so far (tests).</summary>
+        public int ReturnCount { get; private set; }
+
+        CheckpointLayout m_ReturnTo;
+
+        /// <summary>
+        /// Post-game (user 2026-11-29): leave the chapter-complete screen and keep exploring. Same fade as Reset, but on
+        /// the black frame nothing in the world changes (rooms, links, figures, mirrors, boxes, time, stars, latches all
+        /// stay); the outro gives the camera back and the player stands on <see cref="ReturnCheckpoint"/>. Ignored unless
+        /// <see cref="CanReturnToExplore"/>.
+        /// </summary>
+        public void RequestReturnToExplore()
+        {
+            if (!CanReturnToExplore) return;
+            CheckpointLayout checkpoint = ReturnCheckpoint;
+            RequestReset();
+            m_ReturnTo = checkpoint;
         }
 
         /// <summary>A reset or undo is queued; held interactions must not start before it is applied.</summary>
@@ -525,6 +579,14 @@ namespace NullSpace.Puzzles
         {
             FadeAlpha = 1f;
             if (m_Outro != null) m_Outro.Stop();
+            if (m_ReturnTo != null)
+            {
+                CheckpointLayout checkpoint = m_ReturnTo;
+                m_ReturnTo = null;
+                ApplyReturn(checkpoint);
+                m_ResetApplied = true;
+                return;
+            }
             if (m_UndoPoint == null && m_ResetZone != null)
             {
                 string zone = m_ResetZone;
@@ -643,6 +705,24 @@ namespace NullSpace.Puzzles
             LastZoneReset = zone;
             Debug.Log($"[PuzzleDirector] Zone reset {zone} #{ZoneResetCount}");
             ZoneReset?.Invoke(zone);
+        }
+
+        /// <summary>
+        /// Post-game return on the black frame: only the player moves (onto <paramref name="checkpoint"/>); traversal
+        /// state cleared, physics synced, power and beams recomputed. Puzzle time, counters and the world are kept.
+        /// </summary>
+        void ApplyReturn(CheckpointLayout checkpoint)
+        {
+            if (traversal != null) traversal.ResetState();
+            player.ExitStasis();
+            PlaceAtCheckpoint(checkpoint);
+            Physics.SyncTransforms();
+            graph.RecomputePowered();
+            FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
+            ReturnCount++;
+            Debug.Log($"[PuzzleDirector] Return to explore #{ReturnCount} checkpoint={checkpoint.id}");
+            PlaytestLog.Emit($"{PlaytestLog.Prefix} return_to_explore level={m_Layout?.levelId} checkpoint={checkpoint.id}");
+            ReturnedToExplore?.Invoke(checkpoint.id);
         }
 
         /// <summary>Feet on a checkpoint's spawn (room-local → world; checkpoint rooms never rotate), gravity −Y, pitch 0.</summary>

@@ -162,6 +162,7 @@ namespace NullSpace.Rendering
             {
                 m_Puzzle.PuzzleReset += MarkDirtyAndRefresh;
                 m_Puzzle.ZoneReset += OnZoneReset;
+                m_Puzzle.ReturnedToExplore += OnZoneReset; // post-game return: the player jumped
             }
             m_Initialised = true;
             Refresh();
@@ -174,6 +175,7 @@ namespace NullSpace.Rendering
             {
                 m_Puzzle.PuzzleReset -= MarkDirtyAndRefresh;
                 m_Puzzle.ZoneReset -= OnZoneReset;
+                m_Puzzle.ReturnedToExplore -= OnZoneReset; // post-game return: the player jumped
             }
         }
 
