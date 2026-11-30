@@ -36,10 +36,7 @@ namespace NullSpace.EditorTools
         {
             if (ctx?.Level == null) return;
             List<RoomShell> rooms = ctx.Rooms.Values.Where(t => t != null).Select(t => t.GetComponent<RoomShell>()).Where(r => r != null).ToList();
-            var spots = new List<MonumentGlyphs.Spot>();
-            spots.AddRange(NightLockMarkers.Spots(ctx.Level, rooms));
-            spots.AddRange(EclipseGlyphs.Spots(ctx.Level.levelId, rooms));
-            spots.AddRange(NightStarMap.Spots(ctx.Level, rooms));
+            List<MonumentGlyphs.Spot> spots = Spots(ctx.Level, rooms);
             if (spots.Count == 0) return;
 
             var entries = new List<GlyphFillTable.Entry>();
@@ -82,6 +79,22 @@ namespace NullSpace.EditorTools
             foreach (GlyphFillTable.Entry e in entries)
                 Debug.Log($"[GlyphFill] {ctx.Level.levelId} {e.glyph} ({e.roomId}) day={Fmt(e.day)} night={Fmt(e.night)}"
                     + (e.fallback ? " FALLBACK" : $" {e.source.ToString().ToLowerInvariant()} hash={e.hash} key={e.key}"));
+        }
+
+        /// <summary>
+        /// Every mark of <paramref name="level"/> whose wall light is measured: the one list for generation and for the
+        /// build's check. Reads only serialized data (the level JSON; the shells' transforms, doors and sockets, scale
+        /// factor): no Awake needed, so a saved scene opened in the Editor gives the same list as generation.
+        /// </summary>
+        public static List<MonumentGlyphs.Spot> Spots(LevelLayout level, IEnumerable<RoomShell> rooms)
+        {
+            var spots = new List<MonumentGlyphs.Spot>();
+            if (level == null || rooms == null) return spots;
+            List<RoomShell> list = rooms.Where(r => r != null).ToList();
+            spots.AddRange(NightLockMarkers.Spots(level, list));
+            spots.AddRange(EclipseGlyphs.Spots(level.levelId, list));
+            spots.AddRange(NightStarMap.Spots(level, list));
+            return spots;
         }
 
         static string Fmt(Color c) => $"({c.r:F3}, {c.g:F3}, {c.b:F3})";
