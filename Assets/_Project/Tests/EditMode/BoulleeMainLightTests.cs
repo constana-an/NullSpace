@@ -45,7 +45,7 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void Backdrop_Day_HasTheSun()
         {
-            InScene("MenuBackdrop_ch5", s => AssertLight(BoulleeLevelStyle.MainLight(s), Sun, 0.25f, Monument().sun.direction));
+            InScene("MenuBackdrop_ch5", s => AssertLight(BoulleeLevelStyle.MainLight(s), Sun, BoulleeLevelStyle.SunIntensity, Monument().sun.direction));
         }
 
         [Test]

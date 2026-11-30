@@ -210,7 +210,7 @@ namespace NullSpace.Tests.EditMode
             Scene backdrop = EditorSceneManager.NewPreviewScene();
             try
             {
-                List<string> Check() => BuildSceneGuard.CheckDayBackdrop(backdrop, "D", sun, moonIntensity);
+                List<string> Check() => BuildSceneGuard.CheckDayBackdrop(backdrop, "D", sun, BoulleeLevelStyle.SunIntensity, moonIntensity);
                 StringAssert.Contains("found 0", Check().Single());
 
                 var go = new GameObject("Main");
@@ -218,8 +218,10 @@ namespace NullSpace.Tests.EditMode
                 Light main = go.AddComponent<Light>();
                 main.type = LightType.Directional;
                 main.color = sun;
-                main.intensity = 0.25f;
+                main.intensity = BoulleeLevelStyle.SunIntensity;
                 Assert.IsEmpty(Check(), "the day sun");
+                main.intensity = BoulleeLevelStyle.SunIntensity * 1.2f;
+                StringAssert.Contains("the day sun is", Check().Single());
 
                 main.color = moon;
                 StringAssert.Contains("colour", Check().Single());
@@ -228,7 +230,7 @@ namespace NullSpace.Tests.EditMode
                 StringAssert.Contains("is the moon's", Check().Single());
                 main.intensity = 0f;
                 StringAssert.Contains("is off", Check().Single());
-                main.intensity = 0.25f;
+                main.intensity = BoulleeLevelStyle.SunIntensity;
                 main.enabled = false;
                 StringAssert.Contains("is off", Check().Single());
             }

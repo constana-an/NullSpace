@@ -57,6 +57,8 @@ namespace NullSpace.EditorTools
         public const float NightSkyLight = 0.15f;   // A6: tuned from shots (0.35 still read as a faint blue disc; 0.15 = sky value + moonlit crescent on the lip)
         /// <summary>The day sun on the main light (Relight); BuildSceneGuard checks the day menu backdrop against it.</summary>
         public static readonly Color SunColour = new Color(1f, 0.93f, 0.82f);
+        /// <summary>The day sun's intensity on the main light (Relight); BuildSceneGuard checks the day menu backdrop against it exactly.</summary>
+        public const float SunIntensity = 0.25f;
 
         readonly ILevelStyle m_Inner;
 
@@ -1228,7 +1230,7 @@ namespace NullSpace.EditorTools
             main.transform.rotation = Quaternion.LookRotation(travel, Vector3.forward);
             main.shadows = LightShadows.None;    // the rooms are baked; nothing real-time in the halls casts a visible shadow yet
             main.color = SunColour;
-            main.intensity = 0.25f;
+            main.intensity = SunIntensity;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.36f, 0.34f, 0.31f);
             RenderSettings.ambientEquatorColor = new Color(0.40f, 0.37f, 0.33f);
