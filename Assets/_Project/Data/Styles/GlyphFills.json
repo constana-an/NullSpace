@@ -1,0 +1,184 @@
+{
+    "fills": [
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "EclipseGlyph_Act",
+            "room": "Room_E4",
+            "hash": "45ca9304bdfbda845b85290382dab414a45285755459d56586dbc4f67fdee5ef|f4bd407961075c614e3e65e58ffa0a2288c05f5e45c93d81081cdbb55970fc64",
+            "key": "34a0134d69aa82f07c25870b",
+            "day": "0.167162344 0.152293533 0.138252929",
+            "night": "0.0854267776 0.0641428977 0.0502631702"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "EclipseGlyph_Watch",
+            "room": "Room_E1",
+            "hash": "c786d8395baa0acb7ded75474ce75442f50a46cefea86d9ddb2506a7098d8f8e|a01aa706643412365aa1a1afc385fc68f9d28eff9fefd00fb2e3311739d7bd29",
+            "key": "386e5af9e99f8f75360f3b09",
+            "day": "0.134787738 0.123538315 0.1074953",
+            "night": "0.10513635 0.0707697421 0.0471555963"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "NightLock_D3_Sensor",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "408546282b8e028939d19f30",
+            "day": "0.395019442 0.369099289 0.334109008",
+            "night": "0.188921839 0.172023803 0.170403495"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "NightLock_Moon",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "a5afc73d4b6f68eb9c923642",
+            "day": "0.371825635 0.349574536 0.324439228",
+            "night": "0.128305122 0.139611855 0.180654049"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "NightLock_Plate_E5",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "0bafe364efe43b394fb36939",
+            "day": "0.355683327 0.339823604 0.316431135",
+            "night": "0.198847696 0.181875795 0.179226086"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "NightLock_Sensor_W4",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "96effd9e7f8a0c7586052088",
+            "day": "0.408511341 0.381526381 0.345324546",
+            "night": "0.166412979 0.154386133 0.158178061"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Chart",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "5ded110740a627e52ab0d0d7",
+            "day": "0.615478575 0.580602169 0.538798273",
+            "night": "0.0330474265 0.0345441997 0.0428609177"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_ChartInner",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "5ded110740a627e52ab0d0d7",
+            "day": "0.615478575 0.580602169 0.538798273",
+            "night": "0.0330474265 0.0345441997 0.0428609177"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Hall",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "3cb5da0af3233022af3833ab",
+            "day": "0.580004632 0.542630136 0.500025213",
+            "night": "0.0336558782 0.034291897 0.0414877683"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Line",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "a6d29d13ce279ab981d777d5",
+            "day": "0.629201174 0.584963322 0.537847996",
+            "night": "0.0335370004 0.0345498584 0.0425083004"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Route",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "109c984094d4ef0dfcc381c3",
+            "day": "0.561249137 0.526361942 0.483773708",
+            "night": "0.0343447067 0.0346560404 0.0410414934"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Slot_Star_D",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "07066ac239d5adeca6a8bf30",
+            "day": "0.501401126 0.476758778 0.446386606",
+            "night": "0.029591566 0.030457478 0.0369964652"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Slot_Star_E",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "34cd8872d45c09305c6e2ff0",
+            "day": "0.531082153 0.508238733 0.477497965",
+            "night": "0.0288656671 0.0306299031 0.0383170769"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Slot_Star_H",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "3cb5da0af3233022af3833ab",
+            "day": "0.580004632 0.542630136 0.500025213",
+            "night": "0.0336558782 0.034291897 0.0414877683"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Slot_Star_S",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "5ef96049bde8b7fdcb67b219",
+            "day": "0.562194884 0.539108098 0.506043196",
+            "night": "0.0326485559 0.0342845656 0.042215433"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Slot_Star_W",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "12a45bd4092f65f94eb3b6e1",
+            "day": "0.529805958 0.508520722 0.476724654",
+            "night": "0.0285781603 0.0304168388 0.0382881016"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Spoke_D",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "8bceda7420856fd0d3f7ec02",
+            "day": "0.517898679 0.48784399 0.451533198",
+            "night": "0.0300349705 0.0307946745 0.0374440625"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Spoke_E",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "d6f8d0315cd3c6cfb4c1e86e",
+            "day": "0.547748268 0.521415234 0.48885873",
+            "night": "0.0305832941 0.0317289717 0.0391563065"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Spoke_S",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "a69944b579bca0573179bb29",
+            "day": "0.540573597 0.511556387 0.474734694",
+            "night": "0.0319116116 0.0327946208 0.0397442691"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "StarMap_Spoke_W",
+            "room": "Room_H1",
+            "hash": "72571866525e74bae705fa93df999ce2ba398d45e0ea9ab7a7e80fda376e1efc|09f0ab6cac7e43426c41fadf7a41be752f508cbd750454da7d8e6a768cb834a8",
+            "key": "85579e9e1d371d0b86736f24",
+            "day": "0.560671568 0.532861829 0.497209072",
+            "night": "0.0314839557 0.03289859 0.0405073948"
+        }
+    ]
+}
