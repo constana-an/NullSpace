@@ -53,7 +53,7 @@ namespace NullSpace.EditorTools
                 Application.logMessageReceived -= OnLog;
             }
             problems.AddRange(pending.Select(m => $"(scene unknown) {m}"));
-            problems.AddRange(CheckSavedNightLight(MonumentScenePath));
+            problems.AddRange(CheckSavedMonument(MonumentScenePath));
             ThrowIfAny(problems);
         }
 
@@ -96,13 +96,13 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>The saved scene file, opened as a preview scene: what a player build would contain.</summary>
-        public static List<string> CheckSavedNightLight(string scenePath)
+        public static List<string> CheckSavedMonument(string scenePath)
         {
             if (!File.Exists(scenePath)) return new List<string> { $"{scenePath}: the scene was not generated" };
             Scene scene = EditorSceneManager.OpenPreviewScene(scenePath);
             try
             {
-                return CheckNightLight(scene, scenePath);
+                return CheckNightLight(scene, scenePath).Concat(CheckGlyphFills(scene, scenePath)).ToList();
             }
             finally
             {
@@ -127,6 +127,44 @@ namespace NullSpace.EditorTools
                     problems.Add($"{field} -> '{p.objectReferenceValue.name}' is not in this scene ('{SceneOf(p.objectReferenceValue).name}')");
             }
             return problems;
+        }
+
+        /// <summary>
+        /// Exactly one GlyphFillTable, not empty, every entry measured or stored (<see cref="GlyphFillProblem"/>). No
+        /// fixed count: the marks change. Read as serialized data: <c>fallback</c> is not saved, <c>source</c> is, and a
+        /// scene made before that field existed must fail, not pass.
+        /// </summary>
+        public static List<string> CheckGlyphFills(Scene scene, string label)
+        {
+            GlyphFillTable[] tables = scene.GetRootGameObjects()
+                .SelectMany(g => g.GetComponentsInChildren<GlyphFillTable>(true)).ToArray();
+            if (tables.Length != 1) return new List<string> { $"{label}: {tables.Length} {nameof(GlyphFillTable)}s, expected 1" };
+            SerializedProperty entries = new SerializedObject(tables[0]).FindProperty("entries");
+            if (entries == null || !entries.isArray)
+                return new List<string> { $"{label}: {nameof(GlyphFillTable)}.entries does not exist any more (update BuildSceneGuard)" };
+            if (entries.arraySize == 0) return new List<string> { $"{label}: {nameof(GlyphFillTable)} is empty" };
+
+            var problems = new List<string>();
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                SerializedProperty e = entries.GetArrayElementAtIndex(i);
+                string problem = GlyphFillProblem(e.FindPropertyRelative("source")?.intValue,
+                    e.FindPropertyRelative("hash")?.stringValue, e.FindPropertyRelative("key")?.stringValue);
+                if (problem != null)
+                    problems.Add($"{label}: {nameof(GlyphFillTable)} entry {i} '{e.FindPropertyRelative("glyph")?.stringValue}': {problem}");
+            }
+            return problems;
+        }
+
+        /// <summary>Null when fine. <paramref name="source"/> is GlyphFillTable.Source: 0 fallback, 1 measured, 2 stored;
+        /// null (no such field) and any other value are problems too.</summary>
+        public static string GlyphFillProblem(int? source, string hash, string key)
+        {
+            if (source == null) return "no 'source' field";
+            if (source == 0) return "FALLBACK wall light";
+            if (source != 1 && source != 2) return $"unknown source {source} (update BuildSceneGuard)";
+            if (string.IsNullOrEmpty(hash)) return "no hash";
+            return string.IsNullOrEmpty(key) ? "no key" : null;
         }
 
         /// <summary>Invalid for null and for assets (a prefab asset's objects are in no scene).</summary>

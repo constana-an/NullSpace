@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using NullSpace.Core;
 using NullSpace.EditorTools;
+using NullSpace.Puzzles;
 using NullSpace.Rendering;
 using NUnit.Framework;
 using UnityEditor;
@@ -90,9 +91,46 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void SceneGuard_GlyphFills_OnlyMeasuredOrStoredWithHashAndKeyPass()
+        {
+            Assert.IsNull(BuildSceneGuard.GlyphFillProblem(1, "day|night", "key"), "measured");
+            Assert.IsNull(BuildSceneGuard.GlyphFillProblem(2, "day", "key"), "stored");
+            StringAssert.Contains("FALLBACK", BuildSceneGuard.GlyphFillProblem(0, "day", "key"));
+            StringAssert.Contains("no 'source'", BuildSceneGuard.GlyphFillProblem(null, "day", "key"));
+            StringAssert.Contains("unknown source 3", BuildSceneGuard.GlyphFillProblem(3, "day", "key"));
+            Assert.AreEqual("no hash", BuildSceneGuard.GlyphFillProblem(1, "", "key"));
+            Assert.AreEqual("no key", BuildSceneGuard.GlyphFillProblem(2, "day", null));
+        }
+
+        [Test]
+        public void SceneGuard_GlyphFillTable_MissingEmptyOrUnsetEntriesFail()
+        {
+            Scene level = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                StringAssert.Contains("0 GlyphFillTables", BuildSceneGuard.CheckGlyphFills(level, "L").Single());
+
+                var go = new GameObject(GlyphFillTable.ObjectName);
+                SceneManager.MoveGameObjectToScene(go, level);
+                var table = go.AddComponent<GlyphFillTable>();
+                StringAssert.Contains("is empty", BuildSceneGuard.CheckGlyphFills(level, "L").Single());
+
+                table.Set(new[] { new GlyphFillTable.Entry { glyph = "Moon" }, new GlyphFillTable.Entry { glyph = "Watch" } });
+                var problems = BuildSceneGuard.CheckGlyphFills(level, "L");
+                Assert.AreEqual(2, problems.Count, "every bad entry is listed");
+                StringAssert.Contains("'Moon'", problems[0]);
+                StringAssert.Contains("'Watch'", problems[1]);
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(level);
+            }
+        }
+
+        [Test]
         public void SceneGuard_MissingScene_AndAnyProblem_StopTheBuild()
         {
-            StringAssert.Contains("not generated", BuildSceneGuard.CheckSavedNightLight("Assets/NoSuchScene.unity").Single());
+            StringAssert.Contains("not generated", BuildSceneGuard.CheckSavedMonument("Assets/NoSuchScene.unity").Single());
             Assert.DoesNotThrow(() => BuildSceneGuard.ThrowIfAny(new string[0]));
             var e = Assert.Throws<InvalidOperationException>(() => BuildSceneGuard.ThrowIfAny(new[] { "a", "b" }));
             StringAssert.Contains("- a\n- b", e.Message);
