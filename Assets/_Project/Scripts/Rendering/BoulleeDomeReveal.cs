@@ -160,6 +160,8 @@ namespace NullSpace.Rendering
 
         public Phase State { get; private set; } = Phase.Waiting;
         public float Elapsed => m_T;
+        /// <summary>Held at <see cref="Elapsed"/> by <see cref="PreviewAt"/> (c5-look3: the seam follows it).</summary>
+        public bool Previewing => m_Preview;
         /// <summary>The hall's floor centre (world) and the trigger radius round it (tests).</summary>
         public Vector3 HallCentre => hallCentre;
         public float TriggerRadius => triggerRadius;
@@ -320,6 +322,9 @@ namespace NullSpace.Rendering
 
         /// <summary>#57: the dark phase's weight now (tests).</summary>
         public float DarkWeight => m_DarkVolume != null ? m_DarkVolume.weight : 0f;
+        /// <summary>c5-look3: the dark grade's weight for a camera in the hall this frame (DarkWeight is whatever camera
+        /// rendered last: a reflection or capture camera outside the hall leaves 0 there).</summary>
+        public float DarkTarget => m_DarkTarget;
 
         /// <summary>#57: whether <paramref name="cam"/> stands in the hall (the dark grade is for it alone).</summary>
         public bool CameraInHall(Camera cam)
@@ -333,7 +338,28 @@ namespace NullSpace.Rendering
 
         /// <summary>#57: the grade is global (a Volume): set its weight for each camera as it renders, so a camera
         /// anywhere but the hall (the player after leaving it, a membrane / probe capture, a shot rig) never sees it.</summary>
-        void OnBeginCamera(ScriptableRenderContext context, Camera cam) => ApplyDark(CameraInHall(cam) ? m_DarkTarget : 0f);
+        void OnBeginCamera(ScriptableRenderContext context, Camera cam)
+        {
+            bool inHall = CameraInHall(cam);
+            ApplyDark(inHall ? m_DarkTarget : 0f);
+            // c5-look3 (Ch5_Study_v1 §0): the open dome's sky ambient and moon / sun light are globals that every compiled
+            // room's shader adds; set per camera, only a camera in the hall (or filming it) gets them, so the rooms seen
+            // from anywhere else (D3, E2, S1, their probes) are not lit by the hall's open sky while it is waiting
+            bool lit = DomeLightsCamera(hall.size.sqrMagnitude > 1e-6f, hall.size.sqrMagnitude > 1e-6f && hall.Contains(cam.transform.position),
+                m_Capturing && m_CaptureOwn);
+            Shader.SetGlobalVector(SkyId, lit ? m_SkyValue : Vector4.zero);
+            Shader.SetGlobalVector(MoonId, lit ? m_MoonValue : new Vector4(m_MoonValue.x, m_MoonValue.y, m_MoonValue.z, 0f));
+        }
+
+        /// <summary>c5-look3 (pure, EditMode tested): does a camera get the open dome's light globals? A hall without
+        /// bounds (sandboxes) keeps them global; otherwise only a camera inside it, or a capture of this hall.</summary>
+        public static bool DomeLightsCamera(bool hasBounds, bool inHall, bool capturingHall) => !hasBounds || inHall || capturingHall;
+
+        Vector4 m_SkyValue, m_MoonValue;
+        bool m_CaptureOwn;
+
+        /// <summary>c5-look3: the open dome's sky ambient as the hall's cameras get it (tests).</summary>
+        public Vector4 SkyValue => m_SkyValue;
 
         void ApplyDark(float w)
         {
@@ -607,6 +633,7 @@ namespace NullSpace.Rendering
             m_Capturing = true;
             RoomShell own = GetComponentInParent<RoomShell>();
             m_CaptureSky = State == Phase.Waiting && captured != null && captured == own;
+            m_CaptureOwn = captured != null && captured == own;
             m_CaptureOpen = State == Phase.Waiting;     // #58: a capture of the waiting (open) dome keeps the throat clip
             if (State == Phase.Waiting) Apply(-1f);     // the capture's look (a hall variant may switch it for the capture)
             UpdateSky();
@@ -653,8 +680,10 @@ namespace NullSpace.Rendering
             foreach (Renderer r in daySky) if (r != null) r.enabled = show && !night;
         }
 
-        static void ClosedGlobals()
+        void ClosedGlobals()
         {
+            m_MoonValue = Vector4.zero;
+            m_SkyValue = Vector4.zero;
             Shader.SetGlobalVector(MoonId, Vector4.zero);
             Shader.SetGlobalVector(SkyId, Vector4.zero);
             Shader.SetGlobalFloat(StarClockId, BoulleeDomeTimeline.FinalStarClock);
@@ -720,14 +749,16 @@ namespace NullSpace.Rendering
             bool night = NightLook;
             Vector3 toward = TowardLight;
             float moon = (night ? MoonPeak : DaySunPeak) * (1f - closed);
-            Shader.SetGlobalVector(MoonId, new Vector4(toward.x, toward.y, toward.z, moon));
+            m_MoonValue = new Vector4(toward.x, toward.y, toward.z, moon);
+            Shader.SetGlobalVector(MoonId, m_MoonValue);
             Shader.SetGlobalColor(MoonColourId, night ? MoonColour : DaySunColour);
             float open = (1f - closed) * Mathf.Clamp01(r * r / (domeRadius * domeRadius * FoldOut * FoldOut));
-            Shader.SetGlobalVector(SkyId, (Vector4)((night ? SkyAmbient : DaySkyAmbient) * open));
+            m_SkyValue = (Vector4)((night ? SkyAmbient : DaySkyAmbient) * open);
+            Shader.SetGlobalVector(SkyId, m_SkyValue);
             m_Dark = t < 0f ? 0f : m_Timeline.Dark(t);
             float clock = t < 0f ? -1f : m_Timeline.StarClock(t);
             Shader.SetGlobalFloat(StarClockId, clock);
-            Shader.SetGlobalFloat(HoleClockId, HoleClock(clock));
+            Shader.SetGlobalFloat(HoleClockId, HoleClock(m_Timeline.HoleStarClock(clock)));   // c5-look3: after the anchors
             SetShaft(closed);
         }
 

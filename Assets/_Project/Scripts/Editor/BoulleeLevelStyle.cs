@@ -129,8 +129,10 @@ namespace NullSpace.EditorTools
             StyleGoalPads(ctx, compiledRooms);                     // C5M P6: N6's exit pad as a basalt plinth
             StyleScalableDoorMarkers(ctx, compiledRooms);          // C5M I5: brass sill strips under scalable red doors
             BoulleeThroughViewSetup.Install(ctx, compiledRooms);   // A9: after the night rig, shadow hall and doors
+            BoulleeHallLook.PrepareRings(ctx, compiledRooms);      // c5-look3: H1's day coffers (the variants remember this material)
             HallVariants(ctx);                                     // C5M: after the through-view rig and its probes
             WireDomes();                                           // C5M: the reveals learn the hall's looks and shafts
+            BoulleeHallLook.Install(ctx, compiledRooms);           // c5-look3: H1's seat, star anchors, west pilasters, NW landing
             PaintLooks(ctx);                                       // C5M P7: the night bridge fragments' thin, dim paint
             StyleObjects(ctx);                                     // C5M I4: boxes in light stone
             StyleD1ReturnLift(ctx);                                // C5M I6: flush basalt plinth + unlit status inlay
@@ -881,7 +883,7 @@ namespace NullSpace.EditorTools
 
         /// <summary>A6: the Blender star catalog (Room.fbx "Stars": one tiny quad per star) drawn by SHD_Boullee_Stars,
         /// which keeps every star 1-3 px wide on screen. Same transform as the shell. Never a collider.</summary>
-        static Transform AddStars(Transform geometry, Matrix4x4 local, Mesh mesh, string kind = StarsName,
+        internal static Transform AddStars(Transform geometry, Matrix4x4 local, Mesh mesh, string kind = StarsName,
             string materialName = null, CompareFunction zTest = CompareFunction.Always)
         {
             bool sky = kind == SkyStarsName;
@@ -1102,6 +1104,20 @@ namespace NullSpace.EditorTools
             Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}Moon{key}", MoonShader);
             mat.SetFloat("_MoonPeak", BoulleeDomeReveal.MoonPeak);
             if (key != null) OnOpenSky(mat, "_SkyZTest");
+            if (key != null && !BoulleeHallLook.Off)
+            {
+                // c5-look3: the disc clipped to flat white and its glow hid the edge; see SHD_Boullee_Moon
+                mat.SetColor("_Disc", new Color(0.92f, 0.95f, 1.0f, 1f));
+                mat.SetFloat("_Mare", 1f);
+                mat.SetFloat("_Aureole", 0.7f);
+            }
+            else if (key != null)
+            {
+                Vector4 disc = mat.shader.GetPropertyDefaultVectorValue(mat.shader.FindPropertyIndex("_Disc"));
+                mat.SetColor("_Disc", new Color(disc.x, disc.y, disc.z, disc.w));
+                mat.SetFloat("_Mare", 0f);
+                mat.SetFloat("_Aureole", 1f);
+            }
             EditorUtility.SetDirty(mat);
             r.sharedMaterial = mat;
             r.shadowCastingMode = ShadowCastingMode.Off;

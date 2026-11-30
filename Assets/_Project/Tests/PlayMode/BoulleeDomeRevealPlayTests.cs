@@ -243,6 +243,67 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(0f, Shader.GetGlobalFloat("_BoulleeHoleBoost"));
         }
 
+        /// <summary>
+        /// c5-look3 (Ch5_Study_v1 §0: D3 / E2 / S1 read brighter while the dome waited): the open dome's sky ambient is a
+        /// global every compiled room adds, so a room seen by a camera outside H1 must look the same whether H1's dome is
+        /// waiting (open) or done, while the hall's own cameras still get the open sky.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator WaitingDome_DoesNotLightOtherRooms()
+        {
+            yield return LoadAndSettle();
+            BoulleeDomeReveal reveal = Object.FindAnyObjectByType<BoulleeDomeReveal>();
+            Assert.IsNotNull(reveal);
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Waiting, reveal.State, "the yard spawn: H1's dome still open");
+            Assert.Greater(((Vector3)(Vector4)reveal.SkyValue).magnitude, 0.05f, "the open dome has a sky ambient");
+            var go = new GameObject("ProbeCam");
+            var cam = go.AddComponent<UnityEngine.Camera>();
+            cam.fieldOfView = 75f;
+            cam.enabled = false;
+            var rt = new RenderTexture(320, 180, 24);
+            cam.targetTexture = rt;
+            // D3 (crypt end room), looking north, and the hall's south walkway
+            var views = new[] { (new Vector3(0f, -20f + 1.65f, 20f), "D3"), (new Vector3(54f, 1.65f, 0f), "E2") };
+            var waiting = new float[views.Length];
+            for (int i = 0; i < views.Length; i++)
+            {
+                go.transform.SetPositionAndRotation(views[i].Item1, Quaternion.LookRotation(i == 0 ? Vector3.forward : Vector3.right));
+                yield return null;
+                waiting[i] = Luminance(cam, rt);
+                Assert.AreEqual(Vector4.zero, Shader.GetGlobalVector("_BoulleeDomeSky"), $"{views[i].Item2}: rendered without the hall's sky");
+            }
+            go.transform.SetPositionAndRotation(new Vector3(0f, 1.65f, -12f), Quaternion.Euler(-35f, 0f, 0f));
+            cam.Render();
+            Assert.Greater(((Vector3)(Vector4)Shader.GetGlobalVector("_BoulleeDomeSky")).magnitude, 0.05f, "a camera in the hall gets the open sky");
+            reveal.PreviewAt(10000f);
+            yield return null;
+            for (int i = 0; i < views.Length; i++)
+            {
+                go.transform.SetPositionAndRotation(views[i].Item1, Quaternion.LookRotation(i == 0 ? Vector3.forward : Vector3.right));
+                yield return null;
+                float done = Luminance(cam, rt);
+                Assert.AreEqual(done, waiting[i], 0.01f, $"{views[i].Item2}: the same whether H1's dome waits or is done");
+            }
+            rt.Release();
+            Object.Destroy(rt);
+            Object.Destroy(go);
+        }
+
+        static float Luminance(UnityEngine.Camera cam, RenderTexture rt)
+        {
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            float sum = 0f;
+            foreach (Color32 c in tex.GetPixels32()) sum += (0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b) / 255f;
+            float mean = sum / (rt.width * rt.height);
+            Object.Destroy(tex);
+            return mean;
+        }
+
         PlayerInputController InputCtl => Motor.GetComponent<PlayerInputController>();
 
         IEnumerator EnterHall(BoulleeDomeReveal reveal)

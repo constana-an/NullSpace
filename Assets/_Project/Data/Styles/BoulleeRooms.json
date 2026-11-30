@@ -158,6 +158,7 @@
       "night": true,
       "sun": {"x": -0.457, "y": -0.407, "z": 0.791},
       "sunStrength": 1.2,
+      "sunAngle": 2.0,
       "skyStrength": 0.08,
       "fillPower": 160.0,
       "fillColour": [0.55, 0.65, 0.95],

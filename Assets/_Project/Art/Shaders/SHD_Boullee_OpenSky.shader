@@ -20,6 +20,8 @@ Shader "NullSpace/SHD_Boullee_OpenSky"
         _AureoleDeg ("Aureole angular radius (deg)", Range(2, 50)) = 12
         _SunPeak ("BoulleeDomeReveal.DaySunPeak", Float) = 0.6
         _Night ("Night (no sun, no fade)", Float) = 0
+        [HDR] _Halo ("c5-look3: wide glow round the sun (HDR; 0 = off)", Color) = (0, 0, 0, 1)
+        _HaloDeg ("c5-look3: its angular radius (deg)", Range(5, 90)) = 45
     }
     SubShader
     {
@@ -45,6 +47,8 @@ Shader "NullSpace/SHD_Boullee_OpenSky"
                 float _AureoleDeg;
                 float _SunPeak;
                 float _Night;
+                half4 _Halo;
+                float _HaloDeg;
             CBUFFER_END
             float4 _BoulleeDomeMoon;
 
@@ -77,6 +81,8 @@ Shader "NullSpace/SHD_Boullee_OpenSky"
                     half limb = (half)exp(-edge * 0.55);
                     half aureole = (half)(exp(-x * x * 3.5) + 0.35 * exp(-x * 1.4) + 0.65 * limb);
                     c += _Sun.rgb * disc + _Aureole.rgb * aureole;
+                    float hx = a / max(_HaloDeg, 1e-3);
+                    c += _Halo.rgb * (half)exp(-hx * hx);
                 }
                 half k = (half)saturate(_BoulleeDomeMoon.w / max(_SunPeak, 1e-4));
                 return half4(c * k, 1);

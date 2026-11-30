@@ -95,6 +95,7 @@ namespace NullSpace.Rendering
             StarSpeed = 3f,
             ReducedWaitSeconds = 1f,
             ReducedStarSpeed = 4f,
+            AnchorLead = 2.4f,
             LockUntilCeilingLit = true,
             SettleSeconds = 1.2f,
             SettlePitch = 20f,
@@ -108,7 +109,7 @@ namespace NullSpace.Rendering
             ReducedStarSpeed = o.ReducedStarSpeed; LookSeconds = o.LookSeconds; GazeSeconds = o.GazeSeconds;
             ReducedWaitSeconds = o.ReducedWaitSeconds; ReturnSeconds = o.ReturnSeconds; StarSpeed = o.StarSpeed;
             LockUntilCeilingLit = o.LockUntilCeilingLit; SettleSeconds = o.SettleSeconds; SettlePitch = o.SettlePitch;
-            ReturnLead = o.ReturnLead;
+            ReturnLead = o.ReturnLead; AnchorLead = o.AnchorLead;
         }
 
         /// <summary>C5M I1: when the camera lock ends (full motion; reduced motion never locks: 0). The night look (A12):
@@ -187,6 +188,38 @@ namespace NullSpace.Rendering
             if (t >= Duration) return FinalStarClock;
             float s = t - StarPhaseStart;
             return s * (Reduced ? ReducedStarSpeed : StarSpeed);
+        }
+
+        /// <summary>c5-look3: the star anchors (the sky's bright stars set into the coffers, <see cref="BoulleeStarAnchors"/>)
+        /// light at star clock 0; every other star hole waits for this much of the star clock (0 = none wait). The wait
+        /// comes out of the holes' own reveal, so no phase moves.</summary>
+        public float AnchorLead;
+
+        /// <summary>The star clock the coffers' holes follow: none before <see cref="AnchorLead"/>, then their whole
+        /// reveal in what is left of the star phase (the end is the same moment).</summary>
+        public float HoleStarClock(float clock)
+        {
+            if (AnchorLead <= 0f || clock < 0f || clock >= StarSeconds) return clock;
+            return clock < AnchorLead ? -1f : (clock - AnchorLead) * StarSeconds / Mathf.Max(1e-3f, StarSeconds - AnchorLead);
+        }
+
+        /// <summary>c5-look3: the last ring takes its seat: how long the light in its joint takes to run out along the
+        /// circumference after it lands (inside the dark phase, so no phase moves).</summary>
+        public float SeatSeconds => Reduced ? 0f : Mathf.Min(0.4f, DarkSeconds * 0.8f);
+
+        /// <summary>When the last ring's rim is close enough for the light left in the joint to be a line.</summary>
+        public float SeatStart => CloseEnd - (Reduced ? 0f : RingSeconds * 0.06f);
+
+        /// <summary>The joint is drawn (lit, then dark) from here on; reduced motion: once the dome has closed.</summary>
+        public bool SeatShown(float t) => t >= SeatStart;
+
+        /// <summary>The share of the joint's circumference still lit: 1 until the ring lands, then down to 0.</summary>
+        public float SeatArc(float t)
+        {
+            if (Reduced || t < SeatStart || t >= CloseEnd + SeatSeconds) return 0f;
+            if (t <= CloseEnd) return 1f;
+            float u = (t - CloseEnd) / SeatSeconds;
+            return 1f - u * u * (3f - 2f * u);
         }
 
         public bool Finished(float t) => t >= Duration;

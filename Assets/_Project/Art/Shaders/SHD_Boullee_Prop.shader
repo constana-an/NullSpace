@@ -6,7 +6,9 @@
 //   TEXCOORD0  texture coordinates in repeats (_Tex0 Ashlar, _Tex1 Smooth; id 7 = tint only)
 //   TEXCOORD1  x = ambient occlusion baked in Blender (prop + ground; no directional light is baked)
 //   TEXCOORD2  x = texture id (0 Ashlar, 1 Smooth, 4 Dark, 7 none), y = surface mode: 4 stone, 5 bronze (metal),
-//              6 mirror (polished metal), 7 polished dark stone (A4: diffuse + a clear-coat reflection of the probe)
+//              6 mirror (polished metal), 7 polished dark stone (A4: diffuse + a clear-coat reflection of the probe),
+//              3 tooled stone (c5-look3: stone lit through _Tool, the hand-tooling trim map baked in Blender,
+//              props/bake_tooling.py; the geometry is flat; the tooling fades out with distance)
 // _BaseColor (A4): alpha 0 = use the vertex tint; a per-renderer property block with alpha 1 replaces the tint (the
 // door frames are gameplay renderers: CONNECT / FOLD flash them through _BaseColor, as on the greybox frames).
 // Stone: albedo (tint x texture / _TexMean) x (ambient SH x ao + main light x shadow) plus a dielectric reflection at the
@@ -22,6 +24,8 @@ Shader "NullSpace/SHD_Boullee_Prop"
         [NoScaleOffset] _Tex0 ("Ashlar", 2D) = "white" {}
         [NoScaleOffset] _Tex1 ("Smooth", 2D) = "white" {}
         [NoScaleOffset] _Tex4 ("Dark stone", 2D) = "white" {}
+        [NoScaleOffset] _Tool ("c5-look3: hand tooling (RG normal, B AO; linear) for mode 3", 2D) = "bump" {}
+        _ToolTile ("c5-look3: tooling repeats per texture repeat (u, v); z = strength, w = fade-out distance (m)", Vector) = (1, 1, 1, 14)
         _BaseColor ("Tint override (alpha 1 = on; flashes)", Color) = (0, 0, 0, 0)
         _PolishRoughness ("Polished stone roughness (mode 7)", Range(0, 1)) = 0.1
         _TexMean ("Linear mean of the textures", Float) = 0.62
@@ -63,6 +67,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
             half _Lamps;
             half4 _BaseColor;
             half _PolishRoughness;
+            float4 _ToolTile;
         CBUFFER_END
         ENDHLSL
 
@@ -94,6 +99,7 @@ Shader "NullSpace/SHD_Boullee_Prop"
             TEXTURE2D(_Tex0); SAMPLER(sampler_Tex0);
             TEXTURE2D(_Tex1);
             TEXTURE2D(_Tex4);
+            TEXTURE2D(_Tool);
             TEXTURE2D(_MirrorReflTex); SAMPLER(sampler_MirrorReflTex);
 
             struct Attributes
@@ -145,6 +151,20 @@ Shader "NullSpace/SHD_Boullee_Prop"
                 return t;
             }
 
+            // c5-look3: the tooling normal in world space, tangent frame from screen derivatives (props have no tangents)
+            float3 ToolNormal(float3 n, float3 p, float2 uv, half2 rg, half strength)
+            {
+                float3 dp1 = ddx(p), dp2 = ddy(p);
+                float2 du1 = ddx(uv), du2 = ddy(uv);
+                float3 dp2perp = cross(dp2, n), dp1perp = cross(n, dp1);
+                float3 t = dp2perp * du1.x + dp1perp * du2.x;
+                float3 b = dp2perp * du1.y + dp1perp * du2.y;
+                float inv = rsqrt(max(max(dot(t, t), dot(b, b)), 1e-20));
+                float2 xy = (rg * 2.0 - 1.0) * strength;
+                float z = sqrt(saturate(1.0 - dot(xy, xy)));
+                return normalize(t * inv * xy.x + b * inv * xy.y + n * z);
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
@@ -152,6 +172,15 @@ Shader "NullSpace/SHD_Boullee_Prop"
                 float3 v = normalize(_WorldSpaceCameraPos - input.positionWS);
                 half ao = saturate(input.uvAo.z);
                 float mode = input.id.y;
+                if (mode > 2.5 && mode < 3.5)   // not [branch]: the tooling takes screen derivatives
+                {
+                    float2 tuv = input.uvAo.xy * _ToolTile.xy;
+                    half4 tool = SAMPLE_TEXTURE2D(_Tool, sampler_Tex0, tuv);
+                    half near = (half)saturate(1.0 - distance(_WorldSpaceCameraPos, input.positionWS) / max(_ToolTile.w, 1e-3));
+                    half k = (half)_ToolTile.z * near;
+                    n = ToolNormal(n, input.positionWS, tuv, tool.rg, k);
+                    ao *= lerp(1.0h, tool.b, k);
+                }
                 half3 tint = _BaseColor.a > 0.5h ? _BaseColor.rgb : input.tint;
                 half4 tex = Texture(input.id.x, input.uvAo.xy);
                 half3 albedo = tint * tex.rgb / _TexMean;

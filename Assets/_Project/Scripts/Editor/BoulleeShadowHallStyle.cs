@@ -75,14 +75,15 @@ namespace NullSpace.EditorTools
             {
                 Transform go = Find(ctx, c.roomId, $"Caster_{c.id}");
                 string fbx = $"SM_Ch5_Caster_{Cm(c.size.x)}x{Cm(c.size.z)}x{Cm(c.size.y)}";
-                GameObject model = Load(fbx);
+                string look = BoulleeHallLook.CasterModel(level, c, fbx, out Quaternion turn);   // c5-look3: H1's obelisk
+                GameObject model = Load(look);
                 if (go == null || model == null)
                 {
                     Debug.LogWarning($"[BoulleeShadowHallStyle] {level.levelId}: caster {c.id}: no {fbx}.fbx (Tools/Blender/ch5/props/build_all.sh with CASTERS=); greybox kept.");
                     continue;
                 }
                 Hide(go, $"Caster_{c.id}_Visual");
-                Place(model, go, Vector3.zero, Quaternion.identity, prop, ShadowCastingMode.On);
+                Place(model, go, Vector3.zero, turn, prop, ShadowCastingMode.On);
                 swapped++;
             }
 
@@ -114,7 +115,7 @@ namespace NullSpace.EditorTools
         {
             LevelLayout level = ctx.Level;
             Transform root = Find(ctx, m.roomId, $"Mirror_{m.id}");
-            GameObject mirrorModel = Load("SM_Ch5_Mirror"), crankModel = Load("SM_Ch5_Crank_Low");
+            GameObject mirrorModel = Load(BoulleeHallLook.MirrorModel(level, m)), crankModel = Load(BoulleeHallLook.CrankModel(level, m));
             bool lowCrank = crankModel != null;     // A4: a low horizontal hand-wheel that leaves the bridge in view
             if (!lowCrank) crankModel = Load("SM_Ch5_Crank");
             if (root == null || mirrorModel == null || crankModel == null)
@@ -231,7 +232,7 @@ namespace NullSpace.EditorTools
             float floor = grey.Min(r => r.bounds.min.y);
             float height = root.position.y - DaisTopBelowCentre - floor;
             string name = $"SM_Ch5_MirrorDais_{Mathf.RoundToInt(height * 100f)}";
-            GameObject model = height > 0.05f ? Load(name) : null;
+            GameObject model = height > 0.05f ? Load(BoulleeHallLook.DaisModel(m, name)) : null;
             if (model == null)
             {
                 Debug.LogWarning($"[BoulleeShadowHallStyle] mirror {m.id}: no {name}.fbx (Tools/Blender/ch5/props/build_all.sh with " +
@@ -511,11 +512,20 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------- helpers
 
+        /// <summary>c5-look3: tooling repeats per texture repeat of the tooled key (build_props.py "p_ashlar" block 0.8 x 0.45 m x bpal
+        /// ASHLAR_BLOCKS 4 = 3.2 x 1.8 m per repeat; bake_tooling.py TOOL_REPEAT 0.6 m), strength, fade-out distance (m): close up it reads as tooled stone, from the
+        /// hall's floor it falls back to the plain ashlar.</summary>
+        internal static readonly Vector4 ToolTile = new Vector4(3.2f / 0.6f, 1.8f / 0.6f, 1f, 12f);
+
         internal static Material PropMaterial()
         {
             Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Prop", PropShader);
             mat.SetTexture("_Tex0", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Ashlar.png"));
             mat.SetTexture("_Tex1", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Smooth.png"));
+            // c5-look3: surface mode 3 (the H1 dais's shaft) is lit through the hand-tooling map (props/bake_tooling.py)
+            var tool = AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Tooled_N.png");
+            mat.SetTexture("_Tool", tool != null ? tool : Texture2D.normalTexture);
+            mat.SetVector("_ToolTile", ToolTile);
             mat.SetFloat("_TexMean", BoulleeLevelStyle.TextureMean);
             mat.SetFloat("_Exposure", BoulleeLevelStyle.Exposure);
             mat.SetFloat("_Ambient", 1.6f);

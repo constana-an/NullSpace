@@ -324,5 +324,14 @@ namespace NullSpace.Tests.EditMode
             BoulleeDomeTimeline day = BoulleeDomeReveal.TimingFor(true, false, 11);
             Assert.AreEqual(BoulleeDomeTimeline.Day(11).Duration, day.Duration, 1e-4f, "the day look keeps its I1 preset");
         }
+
+        [Test]
+        public void C5Look3_OpenDomeLight_OnlyForCamerasInTheHall()
+        {
+            Assert.IsTrue(BoulleeDomeReveal.DomeLightsCamera(false, false, false), "a hall without bounds (sandbox) keeps it global");
+            Assert.IsTrue(BoulleeDomeReveal.DomeLightsCamera(true, true, false), "a camera in the hall");
+            Assert.IsTrue(BoulleeDomeReveal.DomeLightsCamera(true, false, true), "a capture of the hall from its door");
+            Assert.IsFalse(BoulleeDomeReveal.DomeLightsCamera(true, false, false), "any other room (D3, E2, S1, their probes)");
+        }
     }
 }
