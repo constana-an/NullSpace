@@ -55,7 +55,8 @@ namespace NullSpace.EditorTools
         /// <summary>A6 night rooms: the oculus sky (the only unlit, mode-2 surface) sits at the night sky value, so the
         /// opening reads as a faint outline with a moonlit rim instead of a uniform blue disc. Stars are a separate material.</summary>
         public const float NightSkyLight = 0.15f;   // A6: tuned from shots (0.35 still read as a faint blue disc; 0.15 = sky value + moonlit crescent on the lip)
-        static readonly Color SunColour = new Color(1f, 0.93f, 0.82f);
+        /// <summary>The day sun on the main light (Relight); BuildSceneGuard checks the day menu backdrop against it.</summary>
+        public static readonly Color SunColour = new Color(1f, 0.93f, 0.82f);
 
         readonly ILevelStyle m_Inner;
 

@@ -202,6 +202,42 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void SceneGuard_DayBackdrop_MainLightIsTheSunNotTheMoon()
+        {
+            Color sun = BoulleeLevelStyle.SunColour, moon = BuildSceneGuard.NightMoonColour();
+            float moonIntensity = BoulleeLevelStyle.TimeMoonIntensity;
+            Scene backdrop = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                List<string> Check() => BuildSceneGuard.CheckDayBackdrop(backdrop, "D", sun, moonIntensity);
+                StringAssert.Contains("0 root directional lights", Check().Single());
+
+                var go = new GameObject("Main");
+                SceneManager.MoveGameObjectToScene(go, backdrop);
+                Light main = go.AddComponent<Light>();
+                main.type = LightType.Directional;
+                main.color = sun;
+                main.intensity = 0.25f;
+                Assert.IsEmpty(Check(), "the day sun");
+
+                main.color = moon;
+                StringAssert.Contains("colour", Check().Single());
+                main.color = sun;
+                main.intensity = moonIntensity;
+                StringAssert.Contains("is the moon's", Check().Single());
+                main.intensity = 0f;
+                StringAssert.Contains("is off", Check().Single());
+                main.intensity = 0.25f;
+                main.enabled = false;
+                StringAssert.Contains("is off", Check().Single());
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(backdrop);
+            }
+        }
+
+        [Test]
         public void SceneGuard_MissingScene_AndAnyProblem_StopTheBuild()
         {
             StringAssert.Contains("not generated", BuildSceneGuard.CheckSavedMonument("Assets/NoSuchScene.unity").Single());

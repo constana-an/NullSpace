@@ -56,6 +56,7 @@ namespace NullSpace.EditorTools
             problems.AddRange(pending.Select(m => $"(scene unknown) {m}"));
             problems.AddRange(CheckSavedMonument(MonumentScenePath));
             problems.AddRange(CheckSavedNightBackdrops());
+            problems.AddRange(CheckSavedDayBackdrops());
             ThrowIfAny(problems);
         }
 
@@ -278,11 +279,8 @@ namespace NullSpace.EditorTools
         /// </summary>
         public static List<string> CheckNightBackdrop(Scene scene, string label, Color colour, float intensity, Vector3 travel)
         {
-            Light[] roots = scene.GetRootGameObjects().SelectMany(g => g.GetComponents<Light>())
-                .Where(l => l.type == LightType.Directional).ToArray();
-            if (roots.Length != 1)
-                return new List<string> { $"{label}: {roots.Length} root directional lights, expected exactly one main light in this scene" };
-            Light main = roots[0];
+            Light main = MainLightOf(scene, label, out string missing);
+            if (main == null) return new List<string> { missing };
             var problems = new List<string>();
             string at = $"{label}: main light '{main.name}'";
             if (!main.enabled || !main.gameObject.activeSelf) problems.Add($"{at} is off");
@@ -291,6 +289,57 @@ namespace NullSpace.EditorTools
             if (!(Mathf.Abs(main.intensity - intensity) <= IntensityTolerance)) problems.Add($"{at} intensity {main.intensity}, the night moon is {intensity}");
             float angle = Vector3.Angle(main.transform.forward, travel);
             if (!(angle < AngleTolerance)) problems.Add($"{at} points {main.transform.forward}, {angle:F2} degrees off the night direction {travel.normalized}");
+            return problems;
+        }
+
+        /// <summary>The scene's main light, or null with <paramref name="problem"/> set. The rule of
+        /// BoulleeLevelStyle.MainLight (c5-look2 f453520d): its only root directional light, never another scene's.</summary>
+        static Light MainLightOf(Scene scene, string label, out string problem)
+        {
+            Light[] roots = scene.GetRootGameObjects().SelectMany(g => g.GetComponents<Light>())
+                .Where(l => l.type == LightType.Directional).ToArray();
+            problem = roots.Length == 1 ? null
+                : $"{label}: {roots.Length} root directional lights, expected exactly one main light in this scene";
+            return roots.Length == 1 ? roots[0] : null;
+        }
+
+        /// <summary>
+        /// The day scene of every backdrop that has a night variant (MenuBackdrop_ch5): its main light is the day sun
+        /// (<see cref="BoulleeLevelStyle.SunColour"/>), on, and not at the moon's intensity, so the day backdrop cannot
+        /// be left in the moon. Its intensity (0.25) is a literal in BoulleeLevelStyle.Relight, not a constant yet, so it
+        /// is not checked exactly; nor is the direction (the compiled room's manifest).
+        /// </summary>
+        public static List<string> CheckSavedDayBackdrops()
+        {
+            var problems = new List<string>();
+            foreach (MenuBackdropScenes.Variant v in MenuBackdropScenes.Variants.Where(d => !d.Night
+                         && MenuBackdropScenes.Variants.Any(n => n.Night && n.Chapter == d.Chapter && n.LevelId == d.LevelId)))
+            {
+                string path = MenuBackdropScenes.ScenePath(v);
+                if (!File.Exists(path)) { problems.Add($"{path}: the scene was not generated"); continue; }
+                Scene scene = EditorSceneManager.OpenPreviewScene(path);
+                try
+                {
+                    problems.AddRange(CheckDayBackdrop(scene, path, BoulleeLevelStyle.SunColour, BoulleeLevelStyle.TimeMoonIntensity));
+                }
+                finally
+                {
+                    EditorSceneManager.ClosePreviewScene(scene);
+                }
+            }
+            return problems;
+        }
+
+        public static List<string> CheckDayBackdrop(Scene scene, string label, Color sun, float moonIntensity)
+        {
+            Light main = MainLightOf(scene, label, out string missing);
+            if (main == null) return new List<string> { missing };
+            var problems = new List<string>();
+            string at = $"{label}: main light '{main.name}'";
+            if (!main.enabled || !main.gameObject.activeSelf || main.intensity <= 0f) problems.Add($"{at} is off");
+            float dc = Mathf.Abs(main.color.r - sun.r) + Mathf.Abs(main.color.g - sun.g) + Mathf.Abs(main.color.b - sun.b);
+            if (!(dc < ColourTolerance)) problems.Add($"{at} colour {main.color}, the day sun is {sun}");
+            if (Mathf.Abs(main.intensity - moonIntensity) <= IntensityTolerance) problems.Add($"{at} intensity {main.intensity} is the moon's");
             return problems;
         }
 
