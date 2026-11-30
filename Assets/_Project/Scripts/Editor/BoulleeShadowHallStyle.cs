@@ -512,11 +512,20 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------- helpers
 
+        /// <summary>c5-look3: tooling repeats per texture repeat of the tooled key (build_props.py "p_ashlar" block 0.8 x 0.45 m x bpal
+        /// ASHLAR_BLOCKS 4 = 3.2 x 1.8 m per repeat; bake_tooling.py TOOL_REPEAT 0.6 m), strength, fade-out distance (m): close up it reads as tooled stone, from the
+        /// hall's floor it falls back to the plain ashlar.</summary>
+        internal static readonly Vector4 ToolTile = new Vector4(3.2f / 0.6f, 1.8f / 0.6f, 1f, 12f);
+
         internal static Material PropMaterial()
         {
             Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Prop", PropShader);
             mat.SetTexture("_Tex0", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Ashlar.png"));
             mat.SetTexture("_Tex1", AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Smooth.png"));
+            // c5-look3: surface mode 3 (the H1 dais's shaft) is lit through the hand-tooling map (props/bake_tooling.py)
+            var tool = AssetDatabase.LoadAssetAtPath<Texture2D>($"{BoulleeLevelStyle.TexturesFolder}/TEX_Boullee_Tooled_N.png");
+            mat.SetTexture("_Tool", tool != null ? tool : Texture2D.normalTexture);
+            mat.SetVector("_ToolTile", ToolTile);
             mat.SetFloat("_TexMean", BoulleeLevelStyle.TextureMean);
             mat.SetFloat("_Exposure", BoulleeLevelStyle.Exposure);
             mat.SetFloat("_Ambient", 1.6f);

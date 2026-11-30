@@ -322,6 +322,9 @@ namespace NullSpace.Rendering
 
         /// <summary>#57: the dark phase's weight now (tests).</summary>
         public float DarkWeight => m_DarkVolume != null ? m_DarkVolume.weight : 0f;
+        /// <summary>c5-look3: the dark grade's weight for a camera in the hall this frame (DarkWeight is whatever camera
+        /// rendered last: a reflection or capture camera outside the hall leaves 0 there).</summary>
+        public float DarkTarget => m_DarkTarget;
 
         /// <summary>#57: whether <paramref name="cam"/> stands in the hall (the dark grade is for it alone).</summary>
         public bool CameraInHall(Camera cam)

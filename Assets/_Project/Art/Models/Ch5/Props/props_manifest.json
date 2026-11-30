@@ -1166,33 +1166,6 @@
    ]
   },
   {
-   "name": "SM_Ch5_MirrorDais_170_Rough",
-   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_MirrorDais_170_Rough.fbx",
-   "triangles": 1934,
-   "parts": [
-    {
-     "object": "Dais",
-     "parent": null,
-     "pivot": {
-      "x": 0.0,
-      "y": 0.0,
-      "z": 0.0
-     },
-     "triangles": 1934,
-     "boundsMin": {
-      "x": -1.0,
-      "y": 0.0,
-      "z": -1.0
-     },
-     "boundsMax": {
-      "x": 1.0,
-      "y": 1.7,
-      "z": 1.0
-     }
-    }
-   ]
-  },
-  {
    "name": "SM_Ch5_Caster_180x180x1000_Arris",
    "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_Caster_180x180x1000_Arris.fbx",
    "triangles": 632,
@@ -1242,6 +1215,33 @@
       "x": 3.1,
       "y": 5.72,
       "z": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SM_Ch5_MirrorDais_170_Rough",
+   "file": "Assets/_Project/Art/Models/Ch5/Props/SM_Ch5_MirrorDais_170_Rough.fbx",
+   "triangles": 150,
+   "parts": [
+    {
+     "object": "Dais",
+     "parent": null,
+     "pivot": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "triangles": 150,
+     "boundsMin": {
+      "x": -1.0,
+      "y": 0.0,
+      "z": -1.0
+     },
+     "boundsMax": {
+      "x": 1.0,
+      "y": 1.7,
+      "z": 1.0
      }
     }
    ]

@@ -84,42 +84,48 @@ namespace NullSpace.EditorTools
 
         // ---------------------------------------------------------------------------------- the day coffers (item 3)
 
-        /// <summary>The rings that get the coffer depth. The user asked to try ONE ring first: 6 = the row right under the
-        /// sun's coffer (rows 7-8). Every coffer row = 0..8.</summary>
-        public static readonly int[] CofferRings = { 6 };
+        /// <summary>The coffer rows that get the depth (user, 2026-11-29: every row, deepest at the sky's opening,
+        /// fading outward to the plain pale stone so no single dark band reads). 0 = the springing, 8 = the top row.</summary>
+        public static readonly int[] CofferRings = { 0, 1, 2, 3, 4, 5, 6, 7, 8 };
+        /// <summary>The row at the sky's opening, the deepest; every row below it a step shallower.</summary>
+        public const int CofferDeepestRow = 8;
+        const float CofferFalloff = 1.4f;
         static readonly Color CofferWell = new Color(0.62f, 0.59f, 0.55f);   // warm grey (0.40 read black on the baked backs, 0.70 / 0.62 / 0.53 read as wood)
         static readonly Color CofferGlint = new Color(2.6f, 2.25f, 1.75f);
         const float CofferGlintAngle = 24f;
 
-        /// <summary>The day look's trial rings get a copy of the hall's material with the coffer depth on (before
-        /// BoulleeLevelStyle.HallVariants, which remembers the rings' day material for its day / night swap).</summary>
+        /// <summary>How deep row <paramref name="ring"/> reads: 0 = the plain stone, 1 = the warm-grey backs.</summary>
+        public static float CofferAmount(int ring) =>
+            Mathf.Pow(Mathf.Clamp01(ring / (float)CofferDeepestRow), CofferFalloff);
+
+        /// <summary>The day look's coffer rows each get a copy of the hall's material with their depth (before
+        /// BoulleeLevelStyle.HallVariants, which remembers the rings' day material for its day / night swap; the night
+        /// bake's own ring material replaces it at night, so the stars are untouched).</summary>
         public static void PrepareRings(LevelBuildContext ctx, IReadOnlyDictionary<string, BoulleeCompiledRoom> compiled)
         {
             if (!Hall(ctx, compiled, out Transform root, out BoulleeCompiledRoom asset)) return;
             Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
             var dome = asset.Manifest.report.dome;
             var shaft = asset.Manifest.report.shaft;
-            string env = System.Environment.GetEnvironmentVariable("NULLSPACE_COFFER_RINGS");   // captures: "0-8" style trials
+            string env = System.Environment.GetEnvironmentVariable("NULLSPACE_COFFER_RINGS");   // captures: "6" style trials
             int[] wanted = string.IsNullOrEmpty(env) ? CofferRings : env.Split(',').Select(int.Parse).ToArray();
-            Material mat = null;
             foreach (int i in wanted)
             {
                 Transform ring = geometry.Find($"{BoulleeLevelStyle.DomeRingPrefix}{i:00}");
                 if (ring == null || !ring.TryGetComponent(out MeshRenderer r)) continue;
-                if (mat == null)
-                {
-                    mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Coffers_{LevelId}_{HallId}", r.sharedMaterial.shader.name);
-                    mat.CopyPropertiesFromMaterial(r.sharedMaterial);
-                    Vector3 lossy = ring.lossyScale;
-                    float k = Mathf.Max(1e-4f, Mathf.Abs(lossy.x));
-                    Vector3 toSun = ring.InverseTransformDirection(
-                        root.TransformPoint(new Vector3(shaft.x, shaft.y, shaft.z)) - ring.position).normalized;
-                    mat.SetVector("_Coffer", new Vector4(dome.radius / k, 0.6f / k, 1f, 0f));
-                    mat.SetColor("_CofferWell", CofferWell);
-                    mat.SetVector("_CofferKey", new Vector4(toSun.x, toSun.y, toSun.z, Mathf.Cos(CofferGlintAngle * Mathf.Deg2Rad)));
-                    mat.SetColor("_CofferGlint", CofferGlint);
-                    EditorUtility.SetDirty(mat);
-                }
+                float amount = CofferAmount(i);
+                if (amount <= 1e-3f) continue;
+                Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(
+                    $"{BoulleeLevelStyle.MaterialPrefix}Coffers_{LevelId}_{HallId}_{i:00}", r.sharedMaterial.shader.name);
+                mat.CopyPropertiesFromMaterial(r.sharedMaterial);
+                float k = Mathf.Max(1e-4f, Mathf.Abs(ring.lossyScale.x));
+                Vector3 toSun = ring.InverseTransformDirection(
+                    root.TransformPoint(new Vector3(shaft.x, shaft.y, shaft.z)) - ring.position).normalized;
+                mat.SetVector("_Coffer", new Vector4(dome.radius / k, 0.6f / k, amount, 0f));
+                mat.SetColor("_CofferWell", CofferWell);
+                mat.SetVector("_CofferKey", new Vector4(toSun.x, toSun.y, toSun.z, Mathf.Cos(CofferGlintAngle * Mathf.Deg2Rad)));
+                mat.SetColor("_CofferGlint", CofferGlint);
+                EditorUtility.SetDirty(mat);
                 r.sharedMaterial = mat;
             }
         }

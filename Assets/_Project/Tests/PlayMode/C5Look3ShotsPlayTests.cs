@@ -104,6 +104,9 @@ namespace NullSpace.Tests.PlayMode
                         reveal.PreviewAt(10000f);
                     }
                     else if (p[0] == "wait") yield return WaitSeconds(float.Parse(p[1]));
+                    else if (p[0] == "nodark")
+                        foreach (var b in Object.FindObjectsByType<Behaviour>(FindObjectsSortMode.None))
+                            if (b.gameObject.name == "BoulleeDomeDark") b.enabled = false;
                 }
                 if ((a.Length > 4 ? a[4] : "").Contains("live:")) continue;
                 HideHud();
@@ -115,6 +118,10 @@ namespace NullSpace.Tests.PlayMode
                 yield return null;
                 if (global == "sky0") Shader.SetGlobalVector("_BoulleeDomeSky", Vector4.zero);
                 if (global == "moon0") Shader.SetGlobalVector("_BoulleeDomeMoon", Vector4.zero);
+                var seat = Object.FindAnyObjectByType<BoulleeDomeSeat>();
+                if (reveal != null)
+                    Debug.Log($"[C5Look3Shots] state {a[0]}: phase {reveal.State} previewing {reveal.Previewing} t {reveal.Elapsed:F2} " +
+                              $"dark {reveal.DarkTarget:F3}/{reveal.DarkWeight:F3} seat {(seat != null ? $"{seat.Shown} arc {seat.Arc:F2}" : "none")}");
                 Shoot(cam, outDir, a[0], log);
             }
             Debug.Log($"[C5Look3Shots] {string.Join(" / ", log)}");
@@ -127,11 +134,22 @@ namespace NullSpace.Tests.PlayMode
 
         void Shoot(Camera cam, string outDir, string name, List<string> log)
         {
+            // URP renders a camera with a target texture in that texture's format: an 8-bit target clamps the HDR scene
+            // (the day dome's glow under its -7 EV grade reads black). NULLSPACE_C5LOOK3_HDR=1: render into a half-float
+            // target, then blit to 8-bit sRGB for the file (the game itself renders HDR to the screen)
+            bool hdr = Environment.GetEnvironmentVariable("NULLSPACE_C5LOOK3_HDR") == "1";
             var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+            RenderTexture src = hdr ? new RenderTexture(1600, 900, 24, RenderTextureFormat.DefaultHDR) { antiAliasing = 1 } : rt;
             RenderTexture keep = cam.targetTexture;
-            cam.targetTexture = rt;
+            cam.targetTexture = src;
             cam.Render();
             cam.targetTexture = keep;
+            if (hdr)
+            {
+                Graphics.Blit(src, rt);
+                src.Release();
+                Object.Destroy(src);
+            }
             RenderTexture.active = rt;
             var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);

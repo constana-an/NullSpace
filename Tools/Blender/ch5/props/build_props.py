@@ -862,31 +862,7 @@ def _oct(a):
     return [V((r * math.cos(math.pi / 8 + k * math.pi / 4), r * math.sin(math.pi / 8 + k * math.pi / 4), 0)) for k in range(8)]
 
 
-def _rough_band(buf, a, z0, z1, key, rng):
-    """c5-look3 (H1): a tooled shaft: courses of blocks, each face a fan of flat facets cut 0.4-2.8 cm INTO the octagon
-    (never proud of it); the block edges stay on it as crisp arrises, so neighbours and corners meet without gaps."""
-    t = P.tile(key) or (1.0, 1.0)
-    c = _oct(a)
-    nc = max(1, round((z1 - z0) / 0.42))
-    for k in range(8):
-        A0, B0 = c[k], c[(k + 1) % 8]
-        L = (B0 - A0).length
-        d, n = (B0 - A0) / L, ((A0 + B0) * 0.5).normalized()
-        for j in range(nc):
-            v0, v1 = z0 + (z1 - z0) * j / nc, z0 + (z1 - z0) * (j + 1) / nc
-            cuts = [0.0, L] if (j + k) % 2 else [0.0, L * 0.5, L]
-            for u0, u1 in zip(cuts[:-1], cuts[1:]):
-                nu, nv = (7, 5) if u1 - u0 > 0.6 else (4, 5)
-                g = [[(u0 + (u1 - u0) * i / nu, v0 + (v1 - v0) * m / nv,
-                       0.0 if i in (0, nu) or m in (0, nv) else rng.uniform(0.004, 0.028)) for m in range(nv + 1)]
-                     for i in range(nu + 1)]
-                pos = lambda q: A0 + d * q[0] + V((0, 0, q[1])) - n * q[2]
-                for i in range(nu):
-                    for m in range(nv):
-                        q = [g[i][m], g[i + 1][m], g[i + 1][m + 1], g[i][m + 1]]
-                        for tri in (((0, 1, 2), (0, 2, 3)) if rng.random() < 0.5 else ((0, 1, 3), (1, 2, 3))):
-                            buf.poly([pos(q[x]) for x in tri], key,
-                                     [((k * L + q[x][0]) / t[0], q[x][1] / t[1]) for x in tri], tuple(n), STONE)
+TOOLED = 3     # prop shader mode: stone lit through the hand-tooling trim map (c5-look3, props/bake_tooling.py)
 
 
 def build_dais(h, rough=False):
@@ -894,8 +870,6 @@ def build_dais(h, rough=False):
     mirror's round drum (r 1.0) stands. Like the casters, every detail is cut INTO the octagon (a dressed plinth and
     cap set off by sunk grooves, an ashlar shaft), so its outline is exactly the gameplay collider's.
     Origin = the base centre on the floor."""
-    import random
-    rng = random.Random(31)
     buf = TBuf("Dais")
     A, E = DAIS_APOTHEM, 0.03
     g = 0.04
@@ -909,9 +883,9 @@ def build_dais(h, rough=False):
     bands.append((h - cap, h, 0.0, "p_plinth"))
     perim = 8 * 2 * A * math.tan(math.pi / 8)
     for (z0, z1, e, key) in bands:
-        if rough and key == "p_ashlar":
-            _rough_band(buf, A - e, z0, z1, key, rng)
-            continue
+        # c5-look3 (user 2026-11-29): the H1 dais's shaft is hand-tooled in its texture only (TOOLED: the tooling
+        # trim map), the geometry stays the plain dais's; plinth and cap stay dressed smooth
+        mode = TOOLED if rough and key == "p_ashlar" else STONE
         t = P.tile(key) or (1.0, 1.0)
         c = _oct(A - e)
         s = 0.0
@@ -921,7 +895,7 @@ def build_dais(h, rough=False):
             n = ((a_ + b_) * 0.5).normalized()
             pts = [a_ + V((0, 0, z0)), b_ + V((0, 0, z0)), b_ + V((0, 0, z1)), a_ + V((0, 0, z1))]
             uv = [(s / t[0], z0 / t[1]), ((s + L) / t[0], z0 / t[1]), ((s + L) / t[0], z1 / t[1]), (s / t[0], z1 / t[1])]
-            buf.poly(pts, key, uv, tuple(n), STONE)
+            buf.poly(pts, key, uv, tuple(n), mode)
             s += L
     # annuli where the inset changes (groove floors / ceilings), and the top
     for (za, zb, ea, _), (_, _, eb, key) in zip(bands[:-1], bands[1:]):
@@ -1378,7 +1352,7 @@ def build_all(o):
     jobs.append(("crank", build_crank_low, 0.35, None))
     # c5-look3: three instruments, H1's worn pieces, the north-west landing
     jobs += [("mirror", build_mirror_h, 0.8, None), ("mirror", build_mirror_d, 0.8, None), ("mirror", build_mirror_n, 0.8, None),
-             ("crank", lambda: build_crank_low(worn=True), 0.35, None), ("dais", lambda: build_dais(1.7, rough=True), 0.3, None),
+             ("crank", lambda: build_crank_low(worn=True), 0.35, None), ("dais", lambda: build_dais(1.7, rough=True), 0.6, None),
              ("caster", lambda: build_caster(1.8, 1.8, 10.0, arris=True), 0.9, None),
              ("free", build_nw_marker, 0.4, moat_dark)]
     jobs.append(("frame", build_door_frame, 0.25, None))

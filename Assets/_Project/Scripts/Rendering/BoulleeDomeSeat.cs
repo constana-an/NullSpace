@@ -92,7 +92,7 @@ namespace NullSpace.Rendering
             if (!m_Renderer.enabled) return;
             m_Block.SetFloat(ArcId, Arc);
             // the day moment's dark grade (exposure) would swallow the line: it glows through it
-            m_Block.SetFloat(GlowId, Mathf.Pow(2f, -BoulleeDomeReveal.DayDarkExposure * reveal.DarkWeight));
+            m_Block.SetFloat(GlowId, Mathf.Pow(2f, -BoulleeDomeReveal.DayDarkExposure * reveal.DarkTarget));
             m_Renderer.SetPropertyBlock(m_Block);
         }
     }

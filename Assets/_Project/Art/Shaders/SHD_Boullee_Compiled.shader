@@ -443,7 +443,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     albedo *= lerp(half3(1.08h, 1.07h, 1.05h), _CofferWell.rgb, smoothstep(0.02h, 0.85h, d) * (half)_Coffer.z);
                     half near = (half)smoothstep(_CofferKey.w, lerp(_CofferKey.w, 1.0, 0.7), dot(po / rr, _CofferKey.xyz));
                     half facing = (half)saturate(dot(normalize(TransformWorldToObjectDir(ng)), normalize(_CofferKey.xyz * _Coffer.x - po)));
-                    light += _CofferGlint.rgb * (near * facing * facing * step(0.02h, d));
+                    light += _CofferGlint.rgb * (near * facing * facing * step(0.02h, d) * (half)_Coffer.z);
                 }
                 [branch] if (_BoulleePoolColour.a > 0.5)
                 {
