@@ -1,4 +1,5 @@
 using System;
+using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Rooms;
@@ -135,9 +136,10 @@ namespace NullSpace.Puzzles
         string m_LevelId = "";
         float m_Flash;
         MaterialPropertyBlock m_Block;
-        AudioSource m_Audio;
+        AudioSource m_Audio, m_AlignAudio;
         AudioClip m_RealClip, m_GoneClip;
         bool m_WasHeld;
+        static AudioClip s_AlignClip;
 
         public void Configure(string id, AnamorphShape figureShape, string socket, string room, Vector3 eyePoint, Vector3 forward,
             float pos, float angle, float hold, bool isTimed, RoomShell boundRoom, int boundPose, GameObject plank, Renderer plankVisual)
@@ -188,10 +190,27 @@ namespace NullSpace.Puzzles
             m_Audio = gameObject.AddComponent<AudioSource>();
             m_Audio.playOnAwake = false;
             m_Audio.spatialBlend = 0f;
-            m_RealClip = Sweep("anamorph_real", 330f, 880f, 0.45f);
-            m_GoneClip = Sweep("anamorph_gone", 660f, 220f, 0.35f);
+            AudioBus.Register(m_Audio, AudioBusId.Sfx, 1f);
+            m_AlignAudio = gameObject.AddComponent<AudioSource>();
+            m_AlignAudio.playOnAwake = false;
+            m_AlignAudio.loop = true;
+            m_AlignAudio.spatialBlend = 0f;
+            m_RealClip = WarmSweep("anamorph_real", 293.66f, 440f, 0.52f);
+            m_GoneClip = WarmSweep("anamorph_gone", 440f, 220f, 0.36f);
             ApplyLook(m_State.IsReal);
             Recolour(0f);
+        }
+
+        void OnDestroy()
+        {
+            if (m_Audio != null) AudioBus.Unregister(m_Audio);
+            if (m_RealClip != null) Destroy(m_RealClip);
+            if (m_GoneClip != null) Destroy(m_GoneClip);
+        }
+
+        void OnDisable()
+        {
+            if (m_AlignAudio != null && m_AlignAudio.isPlaying) m_AlignAudio.Stop();
         }
 
         void Update()
@@ -218,7 +237,27 @@ namespace NullSpace.Puzzles
                 case AnamorphFigureState.Change.BecameReal: Changed(true); break;
                 case AnamorphFigureState.Change.Vanished: Changed(false); break;
             }
+            UpdateAlignHum();
             Recolour(dt);
+        }
+
+        void UpdateAlignHum()
+        {
+            if (m_AlignAudio == null) return;
+            bool active = !IsReal && IsAligned && Judged && PoseMatches
+                          && !GamePause.IsPaused && Time.timeScale > 0f;
+            if (active && HoldProgress > 0.01f)
+            {
+                if (s_AlignClip == null) s_AlignClip = BuildAlignHum();
+                if (m_AlignAudio.clip != s_AlignClip) m_AlignAudio.clip = s_AlignClip;
+                if (!m_AlignAudio.isPlaying) m_AlignAudio.Play();
+                m_AlignAudio.volume = Mathf.Lerp(0.03f, 0.16f, HoldProgress) * AudioBus.Effective(AudioBusId.Sfx);
+                m_AlignAudio.pitch = Mathf.Lerp(0.94f, 1.18f, HoldProgress);
+            }
+            else if (m_AlignAudio.isPlaying)
+            {
+                m_AlignAudio.Stop();
+            }
         }
 
         /// <summary>
@@ -255,7 +294,11 @@ namespace NullSpace.Puzzles
             if (real) RealCount++; else GoneCount++;
             ApplyLook(real);
             m_Flash = FlashSeconds;
-            if (m_Audio != null) m_Audio.PlayOneShot(real ? m_RealClip : m_GoneClip, 0.5f);
+            if (m_AlignAudio != null && m_AlignAudio.isPlaying) m_AlignAudio.Stop();
+            if (real)
+                SoundPlayer.Play2D(IsDoor ? SoundId.MonumentStone : SoundId.MonumentStar,
+                    IsDoor ? 0.34f : 0.30f, IsDoor ? 0.85f : 0.92f, AudioBusId.Sfx);
+            if (m_Audio != null) m_Audio.PlayOneShot(real ? m_RealClip : m_GoneClip, real ? 0.45f : 0.38f);
             PlaytestLog.Emit($"{PlaytestLog.Prefix} anamorph level={m_LevelId} id={figureId} {(real ? "real" : "gone")} " +
                              $"dist={LastDistance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)} " +
                              $"angle={LastAngle.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}" +
@@ -348,22 +391,49 @@ namespace NullSpace.Puzzles
             }
         }
 
-        static AudioClip Sweep(string name, float f0, float f1, float seconds)
+        static AudioClip WarmSweep(string name, float f0, float f1, float seconds)
         {
             const int rate = 44100;
             int n = (int)(rate * seconds);
             var data = new float[n];
-            double phase = 0;
+            double phase = 0, fifth = 0;
             for (int i = 0; i < n; i++)
             {
                 float u = (float)i / n;
-                phase += 2 * Math.PI * Mathf.Lerp(f0, f1, u) / rate;
-                float env = Mathf.Min(1f, u * 20f) * (1f - u);
-                data[i] = (float)(Math.Sin(phase) + 0.3 * Math.Sin(phase * 2)) * env * 0.4f;
+                float s = u * u * (3f - 2f * u);
+                float f = Mathf.Lerp(f0, f1, s);
+                phase += 2 * Math.PI * f / rate;
+                fifth += 2 * Math.PI * (f * 1.5f) / rate;
+                float env = Mathf.Min(1f, u * 16f) * Mathf.Exp(-u * 2.2f) * (1f - u);
+                data[i] = (float)(Math.Sin(phase) + 0.35 * Math.Sin(fifth) + 0.15 * Math.Sin(phase * 2)) * env * 0.45f;
             }
             AudioClip clip = AudioClip.Create(name, n, 1, rate, false);
             clip.SetData(data, 0);
             return clip;
         }
+
+        static AudioClip BuildAlignHum()
+        {
+            const int rate = 44100;
+            const float loopSeconds = 2f;
+            const int crossfade = rate / 4;
+            int count = Mathf.CeilToInt(loopSeconds * rate) + crossfade;
+            var raw = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)rate;
+                float breathe = 0.8f + 0.2f * Mathf.Sin(2f * Mathf.PI * 0.5f * t);
+                raw[i] = breathe * (0.55f * Mathf.Sin(2f * Mathf.PI * 220f * t)
+                                    + 0.30f * Mathf.Sin(2f * Mathf.PI * 330f * t + 0.5f)
+                                    + 0.15f * Mathf.Sin(2f * Mathf.PI * 440f * t + 1.1f));
+            }
+            float[] data = SynthLoop.Trim(raw, crossfade);
+            AudioClip clip = AudioClip.Create("AnamorphAlign_Synth", data.Length, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => s_AlignClip = null;
     }
 }

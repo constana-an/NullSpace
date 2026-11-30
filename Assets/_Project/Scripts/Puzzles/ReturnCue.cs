@@ -70,6 +70,7 @@ namespace NullSpace.Puzzles
         RoomShell m_Scaled;
         string m_LastRoom;
         float m_Left;
+        float m_ChimeFade;
         bool m_Reduced;
         AudioClip m_Clip;
 
@@ -191,7 +192,7 @@ namespace NullSpace.Puzzles
             Level = 0f;
             if (Glow != null) { Glow.intensity = 0f; Glow.enabled = false; }
             SetFrame(0f);
-            if (Chime != null && Chime.isPlaying) Chime.Stop();
+            if (Chime != null && Chime.isPlaying) m_ChimeFade = 0.2f;
         }
 
         /// <summary>True when the cue's conditions hold for a crossing <paramref name="from"/> → <paramref name="to"/>.</summary>
@@ -202,6 +203,12 @@ namespace NullSpace.Puzzles
 
         void Update()
         {
+            if (m_ChimeFade > 0f && Chime != null)
+            {
+                m_ChimeFade = Mathf.Max(0f, m_ChimeFade - GameClock.UnscaledDeltaTime);
+                AudioBus.Register(Chime, AudioBusId.Sfx, 0.55f * (m_ChimeFade / 0.2f));
+                if (m_ChimeFade <= 0f) Chime.Stop();
+            }
             string room = m_Graph != null && m_Graph.PlayerRoom != null ? m_Graph.PlayerRoom.RoomId : null;
             bool playing = m_Puzzle == null || (m_Puzzle.State == PuzzleState.Playing && !m_Puzzle.ResetPending);
             if (room != null && room != m_LastRoom)
@@ -224,9 +231,12 @@ namespace NullSpace.Puzzles
             CueCount++;
             m_Reduced = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
             m_Left = Seconds;
+            m_ChimeFade = 0f;
             Glow.enabled = true;
+            AudioBus.Register(Chime, AudioBusId.Sfx, 0.55f);
             Chime.clip = m_Clip;
             Chime.Play();
+            SoundPlayer.LogPlay(SoundId.MonumentStar, "synth", AudioBusId.Sfx);
             PlaytestLog.Emit($"{PlaytestLog.Prefix} return_cue level={(LevelInfo.Find() != null ? LevelInfo.Find().LevelId : "")} room={m_Setup.WatchRoom} scaled={m_Setup.ScaledRoom}:{m_Scaled.CurrentScale}");
             Cued?.Invoke();
         }

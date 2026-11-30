@@ -1,3 +1,4 @@
+using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.Puzzles;
 using NullSpace.Spatial;
@@ -30,6 +31,7 @@ namespace NullSpace.Rendering
         [SerializeField] Renderer[] far = new Renderer[0];
 
         MaterialPropertyBlock m_Block;
+        int m_LastLitCount = -1;
 
         /// <summary>Inlay pairs lit now (tests and shots).</summary>
         public int LitCount { get; private set; }
@@ -59,6 +61,14 @@ namespace NullSpace.Rendering
             m_Block ??= new MaterialPropertyBlock();
             bool real = figure.IsReal;
             LitCount = real ? LitPairs(near.Length, figure.IsAligned, figure.LingerLeft, AnamorphMath.TimedLinger) : 0;
+            if (real && !figure.IsAligned && m_LastLitCount > 0 && LitCount < m_LastLitCount && LitCount > 0)
+            {
+                Vector3 pos = plank != null ? plank.transform.position : transform.position;
+                float vol = LitCount == 1 ? 0.34f : 0.22f;
+                float pitch = Mathf.Lerp(0.76f, 1.04f, (LitCount - 1f) / Mathf.Max(1f, near.Length - 1f));
+                SoundPlayer.PlayAt(SoundId.MonumentBrass, pos, vol, pitch, AudioBusId.Sfx);
+            }
+            m_LastLitCount = LitCount;
             for (int i = 0; i < near.Length; i++)
             {
                 bool on = i >= near.Length - LitCount;

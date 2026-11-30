@@ -42,6 +42,7 @@ namespace NullSpace.Audio
 
         readonly List<MovableBody> m_Bodies = new List<MovableBody>();
         readonly List<PressurePlate> m_Plates = new List<PressurePlate>();
+        readonly List<LightSensor> m_Sensors = new List<LightSensor>();
         readonly Dictionary<MovableBody, float> m_LastActive = new Dictionary<MovableBody, float>(); // last time pushed or moving
         readonly Dictionary<MovableBody, Vector3> m_LastPosition = new Dictionary<MovableBody, Vector3>();
         SoundPlayer.Loop m_Scrape;
@@ -50,9 +51,10 @@ namespace NullSpace.Audio
         // Synthesised fallbacks: the scrape always (no bank clip, built up front — 4 s of samples is too much for a
         // mid-push frame); the short knocks lazily, only if the bank ever lacks them.
         AudioClip m_ScrapeClip, m_ContactClip, m_LandClip, m_PressClip, m_ReleaseClip;
-        AudioClip m_NightBellClip;
+        AudioClip m_NightBellClip, m_DayReturnClip;
         readonly AudioClip[] m_StarChimeClips = new AudioClip[5];
         AudioSource m_NightCueSource;
+        bool m_IsMonument;
 
         void Awake() => m_ScrapeClip = SynthesizeScrape();
 
@@ -61,6 +63,10 @@ namespace NullSpace.Audio
             SceneManager.sceneLoaded += OnSceneLoaded;
             NightDirector.StarLit += OnStarLit;
             NightDirector.NightFell += OnNightFell;
+            NightDirector.ReturnedToDay += OnReturnedToDay;
+            NightDirector.NightRefused += OnNightRefused;
+            NightLockMarkers.AllLit += OnNightLocksAllLit;
+            EclipseGlyphs.Flashed += OnEclipseFlashed;
             Rescan(); // re-enabled mid-scene: pick the current boxes / plates up again
         }
 
@@ -69,6 +75,10 @@ namespace NullSpace.Audio
             SceneManager.sceneLoaded -= OnSceneLoaded;
             NightDirector.StarLit -= OnStarLit;
             NightDirector.NightFell -= OnNightFell;
+            NightDirector.ReturnedToDay -= OnReturnedToDay;
+            NightDirector.NightRefused -= OnNightRefused;
+            NightLockMarkers.AllLit -= OnNightLocksAllLit;
+            EclipseGlyphs.Flashed -= OnEclipseFlashed;
             Cleanup();
         }
 
@@ -77,6 +87,7 @@ namespace NullSpace.Audio
             Cleanup();
             if (m_NightCueSource != null) AudioBus.Unregister(m_NightCueSource);
             if (m_NightBellClip != null) Destroy(m_NightBellClip);
+            if (m_DayReturnClip != null) Destroy(m_DayReturnClip);
             for (int i = 0; i < m_StarChimeClips.Length; i++)
                 if (m_StarChimeClips[i] != null) Destroy(m_StarChimeClips[i]);
             foreach (AudioClip clip in new[] { m_ScrapeClip, m_ContactClip, m_LandClip, m_PressClip, m_ReleaseClip })
@@ -93,8 +104,11 @@ namespace NullSpace.Audio
                 if (body != null) Unsubscribe(body);
             foreach (PressurePlate plate in m_Plates)
                 if (plate != null) plate.Changed -= OnPlateChanged;
+            foreach (LightSensor sensor in m_Sensors)
+                if (sensor != null) sensor.ActiveChanged -= OnSensorChanged;
             m_Bodies.Clear();
             m_Plates.Clear();
+            m_Sensors.Clear();
             m_LastActive.Clear();
             m_LastPosition.Clear();
             m_ScrapeBody = null;
@@ -106,6 +120,8 @@ namespace NullSpace.Audio
         void Rescan()
         {
             Cleanup();
+            LevelInfo info = LevelInfo.Find();
+            m_IsMonument = info != null && info.LevelId == "Level_C5_Monument";
 
             foreach (MovableBody body in MovableBody.All)
             {
@@ -119,6 +135,15 @@ namespace NullSpace.Audio
             {
                 plate.Changed += OnPlateChanged;
                 m_Plates.Add(plate);
+            }
+            if (m_IsMonument)
+            {
+                foreach (LightSensor sensor in FindObjectsByType<LightSensor>(FindObjectsSortMode.None))
+                {
+                    if (sensor == null) continue;
+                    sensor.ActiveChanged += OnSensorChanged;
+                    m_Sensors.Add(sensor);
+                }
             }
         }
 
@@ -265,6 +290,14 @@ namespace NullSpace.Audio
             return clip;
         }
 
+        void OnSensorChanged(IPowerSource source, bool active)
+        {
+            if (!(source is LightSensor sensor) || sensor.LastChangeImmediate || !active) return;
+            // Sensor stars already play StarChime via NightDirector.StarLit; wing-lock / beam sensors play a light resonance.
+            if (sensor.Id == "Sensor_E1_Moon") return;
+            SoundPlayer.PlayAt(SoundId.MonumentStar, sensor.WorldCenter, 0.36f, 0.88f, AudioBusId.Sfx);
+        }
+
         void OnStarLit(string _, int count, int __)
         {
             AudioSource src = EnsureNightCueSource();
@@ -273,9 +306,10 @@ namespace NullSpace.Audio
             if (m_StarChimeClips[idx] == null)
             {
                 float[] notes = { 523.25f, 587.33f, 659.25f, 783.99f, 880.0f };
-                m_StarChimeClips[idx] = SynthesizeChime($"StarChime_{idx + 1}", notes[idx], 1.45f, 0.38f, warmBell: false);
+                m_StarChimeClips[idx] = SynthesizeChime($"StarChime_{idx + 1}", notes[idx], 1.75f, 0.48f, warmBell: false);
             }
-            src.PlayOneShot(m_StarChimeClips[idx], 0.55f);
+            src.PlayOneShot(m_StarChimeClips[idx], 0.52f);
+            SoundPlayer.Play2D(SoundId.MonumentStar, 0.24f, 0.90f + idx * 0.04f, AudioBusId.Sfx);
         }
 
         void OnNightFell()
@@ -283,9 +317,32 @@ namespace NullSpace.Audio
             AudioSource src = EnsureNightCueSource();
             if (src == null) return;
             if (m_NightBellClip == null)
-                m_NightBellClip = SynthesizeChime("NightBell", 110.0f, 2.2f, 0.72f, warmBell: true);
-            src.PlayOneShot(m_NightBellClip, 0.50f);
+                m_NightBellClip = SynthesizeChime("NightBell", 110.0f, 2.4f, 0.82f, warmBell: true);
+            src.PlayOneShot(m_NightBellClip, 0.45f);
+            SoundPlayer.Play2D(SoundId.MonumentBell, 0.34f, 0.74f, AudioBusId.Sfx);
         }
+
+        void OnReturnedToDay()
+        {
+            AudioSource src = EnsureNightCueSource();
+            if (src == null) return;
+            if (m_DayReturnClip == null)
+                m_DayReturnClip = SynthesizeChime("DayReturnChime", 293.66f, 1.4f, 0.42f, warmBell: false);
+            src.PlayOneShot(m_DayReturnClip, 0.36f);
+            SoundPlayer.LogPlay(SoundId.MonumentStar, "day_return_synth", AudioBusId.Sfx);
+        }
+
+        void OnNightRefused(int _, int __) =>
+            SoundPlayer.Play2D(SoundId.MonumentStone, 0.45f, 0.65f, AudioBusId.Sfx);
+
+        void OnNightLocksAllLit()
+        {
+            SoundPlayer.Play2D(SoundId.MonumentLatch, 0.42f, 0.95f, AudioBusId.Sfx);
+            SoundPlayer.Play2D(SoundId.MonumentBell, 0.28f, 1.05f, AudioBusId.Sfx);
+        }
+
+        void OnEclipseFlashed() =>
+            SoundPlayer.Play2D(SoundId.MonumentStar, 0.22f, 0.76f, AudioBusId.Sfx);
 
         AudioSource EnsureNightCueSource()
         {
@@ -304,15 +361,22 @@ namespace NullSpace.Audio
             const int rate = 44100;
             int count = Mathf.CeilToInt(seconds * rate);
             var data = new float[count];
-            float peak = 0f;
+            var rng = new System.Random(warmBell ? 9101 : 9102);
+            float peak = 0f, strike = 0f;
+            float strikeAlpha = 1f - Mathf.Exp(-2f * Mathf.PI * 1600f / rate);
             for (int i = 0; i < count; i++)
             {
                 float t = i / (float)rate;
-                float env = Mathf.Clamp01(t / (warmBell ? 0.018f : 0.008f)) * Mathf.Exp(-t / decay);
-                float f1 = Mathf.Sin(2f * Mathf.PI * fundamentalHz * t);
-                float f2 = (warmBell ? 0.55f : 0.35f) * Mathf.Sin(2f * Mathf.PI * (fundamentalHz * 2f) * t) * Mathf.Exp(-t / (decay * 0.7f));
-                float f3 = (warmBell ? 0.25f : 0.18f) * Mathf.Sin(2f * Mathf.PI * (fundamentalHz * (warmBell ? 1.5f : 3f)) * t) * Mathf.Exp(-t / (decay * 0.45f));
-                data[i] = env * (f1 + f2 + f3);
+                float env = Mathf.Clamp01(t / (warmBell ? 0.016f : 0.008f)) * Mathf.Exp(-t / decay);
+                // Slight dual-partial beating + bell inharmonic partials (2.76x, 5.4x) for bronze astronomical instrument warmth
+                float f1 = 0.65f * Mathf.Sin(2f * Mathf.PI * fundamentalHz * t)
+                         + 0.35f * Mathf.Sin(2f * Mathf.PI * (fundamentalHz + 0.65f) * t);
+                float f2 = (warmBell ? 0.50f : 0.32f) * Mathf.Sin(2f * Mathf.PI * (fundamentalHz * 2f) * t) * Mathf.Exp(-t / (decay * 0.68f));
+                float f3 = (warmBell ? 0.28f : 0.20f) * Mathf.Sin(2f * Mathf.PI * (fundamentalHz * (warmBell ? 2.756f : 2.76f)) * t) * Mathf.Exp(-t / (decay * 0.42f));
+                float f4 = (warmBell ? 0.12f : 0.10f) * Mathf.Sin(2f * Mathf.PI * (fundamentalHz * 5.4f) * t) * Mathf.Exp(-t / (decay * 0.18f));
+                strike += strikeAlpha * (((float)rng.NextDouble() * 2f - 1f) - strike);
+                float tap = 0.12f * strike * Mathf.Exp(-t / 0.014f);
+                data[i] = env * (f1 + f2 + f3 + f4) + tap;
                 peak = Mathf.Max(peak, Mathf.Abs(data[i]));
             }
             float norm = peak > 0f ? 0.78f / peak : 1f;

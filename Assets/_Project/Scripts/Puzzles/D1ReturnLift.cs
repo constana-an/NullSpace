@@ -1,3 +1,4 @@
+using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Rooms;
@@ -37,6 +38,9 @@ namespace NullSpace.Puzzles
         float m_StartY, m_TargetY;
         Vector3 m_RideOffsetXZ;
         bool? m_LastReady;
+        AudioSource m_Audio;
+        AudioClip m_RideClip;
+        bool m_AudioPaused;
 
         public bool IsUnlocked => m_Graph != null && ((m_Graph.Graph != null && m_Graph.Graph.IsPowered("Socket_N3_N"))
             || (m_Graph.Latch != null && m_Graph.Latch.IsLatched("D3_Sensor")));
@@ -81,6 +85,8 @@ namespace NullSpace.Puzzles
 
         void OnDestroy()
         {
+            if (m_Audio != null) m_Audio.Stop();
+            if (m_RideClip != null) Destroy(m_RideClip);
             if (m_Puzzle == null) return;
             m_Puzzle.PuzzleReset -= SnapToBottom;
             m_Puzzle.ZoneReset -= OnZoneReset;
@@ -93,6 +99,7 @@ namespace NullSpace.Puzzles
         {
             m_Moving = false;
             m_AtTop = false;
+            StopRideAudio();
             SetLocalTopY(BottomTopY);
             Physics.SyncTransforms();
             RefreshVisual(force: true);
@@ -112,6 +119,7 @@ namespace NullSpace.Puzzles
             float cz = Mathf.Clamp(lp.z, -0.7f, 1.2f);
             m_RideOffsetXZ = new Vector3(cx, 0f, cz);
             m_Player.EnterStasis();
+            StartRideAudio();
         }
 
         void Update()
@@ -121,11 +129,20 @@ namespace NullSpace.Puzzles
             {
                 // a reset (or the level ending) takes the player away: stop riding; the reset owns stasis and placement
                 m_Moving = false;
+                StopRideAudio();
                 if (m_Puzzle.State != PuzzleState.Resetting) m_Player?.ExitStasis(); // a running reset keeps its own stasis
                 return;
             }
             if (m_Moving)
             {
+                if (m_Audio != null)
+                {
+                    bool paused = GamePause.IsPaused || Time.timeScale <= 0f;
+                    if (paused && !m_AudioPaused && m_Audio.isPlaying) { m_Audio.Pause(); m_AudioPaused = true; }
+                    else if (!paused && m_AudioPaused) { m_Audio.UnPause(); m_AudioPaused = false; }
+                    float env = Mathf.Sin(Mathf.Clamp01(m_Elapsed / TravelSeconds) * Mathf.PI);
+                    m_Audio.volume = 0.42f * Mathf.Lerp(0.65f, 1f, env) * AudioBus.Effective(AudioBusId.Sfx);
+                }
                 m_Elapsed += Time.deltaTime;
                 float u = Mathf.Clamp01(m_Elapsed / TravelSeconds);
                 float s = u * u * (3f - 2f * u);
@@ -142,6 +159,8 @@ namespace NullSpace.Puzzles
                 {
                     m_Moving = false;
                     m_AtTop = m_TargetY > (BottomTopY + TopY) * 0.5f;
+                    StopRideAudio();
+                    SoundPlayer.PlayAt(SoundId.MonumentStone, transform.position, 0.52f, 0.78f, AudioBusId.Sfx);
                     m_Player?.ExitStasis();
                 }
                 return;
@@ -149,6 +168,59 @@ namespace NullSpace.Puzzles
 
             // Reset silently to well bottom once the player leaves Room_D1 so next descent finds it clear.
             if (m_AtTop && m_Graph != null && m_Graph.PlayerRoom != room) SnapToBottom();
+        }
+
+        void StartRideAudio()
+        {
+            SoundPlayer.PlayAt(SoundId.MonumentLatch, transform.position, 0.45f, 0.85f, AudioBusId.Sfx);
+            if (m_Audio == null)
+            {
+                m_Audio = gameObject.AddComponent<AudioSource>();
+                m_Audio.playOnAwake = false;
+                m_Audio.loop = false;
+                m_Audio.spatialBlend = 0f;
+            }
+            if (m_RideClip == null) m_RideClip = SynthesizeLiftSlide();
+            m_AudioPaused = false;
+            m_Audio.clip = m_RideClip;
+            m_Audio.volume = 0.35f * AudioBus.Effective(AudioBusId.Sfx);
+            m_Audio.Play();
+            SoundPlayer.LogPlay(SoundId.MonumentStone, "d1_lift_synth", AudioBusId.Sfx);
+        }
+
+        void StopRideAudio()
+        {
+            m_AudioPaused = false;
+            if (m_Audio != null && m_Audio.isPlaying) m_Audio.Stop();
+        }
+
+        static AudioClip SynthesizeLiftSlide()
+        {
+            const int rate = 44100;
+            float len = TravelSeconds + 0.25f;
+            int count = Mathf.CeilToInt(len * rate);
+            var data = new float[count];
+            var rng = new System.Random(5401);
+            float brown = 0f, low = 0f, phase = 0f, peak = 0f;
+            float brownAlpha = 1f - Mathf.Exp(-2f * Mathf.PI * 160f / rate);
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)rate;
+                float u = Mathf.Clamp01(t / TravelSeconds);
+                float env = t < TravelSeconds ? Mathf.Sin(u * Mathf.PI) * 0.85f + 0.15f : Mathf.Exp(-(t - TravelSeconds) / 0.08f) * 0.15f;
+                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                brown += brownAlpha * (white - brown);
+                low += (brown - low) * 0.05f;
+                float freq = Mathf.Lerp(38f, 52f, u);
+                phase += 2f * Mathf.PI * freq / rate;
+                data[i] = env * (2.2f * low + 0.32f * Mathf.Sin(phase));
+                peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+            }
+            float norm = peak > 0f ? 0.8f / peak : 1f;
+            for (int i = 0; i < count; i++) data[i] *= norm;
+            var clip = AudioClip.Create("D1ReturnLift_Synth", count, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         float CurrentTopY() => transform.localPosition.y + HalfThickness;
