@@ -441,21 +441,17 @@ namespace NullSpace.Audio
             var data = new float[count];
             var random = new System.Random(8108);
             float low = 0f;
-            float fifthHz = Mathf.Round(hz * 1.5f * LoopSeconds) / LoopSeconds;
             for (int i = 0; i < count; i++)
             {
                 float t = i / (float)SampleRate;
                 // Loop-periodic drift: 0.125 Hz and 0.25 Hz are exact cycles over 8 s.
                 float drift = 0.7f + 0.2f * Mathf.Sin(2f * Mathf.PI * 0.125f * t)
                             + 0.1f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 1.3f);
-                float fifthBreath = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 0.125f * t + 2.1f);
                 float fundamental = Mathf.Sin(2f * Mathf.PI * hz * t);
                 float harmonic = 0.35f * Mathf.Sin(2f * Mathf.PI * 2f * hz * t + 0.4f);
-                float fifth = 0.16f * fifthBreath * Mathf.Sin(2f * Mathf.PI * fifthHz * t + 0.9f);
-                float octave = 0.06f * (1f - fifthBreath) * Mathf.Sin(2f * Mathf.PI * 3f * hz * t + 1.7f);
                 float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * 240f / SampleRate);
                 low += alpha * ((float)(random.NextDouble() * 2.0 - 1.0) - low);
-                data[i] = drift * (0.48f * (fundamental + harmonic + fifth + octave) + 0.16f * low);
+                data[i] = drift * (0.5f * (fundamental + harmonic) + 0.18f * low);
             }
             return FinishLoop("AmbientDrone", data);
         }

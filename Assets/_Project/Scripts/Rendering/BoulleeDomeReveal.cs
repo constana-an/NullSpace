@@ -887,6 +887,9 @@ namespace NullSpace.Rendering
         bool m_GrindChime, m_GrindReduced, m_AudioPaused;
         int m_ChamberCueMask;
         AudioSource[] m_ChamberAccents;
+        // Static so the per-frame accent update never allocates (2026-11-30 audio review).
+        static readonly float[] s_AccentNotesNight = { 261.63f, 329.63f, 392.00f, 493.88f, 587.33f, 659.25f };
+        static readonly float[] s_AccentNotesDay = { 220.00f, 293.66f, 329.63f, 440.00f, 587.33f, 659.25f };
 
         void EnsureChamberAccents()
         {
@@ -946,9 +949,7 @@ namespace NullSpace.Rendering
             // Bits 2..7: 6 staggered Concert Harp / Piano star reveals across StarPhaseStart..StarPhaseEnd
             float starStart = m_Timeline.StarPhaseStart;
             float starDur = Mathf.Max(1f, m_Timeline.StarPhaseEnd - starStart);
-            float[] notes = NightLook
-                ? new[] { 261.63f, 329.63f, 392.00f, 493.88f, 587.33f, 659.25f }
-                : new[] { 220.00f, 293.66f, 329.63f, 440.00f, 587.33f, 659.25f };
+            float[] notes = NightLook ? s_AccentNotesNight : s_AccentNotesDay;
             for (int k = 0; k < notes.Length; k++)
             {
                 int bit = 1 << (2 + k);

@@ -140,6 +140,7 @@ namespace NullSpace.Audio
         Vector3 m_LastPlayerPos;
         bool m_HasPlayerPos;
         bool m_Paused;
+        float m_FindCooldown;
 
         // Chapter macro-progression state
         bool m_BaselineReady;
@@ -174,7 +175,7 @@ namespace NullSpace.Audio
 
         void Start()
         {
-            m_Puzzle = GetComponent<PuzzleDirector>() ?? FindAnyObjectByType<PuzzleDirector>();
+            m_Puzzle = FindPuzzle();
             if (m_Puzzle != null) m_Puzzle.PuzzleReset += OnPuzzleReset;
         }
 
@@ -681,76 +682,92 @@ namespace NullSpace.Audio
             }
         }
 
+        // Chord tables are static: GetProgression runs every frame and must not allocate (2026-11-30 audio review).
+        static readonly ChordSpec[] s_Prelude =
+        {
+            new ChordSpec(73.42f, 146.83f, 220.00f, 293.66f, 329.63f, 440.00f), // Dsus2
+            new ChordSpec(61.74f, 146.83f, 220.00f, 293.66f, 369.99f, 440.00f), // B1 bass under D/A colour
+            new ChordSpec(65.41f, 130.81f, 196.00f, 293.66f, 329.63f, 440.00f), // G/C gentle suspension
+            new ChordSpec(55.00f, 164.81f, 220.00f, 293.66f, 329.63f, 440.00f), // Asus4
+        };
+
+        static readonly ChordSpec[] s_DayHall =
+        {
+            new ChordSpec(73.42f, 146.83f, 220.00f, 293.66f, 369.99f, 440.00f), // D
+            new ChordSpec(98.00f, 146.83f, 246.94f, 293.66f, 392.00f, 493.88f), // Gmaj7
+            new ChordSpec(82.41f, 164.81f, 246.94f, 329.63f, 415.30f, 493.88f), // E (Lydian IV->II)
+            new ChordSpec(55.00f, 164.81f, 220.00f, 277.18f, 329.63f, 440.00f), // A
+        };
+
+        static readonly ChordSpec[] s_DayLibrary =
+        {
+            new ChordSpec(65.41f, 130.81f, 196.00f, 261.63f, 311.13f, 392.00f), // Cm
+            new ChordSpec(58.27f, 146.83f, 233.08f, 293.66f, 349.23f, 466.16f), // Bb
+            new ChordSpec(65.41f, 155.56f, 207.65f, 261.63f, 311.13f, 415.30f), // Ab/C
+            new ChordSpec(98.00f, 146.83f, 196.00f, 261.63f, 293.66f, 392.00f), // Gsus4
+        };
+
+        static readonly ChordSpec[] s_DayPavilion =
+        {
+            new ChordSpec(87.31f, 174.61f, 261.63f, 329.63f, 392.00f, 523.25f), // Fmaj9
+            new ChordSpec(98.00f, 196.00f, 246.94f, 293.66f, 392.00f, 493.88f), // G6
+            new ChordSpec(65.41f, 164.81f, 246.94f, 329.63f, 392.00f, 523.25f), // Cmaj7
+            new ChordSpec(73.42f, 185.00f, 220.00f, 293.66f, 369.99f, 440.00f), // D
+        };
+
+        static readonly ChordSpec[] s_DayCrypt =
+        {
+            new ChordSpec(55.00f, 130.81f, 196.00f, 220.00f, 261.63f, 329.63f), // Am7
+            new ChordSpec(87.31f, 130.81f, 174.61f, 220.00f, 261.63f, 329.63f), // Fmaj7
+            new ChordSpec(98.00f, 146.83f, 196.00f, 233.08f, 293.66f, 349.23f), // Gm
+            new ChordSpec(82.41f, 123.47f, 164.81f, 220.00f, 246.94f, 329.63f), // Em
+        };
+
+        static readonly ChordSpec[] s_DayCenotaph =
+        {
+            new ChordSpec(73.42f, 185.00f, 220.00f, 293.66f, 369.99f, 554.37f), // Dmaj7
+            new ChordSpec(82.41f, 164.81f, 246.94f, 329.63f, 415.30f, 587.33f), // E/D Lydian sheen
+            new ChordSpec(92.50f, 138.59f, 220.00f, 277.18f, 369.99f, 493.88f), // F#m11
+            new ChordSpec(55.00f, 164.81f, 220.00f, 293.66f, 369.99f, 440.00f), // A13sus4
+        };
+
+        static readonly ChordSpec[] s_NightCrypt =
+        {
+            new ChordSpec(92.50f, 138.59f, 220.00f, 277.18f, 329.63f, 440.00f), // F#m7
+            new ChordSpec(73.42f, 138.59f, 220.00f, 277.18f, 369.99f, 440.00f), // Dmaj7
+            new ChordSpec(61.74f, 146.83f, 220.00f, 293.66f, 369.99f, 440.00f), // Bm7
+            new ChordSpec(69.30f, 164.81f, 207.65f, 277.18f, 329.63f, 415.30f), // C#m7
+        };
+
+        static readonly ChordSpec[] s_NightCenotaph =
+        {
+            new ChordSpec(55.00f, 164.81f, 220.00f, 329.63f, 415.30f, 554.37f), // Amaj9
+            new ChordSpec(82.41f, 164.81f, 246.94f, 329.63f, 415.30f, 554.37f), // E6
+            new ChordSpec(92.50f, 138.59f, 220.00f, 277.18f, 369.99f, 493.88f), // F#m11
+            new ChordSpec(73.42f, 164.81f, 220.00f, 293.66f, 369.99f, 493.88f), // Dmaj9
+        };
+
+        static readonly ChordSpec[] s_Courtyard = // DayCourtyard / NightOuter
+        {
+            new ChordSpec(73.42f, 146.83f, 220.00f, 293.66f, 329.63f, 440.00f),
+            new ChordSpec(82.41f, 164.81f, 220.00f, 329.63f, 392.00f, 493.88f),
+            new ChordSpec(92.50f, 164.81f, 220.00f, 293.66f, 369.99f, 440.00f),
+            new ChordSpec(55.00f, 164.81f, 220.00f, 329.63f, 392.00f, 493.88f),
+        };
+
         static ChordSpec[] GetProgression(PaletteId palette, string zone, int latched, bool night)
         {
-            if (!night && zone == "S" && latched == 0)
-            {
-                return new[]
-                {
-                    new ChordSpec(73.42f, 146.83f, 220.00f, 293.66f, 329.63f, 440.00f), // Dsus2
-                    new ChordSpec(61.74f, 146.83f, 220.00f, 293.66f, 369.99f, 440.00f), // Bm7/B1? -> B1=61.74
-                    new ChordSpec(65.41f, 130.81f, 196.00f, 293.66f, 329.63f, 440.00f), // G/C gentle suspension
-                    new ChordSpec(55.00f, 164.81f, 220.00f, 293.66f, 329.63f, 440.00f), // Asus4
-                };
-            }
+            if (!night && zone == "S" && latched == 0) return s_Prelude;
             return palette switch
             {
-                PaletteId.DayHall => new[]
-                {
-                    new ChordSpec(73.42f, 146.83f, 220.00f, 293.66f, 369.99f, 440.00f), // D
-                    new ChordSpec(98.00f, 146.83f, 246.94f, 293.66f, 392.00f, 493.88f), // Gmaj7
-                    new ChordSpec(82.41f, 164.81f, 246.94f, 329.63f, 415.30f, 493.88f), // E (Lydian IV->II)
-                    new ChordSpec(55.00f, 164.81f, 220.00f, 277.18f, 329.63f, 440.00f), // A
-                },
-                PaletteId.DayLibrary => new[]
-                {
-                    new ChordSpec(65.41f, 130.81f, 196.00f, 261.63f, 311.13f, 392.00f), // Cm
-                    new ChordSpec(58.27f, 146.83f, 233.08f, 293.66f, 349.23f, 466.16f), // Bb
-                    new ChordSpec(65.41f, 155.56f, 207.65f, 261.63f, 311.13f, 415.30f), // Ab/C
-                    new ChordSpec(98.00f, 146.83f, 196.00f, 261.63f, 293.66f, 392.00f), // Gsus4
-                },
-                PaletteId.DayPavilion => new[]
-                {
-                    new ChordSpec(87.31f, 174.61f, 261.63f, 329.63f, 392.00f, 523.25f), // Fmaj9
-                    new ChordSpec(98.00f, 196.00f, 246.94f, 293.66f, 392.00f, 493.88f), // G6
-                    new ChordSpec(65.41f, 164.81f, 246.94f, 329.63f, 392.00f, 523.25f), // Cmaj7
-                    new ChordSpec(73.42f, 185.00f, 220.00f, 293.66f, 369.99f, 440.00f), // D
-                },
-                PaletteId.DayCrypt => new[]
-                {
-                    new ChordSpec(55.00f, 130.81f, 196.00f, 220.00f, 261.63f, 329.63f), // Am7
-                    new ChordSpec(87.31f, 130.81f, 174.61f, 220.00f, 261.63f, 329.63f), // Fmaj7
-                    new ChordSpec(98.00f, 146.83f, 196.00f, 233.08f, 293.66f, 349.23f), // Gm
-                    new ChordSpec(82.41f, 123.47f, 164.81f, 220.00f, 246.94f, 329.63f), // Em
-                },
-                PaletteId.DayCenotaph => new[]
-                {
-                    new ChordSpec(73.42f, 185.00f, 220.00f, 293.66f, 369.99f, 554.37f), // Dmaj7
-                    new ChordSpec(82.41f, 164.81f, 246.94f, 329.63f, 415.30f, 587.33f), // E/D Lydian sheen
-                    new ChordSpec(92.50f, 138.59f, 220.00f, 277.18f, 369.99f, 493.88f), // F#m11
-                    new ChordSpec(55.00f, 164.81f, 220.00f, 293.66f, 369.99f, 440.00f), // A13sus4
-                },
-                PaletteId.NightCrypt => new[]
-                {
-                    new ChordSpec(92.50f, 138.59f, 220.00f, 277.18f, 329.63f, 440.00f), // F#m7
-                    new ChordSpec(73.42f, 138.59f, 220.00f, 277.18f, 369.99f, 440.00f), // Dmaj7
-                    new ChordSpec(61.74f, 146.83f, 220.00f, 293.66f, 369.99f, 440.00f), // Bm7
-                    new ChordSpec(69.30f, 164.81f, 207.65f, 277.18f, 329.63f, 415.30f), // C#m7
-                },
-                PaletteId.NightCenotaph => new[]
-                {
-                    new ChordSpec(55.00f, 164.81f, 220.00f, 329.63f, 415.30f, 554.37f), // Amaj9
-                    new ChordSpec(82.41f, 164.81f, 246.94f, 329.63f, 415.30f, 554.37f), // E6
-                    new ChordSpec(92.50f, 138.59f, 220.00f, 277.18f, 369.99f, 493.88f), // F#m11
-                    new ChordSpec(73.42f, 164.81f, 220.00f, 293.66f, 369.99f, 493.88f), // Dmaj9
-                },
-                _ => new[] // DayCourtyard / NightOuter
-                {
-                    new ChordSpec(73.42f, 146.83f, 220.00f, 293.66f, 329.63f, 440.00f),
-                    new ChordSpec(82.41f, 164.81f, 220.00f, 329.63f, 392.00f, 493.88f),
-                    new ChordSpec(92.50f, 164.81f, 220.00f, 293.66f, 369.99f, 440.00f),
-                    new ChordSpec(55.00f, 164.81f, 220.00f, 329.63f, 392.00f, 493.88f),
-                },
+                PaletteId.DayHall => s_DayHall,
+                PaletteId.DayLibrary => s_DayLibrary,
+                PaletteId.DayPavilion => s_DayPavilion,
+                PaletteId.DayCrypt => s_DayCrypt,
+                PaletteId.DayCenotaph => s_DayCenotaph,
+                PaletteId.NightCrypt => s_NightCrypt,
+                PaletteId.NightCenotaph => s_NightCenotaph,
+                _ => s_Courtyard, // DayCourtyard / NightOuter
             };
         }
 
@@ -772,11 +789,24 @@ namespace NullSpace.Audio
             else if (!paused) src.UnPause();
         }
 
+        // Not `??`: a missing component can be Unity's fake-null object in the Editor, which `??` does not treat as null.
+        PuzzleDirector FindPuzzle()
+        {
+            PuzzleDirector own = GetComponent<PuzzleDirector>();
+            return own != null ? own : FindAnyObjectByType<PuzzleDirector>();
+        }
+
         void ResolveReferences()
         {
+            // FindAnyObjectByType is a scene sweep: retry missing references at most twice a second (a level without
+            // a dome or player would otherwise sweep every frame).
+            if (m_Graph != null && m_Player != null && m_Puzzle != null && m_Dome != null) return;
+            m_FindCooldown -= GameClock.UnscaledDeltaTime;
+            if (m_FindCooldown > 0f) return;
+            m_FindCooldown = 0.5f;
             if (m_Graph == null) m_Graph = FindAnyObjectByType<RoomGraphManager>();
             if (m_Player == null) m_Player = FindAnyObjectByType<PlayerMotor>();
-            if (m_Puzzle == null) m_Puzzle = GetComponent<PuzzleDirector>() ?? FindAnyObjectByType<PuzzleDirector>();
+            if (m_Puzzle == null) m_Puzzle = FindPuzzle();
             if (m_Dome == null) m_Dome = FindAnyObjectByType<BoulleeDomeReveal>();
         }
 
