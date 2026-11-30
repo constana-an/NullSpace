@@ -217,7 +217,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - 在 `InputTestFixture` 里用测试设备按 Esc 或滚轮，Input System 的 UI Toolkit 提供者（`InputSystemProvider`，UI 动作表的 Cancel/ScrollWheel）会抛 NullReferenceException。这是测试环境噪声，相关测试用 `LogAssert.ignoreFailingMessages`。
 - `capture game_view` 有时截不到 UI Toolkit HUD（Sprint 2 没截到，Sprint 3 截到了）；HUD 文本主要靠测试（`HUDController.ToastText`、`ScannerView.Text`）验证。
 - **PlayMode 测试进入 Play 模式后永远不动**（CPU 一直忙、日志停在 domain reload）：测试前置步骤里用 `NewSceneMode.Single` 开了新场景，把 Test Runner 自己的引导场景 `Assets/InitTestScene<guid>.unity` 换掉了，驱动测试的对象没了。生成器现在在已有已保存场景时用 Additive 生成并关闭；任何 `IPrebuildSetup` 都不要替换当前场景。批处理日志只在进程退出时才刷进 `~/Library/Logs/Unity/Editor.log`，所以 `unity test` 一律加 `--timeout`。被杀掉的运行会留下 `Assets/InitTestScene*`（已在 .gitignore），删掉即可。
-- **`pgrep -f "Unity -batchmode"` 会匹配到自己这条 shell 命令**（命令行里含这串字），误以为有 Unity 在跑。用 `pgrep -fl "^/Applications/Unity/Hub/Editor/.*Unity -batchmode"`。
+- **`pgrep -f "Unity -batchmode"` 会匹配到自己这条 shell 命令**（命令行里含这串字），误以为有 Unity 在跑。用 `pgrep -f "^/Applications/Unity/Hub/Editor/.*Unity "`（只输出 PID），再用 `lsof -a -p <pid> -d cwd -Fn` 看是哪个工作区。**不要用 `pgrep -fl`、`ps … command` 或任何打印完整命令行的方式**：Unity 的命令行里带账号 accessToken，会泄露到会话记录里（2026-11-29 发生过）。也不要 `pkill` / `killall`。
 - **在构建里用 `-level Level_0x` 试玩 / 探针会改写用户存档**（`LevelFlowDirector` 开局 `MarkReached` 写 `progress.json` 的 `currentLevel`）。探针优先用沙盒 / Prototype_01；用了序列关卡要事后恢复 `currentLevel`。
 - 合成系统键鼠事件（Swift `CGEvent.post(tap: .cghidEventTap)`，本机已有辅助功能权限）可以驱动构建做输入探针；`postToPid` 发的键盘事件 Unity 收不到。只在构建是前台应用时发（否则会打进别的应用）；切到别的应用用 `open -a Finder`（`NSRunningApplication.activate` 在后台进程里不生效）。
 - `InputTestFixture.runtime` 是 internal：测试里模拟失焦用 `ScheduleFocusChangedEvent(false/true)`。测试运行时里失焦**不会**复位键盘状态（S6C A/B 实测：旧逻辑下失焦期间 MoveInput 仍是 (0,−1)），所以游戏侧必须自己清输入。
