@@ -3,6 +3,7 @@ using System.Linq;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
+using NullSpace.Rendering;
 using NullSpace.Rooms;
 using NUnit.Framework;
 using UnityEngine;
@@ -46,10 +47,33 @@ namespace NullSpace.Tests.PlayMode
         static readonly Vector3 NStand = new Vector3(3f, 0f, 81.8f), DStand = new Vector3(-2.4f, -16f, -9.6f),
                                 HStand = new Vector3(2.5f, 0f, -4.3f), DFarStand = new Vector3(-1.6f, -16f, 9.0f);
 
-        IEnumerator GrabAt(Vector3 feet, string mirror, string crank, bool viaGamepad = false, Gamepad pad = null)
+        /// <summary>
+        /// The real flow in a hall with a dome moment (BoulleeDomeReveal, H1): the first time the player's feet are in
+        /// the hall the reveal starts and holds the view, and while it holds, Interact / Jump / Confirm is its skip key
+        /// (BoulleeDomeReveal.Update, PlayerInputController.CinematicSkipPressed); MirrorController.TryGrab has no dome
+        /// condition, but the E press never reaches the crank until the moment is over. So, as a player would, a
+        /// reveal that is playing here is skipped with E (after BoulleeDomeTimeline.SkipDelaySeconds) before the grab.
+        /// </summary>
+        IEnumerator EndDomeMomentHere(Vector3 feet)
+        {
+            foreach (BoulleeDomeReveal reveal in Object.FindObjectsByType<BoulleeDomeReveal>(FindObjectsSortMode.None))
+            {
+                if (!reveal.InTrigger(feet)) continue;
+                yield return WaitUntil(() => reveal.State != BoulleeDomeReveal.Phase.Waiting, 2f);
+                if (reveal.State != BoulleeDomeReveal.Phase.Playing) continue;
+                yield return WaitSeconds(BoulleeDomeTimeline.SkipDelaySeconds + 0.2f);
+                yield return Tap(m_Keyboard.eKey);
+                yield return null;
+                Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State, "the dome moment was skipped the player's way");
+                yield return WaitSeconds(0.2f);
+            }
+        }
+
+        IEnumerator GrabAt(Vector3 feet, string mirror, string crank, bool viaGamepad = false, Gamepad pad = null, string step = "")
         {
             Motor.Teleport(feet, Quaternion.identity);
             yield return WaitSeconds(0.4f);
+            yield return EndDomeMomentHere(feet);
             yield return AimAt(Crank(mirror, crank).transform.position);
             Assert.AreSame(Crank(mirror, crank), Motor.GetComponent<InteractionController>().CurrentTarget, $"crosshair on {crank}");
             if (viaGamepad)
@@ -60,7 +84,9 @@ namespace NullSpace.Tests.PlayMode
                 yield return null;
             }
             else yield return Tap(m_Keyboard.eKey);
-            Assert.IsTrue(Mirror(mirror).IsCranking, $"{crank} grabbed");
+            Assert.IsTrue(Mirror(mirror).IsCranking, $"{crank} grabbed{(step.Length > 0 ? $" ({step})" : "")}: last result " +
+                $"{Mirror(mirror).LastResult}, block '{Motor.GetComponent<PlayerInputController>().BlockReason}', " +
+                $"target {Motor.GetComponent<InteractionController>().CurrentTarget}, state {Puzzle.State}");
         }
 
         static Vector3 Vp(Vector3 world) => Camera.ViewCamera.WorldToViewportPoint(world);
@@ -87,7 +113,11 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsTrue(InFrame(Vp(Mirror(mirror).PlatePivot.position)), $"{crank}: the mirror is in frame");
                 Assert.IsTrue(InFrame(Vp(new Vector3(row.landing[0], row.landing[1], row.landing[2]))), $"{crank}: the landing is in frame");
                 Vector3 w = Vp(Crank(mirror, crank).transform.position + Motor.Up * row.wheelHeight);
-                if (wheel) Assert.IsTrue(InFrame(w) && w.y < 0.35f, $"{crank}: the wheel low in the frame ({w})");
+                if (wheel) Assert.IsTrue(InFrame(w) && w.y < 0.35f,
+                    $"{crank}: the wheel low in the frame ({w}); guide (yaw, pitch, wheelIn)={Guide(mirror).LastGuide} " +
+                    $"mirror vp={Vp(Mirror(mirror).PlatePivot.position)} landing vp={Vp(new Vector3(row.landing[0], row.landing[1], row.landing[2]))} " +
+                    $"eye={Camera.ViewCamera.transform.position} fov={Camera.ViewCamera.fieldOfView} aspect={Camera.ViewCamera.aspect} " +
+                    $"pitch={Camera.Pitch} feet={Motor.FeetPosition}");
                 Assert.AreEqual(wheel, Guide(mirror).LastWheelInFrame);
 
                 // free look afterwards, never pulled back; the crank still held and turning
@@ -180,7 +210,7 @@ namespace NullSpace.Tests.PlayMode
             var input = Motor.GetComponent<PlayerInputController>();
             foreach (string how in new[] { "interact", "esc", "focus", "reset" })
             {
-                yield return GrabAt(HStand, "M_H", "Crank_H_Island");
+                yield return GrabAt(HStand, "M_H", "Crank_H_Island", step: $"before '{how}'");
                 yield return WaitSeconds(0.2f);
                 Assert.IsTrue(Camera.Guiding, how);
                 if (how == "interact") yield return Tap(m_Keyboard.eKey);
@@ -189,11 +219,16 @@ namespace NullSpace.Tests.PlayMode
                 else { Puzzle.RequestReset(); yield return null; yield return null; }
                 Assert.IsFalse(Camera.Guiding, $"{how}: the guide stops");
                 Assert.IsFalse(Mirror("M_H").IsCranking, $"{how}: let go");
+                // Reset Puzzle itself puts the player back at the spawn, view level (PuzzleDirector): measure "nothing
+                // turns the view back" from where the reset leaves it
+                if (how == "reset") yield return WaitUntil(() => !Puzzle.ResetPending && Puzzle.State == PuzzleState.Playing, 3f);
                 float pitch = Camera.Pitch;
                 yield return WaitSeconds(0.5f);
                 Assert.AreEqual(pitch, Camera.Pitch, 1e-3f, $"{how}: the view stays where it stopped");
                 if (how == "focus") { input.NotifyFocusChanged(true); yield return WaitSeconds(0.2f); }
-                if (how == "esc") { yield return Tap(m_Keyboard.escapeKey); yield return WaitSeconds(0.2f); } // close the pause menu
+                // Esc while cranking only lets go (Amendment §1.5; the crank is an open mode, so PlayerInputController does
+                // not pause on it): no pause menu to close, and another Esc here would open one
+                if (how == "esc") Assert.IsFalse(GamePause.IsPaused, "esc: Esc while cranking lets go, it does not pause");
                 if (how == "reset") yield return WaitUntil(() => !Puzzle.ResetPending, 3f);
             }
         }
