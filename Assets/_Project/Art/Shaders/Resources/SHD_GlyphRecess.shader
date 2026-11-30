@@ -33,6 +33,7 @@ Shader "NullSpace/SHD_GlyphRecess"
         [NoScaleOffset] _Tex0 ("Stone texture (the wall material's)", 2D) = "white" {}
         _TexMean ("Linear mean of the textures (the wall material's)", Float) = 0.62
         _StoneTint ("Stone key tint (linear; a Vector so it is not converted again)", Vector) = (0.402, 0.381, 0.342, 1)
+        _StoneUnlit ("Stone tint while not glowing (linear): the stone right behind the mark; = _StoneTint unless it has its own backing", Vector) = (0.402, 0.381, 0.342, 1)
         _Tile ("Metres per texture repeat (u along the wall, v up)", Vector) = (4.8, 2.4, 0, 0)
         _UAxis ("World direction of u", Vector) = (1, 0, 0, 0)
         _Exposure ("Exposure (the wall material's)", Float) = 1
@@ -87,6 +88,7 @@ Shader "NullSpace/SHD_GlyphRecess"
                 half _Glow;
                 half _TexMean;
                 half4 _StoneTint;
+                half4 _StoneUnlit;
                 float4 _Tile;
                 float4 _UAxis;
                 half _Exposure;
@@ -279,7 +281,10 @@ Shader "NullSpace/SHD_GlyphRecess"
                 {
                     // the compiled wall takes no URP light (its light is the bake), so neither does its groove
                     float2 uvStone = float2(dot(posWS, _UAxis.xyz), posWS.y) / max(_Tile.xy, 1e-3);
-                    half3 albedo = _StoneTint.rgb * SAMPLE_TEXTURE2D(_Tex0, sampler_Tex0, uvStone).rgb / max(_TexMean, 1e-3h);
+                    // a mark on its own backing stone: that stone's tint while unlit, the wall key's once lit (so the lit
+                    // mark is as bright as on the plain wall). Equal tints (every other mark): a + t (a - a) = a.
+                    half3 stone = lerp(_StoneUnlit.rgb, _StoneTint.rgb, saturate(_Glow));
+                    half3 albedo = stone * SAMPLE_TEXTURE2D(_Tex0, sampler_Tex0, uvStone).rgb / max(_TexMean, 1e-3h);
                     // + the wall's own real-time main light term (SHD_Boullee_Compiled: x _RealtimeSun, its pit / ceiling
                     // fades and the vertical-stone gain), shaded by the groove's lip
                     half sunFade = saturate(1.0 - (_PitFade.x - posWS.y) / max(_PitFade.y, 1e-3));

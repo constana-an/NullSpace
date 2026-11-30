@@ -102,6 +102,9 @@ namespace NullSpace.Puzzles
         }
 
         public const string MoonName = "NightLock_Moon";
+        /// <summary>The slab behind the crescent: null (the plain wall) until its material key and colour are known
+        /// (c5-look3's crypt door). Scene generation (the fill measure) and play both read it.</summary>
+        public static readonly MonumentGlyphs.StoneBacking MoonBacking = null;
         public static string TickName(string lockId) => "NightLock_" + lockId;
 
         public static bool TryPlan(LevelLayout layout, IEnumerable<RoomShell> rooms, out Plan plan)
@@ -166,7 +169,8 @@ namespace NullSpace.Puzzles
             Vector3 normal = shell.TransformDirection(-plan.Outward).normalized;
             foreach ((string id, string _, Vector3 at) in plan.Ticks)
                 spots.Add(new MonumentGlyphs.Spot { Glyph = TickName(id), RoomId = plan.Room.RoomId, Position = shell.TransformPoint(at), Normal = normal });
-            spots.Add(new MonumentGlyphs.Spot { Glyph = MoonName, RoomId = plan.Room.RoomId, Position = shell.TransformPoint(plan.Moon), Normal = normal });
+            spots.Add(new MonumentGlyphs.Spot { Glyph = MoonName, RoomId = plan.Room.RoomId, Position = shell.TransformPoint(plan.Moon), Normal = normal,
+                Backing = MoonBacking });
             return spots;
         }
 
@@ -193,7 +197,7 @@ namespace NullSpace.Puzzles
             }
             // A crescent cut into the stone, read by its lip's shadow; the groove's floor fills with a soft moon white once
             // every lock is lit.
-            m_Moon = MonumentGlyphs.Crescent(root, MoonName, 0.34f, plan.Moon, -plan.Outward, plan.Up, shell);
+            m_Moon = MonumentGlyphs.Crescent(root, MoonName, 0.34f, plan.Moon, -plan.Outward, plan.Up, shell, MoonBacking);
             m_Hall = FindHall(plan.Room);
             Refresh();
         }

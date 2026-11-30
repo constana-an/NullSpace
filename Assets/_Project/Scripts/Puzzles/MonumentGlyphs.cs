@@ -42,6 +42,7 @@ namespace NullSpace.Puzzles
             MetallicId = Shader.PropertyToID("_Metallic"), RoughnessId = Shader.PropertyToID("_Roughness"),
             GlowColorId = Shader.PropertyToID("_GlowColor"), GlowId = Shader.PropertyToID("_Glow"),
             TexId = Shader.PropertyToID("_Tex0"), TexMeanId = Shader.PropertyToID("_TexMean"), TintId = Shader.PropertyToID("_StoneTint"),
+            UnlitTintId = Shader.PropertyToID("_StoneUnlit"),
             TileId = Shader.PropertyToID("_Tile"), UAxisId = Shader.PropertyToID("_UAxis"), ExposureId = Shader.PropertyToID("_Exposure");
 
         static readonly int FillDayId = Shader.PropertyToID("_FillDay"), FillNightId = Shader.PropertyToID("_FillNight"),
@@ -56,7 +57,30 @@ namespace NullSpace.Puzzles
             public string Glyph;
             public string RoomId;
             public Vector3 Position, Normal;
+            /// <summary>The stone at the mark when it is not the plain wall (<see cref="StoneBacking"/>); null = the wall.</summary>
+            public StoneBacking Backing;
         }
+
+        /// <summary>
+        /// The stone a mark is cut into when a slab of another colour lies behind it (the crypt door's crescent): its
+        /// material key and sRGB tint, as its owner gives them. Only the unlit groove takes the tint; the lit mark keeps
+        /// the wall's, so it stays as bright as on the plain wall. The texture and its scale stay the wall's. The fill
+        /// measure divides by this tint too (the camera sees the slab), so it is part of the stored fill's key.
+        /// </summary>
+        public sealed class StoneBacking
+        {
+            public readonly string Key;
+            public readonly Color Tint;
+
+            public StoneBacking(string key, Color tint)
+            {
+                Key = key;
+                Tint = tint;
+            }
+        }
+
+        /// <summary>The stone tint (sRGB) at a mark: its backing's, or the plain wall's.</summary>
+        public static Color StoneTintOf(StoneBacking backing) => backing != null ? backing.Tint : WallTint;
 
         /// <summary>The compiled Boullée shell's shader: the stone the grooves are cut into.</summary>
         public const string StoneShader = "NullSpace/SHD_Boullee_Compiled";
@@ -113,9 +137,10 @@ namespace NullSpace.Puzzles
             return r;
         }
 
-        /// <summary>A crescent of outer radius <paramref name="radius"/> cut into the wall face (horns towards local +X).</summary>
+        /// <summary>A crescent of outer radius <paramref name="radius"/> cut into the wall face (horns towards local +X),
+        /// or into the slab <paramref name="backing"/> lying there.</summary>
         public static MeshRenderer Crescent(Transform parent, string name, float radius,
-            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone)
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone, StoneBacking backing = null)
         {
             Material m = Material("MAT_" + name);
             if (m != null)
@@ -129,7 +154,7 @@ namespace NullSpace.Puzzles
             // the quad covers the crescent: the outer disc's bounds
             MeshRenderer r = Place(parent, name, Bar(radius * 2f + 0.01f, radius * 2f + 0.01f), m, localFace + localNormal.normalized * RecessLift,
                 localNormal, localUp);
-            MatchStone(r, stone);
+            MatchStone(r, stone, backing);
             ApplyFill(r, GlyphFillTable.Find());
             return r;
         }
@@ -276,13 +301,14 @@ namespace NullSpace.Puzzles
         /// <summary>
         /// The groove's stone = the wall's: the texture, texture mean and exposure of the compiled Boullée shell under
         /// <paramref name="stone"/> (the room), the wall key's tint and module, UVs along the wall. Without a compiled shell
-        /// (another style) the groove keeps the plain tint.
+        /// (another style) the groove keeps the plain tint. With a <paramref name="backing"/> the unlit groove has its tint.
         /// </summary>
-        public static void MatchStone(Renderer glyph, Transform stone)
+        public static void MatchStone(Renderer glyph, Transform stone, StoneBacking backing = null)
         {
             Material m = glyph != null ? glyph.sharedMaterial : null;
             if (m == null) return;
             m.SetVector(TintId, (Vector4)WallTint.linear); // linear already: SetVector, not SetColor (no sRGB conversion)
+            m.SetVector(UnlitTintId, (Vector4)StoneTintOf(backing).linear);
             m.SetVector(TileId, AshlarTile);
             // u runs level along the wall, whatever way the quad is turned in it (a slanted groove keeps the wall's courses)
             Vector3 normal = -glyph.transform.forward, along = Vector3.Cross(normal, Vector3.up);

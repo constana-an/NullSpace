@@ -156,7 +156,7 @@ namespace NullSpace.EditorTools
                 Color mean = sum / count;
                 Material wall = shell.OrderBy(r => r.bounds.SqrDistance(spot.Position)).First().sharedMaterial;
                 float exposure = wall.HasProperty("_Exposure") ? wall.GetFloat("_Exposure") : 1f;
-                Color tint = MonumentGlyphs.WallTint.linear;
+                Color tint = MonumentGlyphs.StoneTintOf(spot.Backing).linear;
                 var fill = new Color(mean.r / (tint.r * exposure), mean.g / (tint.g * exposure), mean.b / (tint.b * exposure), 1f);
                 if (fill.maxColorComponent < 1e-4f) return null;
                 return fill;
