@@ -21,10 +21,16 @@ namespace NullSpace.Rendering
             public Renderer renderer;
             public Color day, night;
             public float shadeDay, shadeNight;
+            /// <summary>Night moon rim on the top edge (0 = none) and whether the side ends get it too (user 2026-11-29).</summary>
+            public float rimNight;
+            public bool rimSides;
         }
 
         static readonly int ColourId = Shader.PropertyToID("_Colour"), LightId = Shader.PropertyToID("_LightDir"),
-            ShadeId = Shader.PropertyToID("_Shade"), LitId = Shader.PropertyToID("_Lit"), EdgeColourId = Shader.PropertyToID("_EdgeColour");
+            ShadeId = Shader.PropertyToID("_Shade"), LitId = Shader.PropertyToID("_Lit"), EdgeColourId = Shader.PropertyToID("_EdgeColour"),
+            RimColourId = Shader.PropertyToID("_RimColour"), RimSidesId = Shader.PropertyToID("_RimSides");
+        /// <summary>The faint night moon rim (linear, scaled per part by <see cref="Part.rimNight"/>).</summary>
+        public static readonly Color MoonRim = new Color(0.10f, 0.12f, 0.17f);
 
         [SerializeField] Part[] parts = new Part[0];
         [SerializeField] Bounds room;
@@ -77,6 +83,8 @@ namespace NullSpace.Rendering
                 m_Block.SetFloat(ShadeId, night ? p.shadeNight : p.shadeDay);
                 m_Block.SetFloat(LitId, night ? nightLit : 1f);
                 m_Block.SetColor(EdgeColourId, night ? nightSky : daySky);
+                m_Block.SetColor(RimColourId, night ? MoonRim * p.rimNight : Color.black);
+                m_Block.SetFloat(RimSidesId, p.rimSides ? 1f : 0f);
                 p.renderer.SetPropertyBlock(m_Block);
             }
         }

@@ -83,9 +83,11 @@ namespace NullSpace.EditorTools
             int dust = SunDust(ctx);
             int far = FarSilhouette(ctx);
             bool moon = S1Moon(ctx);
+            bool forming = DoorForming(ctx);
             Debug.Log($"[BoulleeLook2Style] {ctx.Level.levelId}: {washes} latch wash(es), {lift} lift wall wash(es), " +
                       $"tomb marks {(marks ? "on" : "off")}, {inlays} inlay figure(s), {timed} timed bridge inlay set(s), " +
-                      $"sensor plate {(plate ? "mid-tone" : "default")}, {dust} dust mote(s), {far} far mass(es) over S1, S1 moon {(moon ? "maria" : "off")}");
+                      $"sensor plate {(plate ? "mid-tone" : "default")}, {dust} dust mote(s), {far} far mass(es) over S1, S1 moon {(moon ? "maria" : "off")}, " +
+                      $"first door forming {(forming ? "on" : "off")}");
         }
 
         static Vector3 V(float[] a) => new Vector3(a[0], a[1], a[2]);
@@ -222,6 +224,36 @@ namespace NullSpace.EditorTools
 
         /// <summary>user batch 2 item 1: copper inlay pairs down each timed bridge (BoulleeTimedBridgeLook).</summary>
         public const int TimedInlayPairs = 6;
+
+        public const string FormingFigure = "F_S1", FormingSocket = "Socket_S1_1", FormShader = "NullSpace/SHD_Boullee_FormLine";
+
+        /// <summary>user batch 2 item 3 (study D02_FS1_real): S1's first door forms when it becomes real (a light line
+        /// along the outline, then stone-joint shadows on the lintel and jambs). Only this one door.</summary>
+        static bool DoorForming(LevelBuildContext ctx)
+        {
+            if (!ctx.Rooms.TryGetValue(FarRoom, out Transform s1) || Shader.Find(FormShader) == null) return false;
+            UnityEngine.SceneManagement.Scene scene = ctx.Graph.gameObject.scene;
+            AnamorphFigure fig = UnityEngine.Object.FindObjectsByType<AnamorphFigure>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(f => f.gameObject.scene == scene && f.Id == FormingFigure);
+            Transform socket = s1.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == FormingSocket);
+            if (fig == null || socket == null) return false;
+            Material line = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Look2FormLine", FormShader);
+            line.SetColor("_Colour", new Color(2.4f, 2.0f, 1.5f));
+            line.SetFloat("_Src", (float)UnityEngine.Rendering.BlendMode.One);
+            line.SetFloat("_Dst", (float)UnityEngine.Rendering.BlendMode.One);
+            line.SetFloat("_Mode", 0f);
+            EditorUtility.SetDirty(line);
+            Material shadow = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}Look2FormShadow", FormShader);
+            shadow.SetColor("_Colour", new Color(0.20f, 0.19f, 0.185f));
+            shadow.SetFloat("_Src", (float)UnityEngine.Rendering.BlendMode.DstColor);
+            shadow.SetFloat("_Dst", (float)UnityEngine.Rendering.BlendMode.Zero);
+            shadow.SetFloat("_Mode", 1f);
+            EditorUtility.SetDirty(shadow);
+            var go = new GameObject("Look2_S1DoorForming");
+            go.transform.SetParent(s1.Find("Geometry") ?? s1, false);
+            go.AddComponent<BoulleeDoorForming>().Configure(fig, socket, line, shadow);
+            return true;
+        }
 
         /// <summary>user batch 2 item 1: every timed bridge figure counts its linger down in copper inlays (no blink).</summary>
         static int TimedBridges(LevelBuildContext ctx)
@@ -368,9 +400,9 @@ namespace NullSpace.EditorTools
                 // the plinth sits ~0.15 below the day sky, the wall a step darker, the ball light with a soft terminator;
                 // at night the moon (east, in front) lights the ball's right side and the masses sit just above the sky
                 new BoulleeFarSilhouette.Part { renderer = Mass("Far_Plinth", cubeMesh, FarPlinthCentre, FarPlinthSize),
-                    day = new Color(0.74f, 0.735f, 0.71f), night = new Color(0.075f, 0.082f, 0.11f), shadeDay = 0.9f, shadeNight = 0.6f },
+                    day = new Color(0.74f, 0.735f, 0.71f), night = new Color(0.075f, 0.082f, 0.11f), shadeDay = 0.9f, shadeNight = 0.6f, rimNight = 1.5f },
                 new BoulleeFarSilhouette.Part { renderer = Mass("Far_Wall", cubeMesh, FarWallCentre, FarWallSize),
-                    day = new Color(0.60f, 0.585f, 0.56f), night = new Color(0.13f, 0.14f, 0.19f), shadeDay = 0.72f, shadeNight = 0.45f },
+                    day = new Color(0.60f, 0.585f, 0.56f), night = new Color(0.13f, 0.14f, 0.19f), shadeDay = 0.72f, shadeNight = 0.45f, rimNight = 1.5f, rimSides = true },
                 new BoulleeFarSilhouette.Part { renderer = Mass("Far_Sphere", SphereMesh(), FarSphereCentre, Vector3.one * FarSphereRadius),
                     day = new Color(1.05f, 1.03f, 0.98f), night = new Color(1.0f, 1.1f, 1.45f), shadeDay = 0.42f, shadeNight = 0.07f },
             };

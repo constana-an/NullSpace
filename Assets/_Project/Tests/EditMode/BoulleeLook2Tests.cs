@@ -109,6 +109,17 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void DoorForming_OnlyOnTheFirstDoor_ItsFigureIsADoorOnThatSocket_AndShadowsComeAfterTheLineRuns()
+        {
+            LevelLayout level = LevelLayout.FromJson(File.ReadAllText($"Assets/_Project/Data/Levels/{Level}.json"));
+            var fig = level.figures.Single(f => f.id == BoulleeLook2Style.FormingFigure);
+            Assert.That(fig.socket, Is.EqualTo(BoulleeLook2Style.FormingSocket));
+            Assert.That(level.rooms.Single(r => r.roomId == BoulleeLook2Style.FarRoom).doors.Any(d => d.socketId == fig.socket), Is.True);
+            Assert.That(Shader.Find(BoulleeLook2Style.FormShader), Is.Not.Null);
+            Assert.That(BoulleeDoorForming.ShadowStart, Is.GreaterThan(0f).And.LessThan(BoulleeDoorForming.RunSeconds + BoulleeDoorForming.LineFade));
+        }
+
+        [Test]
         public void FarSilhouette_OptionA_Layers_FitTheStudyRules_AndStayInsideS1Sky()
         {
             LevelLayout level = LevelLayout.FromJson(File.ReadAllText($"Assets/_Project/Data/Levels/{Level}.json"));
