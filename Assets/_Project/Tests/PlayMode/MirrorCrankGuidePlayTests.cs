@@ -33,11 +33,6 @@ namespace NullSpace.Tests.PlayMode
             ComfortSettings.Rotation = RotationComfort.Smooth;
         }
 
-        public override void TearDown()
-        {
-            ComfortSettings.Rotation = m_Comfort;
-            base.TearDown();
-        }
 
         static MirrorController Mirror(string id) => Object.FindObjectsByType<MirrorController>(FindObjectsSortMode.None).Single(m => m.Id == id);
         static MirrorCrank Crank(string mirror, string id) => Mirror(mirror).Cranks.Single(c => c.Id == id);
@@ -92,10 +87,58 @@ namespace NullSpace.Tests.PlayMode
         static Vector3 Vp(Vector3 world) => Camera.ViewCamera.WorldToViewportPoint(world);
         static bool InFrame(Vector3 vp) => vp.z > 0f && vp.x > 0f && vp.x < 1f && vp.y > 0f && vp.y < 1f;
 
+        /// <summary>
+        /// The aspect the camera renders at. Batch-mode PlayMode runs default to a 4:3 Game view; the game is played at
+        /// 16:10 (Mac native) or 16:9, and the guide (MirrorCrankGuide.Solve) frames at the camera's own aspect. Fixed on
+        /// the camera for the test (Camera.aspect, put back with ResetAspect in TearDown); nothing else changes.
+        /// </summary>
+        void FixAspect(float aspect)
+        {
+            Camera.ViewCamera.aspect = aspect;
+            Assert.AreEqual(aspect, Camera.ViewCamera.aspect, 1e-4f);
+        }
+
+        public override void TearDown()
+        {
+            PlayerCamera cam = Motor != null ? Camera : null;
+            if (cam != null && cam.ViewCamera != null) cam.ViewCamera.ResetAspect();
+            ComfortSettings.Rotation = m_Comfort;
+            base.TearDown();
+        }
+
         [UnityTest]
-        public IEnumerator Grab_TurnsTheViewOnce_ToMirrorLandingAndWheel_ThenLookIsFree()
+        public IEnumerator Grab_TurnsTheViewOnce_ToMirrorLandingAndWheel_ThenLookIsFree_At16x10() => GrabTurnsTheViewOnce(16f / 10f);
+
+        [UnityTest]
+        public IEnumerator Grab_TurnsTheViewOnce_ToMirrorLandingAndWheel_ThenLookIsFree_At16x9() => GrabTurnsTheViewOnce(16f / 9f);
+
+        /// <summary>
+        /// 4:3 (the batch default) is a defined fallback for Crank_N_S, not a looser check: from NStand the wheel is 1.19 m
+        /// from the eye and 85.4 degrees away from the mirror, more than the 75 degree vertical field of view, so no turn
+        /// frames the mirror and the wheel (lowest edge 0.91 against MirrorCrankGuide.Inside 0.85, measured 2026-11-30 on
+        /// int-c5r3; 16:10 and 16:9 have 104 / 186 frames for mirror, wheel and landing). At 4:3 the guide runs to its end
+        /// framing the mirror and the landing only (wheelIn = 0).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Grab_CrankNS_At4x3_FallsBackToMirrorAndLanding()
         {
             yield return LoadAndSettle();
+            FixAspect(4f / 3f);
+            yield return GrabAt(NStand, "M_N", "Crank_N_S");
+            Assert.IsTrue(Camera.Guiding, "the view starts turning");
+            yield return WaitUntil(() => !Camera.Guiding, 3f);
+            Assert.IsTrue(Camera.GuideCompleted, "the guide ran to its end");
+            MirrorCrankGuide.Row row = MirrorCrankGuide.Find("Level_C5_Monument", "M_N", "Crank_N_S");
+            Assert.IsTrue(InFrame(Vp(Mirror("M_N").PlatePivot.position)), "the mirror is in frame");
+            Assert.IsTrue(InFrame(Vp(new Vector3(row.landing[0], row.landing[1], row.landing[2]))), "the landing is in frame");
+            Assert.IsFalse(Guide("M_N").LastWheelInFrame, "4:3: the fallback frame (mirror + landing), wheelIn = 0");
+            Assert.AreEqual(0f, Guide("M_N").LastGuide.z, "wheelIn = 0 in the guide's record");
+        }
+
+        IEnumerator GrabTurnsTheViewOnce(float aspect)
+        {
+            yield return LoadAndSettle();
+            FixAspect(aspect);
             float fov = Camera.ViewCamera.fieldOfView;
             Vector3 feet0 = default;
             foreach ((Vector3 stand, string mirror, string crank, bool wheel) in new[]
