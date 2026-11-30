@@ -394,6 +394,9 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 edgeLine *= lerp(1.0h, BridgeDash(p.x + p.z, 0.36, 0.5), loose);
                 if (night) slab = lerp(slab, _NightLip.rgb, edgeLine * graze);
                 else if (!lightFloor) slab = lerp(slab, slab * _EdgeGain * lerp(half3(1, 1, 1), _EdgeColor.rgb / max(dot(_EdgeColor.rgb, half3(0.3h, 0.5h, 0.2h)), 1e-3h), 0.15h), edgeLine * graze);
+                // round 3 (first-time player on D2's band: "might be just a beam of light on something lower"): a light
+                // span in force by day gets the same two lit edges as the shadow slab, so it reads as a tread at walkway height
+                else slab = lerp(slab, slab * _EdgeGain * 1.25h, edgeLine * graze * span.x);
 
                 // the light over the pit: thin haze + motes on three layers; over the slab they thin out
                 half motes = 0;
@@ -408,7 +411,8 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 half hazeA = lightFloor ? 0.22h : _HazeColor.a;   // look pass: thin enough to see the pit wall below
                 half3 voidRgb = haze;
                 half voidA = hazeA;
-                if (!lightFloor || night)
+                // round 3: a light span in force by day also shows its thickness (the dark contact band over the pit)
+                if (!lightFloor || night || span.x > 0.5h)
                 {
                     if (!lightFloor)
                     {
