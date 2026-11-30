@@ -131,6 +131,7 @@ namespace NullSpace.Tests.PlayMode
                 if (global == "sky0") Shader.SetGlobalVector("_BoulleeDomeSky", Vector4.zero);
                 if (global == "moon0") Shader.SetGlobalVector("_BoulleeDomeMoon", Vector4.zero);
                 LogPose(cam, a[0]);
+                Assert.Less((Motor.FeetPosition - V(a[1])).magnitude, 0.15f, $"{a[0]}: the player stands where the shot asks (feet {Motor.FeetPosition})");
                 var seat = Object.FindAnyObjectByType<BoulleeDomeSeat>();
                 if (reveal != null)
                     Debug.Log($"[C5Look3Shots] state {a[0]}: phase {reveal.State} previewing {reveal.Previewing} t {reveal.Elapsed:F2} " +
@@ -152,6 +153,7 @@ namespace NullSpace.Tests.PlayMode
             Motor.MoveInput = Vector2.zero;
             Motor.Teleport(feet, Quaternion.identity);
             yield return WaitSeconds(0.6f);
+            Assert.Less((Motor.FeetPosition - feet).magnitude, 0.15f, $"{name}: the player stands where the shot asks (feet {Motor.FeetPosition})");
             Vector3 d = crank.transform.position - cam.transform.position;
             Motor.Teleport(Motor.FeetPosition, Quaternion.Euler(0f, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 0f));
             Camera.SetPitch(Mathf.Atan2(-d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg);
