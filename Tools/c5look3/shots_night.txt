@@ -1,0 +1,13 @@
+# c5-look3 r3 night probes: run once with the current H1 (after) and once with run_before.sh (before). mainLight asserted.
+I_night_N|3.2,0,3.2|-14|-6|night;dome:end;room:Room_H1
+I_night_E|3.2,0,3.2|104|-6|night;dome:end;room:Room_H1
+I_night_SE_D|3.2,0,3.2|158|-6|night;dome:end;room:Room_H1
+I_night_S|-3.2,0,-2|167|-6|night;dome:end;room:Room_H1
+I_night_W|-3.2,0,-2|-81|-6|night;dome:end;room:Room_H1
+I_night_NW|-3.2,0,-2|-35|-6|night;dome:end;room:Room_H1
+E_close_night|12.0,0,-3.0|80|-12|night;dome:end;room:Room_H1
+N_landing_night|0,0,12.0|0|-12|night;dome:end;room:Room_H1
+D_level_night_3of3|1,0,-12.5|103|-3|night;dome:end;latch:3;room:Room_H1
+HN_menu_cam|9.5,0,-12.5|-34|-6|night;dome:end;mirror:M_H:-180;room:Room_H1
+GH_night_after|2.5,0,-4.3|0|0|night;dome:end;room:Room_H1;grab:M_H:Crank_H_Island:8
+GH_night_before|2.5,0,-4.3|0|0|night;dome:end;noguide;room:Room_H1;grab:M_H:Crank_H_Island:8

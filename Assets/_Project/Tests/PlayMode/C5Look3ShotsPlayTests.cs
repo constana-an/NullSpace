@@ -43,7 +43,9 @@ namespace NullSpace.Tests.PlayMode
             string outDir = Environment.GetEnvironmentVariable("NULLSPACE_C5LOOK3_SHOTS");
             if (string.IsNullOrEmpty(outDir)) Assert.Ignore("capture tool: set NULLSPACE_C5LOOK3_SHOTS");
             string tag = Environment.GetEnvironmentVariable("NULLSPACE_C5LOOK3_LIST") ?? "base";
-            string list = Path.Combine(Application.dataPath, "..", "AgentScripts", $"c5look3_{tag}.txt");
+            // committed probes: Tools/c5look3/shots_<tag>.txt (run by Tools/c5look3/run_shots.sh); scratch lists in AgentScripts
+            string list = Path.Combine(Application.dataPath, "..", "Tools", "c5look3", $"shots_{tag}.txt");
+            if (!File.Exists(list)) list = Path.Combine(Application.dataPath, "..", "AgentScripts", $"c5look3_{tag}.txt");
             string[] shots = File.ReadAllLines(list).Where(l => l.Trim().Length > 0 && !l.StartsWith("#")).ToArray();
             Directory.CreateDirectory(outDir);
             yield return LoadAndSettle();
@@ -54,9 +56,15 @@ namespace NullSpace.Tests.PlayMode
             Camera cam = Camera.GetComponent<Camera>();
             var log = new List<string>();
             string global = "none";
+            RotationComfort comfort = ComfortSettings.Rotation;
+            try {
             foreach (string line in shots)
             {
                 string[] a = line.Split('|');
+                m_Expect = (a.Length > 4 ? a[4] : "").Split(';').FirstOrDefault(x => x.StartsWith("room:"))?.Substring(5);
+                m_NeedMain = (a.Length > 4 ? a[4] : "").Split(';').Contains("night");
+                // noguide = the crank's guided look off for "before" sweeps (reduced motion: the guide's own off switch)
+                ComfortSettings.Rotation = (a.Length > 4 ? a[4] : "").Split(';').Contains("noguide") ? RotationComfort.ReducedMotion : RotationComfort.Smooth;
                 foreach (string act in (a.Length > 4 ? a[4] : "").Split(';').Where(x => x.Length > 0))
                 {
                     string[] p = act.Split(':');
@@ -138,6 +146,7 @@ namespace NullSpace.Tests.PlayMode
                               $"dark {reveal.DarkTarget:F3}/{reveal.DarkWeight:F3} seat {(seat != null ? $"{seat.Shown} arc {seat.Arc:F2}" : "none")}");
                 Shoot(cam, outDir, a[0], log);
             }
+            } finally { ComfortSettings.Rotation = comfort; }
             Debug.Log($"[C5Look3Shots] {string.Join(" / ", log)}");
         }
 
@@ -166,10 +175,28 @@ namespace NullSpace.Tests.PlayMode
             for (float t = 0f; Camera.Guiding && t < 3f; t += 0.1f) yield return WaitSeconds(0.1f);   // the grab's guided look ran
             yield return WaitSeconds(0.5f);
             Debug.Log($"[C5Look3Shots] {name}: guide completed {Camera.GuideCompleted} pitch {Camera.Pitch:F1}");
+            bool look = p.Length > 4 && p[4] == "look";
+            MirrorCrankGuide.Row row = MirrorCrankGuide.Find("Level_C5_Monument", mirror.Id, crank.Id);
+            float floorY = row != null ? row.landing[1] : Motor.FeetPosition.y;
+            if (ComfortSettings.Rotation == RotationComfort.ReducedMotion) Assert.IsFalse(Camera.GuideCompleted, $"{name}: noguide");
+            else if (row != null) Assert.IsTrue(Camera.GuideCompleted, $"{name}: the guided look ran to its end");
+            else Assert.IsFalse(Camera.GuideCompleted, $"{name}: no guide row, no guide");
             for (int k = 0; k < frames; k++)
             {
                 mirror.TurnBy(Mathf.Lerp(mirror.YawMin, mirror.YawMax, k / (frames - 1f)) - mirror.Yaw);
                 yield return WaitSeconds(0.3f);
+                if (look && mirror.PlatePivot != null)
+                {
+                    // the player turns the head to where the light lands now (the reflected ray meets the landing's level)
+                    Vector3 o = mirror.PlatePivot.position, l = mirror.CurrentLight;
+                    Vector3 hit = l.y < -0.05f ? o + l * ((floorY - o.y) / l.y) : o;
+                    Vector3 to = hit - cam.transform.position;
+                    float yawTurn = Vector3.SignedAngle(Vector3.ProjectOnPlane(Motor.transform.forward, Motor.Up), Vector3.ProjectOnPlane(to, Motor.Up), Motor.Up);
+                    float pitch = -Mathf.Atan2(Vector3.Dot(to, Motor.Up), Vector3.ProjectOnPlane(to, Motor.Up).magnitude) * Mathf.Rad2Deg;
+                    Camera.AddLookDegrees(new Vector2(yawTurn, 0f));   // look input: the guide (if still running) ends here
+                    Camera.SetPitch(pitch);
+                    yield return WaitSeconds(0.2f);
+                }
                 Assert.IsTrue(crank.IsGrabbed, $"{name}: still held");
                 LogPose(cam, $"{name}_{k} mirror {mirror.Id} yaw {mirror.Yaw:F1} of [{mirror.YawMin}, {mirror.YawMax}] light {mirror.HasLight}");
                 Shoot(cam, outDir, $"{name}_{k}", log);
@@ -178,7 +205,11 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.2f);
         }
 
-        /// <summary>Where the player really stands (room), and whether the night light has its main light.</summary>
+        string m_Expect;
+        bool m_NeedMain;
+
+        /// <summary>Logs the pose and asserts what every shot must show: the player's body in the room the line names
+        /// (room:Room_X, required) and, at night, BoulleeNightLight with its main light.</summary>
         void LogPose(Camera cam, string what)
         {
             string rooms = string.Join(",", Object.FindObjectsByType<NullSpace.Rooms.RoomShell>(FindObjectsSortMode.None)
@@ -188,6 +219,9 @@ namespace NullSpace.Tests.PlayMode
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(night)) != null ? "set" : "NULL";
             Debug.Log($"[C5Look3Shots] pose {what}: cam {cam.transform.position} fwd {cam.transform.forward} feet {Motor.FeetPosition} " +
                       $"room [{rooms}] mainLight {main} night {(night != null && night.Night)}");
+            Assert.IsFalse(string.IsNullOrEmpty(m_Expect), $"{what}: the shot line names its room (room:Room_X)");
+            Assert.AreEqual(m_Expect, rooms, $"{what}: the player's body is in {m_Expect}");
+            if (m_NeedMain) Assert.AreEqual("set", main, $"{what}: BoulleeNightLight.mainLight at night");
         }
 
         static void HideHud()
