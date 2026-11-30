@@ -17,10 +17,10 @@ Shader "NullSpace/SHD_GlyphRecess"
 {
     Properties
     {
-        _Shape ("Shape (0 rect, 1 crescent)", Float) = 0
-        _Half ("Rect half size (xy)", Vector) = (0.04, 0.22, 0, 0)
+        _Shape ("Shape (0 rect, 1 crescent, 2 ring, 3 five-point star, 4 bracket)", Float) = 0
+        _Half ("Rect half size (xy); ring: x = half the groove's width; bracket: half width, half box (yz), lower end x (w)", Vector) = (0.04, 0.22, 0, 0)
         _Radius ("Crescent radius", Float) = 0.3
-        _Bite ("Crescent bite (x radius)", Float) = 0.48
+        _Bite ("Crescent bite (x radius); star: inner / outer radius; bracket: side of its upright (1 / -1)", Float) = 0.48
         _Depth ("Groove depth", Float) = 0.025
         _Inlay ("Brass strip (0/1)", Float) = 0
         _InlayMargin ("Strip margin in the groove", Float) = 0.006
@@ -33,6 +33,7 @@ Shader "NullSpace/SHD_GlyphRecess"
         [NoScaleOffset] _Tex0 ("Stone texture (the wall material's)", 2D) = "white" {}
         _TexMean ("Linear mean of the textures (the wall material's)", Float) = 0.62
         _StoneTint ("Stone key tint (linear; a Vector so it is not converted again)", Vector) = (0.402, 0.381, 0.342, 1)
+        _StoneUnlit ("Stone tint while not glowing (linear): the stone right behind the mark; = _StoneTint unless it has its own backing", Vector) = (0.402, 0.381, 0.342, 1)
         _Tile ("Metres per texture repeat (u along the wall, v up)", Vector) = (4.8, 2.4, 0, 0)
         _UAxis ("World direction of u", Vector) = (1, 0, 0, 0)
         _Exposure ("Exposure (the wall material's)", Float) = 1
@@ -87,6 +88,7 @@ Shader "NullSpace/SHD_GlyphRecess"
                 half _Glow;
                 half _TexMean;
                 half4 _StoneTint;
+                half4 _StoneUnlit;
                 float4 _Tile;
                 float4 _UAxis;
                 half _Exposure;
@@ -121,9 +123,40 @@ Shader "NullSpace/SHD_GlyphRecess"
                 return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
             }
 
+            // A five-point star of outer radius r, inner radius rf * r, a point up (Inigo Quilez's sdStar5).
+            float SdStar5(float2 p, float r, float rf)
+            {
+                const float2 k1 = float2(0.809016994375, -0.587785252292);
+                const float2 k2 = float2(-k1.x, k1.y);
+                p.x = abs(p.x);
+                p -= 2.0 * max(dot(k1, p), 0.0) * k1;
+                p -= 2.0 * max(dot(k2, p), 0.0) * k2;
+                p.x = abs(p.x);
+                p.y -= r;
+                float2 ba = rf * float2(-k1.y, k1.x) - float2(0, 1);
+                float h = clamp(dot(p, ba) / dot(ba, ba), 0.0, r);
+                return length(p - ba * h) * sign(p.y * ba.x - p.x * ba.y);
+            }
+
+            // Three grooves in one piece (open corners): along the top of the box, down its +x side, back along the
+            // bottom as far as x = _Half.w. _Bite = -1 mirrors it.
+            float SdBracket(float2 p)
+            {
+                p.x *= _Bite;
+                float w = _Half.x;
+                float2 b = _Half.yz;
+                float top = SdBox(p - float2(w * 0.5, b.y), float2(b.x + w * 0.5, w));
+                float side = SdBox(p - float2(b.x, 0.0), float2(w, b.y + w));
+                float bottom = SdBox(p - float2(0.5 * (_Half.w + b.x + w), -b.y), float2(0.5 * (b.x + w - _Half.w), w));
+                return min(top, min(side, bottom));
+            }
+
             float SdShape(float2 p)
             {
                 if (_Shape < 0.5) return SdBox(p, _Half.xy);
+                if (_Shape > 3.5) return SdBracket(p);
+                if (_Shape > 2.5) return SdStar5(p, _Radius, _Bite);
+                if (_Shape > 1.5) return abs(length(p) - _Radius) - _Half.x;
                 float outer = length(p) - _Radius;
                 float bite = length(p - float2(_Bite * _Radius, 0.0)) - _Radius;
                 return max(outer, -bite);
@@ -248,7 +281,10 @@ Shader "NullSpace/SHD_GlyphRecess"
                 {
                     // the compiled wall takes no URP light (its light is the bake), so neither does its groove
                     float2 uvStone = float2(dot(posWS, _UAxis.xyz), posWS.y) / max(_Tile.xy, 1e-3);
-                    half3 albedo = _StoneTint.rgb * SAMPLE_TEXTURE2D(_Tex0, sampler_Tex0, uvStone).rgb / max(_TexMean, 1e-3h);
+                    // a mark on its own backing stone: that stone's tint while unlit, the wall key's once lit (so the lit
+                    // mark is as bright as on the plain wall). Equal tints (every other mark): a + t (a - a) = a.
+                    half3 stone = lerp(_StoneUnlit.rgb, _StoneTint.rgb, saturate(_Glow));
+                    half3 albedo = stone * SAMPLE_TEXTURE2D(_Tex0, sampler_Tex0, uvStone).rgb / max(_TexMean, 1e-3h);
                     // + the wall's own real-time main light term (SHD_Boullee_Compiled: x _RealtimeSun, its pit / ceiling
                     // fades and the vertical-stone gain), shaded by the groove's lip
                     half sunFade = saturate(1.0 - (_PitFade.x - posWS.y) / max(_PitFade.y, 1e-3));

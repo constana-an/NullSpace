@@ -42,6 +42,7 @@ namespace NullSpace.Puzzles
             MetallicId = Shader.PropertyToID("_Metallic"), RoughnessId = Shader.PropertyToID("_Roughness"),
             GlowColorId = Shader.PropertyToID("_GlowColor"), GlowId = Shader.PropertyToID("_Glow"),
             TexId = Shader.PropertyToID("_Tex0"), TexMeanId = Shader.PropertyToID("_TexMean"), TintId = Shader.PropertyToID("_StoneTint"),
+            UnlitTintId = Shader.PropertyToID("_StoneUnlit"),
             TileId = Shader.PropertyToID("_Tile"), UAxisId = Shader.PropertyToID("_UAxis"), ExposureId = Shader.PropertyToID("_Exposure");
 
         static readonly int FillDayId = Shader.PropertyToID("_FillDay"), FillNightId = Shader.PropertyToID("_FillNight"),
@@ -56,7 +57,36 @@ namespace NullSpace.Puzzles
             public string Glyph;
             public string RoomId;
             public Vector3 Position, Normal;
+            /// <summary>The stone at the mark when it is not the plain wall (<see cref="StoneBacking"/>); null = the wall.</summary>
+            public StoneBacking Backing;
         }
+
+        /// <summary>
+        /// The stone a mark is cut into when a slab of another colour lies behind it (the crypt door's crescent): its
+        /// material key and sRGB tint, as its owner gives them. Only the unlit groove takes the tint; the lit mark keeps
+        /// the wall's, so it stays as bright as on the plain wall. The texture and its scale stay the wall's. The fill
+        /// measure divides by this tint too (the camera sees the slab), so it is part of the stored fill's key.
+        /// </summary>
+        public sealed class StoneBacking
+        {
+            public readonly string Key;
+            public readonly Color Tint;
+            /// <summary>How far the slab stands out of the wall face, metres: the groove is cut from its face.</summary>
+            public readonly float Proud;
+
+            public StoneBacking(string key, Color tint, float proud = 0f)
+            {
+                Key = key;
+                Tint = tint;
+                Proud = Mathf.Max(0f, proud);
+            }
+        }
+
+        /// <summary>A mark's quad lift off the wall face: above the slab it is cut into, if any.</summary>
+        public static float LiftOf(StoneBacking backing) => RecessLift + (backing != null ? backing.Proud : 0f);
+
+        /// <summary>The stone tint (sRGB) at a mark: its backing's, or the plain wall's.</summary>
+        public static Color StoneTintOf(StoneBacking backing) => backing != null ? backing.Tint : WallTint;
 
         /// <summary>The compiled Boullée shell's shader: the stone the grooves are cut into.</summary>
         public const string StoneShader = "NullSpace/SHD_Boullee_Compiled";
@@ -113,9 +143,10 @@ namespace NullSpace.Puzzles
             return r;
         }
 
-        /// <summary>A crescent of outer radius <paramref name="radius"/> cut into the wall face (horns towards local +X).</summary>
+        /// <summary>A crescent of outer radius <paramref name="radius"/> cut into the wall face (horns towards local +X),
+        /// or into the slab <paramref name="backing"/> lying there.</summary>
         public static MeshRenderer Crescent(Transform parent, string name, float radius,
-            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone)
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone, StoneBacking backing = null)
         {
             Material m = Material("MAT_" + name);
             if (m != null)
@@ -127,11 +158,114 @@ namespace NullSpace.Puzzles
                 m.SetFloat(GlowId, 0f);
             }
             // the quad covers the crescent: the outer disc's bounds
-            MeshRenderer r = Place(parent, name, Bar(radius * 2f + 0.01f, radius * 2f + 0.01f), m, localFace + localNormal.normalized * RecessLift,
+            MeshRenderer r = Place(parent, name, Bar(radius * 2f + 0.01f, radius * 2f + 0.01f), m, localFace + localNormal.normalized * LiftOf(backing),
                 localNormal, localUp);
+            MatchStone(r, stone, backing);
+            ApplyFill(r, GlyphFillTable.Find());
+            return r;
+        }
+
+        /// <summary>
+        /// A plain groove <paramref name="width"/> × <paramref name="height"/> (no strip) cut into the wall face; its long
+        /// axis follows <paramref name="localUp"/> (any direction in the wall). Lit like a crescent (<see cref="SetGlow"/>).
+        /// </summary>
+        public static MeshRenderer Groove(Transform parent, string name, float width, float height,
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone, Color glow)
+        {
+            Material m = Material("MAT_" + name);
+            if (m != null)
+            {
+                m.SetFloat(ShapeId, 0f);
+                m.SetVector(HalfId, new Vector4(width * 0.5f, height * 0.5f, 0f, 0f));
+                m.SetFloat(InlayId, 0f);
+                m.SetColor(GlowColorId, glow);
+                m.SetFloat(GlowId, 0f);
+            }
+            return Finish(parent, name, Bar(width + 0.01f, height + 0.01f), m, localFace, localNormal, localUp, stone);
+        }
+
+        /// <summary>A ring groove of centre-line radius <paramref name="radius"/>, <paramref name="width"/> wide.</summary>
+        public static MeshRenderer Ring(Transform parent, string name, float radius, float width,
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone, Color glow)
+        {
+            Material m = Material("MAT_" + name);
+            if (m != null)
+            {
+                m.SetFloat(ShapeId, 2f);
+                m.SetFloat(RadiusId, radius);
+                m.SetVector(HalfId, new Vector4(width * 0.5f, 0f, 0f, 0f));
+                m.SetFloat(InlayId, 0f);
+                m.SetColor(GlowColorId, glow);
+                m.SetFloat(GlowId, 0f);
+            }
+            float size = 2f * radius + width + 0.01f;
+            return Finish(parent, name, Bar(size, size), m, localFace, localNormal, localUp, stone);
+        }
+
+        /// <summary>
+        /// One groove <paramref name="width"/> wide round three sides of a box (<paramref name="half"/> = its half size to
+        /// the groove's centre line): along the top, down the side at <paramref name="mirror"/> (1 = +X, -1 = -X) and back
+        /// along the bottom as far as <paramref name="lowerEnd"/> (X before mirroring).
+        /// </summary>
+        public static MeshRenderer Bracket(Transform parent, string name, Vector2 half, float lowerEnd, float mirror, float width,
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone, Color glow)
+        {
+            Material m = Material("MAT_" + name);
+            if (m != null)
+            {
+                m.SetFloat(ShapeId, 4f);
+                m.SetVector(HalfId, new Vector4(width * 0.5f, half.x, half.y, lowerEnd));
+                m.SetFloat(BiteId, mirror);
+                m.SetFloat(InlayId, 0f);
+                m.SetColor(GlowColorId, glow);
+                m.SetFloat(GlowId, 0f);
+            }
+            return Finish(parent, name, Bar(2f * half.x + width + 0.01f, 2f * half.y + width + 0.01f), m, localFace, localNormal, localUp, stone);
+        }
+
+        /// <summary>Inner / outer radius of a star groove.</summary>
+        public const float StarInner = 0.45f;
+
+        /// <summary>A five-point star groove of outer radius <paramref name="radius"/>, a point towards <paramref name="localUp"/>.</summary>
+        public static MeshRenderer Star(Transform parent, string name, float radius,
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone, Color glow)
+        {
+            Material m = Material("MAT_" + name);
+            if (m != null)
+            {
+                m.SetFloat(ShapeId, 3f);
+                m.SetFloat(RadiusId, radius);
+                m.SetFloat(BiteId, StarInner);
+                m.SetFloat(InlayId, 0f);
+                m.SetColor(GlowColorId, glow);
+                m.SetFloat(GlowId, 0f);
+            }
+            float size = 2f * radius + 0.01f;
+            return Finish(parent, name, Bar(size, size), m, localFace, localNormal, localUp, stone);
+        }
+
+        static MeshRenderer Finish(Transform parent, string name, Mesh mesh, Material m,
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone)
+        {
+            MeshRenderer r = Place(parent, name, mesh, m, localFace + localNormal.normalized * RecessLift, localNormal, localUp);
             MatchStone(r, stone);
             ApplyFill(r, GlyphFillTable.Find());
             return r;
+        }
+
+        /// <summary>Signed distance to a five-point star (negative inside; same as the shader's SdStar5).</summary>
+        public static float StarDistance(Vector2 p, float r, float rf = StarInner)
+        {
+            var k1 = new Vector2(0.809016994375f, -0.587785252292f);
+            var k2 = new Vector2(-k1.x, k1.y);
+            p.x = Mathf.Abs(p.x);
+            p -= 2f * Mathf.Max(Vector2.Dot(k1, p), 0f) * k1;
+            p -= 2f * Mathf.Max(Vector2.Dot(k2, p), 0f) * k2;
+            p.x = Mathf.Abs(p.x);
+            p.y -= r;
+            Vector2 ba = rf * new Vector2(-k1.y, k1.x) - new Vector2(0f, 1f);
+            float h = Mathf.Clamp(Vector2.Dot(p, ba) / Vector2.Dot(ba, ba), 0f, r);
+            return (p - ba * h).magnitude * Mathf.Sign(p.y * ba.x - p.x * ba.y);
         }
 
         /// <summary>
@@ -173,15 +307,18 @@ namespace NullSpace.Puzzles
         /// <summary>
         /// The groove's stone = the wall's: the texture, texture mean and exposure of the compiled Boullée shell under
         /// <paramref name="stone"/> (the room), the wall key's tint and module, UVs along the wall. Without a compiled shell
-        /// (another style) the groove keeps the plain tint.
+        /// (another style) the groove keeps the plain tint. With a <paramref name="backing"/> the unlit groove has its tint.
         /// </summary>
-        public static void MatchStone(Renderer glyph, Transform stone)
+        public static void MatchStone(Renderer glyph, Transform stone, StoneBacking backing = null)
         {
             Material m = glyph != null ? glyph.sharedMaterial : null;
             if (m == null) return;
             m.SetVector(TintId, (Vector4)WallTint.linear); // linear already: SetVector, not SetColor (no sRGB conversion)
+            m.SetVector(UnlitTintId, (Vector4)StoneTintOf(backing).linear);
             m.SetVector(TileId, AshlarTile);
-            m.SetVector(UAxisId, glyph.transform.right);
+            // u runs level along the wall, whatever way the quad is turned in it (a slanted groove keeps the wall's courses)
+            Vector3 normal = -glyph.transform.forward, along = Vector3.Cross(normal, Vector3.up);
+            m.SetVector(UAxisId, along.sqrMagnitude > 1e-6f ? along.normalized : glyph.transform.right);
             Material wall = WallMaterial(stone);
             if (wall == null) return;
             if (wall.HasProperty(TexId)) m.SetTexture(TexId, wall.GetTexture(TexId));

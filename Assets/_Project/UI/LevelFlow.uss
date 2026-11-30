@@ -383,6 +383,74 @@
     margin: 0 8px;
 }
 
+.chapter-complete-text {
+    align-items: center;
+}
+
+/* chapter 5 (lead 2026-11-30): the result as a lower third, so the hall (mirror, obelisk, dome) reads above it; the
+   mark, the text block and the buttons side by side on one translucent bar, no dimming over the rest of the frame */
+.unity-ui-document__root .chapter-complete-layer.chapter-complete-layer--lower {
+    background-color: rgba(0, 0, 0, 0);
+    justify-content: flex-end;
+}
+
+.chapter-complete-layer--lower .chapter-complete-band {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 56px 20px 56px;
+    margin-bottom: 40px;
+    background-color: rgba(32, 36, 58, 0.72);
+}
+
+.chapter-complete-layer--lower .chapter-card-mark {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    margin-bottom: 0;
+    margin-right: 28px;
+}
+
+.chapter-complete-layer--lower .chapter-complete-text {
+    align-items: flex-start;
+    flex-shrink: 1;
+    margin-right: 40px;
+}
+
+.chapter-complete-layer--lower .chapter-card-kicker {
+    font-size: 14px;
+    letter-spacing: 8px;
+    -unity-text-align: middle-left;
+    margin-bottom: 2px;
+}
+
+.chapter-complete-layer--lower .chapter-card-title {
+    font-size: 36px;
+    letter-spacing: 8px;
+    -unity-text-align: middle-left;
+}
+
+.chapter-complete-layer--lower .chapter-card-rule {
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+.chapter-complete-layer--lower .chapter-complete-stats {
+    margin-bottom: 0;
+    -unity-text-align: middle-left;
+}
+
+.chapter-complete-layer--lower .chapter-complete-buttons {
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: stretch;
+}
+
+.chapter-complete-layer--lower .chapter-complete-buttons .menu-button {
+    min-width: 230px;
+    margin: 3px 0;
+}
+
 .menu-subtitle {
     color: rgb(233, 160, 142);
     font-size: 18px;

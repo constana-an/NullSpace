@@ -47,6 +47,11 @@ namespace NullSpace.Puzzles
         public static Setup For(string levelId) => levelId == "Level_C5_Monument" ? Monument : null;
 
         public const float Seconds = 3.2f;
+        /// <summary>
+        /// The glow's reach (lead 2026-11-30): it must light only the window that sees E3, not the other east window
+        /// 4.8 m along the wall or the north wall's window.
+        /// </summary>
+        public const float GlowRange = 2.2f;
         const float PeakIntensity = 6f, Rim = 0.12f;
         static readonly Color Warm = new Color(1f, 0.86f, 0.62f);
         /// <summary>The rim at rest (never shown) and lit: unlit, so it reads in E1's bright daylight too.</summary>
@@ -102,7 +107,7 @@ namespace NullSpace.Puzzles
             Glow = go.AddComponent<Light>();
             Glow.type = LightType.Point;
             Glow.color = Warm;
-            Glow.range = 5f;
+            Glow.range = GlowRange; // only this window's reveal and sill: E1's other windows stay as they are
             Glow.intensity = 0f;
             Glow.shadows = LightShadows.None;
             Glow.enabled = false;

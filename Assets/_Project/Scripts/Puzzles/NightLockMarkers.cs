@@ -102,6 +102,14 @@ namespace NullSpace.Puzzles
         }
 
         public const string MoonName = "NightLock_Moon";
+        /// <summary>
+        /// The slab behind the crescent (c5-look3 r3, <c>edcfa99b</c>: BoulleeRooms.json Room_H1 / Room_H1@Night look2,
+        /// fields H1Moon_Field0 x 10.2–12.6 y 12.6–13.2 and H1Moon_Field1 x 9.6–12.0 y 13.2–13.8 on the south wall, 4 mm
+        /// proud): bpal key "loggia" = Ashlar, #77736C. The crescent (x 11, y 13.15, r 0.34) lies on both. Scene generation
+        /// (the fill measure divides by this tint, so the unlit groove shows the slab's measured stone) and play read it.
+        /// </summary>
+        public static readonly MonumentGlyphs.StoneBacking MoonBacking =
+            new MonumentGlyphs.StoneBacking("loggia", new Color(0x77 / 255f, 0x73 / 255f, 0x6C / 255f, 1f), 0.004f);
         public static string TickName(string lockId) => "NightLock_" + lockId;
 
         public static bool TryPlan(LevelLayout layout, IEnumerable<RoomShell> rooms, out Plan plan)
@@ -166,7 +174,8 @@ namespace NullSpace.Puzzles
             Vector3 normal = shell.TransformDirection(-plan.Outward).normalized;
             foreach ((string id, string _, Vector3 at) in plan.Ticks)
                 spots.Add(new MonumentGlyphs.Spot { Glyph = TickName(id), RoomId = plan.Room.RoomId, Position = shell.TransformPoint(at), Normal = normal });
-            spots.Add(new MonumentGlyphs.Spot { Glyph = MoonName, RoomId = plan.Room.RoomId, Position = shell.TransformPoint(plan.Moon), Normal = normal });
+            spots.Add(new MonumentGlyphs.Spot { Glyph = MoonName, RoomId = plan.Room.RoomId, Position = shell.TransformPoint(plan.Moon), Normal = normal,
+                Backing = MoonBacking });
             return spots;
         }
 
@@ -193,7 +202,7 @@ namespace NullSpace.Puzzles
             }
             // A crescent cut into the stone, read by its lip's shadow; the groove's floor fills with a soft moon white once
             // every lock is lit.
-            m_Moon = MonumentGlyphs.Crescent(root, MoonName, 0.34f, plan.Moon, -plan.Outward, plan.Up, shell);
+            m_Moon = MonumentGlyphs.Crescent(root, MoonName, 0.34f, plan.Moon, -plan.Outward, plan.Up, shell, MoonBacking);
             m_Hall = FindHall(plan.Room);
             Refresh();
         }
