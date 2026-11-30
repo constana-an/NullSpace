@@ -377,7 +377,9 @@
       "skyStrength": 3.0,
       "bouncePower": 1200.0,
       "vaultFillPower": 4000.0,
-      "shelfFillPower": 3000.0
+      "shelfFillPower": 3000.0,
+      "look2": [{"type": "box", "id": "W2_ReadBack", "key": "case_dark_in", "lo": [13.55, 1.15, -8.135], "hi": [14.450000000000001, 1.48, -8.125]}, {"type": "box", "id": "W2_ReadBoard", "key": "case_dark", "lo": [13.530000000000001, 1.12, -8.135], "hi": [14.47, 1.15, -8.0]}, {"type": "box", "id": "W2_ReadLeafL", "key": "coping", "lo": [13.690000000000001, 1.15, -8.11], "hi": [13.9, 1.162, -8.0]}, {"type": "box", "id": "W2_ReadLeafR", "key": "coping", "lo": [13.91, 1.15, -8.11], "hi": [14.120000000000001, 1.162, -8.0]}, {"type": "box", "id": "W2_ReadSpine", "key": "case_dark", "lo": [13.9, 1.15, -8.11], "hi": [13.91, 1.156, -8.0]}, {"type": "box", "id": "W2_ReadVol1", "key": "case_dark", "lo": [14.17, 1.15, -8.12], "hi": [14.41, 1.168, -8.01]}, {"type": "box", "id": "W2_ReadVol2", "key": "plinth", "lo": [14.180000000000001, 1.168, -8.115], "hi": [14.4, 1.184, -8.015]}, {"type": "box", "id": "W2_ReadVol3", "key": "case_dark_in", "lo": [14.195, 1.184, -8.11], "hi": [14.385000000000002, 1.198, -8.02]}],
+      "look2Lights": [{"pos": [14.0, 2.3, -7.2], "dir": [0, -1, -0.55], "size": 0.5, "power": 5, "colour": [1.0, 0.95, 0.86]}]
     },
     {
       "levelId": "Level_C5_Monument",
