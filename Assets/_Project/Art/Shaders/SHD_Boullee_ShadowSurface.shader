@@ -26,6 +26,10 @@
 //                   envelope of the cells' staircase (> 0 = the whole cell under the pixel is solid). The slab ends there
 //                   and the lip lies just inside it: straight, anti-aliased, never wider than the collider. Without
 //                   polygons (count 0) the mask-only edge as before.
+//   round 3 (c5-look2-r3, BoulleeBridgeState.hlsl; _BridgeOn = 1, set with _BridgeMap / _BridgeJoin per renderer by
+//                   Rendering/BoulleeBridgeState): solid cells that do not join two banks (_BridgeMap R = 0) and the crank
+//                   preview's ghost show as broken fragments with dashed edges, never a continuous slab; a span that joins
+//                   two banks is the slab as above; joined lights the span where it meets each bank (_BridgeMap G).
 // Hand-written HLSL (project rule: no Shader Graph).
 Shader "NullSpace/SHD_Boullee_ShadowSurface"
 {
@@ -70,6 +74,10 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
         _NightLip ("B2 night: the slab's lip", Color) = (0.50, 0.55, 0.66, 1)
         [NoScaleOffset] _ShadowPolys ("B2 fix: shadow polygons' half-planes (set per renderer)", 2D) = "black" {}
         _ShadowPolyCount ("B2 fix: polygon rows in _ShadowPolys (set per renderer; 0 = mask-only edge)", Float) = 0
+        [NoScaleOffset] _BridgeMap ("Round 3: R = span joining two banks, G = nearness to a bank (set per renderer)", 2D) = "black" {}
+        _BridgeOn ("Round 3: three-state look on (set per renderer)", Float) = 0
+        _BridgeJoin ("Round 3: joined light", Range(0, 1)) = 0
+        [HDR] _JoinColour ("Round 3: joined light colour (linear, before exposure)", Color) = (1.35, 1.15, 0.88, 1)
     }
     SubShader
     {
@@ -85,10 +93,12 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "BoulleeBridgeState.hlsl"
             TEXTURE2D(_ShadowMask);
             SAMPLER(sampler_linear_clamp);
             TEXTURE2D(_SlabTex); SAMPLER(sampler_SlabTex);
             TEXTURE2D(_SlabTrim);
+            TEXTURE2D(_BridgeMap);
             TEXTURE2D_FLOAT(_ShadowPolys);   // B2 fix: Spatial/ShadowEdgeField rows (9 texels: 8 half-planes + bbox)
             float _BoulleeNight;       // B2: global (Rendering/BoulleeNightLight)
             float _BoulleeCapturing;   // A14: set by Rendering/BoulleeThroughViewRig while a film / probe capture renders
@@ -122,6 +132,9 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 half4 _NightStone;
                 half4 _NightLip;
                 float _ShadowPolyCount;
+                float _BridgeOn;
+                half _BridgeJoin;
+                half4 _JoinColour;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; };
@@ -374,6 +387,11 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 // field's rim (that traced the cells' staircase: a jagged lip)
                 if (exact) edgeLine = (half)(saturate(margin / aa + 0.5) * saturate((min(ew, 0.3) - margin) / aa + 0.5));
                 edgeLine *= lines;
+                // round 3: a piece of shadow / light that does not join two banks is a fragment: its edge breaks
+                half2 span = _BridgeOn > 0.5 ? (half2)SAMPLE_TEXTURE2D_LOD(_BridgeMap, sampler_linear_clamp, ToUV(p.xz), 0).rg : half2(1, 0);
+                half loose = (half)saturate(1.0h - span.x * 1.6h);
+                half pieces = BridgeChunk(p.xz + 0.37, 0.55, 0.62);
+                edgeLine *= lerp(1.0h, BridgeDash(p.x + p.z, 0.36, 0.5), loose);
                 if (night) slab = lerp(slab, _NightLip.rgb, edgeLine * graze);
                 else if (!lightFloor) slab = lerp(slab, slab * _EdgeGain * lerp(half3(1, 1, 1), _EdgeColor.rgb / max(dot(_EdgeColor.rgb, half3(0.3h, 0.5h, 0.2h)), 1e-3h), 0.15h), edgeLine * graze);
 
@@ -410,6 +428,8 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
 
                 // compose: shade = coverage of the slab (soft penumbra)
                 half a = _ShadowColor.a * shade;
+                // round 3: fragments: broken chunks of the slab with a mere ghost between them
+                a *= lerp(1.0h, lerp(0.12h, 0.75h, pieces), loose);
                 half4 col = half4(lerp(voidRgb, slab, saturate(a / max(a + voidA * (1.0 - a), 1e-4))), saturate(a + voidA * (1.0 - a)));
 
                 if (_PreviewOn > 0.5)
@@ -422,6 +442,7 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                     half loss = saturate(shade - ghost);               // shadow that will go
                     half3 ghostSlab = _ShadowColor.rgb * lerp(1.0h, value, 0.5h) * joint * (ambient + 0.05h);
                     half ga = gain * _PreviewColor.a * breathe;
+                    if (_BridgeOn > 0.5) ga *= 0.5h * pieces;   // round 3: the ghost is broken pieces, not a slab
                     col.rgb = lerp(col.rgb, ghostSlab, ga / max(col.a + ga * (1.0h - col.a), 1e-3h));
                     col.a = saturate(col.a + ga * (1.0h - col.a));
                     half la = loss * _PreviewLossColor.a * breathe;
@@ -437,6 +458,14 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                     half o = edgeN * dash * breathe * (1.0h - bankNear) * lines;
                     col.rgb = lerp(col.rgb, _OutlineColor.rgb, o);
                     col.a = max(col.a, o);
+                }
+                // round 3, joined: the span lights where it meets each bank (a seam at the bank, a wash onto the span)
+                if (_BridgeOn > 0.5 && _BridgeJoin > 0.001h)
+                {
+                    half near = span.y;
+                    half g = _BridgeJoin * (near * near * 0.55h + smoothstep(0.82h, 1.0h, near) * 0.9h) * shade;
+                    col.rgb += _JoinColour.rgb * g / max(col.a, 0.05h);
+                    col.a = max(col.a, saturate(g));
                 }
                 col.rgb *= _Exposure;
                 return col;

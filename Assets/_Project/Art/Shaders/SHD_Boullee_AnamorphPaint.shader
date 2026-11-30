@@ -14,6 +14,9 @@
 //  * the correct spot: _Glow (the figure's brightness, 1 when aligned) restores full strength and fills the bars in
 //    (_FillNear), so the closing bridge reads as clearly as before.
 // Colour: _BaseColor from the figure's property block (chalk / brightening / aligned pulse / flash: AnamorphFigure).
+// Round 3 (c5-look2-r3, BoulleeBridgeState.hlsl): with _Broken = 1 (every bridge figure) the paint is the preview of a
+// bridge not yet in force: the cores break into dashes along each rail and rung and the bars carry no fill, so from the
+// pit's edge it never reads as a continuous ramp; the dashes lengthen (never close) as the eye nears the correct spot.
 // Alpha blended over the surface, no depth write. Hand-written HLSL (project rule: no Shader Graph).
 Shader "NullSpace/SHD_Boullee_AnamorphPaint"
 {
@@ -32,6 +35,9 @@ Shader "NullSpace/SHD_Boullee_AnamorphPaint"
         _FarDim ("Strength far from the eye", Range(0, 1)) = 0.35
         _FillNear ("Fill strength at the correct spot", Range(0, 1)) = 0.55
         _Glow ("Closeness to the correct spot (Rendering/BoulleePaintLook: the figure's brightness, 1 aligned)", Range(0, 1)) = 0
+        _Broken ("Round 3: preview as broken lines (0 / 1)", Float) = 0
+        _DashMetres ("Round 3: dash period on the bridge plane (m)", Float) = 0.5
+        _DashDuty ("Round 3: drawn share of a dash period far from the spot", Range(0.1, 0.9)) = 0.45
     }
     SubShader
     {
@@ -50,10 +56,12 @@ Shader "NullSpace/SHD_Boullee_AnamorphPaint"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "BoulleeBridgeState.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
                 float4 _Eye, _From, _Along, _Side, _Bridge;
                 float _Core, _Fill, _NearRadius, _FarRadius, _FarDim, _FillNear, _Glow;
+                float _Broken, _DashMetres, _DashDuty;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; };
@@ -74,7 +82,8 @@ Shader "NullSpace/SHD_Boullee_AnamorphPaint"
                 float3 n = normalize(cross(an, sd));
                 float3 d = input.positionWS - e;
                 float dn = dot(d, n);
-                float fill = lerp(_Fill, _FillNear, _Glow * _Glow);
+                bool broken = _Broken > 0.5;
+                float fill = broken ? 0.0 : lerp(_Fill, _FillNear, _Glow * _Glow);
                 float lineK = fill;
                 if (abs(dn) > 1e-5)
                 {
@@ -96,6 +105,10 @@ Shader "NullSpace/SHD_Boullee_AnamorphPaint"
                     float dmin = min(dr, dp);
                     float px = max(fwidth(dmin), 1e-4);
                     lineK = lerp(fill, 1.0, 1.0 - smoothstep(core - px, core + px, dmin));
+                    // round 3: a rail breaks along the bridge, a rung across it; offset per line so the breaks never
+                    // line up into a pattern of their own
+                    if (broken)
+                        lineK *= BridgeDash(dr < dp ? s + (w > 0.0 ? 0.21 : 0.0) : w + i * 0.17, _DashMetres, lerp(_DashDuty, 0.72, _Glow));
                 }
                 float dist = distance(_WorldSpaceCameraPos, e);
                 float k = max(lerp(1.0, _FarDim, smoothstep(_NearRadius, _FarRadius, dist)), _Glow);

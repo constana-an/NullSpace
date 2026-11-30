@@ -84,6 +84,7 @@ namespace NullSpace.EditorTools
             int far = FarSilhouette(ctx);
             bool moon = S1Moon(ctx);
             bool forming = DoorForming(ctx);
+            BoulleeBridgeStateStyle.Decorate(ctx);                 // round 3: every bridge's three states
             Debug.Log($"[BoulleeLook2Style] {ctx.Level.levelId}: {washes} latch wash(es), {lift} lift wall wash(es), " +
                       $"tomb marks {(marks ? "on" : "off")}, {inlays} inlay figure(s), {timed} timed bridge inlay set(s), " +
                       $"sensor plate {(plate ? "mid-tone" : "default")}, {dust} dust mote(s), {far} far mass(es) over S1, S1 moon {(moon ? "maria" : "off")}, " +
