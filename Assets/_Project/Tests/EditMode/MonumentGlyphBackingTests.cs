@@ -74,6 +74,27 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void AProudSlab_LiftsTheMarkAboveIt_NoBackingKeepsTheOldLift()
+        {
+            var backing = new MonumentGlyphs.StoneBacking("test_slab", Color.gray, 0.004f);
+            float plain = Crescent("Plain", null).transform.localPosition.z, slab = Crescent("Slab", backing).transform.localPosition.z;
+            // normal = back (-z): the lift goes towards -z
+            Assert.AreEqual(-MonumentGlyphs.RecessLift, plain, 1e-6f);
+            Assert.AreEqual(-(MonumentGlyphs.RecessLift + 0.004f), slab, 1e-6f);
+            Assert.AreEqual(MonumentGlyphs.RecessLift, MonumentGlyphs.LiftOf(null));
+        }
+
+        [Test]
+        public void TheCryptCrescent_IsOnTheLoggiaSlab()
+        {
+            MonumentGlyphs.StoneBacking b = NightLockMarkers.MoonBacking;
+            Assert.IsNotNull(b);
+            Assert.AreEqual("loggia", b.Key);
+            Assert.AreEqual((Color)new Color32(0x77, 0x73, 0x6C, 0xFF), b.Tint);
+            Assert.AreEqual(0.004f, b.Proud, 1e-6f);
+        }
+
+        [Test]
         public void TheFillMeasure_DividesByTheStoneItSees()
         {
             Assert.AreEqual(MonumentGlyphs.WallTint, MonumentGlyphs.StoneTintOf(null));

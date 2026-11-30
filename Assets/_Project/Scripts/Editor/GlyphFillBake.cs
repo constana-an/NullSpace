@@ -184,7 +184,7 @@ namespace NullSpace.EditorTools
             MonumentGlyphs.StoneBacking backing = spot.Backing;
             return Hash(string.Join("\n", $"v{MeasureVersion} {Size} {N(ViewHalfSize)} {N(ViewDistance)} {N(NearClip)} {N(FarClip)}",
                 Application.unityVersion, GlyphFillStore.PackageVersions(File.ReadAllText(GlyphFillStore.PackagesLock)), spot.RoomId, hash, N(spot.Position), N(spot.Normal),
-                $"stone {(backing != null ? backing.Key : "wall")} {N(MonumentGlyphs.StoneTintOf(backing))}",
+                $"stone {(backing != null ? backing.Key : "wall")} {N(MonumentGlyphs.StoneTintOf(backing))} {N(MonumentGlyphs.LiftOf(backing))}",
                 $"ambient {RenderSettings.ambientMode} {N(RenderSettings.ambientSkyColor)} {N(RenderSettings.ambientEquatorColor)} "
                 + $"{N(RenderSettings.ambientGroundColor)} {N(RenderSettings.ambientIntensity)} {N(RenderSettings.reflectionIntensity)}",
                 dayLook, nightLook));

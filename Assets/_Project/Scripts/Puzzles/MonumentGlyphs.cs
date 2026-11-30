@@ -71,13 +71,19 @@ namespace NullSpace.Puzzles
         {
             public readonly string Key;
             public readonly Color Tint;
+            /// <summary>How far the slab stands out of the wall face, metres: the groove is cut from its face.</summary>
+            public readonly float Proud;
 
-            public StoneBacking(string key, Color tint)
+            public StoneBacking(string key, Color tint, float proud = 0f)
             {
                 Key = key;
                 Tint = tint;
+                Proud = Mathf.Max(0f, proud);
             }
         }
+
+        /// <summary>A mark's quad lift off the wall face: above the slab it is cut into, if any.</summary>
+        public static float LiftOf(StoneBacking backing) => RecessLift + (backing != null ? backing.Proud : 0f);
 
         /// <summary>The stone tint (sRGB) at a mark: its backing's, or the plain wall's.</summary>
         public static Color StoneTintOf(StoneBacking backing) => backing != null ? backing.Tint : WallTint;
@@ -152,7 +158,7 @@ namespace NullSpace.Puzzles
                 m.SetFloat(GlowId, 0f);
             }
             // the quad covers the crescent: the outer disc's bounds
-            MeshRenderer r = Place(parent, name, Bar(radius * 2f + 0.01f, radius * 2f + 0.01f), m, localFace + localNormal.normalized * RecessLift,
+            MeshRenderer r = Place(parent, name, Bar(radius * 2f + 0.01f, radius * 2f + 0.01f), m, localFace + localNormal.normalized * LiftOf(backing),
                 localNormal, localUp);
             MatchStone(r, stone, backing);
             ApplyFill(r, GlyphFillTable.Find());
