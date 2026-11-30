@@ -372,8 +372,8 @@ namespace NullSpace.Tests.PlayMode
             Motor.Teleport(InE1, Quaternion.identity);
             yield return WaitSeconds(0.3f);
             Puzzle.RequestZoneReset();
-            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && !Puzzle.FadingIn, 4f);
-            Assert.AreEqual(1, Puzzle.ZoneResetCount);
+            yield return WaitUntil(() => Puzzle.ZoneResetCount > 0 && Puzzle.State == PuzzleState.Playing && !Puzzle.ResetPending, 4f);
+            Assert.AreEqual(1, Puzzle.ZoneResetCount, "a zone reset, not the full restart");
             Map.SnapForTest();
             AssertMap("Star_E");
 
@@ -396,9 +396,11 @@ namespace NullSpace.Tests.PlayMode
             AssertMap("Star_E", "Star_W");
 
             // the full restart clears the stars: the map is gone
+            int resets = Puzzle.ResetCount;
             Puzzle.RequestReset();
-            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && !Puzzle.FadingIn, 6f);
+            yield return WaitUntil(() => Puzzle.ResetCount > resets && Puzzle.State == PuzzleState.Playing && !Puzzle.ResetPending, 6f);
             yield return null;
+            Assert.AreEqual(resets + 1, Puzzle.ResetCount);
             Assert.AreEqual(0, Night.Stars.Count);
             AssertMap();
         }
