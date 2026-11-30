@@ -171,7 +171,7 @@ namespace NullSpace.Tests.EditMode
                 }
 
                 Directional(other, "Sun"); // another open scene's light never counts
-                StringAssert.Contains("0 root directional lights", Check().Single());
+                StringAssert.Contains("found 0", Check().Single());
 
                 Light main = Directional(backdrop, "Main");
                 main.color = moon;
@@ -193,7 +193,7 @@ namespace NullSpace.Tests.EditMode
                 main.enabled = true;
 
                 Directional(backdrop, "Second");
-                StringAssert.Contains("2 root directional lights", Check().Single());
+                StringAssert.Contains("found 2", Check().Single());
             }
             finally
             {
@@ -211,7 +211,7 @@ namespace NullSpace.Tests.EditMode
             try
             {
                 List<string> Check() => BuildSceneGuard.CheckDayBackdrop(backdrop, "D", sun, moonIntensity);
-                StringAssert.Contains("0 root directional lights", Check().Single());
+                StringAssert.Contains("found 0", Check().Single());
 
                 var go = new GameObject("Main");
                 SceneManager.MoveGameObjectToScene(go, backdrop);

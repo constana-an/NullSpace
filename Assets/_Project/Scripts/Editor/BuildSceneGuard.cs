@@ -292,15 +292,20 @@ namespace NullSpace.EditorTools
             return problems;
         }
 
-        /// <summary>The scene's main light, or null with <paramref name="problem"/> set. The rule of
-        /// BoulleeLevelStyle.MainLight (c5-look2 f453520d): its only root directional light, never another scene's.</summary>
+        /// <summary>The scene's main light (<see cref="BoulleeLevelStyle.MainLight"/>), or null with
+        /// <paramref name="problem"/> set.</summary>
         static Light MainLightOf(Scene scene, string label, out string problem)
         {
-            Light[] roots = scene.GetRootGameObjects().SelectMany(g => g.GetComponents<Light>())
-                .Where(l => l.type == LightType.Directional).ToArray();
-            problem = roots.Length == 1 ? null
-                : $"{label}: {roots.Length} root directional lights, expected exactly one main light in this scene";
-            return roots.Length == 1 ? roots[0] : null;
+            try
+            {
+                problem = null;
+                return BoulleeLevelStyle.MainLight(scene);
+            }
+            catch (InvalidOperationException e)
+            {
+                problem = $"{label}: no single main light in this scene ({e.Message})";
+                return null;
+            }
         }
 
         /// <summary>
