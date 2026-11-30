@@ -3,6 +3,13 @@
 # Serialised with a lock so several agents can call it without starting two Unity processes on this project.
 #
 #   Tools/verify.sh            generate + EditMode
+#   Tools/verify.sh generate   generate only (same lock): no EditMode / PlayMode / solver tests -> Logs/generate-graphics.log
+#   NULLSPACE_NOGRAPHICS=1 Tools/verify.sh generate   the same with Unity's -nographics (what `unity build` uses)
+#                                                     -> Logs/generate-nographics.log
+#       Each run replaces only its own log (other modes write Logs/generate.log); both overwrite the same scenes, so
+#       keep what you want to compare before the second run. Fails (1) without the generator's "Generated N scene(s)"
+#       line, or when the log's graphics device is not the one asked for. NULLSPACE_NOGRAPHICS is refused (64) in every
+#       other mode: the tests render.
 #   Tools/verify.sh play       generate + EditMode + PlayMode without the [Exhaustive] robot tests (core + main solutions)
 #   Tools/verify.sh full       the same with every [Exhaustive] test: the release gate (milestones, shared runtime)
 #   Tools/verify.sh play-only  generate + PlayMode
@@ -48,8 +55,13 @@ PLAY="${PLAY:-}"
 export NULLSPACE_TEST_FPS="${NULLSPACE_TEST_FPS:-60}"
 EXHAUSTIVE="${EXHAUSTIVE:-}"
 case "$MODE" in
-  edit|play|play-only|smoke|full) ;;
-  *) echo "[verify] unknown mode '$MODE' (edit | play | play-only | smoke | full)"; exit 64 ;;
+  edit|play|play-only|smoke|full|generate) ;;
+  *) echo "[verify] unknown mode '$MODE' (edit | play | play-only | smoke | full | generate)"; exit 64 ;;
+esac
+NOGFX="${NULLSPACE_NOGRAPHICS:-0}"
+case "$NOGFX:$MODE" in
+  0:*|1:generate) ;;
+  *) echo "[verify] REFUSED: NULLSPACE_NOGRAPHICS='$NOGFX' with '$MODE' (only 1, and only with generate)"; exit 64 ;;
 esac
 if [ "$MODE" = full ]; then MODE=play; EXHAUSTIVE='.*'; fi
 export NULLSPACE_TEST_EXHAUSTIVE="$EXHAUSTIVE"
@@ -120,6 +132,7 @@ reap() {
 # is 486 tests / ~86 min single-threaded (2026-11-27) and the run waits for it.
 SOLVER_PID=""
 RUN_SOLVER="${SOLVER:-}"
+[ "$MODE" = generate ] && RUN_SOLVER=0
 if [ -z "$RUN_SOLVER" ]; then
   # --untracked-files=all: this repo sets status.showUntrackedFiles=no, so a new level JSON would not count (#52).
   if [ -n "$(git status --porcelain --untracked-files=all -- Assets/_Project/Data/Levels Tools/LevelSolver 2>/dev/null)" ]; then RUN_SOLVER=1
@@ -147,16 +160,36 @@ solver_report() {
   echo "[verify] SOLVER TESTS FAILED (Logs/solver-tests.log):"; grep -E "^(FAIL|ERROR):|^Ran |^FAILED" Logs/solver-tests.log | head -20; return 2
 }
 
-echo "[verify] generate"
-t 1500 unity run "$PWD" --editor-version 6000.3.28f1 -- -executeMethod NullSpace.EditorTools.LevelSceneGenerator.GenerateAllBatch -logFile Logs/generate.log >/dev/null 2>&1
+GENLOG=Logs/generate.log
+RUN_OPTS=(--editor-version 6000.3.28f1)
+GEN_ARGS=(-executeMethod NullSpace.EditorTools.LevelSceneGenerator.GenerateAllBatch)
+if [ "$MODE" = generate ]; then
+  GENLOG=Logs/generate-graphics.log
+  # t() below would kill only the CLI and leave its Editor running after the lock is released: let the CLI stop it first.
+  RUN_OPTS+=(--timeout 1440)
+  if [ "$NOGFX" = 1 ]; then GENLOG=Logs/generate-nographics.log; GEN_ARGS=(-nographics "${GEN_ARGS[@]}"); fi
+fi
+echo "[verify] generate ($GENLOG)"
+rm -f "$GENLOG" # never read a previous run's log if this one writes none
+t 1500 unity run "$PWD" "${RUN_OPTS[@]}" -- "${GEN_ARGS[@]}" -logFile "$GENLOG" >/dev/null 2>&1
 GEN=$?
-ERRS=$(grep -E "error CS[0-9]+" Logs/generate.log | sed 's/^.*Assets/Assets/' | sort -u | head -30)
-EXC=$(grep -nE "^[A-Za-z.]*Exception" Logs/generate.log | head -5)
+if [ ! -f "$GENLOG" ]; then echo "[verify] generator failed (exit $GEN): no log $GENLOG"; exit 1; fi
+ERRS=$(grep -E "error CS[0-9]+" "$GENLOG" | sed 's/^.*Assets/Assets/' | sort -u | head -30)
+EXC=$(grep -nE "^[A-Za-z.]*Exception" "$GENLOG" | head -5)
 if [ -n "$ERRS" ]; then echo "[verify] COMPILE ERRORS:"; echo "$ERRS"; exit 1; fi
 if [ $GEN -ne 0 ] || [ -n "$EXC" ]; then
   echo "[verify] generator failed (exit $GEN):"; echo "$EXC"
-  [ -n "$EXC" ] && grep -A8 -m1 -E "^[A-Za-z.]*Exception" Logs/generate.log | grep "_Project" | head -6
+  [ -n "$EXC" ] && grep -A8 -m1 -E "^[A-Za-z.]*Exception" "$GENLOG" | grep "_Project" | head -6
   exit 1
+fi
+if [ "$MODE" = generate ]; then
+  if ! grep -qE "^\[LevelSceneGenerator\] Generated [1-9][0-9]* scene" "$GENLOG"; then
+    echo "[verify] generator failed: no 'Generated N scene(s)' line in $GENLOG"; exit 1
+  fi
+  GOT=0; grep -qE "Forcing GfxDevice: Null|NullGfxDevice" "$GENLOG" && GOT=1
+  if [ "$GOT" != "$NOGFX" ]; then
+    echo "[verify] generator failed: wrong graphics device (no-graphics asked $NOGFX, log says $GOT): $GENLOG"; exit 1
+  fi
 fi
 echo "[verify] generate ok"
 
