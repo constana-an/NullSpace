@@ -662,6 +662,8 @@ namespace NullSpace.Player
 
         void ClearMotor(string reason)
         {
+            // A guided look (PlayerCamera.BeginGuide) only lives while nothing but the held crank suspends input.
+            if (reason != CrankReason && playerCamera != null) playerCamera.CancelGuide();
             if (motor == null) return;
             Vector2 was = motor.MoveInput;
             bool hadJump = motor.JumpBuffered;

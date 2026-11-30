@@ -43,7 +43,9 @@ namespace NullSpace.Tests.PlayMode
             string outDir = Environment.GetEnvironmentVariable("NULLSPACE_C5LOOK3_SHOTS");
             if (string.IsNullOrEmpty(outDir)) Assert.Ignore("capture tool: set NULLSPACE_C5LOOK3_SHOTS");
             string tag = Environment.GetEnvironmentVariable("NULLSPACE_C5LOOK3_LIST") ?? "base";
-            string list = Path.Combine(Application.dataPath, "..", "AgentScripts", $"c5look3_{tag}.txt");
+            // committed probes: Tools/c5look3/shots_<tag>.txt (run by Tools/c5look3/run_shots.sh); scratch lists in AgentScripts
+            string list = Path.Combine(Application.dataPath, "..", "Tools", "c5look3", $"shots_{tag}.txt");
+            if (!File.Exists(list)) list = Path.Combine(Application.dataPath, "..", "AgentScripts", $"c5look3_{tag}.txt");
             string[] shots = File.ReadAllLines(list).Where(l => l.Trim().Length > 0 && !l.StartsWith("#")).ToArray();
             Directory.CreateDirectory(outDir);
             yield return LoadAndSettle();
@@ -54,9 +56,15 @@ namespace NullSpace.Tests.PlayMode
             Camera cam = Camera.GetComponent<Camera>();
             var log = new List<string>();
             string global = "none";
+            RotationComfort comfort = ComfortSettings.Rotation;
+            try {
             foreach (string line in shots)
             {
                 string[] a = line.Split('|');
+                m_Expect = (a.Length > 4 ? a[4] : "").Split(';').FirstOrDefault(x => x.StartsWith("room:"))?.Substring(5);
+                m_NeedMain = (a.Length > 4 ? a[4] : "").Split(';').Contains("night");
+                // noguide = the crank's guided look off for "before" sweeps (reduced motion: the guide's own off switch)
+                ComfortSettings.Rotation = (a.Length > 4 ? a[4] : "").Split(';').Contains("noguide") ? RotationComfort.ReducedMotion : RotationComfort.Smooth;
                 foreach (string act in (a.Length > 4 ? a[4] : "").Split(';').Where(x => x.Length > 0))
                 {
                     string[] p = act.Split(':');
@@ -104,11 +112,23 @@ namespace NullSpace.Tests.PlayMode
                         reveal.PreviewAt(10000f);
                     }
                     else if (p[0] == "wait") yield return WaitSeconds(float.Parse(p[1]));
+                    else if (p[0] == "latch")   // latch:N = the first N night locks latched (0 = none)
+                    {
+                        var graph = Object.FindAnyObjectByType<NullSpace.Rooms.RoomGraphManager>();
+                        graph.RestoreLatches(NullSpace.Puzzles.LevelC5NightAutoplay.Locks.Take(int.Parse(p[1])));
+                        yield return WaitSeconds(0.3f);
+                    }
                     else if (p[0] == "nodark")
                         foreach (var b in Object.FindObjectsByType<Behaviour>(FindObjectsSortMode.None))
                             if (b.gameObject.name == "BoulleeDomeDark") b.enabled = false;
                 }
                 if ((a.Length > 4 ? a[4] : "").Contains("live:")) continue;
+                string grabAct = (a.Length > 4 ? a[4] : "").Split(';').FirstOrDefault(x => x.StartsWith("grab:"));
+                if (grabAct != null)
+                {
+                    yield return GrabSweep(cam, outDir, a[0], V(a[1]), grabAct.Split(':'), log);
+                    continue;
+                }
                 HideHud();
                 Motor.MoveInput = Vector2.zero;
                 Motor.Teleport(V(a[1]), Quaternion.Euler(0f, float.Parse(a[2]), 0f));
@@ -118,13 +138,90 @@ namespace NullSpace.Tests.PlayMode
                 yield return null;
                 if (global == "sky0") Shader.SetGlobalVector("_BoulleeDomeSky", Vector4.zero);
                 if (global == "moon0") Shader.SetGlobalVector("_BoulleeDomeMoon", Vector4.zero);
+                LogPose(cam, a[0]);
+                Assert.Less((Motor.FeetPosition - V(a[1])).magnitude, 0.15f, $"{a[0]}: the player stands where the shot asks (feet {Motor.FeetPosition})");
                 var seat = Object.FindAnyObjectByType<BoulleeDomeSeat>();
                 if (reveal != null)
                     Debug.Log($"[C5Look3Shots] state {a[0]}: phase {reveal.State} previewing {reveal.Previewing} t {reveal.Elapsed:F2} " +
                               $"dark {reveal.DarkTarget:F3}/{reveal.DarkWeight:F3} seat {(seat != null ? $"{seat.Shown} arc {seat.Arc:F2}" : "none")}");
                 Shoot(cam, outDir, a[0], log);
             }
+            } finally { ComfortSettings.Rotation = comfort; }
             Debug.Log($"[C5Look3Shots] {string.Join(" / ", log)}");
+        }
+
+        /// <summary>grab:&lt;mirror&gt;:&lt;crank&gt;:&lt;frames&gt; from the line's feet: aims at the crank, takes hold of it through the
+        /// interaction ray as a player does (fails when the ray does not hit it), then turns across the whole window
+        /// without touching the view: "name_k" at evenly spaced yaws.</summary>
+        IEnumerator GrabSweep(Camera cam, string outDir, string name, Vector3 feet, string[] p, List<string> log)
+        {
+            HideHud();
+            MirrorController mirror = Object.FindObjectsByType<MirrorController>(FindObjectsSortMode.None).Single(m => m.Id == p[1]);
+            MirrorCrank crank = mirror.Cranks.Single(c => c.Id == p[2]);
+            int frames = int.Parse(p[3]);
+            Motor.MoveInput = Vector2.zero;
+            Motor.Teleport(feet, Quaternion.identity);
+            yield return WaitSeconds(0.6f);
+            Assert.Less((Motor.FeetPosition - feet).magnitude, 0.15f, $"{name}: the player stands where the shot asks (feet {Motor.FeetPosition})");
+            Vector3 d = crank.transform.position - cam.transform.position;
+            Motor.Teleport(Motor.FeetPosition, Quaternion.Euler(0f, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 0f));
+            Camera.SetPitch(Mathf.Atan2(-d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg);
+            yield return WaitSeconds(0.6f);
+            var interaction = Motor.GetComponent<InteractionController>();
+            interaction.RefreshTarget();
+            Assert.AreSame(crank, interaction.CurrentTarget, $"{name}: the crosshair is on {p[2]}");
+            Assert.IsTrue(interaction.TryInteract() && crank.IsGrabbed, $"{name}: {p[2]} grabbed ({mirror.LastResult})");
+            yield return WaitSeconds(0.2f);
+            for (float t = 0f; Camera.Guiding && t < 3f; t += 0.1f) yield return WaitSeconds(0.1f);   // the grab's guided look ran
+            yield return WaitSeconds(0.5f);
+            Debug.Log($"[C5Look3Shots] {name}: guide completed {Camera.GuideCompleted} pitch {Camera.Pitch:F1}");
+            bool look = p.Length > 4 && p[4] == "look";
+            MirrorCrankGuide.Row row = MirrorCrankGuide.Find("Level_C5_Monument", mirror.Id, crank.Id);
+            float floorY = row != null ? row.landing[1] : Motor.FeetPosition.y;
+            if (ComfortSettings.Rotation == RotationComfort.ReducedMotion) Assert.IsFalse(Camera.GuideCompleted, $"{name}: noguide");
+            else if (row != null) Assert.IsTrue(Camera.GuideCompleted, $"{name}: the guided look ran to its end");
+            else Assert.IsFalse(Camera.GuideCompleted, $"{name}: no guide row, no guide");
+            for (int k = 0; k < frames; k++)
+            {
+                mirror.TurnBy(Mathf.Lerp(mirror.YawMin, mirror.YawMax, k / (frames - 1f)) - mirror.Yaw);
+                yield return WaitSeconds(0.3f);
+                if (look && mirror.PlatePivot != null)
+                {
+                    // the player turns the head to where the light lands now (the reflected ray meets the landing's level)
+                    Vector3 o = mirror.PlatePivot.position, l = mirror.CurrentLight;
+                    Vector3 hit = l.y < -0.05f ? o + l * ((floorY - o.y) / l.y) : o;
+                    Vector3 to = hit - cam.transform.position;
+                    float yawTurn = Vector3.SignedAngle(Vector3.ProjectOnPlane(Motor.transform.forward, Motor.Up), Vector3.ProjectOnPlane(to, Motor.Up), Motor.Up);
+                    float pitch = -Mathf.Atan2(Vector3.Dot(to, Motor.Up), Vector3.ProjectOnPlane(to, Motor.Up).magnitude) * Mathf.Rad2Deg;
+                    Camera.AddLookDegrees(new Vector2(yawTurn, 0f));   // look input: the guide (if still running) ends here
+                    Camera.SetPitch(pitch);
+                    yield return WaitSeconds(0.2f);
+                }
+                Assert.IsTrue(crank.IsGrabbed, $"{name}: still held");
+                LogPose(cam, $"{name}_{k} mirror {mirror.Id} yaw {mirror.Yaw:F1} of [{mirror.YawMin}, {mirror.YawMax}] light {mirror.HasLight}");
+                Shoot(cam, outDir, $"{name}_{k}", log);
+            }
+            crank.Release();
+            yield return WaitSeconds(0.2f);
+        }
+
+        string m_Expect;
+        bool m_NeedMain;
+
+        /// <summary>Logs the pose and asserts what every shot must show: the player's body in the room the line names
+        /// (room:Room_X, required) and, at night, BoulleeNightLight with its main light.</summary>
+        void LogPose(Camera cam, string what)
+        {
+            string rooms = string.Join(",", Object.FindObjectsByType<NullSpace.Rooms.RoomShell>(FindObjectsSortMode.None)
+                .Where(r => r.Contains(Motor.FeetPosition + Vector3.up)).Select(r => r.RoomId));
+            var night = Object.FindAnyObjectByType<BoulleeNightLight>();
+            string main = night == null ? "no BoulleeNightLight" : ((Light)typeof(BoulleeNightLight).GetField("mainLight",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(night)) != null ? "set" : "NULL";
+            Debug.Log($"[C5Look3Shots] pose {what}: cam {cam.transform.position} fwd {cam.transform.forward} feet {Motor.FeetPosition} " +
+                      $"room [{rooms}] mainLight {main} night {(night != null && night.Night)}");
+            Assert.IsFalse(string.IsNullOrEmpty(m_Expect), $"{what}: the shot line names its room (room:Room_X)");
+            Assert.AreEqual(m_Expect, rooms, $"{what}: the player's body is in {m_Expect}");
+            if (m_NeedMain) Assert.AreEqual("set", main, $"{what}: BoulleeNightLight.mainLight at night");
         }
 
         static void HideHud()
@@ -158,7 +255,7 @@ namespace NullSpace.Tests.PlayMode
             float[] lum = tex.GetPixels32().Select(c => (0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b) / 255f).OrderBy(x => x).ToArray();
             File.AppendAllText(Path.Combine(outDir, "stats.csv"),
                 $"{name},{lum.Average():F4},{lum[lum.Length / 2]:F4},{lum[(int)(lum.Length * 0.95f)]:F4}\n");
-            File.WriteAllBytes(Path.Combine(outDir, name + ".png"), tex.EncodeToPNG());
+            File.WriteAllBytes(Path.Combine(outDir, name + ".jpg"), tex.EncodeToJPG(92));
             Object.Destroy(tex);
             rt.Release();
             Object.Destroy(rt);
