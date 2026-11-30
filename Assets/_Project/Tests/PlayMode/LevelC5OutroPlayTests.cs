@@ -88,6 +88,14 @@ namespace NullSpace.Tests.PlayMode
         IEnumerator PlaysItsShot(bool night, StagedOutroShot shot, string roomId)
         {
             yield return Finish(night);
+            if (night)
+            {
+                // the N5 night finale (BoulleeNightFinale) holds the night ending first; the staged shot starts after it
+                Assert.IsTrue(Puzzle.FinaleWatch, "the night finale show holds the ending");
+                yield return WaitUntil(() => !Puzzle.FinaleWatch, BoulleeNightFinale.Seconds + 1f);
+                Assert.IsFalse(Puzzle.FinaleWatch, "the night finale show released the ending");
+                Assert.IsTrue(BoulleeNightFinale.Active != null && BoulleeNightFinale.Active.HasPlayed);
+            }
             Assert.AreSame(shot, Outro.Shot);
             var culling = Object.FindAnyObjectByType<RoomVisibility>();
             RoomShell room = Graph.Rooms.First(r => r.RoomId == roomId);

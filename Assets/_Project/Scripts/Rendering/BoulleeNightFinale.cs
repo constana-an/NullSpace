@@ -58,7 +58,7 @@ namespace NullSpace.Rendering
 
         public static BoulleeNightFinale Active { get; private set; }
         public bool IsPlaying => m_Time >= 0f && m_Time < Seconds;
-        /// <summary>The completion is waiting on this show (NightFinaleShow found and held).</summary>
+        /// <summary>The completion is waiting on this show (it holds NightFinaleShow).</summary>
         public bool Holding => m_Held;
         public bool HasPlayed => m_Time >= Seconds;
         public float Elapsed => m_Time;
@@ -94,29 +94,18 @@ namespace NullSpace.Rendering
         {
             m_Time = 0f;
             m_Finished = false;
-            m_Held = ShowHold("Hold");
+            NightFinaleShow.Hold(this);
+            m_Held = true;
             Apply();
         }
 
         bool m_Held;
 
-        // TODO(c5-look r3, after c5-flow-r3 merges): call NightFinaleShow.Hold(this) / Release(this) directly; drop the reflection.
-        // The chapter-completion wait (c5-flow, NullSpace.Puzzles.NightFinaleShow.Hold / Release) is looked up by name:
-        // this branch is built before that class lands; without it the show simply plays alongside the outro.
-        bool ShowHold(string method)
-        {
-            Type show = Type.GetType("NullSpace.Puzzles.NightFinaleShow, NullSpace.Runtime");
-            System.Reflection.MethodInfo m = show?.GetMethod(method, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-            if (m == null || m.GetParameters().Length != 1) return false;
-            m.Invoke(null, new object[] { this });
-            return true;
-        }
-
         void ReleaseHold()
         {
             if (!m_Held) return;
             m_Held = false;
-            ShowHold("Release");
+            NightFinaleShow.Release(this);
         }
 
         /// <summary>Back to the plain night (Reset Puzzle / leaving the level).</summary>

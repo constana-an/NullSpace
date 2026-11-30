@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using NullSpace.Core;
 using NullSpace.Puzzles;
+using NullSpace.Rendering;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
 using NullSpace.UI;
@@ -67,11 +68,28 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(ids.Length, Latches.LatchedCount);
         }
 
+        /// <summary>
+        /// TEST SWITCH (not game behaviour): turns the real N5 night finale show (<see cref="BoulleeNightFinale"/>) off in
+        /// the loaded level, for the cases that test <see cref="NightFinaleShow"/>'s hold / no-hold / time-out rules with
+        /// their own holder. Disabling the component releases any hold and unhooks it from the PuzzleDirector; the next
+        /// LoadAndSettle brings the show back. Every other night ending here plays the real show.
+        /// </summary>
+        static void TurnOffNightFinaleShowForTest()
+        {
+            BoulleeNightFinale show = Object.FindAnyObjectByType<BoulleeNightFinale>(FindObjectsInactive.Include);
+            Assert.IsNotNull(show, "Level_C5_Monument has the N5 night finale show");
+            show.enabled = false;
+            Assert.IsFalse(NightFinaleShow.Busy);
+        }
+
         IEnumerator CompleteAt(Vector3 goal, bool night)
         {
             if (night) Night.SetTimeForTest(TimeOfDay.Night);
             Motor.Teleport(goal, Quaternion.identity);
-            yield return WaitUntil(() => Puzzle.State == PuzzleState.Complete, ChapterOutroDirector.MoveSeconds + 4f);
+            // the night ending first plays the N5 finale show (BoulleeNightFinale holds the completion for its Seconds)
+            float show = night ? BoulleeNightFinale.Seconds : 0f;
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Complete, show + ChapterOutroDirector.MoveSeconds + 4f);
+            if (night) Assert.IsTrue(BoulleeNightFinale.Active != null && BoulleeNightFinale.Active.HasPlayed, "the night finale show played");
             Assert.AreEqual(PuzzleState.Complete, Puzzle.State);
             Assert.AreEqual(night, Puzzle.NightEnding);
             yield return WaitUntil(() => Menu.ChapterCompleteVisible, 2f);
@@ -498,6 +516,8 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator NightFinale_HoldKeepsThePlayersView_LookOnly_ThenTheOutro()
         {
             yield return LoadAndSettle();
+            // this case drives the hold with its own holder, so the real N5 show is switched off (test switch)
+            TurnOffNightFinaleShowForTest();
             var show = new object();
             void Hold(GoalZone _) { if (Puzzle.NightEnding) NightFinaleShow.Hold(show); }
             Puzzle.Completed += Hold;
@@ -543,6 +563,8 @@ namespace NullSpace.Tests.PlayMode
             }
         }
 
+        /// <summary>The hold rules without the real show: its night parts switch the N5 finale off first (test switch,
+        /// <see cref="TurnOffNightFinaleShowForTest"/>); the real show's own wait is covered by <c>CompleteAt</c>.</summary>
         [UnityTest, AllowStuck("teleported to the goals")]
         public IEnumerator NightFinale_NoHoldNoWait_DayEndingNeverWaits_AndAForgottenHoldTimesOut()
         {
@@ -558,8 +580,9 @@ namespace NullSpace.Tests.PlayMode
             }
             finally { NightFinaleShow.Clear(); }
 
-            // no hold: the night ending goes straight to the outro
+            // no hold: with the real N5 show switched off (test switch), the night ending goes straight to the outro
             yield return LoadAndSettle();
+            TurnOffNightFinaleShowForTest();
             Night.SetTimeForTest(TimeOfDay.Night);
             Motor.Teleport(NightGoal, Quaternion.identity);
             yield return WaitUntil(() => Puzzle.State == PuzzleState.Completing, 2f);
@@ -567,8 +590,9 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(Puzzle.FinaleWatch);
             Assert.IsTrue(Puzzle.Outro.IsPlaying, "no show: no wait");
 
-            // a hold nobody releases: the result still comes up after MaxSeconds
+            // a hold nobody releases: the result still comes up after MaxSeconds (real N5 show switched off, test switch)
             yield return LoadAndSettle();
+            TurnOffNightFinaleShowForTest();
             var show = new object();
             void Hold(GoalZone _) { if (Puzzle.NightEnding) NightFinaleShow.Hold(show); }
             Puzzle.Completed += Hold;
