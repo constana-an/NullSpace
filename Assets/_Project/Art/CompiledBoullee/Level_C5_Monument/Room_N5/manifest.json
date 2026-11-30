@@ -1,21 +1,21 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_N5",
- "hash": "52501aa108ad9d6b02b709abb4a61ece0b13aceb0e88122d4701b08e233dd46c",
+ "hash": "33f2ba4cae23653251c87adfaba3e7eb099f9e99d3e25e9c6e7d074686954732",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "78e51a62636b4eeeadcf6745bcef1268e77d56975799f783df5a1461787da7fe",
+ "scriptVersion": "e3d02ee48e4cb803b03de677e3844ea4794eb33480ba67402f652ddfa0acb40f",
  "form": "cenotaphSphere",
  "lightmap": 2048,
  "texelsPerMetre": 16.0,
- "charts": 564,
+ "charts": 563,
  "lightMappedArea": 4211,
- "vertexLitArea": 176,
- "triangles": 22600,
+ "vertexLitArea": 199,
+ "triangles": 26830,
  "partTriangles": {
   "lm": 11139,
-  "vx": 3196,
-  "roof": 7353,
-  "roof_fx": 912
+  "vx": 5952,
+  "roof": 8563,
+  "roof_fx": 1176
  },
  "hiddenFixtures": [
   "N5_LandingS",
@@ -98,11 +98,38 @@
     -19.029
    ]
   },
+  "boredStars": 14,
+  "crown": 2,
   "shaft": {
    "x": -3.185,
    "y": 26.002,
    "z": -19.234,
    "half": 1.442
+  },
+  "starArc": 90,
+  "starChart": {
+   "points": [
+    0.0,
+    20.2034,
+    -1.6315,
+    0.0,
+    20.4209,
+    -1.733,
+    -0.62,
+    20.3847,
+    -1.7161,
+    0.62,
+    20.3847,
+    -1.7161,
+    -0.3,
+    20.6384,
+    -1.8344
+   ],
+   "normal": [
+    0.0,
+    0.42262,
+    0.90631
+   ]
   },
   "stars": 420,
   "sphere": {
@@ -110,9 +137,9 @@
    "centre": 20.0,
    "rings": 52,
    "segments": 128,
-   "cellsCut": 140,
+   "cellsCut": 245,
    "lowerFaces": 2155,
-   "upperFaces": 3307
+   "upperFaces": 3299
   },
   "clearBoxes": 3,
   "stoneFixtures": 57,
@@ -130,16 +157,16 @@
   ]
  },
  "bakeStats": {
-  "max": 8.650996208190918,
-  "p10": 0.010322900488972664,
-  "p50": 0.03724304214119911,
-  "p90": 0.12893174588680267,
-  "p99": 0.20608475804328918,
-  "invalid": 880
+  "max": 30.90085792541504,
+  "p10": 0.021976089105010033,
+  "p50": 0.07001780718564987,
+  "p90": 0.3155406713485718,
+  "p99": 0.9721109867095947,
+  "invalid": 893
  },
  "samples": 512,
- "bakeSeconds": 115.9,
- "totalSeconds": 118.6,
+ "bakeSeconds": 152.2,
+ "totalSeconds": 155.5,
  "realtimeSun": true,
  "shellSun": 0.3,
  "envFloor": 0.06,

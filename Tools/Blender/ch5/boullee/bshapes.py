@@ -838,9 +838,19 @@ def box_room(B, R, cfg):
         door_niche(B, R, wall, o, U, N, holes, cz - 0.01)
         for wh in whs:
             portals.append(window_reveal(B, R, o, U, N, wh))
+            if wall in cfg.get("windowSleeves", ()):
+                window_sleeve(B, R, o, U, N, wh, cfg.get("sleeveDepth", 0.7), cfg.get("sleeveSplay", 0.12), portals[-1])
             wins += 1
         for ah in ahs:
             portals.append(window_reveal(B, R, o, U, N, ah, frame=False))
+    n_court = court(B, R, cfg["court"]) if cfg.get("court") else 0
+    bp = cfg.get("backPanel")
+    if bp:
+        # C5M look pass (E5): a low pale panel behind the plate on a set-back dark foot; the light under its edge is the
+        # run-time BoulleePlateGlow (same x / half width). The player cannot enter this room: no collider needed.
+        x_, h_, t_ = bp["x"], bp["half"], bp.get("thick", 0.28)
+        _vbox(B["vx"], V((x_ + 0.06, -h_ + 0.06, 0)), V((x_ + t_ - 0.06, h_ - 0.06, 0.09)), "darkstone", skip=("-z", "+z"))
+        _vbox(B["vx"], V((x_, -h_, 0.09)), V((x_ + t_, h_, bp.get("height", 0.95))), "coping", skip=())
     ring_sweep(B["vx"], hx, hy, cz, cornice_profile(H - cz, cd), "cornice", step=0.3)
     if not R.ceiling:
         raise ValueError(f"{R.id}: box rooms need a ceiling (open rooms have no sky model yet)")
@@ -884,6 +894,8 @@ def box_room(B, R, cfg):
         lights.append(dict(kind="area", pos=(0, 0, 0.3), dir=(0, 0, 1), size=min(R.sx, R.sy) * 0.6,
                            power=cfg["bouncePower"], colour=(1.0, 0.90, 0.78)))
     report = dict(coffers=coffers, windows=wins, skylights=[k[4]["id"] for k in sky])
+    if n_court:
+        report["court"] = n_court
     wall_aps = [a["id"] for a in R.apertures if a.get("wall") != "Ceiling"]
     if wall_aps:
         report["wallApertures"] = wall_aps
@@ -1023,6 +1035,48 @@ def window_reveal(B, R, o, U, N, wh, frame=True):
         _cbox(vx, pt, U, Z, N, a0, a1, b0, b1, dm - fd, dm + fd, "band", ("front", "top", "bottom", "left", "right"))
     c = pt((u0 + u1) / 2, (v0 + v1) / 2, -t - 0.05)
     return dict(pos=tuple(c), size=max(u1 - u0, v1 - v0), shape="RECTANGLE", size_x=u1 - u0, size_y=v1 - v0, dir=tuple(-N))
+
+
+def court(B, R, c):
+    """C5M look pass (Ch5_Study_v1 §7, user chose A): what E1's east windows look out on. A ground plane, and under
+    each pavilion a fixed two-tier podium (it never scales: the pavilion grows and shrinks on it) with the footprints of
+    its three sizes cut into the upper tier as dark lines (outer wall faces at x1/2, x1, x2), so the change of size reads
+    against something that stays. cfg court {"ground": [x0, x1, z0, z1] Unity room-local, "groundY", "pavilions":
+    [[x, z], ...] room-local floor centres, "size": interior m at x1, "wall": m, "tiers": [[half, top y], ...], "line": m}.
+    Vertex-lit (the bake's own near-vertical sun); never a collider. Returns the pavilion count."""
+    vx = B["vx"]
+    gy = c.get("groundY", -0.65)
+    x0, x1, z0, z1 = c["ground"]
+    _vq(vx, [V((x0, z0, gy)), V((x1, z0, gy)), V((x1, z1, gy)), V((x0, z1, gy))], "court_ground", (0, 0, 1), step=3.0)
+    size, wall, lw = c.get("size", 8.0), c.get("wall", 0.25), c.get("line", 0.07)
+    tiers = c.get("tiers", [[10.5, -0.35], [9.5, -0.05]])
+    for (px, pz) in c["pavilions"]:
+        lo_y = gy
+        for (h, top) in tiers:
+            _vbox(vx, (px - h, pz - h, lo_y), (px + h, pz + h, top), "court_riser", skip=("-z", "+z"), step=1.0)
+            _vq(vx, [V((px - h, pz - h, top)), V((px + h, pz - h, top)), V((px + h, pz + h, top)), V((px - h, pz + h, top))],
+                "court_podium", (0, 0, 1), step=1.0)
+            lo_y = top
+        top = tiers[-1][1]
+        kerb = c.get("kerb", 0.12)     # raised dark kerbs: a flat line vanishes from E1's eye height at 10-20 m
+        for k in (0.5, 1.0, 2.0):
+            o_, i_ = (size / 2 + wall) * k, (size / 2 + wall) * k - lw
+            for (a0, a1, b0, b1) in ((-o_, o_, -o_, -i_), (-o_, o_, i_, o_), (-o_, -i_, -i_, i_), (i_, o_, -i_, i_)):
+                _vbox(vx, (px + a0, pz + b0, top), (px + a1, pz + b1, top + kerb), "court_line", skip=("-z",), step=2.0)
+    return len(c["pavilions"])
+
+
+def window_sleeve(B, R, o, U, N, wh, depth, splay, portal):
+    """C5M look pass (E1): the window's reveals carried on outside the wall as a deep, slightly splayed embrasure. The
+    window's sky portal moves to its outer end."""
+    u0, u1, v0, v1, w = wh
+    Z, U, N, P0, t = V((0, 0, 1)), V(U), V(N), V(o), R.t
+    I = [P0 + U * u + Z * v + N * t for (u, v) in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]
+    O = [P0 + U * u + Z * v + N * (t + depth) for (u, v) in ((u0 - splay, v0), (u1 + splay, v0), (u1 + splay, v1 + splay), (u0 - splay, v1 + splay))]
+    for k, (n, key) in enumerate(((Z, "plinth"), (-U, "riser"), (-Z, "riser"), (U, "riser"))):    # darker than the room: depth
+        _vq(B["vx"], [I[k], I[(k + 1) % 4], O[(k + 1) % 4], O[k]], key, n)
+    portal["pos"] = tuple(sum(O, V()) / 4 + N * 0.05)
+    portal["size_x"], portal["size_y"] = u1 - u0 + 2 * splay, v1 - v0 + splay
 
 
 def skylight_shaft(B, H, k, throat, cfg=None):
@@ -3656,6 +3710,155 @@ def _box_in(p, lo, hi, E=1e-7):
     return all(lo[k] - E < p[k] < hi[k] + E for k in range(3))
 
 
+def bored_stars(cfg, level, R, rel, C, RS, in_clear, in_solid, *axes):
+    """C5M look pass (N5): a dozen star holes as real bores (cfg boredStars {"count", "aim": [x, y, z] Unity room-local:
+    the point on the stair they are drilled toward, "az": [lo, hi] / "el": [lo, hi] degrees from aim (0 = +z), "radius",
+    "depth", "core", "gap": degrees between them}). Returns [(centre, axis out, side planes, radius)]."""
+    b = cfg.get("boredStars")
+    if not b:
+        return []
+    import random
+    rng = random.Random(cfg.get("starSeed", 5) + 41)
+    aim = V((b["aim"][0], b["aim"][2], b["aim"][1]))
+    cone = math.cos(math.radians(cfg.get("starCone", 16.0)))
+    cones = []
+    for fg in level.get("figures", []):
+        eye = rel(_u2b(fg["eye"]))
+        if abs(eye.x) < R.sx / 2 and abs(eye.y) < R.sy / 2 and 0 < eye.z < R.H:
+            cones.append((eye, (rel(_u2b(fg["lookAt"])) - eye).normalized()))
+    r, out = b.get("radius", 0.18), []
+    gap = math.cos(math.radians(b.get("gap", 6.0)))
+    for _ in range(4000):
+        if len(out) >= b.get("count", 14):
+            break
+        a, e = math.radians(rng.uniform(*b["az"])), math.radians(rng.uniform(*b["el"]))
+        d = V((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)))
+        m = aim - C
+        q = m.dot(d)
+        c = aim + d * (-q + math.sqrt(q * q - m.dot(m) + RS * RS))
+        nd = (c - C).normalized()
+        if in_clear(c) or in_solid(c) or any(nd.dot(x) > math.cos(math.radians(11.0)) for ax in axes for x in ax):
+            continue
+        if any((c - ey).normalized().dot(v) > cone for (ey, v) in cones) or any(d.dot(o[1]) > gap for o in out):
+            continue
+        t1 = d.orthogonal().normalized()
+        t2 = d.cross(t1)
+        planes = []
+        for k in range(8):
+            th = 2 * math.pi * (k + 0.5) / 8
+            m_ = t1 * math.cos(th) + t2 * math.sin(th)
+            planes.append((m_, m_.dot(c) + r * math.cos(math.pi / 8)))
+        out.append((c, d, planes, r))
+    if len(out) < b.get("count", 14):
+        raise ValueError(f"{R.id}: only {len(out)} bored stars fit")
+    return out
+
+
+def draw_bore(vx, rfx, c, d, r, C, RS, b):
+    """One bored star: its dark octagonal wall and back, and a small bright core near the back (the rim hides a little of
+    it as the player climbs the stair)."""
+    depth, core = b.get("depth", 0.5), b.get("core", 0.06)
+    t1 = d.orthogonal().normalized()
+    t2 = d.cross(t1)
+    ring = lambda rad, off: [c + (t1 * math.cos(2 * math.pi * k / 8) + t2 * math.sin(2 * math.pi * k / 8)) * rad + d * off for k in range(8)]
+    front = []
+    for p_ in ring(r, 0.0):                      # the mouth follows the sphere
+        m = p_ - C
+        q = m.dot(d)
+        front.append(p_ + d * (-q + math.sqrt(max(0.0, q * q - m.dot(m) + RS * RS)) - 0.01))
+    back = ring(r, depth)
+    for k in range(8):
+        k2 = (k + 1) % 8
+        _vq(vx, [front[k], front[k2], back[k2], back[k]], "bore", (c - (front[k] + front[k2]) / 2).normalized())
+    vx.poly(back, "bore", [(0, 0)] * 8, -d, P.VERTEX)
+    rfx.poly(ring(core, depth - 0.02), "star", [(0, 0)] * 8, -d, P.EMISSIVE)
+
+
+def sphere_crown(roof, vx, C, RS, phi0, n):
+    """C5M look pass (N5): the pole's last courses as one round stone with a thin dark joint round it. Its texture and its
+    light-map chart are the plan projection, so nothing converges on the pole."""
+    th1 = math.pi / 2 - phi0
+    joint = 0.035 / RS
+    at = lambda th, i, rad=RS: C + V((math.sin(th) * math.cos(2 * math.pi * i / n), math.sin(th) * math.sin(2 * math.pi * i / n), math.cos(th))) * rad
+    span = P.tile("crown")[0]
+    uvf = lambda p_: ((p_.x - C.x) / span, (p_.y - C.y) / span)
+    rows = 5
+    for k in range(rows):
+        ta, tb = (th1 - joint) * k / rows, (th1 - joint) * (k + 1) / rows
+        for i in range(n):
+            pts = [at(tb, i), at(tb, i + 1), at(ta, i + 1), at(ta, i)] if k else [at(tb, i), at(tb, i + 1), at(0.0, 0)]
+            roof.poly(pts, "crown", [uvf(p_) for p_ in pts], (C - pts[0]).normalized(), P.BAKED, ("crown",),
+                      [(p_.x - C.x, p_.y - C.y) for p_ in pts])
+    deep = RS + 0.10
+    for i in range(n):
+        for (pts, nrm) in (([at(th1, i, deep), at(th1, i + 1, deep), at(th1 - joint, i + 1, deep), at(th1 - joint, i, deep)], (C - at(th1, i)).normalized()),
+                           ([at(th1, i), at(th1, i + 1), at(th1, i + 1, deep), at(th1, i, deep)], (at(0.0, 0) - at(th1, i)).normalized()),
+                           ([at(th1 - joint, i), at(th1 - joint, i + 1), at(th1 - joint, i + 1, deep), at(th1 - joint, i, deep)], (at(th1, i) - at(0.0, 0)).normalized())):
+            vx.poly(pts, "bore", [(0, 0)] * 4, nrm, P.VERTEX)
+
+
+def star_chart(vx, lo, hi, sc):
+    """C5M look pass (N5): a tilted brass star map in relief at the far (-z) edge of the star disc's top: a dark plate,
+    raised rings, meridians and the lines between the five stars, a raised boss at each star (the lights are run-time:
+    Rendering/BoulleeStarChart). cfg starChart {"block", "width", "height", "tilt", "inset", "stars": [[u, v], ...] in the
+    level's nightStars order, "lines": [[i, j], ...]}. Returns the stars' positions and the normal, Unity room-local."""
+    W, Hh, tilt = sc.get("width", 2.4), sc.get("height", 1.7), math.radians(sc.get("tilt", 25.0))
+    U = V((-1, 0, 0))                                     # to the right as seen from the bridge (looking toward -z)
+    Up = V((0, -math.sin(tilt), math.cos(tilt)))
+    n = V((0, math.cos(tilt), math.sin(tilt)))
+    O = V(((lo.x + hi.x) / 2, lo.y + sc.get("inset", 0.75), hi.z))
+    at = lambda u, v, d=0.0: O + U * u + Up * v + n * d
+    th = 0.14
+    quad = lambda pts, key, nrm: _vq(vx, pts, key, nrm, 0.4)
+    quad([at(-W / 2, 0), at(W / 2, 0), at(W / 2, Hh), at(-W / 2, Hh)], "brass_dark", n)
+    quad([at(-W / 2, 0, -th), at(W / 2, 0, -th), at(W / 2, Hh, -th), at(-W / 2, Hh, -th)], "brass_dark", -n)
+    quad([at(-W / 2, Hh), at(W / 2, Hh), at(W / 2, Hh, -th), at(-W / 2, Hh, -th)], "brass_bright", Up)
+    for sgn in (-1, 1):
+        x = sgn * W / 2
+        quad([at(x, 0), at(x, Hh), at(x, Hh, -th), at(x, 0, -th)], "brass_dark", U * sgn)
+
+    def ribbon(a, b, w, h):
+        a, b = V((a[0], a[1], 0)), V((b[0], b[1], 0))
+        s_ = (b - a).normalized()
+        s_ = V((-s_.y, s_.x, 0)) * w / 2
+        A, B_, C_, D_ = a - s_, b - s_, b + s_, a + s_
+        quad([at(q.x, q.y, h) for q in (A, B_, C_, D_)], "brass_bright", n)
+        for (p_, q_, sg) in ((A, B_, -1), (D_, C_, 1)):
+            quad([at(p_.x, p_.y, 0), at(q_.x, q_.y, 0), at(q_.x, q_.y, h), at(p_.x, p_.y, h)], "brass_bright",
+                 (U * s_.x + Up * s_.y).normalized() * sg)
+
+    cu, cv = 0.0, Hh / 2
+    for rad in (0.34, 0.58, 0.80):
+        k_ = 48
+        ring = [(cu + rad * math.cos(2 * math.pi * i / k_), cv + rad * math.sin(2 * math.pi * i / k_)) for i in range(k_)]
+        for i in range(k_):
+            ribbon(ring[i], ring[(i + 1) % k_], 0.022, 0.018)
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        ribbon((cu + 0.34 * math.cos(a), cv + 0.34 * math.sin(a)), (cu + 0.80 * math.cos(a), cv + 0.80 * math.sin(a)), 0.010, 0.010)
+    for (x0, y0, x1, y1) in ((-1, 0, 1, 0), (1, 0, 1, 1), (1, 1, -1, 1), (-1, 1, -1, 0)):
+        m_ = 0.06
+        f = lambda sx_, sy_: (sx_ * (W / 2 - m_), m_ if sy_ == 0 else Hh - m_)
+        ribbon(f(x0, y0), f(x1, y1), 0.035, 0.022)
+    stars = sc["stars"]
+    for (i, j) in sc.get("lines", []):
+        ribbon(stars[i], stars[j], 0.016, 0.026)
+    pts = []
+    for (u, v) in stars:
+        k_ = 10
+        for (rad, h, rad2, h2) in ((0.085, 0.0, 0.065, 0.034),):
+            lo_ = [at(u + rad * math.cos(2 * math.pi * i / k_), v + rad * math.sin(2 * math.pi * i / k_), h) for i in range(k_)]
+            hi_ = [at(u + rad2 * math.cos(2 * math.pi * i / k_), v + rad2 * math.sin(2 * math.pi * i / k_), h2) for i in range(k_)]
+            for i in range(k_):
+                a = 2 * math.pi * (i + 0.5) / k_
+                quad([lo_[i], lo_[(i + 1) % k_], hi_[(i + 1) % k_], hi_[i]], "brass_bright",
+                     (U * math.cos(a) + Up * math.sin(a) + n).normalized())
+            vx.poly(hi_, "brass_bright", [(0, 0)] * k_, n, P.VERTEX)
+        q = at(u, v, 0.036)
+        pts += [round(q.x, 4), round(q.z, 4), round(q.y, 4)]
+    return dict(points=pts, normal=[round(n.x, 5), round(n.z, 5), round(n.y, 5)])
+
+
 def cenotaph_sphere(B, R, cfg):
     """C5M (Level_C5_Monument N5, Boullee's Cenotaph for Newton): a dark stone sphere filling the 40 m gameplay cube,
     pierced by small star holes and one bright oculus (the gameplay light: the coffer the sun crosses on its way to the
@@ -3918,6 +4121,10 @@ def cenotaph_sphere(B, R, cfg):
         top_key = ("hall_floor" if central else ("tread" if is_stair else ("coping" if kind == "caster" else
                    ("tread" if kind == "post" else "bank_floor"))))
         side_key = "riser" if is_stair else ("plinth" if kind in ("caster", "post") else "pit")
+        if bid in cfg.get("paleBlocks", ()):
+            # C5M look pass (N5 by day): the star disc read as a black board hanging over the stair; it is a pale
+            # honed canopy stone like the crown (the night look keeps the dark stone: its own entry)
+            top_key, side_key = "coping", "crown"
         uvf = rings_uv if top_key == "hall_floor" else None
         sz = hi - lo
         # top
@@ -4013,9 +4220,15 @@ def cenotaph_sphere(B, R, cfg):
             report["moonWindow"] = dict(row=moon_ij[0], column=moon_ij[1], cells=moon_ij[2],
                                         phi=round(math.degrees(mhp), 2),
                                         hit=[round(mhit.x, 3), round(mhit.z, 3), round(mhit.y, 3)])
+    bores = bored_stars(cfg, level, R, rel, C, RS, in_clear, in_solid,
+                        [(hit - C).normalized()] if hit_ij else [], [(mhit - C).normalized()] if moon_ij else [])
+    report["boredStars"] = len(bores)
+    crown_rows = int(cfg.get("crown", 0))
+    if crown_rows and any(j >= NR - crown_rows for (j, _) in hole):
+        raise ValueError(f"{R.id}: the crown meets an opening")
     cut = 0
     lower = upper = 0
-    for j in range(NR):
+    for j in range(NR - crown_rows):
         pm = (phi(j) + phi(j + 1)) / 2
         rm = RS * math.cos(pm)
         n_rep = max(1, round(2 * math.pi * rm / t_u))
@@ -4034,6 +4247,20 @@ def cenotaph_sphere(B, R, cfg):
                 pieces = nxt
                 if not pieces:
                     break
+            for (bc, ba, planes, br) in bores:
+                if (bc - sum(q, V()) / 4).length > br + 1.5:
+                    continue
+                nxt = []
+                for pc in pieces:
+                    rest = pc
+                    for (m_, d_m) in planes:
+                        out_ = _clip_half(rest, -m_, -d_m)
+                        if out_:
+                            nxt.append(out_)
+                        rest = _clip_half(rest, m_, d_m)
+                        if not rest:
+                            break
+                pieces = nxt
             if len(pieces) != 1 or len(pieces[0]) != 4:
                 cut += 1
             cz_ = sum((p_.z for p_ in q), 0.0) / 4
@@ -4055,6 +4282,11 @@ def cenotaph_sphere(B, R, cfg):
                     upper += 1
                 else:
                     lower += 1
+    for (bc, ba, planes, br) in bores:
+        draw_bore(vx, rfx, bc, ba, br, C, RS, cfg["boredStars"])
+    if crown_rows:
+        sphere_crown(roof, vx, C, RS, phi(NR - crown_rows), NS)
+        report["crown"] = crown_rows
     # the oculus' throat (along the sun) and its sky; at night the moon window's too (shorter: it opens low on the
     # south, toward the cube's wall)
     apertures_ = []
@@ -4184,6 +4416,77 @@ def cenotaph_sphere(B, R, cfg):
         sq = [p_ + (t1 * a + t2 * b) * s_ / 2 for (a, b) in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         rfx.poly(sq, "star", [(0, 0)] * 4, -d_, P.EMISSIVE)
         stars += 1
+
+    # C5M look pass (2026-11-29, user: "walking to the crank you see a lit lid, then the star holes bending over it"):
+    # cfg starArc {"from": [x, y, z], "to": [x, y, z] (Unity room-local points the arc starts / ends toward, seen from
+    # the sphere's centre), "count", "size": [lo, hi], "jitter": degrees}: a band of star holes along the great circle
+    # from above the sarcophagus over toward the entrance (same exclusions as the field above)
+    arc = cfg.get("starArc")
+    if arc:
+        arng = random.Random(cfg.get("starSeed", 5) + 17)
+        d0 = (V((arc["from"][0], arc["from"][2], arc["from"][1])) - C).normalized()
+        d1 = (V((arc["to"][0], arc["to"][2], arc["to"][1])) - C).normalized()
+        a_lo, a_hi = arc.get("size", [0.07, 0.15])
+        jit = math.radians(arc.get("jitter", 2.5))
+        n_arc = arc.get("count", 60)
+        om = math.acos(max(-1.0, min(1.0, d0.dot(d1))))
+        placed = 0
+        for k in range(n_arc * 3):
+            if placed >= n_arc:
+                break
+            t = (k + arng.random()) / (n_arc * 3)
+            d_ = (d0 * math.sin((1 - t) * om) + d1 * math.sin(t * om)) / max(math.sin(om), 1e-6)
+            t1 = d_.orthogonal().normalized()
+            t2 = d_.cross(t1).normalized()
+            d_ = (d_ + t1 * arng.gauss(0, jit) + t2 * arng.gauss(0, jit)).normalized()
+            if arng.random() > 0.4:
+                continue
+            p_ = C + d_ * (RS - 0.012)
+            if in_clear(p_ + d_ * 0.05) or in_solid(p_):
+                continue
+            if oc_dir is not None and d_.dot(oc_dir) > math.cos(math.radians(9.0)):
+                continue
+            if moon_ij and d_.dot((mhit - C).normalized()) > math.cos(math.radians(9.0)):
+                continue
+            if any((p_ - e).normalized().dot(v) > cone for (e, v) in cones):
+                continue
+            s_ = a_lo + (a_hi - a_lo) * arng.random() ** 2
+            t1 = d_.orthogonal().normalized()
+            t2 = d_.cross(t1).normalized()
+            sq = [p_ + (t1 * a + t2 * b) * s_ / 2 for (a, b) in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            rfx.poly(sq, "star", [(0, 0)] * 4, -d_, P.EMISSIVE)
+            placed += 1
+        report["starArc"] = placed
+
+    # C5M look pass: cfg discGlow {"block": id, "ring": m, "count", "size", "rim": m}: the night's brightest point, the
+    # star disc the last bridge climbs to: a ring of star points under it and a thin glowing rim round its top (flush
+    # emissive, 3 mm off its faces; the block's collider is the level's)
+    dg = cfg.get("discGlow")
+    if dg:
+        for (bid, lo, hi, kind) in blocks:
+            if bid != dg["block"]:
+                continue
+            c_ = (lo + hi) / 2
+            n_d, rr, sz = dg.get("count", 24), dg.get("ring", 1.1), dg.get("size", 0.08)
+            for k in range(n_d):
+                a = 2 * math.pi * k / n_d
+                q = V((c_.x + rr * math.cos(a), c_.y + rr * math.sin(a), lo.z - 0.003))
+                h_ = sz / 2 * (1.0 if k % 3 else 1.6)
+                B["fx"].poly([q + V((-h_, -h_, 0)), q + V((-h_, h_, 0)), q + V((h_, h_, 0)), q + V((h_, -h_, 0))],
+                             "star", [(0, 0)] * 4, (0, 0, -1), P.EMISSIVE)
+            rim = dg.get("rim", 0.0)
+            if rim > 0:
+                z_ = hi.z + 0.003
+                for (a0, a1, b0, b1) in ((lo.x, hi.x, lo.y, lo.y + rim), (lo.x, hi.x, hi.y - rim, hi.y),
+                                         (lo.x, lo.x + rim, lo.y + rim, hi.y - rim), (hi.x - rim, hi.x, lo.y + rim, hi.y - rim)):
+                    B["fx"].poly([V((a0, b0, z_)), V((a1, b0, z_)), V((a1, b1, z_)), V((a0, b1, z_))], "star",
+                                 [(0, 0)] * 4, (0, 0, 1), P.EMISSIVE)
+            report["discGlow"] = dg["block"]
+
+    sc = cfg.get("starChart")
+    if sc:
+        (lo, hi), = [(lo, hi) for (bid, lo, hi, kind) in blocks if bid == sc["block"]]
+        report["starChart"] = star_chart(vx, lo, hi, sc)
 
     # bake-only stand-ins for the run-time props: the mirror and its crank
     for mm in mirrors:

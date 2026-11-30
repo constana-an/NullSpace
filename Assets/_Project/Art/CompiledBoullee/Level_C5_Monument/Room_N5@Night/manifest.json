@@ -1,21 +1,22 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_N5@Night",
- "hash": "e4d5739ec1519f1c94cb4150f048b43611cbbe8ebdc90360737f980314c931ab",
+ "hash": "737f2e47e08bd265be135ace64a7c208573b84a3f1af7280fde771316ee0a9c7",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "78e51a62636b4eeeadcf6745bcef1268e77d56975799f783df5a1461787da7fe",
+ "scriptVersion": "e3d02ee48e4cb803b03de677e3844ea4794eb33480ba67402f652ddfa0acb40f",
  "form": "cenotaphSphere",
  "lightmap": 2048,
  "texelsPerMetre": 16.0,
- "charts": 568,
+ "charts": 567,
  "lightMappedArea": 4208,
- "vertexLitArea": 176,
- "triangles": 21902,
+ "vertexLitArea": 199,
+ "triangles": 25992,
  "partTriangles": {
   "lm": 11133,
-  "vx": 3196,
-  "roof": 7361,
-  "roof_fx": 212
+  "vx": 5952,
+  "fx": 40,
+  "roof": 8571,
+  "roof_fx": 296
  },
  "hiddenFixtures": [
   "N5_LandingS",
@@ -109,6 +110,8 @@
     -19.15
    ]
   },
+  "boredStars": 14,
+  "crown": 2,
   "shaft": {
    "x": -3.185,
    "y": 26.002,
@@ -125,15 +128,40 @@
    "z": -21.178,
    "half": 1.387
   },
+  "discGlow": "N5_StarDisc",
+  "starChart": {
+   "points": [
+    0.0,
+    20.2034,
+    -1.6315,
+    0.0,
+    20.4209,
+    -1.733,
+    -0.62,
+    20.3847,
+    -1.7161,
+    0.62,
+    20.3847,
+    -1.7161,
+    -0.3,
+    20.6384,
+    -1.8344
+   ],
+   "normal": [
+    0.0,
+    0.42262,
+    0.90631
+   ]
+  },
   "stars": 0,
   "sphere": {
    "radius": 19.75,
    "centre": 20.0,
    "rings": 52,
    "segments": 128,
-   "cellsCut": 134,
+   "cellsCut": 239,
    "lowerFaces": 2152,
-   "upperFaces": 3307
+   "upperFaces": 3299
   },
   "clearBoxes": 3,
   "stoneFixtures": 57,
@@ -152,16 +180,16 @@
   "night": true
  },
  "bakeStats": {
-  "max": 12.960219383239746,
-  "p10": 0.012242390774190426,
-  "p50": 0.05396302416920662,
-  "p90": 0.16194353997707367,
-  "p99": 0.27572381496429443,
-  "invalid": 5955
+  "max": 27.860294342041016,
+  "p10": 0.01617921143770218,
+  "p50": 0.06071758270263672,
+  "p90": 0.20636442303657532,
+  "p99": 0.5708686709403992,
+  "invalid": 5991
  },
  "samples": 512,
- "bakeSeconds": 111.2,
- "totalSeconds": 113.7,
+ "bakeSeconds": 157.6,
+ "totalSeconds": 162.0,
  "realtimeSun": true,
  "night": true,
  "shellSun": 0.3,

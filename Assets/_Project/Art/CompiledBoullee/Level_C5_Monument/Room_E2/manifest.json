@@ -1,20 +1,20 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_E2",
- "hash": "f43217e8a7f4b8cad8d948b59f5f65a7cef3380968c53d9eda7cf2a9b85d9a1c",
+ "hash": "453b84c4094e12c31e84ab36eb69765bca65948e46b8fea19204df9f575aa444",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "78e51a62636b4eeeadcf6745bcef1268e77d56975799f783df5a1461787da7fe",
- "dynamicVersion": "99d26751f94db4ee4a145c24e0d84bcc2fae63f750f0b0f69fa27d17b08af95f",
+ "scriptVersion": "e3d02ee48e4cb803b03de677e3844ea4794eb33480ba67402f652ddfa0acb40f",
+ "dynamicVersion": "2ec692b22aeb3665569ac7b81c3a9d374b415068b96c7dc1227dbbf3e9b449ec",
  "form": "rtScaleRoom",
  "lightmap": 512,
- "texelsPerMetre": 16.0,
- "charts": 6,
- "lightMappedArea": 248,
- "vertexLitArea": 122,
- "triangles": 6726,
+ "texelsPerMetre": 14.79,
+ "charts": 28,
+ "lightMappedArea": 624,
+ "vertexLitArea": 126,
+ "triangles": 6964,
  "partTriangles": {
-  "lm": 240,
-  "vx": 6468,
+  "lm": 340,
+  "vx": 6606,
   "fx": 18
  },
  "hiddenFixtures": [
@@ -36,6 +36,7 @@
   "windows": 0,
   "skylights": [],
   "stoneFixtures": 1,
+  "exterior": "graze",
   "lantern": [
    0.0,
    4.956,
@@ -44,11 +45,11 @@
  },
  "bakeStats": {
   "max": 1.0,
-  "p10": 0.6047725677490234,
-  "p50": 0.985744297504425,
+  "p10": 0.7739514708518982,
+  "p50": 1.0,
   "p90": 1.0,
   "p99": 1.0,
-  "invalid": 11615
+  "invalid": 11244
  },
  "bakeType": "AO",
  "dynamic": true,
@@ -127,6 +128,21 @@
    "dx": 0.26827273477386465,
    "dy": -0.9633430021425139,
    "dz": 0.0
+  },
+  {
+   "x": 5.2,
+   "y": 2.2,
+   "z": 1.05,
+   "r": 1.0,
+   "g": 0.86,
+   "b": 0.66,
+   "intensity": 10.0,
+   "soft": 1.0,
+   "range": 10.0,
+   "spot": 1.0,
+   "dx": -0.9975483505002988,
+   "dy": -0.04013125547989708,
+   "dz": 0.05733036497128154
   }
  ],
  "rtAmbient": [
@@ -139,7 +155,18 @@
   0.03,
   0.024
  ],
+ "rtExterior": [
+  -0.5519351655665025,
+  0.6422518290228392,
+  -0.5318647959095387,
+  0.6,
+  0.54,
+  0.45,
+  0.16,
+  0.17,
+  0.19
+ ],
  "samples": 512,
- "bakeSeconds": 3.2,
- "totalSeconds": 3.4
+ "bakeSeconds": 8.3,
+ "totalSeconds": 8.8
 }

@@ -136,6 +136,7 @@ namespace NullSpace.EditorTools
             PaintLooks(ctx);                                       // C5M P7: the night bridge fragments' thin, dim paint
             StyleObjects(ctx);                                     // C5M I4: boxes in light stone
             StyleD1ReturnLift(ctx);                                // C5M I6: flush basalt plinth + unlit status inlay
+            BoulleeLookPass.Decorate(ctx, compiledRooms);          // C5M look pass (2026-11-29), its own class
             Debug.Log($"[BoulleeLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count})");
         }
 
@@ -699,6 +700,21 @@ namespace NullSpace.EditorTools
             mat.SetVector("_RtAmbient", m.dynamic ? Rgb(m.rtAmbient) : Vector4.zero);
             mat.SetVector("_RtBounce", m.dynamic ? Rgb(m.rtBounce) : Vector4.zero);
             mat.SetFloat("_RtLampCount", n);
+            // C5M look pass: the outside faces (finish EXTERIOR) of a pavilion seen from E1's windows
+            float[] ex = m.dynamic ? m.rtExterior : null;
+            if (ex != null && ex.Length >= 9)
+            {
+                Vector3 sd = geometry.TransformDirection(new Vector3(ex[0], ex[1], ex[2])).normalized;
+                mat.SetVector("_RtExtSun", new Vector4(sd.x, sd.y, sd.z, 0f));
+                mat.SetVector("_RtExtSunC", new Vector4(ex[3], ex[4], ex[5], 0f));
+                mat.SetVector("_RtExtSky", new Vector4(ex[6], ex[7], ex[8], 0f));
+            }
+            else
+            {
+                mat.SetVector("_RtExtSun", new Vector4(0f, 1f, 0f, 0f));
+                mat.SetVector("_RtExtSunC", Vector4.zero);
+                mat.SetVector("_RtExtSky", Vector4.zero);
+            }
             // object units per room-local metre (the shell's import scale; the room is at scale 1 while it is built)
             float k = shell.InverseTransformVector(geometry.TransformVector(Vector3.right)).magnitude;
             for (int i = 0; i < MaxRtLamps; i++)
@@ -1985,6 +2001,9 @@ namespace NullSpace.EditorTools
             public RtLamp[] rtLamps;
             public float[] rtAmbient;
             public float[] rtBounce;
+            /// <summary>C5M look pass (2026-11-29): a run-time room's outside (bdynamic.exterior): direction to its sun
+            /// (room-local Unity), sun rgb, sky rgb (9 floats), or empty.</summary>
+            public float[] rtExterior;
             public ReportData report = new ReportData();
         }
 
@@ -2004,6 +2023,16 @@ namespace NullSpace.EditorTools
             public Shaft moonShaft = new Shaft();
             public Pit pit = new Pit();
             public Dome dome = new Dome();
+            public StarChart starChart = new StarChart();
+
+            /// <summary>C5M look pass (N5): the brass star map's stars (room-local Unity xyz, in nightStars order) and its
+            /// normal. Empty = none.</summary>
+            [Serializable]
+            public sealed class StarChart
+            {
+                public float[] points;
+                public float[] normal;
+            }
 
             /// <summary>A8: a dome that closes over the hall: its rings (Room.fbx "DomeRing_NN", pivot on the dome centre),
             /// room-local centre height, radius, oculus elevation, floor radius. JsonUtility gives a default instance

@@ -66,6 +66,9 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         _RtLampCount ("C5M run-time lamps used", Float) = 0
         _RtAmbient ("C5M run-time ambient (linear rgb)", Vector) = (0, 0, 0, 0)
         _RtBounce ("C5M run-time bounce from the current floor (linear rgb)", Vector) = (0, 0, 0, 0)
+        _RtExtSun ("C5M look pass: run-time room's outside, direction to its sun (world)", Vector) = (0, 1, 0, 0)
+        _RtExtSunC ("C5M look pass: outside sun radiance (linear rgb)", Vector) = (0, 0, 0, 0)
+        _RtExtSky ("C5M look pass: outside sky (linear rgb)", Vector) = (0, 0, 0, 0)
         _RtLampP0 ("Lamp 0 position (object), range", Vector) = (0, 0, 0, 1)
         _RtLampC0 ("Lamp 0 colour x intensity, softness^2", Vector) = (0, 0, 0, 0)
         _RtLampD0 ("Lamp 0 direction (object), spot", Vector) = (0, -1, 0, 0)
@@ -145,6 +148,9 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             half _RtLampCount;
             float4 _RtAmbient;
             float4 _RtBounce;
+            float4 _RtExtSun;
+            float4 _RtExtSunC;
+            float4 _RtExtSky;
             float4 _RtLampP0, _RtLampC0, _RtLampD0;
             float4 _RtLampP1, _RtLampC1, _RtLampD1;
             float4 _RtLampP2, _RtLampC2, _RtLampD2;
@@ -350,7 +356,12 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     // A11 (Ch5_A11_Plan P3.7): while the dome is open the oculus disc (opaque, at 36 m) hid the moon's
                     // glow and the Milky Way drawn at infinity behind it as a dark disc; the open sky shows the same stars
                     if (_SkyYieldsToMoon > 0.5 && _BoulleeDomeMoon.w > 0.002) discard;
-                    return half4(input.tint * _UnlitLight, 1);
+                    // C5M look pass (W3): the sky in a turning room's slit is dim until the slit faces the light outside
+                    // (_RtExtSun, fixed in the world); the bright line round its outer edge is a plain unlit key
+                    half facing = 1.0h;
+                    if (_RtRoom > 0.5 && input.uvTex.w > 4.5)
+                        facing = lerp(0.16h, 1.0h, (half)smoothstep(0.60, 0.78, dot(-normalize(input.normalWS), normalize(_RtExtSun.xyz))));
+                    return half4(input.tint * (_UnlitLight * facing), 1);
                 }
                 uint strip = (uint)_BoulleePerfStrip;
                 half4 tex = (strip & 8u) ? half4(_TexMean.xxx, 0.7h) : Texture(input.id.x, input.uvTex.xy);
@@ -358,7 +369,10 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 half rough = tex.a;
                 float finish = input.uvTex.w;
                 bool polished = finish > 0.5 && finish < 1.5;
-                bool pit = finish > 2.5;                                                   // A5: rough, no reflection
+                bool pit = finish > 2.5 && finish < 3.5;                                   // A5: rough, no reflection
+                bool outside = finish > 3.5 && finish < 4.5;
+                bool slit = finish > 4.5;                                                  // C5M look pass: W3's slit reveals
+                //                                              // C5M look pass: a run-time room's outside
                 if (polished) rough = min(rough, _PolishRoughness + tex.a * 0.5h);
                 else if (pit) rough = max(rough, 0.9h);
                 else if (finish > 1.5) rough *= 0.85h;                                    // honed
@@ -388,6 +402,15 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     if (count > 3) lit += RtLamp(_RtLampP3, _RtLampC3, _RtLampD3, po, no, ngo);
                     if (count > 4) lit += RtLamp(_RtLampP4, _RtLampC4, _RtLampD4, po, no, ngo);
                     if (count > 5) lit += RtLamp(_RtLampP5, _RtLampC5, _RtLampD5, po, no, ngo);
+                    // C5M look pass: the pavilion's outside takes its own sun and sky (the room's lamps are inside)
+                    if (outside)
+                    {
+                        float3 Ls = normalize(_RtExtSun.xyz);
+                        float sdl = saturate(min(dot(n, Ls), dot(ng, Ls) + 0.15));
+                        lit = _RtExtSky.rgb * (0.62 + 0.38 * saturate(ng.y)) + _RtExtSunC.rgb * sdl;
+                    }
+                    // the slit's reveals also take the light outside, which stays put while the room (and its edge) turns
+                    if (slit) lit += _RtExtSunC.rgb * saturate(dot(ng, normalize(_RtExtSun.xyz)));
                     light = (half3)(lit * ao);
                 }
                 // baked light has no direction: the bevel catches light as if from above (oculus / skylight / lamp),

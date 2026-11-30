@@ -335,6 +335,13 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 // A11 (lead review of iter4): the slab is the shadow continuing across the pit, so it is as bright as the
                 // banks' floor in the pier's shadow (the baked bounce of the sunlit hall), not a black strip
                 slab *= lightFloor ? _MainLightColor.rgb * 0.6h + ambient : (ambient + _MainLightColor.rgb * 0.05h) * _ShadeGain;
+                // look pass (2026-11-29), one rule for both bridges: a shadow bridge is stone with its grain and a visible
+                // thickness (below); a light bridge is a lit face that runs the way its light travels
+                if (lightFloor && dot(l.xz, l.xz) > 1e-4)
+                {
+                    float2 ld = normalize(l.xz);
+                    slab *= 0.84h + 0.32h * (half)Noise(float2(dot(p.xz, float2(-ld.y, ld.x)) * 4.0, dot(p.xz, ld) * 0.3));
+                }
                 if (night) slab = max(slab, _NightStone.rgb * lerp(1.0h, value, 0.5h) * joint);
                 // the walkable boundary: a thin cool Fresnel line on the slab side (stronger at grazing angles)
                 half graze = 0.45h + 0.55h * pow(1.0h - saturate(abs(view.y)), 2.0h);
@@ -380,7 +387,7 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 // does not paint an orange floor at walkway height (the pit must read deep, review ①)
                 half3 haze = lightFloor ? half3(0.03h, 0.03h, 0.035h)
                                         : _HazeColor.rgb * min(dot(_MainLightColor.rgb, half3(0.3h, 0.5h, 0.2h)), 1.0h) * 0.35h;
-                half hazeA = lightFloor ? 0.5h : _HazeColor.a;
+                half hazeA = lightFloor ? 0.22h : _HazeColor.a;   // look pass: thin enough to see the pit wall below
                 half3 voidRgb = haze;
                 half voidA = hazeA;
                 if (!lightFloor || night)
@@ -391,13 +398,13 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                         voidA = saturate(hazeA + motes * 0.8h);
                     }
                     // the slab's thickness seen over its edge: a dark contact band on the pit side
-                    float cw = max(_ContactMetres, pixel * 1.5);
+                    float cw = max(_ContactMetres * (lightFloor || night ? 1.0 : 2.2), pixel * 1.5);
                     half contact = (dEdge < 0.0 && dEdge > -cw * 1.5) ? (1.0h - smoothstep(cw * 0.5, cw * 1.5, -dEdge)) : 0.0h;
                     contact *= axial * (1.0h - bankNear);
                     // B2 fix: outside the analytic outline (a pit-side band, smooth like the lip)
                     if (exact) contact = (half)(saturate(-margin / aa + 0.5) * (1.0 - smoothstep(cw * 0.5, cw * 1.5, -margin)));
                     contact *= lines;
-                    voidRgb = lerp(voidRgb, half3(0.012h, 0.011h, 0.010h), contact);
+                    voidRgb = lerp(voidRgb, lightFloor || night ? half3(0.012h, 0.011h, 0.010h) : slab * 0.22h, contact);
                     voidA = max(voidA, contact * 0.9h);
                 }
 

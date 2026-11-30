@@ -1,20 +1,20 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_E4@Night",
- "hash": "44df887e990615d5c16e83c345e74660765ec2037af07be720912834bb5b410a",
+ "hash": "ed1646473912f9c2813fae146b5a75a390120706d89cab4ef830cc902e124ed6",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "78e51a62636b4eeeadcf6745bcef1268e77d56975799f783df5a1461787da7fe",
- "dynamicVersion": "99d26751f94db4ee4a145c24e0d84bcc2fae63f750f0b0f69fa27d17b08af95f",
+ "scriptVersion": "e3d02ee48e4cb803b03de677e3844ea4794eb33480ba67402f652ddfa0acb40f",
+ "dynamicVersion": "2ec692b22aeb3665569ac7b81c3a9d374b415068b96c7dc1227dbbf3e9b449ec",
  "form": "rtScaleRoom",
  "lightmap": 512,
- "texelsPerMetre": 16.0,
- "charts": 6,
- "lightMappedArea": 248,
- "vertexLitArea": 87,
- "triangles": 6072,
+ "texelsPerMetre": 15.25,
+ "charts": 20,
+ "lightMappedArea": 624,
+ "vertexLitArea": 104,
+ "triangles": 6516,
  "partTriangles": {
-  "lm": 230,
-  "vx": 5824,
+  "lm": 306,
+  "vx": 6192,
   "fx": 18
  },
  "hiddenFixtures": [],
@@ -35,6 +35,7 @@
   "skylights": [],
   "night": true,
   "stoneFixtures": 0,
+  "exterior": "path",
   "lantern": [
    0.0,
    4.956,
@@ -43,11 +44,11 @@
  },
  "bakeStats": {
   "max": 1.0,
-  "p10": 0.6159259080886841,
-  "p50": 0.9970865249633789,
+  "p10": 0.7153576016426086,
+  "p50": 1.0,
   "p90": 1.0,
   "p99": 1.0,
-  "invalid": 384
+  "invalid": 1489
  },
  "bakeType": "AO",
  "dynamic": true,
@@ -119,13 +120,28 @@
    "r": 1.0,
    "g": 0.58,
    "b": 0.48,
-   "intensity": 1.0,
+   "intensity": 0.55,
    "soft": 0.6,
    "range": 10.0,
    "spot": 0.75,
    "dx": 0.0,
    "dy": -0.9633430021425139,
    "dz": -0.26827273477386465
+  },
+  {
+   "x": 0.0,
+   "y": 2.6,
+   "z": -1.5,
+   "r": 1.0,
+   "g": 0.66,
+   "b": 0.36,
+   "intensity": 1.0,
+   "soft": 0.6,
+   "range": 7.0,
+   "spot": 1.0,
+   "dx": 0.0,
+   "dy": -1.0,
+   "dz": 0.0
   }
  ],
  "rtAmbient": [
@@ -138,8 +154,19 @@
   0.008,
   0.006
  ],
+ "rtExterior": [
+  0.4493265149630649,
+  0.41937141396552724,
+  -0.7888176596018251,
+  0.05,
+  0.06,
+  0.09,
+  0.018,
+  0.021,
+  0.03
+ ],
  "samples": 512,
- "bakeSeconds": 3.7,
- "totalSeconds": 4.0,
+ "bakeSeconds": 6.7,
+ "totalSeconds": 7.3,
  "night": true
 }
