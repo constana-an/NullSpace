@@ -104,6 +104,12 @@ namespace NullSpace.Tests.PlayMode
                         reveal.PreviewAt(10000f);
                     }
                     else if (p[0] == "wait") yield return WaitSeconds(float.Parse(p[1]));
+                    else if (p[0] == "latch")   // latch:N = the first N night locks latched (0 = none)
+                    {
+                        var graph = Object.FindAnyObjectByType<NullSpace.Rooms.RoomGraphManager>();
+                        graph.RestoreLatches(NullSpace.Puzzles.LevelC5NightAutoplay.Locks.Take(int.Parse(p[1])));
+                        yield return WaitSeconds(0.3f);
+                    }
                     else if (p[0] == "nodark")
                         foreach (var b in Object.FindObjectsByType<Behaviour>(FindObjectsSortMode.None))
                             if (b.gameObject.name == "BoulleeDomeDark") b.enabled = false;
@@ -118,6 +124,7 @@ namespace NullSpace.Tests.PlayMode
                 yield return null;
                 if (global == "sky0") Shader.SetGlobalVector("_BoulleeDomeSky", Vector4.zero);
                 if (global == "moon0") Shader.SetGlobalVector("_BoulleeDomeMoon", Vector4.zero);
+                Debug.Log($"[C5Look3Shots] pose {a[0]}: cam {cam.transform.position} fwd {cam.transform.forward} feet {Motor.FeetPosition}");
                 var seat = Object.FindAnyObjectByType<BoulleeDomeSeat>();
                 if (reveal != null)
                     Debug.Log($"[C5Look3Shots] state {a[0]}: phase {reveal.State} previewing {reveal.Previewing} t {reveal.Elapsed:F2} " +
