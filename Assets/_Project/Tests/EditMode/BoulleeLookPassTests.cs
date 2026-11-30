@@ -57,6 +57,10 @@ namespace NullSpace.Tests.EditMode
                 Is.EqualTo(BoulleeNightFinale.NearReach).Within(1e-4f));
             Assert.That(BoulleeNightFinale.ReachAt(BoulleeNightFinale.RevealSeconds, wall), Is.EqualTo(wall).Within(1e-4f));
             Assert.That(BoulleeNightFinale.ReachAt(BoulleeNightFinale.Seconds + 10f, wall), Is.EqualTo(wall).Within(1e-4f));
+            // the arc's edge waits under the horizon for the sarcophagus, then climbs and stops below the crown
+            Assert.That(BoulleeNightFinale.ArcAt(BoulleeNightFinale.NearSeconds), Is.EqualTo(BoulleeNightFinale.ArcFrom).Within(1e-4f));
+            Assert.That(BoulleeNightFinale.ArcAt(BoulleeNightFinale.RevealSeconds), Is.EqualTo(BoulleeNightFinale.ArcTo).Within(1e-4f));
+            Assert.That(BoulleeNightFinale.ArcTo + BoulleeNightFinale.ArcSoft, Is.LessThan(0.75f), "the crown stays dark");
             Assert.That(BoulleeNightFinale.LevelAt(0f), Is.EqualTo(0f));
             Assert.That(BoulleeNightFinale.LevelAt(BoulleeNightFinale.Seconds + 5f), Is.EqualTo(1f));
             Assert.That(BoulleeNightFinale.Seconds, Is.InRange(5f, 8f), "5-8 s (c5-flow's NightFinaleShow, max 15 s)");

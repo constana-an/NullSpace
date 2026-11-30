@@ -118,6 +118,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         float4 _BoulleeFinale;
         float4 _BoulleeFinaleColour;
         float4 _BoulleeFinaleReach;
+        float4 _BoulleeFinaleArc;   // x = the lit arc's top (sine of the elevation seen from the lamp), y = its soft edge, z = light left above it
         // A8 for C5M H1 (2026-11-27): emissive faces with TEXCOORD3.x > 0.5 (the dome_moat star holes / moon, written as
         // 1 + their reveal time in seconds into the star phase) light one by one: 0 = no reveal in the level (every
         // star on); otherwise the star clock + 2 (1 = before the stars, a huge value = the end state)
@@ -461,7 +462,10 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     half front = (half)exp(-q * q);
                     half fall = (half)(1.0 / (1.0 + _BoulleeFinaleReach.w * r * r));
                     half ndl = (half)saturate(dot(ng, d / r) * 0.85 + 0.15);
-                    light += _BoulleeFinaleColour.rgb * (_BoulleeFinale.w * fall * ndl * (reach + front * _BoulleeFinaleReach.z));
+                    // the lamp is near the sphere's centre, so distance alone lights the whole wall at once: the arc's top
+                    // edge climbs from the horizon and stops below the crown, which keeps its dark and its stars
+                    half arc = lerp(1.0h, (half)_BoulleeFinaleArc.z, (half)smoothstep(_BoulleeFinaleArc.x, _BoulleeFinaleArc.x + max(_BoulleeFinaleArc.y, 1e-3), -d.y / r));
+                    light += _BoulleeFinaleColour.rgb * (_BoulleeFinale.w * fall * ndl * arc * (reach + front * _BoulleeFinaleReach.z));
                 }
                 [branch] if (_BoulleeDomeMoon.w > 1e-4)
                 {

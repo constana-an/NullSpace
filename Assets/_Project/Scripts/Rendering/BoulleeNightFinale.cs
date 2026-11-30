@@ -12,7 +12,7 @@ namespace NullSpace.Rendering
     /// It plays where the player solved it; the camera stays the player's (look up). It holds the completion
     /// (NullSpace.Puzzles.NightFinaleShow.Hold, same frame as PuzzleDirector.Completed) for <see cref="Seconds"/>, then
     /// releases it: the chapter outro and the results come after.
-    /// Drives three global shader vectors read by SHD_Boullee_Compiled; presentation only, no collider.
+    /// Drives four global shader vectors read by SHD_Boullee_Compiled; presentation only, no collider.
     /// </summary>
     public sealed class BoulleeNightFinale : MonoBehaviour
     {
@@ -35,9 +35,15 @@ namespace NullSpace.Rendering
 
         public const float NearReach = 6.5f, Soft = 2.2f, FrontGain = 0.9f, Falloff = 0.008f, Intensity = 0.9f;
 
+        /// <summary>The lit arc's top edge (sine of the elevation from the lamp): starts under the horizon, stops below the
+        /// crown; its softness; the light left above it.</summary>
+        public const float ArcFrom = -0.25f, ArcTo = 0.38f, ArcSoft = 0.22f, ArcAbove = 0.1f;
+
         public static readonly int LightId = Shader.PropertyToID("_BoulleeFinale");
         public static readonly int ColourId = Shader.PropertyToID("_BoulleeFinaleColour");
         public static readonly int ReachId = Shader.PropertyToID("_BoulleeFinaleReach");
+
+        public static readonly int ArcId = Shader.PropertyToID("_BoulleeFinaleArc");
 
         /// <summary>Raised once when the show has played out (<see cref="Seconds"/> after the night goal).</summary>
         public static event Action<BoulleeNightFinale> Finished;
@@ -73,6 +79,10 @@ namespace NullSpace.Rendering
             float u = Mathf.Clamp01((t - NearSeconds - HoldSeconds) / WallSeconds);
             return Mathf.Lerp(NearReach, wall, Smooth(u));
         }
+
+        /// <summary>The lit arc's top edge <paramref name="t"/> s into the show (climbs while the reach runs to the wall).</summary>
+        public static float ArcAt(float t) =>
+            Mathf.Lerp(ArcFrom, ArcTo, Smooth(Mathf.Clamp01((t - NearSeconds - HoldSeconds) / WallSeconds)));
 
         /// <summary>The light's strength (0..1) <paramref name="t"/> s into the show.</summary>
         public static float LevelAt(float t) => t <= 0f ? 0f : Smooth(Mathf.Clamp01(t / RiseSeconds));
@@ -179,6 +189,7 @@ namespace NullSpace.Rendering
             // the bright front fades out once the reach has arrived (the wall stays lit, the leading edge goes)
             float front = FrontGain * (1f - Smooth(Mathf.Clamp01((m_Time - RevealSeconds) / 0.8f)));
             Shader.SetGlobalVector(ReachId, new Vector4(ReachAt(m_Time, wallReach), Soft, front, Falloff));
+            Shader.SetGlobalVector(ArcId, new Vector4(ArcAt(m_Time), ArcSoft, ArcAbove, 0f));
         }
     }
 }
