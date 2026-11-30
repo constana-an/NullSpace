@@ -15,7 +15,10 @@ namespace NullSpace.Puzzles
     /// direction that door really lies as the player faces the wall (west left, east right, south and the crypt door
     /// below); a star slot at the end of each spoke and one in the hall's ring, one per night star by its
     /// <c>zone</c>;</item>
-    /// <item>a line from the hall ring up (north, through this door) to a double ring: the north wing's star chart.</item>
+    /// <item>a line from the hall ring up (north, through this door) to a double ring: the north wing's star chart;</item>
+    /// <item>from the double ring, one groove out to the viewer's left, down outside every star slot and in to the frame of
+    /// the north door itself: the chart is behind that door (one groove: a pair closes into a picture frame round the
+    /// map). Double ring and groove stay dark until all the stars are lit.</item>
     /// </list>
     /// A lit star's slot fills with starlight; empty slots stay carved (a faint glow at night so their shapes read). The
     /// map stays hidden until a star is lit and follows <see cref="NightDirector.Stars"/> every frame, so loads (the hall
@@ -29,6 +32,8 @@ namespace NullSpace.Puzzles
     {
         public const string RootName = "NightStarMap";
         public const string HubName = "StarMap_Hall", LineName = "StarMap_Line", ChartName = "StarMap_Chart", ChartInnerName = "StarMap_ChartInner";
+        /// <summary>The groove from the chart to the door's frame.</summary>
+        public const string RouteName = "StarMap_Route";
         public static string SlotName(string starId) => "StarMap_Slot_" + starId;
         public static string SpokeName(string zone) => "StarMap_Spoke_" + zone;
 
@@ -41,10 +46,17 @@ namespace NullSpace.Puzzles
         public const float HubAboveLintel = 2.45f;
         /// <summary>Chart centre above the hub centre.</summary>
         public const float ChartAboveHub = 1.12f;
+        /// <summary>The route's upright: this far to the viewer's left (outside the west slot, inside the pilaster).</summary>
+        public const float RouteAcross = 2.95f;
+        /// <summary>Where the route meets the door's frame, above the sill.</summary>
+        public const float RouteMeetsDoor = 1.9f;
+        /// <summary>The compiled stone surround outside the door's frame (bshapes.py ARCH_W); the groove's end runs
+        /// <see cref="RouteTuck"/> under its outer edge, so the two always touch.</summary>
+        public const float Surround = 0.26f, RouteTuck = 0.03f;
         /// <summary>Spoke reach: across (west / east) and down (south / the crypt) — the panel is wide and low.</summary>
         public const float ReachAcross = 2.4f, ReachDown = 0.8f;
 
-        /// <summary>Glow of the outline (rings, spokes, line) once shown; of an empty slot; of a lit slot.</summary>
+        /// <summary>Glow of the outline (hall ring, spokes, line) once shown; the chart and its route are 0 or <see cref="LitGlow"/>; of an empty slot; of a lit slot.</summary>
         public const float OutlineGlow = 0.35f, EmptyGlow = 0.08f, LitGlow = 1f;
         /// <summary>Glow per second while fading up in the hall.</summary>
         public const float FadeRate = 0.6f;
@@ -56,13 +68,18 @@ namespace NullSpace.Puzzles
         public struct Part
         {
             public string Name;
-            /// <summary>0 groove (bar), 2 ring, 3 star.</summary>
+            /// <summary>0 groove (bar), 2 ring, 3 star, 4 bracket (the route).</summary>
             public int Shape;
             /// <summary>Shell-local centre on the wall face.</summary>
             public Vector3 At;
             /// <summary>Shell-local direction of the part's up (a groove's long axis).</summary>
             public Vector3 Up;
             public float Size, Length;
+            /// <summary>A bracket's half box, its lower end and its side (<see cref="MonumentGlyphs.Bracket"/>).</summary>
+            public Vector2 Half;
+            public float LowerEnd, Mirror;
+            /// <summary>Dark until every star is lit (the chart and the route).</summary>
+            public bool Goal;
             /// <summary>Night star id for a slot ("" otherwise).</summary>
             public string Star;
         }
@@ -81,7 +98,19 @@ namespace NullSpace.Puzzles
         public IReadOnlyList<string> Stars => m_Stars;
         public IReadOnlyList<string> Zones => m_Zones;
         public IReadOnlyList<MeshRenderer> Slots => m_Slots;
+        /// <summary>The hall ring, the spokes and the line up to the chart.</summary>
         public IReadOnlyList<MeshRenderer> Outline => m_Outline;
+        /// <summary>The star chart's rings and the route to the north door: lit only once every star is.</summary>
+        public IReadOnlyList<MeshRenderer> Goal => m_Goal;
+        public IEnumerable<MeshRenderer> AllParts
+        {
+            get
+            {
+                foreach (MeshRenderer r in m_Outline) yield return r;
+                foreach (MeshRenderer r in m_Goal) yield return r;
+                foreach (MeshRenderer r in m_Slots) yield return r;
+            }
+        }
         public MeshRenderer Slot(string starId)
         {
             int i = m_Stars.IndexOf(starId);
@@ -95,8 +124,9 @@ namespace NullSpace.Puzzles
         readonly List<string> m_Zones = new List<string>();
         readonly List<MeshRenderer> m_Slots = new List<MeshRenderer>();
         readonly List<MeshRenderer> m_Outline = new List<MeshRenderer>();
+        readonly List<MeshRenderer> m_Goal = new List<MeshRenderer>();
         readonly List<float> m_SlotLevel = new List<float>();
-        float m_OutlineLevel;
+        float m_OutlineLevel, m_GoalLevel;
         bool m_Initialised;
         RoomGraphManager m_Graph;
         NullSpace.Rendering.BoulleeHallVariant m_Hall;
@@ -163,9 +193,23 @@ namespace NullSpace.Puzzles
 
             parts.Add(new Part { Name = HubName, Shape = 2, At = At(hub), Up = up, Size = HubRadius, Star = "" });
             Vector2 chart = hub + new Vector2(0f, ChartAboveHub);
-            parts.Add(new Part { Name = ChartName, Shape = 2, At = At(chart), Up = up, Size = ChartRadius, Star = "" });
-            parts.Add(new Part { Name = ChartInnerName, Shape = 2, At = At(chart), Up = up, Size = ChartInnerRadius, Star = "" });
+            parts.Add(new Part { Name = ChartName, Shape = 2, At = At(chart), Up = up, Size = ChartRadius, Star = "", Goal = true });
+            parts.Add(new Part { Name = ChartInnerName, Shape = 2, At = At(chart), Up = up, Size = ChartInnerRadius, Star = "", Goal = true });
             AddGroove(LineName, hub + new Vector2(0f, HubRadius + Groove * 0.5f), chart - new Vector2(0f, ChartRadius + Groove * 0.5f));
+
+            // chart → out past the slots → down → in to the north door's own frame
+            float frame = 0f;
+            if (hallLayout?.doors != null)
+                foreach (DoorLayout d in hallLayout.doors)
+                    if (d != null && d.socketId == north.socketId) frame = d.frameThickness;
+            float start = ChartRadius + Groove * 0.5f, end = north.width / scale * 0.5f + frame + Surround - RouteTuck;
+            var half = new Vector2((RouteAcross - start) * 0.5f, (chart.y - RouteMeetsDoor) * 0.5f);
+            var mid = new Vector2((RouteAcross + start) * 0.5f, (chart.y + RouteMeetsDoor) * 0.5f);
+            parts.Add(new Part
+            {
+                Name = RouteName, Shape = 4, At = At(new Vector2(-mid.x, mid.y)), Up = up,
+                Size = Groove, Half = half, LowerEnd = end - mid.x, Mirror = -1f, Star = "", Goal = true,
+            });
 
             foreach (NightStarLayout star in layout.nightStars)
             {
@@ -192,10 +236,11 @@ namespace NullSpace.Puzzles
             foreach (Part part in parts)
             {
                 Vector3 q = part.At - face;
-                float r = part.Shape == 0 ? part.Length * 0.5f : part.Size + Groove;
+                Vector2 r = part.Shape == 4 ? part.Half + Vector2.one * (Groove * 0.5f)
+                    : Vector2.one * (part.Shape == 0 ? part.Length * 0.5f : part.Size + Groove);
                 var c = new Vector2(Vector3.Dot(q, side), Vector3.Dot(q, up));
-                min = Vector2.Min(min, c - Vector2.one * r);
-                max = Vector2.Max(max, c + Vector2.one * r);
+                min = Vector2.Min(min, c - r);
+                max = Vector2.Max(max, c + r);
             }
             plan = new Plan
             {
@@ -264,6 +309,7 @@ namespace NullSpace.Puzzles
                 {
                     case 2: r = MonumentGlyphs.Ring(root, part.Name, part.Size, Groove, part.At, n, part.Up, shell, outline); break;
                     case 3: r = MonumentGlyphs.Star(root, part.Name, part.Size, part.At, n, part.Up, shell, StarLight); break;
+                    case 4: r = MonumentGlyphs.Bracket(root, part.Name, part.Half, part.LowerEnd, part.Mirror, part.Size, part.At, n, part.Up, shell, outline); break;
                     default: r = MonumentGlyphs.Groove(root, part.Name, part.Size, part.Length, part.At, n, part.Up, shell, outline); break;
                 }
                 if (part.Star.Length > 0)
@@ -273,6 +319,7 @@ namespace NullSpace.Puzzles
                     m_Slots.Add(r);
                     m_SlotLevel.Add(0f);
                 }
+                else if (part.Goal) m_Goal.Add(r);
                 else m_Outline.Add(r);
             }
             m_Hall = NightLockMarkers.FindHall(plan.Room);
@@ -312,12 +359,13 @@ namespace NullSpace.Puzzles
             NightStarSet lit = night != null ? night.Stars : null;
             bool shown = lit != null && lit.Count > 0;
             Shown = shown;
-            foreach (MeshRenderer r in m_Outline) if (r != null && r.enabled != shown) r.enabled = shown;
-            foreach (MeshRenderer r in m_Slots) if (r != null && r.enabled != shown) r.enabled = shown;
+            foreach (MeshRenderer r in AllParts) if (r != null && r.enabled != shown) r.enabled = shown;
             // Fading up only while the player is in the hall to see it; anything going down (restart) is at once.
             float step = PlayerInHall ? FadeRate * Time.deltaTime : 0f;
             m_OutlineLevel = Approach(m_OutlineLevel, shown ? OutlineGlow : 0f, step, snap);
             foreach (MeshRenderer r in m_Outline) MonumentGlyphs.SetGlow(r, m_OutlineLevel);
+            m_GoalLevel = Approach(m_GoalLevel, shown && lit.ContainsAll(m_Stars) ? LitGlow : 0f, step, snap);
+            foreach (MeshRenderer r in m_Goal) MonumentGlyphs.SetGlow(r, m_GoalLevel);
             for (int i = 0; i < m_Slots.Count; i++)
             {
                 float target = !shown ? 0f : lit.Contains(m_Stars[i]) ? LitGlow : EmptyGlow;
@@ -325,8 +373,7 @@ namespace NullSpace.Puzzles
                 MonumentGlyphs.SetGlow(m_Slots[i], m_SlotLevel[i]);
             }
             bool wallNight = NightLockMarkers.WallNight(m_Hall);
-            foreach (MeshRenderer r in m_Outline) MonumentGlyphs.SetNight(r, wallNight);
-            foreach (MeshRenderer r in m_Slots) MonumentGlyphs.SetNight(r, wallNight);
+            foreach (MeshRenderer r in AllParts) MonumentGlyphs.SetNight(r, wallNight);
             m_Initialised = true;
         }
 

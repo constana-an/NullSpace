@@ -171,6 +171,27 @@ namespace NullSpace.Puzzles
             return Finish(parent, name, Bar(size, size), m, localFace, localNormal, localUp, stone);
         }
 
+        /// <summary>
+        /// One groove <paramref name="width"/> wide round three sides of a box (<paramref name="half"/> = its half size to
+        /// the groove's centre line): along the top, down the side at <paramref name="mirror"/> (1 = +X, -1 = -X) and back
+        /// along the bottom as far as <paramref name="lowerEnd"/> (X before mirroring).
+        /// </summary>
+        public static MeshRenderer Bracket(Transform parent, string name, Vector2 half, float lowerEnd, float mirror, float width,
+            Vector3 localFace, Vector3 localNormal, Vector3 localUp, Transform stone, Color glow)
+        {
+            Material m = Material("MAT_" + name);
+            if (m != null)
+            {
+                m.SetFloat(ShapeId, 4f);
+                m.SetVector(HalfId, new Vector4(width * 0.5f, half.x, half.y, lowerEnd));
+                m.SetFloat(BiteId, mirror);
+                m.SetFloat(InlayId, 0f);
+                m.SetColor(GlowColorId, glow);
+                m.SetFloat(GlowId, 0f);
+            }
+            return Finish(parent, name, Bar(2f * half.x + width + 0.01f, 2f * half.y + width + 0.01f), m, localFace, localNormal, localUp, stone);
+        }
+
         /// <summary>Inner / outer radius of a star groove.</summary>
         public const float StarInner = 0.45f;
 
