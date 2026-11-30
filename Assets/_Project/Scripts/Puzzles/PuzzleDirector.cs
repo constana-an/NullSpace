@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Rooms;
@@ -205,6 +206,9 @@ namespace NullSpace.Puzzles
                 if (GetComponent<ReturnCue>() == null) ReturnCue.Attach(gameObject, this, graph); // E1 window, on the way back from the wing
                 if (GetComponent<NightStarMap>() == null) NightStarMap.Attach(gameObject, graph); // hall: what the night stars open
             }
+            if (graph.Layout != null && graph.Layout.levelId == "Level_C5_Monument"
+                && GetComponent<MonumentMusicDirector>() == null)
+                gameObject.AddComponent<MonumentMusicDirector>();
             m_Goals.AddRange(FindObjectsByType<GoalZone>(FindObjectsSortMode.None));
             // Stuck hint (2026-11-14): judged at runtime from the live level, no scene data.
             if (GetComponent<StuckDetector>() == null) gameObject.AddComponent<StuckDetector>();

@@ -24,6 +24,8 @@ namespace NullSpace.EditorTools
         const string SciFi = "Assets/ThirdParty/KenneySciFiSounds";
         const string Interface = "Assets/ThirdParty/KenneyInterfaceSounds";
         const string UiAudio = "Assets/ThirdParty/KenneyUiAudio";
+        const string RpgAudio = "Assets/ThirdParty/KenneyRpgAudio";
+        const string VscoAudio = "Assets/ThirdParty/Vsco2Ce";
 
         [MenuItem("NULL SPACE/Build Sound Bank")]
         public static void BuildMenu()
@@ -101,6 +103,22 @@ namespace NullSpace.EditorTools
             yield return (SoundId.FallWind, Array.Empty<string>());             // existing FallFeedback synthesis
             yield return (SoundId.AmbientDrone, Array.Empty<string>());         // synthesised drone (no melody)
             yield return (SoundId.AmbientWind, Array.Empty<string>());          // synthesised wind bed
+            yield return (SoundId.MonumentBell, Range(Impact, "impactBell_heavy_", 0, 1));
+            yield return (SoundId.MonumentStone, Range(Impact, "impactMining_", 0, 2));
+            yield return (SoundId.MonumentStar, Range(Impact, "impactGlass_light_", 0, 2));
+            yield return (SoundId.MonumentBrass, Range(Impact, "impactMetal_light_", 0, 2));
+            yield return (SoundId.MonumentLatch, Files(RpgAudio, "metal_click", "metal_latch"));
+            yield return (SoundId.MonumentCreak, Files(RpgAudio, "creak_1", "creak_2", "creak_3"));
+            yield return (SoundId.MonumentPianoA3, Wav(VscoAudio, "vsco_piano_A3"));
+            yield return (SoundId.MonumentPianoA4, Wav(VscoAudio, "vsco_piano_A4"));
+            yield return (SoundId.MonumentHarpD4, Wav(VscoAudio, "vsco_harp_D4"));
+            yield return (SoundId.MonumentHarpA4, Wav(VscoAudio, "vsco_harp_A4"));
+            yield return (SoundId.MonumentCelloD2, Wav(VscoAudio, "vsco_cello_D2"));
+            yield return (SoundId.MonumentCelloA2, Wav(VscoAudio, "vsco_cello_A2"));
+            yield return (SoundId.MonumentOrganC3, Wav(VscoAudio, "vsco_organ_C3"));
+            yield return (SoundId.MonumentOrganFs3, Wav(VscoAudio, "vsco_organ_Fs3"));
+            yield return (SoundId.MonumentTubularBell, Wav(VscoAudio, "vsco_bell_G4"));
+            yield return (SoundId.MonumentBowedCymbal, Wav(VscoAudio, "vsco_bowed_cymb"));
         }
 
         static string[] Range(string directory, string prefix, int first, int last) =>
@@ -110,6 +128,9 @@ namespace NullSpace.EditorTools
 
         static string[] Files(string directory, params string[] names) =>
             names.Select(n => $"{directory}/{n}.ogg").ToArray();
+
+        static string[] Wav(string directory, string name) =>
+            new[] { $"{directory}/{name}.wav" };
 
         // --- Development build (S8C acceptance: the [Audio] play log lines are Development-builds-only) -------------
 

@@ -34,6 +34,8 @@ namespace NullSpace.Puzzles
 
         /// <summary>The time switched to Night through a door (HUD: the NightFall hint).</summary>
         public static event Action NightFell;
+        /// <summary>The time switched back to Day through a hall door.</summary>
+        public static event Action ReturnedToDay;
         /// <summary>A night star was lit: (id, lit count, total stars) (HUD toast).</summary>
         public static event Action<string, int, int> StarLit;
         /// <summary>
@@ -147,6 +149,7 @@ namespace NullSpace.Puzzles
             PlaytestLog.Emit($"{PlaytestLog.Prefix} time level={m_LevelId} to={(next == TimeOfDay.Night ? "night" : "day")} via={socketId}");
             Clock.Set(next);
             if (next == TimeOfDay.Night) NightFell?.Invoke();
+            else ReturnedToDay?.Invoke();
         }
 
         void ReportRefusedNight(string roomId, string socketId, PowerLatch latch)
@@ -272,6 +275,7 @@ namespace NullSpace.Puzzles
         {
             Active = null;
             NightFell = null;
+            ReturnedToDay = null;
             StarLit = null;
             NightRefused = null;
         }

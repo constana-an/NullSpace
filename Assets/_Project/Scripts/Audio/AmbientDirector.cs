@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NullSpace.Core;
 using NullSpace.Puzzles;
+using NullSpace.Rooms;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -48,7 +49,7 @@ namespace NullSpace.Audio
             SceneManager.sceneLoaded += OnAnySceneLoaded;
         }
 
-        static void OnAnySceneLoaded(Scene scene, LoadSceneMode mode) => Instance.OnSceneLoaded();
+        static void OnAnySceneLoaded(Scene scene, LoadSceneMode mode) => Instance.OnSceneLoaded(scene, mode);
 
         static AmbientDirector Create()
         {
@@ -78,6 +79,7 @@ namespace NullSpace.Audio
 
         AudioSource m_Music;   // drone, Music bus
         AudioSource m_Wind;    // wind bed, Ambient bus
+        AudioLowPassFilter m_WindFilter;
         LevelAudioMood m_Mood = LevelAudioMood.Baseline;
         AudioClip m_DroneClip, m_WindClip; // the loops currently on the sources (entries of the caches below)
         // Synthesised loops per pitch / cutoff, built the first time a mood needs them (at a scene load, under the
@@ -87,16 +89,25 @@ namespace NullSpace.Audio
         bool m_MusicOn = true;
         float m_Gain;                       // 0..1 fade-in state, shared by both layers
         EndingDirector m_Ending;
+        RoomGraphManager m_Graph;
+        bool m_IsMonument;
+        bool m_MenuBackdropCh5;
+        bool m_ReverbBuilt;
         float m_EndingDuckT = -1f;          // seconds since the ending started; -1 = no ending
         float m_FindCooldown;
         bool m_IsNight;
         float m_TimePitch = 1f;
         float m_TimeWind = 1f;
+        float m_ZoneDrone = 1f;
+        float m_ZoneWind = 1f;
+        float m_ZoneWindCutoff = 22000f;
 
         void Awake()
         {
             m_Music = MakeSource("Drone");
             m_Wind = MakeSource("WindBed");
+            m_WindFilter = m_Wind.gameObject.AddComponent<AudioLowPassFilter>();
+            m_WindFilter.cutoffFrequency = 22000f;
             LevelTime.LevelChanged += OnTimeChanged;
             m_IsNight = LevelTime.LevelCurrent == TimeOfDay.Night;
             ApplyMood(); // the scene this director was created in
@@ -126,14 +137,36 @@ namespace NullSpace.Audio
 
         void OnTimeChanged(TimeOfDay time) => m_IsNight = time == TimeOfDay.Night;
 
-        void OnSceneLoaded()
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            if (mode == LoadSceneMode.Additive)
+            {
+                if (scene.name == "MenuBackdrop_ch5" || scene.name == "MenuBackdrop_ch5_night")
+                {
+                    m_MenuBackdropCh5 = true;
+                    m_IsNight = scene.name == "MenuBackdrop_ch5_night";
+                    ApplyMenuBackdropMood();
+                }
+                return;
+            }
             AudioBus.ResetDucks();       // ducks are per-scene (the ending's fade must not leak into the menu)
             m_Ending = null;
+            m_Graph = null;
+            m_ReverbBuilt = false;
+            m_MenuBackdropCh5 = false;
             m_EndingDuckT = -1f;
             m_IsNight = LevelTime.LevelCurrent == TimeOfDay.Night;
             ApplyMood();
             Resume();
+        }
+
+        void ApplyMenuBackdropMood()
+        {
+            if (!m_MenuBackdropCh5) return;
+            m_ZoneDrone = 0.85f;
+            m_ZoneWind = m_IsNight ? 0.95f : 1.15f;
+            m_ZoneWindCutoff = m_IsNight ? 680f : 960f;
+            if (m_WindFilter != null) m_WindFilter.cutoffFrequency = m_ZoneWindCutoff;
         }
 
         /// <summary>
@@ -145,6 +178,25 @@ namespace NullSpace.Audio
         {
             LevelInfo info = LevelInfo.Find();
             m_Mood = LevelAudioMoods.For(info != null ? info.LevelId : null);
+            m_IsMonument = m_Mood.LevelId == "Level_C5_Monument";
+            if (!m_IsMonument)
+            {
+                bool nightBackdrop = SceneManager.GetSceneByName("MenuBackdrop_ch5_night").isLoaded;
+                bool dayBackdrop = !nightBackdrop && SceneManager.GetSceneByName("MenuBackdrop_ch5").isLoaded;
+                m_MenuBackdropCh5 = nightBackdrop || dayBackdrop;
+                if (m_MenuBackdropCh5)
+                {
+                    m_IsNight = nightBackdrop;
+                    ApplyMenuBackdropMood();
+                }
+                else
+                {
+                    m_ZoneDrone = 1f;
+                    m_ZoneWind = 1f;
+                    m_ZoneWindCutoff = 22000f;
+                    if (m_WindFilter != null) m_WindFilter.cutoffFrequency = 22000f;
+                }
+            }
             float droneHz = Mathf.Round(m_Mood.DroneHz * LoopSeconds) / LoopSeconds; // whole cycles per loop
             float cutoff = Mathf.Round(m_Mood.WindCutoffHz);
             bool swapped = SetClip(m_Music, Clip(m_DroneClips, Mathf.RoundToInt(droneHz * LoopSeconds),
@@ -265,15 +317,112 @@ namespace NullSpace.Audio
                 : 1f;
             float level = m_Gain * sceneScale;
             float dt = NullSpace.Core.GameClock.UnscaledDeltaTime;
-            m_TimePitch = Mathf.MoveTowards(m_TimePitch, m_IsNight ? 0.944f : 1f, dt * 0.04f);
+            UpdateMonumentSoundscape(dt);
+            float targetPitch = m_MenuBackdropCh5
+                ? (m_IsNight ? 0.798f : 0.846f) // match Ch5 Monument D/A pitch on MainMenu backdrop
+                : (m_IsNight ? 0.944f : 1f);
+            if (m_IsMonument && m_IsNight && NightDirector.Active != null)
+            {
+                float starT = NightDirector.Active.StarTotal > 0
+                    ? Mathf.Clamp01(NightDirector.Active.Stars.Count / (float)NightDirector.Active.StarTotal)
+                    : 0f;
+                targetPitch = Mathf.Lerp(0.944f, 0.968f, starT);
+            }
+            m_TimePitch = Mathf.MoveTowards(m_TimePitch, targetPitch, dt * 0.04f);
             m_TimeWind = Mathf.MoveTowards(m_TimeWind, m_IsNight ? 0.78f : 1f, dt * 0.12f);
             if (m_Music != null)
             {
                 m_Music.pitch = m_TimePitch;
-                m_Music.volume = m_Mood.DroneGain * level * m_MusicFade * AudioBus.Effective(AudioBusId.Music);
+                float monumentSubScale = m_IsMonument && MonumentMusicDirector.Active != null && MonumentMusicDirector.Active.isActiveAndEnabled ? 0.25f : 1f;
+                m_Music.volume = m_Mood.DroneGain * m_ZoneDrone * monumentSubScale * level * m_MusicFade * AudioBus.Effective(AudioBusId.Music);
             }
             if (m_Wind != null)
-                m_Wind.volume = m_Mood.WindGain * level * m_TimeWind * AudioBus.Effective(AudioBusId.Ambient);
+                m_Wind.volume = m_Mood.WindGain * m_ZoneWind * level * m_TimeWind * AudioBus.Effective(AudioBusId.Ambient);
+        }
+
+        void UpdateMonumentSoundscape(float dt)
+        {
+            if (!m_IsMonument) return;
+            if (m_Graph == null) m_Graph = FindAnyObjectByType<RoomGraphManager>();
+            if (m_Graph == null) return;
+            if (!m_ReverbBuilt)
+            {
+                m_ReverbBuilt = true;
+                AttachMonumentReverb();
+            }
+            string roomId = m_Graph.PlayerRoom != null ? m_Graph.PlayerRoom.RoomId : null;
+            string zone = roomId != null ? m_Graph.ZoneOfRoom(roomId) : null;
+
+            float targetDrone = 1f, targetWind = 1f, targetCutoff = 1200f;
+            switch (zone)
+            {
+                case "S":
+                    if (roomId == "Room_S1") { targetDrone = 0.85f; targetWind = 1.25f; targetCutoff = 2600f; }
+                    else { targetDrone = 0.95f; targetWind = 0.92f; targetCutoff = 1100f; }
+                    break;
+                case "H":
+                    targetDrone = 1.05f; targetWind = 0.90f; targetCutoff = 1050f;
+                    break;
+                case "W":
+                    targetDrone = 0.92f; targetWind = 0.72f; targetCutoff = 680f;
+                    break;
+                case "E":
+                    targetDrone = 0.95f; targetWind = 1.08f; targetCutoff = 1400f;
+                    break;
+                case "D":
+                    targetDrone = 1.08f; targetWind = 0.42f; targetCutoff = 280f;
+                    break;
+                case "N":
+                    if (roomId == "Room_N5") { targetDrone = 1.12f; targetWind = 0.80f; targetCutoff = 1150f; }
+                    else { targetDrone = 1.02f; targetWind = 0.76f; targetCutoff = 850f; }
+                    break;
+            }
+            if (m_IsNight) targetCutoff *= 1.15f;
+
+            m_ZoneDrone = Mathf.MoveTowards(m_ZoneDrone, targetDrone, dt * 0.25f);
+            m_ZoneWind = Mathf.MoveTowards(m_ZoneWind, targetWind, dt * 0.35f);
+            m_ZoneWindCutoff = Mathf.MoveTowards(m_ZoneWindCutoff, targetCutoff, dt * 650f);
+            if (m_WindFilter != null) m_WindFilter.cutoffFrequency = m_ZoneWindCutoff;
+        }
+
+        void AttachMonumentReverb()
+        {
+            if (m_Graph == null || m_Graph.Rooms == null) return;
+            foreach (RoomShell shell in m_Graph.Rooms)
+            {
+                if (shell == null || shell.GetComponent<AudioReverbZone>() != null) continue;
+                switch (shell.RoomId)
+                {
+                    case "Room_H1":
+                        AddReverb(shell.gameObject, 15f, 24f, -1200, -400, 3.0f, 0.72f);
+                        break;
+                    case "Room_W2":
+                        AddReverb(shell.gameObject, 22f, 44f, -1350, -500, 2.4f, 0.65f);
+                        break;
+                    case "Room_D2":
+                        AddReverb(shell.gameObject, 14f, 22f, -1100, -900, 2.8f, 0.45f);
+                        break;
+                    case "Room_N5":
+                        AddReverb(shell.gameObject, 18f, 28f, -1000, -350, 3.6f, 0.78f);
+                        break;
+                }
+            }
+        }
+
+        static void AddReverb(GameObject host, float minDist, float maxDist, int room, int roomHf, float decayTime, float decayHfRatio)
+        {
+            var zone = host.AddComponent<AudioReverbZone>();
+            zone.reverbPreset = AudioReverbPreset.User;
+            zone.minDistance = minDist;
+            zone.maxDistance = maxDist;
+            zone.room = room;
+            zone.roomHF = roomHf;
+            zone.decayTime = decayTime;
+            zone.decayHFRatio = decayHfRatio;
+            zone.reflections = -1200;
+            zone.reverb = -800;
+            zone.diffusion = 85f;
+            zone.density = 90f;
         }
 
         // --- Synthesis -----------------------------------------------------------------------------------------

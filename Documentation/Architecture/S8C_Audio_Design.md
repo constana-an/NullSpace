@@ -129,3 +129,43 @@ public static int PlayedCount { get; }  public static SoundId LastId { get; }   
 
 ## 9. 验收（lead）
 `Tools/verify.sh play` 全绿；`SoundBankBuilder` 在干净 clone（删 Library 后第一次批处理）能生成；macOS 构建 0 错误；构建内 `-autoplay` 全部 PASS；Player.log 无音频异常；`ThirdPartyNotices.txt` 含三包许可；我在构建里听 / 看日志核对三段反馈（你不能替我"听"，所以每个 `SoundId` 触发时要打一行 `[Audio] play <id> clip=<name|synth> bus=<bus>` 日志，Development 构建才打）。
+
+## 10. 第 5 章音频（2026-11-30，audio-r1；Antigravity 起草，audio 线审读收口）
+
+**范围**：只在 `Level_C5_Monument`（和第 5 章主菜单背景）生效，其他章节行为不变。用户 2026-11-30 在 Antigravity 会话里要求做第 5 章音乐（「从整个章节的角度来看」），覆盖了"音乐等游戏做完再做"的旧规划；§4 的"环境层不得产生旋律或节奏"仍对 `AmbientDirector` 成立，旋律只在新的 `MonumentMusicDirector` 里。
+
+### 10.1 新 SoundId（追加在枚举末尾，`SoundBankBuilder` 映射）
+| SoundId | 素材 | 用途 |
+|---|---|---|
+| MonumentBell | Kenney Impact `impactBell_heavy_000–001` | 入夜、夜锁全亮、第 5 章通关 |
+| MonumentStone | Kenney Impact `impactMining_000–002` | 连接 / 封门、转镜落定 / 拒绝、门成形影子、升降台落位、入夜被拒 |
+| MonumentStar | Kenney Impact `impactGlass_light_000–002` | 星点亮、光照到镜子、传感器亮、日食符号 |
+| MonumentBrass | Kenney Impact `impactMetal_light_000–002` | 计时桥铜条逐对熄灭 |
+| MonumentLatch / MonumentCreak | Kenney RPG Audio `metal_click/latch`、`creak_1–3` | 握住曲柄、升降台启动 |
+| MonumentPianoA3/A4、HarpD4/A4、CelloD2/A2、OrganC3/Fs3、TubularBell、BowedCymbal | VSCO-2-CE（单音采样，导入 Vorbis 质量 0.7） | 只给音乐用（Music 总线），按 `pitch = 目标频率 / 采样基频` 移调，pitch 夹在 0.55–1.85 |
+
+基频常量（`MonumentMusicDirector`）：钢琴 220 / 440，竖琴 291.5 / 437.5（实测），大提琴 73.42 / 110，管风琴 130.81 / 185，管钟 392。
+
+### 10.2 音乐层 `Audio/MonumentMusicDirector`
+- `PuzzleDirector.Start` 在 C5 关卡运行时挂上（4 行），不进场景数据。`MonumentMusicDirector.Active` 存在时，`AmbientDirector` 的底噪降到 0.25 倍作为低频垫底，两条 Music 源的契约不变。
+- **三层**：① 合成和声床：9 套立体声 16 s 无缝循环（日间 S/H/W/E/D/N + 夜间 外区 / 地宫 / 衣冠冢），两张卡交叉淡入（4.5 s），低通和音高随区域、缩放房倍率、锁数、夜星数变化；有采样时音量 ×0.56。② 室内乐：14 个声部池，四和弦进行（每和弦约 7.6 s，大提琴根音，穹顶合拢 / 有锁 / D、N 区 / 夜间后加管风琴）和稀疏钢琴 / 竖琴乐句（2–4 音，站着不动时更稀）。③ 里程碑动机：开场（S1，章节卡后 1.15 s）、翼 1/2/3 锁存、首次进入 N5、入夜（3.5 s 呼吸）、单星共鸣、五星聚齐。**没有采样时整层回退为纯合成**（`HasChamberBank()`）。
+- 穹顶过场播放期间、结局镜头、通关 / 完成状态、入夜呼吸期间：乐句和泛音停发，和声床退到 14%（藻井星光阶段回到 68%），结局镜头时为 0。
+- 暂停（`GamePause` 或 timeScale = 0）：所有音乐源 Pause / UnPause。Reset：清空队列、动机标志和声部。读档或从中途进入：第一帧只记下基线（锁数、是否已到 N5），不补放动机。
+- 音量：不注册 AudioBus，每帧 × `AudioBus.Effective(Music)`（与 `FallFeedback` 同一模式）。
+- **性能约束**：`Update` 不得分配内存（和弦表是静态数组）；场景查找最多每 0.5 s 一次。
+
+### 10.3 过场与结局
+- `BoulleeDomeReveal`：合成轨（Sfx 总线、注册 AudioBus）从 `Begin` 第 0 秒开始，覆盖整条时间线：仰望天空的气息 → 圆环合拢的石磨声和落位声 → 暗厅低频 → 藻井星光泛音 → 日间回亮。减少运动档：黑屏时播 2.4 s 简短提示音。完整版另在 Music 总线叠加 VSCO 点缀：仰望时弓擦钹、合拢瞬间大提琴 + 管风琴 + 管钟、星光阶段 6 音竖琴 / 钢琴交替。跳过 / Finish 立即停止。
+- `ChapterOutroDirector`（只对 `StagedOutroShot` monument-day / monument-night）：8 s 立体声长音垫底（直接乘 主音量 × 音乐音量，不受自身压低影响）+ 按镜头时间点的室内乐终曲（日 = D，夜 = A）；Music / Ambient 在 1.5 s 内压到 0.22，`Stop` 时恢复。
+- 第 5 章主菜单背景（`MenuBackdrop_ch5` / `_night` 叠加场景）：`AmbientDirector` 调低风声的低通截止频率、把底噪移到 D / A 的音高。
+
+### 10.4 音效
+- 穿门（无缝）在 C5 改用合成"石室气流" `MonumentArchPass`，不再用 forceField；连接 / 封门 = MonumentStone + 低五度；通关 = MonumentBell + 日 D / 夜 A 和弦。
+- 修好的总线 / 暂停问题：穹顶合成轨、`AnamorphFigure`、`MirrorCrankAudio` 循环、`RoomScaleAudio`、`ReturnCue`（停止改成 0.2 s 淡出）都按 AudioBus 和暂停走；`OnDestroy` 释放合成 clip。
+- `AmbientDirector` 在 C5 按区调风声的音量和低通，并给 H1 / W2 / D2 / N5 加 `AudioReverbZone`（运行时挂在房间根节点上）。
+- 新事件钩子：`NightDirector.ReturnedToDay`（回到白天的提示音）。
+
+### 10.5 测试与验收
+- EditMode：`Ch5AudioTests`（各合成 clip 有限、非静音、循环无缝、声道数正确；VSCO 采样可加载；和弦进行音域合法），`LicenseRegisterTests` 和 `SoundBankTests` 覆盖新素材。
+- 定向 PlayMode（会出声，范围小）：音频类 + 第 5 章关卡类，FILTER 见 audio 线报告。
+- 听感只能由用户在构建里判断（用户 2026-11-30：直接打包试玩，不做离线 WAV）。Development 构建里每个里程碑和铺底都有 `[Audio] play …` 日志（`monument_*`）。

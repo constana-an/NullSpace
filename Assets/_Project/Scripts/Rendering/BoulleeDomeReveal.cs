@@ -1,4 +1,5 @@
 using System;
+using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
@@ -429,6 +430,11 @@ namespace NullSpace.Rendering
                 m_Director.PuzzleReset -= OnPuzzleReset;
                 m_Director.ZoneReset -= OnZoneReset;
             }
+            if (m_Audio != null)
+            {
+                AudioBus.Unregister(m_Audio);
+                if (m_Audio.clip != null) Destroy(m_Audio.clip);
+            }
             ClosedGlobals();
             if (m_DarkVolume != null && m_DarkVolume.profile != null) Destroy(m_DarkVolume.profile);
         }
@@ -504,7 +510,14 @@ namespace NullSpace.Rendering
                 return;
             }
             if (State != Phase.Playing) return;
+            bool paused = GamePause.IsPaused || Time.timeScale <= 0f;
+            if (m_Audio != null)
+            {
+                if (paused && !m_AudioPaused && m_Audio.isPlaying) { m_Audio.Pause(); PauseChamberAccents(true); m_AudioPaused = true; }
+                else if (!paused && m_AudioPaused) { m_Audio.UnPause(); PauseChamberAccents(false); m_AudioPaused = false; }
+            }
             m_T += Time.deltaTime * TimeScaleForTests;
+            if (!m_Timeline.Reduced && !paused) UpdateChamberAccents();
             float hold = m_Timeline.HoldSeconds;
             if (!m_CloseStarted && m_T >= hold)
             {
@@ -514,8 +527,8 @@ namespace NullSpace.Rendering
                 if (m_Timeline.Reduced)
                 {
                     if (m_Director != null) m_Director.FadeThrough(m_Timeline.FadeOutSeconds, m_Timeline.FadeSeconds);   // the dome closes while black
+                    PlayReducedMomentAudio();
                 }
-                else PlayGrind();
                 Debug.Log($"[Playtest] dome_close level={levelId} after={m_T:F1}");
             }
             // reduced motion: the dome may only change behind full black, whatever the clocks do
@@ -561,7 +574,12 @@ namespace NullSpace.Rendering
             m_CloseStarted = false;
             m_SkipArmed = false;
             GameProgress.Current.MarkSeen(ActiveSeenId);
-            if (!m_Timeline.Reduced) TakeView();   // A12: reduced motion never turns the camera
+            if (!m_Timeline.Reduced)
+            {
+                TakeView();   // A12: reduced motion never turns the camera
+                PlayGrind();
+            }
+            m_ChamberCueMask = 0;
             Debug.Log($"[Playtest] dome_reveal level={levelId} look={(NightLook ? (ShortNight ? "night_short" : "night") : "day")} reduced={m_Timeline.Reduced.ToString().ToLowerInvariant()} rings={rings.Length}");
             Apply(0f);
             // A9: the films that show the hall were captured with the open dome; re-capture them (in the end state)
@@ -603,7 +621,8 @@ namespace NullSpace.Rendering
             SetShaft(1f);
             ClearDark();
             UpdateSky();
-            if (m_Audio != null) m_Audio.Stop();
+            if (m_Audio != null) { m_AudioPaused = false; m_Audio.Stop(); }
+            StopChamberAccents();
             if (wasPlaying)
             {
                 // C5M: the hall's reflection probes were captured with the dome open (waiting): capture the closed one
@@ -864,10 +883,113 @@ namespace NullSpace.Rendering
             }
         }
 
-        float m_GrindClose;
-        bool m_GrindChime;
+        float m_GrindClose, m_GrindHold;
+        bool m_GrindChime, m_GrindReduced, m_AudioPaused;
+        int m_ChamberCueMask;
+        AudioSource[] m_ChamberAccents;
+        // Static so the per-frame accent update never allocates (2026-11-30 audio review).
+        static readonly float[] s_AccentNotesNight = { 261.63f, 329.63f, 392.00f, 493.88f, 587.33f, 659.25f };
+        static readonly float[] s_AccentNotesDay = { 220.00f, 293.66f, 329.63f, 440.00f, 587.33f, 659.25f };
 
-        void PlayGrind()
+        void EnsureChamberAccents()
+        {
+            if (m_ChamberAccents != null) return;
+            m_ChamberAccents = new AudioSource[4];
+            for (int i = 0; i < m_ChamberAccents.Length; i++)
+            {
+                var go = new GameObject($"DomeChamberAccent_{i}");
+                go.transform.SetParent(transform, false);
+                var src = go.AddComponent<AudioSource>();
+                src.playOnAwake = false;
+                src.loop = false;
+                src.spatialBlend = 0f;
+                m_ChamberAccents[i] = src;
+            }
+        }
+
+        void PauseChamberAccents(bool paused)
+        {
+            if (m_ChamberAccents == null) return;
+            foreach (AudioSource src in m_ChamberAccents)
+            {
+                if (src == null) continue;
+                if (paused && src.isPlaying) src.Pause();
+                else if (!paused) src.UnPause();
+            }
+        }
+
+        void StopChamberAccents()
+        {
+            if (m_ChamberAccents == null) return;
+            foreach (AudioSource src in m_ChamberAccents) if (src != null && src.isPlaying) src.Stop();
+        }
+
+        void UpdateChamberAccents()
+        {
+            if (!SoundBank.HasClips(SoundId.MonumentHarpD4)) return;
+            EnsureChamberAccents();
+            float musicBus = AudioBus.Effective(AudioBusId.Music);
+            if (musicBus <= 0.001f) return;
+
+            // Bit 0: open-sky lookup shimmer
+            if ((m_ChamberCueMask & 1) == 0 && m_T >= 0.05f)
+            {
+                m_ChamberCueMask |= 1;
+                PlayChamberAccent(0, SoundId.MonumentBowedCymbal, NightLook ? 0.94f : 1.00f, 0.22f * musicBus, 0f);
+            }
+            // Bit 1: exact dome seal resonance
+            if ((m_ChamberCueMask & 2) == 0 && m_T >= m_Timeline.CloseEnd)
+            {
+                m_ChamberCueMask |= 2;
+                float bellHz = NightLook ? 220.00f : 293.66f;
+                PlayChamberAccent(0, SoundId.MonumentCelloD2, NightLook ? 55.00f / 73.42f : 1f, 0.30f * musicBus, 0f);
+                PlayChamberAccent(1, SoundId.MonumentOrganFs3, NightLook ? 164.81f / 185.00f : 1f, 0.16f * musicBus, 0f);
+                PlayChamberAccent(2, SoundId.MonumentTubularBell, bellHz / 392.00f, 0.22f * musicBus, 0f);
+            }
+            // Bits 2..7: 6 staggered Concert Harp / Piano star reveals across StarPhaseStart..StarPhaseEnd
+            float starStart = m_Timeline.StarPhaseStart;
+            float starDur = Mathf.Max(1f, m_Timeline.StarPhaseEnd - starStart);
+            float[] notes = NightLook ? s_AccentNotesNight : s_AccentNotesDay;
+            for (int k = 0; k < notes.Length; k++)
+            {
+                int bit = 1 << (2 + k);
+                if ((m_ChamberCueMask & bit) != 0) continue;
+                float cueAt = starStart + k * (starDur / (notes.Length + 0.8f));
+                if (m_T < cueAt) continue;
+                m_ChamberCueMask |= bit;
+                float hz = notes[k];
+                bool useHarp = k % 2 == 0;
+                SoundId id = useHarp
+                    ? (hz < 365f ? SoundId.MonumentHarpD4 : SoundId.MonumentHarpA4)
+                    : (hz < 315f ? SoundId.MonumentPianoA3 : SoundId.MonumentPianoA4);
+                float refHz = id switch
+                {
+                    SoundId.MonumentHarpD4 => 291.50f,
+                    SoundId.MonumentHarpA4 => 437.50f,
+                    SoundId.MonumentPianoA3 => 220.00f,
+                    _ => 440.00f,
+                };
+                float pan = Mathf.Lerp(-0.35f, 0.35f, k / (float)(notes.Length - 1));
+                PlayChamberAccent(2 + (k % 2), id, hz / refHz, 0.22f * musicBus, pan);
+            }
+        }
+
+        void PlayChamberAccent(int slot, SoundId id, float pitch, float volume, float pan)
+        {
+            if (m_ChamberAccents == null || slot < 0 || slot >= m_ChamberAccents.Length) return;
+            AudioClip clip = SoundBank.Pick(id);
+            if (clip == null) return;
+            AudioSource src = m_ChamberAccents[slot];
+            if (src == null) return;
+            src.Stop();
+            src.clip = clip;
+            src.pitch = Mathf.Clamp(pitch, 0.55f, 1.85f);
+            src.panStereo = pan;
+            src.volume = volume;
+            src.Play();
+        }
+
+        void EnsureAudioSource(float baseVolume)
         {
             if (m_Audio == null)
             {
@@ -875,50 +997,118 @@ namespace NullSpace.Rendering
                 m_Audio.playOnAwake = false;
                 m_Audio.spatialBlend = 0f;
             }
+            m_AudioPaused = false;
+            AudioBus.Register(m_Audio, AudioBusId.Sfx, baseVolume);
+        }
+
+        void PlayGrind()
+        {
             bool chime = ShortNight;
-            m_Audio.volume = chime ? 0.45f : 0.55f;
-            if (m_Audio.clip == null || chime != m_GrindChime || !Mathf.Approximately(m_GrindClose, m_Timeline.CloseSeconds))
+            float baseVolume = chime ? 0.50f : 0.58f;
+            EnsureAudioSource(baseVolume);
+            if (m_Audio.clip == null || m_GrindReduced || chime != m_GrindChime
+                || !Mathf.Approximately(m_GrindClose, m_Timeline.CloseSeconds)
+                || !Mathf.Approximately(m_GrindHold, m_Timeline.HoldSeconds))
             {
-                // C5M I1: the day and night looks close at different speeds; the short night moment has its own chime
                 if (m_Audio.clip != null) Destroy(m_Audio.clip);
                 m_GrindClose = m_Timeline.CloseSeconds;
+                m_GrindHold = m_Timeline.HoldSeconds;
                 m_GrindChime = chime;
+                m_GrindReduced = false;
                 m_Audio.clip = chime ? NightChimeClip(m_Timeline, 44100) : GrindClip(m_Timeline, 44100);
             }
             m_Audio.Play();
+            SoundPlayer.LogPlay(SoundId.MonumentStone, "dome_reveal_synth", AudioBusId.Sfx);
         }
 
-        /// <summary>Ch5 review (from the user's session): the short night moment's sound (procedural placeholder): a
-        /// hushed stone slide while the real stars are closed off, a soft knock as the dome shuts, then a rising chime as
-        /// the coffer stars wake (spread over the star phase as it plays, <see cref="BoulleeDomeTimeline.StarSpeed"/>).</summary>
+        void PlayReducedMomentAudio()
+        {
+            EnsureAudioSource(0.45f);
+            if (m_Audio.clip == null || !m_GrindReduced)
+            {
+                if (m_Audio.clip != null) Destroy(m_Audio.clip);
+                m_GrindReduced = true;
+                m_Audio.clip = ReducedCueClip(44100);
+            }
+            m_Audio.Play();
+            SoundPlayer.LogPlay(SoundId.MonumentStone, "dome_reduced_synth", AudioBusId.Sfx);
+        }
+
+        static AudioClip ReducedCueClip(int rate)
+        {
+            const float len = 2.4f;
+            int n = Mathf.CeilToInt(len * rate);
+            var data = new float[n];
+            var rng = new System.Random(27);
+            float brown = 0f, lp = 0f;
+            float[] notes = { 220f, 329.63f, 440f, 659.25f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)rate;
+                brown = Mathf.Clamp(brown + ((float)rng.NextDouble() * 2f - 1f) * 0.015f, -1f, 1f) * 0.998f;
+                lp += (brown - lp) * 0.04f;
+                float s = lp * Mathf.Clamp01(t / 0.15f) * Mathf.Exp(-t / 0.55f);
+                if (t >= 0.45f)
+                {
+                    float dt = t - 0.45f;
+                    s += 0.38f * Mathf.Sin(2f * Mathf.PI * 42f * dt) * Mathf.Exp(-dt * 4.2f);
+                }
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float st = t - (0.7f + k * 0.22f);
+                    if (st < 0f) continue;
+                    float a = Mathf.Clamp01(st / 0.04f) * Mathf.Exp(-st * 2.1f);
+                    s += 0.11f * a * (Mathf.Sin(2f * Mathf.PI * notes[k] * st) + 0.25f * Mathf.Sin(2f * Mathf.PI * notes[k] * 2.76f * st));
+                }
+                data[i] = Mathf.Clamp(s, -1f, 1f) * 0.78f;
+            }
+            AudioClip clip = AudioClip.Create("BoulleeDomeReduced", n, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        /// <summary>Ch5 review: full timeline sound for the short night moment (sky breath -> stone slide -> seal -> anchor &amp; coffer star chimes).</summary>
         static AudioClip NightChimeClip(BoulleeDomeTimeline tl, int rate)
         {
-            float starOffset = tl.CloseSeconds + tl.DarkSeconds;
-            float starReal = tl.StarSeconds / Mathf.Max(1e-3f, tl.StarSpeed);
-            float len = starOffset + starReal + 2.2f;
+            float hold = tl.HoldSeconds;
+            float closeEnd = tl.CloseEnd;
+            float starStart = tl.StarPhaseStart;
+            float starDur = Mathf.Max(1f, tl.StarPhaseEnd - starStart);
+            float len = tl.Duration + 1.4f;
             int n = Mathf.CeilToInt(len * rate);
             var data = new float[n];
             var rng = new System.Random(19);
-            float brown = 0f, lp = 0f;
+            float brown = 0f, lp = 0f, air = 0f;
             float[] notes = { 261.63f, 329.63f, 392.00f, 493.88f, 587.33f, 659.25f };
             for (int i = 0; i < n; i++)
             {
                 float t = i / (float)rate;
-                float env = Mathf.Clamp01(t / 0.6f) * Mathf.Clamp01((tl.CloseSeconds - t) / 0.6f);
-                brown = Mathf.Clamp(brown + ((float)rng.NextDouble() * 2f - 1f) * 0.012f, -1f, 1f) * 0.9985f;
-                lp += (brown - lp) * 0.03f;
-                float s = lp * 1.1f * env;
-                if (t >= tl.CloseSeconds && t < tl.CloseSeconds + 0.9f)
+                float white = (float)rng.NextDouble() * 2f - 1f;
+                // Open sky breath during Look + Gaze, fading into stone slide
+                float skyEnv = Mathf.Clamp01(t / 0.9f) * Mathf.Clamp01((hold + 0.9f - t) / 1.2f);
+                air += (white - air) * 0.08f;
+                float s = air * 0.16f * skyEnv + 0.03f * skyEnv * Mathf.Sin(2f * Mathf.PI * 196f * t);
+
+                // Stone slide during close
+                if (t >= hold - 0.3f && t <= closeEnd + 0.6f)
                 {
-                    float dt = t - tl.CloseSeconds;
-                    s += 0.25f * Mathf.Sin(2f * Mathf.PI * 44f * dt) * Mathf.Exp(-dt * 4.5f);
+                    float slideEnv = Mathf.Clamp01((t - (hold - 0.3f)) / 0.5f) * Mathf.Clamp01((closeEnd + 0.2f - t) / 0.5f);
+                    brown = Mathf.Clamp(brown + white * 0.012f, -1f, 1f) * 0.9985f;
+                    lp += (brown - lp) * 0.03f;
+                    s += lp * 1.15f * slideEnv;
+                }
+                if (t >= closeEnd && t < closeEnd + 1.0f)
+                {
+                    float dt = t - closeEnd;
+                    s += 0.30f * Mathf.Sin(2f * Mathf.PI * 44f * dt) * Mathf.Exp(-dt * 4.2f);
                 }
                 for (int k = 0; k < notes.Length; k++)
                 {
-                    float st = t - (starOffset + k * (starReal / (notes.Length + 1f)));
-                    if (st < 0f || st > 2.2f) continue;
-                    float a = Mathf.Clamp01(st / 0.08f) * Mathf.Exp(-st * 1.6f);
-                    s += 0.14f * a * (Mathf.Sin(2f * Mathf.PI * notes[k] * st) + 0.3f * Mathf.Sin(4f * Mathf.PI * notes[k] * st));
+                    float st = t - (starStart + k * (starDur / (notes.Length + 1f)));
+                    if (st < 0f || st > 2.4f) continue;
+                    float a = Mathf.Clamp01(st / 0.06f) * Mathf.Exp(-st * 1.55f);
+                    s += 0.13f * a * (Mathf.Sin(2f * Mathf.PI * notes[k] * st)
+                        + 0.28f * Mathf.Sin(2f * Mathf.PI * notes[k] * 2.76f * st) * Mathf.Exp(-st * 2.8f));
                 }
                 data[i] = Mathf.Clamp(s, -1f, 1f) * 0.8f;
             }
@@ -927,32 +1117,72 @@ namespace NullSpace.Rendering
             return clip;
         }
 
-        /// <summary>Placeholder sound (procedural): a low stone grind under the closing, a soft knock as each ring
-        /// lands, a deeper one when the dome closes.</summary>
+        /// <summary>Full-timeline day dome reveal sound: sky breath -> stone ring grind &amp; knocks -> dark oculus resonance -> starlight harmonics -> daylight release.</summary>
         static AudioClip GrindClip(BoulleeDomeTimeline tl, int rate)
         {
-            float len = tl.CloseSeconds + 1.5f;
+            float hold = tl.HoldSeconds;
+            float closeEnd = tl.CloseEnd;
+            float starStart = tl.StarPhaseStart;
+            float starDur = Mathf.Max(1f, tl.StarPhaseEnd - starStart);
+            float len = tl.Duration + 1.0f;
             int n = Mathf.CeilToInt(len * rate);
             var data = new float[n];
             var rng = new System.Random(5);
-            float brown = 0f, lp = 0f;
+            float brown = 0f, lp = 0f, air = 0f;
+            float[] starNotes = { 220f, 293.66f, 329.63f, 440f, 587.33f, 659.25f };
             for (int i = 0; i < n; i++)
             {
                 float t = i / (float)rate;
-                float env = Mathf.Clamp01(t / 0.8f) * Mathf.Clamp01((tl.CloseSeconds - t) / 0.6f);
-                brown = Mathf.Clamp(brown + ((float)rng.NextDouble() * 2f - 1f) * 0.02f, -1f, 1f) * 0.998f;
-                lp += (brown - lp) * 0.05f;
-                float grind = lp * (0.7f + 0.3f * Mathf.Sin(2f * Mathf.PI * 0.6f * t)) * 2.2f
-                              + 0.18f * Mathf.Sin(2f * Mathf.PI * 34f * t) * (0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * 0.35f * t));
-                float s = grind * env;
+                float white = (float)rng.NextDouble() * 2f - 1f;
+                // 1) Look-up + open sky breath
+                float skyEnv = Mathf.Clamp01(t / 1.0f) * Mathf.Clamp01((hold + 1.0f - t) / 1.4f);
+                air += (white - air) * 0.065f;
+                float s = air * 0.18f * skyEnv + 0.035f * skyEnv * (Mathf.Sin(2f * Mathf.PI * 146.83f * t) + 0.5f * Mathf.Sin(2f * Mathf.PI * 220f * t));
+
+                // 2) Concentric rings closing: stone grind + low sub resonance
+                if (t >= hold - 0.35f && t <= closeEnd + 0.8f)
+                {
+                    float env = Mathf.Clamp01((t - (hold - 0.35f)) / 0.7f) * Mathf.Clamp01((closeEnd + 0.4f - t) / 0.6f);
+                    brown = Mathf.Clamp(brown + white * 0.02f, -1f, 1f) * 0.998f;
+                    lp += (brown - lp) * 0.05f;
+                    float grind = lp * (0.7f + 0.3f * Mathf.Sin(2f * Mathf.PI * 0.6f * t)) * 2.1f
+                                  + 0.18f * Mathf.Sin(2f * Mathf.PI * 34f * t) * (0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * 0.35f * t));
+                    s += grind * env;
+                }
                 for (int k = 0; k < tl.Rings; k++)
                 {
-                    float dt = t - (tl.RingStart(k) - tl.HoldSeconds + tl.RingSeconds);   // A12: the clip starts with the closing
+                    float dt = t - (tl.RingStart(k) + tl.RingSeconds);
                     if (dt < 0f || dt > 0.8f) continue;
                     bool last = k == tl.Rings - 1;
                     float f = last ? 38f : 62f;
-                    s += (last ? 0.7f : 0.3f) * Mathf.Sin(2f * Mathf.PI * f * dt) * Mathf.Exp(-dt * (last ? 4f : 9f));
+                    s += (last ? 0.65f : 0.26f) * Mathf.Sin(2f * Mathf.PI * f * dt) * Mathf.Exp(-dt * (last ? 4f : 9f));
                 }
+
+                // 3) Dark oculus stillness (low 55 Hz architectural breath)
+                if (t >= closeEnd - 0.2f && t <= tl.Duration)
+                {
+                    float darkEnv = Mathf.Clamp01((t - closeEnd) / 0.6f) * Mathf.Clamp01((tl.Duration - t) / 1.5f);
+                    s += 0.045f * darkEnv * Mathf.Sin(2f * Mathf.PI * 55f * t);
+                }
+
+                // 4) Coffer stars awakening (warm crystalline harmonics, non-melodic sparse bloom)
+                for (int k = 0; k < starNotes.Length; k++)
+                {
+                    float st = t - (starStart + k * (starDur / (starNotes.Length + 0.8f)));
+                    if (st < 0f || st > 2.6f) continue;
+                    float a = Mathf.Clamp01(st / 0.09f) * Mathf.Exp(-st * 1.4f);
+                    s += 0.09f * a * (Mathf.Sin(2f * Mathf.PI * starNotes[k] * st)
+                        + 0.25f * Mathf.Sin(2f * Mathf.PI * starNotes[k] * 2.76f * st) * Mathf.Exp(-st * 2.6f));
+                }
+
+                // 5) Return to day light release
+                if (tl.ReturnSeconds > 0f && t >= tl.ReturnStart && t <= tl.Duration)
+                {
+                    float u = (t - tl.ReturnStart) / Mathf.Max(0.1f, tl.Duration - tl.ReturnStart);
+                    float relEnv = Mathf.Sin(u * Mathf.PI);
+                    s += air * 0.14f * relEnv;
+                }
+
                 data[i] = Mathf.Clamp(s, -1f, 1f) * 0.8f;
             }
             AudioClip clip = AudioClip.Create("BoulleeDomeGrind", n, 1, rate, false);
