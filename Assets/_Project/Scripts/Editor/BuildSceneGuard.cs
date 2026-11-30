@@ -138,19 +138,17 @@ namespace NullSpace.EditorTools
             + "NULLSPACE_GLYPH_FILLS=remeasure Tools/verify.sh edit, then commit Assets/_Project/Data/Styles/GlyphFills.json and its .meta";
 
         /// <summary>
-        /// The marks the generator measures, from the level JSON and the saved rooms (initial pose, as generated): the
-        /// lists <c>GlyphFillBake.Bake</c> asks for. INCOMPLETE until c5-flow is merged: the night star map's parts
-        /// (<c>NightStarMap.Spots</c>) are not on this branch, so they are not required yet and an entry that is not in
-        /// this list is not reported. After the merge, GlyphFillBake and this read one shared list (with a test).
+        /// The marks the generator measures: <see cref="GlyphFillBake.Spots"/>, the same list <c>GlyphFillBake.Bake</c>
+        /// uses, from the level JSON and every RoomShell of the SAVED scene, inactive ones included (initial pose, as
+        /// generated). Never a running scene: scaled or turned rooms move the marks. An empty list (bad JSON, rooms not
+        /// found) fails the build in <see cref="GlyphFillProblems"/>.
         /// </summary>
         public static List<string> ExpectedGlyphs(Scene scene, string levelId)
         {
+            if (Application.isPlaying) throw new InvalidOperationException("[BuildSceneGuard] the mark list is read from a saved scene, not in Play mode");
             LevelLayout level = LevelLayout.FromJson(File.ReadAllText($"{LevelSceneGenerator.LevelsFolder}/{levelId}.json"));
             List<RoomShell> rooms = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RoomShell>(true)).ToList();
-            var spots = new List<MonumentGlyphs.Spot>();
-            spots.AddRange(NightLockMarkers.Spots(level, rooms));
-            spots.AddRange(EclipseGlyphs.Spots(level.levelId, rooms));
-            return spots.Select(s => s.Glyph).ToList();
+            return GlyphFillBake.Spots(level, rooms).Select(s => s.Glyph).ToList();
         }
 
         /// <summary>One serialized GlyphFillTable entry (null: the field does not exist).</summary>
@@ -190,8 +188,8 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>
-        /// A release build uses the checked-in light only: not empty, every <paramref name="expected"/> mark present,
-        /// none twice, each <see cref="GlyphFillProblem"/> free; every line names the level and the mark. An empty
+        /// A release build uses the checked-in light only: not empty, exactly the <paramref name="expected"/> marks (none
+        /// missing, none extra, none twice), each <see cref="GlyphFillProblem"/> free; every line names the level and the mark. An empty
         /// <paramref name="expected"/> fails (this level has marks).
         /// </summary>
         public static List<string> GlyphFillProblems(string levelId, IReadOnlyList<GlyphFillRow> rows, IReadOnlyCollection<string> expected)
@@ -204,6 +202,8 @@ namespace NullSpace.EditorTools
             foreach (GlyphFillRow row in rows)
             {
                 if (!seen.Add(row.Glyph)) problems.Add($"{at}: mark '{row.Glyph}' appears twice");
+                else if (expected != null && expected.Count > 0 && !expected.Contains(row.Glyph))
+                    problems.Add($"{at}: mark '{row.Glyph}' is not one of this level's marks");
                 string problem = GlyphFillProblem(row.Source, row.Hash, row.Key);
                 if (problem != null) problems.Add($"{at}: mark '{row.Glyph}': {problem}");
             }

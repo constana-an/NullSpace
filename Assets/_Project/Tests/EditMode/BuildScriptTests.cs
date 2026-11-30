@@ -120,6 +120,7 @@ namespace NullSpace.Tests.EditMode
             {
                 "L GlyphFillTable: mark 'EclipseGlyph_Watch': MEASURED in this generation, not read from the checked-in file",
                 "L GlyphFillTable: mark 'NightLock_Moon' appears twice",
+                "L GlyphFillTable: mark 'Star_A' is not one of this level's marks",
                 "L GlyphFillTable: mark 'Star_A': FALLBACK wall light",
                 "L GlyphFillTable: mark 'EclipseGlyph_Act' is missing",
                 "L GlyphFillTable: " + BuildSceneGuard.RemeasureHint,
