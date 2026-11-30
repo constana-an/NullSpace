@@ -22,7 +22,7 @@ namespace NullSpace.Puzzles
         {
             /// <summary>No compiled wall could be measured: <see cref="MonumentGlyphs.FallbackDay"/> / Night.</summary>
             Fallback = 0,
-            /// <summary>Measured in this generation (and written to the data file).</summary>
+            /// <summary>Measured in this generation: the data file has no current value (or is being re-measured). Not for builds.</summary>
             Measured = 1,
             /// <summary>Read from the data file: its key is the current one.</summary>
             Stored = 2,

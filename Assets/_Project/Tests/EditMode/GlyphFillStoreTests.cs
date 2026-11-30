@@ -16,7 +16,7 @@ namespace NullSpace.Tests.EditMode
     /// <summary>
     /// The stored wall light of chapter 5's marks: used only with the current key; without a graphics device anything
     /// else is an error that names the mark. The generated scene's table equals the file, whichever way it was made
-    /// (a real <c>-nographics</c> generation is compared by hand, with the scene fingerprint).
+    /// (two real generations, with and without <c>-nographics</c>, are compared by <c>Tools/compare_glyph_fills.py</c>).
     /// </summary>
     [PrebuildSetup(typeof(ExteriorArtTests.GeneratedScenesSetup))]
     public class GlyphFillStoreTests
@@ -97,6 +97,72 @@ namespace NullSpace.Tests.EditMode
                 merged.Select(r => $"{r.level}/{r.glyph}/{r.key}"));
         }
 
+        static void InTempFile(System.Action<string> test)
+        {
+            string folder = Path.Combine(Path.GetTempPath(), "GlyphFillStoreTests_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            try { test(Path.Combine(folder, "GlyphFills.json")); }
+            finally { Directory.Delete(folder, true); }
+        }
+
+        static bool Finish(string path, bool remeasure, string[] glyphs, GlyphFillStore.Record[] measured, params string[] problems) =>
+            GlyphFillStore.Finish(remeasure, GlyphFillStore.Load(path), "L", glyphs, measured, problems, path);
+
+        [Test]
+        public void AnOrdinaryGeneration_NeverWritesTheFile() => InTempFile(path =>
+        {
+            Assert.IsFalse(Finish(path, false, new[] { "Mark" }, new[] { Record() }));
+            Assert.IsFalse(File.Exists(path), "no file: none is made");
+
+            string old = GlyphFillStore.ToJson(new List<GlyphFillStore.Record> { Record(), Record("Gone") });
+            File.WriteAllText(path, old);
+            Assert.IsFalse(Finish(path, false, new[] { "Mark" }, new[] { Record("Mark", "k2") }));
+            Assert.AreEqual(old, File.ReadAllText(path), "a stale or removed mark: left alone");
+        });
+
+        [Test]
+        public void ARemeasure_WritesTheFile_AndLeavesNoTempFile() => InTempFile(path =>
+        {
+            Assert.IsTrue(Finish(path, true, new[] { "Mark" }, new[] { Record() }), "a new file");
+            Assert.IsTrue(Finish(path, true, new[] { "Mark", "New" }, new[] { Record("Mark", "k2"), Record("New") }), "replaced");
+            Assert.IsFalse(Finish(path, true, new[] { "Mark", "New" }, new[] { Record("Mark", "k2"), Record("New") }), "unchanged");
+            CollectionAssert.AreEqual(new[] { "Mark/k2", "New/k1" }, GlyphFillStore.Load(path).Select(r => $"{r.glyph}/{r.key}"));
+            CollectionAssert.AreEqual(new[] { path }, Directory.GetFiles(Path.GetDirectoryName(path)));
+        });
+
+        [Test]
+        public void ARemeasureThatMissesAMark_WritesNothing() => InTempFile(path =>
+        {
+            string[] glyphs = { "Mark", "Other" };
+            GlyphFillStore.Record[] half = { Record("Mark", "k2") };
+            StringAssert.Contains("Other", Assert.Throws<InvalidOperationException>(() => Finish(path, true, glyphs, half)).Message);
+            Assert.IsFalse(File.Exists(path));
+
+            string old = GlyphFillStore.ToJson(new List<GlyphFillStore.Record> { Record(), Record("Other") });
+            File.WriteAllText(path, old);
+            StringAssert.Contains("Other", Assert.Throws<InvalidOperationException>(() => Finish(path, true, glyphs, half)).Message);
+            StringAssert.Contains("L Other: failed",
+                Assert.Throws<InvalidOperationException>(() => Finish(path, true, glyphs, half, "L Other: failed")).Message);
+            Assert.AreEqual(old, File.ReadAllText(path));
+            CollectionAssert.AreEqual(new[] { path }, Directory.GetFiles(Path.GetDirectoryName(path)));
+        });
+
+        [Test]
+        public void ShaderPackages_AreReadFromTheirOwnLockEntry()
+        {
+            string Lock(string version, string hash) => "{ \"dependencies\": {"
+                + " \"other\": { \"version\": \"9\", \"dependencies\": { \"com.unity.render-pipelines.core\": \"1.0.0\" } },"
+                + string.Join(",", GlyphFillStore.ShaderPackages.Select(p => $" \"{p}\": {{ \"version\": \"{version}\","
+                    + " \"source\": \"git\", \"dependencies\": { \"x\": \"5\" }, \"hash\": \"" + hash + "\" }")) + " } }";
+            string now = GlyphFillStore.PackageVersions(Lock("17.3.0", "abc"));
+            foreach (string p in GlyphFillStore.ShaderPackages) StringAssert.Contains($"{p} 17.3.0 git abc", now);
+            Assert.AreNotEqual(now, GlyphFillStore.PackageVersions(Lock("17.3.1", "abc")));
+            Assert.AreNotEqual(now, GlyphFillStore.PackageVersions(Lock("17.3.0", "abd")));
+            StringAssert.Contains(GlyphFillStore.ShaderPackages[0],
+                Assert.Throws<FormatException>(() => GlyphFillStore.PackageVersions("{ \"dependencies\": {} }")).Message);
+            Assert.DoesNotThrow(() => GlyphFillStore.PackageVersions(File.ReadAllText(GlyphFillStore.PackagesLock)), "the project's own file");
+        }
+
         [Test]
         public void GeneratedTable_IsTheStoredFile()
         {
@@ -115,7 +181,8 @@ namespace NullSpace.Tests.EditMode
                 {
                     Assert.AreNotEqual(GlyphFillTable.Source.Fallback, e.source, e.glyph);
                     GlyphFillStore.Record r = GlyphFillStore.Find(stored, level, e.glyph);
-                    Assert.AreEqual((r.room, r.hash, r.key), (e.roomId, e.hash, e.key), e.glyph);
+                    Assert.AreEqual((r.room, r.hash, r.key), (e.roomId, e.hash, e.key),
+                        $"{e.glyph}: out of date, run {GlyphFillStore.RemeasureCommand} and commit the file");
                     Assert.AreEqual(r.day, GlyphFillStore.Format(e.day), e.glyph);
                     Assert.AreEqual(r.night, GlyphFillStore.Format(e.night), e.glyph);
                 }

@@ -21,9 +21,11 @@ namespace NullSpace.EditorTools
     /// manifest hashes go into the scene (<see cref="GlyphFillTable"/>), so the game, the membranes' through-views and
     /// the menu backdrops need no camera. The measured values are also kept in a checked-in file
     /// (<see cref="GlyphFillStore"/>) and reused while their key is current, so a generation without a graphics device (a
-    /// Release build) gives the same table; a mark whose record is missing or out of date fails that generation. A room
+    /// Release build) gives the same table; a mark whose record is missing or out of date fails that generation. With a
+    /// graphics device it is measured for this scene only, with a warning: the file is written only by
+    /// <see cref="GlyphFillStore.RemeasureCommand"/>, where any mark that cannot be measured is an error. Otherwise a room
     /// with no compiled shell (or a failed measure) is warned about and falls back to
-    /// <see cref="MonumentGlyphs.FallbackDay"/> / Night.
+    /// <see cref="MonumentGlyphs.FallbackDay"/> / Night. A build takes only stored values (BuildScript).
     /// </summary>
     public static class GlyphFillBake
     {
@@ -64,14 +66,16 @@ namespace NullSpace.EditorTools
                     if (l != null && l.TryGetComponent(out UniversalAdditionalLightData added)) Object.DestroyImmediate(added);
             }
 
-            if (problems.Count > 0)
-                throw new System.InvalidOperationException($"[GlyphFill] no graphics device to measure {problems.Count} mark(s) with, and "
-                    + $"{GlyphFillStore.DataPath} cannot be used for them:\n  {string.Join("\n  ", problems)}\n"
-                    + $"Measure them on a machine with a graphics device, then commit that file: {GlyphFillStore.RemeasureCommand}");
-            // also when nothing was measured: a mark that is gone takes its record with it
-            if (HasGraphics && measured.Count + stored.Count > 0 && GlyphFillStore.Save(GlyphFillStore.Merge(stored, ctx.Level.levelId,
-                    spots.Select(s => s.Glyph).ToList(), measured)))
+            if (RemeasureAsked) // the file must hold every mark: a fallback is not a measure
+                problems.AddRange(entries.Where(e => e.fallback && !string.IsNullOrEmpty(e.glyph))
+                    .Select(e => $"{ctx.Level.levelId} {e.glyph}: could not be measured (see the warning above)"));
+            bool written = GlyphFillStore.Finish(RemeasureAsked, stored, ctx.Level.levelId, spots.Select(s => s.Glyph).ToList(), measured, problems);
+            if (written)
                 Debug.Log($"[GlyphFill] {ctx.Level.levelId}: {measured.Count} mark(s) measured; {GlyphFillStore.DataPath} changed: commit it.");
+            else if (measured.Count > 0 && !RemeasureAsked)
+                Debug.LogWarning($"[GlyphFill] {ctx.Level.levelId}: {GlyphFillStore.DataPath} has no current wall light for "
+                    + $"{string.Join(", ", measured.Select(m => m.glyph))}. Measured for this scene only (a build refuses it); "
+                    + $"to update the file, run {GlyphFillStore.RemeasureCommand} and commit it.");
 
             var go = new GameObject(GlyphFillTable.ObjectName);
             go.AddComponent<GlyphFillTable>().Set(entries);
@@ -166,7 +170,7 @@ namespace NullSpace.EditorTools
         {
             MonumentGlyphs.StoneBacking backing = spot.Backing;
             return Hash(string.Join("\n", $"v{MeasureVersion} {Size} {N(ViewHalfSize)} {N(ViewDistance)} {N(NearClip)} {N(FarClip)}",
-                Application.unityVersion, spot.RoomId, hash, N(spot.Position), N(spot.Normal),
+                Application.unityVersion, GlyphFillStore.PackageVersions(File.ReadAllText(GlyphFillStore.PackagesLock)), spot.RoomId, hash, N(spot.Position), N(spot.Normal),
                 $"stone {(backing != null ? backing.Key : "wall")} {N(MonumentGlyphs.StoneTintOf(backing))}",
                 $"ambient {RenderSettings.ambientMode} {N(RenderSettings.ambientSkyColor)} {N(RenderSettings.ambientEquatorColor)} "
                 + $"{N(RenderSettings.ambientGroundColor)} {N(RenderSettings.ambientIntensity)} {N(RenderSettings.reflectionIntensity)}",
