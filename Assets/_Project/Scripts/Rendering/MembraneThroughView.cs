@@ -90,6 +90,9 @@ namespace NullSpace.Rendering
         DoorTraversalController m_Traversal;
         RoomVisibility m_Visibility;
         RoomShell m_CaptureRoom;
+        string m_CaptureSocket;
+        readonly List<StandingDoor> m_StandingDoors = new List<StandingDoor>();
+        readonly List<(Renderer film, bool was)> m_FilmRestore = new List<(Renderer, bool)>();
         RoomShell m_LastPlayerRoom;
         float m_NextBodyCheck;
         bool m_Ready;
@@ -252,6 +255,8 @@ namespace NullSpace.Rendering
                 }
                 if (any) m_Rooms.Add(room);
             }
+            m_StandingDoors.Clear();
+            m_StandingDoors.AddRange(FindObjectsByType<StandingDoor>(FindObjectsSortMode.None));
             m_Bodies = FindObjectsByType<MovableBody>(FindObjectsSortMode.None);
             m_Player = FindAnyObjectByType<PlayerMotor>();
             m_Traversal = FindAnyObjectByType<DoorTraversalController>();
@@ -480,6 +485,7 @@ namespace NullSpace.Rendering
             bool was = partner.Membrane.enabled;
             partner.Membrane.enabled = false;
             m_CaptureRoom = partner.Room;
+            m_CaptureSocket = m_MotionKey;
             Render(cube.CapturePos, temp, render, count: false);
             partner.Membrane.enabled = was;
             for (int face = 0; face < 6; face++)
@@ -707,6 +713,7 @@ namespace NullSpace.Rendering
             bool was = s.Membrane.enabled;
             s.Membrane.enabled = false;
             m_CaptureRoom = s.Room;
+            m_CaptureSocket = s.Socket;
             Render(m_JobPos, m_JobTemp, 1 << m_JobFace);
             s.Membrane.enabled = was;
             if (++m_JobFace < 6) return;
@@ -766,6 +773,7 @@ namespace NullSpace.Rendering
             s.Membrane.enabled = false;
             RenderTexture temp = RenderTexture.GetTemporary(CaptureDescriptor(size, c.Texture.graphicsFormat));
             m_CaptureRoom = s.Room;
+            m_CaptureSocket = s.Socket;
             Render(pos, temp);
             for (int face = 0; face < 6; face++) Graphics.CopyTexture(temp, face, 0, c.Texture, face, 0);
             c.Texture.GenerateMips();
@@ -899,6 +907,9 @@ namespace NullSpace.Rendering
             float start = Time.realtimeSinceStartup;
             RoomShell room = m_CaptureRoom;
             m_CaptureRoom = null;
+            string socket = m_CaptureSocket;
+            m_CaptureSocket = null;
+            bool films = SetStandingFilms(position, socket);
             bool shown = m_Visibility != null && room != null && m_Visibility.ShowForCapture(room.RoomId);
             CaptureStarting?.Invoke(room, position);
             try { m_Capture.RenderToCubemap(target, faceMask); }
@@ -906,10 +917,48 @@ namespace NullSpace.Rendering
             {
                 CaptureEnded?.Invoke(room);
                 if (shown) m_Visibility.EndCapture();
+                if (films) RestoreStandingFilms();
             }
             if (!count) return;
             LastCaptureMs = (Time.realtimeSinceStartup - start) * 1000f;
             CaptureCount++;
+        }
+
+        /// <summary>
+        /// Ch6 §3.4 (Issue #62): a standing door's two films stand back to back on its plane, and
+        /// <see cref="StandingDoor"/> switches them for the player camera only (the face toward that camera). A
+        /// PartnerDoor capture sets them for its own eye instead: at the door it is captured at (<paramref name="socket"/>
+        /// is one of its faces) neither film shows — the camera is on their plane and the other face's film, folded to
+        /// its outer face 0.1 m in front of the camera, would fill the view, so the way back through the partner showed
+        /// the other face's destination; at any other standing door only the face toward the capture point shows. False
+        /// (nothing changed) without standing doors or outside a PartnerDoor capture.
+        /// </summary>
+        bool SetStandingFilms(Vector3 eye, string socket)
+        {
+            if (socket == null || m_StandingDoors.Count == 0) return false;
+            m_FilmRestore.Clear();
+            foreach (StandingDoor door in m_StandingDoors)
+            {
+                if (door == null) continue;
+                bool here = socket == door.FrontSocketId || socket == door.BackSocketId;
+                StandingDoorFace side = StandingDoorSide.Of(door.Plane.SignedDistance(eye));
+                SetFilm(door.FrontSocketId, !here && side == StandingDoorFace.Front);
+                SetFilm(door.BackSocketId, !here && side == StandingDoorFace.Back);
+            }
+            return true;
+        }
+
+        void SetFilm(string socket, bool on)
+        {
+            if (socket == null || !m_BySocket.TryGetValue(socket, out SocketEntry e) || e.Membrane == null) return;
+            m_FilmRestore.Add((e.Membrane, e.Membrane.enabled));
+            e.Membrane.enabled = on;
+        }
+
+        void RestoreStandingFilms()
+        {
+            for (int i = m_FilmRestore.Count - 1; i >= 0; i--) m_FilmRestore[i].film.enabled = m_FilmRestore[i].was;
+            m_FilmRestore.Clear();
         }
 
         void ReleaseKey(object key)
