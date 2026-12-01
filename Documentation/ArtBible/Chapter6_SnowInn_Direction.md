@@ -314,3 +314,7 @@ lead：冰地板仍读成“浅蓝灰瓷砖”（榻榻米格线和缘布透出�
 - r3 cube_before 空白墙见 §13 追加（95954862）。
 
 截图：`Screenshots/ch6_art/r5/cmp_ice.jpg`（r4 / r5 同机位）、`r5/cmp_cube_wall.jpg`（r3 / 当前）。
+
+## 15. 后处理 profile（2026-12-01）
+
+`MAT_Art_SnowInn_Volume.asset` 的 4 个覆盖组件（Tonemapping / Bloom / ColorAdjustments / Vignette）原来用 `p.Add<T>` 加上却没存成子资产，存盘是 4 条 `{fileID: 0}`，构建后处理还报一条 URP `VolumeProfileOverridesAnalytic` 空引用。**r1–r5 的截图和那之前的构建都是 profile 没生效的状态（tonemapping = None、无曝光 / bloom / 暗角）**。修复（`Override<T>` 写成子资产 + 生成前清空项）后，**r6 起才是真 Neutral + 曝光 +0.3 + bloom 0.4 + 暗角 0.22**，整体亮一档（`Screenshots/ch6_art/r6vol/cmp_yard01.jpg`）；用户选保留修好后的画面，不调曝光。
