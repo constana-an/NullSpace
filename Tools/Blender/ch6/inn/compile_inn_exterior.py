@@ -118,8 +118,8 @@ def main():
         elif fid.startswith("Yard_Fence"):
             bamboo_fence(B["near"], c, s)
         elif fid.startswith("Lantern"):
-            Pt.stone_lantern(B["near"], base, rng)
-            lights.append(("point", (f"L_{fid}", base + V((0, 0, 1.22)), 45.0, "#FFC27A", 0.12)))
+            for k, lp in enumerate(Pt.stone_lantern(B["near"], base, rng)):
+                lights.append(("point", (f"L_{fid}_{k}", lp, 50.0, "#FFC27A", 0.05)))
         elif fid.startswith("Pine"):
             yard_pine(B["near"], base, s, rng)
         elif fid.startswith("Rock"):
@@ -198,9 +198,8 @@ def main():
     for i, x in enumerate(range(int(Y.x0) - 2, int(Y.x1) + 4, 5)):
         if not clear(x, x + 0.6, Y.y0 - 3.5, Y.y0 - 2.9):
             continue
-        Pt.stone_lantern(B["near"], (x + 0.3, Y.y0 - 3.2, 0), rng, lit=i % 2 == 0)
-        if i % 2 == 0:
-            lights.append(("point", (f"Lane{i}", (x + 0.3, Y.y0 - 3.2, 1.22), 35.0, "#FFC27A", 0.12)))
+        for k, lp in enumerate(Pt.stone_lantern(B["near"], (x + 0.3, Y.y0 - 3.2, 0), rng, lit=i % 2 == 0)):
+            lights.append(("point", (f"Lane{i}_{k}", lp, 40.0, "#FFC27A", 0.05)))
     placed = 0
     while placed < 70:
         a = rng.uniform(0, math.tau)
@@ -237,6 +236,14 @@ def main():
         G.box(occ, b(V(p) + V((0, s[1] / 2, 0))), (s[0] + 2 * t, s[2] + 2 * t, s[1] + 2 * t), "plaster_out")
         if 0.05 < p[1] < 4.0:      # its plinth
             G.box(occ, (p[0], p[2], p[1] / 2), (s[0] + 2 * t + 0.3, s[2] + 2 * t + 0.3, p[1]), "plinth")
+    # review r1 P1-3: the standing doors' Unity frames (jambs + lintel, real-time lacquer / navy) shade the snow too
+    for sd in yard.get("standingDoors", []):
+        c = b(V(vec(sd, "center")) + V(yp))
+        along_x = sd.get("facing", "North") in ("North", "South")
+        for sgn in (-1, 1):
+            off = V((sgn * 1.2, 0, 0)) if along_x else V((0, sgn * 1.2, 0))
+            G.box(occ, (c + off + V((0, 0, 1.15))).to_tuple(), (0.2, 0.3, 2.3) if along_x else (0.3, 0.2, 2.3), "wood")
+        G.box(occ, (c.x, c.y, 2.3), (2.6, 0.3, 0.2) if along_x else (0.3, 2.6, 0.2), "wood")
     occluders = [occ.build()]
     # the lit windows of grounded rooms spill warm light onto the snow
     for (r, g, top) in grounded:
@@ -422,8 +429,8 @@ def onsen(B, centre, rng, steam, lights):
         a = rng.uniform(0, math.tau)
         r = rng.uniform(0.3, 0.7)
         steam.append((cx + rx * r * math.cos(a), cy + ry * r * math.sin(a), 0.0, rng.uniform(1.2, 2.0)))
-    Pt.stone_lantern(buf, (cx - rx - 1.2, cy + ry * 0.6, 0), rng)
-    lights.append(("point", ("OnsenL", (cx - rx - 1.2, cy + ry * 0.6, 1.22), 40.0, "#FFC27A", 0.12)))
+    for k, lp in enumerate(Pt.stone_lantern(buf, (cx - rx - 1.2, cy + ry * 0.6, 0), rng)):
+        lights.append(("point", (f"OnsenL{k}", lp, 50.0, "#FFC27A", 0.05)))
     Pt.pine(buf, (cx + rx + 1.6, cy - ry * 0.4, 0), 6.5, rng)
     Pt.pine(buf, (cx + rx + 0.8, cy + ry + 0.6, 0), 5.0, rng)
     # a bathhouse behind it, shoji glowing toward the water

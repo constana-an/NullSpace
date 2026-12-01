@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NullSpace.Audio;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
@@ -26,12 +27,18 @@ namespace NullSpace.Rendering
         {
             public ParticleSystem Clouds;
             public ParticleSystem Wisps;
+            public AudioSource Hiss;     // the melt-tune synth hiss (SteamMeltAudio), kept under the new look
+            public bool On;
+            public float Level;
         }
+
+        const float HissVolume = 0.55f, HissFadeSeconds = 0.6f;   // = GreyboxSteamPresenter
 
         readonly Dictionary<string, Exit> m_Exits = new Dictionary<string, Exit>();
         SteamSystem m_System;
 
         public ParticleSystem Clouds(string exitSocketId) => m_Exits.TryGetValue(exitSocketId, out Exit e) ? e.Clouds : null;
+        public AudioSource HissSource(string exitSocketId) => m_Exits.TryGetValue(exitSocketId, out Exit e) ? e.Hiss : null;
         public bool IsFlowing(string exitSocketId) => m_Exits.TryGetValue(exitSocketId, out Exit e) && e.Clouds != null && e.Clouds.isEmitting;
 
         void Awake()
@@ -51,7 +58,9 @@ namespace NullSpace.Rendering
                 if (exit == null) return;
                 m_Exits[exitSocketId] = exit;
             }
+            exit.On = on;
             Place(exitSocketId, exit);
+            if (on && exit.Hiss != null && !exit.Hiss.isPlaying) exit.Hiss.Play();
             foreach (ParticleSystem ps in new[] { exit.Clouds, exit.Wisps })
             {
                 if (on && !ps.isEmitting) ps.Play(true);
@@ -61,8 +70,16 @@ namespace NullSpace.Rendering
 
         void LateUpdate()
         {
+            float dt = Time.deltaTime;
             foreach (KeyValuePair<string, Exit> pair in m_Exits)
-                if (pair.Value.Clouds != null && pair.Value.Clouds.isEmitting) Place(pair.Key, pair.Value);
+            {
+                Exit exit = pair.Value;
+                if (exit.Clouds != null && exit.Clouds.isEmitting) Place(pair.Key, exit);
+                if (exit.Hiss == null) continue;
+                exit.Level = Mathf.MoveTowards(exit.Level, exit.On ? 1f : 0f, dt / HissFadeSeconds);
+                exit.Hiss.volume = HissVolume * exit.Level * AudioBus.Effective(AudioBusId.Sfx);
+                if (exit.Level <= 0f && exit.Hiss.isPlaying) exit.Hiss.Stop();
+            }
         }
 
         static bool IsHatch(DoorFrame f) => Mathf.Abs(Vector3.Dot(f.Normal, f.Gravity.normalized)) > 0.5f;
@@ -100,6 +117,10 @@ namespace NullSpace.Rendering
                 Clouds = MakeSystem($"{EmitterPrefix}{socketId}_Clouds", clouds: true),
                 Wisps = MakeSystem($"{EmitterPrefix}{socketId}_Wisps", clouds: false),
             };
+            exit.Hiss = SteamMeltAudio.Source3D(exit.Clouds.gameObject, 1.5f, 16f);
+            exit.Hiss.loop = true;
+            exit.Hiss.clip = SteamMeltAudio.Hiss;
+            exit.Hiss.volume = 0f;
             return exit;
         }
 

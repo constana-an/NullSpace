@@ -2,7 +2,7 @@
 square: 6 x 5 kumiko cells and a frame), a snow flake and a steam puff for the Unity particles.
 
   Blender -b --factory-startup -P Tools/Blender/ch6/inn/gen_textures.py
-Output: Assets/_Project/Art/Textures/SnowInn/TEX_SnowInn_{Shoji,Flake,Steam,Crate}.png
+Output: Assets/_Project/Art/Textures/SnowInn/TEX_SnowInn_{Shoji,Flake,Steam,Crate,Detail}.png
 """
 import os
 
@@ -105,6 +105,39 @@ def crate(n=256):
     return np.clip(img, 0, 1)
 
 
+def tile_noise(n, f_lo, f_hi, seed, aniso=(1.0, 1.0)):
+    """Seamlessly tiling band-limited noise in [0, 1]: white noise filtered in frequency (cycles per tile in
+    [f_lo, f_hi], axes scaled by aniso = (x, y) so streaks run along the stretched axis)."""
+    r = np.random.default_rng(seed)
+    F = np.fft.fft2(r.standard_normal((n, n)))
+    fy, fx = np.meshgrid(np.fft.fftfreq(n) * n, np.fft.fftfreq(n) * n, indexing="ij")
+    f = np.sqrt((fx * aniso[0]) ** 2 + (fy * aniso[1]) ** 2)
+    mask = np.clip((f - f_lo) / max(f_lo, 1e-3), 0, 1) * np.exp(-(f / f_hi) ** 2)
+    out = np.real(np.fft.ifft2(F * mask))
+    out = (out - out.mean()) / (out.std() * 6 + 1e-9) + 0.5
+    return np.clip(out, 0, 1)
+
+
+def detail(n=1024):
+    """Tiling detail map (linear data, review r1 P0-6), read by SHD_SnowInn_Compiled per detail class:
+    R = plaster / stone mottling (low + mid frequency), G = tatami rush weave (rows of reeds with stitched cross threads),
+    B = wood grain (long streaks along x + faint growth lines), A = snow swell (very low frequency)."""
+    img = np.zeros((n, n, 4))
+    img[..., 0] = np.clip(tile_noise(n, 2, 10, 11) * 0.7 + tile_noise(n, 12, 48, 12) * 0.3, 0, 1)
+    y, x = np.mgrid[0:n, 0:n] / n
+    rows = 64                                          # 1 tile = 0.8 m -> 1.25 cm reeds
+    reed = 0.5 + 0.5 * np.cos(2 * np.pi * y * rows)
+    reed = reed ** 0.6
+    stitch = (np.abs(((x * 8) % 1) - 0.5) < 0.012).astype(float)
+    jitter = tile_noise(n, 30, 160, 13, aniso=(0.15, 1.0))
+    img[..., 1] = np.clip(0.35 + reed * 0.35 + (jitter - 0.5) * 0.5 - stitch * 0.35, 0, 1)
+    streak = tile_noise(n, 2, 90, 14, aniso=(0.06, 1.0))
+    rings = 0.5 + 0.5 * np.sin(2 * np.pi * (y * 9 + tile_noise(n, 1, 4, 15) * 1.5))
+    img[..., 2] = np.clip(streak * 0.75 + rings * 0.25, 0, 1)
+    img[..., 3] = tile_noise(n, 1, 5, 16)
+    return img
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -112,6 +145,7 @@ def main():
     save("TEX_SnowInn_Flake", flake())
     save("TEX_SnowInn_Steam", steam())
     save("TEX_SnowInn_Crate", crate())
+    save("TEX_SnowInn_Detail", detail())
     print("TEXTURES", OUT)
 
 

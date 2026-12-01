@@ -9,7 +9,7 @@ from mathutils import Matrix, Vector
 import igeom as G
 
 V = Vector
-MAT, HERI = 0.9, 0.05          # tatami short side, border cloth width
+MAT, HERI = 0.9, 0.025         # tatami short side, border cloth width (review r1 P0-6: halved)
 
 
 # ------------------------------------------------------------------------------------------------ floor / ceiling paint
@@ -141,22 +141,24 @@ def snow_cap(buf, center, sx, sy, thick=0.14, lip=None):
 # ------------------------------------------------------------------------------------------------ props
 
 def stone_lantern(buf, base, rng, h=1.8, lit=True):
-    """Tōrō: footing, post, platform, firebox (amber when lit), wide cap with a snow mound, finial."""
+    """Tōrō: footing, post, platform, an OPEN firebox (four corner posts under the cap, review r1 P0-2: the light was shut
+    in a closed box) with a small glowing flame, wide cap with a snow mound, finial. Returns the bake light positions:
+    one just inside each opening, so the light reaches the snow on all four sides (callers add ~50 W each)."""
     x, y, z = base
     G.box(buf, (x, y, z + 0.08), (0.62, 0.62, 0.16), "stone_d", skip=("-z",))
     G.cyl(buf, (x, y, z + 0.16 + 0.35), 0.11, 0.7, "stone", segs=8)
     G.box(buf, (x, y, z + 0.93), (0.56, 0.56, 0.16), "stone_d")
-    G.box(buf, (x, y, z + 1.2), (0.36, 0.36, 0.38), "stone")
-    fire = "amber" if lit else "black"
-    for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):        # windows of the firebox
-        c = V((x + sx * 0.181, y + sy * 0.181, z + 1.22))
-        n = V((sx, sy, 0))
-        t = V((-sy, sx, 0))
-        buf.quad(c - t * 0.1 - V((0, 0, 0.11)), t * 0.2, V((0, 0, 0.22)), fire, n)
+    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):      # corner posts of the firebox
+        G.box(buf, (x + sx * 0.15, y + sy * 0.15, z + 1.2), (0.07, 0.07, 0.38), "stone")
+    G.box(buf, (x, y, z + 1.37), (0.38, 0.38, 0.04), "stone")
+    G.box(buf, (x, y, z + 1.07), (0.12, 0.12, 0.12) if lit else (0.1, 0.1, 0.08), "amber" if lit else "black")
     cap_z = z + 1.39
     G.cone(buf, (x, y, cap_z), 0.5, 0.26, "stone_d", segs=6, top_r=0.08, rot=0.26, bottom=True)
     G.blob(buf, (x, y, cap_z + 0.12), (0.46, 0.46, 0.2), "snow", rng, subdiv=1)
     G.cone(buf, (x, y, cap_z + 0.26), 0.07, 0.16, "stone", segs=6)
+    if not lit:
+        return []
+    return [(x + sx * 0.13, y + sy * 0.13, z + 1.2) for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 
 
 def pine(buf, base, h, rng, trunk_w=0.22):

@@ -66,6 +66,7 @@ class Buf:
         me.update()
         col = me.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
         uv = me.uv_layers.new(name="Light")
+        det = me.uv_layers.new(name="Detail")   # UV1.x = detail class (ipal.DETAIL)
         for fi, p in enumerate(me.polygons):
             key = self.keys[fi]
             c = P.srgb(key)
@@ -81,6 +82,7 @@ class Buf:
                 col.data[li].color_srgb = (*c, a)
                 co = me.vertices[me.loops[li].vertex_index].co
                 uv.data[li].uv = (co[u_ax] * w + off, co[v_ax] * w)
+                det.data[li].uv = (float(P.detail(key)), 0.0)
         me.uv_layers.active = uv
         uv.active_render = True
         ob = bpy.data.objects.new(self.name, me)
@@ -332,7 +334,7 @@ def dusk_world(strength=1.0):
 
 
 # (ramp position over direction z in [-1, 1] -> [0, 1], colour); = SHD_SnowInn_Sky
-SKY_STOPS = [(0.0, "#1F2A3C"), (0.495, "#2C2546"), (0.502, "#EE9080"), (0.60, "#DE7E92"), (0.74, "#A8649A"),
+SKY_STOPS = [(0.0, "#1F2A3C"), (0.495, "#2C2546"), (0.502, "#EE9080"), (0.62, "#DE7E92"), (0.78, "#A8649A"),
              (1.0, "#563C7C")]   # = SHD_SnowInn_Sky (the rose spreads up into mauve; round 2, user 2026-11-30)
 
 MOON_DIR = None   # set by callers: direction light travels (Blender coords)

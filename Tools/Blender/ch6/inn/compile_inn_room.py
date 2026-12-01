@@ -307,15 +307,28 @@ def fixtures(R, B, drawn):
 
 # ------------------------------------------------------------------------------------------------ dressing + light
 
-DISC_R, DISC_RING = 1.2, 1.45      # SnowInn axis disc (concept: big lacquer disc in a navy ring), metres
+DISC_R, DISC_HUB, DISC_BACK = 1.2, 0.6, 1.5   # bearing: red ring 1.2 m, iron hub 0.6 m (inner = 0.5R), wood backing 1.5 m
 
 
 def axis_disc(B, o, U, Vv, N, ulen, H):
-    """The rotation axis' mark on an axis wall: a lacquer disc in a navy ring (replaces Greybox's 1.2 m AxisDisc_*)."""
+    """The rotation axis' mark on an axis wall, a bearing (user 2026-11-30, review r1 P0-1: never a solid red circle):
+    a dark-wood backing board parting it from the plaster, a lacquer-red ring, an iron hub with six brass studs, a
+    proud axle cap with a brass boss. Relief stays within 7 cm (a turned room walks over it; no collider)."""
     c = o + U * (ulen / 2) + Vv * (H / 2)
     ax = "X" if abs(N[0]) > 0.5 else "Y"
-    G.cyl(B["relief"], c + N * 0.012, DISC_RING, 0.024, "navy", axis=ax, segs=48)
-    G.cyl(B["relief"], c + N * 0.026, DISC_R, 0.024, "red", axis=ax, segs=48)
+    G.cyl(B["relief"], c + N * 0.010, DISC_BACK, 0.020, "wood", axis=ax, segs=56)
+    G.cyl(B["relief"], c + N * 0.0175, DISC_R, 0.035, "red", axis=ax, segs=56)
+    G.cyl(B["relief"], c + N * 0.0225, DISC_HUB, 0.045, "iron", axis=ax, segs=40)
+    for k in range(6):
+        a = k * math.pi / 3 + math.pi / 6
+        p = c + (U * math.cos(a) + Vv * math.sin(a)) * ((DISC_R + DISC_HUB) / 2)
+        G.cyl(B["relief"], p + N * 0.0275, 0.06, 0.055, "brass", axis=ax, segs=12)
+    for k in range(6):
+        a = k * math.pi / 3
+        p = c + (U * math.cos(a) + Vv * math.sin(a)) * (DISC_HUB * 0.72)
+        G.cyl(B["relief"], p + N * 0.03, 0.035, 0.06, "brass", axis=ax, segs=10)
+    G.cyl(B["relief"], c + N * 0.0325, 0.22, 0.065, "iron", axis=ax, segs=32)
+    G.cyl(B["relief"], c + N * 0.035, 0.08, 0.07, "brass", axis=ax, segs=16)
 
 
 def dressing(R, B, rng, drawn):
@@ -325,8 +338,18 @@ def dressing(R, B, rng, drawn):
     lamp would end up at head height after a turn), the hearth is flush with the floor."""
     W, D, H = R.W, R.D, R.H
     lights = []
+    # review r1 P1-4: cool moonlight through every window, landing as a cold window-shaped patch on the tatami (the
+    # warm / cool contrast comes from outside, the room light itself stays neutral-warm)
+    for wdw in R.windows:
+        side = wdw["wall"]
+        n = {"South": V((0, -1, 0)), "North": V((0, 1, 0)), "East": V((1, 0, 0)), "West": V((-1, 0, 0))}[side]
+        off, e, h = wdw.get("offset", 0.0), wdw.get("elevation", 1.0), wdw["height"]
+        half = D / 2 if side in ("North", "South") else W / 2
+        c = (V((off, 0, 0)) if side in ("North", "South") else V((0, off, 0))) + n * (half + R.t + 0.6) + V((0, 0, e + h + 0.5))
+        lights.append(("area", ((c.x, c.y, c.z), (c - n * 3.0 - V((0, 0, e + h + 0.5))).to_tuple(), 60.0 * wdw["width"],
+                                wdw["width"], "#B4B0EE")))
     if R.rot:
-        cool = ("area", ((-W * 0.25, -D * 0.3, H - 0.6), (W * 0.1, D * 0.2, 0.0), 180.0, 3.0, "#9C9AD8"))
+        cool = ("area", ((-W * 0.25, -D * 0.3, H - 0.6), (W * 0.1, D * 0.2, 0.0), 90.0, 3.0, "#9C9AD8"))   # review r1 P1-5: halved
         lights.append(cool)
         lights.append(("area", ((0.0, 0.0, H / 2), (0.0, 0.0, 0.0), 220.0, W * 0.5, "#FFF0DC")))
         # shoji bands on the axis walls (never band faces): sealed, faintly lit from behind; disc; flush lanterns
@@ -336,7 +359,7 @@ def dressing(R, B, rng, drawn):
             o, U, Vv, N, ulen, ush, _, _ = wall_frame(R, side, True)
             axis_disc(B, o, U, Vv, N, ulen, H)
             holes = [(a + ush, b + ush) for (a, b, v0, v1, _, _) in R.wall_holes(side) if v0 < 2.3]
-            gap = DISC_RING + 0.2 if H / 2 - DISC_RING < 2.4 else 0.9
+            gap = DISC_BACK + 0.2 if H / 2 - DISC_BACK < 2.4 else 0.9
             for (a, b) in runs(ulen, [(a - 0.2, b + 0.2) for (a, b) in holes] + [(ulen / 2 - gap, ulen / 2 + gap)]):
                 if b - a > 0.8:
                     Pt.shoji(B["relief"], o + U * (a + 0.1) + Vv * 0.12 + N * 0.04, U, Vv, b - a - 0.2, 2.1, N, proud=0.03)

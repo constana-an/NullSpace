@@ -14,8 +14,8 @@ HEX = {
     "wood": "#3A2A24",          # posts, nageshi, eaves (Navy-brown)
     "wood_l": "#6B4B38",        # rails, engawa boards, sills
     "wood_m": "#4E3A2E",        # ceiling coffer frames
-    "coffer": "#C9A982",        # coffer panels
-    "tatami": "#BFB27E",
+    "coffer": "#8A6A4C",        # coffer panels (review r1 P0-6: darker, apart from the plaster)
+    "tatami": "#B5AE84",        # review r1 P0-6
     "heri": "#2E3326",          # tatami border cloth
     "paper": "#EFE3CE",         # shoji paper seen from inside (faint glow)
     "lattice": "#4A3426",       # shoji kumiko
@@ -38,7 +38,9 @@ HEX = {
     "mountain": "#3A4378",
     "water": "#24405A",
     "bamboo": "#5F6B47",
-    "red": "#C8322B",           # ONLY the rotation axis disc here (door frames are gameplay renderers)
+    "red": "#C8322B",           # ONLY the rotation axis bearing's ring here (door frames are gameplay renderers)
+    "iron": "#2B3140",          # the bearing's hub and axle cap (navy iron)
+    "brass": "#B08A4A",         # the bearing's studs and boss
     "scroll": "#E8E0CC",
     "black": "#16141C",
 }
@@ -50,6 +52,20 @@ EMIT = {
     "ember": 6.0,
     "paper": 0.12,
 }
+
+
+# detail class per key (UV1.x; SHD_SnowInn_Compiled.Detail): 1 plaster, 2 tatami, 3 wood, 4 snow, 5 stone, 0 none
+DETAIL = {
+    "plaster": 1, "plaster_out": 1, "paper": 0,
+    "tatami": 2,
+    "wood": 3, "wood_l": 3, "wood_m": 3, "coffer": 3, "bark": 3, "lattice": 3, "roof_edge": 3,
+    "snow": 4, "snow_shade": 4,
+    "stone": 5, "stone_d": 5, "plinth": 5, "mountain": 5,
+}
+
+
+def detail(key):
+    return DETAIL.get(key, 0)
 
 
 def srgb(key):

@@ -42,6 +42,9 @@ namespace NullSpace.EditorTools
         public const string BandShader = "NullSpace/SHD_SnowInn_Band";
         public const string ParticleShader = "NullSpace/SHD_SnowInn_Particle";
         public const string IceShader = "NullSpace/SHD_SnowInn_Ice";
+        public const string BlobShader = "NullSpace/SHD_SnowInn_Blob";
+        public const string LacquerShader = "NullSpace/SHD_SnowInn_Lacquer";
+        public const string MembraneViewShader = "NullSpace/SHD_SnowInn_MembraneView";
         public const string ShellName = "SnowInnShell";
         public const string ExteriorRootName = "SnowInnExterior";
         public const string SnowName = "SnowInn_Snowfall";
@@ -96,11 +99,12 @@ namespace NullSpace.EditorTools
             }
             SnowInnCompiledRoom exterior = ApplyExterior(ctx);
             int restyled = RestyleGameplay(ctx);
+            int tags = WoodenTags(ctx);
             Atmosphere(ctx);
             int vents = Weather(ctx, exterior);
             bool steam = InstallSteam();
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior != null}, " +
-                      $"{restyled} gameplay renderers restyled, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}");
+                      $"{restyled} gameplay renderers restyled, {tags} wooden door tags, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}");
         }
 
         // ------------------------------------------------------------------------------------------ compiled shells
@@ -245,17 +249,28 @@ namespace NullSpace.EditorTools
             return m;
         }
 
+        static Material Shaded(string name, string shader, Color colour, Color floor, float sheen)
+        {
+            Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + name, shader);
+            m.SetColor("_BaseColor", colour);
+            m.SetColor("_Floor", floor);
+            m.SetFloat("_Sheen", sheen);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         /// <summary>Frames lacquer red / navy, the safety band a faint indigo wash with dark-wood edge lines, the axis
         /// disc lacquer, membranes shoji paper (sealed grey; open amber unless the standing doors' see-through films
         /// already own the open look).</summary>
         static int RestyleGameplay(LevelBuildContext ctx)
         {
-            Material lacquer = Lit("Lacquer", Lacquer, 0.62f);
-            Material navy = Lit("FixedNavy", FixedNavy, 0.35f);
+            // review r1 P0-3: the red frames are the most saturated thing on screen (warm floor under the cool moon)
+            Material lacquer = Shaded("Lacquer", LacquerShader, Lacquer, Hex("#A08E80"), 0.35f);
+            Material navy = Shaded("FixedNavy", LacquerShader, FixedNavy, Hex("#6E6A78"), 0.2f);
             // round 2 (user): the band reads a little more (indigo wash + indigo edge lines), still not a stripe of paint
             Material bandLine = Lit("BandLine", Hex("#3A4486"), 0.25f);
             Material band = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Band", BandShader);
-            band.SetColor("_BaseColor", new Color(Indigo.r, Indigo.g, Indigo.b, 0.2f));
+            band.SetColor("_BaseColor", new Color(Indigo.r, Indigo.g, Indigo.b, 0.35f));   // review r1 P1-5
             EditorUtility.SetDirty(band);
             Material ice = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Ice", IceShader);
             ice.SetFloat("_Floor", 0f);
@@ -267,6 +282,12 @@ namespace NullSpace.EditorTools
             Material plate = Lit("PlateStone", Hex("#8E8A98"), 0.15f);
             Material crate = Lit("Crate", Color.white, 0.2f);
             crate.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesFolder}/TEX_SnowInn_Crate.png"));
+            // review r1 P1-4: clearer window glass (the snowy yard must read through it, no milky film)
+            Material glass = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Glass", "NullSpace/SHD_Glass");
+            glass.SetColor("_BaseColor", new Color(0.86f, 0.88f, 0.96f, 0.025f));
+            glass.SetColor("_RimColor", new Color(0.86f, 0.88f, 0.96f, 0.16f));
+            glass.SetColor("_StreakColor", new Color(1f, 1f, 1f, 0.06f));
+            EditorUtility.SetDirty(glass);
             int n = 0;
             foreach (Transform root in ctx.Rooms.Values)
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
@@ -274,10 +295,13 @@ namespace NullSpace.EditorTools
                 Material m = r.sharedMaterial;
                 string mn = m != null ? m.name : "";
                 bool inBand = r.transform.parent != null && r.transform.parent.name == GreyboxRoomBuilder.SafetyBandName;
-                if (inBand && r.name.Contains("BandLine_")) { r.sharedMaterial = bandLine; n++; }
+                // review r1 P1-5: only the band's two outer edge lines (the centre line + tatami joints read as a grid)
+                if (inBand && r.name.Contains("BandLine_") && r.name.Contains("_Axis")) { r.enabled = false; n++; }
+                else if (inBand && r.name.Contains("BandLine_")) { r.sharedMaterial = bandLine; n++; }
                 else if (inBand && r.name.Contains("Band_")) { r.sharedMaterial = band; r.shadowCastingMode = ShadowCastingMode.Off; n++; }
                 else if (mn == "MAT_Greybox_SignalRed") { r.sharedMaterial = lacquer; n++; }
                 else if (mn == "MAT_Greybox_Navy") { r.sharedMaterial = navy; n++; }
+                else if (mn == "MAT_Greybox_Glass") { r.sharedMaterial = glass; n++; }
                 else if (mn == "MAT_Greybox_Ch6_Ice") { r.sharedMaterial = ice; n++; }
                 else if (mn == "MAT_Greybox_Ch6_IceFloor") { r.sharedMaterial = iceFloor; r.shadowCastingMode = ShadowCastingMode.Off; n++; }
                 else if (r.enabled && r.name.StartsWith("Plate_", StringComparison.Ordinal) && r.name.EndsWith("_Surface", StringComparison.Ordinal))
@@ -285,23 +309,129 @@ namespace NullSpace.EditorTools
                 else if (r.enabled && (mn == "MAT_Greybox_Ivory" || mn == "MAT_Greybox_Salmon" || mn == "MAT_Greybox_Peach")
                          && r.name.StartsWith("Fixture_", StringComparison.Ordinal)) { r.sharedMaterial = woodLight; n++; }
             }
-            // movable boxes: wooden crates
+            // movable boxes: wooden crates with a contact shadow on the baked floor (review r1 P1-3)
+            Material blob = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "ContactShadow", BlobShader);
             foreach (var (layout, go) in ctx.Objects)
+            {
                 foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
                     if (r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("MAT_Greybox_", StringComparison.Ordinal))
                     { r.sharedMaterial = crate; n++; }
+                if (go.GetComponent<NullSpace.Rendering.SnowInnContactShadow>() == null)
+                    go.AddComponent<NullSpace.Rendering.SnowInnContactShadow>().Material = blob;
+            }
             Texture2D shoji = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesFolder}/TEX_SnowInn_Shoji.png");
             Material sealedPaper = Lit("ShojiSealed", Hex("#9A9AAE"), 0.05f);
             sealedPaper.SetTexture("_BaseMap", shoji);
             ctx.Graph.MembraneSealed = sealedPaper;
-            if (!ctx.Level.HasStandingDoors)
+            // review r1 P0-4: a connected film is an amber shoji veil over the partner room (kumiko bars, warm thin edge,
+            // clear within 1.6 m) in every SnowInn level; standing-door levels already have the view (Greybox Decorate)
+            Material film = ThroughViewSetup.Material(MaterialPrefix + "MembraneView", ThroughViewSetup.SnowInn, MembraneViewShader);
+            film.SetColor("_Lattice", Wood);
+            film.SetFloat("_LatticeCell", 0.34f);
+            EditorUtility.SetDirty(film);
+            if (UnityEngine.Object.FindAnyObjectByType<NullSpace.Rendering.MembraneThroughView>(FindObjectsInactive.Include) == null)
+                ThroughViewSetup.Install(ctx, film, -1).CubeSize = StandingDoorThroughView.CubeSize;
+            else ctx.Graph.MembraneOpen = film;
+            return n;
+        }
+
+        // ------------------------------------------------------------------------------------------ door tags
+
+        public const string TagName = "SnowInnTag";
+        public const float TagWidth = 0.44f, TagHeight = 0.6f, TagNameSize = 0.17f, TagLinkSize = 0.1f;
+
+        /// <summary>
+        /// User 2026-11-30 (review r1 P0-5): the door names become small dark-wood tags with Ivory letters beside the jamb
+        /// at about eye height, half the Greybox board, flush on the wall; a hatch's tag lies outside its frame. Only the
+        /// look and the plate's place change: the DoorNameplate, its two TextMesh lines and their text stay (the scanner /
+        /// nameplate text tests read them). The Greybox board is removed. Never a collider.
+        /// </summary>
+        static int WoodenTags(LevelBuildContext ctx)
+        {
+            // warm floor: the tag stays dark wood brown under the cool moon (URP Lit turned it navy)
+            Material wood = Shaded("TagWood", LacquerShader, Hex("#4A3226"), Hex("#8C7A6C"), 0.12f);
+            Material cap = Shaded("TagCap", LacquerShader, Hex("#2A1E18"), Hex("#8C7A6C"), 0.1f);
+            int n = 0;
+            foreach (NullSpace.Rooms.DoorNameplate plate in UnityEngine.Object.FindObjectsByType<NullSpace.Rooms.DoorNameplate>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                Material open = GreyboxLevelStyle.GetOrCreateUnlitMaterial(MaterialPrefix + "ShojiOpen", Amber * 1.35f);
-                open.SetTexture("_BaseMap", shoji);
-                EditorUtility.SetDirty(open);
-                ctx.Graph.MembraneOpen = open;
+                Transform pt = plate.transform;
+                Transform nameLine = pt.Find(GreyboxRoomBuilder.NameplateNameLine);
+                Transform linkLine = pt.Find(GreyboxRoomBuilder.NameplateLinkLine);
+                if (nameLine == null || linkLine == null || pt.Find(NameplateDecor.BoardName) != null) continue;
+                Transform socket = pt.parent;
+                if (socket == null) continue;
+                RoomLayout room = null;
+                DoorLayout door = null;
+                foreach (RoomLayout r0 in ctx.Level.rooms)
+                {
+                    door = r0.FindDoorOrFace(socket.name);   // socket objects are named by their socket id
+                    if (door != null) { room = r0; break; }
+                }
+                if (door == null) continue;
+                float jamb = door.width * 0.5f + door.frameThickness + TagWidth * 0.5f + 0.06f;
+                float y = door.IsHatch ? door.height * 0.5f : Mathf.Min(1.5f, door.height - 0.4f);
+                float x = BestSide(socket, room, door, jamb, y);
+                pt.localPosition = new Vector3(x, y, pt.localPosition.z);
+                nameLine.localPosition = new Vector3(0f, 0.1f, 0f);
+                linkLine.localPosition = new Vector3(0f, -0.12f, 0f);
+                foreach (var (line, size) in new[] { (nameLine, TagNameSize), (linkLine, TagLinkSize) })
+                {
+                    TextMesh t = line.GetComponent<TextMesh>();
+                    t.characterSize = size / 6.4f;
+                    t.color = NullSpacePalette.Ivory;
+                }
+                // named as Greybox's board: NameplateDecor (runs later) adds none, and the board contract (Ivory letters
+                // on a board) still holds
+                var tag = new GameObject(NameplateDecor.BoardName);
+                tag.transform.SetParent(pt, false);
+                tag.transform.localPosition = new Vector3(0f, 0f, 0.012f);
+                tag.transform.localScale = new Vector3(TagWidth, TagHeight, 0.02f);
+                tag.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                var r = tag.AddComponent<MeshRenderer>();
+                r.sharedMaterial = wood;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                // a little roof board on top (a tag, not a sign board)
+                var top = new GameObject(TagName + "_Cap");
+                top.transform.SetParent(pt, false);
+                top.transform.localPosition = new Vector3(0f, TagHeight * 0.5f + 0.015f, 0.0f);
+                top.transform.localScale = new Vector3(TagWidth + 0.06f, 0.03f, 0.05f);
+                top.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                var tr = top.AddComponent<MeshRenderer>();
+                tr.sharedMaterial = cap;
+                tr.shadowCastingMode = ShadowCastingMode.Off;
+                n++;
             }
             return n;
+        }
+
+        /// <summary>The jamb side (socket-local x = +-<paramref name="jamb"/>) that keeps the tag on the wall: inside the
+        /// room's face and clear of the other doors and windows on it; the right side by default.</summary>
+        static float BestSide(Transform socket, RoomLayout room, DoorLayout door, float jamb, float y)
+        {
+            Transform roomRoot = socket.parent != null ? socket.parent.parent : null;   // DoorSockets / room root
+            // a standing door's two faces put their tags back to back: the same world side for both
+            if (door.IsStandingFace)
+                return Vector3.Dot(socket.TransformDirection(Vector3.right), new Vector3(1f, 0f, 0.01f)) >= 0f ? jamb : -jamb;
+            foreach (float sx in new[] { 1f, -1f })
+            {
+                if (roomRoot == null) return sx * jamb;
+                Vector3 p = roomRoot.InverseTransformPoint(socket.TransformPoint(new Vector3(sx * jamb, y, 0f)));
+                float halfX = room.size.x * 0.5f - TagWidth * 0.5f - 0.05f, halfZ = room.size.z * 0.5f - TagWidth * 0.5f - 0.05f;
+                bool inside = Mathf.Abs(p.x) <= halfX + room.wallThickness + 0.3f && Mathf.Abs(p.z) <= halfZ + room.wallThickness + 0.3f
+                              && (door.IsHatch ? Mathf.Abs(p.x) <= halfX && Mathf.Abs(p.z) <= halfZ
+                                               : (Mathf.Abs(Vector3.Dot(socket.localRotation * Vector3.right, Vector3.right)) > 0.5f ? Mathf.Abs(p.x) <= halfX : Mathf.Abs(p.z) <= halfZ));
+                bool clear = true;
+                foreach (DoorLayout other in room.doors)
+                {
+                    if (other == door || other.wall != door.wall) continue;
+                    Transform os = socket.parent.Find(other.socketId);
+                    if (os == null) continue;
+                    Vector3 q = socket.InverseTransformPoint(os.position);
+                    if (Mathf.Abs(q.x - sx * jamb) < other.width * 0.5f + other.frameThickness + TagWidth * 0.5f + 0.05f) clear = false;
+                }
+                if (inside && clear) return sx * jamb;
+            }
+            return jamb;
         }
 
         // ------------------------------------------------------------------------------------------ sky, light, post
@@ -315,6 +445,7 @@ namespace NullSpace.EditorTools
             sky.SetColor("_Low", Hex("#DE7E92"));
             sky.SetColor("_Mid", Hex("#A8649A"));
             sky.SetColor("_Zenith", Hex("#563C7C"));
+            sky.SetVector("_GlowDir", new Vector4(0.35f, 0f, 1f, 0f));   // review r1 P1-1: the rose glow ahead of the player (yard looks north)
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
             ctx.PlayerCamera.clearFlags = CameraClearFlags.Skybox;
@@ -364,15 +495,15 @@ namespace NullSpace.EditorTools
                 profile = ScriptableObject.CreateInstance<VolumeProfile>();
                 AssetDatabase.CreateAsset(profile, path);
             }
-            Override<Tonemapping>(profile).mode.Override(TonemappingMode.ACES);
+            Override<Tonemapping>(profile).mode.Override(TonemappingMode.Neutral);   // user 2026-11-30: ACES pushed red to magenta
             var bloom = Override<Bloom>(profile);
-            bloom.intensity.Override(0.55f);
+            bloom.intensity.Override(0.4f);
             bloom.threshold.Override(1.0f);
             bloom.scatter.Override(0.65f);
             bloom.tint.Override(Hex("#FFD7B0"));
             bloom.highQualityFiltering.Override(true);
             var colour = Override<ColorAdjustments>(profile);
-            colour.postExposure.Override(0.35f);
+            colour.postExposure.Override(0.3f);
             colour.contrast.Override(8f);
             colour.saturation.Override(6f);
             Override<Vignette>(profile).intensity.Override(0.22f);
@@ -550,6 +681,7 @@ namespace NullSpace.EditorTools
             Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(
                 $"{SnowInnLevelStyle.MaterialPrefix}Compiled_{level}_{Path.GetFileName(Folder)}", SnowInnLevelStyle.ShellShader);
             mat.SetTexture("_Light", Light);
+            mat.SetTexture("_Detail", AssetDatabase.LoadAssetAtPath<Texture2D>($"{SnowInnLevelStyle.TexturesFolder}/TEX_SnowInn_Detail.png"));
             mat.SetFloat("_Exposure", SnowInnLevelStyle.Exposure);
             EditorUtility.SetDirty(mat);
             return mat;
@@ -602,7 +734,7 @@ namespace NullSpace.EditorTools
         bool Compiled => assetPath.StartsWith(SnowInnLevelStyle.CompiledFolder + "/", StringComparison.Ordinal);
         bool Texture => assetPath.StartsWith(SnowInnLevelStyle.TexturesFolder + "/", StringComparison.Ordinal);
 
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         void OnPreprocessModel()
         {
@@ -644,10 +776,11 @@ namespace NullSpace.EditorTools
             else if (Texture)
             {
                 bool shoji = assetPath.Contains("Shoji");
-                ti.sRGBTexture = true;
-                ti.alphaIsTransparency = !shoji;
+                bool data = assetPath.Contains("Detail");     // tiling detail map: linear data, repeats
+                ti.sRGBTexture = !data;
+                ti.alphaIsTransparency = !shoji && !data;
                 ti.mipmapEnabled = true;
-                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.wrapMode = data ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
                 ti.filterMode = FilterMode.Trilinear;
                 ti.anisoLevel = shoji ? 4 : 1;
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;

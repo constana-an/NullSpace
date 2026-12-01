@@ -12,7 +12,7 @@ Shader "NullSpace/SHD_SnowInn_Sky"
         _Mid ("Mid sky (mauve)", Color) = (0.6588, 0.3922, 0.6039, 1)
         _Zenith ("Zenith (violet)", Color) = (0.3373, 0.2353, 0.4863, 1)
         _Exposure ("Exposure", Float) = 1
-        _GlowDir ("Sunset glow direction (world)", Vector) = (0, 0, -1, 0)
+        _GlowDir ("Sunset glow direction (world)", Vector) = (0.35, 0, 1, 0)
         _Glow ("Sunset glow strength", Float) = 0.25
     }
 
@@ -58,9 +58,9 @@ Shader "NullSpace/SHD_SnowInn_Sky"
                 half3 c;
                 if (f < 0.495) c = lerp(L(_Below), L(_Ground), saturate(f / 0.495));
                 else if (f < 0.502) c = lerp(L(_Ground), L(_Horizon), saturate((f - 0.495) / 0.007));
-                else if (f < 0.60) c = lerp(L(_Horizon), L(_Low), saturate((f - 0.502) / 0.098));
-                else if (f < 0.74) c = lerp(L(_Low), L(_Mid), saturate((f - 0.60) / 0.14));
-                else c = lerp(L(_Mid), L(_Zenith), saturate((f - 0.74) / 0.26));
+                else if (f < 0.62) c = lerp(L(_Horizon), L(_Low), saturate((f - 0.502) / 0.118));
+                else if (f < 0.78) c = lerp(L(_Low), L(_Mid), saturate((f - 0.62) / 0.16));
+                else c = lerp(L(_Mid), L(_Zenith), saturate((f - 0.78) / 0.22));
                 float glow = pow(saturate(dot(d, normalize(_GlowDir.xyz)) * 0.5 + 0.5), 6) * saturate(1 - abs(d.y) * 3);
                 c += L(_Horizon) * glow * _Glow;
                 return half4(c * _Exposure, 1);
