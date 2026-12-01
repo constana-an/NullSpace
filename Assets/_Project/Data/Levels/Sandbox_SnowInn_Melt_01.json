@@ -2,7 +2,7 @@
   "levelId": "Sandbox_SnowInn_Melt_01",
   "playerSpawn": { "position": { "x": 0, "y": 0, "z": -1.5 }, "yawDegrees": 0 },
   "abilities": { "scan": true, "rotate": false, "connect": true },
-  "meltSeconds": 1.5,
+  "meltSeconds": 4.0,
   "objects": [
     { "id": "Box_R", "type": "Box", "roomId": "Room_R", "position": { "x": -1.8, "y": 0.6, "z": 1.8 }, "size": 1.0 }
   ],
