@@ -246,7 +246,7 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 }
                 col = lerp(col, _Frost.rgb * (lit + 0.15), saturate(frost));
                 col += crack * (floorSheet > 0.5 ? 0.06 : 0.22) * lit;
-                half a = floorSheet > 0.5 ? lerp(0.95, 0.99, fres) : lerp(_Opacity * 0.55, 1.0, saturate(absorb + fres * 0.4));
+                half a = floorSheet > 0.5 ? 1.0 : lerp(_Opacity * 0.55, 1.0, saturate(absorb + fres * 0.4));
                 a = saturate(max(a, frost * 0.95) + crack * 0.15 + dot(spec, 0.33) + dot(sheen, 0.1) * floorSheet + frameBand * 0.2 + cloud * 0.2);
                 col = MixFog(col, input.fog);
                 // IceBlock's solid alpha is 0.82: treat that as fully present so solid ice reads solid; its melt fade still scales it
