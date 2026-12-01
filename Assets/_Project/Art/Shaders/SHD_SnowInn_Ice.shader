@@ -85,6 +85,23 @@ Shader "NullSpace/SHD_SnowInn_Ice"
 
             float Hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
 
+            float VNoise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                f = f * f * (3 - 2 * f);
+                return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x), lerp(Hash(i + float2(0, 1)), Hash(i + 1), f.x), f.y);
+            }
+
+            // a light's glare on a glazed floor stretched toward the viewer (anisotropic lobe: narrow sideways, long
+            // along the view) - the lamp's highlight reads as a streak across the ice
+            half Streak(float3 n, float3 v, float3 l, float3 t1, float3 t2)
+            {
+                float3 h = normalize(l + v);
+                float hn = max(dot(h, n), 0.05);
+                float a = dot(h, t1) / hn, b = dot(h, t2) / hn;
+                return exp(-(a * a / 0.0025 + b * b / 0.12)) * saturate(dot(n, l) * 4);
+            }
+
             // distance (0..1 cell units) to the nearest Voronoi edge: thin bright lines = cracks / scratches
             float CrackLines(float2 p)
             {
@@ -189,18 +206,47 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 col = lerp(col, half3(0.62, 0.80, 0.97) * (dot(lit, 0.33) + 0.3) + fres * 0.4 * lit, lerp(0.3, 0.7, floorSheet));
                 if (floorSheet > 0.5)
                 {
-                    // fake environment: what a glazed sheet would mirror - dark wood / walls low, the pale moonlit
-                    // ceiling / sky high - strongest toward grazing angles, plus the broad lamp glare and faint
-                    // skate-mark streaks that catch it
+                    // lead r4 review: the floor read as pale tiles (the tatami grid showed through and cut it up). It is
+                    // now one continuous, nearly opaque sheet: large soft value drifts, one or two long cracks per sheet
+                    // (seeded by its position), a fake mirrored environment toward grazing angles and the lamp / moon
+                    // glare stretched into a streak toward the viewer; a darker thickness line inside the frost rim.
+                    float2 q = input.positionWS.xz;
+                    float big = smoothstep(0.2, 0.8, VNoise(q * 0.32) * 0.65 + VNoise(q * 1.0 + 7.1) * 0.35);
+                    float3 c0 = GetObjectToWorldMatrix()._m03_m13_m23;
+                    float ang = Hash(c0.xz + 0.37) * 3.1416;
+                    float2 d1 = float2(cos(ang), sin(ang)), rel = q - c0.xz;
+                    float wob = (VNoise(q * 2.3) - 0.5) * 0.22 + (VNoise(q * 9.0) - 0.5) * 0.04;
+                    float l1 = abs(dot(rel, float2(-d1.y, d1.x)) + wob);
+                    float ang2 = ang + 0.9 + Hash(c0.zx + 1.3) * 0.9;
+                    float2 d2 = float2(cos(ang2), sin(ang2));
+                    float l2 = abs(dot(rel, float2(-d2.y, d2.x)) - (Hash(c0.xz + 3.7) - 0.5) * 1.2 + wob * 0.8);
+                    float branch = step(0.0, dot(rel, d1) + (Hash(c0.xz + 9.1) - 0.5));
+                    float longCrack = (1 - smoothstep(0.008, 0.024, l1)) + (1 - smoothstep(0.006, 0.02, l2)) * branch * 0.8;
+                    float halo = (1 - smoothstep(0.0, 0.18, l1)) * 0.6 + (1 - smoothstep(0.0, 0.13, l2)) * branch * 0.45;
+
+                    float3 t1 = normalize(cross(n, v) + float3(1e-4, 0, 0));
+                    float3 t2 = cross(t1, n);
+                    half3 glare = main.color * main.shadowAttenuation * Streak(n, v, main.direction, t1, t2);
+                    #if defined(_ADDITIONAL_LIGHTS)
+                    LIGHT_LOOP_BEGIN(count)
+                        Light l2l = GetAdditionalLight(lightIndex, input.positionWS);
+                        glare += l2l.color * l2l.distanceAttenuation * Streak(n, v, l2l.direction, t1, t2);
+                    LIGHT_LOOP_END
+                    #endif
+
                     float3 r = reflect(-v, n);
-                    half3 env = lerp(half3(0.16, 0.15, 0.24), half3(0.78, 0.8, 1.0), saturate(r.y * 1.4 + 0.15));
-                    float streak = smoothstep(0.55, 1.0, sin(input.positionWS.x * 1.7 + input.positionWS.z * 0.45
-                                   + sin(input.positionWS.z * 0.8) * 1.3));
-                    col += env * (0.04 + fres * 0.7) * (0.8 + 0.4 * streak) + sheen * (0.7 + 0.5 * streak);
+                    half3 env = lerp(half3(0.14, 0.13, 0.22), half3(0.78, 0.8, 1.0), saturate(r.y * 1.4 + 0.15));
+                    half3 ice = lerp(half3(0.30, 0.45, 0.66), half3(0.78, 0.87, 0.98), big);
+                    half lum = dot(lit, 0.33);
+                    col = ice * (lum * 0.62 + 0.22) + env * (0.02 + fres * 0.45) * (0.6 + 0.8 * big) + glare * 1.6;
+                    col = lerp(col, half3(0.93, 0.96, 1.0) * (lum + 0.3), halo * 0.2 + longCrack * 0.85);
+                    float thickLine = smoothstep(0.1, 0.15, edge) * (1 - smoothstep(0.15, 0.24, edge));
+                    col *= 1 - thickLine * 0.25;
+                    crack = 0;
                 }
                 col = lerp(col, _Frost.rgb * (lit + 0.15), saturate(frost));
                 col += crack * (floorSheet > 0.5 ? 0.06 : 0.22) * lit;
-                half a = floorSheet > 0.5 ? lerp(0.72, 0.94, fres) : lerp(_Opacity * 0.55, 1.0, saturate(absorb + fres * 0.4));
+                half a = floorSheet > 0.5 ? lerp(0.95, 0.99, fres) : lerp(_Opacity * 0.55, 1.0, saturate(absorb + fres * 0.4));
                 a = saturate(max(a, frost * 0.95) + crack * 0.15 + dot(spec, 0.33) + dot(sheen, 0.1) * floorSheet + frameBand * 0.2 + cloud * 0.2);
                 col = MixFog(col, input.fog);
                 // IceBlock's solid alpha is 0.82: treat that as fully present so solid ice reads solid; its melt fade still scales it

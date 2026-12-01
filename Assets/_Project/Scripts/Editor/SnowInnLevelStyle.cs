@@ -305,7 +305,21 @@ namespace NullSpace.EditorTools
                 else if (mn == "MAT_Greybox_Navy") { r.sharedMaterial = navy; n++; }
                 else if (mn == "MAT_Greybox_Glass") { r.sharedMaterial = glass; n++; }
                 else if (mn == "MAT_Greybox_Ch6_Ice") { r.sharedMaterial = IsSeal(r) ? SealMaterial(ice, r, root) : ice; n++; }
-                else if (mn == "MAT_Greybox_Ch6_IceFloor") { r.sharedMaterial = iceFloor; r.shadowCastingMode = ShadowCastingMode.Off; n++; }
+                else if (mn == "MAT_Greybox_Ch6_IceFloor")
+                {
+                    r.sharedMaterial = iceFloor;
+                    r.shadowCastingMode = ShadowCastingMode.Off;
+                    // lead r4: the sheet needs a visible edge where it meets the tatami - 4 mm -> 2 cm, grown upward
+                    // from the floor (renderer only; the floor's collision is the shell's, unchanged)
+                    Transform it = r.transform;
+                    Vector3 sc = it.localScale;
+                    if (sc.y < Mathf.Min(sc.x, sc.z) && sc.y < IceFloorThickness && Vector3.Dot(it.up, Vector3.up) > 0.99f)
+                    {
+                        it.localPosition += Vector3.up * ((IceFloorThickness - sc.y) * 0.5f);
+                        it.localScale = new Vector3(sc.x, IceFloorThickness, sc.z);
+                    }
+                    n++;
+                }
                 else if (r.enabled && r.name.StartsWith("Plate_", StringComparison.Ordinal) && r.name.EndsWith("_Surface", StringComparison.Ordinal))
                 { r.sharedMaterial = plate; n++; }
                 else if (r.enabled && (mn == "MAT_Greybox_Ivory" || mn == "MAT_Greybox_Salmon" || mn == "MAT_Greybox_Peach")
@@ -336,6 +350,9 @@ namespace NullSpace.EditorTools
             else ctx.Graph.MembraneOpen = film;
             return n;
         }
+
+        /// <summary>Visible thickness of an ice floor sheet in SnowInn (m; gameplay draws 4 mm).</summary>
+        public const float IceFloorThickness = 0.02f;
 
         /// <summary>A seal: an ice box much thinner along one axis (it fills a door / hatch opening).</summary>
         static bool IsSeal(Renderer r)
