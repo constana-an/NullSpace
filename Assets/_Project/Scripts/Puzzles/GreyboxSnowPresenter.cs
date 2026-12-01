@@ -72,8 +72,32 @@ namespace NullSpace.Puzzles
                 m_Falls[exitSocketId] = fall;
             }
             PlaceAtExit(exitSocketId, fall);
+            CatchInBucket(exitSocketId, fall);
             if (on) fall.Play(true);
             else fall.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        /// <summary>
+        /// A bucket hangs under this exit (its <c>from</c> lists it): the flakes pour only over the bucket's width and die on
+        /// a plane at the bucket's bottom (it moves with the bucket), so the snow visibly lands in it instead of falling
+        /// through (the bucket has no collider).
+        /// </summary>
+        void CatchInBucket(string exitSocketId, ParticleSystem fall)
+        {
+            foreach (KeyValuePair<string, Rig> pair in m_Rigs)
+            {
+                SnowBucketLayout layout = m_System.LayoutOf(pair.Key);
+                if (layout?.from == null || !layout.from.Contains(exitSocketId) || pair.Value.Body == null) continue;
+                var shape = fall.shape;
+                Vector3 scale = shape.scale;
+                shape.scale = new Vector3(Mathf.Min(scale.x, LevelLayout.BucketSide * 0.7f), Mathf.Min(scale.y, LevelLayout.BucketSide * 0.7f), scale.z);
+                var collision = fall.collision;
+                collision.type = ParticleSystemCollisionType.Planes;
+                collision.SetPlane(0, pair.Value.Body);
+                collision.lifetimeLoss = 1f;
+                collision.bounce = 0f;
+                return;
+            }
         }
 
         void CreateSourceFlurry(string socketId)

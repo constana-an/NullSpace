@@ -454,3 +454,27 @@ A（10×5×12）：北边 1.6 m 台阶上是 EXIT；台面 `Plat_A_1`（0 → 1.
   - 灰盒障子的轮廓是纯色线框，美术线接 `IShojiPresenter` 时再做浓淡（`ShojiOutline.Distance`）。
   - “重定向穿门”的测试走的是 R 转 −90° 后从地板舱口掉回 A 墙门，这是 Transitioning 穿越，但重力始终是 −Y；真正改变玩家重力的穿越，这个沙盒造不出来。
   - 全套求解器测试（约 90 分钟）这次没跑，只跑了 `test_ch6*`。
+
+
+**④ 雪配重 + 共享移动平台底座（2026-12-01，分支 `ch6-p2-snow`，worktree `~/Dev/NullSpace-ch6-p2`）**
+
+- 平台底座（§8.0，③ 复用）：纯逻辑 `Puzzles/PlatformMotion.cs`（缓起缓停、精确停靠、中途反向、阻挡、Snap）；接口 `IMovingSurface`（单调的世界系 `Travel` + `Velocity`）+ `MovingSurfaces.Of(collider)`；运行时 `MovingPlatform`（−100）、`PlatformSystem`（场景对象 `Platforms`，−110，`drivenBy` 压板 / 感光板电平驱动）；外观 `GreyboxPlatformPresenter`。防夹 `CrushCheck`：结果 `rider:player` / `rider:box:ID` / `player` / `box:ID`，被挡就原地等，挡的东西离开后继续。
+- 雪（§8.1–8.8）：`ConnectionFlow.Exits`（单跳流动，和蒸汽共用，`SteamMeltRules` 改为调用它，行为不变）；`SnowRules`（只允许墙→墙、地板舱口→天花板舱口；满了锁存为 1，断雪保持，拉绳倒掉清零）；`SnowSystem`（场景对象 `Snow`，−110）+ `ISnowPresenter`；`SnowLever`（`IInteractable`，`verb.dumpSnow`「拉绳倒雪 / PULL: DUMP THE SNOW」）；灰盒 `GreyboxSnowPresenter`（出口落雪粒子，粒子在桶口平面被吃掉；桶、横梁、绳子）。
+- 共享运行时（都是只加不改）：
+  - `PlayerMotor`（+47 / −5）：着地探针多输出命中的碰撞体；着地在 `IMovingSurface` 上时，每步开头先把身体平移 `Travel − 上次标记`，再走原来的穿透修正和滑动碰撞；起跳时继承平台的水平速度和向上速度（不继承向下速度）。不在平台上时代码路径与原来逐行一致；运动不变量（地面接触不产生竖直速度等）的测试全过。
+  - `MovableBody`：箱子同样按 `Travel` 增量被平台带着走（执行序 10，在平台之后）。
+  - `RoomRotationTransaction`：房间里有平台在动时拒绝旋转（`PlatformMoving`，`rotate.reject.platformMoving`），`HUDController` 显示提示。
+  - `WorldSnapshot.platforms` / `buckets`（仍是 v4，旧档读入为空）；`UndoHistory.RestorePoint`；`PuzzleDirector` 的 Reset / 区域重置 / Undo / 读档按 Steam → Footprints → Shoji → Platforms → Snow 调用；`CheckpointDirector.Busy`、`StuckDetector.Busy` 加了平台在动。
+- 生成器：`Editor/LevelGameplayBuilder.Ch6Platforms.cs`、`LevelGameplayBuilder.Ch6Snow.cs`（在 Shoji 之后，只有关卡带数据才建）；数据 + 校验 `Rooms/LevelLayoutCh6Platforms.cs`、`LevelLayoutCh6Snow.cs`，Python 镜像 `Tools/LevelSolver/check_ch6_snow.py`。指纹：64 个旧场景前后逐字节相同，唯一的差异是两个新沙盒。
+- 求解器：`ch6_model` 加 `buckets` 状态、`dump` 动作、`platform_stop`；`--forbid dump`。雪沙盒最短 3 步（如 `traverse A_02->E_02 | traverse E_02->A_02 | connect A_01 E_01`），禁止 `connect:Socket_A_01:Socket_E_01` 或 `connect:Socket_E_01` 则无解。平台沙盒的解靠推箱子，求解器里没有 sidecar 的箱子不动，所以由 PlayMode 机器人证明。
+- 沙盒：`Sandbox_Platform_01`（压板驱动升降台 + 0.9 m 台阶、横梁下防夹、可旋转房间内的平台）、`Sandbox_SnowInn_Snow_01`（A 天花板舱口接 E 的雪，桶满抬起升降台）；都不进 Chapters.json；自动通关 `SandboxPlatformAutoplay`、`SandboxSnowInnSnowAutoplay`，已登记 `LevelAutoplays`。
+- 测试：EditMode `PlatformMotionTests` 8、`Ch6SnowTests` 16；PlayMode `SandboxPlatformPlayTests` 9、`SandboxSnowInnSnowPlayTests` 7；Python `tests/test_ch6_snow.py` 12（`test_ch6*` 合计 91）。全量 `SHARDS=1 SOLVER=0 Tools/verify.sh play`（合 main a99df507 后）：EditMode 4109/4109；PlayMode 753 项，749 过、1 败（雪主解停在台沿，已改成 `WalkOntoGoal`，复跑过）、3 跳过（截图类）。合 main ff961c17 后 `PLAY=SandboxSnowInn smoke`：EditMode 4114/4114、PlayMode 185/185。
+- 截图（Editor 里用探针摆状态后截取）：`Screenshots/ch6_p2_snow/01_snow_falling_into_bucket.png`、`02_bucket_full_platform_raised.png`、`03_standing_on_platform.png`、`04_anticrush_wait.png`（相机临时压低到 0.35 m，好看到台下的箱子）。
+- 已知：
+  - 站在“被平台带着的箱子”上的玩家不随动（只认直接接触的表面）。
+  - 水平移动的平台遇到人 / 箱子是停下等，不推。
+  - 求解器不模拟雪随时间装满（连上即视为能装满）。
+  - 两个沙盒没登记 SnowInn 风格（走 Greybox）。
+  - 平台和雪互相引用，所以没拆成两个提交。
+  - 全套求解器测试（约 90 分钟）没跑，只跑了 `test_ch6*`。
+- ③ 扩展点见 §8.9：水位驱动照雪斗的模式每帧 `SetTarget`；承载只用 `IMovingSurface`（浮台注册 `MovingSurfaces.Register`）；流动用 `ConnectionFlow.Exits`，多跳另加函数、不改一跳语义；求解器只在 `platform_stop` 加分支；水面外观另写 `IWaterPresenter`；`PuzzleDirector` 里 ③ 接在 Snow 之后。
