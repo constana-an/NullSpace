@@ -66,6 +66,7 @@ namespace NullSpace.Rooms
             // Ch5 night §10 rule C: JsonUtility cannot tell an unwritten timeSwitch.requires from an empty one.
             if (layout.timeSwitch != null && LevelJsonKeys.TimeSwitchWritesRequires(json))
                 (layout.timeSwitch.requires ??= new TimeSwitchRequiresLayout()).written = true;
+            TimeSwitchKeepDoors.Apply(layout); // c5-p0 P0-1: keep doors kept outside the level JSON (see the class)
             layout.Validate();
             return layout;
         }

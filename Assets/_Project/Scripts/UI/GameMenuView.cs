@@ -413,10 +413,20 @@ namespace NullSpace.UI
             if (ChapterCompleteVisible) UpdateChapterCompleteTexts();
         }
 
+        /// <summary>Chapter 5 (lead 2026-11-30): the result as a lower third, so the hall reads above it.</summary>
+        public const string LowerThirdClass = "chapter-complete-layer--lower";
+
+        /// <summary>Chapters whose result screen is a lower third (the rest keep the band through the middle).</summary>
+        public static bool LowerThird(int chapterNumber) => chapterNumber == 5;
+
+        /// <summary>The chapter-complete screen is shown as a lower third (tests).</summary>
+        public bool ChapterCompleteLowerThird => m_ChapterComplete != null && m_ChapterComplete.ClassListContains(LowerThirdClass);
+
         void UpdateChapterCompleteTexts()
         {
             ChapterInfo chapter = Chapters.Of(level.LevelId);
             if (chapter == null) return;
+            m_ChapterComplete?.EnableInClassList(LowerThirdClass, LowerThird(Chapters.NumberOf(chapter)));
             bool night = puzzle != null && puzzle.NightEnding; // Ch5 night §4.6: the night ending's title and extra line
             if (m_ChapterTitle != null)
                 m_ChapterTitle.text = night ? UiText.Get("ending.night.title") : UiText.Get("chapter.complete", Chapters.NumberOf(chapter));

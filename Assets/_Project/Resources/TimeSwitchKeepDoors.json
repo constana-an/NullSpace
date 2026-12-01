@@ -1,0 +1,6 @@
+{
+  "_comment": "c5-p0 P0-1 (user 2026-11-30): time switch keep doors kept outside the level JSON (editing Level_C5_Monument.json makes every compiled room STALE). Arriving in the switch room through a keep door leaves the time as it is; other non-night doors still give Day. Read by NullSpace.Rooms.TimeSwitchKeepDoors and Tools/LevelSolver/check_ch5.keep_doors. Fold into gen_c5_monument.py TIME_SWITCH at the next JSON rebuild.",
+  "levels": [
+    { "levelId": "Level_C5_Monument", "keepDoors": ["Socket_H1_W", "Socket_H1_E"] }
+  ]
+}

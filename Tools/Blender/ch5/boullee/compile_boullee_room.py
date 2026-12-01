@@ -98,12 +98,15 @@ def load_rooms_cfg(level_id, room_id):
                      # C5M look pass (2026-11-29): composition lights (any form), N5's star disc glow / star arc
                      "accentLights", "discGlow", "starArc", "boredStars", "crown", "starChart",
                      # E1 deep side windows, E5 back panel
-                     "windowSleeves", "sleeveDepth", "sleeveSplay", "backPanel", "court", "paleBlocks"}
+                     "windowSleeves", "sleeveDepth", "sleeveSplay", "backPanel", "court", "paleBlocks",
+                     # r3: per-room palette overrides (bpal.apply_palette)
+                     "palette"}
             bad = set(entry) - known - L2.KEYS     # look2 keys: blook2.py
             if bad:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown keys {sorted(bad)}")
             if entry.get("form", "box") not in S.FORMS:
                 raise ValueError(f"{BH.ROOMS_DATA}: {level_id}/{room_id}: unknown form {entry.get('form')}")
+            P.palette_overrides(entry, f"{BH.ROOMS_DATA}: {level_id}/{room_id}")
             return entry
     return {"form": "box"}
 
@@ -629,6 +632,9 @@ def main():
     R = S.Room(rooms[base_id])
     R.level = level
     cfg = load_rooms_cfg(level["levelId"], room_id)
+    tinted = P.apply_palette(cfg, f"{BH.ROOMS_DATA}: {level['levelId']}/{room_id}")
+    if tinted:
+        print(f"[boullee] {room_id}: palette overrides {tinted}")
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(
         ROOT, "Assets/_Project/Art/CompiledBoullee", level["levelId"], room_id)
     os.makedirs(out, exist_ok=True)

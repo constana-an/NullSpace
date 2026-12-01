@@ -22,6 +22,7 @@ namespace NullSpace.Puzzles
         AudioSource m_Source;
         AudioClip m_Settle;
         readonly Dictionary<int, AudioClip> m_Slides = new Dictionary<int, AudioClip>();
+        bool m_Paused;
 
         void Awake()
         {
@@ -29,7 +30,7 @@ namespace NullSpace.Puzzles
             m_Source.playOnAwake = false;
             m_Source.loop = false;
             m_Source.spatialBlend = 0f;
-            AudioBus.Register(m_Source, AudioBusId.Sfx, 1f);
+            AudioBus.Register(m_Source, AudioBusId.Sfx, volume);
             m_Settle = SynthSettle(new System.Random(5101));
         }
 
@@ -46,16 +47,18 @@ namespace NullSpace.Puzzles
             PlayedCount++;
             if (m_Source == null) return;
             m_Source.Stop();
+            m_Paused = false;
             if (duration <= 0f)
             {
-                m_Source.PlayOneShot(m_Settle, volume);
+                AudioBus.Register(m_Source, AudioBusId.Sfx, volume);
+                m_Source.PlayOneShot(m_Settle, 1f);
                 return;
             }
             int key = Mathf.RoundToInt(duration * 100f) * 2 + (growing ? 1 : 0);
             if (!m_Slides.TryGetValue(key, out AudioClip clip) || clip == null)
                 m_Slides[key] = clip = SynthSlide(duration, growing, new System.Random(5100 + key));
             m_Source.clip = clip;
-            m_Source.volume = volume;
+            AudioBus.Register(m_Source, AudioBusId.Sfx, volume);
             m_Source.pitch = 1f;
             m_Source.Play();
         }
@@ -63,12 +66,30 @@ namespace NullSpace.Puzzles
         /// <summary>Animation progress 0..1 (the grind swells in the middle of the change).</summary>
         public void SetProgress(float t)
         {
-            if (m_Source != null && m_Source.isPlaying) m_Source.volume = volume * Mathf.Lerp(0.7f, 1f, Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI));
+            if (m_Source != null && m_Source.isPlaying)
+                AudioBus.Register(m_Source, AudioBusId.Sfx, volume * Mathf.Lerp(0.7f, 1f, Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI)));
+        }
+
+        void Update()
+        {
+            if (m_Source == null) return;
+            bool paused = NullSpace.Core.GamePause.IsPaused || Time.timeScale <= 0f;
+            if (paused && !m_Paused && m_Source.isPlaying)
+            {
+                m_Source.Pause();
+                m_Paused = true;
+            }
+            else if (!paused && m_Paused)
+            {
+                m_Source.UnPause();
+                m_Paused = false;
+            }
         }
 
         /// <summary>Rollback / disabled mid-change: silence, no settle.</summary>
         public void Stop()
         {
+            m_Paused = false;
             if (m_Source != null) m_Source.Stop();
         }
 

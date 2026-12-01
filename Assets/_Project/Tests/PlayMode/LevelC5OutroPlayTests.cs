@@ -85,12 +85,20 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(night, Puzzle.NightEnding);
         }
 
-        IEnumerator PlaysItsShot(bool night, StagedOutroShot shot, string roomId)
+        IEnumerator PlaysItsShot(bool night, StagedOutroShot shot)
         {
             yield return Finish(night);
+            if (night)
+            {
+                // the N5 night finale (BoulleeNightFinale) holds the night ending first; the staged shot starts after it
+                Assert.IsTrue(Puzzle.FinaleWatch, "the night finale show holds the ending");
+                yield return WaitUntil(() => !Puzzle.FinaleWatch, BoulleeNightFinale.Seconds + 1f);
+                Assert.IsFalse(Puzzle.FinaleWatch, "the night finale show released the ending");
+                Assert.IsTrue(BoulleeNightFinale.Active != null && BoulleeNightFinale.Active.HasPlayed);
+            }
             Assert.AreSame(shot, Outro.Shot);
             var culling = Object.FindAnyObjectByType<RoomVisibility>();
-            RoomShell room = Graph.Rooms.First(r => r.RoomId == roomId);
+            RoomShell RoomOf(StagedOutroShot s) => Graph.Rooms.First(r => r.RoomId == s.RoomId);
             FinalPose eye = Eye;
             yield return null;
             yield return null;
@@ -102,7 +110,8 @@ namespace NullSpace.Tests.PlayMode
                 darkest = Mathf.Max(darkest, Puzzle.FadeAlpha);
                 if (eye.Seconds < StagedOutroShot.CutSeconds)
                     Assert.Less(Vector3.Distance(start, eye.Position), 0.3f, "the player's own view until the cut");
-                else Assert.IsTrue(room.Contains(eye.Position), $"stays inside {roomId} at {eye.Seconds:F2} s, at {eye.Position}");
+                else Assert.IsTrue(RoomOf(shot.ShotAt(eye.Seconds)).Contains(eye.Position),
+                    $"stays inside {shot.ShotAt(eye.Seconds).RoomId} at {eye.Seconds:F2} s, at {eye.Position}");
                 Assert.IsTrue(culling.Enabled, "room culling stays on: no bare shells");
             }
             Assert.Greater(darkest, 0.9f, "the cut is hidden by black");
@@ -112,14 +121,29 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitUntil(() => Menu.ChapterCompleteVisible, 2f);
             Assert.IsTrue(Menu.ChapterCompleteVisible);
             Assert.AreEqual(1f, Outro.Letterbox, 1e-3f);
-            Assert.That(culling.VisibleIds, Does.Contain(roomId));
+            Assert.That(culling.VisibleIds, Does.Contain(shot.RoomId));
             Assert.Less(culling.VisibleIds.Count, Graph.Rooms.Count());
+            if (shot.Coda != null)
+            {
+                // under the band, the main shot plays out; then black, and the coda in its own room
+                float darkAgain = 0f;
+                while (Outro.Seconds < shot.CodaCutAt + 0.2f)
+                {
+                    yield return null;
+                    darkAgain = Mathf.Max(darkAgain, Puzzle.FadeAlpha);
+                    Assert.IsTrue(Menu.ChapterCompleteVisible, "the band stays up through the coda");
+                }
+                Assert.Greater(darkAgain, 0.9f, "the cut to the coda is hidden by black");
+                yield return null;
+                Assert.IsTrue(RoomOf(shot.Coda).Contains(eye.Position), $"the coda is in {shot.Coda.RoomId} ({eye.Position})");
+                Assert.That(culling.VisibleIds, Does.Contain(shot.Coda.RoomId));
+            }
             // the framing is then held still
-            yield return WaitUntil(() => Outro.Seconds > StagedOutroShot.CutSeconds + StagedOutroShot.GlideSeconds + 0.1f, 8f);
+            yield return WaitUntil(() => Outro.Seconds > shot.EndSeconds + 0.1f, 12f);
             yield return null;
             Pose held = new Pose(eye.Position, eye.Rotation);
-            Assert.Less(Vector3.Distance(shot.EyeTo, held.position), 1e-2f);
-            Assert.AreEqual(shot.FieldOfView, eye.FieldOfView, 1e-2f);
+            Assert.Less(Vector3.Distance(shot.Last.EyeTo, held.position), 1e-2f);
+            Assert.AreEqual(shot.Last.FieldOfView, eye.FieldOfView, 1e-2f);
             yield return WaitSeconds(0.5f);
             Assert.Less(Vector3.Distance(held.position, eye.Position), 1e-3f);
             Assert.Less(Quaternion.Angle(held.rotation, eye.Rotation), 0.05f);
@@ -128,7 +152,7 @@ namespace NullSpace.Tests.PlayMode
         [UnityTest, AllowStuck("teleported to the goal")]
         public IEnumerator DayEnding_HoldsUnderTheDome_AndResetReturnsTheCamera()
         {
-            yield return PlaysItsShot(false, StagedOutroShot.MonumentDay, "Room_H1");
+            yield return PlaysItsShot(false, StagedOutroShot.MonumentDay);
             Puzzle.RequestReset();
             yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing, 6f);
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
@@ -141,9 +165,68 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
-        public IEnumerator NightEnding_HoldsUnderTheDome()
+        public IEnumerator NightEnding_N5ThenTheHallCoda()
         {
-            yield return PlaysItsShot(true, StagedOutroShot.MonumentNight, "Room_H1");
+            yield return PlaysItsShot(true, StagedOutroShot.MonumentNight);
+        }
+
+        /// <summary>
+        /// c5-p0 P1-1: in the N5 shot the star disc and the sarcophagus are in frame and above the chapter 5 lower-third
+        /// result bar (viewport y &gt; 0.3), the lit wall behind them; the camera keeps clear of the colliders.
+        /// P1-2: the full night cadence starts once, when the finale's light reaches the sarcophagus; the fifth star's
+        /// motif is the short one; a pause during the show does not start it twice; Reset and a second ending start it
+        /// once more (one per show).
+        /// </summary>
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator NightEnding_N5Frame_AboveTheBand_CadenceOncePerShow()
+        {
+            yield return Finish(true);
+            var music = Object.FindAnyObjectByType<NullSpace.Audio.MonumentMusicDirector>();
+            var finale = BoulleeNightFinale.Active;
+            Assert.IsNotNull(finale);
+            int cadences = music != null ? music.NightCadenceCount : 0;
+            yield return WaitSeconds(0.5f);
+            GamePause.Pause();   // the show runs on unscaled time; a pause must not re-cue the cadence
+            yield return WaitSeconds(0.4f);
+            GamePause.Resume();
+            yield return WaitUntil(() => !Puzzle.FinaleWatch, BoulleeNightFinale.Seconds + 2f);
+            Assert.AreEqual(1, finale.CadenceCues, "the cue once per show");
+            if (music != null)
+            {
+                Assert.AreEqual(cadences + 1, music.NightCadenceCount, "the full cadence once");
+                Assert.AreEqual("NightCadence", music.LastMotif);
+            }
+            StagedOutroShot shot = StagedOutroShot.MonumentNight;
+            yield return WaitUntil(() => Outro.Seconds > StagedOutroShot.CutSeconds + shot.Glide - 0.2f, 12f);
+            Camera cam = Outro.OutroCamera;
+            Vector3 disc = cam.WorldToViewportPoint(NightGoal + Vector3.up * 0.1f);
+            Vector3 coffin = cam.WorldToViewportPoint(new Vector3(-2f, 6.5f, 104.5f));
+            foreach ((string what, Vector3 vp) in new[] { ("disc", disc), ("sarcophagus", coffin) })
+            {
+                Assert.Greater(vp.z, 0f, what);
+                Assert.That(vp.x, Is.InRange(0.08f, 0.92f), $"{what} in frame ({vp})");
+                Assert.That(vp.y, Is.InRange(0.3f, 0.92f), $"{what} above the result bar ({vp})");
+            }
+            // the ringed floor on the base under the disc (N5_Base top, world y 0, 14 x 16 round (0, 100)): every corner
+            // in frame sits above the lower-third bar (top at about 0.15 of the height)
+            foreach (Vector3 corner in new[] { new Vector3(-7f, 0f, 92f), new Vector3(7f, 0f, 92f), new Vector3(-7f, 0f, 108f), new Vector3(7f, 0f, 108f) })
+            {
+                Vector3 vp = cam.WorldToViewportPoint(corner);
+                Assert.Greater(vp.z, 0f, $"ring floor corner {corner}");
+                Assert.That(vp.x, Is.InRange(0f, 1f), $"ring floor corner {corner} in frame ({vp})");
+                Assert.That(vp.y, Is.InRange(0.18f, 1f), $"ring floor corner {corner} above the result bar ({vp})");
+            }
+            Assert.IsTrue(Menu.ChapterCompleteVisible);
+
+            // Reset, end again: one more cadence, not two
+            Puzzle.RequestReset();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing, 6f);
+            Assert.IsFalse(Outro.IsPlaying);
+            NightDirector.Active.SetTimeForTest(TimeOfDay.Night);
+            Motor.Teleport(NightGoal, Quaternion.identity);
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Completing, 3f);
+            yield return WaitUntil(() => !Puzzle.FinaleWatch, BoulleeNightFinale.Seconds + 2f);
+            if (music != null) Assert.AreEqual(cadences + 2, music.NightCadenceCount, "one per show");
         }
 
         /// <summary>A save that never saw the dome reveal still ends on the closed, lit dome, not the open sky.</summary>
@@ -180,7 +263,7 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return LoadAndSettle();
             foreach (StagedOutroShot shot in new[] { StagedOutroShot.MonumentDay, StagedOutroShot.MonumentNight })
-                for (float t = StagedOutroShot.CutSeconds; t <= StagedOutroShot.CutSeconds + StagedOutroShot.GlideSeconds; t += 0.25f)
+                for (float t = StagedOutroShot.CutSeconds; t <= shot.EndSeconds; t += 0.25f)
                 {
                     Collider[] hits = Physics.OverlapSphere(shot.PoseAt(t).position, 0.5f, ~0, QueryTriggerInteraction.Ignore);
                     Assert.IsEmpty(hits.Select(h => h.name), $"{shot.Name} at {t:F2} s");

@@ -9,6 +9,8 @@
 // _BaseColor is still written by Puzzles/AnamorphFigure (Navy; blink / reveal flash toward chalk / white): read here only
 // as the flash amount (its departure from Navy), so the reveal feedback survives. Lit by the main light (with shadows),
 // the room's SH ambient and the lamps. Hand-written HLSL (project rule: no Shader Graph).
+// Round 3 (c5-look2-r3, BoulleeBridgeState.hlsl): this is the tread of a bridge in force; joined (_BridgeJoin, set per
+// renderer by Rendering/BoulleeBridgeState) lights the seam where each end meets its bank and a short wash along it.
 Shader "NullSpace/SHD_Boullee_Bridge"
 {
     Properties
@@ -35,6 +37,10 @@ Shader "NullSpace/SHD_Boullee_Bridge"
         _FlashColor ("Reveal flash (chalk white, HDR)", Color) = (0.55, 0.85, 0.95, 1)
         _Exposure ("Exposure", Range(0.1, 8)) = 1.45
         _BaseColor ("Written by AnamorphFigure (flash amount only)", Color) = (0, 0, 0, 0)
+        _BridgeJoin ("Round 3: joined light (Rendering/BoulleeBridgeState)", Range(0, 1)) = 0
+        [HDR] _JoinColour ("Round 3: joined light colour (linear, before exposure)", Color) = (1.5, 1.15, 0.7, 1)
+        _JoinSeam ("Round 3: the bank edge, metres in from each end (the plank's overhang / 2)", Float) = 0.3
+        _JoinMetres ("Round 3: the wash along the tread (m)", Float) = 1.1
     }
 
     SubShader
@@ -65,6 +71,10 @@ Shader "NullSpace/SHD_Boullee_Bridge"
             half4 _FlashColor;
             half _Exposure;
             half4 _BaseColor;
+            half _BridgeJoin;
+            half4 _JoinColour;
+            float _JoinSeam;
+            float _JoinMetres;
         CBUFFER_END
         ENDHLSL
 
@@ -84,6 +94,7 @@ Shader "NullSpace/SHD_Boullee_Bridge"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "BoulleeBridgeState.hlsl"
 
             TEXTURE2D(_Tex0); SAMPLER(sampler_Tex0);
             float _BoulleeNight;       // global (Rendering/BoulleeNightLight)
@@ -214,6 +225,14 @@ Shader "NullSpace/SHD_Boullee_Bridge"
                 // reveal / blink feedback from AnamorphFigure's _BaseColor (Navy = none)
                 half flash = (half)saturate((max(max(_BaseColor.r, _BaseColor.g), _BaseColor.b) - 0.06h) / 0.6h);
                 c = lerp(c, _FlashColor.rgb, flash * 0.7h);
+                // round 3, joined: the seam over each bank edge and a short wash onto the tread (top strongest, the
+                // side faces a little so the slab's thickness shows the join too; never the soffit)
+                if (_BridgeJoin > 0.001h && no.y > -0.5)
+                {
+                    float dEnd = min(along, toEnd) - _JoinSeam;
+                    half g = BridgeJoinGlow(dEnd, _JoinMetres, _BridgeJoin) * (top ? 1.0h : 0.45h);
+                    c += _JoinColour.rgb * g;
+                }
                 return half4(c * _Exposure, 1);
             }
             ENDHLSL

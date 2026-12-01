@@ -1,4 +1,5 @@
 using NullSpace.Audio;
+using NullSpace.Core;
 using NullSpace.Puzzles;
 using NullSpace.Spatial;
 using UnityEngine;
@@ -54,10 +55,12 @@ namespace NullSpace.Rooms
         AudioClip[] m_Clips;
         AudioClip m_SealClip, m_PassClip, m_ArriveClip; // fallbacks built on first need
         AudioClip m_FoldClip, m_UnfoldClip, m_CutClip;
+        AudioClip m_MonumentPassClip, m_MonumentConnectClip, m_MonumentCompleteDayClip, m_MonumentCompleteNightClip;
         ConnectController m_Connect;
         DoorTraversalController m_Traversal;
         PuzzleDirector m_Puzzle;
         TraversePhase m_Phase;
+        bool m_IsMonument;
 
         void Awake()
         {
@@ -78,6 +81,8 @@ namespace NullSpace.Rooms
 
         void Start()
         {
+            LevelInfo info = LevelInfo.Find();
+            m_IsMonument = info != null && info.LevelId == "Level_C5_Monument";
             m_Connect = FindAnyObjectByType<ConnectController>();
             if (m_Connect != null) m_Connect.Connected += OnConnectFinished;
             m_Traversal = FindAnyObjectByType<DoorTraversalController>();
@@ -106,7 +111,8 @@ namespace NullSpace.Rooms
             AudioBus.Unregister(m_Source);
             if (m_Clips != null)
                 foreach (AudioClip clip in m_Clips) if (clip != null) Destroy(clip);
-            foreach (AudioClip clip in new[] { m_SealClip, m_PassClip, m_ArriveClip, m_FoldClip, m_UnfoldClip, m_CutClip })
+            foreach (AudioClip clip in new[] { m_SealClip, m_PassClip, m_ArriveClip, m_FoldClip, m_UnfoldClip, m_CutClip,
+                         m_MonumentPassClip, m_MonumentConnectClip, m_MonumentCompleteDayClip, m_MonumentCompleteNightClip })
                 if (clip != null) Destroy(clip);
         }
 
@@ -121,10 +127,19 @@ namespace NullSpace.Rooms
             PlaySeal();
         }
 
-        void PlaySeal() =>
+        void PlaySeal()
+        {
+            if (m_IsMonument)
+            {
+                SoundPlayer.Play2D(SoundId.MonumentStone, 0.52f, Random.Range(0.75f, 0.82f), AudioBusId.Sfx,
+                    () => m_SealClip != null ? m_SealClip
+                        : m_SealClip = SynthTones.Knock("Cue_Seal", 0.3f, 90f, 0.08f, 700f, 0.03f, 0.5f, 4401));
+                return;
+            }
             SoundPlayer.Play2D(SoundId.ConnectSeal, 0.75f, Random.Range(0.96f, 1.04f), AudioBusId.Sfx,
                 () => m_SealClip != null ? m_SealClip
                     : m_SealClip = SynthTones.Knock("Cue_Seal", 0.3f, 90f, 0.08f, 700f, 0.03f, 0.5f, 4401));
+        }
 
         // S11 loudness pass: the pass clip (forceField, ~0.6 RMS) sat ~9 dB above the start / arrive clips (~0.2 RMS).
         void PlayTraversePhase(SoundId id) =>
@@ -163,6 +178,14 @@ namespace NullSpace.Rooms
         {
             PlayedCount++;
             LastCue = SpatialCue.Traverse;
+            if (m_IsMonument)
+            {
+                if (m_MonumentPassClip == null) m_MonumentPassClip = MonumentArchPass();
+                m_Source.pitch = Random.Range(0.96f, 1.04f);
+                m_Source.PlayOneShot(m_MonumentPassClip, 0.24f);
+                SoundPlayer.LogPlay(SoundId.TraversePass, "synth_monument", AudioBusId.Sfx);
+                return;
+            }
             SoundPlayer.Play2D(SoundId.TraversePass, 0.22f, Random.Range(0.97f, 1.03f), AudioBusId.Sfx,
                 () => m_PassClip != null ? m_PassClip
                     : m_PassClip = Tones("Cue_TraversePass", 0.25f, new[] { 196f }, 0.08f, 0f));
@@ -233,6 +256,14 @@ namespace NullSpace.Rooms
                         () => m_Clips[(int)SpatialCue.Select]);
                     break;
                 case SpatialCue.Connect:
+                    if (m_IsMonument)
+                    {
+                        SoundPlayer.Play2D(SoundId.MonumentStone, 0.32f, 0.85f, AudioBusId.Sfx);
+                        if (m_MonumentConnectClip == null) m_MonumentConnectClip = Tones("Cue_MonumentConnect", 0.9f, new[] { 220f, 329.63f }, 0.34f, 0.18f);
+                        m_Source.pitch = 1f;
+                        m_Source.PlayOneShot(m_MonumentConnectClip, 0.45f);
+                        break;
+                    }
                     // The bank forceField resonance layers over the existing synth rising swell (contract §2).
                     // S11 loudness pass: forceField is ~0.6 RMS (3× the other cues' clips); 0.45 keeps it the
                     // loudest feedback cue by ~4 dB instead of ~10 dB.
@@ -250,7 +281,23 @@ namespace NullSpace.Rooms
                 case SpatialCue.Seal:
                     PlaySeal();
                     break;
-                default: // Complete / Reset stay synthesised (the SoundId table has no entry for them).
+                case SpatialCue.Complete:
+                    if (m_IsMonument)
+                    {
+                        bool night = LevelTime.LevelCurrent == TimeOfDay.Night;
+                        SoundPlayer.Play2D(SoundId.MonumentBell, 0.48f, night ? 0.74f : 0.80f, AudioBusId.Sfx);
+                        AudioClip completeClip = night
+                            ? (m_MonumentCompleteNightClip != null ? m_MonumentCompleteNightClip
+                                : m_MonumentCompleteNightClip = Tones("Cue_MonumentCompleteNight", 2.8f, new[] { 110.00f, 164.81f, 220.00f }, 1.2f, 0.22f))
+                            : (m_MonumentCompleteDayClip != null ? m_MonumentCompleteDayClip
+                                : m_MonumentCompleteDayClip = Tones("Cue_MonumentCompleteDay", 2.8f, new[] { 146.83f, 220.00f, 293.66f }, 1.2f, 0.22f));
+                        m_Source.pitch = 1f;
+                        m_Source.PlayOneShot(completeClip, 0.52f);
+                        break;
+                    }
+                    m_Source.PlayOneShot(m_Clips[(int)cue], 1f);
+                    break;
+                default: // Reset stays synthesised (the SoundId table has no entry for it).
                     m_Source.PlayOneShot(m_Clips[(int)cue], 1f);
                     break;
             }
@@ -316,6 +363,30 @@ namespace NullSpace.Rooms
                 peak = Mathf.Max(peak, Mathf.Abs(data[i]));
             }
             return Finish(name, data, peak);
+        }
+
+        static AudioClip MonumentArchPass()
+        {
+            const float length = 0.28f;
+            int count = Mathf.CeilToInt(length * SampleRate);
+            var data = new float[count];
+            var random = new System.Random(5211);
+            float brown = 0f, low = 0f, peak = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)SampleRate;
+                float u = t / length;
+                float env = Mathf.Sin(u * Mathf.PI);
+                float white = (float)(random.NextDouble() * 2.0 - 1.0);
+                brown += 0.03f * (white - brown);
+                float cutoff = Mathf.Lerp(260f, 540f, env);
+                float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * cutoff / SampleRate);
+                low += alpha * (brown - low);
+                float body = 0.14f * Mathf.Sin(2f * Mathf.PI * 68f * t) * Mathf.Exp(-t / 0.09f);
+                data[i] = env * (low * 4.5f + body);
+                peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+            }
+            return Finish("Cue_MonumentPass", data, peak);
         }
 
         static AudioClip Finish(string name, float[] data, float peak)

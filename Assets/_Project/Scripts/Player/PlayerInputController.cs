@@ -384,6 +384,13 @@ namespace NullSpace.Player
             if (m_Grab != null && !m_Grab.IsGrabbed) m_Grab = null; // let go elsewhere (Reset, Undo, checkpoint)
             bool cranking = m_Grab != null;
 
+            if (puzzle != null && puzzle.FinaleWatch && !GamePause.IsPaused)
+            {
+                // Ch5 night finale: the show plays where the player stands; they may look round, not move.
+                Suspend("finale_watch");
+                if (LookCaptured) ApplyLook();
+                return;
+            }
             if (UpdateMeta(cranking || previewing || connecting || selectingFold || folding || mode == RotateMode.Rotating || scaleMode != RoomScaleMode.Idle || transitioning))
             {
                 Suspend(GamePause.IsPaused ? "paused" : puzzle != null && puzzle.BlocksInput ? "puzzle_" + puzzle.State : "paused");
@@ -469,24 +476,7 @@ namespace NullSpace.Player
                 else ClearMotor(transitioning ? "transitioning" : mode != RotateMode.Idle ? "rotate_" + mode
                     : scaleMode != RoomScaleMode.Idle ? "scale_" + scaleMode : "connect_" + connectMode);
             }
-            if (LookCaptured)
-            {
-                Vector2 look = m_Look.ReadValue<Vector2>();
-                // Mouse gives a per-frame delta; a stick gives a rate.
-                float pitchBefore = playerCamera.Pitch;
-                if (m_Look.activeControl?.device is Gamepad)
-                {
-                    Vector2 degrees = look * (motor.Tuning.gamepadLookSpeed * Time.deltaTime);
-                    playerCamera.AddLookDegrees(degrees);
-                    LastLookDegrees = degrees;
-                }
-                else
-                {
-                    playerCamera.AddLook(look);
-                    LastLookCounts = look;
-                    LastLookDegrees = look * playerCamera.MouseSensitivity;
-                }
-            }
+            if (LookCaptured) ApplyLook();
             UpdateDriftWatch();
             if (idle && !releasedCrank && m_Interact.WasPressedThisFrame() && (cut == null || cut.AimedCut == null))
             {
@@ -641,6 +631,24 @@ namespace NullSpace.Player
             }
         }
 
+        /// <summary>Turns the view by this frame's Look (mouse: a per-frame delta; stick: a rate).</summary>
+        void ApplyLook()
+        {
+            Vector2 look = m_Look.ReadValue<Vector2>();
+            if (m_Look.activeControl?.device is Gamepad)
+            {
+                Vector2 degrees = look * (motor.Tuning.gamepadLookSpeed * Time.deltaTime);
+                playerCamera.AddLookDegrees(degrees);
+                LastLookDegrees = degrees;
+            }
+            else
+            {
+                playerCamera.AddLook(look);
+                LastLookCounts = look;
+                LastLookDegrees = look * playerCamera.MouseSensitivity;
+            }
+        }
+
         /// <summary>Ends a hold without interacting (input suspended, target lost, released after a preview).</summary>
         void CancelHold()
         {
@@ -662,6 +670,8 @@ namespace NullSpace.Player
 
         void ClearMotor(string reason)
         {
+            // A guided look (PlayerCamera.BeginGuide) only lives while nothing but the held crank suspends input.
+            if (reason != CrankReason && playerCamera != null) playerCamera.CancelGuide();
             if (motor == null) return;
             Vector2 was = motor.MoveInput;
             bool hadJump = motor.JumpBuffered;

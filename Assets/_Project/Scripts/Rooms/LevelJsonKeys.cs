@@ -40,7 +40,7 @@ namespace NullSpace.Rooms
         static readonly string[] CasterKeys = { "id", "roomId", "center", "size" };
         // Ch5_Night_Amendment §3
         static readonly string[] NightSunKeys = { "direction" };
-        static readonly string[] TimeSwitchKeys = { "roomId", "nightDoors", "requires" };
+        static readonly string[] TimeSwitchKeys = { "roomId", "nightDoors", "keepDoors", "requires" };
         static readonly string[] TimeSwitchRequiresKeys = { "latched" };
         static readonly string[] StarKeys = { "id", "zone", "trigger", "sensor", "when" };
         static readonly string[] TriggerKeys = { "roomId", "center", "size" };
@@ -76,6 +76,8 @@ namespace NullSpace.Rooms
             if (!(room == null || room is string r && r.Length == 0)) return false;
             object doors = timeSwitch.Get("nightDoors");
             if (!(doors == null || doors is List<object> d && d.Count == 0)) return false;
+            object keep = timeSwitch.Get("keepDoors");
+            if (!(keep == null || keep is List<object> k && k.Count == 0)) return false;
             return timeSwitch.Get("requires") is Obj req && req.Get("latched") is List<object> l && l.Count == 0;
         }
 

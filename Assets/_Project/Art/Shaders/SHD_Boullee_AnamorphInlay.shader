@@ -29,6 +29,8 @@ Shader "NullSpace/SHD_Boullee_AnamorphInlay"
         _NearRadius ("Kindling starts within (m of the eye)", Float) = 9
         _Glow ("Closeness to the correct spot (Rendering/BoulleeInlayLook)", Range(0, 1)) = 0
         _Sweep ("Reveal sweep 0..1 (Rendering/BoulleeInlayLook; < 0 = none)", Float) = -1
+        _Broken ("Preview: broken veins (Rendering/BoulleeBridgeState, 1 while the bridge is not real)", Float) = 0
+        _BrokenTint ("Preview vein colour (linear)", Color) = (0.2, 0.62, 0.7, 1)
     }
     SubShader
     {
@@ -47,10 +49,11 @@ Shader "NullSpace/SHD_Boullee_AnamorphInlay"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "BoulleeBridgeState.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                half4 _BaseColor, _Mineral, _Thread, _Lit;
+                half4 _BaseColor, _Mineral, _Thread, _Lit, _BrokenTint;
                 float4 _Eye, _From, _Along, _Side, _Bridge;
-                float _Core, _VeinAlpha, _FillNear, _NearRadius, _Glow, _Sweep;
+                float _Core, _VeinAlpha, _FillNear, _NearRadius, _Glow, _Sweep, _Broken;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; };
@@ -73,6 +76,7 @@ Shader "NullSpace/SHD_Boullee_AnamorphInlay"
                 float dn = dot(d, n);
                 float g = saturate(_Glow);
                 float vein = 0, thread = 0, fill = 0, along = 0.5;
+                bool broken = _Broken > 0.5;
                 if (abs(dn) > 1e-5)
                 {
                     float tp = dot(f - e, n) / dn;
@@ -81,7 +85,7 @@ Shader "NullSpace/SHD_Boullee_AnamorphInlay"
                     float s = dot(q, an), w = dot(q, sd);
                     along = saturate(s / len);
                     float half_ = _Bridge.x * 0.5, bar = _Bridge.y, planks = max(_Bridge.z, 1.0);
-                    float core = bar * _Core * 0.5 * lerp(shrink, 1.0, g);
+                    float core = bar * _Core * 0.5 * lerp(shrink, 1.0, g) * (broken ? 1.7 : 1.0);
                     float dr = abs(abs(w) - (half_ - bar * 0.5));
                     float i = round(s / len * planks);
                     float pc = clamp(len * i / planks, bar * 0.5, len - bar * 0.5);
@@ -91,13 +95,23 @@ Shader "NullSpace/SHD_Boullee_AnamorphInlay"
                     vein = 1.0 - smoothstep(core - px, core + px, dmin);
                     thread = 1.0 - smoothstep(core * 0.28 - px, core * 0.28 + px, dmin);
                     fill = lerp(0.0, _FillNear, g * g) * (1.0 - vein);
+                    // round 3 (first-time player: "a thin dark wireframe ... easy to miss"): while the bridge is not real
+                    // the veins are broken dashes, wider and in a pale mineral blue, with no fill: a preview, not a path
+                    if (broken)
+                    {
+                        half dash = BridgeDash(dr < dp ? s + (w > 0 ? 0.21 : 0) : w + i * 0.17, 0.5, lerp(0.5, 0.72, g));
+                        vein *= dash;
+                        thread *= dash;
+                        fill = 0;
+                    }
                 }
                 // kindling: only near the eye (the inlay does not glow across the hall), then with the figure's closeness
                 float near = 1.0 - smoothstep(_NearRadius * 0.4, _NearRadius, distance(_WorldSpaceCameraPos, e));
                 float k = g * near;
-                half3 rest = lerp(_Mineral.rgb, _Thread.rgb, (half)thread);
+                half3 rest = broken ? lerp(_BrokenTint.rgb, _BrokenTint.rgb * 1.6h, (half)thread)
+                                    : lerp(_Mineral.rgb, _Thread.rgb, (half)thread);
                 half3 col = lerp(rest, _Lit.rgb * (half)lerp(0.35, 1.0, k * k), (half)smoothstep(0.0, 1.0, k));
-                float a = vein * lerp(_VeinAlpha, 1.0, k) + fill;
+                float a = vein * lerp(broken ? 0.95 : _VeinAlpha, 1.0, k) + fill;
                 // the reveal: a bright band runs along the whole figure once
                 if (_Sweep >= 0.0)
                 {

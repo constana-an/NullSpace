@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NullSpace.Audio;
 using NullSpace.Puzzles;
 using UnityEngine;
 
@@ -28,7 +29,7 @@ namespace NullSpace.Rendering
         readonly List<Renderer> m_Line = new List<Renderer>();
         readonly List<Renderer> m_Shadow = new List<Renderer>();
         MaterialPropertyBlock m_Block;
-        bool m_WasReal;
+        bool m_WasReal, m_ShadowSoundPlayed;
         float m_Since = -1f;
 
         /// <summary>0..1 shadow amount now (tests and shots).</summary>
@@ -104,10 +105,15 @@ namespace NullSpace.Rendering
         {
             if (!Built) return;
             bool real = figure.IsReal;
-            if (real && !m_WasReal) m_Since = 0f;
-            if (!real) m_Since = -1f;
+            if (real && !m_WasReal) { m_Since = 0f; m_ShadowSoundPlayed = false; }
+            if (!real) { m_Since = -1f; m_ShadowSoundPlayed = false; }
             m_WasReal = real;
             if (m_Since >= 0f) m_Since += Time.deltaTime;
+            if (real && !m_ShadowSoundPlayed && m_Since >= ShadowStart && socket != null)
+            {
+                m_ShadowSoundPlayed = true;
+                SoundPlayer.PlayAt(SoundId.MonumentStone, socket.position, 0.45f, 0.78f, AudioBusId.Sfx);
+            }
             float head = m_Since < 0f ? -1f : m_Since / RunSeconds;
             float lineAll = m_Since < 0f ? 0f : 1f - Mathf.Clamp01((m_Since - RunSeconds) / LineFade);
             float sh = !real ? 0f : m_Since < 0f ? 1f : Mathf.Clamp01((m_Since - ShadowStart) / ShadowFade);

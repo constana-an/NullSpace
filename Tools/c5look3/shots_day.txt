@@ -1,0 +1,33 @@
+# c5-look3 r3 day probes (integration branch). name|feet|yaw|pitch|actions; room:<id> is asserted, night asserts mainLight.
+# guided look before (noguide) / after / after + the player looks at the light, 8 frames over the whole window
+GH_before|2.5,0,-4.3|0|0|day;dome:end;noguide;room:Room_H1;grab:M_H:Crank_H_Island:8
+GH_after|2.5,0,-4.3|0|0|day;dome:end;room:Room_H1;grab:M_H:Crank_H_Island:8
+GH_look|2.5,0,-4.3|0|0|day;dome:end;room:Room_H1;grab:M_H:Crank_H_Island:8:look
+GD_before|-2.4,-16,-9.6|0|0|day;dome:end;noguide;room:Room_D2;grab:M_D:Crank_D_Near:8
+GD_after|-2.4,-16,-9.6|0|0|day;dome:end;room:Room_D2;grab:M_D:Crank_D_Near:8
+GD_look|-2.4,-16,-9.6|0|0|day;dome:end;room:Room_D2;grab:M_D:Crank_D_Near:8:look
+GN_before|3,0,81.8|0|0|day;dome:end;noguide;room:Room_N5;grab:M_N:Crank_N_S:8
+GN_after|3,0,81.8|0|0|day;dome:end;room:Room_N5;grab:M_N:Crank_N_S:8
+GN_look|3,0,81.8|0|0|day;dome:end;room:Room_N5;grab:M_N:Crank_N_S:8:look
+# hall look-around from the island (same cameras as r3_before)
+I_day_N|3.2,0,3.2|-14|-6|day;dome:end;room:Room_H1
+I_day_E|3.2,0,3.2|104|-6|day;dome:end;room:Room_H1
+I_day_SE_D|3.2,0,3.2|158|-6|day;dome:end;room:Room_H1
+I_day_S|-3.2,0,-2|167|-6|day;dome:end;room:Room_H1
+I_day_W|-3.2,0,-2|-81|-6|day;dome:end;room:Room_H1
+I_day_NW|-3.2,0,-2|-35|-6|day;dome:end;room:Room_H1
+# east wing: three nested frames
+E_close|12.0,0,-3.0|80|-12|day;dome:end;room:Room_H1
+E_oblique|9,0,-12.5|40|-6|day;dome:end;room:Room_H1
+# north arcs (with the star map once it is in: latch / stars as the integration provides)
+N_landing|0,0,12.0|0|-12|day;dome:end;room:Room_H1
+# crypt door 1/3 vs 3/3 (pending integration with c5-flow's crescent stone colour; re-measure the fill light first)
+D_approach_1of3|4,0,-11|120|2|day;dome:end;latch:1;room:Room_H1
+D_approach_3of3|4,0,-11|120|2|day;dome:end;latch:3;room:Room_H1
+D_level_1of3|1,0,-12.5|103|-3|day;dome:end;latch:1;room:Room_H1
+D_level_3of3|1,0,-12.5|103|-3|day;dome:end;latch:3;room:Room_H1
+D_near_1of3|9,0,-12.5|160|-2|day;dome:end;latch:1;room:Room_H1
+D_near_3of3|9,0,-12.5|160|-2|day;dome:end;latch:3;room:Room_H1
+D_wallhug|14.0,0,-15.6|-90|-8|day;dome:end;latch:3;room:Room_H1
+# menu camera (MenuBackdropScenes ch5 eye 9.5, 2.0, -12.5, yaw -34, pitch -6), in the level
+HN_menu_cam_day|9.5,0,-12.5|-34|-6|day;dome:end;mirror:M_H:-180;room:Room_H1

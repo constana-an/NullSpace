@@ -55,7 +55,10 @@ namespace NullSpace.EditorTools
         /// <summary>A6 night rooms: the oculus sky (the only unlit, mode-2 surface) sits at the night sky value, so the
         /// opening reads as a faint outline with a moonlit rim instead of a uniform blue disc. Stars are a separate material.</summary>
         public const float NightSkyLight = 0.15f;   // A6: tuned from shots (0.35 still read as a faint blue disc; 0.15 = sky value + moonlit crescent on the lip)
-        static readonly Color SunColour = new Color(1f, 0.93f, 0.82f);
+        /// <summary>The day sun on the main light (Relight); BuildSceneGuard checks the day menu backdrop against it.</summary>
+        public static readonly Color SunColour = new Color(1f, 0.93f, 0.82f);
+        /// <summary>The day sun's intensity on the main light (Relight); BuildSceneGuard checks the day menu backdrop against it exactly.</summary>
+        public const float SunIntensity = 0.25f;
 
         readonly ILevelStyle m_Inner;
 
@@ -979,8 +982,9 @@ namespace NullSpace.EditorTools
             m_Reveals.Add((root, asset, reveal, nightSky.Where(r => r != null).ToArray(), daySky.Where(r => r != null).ToArray(), hall));
         }
 
-        /// <summary>C5M I8: 5 star studs around the dome cornice (1 per night star, positioned in each wing's azimuth)
-        /// so looking up inside H1 immediately shows which night stars are lit vs unlit.</summary>
+        /// <summary>C5M I8: 5 star studs around the dome cornice (1 per night star, in the azimuth of its zone's door out
+        /// of the hall; the hall's own star, which has no wing, north-west) so looking up inside H1 immediately shows
+        /// which night stars are lit vs unlit.</summary>
         static void AddStarCrown(LevelBuildContext ctx, Transform root, RoomLayout room, BoulleeCompiledRoom.ReportData.Dome dome)
         {
             if (ctx.Level.nightStars == null || ctx.Level.nightStars.Count == 0 || room.roomId != "Room_H1") return;
@@ -990,16 +994,18 @@ namespace NullSpace.EditorTools
             Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             float ringR = Mathf.Max(4f, dome.radius - 1.1f);
             float ringY = dome.centre + 0.35f;
+            Dictionary<string, DoorOpening> zoneDoors = NullSpace.Puzzles.NightStarMap.ZoneDoors(ctx.Level, root.GetComponent<RoomShell>());
             var ids = new List<string>();
             var renderers = new List<Renderer>();
             foreach (NightStarLayout star in ctx.Level.nightStars)
             {
                 if (star == null || string.IsNullOrEmpty(star.id)) continue;
-                Vector3 dir = star.zone == "S" ? Vector3.back
-                    : star.zone == "W" ? Vector3.left
-                    : star.zone == "E" ? Vector3.right
-                    : star.zone == "D" ? Vector3.forward
-                    : new Vector3(-0.707f, 0f, 0.707f);
+                var dir = new Vector3(-0.707f, 0f, 0.707f);
+                if (zoneDoors.TryGetValue(star.zone ?? "", out DoorOpening door))
+                {
+                    Vector3 at = root.InverseTransformPoint(door.socket.position);
+                    dir = new Vector3(at.x, 0f, at.z).normalized;
+                }
                 var stud = new GameObject($"StarStud_{star.id}");
                 stud.transform.SetParent(crown.transform, false);
                 stud.transform.localPosition = dir * ringR + Vector3.up * ringY;
@@ -1200,18 +1206,31 @@ namespace NullSpace.EditorTools
             probe.importance = 2;
         }
 
+        /// <summary>
+        /// The main light of the scene being generated: its only root directional light (the base style's). Never a
+        /// search over the open scenes: scenes are generated next to an open one (in batch mode Level_01_Entry, with its
+        /// own "Sun"), an unsorted search took either, and a reference into another scene is saved as null.
+        /// Throws unless there is exactly one.
+        /// </summary>
+        public static Light MainLight(UnityEngine.SceneManagement.Scene scene)
+        {
+            Light[] found = scene.GetRootGameObjects().SelectMany(g => g.GetComponents<Light>())
+                .Where(l => l.type == LightType.Directional).ToArray();
+            if (found.Length != 1)
+                throw new InvalidOperationException($"[BoulleeLevelStyle] Scene '{scene.name}' must have exactly one root directional " +
+                                                    $"light, found {found.Length}: {string.Join(", ", found.Select(l => l.name))}.");
+            return found[0];
+        }
+
         /// <summary>Real-time light for the gameplay objects, the sun shaft, post-processing, camera.</summary>
         static void Relight(LevelBuildContext ctx, BoulleeCompiledRoom sunRoom, Transform sunRoot)
         {
             Vector3 travel = sunRoom != null ? sunRoom.Manifest.sunTravel.normalized : new Vector3(-0.05f, -1f, 0.18f).normalized;
-            foreach (Light l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            {
-                if (l.type != LightType.Directional || l.transform.parent != null) continue;
-                l.transform.rotation = Quaternion.LookRotation(travel, Vector3.forward);
-                l.shadows = LightShadows.None;    // the rooms are baked; nothing real-time in the halls casts a visible shadow yet
-                l.color = SunColour;
-                l.intensity = 0.25f;
-            }
+            Light main = MainLight(ctx.Graph.gameObject.scene);
+            main.transform.rotation = Quaternion.LookRotation(travel, Vector3.forward);
+            main.shadows = LightShadows.None;    // the rooms are baked; nothing real-time in the halls casts a visible shadow yet
+            main.color = SunColour;
+            main.intensity = SunIntensity;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.36f, 0.34f, 0.31f);
             RenderSettings.ambientEquatorColor = new Color(0.40f, 0.37f, 0.33f);
@@ -1323,8 +1342,7 @@ namespace NullSpace.EditorTools
                 go.AddComponent<BoulleeRoomGrade>().Configure(b, 0.25f);
             }
             if (bounds.Count == 0) return;
-            Light main = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                .FirstOrDefault(l => l.type == LightType.Directional && l.transform.parent == null);
+            Light main = MainLight(ctx.Graph.gameObject.scene);
             new GameObject("BoulleeNightLight").AddComponent<BoulleeNightLight>().Configure(main, bounds.ToArray());
         }
 
@@ -1476,11 +1494,11 @@ namespace NullSpace.EditorTools
                 if (lamp == null || !lamp.TryGetComponent(out Light l)) continue;
                 lamps.Add(l);
             }
-            BoulleeNightLight night = UnityEngine.Object.FindAnyObjectByType<BoulleeNightLight>(FindObjectsInactive.Include);
+            BoulleeNightLight night = ctx.Graph.gameObject.scene.GetRootGameObjects()
+                .Select(g => g.GetComponent<BoulleeNightLight>()).FirstOrDefault(n => n != null); // NightRig's, of this scene
             if (night == null)
             {
-                Light main = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                    .FirstOrDefault(l => l.type == LightType.Directional && l.transform.parent == null);
+                Light main = MainLight(ctx.Graph.gameObject.scene);
                 night = new GameObject("BoulleeNightLight").AddComponent<BoulleeNightLight>();
                 night.Configure(main, Array.Empty<Bounds>());
             }

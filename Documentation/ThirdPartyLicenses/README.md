@@ -7,12 +7,31 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 |---|---|---|---|---|---|---|---|---|
 | Noto Sans SC（Null Space Sans SC 子集） | [Google Fonts](https://github.com/google/fonts/tree/a85815a42757630ce188fdad368c2dfc444d4773/ofl/notosanssc) | Adobe / Noto 项目 | a85815a42757630ce188fdad368c2dfc444d4773 | SIL OFL 1.1（不是 CC0） | 随字体保留版权与 OFL 全文；不要求在游戏画面署名 | 固定为 400 Regular、按字集子集化、改名 Null Space Sans SC | S7C：全部 UI Toolkit 文本（HUD、扫描器、菜单、结尾）的中英双语字体；Theme.uss 经 `-unity-font-definition` 全量接入 | 是，保留 OFL |
 | Kenney Interface Sounds | [作者发布页](https://opengameart.org/content/interface-sounds) / [官网](https://kenney.nl/assets/interface-sounds) | Kenney | 1.0（2020-02-11） | CC0 | 无强制署名；保留作者许可文件 | 只选用 3 个原始 OGG，未修改音频 | S8C：选择 select_001、确认 confirmation_001、拒绝 error_001；不替代机制核心声音 | 是 |
-| Kenney Impact Sounds（选用 18 个） | [kenney.nl](https://kenney.nl/assets/impact-sounds) | Kenney | 1.0（2019-12-19） | CC0（包内 License.txt 原文） | 无强制署名 | 原始 OGG 未修改，仅挑选；原 zip SHA-256 `029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8` | S8C：footstep_concrete_000–004、impactSoft_heavy_000–002、impactPlate_heavy/light/medium、impactMetal_heavy_000–001 | 是 |
+| Kenney Impact Sounds（选用 29 个） | S8C 的 18 个：[kenney.nl](https://kenney.nl/assets/impact-sounds) 官方 zip；Ch5 的 11 个：网络公开，实际下载自 GitHub 镜像 [Boyquotes/kenney-impact-sounds-for-godot](https://github.com/Boyquotes/kenney-impact-sounds-for-godot)（`https://raw.githubusercontent.com/Boyquotes/kenney-impact-sounds-for-godot/main/addons/kenney%20impact%20sounds/impact_bell_heavy_000.ogg` 等） | Kenney | 1.0（2019-12-19） | CC0（包内 License.txt 原文） | 无强制署名 | S8C 的 18 个：原始 OGG 未修改，原 zip SHA-256 `029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8`；Ch5 的 11 个（2026-11-30，Antigravity 下载）：音频未修改，只把镜像文件名 `impact_bell_heavy_000` 改成驼峰 `impactBell_heavy_000`，没有可对照的官方 zip 校验 | S8C：footstep_concrete_000–004、impactSoft_heavy_000–002、impactPlate_heavy/light/medium、impactMetal_heavy_000–001；Ch5：impactBell_heavy_000–001、impactMining_000–002、impactGlass_light_000–002、impactMetal_light_000–002 | 是 |
+| Kenney RPG Audio（选用 5 个） | 网络公开，实际下载自 GitHub 镜像 [Boyquotes/kenney-rpg-audio-for-godot](https://github.com/Boyquotes/kenney-rpg-audio-for-godot)（`https://raw.githubusercontent.com/Boyquotes/kenney-rpg-audio-for-godot/main/addons/kenney%20rpg%20audio/creak_1.ogg` 等；License.txt = 镜像仓库的 `LICENSE`） | Kenney | 未标版本 | CC0 1.0 Universal | 无强制署名 | 音频未修改，文件名同镜像；没有可对照的官方 zip 校验（2026-11-30，Antigravity 下载） | Ch5：creak_1–3、metal_click、metal_latch（镜机 / 铜锁 / 石门辅助） | 是 |
+| VSCO-2 Community Edition（选用 10 个） | 网络公开，实际下载自作者仓库 [sgossner/VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE) 的 master 分支（`https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/…`，逐文件见下方「VSCO-2-CE 取样对照」） | Versilian Studios（Sam Gossner 等） | Community Edition（未标版本号） | CC0 1.0 Universal（仓库 `LICENSE` 原文，存为 License.txt） | 无强制署名 | 去掉起音前的静音、截到 5–7.5 s 并加 10 ms 淡入 / 0.45 s 淡出，峰值归一化到 −4 至 −6 dBFS；输出 **双声道** 44.1 kHz 16-bit PCM WAV（Unity 导入为 Vorbis） | Ch5 室内乐配乐（钢琴 / 竖琴 / 大提琴 / 管风琴 / 管钟 / 弓擦钹）：vsco_piano_A3、vsco_piano_A4、vsco_harp_D4、vsco_harp_A4、vsco_cello_D2、vsco_cello_A2、vsco_organ_C3、vsco_organ_Fs3、vsco_bell_G4、vsco_bowed_cymb | 是 |
 | Kenney Sci-fi Sounds（选用 16 个） | [kenney.nl](https://kenney.nl/assets/sci-fi-sounds) | Kenney | 1.0（2020-10-11） | CC0 | 无强制署名 | 未修改，仅挑选；zip SHA-256 `119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04` | S8C：forceField_000–004、doorClose/doorOpen_000–002、engineCircular_000–002、spaceEngineLow_000–001 | 是 |
 | Kenney UI Audio（选用 4 个） | [kenney.nl](https://kenney.nl/assets/ui-audio) | Kenney | 未标版本 | CC0 | 无强制署名 | 未修改，仅挑选；zip SHA-256 `946fc23a63d535d693eb31b2eabb80c8c28d6351e2186b344ceb71b2cb1d5eb6` | S8C：click3、rollover1、rollover2、switch1（设置滑条 tick 等） | 是 |
 | Noto Sans SC（上游完整可变字体，仅本机） | [Google Fonts 同一固定提交](https://github.com/google/fonts/tree/a85815a42757630ce188fdad368c2dfc444d4773/ofl/notosanssc) | Adobe / Noto 项目 | 2.004-H2，SHA-256 `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da` | SIL OFL 1.1 | 同上 | 字体文件不进仓库、不进构建（`LocalFonts/NotoSansSC/`，.gitignore）；只在 Blender 编译时把字形轮廓转成网格 | 第 4 章 School_v1：黑板标语、黑板报、门牌等场景文字（用户 2026-11-15 同意下载） | 字体文件不入库；生成的网格可以 |
 | 东南大学校训「止於至善」标准字（横排矢量） | [seuthesis-word.github.io/seu-vis.html](https://seuthesis-word.github.io/seu-vis.html)（第三方从东南大学官网《视觉识别系统·基础部分》A6 校训导出） | 字形：集王羲之书；标识：东南大学 | SVG SHA-256 见 `LocalFonts/SEU_Motto/`（2026-11-15 下载） | **无明示许可**。字形为王羲之书法（公有领域）；选字与排布是东南大学对外使用的校训标识，来源页注明「请尊重原作者版权，在合适的场合使用」 | 无法确认 | 只取四个字的轮廓转成网格；不带校徽、校名 | 第 4 章 School_v1：教室黑板上方的校训；第 4 章标题为「止于至善」 | 源文件不入库。**用户 2026-11-15 知悉可辨识 / 校方异议风险后决定原样使用** |
 
+
+### VSCO-2-CE 取样对照（2026-11-30，Antigravity 下载与处理；用户 2026-11-30 同意保留）
+
+| 项目文件 | 上游文件（仓库内路径） |
+|---|---|
+| vsco_piano_A3.wav | `Keys/Upright Piano/Player_dyn2_rr1_018.wav` |
+| vsco_piano_A4.wav | `Keys/Upright Piano/Player_dyn2_rr1_024.wav` |
+| vsco_harp_D4.wav | `Strings/Harp/KSHarp_D4_mf.wav` |
+| vsco_harp_A4.wav | `Strings/Harp/KSHarp_A4_mf.wav` |
+| vsco_cello_D2.wav | `Strings/Cello Section/susvib/susvib_D2_v1_1.wav` |
+| vsco_cello_A2.wav | `Strings/Cello Section/susvib/susvib_A2_v1_1.wav` |
+| vsco_organ_C3.wav | `Keys/Organ/Quiet/NT5_Man3Quiet_134_rr1.wav` |
+| vsco_organ_Fs3.wav | `Keys/Organ/Quiet/NT5_Man3Quiet_140_rr1.wav` |
+| vsco_bell_G4.wav | `Percussion/TB_hit_G4_v4_rr1.wav` |
+| vsco_bowed_cymb.wav | `Percussion/susCymb1-bow-4.wav` |
+
+第 5 章这 26 个素材（Kenney Impact 11、Kenney RPG Audio 5、VSCO 10）由 Antigravity 在用户「允许补充少 CC0 素材，你可以自行补充」之后下载；具体清单由用户 2026-11-30 事后确认保留，不重新下载。
 
 ## S7C / S8C 接入范围（2026-11-06）
 

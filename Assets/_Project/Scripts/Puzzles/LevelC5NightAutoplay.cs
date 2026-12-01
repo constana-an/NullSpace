@@ -22,7 +22,8 @@ namespace NullSpace.Puzzles
     /// <item><c>ND</c>: from the hall at night down the crypt, reveal the night bridge F_D_N, over the 0.8 m slit, stand
     /// under D3's moon patch (Star_D), back over the bridge and up the well into the hall (still night: the crypt door).</item>
     /// <item><c>NW</c> / <c>NE</c>: to the wing at night over its painted bridge (F_HW_N / F_HE_N), the night task (W: W3 flipped to 180° lights Moon_W3 = Star_W; E: E4 ×2 eclipses Moon_E1 = Star_E, back
-    /// to ×1), home through the wing door (= day), then night again by the crypt door.</item>
+    /// to ×1), home through the wing door: still night (c5-p0 P0-1, user 2026-11-30: the wing doors keep the time), back
+    /// over the wing's night bridge to the island and the south platform.</item>
     /// <item><c>NH</c>: Star_H — M_H to −114, over the NW shadow onto H1_LandingNW and back.</item>
     /// <item><c>NN</c>: M_H to 56, over S_HN_N to the north platform, into N1.</item>
     /// <item><c>NS</c>: out the south door into the entrance (still night), through S4 / S3 / S2 into the yard, F_S3 from
@@ -506,37 +507,32 @@ namespace NullSpace.Puzzles
             yield return ToIsland();
         }
 
-        /// <summary>
-        /// Home from a wing (in the hall by day, on that wing's platform): its crank sets the hub mirror to the wing's hour
-        /// if needed, over the shadow bridge to the island, south to the crypt door, into D1 and straight back = night.
-        /// </summary>
-        IEnumerator BackToNight(string zone)
-        {
-            bool west = zone == "W";
-            string crank = west ? "Crank_H_W" : "Crank_H_E";
-            Vector3 stand = west ? new Vector3(-13.5f, 0f, 1.2f) : new Vector3(13.5f, 0f, -1.2f);
-            float yaw = west ? HubWest : HubEast;
-            Vector3 island = west ? new Vector3(-2.5f, 0f, -0.5f) : new Vector3(2.5f, 0f, 0.5f);
-            if (!AtYaw(Mirrors.Mirror("M_H"), yaw)) yield return TurnMirror("M_H", crank, stand, yaw);
-            if (Passed == false) yield break;
-            yield return OverBridge(island);
-            if (Passed == false) yield break;
-            yield return SegHD();
-            if (Passed == false) yield break;
-            if (!Check(IsNight == false, "D1 is not the hall: still day")) yield break;
-            yield return Go("Socket_D1_N", "Room_H1");
-            if (Passed == false) yield break;
-            Check(IsNight && Night.LastSwitchVia == "Socket_H1_D", "in again by the crypt door: night");
-        }
-
         IEnumerator HomeThroughWingDoor(string wingDoor)
         {
             int switches = Night.SwitchCount;
             yield return Go(wingDoor, "Room_H1");
             if (Passed == false) yield break;
-            string arrival = G.PartnerOf(wingDoor); // the switch is logged with the hall-side socket
-            Check(LevelTime.LevelCurrent == TimeOfDay.Day && Night.SwitchCount == switches + 1 && Night.LastSwitchVia == arrival,
-                $"home through {wingDoor}: day ({LevelTime.LevelCurrent}, via {Night.LastSwitchVia})");
+            // c5-p0 P0-1 (user 2026-11-30): the wing doors keep the time: home at night, no switch
+            Check(IsNight && Night.SwitchCount == switches,
+                $"home through {wingDoor}: still night ({LevelTime.LevelCurrent}, switches {Night.SwitchCount - switches})");
+        }
+
+        /// <summary>
+        /// c5-p0 P0-1: home from a wing at night (on its hall platform): back over the wing's night bridge (still solid) to
+        /// the island and on to the south platform, where the crypt-door route used to leave the robot. No crypt dip.
+        /// </summary>
+        IEnumerator HomeAtNight(string zone)
+        {
+            bool west = zone == "W";
+            AnamorphFigure bridge = Figures.Figure(west ? "F_HW_N" : "F_HE_N");
+            if (!Check(IsNight && bridge != null && bridge.IsSolid, $"{zone}: the night bridge still stands")) yield break;
+            int switches = Night.SwitchCount;
+            yield return OverBridge(new Vector3(west ? -2.5f : 2.5f, 0f, west ? -0.5f : 0.5f));
+            if (Passed == false) yield break;
+            // off the island over the fixed stone bridge, the way SegHD runs it (the nav grid does not take the bridge)
+            yield return RunPath(20f, new Vector3(0f, 0f, -5.5f), new Vector3(0f, 0f, -11.5f), new Vector3(0f, 0f, -13.5f));
+            if (Passed == false) yield break;
+            Check(IsNight && Night.SwitchCount == switches && InRoom("Room_H1"), $"{zone}: on the south platform at night");
         }
 
         // ---------------------------------------------------------------------------------------- H at night
@@ -936,7 +932,7 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return HomeThroughWingDoor("Socket_W1_E");
             if (Passed == false) yield break;
-            yield return BackToNight("W");
+            yield return HomeAtNight("W");
         }
 
         // ---------------------------------------------------------------------------------------- E at night
@@ -988,7 +984,7 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return HomeThroughWingDoor("Socket_E1_W");
             if (Passed == false) yield break;
-            yield return BackToNight("E");
+            yield return HomeAtNight("E");
         }
     }
 }

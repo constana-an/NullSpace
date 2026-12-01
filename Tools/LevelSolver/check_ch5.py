@@ -16,11 +16,13 @@ the C# and Python may name different ones first (the C# validates the zones befo
 Not ported (Editor warning only): §3.2's "this mirror lets no light onto the surface" (`unlit_steps` returns them).
 """
 
+import json
 import math
 
 import numpy as np
 
 import ch5_geometry as G
+from pathlib import Path as _Path
 from pose24 import ALL24, turn, initial as initial_pose
 
 MIN_POS, MAX_POS = 0.15, 0.6          # AnamorphMath
@@ -74,10 +76,33 @@ AREA_KEYS = ('xMin', 'xMax', 'zMin', 'zMax')
 CASTER_KEYS = ('id', 'roomId', 'center', 'size')
 # Ch5_Night_Amendment §3
 NIGHT_SUN_KEYS = ('direction',)
-TIME_SWITCH_KEYS = ('roomId', 'nightDoors', 'requires')
+TIME_SWITCH_KEYS = ('roomId', 'nightDoors', 'keepDoors', 'requires')
 TIME_SWITCH_REQUIRES_KEYS = ('latched',)
 STAR_KEYS = ('id', 'zone', 'trigger', 'sensor', 'when')
 TRIGGER_KEYS = ('roomId', 'center', 'size')
+
+
+# c5-p0 P0-1 (user 2026-11-30): the time switch's keep doors. A level JSON may write timeSwitch.keepDoors; chapter 5's
+# rule lives in Assets/_Project/Resources/TimeSwitchKeepDoors.json until its JSON is next rebuilt (editing the JSON
+# makes every compiled room STALE). Same reading as NullSpace.Rooms.TimeSwitchKeepDoors.
+KEEP_DOORS_FILE = _Path(__file__).resolve().parents[2] / 'Assets' / '_Project' / 'Resources' / 'TimeSwitchKeepDoors.json'
+_KEEP_ROWS = None
+
+
+def keep_doors(level):
+    """The keep doors of the level's timeSwitch: written ones, else the TimeSwitchKeepDoors.json row, else []."""
+    global _KEEP_ROWS
+    ts = level.get('timeSwitch') or {}
+    if not ts:
+        return []
+    if ts.get('keepDoors'):
+        return list(ts['keepDoors'])
+    if _KEEP_ROWS is None:
+        _KEEP_ROWS = json.loads(KEEP_DOORS_FILE.read_text())['levels'] if KEEP_DOORS_FILE.is_file() else []
+    for row in _KEEP_ROWS:
+        if row.get('levelId') == level.get('levelId'):
+            return list(row.get('keepDoors') or [])
+    return []
 NIGHT_GOAL_KEYS = ('roomId', 'center', 'size')
 
 
@@ -1091,6 +1116,14 @@ def _validate_night(ctx):
             raise Ch5Error(f"Level '{lid}': timeSwitch night door '{sid}' is not a door of room '{room['roomId']}'.")
     if len(set(doors)) != len(doors):
         raise Ch5Error(f"Level '{lid}': timeSwitch.nightDoors lists a door twice.")
+    keep = keep_doors(level)   # c5-p0 P0-1 (user 2026-11-30): same checks and messages as LevelLayoutCh5Night
+    for sid in keep:
+        if sid not in own:
+            raise Ch5Error(f"Level '{lid}': timeSwitch keep door '{sid}' is not a door of room '{room['roomId']}'.")
+        if sid in doors:
+            raise Ch5Error(f"Level '{lid}': timeSwitch door '{sid}' is both a night door and a keep door.")
+    if len(set(keep)) != len(keep):
+        raise Ch5Error(f"Level '{lid}': timeSwitch.keepDoors lists a door twice.")
     req = ts.get('requires')
     if 'requires' in ts:  # user 2026-11-27: night only after the day locks (no night route around a day puzzle);
         # a written "requires": null is an error like an empty one (C# LevelJsonKeys / LevelLayout.Validate)

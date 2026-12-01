@@ -321,6 +321,7 @@ class Ch5Model:
         ts = raw.get('timeSwitch') or {}
         self.time_room = ts.get('roomId')
         self.night_doors = frozenset(ts.get('nightDoors') or ())
+        self.keep_doors = frozenset(C.keep_doors(raw))   # c5-p0 P0-1: arriving through these keeps the time
         self.switch_latches = frozenset((ts.get('requires') or {}).get('latched') or ())   # night only after these
         self.stars = {st['id']: st for st in raw.get('nightStars') or []}
         self.latch_sources = frozenset(sid for sid, (_, o, _) in C._sources(raw).items() if o.get('latch'))
@@ -1041,6 +1042,8 @@ class Ch5Model:
         """§1.2: the only switch - arriving in the timeSwitch room through socket b."""
         if not self.night or self.L.doors[b].room.rid != self.time_room:
             return getattr(state, 'time', 'Day')
+        if b in self.keep_doors:
+            return getattr(state, 'time', 'Day')   # c5-p0 P0-1 (user 2026-11-30): a wing done at night comes home at night
         if b in self.night_doors and self.switch_latches <= getattr(state, 'latched', frozenset()):
             return 'Night'
         return 'Day'   # a day door, or the night door before every required lock latched (user 2026-11-27)

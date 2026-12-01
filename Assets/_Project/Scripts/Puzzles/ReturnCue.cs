@@ -47,6 +47,11 @@ namespace NullSpace.Puzzles
         public static Setup For(string levelId) => levelId == "Level_C5_Monument" ? Monument : null;
 
         public const float Seconds = 3.2f;
+        /// <summary>
+        /// The glow's reach (lead 2026-11-30): it must light only the window that sees E3, not the other east window
+        /// 4.8 m along the wall or the north wall's window.
+        /// </summary>
+        public const float GlowRange = 2.2f;
         const float PeakIntensity = 6f, Rim = 0.12f;
         static readonly Color Warm = new Color(1f, 0.86f, 0.62f);
         /// <summary>The rim at rest (never shown) and lit: unlit, so it reads in E1's bright daylight too.</summary>
@@ -70,6 +75,7 @@ namespace NullSpace.Puzzles
         RoomShell m_Scaled;
         string m_LastRoom;
         float m_Left;
+        float m_ChimeFade;
         bool m_Reduced;
         AudioClip m_Clip;
 
@@ -102,7 +108,7 @@ namespace NullSpace.Puzzles
             Glow = go.AddComponent<Light>();
             Glow.type = LightType.Point;
             Glow.color = Warm;
-            Glow.range = 5f;
+            Glow.range = GlowRange; // only this window's reveal and sill: E1's other windows stay as they are
             Glow.intensity = 0f;
             Glow.shadows = LightShadows.None;
             Glow.enabled = false;
@@ -191,7 +197,7 @@ namespace NullSpace.Puzzles
             Level = 0f;
             if (Glow != null) { Glow.intensity = 0f; Glow.enabled = false; }
             SetFrame(0f);
-            if (Chime != null && Chime.isPlaying) Chime.Stop();
+            if (Chime != null && Chime.isPlaying) m_ChimeFade = 0.2f;
         }
 
         /// <summary>True when the cue's conditions hold for a crossing <paramref name="from"/> → <paramref name="to"/>.</summary>
@@ -202,6 +208,12 @@ namespace NullSpace.Puzzles
 
         void Update()
         {
+            if (m_ChimeFade > 0f && Chime != null)
+            {
+                m_ChimeFade = Mathf.Max(0f, m_ChimeFade - GameClock.UnscaledDeltaTime);
+                AudioBus.Register(Chime, AudioBusId.Sfx, 0.55f * (m_ChimeFade / 0.2f));
+                if (m_ChimeFade <= 0f) Chime.Stop();
+            }
             string room = m_Graph != null && m_Graph.PlayerRoom != null ? m_Graph.PlayerRoom.RoomId : null;
             bool playing = m_Puzzle == null || (m_Puzzle.State == PuzzleState.Playing && !m_Puzzle.ResetPending);
             if (room != null && room != m_LastRoom)
@@ -224,9 +236,12 @@ namespace NullSpace.Puzzles
             CueCount++;
             m_Reduced = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
             m_Left = Seconds;
+            m_ChimeFade = 0f;
             Glow.enabled = true;
+            AudioBus.Register(Chime, AudioBusId.Sfx, 0.55f);
             Chime.clip = m_Clip;
             Chime.Play();
+            SoundPlayer.LogPlay(SoundId.MonumentStar, "synth", AudioBusId.Sfx);
             PlaytestLog.Emit($"{PlaytestLog.Prefix} return_cue level={(LevelInfo.Find() != null ? LevelInfo.Find().LevelId : "")} room={m_Setup.WatchRoom} scaled={m_Setup.ScaledRoom}:{m_Scaled.CurrentScale}");
             Cued?.Invoke();
         }

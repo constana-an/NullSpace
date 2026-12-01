@@ -15,17 +15,20 @@ namespace NullSpace.Tests.EditMode
         {
             new[] { "KenneyInterfaceSounds", "Kenney Interface Sounds", "select_001|confirmation_001|error_001" },
             new[] { "KenneyImpactSounds", "Kenney Impact Sounds",
-                "footstep_concrete_00[0-4]|impactSoft_heavy_00[0-2]|impactPlate_(heavy|light)_00[0-2]|impactPlate_medium_00[01]|impactMetal_heavy_00[01]" },
+                "footstep_concrete_00[0-4]|impactSoft_heavy_00[0-2]|impactPlate_(heavy|light)_00[0-2]|impactPlate_medium_00[01]|impactMetal_heavy_00[01]|impactBell_heavy_00[01]|impactMining_00[0-2]|impactGlass_light_00[0-2]|impactMetal_light_00[0-2]" },
             new[] { "KenneySciFiSounds", "Kenney Sci-fi Sounds",
                 "forceField_00[0-4]|door(Close|Open)_00[0-2]|engineCircular_00[0-2]|spaceEngineLow_00[01]" },
-            new[] { "KenneyUiAudio", "Kenney UI Audio", "click3|rollover[12]|switch1" }
+            new[] { "KenneyUiAudio", "Kenney UI Audio", "click3|rollover[12]|switch1" },
+            new[] { "KenneyRpgAudio", "Kenney RPG Audio", "creak_[1-3]|metal_click|metal_latch" },
+            new[] { "Vsco2Ce", "VSCO-2 Community Edition",
+                "vsco_(piano_A[34]|harp_(D|A)4|cello_(D|A)2|organ_(C|Fs)3|bell_G4|bowed_cymb)" }
         };
 
         internal static void AssertRegisteredAudioPath(string path)
         {
             path = path.Replace('\\', '/');
             string[] pack = Packs.SingleOrDefault(p => path.StartsWith("Assets/ThirdParty/" + p[0] + "/", StringComparison.Ordinal));
-            Assert.IsNotNull(pack, "audio outside the four approved Kenney directories: " + path);
+            Assert.IsNotNull(pack, "audio outside the approved CC0 third-party directories: " + path);
             Assert.IsTrue(File.Exists(path), path);
             string row = File.ReadLines(Register).SingleOrDefault(line => line.StartsWith("| " + pack[1], StringComparison.Ordinal));
             Assert.IsNotNull(row, "missing license registration row for " + path);
@@ -44,7 +47,9 @@ namespace NullSpace.Tests.EditMode
         public void DistributionNotices_ContainEveryKenneyLicenseInFull()
         {
             string notices = Normalize(File.ReadAllText("Assets/StreamingAssets/ThirdPartyNotices.txt"));
-            string[] directories = Directory.GetDirectories("Assets/ThirdParty", "Kenney*");
+            string[] directories = Directory.GetDirectories("Assets/ThirdParty")
+                .Where(d => Packs.Any(p => string.Equals(Path.GetFileName(d), p[0], StringComparison.Ordinal)))
+                .ToArray();
             Assert.IsNotEmpty(directories);
             foreach (string directory in directories)
             {

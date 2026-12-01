@@ -13,6 +13,7 @@ namespace NullSpace.EditorTools
     /// CLI: -executeMethod NullSpace.EditorTools.BuildScript.BuildMacOS [-developmentBuild] [-buildOutput &lt;path.app&gt;]
     ///      -executeMethod NullSpace.EditorTools.BuildScript.BuildWindows [-developmentBuild] [-buildOutput &lt;path.exe&gt;]
     /// Regenerates level scenes from JSON first so the build always reflects the data.
+    /// Stops before building (exit code 1) when <see cref="BuildSceneGuard"/> finds a problem in those scenes.
     /// </summary>
     public static class BuildScript
     {
@@ -39,7 +40,7 @@ namespace NullSpace.EditorTools
             int exitCode = 1;
             try
             {
-                LevelSceneGenerator.GenerateAll();
+                BuildSceneGuard.GenerateAndCheck(); // throws, so a scene with a lost reference is never built
 
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
                 if (target == BuildTarget.StandaloneOSX)

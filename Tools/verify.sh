@@ -3,13 +3,31 @@
 # Serialised with a lock so several agents can call it without starting two Unity processes on this project.
 #
 #   Tools/verify.sh            generate + EditMode
+#   Tools/verify.sh generate   generate only (same lock): no EditMode / PlayMode / solver tests -> Logs/generate-graphics.log
+#   NULLSPACE_NOGRAPHICS=1 Tools/verify.sh generate   the same with Unity's -nographics (what `unity build` uses)
+#                                                     -> Logs/generate-nographics.log
+#       Each run replaces only its own log (other modes write Logs/generate.log); both overwrite the same scenes, so
+#       keep what you want to compare before the second run. Fails (1) without the generator's "Generated N scene(s)"
+#       line, or when the log's graphics device is not the one asked for. NULLSPACE_NOGRAPHICS is refused (64) in every
+#       other mode: the tests render.
 #   Tools/verify.sh play       generate + EditMode + PlayMode without the [Exhaustive] robot tests (core + main solutions)
 #   Tools/verify.sh full       the same with every [Exhaustive] test: the release gate (milestones, shared runtime)
 #   Tools/verify.sh play-only  generate + PlayMode
-#   FILTER=NullSpace.Tests.PlayMode.ObjectsPlayTests Tools/verify.sh play-only   (narrow the PlayMode run)
+#   FILTER='^NullSpace\.Tests\.PlayMode\.(ObjectsPlayTests|UndoPlayTests)\.' Tools/verify.sh play-only   (narrow run)
+#       FILTER is a regex that Unity matches, unanchored, against the full name of EVERY node of the test tree, parents
+#       included: 'Language' matched [SetUpFixture] TestLanguageSetUp and ran all 689 tests (2026-11-30). Anchor it.
 #   EXHAUSTIVE=LevelC2 Tools/verify.sh play   also run the [Exhaustive] tests of classes matching that regex (a chapter)
 #   Tools/verify.sh smoke      generate + EditMode (all) + PlayMode smoke set (fast core tests)
-#   PLAY=LevelC3A Tools/verify.sh smoke   smoke + the PlayMode classes whose name starts with LevelC3A
+#   PLAY='LevelC5|Boullee' Tools/verify.sh smoke   smoke + the PlayMode classes whose name starts with any '|' item
+#       (a trailing [A-Za-z0-9_]* on an item is accepted and not needed; no other regex syntax)
+#   Scope guard (Tools/test_filter.py), for smoke and for a given FILTER:
+#     before anything starts (no lock, no Unity): refuses a FILTER that matches a known parent of the whole suite (a
+#       [SetUpFixture] in Tests/PlayMode, the namespaces, the dll) or that it cannot check ('!', ';', bad regex), a
+#       PLAY item that starts no class, and SHARDS > 1 (the shard plan ignores the filter). It knows those causes
+#       only: it reads the sources, not Unity's real test tree, and Python's regex dialect is not .NET's.
+#     after the run: lists every class that ran with its test count; fails if a test that ran does not match the
+#       filter by its own full name, or a PLAY item ran no class. This only REPORTS a too-wide run: it already ran.
+#     Not covered: EditMode (FILTER also narrows it in edit / play), and runs with no FILTER (the whole suite, on purpose).
 #   Tiered policy (CLAUDE.md): new level content -> smoke + its own tests; one mechanic -> smoke + that mechanic's
 #   tests; shared runtime (motor, traversal, RoomGraph, flow, generator) -> `play`; a milestone -> `full`.
 #
@@ -21,13 +39,15 @@
 #                                    sibling copies ../NullSpace-shardN (rsync of this tree + their own Library).
 #   Every run also runs the level solver's Python tests (wrong routes are proved there, not walked by robots).
 #
-# Exit code: 0 = all green; 1 = compile error / generator exception; 2 = test failures; 3 = lock timeout.
+# Exit code: 0 = all green; 1 = compile error / generator exception; 2 = test failures; 3 = lock timeout;
+#            4 = tests green, but what ran is not what was asked for; 64 = bad arguments or refused, nothing started.
 # Requires the Unity Editor for this project to be closed.
 set -u
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.unity/bin:$PATH" UNITY_NON_INTERACTIVE=1 UNITY_NO_BANNER=1 UNITY_NO_CONSENT_PROMPT=1
 t(){ perl -e 'alarm shift; exec @ARGV' "$@" </dev/null; }
 MODE="${1:-edit}"
+FILTER_GIVEN="${FILTER:-}"
 FILTER="${FILTER:-NullSpace}"
 # Fast core PlayMode classes (2026-11-09 timings, ~4 min): movement, traversal, rotation, connect, boxes, each ch3 mechanic.
 SMOKE="PlayerMovementTests|InputHygienePlayTests|DoorFrameSlidePlayTests|ConnectTraversalPlayTests|RoomRotationPlayTests|ObjectsPlayTests|FoldPlayTests|DualAxisPlayTests|LightBeamPlayTests|CutPlayTests|ChaptersV2PlayTests|GreyboxScenePlayTests"
@@ -35,13 +55,30 @@ PLAY="${PLAY:-}"
 export NULLSPACE_TEST_FPS="${NULLSPACE_TEST_FPS:-60}"
 EXHAUSTIVE="${EXHAUSTIVE:-}"
 case "$MODE" in
-  edit|play|play-only|smoke|full) ;;
-  *) echo "[verify] unknown mode '$MODE' (edit | play | play-only | smoke | full)"; exit 64 ;;
+  edit|play|play-only|smoke|full|generate) ;;
+  *) echo "[verify] unknown mode '$MODE' (edit | play | play-only | smoke | full | generate)"; exit 64 ;;
+esac
+NOGFX="${NULLSPACE_NOGRAPHICS:-0}"
+case "$NOGFX:$MODE" in
+  0:*|1:generate) ;;
+  *) echo "[verify] REFUSED: NULLSPACE_NOGRAPHICS='$NOGFX' with '$MODE' (only 1, and only with generate)"; exit 64 ;;
 esac
 if [ "$MODE" = full ]; then MODE=play; EXHAUSTIVE='.*'; fi
 export NULLSPACE_TEST_EXHAUSTIVE="$EXHAUSTIVE"
 if [ -z "${SHARDS:-}" ]; then
   SHARDS=1; [ "$MODE" = play ] && [ "$FILTER" = NullSpace ] && SHARDS=3
+fi
+# ---- scope guard, before the lock: a refused run starts nothing ----
+SCOPED=""   # the PlayMode filter to hold the run to; empty = the whole suite was asked for
+case "$MODE" in
+  smoke) SCOPED=$(python3 Tools/test_filter.py smoke "$SMOKE" "$PLAY") || exit 64 ;;
+  play|play-only) SCOPED="$FILTER_GIVEN" ;;
+esac
+if [ -n "$SCOPED" ]; then
+  python3 Tools/test_filter.py preflight "$SCOPED" || exit 64
+  if [ "$SHARDS" -gt 1 ]; then
+    echo "[verify] REFUSED: SHARDS=$SHARDS ignores the filter and would run the whole suite; unset SHARDS"; exit 64
+  fi
 fi
 LOCK="Logs/.verify.lock"
 mkdir -p Logs TestResults
@@ -95,6 +132,7 @@ reap() {
 # is 486 tests / ~86 min single-threaded (2026-11-27) and the run waits for it.
 SOLVER_PID=""
 RUN_SOLVER="${SOLVER:-}"
+[ "$MODE" = generate ] && RUN_SOLVER=0
 if [ -z "$RUN_SOLVER" ]; then
   # --untracked-files=all: this repo sets status.showUntrackedFiles=no, so a new level JSON would not count (#52).
   if [ -n "$(git status --porcelain --untracked-files=all -- Assets/_Project/Data/Levels Tools/LevelSolver 2>/dev/null)" ]; then RUN_SOLVER=1
@@ -122,16 +160,36 @@ solver_report() {
   echo "[verify] SOLVER TESTS FAILED (Logs/solver-tests.log):"; grep -E "^(FAIL|ERROR):|^Ran |^FAILED" Logs/solver-tests.log | head -20; return 2
 }
 
-echo "[verify] generate"
-t 1500 unity run "$PWD" --editor-version 6000.3.28f1 -- -executeMethod NullSpace.EditorTools.LevelSceneGenerator.GenerateAllBatch -logFile Logs/generate.log >/dev/null 2>&1
+GENLOG=Logs/generate.log
+RUN_OPTS=(--editor-version 6000.3.28f1)
+GEN_ARGS=(-executeMethod NullSpace.EditorTools.LevelSceneGenerator.GenerateAllBatch)
+if [ "$MODE" = generate ]; then
+  GENLOG=Logs/generate-graphics.log
+  # t() below would kill only the CLI and leave its Editor running after the lock is released: let the CLI stop it first.
+  RUN_OPTS+=(--timeout 1440)
+  if [ "$NOGFX" = 1 ]; then GENLOG=Logs/generate-nographics.log; GEN_ARGS=(-nographics "${GEN_ARGS[@]}"); fi
+fi
+echo "[verify] generate ($GENLOG)"
+rm -f "$GENLOG" # never read a previous run's log if this one writes none
+t 1500 unity run "$PWD" "${RUN_OPTS[@]}" -- "${GEN_ARGS[@]}" -logFile "$GENLOG" >/dev/null 2>&1
 GEN=$?
-ERRS=$(grep -E "error CS[0-9]+" Logs/generate.log | sed 's/^.*Assets/Assets/' | sort -u | head -30)
-EXC=$(grep -nE "^[A-Za-z.]*Exception" Logs/generate.log | head -5)
+if [ ! -f "$GENLOG" ]; then echo "[verify] generator failed (exit $GEN): no log $GENLOG"; exit 1; fi
+ERRS=$(grep -E "error CS[0-9]+" "$GENLOG" | sed 's/^.*Assets/Assets/' | sort -u | head -30)
+EXC=$(grep -nE "^[A-Za-z.]*Exception" "$GENLOG" | head -5)
 if [ -n "$ERRS" ]; then echo "[verify] COMPILE ERRORS:"; echo "$ERRS"; exit 1; fi
 if [ $GEN -ne 0 ] || [ -n "$EXC" ]; then
   echo "[verify] generator failed (exit $GEN):"; echo "$EXC"
-  [ -n "$EXC" ] && grep -A8 -m1 -E "^[A-Za-z.]*Exception" Logs/generate.log | grep "_Project" | head -6
+  [ -n "$EXC" ] && grep -A8 -m1 -E "^[A-Za-z.]*Exception" "$GENLOG" | grep "_Project" | head -6
   exit 1
+fi
+if [ "$MODE" = generate ]; then
+  if ! grep -qE "^\[LevelSceneGenerator\] Generated [1-9][0-9]* scene" "$GENLOG"; then
+    echo "[verify] generator failed: no 'Generated N scene(s)' line in $GENLOG"; exit 1
+  fi
+  GOT=0; grep -qE "Forcing GfxDevice: Null|NullGfxDevice" "$GENLOG" && GOT=1
+  if [ "$GOT" != "$NOGFX" ]; then
+    echo "[verify] generator failed: wrong graphics device (no-graphics asked $NOGFX, log says $GOT): $GENLOG"; exit 1
+  fi
 fi
 echo "[verify] generate ok"
 
@@ -144,10 +202,7 @@ if [ "$MODE" = edit ] || [ "$MODE" = play ] || [ "$MODE" = smoke ]; then
   reap
   summary TestResults/EditMode.xml $ERC || RC=2
 fi
-if [ "$MODE" = smoke ]; then
-  PF="$SMOKE"; [ -n "$PLAY" ] && PF="$PF|$PLAY[A-Za-z0-9_]*"
-  FILTER="^NullSpace\.Tests\.PlayMode\.($PF)\."
-fi
+[ "$MODE" = smoke ] && FILTER="$SCOPED"
 # One PlayMode shard: $1 = project dir, $2 = filter, $3 = results xml (absolute or relative to this tree).
 run_play() {
   rm -f "$3.rc"
@@ -170,6 +225,10 @@ if [ "$MODE" = play ] || [ "$MODE" = play-only ] || [ "$MODE" = smoke ]; then
     run_play "$PWD" "$FILTER" TestResults/PlayMode.xml
     reap
     summary TestResults/PlayMode.xml "$(cat TestResults/PlayMode.xml.rc 2>/dev/null || echo 1)" || RC=2
+    if [ -n "$SCOPED" ]; then
+      ITEMS=""; [ "$MODE" = smoke ] && ITEMS="$PLAY"
+      python3 Tools/test_filter.py check TestResults/PlayMode.xml "$SCOPED" "$ITEMS" || { [ "$RC" = 0 ] && RC=4; }
+    fi
   else
     PLAN=$(python3 Tools/test_shards.py plan "$SHARDS" 2>Logs/shard-plan.log) || { echo "[verify] shard plan failed"; exit 1; }
     echo "[verify] PlayMode in $SHARDS shards ($(cat Logs/shard-plan.log)); fixed step fps=$NULLSPACE_TEST_FPS; exhaustive='$EXHAUSTIVE'"

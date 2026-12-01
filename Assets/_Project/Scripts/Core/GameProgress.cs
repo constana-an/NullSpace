@@ -445,6 +445,13 @@ namespace NullSpace.Core
             Save();
         }
 
+        /// <summary>Forget one one-shot moment (tests and shot tools that need it to play again).</summary>
+        public void ForgetSeen(string id)
+        {
+            if (m_Data.seen == null || !m_Data.seen.Remove(id)) return;
+            Save();
+        }
+
         /// <summary>New game: every one-shot moment plays again (level records are kept).</summary>
         public void ClearSeen()
         {

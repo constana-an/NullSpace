@@ -173,6 +173,35 @@ class CrossTimeQuickTests(unittest.TestCase):
         for door in H1_DOORS:
             st = self.cp_h._replace(latched=LOCKS)
             self.assertEqual(ch5.time_after_arrival(st, door), 'Night' if door == 'Socket_H1_D' else 'Day', door)
+        # c5-p0 P0-1 (user 2026-11-30): at night the west / east wing doors keep the night; south and north give Day
+        keep = {'Socket_H1_W', 'Socket_H1_E'}
+        self.assertEqual(ch5.keep_doors, frozenset(keep))
+        for k in range(4):
+            for sub in itertools.combinations(sorted(LOCKS), k):
+                for door in H1_DOORS:
+                    st = self.cp_h._replace(latched=frozenset(sub), time='Night')
+                    want = 'Night' if door in keep or (door == 'Socket_H1_D' and frozenset(sub) == LOCKS) else 'Day'
+                    self.assertEqual(ch5.time_after_arrival(st, door), want, (door, sub))
+
+    def test_night_wings_come_home_at_night_and_the_hall_is_no_night_trap(self):
+        """c5-p0 P0-1: from the hall at night (all locks), into W1 / E1 and back through the wing door = still night
+        (no crypt dip); and every reachable night state in H1 + W1 + E1 + S4 can still reach H1 by day (out the south
+        door and back), so keeping the night never strands the player away from the day line."""
+        rooms = {'Room_H1', 'Room_W1', 'Room_E1', 'Room_S4'}
+        start = self.cp_h._replace(time='Night', latched=LOCKS)
+        _, order, succ, _, back = explore(Restricted(self.full, start, rooms,
+                                                     lambda st: st.room == 'Room_H1' and st.time == 'Day'))
+        for wing, door in (('Room_W1', 'Socket_H1_W'), ('Room_E1', 'Socket_H1_E')):
+            with self.subTest(wing=wing):
+                self.assertTrue(any(st.room == wing and st.time == 'Night' for st in order), wing)
+                home = [(m, ns) for st in order if st.room == wing for m, ns in succ.get(st, ())
+                        if ns.room == 'Room_H1' and door.replace('Socket_', '') in format_move(m)]
+                self.assertTrue(home, f'{wing}: home through {door}')
+                self.assertTrue(all(ns.time == 'Night' for _, ns in home), f'{wing}: home at night')
+        night_h1 = [st for st in order if st.room == 'Room_H1' and st.time == 'Night']
+        self.assertTrue(night_h1)
+        stuck = [st for st in night_h1 if st not in back]
+        self.assertEqual(stuck, [], f'{len(stuck)} night hall states cannot get back to day')
 
     def test_rule_c_in_the_whole_level_model(self):
         """H1 + D1 + S4 searched with the whole-level model from cp_h by day, for every latch subset: night appears
