@@ -14,6 +14,14 @@ namespace NullSpace.Puzzles
     public static class PostGameReturn
     {
         /// <summary>The checkpoint id the player returns to after either ending of <paramref name="levelId"/>; null = none.</summary>
-        public static string CheckpointFor(string levelId) => levelId == "Level_C5_Monument" ? "cp_h" : null;
+        public static string CheckpointFor(string levelId)
+        {
+            switch (levelId)
+            {
+                case "Level_C5_Monument": return "cp_h";
+                case "Level_C4_School": return "cp_l";
+                default: return null;
+            }
+        }
     }
 }

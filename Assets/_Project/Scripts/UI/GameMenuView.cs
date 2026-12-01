@@ -153,7 +153,7 @@ namespace NullSpace.UI
             Bind(root, "chapter-mainmenu", ChooseMainMenu);
             Bind(root, "chapter-return", ChooseReturnToExplore);
             Bind(root, "chapter-replay", ChooseReplayFromStart);
-            ApplyTexts(root);
+            ApplyTexts(root, (level != null ? level : LevelInfo.Find())?.LevelId);
             m_Settings = new SettingsView(root);
             m_Settings.Closed += OnSettingsClosed;
             UiText.LanguageChanged += OnLanguageChanged;
@@ -163,7 +163,7 @@ namespace NullSpace.UI
         }
 
         /// <summary>Static pause / completion labels; re-applied when the language changes (S7C).</summary>
-        static void ApplyTexts(VisualElement root)
+        static void ApplyTexts(VisualElement root, string levelId = null)
         {
             SetText(root, "pause-title", UiText.Get("pause.title"));
             SetText(root, "pause-resume", UiText.Get("pause.resume"));
@@ -177,7 +177,8 @@ namespace NullSpace.UI
             SetText(root, "complete-mainmenu", UiText.Get("pause.mainMenu"));
             SetText(root, "complete-quit", UiText.Get("menu.quit"));
             SetText(root, "chapter-mainmenu", UiText.Get("pause.mainMenu"));
-            SetText(root, "chapter-return", UiText.Get("chapter.returnToHall"));
+            string returnKey = levelId == "Level_C4_School" ? "chapter.returnToHall.school" : "chapter.returnToHall";
+            SetText(root, "chapter-return", UiText.Get(returnKey));
             SetText(root, "chapter-replay", UiText.Get("chapter.replayFromStart"));
         }
 
@@ -193,7 +194,7 @@ namespace NullSpace.UI
 
         void OnLanguageChanged()
         {
-            ApplyTexts(GetComponent<UIDocument>().rootVisualElement);
+            ApplyTexts(GetComponent<UIDocument>().rootVisualElement, (level != null ? level : LevelInfo.Find())?.LevelId);
             UpdateCompleteTitle();
         }
 

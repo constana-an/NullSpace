@@ -10,6 +10,7 @@ using NullSpace.Props;
 using NullSpace.Puzzles;
 using NullSpace.Rendering;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using NullSpace.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -246,6 +247,89 @@ namespace NullSpace.Tests.EditMode
             Assert.Greater(p99, 0f);
             for (int c = 0; c < ch; c++)
                 Assert.Less(Mathf.Abs(data[c] - data[(clip.samples - 1) * ch + c]), 3f * p99, "loop seam ch " + c);
+        }
+
+        [Test]
+        public void SchoolShaftHub_TierStatesReflectProgressAndParallelWings()
+        {
+            Func<string, bool> atB = z => z == "A" || z == "B";
+            Assert.AreEqual(2, SchoolShaftHubDirector.TierState(SchoolShaftHubDirector.Tiers[0], atB), "5F lit when B reached");
+            Assert.AreEqual(1, SchoolShaftHubDirector.TierState(SchoolShaftHubDirector.Tiers[1], atB), "4F active when B reached");
+            Assert.AreEqual(0, SchoolShaftHubDirector.TierState(SchoolShaftHubDirector.Tiers[2], atB), "3F dark before E");
+
+            Func<string, bool> atE = z => z == "A" || z == "B" || z == "E";
+            Assert.AreEqual(1, SchoolShaftHubDirector.TierState(SchoolShaftHubDirector.Tiers[2], atE), "3F active in parallel once E lit");
+            Assert.AreEqual(1, SchoolShaftHubDirector.TierState(SchoolShaftHubDirector.Tiers[3], atE), "2F also unlocked as parallel target once E lit");
+        }
+
+        [Test]
+        public void SchoolLectureCube_ClassifiesInitialDecoyHalfwayAndAlignedPoses()
+        {
+            // initialTurns ["X-", "Z+"] matches Level_C4_School's Room_LT start pose (pose 20).
+            RoomPose start = RoomPose.Identity.Turn(RotationAxis.X, -1).Turn(RotationAxis.Z, +1);
+            Assert.AreEqual(LectureCubeAlignment.Turned,
+                SchoolLectureCubeCue.ClassifyPose(start, Vector3.up, Vector3.right));
+
+            RoomPose decoy = start.Turn(RotationAxis.X, +1);
+            Assert.AreEqual(LectureCubeAlignment.TopMisaligned,
+                SchoolLectureCubeCue.ClassifyPose(decoy, Vector3.up, Vector3.right));
+
+            RoomPose halfway = start.Turn(RotationAxis.Z, -1);
+            Assert.AreEqual(LectureCubeAlignment.EastAligned,
+                SchoolLectureCubeCue.ClassifyPose(halfway, Vector3.up, Vector3.right));
+
+            RoomPose aligned = halfway.Turn(RotationAxis.X, +1);
+            Assert.AreEqual(RoomPose.Identity, aligned);
+            Assert.AreEqual(LectureCubeAlignment.Aligned,
+                SchoolLectureCubeCue.ClassifyPose(aligned, Vector3.up, Vector3.right));
+        }
+
+        [Test]
+        public void SchoolCampusStars_AllFiveRoomsExistAndStancesEvaluateCorrectly()
+        {
+            LevelLayout level = LevelLayout.FromJson(File.ReadAllText(LevelSceneGenerator.LevelsFolder + "/Level_C4_School.json"));
+            Assert.AreEqual(SchoolCampusStarRules.TotalStars, SchoolCampusStarRules.Specs.Length);
+            foreach (SchoolCampusStarRules.StarSpec spec in SchoolCampusStarRules.Specs)
+            {
+                RoomLayout room = level.Room(spec.RoomId);
+                Assert.IsNotNull(room, spec.RoomId);
+                Assert.Less(Mathf.Abs(spec.LocalPos.x), room.size.x * 0.5f, spec.Id);
+                Assert.GreaterOrEqual(spec.LocalPos.y, 0f, spec.Id);
+                Assert.Less(spec.LocalPos.y, room.size.y, spec.Id);
+                Assert.Less(Mathf.Abs(spec.LocalPos.z), room.size.z * 0.5f, spec.Id);
+
+                Assert.AreNotEqual(spec.LabelKey, UiText.Get(UiLanguage.English, spec.LabelKey), spec.Id);
+                Assert.AreNotEqual(spec.LabelKey, UiText.Get(UiLanguage.Chinese, spec.LabelKey), spec.Id);
+            }
+
+            Assert.IsTrue(SchoolCampusStarRules.Find("star_202", out var s202));
+            Assert.IsTrue(SchoolCampusStarRules.EvaluateStance(s202, new Vector3(3.45f, 0f, 0f), Vector3.left, 0f));
+            Assert.IsFalse(SchoolCampusStarRules.EvaluateStance(s202, new Vector3(3.45f, 0f, 0f), Vector3.right, 0f));
+
+            Assert.IsTrue(SchoolCampusStarRules.Find("star_302", out var s302));
+            Assert.IsTrue(SchoolCampusStarRules.EvaluateStance(s302, new Vector3(2.0f, 0f, -3.45f), Vector3.back, 0.02f));
+            Assert.IsFalse(SchoolCampusStarRules.EvaluateStance(s302, new Vector3(2.0f, 0f, -3.45f), Vector3.back, 2.5f));
+        }
+
+        [Test]
+        public void SchoolNewGameplayStrings_AreBilingualAndDistinct()
+        {
+            foreach (string key in new[]
+                     {
+                         "chapter.returnToHall.school", "toast.returnedToHall.school",
+                         "school.shaft.hub", "school.lobby.awaitingLight", "school.cube.decoy",
+                         "school.prop.bell.ring", "school.prop.bell.locked",
+                         "school.lobby.bell.needLight", "school.lobby.bell.rung",
+                         "school.star.complete", "school.star.verb.done",
+                         "school.star.verb.star_101", "school.star.verb.star_N301", "school.star.verb.star_501"
+                     })
+            {
+                string en = UiText.Get(UiLanguage.English, key);
+                string zh = UiText.Get(UiLanguage.Chinese, key);
+                Assert.AreNotEqual(key, en, key);
+                Assert.AreNotEqual(key, zh, key);
+                Assert.AreNotEqual(en, zh, key);
+            }
         }
     }
 }

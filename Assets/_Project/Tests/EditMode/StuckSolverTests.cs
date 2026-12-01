@@ -299,5 +299,36 @@ namespace NullSpace.Tests.EditMode
             w.Traces.Add(new[] { "Nowhere" });
             Assert.IsFalse(Eval(w).Stuck);
         }
+
+        [Test]
+        public void LightOnlyHatch_BlocksPlayerDeparture_EvenWithBox_ButStillTransmitsLight()
+        {
+            // Pit has a linked red floor hatch marked LightOnly (mirroring 403_rF -> 402_rC in Level_C4_School).
+            // The player cannot leave Pit through it even when a box is in reach, yet light flowing through it
+            // can still open a powered exit door elsewhere.
+            var w = new StuckWorld { PlayerRoom = "Pit", GoalRoom = "Goal" };
+            w.AddRoom("Pit");
+            w.AddRoom("Hall");
+            w.AddRoom("Goal");
+            StuckSocket pitHatch = w.AddSocket("Pit_rF", "Pit", SocketKind.Reconfigurable);
+            pitHatch.LightOnly = true;
+            w.AddSocket("Hall_rC", "Hall", SocketKind.Reconfigurable, departable: false);
+            w.Link("Pit_rF", "Hall_rC");
+            w.BoxRooms.Add("Pit");
+            Assert.IsTrue(Eval(w).Stuck, "light-only hatch must never count as a player departure, even with a box");
+
+            // Now Pit also has an unpowered corridor door to Goal, powered by a light sensor in Hall.
+            StuckSocket pitDoor = w.AddSocket("Pit_n", "Pit", SocketKind.Fixed);
+            pitDoor.Powered = false;
+            pitDoor.PowerControlled = true;
+            w.AddSocket("Goal_s", "Goal", SocketKind.Fixed);
+            w.Link("Pit_n", "Goal_s");
+            w.PowerSources.Add(new StuckPowerSource { Id = "Sensor_Hall", RoomId = "Hall", Powers = new[] { "Pit_n" } });
+            w.Traces.Add(new[] { "Pit" }); // Pit has a volatile LightOnly hatch, so light flows across Pit_rF -> Hall_rC.
+            StuckVerdict v = Eval(w);
+            Assert.IsFalse(v.Stuck, "light flowing through a LightOnly hatch still lights Hall and opens Pit_n");
+            CollectionAssert.Contains(v.LitRooms, "Hall");
+            CollectionAssert.Contains(v.Reachable, "Goal");
+        }
     }
 }

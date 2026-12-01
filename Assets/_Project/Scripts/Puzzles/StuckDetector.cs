@@ -72,6 +72,7 @@ namespace NullSpace.Puzzles
         readonly Dictionary<string, int> m_Openings = new Dictionary<string, int>();
         readonly HashSet<string> m_Controlled = new HashSet<string>();
         readonly HashSet<string> m_LatchSources = new HashSet<string>(StringComparer.Ordinal);
+        readonly HashSet<string> m_LightOnlySockets = new HashSet<string>(StringComparer.Ordinal);
         PressurePlate[] m_Plates = new PressurePlate[0];
         LightSensor[] m_Sensors = new LightSensor[0];
         bool m_Ready, m_Dirty;
@@ -124,6 +125,8 @@ namespace NullSpace.Puzzles
                 m_Openings[room.roomId] = (room.windows?.Count ?? 0) + (room.apertures?.Count ?? 0);
                 m_Stand[room.roomId] = StandHeight(room, sideways);
             }
+            foreach ((RoomLayout _, DoorLayout door) in LightOnlyHatch.Find(layout))
+                m_LightOnlySockets.Add(door.socketId);
             BuildShadowMaps(layout);
             // Ch5 §2.3 and night §4.7: every authored bridge counts, regardless of time, reveal, or star requirements.
             foreach (FigureLayout figure in layout.figures)
@@ -397,6 +400,7 @@ namespace NullSpace.Puzzles
             foreach (DoorSocketInfo info in g.Sockets)
             {
                 RoomShell room = m_Graph.RoomOf(info.SocketId);
+                bool lightOnly = m_LightOnlySockets.Contains(info.SocketId);
                 world.Sockets[info.SocketId] = new StuckSocket
                 {
                     Id = info.SocketId,
@@ -411,8 +415,9 @@ namespace NullSpace.Puzzles
                     PowerControlled = m_Controlled.Contains(info.SocketId),
                     SizeLocked = g.IsSizeLocked(info.SocketId),
                     Concealed = info.IsConcealed,
-                    Departable = room == null || (shadowDeparts.TryGetValue(info.SocketId, out bool viaShadow)
-                        ? viaShadow : Departable(room, room.GetDoorFrame(info.SocketId)))
+                    LightOnly = lightOnly,
+                    Departable = !lightOnly && (room == null || (shadowDeparts.TryGetValue(info.SocketId, out bool viaShadow)
+                        ? viaShadow : Departable(room, room.GetDoorFrame(info.SocketId))))
                 };
             }
 

@@ -431,6 +431,27 @@
     {"key": "school.memory.recorder", "en": "STOREROOM TAPE", "zh": "杂物间录音机"},
     {"key": "school.memory.tap", "en": "WASHROOM TAP", "zh": "水房水龙头"},
     {"key": "school.memory.goal", "en": "PLAYGROUND GOAL", "zh": "操场进球"},
-    {"key": "school.memory.flag", "en": "FLAGPOLE HALYARD", "zh": "升旗台旗绳"}
+    {"key": "school.memory.flag", "en": "FLAGPOLE HALYARD", "zh": "升旗台旗绳"},
+    {"key": "chapter.returnToHall.school", "en": "BACK TO CAMPUS · KEEP EXPLORING", "zh": "回教学楼继续探索"},
+    {"key": "toast.returnedToHall.school", "en": "Back in the main hall. Every solved floor stays open—explore the classrooms and campus stars.", "zh": "回到一楼大厅。整栋教学楼已全部贯通，继续探索各层教室与校园星标吧。"},
+    {"key": "school.shaft.hub", "en": "The shaft connects all storeys: head to 3F for the North Wing or 2F for the Lecture Theatre in any order.", "zh": "竖井连通各楼层：三楼（连廊北楼）与二楼（阶梯教室）可按任意顺序推进。"},
+    {"key": "school.lobby.awaitingLight", "en": "Main hall awaits sunlight through the west upper window from the Lecture Theatre.", "zh": "大厅感应板正等待高处西窗的光束——需从阶梯教室把天窗光引过来。"},
+    {"key": "school.cube.decoy", "en": "The ceiling hole faces up, but it is off-axis under 304's grille—align both the top and east holes.", "zh": "顶孔虽已朝上，但尚未对准304光栅与东侧大厅内窗，还需同时校对双孔朝向。"},
+    {"key": "school.prop.bell.ring", "en": "RING DISMISSAL BELL", "zh": "敲响放学铃"},
+    {"key": "school.prop.bell.locked", "en": "BELL (NEEDS SUNLIGHT)", "zh": "放学铃（未通光）"},
+    {"key": "school.lobby.bell.needLight", "en": "No power yet—bring sunlight onto the hall sensor first.", "zh": "暂未通电——先把光引到大厅地板的感光板上。"},
+    {"key": "school.lobby.bell.rung", "en": "School's out. The courtyard gate stands wide in the afternoon sun.", "zh": "放学铃响了。南门正敞开在午后的阳光里。"},
+    {"key": "school.star.found", "en": "CAMPUS STAR · {0} ({1}/{2})", "zh": "校园星标 · {0} ({1}/{2})"},
+    {"key": "school.star.complete", "en": "CAMPUS CONSTELLATION LIT ({0}/{0}) · CHECK THE LOBBY BOARD", "zh": "教学楼星图全亮 ({0}/{0}) · 大厅东墙星盘已完整点亮"},
+    {"key": "school.star.adjust", "en": "ADJUSTED ({0}/{1})", "zh": "已校准 ({0}/{1})"},
+    {"key": "school.star.verb.done", "en": "ALIGNED", "zh": "已对齐"},
+    {"key": "school.star.verb.star_101", "en": "TURN DESK PRISM", "zh": "转动桌面棱镜"},
+    {"key": "school.star.verb.star_N301", "en": "FOCUS MICROSCOPE", "zh": "调焦光学显微镜"},
+    {"key": "school.star.verb.star_501", "en": "SET AFTER-SCHOOL CLOCK", "zh": "拨动值日钟表"},
+    {"key": "school.star.101", "en": "1F PORTER'S PRISM", "zh": "一楼传达室 · 桌面棱镜"},
+    {"key": "school.star.202", "en": "2F CLASS 10-2 SIGHTLINE", "zh": "二楼高一(2) · 黑板透视对位"},
+    {"key": "school.star.302", "en": "3F CLASS 11-2 STILL SUNDIAL", "zh": "三楼高二(2) · 「静」字窗影日晷"},
+    {"key": "school.star.n301", "en": "NORTH BIOLOGY FOCUS", "zh": "北楼生物室 · 载玻片对焦"},
+    {"key": "school.star.501", "en": "5F AFTER-SCHOOL BELL CLOCK", "zh": "五楼高三(1) · 放学值日钟"}
   ]
 }

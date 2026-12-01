@@ -10,10 +10,11 @@ namespace NullSpace.Tests.EditMode
     public class Ch5FlowTests
     {
         [Test]
-        public void PostGameReturn_OnlyChapter5_ToTheHallCheckpoint()
+        public void PostGameReturn_SupportedChapters_ReturnToHubCheckpoint()
         {
             Assert.AreEqual("cp_h", PostGameReturn.CheckpointFor("Level_C5_Monument"));
-            Assert.IsNull(PostGameReturn.CheckpointFor("Level_C4_School"));
+            Assert.AreEqual("cp_l", PostGameReturn.CheckpointFor("Level_C4_School"));
+            Assert.IsNull(PostGameReturn.CheckpointFor("Level_01_Intro"));
             Assert.IsNull(PostGameReturn.CheckpointFor(null));
         }
 

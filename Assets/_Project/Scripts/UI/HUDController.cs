@@ -904,7 +904,8 @@ namespace NullSpace.UI
         }
 
         void OnReturnedToExplore(string checkpointId) =>
-            ShowToast(info: true, () => UiText.Get("toast.returnedToHall"), ToastSeconds * 2f);
+            ShowToast(info: true, () => UiText.Get(m_Graph?.Layout?.levelId == "Level_C4_School"
+                ? "toast.returnedToHall.school" : "toast.returnedToHall"), ToastSeconds * 2f);
 
         public void ShowInfoToast(Func<string> render, float seconds = ToastSeconds) => ShowToast(true, render, seconds);
 

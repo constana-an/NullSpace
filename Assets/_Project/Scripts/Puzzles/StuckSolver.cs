@@ -62,6 +62,11 @@ namespace NullSpace.Puzzles
         /// opening that the room's fixtures let them reach). Rotatable rooms and boxes are handled by the solver.
         /// </summary>
         public bool Departable;
+        /// <summary>
+        /// Ch4 (<see cref="LightOnlyHatch"/>): floor hatch sitting directly over another room's shell. Carries light and
+        /// link-volatility, but the player can never depart through it even with a box or scale/rotation override.
+        /// </summary>
+        public bool LightOnly;
     }
 
     public sealed class StuckPowerSource
@@ -228,6 +233,7 @@ namespace NullSpace.Puzzles
                     StuckRoom room = world.Rooms[roomId];
                     foreach (StuckSocket s in byRoom[roomId])
                     {
+                        if (s.LightOnly) continue;
                         if (!(s.Departable || room.Rotatable || room.Scalable || room.HasFigureBridge || boxInReach)) continue;
                         foreach (StuckSocket to in Exits(world, s, PossiblyPowered, reach))
                             if (next.Add(to.RoomId)) queue.Enqueue(to.RoomId);

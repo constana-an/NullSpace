@@ -161,5 +161,52 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(G.IsCut("Socket_503_cF") && G.IsCut("Socket_502_cE"), "zone A's cuts are kept");
             Assert.AreEqual("Socket_503_fH", G.PartnerOf("Socket_502_fH"), "zone A's fold is kept: the light still comes down");
         }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator LightOnlyHatch403_StuckSolver_NeverCountsAsPlayerExit()
+        {
+            yield return RunTo("A", 240f);
+            var detector = Object.FindAnyObjectByType<StuckDetector>();
+            Assert.IsNotNull(detector);
+            StuckWorld world = detector.BuildWorld();
+            Assert.IsTrue(world.Sockets.TryGetValue("Socket_403_rF", out StuckSocket s403), "403_rF in StuckWorld");
+            Assert.IsTrue(s403.LightOnly, "403_rF flagged LightOnly in StuckDetector");
+            Assert.IsFalse(s403.Departable, "403_rF never flagged Departable");
+
+            // Isolate 403_rF by disabling the corridor door, 404 doorway, and ceiling climb back into 503:
+            // even with a box in 403 and 403_rF linked to 402_rC, 403_rF must never let the player escape.
+            world.Sockets["Socket_403_n"].PowerControlled = false;
+            world.Sockets["Socket_403_n"].Powered = false;
+            world.Sockets["Socket_403_e"].Partner = null;
+            world.Sockets["Socket_403_e"].CutPartner = null;
+            world.Sockets["Socket_403_cC"].Partner = null;
+            world.Sockets["Socket_403_cC"].CutPartner = null;
+            world.Sockets["Socket_403_cC"].Departable = false;
+            world.BoxRooms.Add("Room_403");
+            world.Link("Socket_403_rF", "Socket_402_rC");
+            StuckVerdict v = StuckSolver.Evaluate(world);
+            Assert.IsTrue(v.Stuck, $"player must not escape Room_403 via LightOnly 403_rF ({v.Reason})");
+            Assert.IsFalse(v.Reachable.Contains("Room_402"), "Room_402 must not be reachable via LightOnly 403_rF");
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator PostGameReturn_InSchool_CompletesAndReturnsToLobby_WithPoweredBell()
+        {
+            yield return RunTo(null, 900f);
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Complete, 15f);
+            Assert.AreEqual(PuzzleState.Complete, Puzzle.State);
+            Assert.IsTrue(Puzzle.CanReturnToExplore, "Chapter 4 offers post-game campus return");
+            Assert.AreEqual("cp_l", Puzzle.ReturnCheckpoint?.id);
+
+            Puzzle.RequestReturnToExplore();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && RoomName == "Room_LOBBY", 5f);
+            yield return WaitUntil(() => Motor.IsGrounded, 3f);
+
+            var bell = Object.FindAnyObjectByType<SchoolDismissalBell>();
+            Assert.IsNotNull(bell);
+            Assert.IsTrue(bell.IsPowered, "Lobby sunlight & bell power stay active after post-game return");
+            bell.Interact();
+            Assert.IsTrue(bell.HasRung);
+        }
     }
 }

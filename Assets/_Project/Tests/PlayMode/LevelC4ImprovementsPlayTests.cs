@@ -62,11 +62,30 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(scanner.ShowingMap);
             StringAssert.Contains("section rooms=", scanner.MapText);
 
-            // 4. Extra Rotate hint fires on entering Room_LT
+            // 4. Extra Rotate hint fires on entering Room_LT + Lecture Cube optical cues (decoy X+ vs halfway Z- vs aligned X+)
             Motor.Teleport(new Vector3(25.75f, 0.1f, 0f), Quaternion.identity);
             yield return WaitUntil(() => Motor.IsGrounded && RoomName == "Room_LT", 3f);
             yield return WaitSeconds(0.25f);
             Assert.IsNotEmpty(Hud.TutorialText, "Rotate hint fires on entering Room_LT");
+
+            var cubeCue = Object.FindAnyObjectByType<SchoolLectureCubeCue>();
+            Assert.IsNotNull(cubeCue, "SchoolLectureCubeCue attached");
+            var rot = Object.FindAnyObjectByType<NullSpace.Rooms.RoomRotationController>();
+            Assert.IsNotNull(rot);
+            Assert.IsTrue(rot.RotateNow(+1), "turn X+ into decoy Pose 17");
+            yield return WaitUntil(() => rot.Mode == NullSpace.Rooms.RotateMode.Idle, 5f);
+            Assert.AreEqual(LectureCubeAlignment.TopMisaligned, cubeCue.CurrentAlignment);
+            Assert.IsTrue(rot.RotateNow(-1), "turn X- back to Pose 20");
+            yield return WaitUntil(() => rot.Mode == NullSpace.Rooms.RotateMode.Idle, 5f);
+            Assert.IsTrue(rot.TryEnterPreview());
+            rot.CycleAxis();
+            rot.SelectDirection(-1);
+            Assert.IsTrue(rot.Confirm(), "turn Z- into Pose 11");
+            yield return WaitUntil(() => rot.Mode == NullSpace.Rooms.RotateMode.Idle, 5f);
+            Assert.AreEqual(LectureCubeAlignment.EastAligned, cubeCue.CurrentAlignment);
+            Assert.IsTrue(rot.RotateNow(+1), "turn X+ into Pose 0 aligned");
+            yield return WaitUntil(() => rot.Mode == NullSpace.Rooms.RotateMode.Idle, 5f);
+            Assert.AreEqual(LectureCubeAlignment.Aligned, cubeCue.CurrentAlignment);
 
             // 5. Memory tracker registers prop interaction
             var tracker = Object.FindAnyObjectByType<SchoolMemoryTracker>();
@@ -76,6 +95,38 @@ namespace NullSpace.Tests.PlayMode
             rec.Interact();
             yield return WaitSeconds(0.35f);
             Assert.GreaterOrEqual(tracker.FoundCount, 1, "tape interaction counted as memory");
+
+            // 6. Post-game return points to cp_l in Room_LOBBY
+            Assert.AreEqual("cp_l", PostGameReturn.CheckpointFor("Level_C4_School"));
+
+            // 7. Campus 5 Stars + Lobby Bell
+            var stars = Object.FindAnyObjectByType<SchoolCampusStarsDirector>();
+            Assert.IsNotNull(stars, "SchoolCampusStarsDirector attached");
+            var star101 = Object.FindObjectsByType<SchoolCampusStarInteractable>(FindObjectsSortMode.None)
+                .FirstOrDefault(s => s.StarId == "star_101");
+            Assert.IsNotNull(star101, "101 desk prism star puzzle created");
+            star101.Interact();
+            Assert.IsFalse(star101.IsSolved);
+            star101.Interact();
+            Assert.IsTrue(star101.IsSolved);
+            Assert.AreEqual(1, stars.EarnedCount);
+            foreach (SchoolCampusStarRules.StarSpec spec in SchoolCampusStarRules.Specs)
+                stars.EarnStar(spec.Id);
+            Assert.IsTrue(stars.AllEarned, "all 5 campus stars earnable");
+
+            var bell = SchoolProp.Find<SchoolDismissalBell>("Room_LOBBY");
+            Assert.IsNotNull(bell, "Lobby dismissal bell attached");
+            Assert.IsFalse(bell.IsPowered, "bell starts unpowered before beam reaches LOBBY");
+            bell.Interact();
+            Assert.IsFalse(bell.HasRung, "bell refuses ring before power");
+
+            // 8. Shaft Hub guidance fires on visiting Room_SHAFT
+            var hub = Object.FindAnyObjectByType<SchoolShaftHubDirector>();
+            Assert.IsNotNull(hub, "SchoolShaftHubDirector attached");
+            Motor.Teleport(new Vector3(-6.5f, 12.0f, 2.0f), Quaternion.identity);
+            yield return WaitUntil(() => RoomName == "Room_SHAFT", 3f);
+            yield return WaitSeconds(0.25f);
+            Assert.IsTrue(hub.ShaftHintShown, "Shaft parallel-branch guidance fires on visiting Room_SHAFT");
         }
     }
 }

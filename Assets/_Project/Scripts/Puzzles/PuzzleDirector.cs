@@ -222,6 +222,10 @@ namespace NullSpace.Puzzles
                 if (GetComponent<SchoolMusicDirector>() == null) gameObject.AddComponent<SchoolMusicDirector>();
                 if (GetComponent<SchoolBridgeCue>() == null) gameObject.AddComponent<SchoolBridgeCue>();
                 if (GetComponent<SchoolMemoryTracker>() == null) gameObject.AddComponent<SchoolMemoryTracker>();
+                if (GetComponent<SchoolShaftHubDirector>() == null) gameObject.AddComponent<SchoolShaftHubDirector>();
+                if (GetComponent<SchoolLectureCubeCue>() == null) gameObject.AddComponent<SchoolLectureCubeCue>();
+                if (GetComponent<SchoolCampusStarsDirector>() == null) gameObject.AddComponent<SchoolCampusStarsDirector>();
+                SchoolDismissalBell.Attach(graph);
             }
             m_Goals.AddRange(FindObjectsByType<GoalZone>(FindObjectsSortMode.None));
             // Stuck hint (2026-11-14): judged at runtime from the live level, no scene data.
