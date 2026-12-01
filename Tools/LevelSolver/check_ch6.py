@@ -15,10 +15,12 @@ from check_ch5 import (
     SIDES, ROOM_OVERLAP_TOLERANCE, intersects, is_rotatable, door_cut,
 )
 
-CH6_KEYS = ('"ice"', '"iceFloors"', '"standingDoors"')
+CH6_KEYS = ('"ice"', '"iceFloors"', '"standingDoors"', '"footprints"')
 ICE_KEYS = ('id', 'seal', 'center', 'size', 'meltFrom')
 ICE_FLOOR_KEYS = ('id', 'face', 'center', 'size')
 STANDING_DOOR_KEYS = ('id', 'center', 'facing', 'front', 'back')
+FOOTPRINT_KEYS = ('id', 'lantern', 'plate', 'snow')          # P2 §6.3
+FOOTPRINT_SNOW_KEYS = ('center', 'size')
 STANDING_DOOR_FACE_KEYS = ('socketId', 'kind', 'type', 'enabled', 'discovered', 'powered', 'passes', 'maxObjectSize')
 
 DEFAULT_MELT_SECONDS = 4.0   # LevelLayout.DefaultMeltSeconds
@@ -102,11 +104,21 @@ def check_keys(text_or_level):
         each('iceFloors', 'ice floor', ICE_FLOOR_KEYS, boxy)
         each('standingDoors', 'standing door', STANDING_DOOR_KEYS, standing)
 
+        def footprints(o, where):
+            _vec(o, 'lantern', where)
+            snow = o.get('snow')
+            if isinstance(snow, Pairs):
+                _keys(snow, where + ' snow', FOOTPRINT_SNOW_KEYS)
+                _vec(snow, 'center', where + ' snow')
+                _vec(snow, 'size', where + ' snow')
+
+        each('footprints', 'footprints', FOOTPRINT_KEYS, footprints)
+
 
 def has_ch6_data(level):
     """LevelLayout.HasCh6Data: any room with ice / iceFloors / standingDoors, or any steam door."""
     for room in level.get('rooms') or []:
-        if room.get('ice') or room.get('iceFloors') or room.get('standingDoors'):
+        if room.get('ice') or room.get('iceFloors') or room.get('standingDoors') or room.get('footprints'):
             return True
         if any(d.get('steam') for d in room.get('doors') or []):
             return True
@@ -118,6 +130,8 @@ def check(level, warnings):
     check_steam_and_ice(level, warnings)
     check_ice_floors(level, warnings)
     check_standing_doors(level, warnings)
+    import check_ch6_footprints   # P2 §6.3 (separate module: the later P2 mechanics add their own)
+    check_ch6_footprints.check(level, warnings)
 
 
 def check_steam_and_ice(level, warnings):

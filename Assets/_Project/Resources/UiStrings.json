@@ -366,6 +366,7 @@
     {"key": "room.scale.f6sh", "en": "6F Stairwell", "zh": "六楼楼梯间"},
     {"key": "room.scale.f6cube", "en": "6F Turning Room", "zh": "六楼旋转室"},
     {"key": "verb.turnMirror", "en": "GRIP THE MIRROR", "zh": "握住镜子"},
+    {"key": "verb.ringBell", "en": "RING THE BELL", "zh": "拉铃"},
     {"key": "verb.d1Ascend", "en": "ASCEND TO CRYPT DOOR", "zh": "乘石台升回井顶"},
     {"key": "verb.d1Descend", "en": "DESCEND INTO WELL", "zh": "乘石台降回井底"},
     {"key": "mirror.refused", "en": "The mirror won't turn while you stand on the shadow. Step back onto solid ground first.", "zh": "站在影子上时镜子不能转动，先回到地面上。"},

@@ -27,6 +27,14 @@ namespace NullSpace.Puzzles
         /// <summary>Socket ids this plate powers (RoomGraphManager ORs every plate targeting the same socket).</summary>
         public IReadOnlyList<string> Powers => powers;
         public bool IsPressed { get; private set; }
+        /// <summary>Inner square side (the sensing area), metres.</summary>
+        public float InnerSize => inner;
+
+        /// <summary>
+        /// Ch6 P2 §6.4: held down by a footprint replay (the "ghost"; <see cref="FootprintSystem"/>). While true and the
+        /// plate faces up its raw state is pressed (still debounced). Never set in levels without footprints.
+        /// </summary>
+        public bool GhostPressed { get; set; }
         public bool IsActive => IsPressed;
         public event Action<IPowerSource, bool> ActiveChanged;
 
@@ -87,6 +95,7 @@ namespace NullSpace.Puzzles
                 return false;
             if (!PressurePlateMath.IsFloorFacing(transform.forward, m_Room.CellGravity))
                 return false;
+            if (GhostPressed) return true;
 
             Vector3 center = transform.position + transform.forward * (SenseDepth * 0.5f);
             int count = Physics.OverlapBoxNonAlloc(center, new Vector3(inner * 0.5f, inner * 0.5f, SenseDepth * 0.5f),
@@ -106,6 +115,8 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Feet inside the inner square, up to SenseDepth above the plate surface (plate-local space).</summary>
+        public bool IsFeetAbove(Vector3 feet) => IsAbovePlate(feet);
+
         bool IsAbovePlate(Vector3 feet)
         {
             Vector3 local = transform.InverseTransformPoint(feet);

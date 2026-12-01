@@ -1,0 +1,49 @@
+{
+  "levelId": "Sandbox_SnowInn_Footprints_01",
+  "playerSpawn": { "position": { "x": -4.2, "y": 0, "z": -3.4 }, "yawDegrees": 45 },
+  "abilities": { "scan": true, "rotate": false, "connect": false },
+  "hints": [ { "on": "LevelStart", "show": "Move" } ],
+  "footprintSpeed": 3.0,
+  "rooms": [
+    {
+      "roomId": "Room_Y",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": { "x": 14, "y": 4, "z": 12 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_Y_02", "wall": "South", "offset": 4, "kind": "Fixed", "powered": false }
+      ],
+      "fixtures": [
+        { "id": "Veranda_Y", "type": "Block", "center": { "x": 0, "y": 0.05, "z": 5 }, "size": { "x": 14, "y": 0.1, "z": 2 } },
+        {
+          "id": "Tray_Y_1", "type": "Tray", "face": "Floor",
+          "center": { "x": 5, "y": 0, "z": 2.8 }, "inner": 1.6, "rim": 0.1, "depth": 0.02,
+          "plate": { "id": "Plate_Y_1", "powers": [ "Socket_Y_02", "Socket_E_01" ] }
+        }
+      ],
+      "footprints": [
+        {
+          "id": "FP_Y_1",
+          "lantern": { "x": -5, "y": 0, "z": -4 },
+          "plate": "Plate_Y_1",
+          "snow": { "center": { "x": 0, "y": 0, "z": -1 }, "size": { "x": 14, "y": 0, "z": 10 } }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_E",
+      "position": { "x": 4, "y": 0, "z": -14 },
+      "size": { "x": 6, "y": 4, "z": 6 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_E_01", "wall": "North", "offset": 0, "kind": "Fixed", "powered": false }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_Y_02", "b": "Socket_E_01" }
+  ],
+  "goal": { "roomId": "Room_E", "center": { "x": 0, "y": 0, "z": -1.5 }, "size": { "x": 2, "y": 2, "z": 2 } },
+  "signs": [],
+  "interactables": []
+}

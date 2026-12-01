@@ -56,6 +56,8 @@ namespace NullSpace.Puzzles
             public Dictionary<string, float> MirrorYaws;
             /// <summary>Ch6 §1.4: melted ice + melting progress (null in levels without ice).</summary>
             public SteamMeltRules.State Steam;
+            /// <summary>Ch6 P2 §6.5: every footprint trail, settled (null in levels without footprints).</summary>
+            public Dictionary<string, FootprintRules.State> Footprints;
 
             public static RestorePoint Capture(string kind, RoomGraphManager graph, PlayerMotor player,
                 PlayerCamera camera, ActionCounters counters)
@@ -73,6 +75,7 @@ namespace NullSpace.Puzzles
                     if (body != null) point.Bodies.Add(body, body.TakeSnapshot());
                 point.MirrorYaws = MirrorSystem.Find()?.CaptureYaws();
                 point.Steam = SteamSystem.Find()?.CaptureState();
+                point.Footprints = FootprintSystem.Find()?.CaptureState();
                 return point;
             }
         }

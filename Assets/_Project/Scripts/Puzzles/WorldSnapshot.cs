@@ -82,6 +82,19 @@ namespace NullSpace.Puzzles
             public string roomId;
         }
 
+        /// <summary>
+        /// Ch6 P2 §6.4 a settled footprint trail (additive, still version 4): phase "Recorded" | "Held" | "Broken" and
+        /// the print path centres as room-local x, z pairs. Trails not listed are empty.
+        /// </summary>
+        [Serializable]
+        public sealed class FootprintData
+        {
+            public string id;
+            public string roomId;
+            public string phase;
+            public List<float> points = new List<float>();
+        }
+
         public int version = CurrentVersion;
         public string levelId;
         public string layoutHash;
@@ -113,6 +126,8 @@ namespace NullSpace.Puzzles
         public List<string> latched = new List<string>();
         /// <summary>Ch6 §1.4 (v4): ids of the melted ice blocks, sorted. Older files = none melted.</summary>
         public List<string> melted = new List<string>();
+        /// <summary>Ch6 P2 §6.4 (additive, still v4): settled footprint trails, sorted by id. Older files = none.</summary>
+        public List<FootprintData> footprints = new List<FootprintData>();
 
         /// <summary>The saved time (an unreadable value reads as Day; <see cref="ValidateMechanics"/> rejects it).</summary>
         public TimeOfDay Time => LevelTime.TryParse(time, out TimeOfDay t) ? t : TimeOfDay.Day;
@@ -254,6 +269,13 @@ namespace NullSpace.Puzzles
             melted.Sort(StringComparer.Ordinal);
         }
 
+        /// <summary>Ch6 P2 §6.4: replaces only <see cref="footprints"/> (sorted by id); null = no trails.</summary>
+        public void RecordFootprints(IEnumerable<FootprintData> trails)
+        {
+            footprints = trails != null ? trails.Where(t => t != null && !string.IsNullOrEmpty(t.id)).ToList() : new List<FootprintData>();
+            footprints.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        }
+
         /// <summary>
         /// Ch5 §3.3 (v2): replaces only <see cref="mirrors"/> (sorted by id), leaving scales and figures as they are, so
         /// each mechanism's runtime records its own part. Null = none.
@@ -350,6 +372,20 @@ namespace NullSpace.Puzzles
                 if (!known) throw new FormatException($"World snapshot names unknown ice '{id}'.");
                 if (!seen.Add("ice " + id)) throw new FormatException($"World snapshot lists ice '{id}' twice.");
             }
+            // Ch6 P2 §6.4: known trails in their own room, a settled phase, whole x / z pairs, each id once.
+            foreach (FootprintData trail in footprints ?? new List<FootprintData>())
+            {
+                (RoomLayout trailRoom, FootprintLayout trailLayout) = layout.FindFootprints(trail?.id);
+                if (trailLayout == null) throw new FormatException($"World snapshot names unknown footprints '{trail?.id}'.");
+                if (trailRoom.roomId != trail.roomId)
+                    throw new FormatException($"World snapshot puts footprints '{trail.id}' in room '{trail.roomId}' (it is in '{trailRoom.roomId}').");
+                if (trail.phase != nameof(FootprintPhase.Recorded) && trail.phase != nameof(FootprintPhase.Held) && trail.phase != nameof(FootprintPhase.Broken))
+                    throw new FormatException($"World snapshot footprints '{trail.id}' has phase '{trail.phase}' (Recorded | Held | Broken).");
+                int n = trail.points?.Count ?? 0;
+                if (n == 0 || n % 2 != 0 || n > 2 * FootprintRules.MaxPrints)
+                    throw new FormatException($"World snapshot footprints '{trail.id}' has {n} coordinates (x, z pairs, 1–{FootprintRules.MaxPrints} prints).");
+                if (!seen.Add("footprints " + trail.id)) throw new FormatException($"World snapshot lists footprints '{trail.id}' twice.");
+            }
             // Ch5_Night_Amendment §4.8
             if (!LevelTime.TryParse(time, out TimeOfDay saved))
                 throw new FormatException($"World snapshot has unknown time '{time}' (Day | Night).");
@@ -425,6 +461,7 @@ namespace NullSpace.Puzzles
             snapshot.nightStars ??= new List<string>();
             snapshot.latched ??= new List<string>();
             snapshot.melted ??= new List<string>();
+            snapshot.footprints ??= new List<FootprintData>();
             return snapshot;
         }
 
@@ -560,6 +597,10 @@ namespace NullSpace.Puzzles
                 foreach (string id in latched) if (Latch(id)) lines.Add($"latched {id}");
             if (melted != null)
                 foreach (string id in melted) if (Ice(id)) lines.Add($"melted {id}"); // Ch6 §1.4 (v4)
+            if (footprints != null) // Ch6 P2 §6.4 (only levels with footprints write any)
+                foreach (FootprintData trail in footprints)
+                    if (trail != null && Room(trail.roomId))
+                        lines.Add($"footprints {trail.id} {trail.phase} prints={(trail.points?.Count ?? 0) / 2}");
             foreach (BoxData box in boxes)
                 if (Box(box.id))
                 {
