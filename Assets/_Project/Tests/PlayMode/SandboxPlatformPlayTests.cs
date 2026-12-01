@@ -268,6 +268,245 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(PlatformSystem.AnyMoving);
         }
 
+        // ---------------------------------------------------------------- platform review 2026-12-01 (findings 1–3)
+
+        static RoomShell RoomR => Graph.Rooms.First(r => r.RoomId == "Room_R");
+        static MovingPlatform InR => P("Plat_R_1");
+
+        /// <summary>Into room R; the player and Box_P_1 stand on Plat_R_1 (world x −13.75…−12.25, z ±0.75) at its current stop.</summary>
+        IEnumerator TwoRidersOnPlatR()
+        {
+            yield return WalkTo(new Vector3(-5f, 0f, 0f), 0.3f, 10f);
+            yield return WalkThrough(new Vector3(-12f, 0f, 0f), Traversal.TraversalCount + 1);
+            Assert.AreEqual("Room_R", RoomName);
+            float top = Top(InR);
+            Motor.Teleport(new Vector3(-12.62f, top + 0.01f, 0.35f), Quaternion.identity);
+            Box("Box_P_1").PlaceSaved(new Vector3(-13.4f, top + 0.21f, -0.4f), Quaternion.identity, RoomR);
+            yield return WaitSeconds(0.5f);
+            Assert.AreSame(InR, Motor.GroundSurface, "player on Plat_R_1");
+            Assert.AreSame(InR, Box("Box_P_1").GroundSurface, "box on Plat_R_1");
+        }
+
+        /// <summary>
+        /// Finding 1: a restore point taken halfway, Undo after the platform arrived. The platform comes back to the
+        /// offset of the point (not its target stop) and goes on, so both riders are where they were relative to it.
+        /// </summary>
+        IEnumerator UndoHalfway(int from, int to)
+        {
+            yield return Begin();
+            InR.Snap(from);
+            yield return TwoRidersOnPlatR();
+            MovableBody box = Box("Box_P_1");
+            InR.SetTarget(to);
+            float mid = 0.5f * (InR.Motion.StopOffset(0) + InR.Motion.StopOffset(1));
+            yield return WaitUntil(() => to > from ? InR.Motion.Offset > mid : InR.Motion.Offset < mid, 3f);
+            float half = InR.Motion.Offset;
+            Puzzle.PushRestorePoint("test");
+            Vector3 deck = InR.transform.position;
+            Vector3 playerRel = Motor.transform.position - deck, boxRel = box.transform.position - deck;
+            yield return WaitUntil(() => !InR.IsMoving, 4f);
+            Assert.AreEqual(to, InR.Motion.StopIndex);
+
+            float atUndo = float.NaN;
+            Vector3 playerAt = default, boxAt = default;
+            System.Action seen = () =>
+            {
+                atUndo = InR.Motion.Offset;
+                playerAt = Motor.transform.position - InR.transform.position;
+                boxAt = box.transform.position - InR.transform.position;
+            };
+            Puzzle.Undone += seen;
+            try
+            {
+                int undos = Puzzle.UndoCount;
+                Puzzle.RequestUndo();
+                yield return WaitUntil(() => Puzzle.UndoCount > undos, 3f);
+            }
+            finally { Puzzle.Undone -= seen; }
+            Assert.AreEqual(half, atUndo, 1e-3f, "Undo: the platform is where it was at the point, not on its target stop");
+            Assert.Less((playerAt - playerRel).magnitude, 0.02f, $"player where it was on the deck ({playerAt} vs {playerRel})");
+            Assert.Less((boxAt - boxRel).magnitude, 0.02f, $"box where it was on the deck ({boxAt} vs {boxRel})");
+
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && !InR.IsMoving, 5f);
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual(to, InR.Motion.StopIndex, "goes on to the stop it was heading for");
+            deck = InR.transform.position;
+            Assert.Less((Motor.transform.position - deck - playerRel).magnitude, 0.03f, "player rode it to the stop");
+            Assert.Less((box.transform.position - deck - boxRel).magnitude, 0.03f, "box rode it to the stop");
+            Assert.IsTrue(Motor.IsGrounded && box.IsGrounded);
+            Assert.AreSame(InR, Motor.GroundSurface);
+            Assert.AreSame(InR, box.GroundSurface);
+        }
+
+        [UnityTest]
+        public IEnumerator Undo_HalfwayUp_RestoresPlatformAndBothRidersTogether() => UndoHalfway(0, 1);
+
+        [UnityTest]
+        public IEnumerator Undo_HalfwayDown_RestoresPlatformAndBothRidersTogether() => UndoHalfway(1, 0);
+
+        /// <summary>A test platform (not in the level): 0.10 m thick along +X, 1 m square, 0.05 m over the floor at z −2.7.</summary>
+        static MovingPlatform MakeThinPlatform(float speed)
+        {
+            var go = new GameObject("Plat_Test");
+            go.SetActive(false);
+            go.AddComponent<BoxCollider>().size = new Vector3(0.1f, 1f, 1f);
+            go.AddComponent<Rigidbody>();
+            var p = go.AddComponent<MovingPlatform>();
+            p.Configure("Plat_Test", "Room_P", new Vector3(-5f, 0.55f, -2.7f), Vector3.right, new[] { 0f, 6f }, 0, speed, null);
+            go.SetActive(true);
+            p.enabled = false; // stepped by hand only
+            return p;
+        }
+
+        /// <summary>A 0.20 m box (not in the level) standing on the floor at x, z −2.7.</summary>
+        static MovableBody MakeThinBox(float x)
+        {
+            var go = new GameObject("Box_Test");
+            go.SetActive(false);
+            go.AddComponent<BoxCollider>().size = Vector3.one * 0.2f;
+            go.AddComponent<Rigidbody>();
+            var body = go.AddComponent<MovableBody>();
+            body.Configure("Box_Test", 0.2f, Graph);
+            go.transform.position = new Vector3(x, 0.1005f, -2.7f);
+            go.SetActive(true);
+            Physics.SyncTransforms();
+            return body;
+        }
+
+        /// <summary>
+        /// Finding 2: at 4 m/s a 0.1 s frame moves the 0.10 m platform 0.40 m; a 0.20 m box 0.01 m ahead is inside its
+        /// path, though neither the start nor the end overlaps it. <paramref name="forward"/> = toward +X (else −X).
+        /// </summary>
+        IEnumerator LongFrame(bool forward, float dt)
+        {
+            yield return Begin();
+            BoxAway();
+            Motor.Teleport(new Vector3(0f, 0f, -5.2f), Quaternion.identity);
+            MovingPlatform p = MakeThinPlatform(4f);
+            MovableBody box = null;
+            try
+            {
+                if (!forward) p.Snap(1);
+                p.SetTarget(forward ? 1 : 0);
+                for (int i = 0; i < 24; i++) p.Step(1f / 60f);
+                Assert.AreEqual(forward ? 4f : -4f, p.Motion.Velocity, 1e-3f, "at cruise speed");
+                float front = p.transform.position.x + (forward ? 0.05f : -0.05f);
+                box = MakeThinBox(front + (forward ? 0.11f : -0.11f));
+                yield return null;
+                Vector3 travel = p.Travel;
+                float offset = p.Motion.Offset;
+                for (float t = 0f; t < 0.1f - 1e-5f; t += dt) p.Step(dt);
+                Assert.AreEqual("box:Box_Test", p.BlockedBy, $"waits for the box in its path (dt {dt})");
+                Assert.IsTrue(p.IsBlocked);
+                float stopAt = Mathf.Abs(p.Motion.Offset - offset);
+                Assert.Less(stopAt, 0.011f + 1e-4f, "never past the box's near face");
+                Assert.Less(Mathf.Abs(Vector3.Dot(p.Travel - travel, Vector3.right) - (p.Motion.Offset - offset)), 1e-4f, "Travel = what it moved");
+                if (dt >= 0.1f) Assert.AreEqual(offset, p.Motion.Offset, 1e-6f, "one long frame: no motion at all");
+
+                box.transform.position += new Vector3(0f, 0f, 3f); // out of the way
+                Physics.SyncTransforms();
+                p.Step(1f / 60f);
+                p.Step(1f / 60f);
+                Assert.IsNull(p.BlockedBy, "goes on once clear");
+                Assert.AreNotEqual(offset, p.Motion.Offset);
+            }
+            finally
+            {
+                Object.Destroy(p.gameObject);
+                if (box != null) Object.Destroy(box.gameObject);
+            }
+        }
+
+        [UnityTest] public IEnumerator AntiCrush_LongFrame_Forward_SweepsThePath() => LongFrame(true, 0.1f);
+        [UnityTest] public IEnumerator AntiCrush_LongFrame_Backward_SweepsThePath() => LongFrame(false, 0.1f);
+        [UnityTest] public IEnumerator AntiCrush_60fps_Forward_Control() => LongFrame(true, 1f / 60f);
+        [UnityTest] public IEnumerator AntiCrush_60fps_Backward_Control() => LongFrame(false, 1f / 60f);
+
+        /// <summary>Finding 3a: pausing (zero-length steps) keeps the wait as it is; resuming does not count or announce it again.</summary>
+        [UnityTest]
+        public IEnumerator Blocked_ThenPaused_KeepsTheWait_NoSecondBlock()
+        {
+            yield return Begin();
+            Overhang.Snap(1);
+            Box("Box_P_1").PlaceSaved(new Vector3(-3f, 0.25f, 3f), Quaternion.identity, RoomP);
+            yield return WaitSeconds(0.5f);
+            Overhang.SetTarget(0);
+            yield return WaitUntil(() => Overhang.IsBlocked, 4f);
+            // It inches on for a few frames (each fresh eased step may still fit the gap: blocked / resume / blocked);
+            // pause only once the wait has settled.
+            int settled = -1;
+            float quiet = RobotTime + 0.5f, until = RobotTime + 4f;
+            while (RobotTime < until && RobotTime < quiet)
+            {
+                if (Overhang.BlockCount != settled) { settled = Overhang.BlockCount; quiet = RobotTime + 0.5f; }
+                yield return null;
+            }
+            Assert.IsTrue(Overhang.IsBlocked);
+            Assert.AreEqual("box:Box_P_1", Overhang.BlockedBy);
+            int count = Overhang.BlockCount, changes = 0;
+            float offset = Overhang.Motion.Offset;
+            System.Action<MovingPlatform, bool> changed = (_, __) => changes++;
+            Overhang.BlockedChanged += changed;
+            try
+            {
+                Time.timeScale = 0f;
+                for (int i = 0; i < 6; i++)
+                {
+                    yield return null;
+                    Assert.IsTrue(Overhang.IsBlocked, "paused: still waiting");
+                    Assert.AreEqual("box:Box_P_1", Overhang.BlockedBy);
+                }
+                Time.timeScale = 1f;
+                for (int i = 0; i < 10; i++) yield return null;
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                Overhang.BlockedChanged -= changed;
+            }
+            Assert.AreEqual(count, Overhang.BlockCount, "the same wait is not counted again");
+            Assert.AreEqual(0, changes, "nor announced again");
+            Assert.AreEqual(offset, Overhang.Motion.Offset, 1e-6f);
+            Assert.AreEqual("box:Box_P_1", Overhang.BlockedBy);
+        }
+
+        /// <summary>Finding 3b: blocked on its very first step, then sent back to the stop it stands on: no wait is left behind.</summary>
+        [UnityTest]
+        public IEnumerator BlockedAtTheStart_RetargetToThatStop_ClearsTheWait()
+        {
+            yield return Begin();
+            BoxAway();
+            Motor.Teleport(new Vector3(0f, 0f, -5.2f), Quaternion.identity);
+            // 4 m/s: the first eased step is 4.4 mm, more than the 1 mm gap plus the 2 mm check tolerance.
+            MovingPlatform p = MakeThinPlatform(4f);
+            MovableBody box = null;
+            try
+            {
+                box = MakeThinBox(p.transform.position.x + 0.05f + 0.101f);
+                yield return null;
+                p.SetTarget(1);
+                p.Step(1f / 60f);
+                Assert.AreEqual("box:Box_Test", p.BlockedBy, "blocked at once");
+                Assert.AreEqual(0f, p.Motion.Offset);
+                bool? last = null;
+                p.BlockedChanged += (_, blocked) => last = blocked;
+                p.SetTarget(0);
+                Assert.IsFalse(p.IsBlocked, "back on its stop: not waiting");
+                Assert.IsNull(p.BlockedBy);
+                Assert.AreEqual(false, last, "the look is told to stop waiting");
+                int count = p.BlockCount;
+                for (int i = 0; i < 5; i++) p.Step(1f / 60f);
+                Assert.AreEqual(0f, p.Motion.Offset, "no late motion");
+                Assert.IsFalse(p.IsMoving);
+                Assert.AreEqual(count, p.BlockCount);
+            }
+            finally
+            {
+                Object.Destroy(p.gameObject);
+                if (box != null) Object.Destroy(box.gameObject);
+            }
+        }
+
         [UnityTest]
         public IEnumerator Autoplay_MainSolution_Passes()
         {

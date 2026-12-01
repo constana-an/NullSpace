@@ -77,6 +77,21 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>
+        /// Puts it back at <paramref name="offset"/> (clamped to the stops' range) at rest, heading for
+        /// <paramref name="target"/> (Undo of a point taken halfway, P2 §8.0.7): it eases off again from there.
+        /// </summary>
+        public void Restore(float offset, int target)
+        {
+            if (target < 0 || target >= m_Stops.Length) throw new ArgumentOutOfRangeException(nameof(target));
+            if (float.IsNaN(offset)) throw new ArgumentOutOfRangeException(nameof(offset));
+            float lo = Math.Min(m_Stops[0], m_Stops[m_Stops.Length - 1]), hi = Math.Max(m_Stops[0], m_Stops[m_Stops.Length - 1]);
+            Target = target;
+            Offset = Math.Max(lo, Math.Min(hi, offset));
+            Velocity = 0f;
+            IsBlocked = false;
+        }
+
+        /// <summary>
         /// The step it would take in <paramref name="dt"/>: the offset change (m, signed) and the velocity after it.
         /// Speed follows <c>min(cruise, sqrt(2·a·distance))</c> toward the target (so it eases into the stop), changing by at
         /// most <c>a·dt</c>; a step that would reach or pass the target lands exactly on it with zero velocity.

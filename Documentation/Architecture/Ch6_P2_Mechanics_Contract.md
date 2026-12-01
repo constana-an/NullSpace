@@ -302,7 +302,7 @@ public interface IShojiPresenter
 - 由外部驱动：`MovingPlatform.SetTarget(stop)`。关卡数据里可以写 `drivenBy`（压板 / 感光板 id：激活 = 最后一个停靠位，未激活 = 停靠位 0，每帧按电平驱动）；④ 的雪斗用同一个电平规则（满 = 最后一停）。③ 自己决定怎么驱动。
 - 只平移，不旋转台面。
 - 防夹只看**玩家胶囊**和**箱子**（`MovableBody`）；台面对其他固定几何本来就由校验保证不会撞上。
-- Undo 记录的是**目标停靠位**（正在移动的台面恢复后直接在目的地，不重放半程）；Reset、区域重置、读档都**瞬移**到对应停靠位。移动中算 Busy：不写检查点，不判困死。
+- Undo 记录的是**当前偏移 + 目标停靠位**（2026-12-01 改，代码审查发现 1；lead 定（2026-12-01，用户授权））：恢复时台面回到撤销点那一刻的偏移、速度为 0，再继续驶向当时的目标；恢复本身不增加 `Travel`。乘客和台面来自同一时刻，所以半程撤销后乘客仍站在台面上原来的位置。（原来只记目标停靠位：台面瞬移到目的地，乘客却按半程的世界坐标回来，上行会嵌进台面，下行会悬空。）Reset、区域重置、读档仍然**瞬移**到对应停靠位，`WorldSnapshot` 格式不变。移动中算 Busy：不写检查点，不判困死。
 
 ### 8.0.3 数据（房间级 `platforms` 数组）
 ```json
@@ -318,7 +318,8 @@ public interface IShojiPresenter
 - `Puzzles/MovingPlatform`（`[DefaultExecutionOrder(-100)]`，在玩家 0、箱子 10 之前）：`BoxCollider` + 运动学 `Rigidbody`，挂在 `RoomRoot/InteractionPoints/Platform_<id>`，随壳转。纯逻辑 `Puzzles/PlatformMotion`（速度 = `min(巡航, √(2a·剩余距离))`，每步变化 ≤ a·dt，到达或越过目标的那一步精确落在停靠位、速度 0）。壳在转（`IsBusy`）时不步进。
 - 承载接口 `Puzzles/IMovingSurface`（`Travel`：世界系累计位移，单调；`Velocity`）+ 注册表 `MovingSurfaces`（没有任何台面时 `Of(collider)` 直接返回 null）。
 - `Puzzles/PlatformSystem`（场景对象 `Platforms`，`[DefaultExecutionOrder(-110)]`）：接 `drivenBy`、Presenter、四个状态出口。外观接口 `IPlatformPresenter`（Attach / SetMoving / SetBlocked），灰盒 `GreyboxPlatformPresenter`（程序合成的低频嗡声；被挡时台面红闪）。
-- **防夹**（`MovingPlatform.CrushCheck`）：对本步位移 d，① 站在台面上的玩家（`PlayerMotor.GroundSurface == 台面`）把胶囊平移 d 后做 OverlapCapsule（半径减 2 mm），② 台面上的箱子同样做 OverlapBox，③ 台面本身平移 d 后与**不在台面上**的玩家胶囊 / 箱子求交；任何一项命中就 `Block()`（速度归零、原地等），每次进入被挡状态记一行日志，清除后恢复。
+- **防夹**（`MovingPlatform.CrushSweep` → `CrushCheck`）：一步的位移按 `SweepStep` = 0.04 m 细分，每一小段的终点都查一次（2026-12-01，代码审查发现 2：原来只查终点，4 m/s、0.1 s 的长帧一步 0.4 m，会整个越过 0.2 m 的箱子）；0.04 m 小于最薄台面（0.1 m）的一半，所以任何台面 / 箱子 / 胶囊都不会被跳过。对每一小段位移 d，① 站在台面上的玩家（`PlayerMotor.GroundSurface == 台面`）把胶囊平移 d 后做 OverlapCapsule（半径减 2 mm），② 台面上的箱子同样做 OverlapBox，③ 台面本身平移 d 后与**不在台面上**的玩家胶囊 / 箱子求交；任何一项命中就 `Block()`（速度归零、原地等，这一帧一点也不动），每次进入被挡状态记一行日志，清除后恢复。
+- **暂停与改目标**（2026-12-01，代码审查发现 3）：步长为 0（暂停、`timeScale` 0）的一步什么都不改，等待状态原样保留，恢复后不会重复计数、重复广播。在停靠位上第一步就被挡、随后目标被改回这个停靠位时，等待状态清除（`event=unblocked`、`BlockedChanged(false)`，外观停止红闪）。
 
 ### 8.0.5 `PlayerMotor` 的改动（共享运行时；P2 总原则"不改 PlayerMotor"在这里**有意破例**，lead 授权）
 只加不改；关卡里没有台面时行为逐帧相同（`MovingSurfaces.Count == 0` → 承载路径整段跳过；没有新的序列化字段，所以旧场景、`PF_Player.prefab` 不变）：
@@ -332,7 +333,7 @@ public interface IShojiPresenter
 `RoomRotationTransaction` 的拒绝枚举末尾加 `PlatformMoving`（只追加，原顺序不变）：在占用者检查之后判断"本房间（壳的子物体）里有台面正在移动"，房间里没人时也判一次。HUD 文案键 `rotate.reject.platformMoving`（+ `.more`）。
 
 ### 8.0.7 Reset / Undo / 检查点
-`PuzzleDirector` 的调用顺序：Steam → Footprints → Shoji → **Platforms → Snow**，都在箱子之前（箱子恢复时台面已经就位）。`UndoHistory.RestorePoint.Platforms`（id → 目标停靠位）；`WorldSnapshot.platforms`（`{id, roomId, stop}`，仍是 v4，旧档 = 初始停靠位）；`CheckpointDirector.Busy` 与 `StuckDetector.Busy` 加 `PlatformSystem.AnyMoving`。
+`PuzzleDirector` 的调用顺序：Steam → Footprints → Shoji → **Platforms → Snow**，都在箱子之前（箱子恢复时台面已经就位）。`UndoHistory.RestorePoint.Platforms`（id → `PlatformSystem.Pose`：偏移 + 目标停靠位，见 §8.0.2）；`SnowSystem.RestoreState` 之后的 `SyncBuckets` 和 `WaterSystem` 的浮台按恢复的状态重设目标，与撤销点记下的目标一致；`WorldSnapshot.platforms`（`{id, roomId, stop}`，仍是 v4，旧档 = 初始停靠位）；`CheckpointDirector.Busy` 与 `StuckDetector.Busy` 加 `PlatformSystem.AnyMoving`。
 
 ### 8.0.8 沙盒 `Sandbox_Platform_01`（不进 `Chapters.json`，灰盒）
 房间 P（12×5×12）：北边 1.6 m 台阶（高于 1.0 m 跳跃上限）上是 EXIT；`Plat_P_1`（3×0.2×3.5，0 → 1.4 m，由西南的压板 `Plate_P_1` 驱动）；它南边一块 0.9 m 的踏步；0.4 m 箱子 `Box_P_1`（小到不能当台阶：放在地上或台面上都够不到 1.6 m）。主解：把箱子推上压板 → 台面升起 → 上踏步 → 跳上升起的台面 → 往北走上台阶。另有不受驱动的 `Plat_P_2`（0 → 1.6 m）在一根底面 3.2 m 的横梁下，测"人被夹"和"箱子被压"；西侧可旋转立方体 R 里有 `Plat_R_1`，测 ROTATE 拒绝。
@@ -344,6 +345,13 @@ public interface IShojiPresenter
 ### 8.0.10 已知限制
 - 站在"台面上的箱子"上的玩家**不被承载**（玩家的表面是箱子，不是台面；箱子的防夹会把上升挡住）。③ 如需叠放，要让 `MovableBody` 也实现 `IMovingSurface`。
 - 防夹只防"台面把人 / 箱子压进固定几何"；台面侧面把人推开（水平轴台面）目前也按"挡住就等"处理，不推人。
+- 以下来自 2026-12-01 代码审查（`Documentation/Reports/Review_Ch6_Platforms_2026-12-01.md`），**只做了代码阅读，没有实测**，这次没有修：
+  - 发现 4（中）：玩家和箱子同站一块水平移动的台面时，台面（−100）先动，玩家（0）先跟上，箱子（10）后跟上；玩家这一步的碰撞查询看到的是箱子的旧位置。两者贴近、台面朝箱子方向移动时，可能出现一帧错误的去穿透 / 推箱。
+  - 发现 5（中）：到站时间和起跳继承的速度随帧率变化（同一台面 15 / 60 / 240 fps 到站约 1.53 / 1.60 / 1.62 s，起跳读的是帧末速度）；超过 0.1 s 的帧，台面和玩家丢掉多出的时间，雪斗却按原始 dt 装雪。
+  - 发现 6（低）：雪斗和压板读的是台面 / 压板上一帧的状态，斗和绳的外观比台面晚一帧。
+  - 发现 7（低）：雪系统在什么都没变时每帧仍重新分配流向集合和列表。
+  - 不为这些改 `PlayerMotor` 或执行顺序。
+- 被挡后会**往前挪几下**（2026-12-01 写暂停测试时实测，`Sandbox_Platform_01` 的 `Plat_P_2` 下降压到 0.4 m 箱子：被挡于偏移 0.42 → 恢复 → 0.41 → 恢复 → 0.40 → 停住）：被挡时速度归零，下一帧从 0 缓起的第一小步还塞得进剩下的间隙，于是"恢复 / 被挡"交替几次，每次都记一次 `BlockCount`、广播一次 `BlockedChanged`，外观红闪会断续几帧，约 0.5 s 内停稳。与暂停无关，没有修；要修可以给"恢复"加一点余量（只有前方空出 ≥ 2 cm 才恢复）。
 
 ## 8. 积雪配重（④）
 
