@@ -164,6 +164,93 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(lift.IsAtTop, "out of D1 the slab goes back down");
         }
 
+        /// <summary>
+        /// c5-p0 P0-3: with reduced motion the lift never shows the 20 m ride: the feet stay at the start while the screen
+        /// is not yet black and are at the end once it clears again; it arrives where the normal ride does, out of stasis,
+        /// same room and time of day; a second Interact during the ride does nothing; a pause holds it; going back down is
+        /// the same; Reset Puzzle mid-ride leaves no ride, stasis or black screen behind.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator I6_D1ReturnLift_ReducedMotion_FadesInsteadOfRiding()
+        {
+            yield return LoadAndSettle();
+            RotationComfort comfort = ComfortSettings.Rotation;
+            ComfortSettings.Rotation = RotationComfort.ReducedMotion;
+            try
+            {
+                var lift = Object.FindAnyObjectByType<D1ReturnLift>();
+                Vector3 slab = new Vector3(11f, -19.96f, -23.7f);
+                Motor.Teleport(slab, Quaternion.identity);
+                yield return WaitSeconds(0.5f);
+                Latch("D3_Sensor");
+                yield return null;
+                TimeOfDay before = Now;
+                float pitch = Camera.Pitch;
+
+                IEnumerator Ride(float fromY, float toY, string step, bool pauseMidway)
+                {
+                    Assert.IsTrue(lift.CanInteract, $"{step}: can ride");
+                    int rides = lift.RideCount;
+                    lift.Interact();
+                    lift.Interact(); // a second press during the ride does nothing
+                    Assert.AreEqual(rides + 1, lift.RideCount, $"{step}: one ride");
+                    Assert.IsTrue(lift.IsMoving && lift.LastRideReduced, $"{step}: the reduced path");
+                    float t = 0f;
+                    bool paused = false;
+                    while (lift.IsMoving && t < 3f)
+                    {
+                        float y = Motor.FeetPosition.y;
+                        bool atStart = Mathf.Abs(y - fromY) < 0.2f, atEnd = Mathf.Abs(y - toY) < 0.2f;
+                        Assert.IsTrue(atStart || atEnd, $"{step}: never in between (feet y {y:F2} at {t:F2} s)");
+                        if (atEnd) Assert.Greater(Puzzle.FadeAlpha, 0.8f, $"{step}: placed in the black (at most a frame or two into the fade-in)");
+                        if (pauseMidway && !paused && t > 0.1f)
+                        {
+                            paused = true;
+                            GamePause.Pause();
+                            yield return WaitSeconds(0.6f); // real time; the game clock stands still
+                            Assert.IsTrue(lift.IsMoving, $"{step}: a pause holds the ride");
+                            Assert.AreEqual(fromY, Motor.FeetPosition.y, 0.2f, $"{step}: still at the start while paused");
+                            GamePause.Resume();
+                        }
+                        yield return null;
+                        t += Time.deltaTime;
+                    }
+                    Assert.IsFalse(lift.IsMoving, $"{step}: arrived");
+                    Assert.Less(t, 0.6f, $"{step}: a short fade, not the {D1ReturnLift.TravelSeconds} s ride");
+                    Assert.IsFalse(Motor.InStasis, $"{step}: out of stasis");
+                    Assert.AreEqual(toY, Motor.FeetPosition.y, 0.15f, $"{step}: feet at the other end");
+                    yield return WaitUntil(() => Puzzle.FadeAlpha <= 0f, 2f);
+                    yield return WaitSeconds(0.4f);
+                    Assert.AreEqual(toY, Motor.FeetPosition.y, 0.15f, $"{step}: stands there (no fall)");
+                    Assert.AreEqual("Room_D1", RoomName, $"{step}: still in D1");
+                    Assert.AreEqual(before, Now, $"{step}: the ride does not change the time of day");
+                    Assert.AreEqual(pitch, Camera.Pitch, 0.5f, $"{step}: no pitch change");
+                }
+
+                yield return Ride(-19.96f, 0f, "up", pauseMidway: true);
+                Assert.IsTrue(lift.IsAtTop);
+                yield return Ride(0f, -19.96f, "down", pauseMidway: false);
+                Assert.IsFalse(lift.IsAtTop);
+
+                // Reset Puzzle in the middle of a ride
+                lift.Interact();
+                yield return null;
+                Assert.IsTrue(lift.IsMoving);
+                Puzzle.RequestReset();
+                yield return WaitUntil(() => !Puzzle.ResetPending && Puzzle.State == PuzzleState.Playing, 4f);
+                yield return WaitSeconds(0.8f);
+                Assert.IsFalse(lift.IsMoving, "reset: no ride left");
+                Assert.IsFalse(lift.IsAtTop, "reset: the slab is at the bottom");
+                Assert.IsFalse(Motor.InStasis, "reset: out of stasis");
+                Assert.AreEqual(0f, Puzzle.FadeAlpha, 1e-3f, "reset: no black screen left");
+            }
+            finally
+            {
+                if (GamePause.IsPaused) GamePause.Resume();
+                ComfortSettings.Rotation = comfort;
+            }
+        }
+
         [UnityTest, Timeout(300000)]
         public IEnumerator TimeKeeps_PitReturn_Respawn_ZoneReset_CheckpointLoadRestoresNight()
         {
