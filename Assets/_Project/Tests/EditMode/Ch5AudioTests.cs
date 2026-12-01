@@ -220,5 +220,29 @@ namespace NullSpace.Tests.EditMode
                 }
             }
         }
+
+        /// <summary>c5-p0 P1-3: a full music pool releases its oldest voice briefly instead of cutting it, and never steals
+        /// a voice that is already being released.</summary>
+        [Test]
+        public void MusicVoicePool_FreeFirst_ThenOldestNotAlreadyReleasing()
+        {
+            int i = MonumentMusicDirector.ChooseVoiceSlot(new[] { false, true, true }, new[] { 5f, 1f, 9f }, new bool[3], out bool steal);
+            Assert.AreEqual(1, i);
+            Assert.IsFalse(steal, "a free slot is used as is");
+
+            i = MonumentMusicDirector.ChooseVoiceSlot(new bool[3], new[] { 5f, 1f, 9f }, new bool[3], out steal);
+            Assert.AreEqual(2, i, "full: the oldest");
+            Assert.IsTrue(steal, "full: released first, not cut");
+
+            i = MonumentMusicDirector.ChooseVoiceSlot(new bool[3], new[] { 5f, 1f, 9f }, new[] { false, false, true }, out steal);
+            Assert.AreEqual(0, i, "the oldest is already releasing: the next oldest");
+            Assert.IsTrue(steal);
+
+            i = MonumentMusicDirector.ChooseVoiceSlot(new bool[2], new[] { 5f, 1f }, new[] { true, true }, out steal);
+            Assert.AreEqual(-1, i, "everything releasing: wait");
+            Assert.IsFalse(steal);
+            Assert.Greater(MonumentMusicDirector.StealReleaseSeconds, 0.02f, "long enough not to click");
+            Assert.Less(MonumentMusicDirector.StealReleaseSeconds, 0.15f, "short enough not to blur the rhythm");
+        }
     }
 }
