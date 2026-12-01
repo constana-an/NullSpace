@@ -128,8 +128,8 @@ reap() {
 }
 
 # ---- level solver tests (pure Python): run beside Unity, reported at the end ----
-# Only when level data / the solver changed in the working tree, or with SOLVER=1 (milestones). The whole suite
-# is 486 tests / ~86 min single-threaded (2026-11-27) and the run waits for it.
+# Only when level data / the solver changed in the working tree, or with SOLVER=1 (milestones).
+# The suite runs in parallel and verify waits for it.
 SOLVER_PID=""
 RUN_SOLVER="${SOLVER:-}"
 [ "$MODE" = generate ] && RUN_SOLVER=0
@@ -149,7 +149,7 @@ if [ "$RUN_SOLVER" = 1 ] && [ -z "${SOLVER_PYTHON:-}" ]; then
   echo "[verify] solver: no python3 with numpy found (set SOLVER_PYTHON)"; exit 1
 fi
 if [ "$RUN_SOLVER" = 1 ] && ls Tools/LevelSolver/tests/test_*.py >/dev/null 2>&1; then
-  (cd Tools/LevelSolver && "$SOLVER_PYTHON" -m unittest discover -s tests -q) >Logs/solver-tests.log 2>&1 & SOLVER_PID=$!
+  (cd Tools/LevelSolver && "$SOLVER_PYTHON" run_tests.py) >Logs/solver-tests.log 2>&1 & SOLVER_PID=$!
 fi
 solver_report() {
   [ -z "$SOLVER_PID" ] && return 0
