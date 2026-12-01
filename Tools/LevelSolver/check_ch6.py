@@ -21,7 +21,7 @@ ICE_FLOOR_KEYS = ('id', 'face', 'center', 'size')
 STANDING_DOOR_KEYS = ('id', 'center', 'facing', 'front', 'back')
 STANDING_DOOR_FACE_KEYS = ('socketId', 'kind', 'type', 'enabled', 'discovered', 'powered', 'passes', 'maxObjectSize')
 
-DEFAULT_MELT_SECONDS = 1.5   # LevelLayout.DefaultMeltSeconds
+DEFAULT_MELT_SECONDS = 4.0   # LevelLayout.DefaultMeltSeconds
 MIN_MELT_SECONDS = 0.25
 MAX_MELT_SECONDS = 5.0
 OPENING_EXTRUSION_DEPTH = 0.5

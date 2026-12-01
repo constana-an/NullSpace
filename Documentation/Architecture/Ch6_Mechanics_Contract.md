@@ -21,7 +21,7 @@
 ## 1. 热气穿门融冰（①）
 
 ### 1.1 规则（玩家视角）
-温泉边有**集汽口**，装在某扇门（通常是红门）旁边。这扇门**已连接且连接是通的**（两端都供电，同 `RoomGraph.IsOpen`）时，白汽从对面那扇门里冒出来。对面房间里，被**指定**给那扇门的**冰块**在持续受汽 `meltSeconds`（缺省 1.5 s，「待确认」）后融化消失，**融化是永久的**（只有 Reset Puzzle / 区域重置 / 读档能让它重新冻上）。热气中途断了（改接、断电），未完成的融化进度清零（「待确认」：清零比"累积"更好读、对求解器也更简单）。冰块是实心碰撞体：挡人、挡箱子、挡光、挡准星（注视发现不透过冰，「待确认」）。冰块消失后上面的人或箱子照常下落。热气只走一跳（从对面门出来就停，不再继续穿门）。玩家走路不受热气影响。
+温泉边有**集汽口**，装在某扇门（通常是红门）旁边。这扇门**已连接且连接是通的**（两端都供电，同 `RoomGraph.IsOpen`）时，白汽从对面那扇门里冒出来。对面房间里，被**指定**给那扇门的**冰块**在持续受汽 `meltSeconds`（缺省 **4.0 s**；原 1.5 s，2026-11-30 用户试玩嫌太快，看不到过程）后融化消失，**融化是永久的**（只有 Reset Puzzle / 区域重置 / 读档能让它重新冻上）。热气中途断了（改接、断电），未完成的融化进度清零（「待确认」：清零比"累积"更好读、对求解器也更简单）。冰块是实心碰撞体：挡人、挡箱子、挡光、挡准星（注视发现不透过冰，「待确认」）。冰块消失后上面的人或箱子照常下落。热气只走一跳（从对面门出来就停，不再继续穿门）。玩家走路不受热气影响。
 
 冰块有两种写法，覆盖概念稿里的两个用例：
 - **封门冰**（`seal`）：把一扇门 / 舱口的门洞整个填实（厚度与墙 / 板齐平）。"融开地板舱口，露出下层梯道"= 舱口本来就连着楼下，冰挡着；融了人就能走下去。
@@ -46,7 +46,7 @@
   {"id":"Ice_R_2","center":[1.5,0,0],"size":[1.2,0.6,1.2],"meltFrom":["Socket_R_01"]}
 ],
 // 关卡级（可选）
-"meltSeconds": 1.5
+"meltSeconds": 4.0
 ```
 | 字段 | 缺省 | 说明 |
 |---|---|---|
@@ -55,7 +55,7 @@
 | `seal` | 空 | 填实这扇门（必须是本房间的门）；与 `center/size` 二选一 |
 | `center` / `size` | — | 房间局部坐标（底面中心约定同 `GoalLayout.center`），轴对齐 |
 | `meltFrom` | 必填、非空 | 本房间的门；热气从其中任意一扇冒出即开始融化 |
-| `meltSeconds`（关卡级） | 1.5 | 范围 [0.25, 5] |
+| `meltSeconds`（关卡级） | 4.0（原 1.5，2026-11-30 改） | 范围 [0.25, 5] |
 
 校验（`LevelLayout.Validate`，消息形如 `Level 'Sandbox_SnowInn_Melt_01' room 'Room_R' ice 'Ice_R_1': …`）：
 - `steam` 只能用在 `kind` ∈ {Fixed, Reconfigurable} 的门上（「待确认」：Fold / Cut 不带汽）；`steam` 门不得 `concealed`。
@@ -81,7 +81,7 @@
 | `Puzzles/StuckSolver.cs` | 改（小） | 上估：所有冰视为**已融化**（永不误报） |
 | `Puzzles/CheckpointDirector.cs` | 不改 | 进行中的融化不阻止写盘（写的是"已融化集合"，进度丢弃） |
 
-蒸汽表现（灰盒）：从对面门洞冒出的白色粒子柱，永远朝世界上方（`-CellGravity`）飘，命名 `Steam_<socketId>`；接口 `ISteamPresenter { void SetFlowing(string exitSocketId, bool on); }`，缺省实现由玩法线给（URP Unlit 粒子），美术线之后替换。冰的融化进度用冰块的透明度 / 裂纹显示（灰盒：Ivory 偏蓝 + 进度变透明）。
+蒸汽表现（灰盒；2026-11-30 重做，原来的竖直白粒子柱被试玩读成阳光）：从对面门洞**下半部 / 门槛**涌出的灰白云团，先水平冲出约 1 m 再向 `-CellGravity` 上升，边飘边胀、翻滚、横向漂移、变淡，不发光；门框边有少量水汽；门口有 3D 嘶声循环。命名 `Steam_<socketId>`；接口 `ISteamPresenter { void SetFlowing(string exitSocketId, bool on); }`，缺省实现由玩法线给（URP Unlit 粒子），美术线之后替换。冰的融化进度（灰盒，`IceBlock`）：由霜白变成湿亮、半透明的蓝，表面裂纹逐条长出，从边缘缩小（底座冰向下塌），底面滴水、顶面冒小股水汽，嘎吱声和滴水越来越密，最后 20 % 轻微颤动；融化瞬间一团蒸汽 + 冰碴 + 碎裂声，0.5 s 塌陷淡出后撤碰撞体（减少运动档：无冰碴 / 颤动，0.2 s）；中途断汽 = 0.8 s 内退回霜白 + 白霜闪一下 + 冻结的噼啪声。Reset / Undo / 读档无声瞬切。
 
 **冰不是电**：考虑过把封门冰实现成"给门供电的源"（复用 `IPowerSource` + `PowerLatch`），放弃原因：① 供电是 OR 合并，压板会绕过冰；② 未供电的膜外观和冰不一样；③ 冰块用例（底座）根本不是门。实体碰撞体一套就覆盖两种用例，且 RoomGraph / 穿门零改动。
 
@@ -98,10 +98,10 @@
 | 玩家站在封门冰上 | 冰化后掉进舱口，舱口是已连接的 → 走现有地面舱口穿门流程 |
 
 ### 1.6 求解器（`Tools/LevelSolver/ch6_model.py`，新）
-状态加一个"已融化冰"位集（单调）。动作不新增：每次 CONNECT（或开局的 Fixed 连接）之后，若某个 steam 门与某块冰的 `meltFrom` 门连通且两端供电，就把冰置为已融化（假设玩家能等 1.5 s）。封门冰 = 这扇门在 `physical_model` / 可走图里视为墙，直到融化；底座冰 = 箱子坐在它上面的离散格，融化后箱子下落到下面的格（沿用 `ch2_model.py` 的箱子下落）。`check_level_json.py` 加 §1.3 的校验镜像。
+状态加一个"已融化冰"位集（单调）。动作不新增：每次 CONNECT（或开局的 Fixed 连接）之后，若某个 steam 门与某块冰的 `meltFrom` 门连通且两端供电，就把冰置为已融化（假设玩家能等 `meltSeconds`）。封门冰 = 这扇门在 `physical_model` / 可走图里视为墙，直到融化；底座冰 = 箱子坐在它上面的离散格，融化后箱子下落到下面的格（沿用 `ch2_model.py` 的箱子下落）。`check_level_json.py` 加 §1.3 的校验镜像。
 
 ### 1.7 测试
-- EditMode：`SteamMeltRules`（持续受汽 1.5 s 才化、中途断开清零、改接改道、只认 `meltFrom`、Snapshot/Restore、单调性）；每条校验一正一反（消息含关卡 id + 房间 id + 冰 id）；旧关卡 JSON 全部仍能解析、指纹不变。
+- EditMode：`SteamMeltRules`（持续受汽 `meltSeconds` 才化、中途断开清零、改接改道、只认 `meltFrom`、Snapshot/Restore、单调性）；每条校验一正一反（消息含关卡 id + 房间 id + 冰 id）；旧关卡 JSON 全部仍能解析、指纹不变。
 - PlayMode 机器人 `SandboxSnowInnMeltPlayTests`（带 `[PrebuildSetup(typeof(GeneratedScenesSetup))]`）：主解；诱饵门不化；融化中改接 → 不化；融化中 Reset → 冰回满、进度 0；Undo 回到融化前；站在封门冰上融化后穿舱口；箱子底座冰（若 P1 含）。
 - 自动通关：`Puzzles/SandboxSnowInnAutoplays.cs`（基类 `AutoplayRunner` / `NavAutoplay`），构建内 `-autoplay -level Sandbox_SnowInn_Melt_01`（Development 构建；Release 不含 `Sandbox_*`）。
 
@@ -361,6 +361,7 @@
 
 ## 实施记录（lead）
 - 2026-11-28 W2p `5c1296d`（ch6-w2p，待全量 PlayMode 后合并）：门槛那截地板（墙厚内）不算冰，滑过会按地面减速 40 m/s² 急刹 → **W2 生成器 / 关卡作者必须让冰面盖住门槛**（墙厚内那段也登记为冰）；HUD 拒绝映射实际在 `HUDController.RejectionKey`（已加 PlayerSliding / BodySliding）。冰参数 4 / 1.5 待试玩。
+- 2026-11-30 融冰可读性（`ch6-melt-tune`）：`meltSeconds` 缺省 1.5 → **4.0 s**（C# / `check_ch6.py` / 沙盒 JSON / 本文 §1.1 §1.3）；灰盒白汽从"竖直光柱"改成门槛处涌出的云团（`GreyboxSteamPresenter`、共享的 `SteamLook` 云团贴图），冰块加湿亮 / 裂纹 / 缩小 / 滴水 / 碎裂 / 回冻表现（`IceBlock`），程序合成声音（`SteamMeltAudio`：嘶声、嘎吱、滴水、碎裂、回冻）。全在表现层，规则 / 求解器语义不变；美术线按 `ISteamPresenter` 换皮时可直接替换。扫描器"送汽中 / 融化中"未做（要动 `UiStrings.json` + 重建字体子集，归 C 线 / 美术线排期）。
 
 ## 用户试玩反馈（2026-11-30，Development 构建 `Builds/macOS-dev`，P1 三个沙盒）
 - **融冰 `Sandbox_SnowInn_Melt_01`**：整体思路可以，**感官不大好**（具体哪里待用户补充；灰盒下白汽 / 冰块 / 融化表现是候选原因，正式外观在美术线第二阶段）。

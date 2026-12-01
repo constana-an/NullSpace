@@ -34,7 +34,7 @@ namespace NullSpace.Puzzles
             if (!Check(steam.FlowingExits.Contains("Socket_R_01"), "steam flows out of R_01")) yield break;
 
             Step("3. Wait for the steam: Ice_R_1 (hatch seal) and Ice_R_2 (pedestal) melt; Box_R drops");
-            yield return Until(() => steam.IsMelted("Ice_R_1") && !steam.Block("Ice_R_1").IsSolid, 4f);
+            yield return Until(() => steam.IsMelted("Ice_R_1") && !steam.Block("Ice_R_1").IsSolid, 8f);
             if (!Check(steam.IsMelted("Ice_R_1") && !steam.Block("Ice_R_1").IsSolid, "Ice_R_1 melted")) yield break;
             if (!Check(steam.IsMelted("Ice_R_2"), "Ice_R_2 melted")) yield break;
             MovableBody box = GameObject.Find("Objects/Box_R")?.GetComponent<MovableBody>();
