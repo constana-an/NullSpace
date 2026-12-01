@@ -54,10 +54,16 @@ def bad_references(asset, profile_guids, script_guids):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--package-cache", type=Path,
-                        default=PROJECT_ROOT / "Library/PackageCache")
+    parser.add_argument("--root", type=Path, default=PROJECT_ROOT,
+                        help="Unity project to scan (default: the checkout this script lives in; pass . for a worktree)")
+    parser.add_argument("--package-cache", type=Path, default=None,
+                        help="default: <root>/Library/PackageCache")
     args = parser.parse_args()
-    assets = PROJECT_ROOT / "Assets"
+    root_dir = args.root.resolve()
+    if args.package_cache is None:
+        args.package_cache = root_dir / "Library/PackageCache"
+    assets = root_dir / "Assets"
+    print(f"Scanning {assets}")
     profile_guids, script_guids = set(), set()
     for root in (assets, args.package_cache):
         for meta in root.rglob("*.cs.meta"):
@@ -72,7 +78,7 @@ def main():
     bad = False
     for asset in sorted(assets.rglob("*.asset")):
         for index, file_id, reason in bad_references(asset, profile_guids, script_guids):
-            print(f"{asset.relative_to(PROJECT_ROOT)}: components[{index}] fileID {file_id}: {reason}")
+            print(f"{asset.relative_to(root_dir)}: components[{index}] fileID {file_id}: {reason}")
             bad = True
     if not bad:
         print("No broken VolumeProfile component references.")
