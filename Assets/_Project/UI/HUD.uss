@@ -254,8 +254,9 @@
     display: none;
 }
 
-/* Chapter 5 (MonumentPlanView): the plan over the north-south section. */
-.scanner-map--monument {
+/* Chapter 4 & 5: plan over vertical cross-section. */
+.scanner-map--monument,
+.scanner-map--school {
     height: 440px;
 }
 

@@ -121,7 +121,7 @@ namespace NullSpace.Audio
         {
             Cleanup();
             LevelInfo info = LevelInfo.Find();
-            m_IsMonument = info != null && info.LevelId == "Level_C5_Monument";
+            m_IsMonument = info != null && (info.LevelId == "Level_C5_Monument" || info.LevelId == "Level_C4_School");
 
             foreach (MovableBody body in MovableBody.All)
             {

@@ -14,7 +14,7 @@ namespace NullSpace.Tests.EditMode
         {
             "Level_01_Entry", "Level_02_Rotation", "Level_03_Connection",
             "Level_04_Gravity", "Level_05_Recursion", "Level_06_Outside",
-            "Level_C5_Monument"
+            "Level_C4_School", "Level_C5_Monument"
         };
 
         static Dictionary<string, LevelAudioMood> ShippedTable() => LevelAudioMoods.Parse(
@@ -33,7 +33,7 @@ namespace NullSpace.Tests.EditMode
         public void ShippedTable_ContainsExpectedLevelIds_AndMatchesResourceLookup()
         {
             Dictionary<string, LevelAudioMood> table = ShippedTable();
-            Assert.AreEqual(7, table.Count);
+            Assert.AreEqual(ExpectedIds.Length, table.Count);
             CollectionAssert.AreEquivalent(ExpectedIds, table.Keys);
             CollectionAssert.AreEquivalent(ExpectedIds, LevelAudioMoods.LevelIds);
             foreach (string id in ExpectedIds)

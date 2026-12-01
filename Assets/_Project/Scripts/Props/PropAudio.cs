@@ -256,9 +256,15 @@ namespace NullSpace.Props
             var tones = new List<(float at, float hz, float len, float bell)>();
             float[] up = { 523.25f, 659.25f, 783.99f, 1046.5f }, down = { 1046.5f, 783.99f, 659.25f, 523.25f };
             for (int k = 0; k < 4; k++) tones.Add((1.0f + k * 0.45f, up[k], 1.4f, 1f));
-            tones.Add((5.0f, 1000f, 0.6f, 0f));                       // listening test: start
-            tones.Add((10.0f, 1000f, 0.25f, 0f));                     // section
-            tones.Add((10.45f, 1000f, 0.25f, 0f));
+            tones.Add((5.0f, 1000f, 0.45f, 0f));                      // broadcast test tone
+            // warm tape-warbled afternoon piano interlude (Fmaj7: F4, A4, C5, E5, C5)
+            tones.Add((6.0f, 349.23f, 1.3f, 0.8f));
+            tones.Add((6.6f, 440.00f, 1.3f, 0.8f));
+            tones.Add((7.2f, 523.25f, 1.4f, 0.8f));
+            tones.Add((7.8f, 659.25f, 1.6f, 0.8f));
+            tones.Add((8.6f, 523.25f, 1.4f, 0.8f));
+            tones.Add((10.4f, 1000f, 0.22f, 0f));                     // section beep
+            tones.Add((10.8f, 1000f, 0.22f, 0f));
             for (int k = 0; k < 4; k++) tones.Add((13.6f + k * 0.45f, down[k], 1.6f, 1f));
             return Loop(TapeProgramSeconds, i =>
             {

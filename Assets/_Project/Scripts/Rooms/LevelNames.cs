@@ -12,6 +12,7 @@ namespace NullSpace.Rooms
     /// </summary>
     public sealed class LevelNames
     {
+        readonly string m_LevelId;
         readonly Dictionary<string, string> m_RoomKeys = new Dictionary<string, string>(StringComparer.Ordinal);
         readonly Dictionary<string, string> m_ZoneKeys = new Dictionary<string, string>(StringComparer.Ordinal);
         readonly Dictionary<string, string> m_RoomZone = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -20,8 +21,16 @@ namespace NullSpace.Rooms
         public LevelNames(LevelLayout layout)
         {
             if (layout == null) throw new ArgumentNullException(nameof(layout));
+            m_LevelId = layout.levelId;
             foreach (RoomLayout room in layout.rooms)
+            {
                 if (!string.IsNullOrEmpty(room.nameKey)) m_RoomKeys[room.roomId] = room.nameKey;
+                else if (!string.IsNullOrEmpty(m_LevelId))
+                {
+                    string byRoom = $"room.{m_LevelId}.{room.roomId}";
+                    if (UiText.Has(byRoom)) m_RoomKeys[room.roomId] = byRoom;
+                }
+            }
             if (!layout.HasZones) return;
             foreach (ZoneLayout zone in layout.zones)
             {

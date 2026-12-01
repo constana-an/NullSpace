@@ -21,6 +21,14 @@ namespace NullSpace.Puzzles
         void Discovered(string shojiId, string socketId);
     }
 
+    /// <summary>Read-only counters every shoji presenter exposes (tests).</summary>
+    public interface IShojiPresenterStats
+    {
+        /// <summary>Outline marks drawn on a panel now (0 when dark).</summary>
+        int InkCount(string shojiId);
+        int DiscoverFlashes { get; }
+    }
+
     /// <summary>
     /// Ch6 P2 §7 warm-lit shoji (scene object <c>Shoji</c>, only in levels with lamps / lamp sockets / shoji). Owns
     /// every lantern's place (hand / stand / floor), carries the held lantern in front of the player's camera, decides

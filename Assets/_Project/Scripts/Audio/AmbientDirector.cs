@@ -91,6 +91,7 @@ namespace NullSpace.Audio
         EndingDirector m_Ending;
         RoomGraphManager m_Graph;
         bool m_IsMonument;
+        bool m_IsSchool;
         bool m_MenuBackdropCh5;
         bool m_ReverbBuilt;
         float m_EndingDuckT = -1f;          // seconds since the ending started; -1 = no ending
@@ -179,6 +180,7 @@ namespace NullSpace.Audio
             LevelInfo info = LevelInfo.Find();
             m_Mood = LevelAudioMoods.For(info != null ? info.LevelId : null);
             m_IsMonument = m_Mood.LevelId == "Level_C5_Monument";
+            m_IsSchool = m_Mood.LevelId == "Level_C4_School";
             if (!m_IsMonument)
             {
                 bool nightBackdrop = SceneManager.GetSceneByName("MenuBackdrop_ch5_night").isLoaded;
@@ -318,6 +320,7 @@ namespace NullSpace.Audio
             float level = m_Gain * sceneScale;
             float dt = NullSpace.Core.GameClock.UnscaledDeltaTime;
             UpdateMonumentSoundscape(dt);
+            UpdateSchoolSoundscape(dt);
             float targetPitch = m_MenuBackdropCh5
                 ? (m_IsNight ? 0.798f : 0.846f) // match Ch5 Monument D/A pitch on MainMenu backdrop
                 : (m_IsNight ? 0.944f : 1f);
@@ -333,7 +336,7 @@ namespace NullSpace.Audio
             if (m_Music != null)
             {
                 m_Music.pitch = m_TimePitch;
-                float monumentSubScale = m_IsMonument && MonumentMusicDirector.Active != null && MonumentMusicDirector.Active.isActiveAndEnabled ? 0.25f : 1f;
+                float monumentSubScale = (m_IsMonument && MonumentMusicDirector.Active != null && MonumentMusicDirector.Active.isActiveAndEnabled) || (m_IsSchool && SchoolMusicDirector.Active != null && SchoolMusicDirector.Active.isActiveAndEnabled) ? 0.25f : 1f;
                 m_Music.volume = m_Mood.DroneGain * m_ZoneDrone * monumentSubScale * level * m_MusicFade * AudioBus.Effective(AudioBusId.Music);
             }
             if (m_Wind != null)
@@ -383,6 +386,65 @@ namespace NullSpace.Audio
             m_ZoneWind = Mathf.MoveTowards(m_ZoneWind, targetWind, dt * 0.35f);
             m_ZoneWindCutoff = Mathf.MoveTowards(m_ZoneWindCutoff, targetCutoff, dt * 650f);
             if (m_WindFilter != null) m_WindFilter.cutoffFrequency = m_ZoneWindCutoff;
+        }
+
+        void UpdateSchoolSoundscape(float dt)
+        {
+            if (!m_IsSchool) return;
+            if (m_Graph == null) m_Graph = FindAnyObjectByType<RoomGraphManager>();
+            if (m_Graph == null) return;
+            if (!m_ReverbBuilt)
+            {
+                m_ReverbBuilt = true;
+                AttachSchoolReverb();
+            }
+            string roomId = m_Graph.PlayerRoom != null ? m_Graph.PlayerRoom.RoomId : null;
+            string zone = roomId != null ? m_Graph.ZoneOfRoom(roomId) : null;
+
+            float targetDrone = 1f, targetWind = 1f, targetCutoff = 540f;
+            if (roomId == "Room_YARD" || roomId == "Room_GATE")
+            {
+                targetDrone = 0.72f; targetWind = 1.45f; targetCutoff = 1850f;
+            }
+            else if (roomId != null && (roomId.StartsWith("Room_G", StringComparison.Ordinal) || roomId == "Room_BR3" || roomId == "Room_N3G"))
+            {
+                targetDrone = 0.88f; targetWind = 1.18f; targetCutoff = 1250f;
+            }
+            else if (zone == "D")
+            {
+                targetDrone = 1.08f; targetWind = 0.65f; targetCutoff = 420f;
+            }
+            else if (roomId == "Room_LOBBY")
+            {
+                targetDrone = 0.96f; targetWind = 0.85f; targetCutoff = 760f;
+            }
+            else
+            {
+                targetDrone = 0.92f; targetWind = 0.55f; targetCutoff = 480f;
+            }
+
+            m_ZoneDrone = Mathf.MoveTowards(m_ZoneDrone, targetDrone, dt * 0.25f);
+            m_ZoneWind = Mathf.MoveTowards(m_ZoneWind, targetWind, dt * 0.35f);
+            m_ZoneWindCutoff = Mathf.MoveTowards(m_ZoneWindCutoff, targetCutoff, dt * 650f);
+            if (m_WindFilter != null) m_WindFilter.cutoffFrequency = m_ZoneWindCutoff;
+        }
+
+        void AttachSchoolReverb()
+        {
+            if (m_Graph == null || m_Graph.Rooms == null) return;
+            foreach (RoomShell shell in m_Graph.Rooms)
+            {
+                if (shell == null || shell.GetComponent<AudioReverbZone>() != null) continue;
+                string id = shell.RoomId;
+                if (id == "Room_SHAFT")
+                    AddReverb(shell.gameObject, 10f, 18f, -700, -250, 2.6f, 0.72f);
+                else if (id == "Room_LOBBY")
+                    AddReverb(shell.gameObject, 11f, 20f, -900, -350, 1.85f, 0.68f);
+                else if (id == "Room_LT")
+                    AddReverb(shell.gameObject, 7f, 14f, -1100, -400, 1.35f, 0.62f);
+                else if (id.StartsWith("Room_G", StringComparison.Ordinal) || id == "Room_BR3" || id == "Room_N3G")
+                    AddReverb(shell.gameObject, 12f, 24f, -1400, -300, 0.9f, 0.78f);
+            }
         }
 
         void AttachMonumentReverb()

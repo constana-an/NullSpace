@@ -259,6 +259,13 @@ namespace NullSpace.UI
             }
             if (level == null) level = LevelInfo.Find();
             m_Hints.AddRange(level != null ? level.Hints : LevelHint.Defaults());
+            if (level != null && level.LevelId == "Level_C4_School")
+            {
+                if (level.Abilities.rotate && !m_Hints.Exists(h => h.Trigger == HintTrigger.EnterRotatableRoom))
+                    m_Hints.Add(new LevelHint { on = nameof(HintTrigger.EnterRotatableRoom), show = nameof(HintVerb.Rotate) });
+                if (level.Abilities.connect && !m_Hints.Exists(h => h.Trigger == HintTrigger.RedDoorSpotted))
+                    m_Hints.Add(new LevelHint { on = nameof(HintTrigger.RedDoorSpotted), show = nameof(HintVerb.Connect) });
+            }
             m_MoveHintEnabled = m_Hints.Exists(h => h.Trigger == HintTrigger.LevelStart && h.Verb == HintVerb.Move);
             if (rotation != null) rotation.ModeChanged += OnRotateModeChanged;
             if (m_Scale != null) m_Scale.ModeChanged += OnScaleModeChanged;
@@ -902,6 +909,8 @@ namespace NullSpace.UI
 
         void OnReturnedToExplore(string checkpointId) =>
             ShowToast(info: true, () => UiText.Get("toast.returnedToHall"), ToastSeconds * 2f);
+
+        public void ShowInfoToast(Func<string> render, float seconds = ToastSeconds) => ShowToast(true, render, seconds);
 
         void ShowToast(bool info, Func<string> render, float seconds = ToastSeconds)
         {

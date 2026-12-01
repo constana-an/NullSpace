@@ -105,8 +105,9 @@ namespace NullSpace.EditorTools
             Atmosphere(ctx);
             int vents = Weather(ctx, exterior);
             bool steam = InstallSteam();
+            int p2 = InstallFootprints(ctx, compiled) + InstallShoji();
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior != null}, " +
-                      $"{restyled} gameplay renderers restyled, {tags} wooden door tags, {exits} exit mats, {posts} standing-door frame parts widened, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}");
+                      $"{restyled} gameplay renderers restyled, {tags} wooden door tags, {exits} exit mats, {posts} standing-door frame parts widened, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}, {p2} footprint / shoji parts restyled");
         }
 
         // ------------------------------------------------------------------------------------------ compiled shells
@@ -345,7 +346,9 @@ namespace NullSpace.EditorTools
             film.SetColor("_Lattice", Wood);
             film.SetFloat("_LatticeCell", 0.34f);
             EditorUtility.SetDirty(film);
-            if (UnityEngine.Object.FindAnyObjectByType<NullSpace.Rendering.MembraneThroughView>(FindObjectsInactive.Include) == null)
+            // only a view in THIS level's scene counts (an additive generation in the Editor may have other scenes open)
+            if (!UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.MembraneThroughView>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .Any(v => v.gameObject.scene == ctx.Graph.gameObject.scene))
                 ThroughViewSetup.Install(ctx, film, -1).CubeSize = StandingDoorThroughView.CubeSize;
             else ctx.Graph.MembraneOpen = film;
             return n;
@@ -698,6 +701,80 @@ namespace NullSpace.EditorTools
             var presenter = system.gameObject.AddComponent<NullSpace.Rendering.SnowInnSteamPresenter>();
             presenter.PuffMaterial = puff;
             return true;
+        }
+
+        // ------------------------------------------------------------------------------------------ Ch6 P2 footprints / shoji
+
+        public const string FootprintShader = "NullSpace/SHD_SnowInn_Footprint", ShojiPaperShader = "NullSpace/SHD_SnowInn_ShojiPaper";
+
+        /// <summary>Ch6 P2 §6: the SnowInn footprint presenter (lit dents in the snow, registered through
+        /// IFootprintPresenter). In a compiled courtyard the trail's stone lantern is drawn by the shell: the greybox
+        /// lantern's stone / fire renderers are hidden (its collider and bell stay; the bell turns bronze), the start
+        /// circle becomes a faint stone-grey ring.</summary>
+        static int InstallFootprints(LevelBuildContext ctx, List<string> compiledRooms)
+        {
+            var system = UnityEngine.Object.FindAnyObjectByType<NullSpace.Puzzles.FootprintSystem>(FindObjectsInactive.Include);
+            if (system == null) return 0;
+            Material print = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Footprint", FootprintShader);
+            EditorUtility.SetDirty(print);
+            system.gameObject.AddComponent<NullSpace.Rendering.SnowInnFootprintPresenter>().PrintMaterial = print;
+            Material bell = Lit("Bell", Hex("#8A5A34"), 0.55f);
+            Material ring = Lit("StartRing", Hex("#8C88A6"), 0.1f);
+            int n = 0;
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (room.footprints == null || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                bool shell = compiledRooms.Contains(room.roomId);
+                foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (!r.name.StartsWith("Lantern_", StringComparison.Ordinal) && !(r.transform.parent != null && r.transform.parent.name == "StartCircle")) continue;
+                    if (r.name.EndsWith("_Bell", StringComparison.Ordinal)) { r.sharedMaterial = bell; n++; }
+                    else if (shell && (r.name.EndsWith("_Base", StringComparison.Ordinal) || r.name.EndsWith("_Post", StringComparison.Ordinal)
+                                       || r.name.EndsWith("_Fire", StringComparison.Ordinal) || r.name.EndsWith("_Cap", StringComparison.Ordinal)))
+                    { r.enabled = false; n++; }
+                    else if (r.transform.parent != null && r.transform.parent.name == "StartCircle") { r.sharedMaterial = ring; n++; }
+                }
+            }
+            return n;
+        }
+
+        /// <summary>Ch6 P2 §7: the SnowInn shoji presenter (amber paper, soft silhouettes, registered through
+        /// IShojiPresenter); paper in SHD_SnowInn_ShojiPaper (it draws the lattice: the greybox kumiko bars are hidden),
+        /// frames / stands / lantern wood dark, the lantern's paper glowing, and the held lantern smaller and nearer the
+        /// screen edge (SnowInnHeldLamp: children only).</summary>
+        static int InstallShoji()
+        {
+            var system = UnityEngine.Object.FindAnyObjectByType<NullSpace.Puzzles.ShojiSystem>(FindObjectsInactive.Include);
+            if (system == null) return 0;
+            Material paper = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "ShojiPaper", ShojiPaperShader);
+            EditorUtility.SetDirty(paper);
+            paper.SetColor("_Shadow", new Color(0.13f, 0.08f, 0.09f));   // lead r2: near-black silhouettes, readable from 5 m
+            Material lampPaper = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "LampPaper", ShojiPaperShader);
+            lampPaper.SetFloat("_Lit", 1f);
+            lampPaper.SetVector("_Cell", new Vector4(0.1f, 0.11f, 0f, 0f));
+            lampPaper.SetFloat("_Bar", 0.008f);
+            lampPaper.SetVector("_Hot", new Vector4(0f, 0f, 0.35f, 0f));
+            lampPaper.SetFloat("_GlowIntensity", 2.2f);
+            EditorUtility.SetDirty(lampPaper);
+            Material wood = Lit("ShojiWood", Wood, 0.3f);
+            system.gameObject.AddComponent<NullSpace.Rendering.SnowInnShojiPresenter>().PaperMaterial = paper;
+            int n = 0;
+            foreach (NullSpace.Puzzles.ShojiPanel panel in UnityEngine.Object.FindObjectsByType<NullSpace.Puzzles.ShojiPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (Renderer r in panel.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.name.EndsWith("_Paper", StringComparison.Ordinal)) { r.sharedMaterial = paper; n++; }
+                else if (r.name.Contains("_Kumiko")) { r.enabled = false; n++; }
+                else if (r.name.Contains("_Frame")) { r.sharedMaterial = wood; n++; }
+            }
+            foreach (NullSpace.Puzzles.LampSocket stand in UnityEngine.Object.FindObjectsByType<NullSpace.Puzzles.LampSocket>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (Renderer r in stand.GetComponentsInChildren<Renderer>(true)) { r.sharedMaterial = wood; n++; }
+            foreach (NullSpace.Puzzles.ShojiLamp lamp in UnityEngine.Object.FindObjectsByType<NullSpace.Puzzles.ShojiLamp>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                foreach (Renderer r in lamp.GetComponentsInChildren<Renderer>(true))
+                { r.sharedMaterial = r.name.EndsWith("_Paper", StringComparison.Ordinal) ? lampPaper : wood; n++; }
+                lamp.gameObject.AddComponent<NullSpace.Rendering.SnowInnHeldLamp>();
+            }
+            return n;
         }
 
         static int Weather(LevelBuildContext ctx, SnowInnCompiledRoom exterior)

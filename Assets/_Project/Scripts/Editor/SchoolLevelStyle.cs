@@ -8,6 +8,7 @@ using NullSpace.Rooms;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace NullSpace.EditorTools
 {
@@ -135,6 +136,49 @@ namespace NullSpace.EditorTools
             RenderSettings.ambientGroundColor = new Color(0.42f, 0.40f, 0.36f);
             ctx.PlayerCamera.clearFlags = CameraClearFlags.SolidColor;
             ctx.PlayerCamera.backgroundColor = new Color(0.72f, 0.80f, 0.88f);
+            InstallVolume();
+        }
+
+        static void InstallVolume()
+        {
+            string path = $"{GreyboxLevelStyle.MaterialsFolder}/{MaterialPrefix}Volume.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            profile.components.RemoveAll(component => component == null);
+            var bloom = Override<Bloom>(profile);
+            bloom.intensity.Override(0.36f);
+            bloom.threshold.Override(0.92f);
+            bloom.scatter.Override(0.65f);
+            bloom.highQualityFiltering.Override(true);
+            var color = Override<ColorAdjustments>(profile);
+            color.postExposure.Override(0f);
+            color.contrast.Override(6f);
+            color.colorFilter.Override(new Color(1.015f, 0.995f, 0.965f, 1f));
+            var vignette = Override<Vignette>(profile);
+            vignette.intensity.Override(0.14f);
+            vignette.smoothness.Override(0.35f);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+
+            var go = new GameObject("SchoolVolume");
+            var v = go.AddComponent<Volume>();
+            v.isGlobal = true;
+            v.priority = 5f;
+            v.sharedProfile = profile;
+        }
+
+        static T Override<T>(VolumeProfile profile) where T : VolumeComponent
+        {
+            if (profile.TryGet(out T component)) return component;
+            component = profile.Add<T>(true);
+            component.name = typeof(T).Name;
+            AssetDatabase.AddObjectToAsset(component, profile);
+            EditorUtility.SetDirty(component);
+            return component;
         }
 
         static bool Apply(Transform root, RoomLayout room, SchoolCompiledRoom asset, SchoolBoards.Set boards)
