@@ -62,7 +62,6 @@ namespace NullSpace.Puzzles
                     $"riding at the top (stop {lift.Motion.StopIndex}, feet {m_Motor.FeetPosition})")) yield break;
 
             Step("5. North onto the ledge: EXIT");
-            yield return WalkTo(OnLedge, 0.3f, 8f);
             yield return CompleteOnGoal();
             if (Passed == false) yield break;
             Pass();

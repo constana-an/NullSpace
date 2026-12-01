@@ -94,9 +94,8 @@ namespace NullSpace.Tests.PlayMode
             yield return Begin();
             yield return VisitEave();
             yield return FillAndRide();
-            yield return WalkTo(OnLedge, 0.3f, 8f);
-            yield return WaitUntil(() => Puzzle.State != PuzzleState.Playing, 3f);
-            Assert.AreNotEqual(PuzzleState.Playing, Puzzle.State, "EXIT on the ledge");
+            yield return WalkOntoGoal(); // the EXIT on the ledge: stops as soon as the level completes
+            Assert.Greater(Motor.FeetPosition.y, 1.55f, "completed up on the ledge");
         }
 
         [UnityTest]
