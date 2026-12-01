@@ -251,6 +251,81 @@ namespace NullSpace.Tests.PlayMode
             }
         }
 
+        /// <summary>
+        /// c5-p0 P0-1 (user 2026-11-30): the west and east wing doors keep the time. At night, home from W1 / E1 = still
+        /// night (no switch, no crypt dip), the lit stars untouched (a missed star is still missing); a zone reset and a
+        /// reload from the saved night keep it; the north door (N1 → H1) and the south door still give Day; by day the wing
+        /// doors keep the day; the full restart is Day and a wing door does not bring the night back.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator WingDoors_KeepTheNight_NorthAndSouthGiveDay_RestartIsDay()
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return UpTheCryptDoor();
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            Night.Stars.Restore(new[] { "Star_W" }); // one star lit, Star_E still missing
+            int switches = Night.SwitchCount, refused = Night.RefusedCount;
+
+            foreach ((Vector3 inside, string door) in new[]
+                     { (new Vector3(-21f, 0f, 0f), "Socket_W1_E"), (new Vector3(21f, 0f, 0f), "Socket_E1_W") })
+            {
+                Motor.Teleport(inside, Quaternion.identity);
+                yield return WaitSeconds(0.5f);
+                Assert.AreEqual(TimeOfDay.Night, Now, $"{door}: the wing at night");
+                yield return CrossDoor(door, "Room_H1");
+                Assert.AreEqual(TimeOfDay.Night, Now, $"{door}: home at night");
+                Assert.AreEqual(switches, Night.SwitchCount, $"{door}: no switch");
+                Assert.AreEqual(refused, Night.RefusedCount, $"{door}: no refusal");
+                CollectionAssert.AreEquivalent(new[] { "Star_W" }, Night.Stars.Sorted().ToArray(), $"{door}: stars untouched");
+                Assert.IsTrue(Mirrors.Mirror("M_H").CurrentTime == TimeOfDay.Night, $"{door}: the gameplay is still night");
+            }
+            StringAssert.DoesNotContain("to=day via=Socket_H1_W", LogTail());
+            StringAssert.DoesNotContain("to=day via=Socket_H1_E", LogTail());
+
+            // a zone reset keeps it, and a reload restores it from cp_h
+            CheckpointDirector checkpoints = Object.FindAnyObjectByType<CheckpointDirector>();
+            int saves = checkpoints.SaveCount, resets = Puzzle.ZoneResetCount;
+            Puzzle.RequestZoneReset();
+            yield return WaitUntil(() => Puzzle.ZoneResetCount > resets && Puzzle.State == PuzzleState.Playing && !Puzzle.ResetPending, 4f);
+            Assert.AreEqual(TimeOfDay.Night, Now, "zone reset after a night wing return: night");
+            yield return WaitUntil(() => checkpoints.SaveCount > saves, 4f);
+            Assert.AreEqual("Night", checkpoints.LastSaved.time);
+            yield return LoadAndSettle();
+            Assert.AreEqual(TimeOfDay.Night, Now, "reload: the saved night");
+            CollectionAssert.AreEquivalent(new[] { "Star_W" }, Night.Stars.Sorted().ToArray(), "reload: the same stars");
+            switches = Night.SwitchCount;
+
+            // zone N: N1 is not the hall (still night); the north door home gives Day
+            Motor.Teleport(new Vector3(0f, 0f, 22f), Quaternion.identity);
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual("Room_N1", RoomName);
+            Assert.AreEqual(TimeOfDay.Night, Now, "N1 at night");
+            yield return CrossDoor("Socket_N1_S", "Room_H1");
+            Assert.AreEqual(TimeOfDay.Day, Now, "the north door is not a keep door: day");
+            Assert.AreEqual(switches + 1, Night.SwitchCount);
+
+            // by day the wing doors keep the day
+            Motor.Teleport(new Vector3(-21f, 0f, 0f), Quaternion.identity);
+            yield return WaitSeconds(0.5f);
+            yield return CrossDoor("Socket_W1_E", "Room_H1");
+            Assert.AreEqual(TimeOfDay.Day, Now, "by day the west door keeps the day");
+            Assert.AreEqual(switches + 1, Night.SwitchCount);
+
+            // night again by the crypt door, then the full restart: Day, and a wing door keeps that Day
+            yield return UpTheCryptDoor();
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            Puzzle.RequestRestart();
+            yield return WaitUntil(() => !Puzzle.ResetPending && Puzzle.State == PuzzleState.Playing, 4f);
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual(TimeOfDay.Day, Now, "full restart: day");
+            Assert.AreEqual(0, Graph.Latch.LatchedCount, "full restart: no latches");
+            Motor.Teleport(new Vector3(21f, 0f, 0f), Quaternion.identity);
+            yield return WaitSeconds(0.5f);
+            yield return CrossDoor("Socket_E1_W", "Room_H1");
+            Assert.AreEqual(TimeOfDay.Day, Now, "after the restart the east door keeps the day");
+        }
+
         [UnityTest, Timeout(300000)]
         public IEnumerator TimeKeeps_PitReturn_Respawn_ZoneReset_CheckpointLoadRestoresNight()
         {

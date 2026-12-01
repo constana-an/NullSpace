@@ -180,6 +180,17 @@ namespace NullSpace.Rooms
                     throw new FormatException($"Level '{lid}': timeSwitch night door '{sid}' is not a door of room '{switchRoom.roomId}'.");
             if (new HashSet<string>(doors, StringComparer.Ordinal).Count != doors.Count)
                 throw new FormatException($"Level '{lid}': timeSwitch.nightDoors lists a door twice.");
+            // c5-p0 P0-1 (user 2026-11-30): keep doors leave the time as it is (no night door, no duplicate, own doors)
+            List<string> keep = timeSwitch.keepDoors ?? new List<string>();
+            foreach (string sid in keep)
+            {
+                if (switchRoom.doors.Find(x => x.socketId == sid) == null)
+                    throw new FormatException($"Level '{lid}': timeSwitch keep door '{sid}' is not a door of room '{switchRoom.roomId}'.");
+                if (doors.Contains(sid))
+                    throw new FormatException($"Level '{lid}': timeSwitch door '{sid}' is both a night door and a keep door.");
+            }
+            if (new HashSet<string>(keep, StringComparer.Ordinal).Count != keep.Count)
+                throw new FormatException($"Level '{lid}': timeSwitch.keepDoors lists a door twice.");
             // §10 rule C (user 2026-11-27): night only after the day locks. A written "requires" (FromJson marks it)
             // must list at least one source; LevelJsonKeys reports the same from the raw JSON.
             TimeSwitchRequiresLayout requires = timeSwitch.requires;
@@ -324,6 +335,12 @@ namespace NullSpace.Rooms
     {
         public string roomId;
         public List<string> nightDoors = new List<string>();
+        /// <summary>
+        /// c5-p0 P0-1 (user 2026-11-30): doors of the switch room that leave the time as it is (chapter 5: the west and
+        /// east wing doors, so a wing done at night comes home at night). Every other non-night door still gives Day.
+        /// Empty = as before. Chapter 5 gets it from <see cref="TimeSwitchKeepDoors"/> until its JSON is next rebuilt.
+        /// </summary>
+        public List<string> keepDoors = new List<string>();
         /// <summary>Rule C gate. JsonUtility gives a missing <c>requires</c> as an empty one = no gate.</summary>
         /// <summary>
         /// Rule C gate (empty <c>latched</c> = no gate). JsonUtility gives an unwritten <c>requires</c> as an empty
@@ -353,6 +370,9 @@ namespace NullSpace.Rooms
 
         public bool IsNightDoor(string socketId) =>
             socketId != null && nightDoors != null && nightDoors.Contains(socketId);
+
+        public bool IsKeepDoor(string socketId) =>
+            socketId != null && keepDoors != null && keepDoors.Contains(socketId);
     }
 
     /// <summary>Ch5_Night_Amendment §10 rule C: <c>timeSwitch.requires</c>.</summary>

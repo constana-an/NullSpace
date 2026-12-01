@@ -125,3 +125,10 @@ P3 D 区发现：开局就能入夜（进墓室再出来），于是夜里的桥
 1. `timeSwitch.requires.latched = [Sensor_W4, Plate_E5, D3_Sensor]`：只有三个源都已锁存，从 `nightDoors` 进 `roomId` 才变夜；之前进大厅一律白天。校验：列表非空、不重复、每个都是 `latch: true` 的源（报错点名关卡）。
 2. 主解（D 是最后一翼）不变：做完 D 回大厅必然是夜。先做 D 的玩家要在做完另两翼后再下一次墓室、出来才入夜。
 3. 求解器：`time_after_arrival` 读状态里的锁存集合；分区求解里区外的锁不算锁存（每翼自己的锁都在条件里，所以任何一翼的白天谜题都绕不过去）。C# `LevelTime` / 布局解析要同步（合并到 Unity 时做）。
+
+### 规则 D（用户 2026-11-30，c5-p0 P0-1）：西 / 东翼门保持当前时间
+
+1. 进 H1 时：`nightDoors`（墓室门 `Socket_H1_D`）按规则 C 给夜；**keep 门 `Socket_H1_W`、`Socket_H1_E` 保持当前时间**；其他门（南门 `Socket_H1_S`、北门 `Socket_H1_N`）给白天。入夜前时间本来就是白天，所以 keep 门只在入夜后起作用：夜里做完 W / E 翼，从翼门回大厅仍是夜，不用再下墓室。
+2. **S 区仍要 CryptDip**：S 区回大厅只有南门 `Socket_S4_2 → Socket_H1_S`，南门给白天，所以做完夜星 S 后要再进出一次墓室门才回到夜里。北门也给白天（用户只点名 W / E）。
+3. 数据：`timeSwitch.keepDoors`（C# `TimeSwitchLayout.keepDoors`，check_ch5 同名校验：必须是该房间的门、不能同时是夜门、不重复）。**第 5 章的关卡 JSON 暂不写它**（改 JSON 会让全部编译房间 STALE），由 `Assets/_Project/Resources/TimeSwitchKeepDoors.json` 提供；C# `TimeSwitchKeepDoors.Apply` 与 Python `check_ch5.keep_doors` 读同一个文件，关卡自己写了 `keepDoors` 时以关卡为准。下次重建 JSON 时把它并进 `gen_c5_monument.py` 的 `TIME_SWITCH` 并删掉这一行。
+4. 证明：`test_c5_night_crosstime.test_night_wings_come_home_at_night_and_the_hall_is_no_night_trap`（H1 + W1 + E1 + S4，夜里从 W1 / E1 回大厅仍是夜；大厅里每个可达的夜状态都能回到白天的 H1）。
