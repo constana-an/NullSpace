@@ -361,3 +361,8 @@
 
 ## 实施记录（lead）
 - 2026-11-28 W2p `5c1296d`（ch6-w2p，待全量 PlayMode 后合并）：门槛那截地板（墙厚内）不算冰，滑过会按地面减速 40 m/s² 急刹 → **W2 生成器 / 关卡作者必须让冰面盖住门槛**（墙厚内那段也登记为冰）；HUD 拒绝映射实际在 `HUDController.RejectionKey`（已加 PlayerSliding / BodySliding）。冰参数 4 / 1.5 待试玩。
+
+## 用户试玩反馈（2026-11-30，Development 构建 `Builds/macOS-dev`，P1 三个沙盒）
+- **融冰 `Sandbox_SnowInn_Melt_01`**：整体思路可以，**感官不大好**（具体哪里待用户补充；灰盒下白汽 / 冰块 / 融化表现是候选原因，正式外观在美术线第二阶段）。
+- **冰滑 `Sandbox_SnowInn_Ice_01`**：非常好。冰参数（加速 4 / 减速 1.5 m/s²）保持。
+- **双面门 `Sandbox_SnowInn_TwoFace_01`**：**透视显示错误**——从正面进到 K 后回看 K_01，膜里显示的是"出口"，再走进去却回到雪院出生点（穿门正确，画面错误）。已开分支 `ch6-twoface-fix` 修。
