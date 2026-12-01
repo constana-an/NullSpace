@@ -29,6 +29,7 @@ namespace NullSpace.EditorTools
             SchoolLevelStyle.StyleName,
             // chapter 5 Boullée (ArtBible/Chapter5_Boullee_Direction.md): Greybox + Blender-compiled, light-baked rooms
             BoulleeLevelStyle.StyleName,
+            SnowInnLevelStyle.StyleName,
         };
 
         /// <summary>The style names LevelPresentationBuilder can build (Chapters.json validation, contract §1).</summary>

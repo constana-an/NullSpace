@@ -2,7 +2,7 @@
 
 > 状态：**第 6 章主题和七项机制已确认**。场景分配和谜题顺序为灰盒方案。
 > 参考：小红书视频帖《雪山温泉旅馆》（作者 Sakura）。参考帧只存在本地 `Screenshots/ch6_ref_onsen/`（`.gitignore`，**不入库、不进构建**）。
-> 概念图：`Screenshots/ch6_concept/ch6_*.png`；**长图 `ch6_concepts_long.jpg`**（9 个不同区域：俯瞰 / 温泉街 / 雪中孤门 / 大堂 / 回廊 / 客房 / 露天温泉 / 汤之竖井 / 翻转客房），旧的 3×3 `ch6_concepts_3x3.jpg` 保留；脚本 `Tools/Blender/ch6/ch6_snowinn_concepts.py`（Blender 5.2.3 Cycles，无界面）。
+> 概念图：`Screenshots/` 不入库，原来的 `Screenshots/ch6_concept/ch6_*.png` 和长图 `ch6_concepts_long.jpg`（9 个区域：俯瞰 / 温泉街 / 雪中孤门 / 大堂 / 回廊 / 客房 / 露天温泉 / 汤之竖井 / 翻转客房）在任何工作区都已不存在（2026-12-01 查过）；要看就用脚本 `Tools/Blender/ch6/ch6_snowinn_concepts.py`（Blender 5.2.3 Cycles，无界面）重新渲染。本线目前保留的方向图是 `Screenshots/ch6_art/concept/concept_{1,2,3}.png`。
 
 ## 0. 借什么、不借什么
 
@@ -137,3 +137,184 @@ Unity 侧对应：现有的三档量化光照着色器（`SHD_Stylized_Flat`）�
 仍然不足：
 - 概念图是 Blender Cycles，不是 Unity 实时画面；Unity 里的三档量化光照会更"平"，需要试样确认。
 - 客房里的冷色月光比较弱，只在窗边看得出来。
+
+## 9. 进度：阶段 1 风格样板（2026-11-30，美术线 `ch6-art`）
+
+**做了什么**
+- 新风格 `SnowInn_v1`（`Scripts/Editor/SnowInnLevelStyle.cs`）：先跑 Greybox 的 Decorate（门框、膜、门牌、EXIT、站立门的透视膜 `StandingDoorThroughView` 都保留），再换上 Blender 编译的房间壳和室外。只在 `LevelStyles.json` 登记了 `Sandbox_SnowInn_Art_01`；三个机制沙盒未接。
+- Blender 编译器 `Tools/Blender/ch6/inn/`（`compile_level.sh <levelId>`；按哈希跳过最新的资产，改了关卡 JSON 或编译脚本会报 STALE 并回落灰盒）：
+  - 房间 `compile_inn_room.py`：灰泥墙、柱、长押、踢脚、格天井 + 梁、一块块独立的榻榻米（地面舱口处挖开）、障子窗、床之间（台、挂轴、花瓶、床柱）、地炉 + 铁壶、靛蓝坐垫、行灯；可旋转房间的安全带面画平（不起浮雕），轴墙加障子带。
+  - 室外 `compile_inn_exterior.py`：近 / 中 / 远三圈雪地、筑地墙 + 雪帽、竹篱、石灯笼（带点光）、松、岩、雪堆、踏脚石、孤门雪帽；两层旅馆立面（柱、障子窗、二楼栏杆、入口靛蓝暖帘、带雪唇的歇山屋顶），东侧露天温泉（岩圈、水面、浴屋），西侧茶屋，22 座远山。
+  - 光照用 Cycles 烘焙（直接 + 间接，Metal GPU）+ OIDN 降噪，存成 EXR；顶点色作反照率和自发光。房间 1024 图集（22–29 纹素/m），室外 2048（15 纹素/m）。烘焙时间：客房 42 s、立方体 56 s、室外 81 s。资产总量：室外 12 MB、立方体 1.6 MB、客房 2.7 MB。
+- Unity 侧：手写着色器 `SHD_SnowInn_Compiled`（顶点色 × 烘焙光 + 自发光，带雾）、`SHD_SnowInn_Sky`（黄昏渐变天空）、`SHD_SnowInn_Band`（安全带：近乎透明的靛蓝薄涂，拒绝旋转时仍闪红）、`SHD_SnowInn_Particle`（雪、汽）。
+  - 门框：可重连 = 朱漆红，固定 = Navy。膜：未连接 = 灰障子纸，已连接 = 琥珀障子。本关有站立门，所以已连接的膜由透视膜接管。
+  - 月光：北面低角度冷光 #C9B8F2，软阴影，只照玩法物体。另有三色环境光和线性雾。Volume：ACES、暖色 bloom、轻暗角。
+  - 粒子：飘雪是世界系向下，只在院子上空，不进房间；温泉 5 个出汽点按世界系向上冒汽。
+- 共享贴图（Blender 生成）：`Art/Textures/SnowInn/TEX_SnowInn_{Shoji,Flake,Steam}.png`。
+
+**截图**：`Screenshots/ch6_art/`
+- 院子看旅馆：`yard_01_s.png`、`yard_02_s.png`
+- 带窗客房：`room_window_s.png`、`room_toko_s.png`
+- 立方体旋转前后：`cube_before_s.png`、`cube_after_s.png`
+- 概念与实机对照：`compare_{1_yard,2_room,3_cube}.jpg`
+- 原图在 `raw/`，概念重渲染在 `concept/`
+
+**和概念图的差距（待用户审图）**
+- 院子：天空的玫瑰色只在地平线一角，概念是整片粉紫；温泉和蒸汽在侧面，不在主视线里；旅馆立面偏暗、偏灰褐；雪地偏灰紫，不够亮。
+- 客房：整体偏暗、偏橙，概念更亮、更中性；窗外的雪景被玻璃和远处筑地墙挡住，读不出雪院。
+- 立方体：轴心圆盘是 1.2 m 实心红盘（Greybox 尺寸），亮度暗，没有概念里的 Navy 圆环；旋转后原南墙变地面，安全带的木线在地面上读成"格子"。
+- 飘雪近处的雪片偶尔会显成圆点（已调小）。
+
+**未做**
+- 帧时只在 Editor 里看过，没在 macOS 构建里量。
+- 三个机制沙盒、冰 / 冰面 / 蒸汽 / 双面门的外观属于阶段 2。
+
+## 10. 进度：阶段 1 第二轮 + 阶段 2 机制沙盒（2026-12-01，美术线 `ch6-art`）
+
+**阶段 1 审图后的修改（用户决定，2026-11-30）**
+- 室内：提亮到中性暖光（行灯 + 天井面光 #FFF0DC），冷暖对比交给窗外月光；客房窗外现在是雪院、露天温泉和蒸汽（样板关的院子加宽到 26 m，温泉岩圈 `Onsen_Rim_*` 进了院子，见 `Sandbox_SnowInn_Art_01.json`）。
+- 轴心盘：只在 SnowInn 风格里换成 2.4 m 朱红盘 + 2.9 m Navy 圆环（编译器在轴墙上画，Greybox 共享几何不动；原 `AxisDisc_*` 渲染器隐藏）。
+- 安全带：靛蓝线稍加深（#3A4486）、底色稍明显；可旋转房间的带状面是素灰泥，地板不再铺榻榻米、天花不再画格子，所以转完后不会读成网格。
+- 天空：粉紫渐变铺满整片（地平线 #EE9080 → 低空 #DE7E92 → #A8649A → 天顶 #563C7C）；雪 = Ivory 偏紫（#ECE6F4，阴影 #D2CCE6）。
+- 装饰只在有碰撞的地方出现：地炉 / 坐垫 / 铁壶只画在关卡里有 `Irori*` Block 的位置；其他 Block 画成同尺寸木件；可旋转房间不挂行灯，改成贴墙的角灯（不进玩家空间）。
+- 室外：贴着院子的客房 / 其他房间各自有屋顶，地面在房间下方挖空（双面门沙盒 K 房间原来的黑地面就是这个原因）；浴屋、茶屋、石灯笼、松树放置前检查与房间是否重叠。
+
+**阶段 2：三个机制沙盒套 SnowInn_v1**（`LevelStyles.json` 已登记 Ice / Melt / TwoFace）
+- 冰块（`MAT_Greybox_Ch6_Ice` → `SHD_SnowInn_Ice`）：淡蓝白半透明，掠射角更厚，棱边按真实米数结霜，内部有细裂纹，主光和房间灯的高光；不发光。`IceBlock` 写的 `_BaseColor.a` 仍是总不透明度（0.82 视为实心，融化淡出照常）；`_Smoothness` 当湿度：越湿霜越少、高光越锐（给 `ch6-melt-tune` 的融化进度用）。
+- 冰面（`_Floor = 1`）：冷蓝白釉面，边缘霜，长条划痕，底下的榻榻米隐约可见；一眼能和榻榻米分开。
+- 门里出汽（`Rendering/SnowInnSteamPresenter`，只经 `ISteamPresenter` 替换，Awake 里挂到 `SteamSystem.Presenter`，不改规则）：冷灰白的云团沿门槛涌出、减速、膨胀、逆重力上浮，约 2.5 m 内散尽；门框四周有细汽。不发光、不暖、不竖直成柱；和室外黄昏光、行灯光在颜色和形状上都拉开。舱口门从整个开口出汽。停止时云团飘散，不瞬间消失。
+- 箱子：木箱贴图（`TEX_SnowInn_Crate`）；压板 = 石板；冰槽等装置 = 浅木色。
+- 双面门：站立门有木门楣 + 雪帽 + 门槛 + 门柱基石，两面透视膜照旧（`StandingDoorThroughView.Apply`）。
+
+**截图**（`Screenshots/ch6_art/`）
+- 阶段 1 第二轮：`r2/`
+- 阶段 2 前后对比（同一机位，左灰盒右 SnowInn）：`p2/ba_ice.jpg`、`p2/ba_melt.jpg`、`p2/ba_twoface.jpg`
+- 各沙盒关键视角：`p2/a_ice.jpg`、`p2/a_melt.jpg`、`p2/a_tf.jpg`、样板关 `p2/a_art.jpg`；单张在 `p2/after/`、`p2/before/`
+
+**已知不足**
+- 冰面没有真实反射（只有高光和菲涅尔），在暗房间里会偏灰。
+- 蒸汽贴墙横向铺开多于往房间里推；够读，但远处看不出"从门里喷出"的方向。
+- 院子的雪在背光处偏紫灰。
+- `ch6-melt-tune` 合入后要 rebase：它改了 Melt 沙盒 JSON（meltSeconds），Melt 的三个编译房间会报 STALE，要重跑 `compile_level.sh Sandbox_SnowInn_Melt_01`；它的裂纹 / 碎片材质（`SetEffectsMaterial`）还没接 SnowInn 外观。
+
+**帧时（2026-12-01，Development 构建，M3，1920×1080 窗口，`-frametimes -novsync`）**
+
+| 沙盒 | 平均 ms | p95 ms | GPU 平均 ms | 单帧尖峰 |
+|---|---|---|---|---|
+| 样板 Art（院子，站立 20 s） | 2.73 | 4.22 | 1.92 | 无（最长 21 ms） |
+| Melt（`-autoplay` PASS） | 2.98 | 3.90 | — | Room_R 189 ms ×1（开始出汽那一下） |
+| Ice（`-autoplay` PASS） | 2.53 | 4.16 | 1.71 | Room_A 135 ms ×1 |
+| TwoFace（`-autoplay` PASS） | 2.48 | 4.17 | — | Room_K 196 ms、Room_Y 114 ms 各 ×1 |
+
+尖峰都只有一帧，出现在 CONNECT / 穿门 / 第一次出汽的当帧（疑似首次用到着色器变体或透视膜整张拍）；原因没查。构建的 1 个"错误"是 URP 自带的构建分析回调 `VolumeProfileOverridesAnalytic` 空引用，不是 TypeDB 那类，播放器本身 0 异常。
+
+## 11. 严格评审 r1 + 用户决定（2026-11-30，lead 转来，原文照录）
+
+### 第 6 章 SnowInn_v1 美术严格评审 r1（评审 agent，2026-11-30，基于 ch6-art 127d9bf5）+ 用户决定
+
+#### 用户决定（2026-11-30，覆盖之前的轴心盘决定）
+1. 轴心盘：**机械轴承式**——朱红环（内径约 0.5R）包 Navy/铁色轴毂 + 4–8 根辐条或铜钉 + 凸出轴帽，背后深木圆板（#3A2A24）与白灰泥隔开。不要实心红圆（国旗联想）。只在 SnowInn 风格里。
+2. Tonemapping：**ACES → Neutral**（重调 bloom / 曝光）。
+3. 门牌：**SnowInn 风格里换小木札**——深木小竖牌 + Ivory 字，约现在一半，贴门柱不悬空；舱口牌放框外、离开安全带。其他章节不动；如需动 Greybox Decorate 的门牌参数，用风格参数化，门牌文字测试要保持绿。
+（之前已定：室内提亮靠近概念；安全带稍明显。）
+
+#### 总评
+差在三样：表面没有材质信息（全是顶点色平涂）；光没有落点（石灯笼不照雪、门不投影）；玩法物件没有被灯照到（朱红门框读成暗褐）。参照只用第 5 章 Boullée。
+
+#### P0
+- P0-1 轴心盘 → 见用户决定 1（compile_inn_room.py 轴盘部件 + RestyleGameplay 换 lacquer 处）。
+- P0-2 石灯笼不发光、雪地无暖光池：iparts.stone_lantern 火袋是 0.36 m 封闭 box（z+1.02~1.38），compile_inn_exterior.py:104/164/385 点光在 z+1.22 被关在盒里。火袋四面开洞（角柱 + 顶底板）或光移出到每面一盏；能量 45 → 150–250 W；重烘外景。同查 Entrance(:355)、OnsenL。
+- P0-3 朱红门不是画面最醒目：门框 URP Lit #C8322B 只吃背光冷紫月光 + 暗 Trilight → 暗褐，ACES 推品红。RestyleGameplay：手写 lacquer 着色器（反照率 × max(实时光, 暖色环境底≈0.6) + 菲涅尔高光），或门洞内侧小暖点光（只照门框层 0.4–0.6）。验收：室内外截图里红门框是全画面饱和度最高的物体。
+- P0-4 已连接膜是过曝白粉方块 + 白辉光：有站立门时 RestyleGameplay 跳过了 MembraneOpen，透视膜沿用 Greybox StandingDoorThroughView。在 `Editor/ThroughViewSetup.cs` 里给 SnowInn 加一组按章参数（代码入口；质量参照只有第 5 章 `Screenshots/c5_playtest/Y04_W2_arrive.jpg`、`Y11_H1_night.jpg`）：远处琥珀薄纱 #FFC27A 约 0.5 不透明 + 障子格 TEX_SnowInn_Shoji；暖色细边、去白辉光；5 m→1.6 m 渐清；压透视内容曝光。
+- P0-5 门牌 → 见用户决定 3。现状：yard 门上 Y-2→C-1 悬空大板；room_window 墙角 G-1 插出墙角被行灯挡；cube_before 舱口 C-2 牌平躺压住红框一角；cube_after C-1→Y-2 平躺在门框前；还有与安全带 z-fighting 风险。
+- P0-6 无材质、色值挤在一起：SHD_SnowInn_Compiled 加平铺细节贴图（triplanar 或 UV1，按顶点色材质键选通道：灰泥低频斑驳 ±6%、榻榻米灯芯草细织纹、木纵纹、雪大尺度起伏 + 闪点），gen_textures.py 生成 RGBA 1024。ipal 拉开：coffer → #8A6A4C；plaster 保持亮；tatami → #B5AE84；heri 线宽减半。
+
+#### P1
+- P1-1 天空玫瑰色在玩家身后：SHD_SnowInn_Sky `_GlowDir` (0,0,-1) → 约 (0.35,0,1)；ramp Horizon→Low 到 0.62、Low→Mid 到 0.78。地平线猩红来自 ACES + postExposure 0.35 → Neutral（已定），天空只到 Salmon/玫瑰，不抢 Signal Red。
+- P1-2 踏脚石读成脚印（与 §5.6 脚印机制冲突）：compile_inn_exterior.py:128 间距 0.75 m。改 0.5–0.6 m 大、间距不规则 0.9–1.3 m、顶薄雪帽、提亮到 stone_l；或机制关卡不铺。
+- P1-3 无接地阴影：SHD_SnowInn_Compiled 不收阴影。静态玩法物件（孤门框）作为 occluder 进外景烘焙；动物体（箱子）着色器加 _MAIN_LIGHT_SHADOWS 采样只乘烘焙光（约 0.5）或 blob 投影。第二阶段冰槽送箱前必须做。
+- P1-4 客房单色偏橙：行灯色 #FFC27A → #FFE0B8，compile_inn_room.py:326 120 W → 约 80；窗口加冷色面光（约 60 W）在榻榻米上留冷蓝窗形光斑；本章 SHD_Glass 降乳白度；筑地墙低于窗台视线（墙外推或窗台抬高）。
+- P1-5 立方体灰泥读成粉紫、转后木线像网格：BandLine 只沿安全带外缘画一圈或虚线；Band 底色不透明度 0.1 → 约 0.35；冷色 Fill 降半。
+- P1-6 地炉炭火漂浮黄方块、坐垫近黑砖：ember 6.0 → 约 3；加 0.3 m 橙色烘焙点光照炉框内壁和灰；炭间铺灰烬；坐垫倒角软枕 + 中扣，提亮到 indigo 原值。
+- P1-7 立面缺雪的重量：屋顶雪层 0.35–0.5 m、雪唇下垂 0.2 m、地面视角可见；立面障子格出现迷宫纹（查 shoji() 的 nu/nv 取整、lattice 与 reveal 重叠或远处走样），室外 bar 0.04 或远处用贴图。
+- P1-8 EXIT 垫灰盒白纸：换嵌进榻榻米的深木框（置き畳），中心微琥珀自发光，不写字或边上小木札。
+- P1-9 蒸汽无软粒子：SHD_SnowInn_Particle 加 _CameraDepthTexture 深度淡出（Renderer 开 Depth Texture）。
+
+#### P2
+- 飘雪 0.03–0.06 m 远处闪点：minParticleSize 或按距离放大降 alpha；在构建里量。
+- 外景 2048 光照图集没开 mipmap（Light.exr.meta enableMipMap: 0）：开 mip，烘焙岛加 4 px padding。
+- 自在钩细黑杆竖在 room_window 画面中央：加粗、竹节、截短。
+- 床之间读不出：挂轴 Ivory 纸面 + 深色天地杆，旁一枝松。
+- 雪地缺低频起伏和雪堆接地（灯笼、门脚、墙根 mound 太低）。
+
+#### 保留
+屋里暖屋外冷、靛蓝替代日式红小物；竹篱、石灯笼、远山轮廓；管线（Blender 烘焙 → EXR BC6H → 手写着色器，哈希 STALE，灯固定在壳上，外观层无碰撞）；雪向下汽向上语义；立方体转后榻榻米变墙可读。
+
+#### 第二阶段提醒
+- 双面门：北面（Fixed）一侧框 / 柱 / 门楣是 Navy，两面颜色以门洞平面为界一分为二（侧面也分）；门柱加厚 ≥ 0.2 m 做分隔；两面透视膜都按 P0-4。
+- 冰 / 冰面：ice #A9C4DE 在冷紫环境下与雪同值；要实时菲涅尔 + 月光镜面高光 + 内部深色，与雪拉开至少两档值；冰槽两端落点要有灯池；滑箱要接地阴影（P1-3）。
+- 门里出汽：在琥珀膜前会被 bloom 吃掉，室内汽偏冷灰 + 软粒子；汽量上限在构建里量（透明叠加 × 透视膜相机 6 面）。
+- 结冰 / 融开两态：不能只靠颜色，要形变（冰壳消失露出朱红舱口框），冰下要隐约透出红框。
+- 每个沙盒先截"商店截图视角"（人眼 1.65 m、主物件在三分线）再自评；帧时在 macOS 构建里量。
+- 方向文档里的 `Screenshots/ch6_concept/ch6_concepts_long.jpg` 路径失效，更新文档路径。
+
+## 12. 进度：评审 r1 第一批（P0 全部 + P1-1/3/4/5，2026-12-01）
+
+| 条目 | 做法 |
+|---|---|
+| P0-1 轴心盘（用户决定 1） | 编译器画轴承：深木背板 1.5 m → 朱红环 1.2 m → 铁色轴毂 0.6 m（内径 0.5R）→ 毂上 6 颗铜钉、环上 6 颗铜钉 → 0.22 m 轴帽 + 铜心；凸起不超过 7 cm（转后会走过它，无碰撞）。只在 SnowInn。 |
+| P0-2 石灯笼 | 火袋改成四根角柱 + 顶板（敞开），中间一块小火芯；每面开口各一盏烘焙点光（院内 50 W × 4、巷道 40 W × 4、温泉旁 50 W × 4）；雪地上有暖光池。 |
+| P0-3 朱红门框 | 手写 `SHD_SnowInn_Lacquer`：反照率 × max(实时光, 暖色底 #A08E80) + 菲涅尔 / 高光；固定门框同一着色器（Navy，底更低）。 |
+| P0-4 透视膜 | `ThroughViewSetup.SnowInn`（琥珀 #FFC27A、远处约 0.5 不透明、暖色细边、无白辉光、透视曝光 0.8）+ `SHD_SnowInn_MembraneView`（= SHD_MembraneView + 障子格，1.6 m 内随薄纱一起消失）。所有 SnowInn 关卡的已连接膜都用它（没有站立门的关卡也装 `MembraneThroughView`）。 |
+| P0-5 门牌（用户决定 3） | 深木小竖牌 0.44 × 0.6 m + Ivory 字（名 0.17 m、连接 0.1 m），贴在门柱旁约 1.5 m 高，带小顶板；选不碰墙角 / 别的门的一侧；站立门两面背靠背；舱口牌在框外。`DoorNameplate` 和两行 TextMesh 不变，只改位置和外观（牌子沿用 Greybox 板的名字 `Board`，NameplateDecor 不再加板，门牌颜色测试的约定照旧成立）。 |
+| P0-6 材质 | 每个面在 UV1 写细节类（灰泥 / 榻榻米 / 木 / 雪 / 石），`SHD_SnowInn_Compiled` 按类在物体空间三平面采样 `TEX_SnowInn_Detail`（Blender 生成的 1024 平铺图：斑驳、灯芯草织纹、木纹、雪起伏），雪面加闪点；格天井 #8A6A4C、榻榻米 #B5AE84、缘布宽减半。 |
+| P1-1 天空 + 色调映射（用户决定 2） | ACES → Neutral（曝光 0.3、bloom 0.4）；玫瑰辉光方向 (0.35, 0, 1)，渐变段 0.62 / 0.78（Blender 同步）。 |
+| P1-3 接地阴影 | 箱子：`Rendering/SnowInnContactShadow` + `SHD_SnowInn_Blob`（向下射线找地面，随高度淡出，无碰撞体）；站立门框作为遮挡体进室外烘焙。 |
+| P1-4 客房 | 每扇窗外一盏冷色面光（#B4B0EE，60 W/m 宽）；本章窗玻璃更透（`MAT_Art_SnowInn_Glass`）。室内亮度维持用户第一轮要的“提亮”，没有按评审降到 80 W（两者冲突，以用户决定为准）。 |
+| P1-5 立方体 | 安全带只留两条外缘线（中线隐藏）、底色不透明度 0.35；冷色补光减半。 |
+
+截图：`Screenshots/ch6_art/r3/`；三列对比（评审时 / 第二轮 / 本轮）`Screenshots/ch6_art/cmp_r1_phase1.jpg`。立方体机位在三轮之间不同（样板关立方体内容改过），只能看整体。
+
+## 13. 进度：评审 r1 其余项 + 第二阶段验收（2026-12-01，第二批）
+
+| 条目 | 做了什么 |
+|---|---|
+| P1-2 踏脚石 | 0.5–0.6 m 石板、间距 0.9–1.3 m 不规则、左右错开；约六成顶一小块偏心薄雪；颜色 `stone_l` #76748C（比雪的阴影亮，第一版 #8C8AA0 加大雪帽后整块消失，改小雪帽 + 压暗一档）。 |
+| P1-6 地炉 / 坐垫 | 炭 ember 自发光 6 → 3，炭块 7 块半埋在 9 堆浅灰灰烬里（`ash_l`）；两盏烘焙光：0.18 m 低处 70 W 照灰和炉框，0.6 m 处 120 W 照到榻榻米和墙脚。坐垫 = 倒角底 + 内收顶 + 鼓起的软顶 + 中扣，颜色 `indigo_l` #3D4C96。 |
+| P1-7 屋顶雪 / 立面 | `hip_roof` 加 0.42 m 雪层（地面可见），雪唇半径 0.35 m、下沿垂到雪层底下约 0.2 m，压在檐口暗带上。所有室外障子 bar 0.025 → 0.04、格 0.52 × 0.58 m（原 0.42 × 0.36，远处迷宫纹）。 |
+| P1-8 EXIT 垫 | SnowInn 里隐藏 Greybox 粉色垫和 EXIT 字，换深木框（1.2 cm 高）+ 嵌进去的草垫（0.6 cm）+ 中心一片柔和琥珀光（`SHD_SnowInn_Blob` HDR 琥珀）；无字，无碰撞体。 |
+| P1-9 软粒子 | `SHD_SnowInn_Particle`：按 `_CameraDepthTexture`（PC_RPAsset 已开）在 `_SoftFade` m 内淡出；属性改名 `_BaseMap` / `_BaseColor`，这样融冰效果材质可以直接用它。 |
+| P2 远处雪花闪点 | 雪花 `minParticleSize` 0.0011（至少约 1 px）+ 22 m 起 14 m 内按距离淡出（`_FarStart` / `_FarFade`）。 |
+| P2 外景光照图 mip | 外景 Light.exr 开 mip（房间不开），烘焙岛 padding 本来就是 4 px（`G.pack` margin = 4 / res）；`SHD_SnowInn_Compiled` 把 mip 级钳在 ≤ 2，避免相邻岛串色。导入器版本 2 → 3。 |
+| P2 自在钩 | 现在没有自在钩了：水壶坐在炉中三脚架上（在 Block 碰撞体里），炉上只剩一根短横木；room_window 画面中央的细黑杆已不存在（r3 / r4 截图都没有）。 |
+| P2 床之间 | 挂轴改 Ivory 纸面 + 窄木色裱边 + 上下黑色天地杆 + 一笔淡墨；花瓶里一枝松（弯折小枝 + 三簇针叶）。 |
+| P2 雪地起伏 | 每座石灯笼脚下三堆雪（约 0.35 m 半径、0.45 高比）；墙根和孤门脚的雪堆原来就有。**没做低频地面起伏**：院子地面是玩家走的平面（碰撞在 y = 0），起伏会让脚陷进雪或悬空，碰撞只能来自关卡 JSON。 |
+| 二阶段：双面门 | 两半门框本来就在门洞平面处一分为二、各按本面类型上色（`GreyboxRoomSolver.AddStandingDoors`，侧面也分），SnowInn 里 Fixed 一半是 Navy 漆面。门柱 / 门楣渲染器向外加宽 0.07 m（0.15 → 0.22 m，`StandingPostGrow`），门洞仍是碰撞给的 2.2 m；碰撞体不动。两面透视膜按 P0-4。 |
+| 二阶段：冰面 | 冰地板：假环境反射（反射向量取“下暗上亮”的天花 / 天空渐变，掠射角最强）+ 宽镜面光（月光和房间灯，指数 32）+ 淡淡的滑痕条纹；看上去和榻榻米一眼分开。冰块：颜色和不透明度随视线穿过冰的路径长度加深（厚度 / cos），两层视差裂纹在冰体内部。冰槽两端各一盏烘焙下照面光（110 W、0.5 m，往里收 0.9 m）。**冰与雪差两档值**：冰都在室内（雪在室外），本轮沙盒里没有同屏比较的机位，没有单独验证。 |
+| 二阶段：舱口封冰 | 原来读成“格子地砖”的原因：已连接舱口的透视膜（透明、后画）画在冰上面，障子格透出来。修法：封冰材质写深度（`_ZWrite`，只在封冰上开），膜被冰盖住；封冰按 0.7 m 厚的冰块算颜色和不透明度（云状包裹体），霜边保留；冰下隐约透出的门框颜色取**实际包围它的门框**（红门框 = 朱红，固定门框 = Navy），不会在固定门上假造红框。 |
+| 二阶段：结冰 / 融开形变 | 由 melt-tune 的 `IceBlock` 负责（封冰在开口里收缩、冰块从边缘融并塌下、最后五分之一轻微颤动、裂纹线），本线不改玩法代码；外观层给了裂纹 / 汽团用的 SnowInn 粒子材质（`SteamSystem.SteamMaterial` = `MAT_Art_SnowInn_MeltEffects`，`IceBlock.SetEffectsMaterial` 拷它）。 |
+| 二阶段：出汽 | lead 定：先沿地面冲进房间 1–1.5 m 再上升。`SnowInnSteamPresenter`：贴地 0.3 m 发射、宽 0.55 门宽、初速 2.2–2.8 m/s、速度上限曲线前 0.45 s 约 2.4 m/s 然后几乎停住、升力前 20 % 寿命为 0 后才加上，团块长大 0.7 → 1.9 倍；冷灰、软粒子。侧视截图 `r4/melt/melt_side.jpg`：汽贴地越过舱口再升起。合成嘶声（SteamMeltAudio）保留。 |
+| 二阶段：商店截图视角 | 每个沙盒加一张人眼 1.65 m 视角：`store_yard`（Art）、`store_door`（TwoFace）、`store_melt`（Melt，出汽中）、`store_ice`（Ice）。 |
+| 文档概念图路径 | §0 开头改了：`Screenshots/` 不入库，原长图在任何工作区都已不存在，写明重渲脚本和现存的三张方向图。 |
+| 帧时尖峰 | 开发构建窗口模式（1600 × 1000，开垂直同步）实测：**不是着色器首次编译**。证据：每帧把所有 SnowInn 材质（含粒子 / 线条顶点格式）画一次的预热对尖峰没有任何影响（Melt 4 次 A/B）。查到一个真原因：melt-tune 的 `SteamMeltAudio` 五段合成音在第一次播放时才生成（共约 47 ms），落在冰开始响 / 碎裂那几帧；`Rendering/SnowInnMeltPrewarm`（有蒸汽的关卡由外观层挂上）在开局生成后，50 ms（冰碎）和 33 ms 两个尖峰消失。剩下：连接那一帧 33–67 ms = 透视膜立方体图整张拍（已知设计）；Melt 出汽后约 1 s 那一帧 49–66 ms，帧号固定、与着色器无关，在玩法侧（建议用 Profiler 查 `IceBlock` / 粒子），没改。之前的 114–196 ms 这次没再出现（最大 83 ms，预热音频后最大 66 ms）。 |
+| Greybox 出汽是青色？ | main 上新的 `GreyboxSteamPresenter`：Editor 里强制 Greybox（`NULLSPACE_STYLE_OVERRIDE`）截图是灰白汽团，没有青色色块；构建（同样强制）里出汽、自动通关 PASS，日志无着色器错误 / FallbackError。构建窗口截不了图，颜色只在 Editor 里看过。我之前 before 图里的青色是 rebase 前旧的灰盒 presenter。 |
+
+做不到 / 没按评审做的：P1-4 行灯降到 80 W（与用户第一轮“提亮”冲突，维持）；低频雪地起伏（见上）；冰与雪同屏两档值没有机位验证。
+截图：`Screenshots/ch6_art/r4/`（`cmp_yard` / `cmp_room` / `cmp_tf` / `cmp_ice` / `cmp_melt` / `steam_r4` / `grey_steam`）。
+
+追加（lead r3 cube_before）：可旋转立方体里带安全带的“平面”墙原来整面纯灰泥、被角落壁灯洗亮，读不出形体。现在柱 / 长押 / 踢脚按普通墙的位置**平涂**进灰泥（齐平，不凸出，转后外包围盒不变）；角落壁灯 160 → 110 W、离墙角从 0.9 m 挪到 1.3 m。四列对比（raw / r2 / r3 / r4）：`Screenshots/ch6_art/cmp_raw_r2_r3_r4.jpg`。
+
+## 14. r5：冰地板重做（lead 审第二批，2026-12-01）
+
+lead：冰地板仍读成“浅蓝灰瓷砖”（榻榻米格线和缘布透出来，把冰切成一块块）。现在：
+- 冰面不透明（lead 验收“看不出任何格子”：0.95–0.99 时 ice_D 近处仍隐约有接缝，改为完全不透明）；
+- 大尺度明暗起伏（两层平滑噪声，深蓝 → 冰白）；每片冰按自身位置种出一到两条长裂纹（带分叉和白色晕边）；
+- 灯 / 月光的高光是各向异性的长条（侧向窄、沿视线拉长），掠射角的假环境反射减弱，免得整片发白；
+- 和榻榻米交界处：渲染器从 4 mm 加厚到 2 cm（只是渲染器，向上长，碰撞不变）+ 霜边，霜边里侧一条更深的厚度线。
+- r3 cube_before 空白墙见 §13 追加（95954862）。
+
+截图：`Screenshots/ch6_art/r5/cmp_ice.jpg`（r4 / r5 同机位）、`r5/cmp_cube_wall.jpg`（r3 / 当前）。
+
+## 15. 后处理 profile（2026-12-01）
+
+`MAT_Art_SnowInn_Volume.asset` 的 4 个覆盖组件（Tonemapping / Bloom / ColorAdjustments / Vignette）原来用 `p.Add<T>` 加上却没存成子资产，存盘是 4 条 `{fileID: 0}`，构建后处理还报一条 URP `VolumeProfileOverridesAnalytic` 空引用。**r1–r5 的截图和那之前的构建都是 profile 没生效的状态（tonemapping = None、无曝光 / bloom / 暗角）**。修复（`Override<T>` 写成子资产 + 生成前清空项）后，**r6 起才是真 Neutral + 曝光 +0.3 + bloom 0.4 + 暗角 0.22**，整体亮一档（`Screenshots/ch6_art/r6vol/cmp_yard01.jpg`）；用户选保留修好后的画面，不调曝光。
