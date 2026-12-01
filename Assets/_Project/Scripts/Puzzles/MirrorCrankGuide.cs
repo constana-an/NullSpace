@@ -14,6 +14,11 @@ namespace NullSpace.Puzzles
     /// <see cref="PlayerCamera.BeginGuide"/>: any look input ends it for good, and letting go of the crank (Interact / Esc,
     /// pause, reset, focus loss: every interruption lets go) cancels it. Nothing turns the view back. Runtime only
     /// (attached by <see cref="PuzzleDirector"/>); no level JSON, no colliders, no change to interaction or A / D turning.
+    /// c5-p0 P0-2 (2026-11-30): once per mirror per save. The first grab that starts a guide records
+    /// <see cref="SeenId"/> in <see cref="GameProgress"/> (saved at once, like the dome moment); later grabs of that
+    /// mirror, after Reset Puzzle, a zone reset, a restart of the level or a reload, leave the view alone and keep only the
+    /// crank's text hint. A guide that was cut short (look input, letting go) still counts as shown. New Game clears it
+    /// (<see cref="GameProgress.ClearSeen"/>).
     /// </summary>
     public sealed class MirrorCrankGuide : MonoBehaviour
     {
@@ -44,6 +49,12 @@ namespace NullSpace.Puzzles
                 return s_Rows;
             }
         }
+
+        /// <summary>The <see cref="GameProgress"/> one-shot id of a mirror's guide.</summary>
+        public static string SeenId(string level, string mirror) => $"crankguide:{level}:{mirror}";
+
+        /// <summary>Tests and shot tools: let a mirror's guide play again in this save.</summary>
+        public static void Forget(string level, string mirror) => GameProgress.Current.ForgetSeen(SeenId(level, mirror));
 
         public static Row Find(string level, string mirror, string crank)
         {
@@ -101,6 +112,7 @@ namespace NullSpace.Puzzles
         {
             m_Mine = false;
             if (ComfortSettings.Rotation == RotationComfort.ReducedMotion) return;
+            if (GameProgress.Current.HasSeen(SeenId(m_Level, m.Id))) return;
             Row row = Find(m_Level, m.Id, m.CrankId);
             if (row == null || row.landing == null || row.landing.Length != 3 || m.PlatePivot == null) return;
             if (m_Camera == null) m_Camera = FindAnyObjectByType<PlayerCamera>();
@@ -116,6 +128,7 @@ namespace NullSpace.Puzzles
                 return;
             }
             m_Camera.BeginGuide(yaw, pitch);
+            GameProgress.Current.MarkSeen(SeenId(m_Level, m.Id));
             m_Mine = true;
             GuidesStarted++;
             LastGuide = new Vector3(yaw, pitch, wheelIn ? 1f : 0f);

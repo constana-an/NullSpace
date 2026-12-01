@@ -209,6 +209,59 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(1, Guide("M_H").GuidesStarted);
         }
 
+        /// <summary>
+        /// c5-p0 P0-2: once per mirror per save. The second grab of the same mirror (after letting go, after Reset Puzzle,
+        /// after the save is read back from disk) leaves the view alone and keeps the text hint; another mirror's first
+        /// grab still guides; a guide cut short by look input counts as shown; New Game clears it.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Guide_OncePerMirror_KeptAcrossResetAndReload_ClearedByNewGame()
+        {
+            yield return LoadAndSettle();
+            string seen = MirrorCrankGuide.SeenId("Level_C5_Monument", "M_H");
+            Assert.IsFalse(GameProgress.Current.HasSeen(seen));
+            yield return GrabAt(HStand, "M_H", "Crank_H_Island", step: "first");
+            Assert.IsTrue(Camera.Guiding, "first grab: the guide runs");
+            Assert.IsTrue(GameProgress.Current.HasSeen(seen), "recorded as soon as it starts");
+            // cut short by the player: still shown
+            Set(m_Mouse.delta, new Vector2(3f, 0f), queueEventOnly: true);
+            yield return null;
+            yield return null;
+            Assert.IsFalse(Camera.Guiding);
+            yield return Tap(m_Keyboard.eKey);
+            Assert.IsFalse(Mirror("M_H").IsCranking);
+
+            IEnumerator GrabAgain(string step)
+            {
+                yield return GrabAt(HStand, "M_H", "Crank_H_Island", step: step);
+                float pitch = Camera.Pitch;
+                Quaternion body = Motor.transform.rotation;
+                yield return WaitSeconds(1f);
+                Assert.IsFalse(Camera.Guiding, $"{step}: no guide");
+                Assert.AreEqual(pitch, Camera.Pitch, 1e-3f, $"{step}: the view stays (pitch)");
+                Assert.Less(Quaternion.Angle(body, Motor.transform.rotation), 0.05f, $"{step}: the view stays (yaw)");
+                Assert.AreEqual(1, Guide("M_H").GuidesStarted, $"{step}: still one guide");
+                yield return Tap(m_Keyboard.eKey);
+            }
+            yield return GrabAgain("second grab");
+
+            Puzzle.RequestReset();
+            yield return WaitUntil(() => !Puzzle.ResetPending && Puzzle.State == PuzzleState.Playing, 3f);
+            yield return GrabAgain("after Reset Puzzle");
+
+            GameProgress.Reload(); // what a restart of the game reads back
+            Assert.IsTrue(GameProgress.Current.HasSeen(seen), "kept in the save file");
+            yield return GrabAgain("after reload");
+
+            // another mirror's first grab still guides
+            yield return GrabAt(NStand, "M_N", "Crank_N_S", step: "M_N first");
+            Assert.IsTrue(Camera.Guiding, "M_N: its own first guide");
+            yield return Tap(m_Keyboard.eKey);
+
+            GameProgress.Current.ClearSeen(); // what LevelFlow.NewGame does
+            Assert.IsFalse(GameProgress.Current.HasSeen(seen), "a new game shows it again");
+        }
+
         [UnityTest]
         public IEnumerator ReducedMotion_NoGuide()
         {
@@ -253,6 +306,7 @@ namespace NullSpace.Tests.PlayMode
             var input = Motor.GetComponent<PlayerInputController>();
             foreach (string how in new[] { "interact", "esc", "focus", "reset" })
             {
+                MirrorCrankGuide.Forget("Level_C5_Monument", "M_H"); // P0-2: once per mirror; each case needs a fresh one
                 yield return GrabAt(HStand, "M_H", "Crank_H_Island", step: $"before '{how}'");
                 yield return WaitSeconds(0.2f);
                 Assert.IsTrue(Camera.Guiding, how);

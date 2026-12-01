@@ -172,6 +172,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreSame(crank, interaction.CurrentTarget, $"{name}: the crosshair is on {p[2]}");
             MirrorCrankGuide guide = mirror.GetComponent<MirrorCrankGuide>();
             int guidesBefore = guide != null ? guide.GuidesStarted : 0;
+            MirrorCrankGuide.Forget("Level_C5_Monument", mirror.Id); // P0-2: once per mirror; every sweep shows the grab's guide
             Assert.IsTrue(interaction.TryInteract() && crank.IsGrabbed, $"{name}: {p[2]} grabbed ({mirror.LastResult})");
             yield return WaitSeconds(0.2f);
             for (float t = 0f; Camera.Guiding && t < 3f; t += 0.1f) yield return WaitSeconds(0.1f);   // the grab's guided look ran
