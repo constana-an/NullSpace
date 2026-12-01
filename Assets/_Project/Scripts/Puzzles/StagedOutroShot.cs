@@ -66,17 +66,18 @@ namespace NullSpace.Puzzles
 
         /// <summary>
         /// c5-p0 P1-1 (user 2026-11-30): the night ending's main shot is in the cenotaph (N5), where it was solved: from
-        /// high in the sphere's south-east, a slow push in across the star disc to the sarcophagus and the lit arc of the
-        /// sphere wall behind them (BoulleeNightFinale has lit it by now). The disc and the sarcophagus stay in the upper
-        /// two thirds, above the chapter 5 lower-third result bar. Then the short coda in the hall
-        /// (<see cref="MonumentNightHall"/>).
+        /// high in the sphere's south-west, looking down on the star disc, the sarcophagus, the ringed floor of the base
+        /// under them and the lit bowl of the sphere wall all round (BoulleeNightFinale has lit it by now), drawing slowly
+        /// back so more of the lit sphere opens up. Disc, sarcophagus and the ringed floor all stay above the chapter 5
+        /// lower-third result bar (lead review 2026-12-01: the first framing put the rings under it and showed too little
+        /// lit wall). Then the short coda in the hall (<see cref="MonumentNightHall"/>).
         /// </summary>
         public static readonly StagedOutroShot MonumentNight = new StagedOutroShot
         {
             Name = "monument-night", RoomId = "Room_N5", IsNight = true,
-            EyeFrom = new Vector3(9f, 10.6f, 89.6f), EyeTo = new Vector3(7.2f, 10.2f, 91.6f),
-            LookFrom = new Vector3(0f, 6.6f, 99.5f), LookTo = new Vector3(-1.2f, 6.4f, 101.5f),
-            FieldOfView = 72f,
+            EyeFrom = new Vector3(-11f, 15.4f, 91f), EyeTo = new Vector3(-12f, 16f, 90f),
+            LookFrom = new Vector3(0f, -2f, 101f), LookTo = new Vector3(0f, -2.5f, 101f),
+            FieldOfView = 80f,
             Coda = MonumentNightHall, CodaCutAt = CutSeconds + GlideSeconds + CodaDipSeconds,
         };
 

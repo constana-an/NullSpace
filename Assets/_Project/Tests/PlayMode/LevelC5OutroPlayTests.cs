@@ -207,6 +207,15 @@ namespace NullSpace.Tests.PlayMode
                 Assert.That(vp.x, Is.InRange(0.08f, 0.92f), $"{what} in frame ({vp})");
                 Assert.That(vp.y, Is.InRange(0.3f, 0.92f), $"{what} above the result bar ({vp})");
             }
+            // the ringed floor on the base under the disc (N5_Base top, world y 0, 14 x 16 round (0, 100)): every corner
+            // in frame sits above the lower-third bar (top at about 0.15 of the height)
+            foreach (Vector3 corner in new[] { new Vector3(-7f, 0f, 92f), new Vector3(7f, 0f, 92f), new Vector3(-7f, 0f, 108f), new Vector3(7f, 0f, 108f) })
+            {
+                Vector3 vp = cam.WorldToViewportPoint(corner);
+                Assert.Greater(vp.z, 0f, $"ring floor corner {corner}");
+                Assert.That(vp.x, Is.InRange(0f, 1f), $"ring floor corner {corner} in frame ({vp})");
+                Assert.That(vp.y, Is.InRange(0.18f, 1f), $"ring floor corner {corner} above the result bar ({vp})");
+            }
             Assert.IsTrue(Menu.ChapterCompleteVisible);
 
             // Reset, end again: one more cadence, not two

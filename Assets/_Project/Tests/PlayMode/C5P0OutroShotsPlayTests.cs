@@ -71,7 +71,44 @@ namespace NullSpace.Tests.PlayMode
                 Write(cam, Path.Combine(outDir, name + ".jpg"), bar: false);
                 Write(cam, Path.Combine(outDir, name + "_bar.jpg"), bar: true);
             }
+            // optional candidate framings, held at the end of the coda (the finale's light stays): C5P0_CANDIDATES =
+            // "name:ex,ey,ez:lx,ly,lz:fov;..." (composition search; the outro camera is posed by hand here)
+            string cands = System.Environment.GetEnvironmentVariable("C5P0_CANDIDATES");
+            if (!string.IsNullOrEmpty(cands))
+            {
+                foreach (Vector3 o in new[] { new Vector3(0f, 30f, 100f), new Vector3(6f, 30f, 100f), new Vector3(0f, 30f, 90f),
+                             new Vector3(12f, 30f, 100f), new Vector3(0f, 30f, 112f), new Vector3(-12f, 30f, 100f) })
+                {
+                    var hits = Physics.RaycastAll(o, Vector3.down, 60f, ~0, QueryTriggerInteraction.Ignore);
+                    System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+                    var sb = new System.Text.StringBuilder($"down from {o}:");
+                    foreach (var h in hits) sb.Append($" {h.collider.name}@{h.point.y:F2}");
+                    m_Log.Add(sb.ToString());
+                }
+                Camera cam = outro.OutroCamera;
+                outro.enabled = false;   // hold the camera where the probe puts it
+                foreach (string c in cands.Split(';'))
+                {
+                    string[] f = c.Split(':');
+                    if (f.Length < 4) continue;
+                    Vector3 eye = V(f[1]), look = V(f[2]);
+                    cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye, Vector3.up));
+                    cam.fieldOfView = float.Parse(f[3], System.Globalization.CultureInfo.InvariantCulture);
+                    var near = Physics.OverlapSphere(eye, 0.5f, ~0, QueryTriggerInteraction.Ignore);
+                    m_Log.Add($"cand {f[0]} eye={eye} look={look} fov={cam.fieldOfView} centreDist={Vector3.Distance(eye, new Vector3(0f, 8f, 100f)):F1} " +
+                              $"overlaps={near.Length} disc={cam.WorldToViewportPoint(NightGoal)} coffin={cam.WorldToViewportPoint(new Vector3(-2f, 6.5f, 104.5f))}");
+                    yield return null;
+                    Write(cam, Path.Combine(outDir, "cand_" + f[0] + "_bar.jpg"), bar: true);
+                }
+            }
             File.WriteAllLines(Path.Combine(outDir, "_log.txt"), m_Log);
+        }
+
+        static Vector3 V(string s)
+        {
+            string[] p = s.Split(',');
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            return new Vector3(float.Parse(p[0], ci), float.Parse(p[1], ci), float.Parse(p[2], ci));
         }
 
         static void Write(Camera cam, string path, bool bar)
