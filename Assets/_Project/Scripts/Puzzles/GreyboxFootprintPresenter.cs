@@ -13,7 +13,7 @@ namespace NullSpace.Puzzles
     /// clear bell (replay) or a dull clank (nothing to replay) at the lantern. Runtime only; the art line replaces it
     /// through <see cref="FootprintSystem.Presenter"/>.
     /// </summary>
-    public sealed class GreyboxFootprintPresenter : MonoBehaviour, IFootprintPresenter
+    public sealed class GreyboxFootprintPresenter : MonoBehaviour, IFootprintPresenter, IFootprintPresenterStats
     {
         public const string TrailPrefix = "Trail_", PrintPrefix = "Print_";
         public const float ShallowAlpha = 0.32f, SunkAlpha = 0.88f, SinkSeconds = 0.15f;

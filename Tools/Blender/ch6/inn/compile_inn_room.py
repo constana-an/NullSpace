@@ -53,6 +53,21 @@ class Room:
         self.windows = room.get("windows", [])
         self.fixtures = room.get("fixtures", [])
         self.goal = level.get("goal") if (level.get("goal") or {}).get("roomId") == room["roomId"] else None
+        # Ch6 P2 footprints: a room with a footprint trail is a walled snow courtyard (snow floor, open to the sky,
+        # the inn's facades with eaves all round); its ceiling stays collision only
+        self.yard = bool(room.get("footprints")) and not self.rot
+        self.shoji = room.get("shoji", [])
+
+    def shoji_rects(self, side):
+        """Ch6 P2 shoji panels on this wall: (along0, along1, v0, v1) in Unity wall coordinates; the gameplay renderers
+        (paper + frame) sit 4 cm proud, so the wall relief must stop at them (the paper hides the painted plaster)."""
+        out = []
+        for s in self.shoji:
+            if s.get("wall") != side:
+                continue
+            off, w, e, h = s.get("offset", 0.0), s["width"], s.get("elevation", 0.0), s["height"]
+            out.append((off - w / 2 - 0.05, off + w / 2 + 0.05, e, e + h + 0.05))
+        return out
 
     def flat(self, face):
         """Faces that carry the safety band in a rotatable room (normal perpendicular to an axis) stay flat."""
@@ -118,8 +133,9 @@ SKIRT = 0.08
 def wall_inner(R, B, side):
     o, U, Vv, N, ulen, ush, _, vlen = wall_frame(R, side, True)
     holes = [(a + ush, b + ush, v0, v1) for (a, b, v0, v1, _, _) in R.wall_holes(side)]
+    panels = [(a + ush, b + ush, v0, v1) for (a, b, v0, v1) in R.shoji_rects(side)]
     flat = R.flat(side)
-    posts = post_positions(ulen, holes, R, side)
+    posts = post_positions(ulen, holes + panels, R, side)
     nag = NAGESHI if R.H >= 3.2 else None
 
     # a flat face (it carries a rotatable room's safety band) gets the same posts / nageshi / skirting PAINTED flush
@@ -141,7 +157,8 @@ def wall_inner(R, B, side):
         G.reveal(B["shell"], o, U, Vv, -N, (a + ush, b + ush, v0, v1), R.t, "wood_l" if kind == "window" else "plaster")
     if flat:
         return
-    # relief: posts, nageshi, skirting (stopping at holes)
+    # relief: posts, nageshi, skirting (stopping at holes and shoji panels)
+    holes = holes + panels
     for p in posts:
         spans = [(0.0, vlen)]
         for (u0, u1, v0, v1) in holes:
@@ -154,6 +171,77 @@ def wall_inner(R, B, side):
         for (a, b) in runs(ulen, [(u0, u1) for (u0, u1, hv0, hv1) in holes if hv0 < v1 and hv1 > v0]):
             G.box(B["relief"], o + U * ((a + b) / 2) + Vv * ((v0 + v1) / 2) + N * (proud / 2),
                   _size(U, Vv, N, b - a, v1 - v0, proud), k, skip=_back(N))
+
+
+def yard_wall(R, B, side):
+    """Courtyard mode: the wall seen from the snow is the inn's outside - a stone plinth, dark posts, plaster, a row of
+    warm-lit shoji windows between the posts, and the eaves overhanging the yard (above any jump: collision free)."""
+    o, U, Vv, N, ulen, ush, _, vlen = wall_frame(R, side, True)
+    holes = [(a + ush, b + ush, v0, v1) for (a, b, v0, v1, _, _) in R.wall_holes(side)]
+    G.grid(B["shell"], o, U, Vv, ulen, vlen, holes, lambda u, v: "plinth" if v < 0.45 else "plaster_out", N, set(), {0.45})
+    for (a, b, v0, v1, kind, _) in R.wall_holes(side):
+        G.reveal(B["shell"], o, U, Vv, -N, (a + ush, b + ush, v0, v1), R.t, "wood_l" if kind == "window" else "plaster")
+    n = max(1, round(ulen / 1.8))
+    posts = [min(max(i * ulen / n, 0.09), ulen - 0.09) for i in range(n + 1)]
+    posts = [p for p in posts if not any(u0 - 0.1 < p < u1 + 0.1 for (u0, u1, v0, _) in holes if v0 < 0.3)]
+    for (u0, u1, v0, _) in holes:
+        if v0 < 0.3:
+            posts += [u0 - 0.1, u1 + 0.1]
+    posts = sorted(p for p in posts if 0.05 < p < ulen - 0.05)
+    lights = []
+    for p in posts:
+        G.box(B["relief"], o + U * p + Vv * (vlen / 2) + N * 0.05, _size(U, Vv, N, 0.18, vlen, 0.1), "wood", skip=_back(N))
+    # sill (dark wood) on the plinth, a wood band under the eaves
+    for (v0, v1) in ((0.45, 0.6), (vlen - 0.55, vlen - 0.35)):
+        for (a, b) in runs(ulen, [(u0, u1) for (u0, u1, hv0, hv1) in holes if hv0 < v1 and hv1 > v0]):
+            G.box(B["relief"], o + U * ((a + b) / 2) + Vv * ((v0 + v1) / 2) + N * 0.06, _size(U, Vv, N, b - a, v1 - v0, 0.12),
+                  "wood", skip=_back(N))
+    # warm shoji windows between the posts (not over doors)
+    for a, b in zip(posts, posts[1:]):
+        if b - a < 1.0 or any(u0 - 0.1 < (a + b) / 2 < u1 + 0.1 or (a < u1 and b > u0) for (u0, u1, v0, _) in holes if v0 < 2.2):
+            continue
+        # about half the rooms round the yard are lit (a whole ring of glowing windows washed the snow orange)
+        lit = (round(a * 7.3) + len(side)) % 5 in (0, 2)
+        Pt.shoji(B["relief"], o + U * (a + 0.17) + Vv * 1.0 + N * 0.03, U, Vv, b - a - 0.34, 1.35, N,
+                 paper="shoji_out" if lit else "paper", cell_u=0.52, cell_v=0.58, bar=0.04, proud=0.03)
+        if lit:
+            c = o + U * ((a + b) / 2) + Vv * 1.7 + N * 0.6
+            lights.append(("area", (c.to_tuple(), (c + N * 3.0 - Vv * 1.7).to_tuple(), 3.5 * (b - a), b - a - 0.4, "#FFC890")))
+    # eaves: a 0.8 m overhang of dark rafters + fascia just under the top, snow lying on it
+    E = 0.8
+    G.box(B["relief"], o + U * (ulen / 2) + Vv * (vlen - 0.12) + N * (E / 2), _size(U, Vv, N, ulen, 0.08, E), "wood")
+    G.box(B["relief"], o + U * (ulen / 2) + Vv * (vlen - 0.2) + N * (E - 0.05), _size(U, Vv, N, ulen, 0.22, 0.1), "wood_m")
+    G.box(B["relief"], o + U * (ulen / 2) + Vv * (vlen - 0.02) + N * (E / 2), _size(U, Vv, N, ulen, 0.12, E + 0.06), "snow")
+    k = max(2, round(ulen / 0.6))
+    for i in range(1, k):
+        G.box(B["relief"], o + U * (i * ulen / k) + Vv * (vlen - 0.2) + N * (E / 2), _size(U, Vv, N, 0.06, 0.08, E), "wood")
+    return lights
+
+
+def yard_floor(R, B, rng):
+    """Courtyard snow: one flat sheet at y = 0 (footprints are drawn on it) with a low drift along each wall foot."""
+    W, D, t = R.W, R.D, R.t
+    G.grid(B["shell"], V((-W / 2, -D / 2, 0)), V((1, 0, 0)), V((0, 1, 0)), W, D, [], "snow", (0, 0, 1))
+    for side in ("North", "South", "East", "West"):
+        o, U, Vv, N, ulen, _, _, _ = wall_frame(R, side, True)
+        holes = [(a + ulen / 2, b + ulen / 2) for (a, b, v0, v1, _, _) in R.wall_holes(side) if v0 < 0.3]
+        for (a, b) in runs(ulen, [(a - 0.1, b + 0.1) for (a, b) in holes]):
+            G.lip(B["relief"], o + U * a + N * 0.0 - V((0, 0, 0.1)), o + U * b - V((0, 0, 0.1)), 0.2, "snow", out=tuple(N))
+    # underside (seen from nowhere, but keeps the slab closed for the bake)
+    G.grid(B["shell"], V((-W / 2 - t, -D / 2 - t, -t)), V((1, 0, 0)), V((0, 1, 0)), W + 2 * t, D + 2 * t, [], "plinth", (0, 0, -1))
+
+
+def yard_lantern(R, B, rng):
+    """The footprint trails' stone lanterns (the gameplay lantern's renderers are hidden by the style; its collider stays)."""
+    lights = []
+    for fp in R.room.get("footprints", []):
+        x, _, z = vec(fp, "lantern")
+        for k, lp in enumerate(Pt.stone_lantern(B["relief"], (x, z, 0.0), rng, h=1.3)):
+            lights.append(("point", (f"FP_{fp['id']}_{k}", lp, 30.0, "#FFC27A", 0.05)))
+        for k in range(3):
+            a = rng.uniform(0, math.tau)
+            Pt.mound(B["relief"], (x + 0.42 * math.cos(a), z + 0.42 * math.sin(a), 0), rng.uniform(0.25, 0.34), rng, height=0.3)
+    return lights
 
 
 def _size(U, Vv, N, su, sv, sn):
@@ -450,14 +538,25 @@ def main():
     R = Room(level, room)
     rng = G.rng(sum(map(ord, room_id)))
     B = {"shell": G.Buf("shell"), "relief": G.Buf("relief")}
-    for side in ("North", "South", "East", "West"):
-        wall_inner(R, B, side)
-        wall_outer(R, B, side)
-        window_dress(R, B, side)
-    slabs(R, B)
+    lights = []
     drawn = []
-    fixtures(R, B, drawn)
-    lights = dressing(R, B, rng, drawn)
+    if R.yard:
+        for side in ("North", "South", "East", "West"):
+            lights += yard_wall(R, B, side)
+            wall_outer(R, B, side)
+        yard_floor(R, B, rng)
+        fixtures(R, B, drawn)
+        lights += yard_lantern(R, B, rng)
+        # moonlight from straight above the open yard + a soft cool fill
+        lights.append(("area", ((0.0, 0.0, R.H + 4.0), (0.0, 0.0, 0.0), 170.0, min(R.W, R.D) * 0.8, "#A9A4EC")))
+    else:
+        for side in ("North", "South", "East", "West"):
+            wall_inner(R, B, side)
+            wall_outer(R, B, side)
+            window_dress(R, B, side)
+        slabs(R, B)
+        fixtures(R, B, drawn)
+        lights = dressing(R, B, rng, drawn)
     if R.pos[1] > 0.05 and not R.rot:            # raised floor: stone plinth down to the ground (world y = 0)
         W, D, t = R.W, R.D, R.t
         G.box(B["relief"], (0, 0, (-R.pos[1] - t) / 2), (W + 2 * t + 0.3, D + 2 * t + 0.3, R.pos[1] - t), "plinth",
@@ -467,9 +566,9 @@ def main():
     fill = door_fillers(R)
 
     res, got = G.pack(objs, density)
-    G.dusk_world(0.0 if R.rot else 0.9)
+    G.dusk_world(0.0 if R.rot else (0.35 if R.yard else 0.9))
     if not R.rot:
-        G.sun(V((0, -math.cos(math.radians(9)), -math.sin(math.radians(9)))), 1.4, "#C9B8F2")
+        G.sun(V((0, -math.cos(math.radians(9)), -math.sin(math.radians(9)))), 0.5 if R.yard else 1.4, "#C9B8F2")
     for kind, args in lights:
         if kind == "point":
             G.point(*args)

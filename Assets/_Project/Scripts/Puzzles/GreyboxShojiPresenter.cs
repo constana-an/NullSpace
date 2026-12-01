@@ -11,7 +11,7 @@ namespace NullSpace.Puzzles
     /// front of the paper: four dark bars for a door frame, one dark quad for a box. A discovered door's outline
     /// flashes Signal Red for a moment. Runtime only (no scene data).
     /// </summary>
-    public sealed class GreyboxShojiPresenter : MonoBehaviour, IShojiPresenter
+    public sealed class GreyboxShojiPresenter : MonoBehaviour, IShojiPresenter, IShojiPresenterStats
     {
         const float InkLift = 0.045f; // in front of the wall face: the paper is ShojiProud (0.04) proud, ink just over it
         const float FlashSeconds = 0.8f;

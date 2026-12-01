@@ -14,8 +14,10 @@
     { "levelId": "Sandbox_Boullee_01", "style": "Boullee_v1" },
     { "levelId": "Sandbox_Boullee_02", "style": "Boullee_v1" },
     { "levelId": "Sandbox_SnowInn_Art_01", "style": "SnowInn_v1" },
+    { "levelId": "Sandbox_SnowInn_Footprints_01", "style": "SnowInn_v1" },
     { "levelId": "Sandbox_SnowInn_Ice_01", "style": "SnowInn_v1" },
     { "levelId": "Sandbox_SnowInn_Melt_01", "style": "SnowInn_v1" },
+    { "levelId": "Sandbox_SnowInn_Shoji_01", "style": "SnowInn_v1" },
     { "levelId": "Sandbox_SnowInn_TwoFace_01", "style": "SnowInn_v1" }
   ]
 }

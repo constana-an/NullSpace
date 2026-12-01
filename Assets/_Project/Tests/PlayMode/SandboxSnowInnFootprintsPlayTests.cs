@@ -27,7 +27,7 @@ namespace NullSpace.Tests.PlayMode
         static FootprintRules Rules => Fp.Rules(Trail);
         static FootprintPhase Phase => Fp.Phase(Trail);
         static PressurePlate Plate => Fp.PlateOf(Trail);
-        static GreyboxFootprintPresenter Looks => Fp.Presenter as GreyboxFootprintPresenter;
+        static IFootprintPresenterStats Looks => Fp.Presenter as IFootprintPresenterStats;
 
         IEnumerator Begin()
         {
@@ -37,6 +37,16 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(G.IsPowered(Gate), "gate shut at the start");
             Assert.IsNotNull(Fp.BellOf(Trail), "the lantern has its bell");
             Assert.IsNotNull(Looks, "greybox presenter");
+        }
+
+        /// <summary>The sandbox is registered SnowInn_v1 (Data/Styles/LevelStyles.json): its footprints must be the art
+        /// line's presenter, never a silent fall-back to the greybox one.</summary>
+        [UnityTest]
+        public IEnumerator Presenter_IsSnowInn_NotGreybox()
+        {
+            yield return Begin();
+            Assert.IsNotInstanceOf<GreyboxFootprintPresenter>(Fp.Presenter);
+            Assert.IsInstanceOf<NullSpace.Rendering.SnowInnFootprintPresenter>(Fp.Presenter);
         }
 
         IEnumerator RecordToPlate()

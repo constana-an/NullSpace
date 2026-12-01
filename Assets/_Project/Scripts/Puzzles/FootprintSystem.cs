@@ -38,6 +38,17 @@ namespace NullSpace.Puzzles
         void Rang(string trailId, Vector3 bellPosition, bool replays);
     }
 
+    /// <summary>Read-only counters every footprint presenter exposes (tests: the look is the art line's, the counts are
+    /// the same whichever presenter draws them).</summary>
+    public interface IFootprintPresenterStats
+    {
+        int PrintCount(string trailId);
+        int SunkPrints(string trailId);
+        int SinkCount { get; }
+        int BellCount { get; }
+        int ClankCount { get; }
+    }
+
     /// <summary>
     /// Ch6 P2 §6 footprints in the snow (scene object <c>Footprints</c>, only in levels with <c>footprints</c>). One
     /// <see cref="FootprintRules"/> per trail; this component feeds them the player's feet (read only from

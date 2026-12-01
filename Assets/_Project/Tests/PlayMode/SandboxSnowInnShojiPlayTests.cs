@@ -26,7 +26,7 @@ namespace NullSpace.Tests.PlayMode
         protected override string SceneName => A.Id;
 
         static ShojiSystem S => ShojiSystem.Find();
-        static GreyboxShojiPresenter Looks => S.Presenter as GreyboxShojiPresenter;
+        static IShojiPresenterStats Looks => S.Presenter as IShojiPresenterStats;
         static Transform LampT => S.LampView(A.Lamp).transform;
         static readonly Vector3 RCenter = new Vector3(-20f, 0f, 0f), RStand = new Vector3(-22f, 0f, 2f),
             NearRStand = new Vector3(-21.2f, 0f, 1.2f), InA = new Vector3(-2.5f, 0f, 0f), IntoR = new Vector3(-17f, 0f, 0f),
@@ -41,6 +41,16 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(LampPlace.Floor, S.Location(A.Lamp).Place);
             Assert.IsFalse(S.IsLit(A.ShojiEast));
             Assert.IsFalse(G.Socket(A.Target).IsDiscovered, "B_01 cannot be seen at the start");
+        }
+
+        /// <summary>The sandbox is registered SnowInn_v1: its shoji must be the art line's presenter, never a silent
+        /// fall-back to the greybox one.</summary>
+        [UnityTest]
+        public IEnumerator Presenter_IsSnowInn_NotGreybox()
+        {
+            yield return Begin();
+            Assert.IsNotInstanceOf<GreyboxShojiPresenter>(S.Presenter);
+            Assert.IsInstanceOf<NullSpace.Rendering.SnowInnShojiPresenter>(S.Presenter);
         }
 
         /// <summary>Walk to <paramref name="from"/>, crosshair on <paramref name="aim"/>, press E.</summary>

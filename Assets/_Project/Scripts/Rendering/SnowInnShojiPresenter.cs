@@ -1,0 +1,160 @@
+using System.Collections.Generic;
+using NullSpace.Puzzles;
+using UnityEngine;
+
+namespace NullSpace.Rendering
+{
+    /// <summary>
+    /// Chapter 6 SnowInn_v1 warm-lit shoji (Ch6 P2 §7.4.2, replaces <see cref="GreyboxShojiPresenter"/> through
+    /// <see cref="IShojiPresenter"/> only). The panel's paper renderer (<c>Shoji_&lt;id&gt;_Paper</c>) gets an instance of
+    /// <c>SHD_SnowInn_ShojiPaper</c>: lighting fades the paper to a glowing amber (0.45 s) with a hotspot toward the lantern
+    /// on its stand; each <see cref="ShojiOutline"/> is drawn in the paper as a soft silhouette whose blur grows and
+    /// darkness falls with <see cref="ShojiOutline.Distance"/>; a discovered door's outline flashes red. A warm point light
+    /// in front of a lit panel spills on the room. Runtime only; added by the SnowInn style to the <c>Shoji</c> object.
+    /// </summary>
+    public sealed class SnowInnShojiPresenter : MonoBehaviour, IShojiPresenter, IShojiPresenterStats
+    {
+        public const float FadeSeconds = 0.45f, FlashSeconds = 0.8f, MaxOutlines = 8;
+        static readonly int LitId = Shader.PropertyToID("_Lit"), HotId = Shader.PropertyToID("_Hot"),
+            CountId = Shader.PropertyToID("_Count"), RectsId = Shader.PropertyToID("_Rects"), InfoId = Shader.PropertyToID("_Info");
+
+        public Material PaperMaterial;
+
+        sealed class Panel
+        {
+            public Renderer Paper;
+            public Transform Transform;
+            public Light Glow;
+            public float Lit, Target;
+            public readonly List<ShojiOutline> Outlines = new List<ShojiOutline>();
+            public readonly Vector4[] Rects = new Vector4[8], Info = new Vector4[8];
+        }
+
+        ShojiSystem m_System;
+        MaterialPropertyBlock m_Block;
+        readonly Dictionary<string, Panel> m_Panels = new Dictionary<string, Panel>();
+        readonly Dictionary<string, float> m_FlashUntil = new Dictionary<string, float>();
+
+        /// <summary>Outlines currently drawn on a panel (tests / probes).</summary>
+        public int InkCount(string shojiId) => m_Panels.TryGetValue(shojiId, out Panel p) && p.Target > 0.5f ? p.Outlines.Count : 0;
+
+        void Awake()
+        {
+            m_System = GetComponent<ShojiSystem>();
+            if (m_System != null && m_System.Presenter == null) m_System.Presenter = this;
+            m_Block = new MaterialPropertyBlock();
+        }
+
+        Panel PanelOf(string shojiId)
+        {
+            if (m_Panels.TryGetValue(shojiId, out Panel p) && p.Transform != null) return p;
+            Transform t = m_System != null ? m_System.PanelTransform(shojiId) : null;
+            if (t == null) return null;
+            p = new Panel { Transform = t };
+            Transform paper = t.Find($"Shoji_{shojiId}_Paper");
+            p.Paper = paper != null ? paper.GetComponent<Renderer>() : null;
+            if (p.Paper != null && PaperMaterial != null) p.Paper.sharedMaterial = PaperMaterial;
+            var go = new GameObject($"Shoji_{shojiId}_Glow");
+            go.transform.SetParent(t, false);
+            go.transform.localPosition = new Vector3(0f, -0.2f, -0.7f);
+            p.Glow = go.AddComponent<Light>();
+            p.Glow.type = LightType.Point;
+            p.Glow.color = new Color(1f, 0.70f, 0.42f);
+            p.Glow.range = 4.5f;
+            p.Glow.intensity = 0f;
+            p.Glow.shadows = LightShadows.None;
+            p.Glow.enabled = false;
+            m_Panels[shojiId] = p;
+            return p;
+        }
+
+        public void SetLit(string shojiId, bool lit)
+        {
+            Panel p = PanelOf(shojiId);
+            if (p == null) return;
+            p.Target = lit ? 1f : 0f;
+            if (!lit) p.Outlines.Clear();
+            Push(shojiId, p);
+        }
+
+        public void SetOutlines(string shojiId, IReadOnlyList<ShojiOutline> outlines)
+        {
+            Panel p = PanelOf(shojiId);
+            if (p == null) return;
+            p.Outlines.Clear();
+            if (outlines != null) p.Outlines.AddRange(outlines);
+            Push(shojiId, p);
+        }
+
+        public int DiscoverFlashes { get; private set; }
+
+        public void Discovered(string shojiId, string socketId)
+        {
+            DiscoverFlashes++;
+            m_FlashUntil[socketId ?? ""] = Time.time + FlashSeconds;
+        }
+
+        void Update()
+        {
+            foreach (KeyValuePair<string, Panel> kv in m_Panels)
+            {
+                Panel p = kv.Value;
+                if (p.Transform == null) continue;
+                bool flashing = false;
+                foreach (ShojiOutline o in p.Outlines)
+                    if (m_FlashUntil.TryGetValue(o.TargetId ?? "", out float until) && Time.time < until + 0.1f) flashing = true;
+                if (Mathf.Approximately(p.Lit, p.Target) && !flashing) continue;
+                p.Lit = Mathf.MoveTowards(p.Lit, p.Target, Time.deltaTime / FadeSeconds);
+                Push(kv.Key, p);
+            }
+        }
+
+        void Push(string shojiId, Panel p)
+        {
+            if (p.Paper == null) return;
+            int n = Mathf.Min(p.Outlines.Count, 8);
+            for (int i = 0; i < 8; i++)
+            {
+                if (i >= n) { p.Rects[i] = Vector4.zero; p.Info[i] = Vector4.zero; continue; }
+                ShojiOutline o = p.Outlines[i];
+                float d = Mathf.Max(0f, o.Distance);
+                bool door = o.Kind == ShojiOutlineKind.Door;
+                float blur = 0.012f + d * (door ? 0.04f : 0.09f);         // near = crisp, 4 m back = soft (a door frame stays a frame)
+                float dark = Mathf.Lerp(0.95f, 0.45f, Mathf.Clamp01(d / 4f));
+                float flash = 0f;
+                if (m_FlashUntil.TryGetValue(o.TargetId ?? "", out float until) && Time.time < until)
+                    flash = Mathf.PingPong((until - Time.time) * 5f, 1f);
+                p.Rects[i] = new Vector4(o.Rect.xMin, o.Rect.yMin, o.Rect.xMax, o.Rect.yMax);
+                p.Info[i] = new Vector4(o.Kind == ShojiOutlineKind.Door ? 1f : 0f, blur, dark, flash);
+            }
+            p.Paper.GetPropertyBlock(m_Block);
+            m_Block.SetFloat(LitId, p.Lit);
+            m_Block.SetFloat(CountId, n);
+            m_Block.SetVectorArray(RectsId, p.Rects);
+            m_Block.SetVectorArray(InfoId, p.Info);
+            m_Block.SetVector(HotId, Hotspot(p));
+            p.Paper.SetPropertyBlock(m_Block);
+            if (p.Glow != null)
+            {
+                p.Glow.enabled = p.Lit > 0.01f;
+                p.Glow.intensity = 1.8f * p.Lit;
+            }
+        }
+
+        /// <summary>The paper's brightest point: toward the nearest occupied stand, projected onto the paper.</summary>
+        Vector4 Hotspot(Panel p)
+        {
+            Vector3 best = p.Transform.position - p.Transform.up * 0.6f;
+            float bestD = float.MaxValue;
+            foreach (LampSocket s in FindObjectsByType<LampSocket>(FindObjectsSortMode.None))
+            {
+                if (s == null || m_System == null || m_System.LampOn(s.Id) == null) continue;
+                float d = Vector3.Distance(s.transform.position, p.Transform.position);
+                if (d < bestD && d < 5f) { bestD = d; best = s.transform.position + Vector3.up * 0.4f; }
+            }
+            Vector3 local = p.Transform.InverseTransformPoint(best);
+            Vector3 s3 = p.Transform.lossyScale;
+            return new Vector4(local.x * s3.x, local.y * s3.y, 2.4f, 0f);
+        }
+    }
+}
