@@ -276,7 +276,8 @@ namespace NullSpace.Puzzles
             || (m_Rotation != null && m_Rotation.Mode == RotateMode.Rotating)
             || m_Player.InStasis || !m_Player.IsGrounded || GamePause.IsPaused
             || MovableBody.AnySliding // Ch6 §2.4: a box sliding on ice is not a settled state
-            || FootprintSystem.AnyActive; // Ch6 P2 §6.5: recording / replaying footprints
+            || FootprintSystem.AnyActive // Ch6 P2 §6.5: recording / replaying footprints
+            || PlatformSystem.AnyMoving; // Ch6 P2 §8.0.8: a platform off its stop is not a settled state
 
         void Update()
         {
@@ -339,6 +340,10 @@ namespace NullSpace.Puzzles
             if (footprints != null) snapshot.RecordFootprints(footprints.CaptureSaved());
             ShojiSystem shoji = ShojiSystem.Find(); // Ch6 P2 §7.5: lanterns (in hand too: not Busy)
             if (shoji != null) snapshot.RecordLamps(shoji.CaptureSaved());
+            PlatformSystem platforms = PlatformSystem.Find(); // Ch6 P2 §8.0.8: stops (Busy while one moves)
+            if (platforms != null) snapshot.RecordPlatforms(platforms.CaptureSaved());
+            SnowSystem snow = SnowSystem.Find(); // Ch6 P2 §8.6: snow in the buckets
+            if (snow != null) snapshot.RecordSnowBuckets(snow.CaptureSaved());
             if (!CheckpointStore.Save(snapshot.ToJson()))
             {
                 // Not saved: keep the previous checkpoint as the last one, so standing here (or coming back) retries.

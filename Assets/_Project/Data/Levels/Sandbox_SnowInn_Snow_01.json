@@ -1,0 +1,60 @@
+{
+  "levelId": "Sandbox_SnowInn_Snow_01",
+  "playerSpawn": { "position": { "x": 2, "y": 0, "z": -4 }, "yawDegrees": 0 },
+  "abilities": { "scan": true, "rotate": false, "connect": true },
+  "hints": [ { "on": "LevelStart", "show": "Move" } ],
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": { "x": 10, "y": 5, "z": 12 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_A_01", "wall": "Ceiling", "offset": -2.5, "offsetZ": -2.5, "up": "North", "kind": "Reconfigurable" },
+        { "socketId": "Socket_A_02", "wall": "West", "offset": 0, "kind": "Fixed" },
+        { "socketId": "Socket_A_03", "wall": "East", "offset": -3, "kind": "Fixed" }
+      ],
+      "fixtures": [
+        { "id": "Ledge_A", "type": "Block", "center": { "x": 0, "y": 0.8, "z": 5 }, "size": { "x": 10, "y": 1.6, "z": 2 } }
+      ],
+      "platforms": [
+        { "id": "Plat_A_1", "center": { "x": -2.5, "y": 0, "z": 2.75 }, "size": { "x": 2.5, "y": 0.2, "z": 2.5 },
+          "axis": "Y", "stops": [ 0, 1.4 ], "speed": 1.0 }
+      ],
+      "snowBuckets": [
+        { "id": "Bucket_A_1", "position": { "x": -2.5, "y": 3.6, "z": -2.5 }, "from": [ "Socket_A_01" ],
+          "fillSeconds": 3, "platform": "Plat_A_1", "lever": { "x": -4.4, "y": 2.9, "z": 2.75 } }
+      ]
+    },
+    {
+      "roomId": "Room_E",
+      "position": { "x": -16, "y": 0, "z": 0 },
+      "size": { "x": 6, "y": 4, "z": 6 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_E_02", "wall": "East", "offset": 0, "kind": "Fixed" },
+        { "socketId": "Socket_E_01", "wall": "Floor", "offset": 0, "offsetZ": -1, "up": "North", "kind": "Reconfigurable" }
+      ],
+      "snowSources": [
+        { "id": "Snow_E_1", "socket": "Socket_E_01" }
+      ]
+    },
+    {
+      "roomId": "Room_D",
+      "position": { "x": 16, "y": 0, "z": -3 },
+      "size": { "x": 6, "y": 4, "z": 6 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_D_02", "wall": "West", "offset": 0, "kind": "Fixed" },
+        { "socketId": "Socket_D_01", "wall": "Ceiling", "offset": 0, "offsetZ": 1, "up": "North", "kind": "Reconfigurable" }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_A_02", "b": "Socket_E_02" },
+    { "a": "Socket_A_03", "b": "Socket_D_02" }
+  ],
+  "goal": { "roomId": "Room_A", "center": { "x": -2.5, "y": 1.6, "z": 5 }, "size": { "x": 2, "y": 2, "z": 1.8 } },
+  "signs": [],
+  "interactables": []
+}

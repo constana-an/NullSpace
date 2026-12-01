@@ -59,13 +59,8 @@ namespace NullSpace.Puzzles
 
         public bool Refresh(Func<string, string> openPartnerOf)
         {
-            var next = new HashSet<string>(StringComparer.Ordinal);
-            if (openPartnerOf != null)
-                foreach (string steamSocket in m_SteamSockets)
-                {
-                    string partner = openPartnerOf(steamSocket);
-                    if (partner != null) next.Add(partner);
-                }
+            // Ch6 P2 §8.2: the shared one-hop flow; steam admits every open link.
+            HashSet<string> next = ConnectionFlow.Exits(m_SteamSockets, openPartnerOf);
 
             bool changed = !m_FlowingExits.SetEquals(next);
             m_FlowingExits.Clear();

@@ -63,6 +63,12 @@ namespace NullSpace.Player
         public Vector3 Up => transform.up;
         public Vector3 FeetPosition => transform.position - transform.up * (Capsule.height * 0.5f);
         public bool InStasis { get; private set; }
+        /// <summary>
+        /// Ch6 P2 §8.0.4: the moving surface (platform) the body stood on after the last step; it carries the body by its
+        /// <see cref="IMovingSurface.Travel"/> before each step. Null when airborne, on still ground, in stasis, or in
+        /// levels without moving surfaces.
+        /// </summary>
+        public IMovingSurface GroundSurface => m_Surface;
 
         CapsuleCollider m_Capsule;
         PlayerGravity m_Gravity;
@@ -73,6 +79,8 @@ namespace NullSpace.Player
         float m_LastGroundedTime = float.NegativeInfinity;
         float m_JumpRequestTime = float.NegativeInfinity;
         bool m_JumpConsumed;
+        IMovingSurface m_Surface;
+        Vector3 m_SurfaceMark;
 
         CapsuleCollider Capsule => m_Capsule != null ? m_Capsule : m_Capsule = GetComponent<CapsuleCollider>();
 
@@ -128,6 +136,7 @@ namespace NullSpace.Player
             InStasis = true;
             Velocity = Vector3.zero;
             OnIce = false;
+            m_Surface = null;
             m_JumpRequestTime = float.NegativeInfinity;
         }
 
@@ -139,6 +148,7 @@ namespace NullSpace.Player
             Velocity = Vector3.zero;
             IsGrounded = false;
             OnIce = false;
+            m_Surface = null;
         }
 
         /// <summary>Places the feet at <paramref name="feetPosition"/> and clears all motion state.</summary>
@@ -148,6 +158,7 @@ namespace NullSpace.Player
             Velocity = Vector3.zero;
             IsGrounded = false;
             OnIce = false;
+            m_Surface = null;
             m_JumpRequestTime = float.NegativeInfinity;
             Physics.SyncTransforms();
         }
@@ -162,6 +173,7 @@ namespace NullSpace.Player
             Velocity = velocity;
             IsGrounded = false;
             OnIce = false;
+            m_Surface = null;
             m_JumpRequestTime = float.NegativeInfinity;
             Physics.SyncTransforms();
         }
@@ -175,13 +187,21 @@ namespace NullSpace.Player
 
             transform.rotation = GravityAxis.RotateUpTowards(transform.rotation, m_Gravity.Up, tuning.upAlignSpeed * dt);
             Vector3 up = transform.up;
-            Vector3 position = Depenetrate(transform.position);
+            // Ch6 P2 §8.0.4: ride the platform stood on last step (position only; the stored velocity stays relative to it).
+            Vector3 start = transform.position;
+            if (m_Surface != null)
+            {
+                Vector3 travel = m_Surface.Travel;
+                start += travel - m_SurfaceMark;
+                m_SurfaceMark = travel;
+            }
+            Vector3 position = Depenetrate(start);
 
             // A body moving away from the ground (just jumped) is never grounded, even while the probe still touches.
             Vector3 groundNormal = up;
             Vector3 groundPoint = position;
             bool wasGrounded = Vector3.Dot(Velocity, up) <= RisingSpeedThreshold
-                && ProbeGround(position, up, out groundNormal, out groundPoint);
+                && ProbeGround(position, up, out groundNormal, out groundPoint, out _);
             // Ch6 §2.4b: ice swaps only the two ground accelerations below; nothing else reads it.
             bool onIce = wasGrounded && IsIce(groundPoint, up);
             if (wasGrounded)
@@ -222,6 +242,15 @@ namespace NullSpace.Player
                 m_JumpConsumed = true;
                 m_JumpRequestTime = float.NegativeInfinity;
                 jumped = true;
+                // Ch6 P2 §8.0.4: a jump off a moving platform keeps its horizontal speed and any upward speed (never its
+                // downward speed: a jump off a sinking platform is a normal jump).
+                if (m_Surface != null)
+                {
+                    Vector3 carried = m_Surface.Velocity;
+                    float carriedUp = Vector3.Dot(carried, up);
+                    horizontal += carried - up * carriedUp;
+                    verticalSpeed += Mathf.Max(0f, carriedUp);
+                }
             }
 
             // Walk along the ground plane so slopes don't launch or slow the player. Only the displacement follows
@@ -246,8 +275,9 @@ namespace NullSpace.Player
                 position -= up * (snapHit.distance - tuning.skinWidth);
             }
 
+            Collider groundCollider = null;
             IsGrounded = !jumped && Vector3.Dot(velocity, up) <= RisingSpeedThreshold
-                && ProbeGround(position, up, out groundNormal, out groundPoint);
+                && ProbeGround(position, up, out groundNormal, out groundPoint, out groundCollider);
             GroundNormal = IsGrounded ? groundNormal : up;
             OnIce = IsGrounded && IsIce(groundPoint, up);
             if (IsGrounded)
@@ -262,6 +292,13 @@ namespace NullSpace.Player
 
             Velocity = velocity;
             transform.position = position;
+            // Ch6 P2 §8.0.4: what carries the body next step (only looked up while any moving surface exists).
+            IMovingSurface surface = IsGrounded ? MovingSurfaces.Of(groundCollider) : null;
+            if (!ReferenceEquals(surface, m_Surface))
+            {
+                m_Surface = surface;
+                m_SurfaceMark = surface != null ? surface.Travel : Vector3.zero;
+            }
 
             if (jumped) Jumped?.Invoke();
             else if (IsGrounded && !wasGroundedLastStep) Landed?.Invoke(impactSpeed);
@@ -278,11 +315,13 @@ namespace NullSpace.Player
 
         bool IsWalkable(Vector3 normal, Vector3 up) => Vector3.Angle(normal, up) <= tuning.maxSlopeAngle;
 
-        bool ProbeGround(Vector3 position, Vector3 up, out Vector3 normal, out Vector3 point)
+        bool ProbeGround(Vector3 position, Vector3 up, out Vector3 normal, out Vector3 point, out Collider collider)
         {
             normal = up;
             point = position - up * (Capsule.height * 0.5f);
+            collider = null;
             if (!CastCapsule(position, -up, tuning.skinWidth + GroundProbeExtra, out RaycastHit hit)) return false;
+            collider = hit.collider;
             // An initial overlap has no reliable contact point: keep the feet.
             if (hit.distance > 0f) point = hit.point;
             return TryGetWalkableNormal(hit, position, up, out normal);

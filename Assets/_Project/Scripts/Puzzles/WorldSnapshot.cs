@@ -111,6 +111,27 @@ namespace NullSpace.Puzzles
             public float yaw;
         }
 
+        /// <summary>
+        /// Ch6 P2 §8.0.8 the stop a moving platform stands on (additive, still version 4). Saves never happen while a
+        /// platform moves. Platforms not listed are on their initial stop.
+        /// </summary>
+        [Serializable]
+        public sealed class PlatformData
+        {
+            public string id;
+            public string roomId;
+            public int stop;
+        }
+
+        /// <summary>Ch6 P2 §8.6 the snow in a hanging bucket (additive, still version 4): fill 0–1. Buckets not listed are empty.</summary>
+        [Serializable]
+        public sealed class SnowBucketData
+        {
+            public string id;
+            public string roomId;
+            public float fill;
+        }
+
         public int version = CurrentVersion;
         public string levelId;
         public string layoutHash;
@@ -146,6 +167,10 @@ namespace NullSpace.Puzzles
         public List<FootprintData> footprints = new List<FootprintData>();
         /// <summary>Ch6 P2 §7.4 (additive, still v4): every shoji lantern's place, sorted by id. Older files = level start.</summary>
         public List<LampData> lamps = new List<LampData>();
+        /// <summary>Ch6 P2 §8.0.8 (additive, still v4): every moving platform's stop, sorted by id. Older files = initial stops.</summary>
+        public List<PlatformData> platforms = new List<PlatformData>();
+        /// <summary>Ch6 P2 §8.6 (additive, still v4): snow buckets that hold snow, sorted by id. Older files = all empty.</summary>
+        public List<SnowBucketData> snowBuckets = new List<SnowBucketData>();
 
         /// <summary>The saved time (an unreadable value reads as Day; <see cref="ValidateMechanics"/> rejects it).</summary>
         public TimeOfDay Time => LevelTime.TryParse(time, out TimeOfDay t) ? t : TimeOfDay.Day;
@@ -292,6 +317,20 @@ namespace NullSpace.Puzzles
         {
             footprints = trails != null ? trails.Where(t => t != null && !string.IsNullOrEmpty(t.id)).ToList() : new List<FootprintData>();
             footprints.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        }
+
+        /// <summary>Ch6 P2 §8.0.8: replaces only <see cref="platforms"/> (sorted by id); null = none.</summary>
+        public void RecordPlatforms(IEnumerable<PlatformData> list)
+        {
+            platforms = list != null ? list.Where(p => p != null && !string.IsNullOrEmpty(p.id)).ToList() : new List<PlatformData>();
+            platforms.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        }
+
+        /// <summary>Ch6 P2 §8.6: replaces only <see cref="snowBuckets"/> (sorted by id); null = none.</summary>
+        public void RecordSnowBuckets(IEnumerable<SnowBucketData> list)
+        {
+            snowBuckets = list != null ? list.Where(b => b != null && !string.IsNullOrEmpty(b.id)).ToList() : new List<SnowBucketData>();
+            snowBuckets.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
         }
 
         /// <summary>Ch6 P2 §7.4: replaces only <see cref="lamps"/> (sorted by id); null = none.</summary>
@@ -441,6 +480,28 @@ namespace NullSpace.Puzzles
                         throw new FormatException($"World snapshot lamp '{lamp.id}' is at '{lamp.at}' (hand | socket | floor).");
                 }
             }
+            // Ch6 P2 §8.0.8: known platforms in their own room, a stop it has, each id once.
+            foreach (PlatformData platform in platforms ?? new List<PlatformData>())
+            {
+                (RoomLayout platformRoom, PlatformLayout platformLayout) = layout.FindPlatform(platform?.id);
+                if (platformLayout == null) throw new FormatException($"World snapshot names unknown platform '{platform?.id}'.");
+                if (platformRoom.roomId != platform.roomId)
+                    throw new FormatException($"World snapshot puts platform '{platform.id}' in room '{platform.roomId}' (it is in '{platformRoom.roomId}').");
+                if (platform.stop < 0 || platform.stop >= platformLayout.stops.Count)
+                    throw new FormatException($"World snapshot puts platform '{platform.id}' on stop {platform.stop} (it has {platformLayout.stops.Count}).");
+                if (!seen.Add("platform " + platform.id)) throw new FormatException($"World snapshot lists platform '{platform.id}' twice.");
+            }
+            // Ch6 P2 §8.6: known buckets in their own room, fill in [0, 1], each id once.
+            foreach (SnowBucketData bucket in snowBuckets ?? new List<SnowBucketData>())
+            {
+                (RoomLayout bucketRoom, SnowBucketLayout bucketLayout) = layout.FindSnowBucket(bucket?.id);
+                if (bucketLayout == null) throw new FormatException($"World snapshot names unknown snow bucket '{bucket?.id}'.");
+                if (bucketRoom.roomId != bucket.roomId)
+                    throw new FormatException($"World snapshot puts snow bucket '{bucket.id}' in room '{bucket.roomId}' (it is in '{bucketRoom.roomId}').");
+                if (float.IsNaN(bucket.fill) || bucket.fill < 0f || bucket.fill > 1f)
+                    throw new FormatException($"World snapshot snow bucket '{bucket.id}' has fill {bucket.fill} (0–1).");
+                if (!seen.Add("snow bucket " + bucket.id)) throw new FormatException($"World snapshot lists snow bucket '{bucket.id}' twice.");
+            }
             // Ch5_Night_Amendment §4.8
             if (!LevelTime.TryParse(time, out TimeOfDay saved))
                 throw new FormatException($"World snapshot has unknown time '{time}' (Day | Night).");
@@ -518,6 +579,8 @@ namespace NullSpace.Puzzles
             snapshot.melted ??= new List<string>();
             snapshot.footprints ??= new List<FootprintData>();
             snapshot.lamps ??= new List<LampData>();
+            snapshot.platforms ??= new List<PlatformData>();
+            snapshot.snowBuckets ??= new List<SnowBucketData>();
             return snapshot;
         }
 
@@ -663,6 +726,12 @@ namespace NullSpace.Puzzles
                         lines.Add(lamp.at == "floor"
                             ? $"lamp {lamp.id} floor room={lamp.roomId} pos={Mm(lamp.position.x)},{Mm(lamp.position.y)},{Mm(lamp.position.z)}"
                             : lamp.at == "socket" ? $"lamp {lamp.id} socket {lamp.socket}" : $"lamp {lamp.id} hand");
+            if (platforms != null) // Ch6 P2 §8.0.8 (only levels with platforms write any)
+                foreach (PlatformData platform in platforms)
+                    if (platform != null && Room(platform.roomId)) lines.Add($"platform {platform.id} stop={platform.stop}");
+            if (snowBuckets != null) // Ch6 P2 §8.6 (only buckets holding snow)
+                foreach (SnowBucketData bucket in snowBuckets)
+                    if (bucket != null && Room(bucket.roomId)) lines.Add($"snow {bucket.id} fill={Mm(bucket.fill)}");
             foreach (BoxData box in boxes)
                 if (Box(box.id))
                 {

@@ -1,4 +1,4 @@
-# 第 6 章机制契约（P2）：雪里的脚印（⑥）……（v0.1，2026-12-01）
+# 第 6 章机制契约（P2）：雪里的脚印（⑥）、暖光障子（⑦）、升降台 + 积雪配重（④）……（v0.1，2026-12-01）
 
 依据：`ArtBible/Chapter6_SnowInn_Direction.md` §5.6、§5.8；P1 契约 `Ch6_Mechanics_Contract.md`（格式、严格度、总原则、附录 ⑥ 的风险说明）。P2 按原定顺序做四项：**⑥ 脚印 → ⑦ 暖光障子 → ④ 积雪配重 → ③ 水位与倒影**。本文先写 ⑥，后三项做时接着往下写。
 
@@ -10,7 +10,7 @@
 - 纯逻辑（录制采样 / 落点 / 重放时间轴 / 状态机）放在无 GameObject 的类里，EditMode 可测；运行时组件只做编排与表现。
 - 数据放 `Rooms/LevelLayoutCh6.cs`（partial），未知键检查扩 `Rooms/LevelJsonKeys.cs`。报错消息点名**关卡 id + 房间 id + 条目 id**。
 - 表现走接口（比照 `ISteamPresenter`），灰盒缺省实现由玩法线给，美术线之后按接口换皮。
-- 不改 `PlayerMotor`：只读它的 `FeetPosition` / `IsGrounded`。
+- 不改 `PlayerMotor`：只读它的 `FeetPosition` / `IsGrounded`。（例外：§8.0.5 升降台承载，lead 授权，只加不改。）
 
 ---
 
@@ -286,6 +286,128 @@ public interface IShojiPresenter
 
 ### 7.9 风格
 `SnowInn_v1` 风格类在 ch6-art 线上，main 上还没有；本沙盒和 ⑥ 沙盒一样**不登记** `LevelStyles.json`（走缺省 Greybox），等 ch6-art 合并后与 ⑥ 沙盒一起登记。灰盒外观全部在 `IShojiPresenter` 和生成器的同名渲染器后面，不碰 `Art/**`、`Scripts/Rendering/**`。
+
+## 8.0 升降台（共享底座，④ 用、③ 复用）
+
+④ 雪斗配重和 ③ 水位都要"能站上去、会动的面"。先单独做底座，②④ 的机制只负责**驱动它**。
+
+### 8.0.1 规则（玩家视角）
+- 升降台是一块实心的箱形台面，沿**一根房间轴**在若干**停靠位**之间匀速移动（缺省 1.0 m/s，起停各 0.25 s 缓动）。
+- 站在上面的人、箱子跟着走，不打滑；上升时不会被弹起，下降时不会悬空。
+- 在上升的台面上起跳，会继承台面的水平速度和**向上**速度（跳得更高）；从边上走下去不继承任何速度。
+- **防夹**：再走一步就会把人或箱子夹在固定几何（天花板、梁、地面）和台面之间时，台面**原地等待**（灰盒：台面红色闪动；日志 `[Playtest] platform … event=blocked by=…`），障碍离开后自动继续。
+- 台面属于房间壳，随 ROTATE 一起转；**台面移动中 ROTATE 被拒绝**（新拒绝原因，HUD「等升降台停下 / WAIT FOR THE PLATFORM TO STOP」）。站在台面上穿门照常（台面路径不能与门触发区重叠，台面本身永远不会穿门）。
+
+### 8.0.2 「lead 定（2026-12-01，用户授权）」
+- 由外部驱动：`MovingPlatform.SetTarget(stop)`。关卡数据里可以写 `drivenBy`（压板 / 感光板 id：激活 = 最后一个停靠位，未激活 = 停靠位 0，每帧按电平驱动）；④ 的雪斗用同一个电平规则（满 = 最后一停）。③ 自己决定怎么驱动。
+- 只平移，不旋转台面。
+- 防夹只看**玩家胶囊**和**箱子**（`MovableBody`）；台面对其他固定几何本来就由校验保证不会撞上。
+- Undo 记录的是**目标停靠位**（正在移动的台面恢复后直接在目的地，不重放半程）；Reset、区域重置、读档都**瞬移**到对应停靠位。移动中算 Busy：不写检查点，不判困死。
+
+### 8.0.3 数据（房间级 `platforms` 数组）
+```json
+"platforms": [
+  { "id": "Plat_A_1", "center": { "x": -2.5, "y": 0, "z": 2.75 }, "size": { "x": 2.5, "y": 0.2, "z": 2.5 },
+    "axis": "Y", "stops": [ 0, 1.4 ], "initialStop": 0, "speed": 1.0, "drivenBy": "Plate_P_1" }
+]
+```
+- `center` 是偏移 0 时箱体**底面中心**（房间局部）；`size` 箱体尺寸；`axis` ∈ X / Y / Z（缺省 Y）；`stops` 沿 +轴的偏移，至少 2 个、严格递增（间隔 ≥ 0.05 m）；`initialStop` 缺省 0；`speed` ∈ [0.25, 4] m/s；`drivenBy` 可选。
+- 校验（`Rooms/LevelLayoutCh6Platforms.cs`，Python 镜像 `check_ch6_snow.py`，报错点名关卡 / 房间 / 台面）：id 唯一；房间不可缩放；整条扫掠体积在房间内、不与任何 fixture、门触发区、同房间其他台面的扫掠体积"深度 > 1 mm"重叠（贴面允许）；`drivenBy` 必须是本关的压板或感光板，被驱动的台面恰好 2 个停靠位、从 0 开始，一个源只驱动一个台面；箱子初始位置不得与台面初始位置重叠。
+
+### 8.0.4 运行时
+- `Puzzles/MovingPlatform`（`[DefaultExecutionOrder(-100)]`，在玩家 0、箱子 10 之前）：`BoxCollider` + 运动学 `Rigidbody`，挂在 `RoomRoot/InteractionPoints/Platform_<id>`，随壳转。纯逻辑 `Puzzles/PlatformMotion`（速度 = `min(巡航, √(2a·剩余距离))`，每步变化 ≤ a·dt，到达或越过目标的那一步精确落在停靠位、速度 0）。壳在转（`IsBusy`）时不步进。
+- 承载接口 `Puzzles/IMovingSurface`（`Travel`：世界系累计位移，单调；`Velocity`）+ 注册表 `MovingSurfaces`（没有任何台面时 `Of(collider)` 直接返回 null）。
+- `Puzzles/PlatformSystem`（场景对象 `Platforms`，`[DefaultExecutionOrder(-110)]`）：接 `drivenBy`、Presenter、四个状态出口。外观接口 `IPlatformPresenter`（Attach / SetMoving / SetBlocked），灰盒 `GreyboxPlatformPresenter`（程序合成的低频嗡声；被挡时台面红闪）。
+- **防夹**（`MovingPlatform.CrushCheck`）：对本步位移 d，① 站在台面上的玩家（`PlayerMotor.GroundSurface == 台面`）把胶囊平移 d 后做 OverlapCapsule（半径减 2 mm），② 台面上的箱子同样做 OverlapBox，③ 台面本身平移 d 后与**不在台面上**的玩家胶囊 / 箱子求交；任何一项命中就 `Block()`（速度归零、原地等），每次进入被挡状态记一行日志，清除后恢复。
+
+### 8.0.5 `PlayerMotor` 的改动（共享运行时；P2 总原则"不改 PlayerMotor"在这里**有意破例**，lead 授权）
+只加不改；关卡里没有台面时行为逐帧相同（`MovingSurfaces.Count == 0` → 承载路径整段跳过；没有新的序列化字段，所以旧场景、`PF_Player.prefab` 不变）：
+1. `Simulate` 开头（转身对齐之后、穿透修正之前）：若上一步着地在一个 `IMovingSurface` 上，就把身体按 `Travel − 上次记录` 平移（只平移）。台面先于玩家步进，所以同一帧内跟上。
+2. 起跳：若站在台面上，水平速度加上台面速度的水平分量，竖直速度加上台面向上分量（只取正值）。
+3. 着地探测多返回一个碰撞体；本步结束时若着地，`GroundSurface = MovingSurfaces.Of(那个碰撞体)`，换表面时重置记录。`EnterStasis / ExitStasis / Teleport / Place` 清空承载。
+4. 五条运动不变量都保持：承载是位置平移，不产生竖直速度（"地面接触不产生竖直速度"）；上升中的身体仍不算着地；穿透修正只改位置；判定着地的同一步贴地；空中接触不加上升速度。PlayMode 各加一项：站着不滑、上升不被弹起、下降每一步都着地、到站不抖。
+`MovableBody` 同样加了 `GroundSurface` 和每步开头的承载平移（箱子随台面走）。
+
+### 8.0.6 ROTATE
+`RoomRotationTransaction` 的拒绝枚举末尾加 `PlatformMoving`（只追加，原顺序不变）：在占用者检查之后判断"本房间（壳的子物体）里有台面正在移动"，房间里没人时也判一次。HUD 文案键 `rotate.reject.platformMoving`（+ `.more`）。
+
+### 8.0.7 Reset / Undo / 检查点
+`PuzzleDirector` 的调用顺序：Steam → Footprints → Shoji → **Platforms → Snow**，都在箱子之前（箱子恢复时台面已经就位）。`UndoHistory.RestorePoint.Platforms`（id → 目标停靠位）；`WorldSnapshot.platforms`（`{id, roomId, stop}`，仍是 v4，旧档 = 初始停靠位）；`CheckpointDirector.Busy` 与 `StuckDetector.Busy` 加 `PlatformSystem.AnyMoving`。
+
+### 8.0.8 沙盒 `Sandbox_Platform_01`（不进 `Chapters.json`，灰盒）
+房间 P（12×5×12）：北边 1.6 m 台阶（高于 1.0 m 跳跃上限）上是 EXIT；`Plat_P_1`（3×0.2×3.5，0 → 1.4 m，由西南的压板 `Plate_P_1` 驱动）；它南边一块 0.9 m 的踏步；0.4 m 箱子 `Box_P_1`（小到不能当台阶：放在地上或台面上都够不到 1.6 m）。主解：把箱子推上压板 → 台面升起 → 上踏步 → 跳上升起的台面 → 往北走上台阶。另有不受驱动的 `Plat_P_2`（0 → 1.6 m）在一根底面 3.2 m 的横梁下，测"人被夹"和"箱子被压"；西侧可旋转立方体 R 里有 `Plat_R_1`，测 ROTATE 拒绝。
+
+### 8.0.9 测试
+- EditMode `PlatformMotionTests`（缓动、精确到站、不超速、到站不抖、大步长、半路反向、被挡等待后继续、瞬移）；校验与快照见 §8.8。
+- PlayMode `SandboxPlatformPlayTests`：上升（每帧着地、不滑、不弹、到站不抖）、箱子随台面上下、下降（每帧着地）后走下来不再承载、从上升台面起跳继承速度、梁下夹人等待并恢复、下降压箱等待并恢复、ROTATE 拒绝后随壳转、Reset / Undo / 检查点、自动通关 `SandboxPlatformAutoplay`。
+
+### 8.0.10 已知限制
+- 站在"台面上的箱子"上的玩家**不被承载**（玩家的表面是箱子，不是台面；箱子的防夹会把上升挡住）。③ 如需叠放，要让 `MovableBody` 也实现 `IMovingSurface`。
+- 防夹只防"台面把人 / 箱子压进固定几何"；台面侧面把人推开（水平轴台面）目前也按"挡住就等"处理，不推人。
+
+## 8. 积雪配重（④）
+
+### 8.1 规则（玩家视角）
+- 屋檐的**积雪口**挂在一扇门上（雪源）。雪源门连到别处时，雪从对面那扇门"落出来"，进入那个房间。
+- 雪**只往下落**（见 §8.2 的表）。
+- 吊在天花板滑轮上的**木雪斗**接住从它头顶（指定的门）落下的雪，匀速装满（缺省 3 s 到红色刻度线）。到线时雪斗下沉，绳子另一头把同房间的**升降台**拉到上停靠位。
+- **雪停了**（连接断开 / 改连别处）：斗里的雪留着，升起的台面也留在上面。
+- **拉绳**（悬挂的把手，交互）：倒空雪斗，台面下降（带着站在上面的人；防夹照常）。只有斗里有雪时才能拉。若雪还在落，雪斗会重新装满、台面再升。
+- Reset 恢复初始（空斗、台面在下）。
+
+### 8.2 流动规则（与 ① 蒸汽对照）
+| | ① 蒸汽 | ④ 雪 |
+|---|---|---|
+| 源 | 门上的 `steam: true` | 房间级 `snowSources[{id, socket}]` |
+| 一跳 | 源门的**开着的**伙伴门（已连接、两端启用、两端供电），不再往下传 | 同左 |
+| 方向 | 不限 | **墙门 → 墙门**，或**地面舱口 → 天花板舱口**（按实时 `DoorFrame.Category` 判，房间转了也对） |
+| 不允许 | — | 源门是天花板舱口（雪会往上走）；出口是地面舱口 |
+| 作用 | 出口门在某块冰的 `meltFrom` 里 → 持续 meltSeconds 后融化（断了清零） | 出口门在某个雪斗的 `from` 里 → 斗按 fillSeconds 匀速装（断了**保留**） |
+
+「lead 定」简化：只做"同层墙门之间"和"地面舱口 → 下方房间的天花板舱口"两种，不做斜向、不做连续多跳。
+**泛化**：一跳流动抽成纯逻辑 `Puzzles/ConnectionFlow.Exits(sources, openPartnerOf, admits)`；`SteamMeltRules.Refresh` 改为调用它（`admits = null`），语义与原来逐行相同（`SteamMeltRulesTests` 全绿），所以没有另写一份。
+
+### 8.3 数据
+```json
+"snowSources": [ { "id": "Snow_E_1", "socket": "Socket_E_01" } ],
+"snowBuckets": [ { "id": "Bucket_A_1", "position": { "x": -2.5, "y": 3.6, "z": -2.5 }, "from": [ "Socket_A_01" ],
+                   "fillSeconds": 3, "platform": "Plat_A_1", "lever": { "x": -4.4, "y": 2.9, "z": 2.75 } } ]
+```
+- `snowSources`：`socket` 是本房间的门（Fixed 或 Reconfigurable，不是剪口 / 折痕，不是蒸汽门，不隐藏，不是天花板舱口，一扇门只挂一个雪源）；房间不可旋转 / 缩放、重力 −Y。
+- `snowBuckets`：`position` 是空斗的**底面中心**（房间局部；斗 0.8×0.7×0.8，满了再低 0.8 m，最低底面必须 ≥ 2.0 m，斗没有碰撞体）；`from` 是本房间的门，每扇都必须**可能**得到雪（某个雪源经初始连接、或两端都是同型 Reconfigurable 红门且同区，并满足 §8.2 的方向）；`fillSeconds` ∈ [0.5, 30]；`platform` 是**同房间**、不受 `drivenBy` 驱动、恰好 2 个停靠位且从 0 开始的台面，一个台面只挂一个斗；`lever` 是拉绳把手中心（0.24 m 立方，底 ≥ 2.2 m，离墙 ≥ 0.2 m，不与 fixture 重叠，不在任何台面扫掠体积水平外扩 0.4 m、向上加 2 m 的范围内：永远不能当落脚点，从地面和升起的台面都够得到）。房间不可旋转 / 缩放、重力 −Y。
+- 未知键报错点名关卡 id（`LevelJsonKeys` 的 `snowSources` / `snowBuckets` / `platforms`）。
+
+### 8.4 运行时
+- 纯逻辑 `Puzzles/SnowRules`：`Refresh(openPartnerOf, falls)`、`Tick(dt)`（被喂的斗 `fill += dt/fillSeconds`，到 1 锁存为满，满了不再装）、`Dump`、`Empty(filter)`、`Snapshot/Restore`。
+- `Puzzles/SnowSystem`（场景对象 `Snow`，`[DefaultExecutionOrder(-110)]`）：每帧按实时图刷新落雪；只在 Playing 且没有房间在转时装雪；每帧按电平驱动台面（满 = 上停，否则停 0）。日志：`[Playtest] snow level= event=flow from= to= on=0|1`、`event=full bucket=`、`event=dump bucket= fill=`。
+- `Puzzles/SnowLever`（`IInteractable`，`verb.dumpSnow`「拉绳倒雪 / PULL: DUMP THE SNOW」）：有雪时才可交互；拉一次 = 推一个 Undo 点 "dump"（不计步）+ 倒空。
+- 外观接口 `ISnowPresenter`（SetFalling / SetBucket(fill, full, sink) / Dumped），灰盒 `GreyboxSnowPresenter`：雪源上空一直飘的细雪；出口门落雪粒子（天花板舱口整口落、墙门从门楣往里撒）；雪斗里的雪面随 fill 升到红线、到线红线变暖色 + 闷响；斗身随台面位置下沉（sink = 台面行程比例）；两根滑轮、横梁、三段绳（滑轮→斗、滑轮间、滑轮→台面挂钩）每帧跟随；倒雪时一团雪 + 呼声。音效全部程序合成。
+
+### 8.5 与其他机制、边界情况
+- 雪斗房间不可旋转，所以斗和台面不会被 ROTATE 打乱；雪源房间不可旋转。出口门所在的其他房间可以转：按实时类别判，转到不合规的方向雪就停。
+- CONNECT 替换语义下，把雪源门改连别处 = 雪停，斗里的雪和升起的台面保留（这是"雪停了台面还在"的唯一方式）。
+- 拉绳时有人在台面上：台面带人下降；有人 / 箱子在台面下方：防夹等待。
+- 台面到上停的同时可以站上去离开；台面下降途中跳起来照常。
+
+### 8.6 求解器
+`Ch6Model` 在关卡有 `platforms` / `snowSources` / `snowBuckets` 时启用。状态加 `buckets`（已满的斗）。每步之后结算：雪源的开着的伙伴门满足方向表 → 对应 `from` 的斗满（不模拟 3 s）。动作 `('dump', 斗)`（玩家在斗的房间、斗满）→ 倒空，若雪还在落会在同一结算里重新满。台面位置：斗满或 `drivenBy` 激活 → 最后一停，否则 `initialStop`。**终点高度**：终点底面高于 1.0 m 时，只有当终点房间有 Y 轴台面在当前停靠位的顶面 ≥ 终点高度 − 1.0 m 时才算到达（房间抽象下的上估）。`--forbid dump[:BUCKET]`。`check_ch6_snow.py` 镜像 §8.0.3 / §8.3。
+沙盒：最短 3 步（三条），例如 `traverse A_02->E_02 | traverse E_02->A_02 | connect A_01 E_01`；`--forbid connect:Socket_A_01:Socket_E_01`、`connect:Socket_E_01` 都无解。
+
+### 8.7 沙盒 `Sandbox_SnowInn_Snow_01`（不进 `Chapters.json`，不登记 SnowInn 风格）
+A（10×5×12）：北边 1.6 m 台阶上是 EXIT；台面 `Plat_A_1`（0 → 1.4 m，顶面到 1.6）；天花板红色舱口 `A_01` 正下方吊着 `Bucket_A_1`，拉绳在台面西侧。西门进屋檐 E（地面红色舱口 `E_01` = 积雪口），东门进储藏 D（天花板红色舱口 `D_01`，没有雪斗）。主解：去 E（发现 E_01）→ 回 A 站上台面 → CONNECT `A_01 → E_01` → 雪落进斗、3 s 到线 → 台面带人升到 1.6 m → EXIT。错误连接 `E_01 → D_01`：雪落进 D，什么都不发生。
+
+### 8.8 测试
+- EditMode `Ch6SnowTests`：一跳流动、方向表、装满速率与锁存、雪停保留、错误连接不装、倒空、快照往返与夹取、坏参数；两个沙盒解析；其他关卡都没有台面 / 雪；未知键点名关卡；雪源 / 雪斗 / 台面每条规则的反例；`WorldSnapshot.platforms / snowBuckets` 往返（仍 v4）与坏数据报错。
+- PlayMode `SandboxSnowInnSnowPlayTests`：按键主解；不靠台面跳不上台阶；错误连接；断雪后台面留在上面 → 在台面上拉绳、带人下降（每帧着地）→ Undo 倒雪恢复；拉绳只在有雪时可用、从地面够得到；Reset 与检查点；自动通关 `SandboxSnowInnSnowAutoplay`。
+- Python `tests/test_ch6_snow.py`。
+
+### 8.9 给 ③（水位与倒影）的扩展点
+- **台面**：直接用 `platforms` 数据 + `MovingPlatform`。③ 的水位驱动可以像雪斗一样每帧调用 `SetTarget(满 ? 上 : 下)`，或者多停靠位按水位选。不要另写承载：`IMovingSurface` 已接好玩家与箱子。若水面本身要能站（浮台），给它的碰撞体挂一个实现 `IMovingSurface` 的组件并 `MovingSurfaces.Register`。
+- **流动**：水若也"沿连接流一跳"，调 `ConnectionFlow.Exits(sources, openPartnerOf, admits)`，自己给方向规则（例如水和雪一样只往下）。若要多跳（水往下一直流），在 `ConnectionFlow` 里加一个多跳版本，不要改 `Exits` 的一跳语义（① 和 ④ 依赖它）。
+- **驱动台面的模式**：`drivenBy`（压板 / 感光板）和雪斗都是"每帧按电平设目标"；③ 照做即可，Reset / Undo / 读档时台面由 `PlatformSystem` 先恢复，驱动方再按自己的状态设目标（`PuzzleDirector` 顺序 Platforms → Snow，③ 接在 Snow 之后）。
+- **求解器**：`ch6_model.platform_stop(state, pid)` 与 `goal_ok` 是唯一的"台面高度"入口；③ 加一种驱动只要在 `platform_stop` 里加分支。
+- **presenter**：`IPlatformPresenter` 可选；③ 的水面另写 `IWaterPresenter`，不要并进 `ISnowPresenter`。
+- **防夹**：`MovingPlatform.CrushCheck` 返回原因字符串（`rider:player` / `rider:box:<id>` / `player` / `box:<id>`）；③ 若有"水推人"之类的力，不走台面，另写。
 
 ## 实施记录
 

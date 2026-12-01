@@ -81,6 +81,14 @@ namespace NullSpace.Puzzles
         }
         /// <summary>The graph is only needed to find the containing room; the generator wires it.</summary>
         public RoomGraphManager Graph { get; set; }
+        /// <summary>
+        /// Ch6 P2 §8.0.4: the moving surface (platform) the box rests on after its last step; it carries the box by its
+        /// <see cref="IMovingSurface.Travel"/> before each step. Null when airborne, on still ground, in stasis, or in
+        /// levels without moving surfaces.
+        /// </summary>
+        public IMovingSurface GroundSurface => m_Surface;
+        IMovingSurface m_Surface;
+        Vector3 m_SurfaceMark;
 
         /// <summary>Raised on the step the body lands after being airborne.</summary>
         public event Action<MovableBody> Landed;
@@ -195,6 +203,7 @@ namespace NullSpace.Puzzles
         {
             transform.SetPositionAndRotation(position, rotation);
             if (room != null) Room = room;
+            m_Surface = null;
             m_FallSpeed = 0f;
             IsGrounded = false;
             InStasis = false;
@@ -224,6 +233,18 @@ namespace NullSpace.Puzzles
         public void Simulate(float dt)
         {
             if (dt <= 0f || InStasis) return;
+            if (m_Surface != null)
+            {
+                // Ch6 P2 §8.0.4: ride the platform rested on last step (the platform already checked the move is clear).
+                Vector3 travel = m_Surface.Travel;
+                Vector3 carried = travel - m_SurfaceMark;
+                m_SurfaceMark = travel;
+                if (carried != Vector3.zero)
+                {
+                    transform.position += carried;
+                    Physics.SyncTransforms();
+                }
+            }
             UpdateRoom();
             if (Room == null) return;
 
@@ -231,6 +252,7 @@ namespace NullSpace.Puzzles
             Vector3 start = transform.position;
             Vector3 center = start;
             bool wasGrounded = IsGrounded;
+            Collider ground = null;
 
             if (wasGrounded)
             {
@@ -239,6 +261,7 @@ namespace NullSpace.Puzzles
                              && Mathf.Abs(Vector3.Dot(stay.normal, -down)) > 0.5f;
                 if (IsGrounded)
                 {
+                    ground = stay.collider;
                     m_FallSpeed = 0f;
                     center += down * Mathf.Max(0f, stay.distance - SkinWidth);
                 }
@@ -259,6 +282,7 @@ namespace NullSpace.Puzzles
                     center += down * Mathf.Max(0f, hit.distance - SkinWidth);
                     m_FallSpeed = 0f;
                     IsGrounded = true;
+                    ground = hit.collider;
                 }
                 else
                 {
@@ -272,6 +296,14 @@ namespace NullSpace.Puzzles
                         IsGrounded = true;
                     }
                 }
+            }
+
+            // Ch6 P2 §8.0.4: what carries the box next step (only looked up while any moving surface exists).
+            IMovingSurface surface = IsGrounded ? MovingSurfaces.Of(ground) : null;
+            if (!ReferenceEquals(surface, m_Surface))
+            {
+                m_Surface = surface;
+                m_SurfaceMark = surface != null ? surface.Travel : Vector3.zero;
             }
 
             // Ch6 §2.1: slide on ice (grounded) or keep the slide's horizontal speed while airborne.
@@ -406,6 +438,7 @@ namespace NullSpace.Puzzles
         public void EnterStasis()
         {
             InStasis = true;
+            m_Surface = null;
             m_FallSpeed = 0f;
             StopSlide();
             if (IsBeingPushed) EndPush();
@@ -428,6 +461,7 @@ namespace NullSpace.Puzzles
         public void ResetToInitial()
         {
             transform.SetPositionAndRotation(m_InitialPosition, m_InitialRotation);
+            m_Surface = null;
             m_FallSpeed = 0f;
             IsGrounded = false;
             InStasis = false;
@@ -467,6 +501,7 @@ namespace NullSpace.Puzzles
         {
             transform.SetPositionAndRotation(snapshot.Position, snapshot.Rotation);
             Room = snapshot.Room;
+            m_Surface = null; // re-found by the next step's ground probe (a restored platform may have snapped)
             m_FallSpeed = snapshot.FallSpeed;
             IsGrounded = snapshot.Grounded;
             LastLandingSpeed = snapshot.LandingSpeed;
@@ -493,6 +528,7 @@ namespace NullSpace.Puzzles
         {
             Room = room;
             transform.position = position;
+            m_Surface = null;
             if (!keepFallSpeed) m_FallSpeed = 0f;
             // Ch6 §2.1.3 / §2.6: the slide (or the push that sent the box through) turns with the door's rigid map. A slide's
             // landing step decides whether it goes on; a push only starts one when the box arrives on ice.

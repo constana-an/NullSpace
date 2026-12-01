@@ -531,6 +531,8 @@ class Level:
             return False  # a latched source counts as lit (contract §4.4: it keeps powering after the light goes)
         if self.goal_plates and not self.goal_plates <= self.pressed_plates(state):
             return False
+        if self.ch6 and not self.ch6.goal_ok(state):
+            return False  # Ch6 P2 §8.6: a raised goal needs a raised platform
         if self.scope_rooms is not None and state.room not in self.scope_rooms:
             return True  # left through a --zone-exit door
         if self.goal_rooms is None:
@@ -885,6 +887,10 @@ def parse_forbid(spec, level):
         if len(parts) > 2 or (len(parts) == 2 and parts[1] not in names):
             raise ValueError('Use lamp or lamp:ID (a lamp id, or a lamp socket id)')
         return lambda move: move[0] in ('lamp-take', 'lamp-set', 'lamp-drop') and (len(parts) == 1 or parts[1] in move[1:])
+    if verb == 'dump':   # Ch6 P2 §8.6: dump or dump:BUCKET
+        if len(parts) > 2 or (len(parts) == 2 and (not level.ch6 or parts[1] not in level.ch6.buckets)):
+            raise ValueError('Use dump or dump:BUCKET (a snow bucket id)')
+        return lambda move: move[0] == 'dump' and (len(parts) == 1 or move[1] == parts[1])
     if verb == 'zone-reset':
         if len(parts) > 2 or (len(parts) == 2 and parts[1] not in level.zone_index):
             raise ValueError('Use zone-reset or zone-reset:ZONE')

@@ -924,6 +924,7 @@ namespace NullSpace.UI
                 case RotationRejection.ObjectBlocked: return "rotate.reject.objectBlocked";
                 case RotationRejection.BodySliding: return "rotate.reject.sliding";
                 case RotationRejection.PlayerSliding: return "rotate.reject.playerSliding";
+                case RotationRejection.PlatformMoving: return "rotate.reject.platformMoving";
                 case RotationRejection.NotRotatable:
                 case RotationRejection.OccupantOutsideRoom: return "rotate.reject.notRotatable";
                 default: return null;

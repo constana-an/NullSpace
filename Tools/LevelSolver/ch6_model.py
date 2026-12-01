@@ -24,6 +24,16 @@ paper; boxes are outlined too but discover nothing). Moves:
   ('lamp-drop', lamp, room)    the lantern in hand, the player's room cannot rotate / scale and has gravity -Y.
 The lantern in hand travels with the player (every traversal, ROTATE, CONNECT), so no other move changes `lamps`.
 
+  buckets frozenset of snow bucket ids that are full (P2 §8.6).
+
+Snow counterweights (P2 §8.6, room abstraction): snow falls out of the open partner of a snow source door when the pair
+is wall -> wall or floor hatch -> ceiling hatch (static walls: source and bucket rooms cannot rotate and have gravity -Y);
+a bucket one of whose `from` doors snow falls out of becomes full on the next settle (the 3 s fill is not modelled) and
+stays full when the snow stops. Move ('dump', bucket) in the bucket's room empties it (it refills on the same settle if
+snow still falls). Platforms (P2 §8.0): a platform is at its last stop while its bucket is full or its `drivenBy` source
+is active, otherwise at `initialStop`. A goal whose bottom is higher than the jump limit (1.0 m) is reached only when a
+platform of the goal room stands with its top within 1.0 m below it (an upper estimate: any place on the platform).
+
 Box ice (`center` / `size`) has no effect on the graph in P1 (boxes on it are frozen without a sidecar).
 """
 from collections import namedtuple
@@ -41,6 +51,7 @@ def has_ch6_ice(raw):
 def has_ch6_model(raw):
     """Levels this model handles: ice (§1), footprints (P2 §6) or shoji lanterns (P2 §7)."""
     return any(r.get('ice') or r.get('footprints') or r.get('lamps') or r.get('lampSockets') or r.get('shoji')
+               or r.get('platforms') or r.get('snowSources') or r.get('snowBuckets')
                for r in raw.get('rooms') or [])
 
 
@@ -71,7 +82,7 @@ class Ch6Model:
     def __init__(self, level):
         self.L = level
         from solve import State
-        self.State = namedtuple('Ch6State', State._fields + ('melted', 'held', 'lamps'))
+        self.State = namedtuple('Ch6State', State._fields + ('melted', 'held', 'lamps', 'buckets'))
         rooms = level.raw.get('rooms') or []
         self._init_shoji(rooms)
         self.steam_sockets = tuple(
@@ -85,11 +96,66 @@ class Ch6Model:
                 self.ice_melt_from[iid] = frozenset(ice.get('meltFrom') or ())
                 if ice.get('seal'):
                     self.sealed_by[ice['seal']] = iid
+        self._init_snow(rooms)
         # P2 §6: trail id -> (room id, end plate id)
         self.trails = {}
         for r in rooms:
             for f in r.get('footprints') or []:
                 self.trails[f['id']] = (r['roomId'], f['plate'])
+
+    def _init_snow(self, rooms):
+        # P2 §8: snow source socket ids; bucket id -> (room id, from doors, platform id); platform id -> (room id, layout)
+        self.snow_sources = tuple(s['socket'] for r in rooms for s in r.get('snowSources') or [])
+        self.door_wall = {d['socketId']: str(d.get('wall', '')) for r in rooms for d in r.get('doors') or []}
+        self.buckets = {b['id']: (r['roomId'], frozenset(b.get('from') or ()), b.get('platform'))
+                        for r in rooms for b in r.get('snowBuckets') or []}
+        self.platforms = {p['id']: (r['roomId'], p) for r in rooms for p in r.get('platforms') or []}
+        self.bucket_of_platform = {plat: bid for bid, (_r, _f, plat) in self.buckets.items()}
+        goal = self.L.raw.get('goal') or {}
+        self.goal_room = goal.get('roomId')
+        self.goal_height = float((goal.get('center') or {}).get('y', 0.0))
+
+    def snow_falls(self, source, exit_):
+        s, e = self.door_wall.get(source, ''), self.door_wall.get(exit_, '')
+        s_wall, e_wall = s not in ('Ceiling', 'Floor'), e not in ('Ceiling', 'Floor')
+        return (s_wall and e_wall) or (s == 'Floor' and e == 'Ceiling')
+
+    def _open_partners(self, state, sockets, admits=None):
+        """ConnectionFlow.Exits: the open (linked, enabled, powered) partner of each socket, filtered by admits."""
+        partners = self.L.partners(state)
+        powered = self.L.powered(state)
+        out = set()
+        for sid in sockets:
+            partner = partners.get(sid)
+            if (partner is not None and sid in powered and partner in powered
+                    and self.L.doors[sid].raw.get('enabled', True)
+                    and self.L.doors[partner].raw.get('enabled', True)
+                    and (admits is None or admits(sid, partner))):
+                out.add(partner)
+        return out
+
+    def platform_stop(self, state, pid):
+        _room, p = self.platforms[pid]
+        stops = p.get('stops') or [0.0]
+        bucket = self.bucket_of_platform.get(pid)
+        if bucket is not None and bucket in getattr(state, 'buckets', ()):
+            return len(stops) - 1
+        if p.get('drivenBy') and p['drivenBy'] in self.L.active_sources(state):
+            return len(stops) - 1
+        return int(p.get('initialStop', 0) or 0)
+
+    def goal_ok(self, state):
+        """A goal above the jump limit needs a platform of the goal room whose top is within 1.0 m below it."""
+        if self.goal_height <= 1.0 + 1e-6:
+            return True
+        for pid, (room, p) in self.platforms.items():
+            if room != self.goal_room or str(p.get('axis', 'Y')).upper() != 'Y':
+                continue
+            top = float((p.get('center') or {}).get('y', 0.0)) + float((p.get('size') or {}).get('y', 0.0)) \
+                + float((p.get('stops') or [0.0])[self.platform_stop(state, pid)])
+            if top >= self.goal_height - 1.0 - 1e-6:
+                return True
+        return False
 
     def _init_shoji(self, rooms):
         """P2 §7: lantern ids (sorted), their start places, stands (id -> room, shoji ids), panels (id -> room, frame)."""
@@ -181,16 +247,16 @@ class Ch6Model:
 
     def settle(self, state):
         """Melt every unmelted ice whose meltFrom contains an open partner of any steam door."""
-        partners = self.L.partners(state)
-        powered = self.L.powered(state)
-        flowing = set()
-        for sid in self.steam_sockets:
-            partner = partners.get(sid)
-            if (partner is not None and sid in powered and partner in powered
-                    and self.L.doors[sid].raw.get('enabled', True)
-                    and self.L.doors[partner].raw.get('enabled', True)):
-                flowing.add(partner)
+        flowing = self._open_partners(state, self.steam_sockets)
         state = self.shoji_discover(state)
+        if self.buckets:
+            falling = self._open_partners(state, self.snow_sources, self.snow_falls)
+            full = set(state.buckets)
+            for bid, (_room, froms, _plat) in self.buckets.items():
+                if froms & falling:
+                    full.add(bid)
+            if len(full) != len(state.buckets):
+                state = state._replace(buckets=frozenset(full))
         melted = set(state.melted)
         for iid, melt_from in self.ice_melt_from.items():
             if iid not in melted and (melt_from & flowing):
@@ -198,7 +264,8 @@ class Ch6Model:
         return state if len(melted) == len(state.melted) else state._replace(melted=frozenset(melted))
 
     def initial(self, state):
-        return self.settle(self.State(*state, melted=frozenset(), held=frozenset(), lamps=self.lamp_start))
+        return self.settle(self.State(*state, melted=frozenset(), held=frozenset(), lamps=self.lamp_start,
+                                     buckets=frozenset()))
 
     def is_sealed(self, state, sid):
         iid = self.sealed_by.get(sid)
@@ -215,3 +282,6 @@ class Ch6Model:
             if state.room == room and trail not in state.held:
                 yield ('ring', trail), self.settle(state._replace(held=state.held | {trail}))
         yield from self.lamp_moves(state)
+        for bid, (room, _froms, _plat) in sorted(self.buckets.items()):
+            if state.room == room and bid in state.buckets:
+                yield ('dump', bid), self.settle(state._replace(buckets=state.buckets - {bid}))

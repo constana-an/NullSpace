@@ -829,6 +829,12 @@ namespace NullSpace.Rooms
         public List<LampSocketLayout> lampSockets = new List<LampSocketLayout>();
         /// <summary>Ch6 P2 §7.3 paper panels on the walls' interior faces. Empty / missing = none.</summary>
         public List<ShojiLayout> shoji = new List<ShojiLayout>();
+        /// <summary>Ch6 P2 §8.0.3 moving platforms (solid boxes moving between stops along a room axis). Empty / missing = none.</summary>
+        public List<PlatformLayout> platforms = new List<PlatformLayout>();
+        /// <summary>Ch6 P2 §8.3 eave snow collectors on doors of this room. Empty / missing = none.</summary>
+        public List<SnowSourceLayout> snowSources = new List<SnowSourceLayout>();
+        /// <summary>Ch6 P2 §8.3 hanging snow buckets (each lifts a platform of this room). Empty / missing = none.</summary>
+        public List<SnowBucketLayout> snowBuckets = new List<SnowBucketLayout>();
 
         /// <summary>Ch5 §1: the room lists scale levels (SCALE mode works in it).</summary>
         public bool IsScalable => scale != null && scale.IsPresent;
