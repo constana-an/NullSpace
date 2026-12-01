@@ -7,10 +7,10 @@ Shader "NullSpace/SHD_SnowInn_Sky"
     {
         _Below ("Below horizon", Color) = (0.1216, 0.1647, 0.2353, 1)
         _Ground ("Just below horizon", Color) = (0.1725, 0.1451, 0.2745, 1)
-        _Horizon ("Horizon (rose)", Color) = (0.9098, 0.5216, 0.4784, 1)
-        _Low ("Low sky", Color) = (0.7882, 0.3843, 0.4784, 1)
-        _Mid ("Mid sky (mauve)", Color) = (0.4314, 0.2667, 0.4706, 1)
-        _Zenith ("Zenith (violet)", Color) = (0.1373, 0.1137, 0.2667, 1)
+        _Horizon ("Horizon (rose)", Color) = (0.9333, 0.5647, 0.502, 1)
+        _Low ("Low sky", Color) = (0.8706, 0.4941, 0.5725, 1)
+        _Mid ("Mid sky (mauve)", Color) = (0.6588, 0.3922, 0.6039, 1)
+        _Zenith ("Zenith (violet)", Color) = (0.3373, 0.2353, 0.4863, 1)
         _Exposure ("Exposure", Float) = 1
         _GlowDir ("Sunset glow direction (world)", Vector) = (0, 0, -1, 0)
         _Glow ("Sunset glow strength", Float) = 0.25
@@ -58,9 +58,9 @@ Shader "NullSpace/SHD_SnowInn_Sky"
                 half3 c;
                 if (f < 0.495) c = lerp(L(_Below), L(_Ground), saturate(f / 0.495));
                 else if (f < 0.502) c = lerp(L(_Ground), L(_Horizon), saturate((f - 0.495) / 0.007));
-                else if (f < 0.56) c = lerp(L(_Horizon), L(_Low), saturate((f - 0.502) / 0.058));
-                else if (f < 0.68) c = lerp(L(_Low), L(_Mid), saturate((f - 0.56) / 0.12));
-                else c = lerp(L(_Mid), L(_Zenith), saturate((f - 0.68) / 0.32));
+                else if (f < 0.60) c = lerp(L(_Horizon), L(_Low), saturate((f - 0.502) / 0.098));
+                else if (f < 0.74) c = lerp(L(_Low), L(_Mid), saturate((f - 0.60) / 0.14));
+                else c = lerp(L(_Mid), L(_Zenith), saturate((f - 0.74) / 0.26));
                 float glow = pow(saturate(dot(d, normalize(_GlowDir.xyz)) * 0.5 + 0.5), 6) * saturate(1 - abs(d.y) * 3);
                 c += L(_Horizon) * glow * _Glow;
                 return half4(c * _Exposure, 1);

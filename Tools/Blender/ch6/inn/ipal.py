@@ -23,8 +23,8 @@ HEX = {
     "stone": "#5A5870",
     "stone_d": "#454359",
     "plinth": "#4D4A5E",
-    "snow": "#CFCFEA",          # lilac-ivory snow
-    "snow_shade": "#B9B8DA",
+    "snow": "#ECE6F4",          # ivory snow with a violet cast (round 2: brighter)
+    "snow_shade": "#D2CCE6",
     "ice": "#A9C4DE",
     "roof_edge": "#2A211D",
     # props

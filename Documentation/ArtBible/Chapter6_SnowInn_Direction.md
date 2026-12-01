@@ -168,3 +168,42 @@ Unity 侧对应：现有的三档量化光照着色器（`SHD_Stylized_Flat`）�
 **未做**
 - 帧时只在 Editor 里看过，没在 macOS 构建里量。
 - 三个机制沙盒、冰 / 冰面 / 蒸汽 / 双面门的外观属于阶段 2。
+
+## 10. 进度：阶段 1 第二轮 + 阶段 2 机制沙盒（2026-12-01，美术线 `ch6-art`）
+
+**阶段 1 审图后的修改（用户决定，2026-11-30）**
+- 室内：提亮到中性暖光（行灯 + 天井面光 #FFF0DC），冷暖对比交给窗外月光；客房窗外现在是雪院、露天温泉和蒸汽（样板关的院子加宽到 26 m，温泉岩圈 `Onsen_Rim_*` 进了院子，见 `Sandbox_SnowInn_Art_01.json`）。
+- 轴心盘：只在 SnowInn 风格里换成 2.4 m 朱红盘 + 2.9 m Navy 圆环（编译器在轴墙上画，Greybox 共享几何不动；原 `AxisDisc_*` 渲染器隐藏）。
+- 安全带：靛蓝线稍加深（#3A4486）、底色稍明显；可旋转房间的带状面是素灰泥，地板不再铺榻榻米、天花不再画格子，所以转完后不会读成网格。
+- 天空：粉紫渐变铺满整片（地平线 #EE9080 → 低空 #DE7E92 → #A8649A → 天顶 #563C7C）；雪 = Ivory 偏紫（#ECE6F4，阴影 #D2CCE6）。
+- 装饰只在有碰撞的地方出现：地炉 / 坐垫 / 铁壶只画在关卡里有 `Irori*` Block 的位置；其他 Block 画成同尺寸木件；可旋转房间不挂行灯，改成贴墙的角灯（不进玩家空间）。
+- 室外：贴着院子的客房 / 其他房间各自有屋顶，地面在房间下方挖空（双面门沙盒 K 房间原来的黑地面就是这个原因）；浴屋、茶屋、石灯笼、松树放置前检查与房间是否重叠。
+
+**阶段 2：三个机制沙盒套 SnowInn_v1**（`LevelStyles.json` 已登记 Ice / Melt / TwoFace）
+- 冰块（`MAT_Greybox_Ch6_Ice` → `SHD_SnowInn_Ice`）：淡蓝白半透明，掠射角更厚，棱边按真实米数结霜，内部有细裂纹，主光和房间灯的高光；不发光。`IceBlock` 写的 `_BaseColor.a` 仍是总不透明度（0.82 视为实心，融化淡出照常）；`_Smoothness` 当湿度：越湿霜越少、高光越锐（给 `ch6-melt-tune` 的融化进度用）。
+- 冰面（`_Floor = 1`）：冷蓝白釉面，边缘霜，长条划痕，底下的榻榻米隐约可见；一眼能和榻榻米分开。
+- 门里出汽（`Rendering/SnowInnSteamPresenter`，只经 `ISteamPresenter` 替换，Awake 里挂到 `SteamSystem.Presenter`，不改规则）：冷灰白的云团沿门槛涌出、减速、膨胀、逆重力上浮，约 2.5 m 内散尽；门框四周有细汽。不发光、不暖、不竖直成柱；和室外黄昏光、行灯光在颜色和形状上都拉开。舱口门从整个开口出汽。停止时云团飘散，不瞬间消失。
+- 箱子：木箱贴图（`TEX_SnowInn_Crate`）；压板 = 石板；冰槽等装置 = 浅木色。
+- 双面门：站立门有木门楣 + 雪帽 + 门槛 + 门柱基石，两面透视膜照旧（`StandingDoorThroughView.Apply`）。
+
+**截图**（`Screenshots/ch6_art/`）
+- 阶段 1 第二轮：`r2/`
+- 阶段 2 前后对比（同一机位，左灰盒右 SnowInn）：`p2/ba_ice.jpg`、`p2/ba_melt.jpg`、`p2/ba_twoface.jpg`
+- 各沙盒关键视角：`p2/a_ice.jpg`、`p2/a_melt.jpg`、`p2/a_tf.jpg`、样板关 `p2/a_art.jpg`；单张在 `p2/after/`、`p2/before/`
+
+**已知不足**
+- 冰面没有真实反射（只有高光和菲涅尔），在暗房间里会偏灰。
+- 蒸汽贴墙横向铺开多于往房间里推；够读，但远处看不出"从门里喷出"的方向。
+- 院子的雪在背光处偏紫灰。
+- `ch6-melt-tune` 合入后要 rebase：它改了 Melt 沙盒 JSON（meltSeconds），Melt 的三个编译房间会报 STALE，要重跑 `compile_level.sh Sandbox_SnowInn_Melt_01`；它的裂纹 / 碎片材质（`SetEffectsMaterial`）还没接 SnowInn 外观。
+
+**帧时（2026-12-01，Development 构建，M3，1920×1080 窗口，`-frametimes -novsync`）**
+
+| 沙盒 | 平均 ms | p95 ms | GPU 平均 ms | 单帧尖峰 |
+|---|---|---|---|---|
+| 样板 Art（院子，站立 20 s） | 2.73 | 4.22 | 1.92 | 无（最长 21 ms） |
+| Melt（`-autoplay` PASS） | 2.98 | 3.90 | — | Room_R 189 ms ×1（开始出汽那一下） |
+| Ice（`-autoplay` PASS） | 2.53 | 4.16 | 1.71 | Room_A 135 ms ×1 |
+| TwoFace（`-autoplay` PASS） | 2.48 | 4.17 | — | Room_K 196 ms、Room_Y 114 ms 各 ×1 |
+
+尖峰都只有一帧，出现在 CONNECT / 穿门 / 第一次出汽的当帧（疑似首次用到着色器变体或透视膜整张拍）；原因没查。构建的 1 个"错误"是 URP 自带的构建分析回调 `VolumeProfileOverridesAnalytic` 空引用，不是 TypeDB 那类，播放器本身 0 异常。

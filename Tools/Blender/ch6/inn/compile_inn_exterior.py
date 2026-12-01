@@ -72,17 +72,35 @@ def main():
         if -0.5 < p[1] < 4.0:
             grounded.append((r, Rect(p[0] - s[0] / 2 - t, p[0] + s[0] / 2 + t, p[2] - s[2] / 2 - t, p[2] + s[2] / 2 + t),
                              p[1] + s[1] + t))
+    # the inn wraps the rooms just behind the yard's north edge; other grounded rooms are annexes (own roof)
+    attached = [gr for gr in grounded if gr[1].x1 > Y.x0 and gr[1].x0 < Y.x1 and Y.y1 - 0.5 <= gr[1].y0 <= Y.y1 + 3.0]
+    annexes = [gr for gr in grounded if gr not in attached]
+    inn = attached or [(None, Rect(Y.x0 + 3.0, Y.x1 - 3.0, Y.y1 + 1.2, Y.y1 + 9.0), 4.2)]   # decorative inn if none
+    blocks = [g for (_, g, _) in grounded] + [g for (_, g, _) in inn]
 
     B = {k: G.Buf(k, w) for k, w in (("near", 1.0), ("build", 0.7), ("mid", 0.25), ("far", 0.05))}
     furniture, steam, lights = [], [], []
+    pool = None          # Onsen_* Blocks (the rim): one bath inside their bounding box
 
-    # ---- ground: near rectangle (yard + margin) at full density, rings coarser outward
+    # ---- ground: near rectangle (yard + margin) at full density, rings coarser outward; holes under the rooms
+    #      standing on the ground (the snow would cut through their floors and bake black inside their occluders)
     near = Rect(Y.x0 - 6, Y.x1 + 14, Y.y0 - 5, Y.y1 + 12)
-    G.grid(B["near"], (near.x0, near.y0, 0), V((1, 0, 0)), V((0, 1, 0)), near.x1 - near.x0, near.y1 - near.y0, [],
-           "snow", (0, 0, 1))
     mid = Rect(-70, 70, -60, 80)
+
+    def room_holes(rect):
+        out = []
+        for (_, g, _) in grounded:
+            if g.x0 >= rect.x0 and g.x1 <= rect.x1 and g.y0 >= rect.y0 and g.y1 <= rect.y1 \
+                    and not (rect is mid and g.x1 > near.x0 and g.x0 < near.x1 and g.y1 > near.y0 and g.y0 < near.y1):
+                out.append((g.x0 - rect.x0, g.x1 - rect.x0, g.y0 - rect.y0, g.y1 - rect.y0))
+        return out
+
+    G.grid(B["near"], (near.x0, near.y0, 0), V((1, 0, 0)), V((0, 1, 0)), near.x1 - near.x0, near.y1 - near.y0,
+           room_holes(near), "snow", (0, 0, 1))
     G.grid(B["mid"], (mid.x0, mid.y0, 0), V((1, 0, 0)), V((0, 1, 0)), mid.x1 - mid.x0, mid.y1 - mid.y0,
-           [(near.x0 - mid.x0, near.x1 - mid.x0, near.y0 - mid.y0, near.y1 - mid.y0)], "snow", (0, 0, 1))
+           [(near.x0 - mid.x0, near.x1 - mid.x0, near.y0 - mid.y0, near.y1 - mid.y0)] + room_holes(mid), "snow", (0, 0, 1))
+    clear = lambda x0, x1, y0, y1: not any(g.x1 > x0 - 1.5 and g.x0 < x1 + 1.5 and g.y1 > y0 - 1.5 and g.y0 < y1 + 1.5
+                                           for g in blocks)
     far = Rect(-320, 320, -320, 320)
     G.grid(B["far"], (far.x0, far.y0, 0), V((1, 0, 0)), V((0, 1, 0)), far.x1 - far.x0, far.y1 - far.y0,
            [(mid.x0 - far.x0, mid.x1 - far.x0, mid.y0 - far.y0, mid.y1 - far.y0)], "snow", (0, 0, 1))
@@ -106,16 +124,28 @@ def main():
             yard_pine(B["near"], base, s, rng)
         elif fid.startswith("Rock"):
             Pt.rock(B["near"], base, (s.x, s.y, s.z), rng)
+        elif fid.startswith("Onsen"):
+            lo, hi = c - s / 2, c + s / 2
+            pool = (min(pool[0], lo.x), max(pool[1], hi.x), min(pool[2], lo.y), max(pool[3], hi.y),
+                    max(pool[4], s.z), min(pool[5], min(s.x, s.y))) if pool else (lo.x, hi.x, lo.y, hi.y, s.z, min(s.x, s.y))
+            rim_rocks(B["near"], c, s, rng)
         else:
             continue
         furniture.append(fid)
 
-    # ---- standing doors: a snow cap on the head, small drifts at the jamb feet
+    # ---- standing doors: a little gable roof with snow on the head (never lower than 2.38 m, eaves within 0.35 m of
+    #      the door plane so a jumping player does not poke through), stone footings and a sill, drifts at the feet
     for sd in yard.get("standingDoors", []):
         c = b(V(vec(sd, "center")) + V(yp))
         along_x = sd.get("facing", "North") in ("North", "South")
-        wx, wy = (2.56, 0.26) if along_x else (0.26, 2.56)
-        Pt.snow_cap(B["near"], (c.x, c.y, 2.35), wx, wy, thick=0.12)
+        wx, wy = (2.7, 0.7) if along_x else (0.7, 2.7)
+        G.box(B["near"], (c.x, c.y, 2.40), (wx - 0.3, wy - 0.5, 0.06) if along_x else (wx - 0.5, wy - 0.3, 0.06), "wood")
+        G.box(B["near"], (c.x, c.y, 2.46), (wx, wy, 0.06), "roof_edge")
+        Pt.snow_cap(B["near"], (c.x, c.y, 2.49), wx - 0.06, wy - 0.06, thick=0.14)
+        G.box(B["near"], (c.x, c.y, 0.015), (2.5, 0.2, 0.03) if along_x else (0.2, 2.5, 0.03), "wood_m")
+        for sgn in (-1, 1):
+            off = V((sgn * 1.175, 0, 0)) if along_x else V((0, sgn * 1.175, 0))
+            G.blob(B["near"], (c + off).to_tuple(), (0.3, 0.3, 0.04), "stone", rng, subdiv=1)
         for sgn in (-1, 1):
             off = V((sgn * 1.3, 0, 0)) if along_x else V((0, sgn * 1.3, 0))
             Pt.mound(B["near"], c + off, 0.45, rng, height=0.35)
@@ -142,23 +172,32 @@ def main():
         Pt.mound(B["near"], (x, y, 0), rng.uniform(0.5, 1.0), rng, height=0.3)
 
     # ---- the inn: wings beside every grounded room, an upper storey over them, one hip roof
-    if grounded:
-        build_inn(B, grounded, lights, rng)
+    build_inn(B, inn, lights, rng)
+    for (r, g, top) in annexes:      # rooms away from the yard: a hip roof of their own
+        Pt.hip_roof(B["build"], ((g.x0 + g.x1) / 2, (g.y0 + g.y1) / 2, top), g.x1 - g.x0, g.y1 - g.y0,
+                    min(2.4, 0.3 * min(g.x1 - g.x0, g.y1 - g.y0)), overhang=0.8, eave=0.28, lip=0.3)
 
-    # ---- open-air bath east of the yard (behind the fence)
-    bx, by = Y.x1 + 6.5, (Y.y0 + Y.y1) / 2
-    onsen(B, (bx, by), rng, steam, lights)
+    # ---- the open-air bath: inside the yard when the level has an Onsen_* rim, else east of the yard (behind the fence)
+    if pool:
+        bath_in_yard(B, pool, rng, steam, lights)
+        if clear(Y.x1 + 2.0, Y.x1 + 7.0, (Y.y0 + Y.y1) / 2 - 4, (Y.y0 + Y.y1) / 2 + 4):
+            bathhouse(B, (Y.x1 + 4.5, (Y.y0 + Y.y1) / 2))
+    elif clear(Y.x1 + 1.5, Y.x1 + 23.0, (Y.y0 + Y.y1) / 2 - 6.5, (Y.y0 + Y.y1) / 2 + 6.5):
+        onsen(B, (Y.x1 + 6.5, (Y.y0 + Y.y1) / 2), rng, steam, lights)
 
     # ---- tea house west of the yard, glowing toward it
-    tea_house(B["build"], (Y.x0 - 7.0, (Y.y0 + Y.y1) / 2 - 1.0), lights)
+    if clear(Y.x0 - 10.0, Y.x0 - 4.0, (Y.y0 + Y.y1) / 2 - 3.5, (Y.y0 + Y.y1) / 2 + 1.5):
+        tea_house(B["build"], (Y.x0 - 7.0, (Y.y0 + Y.y1) / 2 - 1.0), lights)
 
     # ---- outside the yard: mounds, pines, a lane of lanterns to the south
     for i in range(40):
         x, y = rng.uniform(mid.x0 + 5, mid.x1 - 5), rng.uniform(mid.y0 + 5, mid.y1 - 5)
-        if near.inside(x, y, 2) or any(g.inside(x, y, 3) for (_, g, _) in grounded):
+        if near.inside(x, y, 2) or any(g.inside(x, y, 3) for g in blocks):
             continue
         Pt.mound(B["mid"], (x, y, 0), rng.uniform(0.8, 2.2), rng, height=0.4)
     for i, x in enumerate(range(int(Y.x0) - 2, int(Y.x1) + 4, 5)):
+        if not clear(x, x + 0.6, Y.y0 - 3.5, Y.y0 - 2.9):
+            continue
         Pt.stone_lantern(B["near"], (x + 0.3, Y.y0 - 3.2, 0), rng, lit=i % 2 == 0)
         if i % 2 == 0:
             lights.append(("point", (f"Lane{i}", (x + 0.3, Y.y0 - 3.2, 1.22), 35.0, "#FFC27A", 0.12)))
@@ -167,13 +206,15 @@ def main():
         a = rng.uniform(0, math.tau)
         r = rng.uniform(26, 75)
         x, y = r * math.cos(a), 8 + r * math.sin(a) * 0.9
-        if near.inside(x, y, 4) or any(g.inside(x, y, 6) for (_, g, _) in grounded):
+        if near.inside(x, y, 4) or any(g.inside(x, y, 6) for g in blocks):
             continue
         Pt.pine(B["mid"] if r < 45 else B["far"], (x, y, 0), rng.uniform(6, 13), rng)
         placed += 1
     for i in range(9):                                      # yard-side pines just outside the walls
         a = rng.uniform(0, math.tau)
         x, y = rng.uniform(Y.x0 - 10, Y.x1 + 3), rng.uniform(Y.y0 - 9, Y.y0 - 4)
+        if not clear(x - 1.5, x + 1.5, y - 1.5, y + 1.5):
+            continue
         Pt.pine(B["near"], (x, y, 0), rng.uniform(4, 7), rng)
 
     # ---- mountains all round (navy, snow caps), farther than the fog start
@@ -393,6 +434,41 @@ def onsen(B, centre, rng, steam, lights):
     for k in range(5):
         G.box(B["build"], (bx - 3.08, cy - 4 + k * 2, 1.7), (0.16, 0.2, 3.4), "wood")
     Pt.hip_roof(B["build"], (bx, cy, 3.4), 6.0, 8.0, 2.2, overhang=1.0)
+
+
+def rim_rocks(buf, c, s, rng):
+    """Rocks filling one Onsen_* rim Block (its collision): never outside its box, up to its height."""
+    along_x = s.x >= s.y
+    L, T = (s.x, s.y) if along_x else (s.y, s.x)
+    n = max(1, int(L / 0.55))
+    for i in range(n):
+        t = -L / 2 + (i + 0.5) * L / n
+        k = rng.uniform(0.85, 1.0)
+        size = (L / n * 1.05, T * k, s.z * rng.uniform(0.75, 1.0))
+        p = (c.x + t, c.y, 0.0) if along_x else (c.x, c.y + t, 0.0)
+        Pt.rock(buf, p, size if along_x else (size[1], size[0], size[2]), rng)
+
+
+def bath_in_yard(B, pool, rng, steam, lights):
+    """Water inside the rim (a little below its top), a dark bed, steam vents over the water, a lantern by it."""
+    x0, x1, y0, y1, h, rim = pool
+    buf = B["near"]
+    wx0, wx1, wy0, wy1 = x0 + rim * 0.8, x1 - rim * 0.8, y0 + rim * 0.8, y1 - rim * 0.8
+    zw = h * 0.62
+    G.box(buf, ((wx0 + wx1) / 2, (wy0 + wy1) / 2, zw / 2), (wx1 - wx0, wy1 - wy0, zw), "water", skip=("-z",))
+    for i in range(4):
+        u, v = (i + 0.5) / 4, rng.uniform(0.3, 0.7)
+        steam.append((wx0 + (wx1 - wx0) * u, wy0 + (wy1 - wy0) * v, zw, rng.uniform(0.7, 1.1)))
+
+
+def bathhouse(B, centre):
+    bx, cy = centre
+    G.box(B["build"], (bx, cy, 1.7), (5.0, 8.0, 3.4), "plaster_out", skip=("-z",))
+    Pt.shoji(B["build"], (bx - 2.52, cy - 3.0, 0.4), V((0, 1, 0)), V((0, 0, 1)), 6.0, 2.4, (-1, 0, 0),
+             paper="shoji_out", cell_u=0.42, cell_v=0.36)
+    for k in range(5):
+        G.box(B["build"], (bx - 2.58, cy - 4 + k * 2, 1.7), (0.16, 0.2, 3.4), "wood")
+    Pt.hip_roof(B["build"], (bx, cy, 3.4), 5.0, 8.0, 2.0, overhang=1.0)
 
 
 def tea_house(buf, centre, lights):

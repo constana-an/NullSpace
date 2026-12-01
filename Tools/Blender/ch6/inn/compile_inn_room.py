@@ -123,6 +123,8 @@ def wall_inner(R, B, side):
     nag = NAGESHI if R.H >= 3.2 else None
 
     def key(u, v):
+        if flat:
+            return "plaster"
         if v < SKIRT:
             return "wood"
         if nag and nag[0] <= v <= nag[1]:
@@ -131,8 +133,8 @@ def wall_inner(R, B, side):
             return "wood"
         return "plaster"
 
-    ucuts = {c for p in posts for c in (p - 0.07, p + 0.07)}
-    vcuts = {SKIRT} | (set(nag) if nag else set())
+    ucuts = set() if flat else {c for p in posts for c in (p - 0.07, p + 0.07)}
+    vcuts = set() if flat else {SKIRT} | (set(nag) if nag else set())
     G.grid(B["shell"], o, U, Vv, ulen, vlen, holes, key, N, ucuts, vcuts)
     # reveals: wall thickness inside every hole (door frames cover theirs; windows show wood)
     for (a, b, v0, v1, kind, _) in R.wall_holes(side):
@@ -235,8 +237,11 @@ def slabs(R, B):
     # ceiling (coffers)
     ch = R.hatch("Ceiling")
     choles = [(ch[0] + W / 2, ch[1] + W / 2, ch[2] + D / 2, ch[3] + D / 2)] if ch else []
-    G.grid(B["shell"], V((-W / 2, -D / 2, H)), V((1, 0, 0)), V((0, 1, 0)), W, D, choles, Pt.coffer_key(), (0, 0, -1),
-           Pt.coffer_cuts(W), Pt.coffer_cuts(D))
+    if R.flat("Ceiling"):
+        G.grid(B["shell"], V((-W / 2, -D / 2, H)), V((1, 0, 0)), V((0, 1, 0)), W, D, choles, "coffer", (0, 0, -1))
+    else:
+        G.grid(B["shell"], V((-W / 2, -D / 2, H)), V((1, 0, 0)), V((0, 1, 0)), W, D, choles, Pt.coffer_key(), (0, 0, -1),
+               Pt.coffer_cuts(W), Pt.coffer_cuts(D))
     if ch:
         G.reveal(B["shell"], V((-W / 2, -D / 2, H)), V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)), choles[0], t, "wood")
     if not R.flat("Ceiling"):
@@ -276,7 +281,14 @@ def window_dress(R, B, side):
 
 def fixtures(R, B, drawn):
     for f in R.fixtures:
-        if f.get("type", "Block") != "Block" or not f["id"].startswith("Toko"):
+        if f.get("type", "Block") != "Block" or f["id"].startswith("Irori"):
+            continue
+        if not f["id"].startswith("Toko"):
+            # any other Block (slots, steps, pockets...): dark wood exactly at its collision box, top edge lighter
+            cx, cy, cz = vec(f, "center")
+            sx, sy, sz = vec(f, "size")
+            G.box(B["relief"], (cx, cz, cy), (sx, sz, sy), "wood_m", skip=("-z",) if cy - sy / 2 < 0.01 else ())
+            drawn.append(f["id"])
             continue
         cx, cy, cz = vec(f, "center")
         sx, sy, sz = vec(f, "size")
@@ -295,36 +307,68 @@ def fixtures(R, B, drawn):
 
 # ------------------------------------------------------------------------------------------------ dressing + light
 
-def dressing(R, B, rng):
-    """Hearth, cushions and the hanging lamp; returns bake lights [(kind, args)]."""
+DISC_R, DISC_RING = 1.2, 1.45      # SnowInn axis disc (concept: big lacquer disc in a navy ring), metres
+
+
+def axis_disc(B, o, U, Vv, N, ulen, H):
+    """The rotation axis' mark on an axis wall: a lacquer disc in a navy ring (replaces Greybox's 1.2 m AxisDisc_*)."""
+    c = o + U * (ulen / 2) + Vv * (H / 2)
+    ax = "X" if abs(N[0]) > 0.5 else "Y"
+    G.cyl(B["relief"], c + N * 0.012, DISC_RING, 0.024, "navy", axis=ax, segs=48)
+    G.cyl(B["relief"], c + N * 0.026, DISC_R, 0.024, "red", axis=ax, segs=48)
+
+
+def dressing(R, B, rng, drawn):
+    """Lamps (and, where the level has an Irori* Block, the hearth, kettle and cushions); returns bake lights.
+    Everything here is collision-free, so nothing stands in the walkable space unless the JSON gives it a Block:
+    hanging lamps stay above a jumping player's head, a rotatable room only gets flush wall lanterns (a hanging
+    lamp would end up at head height after a turn), the hearth is flush with the floor."""
     W, D, H = R.W, R.D, R.H
     lights = []
     if R.rot:
-        hx, hy = W * 0.2, D * 0.15
-        lamp = V((hx, hy, H - 1.6))
         cool = ("area", ((-W * 0.25, -D * 0.3, H - 0.6), (W * 0.1, D * 0.2, 0.0), 180.0, 3.0, "#9C9AD8"))
         lights.append(cool)
-        # shoji bands on the axis walls (never band faces): sealed, faintly lit from behind
-        for side in ("East", "West"):
+        lights.append(("area", ((0.0, 0.0, H / 2), (0.0, 0.0, 0.0), 220.0, W * 0.5, "#FFF0DC")))
+        # shoji bands on the axis walls (never band faces): sealed, faintly lit from behind; disc; flush lanterns
+        for side in ("East", "West", "North", "South"):
             if R.flat(side):
                 continue
             o, U, Vv, N, ulen, ush, _, _ = wall_frame(R, side, True)
+            axis_disc(B, o, U, Vv, N, ulen, H)
             holes = [(a + ush, b + ush) for (a, b, v0, v1, _, _) in R.wall_holes(side) if v0 < 2.3]
-            for (a, b) in runs(ulen, [(a - 0.2, b + 0.2) for (a, b) in holes] + [(ulen / 2 - 0.9, ulen / 2 + 0.9)]):
+            gap = DISC_RING + 0.2 if H / 2 - DISC_RING < 2.4 else 0.9
+            for (a, b) in runs(ulen, [(a - 0.2, b + 0.2) for (a, b) in holes] + [(ulen / 2 - gap, ulen / 2 + gap)]):
                 if b - a > 0.8:
                     Pt.shoji(B["relief"], o + U * (a + 0.1) + Vv * 0.12 + N * 0.04, U, Vv, b - a - 0.2, 2.1, N, proud=0.03)
+            for u in (0.9, ulen - 0.9):                  # flush lanterns high in the corners (paper, 3 cm proud)
+                c = o + U * u + Vv * (H - 1.1)
+                G.box(B["relief"], c + N * 0.015, _size(U, Vv, N, 0.5, 0.7, 0.03), "wood", skip=_back(N))
+                G.box(B["relief"], c + N * 0.032, _size(U, Vv, N, 0.4, 0.6, 0.006), "shoji_out", skip=_back(N))
+                lights.append(("point", (f"Lantern{side}{u:.0f}", c + N * 0.3, 160.0, "#FFDDB0", 0.25)))
     else:
-        hx, hy = -W * 0.09, D * 0.06
-        lamp = V((W * 0.18, D * 0.2, 2.95))
-    hearth = Pt.irori(B["relief"], (hx, hy), rng)
-    Pt.kettle(B["relief"], hearth, H)
-    for i, (dx, dy) in enumerate(((1.15, 0), (-1.15, 0), (0, 1.15), (0, -1.15))):
-        if R.rot and i == 3:
+        lamp = V((W * 0.18, D * 0.2, min(H - 0.45, 3.3) if H >= 3.6 else H - 0.4))
+        Pt.andon(B["relief"], lamp, cord_top=H)
+        lights.append(("point", ("Andon", lamp, 300.0, "#FFDDB0", 0.3)))
+        lights.append(("area", ((0.0, 0.0, H - 0.3), (0.0, 0.0, 0.0), 260.0, min(W, D) * 0.7, "#FFF0DC")))
+    for f in R.fixtures:
+        if f.get("type", "Block") != "Block" or not f["id"].startswith("Irori"):
             continue
-        Pt.zabuton(B["relief"], (hx + dx, hy + dy, 0.0), rot=0.08 * (i - 1.5))
-    Pt.andon(B["relief"], lamp, cord_top=H)
-    lights.append(("point", ("Andon", lamp, 420.0 if R.rot else 120.0, "#FFC27A", 0.3)))
-    lights.append(("point", ("Ember", hearth + V((0, 0, 0.3)), 40.0, "#FF8A4A", 0.3)))
+        cx, cy, cz = vec(f, "center")
+        sx, sy, sz = vec(f, "size")
+        hx, hy = cx, cz                                  # Blender (x, y) = Unity (x, z)
+        hearth = Pt.irori(B["relief"], (hx, hy), rng)
+        # the kettle sits on a trivet in the hearth, inside the Block (its collision)
+        top = cy + sy / 2
+        G.box(B["relief"], (hx, hy, 0.05), (min(sx, 0.4), min(sz, 0.4), 0.1), "stone_d", skip=("-z",))
+        G.cyl(B["relief"], (hx, hy, 0.1 + (top - 0.1) * 0.45), min(sx, sz) * 0.42, (top - 0.1) * 0.9, "navy", segs=12)
+        G.box(B["relief"], (hx, hy, top - 0.03), (0.04, min(sz, 0.36), 0.04), "wood")
+        for i, (dx, dy) in enumerate(((1.15, 0), (-1.15, 0), (0, 1.15), (0, -1.15))):
+            px, py = hx + dx, hy + dy
+            if abs(px) > W / 2 - 0.45 or abs(py) > D / 2 - 0.45:
+                continue
+            Pt.zabuton(B["relief"], (px, py, 0.0), rot=0.08 * (i - 1.5))
+        lights.append(("point", ("Ember", hearth + V((0, 0, 0.3)), 40.0, "#FF8A4A", 0.3)))
+        drawn.append(f["id"])
     return lights
 
 
@@ -367,7 +411,7 @@ def main():
     slabs(R, B)
     drawn = []
     fixtures(R, B, drawn)
-    lights = dressing(R, B, rng)
+    lights = dressing(R, B, rng, drawn)
     if R.pos[1] > 0.05 and not R.rot:            # raised floor: stone plinth down to the ground (world y = 0)
         W, D, t = R.W, R.D, R.t
         G.box(B["relief"], (0, 0, (-R.pos[1] - t) / 2), (W + 2 * t + 0.3, D + 2 * t + 0.3, R.pos[1] - t), "plinth",

@@ -332,8 +332,8 @@ def dusk_world(strength=1.0):
 
 
 # (ramp position over direction z in [-1, 1] -> [0, 1], colour); = SHD_SnowInn_Sky
-SKY_STOPS = [(0.0, "#1F2A3C"), (0.495, "#2C2546"), (0.502, "#E8857A"), (0.56, "#C9627A"), (0.68, "#6E4478"),
-             (1.0, "#231D44")]
+SKY_STOPS = [(0.0, "#1F2A3C"), (0.495, "#2C2546"), (0.502, "#EE9080"), (0.60, "#DE7E92"), (0.74, "#A8649A"),
+             (1.0, "#563C7C")]   # = SHD_SnowInn_Sky (the rose spreads up into mauve; round 2, user 2026-11-30)
 
 MOON_DIR = None   # set by callers: direction light travels (Blender coords)
 

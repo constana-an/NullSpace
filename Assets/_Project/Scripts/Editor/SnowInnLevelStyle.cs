@@ -41,6 +41,7 @@ namespace NullSpace.EditorTools
         public const string SkyShader = "NullSpace/SHD_SnowInn_Sky";
         public const string BandShader = "NullSpace/SHD_SnowInn_Band";
         public const string ParticleShader = "NullSpace/SHD_SnowInn_Particle";
+        public const string IceShader = "NullSpace/SHD_SnowInn_Ice";
         public const string ShellName = "SnowInnShell";
         public const string ExteriorRootName = "SnowInnExterior";
         public const string SnowName = "SnowInn_Snowfall";
@@ -62,11 +63,18 @@ namespace NullSpace.EditorTools
         public IRoomPartRenderer PartRenderer => m_Inner.PartRenderer;
 
         /// <summary>Greybox renderers a compiled room replaces (gameplay renderers are never in this list).</summary>
+        /// <summary>A Greybox room renderer the compiled shell replaces. "Lamp" only as the room's own ceiling lamp
+        /// (directly under Geometry): power indicators have a gameplay "Lamp" too.</summary>
+        public static bool Replaced(Renderer r) =>
+            r.name == "Lamp" ? r.transform.parent != null && r.transform.parent.name == GreyboxRoomBuilder.GeometryName
+                             : Replaced(r.name);
+
         public static bool Replaced(string n)
         {
             if (n.EndsWith("_Glass", StringComparison.Ordinal)) return false;
             if (n.StartsWith("Wall_", StringComparison.Ordinal) || n == "Floor" || n.StartsWith("Floor_", StringComparison.Ordinal)
-                || n == "Ceiling" || n.StartsWith("Ceiling_", StringComparison.Ordinal) || n == "Lamp") return true;
+                || n == "Ceiling" || n.StartsWith("Ceiling_", StringComparison.Ordinal)) return true;
+            if (n.StartsWith("AxisDisc_", StringComparison.Ordinal)) return true;   // the shell draws the big disc + navy ring
             if (n.StartsWith("Window_", StringComparison.Ordinal) && n.Contains("_Frame")) return true;
             return n.StartsWith("Aperture_", StringComparison.Ordinal)
                    && (n.Contains("_Wall_") || n.Contains("_Floor") || n.Contains("_Ceiling"));
@@ -90,8 +98,9 @@ namespace NullSpace.EditorTools
             int restyled = RestyleGameplay(ctx);
             Atmosphere(ctx);
             int vents = Weather(ctx, exterior);
+            bool steam = InstallSteam();
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior != null}, " +
-                      $"{restyled} gameplay renderers restyled, {vents} steam vents");
+                      $"{restyled} gameplay renderers restyled, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}");
         }
 
         // ------------------------------------------------------------------------------------------ compiled shells
@@ -106,7 +115,7 @@ namespace NullSpace.EditorTools
             }
             int hidden = 0;
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
-                if (r.gameObject != go && Replaced(r.name)) { r.enabled = false; hidden++; }
+                if (r.gameObject != go && Replaced(r)) { r.enabled = false; hidden++; }
             foreach (string id in asset.Manifest.furniture ?? Array.Empty<string>())
             {
                 Transform block = geometry.Find($"Fixture_{id}");
@@ -243,10 +252,21 @@ namespace NullSpace.EditorTools
         {
             Material lacquer = Lit("Lacquer", Lacquer, 0.62f);
             Material navy = Lit("FixedNavy", FixedNavy, 0.35f);
-            Material bandLine = Lit("BandLine", Wood, 0.2f);
+            // round 2 (user): the band reads a little more (indigo wash + indigo edge lines), still not a stripe of paint
+            Material bandLine = Lit("BandLine", Hex("#3A4486"), 0.25f);
             Material band = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Band", BandShader);
-            band.SetColor("_BaseColor", new Color(Indigo.r, Indigo.g, Indigo.b, 0.1f));
+            band.SetColor("_BaseColor", new Color(Indigo.r, Indigo.g, Indigo.b, 0.2f));
             EditorUtility.SetDirty(band);
+            Material ice = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Ice", IceShader);
+            ice.SetFloat("_Floor", 0f);
+            Material iceFloor = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "IceFloor", IceShader);
+            iceFloor.SetFloat("_Floor", 1f);
+            EditorUtility.SetDirty(ice);
+            EditorUtility.SetDirty(iceFloor);
+            Material woodLight = Lit("WoodLight", Hex("#8B6A4E"), 0.25f);
+            Material plate = Lit("PlateStone", Hex("#8E8A98"), 0.15f);
+            Material crate = Lit("Crate", Color.white, 0.2f);
+            crate.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesFolder}/TEX_SnowInn_Crate.png"));
             int n = 0;
             foreach (Transform root in ctx.Rooms.Values)
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
@@ -258,7 +278,18 @@ namespace NullSpace.EditorTools
                 else if (inBand && r.name.Contains("Band_")) { r.sharedMaterial = band; r.shadowCastingMode = ShadowCastingMode.Off; n++; }
                 else if (mn == "MAT_Greybox_SignalRed") { r.sharedMaterial = lacquer; n++; }
                 else if (mn == "MAT_Greybox_Navy") { r.sharedMaterial = navy; n++; }
+                else if (mn == "MAT_Greybox_Ch6_Ice") { r.sharedMaterial = ice; n++; }
+                else if (mn == "MAT_Greybox_Ch6_IceFloor") { r.sharedMaterial = iceFloor; r.shadowCastingMode = ShadowCastingMode.Off; n++; }
+                else if (r.enabled && r.name.StartsWith("Plate_", StringComparison.Ordinal) && r.name.EndsWith("_Surface", StringComparison.Ordinal))
+                { r.sharedMaterial = plate; n++; }
+                else if (r.enabled && (mn == "MAT_Greybox_Ivory" || mn == "MAT_Greybox_Salmon" || mn == "MAT_Greybox_Peach")
+                         && r.name.StartsWith("Fixture_", StringComparison.Ordinal)) { r.sharedMaterial = woodLight; n++; }
             }
+            // movable boxes: wooden crates
+            foreach (var (layout, go) in ctx.Objects)
+                foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+                    if (r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("MAT_Greybox_", StringComparison.Ordinal))
+                    { r.sharedMaterial = crate; n++; }
             Texture2D shoji = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesFolder}/TEX_SnowInn_Shoji.png");
             Material sealedPaper = Lit("ShojiSealed", Hex("#9A9AAE"), 0.05f);
             sealedPaper.SetTexture("_BaseMap", shoji);
@@ -279,6 +310,11 @@ namespace NullSpace.EditorTools
         {
             Material sky = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Sky", SkyShader);
             sky.SetFloat("_Exposure", 1f);
+            // = igeom.py SKY_STOPS (set here: an existing material keeps old property values)
+            sky.SetColor("_Horizon", Hex("#EE9080"));
+            sky.SetColor("_Low", Hex("#DE7E92"));
+            sky.SetColor("_Mid", Hex("#A8649A"));
+            sky.SetColor("_Zenith", Hex("#563C7C"));
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
             ctx.PlayerCamera.clearFlags = CameraClearFlags.Skybox;
@@ -346,6 +382,21 @@ namespace NullSpace.EditorTools
         }
 
         // ------------------------------------------------------------------------------------------ snow and steam
+
+        /// <summary>Levels with steam doors (a SteamSystem): the SnowInn presenter (billows along the sill, never a
+        /// light shaft) instead of the greybox one; it registers itself through ISteamPresenter at runtime.</summary>
+        static bool InstallSteam()
+        {
+            var system = UnityEngine.Object.FindAnyObjectByType<NullSpace.Puzzles.SteamSystem>(FindObjectsInactive.Include);
+            if (system == null) return false;
+            Material puff = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "SteamPuff", ParticleShader);
+            puff.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesFolder}/TEX_SnowInn_Steam.png"));
+            puff.SetColor("_Tint", Color.white);
+            EditorUtility.SetDirty(puff);
+            var presenter = system.gameObject.AddComponent<NullSpace.Rendering.SnowInnSteamPresenter>();
+            presenter.PuffMaterial = puff;
+            return true;
+        }
 
         static int Weather(LevelBuildContext ctx, SnowInnCompiledRoom exterior)
         {
