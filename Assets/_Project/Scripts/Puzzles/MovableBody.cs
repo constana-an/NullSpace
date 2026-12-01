@@ -33,6 +33,14 @@ namespace NullSpace.Puzzles
         /// <summary>Every live MovableBody (SYS-16 Reset iterates this).</summary>
         public static IReadOnlyList<MovableBody> All => s_All;
 
+        /// <summary>
+        /// Ch6 P2 §7.1: the player's hands are full (the shoji lantern): <see cref="TryPush"/> moves nothing, so the box
+        /// stops the player like a wall. Static, default false; whoever sets it clears it (<c>ShojiSystem</c>).
+        /// </summary>
+        public static bool PlayerPushBlocked { get; set; }
+        /// <summary>Ch6 P2 §7.1: a push was refused because of <see cref="PlayerPushBlocked"/> (raised every refused step).</summary>
+        public static event Action<MovableBody> PlayerPushRefused;
+
         [SerializeField] string id;
         [SerializeField] float size = 1f;
         [SerializeField] float slideSpeed = LevelLayout.DefaultSlideSpeed;
@@ -306,6 +314,7 @@ namespace NullSpace.Puzzles
         public float TryPush(Vector3 axis, float dt)
         {
             if (InStasis || !IsGrounded || dt <= 0f || axis.sqrMagnitude < 1e-6f) return 0f;
+            if (PlayerPushBlocked) { PlayerPushRefused?.Invoke(this); return 0f; } // Ch6 P2 §7.1: hands full
             if (IsSliding) return 0f; // Ch6 §2.1: a sliding box runs ahead on its own; the push does not add to it
             Vector3 from = transform.position;
             float distance = MovableBodyMath.PushSpeed * dt;

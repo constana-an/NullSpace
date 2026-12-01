@@ -66,6 +66,7 @@ namespace NullSpace.Rooms
             // Ch5 night §10 rule C: JsonUtility cannot tell an unwritten timeSwitch.requires from an empty one.
             if (layout.timeSwitch != null && LevelJsonKeys.TimeSwitchWritesRequires(json))
                 (layout.timeSwitch.requires ??= new TimeSwitchRequiresLayout()).written = true;
+            LevelJsonKeys.MarkLampPositions(json, layout); // Ch6 P2 §7.3: a lamp's position written or not
             TimeSwitchKeepDoors.Apply(layout); // c5-p0 P0-1: keep doors kept outside the level JSON (see the class)
             layout.Validate();
             return layout;
@@ -822,6 +823,12 @@ namespace NullSpace.Rooms
         public List<StandingDoorLayout> standingDoors = new List<StandingDoorLayout>();
         /// <summary>Ch6 P2 §6.3 footprint trails (stone lantern + end plate + snow). Empty / missing = none.</summary>
         public List<FootprintLayout> footprints = new List<FootprintLayout>();
+        /// <summary>Ch6 P2 §7.3 portable paper lanterns starting in this room (floor) or on a socket. Empty / missing = none.</summary>
+        public List<LampLayout> lamps = new List<LampLayout>();
+        /// <summary>Ch6 P2 §7.3 lamp stands (a lantern on one lights its shoji). Empty / missing = none.</summary>
+        public List<LampSocketLayout> lampSockets = new List<LampSocketLayout>();
+        /// <summary>Ch6 P2 §7.3 paper panels on the walls' interior faces. Empty / missing = none.</summary>
+        public List<ShojiLayout> shoji = new List<ShojiLayout>();
 
         /// <summary>Ch5 §1: the room lists scale levels (SCALE mode works in it).</summary>
         public bool IsScalable => scale != null && scale.IsPresent;

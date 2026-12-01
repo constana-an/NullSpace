@@ -49,6 +49,36 @@ namespace NullSpace.Rooms
         /// <summary>Raised after every successful connect.</summary>
         public event Action<ConnectResult> Connected;
 
+        // ---- Ch6 P2 §7.8 discovery sources ----
+        readonly Dictionary<string, DiscoverySource> m_DiscoverySource = new Dictionary<string, DiscoverySource>(StringComparer.Ordinal);
+
+        /// <summary>Ch6 P2 §7.8: a socket was discovered through <see cref="DiscoverFrom"/> (any source but Visit).</summary>
+        public event Action<string, DiscoverySource> DiscoveredFrom;
+
+        /// <summary>
+        /// Ch6 P2 §7.8: <see cref="RoomGraph.Discover"/> that also records how (scanner note, log
+        /// <c>[Playtest] discover level= socket= source=</c> for sources other than Visit). Same return value.
+        /// </summary>
+        public bool DiscoverFrom(string socketId, DiscoverySource source)
+        {
+            if (Graph == null || !Graph.Discover(socketId)) return false;
+            m_DiscoverySource[socketId] = source;
+            if (source != DiscoverySource.Visit)
+            {
+                Debug.Log($"[Playtest] discover level={Layout?.levelId} socket={socketId} source={source.ToString().ToLowerInvariant()}");
+                DiscoveredFrom?.Invoke(socketId, source);
+            }
+            return true;
+        }
+
+        /// <summary>How the socket was discovered (Visit when it was not recorded); null while it is not discovered.</summary>
+        public DiscoverySource? SourceOf(string socketId)
+        {
+            DoorSocketInfo info = Graph?.Socket(socketId);
+            if (info == null || !info.IsDiscovered) return null;
+            return m_DiscoverySource.TryGetValue(socketId, out DiscoverySource source) ? source : DiscoverySource.Visit;
+        }
+
         class SocketView
         {
             public RoomShell Room;

@@ -142,6 +142,151 @@ public interface IFootprintPresenter
 - **presenter**：`IFootprintPresenter` 与 `ISteamPresenter` 同一模式（系统持有、缺省灰盒、`Presenter` 可替换）；⑦ 的障子剪影、④ 的雪斗、③ 的水面都照这个模式各写一个接口，不要合并成一个大接口。
 - **状态的四个出口**：`ResetAll / ResetZone / CaptureState+RestoreState / CaptureSaved+ApplySaved` 是每个 P2 机制都要实现的一组（`PuzzleDirector` 已按这个顺序调用 Steam 和 Footprints），WorldSnapshot 用加法字段。
 
+## 7. 暖光障子（⑦）
+
+依据：`ArtBible/Chapter6_SnowInn_Direction.md` §5.7、§5.8；P1 契约附录 ⑦ 一行（"拾取 / 携带是新系统"，"灯座 = 又一条发现路径"）；本文 §6.8 的扩展点。凡标 **「lead 定（2026-12-01，用户授权）」** 的是 lead 在派工单里定的；标 **「本文定」** 的是实现者按同一授权补定的，试玩后都可改。
+
+### 7.1 规则（玩家视角）
+客房里有一盏可以拿走的**行灯**、几个**灯座**和墙上的**障子**（纸糊的墙板）。
+
+1. **拿灯**：准星对准行灯、在交互距离内（`PlayerTuning.interactDistance`，2.5 m）按交互键 → 拿在手里，挂在镜头右前下方（只是表现：没有碰撞，不挡交互射线、注视射线和光）。同时只能拿一盏。
+2. **放灯**：拿着灯时，交互键对准**空灯座** = 放上（提示「放上灯座」）；对准**地面** = 放在脚前（提示「放下行灯」，见 §7.4.2）。地面放不下（对着墙、对着箱子顶、落点被占、在可旋转 / 可缩放房间里）→ 不放、HUD 提示「这里放不下行灯」。
+3. **点亮障子**：灯座上有灯 → 它列出的障子亮起（暖色发光纸面），纸上显出障子背后 `depth`（缺省 4 m）以内的**门框轮廓**（空心框）和**箱子轮廓**（实心剪影）。轮廓每帧按实时状态投影：箱子被推、房间转动都会跟着变。灯被拿走 → 障子熄灭、轮廓消失。
+4. **发现**：亮着的障子上某扇门的轮廓在准星下停留 0.3 s → 那扇门「已发现」（扫描器里标「障子」，日志 `source=shoji`），之后就能 CONNECT 过去。这是与隔窗注视并列的第二条发现来源。
+5. 拿着灯可以走、跳、穿门（无缝穿门和要重定向的 Transitioning 穿门都行，灯跟着镜头走）、ROTATE、CONNECT。**拿着灯不能推箱子**：箱子像墙一样挡住，每次拿起后第一次推不动时 HUD 提示一次「拿着行灯推不动箱子」。
+
+| 规则 | 定案 | 理由 |
+|---|---|---|
+| 地面放灯的位置 | 「对准地面 = 放在脚前」：准星射线在交互距离内打到**可站立的面**（法线与玩家 up 夹角 ≤ 30°）时，落点 = 命中点；命中点离身体轴不到 0.6 m 时沿视线水平方向推到 0.6 m 再向下找地面。落点要求：同一房间、不在箱子顶上、灯的体积（0.32 × 0.5 × 0.32 m）不与任何实体碰撞体（含玩家胶囊）重叠。lead 定 + 本文定（0.6 m、30°） | 放在准星处玩家看得见放到哪；推到 0.6 m 保证灯不会嵌进自己的胶囊 |
+| 可旋转房间里的地面 | **这一版禁止**：可旋转 / 可缩放房间里只能放灯座（关卡数据里初始也不能放地上）。lead 定（2026-12-01，用户授权，派工单允许的降级） | 地上的灯要像箱子一样参与"旋转时认领 / 落下 / 停在新地板上"（`MovableBody` 那套：Stasis、认领、落地、出口盒挪动），等于再写一个箱子；灯座是壳的子物体，随壳转是免费的、确定的 |
+| 灯座上的灯随壳转 | 灯座是房间壳（`InteractionPoints`）的子物体，灯放上后挂在灯座下，**跟壳一起转**；转完后灯仍在灯座上（可能在墙上），照常可拿 | §5.8「ROTATE 时行灯跟着房间壳转」 |
+| 拿着灯时其他可交互物 | **只认灯座和地面**：拉铃、曲柄、开关等都不提示，要先放下灯（"一只手拿灯"）。本文定 | 交互键在拿灯时只有"放"这一个意思，不会误触别的机关；目前第 6 章没有需要边拿灯边操作的机关 |
+| 灯本身的碰撞 | 放在灯座 / 地上的灯有一个小 BoxCollider（0.32 × 0.5 × 0.32 m）：挡人（高于台阶 0.3 m）、挡箱子、挡准星（这样才能对准它拿起）、**挡光束**（同任何实体小物件）。拿在手里时关掉。本文定 | 交互射线只认非 trigger 碰撞体；挡光只在灯恰好放在光路上时发生，和箱子一样可读 |
+| 同一障子被多个灯座列出 | 允许，任一灯座有灯就亮 | 数据更灵活，无额外规则 |
+| 存档点时手里拿着灯 | **允许写**，读档时灯回到手里。lead 建议、本文采纳 | 存档点只在站稳时写；不允许写会让"拿着灯路过存档点"静默丢档，玩家看不出原因 |
+| 拿起 / 放下与 Undo | 各压一个 Undo 点（`PushRestorePoint("lamp")`，不计步数）。lead 定 | 和 ⑥ 拉铃一样：世界状态变了，但不是"一步" |
+| 轮廓的深度判定 | 目标（门洞矩形 / 箱子包围盒）沿障子法线方向在障子纸面之外的部分与 `(0, depth]` 相交，且正投影与纸面矩形相交 → 显示（裁到纸面内）；**不做遮挡**（隔着别的墙也照出来）；障子所在房间自己的门不显示。本文定 | 纸上的剪影是"灯把背后的东西投到纸上"的写意表现，不是真实透视；深度上限就是设计者控制"照多远"的唯一旋钮，求解器可以精确镜像 |
+| 轮廓的形状 | 门 = 门洞矩形的正投影（空心框，线宽 0.08 m；侧对障子的门投成一条至少 0.08 m 宽的竖条 / 横条）；箱子 = 包围盒正投影（实心）。本文定 | 门框和箱子一眼区分（§5.7「哪边有门、哪边有箱子」） |
+| 发现的瞄准 | 准星射线（≤ 12 m）的最近实体命中是**亮着的**障子纸面，命中点落在某个门轮廓矩形内（外扩 0.15 m），且该门未发现、未隐藏（ch5 concealed）→ 计时 0.3 s；准星移开清零。本文定（0.3 s 同 `SocketGazeDiscovery.DwellSeconds`） | 和隔窗注视同一手感 |
+
+### 7.2 最小沙盒 `Sandbox_SnowInn_Shoji_01`（不进 `Chapters.json`；风格见 §7.9）
+- **A 客房**（8×4×8，封顶，重力 −Y）：出生点 (0, 0, −1) 朝北。地上一盏行灯 `Lamp_1`（(−1.5, 0, −2)）和一只箱子 `Box_A_1`（(−2, 0, 1.5)，测“拿着灯推不动”）。东墙障子 `Shoji_A_E`（宽 3、高 2.6、`behind: Room_B`）+ 灯座 `LS_A_E`（(2.9, 0, −2.4)）；北墙障子 `Shoji_A_N`（`offset 1`、`behind: Room_C`）+ 灯座 `LS_A_N`（(−1.6, 0, 2.9)）。南墙红门 `Socket_A_01`；西墙 Fixed 门 `Socket_A_02` 通 R。**没有窗**。
+- **B 隔间**（6×4×6，在 A 东边、两墙外表面之间留 1 m 缝）：西墙红门 `Socket_B_01`（门框在 B 西墙中心面，正对 `Shoji_A_E` 背后 1.125 m）；EXIT 垫在 B。B 没有别的门。
+- **C 储藏间**（6×4×6，在 A 北边、同样留 1 m 缝）：靠南墙一只箱子 `Box_C_1`，没有门（只用来被照）。
+- **R 转间**（8 m 立方体，轴 Z，远处）：东墙 Fixed 门 `Socket_R_01` ↔ `Socket_A_02`；灯座 `LS_R_1`（不点亮任何障子，只是托架），用来测"灯座上的灯随壳转"和"拿着灯 ROTATE / 拿着灯走 Transitioning 穿门"（R 绕 Z 转 −90° 后 `R_01` 变成地板舱口，从它掉回 A 的墙门 = 不兼容穿越）。
+- **主解**：拿起行灯 → 放上 `LS_A_E` → `Shoji_A_E` 亮起、显出 `B_01` 的门框 → 准星对准门框轮廓 0.3 s → `B_01` 已发现 → CONNECT `A_01 → B_01` → 穿过 `A_01` 到 B → EXIT。
+- **错误灯座**：放上 `LS_A_N` → `Shoji_A_N` 亮起，照出的是 `Box_C_1` 的剪影，不是门；CONNECT 找不到目标（`B_01` 未发现）。
+- **对照**：不用灯 → `B_01` 永远发现不了（没有窗、进不去 B），关卡无解（求解器 `--forbid lamp`、`--forbid lamp:LS_A_E` 都无解）。
+
+### 7.3 数据（关卡 JSON，全部是房间级数组）
+```json
+"lamps": [ { "id": "Lamp_1", "position": { "x": -1.5, "y": 0, "z": -2 }, "yaw": 0 } ],   // 或 "socket": "LS_A_E"
+"lampSockets": [ { "id": "LS_A_E", "position": { "x": 2.9, "y": 0, "z": -2.4 }, "shoji": [ "Shoji_A_E" ] } ],
+"shoji": [ { "id": "Shoji_A_E", "wall": "East", "offset": 0, "elevation": 0, "width": 3, "height": 2.6,
+             "depth": 4, "behind": "Room_B" } ]
+```
+| 字段 | 缺省 | 说明 |
+|---|---|---|
+| `lamps[].id` | 必填 | 全关唯一（与灯座、障子 id 也不能重名） |
+| `lamps[].socket` | 空 | 初始放在这个灯座上（任何房间的灯座）；与 `position` 二选一 |
+| `lamps[].position` | — | 初始放在本房间地面（房间局部，`y` 必须为 0） |
+| `lamps[].yaw` | 0 | 地面上的朝向（度，绕 +Y） |
+| `lampSockets[].id` | 必填 | 全关唯一 |
+| `lampSockets[].position` | 必填 | 房间局部的地面点（`y` = 0），灯座台面 0.5 × 0.5 m、高 0.15 m |
+| `lampSockets[].shoji` | 空 | 灯座有灯时点亮的障子 id，必须是**本房间**的障子；空 = 只是托架 |
+| `shoji[].id` | 必填 | 全关唯一 |
+| `shoji[].wall` | 必填 | `North` / `South` / `East` / `West`（贴在这面墙的**内表面**，向室内凸 0.04 m） |
+| `offset` | 0 | 沿墙测量，同门：North/South 沿 +X，East/West 沿 +Z（纸面中心） |
+| `elevation` | 0 | 纸面下沿离地高度 |
+| `width` / `height` | 3 / 2.6 | 纸面尺寸，各 ≥ 0.5 |
+| `depth` | 4 | 照多深（m，从纸面向墙外量），范围 [0.5, 12] |
+| `behind` | 必填 | 障子背后那间房（写明它和隔壁的关系；校验它确实在照射范围里） |
+
+校验（`LevelLayout.ValidateShoji`，`LevelLayoutCh6Shoji.cs`；消息形如 `Level 'Sandbox_SnowInn_Shoji_01' room 'Room_A' shoji 'Shoji_A_E': …`，灯座 / 灯分别写 `lamp socket '…'` / `lamp '…'`）：
+- id 必填；灯、灯座、障子三类 id 合起来全关唯一。
+- **障子**：房间不可旋转、不可缩放；`wall` 只能是四面墙；`width`、`height` ≥ 0.5；纸面完全在墙面内（`|offset| + width/2 ≤ 墙长/2`，`elevation ≥ 0`，`elevation + height ≤ 墙高`）；不与同墙的门（门洞外扩门框 0.15 m）、窗、别的障子重叠；`depth` ∈ [0.5, 12]；`behind` 是另一间存在的房间，且它的室内盒与照射体（纸面矩形沿墙外法线拉伸 `depth`，**起点是纸面**，即墙的内表面；所以 `depth` 要算上墙厚和两房之间的缝）相交。
+- **灯座**：房间不可缩放、重力 −Y；`position.y` = 0；台面离墙 ≥ 0.1 m；不与 Block / 托盘 / 传感器、门触发区、石灯（⑥）、别的灯座重叠；`shoji` 里的每个 id 都是本房间的障子（不可重复）；可旋转房间里的灯座 `shoji` 必须为空（障子不能在可旋转房间里）。
+- **灯**：`socket` 与 `position` 恰好一个；`socket` 必须存在，且每个灯座最多一盏初始灯；`position` 的房间不可旋转、不可缩放、重力 −Y，`y` = 0，灯的底面（0.32 m 见方）离墙 ≥ 0.2 m，不与 Block / 托盘 / 传感器、门触发区、石灯、灯座重叠。
+- 不加 `abilities` 字段（拿灯是交互，不是新动词）。
+- `JsonUtility` 分不清“没写 `position`”和“写了 (0, 0, 0)”，所以 `LevelJsonKeys.MarkLampPositions` 先按原文标记每盏灯有没有写 `position`（`LampLayout.positionWritten`），再做“二选一”校验。
+
+### 7.4 运行时
+| 文件 | 新 / 改 | 内容 |
+|---|---|---|
+| `Rooms/LevelLayoutCh6Shoji.cs` | 新 | `LampLayout`、`LampSocketLayout`、`ShojiLayout`、`ValidateShoji`、几何辅助（纸面位姿、照射体）、`HasShoji` |
+| `Rooms/LevelLayout.cs` / `LevelLayoutCh6.cs` / `LevelJsonKeys.cs` | 改（各几行） | `RoomLayout.lamps / lampSockets / shoji`；`HasCh6Data`；`MarkLampPositions`（§7.3）；键表（`lamps`：`id / socket / position / yaw`；`lampSockets`：`id / position / shoji`；`shoji`：`id / wall / offset / elevation / width / height / depth / behind`） |
+| `Puzzles/ShojiRules.cs` | 新，纯逻辑 | `LampLocation`（手里 / 灯座 / 地面 + 房间局部位姿）；`ShojiOutlineMath`（门洞矩形 / 箱子包围盒 → 纸面矩形，深度判定，裁剪，命中哪个门轮廓）；`LampPlacementMath`（法线判定、推到 0.6 m、拒绝原因） |
+| `Puzzles/ShojiSystem.cs` | 新，场景对象 `Shoji` | 所有灯 / 灯座 / 障子的状态；拿起 / 放下（实现 `IInteractionOverride`，挂到玩家的 `InteractionController.Override`）；每帧给亮着的障子算轮廓；障子注视发现；拿灯时 `MovableBody.PlayerPushBlocked`；四个状态出口；日志 §7.4.1 |
+| `Puzzles/ShojiLamp.cs`、`Puzzles/LampSocket.cs`、`Puzzles/ShojiPanel.cs` | 新（MonoBehaviour 各占一个同名文件，否则场景里序列化成丢失脚本） | 行灯（`IInteractable`：「拿起行灯」）；灯座（`IInteractable`：拿灯时「放上灯座」，空手且有灯时「拿起行灯」）；障子纸面碰撞体上的标记（id） |
+| `Puzzles/GreyboxShojiPresenter.cs` | 新 | 灰盒：亮 = 暖色 Unlit 纸面 + 背光点光源；轮廓 = 纸面前 1 mm 的深色四条边（门）/ 深色实心片（箱子）；发现时轮廓闪一下 |
+| `Player/InteractionController.cs` | 改（共享，**小风险**） | 新属性 `Override`（`IInteractionOverride`，缺省 null）：非 null 时 Probe 把"最近命中 + 它上面的 IInteractable"交给它决定目标。null 时代码路径不变 |
+| `Puzzles/MovableBody.cs` | 改（共享，**小风险**） | 静态 `PlayerPushBlocked`（缺省 false）+ 静态事件 `PlayerPushRefused`：为 true 时 `TryPush` 直接返回 0（`PlayerMotor` 照常把位移截到 0 → 箱子像墙）。**不改 `PlayerMotor`**。场景卸载时由 `ShojiSystem.OnDisable` 复位 |
+| `Rooms/RoomGraphManager.cs` | 改（共享，小） | 发现来源：`DiscoverFrom(socketId, DiscoverySource)`、`SourceOf(socketId)`、事件 `DiscoveredFrom`；非 `Visit` 来源写日志 `[Playtest] discover level= socket= source=` |
+| `Rooms/DiscoverySource.cs` | 新 | `enum DiscoverySource { Visit, Window, Shoji }`（③ 加 `Reflection`） |
+| `Rooms/SocketGazeDiscovery.cs` | 改（一行） | `graph.Graph.Discover(id)` → `graph.DiscoverFrom(id, DiscoverySource.Window)`（返回值、事件、日志 `[Discovery] Saw` 都不变） |
+| `UI/ScannerView.cs` | 改（小） | "其他已发现"列表里，来源是障子的门后面加「(障子)」；来源是房间 / 窗时与原来逐字相同 |
+| `UI/HUDController.cs` | 改（小） | 障子发现走原来的"已发现"提示（`toast.discovered` + DoorSpotted / RedDoorSpotted 提示）；灯的两种拒绝提示 |
+| `Puzzles/PuzzleDirector.cs` | 改（共享，**风险**） | Reset → `ShojiSystem.ResetAll()`；区域重置 → 家在本区的灯回初始位置；Undo → `RestoreState(point.Lamps)`；读档 → `ApplySaved` |
+| `Puzzles/UndoHistory.cs` | 改（一行） | `RestorePoint.Lamps`（null = 关卡没有灯） |
+| `Puzzles/WorldSnapshot.cs` | 改（共享，**风险**） | 加法字段 `lamps`（每盏：`id`、`at` = `hand / socket / floor`、`socket`、`roomId`、`position`、`yaw`），**版本仍是 4**；旧档没有这个字段 = 关卡初始位置；`ValidateMechanics` 检查 id、灯座、房间 |
+| `Puzzles/CheckpointDirector.cs` | 改（一行） | 写档时 `RecordLamps`；**`Busy` 不改**（拿着灯也可以写，§7.1） |
+| `Puzzles/StuckSolver.cs` / `StuckDetector.cs` | **不改** | `StuckSolver` 本来就忽略发现（上估：红门可连任何同型红门）；灯只影响发现，所以"灯可以去任何可达灯座"已被覆盖 |
+| `Editor/LevelGameplayBuilder.Ch6Shoji.cs` | 新 partial | 障子（`InteractionPoints/Shoji_<id>`：BoxCollider + `ShojiPanel` + 子渲染器 `_Paper` / `_Frame*`）、灯座（`InteractionPoints/LampSocket_<id>`：BoxCollider + `LampSocket` + `_Stand`）、行灯（`Lamp_<id>`：BoxCollider + `ShojiLamp` + `_Base` / `_Paper` / `_Top` / `_Handle` + 点光源）、场景对象 `Shoji`；只在关卡有这些数据时，旧场景字节不变 |
+| `Editor/LevelGameplayBuilder.cs` | 改（一行） | 调用 `BuildCh6Shoji` |
+| `Resources/UiStrings.json` | 改 | `verb.lampPickUp`「拿起行灯 / PICK UP LANTERN」、`verb.lampPutDown`「放下行灯 / PUT DOWN LANTERN」、`verb.lampSocket`「放上灯座 / SET ON STAND」、`toast.lampNoPush`、`toast.lampNoRoom`、`scanner.source.shoji`（新字已重建字体子集） |
+| `Puzzles/SandboxSnowInnShojiAutoplay.cs`、`LevelAutoplays.cs` | 新 / 改（一行） | 自动通关 |
+
+#### 7.4.1 试玩日志
+`[Playtest] shoji level= lamp= event=pickup from=socket:LS|floor:Room` / `event=place to=socket:LS|floor:Room` / `event=place_rejected reason=NoFloor|OnBox|Blocked|RotatableRoom|OtherRoom` / `event=push_refused` / `shoji= event=lit|dark outlines=N` / `shoji= event=discover socket=`；发现本身另有 `[Playtest] discover level= socket= source=shoji`。
+
+#### 7.4.2 表现接口
+```csharp
+public interface IShojiPresenter
+{
+    void SetLit(string shojiId, bool lit);                                     // 灯座放上 / 拿走（以及 Reset、Undo、读档）
+    void SetOutlines(string shojiId, IReadOnlyList<ShojiOutline> outlines);    // 轮廓变了才调（纸面局部坐标，米）
+    void Discovered(string shojiId, string socketId);                          // 某个门轮廓刚被注视发现
+}
+```
+`ShojiOutline`：`Kind`（`Door` / `Box`）、`TargetId`（socketId / 箱子 id）、`Rect`（纸面局部：原点 = 纸面中心，u 向右（从室内看）、v 向上）、`Distance`（离纸面最近的深度，美术可按它做浓淡）。纸面在世界里的位姿由 `ShojiSystem.PanelTransform(id)` 给。`ShojiSystem.Presenter` 可替换，缺省 `GreyboxShojiPresenter`（运行时找不到别的就用它）。行灯、灯座的外观是生成器建的普通渲染器（同名规则同 §6 的石灯），美术线可以直接换网格。
+
+### 7.5 与其他机制、边界情况
+| 情况 | 规则 |
+|---|---|
+| ROTATE | 拿着灯照常转；灯座上的灯随壳转；障子所在房间不可旋转（校验）；**背后**的房间可以转，轮廓实时跟着变；可旋转房间里不能把灯放地上 |
+| CONNECT | 拿着灯照常；障子只负责"发现"，连接规则不变 |
+| 穿门 | 拿着灯照常穿（灯是镜头的子物体，无缝穿门和 Transitioning 都只是挪玩家）；出口盒占用判定不变（手里的灯没有碰撞体） |
+| 箱子 | 拿着灯推不动（§7.1）；地上 / 灯座上的灯挡箱子；箱子不能压在灯上（灯有碰撞体） |
+| 光束 | 放着的灯挡光（同小物件）；手里的不挡；障子在墙面上，墙本来就挡光 |
+| 掉出地图重生 | 灯留在手里 |
+| Reset Puzzle | 所有灯回初始位置（手里的也回去），障子按初始灯座重新亮 / 灭 |
+| 区域重置 | 初始位置在本区（灯座所在房间 / 地面房间属于本区）的灯回初始位置，**即使它此刻在别的区或在手里**（同箱子的"家"规则） |
+| Undo | 拿起、放下各压一个 Undo 点；别的 Undo 点按当时的灯位恢复 |
+| 存档点 | 允许在手里拿灯时写；读档时灯位（手里 / 灯座 / 地面）原样恢复；旧档没有 `lamps` = 初始位置 |
+| 区域 | 灯不受区域限制，可以带到别的区 |
+| 发现被 Undo / Reset 撤销 | 发现状态随 RoomGraph 快照恢复；障子来源记录只在门"当前已发现"时读出 |
+| 求解器 | §7.6 |
+| 困死判定 | 不改（§7.4 表） |
+
+### 7.6 求解器（`Tools/LevelSolver/ch6_model.py`）
+`Ch6Model` 在关卡有 `lamps` / `lampSockets` / `shoji` 时也启用；状态加 `lamps`（按灯 id 排序的位置元组：`'hand'` / `'socket:<灯座>'` / `'floor:<房间>'`）。动作（房间抽象）：`('lamp-take', 灯)`：灯在当前房间的灯座或地上、手里没灯；`('lamp-set', 灯, 灯座)`：手里有灯、灯座在当前房间且空；`('lamp-drop', 灯, 房间)`：手里有灯、当前房间不可旋转 / 缩放、重力 −Y。每步之后"照明"：玩家所在房间里有灯的灯座 → 它的障子照出的门（与 C# 同一几何：当前位姿下的门洞矩形、深度、投影相交）全部加入 `discovered`。`check_ch6_shoji.py` 镜像 §7.3 的校验（报错文本相同）。`--forbid lamp`（禁止所有灯动作）/ `--forbid lamp:<灯座或灯>`（禁止涉及这个灯座 / 这盏灯的动作）。沙盒：最短 4 步 `lamp-take Lamp_1 | lamp-set Lamp_1 LS_A_E | connect A_01 B_01 | traverse A_01->B_01`；`--forbid lamp`、`lamp:LS_A_E`、`lamp:Lamp_1` 都无解；`lamp:LS_A_N` 仍有解。
+
+### 7.7 测试
+- EditMode `ShojiRulesTests`：门 / 箱子投影（正对、左右方向、侧对成竖条、裁剪、深度上下限、在纸面内侧不算）、命中门轮廓（外扩 0.15、只认门、最小的赢）、轮廓相同判定、地面放置（法线 ≤ 30°、推到 0.6 m）、`LampLocation` 相等与日志形式（自房间的门不算、各拒绝原因在 PlayMode 里测）；`Ch6ShojiValidationTests`：每条校验一正一反（消息含关卡 id + 房间 id + 条目 id），未知键点名；旧关卡 JSON 全部仍能解析；`Ch6ShojiSnapshotTests`：`lamps` 往返、旧档无字段、坏数据报错。
+- PlayMode `SandboxSnowInnShojiPlayTests`：主解（按键拿灯 → 放灯座 → 注视轮廓发现 → CONNECT → EXIT）；错误灯座照出箱子且不发现、CONNECT 不给目标；箱子移动后轮廓跟着动；拿走灯后障子熄灭；拿着灯无缝穿门；拿着灯 ROTATE；灯在灯座上随壳转；拿着灯走 Transitioning 穿门；Reset；Undo（拿起 / 放下）；读档（手里 / 灯座）；拿灯推箱子被拒 + 提示；地面放灯与拒绝；隔窗注视原有行为（`Level_03_Connection` 隔窗发现，来源 = Window，扫描器没有「(障子)」；原有 `SocketGazeDiscovery` 相关测试保持绿）；自动通关。
+- 自动通关：`SandboxSnowInnShojiAutoplay`（`-level Sandbox_SnowInn_Shoji_01 -autoplay`，Development 构建）。
+- 求解器：`tests/test_ch6_shoji.py`（主解、`--forbid lamp` / `lamp:LS_A_E` 无解、`lamp:LS_A_N` 仍有解、照明几何、校验镜像）。
+
+### 7.8 给 ④ / ③ 的扩展点
+- **发现来源**：新的发现路径调用 `RoomGraphManager.DiscoverFrom(socketId, DiscoverySource.X)`，在 `DiscoverySource` 里加一个值（③ 倒影 = `Reflection`），扫描器在 `ScannerView.SourceNote` 里加一行文案键即可；日志自动带 `source=`。不要直接调 `RoomGraph.Discover`。
+- **"玩法代按 / 代拿"**：拿着东西时禁止推箱子走 `MovableBody.PlayerPushBlocked`（静态，谁设谁复位）；④ 的雪斗如果也能拿，应复用 `ShojiSystem` 的携带模式（`InteractionController.Override` + 镜头子物体 + 关碰撞体），但先把"手里只能有一件东西"提成共享的 `PlayerHands`（现在只有灯一种，所以没提）。
+- **交互覆盖**：`InteractionController.Override` 同一时间只有一个持有者（`ShojiSystem` 拿灯时设、放下时清）；第二个机制要用时改成栈，不要互相覆盖。
+- **presenter**：`IShojiPresenter` 与 `IFootprintPresenter` 同一模式；③ 的水面倒影要"在某个面上显示别处的门"，可以参考 `ShojiOutlineMath` 的"门洞矩形 → 面上矩形"投影和 `FindDoorAt` 的命中，但写自己的接口。
+- **状态的四个出口**：`ShojiSystem` 同 Steam / Footprints 实现了 `ResetAll / ResetZone / CaptureState+RestoreState / CaptureSaved+ApplySaved`，`PuzzleDirector` 按 Steam → Footprints → Shoji 的顺序调用（灯在房间壳恢复之后，灯座上的灯随壳的姿态）。
+
+### 7.9 风格
+`SnowInn_v1` 风格类在 ch6-art 线上，main 上还没有；本沙盒和 ⑥ 沙盒一样**不登记** `LevelStyles.json`（走缺省 Greybox），等 ch6-art 合并后与 ⑥ 沙盒一起登记。灰盒外观全部在 `IShojiPresenter` 和生成器的同名渲染器后面，不碰 `Art/**`、`Scripts/Rendering/**`。
+
 ## 实施记录
 
 **⑥ 雪地脚印（2026-12-01，分支 `ch6-p2-footprints`，worktree `~/Dev/NullSpace-ch6-p2`）**
@@ -156,3 +301,34 @@ public interface IFootprintPresenter
 - 截图：`Screenshots/ch6_p2_footprints/01_recording.png`、`02_replaying.png`、`03_gate_open.png`（Editor 里用探针恢复状态后截取）。
 - 已知：灰盒脚印在远处偏淡（只用了透明度，没做法线 / 凹陷），美术线接 `IFootprintPresenter` 时再处理。
 
+
+**⑦ 暖光障子（2026-12-01，分支 `ch6-p2-shoji`，worktree `~/Dev/NullSpace-ch6-p2`）**
+
+- 数据 + 校验：`Rooms/LevelLayoutCh6Shoji.cs`（`lamps`、`lampSockets`、`shoji`，三类 id 共用一个命名空间）；`LevelJsonKeys` 负责未知键报错，报错点名关卡、房间和条目，并提供 `MarkLampPositions`；Python 镜像在 `Tools/LevelSolver/check_ch6_shoji.py`，报错文本与 C# 一致。
+- 纯逻辑：`Puzzles/ShojiRules.cs`，包括轮廓投影、命中哪个门轮廓、地面落点和 `LampLocation`。
+- 运行时：
+  - `ShojiSystem`（场景对象 `Shoji`）、`ShojiLamp`、`LampSocket`、`ShojiPanel`。MonoBehaviour 各占一个同名文件；最初三个类写在同一个文件里，灯座在场景里序列化成了丢失脚本，PlayMode 才暴露出来。
+  - 外观接口 `IShojiPresenter`，灰盒实现 `GreyboxShojiPresenter`。
+- 共享运行时（都是加开关或新路径，旧路径不变）：
+  - `InteractionController.Override`：为 null 时逻辑与原来相同。
+  - `MovableBody.PlayerPushBlocked` / `PlayerPushRefused`：`PlayerMotor` 没改。
+  - `DiscoverySource` + `RoomGraphManager.DiscoverFrom / SourceOf`。`SocketGazeDiscovery` 改成调用 `DiscoverFrom(..., Window)`，行为不变，但多了一行 `[Playtest] discover … source=window` 日志。
+  - `ScannerView` 对障子来源显示「(障子)」；`HUDController` 增加障子发现和两条拒绝提示。
+  - `WorldSnapshot.lamps`（仍是 v4）、`UndoHistory.RestorePoint.Lamps`。
+  - `PuzzleDirector` 的 Reset / 区域重置 / Undo / 读档，以及 `CheckpointDirector` 写档，都已接上灯。`CheckpointDirector.Busy` 和 `StuckSolver` 没改。
+- 生成器：`Editor/LevelGameplayBuilder.Ch6Shoji.cs`。指纹：63 个旧场景前后逐字节相同，唯一的差异是新增的 `Sandbox_SnowInn_Shoji_01`。
+- 求解器：
+  - `ch6_model` 新增动作 `lamp-take / lamp-set / lamp-drop`，照明发现用与 C# 相同的投影；`--forbid lamp[:ID]`。
+  - 沙盒最短 4 步：`lamp-take Lamp_1 | lamp-set Lamp_1 LS_A_E | connect A_01 B_01 | traverse A_01->B_01`。
+  - `lamp`、`lamp:LS_A_E`、`lamp:Lamp_1` 都无解；`lamp:LS_A_N` 有解。
+- 测试：
+  - EditMode `ShojiRulesTests`、`Ch6ShojiValidationTests`、`Ch6ShojiSnapshotTests`：52 项。
+  - PlayMode `SandboxSnowInnShojiPlayTests`：12 项。
+  - Python `tests/test_ch6_shoji.py`：`test_ch6*` 合计 79 项。
+  - 全量 `SHARDS=1 Tools/verify.sh play`：EditMode 4074/4074；PlayMode 734 过、0 失败、3 跳过。
+- 截图：`Screenshots/ch6_p2_shoji/01_holding_lantern.png`、`02_lit_shoji_door_frame.png`、`03_wrong_stand_box.png`、`04_discovered.png`（在 Editor 里用探针摆状态后截取）。
+- 已知：
+  - 灰盒行灯拿在手里时占画面右下较大一块。
+  - 灰盒障子的轮廓是纯色线框，美术线接 `IShojiPresenter` 时再做浓淡（`ShojiOutline.Distance`）。
+  - “重定向穿门”的测试走的是 R 转 −90° 后从地板舱口掉回 A 墙门，这是 Transitioning 穿越，但重力始终是 −Y；真正改变玩家重力的穿越，这个沙盒造不出来。
+  - 全套求解器测试（约 90 分钟）这次没跑，只跑了 `test_ch6*`。

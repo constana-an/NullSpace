@@ -1,0 +1,68 @@
+{
+  "levelId": "Sandbox_SnowInn_Shoji_01",
+  "playerSpawn": { "position": { "x": 0, "y": 0, "z": -1 }, "yawDegrees": 0 },
+  "abilities": { "scan": true, "rotate": true, "connect": true },
+  "hints": [ { "on": "LevelStart", "show": "Move" } ],
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": { "x": 8, "y": 4, "z": 8 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_A_01", "wall": "South", "offset": 0, "kind": "Reconfigurable" },
+        { "socketId": "Socket_A_02", "wall": "West", "offset": 0, "kind": "Fixed" }
+      ],
+      "lamps": [
+        { "id": "Lamp_1", "position": { "x": -1.5, "y": 0, "z": -2 }, "yaw": 0 }
+      ],
+      "lampSockets": [
+        { "id": "LS_A_E", "position": { "x": 2.9, "y": 0, "z": -2.4 }, "shoji": [ "Shoji_A_E" ] },
+        { "id": "LS_A_N", "position": { "x": -1.6, "y": 0, "z": 2.9 }, "shoji": [ "Shoji_A_N" ] }
+      ],
+      "shoji": [
+        { "id": "Shoji_A_E", "wall": "East", "offset": 0, "elevation": 0, "width": 3, "height": 2.6, "depth": 4, "behind": "Room_B" },
+        { "id": "Shoji_A_N", "wall": "North", "offset": 1, "elevation": 0, "width": 3, "height": 2.6, "depth": 4, "behind": "Room_C" }
+      ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": { "x": 8.25, "y": 0, "z": 0 },
+      "size": { "x": 6, "y": 4, "z": 6 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_B_01", "wall": "West", "offset": 0, "kind": "Reconfigurable" }
+      ]
+    },
+    {
+      "roomId": "Room_C",
+      "position": { "x": 1, "y": 0, "z": 8.25 },
+      "size": { "x": 6, "y": 4, "z": 6 },
+      "ceiling": true,
+      "doors": []
+    },
+    {
+      "roomId": "Room_R",
+      "position": { "x": -20, "y": 0, "z": 0 },
+      "size": { "x": 8, "y": 8, "z": 8 },
+      "ceiling": true,
+      "rotation": { "allowedAxes": [ "Z" ], "initialQuarterTurns": 0, "safetyMargin": 0.4 },
+      "doors": [
+        { "socketId": "Socket_R_01", "wall": "East", "offset": 0, "kind": "Fixed" }
+      ],
+      "lampSockets": [
+        { "id": "LS_R_1", "position": { "x": -2, "y": 0, "z": 2 }, "shoji": [] }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_A_02", "b": "Socket_R_01" }
+  ],
+  "objects": [
+    { "id": "Box_A_1", "type": "Box", "roomId": "Room_A", "position": { "x": -2, "y": 0, "z": 1.5 }, "size": 1 },
+    { "id": "Box_C_1", "type": "Box", "roomId": "Room_C", "position": { "x": 0, "y": 0, "z": -1.8 }, "size": 1 }
+  ],
+  "goal": { "roomId": "Room_B", "center": { "x": 1.5, "y": 0, "z": 0 }, "size": { "x": 2, "y": 2, "z": 2 } },
+  "signs": [],
+  "interactables": []
+}

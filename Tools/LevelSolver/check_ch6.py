@@ -15,11 +15,14 @@ from check_ch5 import (
     SIDES, ROOM_OVERLAP_TOLERANCE, intersects, is_rotatable, door_cut,
 )
 
-CH6_KEYS = ('"ice"', '"iceFloors"', '"standingDoors"', '"footprints"')
+CH6_KEYS = ('"ice"', '"iceFloors"', '"standingDoors"', '"footprints"', '"lamps"', '"lampSockets"', '"shoji"')
 ICE_KEYS = ('id', 'seal', 'center', 'size', 'meltFrom')
 ICE_FLOOR_KEYS = ('id', 'face', 'center', 'size')
 STANDING_DOOR_KEYS = ('id', 'center', 'facing', 'front', 'back')
 FOOTPRINT_KEYS = ('id', 'lantern', 'plate', 'snow')          # P2 §6.3
+LAMP_KEYS = ('id', 'socket', 'position', 'yaw')              # P2 §7.3
+LAMP_SOCKET_KEYS = ('id', 'position', 'shoji')
+SHOJI_KEYS = ('id', 'wall', 'offset', 'elevation', 'width', 'height', 'depth', 'behind')
 FOOTPRINT_SNOW_KEYS = ('center', 'size')
 STANDING_DOOR_FACE_KEYS = ('socketId', 'kind', 'type', 'enabled', 'discovered', 'powered', 'passes', 'maxObjectSize')
 
@@ -113,12 +116,16 @@ def check_keys(text_or_level):
                 _vec(snow, 'size', where + ' snow')
 
         each('footprints', 'footprints', FOOTPRINT_KEYS, footprints)
+        each('lamps', 'lamp', LAMP_KEYS, lambda o, where: _vec(o, 'position', where))
+        each('lampSockets', 'lamp socket', LAMP_SOCKET_KEYS, lambda o, where: _vec(o, 'position', where))
+        each('shoji', 'shoji', SHOJI_KEYS, lambda o, where: None)
 
 
 def has_ch6_data(level):
     """LevelLayout.HasCh6Data: any room with ice / iceFloors / standingDoors, or any steam door."""
     for room in level.get('rooms') or []:
-        if room.get('ice') or room.get('iceFloors') or room.get('standingDoors') or room.get('footprints'):
+        if (room.get('ice') or room.get('iceFloors') or room.get('standingDoors') or room.get('footprints')
+                or room.get('lamps') or room.get('lampSockets') or room.get('shoji')):
             return True
         if any(d.get('steam') for d in room.get('doors') or []):
             return True
@@ -132,6 +139,8 @@ def check(level, warnings):
     check_standing_doors(level, warnings)
     import check_ch6_footprints   # P2 §6.3 (separate module: the later P2 mechanics add their own)
     check_ch6_footprints.check(level, warnings)
+    import check_ch6_shoji   # P2 §7.3
+    check_ch6_shoji.check(level, warnings)
 
 
 def check_steam_and_ice(level, warnings):

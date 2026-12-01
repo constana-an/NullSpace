@@ -58,6 +58,8 @@ namespace NullSpace.Puzzles
             public SteamMeltRules.State Steam;
             /// <summary>Ch6 P2 §6.5: every footprint trail, settled (null in levels without footprints).</summary>
             public Dictionary<string, FootprintRules.State> Footprints;
+            /// <summary>Ch6 P2 §7.4: every shoji lantern's place (null = the level has no lanterns).</summary>
+            public Dictionary<string, LampLocation> Lamps;
 
             public static RestorePoint Capture(string kind, RoomGraphManager graph, PlayerMotor player,
                 PlayerCamera camera, ActionCounters counters)
@@ -76,6 +78,7 @@ namespace NullSpace.Puzzles
                 point.MirrorYaws = MirrorSystem.Find()?.CaptureYaws();
                 point.Steam = SteamSystem.Find()?.CaptureState();
                 point.Footprints = FootprintSystem.Find()?.CaptureState();
+                point.Lamps = ShojiSystem.Find()?.CaptureState();
                 return point;
             }
         }
