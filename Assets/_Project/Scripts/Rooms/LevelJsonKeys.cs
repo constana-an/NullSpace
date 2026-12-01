@@ -21,7 +21,8 @@ namespace NullSpace.Rooms
         };
 
         // Ch6_Mechanics_Contract §1.3 / §2.3 / §3.3 (P0: keys only; the values are LevelLayout.ValidateCh6's)
-        static readonly string[] s_Ch6Keys = { "\"ice\"", "\"iceFloors\"", "\"standingDoors\"", "\"footprints\"" };
+        static readonly string[] s_Ch6Keys = { "\"ice\"", "\"iceFloors\"", "\"standingDoors\"", "\"footprints\"",
+            "\"lamps\"", "\"lampSockets\"", "\"shoji\"" };
 
         static readonly string[] Vector = { "x", "y", "z" };
         static readonly string[] ScaleKeys = { "levels", "initial" };
@@ -51,6 +52,10 @@ namespace NullSpace.Rooms
         // Ch6 P2 §6.3 footprints in the snow
         static readonly string[] FootprintKeys = { "id", "lantern", "plate", "snow" };
         static readonly string[] FootprintSnowKeys = { "center", "size" };
+        // Ch6 P2 §7.3 warm-lit shoji
+        static readonly string[] LampKeys = { "id", "socket", "position", "yaw" };
+        static readonly string[] LampSocketKeys = { "id", "position", "shoji" };
+        static readonly string[] ShojiKeys = { "id", "wall", "offset", "elevation", "width", "height", "depth", "behind" };
         static readonly string[] StandingDoorFaceKeys =
             { "socketId", "kind", "type", "enabled", "discovered", "powered", "passes", "maxObjectSize" };
 
@@ -209,6 +214,29 @@ namespace NullSpace.Rooms
                 Vec(snow, "center", where + " snow");
                 Vec(snow, "size", where + " snow");
             });
+            RoomEach(room, "lamps", label, "lamp", LampKeys, (o, where) => Vec(o, "position", where));
+            RoomEach(room, "lampSockets", label, "lamp socket", LampSocketKeys, (o, where) => Vec(o, "position", where));
+            RoomEach(room, "shoji", label, "shoji", ShojiKeys, (o, where) => { });
+        }
+
+        /// <summary>
+        /// Ch6 P2 §7.3: sets <see cref="LampLayout.positionWritten"/> from the text (JsonUtility cannot tell an unwritten
+        /// <c>position</c> from (0, 0, 0)). Rooms and lamps are matched by array index, the order JsonUtility keeps.
+        /// </summary>
+        public static void MarkLampPositions(string json, LevelLayout layout)
+        {
+            if (layout?.rooms == null || string.IsNullOrEmpty(json) || json.IndexOf("\"lamps\"", StringComparison.Ordinal) < 0) return;
+            object rootValue;
+            try { rootValue = new Reader(json).ReadDocument(); }
+            catch (FormatException) { return; }
+            if (!(rootValue is Obj root) || !(root.Get("rooms") is List<object> rooms)) return;
+            for (int i = 0; i < rooms.Count && i < layout.rooms.Count; i++)
+            {
+                if (!(rooms[i] is Obj room) || !(room.Get("lamps") is List<object> lamps) || layout.rooms[i]?.lamps == null) continue;
+                for (int j = 0; j < lamps.Count && j < layout.rooms[i].lamps.Count; j++)
+                    if (lamps[j] is Obj lamp && layout.rooms[i].lamps[j] != null)
+                        layout.rooms[i].lamps[j].positionWritten = lamp.Has("position") && lamp.Get("position") != null;
+            }
         }
 
         static void RoomEach(Obj room, string array, string label, string what, string[] allowed, Action<Obj, string> inner)

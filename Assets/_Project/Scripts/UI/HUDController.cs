@@ -164,6 +164,8 @@ namespace NullSpace.UI
                 traversal.Traversed -= OnTraversed;
             }
             LightOnlyHatch.SteppedOn -= OnLightOnlyHatch;
+            ShojiSystem.Notice -= OnShojiNotice;
+            ShojiSystem.DoorSpotted -= OnSpotted;
             NightDirector.NightFell -= OnNightFell;
             NightDirector.StarLit -= OnNightStar;
             NightDirector.NightRefused -= OnNightRefused;
@@ -218,6 +220,9 @@ namespace NullSpace.UI
                 traversal.Traversed += OnTraversed;
             }
             LightOnlyHatch.SteppedOn += OnLightOnlyHatch;
+            // Ch6 P2 §7: a door seen on a lit shoji reads like one seen through a window; the lantern's refusals.
+            ShojiSystem.Notice += OnShojiNotice;
+            ShojiSystem.DoorSpotted += OnSpotted;
             // Ch5 night §1 / §4.3 (static: the night director is added at runtime and may start after this).
             NightDirector.NightFell += OnNightFell;
             NightDirector.StarLit += OnNightStar;
@@ -832,6 +837,8 @@ namespace NullSpace.UI
         // A floor hatch with a room right under it: it links and lets light through, but nobody drops through it.
         void OnLightOnlyHatch(string socketId) =>
             ShowToast(info: true, () => UiText.Get("toast.lightOnly", RoomGraphManager.ShortName(socketId)));
+
+        void OnShojiNotice(string key) => ShowToast(info: false, () => UiText.Get(key));
 
         void OnComfortChanged(RotationComfort comfort) =>
             ShowToast(info: true, () => UiText.Get("toast.rotation", UiText.Get("settings.comfort." + comfort)));

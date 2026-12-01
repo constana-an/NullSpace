@@ -258,7 +258,7 @@ namespace NullSpace.UI
                 {
                     Gap();
                     Line(UiText.Get("scanner.discovered"), "scanner-cell--section");
-                    foreach (DoorSocketInfo s in elsewhere) SocketRow(g, s.SocketId, graph.RoomOf(s.SocketId), false, null);
+                    foreach (DoorSocketInfo s in elsewhere) SocketRow(g, s.SocketId, graph.RoomOf(s.SocketId), false, SourceNote(s.SocketId));
                 }
             }
 
@@ -400,7 +400,7 @@ namespace NullSpace.UI
                         var sockets = mine.Where(s => s.RoomId == layoutRoom.roomId).OrderBy(s => s.SocketId, System.StringComparer.Ordinal).ToList();
                         if (sockets.Count == 0) continue;
                         Line(m_Names.RoomName(layoutRoom.roomId), "scanner-cell--room");
-                        foreach (DoorSocketInfo s in sockets) SocketRow(g, s.SocketId, graph.RoomOf(s.SocketId), false, null);
+                        foreach (DoorSocketInfo s in sockets) SocketRow(g, s.SocketId, graph.RoomOf(s.SocketId), false, SourceNote(s.SocketId));
                     }
                     foreach (var other in others)
                         Line(UiText.Get("scanner.zoneSummary", m_Names.ZoneName(other.zone), other.count), "scanner-cell--note");
@@ -528,6 +528,19 @@ namespace NullSpace.UI
                         });
             MapText = Plan.Text + "\n" + Section.Text;
             m_Monument.Show(Plan, Section, player != null && Plan.Storey == Plan.PlayerStorey ? FloorPlanModel.ToMap(feet) : (Vector2?)null, marks);
+        }
+
+        /// <summary>
+        /// Ch6 P2 §7.8: "(shoji)" after a door discovered on a lit shoji; null for Visit / Window, so every older level
+        /// lists exactly as before. New discovery sources add their note here.
+        /// </summary>
+        string SourceNote(string socketId)
+        {
+            switch (graph != null ? graph.SourceOf(socketId) : null)
+            {
+                case DiscoverySource.Shoji: return "(" + UiText.Get("scanner.source.shoji") + ")";
+                default: return null;
+            }
         }
 
         void SocketRow(RoomGraph g, string socketId, RoomShell room, bool marked, string note)

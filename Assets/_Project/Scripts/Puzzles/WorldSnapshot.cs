@@ -95,6 +95,22 @@ namespace NullSpace.Puzzles
             public List<float> points = new List<float>();
         }
 
+        /// <summary>
+        /// Ch6 P2 §7.4 where a shoji lantern is (additive, still version 4): <c>at</c> = "hand" | "socket" | "floor";
+        /// <c>socket</c> for a stand, <c>roomId</c> (the stand's room / the floor's room; empty in hand), room-local
+        /// <c>position</c> and <c>yaw</c> on the floor. Lanterns not listed are at their level-start place.
+        /// </summary>
+        [Serializable]
+        public sealed class LampData
+        {
+            public string id;
+            public string at;
+            public string socket;
+            public string roomId;
+            public Vector3 position;
+            public float yaw;
+        }
+
         public int version = CurrentVersion;
         public string levelId;
         public string layoutHash;
@@ -128,6 +144,8 @@ namespace NullSpace.Puzzles
         public List<string> melted = new List<string>();
         /// <summary>Ch6 P2 §6.4 (additive, still v4): settled footprint trails, sorted by id. Older files = none.</summary>
         public List<FootprintData> footprints = new List<FootprintData>();
+        /// <summary>Ch6 P2 §7.4 (additive, still v4): every shoji lantern's place, sorted by id. Older files = level start.</summary>
+        public List<LampData> lamps = new List<LampData>();
 
         /// <summary>The saved time (an unreadable value reads as Day; <see cref="ValidateMechanics"/> rejects it).</summary>
         public TimeOfDay Time => LevelTime.TryParse(time, out TimeOfDay t) ? t : TimeOfDay.Day;
@@ -276,6 +294,13 @@ namespace NullSpace.Puzzles
             footprints.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
         }
 
+        /// <summary>Ch6 P2 §7.4: replaces only <see cref="lamps"/> (sorted by id); null = none.</summary>
+        public void RecordLamps(IEnumerable<LampData> list)
+        {
+            lamps = list != null ? list.Where(l => l != null && !string.IsNullOrEmpty(l.id)).ToList() : new List<LampData>();
+            lamps.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        }
+
         /// <summary>
         /// Ch5 §3.3 (v2): replaces only <see cref="mirrors"/> (sorted by id), leaving scales and figures as they are, so
         /// each mechanism's runtime records its own part. Null = none.
@@ -386,6 +411,36 @@ namespace NullSpace.Puzzles
                     throw new FormatException($"World snapshot footprints '{trail.id}' has {n} coordinates (x, z pairs, 1–{FootprintRules.MaxPrints} prints).");
                 if (!seen.Add("footprints " + trail.id)) throw new FormatException($"World snapshot lists footprints '{trail.id}' twice.");
             }
+            // Ch6 P2 §7.4: known lanterns, a known place, a known stand in its own room / a non-rotating floor room, each id once,
+            // each stand at most one lantern, at most one lantern in hand.
+            var heldStands = new HashSet<string>(StringComparer.Ordinal);
+            int inHand = 0;
+            foreach (LampData lamp in lamps ?? new List<LampData>())
+            {
+                if (layout.FindLamp(lamp?.id).lamp == null) throw new FormatException($"World snapshot names unknown lamp '{lamp?.id}'.");
+                if (!seen.Add("lamp " + lamp.id)) throw new FormatException($"World snapshot lists lamp '{lamp.id}' twice.");
+                switch (lamp.at)
+                {
+                    case "hand":
+                        if (++inHand > 1) throw new FormatException($"World snapshot has more than one lamp in hand ('{lamp.id}').");
+                        break;
+                    case "socket":
+                        (RoomLayout standRoom, LampSocketLayout stand) = layout.FindLampSocket(lamp.socket);
+                        if (stand == null) throw new FormatException($"World snapshot puts lamp '{lamp.id}' on unknown lamp socket '{lamp.socket}'.");
+                        if (standRoom.roomId != lamp.roomId)
+                            throw new FormatException($"World snapshot puts lamp socket '{lamp.socket}' in room '{lamp.roomId}' (it is in '{standRoom.roomId}').");
+                        if (!heldStands.Add(lamp.socket)) throw new FormatException($"World snapshot puts two lamps on lamp socket '{lamp.socket}'.");
+                        break;
+                    case "floor":
+                        RoomLayout floorRoom = layout.rooms.Find(r => r != null && r.roomId == lamp.roomId);
+                        if (floorRoom == null) throw new FormatException($"World snapshot puts lamp '{lamp.id}' in unknown room '{lamp.roomId}'.");
+                        if (floorRoom.IsRotatable || floorRoom.IsScalable)
+                            throw new FormatException($"World snapshot puts lamp '{lamp.id}' on the floor of room '{lamp.roomId}', which rotates or scales.");
+                        break;
+                    default:
+                        throw new FormatException($"World snapshot lamp '{lamp.id}' is at '{lamp.at}' (hand | socket | floor).");
+                }
+            }
             // Ch5_Night_Amendment §4.8
             if (!LevelTime.TryParse(time, out TimeOfDay saved))
                 throw new FormatException($"World snapshot has unknown time '{time}' (Day | Night).");
@@ -462,6 +517,7 @@ namespace NullSpace.Puzzles
             snapshot.latched ??= new List<string>();
             snapshot.melted ??= new List<string>();
             snapshot.footprints ??= new List<FootprintData>();
+            snapshot.lamps ??= new List<LampData>();
             return snapshot;
         }
 
@@ -601,6 +657,12 @@ namespace NullSpace.Puzzles
                 foreach (FootprintData trail in footprints)
                     if (trail != null && Room(trail.roomId))
                         lines.Add($"footprints {trail.id} {trail.phase} prints={(trail.points?.Count ?? 0) / 2}");
+            if (lamps != null) // Ch6 P2 §7.4 (only levels with lamps write any); in hand = whole-level text only
+                foreach (LampData lamp in lamps)
+                    if (lamp != null && (lamp.at == "hand" ? zoneId == null : Room(lamp.roomId)))
+                        lines.Add(lamp.at == "floor"
+                            ? $"lamp {lamp.id} floor room={lamp.roomId} pos={Mm(lamp.position.x)},{Mm(lamp.position.y)},{Mm(lamp.position.z)}"
+                            : lamp.at == "socket" ? $"lamp {lamp.id} socket {lamp.socket}" : $"lamp {lamp.id} hand");
             foreach (BoxData box in boxes)
                 if (Box(box.id))
                 {

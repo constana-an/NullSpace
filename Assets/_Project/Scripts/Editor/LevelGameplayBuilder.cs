@@ -118,6 +118,7 @@ namespace NullSpace.EditorTools
             BuildCh6IceFloors(level, ctx);
             BuildCh6StandingDoors(level, ctx);
             BuildCh6Footprints(level, ctx); // Ch6 P2 §6 (LevelGameplayBuilder.Ch6Footprints.cs)
+            BuildCh6Shoji(level, ctx); // Ch6 P2 §7 (LevelGameplayBuilder.Ch6Shoji.cs)
             // Ch4 §1: checkpoints and zone tracking, only in levels with zones (other scenes stay byte-identical).
             if (level.HasZones) new GameObject(CheckpointDirector.ObjectName).AddComponent<CheckpointDirector>();
             // Ch4 §5: wayfinding (light progress per zone, visited rooms for the floor plan, progress lamps), zoned only.

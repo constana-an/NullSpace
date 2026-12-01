@@ -40,6 +40,10 @@ def format_move(move):
         return f'walk {args[0]}->{args[1]}'
     if verb == 'ring':
         return f'ring {args[0]}'   # Ch6 P2 §6.6: the footprint bell
+    if verb == 'lamp-take':
+        return f'lamp-take {args[0]}'   # Ch6 P2 §7.6
+    if verb in ('lamp-set', 'lamp-drop'):
+        return f'{verb} {args[0]} {args[1]}'
     if verb == 'box':
         suffix = f' via {short(args[3])}->{short(args[4])}' if len(args) > 3 else ''
         return f'box {args[0]} {args[1]}->{args[2]}' + suffix
@@ -876,6 +880,11 @@ def parse_forbid(spec, level):
         if len(parts) > 2 or (len(parts) == 2 and (not level.ch6 or parts[1] not in level.ch6.trails)):
             raise ValueError('Use ring or ring:TRAIL (a footprints id)')
         return lambda move: move[0] == 'ring' and (len(parts) == 1 or move[1] == parts[1])
+    if verb == 'lamp':   # Ch6 P2 §7.6: lamp (every lantern move) or lamp:ID (a lantern or a stand)
+        names = set(level.ch6.lamp_ids) | set(level.ch6.stands) if level.ch6 else set()
+        if len(parts) > 2 or (len(parts) == 2 and parts[1] not in names):
+            raise ValueError('Use lamp or lamp:ID (a lamp id, or a lamp socket id)')
+        return lambda move: move[0] in ('lamp-take', 'lamp-set', 'lamp-drop') and (len(parts) == 1 or parts[1] in move[1:])
     if verb == 'zone-reset':
         if len(parts) > 2 or (len(parts) == 2 and parts[1] not in level.zone_index):
             raise ValueError('Use zone-reset or zone-reset:ZONE')

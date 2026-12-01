@@ -337,6 +337,8 @@ namespace NullSpace.Puzzles
             if (steam != null) snapshot.RecordMelted(steam.CaptureMelted());
             FootprintSystem footprints = FootprintSystem.Find(); // Ch6 P2 §6.5: settled trails (Busy while active)
             if (footprints != null) snapshot.RecordFootprints(footprints.CaptureSaved());
+            ShojiSystem shoji = ShojiSystem.Find(); // Ch6 P2 §7.5: lanterns (in hand too: not Busy)
+            if (shoji != null) snapshot.RecordLamps(shoji.CaptureSaved());
             if (!CheckpointStore.Save(snapshot.ToJson()))
             {
                 // Not saved: keep the previous checkpoint as the last one, so standing here (or coming back) retries.

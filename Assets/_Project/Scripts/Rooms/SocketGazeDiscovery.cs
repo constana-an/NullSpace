@@ -50,7 +50,7 @@ namespace NullSpace.Rooms
             if (Gazed == null) return;
             m_GazeTime += Time.deltaTime;
             if (m_GazeTime < dwellSeconds) return;
-            if (graph.Graph.Discover(Gazed))
+            if (graph.DiscoverFrom(Gazed, DiscoverySource.Window)) // Ch6 P2 §7.8: same as Graph.Discover + the source
             {
                 Debug.Log($"[Discovery] Saw {Gazed}");
                 Discovered?.Invoke(Gazed);
