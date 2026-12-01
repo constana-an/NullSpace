@@ -962,6 +962,18 @@ def manual_flags(level, solution):
 
 
 def analyze(level, max_solutions=None, cap=None, forbid=None):
+    """Chapter 6 heights (ch6_model.set_bound): the main solution with the sure bound, a --forbid proof with the wide one."""
+    ch6 = getattr(level, 'ch6', None)
+    if ch6 is None:
+        return _analyze(level, max_solutions, cap, forbid)
+    ch6.set_bound(forbid is not None)
+    try:
+        return _analyze(level, max_solutions, cap, forbid)
+    finally:
+        ch6.set_bound(False)
+
+
+def _analyze(level, max_solutions=None, cap=None, forbid=None):
     predicate = parse_forbid(forbid, level) if forbid else lambda move: False
 
     rejected_by_state = {}

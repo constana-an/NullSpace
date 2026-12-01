@@ -3,13 +3,12 @@
 State: valves = frozenset of valves turned away from their start, inlets = frozenset of inlets switched from their start.
 A transfer is instantaneous here (one move), so "refused while it moves" needs no state.
 
-Reach inside a room (the room abstraction does not know where in a room the player stands): the highest surface
-reachable by steps of at most CLIMB — fixture tops and platform tops at their current stops, plus the total height of the
-room's boxes as one more lift — ignoring horizontal gaps. A handle can be used when some eye point, anywhere in the room
-up to a jump above that surface with the body clear of solids, is within 2.5 m of it with a free line. This
-over-estimates what a player can do, except that it does not remember a place reached earlier with another water level
-(no handle here needs that: the valve is not in reach from any place that needs a float). A room with a ceiling hatch
-counts as reachable everywhere (one can fall onto anything).
+Reach inside a room: Ch6Model.reach (two bounds, P2 §8.6 / §9.6). The main solution runs with the sure bound (rises
+of at most 1.0 m, standing eyes); a "forbidden -> unsolvable" proof runs with the wide bound (rises up to CLIMB, boxes
+as one more lift, platforms ridden up from a reachable lowest stop, eyes up to a JUMP higher). A handle can be used
+when some eye point over a reachable surface, with the body clear of solids, is within 2.5 m of it with a free line.
+Both bounds ignore horizontal gaps, and neither remembers a place reached earlier with another water level (no handle
+here needs that: the valve is not in reach from any place that needs a float).
 
 Reflections: a calm pool (full, no open inlet) of the player's room; eyes on the reachable surfaces (standing, and at
 half and full jump height), the same folded path as WaterSystem.FindReflected / SocketGazeDiscovery.FindReflectedSocket.
@@ -21,10 +20,13 @@ from check_ch5 import g, v3
 from check_ch6_snow import bounds_at_offset
 from check_ch6_water import POOL_HANDLE_SIZE, pool_hatches
 
-# What a player can climb, not what levels may rely on (1.0 m): the capsule's round bottom catches the edge at the apex and
-# is lifted on. Measured 2026-12-01 in PlayMode at 60 steps/s, four approaches: 1.40 m up, 1.45 m not; apex 1.15 m.
+# Wide bound: what a player can climb, not what levels may rely on. Measured 2026-12-01 in PlayMode at 60 steps/s, four
+# approaches: 1.40 m up, 1.45 m not; apex 1.15 m. (Why the capsule gets up 1.4 m is not traced; other rates not measured.)
 CLIMB = 1.45
 JUMP = 1.15
+# Sure bound: what every level may rely on (a standing jump's 1.1 m apex lands on 1.0 m; no jump needed at a handle).
+SURE_CLIMB = 1.0
+SURE_JUMP = 0.0
 EYE = 1.65
 BODY = 0.3           # a little under the capsule radius
 REACH = 2.5
@@ -49,6 +51,11 @@ class WaterModel:
                 self.inlets[n['id']] = (rid, n)
         self.valve_of = {pid: vid for vid, (_rid, v) in self.valves.items() for pid in v['pools']}
         self.handle_cache, self.reflection_cache = {}, {}
+        self.wide = False   # Ch6Model.set_bound
+
+    @property
+    def jump(self):
+        return JUMP if self.wide else SURE_JUMP
 
     # ---- water
 
@@ -78,7 +85,7 @@ class WaterModel:
         return out
 
     def _key(self, state, rid):
-        return rid, state.poses, state.boxes, tuple((pid, stop) for pid, stop, _ in self._platforms(state, rid))
+        return self.wide, rid, state.poses, state.boxes, tuple((pid, stop) for pid, stop, _ in self._platforms(state, rid))
 
     def _surfaces(self, state, rid):
         """Local (lo, hi) boxes one can stand on: fixtures and platforms, plus the floor."""
@@ -86,27 +93,14 @@ class WaterModel:
         size = np.asarray(room.size, float)
         out = [(np.array([-size[0] / 2, -1, -size[2] / 2]), np.array([size[0] / 2, 0, size[2] / 2]))]
         for _kind, _name, lo, hi, _sid in room.fixture_boxes():
-            out.append((np.asarray(lo, float) - room.pos, np.asarray(hi, float) - room.pos))
+            out.append((np.asarray(lo, float), np.asarray(hi, float)))   # fixture_boxes is room-local
         for _pid, stop, p in self._platforms(state, rid):
             out.append(bounds_at_offset(p, p['stops'][stop]))
         return out
 
     def top_reach(self, state, rid):
-        """Height (room-local) of the highest reachable surface."""
-        tops = sorted(float(hi[1]) for _lo, hi in self._surfaces(state, rid))
-        raw = next(r for r in self.L.raw['rooms'] if r['roomId'] == rid)
-        if any(str(d.get('wall', '')).lower() == 'ceiling' for d in raw.get('doors') or []):
-            return tops[-1]
-        best = 0.0
-        spawn = v3((self.L.raw.get('playerSpawn') or {}).get('position')) - self.L.rooms[rid].pos
-        size = np.asarray(self.L.rooms[rid].size, float)
-        if abs(spawn[0]) <= size[0] / 2 and abs(spawn[2]) <= size[2] / 2 and 0 <= spawn[1] <= size[1]:
-            best = float(spawn[1])
-        lift = sum(float(g(o, 'size', 1.0)) for o in self.L.raw.get('objects') or [])
-        for top in tops:
-            if top <= best + CLIMB + lift + 1e-6:
-                best = max(best, top)
-        return best
+        """Height (room-local) of the highest reachable surface (Ch6Model.reach, current bound)."""
+        return self.L.ch6.reach(state, rid)
 
     def _solids(self, state, rid):
         """World boxes (lo, hi, kind) as physical_model.ray_hits wants them, platforms of the room included."""
@@ -141,14 +135,18 @@ class WaterModel:
     def _can_use(self, state, rid, handle):
         room = self.L.rooms[rid]
         half = POOL_HANDLE_SIZE / 2
-        top = self.top_reach(state, rid) + EYE + JUMP
+        top = self.top_reach(state, rid) + EYE + self.jump
         size = np.asarray(room.size, float)
         step = 0.2
         xs = np.arange(max(-size[0] / 2 + BODY, handle[0] - REACH - half), min(size[0] / 2 - BODY, handle[0] + REACH + half) + step / 2, step)
         zs = np.arange(max(-size[2] / 2 + BODY, handle[2] - REACH - half), min(size[2] / 2 - BODY, handle[2] + REACH + half) + step / 2, step)
-        ys = np.append(np.arange(EYE, top, step), top)
-        ys = ys[np.abs(ys - handle[1]) <= REACH + half]
-        eyes = np.array([(x, y, z) for x in xs for y in ys for z in zs])
+        if self.wide:   # any eye height up to a jump over the highest reachable surface, anywhere in the room
+            ys = np.append(np.arange(EYE, top, step), top)
+            ys = ys[np.abs(ys - handle[1]) <= REACH + half]
+            eyes = np.array([(x, y, z) for x in xs for y in ys for z in zs])
+        else:           # sure: standing eyes over the reachable surfaces only
+            eyes = self.eyes(state, rid, step) - room.pos
+            eyes = eyes[np.linalg.norm(eyes - handle, axis=1) <= REACH + 2 * half] if len(eyes) else eyes
         if not len(eyes):
             return False
         # The nearest point of the handle (it is what the crosshair has to touch), and its centre.
@@ -184,7 +182,7 @@ class WaterModel:
         return seen
 
     def eyes(self, state, rid, step=0.3):
-        """World eye points over every reachable surface (standing, half and full jump)."""
+        """World eye points over every reachable surface (standing; wide bound also half and full jump)."""
         room, reach = self.L.rooms[rid], self.top_reach(state, rid)
         size, surfaces = np.asarray(room.size, float), self._surfaces(state, rid)
         out = []
@@ -192,7 +190,7 @@ class WaterModel:
             for z in np.arange(-size[2] / 2 + 0.35, size[2] / 2 - 0.34, step):
                 h = max(float(hi[1]) for lo, hi in surfaces if lo[0] <= x <= hi[0] and lo[2] <= z <= hi[2])
                 if h <= reach + 1e-6:
-                    out += [(x, h + EYE + dy, z) for dy in (0.0, JUMP / 2, JUMP)]
+                    out += [(x, h + EYE + dy, z) for dy in sorted({0.0, self.jump / 2, self.jump})]
         return np.array(out) + room.pos
 
     def _reflects(self, state, rid, pid, door):

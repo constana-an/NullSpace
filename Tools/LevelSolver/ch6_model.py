@@ -31,8 +31,17 @@ is wall -> wall or floor hatch -> ceiling hatch (static walls: source and bucket
 a bucket one of whose `from` doors snow falls out of becomes full on the next settle (the 3 s fill is not modelled) and
 stays full when the snow stops. Move ('dump', bucket) in the bucket's room empties it (it refills on the same settle if
 snow still falls). Platforms (P2 §8.0): a platform is at its last stop while its bucket is full or its `drivenBy` source
-is active, otherwise at `initialStop`. A goal whose bottom is higher than the jump limit (1.0 m) is reached only when a
-platform of the goal room stands with its top within 1.0 m below it (an upper estimate: any place on the platform).
+is active, otherwise at `initialStop`.
+
+Heights (P2 §8.6 / §9.6) have two bounds; `set_bound(wide)` picks one, and solve.analyze picks the wide one for every
+`--forbid` analysis. 1.0 m is what every player can surely climb, not where climbing stops: 1.40 m was climbed, 1.45 m
+not (PlayMode, 60 steps/s), so a rise that must keep the player out is at least 1.6 m.
+  sure (main solution, default): a goal above 1.0 m needs a platform of the goal room whose top is within 1.0 m below
+          it (unchanged since §8.6); reach() climbs at most 1.0 m per surface.
+  wide (proofs that something is needed): the goal must be at most reach(), which climbs CLIMB (1.45 m) per real
+          surface height (floor, fixture tops, platform tops at their stops; a platform whose lowest-stop top is
+          reachable counts at its current stop too: one may have ridden it up), plus the room's boxes as one more lift,
+          plus anything under a ceiling hatch (one may drop in). Horizontal gaps are ignored, so this over-estimates.
 
   valves, inlets   frozensets of pool valves / inlets switched away from their start (P2 §9.8, see ch6_water.py): floats,
           drowned hatches (neither end passable, connecting still allowed) and doors discovered in calm water follow.
@@ -104,6 +113,7 @@ class Ch6Model:
         self._init_snow(rooms)
         from ch6_water import WaterModel
         self.water = WaterModel(level)   # P2 §9.8
+        self.wide = False                # set_bound
         # P2 §6: trail id -> (room id, end plate id)
         self.trails = {}
         for r in rooms:
@@ -153,8 +163,60 @@ class Ch6Model:
             return len(stops) - 1
         return int(p.get('initialStop', 0) or 0)
 
+    def set_bound(self, wide):
+        """Sure (False, main solutions) or wide (True, proofs that a forbidden move is needed) heights."""
+        self.wide = bool(wide)
+        self.water.wide = self.wide
+
+    def reach(self, state, rid):
+        """Room-local height of the highest surface of room `rid` the player can stand on (current bound)."""
+        from ch6_water import CLIMB, SURE_CLIMB
+        from check_ch5 import g, v3
+        from check_ch6_snow import bounds_at_offset
+        import numpy as np
+        room = self.L.rooms[rid]
+        size = np.asarray(room.size, float)
+        tops = [float(hi[1]) for _k, _n, _lo, hi, _s in room.fixture_boxes()]   # room-local
+        rides = []
+        for pid, (prid, p) in self.platforms.items():
+            if prid != rid:
+                continue
+            stops = p.get('stops') or [0.0]
+            now = float(bounds_at_offset(p, stops[self.platform_stop(state, pid)])[1][1])
+            low = float(bounds_at_offset(p, min(stops))[1][1])
+            rides.append((low if self.wide else now, now))
+        best = 0.0
+        spawn = v3((self.L.raw.get('playerSpawn') or {}).get('position')) - room.pos
+        if abs(spawn[0]) <= size[0] / 2 and abs(spawn[2]) <= size[2] / 2 and 0 <= spawn[1] <= size[1]:
+            best = float(spawn[1])
+        climb = CLIMB if self.wide else SURE_CLIMB
+        if self.wide:
+            climb += sum(float(g(o, 'size', 1.0)) for o in self.L.raw.get('objects') or [])
+            raw = next(r for r in self.L.raw['rooms'] if r['roomId'] == rid)
+            for d in raw.get('doors') or []:
+                if str(d.get('wall', '')).lower() != 'ceiling':
+                    continue
+                cx, cz = float(g(d, 'offset', 0.0)), float(g(d, 'offsetZ', 0.0))
+                half = float(g(d, 'width', 2.2)) / 2 + 1.0   # the opening plus 1 m of drift
+                for _k, _n, lo, hi, _s in room.fixture_boxes():
+                    if lo[0] < cx + half and hi[0] > cx - half and lo[2] < cz + half and hi[2] > cz - half:
+                        best = max(best, float(hi[1]))
+        changed = True
+        while changed:
+            changed = False
+            for top in tops:
+                if best < top <= best + climb + 1e-6:
+                    best, changed = top, True
+            for low, now in rides:
+                if now > best and (low <= best + climb + 1e-6 or now <= best + climb + 1e-6):
+                    best, changed = now, True
+        return best
+
     def goal_ok(self, state):
-        """A goal above the jump limit needs a platform of the goal room whose top is within 1.0 m below it."""
+        """Sure bound: a goal above 1.0 m needs a platform of the goal room whose top is within 1.0 m below it. Wide bound:
+        the goal is at most reach() of its room."""
+        if self.wide:
+            return self.goal_room is None or self.goal_height <= self.reach(state, self.goal_room) + 1e-6
         if self.goal_height <= 1.0 + 1e-6:
             return True
         for pid, (room, p) in self.platforms.items():

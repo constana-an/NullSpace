@@ -65,10 +65,15 @@ class WaterSolverTests(unittest.TestCase):
                 parse_forbid(bad, self.level)
 
     def test_start_only_the_valve_is_in_reach(self):
-        moves = self.names(self.start)
-        self.assertIn(('valve', VALVE), moves)
-        self.assertNotIn(('inlet', INLET), moves)
-        self.assertNotIn(HIDDEN, self.start.discovered)
+        for wide in (False, True):
+            self.level.ch6.set_bound(wide)
+            try:
+                moves = self.names(self.level.initial())
+                self.assertIn(('valve', VALVE), moves, wide)
+                self.assertNotIn(('inlet', INLET), moves, wide)
+                self.assertNotIn(HIDDEN, self.level.initial().discovered, wide)
+            finally:
+                self.level.ch6.set_bound(False)
 
     def test_without_screen_the_low_switch_was_a_bypass(self):
         """The first layout: the switch at 3.4 m and no screen. A jump brought it within reach without the float
@@ -77,7 +82,9 @@ class WaterSolverTests(unittest.TestCase):
         room(raw)['fixtures'] = [f for f in room(raw)['fixtures'] if f['id'] != 'Screen']
         room(raw)['poolInlets'][0]['position'] = {'x': 7.4, 'y': 3.4, 'z': 6.6}
         level = Level(raw)
-        self.assertIn(('inlet', INLET), [m for m, _ in level.moves(level.initial())])
+        self.assertNotIn(('inlet', INLET), [m for m, _ in level.moves(level.initial())], 'not a sure move')
+        level.ch6.set_bound(True)
+        self.assertIn(('inlet', INLET), [m for m, _ in level.moves(level.initial())], 'but the wide bound finds it')
 
     def test_float_follows_its_pool(self):
         water, ch6 = self.level.ch6.water, self.level.ch6

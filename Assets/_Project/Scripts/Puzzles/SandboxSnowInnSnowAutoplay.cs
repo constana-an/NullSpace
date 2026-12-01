@@ -7,7 +7,7 @@ namespace NullSpace.Puzzles
     /// Ch6 P2 §8 snow sandbox main solution (<c>-level Sandbox_SnowInn_Snow_01 -autoplay</c>, Development builds): walk
     /// west into the eave room E (its floor-hatch snow collector E_01 is discovered), back into A, stand on the lift,
     /// CONNECT the red ceiling hatch A_01 to E_01: snow falls into the bucket, at the mark it sinks and the rope lifts the
-    /// platform (with the player) to the 1.6 m ledge, then walk onto the EXIT.
+    /// platform (with the player) to the 2.0 m ledge (Issue #69: 1.8 m above the lowered lift), then walk onto the EXIT.
     /// </summary>
     public class SandboxSnowInnSnowAutoplay : AutoplayRunner
     {
@@ -23,7 +23,7 @@ namespace NullSpace.Puzzles
             OnLift = new Vector3(-2.2f, 0f, 2.6f),
             BesideLift = new Vector3(-4.4f, 0f, 1.2f),
             Lever = new Vector3(-4.4f, 2.9f, 2.75f),
-            OnLedge = new Vector3(-2.5f, 1.6f, 5f);
+            OnLedge = new Vector3(-2.5f, 2.0f, 5f);
 
         protected override IEnumerator Run()
         {
@@ -58,7 +58,7 @@ namespace NullSpace.Puzzles
             Step("4. The bucket sinks, the rope lifts the platform to the ledge");
             yield return Until(() => lift.IsMoving, 1f);
             yield return Until(() => !lift.IsMoving, 5f);
-            if (!Check(lift.Motion.StopIndex == 1 && m_Motor.FeetPosition.y > 1.55f,
+            if (!Check(lift.Motion.StopIndex == 1 && m_Motor.FeetPosition.y > 1.95f,
                     $"riding at the top (stop {lift.Motion.StopIndex}, feet {m_Motor.FeetPosition})")) yield break;
 
             Step("5. North onto the ledge: EXIT");
