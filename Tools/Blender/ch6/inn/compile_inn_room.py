@@ -122,9 +122,9 @@ def wall_inner(R, B, side):
     posts = post_positions(ulen, holes, R, side)
     nag = NAGESHI if R.H >= 3.2 else None
 
+    # a flat face (it carries a rotatable room's safety band) gets the same posts / nageshi / skirting PAINTED flush
+    # into the plaster (lead r3 cube_before: the blank face read as an empty washed-out panel); no relief, no proud parts
     def key(u, v):
-        if flat:
-            return "plaster"
         if v < SKIRT:
             return "wood"
         if nag and nag[0] <= v <= nag[1]:
@@ -133,8 +133,8 @@ def wall_inner(R, B, side):
             return "wood"
         return "plaster"
 
-    ucuts = set() if flat else {c for p in posts for c in (p - 0.07, p + 0.07)}
-    vcuts = set() if flat else {SKIRT} | (set(nag) if nag else set())
+    ucuts = {c for p in posts for c in (p - 0.07, p + 0.07)}
+    vcuts = {SKIRT} | (set(nag) if nag else set())
     G.grid(B["shell"], o, U, Vv, ulen, vlen, holes, key, N, ucuts, vcuts)
     # reveals: wall thickness inside every hole (door frames cover theirs; windows show wood)
     for (a, b, v0, v1, kind, _) in R.wall_holes(side):
@@ -368,11 +368,11 @@ def dressing(R, B, rng, drawn):
             for (a, b) in runs(ulen, [(a - 0.2, b + 0.2) for (a, b) in holes] + [(ulen / 2 - gap, ulen / 2 + gap)]):
                 if b - a > 0.8:
                     Pt.shoji(B["relief"], o + U * (a + 0.1) + Vv * 0.12 + N * 0.04, U, Vv, b - a - 0.2, 2.1, N, proud=0.03)
-            for u in (0.9, ulen - 0.9):                  # flush lanterns high in the corners (paper, 3 cm proud)
+            for u in (1.3, ulen - 1.3):                  # flush lanterns high near the corners (paper, 3 cm proud)
                 c = o + U * u + Vv * (H - 1.1)
                 G.box(B["relief"], c + N * 0.015, _size(U, Vv, N, 0.5, 0.7, 0.03), "wood", skip=_back(N))
                 G.box(B["relief"], c + N * 0.032, _size(U, Vv, N, 0.4, 0.6, 0.006), "shoji_out", skip=_back(N))
-                lights.append(("point", (f"Lantern{side}{u:.0f}", c + N * 0.3, 160.0, "#FFDDB0", 0.25)))
+                lights.append(("point", (f"Lantern{side}{u:.0f}", c + N * 0.3, 110.0, "#FFDDB0", 0.25)))   # r3: 160 W washed the flat walls
     else:
         lamp = V((W * 0.18, D * 0.2, min(H - 0.45, 3.3) if H >= 3.6 else H - 0.4))
         Pt.andon(B["relief"], lamp, cord_top=H)

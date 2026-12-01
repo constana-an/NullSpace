@@ -301,3 +301,5 @@ Unity 侧对应：现有的三档量化光照着色器（`SHD_Stylized_Flat`）�
 
 做不到 / 没按评审做的：P1-4 行灯降到 80 W（与用户第一轮“提亮”冲突，维持）；低频雪地起伏（见上）；冰与雪同屏两档值没有机位验证。
 截图：`Screenshots/ch6_art/r4/`（`cmp_yard` / `cmp_room` / `cmp_tf` / `cmp_ice` / `cmp_melt` / `steam_r4` / `grey_steam`）。
+
+追加（lead r3 cube_before）：可旋转立方体里带安全带的“平面”墙原来整面纯灰泥、被角落壁灯洗亮，读不出形体。现在柱 / 长押 / 踢脚按普通墙的位置**平涂**进灰泥（齐平，不凸出，转后外包围盒不变）；角落壁灯 160 → 110 W、离墙角从 0.9 m 挪到 1.3 m。四列对比（raw / r2 / r3 / r4）：`Screenshots/ch6_art/cmp_raw_r2_r3_r4.jpg`。
