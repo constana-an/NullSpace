@@ -112,16 +112,16 @@ namespace NullSpace.Puzzles
             if (m_Heading.sqrMagnitude < 1e-4f) m_Heading = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up);
             if (m_Heading.sqrMagnitude < 1e-4f) m_Heading = Vector3.forward;
             m_Heading.Normalize();
-            LevelBounds(out m_Focus, out m_Radius);
-            ChapterInfo chapter = Chapters.Of(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-            m_Radius *= ChapterFraming(chapter != null ? Chapters.NumberOf(chapter) : 0);
-            camera.farClipPlane = Mathf.Max(camera.farClipPlane, OverviewDistance(m_Radius) * 4f);
             m_Culling = FindAnyObjectByType<RoomVisibility>();
             if (m_Culling != null)
             {
                 m_CullingWasEnabled = m_Culling.Enabled;
                 m_Culling.Enabled = false; // the overview sees every room
             }
+            LevelBounds(out m_Focus, out m_Radius);
+            ChapterInfo chapter = Chapters.Of(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            m_Radius *= ChapterFraming(chapter != null ? Chapters.NumberOf(chapter) : 0);
+            camera.farClipPlane = Mathf.Max(camera.farClipPlane, OverviewDistance(m_Radius) * 4f);
             Seconds = 0f;
             IsPlaying = true;
             Debug.Log($"[ChapterOutro] Begin focus={m_Focus} radius={m_Radius:F1}");
@@ -200,18 +200,31 @@ namespace NullSpace.Puzzles
         /// <summary>The level's rooms (every <see cref="RoomShell"/>'s renderers): centre and bounding radius.</summary>
         void LevelBounds(out Vector3 center, out float radius)
         {
+            Bounds bounds = CalculateLevelBounds(FindObjectsByType<RoomShell>(FindObjectsSortMode.None), m_Feet);
+            center = bounds.center;
+            radius = Mathf.Max(6f, bounds.extents.magnitude);
+        }
+
+        internal static Bounds CalculateLevelBounds(RoomShell[] shells, Vector3 feet)
+        {
             bool any = false;
-            Bounds bounds = default;
-            foreach (RoomShell shell in FindObjectsByType<RoomShell>(FindObjectsSortMode.None))
+            bool anyVisible = false;
+            Bounds allBounds = default;
+            Bounds visibleBounds = default;
+            foreach (RoomShell shell in shells)
             foreach (Renderer r in shell.GetComponentsInChildren<Renderer>(true))
             {
                 if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
-                if (!any) { bounds = r.bounds; any = true; }
-                else bounds.Encapsulate(r.bounds);
+                Bounds bounds = r.bounds;
+                if (!any) { allBounds = bounds; any = true; }
+                else allBounds.Encapsulate(bounds);
+
+                if (!r.enabled || r.forceRenderingOff || !r.gameObject.activeInHierarchy) continue;
+                if (!anyVisible) { visibleBounds = bounds; anyVisible = true; }
+                else visibleBounds.Encapsulate(bounds);
             }
-            if (!any) bounds = new Bounds(m_Feet, Vector3.one * 8f);
-            center = bounds.center;
-            radius = Mathf.Max(6f, bounds.extents.magnitude);
+            if (anyVisible) return visibleBounds;
+            return any ? allBounds : new Bounds(feet, Vector3.one * 8f);
         }
 
         /// <summary>

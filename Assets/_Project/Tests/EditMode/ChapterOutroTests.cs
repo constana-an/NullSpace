@@ -1,5 +1,7 @@
+using System.Reflection;
 using NullSpace.Core;
 using NullSpace.Puzzles;
+using NullSpace.Rooms;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -12,6 +14,37 @@ namespace NullSpace.Tests.EditMode
         const float Radius = 20f;
 
         static Pose At(float t) => ChapterOutroDirector.PoseAt(Eye, EyeRotation, Feet, Focus, Radius, Vector3.forward, t, out _);
+
+        [Test]
+        public void OverviewBoundsIgnoreDisabledRendererAndFallBackWhenNoneAreVisible()
+        {
+            var room = new GameObject("Room");
+            try
+            {
+                var shell = room.AddComponent<RoomShell>();
+                var nearCube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                nearCube.transform.SetParent(room.transform, false);
+                var farCube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                farCube.transform.SetParent(room.transform, false);
+                farCube.transform.localPosition = Vector3.right * 100f;
+                var nearRenderer = nearCube.GetComponent<Renderer>();
+                var farRenderer = farCube.GetComponent<Renderer>();
+                farRenderer.enabled = false;
+                var method = typeof(ChapterOutroDirector).GetMethod("CalculateLevelBounds", BindingFlags.Static | BindingFlags.NonPublic);
+                var args = new object[] { new[] { shell }, Vector3.zero };
+
+                Assert.AreEqual(nearRenderer.bounds, (Bounds)method.Invoke(null, args));
+
+                nearRenderer.enabled = false;
+                Bounds both = nearRenderer.bounds;
+                both.Encapsulate(farRenderer.bounds);
+                Assert.AreEqual(both, (Bounds)method.Invoke(null, args));
+            }
+            finally
+            {
+                Object.DestroyImmediate(room);
+            }
+        }
 
         [Test]
         public void ChapterThreeOverviewIsPulledIn_OthersUnchanged()

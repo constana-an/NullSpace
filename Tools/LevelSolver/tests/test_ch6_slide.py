@@ -5,10 +5,12 @@ import sys
 import unittest
 import numpy as np
 
-SOLVER = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
+SOLVER = HERE.parent
 ROOT = SOLVER.parents[1]
 DATA = ROOT / 'Assets/_Project/Data/Levels'
 sys.path.insert(0, str(SOLVER))
+sys.path.insert(0, str(HERE))
 
 from solve import Level, analyze  # noqa: E402
 from test_solver import door, layout, room  # noqa: E402
