@@ -635,7 +635,13 @@ namespace NullSpace.EditorTools
 
         static T Override<T>(VolumeProfile p) where T : VolumeComponent
         {
-            if (!p.TryGet(out T c)) c = p.Add<T>(true);
+            if (!p.TryGet(out T c))
+            {
+                c = p.Add<T>(true);
+                c.name = typeof(T).Name;
+                AssetDatabase.AddObjectToAsset(c, p);
+            }
+            EditorUtility.SetDirty(c);
             return c;
         }
 
@@ -648,6 +654,8 @@ namespace NullSpace.EditorTools
                 profile = ScriptableObject.CreateInstance<VolumeProfile>();
                 AssetDatabase.CreateAsset(profile, path);
             }
+            // Repair profiles generated before the overrides were saved as sub-assets.
+            profile.components.RemoveAll(component => component == null);
             Override<Tonemapping>(profile).mode.Override(TonemappingMode.Neutral);   // user 2026-11-30: ACES pushed red to magenta
             var bloom = Override<Bloom>(profile);
             bloom.intensity.Override(0.4f);
