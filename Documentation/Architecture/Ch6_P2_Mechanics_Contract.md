@@ -1,4 +1,4 @@
-# 第 6 章机制契约（P2）：雪里的脚印（⑥）、暖光障子（⑦）、升降台 + 积雪配重（④）……（v0.1，2026-12-01）
+# 第 6 章机制契约（P2）：雪里的脚印（⑥）、暖光障子（⑦）、升降台 + 积雪配重（④）、水位与倒影（③）（v0.1，2026-12-01）
 
 依据：`ArtBible/Chapter6_SnowInn_Direction.md` §5.6、§5.8；P1 契约 `Ch6_Mechanics_Contract.md`（格式、严格度、总原则、附录 ⑥ 的风险说明）。P2 按原定顺序做四项：**⑥ 脚印 → ⑦ 暖光障子 → ④ 积雪配重 → ③ 水位与倒影**。本文先写 ⑥，后三项做时接着往下写。
 
@@ -409,6 +409,89 @@ A（10×5×12）：北边 1.6 m 台阶上是 EXIT；台面 `Plat_A_1`（0 → 1.
 - **presenter**：`IPlatformPresenter` 可选；③ 的水面另写 `IWaterPresenter`，不要并进 `ISnowPresenter`。
 - **防夹**：`MovingPlatform.CrushCheck` 返回原因字符串（`rider:player` / `rider:box:<id>` / `player` / `box:<id>`）；③ 若有"水推人"之类的力，不走台面，另写。
 
+---
+
+## 9. 水位调拨与水面倒影（③）
+
+标 **「lead 定（2026-12-01，用户授权）」** 的是 lead 给的规则；标「补定」的是做 ③ 时补的，试玩后都可以改。
+
+### 9.1 规则（玩家视角）
+1. **调拨**（lead 定（2026-12-01，用户授权））：一个阀门管两个浴池的同一池水，两档「A 满 B 空 / A 空 B 满」。拧一次，水面匀速移动，缺省 4 s（`seconds`）。移动中再拧被拒绝，提示「水还在流，等它停下」。没有阀门管的池子永远是满的（补定）。
+2. **浮台**（lead 定（2026-12-01，用户授权））：浮台是 §8.0 的 `MovingPlatform`，水往这池来时 `SetTarget(1)`，离开时 `SetTarget(0)`。
+3. **深水**（lead 定（2026-12-01，用户授权））：水深 > 0.6 m 时不可进入。两种做法里选**实体水体**：顶面在水面下 0.05 m 的碰撞体，只挡玩家和箱子，跟着水位走；≤ 0.6 m 时没有实体，可以涉水。
+   - **为什么不选池边挡板**：挡板会挡住上下浮台的路，浮台正是要从池边跳上去的。
+   - **“水面能站”的漏洞怎么堵**（补定）：踩到水就在 0.4 s 内滑回最后一处干燥落脚点（Stasis + `Hold("deep_water")`，提示「水太深」），水面从来不能当地板。判定用 `GroundSurface`，再加 `Landed` / `Jumped` 事件，所以“落水同一帧又起跳”也抓得到。
+   - **落脚点的条件**：着地；不在会被淹的高度；**脚心正下方有非水的实体**（胶囊圆底挂在池沿上不算，否则会把人送回池沿外）。在移动台面上的落脚点随台面走。没有落脚点就回出生点。
+   - **箱子**：回到最后一次干燥、不在滑动、不在移动台面上、离边至少 2 cm 处有非水支撑的快照；没有快照就回初始位置。
+4. **水位上升不淹人**（补定）：下一步的实体水会碰到池里的玩家或箱子时，**整次调拨停住等待**，离开后继续。和 §8.0 防夹同一思路，但检查的是水的体积，没有复用 `CrushCheck`。浮台可能先到位，水还在等。
+   - **等待中再拧阀门 = 把水退回去**（移动中仍然拒绝）。否则一只丢在池底的箱子会让阀门永远卡住。
+5. **池底的门**（lead 定（2026-12-01，用户授权））：水深 > 0.05 m 时地面舱口被淹：可以发现，可以 CONNECT，但**两端都不能穿**（玩家和箱子都一样）；放干后正常。
+6. **倒影发现**（lead 定（2026-12-01，用户授权））：进水口（开关）开着时水面有波纹，不能看倒影。池子满、静止、没有进水口在放水，持续 1.5 s 后水面平静。平静时准星对准水面，视线按镜面反射后继续，命中一扇未发现的门，持续 0.3 s → `DiscoverySource.Reflection`，扫描器显示「(倒影)」。只看玩家所在房间的池子（补定）。
+   - **遮挡与隔窗注视同一套规则**：整条折线至少穿过一块窗玻璃，碰到其他实体就不算。反射段从水面出发向上，水面以下的东西不参与。
+
+### 9.2 数据（房间级数组，未知键报错点名关卡 id）
+```json
+"pools": [ { "id": "Pool_A", "center": {…}, "size": {…}, "fullLevel": 0.8, "floats": [ "Float_B" ] } ],
+"poolValves": [ { "id": "Valve_H", "position": {…}, "pools": [ "Pool_A", "Pool_B" ], "full": "Pool_A", "seconds": 4 } ],
+"poolInlets": [ { "id": "Inlet_A", "pool": "Pool_A", "position": {…}, "spout": {…}, "open": true } ]
+```
+- 三类 id 共用一个命名空间。房间不可旋转 / 缩放，重力 −Y。
+- `pools`：`center` 是池底中心；每边 ≥ 1 m；0.6 < `fullLevel` ≤ 池深；在房间内，不与 fixture / 箱子 / 另一个池子 / 墙门触发区重叠。池里的地面舱口必须整个在池底，不能是折痕 / 剪口。出生点不能在水下。
+- `floats`：同房间的 `platforms`，Y 轴、恰好 2 停且从 0 开始，不被 `drivenBy` 或雪斗驱动，一个浮台只属于一个池子，池子必须有阀门；起始停靠位与池子起始状态一致；停 0 时台面也要高出满水面 ≥ 0.1 m；停 1 时台底不高于满水面；速度 ≥ 行程 / `seconds`。
+- `poolValves`：恰好 2 个不同的同房间池子，一个池子只归一个阀门；`seconds` ∈ [1, 30]，缺省 4。
+- `poolInlets`：`spout` 在池子正上方、满水面以上；`open` 缺省 true。
+- 阀门和开关的把手（0.36 m 立方）要在房间内，不与 fixture、池子、台面行程重叠。
+
+### 9.3 运行时
+- 纯逻辑 `Puzzles/WaterRules`（调拨状态机、等待 / 退回、平静计时、快照）、`Spatial/WaterReflection`（反射射线、虚拟眼睛）。
+- `Puzzles/WaterSystem`（场景对象 `Water`，−110）：每帧移动实体水、给浮台设目标、标记被淹的门、送回玩家和箱子、找倒影。`PoolWater`（实体水，实现 `IMovingSurface`）、`PoolValve`、`PoolInlet`（`IInteractable`）。
+- **实体水不挡视线、准星和光**：`PoolWater.Raycast` / `PoolWater.Is`。场景里没有实体水时，`PoolWater.Raycast` 就是原来的 `Physics.Raycast`。
+- 表现 `IWaterPresenter`：`SetPool(id, level, fullLevel, rippling, calm)`、`SetInlet(id, open, level)`、`SetValve(id, progress)`。灰盒 `GreyboxWaterPresenter`：水面、池壁水线、波纹、水下深色；平静时用只读的 `PlanarMirror` + `NullSpace/SHD_School_Mirror` 做镜面。没有声音。
+- 日志 `[Playtest] water level= event=valve|inlet|wait|resume|deep …`。
+
+### 9.4 共享运行时的改动（`PlayerMotor` 没改）
+- `RoomGraphManager`：`SetSubmerged` / `IsSubmerged`；`IsTraversable` 另外要求两端都没被淹。两端的膜都是实心，外观和没供电的门一样。图的恢复和 Reset 不清这个标志，它只归 `WaterSystem` 管。没有水池的关卡从不设置它。
+- `SocketGazeDiscovery` 拆出 `FindOnRay` / `IsClear`，新增 `FindReflectedSocket`。隔窗规则的判定条件没变（至少一块玻璃、没有其他实体）。
+- `DiscoverySource.Reflection` 及扫描器、HUD 的显示。
+- **跳过实体水**：`SocketAim`、`InteractionController`、`PhysicsBeamWorld`、`SocketGazeDiscovery`、`ShojiSystem` 的视线、`HUDController` 的门提示。⑦ 的灯不能直接放在水面上（`NoFloor`）。
+- 生成器 `LevelGameplayBuilder.Ch6Water.cs` 接在 Snow 之后，只有带水的关卡才建。
+
+### 9.5 Reset / Undo / 存档点
+- `WorldSnapshot` 加 `poolValves`（目标池、是否在移动、进度）和 `poolInlets`，**仍是 v4**，旧档读入为空 = 关卡初始状态。浮台位置在 §8.0 的 `platforms` 里。
+- 拧阀门、开关进水口各压一个回退点，**不计步数**。`PuzzleDirector` 里水接在 Snow 之后、箱子之前。
+- 恢复时保留真实的调拨进度，没走完的继续走；恢复后满水且没有进水的池子直接算平静。浮台仍按 §8.0.7 瞬移到目标位。
+- 水在移动、在等待、或正在送回玩家，都算 `CheckpointDirector.Busy` / `StuckDetector.Busy`。Undo 不受 Busy 限制。
+
+### 9.6 求解器（`Tools/LevelSolver/ch6_water.py`，校验镜像 `check_ch6_water.py`）
+- 状态加 `valves` / `inlets`（偏离初始状态的集合），动作 `('valve', id)` / `('inlet', id)`，一次调拨 = 一步。`--forbid valve[:ID]`、`--forbid inlet[:ID]`。`platform_stop` 多一条“浮台跟着池子走”；被淹的门走 `is_sealed`（两端都不能过，仍可连接）；每次结算做一次倒影发现。
+- **把手够不够得着**：按台面高度一级级往上推，每级 ≤ `CLIMB` = **1.45 m**，跳起再加 1.15 m，然后采样有没有视线。1.45 是**上不去**的实测界线，不是关卡可以依赖的高度（那是 1.0 m）：PlayMode 探针，60 步/秒、4 种起跑距离，1.40 m 都上得去，1.45 m 都上不去（探针没留在仓库里，没测其他帧率）。
+- 近似：忽略台面之间的水平间隙（高估），不记得在旧水位下到过哪里（低估），把手和倒影都是网格采样。所以**“没找到”只是证据，不是证明**，不能叫上估。
+
+### 9.7 沙盒 `Sandbox_SnowInn_Water_01`（不进 `Chapters.json`，不登记风格）
+房间 H（16×6×14）甲板高 0.9；西边 A 池，池底有红色舱口 `H_01`；东边 B 池里是 `Float_B`（顶面 0.9 → 1.6）；东北是 2.5 m 高的回廊，进水口开关 (7.4, 3.8, 6.6) 在回廊上，被 `Screen` 挡住。房间 U 在西墙外，门 `U_01` 只能隔着西墙低窗（高 0.85–1.35 m）从 A 池的倒影里看见。EXIT 在 U。
+
+两条线串成一道题：**进水口在回廊上**（要 B 满才上得去）→ 关掉它以后 **A 要满且平静**才看得到倒影 → 连上以后 **A 要空**才能进舱口。
+
+- **主解**：拧阀门（B 满，浮台升起）→ 甲板 → 浮台 → 回廊，关进水口 → 拧回（A 满）→ 1.5 s 后在倒影里发现 `U_01` → CONNECT `H_01 ↔ U_01`（门还在水下）→ 再拧阀门放空 A → 从舱口进 U。求解器输出 `valve | inlet | valve | connect | valve | traverse`；另一条解在连接前多拧一次阀门。禁掉 `valve`、`inlet` 或 `connect:Socket_H_01` 都无解。
+- **错误路线**：① 不关进水口就看水面：有波纹，什么也看不到。② 先放空 A 再去看：池子空了，没有倒影。③ 连上以后不放水就想下去：门在水下，两端都不通，人踩到水被送回池边。三条都能继续玩下去，不会卡死。
+- **两个旁路已堵**：
+  - 回廊比甲板和**低位浮台**都高 1.6 m（> 1.45）。原来的低位浮台只差 1.4 m，玩家能直接跳上回廊。
+  - 开关原来在 (7.4, 3.4, 6.6)、没有 `Screen`，求解器发现跳起来就能隔空够到，所以升高并加了挡板。
+- **为什么用低窗，不用屋檐**：放空 A 后可以站到池底，从屋檐下面直接看到门；低窗挡得住。
+- 自动通关 `SandboxSnowInnWaterAutoplay`。
+
+### 9.8 测试
+- EditMode `Ch6WaterTests`（12 项）：匀速、移动中拒绝、等待 / 恢复 / 退回、水深界线、平静 1.5 s、快照往返（含移动到一半）、反射数学、其他关卡都没有水、未知键点名关卡、数据反例、存档点往返（v4）与坏数据。
+- PlayMode `SandboxSnowInnWaterPlayTests`（14 项）：按键拧阀门与拒绝；浮台载人升降；从甲板和低位浮台都跳不上回廊；从池底或低位浮台都操作不到进水口；深水送回（含连跳、落水同帧起跳）；箱子送回；水位上升等玩家、等箱子再退回；被淹的门能连不能穿；有波纹时不发现、平静后发现；`U_01` 只在平静的 A 池里看得见；Reset / Undo / 存档点；自动通关（主解）。隔窗和障子两种来源由各自原有的测试覆盖。
+- Python `tests/test_ch6_water.py`（16 项），含两个旁路的回归。
+
+### 9.9 已知限制
+- 水面移动时，扫描器平面图仍按连接图画，被淹的连接可能显示成通的（只影响显示）。
+- `StuckSolver` 不知道门被淹，只会少报、不会误报卡住。
+- 倒影只认玩家所在房间的池子，不追踪多次反射。
+- 灰盒没有水声，也没做水花。
+- ④ 的 `ch6_model.goal_ok` 仍按 1.0 m 判断（④ 沙盒的旁路已另外报给 lead，③ 没改 ④）。
+
 ## 实施记录
 
 **⑥ 雪地脚印（2026-12-01，分支 `ch6-p2-footprints`，worktree `~/Dev/NullSpace-ch6-p2`）**
@@ -478,3 +561,21 @@ A（10×5×12）：北边 1.6 m 台阶上是 EXIT；台面 `Plat_A_1`（0 → 1.
   - 平台和雪互相引用，所以没拆成两个提交。
   - 全套求解器测试（约 90 分钟）没跑，只跑了 `test_ch6*`。
 - ③ 扩展点见 §8.9：水位驱动照雪斗的模式每帧 `SetTarget`；承载只用 `IMovingSurface`（浮台注册 `MovingSurfaces.Register`）；流动用 `ConnectionFlow.Exits`，多跳另加函数、不改一跳语义；求解器只在 `platform_stop` 加分支；水面外观另写 `IWaterPresenter`；`PuzzleDirector` 里 ③ 接在 Snow 之后。
+
+
+**③ 水位调拨 + 水面倒影（2026-12-01，分支 `ch6-p2-water`，起点 `73d45ea7`，worktree `~/Dev/NullSpace-ch6-p2`）**
+
+- 规则、数据、运行时、共享改动见 §9；代码提交 `8618c351`。`PlayerMotor` 没改。
+- 指纹：同一工作区先后在 `73d45ea7` 和 `8618c351` 上导出，67 份旧指纹逐字节相同，唯一新增 `Sandbox_SnowInn_Water_01`。
+- 测试：
+  - 全量 `SOLVER=0 SHARDS=3 Tools/verify.sh play`（跑一次，在 `8618c351` 的代码上，不含 `[Exhaustive]`）：EditMode 4131/4131；PlayMode 767 项，764 过、0 失败、3 跳过（都是第 5 章截图类 `C5Look3ShotsPlayTests`、`C5LookR3Shots`、`C5P0OutroShots`）。隔窗注视用例（第 1–3 章、Prototype）和障子 12 项都在其中。
+  - Python `test_ch6*` 107/107，之后只改过 `test_ch6_water.py` 一条校验反例，复跑了它所在的校验类，6/6。全套求解器测试没跑。
+  - `check_ui_strings.py` 0 错误；UI 字体子集已重建，`FontCoverageTests` 通过。
+- 做的过程中测试查出并修掉的 bug：
+  - 胶囊挂在池沿上时被记成干燥落脚点，玩家会被送回池沿外 → `IsFirm`。
+  - 箱子快照用到上一帧的着地状态，箱子反复落水 → `IsSupported`。
+  - 低位浮台能直接跳上回廊、`Screen` 加上之前能隔空操作进水口 → 改关卡几何（§9.7）。
+- 截图（Editor 里用探针摆状态后截取）：`Screenshots/ch6_p2_water/01_pool_a_full.png`（满水、有波纹）、`02_pool_a_drained.png`、`03_float_raised.png`、`04_calm_reflection.png`（窗里是墙，倒影里是 `U_01` 的红框）、`05_discovered.png`（扫描器显示「(倒影)」）。
+- 已知（另见 §9.9）：
+  - 沙盒走灰盒，回廊和墙同色，`03` 里几乎认不出来；真人试玩可能看不出要往那里跳。倒影只在低窗对应的一窄条水面里，也需要试玩确认好不好找。
+  - 没做构建，没在构建里跑过自动通关；没测 60 步/秒以外的攀爬上限。
