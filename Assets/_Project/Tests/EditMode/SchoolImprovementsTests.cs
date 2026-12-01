@@ -6,7 +6,9 @@ using System.Reflection;
 using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.EditorTools;
+using NullSpace.Props;
 using NullSpace.Puzzles;
+using NullSpace.Rendering;
 using NullSpace.Rooms;
 using NullSpace.UI;
 using NUnit.Framework;
@@ -22,6 +24,91 @@ namespace NullSpace.Tests.EditMode
     public class SchoolImprovementsTests
     {
         const BindingFlags StaticPrivate = BindingFlags.Static | BindingFlags.NonPublic;
+        const BindingFlags InstancePrivate = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        [Test]
+        public void SchoolMemoryReset_OnlyCountsNewDabsAndCatches()
+        {
+            var go = new GameObject("School memories");
+            go.SetActive(false);
+            try
+            {
+                var tracker = go.AddComponent<SchoolMemoryTracker>();
+                var chalk = go.AddComponent<SchoolChalkboard>();
+                var net = go.AddComponent<SchoolGoalNet>();
+                typeof(SchoolMemoryTracker).GetField("m_Chalk", InstancePrivate).SetValue(tracker, chalk);
+                typeof(SchoolMemoryTracker).GetField("m_Nets", InstancePrivate).SetValue(tracker, new[] { net });
+                PropertyInfo dabs = typeof(SchoolChalkboard).GetProperty(nameof(SchoolChalkboard.DabCount));
+                MethodInfo scan = typeof(SchoolMemoryTracker).GetMethod("ScanProps", InstancePrivate);
+                void Catch()
+                {
+                    Vector3 velocity = Vector3.right * 2f;
+                    Assert.IsTrue(net.Catch(new Vector3(1.18f, 0.1f, 0f), 0.1f, ref velocity));
+                }
+
+                dabs.SetValue(chalk, 1);
+                Catch();
+                scan.Invoke(tracker, null);
+                Assert.AreEqual(2, tracker.FoundCount);
+
+                typeof(SchoolMemoryTracker).GetMethod("OnPuzzleReset", InstancePrivate).Invoke(tracker, null);
+                scan.Invoke(tracker, null);
+                Assert.AreEqual(0, tracker.FoundCount);
+
+                dabs.SetValue(chalk, 2);
+                scan.Invoke(tracker, null);
+                Assert.AreEqual(1, tracker.FoundCount);
+                Catch();
+                scan.Invoke(tracker, null);
+                Assert.AreEqual(2, tracker.FoundCount);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void SchoolOutro_UpdatesExistingVoiceVolumeAndReleasesDuck()
+        {
+            var go = new GameObject("School outro");
+            var director = go.AddComponent<ChapterOutroDirector>();
+            const string masterKey = "NullSpace.Settings.MasterVolume";
+            const string musicKey = "NullSpace.Settings.MusicVolume";
+            float? master = GameSettings.HasMasterVolume ? GameSettings.MasterVolume : (float?)null;
+            float? music = GameSettings.HasMusicVolume ? GameSettings.MusicVolume : (float?)null;
+            FieldInfo voices = typeof(ChapterOutroDirector).GetField("m_OutroVoices", InstancePrivate);
+            try
+            {
+                var pad = go.AddComponent<AudioSource>();
+                var voice = go.AddComponent<AudioSource>();
+                typeof(ChapterOutroDirector).GetField("m_OutroSchool", InstancePrivate).SetValue(director, true);
+                typeof(ChapterOutroDirector).GetField("m_OutroSource", InstancePrivate).SetValue(director, pad);
+                typeof(ChapterOutroDirector).GetProperty(nameof(ChapterOutroDirector.Seconds)).SetValue(director, 2.5f);
+                typeof(ChapterOutroDirector).GetField("m_OutroVoiceGains", InstancePrivate).SetValue(director, new[] { 0.25f });
+                voices.SetValue(director, new[] { voice });
+                MethodInfo update = typeof(ChapterOutroDirector).GetMethod("UpdateOutroAudio", InstancePrivate);
+
+                PlayerPrefs.SetFloat(masterKey, 1f);
+                PlayerPrefs.SetFloat(musicKey, 1f);
+                update.Invoke(director, null);
+                Assert.AreEqual(0.22f, AudioBus.Effective(AudioBusId.Music), 0.001f);
+                Assert.AreEqual(0.25f, voice.volume, 0.001f);
+
+                PlayerPrefs.SetFloat(musicKey, 0.5f);
+                update.Invoke(director, null);
+                Assert.AreEqual(0.125f, voice.volume, 0.001f);
+
+                typeof(ChapterOutroDirector).GetMethod("StopOutroAudio", InstancePrivate).Invoke(director, null);
+                Assert.AreEqual(0.5f, AudioBus.Effective(AudioBusId.Music), 0.001f);
+                Assert.AreEqual(0.5f, AudioBus.Effective(AudioBusId.Ambient), 0.001f);
+            }
+            finally
+            {
+                voices.SetValue(director, null);
+                Object.DestroyImmediate(go);
+                if (master.HasValue) PlayerPrefs.SetFloat(masterKey, master.Value); else PlayerPrefs.DeleteKey(masterKey);
+                if (music.HasValue) PlayerPrefs.SetFloat(musicKey, music.Value); else PlayerPrefs.DeleteKey(musicKey);
+                AudioBus.ResetDucks();
+            }
+        }
 
         [Test]
         public void SchoolZonesAndNamedRooms_HaveBothEnglishAndChineseNames()
