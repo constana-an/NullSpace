@@ -5,7 +5,7 @@ Chapter 2 object traversal. No Unity,
 network, or game JSON changes are needed. The C# runtime is the reference.
 
 ```sh
-python3 -m unittest discover -s Tools/LevelSolver/tests -v
+python3 Tools/LevelSolver/run_tests.py
 python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Sandbox_Beam_01.json
 python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Sandbox_DualAxis_01.json --forbid rotate:B:Z
 python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Sandbox_Cut_01.json --forbid cut --json /tmp/cut.json
@@ -18,6 +18,12 @@ commands above unchanged in a shell:
 ```sh
 export PATH="/opt/miniconda3/bin:$PATH"
 ```
+
+The runner reports each module's result and duration, the ten slowest modules,
+and the suite totals. It defaults to up to four workers. Use `-j N` to set the
+worker count, `-k PATTERN` to match unittest names, or `--pattern 'test_*.py'`
+to select test files. For a serial baseline, run
+`python3 -m unittest discover -s tests -q` from `Tools/LevelSolver`.
 
 ## CLI and results
 
@@ -591,10 +597,10 @@ python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Sandbox_Night_01.
 python3 Tools/LevelSolver/solve.py Assets/_Project/Data/Levels/Sandbox_Night_01.json --zone H --night-goal
 ```
 
-Running the night tests (`tests/` must be on `sys.path`, which `discover -s tests` from `Tools/LevelSolver` sets):
+Running a specific night test module from the repository root:
 
 ```sh
-cd Tools/LevelSolver; python3 -m unittest discover -s tests -p '<file>'
+python3 Tools/LevelSolver/run_tests.py --pattern '<file>'
 ```
 
 Night test files:
