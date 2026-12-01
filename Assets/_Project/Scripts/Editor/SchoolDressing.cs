@@ -57,6 +57,9 @@ namespace NullSpace.EditorTools
             notes.Add(Washroom(ctx));
             notes.Add(LectureTheatre(ctx));
             notes.Add(GlassHatches(ctx));
+            notes.Add(SunDust(ctx));
+            notes.Add(LobbyWash(ctx));
+            notes.Add(ArchitecturalRichness(ctx));
             return "dressing: " + string.Join("; ", notes.Where(n => !string.IsNullOrEmpty(n)));
         }
 
@@ -800,6 +803,176 @@ namespace NullSpace.EditorTools
                 tiers++;
             }
             return $"lecture theatre {room.roomId}: {strips.Count} band strips, {faceDiscs.Count(d => d != null)} face discs, {tiers} tier walls";
+        }
+
+
+        // ------------------------------------------------------------------------------------------ sun dust, wash & architectural richness
+
+        static string SunDust(LevelBuildContext ctx)
+        {
+            if (Shader.Find("NullSpace/SHD_Boullee_SunDust") == null) return null;
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(Prefix + "SunDust", "NullSpace/SHD_Boullee_SunDust");
+            mat.SetColor("_Colour", new Color(1.0f, 0.91f, 0.72f, 1f));
+            mat.SetFloat("_Strength", 0.42f);
+            mat.SetFloat("_Near", 3.5f);
+            mat.SetFloat("_Far", 14.0f);
+            EditorUtility.SetDirty(mat);
+
+            int total = 0;
+            total += BuildDustShaft(ctx, "Room_502", "SunDust_502", new Vector3(3.25f, 3.95f, -3.125f), new Vector3(4.0f, 2.5f, -2.25f), 0.38f, 280, null);
+            total += BuildDustShaft(ctx, "Room_304", "SunDust_304", new Vector3(0.5625f, 3.45f, -0.5f), new Vector3(2.4375f, 0.1f, 1.375f), 0.34f, 320, "E");
+            total += BuildDustShaft(ctx, "Room_LOBBY", "SunDust_Lobby", new Vector3(-6.0f, 3.75f, 0.4375f), new Vector3(-4.125f, 0.1f, 2.3125f), 0.42f, 380, "L");
+            return total > 0 ? $"{total} dust motes" : null;
+        }
+
+        static int BuildDustShaft(LevelBuildContext ctx, string roomId, string name, Vector3 from, Vector3 to, float radius, int motes, string requiredZone)
+        {
+            Transform root = Root(ctx, roomId);
+            if (root == null) return 0;
+            var rng = new System.Random(roomId.GetHashCode() ^ 4099);
+            float R() => (float)rng.NextDouble();
+            var verts = new List<Vector3>(motes * 4);
+            var uv = new List<Vector2>(motes * 4);
+            var uv2 = new List<Vector2>(motes * 4);
+            var tris = new List<int>(motes * 6);
+            for (int i = 0; i < motes; i++)
+            {
+                float t = R();
+                float angle = R() * Mathf.PI * 2f;
+                float rad = Mathf.Sqrt(R()) * radius;
+                Vector3 c = Vector3.Lerp(from, to, t) + new Vector3(Mathf.Cos(angle) * rad, (R() - 0.5f) * 0.2f, Mathf.Sin(angle) * rad);
+                int b = verts.Count;
+                var data = new Vector2(R(), Mathf.Lerp(0.0035f, 0.0075f, R()));
+                verts.Add(c); uv.Add(new Vector2(0f, 0f)); uv2.Add(data);
+                verts.Add(c); uv.Add(new Vector2(1f, 0f)); uv2.Add(data);
+                verts.Add(c); uv.Add(new Vector2(1f, 1f)); uv2.Add(data);
+                verts.Add(c); uv.Add(new Vector2(0f, 1f)); uv2.Add(data);
+                tris.Add(b); tris.Add(b + 1); tris.Add(b + 2);
+                tris.Add(b); tris.Add(b + 2); tris.Add(b + 3);
+            }
+            var mesh = new Mesh { name = $"Dress_{name}" };
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uv);
+            mesh.SetUVs(1, uv2);
+            mesh.SetTriangles(tris, 0);
+            mesh.bounds = new Bounds((from + to) * 0.5f, new Vector3(Mathf.Abs(to.x - from.x) + 2f, Mathf.Abs(to.y - from.y) + 2f, Mathf.Abs(to.z - from.z) + 2f));
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(Prefix + "SunDust", "NullSpace/SHD_Boullee_SunDust");
+            Renderer r = Part(root, name, mesh, mat, Vector3.zero, Quaternion.identity, Vector3.one);
+            r.gameObject.AddComponent<SchoolSunDust>().Configure(r, requiredZone);
+            return motes;
+        }
+
+        static string LobbyWash(LevelBuildContext ctx)
+        {
+            if (Shader.Find("NullSpace/SHD_Boullee_LightWash") == null) return null;
+            Transform root = Root(ctx, "Room_LOBBY");
+            if (root == null) return null;
+            Transform g = Group(root, "LobbyLightWash");
+
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(Prefix + "LobbyWash", "NullSpace/SHD_Boullee_LightWash");
+            mat.SetColor("_Colour", new Color(1.0f, 0.86f, 0.60f, 1f));
+            mat.SetFloat("_Gain", 1.35f);
+            mat.SetFloat("_Mode", 0f);
+            mat.SetVector("_Size", new Vector4(4.4f, 4.4f, 0f, 0f));
+            mat.SetFloat("_Soft", 1.1f);
+            mat.SetFloat("_TopBias", 0.25f);
+            EditorUtility.SetDirty(mat);
+
+            Renderer floorWash = Card(g, "WashFloor", mat, new Vector3(-4.125f, 0.012f, 2.3125f), Vector3.right, Vector3.forward, 4.4f, 4.4f);
+            Renderer wallWash = Card(g, "WashWall", mat, new Vector3(-5.975f, 2.4f, 0.4375f), Vector3.forward, Vector3.up, 3.6f, 3.6f);
+
+            var lightGo = new GameObject("WashFillLight");
+            lightGo.transform.SetParent(g, false);
+            lightGo.transform.localPosition = new Vector3(-3.8f, 2.2f, 2.3f);
+            var fill = lightGo.AddComponent<Light>();
+            fill.type = LightType.Point;
+            fill.range = 10f;
+            fill.color = new Color(1.0f, 0.88f, 0.68f);
+            fill.shadows = LightShadows.None;
+            fill.intensity = 0f;
+            fill.enabled = false;
+
+            g.gameObject.AddComponent<SchoolLightWash>().Configure("L", new[] { floorWash, wallWash }, fill, 2.1f);
+            return "lobby wash";
+        }
+
+        static string ArchitecturalRichness(LevelBuildContext ctx)
+        {
+            var notes = new List<string>();
+            Material wood = Lit("RichWood", new Color(0.48f, 0.33f, 0.20f), 0.35f);
+            Material brass = Lit("RichBrass", new Color(0.77f, 0.60f, 0.28f), 0.6f, 0.8f);
+            Material plaster = Lit("RichPlaster", new Color(0.92f, 0.90f, 0.85f), 0.1f);
+            Material slate = Lit("RichSlate", new Color(0.24f, 0.27f, 0.31f), 0.2f);
+            Material steel = Lit("RichSteel", new Color(0.41f, 0.44f, 0.46f), 0.55f, 0.75f);
+
+            // 1. Room_LOBBY: 7.5 m tall east wall gallery moldings & ceiling coffer beams (no colliders)
+            Transform lobby = Root(ctx, "Room_LOBBY");
+            if (lobby != null)
+            {
+                Transform lg = Group(lobby, "LobbyArchitecture");
+                foreach (float z in new[] { -4.0f, 0.0f, 4.0f })
+                    Box(lg, $"CeilingRib_{z:+0;-0;0}", plaster, new Vector3(0f, 7.41f, z), new Vector3(11.8f, 0.18f, 0.26f));
+                foreach (float z in new[] { -3.2f, 0.0f, 3.2f })
+                {
+                    Box(lg, $"EastPlaqueFrame_{z:+0;-0;0}", wood, new Vector3(5.982f, 4.65f, z), new Vector3(0.025f, 1.55f, 2.15f));
+                    Box(lg, $"EastPlaqueMat_{z:+0;-0;0}", plaster, new Vector3(5.974f, 4.65f, z), new Vector3(0.018f, 1.38f, 1.98f));
+                    Box(lg, $"EastPlaqueInner_{z:+0;-0;0}", brass, new Vector3(5.968f, 4.65f, z), new Vector3(0.012f, 1.18f, 1.78f));
+                }
+                notes.Add("lobby ceiling & plaques");
+            }
+
+            // 2. Room_101: recessed notice board on west wall (flush, no collider)
+            Transform r101 = Root(ctx, "Room_101");
+            if (r101 != null)
+            {
+                Transform g101 = Group(r101, "NoticeBoard101");
+                Box(g101, "BoardFrame", wood, new Vector3(-3.982f, 1.65f, 0f), new Vector3(0.025f, 1.25f, 2.25f));
+                Box(g101, "BoardCork", slate, new Vector3(-3.974f, 1.65f, 0f), new Vector3(0.016f, 1.10f, 2.10f));
+                notes.Add("101 board");
+            }
+
+            // 3. Room_404: rail caps & guide strips on Tray_404 / Rail_404_N
+            Transform r404 = Root(ctx, "Room_404");
+            if (r404 != null)
+            {
+                Transform g404 = Group(r404, "RailTrim404");
+                FixtureLayout rail = Fixture(ctx, "Room_404", "Rail_404_N");
+                if (rail != null)
+                {
+                    Box(g404, "RailCap", steel, new Vector3(rail.center.x, rail.center.y + 0.13f, rail.center.z), new Vector3(4.0f, 0.012f, 0.14f));
+                    Box(g404, "GuideLineN", brass, new Vector3(rail.center.x, 0.004f, rail.center.z - 0.15f), new Vector3(3.8f, 0.004f, 0.035f));
+                    Box(g404, "GuideLineS", brass, new Vector3(rail.center.x, 0.004f, rail.center.z - 1.48f), new Vector3(3.8f, 0.004f, 0.035f));
+                    notes.Add("404 rail trim");
+                }
+            }
+
+            // 4. Room_LT: brass collar rings around the two 0.6 m light apertures so top->east alignment pops
+            if (ctx.Rooms.TryGetValue("Room_LT", out Transform ltRoot))
+            {
+                Transform ltGeo = ltRoot.Find(GreyboxRoomBuilder.GeometryName);
+                Transform ltDress = Root(ctx, "Room_LT");
+                if (ltGeo != null && ltDress != null)
+                {
+                    Transform apGroup = Group(ltDress, "CubeApertureCollars");
+                    int collars = 0;
+                    foreach (Transform child in ltGeo)
+                    {
+                        if (!child.name.StartsWith("ApertureFrame_", StringComparison.Ordinal)) continue;
+                        if (child.TryGetComponent(out Renderer rend))
+                        {
+                            Bounds b = LocalBounds(ltGeo, rend);
+                            // Keep flush inside the 0.15 m cube shell so rotation outer bounds never grow
+                            Vector3 sz = new Vector3(
+                                b.size.x < 0.2f ? Mathf.Min(b.size.x, 0.14f) : b.size.x + 0.02f,
+                                b.size.y < 0.2f ? Mathf.Min(b.size.y, 0.14f) : b.size.y + 0.02f,
+                                b.size.z < 0.2f ? Mathf.Min(b.size.z, 0.14f) : b.size.z + 0.02f);
+                            Box(apGroup, $"Collar_{collars++}", brass, b.center, sz);
+                        }
+                    }
+                    if (collars > 0) notes.Add($"LT collars ({collars})");
+                }
+            }
+            return string.Join(", ", notes);
         }
 
         static string FaceName(Vector3 n) =>

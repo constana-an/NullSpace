@@ -213,6 +213,12 @@ namespace NullSpace.Puzzles
             if (graph.Layout != null && graph.Layout.levelId == "Level_C5_Monument"
                 && GetComponent<MonumentMusicDirector>() == null)
                 gameObject.AddComponent<MonumentMusicDirector>();
+            if (graph.Layout != null && graph.Layout.levelId == "Level_C4_School")
+            {
+                if (GetComponent<SchoolMusicDirector>() == null) gameObject.AddComponent<SchoolMusicDirector>();
+                if (GetComponent<SchoolBridgeCue>() == null) gameObject.AddComponent<SchoolBridgeCue>();
+                if (GetComponent<SchoolMemoryTracker>() == null) gameObject.AddComponent<SchoolMemoryTracker>();
+            }
             m_Goals.AddRange(FindObjectsByType<GoalZone>(FindObjectsSortMode.None));
             // Stuck hint (2026-11-14): judged at runtime from the live level, no scene data.
             if (GetComponent<StuckDetector>() == null) gameObject.AddComponent<StuckDetector>();

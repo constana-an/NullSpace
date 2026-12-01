@@ -257,6 +257,15 @@ Shader "NullSpace/SHD_School_Compiled"
                         float c = saturate(Fbm2(q + 3.7) * 1.9 - 1.0);
                         c *= smoothstep(0.12, 0.35, el) * (1.0 - smoothstep(0.75, 0.97, el));
                         sky = lerp(sky, half3(0.95, 0.96, 0.98) * _UnlitLight, c * 0.55 * _SkyLayers * blue);
+
+                        // sculpted warm afternoon cumulus bands near the horizon and mid-sky
+                        float2 cq = d.xz / (max(el, 0.04) + 0.14) * float2(0.85, 1.15) + float2(4.2, -1.9);
+                        float baseN = Fbm2(cq * 1.35) * 0.72 + Noise2(cq * 3.9 + 5.1) * 0.28;
+                        float cumulus = smoothstep(0.46, 0.72, baseN) * smoothstep(0.03, 0.14, el) * (1.0 - smoothstep(0.28, 0.58, el));
+                        float rim = saturate(dot(-view, toSun) * 0.5 + 0.5);
+                        half3 cloudShade = lerp(half3(0.76, 0.80, 0.87), half3(0.97, 0.95, 0.91), smoothstep(0.48, 0.78, baseN + el * 0.22));
+                        cloudShade = lerp(cloudShade, _HazeSunColor.rgb, rim * 0.32);
+                        sky = lerp(sky, cloudShade * _UnlitLight, cumulus * 0.78 * _SkyLayers * blue);
                     }
                     return half4(Filmic(sky * _Exposure), 1);
                 }

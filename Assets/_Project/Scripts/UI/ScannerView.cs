@@ -100,6 +100,7 @@ namespace NullSpace.UI
         CheckpointDirector m_Checkpoints;
         FloorPlanView m_Map;
         MonumentPlanView m_Monument; // chapter 5 only (user 2026-11-29)
+        LightBeamSystem m_Beams;
         int m_SelectedStorey = -1;
         int m_LastPlayerStorey = -1;
 
@@ -133,6 +134,7 @@ namespace NullSpace.UI
                     m_Progress = FindAnyObjectByType<ZoneProgress>();
                     m_Visits = FindAnyObjectByType<RoomVisitLog>();
                     m_Checkpoints = FindAnyObjectByType<CheckpointDirector>();
+                    m_Beams = FindAnyObjectByType<LightBeamSystem>();
                     if (input != null) input.ScanCycled += OnCycle;
                     VisualElement host = GetComponent<UIDocument>().rootVisualElement?.Q("scanner-map");
                     if (MonumentPlan.IsFor(layout.levelId) && host != null) m_Monument = new MonumentPlanView(host);
@@ -484,6 +486,29 @@ namespace NullSpace.UI
             int playerStorey = FloorPlanModel.StoreyAt(FloorPlanModel.Storeys(rooms), feet);
             if (playerStorey != m_LastPlayerStorey) { m_LastPlayerStorey = playerStorey; m_SelectedStorey = -1; }
             Plan = FloorPlanModel.Build(rooms, m_Names.Zones, visited, discoveredRooms, current?.RoomId, feet, m_SelectedStorey, doors);
+            if (SchoolSectionPlan.IsFor(m_Layout.levelId))
+            {
+                var beams = new List<(Vector3, Vector3)>();
+                if (m_Beams != null)
+                    foreach (BeamTrace trace in m_Beams.Traces)
+                        foreach (BeamSegment seg in trace.Segments)
+                            beams.Add((seg.From, seg.To));
+                Vector3? playerPos = player != null ? player.FeetPosition : (Vector3?)null;
+                SchoolSectionPlan.Section section = SchoolSectionPlan.Build(rooms, m_Names.Zones, visited, discoveredRooms,
+                    current?.RoomId, playerPos, beams);
+                var marks = new List<FloorPlanView.DoorMark>();
+                if (current != null)
+                    foreach (DoorOpening door in current.Doors)
+                        if (!g.IsConcealed(door.socketId))
+                            marks.Add(new FloorPlanView.DoorMark
+                            {
+                                At = FloorPlanModel.ToMap(current.GetDoorFrame(door.socketId).Center),
+                                Open = g.IsTraversable(door.socketId)
+                            });
+                MapText = Plan.Text + "\n" + section.Text;
+                m_Map?.Show(Plan, section, player != null && Plan.Storey == Plan.PlayerStorey ? FloorPlanModel.ToMap(player.FeetPosition) : (Vector2?)null, marks);
+                return;
+            }
             MapText = Plan.Text;
             m_Map?.Show(Plan);
         }
