@@ -14,6 +14,12 @@ namespace NullSpace.Puzzles
     /// the E4 crescent's groove flashes moon white when the disc goes dark at night while E4 is at ×2 (not on the
     /// immediate recompute of a time switch, load or restore). It repeats on every eclipse, also once the star is lit. The player still has to work out how to block the light; doing it
     /// right is now visible on the spot.
+    /// c5-p0 P0-5 (user 2026-11-30): at night the E4 crescent is also a steady remote readout of the disc: it glows moon
+    /// white (<see cref="ReadoutLit"/>) while the moon reaches the disc and is dark while the disc is dark, easing between
+    /// the two (<see cref="ReadoutEaseSeconds"/>). While E4 is scaling it follows the room's live size: growing past ×1
+    /// toward ×2 dims it (the eclipse closing in), shrinking back from ×2 brightens it; ×1 and ×½ stay lit, so the player
+    /// sees on the spot why those sizes give no star. Display only: the sensor, its debounce and the star rule are
+    /// untouched; the success flash plays over the readout.
     /// Runtime only (added by <see cref="PuzzleDirector"/> for the levels in <see cref="For"/>): renderers without
     /// colliders, children of their room shells (E4's scales with the room), nothing in scene data, JSON or compiled
     /// rooms.
@@ -65,6 +71,18 @@ namespace NullSpace.Puzzles
         public bool Flashing => m_FlashLeft > 0f;
         /// <summary>0..1 brightness of the E4 crescent right now.</summary>
         public float FlashLevel { get; private set; }
+        /// <summary>The crescent's steady readout glow when the moon reaches the disc.</summary>
+        public const float ReadoutLit = 0.4f;
+        /// <summary>How fast the readout eases to a new state (s for a full swing).</summary>
+        public const float ReadoutEaseSeconds = 0.5f;
+        /// <summary>After a scale ends the sensor settles (debounce): hold the size-driven value this long at most.</summary>
+        public const float ReadoutHoldSeconds = 0.6f;
+        /// <summary>0..<see cref="ReadoutLit"/>: the readout right now (0 by day).</summary>
+        public float ReadoutLevel { get; private set; }
+        /// <summary>The readout's target right now (tests).</summary>
+        public float ReadoutTarget { get; private set; }
+        bool m_WasBusy, m_BusyCouldLight;
+        float m_HoldLeft, m_HoldTarget;
 
         LightSensor m_Sensor;
         NullSpace.Rendering.BoulleeHallVariant m_WatchHall, m_ActHall;
@@ -136,6 +154,7 @@ namespace NullSpace.Puzzles
 
         void OnSensorChanged(IPowerSource source, bool active)
         {
+            m_HoldLeft = 0f; // the readout follows the settled sensor from now on
             if (active || m_Sensor == null || m_Sensor.LastChangeImmediate) return;
             if (LevelTime.LevelCurrent != TimeOfDay.Night) return;
             if (m_Act == null || m_Act.CurrentScale != ScaleLevel.Double) return; // dark for another reason (a box on the disc)
@@ -149,15 +168,41 @@ namespace NullSpace.Puzzles
         {
             MonumentGlyphs.SetNight(WatchGlyph, NightLockMarkers.WallNight(m_WatchHall));
             MonumentGlyphs.SetNight(ActGlyph, NightLockMarkers.WallNight(m_ActHall));
-            if (m_FlashLeft <= 0f)
+            float dt = Time.deltaTime;
+            ReadoutTarget = Target(dt);
+            ReadoutLevel = Mathf.MoveTowards(ReadoutLevel, ReadoutTarget, dt * ReadoutLit / ReadoutEaseSeconds);
+            if (m_FlashLeft > 0f)
             {
-                if (FlashLevel != 0f) { FlashLevel = 0f; MonumentGlyphs.SetGlow(ActGlyph, 0f); }
-                return;
+                m_FlashLeft = Mathf.Max(0f, m_FlashLeft - dt);
+                FlashLevel = Pulse(1f - m_FlashLeft / FlashSeconds);
             }
-            m_FlashLeft = Mathf.Max(0f, m_FlashLeft - Time.deltaTime);
-            FlashLevel = Pulse(1f - m_FlashLeft / FlashSeconds);
-            MonumentGlyphs.SetGlow(ActGlyph, FlashLevel);
+            else FlashLevel = 0f;
+            float glow = Mathf.Max(ReadoutLevel, FlashLevel);
+            if (!Mathf.Approximately(glow, MonumentGlyphs.GlowOf(ActGlyph))) MonumentGlyphs.SetGlow(ActGlyph, glow);
         }
+
+        /// <summary>
+        /// The readout's target: 0 by day; at night the settled disc (lit = <see cref="ReadoutLit"/>); while E4 scales,
+        /// its live size (×1 or less = lit, ×2 = dark, in between = in between), when the disc was lit before the scale or
+        /// the scale starts from ×2; just after the scale, that size-driven value until the sensor settles.
+        /// </summary>
+        float Target(float dt)
+        {
+            if (LevelTime.LevelCurrent != TimeOfDay.Night || m_Sensor == null || m_Act == null) { m_WasBusy = false; m_HoldLeft = 0f; return 0f; }
+            if (m_Act.IsBusy)
+            {
+                if (!m_WasBusy) m_BusyCouldLight = m_Sensor.IsActive || m_Act.CurrentScale == ScaleLevel.Double;
+                m_WasBusy = true;
+                m_HoldTarget = m_BusyCouldLight ? SizeReadout(m_Act.transform.localScale.x) : 0f;
+                return m_HoldTarget;
+            }
+            if (m_WasBusy) { m_WasBusy = false; m_HoldLeft = ReadoutHoldSeconds; }
+            if (m_HoldLeft > 0f) { m_HoldLeft -= dt; return m_HoldTarget; }
+            return m_Sensor.IsActive ? ReadoutLit : 0f;
+        }
+
+        /// <summary>The size-driven readout: lit up to ×1, dark at ×2, linear in between.</summary>
+        public static float SizeReadout(float factor) => ReadoutLit * (1f - Mathf.Clamp01(factor - 1f));
 
         /// <summary>Two pulses over 0..1 (the second a little weaker), 0 at both ends.</summary>
         public static float Pulse(float x)

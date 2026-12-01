@@ -1033,6 +1033,69 @@ namespace NullSpace.Tests.PlayMode
             StringAssert.Contains("eclipse_glyph", LogTail());
         }
 
+        /// <summary>
+        /// c5-p0 P0-5 (user 2026-11-30): at night the E4 crescent is a steady readout of E1's disc: lit at ×1 and ×½,
+        /// dimming while E4 really grows toward ×2 (the scale animation), dark at ×2 (plus the success flash), and lit
+        /// again after scaling back to ×1, while the star stays. By day it stays carved. Display only.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator EclipseGlyph_E4ReadoutFollowsTheDisc_DimsWhileGrowing()
+        {
+            yield return LoadAndSettle();
+            var glyphs = Object.FindAnyObjectByType<EclipseGlyphs>();
+            RoomShell e4 = Graph.Rooms.First(r => r.RoomId == "Room_E4");
+            LightSensor disc = Object.FindObjectsByType<LightSensor>(FindObjectsSortMode.None).First(s => s.Id == "Sensor_E1_Moon");
+            var scale = Object.FindAnyObjectByType<RoomScaleController>();
+            Motor.Teleport(new Vector3(56f, 0f, -23.6f), Quaternion.identity);
+            yield return WaitSeconds(0.6f);
+            Assert.AreEqual("Room_E4", RoomName);
+            Assert.AreEqual(0f, glyphs.ReadoutLevel, 1e-4f, "day: no readout");
+            Assert.IsTrue(Carved(glyphs.ActGlyph), "day: carved");
+
+            Night.SetTimeForTest(TimeOfDay.Night);
+            yield return WaitSeconds(EclipseGlyphs.ReadoutEaseSeconds + 0.4f);
+            Assert.IsTrue(disc.IsActive);
+            Assert.AreEqual(EclipseGlyphs.ReadoutLit, glyphs.ReadoutLevel, 1e-3f, "night, ×1: the disc is lit, so is the crescent");
+            Assert.AreEqual(EclipseGlyphs.ReadoutLit, MonumentGlyphs.GlowOf(glyphs.ActGlyph), 1e-3f);
+
+            IEnumerator ScaleLive(ScaleLevel level, System.Collections.Generic.List<float> seen)
+            {
+                Camera.SetPitch(0f);
+                Assert.IsTrue(scale.ScaleNow(level), $"E4 to {level} ({scale.LastRejection})");
+                for (float end = RobotTime + 5f; RobotTime < end && scale.Mode != RoomScaleMode.Idle;)
+                {
+                    yield return null;
+                    seen.Add(glyphs.ReadoutLevel);
+                }
+                yield return WaitSeconds(EclipseGlyphs.ReadoutHoldSeconds + EclipseGlyphs.ReadoutEaseSeconds + 0.3f);
+                Assert.AreEqual(level, e4.CurrentScale);
+            }
+
+            var half = new System.Collections.Generic.List<float>();
+            yield return ScaleLive(ScaleLevel.Half, half);
+            Assert.IsTrue(disc.IsActive, "×½: the moon still reaches the disc");
+            Assert.Greater(half.Min(), EclipseGlyphs.ReadoutLit - 1e-3f, "×½: lit all the way (that is why no star)");
+            Assert.AreEqual(EclipseGlyphs.ReadoutLit, glyphs.ReadoutLevel, 1e-3f);
+            yield return ScaleLive(ScaleLevel.One, new System.Collections.Generic.List<float>());
+            Assert.AreEqual(EclipseGlyphs.ReadoutLit, glyphs.ReadoutLevel, 1e-3f, "×1: lit");
+
+            var grow = new System.Collections.Generic.List<float>();
+            yield return ScaleLive(ScaleLevel.Double, grow);
+            Assert.IsFalse(disc.IsActive, "×2 eclipses the moon");
+            Assert.IsTrue(grow.Any(v => v > 0.05f && v < EclipseGlyphs.ReadoutLit - 0.05f), $"it dims gradually while E4 grows ({string.Join(",", grow.Select(v => v.ToString("F2")))})");
+            Assert.AreEqual(0f, glyphs.ReadoutLevel, 1e-3f, "×2: dark");
+            Assert.IsTrue(Night.Stars.Contains("Star_E"), "the star");
+            yield return WaitSeconds(EclipseGlyphs.FlashSeconds);
+            Assert.IsTrue(Carved(glyphs.ActGlyph), "×2 after the flash: carved");
+
+            var shrink = new System.Collections.Generic.List<float>();
+            yield return ScaleLive(ScaleLevel.One, shrink);
+            Assert.IsTrue(disc.IsActive);
+            Assert.AreEqual(EclipseGlyphs.ReadoutLit, glyphs.ReadoutLevel, 1e-3f, "back at ×1: lit again");
+            Assert.IsTrue(Night.Stars.Contains("Star_E"), "the star stays");
+            Assert.AreEqual(1, glyphs.FlashCount, "one flash, no flash on the way back");
+        }
+
         static IEnumerator ScaleE4(RoomShell e4, LightBeamSystem beams, ScaleLevel level)
         {
             e4.PlaceSavedScale(level);
