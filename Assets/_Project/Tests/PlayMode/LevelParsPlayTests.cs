@@ -104,6 +104,7 @@ namespace NullSpace.Tests.PlayMode
 
         static IEnumerator OpenMenu()
         {
+            CancelPendingSceneChange(); // the completed level's auto-advance must not replace the menu (Issue #59)
             yield return SceneManager.LoadSceneAsync(LevelSequence.MainMenuScene, LoadSceneMode.Single);
             yield return WaitSeconds(0.1f);
             MainMenuView menu = Object.FindAnyObjectByType<MainMenuView>();

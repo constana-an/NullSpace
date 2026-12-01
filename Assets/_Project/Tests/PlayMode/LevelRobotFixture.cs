@@ -125,7 +125,7 @@ namespace NullSpace.Tests.PlayMode
         /// Stops everything that changes scenes by itself; the stopped objects go away with their scene. A LoadScene
         /// already requested cannot be recalled, but it is queued before any load the next test requests.
         /// </summary>
-        static void CancelPendingSceneChange()
+        protected static void CancelPendingSceneChange()
         {
             foreach (AutoplaySession s in Object.FindObjectsByType<AutoplaySession>(FindObjectsSortMode.None))
             {
