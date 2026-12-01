@@ -300,7 +300,12 @@ def fixtures(R, B, drawn):
         n = V((0, -1 if cz > 0 else 1, 0))
         Pt.scroll(B["relief"], (cx, wall_y, 2.2), (1, 0, 0), n, height=1.4)
         G.cyl(B["relief"], (cx + sx * 0.3, cz, cy + sy / 2 + 0.16), 0.08, 0.3, "navy", segs=8)
-        G.box(B["relief"], (cx + sx * 0.3, cz, cy + sy / 2 + 0.55), (0.02, 0.02, 0.5), "bark")
+        # a pine sprig in the vase (review r1 P2): a bent bark twig with three small needle tufts
+        vz = cy + sy / 2 + 0.31
+        G.box(B["relief"], (cx + sx * 0.3, cz, vz + 0.2), (0.02, 0.02, 0.4), "bark")
+        G.box(B["relief"], (cx + sx * 0.3 + 0.1, cz, vz + 0.36), (0.2, 0.018, 0.018), "bark")
+        for (dx, dz, r) in ((0.0, 0.42, 0.11), (0.2, 0.38, 0.09), (-0.06, 0.24, 0.08)):
+            G.cone(B["relief"], (cx + sx * 0.3 + dx, cz, vz + dz), r, r * 0.7, "needle", segs=6, bottom=True)
         G.box(B["relief"], (cx - sx / 2 - 0.07, cz - sz / 2 + 0.07, R.H / 2), (0.14, 0.14, R.H), "wood")   # tokobashira
         drawn.append(f["id"])
 
@@ -390,8 +395,26 @@ def dressing(R, B, rng, drawn):
             if abs(px) > W / 2 - 0.45 or abs(py) > D / 2 - 0.45:
                 continue
             Pt.zabuton(B["relief"], (px, py, 0.0), rot=0.08 * (i - 1.5))
-        lights.append(("point", ("Ember", hearth + V((0, 0, 0.3)), 40.0, "#FF8A4A", 0.3)))
+        # review r1 P1-6: the embers are dimmer, the light they throw is what shows - a low warm light on the ash and the
+        # hearth's wood rim, and a wider one that reaches the tatami and the walls round the hearth
+        lights.append(("point", ("Ember", hearth + V((0, 0, 0.18)), 70.0, "#FF8A4A", 0.25)))
+        lights.append(("point", ("EmberWide", hearth + V((0, 0, 0.6)), 120.0, "#FF9A5A", 0.4)))
         drawn.append(f["id"])
+    # review r1 second phase: a warm pool of light at both ends of every long ice slot (a downlight just under the
+    # ceiling), so where a slide starts and stops reads at a glance; the transparent ice sheet shows it through
+    if not R.rot:
+        for ice in R.room.get("iceFloors", []):
+            if ice.get("face", "Floor") != "Floor":
+                continue
+            cx, _, cz = vec(ice, "center")
+            sx, _, sz = vec(ice, "size")
+            if max(sx, sz) < 2.5 * min(sx, sz):
+                continue
+            along = V((1, 0, 0)) if sx >= sz else V((0, 1, 0))
+            half = max(sx, sz) / 2 - 0.9          # inset: a pool on the floor, not a hot spot on the end wall
+            for k, sgn in enumerate((-1, 1)):
+                p = V((cx, cz, H - 0.3)) + along * (sgn * half)
+                lights.append(("area", (p.to_tuple(), (p.x, p.y, 0.0), 110.0, 0.5, "#FFD6A0")))
     return lights
 
 

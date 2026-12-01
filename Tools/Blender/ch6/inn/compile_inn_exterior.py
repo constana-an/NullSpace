@@ -120,6 +120,10 @@ def main():
         elif fid.startswith("Lantern"):
             for k, lp in enumerate(Pt.stone_lantern(B["near"], base, rng)):
                 lights.append(("point", (f"L_{fid}_{k}", lp, 50.0, "#FFC27A", 0.05)))
+            for k in range(3):        # review r1 P2: snow drifted up round the lantern's foot
+                a = rng.uniform(0, 6.283)
+                Pt.mound(B["near"], (base.x + 0.42 * math.cos(a), base.y + 0.42 * math.sin(a), 0), rng.uniform(0.3, 0.42),
+                         rng, height=0.45)
         elif fid.startswith("Pine"):
             yard_pine(B["near"], base, s, rng)
         elif fid.startswith("Rock"):
@@ -154,12 +158,22 @@ def main():
     sp = b(vec(level["playerSpawn"], "position"))
     doors = [b(V(vec(sd, "center")) + V(yp)) for sd in yard.get("standingDoors", [])]
     path = [sp] + ([doors[0] + V((-1.6, -1.6, 0)), doors[0] + V((-2.0, 1.4, 0)), doors[0] + V((-0.6, 2.2, 0))] if doors else [])
+    # review r1 P1-2: fewer, larger stones (0.5-0.6 m) at irregular 0.9-1.3 m spacing, a thin snow crust on each
     for a, c in zip(path, path[1:]):
-        n = max(1, int((c - a).length / 0.75))
-        for i in range(n):
-            p = a.lerp(c, (i + 0.5) / n)
-            G.blob(B["near"], (p.x + rng.uniform(-0.1, 0.1), p.y + rng.uniform(-0.1, 0.1), 0.0),
-                   (0.3, 0.24, 0.035), "stone", rng, subdiv=1)
+        L = (c - a).length
+        d = rng.uniform(0.3, 0.6)
+        side = 1
+        while d < L - 0.3:
+            p = a.lerp(c, d / L)
+            perp = V((-(c - a).y, (c - a).x, 0)).normalized() * (0.12 * side + rng.uniform(-0.05, 0.05))
+            q = p + perp
+            sx, sy = rng.uniform(0.5, 0.6), rng.uniform(0.42, 0.52)
+            G.blob(B["near"], (q.x, q.y, 0.0), (sx / 2, sy / 2, 0.07), "stone_l", rng, subdiv=1)
+            if rng.random() < 0.6:          # a thin crust on most, off-centre: the stone still reads round it
+                G.blob(B["near"], (q.x + rng.uniform(-0.08, 0.08), q.y + rng.uniform(-0.08, 0.08), 0.05),
+                       (sx * 0.16, sy * 0.14, 0.022), "snow", rng, subdiv=1)
+            side = -side
+            d += rng.uniform(0.9, 1.3)
 
     # ---- snow mounds hugging the yard walls (inside: low, off the walking lines)
     for i in range(14):
@@ -409,7 +423,7 @@ def facade(buf, a, c, y, z0, z1, rng, lights, upper=False, entrance=False):
         zt = min(z1 - 0.45, zb + (1.5 if upper else 1.7))
         G.box(buf, (xm, y - 0.05, (zb + zt) / 2), (w + 0.16, 0.1, zt - zb + 0.16), "wood")
         Pt.shoji(buf, (xm - w / 2, y - 0.11, zb), V((1, 0, 0)), V((0, 0, 1)), w, zt - zb, (0, -1, 0),
-                 paper="shoji_out" if lit else "paper", cell_u=0.42, cell_v=0.36)
+                 paper="shoji_out" if lit else "paper", cell_u=0.52, cell_v=0.58, bar=0.04)   # r1 P1-7: no maze
 
 
 def onsen(B, centre, rng, steam, lights):
@@ -437,7 +451,7 @@ def onsen(B, centre, rng, steam, lights):
     bx = cx + rx + 5.5
     G.box(B["build"], (bx, cy, 1.7), (6.0, 8.0, 3.4), "plaster_out", skip=("-z",))
     Pt.shoji(B["build"], (bx - 3.02, cy - 3.0, 0.4), V((0, 1, 0)), V((0, 0, 1)), 6.0, 2.4, (-1, 0, 0),
-             paper="shoji_out", cell_u=0.42, cell_v=0.36)
+             paper="shoji_out", cell_u=0.52, cell_v=0.58, bar=0.04)
     for k in range(5):
         G.box(B["build"], (bx - 3.08, cy - 4 + k * 2, 1.7), (0.16, 0.2, 3.4), "wood")
     Pt.hip_roof(B["build"], (bx, cy, 3.4), 6.0, 8.0, 2.2, overhang=1.0)
@@ -472,7 +486,7 @@ def bathhouse(B, centre):
     bx, cy = centre
     G.box(B["build"], (bx, cy, 1.7), (5.0, 8.0, 3.4), "plaster_out", skip=("-z",))
     Pt.shoji(B["build"], (bx - 2.52, cy - 3.0, 0.4), V((0, 1, 0)), V((0, 0, 1)), 6.0, 2.4, (-1, 0, 0),
-             paper="shoji_out", cell_u=0.42, cell_v=0.36)
+             paper="shoji_out", cell_u=0.52, cell_v=0.58, bar=0.04)
     for k in range(5):
         G.box(B["build"], (bx - 2.58, cy - 4 + k * 2, 1.7), (0.16, 0.2, 3.4), "wood")
     Pt.hip_roof(B["build"], (bx, cy, 3.4), 5.0, 8.0, 2.0, overhang=1.0)
@@ -482,7 +496,7 @@ def tea_house(buf, centre, lights):
     x, y = centre
     G.box(buf, (x, y, 1.6), (6.0, 5.0, 3.2), "plaster_out", skip=("-z",))
     Pt.shoji(buf, (x + 3.02, y - 2.0, 0.5), V((0, 1, 0)), V((0, 0, 1)), 4.0, 2.2, (1, 0, 0),
-             paper="shoji_out", cell_u=0.42, cell_v=0.36)
+             paper="shoji_out", cell_u=0.52, cell_v=0.58, bar=0.04)
     for k in range(4):
         G.box(buf, (x + 3.08, y - 2.5 + k * 5 / 3, 1.6), (0.16, 0.2, 3.2), "wood")
     Pt.hip_roof(buf, (x, y, 3.2), 6.0, 5.0, 2.0, overhang=0.9)

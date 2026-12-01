@@ -93,20 +93,35 @@ namespace NullSpace.Rendering
             Vector3 up = -f.Gravity.normalized;
             bool hatch = IsHatch(f);
             // a wall door breathes out along its sill; a hatch through its whole opening
-            Vector3 origin = hatch ? f.Center + into * 0.15f : f.Center - f.Up * (f.Height * 0.5f - 0.22f) + into * 0.18f;
+            // lead 2026-12-01: a wall door's steam surges 1-1.5 m into the room low along the floor, THEN rises (it was
+            // spreading sideways along the wall and nobody read it as hot vapour)
+            Vector3 origin = hatch ? f.Center + into * 0.15f : f.Center - f.Up * (f.Height * 0.5f - 0.3f) + into * 0.2f;
             exit.Clouds.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(into, f.Up));
             var shape = exit.Clouds.shape;
-            shape.scale = hatch ? new Vector3(f.Width * 0.85f, f.Height * 0.85f, 0.05f) : new Vector3(f.Width * 0.9f, 0.3f, 0.05f);
+            shape.scale = hatch ? new Vector3(f.Width * 0.85f, f.Height * 0.85f, 0.05f) : new Vector3(f.Width * 0.55f, 0.25f, 0.05f);
+            shape.randomDirectionAmount = hatch ? 0.25f : 0.1f;
             exit.Wisps.transform.SetPositionAndRotation(f.Center + into * 0.08f, Quaternion.LookRotation(into, f.Up));
             var wshape = exit.Wisps.shape;
             wshape.scale = new Vector3(f.Width + 0.1f, f.Height + 0.05f, 0.04f);
             foreach (ParticleSystem ps in new[] { exit.Clouds, exit.Wisps })
             {
                 var force = ps.forceOverLifetime;
-                float k = ps == exit.Clouds ? 0.5f : 0.35f;
-                force.x = up.x * k; force.y = up.y * k; force.z = up.z * k;
+                bool clouds = ps == exit.Clouds;
+                float k = clouds ? 0.9f : 0.35f;
+                // clouds: no lift while the surge runs along the floor (first ~20 % of life), then buoyancy takes over
+                AnimationCurve lift = clouds ? RiseLater : Always;
+                force.x = new ParticleSystem.MinMaxCurve(up.x * k, lift);
+                force.y = new ParticleSystem.MinMaxCurve(up.y * k, lift);
+                force.z = new ParticleSystem.MinMaxCurve(up.z * k, lift);
             }
         }
+
+        static readonly AnimationCurve RiseLater = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.2f, 0f), new Keyframe(0.45f, 1f), new Keyframe(1f, 1f));
+        static readonly AnimationCurve Always = AnimationCurve.Constant(0f, 1f, 1f);
+        /// <summary>Speed cap over a cloud puff's life (m/s): ~2.4 m/s for the first 0.45 s (the surge, ~1.2-1.5 m in
+        /// all), then it all but stops and drifts up.</summary>
+        static readonly AnimationCurve SurgeThenDrift = new AnimationCurve(new Keyframe(0f, 2.6f), new Keyframe(0.14f, 2.2f),
+            new Keyframe(0.32f, 0.45f), new Keyframe(1f, 0.3f));
 
         Exit Create(string socketId)
         {
@@ -136,8 +151,8 @@ namespace NullSpace.Rendering
             main.playOnAwake = false;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.startLifetime = clouds ? new ParticleSystem.MinMaxCurve(2.6f, 3.6f) : new ParticleSystem.MinMaxCurve(1.2f, 1.9f);
-            main.startSpeed = clouds ? new ParticleSystem.MinMaxCurve(1.3f, 1.9f) : new ParticleSystem.MinMaxCurve(0.05f, 0.15f);
-            main.startSize = clouds ? new ParticleSystem.MinMaxCurve(0.7f, 1.1f) : new ParticleSystem.MinMaxCurve(0.18f, 0.32f);
+            main.startSpeed = clouds ? new ParticleSystem.MinMaxCurve(2.2f, 2.8f) : new ParticleSystem.MinMaxCurve(0.05f, 0.15f);
+            main.startSize = clouds ? new ParticleSystem.MinMaxCurve(0.6f, 0.95f) : new ParticleSystem.MinMaxCurve(0.18f, 0.32f);
             main.startRotation = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);   // the puff texture is top-lit: keep it upright
             // mixed light / shadowed puffs: the clump reads as a body of vapour, not a glow
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.79f, 0.81f, 0.86f, 1f), new Color(0.6f, 0.64f, 0.72f, 1f));   // cool grey: vapour against cream walls
@@ -154,9 +169,8 @@ namespace NullSpace.Rendering
 
             var drag = ps.limitVelocityOverLifetime;    // the push out of the door dies away: it billows, it does not jet
             drag.enabled = true;
-            drag.limit = clouds ? new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1.6f, 1f, 0.15f))
-                                : new ParticleSystem.MinMaxCurve(0.2f);
-            drag.dampen = 0.06f;
+            drag.limit = clouds ? new ParticleSystem.MinMaxCurve(1f, SurgeThenDrift) : new ParticleSystem.MinMaxCurve(0.2f);
+            drag.dampen = clouds ? 0.12f : 0.06f;
 
             var force = ps.forceOverLifetime;
             force.enabled = true;
@@ -164,14 +178,14 @@ namespace NullSpace.Rendering
 
             var noise = ps.noise;                        // rolling, uneven: never a straight column
             noise.enabled = true;
-            noise.strength = clouds ? 0.45f : 0.25f;
+            noise.strength = clouds ? 0.35f : 0.25f;
             noise.frequency = clouds ? 0.55f : 1.2f;
             noise.scrollSpeed = 0.35f;
             noise.octaveCount = 2;
 
             var size = ps.sizeOverLifetime;
             size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.6f, 1f, clouds ? 2.6f : 2.2f));
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.7f, 1f, clouds ? 1.9f : 2.2f));
 
             var rot = ps.rotationOverLifetime;
             rot.enabled = true;
@@ -182,7 +196,7 @@ namespace NullSpace.Rendering
             var g = new Gradient();
             g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
                 clouds
-                    ? new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.8f, 0.1f), new GradientAlphaKey(0.5f, 0.55f), new GradientAlphaKey(0f, 1f) }
+                    ? new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.08f), new GradientAlphaKey(0.6f, 0.5f), new GradientAlphaKey(0f, 1f) }
                     : new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.45f, 0.2f), new GradientAlphaKey(0f, 1f) });
             colour.color = g;
 

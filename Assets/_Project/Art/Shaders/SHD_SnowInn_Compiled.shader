@@ -138,7 +138,10 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                half3 light = SAMPLE_TEXTURE2D(_Light, sampler_Light, input.uv).rgb;
+                // review r1 P2: the exterior atlas has mips (far snow shimmered); islands are 4 texels apart, so never
+                // go past mip 2 (neighbouring islands would bleed together). Rooms have no mips: this is mip 0 there.
+                float lod = min(CALCULATE_TEXTURE2D_LOD(_Light, sampler_Light, input.uv), 2.0);
+                half3 light = SAMPLE_TEXTURE2D_LOD(_Light, sampler_Light, input.uv, lod).rgb;
                 half3 albedo = input.albedo.rgb * Detail(input.positionM, input.normalOS, input.cls);
                 half3 c = albedo * light * _Exposure * _Tint.rgb + input.albedo.rgb * input.albedo.a * _EmitScale;
                 c = MixFog(c, input.fog);

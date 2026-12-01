@@ -32,6 +32,10 @@ HEX = {
     "navy": "#1F2A3C",
     "amber": "#FFC27A",         # lamps (emissive)
     "ember": "#FF7A3A",
+    "ash_l": "#8A8488",         # ash drifts between the coals
+    "indigo_l": "#3D4C96",      # zabuton (review r1 P1-6: brighter than the noren indigo)
+    "stone_l": "#76748C",       # stepping stones (review r1 P1-2: brighter than the snow's shadow)
+    "ink": "#3A3640",           # the scroll's brush stroke
     "ash": "#6E6A70",
     "needle": "#1C2738",
     "bark": "#3A2A24",
@@ -49,7 +53,7 @@ HEX = {
 EMIT = {
     "shoji_out": 1.6,
     "amber": 3.0,
-    "ember": 6.0,
+    "ember": 3.0,
     "paper": 0.12,
 }
 
@@ -60,7 +64,7 @@ DETAIL = {
     "tatami": 2,
     "wood": 3, "wood_l": 3, "wood_m": 3, "coffer": 3, "bark": 3, "lattice": 3, "roof_edge": 3,
     "snow": 4, "snow_shade": 4,
-    "stone": 5, "stone_d": 5, "plinth": 5, "mountain": 5,
+    "stone": 5, "stone_d": 5, "stone_l": 5, "plinth": 5, "mountain": 5, "ash_l": 5,
 }
 
 

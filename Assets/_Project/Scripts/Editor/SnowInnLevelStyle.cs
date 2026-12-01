@@ -100,11 +100,13 @@ namespace NullSpace.EditorTools
             SnowInnCompiledRoom exterior = ApplyExterior(ctx);
             int restyled = RestyleGameplay(ctx);
             int tags = WoodenTags(ctx);
+            int exits = ExitMats(ctx);
+            int posts = StandingPosts(ctx);
             Atmosphere(ctx);
             int vents = Weather(ctx, exterior);
             bool steam = InstallSteam();
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior != null}, " +
-                      $"{restyled} gameplay renderers restyled, {tags} wooden door tags, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}");
+                      $"{restyled} gameplay renderers restyled, {tags} wooden door tags, {exits} exit mats, {posts} standing-door frame parts widened, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}");
         }
 
         // ------------------------------------------------------------------------------------------ compiled shells
@@ -302,7 +304,7 @@ namespace NullSpace.EditorTools
                 else if (mn == "MAT_Greybox_SignalRed") { r.sharedMaterial = lacquer; n++; }
                 else if (mn == "MAT_Greybox_Navy") { r.sharedMaterial = navy; n++; }
                 else if (mn == "MAT_Greybox_Glass") { r.sharedMaterial = glass; n++; }
-                else if (mn == "MAT_Greybox_Ch6_Ice") { r.sharedMaterial = ice; n++; }
+                else if (mn == "MAT_Greybox_Ch6_Ice") { r.sharedMaterial = IsSeal(r) ? SealMaterial(ice, r, root) : ice; n++; }
                 else if (mn == "MAT_Greybox_Ch6_IceFloor") { r.sharedMaterial = iceFloor; r.shadowCastingMode = ShadowCastingMode.Off; n++; }
                 else if (r.enabled && r.name.StartsWith("Plate_", StringComparison.Ordinal) && r.name.EndsWith("_Surface", StringComparison.Ordinal))
                 { r.sharedMaterial = plate; n++; }
@@ -332,6 +334,140 @@ namespace NullSpace.EditorTools
             if (UnityEngine.Object.FindAnyObjectByType<NullSpace.Rendering.MembraneThroughView>(FindObjectsInactive.Include) == null)
                 ThroughViewSetup.Install(ctx, film, -1).CubeSize = StandingDoorThroughView.CubeSize;
             else ctx.Graph.MembraneOpen = film;
+            return n;
+        }
+
+        /// <summary>A seal: an ice box much thinner along one axis (it fills a door / hatch opening).</summary>
+        static bool IsSeal(Renderer r)
+        {
+            Vector3 s = r.transform.lossyScale;
+            float lo = Mathf.Min(Mathf.Abs(s.x), Mathf.Min(Mathf.Abs(s.y), Mathf.Abs(s.z)));
+            float hi = Mathf.Max(Mathf.Abs(s.x), Mathf.Max(Mathf.Abs(s.y), Mathf.Abs(s.z)));
+            return lo < 0.4f * hi;
+        }
+
+        /// <summary>
+        /// Round 3 (lead 2026-12-01): a seal reads as a thick slab of ice with its door frame faintly showing through the
+        /// margin. The tint is the colour of the frame that actually surrounds it (the nearest DoorFrame renderer in the
+        /// room): red only round a reconfigurable door, navy round a fixed one - ice must never fake a red frame.
+        /// </summary>
+        static Material SealMaterial(Material ice, Renderer seal, Transform root)
+        {
+            Renderer best = null;
+            float bestD = 2.5f;
+            foreach (Renderer f in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!f.name.StartsWith("DoorFrame_", StringComparison.Ordinal)) continue;
+                float d = Vector3.Distance(f.bounds.ClosestPoint(seal.bounds.center), seal.bounds.center);
+                if (d < bestD) { bestD = d; best = f; }
+            }
+            bool red = best != null && best.sharedMaterial != null && (best.sharedMaterial.name.EndsWith("Lacquer", StringComparison.Ordinal) || best.sharedMaterial.name.EndsWith("SignalRed", StringComparison.Ordinal));
+            string name = red ? "IceSealRed" : "IceSealNavy";
+            Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + name, IceShader);
+            m.CopyPropertiesFromMaterial(ice);
+            m.SetFloat("_Seal", 1f);
+            m.SetFloat("_ZWrite", 1f);   // the door's film sits inside the slab and draws later: hide it under the ice
+            m.SetColor("_FrameTint", best == null ? new Color(0, 0, 0, 0) : red ? Lacquer : new Color(0.16f, 0.22f, 0.34f, 1f));
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        // ------------------------------------------------------------------------------------------ exit mat, standing posts
+
+        /// <summary>
+        /// Review r1 P1-8: the pink Greybox EXIT pad with its Navy letters is replaced by a dark-wood framed mat set into
+        /// the floor, a faint amber glow in its middle and no text. Renderers on the goal zone only; no collider (the
+        /// frame stands 1.2 cm, the mat 0.6 cm: paint, not a step).
+        /// </summary>
+        static int ExitMats(LevelBuildContext ctx)
+        {
+            Material frame = Shaded("ExitFrame", LacquerShader, Wood, Hex("#7A6656"), 0.25f);
+            Material mat = Shaded("ExitMat", LacquerShader, Hex("#5E5034"), Hex("#8A7A5C"), 0.05f);
+            Material glow = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "ExitGlow", BlobShader);
+            glow.SetColor("_Color", new Color(1.5f, 0.95f, 0.5f, 0.55f));
+            EditorUtility.SetDirty(glow);
+            int n = 0;
+            foreach (var (goal, _, zone) in ctx.Goals)
+            {
+                Transform z = zone.transform;
+                foreach (string hide in new[] { "ExitPad", "ExitLabel" })
+                {
+                    Transform h = z.Find(hide);
+                    if (h != null && h.TryGetComponent(out Renderer hr)) hr.enabled = false;
+                }
+                float sx = goal.size.x, sz = goal.size.z, b = 0.12f;
+                Part("SnowInnExit_Mat", z, new Vector3(0f, 0.003f, 0f), new Vector3(sx - 2 * b, 0.006f, sz - 2 * b), mat);
+                Part("SnowInnExit_FrameN", z, new Vector3(0f, 0.006f, (sz - b) / 2), new Vector3(sx, 0.012f, b), frame);
+                Part("SnowInnExit_FrameS", z, new Vector3(0f, 0.006f, -(sz - b) / 2), new Vector3(sx, 0.012f, b), frame);
+                Part("SnowInnExit_FrameE", z, new Vector3((sx - b) / 2, 0.006f, 0f), new Vector3(b, 0.012f, sz - 2 * b), frame);
+                Part("SnowInnExit_FrameW", z, new Vector3(-(sx - b) / 2, 0.006f, 0f), new Vector3(b, 0.012f, sz - 2 * b), frame);
+                var g = new GameObject("SnowInnExit_Glow");
+                g.transform.SetParent(z, false);
+                g.transform.localPosition = new Vector3(0f, 0.008f, 0f);
+                g.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                g.transform.localScale = new Vector3((sx - 2 * b) * 0.8f, (sz - 2 * b) * 0.8f, 1f);
+                g.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+                var gr = g.AddComponent<MeshRenderer>();
+                gr.sharedMaterial = glow;
+                gr.shadowCastingMode = ShadowCastingMode.Off;
+                n++;
+            }
+            return n;
+        }
+
+        static void Part(string name, Transform parent, Vector3 pos, Vector3 size, Material m)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = size;
+            go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = m;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        /// <summary>Extra width of a standing door's posts and head in SnowInn (review r1 second phase: posts &gt;= 0.2 m;
+        /// the gameplay frame is 0.15 m). Renderers only, outward from the opening: the collider stays 0.15 m.</summary>
+        public const float StandingPostGrow = 0.07f;
+
+        /// <summary>
+        /// Review r1 second phase: standing-door posts read as posts (&gt;= 0.2 m). Each face's JambL / JambR / Head
+        /// renderer grows outward (away from the opening) and the head upward, so the opening stays the 2.2 m the
+        /// colliders give. The halves are already split at the door plane and coloured by their face's kind.
+        /// </summary>
+        static int StandingPosts(LevelBuildContext ctx)
+        {
+            int n = 0;
+            float g = StandingPostGrow;
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (room.standingDoors == null || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
+                foreach (StandingDoorLayout sd in room.standingDoors)
+                {
+                    Vector3 t = sd.Tangent;
+                    Vector3 at = new Vector3(Mathf.Abs(t.x), Mathf.Abs(t.y), Mathf.Abs(t.z));
+                    foreach (bool back in new[] { false, true })
+                    {
+                        string prefix = $"DoorFrame_{sd.FaceDoor(back).socketId}";
+                        foreach (string part in new[] { "_JambL", "_JambR" })
+                        {
+                            Transform j = geometry.Find(prefix + part);
+                            if (j == null) continue;
+                            float sign = Mathf.Sign(Vector3.Dot(j.localPosition - sd.center, t));
+                            j.localPosition += t * (sign * g * 0.5f) + Vector3.up * (g * 0.5f);
+                            j.localScale += at * g + Vector3.up * g;
+                            n++;
+                        }
+                        Transform head = geometry.Find(prefix + "_Head");
+                        if (head == null) continue;
+                        head.localPosition += Vector3.up * (g * 0.5f);
+                        head.localScale += at * (2f * (StandingDoorLayout.FrameThickness + g)) + Vector3.up * g;
+                        n++;
+                    }
+                }
+            }
             return n;
         }
 
@@ -521,9 +657,19 @@ namespace NullSpace.EditorTools
             var system = UnityEngine.Object.FindAnyObjectByType<NullSpace.Puzzles.SteamSystem>(FindObjectsInactive.Include);
             if (system == null) return false;
             Material puff = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "SteamPuff", ParticleShader);
-            puff.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesFolder}/TEX_SnowInn_Steam.png"));
-            puff.SetColor("_Tint", Color.white);
+            puff.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesFolder}/TEX_SnowInn_Steam.png"));
+            puff.SetColor("_BaseColor", Color.white);
             EditorUtility.SetDirty(puff);
+            // the melt effects (IceBlock.SetEffectsMaterial: crack lines, vapour / burst puffs) copy SteamSystem's steam
+            // material: give them the SnowInn particle shader (soft, cool grey, same names _BaseMap / _BaseColor)
+            Material effects = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "MeltEffects", ParticleShader);
+            effects.SetColor("_BaseColor", new Color(0.86f, 0.88f, 0.93f, 0.85f));
+            effects.SetFloat("_SoftFade", 0.25f);
+            EditorUtility.SetDirty(effects);
+            system.SteamMaterial = effects;
+            EditorUtility.SetDirty(system);
+            // the melt sounds are synthesised on first play (~47 ms): build them at level start (measured spikes)
+            system.gameObject.AddComponent<NullSpace.Rendering.SnowInnMeltPrewarm>();
             var presenter = system.gameObject.AddComponent<NullSpace.Rendering.SnowInnSteamPresenter>();
             presenter.PuffMaterial = puff;
             return true;
@@ -536,8 +682,12 @@ namespace NullSpace.EditorTools
             Texture2D flake = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesFolder}/TEX_SnowInn_Flake.png");
             Texture2D puff = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesFolder}/TEX_SnowInn_Steam.png");
             Material snowMat = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Snow", ParticleShader);
-            snowMat.SetTexture("_MainTex", flake);
-            snowMat.SetColor("_Tint", new Color(0.92f, 0.9f, 1.05f, 0.9f));
+            snowMat.SetTexture("_BaseMap", flake);
+            snowMat.SetColor("_BaseColor", new Color(0.92f, 0.9f, 1.05f, 0.9f));
+            // review r1 P2: far flakes went sub-pixel and twinkled - keep them at least ~1 px and fade them out by 36 m
+            snowMat.SetFloat("_SoftFade", 0f);
+            snowMat.SetFloat("_FarStart", 22f);
+            snowMat.SetFloat("_FarFade", 14f);
             EditorUtility.SetDirty(snowMat);
 
             // snow over the open ground in front of the buildings (never inside a room: the box stops at the rooms)
@@ -584,11 +734,12 @@ namespace NullSpace.EditorTools
             pr.shadowCastingMode = ShadowCastingMode.Off;
             pr.receiveShadows = false;
             pr.maxParticleSize = 0.012f;
+            pr.minParticleSize = 0.0011f;
 
             if (exterior?.Manifest.steam == null) return 0;
             Material steamMat = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Steam", ParticleShader);
-            steamMat.SetTexture("_MainTex", puff);
-            steamMat.SetColor("_Tint", new Color(1f, 0.96f, 1f, 0.22f));
+            steamMat.SetTexture("_BaseMap", puff);
+            steamMat.SetColor("_BaseColor", new Color(1f, 0.96f, 1f, 0.22f));
             EditorUtility.SetDirty(steamMat);
             float[] s = exterior.Manifest.steam;
             int vents = 0;
@@ -734,7 +885,7 @@ namespace NullSpace.EditorTools
         bool Compiled => assetPath.StartsWith(SnowInnLevelStyle.CompiledFolder + "/", StringComparison.Ordinal);
         bool Texture => assetPath.StartsWith(SnowInnLevelStyle.TexturesFolder + "/", StringComparison.Ordinal);
 
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessModel()
         {
@@ -761,7 +912,9 @@ namespace NullSpace.EditorTools
             if (Compiled)
             {
                 ti.sRGBTexture = false;
-                ti.mipmapEnabled = false;   // islands sit a few texels apart: mips would bleed neighbours together
+                // review r1 P2: the exterior's 2048 atlas gets mips (far snow shimmered without them); the shader clamps
+                // to mip 2 because islands sit 4 texels apart. Rooms stay without (seen close, mip 0 anyway).
+                ti.mipmapEnabled = assetPath.Contains("/Exterior/");
                 ti.wrapMode = TextureWrapMode.Clamp;
                 ti.filterMode = FilterMode.Bilinear;
                 ti.maxTextureSize = 4096;

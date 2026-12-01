@@ -3,6 +3,7 @@ rounded snow lips, stone lanterns, pines, snow mounds, rocks, the hearth, the ha
 Blender coordinates (x East, y North, z up), metres. ArtBible/Chapter6_SnowInn_Direction.md §4.
 """
 import math
+import random
 
 from mathutils import Matrix, Vector
 
@@ -108,12 +109,15 @@ def shoji(buf, origin, U, Vv, ulen, vlen, normal, paper="paper", cell_u=0.36, ce
 
 # ------------------------------------------------------------------------------------------------ roofs and snow
 
-def hip_roof(buf, center, w, d, h, overhang=1.0, eave=0.3, lip=0.3, snow="snow", edge="roof_edge"):
-    """Hip roof: dark eave band, then a snow lid (the reference's thick snow) with rounded lips on every eave."""
+def hip_roof(buf, center, w, d, h, overhang=1.0, eave=0.3, lip=0.35, snow="snow", edge="roof_edge", slab=0.42):
+    """Hip roof: dark eave band, a thick snow slab (review r1 P1-7: 0.35-0.5 m, seen from the ground), the snow lid on
+    top of it, and rounded lips that droop over the eave band on every side."""
     cx, cy, cz = center
     W2, D2 = w / 2 + overhang, d / 2 + overhang
     G.box(buf, (cx, cy, cz + eave / 2), (2 * W2, 2 * D2, eave), edge)
     z = cz + eave
+    G.box(buf, (cx, cy, z + slab / 2), (2 * W2 - 0.04, 2 * D2 - 0.04, slab), snow, skip=("-z",))
+    z += slab
     r = max(W2 - D2, 0.0)
     v = [V((cx - W2, cy - D2, z)), V((cx + W2, cy - D2, z)), V((cx + W2, cy + D2, z)), V((cx - W2, cy + D2, z)),
          V((cx - r, cy, z + h)), V((cx + r, cy, z + h))]
@@ -121,7 +125,7 @@ def hip_roof(buf, center, w, d, h, overhang=1.0, eave=0.3, lip=0.3, snow="snow",
     buf.poly([v[2], v[3], v[4], v[5]], snow, (0, 1, 1))
     buf.poly([v[1], v[2], v[5]], snow, (1, 0, 1))
     buf.poly([v[3], v[0], v[4]], snow, (-1, 0, 1))
-    zl = z + lip * 0.2
+    zl = z - lip * 0.62          # the lip's bottom hangs ~0.2 m below the slab's base, over the dark eave band
     G.lip(buf, (cx - W2, cy - D2, zl), (cx + W2, cy - D2, zl), lip, snow, out=(0, -1, 0))
     G.lip(buf, (cx + W2, cy + D2, zl), (cx - W2, cy + D2, zl), lip, snow, out=(0, 1, 0))
     G.lip(buf, (cx + W2, cy - D2, zl), (cx + W2, cy + D2, zl), lip, snow, out=(1, 0, 0))
@@ -184,14 +188,20 @@ def mound(buf, center, r, rng, height=0.45):
 
 
 def irori(buf, center, rng, z=0.0):
-    """Sunken hearth flush with the floor (no step: gameplay has no collider here) + embers, ash, kettle hook."""
+    """Sunken hearth flush with the floor (no step: gameplay has no collider here): wood rim, ash bed, coals half buried
+    in low ash drifts (review r1 P1-6: ash between the coals, embers dimmer)."""
     x, y = center
     s = 1.5
     G.grid(buf, (x - s / 2, y - s / 2, z + 0.002), V((1, 0, 0)), V((0, 1, 0)), s, s, [],
            lambda u, v: "wood" if min(u, v, s - u, s - v) < 0.14 else "ash", (0, 0, 1), {0.14, s - 0.14}, {0.14, s - 0.14})
-    for i in range(6):
-        G.box(buf, (x + rng.uniform(-0.25, 0.25), y + rng.uniform(-0.25, 0.25), z + 0.03),
-              (0.14, 0.09, 0.05), "ember", rot=Matrix.Rotation(rng.uniform(0, 3), 3, "Z"), skip=("-z",))
+    for i in range(7):
+        G.box(buf, (x + rng.uniform(-0.25, 0.25), y + rng.uniform(-0.25, 0.25), z + 0.025),
+              (0.12, 0.08, 0.04), "ember", rot=Matrix.Rotation(rng.uniform(0, 3), 3, "Z"), skip=("-z",))
+    for i in range(9):                 # ash drifts round and between the coals
+        a = rng.uniform(0, 6.283)
+        rr = rng.uniform(0.12, 0.5)
+        G.blob(buf, (x + rr * math.cos(a), y + rr * math.sin(a), z + 0.0), (rng.uniform(0.1, 0.18), rng.uniform(0.08, 0.14),
+               rng.uniform(0.03, 0.05)), "ash_l", rng, subdiv=1)
     return V((x, y, z))
 
 
@@ -204,8 +214,15 @@ def kettle(buf, center, top):
 
 
 def zabuton(buf, center, rot=0.0):
+    """Zabuton (review r1 P1-6): a soft cushion - bevelled base, a domed top inset from the edge, a centre tuft; brighter
+    indigo so it reads against the tatami."""
     x, y, z = center
-    G.box(buf, (x, y, z + 0.05), (0.66, 0.7, 0.1), "indigo", rot=Matrix.Rotation(rot, 3, "Z"), skip=("-z",))
+    m = Matrix.Rotation(rot, 3, "Z")
+    G.box(buf, (x, y, z + 0.035), (0.66, 0.7, 0.07), "indigo_l", rot=m, skip=("-z",))
+    G.box(buf, (x, y, z + 0.075), (0.6, 0.64, 0.03), "indigo_l", rot=m, skip=("-z",))
+    G.blob(buf, (x, y, z + 0.08), (0.27, 0.29, 0.045), "indigo_l",
+           random.Random(round(x * 97 + y * 13)), subdiv=2, rot=rot)
+    G.box(buf, (x, y, z + 0.128), (0.05, 0.05, 0.015), "indigo", rot=m, skip=("-z",))
 
 
 def andon(buf, center, cord_top=None, size=0.62, height=0.55):
@@ -226,10 +243,13 @@ def andon(buf, center, cord_top=None, size=0.62, height=0.55):
 
 
 def scroll(buf, origin, U, N, height=1.5, width=0.62):
-    """Hanging scroll on a wall: navy mount + ivory paper (origin = top centre on the wall face)."""
+    """Hanging scroll on a wall (review r2 P2): ivory paper on a narrow wood-brown mount, dark rods at top and bottom
+    with end knobs, a faint ink stroke (origin = top centre on the wall face)."""
     o, U, N = V(origin), V(U).normalized(), V(N).normalized()
     up = V((0, 0, 1))
-    buf.quad(o + N * 0.012 - U * (width / 2) - up * height, U * width, up * height, "navy", N)
-    buf.quad(o + N * 0.016 - U * (width / 2 - 0.08) - up * (height - 0.2), U * (width - 0.16), up * (height - 0.42), "scroll", N)
+    buf.quad(o + N * 0.012 - U * (width / 2) - up * height, U * width, up * height, "wood_l", N)
+    buf.quad(o + N * 0.016 - U * (width / 2 - 0.05) - up * (height - 0.12), U * (width - 0.1), up * (height - 0.26), "scroll", N)
+    buf.quad(o + N * 0.018 - U * 0.03 - up * (height * 0.62), U * 0.06, up * (height * 0.36), "ink", N)
     along_x = abs(U.x) > 0.5
-    G.box(buf, o + N * 0.02 - up * height, (width + 0.1 if along_x else 0.04, 0.04 if along_x else width + 0.1, 0.04), "wood")
+    for zz in (0.0, height):
+        G.box(buf, o + N * 0.022 - up * zz, (width + 0.12 if along_x else 0.035, 0.035 if along_x else width + 0.12, 0.035), "black")

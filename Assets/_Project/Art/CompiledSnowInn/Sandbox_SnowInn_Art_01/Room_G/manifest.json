@@ -1,17 +1,17 @@
 {
   "levelId": "Sandbox_SnowInn_Art_01",
   "roomId": "Room_G",
-  "hash": "9d2fe5b7d7cd16cc2419999f35230ebdf69b8ff191a3cc86839873f4d1c7aed4",
+  "hash": "427152c2b2baf4a248a1617963be8998c3ebac2be78e8a512e7de3cbc887d1a7",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 22.5,
-  "triangles": 4370,
+  "texelsPerMetre": 22.4,
+  "triangles": 4996,
   "rotatable": false,
   "furniture": [
     "Toko",
     "Irori_G"
   ],
   "samples": 256,
-  "bakeSeconds": 18.7,
-  "totalSeconds": 33.3
+  "bakeSeconds": 18.5,
+  "totalSeconds": 29.8
 }

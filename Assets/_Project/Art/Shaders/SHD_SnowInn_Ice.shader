@@ -3,6 +3,11 @@
 // cracks, specular glints from the main light and the room lights. Translucent; _BaseColor.a is the overall opacity so
 // IceBlock's melt fade (it only writes _BaseColor.a) keeps working. _Floor = 1: a thin sheet on the floor (glossy
 // streaks, frost only at the rim, mostly see-through). Never emissive: it must not read as light. SRP Batcher compatible.
+// Round 3 (lead 2026-12-01): ice floors get a fake environment - a reflected sky / ceiling gradient toward grazing angles
+// and a broad moon / lamp sheen - so they part from the floor at a glance (no real reflection). Blocks and hatch seals
+// read as a thick translucent body: the colour deepens and the opacity rises with the view path through the box
+// (thickness / cos), two layers of inner cracks sit at depth (parallax), and a thin seal shows the vermilion hatch frame
+// faintly through its margin, inside the frost rim.
 Shader "NullSpace/SHD_SnowInn_Ice"
 {
     Properties
@@ -14,6 +19,10 @@ Shader "NullSpace/SHD_SnowInn_Ice"
         _Opacity ("Body opacity", Range(0, 1)) = 0.84
         _Floor ("Floor sheet (0/1)", Float) = 0
         _Smoothness ("Wetness (IceBlock raises it while melting)", Range(0, 1)) = 0.3
+        _Absorb ("Absorption per metre (blocks)", Float) = 1.8
+        _FrameTint ("Door frame seen through a seal (alpha 0 = none)", Color) = (0, 0, 0, 0)
+        _Seal ("Seal (0/1): reads as a thick slab", Float) = 0
+        [Enum(Off, 0, On, 1)] _ZWrite ("ZWrite (seals: on, so the door film inside the slab never draws over it)", Float) = 0
     }
 
     SubShader
@@ -25,7 +34,7 @@ Shader "NullSpace/SHD_SnowInn_Ice"
             Name "SnowInnIce"
             Tags { "LightMode" = "UniversalForward" }
             Blend SrcAlpha OneMinusSrcAlpha
-            ZWrite Off
+            ZWrite [_ZWrite]
             Cull Back
             HLSLPROGRAM
             #pragma vertex Vert
@@ -45,6 +54,9 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 half _Opacity;
                 float _Floor;
                 half _Smoothness;
+                float _Absorb;
+                half4 _FrameTint;
+                float _Seal;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
@@ -109,13 +121,25 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 float gloss = lerp(60, 160, wet);
 
                 float fres = pow(1 - saturate(dot(n, v)), 3);
-                half3 body = lerp(_Deep.rgb, _BaseColor.rgb, 0.55 + 0.45 * fres);
+                float ndv = saturate(dot(n, v));
+                // blocks: the view path through the box (thickness along this face's normal / cos) sets how deep the
+                // colour gets and how much shows through - a thin seal seen square-on is clear, a block's side is dense
+                float thick = dot(scale, an);
+                float sealOn = step(0.5, _Seal);
+                // a seal's big faces are meant to read as a slab ~0.7 m deep (the wall / slab it plugs is only 0.25 m):
+                // cloudy, dense, the lattice under it only a shadow - not clear glass over floor tiles
+                float path = lerp(thick, max(thick, 0.7), sealOn);
+                float absorb = 1 - exp(-_Absorb * path / max(ndv, 0.25));
+                half3 body = floorSheet > 0.5 ? lerp(_Deep.rgb, _BaseColor.rgb, 0.55 + 0.45 * fres)
+                                              : lerp(_BaseColor.rgb * 1.02, _Deep.rgb * 0.92, absorb);
 
                 // lighting: soft wrap diffuse + sharp glints (main light + room lights)
                 Light main = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half3 lit = SampleSH(n) * 0.9;
                 half3 spec = 0;
+                half3 sheen = 0;                         // broad lobe: the moon / lamp's soft glare on a floor sheet
                 float3 h = normalize(main.direction + v);
+                sheen += main.color * main.shadowAttenuation * pow(saturate(dot(n, h)), 32);
                 lit += main.color * main.shadowAttenuation * saturate(dot(n, main.direction) * 0.5 + 0.5) * 0.6;
                 spec += main.color * main.shadowAttenuation * pow(saturate(dot(n, h)), gloss) * (1.2 + wet * 1.5);
                 #if defined(_ADDITIONAL_LIGHTS)
@@ -129,22 +153,55 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                     float3 hl = normalize(l.direction + v);
                     lit += c * saturate(dot(n, l.direction) * 0.5 + 0.5) * 0.5;
                     spec += c * pow(saturate(dot(n, hl)), gloss) * (1.4 + wet * 1.5);
+                    sheen += c * pow(saturate(dot(n, hl)), 32) * 2;
                 LIGHT_LOOP_END
                 #endif
 
                 // inner cracks (blocks) / long skate-like scratches (floor), in world space so tiles don't repeat
                 float2 cp = floorSheet > 0.5 ? input.positionWS.xz * float2(0.9, 2.6)
                           : (an.y > 0.5 ? input.positionWS.xz : (an.x > 0.5 ? input.positionWS.zy : input.positionWS.xy)) * 1.6;
-                float crack = 1 - smoothstep(0.0, floorSheet > 0.5 ? 0.025 : 0.035, CrackLines(cp));
+                float crack;
+                if (floorSheet > 0.5) crack = 1 - smoothstep(0.0, 0.025, CrackLines(cp));
+                else
+                {
+                    // two crack layers inside the body, shifted along the view ray (parallax): depth, not paint
+                    float3 vin = -v / max(ndv, 0.3);
+                    float3 p1 = input.positionWS + vin * min(thick * 0.3, 0.12);
+                    float3 p2 = input.positionWS + vin * min(thick * 0.7, 0.3);
+                    float2 c1 = (an.y > 0.5 ? p1.xz : (an.x > 0.5 ? p1.zy : p1.xy)) * 1.1;
+                    float2 c2 = (an.y > 0.5 ? p2.xz : (an.x > 0.5 ? p2.zy : p2.xy)) * 0.7 + 5.3;
+                    crack = (1 - smoothstep(0.0, 0.03, CrackLines(c1))) * 0.8 + (1 - smoothstep(0.0, 0.025, CrackLines(c2))) * 0.45;
+                }
+                // a thin seal (one axis much thinner than the others) seen through its big face: the hatch frame's
+                // lacquer glows faintly through the margin just inside the frost rim
+                float maxS = max(scale.x, max(scale.y, scale.z));
+                float bigFace = thick < 0.5 * maxS ? 1 : 0;
+                float frameBand = sealOn * bigFace * _FrameTint.a * (1 - smoothstep(0.05, 0.26, edge));
+                // cloudy inclusions in a seal: soft milky patches that break up whatever lies under it
+                float cloud = sealOn * bigFace * smoothstep(0.35, 0.8, Hash(floor(input.positionWS.xz * 3.1) + floor(input.positionWS.y * 3.1)) * 0.5
+                              + 0.5 * (1 - CrackLines(input.positionWS.xz * 0.9 + input.positionWS.y)));
 
                 half3 col = body * lit + spec;
+                col = lerp(col, _FrameTint.rgb * max(lit, 0.45), frameBand * 0.5);
+                col = lerp(col, _Frost.rgb * (lit * 0.9 + 0.1), cloud * 0.35);
                 // the floor sheet must read as ice at a glance (it changes how you move): cool blue-white glaze with a
                 // sky-like sheen toward grazing angles, not a grey film over the tatami
-                col = lerp(col, half3(0.62, 0.80, 0.97) * (dot(lit, 0.33) + 0.3) + fres * 0.4 * lit, lerp(0.45, 0.7, floorSheet));
+                col = lerp(col, half3(0.62, 0.80, 0.97) * (dot(lit, 0.33) + 0.3) + fres * 0.4 * lit, lerp(0.3, 0.7, floorSheet));
+                if (floorSheet > 0.5)
+                {
+                    // fake environment: what a glazed sheet would mirror - dark wood / walls low, the pale moonlit
+                    // ceiling / sky high - strongest toward grazing angles, plus the broad lamp glare and faint
+                    // skate-mark streaks that catch it
+                    float3 r = reflect(-v, n);
+                    half3 env = lerp(half3(0.16, 0.15, 0.24), half3(0.78, 0.8, 1.0), saturate(r.y * 1.4 + 0.15));
+                    float streak = smoothstep(0.55, 1.0, sin(input.positionWS.x * 1.7 + input.positionWS.z * 0.45
+                                   + sin(input.positionWS.z * 0.8) * 1.3));
+                    col += env * (0.04 + fres * 0.7) * (0.8 + 0.4 * streak) + sheen * (0.7 + 0.5 * streak);
+                }
                 col = lerp(col, _Frost.rgb * (lit + 0.15), saturate(frost));
                 col += crack * (floorSheet > 0.5 ? 0.06 : 0.22) * lit;
-                half a = floorSheet > 0.5 ? lerp(0.72, 0.94, fres) : lerp(_Opacity, 1.0, fres * 0.6);
-                a = saturate(max(a, frost * 0.95) + crack * 0.15 + dot(spec, 0.33));
+                half a = floorSheet > 0.5 ? lerp(0.72, 0.94, fres) : lerp(_Opacity * 0.55, 1.0, saturate(absorb + fres * 0.4));
+                a = saturate(max(a, frost * 0.95) + crack * 0.15 + dot(spec, 0.33) + dot(sheen, 0.1) * floorSheet + frameBand * 0.2 + cloud * 0.2);
                 col = MixFog(col, input.fog);
                 // IceBlock's solid alpha is 0.82: treat that as fully present so solid ice reads solid; its melt fade still scales it
                 return half4(col, a * saturate(_BaseColor.a / 0.82));

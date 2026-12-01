@@ -2,7 +2,7 @@
 
 > 状态：**第 6 章主题和七项机制已确认**。场景分配和谜题顺序为灰盒方案。
 > 参考：小红书视频帖《雪山温泉旅馆》（作者 Sakura）。参考帧只存在本地 `Screenshots/ch6_ref_onsen/`（`.gitignore`，**不入库、不进构建**）。
-> 概念图：`Screenshots/ch6_concept/ch6_*.png`；**长图 `ch6_concepts_long.jpg`**（9 个不同区域：俯瞰 / 温泉街 / 雪中孤门 / 大堂 / 回廊 / 客房 / 露天温泉 / 汤之竖井 / 翻转客房），旧的 3×3 `ch6_concepts_3x3.jpg` 保留；脚本 `Tools/Blender/ch6/ch6_snowinn_concepts.py`（Blender 5.2.3 Cycles，无界面）。
+> 概念图：`Screenshots/` 不入库，原来的 `Screenshots/ch6_concept/ch6_*.png` 和长图 `ch6_concepts_long.jpg`（9 个区域：俯瞰 / 温泉街 / 雪中孤门 / 大堂 / 回廊 / 客房 / 露天温泉 / 汤之竖井 / 翻转客房）在任何工作区都已不存在（2026-12-01 查过）；要看就用脚本 `Tools/Blender/ch6/ch6_snowinn_concepts.py`（Blender 5.2.3 Cycles，无界面）重新渲染。本线目前保留的方向图是 `Screenshots/ch6_art/concept/concept_{1,2,3}.png`。
 
 ## 0. 借什么、不借什么
 
@@ -274,3 +274,30 @@ Unity 侧对应：现有的三档量化光照着色器（`SHD_Stylized_Flat`）�
 | P1-5 立方体 | 安全带只留两条外缘线（中线隐藏）、底色不透明度 0.35；冷色补光减半。 |
 
 截图：`Screenshots/ch6_art/r3/`；三列对比（评审时 / 第二轮 / 本轮）`Screenshots/ch6_art/cmp_r1_phase1.jpg`。立方体机位在三轮之间不同（样板关立方体内容改过），只能看整体。
+
+## 13. 进度：评审 r1 其余项 + 第二阶段验收（2026-12-01，第二批）
+
+| 条目 | 做了什么 |
+|---|---|
+| P1-2 踏脚石 | 0.5–0.6 m 石板、间距 0.9–1.3 m 不规则、左右错开；约六成顶一小块偏心薄雪；颜色 `stone_l` #76748C（比雪的阴影亮，第一版 #8C8AA0 加大雪帽后整块消失，改小雪帽 + 压暗一档）。 |
+| P1-6 地炉 / 坐垫 | 炭 ember 自发光 6 → 3，炭块 7 块半埋在 9 堆浅灰灰烬里（`ash_l`）；两盏烘焙光：0.18 m 低处 70 W 照灰和炉框，0.6 m 处 120 W 照到榻榻米和墙脚。坐垫 = 倒角底 + 内收顶 + 鼓起的软顶 + 中扣，颜色 `indigo_l` #3D4C96。 |
+| P1-7 屋顶雪 / 立面 | `hip_roof` 加 0.42 m 雪层（地面可见），雪唇半径 0.35 m、下沿垂到雪层底下约 0.2 m，压在檐口暗带上。所有室外障子 bar 0.025 → 0.04、格 0.52 × 0.58 m（原 0.42 × 0.36，远处迷宫纹）。 |
+| P1-8 EXIT 垫 | SnowInn 里隐藏 Greybox 粉色垫和 EXIT 字，换深木框（1.2 cm 高）+ 嵌进去的草垫（0.6 cm）+ 中心一片柔和琥珀光（`SHD_SnowInn_Blob` HDR 琥珀）；无字，无碰撞体。 |
+| P1-9 软粒子 | `SHD_SnowInn_Particle`：按 `_CameraDepthTexture`（PC_RPAsset 已开）在 `_SoftFade` m 内淡出；属性改名 `_BaseMap` / `_BaseColor`，这样融冰效果材质可以直接用它。 |
+| P2 远处雪花闪点 | 雪花 `minParticleSize` 0.0011（至少约 1 px）+ 22 m 起 14 m 内按距离淡出（`_FarStart` / `_FarFade`）。 |
+| P2 外景光照图 mip | 外景 Light.exr 开 mip（房间不开），烘焙岛 padding 本来就是 4 px（`G.pack` margin = 4 / res）；`SHD_SnowInn_Compiled` 把 mip 级钳在 ≤ 2，避免相邻岛串色。导入器版本 2 → 3。 |
+| P2 自在钩 | 现在没有自在钩了：水壶坐在炉中三脚架上（在 Block 碰撞体里），炉上只剩一根短横木；room_window 画面中央的细黑杆已不存在（r3 / r4 截图都没有）。 |
+| P2 床之间 | 挂轴改 Ivory 纸面 + 窄木色裱边 + 上下黑色天地杆 + 一笔淡墨；花瓶里一枝松（弯折小枝 + 三簇针叶）。 |
+| P2 雪地起伏 | 每座石灯笼脚下三堆雪（约 0.35 m 半径、0.45 高比）；墙根和孤门脚的雪堆原来就有。**没做低频地面起伏**：院子地面是玩家走的平面（碰撞在 y = 0），起伏会让脚陷进雪或悬空，碰撞只能来自关卡 JSON。 |
+| 二阶段：双面门 | 两半门框本来就在门洞平面处一分为二、各按本面类型上色（`GreyboxRoomSolver.AddStandingDoors`，侧面也分），SnowInn 里 Fixed 一半是 Navy 漆面。门柱 / 门楣渲染器向外加宽 0.07 m（0.15 → 0.22 m，`StandingPostGrow`），门洞仍是碰撞给的 2.2 m；碰撞体不动。两面透视膜按 P0-4。 |
+| 二阶段：冰面 | 冰地板：假环境反射（反射向量取“下暗上亮”的天花 / 天空渐变，掠射角最强）+ 宽镜面光（月光和房间灯，指数 32）+ 淡淡的滑痕条纹；看上去和榻榻米一眼分开。冰块：颜色和不透明度随视线穿过冰的路径长度加深（厚度 / cos），两层视差裂纹在冰体内部。冰槽两端各一盏烘焙下照面光（110 W、0.5 m，往里收 0.9 m）。**冰与雪差两档值**：冰都在室内（雪在室外），本轮沙盒里没有同屏比较的机位，没有单独验证。 |
+| 二阶段：舱口封冰 | 原来读成“格子地砖”的原因：已连接舱口的透视膜（透明、后画）画在冰上面，障子格透出来。修法：封冰材质写深度（`_ZWrite`，只在封冰上开），膜被冰盖住；封冰按 0.7 m 厚的冰块算颜色和不透明度（云状包裹体），霜边保留；冰下隐约透出的门框颜色取**实际包围它的门框**（红门框 = 朱红，固定门框 = Navy），不会在固定门上假造红框。 |
+| 二阶段：结冰 / 融开形变 | 由 melt-tune 的 `IceBlock` 负责（封冰在开口里收缩、冰块从边缘融并塌下、最后五分之一轻微颤动、裂纹线），本线不改玩法代码；外观层给了裂纹 / 汽团用的 SnowInn 粒子材质（`SteamSystem.SteamMaterial` = `MAT_Art_SnowInn_MeltEffects`，`IceBlock.SetEffectsMaterial` 拷它）。 |
+| 二阶段：出汽 | lead 定：先沿地面冲进房间 1–1.5 m 再上升。`SnowInnSteamPresenter`：贴地 0.3 m 发射、宽 0.55 门宽、初速 2.2–2.8 m/s、速度上限曲线前 0.45 s 约 2.4 m/s 然后几乎停住、升力前 20 % 寿命为 0 后才加上，团块长大 0.7 → 1.9 倍；冷灰、软粒子。侧视截图 `r4/melt/melt_side.jpg`：汽贴地越过舱口再升起。合成嘶声（SteamMeltAudio）保留。 |
+| 二阶段：商店截图视角 | 每个沙盒加一张人眼 1.65 m 视角：`store_yard`（Art）、`store_door`（TwoFace）、`store_melt`（Melt，出汽中）、`store_ice`（Ice）。 |
+| 文档概念图路径 | §0 开头改了：`Screenshots/` 不入库，原长图在任何工作区都已不存在，写明重渲脚本和现存的三张方向图。 |
+| 帧时尖峰 | 开发构建窗口模式（1600 × 1000，开垂直同步）实测：**不是着色器首次编译**。证据：每帧把所有 SnowInn 材质（含粒子 / 线条顶点格式）画一次的预热对尖峰没有任何影响（Melt 4 次 A/B）。查到一个真原因：melt-tune 的 `SteamMeltAudio` 五段合成音在第一次播放时才生成（共约 47 ms），落在冰开始响 / 碎裂那几帧；`Rendering/SnowInnMeltPrewarm`（有蒸汽的关卡由外观层挂上）在开局生成后，50 ms（冰碎）和 33 ms 两个尖峰消失。剩下：连接那一帧 33–67 ms = 透视膜立方体图整张拍（已知设计）；Melt 出汽后约 1 s 那一帧 49–66 ms，帧号固定、与着色器无关，在玩法侧（建议用 Profiler 查 `IceBlock` / 粒子），没改。之前的 114–196 ms 这次没再出现（最大 83 ms，预热音频后最大 66 ms）。 |
+| Greybox 出汽是青色？ | main 上新的 `GreyboxSteamPresenter`：Editor 里强制 Greybox（`NULLSPACE_STYLE_OVERRIDE`）截图是灰白汽团，没有青色色块；构建（同样强制）里出汽、自动通关 PASS，日志无着色器错误 / FallbackError。构建窗口截不了图，颜色只在 Editor 里看过。我之前 before 图里的青色是 rebase 前旧的灰盒 presenter。 |
+
+做不到 / 没按评审做的：P1-4 行灯降到 80 W（与用户第一轮“提亮”冲突，维持）；低频雪地起伏（见上）；冰与雪同屏两档值没有机位验证。
+截图：`Screenshots/ch6_art/r4/`（`cmp_yard` / `cmp_room` / `cmp_tf` / `cmp_ice` / `cmp_melt` / `steam_r4` / `grey_steam`）。
