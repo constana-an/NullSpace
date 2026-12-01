@@ -31,6 +31,7 @@ namespace NullSpace.Rooms
                 {
                     if (room == null) continue;
                     if (room.ice?.Count > 0 || room.iceFloors?.Count > 0 || room.standingDoors?.Count > 0) return true;
+                    if (room.footprints?.Count > 0) return true; // Ch6 P2 §6
                     if (room.doors != null)
                         foreach (DoorLayout door in room.doors)
                             if (door != null && door.steam) return true;
@@ -48,10 +49,12 @@ namespace NullSpace.Rooms
                     room.ice ??= new List<IceLayout>();
                     room.iceFloors ??= new List<IceFloorLayout>();
                     room.standingDoors ??= new List<StandingDoorLayout>();
+                    room.footprints ??= new List<FootprintLayout>();
                 }
             ValidateSteamAndIce(sockets);
             ValidateIceFloors(sockets);
             ValidateStandingDoors(sockets);
+            ValidateFootprints(); // Ch6 P2 §6.3 (LevelLayoutCh6Footprints.cs)
         }
 
         // ---------------------------------------------------------------- §1.3 steam + ice (W1)

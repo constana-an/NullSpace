@@ -46,6 +46,7 @@ namespace NullSpace.Puzzles
         FoldController m_Fold;
         MirrorSystem m_Mirrors;
         SteamSystem m_Steam;
+        FootprintSystem m_Footprints;
         AnamorphSystem m_Anamorph;
         CutInteraction m_Cut;
         [SerializeField] DoorTraversalController traversal;
@@ -187,6 +188,7 @@ namespace NullSpace.Puzzles
             m_Cut = FindAnyObjectByType<CutInteraction>();
             m_Mirrors = MirrorSystem.Find();
             m_Steam = SteamSystem.Find(); // Ch6 §1 (levels with ice only)
+            m_Footprints = FootprintSystem.Find(); // Ch6 P2 §6 (levels with footprints only)
             m_Anamorph = AnamorphSystem.Find();
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
             if (ending == null) ending = FindAnyObjectByType<EndingDirector>();
@@ -284,6 +286,12 @@ namespace NullSpace.Puzzles
         {
             if (State == PuzzleState.Playing && !m_ResetPending) m_Undo.Push(Capture(kind));
         }
+
+        /// <summary>
+        /// Ch6 P2 §6.5: an Undo restore point for a world change that is not a counted move (ringing the footprint bell).
+        /// Call it right before the change; ignored outside play.
+        /// </summary>
+        public void PushRestorePoint(string kind) => RecordAction(kind);
 
         void RecordRotation(RoomShell room)
         {
@@ -612,6 +620,12 @@ namespace NullSpace.Puzzles
                 if (m_UndoPoint != null) m_Steam.RestoreState(m_UndoPoint.Steam);
                 else m_Steam.ResetAll();
             }
+            // Ch6 P2 §6.5: Reset clears every trail (the ghost lets go); Undo puts back the trails of its point.
+            if (m_Footprints != null)
+            {
+                if (m_UndoPoint != null) m_Footprints.RestoreState(m_UndoPoint.Footprints);
+                else m_Footprints.ResetAll();
+            }
             // Ch5 §2.1.3: Reset makes every figure unreal again; an Undo keeps them (revealing is not an undoable step) and
             // only re-reveals their sockets in the restored graph.
             if (m_Anamorph != null)
@@ -690,6 +704,7 @@ namespace NullSpace.Puzzles
             graph.ResetSockets(graph.Graph.SocketsInZone(zone), m_Initial);
             if (m_Anamorph != null) m_Anamorph.ResetZone(zone); // Ch5 §2.1.3: the zone's figures unreal again
             if (m_Steam != null) m_Steam.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 §1.4: the zone's ice
+            if (m_Footprints != null) m_Footprints.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §6.5
             foreach (MovableBody body in MovableBody.All)
                 if (body != null && body.HomeRoom != null && graph.ZoneOfRoom(body.HomeRoom.RoomId) == zone)
                     body.ResetToInitial();
@@ -751,6 +766,7 @@ namespace NullSpace.Puzzles
             if (m_Layout != null) snapshot.ValidateMechanics(m_Layout); // Ch5 v2 lists: throws before anything changes
             snapshot.Apply(graph, MovableBody.All, m_Initial);
             if (m_Steam != null) m_Steam.ApplyMelted(snapshot.melted); // Ch6 §1.4 (v4); boxes keep their saved poses
+            if (m_Footprints != null) m_Footprints.ApplySaved(snapshot.footprints); // Ch6 P2 §6.5
             if (m_Mirrors != null) m_Mirrors.ApplyYaws(snapshot.MirrorYaws(m_Layout));
             if (m_Anamorph != null) m_Anamorph.ApplyRealFigures(snapshot.figures); // Ch5 §2.3 (v2): graph follows the figures
             if (m_Night != null) m_Night.Apply(snapshot); // Ch5 night §4.8: time, stars, latches restored (not a switch)

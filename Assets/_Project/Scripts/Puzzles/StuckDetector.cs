@@ -294,7 +294,8 @@ namespace NullSpace.Puzzles
             || (m_Traversal != null && m_Traversal.IsTransitioning)
             || (m_Rotation != null && m_Rotation.Mode == RotateMode.Rotating)
             || m_Player.InStasis || !m_Player.IsGrounded || GamePause.IsPaused
-            || MovableBody.AnySliding; // Ch6 §2.4: a box sliding on ice is not a settled state
+            || MovableBody.AnySliding // Ch6 §2.4: a box sliding on ice is not a settled state
+            || FootprintSystem.AnyActive; // Ch6 P2 §6.5: recording / replaying footprints
 
         void Update()
         {

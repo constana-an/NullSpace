@@ -275,7 +275,8 @@ namespace NullSpace.Puzzles
             || (m_Traversal != null && m_Traversal.IsTransitioning)
             || (m_Rotation != null && m_Rotation.Mode == RotateMode.Rotating)
             || m_Player.InStasis || !m_Player.IsGrounded || GamePause.IsPaused
-            || MovableBody.AnySliding; // Ch6 §2.4: a box sliding on ice is not a settled state
+            || MovableBody.AnySliding // Ch6 §2.4: a box sliding on ice is not a settled state
+            || FootprintSystem.AnyActive; // Ch6 P2 §6.5: recording / replaying footprints
 
         void Update()
         {
@@ -334,6 +335,8 @@ namespace NullSpace.Puzzles
             NightDirector.Active?.Record(snapshot); // Ch5 night §4.8: time, lit stars, latched sources
             SteamSystem steam = SteamSystem.Find(); // Ch6 §1.4 (v4): melted ice (melting in progress is not saved)
             if (steam != null) snapshot.RecordMelted(steam.CaptureMelted());
+            FootprintSystem footprints = FootprintSystem.Find(); // Ch6 P2 §6.5: settled trails (Busy while active)
+            if (footprints != null) snapshot.RecordFootprints(footprints.CaptureSaved());
             if (!CheckpointStore.Save(snapshot.ToJson()))
             {
                 // Not saved: keep the previous checkpoint as the last one, so standing here (or coming back) retries.

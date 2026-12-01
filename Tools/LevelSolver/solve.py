@@ -38,6 +38,8 @@ def format_move(move):
         return f'box-via {args[0]} {short(args[1])}->{short(args[2]) if args[2] else "<sealed>"}'
     if verb == 'walk':
         return f'walk {args[0]}->{args[1]}'
+    if verb == 'ring':
+        return f'ring {args[0]}'   # Ch6 P2 §6.6: the footprint bell
     if verb == 'box':
         suffix = f' via {short(args[3])}->{short(args[4])}' if len(args) > 3 else ''
         return f'box {args[0]} {args[1]}->{args[2]}' + suffix
@@ -233,11 +235,11 @@ class Level:
                 raise ValueError('model: ch2 sidecars do not combine with chapter 5 data')
             from ch5_model import Ch5Model
             self.ch5 = Ch5Model(self)
-        from ch6_model import Ch6Model, has_ch6_ice
+        from ch6_model import Ch6Model, has_ch6_model
         self.ch6 = None
-        if has_ch6_ice(self.raw):
+        if has_ch6_model(self.raw):
             if self.ch2 or self.ch5:
-                raise ValueError('chapter 6 ice does not combine with ch2 or chapter 5 data (P1)')
+                raise ValueError('chapter 6 ice / footprints do not combine with ch2 or chapter 5 data (P1)')
             self.ch6 = Ch6Model(self)
 
     # ---- Chapter 4 zones (Ch4_BigLevel_Systems_Design.md section 0; RoomGraph.cs is the reference) ----
@@ -685,6 +687,8 @@ class Level:
 
     def powered(self, state):
         key = state.poses, self.light_edges(state), state.cuts, state.boxes
+        if self.ch6:
+            key = key + (getattr(state, 'held', frozenset()),)   # Ch6 P2 §6.6: footprint replays hold plates
         latched = getattr(state, 'latched', frozenset())
         if latched or (self.ch5 and self.ch5.night):
             key = key + self.beam_context(state) + (latched,)
@@ -710,6 +714,8 @@ class Level:
                     active.add(pid)
         if self.ch2:
             active = {pid for pid in active if pid not in self.ch2.plate_frames or self.ch2.plate_up(state, pid)}
+        if self.ch6:
+            active |= self.ch6.held_plates(state)   # Ch6 P2 §6.6
         return frozenset(active)
 
     def traversable(self, state, a, b, body='player', size=0, moving_box=None):
@@ -866,6 +872,10 @@ def parse_forbid(spec, level):
                              and short(parts[-1]) in {short(s) for s in move[2:4] if s}) or (
                              move[0] == 'box' and len(move) == 6 and (len(parts) == 2 or move[1] == parts[1])
                              and short(parts[-1]) in {short(s) for s in move[4:6]})
+    if verb == 'ring':   # Ch6 P2 §6.6: ring or ring:TRAIL
+        if len(parts) > 2 or (len(parts) == 2 and (not level.ch6 or parts[1] not in level.ch6.trails)):
+            raise ValueError('Use ring or ring:TRAIL (a footprints id)')
+        return lambda move: move[0] == 'ring' and (len(parts) == 1 or move[1] == parts[1])
     if verb == 'zone-reset':
         if len(parts) > 2 or (len(parts) == 2 and parts[1] not in level.zone_index):
             raise ValueError('Use zone-reset or zone-reset:ZONE')

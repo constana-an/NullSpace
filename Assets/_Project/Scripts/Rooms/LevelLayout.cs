@@ -819,6 +819,8 @@ namespace NullSpace.Rooms
         public List<IceFloorLayout> iceFloors = new List<IceFloorLayout>();
         /// <summary>Ch6 §3.3 free-standing two-faced doors. Empty / missing = none.</summary>
         public List<StandingDoorLayout> standingDoors = new List<StandingDoorLayout>();
+        /// <summary>Ch6 P2 §6.3 footprint trails (stone lantern + end plate + snow). Empty / missing = none.</summary>
+        public List<FootprintLayout> footprints = new List<FootprintLayout>();
 
         /// <summary>Ch5 §1: the room lists scale levels (SCALE mode works in it).</summary>
         public bool IsScalable => scale != null && scale.IsPresent;

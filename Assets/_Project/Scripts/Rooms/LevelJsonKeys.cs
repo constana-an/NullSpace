@@ -21,7 +21,7 @@ namespace NullSpace.Rooms
         };
 
         // Ch6_Mechanics_Contract §1.3 / §2.3 / §3.3 (P0: keys only; the values are LevelLayout.ValidateCh6's)
-        static readonly string[] s_Ch6Keys = { "\"ice\"", "\"iceFloors\"", "\"standingDoors\"" };
+        static readonly string[] s_Ch6Keys = { "\"ice\"", "\"iceFloors\"", "\"standingDoors\"", "\"footprints\"" };
 
         static readonly string[] Vector = { "x", "y", "z" };
         static readonly string[] ScaleKeys = { "levels", "initial" };
@@ -48,6 +48,9 @@ namespace NullSpace.Rooms
         static readonly string[] IceKeys = { "id", "seal", "center", "size", "meltFrom" };
         static readonly string[] IceFloorKeys = { "id", "face", "center", "size" };
         static readonly string[] StandingDoorKeys = { "id", "center", "facing", "front", "back" };
+        // Ch6 P2 §6.3 footprints in the snow
+        static readonly string[] FootprintKeys = { "id", "lantern", "plate", "snow" };
+        static readonly string[] FootprintSnowKeys = { "center", "size" };
         static readonly string[] StandingDoorFaceKeys =
             { "socketId", "kind", "type", "enabled", "discovered", "powered", "passes", "maxObjectSize" };
 
@@ -195,6 +198,14 @@ namespace NullSpace.Rooms
                 Vec(o, "center", where);
                 foreach (string face in new[] { "front", "back" })
                     if (o.Get(face) is Obj f) Keys(f, $"{where} {face}", StandingDoorFaceKeys);
+            });
+            RoomEach(room, "footprints", label, "footprints", FootprintKeys, (o, where) =>
+            {
+                Vec(o, "lantern", where);
+                if (!(o.Get("snow") is Obj snow)) return;
+                Keys(snow, where + " snow", FootprintSnowKeys);
+                Vec(snow, "center", where + " snow");
+                Vec(snow, "size", where + " snow");
             });
         }
 
