@@ -183,6 +183,53 @@ namespace NullSpace.Tests.PlayMode
             yield return Tap(m_Keyboard.tabKey);
         }
 
+        static Renderer Film(string socket) =>
+            GameObject.Find("Room_Y/Geometry/Membrane_" + socket).GetComponent<Renderer>();
+
+        /// <summary>
+        /// Issue #63: the through-view cube of a face is captured on the door plane; the other face's film (folded to
+        /// its outer face 0.1 m in front of that camera, shown or hidden per player camera side) must not be in it, or
+        /// the way back through the partner shows the other face's destination (K-1 showed G with the back linked to G,
+        /// G-1 showed K). Every capture on the door's plane, for either face, with the player on either side, renders
+        /// neither film of the door.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ThroughView_CaptureAtAFace_RendersNeitherFilmOfThatDoor([Values(false, true)] bool viaBack)
+        {
+            yield return LoadAndSettle();
+            Assert.IsNotNull(Object.FindAnyObjectByType<NullSpace.Rendering.MembraneThroughView>(), "through-view rig");
+            Renderer front = Film(Front), back = Film(Back);
+            StandingDoorPlane plane = Door.Plane;
+            var seen = new HashSet<string>();
+            var leaks = new List<string>();
+            void OnCapture(RoomShell room, Vector3 pos)
+            {
+                if (room == null || room.RoomId != "Room_Y" || Mathf.Abs(plane.SignedDistance(pos)) > 0.01f) return;
+                seen.Add(pos.ToString("F2"));
+                if (front.enabled) leaks.Add($"front film rendered by the capture at {pos:F2}");
+                if (back.enabled) leaks.Add($"back film rendered by the capture at {pos:F2}");
+            }
+            NullSpace.Rendering.MembraneThroughView.CaptureStarting += OnCapture;
+            try
+            {
+                int n = Traversal.TraversalCount;
+                if (viaBack) yield return AroundEast(toBack: true);
+                // Linking the back face changes its film: the yard's cubes (K-1's view of Y-1) are re-captured.
+                yield return LinkBackToG();
+                yield return WaitSeconds(0.6f);
+                // Into K (through the front) / G (through the back), then onto the far face's side of the door plane
+                // (K / G lie across it, z = 0): the player camera shows that face's film, the case the user saw.
+                yield return WalkThrough(new Vector3(0f, 0f, viaBack ? 3f : -3f), n + 1);
+                Assert.AreEqual(viaBack ? "Room_G" : "Room_K", RoomName);
+                yield return WalkTo(new Vector3(viaBack ? -32f : 30f, 0f, viaBack ? 0.9f : -0.6f), 0.3f);
+                yield return WaitSeconds(1f);
+            }
+            finally { NullSpace.Rendering.MembraneThroughView.CaptureStarting -= OnCapture; }
+            Assert.Greater(seen.Count, 0, "a cube was captured on the door plane");
+            Assert.IsEmpty(leaks, string.Join("\n", leaks));
+            Assert.IsTrue(front.enabled || back.enabled, "the films are back after the capture");
+        }
+
         // ---- W3b: boxes ----
 
         readonly List<GameObject> m_Made = new List<GameObject>();
