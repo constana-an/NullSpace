@@ -1,0 +1,69 @@
+"""SnowInn_v1 palette (ArtBible/Chapter6_SnowInn_Direction.md §2). Keys -> display (sRGB) colour + emission.
+
+Vertex colour = sRGB albedo bytes (SHD_SnowInn_Compiled linearises); alpha = emission strength / EMIT_MAX (the shader
+adds albedo x alpha x EMIT_MAX on top of the baked light; Cycles uses the same emission when baking).
+Signal Red only on reconfigurable frames and the rotation axis disc; Japanese small objects are indigo.
+"""
+
+EMIT_MAX = 8.0
+
+HEX = {
+    # architecture
+    "plaster": "#E6D8C3",       # warm ivory plaster (walls)
+    "plaster_out": "#D9CDBA",   # outside plaster, a touch darker
+    "wood": "#3A2A24",          # posts, nageshi, eaves (Navy-brown)
+    "wood_l": "#6B4B38",        # rails, engawa boards, sills
+    "wood_m": "#4E3A2E",        # ceiling coffer frames
+    "coffer": "#C9A982",        # coffer panels
+    "tatami": "#BFB27E",
+    "heri": "#2E3326",          # tatami border cloth
+    "paper": "#EFE3CE",         # shoji paper seen from inside (faint glow)
+    "lattice": "#4A3426",       # shoji kumiko
+    "shoji_out": "#FFC27A",     # shoji seen from outside at dusk (amber, emissive)
+    "stone": "#5A5870",
+    "stone_d": "#454359",
+    "plinth": "#4D4A5E",
+    "snow": "#CFCFEA",          # lilac-ivory snow
+    "snow_shade": "#B9B8DA",
+    "ice": "#A9C4DE",
+    "roof_edge": "#2A211D",
+    # props
+    "indigo": "#2F3566",        # cushions, noren, umbrellas: the chapter's "red substitute"
+    "navy": "#1F2A3C",
+    "amber": "#FFC27A",         # lamps (emissive)
+    "ember": "#FF7A3A",
+    "ash": "#6E6A70",
+    "needle": "#1C2738",
+    "bark": "#3A2A24",
+    "mountain": "#3A4378",
+    "water": "#24405A",
+    "bamboo": "#5F6B47",
+    "red": "#C8322B",           # ONLY the rotation axis disc here (door frames are gameplay renderers)
+    "scroll": "#E8E0CC",
+    "black": "#16141C",
+}
+
+# emission strength (Cycles units) per key; everything else 0
+EMIT = {
+    "shoji_out": 1.6,
+    "amber": 3.0,
+    "ember": 6.0,
+    "paper": 0.12,
+}
+
+
+def srgb(key):
+    h = HEX[key].lstrip("#")
+    return tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+
+def emit(key):
+    return EMIT.get(key, 0.0)
+
+
+def lin(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def linear(key):
+    return tuple(lin(c) for c in srgb(key))

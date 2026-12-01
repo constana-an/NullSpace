@@ -137,3 +137,34 @@ Unity 侧对应：现有的三档量化光照着色器（`SHD_Stylized_Flat`）�
 仍然不足：
 - 概念图是 Blender Cycles，不是 Unity 实时画面；Unity 里的三档量化光照会更"平"，需要试样确认。
 - 客房里的冷色月光比较弱，只在窗边看得出来。
+
+## 9. 进度：阶段 1 风格样板（2026-11-30，美术线 `ch6-art`）
+
+**做了什么**
+- 新风格 `SnowInn_v1`（`Scripts/Editor/SnowInnLevelStyle.cs`）：先跑 Greybox 的 Decorate（门框、膜、门牌、EXIT、站立门的透视膜 `StandingDoorThroughView` 都保留），再换上 Blender 编译的房间壳和室外。只在 `LevelStyles.json` 登记了 `Sandbox_SnowInn_Art_01`；三个机制沙盒未接。
+- Blender 编译器 `Tools/Blender/ch6/inn/`（`compile_level.sh <levelId>`；按哈希跳过最新的资产，改了关卡 JSON 或编译脚本会报 STALE 并回落灰盒）：
+  - 房间 `compile_inn_room.py`：灰泥墙、柱、长押、踢脚、格天井 + 梁、一块块独立的榻榻米（地面舱口处挖开）、障子窗、床之间（台、挂轴、花瓶、床柱）、地炉 + 铁壶、靛蓝坐垫、行灯；可旋转房间的安全带面画平（不起浮雕），轴墙加障子带。
+  - 室外 `compile_inn_exterior.py`：近 / 中 / 远三圈雪地、筑地墙 + 雪帽、竹篱、石灯笼（带点光）、松、岩、雪堆、踏脚石、孤门雪帽；两层旅馆立面（柱、障子窗、二楼栏杆、入口靛蓝暖帘、带雪唇的歇山屋顶），东侧露天温泉（岩圈、水面、浴屋），西侧茶屋，22 座远山。
+  - 光照用 Cycles 烘焙（直接 + 间接，Metal GPU）+ OIDN 降噪，存成 EXR；顶点色作反照率和自发光。房间 1024 图集（22–29 纹素/m），室外 2048（15 纹素/m）。烘焙时间：客房 42 s、立方体 56 s、室外 81 s。资产总量：室外 12 MB、立方体 1.6 MB、客房 2.7 MB。
+- Unity 侧：手写着色器 `SHD_SnowInn_Compiled`（顶点色 × 烘焙光 + 自发光，带雾）、`SHD_SnowInn_Sky`（黄昏渐变天空）、`SHD_SnowInn_Band`（安全带：近乎透明的靛蓝薄涂，拒绝旋转时仍闪红）、`SHD_SnowInn_Particle`（雪、汽）。
+  - 门框：可重连 = 朱漆红，固定 = Navy。膜：未连接 = 灰障子纸，已连接 = 琥珀障子。本关有站立门，所以已连接的膜由透视膜接管。
+  - 月光：北面低角度冷光 #C9B8F2，软阴影，只照玩法物体。另有三色环境光和线性雾。Volume：ACES、暖色 bloom、轻暗角。
+  - 粒子：飘雪是世界系向下，只在院子上空，不进房间；温泉 5 个出汽点按世界系向上冒汽。
+- 共享贴图（Blender 生成）：`Art/Textures/SnowInn/TEX_SnowInn_{Shoji,Flake,Steam}.png`。
+
+**截图**：`Screenshots/ch6_art/`
+- 院子看旅馆：`yard_01_s.png`、`yard_02_s.png`
+- 带窗客房：`room_window_s.png`、`room_toko_s.png`
+- 立方体旋转前后：`cube_before_s.png`、`cube_after_s.png`
+- 概念与实机对照：`compare_{1_yard,2_room,3_cube}.jpg`
+- 原图在 `raw/`，概念重渲染在 `concept/`
+
+**和概念图的差距（待用户审图）**
+- 院子：天空的玫瑰色只在地平线一角，概念是整片粉紫；温泉和蒸汽在侧面，不在主视线里；旅馆立面偏暗、偏灰褐；雪地偏灰紫，不够亮。
+- 客房：整体偏暗、偏橙，概念更亮、更中性；窗外的雪景被玻璃和远处筑地墙挡住，读不出雪院。
+- 立方体：轴心圆盘是 1.2 m 实心红盘（Greybox 尺寸），亮度暗，没有概念里的 Navy 圆环；旋转后原南墙变地面，安全带的木线在地面上读成"格子"。
+- 飘雪近处的雪片偶尔会显成圆点（已调小）。
+
+**未做**
+- 帧时只在 Editor 里看过，没在 macOS 构建里量。
+- 三个机制沙盒、冰 / 冰面 / 蒸汽 / 双面门的外观属于阶段 2。

@@ -1,0 +1,74 @@
+{
+  "levelId": "Sandbox_SnowInn_Art_01",
+  "playerSpawn": {
+    "position": { "x": -1.5, "y": 0.0, "z": -6.0 },
+    "yawDegrees": 8.0
+  },
+  "rooms": [
+    {
+      "roomId": "Room_Y",
+      "type": "Exterior",
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 18.0, "y": 6.0, "z": 16.0 },
+      "wallThickness": 0.2,
+      "ceiling": false,
+      "doors": [],
+      "standingDoors": [
+        {
+          "id": "TF_Y_1",
+          "center": { "x": -1.0, "y": 0.0, "z": 0.5 },
+          "facing": "North",
+          "front": { "socketId": "Socket_Y_01", "kind": "Fixed" },
+          "back": { "socketId": "Socket_Y_02", "kind": "Reconfigurable", "type": "Standard" }
+        }
+      ],
+      "fixtures": [
+        { "id": "Yard_Wall_N", "type": "Block", "center": { "x": 0.0, "y": 1.1, "z": 7.84 }, "size": { "x": 17.98, "y": 2.2, "z": 0.3 } },
+        { "id": "Yard_Wall_S", "type": "Block", "center": { "x": 0.0, "y": 1.1, "z": -7.84 }, "size": { "x": 17.98, "y": 2.2, "z": 0.3 } },
+        { "id": "Yard_Fence_E", "type": "Block", "center": { "x": 8.84, "y": 0.9, "z": 0.0 }, "size": { "x": 0.3, "y": 1.8, "z": 15.36 } },
+        { "id": "Yard_Wall_W", "type": "Block", "center": { "x": -8.84, "y": 1.1, "z": 0.0 }, "size": { "x": 0.3, "y": 2.2, "z": 15.36 } },
+        { "id": "Lantern_1", "type": "Block", "center": { "x": 4.6, "y": 0.9, "z": 3.4 }, "size": { "x": 0.7, "y": 1.8, "z": 0.7 } },
+        { "id": "Lantern_2", "type": "Block", "center": { "x": -6.2, "y": 0.9, "z": -3.6 }, "size": { "x": 0.7, "y": 1.8, "z": 0.7 } },
+        { "id": "Pine_1", "type": "Block", "center": { "x": -6.6, "y": 1.5, "z": 5.4 }, "size": { "x": 0.6, "y": 3.0, "z": 0.6 } },
+        { "id": "Pine_2", "type": "Block", "center": { "x": 6.4, "y": 1.5, "z": -5.2 }, "size": { "x": 0.6, "y": 3.0, "z": 0.6 } },
+        { "id": "Rock_1", "type": "Block", "center": { "x": 5.6, "y": 0.35, "z": 5.8 }, "size": { "x": 1.6, "y": 0.7, "z": 1.2 } }
+      ]
+    },
+    {
+      "roomId": "Room_G",
+      "position": { "x": 0.0, "y": 1.4, "z": 12.85 },
+      "size": { "x": 10.0, "y": 4.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_G_01", "wall": "West", "offset": -1.6, "kind": "Fixed" },
+        { "socketId": "Socket_G_02", "wall": "East", "offset": 1.6, "kind": "Reconfigurable", "discovered": true }
+      ],
+      "windows": [
+        { "wall": "South", "offset": 0.6, "elevation": 0.6, "width": 5.4, "height": 1.65 }
+      ],
+      "fixtures": [
+        { "id": "Toko", "type": "Block", "center": { "x": -3.4, "y": 0.1, "z": 3.4 }, "size": { "x": 2.6, "y": 0.2, "z": 1.1 } }
+      ]
+    },
+    {
+      "roomId": "Room_C",
+      "position": { "x": 0.0, "y": -40.0, "z": 0.0 },
+      "size": { "x": 8.0, "y": 8.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "rotation": { "allowedAxes": ["X"], "initialQuarterTurns": 0, "safetyMargin": 0.4 },
+      "doors": [
+        { "socketId": "Socket_C_01", "wall": "South", "offset": 0.0, "kind": "Reconfigurable" },
+        { "socketId": "Socket_C_02", "wall": "Floor", "offset": -1.4, "offsetZ": 1.9, "up": "South", "kind": "Reconfigurable" }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_Y_01", "b": "Socket_G_01" },
+    { "a": "Socket_Y_02", "b": "Socket_C_01" }
+  ],
+  "goal": { "roomId": "Room_G", "center": { "x": 2.6, "y": 0.0, "z": -1.6 }, "size": { "x": 1.6, "y": 1.0, "z": 1.4 } },
+  "signs": [],
+  "interactables": []
+}
