@@ -20,6 +20,19 @@ namespace NullSpace.Puzzles
         public Vector3 LookFrom { get; private set; }
         public Vector3 LookTo { get; private set; }
         public float FieldOfView { get; private set; }
+        /// <summary>This shot's glide after its cut (s); afterwards its framing is held.</summary>
+        public float Glide { get; private set; } = GlideSeconds;
+        /// <summary>The night ending (the outro's night music).</summary>
+        public bool IsNight { get; private set; }
+        /// <summary>
+        /// c5-p0 P1-1: an optional short second shot in another room. Around <see cref="CodaCutAt"/> the picture dips to
+        /// black again (<see cref="CodaDipSeconds"/> out, <see cref="FadeInSeconds"/> in) and cuts to it; it glides over
+        /// its own <see cref="Glide"/> and holds. Null = one shot.
+        /// </summary>
+        public StagedOutroShot Coda { get; private set; }
+        /// <summary>Seconds into the outro of the cut to <see cref="Coda"/> (black exactly then).</summary>
+        public float CodaCutAt { get; private set; }
+        public const float CodaDipSeconds = 0.6f;
 
         /// <summary>The player's view fades out until the cut at <see cref="CutSeconds"/>, then the shot fades in.</summary>
         public const float CutSeconds = 0.7f, FadeInSeconds = 0.9f;
@@ -41,14 +54,30 @@ namespace NullSpace.Puzzles
 
         /// <summary>
         /// Night under the hall's dome (H1): from the south-east corner, diagonally up the obelisk to its lit star
-        /// coffers.
+        /// coffers. c5-p0 P1-1 (user 2026-11-30): now only the night ending's short coda after <see cref="MonumentNight"/>.
+        /// </summary>
+        public static readonly StagedOutroShot MonumentNightHall = new StagedOutroShot
+        {
+            Name = "monument-night-hall", RoomId = "Room_H1", IsNight = true,
+            EyeFrom = new Vector3(12f, 2f, -12f), EyeTo = new Vector3(11.4f, 2f, -11.4f),
+            LookFrom = new Vector3(-2f, 9f, 2f), LookTo = new Vector3(-1.4f, 12f, 1.4f),
+            FieldOfView = 80f, Glide = 5f
+        };
+
+        /// <summary>
+        /// c5-p0 P1-1 (user 2026-11-30): the night ending's main shot is in the cenotaph (N5), where it was solved: from
+        /// high in the sphere's south-east, a slow push in across the star disc to the sarcophagus and the lit arc of the
+        /// sphere wall behind them (BoulleeNightFinale has lit it by now). The disc and the sarcophagus stay in the upper
+        /// two thirds, above the chapter 5 lower-third result bar. Then the short coda in the hall
+        /// (<see cref="MonumentNightHall"/>).
         /// </summary>
         public static readonly StagedOutroShot MonumentNight = new StagedOutroShot
         {
-            Name = "monument-night", RoomId = "Room_H1",
-            EyeFrom = new Vector3(12f, 2f, -12f), EyeTo = new Vector3(11f, 2f, -11f),
-            LookFrom = new Vector3(-2f, 9f, 2f), LookTo = new Vector3(-1f, 13.5f, 1f),
-            FieldOfView = 80f
+            Name = "monument-night", RoomId = "Room_N5", IsNight = true,
+            EyeFrom = new Vector3(9f, 10.6f, 89.6f), EyeTo = new Vector3(7.2f, 10.2f, 91.6f),
+            LookFrom = new Vector3(0f, 6.6f, 99.5f), LookTo = new Vector3(-1.2f, 6.4f, 101.5f),
+            FieldOfView = 72f,
+            Coda = MonumentNightHall, CodaCutAt = CutSeconds + GlideSeconds + CodaDipSeconds,
         };
 
         /// <summary>The level's own ending shot for the level time it ends in; null = the generic overview.</summary>
@@ -60,10 +89,32 @@ namespace NullSpace.Puzzles
             ? Smooth(Mathf.Clamp01(t / CutSeconds))
             : 1f - Smooth(Mathf.Clamp01((t - CutSeconds) / FadeInSeconds));
 
-        /// <summary>The camera at <paramref name="t"/> seconds, at or after the cut (pure).</summary>
+        /// <summary>Black over the picture at <paramref name="t"/> seconds, with the coda's dip (pure).</summary>
+        public float Fade(float t)
+        {
+            float f = FadeAt(t);
+            if (Coda == null) return f;
+            if (t < CodaCutAt) return Mathf.Max(f, Smooth(Mathf.Clamp01((t - (CodaCutAt - CodaDipSeconds)) / CodaDipSeconds)));
+            return Mathf.Max(f, 1f - Smooth(Mathf.Clamp01((t - CodaCutAt) / FadeInSeconds)));
+        }
+
+        /// <summary>The shot on screen at <paramref name="t"/> seconds (this one, or its coda after the second cut).</summary>
+        public StagedOutroShot ShotAt(float t) => Coda != null && t >= CodaCutAt ? Coda : this;
+
+        /// <summary>Where the whole sequence ends up held (its last shot's end of glide).</summary>
+        public StagedOutroShot Last => Coda != null ? Coda : this;
+
+        /// <summary>Seconds into the outro when the last glide ends.</summary>
+        public float EndSeconds => Coda != null ? CodaCutAt + Coda.Glide : CutSeconds + Glide;
+
+        /// <summary>The lens at <paramref name="t"/> seconds, at or after the first cut.</summary>
+        public float FieldOfViewAt(float t) => ShotAt(t).FieldOfView;
+
+        /// <summary>The camera at <paramref name="t"/> seconds, at or after the cut (pure; the coda after its own cut).</summary>
         public Pose PoseAt(float t)
         {
-            float s = Smooth(Mathf.Clamp01((t - CutSeconds) / GlideSeconds));
+            if (Coda != null && t >= CodaCutAt) return Coda.PoseAt(t - CodaCutAt + CutSeconds);
+            float s = Smooth(Mathf.Clamp01((t - CutSeconds) / Glide));
             Vector3 eye = Vector3.Lerp(EyeFrom, EyeTo, s);
             return new Pose(eye, Quaternion.LookRotation(Vector3.Lerp(LookFrom, LookTo, s) - eye, Vector3.up));
         }

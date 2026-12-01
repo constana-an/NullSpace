@@ -46,6 +46,15 @@ namespace NullSpace.Rendering
 
         public static readonly int ArcId = Shader.PropertyToID("_BoulleeFinaleArc");
 
+        /// <summary>
+        /// c5-p0 P1-2: raised once per show when the light's reach arrives at the sarcophagus (<see cref="NearSeconds"/>),
+        /// just before it runs out to the sphere wall: the music's full night cadence starts here.
+        /// </summary>
+        public static event Action<BoulleeNightFinale> ReachedSarcophagus;
+        /// <summary>Shows that raised <see cref="ReachedSarcophagus"/> since the scene loaded (tests).</summary>
+        public int CadenceCues { get; private set; }
+        bool m_CadenceCued;
+
         /// <summary>Raised once when the show has played out (<see cref="Seconds"/> after the night goal).</summary>
         public static event Action<BoulleeNightFinale> Finished;
 
@@ -95,6 +104,7 @@ namespace NullSpace.Rendering
         {
             m_Time = 0f;
             m_Finished = false;
+            m_CadenceCued = false;
             NightFinaleShow.Hold(this);
             m_Held = true;
             Apply();
@@ -115,6 +125,7 @@ namespace NullSpace.Rendering
             ReleaseHold();
             m_Time = -1f;
             m_Finished = false;
+            m_CadenceCued = false;
             Apply();
         }
 
@@ -159,6 +170,12 @@ namespace NullSpace.Rendering
             if (m_Time < 0f) return;
             m_Time += GameClock.UnscaledDeltaTime;   // the completion may pause time; the show still plays (GameClock: = unscaled in the game, the fixed step in a fixed-step test run)
             Apply();
+            if (!m_CadenceCued && m_Time >= NearSeconds)
+            {
+                m_CadenceCued = true;
+                CadenceCues++;
+                ReachedSarcophagus?.Invoke(this);
+            }
             if (!m_Finished && m_Time >= Seconds)
             {
                 m_Finished = true;

@@ -39,12 +39,41 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(0f, StagedOutroShot.FadeAt(ChapterOutroDirector.MoveSeconds));
             foreach (StagedOutroShot shot in new[] { StagedOutroShot.MonumentDay, StagedOutroShot.MonumentNight })
             {
-                float end = StagedOutroShot.CutSeconds + StagedOutroShot.GlideSeconds;
-                Assert.Less(Vector3.Distance(shot.EyeTo, shot.PoseAt(end).position), 1e-4f);
+                float end = shot.EndSeconds;
+                Assert.Less(Vector3.Distance(shot.Last.EyeTo, shot.PoseAt(end).position), 1e-4f);
                 Assert.Less(Quaternion.Angle(shot.PoseAt(end).rotation, shot.PoseAt(end + 5f).rotation), 0.01f);
                 for (float t = StagedOutroShot.CutSeconds; t < end; t += 1f / 60f)
+                {
+                    if (shot.Coda != null && t < shot.CodaCutAt && t + 1f / 60f >= shot.CodaCutAt) continue; // the coda's cut (on black)
                     Assert.Less(Quaternion.Angle(shot.PoseAt(t).rotation, shot.PoseAt(t + 1f / 60f).rotation), 0.2f, shot.Name);
+                }
             }
+        }
+
+        /// <summary>c5-p0 P1-1: the night ending is N5 (glide, then held under the band), then a dip to black and the
+        /// short hall coda; the day ending is unchanged (one shot in the hall).</summary>
+        [Test]
+        public void NightEnding_N5ThenAShortHallCoda_CutOnBlack_DayUnchanged()
+        {
+            StagedOutroShot night = StagedOutroShot.MonumentNight, day = StagedOutroShot.MonumentDay;
+            Assert.AreEqual("Room_N5", night.RoomId);
+            Assert.IsTrue(night.IsNight);
+            Assert.AreSame(StagedOutroShot.MonumentNightHall, night.Coda);
+            Assert.AreEqual("Room_H1", night.Coda.RoomId);
+            Assert.Less(night.Coda.Glide, night.Glide, "the hall is only a coda");
+            Assert.GreaterOrEqual(night.CodaCutAt - StagedOutroShot.CodaDipSeconds, StagedOutroShot.CutSeconds + night.Glide - 1e-4f,
+                "N5's glide plays out before the dip");
+            Assert.AreEqual(1f, night.Fade(night.CodaCutAt), 1e-5f, "black at the coda's cut");
+            Assert.AreEqual(0f, night.Fade(ChapterOutroDirector.MoveSeconds), 1e-5f, "the picture is up when the band comes");
+            Assert.AreEqual(0f, night.Fade(night.CodaCutAt + StagedOutroShot.FadeInSeconds + 0.01f), 1e-5f);
+            Assert.AreSame(night, night.ShotAt(night.CodaCutAt - 0.01f));
+            Assert.AreSame(night.Coda, night.ShotAt(night.CodaCutAt));
+            Assert.Less(Vector3.Distance(night.Coda.EyeFrom, night.PoseAt(night.CodaCutAt).position), 1e-4f);
+            Assert.AreEqual(night.Coda.FieldOfView, night.FieldOfViewAt(night.CodaCutAt + 1f));
+            Assert.IsNull(day.Coda);
+            Assert.IsFalse(day.IsNight);
+            Assert.AreEqual(StagedOutroShot.CutSeconds + StagedOutroShot.GlideSeconds, day.EndSeconds, 1e-5f);
+            for (float t = 0f; t < 20f; t += 0.05f) Assert.AreEqual(StagedOutroShot.FadeAt(t), day.Fade(t), 1e-6f);
         }
 
         [Test]

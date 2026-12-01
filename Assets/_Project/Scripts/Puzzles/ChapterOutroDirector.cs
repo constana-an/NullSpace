@@ -62,7 +62,7 @@ namespace NullSpace.Puzzles
         /// <summary>The staged shot being played; null during the generic overview.</summary>
         public StagedOutroShot Shot { get; private set; }
         /// <summary>Black over the picture: the dip around a staged shot's cut, always 0 in the generic overview.</summary>
-        public float FadeAlpha => IsPlaying && Shot != null ? StagedOutroShot.FadeAt(Seconds) : 0f;
+        public float FadeAlpha => IsPlaying && Shot != null ? Shot.Fade(Seconds) : 0f;
 
         /// <summary>
         /// True for the last level of a chapter in the sequence, outside the 06-style ending, unless the comfort
@@ -100,9 +100,10 @@ namespace NullSpace.Puzzles
                 // One room, so its culling set stays on (it follows the camera); no bounds, no longer far clip.
                 m_Culling = null;
                 ShowDomeClosed(shot.RoomId);
+                if (shot.Coda != null) ShowDomeClosed(shot.Coda.RoomId);
                 Seconds = 0f;
                 IsPlaying = true;
-                StartOutroAudio(shot.Name == "monument-night");
+                StartOutroAudio(shot.IsNight);
                 Debug.Log($"[ChapterOutro] Begin shot={shot.Name}");
                 return true;
             }
@@ -188,7 +189,7 @@ namespace NullSpace.Puzzles
                 bool cut = Seconds >= StagedOutroShot.CutSeconds;
                 Pose staged = cut ? Shot.PoseAt(Seconds) : new Pose(m_Start, m_StartRotation);
                 m_Camera.transform.SetPositionAndRotation(staged.position, staged.rotation);
-                m_Camera.fieldOfView = cut ? Shot.FieldOfView : m_StartFieldOfView;
+                m_Camera.fieldOfView = cut ? Shot.FieldOfViewAt(Seconds) : m_StartFieldOfView;
                 return;
             }
             Pose pose = PoseAt(m_Start, m_StartRotation, m_Feet, m_Focus, m_Radius, m_Heading, Seconds, out float fovBlend);

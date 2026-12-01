@@ -458,6 +458,8 @@ namespace NullSpace.Puzzles
                     else CheckGoals();
                     break;
                 case PuzzleState.Complete:
+                    // c5-p0 P1-1: a staged outro with a coda dips to black again under the result band
+                    if (m_Outro != null && m_Outro.IsPlaying && m_Outro.Shot != null) FadeAlpha = m_Outro.FadeAlpha;
                     if (m_ResetPending) BeginReset(fromBlack: true);
                     break;
                 case PuzzleState.Resetting:

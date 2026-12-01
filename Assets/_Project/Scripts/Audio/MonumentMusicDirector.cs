@@ -47,8 +47,16 @@ namespace NullSpace.Audio
             Wing3,
             CenotaphArrival,
             NightfallPrelude,
-            AllStarsConverged
+            /// <summary>c5-p0 P1-2: the fifth night star, a short gathering figure (no longer the full cadence).</summary>
+            AllStarsConverged,
+            /// <summary>c5-p0 P1-2: the full night cadence, when the N5 finale's light reaches the sarcophagus and runs to the wall.</summary>
+            NightCadence
         }
+
+        /// <summary>Full night cadences started since the scene loaded (tests: one per finale show, never stacked).</summary>
+        public int NightCadenceCount { get; private set; }
+        /// <summary>The last motif started (tests / logs).</summary>
+        public string LastMotif { get; private set; } = "";
 
         readonly struct ChordSpec
         {
@@ -181,6 +189,16 @@ namespace NullSpace.Audio
             }
             NightDirector.StarLit += OnStarLit;
             NightDirector.NightFell += OnNightFell;
+            BoulleeNightFinale.ReachedSarcophagus += OnFinaleReachedSarcophagus;
+        }
+
+        /// <summary>c5-p0 P1-2: the N5 finale's light arrives at the sarcophagus: the full cadence (once per show; the show
+        /// raises it once, and a pause does not re-raise it).</summary>
+        void OnFinaleReachedSarcophagus(BoulleeNightFinale _)
+        {
+            NightCadenceCount++;
+            m_NoteQueue.Clear(); // the cadence is the music now: no leftover phrase notes under it
+            PlayMotif(MotifKind.NightCadence, 0.38f);
         }
 
         void Start()
@@ -207,6 +225,7 @@ namespace NullSpace.Audio
         {
             NightDirector.StarLit -= OnStarLit;
             NightDirector.NightFell -= OnNightFell;
+            BoulleeNightFinale.ReachedSarcophagus -= OnFinaleReachedSarcophagus;
             if (m_Puzzle != null) m_Puzzle.PuzzleReset -= OnPuzzleReset;
             if (Active == this) Active = null;
             foreach (AudioClip c in m_Palettes.Values) if (c != null) Destroy(c);
@@ -397,6 +416,7 @@ namespace NullSpace.Audio
 
         void PlayMotif(MotifKind kind, float level)
         {
+            LastMotif = kind.ToString();
             if (HasChamberBank())
             {
                 ScheduleChamberMotif(kind, level);
@@ -472,7 +492,15 @@ namespace NullSpace.Audio
                     QueueVoice(2.85f, SoundId.MonumentPianoA4, PianoA4Hz, 493.88f, gain * 0.76f, -0.08f, 0.02f, 3.8f, 1.2f);
                     break;
 
-                default: // AllStarsConverged
+                case MotifKind.AllStarsConverged:
+                    // c5-p0 P1-2: the fifth star only gathers (a rising figure that stays open); the cadence is N5's
+                    QueueVoice(0.0f, SoundId.MonumentCelloD2, CelloD2Hz, 55.00f, gain * 0.80f, 0f, 1.0f, 1.8f, 1.4f);
+                    QueueVoice(0.30f, SoundId.MonumentHarpD4, HarpD4Hz, 329.63f, gain * 0.74f, -0.24f, 0.02f, 2.4f, 1.0f);
+                    QueueVoice(0.70f, SoundId.MonumentPianoA4, PianoA4Hz, 440.00f, gain * 0.76f, 0.20f, 0.02f, 2.6f, 1.1f);
+                    QueueVoice(1.10f, SoundId.MonumentHarpA4, HarpA4Hz, 493.88f, gain * 0.70f, 0f, 0.02f, 2.6f, 1.0f);
+                    break;
+
+                default: // NightCadence: the full cadence (formerly the fifth star's)
                     QueueVoice(0.0f, SoundId.MonumentCelloD2, CelloD2Hz, 55.00f, gain * 0.98f, 0f, 1.4f, 3.4f, 1.8f);
                     QueueVoice(0.15f, SoundId.MonumentOrganFs3, OrganFs3Hz, 164.81f, gain * 0.56f, -0.14f, 1.5f, 3.4f, 1.8f);
                     QueueVoice(0.25f, SoundId.MonumentBowedCymbal, 1f, 1.02f, gain * 0.38f, 0f, 1.4f, 2.8f, 2.0f);
@@ -1213,6 +1241,7 @@ namespace NullSpace.Audio
                 MotifKind.Wing3             => (new[] { 146.83f, 220.00f, 293.66f, 369.99f, 587.33f }, 0.34f, 5.4f),
                 MotifKind.CenotaphArrival   => (new[] { 146.83f, 220.00f, 369.99f, 440.00f }, 0.48f, 5.2f),
                 MotifKind.NightfallPrelude  => (new[] { 110.00f, 164.81f, 246.94f }, 0.60f, 4.8f),
+                MotifKind.AllStarsConverged => (new[] { 110.00f, 220.00f, 329.63f }, 0.38f, 3.6f),   // P1-2: short, open (the full cadence is 5.6 s)
                 _                           => (new[] { 110.00f, 164.81f, 220.00f, 277.18f, 329.63f }, 0.40f, 5.6f),
             };
             int frames = Mathf.CeilToInt(spec.dur * SampleRate);
