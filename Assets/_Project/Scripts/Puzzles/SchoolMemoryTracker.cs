@@ -27,6 +27,7 @@ namespace NullSpace.Puzzles
         SchoolTapeRecorder m_Recorder;
         SchoolTap m_Tap;
         SchoolGoalNet[] m_Nets;
+        int m_ResetDabs, m_ResetCatches;
         int m_KnownCatches;
         float m_ScanTimer;
         AudioSource m_Audio;
@@ -56,7 +57,9 @@ namespace NullSpace.Puzzles
         void OnPuzzleReset()
         {
             m_Found.Clear();
-            m_KnownCatches = 0;
+            m_ResetDabs = m_Chalk != null ? m_Chalk.DabCount : 0;
+            m_ResetCatches = m_KnownCatches = TotalCatches();
+            if (m_Audio != null) m_Audio.Stop();
         }
 
         void ResolveProps()
@@ -71,31 +74,41 @@ namespace NullSpace.Puzzles
 
         void Update()
         {
+            if (Time.deltaTime <= 0f) return;
             m_ScanTimer -= Time.deltaTime;
             if (m_ScanTimer > 0f) return;
             m_ScanTimer = 0.2f;
+            ScanProps();
+        }
 
-            if (m_Chalk != null && m_Chalk.DabCount > 0) Discover("chalk", "school.memory.chalk");
+        void ScanProps()
+        {
+            if (m_Chalk != null && m_Chalk.DabCount > m_ResetDabs) Discover("chalk", "school.memory.chalk");
             if (m_Cabinet != null && m_Cabinet.IsOpen) Discover("specimen", "school.memory.specimen");
             if (m_Window != null && m_Window.IsOpen) Discover("window", "school.memory.window");
             if (m_Recorder != null && m_Recorder.IsPlaying) Discover("recorder", "school.memory.recorder");
             if (m_Tap != null && m_Tap.IsRunning) Discover("tap", "school.memory.tap");
 
-            if (m_Nets != null && m_Nets.Length > 0)
+            int total = TotalCatches();
+            if (total > m_KnownCatches)
             {
-                int total = 0;
-                for (int i = 0; i < m_Nets.Length; i++)
-                    if (m_Nets[i] != null) total += m_Nets[i].Catches;
-                if (total > m_KnownCatches)
+                m_KnownCatches = total;
+                if (!Discover("goal", "school.memory.goal"))
                 {
-                    m_KnownCatches = total;
-                    if (!Discover("goal", "school.memory.goal"))
-                    {
-                        int goalNum = total; m_Hud?.ShowInfoToast(() => UiText.Get("school.yard.goal", goalNum), 2.5f);
-                        PlayChime(1.18f);
-                    }
+                    int goalNum = total - m_ResetCatches;
+                    m_Hud?.ShowInfoToast(() => UiText.Get("school.yard.goal", goalNum), 2.5f);
+                    PlayChime(1.18f);
                 }
             }
+        }
+
+        int TotalCatches()
+        {
+            int total = 0;
+            if (m_Nets != null)
+                foreach (SchoolGoalNet net in m_Nets)
+                    if (net != null) total += net.Catches;
+            return total;
         }
 
         bool Discover(string id, string labelKey)

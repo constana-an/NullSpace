@@ -45,7 +45,9 @@ namespace NullSpace.Puzzles
         AudioSource m_OutroSource;
         AudioClip m_OutroClip;
         AudioSource[] m_OutroVoices;
+        float[] m_OutroVoiceGains;
         bool m_OutroNight, m_OutroSchool, m_OutroPaused, m_CutCuePlayed, m_OutroHasChamber;
+        bool m_OutroDucking;
         int m_OutroStep;
         float m_OutroGain;
 
@@ -328,6 +330,7 @@ namespace NullSpace.Puzzles
         {
             if (m_OutroVoices != null) return;
             m_OutroVoices = new AudioSource[8];
+            m_OutroVoiceGains = new float[m_OutroVoices.Length];
             for (int i = 0; i < m_OutroVoices.Length; i++)
             {
                 var go = new GameObject($"OutroChamberVoice_{i}");
@@ -361,13 +364,16 @@ namespace NullSpace.Puzzles
 
             float duckT = Mathf.Clamp01(Seconds / 1.5f);
             float duck = Mathf.Lerp(1f, 0.22f, duckT);
+            m_OutroDucking = true;
             AudioBus.SetDuck(AudioBusId.Music, duck);
             AudioBus.SetDuck(AudioBusId.Ambient, duck);
 
-            float musicSetting = GameSettings.MasterVolume * GameSettings.MusicVolume;
             m_OutroGain = Mathf.Clamp01((Seconds - 0.35f) / 1.8f);
             float padMax = m_OutroHasChamber ? 0.24f : 0.40f;
+            float musicSetting = OutroMusicSetting;
             m_OutroSource.volume = padMax * m_OutroGain * musicSetting;
+            for (int i = 0; i < m_OutroVoices.Length; i++)
+                if (m_OutroVoices[i] != null) m_OutroVoices[i].volume = m_OutroVoiceGains[i] * musicSetting;
 
             if (m_OutroSchool)
             {
@@ -375,25 +381,25 @@ namespace NullSpace.Puzzles
                 if (m_OutroStep == 0 && Seconds >= 0.2f)
                 {
                     m_OutroStep = 1;
-                    PlayOutroVoice(0, SoundId.MonumentCelloD2, 87.31f / 73.42f, 0.24f * musicSetting, -0.10f);
-                    PlayOutroVoice(1, SoundId.MonumentPianoA3, 261.63f / 220.00f, 0.24f * musicSetting, -0.18f);
-                    PlayOutroVoice(2, SoundId.MonumentHarpA4, 349.23f / 437.50f, 0.22f * musicSetting, 0.16f);
+                    PlayOutroVoice(0, SoundId.MonumentCelloD2, 87.31f / 73.42f, 0.24f, -0.10f);
+                    PlayOutroVoice(1, SoundId.MonumentPianoA3, 261.63f / 220.00f, 0.24f, -0.18f);
+                    PlayOutroVoice(2, SoundId.MonumentHarpA4, 349.23f / 437.50f, 0.22f, 0.16f);
                 }
                 else if (m_OutroStep == 1 && Seconds >= 1.25f)
                 {
                     m_OutroStep = 2;
-                    PlayOutroVoice(3, SoundId.MonumentPianoA4, 440.00f / 440.00f, 0.25f * musicSetting, -0.12f);
+                    PlayOutroVoice(3, SoundId.MonumentPianoA4, 440.00f / 440.00f, 0.25f, -0.12f);
                 }
                 else if (m_OutroStep == 2 && Seconds >= 2.25f)
                 {
                     m_OutroStep = 3;
-                    PlayOutroVoice(4, SoundId.MonumentHarpA4, 523.25f / 437.50f, 0.24f * musicSetting, 0.22f);
+                    PlayOutroVoice(4, SoundId.MonumentHarpA4, 523.25f / 437.50f, 0.24f, 0.22f);
                 }
                 else if (m_OutroStep == 3 && Seconds >= 3.35f)
                 {
                     m_OutroStep = 4;
-                    PlayOutroVoice(5, SoundId.MonumentTubularBell, 349.23f / 392.00f, 0.18f * musicSetting, 0f);
-                    PlayOutroVoice(6, SoundId.MonumentPianoA4, 659.25f / 440.00f, 0.22f * musicSetting, 0.08f);
+                    PlayOutroVoice(5, SoundId.MonumentTubularBell, 349.23f / 392.00f, 0.18f, 0f);
+                    PlayOutroVoice(6, SoundId.MonumentPianoA4, 659.25f / 440.00f, 0.22f, 0.08f);
                 }
                 return;
             }
@@ -415,57 +421,59 @@ namespace NullSpace.Puzzles
                 m_OutroStep = 1;
                 if (m_OutroNight)
                 {
-                    PlayOutroVoice(0, SoundId.MonumentCelloD2, 55.00f / 73.42f, 0.32f * musicSetting, -0.10f);
-                    PlayOutroVoice(1, SoundId.MonumentOrganFs3, 164.81f / 185.00f, 0.18f * musicSetting, 0.10f);
-                    PlayOutroVoice(2, SoundId.MonumentBowedCymbal, 0.94f, 0.14f * musicSetting, 0f);
-                    PlayOutroVoice(3, SoundId.MonumentPianoA3, 1f, 0.28f * musicSetting, -0.22f);
+                    PlayOutroVoice(0, SoundId.MonumentCelloD2, 55.00f / 73.42f, 0.32f, -0.10f);
+                    PlayOutroVoice(1, SoundId.MonumentOrganFs3, 164.81f / 185.00f, 0.18f, 0.10f);
+                    PlayOutroVoice(2, SoundId.MonumentBowedCymbal, 0.94f, 0.14f, 0f);
+                    PlayOutroVoice(3, SoundId.MonumentPianoA3, 1f, 0.28f, -0.22f);
                 }
                 else
                 {
-                    PlayOutroVoice(0, SoundId.MonumentCelloD2, 1f, 0.32f * musicSetting, -0.10f);
-                    PlayOutroVoice(1, SoundId.MonumentOrganFs3, 1f, 0.18f * musicSetting, 0.10f);
-                    PlayOutroVoice(2, SoundId.MonumentTubularBell, 293.66f / 392.00f, 0.20f * musicSetting, 0f);
-                    PlayOutroVoice(3, SoundId.MonumentPianoA3, 293.66f / 220.00f, 0.28f * musicSetting, -0.20f);
+                    PlayOutroVoice(0, SoundId.MonumentCelloD2, 1f, 0.32f, -0.10f);
+                    PlayOutroVoice(1, SoundId.MonumentOrganFs3, 1f, 0.18f, 0.10f);
+                    PlayOutroVoice(2, SoundId.MonumentTubularBell, 293.66f / 392.00f, 0.20f, 0f);
+                    PlayOutroVoice(3, SoundId.MonumentPianoA3, 293.66f / 220.00f, 0.28f, -0.20f);
                 }
             }
             else if (m_OutroStep == 1 && Seconds >= 1.95f)
             {
                 m_OutroStep = 2;
                 float ratio = m_OutroNight ? 329.63f / 440.00f : 1f; // E4 night vs A3 day
-                PlayOutroVoice(4, m_OutroNight ? SoundId.MonumentPianoA4 : SoundId.MonumentPianoA3, ratio, 0.27f * musicSetting, 0.24f);
+                PlayOutroVoice(4, m_OutroNight ? SoundId.MonumentPianoA4 : SoundId.MonumentPianoA3, ratio, 0.27f, 0.24f);
             }
             else if (m_OutroStep == 2 && Seconds >= 3.20f)
             {
                 m_OutroStep = 3;
                 float hz = m_OutroNight ? 493.88f : 329.63f; // B4 night vs E4 day
-                PlayOutroVoice(5, SoundId.MonumentHarpA4, hz / 437.50f, 0.25f * musicSetting, -0.28f);
+                PlayOutroVoice(5, SoundId.MonumentHarpA4, hz / 437.50f, 0.25f, -0.28f);
             }
             else if (m_OutroStep == 3 && Seconds >= 4.45f)
             {
                 m_OutroStep = 4;
                 float hz = m_OutroNight ? 554.37f : 369.99f; // C#5 night vs F#4 day
-                PlayOutroVoice(6, SoundId.MonumentPianoA4, hz / 440.00f, 0.28f * musicSetting, 0.16f);
+                PlayOutroVoice(6, SoundId.MonumentPianoA4, hz / 440.00f, 0.28f, 0.16f);
             }
             else if (m_OutroStep == 4 && Seconds >= 5.85f)
             {
                 m_OutroStep = 5;
                 float hz = m_OutroNight ? 440.00f : 440.00f;
-                PlayOutroVoice(4, SoundId.MonumentHarpA4, hz / 437.50f, 0.26f * musicSetting, -0.14f);
+                PlayOutroVoice(4, SoundId.MonumentHarpA4, hz / 437.50f, 0.26f, -0.14f);
             }
             else if (m_OutroStep == 5 && Seconds >= 7.30f)
             {
                 m_OutroStep = 6;
                 float hz = m_OutroNight ? 659.25f : 587.33f; // E5 night vs D5 day
-                PlayOutroVoice(5, SoundId.MonumentHarpA4, hz / 437.50f, 0.26f * musicSetting, 0.22f);
+                PlayOutroVoice(5, SoundId.MonumentHarpA4, hz / 437.50f, 0.26f, 0.22f);
             }
             else if (m_OutroStep == 6 && Seconds >= 8.75f)
             {
                 m_OutroStep = 7;
                 float hz = m_OutroNight ? 440.00f : 369.99f;
-                PlayOutroVoice(7, SoundId.MonumentTubularBell, hz / 392.00f, 0.22f * musicSetting, 0f);
-                PlayOutroVoice(3, SoundId.MonumentPianoA4, m_OutroNight ? 1f : 440.00f / 440.00f, 0.25f * musicSetting, 0f);
+                PlayOutroVoice(7, SoundId.MonumentTubularBell, hz / 392.00f, 0.22f, 0f);
+                PlayOutroVoice(3, SoundId.MonumentPianoA4, m_OutroNight ? 1f : 440.00f / 440.00f, 0.25f, 0f);
             }
         }
+
+        static float OutroMusicSetting => GameSettings.MasterVolume * GameSettings.MusicVolume;
 
         void PlayOutroVoice(int slot, SoundId id, float pitch, float volume, float pan)
         {
@@ -477,28 +485,27 @@ namespace NullSpace.Puzzles
             src.clip = clip;
             src.pitch = Mathf.Clamp(pitch, 0.55f, 1.85f);
             src.panStereo = Mathf.Clamp(pan, -0.6f, 0.6f);
-            src.volume = volume;
+            m_OutroVoiceGains[slot] = volume;
+            src.volume = volume * OutroMusicSetting;
             src.Play();
         }
 
         void StopOutroAudio()
         {
             m_OutroSchool = false;
-            if (m_OutroSource != null && m_OutroSource.isPlaying) m_OutroSource.Stop();
+            if (m_OutroSource != null) m_OutroSource.Stop();
             if (m_OutroVoices != null)
-                foreach (AudioSource v in m_OutroVoices) if (v != null && v.isPlaying) v.Stop();
+                foreach (AudioSource v in m_OutroVoices) if (v != null) v.Stop();
             m_OutroPaused = false;
-            if (Shot != null)
+            if (m_OutroDucking)
             {
+                m_OutroDucking = false;
                 AudioBus.SetDuck(AudioBusId.Music, 1f);
                 AudioBus.SetDuck(AudioBusId.Ambient, 1f);
             }
         }
 
-        /// <summary>
-        /// Non-melodic seamless 8 s stereo harmonic pad for Ch5 staged outro: aligned with <see cref="MonumentMusicDirector"/>'s
-        /// D-day / A-night tonal centres so completion chimes flow directly into the monument outro.
-        /// </summary>
+        /// <summary>Seamless 8 s stereo F-major pad for the chapter 4 school outro.</summary>
         static AudioClip SynthesizeSchoolOutroPad()
         {
             const int rate = 44100;
@@ -528,6 +535,10 @@ namespace NullSpace.Puzzles
             return clip;
         }
 
+        /// <summary>
+        /// Non-melodic seamless 8 s stereo harmonic pad for Ch5 staged outro: aligned with <see cref="MonumentMusicDirector"/>'s
+        /// D-day / A-night tonal centres so completion chimes flow directly into the monument outro.
+        /// </summary>
         static AudioClip SynthesizeMonumentOutroPad(bool night)
         {
             const int rate = 44100;

@@ -25,6 +25,8 @@ namespace NullSpace.Puzzles
         RoomGraphManager m_Graph;
         ZoneProgress m_Progress;
         PuzzleDirector m_Puzzle;
+        GameObject m_Rig;
+        Material m_RimMaterial;
         Light m_Glow;
         MeshRenderer[] m_Rim;
         AudioSource m_Chime;
@@ -51,6 +53,8 @@ namespace NullSpace.Puzzles
             if (m_Puzzle != null) m_Puzzle.PuzzleReset -= OnPuzzleReset;
             if (m_Chime != null) AudioBus.Unregister(m_Chime);
             if (m_Clip != null) Destroy(m_Clip);
+            if (m_RimMaterial != null) Destroy(m_RimMaterial);
+            if (m_Rig != null) Destroy(m_Rig);
         }
 
         void OnPuzzleReset()
@@ -58,6 +62,7 @@ namespace NullSpace.Puzzles
             m_Spent = false;
             m_Left = 0f;
             SetVisual(0f);
+            if (m_Chime != null) m_Chime.Stop();
         }
 
         void BuildRig()
@@ -68,7 +73,7 @@ namespace NullSpace.Puzzles
                 if (r != null && r.RoomId == "Room_304") { r304 = r; break; }
             if (r304 == null) return;
 
-            var root = new GameObject("SchoolBridgeCue_304Window");
+            var root = m_Rig = new GameObject("SchoolBridgeCue_304Window");
             root.transform.SetParent(r304.transform, false);
             root.transform.localPosition = WindowCentreLocal + Vector3.forward * 0.18f;
 
@@ -91,7 +96,7 @@ namespace NullSpace.Puzzles
             Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
             if (unlit != null)
             {
-                var mat = new Material(unlit);
+                var mat = m_RimMaterial = new Material(unlit);
                 mat.SetColor(ColorId, RimRest);
                 const float bar = 0.09f;
                 float hw = WindowSize.x * 0.5f, hh = WindowSize.y * 0.5f;
@@ -123,7 +128,9 @@ namespace NullSpace.Puzzles
 
         void Update()
         {
-            if (!m_Spent && m_Graph != null && m_Progress != null && m_Graph.PlayerRoom != null)
+            if (Time.deltaTime <= 0f) return;
+            bool playing = m_Puzzle == null || (m_Puzzle.State == PuzzleState.Playing && !m_Puzzle.ResetPending);
+            if (playing && !m_Spent && m_Graph != null && m_Progress != null && m_Graph.PlayerRoom != null)
             {
                 string rid = m_Graph.PlayerRoom.RoomId;
                 if ((rid == "Room_BR3" || rid == "Room_N3G") && m_Progress.LightReached("E") && !m_Progress.LightReached("C"))

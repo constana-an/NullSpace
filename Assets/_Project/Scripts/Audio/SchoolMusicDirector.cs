@@ -184,6 +184,7 @@ namespace NullSpace.Audio
         {
             if (m_Puzzle != null) m_Puzzle.PuzzleReset -= OnReset;
             if (Active == this) Active = null;
+            if (m_MotifSource != null) AudioBus.Unregister(m_MotifSource);
             foreach (AudioClip c in m_Palettes.Values) if (c != null) Destroy(c);
             foreach (AudioClip c in m_Motifs.Values) if (c != null) Destroy(c);
             m_Palettes.Clear();
@@ -201,12 +202,12 @@ namespace NullSpace.Audio
             m_ChordTimer = 1.4f;
             m_PhraseTimer = 2.8f;
             m_Queue.Clear();
-            if (m_MotifSource != null && m_MotifSource.isPlaying) m_MotifSource.Stop();
+            if (m_MotifSource != null) m_MotifSource.Stop();
             foreach (Voice v in m_Voices)
             {
                 v.Active = false;
                 v.StealLeft = 0f;
-                if (v.Source != null && v.Source.isPlaying) v.Source.Stop();
+                if (v.Source != null) v.Source.Stop();
             }
         }
 
@@ -240,7 +241,13 @@ namespace NullSpace.Audio
 
             string roomId = m_Graph != null && m_Graph.PlayerRoom != null ? m_Graph.PlayerRoom.RoomId : null;
             string zone = roomId != null ? m_Graph.ZoneOfRoom(roomId) : "A";
-            int reached = m_Progress != null ? m_Progress.ReachedZones().Count : 0;
+            int reached = 0;
+            if (m_Progress != null)
+            {
+                IReadOnlyList<string> zones = m_Progress.Zones;
+                for (int i = 0; i < zones.Count; i++)
+                    if (m_Progress.LightReached(zones[i])) reached++;
+            }
             bool lobbyLit = m_Progress != null && m_Progress.LightReached("L");
             bool inYard = roomId == "Room_YARD" || roomId == "Room_GATE";
 
@@ -304,7 +311,7 @@ namespace NullSpace.Audio
         void ResolveReferences(float dt)
         {
             m_FindCooldown -= dt;
-            if (m_FindCooldown > 0f && m_Graph != null) return;
+            if (m_FindCooldown > 0f) return;
             m_FindCooldown = 0.5f;
             if (m_Graph == null) m_Graph = FindAnyObjectByType<RoomGraphManager>();
             if (m_Progress == null) m_Progress = FindAnyObjectByType<ZoneProgress>();
@@ -478,7 +485,7 @@ namespace NullSpace.Audio
             }
             if (m_MotifSource == null) return;
             AudioClip clip = GetMotifClip(kind);
-            m_MotifSource.volume = gain * AudioBus.Effective(AudioBusId.Music);
+            AudioBus.Register(m_MotifSource, AudioBusId.Music, gain);
             m_MotifSource.PlayOneShot(clip);
         }
 
