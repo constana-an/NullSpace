@@ -318,3 +318,20 @@ lead：冰地板仍读成“浅蓝灰瓷砖”（榻榻米格线和缘布透出�
 ## 15. 后处理 profile（2026-12-01）
 
 `MAT_Art_SnowInn_Volume.asset` 的 4 个覆盖组件（Tonemapping / Bloom / ColorAdjustments / Vignette）原来用 `p.Add<T>` 加上却没存成子资产，存盘是 4 条 `{fileID: 0}`，构建后处理还报一条 URP `VolumeProfileOverridesAnalytic` 空引用。**r1–r5 的截图和那之前的构建都是 profile 没生效的状态（tonemapping = None、无曝光 / bloom / 暗角）**。修复（`Override<T>` 写成子资产 + 生成前清空项）后，**r6 起才是真 Neutral + 曝光 +0.3 + bloom 0.4 + 暗角 0.22**，整体亮一档（`Screenshots/ch6_art/r6vol/cmp_yard01.jpg`）；用户选保留修好后的画面，不调曝光。
+
+## 16. ⑥ 脚印 / ⑦ 障子的雪宿外观（2026-12-01）
+
+- 登记 `Sandbox_SnowInn_Footprints_01`、`Sandbox_SnowInn_Shoji_01` 为 SnowInn_v1，房间已编译。
+- **雪院模式**（`compile_inn_room.py`）：有 `footprints` 的房间编译成围合雪院——地面一整片平雪（y = 0，脚印画在上面）、墙脚低雪堆、四面是旅馆外立面（石基、木柱、灰泥、约一半房间亮着的障子窗）、0.8 m 挑檐（高过跳跃、无碰撞）、不画天花板（天花板仍是碰撞，看到的是天空）。光：月光从上方的冷色面光 + 少量窗前暖光 + 石灯；全亮一圈窗时雪被洗成橙色，所以只亮一半。脚印石灯由壳画，灰盒石灯的石 / 火渲染器隐藏（碰撞体和铃保留，铃改青铜色），起步圈改浅石灰色。
+- **脚印**（`Rendering/SnowInnFootprintPresenter` + `SHD_SnowInn_Footprint`）：每个脚印一片贴地四边形，脚形遮罩转成高度场（凹坑 + 挤出的雪边），由主光和一束固定斜光照亮，2× 乘法混合（0.5 = 不变，四边形边缘不可见）。录制时浅，重放压下 0.18 s 变深变暗。不做透明度淡出，远处也看得见。声音沿用灰盒的合成占位。
+- **障子**（`Rendering/SnowInnShojiPresenter` + `SHD_SnowInn_ShojiPaper`）：暗时是被房间照亮的象牙色纸；点亮 0.45 s 渐变成琥珀色发光纸，热点朝向灯座上的行灯，纸纹斑驳，组子在光里是深色线。背后的剪影画在纸里（最多 8 个）：门是一圈门框，箱子是实心；按 `ShojiOutline.Distance` 越远越虚越淡；注视发现时门框闪红。点亮时纸前一盏暖色点光源。灰盒的组子渲染器隐藏（着色器画），框 / 灯座 / 行灯木件深木色，行灯纸发光。
+- **手里的行灯**（`Rendering/SnowInnHeldLamp`）：拿在手里时只缩放 / 平移子物体（×0.5，往右下边上移），根节点位置不动（玩法和测试读的是根）。
+- **门膜透视**：两个沙盒的已连接门膜都显示对面房间。修了一个 Editor 里加法生成时的问题：`ThroughViewSetup.Install` 新建的对象会落进当前活动场景（如 Prototype_01），之后的关卡因“场景里已有 view”而不再安装；现在对象移进关卡自己的场景，检查也只认本场景的 view（批处理 / 构建不受影响）。
+- 对比图：`Screenshots/ch6_art/p2/after/cmp_footprints.jpg`、`cmp_shoji.jpg`（灰盒 → 雪宿，同机位）。
+
+### 16.1 第二轮（lead 评审，2026-12-01）
+
+- **障子剪影是谜题信息，先保证可读**：剪影改用固定的近黑色（`_Shadow` (0.13, 0.08, 0.09)），不再给发光纸乘一层淡色；门框是 0.18 m 宽的矩形环，比组子（2.2 cm）宽得多。`Distance` 0 → 4 m：虚化门 5 → 35 mm、箱子 8 → 60 mm；浓度门 1 → 0.82、箱子 1 → 0.78。着色器再乘 1.25 并截到 1，所以浓淡主要看边缘虚化，最远处仍接近全黑。
+- 引擎内验证 `Screenshots/ch6_art/p2/r2/verify/s.jpg`（约 5 m 机位）：左上为实际距离的门，右上为强制 4 m 的门，左下为强制满值的发现闪红，右下为强制 4 m 的箱子（箱子那张的机位更近）。
+- **脚印**：遮罩从四个分开的圆斑改成一整片鞋底轮廓（脚跟、收窄的足弓、前掌平滑相连），边缘清晰；着色器采样 mip 0。
+- 对比图：`Screenshots/ch6_art/p2/r2/cmp_shoji_r2.jpg`、`cmp_footprints_r2.jpg`。

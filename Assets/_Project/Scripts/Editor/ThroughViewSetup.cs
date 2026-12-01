@@ -89,6 +89,9 @@ namespace NullSpace.EditorTools
         {
             ctx.Graph.MembraneOpen = open;
             var view = new GameObject(MembraneThroughView.ObjectName).AddComponent<MembraneThroughView>();
+            // the generator may build additively (an Editor with another scene active): keep the view in the level's scene
+            if (ctx.Graph != null && view.gameObject.scene != ctx.Graph.gameObject.scene)
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(view.gameObject, ctx.Graph.gameObject.scene);
             view.Graph = ctx.Graph;
             view.Mode = MembraneThroughView.CaptureMode.PartnerDoor;
             view.CubeSize = CubeSize;
