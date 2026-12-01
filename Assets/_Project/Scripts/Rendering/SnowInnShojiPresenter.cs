@@ -119,8 +119,11 @@ namespace NullSpace.Rendering
                 ShojiOutline o = p.Outlines[i];
                 float d = Mathf.Max(0f, o.Distance);
                 bool door = o.Kind == ShojiOutlineKind.Door;
-                float blur = 0.012f + d * (door ? 0.04f : 0.09f);         // near = crisp, 4 m back = soft (a door frame stays a frame)
-                float dark = Mathf.Lerp(0.95f, 0.45f, Mathf.Clamp01(d / 4f));
+                // lead r2: a door must read as a frame from 5 m even at the farthest - the blur stays well under the
+                // 0.18 m ring and the darkness never drops below 0.8; distance still grades it (near = crisp and black)
+                float t = Mathf.Clamp01(d / 4f);
+                float blur = door ? Mathf.Lerp(0.005f, 0.035f, t) : Mathf.Lerp(0.008f, 0.06f, t);
+                float dark = Mathf.Lerp(1f, door ? 0.82f : 0.78f, t);
                 float flash = 0f;
                 if (m_FlashUntil.TryGetValue(o.TargetId ?? "", out float until) && Time.time < until)
                     flash = Mathf.PingPong((until - Time.time) * 5f, 1f);

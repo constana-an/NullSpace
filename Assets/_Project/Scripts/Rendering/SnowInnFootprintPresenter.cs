@@ -217,8 +217,9 @@ namespace NullSpace.Rendering
             return mesh;
         }
 
-        /// <summary>A right foot (shape in alpha, soft edge, mipmapped): heel, sole, ball and five toes merged into the ball
-        /// (a boot / tabi print reads better at a distance than five dots).</summary>
+        /// <summary>A right foot (shape in alpha, mipmapped): one connected boot-sole outline - rounded heel, a narrow waist
+        /// on the inner side, a broad forefoot - with a crisp edge. Lead r2: the earlier four separate blobs read as a row of
+        /// dots (a caterpillar) at mid distance; a single sole silhouette reads as a footprint.</summary>
         static Texture2D BuildFootTexture()
         {
             const int w = 32, h = 72;
@@ -227,11 +228,13 @@ namespace NullSpace.Rendering
             for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
-                float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
-                float a = Mathf.Max(Blob(u, v, 0.48f, 0.16f, 0.32f, 0.14f),
-                          Mathf.Max(Blob(u, v, 0.52f, 0.40f, 0.30f, 0.22f),
-                          Mathf.Max(Blob(u, v, 0.56f, 0.64f, 0.40f, 0.16f),
-                                    Blob(u, v, 0.55f, 0.82f, 0.34f, 0.10f))));
+                // metres: x across the foot (+ = outer side), y from the heel (0) to the toe (0.30)
+                float px = ((x + 0.5f) / w - 0.5f) * Width, py = (y + 0.5f) / h * Length;
+                float heel = Ellipse(px, py, -0.004f, 0.052f, 0.043f, 0.048f);
+                float waist = Ellipse(px, py, 0.014f, 0.128f, 0.034f, 0.062f);
+                float fore = Ellipse(px, py, 0.004f, 0.212f, 0.058f, 0.082f);
+                float sd = SMin(SMin(heel, waist, 0.02f), fore, 0.02f);
+                float a = Mathf.Clamp01(0.5f - sd / 0.006f);
                 pixels[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
             }
             tex.SetPixels32(pixels);
@@ -239,10 +242,17 @@ namespace NullSpace.Rendering
             return tex;
         }
 
-        static float Blob(float u, float v, float cx, float cy, float rx, float ry)
+        /// <summary>Approximate signed distance (m) to an ellipse.</summary>
+        static float Ellipse(float x, float y, float cx, float cy, float rx, float ry)
         {
-            float dx = (u - cx) / rx, dy = (v - cy) / ry;
-            return Mathf.Clamp01((1f - Mathf.Sqrt(dx * dx + dy * dy)) * 3f);
+            float dx = (x - cx) / rx, dy = (y - cy) / ry;
+            return (Mathf.Sqrt(dx * dx + dy * dy) - 1f) * Mathf.Min(rx, ry);
+        }
+
+        static float SMin(float a, float b, float k)
+        {
+            float h = Mathf.Clamp01(0.5f + 0.5f * (b - a) / k);
+            return Mathf.Lerp(b, a, h) - k * h * (1f - h);
         }
 
         // ---------------------------------------------------------------- synthesis (placeholders = the greybox sounds)

@@ -748,6 +748,7 @@ namespace NullSpace.EditorTools
             if (system == null) return 0;
             Material paper = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "ShojiPaper", ShojiPaperShader);
             EditorUtility.SetDirty(paper);
+            paper.SetColor("_Shadow", new Color(0.13f, 0.08f, 0.09f));   // lead r2: near-black silhouettes, readable from 5 m
             Material lampPaper = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "LampPaper", ShojiPaperShader);
             lampPaper.SetFloat("_Lit", 1f);
             lampPaper.SetVector("_Cell", new Vector4(0.1f, 0.11f, 0f, 0f));

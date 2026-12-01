@@ -15,7 +15,7 @@ Shader "NullSpace/SHD_SnowInn_ShojiPaper"
         _Lattice ("Kumiko", Color) = (0.22, 0.15, 0.11, 1)
         _Cell ("Lattice cell (m)", Vector) = (0.34, 0.40, 0, 0)
         _Bar ("Bar width (m)", Float) = 0.022
-        _Shadow ("Silhouette colour", Color) = (0.30, 0.16, 0.14, 1)
+        _Shadow ("Silhouette colour", Color) = (0.13, 0.08, 0.09, 1)
         _Flash ("Discovered flash colour", Color) = (0.85, 0.12, 0.10, 1)
         _Lit ("Lit", Range(0, 1)) = 0
         _Hot ("Hotspot (panel-local m: x, y, radius)", Vector) = (0, -0.6, 2.2, 0)
@@ -101,7 +101,7 @@ Shader "NullSpace/SHD_SnowInn_ShojiPaper"
                     float4 r = _Rects[k];
                     float4 info = _Info[k];
                     float sd = RectSD(p, r);
-                    float ring = 0.15;   // a door's frame band
+                    float ring = 0.18;   // a door's frame band (lead r2: a clear dark ring, sharp edges)
                     float d = info.x > 0.5 ? abs(sd + ring * 0.5) - ring * 0.5 : sd;
                     float blur = max(info.y, 0.006);
                     float s = (1 - smoothstep(-blur, blur, d)) * info.z;
@@ -128,7 +128,7 @@ Shader "NullSpace/SHD_SnowInn_ShojiPaper"
                 float hot = 1 - smoothstep(0.0, _Hot.z, length(p - _Hot.xy));
                 half3 glow = _Glow.rgb * _GlowIntensity * (0.45 + 0.75 * hot) * (0.88 + 0.24 * fibre);
                 glow = lerp(glow, glow * 1.25 + 0.08, hot * hot * 0.5);
-                glow = lerp(glow, silCol * glow * 0.55, sil);
+                glow = lerp(glow, silCol * 0.5, saturate(sil * 1.25));   // an absolute dark, not a tint of the glow: readable from 5 m
                 glow = lerp(glow, _Lattice.rgb * 0.5, bar * 0.92);
 
                 half3 col = lerp(dark, glow, _Lit);

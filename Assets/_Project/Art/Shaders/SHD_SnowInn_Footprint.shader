@@ -70,7 +70,7 @@ Shader "NullSpace/SHD_SnowInn_Footprint"
             float Mask(float2 uv)
             {
                 float2 inside = step(0, uv) * step(uv, 1);
-                return SAMPLE_TEXTURE2D_LOD(_MaskTex, sampler_MaskTex, saturate(uv), 1).a * inside.x * inside.y;
+                return SAMPLE_TEXTURE2D_LOD(_MaskTex, sampler_MaskTex, saturate(uv), 0).a * inside.x * inside.y;   // crisp sole outline (r2)
             }
 
             // height: a pressed hollow (deeper toward the heel / ball), plus the snow it pushed up round the edge
