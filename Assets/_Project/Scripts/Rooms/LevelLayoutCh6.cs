@@ -33,6 +33,8 @@ namespace NullSpace.Rooms
                     if (room.ice?.Count > 0 || room.iceFloors?.Count > 0 || room.standingDoors?.Count > 0) return true;
                     if (room.footprints?.Count > 0) return true; // Ch6 P2 §6
                     if (room.lamps?.Count > 0 || room.lampSockets?.Count > 0 || room.shoji?.Count > 0) return true; // Ch6 P2 §7
+                    if (room.platforms?.Count > 0) return true; // Ch6 P2 §8.0
+                    if (room.snowSources?.Count > 0 || room.snowBuckets?.Count > 0) return true; // Ch6 P2 §8
                     if (room.doors != null)
                         foreach (DoorLayout door in room.doors)
                             if (door != null && door.steam) return true;
@@ -55,12 +57,19 @@ namespace NullSpace.Rooms
                     room.lampSockets ??= new List<LampSocketLayout>();
                     room.shoji ??= new List<ShojiLayout>();
                     foreach (LampSocketLayout s in room.lampSockets) if (s != null) s.shoji ??= new List<string>();
+                    room.platforms ??= new List<PlatformLayout>();
+                    foreach (PlatformLayout p in room.platforms) if (p != null) p.stops ??= new List<float>();
+                    room.snowSources ??= new List<SnowSourceLayout>();
+                    room.snowBuckets ??= new List<SnowBucketLayout>();
+                    foreach (SnowBucketLayout b in room.snowBuckets) if (b != null) b.from ??= new List<string>();
                 }
             ValidateSteamAndIce(sockets);
             ValidateIceFloors(sockets);
             ValidateStandingDoors(sockets);
             ValidateFootprints(); // Ch6 P2 §6.3 (LevelLayoutCh6Footprints.cs)
             ValidateShoji(); // Ch6 P2 §7.3 (LevelLayoutCh6Shoji.cs)
+            ValidatePlatforms(); // Ch6 P2 §8.0.3 (LevelLayoutCh6Platforms.cs)
+            ValidateSnow(); // Ch6 P2 §8.3 (LevelLayoutCh6Snow.cs)
         }
 
         // ---------------------------------------------------------------- §1.3 steam + ice (W1)

@@ -65,7 +65,9 @@ namespace NullSpace.Rooms
         /// <summary>Ch6 §2.5: a box in (or sliding towards) this room is still sliding on ice (check filled by W2).</summary>
         BodySliding,
         /// <summary>Ch6 §2.5: the occupant is sliding on ice faster than 0.2 m/s (check filled by W2p).</summary>
-        PlayerSliding
+        PlayerSliding,
+        /// <summary>Ch6 P2 §8.0.6: a moving platform of this room is not standing on its stop (moving or waiting halfway).</summary>
+        PlatformMoving
     }
 
     public enum RotationTransactionState
@@ -195,8 +197,10 @@ namespace NullSpace.Rooms
                 // Ch6 §2.5: after the safety band, before the target pose (P0: both hooks always pass).
                 if (IsPlayerSliding(room, occupant)) return RotationRejection.PlayerSliding;
                 if (IsBodySliding(room)) return RotationRejection.BodySliding;
+                if (IsPlatformMoving(room)) return RotationRejection.PlatformMoving;
                 if (IsTargetPoseBlocked(room, delta, occupant)) return RotationRejection.TargetPoseBlocked;
             }
+            if ((occupants == null || occupants.Count == 0) && IsPlatformMoving(room)) return RotationRejection.PlatformMoving;
 
             s_Passengers.Clear();
             RotationPassengers.CollectIn(room, s_Passengers);
@@ -401,6 +405,14 @@ namespace NullSpace.Rooms
         /// Ch6 §2.5 <see cref="RotationRejection.PlayerSliding"/>: the occupant stands on ice with a horizontal speed
         /// above <see cref="PlayerSlideThreshold"/> (the motor's state, carried in <see cref="RotationOccupant.IceSlideSpeed"/>).
         /// </summary>
+        /// <summary>Ch6 P2 §8.0.6 <see cref="RotationRejection.PlatformMoving"/>: a platform of this shell is off its stop.</summary>
+        static bool IsPlatformMoving(RoomShell room)
+        {
+            foreach (MovingPlatform platform in MovingPlatform.All)
+                if (platform != null && platform.IsMoving && platform.transform.IsChildOf(room.transform)) return true;
+            return false;
+        }
+
         static bool IsPlayerSliding(RoomShell room, RotationOccupant occupant)
         {
             return occupant.IceSlideSpeed > PlayerSlideThreshold;

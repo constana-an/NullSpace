@@ -22,7 +22,8 @@ namespace NullSpace.Rooms
 
         // Ch6_Mechanics_Contract §1.3 / §2.3 / §3.3 (P0: keys only; the values are LevelLayout.ValidateCh6's)
         static readonly string[] s_Ch6Keys = { "\"ice\"", "\"iceFloors\"", "\"standingDoors\"", "\"footprints\"",
-            "\"lamps\"", "\"lampSockets\"", "\"shoji\"" };
+            "\"lamps\"", "\"lampSockets\"", "\"shoji\"", "\"platforms\"",
+            "\"snowSources\"", "\"snowBuckets\"" };
 
         static readonly string[] Vector = { "x", "y", "z" };
         static readonly string[] ScaleKeys = { "levels", "initial" };
@@ -56,6 +57,11 @@ namespace NullSpace.Rooms
         static readonly string[] LampKeys = { "id", "socket", "position", "yaw" };
         static readonly string[] LampSocketKeys = { "id", "position", "shoji" };
         static readonly string[] ShojiKeys = { "id", "wall", "offset", "elevation", "width", "height", "depth", "behind" };
+        // Ch6 P2 §8.0.3 moving platforms
+        static readonly string[] PlatformKeys = { "id", "center", "size", "axis", "stops", "initialStop", "speed", "drivenBy" };
+        // Ch6 P2 §8.3 snow counterweights
+        static readonly string[] SnowSourceKeys = { "id", "socket" };
+        static readonly string[] SnowBucketKeys = { "id", "position", "from", "fillSeconds", "platform", "lever" };
         static readonly string[] StandingDoorFaceKeys =
             { "socketId", "kind", "type", "enabled", "discovered", "powered", "passes", "maxObjectSize" };
 
@@ -217,6 +223,17 @@ namespace NullSpace.Rooms
             RoomEach(room, "lamps", label, "lamp", LampKeys, (o, where) => Vec(o, "position", where));
             RoomEach(room, "lampSockets", label, "lamp socket", LampSocketKeys, (o, where) => Vec(o, "position", where));
             RoomEach(room, "shoji", label, "shoji", ShojiKeys, (o, where) => { });
+            RoomEach(room, "platforms", label, "platform", PlatformKeys, (o, where) =>
+            {
+                Vec(o, "center", where);
+                Vec(o, "size", where);
+            });
+            RoomEach(room, "snowSources", label, "snow source", SnowSourceKeys, (o, where) => { });
+            RoomEach(room, "snowBuckets", label, "snow bucket", SnowBucketKeys, (o, where) =>
+            {
+                Vec(o, "position", where);
+                Vec(o, "lever", where);
+            });
         }
 
         /// <summary>

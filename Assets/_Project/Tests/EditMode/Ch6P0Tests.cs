@@ -118,7 +118,9 @@ namespace NullSpace.Tests.EditMode
             Assert.IsNotEmpty(paths);
             foreach (string path in paths)
             {
-                if (Path.GetFileName(path).StartsWith("Sandbox_SnowInn_", StringComparison.Ordinal)) continue; // ch6 sandboxes
+                string name = Path.GetFileName(path);
+                if (name.StartsWith("Sandbox_SnowInn_", StringComparison.Ordinal)
+                    || name.StartsWith("Sandbox_Platform_", StringComparison.Ordinal)) continue; // ch6 sandboxes
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 Assert.IsFalse(level.HasCh6Data, path);
                 Assert.AreEqual(LevelLayout.DefaultMeltSeconds, level.meltSeconds, path);

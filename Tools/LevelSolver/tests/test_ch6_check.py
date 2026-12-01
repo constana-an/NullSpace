@@ -92,7 +92,7 @@ class Ch6P0KeysTest(unittest.TestCase):
             with open(path) as f:
                 text = f.read()
             check_ch6.check_keys(text)
-            if not os.path.basename(path).startswith('Sandbox_SnowInn_'):
+            if not os.path.basename(path).startswith(('Sandbox_SnowInn_', 'Sandbox_Platform_')):
                 self.assertFalse(check_ch6.has_ch6_data(json.loads(text)), path)
 
 

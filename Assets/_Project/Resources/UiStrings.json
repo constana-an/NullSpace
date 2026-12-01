@@ -1,2149 +1,436 @@
 {
   "entries": [
-    {
-      "key": "cut.hold",
-      "en": "HOLD [{0}] — CUT (permanent)",
-      "zh": "按住 [{0}] — 剪开（不可撤销）"
-    },
-    {
-      "key": "hint.cut",
-      "en": "Aim at a dashed panel. Hold [{0}] for 0.8 s to CUT (permanent).",
-      "zh": "对准虚线纸板，按住 [{0}] 0.8 秒剪开（不可撤销）。"
-    },
-    {
-      "key": "scanner.cut",
-      "en": "CUT",
-      "zh": "剪口"
-    },
-    {
-      "key": "scanner.cutDone",
-      "en": "CUT ✓",
-      "zh": "剪口 ✓"
-    },
-    {
-      "key": "scanner.cutSealed",
-      "en": "uncut",
-      "zh": "未剪开"
-    },
-    {
-      "key": "scanner.cutOpen",
-      "en": "open",
-      "zh": "已剪开"
-    },
-    {
-      "key": "scanner.opening",
-      "en": "OPEN",
-      "zh": "门洞"
-    },
-    {
-      "key": "scanner.openWay",
-      "en": "walk through",
-      "zh": "直通"
-    },
-    {
-      "key": "scanner.lightOn",
-      "en": "LIGHT ●  {0}  powers {1}",
-      "zh": "感光 ●  {0}  供电：{1}"
-    },
-    {
-      "key": "scanner.lightOff",
-      "en": "LIGHT ○  {0}  powers {1}",
-      "zh": "感光 ○  {0}  供电：{1}"
-    },
-    {
-      "key": "scanner.sensorSource",
-      "en": "SENSOR {0}",
-      "zh": "感光板 {0}"
-    },
-    {
-      "key": "settings.bind.ScaleMode",
-      "en": "SCALE",
-      "zh": "缩放"
-    },
-    {
-      "key": "hint.scale",
-      "en": "[{0}] SCALE THE ROOM",
-      "zh": "[{0}] 缩放房间"
-    },
-    {
-      "key": "scale.hint",
-      "en": "SCALE {0}   [{1}] choose   [{2}] scale   [{3}] cancel   ({4}, [{5}])",
-      "zh": "缩放 {0}   [{1}] 切换   [{2}] 缩放   [{3}] 取消   （{4}，[{5}]）"
-    },
-    {
-      "key": "scale.reject.notScalable",
-      "en": "NOT IN A SCALABLE ROOM",
-      "zh": "不在可缩放的房间里"
-    },
-    {
-      "key": "scale.reject.airborne",
-      "en": "LAND FIRST",
-      "zh": "先落地"
-    },
-    {
-      "key": "scale.reject.doorway",
-      "en": "LEAVE THE DOORWAY TO SCALE",
-      "zh": "先离开门口再缩放"
-    },
-    {
-      "key": "scale.reject.playerBlocked",
-      "en": "TOO CLOSE TO A WALL",
-      "zh": "离墙过近"
-    },
-    {
-      "key": "scale.reject.boxBlocked",
-      "en": "NO ROOM FOR THE BOX",
-      "zh": "箱子放不下"
-    },
-    {
-      "key": "scale.reject.boxHitsPlayer",
-      "en": "THE BOX WOULD HIT YOU",
-      "zh": "箱子会撞到你"
-    },
-    {
-      "key": "scale.reject.locked",
-      "en": "THE ROOM IS ALREADY SCALING",
-      "zh": "房间正在缩放"
-    },
-    {
-      "key": "scale.reject.notScalable.more",
-      "en": "NOT IN A SCALABLE ROOM: only rooms marked for scaling can change size",
-      "zh": "不在可缩放的房间里：只有标着缩放的房间能变大变小"
-    },
-    {
-      "key": "scale.reject.airborne.more",
-      "en": "LAND FIRST: the room only changes size while you stand on something",
-      "zh": "先落地：站在地上或箱子上再缩放"
-    },
-    {
-      "key": "scale.reject.doorway.more",
-      "en": "LEAVE THE DOORWAY TO SCALE: walk a step into the room, clear of the door, then scale",
-      "zh": "先离开门口：往房间里走一步、离开门洞，再缩放"
-    },
-    {
-      "key": "scale.reject.playerBlocked.more",
-      "en": "TOO CLOSE TO A WALL: at that size a wall or ledge would press into you. Step away from it",
-      "zh": "离墙过近：缩放后墙会压到你，先离开它"
-    },
-    {
-      "key": "scale.reject.boxBlocked.more",
-      "en": "NO ROOM FOR THE BOX: at that size the box would not fit. Push it clear first",
-      "zh": "箱子放不下：缩放后箱子放不下，先把它推开"
-    },
-    {
-      "key": "scale.reject.boxHitsPlayer.more",
-      "en": "THE BOX WOULD HIT YOU: at that size the box would press into you. Step away from it",
-      "zh": "箱子会撞到你：缩放后箱子会压到你，先离开它"
-    },
-    {
-      "key": "scale.reject.locked.more",
-      "en": "THE ROOM IS ALREADY SCALING: wait for it to finish",
-      "zh": "房间正在缩放：完成后再试"
-    },
-    {
-      "key": "scanner.size",
-      "en": "{0} m",
-      "zh": "{0} 米"
-    },
-    {
-      "key": "scanner.sizeMismatch",
-      "en": "SIZE MISMATCH {0}/{1} m",
-      "zh": "大小不同 {0}/{1} 米"
-    },
-    {
-      "key": "rotate.axis",
-      "en": "AXIS {0}   [{1}] SWITCH AXIS",
-      "zh": "当前轴 {0}   [{1}] 切换轴"
-    },
-    {
-      "key": "menu.title",
-      "en": "NULL SPACE",
-      "zh": "NULL SPACE"
-    },
-    {
-      "key": "menu.subtitle",
-      "en": "ROTATE  ·  CONNECT  ·  FOLD",
-      "zh": "旋转  ·  连接  ·  折叠"
-    },
-    {
-      "key": "menu.continue",
-      "en": "CONTINUE",
-      "zh": "继续"
-    },
-    {
-      "key": "menu.continueLevel",
-      "en": "CONTINUE  -  {0}",
-      "zh": "继续  -  {0}"
-    },
-    {
-      "key": "menu.newGame",
-      "en": "NEW GAME",
-      "zh": "新游戏"
-    },
-    {
-      "key": "menu.levelSelect",
-      "en": "SELECT LEVEL",
-      "zh": "选择关卡"
-    },
-    {
-      "key": "menu.back",
-      "en": "BACK",
-      "zh": "返回"
-    },
-    {
-      "key": "menu.chapters",
-      "en": "CHAPTERS",
-      "zh": "章节"
-    },
-    {
-      "key": "chapter.comingSoon",
-      "en": "COMING SOON",
-      "zh": "即将推出"
-    },
-    {
-      "key": "chapter.progress",
-      "en": "{0}/{1}",
-      "zh": "{0}/{1}"
-    },
-    {
-      "key": "chapter.complete",
-      "en": "CHAPTER {0} COMPLETE",
-      "zh": "第 {0} 章完成"
-    },
-    {
-      "key": "chapter.continueNext",
-      "en": "CONTINUE TO CHAPTER {0}",
-      "zh": "继续第 {0} 章"
-    },
-    {
-      "key": "chapter.nightLineComplete",
-      "en": "Night line complete",
-      "zh": "夜线完成"
-    },
-    {
-      "key": "chapter.cardKicker",
-      "en": "CHAPTER {0}",
-      "zh": "第 {0} 章"
-    },
-    {
-      "key": "chapter.cardSkip",
-      "en": "PRESS ANY KEY TO SKIP",
-      "zh": "按任意键跳过"
-    },
-    {
-      "key": "chapter.ch1.title",
-      "en": "THE TUTORIAL",
-      "zh": "新手教程"
-    },
-    {
-      "key": "chapter.ch1.subtitle",
-      "en": "LEARN TO ROTATE AND CONNECT",
-      "zh": "学习旋转与连接"
-    },
-    {
-      "key": "chapter.ch2.title",
-      "en": "CARGO",
-      "zh": "箱子过门"
-    },
-    {
-      "key": "chapter.ch2.subtitle",
-      "en": "BOXES GO WHERE YOU CANNOT",
-      "zh": "你不能过的门，箱子能过"
-    },
-    {
-      "key": "chapter.ch3.title",
-      "en": "CREASES",
-      "zh": "折痕"
-    },
-    {
-      "key": "chapter.ch3.subtitle",
-      "en": "FOLD, TURN, LIGHT, CUT",
-      "zh": "折、转、光、剪"
-    },
-    {
-      "key": "chapter.ch4.title",
-      "en": "THE HIGHEST GOOD",
-      "zh": "止于至善"
-    },
-    {
-      "key": "chapter.ch4.subtitle",
-      "en": "ONE BUILDING, ONE BEAM OF LIGHT",
-      "zh": "一栋楼，一束光"
-    },
-    {
-      "key": "chapter.ch5.title",
-      "en": "TO NEWTON",
-      "zh": "致牛顿"
-    },
-    {
-      "key": "chapter.ch5.subtitle",
-      "en": "STARS AT NOON",
-      "zh": "白昼里的星空"
-    },
-    {
-      "key": "chapter.wingProgress",
-      "en": "WINGS {0}/{1}",
-      "zh": "翼 {0}/{1}"
-    },
-    {
-      "key": "wing.ch1.b.title",
-      "en": "SWITCHBOARD",
-      "zh": "配电盘"
-    },
-    {
-      "key": "wing.ch1.b.subtitle",
-      "en": "SOME DOORS ONLY OPEN ONE WAY",
-      "zh": "有些门只能进，不能出"
-    },
-    {
-      "key": "wing.ch1.c.title",
-      "en": "WEIGHTS & FALLS",
-      "zh": "重物与坠落"
-    },
-    {
-      "key": "wing.ch1.c.subtitle",
-      "en": "BOXES, PLATES AND LONG DROPS",
-      "zh": "箱子、压板与坠落"
-    },
-    {
-      "key": "wing.ch2.a.title",
-      "en": "SORTING",
-      "zh": "分拣"
-    },
-    {
-      "key": "wing.ch2.a.subtitle",
-      "en": "SOME DOORS TAKE ONLY BOXES",
-      "zh": "有些门只能过箱子"
-    },
-    {
-      "key": "wing.ch2.b.title",
-      "en": "TUMBLER",
-      "zh": "翻斗"
-    },
-    {
-      "key": "wing.ch2.b.subtitle",
-      "en": "TURN THE ROOM, LET THE BOX FALL",
-      "zh": "转动房间，箱子自己坠落"
-    },
-    {
-      "key": "wing.ch2.c.title",
-      "en": "LOOP",
-      "zh": "回环"
-    },
-    {
-      "key": "wing.ch2.c.subtitle",
-      "en": "A DOOR THAT LEADS BACK TO ITS OWN ROOM",
-      "zh": "门通回自己的房间"
-    },
-    {
-      "key": "wing.ch3.a.title",
-      "en": "TWO AXES",
-      "zh": "双轴"
-    },
-    {
-      "key": "wing.ch3.a.subtitle",
-      "en": "PICK AN AXIS, PICK WHICH WALL BECOMES THE FLOOR",
-      "zh": "选轴，就是选哪面墙变成地板"
-    },
-    {
-      "key": "wing.ch3.b.title",
-      "en": "SUNDIAL",
-      "zh": "日晷"
-    },
-    {
-      "key": "wing.ch3.b.subtitle",
-      "en": "LIGHT GOES THROUGH DOORS TOO",
-      "zh": "光也会穿门"
-    },
-    {
-      "key": "wing.ch3.c.title",
-      "en": "SCISSORS",
-      "zh": "剪刀"
-    },
-    {
-      "key": "wing.ch3.c.subtitle",
-      "en": "A CUT NEVER CLOSES",
-      "zh": "剪开就合不上"
-    },
-    {
-      "key": "wingselect.title",
-      "en": "CHOOSE YOUR PATH",
-      "zh": "选择你的路线"
-    },
-    {
-      "key": "wingselect.finale",
-      "en": "FINALE",
-      "zh": "终章"
-    },
-    {
-      "key": "wingselect.finaleLocked",
-      "en": "COMPLETE {0} MORE WING(S)",
-      "zh": "再完成 {0} 条翼"
-    },
-    {
-      "key": "wingselect.done",
-      "en": "COMPLETE",
-      "zh": "已完成"
-    },
-    {
-      "key": "menu.levelGroup.teaching",
-      "en": "TEACHING",
-      "zh": "教学"
-    },
-    {
-      "key": "menu.levelGroup.wing",
-      "en": "WING {0}",
-      "zh": "翼 {0}"
-    },
-    {
-      "key": "menu.levelGroup.finale",
-      "en": "FINALE",
-      "zh": "终章"
-    },
-    {
-      "key": "menu.quit",
-      "en": "QUIT",
-      "zh": "退出"
-    },
-    {
-      "key": "menu.locked",
-      "en": "LOCKED",
-      "zh": "未解锁"
-    },
-    {
-      "key": "menu.settings",
-      "en": "SETTINGS",
-      "zh": "设置"
-    },
-    {
-      "key": "menu.bestTime",
-      "en": "BEST {0}",
-      "zh": "最佳用时 {0}"
-    },
-    {
-      "key": "menu.bestMoves",
-      "en": "moves {0}/{1}",
-      "zh": "步数 {0}/{1}"
-    },
-    {
-      "key": "menu.noRecord",
-      "en": "—",
-      "zh": "—"
-    },
-    {
-      "key": "menu.parReached",
-      "en": "par reached",
-      "zh": "已达标准"
-    },
-    {
-      "key": "menu.parNotReached",
-      "en": "par not reached",
-      "zh": "未达标准"
-    },
-    {
-      "key": "menu.parProgress",
-      "en": "par reached {0} / {1}",
-      "zh": "达到标准 {0} / {1}"
-    },
-    {
-      "key": "pause.title",
-      "en": "PAUSED",
-      "zh": "已暂停"
-    },
-    {
-      "key": "pause.resume",
-      "en": "RESUME",
-      "zh": "继续"
-    },
-    {
-      "key": "pause.reset",
-      "en": "RESET PUZZLE",
-      "zh": "重置谜题"
-    },
-    {
-      "key": "pause.resetZone",
-      "en": "RESET THIS AREA",
-      "zh": "重置本区域"
-    },
-    {
-      "key": "pause.restart",
-      "en": "RESTART LEVEL",
-      "zh": "从头开始本关"
-    },
-    {
-      "key": "pause.restartConfirm",
-      "en": "CLICK AGAIN TO RESTART",
-      "zh": "再按一次确认"
-    },
-    {
-      "key": "pause.mainMenu",
-      "en": "MAIN MENU",
-      "zh": "主菜单"
-    },
-    {
-      "key": "pause.settings",
-      "en": "SETTINGS",
-      "zh": "设置"
-    },
-    {
-      "key": "pause.keys",
-      "en": "[{0}] resume    [{1}] reset puzzle",
-      "zh": "[{0}] 继续    [{1}] 重置谜题"
-    },
-    {
-      "key": "pause.keysZone",
-      "en": "[{0}] resume    [{1}] reset this area",
-      "zh": "[{0}] 继续    [{1}] 重置本区域"
-    },
-    {
-      "key": "pause.undo",
-      "en": "UNDO",
-      "zh": "撤销"
-    },
-    {
-      "key": "pause.undoKey",
-      "en": "[{0}] undo",
-      "zh": "[{0}] 撤销"
-    },
-    {
-      "key": "hud.stuck",
-      "en": "No way out from here · Press [{0}] to reset the puzzle",
-      "zh": "这里已经出不去了 · 按 [{0}] 重置谜题"
-    },
-    {
-      "key": "hud.stuckZone",
-      "en": "No way out from here · Press [{0}] to reset this area",
-      "zh": "这里已经出不去了 · 按 [{0}] 重置本区域"
-    },
-    {
-      "key": "hud.undo.none",
-      "en": "NOTHING TO UNDO",
-      "zh": "没有可撤销的操作"
-    },
-    {
-      "key": "hud.undo.done",
-      "en": "ACTION UNDONE",
-      "zh": "已撤销"
-    },
-    {
-      "key": "complete.level",
-      "en": "LEVEL {0} COMPLETE",
-      "zh": "第 {0} 关完成"
-    },
-    {
-      "key": "complete.endOfDemo",
-      "en": "END OF DEMO",
-      "zh": "试玩结束"
-    },
-    {
-      "key": "complete.prototype",
-      "en": "PROTOTYPE COMPLETE",
-      "zh": "原型完成"
-    },
-    {
-      "key": "complete.replay",
-      "en": "PLAY AGAIN",
-      "zh": "再玩一次"
-    },
-    {
-      "key": "complete.stats",
-      "en": "TIME {0}:{1:00}    ROTATIONS {2}    LINKS {3}",
-      "zh": "用时 {0}:{1:00}    旋转 {2}    连接 {3}"
-    },
-    {
-      "key": "complete.keys",
-      "en": "[{0}] or [{1}] play again",
-      "zh": "[{0}] 或 [{1}] 再玩一次"
-    },
-    {
-      "key": "complete.moves",
-      "en": "MOVES {0}  ·  PAR {1}",
-      "zh": "步数 {0}  ·  标准 {1}"
-    },
-    {
-      "key": "complete.newBest",
-      "en": "NEW BEST",
-      "zh": "新纪录"
-    },
-    {
-      "key": "complete.bestTime",
-      "en": "BEST {0}:{1:00}",
-      "zh": "最佳用时 {0}:{1:00}"
-    },
-    {
-      "key": "level.Level_01_Entry",
-      "en": "THE ENTRY",
-      "zh": "入口"
-    },
-    {
-      "key": "level.Level_02_Rotation",
-      "en": "THE ROTATION",
-      "zh": "旋转"
-    },
-    {
-      "key": "level.Level_03_Connection",
-      "en": "THE CONNECTION",
-      "zh": "连接"
-    },
-    {
-      "key": "level.Level_04_Gravity",
-      "en": "THE GRAVITY",
-      "zh": "重力"
-    },
-    {
-      "key": "level.Level_05_Recursion",
-      "en": "THE RECURSION",
-      "zh": "递归"
-    },
-    {
-      "key": "level.Level_06_Outside",
-      "en": "THE OUTSIDE",
-      "zh": "外部"
-    },
-    {
-      "key": "level.Level_C1_B1_BurnTheBridge",
-      "en": "BURN THE BRIDGE",
-      "zh": "断桥"
-    },
-    {
-      "key": "level.Level_C1_B2_TheRelay",
-      "en": "THE RELAY",
-      "zh": "接力"
-    },
-    {
-      "key": "level.Level_C2_T1_Parcel",
-      "en": "PARCEL",
-      "zh": "包裹"
-    },
-    {
-      "key": "level.Level_C2_T2_Chute",
-      "en": "CHUTE",
-      "zh": "落井"
-    },
-    {
-      "key": "level.Level_C2_T3_Handoff",
-      "en": "HANDOFF",
-      "zh": "交接"
-    },
-    {
-      "key": "level.Level_C2_A1_BoxOnly",
-      "en": "BOX ONLY",
-      "zh": "只许箱子"
-    },
-    {
-      "key": "level.Level_C2_A2_TwoSizes",
-      "en": "TWO SIZES",
-      "zh": "大小"
-    },
-    {
-      "key": "level.Level_C2_B1_Dump",
-      "en": "DUMP",
-      "zh": "倾倒"
-    },
-    {
-      "key": "level.Level_C2_B2_TwoTurns",
-      "en": "TWO TURNS",
-      "zh": "两次翻转"
-    },
-    {
-      "key": "level.Level_C2_C1_Conveyor",
-      "en": "CONVEYOR",
-      "zh": "传送带"
-    },
-    {
-      "key": "level.Level_C2_C2_DoubleBack",
-      "en": "DOUBLE BACK",
-      "zh": "折返"
-    },
-    {
-      "key": "level.Level_C2_F1_Tipping",
-      "en": "TIPPING",
-      "zh": "翻卸"
-    },
-    {
-      "key": "level.Level_C2_F2_SortingOffice",
-      "en": "SORTING OFFICE",
-      "zh": "分拣站"
-    },
-    {
-      "key": "level.Level_C3_T1_FirstCrease",
-      "en": "FIRST CREASE",
-      "zh": "第一道折痕"
-    },
-    {
-      "key": "level.Level_C3_T2_SelfFold",
-      "en": "SELF-FOLD",
-      "zh": "自折"
-    },
-    {
-      "key": "level.Level_C3_T3_TwoTickets",
-      "en": "TWO TICKETS",
-      "zh": "两张票"
-    },
-    {
-      "key": "level.Level_C3_A1_Crosswise",
-      "en": "CROSSWISE",
-      "zh": "交叉"
-    },
-    {
-      "key": "level.Level_C3_A2_Gimbal",
-      "en": "GIMBAL",
-      "zh": "万向节"
-    },
-    {
-      "key": "level.Level_C3_B1_LightRoute",
-      "en": "LIGHT ROUTE",
-      "zh": "光路"
-    },
-    {
-      "key": "level.Level_C3_B2_ShadowPlay",
-      "en": "SHADOW PLAY",
-      "zh": "影子"
-    },
-    {
-      "key": "level.Level_C3_C1_MeasureTwice",
-      "en": "MEASURE TWICE",
-      "zh": "量两次"
-    },
-    {
-      "key": "level.Level_C3_C2_PaperWeight",
-      "en": "PAPER WEIGHT",
-      "zh": "压纸"
-    },
-    {
-      "key": "level.Level_C3_F1_SunTumbler",
-      "en": "SUN TUMBLER",
-      "zh": "日晷翻转"
-    },
-    {
-      "key": "level.Level_C3_F2_LightCut",
-      "en": "LIGHT CUT",
-      "zh": "光剪"
-    },
-    {
-      "key": "level.Level_C3_F3_Origami",
-      "en": "ORIGAMI",
-      "zh": "折纸"
-    },
-    {
-      "key": "level.Level_C4_School",
-      "en": "THE SCHOOL",
-      "zh": "教学楼"
-    },
-    {
-      "key": "level.Level_C5_Monument",
-      "en": "THE MONUMENT",
-      "zh": "纪念碑"
-    },
-    {
-      "key": "hint.move",
-      "en": "[{0}] MOVE   [{1}] LOOK",
-      "zh": "[{0}] 移动   [{1}] 视角"
-    },
-    {
-      "key": "hint.scanSpotted",
-      "en": "DOOR SPOTTED   [{0}] SCAN",
-      "zh": "发现门   [{0}] 扫描"
-    },
-    {
-      "key": "hint.scan",
-      "en": "[{0}] SCAN",
-      "zh": "[{0}] 扫描"
-    },
-    {
-      "key": "hint.rotate",
-      "en": "[{0}] ROTATE",
-      "zh": "[{0}] 旋转"
-    },
-    {
-      "key": "hint.connect",
-      "en": "[{0}] CONNECT",
-      "zh": "[{0}] 连接"
-    },
-    {
-      "key": "hint.mouse",
-      "en": "MOUSE",
-      "zh": "鼠标"
-    },
-    {
-      "key": "settings.title",
-      "en": "SETTINGS",
-      "zh": "设置"
-    },
-    {
-      "key": "settings.language",
-      "en": "LANGUAGE",
-      "zh": "语言"
-    },
-    {
-      "key": "settings.lang.English",
-      "en": "ENGLISH",
-      "zh": "英文"
-    },
-    {
-      "key": "settings.lang.Chinese",
-      "en": "CHINESE",
-      "zh": "中文"
-    },
-    {
-      "key": "settings.sensitivity",
-      "en": "MOUSE SENSITIVITY",
-      "zh": "鼠标灵敏度"
-    },
-    {
-      "key": "settings.sensitivityValue",
-      "en": "{0:0.0}   {1:0} DEG/1000",
-      "zh": "{0:0.0}   {1:0} 度/1000"
-    },
-    {
-      "key": "settings.invertY",
-      "en": "INVERT Y",
-      "zh": "反转 Y 轴"
-    },
-    {
-      "key": "settings.fov",
-      "en": "FIELD OF VIEW",
-      "zh": "视野"
-    },
-    {
-      "key": "settings.fovValue",
-      "en": "{0:0} DEG",
-      "zh": "{0:0} 度"
-    },
-    {
-      "key": "settings.viewBob",
-      "en": "VIEW BOB",
-      "zh": "镜头晃动"
-    },
-    {
-      "key": "settings.viewBobValue",
-      "en": "{0:0}%",
-      "zh": "{0:0}%"
-    },
-    {
-      "key": "settings.uiScale",
-      "en": "UI SCALE",
-      "zh": "界面缩放"
-    },
-    {
-      "key": "settings.masterVolume",
-      "en": "MASTER VOLUME",
-      "zh": "主音量"
-    },
-    {
-      "key": "settings.musicVolume",
-      "en": "MUSIC",
-      "zh": "音乐"
-    },
-    {
-      "key": "settings.effectsVolume",
-      "en": "EFFECTS",
-      "zh": "音效"
-    },
-    {
-      "key": "settings.volumeValue",
-      "en": "{0:0}%",
-      "zh": "{0:0}%"
-    },
-    {
-      "key": "settings.comfort",
-      "en": "ROTATION",
-      "zh": "旋转"
-    },
-    {
-      "key": "settings.comfort.Smooth",
-      "en": "SMOOTH  1.2 S",
-      "zh": "平滑  1.2 秒"
-    },
-    {
-      "key": "settings.comfort.Fast",
-      "en": "FAST  0.6 S",
-      "zh": "快速  0.6 秒"
-    },
-    {
-      "key": "settings.comfort.ReducedMotion",
-      "en": "REDUCED MOTION  (FADE)",
-      "zh": "减少运动（淡入淡出）"
-    },
-    {
-      "key": "settings.on",
-      "en": "ON",
-      "zh": "开"
-    },
-    {
-      "key": "settings.off",
-      "en": "OFF",
-      "zh": "关"
-    },
-    {
-      "key": "settings.defaults",
-      "en": "RESET TO DEFAULTS",
-      "zh": "恢复默认"
-    },
-    {
-      "key": "settings.back",
-      "en": "BACK",
-      "zh": "返回"
-    },
-    {
-      "key": "settings.keys",
-      "en": "[{0}] BACK",
-      "zh": "[{0}] 返回"
-    },
-    {
-      "key": "settings.tab.game",
-      "en": "GAME",
-      "zh": "游戏"
-    },
-    {
-      "key": "settings.tab.display",
-      "en": "DISPLAY",
-      "zh": "显示"
-    },
-    {
-      "key": "settings.tab.audio",
-      "en": "AUDIO",
-      "zh": "音频"
-    },
-    {
-      "key": "settings.displayMode",
-      "en": "DISPLAY MODE",
-      "zh": "显示模式"
-    },
-    {
-      "key": "settings.displayMode.Fullscreen",
-      "en": "FULLSCREEN",
-      "zh": "全屏"
-    },
-    {
-      "key": "settings.displayMode.Windowed",
-      "en": "WINDOWED",
-      "zh": "窗口"
-    },
-    {
-      "key": "settings.resolution",
-      "en": "RESOLUTION",
-      "zh": "分辨率"
-    },
-    {
-      "key": "settings.resolutionValue",
-      "en": "{0} x {1}",
-      "zh": "{0} x {1}"
-    },
-    {
-      "key": "settings.vsync",
-      "en": "VSYNC",
-      "zh": "垂直同步"
-    },
-    {
-      "key": "settings.frameCap",
-      "en": "FRAME RATE CAP",
-      "zh": "帧率上限"
-    },
-    {
-      "key": "settings.frameCap.off",
-      "en": "UNLIMITED",
-      "zh": "不限"
-    },
-    {
-      "key": "settings.frameCapValue",
-      "en": "{0} FPS",
-      "zh": "{0} 帧/秒"
-    },
-    {
-      "key": "settings.tab.controls",
-      "en": "CONTROLS",
-      "zh": "按键"
-    },
-    {
-      "key": "settings.bind.MoveForward",
-      "en": "MOVE FORWARD",
-      "zh": "向前"
-    },
-    {
-      "key": "settings.bind.MoveBack",
-      "en": "MOVE BACK",
-      "zh": "向后"
-    },
-    {
-      "key": "settings.bind.MoveLeft",
-      "en": "MOVE LEFT",
-      "zh": "向左"
-    },
-    {
-      "key": "settings.bind.MoveRight",
-      "en": "MOVE RIGHT",
-      "zh": "向右"
-    },
-    {
-      "key": "settings.bind.Jump",
-      "en": "JUMP",
-      "zh": "跳跃"
-    },
-    {
-      "key": "settings.bind.Interact",
-      "en": "INTERACT",
-      "zh": "交互"
-    },
-    {
-      "key": "settings.bind.Scan",
-      "en": "SCANNER",
-      "zh": "扫描器"
-    },
-    {
-      "key": "settings.bind.RotateMode",
-      "en": "ROTATE MODE",
-      "zh": "旋转模式"
-    },
-    {
-      "key": "settings.bind.RotateExecute",
-      "en": "CONFIRM ROTATE / CONNECT",
-      "zh": "确认旋转 / 连接"
-    },
-    {
-      "key": "settings.bind.RotateAxis",
-      "en": "SWITCH AXIS",
-      "zh": "切换轴"
-    },
-    {
-      "key": "settings.bind.ConnectMode",
-      "en": "CONNECT MODE",
-      "zh": "连接模式"
-    },
-    {
-      "key": "settings.bind.FoldMode",
-      "en": "FOLD",
-      "zh": "折叠"
-    },
-    {
-      "key": "settings.bind.Undo",
-      "en": "UNDO",
-      "zh": "撤销"
-    },
-    {
-      "key": "settings.bind.ResetPuzzle",
-      "en": "RESET PUZZLE",
-      "zh": "重置谜题"
-    },
-    {
-      "key": "settings.bind.CycleComfort",
-      "en": "ROTATION COMFORT",
-      "zh": "旋转舒适档"
-    },
-    {
-      "key": "settings.bind.press",
-      "en": "PRESS A KEY",
-      "zh": "请按键"
-    },
-    {
-      "key": "settings.bind.listening",
-      "en": "{0}: PRESS A KEY, [ESC] TO CANCEL",
-      "zh": "{0}：请按键，[ESC] 取消"
-    },
-    {
-      "key": "settings.bind.swapped",
-      "en": "{0} AND {1} SWAPPED KEYS",
-      "zh": "{0} 与 {1} 互换了按键"
-    },
-    {
-      "key": "settings.bind.reserved",
-      "en": "THAT KEY IS RESERVED",
-      "zh": "该按键已被保留"
-    },
-    {
-      "key": "settings.bind.unsupported",
-      "en": "THAT KEY CANNOT BE USED",
-      "zh": "该按键不可用"
-    },
-    {
-      "key": "prompt.interact",
-      "en": "[{0}]  {1}",
-      "zh": "[{0}]  {1}"
-    },
-    {
-      "key": "verb.switchOn",
-      "en": "SWITCH ON",
-      "zh": "打开"
-    },
-    {
-      "key": "verb.switchOff",
-      "en": "SWITCH OFF",
-      "zh": "关闭"
-    },
-    {
-      "key": "prop.chalk.take",
-      "en": "TAKE A CHALK",
-      "zh": "拿一支粉笔"
-    },
-    {
-      "key": "prop.chalk.return",
-      "en": "PUT THE CHALK BACK",
-      "zh": "放回粉笔"
-    },
-    {
-      "key": "prop.eraser.take",
-      "en": "TAKE THE ERASER",
-      "zh": "拿起板擦"
-    },
-    {
-      "key": "prop.eraser.return",
-      "en": "PUT THE ERASER BACK",
-      "zh": "放回板擦"
-    },
-    {
-      "key": "prop.board.write",
-      "en": "HOLD TO WRITE",
-      "zh": "按住书写"
-    },
-    {
-      "key": "prop.board.erase",
-      "en": "HOLD TO ERASE",
-      "zh": "按住擦除"
-    },
-    {
-      "key": "prop.cabinet.open",
-      "en": "OPEN THE CABINET",
-      "zh": "拉开柜门"
-    },
-    {
-      "key": "prop.cabinet.close",
-      "en": "CLOSE THE CABINET",
-      "zh": "关上柜门"
-    },
-    {
-      "key": "prop.window.open",
-      "en": "OPEN THE WINDOW",
-      "zh": "推开窗户"
-    },
-    {
-      "key": "prop.window.close",
-      "en": "CLOSE THE WINDOW",
-      "zh": "关上窗户"
-    },
-    {
-      "key": "prop.recorder.play",
-      "en": "PLAY",
-      "zh": "播放"
-    },
-    {
-      "key": "prop.recorder.stop",
-      "en": "STOP",
-      "zh": "停止"
-    },
-    {
-      "key": "prop.tap.on",
-      "en": "TURN THE TAP ON",
-      "zh": "拧开水龙头"
-    },
-    {
-      "key": "prop.tap.off",
-      "en": "TURN THE TAP OFF",
-      "zh": "拧紧水龙头"
-    },
-    {
-      "key": "toast.discovered",
-      "en": "DISCOVERED {0}",
-      "zh": "已发现 {0}"
-    },
-    {
-      "key": "toast.linked",
-      "en": "LINKED {0} <-> {1}",
-      "zh": "已连接 {0} <-> {1}"
-    },
-    {
-      "key": "toast.sealed",
-      "en": "SEALED {0}",
-      "zh": "已密封 {0}"
-    },
-    {
-      "key": "toast.exitBlocked",
-      "en": "EXIT BLOCKED AT {0}",
-      "zh": "出口被堵 {0}"
-    },
-    {
-      "key": "toast.boxOnly",
-      "en": "BOX ONLY AT {0}",
-      "zh": "仅限箱子通过 {0}"
-    },
-    {
-      "key": "toast.lightOnly",
-      "en": "{0} · GLASS: LIGHT ONLY, NO WAY THROUGH",
-      "zh": "{0} · 玻璃舱口：只透光，人过不去"
-    },
-    {
-      "key": "toast.rotation",
-      "en": "ROTATION: {0}",
-      "zh": "旋转：{0}"
-    },
-    {
-      "key": "rotate.reject.safetyBand",
-      "en": "MOVE CLOSER TO THE AXIS",
-      "zh": "靠近旋转轴"
-    },
-    {
-      "key": "rotate.reject.doorway",
-      "en": "STEP OUT OF THE DOORWAY",
-      "zh": "先离开门口"
-    },
-    {
-      "key": "rotate.reject.blocked",
-      "en": "BLOCKED: THE ROOM WOULD HIT YOU",
-      "zh": "被挡住：房间会撞到你"
-    },
-    {
-      "key": "rotate.reject.objectBlocked",
-      "en": "BOX IN THE WAY",
-      "zh": "箱子挡路"
-    },
-    {
-      "key": "rotate.reject.sliding",
-      "en": "WAIT FOR THE BOX TO STOP",
-      "zh": "等箱子停下"
-    },
-    {
-      "key": "rotate.reject.playerSliding",
-      "en": "STOP SLIDING FIRST",
-      "zh": "先站稳"
-    },
-    {
-      "key": "rotate.reject.notRotatable",
-      "en": "NOT IN A ROTATION CHAMBER",
-      "zh": "不在旋转舱内"
-    },
-    {
-      "key": "connect.reject.notInRoom",
-      "en": "NOT INSIDE A ROOM",
-      "zh": "不在任何房间内"
-    },
-    {
-      "key": "connect.reject.aimDoor",
-      "en": "AIM AT A DOOR IN THIS ROOM",
-      "zh": "瞄准本房间的门"
-    },
-    {
-      "key": "connect.reject.noTargets",
-      "en": "NO DISCOVERED DOOR TO LINK TO",
-      "zh": "没有已发现的门可连接"
-    },
-    {
-      "key": "connect.reject.notReconfigurable",
-      "en": "FIXED DOOR: CANNOT BE RECONFIGURED",
-      "zh": "固定门：无法重构"
-    },
-    {
-      "key": "connect.reject.partnerFixed",
-      "en": "LINKED TO A FIXED DOOR",
-      "zh": "已连接固定门"
-    },
-    {
-      "key": "connect.reject.disabled",
-      "en": "DOOR IS INACTIVE",
-      "zh": "门未激活"
-    },
-    {
-      "key": "connect.reject.incompatibleType",
-      "en": "DOOR TYPES DO NOT MATCH",
-      "zh": "门的类型不匹配"
-    },
-    {
-      "key": "connect.reject.notDiscovered",
-      "en": "TARGET NOT DISCOVERED",
-      "zh": "目标尚未发现"
-    },
-    {
-      "key": "connect.reject.alreadyConnected",
-      "en": "ALREADY LINKED",
-      "zh": "已经连接"
-    },
-    {
-      "key": "connect.reject.sameSocket",
-      "en": "A DOOR CANNOT LINK TO ITSELF",
-      "zh": "门不能连接自己"
-    },
-    {
-      "key": "connect.reject.cannotLink",
-      "en": "CANNOT LINK",
-      "zh": "无法连接"
-    },
-    {
-      "key": "connect.reject.otherZone",
-      "en": "DOORS IN ANOTHER ZONE CANNOT LINK",
-      "zh": "不能连接其他区域的门"
-    },
-    {
-      "key": "connect.reject.sameStandingDoor",
-      "en": "A DOOR'S TWO FACES CANNOT LINK TO EACH OTHER",
-      "zh": "同一扇门的两面不能互连"
-    },
-    {
-      "key": "scanner.title",
-      "en": "SCANNER   {0}",
-      "zh": "扫描器   {0}"
-    },
-    {
-      "key": "scanner.aimSource",
-      "en": "CONNECT: aim at a red door, [{0}] select",
-      "zh": "连接：瞄准红框门，[{0}] 选择"
-    },
-    {
-      "key": "scanner.chooseTarget",
-      "en": "CONNECT {0} to ...   [{1}] choose  [{2}] link  [{3}] back",
-      "zh": "连接 {0} 到 ...   [{1}] 切换  [{2}] 连接  [{3}] 返回"
-    },
-    {
-      "key": "scanner.thisRoom",
-      "en": "THIS ROOM",
-      "zh": "本房间"
-    },
-    {
-      "key": "scanner.targets",
-      "en": "TARGETS",
-      "zh": "目标"
-    },
-    {
-      "key": "scanner.discovered",
-      "en": "DISCOVERED",
-      "zh": "已发现"
-    },
-    {
-      "key": "scanner.links",
-      "en": "LINKS",
-      "zh": "连接"
-    },
-    {
-      "key": "scanner.sealed",
-      "en": "SEALED",
-      "zh": "已密封"
-    },
-    {
-      "key": "scanner.linked",
-      "en": "-> {0}",
-      "zh": "→ {0}"
-    },
-    {
-      "key": "scanner.red",
-      "en": "RED",
-      "zh": "红框"
-    },
-    {
-      "key": "scanner.fixed",
-      "en": "FIXED",
-      "zh": "固定"
-    },
-    {
-      "key": "scanner.class.wall",
-      "en": "WALL",
-      "zh": "墙"
-    },
-    {
-      "key": "scanner.class.wallUp",
-      "en": "WALL {0:0.0}m UP",
-      "zh": "墙 离地{0:0.0}米"
-    },
-    {
-      "key": "scanner.class.floorHatch",
-      "en": "FLOOR HATCH",
-      "zh": "地面舱口"
-    },
-    {
-      "key": "scanner.class.ceilingHatch",
-      "en": "CEILING HATCH",
-      "zh": "顶部舱口"
-    },
-    {
-      "key": "scanner.offline",
-      "en": "OFFLINE",
-      "zh": "离线"
-    },
-    {
-      "key": "scanner.plate",
-      "en": "PLATE {0}",
-      "zh": "压板 {0}"
-    },
-    {
-      "key": "scanner.boxOnly",
-      "en": "BOX ONLY",
-      "zh": "仅限箱子"
-    },
-    {
-      "key": "scanner.playerOnly",
-      "en": "PLAYER ONLY",
-      "zh": "仅限玩家"
-    },
-    {
-      "key": "scanner.maxSize",
-      "en": "MAX {0:0.0#} m",
-      "zh": "最大 {0:0.0#} 米"
-    },
-    {
-      "key": "connect.aimSource",
-      "en": "CONNECT  aim at a red door: {0}   [{1}] select   [{2}] cancel",
-      "zh": "连接  瞄准红框门：{0}   [{1}] 选择   [{2}] 取消"
-    },
-    {
-      "key": "connect.chooseTarget",
-      "en": "CONNECT  {0} -> {1}   [{2}] choose   [{3}] link   [{4}] back",
-      "zh": "连接  {0} -> {1}   [{2}] 切换   [{3}] 连接   [{4}] 返回"
-    },
-    {
-      "key": "rotate.reject.safetyBand.more",
-      "en": "MOVE CLOSER TO THE AXIS: stand on the safety band marked across the middle of the floor, then rotate",
-      "zh": "靠近旋转轴：站到地上横贯房间中线的安全带里，再旋转"
-    },
-    {
-      "key": "rotate.reject.doorway.more",
-      "en": "STEP OUT OF THE DOORWAY: walk a step into the room, clear of the door, then rotate",
-      "zh": "先离开门口：往房间里走一步、离开门洞，再旋转"
-    },
-    {
-      "key": "rotate.reject.blocked.more",
-      "en": "BLOCKED: turning, a wall or frame would hit you here. Stand nearer the middle of the room",
-      "zh": "被挡住：转动时墙或门框会撞到你，站到更靠房间中心的地方"
-    },
-    {
-      "key": "rotate.reject.objectBlocked.more",
-      "en": "BOX IN THE WAY: the box would jam the turn. Push it clear first",
-      "zh": "箱子挡路：转动时箱子会卡住，先把它推开"
-    },
-    {
-      "key": "rotate.reject.sliding.more",
-      "en": "WAIT FOR THE BOX TO STOP: a box is still sliding on the ice. Rotate once it stops",
-      "zh": "等箱子停下：冰上还有箱子在滑，停下后再旋转"
-    },
-    {
-      "key": "rotate.reject.playerSliding.more",
-      "en": "STOP SLIDING FIRST: you are sliding on the ice. Stand still, then rotate",
-      "zh": "先站稳：你还在冰上滑，停下后再旋转"
-    },
-    {
-      "key": "rotate.reject.notRotatable.more",
-      "en": "NOT IN A ROTATION CHAMBER: only cube rooms with a safety band on the floor can rotate",
-      "zh": "不在旋转舱内：只有地上画着安全带的立方体房间能转"
-    },
-    {
-      "key": "toast.exitBlocked.more",
-      "en": "EXIT BLOCKED AT {0}: the far side is right against a wall or furniture, nobody fits there. Link another door",
-      "zh": "出口被堵 {0}：门那边紧贴着墙或家具，站不下人。换一扇门连"
-    },
-    {
-      "key": "toast.exitBlockedBox",
-      "en": "EXIT BLOCKED BY A BOX AT {0}",
-      "zh": "出口被箱子堵住 {0}"
-    },
-    {
-      "key": "toast.exitBlockedBox.more",
-      "en": "EXIT BLOCKED BY A BOX AT {0}: a box sits where you would land. Move it from the other side, or link another door",
-      "zh": "出口被箱子堵住 {0}：你落脚的地方有箱子。绕到那边把它挪开，或换一扇门连"
-    },
-    {
-      "key": "connect.reject.notReconfigurable.more",
-      "en": "FIXED DOOR: only red-framed doors can be relinked. Red doors here: {0}",
-      "zh": "固定门不能改接，只有红框的门可以。本房间的红门：{0}"
-    },
-    {
-      "key": "connect.reject.aimDoor.more",
-      "en": "AIM AT A DOOR IN THIS ROOM: put the crosshair on the opening (look up or down for a hatch), then select",
-      "zh": "瞄准本房间的门：准星对着门洞再选择（舱口要抬头或低头看）"
-    },
-    {
-      "key": "connect.reject.noTargets.more",
-      "en": "NO DISCOVERED DOOR TO LINK TO: find another red door first; seeing it through a window counts",
-      "zh": "没有已发现的门可连接：先找到别处的红门（隔着窗户看到也算）"
-    },
-    {
-      "key": "connect.aimFixed",
-      "en": "CONNECT  {0} is a fixed door and cannot be relinked   [{1}] cancel",
-      "zh": "连接  {0} 是固定门，不能改接   [{1}] 取消"
-    },
-    {
-      "key": "connect.aimFold",
-      "en": "CONNECT  {0} is a crease, not a door: use FOLD [{1}]   [{2}] cancel",
-      "zh": "连接  {0} 是折痕，不是门：用折叠 [{1}]   [{2}] 取消"
-    },
-    {
-      "key": "connect.aimCut",
-      "en": "CONNECT  {0} is a cut line, not a door: hold [{1}] to cut   [{2}] cancel",
-      "zh": "连接  {0} 是剪线，不是门：按住 [{1}] 剪开   [{2}] 取消"
-    },
-    {
-      "key": "connect.reject.foldPanel",
-      "en": "THIS IS A CREASE, NOT A DOOR: USE FOLD [{0}]",
-      "zh": "这是折痕，不是门：用折叠（{0}）"
-    },
-    {
-      "key": "connect.reject.foldPanel.more",
-      "en": "THIS IS A CREASE, NOT A DOOR: CONNECT does nothing here. Press [{0}] for FOLD, aim at this crease, then pick another crease",
-      "zh": "这是折痕，不是门，连接对它无效。按 {0} 进入折叠，瞄准这块折痕，再选另一块折痕"
-    },
-    {
-      "key": "connect.reject.cutPanel",
-      "en": "THIS IS A CUT LINE, NOT A DOOR: HOLD [{0}] TO CUT",
-      "zh": "这是剪线，不是门：按住 {0} 剪开"
-    },
-    {
-      "key": "connect.reject.cutPanel.more",
-      "en": "THIS IS A CUT LINE, NOT A DOOR: CONNECT does nothing here. Leave CONNECT, aim at the dashed line and hold [{0}] to cut it open (for good)",
-      "zh": "这是剪线，不是门，连接对它无效。退出连接，对着虚线按住 {0} 剪开（剪开后不能复原）"
-    },
-    {
-      "key": "connect.roomRed",
-      "en": "Red doors in this room: {0}",
-      "zh": "本房间的红门：{0}"
-    },
-    {
-      "key": "connect.redNone",
-      "en": "none (find a red-framed door)",
-      "zh": "没有（去找红框的门）"
-    },
-    {
-      "key": "connect.place.ceiling",
-      "en": "{0} (ceiling)",
-      "zh": "{0}（天花板）"
-    },
-    {
-      "key": "connect.place.floor",
-      "en": "{0} (floor)",
-      "zh": "{0}（地面）"
-    },
-    {
-      "key": "connect.listSeparator",
-      "en": ", ",
-      "zh": "、"
-    },
-    {
-      "key": "rotate.hint",
-      "en": "ROTATE {0}   [{1}] switch   [{2}] rotate   [{3}] cancel   ({4}, [{5}])",
-      "zh": "旋转 {0}   [{1}] 切换   [{2}] 旋转   [{3}] 取消   （{4}，[{5}]）"
-    },
-    {
-      "key": "ending.title",
-      "en": "NULL SPACE",
-      "zh": "NULL SPACE"
-    },
-    {
-      "key": "ending.night.title",
-      "en": "SUN AT MIDNIGHT",
-      "zh": "午夜的太阳"
-    },
-    {
-      "key": "ending.keys",
-      "en": "[{0}] continue",
-      "zh": "[{0}] 继续"
-    },
-    {
-      "key": "fold.aimSource",
-      "en": "FOLD: aim at a fold panel  {0}   [{1}] SELECT   [{2}] BACK",
-      "zh": "折叠：瞄准折痕板  {0}   [{1}] 选择   [{2}] 返回"
-    },
-    {
-      "key": "fold.chooseTarget",
-      "en": "FOLD: {0} -> {1}   [{2}] TARGET   [{3}] FOLD   [{4}] BACK",
-      "zh": "折叠：{0} -> {1}   [{2}] 切换目标   [{3}] 折叠   [{4}] 返回"
-    },
-    {
-      "key": "fold.folding",
-      "en": "FOLDING...",
-      "zh": "正在折叠……"
-    },
-    {
-      "key": "hint.fold",
-      "en": "[{0}] FOLD  -  open two fold panels into a connected doorway",
-      "zh": "[{0}] 折叠：选两块折痕板，折成相连的门洞"
-    },
-    {
-      "key": "toast.folded",
-      "en": "FOLDED {0} <-> {1}",
-      "zh": "已折叠 {0} <-> {1}"
-    },
-    {
-      "key": "scanner.foldSource",
-      "en": "Aim at a fold panel   [{0}] SELECT",
-      "zh": "瞄准折痕板   [{0}] 选择"
-    },
-    {
-      "key": "scanner.foldTarget",
-      "en": "FOLD {0}   [{1}] TARGET   [{2}] FOLD   [{3}] BACK",
-      "zh": "折叠 {0}   [{1}] 切换目标   [{2}] 折叠   [{3}] 返回"
-    },
-    {
-      "key": "scanner.fold",
-      "en": "FOLD",
-      "zh": "FOLD"
-    },
-    {
-      "key": "scanner.flat",
-      "en": "FLAT",
-      "zh": "未折叠"
-    },
-    {
-      "key": "scanner.foldedTo",
-      "en": "FOLDED TO {0}",
-      "zh": "折叠至 {0}"
-    },
-    {
-      "key": "scanner.folds",
-      "en": "ACTIVE FOLDS",
-      "zh": "当前折痕"
-    },
-    {
-      "key": "scanner.foldPair",
-      "en": "{0} <-> {1}",
-      "zh": "{0} <-> {1}"
-    },
-    {
-      "key": "fold.reject.UnknownSocket",
-      "en": "No fold panel in reach",
-      "zh": "附近没有折痕板"
-    },
-    {
-      "key": "fold.reject.SameSocket",
-      "en": "Choose two different panels",
-      "zh": "请选择两块不同的折痕板"
-    },
-    {
-      "key": "fold.reject.NotFoldPanel",
-      "en": "Aim at a fold panel",
-      "zh": "请瞄准折痕板"
-    },
-    {
-      "key": "fold.reject.NotDiscovered",
-      "en": "Discover another fold panel first",
-      "zh": "请先发现另一块折痕板"
-    },
-    {
-      "key": "fold.reject.AlreadyFolded",
-      "en": "These panels are already folded together",
-      "zh": "这两块板已经折在一起"
-    },
-    {
-      "key": "fold.reject.Occupied",
-      "en": "Doorway occupied",
-      "zh": "门洞被占"
-    },
-    {
-      "key": "fold.reject.OtherZone",
-      "en": "Target panel is in another zone",
-      "zh": "目标折痕板在其他区域"
-    },
-    {
-      "key": "scanner.location",
-      "en": "{0} · {1}",
-      "zh": "{0} · {1}"
-    },
-    {
-      "key": "scanner.sun",
-      "en": "Sunlight: reaches {0}",
-      "zh": "阳光：已到 {0}"
-    },
-    {
-      "key": "scanner.sunNone",
-      "en": "Sunlight: not in yet",
-      "zh": "阳光：还没照进来"
-    },
-    {
-      "key": "scanner.separator",
-      "en": ", ",
-      "zh": "、"
-    },
-    {
-      "key": "scanner.mapHintList",
-      "en": "[{0}] floor plan",
-      "zh": "[{0}] 平面图"
-    },
-    {
-      "key": "scanner.map.storey",
-      "en": "FLOOR PLAN · LEVEL {0} / {1}",
-      "zh": "平面图 · 第 {0} 层 / 共 {1} 层"
-    },
-    {
-      "key": "scanner.map.hint",
-      "en": "[{0}] close   [{1}] change level",
-      "zh": "[{0}] 关闭   [{1}] 切换楼层"
-    },
-    {
-      "key": "scanner.zoneSummary",
-      "en": "{0}: {1} discovered",
-      "zh": "{0}：已发现 {1} 处"
-    },
-    {
-      "key": "scanner.more",
-      "en": "… {0} more",
-      "zh": "…… 还有 {0} 行"
-    },
-    {
-      "key": "zone.sandbox.z1",
-      "en": "Hub",
-      "zh": "大厅"
-    },
-    {
-      "key": "zone.sandbox.z2",
-      "en": "North Wing",
-      "zh": "北翼"
-    },
-    {
-      "key": "zone.sandbox.z3",
-      "en": "East Wing",
-      "zh": "东翼"
-    },
-    {
-      "key": "room.sandbox.hub",
-      "en": "Main Hall",
-      "zh": "门厅"
-    },
-    {
-      "key": "room.sandbox.lab",
-      "en": "Laboratory",
-      "zh": "实验室"
-    },
-    {
-      "key": "room.sandbox.cube",
-      "en": "Turning Room",
-      "zh": "旋转室"
-    },
-    {
-      "key": "room.sandbox.beam",
-      "en": "Sun Room",
-      "zh": "日光室"
-    },
-    {
-      "key": "zone.scale.f1",
-      "en": "1F",
-      "zh": "一楼"
-    },
-    {
-      "key": "zone.scale.f2",
-      "en": "2F",
-      "zh": "二楼"
-    },
-    {
-      "key": "zone.scale.f3",
-      "en": "3F",
-      "zh": "三楼"
-    },
-    {
-      "key": "zone.scale.f4",
-      "en": "4F",
-      "zh": "四楼"
-    },
-    {
-      "key": "zone.scale.f5",
-      "en": "5F",
-      "zh": "五楼"
-    },
-    {
-      "key": "zone.scale.f6",
-      "en": "6F",
-      "zh": "六楼"
-    },
-    {
-      "key": "room.scale.f1cor",
-      "en": "1F Corridor",
-      "zh": "一楼走廊"
-    },
-    {
-      "key": "room.scale.f1sh",
-      "en": "1F Stairwell",
-      "zh": "一楼楼梯间"
-    },
-    {
-      "key": "room.scale.f1cube",
-      "en": "1F Turning Room",
-      "zh": "一楼旋转室"
-    },
-    {
-      "key": "room.scale.f2cor",
-      "en": "2F Corridor",
-      "zh": "二楼走廊"
-    },
-    {
-      "key": "room.scale.f2sh",
-      "en": "2F Stairwell",
-      "zh": "二楼楼梯间"
-    },
-    {
-      "key": "room.scale.f2cube",
-      "en": "2F Turning Room",
-      "zh": "二楼旋转室"
-    },
-    {
-      "key": "room.scale.f3cor",
-      "en": "3F Corridor",
-      "zh": "三楼走廊"
-    },
-    {
-      "key": "room.scale.f3sh",
-      "en": "3F Stairwell",
-      "zh": "三楼楼梯间"
-    },
-    {
-      "key": "room.scale.f3cube",
-      "en": "3F Turning Room",
-      "zh": "三楼旋转室"
-    },
-    {
-      "key": "room.scale.f4cor",
-      "en": "4F Corridor",
-      "zh": "四楼走廊"
-    },
-    {
-      "key": "room.scale.f4sh",
-      "en": "4F Stairwell",
-      "zh": "四楼楼梯间"
-    },
-    {
-      "key": "room.scale.f4cube",
-      "en": "4F Turning Room",
-      "zh": "四楼旋转室"
-    },
-    {
-      "key": "room.scale.f5cor",
-      "en": "5F Corridor",
-      "zh": "五楼走廊"
-    },
-    {
-      "key": "room.scale.f5sh",
-      "en": "5F Stairwell",
-      "zh": "五楼楼梯间"
-    },
-    {
-      "key": "room.scale.f5cube",
-      "en": "5F Turning Room",
-      "zh": "五楼旋转室"
-    },
-    {
-      "key": "room.scale.f6cor",
-      "en": "6F Corridor",
-      "zh": "六楼走廊"
-    },
-    {
-      "key": "room.scale.f6sh",
-      "en": "6F Stairwell",
-      "zh": "六楼楼梯间"
-    },
-    {
-      "key": "room.scale.f6cube",
-      "en": "6F Turning Room",
-      "zh": "六楼旋转室"
-    },
-    {
-      "key": "verb.turnMirror",
-      "en": "GRIP THE MIRROR",
-      "zh": "握住镜子"
-    },
-    {
-      "key": "verb.ringBell",
-      "en": "RING THE BELL",
-      "zh": "拉铃"
-    },
-    {
-      "key": "verb.lampPickUp",
-      "en": "PICK UP LANTERN",
-      "zh": "拿起行灯"
-    },
-    {
-      "key": "verb.lampPutDown",
-      "en": "PUT DOWN LANTERN",
-      "zh": "放下行灯"
-    },
-    {
-      "key": "verb.lampSocket",
-      "en": "SET ON STAND",
-      "zh": "放上灯座"
-    },
-    {
-      "key": "toast.lampNoPush",
-      "en": "Hands full: put the lantern down to push boxes",
-      "zh": "拿着行灯推不动箱子，先把灯放下"
-    },
-    {
-      "key": "toast.lampNoRoom",
-      "en": "No room for the lantern here",
-      "zh": "这里放不下行灯"
-    },
-    {
-      "key": "scanner.source.shoji",
-      "en": "shoji",
-      "zh": "障子"
-    },
-    {
-      "key": "verb.d1Ascend",
-      "en": "ASCEND TO CRYPT DOOR",
-      "zh": "乘石台升回井顶"
-    },
-    {
-      "key": "verb.d1Descend",
-      "en": "DESCEND INTO WELL",
-      "zh": "乘石台降回井底"
-    },
-    {
-      "key": "mirror.refused",
-      "en": "The mirror won't turn while you stand on the shadow. Step back onto solid ground first.",
-      "zh": "站在影子上时镜子不能转动，先回到地面上。"
-    },
-    {
-      "key": "mirror.preview",
-      "en": "Dashed outline: the shadow after one more turn. Let go to cancel.",
-      "zh": "虚线：再转一下后的影子。放开即取消。"
-    },
-    {
-      "key": "hint.mirror",
-      "en": "Aim at a mirror handle: [{0}] turns the mirror, hold [{0}] to see the next shadow.",
-      "zh": "对准镜子的把手：按 [{0}] 转动镜子，按住 [{0}] 看下一档的影子。"
-    },
-    {
-      "key": "hint.mirrorCrank",
-      "en": "Aim at a mirror handle: [{0}] takes hold of it, then turn the mirror left / right.",
-      "zh": "对准镜子的把手：按 [{0}] 握住，再向左 / 向右转动镜子。"
-    },
-    {
-      "key": "mirror.crank",
-      "en": "[{0}] TURN LEFT / RIGHT   [{1}] LET GO: THE SHADOW TURNS SOLID",
-      "zh": "[{0}] 向左 / 向右转动   [{1}] 放开，影子变成地面"
-    },
-    {
-      "key": "hint.figure",
-      "en": "The strokes line up from one spot only. Find it and hold still: the drawing becomes real.",
-      "zh": "线条只在一处才会对上。找到那里站定别动：画会变成实物。"
-    },
-    {
-      "key": "hint.night",
-      "en": "Night. Enter the hall by any other door and it is day; come back through the crypt door and night returns.",
-      "zh": "夜。从别的门进大厅会变回白天；从墓室门回来，夜色会再来。"
-    },
-    {
-      "key": "night.star",
-      "en": "Night star {0} / {1}",
-      "zh": "夜星 {0} / {1}"
-    },
-    {
-      "key": "night.refused",
-      "en": "Still day outside · {0} of {1} wings still unlit",
-      "zh": "门外还是白昼 · {1} 翼中还有 {0} 翼未点亮"
-    },
-    {
-      "key": "night.star.named",
-      "en": "Night star {0} / {1}: {2} · Still dark: {3}",
-      "zh": "夜星 {0} / {1}：{2} · 还差：{3}"
-    },
-    {
-      "key": "night.star.last",
-      "en": "Night star {0} / {1}: {2} · All lit",
-      "zh": "夜星 {0} / {1}：{2} · 全部点亮"
-    },
-    {
-      "key": "toast.linkedSize",
-      "en": "LINKED {0} <-> {1} · THE TWO DOORS ARE DIFFERENT SIZES",
-      "zh": "已连接 {0} <-> {1} · 两边门不一样大"
-    },
-    {
-      "key": "zone.Level_C5_Monument.S",
-      "en": "SOUTH COURT — SUNDIAL",
-      "zh": "南庭 · 日晷入口"
-    },
-    {
-      "key": "zone.Level_C5_Monument.H",
-      "en": "CENTRAL DOME HALL",
-      "zh": "中央星穹大厅"
-    },
-    {
-      "key": "zone.Level_C5_Monument.W",
-      "en": "WEST LIBRARY",
-      "zh": "西翼 · 图书馆"
-    },
-    {
-      "key": "zone.Level_C5_Monument.E",
-      "en": "EAST SCALE PAVILIONS",
-      "zh": "东翼 · 尺度亭园"
-    },
-    {
-      "key": "zone.Level_C5_Monument.D",
-      "en": "LOWER CRYPT",
-      "zh": "地下墓室"
-    },
-    {
-      "key": "zone.Level_C5_Monument.N",
-      "en": "NORTH CENOTAPH",
-      "zh": "北翼 · 牛顿衣冠冢"
-    },
-    {
-      "key": "chapter.returnToHall",
-      "en": "BACK TO THE HALL · KEEP EXPLORING",
-      "zh": "回大厅继续探索"
-    },
-    {
-      "key": "chapter.replayFromStart",
-      "en": "REPLAY FROM THE START",
-      "zh": "从头重玩"
-    },
-    {
-      "key": "toast.returnedToHall",
-      "en": "Back in the domed hall. Every mechanism and solved puzzle is as you left it.",
-      "zh": "回到星穹大厅。机关和解开的谜题都保持原样。"
-    },
-    {
-      "key": "night.locks.status",
-      "en": "Light all three mechanisms, then return to the hall through the crypt door: night will fall. Still unlit: {0}",
-      "zh": "三处机关都点亮后，从墓室门回到大厅才会入夜。还没点亮：{0}"
-    },
-    {
-      "key": "night.locks.ready",
-      "en": "All three mechanisms are lit. Return to the hall through the crypt door and night will fall.",
-      "zh": "三处机关都已点亮。从墓室门回到大厅，就会入夜。"
-    },
-    {
-      "key": "monument.youAreOn",
-      "en": "YOU ARE ON · {0}",
-      "zh": "你在 · {0}"
-    },
-    {
-      "key": "monument.showing",
-      "en": "Showing · {0}",
-      "zh": "正在显示 · {0}"
-    },
-    {
-      "key": "monument.level.0",
-      "en": "CRYPT LEVEL, UNDER THE DOMED HALL",
-      "zh": "墓室层，星穹大厅正下方"
-    },
-    {
-      "key": "monument.level.1",
-      "en": "HALL LEVEL",
-      "zh": "大厅层"
-    },
-    {
-      "key": "monument.level.2",
-      "en": "UPPER LEVEL, ABOVE THE HALL FLOOR",
-      "zh": "上层，高于大厅地面"
-    },
-    {
-      "key": "zone.Level_C4_School.A",
-      "en": "5F · SENIOR WING",
-      "zh": "五楼 · 高三教室"
-    },
-    {
-      "key": "zone.Level_C4_School.B",
-      "en": "4F · PHYSICS LABS",
-      "zh": "四楼 · 物理实验室"
-    },
-    {
-      "key": "zone.Level_C4_School.E",
-      "en": "3F & NORTH LABS",
-      "zh": "三楼 · 连廊与北楼"
-    },
-    {
-      "key": "zone.Level_C4_School.C",
-      "en": "2F · LECTURE THEATRE",
-      "zh": "一二楼 · 阶梯教室"
-    },
-    {
-      "key": "zone.Level_C4_School.L",
-      "en": "1F · LOBBY & YARD",
-      "zh": "一楼 · 大厅与操场"
-    },
-    {
-      "key": "zone.Level_C4_School.D",
-      "en": "WEST · GRAVITY SHAFT",
-      "zh": "西端 · 重力竖井"
-    },
-    {
-      "key": "room.Level_C4_School.Room_LOBBY",
-      "en": "1F LOBBY",
-      "zh": "一楼大厅"
-    },
-    {
-      "key": "room.Level_C4_School.Room_LT",
-      "en": "LECTURE THEATRE",
-      "zh": "阶梯教室"
-    },
-    {
-      "key": "room.Level_C4_School.Room_SHAFT",
-      "en": "WEST SHAFT",
-      "zh": "西侧竖井"
-    },
-    {
-      "key": "room.Level_C4_School.Room_YARD",
-      "en": "PLAYGROUND",
-      "zh": "操场"
-    },
-    {
-      "key": "room.Level_C4_School.Room_GATE",
-      "en": "SOUTH PORCH",
-      "zh": "南门廊"
-    },
-    {
-      "key": "room.Level_C4_School.Room_BR3",
-      "en": "3F BRIDGE",
-      "zh": "三楼连廊"
-    },
-    {
-      "key": "room.Level_C4_School.Room_N3G",
-      "en": "NORTH GALLERY",
-      "zh": "北楼外廊"
-    },
-    {
-      "key": "room.Level_C4_School.Room_N301",
-      "en": "NORTH 301",
-      "zh": "北楼 301"
-    },
-    {
-      "key": "room.Level_C4_School.Room_N302",
-      "en": "SPECIMEN ROOM",
-      "zh": "生物标本室"
-    },
-    {
-      "key": "school.section.label",
-      "en": "SOUTH BLOCK SECTION",
-      "zh": "教学楼纵剖面"
-    },
-    {
-      "key": "school.yard.goal",
-      "en": "GOAL! ({0})",
-      "zh": "进球！({0})"
-    },
-    {
-      "key": "school.memory.found",
-      "en": "AFTER SCHOOL · {0} ({1}/{2})",
-      "zh": "放学后 · {0} ({1}/{2})"
-    },
-    {
-      "key": "school.memory.complete",
-      "en": "AFTER SCHOOL · ALL MEMORIES FOUND ({0}/{0})",
-      "zh": "放学后 · 校园全部留痕已集齐 ({0}/{0})"
-    },
-    {
-      "key": "school.memory.chalk",
-      "en": "BLACKBOARD NOTE",
-      "zh": "黑板粉笔字"
-    },
-    {
-      "key": "school.memory.specimen",
-      "en": "SPECIMEN CABINET",
-      "zh": "生物标本柜"
-    },
-    {
-      "key": "school.memory.window",
-      "en": "COURTYARD BREEZE",
-      "zh": "连廊开窗"
-    },
-    {
-      "key": "school.memory.recorder",
-      "en": "STOREROOM TAPE",
-      "zh": "杂物间录音机"
-    },
-    {
-      "key": "school.memory.tap",
-      "en": "WASHROOM TAP",
-      "zh": "水房水龙头"
-    },
-    {
-      "key": "school.memory.goal",
-      "en": "PLAYGROUND GOAL",
-      "zh": "操场进球"
-    },
-    {
-      "key": "school.memory.flag",
-      "en": "FLAGPOLE HALYARD",
-      "zh": "升旗台旗绳"
-    }
+    {"key": "cut.hold", "en": "HOLD [{0}] — CUT (permanent)", "zh": "按住 [{0}] — 剪开（不可撤销）"},
+    {"key": "hint.cut", "en": "Aim at a dashed panel. Hold [{0}] for 0.8 s to CUT (permanent).", "zh": "对准虚线纸板，按住 [{0}] 0.8 秒剪开（不可撤销）。"},
+    {"key": "scanner.cut", "en": "CUT", "zh": "剪口"},
+    {"key": "scanner.cutDone", "en": "CUT ✓", "zh": "剪口 ✓"},
+    {"key": "scanner.cutSealed", "en": "uncut", "zh": "未剪开"},
+    {"key": "scanner.cutOpen", "en": "open", "zh": "已剪开"},
+    {"key": "scanner.opening", "en": "OPEN", "zh": "门洞"},
+    {"key": "scanner.openWay", "en": "walk through", "zh": "直通"},
+    { "key": "scanner.lightOn", "en": "LIGHT ●  {0}  powers {1}", "zh": "感光 ●  {0}  供电：{1}" },
+    { "key": "scanner.lightOff", "en": "LIGHT ○  {0}  powers {1}", "zh": "感光 ○  {0}  供电：{1}" },
+    { "key": "scanner.sensorSource", "en": "SENSOR {0}", "zh": "感光板 {0}" },
+    { "key": "settings.bind.ScaleMode", "en": "SCALE", "zh": "缩放" },
+    { "key": "hint.scale", "en": "[{0}] SCALE THE ROOM", "zh": "[{0}] 缩放房间" },
+    { "key": "scale.hint", "en": "SCALE {0}   [{1}] choose   [{2}] scale   [{3}] cancel   ({4}, [{5}])", "zh": "缩放 {0}   [{1}] 切换   [{2}] 缩放   [{3}] 取消   （{4}，[{5}]）" },
+    { "key": "scale.reject.notScalable", "en": "NOT IN A SCALABLE ROOM", "zh": "不在可缩放的房间里" },
+    { "key": "scale.reject.airborne", "en": "LAND FIRST", "zh": "先落地" },
+    { "key": "scale.reject.doorway", "en": "LEAVE THE DOORWAY TO SCALE", "zh": "先离开门口再缩放" },
+    { "key": "scale.reject.playerBlocked", "en": "TOO CLOSE TO A WALL", "zh": "离墙过近" },
+    { "key": "scale.reject.boxBlocked", "en": "NO ROOM FOR THE BOX", "zh": "箱子放不下" },
+    { "key": "scale.reject.boxHitsPlayer", "en": "THE BOX WOULD HIT YOU", "zh": "箱子会撞到你" },
+    { "key": "scale.reject.locked", "en": "THE ROOM IS ALREADY SCALING", "zh": "房间正在缩放" },
+    { "key": "scale.reject.notScalable.more", "en": "NOT IN A SCALABLE ROOM: only rooms marked for scaling can change size", "zh": "不在可缩放的房间里：只有标着缩放的房间能变大变小" },
+    { "key": "scale.reject.airborne.more", "en": "LAND FIRST: the room only changes size while you stand on something", "zh": "先落地：站在地上或箱子上再缩放" },
+    { "key": "scale.reject.doorway.more", "en": "LEAVE THE DOORWAY TO SCALE: walk a step into the room, clear of the door, then scale", "zh": "先离开门口：往房间里走一步、离开门洞，再缩放" },
+    { "key": "scale.reject.playerBlocked.more", "en": "TOO CLOSE TO A WALL: at that size a wall or ledge would press into you. Step away from it", "zh": "离墙过近：缩放后墙会压到你，先离开它" },
+    { "key": "scale.reject.boxBlocked.more", "en": "NO ROOM FOR THE BOX: at that size the box would not fit. Push it clear first", "zh": "箱子放不下：缩放后箱子放不下，先把它推开" },
+    { "key": "scale.reject.boxHitsPlayer.more", "en": "THE BOX WOULD HIT YOU: at that size the box would press into you. Step away from it", "zh": "箱子会撞到你：缩放后箱子会压到你，先离开它" },
+    { "key": "scale.reject.locked.more", "en": "THE ROOM IS ALREADY SCALING: wait for it to finish", "zh": "房间正在缩放：完成后再试" },
+    { "key": "scanner.size", "en": "{0} m", "zh": "{0} 米" },
+    { "key": "scanner.sizeMismatch", "en": "SIZE MISMATCH {0}/{1} m", "zh": "大小不同 {0}/{1} 米" },
+    { "key": "rotate.axis", "en": "AXIS {0}   [{1}] SWITCH AXIS", "zh": "当前轴 {0}   [{1}] 切换轴" },
+    { "key": "menu.title", "en": "NULL SPACE", "zh": "NULL SPACE" },
+    { "key": "menu.subtitle", "en": "ROTATE  ·  CONNECT  ·  FOLD", "zh": "旋转  ·  连接  ·  折叠" },
+    { "key": "menu.continue", "en": "CONTINUE", "zh": "继续" },
+    { "key": "menu.continueLevel", "en": "CONTINUE  -  {0}", "zh": "继续  -  {0}" },
+    { "key": "menu.newGame", "en": "NEW GAME", "zh": "新游戏" },
+    { "key": "menu.levelSelect", "en": "SELECT LEVEL", "zh": "选择关卡" },
+    { "key": "menu.back", "en": "BACK", "zh": "返回" },
+    { "key": "menu.chapters", "en": "CHAPTERS", "zh": "章节" },
+    { "key": "chapter.comingSoon", "en": "COMING SOON", "zh": "即将推出" },
+    { "key": "chapter.progress", "en": "{0}/{1}", "zh": "{0}/{1}" },
+    { "key": "chapter.complete", "en": "CHAPTER {0} COMPLETE", "zh": "第 {0} 章完成" },
+    { "key": "chapter.continueNext", "en": "CONTINUE TO CHAPTER {0}", "zh": "继续第 {0} 章" },
+    { "key": "chapter.nightLineComplete", "en": "Night line complete", "zh": "夜线完成" },
+    { "key": "chapter.cardKicker", "en": "CHAPTER {0}", "zh": "第 {0} 章" },
+    { "key": "chapter.cardSkip", "en": "PRESS ANY KEY TO SKIP", "zh": "按任意键跳过" },
+    { "key": "chapter.ch1.title", "en": "THE TUTORIAL", "zh": "新手教程" },
+    { "key": "chapter.ch1.subtitle", "en": "LEARN TO ROTATE AND CONNECT", "zh": "学习旋转与连接" },
+    { "key": "chapter.ch2.title", "en": "CARGO", "zh": "箱子过门" },
+    { "key": "chapter.ch2.subtitle", "en": "BOXES GO WHERE YOU CANNOT", "zh": "你不能过的门，箱子能过" },
+    { "key": "chapter.ch3.title", "en": "CREASES", "zh": "折痕" },
+    { "key": "chapter.ch3.subtitle", "en": "FOLD, TURN, LIGHT, CUT", "zh": "折、转、光、剪" },
+    { "key": "chapter.ch4.title", "en": "THE HIGHEST GOOD", "zh": "止于至善" },
+    { "key": "chapter.ch4.subtitle", "en": "ONE BUILDING, ONE BEAM OF LIGHT", "zh": "一栋楼，一束光" },
+    { "key": "chapter.ch5.title", "en": "TO NEWTON", "zh": "致牛顿" },
+    { "key": "chapter.ch5.subtitle", "en": "STARS AT NOON", "zh": "白昼里的星空" },
+    { "key": "chapter.wingProgress", "en": "WINGS {0}/{1}", "zh": "翼 {0}/{1}" },
+    { "key": "wing.ch1.b.title", "en": "SWITCHBOARD", "zh": "配电盘" },
+    { "key": "wing.ch1.b.subtitle", "en": "SOME DOORS ONLY OPEN ONE WAY", "zh": "有些门只能进，不能出" },
+    { "key": "wing.ch1.c.title", "en": "WEIGHTS & FALLS", "zh": "重物与坠落" },
+    { "key": "wing.ch1.c.subtitle", "en": "BOXES, PLATES AND LONG DROPS", "zh": "箱子、压板与坠落" },
+    { "key": "wing.ch2.a.title", "en": "SORTING", "zh": "分拣" },
+    { "key": "wing.ch2.a.subtitle", "en": "SOME DOORS TAKE ONLY BOXES", "zh": "有些门只能过箱子" },
+    { "key": "wing.ch2.b.title", "en": "TUMBLER", "zh": "翻斗" },
+    { "key": "wing.ch2.b.subtitle", "en": "TURN THE ROOM, LET THE BOX FALL", "zh": "转动房间，箱子自己坠落" },
+    { "key": "wing.ch2.c.title", "en": "LOOP", "zh": "回环" },
+    { "key": "wing.ch2.c.subtitle", "en": "A DOOR THAT LEADS BACK TO ITS OWN ROOM", "zh": "门通回自己的房间" },
+    { "key": "wing.ch3.a.title", "en": "TWO AXES", "zh": "双轴" },
+    { "key": "wing.ch3.a.subtitle", "en": "PICK AN AXIS, PICK WHICH WALL BECOMES THE FLOOR", "zh": "选轴，就是选哪面墙变成地板" },
+    { "key": "wing.ch3.b.title", "en": "SUNDIAL", "zh": "日晷" },
+    { "key": "wing.ch3.b.subtitle", "en": "LIGHT GOES THROUGH DOORS TOO", "zh": "光也会穿门" },
+    { "key": "wing.ch3.c.title", "en": "SCISSORS", "zh": "剪刀" },
+    { "key": "wing.ch3.c.subtitle", "en": "A CUT NEVER CLOSES", "zh": "剪开就合不上" },
+    { "key": "wingselect.title", "en": "CHOOSE YOUR PATH", "zh": "选择你的路线" },
+    { "key": "wingselect.finale", "en": "FINALE", "zh": "终章" },
+    { "key": "wingselect.finaleLocked", "en": "COMPLETE {0} MORE WING(S)", "zh": "再完成 {0} 条翼" },
+    { "key": "wingselect.done", "en": "COMPLETE", "zh": "已完成" },
+    { "key": "menu.levelGroup.teaching", "en": "TEACHING", "zh": "教学" },
+    { "key": "menu.levelGroup.wing", "en": "WING {0}", "zh": "翼 {0}" },
+    { "key": "menu.levelGroup.finale", "en": "FINALE", "zh": "终章" },
+    { "key": "menu.quit", "en": "QUIT", "zh": "退出" },
+    { "key": "menu.locked", "en": "LOCKED", "zh": "未解锁" },
+    { "key": "menu.settings", "en": "SETTINGS", "zh": "设置" },
+    { "key": "menu.bestTime", "en": "BEST {0}", "zh": "最佳用时 {0}" },
+    { "key": "menu.bestMoves", "en": "moves {0}/{1}", "zh": "步数 {0}/{1}" },
+    { "key": "menu.noRecord", "en": "—", "zh": "—" },
+    { "key": "menu.parReached", "en": "par reached", "zh": "已达标准" },
+    { "key": "menu.parNotReached", "en": "par not reached", "zh": "未达标准" },
+    { "key": "menu.parProgress", "en": "par reached {0} / {1}", "zh": "达到标准 {0} / {1}" },
+    { "key": "pause.title", "en": "PAUSED", "zh": "已暂停" },
+    { "key": "pause.resume", "en": "RESUME", "zh": "继续" },
+    { "key": "pause.reset", "en": "RESET PUZZLE", "zh": "重置谜题" },
+    { "key": "pause.resetZone", "en": "RESET THIS AREA", "zh": "重置本区域" },
+    { "key": "pause.restart", "en": "RESTART LEVEL", "zh": "从头开始本关" },
+    { "key": "pause.restartConfirm", "en": "CLICK AGAIN TO RESTART", "zh": "再按一次确认" },
+    { "key": "pause.mainMenu", "en": "MAIN MENU", "zh": "主菜单" },
+    { "key": "pause.settings", "en": "SETTINGS", "zh": "设置" },
+    { "key": "pause.keys", "en": "[{0}] resume    [{1}] reset puzzle", "zh": "[{0}] 继续    [{1}] 重置谜题" },
+    { "key": "pause.keysZone", "en": "[{0}] resume    [{1}] reset this area", "zh": "[{0}] 继续    [{1}] 重置本区域" },
+    { "key": "pause.undo", "en": "UNDO", "zh": "撤销" },
+    { "key": "pause.undoKey", "en": "[{0}] undo", "zh": "[{0}] 撤销" },
+    { "key": "hud.stuck", "en": "No way out from here · Press [{0}] to reset the puzzle", "zh": "这里已经出不去了 · 按 [{0}] 重置谜题" },
+    { "key": "hud.stuckZone", "en": "No way out from here · Press [{0}] to reset this area", "zh": "这里已经出不去了 · 按 [{0}] 重置本区域" },
+    { "key": "hud.undo.none", "en": "NOTHING TO UNDO", "zh": "没有可撤销的操作" },
+    { "key": "hud.undo.done", "en": "ACTION UNDONE", "zh": "已撤销" },
+    { "key": "complete.level", "en": "LEVEL {0} COMPLETE", "zh": "第 {0} 关完成" },
+    { "key": "complete.endOfDemo", "en": "END OF DEMO", "zh": "试玩结束" },
+    { "key": "complete.prototype", "en": "PROTOTYPE COMPLETE", "zh": "原型完成" },
+    { "key": "complete.replay", "en": "PLAY AGAIN", "zh": "再玩一次" },
+    { "key": "complete.stats", "en": "TIME {0}:{1:00}    ROTATIONS {2}    LINKS {3}", "zh": "用时 {0}:{1:00}    旋转 {2}    连接 {3}" },
+    { "key": "complete.keys", "en": "[{0}] or [{1}] play again", "zh": "[{0}] 或 [{1}] 再玩一次" },
+    { "key": "complete.moves", "en": "MOVES {0}  ·  PAR {1}", "zh": "步数 {0}  ·  标准 {1}" },
+    { "key": "complete.newBest", "en": "NEW BEST", "zh": "新纪录" },
+    { "key": "complete.bestTime", "en": "BEST {0}:{1:00}", "zh": "最佳用时 {0}:{1:00}" },
+    { "key": "level.Level_01_Entry", "en": "THE ENTRY", "zh": "入口" },
+    { "key": "level.Level_02_Rotation", "en": "THE ROTATION", "zh": "旋转" },
+    { "key": "level.Level_03_Connection", "en": "THE CONNECTION", "zh": "连接" },
+    { "key": "level.Level_04_Gravity", "en": "THE GRAVITY", "zh": "重力" },
+    { "key": "level.Level_05_Recursion", "en": "THE RECURSION", "zh": "递归" },
+    { "key": "level.Level_06_Outside", "en": "THE OUTSIDE", "zh": "外部" },
+    { "key": "level.Level_C1_B1_BurnTheBridge", "en": "BURN THE BRIDGE", "zh": "断桥" },
+    { "key": "level.Level_C1_B2_TheRelay", "en": "THE RELAY", "zh": "接力" },
+    { "key": "level.Level_C2_T1_Parcel", "en": "PARCEL", "zh": "包裹" },
+    { "key": "level.Level_C2_T2_Chute", "en": "CHUTE", "zh": "落井" },
+    { "key": "level.Level_C2_T3_Handoff", "en": "HANDOFF", "zh": "交接" },
+    { "key": "level.Level_C2_A1_BoxOnly", "en": "BOX ONLY", "zh": "只许箱子" },
+    { "key": "level.Level_C2_A2_TwoSizes", "en": "TWO SIZES", "zh": "大小" },
+    { "key": "level.Level_C2_B1_Dump", "en": "DUMP", "zh": "倾倒" },
+    { "key": "level.Level_C2_B2_TwoTurns", "en": "TWO TURNS", "zh": "两次翻转" },
+    { "key": "level.Level_C2_C1_Conveyor", "en": "CONVEYOR", "zh": "传送带" },
+    { "key": "level.Level_C2_C2_DoubleBack", "en": "DOUBLE BACK", "zh": "折返" },
+    { "key": "level.Level_C2_F1_Tipping", "en": "TIPPING", "zh": "翻卸" },
+    { "key": "level.Level_C2_F2_SortingOffice", "en": "SORTING OFFICE", "zh": "分拣站" },
+    { "key": "level.Level_C3_T1_FirstCrease", "en": "FIRST CREASE", "zh": "第一道折痕" },
+    { "key": "level.Level_C3_T2_SelfFold", "en": "SELF-FOLD", "zh": "自折" },
+    { "key": "level.Level_C3_T3_TwoTickets", "en": "TWO TICKETS", "zh": "两张票" },
+    { "key": "level.Level_C3_A1_Crosswise", "en": "CROSSWISE", "zh": "交叉" },
+    { "key": "level.Level_C3_A2_Gimbal", "en": "GIMBAL", "zh": "万向节" },
+    { "key": "level.Level_C3_B1_LightRoute", "en": "LIGHT ROUTE", "zh": "光路" },
+    { "key": "level.Level_C3_B2_ShadowPlay", "en": "SHADOW PLAY", "zh": "影子" },
+    { "key": "level.Level_C3_C1_MeasureTwice", "en": "MEASURE TWICE", "zh": "量两次" },
+    { "key": "level.Level_C3_C2_PaperWeight", "en": "PAPER WEIGHT", "zh": "压纸" },
+    { "key": "level.Level_C3_F1_SunTumbler", "en": "SUN TUMBLER", "zh": "日晷翻转" },
+    { "key": "level.Level_C3_F2_LightCut", "en": "LIGHT CUT", "zh": "光剪" },
+    { "key": "level.Level_C3_F3_Origami", "en": "ORIGAMI", "zh": "折纸" },
+    { "key": "level.Level_C4_School", "en": "THE SCHOOL", "zh": "教学楼" },
+    { "key": "level.Level_C5_Monument", "en": "THE MONUMENT", "zh": "纪念碑" },
+    { "key": "hint.move", "en": "[{0}] MOVE   [{1}] LOOK", "zh": "[{0}] 移动   [{1}] 视角" },
+    { "key": "hint.scanSpotted", "en": "DOOR SPOTTED   [{0}] SCAN", "zh": "发现门   [{0}] 扫描" },
+    { "key": "hint.scan", "en": "[{0}] SCAN", "zh": "[{0}] 扫描" },
+    { "key": "hint.rotate", "en": "[{0}] ROTATE", "zh": "[{0}] 旋转" },
+    { "key": "hint.connect", "en": "[{0}] CONNECT", "zh": "[{0}] 连接" },
+    { "key": "hint.mouse", "en": "MOUSE", "zh": "鼠标" },
+    { "key": "settings.title", "en": "SETTINGS", "zh": "设置" },
+    { "key": "settings.language", "en": "LANGUAGE", "zh": "语言" },
+    { "key": "settings.lang.English", "en": "ENGLISH", "zh": "英文" },
+    { "key": "settings.lang.Chinese", "en": "CHINESE", "zh": "中文" },
+    { "key": "settings.sensitivity", "en": "MOUSE SENSITIVITY", "zh": "鼠标灵敏度" },
+    { "key": "settings.sensitivityValue", "en": "{0:0.0}   {1:0} DEG/1000", "zh": "{0:0.0}   {1:0} 度/1000" },
+    { "key": "settings.invertY", "en": "INVERT Y", "zh": "反转 Y 轴" },
+    { "key": "settings.fov", "en": "FIELD OF VIEW", "zh": "视野" },
+    { "key": "settings.fovValue", "en": "{0:0} DEG", "zh": "{0:0} 度" },
+    { "key": "settings.viewBob", "en": "VIEW BOB", "zh": "镜头晃动" },
+    { "key": "settings.viewBobValue", "en": "{0:0}%", "zh": "{0:0}%" },
+    { "key": "settings.uiScale", "en": "UI SCALE", "zh": "界面缩放" },
+    { "key": "settings.masterVolume", "en": "MASTER VOLUME", "zh": "主音量" },
+    { "key": "settings.musicVolume", "en": "MUSIC", "zh": "音乐" },
+    { "key": "settings.effectsVolume", "en": "EFFECTS", "zh": "音效" },
+    { "key": "settings.volumeValue", "en": "{0:0}%", "zh": "{0:0}%" },
+    { "key": "settings.comfort", "en": "ROTATION", "zh": "旋转" },
+    { "key": "settings.comfort.Smooth", "en": "SMOOTH  1.2 S", "zh": "平滑  1.2 秒" },
+    { "key": "settings.comfort.Fast", "en": "FAST  0.6 S", "zh": "快速  0.6 秒" },
+    { "key": "settings.comfort.ReducedMotion", "en": "REDUCED MOTION  (FADE)", "zh": "减少运动（淡入淡出）" },
+    { "key": "settings.on", "en": "ON", "zh": "开" },
+    { "key": "settings.off", "en": "OFF", "zh": "关" },
+    { "key": "settings.defaults", "en": "RESET TO DEFAULTS", "zh": "恢复默认" },
+    { "key": "settings.back", "en": "BACK", "zh": "返回" },
+    { "key": "settings.keys", "en": "[{0}] BACK", "zh": "[{0}] 返回" },
+    { "key": "settings.tab.game", "en": "GAME", "zh": "游戏" },
+    { "key": "settings.tab.display", "en": "DISPLAY", "zh": "显示" },
+    { "key": "settings.tab.audio", "en": "AUDIO", "zh": "音频" },
+    { "key": "settings.displayMode", "en": "DISPLAY MODE", "zh": "显示模式" },
+    { "key": "settings.displayMode.Fullscreen", "en": "FULLSCREEN", "zh": "全屏" },
+    { "key": "settings.displayMode.Windowed", "en": "WINDOWED", "zh": "窗口" },
+    { "key": "settings.resolution", "en": "RESOLUTION", "zh": "分辨率" },
+    { "key": "settings.resolutionValue", "en": "{0} x {1}", "zh": "{0} x {1}" },
+    { "key": "settings.vsync", "en": "VSYNC", "zh": "垂直同步" },
+    { "key": "settings.frameCap", "en": "FRAME RATE CAP", "zh": "帧率上限" },
+    { "key": "settings.frameCap.off", "en": "UNLIMITED", "zh": "不限" },
+    { "key": "settings.frameCapValue", "en": "{0} FPS", "zh": "{0} 帧/秒" },
+    { "key": "settings.tab.controls", "en": "CONTROLS", "zh": "按键" },
+    { "key": "settings.bind.MoveForward", "en": "MOVE FORWARD", "zh": "向前" },
+    { "key": "settings.bind.MoveBack", "en": "MOVE BACK", "zh": "向后" },
+    { "key": "settings.bind.MoveLeft", "en": "MOVE LEFT", "zh": "向左" },
+    { "key": "settings.bind.MoveRight", "en": "MOVE RIGHT", "zh": "向右" },
+    { "key": "settings.bind.Jump", "en": "JUMP", "zh": "跳跃" },
+    { "key": "settings.bind.Interact", "en": "INTERACT", "zh": "交互" },
+    { "key": "settings.bind.Scan", "en": "SCANNER", "zh": "扫描器" },
+    { "key": "settings.bind.RotateMode", "en": "ROTATE MODE", "zh": "旋转模式" },
+    { "key": "settings.bind.RotateExecute", "en": "CONFIRM ROTATE / CONNECT", "zh": "确认旋转 / 连接" },
+    { "key": "settings.bind.RotateAxis", "en": "SWITCH AXIS", "zh": "切换轴" },
+    { "key": "settings.bind.ConnectMode", "en": "CONNECT MODE", "zh": "连接模式" },
+    { "key": "settings.bind.FoldMode", "en": "FOLD", "zh": "折叠" },
+    { "key": "settings.bind.Undo", "en": "UNDO", "zh": "撤销" },
+    { "key": "settings.bind.ResetPuzzle", "en": "RESET PUZZLE", "zh": "重置谜题" },
+    { "key": "settings.bind.CycleComfort", "en": "ROTATION COMFORT", "zh": "旋转舒适档" },
+    { "key": "settings.bind.press", "en": "PRESS A KEY", "zh": "请按键" },
+    { "key": "settings.bind.listening", "en": "{0}: PRESS A KEY, [ESC] TO CANCEL", "zh": "{0}：请按键，[ESC] 取消" },
+    { "key": "settings.bind.swapped", "en": "{0} AND {1} SWAPPED KEYS", "zh": "{0} 与 {1} 互换了按键" },
+    { "key": "settings.bind.reserved", "en": "THAT KEY IS RESERVED", "zh": "该按键已被保留" },
+    { "key": "settings.bind.unsupported", "en": "THAT KEY CANNOT BE USED", "zh": "该按键不可用" },
+    { "key": "prompt.interact", "en": "[{0}]  {1}", "zh": "[{0}]  {1}" },
+    { "key": "verb.switchOn", "en": "SWITCH ON", "zh": "打开" },
+    { "key": "verb.switchOff", "en": "SWITCH OFF", "zh": "关闭" },
+    { "key": "prop.chalk.take", "en": "TAKE A CHALK", "zh": "拿一支粉笔" },
+    { "key": "prop.chalk.return", "en": "PUT THE CHALK BACK", "zh": "放回粉笔" },
+    { "key": "prop.eraser.take", "en": "TAKE THE ERASER", "zh": "拿起板擦" },
+    { "key": "prop.eraser.return", "en": "PUT THE ERASER BACK", "zh": "放回板擦" },
+    { "key": "prop.board.write", "en": "HOLD TO WRITE", "zh": "按住书写" },
+    { "key": "prop.board.erase", "en": "HOLD TO ERASE", "zh": "按住擦除" },
+    { "key": "prop.cabinet.open", "en": "OPEN THE CABINET", "zh": "拉开柜门" },
+    { "key": "prop.cabinet.close", "en": "CLOSE THE CABINET", "zh": "关上柜门" },
+    { "key": "prop.window.open", "en": "OPEN THE WINDOW", "zh": "推开窗户" },
+    { "key": "prop.window.close", "en": "CLOSE THE WINDOW", "zh": "关上窗户" },
+    { "key": "prop.recorder.play", "en": "PLAY", "zh": "播放" },
+    { "key": "prop.recorder.stop", "en": "STOP", "zh": "停止" },
+    { "key": "prop.tap.on", "en": "TURN THE TAP ON", "zh": "拧开水龙头" },
+    { "key": "prop.tap.off", "en": "TURN THE TAP OFF", "zh": "拧紧水龙头" },
+    { "key": "toast.discovered", "en": "DISCOVERED {0}", "zh": "已发现 {0}" },
+    { "key": "toast.linked", "en": "LINKED {0} <-> {1}", "zh": "已连接 {0} <-> {1}" },
+    { "key": "toast.sealed", "en": "SEALED {0}", "zh": "已密封 {0}" },
+    { "key": "toast.exitBlocked", "en": "EXIT BLOCKED AT {0}", "zh": "出口被堵 {0}" },
+    { "key": "toast.boxOnly", "en": "BOX ONLY AT {0}", "zh": "仅限箱子通过 {0}" },
+    { "key": "toast.lightOnly", "en": "{0} · GLASS: LIGHT ONLY, NO WAY THROUGH", "zh": "{0} · 玻璃舱口：只透光，人过不去" },
+    { "key": "toast.rotation", "en": "ROTATION: {0}", "zh": "旋转：{0}" },
+    { "key": "rotate.reject.safetyBand", "en": "MOVE CLOSER TO THE AXIS", "zh": "靠近旋转轴" },
+    { "key": "rotate.reject.doorway", "en": "STEP OUT OF THE DOORWAY", "zh": "先离开门口" },
+    { "key": "rotate.reject.blocked", "en": "BLOCKED: THE ROOM WOULD HIT YOU", "zh": "被挡住：房间会撞到你" },
+    { "key": "rotate.reject.objectBlocked", "en": "BOX IN THE WAY", "zh": "箱子挡路" },
+    { "key": "rotate.reject.sliding", "en": "WAIT FOR THE BOX TO STOP", "zh": "等箱子停下" },
+    { "key": "rotate.reject.playerSliding", "en": "STOP SLIDING FIRST", "zh": "先站稳" },
+    { "key": "rotate.reject.platformMoving", "en": "WAIT FOR THE PLATFORM TO STOP", "zh": "等升降台停下" },
+    { "key": "rotate.reject.notRotatable", "en": "NOT IN A ROTATION CHAMBER", "zh": "不在旋转舱内" },
+    { "key": "connect.reject.notInRoom", "en": "NOT INSIDE A ROOM", "zh": "不在任何房间内" },
+    { "key": "connect.reject.aimDoor", "en": "AIM AT A DOOR IN THIS ROOM", "zh": "瞄准本房间的门" },
+    { "key": "connect.reject.noTargets", "en": "NO DISCOVERED DOOR TO LINK TO", "zh": "没有已发现的门可连接" },
+    { "key": "connect.reject.notReconfigurable", "en": "FIXED DOOR: CANNOT BE RECONFIGURED", "zh": "固定门：无法重构" },
+    { "key": "connect.reject.partnerFixed", "en": "LINKED TO A FIXED DOOR", "zh": "已连接固定门" },
+    { "key": "connect.reject.disabled", "en": "DOOR IS INACTIVE", "zh": "门未激活" },
+    { "key": "connect.reject.incompatibleType", "en": "DOOR TYPES DO NOT MATCH", "zh": "门的类型不匹配" },
+    { "key": "connect.reject.notDiscovered", "en": "TARGET NOT DISCOVERED", "zh": "目标尚未发现" },
+    { "key": "connect.reject.alreadyConnected", "en": "ALREADY LINKED", "zh": "已经连接" },
+    { "key": "connect.reject.sameSocket", "en": "A DOOR CANNOT LINK TO ITSELF", "zh": "门不能连接自己" },
+    { "key": "connect.reject.cannotLink", "en": "CANNOT LINK", "zh": "无法连接" },
+    { "key": "connect.reject.otherZone", "en": "DOORS IN ANOTHER ZONE CANNOT LINK", "zh": "不能连接其他区域的门" },
+    { "key": "connect.reject.sameStandingDoor", "en": "A DOOR'S TWO FACES CANNOT LINK TO EACH OTHER", "zh": "同一扇门的两面不能互连" },
+    { "key": "scanner.title", "en": "SCANNER   {0}", "zh": "扫描器   {0}" },
+    { "key": "scanner.aimSource", "en": "CONNECT: aim at a red door, [{0}] select", "zh": "连接：瞄准红框门，[{0}] 选择" },
+    { "key": "scanner.chooseTarget", "en": "CONNECT {0} to ...   [{1}] choose  [{2}] link  [{3}] back", "zh": "连接 {0} 到 ...   [{1}] 切换  [{2}] 连接  [{3}] 返回" },
+    { "key": "scanner.thisRoom", "en": "THIS ROOM", "zh": "本房间" },
+    { "key": "scanner.targets", "en": "TARGETS", "zh": "目标" },
+    { "key": "scanner.discovered", "en": "DISCOVERED", "zh": "已发现" },
+    { "key": "scanner.links", "en": "LINKS", "zh": "连接" },
+    { "key": "scanner.sealed", "en": "SEALED", "zh": "已密封" },
+    { "key": "scanner.linked", "en": "-> {0}", "zh": "→ {0}" },
+    { "key": "scanner.red", "en": "RED", "zh": "红框" },
+    { "key": "scanner.fixed", "en": "FIXED", "zh": "固定" },
+    { "key": "scanner.class.wall", "en": "WALL", "zh": "墙" },
+    { "key": "scanner.class.wallUp", "en": "WALL {0:0.0}m UP", "zh": "墙 离地{0:0.0}米" },
+    { "key": "scanner.class.floorHatch", "en": "FLOOR HATCH", "zh": "地面舱口" },
+    { "key": "scanner.class.ceilingHatch", "en": "CEILING HATCH", "zh": "顶部舱口" },
+    { "key": "scanner.offline", "en": "OFFLINE", "zh": "离线" },
+    { "key": "scanner.plate", "en": "PLATE {0}", "zh": "压板 {0}" },
+    { "key": "scanner.boxOnly", "en": "BOX ONLY", "zh": "仅限箱子" },
+    { "key": "scanner.playerOnly", "en": "PLAYER ONLY", "zh": "仅限玩家" },
+    { "key": "scanner.maxSize", "en": "MAX {0:0.0#} m", "zh": "最大 {0:0.0#} 米" },
+    { "key": "connect.aimSource", "en": "CONNECT  aim at a red door: {0}   [{1}] select   [{2}] cancel", "zh": "连接  瞄准红框门：{0}   [{1}] 选择   [{2}] 取消" },
+    { "key": "connect.chooseTarget", "en": "CONNECT  {0} -> {1}   [{2}] choose   [{3}] link   [{4}] back", "zh": "连接  {0} -> {1}   [{2}] 切换   [{3}] 连接   [{4}] 返回" },
+    { "key": "rotate.reject.safetyBand.more", "en": "MOVE CLOSER TO THE AXIS: stand on the safety band marked across the middle of the floor, then rotate", "zh": "靠近旋转轴：站到地上横贯房间中线的安全带里，再旋转" },
+    { "key": "rotate.reject.doorway.more", "en": "STEP OUT OF THE DOORWAY: walk a step into the room, clear of the door, then rotate", "zh": "先离开门口：往房间里走一步、离开门洞，再旋转" },
+    { "key": "rotate.reject.blocked.more", "en": "BLOCKED: turning, a wall or frame would hit you here. Stand nearer the middle of the room", "zh": "被挡住：转动时墙或门框会撞到你，站到更靠房间中心的地方" },
+    { "key": "rotate.reject.objectBlocked.more", "en": "BOX IN THE WAY: the box would jam the turn. Push it clear first", "zh": "箱子挡路：转动时箱子会卡住，先把它推开" },
+    { "key": "rotate.reject.sliding.more", "en": "WAIT FOR THE BOX TO STOP: a box is still sliding on the ice. Rotate once it stops", "zh": "等箱子停下：冰上还有箱子在滑，停下后再旋转" },
+    { "key": "rotate.reject.playerSliding.more", "en": "STOP SLIDING FIRST: you are sliding on the ice. Stand still, then rotate", "zh": "先站稳：你还在冰上滑，停下后再旋转" },
+    { "key": "rotate.reject.platformMoving.more", "en": "WAIT FOR THE PLATFORM TO STOP: a platform in this room is still moving. Rotate once it stops", "zh": "等升降台停下：房间里的升降台还在动，停下后再旋转" },
+    { "key": "rotate.reject.notRotatable.more", "en": "NOT IN A ROTATION CHAMBER: only cube rooms with a safety band on the floor can rotate", "zh": "不在旋转舱内：只有地上画着安全带的立方体房间能转" },
+    { "key": "toast.exitBlocked.more", "en": "EXIT BLOCKED AT {0}: the far side is right against a wall or furniture, nobody fits there. Link another door", "zh": "出口被堵 {0}：门那边紧贴着墙或家具，站不下人。换一扇门连" },
+    { "key": "toast.exitBlockedBox", "en": "EXIT BLOCKED BY A BOX AT {0}", "zh": "出口被箱子堵住 {0}" },
+    { "key": "toast.exitBlockedBox.more", "en": "EXIT BLOCKED BY A BOX AT {0}: a box sits where you would land. Move it from the other side, or link another door", "zh": "出口被箱子堵住 {0}：你落脚的地方有箱子。绕到那边把它挪开，或换一扇门连" },
+    { "key": "connect.reject.notReconfigurable.more", "en": "FIXED DOOR: only red-framed doors can be relinked. Red doors here: {0}", "zh": "固定门不能改接，只有红框的门可以。本房间的红门：{0}" },
+    { "key": "connect.reject.aimDoor.more", "en": "AIM AT A DOOR IN THIS ROOM: put the crosshair on the opening (look up or down for a hatch), then select", "zh": "瞄准本房间的门：准星对着门洞再选择（舱口要抬头或低头看）" },
+    { "key": "connect.reject.noTargets.more", "en": "NO DISCOVERED DOOR TO LINK TO: find another red door first; seeing it through a window counts", "zh": "没有已发现的门可连接：先找到别处的红门（隔着窗户看到也算）" },
+    { "key": "connect.aimFixed", "en": "CONNECT  {0} is a fixed door and cannot be relinked   [{1}] cancel", "zh": "连接  {0} 是固定门，不能改接   [{1}] 取消" },
+    { "key": "connect.aimFold", "en": "CONNECT  {0} is a crease, not a door: use FOLD [{1}]   [{2}] cancel", "zh": "连接  {0} 是折痕，不是门：用折叠 [{1}]   [{2}] 取消" },
+    { "key": "connect.aimCut", "en": "CONNECT  {0} is a cut line, not a door: hold [{1}] to cut   [{2}] cancel", "zh": "连接  {0} 是剪线，不是门：按住 [{1}] 剪开   [{2}] 取消" },
+    { "key": "connect.reject.foldPanel", "en": "THIS IS A CREASE, NOT A DOOR: USE FOLD [{0}]", "zh": "这是折痕，不是门：用折叠（{0}）" },
+    { "key": "connect.reject.foldPanel.more", "en": "THIS IS A CREASE, NOT A DOOR: CONNECT does nothing here. Press [{0}] for FOLD, aim at this crease, then pick another crease", "zh": "这是折痕，不是门，连接对它无效。按 {0} 进入折叠，瞄准这块折痕，再选另一块折痕" },
+    { "key": "connect.reject.cutPanel", "en": "THIS IS A CUT LINE, NOT A DOOR: HOLD [{0}] TO CUT", "zh": "这是剪线，不是门：按住 {0} 剪开" },
+    { "key": "connect.reject.cutPanel.more", "en": "THIS IS A CUT LINE, NOT A DOOR: CONNECT does nothing here. Leave CONNECT, aim at the dashed line and hold [{0}] to cut it open (for good)", "zh": "这是剪线，不是门，连接对它无效。退出连接，对着虚线按住 {0} 剪开（剪开后不能复原）" },
+    { "key": "connect.roomRed", "en": "Red doors in this room: {0}", "zh": "本房间的红门：{0}" },
+    { "key": "connect.redNone", "en": "none (find a red-framed door)", "zh": "没有（去找红框的门）" },
+    { "key": "connect.place.ceiling", "en": "{0} (ceiling)", "zh": "{0}（天花板）" },
+    { "key": "connect.place.floor", "en": "{0} (floor)", "zh": "{0}（地面）" },
+    { "key": "connect.listSeparator", "en": ", ", "zh": "、" },
+    { "key": "rotate.hint", "en": "ROTATE {0}   [{1}] switch   [{2}] rotate   [{3}] cancel   ({4}, [{5}])", "zh": "旋转 {0}   [{1}] 切换   [{2}] 旋转   [{3}] 取消   （{4}，[{5}]）" },
+    { "key": "ending.title", "en": "NULL SPACE", "zh": "NULL SPACE" },
+    { "key": "ending.night.title", "en": "SUN AT MIDNIGHT", "zh": "午夜的太阳" },
+    { "key": "ending.keys", "en": "[{0}] continue", "zh": "[{0}] 继续" },
+    {"key": "fold.aimSource", "en": "FOLD: aim at a fold panel  {0}   [{1}] SELECT   [{2}] BACK", "zh": "折叠：瞄准折痕板  {0}   [{1}] 选择   [{2}] 返回"},
+    {"key": "fold.chooseTarget", "en": "FOLD: {0} -> {1}   [{2}] TARGET   [{3}] FOLD   [{4}] BACK", "zh": "折叠：{0} -> {1}   [{2}] 切换目标   [{3}] 折叠   [{4}] 返回"},
+    {"key": "fold.folding", "en": "FOLDING...", "zh": "正在折叠……"},
+    {"key": "hint.fold", "en": "[{0}] FOLD  -  open two fold panels into a connected doorway", "zh": "[{0}] 折叠：选两块折痕板，折成相连的门洞"},
+    {"key": "toast.folded", "en": "FOLDED {0} <-> {1}", "zh": "已折叠 {0} <-> {1}"},
+    {"key": "scanner.foldSource", "en": "Aim at a fold panel   [{0}] SELECT", "zh": "瞄准折痕板   [{0}] 选择"},
+    {"key": "scanner.foldTarget", "en": "FOLD {0}   [{1}] TARGET   [{2}] FOLD   [{3}] BACK", "zh": "折叠 {0}   [{1}] 切换目标   [{2}] 折叠   [{3}] 返回"},
+    {"key": "scanner.fold", "en": "FOLD", "zh": "FOLD"},
+    {"key": "scanner.flat", "en": "FLAT", "zh": "未折叠"},
+    {"key": "scanner.foldedTo", "en": "FOLDED TO {0}", "zh": "折叠至 {0}"},
+    {"key": "scanner.folds", "en": "ACTIVE FOLDS", "zh": "当前折痕"},
+    {"key": "scanner.foldPair", "en": "{0} <-> {1}", "zh": "{0} <-> {1}"},
+    {"key": "fold.reject.UnknownSocket", "en": "No fold panel in reach", "zh": "附近没有折痕板"},
+    {"key": "fold.reject.SameSocket", "en": "Choose two different panels", "zh": "请选择两块不同的折痕板"},
+    {"key": "fold.reject.NotFoldPanel", "en": "Aim at a fold panel", "zh": "请瞄准折痕板"},
+    {"key": "fold.reject.NotDiscovered", "en": "Discover another fold panel first", "zh": "请先发现另一块折痕板"},
+    {"key": "fold.reject.AlreadyFolded", "en": "These panels are already folded together", "zh": "这两块板已经折在一起"},
+    {"key": "fold.reject.Occupied", "en": "Doorway occupied", "zh": "门洞被占"},
+    {"key": "fold.reject.OtherZone", "en": "Target panel is in another zone", "zh": "目标折痕板在其他区域"},
+    {"key": "scanner.location", "en": "{0} · {1}", "zh": "{0} · {1}"},
+    {"key": "scanner.sun", "en": "Sunlight: reaches {0}", "zh": "阳光：已到 {0}"},
+    {"key": "scanner.sunNone", "en": "Sunlight: not in yet", "zh": "阳光：还没照进来"},
+    {"key": "scanner.separator", "en": ", ", "zh": "、"},
+    {"key": "scanner.mapHintList", "en": "[{0}] floor plan", "zh": "[{0}] 平面图"},
+    {"key": "scanner.map.storey", "en": "FLOOR PLAN · LEVEL {0} / {1}", "zh": "平面图 · 第 {0} 层 / 共 {1} 层"},
+    {"key": "scanner.map.hint", "en": "[{0}] close   [{1}] change level", "zh": "[{0}] 关闭   [{1}] 切换楼层"},
+    {"key": "scanner.zoneSummary", "en": "{0}: {1} discovered", "zh": "{0}：已发现 {1} 处"},
+    {"key": "scanner.more", "en": "… {0} more", "zh": "…… 还有 {0} 行"},
+    {"key": "zone.sandbox.z1", "en": "Hub", "zh": "大厅"},
+    {"key": "zone.sandbox.z2", "en": "North Wing", "zh": "北翼"},
+    {"key": "zone.sandbox.z3", "en": "East Wing", "zh": "东翼"},
+    {"key": "room.sandbox.hub", "en": "Main Hall", "zh": "门厅"},
+    {"key": "room.sandbox.lab", "en": "Laboratory", "zh": "实验室"},
+    {"key": "room.sandbox.cube", "en": "Turning Room", "zh": "旋转室"},
+    {"key": "room.sandbox.beam", "en": "Sun Room", "zh": "日光室"},
+    {"key": "zone.scale.f1", "en": "1F", "zh": "一楼"},
+    {"key": "zone.scale.f2", "en": "2F", "zh": "二楼"},
+    {"key": "zone.scale.f3", "en": "3F", "zh": "三楼"},
+    {"key": "zone.scale.f4", "en": "4F", "zh": "四楼"},
+    {"key": "zone.scale.f5", "en": "5F", "zh": "五楼"},
+    {"key": "zone.scale.f6", "en": "6F", "zh": "六楼"},
+    {"key": "room.scale.f1cor", "en": "1F Corridor", "zh": "一楼走廊"},
+    {"key": "room.scale.f1sh", "en": "1F Stairwell", "zh": "一楼楼梯间"},
+    {"key": "room.scale.f1cube", "en": "1F Turning Room", "zh": "一楼旋转室"},
+    {"key": "room.scale.f2cor", "en": "2F Corridor", "zh": "二楼走廊"},
+    {"key": "room.scale.f2sh", "en": "2F Stairwell", "zh": "二楼楼梯间"},
+    {"key": "room.scale.f2cube", "en": "2F Turning Room", "zh": "二楼旋转室"},
+    {"key": "room.scale.f3cor", "en": "3F Corridor", "zh": "三楼走廊"},
+    {"key": "room.scale.f3sh", "en": "3F Stairwell", "zh": "三楼楼梯间"},
+    {"key": "room.scale.f3cube", "en": "3F Turning Room", "zh": "三楼旋转室"},
+    {"key": "room.scale.f4cor", "en": "4F Corridor", "zh": "四楼走廊"},
+    {"key": "room.scale.f4sh", "en": "4F Stairwell", "zh": "四楼楼梯间"},
+    {"key": "room.scale.f4cube", "en": "4F Turning Room", "zh": "四楼旋转室"},
+    {"key": "room.scale.f5cor", "en": "5F Corridor", "zh": "五楼走廊"},
+    {"key": "room.scale.f5sh", "en": "5F Stairwell", "zh": "五楼楼梯间"},
+    {"key": "room.scale.f5cube", "en": "5F Turning Room", "zh": "五楼旋转室"},
+    {"key": "room.scale.f6cor", "en": "6F Corridor", "zh": "六楼走廊"},
+    {"key": "room.scale.f6sh", "en": "6F Stairwell", "zh": "六楼楼梯间"},
+    {"key": "room.scale.f6cube", "en": "6F Turning Room", "zh": "六楼旋转室"},
+    {"key": "verb.turnMirror", "en": "GRIP THE MIRROR", "zh": "握住镜子"},
+    {"key": "verb.ringBell", "en": "RING THE BELL", "zh": "拉铃"},
+    {"key": "verb.dumpSnow", "en": "PULL: DUMP THE SNOW", "zh": "拉绳倒雪"},
+    {"key": "verb.lampPickUp", "en": "PICK UP LANTERN", "zh": "拿起行灯"},
+    {"key": "verb.lampPutDown", "en": "PUT DOWN LANTERN", "zh": "放下行灯"},
+    {"key": "verb.lampSocket", "en": "SET ON STAND", "zh": "放上灯座"},
+    {"key": "toast.lampNoPush", "en": "Hands full: put the lantern down to push boxes", "zh": "拿着行灯推不动箱子，先把灯放下"},
+    {"key": "toast.lampNoRoom", "en": "No room for the lantern here", "zh": "这里放不下行灯"},
+    {"key": "scanner.source.shoji", "en": "shoji", "zh": "障子"},
+    {"key": "verb.d1Ascend", "en": "ASCEND TO CRYPT DOOR", "zh": "乘石台升回井顶"},
+    {"key": "verb.d1Descend", "en": "DESCEND INTO WELL", "zh": "乘石台降回井底"},
+    {"key": "mirror.refused", "en": "The mirror won't turn while you stand on the shadow. Step back onto solid ground first.", "zh": "站在影子上时镜子不能转动，先回到地面上。"},
+    {"key": "mirror.preview", "en": "Dashed outline: the shadow after one more turn. Let go to cancel.", "zh": "虚线：再转一下后的影子。放开即取消。"},
+    {"key": "hint.mirror", "en": "Aim at a mirror handle: [{0}] turns the mirror, hold [{0}] to see the next shadow.", "zh": "对准镜子的把手：按 [{0}] 转动镜子，按住 [{0}] 看下一档的影子。"},
+    {"key": "hint.mirrorCrank", "en": "Aim at a mirror handle: [{0}] takes hold of it, then turn the mirror left / right.", "zh": "对准镜子的把手：按 [{0}] 握住，再向左 / 向右转动镜子。"},
+    {"key": "mirror.crank", "en": "[{0}] TURN LEFT / RIGHT   [{1}] LET GO: THE SHADOW TURNS SOLID", "zh": "[{0}] 向左 / 向右转动   [{1}] 放开，影子变成地面"},
+    {"key": "hint.figure", "en": "The strokes line up from one spot only. Find it and hold still: the drawing becomes real.", "zh": "线条只在一处才会对上。找到那里站定别动：画会变成实物。"},
+    {"key": "hint.night", "en": "Night. Enter the hall by any other door and it is day; come back through the crypt door and night returns.", "zh": "夜。从别的门进大厅会变回白天；从墓室门回来，夜色会再来。"},
+    {"key": "night.star", "en": "Night star {0} / {1}", "zh": "夜星 {0} / {1}"},
+    {"key": "night.refused", "en": "Still day outside · {0} of {1} wings still unlit", "zh": "门外还是白昼 · {1} 翼中还有 {0} 翼未点亮"},
+    {"key": "night.star.named", "en": "Night star {0} / {1}: {2} · Still dark: {3}", "zh": "夜星 {0} / {1}：{2} · 还差：{3}"},
+    {"key": "night.star.last", "en": "Night star {0} / {1}: {2} · All lit", "zh": "夜星 {0} / {1}：{2} · 全部点亮"},
+    {"key": "toast.linkedSize", "en": "LINKED {0} <-> {1} · THE TWO DOORS ARE DIFFERENT SIZES", "zh": "已连接 {0} <-> {1} · 两边门不一样大"},
+    {"key": "zone.Level_C5_Monument.S", "en": "SOUTH COURT — SUNDIAL", "zh": "南庭 · 日晷入口"},
+    {"key": "zone.Level_C5_Monument.H", "en": "CENTRAL DOME HALL", "zh": "中央星穹大厅"},
+    {"key": "zone.Level_C5_Monument.W", "en": "WEST LIBRARY", "zh": "西翼 · 图书馆"},
+    {"key": "zone.Level_C5_Monument.E", "en": "EAST SCALE PAVILIONS", "zh": "东翼 · 尺度亭园"},
+    {"key": "zone.Level_C5_Monument.D", "en": "LOWER CRYPT", "zh": "地下墓室"},
+    {"key": "zone.Level_C5_Monument.N", "en": "NORTH CENOTAPH", "zh": "北翼 · 牛顿衣冠冢"},
+    {"key": "chapter.returnToHall", "en": "BACK TO THE HALL · KEEP EXPLORING", "zh": "回大厅继续探索"},
+    {"key": "chapter.replayFromStart", "en": "REPLAY FROM THE START", "zh": "从头重玩"},
+    {"key": "toast.returnedToHall", "en": "Back in the domed hall. Every mechanism and solved puzzle is as you left it.", "zh": "回到星穹大厅。机关和解开的谜题都保持原样。"},
+    {"key": "night.locks.status", "en": "Light all three mechanisms, then return to the hall through the crypt door: night will fall. Still unlit: {0}", "zh": "三处机关都点亮后，从墓室门回到大厅才会入夜。还没点亮：{0}"},
+    {"key": "night.locks.ready", "en": "All three mechanisms are lit. Return to the hall through the crypt door and night will fall.", "zh": "三处机关都已点亮。从墓室门回到大厅，就会入夜。"},
+    {"key": "monument.youAreOn", "en": "YOU ARE ON · {0}", "zh": "你在 · {0}"},
+    {"key": "monument.showing", "en": "Showing · {0}", "zh": "正在显示 · {0}"},
+    {"key": "monument.level.0", "en": "CRYPT LEVEL, UNDER THE DOMED HALL", "zh": "墓室层，星穹大厅正下方"},
+    {"key": "monument.level.1", "en": "HALL LEVEL", "zh": "大厅层"},
+    {"key": "monument.level.2", "en": "UPPER LEVEL, ABOVE THE HALL FLOOR", "zh": "上层，高于大厅地面"},
+    {"key": "zone.Level_C4_School.A", "en": "5F · SENIOR WING", "zh": "五楼 · 高三教室"},
+    {"key": "zone.Level_C4_School.B", "en": "4F · PHYSICS LABS", "zh": "四楼 · 物理实验室"},
+    {"key": "zone.Level_C4_School.E", "en": "3F & NORTH LABS", "zh": "三楼 · 连廊与北楼"},
+    {"key": "zone.Level_C4_School.C", "en": "2F · LECTURE THEATRE", "zh": "一二楼 · 阶梯教室"},
+    {"key": "zone.Level_C4_School.L", "en": "1F · LOBBY & YARD", "zh": "一楼 · 大厅与操场"},
+    {"key": "zone.Level_C4_School.D", "en": "WEST · GRAVITY SHAFT", "zh": "西端 · 重力竖井"},
+    {"key": "room.Level_C4_School.Room_LOBBY", "en": "1F LOBBY", "zh": "一楼大厅"},
+    {"key": "room.Level_C4_School.Room_LT", "en": "LECTURE THEATRE", "zh": "阶梯教室"},
+    {"key": "room.Level_C4_School.Room_SHAFT", "en": "WEST SHAFT", "zh": "西侧竖井"},
+    {"key": "room.Level_C4_School.Room_YARD", "en": "PLAYGROUND", "zh": "操场"},
+    {"key": "room.Level_C4_School.Room_GATE", "en": "SOUTH PORCH", "zh": "南门廊"},
+    {"key": "room.Level_C4_School.Room_BR3", "en": "3F BRIDGE", "zh": "三楼连廊"},
+    {"key": "room.Level_C4_School.Room_N3G", "en": "NORTH GALLERY", "zh": "北楼外廊"},
+    {"key": "room.Level_C4_School.Room_N301", "en": "NORTH 301", "zh": "北楼 301"},
+    {"key": "room.Level_C4_School.Room_N302", "en": "SPECIMEN ROOM", "zh": "生物标本室"},
+    {"key": "school.section.label", "en": "SOUTH BLOCK SECTION", "zh": "教学楼纵剖面"},
+    {"key": "school.yard.goal", "en": "GOAL! ({0})", "zh": "进球！({0})"},
+    {"key": "school.memory.found", "en": "AFTER SCHOOL · {0} ({1}/{2})", "zh": "放学后 · {0} ({1}/{2})"},
+    {"key": "school.memory.complete", "en": "AFTER SCHOOL · ALL MEMORIES FOUND ({0}/{0})", "zh": "放学后 · 校园全部留痕已集齐 ({0}/{0})"},
+    {"key": "school.memory.chalk", "en": "BLACKBOARD NOTE", "zh": "黑板粉笔字"},
+    {"key": "school.memory.specimen", "en": "SPECIMEN CABINET", "zh": "生物标本柜"},
+    {"key": "school.memory.window", "en": "COURTYARD BREEZE", "zh": "连廊开窗"},
+    {"key": "school.memory.recorder", "en": "STOREROOM TAPE", "zh": "杂物间录音机"},
+    {"key": "school.memory.tap", "en": "WASHROOM TAP", "zh": "水房水龙头"},
+    {"key": "school.memory.goal", "en": "PLAYGROUND GOAL", "zh": "操场进球"},
+    {"key": "school.memory.flag", "en": "FLAGPOLE HALYARD", "zh": "升旗台旗绳"}
   ]
 }
