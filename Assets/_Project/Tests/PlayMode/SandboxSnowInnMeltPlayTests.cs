@@ -32,7 +32,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Room_R", RoomName);
         }
 
-        static IEnumerator WaitMelted(string ice, float timeout = 4f)
+        static IEnumerator WaitMelted(string ice, float timeout = 8f)
         {
             yield return WaitUntil(() => Steam.IsMelted(ice) && !Steam.Block(ice).IsSolid, timeout);
             Assert.IsTrue(Steam.IsMelted(ice), $"{ice} melted");
@@ -46,8 +46,8 @@ namespace NullSpace.Tests.PlayMode
             float boxTop = BoxR.transform.position.y;
             yield return ConnectByInput("Socket_R_01", "Socket_P_01");
             CollectionAssert.Contains(Steam.FlowingExits, "Socket_R_01", "steam out of R_01");
-            yield return WaitSeconds(0.5f);
-            Assert.IsFalse(Steam.IsMelted(Seal), "not melted after 0.5 s");
+            yield return WaitSeconds(1.5f);
+            Assert.IsFalse(Steam.IsMelted(Seal), "not melted after 1.5 s (meltSeconds 4)");
             Assert.Greater(Steam.Progress01(Seal), 0.2f, "melting under way");
             yield return WaitMelted(Seal);
             Assert.IsTrue(Steam.IsMelted(Pedestal), "pedestal melted by the same door");
@@ -66,7 +66,7 @@ namespace NullSpace.Tests.PlayMode
             yield return IntoGuestRoom();
             yield return ConnectByInput("Socket_R_03", "Socket_P_01");
             CollectionAssert.Contains(Steam.FlowingExits, "Socket_R_03", "steam out of the decoy R_03");
-            yield return WaitSeconds(3f);
+            yield return WaitSeconds(5f);
             Assert.IsFalse(Steam.IsMelted(Seal), "R_03 is not in meltFrom");
             Assert.IsTrue(Steam.Block(Seal).IsSolid);
             Assert.AreEqual(0f, Steam.Progress01(Seal));
@@ -88,13 +88,13 @@ namespace NullSpace.Tests.PlayMode
             yield return ConnectByInput("Socket_R_03", "Socket_P_01"); // replace: R_01 loses P_01
             Assert.IsFalse(Steam.FlowingExits.Contains("Socket_R_01"), "steam moved to R_03");
             Assert.AreEqual(0f, Steam.Progress01(Seal), "interrupted melting starts over");
-            yield return WaitSeconds(2f);
+            yield return WaitSeconds(4.5f);
             Assert.IsFalse(Steam.IsMelted(Seal));
 
             yield return ConnectByInput("Socket_R_01", "Socket_P_01");
             float start = RobotTime;
             yield return WaitMelted(Seal);
-            Assert.GreaterOrEqual(RobotTime - start, 1.3f, "the full meltSeconds again, not the remainder");
+            Assert.GreaterOrEqual(RobotTime - start, 3.8f, "the full meltSeconds (4 s) again, not the remainder");
         }
 
         [UnityTest]
@@ -196,7 +196,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Room_R", RoomName, "standing on the frozen hatch");
             int traversals = Traversal.TraversalCount;
             yield return ConnectByInput("Socket_R_01", "Socket_P_01");
-            yield return WaitUntil(() => Traversal.TraversalCount > traversals, 5f);
+            yield return WaitUntil(() => Traversal.TraversalCount > traversals, 9f);
             Assert.AreEqual(traversals + 1, Traversal.TraversalCount, "dropped through R_02 once the ice went");
             yield return WaitUntil(() => Motor.IsGrounded && !Traversal.IsTransitioning, 4f);
             Assert.AreEqual("Room_L", RoomName);

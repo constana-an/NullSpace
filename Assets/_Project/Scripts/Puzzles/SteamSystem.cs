@@ -93,7 +93,11 @@ namespace NullSpace.Puzzles
             }
             m_Rules = new SteamMeltRules(steam, ice, layout.meltSeconds);
             foreach (IceBlock block in FindObjectsByType<IceBlock>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (block != null && !string.IsNullOrEmpty(block.Id)) m_Blocks[block.Id] = block;
+                if (block != null && !string.IsNullOrEmpty(block.Id))
+                {
+                    m_Blocks[block.Id] = block;
+                    block.SetEffectsMaterial(SteamMaterial);
+                }
             foreach (string id in m_Rules.IceIds)
                 if (!m_Blocks.ContainsKey(id)) Debug.LogWarning($"[Steam] ice '{id}' has no IceBlock in the scene.");
 

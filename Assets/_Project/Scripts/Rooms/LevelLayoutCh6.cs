@@ -18,7 +18,7 @@ namespace NullSpace.Rooms
         /// <summary>Ch6 §2.3: speed of a box sliding on an ice floor (m/s). Range [1, 6].</summary>
         public float slideSpeed = DefaultSlideSpeed;
 
-        public const float DefaultMeltSeconds = 1.5f;
+        public const float DefaultMeltSeconds = 4.0f;
         public const float DefaultSlideSpeed = 3f;
 
         /// <summary>The level uses any chapter 6 data (steam doors, ice blocks, ice floors, standing doors).</summary>
