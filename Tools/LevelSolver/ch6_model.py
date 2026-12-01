@@ -34,6 +34,10 @@ snow still falls). Platforms (P2 §8.0): a platform is at its last stop while it
 is active, otherwise at `initialStop`. A goal whose bottom is higher than the jump limit (1.0 m) is reached only when a
 platform of the goal room stands with its top within 1.0 m below it (an upper estimate: any place on the platform).
 
+  valves, inlets   frozensets of pool valves / inlets switched away from their start (P2 §9.8, see ch6_water.py): floats,
+          drowned hatches (neither end passable, connecting still allowed) and doors discovered in calm water follow.
+          Moves ('valve', id) and ('inlet', id), when the handle is in reach.
+
 Box ice (`center` / `size`) has no effect on the graph in P1 (boxes on it are frozen without a sidecar).
 """
 from collections import namedtuple
@@ -52,6 +56,7 @@ def has_ch6_model(raw):
     """Levels this model handles: ice (§1), footprints (P2 §6) or shoji lanterns (P2 §7)."""
     return any(r.get('ice') or r.get('footprints') or r.get('lamps') or r.get('lampSockets') or r.get('shoji')
                or r.get('platforms') or r.get('snowSources') or r.get('snowBuckets')
+               or r.get('pools')
                for r in raw.get('rooms') or [])
 
 
@@ -82,7 +87,7 @@ class Ch6Model:
     def __init__(self, level):
         self.L = level
         from solve import State
-        self.State = namedtuple('Ch6State', State._fields + ('melted', 'held', 'lamps', 'buckets'))
+        self.State = namedtuple('Ch6State', State._fields + ('melted', 'held', 'lamps', 'buckets', 'valves', 'inlets'))
         rooms = level.raw.get('rooms') or []
         self._init_shoji(rooms)
         self.steam_sockets = tuple(
@@ -97,6 +102,8 @@ class Ch6Model:
                 if ice.get('seal'):
                     self.sealed_by[ice['seal']] = iid
         self._init_snow(rooms)
+        from ch6_water import WaterModel
+        self.water = WaterModel(level)   # P2 §9.8
         # P2 §6: trail id -> (room id, end plate id)
         self.trails = {}
         for r in rooms:
@@ -137,6 +144,8 @@ class Ch6Model:
     def platform_stop(self, state, pid):
         _room, p = self.platforms[pid]
         stops = p.get('stops') or [0.0]
+        if pid in self.water.float_pool:   # P2 §9: a float follows its pool
+            return int(self.water.is_full(state, self.water.float_pool[pid]))
         bucket = self.bucket_of_platform.get(pid)
         if bucket is not None and bucket in getattr(state, 'buckets', ()):
             return len(stops) - 1
@@ -218,6 +227,15 @@ class Ch6Model:
         new = frozenset(seen) - state.discovered
         return state._replace(discovered=state.discovered | new) if new else state
 
+    def reflection_discover(self, state):
+        if not self.water.pools:
+            return state
+        seen = self.water.reflected(state, state.room)
+        if self.L.ch5 and hasattr(state, 'revealed'):
+            seen -= self.L.ch5.concealed(state)
+        new = frozenset(seen) - state.discovered
+        return state._replace(discovered=state.discovered | new) if new else state
+
     def lamp_moves(self, state):
         lamps = state.lamps
         held = [i for i, p in enumerate(lamps) if p == 'hand']
@@ -249,6 +267,7 @@ class Ch6Model:
         """Melt every unmelted ice whose meltFrom contains an open partner of any steam door."""
         flowing = self._open_partners(state, self.steam_sockets)
         state = self.shoji_discover(state)
+        state = self.reflection_discover(state)
         if self.buckets:
             falling = self._open_partners(state, self.snow_sources, self.snow_falls)
             full = set(state.buckets)
@@ -265,11 +284,12 @@ class Ch6Model:
 
     def initial(self, state):
         return self.settle(self.State(*state, melted=frozenset(), held=frozenset(), lamps=self.lamp_start,
-                                     buckets=frozenset()))
+                                     buckets=frozenset(), valves=frozenset(), inlets=frozenset()))
 
     def is_sealed(self, state, sid):
+        """Behind ice (§1) or under water (P2 §9.4): neither the player nor a box can pass."""
         iid = self.sealed_by.get(sid)
-        return iid is not None and iid not in state.melted
+        return (iid is not None and iid not in state.melted) or self.water.is_submerged(state, sid)
 
     def moves(self, state):
         for move, nxt in self.L.legacy_moves(state):
@@ -285,3 +305,5 @@ class Ch6Model:
         for bid, (room, _froms, _plat) in sorted(self.buckets.items()):
             if state.room == room and bid in state.buckets:
                 yield ('dump', bid), self.settle(state._replace(buckets=state.buckets - {bid}))
+        for move, nxt in self.water.moves(state):
+            yield move, self.settle(nxt)

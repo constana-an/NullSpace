@@ -51,6 +51,7 @@ namespace NullSpace.Puzzles
         ShojiSystem m_Shoji;
         PlatformSystem m_Platforms;
         SnowSystem m_Snow;
+        WaterSystem m_Water;
         AnamorphSystem m_Anamorph;
         CutInteraction m_Cut;
         [SerializeField] DoorTraversalController traversal;
@@ -197,6 +198,7 @@ namespace NullSpace.Puzzles
             m_Shoji = ShojiSystem.Find(); // Ch6 P2 §7 (levels with lamps / shoji only)
             m_Platforms = PlatformSystem.Find(); // Ch6 P2 §8.0 (levels with platforms only)
             m_Snow = SnowSystem.Find(); // Ch6 P2 §8 (levels with snow only)
+            m_Water = WaterSystem.Find(); // Ch6 P2 §9 (levels with pools only)
             m_Anamorph = AnamorphSystem.Find();
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
             if (ending == null) ending = FindAnyObjectByType<EndingDirector>();
@@ -714,6 +716,12 @@ namespace NullSpace.Puzzles
                 if (m_UndoPoint != null) m_Snow.RestoreState(m_UndoPoint.Snow);
                 else m_Snow.ResetAll();
             }
+            // Ch6 P2 §9.6: the water (and the films it drowns) before the boxes, so a restored box meets the restored level.
+            if (m_Water != null)
+            {
+                if (m_UndoPoint != null) m_Water.RestoreState(m_UndoPoint.Water);
+                else m_Water.ResetAll();
+            }
             // Ch5 §2.1.3: Reset makes every figure unreal again; an Undo keeps them (revealing is not an undoable step) and
             // only re-reveals their sockets in the restored graph.
             if (m_Anamorph != null)
@@ -796,6 +804,7 @@ namespace NullSpace.Puzzles
             if (m_Shoji != null) m_Shoji.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §7.5: lanterns whose home is here
             if (m_Platforms != null) m_Platforms.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §8.0.8
             if (m_Snow != null) m_Snow.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §8.6
+            if (m_Water != null) m_Water.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §9.6
             foreach (MovableBody body in MovableBody.All)
                 if (body != null && body.HomeRoom != null && graph.ZoneOfRoom(body.HomeRoom.RoomId) == zone)
                     body.ResetToInitial();
@@ -861,6 +870,7 @@ namespace NullSpace.Puzzles
             if (m_Shoji != null) m_Shoji.ApplySaved(snapshot.lamps); // Ch6 P2 §7.5 (older files: level start)
             if (m_Platforms != null) m_Platforms.ApplySaved(snapshot.platforms); // Ch6 P2 §8.0.8 (older files: initial stops)
             if (m_Snow != null) m_Snow.ApplySaved(snapshot.snowBuckets); // Ch6 P2 §8.6 (older files: empty)
+            if (m_Water != null) m_Water.ApplySaved(snapshot.poolValves, snapshot.poolInlets); // Ch6 P2 §9.6 (older files: level start)
             if (m_Mirrors != null) m_Mirrors.ApplyYaws(snapshot.MirrorYaws(m_Layout));
             if (m_Anamorph != null) m_Anamorph.ApplyRealFigures(snapshot.figures); // Ch5 §2.3 (v2): graph follows the figures
             if (m_Night != null) m_Night.Apply(snapshot); // Ch5 night §4.8: time, stars, latches restored (not a switch)

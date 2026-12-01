@@ -1,4 +1,5 @@
 using NullSpace.Core;
+using NullSpace.Puzzles;
 using UnityEngine;
 
 namespace NullSpace.Player
@@ -58,7 +59,7 @@ namespace NullSpace.Player
             int nearestIndex = -1;
             for (int i = 0; i < count; i++)
             {
-                if (m_Hits[i].collider == ownCollider || m_Hits[i].distance >= best) continue;
+                if (m_Hits[i].collider == ownCollider || m_Hits[i].distance >= best || PoolWater.Is(m_Hits[i].collider)) continue;
                 best = m_Hits[i].distance;
                 nearest = m_Hits[i].collider;
                 nearestIndex = i;

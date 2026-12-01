@@ -1,0 +1,55 @@
+{
+  "levelId": "Sandbox_SnowInn_Water_01",
+  "playerSpawn": { "position": { "x": 0, "y": 0.9, "z": -4.6 }, "yawDegrees": 0 },
+  "abilities": { "scan": true, "rotate": false, "connect": true },
+  "hints": [ { "on": "LevelStart", "show": "Move" } ],
+  "rooms": [
+    {
+      "roomId": "Room_H",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": { "x": 16, "y": 6, "z": 14 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_H_01", "wall": "Floor", "offset": -5.5, "offsetZ": 0.5, "up": "West", "kind": "Reconfigurable" }
+      ],
+      "windows": [
+        { "wall": "West", "offset": 0.5, "elevation": 0.85, "width": 3, "height": 0.5 }
+      ],
+      "fixtures": [
+        { "id": "Deck_S", "type": "Block", "center": { "x": 0, "y": 0.45, "z": -5 }, "size": { "x": 16, "y": 0.9, "z": 4 } },
+        { "id": "Deck_N", "type": "Block", "center": { "x": -5.5, "y": 0.45, "z": 5.5 }, "size": { "x": 5, "y": 0.9, "z": 3 } },
+        { "id": "Deck_C", "type": "Block", "center": { "x": 0, "y": 0.45, "z": 2 }, "size": { "x": 6, "y": 0.9, "z": 10 } },
+        { "id": "Deck_E", "type": "Block", "center": { "x": 5.5, "y": 0.45, "z": -1.25 }, "size": { "x": 5, "y": 0.9, "z": 3.5 } },
+        { "id": "Gallery", "type": "Block", "center": { "x": 5.5, "y": 1.25, "z": 5.75 }, "size": { "x": 5, "y": 2.5, "z": 2.5 } },
+        { "id": "Screen", "type": "Block", "center": { "x": 7, "y": 3.6, "z": 5.4 }, "size": { "x": 2, "y": 2.2, "z": 0.2 } }
+      ],
+      "platforms": [
+        { "id": "Float_B", "center": { "x": 4.5, "y": 0, "z": 3.15 }, "size": { "x": 2.6, "y": 0.9, "z": 2.5 },
+          "axis": "Y", "stops": [ 0, 0.7 ], "speed": 0.25 }
+      ],
+      "pools": [
+        { "id": "Pool_A", "center": { "x": -5.5, "y": 0, "z": 0.5 }, "size": { "x": 5, "y": 0.9, "z": 7 }, "fullLevel": 0.8 },
+        { "id": "Pool_B", "center": { "x": 5.5, "y": 0, "z": 2.5 }, "size": { "x": 5, "y": 0.9, "z": 4 }, "fullLevel": 0.8, "floats": [ "Float_B" ] }
+      ],
+      "poolValves": [
+        { "id": "Valve_H", "position": { "x": 0, "y": 1.8, "z": -6.6 }, "pools": [ "Pool_A", "Pool_B" ], "full": "Pool_A", "seconds": 4 }
+      ],
+      "poolInlets": [
+        { "id": "Inlet_A", "pool": "Pool_A", "position": { "x": 7.4, "y": 3.8, "z": 6.6 }, "spout": { "x": -3.6, "y": 1.3, "z": 3.6 }, "open": true }
+      ]
+    },
+    {
+      "roomId": "Room_U",
+      "position": { "x": -13.5, "y": 1.6, "z": 0.5 },
+      "size": { "x": 6, "y": 4, "z": 8 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_U_01", "wall": "East", "offset": 0, "kind": "Reconfigurable" }
+      ]
+    }
+  ],
+  "connections": [],
+  "goal": { "roomId": "Room_U", "center": { "x": -1.5, "y": 0, "z": 0 }, "size": { "x": 2, "y": 2, "z": 2 } },
+  "signs": [],
+  "interactables": []
+}

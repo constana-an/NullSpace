@@ -175,7 +175,8 @@ namespace NullSpace.Tests.EditMode
                 if (path.EndsWith("Sandbox_SnowInn_Snow_01.json", StringComparison.Ordinal)
                     || path.EndsWith("Sandbox_Platform_01.json", StringComparison.Ordinal)) continue;
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
-                Assert.IsFalse(level.HasPlatforms, path);
+                if (!level.HasWater) // Ch6 P2 §9: the water sandbox's float is a platform
+                    Assert.IsFalse(level.HasPlatforms, path);
                 Assert.IsFalse(level.HasSnow, path);
             }
         }

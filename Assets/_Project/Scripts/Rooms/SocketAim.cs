@@ -1,4 +1,5 @@
 using System;
+using NullSpace.Puzzles;
 using NullSpace.Spatial;
 using UnityEngine;
 
@@ -23,8 +24,7 @@ namespace NullSpace.Rooms
                 // The socket's own wall starts half a wall before its plane. Preserve CONNECT's occlusion margin.
                 float occlusionDistance = distance - frame.Thickness - 0.05f;
                 // A light-only hatch's glass plate fills the opening above its plane: it does not hide the hatch.
-                if (occlusionDistance > 0f && Physics.Raycast(origin, direction, out RaycastHit hit, occlusionDistance, ~0,
-                        QueryTriggerInteraction.Ignore) && !LightOnlyHatch.Is(hit.collider)) continue;
+                if (occlusionDistance > 0f && PoolWater.Raycast(origin, direction, out RaycastHit hit, occlusionDistance) && !LightOnlyHatch.Is(hit.collider)) continue;
                 best = door.socketId;
                 bestDistance = distance;
             }

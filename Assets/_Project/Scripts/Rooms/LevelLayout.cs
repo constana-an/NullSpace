@@ -835,6 +835,12 @@ namespace NullSpace.Rooms
         public List<SnowSourceLayout> snowSources = new List<SnowSourceLayout>();
         /// <summary>Ch6 P2 §8.3 hanging snow buckets (each lifts a platform of this room). Empty / missing = none.</summary>
         public List<SnowBucketLayout> snowBuckets = new List<SnowBucketLayout>();
+        /// <summary>Ch6 P2 §9.3 pools water can fill. Empty / missing = none.</summary>
+        public List<PoolLayout> pools = new List<PoolLayout>();
+        /// <summary>Ch6 P2 §9.3 valves (each moves one body of water between two pools of this room). Empty / missing = none.</summary>
+        public List<PoolValveLayout> poolValves = new List<PoolValveLayout>();
+        /// <summary>Ch6 P2 §9.3 inlet switches of this room's pools. Empty / missing = none.</summary>
+        public List<PoolInletLayout> poolInlets = new List<PoolInletLayout>();
 
         /// <summary>Ch5 §1: the room lists scale levels (SCALE mode works in it).</summary>
         public bool IsScalable => scale != null && scale.IsPresent;

@@ -12,5 +12,7 @@ namespace NullSpace.Rooms
         Window,
         /// <summary>Its outline on a lit shoji was looked at (Ch6 P2 §7).</summary>
         Shoji,
+        /// <summary>Its reflection in calm water was looked at (Ch6 P2 §9).</summary>
+        Reflection,
     }
 }

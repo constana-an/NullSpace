@@ -1,5 +1,6 @@
 using System;
 using NullSpace.Player;
+using NullSpace.Puzzles;
 using NullSpace.Spatial;
 using UnityEngine;
 
@@ -59,10 +60,26 @@ namespace NullSpace.Rooms
         }
 
         /// <summary>The nearest undiscovered door whose opening is under the ray and in plain (or glazed) sight.</summary>
-        public string FindGazedSocket(Vector3 origin, Vector3 direction)
+        public string FindGazedSocket(Vector3 origin, Vector3 direction) => FindOnRay(origin, direction, range, false);
+
+        /// <summary>
+        /// Ch6 P2 §9.5: the same search after a bounce off calm water at <paramref name="bounce"/> (the ray goes on along
+        /// <paramref name="reflected"/>, as if from the mirrored eye, ignoring everything under the surface). The whole
+        /// folded path follows the window rule: at least one pane, nothing else solid.
+        /// </summary>
+        public string FindReflectedSocket(Vector3 eye, Vector3 bounce, Vector3 reflected)
+        {
+            Vector3 leg = bounce - eye;
+            float length = leg.magnitude;
+            if (length < 1e-4f || length >= range) return null;
+            if (!IsClear(eye, leg / length, length - 0.01f, out bool glass)) return null;
+            return FindOnRay(bounce, reflected, range - length, glass);
+        }
+
+        string FindOnRay(Vector3 origin, Vector3 direction, float maxDistance, bool glassBefore)
         {
             string best = null;
-            float bestDistance = range;
+            float bestDistance = maxDistance;
             foreach (RoomShell room in graph.Rooms)
             {
                 if (room == null || room == graph.PlayerRoom) continue;
@@ -81,7 +98,7 @@ namespace NullSpace.Rooms
                     Vector3 local = origin + direction * t - frame.Center;
                     if (Mathf.Abs(Vector3.Dot(local, frame.Right)) > frame.Width * 0.5f + AimMargin
                         || Mathf.Abs(Vector3.Dot(local, frame.Up)) > frame.Height * 0.5f + AimMargin) continue;
-                    if (!SeenThroughWindow(origin, direction, t - frame.Thickness - 0.05f)) continue;
+                    if (!SeenThroughWindow(origin, direction, t - frame.Thickness - 0.05f, glassBefore)) continue;
                     best = door.socketId;
                     bestDistance = t;
                 }
@@ -89,23 +106,27 @@ namespace NullSpace.Rooms
             return best;
         }
 
-        /// <summary>True if the ray crosses at least one window pane and nothing else solid.</summary>
-        static bool SeenThroughWindow(Vector3 origin, Vector3 direction, float distance)
+        /// <summary>True if the ray (or <paramref name="glassBefore"/>, the path up to it) crosses at least one window pane
+        /// and nothing else solid.</summary>
+        static bool SeenThroughWindow(Vector3 origin, Vector3 direction, float distance, bool glassBefore) =>
+            distance > 0f && IsClear(origin, direction, distance, out bool glass) && (glass || glassBefore);
+
+        /// <summary>Nothing but panes (and things sight ignores) on the way; <paramref name="glass"/> = at least one pane.</summary>
+        static bool IsClear(Vector3 origin, Vector3 direction, float distance, out bool glass)
         {
-            if (distance <= 0f) return false;
+            glass = false;
             int count = Physics.RaycastNonAlloc(origin, direction, s_Hits, distance, ~0, QueryTriggerInteraction.Ignore);
-            bool glass = false;
             for (int i = 0; i < count; i++)
             {
                 Collider c = s_Hits[i].collider;
                 if (c.GetComponentInParent<PlayerMotor>() != null) continue;
                 // A player-only plate in a narrow light hole (#46) is an opening for sight as well as light
                 // (chapter 3 A2's documented view from O crosses two of them).
-                if (ApertureGrate.Is(c)) continue;
+                if (ApertureGrate.Is(c) || PoolWater.Is(c)) continue; // Ch6 P2 §9.1: water never blocks sight
                 if (!WindowGlass.Is(c)) return false;
                 glass = true;
             }
-            return glass;
+            return true;
         }
     }
 }

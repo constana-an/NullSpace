@@ -539,6 +539,7 @@ namespace NullSpace.UI
             switch (graph != null ? graph.SourceOf(socketId) : null)
             {
                 case DiscoverySource.Shoji: return "(" + UiText.Get("scanner.source.shoji") + ")";
+                case DiscoverySource.Reflection: return "(" + UiText.Get("scanner.source.reflection") + ")"; // Ch6 P2 §9.5
                 default: return null;
             }
         }

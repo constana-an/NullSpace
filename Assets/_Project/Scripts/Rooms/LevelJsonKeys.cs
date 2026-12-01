@@ -23,7 +23,8 @@ namespace NullSpace.Rooms
         // Ch6_Mechanics_Contract §1.3 / §2.3 / §3.3 (P0: keys only; the values are LevelLayout.ValidateCh6's)
         static readonly string[] s_Ch6Keys = { "\"ice\"", "\"iceFloors\"", "\"standingDoors\"", "\"footprints\"",
             "\"lamps\"", "\"lampSockets\"", "\"shoji\"", "\"platforms\"",
-            "\"snowSources\"", "\"snowBuckets\"" };
+            "\"snowSources\"", "\"snowBuckets\"",
+            "\"pools\"", "\"poolValves\"", "\"poolInlets\"" };
 
         static readonly string[] Vector = { "x", "y", "z" };
         static readonly string[] ScaleKeys = { "levels", "initial" };
@@ -62,6 +63,10 @@ namespace NullSpace.Rooms
         // Ch6 P2 §8.3 snow counterweights
         static readonly string[] SnowSourceKeys = { "id", "socket" };
         static readonly string[] SnowBucketKeys = { "id", "position", "from", "fillSeconds", "platform", "lever" };
+        // Ch6 P2 §9.3 water levels and reflections
+        static readonly string[] PoolKeys = { "id", "center", "size", "fullLevel", "floats" };
+        static readonly string[] PoolValveKeys = { "id", "position", "pools", "full", "seconds" };
+        static readonly string[] PoolInletKeys = { "id", "pool", "position", "spout", "open" };
         static readonly string[] StandingDoorFaceKeys =
             { "socketId", "kind", "type", "enabled", "discovered", "powered", "passes", "maxObjectSize" };
 
@@ -233,6 +238,17 @@ namespace NullSpace.Rooms
             {
                 Vec(o, "position", where);
                 Vec(o, "lever", where);
+            });
+            RoomEach(room, "pools", label, "pool", PoolKeys, (o, where) =>
+            {
+                Vec(o, "center", where);
+                Vec(o, "size", where);
+            });
+            RoomEach(room, "poolValves", label, "pool valve", PoolValveKeys, (o, where) => Vec(o, "position", where));
+            RoomEach(room, "poolInlets", label, "pool inlet", PoolInletKeys, (o, where) =>
+            {
+                Vec(o, "position", where);
+                Vec(o, "spout", where);
             });
         }
 

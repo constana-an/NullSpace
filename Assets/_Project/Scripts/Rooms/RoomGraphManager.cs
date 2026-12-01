@@ -89,6 +89,8 @@ namespace NullSpace.Rooms
             public GameObject CutCollider;
             public bool HeldClosed;
             public bool ForcedSolid;
+            /// <summary>Ch6 P2 §9.4: a floor hatch under water (see <see cref="SetSubmerged"/>).</summary>
+            public bool Submerged;
             /// <summary>SYS-22: the recursive film was applied (re-checked every frame for self-loop links).</summary>
             public bool Recursive;
         }
@@ -397,7 +399,22 @@ namespace NullSpace.Rooms
 
         /// <summary>The graph is committed before FOLD's animation ends; neither body class may traverse a held end.</summary>
         public bool IsTraversable(string socketId) => Graph.IsTraversable(socketId) && !IsHeldClosed(socketId)
-            && !IsHeldClosed(Graph.PartnerOf(socketId));
+            && !IsHeldClosed(Graph.PartnerOf(socketId)) && !IsSubmerged(socketId) && !IsSubmerged(Graph.PartnerOf(socketId));
+
+        /// <summary>
+        /// Ch6 P2 §9.4: a floor hatch under water (<c>WaterSystem</c> owns the flag; graph restores leave it alone). Neither
+        /// end of its connection can be passed, by anyone: both films are solid, with the look of an unpowered door.
+        /// Connecting, discovery and light are not affected. No level without pools ever sets it.
+        /// </summary>
+        public void SetSubmerged(string socketId, bool submerged)
+        {
+            if (socketId == null || !m_Sockets.TryGetValue(socketId, out SocketView view) || view.Submerged == submerged) return;
+            view.Submerged = submerged;
+            RefreshMembranes();
+        }
+
+        public bool IsSubmerged(string socketId) => socketId != null
+            && m_Sockets.TryGetValue(socketId, out SocketView view) && view.Submerged;
 
         /// <summary>
         /// Ch5 §2.3: a concealed socket was revealed (or concealed again by a restore / a timed figure): swap the wall
