@@ -39,6 +39,19 @@ namespace NullSpace.EditorTools
             Exposure = 1f, EdgeMode = 0,
         };
 
+        /// <summary>Chapter 6 (SnowInn_v1, review r1 P0-4): amber shoji-paper veil (~0.5 opaque) with kumiko bars
+        /// (SHD_SnowInn_MembraneView), a thin warm edge instead of the white glow, the partner room a little darker so a
+        /// lit film never blows out (steam in front of it stays readable).</summary>
+        public static Look SnowInn => new Look
+        {
+            Film = SnowInnFilm, Edge = new Color(0.86f, 0.52f, 0.26f), Ring = SnowInnFilm,
+            See = 0.5f, Tint = 0.45f, ClearNear = 1.6f, ClearFar = 5f, EdgeGlow = 0.35f, EdgeWidth = 0.04f, Sheen = 0.1f,
+            Exposure = 0.8f, EdgeMode = 0,
+        };
+
+        /// <summary>#FFC27A: the inn's lantern amber (SnowInnLevelStyle.Amber).</summary>
+        public static readonly Color SnowInnFilm = new Color(1f, 0.761f, 0.478f);
+
         /// <summary>= SchoolObjects' open film colour (warm white).</summary>
         public static readonly Color SchoolFilm = new Color(1f, 0.965f, 0.86f);
 
@@ -46,9 +59,12 @@ namespace NullSpace.EditorTools
         public const int CubeSize = ArtLevelStyle.ThroughViewCubeSize;
 
         /// <summary>SHD_MembraneView material <paramref name="name"/> with <paramref name="look"/>.</summary>
-        public static Material Material(string name, Look look)
+        public static Material Material(string name, Look look) => Material(name, look, ArtLevelStyle.MembraneViewShader);
+
+        /// <summary>As <see cref="Material(string, Look)"/> with a shader that has SHD_MembraneView's properties.</summary>
+        public static Material Material(string name, Look look, string shader)
         {
-            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(name, ArtLevelStyle.MembraneViewShader);
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(name, shader);
             mat.SetColor("_BaseColor", look.Film);
             mat.SetColor("_EdgeColor", look.Edge);
             mat.SetColor("_RingColor", look.Ring);

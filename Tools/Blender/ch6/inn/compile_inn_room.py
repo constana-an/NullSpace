@@ -1,0 +1,498 @@
+"""SnowInn_v1 room compiler (chapter 6): level JSON + roomId -> a compiled, Cycles-baked room for Unity.
+
+  Blender -b --factory-startup -P Tools/Blender/ch6/inn/compile_inn_room.py -- <level.json> <roomId>
+          [--density 20] [--samples 256] [--out <dir>]
+
+Output: Assets/_Project/Art/CompiledSnowInn/<levelId>/<roomId>/{Room.fbx, Light.exr, manifest.json}.
+The shell replaces Greybox's walls / floor / ceiling / window frames (SnowInnLevelStyle); door frames, membranes,
+glass, the safety band and the axis disc stay gameplay renderers (restyled in Unity). Never a collider.
+
+Inside: plaster walls with posts, nageshi and skirting, coffered ceiling, tatami floor (painted into the floor plane:
+the safety band of a rotatable cube is 8 mm proud, so its four band faces stay flat), shoji, hearth, hanging lamp,
+cushions, tokonoma for a "Toko*" Block. Outside: plaster with posts, a stone plinth under a raised floor.
+Light: Cycles DIFFUSE (direct + indirect, no colour) into one atlas; lamps fixed to the shell (they turn with it).
+"""
+import json
+import math
+import os
+import sys
+import time
+
+import bpy
+from mathutils import Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import igeom as G  # noqa: E402
+import ihash  # noqa: E402
+import iparts as Pt  # noqa: E402
+
+V = Vector
+ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
+OPEN = 2.2
+
+
+def vec(d, k, default=(0.0, 0.0, 0.0)):
+    v = d.get(k)
+    return (v["x"], v["y"], v["z"]) if v else default
+
+
+# ------------------------------------------------------------------------------------------------ room model
+
+class Room:
+    def __init__(self, level, room):
+        self.level, self.room = level, room
+        sx, sy, sz = vec(room, "size")
+        self.W, self.H, self.D = sx, sy, sz           # Blender x, z, y extents
+        self.t = room.get("wallThickness", 0.25)
+        self.pos = vec(room, "position")
+        rot = room.get("rotation") or {}
+        self.axes = [a.upper() for a in rot.get("allowedAxes", [])]
+        self.rot = bool(self.axes)
+        self.doors = room.get("doors", [])
+        self.windows = room.get("windows", [])
+        self.fixtures = room.get("fixtures", [])
+        self.goal = level.get("goal") if (level.get("goal") or {}).get("roomId") == room["roomId"] else None
+
+    def flat(self, face):
+        """Faces that carry the safety band in a rotatable room (normal perpendicular to an axis) stay flat."""
+        if not self.rot:
+            return False
+        normal_axis = {"Floor": "Y", "Ceiling": "Y", "North": "Z", "South": "Z", "East": "X", "West": "X"}[face]
+        return any(a != normal_axis for a in self.axes)
+
+    def wall_holes(self, side):
+        """(along0, along1, v0, v1) in Unity wall coordinates (along = tangent offset from the wall centre)."""
+        holes = []
+        for d in self.doors:
+            if d.get("wall") != side:
+                continue
+            w, h = d.get("width", OPEN), d.get("height", OPEN)
+            f = d.get("frameThickness", 0.15)
+            e = d.get("elevation", 0.0)
+            if d.get("up") not in (None, "", "Up"):
+                raise ValueError(f"{self.room['roomId']}: door {d['socketId']} with a sideways up is not supported yet")
+            off = d.get("offset", 0.0)
+            holes.append((off - w / 2 - f, off + w / 2 + f, e, e + h + f, "door", d))
+        for wdw in self.windows:
+            if wdw.get("wall") != side:
+                continue
+            f = wdw.get("frameThickness", 0.1)
+            off, w, h, e = wdw.get("offset", 0.0), wdw["width"], wdw["height"], wdw.get("elevation", 1.0)
+            holes.append((off - w / 2 - f, off + w / 2 + f, e - f, e + h + f, "window", wdw))
+        return holes
+
+    def hatch(self, side):
+        for d in self.doors:
+            if d.get("wall") == side:
+                f = d.get("frameThickness", 0.15)
+                w, h = d.get("width", OPEN), d.get("height", OPEN)
+                cx, cz = d.get("offset", 0.0), d.get("offsetZ", 0.0)
+                half = max(w, h) / 2 + f          # square doors (v1.1 Q3)
+                return (cx - half, cx + half, cz - half, cz + half, d)
+        return None
+
+
+def wall_frame(R, side, inner):
+    """(origin, U, Vv, N, ulen, u_shift, v_shift): plane origin, along axis, up, normal (into the room for the inner
+    face, out of it for the outer), length; u = along + u_shift, v = vert + v_shift."""
+    W, D, H, t = R.W, R.D, R.H, R.t
+    up = V((0, 0, 1))
+    if side in ("North", "South"):
+        s = 1 if side == "North" else -1
+        if inner:
+            return V((-W / 2, s * D / 2, 0)), V((1, 0, 0)), up, V((0, -s, 0)), W, W / 2, 0.0, H
+        return V((-W / 2 - t, s * (D / 2 + t), -t)), V((1, 0, 0)), up, V((0, s, 0)), W + 2 * t, W / 2 + t, t, H + 2 * t
+    s = 1 if side == "East" else -1
+    if inner:
+        return V((s * W / 2, -D / 2, 0)), V((0, 1, 0)), up, V((-s, 0, 0)), D, D / 2, 0.0, H
+    return V((s * (W / 2 + t), -D / 2 - t, -t)), V((0, 1, 0)), up, V((s, 0, 0)), D + 2 * t, D / 2 + t, t, H + 2 * t
+
+
+# ------------------------------------------------------------------------------------------------ shell
+
+NAGESHI = (2.35, 2.51)
+SKIRT = 0.08
+
+
+def wall_inner(R, B, side):
+    o, U, Vv, N, ulen, ush, _, vlen = wall_frame(R, side, True)
+    holes = [(a + ush, b + ush, v0, v1) for (a, b, v0, v1, _, _) in R.wall_holes(side)]
+    flat = R.flat(side)
+    posts = post_positions(ulen, holes, R, side)
+    nag = NAGESHI if R.H >= 3.2 else None
+
+    # a flat face (it carries a rotatable room's safety band) gets the same posts / nageshi / skirting PAINTED flush
+    # into the plaster (lead r3 cube_before: the blank face read as an empty washed-out panel); no relief, no proud parts
+    def key(u, v):
+        if v < SKIRT:
+            return "wood"
+        if nag and nag[0] <= v <= nag[1]:
+            return "wood"
+        if any(abs(u - p) <= 0.07 for p in posts):
+            return "wood"
+        return "plaster"
+
+    ucuts = {c for p in posts for c in (p - 0.07, p + 0.07)}
+    vcuts = {SKIRT} | (set(nag) if nag else set())
+    G.grid(B["shell"], o, U, Vv, ulen, vlen, holes, key, N, ucuts, vcuts)
+    # reveals: wall thickness inside every hole (door frames cover theirs; windows show wood)
+    for (a, b, v0, v1, kind, _) in R.wall_holes(side):
+        G.reveal(B["shell"], o, U, Vv, -N, (a + ush, b + ush, v0, v1), R.t, "wood_l" if kind == "window" else "plaster")
+    if flat:
+        return
+    # relief: posts, nageshi, skirting (stopping at holes)
+    for p in posts:
+        spans = [(0.0, vlen)]
+        for (u0, u1, v0, v1) in holes:
+            if u0 - 0.08 < p < u1 + 0.08:
+                spans = [s for (a, b) in spans for s in ((a, min(b, v0)), (max(a, v1), b)) if s[1] - s[0] > 0.05]
+        for (a, b) in spans:
+            G.box(B["relief"], o + U * p + Vv * ((a + b) / 2) + N * 0.03, _size(U, Vv, N, 0.14, b - a, 0.06), "wood",
+                  skip=_back(N))
+    for (v0, v1, proud, k) in ([(NAGESHI[0], NAGESHI[1], 0.08, "wood")] if nag else []) + [(0.0, SKIRT, 0.02, "wood")]:
+        for (a, b) in runs(ulen, [(u0, u1) for (u0, u1, hv0, hv1) in holes if hv0 < v1 and hv1 > v0]):
+            G.box(B["relief"], o + U * ((a + b) / 2) + Vv * ((v0 + v1) / 2) + N * (proud / 2),
+                  _size(U, Vv, N, b - a, v1 - v0, proud), k, skip=_back(N))
+
+
+def _size(U, Vv, N, su, sv, sn):
+    s = [0.0, 0.0, 0.0]
+    for vec_, val in ((U, su), (Vv, sv), (N, sn)):
+        ax = max(range(3), key=lambda i: abs(vec_[i]))
+        s[ax] = val
+    return s
+
+
+def _back(N):
+    ax = max(range(3), key=lambda i: abs(N[i]))
+    return ("-" if N[ax] > 0 else "+") + "xyz"[ax],
+
+
+def runs(length, cuts):
+    """[0, length] minus the (a, b) intervals."""
+    out, cur = [], 0.0
+    for (a, b) in sorted(cuts):
+        if a > cur + 0.02:
+            out.append((cur, min(a, length)))
+        cur = max(cur, b)
+    if length - cur > 0.02:
+        out.append((cur, length))
+    return out
+
+
+def post_positions(ulen, holes, R, side):
+    n = max(1, round(ulen / 1.8))
+    ps = [i * ulen / n for i in range(n + 1)]
+    ps[0], ps[-1] = 0.07, ulen - 0.07
+    for (u0, u1, v0, v1) in holes:            # posts frame every opening
+        if v0 < 0.3:                          # doors: their frame is the post (gameplay renderer)
+            continue
+        ps += [u0 - 0.07, u1 + 0.07]
+    out = []
+    for p in sorted(ps):
+        if any(u0 - 0.06 < p < u1 + 0.06 and v0 < 0.3 for (u0, u1, v0, v1) in holes):
+            continue
+        if R.rot and side in ("East", "West") and abs(p - ulen / 2) < 0.9:   # the axis disc
+            continue
+        if out and p - out[-1] < 0.5:
+            continue
+        out.append(p)
+    return out
+
+
+def wall_outer(R, B, side):
+    o, U, Vv, N, ulen, ush, vsh, vlen = wall_frame(R, side, False)
+    holes = [(a + ush, b + ush, v0 + vsh, v1 + vsh) for (a, b, v0, v1, _, _) in R.wall_holes(side)]
+    G.grid(B["shell"], o, U, Vv, ulen, vlen, holes, "plaster_out", N)
+    if R.rot:
+        return
+    n = max(1, round(ulen / 1.8))
+    for i in range(n + 1):
+        p = min(max(i * ulen / n, 0.09), ulen - 0.09)
+        if any(u0 - 0.1 < p < u1 + 0.1 for (u0, u1, _, _) in holes):
+            continue
+        G.box(B["relief"], o + U * p + Vv * (vlen / 2) + N * 0.04, _size(U, Vv, N, 0.18, vlen, 0.08), "wood", skip=_back(N))
+    # sill / eave bands on the outside (wood), interrupted by openings
+    for (v0, v1) in ((0.0, 0.2), (vlen - 0.3, vlen)):
+        for (a, b) in runs(ulen, [(u0, u1) for (u0, u1, hv0, hv1) in holes if hv0 < v1 and hv1 > v0]):
+            G.box(B["relief"], o + U * ((a + b) / 2) + Vv * ((v0 + v1) / 2) + N * 0.05,
+                  _size(U, Vv, N, b - a, v1 - v0, 0.1), "wood", skip=_back(N))
+
+
+def slabs(R, B):
+    W, D, H, t = R.W, R.D, R.H, R.t
+    # floor (tatami painted into the plane; mats cut by a hatch turn into boards)
+    fh = R.hatch("Floor")
+    holes = [(fh[0] + W / 2, fh[1] + W / 2, fh[2] + D / 2, fh[3] + D / 2)] if fh else []
+    mats, _ = Pt.tatami_layout(W, D)
+    if fh:
+        mats = [m for m in mats if m[1] <= fh[0] or m[0] >= fh[1] or m[3] <= fh[2] or m[2] >= fh[3]]
+    key = Pt.tatami_key(mats, None)
+    xs, ys = Pt.tatami_cuts(mats)
+    G.grid(B["shell"], V((-W / 2, -D / 2, 0)), V((1, 0, 0)), V((0, 1, 0)), W, D, holes,
+           lambda u, v: key(u - W / 2, v - D / 2), (0, 0, 1), {x + W / 2 for x in xs}, {y + D / 2 for y in ys})
+    if fh:
+        G.reveal(B["shell"], V((-W / 2, -D / 2, 0)), V((1, 0, 0)), V((0, 1, 0)), V((0, 0, -1)), holes[0], t, "wood")
+    # ceiling (coffers)
+    ch = R.hatch("Ceiling")
+    choles = [(ch[0] + W / 2, ch[1] + W / 2, ch[2] + D / 2, ch[3] + D / 2)] if ch else []
+    if R.flat("Ceiling"):
+        G.grid(B["shell"], V((-W / 2, -D / 2, H)), V((1, 0, 0)), V((0, 1, 0)), W, D, choles, "coffer", (0, 0, -1))
+    else:
+        G.grid(B["shell"], V((-W / 2, -D / 2, H)), V((1, 0, 0)), V((0, 1, 0)), W, D, choles, Pt.coffer_key(), (0, 0, -1),
+               Pt.coffer_cuts(W), Pt.coffer_cuts(D))
+    if ch:
+        G.reveal(B["shell"], V((-W / 2, -D / 2, H)), V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)), choles[0], t, "wood")
+    if not R.flat("Ceiling"):
+        n = max(1, round(W / 1.8))
+        for i in range(1, n):
+            x = -W / 2 + i * W / n
+            cuts = [(ch[2] + D / 2 - 0.05, ch[3] + D / 2 + 0.05)] if ch and ch[0] - 0.1 < x < ch[1] + 0.1 else []
+            for (a, b) in runs(D, cuts):
+                G.box(B["relief"], (x, -D / 2 + (a + b) / 2, H - 0.07), (0.15, b - a, 0.14), "wood", skip=("+z",))
+    # outside: roof (flat; the exterior draws real roofs) and underside
+    outer_holes = lambda h: [(h[0] + W / 2 + t, h[1] + W / 2 + t, h[2] + D / 2 + t, h[3] + D / 2 + t)] if h else []
+    G.grid(B["shell"], V((-W / 2 - t, -D / 2 - t, H + t)), V((1, 0, 0)), V((0, 1, 0)), W + 2 * t, D + 2 * t,
+           outer_holes(ch), "plaster_out" if R.rot else "roof_edge", (0, 0, 1))
+    G.grid(B["shell"], V((-W / 2 - t, -D / 2 - t, -t)), V((1, 0, 0)), V((0, 1, 0)), W + 2 * t, D + 2 * t,
+           outer_holes(fh), "plaster_out" if R.rot else "plinth", (0, 0, -1))
+
+
+def window_dress(R, B, side):
+    """Wood frame and sill inside every window, plus a slid-open shoji panel beside it."""
+    o, U, Vv, N, ulen, ush, _, _ = wall_frame(R, side, True)
+    for (a, b, v0, v1, kind, wdw) in R.wall_holes(side):
+        if kind != "window":
+            continue
+        a, b = a + ush, b + ush
+        for (cu, cv, su, sv) in (((a + b) / 2, v1 - 0.05, b - a + 0.1, 0.1), ((a + b) / 2, v0 + 0.05, b - a + 0.1, 0.1),
+                                 (a + 0.05, (v0 + v1) / 2, 0.1, v1 - v0), (b - 0.05, (v0 + v1) / 2, 0.1, v1 - v0)):
+            G.box(B["relief"], o + U * cu + Vv * cv + N * 0.035, _size(U, Vv, N, su, sv, 0.07), "wood", skip=_back(N))
+        G.box(B["relief"], o + U * ((a + b) / 2) + Vv * (v0 - 0.02) + N * 0.11, _size(U, Vv, N, b - a + 0.2, 0.04, 0.22), "wood_l")
+        # shoji slid aside: on the longer free stretch of wall next to the window, below the nageshi
+        left, right = a - 0.15, ulen - b - 0.15
+        pw = min(1.7, max(left, right) - 0.2)
+        if pw > 0.6:
+            u0 = a - 0.15 - pw if left >= right else b + 0.15
+            Pt.shoji(B["relief"], o + U * u0 + Vv * v0 + N * 0.045, U, Vv, pw, min(NAGESHI[0] - 0.05, v1) - v0, N,
+                     proud=0.03)
+
+
+def fixtures(R, B, drawn):
+    for f in R.fixtures:
+        if f.get("type", "Block") != "Block" or f["id"].startswith("Irori"):
+            continue
+        if not f["id"].startswith("Toko"):
+            # any other Block (slots, steps, pockets...): dark wood exactly at its collision box, top edge lighter
+            cx, cy, cz = vec(f, "center")
+            sx, sy, sz = vec(f, "size")
+            G.box(B["relief"], (cx, cz, cy), (sx, sz, sy), "wood_m", skip=("-z",) if cy - sy / 2 < 0.01 else ())
+            drawn.append(f["id"])
+            continue
+        cx, cy, cz = vec(f, "center")
+        sx, sy, sz = vec(f, "size")
+        # tokonoma dais: Block centre/size are room-local Unity (y up): Blender (cx, cz, cy)
+        G.box(B["relief"], (cx, cz, cy), (sx, sz, sy), "wood_l", skip=("-z",))
+        G.box(B["relief"], (cx, cz, cy + sy / 2 + 0.005), (sx - 0.08, sz - 0.08, 0.01), "tatami", skip=("-z",))
+        # which wall is it against? the nearest one: scroll + vase there
+        wall_y = R.D / 2 if cz > 0 else -R.D / 2
+        n = V((0, -1 if cz > 0 else 1, 0))
+        Pt.scroll(B["relief"], (cx, wall_y, 2.2), (1, 0, 0), n, height=1.4)
+        G.cyl(B["relief"], (cx + sx * 0.3, cz, cy + sy / 2 + 0.16), 0.08, 0.3, "navy", segs=8)
+        # a pine sprig in the vase (review r1 P2): a bent bark twig with three small needle tufts
+        vz = cy + sy / 2 + 0.31
+        G.box(B["relief"], (cx + sx * 0.3, cz, vz + 0.2), (0.02, 0.02, 0.4), "bark")
+        G.box(B["relief"], (cx + sx * 0.3 + 0.1, cz, vz + 0.36), (0.2, 0.018, 0.018), "bark")
+        for (dx, dz, r) in ((0.0, 0.42, 0.11), (0.2, 0.38, 0.09), (-0.06, 0.24, 0.08)):
+            G.cone(B["relief"], (cx + sx * 0.3 + dx, cz, vz + dz), r, r * 0.7, "needle", segs=6, bottom=True)
+        G.box(B["relief"], (cx - sx / 2 - 0.07, cz - sz / 2 + 0.07, R.H / 2), (0.14, 0.14, R.H), "wood")   # tokobashira
+        drawn.append(f["id"])
+
+
+# ------------------------------------------------------------------------------------------------ dressing + light
+
+DISC_R, DISC_HUB, DISC_BACK = 1.2, 0.6, 1.5   # bearing: red ring 1.2 m, iron hub 0.6 m (inner = 0.5R), wood backing 1.5 m
+
+
+def axis_disc(B, o, U, Vv, N, ulen, H):
+    """The rotation axis' mark on an axis wall, a bearing (user 2026-11-30, review r1 P0-1: never a solid red circle):
+    a dark-wood backing board parting it from the plaster, a lacquer-red ring, an iron hub with six brass studs, a
+    proud axle cap with a brass boss. Relief stays within 7 cm (a turned room walks over it; no collider)."""
+    c = o + U * (ulen / 2) + Vv * (H / 2)
+    ax = "X" if abs(N[0]) > 0.5 else "Y"
+    G.cyl(B["relief"], c + N * 0.010, DISC_BACK, 0.020, "wood", axis=ax, segs=56)
+    G.cyl(B["relief"], c + N * 0.0175, DISC_R, 0.035, "red", axis=ax, segs=56)
+    G.cyl(B["relief"], c + N * 0.0225, DISC_HUB, 0.045, "iron", axis=ax, segs=40)
+    for k in range(6):
+        a = k * math.pi / 3 + math.pi / 6
+        p = c + (U * math.cos(a) + Vv * math.sin(a)) * ((DISC_R + DISC_HUB) / 2)
+        G.cyl(B["relief"], p + N * 0.0275, 0.06, 0.055, "brass", axis=ax, segs=12)
+    for k in range(6):
+        a = k * math.pi / 3
+        p = c + (U * math.cos(a) + Vv * math.sin(a)) * (DISC_HUB * 0.72)
+        G.cyl(B["relief"], p + N * 0.03, 0.035, 0.06, "brass", axis=ax, segs=10)
+    G.cyl(B["relief"], c + N * 0.0325, 0.22, 0.065, "iron", axis=ax, segs=32)
+    G.cyl(B["relief"], c + N * 0.035, 0.08, 0.07, "brass", axis=ax, segs=16)
+
+
+def dressing(R, B, rng, drawn):
+    """Lamps (and, where the level has an Irori* Block, the hearth, kettle and cushions); returns bake lights.
+    Everything here is collision-free, so nothing stands in the walkable space unless the JSON gives it a Block:
+    hanging lamps stay above a jumping player's head, a rotatable room only gets flush wall lanterns (a hanging
+    lamp would end up at head height after a turn), the hearth is flush with the floor."""
+    W, D, H = R.W, R.D, R.H
+    lights = []
+    # review r1 P1-4: cool moonlight through every window, landing as a cold window-shaped patch on the tatami (the
+    # warm / cool contrast comes from outside, the room light itself stays neutral-warm)
+    for wdw in R.windows:
+        side = wdw["wall"]
+        n = {"South": V((0, -1, 0)), "North": V((0, 1, 0)), "East": V((1, 0, 0)), "West": V((-1, 0, 0))}[side]
+        off, e, h = wdw.get("offset", 0.0), wdw.get("elevation", 1.0), wdw["height"]
+        half = D / 2 if side in ("North", "South") else W / 2
+        c = (V((off, 0, 0)) if side in ("North", "South") else V((0, off, 0))) + n * (half + R.t + 0.6) + V((0, 0, e + h + 0.5))
+        lights.append(("area", ((c.x, c.y, c.z), (c - n * 3.0 - V((0, 0, e + h + 0.5))).to_tuple(), 60.0 * wdw["width"],
+                                wdw["width"], "#B4B0EE")))
+    if R.rot:
+        cool = ("area", ((-W * 0.25, -D * 0.3, H - 0.6), (W * 0.1, D * 0.2, 0.0), 90.0, 3.0, "#9C9AD8"))   # review r1 P1-5: halved
+        lights.append(cool)
+        lights.append(("area", ((0.0, 0.0, H / 2), (0.0, 0.0, 0.0), 220.0, W * 0.5, "#FFF0DC")))
+        # shoji bands on the axis walls (never band faces): sealed, faintly lit from behind; disc; flush lanterns
+        for side in ("East", "West", "North", "South"):
+            if R.flat(side):
+                continue
+            o, U, Vv, N, ulen, ush, _, _ = wall_frame(R, side, True)
+            axis_disc(B, o, U, Vv, N, ulen, H)
+            holes = [(a + ush, b + ush) for (a, b, v0, v1, _, _) in R.wall_holes(side) if v0 < 2.3]
+            gap = DISC_BACK + 0.2 if H / 2 - DISC_BACK < 2.4 else 0.9
+            for (a, b) in runs(ulen, [(a - 0.2, b + 0.2) for (a, b) in holes] + [(ulen / 2 - gap, ulen / 2 + gap)]):
+                if b - a > 0.8:
+                    Pt.shoji(B["relief"], o + U * (a + 0.1) + Vv * 0.12 + N * 0.04, U, Vv, b - a - 0.2, 2.1, N, proud=0.03)
+            for u in (1.3, ulen - 1.3):                  # flush lanterns high near the corners (paper, 3 cm proud)
+                c = o + U * u + Vv * (H - 1.1)
+                G.box(B["relief"], c + N * 0.015, _size(U, Vv, N, 0.5, 0.7, 0.03), "wood", skip=_back(N))
+                G.box(B["relief"], c + N * 0.032, _size(U, Vv, N, 0.4, 0.6, 0.006), "shoji_out", skip=_back(N))
+                lights.append(("point", (f"Lantern{side}{u:.0f}", c + N * 0.3, 110.0, "#FFDDB0", 0.25)))   # r3: 160 W washed the flat walls
+    else:
+        lamp = V((W * 0.18, D * 0.2, min(H - 0.45, 3.3) if H >= 3.6 else H - 0.4))
+        Pt.andon(B["relief"], lamp, cord_top=H)
+        lights.append(("point", ("Andon", lamp, 300.0, "#FFDDB0", 0.3)))
+        lights.append(("area", ((0.0, 0.0, H - 0.3), (0.0, 0.0, 0.0), 260.0, min(W, D) * 0.7, "#FFF0DC")))
+    for f in R.fixtures:
+        if f.get("type", "Block") != "Block" or not f["id"].startswith("Irori"):
+            continue
+        cx, cy, cz = vec(f, "center")
+        sx, sy, sz = vec(f, "size")
+        hx, hy = cx, cz                                  # Blender (x, y) = Unity (x, z)
+        hearth = Pt.irori(B["relief"], (hx, hy), rng)
+        # the kettle sits on a trivet in the hearth, inside the Block (its collision)
+        top = cy + sy / 2
+        G.box(B["relief"], (hx, hy, 0.05), (min(sx, 0.4), min(sz, 0.4), 0.1), "stone_d", skip=("-z",))
+        G.cyl(B["relief"], (hx, hy, 0.1 + (top - 0.1) * 0.45), min(sx, sz) * 0.42, (top - 0.1) * 0.9, "navy", segs=12)
+        G.box(B["relief"], (hx, hy, top - 0.03), (0.04, min(sz, 0.36), 0.04), "wood")
+        for i, (dx, dy) in enumerate(((1.15, 0), (-1.15, 0), (0, 1.15), (0, -1.15))):
+            px, py = hx + dx, hy + dy
+            if abs(px) > W / 2 - 0.45 or abs(py) > D / 2 - 0.45:
+                continue
+            Pt.zabuton(B["relief"], (px, py, 0.0), rot=0.08 * (i - 1.5))
+        # review r1 P1-6: the embers are dimmer, the light they throw is what shows - a low warm light on the ash and the
+        # hearth's wood rim, and a wider one that reaches the tatami and the walls round the hearth
+        lights.append(("point", ("Ember", hearth + V((0, 0, 0.18)), 70.0, "#FF8A4A", 0.25)))
+        lights.append(("point", ("EmberWide", hearth + V((0, 0, 0.6)), 120.0, "#FF9A5A", 0.4)))
+        drawn.append(f["id"])
+    # review r1 second phase: a warm pool of light at both ends of every long ice slot (a downlight just under the
+    # ceiling), so where a slide starts and stops reads at a glance; the transparent ice sheet shows it through
+    if not R.rot:
+        for ice in R.room.get("iceFloors", []):
+            if ice.get("face", "Floor") != "Floor":
+                continue
+            cx, _, cz = vec(ice, "center")
+            sx, _, sz = vec(ice, "size")
+            if max(sx, sz) < 2.5 * min(sx, sz):
+                continue
+            along = V((1, 0, 0)) if sx >= sz else V((0, 1, 0))
+            half = max(sx, sz) / 2 - 0.9          # inset: a pool on the floor, not a hot spot on the end wall
+            for k, sgn in enumerate((-1, 1)):
+                p = V((cx, cz, H - 0.3)) + along * (sgn * half)
+                lights.append(("area", (p.to_tuple(), (p.x, p.y, 0.0), 110.0, 0.5, "#FFD6A0")))
+    return lights
+
+
+def door_fillers(R):
+    """Bake-only paper panes in every door opening (the membranes are gameplay renderers; without these the sky would
+    pour in through the open holes)."""
+    b = G.Buf("Fillers")
+    for side in ("North", "South", "East", "West"):
+        o, U, Vv, N, ulen, ush, _, _ = wall_frame(R, side, True)
+        for (a, bb, v0, v1, kind, _) in R.wall_holes(side):
+            if kind == "door":
+                b.quad(o + U * (a + ush) + Vv * v0 - N * (R.t / 2), U * (bb - a), Vv * (v1 - v0), "plaster", N)
+    for side, z in (("Floor", -R.t / 2), ("Ceiling", R.H + R.t / 2)):
+        h = R.hatch(side)
+        if h:
+            b.quad((h[0], h[2], z), (h[1] - h[0], 0, 0), (0, h[3] - h[2], 0), "plaster", (0, 0, 1 if side == "Floor" else -1))
+    return b.build() if not b.empty() else None
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:]
+    level_json, room_id = os.path.abspath(argv[0]), argv[1]
+    opt = lambda k, d: type(d)(argv[argv.index(k) + 1]) if k in argv else d
+    density, samples = opt("--density", 20.0), opt("--samples", 256)
+    t0 = time.time()
+    level = json.load(open(level_json))
+    room = next(r for r in level["rooms"] if r["roomId"] == room_id)
+    if room.get("type", "Room").lower() == "exterior":
+        raise SystemExit("exterior rooms are compiled by compile_inn_exterior.py")
+    out = os.path.abspath(opt("--out", os.path.join(ROOT, "Assets/_Project/Art/CompiledSnowInn", level["levelId"], room_id)))
+    os.makedirs(out, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    R = Room(level, room)
+    rng = G.rng(sum(map(ord, room_id)))
+    B = {"shell": G.Buf("shell"), "relief": G.Buf("relief")}
+    for side in ("North", "South", "East", "West"):
+        wall_inner(R, B, side)
+        wall_outer(R, B, side)
+        window_dress(R, B, side)
+    slabs(R, B)
+    drawn = []
+    fixtures(R, B, drawn)
+    lights = dressing(R, B, rng, drawn)
+    if R.pos[1] > 0.05 and not R.rot:            # raised floor: stone plinth down to the ground (world y = 0)
+        W, D, t = R.W, R.D, R.t
+        G.box(B["relief"], (0, 0, (-R.pos[1] - t) / 2), (W + 2 * t + 0.3, D + 2 * t + 0.3, R.pos[1] - t), "plinth",
+              skip=("+z", "-z"))
+        G.box(B["relief"], (0, 0, -R.pos[1] + 0.06), (W + 2 * t + 0.5, D + 2 * t + 0.5, 0.12), "stone_d", skip=("-z",))
+    objs = [B[k].build() for k in ("shell", "relief") if not B[k].empty()]
+    fill = door_fillers(R)
+
+    res, got = G.pack(objs, density)
+    G.dusk_world(0.0 if R.rot else 0.9)
+    if not R.rot:
+        G.sun(V((0, -math.cos(math.radians(9)), -math.sin(math.radians(9)))), 1.4, "#C9B8F2")
+    for kind, args in lights:
+        if kind == "point":
+            G.point(*args)
+        else:
+            G.area("Fill", *args)
+    tb = time.time()
+    img = G.bake(objs, [fill] if fill else [], res, samples)
+    bake_s = time.time() - tb
+    G.save_exr(img, os.path.join(out, "Light.exr"))
+    if fill:
+        bpy.data.objects.remove(fill)
+    shell = G.join(objs, "Shell")
+    tris = sum(len(p.vertices) - 2 for p in shell.data.polygons)
+    markers = G.axis_markers()
+    G.export_fbx(os.path.join(out, "Room.fbx"), [shell] + markers)
+    manifest = dict(levelId=level["levelId"], roomId=room_id, hash=ihash.input_hash(level_json, room_id),
+                    styleVersion=ihash.STYLE_VERSION, lightmap=res, texelsPerMetre=round(got, 1), triangles=tris,
+                    rotatable=R.rot, furniture=drawn, samples=samples, bakeSeconds=round(bake_s, 1),
+                    totalSeconds=round(time.time() - t0, 1))
+    with open(os.path.join(out, "manifest.json"), "w") as f:
+        json.dump(manifest, f, indent=2)
+    print(f"COMPILED {room_id}: {tris} tris, atlas {res} ({got:.1f} texels/m), bake {bake_s:.0f}s")
+
+
+if __name__ == "__main__":
+    main()
