@@ -65,6 +65,22 @@
                "SnowBucket_Bucket_A_1_Bail", "SnowBucket_Bucket_A_1_MarkN", "SnowBucket_Bucket_A_1_MarkS", "SnowBucket_Bucket_A_1_MarkE", "SnowBucket_Bucket_A_1_MarkW"],
       "colors": [ { "slot": "M_SnowInn_Bucket_FullMark", "hex": "#20243A", "unlit": true } ],
       "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Water_01", "roomId": "Room_H", "model": "SM_SnowInn_BathValveWheel", "name": "ArtPart_PoolValve_H",
+      "note": "mount stays on the valve root (its back plate reaches the south wall 0.40 m behind); the wheel goes onto _Wheel, which the water presenter turns about local Z with the transfer progress",
+      "parent": "PoolValve_Valve_H",
+      "attach": [ { "mesh": "PoolValveWheel", "to": "PoolValve_Valve_H_Wheel" } ],
+      "hide": ["PoolValve_Valve_H_Spoke0", "PoolValve_Valve_H_Spoke1", "PoolValve_Valve_H_Spoke2", "PoolValve_Valve_H_Hub"],
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Water_01", "roomId": "Room_H", "model": "SM_SnowInn_BathInletHandle", "name": "ArtPart_PoolInlet_A",
+      "note": "mount stays on the inlet root (reaches the north wall 0.40 m behind); the lever goes onto _Lever (pivot z = -0.10 on the root, the model's lever object sits there too, so world-pose re-parenting applies the offset once); horizontal = closed, +90 about Z = open",
+      "parent": "PoolInlet_Inlet_A",
+      "attach": [ { "mesh": "PoolInletLever", "to": "PoolInlet_Inlet_A_Lever" } ],
+      "hide": ["PoolInlet_Inlet_A_Plate", "PoolInlet_Inlet_A_Lever"],
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
     }
   ],
   "swaps": [

@@ -9,6 +9,8 @@ Placement lives in `Assets/_Project/Data/Styles/ArtParts.json`, never in the sce
 code looks up (keep them when re-exporting): `PlateLightStrip`, `LightBarDiffuser`, `HighWindowCueRim`.
 
 Chapter 6 mechanism parts (2026-12, from the user's Blender folder): `SM_SnowInn_WoodSnowBucket_080`
-(`SnowBucketBody`, `SnowBucketFullMark`). Moving pieces are re-parented onto the generated mechanism nodes
-(`ArtParts.json` `parent` / `attach`), so keep the object names and pivots when re-exporting: the bucket origin at the
-bottom centre (full-line band centred 0.64 m up).
+(`SnowBucketBody`, `SnowBucketFullMark`), `SM_SnowInn_BathValveWheel` (`PoolValveWheel`, `PoolValveMount`),
+`SM_SnowInn_BathInletHandle` (`PoolInletLever`, `PoolInletMount`). Their moving pieces are re-parented onto the generated
+mechanism nodes (`ArtParts.json` `parent` / `attach`), so keep the object names and pivots when re-exporting: the bucket
+origin at the bottom centre (full-line band centred 0.64 m up), the wheel at the valve root (+Z axle), the lever pivot at
+(0, 0, -0.10) of the inlet root (closed = along +X, open = +90 about Z).

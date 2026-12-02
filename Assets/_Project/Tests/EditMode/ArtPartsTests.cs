@@ -59,6 +59,23 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void SnowInnMechanismParts_PivotsAsAuthored()
+        {
+            // the lever's pivot is 0.10 m in front of the inlet root (= the generated _Lever), the wheel's at the valve root;
+            // both mounts reach a wall 0.40 m behind the root (-Z for the valve on a south wall, +Z for the inlet on a north wall)
+            var inlet = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath("SM_SnowInn_BathInletHandle"));
+            var valve = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath("SM_SnowInn_BathValveWheel"));
+            Transform lever = inlet.GetComponentsInChildren<Transform>(true).First(t => t.name == "PoolInletLever");
+            Assert.That(Vector3.Distance(lever.localPosition, new Vector3(0f, 0f, -0.1f)), Is.LessThan(0.002f), $"lever pivot {lever.localPosition}");
+            Transform wheel = valve.GetComponentsInChildren<Transform>(true).First(t => t.name == "PoolValveWheel");
+            Assert.That(wheel.localPosition.magnitude, Is.LessThan(0.002f), $"wheel pivot {wheel.localPosition}");
+            Bounds valveMount = valve.GetComponentsInChildren<MeshFilter>(true).First(f => f.name == "PoolValveMount").sharedMesh.bounds;
+            Assert.That(valveMount.min.z, Is.EqualTo(-0.4f).Within(0.02f), "valve mount reaches the wall behind (-Z)");
+            Bounds inletMount = inlet.GetComponentsInChildren<MeshFilter>(true).First(f => f.name == "PoolInletMount").sharedMesh.bounds;
+            Assert.That(inletMount.max.z, Is.EqualTo(0.4f).Within(0.02f), "inlet mount reaches the wall behind (+Z)");
+        }
+
+        [Test]
         public void Models_KeepNamedSubMeshes()
         {
             // runtime presentation finds these by name (plate light strip, shaft light bar, 304 cue rim)
@@ -69,6 +86,10 @@ namespace NullSpace.Tests.EditMode
                 ("SM_School_304HighWindow_Frame", "HighWindowCueRim"),
                 ("SM_SnowInn_WoodSnowBucket_080", "SnowBucketBody"),
                 ("SM_SnowInn_WoodSnowBucket_080", "SnowBucketFullMark"),
+                ("SM_SnowInn_BathValveWheel", "PoolValveWheel"),
+                ("SM_SnowInn_BathValveWheel", "PoolValveMount"),
+                ("SM_SnowInn_BathInletHandle", "PoolInletLever"),
+                ("SM_SnowInn_BathInletHandle", "PoolInletMount"),
             };
             foreach (var (model, child) in expected)
             {
