@@ -272,6 +272,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **美术资产与过期规则**（改了关卡 JSON / 外观几何 / 风格参数后要重编，否则该房间回落并报警告）：
   - Art_v2 烘焙光照：`Editor/ArtBake.cs` + `Tools/Blender/art_bake/bake_all.sh`，资产 `Art/Baked/`，过期报 `[ArtBake] … STALE`；`NULLSPACE_ART_BAKE_OFF=1` 生成不套烘焙。第 2 章的烘焙只在本地、未入库（用户：等第 2 章定稿）。烘焙在 Art 风格的 Decorate 里做，之后才加的外观（如 ArtParts）不进烘焙输入。
   - 第 3 章编译房间：`Tools/Blender/comic/compile_level.sh <levelId>` → `Art/CompiledComic/`。第 4 章编译壳：`Tools/Blender/school/compile_level.sh`（改编译脚本 = 41 间房全量重编约 40 分钟）。第 5 章：`Tools/Blender/ch5/boullee/compile_level.sh <levelId>`。
+  - 手工部件（2026-12-01）：Blender 做的成品件 `Art/Models/Parts/*.fbx`（源 `Tools/Blender/parts/*.blend`）由 `Data/Styles/ArtParts.json` 摆进关卡（`Editor/ArtParts.cs`，在风格 Decorate 之后，不进 Art_v2 烘焙）：`hide` 关掉被替换的生成零件、`blank` 处理运行时按名字改色的零件、`colors` 改槽位色 / unlit、`rename` / `nudge` 调子网格、`plateLight` 接压板灯条（`Rendering/PartPlateLight`）。第 4 章竖井灯箱 `LightBarDiffuser_<n>F`、304 高窗 `HighWindowCueRim` 由玩法代码按名字查找。《旋转》轴座是试点，其余可旋转房间等用户点头。
   - 墙面关卡号位置在 `Data/Styles/LevelNumerals.json`（新 Art 关卡加一行）；第 3 章回访房间的画在 `Data/Styles/ComicPictures.json`。
   - 给用户看的概念图必须是引擎内或带光影的渲染；美术评审只拿第 5 章 Boullée 作基准。
 - **共享系统要点**（细节见各自契约 / 代码注释）：
