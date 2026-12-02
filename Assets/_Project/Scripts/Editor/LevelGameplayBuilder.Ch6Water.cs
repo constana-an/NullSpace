@@ -17,6 +17,7 @@ namespace NullSpace.EditorTools
         const string WaterLineMaterialName = "MAT_Greybox_Ch6_WaterLine";
         const string WaterMetalMaterialName = "MAT_Greybox_Ch6_WaterMetal";
         const string WaterHandleMaterialName = "MAT_Greybox_Ch6_WaterHandle";
+        const string WaterEdgeMaterialName = "MAT_Greybox_Ch6_WaterEdge";
         const int RippleStrips = 7;
 
         /// <summary>
@@ -43,6 +44,7 @@ namespace NullSpace.EditorTools
             mirror.SetColor("_FallbackColor", new Color(0.2f, 0.36f, 0.44f, 1f));
             mirror.SetColor("_SheenColor", new Color(1f, 1f, 1f, 0f));
             EditorUtility.SetDirty(mirror);
+            Material edge = WaterUnlit(WaterEdgeMaterialName, NullSpacePalette.Navy, false);
 
             foreach (RoomLayout room in level.rooms)
             {
@@ -51,6 +53,10 @@ namespace NullSpace.EditorTools
                 Transform parent = points != null ? points : roomRoot;
                 foreach (PoolLayout pool in room.pools)
                     BuildPool(pool, parent, cube, surface, deep, ripple, mirror, line);
+                if (room.pools.Count > 0)
+                    foreach (FixtureLayout fixture in room.fixtures)
+                        if (fixture.type == FixtureLayout.BlockType)
+                            BuildFixtureEdge(fixture, parent, cube, edge);
                 foreach (PoolValveLayout valve in room.poolValves)
                 {
                     Transform root = WaterHandle("PoolValve_" + valve.id, valve.position, parent);
@@ -124,6 +130,27 @@ namespace NullSpace.EditorTools
             LanternPart(lines, p + "_LineS", new Vector3(0f, y, -l * 0.5f + t), new Vector3(w, band, t), cube, line, false);
             LanternPart(lines, p + "_LineE", new Vector3(w * 0.5f - t, y, 0f), new Vector3(t, band, l), cube, line, false);
             LanternPart(lines, p + "_LineW", new Vector3(-w * 0.5f + t, y, 0f), new Vector3(t, band, l), cube, line, false);
+        }
+
+        /// <summary>
+        /// §9.7 readability (lead review): in a room with pools every block's top edge gets a Navy trim, so the ivory
+        /// gallery, decks and pool rims read apart against the ivory walls. Renderers only (no collider); 5 mm proud of the
+        /// faces and 4 mm over the top, never inside the walkable volume beyond that.
+        /// </summary>
+        static void BuildFixtureEdge(FixtureLayout fixture, Transform parent, Mesh cube, Material edge)
+        {
+            string p = "FixtureEdge_" + fixture.id;
+            Transform root = new GameObject(p).transform;
+            root.SetParent(parent, false);
+            root.localPosition = fixture.center + Vector3.up * (fixture.size.y * 0.5f);
+            const float inside = 0.045f, outside = 0.005f, below = 0.06f, above = 0.004f;
+            float width = inside + outside, height = below + above, y = (above - below) * 0.5f;
+            float hx = fixture.size.x * 0.5f, hz = fixture.size.z * 0.5f, c = (outside - inside) * 0.5f;
+            float lx = fixture.size.x + 2f * outside, lz = fixture.size.z + 2f * outside;
+            LanternPart(root, p + "_N", new Vector3(0f, y, hz + c), new Vector3(lx, height, width), cube, edge, false);
+            LanternPart(root, p + "_S", new Vector3(0f, y, -hz - c), new Vector3(lx, height, width), cube, edge, false);
+            LanternPart(root, p + "_E", new Vector3(hx + c, y, 0f), new Vector3(width, height, lz), cube, edge, false);
+            LanternPart(root, p + "_W", new Vector3(-hx - c, y, 0f), new Vector3(width, height, lz), cube, edge, false);
         }
 
         static Transform WaterHandle(string name, Vector3 position, Transform parent)
