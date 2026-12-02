@@ -1,4 +1,8 @@
+using System.Collections.Generic;
 using NullSpace.Audio;
+using NullSpace.Core;
+using NullSpace.Puzzles;
+using NullSpace.Rooms;
 using UnityEngine;
 
 namespace NullSpace.Player
@@ -10,6 +14,9 @@ namespace NullSpace.Player
     /// thump is SoundPlayer's fallback (same pool, counters, LastId and [Audio] log), so behaviour without assets is
     /// unchanged. The synth clips are only built if a fallback is ever needed.
     /// Footfalls come from <see cref="PlayerViewMotion.Footstep"/> so sound and head bob stay in sync.
+    /// 2026-12-02: the clip set follows the surface under the feet (<see cref="FootstepSurfaces"/>: wood, carpet, metal,
+    /// snow, water, ice, grass, stone, concrete); a surface without clips falls back to the concrete set, then to the
+    /// synth. Landing on a soft / wet surface layers that surface's step over the thump.
     /// </summary>
     [RequireComponent(typeof(AudioSource))]
     public class PlayerFootstepAudio : MonoBehaviour
@@ -34,6 +41,18 @@ namespace NullSpace.Player
         AudioClip[] m_Steps;   // synth fallbacks, built on first need
         AudioClip m_Land;
         int m_LastVariant = -1;
+
+        // Surface context, looked up lazily per scene (the prefab outlives nothing: one per level).
+        bool m_ContextReady;
+        string m_Style;
+        RoomGraphManager m_Graph;
+        readonly HashSet<string> m_SnowRooms = new HashSet<string>();
+        float m_GraphRetry;
+
+        /// <summary>The surface of the last footstep / landing (tests, F3).</summary>
+        public FootstepSurface LastSurface { get; private set; } = FootstepSurface.Concrete;
+        /// <summary>The sound id the last footstep asked for (before the concrete fallback).</summary>
+        public SoundId LastSurfaceSound { get; private set; } = SoundId.FootstepConcrete;
 
         void Awake()
         {
@@ -80,9 +99,12 @@ namespace NullSpace.Player
             m_LastVariant = variant;
             float speedWeight = Mathf.Clamp01(motor.Velocity.magnitude / Mathf.Max(0.01f, tuning.walkSpeed));
             float volume = tuning.footstepVolume * Mathf.Lerp(0.6f, 1f, speedWeight);
-            // S8C mapping: footstep_concrete_000–004 with ±5 % volume / pitch wobble.
-            float pitch = Random.Range(0.95f, 1.05f);
-            SoundPlayer.Play2D(SoundId.FootstepConcrete, volume * Random.Range(0.95f, 1.05f), pitch, AudioBusId.Sfx,
+            // S8C mapping (footstep_<surface> variants) with ±5 % volume / pitch wobble, then the surface's trims.
+            FootstepSurface surface = CurrentSurface();
+            FootstepSurfaces.Profile(surface, out float surfacePitch, out float surfaceGain);
+            SoundId id = PlayableStep(surface);
+            float pitch = Random.Range(0.95f, 1.05f) * surfacePitch;
+            SoundPlayer.Play2D(id, volume * surfaceGain * Random.Range(0.95f, 1.05f), pitch, AudioBusId.Sfx,
                 () => { EnsureSynth(); return m_Steps[variant]; });
             PlayedCount++;
         }
@@ -99,6 +121,60 @@ namespace NullSpace.Player
             if (SoundBank.HasClips(SoundId.LandSoft)) volume *= LandSoftBankTrim;
             SoundPlayer.Play2D(SoundId.LandSoft, volume, pitch, AudioBusId.Sfx, () => { EnsureSynth(); return m_Land; });
             PlayedCount++;
+            // Soft / wet ground answers the thump with its own texture (a snow crunch, a splash, rustling grass).
+            FootstepSurface surface = CurrentSurface();
+            if (surface is FootstepSurface.Snow or FootstepSurface.Water or FootstepSurface.Grass or FootstepSurface.Metal
+                && SoundBank.HasClips(FootstepSurfaces.SoundOf(surface)))
+                SoundPlayer.Play2D(FootstepSurfaces.SoundOf(surface), tuning.footstepVolume * Mathf.Lerp(0.8f, 1.1f, strength),
+                    Random.Range(0.9f, 0.98f), AudioBusId.Sfx);
+        }
+
+        /// <summary>The surface's id when the bank has clips for it, else the concrete set (whose synth is the fallback).</summary>
+        SoundId PlayableStep(FootstepSurface surface)
+        {
+            SoundId id = FootstepSurfaces.SoundOf(surface);
+            LastSurfaceSound = id;
+            return id != SoundId.FootstepConcrete && SoundBank.HasClips(id) ? id : SoundId.FootstepConcrete;
+        }
+
+        /// <summary>Classifies the current ground contact (see <see cref="FootstepSurfaces"/>).</summary>
+        public FootstepSurface CurrentSurface()
+        {
+            EnsureContext();
+            Collider ground = motor != null ? motor.GroundCollider : null;
+            string roomId = m_Graph != null && m_Graph.PlayerRoom != null ? m_Graph.PlayerRoom.RoomId : null;
+            var query = new FootstepSurfaces.Query(ground != null ? ground.name : null, m_Style, roomId,
+                onIce: motor != null && motor.OnIce,
+                onWater: ground != null && PoolWater.Any && PoolWater.Is(ground),
+                snowRoom: roomId != null && m_SnowRooms.Contains(roomId),
+                tagged: FootstepSurfaces.TagOf(ground));
+            LastSurface = FootstepSurfaces.Classify(query);
+            return LastSurface;
+        }
+
+        void EnsureContext()
+        {
+            if (!m_ContextReady)
+            {
+                m_ContextReady = true;
+                LevelInfo info = LevelInfo.Find();
+                string levelId = info != null ? info.LevelId : null;
+                m_Style = FootstepSurfaces.StyleOfLevel(levelId, levelId != null ? Chapters.Of(levelId)?.Style : null);
+                FootprintSystem prints = FootprintSystem.Find();
+                if (prints != null)
+                    foreach (string trail in prints.TrailIds)
+                    {
+                        string room = prints.RoomOf(trail);
+                        if (room != null) m_SnowRooms.Add(room);
+                    }
+                // The footprint system reads its trails once the graph is up: ask again on a later step.
+                if (prints != null && m_SnowRooms.Count == 0) m_ContextReady = false;
+            }
+            if (m_Graph == null && Time.unscaledTime >= m_GraphRetry)
+            {
+                m_GraphRetry = Time.unscaledTime + 1f;
+                m_Graph = FindAnyObjectByType<RoomGraphManager>();
+            }
         }
 
         /// <param name="decay">Time constant of the noise envelope (s).</param>

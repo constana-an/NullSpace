@@ -54,6 +54,8 @@ namespace NullSpace.Player
 
         public Vector3 Velocity { get; private set; }
         public bool IsGrounded { get; private set; }
+        /// <summary>The collider under the feet after the last step (null when airborne); footstep surface lookup.</summary>
+        public Collider GroundCollider { get; private set; }
         /// <summary>
         /// Ch6 §2.4b: grounded on a registered ice floor (<see cref="IceSurfaces.IsIceAt"/> at the ground contact) after the
         /// last step. Always false in levels without ice.
@@ -147,6 +149,7 @@ namespace NullSpace.Player
             InStasis = false;
             Velocity = Vector3.zero;
             IsGrounded = false;
+            GroundCollider = null;
             OnIce = false;
             m_Surface = null;
         }
@@ -157,6 +160,7 @@ namespace NullSpace.Player
             transform.SetPositionAndRotation(feetPosition + rotation * Vector3.up * (Capsule.height * 0.5f), rotation);
             Velocity = Vector3.zero;
             IsGrounded = false;
+            GroundCollider = null;
             OnIce = false;
             m_Surface = null;
             m_JumpRequestTime = float.NegativeInfinity;
@@ -172,6 +176,7 @@ namespace NullSpace.Player
             transform.SetPositionAndRotation(center, rotation);
             Velocity = velocity;
             IsGrounded = false;
+            GroundCollider = null;
             OnIce = false;
             m_Surface = null;
             m_JumpRequestTime = float.NegativeInfinity;
@@ -279,6 +284,7 @@ namespace NullSpace.Player
             IsGrounded = !jumped && Vector3.Dot(velocity, up) <= RisingSpeedThreshold
                 && ProbeGround(position, up, out groundNormal, out groundPoint, out groundCollider);
             GroundNormal = IsGrounded ? groundNormal : up;
+            GroundCollider = IsGrounded ? groundCollider : null;
             OnIce = IsGrounded && IsIce(groundPoint, up);
             if (IsGrounded)
             {

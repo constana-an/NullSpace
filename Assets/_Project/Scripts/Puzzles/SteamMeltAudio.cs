@@ -4,21 +4,30 @@ using UnityEngine;
 namespace NullSpace.Puzzles
 {
     /// <summary>
-    /// Ch6 §1 placeholder sounds, synthesised here (no assets, like <see cref="MirrorCrankAudio"/>): the steam hiss loop at
-    /// an exit door, and the ice's creak, drip, melt crash and refreeze crackle. Clips are built once and shared. Sources
-    /// are 3D; loops are unregistered and multiply <see cref="AudioBus.Effective"/> themselves, one-shot sources are
-    /// registered on the Sfx bus.
+    /// Ch6 §1 steam / ice sounds: the steam hiss loop at an exit door, and the ice's creak, drip, melt crash and refreeze
+    /// crackle. 2026-12-02: each comes from <see cref="SoundBank"/> first (<see cref="SoundId.SteamHiss"/>,
+    /// <see cref="SoundId.IceCreak"/>, <see cref="SoundId.IceDrip"/>, <see cref="SoundId.IceCrash"/>,
+    /// <see cref="SoundId.IceCrackle"/>: CC0 clips, a fresh variant per call where the id has several); without a bank
+    /// clip the original synthesis plays (built once and shared). Sources are 3D; loops are unregistered and multiply
+    /// <see cref="AudioBus.Effective"/> themselves, one-shot sources are registered on the Sfx bus.
     /// </summary>
     public static class SteamMeltAudio
     {
         const int SampleRate = 44100;
         static AudioClip s_Hiss, s_Creak, s_Drip, s_Crash, s_Crackle;
 
-        public static AudioClip Hiss => s_Hiss != null ? s_Hiss : s_Hiss = SynthHiss();
-        public static AudioClip Creak => s_Creak != null ? s_Creak : s_Creak = SynthCreak();
-        public static AudioClip Drip => s_Drip != null ? s_Drip : s_Drip = SynthDrip();
-        public static AudioClip Crash => s_Crash != null ? s_Crash : s_Crash = SynthCrash();
-        public static AudioClip Crackle => s_Crackle != null ? s_Crackle : s_Crackle = SynthCrackle();
+        public static AudioClip Hiss => SoundBank.Pick(SoundId.SteamHiss) ?? SynthHissClip;
+        public static AudioClip Creak => SoundBank.Pick(SoundId.IceCreak) ?? SynthCreakClip;
+        public static AudioClip Drip => SoundBank.Pick(SoundId.IceDrip) ?? SynthDripClip;
+        public static AudioClip Crash => SoundBank.Pick(SoundId.IceCrash) ?? SynthCrashClip;
+        public static AudioClip Crackle => SoundBank.Pick(SoundId.IceCrackle) ?? SynthCrackleClip;
+
+        // The synthesised fallbacks (also what plays with an empty bank).
+        public static AudioClip SynthHissClip => s_Hiss != null ? s_Hiss : s_Hiss = SynthHiss();
+        public static AudioClip SynthCreakClip => s_Creak != null ? s_Creak : s_Creak = SynthCreak();
+        public static AudioClip SynthDripClip => s_Drip != null ? s_Drip : s_Drip = SynthDrip();
+        public static AudioClip SynthCrashClip => s_Crash != null ? s_Crash : s_Crash = SynthCrash();
+        public static AudioClip SynthCrackleClip => s_Crackle != null ? s_Crackle : s_Crackle = SynthCrackle();
 
         /// <summary>A 3D source on <paramref name="host"/> (linear-ish fall-off over a room or two).</summary>
         public static AudioSource Source3D(GameObject host, float minDistance, float maxDistance)
