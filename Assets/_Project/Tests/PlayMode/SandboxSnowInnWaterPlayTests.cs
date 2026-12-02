@@ -449,6 +449,59 @@ namespace NullSpace.Tests.PlayMode
                 "a reset during the slide gives control back");
         }
 
+        /// <summary>
+        /// Lead review: an Undo point taken halfway through a transfer, with the player on the rising float. The water,
+        /// the float and its rider all come back from that same moment (the float is not snapped to its target stop), and
+        /// the transfer then goes on to the end with the rider still on the deck.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Undo_HalfwayTransfer_WaterFloatAndRiderFromTheSameMoment()
+        {
+            yield return Begin();
+            yield return PlaceAndSettle(new Vector3(4.5f, 0.93f, 3.1f));
+            Assert.AreSame(Float, Motor.GroundSurface);
+            Assert.IsTrue(Water.Turn(Valve));
+            yield return WaitUntil(() => Deck > 1.2f, 3f);
+            Assert.IsTrue(Float.IsMoving && Rules.IsMoving(Valve), "both still on their way");
+            Puzzle.PushRestorePoint("test");
+            float levelA = Rules.Level(A), levelB = Rules.Level(B), half = Float.Motion.Offset;
+            float riderRel = Motor.FeetPosition.y - Deck;
+            Assert.That(levelB, Is.InRange(0.05f, 0.75f), "the water is halfway too");
+            yield return WaitUntil(() => !WaterSystem.AnyBusy && !Float.IsMoving, 6f);
+            Assert.IsTrue(Rules.IsFull(B));
+            Assert.AreEqual(1.6f, Deck, 1e-3f);
+
+            float atA = float.NaN, atB = float.NaN, atOffset = float.NaN, atRider = float.NaN;
+            System.Action seen = () =>
+            {
+                atA = Rules.Level(A);
+                atB = Rules.Level(B);
+                atOffset = Float.Motion.Offset;
+                atRider = Motor.FeetPosition.y - Deck;
+            };
+            Puzzle.Undone += seen;
+            try
+            {
+                int undos = Puzzle.UndoCount;
+                Puzzle.RequestUndo();
+                yield return WaitUntil(() => Puzzle.UndoCount > undos, 3f);
+            }
+            finally { Puzzle.Undone -= seen; }
+            Assert.AreEqual(levelA, atA, 0.02f, "Undo: pool A at the level of the point");
+            Assert.AreEqual(levelB, atB, 0.02f, "Undo: pool B at the level of the point");
+            Assert.AreEqual(half, atOffset, 1e-3f, "Undo: the float where it was at the point, not on its target stop");
+            Assert.AreEqual(riderRel, atRider, 0.02f, "Undo: the rider on the deck");
+
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && !WaterSystem.AnyBusy && !Float.IsMoving, 6f);
+            yield return WaitSeconds(0.3f);
+            Assert.IsTrue(Rules.IsFull(B), "the transfer goes on to the end");
+            Assert.AreEqual(1.6f, Deck, 1e-3f, "the float goes on to its stop");
+            Assert.IsTrue(Motor.IsGrounded);
+            Assert.AreSame(Float, Motor.GroundSurface, "rode it up");
+            Assert.AreEqual(Deck, Motor.FeetPosition.y, 0.03f);
+            Assert.AreEqual(0, Water.ReturnCount, "never in the water");
+        }
+
         [UnityTest]
         public IEnumerator Autoplay_MainSolution_Passes()
         {
