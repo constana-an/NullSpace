@@ -15,13 +15,17 @@ namespace NullSpace.Tests.EditMode
         {
             new[] { "KenneyInterfaceSounds", "Kenney Interface Sounds", "select_001|confirmation_001|error_001" },
             new[] { "KenneyImpactSounds", "Kenney Impact Sounds",
-                "footstep_concrete_00[0-4]|impactSoft_heavy_00[0-2]|impactPlate_(heavy|light)_00[0-2]|impactPlate_medium_00[01]|impactMetal_heavy_00[01]|impactBell_heavy_00[01]|impactMining_00[0-2]|impactGlass_light_00[0-2]|impactMetal_light_00[0-2]" },
+                "footstep_(concrete|carpet|grass|snow|wood)_00[0-4]|impactSoft_heavy_00[0-2]|impactPlate_(heavy|light)_00[0-2]|impactPlate_medium_00[01]|impactMetal_heavy_00[01]|impactBell_heavy_00[01]|impactMining_00[0-2]|impactGlass_light_00[0-2]|impactMetal_light_00[0-2]" },
             new[] { "KenneySciFiSounds", "Kenney Sci-fi Sounds",
                 "forceField_00[0-4]|door(Close|Open)_00[0-2]|engineCircular_00[0-2]|spaceEngineLow_00[01]" },
             new[] { "KenneyUiAudio", "Kenney UI Audio", "click3|rollover[12]|switch1" },
             new[] { "KenneyRpgAudio", "Kenney RPG Audio", "creak_[1-3]|metal_click|metal_latch" },
             new[] { "Vsco2Ce", "VSCO-2 Community Edition",
-                "vsco_(piano_A[34]|harp_(D|A)4|cello_(D|A)2|organ_(C|Fs)3|bell_G4|bowed_cymb)" }
+                "vsco_(piano_A[34]|harp_(D|A)4|cello_(D|A)2|organ_(C|Fs)3|bell_G4|bowed_cymb|glock_(G5|C6)|marimba_(F4|C5)|flute_(A4|E5)|clarinet_(D4|As4)|pizz_(D4|C5))" },
+            new[] { "OgaSteamHisses", "Steam release sounds", "steam_hiss_loop" },
+            new[] { "OgaIceShatters", "Ice breaking/shattering", "ice_crash_[01]|ice_crackle_0" },
+            new[] { "OgaWaterSplashes", "6 short water splashes", "footstep_water_[0-3]|ice_drip_0" },
+            new[] { "OgaWoodMetalSfx", "100 CC0 metal and wood SFX", "footstep_metal_[0-3]|ice_creak_[01]" }
         };
 
         internal static void AssertRegisteredAudioPath(string path)

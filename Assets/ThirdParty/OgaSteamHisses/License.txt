@@ -1,0 +1,6 @@
+Steam release sounds
+Source: https://opengameart.org/content/steam-release-sounds (steam_hisses.zip)
+Author: bart (OpenGameArt)
+License: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+The author dedicated this work to the public domain; no attribution is required.
+Modified for NULL SPACE: markers 1+2 joined, mono, crossfaded into a seamless 3 s loop, peak -4 dBFS. The author notes attribution is appreciated (not required).

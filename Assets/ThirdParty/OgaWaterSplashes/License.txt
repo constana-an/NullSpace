@@ -1,0 +1,6 @@
+6 short water splashes
+Source: https://opengameart.org/content/6-short-water-splashes (ezwa-water_splash.7z)
+Author: ezwa (OpenGameArt); cut by qubodup from pdsounds.org recordings
+License: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+The author dedicated this work to the public domain; no attribution is required.
+Package info.txt: "No license aka public domain/cc0/wtfpl/do-what-you-want". Modified for NULL SPACE: splashes 01/02/04/05 trimmed to footstep length (footstep_water_0..3), splash 05 pitched up as ice_drip_0; mono, peak-normalised.

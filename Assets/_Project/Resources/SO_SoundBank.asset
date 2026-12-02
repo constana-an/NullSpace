@@ -266,3 +266,182 @@ MonoBehaviour:
     - Assets/ThirdParty/Vsco2Ce/vsco_bowed_cymb.wav
     clips:
     - {fileID: 8300000, guid: d8d98d84265ed4200bf7ed0eb1f37efc, type: 3}
+  - id: 39
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_carpet_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_carpet_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_carpet_002.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_carpet_003.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_carpet_004.ogg
+    clips:
+    - {fileID: 8300000, guid: bea83e5f4e5c42a996506a58486a0f1b, type: 3}
+    - {fileID: 8300000, guid: eb3ab2d726a24f8bb417f160cb29de25, type: 3}
+    - {fileID: 8300000, guid: d42d101514f949b08400d5a47aaaf622, type: 3}
+    - {fileID: 8300000, guid: f72f3bfc558843e8b07f90ac2ff60efa, type: 3}
+    - {fileID: 8300000, guid: b4a499bcec694731be58cd86f6c5e512, type: 3}
+  - id: 40
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_wood_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_wood_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_wood_002.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_wood_003.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_wood_004.ogg
+    clips:
+    - {fileID: 8300000, guid: 499c4abf16f74297a31cef256d34cce8, type: 3}
+    - {fileID: 8300000, guid: eafddaaf7f924ecea8b97b6296769000, type: 3}
+    - {fileID: 8300000, guid: 5c6ed01d91ec4d228720347a46c5d0a3, type: 3}
+    - {fileID: 8300000, guid: 3bcb007614294a99913916ee39fb6d7f, type: 3}
+    - {fileID: 8300000, guid: 51483a91d93246049f1c2a8232db6ca2, type: 3}
+  - id: 41
+    paths:
+    - Assets/ThirdParty/OgaWoodMetalSfx/footstep_metal_0.wav
+    - Assets/ThirdParty/OgaWoodMetalSfx/footstep_metal_1.wav
+    - Assets/ThirdParty/OgaWoodMetalSfx/footstep_metal_2.wav
+    - Assets/ThirdParty/OgaWoodMetalSfx/footstep_metal_3.wav
+    clips:
+    - {fileID: 8300000, guid: 7661d59d810e49b9ad6e08ac0d8d53a7, type: 3}
+    - {fileID: 8300000, guid: 9beccda9e9bb4f6b8208669ed9c82878, type: 3}
+    - {fileID: 8300000, guid: 6e0fe3fe37f747298ba2549ef5bb9ea0, type: 3}
+    - {fileID: 8300000, guid: 3a7322d4f2be439080608405b44962f3, type: 3}
+  - id: 42
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_snow_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_snow_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_snow_002.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_snow_003.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_snow_004.ogg
+    clips:
+    - {fileID: 8300000, guid: 7000bb0bd5624e1c922c720db2a11732, type: 3}
+    - {fileID: 8300000, guid: 621eb144a8724d40aa94b00efb339aba, type: 3}
+    - {fileID: 8300000, guid: 1aa2271819b04617b354ad35d7129668, type: 3}
+    - {fileID: 8300000, guid: 51f80cb281c3497dac55fa8c6616115f, type: 3}
+    - {fileID: 8300000, guid: d483462887d746e88b965f712508c4c7, type: 3}
+  - id: 43
+    paths:
+    - Assets/ThirdParty/OgaWaterSplashes/footstep_water_0.wav
+    - Assets/ThirdParty/OgaWaterSplashes/footstep_water_1.wav
+    - Assets/ThirdParty/OgaWaterSplashes/footstep_water_2.wav
+    - Assets/ThirdParty/OgaWaterSplashes/footstep_water_3.wav
+    clips:
+    - {fileID: 8300000, guid: 513518a843044880839d40770f732710, type: 3}
+    - {fileID: 8300000, guid: 692f409b460749a5a69e267c0db408c5, type: 3}
+    - {fileID: 8300000, guid: 29c21cceb22241c684047d3c87ad67b0, type: 3}
+    - {fileID: 8300000, guid: 30aa5b991bda457f81fdb9df7ab68aba, type: 3}
+  - id: 44
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_grass_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_grass_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_grass_002.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_grass_003.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_grass_004.ogg
+    clips:
+    - {fileID: 8300000, guid: 1b1b034151a842b8b0fbdf3f4aeac717, type: 3}
+    - {fileID: 8300000, guid: 2921944239e848c18bb9419e13047431, type: 3}
+    - {fileID: 8300000, guid: c462a2c9f5c34051966641b8f08af1d0, type: 3}
+    - {fileID: 8300000, guid: 207e834fd6654199b6d23d83c495ef4d, type: 3}
+    - {fileID: 8300000, guid: 6187588cfcaf4d398be1f24736c69516, type: 3}
+  - id: 45
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_002.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_003.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_004.ogg
+    clips:
+    - {fileID: 8300000, guid: 5114999288bc145268d3f01cb08abe05, type: 3}
+    - {fileID: 8300000, guid: 2cb69ce509fb84187ac9cfa9a49582ed, type: 3}
+    - {fileID: 8300000, guid: 1908dd6e4573545c2aabd329bb3ce333, type: 3}
+    - {fileID: 8300000, guid: 79f0e46f6ceee4bc1b39cf379ee0cb89, type: 3}
+    - {fileID: 8300000, guid: 85dfc2a97235b489981d24946ae1d910, type: 3}
+  - id: 46
+    paths:
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_000.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_001.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_002.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_003.ogg
+    - Assets/ThirdParty/KenneyImpactSounds/footstep_concrete_004.ogg
+    clips:
+    - {fileID: 8300000, guid: 5114999288bc145268d3f01cb08abe05, type: 3}
+    - {fileID: 8300000, guid: 2cb69ce509fb84187ac9cfa9a49582ed, type: 3}
+    - {fileID: 8300000, guid: 1908dd6e4573545c2aabd329bb3ce333, type: 3}
+    - {fileID: 8300000, guid: 79f0e46f6ceee4bc1b39cf379ee0cb89, type: 3}
+    - {fileID: 8300000, guid: 85dfc2a97235b489981d24946ae1d910, type: 3}
+  - id: 47
+    paths:
+    - Assets/ThirdParty/OgaSteamHisses/steam_hiss_loop.wav
+    clips:
+    - {fileID: 8300000, guid: 24e86d75139342ca824910bb66a55182, type: 3}
+  - id: 48
+    paths:
+    - Assets/ThirdParty/OgaWoodMetalSfx/ice_creak_0.wav
+    - Assets/ThirdParty/OgaWoodMetalSfx/ice_creak_1.wav
+    clips:
+    - {fileID: 8300000, guid: 518ab20f411746f0803b638336f1a478, type: 3}
+    - {fileID: 8300000, guid: 919af0269aa544b483f8b9bca5fae603, type: 3}
+  - id: 49
+    paths:
+    - Assets/ThirdParty/OgaWaterSplashes/ice_drip_0.wav
+    clips:
+    - {fileID: 8300000, guid: aa3037593da24c7f9b9932cc94bce82b, type: 3}
+  - id: 50
+    paths:
+    - Assets/ThirdParty/OgaIceShatters/ice_crash_0.wav
+    - Assets/ThirdParty/OgaIceShatters/ice_crash_1.wav
+    clips:
+    - {fileID: 8300000, guid: 2f9a05ce91614afdb740903d836d1d9a, type: 3}
+    - {fileID: 8300000, guid: 1d774ca213f94ab999f22213dc28c2f8, type: 3}
+  - id: 51
+    paths:
+    - Assets/ThirdParty/OgaIceShatters/ice_crackle_0.wav
+    clips:
+    - {fileID: 8300000, guid: 888b79eec37a468ab6f933e4fc06d583, type: 3}
+  - id: 52
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_glock_G5.wav
+    clips:
+    - {fileID: 8300000, guid: 72c5e40973e54d19b0db6bdf453ce4eb, type: 3}
+  - id: 53
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_glock_C6.wav
+    clips:
+    - {fileID: 8300000, guid: e7e838f5c1ae4aad8270c904ede11457, type: 3}
+  - id: 54
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_marimba_F4.wav
+    clips:
+    - {fileID: 8300000, guid: 4ffbe14e4c054c2a9e19ea258c7a07a0, type: 3}
+  - id: 55
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_marimba_C5.wav
+    clips:
+    - {fileID: 8300000, guid: 2dca1a9a0d114832876360095405f3ae, type: 3}
+  - id: 56
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_flute_A4.wav
+    clips:
+    - {fileID: 8300000, guid: 26ccd884eceb427eb79c945198055769, type: 3}
+  - id: 57
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_flute_E5.wav
+    clips:
+    - {fileID: 8300000, guid: 9e7f31f449464b6ebde2b765f453212a, type: 3}
+  - id: 58
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_clarinet_D4.wav
+    clips:
+    - {fileID: 8300000, guid: 7891ad5c9334468d953b6d89031efe06, type: 3}
+  - id: 59
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_clarinet_As4.wav
+    clips:
+    - {fileID: 8300000, guid: 281b867bfddf4b3db699e3f726b700d7, type: 3}
+  - id: 60
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_pizz_D4.wav
+    clips:
+    - {fileID: 8300000, guid: 8cbb3a49a4984cabb35974e4079da58c, type: 3}
+  - id: 61
+    paths:
+    - Assets/ThirdParty/Vsco2Ce/vsco_pizz_C5.wav
+    clips:
+    - {fileID: 8300000, guid: 39f112993c024d05841e3296ab909d74, type: 3}

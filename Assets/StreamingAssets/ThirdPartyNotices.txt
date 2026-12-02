@@ -571,3 +571,51 @@ Affirmer's express Statement of Purpose.
 
 For more information, please see
 <http://creativecommons.org/publicdomain/zero/1.0/>
+
+-----------------------------------------------------------
+Steam release sounds (Assets/ThirdParty/OgaSteamHisses)
+License file: OgaSteamHisses/License.txt
+-----------------------------------------------------------
+
+Steam release sounds
+Source: https://opengameart.org/content/steam-release-sounds (steam_hisses.zip)
+Author: bart (OpenGameArt)
+License: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+The author dedicated this work to the public domain; no attribution is required.
+Modified for NULL SPACE: markers 1+2 joined, mono, crossfaded into a seamless 3 s loop, peak -4 dBFS. The author notes attribution is appreciated (not required).
+
+-----------------------------------------------------------
+Ice breaking/shattering (Assets/ThirdParty/OgaIceShatters)
+License file: OgaIceShatters/License.txt
+-----------------------------------------------------------
+
+Ice breaking/shattering
+Source: https://opengameart.org/content/ice-breakingshattering (IceShatters_0.zip)
+Author: IgnasD (OpenGameArt)
+License: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+The author dedicated this work to the public domain; no attribution is required.
+Modified for NULL SPACE: LedasLuzta33 / LedasLuzta4 -> ice_crash_0/1, LedasLuzta2 -> ice_crackle_0 (high-passed); mono, faded, peak-normalised.
+
+-----------------------------------------------------------
+6 short water splashes (Assets/ThirdParty/OgaWaterSplashes)
+License file: OgaWaterSplashes/License.txt
+-----------------------------------------------------------
+
+6 short water splashes
+Source: https://opengameart.org/content/6-short-water-splashes (ezwa-water_splash.7z)
+Author: ezwa (OpenGameArt); cut by qubodup from pdsounds.org recordings
+License: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+The author dedicated this work to the public domain; no attribution is required.
+Package info.txt: "No license aka public domain/cc0/wtfpl/do-what-you-want". Modified for NULL SPACE: splashes 01/02/04/05 trimmed to footstep length (footstep_water_0..3), splash 05 pitched up as ice_drip_0; mono, peak-normalised.
+
+-----------------------------------------------------------
+100 CC0 metal and wood SFX (Assets/ThirdParty/OgaWoodMetalSfx)
+License file: OgaWoodMetalSfx/License.txt
+-----------------------------------------------------------
+
+100 CC0 metal and wood SFX
+Source: https://opengameart.org/content/100-cc0-metal-and-wood-sfx (100-CC0-wood-metal-SFX.zip)
+Author: rubberduck (OpenGameArt)
+License: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+The author dedicated this work to the public domain; no attribution is required.
+Modified for NULL SPACE: footstep_metal_0..3 = Kenney Impact Sounds footstep_concrete_000..003 (CC0) layered with metal_hit_01..04 (high-passed, -13 dB); ice_creak_0/1 = wood_squeak_01/02 pitched down 0.78x. Mono, peak-normalised.

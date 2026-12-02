@@ -1,0 +1,6 @@
+Ice breaking/shattering
+Source: https://opengameart.org/content/ice-breakingshattering (IceShatters_0.zip)
+Author: IgnasD (OpenGameArt)
+License: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+The author dedicated this work to the public domain; no attribution is required.
+Modified for NULL SPACE: LedasLuzta33 / LedasLuzta4 -> ice_crash_0/1, LedasLuzta2 -> ice_crackle_0 (high-passed); mono, faded, peak-normalised.

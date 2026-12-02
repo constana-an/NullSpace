@@ -1,0 +1,6 @@
+100 CC0 metal and wood SFX
+Source: https://opengameart.org/content/100-cc0-metal-and-wood-sfx (100-CC0-wood-metal-SFX.zip)
+Author: rubberduck (OpenGameArt)
+License: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+The author dedicated this work to the public domain; no attribution is required.
+Modified for NULL SPACE: footstep_metal_0..3 = Kenney Impact Sounds footstep_concrete_000..003 (CC0) layered with metal_hit_01..04 (high-passed, -13 dB); ice_creak_0/1 = wood_squeak_01/02 pitched down 0.78x. Mono, peak-normalised.

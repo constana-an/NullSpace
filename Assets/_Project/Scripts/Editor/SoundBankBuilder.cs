@@ -26,6 +26,10 @@ namespace NullSpace.EditorTools
         const string UiAudio = "Assets/ThirdParty/KenneyUiAudio";
         const string RpgAudio = "Assets/ThirdParty/KenneyRpgAudio";
         const string VscoAudio = "Assets/ThirdParty/Vsco2Ce";
+        const string Steam = "Assets/ThirdParty/OgaSteamHisses";
+        const string Ice = "Assets/ThirdParty/OgaIceShatters";
+        const string Water = "Assets/ThirdParty/OgaWaterSplashes";
+        const string WoodMetal = "Assets/ThirdParty/OgaWoodMetalSfx";
 
         [MenuItem("NULL SPACE/Build Sound Bank")]
         public static void BuildMenu()
@@ -119,6 +123,30 @@ namespace NullSpace.EditorTools
             yield return (SoundId.MonumentOrganFs3, Wav(VscoAudio, "vsco_organ_Fs3"));
             yield return (SoundId.MonumentTubularBell, Wav(VscoAudio, "vsco_bell_G4"));
             yield return (SoundId.MonumentBowedCymbal, Wav(VscoAudio, "vsco_bowed_cymb"));
+            // 2026-12-02 audio line: surface footsteps, ch6 steam / ice, ch1–3 chamber instruments.
+            yield return (SoundId.FootstepCarpet, Range(Impact, "footstep_carpet_", 0, 4));
+            yield return (SoundId.FootstepWood, Range(Impact, "footstep_wood_", 0, 4));
+            yield return (SoundId.FootstepMetal, Wavs(WoodMetal, "footstep_metal_", 0, 3));
+            yield return (SoundId.FootstepSnow, Range(Impact, "footstep_snow_", 0, 4));
+            yield return (SoundId.FootstepWater, Wavs(Water, "footstep_water_", 0, 3));
+            yield return (SoundId.FootstepGrass, Range(Impact, "footstep_grass_", 0, 4));
+            yield return (SoundId.FootstepStone, Range(Impact, "footstep_concrete_", 0, 4)); // pitched down at play time
+            yield return (SoundId.FootstepIce, Range(Impact, "footstep_concrete_", 0, 4));   // pitched up, quieter
+            yield return (SoundId.SteamHiss, Wav(Steam, "steam_hiss_loop"));
+            yield return (SoundId.IceCreak, Wavs(WoodMetal, "ice_creak_", 0, 1));
+            yield return (SoundId.IceDrip, Wav(Water, "ice_drip_0"));
+            yield return (SoundId.IceCrash, Wavs(Ice, "ice_crash_", 0, 1));
+            yield return (SoundId.IceCrackle, Wav(Ice, "ice_crackle_0"));
+            yield return (SoundId.ChamberGlockG5, Wav(VscoAudio, "vsco_glock_G5"));
+            yield return (SoundId.ChamberGlockC6, Wav(VscoAudio, "vsco_glock_C6"));
+            yield return (SoundId.ChamberMarimbaF4, Wav(VscoAudio, "vsco_marimba_F4"));
+            yield return (SoundId.ChamberMarimbaC5, Wav(VscoAudio, "vsco_marimba_C5"));
+            yield return (SoundId.ChamberFluteA4, Wav(VscoAudio, "vsco_flute_A4"));
+            yield return (SoundId.ChamberFluteE5, Wav(VscoAudio, "vsco_flute_E5"));
+            yield return (SoundId.ChamberClarinetD4, Wav(VscoAudio, "vsco_clarinet_D4"));
+            yield return (SoundId.ChamberClarinetAs4, Wav(VscoAudio, "vsco_clarinet_As4"));
+            yield return (SoundId.ChamberPizzD4, Wav(VscoAudio, "vsco_pizz_D4"));
+            yield return (SoundId.ChamberPizzC5, Wav(VscoAudio, "vsco_pizz_C5"));
         }
 
         static string[] Range(string directory, string prefix, int first, int last) =>
@@ -131,6 +159,9 @@ namespace NullSpace.EditorTools
 
         static string[] Wav(string directory, string name) =>
             new[] { $"{directory}/{name}.wav" };
+
+        static string[] Wavs(string directory, string prefix, int first, int last) =>
+            Enumerable.Range(first, last - first + 1).Select(i => $"{directory}/{prefix}{i}.wav").ToArray();
 
         // --- Development build (S8C acceptance: the [Audio] play log lines are Development-builds-only) -------------
 

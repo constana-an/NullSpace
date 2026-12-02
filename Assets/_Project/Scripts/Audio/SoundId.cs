@@ -45,6 +45,33 @@ namespace NullSpace.Audio
         MonumentOrganC3,
         MonumentOrganFs3,
         MonumentTubularBell,
-        MonumentBowedCymbal
+        MonumentBowedCymbal,
+        // 2026-12-02 audio line. Appended (SO_SoundBank stores the enum's integer value).
+        // Footsteps by surface (FootstepSurfaces): stone / ice reuse the concrete clips with their own pitch / level.
+        FootstepCarpet,
+        FootstepWood,
+        FootstepMetal,
+        FootstepSnow,
+        FootstepWater,
+        FootstepGrass,
+        FootstepStone,
+        FootstepIce,
+        // Ch6 steam / ice (SteamMeltAudio): CC0 clips, the old synthesis stays the fallback.
+        SteamHiss,
+        IceCreak,
+        IceDrip,
+        IceCrash,
+        IceCrackle,
+        // Ch1–3 chamber instruments (ChamberScore), VSCO-2-CE, named by their sounding pitch.
+        ChamberGlockG5,
+        ChamberGlockC6,
+        ChamberMarimbaF4,
+        ChamberMarimbaC5,
+        ChamberFluteA4,
+        ChamberFluteE5,
+        ChamberClarinetD4,
+        ChamberClarinetAs4,
+        ChamberPizzD4,
+        ChamberPizzC5
     }
 }
