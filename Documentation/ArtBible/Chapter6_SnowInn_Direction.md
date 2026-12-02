@@ -335,3 +335,41 @@ lead：冰地板仍读成“浅蓝灰瓷砖”（榻榻米格线和缘布透出�
 - 引擎内验证 `Screenshots/ch6_art/p2/r2/verify/s.jpg`（约 5 m 机位）：左上为实际距离的门，右上为强制 4 m 的门，左下为强制满值的发现闪红，右下为强制 4 m 的箱子（箱子那张的机位更近）。
 - **脚印**：遮罩从四个分开的圆斑改成一整片鞋底轮廓（脚跟、收窄的足弓、前掌平滑相连），边缘清晰；着色器采样 mip 0。
 - 对比图：`Screenshots/ch6_art/p2/r2/cmp_shoji_r2.jpg`、`cmp_footprints_r2.jpg`。
+
+## 17. r7：水面倒影 ③ / 冰面反射 ② / 蒸汽方向 ①（2026-12-02）
+
+按 r1 标准推三项（唯一参照 = 第 5 章 Boullée；玩法物要亮、易读；用户已定的 Neutral 色调映射 / 曝光 +0.3 / 红框饱和度最高不动）。对比图（同机位，左 before 右 after）：`Screenshots/ch6_art/r7/cmp_water.jpg`、`cmp_ice.jpg`、`cmp_steam.jpg`；单张在 `r7/before/`、`r7/after/`。
+
+### 17.1 ③ 温泉水面
+
+- `Sandbox_SnowInn_Water_01` **登记为 SnowInn_v1**（覆盖 Ch6 P2 契约 §9.7 的“不登记风格”）。Room_H 编译为浴场：0.6 m 石砖地（两色交错）、0.82 m 石护墙板 + 压顶、池沿（石体 + 0.22 m 压顶 + 桧木板）、每个池上方一盏行灯（240 W 暖点光），大厅顶部 200 W 面光。`ipal.py` 新增 `bath_stone / coping / pool_tile(2) / hinoki(_d)`。改了编译脚本 = 所有雪宿沙盒房间重编（23 间，全部 FRESH）。
+- `Rendering/SnowInnWaterPresenter`（只经 `IWaterPresenter` 替换灰盒，不碰规则）：每个池只画一张面（生成器的 `Pool_<id>_Mirror` + `PlanarMirror`），高度 = 规则给的 `level`。`SHD_SnowInn_Water`（手写 HLSL，预乘透明）：行进波纹 + 进水口涟漪环、倒影 uv 随斜率偏移、Beer-Lambert 深度（浅处看得见池底，越深越暗）、菲涅尔、岸线霜边（屏幕深度算垂直落差，只在水线上一圈）。
+- **画面与玩法一致**：扰动 `Disturbance` 在进水时 → 1（0.25 s 内碎掉），关水后在整个 1.5 s 静置期只降到 0.5（仍不可读），规则判 `calm` 后 0.15 s 内清到可读（< 0.12），早于 0.3 s 的倒影注视发现。有 EditMode（逐帧推进）和 PlayMode（真实关卡：进水碎、未静不可读、静后 0.2 s 可读、可读不晚于发现、重开即碎、无碰撞）测试。
+- 倒影相机：半精度浮点 RT，可读 / 静置时 0.5 倍分辨率，碎时 0.34 倍；池干、不在视野、超过 12 m 不渲染。`-noplanarmirror` 关掉所有平面反射，用于同一构建 A/B。
+- `IWaterLooks`（只读探针，灰盒 / 雪宿两个 presenter 都实现）供测试用。
+
+### 17.2 ② 冰面反射
+
+- 冰地板加 `PlanarMirror`（0.34 倍分辨率，半精度浮点），着色器 5 点模糊采样，随冰面漂移扰动、沿长裂纹弯折：门框、灯、红框都映在冰里。冰体改深色；反射去掉 40 % 色彩、高光往白走，保证红框仍是全屏饱和度最高（同机位 LCh：红框 C* ≈ 58–61，其他色相 p99.9 ≤ 52）。
+- **明度（CIE L*，同机位雪院 rig，`yard_ice`）**：冰内部中位数 before 63.7（比雪亮）→ after **25.7**；雪 43.3（近处阴影）/ 47.0 / 52.5。与三块雪的平均（47.6）差 21.9 ≈ 两档；与最暗的近处阴影雪只差 17.6，未满两档。高光（裂纹、反射的灯）p99 仍到 69。
+- IceBlock 厚度着色保留；块加 `_HeatDir`（见 ①）。
+
+### 17.3 ① 蒸汽方向
+
+- 出口快速拉伸射流（4.5–6 m/s，朝它融化的块偏转 ≤ 50°）；云团颜色压暗，琥珀膜前不再被泛光吃掉。
+- 地面湿痕 `SHD_SnowInn_SteamTrail`：从门槛到目标块近面一条 2× 乘法带，毛边、朝冰方向滚动的人字纹；出汽 0.8 s 展开，停汽 3 s 变干。舱口出汽不画（直上）。
+- 受热面：目标块朝向蒸汽的一面去霜、变釉亮、挂滑落水珠，强度 0.45 + 0.55 × 融化进度。
+- 规则侧只加了只读 `SteamMeltRules.MeltSources(iceId)`；`SteamSystem` 未改。
+- 坑：生成的 `MAT_Art_*` 材质（gitignored）会保留旧参数，改着色器默认值不生效；水和湿痕材质现在每次生成都重置为着色器默认值。
+
+### 17.4 帧时间 / 测试 / 未完成
+
+- **帧时间**（Development 构建 `Builds/macOS-c6r7`，Apple M3，1920×1080，`-autoplay -frametimes -novsync`，同一构建用 `-noplanarmirror` 做 A/B；GPU 计时 FrameTimingManager 采样太少不可用，下面是整帧时间）：
+  | 关卡 | 平面反射开 avg / p50 / p95 ms | 关 avg / p50 / p95 ms | 反射成本 |
+  |---|---|---|---|
+  | Water_01（两个池） | 1.82 / 1.51 / 2.79 | 1.79 / 1.54 / 2.63 | avg +0.03，p95 +0.16 |
+  | Ice_01（冰地板） | 2.24 / 1.67 / 3.46 | 2.03 / 1.76 / 3.07 | avg +0.21，p95 +0.39 |
+  | Melt_01（蒸汽） | 1.86 / 1.67 / 2.45 | — | — |
+  三关 autoplay 全部 PASS；1 % low ≈ 57–63 fps 两边相同（加载 / 关卡开始的尖峰，不是反射）。
+- **测试**：`PLAY=SandboxSnowInn Tools/verify.sh smoke`：EditMode 4248 / 4248，PlayMode 204 / 204（含新的 `Ch6ArtR7Tests` 5 项和 `SnowInnLook_ReadableReflection_MatchesTheDiscoveryRule`）。之后只改了着色器参数，按 lead 要求未重跑。
+- **未完成 / 待定**：浴场整体偏暗（烘焙光 200 W 面光 + 240 W 行灯；调亮要改编译脚本 = 雪宿全部房间重编约 35 分钟，本轮没做）；冰与近处阴影雪只差 17.6 L*；湿痕在木地板上偏弱、常被云团遮住；水只做了平面反射，没有折射扭曲池底。
