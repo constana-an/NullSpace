@@ -61,7 +61,7 @@ namespace NullSpace.Tests.PlayMode
         IEnumerator ResetByInput()
         {
             int count = Puzzle.ResetCount;
-            yield return Tap(m_Keyboard.backspaceKey);
+            yield return HoldReset();
             yield return WaitUntil(() => Puzzle.ResetCount > count && Puzzle.State == PuzzleState.Playing, 3f);
             Assert.AreEqual(count + 1, Puzzle.ResetCount);
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);

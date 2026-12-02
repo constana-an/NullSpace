@@ -218,7 +218,10 @@ namespace NullSpace.Tests.PlayMode
         IEnumerator ResetByKey()
         {
             int before = Puzzle.ResetCount;
-            yield return Tap(m_Keyboard.backspaceKey);
+            Press(m_Keyboard.backspaceKey); // the reset key must be held (PlayerInputController.ResetHoldSeconds)
+            yield return WaitUntil(() => Puzzle.ResetPending || Puzzle.State != PuzzleState.Playing,
+                PlayerInputController.ResetHoldSeconds + 1f);
+            Release(m_Keyboard.backspaceKey);
             yield return WaitUntil(() => Puzzle.ResetCount > before && Puzzle.State == PuzzleState.Playing, 3f);
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
             yield return WaitSeconds(0.3f);

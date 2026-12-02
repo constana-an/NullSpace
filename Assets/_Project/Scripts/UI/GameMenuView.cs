@@ -44,6 +44,8 @@ namespace NullSpace.UI
         public bool RestartVisible => PauseMenuVisible && ZonedLevel;
         /// <summary>Ch4: restart was clicked once; the next click restarts the level.</summary>
         public bool RestartArmed => m_RestartArmed;
+        /// <summary>The pause menu's undo button label (tests).</summary>
+        public string PauseUndoText => m_Pause?.Q<Button>("pause-undo")?.text ?? "";
         /// <summary>Ch4: the restart button's current text (tests).</summary>
         public string RestartText => m_Restart != null ? m_Restart.text : "";
         SettingsView m_Settings;
@@ -386,6 +388,9 @@ namespace NullSpace.UI
         {
             m_Pause?.EnableInClassList(VisibleClass, PauseMenuVisible);
             m_Pause?.Q<Button>("pause-undo")?.SetEnabled(puzzle != null && puzzle.CanUndo);
+            // Reset is undoable: right after one the undo button says what it brings back.
+            if (PauseMenuVisible && m_Pause != null)
+                SetText(m_Pause, "pause-undo", UiText.Get(puzzle != null && puzzle.UndoWouldRevertReset ? "pause.undoReset" : "pause.undo"));
             if (m_Restart != null)
             {
                 bool zoned = ZonedLevel;

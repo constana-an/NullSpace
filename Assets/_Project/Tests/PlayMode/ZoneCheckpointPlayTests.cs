@@ -525,6 +525,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.Greater(Puzzle.UndoDepth, 0);
             float elapsed = Puzzle.ElapsedSeconds;
             int resets = Puzzle.ResetCount, zoneResets = Puzzle.ZoneResetCount, saves = cp.SaveCount;
+            int undoDepth = Puzzle.UndoDepth;
             bool fullReset = false;
             string zoneEvent = null;
             void OnFull() => fullReset = true;
@@ -534,7 +535,7 @@ namespace NullSpace.Tests.PlayMode
             try
             {
                 Assert.AreEqual("Z2", cp.CurrentZone);
-                yield return Tap(m_Keyboard.backspaceKey);
+                yield return HoldReset();
                 yield return WaitUntil(() => Puzzle.ZoneResetCount > zoneResets && Puzzle.State == PuzzleState.Playing, 3f);
             }
             finally
@@ -554,7 +555,7 @@ namespace NullSpace.Tests.PlayMode
             AssertSameLines(beforeZ1, after.StateText("Z1"), "Z1 untouched");
             AssertSameLines(beforeZ3, after.StateText("Z3"), "Z3 untouched");
             Assert.IsTrue(Discovered().IsSupersetOf(discovered), "discovery is kept");
-            Assert.AreEqual(0, Puzzle.UndoDepth, "Undo cleared");
+            Assert.AreEqual(undoDepth + 1, Puzzle.UndoDepth, "Undo kept, plus the zone reset itself (Reset is undoable)");
             Assert.GreaterOrEqual(Puzzle.ElapsedSeconds, elapsed, "puzzle time keeps running");
             AssertAtSpawn(GateSpawn, Vector3.right);
             Assert.AreEqual("Room_ANNEX", TheBox.Room.RoomId, "the box went home");
@@ -618,7 +619,7 @@ namespace NullSpace.Tests.PlayMode
             yield return ReleaseRobot();
 
             int zoneResets = Puzzle.ZoneResetCount;
-            yield return Tap(m_Keyboard.backspaceKey);
+            yield return HoldReset();
             yield return WaitUntil(() => Puzzle.ZoneResetCount > zoneResets && Puzzle.State == PuzzleState.Playing, 3f);
             yield return WaitSeconds(0.4f);
             Assert.AreEqual(zoneResets + 1, Puzzle.ZoneResetCount);
@@ -630,6 +631,41 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(G.IsCut("Socket_Lab_c"));
             Assert.IsTrue(Graph.IsMembraneSolid("Socket_Gate_p"));
             AssertAtSpawn(GateSpawn, Vector3.right);
+        }
+
+        [UnityTest]
+        public IEnumerator ZoneResetByKey_IsUndoable_PowerBoxAndPlayerComeBack()
+        {
+            yield return LoadAndSettle();
+            yield return StartRobot();
+            yield return Do(m_Robot.HubToGate(avoidCheckpoint: false));
+            yield return Do(m_Robot.GateToLab());
+            yield return Do(m_Robot.LabCutToAnnex());
+            yield return Do(m_Robot.BoxOntoPlate());
+            yield return ReleaseRobot();
+            yield return WaitSeconds(0.3f);
+            Assert.IsTrue(G.IsPowered("Socket_Annex_p"));
+            Vector3 box = TheBox.transform.position, player = Motor.transform.position;
+            int depth = Puzzle.UndoDepth;
+
+            int zoneResets = Puzzle.ZoneResetCount;
+            yield return HoldReset();
+            yield return WaitUntil(() => Puzzle.ZoneResetCount > zoneResets && Puzzle.State == PuzzleState.Playing, 3f);
+            Assert.AreEqual(zoneResets + 1, Puzzle.ZoneResetCount);
+            Assert.IsFalse(G.IsPowered("Socket_Annex_p"));
+            Assert.AreEqual(depth + 1, Puzzle.UndoDepth, "the zone reset is pushed, the older history kept");
+            Assert.AreEqual(UiText.Get("hud.reset.doneZone", Motor.GetComponent<PlayerInputController>().BindingLabel("Undo")), Hud.ToastText);
+
+            int undos = Puzzle.UndoCount;
+            Puzzle.RequestUndo();
+            yield return WaitUntil(() => Puzzle.UndoCount > undos && Puzzle.State == PuzzleState.Playing, 3f);
+            yield return WaitSeconds(0.4f);
+            Assert.AreEqual("resetZone", Puzzle.LastUndoKind);
+            Assert.Less(Vector3.Distance(box, TheBox.transform.position), 0.05f, "box back on the plate");
+            Assert.Less(Vector3.Distance(player, Motor.transform.position), 0.05f, "player back where they pressed reset");
+            Assert.IsTrue(G.IsCut("Socket_Lab_c"));
+            Assert.IsTrue(G.IsPowered("Socket_Annex_p") && G.IsPowered("Socket_Gate_p"), "the plate powers its doors again");
+            Assert.AreEqual(depth, Puzzle.UndoDepth);
         }
 
         // ---- (6) stuck hint wording ----
@@ -656,7 +692,7 @@ namespace NullSpace.Tests.PlayMode
 
             // Resetting the zone the player is in frees them; Z2's cut stays open (it is Z2's state).
             int zoneResets = Puzzle.ZoneResetCount;
-            yield return Tap(m_Keyboard.backspaceKey);
+            yield return HoldReset();
             yield return WaitUntil(() => Puzzle.ZoneResetCount > zoneResets && Puzzle.State == PuzzleState.Playing, 3f);
             yield return WaitSeconds(0.4f);
             Assert.AreEqual("Z3", Puzzle.LastZoneReset);
@@ -769,6 +805,13 @@ namespace NullSpace.Tests.PlayMode
             yield return null;
             Assert.IsFalse(Menu.RestartArmed);
             GamePause.Resume();
+
+            // The restart (confirmed twice) is still one Undo away: the opened cut comes back.
+            int undos = Puzzle.UndoCount;
+            Puzzle.RequestUndo();
+            yield return WaitUntil(() => Puzzle.UndoCount > undos && Puzzle.State == PuzzleState.Playing, 3f);
+            Assert.AreEqual("reset", Puzzle.LastUndoKind);
+            Assert.IsTrue(G.IsCut("Socket_Lab_c"), "undoing the restart restores the run");
         }
 
         // ---- broken files never block the level ----

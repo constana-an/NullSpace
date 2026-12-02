@@ -181,18 +181,119 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("[Playtest] undo rejected reason=empty", Log.LastLine);
         }
 
+        // ---- Reset is undoable; the reset key must be held ----
+
         [UnityTest]
-        public IEnumerator ResetClearsHistory_ThenUndoRejects()
+        public IEnumerator ShortPressesOfTheResetKey_DoNotReset_ShowTheHoldRingWhileDown()
         {
             yield return Load();
             yield return Turn();
-            Assert.IsTrue(Puzzle.CanUndo);
+            int resets = Puzzle.ResetCount;
+            yield return Tap(m_Keyboard.backspaceKey); // a brush of the key
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual(resets, Puzzle.ResetCount, "a tap never resets");
+            Assert.IsFalse(Puzzle.ResetPending);
+
+            Press(m_Keyboard.backspaceKey); // held, but let go before ResetHoldSeconds
+            yield return GameClock.WaitUnscaled(PlayerInputController.ResetHoldSeconds * 0.5f);
+            Assert.Greater(Input.ResetHoldProgress, 0.3f, "the hold is filling");
+            Assert.Less(Input.ResetHoldProgress, 1f);
+            Assert.IsTrue(Hud.ResetHoldVisible, "ring + prompt while held");
+            Assert.AreEqual(UiText.Get("hud.reset.hold", Input.BindingLabel("ResetPuzzle")), Hud.PromptText);
+            Release(m_Keyboard.backspaceKey);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0f, Input.ResetHoldProgress, "letting go empties the ring");
+            Assert.IsFalse(Hud.ResetHoldVisible);
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual(resets, Puzzle.ResetCount, "a short hold never resets");
+            Assert.AreEqual(1, Puzzle.Rotations, "the run is untouched");
+            Assert.AreEqual(1, Graph.Rooms[0].QuarterTurns);
+        }
+
+        [UnityTest]
+        public IEnumerator HoldingTheResetKey_Resets_OncePerPress()
+        {
+            yield return Load();
+            yield return Turn();
+            int resets = Puzzle.ResetCount;
+            Press(m_Keyboard.backspaceKey);
+            yield return WaitUntil(() => Puzzle.ResetCount > resets && Puzzle.State == PuzzleState.Playing,
+                PlayerInputController.ResetHoldSeconds + 2f);
+            Assert.AreEqual(resets + 1, Puzzle.ResetCount, "held long enough: reset");
+            Assert.AreEqual(0, Graph.Rooms[0].QuarterTurns);
+            yield return GameClock.WaitUnscaled(PlayerInputController.ResetHoldSeconds + 0.3f); // still held
+            Assert.AreEqual(resets + 1, Puzzle.ResetCount, "one reset per press, however long it is held");
+            Release(m_Keyboard.backspaceKey);
+            yield return null;
+            Assert.IsTrue(Puzzle.LastResetUndoable);
+            Assert.AreEqual(UiText.Get("hud.reset.done", Input.BindingLabel("Undo")), Hud.ToastText, "the HUD says it can be undone");
+        }
+
+        [UnityTest]
+        public IEnumerator ResetByKey_ThenUndo_RestoresTheWholeRun_AndKeepsTheOlderHistory()
+        {
+            yield return Load();
+            RoomShell room = Graph.Rooms[0];
+            yield return Turn();
+            yield return Turn();
+            Assert.AreEqual(2, Puzzle.UndoDepth);
+            Vector3 player = Motor.transform.position + Motor.transform.right * 0.6f;
+            Motor.Place(player, Quaternion.Euler(0f, 53f, 0f), Vector3.zero);
+            Quaternion playerRotation = Motor.transform.rotation;
+            Camera.SetPitch(14f);
+            yield return WaitSeconds(0.2f);
+            player = Motor.transform.position;
+            Quaternion shellRotation = room.transform.rotation;
+            int turns = room.QuarterTurns;
+            float seconds = Puzzle.ElapsedSeconds;
+
             yield return ResetByKey();
-            Assert.AreEqual(0, Puzzle.UndoDepth);
-            Puzzle.RequestUndo();
-            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
-            Assert.AreEqual(0, Puzzle.UndoCount);
-            Assert.AreEqual(UiText.Get("hud.undo.none"), Hud.ToastText);
+            Assert.AreEqual(1, Puzzle.ResetCount);
+            Assert.AreEqual(0, room.QuarterTurns, "reset put the room back");
+            Assert.AreEqual(0, Puzzle.Rotations);
+            Assert.AreEqual(3, Puzzle.UndoDepth, "the reset is one more Undo step; nothing was dropped");
+            Assert.IsTrue(Puzzle.CanUndo);
+            Assert.IsTrue(Puzzle.UndoWouldRevertReset);
+
+            yield return Undo();
+            Assert.AreEqual(turns, room.QuarterTurns, "undo of the reset: the room's pose");
+            Assert.Less(Quaternion.Angle(shellRotation, room.transform.rotation), 0.01f);
+            Near(player, Motor.transform.position, "player position");
+            Assert.Less(Quaternion.Angle(playerRotation, Motor.transform.rotation), 0.01f);
+            Assert.AreEqual(14f, Camera.Pitch, 0.01f);
+            Assert.AreEqual(2, Puzzle.Rotations, "counters");
+            Assert.GreaterOrEqual(Puzzle.ElapsedSeconds, seconds, "the time before the reset comes back");
+            Assert.AreEqual("reset", Puzzle.LastUndoKind);
+            Assert.AreEqual(UiText.Get("hud.undo.reset"), Hud.ToastText);
+            StringAssert.Contains("kind=reset", Log.LastLine);
+            Assert.AreEqual(2, Puzzle.UndoDepth, "the older history is still there");
+            Assert.IsFalse(Puzzle.UndoWouldRevertReset);
+
+            yield return Undo(); // the second rotation, from before the reset
+            Assert.AreEqual(turns - 1, room.QuarterTurns);
+            Assert.AreEqual(1, Puzzle.Rotations);
+            Assert.AreEqual(1, Puzzle.UndoDepth);
+        }
+
+        [UnityTest]
+        public IEnumerator PauseMenuReset_StaysOneClick_AndIsUndoable()
+        {
+            yield return Load();
+            yield return Turn();
+            GamePause.Pause();
+            Menu.ChooseReset();
+            Assert.IsFalse(GamePause.IsPaused);
+            yield return WaitUntil(() => Puzzle.ResetCount == 1 && Puzzle.State == PuzzleState.Playing, 3f);
+            Assert.AreEqual(0, Graph.Rooms[0].QuarterTurns);
+            Assert.AreEqual(2, Puzzle.UndoDepth);
+            GamePause.Pause();
+            yield return null;
+            Assert.AreEqual(UiText.Get("pause.undoReset"), Menu.PauseUndoText, "the undo button names what it brings back");
+            Menu.ChooseUndo();
+            yield return WaitUntil(() => Puzzle.UndoCount == 1 && Puzzle.State == PuzzleState.Playing, 3f);
+            Assert.AreEqual(1, Graph.Rooms[0].QuarterTurns);
+            Assert.AreEqual(1, Puzzle.Rotations);
         }
 
         [UnityTest]
@@ -277,17 +378,20 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator ResetRequestedDuringRotationLeavesNoUndoHistoryAfterCommit()
+        public IEnumerator ResetRequestedDuringRotation_KeepsTheRotationAndTheResetInTheHistory()
         {
             yield return Load();
             Assert.IsTrue(Rotation.RotateNow(1));
             Puzzle.RequestReset();
             yield return WaitUntil(() => Puzzle.ResetCount == 1 && Puzzle.State == PuzzleState.Playing, 3f);
             Assert.AreEqual(1, Puzzle.ResetCount);
+            Assert.AreEqual(0, Graph.Rooms[0].QuarterTurns);
+            Assert.AreEqual(2, Puzzle.UndoDepth, "the rotation that finished first, then the reset");
+            yield return Undo();
+            Assert.AreEqual(1, Graph.Rooms[0].QuarterTurns, "undoing the reset: the rotated pose it interrupted");
+            yield return Undo();
+            Assert.AreEqual(0, Graph.Rooms[0].QuarterTurns);
             Assert.AreEqual(0, Puzzle.UndoDepth);
-            Assert.IsFalse(Puzzle.CanUndo);
-            Puzzle.RequestUndo();
-            Assert.AreEqual(UiText.Get("hud.undo.none"), Hud.ToastText);
         }
 
         [UnityTest]
@@ -308,6 +412,13 @@ namespace NullSpace.Tests.PlayMode
             Puzzle.RequestUndo();
             Assert.AreEqual(0, Puzzle.UndoCount);
             Assert.IsFalse(Puzzle.ResetPending);
+            // "Play again" starts a fresh run: not an Undo step (the finished run is not brought back).
+            yield return WaitUntil(() => Puzzle.IsComplete, 4f);
+            Puzzle.RequestReset();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing, 3f);
+            Assert.AreEqual(1, Puzzle.ResetCount);
+            Assert.AreEqual(0, Puzzle.UndoDepth);
+            Assert.IsFalse(Puzzle.LastResetUndoable);
         }
 
         [UnityTest]

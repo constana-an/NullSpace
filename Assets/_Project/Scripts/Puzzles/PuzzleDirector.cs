@@ -105,7 +105,7 @@ namespace NullSpace.Puzzles
             && (m_Fold == null || m_Fold.Mode == FoldMode.Idle);
         public event Action Undone;
         internal event Action UndoRejected;
-        internal string LastUndoKind { get; private set; }
+        public string LastUndoKind { get; private set; }
 
         public event Action<PuzzleState> StateChanged;
         public event Action<GoalZone> Completed;
@@ -147,6 +147,12 @@ namespace NullSpace.Puzzles
         UndoHistory.RestorePoint m_RotationPoint, m_UndoPoint;
         RoomShell m_RotationRoom;
         bool m_UndoPending;
+        bool m_ResetUndoable;
+
+        /// <summary>The last applied Reset (whole or zone) pushed a restore point: one Undo brings the world back.</summary>
+        public bool LastResetUndoable { get; private set; }
+        /// <summary>The newest Undo step is a Reset (HUD / pause menu wording).</summary>
+        public bool UndoWouldRevertReset => m_Undo.Count > 0 && m_Undo.PeekKind() is "reset" or "resetZone";
         // Ch4: zone data (only parsed for levels with zones) and the queued zone reset (null = whole level).
         LevelLayout m_Layout;
         CheckpointDirector m_Checkpoints;
@@ -336,7 +342,8 @@ namespace NullSpace.Puzzles
         void CommitRotationPoint(RoomShell room)
         {
             if (room != m_RotationRoom || m_RotationPoint == null) return;
-            if (State == PuzzleState.Playing && !m_ResetPending) m_Undo.Push(m_RotationPoint);
+            // A Reset queued during the rotation keeps the history (Reset is undoable), so the rotation enters it too.
+            if (State == PuzzleState.Playing) m_Undo.Push(m_RotationPoint);
             m_RotationPoint = null;
             m_RotationRoom = null;
         }
@@ -358,15 +365,22 @@ namespace NullSpace.Puzzles
         /// <summary>
         /// Reset Puzzle (key, pause menu, "play again"). Starts as soon as no rotation or door transition is running.
         /// Ignored while already resetting or fading out to the completion screen.
+        /// During play a Reset is itself an Undo step: the history is kept and, on the black frame, a restore point of
+        /// the whole pre-reset world is pushed (<see cref="UndoHistory.RestorePoint.CaptureReset"/>), so a mistaken
+        /// Reset is one Undo away. "Play again" from the completion screen starts a fresh run (no history).
         /// </summary>
         public void RequestReset()
         {
             if (State == PuzzleState.Resetting || State == PuzzleState.Completing || State == PuzzleState.Ending) return;
             m_ReturnTo = null;
             m_Cut?.CancelHold();
-            m_Undo.Clear();
-            m_RotationPoint = m_UndoPoint = null;
-            m_RotationRoom = null;
+            if (State != PuzzleState.Playing)
+            {
+                m_Undo.Clear();
+                m_RotationPoint = null;
+                m_RotationRoom = null;
+            }
+            m_UndoPoint = null;
             m_UndoPending = false;
             m_ResetPending = true;
             m_ResetZone = null;
@@ -629,6 +643,7 @@ namespace NullSpace.Puzzles
             m_FadeInLeft = 0f;
             m_FadeOutLeft = 0f;
             m_ResetPending = false;
+            m_ResetUndoable = State == PuzzleState.Playing && m_UndoPoint == null && m_ReturnTo == null;
             CancelModes();
             player.EnterStasis();
             if (feedbackAudio != null) feedbackAudio.Play(SpatialCue.Reset);
@@ -677,6 +692,12 @@ namespace NullSpace.Puzzles
                 m_ResetApplied = true;
                 return;
             }
+            // Reset is undoable (during play): the pre-reset world goes onto the history before anything changes.
+            LastResetUndoable = m_UndoPoint == null && m_ResetUndoable;
+            if (LastResetUndoable)
+                m_Undo.Push(UndoHistory.RestorePoint.CaptureReset(m_ResetZone == null, ElapsedSeconds, graph, player,
+                    m_Camera, Counters));
+            m_ResetUndoable = false;
             if (m_UndoPoint == null && m_ResetZone != null)
             {
                 string zone = m_ResetZone;
@@ -736,7 +757,8 @@ namespace NullSpace.Puzzles
             // only re-reveals their sockets in the restored graph.
             if (m_Anamorph != null)
             {
-                if (m_UndoPoint != null) m_Anamorph.SyncGraph();
+                if (m_UndoPoint != null && m_UndoPoint.RealFigures != null) m_Anamorph.ApplyRealFigures(m_UndoPoint.RealFigures); // undoing a Reset
+                else if (m_UndoPoint != null) m_Anamorph.SyncGraph();
                 else m_Anamorph.ResetAll();
             }
             // Ch5 night §1.4: the whole-level reset ("restart the level") is Day with no stars and no latches; Undo keeps
@@ -756,6 +778,7 @@ namespace NullSpace.Puzzles
                     if (body != null) body.ResetToInitial();
             // Ch5 §3: mirror steps after the boxes (box shadows are recomputed with the new step).
             if (m_Mirrors != null) m_Mirrors.ApplyYaws(m_UndoPoint?.MirrorYaws);
+            if (m_UndoPoint != null && m_UndoPoint.IsReset) RestoreResetOnlyState(m_UndoPoint);
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
             if (m_UndoPoint != null)
@@ -784,6 +807,8 @@ namespace NullSpace.Puzzles
             if (m_UndoPoint != null)
             {
                 RestoreCounters(m_UndoPoint.Counters);
+                // Undoing a whole reset: the time played before it comes back on top of the time since.
+                if (m_UndoPoint.FullReset) ElapsedSeconds += m_UndoPoint.ElapsedSeconds;
                 LastUndoKind = m_UndoPoint.Kind;
                 UndoCount++;
                 Undone?.Invoke();
@@ -794,6 +819,17 @@ namespace NullSpace.Puzzles
             RestoreCounters(default);
             Debug.Log($"[PuzzleDirector] Reset Puzzle #{ResetCount}");
             PuzzleReset?.Invoke();
+        }
+
+        /// <summary>
+        /// Undoing a Reset: the state a reset changes that ordinary Undo points do not carry — night time / stars /
+        /// latches, and (whole reset) campus stars and visited rooms. Figures are restored with the graph above.
+        /// </summary>
+        void RestoreResetOnlyState(UndoHistory.RestorePoint point)
+        {
+            if (m_Night != null && point.Night != null) m_Night.Apply(point.Night);
+            if (point.SchoolStars != null) FindAnyObjectByType<SchoolCampusStarsDirector>()?.ApplySaved(point.SchoolStars);
+            if (point.VisitedRooms != null) FindAnyObjectByType<RoomVisitLog>()?.Restore(point.VisitedRooms);
         }
 
         /// <summary>

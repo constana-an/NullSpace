@@ -46,7 +46,7 @@ namespace NullSpace.Tests.PlayMode
             yield return Tap(m_Keyboard.escapeKey); // back to the pause menu: there Backspace is Reset Puzzle as before
             Assert.IsFalse(Menu.SettingsOpen);
             Assert.IsTrue(GamePause.IsPaused);
-            yield return Tap(m_Keyboard.backspaceKey);
+            yield return HoldReset();
             Assert.IsFalse(GamePause.IsPaused);
             yield return WaitUntil(() => Puzzle.ResetCount > resets, 3f);
             Assert.AreEqual(resets + 1, Puzzle.ResetCount);

@@ -129,7 +129,7 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return LoadFacingSouth();
             yield return BackAway(0.5f);
-            yield return Tap(m_Keyboard.backspaceKey);
+            yield return HoldReset();
             Release(m_Keyboard.sKey);
             yield return WaitUntil(() => !Puzzle.BlocksInput, 3f);
             yield return AssertComesToRest("reset puzzle");

@@ -302,7 +302,12 @@ namespace NullSpace.Player
         /// </summary>
         bool UpdateMeta(bool modeOpen)
         {
-            bool resetPressed = m_ResetPuzzle.WasPressedThisFrame();
+            bool resetTapped = m_ResetPuzzle.WasPressedThisFrame();
+            if (resetTapped) TrackScheme(m_ResetPuzzle);
+            // The reset key must be held (a brush of Backspace / L3 used to throw the run away); the pause menu's
+            // button and "play again" stay one press. Settings own Backspace while open.
+            bool resetPressed = UpdateResetHold(puzzle != null && puzzle.State == PuzzleState.Playing
+                                                && !(GamePause.IsPaused && GamePause.HasSubScreen));
             bool undoPressed = !modeOpen && m_Undo.WasPressedThisFrame();
             if (m_Undo.WasPressedThisFrame()) TrackScheme(m_Undo);
             if (GamePause.IsPaused)
@@ -324,8 +329,12 @@ namespace NullSpace.Player
             if (resetPressed && puzzle != null) puzzle.RequestPlayerReset();
             if (puzzle != null && puzzle.BlocksInput)
             {
-                // Completion screen: Jump also means "play again" (no mouse needed).
-                if (puzzle.IsComplete && m_Jump.WasPressedThisFrame()) puzzle.RequestReset();
+                // Completion screen: Jump (or a press of the reset key) means "play again" (no mouse needed).
+                if (puzzle.IsComplete && (m_Jump.WasPressedThisFrame() || resetTapped))
+                {
+                    m_ResetConsumed = resetTapped; // the same press does not go on to fill the hold in the new run
+                    puzzle.RequestReset();
+                }
                 return true;
             }
             if (!modeOpen && m_Pause.WasPressedThisFrame())
@@ -339,6 +348,42 @@ namespace NullSpace.Player
                 if (puzzle.ResetPending) return true;
             }
             return false;
+        }
+
+        /// <summary>How long the reset key must be held before Reset Puzzle (or the zone reset) starts.</summary>
+        public const float ResetHoldSeconds = 0.6f;
+        float m_ResetHeldFor;
+        bool m_ResetConsumed;
+        int m_ResetHoldFrame = -10;
+
+        /// <summary>0–1 while the reset key is being held towards a reset (HUD ring); 0 otherwise.</summary>
+        public float ResetHoldProgress => m_ResetHoldFrame >= Time.frameCount - 1 && !m_ResetConsumed
+            ? Mathf.Clamp01(m_ResetHeldFor / ResetHoldSeconds) : 0f;
+
+        /// <summary>
+        /// Advances the hold on the reset key; true on the frame it reaches <see cref="ResetHoldSeconds"/> (once per
+        /// press). Not allowed, or not read last frame (focus loss, a cinematic return before this), starts it over.
+        /// </summary>
+        bool UpdateResetHold(bool allowed)
+        {
+            bool down = m_ResetPuzzle.IsPressed();
+            bool continuous = m_ResetHoldFrame == Time.frameCount - 1;
+            m_ResetHoldFrame = Time.frameCount;
+            if (!down)
+            {
+                if (m_ResetHeldFor > 0f && !m_ResetConsumed) Log($"reset hold released after={m_ResetHeldFor:0.00}s (no reset)");
+                m_ResetHeldFor = 0f;
+                m_ResetConsumed = false;
+                return false;
+            }
+            if (!allowed || !continuous || m_ResetPuzzle.WasPressedThisFrame()) m_ResetHeldFor = 0f;
+            if (!allowed || m_ResetConsumed) return false;
+            m_ResetHeldFor += GameClock.UnscaledDeltaTime;
+            if (m_ResetHeldFor < ResetHoldSeconds) return false;
+            m_ResetConsumed = true;
+            m_ResetHeldFor = 0f;
+            Log("reset hold complete");
+            return true;
         }
 
         // GDD 7.10 states, by priority: Transitioning (frozen) > Rotate preview/rotating > Connect select > Idle.

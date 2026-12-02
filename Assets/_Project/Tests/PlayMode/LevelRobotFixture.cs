@@ -186,6 +186,21 @@ namespace NullSpace.Tests.PlayMode
             yield return null;
         }
 
+        /// <summary>
+        /// Holds the reset key (Backspace by default) until the reset is queued — it must be held
+        /// <see cref="PlayerInputController.ResetHoldSeconds"/> — then lets go. Works paused (pause-menu reset) too.
+        /// </summary>
+        protected IEnumerator HoldReset(ButtonControl key = null)
+        {
+            key ??= m_Keyboard.backspaceKey;
+            Press(key);
+            float end = GameClock.UnscaledTime + PlayerInputController.ResetHoldSeconds + 1f;
+            while (!Puzzle.ResetPending && Puzzle.State == PuzzleState.Playing && GameClock.UnscaledTime < end)
+                yield return null;
+            Release(key);
+            yield return null;
+        }
+
         protected static void FaceToward(Vector3 point)
         {
             PlayerMotor motor = Motor;
@@ -339,7 +354,7 @@ namespace NullSpace.Tests.PlayMode
         protected IEnumerator ResetByKey()
         {
             int before = Puzzle.ResetCount;
-            yield return Tap(m_Keyboard.backspaceKey);
+            yield return HoldReset();
             yield return WaitUntil(() => Puzzle.ResetCount > before && Puzzle.State == PuzzleState.Playing, 3f);
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
             StringAssert.Contains("[Playtest] reset", Log.LastLine);

@@ -74,6 +74,8 @@ namespace NullSpace.UI
         /// <summary>"No way out · press [reset]" is showing (<see cref="StuckDetector.PromptVisible"/>; tests).</summary>
         public bool StuckPromptVisible { get; private set; }
         /// <summary>The stuck prompt's text, empty when hidden (tests).</summary>
+        /// <summary>The centre prompt's text while it shows ("" when hidden; tests).</summary>
+        public string PromptText => m_Prompt != null && m_Prompt.ClassListContains(VisibleClass) ? m_Prompt.text : "";
         public string StuckPromptText => StuckPromptVisible && m_StuckText != null ? m_StuckText.text : "";
 
         // Ch4 §5.2 zone banner.
@@ -141,6 +143,8 @@ namespace NullSpace.UI
             {
                 puzzle.Undone -= OnUndone;
                 puzzle.UndoRejected -= OnUndoRejected;
+                puzzle.PuzzleReset -= OnResetApplied;
+                puzzle.ZoneReset -= OnZoneResetApplied;
             }
             ComfortSettings.RotationComfortChanged -= OnComfortChanged;
             UiText.LanguageChanged -= OnLanguageChanged;
@@ -239,6 +243,8 @@ namespace NullSpace.UI
                 puzzle.ReturnedToExplore += OnReturnedToExplore;
                 puzzle.Undone += OnUndone;
                 puzzle.UndoRejected += OnUndoRejected;
+                puzzle.PuzzleReset += OnResetApplied;
+                puzzle.ZoneReset += OnZoneResetApplied;
             }
             if (discovery == null) discovery = FindAnyObjectByType<SocketGazeDiscovery>();
             if (discovery != null) discovery.Discovered += OnSpotted;
@@ -328,8 +334,14 @@ namespace NullSpace.UI
                     && (m_Fold == null || m_Fold.Mode == FoldMode.Idle) && !GamePause.IsPaused
                     && (puzzle == null || !puzzle.BlocksInput) && (traversal == null || !traversal.IsTransitioning);
                 bool visible = (target != null || cutting) && !mirrorCrank; // the mode line says how to let go
-                m_Prompt.EnableInClassList(VisibleClass, visible);
-                if (cutting) m_Prompt.text = UiText.Get("cut.hold", Key("Interact"));
+                // Holding the reset key: the prompt says what the ring is filling towards (UI copy names the binding).
+                ResetHoldVisible = input != null && input.ResetHoldProgress > 0f && !GamePause.IsPaused
+                                   && (puzzle == null || !puzzle.BlocksInput);
+                m_Prompt.EnableInClassList(VisibleClass, visible || ResetHoldVisible);
+                if (ResetHoldVisible)
+                    m_Prompt.text = UiText.Get(puzzle != null && puzzle.HasZones ? "hud.reset.holdZone" : "hud.reset.hold",
+                        Key("ResetPuzzle"));
+                else if (cutting) m_Prompt.text = UiText.Get("cut.hold", Key("Interact"));
                 else if (target != null) m_Prompt.text = UiText.Get("prompt.interact", Key("Interact"), target.Verb);
             }
 
@@ -671,6 +683,7 @@ namespace NullSpace.UI
         {
             float hold = AnamorphHoldProgress;
             if (hold > 0f) DrawAnamorphBar(context, hold);
+            if (ResetHoldVisible && input != null) DrawResetRing(context, input.ResetHoldProgress);
             if (m_Cut == null || !m_Cut.IsHolding) return;
             var painter = context.painter2D;
             Vector2 center = m_CutRing.contentRect.center;
@@ -682,6 +695,22 @@ namespace NullSpace.UI
             painter.strokeColor = NullSpacePalette.Ivory;
             painter.BeginPath();
             painter.Arc(center, 20f, Angle.Degrees(-90f), Angle.Degrees(-90f + 360f * m_Cut.HoldProgress));
+            painter.Stroke();
+        }
+
+        /// <summary>Reset key held: a Signal Red ring (wider than the cut ring) fills clockwise towards the reset.</summary>
+        void DrawResetRing(MeshGenerationContext context, float progress)
+        {
+            var painter = context.painter2D;
+            Vector2 center = m_CutRing.contentRect.center;
+            painter.lineWidth = 3f;
+            painter.strokeColor = new Color(NullSpacePalette.Navy.r, NullSpacePalette.Navy.g, NullSpacePalette.Navy.b, 0.8f);
+            painter.BeginPath();
+            painter.Arc(center, 22f, Angle.Degrees(0f), Angle.Degrees(360f));
+            painter.Stroke();
+            painter.strokeColor = NullSpacePalette.SignalRed;
+            painter.BeginPath();
+            painter.Arc(center, 22f, Angle.Degrees(-90f), Angle.Degrees(-90f + 360f * Mathf.Clamp01(progress)));
             painter.Stroke();
         }
 
@@ -815,7 +844,27 @@ namespace NullSpace.UI
 
         void OnMirrorTurned(MirrorController mirror) => ClearHint(HintVerb.Mirror);
 
-        void OnUndone() => ShowToast(info: true, () => UiText.Get("hud.undo.done"));
+        void OnUndone()
+        {
+            bool reset = puzzle != null && puzzle.LastUndoKind is "reset" or "resetZone";
+            ShowToast(info: true, () => UiText.Get(reset ? "hud.undo.reset" : "hud.undo.done"));
+        }
+
+        /// <summary>The reset key's hold ring and "Hold [key] to reset" prompt are showing (tests).</summary>
+        public bool ResetHoldVisible { get; private set; }
+
+        // Reset is undoable: say so right after it (only when it went onto the history, i.e. not "play again").
+        void OnResetApplied()
+        {
+            if (puzzle != null && puzzle.LastResetUndoable)
+                ShowToast(info: true, () => UiText.Get("hud.reset.done", Key("Undo")), ToastSeconds * 1.5f);
+        }
+
+        void OnZoneResetApplied(string zone)
+        {
+            if (puzzle != null && puzzle.LastResetUndoable)
+                ShowToast(info: true, () => UiText.Get("hud.reset.doneZone", Key("Undo")), ToastSeconds * 1.5f);
+        }
         void OnUndoRejected() => ShowToast(info: false, () => UiText.Get("hud.undo.none"));
 
         void OnConnected(ConnectResult result)

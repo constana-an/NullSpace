@@ -122,6 +122,7 @@ namespace NullSpace.Puzzles
             m_Puzzle.Completed += OnCompleted;
             m_Puzzle.PuzzleReset += OnPuzzleReset;
             m_Puzzle.ZoneReset += OnZoneReset;
+            m_Puzzle.Undone += OnUndone;
             m_Puzzle.ReturnedToExplore += OnReturnedToExplore;
             m_Respawn = m_Player.GetComponent<PlayerRespawn>();
             if (m_Respawn != null)
@@ -148,6 +149,7 @@ namespace NullSpace.Puzzles
             m_Puzzle.Completed -= OnCompleted;
             m_Puzzle.PuzzleReset -= OnPuzzleReset;
             m_Puzzle.ZoneReset -= OnZoneReset;
+            m_Puzzle.Undone -= OnUndone;
             m_Puzzle.ReturnedToExplore -= OnReturnedToExplore;
         }
 
@@ -206,6 +208,15 @@ namespace NullSpace.Puzzles
         {
             LastCheckpoint = null;
             CurrentZone = ZoneOfPlayer(fresh: true) ?? CurrentZone;
+        }
+
+        /// <summary>
+        /// Undoing a Reset brings back the pre-reset world, but the file may hold the reset state (a zone reset saves its
+        /// first checkpoint): the next settled checkpoint saves again, even the one last saved.
+        /// </summary>
+        void OnUndone()
+        {
+            if (m_Puzzle.LastUndoKind is "reset" or "resetZone") LastCheckpoint = null;
         }
 
         void OnCompleted(GoalZone goal)

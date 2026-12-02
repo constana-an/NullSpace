@@ -26,7 +26,7 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void RequestResetClearsHistoryImmediately()
+        public void RequestResetDuringPlayKeepsHistory_ResetIsUndoable()
         {
             var go = new GameObject("UndoResetTest");
             try
@@ -35,8 +35,8 @@ namespace NullSpace.Tests.EditMode
                 var history = (UndoHistory)typeof(PuzzleDirector).GetField("m_Undo", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(puzzle);
                 history.Push(new UndoHistory.RestorePoint());
                 puzzle.RequestReset();
-                Assert.AreEqual(0, puzzle.UndoDepth);
-                Assert.IsFalse(puzzle.CanUndo);
+                Assert.AreEqual(1, puzzle.UndoDepth, "the history survives a Reset (the Reset itself is pushed on its black frame)");
+                Assert.IsFalse(puzzle.CanUndo, "not while the reset is queued");
                 Assert.IsTrue(puzzle.ResetPending);
             }
             finally { Object.DestroyImmediate(go); }
