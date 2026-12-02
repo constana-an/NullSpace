@@ -133,7 +133,7 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>
-        /// §9.7 readability (lead review): in a room with pools every block's top edge gets a Navy trim, so the ivory
+        /// §9.7 readability (lead review): in a room with pools every block's top edge and upright corners get a Navy trim, so the ivory
         /// gallery, decks and pool rims read apart against the ivory walls. Renderers only (no collider); 5 mm proud of the
         /// faces and 4 mm over the top, never inside the walkable volume beyond that.
         /// </summary>
@@ -151,6 +151,14 @@ namespace NullSpace.EditorTools
             LanternPart(root, p + "_S", new Vector3(0f, y, -hz - c), new Vector3(lx, height, width), cube, edge, false);
             LanternPart(root, p + "_E", new Vector3(hx + c, y, 0f), new Vector3(width, height, lz), cube, edge, false);
             LanternPart(root, p + "_W", new Vector3(-hx - c, y, 0f), new Vector3(width, height, lz), cube, edge, false);
+            // The four upright corners, so a block reads as a block from across the room, not as a floating line.
+            float h = fixture.size.y, cy = -h * 0.5f + above * 0.5f;
+            for (int i = 0; i < 4; i++)
+            {
+                float sx = (i & 1) == 0 ? 1f : -1f, sz = (i & 2) == 0 ? 1f : -1f;
+                LanternPart(root, $"{p}_Corner{i}", new Vector3(sx * (hx + c), cy, sz * (hz + c)),
+                    new Vector3(width, h + above, width), cube, edge, false);
+            }
         }
 
         static Transform WaterHandle(string name, Vector3 position, Transform parent)
