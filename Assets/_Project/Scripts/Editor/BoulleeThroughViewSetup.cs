@@ -44,9 +44,13 @@ namespace NullSpace.EditorTools
                 boxes.Add(pair.Value.Manifest.dynamic ? new Bounds() : ArtBox(root));
             }
             var rig = new GameObject(BoulleeThroughViewRig.ObjectName).AddComponent<BoulleeThroughViewRig>();
+            // #64: every mirror hall's light (Level_C5_Monument has three), each evaluated for the capture point: a film
+            // of a mirror hall is captured in that hall's mirror sun / moon, whichever hall it is. Only this scene's.
+            UnityEngine.SceneManagement.Scene scene = ctx.Graph.gameObject.scene;
             rig.Configure(view, ids.ToArray(), ev.ToArray(), sat.ToArray(), boxes.ToArray(),
-                Object.FindAnyObjectByType<BoulleeNightLight>(FindObjectsInactive.Include),
-                Object.FindAnyObjectByType<BoulleeMirrorLight>(FindObjectsInactive.Include),
+                BoulleeLevelStyle.InScene<BoulleeNightLight>(scene).FirstOrDefault(),
+                BoulleeLevelStyle.InScene<BoulleeMirrorLight>(scene).OrderBy(m => m.name, System.StringComparer.Ordinal)
+                    .ThenBy(m => m.Hall.center.x).ThenBy(m => m.Hall.center.z).ToArray(),
                 Object.FindObjectsByType<BoulleeDomeReveal>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID));
             var contrast = new float[ids.Count];
             var vignette = new float[ids.Count];

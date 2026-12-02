@@ -41,7 +41,8 @@ namespace NullSpace.Rendering
         [SerializeField] float[] roomVignette = new float[0];   // A10: vignette intensity of the room's grade
         [SerializeField] Bounds[] roomBoxes = new Bounds[0];
         [SerializeField] BoulleeNightLight nightLight;
-        [SerializeField] BoulleeMirrorLight mirrorLight;
+        [Tooltip("#64: every mirror hall's light; each film is captured in the light of the hall it shows")]
+        [SerializeField] BoulleeMirrorLight[] mirrorLights = new BoulleeMirrorLight[0];
         [SerializeField] BoulleeDomeReveal[] domes = new BoulleeDomeReveal[0];
         [SerializeField] BoulleeHallVariant[] variants = new BoulleeHallVariant[0];   // C5M: day / night halls
 
@@ -49,6 +50,8 @@ namespace NullSpace.Rendering
         bool m_Capturing;
 
         public MembraneThroughView View => view;
+        public BoulleeMirrorLight[] MirrorLights => mirrorLights;
+        public BoulleeNightLight NightLight => nightLight;
         /// <summary>The camera's grade last frame (x = exposure EV, y = saturation factor).</summary>
         public Vector4 EyeGrade => m_Eye;
         /// <summary>The bloom intensity the player camera rendered with last frame (A11: tests that the room volumes keep
@@ -56,7 +59,7 @@ namespace NullSpace.Rendering
         public float EyeBloom { get; private set; }
 
         public void Configure(MembraneThroughView through, string[] ids, float[] ev, float[] saturation, Bounds[] boxes,
-            BoulleeNightLight night, BoulleeMirrorLight mirror, BoulleeDomeReveal[] domeReveals)
+            BoulleeNightLight night, BoulleeMirrorLight[] mirrors, BoulleeDomeReveal[] domeReveals)
         {
             view = through;
             roomIds = ids;
@@ -66,7 +69,7 @@ namespace NullSpace.Rendering
             roomContrast = new float[ids.Length];
             roomVignette = new float[ids.Length];
             nightLight = night;
-            mirrorLight = mirror;
+            mirrorLights = mirrors ?? new BoulleeMirrorLight[0];
             domes = domeReveals;
         }
 
@@ -185,7 +188,9 @@ namespace NullSpace.Rendering
         void Evaluate(Vector3 eye)
         {
             if (nightLight != null) nightLight.EvaluateFor(eye);
-            if (mirrorLight != null) mirrorLight.EvaluateFor(eye);
+            // #64: every hall's mirror light; the one whose hall holds the point takes the main light (the others put
+            // back / hand over what they held, BoulleeMirrorLight)
+            foreach (BoulleeMirrorLight m in mirrorLights) if (m != null) m.EvaluateFor(eye);
             if (nightLight != null) nightLight.EvaluateFor(eye);
         }
     }

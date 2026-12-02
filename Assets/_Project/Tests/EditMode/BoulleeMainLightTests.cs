@@ -83,6 +83,28 @@ namespace NullSpace.Tests.EditMode
             });
         }
 
+        /// <summary>#64, the saved scenes: every mirror light drives this scene's main light, the through-view rig
+        /// evaluates all of them (Level_C5_Monument: the three mirror halls H1, D2, N5), and only halls with a mirror
+        /// light leave the night's main light to it (S1, W1, W2, E1, D3 take the moon).</summary>
+        [TestCase("Level_C5_Monument", 3, 13, 3)]
+        [TestCase("Sandbox_Boullee_02", 1, 0, 0)]
+        public void Level_MirrorLights_ThroughViewAndHallVariants_PassTheBuildCheck(string level, int mirrors, int variants, int ambientOnly)
+        {
+            InScene(level, scene =>
+            {
+                CollectionAssert.IsEmpty(BuildSceneGuard.CheckMirrorLights(scene, level));
+                BoulleeThroughViewRig[] rigs = All<BoulleeThroughViewRig>(scene);
+                Assert.AreEqual(1, rigs.Length, "through-view rig");
+                Assert.AreEqual(mirrors, rigs[0].MirrorLights.Length, "the rig's mirror lights");
+                BoulleeHallVariant[] halls = All<BoulleeHallVariant>(scene);
+                Assert.AreEqual(variants, halls.Length, "halls with a day and a night look");
+                Assert.AreEqual(ambientOnly, halls.Count(h => h.AmbientOnlyNight), "halls that leave the night's main light to their mirror");
+                foreach (BoulleeHallVariant h in halls)
+                    Assert.AreEqual(h.MirrorLight != null, new SerializedObject(h).FindProperty("ambientOnlyNight").boolValue,
+                        $"{h.RoomId}: ambient-only at night exactly when it has a mirror light");
+            });
+        }
+
         [Test]
         public void SandboxBoulleeScenes_AreAllCovered()
         {

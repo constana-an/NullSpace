@@ -91,6 +91,62 @@ namespace NullSpace.Tests.EditMode
             }
         }
 
+        /// <summary>#64: the mirror-light check fails a mirror light without this scene's main light, a through-view rig
+        /// that misses a hall's mirror light, and a hall variant that leaves the night's main light to a mirror light it
+        /// does not have; passes once each is put right.</summary>
+        [Test]
+        public void SceneGuard_MirrorLights_FailMissingOrForeignReferences()
+        {
+            Scene level = EditorSceneManager.NewPreviewScene(), other = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                T Make<T>(string name, Scene scene) where T : Component
+                {
+                    var go = new GameObject(name);
+                    SceneManager.MoveGameObjectToScene(go, scene);
+                    return go.AddComponent<T>();
+                }
+                Light sun = Make<Light>("Sun", level);
+                Make<BoulleeNightLight>("BoulleeNightLight", level).Configure(sun, new Bounds[0]);
+                var hallA = new Bounds(new Vector3(0f, 4f, 0f), Vector3.one * 8f);
+                var hallB = new Bounds(new Vector3(40f, 4f, 0f), Vector3.one * 8f);
+                BoulleeMirrorLight a = Make<BoulleeMirrorLight>("Mirror_A", level), b = Make<BoulleeMirrorLight>("Mirror_B", level);
+                a.Configure(sun, null, hallA, Color.white, 1f);
+                b.Configure(null, null, hallB, Color.white, 1f);
+                BoulleeThroughViewRig rig = Make<BoulleeThroughViewRig>(BoulleeThroughViewRig.ObjectName, level);
+                rig.Configure(null, new string[0], new float[0], new float[0], new Bounds[0], null, new[] { a }, new BoulleeDomeReveal[0]);
+                BoulleeHallVariant hall = Make<BoulleeHallVariant>(BoulleeHallVariant.ObjectName, level);
+                hall.Configure(null, hallB, new Renderer[0], new Renderer[0], null, null, Vector4.zero, new Vector3[0], new bool[0]);
+                hall.ConfigureAmbientOnly(true);
+
+                List<string> problems = BuildSceneGuard.CheckMirrorLights(level, "L");
+                Assert.That(problems, Has.Some.Contains("Mirror_B/BoulleeMirrorLight.mainLight is null"));
+                Assert.That(problems, Has.Some.Contains("mirrorLights misses the mirror light of the hall at"));
+                Assert.That(problems, Has.Some.Contains("leaves the night's main light to a mirror light it does not have"));
+                Assert.AreEqual(3, problems.Count, string.Join("\n", problems));
+
+                b.Configure(Make<Light>("OtherSun", other), null, hallB, Color.white, 1f);
+                StringAssert.Contains("is not in this scene", BuildSceneGuard.CheckMirrorLights(level, "L")[0]);
+                b.Configure(Make<Light>("SecondSun", level), null, hallB, Color.white, 1f);
+                StringAssert.Contains("is not the night light's main light", BuildSceneGuard.CheckMirrorLights(level, "L")[0]);
+                b.Configure(sun, null, hallB, Color.white, 1f);
+                hall.ConfigureLights(a, Color.white, 1f, null, null);
+                Assert.That(BuildSceneGuard.CheckMirrorLights(level, "L"), Has.Some.Contains("belongs to the hall at"));
+
+                rig.Configure(null, new string[0], new float[0], new float[0], new Bounds[0], null, new[] { a, b }, new BoulleeDomeReveal[0]);
+                hall.ConfigureLights(b, Color.white, 1f, null, null);
+                Assert.IsEmpty(BuildSceneGuard.CheckMirrorLights(level, "L"));
+                hall.ConfigureLights(null, Color.white, 1f, null, null);
+                hall.ConfigureAmbientOnly(false);
+                Assert.IsEmpty(BuildSceneGuard.CheckMirrorLights(level, "L"), "a hall without a mirror light that keeps the moon");
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(level);
+                EditorSceneManager.ClosePreviewScene(other);
+            }
+        }
+
         [Test]
         public void SceneGuard_GlyphFills_OnlyStoredWithHashAndKeyPass()
         {

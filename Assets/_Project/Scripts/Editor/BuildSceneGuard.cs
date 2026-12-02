@@ -107,6 +107,7 @@ namespace NullSpace.EditorTools
             {
                 string levelId = Path.GetFileNameWithoutExtension(scenePath);
                 return CheckNightLight(scene, scenePath)
+                    .Concat(CheckMirrorLights(scene, scenePath))
                     .Concat(CheckGlyphFills(scene, levelId, ExpectedGlyphs(scene, levelId))).ToList();
             }
             finally
@@ -130,6 +131,60 @@ namespace NullSpace.EditorTools
                 else if (p.objectReferenceValue == null) problems.Add($"{field} is null");
                 else if (SceneOf(p.objectReferenceValue) != scene)
                     problems.Add($"{field} -> '{p.objectReferenceValue.name}' is not in this scene ('{SceneOf(p.objectReferenceValue).name}')");
+            }
+            return problems;
+        }
+
+        /// <summary>
+        /// #64: every BoulleeMirrorLight drives this scene's main light (the night light's); the through-view rig
+        /// evaluates every mirror light of the scene (a film of a mirror hall is captured in that hall's light), each in
+        /// this scene; a hall variant that leaves the main light to its mirror at night has a mirror light, in this scene,
+        /// whose hall holds the variant's.
+        /// </summary>
+        public static List<string> CheckMirrorLights(Scene scene, string label)
+        {
+            var problems = new List<string>();
+            T[] All<T>() where T : Component => scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<T>(true)).ToArray();
+            BoulleeMirrorLight[] mirrors = All<BoulleeMirrorLight>();
+            UnityEngine.Object nightMain = All<BoulleeNightLight>().Select(n => new SerializedObject(n).FindProperty("mainLight")?.objectReferenceValue)
+                .FirstOrDefault(o => o != null);
+            foreach (BoulleeMirrorLight m in mirrors)
+            {
+                string field = $"{label}: {m.name}/{nameof(BoulleeMirrorLight)}.mainLight";
+                SerializedProperty p = new SerializedObject(m).FindProperty("mainLight");
+                if (p == null) problems.Add($"{field} does not exist any more (update BuildSceneGuard)");
+                else if (p.objectReferenceValue == null) problems.Add($"{field} is null");
+                else if (SceneOf(p.objectReferenceValue) != scene)
+                    problems.Add($"{field} -> '{p.objectReferenceValue.name}' is not in this scene ('{SceneOf(p.objectReferenceValue).name}')");
+                else if (nightMain != null && p.objectReferenceValue != nightMain)
+                    problems.Add($"{field} -> '{p.objectReferenceValue.name}' is not the night light's main light '{nightMain.name}'");
+            }
+            foreach (BoulleeThroughViewRig rig in All<BoulleeThroughViewRig>())
+            {
+                string field = $"{label}: {rig.name}/{nameof(BoulleeThroughViewRig)}.mirrorLights";
+                SerializedProperty p = new SerializedObject(rig).FindProperty("mirrorLights");
+                if (p == null || !p.isArray) { problems.Add($"{field} does not exist any more (update BuildSceneGuard)"); continue; }
+                var referenced = new List<UnityEngine.Object>();
+                for (int i = 0; i < p.arraySize; i++)
+                {
+                    UnityEngine.Object o = p.GetArrayElementAtIndex(i).objectReferenceValue;
+                    if (o == null) problems.Add($"{field}[{i}] is null");
+                    else if (SceneOf(o) != scene) problems.Add($"{field}[{i}] -> '{o.name}' is not in this scene ('{SceneOf(o).name}')");
+                    else referenced.Add(o);
+                }
+                foreach (BoulleeMirrorLight m in mirrors)
+                    if (!referenced.Contains(m))
+                        problems.Add($"{field} misses the mirror light of the hall at {m.Hall.center:0.#} (its films would be captured without it)");
+            }
+            foreach (BoulleeHallVariant v in All<BoulleeHallVariant>())
+            {
+                var so = new SerializedObject(v);
+                if (so.FindProperty("ambientOnlyNight")?.boolValue != true) continue;
+                var mirror = so.FindProperty("mirrorLight")?.objectReferenceValue as BoulleeMirrorLight;
+                string field = $"{label}: {v.transform.parent?.name}/{nameof(BoulleeHallVariant)}";
+                if (mirror == null) problems.Add($"{field} leaves the night's main light to a mirror light it does not have (the moon would never reach it)");
+                else if (SceneOf(mirror) != scene) problems.Add($"{field}.mirrorLight -> '{mirror.name}' is not in this scene");
+                else if (!mirror.Hall.Contains(v.Hall.center)) problems.Add($"{field}.mirrorLight belongs to the hall at {mirror.Hall.center:0.#}, not this one");
             }
             return problems;
         }
