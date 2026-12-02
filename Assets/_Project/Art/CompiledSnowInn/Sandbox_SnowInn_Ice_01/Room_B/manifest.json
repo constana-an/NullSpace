@@ -1,7 +1,7 @@
 {
   "levelId": "Sandbox_SnowInn_Ice_01",
   "roomId": "Room_B",
-  "hash": "e7f4ae13d2593f2b54d21de9eeee64bfa4e09261b9ca79c0b0352609fdd49c9e",
+  "hash": "dfb821f265936ce06bdd0b432dc14994ca5ac828b8a000652d2f5ce6fb2742b1",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 33.1,
@@ -9,6 +9,6 @@
   "rotatable": false,
   "furniture": [],
   "samples": 256,
-  "bakeSeconds": 21.7,
-  "totalSeconds": 33.9
+  "bakeSeconds": 12.9,
+  "totalSeconds": 21.3
 }

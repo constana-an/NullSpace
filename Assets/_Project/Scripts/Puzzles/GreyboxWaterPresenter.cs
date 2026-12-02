@@ -9,7 +9,7 @@ namespace NullSpace.Puzzles
     /// while calm; the <c>_Line</c> band on the walls is static), <c>PoolInlet_&lt;id&gt;</c> (<c>_Lever</c>, <c>_Stream</c>) and
     /// <c>PoolValve_&lt;id&gt;</c> (<c>_Wheel</c> turns with the water). Runtime only, no colliders, no gameplay state.
     /// </summary>
-    public sealed class GreyboxWaterPresenter : MonoBehaviour, IWaterPresenter
+    public sealed class GreyboxWaterPresenter : MonoBehaviour, IWaterPresenter, IWaterLooks
     {
         sealed class PoolParts
         {

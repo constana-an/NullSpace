@@ -47,6 +47,13 @@ HEX = {
     "brass": "#B08A4A",         # the bearing's studs and boss
     "scroll": "#E8E0CC",
     "black": "#16141C",
+    # bath hall (Ch6 P2 §9 water)
+    "bath_stone": "#6C6A7C",    # deck / pool walls
+    "coping": "#8E8A9C",        # the stone rim round every deck top (lighter: the pool edge reads)
+    "pool_tile": "#4A5E6A",     # floor = pool bottoms (cool grey-teal stone; the water darkens it with depth)
+    "pool_tile2": "#4F636D",
+    "hinoki": "#B48F66",        # deck boards
+    "hinoki_d": "#A68259",
 }
 
 # emission strength (Cycles units) per key; everything else 0
@@ -65,6 +72,7 @@ DETAIL = {
     "wood": 3, "wood_l": 3, "wood_m": 3, "coffer": 3, "bark": 3, "lattice": 3, "roof_edge": 3,
     "snow": 4, "snow_shade": 4,
     "stone": 5, "stone_d": 5, "stone_l": 5, "plinth": 5, "mountain": 5, "ash_l": 5,
+    "bath_stone": 5, "coping": 5, "pool_tile": 5, "pool_tile2": 5, "hinoki": 3, "hinoki_d": 3,
 }
 
 

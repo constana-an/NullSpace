@@ -29,6 +29,7 @@ namespace NullSpace.Rendering
         /// <summary>A point on the mirror plane in this transform's space.</summary>
         [SerializeField] Vector3 localPoint;
         [SerializeField, Range(0.25f, 1f)] float resolutionScale = 0.5f;
+        [SerializeField] bool hdr;
 
         Camera m_Reflection;
         RenderTexture m_Texture;
@@ -38,6 +39,14 @@ namespace NullSpace.Rendering
         readonly Stopwatch m_Watch = new Stopwatch();
 
         public Renderer Pane => pane;
+        /// <summary>Texture size relative to the viewer (0.25-1). Chapter 6's water lowers it while the surface is broken.</summary>
+        public float ResolutionScale { get => resolutionScale; set => resolutionScale = Mathf.Clamp(value, 0.25f, 1f); }
+        /// <summary>Half-float target, so lamps keep their HDR value in the reflection (chapter 6 water / ice). Default off.</summary>
+        public bool Hdr { get => hdr; set => hdr = value; }
+        /// <summary>Optional extra condition (chapter 6 ice: only within a few metres); null = always.</summary>
+        public System.Func<Camera, bool> Gate { get; set; }
+        /// <summary>Build arg <c>-noplanarmirror</c>: no planar reflection renders anywhere (frame-time A/B in one build).</summary>
+        public static readonly bool CommandLineOff = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-noplanarmirror") >= 0;
         /// <summary>Frames this component rendered a reflection (tests, frame-time notes).</summary>
         public int RenderCount { get; private set; }
         /// <summary>CPU time of the last reflection render call (submission, not GPU time), ms.</summary>
@@ -70,6 +79,7 @@ namespace NullSpace.Rendering
         public bool ShouldRender(Camera viewer)
         {
             if (pane == null || !pane.enabled || pane.forceRenderingOff || !pane.gameObject.activeInHierarchy) return false;
+            if (CommandLineOff || (Gate != null && !Gate(viewer))) return false;
             Vector3 eye = viewer.transform.position;
             float side = Vector3.Dot(eye - PlanePoint, PlaneNormal);
             if (side <= 0.01f) return false;
@@ -133,9 +143,10 @@ namespace NullSpace.Rendering
 
         void EnsureTexture(int width, int height)
         {
-            if (m_Texture != null && m_Texture.width == width && m_Texture.height == height) return;
+            RenderTextureFormat format = Hdr ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.ARGB32;
+            if (m_Texture != null && m_Texture.width == width && m_Texture.height == height && m_Texture.format == format) return;
             ReleaseTexture();
-            m_Texture = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32)
+            m_Texture = new RenderTexture(width, height, 24, format)
             {
                 name = "PlanarMirror", antiAliasing = 1, hideFlags = HideFlags.HideAndDontSave,
             };

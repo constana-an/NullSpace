@@ -1,0 +1,21 @@
+{
+  "levelId": "Sandbox_SnowInn_Water_01",
+  "roomId": "Room_H",
+  "hash": "0be24cf448a585097c96a17943b1d06a4f4fe7896bd36634e44ba1ba79597597",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 2048,
+  "texelsPerMetre": 27.7,
+  "triangles": 7574,
+  "rotatable": false,
+  "furniture": [
+    "Deck_S",
+    "Deck_N",
+    "Deck_C",
+    "Deck_E",
+    "Gallery",
+    "Screen"
+  ],
+  "samples": 256,
+  "bakeSeconds": 49.0,
+  "totalSeconds": 54.3
+}

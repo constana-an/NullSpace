@@ -57,6 +57,10 @@ class Room:
         # the inn's facades with eaves all round); its ceiling stays collision only
         self.yard = bool(room.get("footprints")) and not self.rot
         self.shoji = room.get("shoji", [])
+        # Ch6 P2 §9 water: a room with pools is a bath hall (stone pool floor, stone decks with a coping and hinoki
+        # boards, lanterns over the water) instead of a tatami room
+        self.pools = room.get("pools", [])
+        self.bath = bool(self.pools) and not self.rot and not self.yard
 
     def shoji_rects(self, side):
         """Ch6 P2 shoji panels on this wall: (along0, along1, v0, v1) in Unity wall coordinates; the gameplay renderers
@@ -313,13 +317,20 @@ def slabs(R, B):
     # floor (tatami painted into the plane; mats cut by a hatch turn into boards)
     fh = R.hatch("Floor")
     holes = [(fh[0] + W / 2, fh[1] + W / 2, fh[2] + D / 2, fh[3] + D / 2)] if fh else []
-    mats, _ = Pt.tatami_layout(W, D)
-    if fh:
-        mats = [m for m in mats if m[1] <= fh[0] or m[0] >= fh[1] or m[3] <= fh[2] or m[2] >= fh[3]]
-    key = Pt.tatami_key(mats, None)
-    xs, ys = Pt.tatami_cuts(mats)
-    G.grid(B["shell"], V((-W / 2, -D / 2, 0)), V((1, 0, 0)), V((0, 1, 0)), W, D, holes,
-           lambda u, v: key(u - W / 2, v - D / 2), (0, 0, 1), {x + W / 2 for x in xs}, {y + D / 2 for y in ys})
+    if R.bath:
+        # bath hall: 0.6 m stone tiles in two close tones (the pool bottoms are this floor; the water shader darkens it)
+        tile = 0.6
+        G.grid(B["shell"], V((-W / 2, -D / 2, 0)), V((1, 0, 0)), V((0, 1, 0)), W, D, holes,
+               lambda u, v: "pool_tile" if (int(u // tile) + int(v // tile)) % 2 == 0 else "pool_tile2", (0, 0, 1),
+               [tile * i for i in range(1, int(W / tile) + 1)], [tile * i for i in range(1, int(D / tile) + 1)])
+    else:
+        mats, _ = Pt.tatami_layout(W, D)
+        if fh:
+            mats = [m for m in mats if m[1] <= fh[0] or m[0] >= fh[1] or m[3] <= fh[2] or m[2] >= fh[3]]
+        key = Pt.tatami_key(mats, None)
+        xs, ys = Pt.tatami_cuts(mats)
+        G.grid(B["shell"], V((-W / 2, -D / 2, 0)), V((1, 0, 0)), V((0, 1, 0)), W, D, holes,
+               lambda u, v: key(u - W / 2, v - D / 2), (0, 0, 1), {x + W / 2 for x in xs}, {y + D / 2 for y in ys})
     if fh:
         G.reveal(B["shell"], V((-W / 2, -D / 2, 0)), V((1, 0, 0)), V((0, 1, 0)), V((0, 0, -1)), holes[0], t, "wood")
     # ceiling (coffers)
@@ -367,9 +378,66 @@ def window_dress(R, B, side):
                      proud=0.03)
 
 
+BATH_WAINSCOT = 0.82
+
+
+def bath_wainscot(R, B, side):
+    """Bath hall: a stone wainscot up to just above the full water (0.8 m) on every wall, 5 cm proud (over the post
+    feet), cut round door openings; plaster never stands in the water."""
+    o, U, Vv, N, ulen, ush, _, _ = wall_frame(R, side, True)
+    cuts = [(a + ush, b + ush) for (a, b, v0, v1, _, _) in R.wall_holes(side) if v0 < BATH_WAINSCOT]
+    for (a, b) in runs(ulen, cuts):
+        G.box(B["relief"], o + U * ((a + b) / 2) + Vv * (BATH_WAINSCOT / 2) + N * 0.025,
+              _size(U, Vv, N, b - a, BATH_WAINSCOT, 0.05), "bath_stone", skip=_back(N))
+        G.box(B["relief"], o + U * ((a + b) / 2) + Vv * (BATH_WAINSCOT + 0.02) + N * 0.035,
+              _size(U, Vv, N, b - a, 0.04, 0.07), "coping", skip=_back(N))
+
+
+def bath_block(B, f):
+    """A Block in a bath hall, exactly at its collision box: a stone body, a 0.22 m stone coping round the top and
+    hinoki boards inside it (the pool rims read apart from the water and the decks); a "Screen*" is a slatted hinoki
+    screen (its slats 1 cm proud of the box, no collider)."""
+    cx, cy, cz = vec(f, "center")
+    sx, sy, sz = vec(f, "size")
+    top, bot = cy + sy / 2, cy - sy / 2
+    if f["id"].startswith("Screen"):
+        G.box(B["relief"], (cx, cz, cy), (sx, sz, sy), "wood")
+        thin_x = sx < sz
+        span = sz if thin_x else sx
+        n = max(2, int(span / 0.16))
+        for i in range(n):
+            o = -span / 2 + (i + 0.5) * span / n
+            px, py = (cx, cz + o) if thin_x else (cx + o, cz)
+            G.box(B["relief"], (px, py, cy), (sx + 0.02, 0.06, sy - 0.12) if thin_x else (0.06, sz + 0.02, sy - 0.12), "hinoki")
+        return
+    cap = 0.06
+    G.box(B["relief"], (cx, cz, cy - cap / 2), (sx, sz, sy - cap), "bath_stone",
+          skip=("+z", "-z") if bot < 0.01 else ("+z",))
+    rim = min(0.22, sx / 4, sz / 4)
+    zc = top - cap / 2
+    for (px, py, ssx, ssy) in ((cx, cz - sz / 2 + rim / 2, sx, rim), (cx, cz + sz / 2 - rim / 2, sx, rim),
+                               (cx - sx / 2 + rim / 2, cz, rim, sz - 2 * rim), (cx + sx / 2 - rim / 2, cz, rim, sz - 2 * rim)):
+        G.box(B["relief"], (px, py, zc), (ssx, ssy, cap), "coping", skip=("-z",))
+    iw, idp = sx - 2 * rim, sz - 2 * rim
+    along_x = iw >= idp                         # boards run along the deck's long side
+    across = idp if along_x else iw
+    n = max(1, round(across / 0.15))
+    for i in range(n):
+        o = -across / 2 + (i + 0.5) * across / n
+        key = "hinoki" if i % 2 == 0 else "hinoki_d"
+        if along_x:
+            G.box(B["relief"], (cx, cz + o, zc), (iw, across / n, cap), key, skip=("-z",))
+        else:
+            G.box(B["relief"], (cx + o, cz, zc), (across / n, idp, cap), key, skip=("-z",))
+
+
 def fixtures(R, B, drawn):
     for f in R.fixtures:
         if f.get("type", "Block") != "Block" or f["id"].startswith("Irori"):
+            continue
+        if R.bath:
+            bath_block(B, f)
+            drawn.append(f["id"])
             continue
         if not f["id"].startswith("Toko"):
             # any other Block (slots, steps, pockets...): dark wood exactly at its collision box, top edge lighter
@@ -461,11 +529,22 @@ def dressing(R, B, rng, drawn):
                 G.box(B["relief"], c + N * 0.015, _size(U, Vv, N, 0.5, 0.7, 0.03), "wood", skip=_back(N))
                 G.box(B["relief"], c + N * 0.032, _size(U, Vv, N, 0.4, 0.6, 0.006), "shoji_out", skip=_back(N))
                 lights.append(("point", (f"Lantern{side}{u:.0f}", c + N * 0.3, 110.0, "#FFDDB0", 0.25)))   # r3: 160 W washed the flat walls
+    elif R.bath:
+        lights.append(("area", ((0.0, 0.0, H - 0.3), (0.0, 0.0, 0.0), 200.0, min(W, D) * 0.6, "#FFF0DC")))
     else:
         lamp = V((W * 0.18, D * 0.2, min(H - 0.45, 3.3) if H >= 3.6 else H - 0.4))
         Pt.andon(B["relief"], lamp, cord_top=H)
         lights.append(("point", ("Andon", lamp, 300.0, "#FFDDB0", 0.3)))
         lights.append(("area", ((0.0, 0.0, H - 0.3), (0.0, 0.0, 0.0), 260.0, min(W, D) * 0.7, "#FFF0DC")))
+    if R.bath:
+        # a paper lantern hanging over every pool: a warm pool of light on the water and the rims (the reflection's
+        # brightest thing apart from the doors), cord to the ceiling, above a jumping player's head
+        for pool in R.pools:
+            px, py, pz = vec(pool, "center")
+            lz = H - 0.75                       # 5.25 m in a 6 m hall: clear of a jump from the raised float
+            lamp = V((px, pz, lz))
+            Pt.andon(B["relief"], lamp, cord_top=H)
+            lights.append(("point", (f"Pool{pool['id']}", lamp, 240.0, "#FFDDB0", 0.3)))
     for f in R.fixtures:
         if f.get("type", "Block") != "Block" or not f["id"].startswith("Irori"):
             continue
@@ -554,6 +633,8 @@ def main():
             wall_inner(R, B, side)
             wall_outer(R, B, side)
             window_dress(R, B, side)
+            if R.bath:
+                bath_wainscot(R, B, side)
         slabs(R, B)
         fixtures(R, B, drawn)
         lights = dressing(R, B, rng, drawn)

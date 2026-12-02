@@ -18,6 +18,7 @@
     { "levelId": "Sandbox_SnowInn_Ice_01", "style": "SnowInn_v1" },
     { "levelId": "Sandbox_SnowInn_Melt_01", "style": "SnowInn_v1" },
     { "levelId": "Sandbox_SnowInn_Shoji_01", "style": "SnowInn_v1" },
-    { "levelId": "Sandbox_SnowInn_TwoFace_01", "style": "SnowInn_v1" }
+    { "levelId": "Sandbox_SnowInn_TwoFace_01", "style": "SnowInn_v1" },
+    { "levelId": "Sandbox_SnowInn_Water_01", "style": "SnowInn_v1" }
   ]
 }

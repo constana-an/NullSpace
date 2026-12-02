@@ -30,7 +30,7 @@ namespace NullSpace.Tests.PlayMode
 
         static WaterSystem Water => WaterSystem.Find();
         static WaterRules Rules => Water.Rules;
-        static GreyboxWaterPresenter Looks => Water.Presenter as GreyboxWaterPresenter;
+        static IWaterLooks Looks => Water.Presenter as IWaterLooks;
         static MovingPlatform Float => MovingPlatform.All.First(p => p.Id == SandboxSnowInnWaterAutoplay.Float);
         static float Deck => Float.Box.bounds.max.y;
 
@@ -38,7 +38,7 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return LoadAndSettle();
             Assert.IsNotNull(Water, "Water system in the scene");
-            Assert.IsNotNull(Looks, "greybox presenter");
+            Assert.IsNotNull(Looks, "a water presenter with the IWaterLooks probe");
             Assert.IsTrue(Rules.IsFull(A));
             Assert.AreEqual(0f, Rules.Level(B));
             Assert.AreEqual(0.9f, Deck, 0.005f);
@@ -349,6 +349,58 @@ namespace NullSpace.Tests.PlayMode
             yield return Tap(m_Keyboard.tabKey);
             yield return null;
             StringAssert.Contains(UiText.Get("scanner.source.reflection"), Scanner.Text);
+            Camera.SetPitch(0f);
+        }
+
+        /// <summary>
+        /// Art r7 (ArtBible §17): the SnowInn look draws the reflection readable exactly when the reflection rule can see
+        /// a door in it - broken while the inlet runs and all through the calm wait, sharp before the 0.3 s gaze can
+        /// discover, broken again within a quarter second when the inlet reopens - and its planar reflection renders.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SnowInnLook_ReadableReflection_MatchesTheDiscoveryRule()
+        {
+            yield return Begin();
+            var looks = Water.Presenter as NullSpace.Rendering.SnowInnWaterPresenter;
+            Assert.IsNotNull(looks, "Sandbox_SnowInn_Water_01 draws its water with the SnowInn presenter");
+            yield return PlaceAndSettle(Lookout);
+            yield return AimAt(Bounce);
+            float end = Time.time + 1f;
+            while (Time.time < end)
+            {
+                Assert.IsFalse(looks.ReflectionReadable(A), "inlet running: broken");
+                Assert.IsNull(Water.Reflected);
+                yield return null;
+            }
+            Assert.IsTrue(Water.Toggle(Inlet));
+            float calmSince = -1f, firstReadable = -1f, discovered = -1f;
+            end = Time.time + 4f;
+            while (Time.time < end && discovered < 0f)
+            {
+                yield return null;
+                bool calm = Rules.IsCalm(A), readable = looks.ReflectionReadable(A);
+                if (!calm)
+                {
+                    calmSince = -1f;
+                    Assert.IsFalse(readable, $"not calm yet: still broken (disturbance {looks.Disturbance(A):F2})");
+                    Assert.IsNull(Water.Reflected);
+                    continue;
+                }
+                if (calmSince < 0f) calmSince = Time.time;
+                if (readable && firstReadable < 0f) firstReadable = Time.time;
+                if (Time.time - calmSince > 0.2f) Assert.IsTrue(readable, "calm for 0.2 s: the reflection is sharp");
+                if (G.Socket(Upper).IsDiscovered) discovered = Time.time;
+            }
+            Assert.GreaterOrEqual(discovered, 0f, "discovered in the calm water");
+            Assert.GreaterOrEqual(firstReadable, 0f);
+            Assert.LessOrEqual(firstReadable, discovered, "the door was drawn readable before the rule discovered it");
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                Assert.Greater(looks.MirrorOf(A).RenderCount, 0, "the planar reflection renders while the pool is in view");
+            Assert.IsTrue(Water.Toggle(Inlet));
+            yield return WaitSeconds(NullSpace.Rendering.SnowInnWaterPresenter.BreakSeconds + 0.1f);
+            Assert.IsFalse(looks.ReflectionReadable(A), "inlet reopened: broken again");
+            Assert.AreEqual(0, Object.FindObjectsByType<NullSpace.Rendering.SnowInnWaterPresenter>(FindObjectsSortMode.None)
+                .Sum(p => p.GetComponentsInChildren<Collider>(true).Length), "the presenter adds no collider");
             Camera.SetPitch(0f);
         }
 
