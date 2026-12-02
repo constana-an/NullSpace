@@ -22,6 +22,10 @@ Shader "NullSpace/SHD_SnowInn_Ice"
         _Absorb ("Absorption per metre (blocks)", Float) = 1.8
         _FrameTint ("Door frame seen through a seal (alpha 0 = none)", Color) = (0, 0, 0, 0)
         _Seal ("Seal (0/1): reads as a thick slab", Float) = 0
+        _ReflectStrength ("Floor: real reflection strength", Range(0, 2)) = 1
+        [HideInInspector] _ReflectionTex ("Reflection (set by PlanarMirror)", 2D) = "black" {}
+        [HideInInspector] _ReflectionOn ("Reflection valid", Float) = 0
+        [HideInInspector] _HeatDir ("Steam heat (xyz = flow direction, w = amount)", Vector) = (0, 0, 0, 0)
         [Enum(Off, 0, On, 1)] _ZWrite ("ZWrite (seals: on, so the door film inside the slab never draws over it)", Float) = 0
     }
 
@@ -57,7 +61,12 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 float _Absorb;
                 half4 _FrameTint;
                 float _Seal;
+                half _ReflectStrength;
+                float _ReflectionOn;
+                float4 _HeatDir;
             CBUFFER_END
+            TEXTURE2D(_ReflectionTex);
+            SAMPLER(sampler_ReflectionTex);
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
             struct Varyings
@@ -236,13 +245,54 @@ Shader "NullSpace/SHD_SnowInn_Ice"
 
                     float3 r = reflect(-v, n);
                     half3 env = lerp(half3(0.14, 0.13, 0.22), half3(0.78, 0.8, 1.0), saturate(r.y * 1.4 + 0.15));
-                    half3 ice = lerp(half3(0.30, 0.45, 0.66), half3(0.78, 0.87, 0.98), big);
+                    // r7 (review r1 phase 2): a dark, deep body - two value steps under the snow - lit up by what it
+                    // really reflects (a PlanarMirror on the sheet: door frames, lamps, the amber films), the streaked
+                    // glare and the frost rim; the fake environment only fills in where no reflection is rendered
+                    half3 ice = lerp(half3(0.05, 0.10, 0.19), half3(0.19, 0.28, 0.42), big);
                     half lum = dot(lit, 0.33);
-                    col = ice * (lum * 0.62 + 0.22) + env * (0.02 + fres * 0.45) * (0.6 + 0.8 * big) + glare * 1.6;
+                    half reflOn = saturate(_ReflectionOn);
+                    col = ice * (lum * 0.27 + 0.08) + env * (0.012 + fres * 0.18) * (0.6 + 0.8 * big) * (1 - 0.8 * reflOn) + glare * 1.6;
+                    // glazed, not a mirror: a soft five-tap blur pushed about by the same drift that shades the sheet,
+                    // and bent along the long cracks; bright things (lamps, films, lit lacquer) come through strongest
+                    float2 suv = GetNormalizedScreenSpaceUV(input.positionCS);
+                    float2 ruv = float2(1.0 - suv.x, suv.y)
+                               + (float2(VNoise(q * 1.7), VNoise(q * 1.7 + 3.3)) - 0.5) * 0.014
+                               + float2(0.0, 0.006) * (halo + longCrack);
+                    float blur = 0.004 + 0.004 * (1 - big);
+                    half3 rs = SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, ruv).rgb * 0.36;
+                    rs += SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, ruv + float2(blur, 0)).rgb * 0.16;
+                    rs += SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, ruv - float2(blur, 0)).rgb * 0.16;
+                    rs += SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, ruv + float2(0, blur * 2.5)).rgb * 0.16;
+                    rs += SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, ruv - float2(0, blur * 2.5)).rgb * 0.16;
+                    // the red frame stays the most saturated thing on screen (r1 decision): reflections give up a third of
+                    // their colour, and the hot spots burn toward white rather than toward a deeper amber
+                    half rl = dot(rs, half3(0.3, 0.59, 0.11));
+                    rs = lerp(rs, rl.xxx, 0.4h);
+                    half3 hi = max(rl - 0.55h, 0) * half3(1.0, 0.97, 0.92);
+                    col += reflOn * _ReflectStrength * (rs * (0.04 + 0.22 * fres) * half3(0.82, 0.9, 1.0) + hi * 0.9);
                     col = lerp(col, half3(0.93, 0.96, 1.0) * (lum + 0.3), halo * 0.2 + longCrack * 0.85);
                     float thickLine = smoothstep(0.1, 0.15, edge) * (1 - smoothstep(0.15, 0.24, edge));
                     col *= 1 - thickLine * 0.25;
                     crack = 0;
+                }
+                // r7 steam direction (SnowInnSteamPresenter sets _HeatDir on the blocks the steam melts): the faces
+                // turned toward the oncoming steam lose their frost first, go glassy and bead with sliding droplets
+                // that catch the lamps - you see which block, and which side of it, the vapour is working on
+                float heat = (1 - floorSheet) * saturate(_HeatDir.w) * saturate(dot(n, -_HeatDir.xyz) * 1.6 + 0.25);
+                float drop = 0;
+                if (heat > 0.001)
+                {
+                    float2 fp = an.y > 0.5 ? input.positionWS.xz : (an.x > 0.5 ? input.positionWS.zy : input.positionWS.xy);
+                    float slide = an.y > 0.5 ? 0 : _Time.y * 0.06;
+                    float2 g = fp * float2(13, 9) + float2(0, slide * 9);
+                    float2 gi = floor(g), gf = frac(g);
+                    float2 cpos = float2(Hash(gi), Hash(gi + 5.7)) * 0.6 + 0.2;
+                    float rr = 0.12 + 0.16 * Hash(gi + 2.1);
+                    drop = (1 - smoothstep(rr * 0.6, rr, length((gf - cpos) * float2(1, 1.35)))) * step(0.35, Hash(gi + 9.4));
+                    frost *= 1 - heat * 0.9;
+                    half3 hiLight = lit + spec * 4;
+                    col = lerp(col, col * 0.9 + (spec + sheen) * 1.5, heat * 0.5);
+                    col += drop * heat * (0.18 + 0.5 * hiLight);
                 }
                 col = lerp(col, _Frost.rgb * (lit + 0.15), saturate(frost));
                 col += crack * (floorSheet > 0.5 ? 0.06 : 0.22) * lit;
