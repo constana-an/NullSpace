@@ -27,7 +27,27 @@ namespace NullSpace.EditorTools
         public const string ManifestPath = "Assets/_Project/Data/Styles/ArtParts.json";
         public const string PartPrefix = "ArtPart_";
 
-        [Serializable] public sealed class Manifest { public List<Entry> parts = new List<Entry>(); }
+        [Serializable] public sealed class Manifest
+        {
+            public List<Entry> parts = new List<Entry>();
+            public List<Swap> swaps = new List<Swap>();
+        }
+
+        /// <summary>
+        /// A style-wide replacement: in every level of <see cref="style"/>, each generated renderer whose name starts
+        /// with <see cref="replace"/> (e.g. the rotatable rooms' <c>AxisDisc_*</c>) is hidden and <see cref="model"/> is
+        /// placed on it: the model's local +Y faces into the room along the disc's axis, its +Z points to the room's
+        /// initial up.
+        /// </summary>
+        [Serializable]
+        public sealed class Swap
+        {
+            public string style;
+            public string replace;
+            public string model;
+            public string note;
+            public List<ColorOverride> colors = new List<ColorOverride>();
+        }
 
         [Serializable]
         public sealed class Entry
@@ -87,7 +107,9 @@ namespace NullSpace.EditorTools
         /// <summary>Places this level's parts. Returns a log line, or null when the level has none.</summary>
         public static string Apply(ILevelStyle style, LevelBuildContext ctx)
         {
-            List<Entry> entries = Load().parts.Where(e => e.levelId == ctx.Level.levelId).ToList();
+            Manifest manifest = Load();
+            List<Entry> entries = manifest.parts.Where(e => e.levelId == ctx.Level.levelId).ToList();
+            foreach (Swap sw in manifest.swaps.Where(w => w.style == style.Name)) entries.AddRange(SwapEntries(sw, ctx));
             if (entries.Count == 0) return null;
             var placed = new List<string>();
             foreach (Entry e in entries)
@@ -153,6 +175,32 @@ namespace NullSpace.EditorTools
                 placed.Add($"{e.roomId}/{go.name}" + (hidden > 0 ? $" (replaces {hidden})" : ""));
             }
             return $"[ArtParts] {ctx.Level.levelId}: {string.Join(", ", placed)}";
+        }
+
+        static IEnumerable<Entry> SwapEntries(Swap sw, LevelBuildContext ctx)
+        {
+            foreach (KeyValuePair<string, Transform> kv in ctx.Rooms.OrderBy(k => k.Key, StringComparer.Ordinal))
+            {
+                Transform room = kv.Value;
+                Transform geometry = room.Find(GreyboxRoomBuilder.GeometryName) ?? room;
+                Transform pivot = room.Find("RotationPivot");
+                Vector3 pivotLocal = pivot != null ? geometry.InverseTransformPoint(pivot.position) : Vector3.zero;
+                foreach (Renderer r in geometry.GetComponentsInChildren<Renderer>(true)
+                             .Where(r => r.name.StartsWith(sw.replace, StringComparison.Ordinal)).OrderBy(r => r.name, StringComparer.Ordinal))
+                {
+                    Vector3 at = geometry.InverseTransformPoint(r.transform.position);
+                    Vector3 axis = (Quaternion.Inverse(geometry.rotation) * r.transform.rotation) * Vector3.up;
+                    Vector3 inward = Vector3.Dot(axis, pivotLocal - at) >= 0f ? axis : -axis;
+                    Vector3 up = Mathf.Abs(Vector3.Dot(inward.normalized, Vector3.up)) > 0.9f ? Vector3.forward : Vector3.up;
+                    yield return new Entry
+                    {
+                        levelId = ctx.Level.levelId, roomId = kv.Key, model = sw.model,
+                        name = PartPrefix + sw.model + "_" + r.name.Substring(sw.replace.Length),
+                        position = at, forward = up, up = inward.normalized,
+                        hide = new List<string> { r.name }, colors = sw.colors,
+                    };
+                }
+            }
         }
 
         /// <summary>Authored colour of an imported slot material. Blender writes the Principled base colour (linear)

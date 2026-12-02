@@ -27,19 +27,6 @@
       "position": { "x": 14.75, "y": 2.65, "z": -1.50 }, "euler": { "x": 0, "y": 0, "z": 0 }, "castShadows": false
     },
     {
-      "levelId": "Level_02_Rotation", "roomId": "Room_R", "model": "SM_Art_RotationAxisSeat_120", "name": "ArtPart_AxisSeat_Pos",
-      "note": "pilot in 《旋转》 only (user 2026-12-01); local +Y faces the room, +Z the room's initial up so the light index mark starts on top",
-      "hide": ["AxisDisc_Pos"],
-      "colors": [ { "slot": "M_Art_AxisSeat_Index", "unlit": true } ],
-      "position": { "x": 4, "y": 4, "z": 0 }, "forward": { "x": 0, "y": 1, "z": 0 }, "up": { "x": -1, "y": 0, "z": 0 }
-    },
-    {
-      "levelId": "Level_02_Rotation", "roomId": "Room_R", "model": "SM_Art_RotationAxisSeat_120", "name": "ArtPart_AxisSeat_Neg",
-      "hide": ["AxisDisc_Neg"],
-      "colors": [ { "slot": "M_Art_AxisSeat_Index", "unlit": true } ],
-      "position": { "x": -4, "y": 4, "z": 0 }, "forward": { "x": 0, "y": 1, "z": 0 }, "up": { "x": 1, "y": 0, "z": 0 }
-    },
-    {
       "levelId": "Level_C1_B2_TheRelay", "roomId": "Room_W", "model": "SM_Art_RelayWest_DeepWindowNiche", "name": "ArtPart_RelayWest_Niche",
       "note": "blind window niche on W's east face (seen from S's north window); W's real north window stays the lookout",
       "position": { "x": 3.25, "y": 2.08, "z": 2.08 }, "euler": { "x": 0, "y": 90, "z": 0 }
@@ -68,6 +55,13 @@
       "plateLight": { "mesh": "PlateLightStrip", "plateId": "Plate_L" },
       "nudge": [ { "mesh": "PlateLightStrip", "offset": { "x": 0.08, "y": -0.0103, "z": 0 } } ],
       "position": { "x": -3.49, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    }
+  ],
+  "swaps": [
+    {
+      "style": "Art_v2", "replace": "AxisDisc_", "model": "SM_Art_RotationAxisSeat_120",
+      "note": "every rotatable room in chapters 1-2 (approved after the Level_02 pilot, 2026-12-02); the light index mark is flat-lit so a quarter turn reads",
+      "colors": [ { "slot": "M_Art_AxisSeat_Index", "unlit": true } ]
     }
   ]
 }

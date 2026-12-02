@@ -31,6 +31,19 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void Swaps_ModelsResolve()
+        {
+            foreach (ArtParts.Swap sw in ArtParts.Load().swaps)
+            {
+                Assert.That(sw.style, Is.Not.Empty);
+                Assert.That(sw.replace, Is.Not.Empty, $"{sw.model}: swap needs a renderer prefix");
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath(sw.model));
+                Assert.That(model, Is.Not.Null, $"missing {ArtParts.ModelPath(sw.model)}");
+                Assert.That(model.GetComponentsInChildren<Collider>(true), Is.Empty, $"{sw.model} has a collider");
+            }
+        }
+
+        [Test]
         public void Models_KeepNamedSubMeshes()
         {
             // runtime presentation finds these by name (plate light strip, shaft light bar, 304 cue rim)
