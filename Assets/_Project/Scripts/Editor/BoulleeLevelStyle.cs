@@ -169,9 +169,10 @@ namespace NullSpace.EditorTools
         void HallVariants(LevelBuildContext ctx)
         {
             var made = new List<BoulleeHallVariant>();
-            BoulleeNightLight nightLight = UnityEngine.Object.FindAnyObjectByType<BoulleeNightLight>(FindObjectsInactive.Include);
-            BoulleeProbeCapture probes = UnityEngine.Object.FindAnyObjectByType<BoulleeProbeCapture>(FindObjectsInactive.Include);
-            BoulleeMirrorLight[] mirrorLights = UnityEngine.Object.FindObjectsByType<BoulleeMirrorLight>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID);
+            UnityEngine.SceneManagement.Scene scene = ctx.Graph.gameObject.scene;
+            BoulleeNightLight nightLight = InScene<BoulleeNightLight>(scene).FirstOrDefault();
+            BoulleeProbeCapture probes = InScene<BoulleeProbeCapture>(scene).FirstOrDefault();
+            BoulleeMirrorLight[] mirrorLights = InScene<BoulleeMirrorLight>(scene);
             foreach (var (root, room, night, nightParts, swaps) in m_PendingVariants)
             {
                 Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
@@ -219,8 +220,6 @@ namespace NullSpace.EditorTools
                 variant.Configure(root.GetComponent<RoomShell>(), b, day.ToArray(),
                     nightParts, dayVolume, nv, nightGrade, centres.ToArray(), isNight.ToArray());
                 variant.ConfigureSwaps(swaps.Filters.ToArray(), swaps.Meshes.ToArray(), swaps.Materials.ToArray());
-                // C5M: only a hall whose main light belongs to its mirror keeps the moon off the main light at night
-                variant.ConfigureAmbientOnly(!night.Manifest.dynamic);
 
                 var tinted = new List<Renderer>();
                 var props = new List<string>();
@@ -253,6 +252,9 @@ namespace NullSpace.EditorTools
                 variant.ConfigureTints(tinted.ToArray(), props.ToArray(), dayTint.ToArray(), nightTint.ToArray());
                 BoulleeMirrorLight mirrorLight = mirrorLights.FirstOrDefault(m => m.Hall.Contains(b.center));
                 variant.ConfigureLights(mirrorLight, VariantMoonColour, VariantMoonIntensity, nightLight, probes);
+                // C5M: only a hall whose main light belongs to its mirror keeps the moon off the main light at night;
+                // #64: a static night look without a mirror light (S1, W1, W2, E1, D3) takes the moon like any night room
+                variant.ConfigureAmbientOnly(!night.Manifest.dynamic && mirrorLight != null);
                 made.Add(variant);
                 Debug.Log($"[BoulleeLevelStyle] {room.roomId}: day / night looks ({isNight.Count(n => n)} night door(s) of {isNight.Count}, " +
                           $"{tinted.Count} tinted, {swaps.Filters.Count} swapped, mirror light {(mirrorLight != null ? "yes" : "no")}, day grade {(dayVolume != null ? dayVolume.name : "none")})");
@@ -1212,6 +1214,11 @@ namespace NullSpace.EditorTools
         /// own "Sun"), an unsorted search took either, and a reference into another scene is saved as null.
         /// Throws unless there is exactly one.
         /// </summary>
+        /// <summary>#64: components of type <typeparamref name="T"/> in <paramref name="scene"/> only (inactive included),
+        /// in hierarchy order. Never a search over every open scene (see <see cref="MainLight"/>).</summary>
+        public static T[] InScene<T>(UnityEngine.SceneManagement.Scene scene) where T : Component =>
+            scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<T>(true)).ToArray();
+
         public static Light MainLight(UnityEngine.SceneManagement.Scene scene)
         {
             Light[] found = scene.GetRootGameObjects().SelectMany(g => g.GetComponents<Light>())

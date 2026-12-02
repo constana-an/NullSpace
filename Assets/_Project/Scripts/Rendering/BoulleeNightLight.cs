@@ -40,6 +40,15 @@ namespace NullSpace.Rendering
         Camera m_Camera;
 
         public bool Night => m_State == 1;
+        /// <summary>#64 scans: the light this rig drives and the values it writes / restores.</summary>
+        public Light MainLight => mainLight;
+        public Color MoonColour => moonColour;
+        public float MoonIntensity => moonIntensity;
+        public Vector3 MoonTravel => moonTravel;
+        public Color NightAmbientSky => ambientSky;
+        public Color DayColour => m_LightColour;
+        public float DayIntensity => m_LightIntensity;
+        public Quaternion DayRotation => m_LightRotation;
         /// <summary>Global shader float: 1 while the camera is in a night room (SHD_Boullee_Membrane's offline gauze).</summary>
         public static readonly int NightId = Shader.PropertyToID("_BoulleeNight");
 

@@ -58,6 +58,9 @@ namespace NullSpace.Rendering
         Camera m_Camera;
 
         public bool Night => m_Night;
+        public BoulleeMirrorLight MirrorLight => mirrorLight;
+        /// <summary>Whether the night light leaves the main light to this hall at night (only with a mirror light, #64).</summary>
+        public bool AmbientOnlyNight => ambientOnlyNight && mirrorLight != null;
         public string RoomId => room != null ? room.RoomId : null;
         public Bounds Hall => hall;
         /// <summary>The night grade for the through-view (x = EV, y = saturation, z = contrast factors, w = vignette).</summary>
@@ -116,7 +119,8 @@ namespace NullSpace.Rendering
             probes = probeCapture;
         }
 
-        /// <summary>C5M: false for a look without a mirror light (a run-time room): the night light keeps the moon there.</summary>
+        /// <summary>C5M: false for a look without a mirror light (a run-time room, or a static night look with no mirror
+        /// hall: S1, W1, W2, E1, D3): the night light keeps the moon there (#64).</summary>
         public void ConfigureAmbientOnly(bool on) => ambientOnlyNight = on;
 
         void Awake()
@@ -126,7 +130,7 @@ namespace NullSpace.Rendering
                 m_MirrorDayColour = mirrorLight.Colour;
                 m_MirrorDayIntensity = mirrorLight.Intensity;
             }
-            if (nightLight != null && ambientOnlyNight) nightLight.AmbientOnlyNight += InNightHall;
+            if (nightLight != null && AmbientOnlyNight) nightLight.AmbientOnlyNight += InNightHall;
             m_Tints = new Material[tinted.Length];
             for (int i = 0; i < tinted.Length; i++) m_Tints[i] = tinted[i] != null ? tinted[i].material : null;
             Apply(LevelTime.Level != null && LevelTime.LevelCurrent == TimeOfDay.Night);
@@ -136,7 +140,7 @@ namespace NullSpace.Rendering
         void OnDestroy()
         {
             LevelTime.LevelChanged -= OnLevelTimeChanged;
-            if (nightLight != null && ambientOnlyNight) nightLight.AmbientOnlyNight -= InNightHall;
+            if (nightLight != null && AmbientOnlyNight) nightLight.AmbientOnlyNight -= InNightHall;
             if (m_Applied) Apply(false);
         }
 
