@@ -433,7 +433,10 @@ Shader "NullSpace/SHD_Boullee_ShadowSurface"
                 // compose: shade = coverage of the slab (soft penumbra)
                 half a = _ShadowColor.a * shade;
                 // round 3: fragments: broken chunks of the slab with a mere ghost between them
-                a *= lerp(1.0h, lerp(0.12h, 0.75h, pieces), loose);
+                // B2 (night readability, c5-review-b1b2): at night every walkable cell is drawn as whole stone. H1's S_HNW
+                // stepping slab is walkable by design yet never joins two banks, and its see-through chunks read as glass
+                // over the pit; the broken lip (BridgeDash above) still says "not a bridge". By day nothing changes.
+                if (!night) a *= lerp(1.0h, lerp(0.12h, 0.75h, pieces), loose);
                 half4 col = half4(lerp(voidRgb, slab, saturate(a / max(a + voidA * (1.0 - a), 1e-4))), saturate(a + voidA * (1.0 - a)));
 
                 if (_PreviewOn > 0.5)
