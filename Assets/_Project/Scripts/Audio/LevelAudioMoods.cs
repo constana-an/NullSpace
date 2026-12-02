@@ -6,7 +6,7 @@ using UnityEngine;
 namespace NullSpace.Audio
 {
     /// <summary>One level's ambient-layer mood (S11 §6.3). Unset fields hold the baseline (S8C) values.</summary>
-    public readonly struct LevelAudioMood
+    public readonly struct LevelAudioMood : IEquatable<LevelAudioMood>
     {
         public readonly string LevelId;       // null = baseline (level not in the table, main menu, sandboxes)
         public readonly float DroneGain;      // 0..1, base level of the drone (baseline 0.5)
@@ -14,10 +14,13 @@ namespace NullSpace.Audio
         public readonly float WindGain;       // 0..1, base level of the wind bed (baseline 0.22)
         public readonly float WindCutoffHz;   // 400..2400, wind bed low-pass centre (baseline 420)
         public readonly float FadeInSeconds;  // >= 1, fade-in when the layers (re)start (baseline 2.5)
+        /// <summary>2026-12-02: the level's chamber score (<see cref="ChamberMusicDirector"/>); disabled = drone only.</summary>
+        public readonly ChamberMusicSpec Music;
 
         public LevelAudioMood(string levelId, float droneGain, float droneHz, float windGain, float windCutoffHz,
-            float fadeInSeconds)
+            float fadeInSeconds, ChamberMusicSpec music = default)
         {
+            Music = music;
             LevelId = levelId;
             DroneGain = droneGain;
             DroneHz = droneHz;
@@ -25,6 +28,17 @@ namespace NullSpace.Audio
             WindCutoffHz = windCutoffHz;
             FadeInSeconds = fadeInSeconds;
         }
+
+        public bool Equals(LevelAudioMood o) => LevelId == o.LevelId && DroneGain.Equals(o.DroneGain) && DroneHz.Equals(o.DroneHz)
+            && WindGain.Equals(o.WindGain) && WindCutoffHz.Equals(o.WindCutoffHz) && FadeInSeconds.Equals(o.FadeInSeconds)
+            && Music.Equals(o.Music);
+
+        public override bool Equals(object obj) => obj is LevelAudioMood other && Equals(other);
+
+        public override int GetHashCode() =>
+            HashCode.Combine(LevelId, DroneGain, DroneHz, WindGain, WindCutoffHz, FadeInSeconds, Music);
+
+        public override string ToString() => $"LevelAudioMood({LevelId ?? "baseline"}, music={(Music.Enabled ? "on" : "off")})";
 
         public static LevelAudioMood Baseline => new LevelAudioMood(null, LevelAudioMoods.DefaultDroneGain,
             LevelAudioMoods.DefaultDroneHz, LevelAudioMoods.DefaultWindGain, LevelAudioMoods.DefaultWindCutoffHz,
@@ -34,7 +48,12 @@ namespace NullSpace.Audio
     /// <summary>
     /// S11 §6.3 per-level audio mood table: <c>Resources/LevelAudioMoods.json</c>,
     /// <c>{"levels":[{"levelId":..., "droneGain", "droneHz", "windGain", "windCutoffHz", "fadeInSeconds"}]}</c>.
-    /// Every field but levelId may be omitted (= baseline). <see cref="Parse"/> is pure and throws
+    /// Every field but levelId may be omitted (= baseline).
+    /// 2026-12-02 chamber score keys (flat, still one object per level): <c>musicKey</c> ("C" … "B", flats allowed;
+    /// present = the level has a score), <c>musicMode</c> (major / lydian / mixolydian / dorian / aeolian /
+    /// pentatonic, default major), <c>musicTempo</c> (BPM 40–120, default 56), <c>musicInstruments</c>
+    /// ("piano+harp+cello", 1–4, first = lead, default that), <c>musicDensity</c> (0–1, default 0.4),
+    /// <c>musicGain</c> (0–1, default 0.5). Any other music key without <c>musicKey</c> is an error. <see cref="Parse"/> is pure and throws
     /// <see cref="FormatException"/> naming the level and key for unknown keys, out-of-range values, missing or
     /// duplicate ids. <see cref="For"/> reads the shipped table once (an invalid file logs an error and falls back to
     /// the baseline for every level).
@@ -47,7 +66,11 @@ namespace NullSpace.Audio
         public const float MinDroneHz = 40f, MaxDroneHz = 70f, MinWindCutoffHz = 400f, MaxWindCutoffHz = 2400f;
         public const float MinFadeInSeconds = 1f;
 
-        static readonly string[] s_Keys = { "levels", "levelId", "droneGain", "droneHz", "windGain", "windCutoffHz", "fadeInSeconds" };
+        public const string DefaultInstruments = "piano+harp+cello";
+        public const float DefaultMusicTempo = 56f, DefaultMusicDensity = 0.4f, DefaultMusicGain = 0.5f;
+
+        static readonly string[] s_Keys = { "levels", "levelId", "droneGain", "droneHz", "windGain", "windCutoffHz", "fadeInSeconds",
+            "musicKey", "musicMode", "musicTempo", "musicInstruments", "musicDensity", "musicGain" };
         static Dictionary<string, LevelAudioMood> s_Table;
 
         static readonly Regex s_Entry = new Regex(@"\{([^{}]*)\}");
@@ -94,11 +117,45 @@ namespace NullSpace.Audio
                     Field(id, "droneHz", values, DefaultDroneHz, MinDroneHz, MaxDroneHz),
                     Field(id, "windGain", values, DefaultWindGain, 0f, 1f),
                     Field(id, "windCutoffHz", values, DefaultWindCutoffHz, MinWindCutoffHz, MaxWindCutoffHz),
-                    Field(id, "fadeInSeconds", values, DefaultFadeInSeconds, MinFadeInSeconds, float.PositiveInfinity));
+                    Field(id, "fadeInSeconds", values, DefaultFadeInSeconds, MinFadeInSeconds, float.PositiveInfinity),
+                    Music(id, values));
             }
             if (s_Entry.Matches(body).Count == 0 && body.Trim().Length > 0)
                 throw new FormatException("LevelAudioMoods: \"levels\" must be an array of objects.");
             return table;
+        }
+
+        static ChamberMusicSpec Music(string levelId, Dictionary<string, string> values)
+        {
+            if (!values.TryGetValue("musicKey", out string rawKey))
+            {
+                foreach (string key in values.Keys)
+                    if (key.StartsWith("music", StringComparison.Ordinal))
+                        throw new FormatException($"LevelAudioMoods: {levelId}: \"{key}\" needs \"musicKey\" (the score is off without a key).");
+                return ChamberMusicSpec.None;
+            }
+            string keyName = Text(levelId, "musicKey", rawKey);
+            if (!ChamberScore.TryParseKey(keyName, out int tonic))
+                throw new FormatException($"LevelAudioMoods: {levelId}.musicKey = \"{keyName}\" is not a key (C, C#, Db … B).");
+            ChamberMode mode = ChamberMode.Major;
+            if (values.TryGetValue("musicMode", out string rawMode) && !ChamberScore.TryParseMode(Text(levelId, "musicMode", rawMode), out mode))
+                throw new FormatException($"LevelAudioMoods: {levelId}.musicMode = {rawMode} is not one of {string.Join(", ", Enum.GetNames(typeof(ChamberMode))).ToLowerInvariant()}.");
+            ChamberInstrument[] instruments;
+            string list = values.TryGetValue("musicInstruments", out string rawList) ? Text(levelId, "musicInstruments", rawList) : DefaultInstruments;
+            try { instruments = ChamberScore.ParseInstruments(list); }
+            catch (FormatException e) { throw new FormatException($"LevelAudioMoods: {levelId}.musicInstruments: {e.Message}."); }
+            return new ChamberMusicSpec(tonic, mode,
+                Field(levelId, "musicTempo", values, DefaultMusicTempo, ChamberScore.MinBpm, ChamberScore.MaxBpm),
+                instruments,
+                Field(levelId, "musicDensity", values, DefaultMusicDensity, 0f, 1f),
+                Field(levelId, "musicGain", values, DefaultMusicGain, 0f, 1f));
+        }
+
+        static string Text(string levelId, string key, string raw)
+        {
+            if (raw.Length < 2 || raw[0] != '"')
+                throw new FormatException($"LevelAudioMoods: {levelId}.{key} = {raw} must be a string.");
+            return raw.Substring(1, raw.Length - 2);
         }
 
         static float Field(string levelId, string key, Dictionary<string, string> values, float baseline, float min, float max)

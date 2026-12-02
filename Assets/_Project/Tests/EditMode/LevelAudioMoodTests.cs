@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 using NullSpace.Audio;
@@ -10,12 +11,11 @@ namespace NullSpace.Tests.EditMode
     public class LevelAudioMoodTests
     {
         const string TestLevel = "Level_04_Gravity";
-        static readonly string[] ExpectedIds =
-        {
-            "Level_01_Entry", "Level_02_Rotation", "Level_03_Connection",
-            "Level_04_Gravity", "Level_05_Recursion", "Level_06_Outside",
-            "Level_C4_School", "Level_C5_Monument"
-        };
+        // 2026-12-02: every chapter 1–3 level (chamber scores) plus the chapter 4 / 5 single levels.
+        static readonly string[] ExpectedIds = NullSpace.Core.Chapters.ById("ch1").Levels
+            .Concat(NullSpace.Core.Chapters.ById("ch2").Levels)
+            .Concat(NullSpace.Core.Chapters.ById("ch3").Levels)
+            .Concat(new[] { "Level_C4_School", "Level_C5_Monument" }).ToArray();
 
         static Dictionary<string, LevelAudioMood> ShippedTable() => LevelAudioMoods.Parse(
             File.ReadAllText(Path.Combine(Application.dataPath, "_Project/Resources/LevelAudioMoods.json")));

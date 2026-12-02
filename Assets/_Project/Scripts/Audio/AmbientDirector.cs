@@ -30,6 +30,8 @@ namespace NullSpace.Audio
         const int LoopCrossfade = SampleRate / 2; // 0.5 s synthesised past the loop end, crossfaded into the head
         const float EndingDuckSeconds = 2f;
         const float MenuSceneGainScale = 0.7f; // "main menu has a light ambient layer, quieter"
+        /// <summary>The drone under a ch1–3 chamber score: kept as atmosphere, quieter than the drone-only mix.</summary>
+        public const float ChamberDroneScale = 0.45f;
 
         public static AmbientDirector Instance => s_Instance != null ? s_Instance : Create();
         static AmbientDirector s_Instance;
@@ -159,6 +161,20 @@ namespace NullSpace.Audio
             m_IsNight = LevelTime.LevelCurrent == TimeOfDay.Night;
             ApplyMood();
             Resume();
+            EnsureChamberMusic(scene);
+        }
+
+        /// <summary>
+        /// 2026-12-02: a level whose mood has a chamber score (chapters 1–3) gets a <see cref="ChamberMusicDirector"/>
+        /// in its scene (destroyed with it). Chapters 4 / 5 keep their own directors, which the PuzzleDirector adds.
+        /// </summary>
+        void EnsureChamberMusic(Scene scene)
+        {
+            if (!m_Mood.Music.Enabled || m_IsMonument || m_IsSchool || !scene.IsValid()) return;
+            if (FindAnyObjectByType<ChamberMusicDirector>() != null) return;
+            var go = new GameObject("ChamberMusic");
+            SceneManager.MoveGameObjectToScene(go, scene);
+            go.AddComponent<ChamberMusicDirector>().Configure(m_Mood.LevelId, m_Mood.Music);
         }
 
         void ApplyMenuBackdropMood()
@@ -336,7 +352,8 @@ namespace NullSpace.Audio
             if (m_Music != null)
             {
                 m_Music.pitch = m_TimePitch;
-                float monumentSubScale = (m_IsMonument && MonumentMusicDirector.Active != null && MonumentMusicDirector.Active.isActiveAndEnabled) || (m_IsSchool && SchoolMusicDirector.Active != null && SchoolMusicDirector.Active.isActiveAndEnabled) ? 0.25f : 1f;
+                float monumentSubScale = (m_IsMonument && MonumentMusicDirector.Active != null && MonumentMusicDirector.Active.isActiveAndEnabled) || (m_IsSchool && SchoolMusicDirector.Active != null && SchoolMusicDirector.Active.isActiveAndEnabled) ? 0.25f
+                    : ChamberMusicDirector.Active != null && ChamberMusicDirector.Active.isActiveAndEnabled ? ChamberDroneScale : 1f;
                 m_Music.volume = m_Mood.DroneGain * m_ZoneDrone * monumentSubScale * level * m_MusicFade * AudioBus.Effective(AudioBusId.Music);
             }
             if (m_Wind != null)

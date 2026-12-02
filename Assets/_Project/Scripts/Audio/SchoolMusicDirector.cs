@@ -52,33 +52,6 @@ namespace NullSpace.Audio
             }
         }
 
-        struct ScheduledNote
-        {
-            public float Delay;
-            public SoundId Instrument;
-            public float BaseHz;
-            public float Ratio;
-            public float Gain;
-            public float Pan;
-            public float Attack;
-            public float Hold;
-            public float Release;
-        }
-
-        sealed class Voice
-        {
-            public AudioSource Source;
-            public float Age;
-            public float Attack;
-            public float Hold;
-            public float Release;
-            public float PeakGain;
-            public bool Active;
-            public float StealLeft;
-            public float StealFrom;
-            public float TotalDuration => Attack + Hold + Release;
-        }
-
         const int SampleRate = 44100;
         const int Channels = 2;
         const float LoopSeconds = 16f;
@@ -88,7 +61,6 @@ namespace NullSpace.Audio
         const float ChordInterval = 8.0f;
         const float BeatSeconds = 1.05f;
         const int VoicePoolSize = 12;
-        const float StealReleaseSeconds = 0.06f;
 
         const float PianoA3Hz = 220.00f, PianoA4Hz = 440.00f;
         const float HarpD4Hz = 291.50f, HarpA4Hz = 437.50f;
@@ -129,22 +101,15 @@ namespace NullSpace.Audio
         PlayerMotor m_Player;
         ChapterView m_ChapterCard;
 
-        AudioSource m_DeckA, m_DeckB;
-        AudioLowPassFilter m_FilterA, m_FilterB;
-        bool m_DeckAIsPrimary = true;
-        float m_Blend = 1f;
+        ChamberDecks m_Decks;
+        ChamberEngine m_Engine;
+        Func<AudioClip> m_PrimaryClip;
         PaletteId m_TargetPalette = PaletteId.AfternoonClassrooms;
         PaletteId m_PrimaryPalette = PaletteId.AfternoonClassrooms;
 
         readonly Dictionary<PaletteId, AudioClip> m_Palettes = new Dictionary<PaletteId, AudioClip>();
         readonly Dictionary<MotifKind, AudioClip> m_Motifs = new Dictionary<MotifKind, AudioClip>();
-        readonly List<Voice> m_Voices = new List<Voice>(VoicePoolSize);
-        readonly List<ScheduledNote> m_Queue = new List<ScheduledNote>(24);
         AudioSource m_MotifSource;
-
-        bool[] m_SlotFree;
-        float[] m_SlotAge;
-        bool[] m_SlotStealing;
 
         bool m_Paused;
         bool m_BaselineReady;
@@ -172,11 +137,12 @@ namespace NullSpace.Audio
         void Awake()
         {
             Active = this;
-            m_DeckA = CreateStereo("SchoolMusic_A", true, out m_FilterA);
-            m_DeckB = CreateStereo("SchoolMusic_B", true, out m_FilterB);
-            m_MotifSource = CreateStereo("SchoolMusic_Motif", false, out _);
-            for (int i = 0; i < VoicePoolSize; i++)
-                m_Voices.Add(new Voice { Source = CreateStereo($"SchoolChamber_{i:D2}", false, out _) });
+            // 2026-12-02: decks, voice pool and envelopes live in the shared ChamberEngine (same law as before: linear
+            // envelope, equal-power deck crossfade, 1900 Hz initial bed cutoff).
+            m_Decks = new ChamberDecks(transform, "SchoolMusic_", 1900f);
+            m_MotifSource = ChamberEngine.CreateStereo(transform, "SchoolMusic_Motif", false, 0f, out _);
+            m_Engine = ChamberEngine.CreateWithSources(transform, "SchoolChamber_", VoicePoolSize, ChamberEngine.EnvelopeShape.Linear);
+            m_PrimaryClip = () => GetPaletteClip(m_PrimaryPalette);
         }
 
         void Start()
@@ -206,29 +172,12 @@ namespace NullSpace.Audio
             m_ChordStep = 0;
             m_ChordTimer = 1.4f;
             m_PhraseTimer = 2.8f;
-            m_Queue.Clear();
             if (m_MotifSource != null) m_MotifSource.Stop();
-            foreach (Voice v in m_Voices)
-            {
-                v.Active = false;
-                v.StealLeft = 0f;
-                if (v.Source != null) v.Source.Stop();
-            }
+            m_Engine.StopAll();
         }
 
-        AudioSource CreateStereo(string goName, bool loop, out AudioLowPassFilter filter)
-        {
-            var go = new GameObject(goName);
-            go.transform.SetParent(transform, false);
-            var src = go.AddComponent<AudioSource>();
-            src.playOnAwake = false;
-            src.loop = loop;
-            src.spatialBlend = 0f;
-            src.volume = 0f;
-            filter = loop ? go.AddComponent<AudioLowPassFilter>() : null;
-            if (filter != null) filter.cutoffFrequency = 1900f;
-            return src;
-        }
+        /// <summary>The shared engine playing this score (tests).</summary>
+        public ChamberEngine Engine => m_Engine;
 
         void Update()
         {
@@ -314,8 +263,8 @@ namespace NullSpace.Audio
             m_CurrentGain = Mathf.MoveTowards(m_CurrentGain, HasChamberBank() ? 0.62f : 1f, dt * 0.45f);
             UpdateDecks(dt, bus * m_CurrentGain, zone, inYard);
             UpdateChamber(dt, bus, finishing, zone, lobbyLit, inYard);
-            UpdateQueue(dt);
-            UpdateVoices(dt, bus);
+            m_Engine.TickQueue(dt);
+            m_Engine.TickVoices(dt, bus);
         }
 
         void ResolveReferences(float dt)
@@ -342,17 +291,9 @@ namespace NullSpace.Audio
 
         void SetPaused(bool paused)
         {
-            TogglePause(m_DeckA, paused);
-            TogglePause(m_DeckB, paused);
-            TogglePause(m_MotifSource, paused);
-            foreach (Voice v in m_Voices) TogglePause(v.Source, paused);
-        }
-
-        static void TogglePause(AudioSource src, bool paused)
-        {
-            if (src == null) return;
-            if (paused && src.isPlaying) src.Pause();
-            else if (!paused) src.UnPause();
+            m_Decks.SetPaused(paused);
+            ChamberEngine.TogglePause(m_MotifSource, paused);
+            m_Engine.SetPaused(paused);
         }
 
         static PaletteId SelectPalette(string zone, string roomId, bool lobbyLit, bool inYard)
@@ -367,30 +308,14 @@ namespace NullSpace.Audio
 
         void StartCrossfade(PaletteId target)
         {
-            AudioSource incoming = m_DeckAIsPrimary ? m_DeckB : m_DeckA;
-            AudioClip clip = GetPaletteClip(target);
-            if (incoming.clip != clip) incoming.clip = clip;
-            if (!incoming.isPlaying) incoming.Play();
-            m_DeckAIsPrimary = !m_DeckAIsPrimary;
+            m_Decks.Crossfade(GetPaletteClip(target));
             m_PrimaryPalette = target;
-            m_Blend = 0f;
         }
 
         void UpdateDecks(float dt, float targetBedBus, string zone, bool inYard)
         {
-            if (m_DeckA.clip == null)
-            {
-                m_DeckA.clip = GetPaletteClip(m_PrimaryPalette);
-                m_DeckA.Play();
-            }
-            m_Blend = Mathf.MoveTowards(m_Blend, 1f, dt / CrossfadeSeconds);
-            float primaryW = Mathf.Sin(m_Blend * Mathf.PI * 0.5f);
-            float secondaryW = Mathf.Cos(m_Blend * Mathf.PI * 0.5f);
-            m_DeckA.volume = (m_DeckAIsPrimary ? primaryW : secondaryW) * targetBedBus;
-            m_DeckB.volume = (m_DeckAIsPrimary ? secondaryW : primaryW) * targetBedBus;
             float cutoff = inYard ? 3200f : (zone == "D" ? 1150f : 1950f);
-            if (m_FilterA != null) m_FilterA.cutoffFrequency = Mathf.MoveTowards(m_FilterA.cutoffFrequency, cutoff, dt * 800f);
-            if (m_FilterB != null) m_FilterB.cutoffFrequency = Mathf.MoveTowards(m_FilterB.cutoffFrequency, cutoff, dt * 800f);
+            m_Decks.Tick(dt, targetBedBus, cutoff, CrossfadeSeconds, m_PrimaryClip);
         }
 
         static bool HasChamberBank() =>
@@ -497,120 +422,11 @@ namespace NullSpace.Audio
             m_MotifSource.PlayOneShot(clip);
         }
 
-        void QueueVoice(float delay, SoundId instrument, float baseHz, float targetHz, float gain, float pan, float attack, float hold, float release)
-        {
-            m_Queue.Add(new ScheduledNote
-            {
-                Delay = Mathf.Max(0f, delay),
-                Instrument = instrument,
-                BaseHz = baseHz,
-                Ratio = baseHz <= 1.01f ? targetHz : targetHz / baseHz,
-                Gain = gain,
-                Pan = pan,
-                Attack = attack,
-                Hold = hold,
-                Release = release,
-            });
-        }
+        void QueueVoice(float delay, SoundId instrument, float baseHz, float targetHz, float gain, float pan, float attack, float hold, float release) =>
+            m_Engine.Queue(delay, instrument, baseHz, targetHz, gain, pan, attack, hold, release);
 
-        void UpdateQueue(float dt)
-        {
-            for (int i = m_Queue.Count - 1; i >= 0; i--)
-            {
-                ScheduledNote n = m_Queue[i];
-                n.Delay -= dt;
-                if (n.Delay <= 0f)
-                {
-                    if (SpawnVoice(n.Instrument, n.Ratio, n.Gain, n.Pan, n.Attack, n.Hold, n.Release))
-                        m_Queue.RemoveAt(i);
-                    else
-                    {
-                        n.Delay = StealReleaseSeconds;
-                        m_Queue[i] = n;
-                    }
-                }
-                else m_Queue[i] = n;
-            }
-        }
-
-        void SpawnOrWait(SoundId id, float ratio, float gain, float pan, float attack, float hold, float release)
-        {
-            if (SpawnVoice(id, ratio, gain, pan, attack, hold, release)) return;
-            m_Queue.Add(new ScheduledNote
-            {
-                Delay = StealReleaseSeconds, Instrument = id, BaseHz = 1f, Ratio = ratio,
-                Gain = gain, Pan = pan, Attack = attack, Hold = hold, Release = release,
-            });
-        }
-
-        bool SpawnVoice(SoundId id, float pitchRatio, float gain, float pan, float attack, float hold, float release)
-        {
-            AudioClip clip = SoundBank.Pick(id);
-            if (clip == null) return true;
-            Voice slot = AcquireSlot();
-            if (slot == null) return false;
-            if (slot.Source == null) return true;
-
-            float pitch = Mathf.Clamp(pitchRatio, 0.55f, 1.85f);
-            float usable = clip.length / Mathf.Max(0.55f, pitch);
-            float scale = usable < attack + hold + release ? usable / Mathf.Max(0.5f, attack + hold + release) : 1f;
-
-            slot.Age = 0f;
-            slot.Attack = attack * scale;
-            slot.Hold = hold * scale;
-            slot.Release = release * scale;
-            slot.PeakGain = gain;
-            slot.Active = true;
-            slot.Source.Stop();
-            slot.Source.clip = clip;
-            slot.Source.pitch = pitch;
-            slot.Source.panStereo = Mathf.Clamp(pan, -0.7f, 0.7f);
-            slot.Source.volume = 0f;
-            slot.Source.Play();
-            return true;
-        }
-
-        Voice AcquireSlot()
-        {
-            int n = m_Voices.Count;
-            if (m_SlotFree == null || m_SlotFree.Length != n) { m_SlotFree = new bool[n]; m_SlotAge = new float[n]; m_SlotStealing = new bool[n]; }
-            for (int i = 0; i < n; i++)
-            {
-                Voice v = m_Voices[i];
-                m_SlotFree[i] = !v.Active || (v.Source != null && !v.Source.isPlaying && v.Age > 0.05f);
-                m_SlotAge[i] = v.Age;
-                m_SlotStealing[i] = v.StealLeft > 0f;
-            }
-            int pick = MonumentMusicDirector.ChooseVoiceSlot(m_SlotFree, m_SlotAge, m_SlotStealing, out bool steal);
-            if (pick < 0) return null;
-            Voice slot = m_Voices[pick];
-            if (!steal) { slot.StealLeft = 0f; return slot; }
-            slot.StealFrom = slot.Source != null ? slot.Source.volume : 0f;
-            slot.StealLeft = StealReleaseSeconds;
-            return null;
-        }
-
-        void UpdateVoices(float dt, float bus)
-        {
-            foreach (Voice v in m_Voices)
-            {
-                if (!v.Active || v.Source == null) continue;
-                v.Age += dt;
-                if (v.StealLeft > 0f)
-                {
-                    v.StealLeft -= dt;
-                    if (v.StealLeft <= 0f) { v.StealLeft = 0f; v.Active = false; v.Source.volume = 0f; v.Source.Stop(); }
-                    else v.Source.volume = v.StealFrom * (v.StealLeft / StealReleaseSeconds);
-                    continue;
-                }
-                float total = v.TotalDuration;
-                if (v.Age >= total || !v.Source.isPlaying) { v.Active = false; v.Source.volume = 0f; v.Source.Stop(); continue; }
-                float env = v.Age < v.Attack ? (v.Attack > 0.001f ? v.Age / v.Attack : 1f)
-                    : v.Age < v.Attack + v.Hold ? 1f
-                    : 1f - Mathf.Clamp01((v.Age - v.Attack - v.Hold) / Mathf.Max(0.001f, v.Release));
-                v.Source.volume = env * v.PeakGain * bus;
-            }
-        }
+        void SpawnOrWait(SoundId id, float ratio, float gain, float pan, float attack, float hold, float release) =>
+            m_Engine.SpawnOrWait(id, ratio, gain, pan, attack, hold, release);
 
         AudioClip GetPaletteClip(PaletteId id)
         {

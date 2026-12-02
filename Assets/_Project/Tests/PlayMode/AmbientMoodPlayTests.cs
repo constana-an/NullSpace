@@ -155,5 +155,34 @@ namespace NullSpace.Tests.PlayMode
                 CollectionAssert.AreEqual(clips, current.Select(s => s.clip).ToArray(), "reset keeps the current loops");
             }
         }
+
+        /// <summary>
+        /// 2026-12-02: a chapter 1–3 level gets the JSON-driven chamber score (scene-scoped, configured from its mood row),
+        /// plays its opening motif through real voices, and the chapter 4 level keeps its own director instead.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Chapter1And3Levels_GetTheirChamberScore_Chapter4KeepsSchoolDirector()
+        {
+            Dictionary<string, LevelAudioMood> moods = ShippedTable();
+            foreach (string level in new[] { "Level_05_Recursion", Chapters.ById("ch3").Levels[0] })
+            {
+                yield return LoadMoodScene(level);
+                ChamberMusicDirector chamber = ChamberMusicDirector.Active;
+                Assert.IsNotNull(chamber, level + ": chamber director created");
+                Assert.AreEqual(level, chamber.LevelId);
+                Assert.AreEqual(moods[level].Music, chamber.Spec, level + ": spec from the mood row");
+                Assert.AreEqual(SceneManager.GetActiveScene(), chamber.gameObject.scene, "dies with the level scene");
+                Assert.AreEqual(1, Object.FindObjectsByType<ChamberMusicDirector>(FindObjectsSortMode.None).Length);
+                // The opening waits for a chapter card (ch3 T1 opens its chapter), then ~1.4 s.
+                yield return WaitUntil(() => chamber.LastMotif == "Opening", 12f);
+                Assert.AreEqual("Opening", chamber.LastMotif, level + ": opening motif");
+                Assert.Greater(chamber.Engine.ActiveVoices + chamber.Engine.QueuedNotes, 0, level + ": sampled notes in flight");
+            }
+            yield return LoadMoodScene("Level_C4_School");
+            yield return WaitSeconds(0.5f);
+            Assert.IsNull(ChamberMusicDirector.Active, "chapter 4 has no chamber score");
+            Assert.AreEqual(0, Object.FindObjectsByType<ChamberMusicDirector>(FindObjectsSortMode.None).Length);
+            Assert.IsNotNull(Object.FindAnyObjectByType<SchoolMusicDirector>(), "chapter 4 keeps its own director");
+        }
     }
 }

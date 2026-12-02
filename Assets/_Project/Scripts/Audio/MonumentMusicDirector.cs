@@ -72,35 +72,6 @@ namespace NullSpace.Audio
             }
         }
 
-        struct ScheduledNote
-        {
-            public float Delay;
-            public SoundId Instrument;
-            public float BaseHz;
-            public float TargetHz;
-            public float Gain;
-            public float Pan;
-            public float Attack;
-            public float Hold;
-            public float Release;
-        }
-
-        sealed class ChamberVoice
-        {
-            public AudioSource Source;
-            public float Age;
-            public float Attack;
-            public float Hold;
-            public float Release;
-            public float PeakGain;
-            public bool Active;
-            /// <summary>Being stolen: fading from <see cref="StealFrom"/> to silence over the seconds left (P1-3).</summary>
-            public float StealLeft;
-            public float StealFrom;
-
-            public float TotalDuration => Attack + Hold + Release;
-        }
-
         const int SampleRate = 44100;
         const int Channels = 2;
         const float LoopSeconds = 16f;
@@ -114,7 +85,7 @@ namespace NullSpace.Audio
         /// c5-p0 P1-3: a full pool no longer cuts its oldest voice dead (Stop() under a sounding note = a click). The oldest
         /// sounding voice gets this short release instead, and the new note waits that long in the queue for the slot.
         /// </summary>
-        public const float StealReleaseSeconds = 0.06f;
+        public const float StealReleaseSeconds = ChamberEngine.DefaultStealReleaseSeconds;
 
         // Measured fundamental frequencies of the installed VSCO-2-CE clips
         const float PianoA3Hz = 220.00f;
@@ -132,10 +103,9 @@ namespace NullSpace.Audio
         readonly Dictionary<PaletteId, AudioClip> m_Palettes = new Dictionary<PaletteId, AudioClip>();
         readonly Dictionary<MotifKind, AudioClip> m_Motifs = new Dictionary<MotifKind, AudioClip>();
         readonly List<AudioClip> m_BloomClips = new List<AudioClip>();
-        readonly List<ChamberVoice> m_Voices = new List<ChamberVoice>(VoicePoolSize);
-        bool[] m_SlotFree, m_SlotStealing;   // AcquireVoiceSlot scratch (no allocation per note)
-        float[] m_SlotAge;
-        readonly List<ScheduledNote> m_NoteQueue = new List<ScheduledNote>(16);
+        /// <summary>2026-12-02: voice pool, note queue and envelopes live in the shared engine (SmoothStep law, as before).</summary>
+        ChamberEngine m_Engine;
+        public ChamberEngine Engine => m_Engine;
 
         AudioSource m_DeckA, m_DeckB, m_BloomSource, m_MotifSource;
         AudioLowPassFilter m_FilterA, m_FilterB;
@@ -182,11 +152,7 @@ namespace NullSpace.Audio
             m_DeckB = CreateStereoSource("MonumentMusic_B", loop: true, out m_FilterB);
             m_BloomSource = CreateStereoSource("MonumentMusic_Bloom", loop: false, out _);
             m_MotifSource = CreateStereoSource("MonumentMusic_Motif", loop: false, out _);
-            for (int i = 0; i < VoicePoolSize; i++)
-            {
-                AudioSource v = CreateStereoSource($"MonumentChamber_{i:D2}", loop: false, out _);
-                m_Voices.Add(new ChamberVoice { Source = v });
-            }
+            m_Engine = ChamberEngine.CreateWithSources(transform, "MonumentChamber_", VoicePoolSize, ChamberEngine.EnvelopeShape.SmoothStep);
             NightDirector.StarLit += OnStarLit;
             NightDirector.NightFell += OnNightFell;
             BoulleeNightFinale.ReachedSarcophagus += OnFinaleReachedSarcophagus;
@@ -197,7 +163,7 @@ namespace NullSpace.Audio
         void OnFinaleReachedSarcophagus(BoulleeNightFinale _)
         {
             NightCadenceCount++;
-            m_NoteQueue.Clear(); // the cadence is the music now: no leftover phrase notes under it
+            m_Engine.ClearQueue(); // the cadence is the music now: no leftover phrase notes under it
             PlayMotif(MotifKind.NightCadence, 0.38f);
         }
 
@@ -207,19 +173,8 @@ namespace NullSpace.Audio
             if (m_Puzzle != null) m_Puzzle.PuzzleReset += OnPuzzleReset;
         }
 
-        AudioSource CreateStereoSource(string goName, bool loop, out AudioLowPassFilter filter)
-        {
-            var go = new GameObject(goName);
-            go.transform.SetParent(transform, false);
-            var src = go.AddComponent<AudioSource>();
-            src.playOnAwake = false;
-            src.loop = loop;
-            src.spatialBlend = 0f;
-            src.volume = 0f;
-            filter = loop ? go.AddComponent<AudioLowPassFilter>() : null;
-            if (filter != null) filter.cutoffFrequency = 1800f;
-            return src;
-        }
+        AudioSource CreateStereoSource(string goName, bool loop, out AudioLowPassFilter filter) =>
+            ChamberEngine.CreateStereo(transform, goName, loop, 1800f, out filter);
 
         void OnDestroy()
         {
@@ -248,15 +203,9 @@ namespace NullSpace.Audio
             m_ChordStep = 0;
             m_ChordTimer = 0.6f;
             m_PhraseTimer = 3.2f;
-            m_NoteQueue.Clear();
             if (m_MotifSource != null && m_MotifSource.isPlaying) m_MotifSource.Stop();
             if (m_BloomSource != null && m_BloomSource.isPlaying) m_BloomSource.Stop();
-            foreach (ChamberVoice v in m_Voices)
-            {
-                v.Active = false;
-                v.StealLeft = 0f;
-                if (v.Source != null && v.Source.isPlaying) v.Source.Stop();
-            }
+            m_Engine.StopAll();
         }
 
         void OnStarLit(string _, int count, int total)
@@ -276,7 +225,7 @@ namespace NullSpace.Audio
             m_NightfallBreath = 3.5f;
             m_ChordStep = 0;
             m_ChordTimer = 1.4f;
-            m_NoteQueue.Clear();
+            m_Engine.ClearQueue();
             PlayMotif(MotifKind.NightfallPrelude, 0.34f);
         }
 
@@ -353,8 +302,9 @@ namespace NullSpace.Audio
             if (m_MotifSource != null && m_MotifSource.isPlaying)
                 m_MotifSource.volume = m_MotifLevel * bus;
 
-            UpdateScheduledNotes(dt, bus);
-            UpdateChamberVoices(dt, bus, m_PitchMod);
+            m_Engine.PitchMod = m_PitchMod;
+            m_Engine.TickQueue(dt);
+            m_Engine.TickVoices(dt, bus);
             UpdateChamberHarmonyAndPhrases(dt, desired, zone, roomId, latched, night, bus, hasChamber);
             UpdateBlooms(dt, zone, latched, night, bus, hasChamber);
         }
@@ -621,170 +571,16 @@ namespace NullSpace.Audio
             SpawnOrWait(id, targetHz / refHz, gain, pan, attack: 2.2f, hold: 2.4f, release: 2.2f);
         }
 
-        void QueueVoice(float delay, SoundId instrument, float baseHz, float targetHz, float gain, float pan, float attack, float hold, float release)
-        {
-            float ratio = baseHz <= 1.01f ? targetHz : targetHz / baseHz;
-            m_NoteQueue.Add(new ScheduledNote
-            {
-                Delay = Mathf.Max(0f, delay),
-                Instrument = instrument,
-                BaseHz = baseHz,
-                TargetHz = ratio,
-                Gain = gain,
-                Pan = pan,
-                Attack = attack,
-                Hold = hold,
-                Release = release,
-            });
-        }
-
-        void UpdateScheduledNotes(float dt, float bus)
-        {
-            for (int i = m_NoteQueue.Count - 1; i >= 0; i--)
-            {
-                ScheduledNote n = m_NoteQueue[i];
-                n.Delay -= dt;
-                if (n.Delay <= 0f)
-                {
-                    if (SpawnChamberVoice(n.Instrument, n.TargetHz, n.Gain, n.Pan, n.Attack, n.Hold, n.Release, bus))
-                        m_NoteQueue.RemoveAt(i);
-                    else
-                    {
-                        n.Delay = StealReleaseSeconds; // a voice is being released for it: try again then
-                        m_NoteQueue[i] = n;
-                    }
-                }
-                else
-                {
-                    m_NoteQueue[i] = n;
-                }
-            }
-        }
-
-        /// <summary>
-        /// Starts the note in a free voice. With the pool full it starts a short release on the oldest sounding voice
-        /// and returns false: the caller keeps the note and tries again after <see cref="StealReleaseSeconds"/> (direct
-        /// calls queue it themselves). True when the note started or can never start (no clip).
-        /// </summary>
-        bool SpawnChamberVoice(SoundId id, float pitchRatio, float gain, float pan, float attack, float hold, float release, float bus = -1f)
-        {
-            AudioClip clip = SoundBank.Pick(id);
-            if (clip == null) return true;
-            ChamberVoice slot = AcquireVoiceSlot();
-            if (slot == null) return false;
-            if (slot.Source == null) return true;
-
-            float pitch = Mathf.Clamp(pitchRatio * m_PitchMod, 0.55f, 1.85f);
-            float usableClipSec = clip.length / Mathf.Max(0.55f, pitch);
-            float scale = usableClipSec < attack + hold + release ? usableClipSec / Mathf.Max(0.5f, attack + hold + release) : 1f;
-
-            slot.Age = 0f;
-            slot.Attack = attack * scale;
-            slot.Hold = hold * scale;
-            slot.Release = release * scale;
-            slot.PeakGain = gain;
-            slot.Active = true;
-
-            slot.Source.Stop();
-            slot.Source.clip = clip;
-            slot.Source.pitch = pitch;
-            slot.Source.panStereo = Mathf.Clamp(pan, -0.7f, 0.7f);
-            slot.Source.volume = 0f;
-            slot.Source.Play();
-            return true;
-        }
+        void QueueVoice(float delay, SoundId instrument, float baseHz, float targetHz, float gain, float pan, float attack, float hold, float release) =>
+            m_Engine.Queue(delay, instrument, baseHz, targetHz, gain, pan, attack, hold, release);
 
         /// <summary>A direct (unqueued) note: started now, or queued for when its stolen voice has faded.</summary>
-        void SpawnOrWait(SoundId id, float pitchRatio, float gain, float pan, float attack, float hold, float release)
-        {
-            if (SpawnChamberVoice(id, pitchRatio, gain, pan, attack, hold, release)) return;
-            m_NoteQueue.Add(new ScheduledNote
-            {
-                Delay = StealReleaseSeconds, Instrument = id, BaseHz = 1f, TargetHz = pitchRatio,
-                Gain = gain, Pan = pan, Attack = attack, Hold = hold, Release = release,
-            });
-        }
+        void SpawnOrWait(SoundId id, float pitchRatio, float gain, float pan, float attack, float hold, float release) =>
+            m_Engine.SpawnOrWait(id, pitchRatio, gain, pan, attack, hold, release);
 
-        /// <summary>
-        /// The slot a new note may use now: a free one, or null after starting a short release on the oldest sounding
-        /// voice that is not already releasing (the note waits for it).
-        /// </summary>
-        ChamberVoice AcquireVoiceSlot()
-        {
-            int n = m_Voices.Count;
-            if (m_SlotFree == null || m_SlotFree.Length != n) { m_SlotFree = new bool[n]; m_SlotAge = new float[n]; m_SlotStealing = new bool[n]; }
-            bool[] free = m_SlotFree, stealing = m_SlotStealing;
-            float[] ages = m_SlotAge;
-            for (int i = 0; i < n; i++)
-            {
-                ChamberVoice v = m_Voices[i];
-                free[i] = !v.Active || (v.Source != null && !v.Source.isPlaying && v.Age > 0.05f);
-                ages[i] = v.Age;
-                stealing[i] = v.StealLeft > 0f;
-            }
-            int pick = ChooseVoiceSlot(free, ages, stealing, out bool steal);
-            if (pick < 0) return null;
-            ChamberVoice slot = m_Voices[pick];
-            if (!steal) { slot.StealLeft = 0f; return slot; }
-            slot.StealFrom = slot.Source != null ? slot.Source.volume : 0f;
-            slot.StealLeft = StealReleaseSeconds;
-            return null;
-        }
-
-        /// <summary>
-        /// Pure slot choice (EditMode-tested): the first free slot (steal = false); otherwise the oldest slot that is not
-        /// already being released (steal = true); −1 when every slot is already releasing.
-        /// </summary>
-        public static int ChooseVoiceSlot(bool[] free, float[] ages, bool[] stealing, out bool steal)
-        {
-            steal = false;
-            for (int i = 0; i < free.Length; i++) if (free[i]) return i;
-            int oldest = -1;
-            float maxAge = -1f;
-            for (int i = 0; i < free.Length; i++)
-                if (!stealing[i] && ages[i] > maxAge) { maxAge = ages[i]; oldest = i; }
-            steal = oldest >= 0;
-            return oldest;
-        }
-
-        void UpdateChamberVoices(float dt, float bus, float pitchMod)
-        {
-            foreach (ChamberVoice v in m_Voices)
-            {
-                if (!v.Active || v.Source == null) continue;
-                v.Age += dt;
-                if (v.StealLeft > 0f)
-                {
-                    v.StealLeft -= dt;
-                    if (v.StealLeft <= 0f)
-                    {
-                        v.StealLeft = 0f;
-                        v.Active = false;
-                        v.Source.volume = 0f;
-                        if (v.Source.isPlaying) v.Source.Stop();
-                    }
-                    else v.Source.volume = v.StealFrom * (v.StealLeft / StealReleaseSeconds);
-                    continue;
-                }
-                float total = v.TotalDuration;
-                if (v.Age >= total || !v.Source.isPlaying)
-                {
-                    v.Active = false;
-                    v.Source.volume = 0f;
-                    if (v.Source.isPlaying) v.Source.Stop();
-                    continue;
-                }
-                float env;
-                if (v.Age < v.Attack)
-                    env = v.Attack > 0.001f ? v.Age / v.Attack : 1f;
-                else if (v.Age < v.Attack + v.Hold)
-                    env = 1f;
-                else
-                    env = v.Release > 0.001f ? Mathf.Clamp01(1f - (v.Age - v.Attack - v.Hold) / v.Release) : 0f;
-
-                v.Source.volume = v.PeakGain * Mathf.SmoothStep(0f, 1f, env) * bus;
-            }
-        }
+        /// <summary>Pure slot choice (EditMode-tested); see <see cref="ChamberEngine.ChooseVoiceSlot"/>.</summary>
+        public static int ChooseVoiceSlot(bool[] free, float[] ages, bool[] stealing, out bool steal) =>
+            ChamberEngine.ChooseVoiceSlot(free, ages, stealing, out steal);
 
         // Chord tables are static: GetProgression runs every frame and must not allocate (2026-11-30 audio review).
         static readonly ChordSpec[] s_Prelude =
@@ -879,18 +675,11 @@ namespace NullSpace.Audio
         {
             if (paused == m_Paused) return;
             m_Paused = paused;
-            TogglePause(m_DeckA, paused);
-            TogglePause(m_DeckB, paused);
-            TogglePause(m_BloomSource, paused);
-            TogglePause(m_MotifSource, paused);
-            foreach (ChamberVoice v in m_Voices) TogglePause(v.Source, paused);
-        }
-
-        static void TogglePause(AudioSource src, bool paused)
-        {
-            if (src == null) return;
-            if (paused && src.isPlaying) src.Pause();
-            else if (!paused) src.UnPause();
+            ChamberEngine.TogglePause(m_DeckA, paused);
+            ChamberEngine.TogglePause(m_DeckB, paused);
+            ChamberEngine.TogglePause(m_BloomSource, paused);
+            ChamberEngine.TogglePause(m_MotifSource, paused);
+            m_Engine.SetPaused(paused);
         }
 
         // Not `??`: a missing component can be Unity's fake-null object in the Editor, which `??` does not treat as null.
