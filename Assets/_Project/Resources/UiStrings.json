@@ -435,7 +435,7 @@
     {"key": "school.memory.flag", "en": "FLAGPOLE HALYARD", "zh": "升旗台旗绳"},
     {"key": "chapter.returnToHall.school", "en": "BACK TO CAMPUS · KEEP EXPLORING", "zh": "回教学楼继续探索"},
     {"key": "toast.returnedToHall.school", "en": "Back in the main hall. Every solved floor stays open—explore the classrooms and campus stars.", "zh": "回到一楼大厅。整栋教学楼已全部贯通，继续探索各层教室与校园星标吧。"},
-    {"key": "school.shaft.hub", "en": "The shaft connects all storeys: head to 3F for the North Wing or 2F for the Lecture Theatre in any order.", "zh": "竖井连通各楼层：三楼（连廊北楼）与二楼（阶梯教室）可按任意顺序推进。"},
+    {"key": "school.shaft.hub", "en": "The shaft links every storey—check each floor indicator and follow the sunlight down where it stops.", "zh": "竖井连通各楼层——先看门边与光带指示，沿着上方停住的光束层层往下打通。"},
     {"key": "school.lobby.awaitingLight", "en": "Main hall awaits sunlight through the west upper window from the Lecture Theatre.", "zh": "大厅感应板正等待高处西窗的光束——需从阶梯教室把天窗光引过来。"},
     {"key": "school.cube.decoy", "en": "The ceiling hole faces up, but it is off-axis under 304's grille—align both the top and east holes.", "zh": "顶孔虽已朝上，但尚未对准304光栅与东侧大厅内窗，还需同时校对双孔朝向。"},
     {"key": "school.prop.bell.ring", "en": "RING DISMISSAL BELL", "zh": "敲响放学铃"},

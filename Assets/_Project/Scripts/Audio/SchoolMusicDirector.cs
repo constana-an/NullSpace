@@ -163,6 +163,11 @@ namespace NullSpace.Audio
         float m_FindCooldown;
         float m_CurrentGain;
         float m_OutroDuck = 1f;
+        float m_BellDuckLeft;
+        float m_BellGain = 1f;
+
+        /// <summary>Leaves sonic headroom around the Lobby dismissal bell when the player rings it.</summary>
+        public void NotifyBellRung() => m_BellDuckLeft = 2.6f;
 
         void Awake()
         {
@@ -253,6 +258,8 @@ namespace NullSpace.Audio
 
             bool finishing = m_Puzzle != null && m_Puzzle.State is PuzzleState.Completing or PuzzleState.Complete or PuzzleState.Ending;
             m_OutroDuck = Mathf.MoveTowards(m_OutroDuck, finishing ? 0.14f : 1f, dt * 1.4f);
+            if (m_BellDuckLeft > 0f) m_BellDuckLeft = Mathf.Max(0f, m_BellDuckLeft - dt);
+            m_BellGain = Mathf.MoveTowards(m_BellGain, m_BellDuckLeft > 0f ? 0.36f : 1f, dt * (m_BellDuckLeft > 0f ? 4.5f : 0.75f));
 
             if (!m_BaselineReady)
             {
@@ -279,14 +286,17 @@ namespace NullSpace.Audio
                 {
                     m_LobbyLitSeen = true;
                     m_LastReachedCount = reached;
-                    PlayMotif(MotifKind.LobbyLit, 0.34f);
+                    // Give the dismissal bell room: warm breath + space instead of colliding tubular bells.
+                    m_BellDuckLeft = 3.2f;
+                    m_PhraseTimer = Mathf.Max(m_PhraseTimer, 4.5f);
+                    PlayMotif(MotifKind.LobbyLit, 0.28f);
                 }
                 else if (reached > m_LastReachedCount)
                 {
                     m_LastReachedCount = reached;
                     PlayMotif(MotifKind.SunlightMilestone, 0.25f);
                 }
-                if (inYard && !m_YardEntered)
+                if (roomId == "Room_YARD" && !m_YardEntered)
                 {
                     m_YardEntered = true;
                     PlayMotif(MotifKind.YardArrival, 0.30f);
@@ -300,7 +310,7 @@ namespace NullSpace.Audio
                 StartCrossfade(desired);
             }
 
-            float bus = AudioBus.Effective(AudioBusId.Music) * MasterLevel * m_OutroDuck;
+            float bus = AudioBus.Effective(AudioBusId.Music) * MasterLevel * m_OutroDuck * m_BellGain;
             m_CurrentGain = Mathf.MoveTowards(m_CurrentGain, HasChamberBank() ? 0.62f : 1f, dt * 0.45f);
             UpdateDecks(dt, bus * m_CurrentGain, zone, inYard);
             UpdateChamber(dt, bus, finishing, zone, lobbyLit, inYard);
@@ -470,11 +480,9 @@ namespace NullSpace.Audio
                         QueueVoice(0.35f, SoundId.MonumentHarpA4, HarpA4Hz, 523.25f, 0.24f, 0.16f, 0.02f, 3.0f, 1.2f);
                         return;
                     case MotifKind.LobbyLit:
-                        QueueVoice(0.00f, SoundId.MonumentCelloD2, CelloD2Hz, 87.31f, 0.22f, -0.1f, 1.4f, 2.8f, 2.0f);
-                        QueueVoice(0.08f, SoundId.MonumentTubularBell, BellG4Hz, 349.23f, 0.24f, 0f, 0.01f, 3.6f, 1.4f);
-                        QueueVoice(0.45f, SoundId.MonumentPianoA4, PianoA4Hz, 440.00f, 0.28f, -0.18f, 0.015f, 3.2f, 1.2f);
-                        QueueVoice(0.95f, SoundId.MonumentHarpA4, HarpA4Hz, 523.25f, 0.28f, 0.20f, 0.02f, 3.6f, 1.4f);
-                        QueueVoice(1.50f, SoundId.MonumentPianoA4, PianoA4Hz, 659.25f, 0.26f, 0.10f, 0.02f, 3.8f, 1.5f);
+                        // Warm low cello swell + single quiet harp fifth, holding back bell overtones for the player's dismissal bell.
+                        QueueVoice(0.00f, SoundId.MonumentCelloD2, CelloD2Hz, 87.31f, 0.24f, -0.1f, 1.2f, 2.6f, 2.0f);
+                        QueueVoice(0.55f, SoundId.MonumentHarpA4, HarpA4Hz, 523.25f, 0.20f, 0.16f, 0.02f, 3.0f, 1.4f);
                         return;
                     case MotifKind.YardArrival:
                         QueueVoice(0.00f, SoundId.MonumentHarpA4, HarpA4Hz, 440.00f, 0.24f, -0.22f, 0.02f, 2.8f, 1.2f);

@@ -81,9 +81,29 @@ namespace NullSpace.Puzzles
             Coda = MonumentNightHall, CodaCutAt = CutSeconds + GlideSeconds + CodaDipSeconds,
         };
 
+        /// <summary>
+        /// Chapter 4 school outro: eye-height across the sunlit pitch looking back at the south porch and the five-storey
+        /// south block facade (bookending the opening view from 501 onto the yard), framing the building clear of the
+        /// completion banner.
+        /// </summary>
+        public static readonly StagedOutroShot School = new StagedOutroShot
+        {
+            Name = "school", RoomId = "Room_YARD",
+            EyeFrom = new Vector3(20.5f, 1.55f, -26.2f), EyeTo = new Vector3(22.5f, 1.85f, -31.0f),
+            LookFrom = new Vector3(17.5f, 8.8f, -4.0f), LookTo = new Vector3(18.5f, 9.6f, -4.0f),
+            FieldOfView = 66f
+        };
+
         /// <summary>The level's own ending shot for the level time it ends in; null = the generic overview.</summary>
-        public static StagedOutroShot For(string levelId, bool night) =>
-            levelId == "Level_C5_Monument" ? night ? MonumentNight : MonumentDay : null;
+        public static StagedOutroShot For(string levelId, bool night)
+        {
+            switch (levelId)
+            {
+                case "Level_C5_Monument": return night ? MonumentNight : MonumentDay;
+                case "Level_C4_School": return School;
+                default: return null;
+            }
+        }
 
         /// <summary>Black over the picture at <paramref name="t"/> seconds: 1 exactly at the cut.</summary>
         public static float FadeAt(float t) => t < CutSeconds

@@ -99,23 +99,35 @@ namespace NullSpace.Tests.PlayMode
             // 6. Post-game return points to cp_l in Room_LOBBY
             Assert.AreEqual("cp_l", PostGameReturn.CheckpointFor("Level_C4_School"));
 
-            // 7. Campus 5 Stars + Lobby Bell
+            // 7. Campus 5 Stars + 101 beam sweep + snapshot persistence + Lobby Bell FBX & hammer pivot
             var stars = Object.FindAnyObjectByType<SchoolCampusStarsDirector>();
             Assert.IsNotNull(stars, "SchoolCampusStarsDirector attached");
             var star101 = Object.FindObjectsByType<SchoolCampusStarInteractable>(FindObjectsSortMode.None)
                 .FirstOrDefault(s => s.StarId == "star_101");
             Assert.IsNotNull(star101, "101 desk prism star puzzle created");
+            float beamBefore = star101.LastBeamLength;
             star101.Interact();
             Assert.IsFalse(star101.IsSolved);
             star101.Interact();
             Assert.IsTrue(star101.IsSolved);
+            Assert.Greater(star101.LastBeamLength, 6.0f, "aligned 101 beam reaches Shelf_101 across Room_101");
+            Assert.Greater(Mathf.Abs(star101.LastBeamLength - beamBefore), 0.1f, "rotating prism sweeps beam across room");
             Assert.AreEqual(1, stars.EarnedCount);
             foreach (SchoolCampusStarRules.StarSpec spec in SchoolCampusStarRules.Specs)
                 stars.EarnStar(spec.Id);
             Assert.IsTrue(stars.AllEarned, "all 5 campus stars earnable");
 
+            // Snapshot persistence round-trip for stars & bell
+            var snap = new WorldSnapshot { levelId = "Level_C4_School" };
+            snap.RecordSchoolExtras(stars.CaptureEarned(), bellRung: true);
+            stars.ApplySaved(null);
+            Assert.AreEqual(0, stars.EarnedCount);
+            stars.ApplySaved(WorldSnapshot.FromJson(snap.ToJson()).schoolStars);
+            Assert.AreEqual(SchoolCampusStarRules.TotalStars, stars.EarnedCount);
+
             var bell = SchoolProp.Find<SchoolDismissalBell>("Room_LOBBY");
             Assert.IsNotNull(bell, "Lobby dismissal bell attached");
+            Assert.IsNotNull(bell.transform.Find("BellHammerPivot"), "Blender FBX bell hammer pivot built by SchoolProps");
             Assert.IsFalse(bell.IsPowered, "bell starts unpowered before beam reaches LOBBY");
             bell.Interact();
             Assert.IsFalse(bell.HasRung, "bell refuses ring before power");

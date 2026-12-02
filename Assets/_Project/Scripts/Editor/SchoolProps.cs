@@ -50,6 +50,7 @@ namespace NullSpace.EditorTools
             if (Recorder(ctx)) built.Add("recorder 504");
             int taps = Taps(ctx);
             if (taps > 0) built.Add($"{taps} taps T5");
+            if (DismissalBell(ctx)) built.Add("bell LOBBY");
             return built.Count == 0 ? null : $"[SchoolProps] {ctx.Level.levelId}: {string.Join(", ", built)}";
         }
 
@@ -667,6 +668,46 @@ namespace NullSpace.EditorTools
                 built++;
             }
             return built;
+        }
+
+        // ------------------------------------------------------------------------------------------ 6. dismissal bell (LOBBY)
+
+        static bool DismissalBell(LevelBuildContext ctx)
+        {
+            RoomLayout lobby = Room(ctx, "Room_LOBBY", out Transform root);
+            if (lobby == null) return false;
+            Mesh housingMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Models/SchoolProps/SM_School_Bell_Housing.fbx");
+            Mesh hammerMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Models/SchoolProps/SM_School_Bell_Hammer.fbx");
+            if (housingMesh == null || hammerMesh == null) return false;
+
+            Transform props = PropsRoot(root);
+            GameObject go = Node(props, "SchoolDismissalBell", new Vector3(-1.62f, 1.40f, -6.92f));
+            Box(go, new Vector3(0f, 0f, 0.04f), new Vector3(0.28f, 0.36f, 0.18f));
+            Material bronze = Lit("BellBronze", "#B68D45", 0.58f, 0.78f);
+            Material iron = Lit("BellIron", "#2C2E30", 0.35f, 0.85f);
+            Material indicatorMat = GreyboxLevelStyle.GetOrCreateShaderMaterial(Prefix + "BellIndicator", "Universal Render Pipeline/Unlit");
+            indicatorMat.SetColor("_BaseColor", new Color(0.26f, 0.24f, 0.24f, 1f));
+            EditorUtility.SetDirty(indicatorMat);
+
+            Renderer body = Part(go.transform, "BellHousing", Vector3.zero, Vector3.one, housingMesh, bronze);
+            Renderer ind = Part(go.transform, "BellIndicator", new Vector3(0f, -0.07f, 0.025f), new Vector3(0.06f, 0.06f, 0.025f), Cube, indicatorMat);
+            GameObject pivot = Node(go.transform, "BellHammerPivot", new Vector3(0f, 0.01f, 0.115f));
+            Part(pivot.transform, "BellHammer", Vector3.zero, Vector3.one, hammerMesh, iron);
+
+            GameObject pulseGo = Node(go.transform, "BellPulse", new Vector3(0f, 0.04f, 0.26f));
+            Light pulse = pulseGo.AddComponent<Light>();
+            pulse.type = LightType.Point;
+            pulse.color = new Color(1f, 0.88f, 0.56f);
+            pulse.range = 6f;
+            pulse.intensity = 0f;
+            pulse.shadows = LightShadows.None;
+            pulse.enabled = false;
+
+            var bell = go.AddComponent<NullSpace.Puzzles.SchoolDismissalBell>();
+            bell.RoomId = "Room_LOBBY";
+            bell.ConfigureParts(ind, pulse, pivot.transform);
+            _ = body;
+            return true;
         }
     }
 }

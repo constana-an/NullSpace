@@ -99,13 +99,28 @@ namespace NullSpace.Puzzles
             Shot = shot;
             if (shot != null)
             {
-                // One room, so its culling set stays on (it follows the camera); no bounds, no longer far clip.
-                m_Culling = null;
-                ShowDomeClosed(shot.RoomId);
-                if (shot.Coda != null) ShowDomeClosed(shot.Coda.RoomId);
+                bool schoolShot = shot.Name == "school" || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Level_C4_School";
+                if (schoolShot)
+                {
+                    m_Culling = FindAnyObjectByType<RoomVisibility>();
+                    if (m_Culling != null)
+                    {
+                        m_CullingWasEnabled = m_Culling.Enabled;
+                        m_Culling.Enabled = false;
+                    }
+                    camera.farClipPlane = Mathf.Max(camera.farClipPlane, 300f);
+                }
+                else
+                {
+                    // One room, so its culling set stays on (it follows the camera); no bounds, no longer far clip.
+                    m_Culling = null;
+                    ShowDomeClosed(shot.RoomId);
+                    if (shot.Coda != null) ShowDomeClosed(shot.Coda.RoomId);
+                }
                 Seconds = 0f;
                 IsPlaying = true;
-                StartOutroAudio(shot.IsNight);
+                if (schoolShot) StartSchoolOutroAudio();
+                else StartOutroAudio(shot.IsNight);
                 Debug.Log($"[ChapterOutro] Begin shot={shot.Name}");
                 return true;
             }

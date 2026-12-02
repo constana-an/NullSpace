@@ -51,6 +51,7 @@ namespace NullSpace.Puzzles
         LectureCubeAlignment m_State = LectureCubeAlignment.Turned;
         string m_LastRoom;
         bool m_DecoyToastShown;
+        int m_ShownPose = -1; // pose the rings show; zone reset / Undo / checkpoint load restore the pose without Rotated
 
         public LectureCubeAlignment CurrentAlignment => m_State;
         public bool DecoyToastShown => m_DecoyToastShown;
@@ -92,8 +93,8 @@ namespace NullSpace.Puzzles
 
             m_TopRing = BuildApertureRing(m_TopAperture, "TopRing", out m_TopAudio);
             m_EastRing = BuildApertureRing(m_EastAperture, "EastRing", out m_EastAudio);
-            m_HalfClip = SchoolRuntimeMesh.SynthBellTone(523.25f, 784.88f, 0.9f);
-            m_LockClip = SchoolRuntimeMesh.SynthBellTone(659.25f, 987.77f, 1.15f);
+            m_HalfClip = SynthMechanicalClick();
+            m_LockClip = SchoolRuntimeMesh.SynthBellTone(587.33f, 880.00f, 1.55f);
 
             m_Cube.Rotated += OnCubeRotated;
             if (m_Puzzle != null) m_Puzzle.PuzzleReset += OnReset;
@@ -140,6 +141,7 @@ namespace NullSpace.Puzzles
 
         void Update()
         {
+            if (m_Cube != null && m_HasApertures && m_Cube.Pose.Index != m_ShownPose) UpdateAlignment(playSound: false);
             if (m_Graph == null || m_Graph.PlayerRoom == null || m_Cube == null) return;
             string current = m_Graph.PlayerRoom.RoomId;
             if (current != m_LastRoom)
@@ -161,6 +163,7 @@ namespace NullSpace.Puzzles
             LectureCubeAlignment next = ClassifyPose(m_Cube.Pose, m_TopAperture.LocalOutwardNormal, m_EastAperture.LocalOutwardNormal);
             bool changed = next != m_State;
             m_State = next;
+            m_ShownPose = m_Cube.Pose.Index;
 
             Color topCol = RestColor, eastCol = RestColor;
             switch (m_State)
@@ -180,10 +183,30 @@ namespace NullSpace.Puzzles
             SchoolRuntimeMesh.SetColor(m_EastRing, eastCol, ref m_Block);
 
             if (!playSound || !changed) return;
-            if (m_State == LectureCubeAlignment.EastAligned && m_EastAudio != null && m_HalfClip != null)
-                m_EastAudio.PlayOneShot(m_HalfClip, 0.9f);
+            if (m_State == LectureCubeAlignment.EastAligned && m_EastAudio != null)
+            {
+                if (m_HalfClip != null) m_EastAudio.PlayOneShot(m_HalfClip, 0.85f);
+            }
             else if (m_State == LectureCubeAlignment.Aligned && m_TopAudio != null && m_LockClip != null)
                 m_TopAudio.PlayOneShot(m_LockClip, 1f);
+        }
+
+        /// <summary>Short wooden/metal detent pulse distinguishing Pose 11 mechanical progress from full optical lock.</summary>
+        static AudioClip SynthMechanicalClick()
+        {
+            const int rate = 44100;
+            const float seconds = 0.24f;
+            int n = Mathf.CeilToInt(seconds * rate);
+            var data = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)rate;
+                float env = Mathf.Min(1f, t / 0.004f) * Mathf.Exp(-18f * t);
+                data[i] = env * (0.60f * Mathf.Sin(2f * Mathf.PI * 260f * t) + 0.40f * Mathf.Sin(2f * Mathf.PI * 690f * t));
+            }
+            var clip = AudioClip.Create("CubeHalfClick", n, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
         }
     }
 }

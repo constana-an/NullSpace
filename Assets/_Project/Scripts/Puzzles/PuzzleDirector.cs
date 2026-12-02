@@ -874,6 +874,8 @@ namespace NullSpace.Puzzles
             if (m_Mirrors != null) m_Mirrors.ApplyYaws(snapshot.MirrorYaws(m_Layout));
             if (m_Anamorph != null) m_Anamorph.ApplyRealFigures(snapshot.figures); // Ch5 §2.3 (v2): graph follows the figures
             if (m_Night != null) m_Night.Apply(snapshot); // Ch5 night §4.8: time, stars, latches restored (not a switch)
+            FindAnyObjectByType<SchoolCampusStarsDirector>()?.ApplySaved(snapshot.schoolStars);
+            FindAnyObjectByType<SchoolDismissalBell>()?.ApplySaved(snapshot.schoolBellRung);
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
             PlaceAtCheckpoint(checkpoint);

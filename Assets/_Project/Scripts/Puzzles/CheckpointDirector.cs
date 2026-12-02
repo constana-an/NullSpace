@@ -253,6 +253,22 @@ namespace NullSpace.Puzzles
             Debug.Log($"[Checkpoint] Saved on {reason} of {LevelId} at {volume.Layout.id}");
         }
 
+        /// <summary>
+        /// Updates only the optional chapter 4 extras (campus stars, lobby bell) in the last written checkpoint. The world
+        /// in it stays the one captured when the player stood on that checkpoint: recapturing it here would pair a
+        /// half-done world with an old checkpoint, and skip <see cref="Busy"/>. Nothing written yet = nothing to update;
+        /// the extras go in with the next checkpoint save.
+        /// </summary>
+        internal void ResaveCurrentIfAny()
+        {
+            if (LastSaved == null) return;
+            SchoolCampusStarsDirector stars = FindAnyObjectByType<SchoolCampusStarsDirector>();
+            SchoolDismissalBell bell = FindAnyObjectByType<SchoolDismissalBell>();
+            LastSaved.RecordSchoolExtras(stars != null ? stars.CaptureEarned() : null, bell != null && bell.HasRung);
+            if (!CheckpointStore.Save(LastSaved.ToJson()))
+                Debug.LogWarning($"[Checkpoint] Could not update the school extras of {LevelId}");
+        }
+
         Volume VolumeAtFeet()
         {
             Vector3 feet = m_Player.FeetPosition + m_Player.Up * FeetLift;
@@ -344,6 +360,10 @@ namespace NullSpace.Puzzles
             if (platforms != null) snapshot.RecordPlatforms(platforms.CaptureSaved());
             SnowSystem snow = SnowSystem.Find(); // Ch6 P2 §8.6: snow in the buckets
             if (snow != null) snapshot.RecordSnowBuckets(snow.CaptureSaved());
+            SchoolCampusStarsDirector schoolStars = FindAnyObjectByType<SchoolCampusStarsDirector>();
+            SchoolDismissalBell schoolBell = FindAnyObjectByType<SchoolDismissalBell>();
+            if (schoolStars != null || schoolBell != null)
+                snapshot.RecordSchoolExtras(schoolStars != null ? schoolStars.CaptureEarned() : null, schoolBell != null && schoolBell.HasRung);
             if (!CheckpointStore.Save(snapshot.ToJson()))
             {
                 // Not saved: keep the previous checkpoint as the last one, so standing here (or coming back) retries.

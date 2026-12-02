@@ -55,11 +55,13 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void OnlyChapterFive_HasItsOwnShots()
+        public void StagedOutroChapters_HaveTheirOwnShots()
         {
             Assert.AreSame(StagedOutroShot.MonumentDay, StagedOutroShot.For("Level_C5_Monument", night: false));
             Assert.AreSame(StagedOutroShot.MonumentNight, StagedOutroShot.For("Level_C5_Monument", night: true));
-            foreach (string id in new[] { "Level_06_Outside", "Level_C3_F3_Origami", "Level_C4_School", "Prototype_01", null })
+            Assert.AreSame(StagedOutroShot.School, StagedOutroShot.For("Level_C4_School", night: false));
+            Assert.AreSame(StagedOutroShot.School, StagedOutroShot.For("Level_C4_School", night: true));
+            foreach (string id in new[] { "Level_06_Outside", "Level_C3_F3_Origami", "Prototype_01", null })
                 foreach (bool night in new[] { false, true })
                     Assert.IsNull(StagedOutroShot.For(id, night), id);
         }
@@ -70,7 +72,7 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(0f, StagedOutroShot.FadeAt(0f));
             Assert.AreEqual(1f, StagedOutroShot.FadeAt(StagedOutroShot.CutSeconds), 1e-5f);
             Assert.AreEqual(0f, StagedOutroShot.FadeAt(ChapterOutroDirector.MoveSeconds));
-            foreach (StagedOutroShot shot in new[] { StagedOutroShot.MonumentDay, StagedOutroShot.MonumentNight })
+            foreach (StagedOutroShot shot in new[] { StagedOutroShot.MonumentDay, StagedOutroShot.MonumentNight, StagedOutroShot.School })
             {
                 float end = shot.EndSeconds;
                 Assert.Less(Vector3.Distance(shot.Last.EyeTo, shot.PoseAt(end).position), 1e-4f);

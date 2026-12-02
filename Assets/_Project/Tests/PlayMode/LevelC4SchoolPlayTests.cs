@@ -193,6 +193,7 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator PostGameReturn_InSchool_CompletesAndReturnsToLobby_WithPoweredBell()
         {
             yield return RunTo(null, 900f);
+            Assert.AreSame(StagedOutroShot.School, Puzzle.Outro.Shot, "Chapter 4 uses dedicated yard look-back outro shot");
             yield return WaitUntil(() => Puzzle.State == PuzzleState.Complete, 15f);
             Assert.AreEqual(PuzzleState.Complete, Puzzle.State);
             Assert.IsTrue(Puzzle.CanReturnToExplore, "Chapter 4 offers post-game campus return");

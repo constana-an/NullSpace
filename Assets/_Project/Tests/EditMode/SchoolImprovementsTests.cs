@@ -13,6 +13,7 @@ using NullSpace.Rooms;
 using NullSpace.Spatial;
 using NullSpace.UI;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -250,16 +251,63 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void SchoolShaftHub_TierStatesReflectProgressAndParallelWings()
+        public void SchoolShaftHub_LightTierAndDoorPassableSignalsAreSeparated()
         {
             Func<string, bool> atB = z => z == "A" || z == "B";
-            Assert.AreEqual(2, SchoolShaftHubDirector.TierState(SchoolShaftHubDirector.Tiers[0], atB), "5F lit when B reached");
-            Assert.AreEqual(1, SchoolShaftHubDirector.TierState(SchoolShaftHubDirector.Tiers[1], atB), "4F active when B reached");
-            Assert.AreEqual(0, SchoolShaftHubDirector.TierState(SchoolShaftHubDirector.Tiers[2], atB), "3F dark before E");
+            Assert.AreEqual(2, SchoolShaftHubDirector.LightTierState(SchoolShaftHubDirector.Tiers[0], atB), "5F cleared when B lit");
+            Assert.AreEqual(1, SchoolShaftHubDirector.LightTierState(SchoolShaftHubDirector.Tiers[1], atB), "4F stopped when B lit");
+            Assert.AreEqual(0, SchoolShaftHubDirector.LightTierState(SchoolShaftHubDirector.Tiers[2], atB), "3F dark before E");
 
             Func<string, bool> atE = z => z == "A" || z == "B" || z == "E";
-            Assert.AreEqual(1, SchoolShaftHubDirector.TierState(SchoolShaftHubDirector.Tiers[2], atE), "3F active in parallel once E lit");
-            Assert.AreEqual(1, SchoolShaftHubDirector.TierState(SchoolShaftHubDirector.Tiers[3], atE), "2F also unlocked as parallel target once E lit");
+            Assert.AreEqual(1, SchoolShaftHubDirector.LightTierState(SchoolShaftHubDirector.Tiers[2], atE), "3F stopped when E lit before C");
+            Assert.AreEqual(0, SchoolShaftHubDirector.LightTierState(SchoolShaftHubDirector.Tiers[3], atE), "2F stays dark until L reached");
+
+            LevelLayout level = LevelLayout.FromJson(File.ReadAllText(LevelSceneGenerator.LevelsFolder + "/Level_C4_School.json"));
+            RoomGraph graph = RoomGraph.FromLayout(level);
+            Assert.IsTrue(SchoolShaftHubDirector.IsShaftDoorPassable(graph, "Socket_SHAFT_q3"), "q3 open independently of light");
+            Assert.IsFalse(SchoolShaftHubDirector.IsShaftDoorPassable(graph, "Socket_SHAFT_r2"), "r2 sealed until connected");
+            Assert.IsFalse(SchoolShaftHubDirector.IsShaftDoorPassable(graph, "Socket_SHAFT_r1"), "r1 sealed until connected");
+        }
+
+        [Test]
+        public void SchoolCampusStars_AndDismissalBell_RoundTripInWorldSnapshotJson()
+        {
+            var snap = new WorldSnapshot { levelId = "Level_C4_School" };
+            snap.RecordSchoolExtras(new[] { "star_302", "star_101", "star_101" }, bellRung: true);
+            string json = snap.ToJson();
+            WorldSnapshot loaded = WorldSnapshot.FromJson(json);
+            CollectionAssert.AreEqual(new[] { "star_101", "star_302" }, loaded.schoolStars);
+            Assert.IsTrue(loaded.schoolBellRung);
+
+            // Legacy snapshot without schoolStars / schoolBellRung loads cleanly.
+            WorldSnapshot legacy = WorldSnapshot.FromJson("{\"version\":4,\"levelId\":\"Level_C4_School\"}");
+            Assert.IsNotNull(legacy.schoolStars);
+            Assert.IsEmpty(legacy.schoolStars);
+            Assert.IsFalse(legacy.schoolBellRung);
+        }
+
+        [Test]
+        public void SchoolClimaxFbxAssets_ImportWithoutCollidersAndFlushWithCubeBounds()
+        {
+            string[] paths =
+            {
+                "Assets/_Project/Art/Models/SchoolProps/SM_School_Aperture_Intake.fbx",
+                "Assets/_Project/Art/Models/SchoolProps/SM_School_Aperture_Exit.fbx",
+                "Assets/_Project/Art/Models/SchoolProps/SM_School_Lobby_WindowFrame.fbx",
+                "Assets/_Project/Art/Models/SchoolProps/SM_School_Lobby_SensorPlinth.fbx",
+                "Assets/_Project/Art/Models/SchoolProps/SM_School_Bell_Housing.fbx",
+                "Assets/_Project/Art/Models/SchoolProps/SM_School_Bell_Hammer.fbx",
+                "Assets/_Project/Art/Models/SchoolProps/SM_School_Porch_Architrave.fbx",
+            };
+            foreach (string p in paths)
+            {
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(p);
+                Assert.IsNotNull(go, p);
+                Assert.IsEmpty(go.GetComponentsInChildren<Collider>(true), p);
+                var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(p);
+                Assert.IsNotNull(mesh, p);
+                Assert.Greater(mesh.vertexCount, 12, p);
+            }
         }
 
         [Test]

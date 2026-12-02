@@ -171,6 +171,10 @@ namespace NullSpace.Puzzles
         public List<PlatformData> platforms = new List<PlatformData>();
         /// <summary>Ch6 P2 §8.6 (additive, still v4): snow buckets that hold snow, sorted by id. Older files = all empty.</summary>
         public List<SnowBucketData> snowBuckets = new List<SnowBucketData>();
+        /// <summary>Ch4 campus stars (additive, still v4): earned optional star ids, sorted. Older files = none.</summary>
+        public List<string> schoolStars = new List<string>();
+        /// <summary>Ch4 lobby dismissal bell (additive, still v4): true if rung. Older files = false.</summary>
+        public bool schoolBellRung;
 
         /// <summary>The saved time (an unreadable value reads as Day; <see cref="ValidateMechanics"/> rejects it).</summary>
         public TimeOfDay Time => LevelTime.TryParse(time, out TimeOfDay t) ? t : TimeOfDay.Day;
@@ -331,6 +335,13 @@ namespace NullSpace.Puzzles
         {
             snowBuckets = list != null ? list.Where(b => b != null && !string.IsNullOrEmpty(b.id)).ToList() : new List<SnowBucketData>();
             snowBuckets.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        }
+
+        /// <summary>Ch4 optional campus stars + lobby dismissal bell state.</summary>
+        public void RecordSchoolExtras(IEnumerable<string> stars, bool bellRung)
+        {
+            schoolStars = stars != null ? stars.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).OrderBy(s => s, StringComparer.Ordinal).ToList() : new List<string>();
+            schoolBellRung = bellRung;
         }
 
         /// <summary>Ch6 P2 §7.4: replaces only <see cref="lamps"/> (sorted by id); null = none.</summary>
@@ -581,6 +592,7 @@ namespace NullSpace.Puzzles
             snapshot.lamps ??= new List<LampData>();
             snapshot.platforms ??= new List<PlatformData>();
             snapshot.snowBuckets ??= new List<SnowBucketData>();
+            snapshot.schoolStars ??= new List<string>();
             return snapshot;
         }
 

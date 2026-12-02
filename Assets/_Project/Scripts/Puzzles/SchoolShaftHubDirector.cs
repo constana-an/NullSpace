@@ -1,3 +1,4 @@
+using System;
 using NullSpace.Core;
 using NullSpace.Rooms;
 using NullSpace.UI;
@@ -6,41 +7,41 @@ using UnityEngine;
 namespace NullSpace.Puzzles
 {
     /// <summary>
-    /// Chapter 4 vertical hub cues (<c>Room_SHAFT</c> + early <c>Room_LOBBY</c> target preview), elevating Zone D from
-    /// a one-way elevator corridor to a Chapter-5-style readable hub:
+    /// Chapter 4 vertical hub cues (<c>Room_SHAFT</c> + <c>Room_LOBBY</c>): every indicator strictly reads only the single
+    /// state it represents:
     /// <list type="bullet">
-    /// <item>Sideways floor-tier optical strips (<c>5F..1F</c>) on <c>Room_SHAFT</c>'s west floor skirt, tracking
-    /// <see cref="ZoneProgress"/> live so the player reads where sunlight has descended and which branches (<c>3F</c>
-    /// bridge / <c>2F</c> lecture cube) can be tackled in parallel.</item>
-    /// <item>First arrival in <c>Room_SHAFT</c> while <c>3F (E)</c> and <c>2F (C)</c> remain incomplete gently notes
-    /// both wings can be approached in either order.</item>
-    /// <item>Inside <c>Room_LOBBY</c>, a subtle brass halo marks <c>Sensor_LOBBY</c>, and arriving early from <c>Q1</c>
-    /// before sunlight crosses the lecture cube reveals the destination instead of feeling like a dead end.</item>
+    /// <item><b>Light column bars</b> (south skirt of <c>Room_SHAFT</c>): reads <see cref="ZoneProgress.LightReached"/>
+    /// (dark = unreached, pulsing amber = beam currently stopped at this floor, sunlit gold = beam cleared past it).</item>
+    /// <item><b>Door traversability pips</b> (north landing side of <c>Room_SHAFT</c>): reads live
+    /// <see cref="RoomGraph"/> socket link/power state (<c>q5/q4/q3/r2/r1</c>) — dim when sealed, bright open-teal when walk-throughable.</item>
+    /// <item><b>Lobby sensor halo</b>: reads <c>Sensor_LOBBY</c> illumination state directly.</item>
     /// </list>
-    /// Runtime only, zero colliders, zero changes to compiled room meshes.
+    /// Runtime only, zero colliders.
     /// </summary>
     public sealed class SchoolShaftHubDirector : MonoBehaviour
     {
         public struct TierSpec
         {
             public string Zone;
-            public string RequiredBefore;
+            public string ShaftDoorSocketId;
             public float ShaftY;
             public int Storey;
         }
 
         public static readonly TierSpec[] Tiers =
         {
-            new TierSpec { Zone = "B", RequiredBefore = "A", ShaftY = 18.75f, Storey = 5 },
-            new TierSpec { Zone = "E", RequiredBefore = "B", ShaftY = 13.25f, Storey = 4 },
-            new TierSpec { Zone = "C", RequiredBefore = "E", ShaftY = 9.25f, Storey = 3 },
-            new TierSpec { Zone = "L", RequiredBefore = "C", ShaftY = 5.25f, Storey = 2 },
-            new TierSpec { Zone = "L", RequiredBefore = "L", ShaftY = 1.25f, Storey = 1 },
+            new TierSpec { Zone = "A", ShaftDoorSocketId = "Socket_SHAFT_q5", ShaftY = 18.75f, Storey = 5 },
+            new TierSpec { Zone = "B", ShaftDoorSocketId = "Socket_SHAFT_q4", ShaftY = 13.25f, Storey = 4 },
+            new TierSpec { Zone = "E", ShaftDoorSocketId = "Socket_SHAFT_q3", ShaftY = 9.25f, Storey = 3 },
+            new TierSpec { Zone = "C", ShaftDoorSocketId = "Socket_SHAFT_r2", ShaftY = 5.25f, Storey = 2 },
+            new TierSpec { Zone = "L", ShaftDoorSocketId = "Socket_SHAFT_r1", ShaftY = 1.25f, Storey = 1 },
         };
 
-        static readonly Color TierDim = new Color(0.28f, 0.25f, 0.22f, 1f);
-        static readonly Color TierReady = new Color(0.95f, 0.52f, 0.16f, 1f);
-        static readonly Color TierLit = new Color(1.55f, 1.26f, 0.64f, 1f);
+        static readonly Color LightUnlit = new Color(0.24f, 0.22f, 0.20f, 1f);
+        static readonly Color LightStoppedHere = new Color(1.05f, 0.56f, 0.16f, 1f);
+        static readonly Color LightCleared = new Color(1.55f, 1.26f, 0.64f, 1f);
+        static readonly Color DoorSealed = new Color(0.35f, 0.22f, 0.22f, 1f);
+        static readonly Color DoorOpen = new Color(0.62f, 1.15f, 0.96f, 1f);
         static readonly Color LobbyAwait = new Color(0.92f, 0.62f, 0.24f, 1f);
 
         RoomGraphManager m_Graph;
@@ -50,8 +51,8 @@ namespace NullSpace.Puzzles
         GameObject m_ShaftRig, m_LobbyRig;
         Material m_Mat;
         MaterialPropertyBlock m_Block;
-        MeshRenderer[] m_NorthBars;
-        MeshRenderer[] m_SouthBars;
+        MeshRenderer[] m_DoorPips;
+        MeshRenderer[] m_LightBars;
         MeshRenderer[] m_LobbyHalo;
         LightSensor m_LobbySensor;
         string m_LastRoom;
@@ -60,21 +61,32 @@ namespace NullSpace.Puzzles
         public bool ShaftHintShown => m_ShaftHintShown;
         public bool LobbyPreviewShown => m_LobbyPreviewShown;
 
-        /// <summary>Classifies a shaft storey strip given reached zones: 0 = unlit/locked, 1 = next active wing, 2 = beam passed through.</summary>
-        public static int TierState(TierSpec tier, System.Func<string, bool> lightReached)
+        /// <summary>
+        /// Light progression state at <paramref name="tier"/>:
+        /// 2 = sunlight has passed down past this floor, 1 = sunlight currently arrives/stops at this floor, 0 = dark.
+        /// </summary>
+        public static int LightTierState(TierSpec tier, Func<string, bool> lightReached)
         {
             if (lightReached == null) return 0;
-            bool done;
+            bool cleared;
             switch (tier.Storey)
             {
-                case 5: done = lightReached("B"); break;
-                case 4: done = lightReached("E"); break;
-                case 3: done = lightReached("C"); break;
-                default: done = lightReached("L"); break;
+                case 5: cleared = lightReached("B"); break;
+                case 4: cleared = lightReached("E"); break;
+                case 3: cleared = lightReached("C"); break;
+                default: cleared = lightReached("L"); break;
             }
-            if (done) return 2;
-            bool prev = tier.Storey >= 4 || lightReached(tier.RequiredBefore) || (tier.Storey == 2 && lightReached("E"));
-            return prev ? 1 : 0;
+            if (cleared) return 2;
+            return lightReached(tier.Zone) ? 1 : 0;
+        }
+
+        /// <summary>True strictly when the shaft socket on that floor currently leads through an active, powered link.</summary>
+        public static bool IsShaftDoorPassable(RoomGraph graph, string socketId)
+        {
+            if (graph == null || string.IsNullOrEmpty(socketId)) return false;
+            string partner = graph.PartnerOf(socketId);
+            if (partner == null) return false;
+            return graph.IsPowered(socketId) && graph.IsPowered(partner);
         }
 
         void Start()
@@ -83,10 +95,15 @@ namespace NullSpace.Puzzles
             m_Progress = FindAnyObjectByType<ZoneProgress>();
             m_Puzzle = FindAnyObjectByType<PuzzleDirector>();
             m_Hud = FindAnyObjectByType<HUDController>();
-            m_Mat = SchoolRuntimeMesh.CreateUnlitMaterial(TierDim);
+            m_Mat = SchoolRuntimeMesh.CreateUnlitMaterial(LightUnlit);
             BuildShaftMarkers();
             BuildLobbyHalo();
             if (m_Progress != null) m_Progress.Changed += Refresh;
+            if (m_Graph != null && m_Graph.Graph != null)
+            {
+                m_Graph.Graph.ConnectionsChanged += OnGraphChanged;
+                m_Graph.Graph.PoweredChanged += OnPowerChanged;
+            }
             if (m_Puzzle != null) m_Puzzle.PuzzleReset += OnReset;
             Refresh();
         }
@@ -94,11 +111,19 @@ namespace NullSpace.Puzzles
         void OnDestroy()
         {
             if (m_Progress != null) m_Progress.Changed -= Refresh;
+            if (m_Graph != null && m_Graph.Graph != null)
+            {
+                m_Graph.Graph.ConnectionsChanged -= OnGraphChanged;
+                m_Graph.Graph.PoweredChanged -= OnPowerChanged;
+            }
             if (m_Puzzle != null) m_Puzzle.PuzzleReset -= OnReset;
             if (m_ShaftRig != null) Destroy(m_ShaftRig);
             if (m_LobbyRig != null) Destroy(m_LobbyRig);
             if (m_Mat != null) Destroy(m_Mat);
         }
+
+        void OnGraphChanged(ConnectResult _) => Refresh();
+        void OnPowerChanged(string _, bool __) => Refresh();
 
         void OnReset()
         {
@@ -115,17 +140,17 @@ namespace NullSpace.Puzzles
             if (shaft == null) return;
             m_ShaftRig = new GameObject("SchoolShaftHubMarkers");
             m_ShaftRig.transform.SetParent(shaft.transform, false);
-            // West floor inner face sits at x = -2.0; strips sit along north (z = +1.86) and south (z = -1.86) skirts,
-            // rotated cleanly for the shaft's -X gravity frame so walking north/south reads the optical status on the floor.
-            m_NorthBars = new MeshRenderer[Tiers.Length];
-            m_SouthBars = new MeshRenderer[Tiers.Length];
+            m_DoorPips = new MeshRenderer[Tiers.Length];
+            m_LightBars = new MeshRenderer[Tiers.Length];
             for (int i = 0; i < Tiers.Length; i++)
             {
                 float y = Tiers[i].ShaftY;
-                m_NorthBars[i] = SchoolRuntimeMesh.AddBox(m_ShaftRig.transform, $"TierBar_N_{Tiers[i].Storey}F",
-                    new Vector3(-1.97f, y, 1.86f), new Vector3(0.04f, 1.15f, 0.12f), m_Mat);
-                m_SouthBars[i] = SchoolRuntimeMesh.AddBox(m_ShaftRig.transform, $"TierBar_S_{Tiers[i].Storey}F",
-                    new Vector3(-1.97f, y, -1.86f), new Vector3(0.04f, 1.15f, 0.12f), m_Mat);
+                // North side: crisp square pip showing strictly door walkability (q5..r1)
+                m_DoorPips[i] = SchoolRuntimeMesh.AddBox(m_ShaftRig.transform, $"DoorPip_{Tiers[i].Storey}F",
+                    new Vector3(-1.97f, y, 1.86f), new Vector3(0.04f, 0.34f, 0.14f), m_Mat);
+                // South side: long optical bar showing strictly where sunlight reached (5F..1F)
+                m_LightBars[i] = SchoolRuntimeMesh.AddBox(m_ShaftRig.transform, $"LightBar_{Tiers[i].Storey}F",
+                    new Vector3(-1.97f, y, -1.86f), new Vector3(0.04f, 1.25f, 0.12f), m_Mat);
             }
         }
 
@@ -160,22 +185,21 @@ namespace NullSpace.Puzzles
                 OnEnteredRoom(current);
                 m_LastRoom = current;
             }
-            PulseActiveTiers();
+            PulseBlockedFloor();
         }
 
         void OnEnteredRoom(string roomId)
         {
-            bool reachedC = m_Progress != null && m_Progress.LightReached("C");
             bool reachedL = m_Progress != null && m_Progress.LightReached("L");
-            if (roomId == "Room_SHAFT" && !m_ShaftHintShown && (!reachedC || !reachedL))
+            if (roomId == "Room_SHAFT" && !m_ShaftHintShown && !reachedL)
             {
                 m_ShaftHintShown = true;
-                m_Hud?.ShowInfoToast(() => UiText.Get("school.shaft.hub"), 4.2f);
+                m_Hud?.ShowInfoToast(() => UiText.Get("school.shaft.hub"), 4.0f);
             }
             else if (roomId == "Room_LOBBY" && !m_LobbyPreviewShown && !reachedL)
             {
                 m_LobbyPreviewShown = true;
-                m_Hud?.ShowInfoToast(() => UiText.Get("school.lobby.awaitingLight"), 4.2f);
+                m_Hud?.ShowInfoToast(() => UiText.Get("school.lobby.awaitingLight"), 4.0f);
             }
         }
 
@@ -183,32 +207,35 @@ namespace NullSpace.Puzzles
         {
             if (m_Mat == null) return;
             bool Has(string z) => m_Progress != null && m_Progress.LightReached(z);
-            if (m_NorthBars != null)
+            for (int i = 0; i < Tiers.Length; i++)
             {
-                for (int i = 0; i < Tiers.Length; i++)
+                if (m_DoorPips != null && m_DoorPips[i] != null)
                 {
-                    int state = TierState(Tiers[i], Has);
-                    Color c = state == 2 ? TierLit : state == 1 ? TierReady : TierDim;
-                    SchoolRuntimeMesh.SetColor(m_NorthBars[i], c, ref m_Block);
-                    SchoolRuntimeMesh.SetColor(m_SouthBars[i], c, ref m_Block);
+                    bool open = IsShaftDoorPassable(m_Graph?.Graph, Tiers[i].ShaftDoorSocketId);
+                    SchoolRuntimeMesh.SetColor(m_DoorPips[i], open ? DoorOpen : DoorSealed, ref m_Block);
+                }
+                if (m_LightBars != null && m_LightBars[i] != null)
+                {
+                    int state = LightTierState(Tiers[i], Has);
+                    Color c = state == 2 ? LightCleared : state == 1 ? LightStoppedHere : LightUnlit;
+                    SchoolRuntimeMesh.SetColor(m_LightBars[i], c, ref m_Block);
                 }
             }
             RefreshLobbyHalo();
         }
 
-        void PulseActiveTiers()
+        void PulseBlockedFloor()
         {
             bool Has(string z) => m_Progress != null && m_Progress.LightReached(z);
             float wave = 0.72f + 0.28f * Mathf.Sin(Time.time * 2.4f);
-            if (m_NorthBars != null)
+            if (m_LightBars != null)
             {
                 for (int i = 0; i < Tiers.Length; i++)
                 {
-                    if (TierState(Tiers[i], Has) != 1) continue;
-                    Color c = TierReady * wave;
+                    if (LightTierState(Tiers[i], Has) != 1 || m_LightBars[i] == null) continue;
+                    Color c = LightStoppedHere * wave;
                     c.a = 1f;
-                    SchoolRuntimeMesh.SetColor(m_NorthBars[i], c, ref m_Block);
-                    SchoolRuntimeMesh.SetColor(m_SouthBars[i], c, ref m_Block);
+                    SchoolRuntimeMesh.SetColor(m_LightBars[i], c, ref m_Block);
                 }
             }
             if (m_LobbyHalo != null && !Has("L") && (m_LobbySensor == null || !m_LobbySensor.IsActive))
@@ -223,7 +250,7 @@ namespace NullSpace.Puzzles
         {
             if (m_LobbyHalo == null) return;
             bool lit = (m_LobbySensor != null && m_LobbySensor.IsActive) || (m_Progress != null && m_Progress.LightReached("L"));
-            SchoolRuntimeMesh.SetColor(m_LobbyHalo, lit ? TierLit : LobbyAwait, ref m_Block);
+            SchoolRuntimeMesh.SetColor(m_LobbyHalo, lit ? LightCleared : LobbyAwait, ref m_Block);
         }
     }
 }

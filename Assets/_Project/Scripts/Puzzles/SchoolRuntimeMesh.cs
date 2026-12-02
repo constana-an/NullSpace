@@ -58,7 +58,7 @@ namespace NullSpace.Puzzles
             return renderers;
         }
 
-        public static void SetColor(MeshRenderer renderer, Color color, ref MaterialPropertyBlock block)
+        public static void SetColor(Renderer renderer, Color color, ref MaterialPropertyBlock block)
         {
             if (renderer == null) return;
             block ??= new MaterialPropertyBlock();

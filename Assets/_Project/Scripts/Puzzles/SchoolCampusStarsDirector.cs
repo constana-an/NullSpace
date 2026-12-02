@@ -13,11 +13,12 @@ namespace NullSpace.Puzzles
     /// Chapter 4 optional 5-Star Campus Constellation (<see cref="SchoolCampusStarRules"/>): turns 5 previously idle
     /// classrooms (<c>101</c>, <c>202</c>, <c>302</c>, <c>N301</c>, <c>501</c>) into compact spatial puzzles and displays
     /// live progress on an etched brass-and-light constellation board (<c>SchoolStarMap</c>) mounted cleanly on
-    /// <c>Room_LOBBY</c>'s east wall above the bench (<c>x=+5.94, y=3.05, z=-0.5</c>). Stars persist across zone resets
-    /// and post-game return, clearing only on full restart.
+    /// <c>Room_LOBBY</c>'s east wall above the bench (<c>x=+5.94, y=3.05, z=-0.5</c>). Stars persist across zone resets,
+    /// post-game return, and checkpoint saves (<see cref="WorldSnapshot.schoolStars"/>), clearing only on full restart.
     /// </summary>
     public sealed class SchoolCampusStarsDirector : MonoBehaviour
     {
+        static readonly Vector3 Star101ReceptorLocal = new Vector3(-3.32f, 1.35f, -1.0f);
         static readonly Color SlotDark = new Color(0.24f, 0.22f, 0.20f, 1f);
         static readonly Color CrestLocked = new Color(0.28f, 0.26f, 0.24f, 1f);
         static readonly Color CrestLit = new Color(1.65f, 1.38f, 0.72f, 1f);
@@ -43,12 +44,50 @@ namespace NullSpace.Puzzles
         MaterialPropertyBlock m_Block;
         MeshRenderer[] m_CrestFrame;
         MeshRenderer m_Backbone;
+        MeshRenderer m_Receptor101;
         AudioSource m_Audio;
         AudioClip m_StarClip, m_CompleteClip;
+        bool m_Started;
+        List<string> m_PendingSaved;
 
         public int EarnedCount => m_Earned.Count;
         public bool IsEarned(string starId) => m_Earned.Contains(starId);
         public bool AllEarned => m_Earned.Count >= SchoolCampusStarRules.TotalStars;
+
+        public List<string> CaptureEarned()
+        {
+            var list = new List<string>(m_Earned);
+            list.Sort(StringComparer.Ordinal);
+            return list;
+        }
+
+        public void ApplySaved(IEnumerable<string> savedIds)
+        {
+            if (!m_Started)
+            {
+                // CheckpointDirector (order 65) can load before this component (added in PuzzleDirector.Start) has built
+                // its stars and rings: apply at the end of Start.
+                m_PendingSaved = savedIds != null ? new List<string>(savedIds) : new List<string>();
+                return;
+            }
+            m_Earned.Clear();
+            m_StanceTimers.Clear();
+            foreach (SchoolCampusStarInteractable prop in m_Interactables)
+                if (prop != null) prop.FullResetStar();
+            if (savedIds != null)
+            {
+                foreach (string id in savedIds)
+                {
+                    if (!SchoolCampusStarRules.Find(id, out _)) continue;
+                    m_Earned.Add(id);
+                    if (m_FloorRings.TryGetValue(id, out MeshRenderer[] ring))
+                        SchoolRuntimeMesh.SetColor(ring, StarLitColor, ref m_Block);
+                    foreach (SchoolCampusStarInteractable prop in m_Interactables)
+                        if (prop != null && prop.StarId == id) prop.ForceSolveVisual();
+                }
+            }
+            RefreshConstellation();
+        }
 
         void Start()
         {
@@ -69,6 +108,13 @@ namespace NullSpace.Puzzles
             BuildLobbyConstellation();
             if (m_Puzzle != null) m_Puzzle.PuzzleReset += OnFullReset;
             RefreshConstellation();
+            m_Started = true;
+            if (m_PendingSaved != null)
+            {
+                List<string> pending = m_PendingSaved;
+                m_PendingSaved = null;
+                ApplySaved(pending);
+            }
         }
 
         void OnDestroy()
@@ -115,16 +161,16 @@ namespace NullSpace.Puzzles
                     col.center = Vector3.zero;
                     col.size = new Vector3(0.36f, 0.34f, 0.36f);
                     var item = host.AddComponent<SchoolCampusStarInteractable>();
-                    item.Configure(spec.Id, spec.RoomId, spec.TargetSteps, id => EarnStar(id));
+                    Vector3? beamTarget = spec.Id == "star_101" ? Star101ReceptorLocal : (Vector3?)null;
+                    item.Configure(spec.Id, spec.RoomId, spec.TargetSteps, id => EarnStar(id), beamTarget);
                     m_Interactables.Add(item);
                     m_Spawned.Add(host);
 
-                    // Target receptor ornament in Room_101 on Shelf_101 to show aim line.
                     if (spec.Id == "star_101")
                     {
-                        var marker = SchoolRuntimeMesh.AddBox(room.transform, "ShelfReceptor_101",
-                            new Vector3(-3.32f, 1.35f, -1.0f), new Vector3(0.05f, 0.18f, 0.18f), m_Mat);
-                        m_Spawned.Add(marker.gameObject);
+                        m_Receptor101 = SchoolRuntimeMesh.AddBox(room.transform, "ShelfReceptor_101",
+                            Star101ReceptorLocal, new Vector3(0.05f, 0.22f, 0.22f), m_Mat);
+                        m_Spawned.Add(m_Receptor101.gameObject);
                     }
                 }
                 else
@@ -138,7 +184,6 @@ namespace NullSpace.Puzzles
                         1.05f, 1.05f, 0.05f, 0.015f, m_Mat);
                     m_FloorRings[spec.Id] = ring;
 
-                    // In Room_202 add twin hovering sight alignment brackets looking down the center aisle toward the west board.
                     if (spec.Id == "star_202")
                     {
                         SchoolRuntimeMesh.AddFrame(rig.transform, "BoardTarget_W",
@@ -158,7 +203,6 @@ namespace NullSpace.Puzzles
             if (lobby == null || m_Mat == null) return;
             var root = new GameObject("SchoolStarMap");
             root.transform.SetParent(lobby.transform, false);
-            // East wall interior face sits at local x = +6.0; z = -0.5 sits cleanly between the two east windows.
             root.transform.localPosition = new Vector3(5.94f, 3.05f, -0.50f);
             m_Spawned.Add(root);
 
@@ -211,7 +255,6 @@ namespace NullSpace.Puzzles
             }
         }
 
-        /// <summary>Awards a star by id (also used by tests to verify Lobby constellation lighting).</summary>
         public bool EarnStar(string starId)
         {
             if (!SchoolCampusStarRules.Find(starId, out SchoolCampusStarRules.StarSpec spec)) return false;
@@ -223,6 +266,8 @@ namespace NullSpace.Puzzles
                 if (prop != null && prop.StarId == starId && !prop.IsSolved) prop.ForceSolveVisual();
 
             RefreshConstellation();
+            FindAnyObjectByType<CheckpointDirector>()?.ResaveCurrentIfAny();
+
             int count = m_Earned.Count;
             if (m_Audio != null)
             {
@@ -247,6 +292,8 @@ namespace NullSpace.Puzzles
             if (m_Mat == null) return;
             foreach (KeyValuePair<string, MeshRenderer> kv in m_MapSlots)
                 SchoolRuntimeMesh.SetColor(kv.Value, m_Earned.Contains(kv.Key) ? StarLitColor : SlotDark, ref m_Block);
+            if (m_Receptor101 != null)
+                SchoolRuntimeMesh.SetColor(m_Receptor101, m_Earned.Contains("star_101") ? StarLitColor : SlotDark, ref m_Block);
             Color frameColor = AllEarned ? CrestLit : CrestLocked;
             if (m_CrestFrame != null) SchoolRuntimeMesh.SetColor(m_CrestFrame, frameColor, ref m_Block);
             if (m_Backbone != null) SchoolRuntimeMesh.SetColor(m_Backbone, AllEarned ? StarLitColor : CrestLocked, ref m_Block);

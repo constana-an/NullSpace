@@ -694,9 +694,9 @@ namespace NullSpace.EditorTools
             Color Fill(Color c, float a) => new Color(c.r, c.g, c.b, a);
             var fills = new[]
             {
-                Unlit("BandFillX", Fill(AxisX, 0.30f), null, Blend.Transparent, null, 10),
+                Unlit("BandFillX", Fill(AxisX, 0.20f), null, Blend.Transparent, null, 10),
                 Unlit("BandFillY", Fill(AxisNeutral, 0.0f), null, Blend.Transparent, null, 10),
-                Unlit("BandFillZ", Fill(AxisZ, 0.30f), null, Blend.Transparent, null, 10),
+                Unlit("BandFillZ", Fill(AxisZ, 0.20f), null, Blend.Transparent, null, 10),
             };
             var lines = new[]
             {
@@ -725,7 +725,9 @@ namespace NullSpace.EditorTools
             var zs = new List<Renderer>();
             var xFaces = new List<int>();
             var zFaces = new List<int>();
-            Material discX = Lit("DiscX", AxisX, 0.35f), discZ = Lit("DiscZ", AxisZ, 0.35f), letter = Lit("DiscLetter", new Color(0.98f, 0.97f, 0.94f), 0.3f);
+            Color mutedX = Color.Lerp(AxisX, new Color(0.56f, 0.56f, 0.54f), 0.45f);
+            Color mutedZ = Color.Lerp(AxisZ, new Color(0.56f, 0.55f, 0.52f), 0.45f);
+            Material discX = Lit("DiscX", mutedX, 0.22f), discZ = Lit("DiscZ", mutedZ, 0.22f), letter = Lit("DiscLetter", new Color(0.92f, 0.91f, 0.88f), 0.25f);
             Vector3 pivot = room.LocalPivot;
             var blockers = geometry.GetComponentsInChildren<Renderer>(true)
                 .Where(r => r.name.StartsWith("DoorFrame_", StringComparison.Ordinal) || r.name.StartsWith("ApertureFrame_", StringComparison.Ordinal))
@@ -946,31 +948,86 @@ namespace NullSpace.EditorTools
                 }
             }
 
-            // 4. Room_LT: brass collar rings around the two 0.6 m light apertures so top->east alignment pops
+            // 4. Room_LT: bespoke Blender optical aperture housings (distinct square intake vs bronze exit vanes,
+            // strictly flush in the 0.15 m shell so the 0.60 m hole clearance & rotation envelope never shrink)
             if (ctx.Rooms.TryGetValue("Room_LT", out Transform ltRoot))
             {
-                Transform ltGeo = ltRoot.Find(GreyboxRoomBuilder.GeometryName);
                 Transform ltDress = Root(ctx, "Room_LT");
-                if (ltGeo != null && ltDress != null)
+                RoomLayout ltLayout = ctx.Level.Room("Room_LT");
+                Mesh intakeMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Models/SchoolProps/SM_School_Aperture_Intake.fbx");
+                Mesh exitMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Models/SchoolProps/SM_School_Aperture_Exit.fbx");
+                if (ltDress != null && ltLayout != null && ltLayout.apertures != null)
                 {
                     Transform apGroup = Group(ltDress, "CubeApertureCollars");
+                    Material bronze = Lit("ApertureBronze", new Color(0.58f, 0.44f, 0.22f), 0.52f, 0.72f);
                     int collars = 0;
-                    foreach (Transform child in ltGeo)
+                    foreach (ApertureLayout ap in ltLayout.apertures)
                     {
-                        if (!child.name.StartsWith("ApertureFrame_", StringComparison.Ordinal)) continue;
-                        if (child.TryGetComponent(out Renderer rend))
+                        bool isExit = ap.id == "Hole_LTE";
+                        Mesh mesh = isExit ? exitMesh : intakeMesh;
+                        if (mesh == null) continue;
+                        Vector3 pos;
+                        Quaternion rot;
+                        if (ap.Side == WallSide.Ceiling)
                         {
-                            Bounds b = LocalBounds(ltGeo, rend);
-                            // Keep flush inside the 0.15 m cube shell so rotation outer bounds never grow
-                            Vector3 sz = new Vector3(
-                                b.size.x < 0.2f ? Mathf.Min(b.size.x, 0.14f) : b.size.x + 0.02f,
-                                b.size.y < 0.2f ? Mathf.Min(b.size.y, 0.14f) : b.size.y + 0.02f,
-                                b.size.z < 0.2f ? Mathf.Min(b.size.z, 0.14f) : b.size.z + 0.02f);
-                            Box(apGroup, $"Collar_{collars++}", brass, b.center, sz);
+                            pos = new Vector3(ap.offset, ltLayout.size.y + ltLayout.wallThickness * 0.5f, ap.offsetZ);
+                            rot = Quaternion.LookRotation(Vector3.down, Vector3.forward);
                         }
+                        else if (ap.Side == WallSide.East)
+                        {
+                            pos = new Vector3(ltLayout.size.x * 0.5f + ltLayout.wallThickness * 0.5f, ap.elevation, ap.offset); // aperture elevation is its centre (ApertureLayout)
+                            rot = Quaternion.LookRotation(Vector3.left, Vector3.up);
+                        }
+                        else continue;
+                        Part(apGroup, $"Housing_{ap.id}_{collars++}", mesh, isExit ? bronze : steel, pos, rot, Vector3.one);
                     }
-                    if (collars > 0) notes.Add($"LT collars ({collars})");
+                    if (collars > 0) notes.Add($"LT optical housings ({collars})");
                 }
+            }
+
+            // 5. Room_LOBBY climax framing: deep steel surround on west trunk window + chamfered floor plinth on Sensor_LOBBY
+            Transform rLobby = Root(ctx, "Room_LOBBY");
+            RoomLayout lobbyLayout = ctx.Level.Room("Room_LOBBY");
+            if (rLobby != null && lobbyLayout != null)
+            {
+                Transform lobbyGroup = Group(rLobby, "LobbyClimaxTrim");
+                Mesh winMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Models/SchoolProps/SM_School_Lobby_WindowFrame.fbx");
+                WindowLayout westWin = lobbyLayout.windows?.FirstOrDefault(w => w.Side == WallSide.West);
+                if (winMesh != null && westWin != null)
+                {
+                    Vector3 winPos = new Vector3(-lobbyLayout.size.x * 0.5f - lobbyLayout.wallThickness * 0.5f,
+                        westWin.elevation + westWin.height * 0.5f, westWin.offset);
+                    Part(lobbyGroup, "LobbyWestTrunkSurround", winMesh, slate, winPos,
+                        Quaternion.LookRotation(Vector3.right, Vector3.up), Vector3.one);
+                    notes.Add("Lobby window surround");
+                }
+                Mesh plinthMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Models/SchoolProps/SM_School_Lobby_SensorPlinth.fbx");
+                FixtureLayout sensor = lobbyLayout.fixtures?.FirstOrDefault(f => f.id == "Sensor_LOBBY");
+                if (plinthMesh != null && sensor != null)
+                {
+                    Part(lobbyGroup, "LobbySensorPlinth", plinthMesh, brass,
+                        new Vector3(sensor.center.x, 0.001f, sensor.center.z), Quaternion.identity, Vector3.one);
+                    notes.Add("Lobby sensor plinth");
+                }
+            }
+
+            // 6. Room_GATE exterior porch architrave + overhang shadow soffit for yard look-back depth
+            Transform rGate = Root(ctx, "Room_GATE");
+            RoomLayout gateLayout = ctx.Level.Room("Room_GATE");
+            if (rGate != null && gateLayout != null)
+            {
+                Transform porchGroup = Group(rGate, "GatePorchDepth");
+                Mesh archMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Models/SchoolProps/SM_School_Porch_Architrave.fbx");
+                if (archMesh != null)
+                {
+                    Vector3 portalPos = new Vector3(0f, 1.10f, -gateLayout.size.z * 0.5f - gateLayout.wallThickness * 0.5f);
+                    Part(porchGroup, "PorchArchitrave", archMesh, slate, portalPos,
+                        Quaternion.LookRotation(Vector3.back, Vector3.up), Vector3.one);
+                }
+                Box(porchGroup, "PorchEaveSoffit", slate,
+                    new Vector3(0f, gateLayout.size.y - 0.12f, -gateLayout.size.z * 0.5f - 0.36f),
+                    new Vector3(gateLayout.size.x + 0.4f, 0.24f, 0.52f));
+                notes.Add("Gate porch depth");
             }
             return string.Join(", ", notes);
         }
