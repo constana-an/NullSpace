@@ -211,4 +211,5 @@ def build():
     C.render(sc, exposure=0.6)
 
 
-build()
+if __name__ == "__main__":
+    build()

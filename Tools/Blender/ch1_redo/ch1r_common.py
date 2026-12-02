@@ -61,12 +61,14 @@ def reset():
     sc = cc.reset()
     sc.render.resolution_x, sc.render.resolution_y = (640, 360) if PREVIEW else (1280, 720)
     sc.cycles.samples = SAMPLES
+    if os.environ.get("CH1R_CPU"):
+        sc.cycles.device = "CPU"
     sc.cycles.max_bounces = 8
     sc.cycles.diffuse_bounces = 5
     sc.cycles.glossy_bounces = 4
     sc.cycles.transmission_bounces = 8
     sc.cycles.transparent_max_bounces = 16
-    sc.cycles.sample_clamp_indirect = 6.0
+    sc.cycles.sample_clamp_indirect = 3.0
     sc.cycles.volume_step_rate = 2.0
     try:
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
