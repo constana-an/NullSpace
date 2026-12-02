@@ -32,8 +32,16 @@ namespace NullSpace.Puzzles
         AudioSource m_Chime;
         AudioClip m_Clip;
         MaterialPropertyBlock m_Block;
-        bool m_Spent;
+        bool m_Spent, m_RimShowsAtRest;
         float m_Left;
+
+        /// <summary>Renderer name of the gallery-side frame's rim (Art/Models/Parts/SM_School_304HighWindow_Frame).</summary>
+        public const string RimPartName = "HighWindowCueRim";
+
+        /// <summary>The rim renderers (the part's, or the four runtime strips).</summary>
+        public MeshRenderer[] Rim => m_Rim;
+        /// <summary>Where the glow and chime sit (follows the part's rim when present).</summary>
+        public Transform Rig => m_Rig != null ? m_Rig.transform : null;
 
         static readonly int ColorId = Shader.PropertyToID("_BaseColor");
 
@@ -73,9 +81,19 @@ namespace NullSpace.Puzzles
                 if (r != null && r.RoomId == "Room_304") { r304 = r; break; }
             if (r304 == null) return;
 
+            // A hand-made frame on the gallery side of the window (ArtParts.json: Room_G3 south wall, its diffuser named
+            // HighWindowCueRim) carries the rim: light and chime move with it, and the rim shows at rest (dim) since it
+            // is part of the frame; without it, four runtime strips on 304's window, hidden at rest.
+            MeshRenderer partRim = null;
+            foreach (RoomShell r in m_Graph.Rooms)
+                if (r != null && r.RoomId == "Room_G3")
+                    foreach (MeshRenderer mr in r.GetComponentsInChildren<MeshRenderer>(true))
+                        if (mr.name == RimPartName) { partRim = mr; break; }
+
             var root = m_Rig = new GameObject("SchoolBridgeCue_304Window");
             root.transform.SetParent(r304.transform, false);
             root.transform.localPosition = WindowCentreLocal + Vector3.forward * 0.18f;
+            if (partRim != null) root.transform.position = partRim.bounds.center + partRim.transform.forward * 0.3f;
 
             m_Glow = root.AddComponent<Light>();
             m_Glow.type = LightType.Point;
@@ -94,7 +112,16 @@ namespace NullSpace.Puzzles
             AudioBus.Register(m_Chime, AudioBusId.Sfx, 0.42f);
 
             Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
-            if (unlit != null)
+            if (unlit != null && partRim != null)
+            {
+                var mat = m_RimMaterial = new Material(unlit);
+                mat.SetColor(ColorId, RimRest);
+                partRim.sharedMaterial = mat;
+                partRim.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                m_Rim = new[] { partRim };
+                m_RimShowsAtRest = true;
+            }
+            else if (unlit != null)
             {
                 var mat = m_RimMaterial = new Material(unlit);
                 mat.SetColor(ColorId, RimRest);
@@ -124,6 +151,7 @@ namespace NullSpace.Puzzles
                 }
             }
             m_Block = new MaterialPropertyBlock();
+            SetVisual(0f);
         }
 
         void Update()
@@ -160,7 +188,7 @@ namespace NullSpace.Puzzles
             foreach (MeshRenderer r in m_Rim)
             {
                 if (r == null) continue;
-                r.enabled = on;
+                r.enabled = on || m_RimShowsAtRest;
                 r.SetPropertyBlock(m_Block);
             }
         }

@@ -1,0 +1,30 @@
+{
+  "parts": [
+    {
+      "levelId": "Level_C3_F3_Origami", "roomId": "Room_Q", "model": "SM_Comic_OrigamiCutNiche_220", "name": "ArtPart_CutNiche_Q_c", "blank": ["CutEdge_Socket_Q_c_"],
+      "note": "the authored 1 cm ink bead aliases into dashes under the comic outline pass from a few metres; the outline pass draws the frame edge instead",
+      "colors": [ { "slot": "M_Comic_CutNiche_Ink", "hex": "#F5EDD6" } ], 
+      "position": { "x": 4, "y": 1.10, "z": 0.5 }, "euler": { "x": 0, "y": 90, "z": 0 }, "scale": { "x": 0.99, "y": 0.99, "z": 1 }, "unlit": true
+    },
+    {
+      "levelId": "Level_C3_F3_Origami", "roomId": "Room_X", "model": "SM_Comic_OrigamiCutNiche_220", "name": "ArtPart_CutNiche_X_c", "blank": ["CutEdge_Socket_X_c_"],
+      "colors": [ { "slot": "M_Comic_CutNiche_Ink", "hex": "#F5EDD6" } ], 
+      "position": { "x": -6, "y": 5.10, "z": 0.5 }, "euler": { "x": 0, "y": -90, "z": 0 }, "scale": { "x": 0.99, "y": 0.99, "z": 1 }, "unlit": true
+    },
+    {
+      "levelId": "Level_C3_F3_Origami", "roomId": "Room_X", "model": "SM_Comic_OrigamiSensorBezel", "name": "ArtPart_SensorBezel_X",
+      "position": { "x": -3.85, "y": 0, "z": 3.25 }, "euler": { "x": 0, "y": 0, "z": 0 }, "castShadows": false
+    },
+    {
+      "levelId": "Level_C4_School", "roomId": "Room_SHAFT", "model": "SM_School_ShaftLightBox_3F", "name": "ArtPart_ShaftLightBox_3F",
+      "note": "3F light-path bar only; SchoolShaftHubDirector drives LightBarDiffuser_3F (dark / amber pulse / gold). The door pips stay runtime boxes.",
+      "rename": [ { "from": "LightBarDiffuser", "to": "LightBarDiffuser_3F" } ],
+      "position": { "x": -2.0, "y": 9.25, "z": -1.86 }, "euler": { "x": 0, "y": 90, "z": 0 }, "castShadows": false
+    },
+    {
+      "levelId": "Level_C4_School", "roomId": "Room_G3", "model": "SM_School_304HighWindow_Frame", "name": "ArtPart_304HighWindow_Frame",
+      "note": "gallery side of G3's south high window (back to back with 304's north window); SchoolBridgeCue pulses HighWindowCueRim and moves its glow and chime here",
+      "position": { "x": 14.75, "y": 2.65, "z": -1.50 }, "euler": { "x": 0, "y": 0, "z": 0 }, "castShadows": false
+    }
+  ]
+}

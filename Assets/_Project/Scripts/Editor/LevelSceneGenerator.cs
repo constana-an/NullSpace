@@ -59,6 +59,21 @@ namespace NullSpace.EditorTools
             }
         }
 
+        /// <summary>Regenerates one level's scene (iteration aid for presentation work; Build Settings untouched, the
+        /// player prefab and shared assets as last generated).</summary>
+        public static string GenerateOne(string levelId)
+        {
+            var shared = new LevelGameplayBuilder.SharedAssets
+            {
+                PlayerPrefab = Load<GameObject>(PlayerPrefabPath),
+                HudPanelSettings = GetOrCreatePanelSettings(),
+                HudUxml = Load<VisualTreeAsset>(HudUxmlPath),
+            };
+            string path = GenerateScene($"{LevelsFolder}/{levelId}.json", shared, LevelPresentationBuilder.LoadStyles());
+            AssetDatabase.SaveAssets();
+            return path;
+        }
+
         public static List<string> GenerateAll()
         {
             ChaptersValidation.Validate(); // chapter data is config: a bad file must fail generation, never ship a fallback

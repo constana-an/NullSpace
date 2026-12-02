@@ -97,6 +97,7 @@ namespace NullSpace.EditorTools
         {
             string before = ColliderSignature();
             style.Decorate(ctx);
+            if (ArtParts.Apply(style, ctx) is string parts) Debug.Log(parts); // hand-made parts (Data/Styles/ArtParts.json)
             NameplateDecor.Build();
             // S10B SYS-35: lamps and signs at the same places in every style; S7A: a style may give them its own look.
             PowerIndicatorDecor.Build(ctx, (style as IPowerIndicatorStyle)?.PowerIndicatorLook);

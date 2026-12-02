@@ -10,6 +10,10 @@ namespace NullSpace.EditorTools
     public sealed class ModuleImportPostprocessor : AssetPostprocessor
     {
         public const string ModelsFolder = "Assets/_Project/Art/Models/";
+        /// <summary>Hand-made parts (ArtParts.cs): several meshes per file and named material slots, which the
+        /// generator maps to the level style's materials. Materials are imported (embedded, never extracted) only so
+        /// the slot names and authored colours survive; no renderer keeps them.</summary>
+        public const string PartsFolder = ModelsFolder + "Parts/";
 
         void OnPreprocessModel()
         {
@@ -34,6 +38,12 @@ namespace NullSpace.EditorTools
             importer.optimizeMeshVertices = false;
             importer.isReadable = true;
             importer.addCollider = false;
+            if (assetPath.StartsWith(PartsFolder))
+            {
+                importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+                importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
+                importer.isReadable = false;
+            }
         }
     }
 }

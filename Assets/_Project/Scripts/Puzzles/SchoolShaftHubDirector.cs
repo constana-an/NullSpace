@@ -148,9 +148,17 @@ namespace NullSpace.Puzzles
                 // North side: crisp square pip showing strictly door walkability (q5..r1)
                 m_DoorPips[i] = SchoolRuntimeMesh.AddBox(m_ShaftRig.transform, $"DoorPip_{Tiers[i].Storey}F",
                     new Vector3(-1.97f, y, 1.86f), new Vector3(0.04f, 0.34f, 0.14f), m_Mat);
-                // South side: long optical bar showing strictly where sunlight reached (5F..1F)
-                m_LightBars[i] = SchoolRuntimeMesh.AddBox(m_ShaftRig.transform, $"LightBar_{Tiers[i].Storey}F",
-                    new Vector3(-1.97f, y, -1.86f), new Vector3(0.04f, 1.25f, 0.12f), m_Mat);
+                // South side: long optical bar showing strictly where sunlight reached (5F..1F). A hand-made light box
+                // placed by the generator (ArtParts.json: its diffuser named LightBarDiffuser_<n>F) takes the bar's place.
+                MeshRenderer diffuser = FindPartRenderer(shaft.transform, $"{LightBarDiffuserName}_{Tiers[i].Storey}F");
+                if (diffuser != null)
+                {
+                    diffuser.sharedMaterial = m_Mat;
+                    m_LightBars[i] = diffuser;
+                }
+                else
+                    m_LightBars[i] = SchoolRuntimeMesh.AddBox(m_ShaftRig.transform, $"LightBar_{Tiers[i].Storey}F",
+                        new Vector3(-1.97f, y, -1.86f), new Vector3(0.04f, 1.25f, 0.12f), m_Mat);
             }
         }
 
@@ -167,6 +175,24 @@ namespace NullSpace.Puzzles
             m_LobbyHalo = SchoolRuntimeMesh.AddFrame(m_LobbyRig.transform, "LobbyHalo",
                 new Vector3(center.x, 0.015f, center.z), Vector3.right, Vector3.forward, Vector3.up,
                 1.05f, 1.05f, 0.055f, 0.018f, m_Mat);
+        }
+
+        /// <summary>Name of the light box part's diffuser mesh, suffixed with the storey (<c>LightBarDiffuser_3F</c>).</summary>
+        public const string LightBarDiffuserName = "LightBarDiffuser";
+
+        /// <summary>The light bar renderer of <paramref name="storey"/> (the part's diffuser or the runtime box).</summary>
+        public MeshRenderer LightBar(int storey)
+        {
+            if (m_LightBars == null) return null;
+            for (int i = 0; i < Tiers.Length; i++) if (Tiers[i].Storey == storey) return m_LightBars[i];
+            return null;
+        }
+
+        static MeshRenderer FindPartRenderer(Transform room, string name)
+        {
+            foreach (MeshRenderer r in room.GetComponentsInChildren<MeshRenderer>(true))
+                if (r.name == name) return r;
+            return null;
         }
 
         RoomShell FindRoom(string id)

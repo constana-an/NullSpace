@@ -816,6 +816,11 @@ namespace NullSpace.EditorTools
         public static Color MixPerceptual(Color a, Color b, float t) => Color.Lerp(a, b, t);
 
         /// <summary>A SHD_Stylized_Flat material; shadow = palette colour pulled towards the shadow target.</summary>
+        /// <summary>A hand-made part's slot (ArtParts.cs) in this style's flat look: the authored colour, the level's
+        /// shading settings; emissive slots stay flat (lenses, lamps).</summary>
+        internal Material PartMaterial(string slot, Color color, bool emissive) =>
+            Flat($"Part_{slot}_{ColorUtility.ToHtmlStringRGB(color)}", color, m_Settings, emission: emissive ? 1f : 0f);
+
         static Material Flat(string role, Color baseColor, LevelStyleSettings s, float highlight = -1f, float emission = 0f,
             float shade = -1f, float ambient = -1f, bool warm = true, float ambientUp = -1f, float warmMid = -1f, float warmHigh = -1f, float warmShade = 0f)
         {

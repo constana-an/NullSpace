@@ -65,6 +65,7 @@ namespace NullSpace.EditorTools
         readonly ComicLevelStyle m_Inner;
 
         public ComicCompiledStyle(ComicLevelStyle inner) => m_Inner = inner;
+        internal ComicLevelStyle Inner => m_Inner;
 
         public string Name => StyleName;
         public IRoomPartRenderer PartRenderer => m_Inner.PartRenderer;

@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NullSpace.Rooms;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
+
+namespace NullSpace.EditorTools
+{
+    /// <summary>
+    /// Hand-made presentation parts (Blender, <c>Art/Models/Parts/*.fbx</c>, sources in <c>Tools/Blender/parts/</c>)
+    /// placed into generated levels from <c>Data/Styles/ArtParts.json</c>: level, room, model, room-local pose, and the
+    /// existing renderers the part takes over (disabled, never removed: other code finds them by name). Runs after the
+    /// level style's Decorate, inside <see cref="LevelPresentationBuilder.Decorate"/>, so the collider check covers it.
+    /// <list type="bullet">
+    /// <item>Parts go under the room's Geometry, so they turn with the room shell.</item>
+    /// <item>Every material slot of the FBX keeps its authored name; the level style supplies the real material
+    /// (<see cref="MaterialFor"/>), coloured from the authored colour unless the manifest overrides it.</item>
+    /// <item>Sub-meshes keep their object names (e.g. <c>PlateLightStrip</c>): runtime presentation finds them by name.</item>
+    /// </list>
+    /// </summary>
+    public static class ArtParts
+    {
+        public const string ManifestPath = "Assets/_Project/Data/Styles/ArtParts.json";
+        public const string PartPrefix = "ArtPart_";
+
+        [Serializable] public sealed class Manifest { public List<Entry> parts = new List<Entry>(); }
+
+        [Serializable]
+        public sealed class Entry
+        {
+            public string levelId;
+            public string roomId;
+            public string model;
+            /// <summary>Free text: why the pose / overrides are what they are.</summary>
+            public string note;
+            /// <summary>GameObject name; defaults to <c>ArtPart_&lt;model&gt;</c>.</summary>
+            public string name;
+            public Vector3 position;
+            public Vector3 euler;
+            /// <summary>Optional instead of <see cref="euler"/>: where the model's local +Z and +Y point (room space).</summary>
+            public Vector3 forward, up;
+            /// <summary>Optional; missing = 1. A part whose reveal lies exactly on the room's own opening lining is
+            /// drawn a hair smaller (e.g. 0.99) so the two surfaces never z-fight.</summary>
+            public Vector3 scale;
+            /// <summary>Styles with a lit / unlit switch (Comic): draw flat, as the style's paper and lettering.</summary>
+            public bool unlit;
+            /// <summary>Renderer names under the room whose look this part replaces (disabled).</summary>
+            public List<string> hide = new List<string>();
+            /// <summary>Name prefixes of renderers under the room that runtime code switches on and off (e.g. the cut
+            /// edge strips RoomGraphManager shows once a panel is cut): their mesh is cleared, so they stay where the
+            /// runtime expects them but draw nothing.</summary>
+            public List<string> blank = new List<string>();
+            public List<ColorOverride> colors = new List<ColorOverride>();
+            /// <summary>Sub-mesh renames (runtime code finds a part's live piece by this name, e.g. LightBarDiffuser_3F).</summary>
+            public List<Rename> rename = new List<Rename>();
+            public bool castShadows = true;
+            /// <summary>Optional: the sub-mesh that lights while a pressure plate is pressed (PartPlateLight).</summary>
+            public PlateLight plateLight;
+        }
+
+        [Serializable] public sealed class PlateLight { public string mesh; public string plateId; }
+
+        [Serializable] public sealed class Rename { public string from; public string to; }
+
+        [Serializable] public sealed class ColorOverride { public string slot; public string hex; public bool unlit; }
+
+        public static Manifest Load()
+        {
+            if (!File.Exists(ManifestPath)) return new Manifest();
+            Manifest m = JsonUtility.FromJson<Manifest>(File.ReadAllText(ManifestPath)) ?? new Manifest();
+            foreach (Entry e in m.parts)
+                if (string.IsNullOrEmpty(e.levelId) || string.IsNullOrEmpty(e.roomId) || string.IsNullOrEmpty(e.model))
+                    throw new InvalidDataException($"[ArtParts] {ManifestPath}: entry '{e.name ?? e.model}' needs levelId, roomId and model");
+            return m;
+        }
+
+        public static string ModelPath(string model) => $"{ModuleImportPostprocessor.PartsFolder}{model}.fbx";
+
+        /// <summary>Places this level's parts. Returns a log line, or null when the level has none.</summary>
+        public static string Apply(ILevelStyle style, LevelBuildContext ctx)
+        {
+            List<Entry> entries = Load().parts.Where(e => e.levelId == ctx.Level.levelId).ToList();
+            if (entries.Count == 0) return null;
+            var placed = new List<string>();
+            foreach (Entry e in entries)
+            {
+                if (!ctx.Rooms.TryGetValue(e.roomId, out Transform room))
+                    throw new InvalidDataException($"[ArtParts] {e.levelId}: no room '{e.roomId}' for part {e.model}");
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath(e.model));
+                if (model == null) throw new FileNotFoundException($"[ArtParts] {e.levelId}/{e.roomId}: model missing", ModelPath(e.model));
+                Transform geometry = room.Find(GreyboxRoomBuilder.GeometryName) ?? room;
+
+                int hidden = 0;
+                foreach (string n in e.hide)
+                {
+                    Renderer[] found = room.GetComponentsInChildren<Renderer>(true).Where(r => r.name == n).ToArray();
+                    if (found.Length == 0) throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.roomId}: no renderer '{n}' to hide for {e.model}");
+                    foreach (Renderer r in found) { r.enabled = false; hidden++; }
+                }
+
+                foreach (string prefix in e.blank)
+                {
+                    MeshFilter[] found = room.GetComponentsInChildren<MeshFilter>(true).Where(f => f.name.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
+                    if (found.Length == 0) throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.roomId}: no renderer named '{prefix}*' to blank for {e.model}");
+                    foreach (MeshFilter f in found) { f.sharedMesh = null; hidden++; }
+                }
+
+                GameObject go = Object.Instantiate(model, geometry, false);
+                go.name = string.IsNullOrEmpty(e.name) ? PartPrefix + e.model : e.name;
+                go.transform.localPosition = e.position;
+                go.transform.localRotation = e.forward != Vector3.zero && e.up != Vector3.zero
+                ? Quaternion.LookRotation(e.forward, e.up)
+                : Quaternion.Euler(e.euler);
+                go.transform.localScale = e.scale == Vector3.zero ? Vector3.one : e.scale;
+                foreach (Rename rn in e.rename)
+                {
+                    Transform piece = go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == rn.from);
+                    if (piece == null) throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.model}: no sub-mesh '{rn.from}' to rename");
+                    piece.name = rn.to;
+                }
+                if (go.GetComponentsInChildren<Collider>(true).Length > 0)
+                    throw new InvalidOperationException($"[ArtParts] {e.model} brought a collider (presentation contract)");
+                foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+                {
+                    r.sharedMaterials = r.sharedMaterials.Select(m => MaterialFor(style, e, m)).ToArray();
+                    r.shadowCastingMode = e.castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                    r.receiveShadows = true;
+                }
+                if (e.plateLight != null && !string.IsNullOrEmpty(e.plateLight.mesh))
+                {
+                    MeshRenderer strip = go.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(r => r.name == e.plateLight.mesh);
+                    if (strip == null) throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.model}: no sub-mesh '{e.plateLight.mesh}' for the plate light");
+                    var light = go.AddComponent<NullSpace.Rendering.PartPlateLight>();
+                    light.plateId = e.plateLight.plateId;
+                    light.strip = strip;
+                    Material lens = strip.sharedMaterial;
+                    if (lens != null && lens.HasProperty("_BaseColor")) light.onColor = lens.GetColor("_BaseColor");
+                }
+                placed.Add($"{e.roomId}/{go.name}" + (hidden > 0 ? $" (replaces {hidden})" : ""));
+            }
+            return $"[ArtParts] {ctx.Level.levelId}: {string.Join(", ", placed)}";
+        }
+
+        /// <summary>Authored colour of an imported slot material. Blender writes the Principled base colour (linear)
+        /// into the FBX and Unity copies the numbers into the colour property as if they were sRGB, so they are
+        /// converted back here (otherwise every navy reads black).</summary>
+        static (Color color, bool emissive) Authored(Material m)
+        {
+            Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.color : Color.white;
+            c = c.gamma;
+            bool emissive = m.HasProperty("_EmissionColor") && m.GetColor("_EmissionColor").maxColorComponent > 0.05f
+                            && m.IsKeywordEnabled("_EMISSION");
+            return (c, emissive);
+        }
+
+        static Material MaterialFor(ILevelStyle style, Entry e, Material imported)
+        {
+            if (imported == null) return null;
+            string slot = imported.name;
+            (Color color, bool emissive) = Authored(imported);
+            ColorOverride over = e.colors.FirstOrDefault(o => o.slot == slot);
+            if (over != null)
+            {
+                if (!string.IsNullOrEmpty(over.hex) && !ColorUtility.TryParseHtmlString(over.hex, out color))
+                    throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.model}: bad colour '{over.hex}' for slot {slot}");
+                emissive |= over.unlit;
+            }
+
+            ComicLevelStyle comic = style is ComicCompiledStyle cc ? cc.Inner : style as ComicLevelStyle;
+            if (comic != null) return ComicMaterial(comic, slot, color, emissive || e.unlit, styleInk: over == null || string.IsNullOrEmpty(over.hex));
+            if (style is ArtLevelStyle art) return art.PartMaterial(Strip(slot), color, emissive || e.unlit);
+            return LitMaterial(slot, color, emissive);
+        }
+
+        /// <summary>Comic: the toon shader with the Fixture outline id (inked against walls and floor, not between the
+        /// part's own slots); ink slots use the style's ink.</summary>
+        static Material ComicMaterial(ComicLevelStyle comic, string slot, Color color, bool emissive, bool styleInk)
+        {
+            if (styleInk && slot.IndexOf("Ink", StringComparison.OrdinalIgnoreCase) >= 0) return comic.Mat("Ink");
+            Material fixture = comic.Mat("Fixture");
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{ComicLevelStyle.MaterialPrefix}Part_{Strip(slot)}_{ColorUtility.ToHtmlStringRGB(color)}{(emissive ? "_U" : "")}", ComicLevelStyle.ToonShader);
+            mat.CopyPropertiesFromMaterial(fixture);
+            mat.SetColor("_BaseColor", color);
+            mat.SetColor("_AltColor", color);
+            mat.SetFloat("_Mode", 0f);
+            mat.SetFloat("_Unlit", emissive ? 1f : 0f);
+            mat.SetFloat("_AltId", fixture.GetFloat("_ComicId"));
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        /// <summary>Fallback (styles without their own mapping yet): URP Lit, emissive slots URP Unlit (the generator's
+        /// _EMISSION keyword does not survive into the build, see CLAUDE.md).</summary>
+        static Material LitMaterial(string slot, Color color, bool emissive)
+        {
+            string shader = emissive ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit";
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"MAT_Part_{Strip(slot)}_{ColorUtility.ToHtmlStringRGB(color)}", shader);
+            mat.SetColor("_BaseColor", color);
+            if (!emissive && mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.35f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static string Strip(string slot) => slot.StartsWith("M_", StringComparison.Ordinal) ? slot.Substring(2) : slot;
+    }
+}
