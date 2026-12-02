@@ -57,12 +57,16 @@ namespace NullSpace.EditorTools
             public List<ColorOverride> colors = new List<ColorOverride>();
             /// <summary>Sub-mesh renames (runtime code finds a part's live piece by this name, e.g. LightBarDiffuser_3F).</summary>
             public List<Rename> rename = new List<Rename>();
+            /// <summary>Sub-mesh nudges in the part's local space (e.g. a light strip moved out from under a crate).</summary>
+            public List<Nudge> nudge = new List<Nudge>();
             public bool castShadows = true;
             /// <summary>Optional: the sub-mesh that lights while a pressure plate is pressed (PartPlateLight).</summary>
             public PlateLight plateLight;
         }
 
         [Serializable] public sealed class PlateLight { public string mesh; public string plateId; }
+
+        [Serializable] public sealed class Nudge { public string mesh; public Vector3 offset; }
 
         [Serializable] public sealed class Rename { public string from; public string to; }
 
@@ -116,6 +120,12 @@ namespace NullSpace.EditorTools
                 ? Quaternion.LookRotation(e.forward, e.up)
                 : Quaternion.Euler(e.euler);
                 go.transform.localScale = e.scale == Vector3.zero ? Vector3.one : e.scale;
+                foreach (Nudge n in e.nudge)
+                {
+                    Transform piece = go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == n.mesh);
+                    if (piece == null) throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.model}: no sub-mesh '{n.mesh}' to nudge");
+                    piece.localPosition += n.offset;
+                }
                 foreach (Rename rn in e.rename)
                 {
                     Transform piece = go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == rn.from);
