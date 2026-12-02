@@ -7,3 +7,8 @@ the level style's materials, see `Assets/_Project/Scripts/Editor/ArtParts.cs`).
 
 Placement lives in `Assets/_Project/Data/Styles/ArtParts.json`, never in the scenes. Sub-mesh names that runtime
 code looks up (keep them when re-exporting): `PlateLightStrip`, `LightBarDiffuser`, `HighWindowCueRim`.
+
+Chapter 6 mechanism parts (2026-12, from the user's Blender folder): `SM_SnowInn_WoodSnowBucket_080`
+(`SnowBucketBody`, `SnowBucketFullMark`). Moving pieces are re-parented onto the generated mechanism nodes
+(`ArtParts.json` `parent` / `attach`), so keep the object names and pivots when re-exporting: the bucket origin at the
+bottom centre (full-line band centred 0.64 m up).

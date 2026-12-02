@@ -20,6 +20,10 @@ namespace NullSpace.EditorTools
     /// <item>Every material slot of the FBX keeps its authored name; the level style supplies the real material
     /// (<see cref="MaterialFor"/>), coloured from the authored colour unless the manifest overrides it.</item>
     /// <item>Sub-meshes keep their object names (e.g. <c>PlateLightStrip</c>): runtime presentation finds them by name.</item>
+    /// <item>Mechanism parts (<see cref="Entry.parent"/> + <see cref="Entry.attach"/>): the part is placed under a generated
+    /// node instead of Geometry (e.g. the valve root), and moving sub-meshes are re-parented onto the generated nodes that
+    /// runtime presenters move (the valve's <c>_Wheel</c>, the inlet's <c>_Lever</c>, a bucket's <c>_Body</c> / <c>_Mark</c>),
+    /// keeping their world pose: a pivot offset the model already carries is applied once.</item>
     /// </list>
     /// </summary>
     public static class ArtParts
@@ -82,7 +86,18 @@ namespace NullSpace.EditorTools
             public bool castShadows = true;
             /// <summary>Optional: the sub-mesh that lights while a pressure plate is pressed (PartPlateLight).</summary>
             public PlateLight plateLight;
+            /// <summary>Optional: name of a generated transform under the room to place the part under instead of the
+            /// room's Geometry (<see cref="position"/> / <see cref="euler"/> are then local to it), e.g. a mechanism root.</summary>
+            public string parent;
+            /// <summary>Sub-meshes moved onto generated nodes after placement (world pose kept).</summary>
+            public List<Attach> attach = new List<Attach>();
         }
+
+        /// <summary>Re-parent sub-mesh <see cref="mesh"/> onto the generated transform <see cref="to"/> (searched under the
+        /// room), keeping its world pose, so it moves with what runtime code animates. <see cref="first"/>: make it the
+        /// node's first child (a presenter that reads its idle colour from the first renderer under the node, e.g. a
+        /// bucket's <c>_Mark</c>, then reads the part's).</summary>
+        [Serializable] public sealed class Attach { public string mesh; public string to; public bool first; }
 
         [Serializable] public sealed class PlateLight { public string mesh; public string plateId; }
 
@@ -119,6 +134,9 @@ namespace NullSpace.EditorTools
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath(e.model));
                 if (model == null) throw new FileNotFoundException($"[ArtParts] {e.levelId}/{e.roomId}: model missing", ModelPath(e.model));
                 Transform geometry = room.Find(GreyboxRoomBuilder.GeometryName) ?? room;
+                if (!string.IsNullOrEmpty(e.parent))
+                    geometry = FindUnder(room, e.parent)
+                               ?? throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.roomId}: no node '{e.parent}' to place {e.model} under");
 
                 int hidden = 0;
                 foreach (string n in e.hide)
@@ -154,9 +172,20 @@ namespace NullSpace.EditorTools
                     if (piece == null) throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.model}: no sub-mesh '{rn.from}' to rename");
                     piece.name = rn.to;
                 }
-                if (go.GetComponentsInChildren<Collider>(true).Length > 0)
+                var moved = new List<Transform>();
+                foreach (Attach a in e.attach)
+                {
+                    Transform piece = go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == a.mesh);
+                    if (piece == null) throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.model}: no sub-mesh '{a.mesh}' to attach");
+                    Transform node = FindUnder(room, a.to)
+                                     ?? throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.roomId}: no node '{a.to}' to attach {a.mesh} to");
+                    piece.SetParent(node, true);
+                    if (a.first) piece.SetAsFirstSibling();
+                    moved.Add(piece);
+                }
+                if (go.GetComponentsInChildren<Collider>(true).Length > 0 || moved.Any(m => m.GetComponentsInChildren<Collider>(true).Length > 0))
                     throw new InvalidOperationException($"[ArtParts] {e.model} brought a collider (presentation contract)");
-                foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+                foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true).Concat(moved.SelectMany(m => m.GetComponentsInChildren<Renderer>(true))))
                 {
                     r.sharedMaterials = r.sharedMaterials.Select(m => MaterialFor(style, e, m)).ToArray();
                     r.shadowCastingMode = e.castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
@@ -172,10 +201,13 @@ namespace NullSpace.EditorTools
                     Material lens = strip.sharedMaterial;
                     if (lens != null && lens.HasProperty("_BaseColor")) light.onColor = lens.GetColor("_BaseColor");
                 }
-                placed.Add($"{e.roomId}/{go.name}" + (hidden > 0 ? $" (replaces {hidden})" : ""));
+                placed.Add($"{e.roomId}/{go.name}" + (hidden > 0 ? $" (replaces {hidden})" : "") + (moved.Count > 0 ? $" ({moved.Count} attached)" : ""));
             }
             return $"[ArtParts] {ctx.Level.levelId}: {string.Join(", ", placed)}";
         }
+
+        static Transform FindUnder(Transform root, string name) =>
+            root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
 
         static IEnumerable<Entry> SwapEntries(Swap sw, LevelBuildContext ctx)
         {

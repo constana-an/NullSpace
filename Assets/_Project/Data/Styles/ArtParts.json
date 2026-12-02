@@ -55,6 +55,16 @@
       "plateLight": { "mesh": "PlateLightStrip", "plateId": "Plate_L" },
       "nudge": [ { "mesh": "PlateLightStrip", "offset": { "x": 0.08, "y": -0.0103, "z": 0 } } ],
       "position": { "x": -3.49, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Snow_01", "roomId": "Room_A", "model": "SM_SnowInn_WoodSnowBucket_080", "name": "ArtPart_SnowBucket_A_1",
+      "note": "under the bucket's _Body, so it sinks with it; the full-line band goes under _Mark (first child: GreyboxSnowPresenter reads the idle colour from the first mark renderer and recolours them all when full); the snow fill, ropes and pulleys stay generated; the rope ends at the model's rope anchor (top centre, 0.70 m); the band's idle colour is Navy because the authored burnt orange read as cedar from the floor (the presenter turns it peach when full)",
+      "parent": "SnowBucket_Bucket_A_1_Body",
+      "attach": [ { "mesh": "SnowBucketFullMark", "to": "SnowBucket_Bucket_A_1_Mark", "first": true } ],
+      "hide": ["SnowBucket_Bucket_A_1_Bottom", "SnowBucket_Bucket_A_1_WallN", "SnowBucket_Bucket_A_1_WallS", "SnowBucket_Bucket_A_1_WallE", "SnowBucket_Bucket_A_1_WallW",
+               "SnowBucket_Bucket_A_1_Bail", "SnowBucket_Bucket_A_1_MarkN", "SnowBucket_Bucket_A_1_MarkS", "SnowBucket_Bucket_A_1_MarkE", "SnowBucket_Bucket_A_1_MarkW"],
+      "colors": [ { "slot": "M_SnowInn_Bucket_FullMark", "hex": "#20243A", "unlit": true } ],
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
     }
   ],
   "swaps": [

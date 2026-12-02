@@ -44,6 +44,21 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void Attach_NamesASubMeshOfTheModel_AndAGeneratedNode()
+        {
+            foreach (ArtParts.Entry e in ArtParts.Load().parts)
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath(e.model));
+                foreach (ArtParts.Attach a in e.attach)
+                {
+                    Assert.That(a.mesh, Is.Not.Empty, $"{e.model}: attach needs a mesh");
+                    Assert.That(a.to, Is.Not.Empty, $"{e.model}: attach {a.mesh} needs a node");
+                    Assert.That(model.GetComponentsInChildren<Transform>(true).Any(t => t.name == a.mesh), $"{e.model} has no sub-mesh {a.mesh}");
+                }
+            }
+        }
+
+        [Test]
         public void Models_KeepNamedSubMeshes()
         {
             // runtime presentation finds these by name (plate light strip, shaft light bar, 304 cue rim)
@@ -52,6 +67,8 @@ namespace NullSpace.Tests.EditMode
                 ("SM_Cargo_SorterPressureTray_080", "PlateLightStrip"),
                 ("SM_School_ShaftLightBox_3F", "LightBarDiffuser"),
                 ("SM_School_304HighWindow_Frame", "HighWindowCueRim"),
+                ("SM_SnowInn_WoodSnowBucket_080", "SnowBucketBody"),
+                ("SM_SnowInn_WoodSnowBucket_080", "SnowBucketFullMark"),
             };
             foreach (var (model, child) in expected)
             {
