@@ -1,0 +1,62 @@
+{
+  "levelId": "Sandbox_Impossible_03",
+  "playerSpawn": {
+    "position": { "x": -1.0, "y": 0.0, "z": -2.0 },
+    "yawDegrees": 60.0
+  },
+  "objectTraversal": true,
+  "abilities": { "scan": true, "rotate": false, "connect": false },
+  "hints": [
+    { "on": "LevelStart", "show": "Move" }
+  ],
+  "objects": [
+    { "id": "Box_B", "type": "Box", "roomId": "Room_B", "position": { "x": -1.5, "y": 1.2, "z": -2.0 }, "size": 1.0 }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 8.0, "y": 4.0, "z": 8.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_A_01", "wall": "North", "offset": -2.4, "kind": "Fixed" },
+        { "socketId": "Socket_A_02", "wall": "North", "offset": 2.2, "elevation": 1.5, "kind": "Fixed" }
+      ],
+      "windows": [
+        { "wall": "East", "offset": 1.0, "elevation": 0.6, "width": 3.0, "height": 2.4 }
+      ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": { "x": 7.25, "y": -0.2, "z": 3.0 },
+      "size": { "x": 4.0, "y": 4.4, "z": 14.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "gravity": { "x": -1.0, "y": 0.0, "z": 0.0 },
+      "doors": [
+        { "socketId": "Socket_B_01", "wall": "South", "offset": -0.9, "elevation": 1.1, "up": "East", "kind": "Fixed" }
+      ],
+      "windows": [
+        { "wall": "West", "offset": -2.0, "elevation": 0.8, "width": 3.0, "height": 2.4, "frameThickness": 0.0 }
+      ]
+    },
+    {
+      "roomId": "Room_G",
+      "position": { "x": 0.0, "y": 0.0, "z": 40.0 },
+      "size": { "x": 6.0, "y": 4.0, "z": 6.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_G_01", "wall": "South", "offset": 0.0, "kind": "Fixed" }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_A_01", "b": "Socket_B_01" },
+    { "a": "Socket_A_02", "b": "Socket_G_01" }
+  ],
+  "goal": { "roomId": "Room_G", "center": { "x": 0.0, "y": 0.0, "z": 1.0 }, "size": { "x": 2.0, "y": 1.0, "z": 2.0 } },
+  "signs": [],
+  "interactables": []
+}

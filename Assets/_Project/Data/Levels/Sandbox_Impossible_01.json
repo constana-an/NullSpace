@@ -1,0 +1,80 @@
+{
+  "levelId": "Sandbox_Impossible_01",
+  "playerSpawn": {
+    "position": { "x": 0.0, "y": 0.0, "z": -7.0 },
+    "yawDegrees": 0.0
+  },
+  "abilities": { "scan": true, "rotate": false, "connect": false },
+  "hints": [
+    { "on": "LevelStart", "show": "Move" }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_Y",
+      "type": "Exterior",
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 20.0, "y": 6.0, "z": 20.0 },
+      "wallThickness": 0.2,
+      "ceiling": false,
+      "doors": [],
+      "standingDoors": [
+        {
+          "id": "SHED_S",
+          "center": { "x": 0.0, "y": 0.0, "z": -1.7 },
+          "facing": "South",
+          "front": { "socketId": "Socket_Y_01", "kind": "Fixed" },
+          "back": { "socketId": "Socket_Y_02", "kind": "Fixed" }
+        },
+        {
+          "id": "SHED_N",
+          "center": { "x": 0.0, "y": 0.0, "z": 1.7 },
+          "facing": "North",
+          "front": { "socketId": "Socket_Y_03", "kind": "Fixed" },
+          "back": { "socketId": "Socket_Y_04", "kind": "Fixed" }
+        }
+      ],
+      "fixtures": [
+        { "id": "Shed_S_L", "type": "Block", "center": { "x": -1.525, "y": 1.5, "z": -1.7 }, "size": { "x": 0.55, "y": 3.0, "z": 0.2 } },
+        { "id": "Shed_S_R", "type": "Block", "center": { "x": 1.525, "y": 1.5, "z": -1.7 }, "size": { "x": 0.55, "y": 3.0, "z": 0.2 } },
+        { "id": "Shed_S_Top", "type": "Block", "center": { "x": 0.0, "y": 2.675, "z": -1.7 }, "size": { "x": 2.5, "y": 0.65, "z": 0.2 } },
+        { "id": "Shed_N_L", "type": "Block", "center": { "x": -1.525, "y": 1.5, "z": 1.7 }, "size": { "x": 0.55, "y": 3.0, "z": 0.2 } },
+        { "id": "Shed_N_R", "type": "Block", "center": { "x": 1.525, "y": 1.5, "z": 1.7 }, "size": { "x": 0.55, "y": 3.0, "z": 0.2 } },
+        { "id": "Shed_N_Top", "type": "Block", "center": { "x": 0.0, "y": 2.675, "z": 1.7 }, "size": { "x": 2.5, "y": 0.65, "z": 0.2 } },
+        { "id": "Shed_E", "type": "Block", "center": { "x": 1.7, "y": 1.5, "z": 0.0 }, "size": { "x": 0.2, "y": 3.0, "z": 3.2 } },
+        { "id": "Shed_W", "type": "Block", "center": { "x": -1.7, "y": 1.5, "z": 0.0 }, "size": { "x": 0.2, "y": 3.0, "z": 3.2 } },
+        { "id": "Shed_Roof", "type": "Block", "center": { "x": 0.0, "y": 3.1, "z": 0.0 }, "size": { "x": 3.6, "y": 0.2, "z": 3.6 } },
+        { "id": "Yard_Wall_N", "type": "Block", "center": { "x": 0.0, "y": 1.1, "z": 9.84 }, "size": { "x": 19.98, "y": 2.2, "z": 0.3 } },
+        { "id": "Yard_Wall_S", "type": "Block", "center": { "x": 0.0, "y": 1.1, "z": -9.84 }, "size": { "x": 19.98, "y": 2.2, "z": 0.3 } },
+        { "id": "Yard_Wall_E", "type": "Block", "center": { "x": 9.84, "y": 1.1, "z": 0.0 }, "size": { "x": 0.3, "y": 2.2, "z": 19.36 } },
+        { "id": "Yard_Wall_W", "type": "Block", "center": { "x": -9.84, "y": 1.1, "z": 0.0 }, "size": { "x": 0.3, "y": 2.2, "z": 19.36 } }
+      ]
+    },
+    {
+      "roomId": "Room_HALL",
+      "position": { "x": 38.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 24.0, "y": 10.0, "z": 32.0 },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        { "socketId": "Socket_HALL_01", "wall": "South", "offset": 0.0, "kind": "Fixed" },
+        { "socketId": "Socket_HALL_02", "wall": "North", "offset": 0.0, "kind": "Fixed" }
+      ],
+      "fixtures": [
+        { "id": "Hall_Barrier", "type": "Block", "center": { "x": 0.0, "y": 1.75, "z": 4.0 }, "size": { "x": 24.0, "y": 3.5, "z": 0.6 } },
+        { "id": "Hall_Col_W1", "type": "Block", "center": { "x": -8.0, "y": 5.0, "z": -10.0 }, "size": { "x": 1.0, "y": 10.0, "z": 1.0 } },
+        { "id": "Hall_Col_E1", "type": "Block", "center": { "x": 8.0, "y": 5.0, "z": -10.0 }, "size": { "x": 1.0, "y": 10.0, "z": 1.0 } },
+        { "id": "Hall_Col_W2", "type": "Block", "center": { "x": -8.0, "y": 5.0, "z": -2.0 }, "size": { "x": 1.0, "y": 10.0, "z": 1.0 } },
+        { "id": "Hall_Col_E2", "type": "Block", "center": { "x": 8.0, "y": 5.0, "z": -2.0 }, "size": { "x": 1.0, "y": 10.0, "z": 1.0 } },
+        { "id": "Hall_Col_W3", "type": "Block", "center": { "x": -8.0, "y": 5.0, "z": 10.0 }, "size": { "x": 1.0, "y": 10.0, "z": 1.0 } },
+        { "id": "Hall_Col_E3", "type": "Block", "center": { "x": 8.0, "y": 5.0, "z": 10.0 }, "size": { "x": 1.0, "y": 10.0, "z": 1.0 } }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "Socket_Y_01", "b": "Socket_HALL_01" },
+    { "a": "Socket_Y_03", "b": "Socket_HALL_02" }
+  ],
+  "goal": { "roomId": "Room_HALL", "center": { "x": 0.0, "y": 0.0, "z": 9.0 }, "size": { "x": 3.0, "y": 1.0, "z": 3.0 } },
+  "signs": [],
+  "interactables": []
+}
