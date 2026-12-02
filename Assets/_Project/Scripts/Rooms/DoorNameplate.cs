@@ -8,6 +8,8 @@ namespace NullSpace.Rooms
     {
         [SerializeField] string socketId;
         [SerializeField] TextMesh linkText;
+        /// <summary>Impossible_Spaces_v0.1 Q5: no "→ target" line (level <c>hideFixedDoorLinks</c>, fixed doors only).</summary>
+        [SerializeField] bool hideLink;
         RoomGraphManager m_Graph;
         RoomShell m_Room;
         Quaternion m_BaseLocalRotation;
@@ -24,12 +26,36 @@ namespace NullSpace.Rooms
         {
             var names = DoorLabels.DisplayNames(level);
             RoomGraph initial = RoomGraph.FromLayout(level);
+            var hidden = HiddenLinkSockets(level);
             foreach (DoorNameplate plate in levelRoot.GetComponentsInChildren<DoorNameplate>(true))
             {
+                plate.hideLink = hidden.Contains(plate.socketId);
+                if (plate.hideLink) { plate.linkText.text = ""; continue; }
                 string partner = initial.PartnerOf(plate.socketId);
                 if (partner != null && initial.IsConcealed(partner)) partner = null; // Ch5 §2.3
                 plate.linkText.text = LinkText(partner != null && names.TryGetValue(partner, out string n) ? n : null);
             }
+        }
+
+        public bool HideLink => hideLink;
+
+        /// <summary>Sockets whose nameplate shows no link line: the fixed doors of a level with <c>hideFixedDoorLinks</c>.</summary>
+        public static System.Collections.Generic.HashSet<string> HiddenLinkSockets(LevelLayout level)
+        {
+            var set = new System.Collections.Generic.HashSet<string>();
+            if (level == null || !level.hideFixedDoorLinks) return set;
+            foreach (RoomLayout room in level.rooms)
+                if (room.doors != null)
+                    foreach (DoorLayout door in room.doors)
+                        if (door.IsFixed) set.Add(door.socketId);
+            foreach (RoomLayout room in level.rooms)
+                if (room.standingDoors != null)
+                    foreach (StandingDoorLayout sd in room.standingDoors)
+                        foreach (StandingDoorFaceLayout face in new[] { sd.front, sd.back })
+                            if (face != null && !string.IsNullOrEmpty(face.socketId)
+                                && (string.IsNullOrEmpty(face.kind) || string.Equals(face.kind, DoorKinds.Fixed, System.StringComparison.OrdinalIgnoreCase)))
+                                set.Add(face.socketId);
+            return set;
         }
 
         /// <summary>"1.1 \u2260 2.2 m" when the link is size locked (not mid-scale); null otherwise.</summary>
@@ -69,8 +95,8 @@ namespace NullSpace.Rooms
             m_Refreshed = true;
             m_LastPartner = partner;
             m_LastSizeLine = sizeLine;
-            string text = LinkText(partner == null ? null : RoomGraphManager.ShortName(partner));
-            if (sizeLine != null) text += "\n" + sizeLine;
+            string text = hideLink ? "" : LinkText(partner == null ? null : RoomGraphManager.ShortName(partner));
+            if (sizeLine != null) text += (text.Length > 0 ? "\n" : "") + sizeLine;
             if (linkText.text != text) linkText.text = text;
         }
 

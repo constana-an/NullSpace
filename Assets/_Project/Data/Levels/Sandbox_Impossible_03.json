@@ -1,5 +1,6 @@
 {
   "levelId": "Sandbox_Impossible_03",
+  "hideFixedDoorLinks": true,
   "playerSpawn": {
     "position": { "x": -1.0, "y": 0.0, "z": -2.0 },
     "yawDegrees": 60.0

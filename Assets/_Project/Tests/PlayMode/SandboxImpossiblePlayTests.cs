@@ -81,11 +81,7 @@ namespace NullSpace.Tests.PlayMode
 
         static MembraneThroughView View => Object.FindAnyObjectByType<MembraneThroughView>();
 
-        // StuckSolver judges one region per room: it cannot see that the self-joined door lands on the top ledge, so it
-        // calls the goal unreachable (Issues #81). A real level needs the solver taught first.
-        const string SolverBlind = "自连门：StuckSolver 尚不认识同房间互连（Issues #81）";
-
-        [UnityTest, AllowStuck(SolverBlind)]
+        [UnityTest]
         public IEnumerator SelfJoinedFilmsShowTheirOwnCorridor()
         {
             yield return LoadAndSettle();
@@ -100,7 +96,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(captures, View.CaptureCount, "no re-capture while nothing changes");
         }
 
-        [UnityTest, AllowStuck(SolverBlind)]
+        [UnityTest]
         public IEnumerator GoingDownIsGoingUp()
         {
             yield return LoadAndSettle();

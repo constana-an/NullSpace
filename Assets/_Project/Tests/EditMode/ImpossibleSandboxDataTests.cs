@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.IO;
 using NullSpace.EditorTools;
 using NullSpace.Player;
+using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NUnit.Framework;
 using UnityEditor;
@@ -10,7 +12,9 @@ namespace NullSpace.Tests.EditMode
 {
     /// <summary>
     /// Data checks for the impossible-space sandboxes (Documentation/GDD/Impossible_Spaces_v0.1.md): they parse, get
-    /// see-through films, stay inside the fall-out radius, and the Penrose drops really are too high to climb.
+    /// see-through films, stay inside the fall-out radius, and the Penrose drops really are too high to climb. Also the
+    /// two shared pieces the moments needed: fixed-door nameplates without a link line (Q5) and the stuck check's
+    /// self-joined wall doors (Issue #81).
     /// </summary>
     public class ImpossibleSandboxDataTests
     {
@@ -84,6 +88,59 @@ namespace NullSpace.Tests.EditMode
             DoorLayout door = b.doors.Find(d => d.socketId == "Socket_B_01");
             Assert.AreEqual(Vector3.left, b.GravityAxisDirection, "B lies on its side");
             Assert.AreEqual(-b.GravityAxisDirection, door.LocalUp, "door up = −gravity: the A ↔ B crossing is compatible");
+        }
+        [Test]
+        public void HideFixedDoorLinks_CoversFixedWallAndStandingDoorFaces_Only()
+        {
+            LevelLayout shed = Load("Sandbox_Impossible_01");
+            Assert.IsTrue(shed.hideFixedDoorLinks);
+            var hidden = DoorNameplate.HiddenLinkSockets(shed);
+            CollectionAssert.IsSubsetOf(new[] { "Socket_Y_01", "Socket_Y_02", "Socket_Y_03", "Socket_Y_04", "Socket_HALL_01" }, hidden);
+
+            var level = LevelLayout.FromJson(@"{""levelId"":""T"",""hideFixedDoorLinks"":true,""rooms"":[{""roomId"":""Room_A"",
+                ""size"":{""x"":6,""y"":4,""z"":6},""doors"":[{""socketId"":""Socket_A_01"",""wall"":""North""},
+                {""socketId"":""Socket_A_02"",""wall"":""South"",""kind"":""Reconfigurable""}]}]}");
+            hidden = DoorNameplate.HiddenLinkSockets(level);
+            CollectionAssert.Contains(hidden, "Socket_A_01");
+            CollectionAssert.DoesNotContain(hidden, "Socket_A_02", "red doors keep their link line");
+        }
+
+        [Test]
+        public void HideFixedDoorLinks_DefaultsOff_ForEveryOtherLevel()
+        {
+            foreach (string path in Directory.GetFiles(LevelsFolder, "*.json"))
+            {
+                string id = Path.GetFileNameWithoutExtension(path);
+                if (id.StartsWith("Sandbox_Impossible_")) continue;
+                LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
+                Assert.IsFalse(level.hideFixedDoorLinks, id);
+                Assert.IsEmpty(DoorNameplate.HiddenLinkSockets(level), id);
+            }
+        }
+
+        [Test]
+        public void SelfLoopStand_LowDoorJoinedToHighDoorLiftsTheStand()
+        {
+            // Penrose: floor door (0) ↔ top door (4.65), both directions.
+            var penrose = new List<(float, float)> { (0f, 4.65f), (4.65f, 0f) };
+            Assert.AreEqual(4.65f, StuckDetector.SelfLoopStand(0f, penrose), 1e-4f);
+            Assert.LessOrEqual(4.65f, StuckDetector.SelfLoopStand(0f, penrose) + StuckDetector.WallReach, "the exit at 4.65 is in reach");
+        }
+
+        [Test]
+        public void SelfLoopStand_OutOfReachOrNoPairs_KeepsTheStand()
+        {
+            Assert.AreEqual(0f, StuckDetector.SelfLoopStand(0f, null));
+            Assert.AreEqual(0f, StuckDetector.SelfLoopStand(0f, new List<(float, float)>()));
+            Assert.AreEqual(0f, StuckDetector.SelfLoopStand(0f, new List<(float, float)> { (2f, 6f) }), "entry sill out of reach");
+            Assert.AreEqual(1f, StuckDetector.SelfLoopStand(1f, new List<(float, float)> { (0f, 0.5f) }), "never lowers");
+        }
+
+        [Test]
+        public void SelfLoopStand_Chains()
+        {
+            var chain = new List<(float, float)> { (0f, 3f), (4f, 7f), (8f, 11f) };
+            Assert.AreEqual(11f, StuckDetector.SelfLoopStand(0f, chain), 1e-4f);
         }
     }
 }

@@ -507,10 +507,52 @@ namespace NullSpace.Puzzles
                 case DoorClass.FloorHatch:
                     return true;
                 case DoorClass.HighWall:
-                    return frame.Threshold <= stand + WallReach;
+                    return frame.Threshold <= SelfLoopStand(stand, SelfJoinedWallPairs(room)) + WallReach;
                 default:
-                    return frame.Threshold <= stand + CeilingReach;
+                    return frame.Threshold <= SelfLoopStand(stand, SelfJoinedWallPairs(room)) + CeilingReach;
             }
+        }
+
+        /// <summary>
+        /// Issue #81 (Impossible_Spaces_v0.1 #2, Penrose stairs): a wall door joined to another wall door of the same
+        /// room. Leaving through an end within reach (<c>From</c> ≤ stand + <see cref="WallReach"/>) puts the player on
+        /// the other end's sill (<c>To</c>) inside the same room, so that sill becomes a standing height. Iterated: one
+        /// loop can lift the player within reach of the next. No pairs = <paramref name="stand"/> unchanged.
+        /// </summary>
+        public static float SelfLoopStand(float stand, IReadOnlyList<(float From, float To)> pairs)
+        {
+            if (pairs == null) return stand;
+            for (bool raised = true; raised;)
+            {
+                raised = false;
+                foreach ((float from, float to) in pairs)
+                    if (from <= stand + WallReach && to > stand) { stand = to; raised = true; }
+            }
+            return stand;
+        }
+
+        /// <summary>Directed (entry sill, exit sill) pairs of wall doors joined to a wall door of the same room.</summary>
+        List<(float From, float To)> SelfJoinedWallPairs(RoomShell room)
+        {
+            List<(float, float)> pairs = null;
+            foreach (DoorOpening door in room.Doors)
+            {
+                string partner = m_Graph.Graph.PartnerOf(door.socketId);
+                if (partner == null || !IsWallDoorOf(room, partner, out DoorFrame there)) continue;
+                if (!IsWallDoorOf(room, door.socketId, out DoorFrame here)) continue;
+                (pairs ??= new List<(float, float)>()).Add((here.Threshold, there.Threshold));
+            }
+            return pairs;
+        }
+
+        static bool IsWallDoorOf(RoomShell room, string socketId, out DoorFrame frame)
+        {
+            frame = default;
+            bool mine = false;
+            foreach (DoorOpening d in room.Doors) if (d.socketId == socketId) { mine = true; break; }
+            if (!mine) return false;
+            frame = room.GetDoorFrame(socketId);
+            return frame.Class == DoorClass.LowWall || frame.Class == DoorClass.HighWall;
         }
 
         /// <summary>Rooms a beam passes through, in order, sampled along each segment (cuts are real openings).</summary>
