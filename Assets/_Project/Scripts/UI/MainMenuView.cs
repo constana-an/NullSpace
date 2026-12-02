@@ -29,6 +29,9 @@ namespace NullSpace.UI
         VisualElement m_Main, m_ChaptersPanel, m_ChapterList, m_Levels, m_LevelList;
         Label m_LevelsTitle;
         Button m_Continue;
+        Button m_Update;
+        string m_UpdateVersion;
+        string m_UpdateUrl;
         SettingsView m_Settings;
         ChapterInfo m_ShownChapter;
 
@@ -81,6 +84,12 @@ namespace NullSpace.UI
             ShowLevelSelect(false);
             var version = root.Q<Label>("menu-version");
             if (version != null) version.text = "v" + Application.version;
+            m_Update = root.Q<Button>("menu-update");
+            if (m_Update != null)
+            {
+                m_Update.clicked += OpenUpdatePage;
+                StartCoroutine(UpdateCheck.Run(ShowUpdate));
+            }
             PlayIntro(root);
 
             GamePause.Resume();
@@ -102,7 +111,30 @@ namespace NullSpace.UI
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             ApplyTexts(root);
+            ApplyUpdateText();
             Refresh();
+        }
+
+        /// <summary>A newer play-test build is on itch (<see cref="UpdateCheck"/>): show the link above the version label.</summary>
+        void ShowUpdate(string latest, string pageUrl)
+        {
+            if (m_Update == null || this == null) return;
+            m_UpdateVersion = latest;
+            m_UpdateUrl = pageUrl;
+            ApplyUpdateText();
+            m_Update.SetEnabled(pageUrl != null);
+            m_Update.RemoveFromClassList("main-menu-update--hidden");
+        }
+
+        void ApplyUpdateText()
+        {
+            if (m_Update != null && m_UpdateVersion != null)
+                m_Update.text = UiText.Get("menu.updateAvailable", "v" + m_UpdateVersion);
+        }
+
+        void OpenUpdatePage()
+        {
+            if (!string.IsNullOrEmpty(m_UpdateUrl)) Application.OpenURL(m_UpdateUrl);
         }
 
         /// <summary>Static labels; re-applied when the language changes (S7C).</summary>

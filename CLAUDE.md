@@ -178,6 +178,8 @@ t 900 unity test "$PWD" --mode EditMode --filter NullSpace --output TestResults/
 t 900 unity test "$PWD" --mode PlayMode --filter NullSpace --output TestResults/PlayMode.xml --timeout 900
 # macOS 构建（会先重新生成场景）→ Builds/macOS/NullSpace.app
 t 1700 unity build "$PWD" --target StandaloneOSX --execute-method NullSpace.EditorTools.BuildScript.BuildMacOS --log-file Logs/build-macos.log
+# Windows 试玩包发 itch（构建 + butler 增量推送；游戏内主菜单有更新提示）：Documentation/Testing/Itch_Release.md
+Tools/publish_itch.sh
 # 运行构建；日志在 ~/Library/Logs/NullSpace/NULL SPACE/Player.log；-level <levelId> 直接打开指定关卡
 open -n Builds/macOS/NullSpace.app --args -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -level Sandbox_Rotation_01
 ```

@@ -83,6 +83,7 @@
     { "key": "menu.quit", "en": "QUIT", "zh": "退出" },
     { "key": "menu.locked", "en": "LOCKED", "zh": "未解锁" },
     { "key": "menu.settings", "en": "SETTINGS", "zh": "设置" },
+    { "key": "menu.updateAvailable", "en": "UPDATE AVAILABLE  {0}  ·  DOWNLOAD", "zh": "有更新  {0}  ·  前往下载" },
     { "key": "menu.bestTime", "en": "BEST {0}", "zh": "最佳用时 {0}" },
     { "key": "menu.bestMoves", "en": "moves {0}/{1}", "zh": "步数 {0}/{1}" },
     { "key": "menu.noRecord", "en": "—", "zh": "—" },

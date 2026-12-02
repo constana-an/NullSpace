@@ -12,6 +12,7 @@ namespace NullSpace.EditorTools
     /// <summary>
     /// CLI: -executeMethod NullSpace.EditorTools.BuildScript.BuildMacOS [-developmentBuild] [-buildOutput &lt;path.app&gt;]
     ///      -executeMethod NullSpace.EditorTools.BuildScript.BuildWindows [-developmentBuild] [-buildOutput &lt;path.exe&gt;]
+    ///      [-buildVersion &lt;v&gt;] (default: yyyy.MM.dd.HHmm-&lt;commit&gt;[-dirty], written to version.txt beside the player)
     /// Regenerates level scenes from JSON first so the build always reflects the data.
     /// Stops before building (exit code 1) when <see cref="BuildSceneGuard"/> finds a problem in those scenes.
     /// </summary>
@@ -38,6 +39,7 @@ namespace NullSpace.EditorTools
         static void Build(BuildTarget target, bool exitOnFinish)
         {
             int exitCode = 1;
+            string projectVersion = PlayerSettings.bundleVersion;
             try
             {
                 BuildSceneGuard.GenerateAndCheck(); // throws, so a scene with a lost reference is never built
@@ -68,6 +70,13 @@ namespace NullSpace.EditorTools
                 if (options.scenes.Length == 0)
                     throw new InvalidOperationException("No scenes in build settings.");
 
+                // Every build carries its own version (UpdateCheck compares it with the one pushed to itch); the
+                // project setting is put back afterwards so ProjectSettings.asset does not change with each build.
+                int versionIndex = Array.IndexOf(args, "-buildVersion");
+                string version = versionIndex >= 0 && versionIndex + 1 < args.Length ? args[versionIndex + 1]
+                    : StampVersion(DateTime.UtcNow, GitCommit(), GitDirty());
+                PlayerSettings.bundleVersion = version;
+
                 Debug.Log($"[BuildScript] {target} {(development ? "Development" : "Release")}: {options.scenes.Length} scenes" +
                           (development ? "" : " (sandboxes left out)"));
                 BuildReport report = BuildPipeline.BuildPlayer(options);
@@ -78,6 +87,13 @@ namespace NullSpace.EditorTools
                 // A "Succeeded" build with errors in the report is not usable: a dirty Library once produced
                 // thousands of TypeDB errors and a corrupt level0 that crashed on launch (CLAUDE.md, known pitfalls).
                 exitCode = summary.result == BuildResult.Succeeded && summary.totalErrors == 0 ? 0 : 1;
+                if (exitCode == 0)
+                {
+                    // Next to the player (not inside what gets pushed): Tools/publish_itch.sh hands it to butler.
+                    string versionFile = VersionFilePath(output, windows);
+                    File.WriteAllText(versionFile, version + "\n");
+                    Debug.Log($"[BuildScript] version {version} -> {versionFile}");
+                }
                 if (summary.result == BuildResult.Succeeded && summary.totalErrors > 0)
                     Debug.LogError($"[BuildScript] Build reported {summary.totalErrors} errors; treating it as failed. " +
                                    "If they are 'TypeDB ... already registered', reimport the Library.");
@@ -86,9 +102,56 @@ namespace NullSpace.EditorTools
             {
                 Debug.LogException(e);
             }
+            finally
+            {
+                PlayerSettings.bundleVersion = projectVersion;
+            }
 
             if (exitOnFinish)
                 EditorApplication.Exit(exitCode);
+        }
+
+        /// <summary>
+        /// The build's version: <c>yyyy.MM.dd.HHmm-&lt;commit&gt;</c> (UTC), plus <c>-dirty</c> when tracked files had
+        /// uncommitted changes. The fixed-width date part is what <see cref="NullSpace.Core.UpdateCheck.IsNewer"/> orders.
+        /// </summary>
+        public static string StampVersion(DateTime utc, string commit, bool dirty) =>
+            utc.ToString("yyyy.MM.dd.HHmm", System.Globalization.CultureInfo.InvariantCulture)
+            + "-" + (string.IsNullOrEmpty(commit) ? "nogit" : commit) + (dirty ? "-dirty" : "");
+
+        /// <summary>Windows: <c>Builds/Windows/version.txt</c> (beside the NullSpace folder); macOS: beside the .app.</summary>
+        public static string VersionFilePath(string output, bool windows)
+        {
+            string folder = Path.GetDirectoryName(output);
+            if (windows) folder = Path.GetDirectoryName(folder);
+            return Path.Combine(string.IsNullOrEmpty(folder) ? "." : folder, "version.txt");
+        }
+
+        static string GitCommit() => RunGit("rev-parse --short=8 HEAD");
+
+        static bool GitDirty() => !string.IsNullOrEmpty(RunGit("status --porcelain --untracked-files=no"));
+
+        static string RunGit(string arguments)
+        {
+            try
+            {
+                var info = new System.Diagnostics.ProcessStartInfo("git", arguments)
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WorkingDirectory = Directory.GetCurrentDirectory(),
+                };
+                using var process = System.Diagnostics.Process.Start(info);
+                string text = process.StandardOutput.ReadToEnd().Trim();
+                process.WaitForExit(10000);
+                return process.ExitCode == 0 ? text : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         /// <summary>

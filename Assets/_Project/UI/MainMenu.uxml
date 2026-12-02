@@ -29,5 +29,6 @@
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:Label name="menu-version" class="main-menu-version" text="" picking-mode="Ignore" />
+    <ui:Button name="menu-update" class="main-menu-update main-menu-update--hidden" text="" />
     <ui:Instance template="Settings" name="settings" class="settings-instance" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;" />
 </ui:UXML>

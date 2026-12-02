@@ -70,6 +70,9 @@ namespace NullSpace.Core
 
         Data m_Data = new Data();
 
+        /// <summary>The file on disk parsed when loaded (or was written by us since): safe to keep as the backup.</summary>
+        bool m_MainReadable;
+
         /// <summary>The saved level, resuming at the first unfinished level when the save is inside a finale.</summary>
         public string CurrentLevel
         {
@@ -110,41 +113,74 @@ namespace NullSpace.Core
         /// <summary>Continue is offered when the saved level is still in the sequence.</summary>
         public bool HasContinue => LevelSequence.Contains(CurrentLevel);
 
+        /// <summary>The previous good save, kept beside <see cref="FilePath"/>; read when the main file is unreadable.</summary>
+        public const string BackupSuffix = ".bak";
+
+        /// <summary>An unreadable main file is copied here (once per load) before anything can overwrite it.</summary>
+        public const string CorruptSuffix = ".corrupt";
+
         public static GameProgress Load()
         {
             var progress = new GameProgress();
             string path = FilePath;
+            string readable = SafeFile.ReadablePath(path);
+            // No file = no progress. Deleting the file is how autoplay, tests and players start over, so a
+            // leftover backup is deliberately not resurrected here; it only stands in for a file that is unreadable.
+            if (readable == null) return progress;
+
+            if (TryRead(readable, out Data data, out string error))
+            {
+                progress.m_Data = data;
+                progress.m_MainReadable = true;
+                return progress;
+            }
+
+            // A corrupt save must never block the game. Keep the bad file for inspection, then fall back to the
+            // backup (the save before the last one) or, failing that, start fresh and say so.
+            try { File.Copy(readable, path + CorruptSuffix, overwrite: true); }
+            catch (Exception) { /* best effort */ }
+            if (TryRead(path + BackupSuffix, out Data backup, out _))
+            {
+                progress.m_Data = backup;
+                Debug.LogWarning($"[Progress] Could not read {path}: {error}. Restored progress from {path + BackupSuffix}.");
+            }
+            else
+            {
+                Debug.LogWarning($"[Progress] Could not read {path}: {error}. Starting with no progress.");
+            }
+            return progress;
+        }
+
+        static bool TryRead(string path, out Data result, out string error)
+        {
+            result = null;
+            error = null;
             try
             {
-                string readable = SafeFile.ReadablePath(path);
-                if (readable != null)
-                {
-                    string raw = File.ReadAllText(readable);
-                    // A v1 file (before chapters) has no chaptersCompleted key: only there does the legacy
-                    // gameCompleted flag mean something (it was the end of 06, i.e. chapter 1).
-                    bool v1File = !Regex.IsMatch(raw, @"""chaptersCompleted""\s*:");
-                    // JsonUtility can zero missing nested scalar fields instead of running initializers.
-                    // Records are flat objects: make absence explicit before deserializing, preserving real zeroes.
-                    string json = Regex.Replace(raw, @"\{[^{}]*\}", record =>
-                        Regex.IsMatch(record.Value, @"""levelId""\s*:")
-                        && !Regex.IsMatch(record.Value, @"""bestMoves""\s*:")
-                            ? record.Value.Insert(1, "\"bestMoves\":-1,") : record.Value);
-                    var data = JsonUtility.FromJson<Data>(json);
-                    if (data != null)
-                    {
-                        data.levels ??= new List<LevelRecord>();
-                        data.chaptersCompleted ??= new List<string>();
-                        progress.m_Data = data;
-                        Migrate(progress.m_Data, v1File);
-                    }
-                }
+                if (!File.Exists(path)) { error = "no file"; return false; }
+                string raw = File.ReadAllText(path);
+                // A v1 file (before chapters) has no chaptersCompleted key: only there does the legacy
+                // gameCompleted flag mean something (it was the end of 06, i.e. chapter 1).
+                bool v1File = !Regex.IsMatch(raw, @"""chaptersCompleted""\s*:");
+                // JsonUtility can zero missing nested scalar fields instead of running initializers.
+                // Records are flat objects: make absence explicit before deserializing, preserving real zeroes.
+                string json = Regex.Replace(raw, @"\{[^{}]*\}", record =>
+                    Regex.IsMatch(record.Value, @"""levelId""\s*:")
+                    && !Regex.IsMatch(record.Value, @"""bestMoves""\s*:")
+                        ? record.Value.Insert(1, "\"bestMoves\":-1,") : record.Value);
+                var data = JsonUtility.FromJson<Data>(json);
+                if (data == null) { error = "empty file"; return false; }
+                data.levels ??= new List<LevelRecord>();
+                data.chaptersCompleted ??= new List<string>();
+                Migrate(data, v1File);
+                result = data;
+                return true;
             }
             catch (Exception e)
             {
-                // A corrupt save must never block the game: start fresh and say so.
-                Debug.LogWarning($"[Progress] Could not read {path}: {e.Message}. Starting with no progress.");
+                error = e.Message;
+                return false;
             }
-            return progress;
         }
 
         /// <summary>
@@ -481,7 +517,14 @@ namespace NullSpace.Core
             string path = FilePath;
             try
             {
+                // Keep the previous good save one step behind (never copy a file that failed to parse over it).
+                if (m_MainReadable && File.Exists(path))
+                {
+                    try { File.Copy(path, path + BackupSuffix, overwrite: true); }
+                    catch (Exception e) { Debug.LogWarning($"[Progress] Could not back up {path}: {e.Message}"); }
+                }
                 SafeFile.WriteAtomic(path, JsonUtility.ToJson(m_Data, prettyPrint: true));
+                m_MainReadable = true;
             }
             catch (Exception e)
             {

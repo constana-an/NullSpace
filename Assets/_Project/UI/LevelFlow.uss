@@ -120,6 +120,29 @@
     letter-spacing: 2px;
 }
 
+/* update notice (itch play-test builds): a small Signal Red link above the version label */
+.unity-ui-document__root .main-menu-update.unity-button {
+    position: absolute;
+    left: 28px;
+    bottom: 42px;
+    margin: 0;
+    padding: 6px 12px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(214, 69, 65, 0.9);
+    color: rgb(245, 240, 231);
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.unity-ui-document__root .main-menu-update.unity-button:hover {
+    background-color: rgb(232, 88, 82);
+}
+
+.main-menu-update--hidden {
+    display: none;
+}
+
 /* main-menu buttons: a Navy slab with the label on the left; focus slides it right behind a Signal Red bar */
 .unity-ui-document__root .main-menu-root .menu-button.unity-button {
     background-color: rgba(32, 36, 58, 0.8);
