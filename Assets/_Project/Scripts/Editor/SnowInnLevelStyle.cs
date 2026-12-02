@@ -106,8 +106,9 @@ namespace NullSpace.EditorTools
             int vents = Weather(ctx, exterior);
             bool steam = InstallSteam();
             int p2 = InstallFootprints(ctx, compiled) + InstallShoji();
+            int water = InstallWater(ctx, compiled);
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior != null}, " +
-                      $"{restyled} gameplay renderers restyled, {tags} wooden door tags, {exits} exit mats, {posts} standing-door frame parts widened, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}, {p2} footprint / shoji parts restyled");
+                      $"{restyled} gameplay renderers restyled, {tags} wooden door tags, {exits} exit mats, {posts} standing-door frame parts widened, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}, {p2} footprint / shoji parts restyled, {water} water parts restyled");
         }
 
         // ------------------------------------------------------------------------------------------ compiled shells
@@ -310,6 +311,13 @@ namespace NullSpace.EditorTools
                 {
                     r.sharedMaterial = iceFloor;
                     r.shadowCastingMode = ShadowCastingMode.Off;
+                    // r7 (review r1 phase 2): the sheet really reflects (door frames, lamps, the films): a third-
+                    // resolution planar reflection, rendered only while the sheet is in view and within 12 m
+                    if (!r.TryGetComponent(out NullSpace.Rendering.PlanarMirror mirror))
+                        mirror = r.gameObject.AddComponent<NullSpace.Rendering.PlanarMirror>();
+                    mirror.Configure(r, Vector3.up, new Vector3(0f, 0.5f, 0f));
+                    mirror.ResolutionScale = IceReflectionResolution;
+                    mirror.Hdr = true;
                     // lead r4: the sheet needs a visible edge where it meets the tatami - 4 mm -> 2 cm, grown upward
                     // from the floor (renderer only; the floor's collision is the shell's, unchanged)
                     Transform it = r.transform;
@@ -356,6 +364,8 @@ namespace NullSpace.EditorTools
 
         /// <summary>Visible thickness of an ice floor sheet in SnowInn (m; gameplay draws 4 mm).</summary>
         public const float IceFloorThickness = 0.02f;
+        /// <summary>Ice floor reflection texture size relative to the screen (it is blurred in the shader anyway).</summary>
+        public const float IceReflectionResolution = 0.34f;
 
         /// <summary>A seal: an ice box much thinner along one axis (it fills a door / hatch opening).</summary>
         static bool IsSeal(Renderer r)
@@ -700,10 +710,88 @@ namespace NullSpace.EditorTools
             system.gameObject.AddComponent<NullSpace.Rendering.SnowInnMeltPrewarm>();
             var presenter = system.gameObject.AddComponent<NullSpace.Rendering.SnowInnSteamPresenter>();
             presenter.PuffMaterial = puff;
+            // r7: the wet track from the sill to the ice the steam melts
+            presenter.TrailMaterial = ShaderDefaults(MaterialPrefix + "SteamTrail", SteamTrailShader);
             return true;
         }
 
         // ------------------------------------------------------------------------------------------ Ch6 P2 footprints / shoji
+
+        public const string WaterShader = "NullSpace/SHD_SnowInn_Water";
+        public const string SteamTrailShader = "NullSpace/SHD_SnowInn_SteamTrail";
+
+        /// <summary>
+        /// A generated material whose look lives entirely in its shader's defaults (water, steam trail): reset to them on
+        /// every generate, so tuning a default reaches the existing (gitignored) asset in every worktree.
+        /// </summary>
+        static Material ShaderDefaults(string name, string shaderName)
+        {
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(name, shaderName);
+            var defaults = new Material(mat.shader);
+            mat.CopyPropertiesFromMaterial(defaults);
+            mat.renderQueue = -1;
+            UnityEngine.Object.DestroyImmediate(defaults);
+            return mat;
+        }
+
+        /// <summary>Ch6 P2 §9 ③ levels with pools: the hot-spring look (Rendering/SnowInnWaterPresenter, registered at runtime
+        /// through IWaterPresenter). Each pool's mirror pane draws SHD_SnowInn_Water (its PlanarMirror is the reflection); the
+        /// inlet stream is pale translucent water, the waterline a wet stain, valve / inlet hardware iron and brass (red stays
+        /// on reconfigurable frames only), a pool's float a hinoki deck with stone rims. In a compiled bath hall the greybox
+        /// navy block edges go (the shell draws a stone coping). Renderers only, never a collider.</summary>
+        static int InstallWater(LevelBuildContext ctx, List<string> compiledRooms)
+        {
+            var system = UnityEngine.Object.FindAnyObjectByType<NullSpace.Puzzles.WaterSystem>(FindObjectsInactive.Include);
+            if (system == null) return 0;
+            Material water = ShaderDefaults(MaterialPrefix + "Water", WaterShader);
+            Material stream = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "WaterStream", "Universal Render Pipeline/Unlit");
+            stream.SetColor("_BaseColor", new Color(0.78f, 0.88f, 0.94f, 0.5f));
+            stream.SetFloat("_Surface", 1f);
+            stream.SetFloat("_Blend", 0f);
+            stream.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            stream.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            stream.SetFloat("_ZWrite", 0f);
+            stream.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            stream.SetOverrideTag("RenderType", "Transparent");
+            stream.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(stream);
+            Material line = Lit("WaterLine", Hex("#3A4652"), 0.7f);
+            Material iron = Lit("Iron", Hex("#2B3140"), 0.45f);
+            Material brass = Lit("Brass", Hex("#B08A4A"), 0.55f);
+            Material hinoki = Lit("Hinoki", Hex("#A88A5C"), 0.25f);
+            Material coping = Lit("Coping", Hex("#8E8A9C"), 0.2f);
+            var floats = new HashSet<string>();
+            foreach (RoomLayout room in ctx.Level.rooms)
+                foreach (PoolLayout pool in room.pools)
+                    foreach (string f in pool.floats) floats.Add("Platform_" + f);
+            int n = 0;
+            foreach (KeyValuePair<string, Transform> pair in ctx.Rooms)
+            {
+                bool compiled = compiledRooms.Contains(pair.Key);
+                foreach (Renderer r in pair.Value.GetComponentsInChildren<Renderer>(true))
+                {
+                    string mn = r.sharedMaterial != null ? r.sharedMaterial.name : "";
+                    string parent = r.transform.parent != null ? r.transform.parent.name : "";
+                    if (r.name.StartsWith("Pool_", StringComparison.Ordinal) && r.name.EndsWith("_Mirror", StringComparison.Ordinal))
+                    {
+                        r.sharedMaterial = water;
+                        r.shadowCastingMode = ShadowCastingMode.Off;
+                        r.receiveShadows = false;
+                    }
+                    else if (mn == "MAT_Greybox_Ch6_WaterRipple") r.sharedMaterial = stream;
+                    else if (mn == "MAT_Greybox_Ch6_WaterLine") r.sharedMaterial = line;
+                    else if (mn == "MAT_Greybox_Ch6_WaterMetal") r.sharedMaterial = iron;
+                    else if (mn == "MAT_Greybox_Ch6_WaterHandle") r.sharedMaterial = brass;
+                    else if (compiled && r.name.StartsWith("FixtureEdge_", StringComparison.Ordinal)) r.enabled = false;
+                    else if (floats.Contains(parent)) r.sharedMaterial = r.name.EndsWith("_Deck", StringComparison.Ordinal) ? hinoki : coping;
+                    else continue;
+                    n++;
+                }
+            }
+            if (system.GetComponent<NullSpace.Rendering.SnowInnWaterPresenter>() == null)
+                system.gameObject.AddComponent<NullSpace.Rendering.SnowInnWaterPresenter>();
+            return n;
+        }
 
         public const string FootprintShader = "NullSpace/SHD_SnowInn_Footprint", ShojiPaperShader = "NullSpace/SHD_SnowInn_ShojiPaper";
 

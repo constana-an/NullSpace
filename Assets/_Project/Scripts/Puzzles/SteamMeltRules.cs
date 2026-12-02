@@ -56,6 +56,9 @@ namespace NullSpace.Puzzles
         public IReadOnlyList<string> IceIds => m_IceIds;
         public IReadOnlyCollection<string> FlowingExits => m_FlowingExits;
         public IReadOnlyCollection<string> Melted => m_Melted;
+        /// <summary>The exits whose steam melts this block (read-only; the art line draws where the steam goes).</summary>
+        public IReadOnlyCollection<string> MeltSources(string iceId) =>
+            iceId != null && m_MeltFrom.TryGetValue(iceId, out HashSet<string> sources) ? sources : (IReadOnlyCollection<string>)Array.Empty<string>();
 
         public bool Refresh(Func<string, string> openPartnerOf)
         {
