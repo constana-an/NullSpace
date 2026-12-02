@@ -48,6 +48,9 @@ namespace NullSpace.UI
             public string PartnerLabel;
             public string PartnerRoomId;
             public Vector3 PartnerPosition;
+            /// <summary>World height the door stands at (its lowest point: a wall door's sill, a hatch's plane); null =
+            /// unknown (the door is drawn on every storey its room is drawn on, as before).</summary>
+            public float? LevelY;
         }
 
         public sealed class MapRoom
@@ -123,6 +126,20 @@ namespace NullSpace.UI
             return index;
         }
 
+        /// <summary>
+        /// The storey a door of <paramref name="room"/> belongs to: the storey at its height <paramref name="doorY"/>,
+        /// kept within the storeys the room spans (a ceiling hatch belongs to the room's top storey). A room on one
+        /// storey has all its doors there; a tall room (the chapter 4 shaft, 5 storeys) has each door on its own.
+        /// </summary>
+        public static int DoorStorey(IReadOnlyList<float> storeys, RoomInput room, float doorY)
+        {
+            int first = -1, last = -1;
+            for (int i = 0; i < storeys.Count; i++)
+                if (OnStorey(room, storeys[i])) { if (first < 0) first = i; last = i; }
+            int at = StoreyAt(storeys, doorY);
+            return first < 0 ? at : Mathf.Clamp(at, first, last);
+        }
+
         public static Rect RectOf(RoomInput room) =>
             new Rect(room.MinX, -room.MaxZ, room.MaxX - room.MinX, room.MaxZ - room.MinZ);
 
@@ -166,9 +183,13 @@ namespace NullSpace.UI
             plan.Bounds = bounds;
 
             if (currentRoomId == null || !drawnHere.Contains(currentRoomId) || doors == null) return plan;
+            RoomInput currentRoom = default;
+            foreach (RoomInput room in rooms) if (room.RoomId == currentRoomId) currentRoom = room;
             foreach (DoorInput door in doors)
             {
                 if (door.RoomId != currentRoomId || door.PartnerLabel == null) continue;
+                if (door.LevelY.HasValue && DoorStorey(plan.Storeys, currentRoom, door.LevelY.Value) != plan.Storey)
+                    continue; // on another storey of a tall room
                 Vector2 a = ToMap(door.Position);
                 if (drawnHere.Contains(door.PartnerRoomId))
                 {

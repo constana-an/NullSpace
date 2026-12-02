@@ -473,12 +473,15 @@ namespace NullSpace.UI
                         Label = Short(door.socketId), RoomId = current.RoomId, Position = frame.Center, Outward = frame.Normal,
                         PartnerLabel = g.Socket(partner).IsDiscovered ? Short(partner) : "?",
                         PartnerRoomId = partnerRoom != null ? partnerRoom.RoomId : null,
-                        PartnerPosition = partnerRoom != null ? partnerRoom.GetDoorFrame(partner).Center : Vector3.zero
+                        PartnerPosition = partnerRoom != null ? partnerRoom.GetDoorFrame(partner).Center : Vector3.zero,
+                        LevelY = frame.LowestPoint.y
                     });
                 }
             PlayerMotor player = graph.Player;
             if (m_Monument != null)
             {
+                // Chapter 5 maps rooms onto named levels (not world storeys): door heights do not apply there.
+                for (int i = 0; i < doors.Count; i++) { FloorPlanModel.DoorInput d = doors[i]; d.LevelY = null; doors[i] = d; }
                 BuildMonument(rooms, visited, discoveredRooms, current, player, doors);
                 return;
             }
@@ -496,21 +499,44 @@ namespace NullSpace.UI
                 Vector3? playerPos = player != null ? player.FeetPosition : (Vector3?)null;
                 SchoolSectionPlan.Section section = SchoolSectionPlan.Build(rooms, m_Names.Zones, visited, discoveredRooms,
                     current?.RoomId, playerPos, beams);
-                var marks = new List<FloorPlanView.DoorMark>();
-                if (current != null)
-                    foreach (DoorOpening door in current.Doors)
-                        if (!g.IsConcealed(door.socketId))
-                            marks.Add(new FloorPlanView.DoorMark
-                            {
-                                At = FloorPlanModel.ToMap(current.GetDoorFrame(door.socketId).Center),
-                                Open = g.IsTraversable(door.socketId)
-                            });
+                var marks = PlanDoorMarks(current, rooms);
+                DoorMarks = marks;
                 MapText = Plan.Text + "\n" + section.Text;
                 m_Map?.Show(Plan, section, player != null && Plan.Storey == Plan.PlayerStorey ? FloorPlanModel.ToMap(player.FeetPosition) : (Vector2?)null, marks);
                 return;
             }
             MapText = Plan.Text;
             m_Map?.Show(Plan);
+        }
+
+        /// <summary>The door marks of the last chapter 4 plan painted (tests; empty when none).</summary>
+        public IReadOnlyList<FloorPlanView.DoorMark> DoorMarks { get; private set; } = new List<FloorPlanView.DoorMark>();
+
+        /// <summary>
+        /// Door marks of the current room on the storey the plan shows: none when the room is not drawn there (the plan
+        /// was switched to another storey), and in a room spanning storeys (the shaft) only the doors at the shown storey.
+        /// Before 2026-12-02 every door of the current room was marked on every storey, so switching storeys left the
+        /// marks floating where no room was drawn (and showed all five shaft doors on each storey).
+        /// </summary>
+        List<FloorPlanView.DoorMark> PlanDoorMarks(RoomShell current, List<FloorPlanModel.RoomInput> rooms)
+        {
+            var marks = new List<FloorPlanView.DoorMark>();
+            if (current == null || Plan == null || Plan.Storey < 0) return marks;
+            if (!Plan.Rooms.Exists(r => r.RoomId == current.RoomId)) return marks;
+            int at = rooms.FindIndex(r => r.RoomId == current.RoomId);
+            if (at < 0) return marks;
+            RoomGraph g = graph.Graph;
+            foreach (DoorOpening door in current.Doors)
+            {
+                if (g.IsConcealed(door.socketId)) continue;
+                DoorFrame frame = current.GetDoorFrame(door.socketId);
+                if (FloorPlanModel.DoorStorey(Plan.Storeys, rooms[at], frame.LowestPoint.y) != Plan.Storey) continue;
+                marks.Add(new FloorPlanView.DoorMark
+                {
+                    SocketId = door.socketId, At = FloorPlanModel.ToMap(frame.Center), Open = g.IsTraversable(door.socketId)
+                });
+            }
+            return marks;
         }
 
         static string MonumentLevel(int level) => UiText.Get("monument.level." + level);
@@ -543,7 +569,7 @@ namespace NullSpace.UI
                 player != null ? feet : (Vector3?)null, links);
 
             var marks = new List<MonumentPlanView.Door>();
-            if (current != null)
+            if (current != null && Plan.Rooms.Exists(r => r.RoomId == current.RoomId)) // not on another level's plan
                 foreach (DoorOpening door in current.Doors)
                     if (!g.IsConcealed(door.socketId))
                         marks.Add(new MonumentPlanView.Door

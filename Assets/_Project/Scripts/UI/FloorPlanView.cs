@@ -24,6 +24,7 @@ namespace NullSpace.UI
 
         public struct DoorMark
         {
+            public string SocketId;
             public Vector2 At;
             public bool Open;
         }
