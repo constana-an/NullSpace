@@ -16,7 +16,7 @@ from check_ch5 import (
 )
 
 CH6_KEYS = ('"ice"', '"iceFloors"', '"standingDoors"', '"footprints"', '"lamps"', '"lampSockets"', '"shoji"',
-            '"platforms"', '"snowSources"', '"snowBuckets"')
+            '"platforms"', '"snowSources"', '"snowBuckets"', '"pools"', '"poolValves"', '"poolInlets"')
 ICE_KEYS = ('id', 'seal', 'center', 'size', 'meltFrom')
 ICE_FLOOR_KEYS = ('id', 'face', 'center', 'size')
 STANDING_DOOR_KEYS = ('id', 'center', 'facing', 'front', 'back')
@@ -28,6 +28,9 @@ FOOTPRINT_SNOW_KEYS = ('center', 'size')
 PLATFORM_KEYS = ('id', 'center', 'size', 'axis', 'stops', 'initialStop', 'speed', 'drivenBy')   # P2 §8.0.3
 SNOW_SOURCE_KEYS = ('id', 'socket')                                                           # P2 §8.3
 SNOW_BUCKET_KEYS = ('id', 'position', 'from', 'fillSeconds', 'platform', 'lever')
+POOL_KEYS = ('id', 'center', 'size', 'fullLevel', 'floats')                                   # P2 §9.3
+POOL_VALVE_KEYS = ('id', 'position', 'pools', 'full', 'seconds')
+POOL_INLET_KEYS = ('id', 'pool', 'position', 'spout', 'open')
 STANDING_DOOR_FACE_KEYS = ('socketId', 'kind', 'type', 'enabled', 'discovered', 'powered', 'passes', 'maxObjectSize')
 
 DEFAULT_MELT_SECONDS = 4.0   # LevelLayout.DefaultMeltSeconds
@@ -132,13 +135,22 @@ def check_keys(text_or_level):
 
         each('snowBuckets', 'snow bucket', SNOW_BUCKET_KEYS, bucket)
 
+        def inlet(o, where):
+            _vec(o, 'position', where)
+            _vec(o, 'spout', where)
+
+        each('pools', 'pool', POOL_KEYS, boxy)
+        each('poolValves', 'pool valve', POOL_VALVE_KEYS, lambda o, where: _vec(o, 'position', where))
+        each('poolInlets', 'pool inlet', POOL_INLET_KEYS, inlet)
+
 
 def has_ch6_data(level):
     """LevelLayout.HasCh6Data: any room with ice / iceFloors / standingDoors, or any steam door."""
     for room in level.get('rooms') or []:
         if (room.get('ice') or room.get('iceFloors') or room.get('standingDoors') or room.get('footprints')
                 or room.get('lamps') or room.get('lampSockets') or room.get('shoji')
-                or room.get('platforms') or room.get('snowSources') or room.get('snowBuckets')):
+                or room.get('platforms') or room.get('snowSources') or room.get('snowBuckets')
+                or room.get('pools') or room.get('poolValves') or room.get('poolInlets')):
             return True
         if any(d.get('steam') for d in room.get('doors') or []):
             return True
@@ -156,6 +168,8 @@ def check(level, warnings):
     check_ch6_shoji.check(level, warnings)
     import check_ch6_snow   # P2 §8.0 platforms, §8.3 snow
     check_ch6_snow.check(level, warnings)
+    import check_ch6_water   # P2 §9.3 pools, valves, inlets
+    check_ch6_water.check(level, warnings)
 
 
 def check_steam_and_ice(level, warnings):

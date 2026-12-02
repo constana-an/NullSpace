@@ -15,11 +15,11 @@
         { "socketId": "Socket_A_03", "wall": "East", "offset": -3, "kind": "Fixed" }
       ],
       "fixtures": [
-        { "id": "Ledge_A", "type": "Block", "center": { "x": 0, "y": 0.8, "z": 5 }, "size": { "x": 10, "y": 1.6, "z": 2 } }
+        { "id": "Ledge_A", "type": "Block", "center": { "x": 0, "y": 1.0, "z": 5 }, "size": { "x": 10, "y": 2.0, "z": 2 } }
       ],
       "platforms": [
         { "id": "Plat_A_1", "center": { "x": -2.5, "y": 0, "z": 2.75 }, "size": { "x": 2.5, "y": 0.2, "z": 2.5 },
-          "axis": "Y", "stops": [ 0, 1.4 ], "speed": 1.0 }
+          "axis": "Y", "stops": [ 0, 1.8 ], "speed": 1.0 }
       ],
       "snowBuckets": [
         { "id": "Bucket_A_1", "position": { "x": -2.5, "y": 3.6, "z": -2.5 }, "from": [ "Socket_A_01" ],
@@ -54,7 +54,7 @@
     { "a": "Socket_A_02", "b": "Socket_E_02" },
     { "a": "Socket_A_03", "b": "Socket_D_02" }
   ],
-  "goal": { "roomId": "Room_A", "center": { "x": -2.5, "y": 1.6, "z": 5 }, "size": { "x": 2, "y": 2, "z": 1.8 } },
+  "goal": { "roomId": "Room_A", "center": { "x": -2.5, "y": 2.0, "z": 5 }, "size": { "x": 2, "y": 2, "z": 1.8 } },
   "signs": [],
   "interactables": []
 }

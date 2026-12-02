@@ -293,7 +293,8 @@ namespace NullSpace.Puzzles
             || m_Player.InStasis || !m_Player.IsGrounded || GamePause.IsPaused
             || MovableBody.AnySliding // Ch6 §2.4: a box sliding on ice is not a settled state
             || FootprintSystem.AnyActive // Ch6 P2 §6.5: recording / replaying footprints
-            || PlatformSystem.AnyMoving; // Ch6 P2 §8.0.8: a platform off its stop is not a settled state
+            || PlatformSystem.AnyMoving // Ch6 P2 §8.0.8: a platform off its stop is not a settled state
+            || WaterSystem.AnyBusy; // Ch6 P2 §9.6: water moving, or the player being set back on dry ground
 
         void Update()
         {
@@ -364,6 +365,8 @@ namespace NullSpace.Puzzles
             SchoolDismissalBell schoolBell = FindAnyObjectByType<SchoolDismissalBell>();
             if (schoolStars != null || schoolBell != null)
                 snapshot.RecordSchoolExtras(schoolStars != null ? schoolStars.CaptureEarned() : null, schoolBell != null && schoolBell.HasRung);
+            WaterSystem water = WaterSystem.Find(); // Ch6 P2 §9.6: valves and inlets (Busy while water moves)
+            if (water != null) snapshot.RecordWater(water.CaptureSavedValves(), water.CaptureSavedInlets());
             if (!CheckpointStore.Save(snapshot.ToJson()))
             {
                 // Not saved: keep the previous checkpoint as the last one, so standing here (or coming back) retries.

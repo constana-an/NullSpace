@@ -52,6 +52,33 @@ class SnowSolverTests(unittest.TestCase):
         self.assertFalse(analyze(level, forbid='connect:Socket_A_01:Socket_E_01')['solvable'])
         self.assertFalse(analyze(level, forbid='connect:Socket_E_01')['solvable'])
 
+    def test_old_ledge_is_no_proof_new_one_is(self):
+        """Issue #69: with the old 1.6 m ledge (1.4 m above the lowered lift) the wide bound must not claim the snow
+        link is needed (a player climbed it); with the 2.0 m ledge (1.8 m) it must. The main solution is the same."""
+        old = load()
+        a = room(old, 'Room_A')
+        a['fixtures'][0]['center']['y'], a['fixtures'][0]['size']['y'] = 0.8, 1.6
+        platform(old)['stops'] = [0, 1.4]
+        old['goal']['center']['y'] = 1.6
+        for level, needed in ((Level(old), False), (Level(load()), True)):
+            self.assertTrue(analyze(level)['solvable'])
+            for forbid in ('connect:Socket_A_01:Socket_E_01', 'connect:Socket_E_01'):
+                self.assertEqual(not needed, analyze(level, forbid=forbid)['solvable'], forbid)
+            self.assertFalse(level.ch6.wide, 'analyze puts the sure bound back')
+
+    def test_two_bounds(self):
+        level = Level(load())
+        start = level.initial()
+        self.assertEqual(level.ch6.reach(start, 'Room_A'), 0.2, 'sure: floor, then the lowered lift')
+        raised = start._replace(buckets=frozenset({'Bucket_A_1'}))
+        self.assertTrue(level.is_goal(raised._replace(room='Room_A')))
+        level.ch6.set_bound(True)
+        try:
+            self.assertEqual(level.ch6.reach(start, 'Room_A'), 0.2, 'wide: 1.8 m from the lowered lift is out of reach')
+            self.assertEqual(level.ch6.reach(raised, 'Room_A'), 2.0, 'wide: ridden up from its reachable lowest stop')
+        finally:
+            level.ch6.set_bound(False)
+
     def test_wrong_link_fills_nothing(self):
         """Without the A_01 <-> E_01 link nothing ever fills, although E_01 <-> D_01 (snow into the store) is legal."""
         level = Level(load())
@@ -187,7 +214,7 @@ class SnowCheckTests(unittest.TestCase):
         platform(level)['stops'] = [0, 0.02]
         self.assertRejects(level, 'stops must increase')
         level = load()
-        platform(level)['stops'] = [0, 1.4, 2.0]
+        platform(level)['stops'] = [0, 1.8, 2.2]
         self.assertRejects(level, 'needs exactly 2 stops')
         level = load()
         platform(level)['center']['z'] = 3.5   # into the ledge

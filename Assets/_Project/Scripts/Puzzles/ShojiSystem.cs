@@ -317,6 +317,7 @@ namespace NullSpace.Puzzles
             Collider c = hit.collider;
             if (c == null || m_Player == null || Graph == null) return LampPlaceRejection.NoFloor;
             if (c.GetComponentInParent<MovableBody>() != null) return LampPlaceRejection.OnBox;
+            if (PoolWater.Is(c)) return LampPlaceRejection.NoFloor; // Ch6 P2 §9.1: no lantern on water
             if (c.GetComponentInParent<ShojiLamp>() != null || c.GetComponentInParent<LampSocket>() != null) return LampPlaceRejection.Blocked;
             Vector3 up = m_Player.transform.up;
             if (!LampPlacementMath.IsStandable(hit.normal, up)) return LampPlaceRejection.NoFloor;
@@ -525,7 +526,7 @@ namespace NullSpace.Puzzles
                 int best = -1;
                 for (int i = 0; i < count; i++)
                 {
-                    if (s_Hits[i].collider.GetComponentInParent<PlayerMotor>() != null) continue;
+                    if (s_Hits[i].collider.GetComponentInParent<PlayerMotor>() != null || PoolWater.Is(s_Hits[i].collider)) continue;
                     if (best < 0 || s_Hits[i].distance < s_Hits[best].distance) best = i;
                 }
                 ShojiPanel view = best >= 0 ? s_Hits[best].collider.GetComponent<ShojiPanel>() : null;

@@ -122,14 +122,36 @@ namespace NullSpace.Puzzles
                 if (p != null && (roomInZone == null || roomInZone(p.RoomId))) p.Snap(p.InitialStop);
         }
 
-        /// <summary>Every platform's target stop (an Undo restore point; a platform on its way is restored where it was going).</summary>
-        public Dictionary<string, int> CaptureState()
+        /// <summary>Where a platform is and where it heads (an Undo restore point, P2 §8.0.7).</summary>
+        public readonly struct Pose
         {
-            EnsureReady();
-            return m_Platforms.ToDictionary(p => p.Key, p => p.Value.Motion.Target, StringComparer.Ordinal);
+            public readonly float Offset;
+            public readonly int Target;
+            public Pose(float offset, int target) { Offset = offset; Target = target; }
         }
 
-        /// <summary>Undo: each platform on the stop of the restore point (missing / null = its initial stop).</summary>
+        /// <summary>
+        /// Every platform's offset and target (an Undo restore point). Taken at the same moment as the riders, so a
+        /// platform caught halfway comes back halfway with them (review 2026-12-01, finding 1).
+        /// </summary>
+        public Dictionary<string, Pose> CaptureState()
+        {
+            EnsureReady();
+            return m_Platforms.ToDictionary(p => p.Key, p => new Pose(p.Value.Motion.Offset, p.Value.Motion.Target), StringComparer.Ordinal);
+        }
+
+        /// <summary>Undo: each platform back at the point's offset, at rest, heading for its target (missing / null = initial stop).</summary>
+        public void RestoreState(Dictionary<string, Pose> state)
+        {
+            EnsureReady();
+            foreach (KeyValuePair<string, MovingPlatform> pair in m_Platforms)
+            {
+                if (state != null && state.TryGetValue(pair.Key, out Pose pose)) pair.Value.Restore(pose.Offset, pose.Target);
+                else pair.Value.Snap(pair.Value.InitialStop);
+            }
+        }
+
+        /// <summary>Each platform on the given stop at once (checkpoint load, tests; missing / null = its initial stop).</summary>
         public void RestoreState(Dictionary<string, int> state)
         {
             EnsureReady();

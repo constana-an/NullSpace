@@ -23,6 +23,11 @@ namespace NullSpace.Puzzles
     public sealed class MovingPlatform : MonoBehaviour, IMovingSurface
     {
         const float MaxFrameDelta = 0.1f;
+        /// <summary>
+        /// Anti-crush checks a step at most this long at a time (review 2026-12-01, finding 2): a long frame is checked
+        /// along its whole path, so a thin box cannot be stepped over. Under half the thinnest platform (0.1 m) and box.
+        /// </summary>
+        public const float SweepStep = 0.04f;
         /// <summary>Overlap tolerance of the anti-crush checks (m): resting contacts (≥ 5 mm apart) never count.</summary>
         public const float CrushTolerance = 0.002f;
 
@@ -129,7 +134,12 @@ namespace NullSpace.Puzzles
         public void Step(float dt)
         {
             EnsureMotion();
-            if (m_Motion.AtTarget) return;
+            if (m_Motion.AtTarget)
+            {
+                ClearBlocked("at its stop");
+                return;
+            }
+            if (!(dt > 0f)) return; // paused (timeScale 0): nothing changes, a wait stays a wait (review finding 3)
             (float delta, float velocity) = m_Motion.Plan(dt);
             if (delta == 0f && velocity == 0f && m_Motion.Offset == m_Motion.StopOffset(m_Motion.Target))
             {
@@ -138,7 +148,7 @@ namespace NullSpace.Puzzles
                 return;
             }
             Vector3 worldDelta = WorldAxis * delta;
-            string by = delta != 0f ? CrushCheck(worldDelta) : null;
+            string by = delta != 0f ? CrushSweep(worldDelta) : null;
             if (by != null)
             {
                 m_Motion.Block();
@@ -177,8 +187,42 @@ namespace NullSpace.Puzzles
             stop = Mathf.Clamp(stop, 0, m_Motion.StopCount - 1);
             if (stop == m_Motion.Target) return;
             m_Motion.SetTarget(stop);
+            if (m_Motion.AtTarget)
+            {
+                // Sent back to the stop it stands on (it never left: blocked on its first step): no wait is left behind.
+                m_Motion.Commit(0f, 0f);
+                ClearBlocked($"back on stop {stop}");
+                return;
+            }
             Log($"event=start to={stop} from={m_Motion.Offset:F2}");
             Started?.Invoke(this);
+        }
+
+        void ClearBlocked(string why)
+        {
+            if (BlockedBy == null) return;
+            Log($"event=unblocked after={BlockedBy} reason={why}");
+            BlockedBy = null;
+            BlockedChanged?.Invoke(this, false);
+        }
+
+        /// <summary>
+        /// Undo (P2 §8.0.7): back at the offset the restore point had, at rest, heading for its target again. Riders come
+        /// back from the same point; <see cref="Travel"/> does not change (this is no motion to carry).
+        /// </summary>
+        public void Restore(float offset, int target)
+        {
+            EnsureMotion();
+            m_Motion.Restore(offset, Mathf.Clamp(target, 0, m_Motion.StopCount - 1));
+            if (BlockedBy != null)
+            {
+                BlockedBy = null;
+                BlockedChanged?.Invoke(this, false);
+            }
+            ApplyOffset();
+            Physics.SyncTransforms();
+            Log($"event=restore offset={m_Motion.Offset:F2} target={m_Motion.Target}");
+            if (!m_Motion.AtTarget) Started?.Invoke(this);
         }
 
         /// <summary>On <paramref name="stop"/> at once, at rest (Reset, Undo, checkpoint load). Riders are not carried.</summary>
@@ -198,6 +242,18 @@ namespace NullSpace.Puzzles
         void ApplyOffset() => transform.localPosition = zeroLocal + axisLocal * m_Motion.Offset;
 
         // ---------------------------------------------------------------- anti-crush (§8.0.5)
+
+        /// <summary>The first thing the path to <paramref name="d"/> would crush, checked every <see cref="SweepStep"/> (null = clear).</summary>
+        public string CrushSweep(Vector3 d)
+        {
+            int n = Mathf.Max(1, Mathf.CeilToInt(d.magnitude / SweepStep));
+            for (int k = 1; k <= n; k++)
+            {
+                string by = CrushCheck(d * ((float)k / n));
+                if (by != null) return by;
+            }
+            return null;
+        }
 
         /// <summary>
         /// What a step by <paramref name="d"/> (world) would crush, or null when it is clear: a rider (player / box) carried

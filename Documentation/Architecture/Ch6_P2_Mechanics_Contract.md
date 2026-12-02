@@ -1,4 +1,4 @@
-# 第 6 章机制契约（P2）：雪里的脚印（⑥）、暖光障子（⑦）、升降台 + 积雪配重（④）……（v0.1，2026-12-01）
+# 第 6 章机制契约（P2）：雪里的脚印（⑥）、暖光障子（⑦）、升降台 + 积雪配重（④）、水位与倒影（③）（v0.1，2026-12-01）
 
 依据：`ArtBible/Chapter6_SnowInn_Direction.md` §5.6、§5.8；P1 契约 `Ch6_Mechanics_Contract.md`（格式、严格度、总原则、附录 ⑥ 的风险说明）。P2 按原定顺序做四项：**⑥ 脚印 → ⑦ 暖光障子 → ④ 积雪配重 → ③ 水位与倒影**。本文先写 ⑥，后三项做时接着往下写。
 
@@ -302,7 +302,7 @@ public interface IShojiPresenter
 - 由外部驱动：`MovingPlatform.SetTarget(stop)`。关卡数据里可以写 `drivenBy`（压板 / 感光板 id：激活 = 最后一个停靠位，未激活 = 停靠位 0，每帧按电平驱动）；④ 的雪斗用同一个电平规则（满 = 最后一停）。③ 自己决定怎么驱动。
 - 只平移，不旋转台面。
 - 防夹只看**玩家胶囊**和**箱子**（`MovableBody`）；台面对其他固定几何本来就由校验保证不会撞上。
-- Undo 记录的是**目标停靠位**（正在移动的台面恢复后直接在目的地，不重放半程）；Reset、区域重置、读档都**瞬移**到对应停靠位。移动中算 Busy：不写检查点，不判困死。
+- Undo 记录的是**当前偏移 + 目标停靠位**（2026-12-01 改，代码审查发现 1；lead 定（2026-12-01，用户授权））：恢复时台面回到撤销点那一刻的偏移、速度为 0，再继续驶向当时的目标；恢复本身不增加 `Travel`。乘客和台面来自同一时刻，所以半程撤销后乘客仍站在台面上原来的位置。（原来只记目标停靠位：台面瞬移到目的地，乘客却按半程的世界坐标回来，上行会嵌进台面，下行会悬空。）Reset、区域重置、读档仍然**瞬移**到对应停靠位，`WorldSnapshot` 格式不变。移动中算 Busy：不写检查点，不判困死。
 
 ### 8.0.3 数据（房间级 `platforms` 数组）
 ```json
@@ -318,7 +318,8 @@ public interface IShojiPresenter
 - `Puzzles/MovingPlatform`（`[DefaultExecutionOrder(-100)]`，在玩家 0、箱子 10 之前）：`BoxCollider` + 运动学 `Rigidbody`，挂在 `RoomRoot/InteractionPoints/Platform_<id>`，随壳转。纯逻辑 `Puzzles/PlatformMotion`（速度 = `min(巡航, √(2a·剩余距离))`，每步变化 ≤ a·dt，到达或越过目标的那一步精确落在停靠位、速度 0）。壳在转（`IsBusy`）时不步进。
 - 承载接口 `Puzzles/IMovingSurface`（`Travel`：世界系累计位移，单调；`Velocity`）+ 注册表 `MovingSurfaces`（没有任何台面时 `Of(collider)` 直接返回 null）。
 - `Puzzles/PlatformSystem`（场景对象 `Platforms`，`[DefaultExecutionOrder(-110)]`）：接 `drivenBy`、Presenter、四个状态出口。外观接口 `IPlatformPresenter`（Attach / SetMoving / SetBlocked），灰盒 `GreyboxPlatformPresenter`（程序合成的低频嗡声；被挡时台面红闪）。
-- **防夹**（`MovingPlatform.CrushCheck`）：对本步位移 d，① 站在台面上的玩家（`PlayerMotor.GroundSurface == 台面`）把胶囊平移 d 后做 OverlapCapsule（半径减 2 mm），② 台面上的箱子同样做 OverlapBox，③ 台面本身平移 d 后与**不在台面上**的玩家胶囊 / 箱子求交；任何一项命中就 `Block()`（速度归零、原地等），每次进入被挡状态记一行日志，清除后恢复。
+- **防夹**（`MovingPlatform.CrushSweep` → `CrushCheck`）：一步的位移按 `SweepStep` = 0.04 m 细分，每一小段的终点都查一次（2026-12-01，代码审查发现 2：原来只查终点，4 m/s、0.1 s 的长帧一步 0.4 m，会整个越过 0.2 m 的箱子）；0.04 m 小于最薄台面（0.1 m）的一半，所以任何台面 / 箱子 / 胶囊都不会被跳过。对每一小段位移 d，① 站在台面上的玩家（`PlayerMotor.GroundSurface == 台面`）把胶囊平移 d 后做 OverlapCapsule（半径减 2 mm），② 台面上的箱子同样做 OverlapBox，③ 台面本身平移 d 后与**不在台面上**的玩家胶囊 / 箱子求交；任何一项命中就 `Block()`（速度归零、原地等，这一帧一点也不动），每次进入被挡状态记一行日志，清除后恢复。
+- **暂停与改目标**（2026-12-01，代码审查发现 3）：步长为 0（暂停、`timeScale` 0）的一步什么都不改，等待状态原样保留，恢复后不会重复计数、重复广播。在停靠位上第一步就被挡、随后目标被改回这个停靠位时，等待状态清除（`event=unblocked`、`BlockedChanged(false)`，外观停止红闪）。
 
 ### 8.0.5 `PlayerMotor` 的改动（共享运行时；P2 总原则"不改 PlayerMotor"在这里**有意破例**，lead 授权）
 只加不改；关卡里没有台面时行为逐帧相同（`MovingSurfaces.Count == 0` → 承载路径整段跳过；没有新的序列化字段，所以旧场景、`PF_Player.prefab` 不变）：
@@ -332,7 +333,7 @@ public interface IShojiPresenter
 `RoomRotationTransaction` 的拒绝枚举末尾加 `PlatformMoving`（只追加，原顺序不变）：在占用者检查之后判断"本房间（壳的子物体）里有台面正在移动"，房间里没人时也判一次。HUD 文案键 `rotate.reject.platformMoving`（+ `.more`）。
 
 ### 8.0.7 Reset / Undo / 检查点
-`PuzzleDirector` 的调用顺序：Steam → Footprints → Shoji → **Platforms → Snow**，都在箱子之前（箱子恢复时台面已经就位）。`UndoHistory.RestorePoint.Platforms`（id → 目标停靠位）；`WorldSnapshot.platforms`（`{id, roomId, stop}`，仍是 v4，旧档 = 初始停靠位）；`CheckpointDirector.Busy` 与 `StuckDetector.Busy` 加 `PlatformSystem.AnyMoving`。
+`PuzzleDirector` 的调用顺序：Steam → Footprints → Shoji → **Platforms → Snow**，都在箱子之前（箱子恢复时台面已经就位）。`UndoHistory.RestorePoint.Platforms`（id → `PlatformSystem.Pose`：偏移 + 目标停靠位，见 §8.0.2）；`SnowSystem.RestoreState` 之后的 `SyncBuckets` 和 `WaterSystem` 的浮台按恢复的状态重设目标，与撤销点记下的目标一致；`WorldSnapshot.platforms`（`{id, roomId, stop}`，仍是 v4，旧档 = 初始停靠位）；`CheckpointDirector.Busy` 与 `StuckDetector.Busy` 加 `PlatformSystem.AnyMoving`。
 
 ### 8.0.8 沙盒 `Sandbox_Platform_01`（不进 `Chapters.json`，灰盒）
 房间 P（12×5×12）：北边 1.6 m 台阶（高于 1.0 m 跳跃上限）上是 EXIT；`Plat_P_1`（3×0.2×3.5，0 → 1.4 m，由西南的压板 `Plate_P_1` 驱动）；它南边一块 0.9 m 的踏步；0.4 m 箱子 `Box_P_1`（小到不能当台阶：放在地上或台面上都够不到 1.6 m）。主解：把箱子推上压板 → 台面升起 → 上踏步 → 跳上升起的台面 → 往北走上台阶。另有不受驱动的 `Plat_P_2`（0 → 1.6 m）在一根底面 3.2 m 的横梁下，测"人被夹"和"箱子被压"；西侧可旋转立方体 R 里有 `Plat_R_1`，测 ROTATE 拒绝。
@@ -344,6 +345,13 @@ public interface IShojiPresenter
 ### 8.0.10 已知限制
 - 站在"台面上的箱子"上的玩家**不被承载**（玩家的表面是箱子，不是台面；箱子的防夹会把上升挡住）。③ 如需叠放，要让 `MovableBody` 也实现 `IMovingSurface`。
 - 防夹只防"台面把人 / 箱子压进固定几何"；台面侧面把人推开（水平轴台面）目前也按"挡住就等"处理，不推人。
+- 以下来自 2026-12-01 代码审查（`Documentation/Reports/Review_Ch6_Platforms_2026-12-01.md`），**只做了代码阅读，没有实测**，这次没有修：
+  - 发现 4（中）：玩家和箱子同站一块水平移动的台面时，台面（−100）先动，玩家（0）先跟上，箱子（10）后跟上；玩家这一步的碰撞查询看到的是箱子的旧位置。两者贴近、台面朝箱子方向移动时，可能出现一帧错误的去穿透 / 推箱。
+  - 发现 5（中）：到站时间和起跳继承的速度随帧率变化（同一台面 15 / 60 / 240 fps 到站约 1.53 / 1.60 / 1.62 s，起跳读的是帧末速度）；超过 0.1 s 的帧，台面和玩家丢掉多出的时间，雪斗却按原始 dt 装雪。
+  - 发现 6（低）：雪斗和压板读的是台面 / 压板上一帧的状态，斗和绳的外观比台面晚一帧。
+  - 发现 7（低）：雪系统在什么都没变时每帧仍重新分配流向集合和列表。
+  - 不为这些改 `PlayerMotor` 或执行顺序。
+- 被挡后会**往前挪几下**（2026-12-01 写暂停测试时实测，`Sandbox_Platform_01` 的 `Plat_P_2` 下降压到 0.4 m 箱子：被挡于偏移 0.42 → 恢复 → 0.41 → 恢复 → 0.40 → 停住）：被挡时速度归零，下一帧从 0 缓起的第一小步还塞得进剩下的间隙，于是"恢复 / 被挡"交替几次，每次都记一次 `BlockCount`、广播一次 `BlockedChanged`，外观红闪会断续几帧，约 0.5 s 内停稳。与暂停无关，没有修；要修可以给"恢复"加一点余量（只有前方空出 ≥ 2 cm 才恢复）。
 
 ## 8. 积雪配重（④）
 
@@ -390,11 +398,17 @@ public interface IShojiPresenter
 - 台面到上停的同时可以站上去离开；台面下降途中跳起来照常。
 
 ### 8.6 求解器
-`Ch6Model` 在关卡有 `platforms` / `snowSources` / `snowBuckets` 时启用。状态加 `buckets`（已满的斗）。每步之后结算：雪源的开着的伙伴门满足方向表 → 对应 `from` 的斗满（不模拟 3 s）。动作 `('dump', 斗)`（玩家在斗的房间、斗满）→ 倒空，若雪还在落会在同一结算里重新满。台面位置：斗满或 `drivenBy` 激活 → 最后一停，否则 `initialStop`。**终点高度**：终点底面高于 1.0 m 时，只有当终点房间有 Y 轴台面在当前停靠位的顶面 ≥ 终点高度 − 1.0 m 时才算到达（房间抽象下的上估）。`--forbid dump[:BUCKET]`。`check_ch6_snow.py` 镜像 §8.0.3 / §8.3。
+`Ch6Model` 在关卡有 `platforms` / `snowSources` / `snowBuckets` 时启用。状态加 `buckets`（已满的斗）。每步之后结算：雪源的开着的伙伴门满足方向表 → 对应 `from` 的斗满（不模拟 3 s）。动作 `('dump', 斗)`（玩家在斗的房间、斗满）→ 倒空，若雪还在落会在同一结算里重新满。台面位置：斗满或 `drivenBy` 激活 → 最后一停，否则 `initialStop`。
+
+**高度的两套界线**（2026-12-01 改，Issue #69）：**≤ 1.0 m 是保证能上的高度，不是上不去的界线**。实测 1.40 m 能上、1.45 m 上不去（PlayMode，60 步/秒，4 种起跑距离；为什么能上 1.4 m 没有跟踪确认，其他帧率没测）。所以**要挡人的高差至少 1.6 m**。求解器按用途分开（`Ch6Model.set_bound`，`solve.analyze` 带 `--forbid` 时自动用宽界）：
+- **保证界（求主解，缺省）**：终点底面高于 1.0 m 时，只有当终点房间有 Y 轴台面在当前停靠位的顶面 ≥ 终点高度 − 1.0 m 时才算到达（与原来相同）；`reach()` 每级最多爬 1.0 m，把手只用站立视点。
+- **宽界（证明“禁掉就无解”）**：终点高度 ≤ `reach()` 才算到达。`reach()` 按可站立面的真实高度（地面、fixture 顶、台面在各停靠位的顶）逐级往上，每级 ≤ 1.45 m；台面最低一停够得到就算也能站到它当前那一停（可能是骑上去的）；房间里所有箱子的边长加进每级高度；天花板舱口正下方（开口外扩 1 m）的面算能落上去。忽略水平间隙，所以是高估。
+
+旧的“只用 1.0 m”一套在 ④ 沙盒上证明不了任何东西：旧数据（台阶 1.6、低位台面顶 0.2）禁掉关键连接，宽界现在报**有解**；`tests/test_ch6_snow.py::test_old_ledge_is_no_proof_new_one_is` 锁住这一点。`--forbid dump[:BUCKET]`。`check_ch6_snow.py` 镜像 §8.0.3 / §8.3。
 沙盒：最短 3 步（三条），例如 `traverse A_02->E_02 | traverse E_02->A_02 | connect A_01 E_01`；`--forbid connect:Socket_A_01:Socket_E_01`、`connect:Socket_E_01` 都无解。
 
 ### 8.7 沙盒 `Sandbox_SnowInn_Snow_01`（不进 `Chapters.json`，不登记 SnowInn 风格）
-A（10×5×12）：北边 1.6 m 台阶上是 EXIT；台面 `Plat_A_1`（0 → 1.4 m，顶面到 1.6）；天花板红色舱口 `A_01` 正下方吊着 `Bucket_A_1`，拉绳在台面西侧。西门进屋檐 E（地面红色舱口 `E_01` = 积雪口），东门进储藏 D（天花板红色舱口 `D_01`，没有雪斗）。主解：去 E（发现 E_01）→ 回 A 站上台面 → CONNECT `A_01 → E_01` → 雪落进斗、3 s 到线 → 台面带人升到 1.6 m → EXIT。错误连接 `E_01 → D_01`：雪落进 D，什么都不发生。
+A（10×5×12）：北边 **2.0 m** 台阶上是 EXIT；台面 `Plat_A_1`（0 → **1.8 m**，顶面 0.2 → 2.0）。低位台面顶到台阶差 1.8 m，地面到台阶 2.0 m，都 ≥ 1.6 m（Issue #69：原来是 1.6 m 台阶、0 → 1.4 m，低位台面顶到台阶只差 1.4 m，按住前进连跳能直接上去）。房间里没有别的可站面（没有箱子，拉绳把手底 2.78 m，雪斗没有碰撞体；天花板舱口 `A_01` 的正下方是地面）。天花板红色舱口 `A_01` 正下方吊着 `Bucket_A_1`，拉绳在台面西侧。西门进屋檐 E（地面红色舱口 `E_01` = 积雪口），东门进储藏 D（天花板红色舱口 `D_01`，没有雪斗）。主解：去 E（发现 E_01）→ 回 A 站上台面 → CONNECT `A_01 → E_01` → 雪落进斗、3 s 到线 → 台面带人升到 2.0 m → EXIT。错误连接 `E_01 → D_01`：雪落进 D，什么都不发生。
 
 ### 8.8 测试
 - EditMode `Ch6SnowTests`：一跳流动、方向表、装满速率与锁存、雪停保留、错误连接不装、倒空、快照往返与夹取、坏参数；两个沙盒解析；其他关卡都没有台面 / 雪；未知键点名关卡；雪源 / 雪斗 / 台面每条规则的反例；`WorldSnapshot.platforms / snowBuckets` 往返（仍 v4）与坏数据报错。
@@ -408,6 +422,90 @@ A（10×5×12）：北边 1.6 m 台阶上是 EXIT；台面 `Plat_A_1`（0 → 1.
 - **求解器**：`ch6_model.platform_stop(state, pid)` 与 `goal_ok` 是唯一的"台面高度"入口；③ 加一种驱动只要在 `platform_stop` 里加分支。
 - **presenter**：`IPlatformPresenter` 可选；③ 的水面另写 `IWaterPresenter`，不要并进 `ISnowPresenter`。
 - **防夹**：`MovingPlatform.CrushCheck` 返回原因字符串（`rider:player` / `rider:box:<id>` / `player` / `box:<id>`）；③ 若有"水推人"之类的力，不走台面，另写。
+
+---
+
+## 9. 水位调拨与水面倒影（③）
+
+标 **「lead 定（2026-12-01，用户授权）」** 的是 lead 给的规则；标 **「lead 定（用户授权）」** 的是做 ③ 时补定、lead 初审同意保留的（2026-12-01）。试玩后都可以改。
+
+### 9.1 规则（玩家视角）
+1. **调拨**（lead 定（2026-12-01，用户授权））：一个阀门管两个浴池的同一池水，两档「A 满 B 空 / A 空 B 满」。拧一次，水面匀速移动，缺省 4 s（`seconds`）。移动中再拧被拒绝，提示「水还在流，等它停下」。没有阀门管的池子永远是满的（lead 定（用户授权））。
+2. **浮台**（lead 定（2026-12-01，用户授权））：浮台是 §8.0 的 `MovingPlatform`，水往这池来时 `SetTarget(1)`，离开时 `SetTarget(0)`。
+3. **深水**（lead 定（2026-12-01，用户授权））：水深 > 0.6 m 时不可进入。两种做法里选**实体水体**：顶面在水面下 0.05 m 的碰撞体，只挡玩家和箱子，跟着水位走；≤ 0.6 m 时没有实体，可以涉水。
+   - **为什么不选池边挡板**：挡板会挡住上下浮台的路，浮台正是要从池边跳上去的。
+   - **“水面能站”的漏洞怎么堵**（lead 定（用户授权））：踩到水就在 0.4 s 内滑回最后一处干燥落脚点（Stasis + `Hold("deep_water")`，提示「水太深」），水面从来不能当地板。判定用 `GroundSurface`，再加 `Landed` / `Jumped` 事件，所以“落水同一帧又起跳”也抓得到。
+   - **落脚点的条件**：着地；不在会被淹的高度；**脚心正下方有非水的实体**（胶囊圆底挂在池沿上不算，否则会把人送回池沿外）。在移动台面上的落脚点随台面走。没有落脚点就回出生点。
+   - **箱子**：回到最后一次干燥、不在滑动、不在移动台面上、离边至少 2 cm 处有非水支撑的快照；没有快照就回初始位置。
+4. **水位上升不淹人**（lead 定（用户授权））：下一步的实体水会碰到池里的玩家或箱子时，**整次调拨停住等待**，离开后继续。和 §8.0 防夹同一思路，但检查的是水的体积，没有复用 `CrushCheck`。浮台可能先到位，水还在等。
+   - **等待中再拧阀门 = 把水退回去**（移动中仍然拒绝）。否则一只丢在池底的箱子会让阀门永远卡住。
+5. **池底的门**（lead 定（2026-12-01，用户授权））：水深 > 0.05 m 时地面舱口被淹：可以发现，可以 CONNECT，但**两端都不能穿**（玩家和箱子都一样）；放干后正常。
+6. **倒影发现**（lead 定（2026-12-01，用户授权））：进水口（开关）开着时水面有波纹，不能看倒影。池子满、静止、没有进水口在放水，持续 1.5 s 后水面平静。平静时准星对准水面，视线按镜面反射后继续，命中一扇未发现的门，持续 0.3 s → `DiscoverySource.Reflection`，扫描器显示「(倒影)」。只看玩家所在房间的池子（lead 定（用户授权））。
+   - **遮挡与隔窗注视同一套规则**：整条折线至少穿过一块窗玻璃，碰到其他实体就不算。反射段从水面出发向上，水面以下的东西不参与。
+
+### 9.2 数据（房间级数组，未知键报错点名关卡 id）
+```json
+"pools": [ { "id": "Pool_A", "center": {…}, "size": {…}, "fullLevel": 0.8, "floats": [ "Float_B" ] } ],
+"poolValves": [ { "id": "Valve_H", "position": {…}, "pools": [ "Pool_A", "Pool_B" ], "full": "Pool_A", "seconds": 4 } ],
+"poolInlets": [ { "id": "Inlet_A", "pool": "Pool_A", "position": {…}, "spout": {…}, "open": true } ]
+```
+- 三类 id 共用一个命名空间。房间不可旋转 / 缩放，重力 −Y。
+- `pools`：`center` 是池底中心；每边 ≥ 1 m；0.6 < `fullLevel` ≤ 池深；在房间内，不与 fixture / 箱子 / 另一个池子 / 墙门触发区重叠。池里的地面舱口必须整个在池底，不能是折痕 / 剪口。出生点不能在水下。
+- `floats`：同房间的 `platforms`，Y 轴、恰好 2 停且从 0 开始，不被 `drivenBy` 或雪斗驱动，一个浮台只属于一个池子，池子必须有阀门；起始停靠位与池子起始状态一致；停 0 时台面也要高出满水面 ≥ 0.1 m；停 1 时台底不高于满水面；速度 ≥ 行程 / `seconds`。
+- `poolValves`：恰好 2 个不同的同房间池子，一个池子只归一个阀门；`seconds` ∈ [1, 30]，缺省 4。
+- `poolInlets`：`spout` 在池子正上方、满水面以上；`open` 缺省 true。
+- 阀门和开关的把手（0.36 m 立方）要在房间内，不与 fixture、池子、台面行程重叠。
+
+### 9.3 运行时
+- 纯逻辑 `Puzzles/WaterRules`（调拨状态机、等待 / 退回、平静计时、快照）、`Spatial/WaterReflection`（反射射线、虚拟眼睛）。
+- `Puzzles/WaterSystem`（场景对象 `Water`，−110）：每帧移动实体水、给浮台设目标、标记被淹的门、送回玩家和箱子、找倒影。`PoolWater`（实体水，实现 `IMovingSurface`）、`PoolValve`、`PoolInlet`（`IInteractable`）。
+- **实体水不挡视线、准星和光**：`PoolWater.Raycast` / `PoolWater.Is`。场景里没有实体水时，`PoolWater.Raycast` 就是原来的 `Physics.Raycast`。
+- 表现 `IWaterPresenter`：`SetPool(id, level, fullLevel, rippling, calm)`、`SetInlet(id, open, level)`、`SetValve(id, progress)`。灰盒 `GreyboxWaterPresenter`：水面、池壁水线、波纹、水下深色；平静时用只读的 `PlanarMirror` + `NullSpace/SHD_School_Mirror` 做镜面。没有声音。
+- 日志 `[Playtest] water level= event=valve|inlet|wait|resume|deep …`。
+
+### 9.4 共享运行时的改动（`PlayerMotor` 没改）
+- `RoomGraphManager`：`SetSubmerged` / `IsSubmerged`；`IsTraversable` 另外要求两端都没被淹。两端的膜都是实心，外观和没供电的门一样。图的恢复和 Reset 不清这个标志，它只归 `WaterSystem` 管。没有水池的关卡从不设置它。
+- `SocketGazeDiscovery` 拆出 `FindOnRay` / `IsClear`，新增 `FindReflectedSocket`。隔窗规则的判定条件没变（至少一块玻璃、没有其他实体）。
+- `DiscoverySource.Reflection` 及扫描器、HUD 的显示。
+- **跳过实体水**：`SocketAim`、`InteractionController`、`PhysicsBeamWorld`、`SocketGazeDiscovery`、`ShojiSystem` 的视线、`HUDController` 的门提示。⑦ 的灯不能直接放在水面上（`NoFloor`）。
+- 生成器 `LevelGameplayBuilder.Ch6Water.cs` 接在 Snow 之后，只有带水的关卡才建。
+
+### 9.5 Reset / Undo / 存档点
+- `WorldSnapshot` 加 `poolValves`（目标池、是否在移动、进度）和 `poolInlets`，**仍是 v4**，旧档读入为空 = 关卡初始状态。浮台位置在 §8.0 的 `platforms` 里。
+- 拧阀门、开关进水口各压一个回退点，**不计步数**。`PuzzleDirector` 里水接在 Snow 之后、箱子之前。
+- 恢复时保留真实的调拨进度，没走完的继续走；恢复后满水且没有进水的池子直接算平静。浮台：Undo 按 §8.0.8 回到回退点当时的位置（静止，继续驶向原目标），水位、浮台、乘客都来自同一时刻（`Undo_HalfwayTransfer_…` 测试）；Reset 和存档点仍瞬移到停靠位。
+- 水在移动、在等待、或正在送回玩家，都算 `CheckpointDirector.Busy` / `StuckDetector.Busy`。Undo 不受 Busy 限制。
+
+### 9.6 求解器（`Tools/LevelSolver/ch6_water.py`，校验镜像 `check_ch6_water.py`）
+- 状态加 `valves` / `inlets`（偏离初始状态的集合），动作 `('valve', id)` / `('inlet', id)`，一次调拨 = 一步。`--forbid valve[:ID]`、`--forbid inlet[:ID]`。`platform_stop` 多一条“浮台跟着池子走”；被淹的门走 `is_sealed`（两端都不能过，仍可连接）；每次结算做一次倒影发现。
+- **高度与把手**用 §8.6 的两套界线（与 ④ 同一个 `Ch6Model.reach`）：**≤ 1.0 m 是保证能上的高度，不是上不去的界线；挡人的高差至少 1.6 m**。主解用保证界：每级 ≤ 1.0 m，视点只在够得到的面上站立的眼高。证明无解用宽界：每级 ≤ `CLIMB` = **1.45 m**，视点可以在房间任何位置、最高到够得到的面 + 眼高 + 跳 1.15 m。1.45 是实测上不去的高度（PlayMode 探针，60 步/秒、4 种起跑距离：1.40 m 都上得去，1.45 m 都上不去；探针没留在仓库里，没测其他帧率）。
+- 近似：忽略台面之间的水平间隙（高估），不记得在旧水位下到过哪里（低估），把手和倒影都是网格采样。所以**“没找到”只是证据，不是证明**，不能叫上估。
+
+### 9.7 沙盒 `Sandbox_SnowInn_Water_01`（不进 `Chapters.json`，不登记风格）
+房间 H（16×6×14）甲板高 0.9；西边 A 池，池底有红色舱口 `H_01`；东边 B 池里是 `Float_B`（顶面 0.9 → 1.6）；东北是 2.5 m 高的回廊，进水口开关 (7.4, 3.8, 6.6) 在回廊上，被 `Screen` 挡住。房间 U 在西墙外，门 `U_01` 只能隔着西墙低窗（高 0.85–1.35 m）从 A 池的倒影里看见。EXIT 在 U。
+
+两条线串成一道题：**进水口在回廊上**（要 B 满才上得去）→ 关掉它以后 **A 要满且平静**才看得到倒影 → 连上以后 **A 要空**才能进舱口。
+
+- **主解**：拧阀门（B 满，浮台升起）→ 甲板 → 浮台 → 回廊，关进水口 → 拧回（A 满）→ 1.5 s 后在倒影里发现 `U_01` → CONNECT `H_01 ↔ U_01`（门还在水下）→ 再拧阀门放空 A → 从舱口进 U。求解器输出 `valve | inlet | valve | connect | valve | traverse`；另一条解在连接前多拧一次阀门。禁掉 `valve`、`inlet` 或 `connect:Socket_H_01` 都无解。
+- **错误路线**：① 不关进水口就看水面：有波纹，什么也看不到。② 先放空 A 再去看：池子空了，没有倒影。③ 连上以后不放水就想下去：门在水下，两端都不通，人踩到水被送回池边。三条都能继续玩下去，不会卡死。
+- **两个旁路已堵**：
+  - 回廊比甲板和**低位浮台**都高 1.6 m（> 1.45）。原来的低位浮台只差 1.4 m，玩家能直接跳上回廊。
+  - 开关原来在 (7.4, 3.4, 6.6)、没有 `Screen`，求解器发现跳起来就能隔空够到，所以升高并加了挡板。
+- **为什么用低窗，不用屋檐**：放空 A 后可以站到池底，从屋檐下面直接看到门；低窗挡得住。
+- **灰盒可读性**（lead 初审）：有水池的房间里，每个 Block 的顶边加一圈 Navy 边线（`FixtureEdge_<id>`，只有渲染器、没有碰撞体，不改几何），回廊、甲板、池沿和象牙色墙面分得开。倒影好不好找等用户试玩。
+- 自动通关 `SandboxSnowInnWaterAutoplay`。
+
+### 9.8 测试
+- EditMode `Ch6WaterTests`（12 项）：匀速、移动中拒绝、等待 / 恢复 / 退回、水深界线、平静 1.5 s、快照往返（含移动到一半）、反射数学、其他关卡都没有水、未知键点名关卡、数据反例、存档点往返（v4）与坏数据。
+- PlayMode `SandboxSnowInnWaterPlayTests`（15 项）：按键拧阀门与拒绝；浮台载人升降；从甲板和低位浮台都跳不上回廊；从池底或低位浮台都操作不到进水口；深水送回（含连跳、落水同帧起跳）；箱子送回；水位上升等玩家、等箱子再退回；被淹的门能连不能穿；有波纹时不发现、平静后发现；`U_01` 只在平静的 A 池里看得见；Reset / Undo / 存档点；调拨到一半时的 Undo（水位、浮台、乘客同一时刻，旧代码上浮台跳到目标位 0.70 而不是 0.304，失败）；自动通关（主解）。隔窗和障子两种来源由各自原有的测试覆盖。
+- Python `tests/test_ch6_water.py`（16 项），含两个旁路的回归。
+
+### 9.9 已知限制
+- 水面移动时，扫描器平面图仍按连接图画，被淹的连接可能显示成通的（只影响显示）。
+- `StuckSolver` 不知道门被淹，只会少报、不会误报卡住。
+- 倒影只认玩家所在房间的池子，不追踪多次反射。
+- 灰盒没有水声，也没做水花。
+- 求解器的高度界线已和 ④ 统一（§8.6 两套界线，Issue #69）。
 
 ## 实施记录
 
@@ -478,3 +576,21 @@ A（10×5×12）：北边 1.6 m 台阶上是 EXIT；台面 `Plat_A_1`（0 → 1.
   - 平台和雪互相引用，所以没拆成两个提交。
   - 全套求解器测试（约 90 分钟）没跑，只跑了 `test_ch6*`。
 - ③ 扩展点见 §8.9：水位驱动照雪斗的模式每帧 `SetTarget`；承载只用 `IMovingSurface`（浮台注册 `MovingSurfaces.Register`）；流动用 `ConnectionFlow.Exits`，多跳另加函数、不改一跳语义；求解器只在 `platform_stop` 加分支；水面外观另写 `IWaterPresenter`；`PuzzleDirector` 里 ③ 接在 Snow 之后。
+
+
+**③ 水位调拨 + 水面倒影（2026-12-01，分支 `ch6-p2-water`，起点 `73d45ea7`，worktree `~/Dev/NullSpace-ch6-p2`）**
+
+- 规则、数据、运行时、共享改动见 §9；代码提交 `8618c351`。`PlayerMotor` 没改。
+- 指纹：同一工作区先后在 `73d45ea7` 和 `8618c351` 上导出，67 份旧指纹逐字节相同，唯一新增 `Sandbox_SnowInn_Water_01`。
+- 测试：
+  - 全量 `SOLVER=0 SHARDS=3 Tools/verify.sh play`（跑一次，在 `8618c351` 的代码上，不含 `[Exhaustive]`）：EditMode 4131/4131；PlayMode 767 项，764 过、0 失败、3 跳过（都是第 5 章截图类 `C5Look3ShotsPlayTests`、`C5LookR3Shots`、`C5P0OutroShots`）。隔窗注视用例（第 1–3 章、Prototype）和障子 12 项都在其中。
+  - Python `test_ch6*` 107/107，之后只改过 `test_ch6_water.py` 一条校验反例，复跑了它所在的校验类，6/6。全套求解器测试没跑。
+  - `check_ui_strings.py` 0 错误；UI 字体子集已重建，`FontCoverageTests` 通过。
+- 做的过程中测试查出并修掉的 bug：
+  - 胶囊挂在池沿上时被记成干燥落脚点，玩家会被送回池沿外 → `IsFirm`。
+  - 箱子快照用到上一帧的着地状态，箱子反复落水 → `IsSupported`。
+  - 低位浮台能直接跳上回廊、`Screen` 加上之前能隔空操作进水口 → 改关卡几何（§9.7）。
+- 截图（Editor 里用探针摆状态后截取）：`Screenshots/ch6_p2_water/01_pool_a_full.png`（满水、有波纹）、`02_pool_a_drained.png`、`03_float_raised.png`、`04_calm_reflection.png`（窗里是墙，倒影里是 `U_01` 的红框）、`05_discovered.png`（扫描器显示「(倒影)」）。
+- 已知（另见 §9.9）：
+  - 沙盒走灰盒，回廊和墙同色，`03` 里几乎认不出来；真人试玩可能看不出要往那里跳。倒影只在低窗对应的一窄条水面里，也需要试玩确认好不好找。
+  - 没做构建，没在构建里跑过自动通关；没测 60 步/秒以外的攀爬上限。

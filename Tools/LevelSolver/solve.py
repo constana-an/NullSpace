@@ -891,6 +891,11 @@ def parse_forbid(spec, level):
         if len(parts) > 2 or (len(parts) == 2 and (not level.ch6 or parts[1] not in level.ch6.buckets)):
             raise ValueError('Use dump or dump:BUCKET (a snow bucket id)')
         return lambda move: move[0] == 'dump' and (len(parts) == 1 or move[1] == parts[1])
+    if verb in ('valve', 'inlet'):   # Ch6 P2 §9.8: valve or valve:ID, inlet or inlet:ID
+        known = (level.ch6.water.valves if verb == 'valve' else level.ch6.water.inlets) if level.ch6 else {}
+        if len(parts) > 2 or (len(parts) == 2 and parts[1] not in known):
+            raise ValueError(f'Use {verb} or {verb}:ID (a pool {verb} id)')
+        return lambda move: move[0] == verb and (len(parts) == 1 or move[1] == parts[1])
     if verb == 'zone-reset':
         if len(parts) > 2 or (len(parts) == 2 and parts[1] not in level.zone_index):
             raise ValueError('Use zone-reset or zone-reset:ZONE')
@@ -957,6 +962,18 @@ def manual_flags(level, solution):
 
 
 def analyze(level, max_solutions=None, cap=None, forbid=None):
+    """Chapter 6 heights (ch6_model.set_bound): the main solution with the sure bound, a --forbid proof with the wide one."""
+    ch6 = getattr(level, 'ch6', None)
+    if ch6 is None:
+        return _analyze(level, max_solutions, cap, forbid)
+    ch6.set_bound(forbid is not None)
+    try:
+        return _analyze(level, max_solutions, cap, forbid)
+    finally:
+        ch6.set_bound(False)
+
+
+def _analyze(level, max_solutions=None, cap=None, forbid=None):
     predicate = parse_forbid(forbid, level) if forbid else lambda move: False
 
     rejected_by_state = {}

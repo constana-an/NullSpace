@@ -12,7 +12,7 @@ namespace NullSpace.Tests.PlayMode
     /// Ch6 P2 §8 snow counterweights on <c>Sandbox_SnowInn_Snow_01</c> (contract §8.9): the main solution by input, the
     /// wrong link (snow falls into the store D, nothing happens), the raised platform staying up after the snow is cut off,
     /// the pull handle lowering a rider (grounded every step), Undo of a dump, Reset, checkpoint, and the autoplay.
-    /// World: A at the origin (ledge z 4–6 top 1.6, lift Plat_A_1 x −3.75…−1.25 z 1.5…4 top 0.2 → 1.6, bucket under the
+    /// World: A at the origin (ledge z 4–6 top 2.0, lift Plat_A_1 x −3.75…−1.25 z 1.5…4 top 0.2 → 2.0, bucket under the
     /// ceiling hatch A_01 at (−2.5, 5, −2.5), pull handle (−4.4, 2.9, 2.75)); eave E at (−16, 0, 0) through the west door,
     /// floor hatch E_01 (snow source); store D at (16, 0, −3) through the east door, ceiling hatch D_01.
     /// </summary>
@@ -83,8 +83,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(Snow.IsFull(Bucket));
             yield return WaitUntil(() => Lift.IsMoving, 1f);
             yield return WaitUntil(() => !Lift.IsMoving, 5f);
-            Assert.AreEqual(1.6f, Top, 1e-3f, "full bucket: the lift on its top stop");
-            Assert.AreEqual(1.6f, Motor.FeetPosition.y, 0.03f, "riding at the top");
+            Assert.AreEqual(2.0f, Top, 1e-3f, "full bucket: the lift on its top stop");
+            Assert.AreEqual(2.0f, Motor.FeetPosition.y, 0.03f, "riding at the top");
             Assert.Greater(Looks.BodyDrop(Bucket), NullSpace.Rooms.LevelLayout.BucketDrop - 0.01f, "the bucket hangs lower");
         }
 
@@ -95,7 +95,7 @@ namespace NullSpace.Tests.PlayMode
             yield return VisitEave();
             yield return FillAndRide();
             yield return WalkOntoGoal(); // the EXIT on the ledge: stops as soon as the level completes
-            Assert.Greater(Motor.FeetPosition.y, 1.55f, "completed up on the ledge");
+            Assert.Greater(Motor.FeetPosition.y, 1.95f, "completed up on the ledge");
         }
 
         [UnityTest]
@@ -104,8 +104,42 @@ namespace NullSpace.Tests.PlayMode
             yield return Begin();
             yield return WalkTo(new Vector3(2f, 0f, 3.4f), 0.3f, 10f);
             yield return PushAgainst(new Vector3(2f, 0f, 6f), 3f, jump: true);
-            Assert.Less(Motor.FeetPosition.y, 1.0f, "a 1.6 m ledge is above the 1.0 m jump limit");
+            Assert.Less(Motor.FeetPosition.y, 1.0f, "a 2.0 m ledge is out of reach from the floor");
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+        }
+
+        /// <summary>
+        /// The lowered lift is no step onto the ledge either (Issue #69: 1.0 m is what a player surely climbs, not where
+        /// climbing stops; 1.4 m was climbed). From four distances on the lowered lift, forward held and a jump asked for
+        /// every frame for 3 s: never standing on the ledge, never complete.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LedgeOutOfJumpReach_FromTheLoweredLift()
+        {
+            yield return Begin();
+            float ledge = Physics.OverlapBox(new Vector3(0f, 1f, 5f), new Vector3(4f, 1f, 0.5f))
+                .Where(c => !c.isTrigger && c.name.Contains("Ledge_A")).Select(c => c.bounds.max.y).DefaultIfEmpty(-1f).Max();
+            Assert.Greater(ledge, 1f, "found the ledge collider");
+            foreach (float z in new[] { 1.9f, 2.6f, 3.2f, 3.7f })
+            {
+                Motor.Teleport(new Vector3(-2.5f, Top + 0.01f, z), Quaternion.identity);
+                yield return WaitSeconds(0.4f);
+                Assert.AreSame(Lift, Motor.GroundSurface, $"on the lowered lift at z {z}");
+                Camera.SetPitch(0f);
+                FaceToward(new Vector3(-2.5f, 0f, 6f));
+                Press(m_Keyboard.wKey);
+                float highest = 0f, end = RobotTime + 3f;
+                while (RobotTime < end)
+                {
+                    Motor.RequestJump();
+                    yield return null;
+                    if (Motor.IsGrounded) highest = Mathf.Max(highest, Motor.FeetPosition.y);
+                }
+                Release(m_Keyboard.wKey);
+                yield return WaitSeconds(0.5f);
+                Assert.Less(highest, ledge - 0.1f, $"from z {z}: never stood on the {ledge:F1} m ledge (lift top {Top:F1})");
+                Assert.AreEqual(PuzzleState.Playing, Puzzle.State, $"from z {z}: not completed");
+            }
         }
 
         [UnityTest]
@@ -137,10 +171,10 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(Snow.FallingExits.Contains(Hatch), "no more snow into A");
             yield return WaitSeconds(1.5f);
             Assert.IsTrue(Snow.IsFull(Bucket), "the snow stays in the bucket");
-            Assert.AreEqual(1.6f, Top, 1e-3f, "the lift stays up");
+            Assert.AreEqual(2.0f, Top, 1e-3f, "the lift stays up");
 
             // Pull the handle from the raised lift: the bucket empties, the lift goes down with the rider.
-            yield return WalkTo(new Vector3(-3.35f, 1.6f, 2.75f), 0.15f, 6f);
+            yield return WalkTo(new Vector3(-3.35f, 2.0f, 2.75f), 0.15f, 6f);
             Assert.AreSame(Lift, Motor.GroundSurface);
             yield return AimAt(Lever);
             int depth = Puzzle.UndoDepth;
@@ -168,8 +202,8 @@ namespace NullSpace.Tests.PlayMode
             Puzzle.RequestUndo();
             yield return WaitUntil(() => Puzzle.UndoCount > undos && Puzzle.State == PuzzleState.Playing, 3f);
             Assert.IsTrue(Snow.IsFull(Bucket), "Undo: the bucket is full again");
-            yield return WaitUntil(() => !Lift.IsMoving && Top > 1.59f, 6f);
-            Assert.AreEqual(1.6f, Top, 1e-3f, "Undo: the lift goes back up");
+            yield return WaitUntil(() => !Lift.IsMoving && Top > 1.99f, 6f);
+            Assert.AreEqual(2.0f, Top, 1e-3f, "Undo: the lift goes back up");
         }
 
         [UnityTest]
@@ -197,7 +231,7 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return Begin();
             Snow.RestoreState(new SnowRules.State(new Dictionary<string, float> { [Bucket] = 1f }));
-            yield return WaitUntil(() => !Lift.IsMoving && Top > 1.59f, 6f);
+            yield return WaitUntil(() => !Lift.IsMoving && Top > 1.99f, 6f);
             List<WorldSnapshot.SnowBucketData> saved = Snow.CaptureSaved();
             Assert.AreEqual(1, saved.Count);
             Assert.AreEqual(1f, saved[0].fill);
@@ -215,7 +249,7 @@ namespace NullSpace.Tests.PlayMode
             Snow.ApplySaved(saved);
             yield return WaitSeconds(0.3f);
             Assert.IsTrue(Snow.IsFull(Bucket), "checkpoint: full");
-            Assert.AreEqual(1.6f, Top, 1e-3f, "checkpoint: lift up, no motion");
+            Assert.AreEqual(2.0f, Top, 1e-3f, "checkpoint: lift up, no motion");
             Assert.IsFalse(PlatformSystem.AnyMoving);
         }
 

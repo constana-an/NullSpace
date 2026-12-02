@@ -166,6 +166,8 @@ namespace NullSpace.UI
             LightOnlyHatch.SteppedOn -= OnLightOnlyHatch;
             ShojiSystem.Notice -= OnShojiNotice;
             ShojiSystem.DoorSpotted -= OnSpotted;
+            WaterSystem.Notice -= OnShojiNotice;
+            WaterSystem.DoorSpotted -= OnSpotted;
             NightDirector.NightFell -= OnNightFell;
             NightDirector.StarLit -= OnNightStar;
             NightDirector.NightRefused -= OnNightRefused;
@@ -223,6 +225,8 @@ namespace NullSpace.UI
             // Ch6 P2 §7: a door seen on a lit shoji reads like one seen through a window; the lantern's refusals.
             ShojiSystem.Notice += OnShojiNotice;
             ShojiSystem.DoorSpotted += OnSpotted;
+            WaterSystem.Notice += OnShojiNotice; // Ch6 P2 §9: valve busy, water too deep; a door seen in the water
+            WaterSystem.DoorSpotted += OnSpotted;
             // Ch5 night §1 / §4.3 (static: the night director is added at runtime and may start after this).
             NightDirector.NightFell += OnNightFell;
             NightDirector.StarLit += OnNightStar;
@@ -504,7 +508,7 @@ namespace NullSpace.UI
                 if (Vector3.Angle(forward, dir) > CutHintAngle) continue;
                 float clear = Vector3.Dot(to, frame.Normal) > 0f
                     ? distance * (1f - (frame.Thickness + 0.05f) / Mathf.Max(Vector3.Dot(to, frame.Normal), 1e-3f)) : 0f;
-                if (clear > 0f && Physics.Raycast(eye, dir, out RaycastHit hit, clear, ~0, QueryTriggerInteraction.Ignore)
+                if (clear > 0f && PoolWater.Raycast(eye, dir, out RaycastHit hit, clear)
                     && hit.collider.GetComponentInParent<PlayerMotor>() == null) continue;
                 return true;
             }

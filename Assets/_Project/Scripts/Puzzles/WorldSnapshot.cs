@@ -123,6 +123,29 @@ namespace NullSpace.Puzzles
             public int stop;
         }
 
+        /// <summary>Ch6 P2 §9.6 a pool valve (additive, still version 4): where its water is (or heads), and how far it got.</summary>
+        [Serializable]
+        public sealed class PoolValveData
+        {
+            public string id;
+            public string roomId;
+            /// <summary>The pool the water is in, or is moving into.</summary>
+            public string full;
+            /// <summary>The transfer was not finished (a checkpoint is never written then; a restore finishes it).</summary>
+            public bool moving;
+            /// <summary>0 = all in the valve's first pool, 1 = all in its second.</summary>
+            public float progress;
+        }
+
+        /// <summary>Ch6 P2 §9.6 a pool inlet (additive, still version 4).</summary>
+        [Serializable]
+        public sealed class PoolInletData
+        {
+            public string id;
+            public string roomId;
+            public bool open;
+        }
+
         /// <summary>Ch6 P2 §8.6 the snow in a hanging bucket (additive, still version 4): fill 0–1. Buckets not listed are empty.</summary>
         [Serializable]
         public sealed class SnowBucketData
@@ -175,6 +198,9 @@ namespace NullSpace.Puzzles
         public List<string> schoolStars = new List<string>();
         /// <summary>Ch4 lobby dismissal bell (additive, still v4): true if rung. Older files = false.</summary>
         public bool schoolBellRung;
+        /// <summary>Ch6 P2 §9.6 (additive, still v4): every pool valve / inlet, sorted by id. Not listed (older files) = level start.</summary>
+        public List<PoolValveData> poolValves = new List<PoolValveData>();
+        public List<PoolInletData> poolInlets = new List<PoolInletData>();
 
         /// <summary>The saved time (an unreadable value reads as Day; <see cref="ValidateMechanics"/> rejects it).</summary>
         public TimeOfDay Time => LevelTime.TryParse(time, out TimeOfDay t) ? t : TimeOfDay.Day;
@@ -342,6 +368,15 @@ namespace NullSpace.Puzzles
         {
             schoolStars = stars != null ? stars.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).OrderBy(s => s, StringComparer.Ordinal).ToList() : new List<string>();
             schoolBellRung = bellRung;
+        }
+
+        /// <summary>Ch6 P2 §9.6: replaces only <see cref="poolValves"/> and <see cref="poolInlets"/> (sorted by id); null = none.</summary>
+        public void RecordWater(IEnumerable<PoolValveData> valves, IEnumerable<PoolInletData> inlets)
+        {
+            poolValves = valves != null ? valves.Where(v => v != null && !string.IsNullOrEmpty(v.id)).ToList() : new List<PoolValveData>();
+            poolValves.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+            poolInlets = inlets != null ? inlets.Where(n => n != null && !string.IsNullOrEmpty(n.id)).ToList() : new List<PoolInletData>();
+            poolInlets.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
         }
 
         /// <summary>Ch6 P2 §7.4: replaces only <see cref="lamps"/> (sorted by id); null = none.</summary>
@@ -513,6 +548,28 @@ namespace NullSpace.Puzzles
                     throw new FormatException($"World snapshot snow bucket '{bucket.id}' has fill {bucket.fill} (0–1).");
                 if (!seen.Add("snow bucket " + bucket.id)) throw new FormatException($"World snapshot lists snow bucket '{bucket.id}' twice.");
             }
+            // Ch6 P2 §9.6: known valves / inlets in their own room, a pool of the valve, progress at its end unless moving.
+            foreach (PoolValveData valve in poolValves ?? new List<PoolValveData>())
+            {
+                (RoomLayout valveRoom, PoolValveLayout valveLayout) = layout.FindPoolValve(valve?.id);
+                if (valveLayout == null) throw new FormatException($"World snapshot names unknown pool valve '{valve?.id}'.");
+                if (valveRoom.roomId != valve.roomId)
+                    throw new FormatException($"World snapshot puts pool valve '{valve.id}' in room '{valve.roomId}' (it is in '{valveRoom.roomId}').");
+                int fullPool = valveLayout.pools.IndexOf(valve.full);
+                if (fullPool < 0) throw new FormatException($"World snapshot fills '{valve.full}', which is not a pool of valve '{valve.id}'.");
+                if (float.IsNaN(valve.progress) || valve.progress < 0f || valve.progress > 1f
+                    || (!valve.moving && valve.progress != fullPool))
+                    throw new FormatException($"World snapshot pool valve '{valve.id}' has progress {valve.progress} (moving: {valve.moving}).");
+                if (!seen.Add("pool valve " + valve.id)) throw new FormatException($"World snapshot lists pool valve '{valve.id}' twice.");
+            }
+            foreach (PoolInletData inlet in poolInlets ?? new List<PoolInletData>())
+            {
+                (RoomLayout inletRoom, PoolInletLayout inletLayout) = layout.FindPoolInlet(inlet?.id);
+                if (inletLayout == null) throw new FormatException($"World snapshot names unknown pool inlet '{inlet?.id}'.");
+                if (inletRoom.roomId != inlet.roomId)
+                    throw new FormatException($"World snapshot puts pool inlet '{inlet.id}' in room '{inlet.roomId}' (it is in '{inletRoom.roomId}').");
+                if (!seen.Add("pool inlet " + inlet.id)) throw new FormatException($"World snapshot lists pool inlet '{inlet.id}' twice.");
+            }
             // Ch5_Night_Amendment §4.8
             if (!LevelTime.TryParse(time, out TimeOfDay saved))
                 throw new FormatException($"World snapshot has unknown time '{time}' (Day | Night).");
@@ -593,6 +650,8 @@ namespace NullSpace.Puzzles
             snapshot.platforms ??= new List<PlatformData>();
             snapshot.snowBuckets ??= new List<SnowBucketData>();
             snapshot.schoolStars ??= new List<string>();
+            snapshot.poolValves ??= new List<PoolValveData>();
+            snapshot.poolInlets ??= new List<PoolInletData>();
             return snapshot;
         }
 
@@ -744,6 +803,12 @@ namespace NullSpace.Puzzles
             if (snowBuckets != null) // Ch6 P2 §8.6 (only buckets holding snow)
                 foreach (SnowBucketData bucket in snowBuckets)
                     if (bucket != null && Room(bucket.roomId)) lines.Add($"snow {bucket.id} fill={Mm(bucket.fill)}");
+            if (poolValves != null) // Ch6 P2 §9.6 (only levels with pools write any)
+                foreach (PoolValveData valve in poolValves)
+                    if (valve != null && Room(valve.roomId)) lines.Add($"valve {valve.id} full={valve.full} progress={Mm(valve.progress)}");
+            if (poolInlets != null)
+                foreach (PoolInletData inlet in poolInlets)
+                    if (inlet != null && Room(inlet.roomId)) lines.Add($"inlet {inlet.id} open={(inlet.open ? 1 : 0)}");
             foreach (BoxData box in boxes)
                 if (Box(box.id))
                 {

@@ -159,7 +159,7 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(3f, bucket.fillSeconds);
             (RoomLayout pRoom, PlatformLayout platform) = snow.FindPlatform("Plat_A_1");
             Assert.AreEqual("Room_A", pRoom.roomId);
-            Assert.AreEqual(1.6f, platform.BoundsAt(1).max.y, 1e-5f, "top stop level with the 1.6 m ledge");
+            Assert.AreEqual(2.0f, platform.BoundsAt(1).max.y, 1e-5f, "top stop level with the 2.0 m ledge");
 
             LevelLayout plat = LevelLayout.FromJson(Platforms);
             Assert.IsTrue(plat.HasPlatforms);
@@ -175,7 +175,8 @@ namespace NullSpace.Tests.EditMode
                 if (path.EndsWith("Sandbox_SnowInn_Snow_01.json", StringComparison.Ordinal)
                     || path.EndsWith("Sandbox_Platform_01.json", StringComparison.Ordinal)) continue;
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
-                Assert.IsFalse(level.HasPlatforms, path);
+                if (!level.HasWater) // Ch6 P2 §9: the water sandbox's float is a platform
+                    Assert.IsFalse(level.HasPlatforms, path);
                 Assert.IsFalse(level.HasSnow, path);
             }
         }
@@ -216,8 +217,8 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void PlatformRules()
         {
-            AssertInvalid(With(Snow, @"""stops"": [ 0, 1.4 ], ""speed"": 1.0 }", @"""stops"": [ 0, 0.02 ], ""speed"": 1.0 }"), "stops must increase");
-            AssertInvalid(With(Snow, @"""stops"": [ 0, 1.4 ], ""speed"": 1.0 }", @"""stops"": [ 0, 1.4, 2 ], ""speed"": 1.0 }"), "needs exactly 2 stops");
+            AssertInvalid(With(Snow, @"""stops"": [ 0, 1.8 ], ""speed"": 1.0 }", @"""stops"": [ 0, 0.02 ], ""speed"": 1.0 }"), "stops must increase");
+            AssertInvalid(With(Snow, @"""stops"": [ 0, 1.8 ], ""speed"": 1.0 }", @"""stops"": [ 0, 1.4, 2 ], ""speed"": 1.0 }"), "needs exactly 2 stops");
             AssertInvalid(With(Snow, @"""z"": 2.75 }, ""size"": { ""x"": 2.5", @"""z"": 3.5 }, ""size"": { ""x"": 2.5"), "its path overlaps fixture 'Ledge_A'");
             AssertInvalid(With(Snow, @"""speed"": 1.0 }", @"""speed"": 9 }"), "speed");
             AssertInvalid(With(Snow, @"""axis"": ""Y""", @"""axis"": ""W"""), "axis 'W'");
