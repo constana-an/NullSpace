@@ -1227,7 +1227,7 @@ P0：已连接、可通行的门膜显示对面房间（与第 1–4 章同一�
   - **Boullée 三厅**：每秒 60 帧，p95 帧时 17.2–17.6 ms，已没有第 5 批那种 30 帧长帧。关后处理、Bloom 降质在这一批都分不出差别，第 6 批的 p95 尖峰在 A15.3 之后没有复现。
   - Metal HUD 日志（`MTL_HUD_LOG_ENABLED`）在构建里只打出初始化行，没有逐帧数据，这条路不通。
 
-## 21. 整关 `Level_C5_Monument`（C5M，2026-11-25 起；交接 `Handoff/Handoff_2026-11-25_C5_Monument_Art.md`）
+## 21. 整关 `Level_C5_Monument`（C5M，2026-11-25 起；交接 `Archive/Handoff/Handoff_2026-11-25_C5_Monument_Art.md`）
 
 工作区：worktree `~/Dev/NullSpace-c5-monument-art`，分支 `c5-monument-art`。
 

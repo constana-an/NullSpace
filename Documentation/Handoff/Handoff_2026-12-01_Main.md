@@ -1,6 +1,6 @@
 # 交接 2026-12-01（主线 lead，晚）
 
-新会话先读这份，再读 `CLAUDE.md`。这份交接替代 `Handoff_2026-11-29_Main.md` 里所有关于「待合并」的内容。
+新会话先读这份，再读 `CLAUDE.md`。这份交接替代 `Archive/Handoff/Handoff_2026-11-29_Main.md` 里所有关于「待合并」的内容。
 
 ## 1. main 现状（`bb77b69e`，未推送）
 

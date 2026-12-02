@@ -1,6 +1,6 @@
 #!/bin/bash
 # Chapter 5 milestone acceptance runner (uses existing macOS build; does NOT build).
-# Ties together Documentation/Handoff/Handoff_2026-11-27b_Main.md §4.
+# Ties together Documentation/Archive/Handoff/Handoff_2026-11-27b_Main.md §4.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

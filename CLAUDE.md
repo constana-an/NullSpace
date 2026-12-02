@@ -266,7 +266,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 
 ## 当前状态（快照，2026-12-01；每次里程碑覆盖重写，不要往下追加流水账）
 
-- **交接（以它为准）**：先读 `Documentation/Handoff/Handoff_2026-12-01_Main.md`（main `bb77b69e`：第 4 章第二批、第 6 章 ③ 水 + ④ 修复 + 平台修复、第 6 章概念；EditMode 4155、PlayMode 全量 779 通过 / 3 跳过；审阅构建 `Builds/macOS-review-1201`）。更早的交接文件在 `Documentation/Handoff/` 里只作历史，内容已被它取代。
+- **交接（以它为准）**：先读 `Documentation/Handoff/Handoff_2026-12-01_Main.md`（main `bb77b69e`：第 4 章第二批、第 6 章 ③ 水 + ④ 修复 + 平台修复、第 6 章概念；EditMode 4155、PlayMode 全量 779 通过 / 3 跳过；审阅构建 `Builds/macOS-review-1201`）。更早的交接已移到 `Documentation/Archive/Handoff/`（只作历史）。
 - **下一步**（交接 §2–§3）：第 6 章三幕细设（用户确认）+ 大关小系统（换时段 / 彩蛋 id / 走下山）+ 美术；第 5 章试玩包 `~/Dev/NullSpace-ch6/Builds/macOS-c5p0`（worktree `NullSpace-ch6` 别删）。
 - **章节表**（`Resources/Chapters.json`）：ch1 Art_v2 8 关（教学 01–05 + B 翼 2 关 + 终章 06）；ch2 Art_v2 11 关；ch3 Comic_v2 12 关（教学 T1–T3 FOLD、翼 A 双轴 / B 光束 / C 剪、终章 F1–F3，`wingsRequired: 2`）；ch4 School_v1 单关 `Level_C4_School`（5 层 41 间房 6 区 + 操场 `Room_YARD`）；ch5 Boullee_v1 单关 `Level_C5_Monument`（6 区 + 夜线）；第 6 章（雪宿，一关三幕）只有灰盒沙盒和概念 `GDD/c6/Level_C6_Concept_v0.1.md`。用户规划：每章 6–12 关或一整关大谜题，首发至少 3 章；每章 = 教学 → 2–3 条翼 → 终章，完成任意 2 条翼解锁终章。
 - **美术资产与过期规则**（改了关卡 JSON / 外观几何 / 风格参数后要重编，否则该房间回落并报警告）：
