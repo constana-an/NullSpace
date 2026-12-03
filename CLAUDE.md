@@ -267,7 +267,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 ## 当前状态（快照，2026-12-01；每次里程碑覆盖重写，不要往下追加流水账）
 
 - **交接（以它为准）**：先读 `Documentation/Handoff/Handoff_2026-12-01_Main.md`（main `bb77b69e`：第 4 章第二批、第 6 章 ③ 水 + ④ 修复 + 平台修复、第 6 章概念；EditMode 4155、PlayMode 全量 779 通过 / 3 跳过；审阅构建 `Builds/macOS-review-1201`）。更早的交接已移到 `Documentation/Archive/Handoff/`（只作历史）。
-- **下一步**（交接 §2–§3）：第 6 章三幕细设（用户确认）+ 大关小系统（换时段 / 彩蛋 id / 走下山）+ 美术；第 5 章试玩包 `~/Dev/NullSpace-ch6/Builds/macOS-c5p0`（worktree `NullSpace-ch6` 别删）。
+- **第 6 章（2026-12-03）**：三幕细设全部已定（`GDD/c6/zones/Act{1,2,3}_*.md`）；阶段 2 大关小系统已合 main（`2b658376`，契约 `Architecture/Ch6_Phase2_Systems_Contract.md`：关卡 `acts` 换时段 + 幕表、满池结冰、`sideQuests` 彩蛋 `c6.side.*`（全局存档，不计统计）、出口前支线提示、目标 `outro: "walk"` 走下山；主线全章一个区域、存档点带 `act`；整关重置回当前幕开局；沙盒 `Sandbox_SnowInn_Acts_01`）。**下一步**：阶段 4 生成 `Level_C6_SnowInn`（三幕细设 + 求解器草案照搬）+ 美术；第 5 章试玩包 `~/Dev/NullSpace-ch6/Builds/macOS-c5p0`（worktree `NullSpace-ch6` 别删）。
 - **章节表**（`Resources/Chapters.json`）：ch1 Art_v2 8 关（教学 01–05 + B 翼 2 关 + 终章 06）；ch2 Art_v2 11 关；ch3 Comic_v2 12 关（教学 T1–T3 FOLD、翼 A 双轴 / B 光束 / C 剪、终章 F1–F3，`wingsRequired: 2`）；ch4 School_v1 单关 `Level_C4_School`（5 层 41 间房 6 区 + 操场 `Room_YARD`）；ch5 Boullee_v1 单关 `Level_C5_Monument`（6 区 + 夜线）；第 6 章（雪宿，一关三幕）只有灰盒沙盒和概念 `GDD/c6/Level_C6_Concept_v0.1.md`。用户规划：每章 6–12 关或一整关大谜题，首发至少 3 章；每章 = 教学 → 2–3 条翼 → 终章，完成任意 2 条翼解锁终章。
 - **美术资产与过期规则**（改了关卡 JSON / 外观几何 / 风格参数后要重编，否则该房间回落并报警告）：
   - Art_v2 烘焙光照：`Editor/ArtBake.cs` + `Tools/Blender/art_bake/bake_all.sh`，资产 `Art/Baked/`，过期报 `[ArtBake] … STALE`；`NULLSPACE_ART_BAKE_OFF=1` 生成不套烘焙。第 2 章的烘焙只在本地、未入库（用户：等第 2 章定稿）。烘焙在 Art 风格的 Decorate 里做，之后才加的外观（如 ArtParts）不进烘焙输入。
