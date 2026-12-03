@@ -190,6 +190,27 @@ namespace NullSpace.Puzzles
             LastCheckpoint = m_Ready ? VolumeAtFeet()?.Layout.id : null;
         }
 
+        /// <summary>Ch6 phase 2 §1.4: the current act (null without acts) — checkpoints of other acts do not count.</summary>
+        string ActId => ActDirector.Active != null ? ActDirector.Active.CurrentId : null;
+
+        bool InAct(Volume volume) => ActId == null || LevelLayout.CheckpointInAct(volume.Layout, ActId);
+
+        /// <summary>
+        /// Ch6 phase 2 §1.3: an act just started on <paramref name="checkpoint"/> (the player stands on it, the world is
+        /// the act start): written at once, so quitting during the act card still continues in this act.
+        /// </summary>
+        internal void SaveActStart(CheckpointLayout checkpoint)
+        {
+            if (!m_Ready || checkpoint == null) return;
+            Volume volume = m_Volumes.Find(v => v.Layout.id == checkpoint.id);
+            if (volume == null) return;
+            m_KeptOnCompletion = false;
+            m_Reached.Clear();
+            CurrentZone = volume.Zone;
+            m_Reached[volume.Zone] = volume.Layout.id;
+            SaveForced(volume, "act start");
+        }
+
         void OnPuzzleReset()
         {
             // "Play again" from the day ending: the completed world kept for the hall must not come back on Continue.
@@ -198,6 +219,10 @@ namespace NullSpace.Puzzles
             m_KeptOnCompletion = false;
             m_Reached.Clear();
             ForgetSaved();
+            // Ch6 phase 2 §1.3: restarting a later act lands on its start, and Continue must come back there (the
+            // restart cleared the file), so that start is written now.
+            if (ActDirector.Active != null && ActDirector.Active.Current > 0)
+                SaveActStart(Layout.ActStartCheckpoint(ActDirector.Active.CurrentId));
         }
 
         /// <summary>
@@ -284,7 +309,7 @@ namespace NullSpace.Puzzles
         {
             Vector3 feet = m_Player.FeetPosition + m_Player.Up * FeetLift;
             foreach (Volume volume in m_Volumes)
-                if (volume.Box.Contains(feet)) return volume;
+                if (volume.Box.Contains(feet) && InAct(volume)) return volume;
             return null;
         }
 
@@ -336,7 +361,8 @@ namespace NullSpace.Puzzles
             ZoneLayout zoneLayout = zone != null ? Layout.Zone(zone) : null;
             if (zoneLayout == null || zoneLayout.checkpoints.Count == 0) return false;
             string reached = ReachedIn(zone);
-            CheckpointLayout checkpoint = zoneLayout.checkpoints.Find(c => c.id == reached) ?? zoneLayout.checkpoints[0];
+            CheckpointLayout checkpoint = zoneLayout.checkpoints.Find(c => c.id == reached)
+                                          ?? m_Puzzle.ZoneLanding(zone) ?? zoneLayout.checkpoints[0];
             m_Puzzle.PlaceAtCheckpoint(checkpoint);
             Physics.SyncTransforms();
             FallOutCount++;
@@ -357,6 +383,7 @@ namespace NullSpace.Puzzles
                 volume.Layout.id, volume.Zone, m_Puzzle.ElapsedSeconds, m_Puzzle.Counters);
             RoomVisitLog visits = FindAnyObjectByType<RoomVisitLog>();
             if (visits != null) snapshot.visited = visits.Export();
+            snapshot.act = ActId ?? ""; // Ch6 phase 2 §1.5
             MirrorSystem mirrors = MirrorSystem.Find(); // Ch5 §3.3 (v2)
             if (mirrors != null) snapshot.RecordMirrorYaws(mirrors.CaptureYaws());
             AnamorphSystem anamorph = AnamorphSystem.Find(); // Ch5 §2.3 (v2): permanent real figures

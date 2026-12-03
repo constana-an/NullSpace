@@ -180,6 +180,8 @@ namespace NullSpace.Puzzles
         public List<string> visited = new List<string>();
         /// <summary>Ch5_Night_Amendment §4.8: "Day" | "Night"; empty (older files) = Day.</summary>
         public string time = "";
+        /// <summary>Ch6 phase 2 §1.5: the act id; empty (older files, levels without acts) = the first act.</summary>
+        public string act = "";
         /// <summary>Ch5_Night_Amendment §4.8: lit night star ids, sorted.</summary>
         public List<string> nightStars = new List<string>();
         /// <summary>Ch5_Night_Amendment §4.8: latched power source ids (sensors / plates with latch), sorted.</summary>

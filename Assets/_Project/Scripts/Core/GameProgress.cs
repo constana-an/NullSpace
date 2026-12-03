@@ -51,6 +51,9 @@ namespace NullSpace.Core
             public List<string> seen = new List<string>();
             /// <summary>Ch5_Night_Amendment §4.6: the chapter 5 night ending has been reached. Absent (false) in older saves.</summary>
             public bool c5NightEnding;
+            /// <summary>Ch6 phase 2 §3.2: eggs found (side-quest ids, e.g. "c6.side.bell1"), in the order found. Never
+            /// cleared by a new game (kept for achievements later); not part of any completion statistic. Absent in older saves.</summary>
+            public List<string> eggs = new List<string>();
         }
 
         /// <summary>Tests and autoplay: save somewhere other than the player's file. Null = default location.</summary>
@@ -467,6 +470,22 @@ namespace NullSpace.Core
             if (m_Data.c5NightEnding) return;
             m_Data.c5NightEnding = true;
             Save();
+        }
+
+        /// <summary>Ch6 phase 2 §3.2: the egg <paramref name="id"/> has been found (in any game on this save file).</summary>
+        public bool HasEgg(string id) => id != null && m_Data.eggs != null && m_Data.eggs.Contains(id);
+
+        public IReadOnlyList<string> Eggs => m_Data.eggs ??= new List<string>();
+
+        /// <summary>Records the egg as found (saved at once). False when it already was.</summary>
+        public bool AddEgg(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            m_Data.eggs ??= new List<string>();
+            if (m_Data.eggs.Contains(id)) return false;
+            m_Data.eggs.Add(id);
+            Save();
+            return true;
         }
 
         /// <summary>A one-shot presentation moment (cinematic) has already played in this save.</summary>

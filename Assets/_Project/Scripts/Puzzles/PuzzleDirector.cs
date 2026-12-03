@@ -136,6 +136,22 @@ namespace NullSpace.Puzzles
 
         readonly List<GoalZone> m_Goals = new List<GoalZone>();
         RoomGraph.Snapshot m_Initial;
+        /// <summary>Ch6 phase 2 §1.3.1: the level-start graph (m_Initial becomes the current act's start).</summary>
+        RoomGraph.Snapshot m_LevelInitial;
+        ActDirector m_Acts;
+        int m_ActSwitchTo = -1;
+        string m_ActSwitchVia;
+        bool m_LongFade;
+
+        /// <summary>Ch6 phase 2 §1: the level's act director (null without acts).</summary>
+        public ActDirector Acts => m_Acts;
+        /// <summary>Ch6 phase 2 §1.3: act switches applied so far (tests).</summary>
+        public int ActSwitchCount { get; private set; }
+
+        /// <summary>The black fade of the reset now running (an act switch fades longer, §1.3).</summary>
+        float ResetFade => m_LongFade
+            ? (ComfortSettings.Rotation == RotationComfort.ReducedMotion ? ActDirector.ReducedFadeSeconds : ActDirector.FadeSeconds)
+            : resetFadeDuration;
         PlayerRespawn m_Respawn;
         PlayerCamera m_Camera;
         bool m_ResetPending;
@@ -273,6 +289,89 @@ namespace NullSpace.Puzzles
                 m_Layout = LevelLayout.FromJson(graph.LevelJson.text);
                 m_Checkpoints = FindAnyObjectByType<CheckpointDirector>();
             }
+            // Ch6 phase 2 §1 / §3: acts and side quests, runtime only and only in levels that write them.
+            if (m_Layout != null && m_Layout.HasActs)
+            {
+                m_LevelInitial = m_Initial;
+                m_Acts = GetComponent<ActDirector>();
+                if (m_Acts == null) m_Acts = gameObject.AddComponent<ActDirector>();
+                m_Acts.Init(this, graph, player, traversal, m_Layout);
+                m_Acts.EnterAct(0, null, 0f);
+            }
+            if (graph.Layout != null && graph.Layout.HasSideQuests && GetComponent<SideQuestDirector>() == null)
+                gameObject.AddComponent<SideQuestDirector>().Init(this, graph, player, m_Layout ?? graph.Layout);
+        }
+
+        /// <summary>
+        /// Ch6 phase 2 §1.3: start act <paramref name="index"/> (arrived through <paramref name="via"/>): the same flow as
+        /// Reset (waits for a running rotation / transition), a longer black fade, and on the black frame the act start
+        /// (<see cref="ApplyActStart"/>), the player on the act's start checkpoint, the history cleared and the checkpoint
+        /// written. False (nothing queued) unless playing.
+        /// </summary>
+        public bool RequestActSwitch(int index, string via)
+        {
+            if (m_Acts == null || index <= 0 || index >= m_Layout.acts.Count) return false;
+            if (State != PuzzleState.Playing) return false;
+            RequestReset();
+            m_ResetZone = null;
+            m_ActSwitchTo = index;
+            m_ActSwitchVia = via;
+            return true;
+        }
+
+        /// <summary>
+        /// Ch6 phase 2 §1.3.1: the start state of act <paramref name="index"/> (0 = the level itself): every shell in its
+        /// initial pose, steam / footprints / lanterns / platforms / snow / figures / mirrors as the level starts, the act's
+        /// doors (links, enabled, power pins, undiscovered), water (valves, locks, inlets, frozen pools) and box poses.
+        /// That state becomes the one Reset, zone reset and checkpoints restore to. The player is not moved.
+        /// </summary>
+        internal void ApplyActStart(int index)
+        {
+            ActLayout act = index > 0 ? m_Layout.acts[index] : null;
+            foreach (RoomShell room in graph.Rooms)
+                if (room != null && !room.ResetPose())
+                    Debug.LogWarning($"[PuzzleDirector] {room.RoomId} was mid-rotation and kept its pose.");
+            m_Steam?.ResetAll();
+            m_Footprints?.ResetAll();
+            m_Shoji?.ResetAll();
+            m_Platforms?.ResetAll();
+            m_Snow?.ResetAll();
+            graph.ApplyActDoors(act, m_Layout.ActConnections(index), m_LevelInitial);
+            m_Water?.ApplyAct(act);
+            m_Anamorph?.ResetAll();
+            foreach (MovableBody body in MovableBody.All)
+            {
+                if (body == null) continue;
+                ActBodyLayout pose = act?.Body(body.Id);
+                RoomLayout room = pose != null ? m_Layout.Room(pose.roomId) : null;
+                Vector3 position = room != null ? room.position + pose.position + Vector3.up * (body.Size * 0.5f) : Vector3.zero;
+                body.SetActInitialPose(room == null, position, Quaternion.Euler(0f, pose?.yaw ?? 0f, 0f));
+                body.ResetToInitial();
+            }
+            if (m_Mirrors != null) m_Mirrors.ApplyYaws(null);
+            if (traversal != null) traversal.ResetState();
+            Physics.SyncTransforms();
+            graph.RecomputePowered();
+            FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
+            m_Initial = graph.Graph.TakeSnapshot();
+        }
+
+        /// <summary>The act switch on its black frame (§1.3).</summary>
+        void ApplyActSwitch(int index, string via)
+        {
+            ApplyActStart(index);
+            player.ExitStasis();
+            CheckpointLayout start = m_Layout.ActStartCheckpoint(m_Layout.acts[index].id);
+            PlaceAtCheckpoint(start);
+            Physics.SyncTransforms();
+            m_Undo.Clear();
+            m_RotationPoint = m_UndoPoint = null;
+            m_RotationRoom = null;
+            LastResetUndoable = false;
+            ActSwitchCount++;
+            Debug.Log($"[PuzzleDirector] Act switch to {m_Layout.acts[index].id} via {via}");
+            m_Acts.EnterAct(index, via, ElapsedSeconds);
+            if (m_Checkpoints != null) m_Checkpoints.SaveActStart(start);
         }
 
         void OnDestroy()
@@ -534,8 +633,8 @@ namespace NullSpace.Puzzles
                         break;
                     }
                     m_Elapsed += Time.deltaTime;
-                    FadeAlpha = Mathf.Clamp01(m_Elapsed / completeFadeDuration);
-                    if (m_Elapsed >= completeFadeDuration) SetState(PuzzleState.Complete);
+                    FadeAlpha = Mathf.Clamp01(m_Elapsed / CompleteFade);
+                    if (m_Elapsed >= CompleteFade) SetState(PuzzleState.Complete);
                     break;
             }
         }
@@ -552,6 +651,12 @@ namespace NullSpace.Puzzles
 
         bool m_PendingOutro;
         StagedOutroShot m_PendingShot;
+
+        /// <summary>Ch6 phase 2 §4: seconds of the walk-down ending's fade to the chapter-complete screen.</summary>
+        public const float WalkOutroFadeSeconds = 2.5f;
+        /// <summary>Ch6 phase 2 §4: the last completion went through a goal with <c>outro: "walk"</c>.</summary>
+        public bool WalkOutro { get; private set; }
+        float CompleteFade => WalkOutro ? WalkOutroFadeSeconds : completeFadeDuration;
 
         /// <summary>
         /// The night ending's completion waits while a show holds <see cref="NightFinaleShow"/>, at most
@@ -597,6 +702,7 @@ namespace NullSpace.Puzzles
             m_FadeOutLeft = 0f;
             CompletionSeconds = ElapsedSeconds;
             CompletionCount++;
+            WalkOutro = false;
             NightEnding = m_Night != null && goal == m_Night.NightGoal;
             if (NightEnding) GameProgress.Current.MarkC5NightEnding(); // §4.6 save flag
             m_Undo.Clear();
@@ -625,7 +731,12 @@ namespace NullSpace.Puzzles
             else if (m_Outro != null && player != null)
             {
                 LevelInfo info = LevelInfo.Find();
-                if (info != null && ChapterOutroDirector.ShouldPlay(info.LevelId, goal.IsEnding))
+                // The level has one ordinary goal (the scene object's GoalId is its generated name, not goal.id);
+                // the chapter 5 night goal is the only other one.
+                WalkOutro = graph.Layout != null && graph.Layout.HasGoal && graph.Layout.goal.IsWalkOutro
+                            && (m_Night == null || goal != m_Night.NightGoal);
+                if (WalkOutro) Debug.Log("[PuzzleDirector] Walk-down outro: no overview, slow fade"); // Ch6 phase 2 §4
+                else if (info != null && ChapterOutroDirector.ShouldPlay(info.LevelId, goal.IsEnding))
                 {
                     player.ClearInput();
                     StagedOutroShot shot = StagedOutroShot.For(info.LevelId, m_Night != null && m_Night.IsNight);
@@ -655,7 +766,8 @@ namespace NullSpace.Puzzles
                 fromBlack = false;
             }
             // From the completion screen it is already black: restore at once and fade in.
-            m_Elapsed = fromBlack ? resetFadeDuration : 0f;
+            m_LongFade = m_ActSwitchTo >= 0;
+            m_Elapsed = fromBlack ? ResetFade : 0f;
             SetState(PuzzleState.Resetting);
             AdvanceReset(0f);
         }
@@ -667,14 +779,15 @@ namespace NullSpace.Puzzles
             m_Elapsed += dt;
             if (!m_ResetApplied)
             {
-                FadeAlpha = Mathf.Max(FadeAlpha, Mathf.Clamp01(m_Elapsed / resetFadeDuration));
-                if (m_Elapsed >= resetFadeDuration) ApplyReset();
+                FadeAlpha = Mathf.Max(FadeAlpha, Mathf.Clamp01(m_Elapsed / ResetFade));
+                if (m_Elapsed >= ResetFade) ApplyReset();
                 return;
             }
-            FadeAlpha = 1f - Mathf.Clamp01((m_Elapsed - resetFadeDuration) / resetFadeDuration);
-            if (m_Elapsed >= 2f * resetFadeDuration)
+            FadeAlpha = 1f - Mathf.Clamp01((m_Elapsed - ResetFade) / ResetFade);
+            if (m_Elapsed >= 2f * ResetFade)
             {
                 FadeAlpha = 0f;
+                m_LongFade = false;
                 m_UndoPoint = null;
                 SetState(PuzzleState.Playing);
             }
@@ -690,6 +803,15 @@ namespace NullSpace.Puzzles
                 CheckpointLayout checkpoint = m_ReturnTo;
                 m_ReturnTo = null;
                 ApplyReturn(checkpoint);
+                m_ResetApplied = true;
+                return;
+            }
+            if (m_ActSwitchTo >= 0)
+            {
+                int to = m_ActSwitchTo;
+                m_ActSwitchTo = -1;
+                m_ResetUndoable = false;
+                ApplyActSwitch(to, m_ActSwitchVia);
                 m_ResetApplied = true;
                 return;
             }
@@ -789,6 +911,8 @@ namespace NullSpace.Puzzles
                 player.ClearInput();
                 if (m_Camera != null) m_Camera.SetPitch(m_UndoPoint.Pitch);
             }
+            else if (m_Acts != null && m_Acts.Current > 0)
+                PlaceAtCheckpoint(m_Layout.ActStartCheckpoint(m_Acts.CurrentId)); // Ch6 phase 2 §1.3: restart = this act's start
             else
             {
                 m_Respawn.Respawn();
@@ -858,7 +982,7 @@ namespace NullSpace.Puzzles
             if (m_Mirrors != null) m_Mirrors.ApplyYaws(null, roomId => graph.ZoneOfRoom(roomId) == zone);
             if (traversal != null) traversal.ResetState();
             player.ExitStasis();
-            PlaceAtCheckpoint(m_Layout?.Zone(zone)?.checkpoints?.Count > 0 ? m_Layout.Zone(zone).checkpoints[0] : null);
+            PlaceAtCheckpoint(ZoneLanding(zone));
             Physics.SyncTransforms();
             graph.RecomputePowered();
             FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
@@ -867,6 +991,18 @@ namespace NullSpace.Puzzles
             LastZoneReset = zone;
             Debug.Log($"[PuzzleDirector] Zone reset {zone} #{ZoneResetCount}");
             ZoneReset?.Invoke(zone);
+        }
+
+        /// <summary>
+        /// The zone-reset landing spot: the zone's first checkpoint (Ch6 phase 2 §1.4: its first one valid in the current
+        /// act), or null (level spawn).
+        /// </summary>
+        internal CheckpointLayout ZoneLanding(string zone)
+        {
+            ZoneLayout layout = m_Layout?.Zone(zone);
+            if (layout?.checkpoints == null || layout.checkpoints.Count == 0) return null;
+            if (m_Acts == null) return layout.checkpoints[0];
+            return m_Layout.FirstCheckpoint(zone, m_Acts.CurrentId) ?? layout.checkpoints[0];
         }
 
         /// <summary>
@@ -963,6 +1099,18 @@ namespace NullSpace.Puzzles
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
             if (checkpoint == null) throw new ArgumentNullException(nameof(checkpoint));
             if (m_Layout != null) snapshot.ValidateMechanics(m_Layout); // Ch5 v2 lists: throws before anything changes
+            // Ch6 phase 2 §1.3: the saved act's start first (it is the base every saved state is relative to).
+            if (m_Acts != null)
+            {
+                int act = m_Layout.ActIndex(snapshot.act);
+                if (act < 0) throw new FormatException($"unknown act '{snapshot.act}'");
+                if (!LevelLayout.CheckpointInAct(checkpoint, m_Layout.acts[act].id))
+                    throw new FormatException($"checkpoint '{checkpoint.id}' is not valid in act '{snapshot.act}'");
+                ApplyActStart(act);
+                m_Acts.EnterAct(act, null, snapshot.elapsedSeconds);
+            }
+            else if (!string.IsNullOrEmpty(snapshot.act))
+                throw new FormatException($"the save names act '{snapshot.act}' but the level has no acts");
             snapshot.Apply(graph, MovableBody.All, m_Initial);
             if (m_Steam != null) m_Steam.ApplyMelted(snapshot.melted); // Ch6 §1.4 (v4); boxes keep their saved poses
             if (m_Footprints != null) m_Footprints.ApplySaved(snapshot.footprints); // Ch6 P2 §6.5

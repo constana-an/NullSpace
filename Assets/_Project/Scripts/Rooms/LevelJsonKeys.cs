@@ -24,7 +24,8 @@ namespace NullSpace.Rooms
         static readonly string[] s_Ch6Keys = { "\"ice\"", "\"iceFloors\"", "\"standingDoors\"", "\"footprints\"",
             "\"lamps\"", "\"lampSockets\"", "\"shoji\"", "\"platforms\"",
             "\"snowSources\"", "\"snowBuckets\"",
-            "\"pools\"", "\"poolValves\"", "\"poolInlets\"" };
+            "\"pools\"", "\"poolValves\"", "\"poolInlets\"",
+            "\"acts\"", "\"sideQuests\"" }; // Ch6 phase 2 §1 / §3
 
         static readonly string[] Vector = { "x", "y", "z" };
         static readonly string[] ScaleKeys = { "levels", "initial" };
@@ -67,6 +68,15 @@ namespace NullSpace.Rooms
         static readonly string[] PoolKeys = { "id", "center", "size", "fullLevel", "floats" };
         static readonly string[] PoolValveKeys = { "id", "position", "pools", "full", "seconds" };
         static readonly string[] PoolInletKeys = { "id", "pool", "position", "spout", "open" };
+        // Ch6 phase 2 §1.1 acts, §3.1 side quests
+        static readonly string[] ActKeys = { "id", "nameKey", "startVia", "connections", "sockets", "bodies", "valves", "inlets", "frozen" };
+        static readonly string[] ActConnectionKeys = { "a", "b" };
+        static readonly string[] ActSocketKeys = { "id", "enabled", "powered", "discovered" };
+        static readonly string[] ActBodyKeys = { "id", "roomId", "position", "yaw" };
+        static readonly string[] ActValveKeys = { "id", "full", "locked" };
+        static readonly string[] ActInletKeys = { "id", "open" };
+        static readonly string[] SideQuestKeys = { "id", "nameKey", "act", "zone", "egg", "display" };
+        static readonly string[] QuestBoxKeys = { "roomId", "center", "size" };
         static readonly string[] StandingDoorFaceKeys =
             { "socketId", "kind", "type", "enabled", "discovered", "powered", "passes", "maxObjectSize" };
 
@@ -190,6 +200,24 @@ namespace NullSpace.Rooms
                 // check_ch5 orders it; FromJson marks the written "requires" via TimeSwitchWritesRequires)
                 if (timeSwitch.Get("requires") is Obj requires) Keys(requires, $"Level '{level}': timeSwitch requires", TimeSwitchRequiresKeys);
             }
+            Each(root, "acts", level, "act", ActKeys, (o, where) =>
+            {
+                Items(o, "connections", where + " connection", ActConnectionKeys, null);
+                Items(o, "sockets", where + " socket", ActSocketKeys, null);
+                Items(o, "bodies", where + " body", ActBodyKeys, (b, w) => Vec(b, "position", w));
+                Items(o, "valves", where + " valve", ActValveKeys, null);
+                Items(o, "inlets", where + " inlet", ActInletKeys, null);
+            });
+            Each(root, "sideQuests", level, "side quest", SideQuestKeys, (o, where) =>
+            {
+                foreach (string box in new[] { "egg", "display" })
+                    if (o.Get(box) is Obj b)
+                    {
+                        Keys(b, $"{where} {box}", QuestBoxKeys);
+                        Vec(b, "center", $"{where} {box}");
+                        Vec(b, "size", $"{where} {box}");
+                    }
+            });
             if (root.Get("nightGoal") is Obj nightGoal)
             {
                 Keys(nightGoal, $"Level '{level}': nightGoal", NightGoalKeys);
@@ -269,6 +297,44 @@ namespace NullSpace.Rooms
                 for (int j = 0; j < lamps.Count && j < layout.rooms[i].lamps.Count; j++)
                     if (lamps[j] is Obj lamp && layout.rooms[i].lamps[j] != null)
                         layout.rooms[i].lamps[j].positionWritten = lamp.Has("position") && lamp.Get("position") != null;
+            }
+        }
+
+        /// <summary>
+        /// Ch6 phase 2 §1.1: the optional <c>enabled / powered / discovered</c> flags of each act's <c>sockets</c> entry
+        /// (JsonUtility has no nullable bool: unwritten must stay null). Acts and entries are matched by array index.
+        /// </summary>
+        public static void ReadActSocketFlags(string json, LevelLayout layout)
+        {
+            if (layout?.acts == null || layout.acts.Count == 0 || string.IsNullOrEmpty(json)) return;
+            object rootValue;
+            try { rootValue = new Reader(json).ReadDocument(); }
+            catch (FormatException) { return; }
+            if (!(rootValue is Obj root) || !(root.Get("acts") is List<object> acts)) return;
+            for (int i = 0; i < acts.Count && i < layout.acts.Count; i++)
+            {
+                if (!(acts[i] is Obj act) || !(act.Get("sockets") is List<object> sockets) || layout.acts[i]?.sockets == null) continue;
+                for (int j = 0; j < sockets.Count && j < layout.acts[i].sockets.Count; j++)
+                {
+                    if (!(sockets[j] is Obj s) || layout.acts[i].sockets[j] == null) continue;
+                    ActSocketLayout target = layout.acts[i].sockets[j];
+                    target.enabled = s.Get("enabled") as bool?;
+                    target.powered = s.Get("powered") as bool?;
+                    target.discovered = s.Get("discovered") as bool?;
+                }
+            }
+        }
+
+        static void Items(Obj parent, string array, string what, string[] allowed, Action<Obj, string> inner)
+        {
+            if (!(parent.Get(array) is List<object> items)) return;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (!(items[i] is Obj o)) continue;
+                string id = o.Get("id") as string;
+                string where = $"{what} '{(string.IsNullOrEmpty(id) ? "#" + i : id)}'";
+                Keys(o, where, allowed);
+                inner?.Invoke(o, where);
             }
         }
 

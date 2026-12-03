@@ -190,7 +190,8 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(A, level.FindPoolValve(V).valve.full);
             Assert.IsTrue(level.FindPoolInlet(N).inlet.open);
             foreach (string path in Directory.GetFiles("Assets/_Project/Data/Levels", "*.json"))
-                if (!path.EndsWith("Sandbox_SnowInn_Water_01.json", StringComparison.Ordinal))
+                if (!path.EndsWith("Sandbox_SnowInn_Water_01.json", StringComparison.Ordinal)
+                    && !path.EndsWith("Sandbox_SnowInn_Acts_01.json", StringComparison.Ordinal)) // Ch6 phase 2 §2: the frozen pool
                     Assert.IsFalse(LevelLayout.FromJson(File.ReadAllText(path)).HasWater, path);
         }
 
