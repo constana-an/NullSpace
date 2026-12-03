@@ -138,6 +138,52 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(300000)]
+        public IEnumerator NightOpen_BackInTheHallByDay_RemindsOnce_AndTheDoorMarksSaySo()
+        {
+            // playtest 2026-12-02: every lock latched, yet the tester kept walking into the hall by day
+            yield return LoadAndSettle();
+            var glyphs = Object.FindAnyObjectByType<TimeDoorGlyphs>();
+            Assert.IsNotNull(glyphs, "the hall's doors get sun / moon marks");
+            Assert.IsTrue(glyphs.Marks.Any(m => m.mark.Night && m.mark.SocketId == "Socket_D1_N"), "a moon on the crypt side");
+            Assert.IsTrue(glyphs.Marks.Any(m => !m.mark.Night && m.mark.SocketId == "Socket_S4_2"), "a sun on the south side");
+            foreach (var (mark, r) in glyphs.Marks)
+            {
+                Assert.IsNotNull(r, mark.SocketId);
+                Assert.IsNull(r.GetComponent<Collider>(), "marks are renderers only");
+            }
+            var moon = glyphs.Marks.First(m => m.mark.Night).renderer;
+            Assert.AreEqual(0f, MonumentGlyphs.GlowOf(moon), 1e-3f, "carved while night is shut");
+
+            // out and back by the south door, night still shut: no reminder
+            Motor.Teleport(new Vector3(0f, 0f, -10f), Quaternion.identity);
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual("Room_H1", RoomName);
+            var verbs = Object.FindAnyObjectByType<NullSpace.UI.VerbRowView>();
+            Assert.IsNotNull(verbs, "the HUD has the verb row");
+            StringAssert.Contains("Scale:Dim", verbs.Text, "the hall does not scale: the chip is dim");
+            yield return WalkTo(new Vector3(0f, 0f, -13.5f), 0.3f, 12f);
+            yield return CrossDoor("Socket_H1_S", "Room_S4");
+            yield return CrossDoor("Socket_S4_2", "Room_H1");
+            Assert.AreEqual(0, Night.NightWaitingCount);
+
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return null;
+            Assert.IsTrue(glyphs.NightOpen);
+            Assert.AreEqual(1f, MonumentGlyphs.GlowOf(moon), 1e-3f, "moon white once every lock is latched");
+
+            yield return WalkTo(new Vector3(0f, 0f, -13.5f), 0.3f, 12f);
+            yield return CrossDoor("Socket_H1_S", "Room_S4");
+            yield return CrossDoor("Socket_S4_2", "Room_H1");
+            Assert.AreEqual(TimeOfDay.Day, Now);
+            Assert.AreEqual(1, Night.NightWaitingCount, "back by day with night open: one reminder");
+            StringAssert.Contains("night_waiting level=Level_C5_Monument via=Socket_H1_S", LogTail());
+            yield return WalkTo(new Vector3(0f, 0f, -13.5f), 0.3f, 12f);
+            yield return CrossDoor("Socket_H1_S", "Room_S4");
+            yield return CrossDoor("Socket_S4_2", "Room_H1");
+            Assert.AreEqual(1, Night.NightWaitingCount, "only once");
+        }
+
+        [UnityTest, Timeout(300000)]
         public IEnumerator I6_D1ReturnLift_DormantUntilD3Latched_RidesToTheCryptDoor()
         {
             yield return LoadAndSettle();

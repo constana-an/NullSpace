@@ -175,6 +175,7 @@ namespace NullSpace.UI
             NightDirector.NightFell -= OnNightFell;
             NightDirector.StarLit -= OnNightStar;
             NightDirector.NightRefused -= OnNightRefused;
+            NightDirector.NightWaiting -= OnNightLocksAllLit;
             NightLockMarkers.Approached -= OnNightLocksApproached;
             NightLockMarkers.AllLit -= OnNightLocksAllLit;
             if (puzzle != null) puzzle.ReturnedToExplore -= OnReturnedToExplore;
@@ -235,6 +236,7 @@ namespace NullSpace.UI
             NightDirector.NightFell += OnNightFell;
             NightDirector.StarLit += OnNightStar;
             NightDirector.NightRefused += OnNightRefused;
+            NightDirector.NightWaiting += OnNightLocksAllLit; // playtest 2026-12-02: back in the hall by day with night open
             NightLockMarkers.Approached += OnNightLocksApproached; // Ch5 rule C at the crypt door (user 2026-11-29)
             NightLockMarkers.AllLit += OnNightLocksAllLit;
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();

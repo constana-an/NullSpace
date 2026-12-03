@@ -930,7 +930,8 @@ namespace NullSpace.Tests.PlayMode
             NightStarMap map = NightStarMap.Active;
             Assert.IsNotNull(map, "the hall's star map");
             MeshRenderer[] all = marks.Ticks.Append(marks.Moon).Append(glyphs.WatchGlyph).Append(glyphs.ActGlyph)
-                .Concat(map.AllParts).ToArray();
+                .Concat(map.AllParts)
+                .Concat(Object.FindAnyObjectByType<TimeDoorGlyphs>().Marks.Select(m => m.renderer)).ToArray(); // playtest 2026-12-02
             Assert.AreEqual(all.Length, table.Entries.Count);
             foreach (MeshRenderer r in all)
             {

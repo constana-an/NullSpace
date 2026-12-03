@@ -94,6 +94,7 @@ namespace NullSpace.EditorTools
             spots.AddRange(NightLockMarkers.Spots(level, list));
             spots.AddRange(EclipseGlyphs.Spots(level.levelId, list));
             spots.AddRange(NightStarMap.Spots(level, list));
+            spots.AddRange(TimeDoorGlyphs.Spots(level, list));
             return spots;
         }
 

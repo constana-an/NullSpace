@@ -221,6 +221,7 @@ namespace NullSpace.Puzzles
                 if (GetComponent<EclipseGlyphs>() == null) EclipseGlyphs.Attach(gameObject, graph, graph.Layout.levelId);
                 if (GetComponent<ReturnCue>() == null) ReturnCue.Attach(gameObject, this, graph); // E1 window, on the way back from the wing
                 if (GetComponent<NightStarMap>() == null) NightStarMap.Attach(gameObject, graph); // hall: what the night stars open
+                if (GetComponent<TimeDoorGlyphs>() == null) TimeDoorGlyphs.Attach(gameObject, graph); // playtest 2026-12-02: sun / moon beside the doors into the hall
             }
             if (graph.Layout != null && graph.Layout.levelId == "Level_C5_Monument"
                 && GetComponent<MonumentMusicDirector>() == null)

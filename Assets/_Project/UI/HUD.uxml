@@ -17,6 +17,9 @@
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:VisualElement name="verb-layer" class="layer verb-layer" picking-mode="Ignore">
+        <ui:VisualElement name="verb-row" class="verb-row" picking-mode="Ignore" />
+    </ui:VisualElement>
     <ui:VisualElement name="toast-layer" class="layer layer--top" picking-mode="Ignore">
         <ui:VisualElement name="toast" class="toast" picking-mode="Ignore">
             <ui:VisualElement name="toast-icon" class="toast-icon" picking-mode="Ignore">
