@@ -20,7 +20,7 @@ namespace NullSpace.Tests.EditMode
     {
         const string LevelsFolder = "Assets/_Project/Data/Levels/";
         const string TuningPath = "Assets/_Project/ScriptableObjects/SO_Player_Default.asset";
-        static readonly string[] Levels = { "Sandbox_Impossible_01", "Sandbox_Impossible_02", "Sandbox_Impossible_03" };
+        static readonly string[] Levels = { "Sandbox_Impossible_01", "Sandbox_Impossible_02", "Sandbox_Impossible_03", "Sandbox_Impossible_04", "Sandbox_Impossible_05" };
 
         static LevelLayout Load(string id) => LevelLayout.FromJson(File.ReadAllText(LevelsFolder + id + ".json"));
 
@@ -89,6 +89,45 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(Vector3.left, b.GravityAxisDirection, "B lies on its side");
             Assert.AreEqual(-b.GravityAxisDirection, door.LocalUp, "door up = −gravity: the A ↔ B crossing is compatible");
         }
+        [Test]
+        public void ThreeCorners_EastEndOpensIntoWest_AndTheLandingStopsOnlyTheBox()
+        {
+            var tuning = AssetDatabase.LoadAssetAtPath<PlayerTuning>(TuningPath);
+            LevelLayout level = Load("Sandbox_Impossible_04");
+            Assert.IsTrue(level.connections.Exists(c => (c.a == "Socket_E_02" && c.b == "Socket_W_02") || (c.a == "Socket_W_02" && c.b == "Socket_E_02")),
+                "E's south end is joined to W's south end: the ring skips S");
+            Assert.IsEmpty(level.rooms.Find(r => r.roomId == "Room_S").doors, "S is only ever seen through the yard");
+
+            RoomLayout e = level.rooms.Find(r => r.roomId == "Room_E");
+            FixtureLayout landing = e.fixtures.Find(f => f.id == "Landing_E");
+            float top = landing.center.y + landing.size.y * 0.5f;
+            Assert.Greater(top, MovableBody.MaxStepOver, "a box cannot be pushed up the landing");
+            Assert.Greater(top, tuning.stepHeight, "the player has to jump it (it reads as a step up, not a slope)");
+            Assert.Less(top, tuning.jumpHeight, "but can jump it: no trap in E");
+            DoorLayout door = e.doors.Find(d => d.socketId == "Socket_E_01");
+            Assert.LessOrEqual(door.elevation - top, tuning.stepHeight, "the N door lands on the landing (a step)");
+        }
+
+        [Test]
+        public void WayBack_TwinHasASecondOpening_HomeHasOne()
+        {
+            LevelLayout level = Load("Sandbox_Impossible_05");
+            RoomLayout c = level.rooms.Find(r => r.roomId == "Room_C"), k = level.rooms.Find(r => r.roomId == "Room_K");
+            Assert.AreEqual(1, c.fixtures.FindAll(f => f.id.StartsWith("C_Top_")).Count, "C's partition: the gate only");
+            Assert.AreEqual(2, k.fixtures.FindAll(f => f.id.StartsWith("K_Top_")).Count, "K's partition: the gate and a plain gap");
+            Assert.AreEqual(c.standingDoors[0].center, k.standingDoors[0].center, "the gates sit at the same place in both corridors");
+            Assert.AreEqual(c.size, k.size, "twins");
+
+            // Box version (§6.1): the box starts in K's far half, the exit is high on C's south wall, in line with the gate.
+            ObjectLayout box = level.objects.Find(o => o.id == "Box_K");
+            Assert.AreEqual("Room_K", box.roomId);
+            Assert.Greater(box.position.z, c.standingDoors[0].center.z, "behind K's partition");
+            DoorLayout exit = c.doors.Find(d => d.socketId == "Socket_C_03");
+            Assert.AreEqual("South", exit.wall);
+            Assert.AreEqual(1.5f, exit.elevation, 1e-4f, "needs the box");
+            Assert.AreEqual(c.standingDoors[0].center.x, exit.offset, 1e-4f, "a box out of the gate rolls straight to it");
+        }
+
         [Test]
         public void HideFixedDoorLinks_CoversFixedWallAndStandingDoorFaces_Only()
         {
