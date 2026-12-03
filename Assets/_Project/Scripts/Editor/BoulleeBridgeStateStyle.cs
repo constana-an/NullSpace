@@ -44,7 +44,7 @@ namespace NullSpace.EditorTools
         {
             LevelLayout level = ctx.Level;
             UnityEngine.SceneManagement.Scene scene = ctx.Graph.gameObject.scene;
-            int figures = 0, paints = 0, surfaces = 0;
+            int figures = 0, paints = 0, surfaces = 0, doors = 0;
             if (level.figures != null && level.figures.Count > 0)
             {
                 var byId = Object.FindObjectsByType<AnamorphFigure>(FindObjectsInactive.Include, FindObjectsSortMode.None)
@@ -55,6 +55,7 @@ namespace NullSpace.EditorTools
                     .ToDictionary(r => r.name);
                 foreach (FigureLayout f in level.figures)
                 {
+                    if (f.IsDoor && byId.TryGetValue(f.id, out AnamorphFigure door) && SettledDoorPaint(f, door)) doors++;
                     if (!f.IsBridge || !byId.TryGetValue(f.id, out AnamorphFigure fig)) continue;
                     if (!visuals.TryGetValue($"{AnamorphGameplayBuilder.BridgePrefix}{f.id}_Visual", out MeshRenderer tread)) continue;
                     string room = level.FigureRoomId(f);
@@ -78,7 +79,22 @@ namespace NullSpace.EditorTools
             }
             if (figures + surfaces > 0)
                 Debug.Log($"[BoulleeBridgeStateStyle] {level.levelId}: three-state bridges: {figures} figure bridge(s) " +
-                          $"({paints} broken preview paint(s)), {surfaces} shadow / light surface(s)");
+                          $"({paints} broken preview paint(s)), {surfaces} shadow / light surface(s), {doors} door figure(s) with a settled trace");
+        }
+
+        /// <summary>c5-bridge-flush: a door figure keeps its own paint until it is real, then the paint settles into the same
+        /// faint pale-grey (limestone) trace as the bridges (SHD_Boullee_AnamorphPaint, <c>_Plain</c>: no bridge lines).</summary>
+        static bool SettledDoorPaint(FigureLayout f, AnamorphFigure fig)
+        {
+            if (fig.GetComponent<BoulleePaintLook>() != null || fig.GetComponent<BoulleeInlayLook>() != null) return false;
+            if (Shader.Find(BoulleeLevelStyle.AnamorphPaintShader) == null) return false;
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{BoulleeLevelStyle.MaterialPrefix}AnamorphPaintSettled_{f.id}", BoulleeLevelStyle.AnamorphPaintShader);
+            mat.CopyPropertiesFromMaterial(new Material(mat.shader));
+            mat.SetVector("_Eye", f.eye);
+            mat.SetFloat("_Plain", 1f);
+            EditorUtility.SetDirty(mat);
+            fig.gameObject.AddComponent<BoulleePaintLook>().Configure(mat, onlyWhenReal: true);
+            return true;
         }
 
         /// <summary>The figure's paint as the broken preview: the soft-paint figure's own material gets _Broken; any other
