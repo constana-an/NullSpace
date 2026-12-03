@@ -220,6 +220,8 @@ lead 的四点要求：出生房要有能记住的建筑特征和明确主光；
 - 美术：Art_v2 烘焙对改过的 06 和 4 个新关报 `[ArtBake] … STALE` 并回落，**预期内，没重烘**（等 1-01~1-03 样板定稿后整章重做）。
 - 墙面关卡号：合并章的行（05 RECURSION → “06”、06 → “F”、BURN THE BRIDGE → “A1”、4 个新关）放在 `Data/Styles/LevelNumerals_C1M.json`，按 levelId 覆盖 `LevelNumerals.json`（`ArtLevelNumeral.Load`）。**不能直接改 `LevelNumerals.json`**：整个文件是第 3 章编译房间的哈希输入（`ComicCompiledStyle.RoomScripts`），改一行就让第 3 章 12 关全部 stale、回落 Comic_v1（本分支第一次跑 EditMode 时 `DoorLabelsTests` 12 项因此失败）。正式重做第 1 章美术时，最好把编译哈希改成只取本关的行。
 
+- **lead 拍板（2026-12-02）**：C 翼维持 1 关；墙号先用覆盖文件 `LevelNumerals_C1M.json`（第 3 章编译哈希只取本关行的改法留到第 1 章美术重做时）；旧存档到过 06 仍可进 06（只对合并章）。
+
 ## 7. 不可能空间放在哪（等 `impossible-spaces` 分支合入后再实现）
 
 | # | 空间 | 位置 | 理由 |
