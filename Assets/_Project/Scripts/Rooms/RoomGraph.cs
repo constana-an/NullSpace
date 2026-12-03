@@ -524,6 +524,57 @@ namespace NullSpace.Rooms
             return !RoomScaleMath.OpeningsMatch(WorldOpeningSize(self.SocketId), WorldOpeningSize(partner.SocketId));
         }
 
+        // ---------------------------------------------------------------- Issue #78 rooms stranded by their scale
+
+        /// <summary>
+        /// Rooms reachable on foot from <paramref name="fromRoomId"/> through links that are traversable right now
+        /// (<see cref="IsTraversable"/>), the start included. Graph level only: walking inside a room is assumed.
+        /// Unknown start: empty.
+        /// </summary>
+        public HashSet<string> ReachableRooms(string fromRoomId)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            if (fromRoomId == null || Room(fromRoomId) == null) return seen;
+            var queue = new Queue<string>();
+            seen.Add(fromRoomId);
+            queue.Enqueue(fromRoomId);
+            while (queue.Count > 0)
+            {
+                foreach (string socketId in Room(queue.Dequeue()).SocketIds)
+                {
+                    if (!IsTraversable(socketId)) continue;
+                    string other = Socket(PartnerOf(socketId))?.RoomId;
+                    if (other != null && seen.Add(other)) queue.Enqueue(other);
+                }
+            }
+            return seen;
+        }
+
+        /// <summary>
+        /// Issue #78: a scalable room the player cannot get back into and cannot fix from outside. True when the room is
+        /// not in <paramref name="reachable"/>, is not at <paramref name="initialFactor"/>, every size-locked link from a
+        /// reachable room to it ends in a room that does not scale (from a scalable neighbour the player can match the
+        /// opening themselves, e.g. ch5 E2 → E3), and at least one such link would open at the initial factor (powered,
+        /// not concealed, openings equal). Ch5 N4 left at ×2 behind the fixed-size N3 is the case this exists for.
+        /// </summary>
+        public bool IsStrandedByScale(string roomId, ISet<string> reachable, float initialFactor)
+        {
+            if (!IsScalable(roomId) || IsScaling(roomId) || reachable == null || reachable.Contains(roomId)) return false;
+            if (Mathf.Approximately(ScaleFactorOf(roomId), initialFactor)) return false;
+            bool opensAtInitial = false;
+            foreach (string socketId in Room(roomId).SocketIds)
+            {
+                string partnerId = PartnerOf(socketId);
+                DoorSocketInfo partner = Socket(partnerId);
+                if (partner == null || !reachable.Contains(partner.RoomId) || !IsSizeLocked(socketId)) continue;
+                if (IsScalable(partner.RoomId)) return false;
+                if (IsPowered(socketId) && IsPowered(partnerId) && !IsConcealed(socketId) && !IsConcealed(partnerId)
+                    && RoomScaleMath.OpeningsMatch(Socket(socketId).OpeningSize * initialFactor, WorldOpeningSize(partnerId)))
+                    opensAtInitial = true;
+            }
+            return opensAtInitial;
+        }
+
         // ---------------------------------------------------------------- Ch5 §2.3 concealed sockets
 
         /// <summary>Ch5: the socket is concealed right now (unknown id: false).</summary>

@@ -870,7 +870,8 @@ namespace NullSpace.Puzzles
 
         /// <summary>
         /// Post-game return on the black frame: only the player moves (onto <paramref name="checkpoint"/>); traversal
-        /// state cleared, physics synced, power and beams recomputed. Puzzle time, counters and the world are kept.
+        /// state cleared, physics synced, power and beams recomputed. Puzzle time, counters and the world are kept, except
+        /// a scalable room the player could no longer get back into (Issue #78, <see cref="RelaxStrandedScales"/>).
         /// </summary>
         void ApplyReturn(CheckpointLayout checkpoint)
         {
@@ -879,11 +880,62 @@ namespace NullSpace.Puzzles
             PlaceAtCheckpoint(checkpoint);
             Physics.SyncTransforms();
             graph.RecomputePowered();
+            RelaxStrandedScales(checkpoint);
             FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
             ReturnCount++;
             Debug.Log($"[PuzzleDirector] Return to explore #{ReturnCount} checkpoint={checkpoint.id}");
             PlaytestLog.Emit($"{PlaytestLog.Prefix} return_to_explore level={m_Layout?.levelId} checkpoint={checkpoint.id}");
             ReturnedToExplore?.Invoke(checkpoint.id);
+        }
+
+        /// <summary>Scalable rooms put back to their initial level by the last checkpoint placement (tests).</summary>
+        public int LastRelaxedScales { get; private set; }
+
+        /// <summary>
+        /// Issue #78 (playtest 2026-12-02): the player was just put on <paramref name="checkpoint"/> (post-game return,
+        /// checkpoint load) while the world kept its scales. A scalable room the player can no longer get into and cannot
+        /// fix from outside (<see cref="RoomGraph.IsStrandedByScale"/>: ch5 N4 left at ×2 behind the fixed-size N3) goes
+        /// back to its initial level, unless the player or a box is inside it. Rooms the player can still reach or match
+        /// from a scalable neighbour (E3 behind E2) keep their level. Repeats until nothing changes; power recomputed after.
+        /// </summary>
+        int RelaxStrandedScales(CheckpointLayout checkpoint)
+        {
+            LastRelaxedScales = 0;
+            if (checkpoint == null || graph == null || graph.Graph == null) return 0;
+            for (bool again = true; again;)
+            {
+                again = false;
+                HashSet<string> reachable = graph.Graph.ReachableRooms(checkpoint.roomId);
+                foreach (RoomShell room in graph.Rooms)
+                {
+                    if (room == null || !room.IsScalable || room.IsBusy || room.CurrentScale == room.InitialScale) continue;
+                    if (!graph.Graph.IsStrandedByScale(room.RoomId, reachable, RoomScaleMath.Factor(room.InitialScale)))
+                        continue;
+                    if (HoldsPlayerOrBody(room)) continue;
+                    ScaleLevel from = room.CurrentScale;
+                    room.PlaceSavedScale(room.InitialScale);
+                    LastRelaxedScales++;
+                    again = true;
+                    Debug.Log($"[PuzzleDirector] {room.RoomId} stranded at {from}: back to {room.InitialScale} (Issue #78)");
+                    PlaytestLog.Emit($"{PlaytestLog.Prefix} scale_relax level={m_Layout?.levelId} room={room.RoomId} " +
+                                     $"from={from} to={room.InitialScale} checkpoint={checkpoint.id}");
+                    break;
+                }
+            }
+            if (LastRelaxedScales > 0)
+            {
+                Physics.SyncTransforms();
+                graph.RecomputePowered();
+            }
+            return LastRelaxedScales;
+        }
+
+        bool HoldsPlayerOrBody(RoomShell room)
+        {
+            if (player != null && room.Contains(player.transform.position, 0.5f)) return true;
+            foreach (MovableBody body in MovableBody.All)
+                if (body != null && (body.Room == room || room.Contains(body.transform.position, 0.5f))) return true;
+            return false;
         }
 
         /// <summary>Feet on a checkpoint's spawn (room-local → world; checkpoint rooms never rotate), gravity −Y, pitch 0.</summary>
@@ -927,6 +979,7 @@ namespace NullSpace.Puzzles
             PlaceAtCheckpoint(checkpoint);
             Physics.SyncTransforms();
             graph.RecomputePowered();
+            RelaxStrandedScales(checkpoint);
             FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
             m_Undo.Clear();
             m_RotationPoint = m_UndoPoint = null;

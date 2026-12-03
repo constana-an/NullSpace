@@ -620,6 +620,42 @@ namespace NullSpace.Tests.PlayMode
         static ReturnCue Cue => Object.FindAnyObjectByType<ReturnCue>();
         static RoomShell Shell(string id) => Graph.Rooms.Single(r => r.RoomId == id);
 
+        /// <summary>
+        /// Issue #78 (playtest 2026-12-02): the main line leaves N4 at ×2 (its 1.1 m north door is the way on); after the
+        /// ending, "return to the hall" kept it there, so N4's 4.4 m south door no longer met N3's 2.2 m one and the player
+        /// could neither enter N4 nor scale it from N3. The return now puts a room stranded like that back to its initial
+        /// level; E3 at ×2 behind the scalable E2 is the player's to fix and stays.
+        /// </summary>
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator ReturnToHall_N4LeftAtDouble_GoesBackToOne_SoTheNorthCorridorLeadsInAgain()
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            Shell("Room_N4").PlaceSavedScale(ScaleLevel.Double);
+            Shell("Room_E3").PlaceSavedScale(ScaleLevel.Double);
+            Physics.SyncTransforms();
+            Assert.IsTrue(Graph.Graph.IsSizeLocked("Socket_N3_N"), "N4 at ×2: N3 → N4 is shut (the playtest state)");
+            yield return CompleteAt(DayGoal, night: false);
+            Assert.AreEqual(ScaleLevel.Double, Shell("Room_N4").CurrentScale, "the ending itself keeps the world");
+
+            Menu.ChooseReturnToExplore();
+            yield return WaitUntil(() => Puzzle.ReturnCount == 1 && Puzzle.State == PuzzleState.Playing, 4f);
+            Assert.AreEqual(1, Puzzle.LastRelaxedScales);
+            Assert.AreEqual(ScaleLevel.One, Shell("Room_N4").CurrentScale, "N4 back at ×1");
+            Assert.IsFalse(Graph.Graph.IsSizeLocked("Socket_N3_N"));
+            Assert.IsTrue(Graph.Graph.IsTraversable("Socket_N3_N"), "N3 → N4 open (locks latched)");
+            Assert.AreEqual(ScaleLevel.Double, Shell("Room_E3").CurrentScale, "E3 is fixed from E2: kept");
+            Assert.IsTrue(Latches.IsLatched("Plate_E5") && Latches.IsLatched("D3_Sensor"), "the latches stay");
+            StringAssert.Contains("scale_relax level=Level_C5_Monument room=Room_N4 from=Double to=One", LogTail());
+
+            // Continue (a reload of the hall checkpoint) finds N4 at ×1 and changes nothing more.
+            yield return LoadAndSettle();
+            Assert.AreEqual("cp_h", Checkpoints.LoadedCheckpoint);
+            Assert.AreEqual(ScaleLevel.One, Shell("Room_N4").CurrentScale);
+            Assert.AreEqual(ScaleLevel.Double, Shell("Room_E3").CurrentScale);
+            Assert.AreEqual(0, Puzzle.LastRelaxedScales);
+        }
+
         IEnumerator Cross(Vector3 from, string fromRoom, Vector3 to, string toRoom)
         {
             Motor.Teleport(from, Quaternion.identity);
@@ -970,7 +1006,10 @@ namespace NullSpace.Tests.PlayMode
             Latch("Sensor_W4", "Plate_E5");
             AnamorphSystem.Find().ApplyRealFigures(new[] { "F_S1", "F_S2", "F_W1" });
             MirrorSystem.Find().ApplyYaws(new System.Collections.Generic.Dictionary<string, float> { { "M_H", 30f } });
-            Graph.Rooms.First(r => r.RoomId == "Room_E2").PlaceSavedScale(ScaleLevel.Double);
+            // E3 at ×2 is the east wing's solved state (behind the scalable E2, so the return keeps it). Not E2 at ×2:
+            // that shuts E2 off from the fixed-size E1, which no real run can leave behind, and the return would put it
+            // back (Issue #78).
+            Graph.Rooms.First(r => r.RoomId == "Room_E3").PlaceSavedScale(ScaleLevel.Double);
             Physics.SyncTransforms();
         }
 
