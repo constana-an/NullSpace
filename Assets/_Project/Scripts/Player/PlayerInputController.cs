@@ -802,6 +802,13 @@ namespace NullSpace.Player
                 }
                 return;
             }
+            // Issue #80: in the air the body keeps its horizontal speed by design (air control only accelerates), so a
+            // jump or a fall with no keys held is not a lost key release. Only ground time counts.
+            if (!motor.IsGrounded)
+            {
+                m_DriftTime = 0f;
+                return;
+            }
             m_DriftTime += Time.deltaTime;
             if (m_DriftTime >= 0.3f && !m_DriftLogged)
             {

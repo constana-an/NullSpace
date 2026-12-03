@@ -106,8 +106,28 @@ namespace NullSpace.Puzzles
             return true;
         }
 
+        /// <summary>Two falls closer together than this (unscaled seconds) skip the remembered spot (Issue #79).</summary>
+        public const float RefallSeconds = 0.5f;
+        float m_LastFallAt = float.NegativeInfinity;
+
+        /// <summary>
+        /// Issue #79 (playtest 2026-12-02: ~300 falls in a row in H1): the remembered spot was firm under the shadows of
+        /// the moment it was recorded; a mirror turn or the time of day can since have opened the chasm under it. Before
+        /// putting the player back there, re-check it with today's shadows (and that it is not inside the pit box); if it
+        /// fails, or the player fell again within <see cref="RefallSeconds"/>, forget it and use the authored
+        /// <c>returnTo</c>.
+        /// </summary>
+        void ForgetUnsafeStable()
+        {
+            if (!m_HasStable) return;
+            bool refall = Time.unscaledTime - m_LastFallAt < RefallSeconds;
+            if (refall || Box.Contains(m_StableFeet) || !IsStable(m_StableFeet)) m_HasStable = false;
+        }
+
         void Fall(Vector3 feet)
         {
+            ForgetUnsafeStable();
+            m_LastFallAt = Time.unscaledTime;
             FallCount++;
             string surface = m_Surfaces.Count > 0 && m_Surfaces[0] != null ? m_Surfaces[0].Id : null;
             string step = surface == null ? ""

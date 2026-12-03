@@ -182,6 +182,61 @@ namespace NullSpace.Tests.PlayMode
             yield return AssertCanMove();
         }
 
+        /// <summary>
+        /// Issue #79 (playtest 2026-12-02, ~300 falls in a row in ch5 H1): the player stood firmly on a shadow bridge, the
+        /// mirror then turned so that spot is over the chasm. One fall, then back on the authored return point: never put
+        /// back onto the spot that is now a pit.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FirmSpotTurnedToChasm_OneFall_BackOnTheReturnPoint()
+        {
+            // Issue #79 (playtest 2026-12-02: ~100 falls a burst in Pit_S3): standing on shadow that a mirror turn opens
+            // gives one fall and one return, never a loop.
+            yield return LoadAndSettle();
+            global::System.Collections.Generic.Dictionary<string, float> Yaw(float y) =>
+                new global::System.Collections.Generic.Dictionary<string, float> { { "M_1", y } };
+            bool Footing(Vector3 p) =>
+                Surface.IsSolidAt(p) && Surface.IsSolidAt(p + Vector3.right * 0.5f) && Surface.IsSolidAt(p - Vector3.right * 0.5f)
+                && Surface.IsSolidAt(p + Vector3.forward * 0.5f) && Surface.IsSolidAt(p - Vector3.forward * 0.5f);
+            var yaws = new global::System.Collections.Generic.List<float>();
+            for (float y = -37.5f; y <= 37.51f; y += 7.5f) yaws.Add(y);
+            float firmYaw = 0f, openYaw = 0f;
+            Vector3 spot = Vector3.zero;
+            foreach (float a in yaws)
+            {
+                if (spot != Vector3.zero) break;
+                System.ApplyYaws(Yaw(a));
+                var firm = new global::System.Collections.Generic.List<Vector3>();
+                for (float x = -9f; x <= 9.01f; x += 0.2f)
+                    for (float z = -5.4f; z <= 15.41f; z += 0.2f)
+                        if (!Pit.IsStable(W(x, z)) && Pit.Box.Contains(new Vector3(x, Pit.Box.center.y, z)) && Footing(W(x, z)))
+                            firm.Add(W(x, z));
+                foreach (float b in yaws)
+                {
+                    if (b == a || spot != Vector3.zero || firm.Count == 0) continue;
+                    System.ApplyYaws(Yaw(b));
+                    foreach (Vector3 p in firm)
+                        if (!Surface.IsSolidAt(p) && !Surface.IsSolidAt(p + Vector3.right * 0.4f) && !Surface.IsSolidAt(p - Vector3.right * 0.4f))
+                        { spot = p; firmYaw = a; openYaw = b; break; }
+                    System.ApplyYaws(Yaw(a));
+                }
+            }
+            Assert.AreNotEqual(Vector3.zero, spot, "some angle puts shadow footing over the pit that another angle opens");
+            System.ApplyYaws(Yaw(firmYaw));
+            yield return null;
+            Motor.Teleport(spot, Quaternion.identity);
+            yield return WaitSeconds(0.4f);
+            Assert.IsTrue(Motor.IsGrounded, "standing on the shadow");
+            Assert.AreEqual(0, System.FallCount);
+
+            System.ApplyYaws(Yaw(openYaw));
+            yield return WaitUntil(() => System.FallCount > 0, 4f);
+            yield return WaitSeconds(1.5f);
+            Assert.AreEqual(1, System.FallCount, "one fall, not a loop");
+            Assert.AreEqual(12f, Motor.FeetPosition.y, 0.15f, "back up on a platform");
+            Assert.IsTrue(Pit.IsStable(Motor.FeetPosition), "returned to firm ground");
+        }
+
         [UnityTest]
         public IEnumerator Box_CastsAShadow_AndTheKerbKeepsItOffTheSurface()
         {
