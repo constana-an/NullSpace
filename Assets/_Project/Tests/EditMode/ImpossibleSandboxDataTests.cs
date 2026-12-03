@@ -117,6 +117,15 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(2, k.fixtures.FindAll(f => f.id.StartsWith("K_Top_")).Count, "K's partition: the gate and a plain gap");
             Assert.AreEqual(c.standingDoors[0].center, k.standingDoors[0].center, "the gates sit at the same place in both corridors");
             Assert.AreEqual(c.size, k.size, "twins");
+
+            // Box version (§6.1): the box starts in K's far half, the exit is high on C's south wall, in line with the gate.
+            ObjectLayout box = level.objects.Find(o => o.id == "Box_K");
+            Assert.AreEqual("Room_K", box.roomId);
+            Assert.Greater(box.position.z, c.standingDoors[0].center.z, "behind K's partition");
+            DoorLayout exit = c.doors.Find(d => d.socketId == "Socket_C_03");
+            Assert.AreEqual("South", exit.wall);
+            Assert.AreEqual(1.5f, exit.elevation, 1e-4f, "needs the box");
+            Assert.AreEqual(c.standingDoors[0].center.x, exit.offset, 1e-4f, "a box out of the gate rolls straight to it");
         }
 
         [Test]

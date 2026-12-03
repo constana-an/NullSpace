@@ -3,12 +3,13 @@
   "hideFixedDoorLinks": true,
   "playerSpawn": {
     "position": {
-      "x": 1.75,
+      "x": 0.0,
       "y": 0.0,
-      "z": -6.0
+      "z": -5.0
     },
     "yawDegrees": 0.0
   },
+  "objectTraversal": true,
   "abilities": {
     "scan": true,
     "rotate": false,
@@ -18,6 +19,19 @@
     {
       "on": "LevelStart",
       "show": "Move"
+    }
+  ],
+  "objects": [
+    {
+      "id": "Box_K",
+      "type": "Box",
+      "roomId": "Room_K",
+      "position": {
+        "x": -1.75,
+        "y": 0.5,
+        "z": 5.0
+      },
+      "size": 1.0
     }
   ],
   "rooms": [
@@ -30,12 +44,20 @@
       },
       "size": {
         "x": 8.0,
-        "y": 3.5,
+        "y": 4.0,
         "z": 16.0
       },
       "wallThickness": 0.25,
       "ceiling": true,
-      "doors": [],
+      "doors": [
+        {
+          "socketId": "Socket_C_03",
+          "wall": "South",
+          "offset": 1.75,
+          "elevation": 1.5,
+          "kind": "Fixed"
+        }
+      ],
       "standingDoors": [
         {
           "id": "GATE_C",
@@ -61,12 +83,12 @@
           "type": "Block",
           "center": {
             "x": -1.75,
-            "y": 1.75,
+            "y": 2.0,
             "z": 2.0
           },
           "size": {
             "x": 4.5,
-            "y": 3.5,
+            "y": 4.0,
             "z": 0.2
           }
         },
@@ -75,12 +97,12 @@
           "type": "Block",
           "center": {
             "x": 3.5,
-            "y": 1.75,
+            "y": 2.0,
             "z": 2.0
           },
           "size": {
             "x": 1.0,
-            "y": 3.5,
+            "y": 4.0,
             "z": 0.2
           }
         },
@@ -89,12 +111,12 @@
           "type": "Block",
           "center": {
             "x": 1.75,
-            "y": 2.925,
+            "y": 3.175,
             "z": 2.0
           },
           "size": {
             "x": 2.5,
-            "y": 1.15,
+            "y": 1.65,
             "z": 0.2
           }
         },
@@ -102,9 +124,9 @@
           "id": "Bench_C",
           "type": "Block",
           "center": {
-            "x": -2.8,
+            "x": -3.0,
             "y": 0.25,
-            "z": -6.0
+            "z": -6.5
           },
           "size": {
             "x": 1.6,
@@ -123,7 +145,7 @@
       },
       "size": {
         "x": 8.0,
-        "y": 3.5,
+        "y": 4.0,
         "z": 16.0
       },
       "wallThickness": 0.25,
@@ -154,12 +176,12 @@
           "type": "Block",
           "center": {
             "x": -3.5,
-            "y": 1.75,
+            "y": 2.0,
             "z": 2.0
           },
           "size": {
             "x": 1.0,
-            "y": 3.5,
+            "y": 4.0,
             "z": 0.2
           }
         },
@@ -168,12 +190,12 @@
           "type": "Block",
           "center": {
             "x": 0.0,
-            "y": 1.75,
+            "y": 2.0,
             "z": 2.0
           },
           "size": {
             "x": 1.0,
-            "y": 3.5,
+            "y": 4.0,
             "z": 0.2
           }
         },
@@ -182,12 +204,12 @@
           "type": "Block",
           "center": {
             "x": 3.5,
-            "y": 1.75,
+            "y": 2.0,
             "z": 2.0
           },
           "size": {
             "x": 1.0,
-            "y": 3.5,
+            "y": 4.0,
             "z": 0.2
           }
         },
@@ -196,12 +218,12 @@
           "type": "Block",
           "center": {
             "x": -1.75,
-            "y": 2.925,
+            "y": 3.175,
             "z": 2.0
           },
           "size": {
             "x": 2.5,
-            "y": 1.15,
+            "y": 1.65,
             "z": 0.2
           }
         },
@@ -210,14 +232,37 @@
           "type": "Block",
           "center": {
             "x": 1.75,
-            "y": 2.925,
+            "y": 3.175,
             "z": 2.0
           },
           "size": {
             "x": 2.5,
-            "y": 1.15,
+            "y": 1.65,
             "z": 0.2
           }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_G",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": -30.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_G_01",
+          "wall": "North",
+          "offset": 0.0,
+          "kind": "Fixed"
         }
       ]
     }
@@ -230,14 +275,18 @@
     {
       "a": "Socket_C_02",
       "b": "Socket_K_02"
+    },
+    {
+      "a": "Socket_C_03",
+      "b": "Socket_G_01"
     }
   ],
   "goal": {
-    "roomId": "Room_K",
+    "roomId": "Room_G",
     "center": {
-      "x": -1.75,
+      "x": 0,
       "y": 0,
-      "z": 5.5
+      "z": -1.0
     },
     "size": {
       "x": 2.0,
