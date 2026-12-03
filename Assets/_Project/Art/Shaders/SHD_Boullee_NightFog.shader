@@ -6,6 +6,9 @@
 //           absorbs into near-black with vertical depth: the pit walls fade out downwards, nothing flat and light
 //   mist    a thin, low-contrast cool veil just under the rim, broken into slow drifting wisps, thinner with distance
 //           and at the banks (it starts where the drop starts), always darker than any walkable stone
+//   layers  (c5-night-polish) slow drifting veils of mist hanging at several depths below the rim (_LayerDepths), each
+//           its own flow direction: their parallax as the view moves is the "it goes down" cue; each deeper veil is
+//           dimmer and thinner, every one far darker than any walkable stone (the grey-scale rule: walkable > pit)
 //   motes   faint pale specks on layers 0.5-4 m below the rim, drawn only in front of the pit's surfaces: their parallax
 //           is the depth cue; dimmer the deeper they hang
 // Same per-renderer inputs as SHD_Boullee_ShadowSurface (_ShadowMask B = chasm cell; set by Puzzles/ShadowSurface).
@@ -24,6 +27,11 @@ Shader "NullSpace/SHD_Boullee_NightFog"
         _MistScale ("Wisp size (1/m)", Float) = 0.32
         _EdgeMetres ("Mist fade-in from the banks (m)", Float) = 0.9
         _MoteColor ("Motes (linear, HDR)", Color) = (0.55, 0.62, 0.78, 1)
+        _LayerColor ("Deep veils (linear, before exposure)", Color) = (0.16, 0.19, 0.26, 1)
+        _LayerAlpha ("Deep veil opacity (peak, top veil)", Range(0, 1)) = 0.65
+        _LayerDepths ("Deep veil depths below the rim (m)", Vector) = (0.8, 1.9, 3.3, 5.0)
+        _LayerScale ("Deep veil wisp size (1/m)", Float) = 0.16
+        _LayerFlow ("Deep veil drift (m/s)", Float) = 0.07
         _Exposure ("Exposure", Float) = 1.45
     }
     SubShader
@@ -54,6 +62,11 @@ Shader "NullSpace/SHD_Boullee_NightFog"
                 float _MistScale;
                 float _EdgeMetres;
                 half4 _MoteColor;
+                half4 _LayerColor;
+                half _LayerAlpha;
+                float4 _LayerDepths;
+                float _LayerScale;
+                float _LayerFlow;
                 half _Exposure;
             CBUFFER_END
 
@@ -105,6 +118,22 @@ Shader "NullSpace/SHD_Boullee_NightFog"
                 return mote * twinkle * saturate(1.0 - s / 30.0) * Chasm(q.xz);
             }
 
+            // a veil of mist on a horizontal layer `depth` metres below the plane, where the view ray crosses it in front of
+            // the pit's surfaces: slow wisps drifting along `dir`; returns the veil's opacity there (0 outside the chasm)
+            half Veil(float3 cam, float3 view, float y, float depth, float limit, float2 dir, float seed)
+            {
+                float ly = y - depth;
+                float s = (ly - cam.y) / (abs(view.y) > 1e-4 ? view.y : -1e-4);
+                if (s <= 0.0 || s > limit) return 0;
+                float3 q = cam + view * s;
+                float t = _Time.y * _LayerFlow;
+                float2 w = q.xz * _LayerScale * (1.0 + seed * 0.18) + seed * 5.3;
+                float n = Noise(w + dir * t * _LayerScale * 6.0) * 0.65 + Noise(w * 2.1 - dir.yx * t * _LayerScale * 9.0 + 2.7) * 0.35;
+                half wisp = (half)smoothstep(0.32, 0.85, n);
+                half far = (half)saturate(1.0 - s / 34.0);
+                return wisp * far * (half)Chasm(q.xz);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 local = (i.positionWS.xz - _ShadowMaskRect.xy) / _ShadowMaskRect.zw * _ShadowMaskSize.xy;
@@ -149,8 +178,23 @@ Shader "NullSpace/SHD_Boullee_NightFog"
                 rgb = _MistColor.rgb * mistA + rgb * (1.0h - mistA);
                 a = mistA + a * (1.0h - mistA);
 
-                // motes hanging at several depths (parallax)
+                // deep veils: each crossed in front of the pit's surfaces, shallow first; a deeper veil is dimmer (it is
+                // seen through the dark above it) and thinner, so the eye reads layers falling away, not a floor
                 float limit = dist + behind;
+                half v0 = Veil(cam, view, p.y, _LayerDepths.x, limit, float2(0.8, 0.6), 1.0);
+                half v1 = Veil(cam, view, p.y, _LayerDepths.y, limit, float2(-0.5, 0.86), 2.0);
+                half v2 = Veil(cam, view, p.y, _LayerDepths.z, limit, float2(0.2, -0.98), 3.0);
+                half v3 = Veil(cam, view, p.y, _LayerDepths.w, limit, float2(-0.94, -0.34), 4.0);
+                half la0 = _LayerAlpha * v0, la1 = _LayerAlpha * 0.75h * v1, la2 = _LayerAlpha * 0.55h * v2, la3 = _LayerAlpha * 0.4h * v3;
+                half3 lrgb = _LayerColor.rgb;
+                // composite under the rim mist (front to back): what is already in front hides the veils behind it
+                half3 veils = lrgb * (la0 + (1.0h - la0) * (la1 * 0.72h + (1.0h - la1) * (la2 * 0.5h + (1.0h - la2) * la3 * 0.34h)));
+                half veilA = 1.0h - (1.0h - la0) * (1.0h - la1) * (1.0h - la2) * (1.0h - la3);
+                half underMist = 1.0h - mistA;
+                rgb += veils * underMist;
+                a = max(a, mistA + veilA * underMist);
+
+                // motes hanging at several depths (parallax)
                 half motes = Motes(cam, view, p.y, 0.5, limit, 1.0) * 1.0h
                            + Motes(cam, view, p.y, 1.4, limit, 2.0) * 0.7h
                            + Motes(cam, view, p.y, 2.6, limit, 3.0) * 0.45h
