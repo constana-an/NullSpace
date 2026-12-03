@@ -34,17 +34,25 @@ namespace NullSpace.Rendering
         /// <summary>The whole show (s); the completion waits for it (NightFinaleShow hold), then the light stays as it is.</summary>
         public const float Seconds = RevealSeconds + LookSeconds;
 
-        public const float NearReach = 6.5f, Soft = 2.2f, FrontGain = 0.9f, Falloff = 0.008f, Intensity = 0.9f;
+        /// <summary>c5-night-polish (user 2026-12-02: the night ending read as warm beige, not night): 0.9 → 0.75.</summary>
+        public const float NearReach = 6.5f, Soft = 2.2f, FrontGain = 0.9f, Falloff = 0.008f, Intensity = 0.75f;
 
         /// <summary>The lit arc's top edge (sine of the elevation from the lamp): starts under the horizon, stops below the
-        /// crown; its softness; the light left above it.</summary>
-        public const float ArcFrom = -0.25f, ArcTo = 0.38f, ArcSoft = 0.22f, ArcAbove = 0.1f;
+        /// crown; its softness; the light left above it. c5-night-polish: the arc stops lower (0.38 → 0.2), so more of the
+        /// sphere wall stays night-dark round its star lamps.</summary>
+        public const float ArcFrom = -0.25f, ArcTo = 0.2f, ArcSoft = 0.22f, ArcAbove = 0.1f;
 
         public static readonly int LightId = Shader.PropertyToID("_BoulleeFinale");
         public static readonly int ColourId = Shader.PropertyToID("_BoulleeFinaleColour");
         public static readonly int ReachId = Shader.PropertyToID("_BoulleeFinaleReach");
 
         public static readonly int ArcId = Shader.PropertyToID("_BoulleeFinaleArc");
+
+        /// <summary>c5-night-polish (user 2026-12-02: "the sphere wall's star lamps should show more"): the night look's star
+        /// holes (SHD_Boullee_Compiled mode 1, <c>_Emissive</c>) come up to this many times their glow with the lamp.</summary>
+        public const float StarHoleBoost = 2.5f;
+        public const string EmissiveName = "_Emissive";
+        static readonly int EmissiveId = Shader.PropertyToID(EmissiveName);
 
         /// <summary>
         /// c5-p0 P1-2: raised once per show when the light's reach arrives at the sarcophagus (<see cref="NearSeconds"/>),
@@ -60,7 +68,11 @@ namespace NullSpace.Rendering
 
         [SerializeField] Vector3 lamp;
         [SerializeField] float wallReach = 30f;
-        [SerializeField] Color colour = new Color(1f, 0.82f, 0.58f, 1f);
+        [SerializeField] Renderer[] starHoles = Array.Empty<Renderer>();
+        MaterialPropertyBlock m_Block;
+        /// <summary>The lamp's colour. c5-night-polish (user 2026-12-02): moon-cool, not the warm lamp (1, 0.82, 0.58) that
+        /// turned the night ending into a beige day.</summary>
+        [SerializeField] Color colour = new Color(0.62f, 0.74f, 1f, 1f);
 
         PuzzleDirector m_Puzzle;
         float m_Time = -1f;
@@ -74,10 +86,11 @@ namespace NullSpace.Rendering
         public float Elapsed => m_Time;
         public Vector3 Lamp => lamp;
 
-        public void Configure(Vector3 lampWorld, float reachToTheWall)
+        public void Configure(Vector3 lampWorld, float reachToTheWall, Renderer[] starHoleRenderers = null)
         {
             lamp = lampWorld;
             wallReach = reachToTheWall;
+            starHoles = starHoleRenderers ?? Array.Empty<Renderer>();
         }
 
         /// <summary>The light's reach (m from the lamp) <paramref name="t"/> s into the show.</summary>
@@ -98,6 +111,23 @@ namespace NullSpace.Rendering
         public static float LevelAt(float t) => t <= 0f ? 0f : Smooth(Mathf.Clamp01(t / RiseSeconds));
 
         static float Smooth(float x) => x * x * (3f - 2f * x);
+
+        /// <summary>The star holes' glow multiplier now (1 = their material's own).</summary>
+        public float StarHoleGain { get; private set; } = 1f;
+
+        void SetStarHoles(float gain)
+        {
+            if (starHoles == null || starHoles.Length == 0 || Mathf.Approximately(gain, StarHoleGain)) return;
+            StarHoleGain = gain;
+            if (m_Block == null) m_Block = new MaterialPropertyBlock();
+            foreach (Renderer r in starHoles)
+            {
+                if (r == null || r.sharedMaterial == null) continue;
+                r.GetPropertyBlock(m_Block);
+                m_Block.SetFloat(EmissiveId, r.sharedMaterial.GetFloat(EmissiveId) * gain);
+                r.SetPropertyBlock(m_Block);
+            }
+        }
 
         /// <summary>Starts the show now (the night goal; also a presentation probe).</summary>
         public void Play()
@@ -140,6 +170,7 @@ namespace NullSpace.Rendering
             if (Active == this) Active = null;
             ReleaseHold();
             Shader.SetGlobalVector(LightId, Vector4.zero);
+            SetStarHoles(1f);
             Unhook();
         }
 
@@ -189,8 +220,10 @@ namespace NullSpace.Rendering
             if (m_Time < 0f)
             {
                 Shader.SetGlobalVector(LightId, Vector4.zero);
+                SetStarHoles(1f);
                 return;
             }
+            SetStarHoles(1f + (StarHoleBoost - 1f) * LevelAt(m_Time));
             Shader.SetGlobalVector(LightId, new Vector4(lamp.x, lamp.y, lamp.z, Intensity * LevelAt(m_Time)));
             Shader.SetGlobalVector(ColourId, new Vector4(colour.r, colour.g, colour.b, 1f));
             // the bright front fades out once the reach has arrived (the wall stays lit, the leading edge goes)

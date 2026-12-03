@@ -86,8 +86,13 @@ namespace NullSpace.EditorTools
             float wall = (new Vector3(Mathf.Abs(lamp.x - c.x) + h.x, Mathf.Abs(lamp.y - c.y) + h.y, Mathf.Abs(lamp.z - c.z) + h.z)).magnitude;
             var go = new GameObject(BoulleeNightFinale.ObjectName);
             go.transform.SetParent(room, false);
-            go.AddComponent<BoulleeNightFinale>().Configure(lamp, wall);
-            Debug.Log($"[BoulleeLookPass] {ctx.Level.levelId}: night finale lamp at {lamp}, reach {wall:F1} m");
+            // c5-night-polish: the night look's star holes (SHD_Boullee_Compiled mode 1) brighten with the lamp
+            Renderer[] holes = room.GetComponentsInChildren<Renderer>(true)
+                .Where(r => r.name.EndsWith(BoulleeLevelStyle.VariantSeparator + "Night", StringComparison.Ordinal)
+                            && r.sharedMaterial != null && r.sharedMaterial.HasProperty(BoulleeNightFinale.EmissiveName))
+                .ToArray();
+            go.AddComponent<BoulleeNightFinale>().Configure(lamp, wall, holes);
+            Debug.Log($"[BoulleeLookPass] {ctx.Level.levelId}: night finale lamp at {lamp}, reach {wall:F1} m, {holes.Length} star-hole renderer(s)");
         }
 
         static T[] InScene<T>(LevelBuildContext ctx) where T : Component =>
