@@ -88,6 +88,7 @@ namespace NullSpace.Tests.EditMode
             if (opened) scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
             try
             {
+                var hiddenLinks = DoorNameplate.HiddenLinkSockets(level);
                 var rooms = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<RoomShell>(true))
                     .ToDictionary(r => r.RoomId);
                 foreach (RoomLayout room in level.rooms)
@@ -107,7 +108,9 @@ namespace NullSpace.Tests.EditMode
                         string partner = initial.PartnerOf(door.socketId);
                         if (partner != null && initial.IsConcealed(partner))
                             partner = null; // Ch5 §2.3: a link to a concealed door reads as sealed until it is revealed
-                        Assert.AreEqual(partner == null ? "—" : "→ " + names[partner], plate.Find("Link").GetComponent<TextMesh>().text, where);
+                        // Impossible_Spaces_v0.1 Q5: hideFixedDoorLinks levels show no link line on fixed doors
+                        string link = hiddenLinks.Contains(door.socketId) ? "" : partner == null ? "—" : "→ " + names[partner];
+                        Assert.AreEqual(link, plate.Find("Link").GetComponent<TextMesh>().text, where);
                         foreach (TextMesh line in text)
                         {
                             // Board (greybox look) = Ivory on Navy; link-only under a style's own plate = Navy on the wall.

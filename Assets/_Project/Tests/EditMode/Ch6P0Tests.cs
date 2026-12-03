@@ -121,6 +121,7 @@ namespace NullSpace.Tests.EditMode
                 string name = Path.GetFileName(path);
                 if (name.StartsWith("Sandbox_SnowInn_", StringComparison.Ordinal)
                     || name.StartsWith("Sandbox_Platform_", StringComparison.Ordinal)) continue; // ch6 sandboxes
+                if (name == "Sandbox_Impossible_01.json") continue; // its shed uses ch6 standing doors (Impossible_Spaces_v0.1 #1)
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 Assert.IsFalse(level.HasCh6Data, path);
                 Assert.AreEqual(LevelLayout.DefaultMeltSeconds, level.meltSeconds, path);
