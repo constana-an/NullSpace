@@ -152,6 +152,9 @@ namespace NullSpace.EditorTools
                 }
             }
             CheckFooting(level, figures.Values, scene);
+            // renderer only: each plank end flush with its bank (no overhang plate or ridge); colliders untouched
+            foreach (string line in AnamorphPlankTrim.TrimAll(figures.Values.OrderBy(f => f.Id, StringComparer.Ordinal)))
+                Debug.Log($"{line} [{level.levelId}]");
         }
 
         /// <summary>
