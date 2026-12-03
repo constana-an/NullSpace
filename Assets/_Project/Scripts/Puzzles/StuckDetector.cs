@@ -514,7 +514,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>
-        /// Issue #81 (Impossible_Spaces_v0.1 #2, Penrose stairs): a wall door joined to another wall door of the same
+        /// Issue #83 (Impossible_Spaces_v0.1 #2, Penrose stairs): a wall door joined to another wall door of the same
         /// room. Leaving through an end within reach (<c>From</c> ≤ stand + <see cref="WallReach"/>) puts the player on
         /// the other end's sill (<c>To</c>) inside the same room, so that sill becomes a standing height. Iterated: one
         /// loop can lift the player within reach of the next. No pairs = <paramref name="stand"/> unchanged.

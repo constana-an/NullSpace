@@ -14,7 +14,7 @@ namespace NullSpace.Tests.EditMode
     /// Data checks for the impossible-space sandboxes (Documentation/GDD/Impossible_Spaces_v0.1.md): they parse, get
     /// see-through films, stay inside the fall-out radius, and the Penrose drops really are too high to climb. Also the
     /// two shared pieces the moments needed: fixed-door nameplates without a link line (Q5) and the stuck check's
-    /// self-joined wall doors (Issue #81).
+    /// self-joined wall doors (Issue #83).
     /// </summary>
     public class ImpossibleSandboxDataTests
     {

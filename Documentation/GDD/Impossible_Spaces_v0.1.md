@@ -120,7 +120,7 @@
 - 膜：新开关 `AllowSameRoom`，静态重拍 4 次，门里 4–5 层。不是实时的：箱子在走廊里移动时只有"移动刷新"那几面会更新，套娃里更深的几层不会跟着动。
 - **风险：盒投影把台阶"压平"了**。远处看东门的膜，台阶被投影成走廊地板上的几条线（`02_east.png`），站到离门 1.6 m 内才正确（`02_film_near.png`）。Greybox 的平台和墙同色，从顶上往下看也看不出落差（`02_top.png`）。正式美术需要：平台边缘描边 / 不同材质、每层不同颜色的楼层号、灯光分层。
 - 楼层号用的是 Greybox `TextMesh` 标牌，只能单面读；从 4F 往东看是反的。
-- **困死提示误报（Issues #81，已修）**：`StuckDetector` 原来每个房间只算一个站立高度，不知道"从低门出去会从同一房间的高门进来"，开局就弹「这里已经出不去了」。现在同一房间互连的墙门会抬高站立高度（`StuckDetector.SelfLoopStand`，迭代），只影响有同房间互连墙门的关卡。
+- **困死提示误报（Issues #83，已修）**：`StuckDetector` 原来每个房间只算一个站立高度，不知道"从低门出去会从同一房间的高门进来"，开局就弹「这里已经出不去了」。现在同一房间互连的墙门会抬高站立高度（`StuckDetector.SelfLoopStand`，迭代），只影响有同房间互连墙门的关卡。
 
 **截图**：`02_spawn.png`、`02_east.png`、`02_film_near.png`、`02_top.png`。
 
@@ -176,7 +176,7 @@
   - `SandboxImpossible03PlayTests`：`BoxRestsOnTheGlassWall_AndTheRoomIsLevelInside`（箱子贴玻璃停稳；穿门无缝、进 B 后 up = +X、站在 B 的地板上）、`HighExitNeedsTheBox`（没箱子跳不进高门）、`FetchTheSidewaysBox_ClimbOut`（进 B → 推箱子穿门 → 箱子正着落在 A → 跟回 → 推到高门下 → 踩箱子进门 → EXIT）。
 - 截图：Editor Play 模式 + `capture game_view`，全部在 `Screenshots/impossible/`（Screenshots 不入库，路径在本仓库工作区 `~/Dev/NullSpace-impossible/Screenshots/impossible/`）。
 - EditMode：`Tests/EditMode/ImpossibleSandboxDataTests.cs`（三关能解析且在膜视图名单里、其他关卡不在名单里、所有房间在 60 m 掉出半径内、彭罗斯台阶每级都高于跳跃够高、侧躺房间的门 up = −重力）。
-- 原型测试都不允许困死提示（#81 已修）；`SelfLoopStand` 和 `hideFixedDoorLinks` 有 EditMode 单测。
+- 原型测试都不允许困死提示（#83 已修）；`SelfLoopStand` 和 `hideFixedDoorLinks` 有 EditMode 单测。
 - 测试结果数字见提交信息 / 交接消息。
 
 ---
