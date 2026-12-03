@@ -417,10 +417,12 @@ namespace NullSpace.Tests.PlayMode
     }
 
     /// <summary>
-    /// Impossible-space moment 5 (§7.2) on <c>Sandbox_Impossible_05</c>: a partition across corridor C has one opening, a
-    /// standing door joined face-to-face to a standing door in twin corridor K. Walking through it you seem to carry on;
-    /// turn round and K's partition has a second, plain opening beside the one you came through: it leads into K's far
-    /// half (the EXIT), not home. Only the opening you came through leads back.
+    /// Impossible-space moment 5, box version (Documentation/GDD/Impossible_Spaces_v0.1.md §6.1, §7.2) on
+    /// <c>Sandbox_Impossible_05</c>: a partition across corridor C has one opening, a standing door joined face-to-face
+    /// to a standing door in twin corridor K. Through it you seem to carry on; turn round and K's partition has a second,
+    /// plain opening that leads into K's far half, where the box is. The exit is high on C's south wall, so the box must
+    /// go home. Pushed through the gate beside it, it lands in the closet behind C's partition (recoverable); only the
+    /// way you came (the gap, then the gate) takes it to C.
     /// </summary>
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class SandboxImpossible05PlayTests : ImpossibleRobotFixture
@@ -428,6 +430,11 @@ namespace NullSpace.Tests.PlayMode
         protected override string SceneName => "Sandbox_Impossible_05";
 
         static MembraneThroughView View => Object.FindAnyObjectByType<MembraneThroughView>();
+        static MovableBody Box => BoxById("Box_K");
+
+        bool m_Ok = true;
+        string m_Why = "";
+        void Check(bool ok, string why) { m_Ok &= ok; if (!ok) m_Why = why; }
 
         [UnityTest]
         public IEnumerator GateFilmsShowTheTwin()
@@ -450,23 +457,25 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(seamless + 1, Traversal.SeamlessPassCount);
         }
 
+        /// <summary>Through the gate, turn round, back through the plain gap: K's far half, beside the box.</summary>
+        IEnumerator ToTheBox()
+        {
+            yield return ThroughTheGate();
+            int n = Traversal.TraversalCount;
+            yield return Drive(new Vector3(31.75f, 0f, -2f));
+            yield return Drive(new Vector3(28.25f, 0f, 0f));
+            yield return Drive(new Vector3(28.25f, 0f, 3.2f));
+            Assert.AreEqual(n, Traversal.TraversalCount, "a plain gap, no door crossed");
+            Assert.AreEqual("Room_K", RoomName);
+            Assert.Greater(Motor.FeetPosition.z, 2f, "past the partition, in K's far half");
+        }
+
         [UnityTest]
         public IEnumerator TheWayBackLeadsSomewhereElse()
         {
             yield return Load();
-            yield return ThroughTheGate();
-            int n = Traversal.TraversalCount;
-            yield return Drive(new Vector3(31.75f, 0f, -2f));
-
-            // Turn round and go back through the other opening: no door, yet not home.
-            yield return Drive(new Vector3(28.25f, 0f, 0f));
-            yield return Drive(new Vector3(28.25f, 0f, 4.5f));
-            Assert.AreEqual(n, Traversal.TraversalCount, "a plain gap, no door crossed");
-            Assert.AreEqual("Room_K", RoomName);
-            Assert.Greater(Motor.FeetPosition.z, 2f, "past the partition, in K's far half");
-            yield return Drive(new Vector3(28.25f, 0f, 5.5f));
-            yield return WaitUntil(() => Puzzle.State != PuzzleState.Playing, 2f);
-            Assert.AreNotEqual(PuzzleState.Playing, Puzzle.State, "EXIT reached");
+            yield return ToTheBox();
+            Assert.AreEqual("Room_K", Box.Room.RoomId, "the box is in K's far half: you could not see it from home");
         }
 
         [UnityTest]
@@ -479,6 +488,85 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Room_C", RoomName, "the opening you came through leads back");
             Assert.Less(Motor.FeetPosition.z, 2f, "on the spawn side");
             Assert.Less(Motor.transform.forward.z, -0.7f);
+        }
+
+        [UnityTest]
+        public IEnumerator HighExitNeedsTheBox()
+        {
+            yield return Load();
+            yield return Drive(new Vector3(1.75f, 0f, -6.8f));
+            yield return JumpAt(Vector3.back, 2.5f);
+            Assert.AreEqual("Room_C", RoomName, "1.5 m sill is out of reach from the floor");
+        }
+
+        [UnityTest]
+        public IEnumerator BoxThroughTheGateBesideIt_LandsInTheCloset()
+        {
+            yield return Load();
+            yield return ToTheBox();
+            MovableBody box = Box;
+
+            // East to the gate's line, then south through its back face (K_02): out of C's back face, into C's closet.
+            yield return C2AAutoplay.PushTo(Motor, Camera, box, Vector3.right,
+                new Vector3(31.75f, box.transform.position.y, box.transform.position.z), Check);
+            Assert.IsTrue(m_Ok, m_Why);
+            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Vector3.back, Check);
+            Assert.IsTrue(m_Ok, m_Why);
+            var outcome = ObjectPushRobot.Outcome.TimedOut;
+            yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, box, "Socket_K_02", 15f, o => outcome = o);
+            Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, box.Traversal.LastRejection.ToString());
+            Assert.AreEqual("Room_C", box.Room.RoomId);
+            Assert.Greater(box.transform.position.z, 2f, "behind C's partition, not on the spawn side");
+
+            // Not a trap: follow it, get behind it, push it back through the same gate (into K's far half again).
+            yield return CrossDoor(Vector3.back);
+            Assert.AreEqual("Room_C", RoomName);
+            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Vector3.back, Check);
+            Assert.IsTrue(m_Ok, m_Why);
+            outcome = ObjectPushRobot.Outcome.TimedOut;
+            yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, box, "Socket_C_02", 15f, o => outcome = o);
+            Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, box.Traversal.LastRejection.ToString());
+            Assert.AreEqual("Room_K", box.Room.RoomId);
+            Assert.Greater(box.transform.position.z, 2f, "back in K's far half");
+        }
+
+        [UnityTest]
+        public IEnumerator BoxHome_ThroughTheGapThenTheGate()
+        {
+            yield return Load();
+            yield return ToTheBox();
+            MovableBody box = Box;
+
+            // South through the plain gap (no door), east to the gate's line, north through the gate: C, heading south.
+            yield return C2AAutoplay.PushTo(Motor, Camera, box, Vector3.back,
+                new Vector3(box.transform.position.x, box.transform.position.y, -1.5f), Check);
+            Assert.IsTrue(m_Ok, m_Why);
+            Assert.AreEqual("Room_K", box.Room.RoomId, "the gap is not a door");
+            yield return C2AAutoplay.PushTo(Motor, Camera, box, Vector3.right,
+                new Vector3(31.75f, box.transform.position.y, box.transform.position.z), Check);
+            Assert.IsTrue(m_Ok, m_Why);
+            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Vector3.forward, Check);
+            Assert.IsTrue(m_Ok, m_Why);
+            var outcome = ObjectPushRobot.Outcome.TimedOut;
+            yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, box, "Socket_K_01", 15f, o => outcome = o);
+            Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, box.Traversal.LastRejection.ToString());
+            Assert.AreEqual("Room_C", box.Room.RoomId);
+            Assert.Less(box.transform.position.z, 2f, "on the spawn side");
+            yield return CrossDoor(Vector3.forward);
+            Assert.AreEqual("Room_C", RoomName);
+
+            // Against the south wall under the exit, then up.
+            yield return C2AAutoplay.PushTo(Motor, Camera, box, Vector3.back,
+                new Vector3(box.transform.position.x, box.transform.position.y, -7.45f), Check);
+            Assert.IsTrue(m_Ok, m_Why);
+            Vector3 b = box.transform.position;
+            Assert.AreEqual(1.75f, b.x, 0.3f, "lined up with the exit");
+            yield return Drive(new Vector3(b.x, 0f, b.z + 1.5f));
+            yield return CrossDoor(Vector3.back, jump: true);
+            Assert.AreEqual("Room_G", RoomName);
+            yield return Drive(new Vector3(0f, 0f, -31f));
+            yield return WaitUntil(() => Puzzle.State != PuzzleState.Playing, 2f);
+            Assert.AreNotEqual(PuzzleState.Playing, Puzzle.State, "EXIT reached");
         }
     }
 }
