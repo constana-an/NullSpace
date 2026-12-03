@@ -2,7 +2,7 @@
 
 | 字段 | 内容 |
 |---|---|
-| 日期 / 状态 | 2026-12-02。§4 五题**用户已全部选推荐**（见 §4）；美术 A 第 2 轮概念图见 §5，等用户看图。仍未改 `Chapters.json`、未删关卡、未跑 Unity |
+| 日期 / 状态 | **2026-12-03 用户决定：第 1、2 章保留原 Art_v2 美术，§2 / §5 的重做不做**（用户：「还是保留之前的美术吧，我再精进一下玩法，尤其是 impossible 部分」）。§1 的关卡合并不受影响。以下为 2026-12-02 原状态：§4 五题**用户已全部选推荐**（见 §4）；美术 A 第 2 轮概念图见 §5，等用户看图。仍未改 `Chapters.json`、未删关卡、未跑 Unity |
 | 依据 | 用户 2026-12-02 批准的方向：(a) 第 1、2 章合并压缩到 10–12 关；(b) 开头约 30 分钟按第 5 章标准重做美术（Blender 先行） |
 | 读过的设计 | `GDD/Levels_v0.2.md`（01–06）、`GDD/Levels_C1B_v0.1.md`（B 翼）、`GDD/Levels_C2_v0.1.md` + `GDD/c2/Levels_C2_{T,A,B,C,F}_v0.2.md`、`Architecture/ChallengeLevels_Plan.md`、各关 JSON |
 | 美术基准 | 只比第 5 章 Boullée（`ArtBible/Chapter5_Boullee_Direction.md`、`Screenshots/c5_playtest/`） |
