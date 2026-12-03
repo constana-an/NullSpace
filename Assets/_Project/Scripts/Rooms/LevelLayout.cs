@@ -40,6 +40,12 @@ namespace NullSpace.Rooms
         /// </summary>
         public bool objectTraversal;
         /// <summary>
+        /// Impossible_Spaces_v0.1 Q5 (user 2026-12-02): fixed doors' nameplates show only the door name, no "→ target"
+        /// line, so the moment is not given away. Red / fold / cut doors keep their link line. Default false = every
+        /// nameplate shows its link (unchanged).
+        /// </summary>
+        public bool hideFixedDoorLinks;
+        /// <summary>
         /// Ch4 §0: puzzle-state zones. Missing / empty = one implicit zone, exactly the pre-chapter-4 behaviour (no
         /// zone validation, level-wide <see cref="maxActiveFolds"/>).
         /// </summary>
@@ -1137,6 +1143,8 @@ namespace NullSpace.Rooms
         }
 
         public bool IsReconfigurable => string.Equals(kind, DoorKinds.Reconfigurable, StringComparison.OrdinalIgnoreCase);
+        /// <summary>Kind Fixed (also the default when <c>kind</c> is missing).</summary>
+        public bool IsFixed => string.IsNullOrEmpty(kind) || string.Equals(kind, DoorKinds.Fixed, StringComparison.OrdinalIgnoreCase);
         public bool IsFold => string.Equals(kind, DoorKinds.Fold, StringComparison.OrdinalIgnoreCase);
         public bool IsCut => string.Equals(kind, DoorKinds.Cut, StringComparison.OrdinalIgnoreCase);
         /// <summary>
