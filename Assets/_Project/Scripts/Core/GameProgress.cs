@@ -193,6 +193,7 @@ namespace NullSpace.Core
         /// </summary>
         static void Migrate(Data data, bool v1File)
         {
+            MigrateChapterMerge(data);
             bool first = true;
             foreach (ChapterInfo chapter in Chapters.All)
             {
@@ -214,6 +215,83 @@ namespace NullSpace.Core
                 if (!data.chaptersCompleted.Contains(chapter.Id)) allDone = false;
             }
             data.gameCompleted = anyPlayable && allDone;
+        }
+
+        /// <summary>
+        /// Chapter 1 + 2 merge (Ch1_Redo_Proposal §1.2, 2026-12-02): four merged levels replace seven old ones, and
+        /// four levels left the chapter table (their files stay). Table-driven and idempotent: a rule applies only
+        /// while its old level is outside the current table and its new level is inside it, so tests that override the
+        /// table, and saves written after the merge, are untouched. Old records stay in the file (additive format).
+        /// </summary>
+        public static readonly (string Merged, string[] Sources)[] MergedLevels =
+        {
+            ("Level_C1M_05_Parcel", new[] { "Level_C2_T1_Parcel", "Level_C2_T3_Handoff" }),
+            ("Level_C1M_A2_BoxOnly", new[] { "Level_C2_A1_BoxOnly" }),
+            ("Level_C1M_B1_Dump", new[] { "Level_C2_T2_Chute", "Level_C2_B1_Dump" }),
+            ("Level_C1M_C1_Conveyor", new[] { "Level_C2_C1_Conveyor", "Level_C2_C2_DoubleBack" }),
+        };
+
+        /// <summary>Where Continue lands for a saved level that left the table; null = the first level of the chapter
+        /// after the merged chapter (the old chapter 2 finale was the last thing before it).</summary>
+        public static readonly (string Old, string Landing)[] ContinueRedirects =
+        {
+            ("Level_C2_T1_Parcel", "Level_C1M_05_Parcel"),
+            ("Level_C2_T3_Handoff", "Level_C1M_05_Parcel"),
+            ("Level_C2_T2_Chute", "Level_C1M_B1_Dump"),
+            ("Level_C2_B1_Dump", "Level_C1M_B1_Dump"),
+            ("Level_C2_A1_BoxOnly", "Level_C1M_A2_BoxOnly"),
+            ("Level_C2_A2_TwoSizes", "Level_C1M_A2_BoxOnly"),
+            ("Level_C2_C1_Conveyor", "Level_C1M_C1_Conveyor"),
+            ("Level_C2_C2_DoubleBack", "Level_C1M_C1_Conveyor"),
+            // Old chapter 1 wing B ran BurnTheBridge -> TheRelay; the merged wing A runs BurnTheBridge -> BoxOnly.
+            ("Level_C1_B2_TheRelay", "Level_C1M_A2_BoxOnly"),
+            ("Level_C2_F1_Tipping", null),
+            ("Level_C2_F2_SortingOffice", null),
+        };
+
+        /// <summary>The old chapter 2 id; completing it implies the (old) chapter 1, now the merged chapter.</summary>
+        internal const string MergedChapterOldId = "ch2";
+        internal const string MergedChapterId = "ch1";
+
+        static void MigrateChapterMerge(Data data)
+        {
+            ChapterInfo merged = Chapters.ById(MergedChapterId);
+            if (merged == null || Chapters.ById(MergedChapterOldId) != null) return;
+            foreach ((string mergedId, string[] sources) in MergedLevels)
+            {
+                if (Chapters.Of(mergedId) != merged) continue;
+                LevelRecord existing = data.levels.Find(r => r.levelId == mergedId);
+                if (existing?.completed == true) continue;
+                int completions = int.MaxValue;
+                bool all = true;
+                foreach (string source in sources)
+                {
+                    LevelRecord record = data.levels.Find(r => r.levelId == source);
+                    if (Chapters.Of(source) != null || record?.completed != true) { all = false; break; }
+                    completions = Math.Min(completions, Math.Max(1, record.completions));
+                }
+                if (!all) continue;
+                if (existing == null) data.levels.Add(existing = new LevelRecord { levelId = mergedId });
+                // Times and move counts belonged to different rooms: completion carries over, records do not.
+                existing.completed = true;
+                existing.completions = Math.Max(existing.completions, completions);
+            }
+            if (data.chaptersCompleted.Contains(MergedChapterOldId) && !data.chaptersCompleted.Contains(merged.Id))
+                data.chaptersCompleted.Add(merged.Id);
+            foreach ((string old, string landing) in ContinueRedirects)
+            {
+                if (data.currentLevel != old || Chapters.Of(old) != null) continue;
+                if (landing != null)
+                {
+                    if (Chapters.Of(landing) == merged) data.currentLevel = landing;
+                }
+                else
+                {
+                    ChapterInfo next = Chapters.NextChapter(merged);
+                    data.currentLevel = next != null && next.Levels.Count > 0 ? next.Levels[0] : merged.LastFinale;
+                }
+                break;
+            }
         }
 
         static bool AllLevelsCompleted(Data data, ChapterInfo chapter)
@@ -263,6 +341,11 @@ namespace NullSpace.Core
             ChapterInfo chapter = Chapters.ById(chapterId);
             if (chapter == null || !chapter.HasStructure) return false;
             if (IsChapterCompleted(chapter.Id) || IsCompleted(chapter.LastFinale)) return true;
+            // The merged chapter's finale, once reached, stays enterable: chapter 1 saves from before the 1 + 2 merge
+            // reached 06 with one wing; the merged chapter asks for two (Ch1_Redo_Proposal §1.2). Scoped to that
+            // chapter: elsewhere a record alone never opens a finale (ChaptersV2Tests multi-finale gate).
+            if (chapter.Id == MergedChapterId && Chapters.ById(MergedChapterOldId) == null && Record(chapter.Finale) != null)
+                return true;
             if (chapter.Wings.Count == 0 || chapter.WingsRequired == 0)
                 return chapter.Teaching.Count > 0 && IsCompleted(chapter.Teaching[chapter.Teaching.Count - 1]);
             return CompletedWingCount(chapter.Id) >= chapter.WingsRequired;

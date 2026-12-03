@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 
 namespace NullSpace.Tests.PlayMode
 {
-    /// <summary>Levels_v0.2 §6.6–6.10: real input routes, remote power, exterior safety and the ending.</summary>
+    /// <summary>Levels_v0.2 §6.6–6.10 + the chapter 1 + 2 merge box beat (2026-12-02): real input routes, remote power, exterior safety and the ending.</summary>
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class Level06PlayTests : LevelRobotFixture
     {
@@ -22,8 +22,10 @@ namespace NullSpace.Tests.PlayMode
             Z03 = "Socket_Z_03", Z04 = "Socket_Z_04", V01 = "Socket_V_01", O01 = "Socket_O_01";
         const float Skin = 0.01f;
         static Vector3 Z(float x, float y, float z) => new Vector3(-40f + x, y, z);
-        static readonly Vector3 InitialBox = Z(2.5f, 0.5f, 2f);
-        static readonly Vector3 TrayTarget = Z(-2.5f, 0.5f, -2f);
+        /// <summary>Chapter 1 + 2 merge (2026-12-02): the box waits in V (local (-1, 0, -1.6)).</summary>
+        static readonly Vector3 InitialBox = new Vector3(8f, 0.5f, -1.6f);
+        /// <summary>Where the box settles on the flat tray at 180 after dropping out of Z_04 (solver sidecar Z_plate).</summary>
+        static readonly Vector3 TrayTarget = Z(0f, 0.52f, 3.49f);
         static MovableBody Box => GameObject.Find("Objects/Box_01").GetComponent<MovableBody>();
         static RoomShell RoomZ => Graph.RoomOf(Z02);
         static PressurePlate Plate => RoomZ.transform.Find("InteractionPoints/Plate_Z_01").GetComponent<PressurePlate>();
@@ -38,11 +40,12 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(powered, G.IsPowered(O01), "remote O_01 power");
             Assert.AreEqual(powered, Lamp.IsLit, "PowerLamp_Socket_O_01");
             Assert.AreEqual(!powered, Graph.IsMembraneSolid(O01), "O_01 membrane");
-            if (G.PartnerOf(O01) == Z03)
+            string partner = G.PartnerOf(O01);
+            if (partner != null)
             {
-                Assert.AreEqual(powered, G.IsTraversable(Z03), "both linked ends must have power");
-                Assert.AreEqual(!powered, Graph.IsMembraneSolid(Z03),
-                    "regression: remote power must also refresh the partner Z_03 membrane");
+                Assert.AreEqual(powered, G.IsTraversable(partner), "both linked ends must have power");
+                Assert.AreEqual(!powered, Graph.IsMembraneSolid(partner),
+                    "regression: remote power must also refresh the partner's membrane");
             }
         }
 
@@ -94,32 +97,23 @@ namespace NullSpace.Tests.PlayMode
             yield return WalkTo(Z(0f, 0f, -2f), 0.15f);
         }
 
-        IEnumerator VisitVAndReturn(bool boxAlreadyAligned = false)
+        /// <summary>H -> Z, CONNECT Z_03 -> V_01, ROTATE to 180, drop into V, discover the offline O_01.</summary>
+        IEnumerator MainRouteToV()
         {
+            yield return EnterZ();
+            yield return ConnectByInput(Z03, V01);
+            yield return RotateByInput(+1);
+            yield return RotateByInput(+1);
+            Assert.AreEqual(2, RoomZ.QuarterTurns);
+            Assert.AreEqual(DoorClass.FloorHatch, Graph.FrameOf(Z03).Class);
+            Assert.AreEqual(DoorClass.HighWall, Graph.FrameOf(Z04).Class, "at 180 Z_04 is high on the north wall");
+            AssertPower(false);
             int count = Traversal.TraversalCount;
             yield return WalkThrough(Z(0f, 0f, 0f), count + 1, 12f);
             Assert.AreEqual("Room_V", RoomName);
-            yield return WalkTo(new Vector3(9f, 0f, 1.5f), 0.3f);
+            yield return WalkTo(new Vector3(10f, 0f, 1.5f), 0.3f);
             yield return Discover(O01);
             AssertPower(false);
-            yield return WalkThrough(new Vector3(14f, 0f, 0f), count + 2, 12f);
-            Assert.AreEqual("Room_Z", RoomName);
-            // West -> south -> east, never diagonally across the re-armed floor hatch (autoplay step 8).
-            // At 0° pre-push, use the gap between the hatch and the already aligned box's east face.
-            float west = boxAlreadyAligned ? -1.6f : -2.3f;
-            yield return WalkTo(Z(west, 0f, Motor.FeetPosition.z), 0.08f);
-            yield return WalkTo(Z(west, 0f, -2.3f), 0.08f);
-            yield return WalkTo(Z(0f, 0f, -2.3f), 0.15f);
-        }
-
-        IEnumerator MainRouteToReturn()
-        {
-            yield return EnterZ();
-            yield return ConnectByInput(Z02, V01);
-            yield return RotateByInput(+1);
-            Assert.AreEqual(1, RoomZ.QuarterTurns);
-            Assert.AreEqual(DoorClass.FloorHatch, Graph.FrameOf(Z02).Class);
-            yield return VisitVAndReturn();
         }
 
         IEnumerator PushBox(Vector3 axis, Vector3 target)
@@ -138,46 +132,33 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.4f);
             Assert.Less(Mathf.Abs(Vector3.Dot(target - Box.transform.position, axis)), 0.12f,
                 $"push reached {target:F3}; box={Box.transform.position:F3}, feet={Motor.FeetPosition:F3}");
-            // Off-axis drift is measured in the floor plane; riding over a door-frame lip (<= MaxStepOver) is allowed.
-            Vector3 up = -RoomZ.CellGravity.normalized;
             Vector3 off = Vector3.ProjectOnPlane(Box.transform.position - start, axis);
-            // Re-aiming against the box face can nudge it a few cm sideways; the tray leaves +-0.3 m, so 0.1 m is still exact.
-            Assert.Less(Vector3.ProjectOnPlane(off, up).magnitude, 0.1f, "push follows one world axis");
-            Assert.LessOrEqual(Mathf.Abs(Vector3.Dot(off, up)), MovableBody.MaxStepOver + 0.01f, "push never climbs more than a lip");
+            Assert.Less(Vector3.ProjectOnPlane(off, Vector3.up).magnitude, 0.1f, "push follows one world axis");
         }
 
-        IEnumerator AlignBox(float x = -2.5f, float z = -2f, bool clearTray = true)
+        /// <summary>V: CONNECT V_01 -> Z_04, push the box north onto the door axis, then east through V_01 alone.</summary>
+        IEnumerator SendBoxToZ()
         {
-            // South first along x = +2.5 (east of the floor hatch, x <= 1.25 with its frame), then west along z.
-            // The reverse order (west along z = 2, then south) needs the player north of the box at x = -2.5, i.e. in
-            // the 0.9 m strip between the box's north face (z 2.5) and the +90 tray rims (z 3.4) for a 0.7 m capsule;
-            // the robot snagged on the rim corner there (S10B run: stuck 8 s at Z-relative (-1.71, 3.05)).
-            // Same final box pose, same real-input pushes, and the capsule never enters that strip.
-            Vector3 box = Box.transform.position;
-            yield return WalkTo(Z(3.55f, 0f, -2.3f), 0.08f);       // east of the box (east face x 3.0, wall x 4.0)
-            yield return WalkTo(Z(3.55f, 0f, 3.2f), 0.08f);        // north past it; tray rims are only at x -3.5..-1.5
-            yield return WalkTo(new Vector3(box.x, 0f, Z(0f, 0f, 3.2f).z), 0.08f);
-            yield return PushBox(Vector3.back, new Vector3(box.x, 0.5f, z));
-            // Step back north off the box face before going round its east side, rather than sliding along that face.
-            float backZ = Box.transform.position.z + 1.25f;
-            yield return WalkTo(new Vector3(box.x, 0f, backZ), 0.08f);
-            yield return WalkTo(Z(3.55f, 0f, backZ), 0.08f);
-            yield return WalkTo(Z(3.55f, 0f, Box.transform.position.z), 0.08f);
-            yield return PushBox(Vector3.left, Z(x, 0.5f, z));
-            if (!clearTray) yield break;
-            // Back east, out of the tray's landing volume (x -3.5..-1.5) and clear of both central hatches.
-            yield return WalkTo(Z(1.5f, 0f, -2.4f), 0.1f);
+            yield return ConnectByInput(V01, Z04);
+            yield return WalkTo(new Vector3(10f, 0f, -2.6f), 0.08f);
+            yield return WalkTo(new Vector3(8f, 0f, -2.6f), 0.08f);
+            yield return PushBox(Vector3.forward, new Vector3(8f, 0.5f, 0f));
+            yield return WalkTo(new Vector3(6.85f, 0f, Motor.FeetPosition.z), 0.08f);
+            yield return WalkTo(new Vector3(6.85f, 0f, 0f), 0.08f);
+            ObjectPushRobot.Outcome outcome = ObjectPushRobot.Outcome.TimedOut;
+            yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, Box, V01, 15f, o => outcome = o);
+            Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, "box through V_01: " + Box.Traversal.LastRejection);
+            Assert.AreSame(RoomZ, Box.Room);
+            Assert.AreEqual("Room_V", RoomName, "the player stays in V");
         }
 
         IEnumerator LandTray()
         {
-            yield return RotateByInput(+1);
-            Assert.AreEqual(2, RoomZ.QuarterTurns);
-            yield return WaitUntil(() => Box.IsGrounded && Plate.IsPressed, 3f);
+            yield return WaitUntil(() => Box.IsGrounded && Plate.IsPressed, 4f);
             yield return WaitSeconds(0.15f); // pressure-plate debounce is 0.1 s; no frame-count assumptions
             AssertPower(true);
-            Assert.Less(Vector3.Distance(TrayTarget, Box.transform.position), 0.15f, "box stays in the tray");
-            Assert.AreEqual(DoorClass.FloorHatch, Graph.FrameOf(Z03).Class);
+            Assert.Less(Vector3.Distance(TrayTarget, Box.transform.position), 0.15f, "box rests in the tray");
+            Assert.AreEqual(2, RoomZ.QuarterTurns);
         }
 
         IEnumerator ReachOutside()
@@ -188,10 +169,11 @@ namespace NullSpace.Tests.PlayMode
             Traversal.Traversed += Arrived;
             try
             {
-                yield return WalkThrough(Z(0f, 0f, 0f), before + 1, 12f);
+                yield return WalkThrough(new Vector3(14f, 0f, 0f), before + 1, 12f);
             }
             finally { Traversal.Traversed -= Arrived; }
-            Assert.AreEqual(Z03, source);
+            yield return WaitUntil(() => !Traversal.IsTransitioning && Motor.IsGrounded, 3f);
+            Assert.AreEqual(V01, source);
             Assert.AreEqual(O01, target);
             Assert.AreEqual("Room_O", RoomName);
             Assert.Greater(Vector3.Dot(Motor.Up, Vector3.right), 0.999f, "arrival up = +X");
@@ -202,10 +184,12 @@ namespace NullSpace.Tests.PlayMode
 
         IEnumerator MainRouteToOutside()
         {
-            yield return MainRouteToReturn();
-            yield return ConnectByInput(Z03, O01);
-            yield return AlignBox();
+            yield return MainRouteToV();
+            yield return SendBoxToZ();
             yield return LandTray();
+            yield return WalkTo(new Vector3(10f, 0f, 0f), 0.15f);
+            yield return ConnectByInput(V01, O01);
+            AssertPower(true);
             yield return ReachOutside();
         }
 
@@ -396,141 +380,39 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Alternative1_PushAtZero_ThenPlus90And180_ReachesOutside_ThenReset()
+        public IEnumerator WrongRoute_EmptyTray_O01StaysOffline_DoorOutCannotBeWalked_ThenReset()
         {
-            yield return EnterZ();
-            yield return AlignBox();
-            Assert.AreEqual(0, RoomZ.QuarterTurns, "box pushed before any rotation");
+            // The pre-merge route ended at Z_03 -> O_01 with the box already in Z; now the box starts in V and
+            // the tray is empty when the player first reaches V. Going out without the box must not work.
+            yield return MainRouteToV();
+            yield return WalkTo(new Vector3(10f, 0f, 0f), 0.15f);
+            yield return ConnectByInput(V01, O01);
             AssertPower(false);
-            yield return ConnectByInput(Z02, V01);
-            yield return RotateByInput(+1);
-            AssertPower(false);
-            yield return VisitVAndReturn(boxAlreadyAligned: true);
-            yield return ConnectByInput(Z03, O01);
+            Assert.IsFalse(G.IsTraversable(V01));
+            Assert.IsTrue(Graph.IsMembraneSolid(V01), "offline partner seals V_01");
+            int count = Traversal.TraversalCount;
+            FaceToward(new Vector3(14f, 0f, 0f));
+            Press(m_Keyboard.wKey);
+            yield return WaitSeconds(1.5f);
+            Release(m_Keyboard.wKey);
+            Assert.AreEqual(count, Traversal.TraversalCount, "walking into the sealed door goes nowhere");
+            Assert.AreEqual("Room_V", RoomName);
+            yield return ResetAndAssertInitial();
+        }
+
+        [UnityTest]
+        public IEnumerator BoxBeat_BoxThroughV01DropsOntoTray_ThenReset_ReturnsBoxToV()
+        {
+            yield return MainRouteToV();
+            yield return SendBoxToZ();
             yield return LandTray();
-            yield return ReachOutside();
-            yield return ResetAndAssertInitial();
-        }
-
-        [UnityTest]
-        public IEnumerator Alternative2_ConnectZ04ToV_VisitAtMinus90_RejoinsMainRoute_ThenReset()
-        {
-            yield return EnterZ();
-            yield return ConnectByInput(Z04, V01);
-            yield return RotateByInput(-1);
-            Assert.AreEqual(3, RoomZ.QuarterTurns);
-            Assert.AreEqual(DoorClass.FloorHatch, Graph.FrameOf(Z04).Class);
-            yield return VisitVAndReturn();
-            yield return RotateByInput(+1);
-            yield return RotateByInput(+1);
-            Assert.AreEqual(1, RoomZ.QuarterTurns);
-            yield return ConnectByInput(Z03, O01);
-            yield return AlignBox();
-            yield return LandTray();
-            yield return ReachOutside();
-            yield return ResetAndAssertInitial();
-        }
-
-        [UnityTest]
-        public IEnumerator Trap1_ReusingZ02_IsOfflineAt90_AndHighWallWhenPoweredAt180_ThenReset()
-        {
-            yield return MainRouteToReturn();
-            yield return ConnectByInput(Z02, O01);
-            Assert.AreEqual(DoorClass.FloorHatch, Graph.FrameOf(Z02).Class);
-            AssertPower(false);
-            Assert.IsFalse(G.IsTraversable(Z02));
-            Assert.IsTrue(Graph.IsMembraneSolid(Z02), "offline partner seals the source hatch");
-            yield return WalkTo(Z(0f, 0f, 0f), 0.1f);
-            yield return Tap(m_Keyboard.spaceKey);
-            yield return WaitSeconds(1.2f);
-            Assert.AreEqual(3, Traversal.TraversalCount, "standing/jumping on the offline hatch cannot depart");
-            Assert.AreEqual("Room_Z", RoomName);
-            yield return WalkTo(Z(0f, 0f, -2.3f), 0.15f);
-            yield return AlignBox();
-            yield return LandTray();
-            Assert.AreEqual(DoorClass.HighWall, Graph.FrameOf(Z02).Class, "powered but no longer reachable for departure");
-            Assert.Greater(Graph.FrameOf(Z02).Threshold, DoorTraversalSolver.MaxReachableThreshold);
-            Assert.AreEqual(3, Traversal.TraversalCount);
-            yield return ResetAndAssertInitial();
-        }
-
-        [UnityTest]
-        public IEnumerator Trap2_MisalignedBox_Rejects180WithObjectBlocked_ThenReset()
-        {
-            yield return EnterZ();
-            yield return RotateByInput(+1);
-            yield return AlignBox(x: -1.8f); // overlaps the future tray's east rim
-            Vector3 boxPosition = Box.transform.position, roomPosition = RoomZ.transform.position;
-            Quaternion boxRotation = Box.transform.rotation, roomRotation = RoomZ.transform.rotation;
-            int turns = Rotation.CompletedRotations;
-            var transaction = RoomRotationTransaction.Begin(RoomZ, RotationAxis.X, +1);
-            Assert.AreEqual(RotationTransactionState.Rejected, transaction.State);
-            Assert.AreEqual(RotationRejection.ObjectBlocked, transaction.Rejection);
-            Assert.AreSame(Box, transaction.BlockingPassenger);
-            yield return Tap(m_Keyboard.qKey);
-            Assert.AreEqual(RotateMode.Preview, Rotation.Mode);
-            Assert.AreEqual(-1, Rotation.Direction, "preview only permits returning to zero");
-            yield return Tap(m_Keyboard.dKey);
-            Assert.AreEqual(RotationRejection.ObjectBlocked, Rotation.LastRejection);
-            Assert.AreSame(Box, Rotation.LastBlocker);
-            Assert.AreEqual(turns, Rotation.CompletedRotations);
-            Assert.AreEqual(1, RoomZ.QuarterTurns);
-            Assert.AreEqual(roomPosition, RoomZ.transform.position);
-            Assert.Less(Quaternion.Angle(roomRotation, RoomZ.transform.rotation), 0.01f);
-            Assert.LessOrEqual(Vector3.Distance(boxPosition, Box.transform.position), Skin);
-            Assert.Less(Quaternion.Angle(boxRotation, Box.transform.rotation), 0.01f);
-            Assert.IsNull(RoomZ.ActiveTransaction);
-            Assert.IsFalse(Box.InStasis);
-            AssertPower(false);
-            yield return ResetAndAssertInitial();
-        }
-
-        [UnityTest]
-        public IEnumerator Trap4_PushBoxIntoZ01Exit_H01ReportsExitBlocked_ThenReset()
-        {
-            yield return EnterZ();
-            yield return AlignBox(x: 0f, z: -3.3f, clearTray: false);
-            Assert.AreEqual(0, RoomZ.QuarterTurns);
-            Assert.That(Box.transform.position.x + 40f, Is.InRange(-0.12f, 0.12f));
-            Assert.That(Box.transform.position.z, Is.InRange(-4f, -3f));
-            // Arrange the return attempt in H; the box was pushed with real input. Only the H->Z crossing
-            // is under test here, so no synthetic move is used to bypass its exit-volume validation.
-            Motor.Teleport(new Vector3(0f, 0f, 2.5f), Quaternion.identity);
-            Traversal.ResetState();
-            yield return WaitSeconds(0.2f);
-            Assert.AreEqual("Room_H", RoomName, $"after teleport: center={Motor.transform.position:F2} up={Motor.transform.up:F2}");
-            string blockedAt = null;
-            void Blocked(string id) { blockedAt = id; }
-            int before = Traversal.TraversalCount;
-            Traversal.Blocked += Blocked;
-            try
-            {
-                FaceToward(new Vector3(0f, 0f, 6f));
-                Press(m_Keyboard.wKey);
-                yield return WaitUntil(() => blockedAt != null, 3f);
-                Release(m_Keyboard.wKey);
-                Assert.AreEqual(Z01, blockedAt, "Blocked event is emitted only for ExitBlocked");
-                Assert.AreEqual(before, Traversal.TraversalCount);
-                Assert.IsFalse(Traversal.IsTransitioning);
-                // At the moment of the rejection the capsule centre is in the doorway (inside the wall), where
-                // PlayerRoom is none; the traversal's own lookup uses a 0.6 m margin. Give the push-back a moment.
-                yield return WaitSeconds(0.5f);
-                Assert.AreEqual("Room_H", Graph.FindRoomContaining(Motor.transform.position, 0.6f)?.RoomId);
-                StringAssert.Contains("EXIT BLOCKED BY A BOX AT Z-1", Hud.ToastText); // the pushed box (2026-11-19)
-                StringAssert.Contains("target=Z_01 result=blocked", Log.LastLine);
-            }
-            finally
-            {
-                Release(m_Keyboard.wKey);
-                Traversal.Blocked -= Blocked;
-            }
             yield return ResetAndAssertInitial();
         }
 
         [UnityTest]
         public IEnumerator Sightlines_HCannotDiscoverOutside_VNorthWindowDiscoversOfflineDoor_ThenReset()
         {
-            yield return MainRouteToReturn(); // asserts H occlusion, V_01 through glass, O_01 from V
+            yield return MainRouteToV(); // asserts H occlusion, V_01 through glass, O_01 from V
             Assert.IsTrue(G.Socket(O01).IsDiscovered);
             AssertPower(false);
             yield return Tap(m_Keyboard.tabKey);
@@ -542,14 +424,14 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator RemotePower_LightsOutsideLamp_OpensPartnerZ03Membrane_ThenReset()
+        public IEnumerator RemotePower_BoxOnTrayLightsOutsideLamp_ConnectingOpensBothMembranes_ThenReset()
         {
-            yield return MainRouteToReturn();
-            yield return ConnectByInput(Z03, O01);
-            AssertPower(false);
-            Assert.IsTrue(Graph.IsMembraneSolid(Z03));
-            yield return AlignBox();
-            yield return LandTray(); // waits >=0.15 s; asserts lamp and both membranes in addition to graph power
+            yield return MainRouteToV();
+            yield return SendBoxToZ();
+            yield return LandTray(); // O_01 powered while unconnected: lamp lit, its membrane open
+            yield return WalkTo(new Vector3(10f, 0f, 0f), 0.15f);
+            yield return ConnectByInput(V01, O01);
+            AssertPower(true); // partner V_01 traversable and open
             yield return ResetAndAssertInitial();
         }
 

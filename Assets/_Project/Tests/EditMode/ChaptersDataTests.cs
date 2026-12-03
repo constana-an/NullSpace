@@ -136,13 +136,16 @@ namespace NullSpace.Tests.EditMode
             Chapters.OverrideForTests(null);
             Assert.DoesNotThrow(ChaptersValidation.Validate);
             var table = Chapters.Parse(File.ReadAllText(ChaptersValidation.ChaptersPath));
-            CollectionAssert.AreEquivalent(new[] { "ch1", "ch2", "ch3", "ch4", "ch5" }, table.Keys);
-            CollectionAssert.AreEqual(new[] { "ch1", "ch2", "ch3", "ch4", "ch5" }, Chapters.All.Select(c => c.Id));
+            // ch2 merged into ch1 on 2026-12-02 (Ch1_Redo_Proposal §1.2); chapter ids stay, displayed numbers shift
+            CollectionAssert.AreEquivalent(new[] { "ch1", "ch3", "ch4", "ch5" }, table.Keys);
+            CollectionAssert.AreEqual(new[] { "ch1", "ch3", "ch4", "ch5" }, Chapters.All.Select(c => c.Id));
             CollectionAssert.AreEqual(OriginalLevels, table["ch1"].Levels.Where(OriginalLevels.Contains));
             CollectionAssert.AreEqual(Chapters.All.Where(c => c.IsPlayable).SelectMany(c => c.Levels), LevelSequence.Levels);
             Assert.AreEqual(LevelSequence.Levels.Count, LevelSequence.Levels.Distinct().Count());
             Assert.IsTrue(table["ch1"].IsPlayable);
-            Assert.IsTrue(table["ch2"].IsPlayable, "ch2 published 2026-11-11");
+            Assert.AreEqual(12, table["ch1"].Levels.Count, "merged chapter 1: teaching 6, wings 2 + 2 + 1, finale");
+            Assert.AreEqual(2, table["ch1"].WingsRequired);
+            Assert.AreEqual(2, Chapters.NumberOf(table["ch3"]), "the comic chapter is shown as chapter 2");
             // ch3 published 2026-11-13 as a linear list; structured 2026-11-14 once its finale F1-F3 existed
             Assert.IsTrue(table["ch3"].IsPlayable, "ch3 published 2026-11-13");
             Assert.IsTrue(table["ch3"].HasStructure, "ch3 = teaching, wings A / B / C, 3-level finale");

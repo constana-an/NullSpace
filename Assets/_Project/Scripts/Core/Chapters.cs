@@ -215,6 +215,15 @@ namespace NullSpace.Core
             return 0;
         }
 
+        /// <summary>
+        /// The number in the chapter's id ("ch3" -> 3; 0 when the id has none). Ids are stable while positions shift
+        /// (chapters 1 + 2 merged on 2026-12-02, so "ch3" is now shown as chapter 2): per-chapter looks (accent colour,
+        /// menu backdrop, outro framing, lower thirds) key on this; displayed numbers use <see cref="NumberOf"/>.
+        /// </summary>
+        public static int LookNumberOf(ChapterInfo chapter) =>
+            chapter != null && chapter.Id != null && chapter.Id.StartsWith("ch")
+            && int.TryParse(chapter.Id.Substring(2), out int n) ? n : 0;
+
         /// <summary>0-based position of <paramref name="levelId"/> inside its chapter; -1 outside every chapter.</summary>
         public static int IndexInChapter(string levelId)
         {

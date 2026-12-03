@@ -9,8 +9,14 @@ namespace NullSpace.Puzzles
     /// <summary>Chapter-2 wing C: motor pushes, real gaze discovery and the player-facing CONNECT controller.</summary>
     public abstract class C2CAutoplay : AutoplayRunner
     {
-        protected MovableBody Box => MovableBody.All.SingleOrDefault(b => b.Id == (LevelId == LevelC2C1Autoplay.Id ? "Box_L" : "Box_H"));
-        protected PressurePlate Plate => FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single();
+        /// <summary>The box the current step works on; null = the level's only box (merged 1-C1 switches it).</summary>
+        protected string ActiveBox;
+        /// <summary>The plate the current step watches; null = the level's only plate.</summary>
+        protected string ActivePlate;
+        protected MovableBody Box => MovableBody.All.SingleOrDefault(b => b.Id == (ActiveBox ?? (LevelId == LevelC2C1Autoplay.Id ? "Box_L" : "Box_H")));
+        protected PressurePlate Plate => ActivePlate == null
+            ? FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single()
+            : FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single(p => p.Id == ActivePlate);
 
         protected IEnumerator Go(Vector3 feet, float tolerance = 0.08f)
         {

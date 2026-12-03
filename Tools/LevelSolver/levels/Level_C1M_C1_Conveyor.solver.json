@@ -1,0 +1,401 @@
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_L": {
+      "start": "east_start",
+      "spots": {
+        "east_start": {
+          "room": "Room_L",
+          "center": [
+            3,
+            0.5,
+            0
+          ]
+        },
+        "east_exit": {
+          "room": "Room_L",
+          "center": [
+            5.49,
+            0.5,
+            0
+          ]
+        },
+        "east_nudge": {
+          "room": "Room_L",
+          "center": [
+            4.49,
+            0.5,
+            0
+          ]
+        },
+        "east_clear": {
+          "room": "Room_L",
+          "center": [
+            5.49,
+            0.5,
+            -2.6
+          ]
+        },
+        "west_exit": {
+          "room": "Room_L",
+          "center": [
+            -5.49,
+            0.5,
+            0
+          ]
+        },
+        "west_nudge": {
+          "room": "Room_L",
+          "center": [
+            -4.49,
+            0.5,
+            0
+          ]
+        },
+        "plate": {
+          "room": "Room_L",
+          "center": [
+            -5.49,
+            0.52,
+            2.6
+          ],
+          "plates": [
+            "Plate_L"
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "to": "east_nudge",
+          "from": "east_start",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "to": "east_start",
+          "from": "east_nudge",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "to": "east_exit",
+          "from": "east_nudge",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "to": "east_clear",
+          "from": "east_exit",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "to": "east_exit",
+          "from": "east_clear",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "to": "west_exit",
+          "from": "west_nudge",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "to": "plate",
+          "from": "west_exit",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "to": "west_exit",
+          "from": "plate",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "from": "east_start",
+          "via": "Socket_L_E",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "from": "east_nudge",
+          "via": "Socket_L_E",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "from": "east_exit",
+          "via": "Socket_L_E",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "from": "west_exit",
+          "via": "Socket_L_W",
+          "playerSpots": [
+            "L_clear"
+          ]
+        },
+        {
+          "from": "west_nudge",
+          "via": "Socket_L_W",
+          "playerSpots": [
+            "L_clear"
+          ]
+        }
+      ]
+    },
+    "Box_H": {
+      "start": "east_start",
+      "spots": {
+        "east_start": {
+          "room": "Room_H",
+          "center": [
+            3,
+            0.5,
+            0
+          ]
+        },
+        "over_bad": {
+          "room": "Room_H",
+          "center": [
+            3,
+            0.5,
+            -3
+          ]
+        },
+        "plate": {
+          "room": "Room_H",
+          "center": [
+            -5.49,
+            0.52,
+            0
+          ],
+          "plates": [
+            "Plate_H"
+          ]
+        },
+        "west_clear": {
+          "room": "Room_H",
+          "center": [
+            -5.49,
+            0.5,
+            2.6
+          ]
+        },
+        "D_floor": {
+          "room": "Room_D",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "east_start",
+          "via": "Socket_H_r",
+          "playerSpots": [
+            "H_clear"
+          ]
+        },
+        {
+          "from": "east_start",
+          "to": "over_bad",
+          "playerSpots": [
+            "H_clear"
+          ]
+        },
+        {
+          "from": "plate",
+          "to": "west_clear",
+          "playerSpots": [
+            "H_clear"
+          ]
+        },
+        {
+          "from": "west_clear",
+          "to": "plate",
+          "playerSpots": [
+            "H_clear"
+          ]
+        }
+      ]
+    }
+  },
+  "playerSpots": {
+    "L_clear": {
+      "room": "Room_L",
+      "center": [
+        2,
+        0.9,
+        -2
+      ]
+    },
+    "L_E_land": {
+      "room": "Room_L",
+      "center": [
+        5.5,
+        0.9,
+        0
+      ]
+    },
+    "L_W_land": {
+      "room": "Room_L",
+      "center": [
+        -5.5,
+        0.9,
+        0
+      ]
+    },
+    "L_gate_land": {
+      "room": "Room_L",
+      "center": [
+        3,
+        0.9,
+        5.5
+      ]
+    },
+    "H_clear": {
+      "room": "Room_H",
+      "center": [
+        2,
+        0.9,
+        -1
+      ]
+    },
+    "H_E_land": {
+      "room": "Room_H",
+      "center": [
+        5.5,
+        0.9,
+        0
+      ]
+    },
+    "H_W_clear": {
+      "room": "Room_H",
+      "center": [
+        -4,
+        0.9,
+        -1.6
+      ]
+    },
+    "H_bad_clear": {
+      "room": "Room_H",
+      "center": [
+        3,
+        0.9,
+        -1.4
+      ]
+    },
+    "X_land": {
+      "room": "Room_X",
+      "center": [
+        3.5,
+        0.9,
+        0
+      ]
+    },
+    "D_clear": {
+      "room": "Room_D",
+      "center": [
+        1.6,
+        0.9,
+        1.6
+      ]
+    },
+    "H_in_land": {
+      "room": "Room_H",
+      "center": [
+        -3,
+        0.9,
+        -5.5
+      ]
+    }
+  },
+  "playerStart": "L_clear",
+  "playerArrivals": {
+    "Socket_L_E": "L_E_land",
+    "Socket_L_W": "L_W_land",
+    "Socket_L_exit": "L_gate_land",
+    "Socket_H_r": "H_E_land",
+    "Socket_H_r2": "H_W_clear",
+    "Socket_H_bad": "H_bad_clear",
+    "Socket_X_r": "X_land",
+    "Socket_D_c": "D_clear",
+    "Socket_H_in": "H_in_land"
+  },
+  "playerMoves": [
+    {
+      "from": "L_clear",
+      "to": "L_E_land"
+    },
+    {
+      "from": "L_E_land",
+      "to": "L_clear"
+    },
+    {
+      "from": "L_clear",
+      "to": "L_W_land"
+    },
+    {
+      "from": "L_W_land",
+      "to": "L_clear"
+    },
+    {
+      "from": "L_clear",
+      "to": "L_gate_land"
+    },
+    {
+      "from": "L_gate_land",
+      "to": "L_clear"
+    },
+    {
+      "from": "H_clear",
+      "to": "H_E_land"
+    },
+    {
+      "from": "H_E_land",
+      "to": "H_clear"
+    },
+    {
+      "from": "H_clear",
+      "to": "H_W_clear"
+    },
+    {
+      "from": "H_W_clear",
+      "to": "H_clear"
+    },
+    {
+      "from": "H_clear",
+      "to": "H_bad_clear"
+    },
+    {
+      "from": "H_bad_clear",
+      "to": "H_clear"
+    },
+    {
+      "from": "H_in_land",
+      "to": "H_clear"
+    },
+    {
+      "from": "H_clear",
+      "to": "H_in_land"
+    }
+  ],
+  "notes": "翼 C1 = 2-C1 CONVEYOR（L 南移 20 m，出口 L_exit ↔ H 南墙 H_in，Plate_L 供电）+ 2-C2 DOUBLE BACK（H/X/D 原样）。\nC1: Box centres are room-relative world axes. Local paths are directed pushes, not pulls. Plate spot rests 0.02 m on the tray rim; the 0.8 m sensing square overlaps the 1 m crate. No edge crosses the ridge. Follow-through nudge spots represent the first runtime 1.0 m inward displacement. Player anchors certify exit occupancy only; walking and pushing stances require robot validation.\nC2: H floor is world y=4. Receiving H_r2 has a 3 m sill: mapped box arrival (-5.49,3.5,0), settled at (-5.49,0.52,0) on the thin tray rim. High-sill and ceiling player arrivals include stepping clear and landing at the declared anchor; trajectories and source-side walking are not simulated. D is a fixed ceiling-only drop with no plate and no return route, independent of CONNECT. over_bad is transient: automatic H_bad->D_c occurs in the same push action. Plate membership uses collider overlap of the 1 m crate with the 0.8 m sensing square. No box push edge crosses the ridge."
+}

@@ -27,16 +27,31 @@
     },
     {
       "levelId": "Level_06_Outside",
-      "parMoves": 4,
+      "parMoves": 5,
       "source": "autoplay"
     },
     {
-      "levelId": "Level_C1_B1_BurnTheBridge",
-      "parMoves": 3,
+      "levelId": "Level_C1M_05_Parcel",
+      "parMoves": 2,
       "source": "solver"
     },
     {
-      "levelId": "Level_C1_B2_TheRelay",
+      "levelId": "Level_C1M_A2_BoxOnly",
+      "parMoves": 1,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C1M_B1_Dump",
+      "parMoves": 1,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C1M_C1_Conveyor",
+      "parMoves": 2,
+      "source": "solver"
+    },
+    {
+      "levelId": "Level_C1_B1_BurnTheBridge",
       "parMoves": 3,
       "source": "solver"
     },

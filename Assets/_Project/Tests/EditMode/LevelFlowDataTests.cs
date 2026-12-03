@@ -169,7 +169,11 @@ namespace NullSpace.Tests.EditMode
             Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_04_Gravity"));
             GameProgress.Current.MarkCompleted("Level_04_Gravity", 12f);
             GameProgress.Reload();
-            Assert.AreEqual("Level_05_Recursion", GameProgress.Current.CurrentLevel, "04 unlocks 05 for Continue");
+            Assert.AreEqual("Level_C1M_05_Parcel", GameProgress.Current.CurrentLevel, "04 unlocks 1-05 PARCEL for Continue");
+            Assert.IsFalse(GameProgress.Current.IsUnlocked("Level_05_Recursion"));
+            GameProgress.Current.MarkCompleted("Level_C1M_05_Parcel", 14f);
+            GameProgress.Reload();
+            Assert.AreEqual("Level_05_Recursion", GameProgress.Current.CurrentLevel, "PARCEL unlocks 05 for Continue");
             Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_05_Recursion"));
             Assert.IsFalse(GameProgress.Current.IsCompleted("Level_05_Recursion"));
             GameProgress.Current.MarkCompleted("Level_05_Recursion", 15f);
@@ -196,6 +200,12 @@ namespace NullSpace.Tests.EditMode
             GameProgress.Reload();
             Assert.AreEqual(wingB.Levels[1], GameProgress.Current.CurrentLevel, "wing end waits for selection");
             Assert.IsTrue(GameProgress.Current.IsWingCompleted(chapter.Id, wingB.Id));
+            Assert.IsFalse(GameProgress.Current.IsUnlocked(chapter.Finale), "merged chapter: two wings of three");
+            WingInfo wingC = chapter.Wings.Single(w => w.Id == "w_c");
+            Assert.IsTrue(GameProgress.Current.IsUnlocked(wingC.Levels[0]));
+            GameProgress.Current.MarkCompleted(wingC.Levels[0], 19f);
+            GameProgress.Reload();
+            Assert.IsTrue(GameProgress.Current.IsWingCompleted(chapter.Id, wingC.Id));
             Assert.IsTrue(GameProgress.Current.IsUnlocked(chapter.Finale));
             Assert.IsFalse(GameProgress.Current.IsCompleted(chapter.Finale));
             GameProgress.Current.MarkReached(chapter.Finale);
@@ -234,7 +244,9 @@ namespace NullSpace.Tests.EditMode
         {
             Assert.AreEqual("Level_02_Rotation", LevelSequence.Next("Level_01_Entry"));
             Assert.AreEqual("Level_04_Gravity", LevelSequence.Next("Level_03_Connection"));
-            Assert.AreEqual("Level_05_Recursion", LevelSequence.Next("Level_04_Gravity"));
+            // 2026-12-02 merge: 1-05 PARCEL sits between 04 and 05 (shown as 1-06)
+            Assert.AreEqual("Level_C1M_05_Parcel", LevelSequence.Next("Level_04_Gravity"));
+            Assert.AreEqual("Level_05_Recursion", LevelSequence.Next("Level_C1M_05_Parcel"));
             ChapterInfo chapter = Chapters.Of("Level_05_Recursion");
             WingInfo wingB = chapter.Wings.Single(w => w.Id == "w_b");
             Assert.AreEqual("Level_C1_B1_BurnTheBridge", LevelSequence.Next("Level_05_Recursion"));
@@ -242,12 +254,14 @@ namespace NullSpace.Tests.EditMode
                 .Concat(new[] { chapter.Finale }), chapter.Levels);
             CollectionAssert.AreEqual(Chapters.All.Where(c => c.IsPlayable).SelectMany(c => c.Levels), LevelSequence.Levels);
             Assert.AreEqual(wingB.Levels[1], LevelSequence.Next(wingB.Levels[0]));
-            Assert.AreEqual(chapter.Finale, LevelSequence.Next(wingB.Levels[1]));
+            Assert.AreEqual(chapter.Wings[2].Levels[0], LevelSequence.Next(wingB.Levels[1]), "flat order: wing B, then wing C");
+            Assert.AreEqual(chapter.Finale, LevelSequence.Next(chapter.Wings[2].Levels.Last()));
             Assert.AreEqual("1-F", LevelSequence.DisplayNumber(chapter.Finale));
             Assert.IsNull(LevelSequence.Next("Prototype_01"));
             Assert.AreEqual("03", LevelSequence.Number("Level_03_Connection"));
             Assert.AreEqual("04", LevelSequence.Number("Level_04_Gravity"));
-            Assert.AreEqual("05", LevelSequence.Number("Level_05_Recursion"));
+            Assert.AreEqual("05", LevelSequence.Number("Level_C1M_05_Parcel"));
+            Assert.AreEqual("06", LevelSequence.Number("Level_05_Recursion"));
             Assert.IsFalse(LevelSequence.IsLast("Level_03_Connection"));
             Assert.IsFalse(LevelSequence.IsLast("Level_04_Gravity"));
             for (int i = 0; i < LevelSequence.Levels.Count; i++)

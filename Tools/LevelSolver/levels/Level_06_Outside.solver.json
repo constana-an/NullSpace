@@ -1,0 +1,144 @@
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_01": {
+      "start": "V_start",
+      "spots": {
+        "V_start": {
+          "room": "Room_V",
+          "center": [
+            -1,
+            0.5,
+            -1.6
+          ]
+        },
+        "V_aim": {
+          "room": "Room_V",
+          "center": [
+            -1,
+            0.5,
+            0
+          ]
+        },
+        "Z_plate": {
+          "room": "Room_Z",
+          "center": [
+            0,
+            0.52,
+            3.49
+          ],
+          "plates": [
+            "Plate_Z_01"
+          ]
+        },
+        "Z_hatch_s": {
+          "room": "Room_Z",
+          "center": [
+            0.0,
+            0.5,
+            -0.6
+          ]
+        },
+        "Z_hatch_n": {
+          "room": "Room_Z",
+          "center": [
+            0.0,
+            0.5,
+            0.6
+          ]
+        },
+        "Z_north": {
+          "room": "Room_Z",
+          "center": [
+            0.0,
+            0.5,
+            3.49
+          ]
+        },
+        "Z_ledge_s": {
+          "room": "Room_Z",
+          "center": [
+            0.0,
+            2.3,
+            -3.49
+          ]
+        },
+        "Z_south": {
+          "room": "Room_Z",
+          "center": [
+            0.0,
+            0.5,
+            -3.49
+          ]
+        },
+        "V_door": {
+          "room": "Room_V",
+          "center": [
+            2.49,
+            0.5,
+            0.0
+          ]
+        },
+        "H_door": {
+          "room": "Room_H",
+          "center": [
+            0.0,
+            0.5,
+            3.49
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "V_start",
+          "to": "V_aim"
+        },
+        {
+          "from": "V_aim",
+          "to": "V_start"
+        },
+        {
+          "from": "V_aim",
+          "via": "Socket_V_01"
+        },
+        {
+          "from": "V_door",
+          "via": "Socket_V_01"
+        },
+        {
+          "from": "Z_hatch_n",
+          "to": "Z_plate",
+          "poses": {
+            "Room_Z": [
+              4
+            ]
+          }
+        },
+        {
+          "from": "Z_hatch_n",
+          "to": "Z_north",
+          "poses": {
+            "Room_Z": [
+              0,
+              1,
+              11
+            ]
+          }
+        },
+        {
+          "from": "Z_hatch_s",
+          "to": "Z_hatch_n"
+        },
+        {
+          "from": "Z_hatch_n",
+          "to": "Z_hatch_s"
+        },
+        {
+          "from": "Z_hatch_s",
+          "to": "Z_south"
+        }
+      ]
+    }
+  },
+  "notes": "06 箱子穿门拍子：箱子从观景台 V 经 V_01 送进 Z；180° 时 Z_04 在北墙高处，箱子落到北墙下的平托盘（盘沿上 y=0.52）。 求解用 Documentation/GDD/c1m/Level_06_Outside.json 变体（外部房换成普通房、O_01 预发现、Z_02 只许人：避开箱子在 Z_02↔Z_04 地/顶舱口间无限下落的模型限制）。Z 内推行只声明 180°（姿态 4）的南北一条线和其他姿态把北墙下的箱子推离托盘落点；其余落点无推行边，按死状态计（保守）。 Z 内只声明 x=0 一条南北线：中间两点可来回推；推到南/北墙脚（z=±3.49）后箱子贴墙，只能沿墙推，不能再推离墙（无反向边）。180°（姿态 4）推到北墙脚 = 落在托盘盘沿上（Z_plate）。"
+}

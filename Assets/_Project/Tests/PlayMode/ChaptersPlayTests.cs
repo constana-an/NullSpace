@@ -137,8 +137,8 @@ namespace NullSpace.Tests.PlayMode
         [UnityTest]
         public IEnumerator Menu_ShowsTheBackdropOfTheSavedChapter_StrippedOfGameplay()
         {
-            // no save, and chapters 1–2 (Art_v2): the built-in hall
-            foreach (string level in new[] { null, "Level_C2_T1_Parcel" })
+            // no save, and the merged chapter 1 (Art_v2): the built-in hall
+            foreach (string level in new[] { null, "Level_C1M_05_Parcel" })
             {
                 GameProgress.Current.Clear();
                 if (level != null) GameProgress.Current.MarkReached(level);

@@ -45,7 +45,7 @@ namespace NullSpace.UI
             SetText("level-card-number", number);
             SetText("level-card-name", name);
             SetText("level-card-chapter", chapterLine);
-            Color accent = ChapterView.Accent(Chapters.NumberOf(chapter));
+            Color accent = ChapterView.Accent(Chapters.LookNumberOf(chapter));
             m_Card.Q<Label>("level-card-number").style.color = accent;
             VisualElement bar = m_Card.Q("level-card-bar");
             if (bar != null) bar.style.backgroundColor = accent;

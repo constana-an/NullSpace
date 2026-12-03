@@ -1,0 +1,12 @@
+{
+  "_comment": "Merged chapter 1 (2026-12-02, Ch1_Redo_Proposal §6): Art_v2 numerals that replace or add rows of LevelNumerals.json by levelId. Kept out of LevelNumerals.json because that whole file is a chapter-3 compiled-room hash input (ComicCompiledStyle.RoomScripts): editing it makes every comic room stale.",
+  "numerals": [
+    { "levelId": "Level_05_Recursion", "roomId": "Room_E", "wall": "West", "offset": 1.9, "text": "06", "height": 1.7 },
+    { "levelId": "Level_06_Outside", "roomId": "Room_H", "wall": "West", "offset": 1.9, "text": "F", "height": 1.7 },
+    { "levelId": "Level_C1_B1_BurnTheBridge", "roomId": "Room_H", "wall": "South", "offset": -1.9, "text": "A1", "height": 1.7 },
+    { "levelId": "Level_C1M_05_Parcel", "roomId": "Room_H", "wall": "South", "offset": -2.55, "text": "05", "height": 1.1 },
+    { "levelId": "Level_C1M_A2_BoxOnly", "roomId": "Room_H", "wall": "North", "offset": -2.9, "text": "A2", "height": 1.7 },
+    { "levelId": "Level_C1M_B1_Dump", "roomId": "Room_E", "wall": "East", "offset": -2.7, "text": "B1", "height": 1.4 },
+    { "levelId": "Level_C1M_C1_Conveyor", "roomId": "Room_L", "wall": "East", "offset": -2.9, "text": "C1", "height": 1.7 }
+  ]
+}

@@ -4,6 +4,7 @@
     "position": { "x": -1.5, "y": 0.0, "z": -1.5 },
     "yawDegrees": 45.0
   },
+  "objectTraversal": true,
   "abilities": { "scan": true, "rotate": true, "connect": true },
   "hints": [
     { "on": "LevelStart", "show": "Move" },
@@ -44,10 +45,10 @@
           "id": "Tray_Z_01",
           "type": "Tray",
           "face": "Ceiling",
-          "center": { "x": -2.5, "y": 0.0, "z": 2.0 },
+          "center": { "x": 0.0, "y": 0.0, "z": -3.1 },
           "inner": 1.6,
-          "rim": 0.2,
-          "depth": 0.6,
+          "rim": 0.1,
+          "depth": 0.02,
           "plate": { "id": "Plate_Z_01", "powers": [ "Socket_O_01" ] }
         }
       ]
@@ -93,7 +94,7 @@
     "ending": true
   },
   "objects": [
-    { "id": "Box_01", "type": "Box", "roomId": "Room_Z", "position": { "x": 2.5, "y": 0.0, "z": 2.0 }, "size": 1.0 }
+    { "id": "Box_01", "type": "Box", "roomId": "Room_V", "position": { "x": -1.0, "y": 0.0, "z": -1.6 }, "size": 1.0 }
   ],
   "signs": [],
   "interactables": []

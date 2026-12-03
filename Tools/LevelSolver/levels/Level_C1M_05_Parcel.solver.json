@@ -1,0 +1,340 @@
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_01": {
+      "start": "S_store",
+      "spots": {
+        "S_store": {
+          "room": "Room_S",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "S_clear": {
+          "room": "Room_S",
+          "center": [
+            0,
+            0.5,
+            2.49
+          ]
+        },
+        "S_exit": {
+          "room": "Room_S",
+          "center": [
+            0,
+            0.5,
+            3.49
+          ]
+        },
+        "H_s_exit": {
+          "room": "Room_H",
+          "center": [
+            0,
+            0.5,
+            -3.49
+          ]
+        },
+        "H_s_clear": {
+          "room": "Room_H",
+          "center": [
+            0,
+            0.5,
+            -2.49
+          ]
+        },
+        "H_mid": {
+          "room": "Room_H",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "H_store": {
+          "room": "Room_H",
+          "center": [
+            0,
+            0.5,
+            1.5
+          ]
+        },
+        "H_n_clear": {
+          "room": "Room_H",
+          "center": [
+            0,
+            0.5,
+            2.49
+          ]
+        },
+        "H_n_exit": {
+          "room": "Room_H",
+          "center": [
+            0,
+            0.5,
+            3.49
+          ]
+        },
+        "K_exit": {
+          "room": "Room_K",
+          "center": [
+            0,
+            0.5,
+            3.49
+          ]
+        },
+        "K_clear": {
+          "room": "Room_K",
+          "center": [
+            0,
+            0.5,
+            2.49
+          ]
+        },
+        "K_plate": {
+          "room": "Room_K",
+          "center": [
+            0,
+            0.5,
+            0.5
+          ],
+          "plates": [
+            "Plate_K"
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "S_store",
+          "to": "S_clear"
+        },
+        {
+          "from": "S_clear",
+          "to": "S_store"
+        },
+        {
+          "from": "S_clear",
+          "to": "S_exit"
+        },
+        {
+          "from": "S_exit",
+          "to": "S_clear"
+        },
+        {
+          "from": "H_s_exit",
+          "to": "H_s_clear"
+        },
+        {
+          "from": "H_s_clear",
+          "to": "H_s_exit"
+        },
+        {
+          "from": "H_s_clear",
+          "to": "H_mid"
+        },
+        {
+          "from": "H_mid",
+          "to": "H_s_clear"
+        },
+        {
+          "from": "H_mid",
+          "to": "H_store"
+        },
+        {
+          "from": "H_store",
+          "to": "H_mid"
+        },
+        {
+          "from": "H_store",
+          "to": "H_n_clear"
+        },
+        {
+          "from": "H_n_clear",
+          "to": "H_store"
+        },
+        {
+          "from": "H_n_clear",
+          "to": "H_n_exit"
+        },
+        {
+          "from": "H_n_exit",
+          "to": "H_n_clear"
+        },
+        {
+          "from": "K_exit",
+          "to": "K_clear"
+        },
+        {
+          "from": "K_clear",
+          "to": "K_exit"
+        },
+        {
+          "from": "K_clear",
+          "to": "K_plate"
+        },
+        {
+          "from": "K_plate",
+          "to": "K_clear"
+        },
+        {
+          "from": "S_store",
+          "via": "Socket_S_store"
+        },
+        {
+          "from": "S_clear",
+          "via": "Socket_S_store"
+        },
+        {
+          "from": "H_s_clear",
+          "via": "Socket_H_store"
+        },
+        {
+          "from": "H_mid",
+          "via": "Socket_H_store"
+        },
+        {
+          "from": "H_mid",
+          "via": "Socket_H_r"
+        },
+        {
+          "from": "H_store",
+          "via": "Socket_H_r"
+        },
+        {
+          "from": "H_n_clear",
+          "via": "Socket_H_r"
+        },
+        {
+          "from": "K_clear",
+          "via": "Socket_K_r"
+        }
+      ]
+    }
+  },
+  "playerSpots": {
+    "H_clear": {
+      "room": "Room_H",
+      "center": [
+        2,
+        0.9,
+        0
+      ]
+    },
+    "H_r_arr": {
+      "room": "Room_H",
+      "center": [
+        0,
+        0.9,
+        3.5
+      ]
+    },
+    "H_store_arr": {
+      "room": "Room_H",
+      "center": [
+        0,
+        0.9,
+        -3.5
+      ]
+    },
+    "S_clear": {
+      "room": "Room_S",
+      "center": [
+        2,
+        0.9,
+        0
+      ]
+    },
+    "S_store_arr": {
+      "room": "Room_S",
+      "center": [
+        0,
+        0.9,
+        3.5
+      ]
+    },
+    "K_clear": {
+      "room": "Room_K",
+      "center": [
+        2,
+        0.9,
+        -2
+      ]
+    },
+    "K_r_arr": {
+      "room": "Room_K",
+      "center": [
+        0,
+        0.9,
+        3.5
+      ]
+    },
+    "X_clear": {
+      "room": "Room_X",
+      "center": [
+        0,
+        0.9,
+        0
+      ]
+    },
+    "X_r_arr": {
+      "room": "Room_X",
+      "center": [
+        0,
+        0.9,
+        3.5
+      ]
+    }
+  },
+  "playerStart": "H_clear",
+  "playerArrivals": {
+    "Socket_H_r": "H_r_arr",
+    "Socket_H_store": "H_store_arr",
+    "Socket_S_store": "S_store_arr",
+    "Socket_K_r": "K_r_arr",
+    "Socket_X_r": "X_r_arr"
+  },
+  "playerMoves": [
+    {
+      "from": "H_clear",
+      "to": "H_r_arr"
+    },
+    {
+      "from": "H_r_arr",
+      "to": "H_clear"
+    },
+    {
+      "from": "H_clear",
+      "to": "H_store_arr"
+    },
+    {
+      "from": "H_store_arr",
+      "to": "H_clear"
+    },
+    {
+      "from": "S_clear",
+      "to": "S_store_arr"
+    },
+    {
+      "from": "S_store_arr",
+      "to": "S_clear"
+    },
+    {
+      "from": "K_clear",
+      "to": "K_r_arr"
+    },
+    {
+      "from": "K_r_arr",
+      "to": "K_clear"
+    },
+    {
+      "from": "X_clear",
+      "to": "X_r_arr"
+    },
+    {
+      "from": "X_r_arr",
+      "to": "X_clear"
+    }
+  ],
+  "notes": "1-05 PARCEL = 2-T1 储物间 S（南）+ 2-T3 H/K/X。箱心为房间原点相对世界轴坐标；to 边双向逐条列出，via 只移动箱子。需机器人验收。"
+}

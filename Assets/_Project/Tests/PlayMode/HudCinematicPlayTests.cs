@@ -83,7 +83,7 @@ namespace NullSpace.Tests.PlayMode
 
     public class HudCinematicCh1PlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_01_Entry"; }
     public class HudCinematicCh1EndingPlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_06_Outside"; }
-    public class HudCinematicCh2PlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_C2_T1_Parcel"; }
+    public class HudCinematicCh2PlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_C1M_05_Parcel"; } // old ch2 merged into ch1 (2026-12-02)
     public class HudCinematicCh3PlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_C3_T1_FirstCrease"; }
     public class HudCinematicCh4PlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_C4_School"; }
 }
