@@ -527,7 +527,8 @@ namespace NullSpace.Tests.EditMode
         }
 
         static readonly string[] Ch3Sandboxes = { "Sandbox_Fold_01", "Sandbox_DualAxis_01", "Sandbox_Beam_01", "Sandbox_Cut_01", "Sandbox_Zones_01", "Sandbox_Scale_01", "Sandbox_Shaft_01",
-            "Sandbox_Boullee_02" /* ch5 art sample: tilted sun for the mirror */ };
+            "Sandbox_Boullee_02" /* ch5 art sample: tilted sun for the mirror */,
+            "Sandbox_Impossible_07" /* impossible #17: tilted sun through twin rooms (Impossible_Spaces_v0.1 §9.1) */ };
 
         [Test]
         public void ExistingLevels_ValidateAndKeepOriginalAbilities_NewFieldsStayInactive()

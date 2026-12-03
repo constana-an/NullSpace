@@ -569,4 +569,205 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreNotEqual(PuzzleState.Playing, Puzzle.State, "EXIT reached");
         }
     }
+
+    /// <summary>
+    /// Impossible-space moment 18 (Documentation/GDD/Impossible_Spaces_v0.1.md §9.2) on <c>Sandbox_Impossible_06</c>:
+    /// #1's yard and hall, plus a fat pillar in the hall whose door (a standing door, front facing west) is the front of
+    /// a gate standing in the yard. The shed is inside the yard and the hall is inside the shed; the yard is inside the
+    /// hall's pillar. The box starts in the hall; the shed's front lands on a dais it cannot climb, so the only way out
+    /// for it is the pillar. The EXIT is on a 1.5 m pedestal beside the gate.
+    /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class SandboxImpossible06PlayTests : ImpossibleRobotFixture
+    {
+        protected override string SceneName => "Sandbox_Impossible_06";
+
+        const float HallX = 38f;
+        static MembraneThroughView View => Object.FindAnyObjectByType<MembraneThroughView>();
+        static MovableBody Box => BoxById("Box_HALL");
+
+        bool m_Ok = true;
+        string m_Why = "";
+        void Check(bool ok, string why) { m_Ok &= ok; if (!ok) m_Why = why; }
+
+        [UnityTest]
+        public IEnumerator PillarFilmShowsTheYard_GateFilmShowsTheHall()
+        {
+            yield return Load();
+            Assert.IsNotNull(View, "opted in to greybox see-through films");
+            yield return WaitUntil(() => View.HasViewFor("Socket_HALL_03") && View.HasViewFor("Socket_Y_05"), 3f);
+            Assert.IsTrue(View.HasViewFor("Socket_HALL_03"), "the pillar's door shows the yard");
+            Assert.IsTrue(View.HasViewFor("Socket_Y_05"), "the yard gate shows the hall");
+        }
+
+        /// <summary>Into the shed's front: the hall's south end, on the dais, walking north.</summary>
+        IEnumerator IntoTheHall()
+        {
+            int seamless = Traversal.SeamlessPassCount;
+            yield return Drive(new Vector3(0f, 0f, -3.2f));
+            yield return CrossDoor(Vector3.forward);
+            Assert.AreEqual("Room_HALL", RoomName);
+            Assert.Less(Motor.FeetPosition.z, -13f, "south end of the hall");
+            Assert.AreEqual(seamless + 1, Traversal.SeamlessPassCount);
+            yield return Drive(new Vector3(HallX + 1f, 0f, -10f));
+            Assert.Less(Motor.FeetPosition.y, 0.1f, "stepped down off the dais");
+        }
+
+        [UnityTest]
+        public IEnumerator ThePillarOpensOntoTheYard()
+        {
+            yield return Load();
+            yield return IntoTheHall();
+            int seamless = Traversal.SeamlessPassCount;
+            // Round the box to the pillar's front face, then east into the pillar.
+            yield return Drive(new Vector3(HallX + 4.6f, 0f, -8f));
+            yield return Drive(new Vector3(HallX + 4.6f, 0f, -6f));
+            yield return CrossDoor(Vector3.right);
+            Assert.AreEqual("Room_Y", RoomName, "inside the pillar is the yard");
+            Assert.Greater(Motor.FeetPosition.x, 5.6f, "out of the gate's front, east of it");
+            Assert.AreEqual(6f, Motor.FeetPosition.z, 1.2f);
+            Assert.Greater(Motor.transform.forward.x, 0.7f, "still walking east");
+            Assert.AreEqual(seamless + 1, Traversal.SeamlessPassCount, "no veil");
+        }
+
+        [UnityTest]
+        public IEnumerator PedestalNeedsTheBox()
+        {
+            yield return Load();
+            yield return Drive(new Vector3(3.5f, 0f, -7f));
+            yield return Drive(new Vector3(3.5f, 0f, 1f));
+            yield return Drive(new Vector3(7.2f, 0f, 1f));
+            yield return Drive(new Vector3(7.2f, 0f, 6f));
+            yield return JumpAt(Vector3.right, 2.5f);
+            Assert.Less(Motor.FeetPosition.y, 1f, "1.5 m pedestal is out of reach from the ground");
+            Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+        }
+
+        [UnityTest]
+        public IEnumerator BoxOutThroughThePillar_UpOntoThePedestal()
+        {
+            yield return Load();
+            yield return IntoTheHall();
+            MovableBody box = Box;
+
+            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Vector3.right, Check);
+            Assert.IsTrue(m_Ok, m_Why);
+            var outcome = ObjectPushRobot.Outcome.TimedOut;
+            yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, box, "Socket_HALL_03", 15f, o => outcome = o);
+            Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, box.Traversal.LastRejection.ToString());
+            Assert.AreEqual("Room_Y", box.Room.RoomId, "the box came out of the yard gate");
+            yield return CrossDoor(Vector3.right);
+            Assert.AreEqual("Room_Y", RoomName);
+
+            // Against the pedestal, then up: ground → box (1.0) → pedestal (1.5).
+            // It usually slides out of the gate and stops against the pedestal by itself; push only if it fell short.
+            if (box.transform.position.x < 7.25f)
+            {
+                yield return C2AAutoplay.PushTo(Motor, Camera, box, Vector3.right,
+                    new Vector3(7.39f, box.transform.position.y, box.transform.position.z), Check);
+                Assert.IsTrue(m_Ok, m_Why);
+            }
+            Vector3 b = box.transform.position;
+            Assert.AreEqual(7.39f, b.x, 0.12f, "against the pedestal");
+            Assert.AreEqual(6f, b.z, 0.3f, "lined up with the pedestal");
+            yield return Drive(new Vector3(b.x - 1.5f, 0f, b.z));
+            float end = Time.time + 5f, nextJump = 0f;
+            try
+            {
+                while (Puzzle.State == PuzzleState.Playing && Time.time < end)
+                {
+                    float angle = ObjectPushRobot.TurnToward(Motor, Camera, Vector3.right);
+                    Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
+                    if (Time.time >= nextJump && Motor.IsGrounded) { Motor.RequestJump(); nextJump = Time.time + 0.5f; }
+                    yield return null;
+                }
+            }
+            finally { Motor.ClearInput(); }
+            Debug.Log($"[ImpossibleTest] climb: feet {Motor.FeetPosition} box {box.transform.position}");
+            Assert.AreNotEqual(PuzzleState.Playing, Puzzle.State, "EXIT on the pedestal reached");
+        }
+    }
+
+    /// <summary>
+    /// Impossible-space moment 17 (Documentation/GDD/Impossible_Spaces_v0.1.md §9.1) on <c>Sandbox_Impossible_07</c>:
+    /// the hall's two north doors open seamlessly onto twin rooms L and R that look the same from the door, but R is
+    /// turned 180°. Doors can turn you round; the sun cannot: in L the skylight's shaft leans away from you, in R it leans
+    /// back toward you. Each twin has a box on a sensor by its door; only in R does moving it let the sun in.
+    /// </summary>
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class SandboxImpossible07PlayTests : ImpossibleRobotFixture
+    {
+        protected override string SceneName => "Sandbox_Impossible_07";
+
+        static MembraneThroughView View => Object.FindAnyObjectByType<MembraneThroughView>();
+        static LightSensor Sensor(string id) => System.Linq.Enumerable.Single(
+            Object.FindObjectsByType<LightSensor>(FindObjectsSortMode.None), s => s.Id == id);
+
+        bool m_Ok = true;
+        string m_Why = "";
+        void Check(bool ok, string why) { m_Ok &= ok; if (!ok) m_Why = why; }
+
+        [UnityTest]
+        public IEnumerator TwinFilmsShowTheirRooms_AndNothingIsLitYet()
+        {
+            yield return Load();
+            Assert.IsNotNull(View, "opted in to greybox see-through films");
+            yield return WaitUntil(() => View.HasViewFor("Socket_H_01") && View.HasViewFor("Socket_H_02"), 3f);
+            Assert.IsTrue(View.HasViewFor("Socket_H_01"), "left door shows L");
+            Assert.IsTrue(View.HasViewFor("Socket_H_02"), "right door shows R");
+            yield return WaitSeconds(0.5f);
+            Assert.IsFalse(Sensor("Sensor_L").IsActive);
+            Assert.IsFalse(Sensor("Sensor_R").IsActive, "R's box shades its sensor");
+            Assert.IsFalse(Graph.Graph.IsPowered("Socket_L_02"));
+            Assert.IsFalse(Graph.Graph.IsPowered("Socket_R_02"));
+        }
+
+        IEnumerator Into(string door, float x, string room)
+        {
+            int seamless = Traversal.SeamlessPassCount;
+            yield return Drive(new Vector3(x, 0f, 2.6f));
+            yield return CrossDoor(Vector3.forward);
+            Assert.AreEqual(room, RoomName);
+            Assert.AreEqual(seamless + 1, Traversal.SeamlessPassCount, $"{door}: no veil");
+        }
+
+        IEnumerator BoxOffItsSensor(MovableBody box)
+        {
+            Vector3 p = box.transform.position;
+            yield return C2AAutoplay.PushTo(Motor, Camera, box, Vector3.right, new Vector3(p.x + 1.6f, p.y, p.z), Check);
+            Assert.IsTrue(m_Ok, m_Why);
+            yield return WaitSeconds(0.6f);
+        }
+
+        [UnityTest]
+        public IEnumerator LeftTwin_TheSunFallsAwayFromTheSensor()
+        {
+            yield return Load();
+            yield return Into("Socket_H_01", -2.5f, "Room_L");
+            Assert.Greater(Motor.transform.forward.z, 0.7f, "L is not turned: still facing world north");
+            yield return BoxOffItsSensor(BoxById("Box_L"));
+            Assert.IsFalse(Sensor("Sensor_L").IsActive, "the shaft lands by the far wall, not by the door");
+            Assert.IsFalse(Graph.Graph.IsPowered("Socket_L_02"));
+        }
+
+        [UnityTest]
+        public IEnumerator RightTwin_TheSunComesBackTowardYou_ThroughToTheExit()
+        {
+            yield return Load();
+            yield return Into("Socket_H_02", 2.5f, "Room_R");
+            Assert.Less(Motor.transform.forward.z, -0.7f, "R is turned: walking 'on' is world south, so the sun is behind you");
+            MovableBody box = BoxById("Box_R");
+            yield return BoxOffItsSensor(box);
+            Assert.IsTrue(Sensor("Sensor_R").IsActive, "the shaft leans back toward the door, onto the sensor");
+            Assert.IsTrue(Graph.Graph.IsPowered("Socket_R_02"));
+
+            // R's far door (world: its south wall) to the exit room.
+            yield return Drive(new Vector3(14f, 0f, -2.6f));
+            yield return CrossDoor(Vector3.back);
+            Assert.AreEqual("Room_G", RoomName);
+            yield return Drive(new Vector3(0f, 0f, 41f));
+            yield return WaitUntil(() => Puzzle.State != PuzzleState.Playing, 2f);
+            Assert.AreNotEqual(PuzzleState.Playing, Puzzle.State, "EXIT reached");
+        }
+    }
 }

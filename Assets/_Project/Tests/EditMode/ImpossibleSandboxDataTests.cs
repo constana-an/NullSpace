@@ -20,7 +20,7 @@ namespace NullSpace.Tests.EditMode
     {
         const string LevelsFolder = "Assets/_Project/Data/Levels/";
         const string TuningPath = "Assets/_Project/ScriptableObjects/SO_Player_Default.asset";
-        static readonly string[] Levels = { "Sandbox_Impossible_01", "Sandbox_Impossible_02", "Sandbox_Impossible_03", "Sandbox_Impossible_04", "Sandbox_Impossible_05" };
+        static readonly string[] Levels = { "Sandbox_Impossible_01", "Sandbox_Impossible_02", "Sandbox_Impossible_03", "Sandbox_Impossible_04", "Sandbox_Impossible_05", "Sandbox_Impossible_06", "Sandbox_Impossible_07" };
 
         static LevelLayout Load(string id) => LevelLayout.FromJson(File.ReadAllText(LevelsFolder + id + ".json"));
 
@@ -126,6 +126,71 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual("South", exit.wall);
             Assert.AreEqual(1.5f, exit.elevation, 1e-4f, "needs the box");
             Assert.AreEqual(c.standingDoors[0].center.x, exit.offset, 1e-4f, "a box out of the gate rolls straight to it");
+        }
+
+        /// <summary>#18 (§9.2): the hall's pillar opens onto the yard's gate; the box can leave the hall only that way.</summary>
+        [Test]
+        public void EachInsideTheOther_PillarOpensOntoTheYard_AndOnlyTheBoxNeedsIt()
+        {
+            var tuning = AssetDatabase.LoadAssetAtPath<PlayerTuning>(TuningPath);
+            LevelLayout level = Load("Sandbox_Impossible_06");
+            RoomLayout yard = level.rooms.Find(r => r.roomId == "Room_Y"), hall = level.rooms.Find(r => r.roomId == "Room_HALL");
+            Assert.IsTrue(level.connections.Exists(c => (c.a == "Socket_HALL_03" && c.b == "Socket_Y_05") || (c.a == "Socket_Y_05" && c.b == "Socket_HALL_03")),
+                "the pillar's front face is the yard gate's front face");
+            Assert.AreEqual("PILLAR", hall.standingDoors[0].id);
+
+            // The hall's south door (the shed's front) lands on a dais: the player steps down, the box cannot go up.
+            FixtureLayout dais = hall.fixtures.Find(f => f.id == "Dais_S");
+            float top = dais.center.y + dais.size.y * 0.5f;
+            Assert.Greater(top, MovableBody.MaxStepOver, "a box cannot be pushed up the dais");
+            Assert.Less(top, tuning.jumpHeight, "the player can jump it");
+            Assert.LessOrEqual(hall.doors.Find(d => d.socketId == "Socket_HALL_01").elevation - top, tuning.stepHeight);
+
+            // The EXIT is on a pedestal too high to climb without the box (1.0 m box + a 0.5 m step is fine).
+            FixtureLayout pedestal = yard.fixtures.Find(f => f.id == "Pedestal");
+            float high = pedestal.center.y + pedestal.size.y * 0.5f;
+            Assert.Greater(high, tuning.jumpHeight + tuning.stepHeight, "pedestal out of reach from the ground");
+            Assert.AreEqual("Room_Y", level.goal.roomId);
+            Assert.AreEqual(high, level.goal.center.y, 1e-4f, "EXIT on top of the pedestal");
+
+            // The box starts in the hall's south half, lined up with the pillar door.
+            ObjectLayout box = level.objects.Find(o => o.id == "Box_HALL");
+            Assert.AreEqual("Room_HALL", box.roomId);
+            Assert.AreEqual(hall.standingDoors[0].center.z, box.position.z, 1e-4f);
+            Assert.Less(box.position.x, hall.standingDoors[0].center.x, "west of the pillar's front face (it faces west)");
+        }
+
+        /// <summary>
+        /// #17 (§9.1): L and R look the same from their doors (R is L turned 180°), but the sun is the world's: in L the
+        /// shaft leans away from the door, in R it leans back toward it, onto R's sensor (the only one it can ever reach).
+        /// </summary>
+        [Test]
+        public void SunDisagrees_TwinRoomsMirrorEachOtherByTheDoor_AndOnlyRsSensorIsInTheSun()
+        {
+            LevelLayout level = Load("Sandbox_Impossible_07");
+            Vector3 sun = level.sun.direction.normalized;
+            RoomLayout l = level.rooms.Find(r => r.roomId == "Room_L"), rr = level.rooms.Find(r => r.roomId == "Room_R");
+            Assert.AreEqual(l.size, rr.size, "twins");
+
+            // In each room, "forward" = into the room from its entry door; R's layout is L's turned 180° about Y.
+            Vector3 fwdL = Vector3.forward, fwdR = Vector3.back; // entry on the south / north wall, walking in
+            Assert.AreEqual("South", l.doors.Find(d => d.socketId == "Socket_L_01").wall);
+            Assert.AreEqual("North", rr.doors.Find(d => d.socketId == "Socket_R_01").wall);
+            float PerceivedZ(Vector3 local, Vector3 fwd) => Vector3.Dot(local, fwd);
+            Assert.AreEqual(PerceivedZ(new Vector3(0, 0, l.apertures[0].offsetZ), fwdL), PerceivedZ(new Vector3(0, 0, rr.apertures[0].offsetZ), fwdR), 1e-4f, "skylights in the same place");
+            Assert.AreEqual(PerceivedZ(l.fixtures[0].center, fwdL), PerceivedZ(rr.fixtures[0].center, fwdR), 1e-4f, "sensors in the same place");
+            Assert.Greater(Vector3.Dot(sun, fwdL), 0.3f, "in L the shaft leans away from the door");
+            Assert.Less(Vector3.Dot(sun, fwdR), -0.3f, "in R the shaft leans back toward the door");
+
+            // Where each shaft's centre ray meets the floor (ceiling plane at size.y + t/2).
+            foreach (RoomLayout room in new[] { l, rr })
+            {
+                float drop = room.size.y + room.wallThickness * 0.5f;
+                Vector3 hit = new Vector3(room.apertures[0].offset, 0f, room.apertures[0].offsetZ) + sun / -sun.y * drop;
+                float miss = Vector3.Distance(new Vector3(hit.x, 0f, hit.z), room.fixtures[0].center);
+                if (room == rr) Assert.Less(miss, FixtureLayout.SensorDiameter * 0.5f, "R's shaft lands on R's sensor");
+                else Assert.Greater(miss, 3f, "L's shaft lands nowhere near L's sensor");
+            }
         }
 
         [Test]
