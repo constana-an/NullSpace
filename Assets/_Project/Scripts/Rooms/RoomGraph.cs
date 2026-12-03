@@ -27,7 +27,8 @@ namespace NullSpace.Rooms
         public SocketKind Kind { get; }
         /// <summary>SocketType: only equal types connect.</summary>
         public string SocketType { get; }
-        public bool IsEnabled { get; }
+        /// <summary>Ch6 phase 2 §1.1: an act may seal (or reopen) a door; see <see cref="RoomGraph.SetEnabled"/>.</summary>
+        public bool IsEnabled { get; internal set; }
         public bool IsDiscovered { get; internal set; }
         /// <summary>SYS-14: powered sockets can be traversed; an unpowered connected socket reads OFFLINE (film solid).</summary>
         public bool IsPowered { get; internal set; }
@@ -728,6 +729,38 @@ namespace NullSpace.Rooms
         /// Connections, discovery and power, for Reset Puzzle / checkpoints (GDD 7.11, SYS-16); Ch5: and which concealed
         /// sockets are concealed. Room scale is not part of it: shells own it and report it with <see cref="SetRoomScale"/>.
         /// </summary>
+        /// <summary>
+        /// Ch6 phase 2 §1.3.1: an act seals or reopens a door. Connections are untouched (the act's table sets them);
+        /// a disabled socket is not traversable and cannot be connected. Returns true when the flag changed.
+        /// </summary>
+        public bool SetEnabled(string socketId, bool enabled)
+        {
+            DoorSocketInfo info = Socket(socketId);
+            if (info == null || info.IsEnabled == enabled) return false;
+            info.IsEnabled = enabled;
+            return true;
+        }
+
+        /// <summary>
+        /// Ch6 phase 2 §1.3.1: a snapshot of the act start: <paramref name="links"/> as the only connections (no folds,
+        /// nothing cut), discovery = the current one minus <paramref name="undiscover"/>, power and concealment as in
+        /// <paramref name="levelStart"/> (callers recompute power after restoring it).
+        /// </summary>
+        public Snapshot ActStartSnapshot(Snapshot levelStart, IEnumerable<(string a, string b)> links, ICollection<string> undiscover)
+        {
+            var partners = new Dictionary<string, string>();
+            foreach ((string a, string b) in links)
+            {
+                partners[a] = b;
+                partners[b] = a;
+            }
+            var discovered = new List<string>();
+            foreach (DoorSocketInfo info in m_Sockets.Values)
+                if (info.IsDiscovered && (undiscover == null || !undiscover.Contains(info.SocketId))) discovered.Add(info.SocketId);
+            return new Snapshot(partners, discovered, new List<string>(levelStart.Powered), new List<DoorConnection>(),
+                new HashSet<string>(), new HashSet<string>(levelStart.Concealed));
+        }
+
         public Snapshot TakeSnapshot()
         {
             var discovered = new List<string>();

@@ -30,6 +30,7 @@ namespace NullSpace.Puzzles
                 case SandboxSnowInnSnowAutoplay.Id: return go.AddComponent<SandboxSnowInnSnowAutoplay>();
                 case SandboxSnowInnWaterAutoplay.Id: return go.AddComponent<SandboxSnowInnWaterAutoplay>();
                 case SandboxSnowInnShojiAutoplay.Id: return go.AddComponent<SandboxSnowInnShojiAutoplay>();
+                case SandboxSnowInnActsAutoplay.Id: return go.AddComponent<SandboxSnowInnActsAutoplay>();
                 case LevelC1B1Autoplay.Id: return go.AddComponent<LevelC1B1Autoplay>();
                 case LevelC1B2Autoplay.Id: return go.AddComponent<LevelC1B2Autoplay>();
                 case LevelC3T1Autoplay.Id: return go.AddComponent<LevelC3T1Autoplay>();

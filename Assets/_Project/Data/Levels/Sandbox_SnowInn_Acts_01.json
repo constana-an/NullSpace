@@ -1,0 +1,410 @@
+{
+  "levelId": "Sandbox_SnowInn_Acts_01",
+  "playerSpawn": {
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": -2
+    },
+    "yawDegrees": 0
+  },
+  "abilities": {
+    "scan": true,
+    "rotate": false,
+    "connect": true
+  },
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "A_X",
+          "wall": "North",
+          "offset": 0
+        },
+        {
+          "socketId": "A_S",
+          "wall": "West",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_S",
+      "position": {
+        "x": -12,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 6,
+        "y": 4,
+        "z": 6
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "S_01",
+          "wall": "East",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
+      "size": {
+        "x": 16,
+        "y": 4,
+        "z": 8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "B_01",
+          "wall": "South",
+          "offset": -5.5,
+          "elevation": 0.9
+        },
+        {
+          "socketId": "B_X",
+          "wall": "North",
+          "offset": 5.5,
+          "elevation": 0.9,
+          "powered": false
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Deck_W",
+          "type": "Block",
+          "center": {
+            "x": -5.5,
+            "y": 0.45,
+            "z": 0
+          },
+          "size": {
+            "x": 5,
+            "y": 0.9,
+            "z": 8
+          }
+        },
+        {
+          "id": "Deck_E",
+          "type": "Block",
+          "center": {
+            "x": 5.5,
+            "y": 0.45,
+            "z": 0
+          },
+          "size": {
+            "x": 5,
+            "y": 0.9,
+            "z": 8
+          }
+        }
+      ],
+      "pools": [
+        {
+          "id": "Pool_P",
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 6,
+            "y": 0.9,
+            "z": 8
+          },
+          "fullLevel": 0.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_C",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 40
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 12
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "C_01",
+          "wall": "South",
+          "offset": 0
+        }
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "Box_1",
+      "type": "Box",
+      "roomId": "Room_A",
+      "position": {
+        "x": 2.5,
+        "y": 0,
+        "z": 1.5
+      },
+      "size": 1
+    }
+  ],
+  "connections": [
+    {
+      "a": "A_X",
+      "b": "B_01"
+    },
+    {
+      "a": "A_S",
+      "b": "S_01"
+    },
+    {
+      "a": "B_X",
+      "b": "C_01"
+    }
+  ],
+  "zones": [
+    {
+      "id": "MAIN",
+      "rooms": [
+        "Room_A",
+        "Room_B",
+        "Room_C"
+      ],
+      "checkpoints": [
+        {
+          "id": "cp_dusk",
+          "roomId": "Room_A",
+          "act": "dusk",
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": -2
+          },
+          "size": {
+            "x": 2,
+            "y": 2,
+            "z": 2
+          },
+          "spawn": {
+            "x": 0,
+            "y": 0,
+            "z": -2
+          },
+          "yaw": 0
+        },
+        {
+          "id": "cp_night",
+          "roomId": "Room_B",
+          "act": "night",
+          "center": {
+            "x": -5.5,
+            "y": 0.9,
+            "z": -2.5
+          },
+          "size": {
+            "x": 2,
+            "y": 2,
+            "z": 2
+          },
+          "spawn": {
+            "x": -5.5,
+            "y": 0.9,
+            "z": -2.5
+          },
+          "yaw": 0
+        },
+        {
+          "id": "cp_dawn",
+          "roomId": "Room_C",
+          "act": "dawn",
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": -4.5
+          },
+          "size": {
+            "x": 2,
+            "y": 2,
+            "z": 2
+          },
+          "spawn": {
+            "x": 0,
+            "y": 0,
+            "z": -4.5
+          },
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "SIDE",
+      "rooms": [
+        "Room_S"
+      ],
+      "checkpoints": [
+        {
+          "id": "cp_side",
+          "roomId": "Room_S",
+          "act": "dusk",
+          "center": {
+            "x": 1.5,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 2,
+            "y": 2,
+            "z": 2
+          },
+          "spawn": {
+            "x": 1.5,
+            "y": 0,
+            "z": 0
+          },
+          "yaw": -90
+        }
+      ]
+    }
+  ],
+  "acts": [
+    {
+      "id": "dusk",
+      "nameKey": "c6.act.dusk"
+    },
+    {
+      "id": "night",
+      "nameKey": "c6.act.night",
+      "startVia": "B_01",
+      "connections": [
+        {
+          "a": "A_X",
+          "b": "B_01"
+        },
+        {
+          "a": "B_X",
+          "b": "C_01"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "A_S",
+          "enabled": false
+        },
+        {
+          "id": "B_X",
+          "powered": true
+        }
+      ],
+      "bodies": [
+        {
+          "id": "Box_1",
+          "roomId": "Room_B",
+          "position": {
+            "x": 6.5,
+            "y": 0.9,
+            "z": -2.5
+          },
+          "yaw": 0
+        }
+      ],
+      "frozen": [
+        "Pool_P"
+      ]
+    },
+    {
+      "id": "dawn",
+      "nameKey": "c6.act.dawn",
+      "startVia": "C_01",
+      "connections": [
+        {
+          "a": "A_X",
+          "b": "B_01"
+        },
+        {
+          "a": "B_X",
+          "b": "C_01"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "A_S",
+          "enabled": false
+        },
+        {
+          "id": "B_X",
+          "powered": true
+        },
+        {
+          "id": "B_01",
+          "discovered": false
+        }
+      ]
+    }
+  ],
+  "sideQuests": [
+    {
+      "id": "c6.side.sandbox",
+      "nameKey": "c6.side.sandbox",
+      "act": "dusk",
+      "zone": "SIDE",
+      "egg": {
+        "roomId": "Room_S",
+        "center": {
+          "x": -1.5,
+          "y": 0,
+          "z": 0
+        },
+        "size": {
+          "x": 1.2,
+          "y": 2,
+          "z": 1.2
+        }
+      },
+      "display": {
+        "roomId": "Room_C",
+        "center": {
+          "x": 2.5,
+          "y": 0,
+          "z": 3
+        }
+      }
+    }
+  ],
+  "goal": {
+    "roomId": "Room_C",
+    "center": {
+      "x": 0,
+      "y": 0,
+      "z": 4.5
+    },
+    "size": {
+      "x": 3,
+      "y": 2,
+      "z": 2
+    },
+    "outro": "walk"
+  }
+}

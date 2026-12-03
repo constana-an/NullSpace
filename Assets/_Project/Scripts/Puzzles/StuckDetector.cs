@@ -365,13 +365,25 @@ namespace NullSpace.Puzzles
             return verdict;
         }
 
+        /// <summary>
+        /// Ch6 phase 2 §1.4: before the last act the player's target is the next act (arriving through its startVia
+        /// changes the doors, so the level goal of a later act is not judged on this act's graph). Null otherwise.
+        /// </summary>
+        string ActGoalRoom()
+        {
+            ActDirector acts = ActDirector.Active;
+            if (acts == null || acts.Current + 1 >= acts.Count) return null;
+            RoomShell room = m_Graph.RoomOf(acts.Layout.acts[acts.Current + 1].startVia);
+            return room != null ? room.RoomId : null;
+        }
+
         /// <summary>Snapshot of the live level for <see cref="StuckSolver"/>.</summary>
         public StuckWorld BuildWorld()
         {
             var world = new StuckWorld
             {
                 PlayerRoom = m_Graph.PlayerRoom != null ? m_Graph.PlayerRoom.RoomId : null,
-                GoalRoom = m_Goal,
+                GoalRoom = ActGoalRoom() ?? m_Goal,
                 NightGoalRoom = m_NightGoal,
                 HasNight = m_HasNight
             };

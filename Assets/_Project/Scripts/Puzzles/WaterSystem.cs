@@ -239,12 +239,24 @@ namespace NullSpace.Puzzles
             {
                 string id = pool.Layout.id;
                 float level = m_Rules.Level(id);
+                bool frozen = m_Frozen.Contains(id);
                 if (pool.Solid != null)
-                    moved |= pool.Solid.SetHeight(SolidHeight(level), snap);
-                foreach (MovingPlatform platform in pool.Floats) platform.SetTarget(m_Rules.IsFilling(id) ? 1 : 0);
+                {
+                    pool.Solid.IsFrozen = frozen && level > 0f;
+                    moved |= pool.Solid.SetHeight(frozen ? level : SolidHeight(level), snap);
+                }
+                int target = m_Rules.IsFilling(id) ? 1 : 0;
+                // Ch6 phase 2: a settled pool's floats are where the water holds them (an act may start a pool full
+                // whose float is authored at the bottom stop); moving water still carries them along.
+                foreach (MovingPlatform platform in pool.Floats)
+                {
+                    if (snap && m_Rules.IsSettled(id)) platform.Snap(target);
+                    else platform.SetTarget(target);
+                }
                 foreach (string hatch in pool.Hatches) Graph.SetSubmerged(hatch, WaterRules.Submerges(level));
-                bool rippling = level > 0f && (m_Rules.IsFed(id) || !m_Rules.IsFull(id));
-                Presenter?.SetPool(id, level, pool.Layout.fullLevel, rippling, m_Rules.IsCalm(id));
+                bool rippling = !frozen && level > 0f && (m_Rules.IsFed(id) || !m_Rules.IsFull(id));
+                Presenter?.SetPool(id, level, pool.Layout.fullLevel, rippling, !frozen && m_Rules.IsCalm(id));
+                SyncFrozen(pool, frozen ? level : -1f);
             }
             foreach (string id in m_ValveRoom.Keys) Presenter?.SetValve(id, m_Rules.Progress(id));
             foreach (KeyValuePair<string, string> pair in m_InletPool)
@@ -299,7 +311,7 @@ namespace NullSpace.Puzzles
 
         void OnLanded(float _)
         {
-            if (m_Player.GroundSurface is PoolWater) m_Touched = true;
+            if (m_Player.GroundSurface is PoolWater w && !w.IsFrozen) m_Touched = true;
         }
 
         /// <summary>Landing and jumping again within one frame must not skip across the water.</summary>
@@ -311,7 +323,7 @@ namespace NullSpace.Puzzles
         bool OnSolid(Vector3 feet)
         {
             foreach (PoolRuntime pool in m_Pools.Values)
-                if (pool.Solid != null && pool.Solid.gameObject.activeInHierarchy && Over(pool, feet)
+                if (pool.Solid != null && !pool.Solid.IsFrozen && pool.Solid.gameObject.activeInHierarchy && Over(pool, feet)
                     && Mathf.Abs(feet.y - pool.Solid.Top) <= TouchHeight) return true;
             return false;
         }
@@ -323,7 +335,7 @@ namespace NullSpace.Puzzles
         bool IsDry(Vector3 feet)
         {
             foreach (PoolRuntime pool in m_Pools.Values)
-                if (Over(pool, feet)
+                if (!m_Frozen.Contains(pool.Layout.id) && Over(pool, feet)
                     && pool.Shell.transform.InverseTransformPoint(feet).y < pool.Layout.SurfaceY(pool.Layout.fullLevel)) return false;
             return true;
         }
@@ -331,7 +343,7 @@ namespace NullSpace.Puzzles
         void CheckPlayer()
         {
             if (m_Player == null || m_Player.InStasis) { m_Touched = false; return; }
-            bool onWater = m_Player.GroundSurface is PoolWater;
+            bool onWater = m_Player.GroundSurface is PoolWater w && !w.IsFrozen; // Ch6 phase 2 §2: ice holds
             if (m_Touched || onWater)
             {
                 m_Touched = false;
@@ -389,7 +401,7 @@ namespace NullSpace.Puzzles
             foreach (MovableBody body in MovableBody.All)
             {
                 if (body == null || body.InStasis || !body.IsGrounded) continue;
-                if (body.GroundSurface is PoolWater water)
+                if (body.GroundSurface is PoolWater water && !water.IsFrozen)
                 {
                     if (m_DryBoxes.TryGetValue(body, out MovableBody.Snapshot dry)) body.RestoreSnapshot(dry);
                     else body.ResetToInitial();
@@ -440,6 +452,12 @@ namespace NullSpace.Puzzles
         public bool Turn(string valveId)
         {
             if (!CanUse || !m_ValveRoom.ContainsKey(valveId ?? "")) return false;
+            if (m_Locked.Contains(valveId))
+            {
+                Log($"event=valve valve={valveId} rejected=locked");
+                Notice?.Invoke("toast.valveFrozen");
+                return false;
+            }
             if (!m_Rules.CanTurn(valveId))
             {
                 Log($"event=valve valve={valveId} rejected=busy");
@@ -492,7 +510,7 @@ namespace NullSpace.Puzzles
             Vector3 bounce = default;
             foreach (PoolRuntime pool in m_Pools.Values)
             {
-                if (pool.Shell != Graph.PlayerRoom || m_Rules.Level(pool.Layout.id) <= 0f) continue;
+                if (pool.Shell != Graph.PlayerRoom || m_Rules.Level(pool.Layout.id) <= 0f || m_Frozen.Contains(pool.Layout.id)) continue;
                 Transform t = pool.Shell.transform;
                 if (!WaterReflection.TryHit(t.InverseTransformPoint(eye), t.InverseTransformDirection(direction),
                         pool.Layout.SurfaceY(m_Rules.Level(pool.Layout.id)), pool.Layout.center,
@@ -560,6 +578,91 @@ namespace NullSpace.Puzzles
             foreach (WorldSnapshot.PoolInletData n in inlets ?? Array.Empty<WorldSnapshot.PoolInletData>())
                 if (n?.id != null) state.Inlets[n.id] = n.open;
             RestoreState(state);
+        }
+
+        // ---------------------------------------------------------------- acts (Ch6 phase 2 §1.3.1, §2)
+
+        readonly HashSet<string> m_Frozen = new HashSet<string>(StringComparer.Ordinal);
+        readonly HashSet<string> m_Locked = new HashSet<string>(StringComparer.Ordinal);
+        readonly Dictionary<string, (GameObject ice, Transform look)> m_FrozenParts = new Dictionary<string, (GameObject, Transform)>();
+
+        /// <summary>§2: the pool is frozen in the current act (a standable ice face at its level).</summary>
+        public bool IsFrozen(string poolId) => poolId != null && m_Frozen.Contains(poolId);
+        /// <summary>§1.1: the valve cannot be turned in the current act.</summary>
+        public bool IsLocked(string valveId) => valveId != null && m_Locked.Contains(valveId);
+        public IReadOnlyCollection<string> FrozenPools => m_Frozen;
+
+        /// <summary>
+        /// §1.3.1 step 3: the water an act starts with (null = the level itself): each valve's full pool and lock, each
+        /// inlet's state, the frozen pools; then every valve and inlet is reset to it (floats snap with the water).
+        /// </summary>
+        public void ApplyAct(ActLayout act)
+        {
+            EnsureReady();
+            if (m_Rules == null) return;
+            m_Locked.Clear();
+            foreach (string valve in m_ValveRoom.Keys)
+            {
+                ActValveLayout over = act?.Valve(valve);
+                m_Rules.SetInitialFull(valve, string.IsNullOrEmpty(over?.full) ? null : over.full);
+                if (over != null && over.locked) m_Locked.Add(valve);
+            }
+            foreach (string inlet in m_InletRoom.Keys)
+                m_Rules.SetInitialOpen(inlet, act?.Inlet(inlet)?.open);
+            m_Frozen.Clear();
+            if (act?.frozen != null)
+                foreach (string pool in act.frozen)
+                    if (m_Pools.ContainsKey(pool)) m_Frozen.Add(pool);
+            ResetAll();
+        }
+
+        /// <summary>The frozen face as an <see cref="IceSurface"/> (the player slides) and a pale slab (greybox look).</summary>
+        void SyncFrozen(PoolRuntime pool, float level)
+        {
+            string id = pool.Layout.id;
+            bool on = level > 0f && pool.Shell != null;
+            if (!m_FrozenParts.TryGetValue(id, out var parts))
+            {
+                if (!on) return;
+                parts = CreateFrozenParts(pool);
+                m_FrozenParts[id] = parts;
+            }
+            if (parts.ice.activeSelf != on) parts.ice.SetActive(on);
+            if (!on) return;
+            Vector3 top = pool.Layout.center + Vector3.up * level;
+            parts.ice.transform.localPosition = top;
+            if (parts.look != null)
+            {
+                parts.look.localScale = new Vector3(pool.Layout.size.x, Mathf.Max(0.02f, Mathf.Min(0.12f, level)), pool.Layout.size.z);
+                parts.look.localPosition = Vector3.down * (parts.look.localScale.y * 0.5f - 0.003f);
+            }
+        }
+
+        (GameObject, Transform) CreateFrozenParts(PoolRuntime pool)
+        {
+            string id = pool.Layout.id;
+            var go = new GameObject(IceSurface.ObjectPrefix + "Frozen_" + id);
+            go.SetActive(false);
+            go.transform.SetParent(pool.Shell.transform, false);
+            go.transform.localRotation = Quaternion.identity;
+            go.AddComponent<IceSurface>().Configure("Frozen_" + id, new Vector2(pool.Layout.size.x, pool.Layout.size.z));
+            Transform look = null;
+            Renderer source = pool.Shell.GetComponentsInChildren<Renderer>(true)
+                .FirstOrDefault(r => r != null && r.name == "Pool_" + id + "_Surface");
+            if (source != null)
+            {
+                GameObject slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                slab.name = "FrozenLook_" + id;
+                Destroy(slab.GetComponent<Collider>()); // looks only: the pool's solid water is the ice
+                slab.transform.SetParent(go.transform, false);
+                var material = new Material(source.sharedMaterial);
+                Color ice = new Color(0.86f, 0.93f, 0.97f, 1f);
+                if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", ice);
+                if (material.HasProperty("_Color")) material.SetColor("_Color", ice);
+                slab.GetComponent<Renderer>().sharedMaterial = material;
+                look = slab.transform;
+            }
+            return (go, look);
         }
 
         void Log(string what) => Debug.Log($"{PlaytestLog.Prefix} water level={m_LevelId} {what}");
