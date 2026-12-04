@@ -275,38 +275,105 @@ def pond_level(frozen=True):
 # ---------------------------------------------------------------------------------------------------------------------
 # Side quest 「无门之间」 (⑦, zone A2S7) — Sandbox_SnowInn_Shoji_01 geometry: puzzle 1 (+ the box room of puzzle 2)
 # ---------------------------------------------------------------------------------------------------------------------
-GUESTC = {  # 客房廊: the lit lantern already stands in the socket by the entrance (doc §5.3)
+# Three puzzles, lead 定（用户授权）(2026-12-04): the lantern travels with the player through three rooms.
+#   ① 客房廊 GUESTC: the lit lantern stands on the entrance stand (lights nothing); on the east stand it shows the
+#      next room's red door GUESTD_01 through the paper -> CONNECT GUESTC_01 -> GUESTD_01, carry the lantern through.
+#   ② 次の間 GUESTD: east paper = a door (GUESTE_01), north paper = a box in a closet and no door; pick the right
+#      stand, CONNECT GUESTD_02 -> GUESTE_01.
+#   ③ 奥の間 GUESTE: a box on the floor by an ice strip to the red GUESTE_02, which starts linked to HIDE_01 of the
+#      hidden room HIDE behind the north paper. HIDE has two lanes to one plate (it powers NOMON_01): the HIDE_01 lane
+#      has an old box sitting in it (a silhouette on the lit paper), the HIDE_02 lane is clear. Read the paper before
+#      sending the box (v0.2 §3.4 / ArtBible §5.7 "送箱前把灯放在照出接收区域的灯座上"), re-link GUESTE_02 ->
+#      HIDE_02, push: it slides in and stops on the plate (sent along the first link it stops behind the old box:
+#      zone reset). The east paper shows NOMON_01; CONNECT GUESTE_03 -> NOMON_01 and walk into 无门之间.
+#   HIDE's doors are ObjectOnly (nobody walks into the hidden room); the closet and HIDE have no other doors.
+GUESTC = {  # 客房廊: the lit lantern already stands on the entrance stand (doc §5.3)
     'roomId': 'Room_GUESTC', 'position': V(-40, 2.5, 60), 'size': V(8, 4, 8), 'ceiling': True,
     'doors': [{'socketId': 'Socket_GUESTC_01', 'wall': 'South', 'offset': 0, 'kind': 'Reconfigurable'},
               {'socketId': 'Socket_GUESTC_02', 'wall': 'West', 'offset': 0, 'kind': 'Fixed', 'passes': 'PlayerOnly'}],
-    'lamps': [{'id': 'Lamp_GUESTC', 'position': V(-1.5, 0, -2), 'yaw': 0}],
-    'lampSockets': [{'id': 'LS_GUESTC_E', 'position': V(2.9, 0, -2.4), 'shoji': ['Shoji_GUESTC_E']},
-                    {'id': 'LS_GUESTC_N', 'position': V(-1.6, 0, 2.9), 'shoji': ['Shoji_GUESTC_N']}],
+    # the entrance stand keeps the id LS_GUESTC_N (ArtParts hangs the stand model on it); it lights nothing now
+    'lamps': [{'id': 'Lamp_GUESTC', 'socket': 'LS_GUESTC_N'}],
+    'lampSockets': [{'id': 'LS_GUESTC_N', 'position': V(-1.6, 0, 2.9)},
+                    {'id': 'LS_GUESTC_E', 'position': V(2.9, 0, -2.4), 'shoji': ['Shoji_GUESTC_E']}],
     'shoji': [{'id': 'Shoji_GUESTC_E', 'wall': 'East', 'offset': 0, 'elevation': 0, 'width': 3, 'height': 2.6,
-               'depth': 4, 'behind': 'Room_NOMON'},
-              {'id': 'Shoji_GUESTC_N', 'wall': 'North', 'offset': 1, 'elevation': 0, 'width': 3, 'height': 2.6,
+               'depth': 4, 'behind': 'Room_GUESTD'}],
+}
+GUESTD = {  # 次の間: a door behind the east paper, a box behind the north paper
+    'roomId': 'Room_GUESTD', 'position': V(-31, 2.5, 60), 'size': V(8, 4, 8), 'ceiling': True,
+    'doors': [{'socketId': 'Socket_GUESTD_01', 'wall': 'West', 'offset': 0, 'kind': 'Reconfigurable'},
+              {'socketId': 'Socket_GUESTD_02', 'wall': 'South', 'offset': 0, 'kind': 'Reconfigurable'}],
+    'lampSockets': [{'id': 'LS_GUESTD_E', 'position': V(2.9, 0, -2.4), 'shoji': ['Shoji_GUESTD_E']},
+                    {'id': 'LS_GUESTD_N', 'position': V(-1.6, 0, 2.9), 'shoji': ['Shoji_GUESTD_N']}],
+    'shoji': [{'id': 'Shoji_GUESTD_E', 'wall': 'East', 'offset': 0, 'elevation': 0, 'width': 3, 'height': 2.6,
+               'depth': 4, 'behind': 'Room_GUESTE'},
+              {'id': 'Shoji_GUESTD_N', 'wall': 'North', 'offset': 0, 'elevation': 0, 'width': 3, 'height': 2.6,
                'depth': 4, 'behind': 'Room_CLOSET'}],
 }
-NOMON = {  # 无门之间: shoji on four sides, one red door you only find through the paper
-    'roomId': 'Room_NOMON', 'position': V(-31.75, 2.5, 60), 'size': V(6, 4, 6), 'ceiling': True,
-    'doors': [{'socketId': 'Socket_NOMON_01', 'wall': 'West', 'offset': 0, 'kind': 'Reconfigurable'}],
+CLOSET = {'roomId': 'Room_CLOSET', 'position': V(-31, 2.5, 68), 'size': V(6, 4, 6), 'ceiling': True, 'doors': []}
+GUESTE = {  # 奥の间: the box by the ice strip; north paper = the hidden room, east paper = 无门之间
+    'roomId': 'Room_GUESTE', 'position': V(-22, 2.5, 60), 'size': V(8, 4, 8), 'ceiling': True,
+    'doors': [{'socketId': 'Socket_GUESTE_01', 'wall': 'West', 'offset': 0, 'kind': 'Reconfigurable'},
+              {'socketId': 'Socket_GUESTE_02', 'wall': 'East', 'offset': -2, 'kind': 'Reconfigurable'},
+              {'socketId': 'Socket_GUESTE_03', 'wall': 'South', 'offset': 1.5, 'kind': 'Reconfigurable'}],
+    'iceFloors': [a1.ice('IceF_GUESTE_1', (2.25, -2.0), (3.5, 1.2))],
+    'lampSockets': [{'id': 'LS_GUESTE_N', 'position': V(-2.5, 0, 3.4), 'shoji': ['Shoji_GUESTE_N']},
+                    {'id': 'LS_GUESTE_E', 'position': V(3.4, 0, 0.0), 'shoji': ['Shoji_GUESTE_E']}],
+    'shoji': [{'id': 'Shoji_GUESTE_N', 'wall': 'North', 'offset': 0, 'elevation': 0, 'width': 7, 'height': 2.6,
+               'depth': 8, 'behind': 'Room_HIDE'},
+              {'id': 'Shoji_GUESTE_E', 'wall': 'East', 'offset': 2, 'elevation': 0, 'width': 3, 'height': 2.6,
+               'depth': 4, 'behind': 'Room_NOMON'}],
 }
-CLOSET = {'roomId': 'Room_CLOSET', 'position': V(-39, 2.5, 68.25), 'size': V(6, 4, 6), 'ceiling': True, 'doors': []}
+HIDE = {  # 隠し間 (nobody enters): two lanes to one plate; an old box blocks the HIDE_01 lane
+    'roomId': 'Room_HIDE', 'position': V(-22, 2.5, 68), 'size': V(6, 4, 6), 'ceiling': True,
+    'doors': [{'socketId': 'Socket_HIDE_01', 'wall': 'West', 'offset': 1.5, 'kind': 'Reconfigurable',
+               'passes': 'ObjectOnly'},
+              {'socketId': 'Socket_HIDE_02', 'wall': 'South', 'offset': 1.5, 'kind': 'Reconfigurable',
+               'passes': 'ObjectOnly'}],
+    'iceFloors': [a1.ice('IceF_HIDE_1', (-1.05, 1.5), (3.9, 1.2)), a1.ice('IceF_HIDE_2', (1.5, -1.05), (1.2, 3.9))],
+    'fixtures': [{'id': 'Tray_HIDE_1', 'type': 'Tray', 'face': 'Floor', 'center': V(1.5, 0, 1.5), 'inner': 1.6,
+                  'rim': 0.1, 'depth': 0.02, 'plate': {'id': 'Plate_HIDE_1', 'powers': ['Socket_NOMON_01']}}],
+}
+NOMON = {  # 无门之间: shoji on four sides, one red door you only find through the paper
+    'roomId': 'Room_NOMON', 'position': V(-14, 2.5, 62), 'size': V(6, 4, 6), 'ceiling': True,
+    'doors': [{'socketId': 'Socket_NOMON_01', 'wall': 'West', 'offset': 0, 'kind': 'Reconfigurable', 'powered': False}],
+}
+SHOJI_ROOMS = ['Room_GUESTC', 'Room_GUESTD', 'Room_CLOSET', 'Room_GUESTE', 'Room_HIDE', 'Room_NOMON']
+SHOJI_OBJECTS = [
+    {'id': 'Box_CLOSET', 'type': 'Box', 'roomId': 'Room_CLOSET', 'position': V(0, 0, -1.5), 'size': 1.0},
+    {'id': 'Box_GUESTE', 'type': 'Box', 'roomId': 'Room_GUESTE', 'position': V(0, 0, -2.0), 'size': 1.0},
+    {'id': 'Box_HIDE', 'type': 'Box', 'roomId': 'Room_HIDE', 'position': V(-0.6, 0, 1.5), 'size': 1.0},
+]
+SHOJI_LINKS = [('GUESTE_02', 'HIDE_01')]   # the trap: the old box blocks this lane
 
 
-def shoji_level():
+def shoji_level(variant='level'):
+    """variant 'solver': the room model has no boxes with lanterns (act 2 §5.3): the boxes, ice and the plate's power
+    are dropped (the box part of ③ is proved by the PlayMode robot); the paper discoveries are the solver's."""
     up = clone(UP)
     up['doors'] = [d for d in up['doors'] if d['socketId'] == 'Socket_UP_03']
-    return {
+    rooms = [up] + [clone(r) for r in (GUESTC, GUESTD, CLOSET, GUESTE, HIDE, NOMON)]
+    lv = {
         'levelId': 'Draft_C6_Act2_Shoji',
         'playerSpawn': {'position': V(0, 2.5, 60), 'yawDegrees': 90},
         'abilities': {'scan': True, 'rotate': False, 'connect': True},
-        'rooms': [up, clone(GUESTC), clone(NOMON), clone(CLOSET)],
-        'zones': [{'id': 'A2', 'rooms': ['Room_UP']}, {'id': 'A2S7', 'rooms': ['Room_GUESTC', 'Room_NOMON',
-                                                                               'Room_CLOSET']}],
-        'connections': [{'a': 'Socket_UP_03', 'b': 'Socket_GUESTC_02'}],
+        'objectTraversal': True,
+        'slideSpeed': 3.0,
+        'rooms': rooms,
+        'objects': clone(SHOJI_OBJECTS),
+        'zones': [{'id': 'A2', 'rooms': ['Room_UP']}, {'id': 'A2S7', 'rooms': list(SHOJI_ROOMS)}],
+        'connections': [{'a': 'Socket_UP_03', 'b': 'Socket_GUESTC_02'}]
+                       + [{'a': f'Socket_{a}', 'b': f'Socket_{b}'} for a, b in SHOJI_LINKS],
         'goal': {'roomId': 'Room_NOMON', 'center': V(1.5, 0, 0), 'size': V(2, 2, 2)},
     }
+    if variant == 'solver':
+        lv['objects'] = []
+        lv.pop('slideSpeed')
+        for r in rooms:
+            r.pop('iceFloors', None)
+            r['fixtures'] = [fx for fx in r.get('fixtures', []) if fx.get('type') != 'Tray']
+            for d in r['doors']:
+                d.pop('powered', None)
+    return lv
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -417,9 +484,11 @@ def main(argv=None):
         run(pond_level(True), None, label='POND (night): gallery -> frozen B -> POND_E')
         run(pond_level(False), None, label='POND (B left as water): comparison')
     if args.only in (None, 'shoji'):
-        lv = shoji_level()
-        run(lv, None, label='SIDE 无门之间 puzzle 1')
-        run(lv, None, forbid='lamp', label='side 无门之间 without moving the lantern')
+        lv = shoji_level('solver')
+        run(lv, None, label='SIDE 无门之间 puzzles 1-3 (room model; the box lanes of ③ are for the robot)')
+        for f in ('lamp', 'lamp:LS_GUESTC_E', 'lamp:LS_GUESTD_E', 'lamp:LS_GUESTE_E'):
+            run(lv, None, forbid=f, label='side 无门之间 necessity')
+        run(lv, None, forbid='lamp:LS_GUESTD_N', label='side 无门之间: the closet stand is not needed')
     if args.only in (None, 'snow'):
         lv = snow_level()
         run(lv, None, label='SIDE 屋根裏 puzzle 1')

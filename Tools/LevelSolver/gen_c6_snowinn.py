@@ -136,7 +136,7 @@ def rooms():
         sock(main, sid)['enabled'] = False
 
     side = [clone(a1.SIDE), clone(a1.SHED),                                     # A1S 石灯之铃（上）
-            clone(a2.GUESTC), clone(a2.NOMON), clone(a2.CLOSET),               # A2S7 无门之间
+            *[clone(r) for r in (a2.GUESTC, a2.GUESTD, a2.CLOSET, a2.GUESTE, a2.HIDE, a2.NOMON)],  # A2S7 无门之间
             clone(a2.LOFT), clone(a2.EAVES)]                                    # A2S4 屋根裏
     steam = a3.steam_level()
     side += [clone(find_room(steam['rooms'], r)) for r in ('Room_STOREF', 'Room_STORE', 'Room_STOREIN', 'Room_STOREK')]  # A3S1
@@ -155,7 +155,7 @@ MAIN_ROOMS = ['Room_GATE', 'Room_YARD', 'Room_HALL', 'Room_LANE', 'Room_POND', '
               'Room_FLIP', 'Room_BATHG', 'Room_BATH', 'Room_SVC', 'Room_DESCENT']
 SIDE_ZONES = {
     'A1S': ['Room_SIDE', 'Room_SHED'],
-    'A2S7': ['Room_GUESTC', 'Room_NOMON', 'Room_CLOSET'],
+    'A2S7': list(a2.SHOJI_ROOMS),
     'A2S4': ['Room_LOFT', 'Room_EAVES'],
     'A3S1': ['Room_STOREF', 'Room_STORE', 'Room_STOREIN', 'Room_STOREK'],
     'A3S6': ['Room_BFRONT', 'Room_BYARD', 'Room_BVEST', 'Room_BHUT'],
@@ -177,7 +177,7 @@ ACT3_LINKS = [  # act 3 §0.2 (dawn); POND_E <-> BATHG_02 is cut (deep water beh
 ]
 SIDE_LINKS = {
     'dusk': [('YARD_SW', 'SIDE_01'), ('SIDE_02', 'SHED_01')],
-    'night': [('UP_03', 'GUESTC_02'), ('UP_04', 'LOFT_02'), ('LOFT_03', 'EAVES_02')],
+    'night': [('UP_03', 'GUESTC_02'), ('UP_04', 'LOFT_02'), ('LOFT_03', 'EAVES_02')] + a2.SHOJI_LINKS,
     'dawn': [('BATH_03', 'STOREF_03'), ('STOREF_02', 'STORE_04'), ('STORE_02', 'STOREIN_01'), ('STOREIN_04', 'STOREK_02'),
              ('SVC_03', 'BFRONT_01'), ('BFRONT_02', 'BYARD_01'), ('BYARD_02', 'BVEST_01'), ('BVEST_02', 'BHUT_01')],
 }
@@ -291,6 +291,7 @@ def side_quests():
 def level():
     main, side = rooms()
     objects = [{'id': 'Box_1', 'type': 'Box', 'roomId': 'Room_HALL', 'position': V(-3.0, 0, -2.0), 'size': 1.0}]
+    objects += clone(a2.SHOJI_OBJECTS)              # 无门之间's closet box, the box to send, the old box in HIDE (A2S7)
     objects += clone(a3.steam_level()['objects'])   # 汤之仓库's two boxes on their ice seats (zone A3S1)
     return {
         'levelId': LEVEL_ID,

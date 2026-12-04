@@ -1512,15 +1512,18 @@
       "lamps": [
         {
           "id": "Lamp_GUESTC",
-          "position": {
-            "x": -1.5,
-            "y": 0,
-            "z": -2
-          },
-          "yaw": 0
+          "socket": "LS_GUESTC_N"
         }
       ],
       "lampSockets": [
+        {
+          "id": "LS_GUESTC_N",
+          "position": {
+            "x": -1.6,
+            "y": 0,
+            "z": 2.9
+          }
+        },
         {
           "id": "LS_GUESTC_E",
           "position": {
@@ -1530,17 +1533,6 @@
           },
           "shoji": [
             "Shoji_GUESTC_E"
-          ]
-        },
-        {
-          "id": "LS_GUESTC_N",
-          "position": {
-            "x": -1.6,
-            "y": 0,
-            "z": 2.9
-          },
-          "shoji": [
-            "Shoji_GUESTC_N"
           ]
         }
       ],
@@ -1553,12 +1545,76 @@
           "width": 3,
           "height": 2.6,
           "depth": 4,
-          "behind": "Room_NOMON"
+          "behind": "Room_GUESTD"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_GUESTD",
+      "position": {
+        "x": -31,
+        "y": 2.5,
+        "z": 60
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_GUESTD_01",
+          "wall": "West",
+          "offset": 0,
+          "kind": "Reconfigurable"
         },
         {
-          "id": "Shoji_GUESTC_N",
+          "socketId": "Socket_GUESTD_02",
+          "wall": "South",
+          "offset": 0,
+          "kind": "Reconfigurable"
+        }
+      ],
+      "lampSockets": [
+        {
+          "id": "LS_GUESTD_E",
+          "position": {
+            "x": 2.9,
+            "y": 0,
+            "z": -2.4
+          },
+          "shoji": [
+            "Shoji_GUESTD_E"
+          ]
+        },
+        {
+          "id": "LS_GUESTD_N",
+          "position": {
+            "x": -1.6,
+            "y": 0,
+            "z": 2.9
+          },
+          "shoji": [
+            "Shoji_GUESTD_N"
+          ]
+        }
+      ],
+      "shoji": [
+        {
+          "id": "Shoji_GUESTD_E",
+          "wall": "East",
+          "offset": 0,
+          "elevation": 0,
+          "width": 3,
+          "height": 2.6,
+          "depth": 4,
+          "behind": "Room_GUESTE"
+        },
+        {
+          "id": "Shoji_GUESTD_N",
           "wall": "North",
-          "offset": 1,
+          "offset": 0,
           "elevation": 0,
           "width": 3,
           "height": 2.6,
@@ -1568,11 +1624,203 @@
       ]
     },
     {
-      "roomId": "Room_NOMON",
+      "roomId": "Room_CLOSET",
       "position": {
-        "x": -31.75,
+        "x": -31,
+        "y": 2.5,
+        "z": 68
+      },
+      "size": {
+        "x": 6,
+        "y": 4,
+        "z": 6
+      },
+      "ceiling": true,
+      "doors": []
+    },
+    {
+      "roomId": "Room_GUESTE",
+      "position": {
+        "x": -22,
         "y": 2.5,
         "z": 60
+      },
+      "size": {
+        "x": 8,
+        "y": 4,
+        "z": 8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_GUESTE_01",
+          "wall": "West",
+          "offset": 0,
+          "kind": "Reconfigurable"
+        },
+        {
+          "socketId": "Socket_GUESTE_02",
+          "wall": "East",
+          "offset": -2,
+          "kind": "Reconfigurable"
+        },
+        {
+          "socketId": "Socket_GUESTE_03",
+          "wall": "South",
+          "offset": 1.5,
+          "kind": "Reconfigurable"
+        }
+      ],
+      "iceFloors": [
+        {
+          "id": "IceF_GUESTE_1",
+          "face": "Floor",
+          "center": {
+            "x": 2.25,
+            "y": 0,
+            "z": -2.0
+          },
+          "size": {
+            "x": 3.5,
+            "y": 0,
+            "z": 1.2
+          }
+        }
+      ],
+      "lampSockets": [
+        {
+          "id": "LS_GUESTE_N",
+          "position": {
+            "x": -2.5,
+            "y": 0,
+            "z": 3.4
+          },
+          "shoji": [
+            "Shoji_GUESTE_N"
+          ]
+        },
+        {
+          "id": "LS_GUESTE_E",
+          "position": {
+            "x": 3.4,
+            "y": 0,
+            "z": 0.0
+          },
+          "shoji": [
+            "Shoji_GUESTE_E"
+          ]
+        }
+      ],
+      "shoji": [
+        {
+          "id": "Shoji_GUESTE_N",
+          "wall": "North",
+          "offset": 0,
+          "elevation": 0,
+          "width": 7,
+          "height": 2.6,
+          "depth": 8,
+          "behind": "Room_HIDE"
+        },
+        {
+          "id": "Shoji_GUESTE_E",
+          "wall": "East",
+          "offset": 2,
+          "elevation": 0,
+          "width": 3,
+          "height": 2.6,
+          "depth": 4,
+          "behind": "Room_NOMON"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_HIDE",
+      "position": {
+        "x": -22,
+        "y": 2.5,
+        "z": 68
+      },
+      "size": {
+        "x": 6,
+        "y": 4,
+        "z": 6
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_HIDE_01",
+          "wall": "West",
+          "offset": 1.5,
+          "kind": "Reconfigurable",
+          "passes": "ObjectOnly"
+        },
+        {
+          "socketId": "Socket_HIDE_02",
+          "wall": "South",
+          "offset": 1.5,
+          "kind": "Reconfigurable",
+          "passes": "ObjectOnly"
+        }
+      ],
+      "iceFloors": [
+        {
+          "id": "IceF_HIDE_1",
+          "face": "Floor",
+          "center": {
+            "x": -1.05,
+            "y": 0,
+            "z": 1.5
+          },
+          "size": {
+            "x": 3.9,
+            "y": 0,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "IceF_HIDE_2",
+          "face": "Floor",
+          "center": {
+            "x": 1.5,
+            "y": 0,
+            "z": -1.05
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0,
+            "z": 3.9
+          }
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Tray_HIDE_1",
+          "type": "Tray",
+          "face": "Floor",
+          "center": {
+            "x": 1.5,
+            "y": 0,
+            "z": 1.5
+          },
+          "inner": 1.6,
+          "rim": 0.1,
+          "depth": 0.02,
+          "plate": {
+            "id": "Plate_HIDE_1",
+            "powers": [
+              "Socket_NOMON_01"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_NOMON",
+      "position": {
+        "x": -14,
+        "y": 2.5,
+        "z": 62
       },
       "size": {
         "x": 6,
@@ -1585,24 +1833,10 @@
           "socketId": "Socket_NOMON_01",
           "wall": "West",
           "offset": 0,
-          "kind": "Reconfigurable"
+          "kind": "Reconfigurable",
+          "powered": false
         }
       ]
-    },
-    {
-      "roomId": "Room_CLOSET",
-      "position": {
-        "x": -39,
-        "y": 2.5,
-        "z": 68.25
-      },
-      "size": {
-        "x": 6,
-        "y": 4,
-        "z": 6
-      },
-      "ceiling": true,
-      "doors": []
     },
     {
       "roomId": "Room_LOFT",
@@ -2357,6 +2591,39 @@
       "size": 1.0
     },
     {
+      "id": "Box_CLOSET",
+      "type": "Box",
+      "roomId": "Room_CLOSET",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": -1.5
+      },
+      "size": 1.0
+    },
+    {
+      "id": "Box_GUESTE",
+      "type": "Box",
+      "roomId": "Room_GUESTE",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": -2.0
+      },
+      "size": 1.0
+    },
+    {
+      "id": "Box_HIDE",
+      "type": "Box",
+      "roomId": "Room_HIDE",
+      "position": {
+        "x": -0.6,
+        "y": 0,
+        "z": 1.5
+      },
+      "size": 1.0
+    },
+    {
       "id": "Box_STORE",
       "type": "Box",
       "roomId": "Room_STORE",
@@ -2590,8 +2857,11 @@
       "id": "A2S7",
       "rooms": [
         "Room_GUESTC",
-        "Room_NOMON",
-        "Room_CLOSET"
+        "Room_GUESTD",
+        "Room_CLOSET",
+        "Room_GUESTE",
+        "Room_HIDE",
+        "Room_NOMON"
       ],
       "checkpoints": [
         {
@@ -2777,6 +3047,10 @@
         {
           "a": "Socket_LOFT_03",
           "b": "Socket_EAVES_02"
+        },
+        {
+          "a": "Socket_GUESTE_02",
+          "b": "Socket_HIDE_01"
         }
       ],
       "sockets": [

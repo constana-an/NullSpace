@@ -39,6 +39,7 @@ namespace NullSpace.Puzzles
             {
                 case "A3S6": yield return SideBellB(); break;
                 case "A3S1": yield return SideSteam(); break;
+                case "A2S7": yield return SideShoji(); break;
                 default: Fail("no robot for side zone " + Side); yield break;
             }
             if (Passed == false) yield break;
@@ -74,6 +75,133 @@ namespace NullSpace.Puzzles
         }
 
         static MovableBody BodyOf(string id) => MovableBody.All.FirstOrDefault(b => b != null && b.Id == id);
+
+        // ------------------------------------------------------------------------------------------- 无门之间
+
+        const string Lamp = "Lamp_GUESTC";
+
+        static Vector3 ColliderCenter(Component c) => c != null && c.TryGetComponent(out Collider col) ? col.bounds.center : Vector3.zero;
+
+        /// <summary>Walks to <paramref name="standLocal"/>, crosshair on the stand, interact: picks the lantern up off it,
+        /// or sets the carried lantern on it.</summary>
+        IEnumerator LampAt(string room, Vector3 standLocal, string stand, bool take)
+        {
+            ShojiSystem shoji = ShojiSystem.Find();
+            yield return Nav(W(room, standLocal.x, 0f, standLocal.z), 0.2f);
+            if (Passed == false) yield break;
+            Vector3 aim = take ? ColliderCenter(shoji.LampView(Lamp)) : ColliderCenter(shoji.SocketView(stand)) + Vector3.up * 0.05f;
+            yield return Use(aim, (take ? "take the lantern from " : "set the lantern on ") + stand);
+            if (Passed == false) yield break;
+            yield return null;
+            if (take) Check(shoji.Carrying, $"carrying the lantern ({shoji.Location(Lamp).Place})");
+            else Check(shoji.LampOn(stand) == Lamp, $"lantern on {stand} ({shoji.Location(Lamp).Place} {shoji.Location(Lamp).SocketId})");
+        }
+
+        /// <summary>From <paramref name="viewLocal"/>, gazes at <paramref name="socketId"/>'s outline on the lit paper
+        /// (the door's centre projected along the wall normal <paramref name="normal"/> onto the paper plane).</summary>
+        IEnumerator GazeOnPaper(string room, Vector3 viewLocal, string shojiId, string socketId, Vector3 normal)
+        {
+            ShojiSystem shoji = ShojiSystem.Find();
+            if (!Check(shoji.IsLit(shojiId) && shoji.Outlines(shojiId).Any(o => o.Kind == ShojiOutlineKind.Door && o.TargetId == socketId),
+                    $"{shojiId} lit, showing {socketId}")) yield break;
+            yield return Nav(W(room, viewLocal.x, 0f, viewLocal.z), 0.2f);
+            if (Passed == false) yield break;
+            Vector3 door = m_Graph.FrameOf(socketId).Center, paper = shoji.PanelTransform(shojiId).position;
+            Vector3 aim = door - normal * Vector3.Dot(door - paper, normal);
+            yield return Aim(aim);
+            yield return Until(() => G.Socket(socketId).IsDiscovered, 3f);
+            m_Camera.SetPitch(0f);
+            Check(G.Socket(socketId).IsDiscovered, $"{socketId} discovered through {shojiId} ({m_Graph.SourceOf(socketId)})");
+        }
+
+        /// <summary>
+        /// A2S7 「无门之间」: ① the lantern from the entrance stand to the east stand shows the next room's door; ② the
+        /// next room's north paper shows only a box, the east one a door; ③ read the hidden room on the north paper (an
+        /// old box blocks the lane the box would take), re-link, send the box, then find 无门之间's door on the east paper.
+        /// </summary>
+        IEnumerator SideShoji()
+        {
+            ShojiSystem shoji = ShojiSystem.Find();
+            if (!Check(shoji != null && shoji.LampOn("LS_GUESTC_N") == Lamp, "the lantern on the entrance stand")) yield break;
+            const string c = "Room_GUESTC", d = "Room_GUESTD", e = "Room_GUESTE";
+
+            Step("① the lantern to the east stand: the next room's door on the paper; CONNECT, carry the lantern through");
+            yield return LampAt(c, new Vector3(-0.7f, 0f, 2.0f), "LS_GUESTC_N", true);
+            if (Passed == false) yield break;
+            yield return LampAt(c, new Vector3(2.0f, 0f, -1.4f), "LS_GUESTC_E", false);
+            if (Passed == false) yield break;
+            yield return GazeOnPaper(c, new Vector3(1.0f, 0f, 0f), "Shoji_GUESTC_E", "Socket_GUESTD_01", Vector3.right);
+            if (Passed == false) yield break;
+            yield return LampAt(c, new Vector3(2.0f, 0f, -1.4f), "LS_GUESTC_E", true);
+            if (Passed == false) yield break;
+            yield return Nav(W(c, 0f, 0f, -1.5f), 0.2f);
+            if (Passed == false) yield break;
+            yield return ConnectFromAim("Socket_GUESTC_01", "Socket_GUESTD_01");
+            if (Passed == false) yield break;
+            yield return Door("Socket_GUESTC_01", d);
+            if (Passed == false) yield break;
+
+            Step("② the north stand shows a box and no door; the east stand shows GUESTE_01");
+            yield return LampAt(d, new Vector3(-0.7f, 0f, 2.0f), "LS_GUESTD_N", false);
+            if (Passed == false) yield break;
+            if (!Check(shoji.Outlines("Shoji_GUESTD_N").Any(o => o.Kind == ShojiOutlineKind.Box && o.TargetId == "Box_CLOSET")
+                       && shoji.Outlines("Shoji_GUESTD_N").All(o => o.Kind != ShojiOutlineKind.Door), "north paper: the closet box, no door")) yield break;
+            yield return LampAt(d, new Vector3(-0.7f, 0f, 2.0f), "LS_GUESTD_N", true);
+            if (Passed == false) yield break;
+            yield return LampAt(d, new Vector3(2.0f, 0f, -1.4f), "LS_GUESTD_E", false);
+            if (Passed == false) yield break;
+            yield return GazeOnPaper(d, new Vector3(1.0f, 0f, 0f), "Shoji_GUESTD_E", "Socket_GUESTE_01", Vector3.right);
+            if (Passed == false) yield break;
+            yield return LampAt(d, new Vector3(2.0f, 0f, -1.4f), "LS_GUESTD_E", true);
+            if (Passed == false) yield break;
+            yield return Nav(W(d, 0f, 0f, -1.5f), 0.2f);
+            if (Passed == false) yield break;
+            yield return ConnectFromAim("Socket_GUESTD_02", "Socket_GUESTE_01");
+            if (Passed == false) yield break;
+            yield return Door("Socket_GUESTD_02", e);
+            if (Passed == false) yield break;
+
+            Step("③ the north paper: the old box sits in HIDE_01's lane; re-link the send door to HIDE_02");
+            yield return LampAt(e, new Vector3(-2.5f, 0f, 2.4f), "LS_GUESTE_N", false);
+            if (Passed == false) yield break;
+            if (!Check(shoji.Outlines("Shoji_GUESTE_N").Any(o => o.Kind == ShojiOutlineKind.Box && o.TargetId == "Box_HIDE"),
+                    "north paper: the old box in the hidden room")) yield break;
+            yield return GazeOnPaper(e, new Vector3(1.5f, 0f, 1.0f), "Shoji_GUESTE_N", "Socket_HIDE_02", Vector3.forward);
+            if (Passed == false) yield break;
+            yield return Nav(W(e, 1.5f, 0f, 0.5f), 0.2f);
+            if (Passed == false) yield break;
+            DoorFrame send = m_Graph.FrameOf("Socket_GUESTE_02");
+            yield return ConnectAt("Socket_GUESTE_02", "Socket_HIDE_02", send.Center + send.Up * 0.7f);
+            if (Passed == false) yield break;
+
+            Step("③ push the box onto the ice: through HIDE_02, up the clear lane onto the plate (NOMON_01 powered)");
+            MovableBody box = BodyOf("Box_GUESTE");
+            if (!Check(box != null, "the box to send")) yield break;
+            yield return Nav(W(e, -0.95f, 0f, -2.0f), 0.08f);
+            if (Passed == false) yield break;
+            yield return PushUntilSliding(box, Vector3.right, 5f);
+            if (Passed == false) yield break;
+            yield return Until(() => box.Room != null && box.Room.RoomId == "Room_HIDE" && !box.IsSliding && box.IsGrounded, 12f);
+            if (!Check(box.Room != null && box.Room.RoomId == "Room_HIDE", $"box in the hidden room ({box.Room?.RoomId}, {box.transform.position})")) yield break;
+            yield return WaitForPower("Socket_NOMON_01", true);
+            if (Passed == false) yield break;
+
+            Step("③ the lantern to the east stand: 无门之间's door; CONNECT GUESTE_03 -> NOMON_01 and in");
+            yield return IceWalk(W(e, 0f, 0f, 0.5f), 0.3f);
+            yield return LampAt(e, new Vector3(-2.5f, 0f, 2.4f), "LS_GUESTE_N", true);
+            if (Passed == false) yield break;
+            yield return LampAt(e, new Vector3(2.4f, 0f, 0.8f), "LS_GUESTE_E", false);
+            if (Passed == false) yield break;
+            yield return GazeOnPaper(e, new Vector3(1.0f, 0f, 2.0f), "Shoji_GUESTE_E", "Socket_NOMON_01", Vector3.right);
+            if (Passed == false) yield break;
+            yield return Nav(W(e, 1.5f, 0f, -1.0f), 0.2f);
+            if (Passed == false) yield break;
+            yield return ConnectFromAim("Socket_GUESTE_03", "Socket_NOMON_01");
+            if (Passed == false) yield break;
+            yield return Door("Socket_GUESTE_03", "Room_NOMON");
+            if (Passed == false) yield break;
+            yield return WalkTo(W("Room_NOMON", 1.5f, 0f, 0f), 0.3f, 6f);
+        }
 
         // ------------------------------------------------------------------------------------------- 汤之仓库
 

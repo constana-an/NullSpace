@@ -52,5 +52,15 @@ class SideQuestDraftTests(unittest.TestCase):
         for f in ('connect:STOREF_01:STORE_01', 'connect:STOREF_01:STORE_03', 'connect:STOREF_01:STOREIN_05'):
             self.assertNeeded(lv, f)
 
+    # 无门之间 (A2S7): ① the lamp lights the next room's paper, ② the stand chain GUESTC -> GUESTD -> GUESTE,
+    # ③ the hidden room is found only through paper; the box lanes of ③ are proved by the PlayMode robot.
+    def test_shoji_rooms(self):
+        lv = a2.shoji_level('solver')
+        r = self.assertSolvable(lv)
+        self.assertEqual(13, r['shortest_length'])
+        for f in ('lamp', 'lamp:LS_GUESTC_E', 'lamp:LS_GUESTD_E', 'lamp:LS_GUESTE_E'):
+            self.assertNeeded(lv, f)
+
+
 if __name__ == '__main__':
     unittest.main()

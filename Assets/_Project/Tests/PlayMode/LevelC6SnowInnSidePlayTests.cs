@@ -50,5 +50,10 @@ namespace NullSpace.Tests.PlayMode
         [UnityTest, Timeout(600000)]
         [Exhaustive] // side quest robot (2026-12-04)
         public IEnumerator SideQuest_A3S1_SteamStore() => Run("A3S1", 240f);
+
+        /// <summary>无门之间: ① door through the paper, ② box vs door, ③ read the hidden lanes, re-link, send, find the door.</summary>
+        [UnityTest, Timeout(600000)]
+        [Exhaustive] // side quest robot (2026-12-04)
+        public IEnumerator SideQuest_A2S7_RoomWithoutDoors() => Run("A2S7", 300f);
     }
 }
