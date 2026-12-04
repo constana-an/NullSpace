@@ -40,8 +40,12 @@ def vec(d, k, default=(0.0, 0.0, 0.0)):
 # ------------------------------------------------------------------------------------------------ room model
 
 class Room:
-    def __init__(self, level, room):
+    def __init__(self, level, room, dressing=None):
         self.level, self.room = level, room
+        self.dressing = dressing or {}
+        self.kind = self.dressing.get("kind", "")
+        if self.kind not in ("", "bath", "guest_corridor"):
+            raise ValueError(f"Unknown Snow Inn room dressing kind: {self.kind}")
         sx, sy, sz = vec(room, "size")
         self.W, self.H, self.D = sx, sy, sz           # Blender x, z, y extents
         self.t = room.get("wallThickness", 0.25)
@@ -60,7 +64,7 @@ class Room:
         # Ch6 P2 §9 water: a room with pools is a bath hall (stone pool floor, stone decks with a coping and hinoki
         # boards, lanterns over the water) instead of a tatami room
         self.pools = room.get("pools", [])
-        self.bath = bool(self.pools) and not self.rot and not self.yard
+        self.bath = (bool(self.pools) or self.kind == "bath") and not self.rot and not self.yard
 
     def shoji_rects(self, side):
         """Ch6 P2 shoji panels on this wall: (along0, along1, v0, v1) in Unity wall coordinates; the gameplay renderers
@@ -317,7 +321,22 @@ def slabs(R, B):
     # floor (tatami painted into the plane; mats cut by a hatch turn into boards)
     fh = R.hatch("Floor")
     holes = [(fh[0] + W / 2, fh[1] + W / 2, fh[2] + D / 2, fh[3] + D / 2)] if fh else []
-    if R.bath:
+    if R.kind == "bath":
+        # Subtle staggered slabs in the existing chapter-six bath stone palette.
+        tile = 0.8
+        for j in range(math.ceil(D / tile)):
+            y0, y1 = j * tile, min((j + 1) * tile, D)
+            xs = sorted({0.0, W} | {x for i in range(math.ceil(W / 1.2) + 1)
+                                   if 0 < (x := i * 1.2 + (j % 2) * .6) < W})
+            for i, (x0, x1) in enumerate(zip(xs, xs[1:])):
+                rim = .006
+                o = V((x0 - W / 2 + rim, y0 - D / 2 + rim, 0))
+                G.grid(B["shell"], o, V((1,0,0)), V((0,1,0)), x1-x0-2*rim, y1-y0-2*rim,
+                       [(a-x0-rim,b-x0-rim,c-y0-rim,e-y0-rim) for a,b,c,e in holes],
+                       "bath_stone", (0,0,1))
+        G.grid(B["shell"], V((-W/2,-D/2,-.012)), V((1,0,0)), V((0,1,0)), W,D,
+               holes,"stone_d",(0,0,1))
+    elif R.bath:
         # bath hall: 0.6 m stone tiles in two close tones (the pool bottoms are this floor; the water shader darkens it)
         tile = 0.6
         G.grid(B["shell"], V((-W / 2, -D / 2, 0)), V((1, 0, 0)), V((0, 1, 0)), W, D, holes,
@@ -529,6 +548,20 @@ def dressing(R, B, rng, drawn):
                 G.box(B["relief"], c + N * 0.015, _size(U, Vv, N, 0.5, 0.7, 0.03), "wood", skip=_back(N))
                 G.box(B["relief"], c + N * 0.032, _size(U, Vv, N, 0.4, 0.6, 0.006), "shoji_out", skip=_back(N))
                 lights.append(("point", (f"Lantern{side}{u:.0f}", c + N * 0.3, 110.0, "#FFDDB0", 0.25)))   # r3: 160 W washed the flat walls
+    elif R.kind == "bath":
+        # Neutral diffuse only in the bake; live time-of-day treatment supplies the colour.
+        lights.append(("area", ((1.9, -1.9, H - 0.24), (-1.6, -2.4, 0.0), 180.0, min(W,D)*.54, "#FFFFFF")))
+        lights.append(("area", ((3.85, 3.45, H - 0.45), (3.4,4.15,.45), 75.0, 2.4, "#FFFFFF")))
+        # The sealed decorative clerestory: one directional patch from its frosted pane.
+        for prop in R.dressing.get("props", []):
+            if prop["id"] == "NorthClerestory":
+                v = prop["position"]
+                y = v["y"] + .32
+                lights.append(("area", ((v["x"], v["z"]-.13,y), (v["x"]-1.2, .45, .24),
+                                        430.0, 1.2, "#B9D8F2")))
+    elif R.kind == "guest_corridor":
+        # Keep the puzzle's movable andon as its only warm source. A low, neutral bake holds floor legibility.
+        lights.append(("area", ((-1.7, 0.0, H - .45), (-.9,0.0,0.0), 82.0, min(W,D)*.78, "#FFFFFF")))
     elif R.bath:
         lights.append(("area", ((0.0, 0.0, H - 0.3), (0.0, 0.0, 0.0), 200.0, min(W, D) * 0.6, "#FFF0DC")))
     else:
@@ -614,11 +647,13 @@ def main():
     out = os.path.abspath(opt("--out", os.path.join(ROOT, "Assets/_Project/Art/CompiledSnowInn", level["levelId"], room_id)))
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    R = Room(level, room)
+    with open(os.path.join(HERE, ihash.DRESSING_FILE), encoding="utf-8-sig") as f:
+        options = json.load(f).get("levels", {}).get(level["levelId"], {}).get(room_id, {})
+    R = Room(level, room, options)
     rng = G.rng(sum(map(ord, room_id)))
     B = {"shell": G.Buf("shell"), "relief": G.Buf("relief")}
     lights = []
-    drawn = []
+    drawn, dressing_audit = [], {}
     if R.yard:
         for side in ("North", "South", "East", "West"):
             lights += yard_wall(R, B, side)
@@ -638,6 +673,7 @@ def main():
         slabs(R, B)
         fixtures(R, B, drawn)
         lights = dressing(R, B, rng, drawn)
+        dressing_audit = Pt.room_dressing_assets(B["relief"], R.dressing.get("props", []))
     if R.pos[1] > 0.05 and not R.rot:            # raised floor: stone plinth down to the ground (world y = 0)
         W, D, t = R.W, R.D, R.t
         G.box(B["relief"], (0, 0, (-R.pos[1] - t) / 2), (W + 2 * t + 0.3, D + 2 * t + 0.3, R.pos[1] - t), "plinth",
@@ -647,8 +683,8 @@ def main():
     fill = door_fillers(R)
 
     res, got = G.pack(objs, density)
-    G.dusk_world(0.0 if R.rot else (0.35 if R.yard else 0.9))
-    if not R.rot:
+    G.dusk_world(0.0 if R.rot else (0.31 if R.kind == "guest_corridor" else 0.35 if R.yard else 0.9))
+    if not R.rot and R.kind != "guest_corridor":
         G.sun(V((0, -math.cos(math.radians(9)), -math.sin(math.radians(9)))), 0.5 if R.yard else 1.4, "#C9B8F2")
     for kind, args in lights:
         if kind == "point":
@@ -667,7 +703,7 @@ def main():
     G.export_fbx(os.path.join(out, "Room.fbx"), [shell] + markers)
     manifest = dict(levelId=level["levelId"], roomId=room_id, hash=ihash.input_hash(level_json, room_id),
                     styleVersion=ihash.STYLE_VERSION, lightmap=res, texelsPerMetre=round(got, 1), triangles=tris,
-                    rotatable=R.rot, furniture=drawn, samples=samples, bakeSeconds=round(bake_s, 1),
+                    rotatable=R.rot, furniture=drawn, dressingKind=R.kind, dressingAssets=dressing_audit, samples=samples, bakeSeconds=round(bake_s, 1),
                     totalSeconds=round(time.time() - t0, 1))
     with open(os.path.join(out, "manifest.json"), "w") as f:
         json.dump(manifest, f, indent=2)

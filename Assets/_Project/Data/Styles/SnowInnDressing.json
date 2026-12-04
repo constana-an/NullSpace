@@ -1,0 +1,166 @@
+{
+  "levels": {
+    "Level_C6_SnowInn": {
+      "Room_BATH": {
+        "kind": "bath",
+        "props": [
+          {
+            "id": "SouthBath",
+            "position": {
+              "x": -2.4,
+              "y": 0,
+              "z": -3.57
+            },
+            "yaw": 0,
+            "source": "props/Bath_SouthBath.blend"
+          },
+          {
+            "id": "WashBench",
+            "position": {
+              "x": 3.65,
+              "y": 0,
+              "z": 4.46
+            },
+            "yaw": 0,
+            "source": "props/Bath_WashBench.blend"
+          },
+          {
+            "id": "RinsePair",
+            "position": {
+              "x": 3.78,
+              "y": 0,
+              "z": 3.68
+            },
+            "yaw": 0,
+            "source": "props/Bath_RinsePair.blend"
+          },
+          {
+            "id": "WashMirrors",
+            "position": {
+              "x": 3.65,
+              "y": 1.16,
+              "z": 4.84
+            },
+            "yaw": 0,
+            "source": "props/Bath_WashMirrors.blend"
+          },
+          {
+            "id": "DressingRack",
+            "position": {
+              "x": -5.44,
+              "y": 0,
+              "z": 3.15
+            },
+            "yaw": 0,
+            "source": "props/Bath_DressingRack.blend"
+          },
+          {
+            "id": "DressingBaskets",
+            "position": {
+              "x": -5.38,
+              "y": 0,
+              "z": 4.25
+            },
+            "yaw": 0,
+            "source": "props/Bath_DressingBaskets.blend"
+          },
+          {
+            "id": "SoutheastSoakingTub",
+            "position": {
+              "x": 2.0,
+              "y": 0,
+              "z": -3.69
+            },
+            "yaw": 0,
+            "source": "props/Bath_SoutheastSoakingTub.blend"
+          },
+          {
+            "id": "NorthClerestory",
+            "position": {
+              "x": 1.56,
+              "y": 2.86,
+              "z": 4.886
+            },
+            "yaw": 0,
+            "source": "props/Bath_NorthClerestory.blend"
+          }
+        ]
+      },
+      "Room_GUESTC": {
+        "kind": "guest_corridor",
+        "props": [
+          {
+            "id": "SouthwestLuggage",
+            "position": {
+              "x": -3.12,
+              "y": 0,
+              "z": -3.31
+            },
+            "yaw": 0,
+            "source": "props/Guest_SouthwestLuggage.blend"
+          },
+          {
+            "id": "NorthwestCabinet",
+            "position": {
+              "x": -3.48,
+              "y": 0,
+              "z": 2.85
+            },
+            "yaw": -90,
+            "source": "props/Guest_NorthwestCabinet.blend"
+          },
+          {
+            "id": "CabinetVase",
+            "position": {
+              "x": -3.51,
+              "y": 0.67,
+              "z": 2.96
+            },
+            "yaw": 0,
+            "source": "props/Guest_CabinetVase.blend"
+          },
+          {
+            "id": "SoutheastHanging",
+            "position": {
+              "x": 2.96,
+              "y": 1.36,
+              "z": -3.842
+            },
+            "yaw": 180,
+            "source": "props/Guest_SoutheastHanging.blend"
+          },
+          {
+            "id": "WestSouthHanging",
+            "position": {
+              "x": -3.853,
+              "y": 2.26,
+              "z": -2.05
+            },
+            "yaw": -90,
+            "source": "props/Guest_WestSouthHanging.blend"
+          },
+          {
+            "id": "WestNorthHanging",
+            "position": {
+              "x": -3.853,
+              "y": 2.26,
+              "z": 2.15
+            },
+            "yaw": -90,
+            "source": "props/Guest_WestNorthHanging.blend"
+          },
+          {
+            "id": "CabinetZabuton",
+            "position": {
+              "x": -3.41,
+              "y": 0,
+              "z": 1.79
+            },
+            "yaw": 0,
+            "source": "props/Guest_CabinetZabuton.blend"
+          }
+        ]
+      }
+    }
+  }
+}

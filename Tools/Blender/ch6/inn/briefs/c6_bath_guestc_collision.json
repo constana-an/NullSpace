@@ -1,0 +1,95 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "status": "proposal_only_not_installed",
+  "coordinates": "Unity room-local, floor top centre, x East, z North, metres",
+  "rooms": {
+    "Room_BATH": [
+      {
+        "id": "Dressing_SouthBath",
+        "type": "Block",
+        "center": {
+          "x": -2.4,
+          "y": 0.32,
+          "z": -3.57
+        },
+        "size": {
+          "x": 4.4,
+          "y": 0.64,
+          "z": 2.54
+        }
+      },
+      {
+        "id": "Dressing_WashBench",
+        "type": "Block",
+        "center": {
+          "x": 3.65,
+          "y": 0.24,
+          "z": 4.46
+        },
+        "size": {
+          "x": 3.25,
+          "y": 0.48,
+          "z": 0.58
+        }
+      },
+      {
+        "id": "Dressing_DressingRack",
+        "type": "Block",
+        "center": {
+          "x": -5.44,
+          "y": 0.725,
+          "z": 3.15
+        },
+        "size": {
+          "x": 0.63,
+          "y": 1.45,
+          "z": 1.38
+        }
+      },
+      {
+        "id": "Dressing_SoutheastSoakingTub",
+        "type": "Block",
+        "center": {
+          "x": 2.0,
+          "y": 0.265,
+          "z": -3.69
+        },
+        "size": {
+          "x": 1.44,
+          "y": 0.53,
+          "z": 1.09
+        }
+      }
+    ],
+    "Room_GUESTC": [
+      {
+        "id": "Dressing_SouthwestLuggage",
+        "type": "Block",
+        "center": {
+          "x": -3.12,
+          "y": 0.234,
+          "z": -3.31
+        },
+        "size": {
+          "x": 1.2162,
+          "y": 0.468,
+          "z": 0.7447
+        }
+      },
+      {
+        "id": "Dressing_NorthwestCabinet",
+        "type": "Block",
+        "center": {
+          "x": -3.48,
+          "y": 0.335,
+          "z": 2.85
+        },
+        "size": {
+          "x": 0.648,
+          "y": 0.67,
+          "z": 1.445
+        }
+      }
+    ]
+  }
+}

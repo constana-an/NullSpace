@@ -1,7 +1,7 @@
 {
   "levelId": "Sandbox_SnowInn_Art_01",
   "roomId": "Exterior",
-  "hash": "f0ca64ca44f5a23a598967c1df36b7693f79b0c05c77734a36f2cad86526faca",
+  "hash": "1a97a34f73965c77db9d60e27ef7d40279f903711a8b8c059f0078d501382a17",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 2048,
   "texelsPerMetre": 14.2,
@@ -44,6 +44,6 @@
     0.826
   ],
   "samples": 128,
-  "bakeSeconds": 31.9,
-  "totalSeconds": 37.5
+  "bakeSeconds": 55.1,
+  "totalSeconds": 64.2
 }

@@ -1,0 +1,49 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_BATH",
+  "hash": "b2828fe0e662e4d72e4e3523f14428600f001a700e655a617ec696b7c77d521e",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 17.6,
+  "triangles": 10904,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "bath",
+  "dressingAssets": {
+    "SouthBath": {
+      "source": "props/Bath_SouthBath.blend",
+      "triangles": 334
+    },
+    "WashBench": {
+      "source": "props/Bath_WashBench.blend",
+      "triangles": 1116
+    },
+    "RinsePair": {
+      "source": "props/Bath_RinsePair.blend",
+      "triangles": 1304
+    },
+    "WashMirrors": {
+      "source": "props/Bath_WashMirrors.blend",
+      "triangles": 948
+    },
+    "DressingRack": {
+      "source": "props/Bath_DressingRack.blend",
+      "triangles": 1300
+    },
+    "DressingBaskets": {
+      "source": "props/Bath_DressingBaskets.blend",
+      "triangles": 1692
+    },
+    "SoutheastSoakingTub": {
+      "source": "props/Bath_SoutheastSoakingTub.blend",
+      "triangles": 642
+    },
+    "NorthClerestory": {
+      "source": "props/Bath_NorthClerestory.blend",
+      "triangles": 532
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 21.6,
+  "totalSeconds": 49.9
+}

@@ -1,14 +1,16 @@
 {
   "levelId": "Sandbox_SnowInn_Melt_01",
   "roomId": "Room_P",
-  "hash": "584d39bf8d297de49e76b13ee1bdc0f1ba8b13171700ed5cab2e817314c8206e",
+  "hash": "79a476b4c0b99ded8afa0e604a420f404983ce25a34aa1b9c291d9fe3993b22d",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 34.6,
   "triangles": 2458,
   "rotatable": false,
   "furniture": [],
+  "dressingKind": "",
+  "dressingAssets": {},
   "samples": 256,
-  "bakeSeconds": 22.0,
-  "totalSeconds": 38.5
+  "bakeSeconds": 22.3,
+  "totalSeconds": 40.0
 }

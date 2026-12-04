@@ -253,3 +253,56 @@ def scroll(buf, origin, U, N, height=1.5, width=0.62):
     along_x = abs(U.x) > 0.5
     for zz in (0.0, height):
         G.box(buf, o + N * 0.022 - up * zz, (width + 0.12 if along_x else 0.035, 0.035 if along_x else width + 0.12, 0.035), "black")
+
+
+# ------------------------------------------------------------------------------------------------ stage-2 models
+
+def room_dressing_assets(buf, entries):
+    """Append approved flat meshes into the same relief buffer read by the room bake."""
+    import bpy
+    import ihash
+    import ipal
+    import re
+    ids = set()
+    room_triangles = 0
+    audit = {}
+    for item in entries:
+        identifier = item["id"]
+        if identifier in ids:
+            raise ValueError(f"Duplicate room model: {identifier}")
+        ids.add(identifier)
+        rel = item["source"]
+        source = ihash.prop_path(rel)
+        with bpy.data.libraries.load(str(source), link=False) as (lib, dst):
+            dst.objects = list(lib.objects)
+        objects = [ob for ob in dst.objects if ob is not None]
+        if len(objects) != 1 or objects[0].type != "MESH" or objects[0].modifiers:
+            raise ValueError(f"{rel}: expected one finished mesh object with no modifiers")
+        ob = objects[0]
+        p = item["position"]
+        pivot = V((float(p["x"]), float(p["z"]), float(p["y"])))
+        yaw = Matrix.Rotation(-math.radians(float(item.get("yaw", 0))), 3, "Z")
+        mesh = ob.data
+        xyz = [yaw @ (ob.matrix_world.to_3x3() @ vert.co) + pivot for vert in mesh.vertices]
+        count = sum(len(f.vertices)-2 for f in mesh.polygons)
+        limit = 5000 if identifier == "SouthBath" else 3000
+        if count == 0 or count > limit:
+            raise ValueError(f"{rel}: {count} triangles; allowed 1–{limit}")
+        room_triangles += count
+        for face in mesh.polygons:
+            slot = mesh.materials[face.material_index] if mesh.materials else None
+            if slot is None:
+                raise ValueError(f"{rel}: face without a named chapter material")
+            key = slot.get("palette_key") or re.sub(r"\.\d{3}$", "", slot.name)
+            if key not in ipal.HEX:
+                raise ValueError(f"{rel}: {slot.name!r} is not in the chapter-six palette")
+            if ipal.emit(key) != 0:
+                raise ValueError(f"{rel}: decorative assets may not emit ({key})")
+            buf.poly([xyz[i] for i in face.vertices], key)
+        audit[identifier] = {"source": rel, "triangles": count}
+        bpy.data.objects.remove(ob, do_unlink=True)
+        if mesh.users == 0:
+            bpy.data.meshes.remove(mesh)
+    if room_triangles > 25000:
+        raise ValueError(f"Room dressing has {room_triangles} triangles; budget 25000")
+    return audit
