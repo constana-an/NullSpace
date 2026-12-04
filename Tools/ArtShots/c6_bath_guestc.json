@@ -1,0 +1,18 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1600, "height": 900,
+  "shots": [
+    { "name": "bath_1_entry_east", "room": "Room_BATH", "local": true, "eye": { "x": -4.8, "y": 1.6, "z": 0 }, "yaw": 90, "pitch": -4,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "bath_2_east_to_southwest", "room": "Room_BATH", "local": true, "eye": { "x": 5.0, "y": 1.6, "z": 3.6 }, "yaw": 235, "pitch": -6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg" },
+    { "name": "bath_3_south_to_north_door", "room": "Room_BATH", "local": true, "eye": { "x": 0.5, "y": 1.6, "z": -4.2 }, "yaw": -20, "pitch": -2,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg" },
+    { "name": "guestc_1_spawn_east", "room": "Room_GUESTC", "local": true, "eye": { "x": -2.5, "y": 1.6, "z": 0 }, "yaw": 90, "pitch": -4,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3.jpg" },
+    { "name": "guestc_2_to_east_shoji", "room": "Room_GUESTC", "local": true, "eye": { "x": -1.0, "y": 1.6, "z": 2.4 }, "yaw": 120, "pitch": -6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg" },
+    { "name": "guestc_3_southeast_to_northwest", "room": "Room_GUESTC", "local": true, "eye": { "x": 3.0, "y": 1.6, "z": -3.0 }, "yaw": 315, "pitch": -6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg" }
+  ]
+}

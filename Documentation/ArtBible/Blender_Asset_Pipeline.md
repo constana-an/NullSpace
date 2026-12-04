@@ -8,7 +8,8 @@
 
 ## 1. 质量线
 
-- 唯一基准是**第 5 章 Boullée** 的引擎内截图（`Screenshots/c5_r3/integration/`、`Screenshots/tour_c5r2/`）。第 1–4 章不作参照。
+- 唯一基准是**第 5 章 Boullée** 的引擎内截图。入库的参照集在 `Documentation/ArtBible/img/ch5_bar/`（`Screenshots/` 不入库，worktree 里没有），机位文件的 `ref` 指向这里。第 1–4 章不作参照。
+- 第 6 章的风格是低多边形 + 平直着色（`Chapter6_SnowInn_Direction.md`）：第 5 章是**完成度**基准（烘焙光影、结构层次、细节密度、成组布置），不是让每章都做写实贴图。
 - 判断标准：从同一机位截图，和第 5 章参照图并排放，**不显得掉档**。
 - 达标资产应当具备：
 
@@ -87,5 +88,7 @@
 | `Tools/art_check.py [--staged]` | ArtParts 引用的文件在磁盘上且在 git 里；`verify.sh` 每次都跑；提交前用 `--staged` |
 | `Tools/art_shots.sh <shots.json> [--before regex] [--ref img]` | 固定机位 before / after / 参照三联图（Unity 批处理，要先关 Editor，会拿 verify 锁） |
 | `Tools/ArtShots/*.json` | 各任务的机位文件；`example_L02_axis_seat.json` 是格式示例 |
+| `art_shots.sh --before-dir <dir>` | 不走 ArtParts 的改动（如第 6 章编译房间）：先 `--out <x>/baseline` 拍基线，之后用基线做 before 栏 |
+| `Documentation/ArtBible/briefs/` | 已写好的任务提示词，可以直接交给代理（例：`C6_Bath_GuestC_prompt.md`） |
 | `ArtCapture -captureShots` / `NULLSPACE_ARTPARTS_SKIP` | 上面脚本用的底层开关 |
 | 插件 `review_shots.py` / `turntable.py` | 单件线框、随机色、转台看样（A4 §2–3） |
