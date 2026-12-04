@@ -1,0 +1,1779 @@
+{
+  "levelId": "Sandbox_Impossible_11",
+  "hideFixedDoorLinks": true,
+  "playerSpawn": {
+    "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": -15.0
+    },
+    "yawDegrees": 0.0
+  },
+  "objectTraversal": true,
+  "abilities": {
+    "scan": true,
+    "rotate": false,
+    "connect": false
+  },
+  "hints": [
+    {
+      "on": "LevelStart",
+      "show": "Move"
+    }
+  ],
+  "zones": [
+    {
+      "id": "Z1",
+      "nameKey": "zone.sandbox.z1",
+      "rooms": [
+        "Room_YARD",
+        "Room_101",
+        "Room_201",
+        "Room_301",
+        "Room_401",
+        "Room_501",
+        "Room_ST",
+        "Room_601",
+        "Room_SETYARD"
+      ],
+      "maxActiveFolds": 1,
+      "checkpoints": [
+        {
+          "id": "cp_yard",
+          "roomId": "Room_YARD",
+          "center": {
+            "x": -3.0,
+            "y": 0.0,
+            "z": 2.0
+          },
+          "size": {
+            "x": 3.0,
+            "y": 2.5,
+            "z": 3.0
+          },
+          "spawn": {
+            "x": -3.0,
+            "y": 0.0,
+            "z": 2.0
+          },
+          "yaw": 0
+        }
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_YARD",
+      "position": {
+        "x": 3.0,
+        "y": 0.0,
+        "z": -13.5
+      },
+      "size": {
+        "x": 26.0,
+        "y": 3.0,
+        "z": 16.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": false,
+      "doors": [
+        {
+          "socketId": "Socket_YARD_ST",
+          "wall": "North",
+          "offset": 6.5,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": -3.0,
+          "elevation": 0.9,
+          "width": 6.0,
+          "height": 1.8
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Yard_Podium",
+          "type": "Block",
+          "center": {
+            "x": -3.0,
+            "y": 0.6,
+            "z": -5.0
+          },
+          "size": {
+            "x": 6.0,
+            "y": 1.2,
+            "z": 3.0
+          }
+        },
+        {
+          "id": "Yard_BenchW",
+          "type": "Block",
+          "center": {
+            "x": -9.0,
+            "y": 0.225,
+            "z": 2.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.45,
+            "z": 4.0
+          },
+          "look": "bench"
+        },
+        {
+          "id": "Yard_BenchE",
+          "type": "Block",
+          "center": {
+            "x": 9.0,
+            "y": 0.225,
+            "z": 2.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.45,
+            "z": 4.0
+          },
+          "look": "bench"
+        },
+        {
+          "id": "Yard_Post",
+          "type": "Block",
+          "center": {
+            "x": 6.0,
+            "y": 1.5,
+            "z": -5.0
+          },
+          "size": {
+            "x": 0.2,
+            "y": 3.0,
+            "z": 0.2
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_101",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 12.0,
+        "y": 3.5,
+        "z": 10.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 0.4,
+          "width": 8.0,
+          "height": 2.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_201",
+      "position": {
+        "x": 0.0,
+        "y": 4.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 12.0,
+        "y": 3.5,
+        "z": 10.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 0.4,
+          "width": 8.0,
+          "height": 2.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_301",
+      "position": {
+        "x": 0.0,
+        "y": 8.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 12.0,
+        "y": 3.5,
+        "z": 10.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 0.4,
+          "width": 8.0,
+          "height": 2.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_401",
+      "position": {
+        "x": 0.0,
+        "y": 12.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 12.0,
+        "y": 3.5,
+        "z": 10.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 0.4,
+          "width": 8.0,
+          "height": 2.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_501",
+      "position": {
+        "x": 0.0,
+        "y": 16.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 12.0,
+        "y": 3.5,
+        "z": 10.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_501_E",
+          "wall": "East",
+          "offset": -3.6,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 0.4,
+          "width": 8.0,
+          "height": 2.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_ST",
+      "position": {
+        "x": 9.5,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 23.5,
+        "z": 10.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_ST_Y",
+          "wall": "South",
+          "offset": 0.0,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_ST_2",
+          "wall": "West",
+          "offset": -3.6,
+          "kind": "Fixed",
+          "elevation": 4.0
+        },
+        {
+          "socketId": "Socket_ST_3",
+          "wall": "West",
+          "offset": -3.6,
+          "kind": "Fixed",
+          "elevation": 8.0
+        },
+        {
+          "socketId": "Socket_ST_4",
+          "wall": "West",
+          "offset": -3.6,
+          "kind": "Fixed",
+          "elevation": 12.0
+        },
+        {
+          "socketId": "Socket_ST_5",
+          "wall": "West",
+          "offset": -3.6,
+          "kind": "Fixed",
+          "elevation": 16.0
+        },
+        {
+          "socketId": "Socket_ST_R",
+          "wall": "West",
+          "offset": -3.6,
+          "kind": "Fixed",
+          "elevation": 20.0
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Step_0_A1",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 0.125,
+            "z": -1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_A2",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 0.375,
+            "z": -1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_A3",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 0.625,
+            "z": -0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_A4",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 0.875,
+            "z": -0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_A5",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 1.125,
+            "z": 0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_A6",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 1.375,
+            "z": 0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_A7",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 1.625,
+            "z": 1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_A8",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 1.875,
+            "z": 1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Landing_0_N",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.875,
+            "z": 3.5
+          },
+          "size": {
+            "x": 6.0,
+            "y": 0.25,
+            "z": 3.0
+          }
+        },
+        {
+          "id": "Step_0_B1",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 2.125,
+            "z": 1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_B2",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 2.375,
+            "z": 1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_B3",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 2.625,
+            "z": 0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_B4",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 2.875,
+            "z": 0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_B5",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 3.125,
+            "z": -0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_B6",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 3.375,
+            "z": -0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_B7",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 3.625,
+            "z": -1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_0_B8",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 3.875,
+            "z": -1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Landing_0_S",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 3.875,
+            "z": -3.5
+          },
+          "size": {
+            "x": 6.0,
+            "y": 0.25,
+            "z": 3.0
+          }
+        },
+        {
+          "id": "Step_1_A1",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 4.125,
+            "z": -1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_A2",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 4.375,
+            "z": -1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_A3",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 4.625,
+            "z": -0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_A4",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 4.875,
+            "z": -0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_A5",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 5.125,
+            "z": 0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_A6",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 5.375,
+            "z": 0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_A7",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 5.625,
+            "z": 1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_A8",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 5.875,
+            "z": 1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Landing_1_N",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 5.875,
+            "z": 3.5
+          },
+          "size": {
+            "x": 6.0,
+            "y": 0.25,
+            "z": 3.0
+          }
+        },
+        {
+          "id": "Step_1_B1",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 6.125,
+            "z": 1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_B2",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 6.375,
+            "z": 1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_B3",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 6.625,
+            "z": 0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_B4",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 6.875,
+            "z": 0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_B5",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 7.125,
+            "z": -0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_B6",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 7.375,
+            "z": -0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_B7",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 7.625,
+            "z": -1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_1_B8",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 7.875,
+            "z": -1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Landing_1_S",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 7.875,
+            "z": -3.5
+          },
+          "size": {
+            "x": 6.0,
+            "y": 0.25,
+            "z": 3.0
+          }
+        },
+        {
+          "id": "Step_2_A1",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 8.125,
+            "z": -1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_A2",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 8.375,
+            "z": -1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_A3",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 8.625,
+            "z": -0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_A4",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 8.875,
+            "z": -0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_A5",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 9.125,
+            "z": 0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_A6",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 9.375,
+            "z": 0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_A7",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 9.625,
+            "z": 1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_A8",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 9.875,
+            "z": 1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Landing_2_N",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 9.875,
+            "z": 3.5
+          },
+          "size": {
+            "x": 6.0,
+            "y": 0.25,
+            "z": 3.0
+          }
+        },
+        {
+          "id": "Step_2_B1",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 10.125,
+            "z": 1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_B2",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 10.375,
+            "z": 1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_B3",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 10.625,
+            "z": 0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_B4",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 10.875,
+            "z": 0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_B5",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 11.125,
+            "z": -0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_B6",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 11.375,
+            "z": -0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_B7",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 11.625,
+            "z": -1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_2_B8",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 11.875,
+            "z": -1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Landing_2_S",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 11.875,
+            "z": -3.5
+          },
+          "size": {
+            "x": 6.0,
+            "y": 0.25,
+            "z": 3.0
+          }
+        },
+        {
+          "id": "Step_3_A1",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 12.125,
+            "z": -1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_A2",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 12.375,
+            "z": -1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_A3",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 12.625,
+            "z": -0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_A4",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 12.875,
+            "z": -0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_A5",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 13.125,
+            "z": 0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_A6",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 13.375,
+            "z": 0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_A7",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 13.625,
+            "z": 1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_A8",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 13.875,
+            "z": 1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Landing_3_N",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 13.875,
+            "z": 3.5
+          },
+          "size": {
+            "x": 6.0,
+            "y": 0.25,
+            "z": 3.0
+          }
+        },
+        {
+          "id": "Step_3_B1",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 14.125,
+            "z": 1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_B2",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 14.375,
+            "z": 1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_B3",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 14.625,
+            "z": 0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_B4",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 14.875,
+            "z": 0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_B5",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 15.125,
+            "z": -0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_B6",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 15.375,
+            "z": -0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_B7",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 15.625,
+            "z": -1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_3_B8",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 15.875,
+            "z": -1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Landing_3_S",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 15.875,
+            "z": -3.5
+          },
+          "size": {
+            "x": 6.0,
+            "y": 0.25,
+            "z": 3.0
+          }
+        },
+        {
+          "id": "Step_4_A1",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 16.125,
+            "z": -1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_A2",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 16.375,
+            "z": -1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_A3",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 16.625,
+            "z": -0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_A4",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 16.875,
+            "z": -0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_A5",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 17.125,
+            "z": 0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_A6",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 17.375,
+            "z": 0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_A7",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 17.625,
+            "z": 1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_A8",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 17.875,
+            "z": 1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Landing_4_N",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 17.875,
+            "z": 3.5
+          },
+          "size": {
+            "x": 6.0,
+            "y": 0.25,
+            "z": 3.0
+          }
+        },
+        {
+          "id": "Step_4_B1",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 18.125,
+            "z": 1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_B2",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 18.375,
+            "z": 1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_B3",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 18.625,
+            "z": 0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_B4",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 18.875,
+            "z": 0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_B5",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 19.125,
+            "z": -0.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_B6",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 19.375,
+            "z": -0.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_B7",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 19.625,
+            "z": -1.25
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Step_4_B8",
+          "type": "Block",
+          "center": {
+            "x": 1.5,
+            "y": 19.875,
+            "z": -1.75
+          },
+          "size": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 0.5
+          }
+        },
+        {
+          "id": "Landing_4_S",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 19.875,
+            "z": -3.5
+          },
+          "size": {
+            "x": 6.0,
+            "y": 0.25,
+            "z": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_601",
+      "position": {
+        "x": 60.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 12.0,
+        "y": 3.5,
+        "z": 10.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_601_E",
+          "wall": "East",
+          "offset": -3.6,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 0.4,
+          "width": 8.0,
+          "height": 2.6
+        }
+      ],
+      "planOffset": {
+        "x": -60.0,
+        "y": 20.0,
+        "z": 0.0
+      }
+    },
+    {
+      "roomId": "Room_SETYARD",
+      "position": {
+        "x": 63.0,
+        "y": -20.0,
+        "z": -13.5
+      },
+      "size": {
+        "x": 26.0,
+        "y": 3.0,
+        "z": 16.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": false,
+      "doors": [],
+      "fixtures": [
+        {
+          "id": "Set_Podium",
+          "type": "Block",
+          "center": {
+            "x": -3.0,
+            "y": 0.6,
+            "z": -5.0
+          },
+          "size": {
+            "x": 6.0,
+            "y": 1.2,
+            "z": 3.0
+          }
+        },
+        {
+          "id": "Set_BenchW",
+          "type": "Block",
+          "center": {
+            "x": -9.0,
+            "y": 0.225,
+            "z": 2.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.45,
+            "z": 4.0
+          },
+          "look": "bench"
+        },
+        {
+          "id": "Set_BenchE",
+          "type": "Block",
+          "center": {
+            "x": 9.0,
+            "y": 0.225,
+            "z": 2.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.45,
+            "z": 4.0
+          },
+          "look": "bench"
+        },
+        {
+          "id": "Set_Post",
+          "type": "Block",
+          "center": {
+            "x": 6.0,
+            "y": 1.5,
+            "z": -5.0
+          },
+          "size": {
+            "x": 0.2,
+            "y": 3.0,
+            "z": 0.2
+          }
+        }
+      ],
+      "planOffset": {
+        "x": -60.0,
+        "y": 20.0,
+        "z": -0.0
+      }
+    }
+  ],
+  "objects": [],
+  "connections": [
+    {
+      "a": "Socket_YARD_ST",
+      "b": "Socket_ST_Y"
+    },
+    {
+      "a": "Socket_ST_5",
+      "b": "Socket_501_E"
+    },
+    {
+      "a": "Socket_ST_R",
+      "b": "Socket_601_E"
+    }
+  ],
+  "goal": {
+    "roomId": "Room_601",
+    "center": {
+      "x": -3.0,
+      "y": 0.0,
+      "z": 2.0
+    },
+    "size": {
+      "x": 2.0,
+      "y": 1.0,
+      "z": 2.0
+    }
+  },
+  "signs": [
+    {
+      "text": "5F",
+      "position": {
+        "x": 6.6,
+        "y": 18.8,
+        "z": -1.5
+      },
+      "yawDegrees": 270.0,
+      "letterHeight": 0.3
+    },
+    {
+      "text": "ROOF",
+      "position": {
+        "x": 6.6,
+        "y": 22.8,
+        "z": -1.5
+      },
+      "yawDegrees": 270.0,
+      "letterHeight": 0.3
+    }
+  ],
+  "interactables": []
+}

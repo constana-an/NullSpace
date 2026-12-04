@@ -20,7 +20,9 @@ namespace NullSpace.Tests.EditMode
     {
         const string LevelsFolder = "Assets/_Project/Data/Levels/";
         const string TuningPath = "Assets/_Project/ScriptableObjects/SO_Player_Default.asset";
-        static readonly string[] Levels = { "Sandbox_Impossible_01", "Sandbox_Impossible_02", "Sandbox_Impossible_03", "Sandbox_Impossible_04", "Sandbox_Impossible_05", "Sandbox_Impossible_06", "Sandbox_Impossible_07" };
+        static readonly string[] Levels = { "Sandbox_Impossible_01", "Sandbox_Impossible_02", "Sandbox_Impossible_03", "Sandbox_Impossible_04", "Sandbox_Impossible_05", "Sandbox_Impossible_06", "Sandbox_Impossible_07",
+            "Sandbox_Impossible_08", "Sandbox_Impossible_09", "Sandbox_Impossible_10", "Sandbox_Impossible_11",
+            "Sandbox_Impossible_12", "Sandbox_Impossible_13" };
 
         static LevelLayout Load(string id) => LevelLayout.FromJson(File.ReadAllText(LevelsFolder + id + ".json"));
 
@@ -47,6 +49,7 @@ namespace NullSpace.Tests.EditMode
         {
             var tuning = AssetDatabase.LoadAssetAtPath<PlayerTuning>(TuningPath);
             LevelLayout level = Load(id);
+            if (level.HasZones) Assert.Pass($"{id} has zones: CheckpointDirector measures falling out against the level's box");
             Vector3 spawn = level.playerSpawn.position;
             foreach (RoomLayout room in level.rooms)
             {

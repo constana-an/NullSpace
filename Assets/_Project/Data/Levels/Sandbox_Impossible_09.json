@@ -1,0 +1,223 @@
+{
+  "levelId": "Sandbox_Impossible_09",
+  "hideFixedDoorLinks": true,
+  "playerSpawn": {
+    "position": {
+      "x": -2.0,
+      "y": 4.5,
+      "z": -2.5
+    },
+    "yawDegrees": 45.0
+  },
+  "objectTraversal": true,
+  "abilities": {
+    "scan": true,
+    "rotate": false,
+    "connect": false,
+    "fold": true
+  },
+  "hints": [
+    {
+      "on": "LevelStart",
+      "show": "Move"
+    }
+  ],
+  "sun": {
+    "direction": {
+      "x": 0.0,
+      "y": -1.0,
+      "z": 0.0
+    }
+  },
+  "maxActiveFolds": 1,
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": {
+        "x": 0.0,
+        "y": 4.5,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 4.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_A_F",
+          "wall": "Floor",
+          "offset": 0.0,
+          "kind": "Fold",
+          "offsetZ": 0.0,
+          "up": "North"
+        },
+        {
+          "socketId": "Socket_A_01",
+          "wall": "East",
+          "offset": 2.0,
+          "kind": "Fixed"
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Sky_A",
+          "wall": "Ceiling",
+          "offset": 0.0,
+          "offsetZ": 0.0,
+          "size": 1.2
+        }
+      ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 4.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_B_F",
+          "wall": "Floor",
+          "offset": 2.0,
+          "kind": "Fold",
+          "offsetZ": -1.0,
+          "up": "North"
+        },
+        {
+          "socketId": "Socket_B_W",
+          "wall": "West",
+          "offset": 1.0,
+          "kind": "Fold",
+          "elevation": 1.5
+        },
+        {
+          "socketId": "Socket_B_01",
+          "wall": "South",
+          "offset": -2.0,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_B_02",
+          "wall": "North",
+          "offset": -2.0,
+          "kind": "Fixed",
+          "powered": false
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Sensor_B",
+          "type": "Sensor",
+          "face": "Ceiling",
+          "center": {
+            "x": 2.0,
+            "y": 4.0,
+            "z": -1.0
+          },
+          "powers": [
+            "Socket_B_02"
+          ]
+        }
+      ]
+    },
+    {
+      "roomId": "Room_K",
+      "position": {
+        "x": 0.0,
+        "y": -2.75,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 2.25,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": []
+    },
+    {
+      "roomId": "Room_G",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 45.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_G_01",
+          "wall": "South",
+          "offset": 0.0,
+          "kind": "Fixed"
+        }
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "Box_A",
+      "type": "Box",
+      "roomId": "Room_A",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": 1.0
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_A_01",
+      "b": "Socket_B_01"
+    },
+    {
+      "a": "Socket_B_02",
+      "b": "Socket_G_01"
+    }
+  ],
+  "goal": {
+    "roomId": "Room_G",
+    "center": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 1.0
+    },
+    "size": {
+      "x": 2.0,
+      "y": 1.0,
+      "z": 2.0
+    }
+  },
+  "signs": [
+    {
+      "text": "B1",
+      "position": {
+        "x": 4.2,
+        "y": 7.5,
+        "z": 2.0
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.3
+    }
+  ],
+  "interactables": []
+}

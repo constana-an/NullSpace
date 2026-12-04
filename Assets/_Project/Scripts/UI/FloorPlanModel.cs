@@ -36,6 +36,9 @@ namespace NullSpace.UI
             public float MinX, MaxX, MinZ, MaxZ;
             /// <summary>Floor height (world Y of the floor top) and interior height.</summary>
             public float FloorY, Height;
+            /// <summary>Impossible spaces #8 (room <c>planOffset</c>): drawn away from where it is. Such a room still
+            /// gets its storey, but does not count toward <see cref="Plan.BuildingStoreys"/>.</summary>
+            public bool Relocated;
         }
 
         public struct DoorInput
@@ -75,6 +78,12 @@ namespace NullSpace.UI
             public int Storey = -1;
             /// <summary>Storey the player stands on (default selection).</summary>
             public int PlayerStorey = -1;
+            /// <summary>
+            /// The building's storey count shown after "storey N /": the storeys of the rooms drawn where they are. Equals
+            /// <see cref="Storeys"/>.Count unless a room is drawn elsewhere (<see cref="RoomInput.Relocated"/>) on a
+            /// storey of its own: chapter 4's sixth floor reads "6 / 5" (Impossible_Spaces_v0.1.md §8.4).
+            /// </summary>
+            public int BuildingStoreys;
             public readonly List<MapRoom> Rooms = new List<MapRoom>();
             public readonly List<MapLink> Links = new List<MapLink>();
             public Rect Bounds;
@@ -86,7 +95,7 @@ namespace NullSpace.UI
                 get
                 {
                     var sb = new StringBuilder();
-                    sb.Append("storey ").Append(Storey + 1).Append('/').Append(Storeys.Count);
+                    sb.Append("storey ").Append(Storey + 1).Append('/').Append(BuildingStoreys);
                     if (Storey >= 0) sb.Append(" y=").Append(Storeys[Storey].ToString("0.0", CultureInfo.InvariantCulture));
                     foreach (MapRoom room in Rooms)
                     {
@@ -140,6 +149,29 @@ namespace NullSpace.UI
             return first < 0 ? at : Mathf.Clamp(at, first, last);
         }
 
+        /// <summary>
+        /// A room drawn <paramref name="offset"/> (world metres) away from where it is (room <c>planOffset</c>): its
+        /// footprint and floor move, and it is marked <see cref="RoomInput.Relocated"/>. Zero = unchanged.
+        /// </summary>
+        public static RoomInput Relocate(RoomInput room, Vector3 offset)
+        {
+            if (offset == Vector3.zero) return room;
+            room.MinX += offset.x; room.MaxX += offset.x;
+            room.MinZ += offset.z; room.MaxZ += offset.z;
+            room.FloorY += offset.y;
+            room.Relocated = true;
+            return room;
+        }
+
+        /// <summary>Storeys counted for the building: those of the rooms drawn where they are (all rooms when every
+        /// one is relocated).</summary>
+        public static int BuildingStoreyCount(IReadOnlyList<RoomInput> rooms)
+        {
+            var real = new List<RoomInput>();
+            foreach (RoomInput room in rooms) if (!room.Relocated) real.Add(room);
+            return Storeys(real.Count > 0 ? real : (IEnumerable<RoomInput>)rooms).Count;
+        }
+
         public static Rect RectOf(RoomInput room) =>
             new Rect(room.MinX, -room.MaxZ, room.MaxX - room.MinX, room.MaxZ - room.MinZ);
 
@@ -152,6 +184,7 @@ namespace NullSpace.UI
         {
             var plan = new Plan { CurrentRoomId = currentRoomId };
             plan.Storeys.AddRange(Storeys(rooms));
+            plan.BuildingStoreys = BuildingStoreyCount(rooms);
             plan.PlayerStorey = StoreyAt(plan.Storeys, playerFeetY);
             plan.Storey = selectedStorey >= 0 && selectedStorey < plan.Storeys.Count ? selectedStorey : plan.PlayerStorey;
             if (plan.Storey < 0) return plan;

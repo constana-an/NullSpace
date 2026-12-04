@@ -51,7 +51,13 @@ namespace NullSpace.Rooms
         /// the socket is concealed, hidden with its collider once its anamorph figure becomes real (RoomGraphManager
         /// drives both from the socket state). Appended last: the numeric values of the other parts never shift.
         /// </summary>
-        ConcealPanel
+        ConcealPanel,
+        /// <summary>
+        /// Impossible spaces #11: the board covering one side of a cut panel (<see cref="DoorLayout.cutCover"/>), named
+        /// <c>CutPanel_&lt;socketId&gt;_Cover</c> so it is hidden / restored with the panel. Structure: BoxCollider
+        /// (it stops aiming at the panel from this side). Appended last.
+        /// </summary>
+        CutCover
     }
 
     /// <summary>
@@ -95,7 +101,7 @@ namespace NullSpace.Rooms
         /// <summary>Structure gets a BoxCollider under Collision; paint, lamps and plate surfaces do not.</summary>
         public bool HasCollider => Part <= GreyboxPart.Membrane || Part == GreyboxPart.Fixture
                                    || Part == GreyboxPart.Gatehouse || Part == GreyboxPart.CutPanel
-                                   || Part == GreyboxPart.ConcealPanel;
+                                   || Part == GreyboxPart.ConcealPanel || Part == GreyboxPart.CutCover;
     }
 
     /// <summary>A door socket pose in room-local space. Forward points out of the room through the door.</summary>
@@ -644,6 +650,9 @@ namespace NullSpace.Rooms
                 Abs(right) * (door.width + 2f * f) + Abs(up) * alongUp + Abs(normal) * room.wallThickness));
         }
 
+        /// <summary>The cover board of a cut panel (<see cref="DoorLayout.cutCover"/>): renderer and collider name.</summary>
+        public static string CutCoverName(string socketId) => $"CutPanel_{socketId}_Cover";
+
         static void AddCutParts(RoomLayout room, DoorLayout door, List<BoxSpec> boxes)
         {
             Vector3 normal = OutwardNormal(door), up = door.LocalUp;
@@ -652,6 +661,19 @@ namespace NullSpace.Rooms
             float t = room.wallThickness;
             string name = $"CutPanel_{door.socketId}";
             boxes.Add(new BoxSpec(name, GreyboxPart.CutPanel, c, r * door.width + u * door.height + n * t));
+            if (door.cutCover)
+            {
+                // A board standing just inside the room in front of the panel: wider than the opening, from the sill
+                // up, so the dashes (on both faces of the panel) are hidden and the aim ray hits the board first.
+                // Its near face must be more than a wall's thickness + 0.05 m before the socket plane: SocketAim only
+                // looks for occluders that far out (CONNECT's margin), so a thin board flush with the wall would not hide it.
+                const float gap = 0.06f, margin = 0.15f;
+                float thick = Mathf.Max(0.08f, t * 0.5f + 0.06f);
+                float tall = door.height + margin;
+                Vector3 centre = c - normal * (t * 0.5f + gap + thick * 0.5f) + up * ((tall - door.height) * 0.5f);
+                boxes.Add(new BoxSpec(CutCoverName(door.socketId), GreyboxPart.CutCover, centre,
+                    r * (door.width + 2f * margin) + u * tall + n * thick));
+            }
             for (int face = -1; face <= 1; face += 2)
             {
                 Vector3 surface = c + normal * (face * (t * 0.5f + 0.003f));

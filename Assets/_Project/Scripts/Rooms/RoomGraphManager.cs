@@ -87,6 +87,12 @@ namespace NullSpace.Rooms
             public Renderer[] Frame;
             public Renderer[] FoldPanel, FoldFrame, CutPanel, CutEdge;
             public GameObject CutCollider;
+            /// <summary>Impossible spaces #11 (<see cref="DoorLayout.cutCover"/>): the cover board's collider and
+            /// renderer transform (with its start pose), or null.</summary>
+            public GameObject CoverCollider;
+            public Transform Cover;
+            public Vector3 CoverPosition;
+            public Quaternion CoverRotation;
             public bool HeldClosed;
             public bool ForcedSolid;
             /// <summary>Ch6 P2 §9.4: a floor hatch under water (see <see cref="SetSubmerged"/>).</summary>
@@ -204,7 +210,15 @@ namespace NullSpace.Rooms
                         CutPanel = cutPanels.ToArray(),
                         CutEdge = cutEdges.ToArray(),
                         CutCollider = collision.Find($"CutPanel_{door.socketId}")?.gameObject,
+                        CoverCollider = collision.Find(GreyboxRoomSolver.CutCoverName(door.socketId))?.gameObject,
+                        Cover = geometry.Find(GreyboxRoomSolver.CutCoverName(door.socketId)),
                     };
+                    SocketView added = m_Sockets[door.socketId];
+                    if (added.Cover != null)
+                    {
+                        added.CoverPosition = added.Cover.localPosition;
+                        added.CoverRotation = added.Cover.localRotation;
+                    }
                     Transform membraneCollider = collision.Find(membraneName);
                     if (membraneCollider != null && membraneCollider.TryGetComponent(out Collider c))
                         m_MembraneColliders[c] = door.socketId;
@@ -275,6 +289,7 @@ namespace NullSpace.Rooms
                     view.CutCollider.GetComponent<Collider>().enabled = false;
                     view.CutCollider.SetActive(false);
                 }
+                if (view.CoverCollider != null) view.CoverCollider.SetActive(false);
                 m_CutRoutines[id] = StartCoroutine(AnimateCut(id, view));
             }
             Physics.SyncTransforms();
@@ -284,6 +299,7 @@ namespace NullSpace.Rooms
         {
             float seconds = ComfortSettings.Rotation == RotationComfort.ReducedMotion ? 0f : CutAnimationSeconds;
             Animator?.Play(id, seconds);
+            if (view.Cover != null && seconds > 0f) StartCoroutine(KnockDownCover(id, view, seconds));
             if (seconds > 0f) yield return new WaitForSeconds(seconds);
             foreach (Renderer r in view.CutPanel) if (r != null) r.enabled = false;
             foreach (Renderer r in view.CutEdge) if (r != null) r.enabled = true;
@@ -335,6 +351,27 @@ namespace NullSpace.Rooms
             }
         }
 
+        /// <summary>The cut on the far side knocks this side's cover board over into the room (it also fades with the
+        /// panel). Visual only: its collider is already off.</summary>
+        IEnumerator KnockDownCover(string socketId, SocketView view, float seconds)
+        {
+            Transform cover = view.Cover;
+            Vector3 inward = -view.Room.transform.InverseTransformDirection(view.Room.GetDoorFrame(socketId).Normal);
+            // Hinge on the board's bottom edge (greybox: a unit cube scaled to the board, so localScale.y is its height).
+            Vector3 hinge = view.CoverPosition - Vector3.up * (cover.localScale.y * 0.5f);
+            Vector3 axis = Vector3.Cross(Vector3.up, inward);
+            float elapsed = 0f;
+            while (elapsed < seconds && cover != null)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / seconds);
+                Quaternion tip = Quaternion.AngleAxis(80f * t * t, axis);
+                cover.localRotation = tip * view.CoverRotation;
+                cover.localPosition = hinge + tip * (view.CoverPosition - hinge);
+                yield return null;
+            }
+        }
+
         void RestoreCutMaterials()
         {
             foreach (var pair in m_CutMaterials) if (pair.Key != null) pair.Key.sharedMaterials = pair.Value;
@@ -354,6 +391,12 @@ namespace NullSpace.Rooms
                 {
                     view.CutCollider.GetComponent<Collider>().enabled = !cut;
                     view.CutCollider.SetActive(!cut);
+                }
+                if (view.CoverCollider != null) view.CoverCollider.SetActive(!cut);
+                if (view.Cover != null)
+                {
+                    view.Cover.localPosition = view.CoverPosition;
+                    view.Cover.localRotation = view.CoverRotation;
                 }
                 foreach (Renderer r in view.CutPanel) if (r != null) r.enabled = !cut;
                 foreach (Renderer r in view.CutEdge) if (r != null) r.enabled = cut;
