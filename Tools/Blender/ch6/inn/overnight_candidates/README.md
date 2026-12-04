@@ -10,9 +10,10 @@
 | [05：窄茶台与和菓子](batch05/README.md) | 杉木窄茶台、靛蓝盘御手洗团子 |
 | [06：客间寝具](batch06/README.md) | 靛蓝平铺地床、靛蓝收叠地床 |
 | [07：后勤清扫](batch07/README.md) | 扇形草扫帚 |
+| [08：休息处棋具](batch08/README.md) | 原创棋盘和一对合盖棋罐 |
 
 ## 看组合
-打开 [SnowInnCandidateGallery.blend](gallery/SnowInnCandidateGallery.blend)，在 Blender 场景下拉列表切换。每个展示模型都是本地副本，独立源没有被改写。高分辨率单件检查见各批记录。扫帚暂只在第 7 批单件检查中。
+打开 [SnowInnCandidateGallery.blend](gallery/SnowInnCandidateGallery.blend)，在 Blender 场景下拉列表切换。每个展示模型都是本地副本，独立源没有被改写。高分辨率单件检查见各批记录。扫帚和棋具暂只在第 7、8 批单件检查中。
 
 - **01_Genkan**：木屐垫放在矮凳上，和伞斜插圆伞架，核对 1 米鞋凳与成人携带品的比例。
 - **02_Courtyard**：低篱加终端柱，以及较高的密屏；雪沿前景保持低矮，洗手石钵靠近篱笆。示意没摆真实门，不代替实际视线测试。
