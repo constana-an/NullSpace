@@ -136,6 +136,13 @@ namespace NullSpace.EditorTools
             Manifest manifest = Load();
             List<Entry> entries = manifest.parts.Where(e => e.levelId == ctx.Level.levelId).ToList();
             foreach (Swap sw in manifest.swaps.Where(w => w.style == style.Name)) entries.AddRange(SwapEntries(sw, ctx));
+            // Before/after captures (Tools/art_shots.sh --before <regex>): leave out the parts whose model matches.
+            string skip = Environment.GetEnvironmentVariable("NULLSPACE_ARTPARTS_SKIP");
+            if (!string.IsNullOrEmpty(skip))
+            {
+                var rx = new System.Text.RegularExpressions.Regex(skip);
+                entries.RemoveAll(e => rx.IsMatch(e.model));
+            }
             if (entries.Count == 0) return null;
             var placed = new List<string>();
             foreach (Entry e in entries)

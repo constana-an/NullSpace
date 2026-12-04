@@ -143,6 +143,9 @@ done
 echo "$$ $(date +%H:%M:%S) $MODE" > "$LOCK/owner"
 trap 'rm -rf "$LOCK"' EXIT
 
+# ---- art gate: ArtParts must not place models that are missing or not in git (2026-12-03 main broke on 23 untracked FBX) ----
+python3 Tools/art_check.py || { echo "[verify] ART CHECK FAILED (Tools/art_check.py; ART_CHECK=warn to report only)"; exit 1; }
+
 summary() { # $1 = results xml, $2 = exit code of the `unity test` that wrote it (0 all passed, 6 failures)
   python3 - "$1" "${2:-0}" <<'EOF'
 import sys, xml.etree.ElementTree as ET

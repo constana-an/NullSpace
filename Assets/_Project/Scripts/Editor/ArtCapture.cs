@@ -76,6 +76,50 @@ namespace NullSpace.EditorTools
             new Shot { Name = "P6_A_skylight_vista", Eye = new Vector3(0.6f, 1.65f, -5.0f), Yaw = 15f, Pitch = 36f },
         };
 
+        /// <summary>One camera of an art brief's shot file (Documentation/ArtBible/Art_Brief_Template.md). With
+        /// <see cref="room"/> + <see cref="local"/>, <see cref="eye"/> is in that room's local frame (origin = floor-top
+        /// centre) and <see cref="yaw"/> is relative to the room's facing; otherwise world.</summary>
+        [Serializable] public sealed class ShotSpec
+        {
+            public string name, level, room, @ref;
+            public bool local;
+            public Vector3 eye;
+            public float yaw, pitch;
+        }
+
+        [Serializable] public sealed class ShotFile { public string level; public int width = 1600, height = 900; public ShotSpec[] shots; }
+
+        /// <summary>-captureShots &lt;file.json&gt;: generates only the levels the file names (one at a time, cache-free),
+        /// then renders each shot to &lt;captureOut&gt;/&lt;name&gt;.png. Used by Tools/art_shots.sh for before / after.</summary>
+        static void CaptureShotsFile(string file, string folder, bool generate)
+        {
+            ShotFile f = JsonUtility.FromJson<ShotFile>(File.ReadAllText(file));
+            if (f?.shots == null || f.shots.Length == 0) throw new InvalidDataException($"[ArtCapture] {file}: no shots");
+            Directory.CreateDirectory(folder);
+            foreach (IGrouping<string, ShotSpec> group in f.shots.GroupBy(s => string.IsNullOrEmpty(s.level) ? f.level : s.level))
+            {
+                if (string.IsNullOrEmpty(group.Key)) throw new InvalidDataException($"[ArtCapture] {file}: shot without a level");
+                if (generate) LevelSceneGenerator.GenerateOne(group.Key);
+                EditorSceneManager.OpenScene(ScenePathOf(group.Key), OpenSceneMode.Single);
+                foreach (ShotSpec s in group)
+                {
+                    Vector3 eye = s.eye;
+                    float yaw = s.yaw;
+                    if (s.local && !string.IsNullOrEmpty(s.room))
+                    {
+                        RoomShell shell = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None)
+                                              .FirstOrDefault(r => r.RoomId == s.room)
+                                          ?? throw new InvalidDataException($"[ArtCapture] {file}: {group.Key} has no room '{s.room}'");
+                        eye = shell.transform.TransformPoint(s.eye);
+                        yaw += shell.transform.eulerAngles.y;
+                    }
+                    string path = Path.Combine(folder, s.name + ".png");
+                    Render(new Shot { Name = s.name, Level = group.Key, Eye = eye, Yaw = yaw, Pitch = s.pitch, Room = s.room }, path, f.width, f.height);
+                    Debug.Log($"[ArtCapture] shot {s.name} {group.Key} eye={eye} yaw={yaw:0.#} pitch={s.pitch:0.#} -> {path}");
+                }
+            }
+        }
+
         public static string ScenePathOf(string level) =>
             $"Assets/_Project/Scenes/{(string.IsNullOrEmpty(level) ? "Prototype_01" : level)}.unity";
 
@@ -90,6 +134,13 @@ namespace NullSpace.EditorTools
                     return i >= 0 && i + 1 < args.Length ? args[i + 1] : fallback;
                 }
                 string folder = Arg("-captureOut", "Screenshots/art");
+                string shotsFile = Arg("-captureShots", null);
+                if (shotsFile != null)
+                {
+                    CaptureShotsFile(shotsFile, folder, !args.Contains("-captureNoGenerate"));
+                    EditorApplication.Exit(0);
+                    return;
+                }
                 if (!args.Contains("-captureNoGenerate")) LevelSceneGenerator.GenerateAll();
                 Directory.CreateDirectory(folder);
                 // -captureSet proto (default: the five S1 shots) | levels (01–03) | all | ending (S10A K1–K3, Level 06)

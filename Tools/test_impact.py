@@ -32,7 +32,7 @@ ESCALATE = 0.6
 
 IGNORE = [r"^Documentation/", r"\.md$", r"^Tools/Blender/", r"^Tools/LevelSolver/", r"^Screenshots/", r"^Logs/",
           r"^Builds/", r"^AgentScripts/", r"^TestResults/", r"^\.git", r"^Tools/publish_itch", r"\.DS_Store$",
-          r"^Tools/test_timings\.json$", r"^ProjectSettings/URPProjectSettings\.asset$"]  # Unity rewrites the last one
+          r"^Tools/test_timings\.json$", r"^Tools/art_check\.py$", r"^Tools/art_shots\.(sh|py)$", r"^ProjectSettings/URPProjectSettings\.asset$"]  # Unity rewrites the last one
 SHARED = [r"^Assets/_Project/Scripts/(Core|Player|Spatial|Rooms)/",
           r"^Assets/_Project/Scripts/Puzzles/(PuzzleDirector|LevelFlowDirector|AutoplayRunner|AutoplaySession|"
           r"StuckDetector|StuckSolver|CheckpointDirector|GoalZone|ZoneProgress)\.cs$",
