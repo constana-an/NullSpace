@@ -15,3 +15,4 @@
 | [room-umbrella-stand-kit](../../../third_party/snowinn-ref-umbrella/SOURCE.md) | 01 | 圆伞架 |
 | [period-wagasa-kit](../../../third_party/snowinn-ref-wagasa/SOURCE.md) | 04 | 和伞柄和轴，不用原遮蓬 |
 | [food-dango-mochi-kit](../../../third_party/snowinn-ref-wagashi/SOURCE.md) | 05 | 两串团子；盘原创 |
+| [inkstone](../../../third_party/snowinn-ref-inkstone/SOURCE.md) | 13 | 通用砚台方石，其他原件部件未用；发布方注明 AI 辅助 |
