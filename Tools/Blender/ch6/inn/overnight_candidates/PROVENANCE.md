@@ -7,6 +7,7 @@
 | [town-bamboo-garden-fence-kit](../../../third_party/snowinn-ref-bamboo-fence/SOURCE.md) | 02、03 | 透空与密竹篱、低篱收口 |
 | [town-shrine-stone-lantern-chozubachi](../../../third_party/snowinn-ref-chozubachi/SOURCE.md) | 03 | 无灯手水石钵；未用源灯 |
 | [room-cup-kit](../../../third_party/snowinn-ref-cup/SOURCE.md) | 01 | 茶托上的双杯 |
+| [food-vegetable-kit](../../../third_party/snowinn-ref-food-vegetable-kit/SOURCE.md) | 14 | 白萝卜；根叶改色，薄备菜板原创 |
 | [room-futon-kit](../../../third_party/snowinn-ref-futon/SOURCE.md) | 06 | 平铺、收叠地床 |
 | [go-set-kit](../../../third_party/snowinn-ref-go-set-kit/SOURCE.md) | 08 | 棋罐轮廓；棋盘和格纹原创 |
 | [period-bucket-barrel-kit](../../../third_party/snowinn-ref-period-bucket-barrel-kit/SOURCE.md) | 09 | 腌菜桶压石和桶的尺度参考 |
