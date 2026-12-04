@@ -1,0 +1,474 @@
+{
+  "designedRooms": [
+    "Room_POND",
+    "Room_LEDGE"
+  ],
+  "layoutReference": "Documentation/GDD/c6/zones/Act3_Dawn_v0.1.md",
+  "testedPrototype": "Assets/_Project/Data/Levels/Sandbox_SnowInn_Water_01.json",
+  "staticRoomLocalFBX": true,
+  "parts": {
+    "PondBasin": {
+      "file": "FBX/SM_PG_PondBasin.fbx",
+      "roomId": "Room_POND",
+      "anchorUnityWorld": [
+        0.0,
+        0.0,
+        40.0
+      ],
+      "unityRoomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "meshCount": 14,
+      "triangles": 19228,
+      "materialSlots": [
+        "M_PG_Basalt",
+        "M_PG_BasaltBlue",
+        "M_PG_BasinSlate",
+        "M_PG_BasinSlateLight",
+        "M_PG_CedarDark",
+        "M_PG_DeckWarm",
+        "M_PG_DeckWet",
+        "M_PG_Lacquer",
+        "M_PG_StoneEdge"
+      ]
+    },
+    "PondWalls": {
+      "file": "FBX/SM_PG_PondWalls.fbx",
+      "roomId": "Room_POND",
+      "anchorUnityWorld": [
+        0.0,
+        0.0,
+        40.0
+      ],
+      "unityRoomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "meshCount": 23,
+      "triangles": 11252,
+      "materialSlots": [
+        "M_PG_Basalt",
+        "M_PG_BasaltBlue",
+        "M_PG_CedarDark",
+        "M_PG_CedarHoney",
+        "M_PG_Plaster",
+        "M_PG_SillBlack",
+        "M_PG_Snow",
+        "M_PG_WallIndigo",
+        "M_SnowInn_Bronze",
+        "M_SnowInn_Cedar",
+        "M_SnowInn_DarkWood"
+      ]
+    },
+    "PondGallery": {
+      "file": "FBX/SM_PG_PondGallery.fbx",
+      "roomId": "Room_POND",
+      "anchorUnityWorld": [
+        0.0,
+        0.0,
+        40.0
+      ],
+      "unityRoomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "meshCount": 5,
+      "triangles": 3176,
+      "materialSlots": [
+        "M_PG_Bronze",
+        "M_PG_Cedar",
+        "M_PG_CedarDark",
+        "M_PG_CedarHoney",
+        "M_PG_DeepSnow",
+        "M_PG_Lamp",
+        "M_PG_Ridge",
+        "M_PG_Snow"
+      ]
+    },
+    "Ledge": {
+      "file": "FBX/SM_PG_Ledge.fbx",
+      "roomId": "Room_LEDGE",
+      "anchorUnityWorld": [
+        -13.5,
+        1.6,
+        40.5
+      ],
+      "unityRoomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "meshCount": 9,
+      "triangles": 5700,
+      "materialSlots": [
+        "M_PG_Basalt",
+        "M_PG_BasaltBlue",
+        "M_PG_BasinSlate",
+        "M_PG_Ridge",
+        "M_PG_StoneEdge",
+        "M_SnowInn_DeepBasalt",
+        "M_SnowInn_GreyVioletBasalt",
+        "M_SnowInn_Snow",
+        "M_SnowInn_SnowCut",
+        "M_SnowInn_SplitBasalt"
+      ]
+    },
+    "MountainGate": {
+      "file": "FBX/SM_PG_MountainGate.fbx",
+      "roomId": "Room_LEDGE",
+      "anchorUnityWorld": [
+        -13.5,
+        1.6,
+        40.5
+      ],
+      "unityRoomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "meshCount": 42,
+      "triangles": 5206,
+      "materialSlots": [
+        "M_PG_Bronze",
+        "M_SnowInn_Bronze",
+        "M_SnowInn_Cedar",
+        "M_SnowInn_DarkWood",
+        "M_SnowInn_Indigo",
+        "M_SnowInn_PlaqueInlay",
+        "M_SnowInn_PoolStone",
+        "M_SnowInn_SignalRed",
+        "M_SnowInn_Snow"
+      ]
+    },
+    "FloatB": {
+      "file": "FBX/SM_PG_FloatB.fbx",
+      "roomId": "Room_POND",
+      "anchorUnityWorld": [
+        4.5,
+        0.0,
+        43.150002
+      ],
+      "unityRoomLocalPosition": [
+        4.5,
+        0.0,
+        3.150002
+      ],
+      "meshCount": 2,
+      "triangles": 636,
+      "materialSlots": [
+        "M_PG_CedarDark",
+        "M_PG_CedarHoney",
+        "M_PG_DeckWet"
+      ]
+    }
+  },
+  "materialRecipes": {
+    "M_PG_Basalt": {
+      "baseColorSRGB": "#393E4A",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_BasaltBlue": {
+      "baseColorSRGB": "#535C67",
+      "smoothness": 0.31,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_StoneEdge": {
+      "baseColorSRGB": "#75818A",
+      "smoothness": 0.42,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_BasinSlate": {
+      "baseColorSRGB": "#394D55",
+      "smoothness": 0.4,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_BasinSlateLight": {
+      "baseColorSRGB": "#56686C",
+      "smoothness": 0.33,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_Cedar": {
+      "baseColorSRGB": "#996945",
+      "smoothness": 0.43,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_CedarDark": {
+      "baseColorSRGB": "#573926",
+      "smoothness": 0.37,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_CedarHoney": {
+      "baseColorSRGB": "#AD8052",
+      "smoothness": 0.46,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_DeckWet": {
+      "baseColorSRGB": "#664E3C",
+      "smoothness": 0.53,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_DeckWarm": {
+      "baseColorSRGB": "#72543D",
+      "smoothness": 0.41,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_Plaster": {
+      "baseColorSRGB": "#BBB3A2",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_WallIndigo": {
+      "baseColorSRGB": "#454C5C",
+      "smoothness": 0.19,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_Paper": {
+      "baseColorSRGB": "#F2DBA0",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_Ridge": {
+      "baseColorSRGB": "#353949",
+      "smoothness": 0.33,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_Snow": {
+      "baseColorSRGB": "#E0E7EE",
+      "smoothness": 0.12,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_DeepSnow": {
+      "baseColorSRGB": "#B8C9D2",
+      "smoothness": 0.1,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_GateShutter": {
+      "baseColorSRGB": "#927456",
+      "smoothness": 0.35,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_Bronze": {
+      "baseColorSRGB": "#B89665",
+      "smoothness": 0.62,
+      "metallic": 1,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_PG_Lamp": {
+      "baseColorSRGB": "#FFD79A",
+      "smoothness": 0.54,
+      "metallic": 0,
+      "emissionMultiplier": 2.3,
+      "baseMap": null
+    },
+    "M_PG_Lacquer": {
+      "baseColorSRGB": "#B6483B",
+      "smoothness": 0.61,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_PG_SillBlack": {
+      "baseColorSRGB": "#282F34",
+      "smoothness": 0.24,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_DarkWood": {
+      "baseColorSRGB": "#392B2A",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_Cedar": {
+      "baseColorSRGB": "#66483A",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_Bronze": {
+      "baseColorSRGB": "#AC8054",
+      "smoothness": 0.56,
+      "metallic": 0.52,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_GreyVioletBasalt": {
+      "baseColorSRGB": "#5A5870",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_DeepBasalt": {
+      "baseColorSRGB": "#454359",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_SplitBasalt": {
+      "baseColorSRGB": "#76748C",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_Snow": {
+      "baseColorSRGB": "#D8DFF1",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_SnowCut": {
+      "baseColorSRGB": "#C4CEE2",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_PoolStone": {
+      "baseColorSRGB": "#68646A",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_SignalRed": {
+      "baseColorSRGB": "#C8322B",
+      "smoothness": 0.68,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_PlaqueInlay": {
+      "baseColorSRGB": "#B08A4A",
+      "smoothness": 0.58,
+      "metallic": 0.38,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_Indigo": {
+      "baseColorSRGB": "#2F3566",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  },
+  "reflectionWindow": {
+    "room": "Room_POND",
+    "wall": "West",
+    "unityRoomLocalSill": [
+      -8.125,
+      0.85,
+      0.5
+    ],
+    "clearWidthM": 3,
+    "clearHeightM": 0.5
+  },
+  "waterA": {
+    "unityRoomLocalCenter": [
+      -5.5,
+      0.8,
+      0.5
+    ],
+    "sizeXZ": [
+      5.0,
+      7.0
+    ],
+    "gameplayWiredInUnity": true
+  },
+  "gate": {
+    "socket": "Socket_LEDGE_01",
+    "unityRoomLocalSill": [
+      3.125,
+      0,
+      0
+    ],
+    "unityWorldSill": [
+      -10.375,
+      1.6,
+      40.5
+    ],
+    "clearWidthHeightM": [
+      2.2,
+      2.2
+    ]
+  },
+  "otherPondSockets": [
+    [
+      "Socket_POND_S",
+      "South",
+      -6.0,
+      0.9
+    ],
+    [
+      "Socket_POND_W",
+      "West",
+      -5.5,
+      0.9
+    ],
+    [
+      "Socket_POND_E",
+      "East",
+      2.5,
+      0.8
+    ],
+    [
+      "Socket_POND_R",
+      "North",
+      1.5,
+      0.9
+    ],
+    [
+      "Socket_POND_UP",
+      "North",
+      5.5,
+      2.5
+    ]
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "PondBasin": {
+    "meshCount": 14,
+    "triangles": 19228,
+    "maxLocalBoundsErrorM": 5.513429641723633e-07
+  },
+  "PondWalls": {
+    "meshCount": 23,
+    "triangles": 11252,
+    "maxLocalBoundsErrorM": 5.472842872222827e-07
+  },
+  "PondGallery": {
+    "meshCount": 5,
+    "triangles": 3176,
+    "maxLocalBoundsErrorM": 4.76837158203125e-07
+  },
+  "Ledge": {
+    "meshCount": 9,
+    "triangles": 5700,
+    "maxLocalBoundsErrorM": 3.5762786865234375e-07
+  },
+  "MountainGate": {
+    "meshCount": 42,
+    "triangles": 5206,
+    "maxLocalBoundsErrorM": 4.76837158203125e-07
+  },
+  "FloatB": {
+    "meshCount": 2,
+    "triangles": 636,
+    "maxLocalBoundsErrorM": 1.1920928955078125e-07
+  }
+}

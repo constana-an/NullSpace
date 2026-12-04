@@ -1,0 +1,17 @@
+{
+  "Body": {
+    "objects": 7,
+    "triangles": 1592,
+    "maxBoundsDeltaM": 8.940696716308594e-08
+  },
+  "BellPull": {
+    "objects": 7,
+    "triangles": 3476,
+    "maxBoundsDeltaM": 3.864988684654236e-08
+  },
+  "StartCircle": {
+    "objects": 1,
+    "triangles": 1408,
+    "maxBoundsDeltaM": 1.1525116860866547e-07
+  }
+}

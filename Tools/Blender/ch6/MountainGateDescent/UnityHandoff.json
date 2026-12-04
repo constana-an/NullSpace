@@ -1,0 +1,446 @@
+{
+  "reference": "Tools/LevelSolver/c6_snowinn/act3_dawn.py",
+  "useTogetherWith": "Tools/Blender/ch6/PondToMountainGate",
+  "parts": {
+    "LedgeExit": {
+      "file": "FBX/SM_SD_LedgeExit.fbx",
+      "room": "Room_LEDGE",
+      "roomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "roomAnchorWorld": [
+        -13.5,
+        1.6,
+        40.5
+      ],
+      "meshCount": 6,
+      "triangles": 1624,
+      "materialSlots": [
+        "M_SD_Bronze",
+        "M_SD_Cedar",
+        "M_SD_DarkCedar",
+        "M_SD_FaceStone",
+        "M_SD_Indigo",
+        "M_SD_Lamp",
+        "M_SD_LidSnow",
+        "M_SD_Rafter",
+        "M_SD_Roof",
+        "M_SD_RoughBasalt",
+        "M_SD_TrailStone"
+      ]
+    },
+    "LedgeVista": {
+      "file": "FBX/SM_SD_LedgeVista.fbx",
+      "room": "Room_LEDGE",
+      "roomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "roomAnchorWorld": [
+        -13.5,
+        1.6,
+        40.5
+      ],
+      "meshCount": 7,
+      "triangles": 8496,
+      "materialSlots": [
+        "M_SD_BlueSnow",
+        "M_SD_FrostPine",
+        "M_SD_PeakFace",
+        "M_SD_PeakFar",
+        "M_SD_PeakMid",
+        "M_SD_PeakNear",
+        "M_SD_PeakSnow",
+        "M_SD_Pine",
+        "M_SD_RoughBasalt",
+        "M_SD_Snow",
+        "M_SD_Trunk"
+      ]
+    },
+    "DescentEntry": {
+      "file": "FBX/SM_SD_DescentEntry.fbx",
+      "room": "Room_DESCENT",
+      "roomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "roomAnchorWorld": [
+        -40.0,
+        0.0,
+        140.0
+      ],
+      "meshCount": 6,
+      "triangles": 2396,
+      "materialSlots": [
+        "M_SD_Bronze",
+        "M_SD_Cedar",
+        "M_SD_DarkCedar",
+        "M_SD_FaceStone",
+        "M_SD_Indigo",
+        "M_SD_Lamp",
+        "M_SD_LidSnow",
+        "M_SD_Rafter",
+        "M_SD_Roof",
+        "M_SD_RoughBasalt",
+        "M_SD_TrailStone"
+      ]
+    },
+    "DescentTrail": {
+      "file": "FBX/SM_SD_DescentTrail.fbx",
+      "room": "Room_DESCENT",
+      "roomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "roomAnchorWorld": [
+        -40.0,
+        0.0,
+        140.0
+      ],
+      "meshCount": 72,
+      "triangles": 10800,
+      "materialSlots": [
+        "M_SD_FaceStone",
+        "M_SD_RoughBasalt",
+        "M_SD_TrailStone",
+        "M_SnowInn_DeepBasalt",
+        "M_SnowInn_GreyVioletBasalt",
+        "M_SnowInn_Snow",
+        "M_SnowInn_SplitBasalt"
+      ]
+    },
+    "DescentBanks": {
+      "file": "FBX/SM_SD_DescentBanks.fbx",
+      "room": "Room_DESCENT",
+      "roomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "roomAnchorWorld": [
+        -40.0,
+        0.0,
+        140.0
+      ],
+      "meshCount": 17,
+      "triangles": 4876,
+      "materialSlots": [
+        "M_SD_BlueSnow",
+        "M_SD_DarkCedar",
+        "M_SD_FaceStone",
+        "M_SD_FrostPine",
+        "M_SD_Lamp",
+        "M_SD_LidSnow",
+        "M_SD_Pine",
+        "M_SD_RoughBasalt",
+        "M_SD_Snow",
+        "M_SD_TrailStone",
+        "M_SD_Trunk"
+      ]
+    },
+    "InnVista": {
+      "file": "FBX/SM_SD_InnVista.fbx",
+      "room": "Room_DESCENT",
+      "roomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "roomAnchorWorld": [
+        -40.0,
+        0.0,
+        140.0
+      ],
+      "meshCount": 23,
+      "triangles": 16572,
+      "materialSlots": [
+        "M_SD_Amber",
+        "M_SD_BlueSnow",
+        "M_SD_Cedar",
+        "M_SD_DarkCedar",
+        "M_SD_FrostPine",
+        "M_SD_Indigo",
+        "M_SD_LidSnow",
+        "M_SD_Paper",
+        "M_SD_Pine",
+        "M_SD_Plaster",
+        "M_SD_Roof",
+        "M_SD_RoughBasalt",
+        "M_SD_Snow",
+        "M_SD_Trunk"
+      ]
+    },
+    "DescentVista": {
+      "file": "FBX/SM_SD_DescentVista.fbx",
+      "room": "Room_DESCENT",
+      "roomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "roomAnchorWorld": [
+        -40.0,
+        0.0,
+        140.0
+      ],
+      "meshCount": 9,
+      "triangles": 15496,
+      "materialSlots": [
+        "M_SD_BlueSnow",
+        "M_SD_PeakFace",
+        "M_SD_PeakFar",
+        "M_SD_PeakMid",
+        "M_SD_PeakNear",
+        "M_SD_PeakSnow",
+        "M_SD_RoughBasalt",
+        "M_SD_Snow"
+      ]
+    }
+  },
+  "materialRecipes": {
+    "M_SD_Snow": {
+      "baseColorSRGB": "#E6E9F3",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_SD_BlueSnow": {
+      "baseColorSRGB": "#B0BCCD",
+      "smoothness": 0.13,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_SD_LidSnow": {
+      "baseColorSRGB": "#EAEAF4",
+      "smoothness": 0.15,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_SD_TrailStone": {
+      "baseColorSRGB": "#777F8B",
+      "smoothness": 0.37,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_SD_RoughBasalt": {
+      "baseColorSRGB": "#424756",
+      "smoothness": 0.22,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_SD_FaceStone": {
+      "baseColorSRGB": "#656B7B",
+      "smoothness": 0.27,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_SD_Indigo": {
+      "baseColorSRGB": "#343A54",
+      "smoothness": 0.46,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SD_Cedar": {
+      "baseColorSRGB": "#8A6040",
+      "smoothness": 0.35,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_SD_DarkCedar": {
+      "baseColorSRGB": "#4C352D",
+      "smoothness": 0.28,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_SD_Rafter": {
+      "baseColorSRGB": "#A67F58",
+      "smoothness": 0.39,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_SD_Plaster": {
+      "baseColorSRGB": "#C8B9A7",
+      "smoothness": 0.2,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_SD_Paper": {
+      "baseColorSRGB": "#DBB483",
+      "smoothness": 0.29,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_SD_Roof": {
+      "baseColorSRGB": "#353844",
+      "smoothness": 0.32,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_SD_Pine": {
+      "baseColorSRGB": "#3C5359",
+      "smoothness": 0.16,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SD_FrostPine": {
+      "baseColorSRGB": "#74818C",
+      "smoothness": 0.16,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SD_Trunk": {
+      "baseColorSRGB": "#563E35",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_SD_PeakNear": {
+      "baseColorSRGB": "#52647F",
+      "smoothness": 0.2,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SD_PeakMid": {
+      "baseColorSRGB": "#7689A6",
+      "smoothness": 0.14,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SD_PeakFar": {
+      "baseColorSRGB": "#A4B0CB",
+      "smoothness": 0.1,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SD_PeakFace": {
+      "baseColorSRGB": "#8195AF",
+      "smoothness": 0.14,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SD_PeakSnow": {
+      "baseColorSRGB": "#C0CAD9",
+      "smoothness": 0.13,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SD_Amber": {
+      "baseColorSRGB": "#F8CD87",
+      "smoothness": 0.44,
+      "metallic": 0,
+      "emissionMultiplier": 1.22,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_SD_Lamp": {
+      "baseColorSRGB": "#FFD49A",
+      "smoothness": 0.48,
+      "metallic": 0,
+      "emissionMultiplier": 2.15,
+      "baseMap": null
+    },
+    "M_SD_Bronze": {
+      "baseColorSRGB": "#AB8B5E",
+      "smoothness": 0.6,
+      "metallic": 1,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_Snow": {
+      "baseColorSRGB": "#D8DFF1",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_SplitBasalt": {
+      "baseColorSRGB": "#76748C",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_GreyVioletBasalt": {
+      "baseColorSRGB": "#5A5870",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_DeepBasalt": {
+      "baseColorSRGB": "#454359",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  },
+  "connection": [
+    "Socket_LEDGE_02",
+    "Socket_DESCENT_01"
+  ],
+  "authoredDoorAnchorsRoomLocal": {
+    "Socket_LEDGE_02": [
+      0,
+      0,
+      -4.125
+    ],
+    "Socket_DESCENT_01": [
+      0,
+      0,
+      10.125
+    ]
+  },
+  "suggestedSteamEmittersRoomLocal": [
+    [
+      4.91,
+      4.73,
+      16.14
+    ],
+    [
+      6.1,
+      4.95,
+      16.47
+    ],
+    [
+      7.58,
+      4.84,
+      16.75
+    ]
+  ],
+  "suggestedFadeSampleRoomLocal": [
+    2.52,
+    -3.06,
+    -7.62
+  ],
+  "draftSolverGoalRoomLocal": [
+    0,
+    0,
+    0
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "LedgeExit": {
+    "objects": 6,
+    "triangles": 1624,
+    "maxBoundsDeltaM": 2.9172389304221724e-07
+  },
+  "LedgeVista": {
+    "objects": 7,
+    "triangles": 8496,
+    "maxBoundsDeltaM": 4.1961669921875e-05
+  },
+  "DescentEntry": {
+    "objects": 6,
+    "triangles": 2396,
+    "maxBoundsDeltaM": 7.841211981940432e-07
+  },
+  "DescentTrail": {
+    "objects": 72,
+    "triangles": 10800,
+    "maxBoundsDeltaM": 7.152557373046875e-07
+  },
+  "DescentBanks": {
+    "objects": 17,
+    "triangles": 4876,
+    "maxBoundsDeltaM": 9.5367431640625e-07
+  },
+  "InnVista": {
+    "objects": 23,
+    "triangles": 16572,
+    "maxBoundsDeltaM": 2.86102294921875e-06
+  },
+  "DescentVista": {
+    "objects": 9,
+    "triangles": 15496,
+    "maxBoundsDeltaM": 1.52587890625e-05
+  }
+}

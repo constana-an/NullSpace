@@ -68,10 +68,47 @@ def sock(rooms, sid):
 # ---------------------------------------------------------------------------------------------------------------------
 # Rooms
 # ---------------------------------------------------------------------------------------------------------------------
+# Back-mountain stairs (Tools/Blender/ch6/MountainGateDescent/CollisionGuide.json): three flights of six 0.18 m steps
+# from the entry landing (art origin, y 0) down to the bottom landing (y -3.06). The room's floor is the bottom landing,
+# so the room sits 3.06 m lower and its door is raised by as much; treads / landings are Blocks, and two banks keep the
+# walk on the 2.4 m stair (the art's snow banks and pines stand on them).
+DESCENT_DROP = 3.06
+DESCENT_STEPS = [  # (z0, z1, top y in art space)
+    (7.8, 10.0, 0.0), (7.42, 7.8, 0.0)] + [(7.42 - 0.38 * (k + 1), 7.42 - 0.38 * k, -0.18 * (k + 1)) for k in range(5)] + [
+    (3.12, 5.52, -0.9)] + [(3.12 - 0.38 * (k + 1), 3.12 - 0.38 * k, -0.9 - 0.18 * (k + 1)) for k in range(6)] + [
+    (-1.56, 0.84, -1.98)] + [(-1.56 - 0.38 * (k + 1), -1.56 - 0.38 * k, -1.98 - 0.18 * (k + 1)) for k in range(5)]
+
+
+def descent_stairs(room):
+    d = DESCENT_DROP
+    room['position'] = V(room['position']['x'], room['position']['y'] - d, room['position']['z'])
+    room['size'] = V(room['size']['x'], room['size']['y'] + d, room['size']['z'])
+    room['doors'][0]['elevation'] = d
+    fx = []
+    for i, (z0, z1, top) in enumerate(DESCENT_STEPS):
+        h = round(top + d - 0.001, 4)  # 1 mm under the sill: float32 top == sill counts as overlapping the trigger zone
+        w = 6.0 if i == 0 else 2.4  # the entry landing spans the room: the banks stop short of the door's trigger zone
+        fx.append({'id': f'DescentStep_{i:02d}', 'type': 'Block', 'center': V(0, round(h / 2, 4), round((z0 + z1) / 2, 4)),
+                   'size': V(w, h, round(z1 - z0, 4))})
+    bank_h, z0, z1 = round(d + 1.4, 4), -6.42, 7.8
+    for side, x in (('W', -2.1), ('E', 2.1)):
+        fx.append({'id': f'DescentBank_{side}', 'type': 'Block', 'center': V(x, round(bank_h / 2, 4), round((z0 + z1) / 2, 4)),
+                   'size': V(1.8, bank_h, round(z1 - z0, 4))})
+    room['fixtures'] = fx
+
+
 def rooms():
     main = [clone(a1.GATE), clone(a1.YARD), clone(a1.HALL), clone(a2.LANE), clone(a3.POND_ALL), clone(a2.UP),
             clone(a3.LEDGE3), clone(a2.COURT), clone(a2.FLIP), clone(a2.BATHG), clone(a3.BATH), clone(a3.SVC),
             clone(a3.DESCENT)]
+    descent_stairs(find_room(main, 'Room_DESCENT'))
+    # The ledge's two stratified rock screens and the egg plinth are solid (Tools/Blender/ch6/PondToMountainGate and
+    # MountainGateDescent art, room-local): the screens flank the walk from the gate (south one stops short of LEDGE_02's
+    # trigger zone), the plinth stands 0.38 m (more than a step).
+    find_room(main, 'Room_LEDGE').setdefault('fixtures', []).extend([
+        {'id': 'LedgeRock_N', 'type': 'Block', 'center': V(1.05, 1.05, 2.72), 'size': V(0.85, 2.1, 2.56)},
+        {'id': 'LedgeRock_S', 'type': 'Block', 'center': V(1.05, 1.05, -2.295), 'size': V(0.85, 2.1, 1.71)},
+        {'id': 'LedgePlinth', 'type': 'Block', 'center': V(-2.015, 0.19, -1.915), 'size': V(1.19, 0.38, 0.61)}])
     # Act-1 exit doors are plate-powered at dusk (act 1 §2.1); the night / dawn tables pin them on.
     sock(main, 'Socket_POND_UP')['powered'] = False
     sock(main, 'Socket_UP_01')['powered'] = False
@@ -222,6 +259,10 @@ def zones():
 # ---------------------------------------------------------------------------------------------------------------------
 # Side quests (concept v0.2 §3.4; act docs §5.3 / §5.4). Eggs at the puzzle's end room; displays on the ledge.
 # ---------------------------------------------------------------------------------------------------------------------
+# The ledge plinth's display spots (Tools/Blender/ch6/FinishDetails/UnityHandoff.json, ledgePositionUnityLocal).
+PLINTH_Y, PLINTH_Z = 0.378, -1.91
+
+
 def egg(room, x, y, z):
     return {'roomId': room, 'center': V(x, y, z), 'size': V(1.2, 2, 1.2)}
 
@@ -229,15 +270,15 @@ def egg(room, x, y, z):
 def side_quests():
     return [
         {'id': 'c6.side.footprints.a', 'nameKey': 'c6.side.footprints.a', 'act': 'dusk', 'zone': 'A1S',
-         'egg': egg('Room_SHED', 0, 0, -1.5), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.2, 0, -3.0)}},
+         'egg': egg('Room_SHED', 0, 0, -1.5), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.486, PLINTH_Y, PLINTH_Z)}},
         {'id': 'c6.side.shoji', 'nameKey': 'c6.side.shoji', 'act': 'night', 'zone': 'A2S7',
-         'egg': egg('Room_NOMON', 1.5, 0, 0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.2, 0, -1.5)}},
+         'egg': egg('Room_NOMON', 1.5, 0, 0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.248, PLINTH_Y, PLINTH_Z)}},
         {'id': 'c6.side.snow', 'nameKey': 'c6.side.snow', 'act': 'night', 'zone': 'A2S4',
-         'egg': egg('Room_LOFT', -2.5, 2.0, 5.0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.2, 0, 0)}},
+         'egg': egg('Room_LOFT', -2.5, 2.0, 5.0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.01, PLINTH_Y, PLINTH_Z)}},
         {'id': 'c6.side.steam', 'nameKey': 'c6.side.steam', 'act': 'dawn', 'zone': 'A3S1',
-         'egg': egg('Room_STOREIN', 0, 0, -1.8), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.2, 0, 1.5)}},
+         'egg': egg('Room_STOREIN', 0, 0, -1.8), 'display': {'roomId': 'Room_LEDGE', 'center': V(-1.772, PLINTH_Y, PLINTH_Z)}},
         {'id': 'c6.side.footprints.b', 'nameKey': 'c6.side.footprints.b', 'act': 'dawn', 'zone': 'A3S6',
-         'egg': egg('Room_BHUT', 0, 0, 0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.2, 0, 3.0)}},
+         'egg': egg('Room_BHUT', 0, 0, 0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-1.534, PLINTH_Y, PLINTH_Z)}},
     ]
 
 
@@ -249,6 +290,7 @@ def level():
         'playerSpawn': {'position': V(0, 0, -43), 'yawDegrees': 0},   # Room_GATE landing, facing the gate front
         'abilities': {'scan': True, 'rotate': True, 'connect': True},
         'objectTraversal': True,
+        'culling': True,  # big level (ch4 §4); also keeps each exterior room's vista (room-local art far beyond its walls) out of the others
         'slideSpeed': 3.0,
         'footprintSpeed': 3.0,
         'meltSeconds': 4.0,

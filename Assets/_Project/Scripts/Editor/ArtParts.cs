@@ -80,6 +80,9 @@ namespace NullSpace.EditorTools
             /// runtime expects them but draw nothing.</summary>
             public List<string> blank = new List<string>();
             public List<ColorOverride> colors = new List<ColorOverride>();
+            /// <summary>Sub-meshes of the model left out (a trailing <c>*</c> matches a name prefix): e.g. a pack's far vista
+            /// ridge that, in a level assembled from several packs, passes through another room.</summary>
+            public List<string> drop = new List<string>();
             /// <summary>Sub-mesh renames (runtime code finds a part's live piece by this name, e.g. LightBarDiffuser_3F).</summary>
             public List<Rename> rename = new List<Rename>();
             /// <summary>Sub-mesh nudges in the part's local space (e.g. a light strip moved out from under a crate).</summary>
@@ -171,6 +174,15 @@ namespace NullSpace.EditorTools
                 ? Quaternion.LookRotation(e.forward, e.up)
                 : Quaternion.Euler(e.euler);
                 go.transform.localScale = e.scale == Vector3.zero ? Vector3.one : e.scale;
+                foreach (string d in e.drop)
+                {
+                    bool prefix = d.EndsWith("*", StringComparison.Ordinal);
+                    string stem = prefix ? d.Substring(0, d.Length - 1) : d;
+                    Transform[] pieces = go.GetComponentsInChildren<Transform>(true)
+                        .Where(t => t != go.transform && (prefix ? t.name.StartsWith(stem, StringComparison.Ordinal) : t.name == stem)).ToArray();
+                    if (pieces.Length == 0) throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.model}: no sub-mesh '{d}' to drop");
+                    foreach (Transform piece in pieces) Object.DestroyImmediate(piece.gameObject);
+                }
                 foreach (Nudge n in e.nudge)
                 {
                     Transform piece = go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == n.mesh);
