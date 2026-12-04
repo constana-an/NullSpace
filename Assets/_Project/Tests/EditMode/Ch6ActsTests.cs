@@ -80,11 +80,16 @@ namespace NullSpace.Tests.EditMode
         public void EggIds()
         {
             Assert.IsTrue(SideQuestLayout.IsEggId("c6.side.bell1"));
+            Assert.IsTrue(SideQuestLayout.IsEggId("c6.side.footprints.a"));
+            Assert.IsTrue(SideQuestLayout.IsEggId("c6.side.footprints.b"));
             Assert.IsFalse(SideQuestLayout.IsEggId("c6.egg.bell1"), "v0.1's c6.egg.* is not used");
             Assert.IsFalse(SideQuestLayout.IsEggId("c6.side.Bell"));
             Assert.IsFalse(SideQuestLayout.IsEggId("x6.side.bell"));
             Assert.IsFalse(SideQuestLayout.IsEggId("c.side.bell"));
             Assert.IsFalse(SideQuestLayout.IsEggId("c6.side."));
+            Assert.IsFalse(SideQuestLayout.IsEggId("c6.side.footprints."));
+            Assert.IsFalse(SideQuestLayout.IsEggId("c6.side.footprints..a"));
+            Assert.IsFalse(SideQuestLayout.IsEggId("c6.side.footprints.A"));
         }
 
         // ---------------------------------------------------------------- validation (one case per rule)

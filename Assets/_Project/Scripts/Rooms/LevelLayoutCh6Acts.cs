@@ -246,7 +246,7 @@ namespace NullSpace.Rooms
                 if (!ids.Add(q.id))
                     throw new FormatException($"Duplicate side quest id '{q.id}'.");
                 if (!SideQuestLayout.IsEggId(q.id))
-                    throw new FormatException($"{label}: id must look like 'c<chapter>.side.<name>' (lowercase letters and digits).");
+                    throw new FormatException($"{label}: id must look like 'c<chapter>.side.<name>' (dot-separated names using lowercase letters and digits).");
                 if (string.IsNullOrEmpty(q.nameKey))
                     throw new FormatException($"{label} is missing 'nameKey'.");
                 if (HasActs ? ActIndex(q.act) < 0 || string.IsNullOrEmpty(q.act) : !string.IsNullOrEmpty(q.act))
@@ -371,15 +371,19 @@ namespace NullSpace.Rooms
         /// <summary>Optional: where the egg is shown at the ending once found (size unused).</summary>
         public RoomBoxLayout display = new RoomBoxLayout();
 
-        /// <summary><c>c&lt;digits&gt;.side.&lt;lowercase letters / digits&gt;</c>.</summary>
+        /// <summary>A chapter prefix, <c>.side.</c>, and one or more lowercase alphanumeric name segments.</summary>
         public static bool IsEggId(string id)
         {
             if (string.IsNullOrEmpty(id)) return false;
             string[] parts = id.Split('.');
-            if (parts.Length != 3 || parts[1] != "side" || parts[0].Length < 2 || parts[0][0] != 'c' || parts[2].Length == 0) return false;
+            if (parts.Length < 3 || parts[1] != "side" || parts[0].Length < 2 || parts[0][0] != 'c') return false;
             for (int i = 1; i < parts[0].Length; i++) if (parts[0][i] < '0' || parts[0][i] > '9') return false;
-            foreach (char ch in parts[2])
-                if (!(ch >= 'a' && ch <= 'z') && !(ch >= '0' && ch <= '9')) return false;
+            for (int i = 2; i < parts.Length; i++)
+            {
+                if (parts[i].Length == 0) return false;
+                foreach (char ch in parts[i])
+                    if (!(ch >= 'a' && ch <= 'z') && !(ch >= '0' && ch <= '9')) return false;
+            }
             return true;
         }
     }

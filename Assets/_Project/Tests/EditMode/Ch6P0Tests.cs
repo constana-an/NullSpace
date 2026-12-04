@@ -120,7 +120,8 @@ namespace NullSpace.Tests.EditMode
             {
                 string name = Path.GetFileName(path);
                 if (name.StartsWith("Sandbox_SnowInn_", StringComparison.Ordinal)
-                    || name.StartsWith("Sandbox_Platform_", StringComparison.Ordinal)) continue; // ch6 sandboxes
+                    || name.StartsWith("Sandbox_Platform_", StringComparison.Ordinal)
+                    || name.StartsWith("Level_C6_", StringComparison.Ordinal)) continue; // ch6 sandboxes and levels
                 if (name == "Sandbox_Impossible_01.json" || name == "Sandbox_Impossible_05.json" || name == "Sandbox_Impossible_06.json")
                     continue; // standing doors: #1 shed, #5 partition gates, #18 pillar + yard gate (Impossible_Spaces_v0.1 §3, §7.2, §9.2)
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));

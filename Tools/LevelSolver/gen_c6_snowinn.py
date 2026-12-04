@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Generates Assets/_Project/Data/Levels/Level_C6_SnowInn.json, chapter 6 (雪宿) phase 4, first cut.
+
+Design: Documentation/GDD/c6/zones/Act{1_Dusk,2_Night,3_Dawn}_v0.1.md (all approved), systems contract
+Documentation/Architecture/Ch6_Phase2_Systems_Contract.md (acts, frozen pools, side quests, walk-down outro).
+
+The numbers are NOT retyped here: rooms, doors and fixtures are imported from the three solver drafts
+(Tools/LevelSolver/c6_snowinn/act{1_dusk,2_night,3_dawn}.py), which the design docs name as the source of truth.
+This file only merges them into one level (act 0 = the level JSON itself = dusk) and writes the act tables (night,
+dawn), zones, checkpoints, side quests, hints and the goal.
+
+Merge rules (the drafts disagree in two places; the later act wins, as its doc says):
+  * Room_LEDGE: act 3 §0.1 #3 moves it behind the pond's low window (act 1's spot at z = -120 is void).
+  * Room_BATH : act 3 §2 size 12 x 4 x 10 (act 2's 6 x 4 x 6 was a placeholder).
+  * Room_POND : act 3's POND_ALL (the static extras exist in every act; the tables switch them).
+Zones (contract §1.4): the whole main line is one zone MAIN; each side quest is its own zone. Where the docs used a
+zone to stop a link (act 3's END zone for LEDGE) the act tables use `enabled: false` instead.
+
+First cut scope: every side quest has its puzzle 1 (act 3 bell: puzzle 2, its draft); later puzzles of the side quests
+(act 2 §5.3/§5.4, act 3 §5.3/§5.4) are not built yet.
+
+Usage (repo root):
+  /opt/miniconda3/bin/python3 Tools/LevelSolver/gen_c6_snowinn.py          # write the JSON
+  /opt/miniconda3/bin/python3 Tools/LevelSolver/gen_c6_snowinn.py --check  # exit 1 if the JSON differs
+"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE / 'c6_snowinn'))
+
+import act1_dusk as a1  # noqa: E402
+import act2_night as a2  # noqa: E402
+import act3_dawn as a3  # noqa: E402
+
+LEVEL_ID = 'Level_C6_SnowInn'
+LEVEL_PATH = ROOT / f'Assets/_Project/Data/Levels/{LEVEL_ID}.json'
+V = a1.V
+TRAY_TOP = 0.025  # a box resting on a plate sits on the tray (depth 0.02); y 0 overlaps the tray fixture
+
+
+def clone(x):
+    return json.loads(json.dumps(x))
+
+
+def find_room(rooms, rid):
+    for r in rooms:
+        if r['roomId'] == rid:
+            return r
+    raise KeyError(rid)
+
+
+def sock(rooms, sid):
+    for r in rooms:
+        for d in r.get('doors', []):
+            if d['socketId'] == sid:
+                return d
+        for sd in r.get('standingDoors', []):
+            for k in ('front', 'back'):
+                if sd[k]['socketId'] == sid:
+                    return sd[k]
+    raise KeyError(sid)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Rooms
+# ---------------------------------------------------------------------------------------------------------------------
+def rooms():
+    main = [clone(a1.GATE), clone(a1.YARD), clone(a1.HALL), clone(a2.LANE), clone(a3.POND_ALL), clone(a2.UP),
+            clone(a3.LEDGE3), clone(a2.COURT), clone(a2.FLIP), clone(a2.BATHG), clone(a3.BATH), clone(a3.SVC),
+            clone(a3.DESCENT)]
+    # Act-1 exit doors are plate-powered at dusk (act 1 §2.1); the night / dawn tables pin them on.
+    sock(main, 'Socket_POND_UP')['powered'] = False
+    sock(main, 'Socket_UP_01')['powered'] = False
+    # Plate_LANE powers the act-1 exit (act 2's LANE copy cleared the list for its night-only proof).
+    find_room(main, 'Room_LANE')['fixtures'][0]['plate']['powers'] = ['Socket_POND_UP', 'Socket_UP_01']
+    # Act-2 exit doors: plate-powered at night; dawn pins them on.
+    sock(main, 'Socket_BATH_01')['powered'] = False
+    # FLIP_H (act 2 §2.1): offsetZ 2.9 puts the sill flush with the floor at pose 1 (a 0.05 m sill stops the box,
+    # act 2 §6.4 #2). The C# fit check adds the frame ring (2.9 + 1.1 + 0.15 > 4), so this hatch has no frame ring.
+    sock(main, 'Socket_FLIP_H')['frameThickness'] = 0.0
+    sock(main, 'Socket_FLIP_H')['offsetZ'] = 2.8999  # float32: 2.9 + 1.1 > 4.0 in the C# check
+    # POND_E (act 2 §2.1) had its sill at the ice level 0.8; the C# pool check forbids a wall door's trigger zone
+    # inside the pool box (y 0..0.9). Sill at the pool rim 0.9 instead: a 0.1 m step up from the ice (Issue: the
+    # Codex art review hit the same rejection).
+    sock(main, 'Socket_POND_E')['elevation'] = 0.9
+    # Room_POND: an Exterior room may have neither windows nor hatches (C# ValidateExterior), and the bath needs the
+    # low west window and the A floor hatch (act 3 §0.1 #2). Make it a walled room open to the sky, as the Codex art
+    # review scene did ("无顶室内壳"); the sandbox Water_01 room is a walled room too.
+    pond = find_room(main, 'Room_POND')
+    pond.pop('type', None)
+    pond['ceiling'] = False
+    # Red doors that belong to later acts start sealed (enabled: false); their act's table switches them on.
+    for sid in ('Socket_COURT_TFF', 'Socket_COURT_W', 'Socket_COURT_N', 'Socket_BATHG_01',
+                'Socket_POND_H', 'Socket_POND_R', 'Socket_LEDGE_01'):
+        sock(main, sid)['enabled'] = False
+
+    side = [clone(a1.SIDE), clone(a1.SHED),                                     # A1S 石灯之铃（上）
+            clone(a2.GUESTC), clone(a2.NOMON), clone(a2.CLOSET),               # A2S7 无门之间
+            clone(a2.LOFT), clone(a2.EAVES)]                                    # A2S4 屋根裏
+    steam = a3.steam_level()
+    side += [clone(find_room(steam['rooms'], r)) for r in ('Room_STOREF', 'Room_STORE', 'Room_STOREIN')]  # A3S1
+    bell = a3.bell_level()
+    side += [clone(find_room(bell['rooms'], r)) for r in ('Room_BYARD', 'Room_BVEST', 'Room_BHUT')]       # A3S6
+    return main, side
+
+
+MAIN_ROOMS = ['Room_GATE', 'Room_YARD', 'Room_HALL', 'Room_LANE', 'Room_POND', 'Room_UP', 'Room_LEDGE', 'Room_COURT',
+              'Room_FLIP', 'Room_BATHG', 'Room_BATH', 'Room_SVC', 'Room_DESCENT']
+SIDE_ZONES = {
+    'A1S': ['Room_SIDE', 'Room_SHED'],
+    'A2S7': ['Room_GUESTC', 'Room_NOMON', 'Room_CLOSET'],
+    'A2S4': ['Room_LOFT', 'Room_EAVES'],
+    'A3S1': ['Room_STOREF', 'Room_STORE', 'Room_STOREIN'],
+    'A3S6': ['Room_BYARD', 'Room_BVEST', 'Room_BHUT'],
+}
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Connections. FIXED = links that are the same in every act where they exist; each act lists which it uses.
+# ---------------------------------------------------------------------------------------------------------------------
+ACT1_LINKS = [  # act 1 §2.1
+    ('GATE_01', 'YARD_S'), ('YARD_TFF', 'HALL_01'), ('YARD_TFB', 'LANE_01'), ('YARD_N', 'POND_S'),
+    ('POND_UP', 'UP_01'),
+]
+ACT2_LINKS = [  # act 2 §0.2 (fixed links new at night)
+    ('UP_02', 'COURT_S'), ('LANE_02', 'FLIP_01'), ('FLIP_02', 'COURT_FL'), ('FLIP_H', 'COURT_SB'),
+    ('POND_E', 'BATHG_02'), ('BATHG_X', 'BATH_01'),
+]
+ACT3_LINKS = [  # act 3 §0.2 (dawn); POND_E <-> BATHG_02 is cut (deep water behind it)
+    ('BATH_02', 'SVC_01'), ('SVC_02', 'POND_W'), ('LEDGE_02', 'DESCENT_01'),
+]
+SIDE_LINKS = {
+    'dusk': [('YARD_SW', 'SIDE_01'), ('SIDE_02', 'SHED_01')],
+    'night': [('UP_03', 'GUESTC_02'), ('UP_04', 'LOFT_02'), ('LOFT_03', 'EAVES_02')],
+    'dawn': [('BATH_03', 'STOREF_03'), ('STOREF_02', 'STORE_04'), ('STORE_02', 'STOREIN_01'),
+             ('SVC_03', 'BYARD_01'), ('BYARD_02', 'BVEST_01'), ('BVEST_02', 'BHUT_01')],
+}
+# Side-quest entrances outside their act are snowed in (the side quest belongs to one act: contract §3.1 `act`).
+SIDE_ENTRANCES = {'dusk': ['YARD_SW'], 'night': ['UP_03', 'UP_04'], 'dawn': ['BATH_03', 'SVC_03']}
+
+
+def links(pairs):
+    return [{'a': f'Socket_{a}', 'b': f'Socket_{b}'} for a, b in pairs]
+
+
+def act_links(act):
+    if act == 'dusk':
+        return links(ACT1_LINKS + SIDE_LINKS['dusk'])
+    if act == 'night':
+        return links(ACT1_LINKS + ACT2_LINKS + SIDE_LINKS['night'])
+    pairs = ACT1_LINKS + [p for p in ACT2_LINKS if p != ('POND_E', 'BATHG_02')] + ACT3_LINKS + SIDE_LINKS['dawn']
+    return links(pairs)
+
+
+def sealed_entrances(act):
+    return [{'id': f'Socket_{s}', 'enabled': False}
+            for a, ss in SIDE_ENTRANCES.items() if a != act for s in ss]
+
+
+def act_tables():
+    act1_red = ['YARD_W', 'YARD_E', 'HALL_02']
+    act2_red = ['COURT_TFF', 'COURT_W', 'COURT_N', 'BATHG_01']
+    night = {
+        'id': 'night', 'nameKey': 'c6.act.night', 'startVia': 'Socket_UP_01',
+        'connections': act_links('night'),
+        'sockets': ([{'id': f'Socket_{s}', 'enabled': False} for s in act1_red]
+                    + [{'id': f'Socket_{s}', 'enabled': True} for s in act2_red]
+                    + [{'id': 'Socket_POND_UP', 'powered': True}, {'id': 'Socket_UP_01', 'powered': True}]
+                    + sealed_entrances('night')),
+        'bodies': [{'id': 'Box_1', 'roomId': 'Room_LANE', 'position': V(4.0, TRAY_TOP, 0), 'yaw': 0}],
+        'valves': [{'id': 'Valve_POND', 'full': 'Pool_B', 'locked': True}],
+        'inlets': [{'id': 'Inlet_A', 'open': False}],   # the eaves are frozen at night
+        'frozen': ['Pool_B'],
+    }
+    dawn = {
+        'id': 'dawn', 'nameKey': 'c6.act.dawn', 'startVia': 'Socket_BATH_01',
+        'connections': act_links('dawn'),
+        'sockets': ([{'id': f'Socket_{s}', 'enabled': False} for s in act1_red + ['COURT_TFF', 'COURT_W', 'COURT_N']]
+                    + [{'id': f'Socket_{s}', 'enabled': True} for s in ('BATHG_01', 'POND_H', 'POND_R')]
+                    + [{'id': 'Socket_LEDGE_01', 'enabled': True, 'discovered': False}]
+                    + [{'id': f'Socket_{s}', 'powered': True} for s in ('POND_UP', 'UP_01', 'BATHG_X', 'BATH_01')]
+                    + sealed_entrances('dawn')),
+        'bodies': [{'id': 'Box_1', 'roomId': 'Room_BATHG', 'position': V(2.0, TRAY_TOP, -2.0), 'yaw': 0}],
+        'valves': [{'id': 'Valve_POND', 'full': 'Pool_B', 'locked': False}],
+        'inlets': [{'id': 'Inlet_A', 'open': True}],    # the eaves thaw: melt water ripples A
+    }
+    return [{'id': 'dusk', 'nameKey': 'c6.act.dusk'}, night, dawn]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Zones and checkpoints (act 1 §5.1, act 2 §5.1, act 3 §5.1)
+# ---------------------------------------------------------------------------------------------------------------------
+def cp(cid, room, act, x, y, z, yaw, size=(2, 2, 2)):
+    return {'id': cid, 'roomId': room, 'act': act, 'center': V(x, y, z), 'size': V(*size), 'spawn': V(x, y, z),
+            'yaw': yaw}
+
+
+def zones():
+    main_cps = [
+        cp('cp_a1', 'Room_GATE', 'dusk', 0, 0, -3, 0),              # the stone steps, facing the gate front
+        cp('cp_a1b', 'Room_POND', 'dusk', -2.0, 0.9, -5.5, 0),       # south deck by the valve
+        cp('cp_a2', 'Room_UP', 'night', 0, 0, -1.5, 0),             # just inside UP_01 (startVia room)
+        cp('cp_a2b', 'Room_COURT', 'night', 4, 0, -8.0, 0),          # courtyard S half, inside COURT_S
+        cp('cp_a3', 'Room_BATH', 'dawn', -4.5, 0, 0, 90),            # just inside BATH_01 (startVia room)
+        cp('cp_a3b', 'Room_POND', 'dawn', -2.0, 0.9, -5.5, 0),       # south deck (act 3 §5.1)
+    ]
+    side_cps = {
+        'A1S': [cp('cp_a1s', 'Room_SIDE', 'dusk', -5.5, 0, 0, 90)],
+        'A2S7': [cp('cp_a2s7', 'Room_GUESTC', 'night', -2.5, 0, 0, 90)],
+        'A2S4': [cp('cp_a2s4', 'Room_LOFT', 'night', -3.5, 0, 0, 90)],
+        'A3S1': [cp('cp_a3s1', 'Room_STOREF', 'dawn', 0, 0, -1.5, 0)],
+        'A3S6': [cp('cp_a3s6', 'Room_BYARD', 'dawn', 6.5, 0, 1.5, 270)],
+    }
+    z = [{'id': 'MAIN', 'rooms': MAIN_ROOMS, 'checkpoints': main_cps}]
+    z += [{'id': zid, 'rooms': rs, 'checkpoints': side_cps[zid]} for zid, rs in SIDE_ZONES.items()]
+    return z
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Side quests (concept v0.2 §3.4; act docs §5.3 / §5.4). Eggs at the puzzle's end room; displays on the ledge.
+# ---------------------------------------------------------------------------------------------------------------------
+def egg(room, x, y, z):
+    return {'roomId': room, 'center': V(x, y, z), 'size': V(1.2, 2, 1.2)}
+
+
+def side_quests():
+    return [
+        {'id': 'c6.side.footprints.a', 'nameKey': 'c6.side.footprints.a', 'act': 'dusk', 'zone': 'A1S',
+         'egg': egg('Room_SHED', 0, 0, -1.5), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.2, 0, -3.0)}},
+        {'id': 'c6.side.shoji', 'nameKey': 'c6.side.shoji', 'act': 'night', 'zone': 'A2S7',
+         'egg': egg('Room_NOMON', 1.5, 0, 0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.2, 0, -1.5)}},
+        {'id': 'c6.side.snow', 'nameKey': 'c6.side.snow', 'act': 'night', 'zone': 'A2S4',
+         'egg': egg('Room_LOFT', -2.5, 2.0, 5.0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.2, 0, 0)}},
+        {'id': 'c6.side.steam', 'nameKey': 'c6.side.steam', 'act': 'dawn', 'zone': 'A3S1',
+         'egg': egg('Room_STOREIN', 0, 0, -1.8), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.2, 0, 1.5)}},
+        {'id': 'c6.side.footprints.b', 'nameKey': 'c6.side.footprints.b', 'act': 'dawn', 'zone': 'A3S6',
+         'egg': egg('Room_BHUT', 0, 0, 0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.2, 0, 3.0)}},
+    ]
+
+
+def level():
+    main, side = rooms()
+    objects = [{'id': 'Box_1', 'type': 'Box', 'roomId': 'Room_HALL', 'position': V(-3.0, 0, -2.0), 'size': 1.0}]
+    return {
+        'levelId': LEVEL_ID,
+        'playerSpawn': {'position': V(0, 0, -43), 'yawDegrees': 0},   # Room_GATE landing, facing the gate front
+        'abilities': {'scan': True, 'rotate': True, 'connect': True},
+        'objectTraversal': True,
+        'slideSpeed': 3.0,
+        'footprintSpeed': 3.0,
+        'meltSeconds': 4.0,
+        'hints': [{'on': 'LevelStart', 'show': 'Move'}, {'on': 'RedDoorSpotted', 'show': 'Connect'},
+                  {'on': 'DoorSpotted', 'show': 'Scan'}, {'on': 'EnterRotatableRoom', 'show': 'Rotate'}],
+        'rooms': main + side,
+        'objects': objects,
+        'connections': act_links('dusk'),
+        'zones': zones(),
+        'acts': act_tables(),
+        'sideQuests': side_quests(),
+        'goal': {'roomId': 'Room_DESCENT', 'center': V(0, 0, -7.5), 'size': V(4, 2, 3), 'outro': 'walk'},
+    }
+
+
+def render():
+    return json.dumps(level(), indent=2, ensure_ascii=False) + '\n'
+
+
+def main(argv):
+    text = render()
+    if '--check' in argv:
+        same = LEVEL_PATH.exists() and LEVEL_PATH.read_text() == text
+        print('up to date' if same else f'{LEVEL_PATH.name} differs from the generator')
+        return 0 if same else 1
+    LEVEL_PATH.write_text(text)
+    print(f'wrote {LEVEL_PATH.relative_to(ROOT)}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

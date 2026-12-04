@@ -71,7 +71,7 @@ namespace NullSpace.Tests.EditMode
         {
             foreach (string path in Directory.GetFiles("Assets/_Project/Data/Levels", "*.json"))
             {
-                if (path.EndsWith("Sandbox_SnowInn_Shoji_01.json", StringComparison.Ordinal)) continue;
+                if (path.EndsWith("Sandbox_SnowInn_Shoji_01.json", StringComparison.Ordinal) || System.IO.Path.GetFileName(path).StartsWith("Level_C6_", StringComparison.Ordinal)) continue; // ch6 levels use it
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 Assert.IsFalse(level.HasShoji, path);
             }
