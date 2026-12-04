@@ -12,9 +12,12 @@
 | [07：后勤清扫](batch07/README.md) | 扇形草扫帚 |
 | [08：休息处棋具](batch08/README.md) | 原创棋盘和一对合盖棋罐 |
 | [09：后勤腌菜桶](batch09/README.md) | 闭盖杉木压石腌菜桶 |
+| [10：雪地细节](batch10/README.md) | 低枯草、贴地墙脚冻土 |
+
+优先试装与放置约束见[选用建议](SELECTION.md)。
 
 ## 看组合
-打开 [SnowInnCandidateGallery.blend](gallery/SnowInnCandidateGallery.blend)，在 Blender 场景下拉列表切换。每个展示模型都是本地副本，独立源没有被改写。高分辨率单件检查见各批记录。现有 18 件均可在六组展台里查看；墙、底座和灯都是仅供展示的辅助元素。
+打开 [SnowInnCandidateGallery.blend](gallery/SnowInnCandidateGallery.blend)，在 Blender 场景下拉列表切换。每个展示模型都是本地副本，独立源没有被改写。高分辨率单件检查见各批记录。前九批 18 件可在六组展台里查看；第十批两件另见单件检查。墙、底座和灯都是仅供展示的辅助元素。
 
 - **01_Genkan**：木屐垫放在矮凳上，和伞斜插圆伞架，核对 1 米鞋凳与成人携带品的比例。
 - **02_Courtyard**：低篱加终端柱，以及较高的密屏；雪沿前景保持低矮，洗手石钵靠近篱笆。示意没摆真实门，不代替实际视线测试。
