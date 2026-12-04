@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using NullSpace.Core;
 using NullSpace.Rooms;
 using UnityEditor;
@@ -34,6 +37,7 @@ namespace NullSpace.EditorTools
         public const string TexturesFolder = "Assets/_Project/Art/Textures/SnowInn";
         public const string ScriptsFolder = "Tools/Blender/ch6/inn";
         /// <summary>= ihash.py ROOM_SCRIPTS / EXTERIOR_SCRIPTS (their text is part of the hash).</summary>
+        public const string DressingInput = "Assets/_Project/Data/Styles/SnowInnDressing.json";
         public static readonly string[] RoomScripts = { "igeom.py", "ihash.py", "ipal.py", "iparts.py", "compile_inn_room.py" };
         public static readonly string[] ExteriorScripts = { "igeom.py", "ihash.py", "ipal.py", "iparts.py", "compile_inn_exterior.py" };
         public const string ExteriorId = "Exterior";
@@ -129,12 +133,31 @@ namespace NullSpace.EditorTools
                 Transform block = geometry.Find($"Fixture_{id}");
                 if (block != null && block.TryGetComponent(out Renderer br)) br.enabled = false;
             }
+            // The existing pass restriction sign stands 2 cm off the greybox wall;
+            // the compiled 8 cm nageshi can cover its glyphs. Keep the same runtime sign
+            // and its doorway association, moving just the renderer into the room.
+            var sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
+            if (sockets != null)
+                foreach (Transform socket in sockets)
+                {
+                    var gate = socket.Find(GreyboxRoomBuilder.GateSignName);
+                    if (gate != null) gate.localPosition += Vector3.back * 0.10f;
+                }
             // the room light hangs where the compiled lamp is drawn, and is warm (lights gameplay objects only)
             Transform lightT = root.Find("RoomLight");
             if (lightT != null && lightT.TryGetComponent(out Light l))
             {
-                l.color = Color.Lerp(Amber, Color.white, 0.35f);
-                l.intensity = room.IsRotatable ? 1.6f : 1.2f;
+                // Clear, low neutral fill only: the guest-corridor's portable andon controls all warm light.
+                if (asset.Manifest.dressingKind == "guest_corridor")
+                {
+                    l.color = Color.white;
+                    l.intensity = 0.22f;
+                }
+                else
+                {
+                    l.color = Color.Lerp(Amber, Color.white, 0.35f);
+                    l.intensity = room.IsRotatable ? 1.6f : 1.2f;
+                }
             }
             Debug.Log($"[SnowInnLevelStyle] {room.roomId}: compiled shell ({go.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3} tris), {hidden} Greybox renderers hidden");
             return true;
@@ -1035,11 +1058,45 @@ namespace NullSpace.EditorTools
         /// <summary>= ihash.py input_hash: sha256(level JSON (LF) \n roomId \n style \n script version).</summary>
         public static string HashOf(string levelJsonPath, string roomId)
         {
-            string[] scripts = roomId == SnowInnLevelStyle.ExteriorId ? SnowInnLevelStyle.ExteriorScripts : SnowInnLevelStyle.RoomScripts;
+            bool exterior = roomId == SnowInnLevelStyle.ExteriorId;
+            string[] scripts = exterior ? SnowInnLevelStyle.ExteriorScripts : SnowInnLevelStyle.RoomScripts;
             using var sha = SHA256.Create();
             var data = new List<byte>(Lf(levelJsonPath));
             data.AddRange(Encoding.UTF8.GetBytes($"\n{roomId}\n{SnowInnLevelStyle.StyleVersion}\n{ScriptVersion(scripts)}"));
+            if (!exterior)
+            {
+                string levelId = (string)JObject.Parse(Encoding.UTF8.GetString(Lf(levelJsonPath)))["levelId"];
+                JToken room = null;
+                if (File.Exists(SnowInnLevelStyle.DressingInput))
+                {
+                    using var file = File.OpenText(SnowInnLevelStyle.DressingInput);
+                    using var reader = new JsonTextReader(file) { FloatParseHandling = FloatParseHandling.Decimal,
+                                                                   DateParseHandling = DateParseHandling.None };
+                    room = JObject.Load(reader)["levels"]?[levelId]?[roomId];
+                }
+                data.AddRange(Encoding.UTF8.GetBytes("\n" + CanonicalDressing(room ?? new JObject())));
+            }
             return Hex(sha.ComputeHash(data.ToArray()));
+        }
+
+        static string CanonicalDressing(JToken selected)
+        {
+            static string Quoted(string text) => JsonConvert.ToString(text, '"', StringEscapeHandling.EscapeNonAscii)
+                .Replace("\u007f", "\\u007f");
+            static string Encode(JToken value)
+            {
+                if (value is JObject obj)
+                    return "{" + string.Join(",", obj.Properties().OrderBy(p => p.Name, StringComparer.Ordinal)
+                        .Select(p => Quoted(p.Name) + ":" + Encode(p.Value))) + "}";
+                if (value is JArray arr)
+                    return "[" + string.Join(",", arr.Select(Encode)) + "]";
+                if (value.Type == JTokenType.Float)
+                    return ((decimal)value).ToString("0.############################", CultureInfo.InvariantCulture);
+                if (value.Type == JTokenType.String)
+                    return Quoted((string)value);
+                return value.ToString(Formatting.None);
+            }
+            return Encode(selected);
         }
 
         public static string ScriptVersion(string[] scripts)
@@ -1062,6 +1119,7 @@ namespace NullSpace.EditorTools
         {
             public string hash;
             public string[] furniture;
+            public string dressingKind;
             /// <summary>Exterior only: steam vents, flat (Unity x, y, z, radius) per vent.</summary>
             public float[] steam;
             public int lightmap;

@@ -1,0 +1,15 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_BATH",
+  "hash": "45e1dbcb9865a6e871e3712eac3411a90c835e748f9d9f03567ba3b9272b53ee",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 20.1,
+  "triangles": 3266,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "bath",
+  "samples": 256,
+  "bakeSeconds": 13.2,
+  "totalSeconds": 23.8
+}

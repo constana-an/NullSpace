@@ -1,7 +1,7 @@
 {
   "levelId": "Sandbox_SnowInn_Art_01",
   "roomId": "Room_C",
-  "hash": "a196ecdcfddc35e1a8d6579d08dcf18921526a2fbd036d274124d1b0678ea52c",
+  "hash": "0f308c7546565f8126910bc2410c31b32ca26594a559ab5dcec0d9ffb6866cc4",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 28.0,
@@ -10,7 +10,8 @@
   "furniture": [
     "Irori_C"
   ],
+  "dressingKind": "",
   "samples": 256,
-  "bakeSeconds": 20.4,
-  "totalSeconds": 50.0
+  "bakeSeconds": 20.8,
+  "totalSeconds": 50.9
 }
