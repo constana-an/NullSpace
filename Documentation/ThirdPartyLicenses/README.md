@@ -1,6 +1,7 @@
 # 第三方资源登记（GDD 8.4）
 
-引入任何外部代码、模型、贴图、音效、字体之前先在这里登记；文件放 `Assets/ThirdParty/<名称>/`。
+引入任何外部代码、模型、贴图、音效、字体时在这里登记；文件放 `Assets/ThirdParty/<名称>/`。
+**2026-12-04 用户定：可以直接下载，不必先问用户。** 条件：许可允许商用和修改（CC0 优先；CC-BY 要署名）；不用从其他游戏 / 影视扒出来的、或没有明示许可的素材；下载当时就登记一行（含 SHA-256）。模型原件放 `Tools/Blender/third_party/<名称>/`（LFS 入库），经 Blender 改成本章风格后再进 `Art/Models/Parts/`（见 `Documentation/ArtBible/Blender_Asset_Pipeline.md`）。
 Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在此逐项登记。
 
 | 名称 | 来源 URL | 作者 | 版本 | 许可证 | 署名要求 | 修改情况 | 使用范围 | 可进公开仓库 |

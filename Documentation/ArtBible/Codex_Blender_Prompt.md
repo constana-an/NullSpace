@@ -45,6 +45,7 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-ap
 第 2 步 Blender 制作（批准后的下一次运行）
   - 按质量线六层做；源 .blend 和可重跑的 build_*.py 放 Tools/Blender/<章>/<包>/。
   - 网格里不放任何文字：标牌只做空白牌底，文字区尺寸写成自定义属性，文字由运行时 UiText 绘制。
+  - 可以直接下载外部模型 / 贴图当起点，不用先问：许可要允许商用和修改（CC0 优先；CC-BY 要署名），不用从其他游戏 / 影视扒出来的或没有明示许可的；下载当时就在 Documentation/ThirdPartyLicenses/README.md 登记一行（来源 URL、作者、许可、SHA-256、修改、使用范围）；原件放 Tools/Blender/third_party/<名称>/（旁边放许可原文），在 Blender 里改成本章风格、和房间一起烘光后再导出，不能原样摆进关卡。
   - 不做碰撞网格；碰撞只在关卡 JSON。
 第 3 步 接入
   - FBX + Materials.json 放 Assets/_Project/Art/Models/Parts/<包>/；用 ArtParts 替换灰盒代理，hide / blank 被替换的生成零件。
@@ -69,7 +70,6 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-ap
   门框颜色、verify.sh、测试；手改 .unity / .prefab
 - 红色只给可重连门；不加会被误读成交互的发光件
 - 可旋转房间：不开窗，外包围盒不能变大
-- 下载任何外部模型、贴图、字体（全部原创；需要外部素材就停下，列清单问 lead）
 - Blender 或 Unity 跑不起来时，不许伪造结果，不许用别的方式绕过：直接在 HANDOFF 写「Blender 没跑成」或「Unity 没跑成」，附报错，然后停止
 - 删除或改动不是你本次创建的文件
 

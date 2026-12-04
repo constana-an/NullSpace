@@ -26,7 +26,7 @@ v0.2 已拍板（2026-11-04，见 `GDD_v1.1_amendments.md` §8、`Documentation/
 | 平台 | macOS 优先（Universal：Intel + Apple Silicon）；Windows 构建模块已装，需在 Windows 机器实测 |
 | 版本控制 | Git + Git LFS（规则见 `.gitattributes`） |
 | UI 语言 | Vertical Slice 起**中英双语**（自有 `UiText` + `Resources/UiStrings.json` 字符串表（不用 Unity Localization）+ CJK 字体子集，设置里切换） |
-| 声音素材 | **CC0** 素材库为主（来源、作者、许可记录到 `Documentation/ThirdPartyLicenses/`；**下载前先列清单请用户确认**），程序合成作为缺省回退 |
+| 外部素材 | **可以直接下载**声音、模型、贴图、字体等，不必先问用户（2026-12-04 用户定，覆盖原「下载前先列清单请用户确认」）。条件：许可允许商用和修改（CC0 优先；CC-BY 要署名）；不用从其他游戏 / 影视里扒出来的、或没有明示许可的素材；下载当时就在 `Documentation/ThirdPartyLicenses/README.md` 登记（来源 URL、作者、许可、SHA-256、修改、使用范围）。模型原件放 `Tools/Blender/third_party/<名称>/`（LFS 入库），经 Blender 改成本章风格后再按资产流程进 Parts。声音仍可用程序合成作缺省回退 |
 
 ## 目录约定（GDD 8.1 + 补充）
 

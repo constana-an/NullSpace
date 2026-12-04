@@ -59,6 +59,7 @@ B. 让 Room_BATH 用浴场的做法（石砖地、石护墙、木格天井、汤
 C. 陈设：放进编译器、和房间一起烘光，不用 ArtParts。在 iparts.py 里写生成函数，或者从 .blend 里 append 网格。造型可以参考 12-03 的源文件（只读）：
    ~/Dev/NullSpace/Tools/Blender/ch6/OnsenGuestroomDressing/、InnThresholdDressing/、RotenburoModularKit/
    但要按本节要求重做：倒角、分层、和地面墙面真实接触，删掉背靠背的隐藏面，修掉 z-fighting。
+   可以直接下载外部模型 / 贴图当起点，不用先问：许可要允许商用和修改（CC0 优先；CC-BY 要署名），不用从其他游戏 / 影视扒出来的或没有明示许可的；下载当时就在 Documentation/ThirdPartyLicenses/README.md 登记一行（来源 URL、作者、许可、SHA-256、修改、使用范围）；原件放 Tools/Blender/third_party/<名称>/（旁边放许可原文），在 Blender 里减面、改到第 6 章色板和平直着色、和房间一起烘光，不能原样摆进关卡。
    只有会被玩法代码移动、或运行时按名字查找的东西才用 ArtParts；这两个房间里这样的东西只有现有的行灯和灯座（已经在 ArtParts 里，保持不动）。
 D. 改了编译器脚本（compile_inn_room.py / iparts.py / ipal.py / igeom.py / ihash.py）后，所有 SnowInn_v1 关卡的已编译房间都会过期。要把 Assets/_Project/Art/CompiledSnowInn/ 下已有的每个关卡用 compile_level.sh 重编一遍（FORCE=1），否则那些沙盒会回落灰盒。
 E. 碰撞：编译产物和陈设都不带碰撞，碰撞只在关卡 JSON 里，你不能改关卡 JSON。凡是玩家能走到、高度超过 0.3 m、占地超过 0.4 × 0.4 m 的陈设（浴池、柜子、屏风、架子等），在 Tools/Blender/ch6/inn/briefs/c6_bath_guestc_collision.json 里给出对应的盒子（房间局部坐标的中心和尺寸，按关卡 JSON 里 Block 的写法），由 lead 加进关卡。
@@ -99,7 +100,6 @@ Room_GUESTC —— 客房廊，第二幕「深夜」支线「无门之间」
 - 在 ~/Dev/NullSpace 主工作区写任何文件；合并、推送、切换分支
 - 改关卡 JSON（Assets/_Project/Data/Levels/**）、玩法代码（Assets/_Project/Scripts/{Core,Player,Spatial,Rooms,Puzzles}/**）、测试、verify.sh；手改 .unity / .prefab
 - 改门膜、门框颜色，或者改名、删除、遮挡运行时按名字查找的对象（门框、膜、行灯、灯座、障子）
-- 下载任何外部模型、贴图、字体（全部原创；需要外部素材就停下，把清单写进 HANDOFF）
 - Blender 或 Unity 跑不起来时伪造结果或绕过：直接在 HANDOFF 写「Blender 没跑成」或「Unity 没跑成」，附报错，然后停止
 - 看不了图片时假装看过：如实写「无法查看图片」
 - 删除或改动不是你本次创建的文件（编译器脚本、SnowInnLevelStyle.cs、重编产物除外，它们本来就是任务的一部分）
