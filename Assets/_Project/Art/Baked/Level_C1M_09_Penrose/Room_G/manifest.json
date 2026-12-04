@@ -1,0 +1,20 @@
+{
+ "level": "Level_C1M_09_Penrose",
+ "room": "Room_G",
+ "hash": "3c818b88cdc6bf6e2895671ae354b54f",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 18.92,
+ "mean": [
+  0.08667922765016556,
+  0.032399922609329224,
+  0.02460736222565174
+ ],
+ "coverage": 0.8425025939941406,
+ "bakeSeconds": 933.5,
+ "denoiseSeconds": 4.8,
+ "totalSeconds": 939.2,
+ "targetTriangles": 2052,
+ "occluderTriangles": 11350
+}

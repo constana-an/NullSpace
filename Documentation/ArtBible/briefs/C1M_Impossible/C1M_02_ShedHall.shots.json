@@ -1,0 +1,67 @@
+{
+ "level": "Level_C1M_02_ShedHall",
+ "width": 1600,
+ "height": 900,
+ "shots": [
+  {
+   "name": "shed_from_spawn",
+   "room": "Room_Y",
+   "eye": {
+    "x": 0,
+    "y": 1.6,
+    "z": -7
+   },
+   "yaw": 0,
+   "pitch": -3,
+   "local": true
+  },
+  {
+   "name": "hall_inside",
+   "room": "Room_HALL",
+   "eye": {
+    "x": -2,
+    "y": 2.25,
+    "z": -12.5
+   },
+   "yaw": 10,
+   "pitch": 2,
+   "local": true
+  },
+  {
+   "name": "hall_pillar",
+   "room": "Room_HALL",
+   "eye": {
+    "x": 0.5,
+    "y": 1.6,
+    "z": 13
+   },
+   "yaw": 90,
+   "pitch": 0,
+   "local": true
+  },
+  {
+   "name": "yard_gate_back",
+   "room": "Room_Y",
+   "eye": {
+    "x": 2.5,
+    "y": 1.6,
+    "z": 4.5
+   },
+   "yaw": 70,
+   "pitch": 0,
+   "local": true
+  },
+  {
+   "name": "garden_exit",
+   "room": "Room_Y",
+   "eye": {
+    "x": 6.2,
+    "y": 1.6,
+    "z": 4.0
+   },
+   "yaw": 60,
+   "pitch": -5,
+   "local": true
+  }
+ ]
+}

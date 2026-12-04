@@ -1,0 +1,31 @@
+{
+ "level": "Level_C1M_C2_ThreeCorners",
+ "width": 1600,
+ "height": 900,
+ "shots": [
+  {
+   "name": "corridor_n",
+   "room": "Room_N",
+   "eye": {
+    "x": -4.5,
+    "y": 1.6,
+    "z": 0.5
+   },
+   "yaw": 90,
+   "pitch": 0,
+   "local": true
+  },
+  {
+   "name": "yard_tower",
+   "room": "Room_N",
+   "eye": {
+    "x": -1,
+    "y": 1.6,
+    "z": -1.2
+   },
+   "yaw": 180,
+   "pitch": 8,
+   "local": true
+  }
+ ]
+}

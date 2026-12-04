@@ -1,5 +1,6 @@
 {
   "levels": [
+    { "levelId": "Level_C1M_02_ShedHall", "sunElevation": 48, "sunAzimuthFromEast": 35, "sunIntensity": 6.2, "warmMid": 0.30, "warmHigh": 0.14, "ambientUp": 0.18, "vistaDensity": 1.0 },
     { "levelId": "Level_02_Rotation", "sunElevation": 55, "sunAzimuthFromEast": 20, "sunIntensity": 5.6, "warmMid": 0.14, "warmHigh": 0.08, "ambientUp": 0.2, "skylightIntensity": 18, "skylightScale": 1.4, "vistaDensity": 1.0 },
     { "levelId": "Level_03_Connection", "sunElevation": 35, "sunAzimuthFromEast": 60 },
     { "levelId": "Level_04_Gravity", "sunIntensity": 2.2, "warmMid": 0.0, "warmHigh": 0.0, "ambientUp": 0.05, "roomLampIntensity": 28, "vistaDensity": 0.5, "skylightScale": 0.8 },

@@ -1,0 +1,20 @@
+{
+ "level": "Level_C1M_07_WayBack",
+ "room": "Room_C",
+ "hash": "90b2c9b13d892bc49d58d068bfe7c9e6",
+ "version": "art-bake-3",
+ "lightmap": 1024,
+ "samples": 512,
+ "texelsPerMetre": 23.1,
+ "mean": [
+  0.11354774981737137,
+  0.041512180119752884,
+  0.030501099303364754
+ ],
+ "coverage": 0.7294406890869141,
+ "bakeSeconds": 426.0,
+ "denoiseSeconds": 25.1,
+ "totalSeconds": 461.8,
+ "targetTriangles": 4521,
+ "occluderTriangles": 15002
+}

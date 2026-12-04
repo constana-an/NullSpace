@@ -410,6 +410,185 @@
       "levelId": "Sandbox_Impossible_03", "roomId": "Room_B", "model": "SM_Art_SidewaysFlushGlassEdge_300x240", "name": "ArtPart_SidewaysGlassEdge_B",
       "note": "B's west window is its floor (up = +X): flush edge, 2 mm proud of the inner face",
       "position": { "x": -2.0, "y": 0.8, "z": -2.0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_Courtyard", "name": "ArtPart_IO_Courtyard",
+      "note": "#1 + #18 in chapter 1 level 2 (Impossible_Spaces §6.1, walk only): the #18 pack (Tools/Blender/ch1_redo/EachInsideTheOther) without the pedestal; the pillar moves to the hall north half (+19 m z); C1M_ShedHall adds the garden south wall and the gate back door",
+      "hide": ["Floor", "Fixture_Yard_Wall_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_Shed", "name": "ArtPart_IO_Shed",
+      "hide": ["Fixture_Shed_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_ShedFrames", "name": "ArtPart_IO_ShedFrames",
+      "hide": ["DoorFrame_Socket_Y_01_*", "DoorFrame_Socket_Y_02_*", "DoorFrame_Socket_Y_03_*", "DoorFrame_Socket_Y_04_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_Gate", "name": "ArtPart_IO_Gate",
+      "hide": ["Fixture_Gate_Wall_*", "DoorFrame_Socket_Y_05_*", "DoorFrame_Socket_Y_06_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_Hall", "name": "ArtPart_IO_Hall",
+      "hide": ["Floor", "Ceiling", "Wall_North_*", "Wall_East_*", "Wall_West_*", "Fixture_Hall_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_SouthPortal", "name": "ArtPart_IO_SouthPortal",
+      "hide": ["Wall_South_*", "DoorFrame_Socket_HALL_01_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_HallFrames", "name": "ArtPart_IO_HallFrames",
+      "hide": ["DoorFrame_Socket_HALL_02_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_Dais", "name": "ArtPart_IO_Dais",
+      "hide": ["Fixture_Dais_S"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_Pillar", "name": "ArtPart_IO_Pillar",
+      "hide": ["Fixture_Pillar_*", "DoorFrame_Socket_HALL_03_*", "DoorFrame_Socket_HALL_04_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 19.0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_Y", "model": "C1M_ShedHall/SM_C1M_GateWallEast", "name": "ArtPart_C1M_GateWallEast",
+      "note": "walled garden closed on its south side (Tools/Blender/ch1_redo/C1M_ShedHall)",
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_Y", "model": "C1M_ShedHall/SM_C1M_GateBackDoor", "name": "ArtPart_C1M_GateBackDoor",
+      "note": "the gate's sealed back face (Socket_Y_06) reads as a shut door in the garden wall; stands 5 cm clear of the film",
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_07_WayBack", "roomId": "Room_C", "model": "SM_Art_WayBackBench_160", "name": "ArtPart_WayBackBench_C",
+      "hide": ["Fixture_Bench_C"],
+      "position": { "x": -3, "y": 0, "z": -6.5 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_07_WayBack", "roomId": "Room_C", "model": "SM_Art_WayBackDoorCasing_220", "name": "ArtPart_WayBackCasing_C",
+      "note": "same casing on the linked door (C_01/C_02, K_01/K_02) and on K's plain gap, so the two look alike",
+      "hide": ["DoorFrame_Socket_C_01_*", "DoorFrame_Socket_C_02_*"],
+      "position": { "x": 1.75, "y": 0, "z": 2.0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_07_WayBack", "roomId": "Room_K", "model": "SM_Art_WayBackDoorCasing_220", "name": "ArtPart_WayBackCasing_K",
+      "hide": ["DoorFrame_Socket_K_01_*", "DoorFrame_Socket_K_02_*"],
+      "position": { "x": 1.75, "y": 0, "z": 2.0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_07_WayBack", "roomId": "Room_K", "model": "SM_Art_WayBackDoorCasing_220", "name": "ArtPart_WayBackCasing_KGap",
+      "position": { "x": -1.75, "y": 0, "z": 2.0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_1F", "name": "ArtPart_PenroseFloor_1F",
+      "note": "floor plaque behind the level sign (signs[] text stays in front, 2 cm clear); front faces east, down the stair",
+      "position": { "x": 8.9, "y": 2.6, "z": 0 },
+      "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_2F", "name": "ArtPart_PenroseFloor_2F",
+      "position": { "x": 2.9, "y": 4.1, "z": 0 },
+      "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_3F", "name": "ArtPart_PenroseFloor_3F",
+      "position": { "x": -3.1, "y": 5.6, "z": 0 },
+      "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_4F", "name": "ArtPart_PenroseFloor_4F",
+      "position": { "x": -9.1, "y": 7.1, "z": 0 },
+      "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_1",
+      "note": "east (drop) face of each ledge, nosing on the tread edge; the body sits inside the ledge block, face 16 mm proud",
+      "position": { "x": 6, "y": 1.5, "z": 0 },
+      "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_2",
+      "position": { "x": 0, "y": 3.0, "z": 0 },
+      "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_3",
+      "position": { "x": -6, "y": 4.5, "z": 0 },
+      "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_YARD", "model": "SM_Art_CourtyardTower_120x400", "name": "ArtPart_CourtyardTower",
+      "note": "round symbol faces south (-Z); bars on the other three faces tell the four windows apart",
+      "hide": ["Fixture_Yard_Tower"],
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_S", "model": "SM_Art_CollapsedCorridor_Wall", "name": "ArtPart_Rubble_1",
+      "hide": ["Fixture_Rubble_1"],
+      "position": { "x": -1.5, "y": 0, "z": 0.2 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_S", "model": "SM_Art_CollapsedCorridor_Slabs", "name": "ArtPart_Rubble_2",
+      "hide": ["Fixture_Rubble_2"],
+      "position": { "x": 2.0, "y": 0, "z": -0.6 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_S", "model": "SM_Art_CollapsedCorridor_Fragment", "name": "ArtPart_Rubble_3",
+      "hide": ["Fixture_Rubble_3"],
+      "position": { "x": -4.4, "y": 0, "z": 0.8 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C1M_05_Parcel", "roomId": "Room_H", "model": "SM_Art_SidewaysObservationFrame_300x240", "name": "ArtPart_SidewaysFrame_H",
+      "note": "#3 in 1-05: H's south window onto the sideways storeroom (the 3.0 m frame narrowed to the 2.2 m window); glass and colliders stay generated",
+      "hide": ["Window_South_2.6_Frame*"],
+      "position": { "x": 2.6, "y": 0.6, "z": -4.0 },
+      "euler": { "x": 0, "y": 180, "z": 0 },
+      "scale": { "x": 0.7333, "y": 1, "z": 1 }
+    },
+    {
+      "levelId": "Level_C1M_05_Parcel", "roomId": "Room_S", "model": "SM_Art_SidewaysFlushGlassEdge_300x240", "name": "ArtPart_SidewaysGlassEdge_S",
+      "note": "S's north window is its floor (up = -Z): flush edge, narrowed to 2.2 m",
+      "position": { "x": -2.9, "y": 0.8, "z": 2.0 },
+      "euler": { "x": 0, "y": 0, "z": 0 },
+      "scale": { "x": 0.7333, "y": 1, "z": 1 }
     }
   ],
   "swaps": [
