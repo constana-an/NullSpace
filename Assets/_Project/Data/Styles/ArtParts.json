@@ -88,7 +88,11 @@
       "hide": ["Floor", "Fixture_Yard_Wall_*"], "recipes": "Assets/_Project/Art/Models/Parts/ShedHall/Materials.json",
       "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
     },
-    {"levelId": "Sandbox_Impossible_01", "roomId": "Room_Y", "model": "ImpossibleTrailerKit/SM_TR_UtilityShed360", "name": "ArtPart_TR_UtilityShed", "hide": ["Fixture_Shed_*"], "recipes": "Assets/_Project/Art/Models/Parts/ImpossibleTrailerKit/Materials.json", "position": {"x": 0, "y": 0, "z": 0}, "euler": {"x": 0, "y": 0, "z": 0}, "note": "Trailer pass replacement of art only. Fixtures, navy door frames, films, triggers and puzzle logic remain."},
+    {
+      "levelId": "Sandbox_Impossible_01", "roomId": "Room_Y", "model": "ShedHall/SM_SH_Shed", "name": "ArtPart_SH_Shed",
+      "hide": ["Fixture_Shed_*"], "recipes": "Assets/_Project/Art/Models/Parts/ShedHall/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
     {
       "levelId": "Sandbox_Impossible_01", "roomId": "Room_Y", "model": "ShedHall/SM_SH_ShedFrames", "name": "ArtPart_SH_ShedFrames",
       "hide": ["DoorFrame_Socket_Y_0*"], "recipes": "Assets/_Project/Art/Models/Parts/ShedHall/Materials.json",
@@ -110,13 +114,21 @@
       "hide": ["Floor", "Fixture_Yard_Wall_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
       "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
     },
-    {"levelId": "Sandbox_Impossible_06", "roomId": "Room_Y", "model": "ImpossibleTrailerKit/SM_TR_UtilityShed360", "name": "ArtPart_TR_UtilityShed", "hide": ["Fixture_Shed_*"], "recipes": "Assets/_Project/Art/Models/Parts/ImpossibleTrailerKit/Materials.json", "position": {"x": 0, "y": 0, "z": 0}, "euler": {"x": 0, "y": 0, "z": 0}, "note": "Trailer pass replacement of art only. Fixtures, navy door frames, films, triggers and puzzle logic remain."},
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_Shed", "name": "ArtPart_IO_Shed",
+      "hide": ["Fixture_Shed_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
     {
       "levelId": "Sandbox_Impossible_06", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_ShedFrames", "name": "ArtPart_IO_ShedFrames",
       "hide": ["DoorFrame_Socket_Y_01_*", "DoorFrame_Socket_Y_02_*", "DoorFrame_Socket_Y_03_*", "DoorFrame_Socket_Y_04_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
       "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
     },
-    {"levelId": "Sandbox_Impossible_06", "roomId": "Room_Y", "model": "ImpossibleTrailerKit/SM_TR_ReciprocalYardWall", "name": "ArtPart_TR_YardWall", "hide": ["Fixture_Gate_Wall_*"], "recipes": "Assets/_Project/Art/Models/Parts/ImpossibleTrailerKit/Materials.json", "position": {"x": 0, "y": 0, "z": 0}, "euler": {"x": 0, "y": 0, "z": 0}, "note": "Trailer pass replacement of art only. Fixtures, navy door frames, films, triggers and puzzle logic remain."},
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_Gate", "name": "ArtPart_IO_Gate",
+      "hide": ["Fixture_Gate_Wall_*", "DoorFrame_Socket_Y_05_*", "DoorFrame_Socket_Y_06_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
     {
       "levelId": "Sandbox_Impossible_06", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_Pedestal", "name": "ArtPart_IO_Pedestal",
       "hide": ["Fixture_Pedestal"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
@@ -142,7 +154,11 @@
       "hide": ["Fixture_Dais_S"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
       "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
     },
-    {"levelId": "Sandbox_Impossible_06", "roomId": "Room_HALL", "model": "ImpossibleTrailerKit/SM_TR_ReciprocalHollowPillar", "name": "ArtPart_TR_Pillar", "hide": ["Fixture_Pillar_*"], "recipes": "Assets/_Project/Art/Models/Parts/ImpossibleTrailerKit/Materials.json", "position": {"x": 0, "y": 0, "z": 0}, "euler": {"x": 0, "y": 0, "z": 0}, "note": "Trailer pass replacement of art only. Fixtures, navy door frames, films, triggers and puzzle logic remain."},
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_Pillar", "name": "ArtPart_IO_Pillar",
+      "hide": ["Fixture_Pillar_*", "DoorFrame_Socket_HALL_03_*", "DoorFrame_Socket_HALL_04_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
     {
       "levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_1F", "name": "ArtPart_PenroseFloor_1F",
       "note": "floor plaque behind the level sign (signs[] text stays in front, 2 cm clear); front faces east, down the stair",
@@ -377,26 +393,24 @@
     {"levelId": "Level_C6_SnowInn", "roomId": "Room_GUESTC", "model": "SM_SnowInn_AndonStand_050", "name": "ArtPart_AndonStand_LS_GUESTC_N", "hide": ["LampSocket_LS_GUESTC_N_Stand"], "parent": "LampSocket_LS_GUESTC_N", "position": {"x": 0, "y": 0, "z": 0}, "euler": {"x": 0, "y": 0, "z": 0}},
     {"levelId": "Level_C6_SnowInn", "roomId": "Room_GUESTC", "model": "SM_SnowInn_PortableAndon_032", "name": "ArtPart_Andon_Lamp_GUESTC", "note": "as Sandbox_SnowInn_Shoji_01", "hide": ["Lamp_Lamp_GUESTC_Base", "Lamp_Lamp_GUESTC_Paper", "Lamp_Lamp_GUESTC_Top", "Lamp_Lamp_GUESTC_Handle"], "parent": "Lamp_Lamp_GUESTC", "colors": [{"slot": "M_SnowInn_AndonPaper", "unlit": true}], "position": {"x": 0, "y": 0, "z": 0}, "euler": {"x": 0, "y": 0, "z": 0}},
     {"levelId": "Level_C6_SnowInn", "roomId": "Room_STOREF", "model": "SM_SnowInn_SteamIntake", "name": "ArtPart_SteamIntake_STOREF_01", "note": "beside the steam source door (as Sandbox_SnowInn_Melt_01, same 6 m room)", "position": {"x": -2.76, "y": 0, "z": -1.65}, "euler": {"x": 0, "y": -90, "z": 0}},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_SIDE", "model": "SnowInnEngawaFitted/SM_EF_SIDE", "name": "ArtPart_C6Fit_SM_EF_SIDE", "position": {"x": 0, "y": 0.1, "z": 5}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnEngawaFitted/Materials.json", "hide": ["Fixture_Veranda_SIDE"], "note": "Veranda visual only, precise existing fixture top. Keep all door frames, collision, membranes, float, floor and screen."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_BYARD", "model": "SnowInnEngawaFitted/SM_EF_BYARD", "name": "ArtPart_C6Fit_SM_EF_BYARD", "position": {"x": 0, "y": 0.1, "z": 5}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnEngawaFitted/Materials.json", "hide": ["Fixture_Veranda_BYARD"], "note": "Veranda visual only, precise existing fixture top. Keep all door frames, collision, membranes, float, floor and screen."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_POND", "model": "SnowInnEngawaFitted/SM_EF_POND", "name": "ArtPart_C6Fit_SM_EF_POND", "position": {"x": 5.5, "y": 2.5, "z": 5.75}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnEngawaFitted/Materials.json", "hide": ["Fixture_Gallery", "FixtureEdge_Gallery*", "POND_Gallery_Hinoki", "POND_Gallery_Stone", "POND_GalleryEave", "POND_EaveRafters", "POND_EaveSnowBanks"], "note": "Veranda visual only, precise existing fixture top. Keep all door frames, collision, membranes, float, floor and screen."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_POND", "model": "SnowInnEngawaFitted/SM_EF_POND_WestEaves", "name": "ArtPart_C6Fit_SM_EF_POND_WestEaves", "position": {"x": -2.16, "y": 2.5, "z": 5.75}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnEngawaFitted/Materials.json", "note": "Veranda visual only, precise existing fixture top. Keep all door frames, collision, membranes, float, floor and screen."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_DESCENT", "model": "SnowInnEngawaFitted/Normalized/SnowInnTrailDressing/SM_TD_DescentCairn", "name": "ArtPart_C6Fit_SM_TD_DescentCairn", "position": {"x": 2.47, "y": 0.0, "z": -7.86}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnTrailDressing/Materials.json", "scale": {"x": 0.79, "y": 0.79, "z": 0.79}, "note": "C6 size audit: Outside village exit trigger and the stairs."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_BATH", "model": "SnowInnEngawaFitted/Normalized/SnowInnThresholdDressing/SM_ITD_GenkanBench", "name": "ArtPart_C6Fit_SM_ITD_GenkanBench", "position": {"x": 3.41, "y": 0.0, "z": -4.26}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnThresholdDressing/Materials.json", "scale": {"x": 1, "y": 1, "z": 1}, "note": "C6 size audit: South wall outside all door approaches."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_STOREF", "model": "SnowInnEngawaFitted/Normalized/SnowInnThresholdDressing/SM_ITD_CedarFirewoodRack", "name": "ArtPart_C6Fit_SM_ITD_CedarFirewoodRack", "position": {"x": 2.14, "y": 0.0, "z": -1.97}, "euler": {"x": 0, "y": 180, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnThresholdDressing/Materials.json", "scale": {"x": 0.93, "y": 0.93, "z": 0.93}, "note": "C6 size audit: Southeast corner clear of the Steam door and south path."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_BATH", "model": "SnowInnEngawaFitted/Normalized/SnowInnThresholdDressing/SM_ITD_TsukubaiBasin", "name": "ArtPart_C6Fit_SM_ITD_TsukubaiBasin", "position": {"x": -3.17, "y": 0.0, "z": -4.09}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnThresholdDressing/Materials.json", "scale": {"x": 0.92, "y": 0.92, "z": 0.92}, "note": "C6 size audit: Quiet southwest corner."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_BATH", "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_PoolsideLinenStand", "name": "ArtPart_C6Fit_SM_OG_PoolsideLinenStand", "position": {"x": 2.73, "y": 0.0, "z": 4.17}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json", "scale": {"x": 1, "y": 1, "z": 1}, "note": "C6 size audit: North wall east of the north doorway."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_BATH", "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_RinseStationSet", "name": "ArtPart_C6Fit_SM_OG_RinseStationSet", "position": {"x": -0.73, "y": 0.0, "z": 3.32}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json", "scale": {"x": 0.96, "y": 0.96, "z": 0.96}, "note": "C6 size audit: Beside the bath wall, apart from the north doorway."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_BATH", "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_BathAmenityTray", "name": "ArtPart_C6Fit_SM_OG_BathAmenityTray", "position": {"x": -0.67, "y": 0.0, "z": 4.46}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json", "scale": {"x": 1, "y": 1, "z": 1}, "note": "C6 size audit: Floor tray below the north wall."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_BATH", "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_HinokiPrivacyScreen", "name": "ArtPart_C6Fit_SM_OG_HinokiPrivacyScreen", "position": {"x": 3.96, "y": 0.0, "z": 2.56}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json", "scale": {"x": 0.92, "y": 0.92, "z": 0.92}, "note": "C6 size audit: Quiet niche; not across a puzzle transition."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_GUESTC", "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_TatamiFuton", "name": "ArtPart_C6Fit_SM_OG_TatamiFuton", "position": {"x": 3.25, "y": 0.0, "z": 2.79}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json", "scale": {"x": 0.97, "y": 0.97, "z": 0.97}, "note": "C6 size audit: Northeast corner clear of the two shoji."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_GUESTC", "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_ChabudaiTeaSet", "name": "ArtPart_C6Fit_SM_OG_ChabudaiTeaSet", "position": {"x": 1.16, "y": 0.0, "z": 0.79}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json", "scale": {"x": 0.93, "y": 0.93, "z": 0.93}, "note": "C6 size audit: Beyond the approach to the south door and west door."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_GUESTC", "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_TansuLatticeCabinet", "name": "ArtPart_C6Fit_SM_OG_TansuLatticeCabinet", "position": {"x": -3.05, "y": 0.0, "z": 3.46}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json", "scale": {"x": 0.96, "y": 0.96, "z": 0.96}, "note": "C6 size audit: Northwest wall clear of the lamp socket."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_GUESTC", "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_TokonomaPanel", "name": "ArtPart_C6Fit_SM_OG_TokonomaPanel", "position": {"x": -2.87, "y": 0.0, "z": -3.4}, "euler": {"x": 0, "y": 180, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json", "scale": {"x": 0.96, "y": 0.96, "z": 0.96}, "note": "C6 size audit: Southwest display, away from the red door."},
-    {"levelId": "Level_C6_SnowInn", "roomId": "Room_SIDE", "model": "SnowInnEngawaFitted/Normalized/SnowInnRotenburoKit/SM_RF_WinterBambooPlanter", "name": "ArtPart_C6Fit_SM_RF_WinterBambooPlanter", "position": {"x": -6.09, "y": 0.1, "z": 5.5}, "euler": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/SnowInnRotenburoKit/Materials.json", "scale": {"x": 0.65, "y": 0.65, "z": 0.65}, "note": "C6 size audit: End of veranda, off the snow footprint plane."},
-    {"levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "ImpossibleTrailerKit/SM_TR_PenroseFlights", "name": "ArtPart_TR_PenroseFlights", "recipes": "Assets/_Project/Art/Models/Parts/ImpossibleTrailerKit/Materials.json", "position": {"x": 0, "y": 0, "z": 0}, "euler": {"x": 0, "y": 0, "z": 0}, "hide": ["Floor", "Fixture_Ledge_*"]},
-    {"levelId": "Sandbox_Impossible_03", "roomId": "Room_B", "model": "ImpossibleTrailerKit/SM_TR_SidewaysShaftLiner", "name": "ArtPart_TR_ShaftLiner", "recipes": "Assets/_Project/Art/Models/Parts/ImpossibleTrailerKit/Materials.json", "position": {"x": 0, "y": 0, "z": 0}, "euler": {"x": 0, "y": 0, "z": 0}, "hide": ["Floor", "Ceiling", "Wall_East_*", "Wall_North_*"]},
-    {"levelId": "Sandbox_Impossible_03", "roomId": "Room_B", "model": "ImpossibleTrailerKit/SM_TR_SidewaysGlassFloorFrame", "name": "ArtPart_TR_GlassSeat", "recipes": "Assets/_Project/Art/Models/Parts/ImpossibleTrailerKit/Materials.json", "position": {"x": 0, "y": 0, "z": 0}, "euler": {"x": 0, "y": 0, "z": 0}}
+    {
+      "levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_1",
+      "note": "east (drop) face of each ledge, nosing on the tread edge; the body sits inside the ledge block, face 16 mm proud",
+      "position": { "x": 6, "y": 1.5, "z": 0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_2",
+      "position": { "x": 0, "y": 3.0, "z": 0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_3",
+      "position": { "x": -6, "y": 4.5, "z": 0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_03", "roomId": "Room_B", "model": "SM_Art_SidewaysFlushGlassEdge_300x240", "name": "ArtPart_SidewaysGlassEdge_B",
+      "note": "B's west window is its floor (up = +X): flush edge, 2 mm proud of the inner face",
+      "position": { "x": -2.0, "y": 0.8, "z": -2.0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    }
   ],
   "swaps": [
     {
