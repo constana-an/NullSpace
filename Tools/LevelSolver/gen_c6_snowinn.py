@@ -141,7 +141,7 @@ def rooms():
     steam = a3.steam_level()
     side += [clone(find_room(steam['rooms'], r)) for r in ('Room_STOREF', 'Room_STORE', 'Room_STOREIN')]  # A3S1
     bell = a3.bell_level()
-    side += [clone(find_room(bell['rooms'], r)) for r in ('Room_BYARD', 'Room_BVEST', 'Room_BHUT')]       # A3S6
+    side += [clone(find_room(bell['rooms'], r)) for r in ('Room_BFRONT', 'Room_BYARD', 'Room_BVEST', 'Room_BHUT')]  # A3S6
     # Exterior cells are walked out of as well as into (yard hub, court, gate steps, ledge): their gatehouses are
     # render-only (RoomLayout.departableDoors). Without it every exterior door is SYS-30 arrival-only and the robot
     # could not leave the gate steps (2026-12-04).
@@ -158,7 +158,7 @@ SIDE_ZONES = {
     'A2S7': ['Room_GUESTC', 'Room_NOMON', 'Room_CLOSET'],
     'A2S4': ['Room_LOFT', 'Room_EAVES'],
     'A3S1': ['Room_STOREF', 'Room_STORE', 'Room_STOREIN'],
-    'A3S6': ['Room_BYARD', 'Room_BVEST', 'Room_BHUT'],
+    'A3S6': ['Room_BFRONT', 'Room_BYARD', 'Room_BVEST', 'Room_BHUT'],
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -179,7 +179,7 @@ SIDE_LINKS = {
     'dusk': [('YARD_SW', 'SIDE_01'), ('SIDE_02', 'SHED_01')],
     'night': [('UP_03', 'GUESTC_02'), ('UP_04', 'LOFT_02'), ('LOFT_03', 'EAVES_02')],
     'dawn': [('BATH_03', 'STOREF_03'), ('STOREF_02', 'STORE_04'), ('STORE_02', 'STOREIN_01'),
-             ('SVC_03', 'BYARD_01'), ('BYARD_02', 'BVEST_01'), ('BVEST_02', 'BHUT_01')],
+             ('SVC_03', 'BFRONT_01'), ('BFRONT_02', 'BYARD_01'), ('BYARD_02', 'BVEST_01'), ('BVEST_02', 'BHUT_01')],
 }
 # Side-quest entrances outside their act are snowed in (the side quest belongs to one act: contract §3.1 `act`).
 SIDE_ENTRANCES = {'dusk': ['YARD_SW'], 'night': ['UP_03', 'UP_04'], 'dawn': ['BATH_03', 'SVC_03']}
@@ -255,7 +255,7 @@ def zones():
         'A2S7': [cp('cp_a2s7', 'Room_GUESTC', 'night', -2.5, 0, 0, 90)],
         'A2S4': [cp('cp_a2s4', 'Room_LOFT', 'night', -3.5, 0, 0, 90)],
         'A3S1': [cp('cp_a3s1', 'Room_STOREF', 'dawn', 0, 0, -1.5, 0)],
-        'A3S6': [cp('cp_a3s6', 'Room_BYARD', 'dawn', 6.5, 0, 1.5, 270)],
+        'A3S6': [cp('cp_a3s6', 'Room_BFRONT', 'dawn', 5.0, 0, -3.0, 270)],   # just inside the entrance BFRONT_01
     }
     z = [{'id': 'MAIN', 'rooms': MAIN_ROOMS, 'checkpoints': main_cps}]
     z += [{'id': zid, 'rooms': rs, 'checkpoints': side_cps[zid]} for zid, rs in SIDE_ZONES.items()]

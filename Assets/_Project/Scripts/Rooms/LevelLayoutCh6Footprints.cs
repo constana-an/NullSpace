@@ -117,6 +117,9 @@ namespace NullSpace.Rooms
                     $"{prefix}: lantern at {l} must be at least {LanternWallClearance:0.##} m from the walls of room '{room.roomId}'.");
             if (!snow.Contains(f.LanternXZ))
                 throw new FormatException($"{prefix}: lantern must stand in the snow rectangle.");
+            foreach (Rect ice in FootprintLayout.IceRects(room))
+                if (ice.Contains(f.LanternXZ))
+                    throw new FormatException($"{prefix}: lantern must not stand on ice (no prints on ice).");
             Bounds lantern = f.LanternBounds;
             if (room.fixtures != null)
                 foreach (FixtureLayout fx in room.fixtures)
@@ -146,6 +149,9 @@ namespace NullSpace.Rooms
             const float eps = 1e-3f;
             if (plate.xMin < snow.xMin - eps || plate.xMax > snow.xMax + eps || plate.yMin < snow.yMin - eps || plate.yMax > snow.yMax + eps)
                 throw new FormatException($"{prefix}: plate '{f.plate}' must lie inside the snow rectangle.");
+            foreach (Rect ice in FootprintLayout.IceRects(room))
+                if (ice.Overlaps(plate))
+                    throw new FormatException($"{prefix}: plate '{f.plate}' must not overlap ice (no prints on ice).");
             float minDistance = FootprintStartRadius + tray.inner * 0.5f + 0.5f;
             if (Vector2.Distance(plate.center, f.LanternXZ) < minDistance)
                 throw new FormatException(
@@ -188,6 +194,23 @@ namespace NullSpace.Rooms
                 return Rect.MinMaxRect(-room.size.x * 0.5f, -room.size.z * 0.5f, room.size.x * 0.5f, room.size.z * 0.5f);
             Vector3 c = snow.center, s = snow.size;
             return new Rect(c.x - s.x * 0.5f, c.z - s.z * 0.5f, s.x, s.z);
+        }
+
+        /// <summary>
+        /// Ch6 §6.1 (2026-12-04, lead 定（用户授权）): ice is not snow. The room's Floor ice rectangles (room-local x / z)
+        /// inside the snow rectangle leave no prints: stepping on one breaks the recording (LeftSnow), like a veranda.
+        /// </summary>
+        public static List<Rect> IceRects(RoomLayout room)
+        {
+            var rects = new List<Rect>();
+            if (room?.iceFloors == null) return rects;
+            foreach (IceFloorLayout ice in room.iceFloors)
+            {
+                if (ice == null || ice.FaceSide != WallSide.Floor) continue;
+                rects.Add(new Rect(ice.center.x - Mathf.Abs(ice.size.x) * 0.5f, ice.center.z - Mathf.Abs(ice.size.z) * 0.5f,
+                    Mathf.Abs(ice.size.x), Mathf.Abs(ice.size.z)));
+            }
+            return rects;
         }
 
         /// <summary>The inner square of a Floor tray's plate in room-local x / z.</summary>

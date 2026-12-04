@@ -117,6 +117,17 @@ def _check_room(room, prefix):
         raise FootprintsError(f"{prefix}: footprints need gravity -Y (room gravity {fvec(gv)}).")
 
 
+def ice_rects(room):
+    """FootprintLayout.IceRects: the room's Floor ice (x0, z0, x1, z1), room-local; no prints there (§6.1, 2026-12-04)."""
+    out = []
+    for ice in room.get('iceFloors') or []:
+        if (ice.get('face') or 'Floor') != 'Floor':
+            continue
+        c, s = v3(ice.get('center')), np.abs(v3(ice.get('size')))
+        out.append((c[0] - s[0] / 2, c[2] - s[2] / 2, c[0] + s[0] / 2, c[2] + s[2] / 2))
+    return out
+
+
 def _check_snow(room, f, prefix):
     rs = v3(room.get('size'))
     floor = (-rs[0] / 2, -rs[2] / 2, rs[0] / 2, rs[2] / 2)
@@ -143,6 +154,9 @@ def _check_lantern(room, f, snow, prefix):
             f"{prefix}: lantern at {fvec(lantern)} must be at least {f02(LANTERN_WALL_CLEARANCE)} m from the walls of room '{rid}'.")
     if not _contains(snow, lantern[0], lantern[2]):
         raise FootprintsError(f"{prefix}: lantern must stand in the snow rectangle.")
+    for ice in ice_rects(room):
+        if ice[0] <= lantern[0] < ice[2] and ice[1] <= lantern[2] < ice[3]:
+            raise FootprintsError(f"{prefix}: lantern must not stand on ice (no prints on ice).")
     lo = lantern + np.array([-LANTERN_BASE / 2, 0.0, -LANTERN_BASE / 2])
     hi = lantern + np.array([LANTERN_BASE / 2, 1.3, LANTERN_BASE / 2])
     for fx in room.get('fixtures') or []:
@@ -165,6 +179,9 @@ def _check_plate(room, f, snow, prefix, end_plates):
     plate = plate_rect(tray)
     if not _inside(plate, snow):
         raise FootprintsError(f"{prefix}: plate '{plate_id}' must lie inside the snow rectangle.")
+    for ice in ice_rects(room):
+        if ice[2] > plate[0] and ice[0] < plate[2] and ice[3] > plate[1] and ice[1] < plate[3]:
+            raise FootprintsError(f"{prefix}: plate '{plate_id}' must not overlap ice (no prints on ice).")
     lantern = v3(f.get('lantern'))
     min_distance = START_RADIUS + g(tray, 'inner', 1.6) / 2 + 0.5
     cx, cz = (plate[0] + plate[2]) / 2, (plate[1] + plate[3]) / 2

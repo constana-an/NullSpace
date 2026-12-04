@@ -1,0 +1,47 @@
+"""Chapter 6 side quests (concept v0.2 §3.4): every draft in c6_snowinn/act*.py is solvable, and each puzzle's key move
+is needed (forbidding it leaves the side quest unsolvable). The real-level geometry is proved by the PlayMode robots
+(LevelC6SnowInnSidePlayTests). Room-level model: positional box details are the robots' job."""
+import contextlib
+import io
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOLVER = os.path.dirname(HERE)
+sys.path.insert(0, SOLVER)
+sys.path.insert(0, os.path.join(SOLVER, 'c6_snowinn'))
+
+import act1_dusk as a1  # noqa: E402
+import act2_night as a2  # noqa: E402
+import act3_dawn as a3  # noqa: E402
+
+
+def solve(lv, forbid=None, sidecar=None):
+    with contextlib.redirect_stdout(io.StringIO()):
+        if lv['levelId'].startswith('Draft_C6_Act3'):
+            return a3.run(lv, sidecar, forbid=forbid)
+        return a1._level_with_auto_spots(lv, sidecar, forbid)
+
+
+class SideQuestDraftTests(unittest.TestCase):
+    def assertSolvable(self, lv, sidecar=None):
+        r = solve(lv, sidecar=sidecar)
+        self.assertTrue(r['solvable'], f"{lv['levelId']} should be solvable")
+        return r
+
+    def assertNeeded(self, lv, forbid, sidecar=None):
+        r = solve(lv, forbid=forbid, sidecar=sidecar)
+        self.assertFalse(r['solvable'], f"{lv['levelId']}: forbidding {forbid} should leave it unsolvable")
+
+    # 石灯之铃（下）(A3S6): ① front yard (ice detour, one lantern), ② back yard (two lanterns, two gates)
+    def test_bell_below(self):
+        lv = a3.bell_level()
+        self.assertSolvable(lv)
+        self.assertNeeded(lv, 'ring:FP_BFRONT_1')
+        self.assertNeeded(lv, 'ring:FP_BYARD_1')
+        self.assertNeeded(lv, 'ring:FP_BYARD_2')
+
+
+if __name__ == '__main__':
+    unittest.main()

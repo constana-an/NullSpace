@@ -131,6 +131,21 @@ namespace NullSpace.Tests.EditMode
         [Test] public void PlateOffTheSnow() =>
             AssertInvalid(With(TrayCenter, @"""center"": { ""x"": 5, ""y"": 0, ""z"": 3.8 }"), Prefix + "plate 'Plate_Y_1' must lie inside the snow rectangle.");
 
+        static string WithIce(float x, float z, float sx, float sz)
+        {
+            string ice = "\"iceFloors\": [ { \"id\": \"IceF_Y\", \"face\": \"Floor\", \"center\": { \"x\": " + F(x) + ", \"y\": 0, \"z\": " + F(z)
+                         + " }, \"size\": { \"x\": " + F(sx) + ", \"y\": 0, \"z\": " + F(sz) + " } } ], ";
+            return With("\"footprints\": [", ice + "\"footprints\": [");
+        }
+
+        static string F(float v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        [Test] public void IceInTheSnow_Parses() =>
+            Assert.DoesNotThrow(() => LevelLayout.FromJson(WithIce(0, -1, 3, 3)));
+        [Test] public void LanternOnIce() =>
+            AssertInvalid(WithIce(-5, -4, 2, 2), Prefix + "lantern must not stand on ice");
+        [Test] public void PlateOnIce() =>
+            AssertInvalid(WithIce(5, 2.8f, 1, 1), Prefix + "plate 'Plate_Y_1' must not overlap ice");
         [Test] public void PlateTooCloseToTheLantern() =>
             AssertInvalid(With(Lantern, @"""lantern"": { ""x"": 3, ""y"": 0, ""z"": 1 }"),
                 Prefix + "plate 'Plate_Y_1' is too close to the lantern (centre at least 2.8 m away).");

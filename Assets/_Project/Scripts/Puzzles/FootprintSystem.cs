@@ -140,7 +140,7 @@ namespace NullSpace.Puzzles
                     {
                         Layout = f, RoomId = room.roomId, Room = shell != null ? shell.transform : null,
                         Rules = new FootprintRules(f.id, f.LanternXZ, f.SnowRect(room), FootprintLayout.PlateRect(tray),
-                            layout.footprintSpeed, LevelLayout.FootprintStartRadius),
+                            layout.footprintSpeed, LevelLayout.FootprintStartRadius, FootprintLayout.IceRects(room)),
                         Plate = plates.FirstOrDefault(p => p != null && p.Id == f.plate),
                         Bell = bells.FirstOrDefault(b => b != null && b.Id == f.id),
                     };

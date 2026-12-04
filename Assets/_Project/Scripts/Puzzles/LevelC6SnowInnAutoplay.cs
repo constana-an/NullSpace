@@ -28,7 +28,7 @@ namespace NullSpace.Puzzles
     /// back-mountain stairs to the walk-out goal.</item>
     /// </list>
     /// </summary>
-    public class LevelC6SnowInnAutoplay : NavAutoplay
+    public partial class LevelC6SnowInnAutoplay : NavAutoplay
     {
         public const string Id = "Level_C6_SnowInn";
         public override string LevelId => Id;
@@ -58,6 +58,12 @@ namespace NullSpace.Puzzles
         {
             yield return Wait(0.5f);
             if (!Check(Acts != null, "level has the act director")) yield break;
+            if (Side != null)
+            {
+                yield return RunSide();
+                if (!Passed.HasValue) Pass();
+                yield break;
+            }
             int first = 0;
             if (StartAt != null)
             {

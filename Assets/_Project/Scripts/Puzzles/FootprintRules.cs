@@ -100,11 +100,13 @@ namespace NullSpace.Puzzles
         bool m_ReplayComplete;
         float m_ReplayTime;
 
-        public FootprintRules(string id, Vector2 lantern, Rect snow, Rect plate, float speed, float startRadius = 1.5f)
+        public FootprintRules(string id, Vector2 lantern, Rect snow, Rect plate, float speed, float startRadius = 1.5f,
+            IReadOnlyList<Rect> ice = null)
         {
             Id = id;
             Lantern = lantern;
             Snow = snow;
+            Ice = ice ?? Array.Empty<Rect>();
             Plate = plate;
             Speed = Mathf.Max(0.1f, speed);
             StartRadius = startRadius;
@@ -114,6 +116,8 @@ namespace NullSpace.Puzzles
         public string Id { get; }
         public Vector2 Lantern { get; }
         public Rect Snow { get; }
+        /// <summary>Ice rectangles inside the snow: no prints there (Ch6 §6.1, ice is not snow).</summary>
+        public IReadOnlyList<Rect> Ice { get; }
         public Rect Plate { get; }
         public float Speed { get; }
         public float StartRadius { get; }
@@ -134,7 +138,13 @@ namespace NullSpace.Puzzles
         public IReadOnlyList<float> Timeline => m_Times;
 
         public bool InStartCircle(Vector2 p) => (p - Lantern).sqrMagnitude <= StartRadius * StartRadius;
-        public bool InSnow(Vector2 p) => Snow.Contains(p);
+        public bool InSnow(Vector2 p)
+        {
+            if (!Snow.Contains(p)) return false;
+            for (int i = 0; i < Ice.Count; i++)
+                if (Ice[i].Contains(p)) return false;
+            return true;
+        }
         public bool OnPlate(Vector2 p) => Plate.Contains(p);
 
         // ---------------------------------------------------------------- recording

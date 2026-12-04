@@ -130,6 +130,30 @@ namespace NullSpace.Tests.EditMode
             Assert.Less(rules.Prints[rules.Prints.Count - 1].Position.y, 4f);
         }
 
+        /// <summary>Ch6 §6.1 (2026-12-04): ice inside the snow rectangle takes no prints; walking round it records.</summary>
+        [Test]
+        public void StepOnIce_Breaks_WalkingRoundItRecords()
+        {
+            var ice = new[] { Rect.MinMaxRect(-2f, -5f, 2f, 3f) };
+            var straight = new FootprintRules("FP", Lantern, Snow, Plate, Speed, 1.5f, ice);
+            var feet = new Vector2(-4.5f, -3.5f);
+            straight.Sample(feet, true, true, true, null);
+            Walk(straight, ref feet, new Vector2(5f, 2.8f));
+            Assert.AreEqual(FootprintPhase.Broken, straight.Phase, "across the ice");
+            Assert.AreEqual(FootprintBreak.LeftSnow, straight.LastBreak);
+            Assert.Less(straight.Prints[straight.Prints.Count - 1].Position.x, -2f, "the last print is before the ice");
+
+            var round = new FootprintRules("FP", Lantern, Snow, Plate, Speed, 1.5f, ice);
+            feet = new Vector2(-4.5f, -3.5f);
+            round.Sample(feet, true, true, true, null);
+            Walk(round, ref feet, new Vector2(-3f, -5.5f));
+            Walk(round, ref feet, new Vector2(3f, -5.5f));
+            Walk(round, ref feet, new Vector2(5f, 2.8f));
+            Assert.AreEqual(FootprintPhase.Recorded, round.Phase, "round the ice");
+            Assert.IsFalse(round.InSnow(new Vector2(0f, 0f)));
+            Assert.IsTrue(round.InSnow(new Vector2(0f, -5.5f)));
+        }
+
         [Test]
         public void StandingOnABoxTop_Breaks_LeavingTheRoomBreaks_ComingBackBreaks()
         {

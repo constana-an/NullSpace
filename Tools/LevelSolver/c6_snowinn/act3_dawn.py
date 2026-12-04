@@ -247,6 +247,19 @@ def bell_level():
             'doors': [{'socketId': 'Socket_BVEST_01', 'wall': 'North', 'offset': 0, 'kind': 'Fixed', 'powered': False},
                       {'socketId': 'Socket_BVEST_02', 'wall': 'South', 'offset': 0, 'kind': 'Fixed',
                        'powered': False}]}
+    # Puzzle 1 (v0.2 §3.4, added 2026-12-04, lead 定（用户授权）): 前院 — plate and gate far apart with an ice field
+    # between the lantern and the plate. Ice is not snow (contract §6.1, 2026-12-04): the straight line breaks the trail
+    # at the ice's edge (the ghost stops there, the gate stays shut); the walk round the ice (south, then up the east
+    # side) records. The gate is on the far west wall, 12 m from the plate.
+    front = {
+        'roomId': 'Room_BFRONT', 'position': V(10, 0, -103), 'size': V(14, 4, 12), 'ceiling': True,
+        'doors': [{'socketId': 'Socket_BFRONT_01', 'wall': 'East', 'offset': -3, 'kind': 'Fixed', 'passes': 'PlayerOnly'},
+                  {'socketId': 'Socket_BFRONT_02', 'wall': 'West', 'offset': 3.5, 'kind': 'Fixed', 'powered': False}],
+        'iceFloors': [ice('IceF_BFRONT_1', (0, 0), (7, 6))],
+        'fixtures': [{'id': 'Tray_BFRONT_1', 'type': 'Tray', 'face': 'Floor', 'center': V(5, 0, 4), 'inner': 1.6,
+                      'rim': 0.1, 'depth': 0.02, 'plate': {'id': 'Plate_BFRONT_1', 'powers': ['Socket_BFRONT_02']}}],
+        'footprints': [{'id': 'FP_BFRONT_1', 'lantern': V(-5, 0, -4), 'plate': 'Plate_BFRONT_1'}],
+    }
     hut = {'roomId': 'Room_BHUT', 'position': V(15, 0, -84), 'size': V(6, 4, 6), 'ceiling': True,
            'doors': [{'socketId': 'Socket_BHUT_01', 'wall': 'North', 'offset': 0, 'kind': 'Fixed', 'powered': False}]}
     return {
@@ -254,10 +267,11 @@ def bell_level():
         'playerSpawn': {'position': V(40, 0, -57), 'yawDegrees': 270},
         'abilities': {'scan': True, 'rotate': False, 'connect': True},
         'footprintSpeed': 3.0,
-        'rooms': [svc, yard, vest, hut],
+        'rooms': [svc, front, yard, vest, hut],
         'zones': [{'id': 'A3', 'rooms': ['Room_SVC']},
-                  {'id': 'A3S6', 'rooms': ['Room_BYARD', 'Room_BVEST', 'Room_BHUT']}],
-        'connections': [{'a': 'Socket_SVC_03', 'b': 'Socket_BYARD_01'},
+                  {'id': 'A3S6', 'rooms': ['Room_BFRONT', 'Room_BYARD', 'Room_BVEST', 'Room_BHUT']}],
+        'connections': [{'a': 'Socket_SVC_03', 'b': 'Socket_BFRONT_01'},
+                        {'a': 'Socket_BFRONT_02', 'b': 'Socket_BYARD_01'},
                         {'a': 'Socket_BYARD_02', 'b': 'Socket_BVEST_01'},
                         {'a': 'Socket_BVEST_02', 'b': 'Socket_BHUT_01'}],
         'goal': {'roomId': 'Room_BHUT', 'center': V(0, 0, 0), 'size': V(2, 2, 2)},
@@ -309,7 +323,8 @@ def main(argv=None):
         run(lv, None, forbid='connect', label='side 汤之仓库 without CONNECT (no steam)')
     if args.only in (None, 'bell'):
         lv = bell_level()
-        run(lv, None, label='SIDE 石灯之铃（下） puzzle 2')
+        run(lv, None, label='SIDE 石灯之铃（下） puzzles 1 + 2')
+        run(lv, None, forbid='ring:FP_BFRONT_1', label='side bell without the front-yard lantern (puzzle 1)')
         run(lv, None, forbid='ring:FP_BYARD_2', label='side bell without the second lantern')
     return 0
 

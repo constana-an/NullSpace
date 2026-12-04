@@ -1858,6 +1858,84 @@
       ]
     },
     {
+      "roomId": "Room_BFRONT",
+      "position": {
+        "x": 10,
+        "y": 0,
+        "z": -103
+      },
+      "size": {
+        "x": 14,
+        "y": 4,
+        "z": 12
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_BFRONT_01",
+          "wall": "East",
+          "offset": -3,
+          "kind": "Fixed",
+          "passes": "PlayerOnly"
+        },
+        {
+          "socketId": "Socket_BFRONT_02",
+          "wall": "West",
+          "offset": 3.5,
+          "kind": "Fixed",
+          "powered": false
+        }
+      ],
+      "iceFloors": [
+        {
+          "id": "IceF_BFRONT_1",
+          "face": "Floor",
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 7,
+            "y": 0,
+            "z": 6
+          }
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Tray_BFRONT_1",
+          "type": "Tray",
+          "face": "Floor",
+          "center": {
+            "x": 5,
+            "y": 0,
+            "z": 4
+          },
+          "inner": 1.6,
+          "rim": 0.1,
+          "depth": 0.02,
+          "plate": {
+            "id": "Plate_BFRONT_1",
+            "powers": [
+              "Socket_BFRONT_02"
+            ]
+          }
+        }
+      ],
+      "footprints": [
+        {
+          "id": "FP_BFRONT_1",
+          "lantern": {
+            "x": -5,
+            "y": 0,
+            "z": -4
+          },
+          "plate": "Plate_BFRONT_1"
+        }
+      ]
+    },
+    {
       "roomId": "Room_BYARD",
       "position": {
         "x": 10,
@@ -2356,6 +2434,7 @@
     {
       "id": "A3S6",
       "rooms": [
+        "Room_BFRONT",
         "Room_BYARD",
         "Room_BVEST",
         "Room_BHUT"
@@ -2363,12 +2442,12 @@
       "checkpoints": [
         {
           "id": "cp_a3s6",
-          "roomId": "Room_BYARD",
+          "roomId": "Room_BFRONT",
           "act": "dawn",
           "center": {
-            "x": 6.5,
+            "x": 5.0,
             "y": 0,
-            "z": 1.5
+            "z": -3.0
           },
           "size": {
             "x": 2,
@@ -2376,9 +2455,9 @@
             "z": 2
           },
           "spawn": {
-            "x": 6.5,
+            "x": 5.0,
             "y": 0,
-            "z": 1.5
+            "z": -3.0
           },
           "yaw": 270
         }
@@ -2602,6 +2681,10 @@
         },
         {
           "a": "Socket_SVC_03",
+          "b": "Socket_BFRONT_01"
+        },
+        {
+          "a": "Socket_BFRONT_02",
           "b": "Socket_BYARD_01"
         },
         {
