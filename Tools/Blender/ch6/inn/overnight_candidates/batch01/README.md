@@ -4,8 +4,8 @@
 | Blender 源文件 | 可用位置 | 实际 FBX 回读尺寸 X×Y×Z（m） | 三角形 | 原件 |
 |---|---|---:|---:|---|
 | Genkan_SugiShoeBench.blend | 玄关换鞋用窄凳，双层透气搁板；原创建模 | 0.994 × 0.373 × 0.485 | 1,056 | 无 |
-| Genkan_UmbrellaStand.blend | 窄门厅角落的空伞架，靛蓝器身、木底，无暖光 | 0.185 × 0.185 × 0.480 | 670 | [伞架](../../../third_party/snowinn-ref-umbrella/SOURCE.md)，只保留圆款 |
-| Shelf_KyusuTeaTray.blend | 靠墙搁板的日式侧柄急须和两杯，木托盘为原创 | 0.490 × 0.305 × 0.146 | 2,160 | [急须](../../../third_party/snowinn-ref-teapot/SOURCE.md) 与 [茶杯](../../../third_party/snowinn-ref-cup/SOURCE.md)，不使用现代壶、玻璃杯或马克杯 |
+| Genkan_UmbrellaStand.blend | 窄门厅角落的空伞架，靛蓝器身、木底，无暖光 | 0.185 × 0.185 × 0.480 | 670 | [伞架](../../../../third_party/snowinn-ref-umbrella/SOURCE.md)，只保留圆款 |
+| Shelf_KyusuTeaTray.blend | 靠墙搁板的日式侧柄急须和两杯，木托盘为原创 | 0.490 × 0.305 × 0.146 | 2,160 | [急须](../../../../third_party/snowinn-ref-teapot/SOURCE.md) 与 [茶杯](../../../../third_party/snowinn-ref-cup/SOURCE.md)，不使用现代壶、玻璃杯或马克杯 |
 
 - 三件都以米为单位，原点落底中心，不带场景灯、文字或碰撞。全部是项目色板、低多边形、平直着色。下载原始 GLB 未改动，发布方、直链、SHA-256、CC0 原文分别随原件存档。
 - 源文件可编辑。使用 Blender 5.2.3 真导出 FBX 后跑项目 QA，3/3 通过，无错误。鞋架首轮六根悬浮木条以横向承托修正，重铺 UV；茶具清理了孤立顶点，重铺 UV。三个模型的实测底均为 0.000 m。
