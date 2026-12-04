@@ -43,5 +43,7 @@
   {"id":"ch4","titleKey":"chapter.ch4.title","subtitleKey":"chapter.ch4.subtitle","style":"School_v1",
    "levels":["Level_C4_School"]},
   {"id":"ch5","titleKey":"chapter.ch5.title","subtitleKey":"chapter.ch5.subtitle","style":"Boullee_v1",
-   "levels":["Level_C5_Monument"]}
+   "levels":["Level_C5_Monument"]},
+  {"id":"ch6","titleKey":"chapter.ch6.title","subtitleKey":"chapter.ch6.subtitle","style":"SnowInn_v1",
+   "levels":["Level_C6_SnowInn"]}
 ]}

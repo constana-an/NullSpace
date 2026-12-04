@@ -28,7 +28,7 @@ AUTOPLAY = {
     'Level_C3_A1_Crosswise': 3, 'Level_C3_A2_Gimbal': 5,
     'Level_C3_B1_LightRoute': 2, 'Level_C3_B2_ShadowPlay': 2,
     'Level_C3_C1_MeasureTwice': 3, 'Level_C3_C2_PaperWeight': 2,
-    'Level_C4_School': 10, 'Level_C5_Monument': 14,
+    'Level_C4_School': 10, 'Level_C5_Monument': 14, 'Level_C6_SnowInn': 6,
 }
 
 FALLBACK = {
@@ -39,6 +39,9 @@ FALLBACK = {
     'Level_C4_School': 'one big zoned level; proven zone by zone, the whole-level search is outside the budget',
     'Level_C5_Monument': 'one big zoned level (whole-level search > 70 min before the wings); zones proven one by one; '
                          'par = main route: hub mirror 6 + W rotate 1 + E scale 5 / connect 1 + D mirror 2 + N scale 2 / mirror 2',
+    'Level_C6_SnowInn': 'one big level in three acts (water, standing doors, ice, boxes outside the room model); acts proven '
+                        'one by one by Tools/LevelSolver/c6_snowinn; par = main route: connect HALL_02, COURT_N, BATHG_01, '
+                        'LEDGE_01 + FLIP rotate +90 / -90 (valves and the inlet are not moves)',
 }
 
 

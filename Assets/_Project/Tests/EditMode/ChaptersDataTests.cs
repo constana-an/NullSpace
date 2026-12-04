@@ -136,8 +136,8 @@ namespace NullSpace.Tests.EditMode
             Chapters.OverrideForTests(null);
             Assert.DoesNotThrow(ChaptersValidation.Validate);
             var table = Chapters.Parse(File.ReadAllText(ChaptersValidation.ChaptersPath));
-            CollectionAssert.AreEquivalent(new[] { "ch1", "ch2", "ch3", "ch4", "ch5" }, table.Keys);
-            CollectionAssert.AreEqual(new[] { "ch1", "ch2", "ch3", "ch4", "ch5" }, Chapters.All.Select(c => c.Id));
+            CollectionAssert.AreEquivalent(new[] { "ch1", "ch2", "ch3", "ch4", "ch5", "ch6" }, table.Keys);
+            CollectionAssert.AreEqual(new[] { "ch1", "ch2", "ch3", "ch4", "ch5", "ch6" }, Chapters.All.Select(c => c.Id));
             CollectionAssert.AreEqual(OriginalLevels, table["ch1"].Levels.Where(OriginalLevels.Contains));
             CollectionAssert.AreEqual(Chapters.All.Where(c => c.IsPlayable).SelectMany(c => c.Levels), LevelSequence.Levels);
             Assert.AreEqual(LevelSequence.Levels.Count, LevelSequence.Levels.Distinct().Count());
@@ -163,7 +163,12 @@ namespace NullSpace.Tests.EditMode
             Assert.IsFalse(table["ch5"].HasStructure, "ch5 is a single big level");
             CollectionAssert.AreEqual(new[] { "Level_C5_Monument" }, table["ch5"].Levels);
             Assert.AreEqual("Boullee_v1", table["ch5"].Style);
-            Assert.AreEqual("Level_C5_Monument", LevelSequence.Levels[LevelSequence.Levels.Count - 1], "ch5 is the last chapter");
+            // ch6 published 2026-12-04: one level in three acts, the snow inn (walk-down outro, no chapter after it yet)
+            Assert.IsTrue(table["ch6"].IsPlayable, "ch6 published 2026-12-04");
+            Assert.IsFalse(table["ch6"].HasStructure, "ch6 is a single big level");
+            CollectionAssert.AreEqual(new[] { "Level_C6_SnowInn" }, table["ch6"].Levels);
+            Assert.AreEqual("SnowInn_v1", table["ch6"].Style);
+            Assert.AreEqual("Level_C6_SnowInn", LevelSequence.Levels[LevelSequence.Levels.Count - 1], "ch6 is the last chapter");
         }
 
         [Test]

@@ -164,6 +164,11 @@
       "levelId": "Level_C5_Monument",
       "parMoves": 14,
       "source": "autoplay"
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "parMoves": 6,
+      "source": "autoplay"
     }
   ]
 }
