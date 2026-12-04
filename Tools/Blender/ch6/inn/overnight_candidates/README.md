@@ -28,6 +28,8 @@
 优先试装与放置约束见[选用建议](SELECTION.md)；来源与许可见[外部原件清单](PROVENANCE.md)。[资产速查表](ASSET_INVENTORY.csv)集中列出实际 FBX 回读尺寸、面数、提示与 Blender 文件校验值。
 
 ## 看组合
+先看[17 组展台速览](gallery/SnowInnOverview.jpg)，无需打开 Blender。速览来自实际 Cycles 渲染，不是正式关卡截屏。
+
 打开 [SnowInnCandidateGallery.blend](gallery/SnowInnCandidateGallery.blend)，在 Blender 场景下拉列表切换。每个展示模型都是本地副本，独立源没有被改写。高分辨率单件检查见各批记录。32 件候选可在十七组展台查看。墙、底座和灯都是仅供展示的辅助元素。
 
 - **01_Genkan**：木屐垫放在矮凳上，和伞斜插圆伞架，核对 1 米鞋凳与成人携带品的比例。
