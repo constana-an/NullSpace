@@ -1,0 +1,28 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1600, "height": 900,
+  "shots": [
+    { "name": "hall_1_entry_east", "room": "Room_HALL", "local": true, "eye": { "x": -4.0, "y": 1.6, "z": 0.8 }, "yaw": 90, "pitch": -5,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "hall_2_east_to_northwest", "room": "Room_HALL", "local": true, "eye": { "x": 3.8, "y": 1.6, "z": -0.5 }, "yaw": 300, "pitch": -6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg" },
+    { "name": "lane_1_west_to_east", "room": "Room_LANE", "local": true, "eye": { "x": -6.0, "y": 1.6, "z": 1.6 }, "yaw": 100, "pitch": -5,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3.jpg" },
+    { "name": "lane_2_tray_to_west", "room": "Room_LANE", "local": true, "eye": { "x": 5.8, "y": 1.6, "z": -1.8 }, "yaw": 280, "pitch": -6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg" },
+    { "name": "up_1_spawn_north", "room": "Room_UP", "local": true, "eye": { "x": 0.0, "y": 1.6, "z": -2.0 }, "yaw": 30, "pitch": -4,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3.jpg" },
+    { "name": "up_2_east_to_west", "room": "Room_UP", "local": true, "eye": { "x": 4.0, "y": 1.6, "z": 1.8 }, "yaw": 250, "pitch": -6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg" },
+    { "name": "bathg_1_south_door_north", "room": "Room_BATHG", "local": true, "eye": { "x": -3.0, "y": 1.6, "z": -3.2 }, "yaw": 30, "pitch": -5,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg" },
+    { "name": "bathg_2_east_to_west", "room": "Room_BATHG", "local": true, "eye": { "x": 4.0, "y": 1.6, "z": 0.0 }, "yaw": 260, "pitch": -6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg" },
+    { "name": "svc_1_south_to_north", "room": "Room_SVC", "local": true, "eye": { "x": 0.0, "y": 1.6, "z": -6.0 }, "yaw": 0, "pitch": -4,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "svc_2_north_to_south", "room": "Room_SVC", "local": true, "eye": { "x": 0.6, "y": 1.6, "z": 6.0 }, "yaw": 185, "pitch": -5,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg" },
+    { "name": "guestc_4_north_wall", "room": "Room_GUESTC", "local": true, "eye": { "x": 0.5, "y": 1.6, "z": -2.5 }, "yaw": 10, "pitch": -4,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg" }
+  ]
+}
