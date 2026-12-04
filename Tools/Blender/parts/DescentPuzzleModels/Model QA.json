@@ -1,0 +1,176 @@
+[
+  {
+    "asset": "SM_SnowInn_DescentFlight_240",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 2012,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -1.211,
+        -2.285,
+        -1.28
+      ],
+      [
+        1.211,
+        0.0,
+        0.059
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Proposed outdoor stair module for the ending Room_DESCENT (final terrain/colliders still open). Upper lip center origin at Y=0 Z=0 in Blender. Descend toward -Y: six 0.38 m treads, 0.18 m rise; 2.4 m stone tread width. Keep the snow on the sides. Another flight continues at local (0,-2.28,-1.08).",
+    "qa_warnings": [
+      "asset lowest point z=-1.28 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_DescentLanding_240",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 864,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -1.2,
+        -1.2,
+        -0.226
+      ],
+      [
+        1.2,
+        1.2,
+        0.0
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Proposed 2.4 m square turn landing with center pivot at finished top (Blender Z=0). Align its incoming edge with the last tread at -0.90 m. Use compatible landing/steps as level renders only, with simple path collision agreed by the level owner.",
+    "qa_warnings": [
+      "asset lowest point z=-0.226 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_MountainGateRockScreen",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 320,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -1.6,
+        -0.422,
+        -0.0
+      ],
+      [
+        1.6,
+        0.425,
+        2.156
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Proposed 3.2 m snow-covered rock module to dress both sides of Room_LEDGE. Top silhouette reaches the 1.8 m+ design height around the middle; maintain the existing full-height occluder and the tested pool/low-window view. Rotate or mirror as dressing, then recheck the final viewport.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_MountainGateRearPlaque",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 1024,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -0.466,
+        -0.06,
+        -0.211
+      ],
+      [
+        0.466,
+        0.03,
+        0.203
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Rear lintel accessory for the MountainGate mesh already delivered. Pivot centered on rear plaque. Fit under the cedar roof and above the 2.2 m portal aperture; geometric mountain mark is a proposed motif, independent of any later sign copy.",
+    "qa_warnings": [
+      "asset lowest point z=-0.211 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_FootprintTimberGate_220",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 2592,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -1.138,
+        -0.11,
+        -0.0
+      ],
+      [
+        1.138,
+        0.085,
+        2.231
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Fixed timber gate leaf for the upper/lower footprint tasks. Origin is bottom-center of the 2.2 m socket. Use this opaque model only in the desired sealed state. Existing door owns collision/power; level owner chooses hide or animate when open.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Art_ImpossibleHallPartition_2400",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 1888,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -12.0,
+        -0.3,
+        -0.0
+      ],
+      [
+        12.0,
+        0.3,
+        3.5
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Visible replacement for Hall_Barrier in Sandbox_Impossible_01 and 06. Exact 24 x 0.60 x 3.50 m envelope. World placement uses the existing room-local center offset, with this model at floor center (0,0,4).",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Art_ImpossibleEntryDais_400",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 684,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -2.0,
+        -1.0,
+        -0.0
+      ],
+      [
+        2.0,
+        1.0,
+        0.5
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Visible replacement for Dais_S in Sandbox_Impossible_06. Pivot at floor center (Unity Room_HALL local 0,0,-15), front Blender -Y points toward the hall. 4 x 2 x 0.5 m. Generated fixture keeps the exact box-blocking height.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Cargo_SelfLoopRidge_1200",
+    "pack": "Cargo Wing",
+    "triangles": 3916,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -6.0,
+        -0.15,
+        -0.0
+      ],
+      [
+        6.0,
+        0.15,
+        0.25
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "12 m full-length ridge in Level_C2_C1_Conveyor (Ridge_L) and Level_C2_C2_DoubleBack (Ridge_H). Center-bottom pivot. Existing cross section 0.30 m wide x 0.25 m tall; retain its flat/simple collider. Align the length with room Z.",
+    "qa_warnings": []
+  }
+]

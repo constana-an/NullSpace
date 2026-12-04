@@ -44,6 +44,24 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void TexturedPacks_EverySlotHasARecipe_AndItsBaseMap()
+        {
+            ArtParts.Manifest manifest = ArtParts.Load();
+            foreach (ArtParts.Entry e in manifest.parts.Where(p => !string.IsNullOrEmpty(p.recipes)))
+            {
+                Assert.That(File.Exists(e.recipes), $"{e.model}: no recipes {e.recipes}");
+                var maps = ArtParts.RecipeBaseMaps(e.recipes);
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath(e.model));
+                foreach (Material m in model.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Where(m => m != null).Distinct())
+                {
+                    Assert.That(maps.ContainsKey(m.name), $"{e.model}: slot {m.name} has no recipe in {e.recipes}");
+                    if (maps[m.name] != null)
+                        Assert.That(AssetDatabase.LoadAssetAtPath<Texture2D>(maps[m.name]), Is.Not.Null, $"{e.model}: base map {maps[m.name]} missing");
+                }
+            }
+        }
+
+        [Test]
         public void Attach_NamesASubMeshOfTheModel_AndAGeneratedNode()
         {
             foreach (ArtParts.Entry e in ArtParts.Load().parts)

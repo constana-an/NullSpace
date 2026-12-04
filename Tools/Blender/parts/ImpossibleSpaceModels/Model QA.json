@@ -1,0 +1,176 @@
+[
+  {
+    "asset": "SM_Art_ImpossibleShed",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 2488,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -1.8,
+        -1.8,
+        -0.0
+      ],
+      [
+        1.8,
+        1.8,
+        3.2
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Origin at shed floor centre. Front/rear portal planes Y=-1.7/+1.7. Existing door and collision pieces drive gameplay.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Art_ImpossibleHallColumn",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 1532,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -0.5,
+        -0.5,
+        -0.0
+      ],
+      [
+        0.5,
+        0.5,
+        10.0
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Origin at foot centre. One 1 m x 1 m x 10 m column, repeat at the existing Hall_Col fixture positions.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Art_ImpossiblePortalPillar",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 1408,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -1.55,
+        -0.104,
+        -0.0
+      ],
+      [
+        1.55,
+        2.1,
+        10.0
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Origin at pillar socket floor. Front -Y, back +Y. Rotate front to west and place at the existing HALL_03 standing door.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_MountainGate",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 4094,
+    "material_slots": 6,
+    "blender_bounds_m": [
+      [
+        -2.202,
+        -0.72316,
+        -0.0
+      ],
+      [
+        2.202,
+        0.71306,
+        3.17817
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Origin at base of the 2.2 m gate opening, on the membrane plane. Both faces modeled. The snow cap is separate. Remap red to navy if used at a Fixed socket.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_ReflectionWindow",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 864,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -1.625,
+        -0.172,
+        -0.133
+      ],
+      [
+        1.625,
+        0.109,
+        0.631
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Origin at the midpoint of the opening's lower edge. Align to the 3 m x 0.5 m low opening on the west wall, lower edge at 0.85 m.",
+    "qa_warnings": [
+      "asset lowest point z=-0.133 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_PoolRim_200",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 36,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -1.0,
+        -0.0,
+        -0.413
+      ],
+      [
+        1.0,
+        0.244,
+        0.0
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Origin at coping inner edge and deck top. Drain/pool toward -Y. Straight section length 2 m. Deck top at local Z=0.",
+    "qa_warnings": [
+      "asset lowest point z=-0.413 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_PoolRimCorner_90",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 56,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -0.5,
+        -0.5,
+        -0.413
+      ],
+      [
+        0.244,
+        0.244,
+        0.0
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Origin at 90 degree inside corner, deck top. Match straight sections at X=-0.5 or Y=-0.5 using the profile ends.",
+    "qa_warnings": [
+      "asset lowest point z=-0.413 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_Comic_TriptychDoors_220",
+    "pack": "Chapter 3 - Comic",
+    "triangles": 2256,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -3.81086,
+        -0.124,
+        -0.0
+      ],
+      [
+        3.79757,
+        0.146,
+        2.73696
+      ]
+    ],
+    "clearance_boxes": 3,
+    "placement": "Origin at floor height of middle socket. Socket centres X=-2.48, 0, +2.48. All three apertures 2.2 m wide and tall; no sill or membrane mesh.",
+    "qa_warnings": []
+  }
+]

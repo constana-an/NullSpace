@@ -81,6 +81,279 @@
       "attach": [ { "mesh": "PoolInletLever", "to": "PoolInlet_Inlet_A_Lever" } ],
       "hide": ["PoolInlet_Inlet_A_Plate", "PoolInlet_Inlet_A_Lever"],
       "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_01", "roomId": "Room_Y", "model": "ShedHall/SM_SH_Courtyard", "name": "ArtPart_SH_Courtyard",
+      "note": "#1 Shed Hall pack (Tools/Blender/ch1_redo/ShedHall, room-local FBX at the room origin); collision, sockets, films, nameplates and EXIT stay generated",
+      "hide": ["Floor", "Fixture_Yard_Wall_*"], "recipes": "Assets/_Project/Art/Models/Parts/ShedHall/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_01", "roomId": "Room_Y", "model": "ShedHall/SM_SH_Shed", "name": "ArtPart_SH_Shed",
+      "hide": ["Fixture_Shed_*"], "recipes": "Assets/_Project/Art/Models/Parts/ShedHall/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_01", "roomId": "Room_Y", "model": "ShedHall/SM_SH_ShedFrames", "name": "ArtPart_SH_ShedFrames",
+      "hide": ["DoorFrame_Socket_Y_0*"], "recipes": "Assets/_Project/Art/Models/Parts/ShedHall/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_01", "roomId": "Room_HALL", "model": "ShedHall/SM_SH_Hall", "name": "ArtPart_SH_Hall",
+      "hide": ["Floor", "Ceiling", "Wall_*", "Fixture_Hall_*"], "recipes": "Assets/_Project/Art/Models/Parts/ShedHall/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_01", "roomId": "Room_HALL", "model": "ShedHall/SM_SH_HallFrames", "name": "ArtPart_SH_HallFrames",
+      "hide": ["DoorFrame_Socket_HALL_*"], "recipes": "Assets/_Project/Art/Models/Parts/ShedHall/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_Courtyard", "name": "ArtPart_IO_Courtyard",
+      "note": "#18 Each Inside the Other pack (Tools/Blender/ch1_redo/EachInsideTheOther, room-local FBX); the box, films, sealed back membrane and EXIT stay generated",
+      "hide": ["Floor", "Fixture_Yard_Wall_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_Shed", "name": "ArtPart_IO_Shed",
+      "hide": ["Fixture_Shed_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_ShedFrames", "name": "ArtPart_IO_ShedFrames",
+      "hide": ["DoorFrame_Socket_Y_01_*", "DoorFrame_Socket_Y_02_*", "DoorFrame_Socket_Y_03_*", "DoorFrame_Socket_Y_04_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_Gate", "name": "ArtPart_IO_Gate",
+      "hide": ["Fixture_Gate_Wall_*", "DoorFrame_Socket_Y_05_*", "DoorFrame_Socket_Y_06_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_Y", "model": "EachInsideTheOther/SM_IO_Pedestal", "name": "ArtPart_IO_Pedestal",
+      "hide": ["Fixture_Pedestal"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_Hall", "name": "ArtPart_IO_Hall",
+      "hide": ["Floor", "Ceiling", "Wall_North_*", "Wall_East_*", "Wall_West_*", "Fixture_Hall_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_SouthPortal", "name": "ArtPart_IO_SouthPortal",
+      "hide": ["Wall_South_*", "DoorFrame_Socket_HALL_01_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_HallFrames", "name": "ArtPart_IO_HallFrames",
+      "hide": ["DoorFrame_Socket_HALL_02_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_Dais", "name": "ArtPart_IO_Dais",
+      "hide": ["Fixture_Dais_S"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_06", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_Pillar", "name": "ArtPart_IO_Pillar",
+      "hide": ["Fixture_Pillar_*", "DoorFrame_Socket_HALL_03_*", "DoorFrame_Socket_HALL_04_*"], "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_1F", "name": "ArtPart_PenroseFloor_1F",
+      "note": "floor plaque behind the level sign (signs[] text stays in front, 2 cm clear); front faces east, down the stair",
+      "position": { "x": 8.9, "y": 2.6, "z": 0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_2F", "name": "ArtPart_PenroseFloor_2F",
+      "position": { "x": 2.9, "y": 4.1, "z": 0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_3F", "name": "ArtPart_PenroseFloor_3F",
+      "position": { "x": -3.1, "y": 5.6, "z": 0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_4F", "name": "ArtPart_PenroseFloor_4F",
+      "position": { "x": -9.1, "y": 7.1, "z": 0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_1",
+      "note": "east (drop) face of each ledge, nosing on the tread edge; the body sits inside the ledge block, face 16 mm proud",
+      "position": { "x": 6, "y": 1.5, "z": 0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_2",
+      "position": { "x": 0, "y": 3.0, "z": 0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_02", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_3",
+      "position": { "x": -6, "y": 4.5, "z": 0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_03", "roomId": "Room_A", "model": "SM_Art_SidewaysObservationFrame_300x240", "name": "ArtPart_SidewaysFrame_A",
+      "note": "on the inner face of A's east window (the generated frame look is replaced, its colliders and the glass stay)",
+      "hide": ["Window_East_1_Frame*"],
+      "position": { "x": 4.0, "y": 0.6, "z": 1.0 }, "euler": { "x": 0, "y": 90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_03", "roomId": "Room_B", "model": "SM_Art_SidewaysFlushGlassEdge_300x240", "name": "ArtPart_SidewaysGlassEdge_B",
+      "note": "B's west window is its floor (up = +X): flush edge, 2 mm proud of the inner face",
+      "position": { "x": -2.0, "y": 0.8, "z": -2.0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_04", "roomId": "Room_YARD", "model": "SM_Art_CourtyardTower_120x400", "name": "ArtPart_CourtyardTower",
+      "note": "round symbol faces south (-Z); bars on the other three faces tell the four windows apart",
+      "hide": ["Fixture_Yard_Tower"],
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_04", "roomId": "Room_S", "model": "SM_Art_CollapsedCorridor_Wall", "name": "ArtPart_Rubble_1",
+      "hide": ["Fixture_Rubble_1"],
+      "position": { "x": -1.5, "y": 0, "z": 0.2 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_04", "roomId": "Room_S", "model": "SM_Art_CollapsedCorridor_Slabs", "name": "ArtPart_Rubble_2",
+      "hide": ["Fixture_Rubble_2"],
+      "position": { "x": 2.0, "y": 0, "z": -0.6 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_04", "roomId": "Room_S", "model": "SM_Art_CollapsedCorridor_Fragment", "name": "ArtPart_Rubble_3",
+      "hide": ["Fixture_Rubble_3"],
+      "position": { "x": -4.4, "y": 0, "z": 0.8 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_05", "roomId": "Room_C", "model": "SM_Art_WayBackBench_160", "name": "ArtPart_WayBackBench_C",
+      "hide": ["Fixture_Bench_C"],
+      "position": { "x": -3, "y": 0, "z": -6.5 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_05", "roomId": "Room_C", "model": "SM_Art_WayBackDoorCasing_220", "name": "ArtPart_WayBackCasing_C",
+      "note": "same casing on the linked door (C_01/C_02, K_01/K_02) and on K's plain gap, so the two look alike",
+      "hide": ["DoorFrame_Socket_C_01_*", "DoorFrame_Socket_C_02_*"],
+      "position": { "x": 1.75, "y": 0, "z": 2.0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_05", "roomId": "Room_K", "model": "SM_Art_WayBackDoorCasing_220", "name": "ArtPart_WayBackCasing_K",
+      "hide": ["DoorFrame_Socket_K_01_*", "DoorFrame_Socket_K_02_*"],
+      "position": { "x": 1.75, "y": 0, "z": 2.0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_05", "roomId": "Room_K", "model": "SM_Art_WayBackDoorCasing_220", "name": "ArtPart_WayBackCasing_KGap",
+      "position": { "x": -1.75, "y": 0, "z": 2.0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_07", "roomId": "Room_H", "model": "SM_School_TwinRoomSkylight_120", "name": "ArtPart_Skylight_H",
+      "note": "identical in both twins; the runtime beam is untouched",
+      "hide": ["ApertureFrame_Sky_H_*"], "castShadows": false,
+      "position": { "x": 0, "y": 4.0, "z": -1.0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_07", "roomId": "Room_L", "model": "SM_School_TwinRoomSkylight_120", "name": "ArtPart_Skylight_L",
+      "hide": ["ApertureFrame_Sky_L_*"], "castShadows": false,
+      "position": { "x": 0, "y": 4.0, "z": 1.0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_07", "roomId": "Room_R", "model": "SM_School_TwinRoomSkylight_120", "name": "ArtPart_Skylight_R",
+      "hide": ["ApertureFrame_Sky_R_*"], "castShadows": false,
+      "position": { "x": 0, "y": 4.0, "z": -1.0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_07", "roomId": "Room_L", "model": "SM_School_FloorPhotocell_080", "name": "ArtPart_Photocell_L",
+      "position": { "x": 0, "y": 0, "z": -1.45 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_Impossible_07", "roomId": "Room_R", "model": "SM_School_FloorPhotocell_080", "name": "ArtPart_Photocell_R",
+      "position": { "x": 0, "y": 0, "z": 1.45 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_C2_A1_BoxOnly", "roomId": "Room_H", "model": "SM_Cargo_BoxOnlyObservationSurround_600x300", "name": "ArtPart_BoxOnlySurround_E",
+      "note": "on the inner face of H's 6 x 3 m windows (bottom 0.3 m); the glass and the frame colliders stay, the low sightline to either catch pan is kept",
+      "hide": ["Window_East_0_Frame*"],
+      "position": { "x": 5.0, "y": 0.3, "z": 0 }, "euler": { "x": 0, "y": 90, "z": 0 }
+    },
+    {
+      "levelId": "Level_C2_A1_BoxOnly", "roomId": "Room_H", "model": "SM_Cargo_BoxOnlyObservationSurround_600x300", "name": "ArtPart_BoxOnlySurround_W",
+      "hide": ["Window_West_0_Frame*"],
+      "position": { "x": -5.0, "y": 0.3, "z": 0 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Level_C2_C1_Conveyor", "roomId": "Room_L", "model": "SM_Cargo_SelfLoopRidge_1200", "name": "ArtPart_SelfLoopRidge_L",
+      "note": "12 m ridge along room Z; the box collider stays",
+      "hide": ["Fixture_Ridge_L"],
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 90, "z": 0 }
+    },
+    {
+      "levelId": "Level_C2_C2_DoubleBack", "roomId": "Room_H", "model": "SM_Cargo_SelfLoopRidge_1200", "name": "ArtPart_SelfLoopRidge_H",
+      "hide": ["Fixture_Ridge_H"],
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Snow_01", "roomId": "Room_A", "model": "SM_SnowInn_LoftLift_250", "name": "ArtPart_LoftLift_A_1",
+      "note": "under the moving platform root (deck centre), so it rides with it; the Hook transform stays the rope end, the model draws the hook at that corner",
+      "hide": ["Platform_Plat_A_1_*"], "parent": "Platform_Plat_A_1",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Snow_01", "roomId": "Room_E", "model": "SM_SnowInn_EavesCollector_220", "name": "ArtPart_EavesCollector_E_01",
+      "note": "round the floor hatch Socket_E_01 (centre 1.1 m in from the sill); its red lip stands in for the Reconfigurable frame",
+      "hide": ["DoorFrame_Socket_E_01_*"],
+      "position": { "x": 0, "y": 0, "z": -1.0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Snow_01", "roomId": "Room_A", "model": "SM_SnowInn_SnowPulley_022", "name": "ArtPart_SnowPulley_A",
+      "note": "sheave plane along the overhead rope run PulleyA -> PulleyB; the presenter only reads the pulley positions",
+      "hide": ["SnowBucket_Bucket_A_1_PulleyA"],
+      "position": { "x": -2.5, "y": 4.65, "z": -2.5 }, "euler": { "x": 0, "y": 75.2, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Snow_01", "roomId": "Room_A", "model": "SM_SnowInn_SnowPulley_022", "name": "ArtPart_SnowPulley_B",
+      "hide": ["SnowBucket_Bucket_A_1_PulleyB"],
+      "position": { "x": -3.6, "y": 4.65, "z": 1.65 }, "euler": { "x": 0, "y": 75.2, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Snow_01", "roomId": "Room_A", "model": "SM_SnowInn_SnowResetToggle_022", "name": "ArtPart_SnowLever_A_1",
+      "note": "under the grip, so it moves when pulled; the cord stays generated",
+      "hide": ["SnowLever_Bucket_A_1_Handle", "SnowLever_Bucket_A_1_Knot"], "parent": "SnowLever_Bucket_A_1_Grip",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Shoji_01", "roomId": "Room_A", "model": "SM_SnowInn_AndonStand_050", "name": "ArtPart_AndonStand_LS_A_E",
+      "note": "under the lamp socket root; 0.15 m top = LampSocket.TopHeight",
+      "hide": ["LampSocket_LS_A_E_Stand"], "parent": "LampSocket_LS_A_E",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Shoji_01", "roomId": "Room_A", "model": "SM_SnowInn_AndonStand_050", "name": "ArtPart_AndonStand_LS_A_N",
+      "hide": ["LampSocket_LS_A_N_Stand"], "parent": "LampSocket_LS_A_N",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Shoji_01", "roomId": "Room_R", "model": "SM_SnowInn_AndonStand_050", "name": "ArtPart_AndonStand_LS_R_1",
+      "hide": ["LampSocket_LS_R_1_Stand"], "parent": "LampSocket_LS_R_1",
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Shoji_01", "roomId": "Room_A", "model": "SM_SnowInn_PortableAndon_032", "name": "ArtPart_Andon_Lamp_1",
+      "note": "under the carried lamp root, so it travels with it; the point light and collider stay; the paper is drawn lit",
+      "hide": ["Lamp_Lamp_1_Base", "Lamp_Lamp_1_Paper", "Lamp_Lamp_1_Top", "Lamp_Lamp_1_Handle"], "parent": "Lamp_Lamp_1", "colors": [{"slot": "M_SnowInn_AndonPaper", "unlit": true}],
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Melt_01", "roomId": "Room_P", "model": "SM_SnowInn_SteamIntake", "name": "ArtPart_SteamIntake_P_01",
+      "note": "beside the steam source door Socket_P_01 (west wall), 1.65 m south of its centre, bell facing into the room; the source and link stay on the door",
+      "position": { "x": -2.76, "y": 0, "z": -1.65 }, "euler": { "x": 0, "y": -90, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Water_01", "roomId": "Room_H", "model": "SM_SnowInn_FloatDeck_260", "name": "ArtPart_FloatDeck_B",
+      "note": "under the float root (deck centre, 0.45 m up), so it rises and freezes with the water; collider and stops stay",
+      "hide": ["Platform_Float_B_*"], "parent": "Platform_Float_B",
+      "position": { "x": 0, "y": -0.45, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Sandbox_SnowInn_Footprints_01", "roomId": "Room_Y", "model": "SM_SnowInn_FootprintBell_014", "name": "ArtPart_FootprintBell_FP_Y_1",
+      "note": "under the bell pivot (top of the bell at its origin), so FootprintBell swings it; the stone lantern itself is still in the compiled shell (the FootprintLantern pack waits for the shell recompile)",
+      "parent": "Lantern_FP_Y_1_BellPivot", "hide": ["Lantern_FP_Y_1_Bell"],
+      "position": { "x": 0, "y": 0, "z": 0 }, "euler": { "x": 0, "y": 0, "z": 0 }
     }
   ],
   "swaps": [

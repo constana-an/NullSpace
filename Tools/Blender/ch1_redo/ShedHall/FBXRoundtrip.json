@@ -1,0 +1,27 @@
+{
+  "Courtyard": {
+    "meshCount": 7,
+    "triangles": 15052,
+    "maxLocalBoundsErrorM": 7.748603820800781e-07
+  },
+  "Shed": {
+    "meshCount": 13,
+    "triangles": 11192,
+    "maxLocalBoundsErrorM": 2.384185791015625e-07
+  },
+  "Hall": {
+    "meshCount": 26,
+    "triangles": 42936,
+    "maxLocalBoundsErrorM": 1.9073486328125e-06
+  },
+  "ShedFrames": {
+    "meshCount": 4,
+    "triangles": 616,
+    "maxLocalBoundsErrorM": 2.384185791015625e-07
+  },
+  "HallFrames": {
+    "meshCount": 4,
+    "triangles": 616,
+    "maxLocalBoundsErrorM": 1.2516975402832031e-06
+  }
+}

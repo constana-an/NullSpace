@@ -1,0 +1,182 @@
+[
+  {
+    "asset": "SM_Art_PenroseFloor_1F",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 840,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -0.488,
+        -0.078,
+        -0.334
+      ],
+      [
+        0.488,
+        0.067,
+        0.334
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Existing Penrose sign 1F in Sandbox_Impossible_02. Model origin at sign center, Blender -Y faces the viewer. Reuse the sign position and yaw from level data. Face color and 1 lower indicator mark(s) visually identify the floor. Preview placement only; leave original sign settings for the level owner.",
+    "qa_warnings": [
+      "asset lowest point z=-0.334 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_Art_PenroseFloor_2F",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 972,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -0.488,
+        -0.078,
+        -0.334
+      ],
+      [
+        0.488,
+        0.067,
+        0.334
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Existing Penrose sign 2F in Sandbox_Impossible_02. Model origin at sign center, Blender -Y faces the viewer. Reuse the sign position and yaw from level data. Face color and 2 lower indicator mark(s) visually identify the floor. Preview placement only; leave original sign settings for the level owner.",
+    "qa_warnings": [
+      "asset lowest point z=-0.334 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_Art_PenroseFloor_3F",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 1096,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -0.488,
+        -0.078,
+        -0.334
+      ],
+      [
+        0.488,
+        0.067,
+        0.334
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Existing Penrose sign 3F in Sandbox_Impossible_02. Model origin at sign center, Blender -Y faces the viewer. Reuse the sign position and yaw from level data. Face color and 3 lower indicator mark(s) visually identify the floor. Preview placement only; leave original sign settings for the level owner.",
+    "qa_warnings": [
+      "asset lowest point z=-0.334 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_Art_PenroseFloor_4F",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 1180,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -0.488,
+        -0.078,
+        -0.334
+      ],
+      [
+        0.488,
+        0.067,
+        0.334
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Existing Penrose sign 4F in Sandbox_Impossible_02. Model origin at sign center, Blender -Y faces the viewer. Reuse the sign position and yaw from level data. Face color and 4 lower indicator mark(s) visually identify the floor. Preview placement only; leave original sign settings for the level owner.",
+    "qa_warnings": [
+      "asset lowest point z=-0.334 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_Ch5_MoonWellStoneDuct_150",
+    "pack": "Chapter 5 - To Newton",
+    "triangles": 224,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -0.68644,
+        -1.16129,
+        -1.5
+      ],
+      [
+        1.5165,
+        0.70469,
+        0.0
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Between Grate_H1 and Well_D2. Upper endpoint anchor is Unity world (-6.46,-9.25,14.52). Lower endpoint is approximately (-5.63,-10.75,14.07). Asset is 1.50 m tall; built-in shear uses the authored light vector in level space. Clock the part to match the room axes, then check both ends. Shell only; maintain existing light and collision.",
+    "qa_warnings": [
+      "asset lowest point z=-1.5 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_BathInletScreen_150",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 1620,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -0.75,
+        -0.1,
+        -0.0
+      ],
+      [
+        0.75,
+        0.1,
+        2.2
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Act 3 Room_POND Screen fixture: 1.50 m X, 2.20 m height, 0.20 m deep. Bottom-center pivot at room-local (7.25,2.50,5.4) for the authored center (7.25,3.6,5.4). Solid appearance, preserve the interaction blocker and clearance to POND_UP.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_FootprintStoneStrip_240",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 640,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -1.2,
+        -0.68,
+        -0.0
+      ],
+      [
+        1.2,
+        0.68,
+        0.099
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Kit piece for the non-snow strip in Act 3 Room_BYARD. 2.40 m X pitch, 1.36 m depth, height about 0.10 m, bottom-center pivot. Dimensions are proposed. Align the runtime non-snow boundary to the full stone bed.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Cargo_BoxOnlyObservationSurround_600x300",
+    "pack": "Cargo Wing",
+    "triangles": 1080,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -3.251,
+        -0.155,
+        -0.133
+      ],
+      [
+        3.251,
+        0.105,
+        3.171
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Level_C2_A1_BoxOnly Room_H east/west 6 x 3 m windows, opening bottom 0.3 m from the room floor. Pivot at lower opening midpoint. Keep original window glass. No added bars, retain low line of sight toward either catch pan.",
+    "qa_warnings": [
+      "asset lowest point z=-0.133 (not resting on ground plane z=0)"
+    ]
+  }
+]

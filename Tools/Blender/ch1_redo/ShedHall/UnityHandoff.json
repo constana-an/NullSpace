@@ -1,0 +1,344 @@
+{
+  "levelId": "Sandbox_Impossible_01",
+  "levelSource": "Assets/_Project/Data/Levels/Sandbox_Impossible_01.json",
+  "roomLocalFBX": true,
+  "parts": {
+    "Courtyard": {
+      "file": "FBX/SM_SH_Courtyard.fbx",
+      "roomId": "Room_Y",
+      "unityRoomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "unityRoomLocalRotationEuler": [
+        0,
+        0,
+        0
+      ],
+      "unityRoomPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "meshCount": 7,
+      "triangles": 15052,
+      "slots": [
+        "M_SH_CourtCast",
+        "M_SH_CourtPaving",
+        "M_SH_CourtPavingDark",
+        "M_SH_CourtPavingLight",
+        "M_SH_Graphite"
+      ]
+    },
+    "Shed": {
+      "file": "FBX/SM_SH_Shed.fbx",
+      "roomId": "Room_Y",
+      "unityRoomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "unityRoomLocalRotationEuler": [
+        0,
+        0,
+        0
+      ],
+      "unityRoomPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "meshCount": 13,
+      "triangles": 11192,
+      "slots": [
+        "M_SH_Bronze",
+        "M_SH_Graphite",
+        "M_SH_MilkGlass",
+        "M_SH_Navy",
+        "M_SH_ShedCast",
+        "M_SH_ShedPanel"
+      ]
+    },
+    "Hall": {
+      "file": "FBX/SM_SH_Hall.fbx",
+      "roomId": "Room_HALL",
+      "unityRoomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "unityRoomLocalRotationEuler": [
+        0,
+        0,
+        0
+      ],
+      "unityRoomPosition": [
+        38.0,
+        0.0,
+        0.0
+      ],
+      "meshCount": 26,
+      "triangles": 42936,
+      "slots": [
+        "M_SH_Bronze",
+        "M_SH_ExitInlay",
+        "M_SH_Graphite",
+        "M_SH_HallAshlar",
+        "M_SH_HallSlat",
+        "M_SH_HallSlatDark",
+        "M_SH_HallStone",
+        "M_SH_HallStoneDark",
+        "M_SH_HallTerrazzo",
+        "M_SH_HallTerrazzoLight",
+        "M_SH_MilkGlass"
+      ]
+    },
+    "ShedFrames": {
+      "file": "FBX/SM_SH_ShedFrames.fbx",
+      "roomId": "Room_Y",
+      "unityRoomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "unityRoomLocalRotationEuler": [
+        0,
+        0,
+        0
+      ],
+      "unityRoomPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "meshCount": 4,
+      "triangles": 616,
+      "slots": [
+        "M_SH_Bronze",
+        "M_SH_Navy"
+      ]
+    },
+    "HallFrames": {
+      "file": "FBX/SM_SH_HallFrames.fbx",
+      "roomId": "Room_HALL",
+      "unityRoomLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "unityRoomLocalRotationEuler": [
+        0,
+        0,
+        0
+      ],
+      "unityRoomPosition": [
+        38.0,
+        0.0,
+        0.0
+      ],
+      "meshCount": 4,
+      "triangles": 616,
+      "slots": [
+        "M_SH_Bronze",
+        "M_SH_Navy"
+      ]
+    }
+  },
+  "doorClearance": [
+    {
+      "door": "SHED_S",
+      "unityRoomLocalSill": [
+        0.0,
+        0.0,
+        -1.7
+      ],
+      "clearOpeningM": [
+        2.2,
+        2.2
+      ],
+      "normalRaysClear": 441,
+      "frameAndFloorRaysHit": 4
+    },
+    {
+      "door": "SHED_N",
+      "unityRoomLocalSill": [
+        0.0,
+        0.0,
+        1.7
+      ],
+      "clearOpeningM": [
+        2.2,
+        2.2
+      ],
+      "normalRaysClear": 441,
+      "frameAndFloorRaysHit": 4
+    },
+    {
+      "door": "Socket_HALL_01",
+      "unityRoomLocalSill": [
+        0.0,
+        0,
+        -16.125
+      ],
+      "clearOpeningM": [
+        2.2,
+        2.2
+      ],
+      "normalRaysClear": 441,
+      "frameAndFloorRaysHit": 4
+    },
+    {
+      "door": "Socket_HALL_02",
+      "unityRoomLocalSill": [
+        0.0,
+        0,
+        16.125
+      ],
+      "clearOpeningM": [
+        2.2,
+        2.2
+      ],
+      "normalRaysClear": 441,
+      "frameAndFloorRaysHit": 4
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_Y_01",
+      "b": "Socket_HALL_01"
+    },
+    {
+      "a": "Socket_Y_03",
+      "b": "Socket_HALL_02"
+    }
+  ],
+  "materialRecipes": {
+    "M_SH_CourtCast": {
+      "baseColorSRGB": "#A6B5B4",
+      "metallic": 0,
+      "smoothness": 0.21,
+      "baseMap": "Textures/T_SH_Mineral_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_CourtPaving": {
+      "baseColorSRGB": "#879D9E",
+      "metallic": 0,
+      "smoothness": 0.17,
+      "baseMap": "Textures/T_SH_Terrazzo_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_CourtPavingLight": {
+      "baseColorSRGB": "#95A8A7",
+      "metallic": 0,
+      "smoothness": 0.14,
+      "baseMap": "Textures/T_SH_Terrazzo_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_CourtPavingDark": {
+      "baseColorSRGB": "#788F90",
+      "metallic": 0,
+      "smoothness": 0.14,
+      "baseMap": "Textures/T_SH_Terrazzo_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_Graphite": {
+      "baseColorSRGB": "#394A4C",
+      "metallic": 0,
+      "smoothness": 0.18,
+      "baseMap": "Textures/T_SH_Mineral_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_ShedCast": {
+      "baseColorSRGB": "#ADB7B0",
+      "metallic": 0,
+      "smoothness": 0.23,
+      "baseMap": "Textures/T_SH_Mineral_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_ShedPanel": {
+      "baseColorSRGB": "#BBC3B8",
+      "metallic": 0,
+      "smoothness": 0.2,
+      "baseMap": "Textures/T_SH_Mineral_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_HallStone": {
+      "baseColorSRGB": "#C7B699",
+      "metallic": 0,
+      "smoothness": 0.24,
+      "baseMap": "Textures/T_SH_Mineral_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_HallAshlar": {
+      "baseColorSRGB": "#D2BE9F",
+      "metallic": 0,
+      "smoothness": 0.22,
+      "baseMap": "Textures/T_SH_Mineral_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_HallStoneDark": {
+      "baseColorSRGB": "#887761",
+      "metallic": 0,
+      "smoothness": 0.18,
+      "baseMap": "Textures/T_SH_Mineral_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_HallTerrazzo": {
+      "baseColorSRGB": "#96836C",
+      "metallic": 0,
+      "smoothness": 0.28,
+      "baseMap": "Textures/T_SH_Terrazzo_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_HallTerrazzoLight": {
+      "baseColorSRGB": "#B7A486",
+      "metallic": 0,
+      "smoothness": 0.27,
+      "baseMap": "Textures/T_SH_Terrazzo_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_HallSlat": {
+      "baseColorSRGB": "#A17E5F",
+      "metallic": 0,
+      "smoothness": 0.35,
+      "baseMap": "Textures/T_SH_Timber_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_HallSlatDark": {
+      "baseColorSRGB": "#765D4A",
+      "metallic": 0,
+      "smoothness": 0.3,
+      "baseMap": "Textures/T_SH_Timber_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_Navy": {
+      "baseColorSRGB": "#273A4C",
+      "metallic": 0,
+      "smoothness": 0.57,
+      "baseMap": null,
+      "emissionMultiplier": 0
+    },
+    "M_SH_Bronze": {
+      "baseColorSRGB": "#AD8554",
+      "metallic": 1,
+      "smoothness": 0.62,
+      "baseMap": null,
+      "emissionMultiplier": 0
+    },
+    "M_SH_MilkGlass": {
+      "baseColorSRGB": "#FFE8BE",
+      "metallic": 0,
+      "smoothness": 0.71,
+      "baseMap": null,
+      "emissionMultiplier": 2.4
+    },
+    "M_SH_ExitInlay": {
+      "baseColorSRGB": "#F9DC9C",
+      "metallic": 0,
+      "smoothness": 0.62,
+      "baseMap": null,
+      "emissionMultiplier": 0.35
+    }
+  }
+}

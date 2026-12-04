@@ -72,7 +72,8 @@ namespace NullSpace.EditorTools
             public Vector3 scale;
             /// <summary>Styles with a lit / unlit switch (Comic): draw flat, as the style's paper and lettering.</summary>
             public bool unlit;
-            /// <summary>Renderer names under the room whose look this part replaces (disabled).</summary>
+            /// <summary>Renderer names under the room whose look this part replaces (disabled); a trailing <c>*</c>
+            /// matches a name prefix (e.g. <c>Fixture_Shed_*</c>).</summary>
             public List<string> hide = new List<string>();
             /// <summary>Name prefixes of renderers under the room that runtime code switches on and off (e.g. the cut
             /// edge strips RoomGraphManager shows once a panel is cut): their mesh is cleared, so they stay where the
@@ -91,7 +92,14 @@ namespace NullSpace.EditorTools
             public string parent;
             /// <summary>Sub-meshes moved onto generated nodes after placement (world pose kept).</summary>
             public List<Attach> attach = new List<Attach>();
+            /// <summary>Optional: a textured pack's material recipes (<c>Materials.json</c> next to its FBX, copied from the
+            /// Blender handoff's <c>materialRecipes</c>): slots named there get URP Lit with the tiling base map
+            /// (path relative to that file) times the recipe colour, in styles without their own part materials.</summary>
+            public string recipes;
         }
+
+        /// <summary>One slot of a pack's <c>materialRecipes</c> (parsed by hand: it is a JSON object keyed by slot).</summary>
+        [Serializable] sealed class Recipe { public string baseColorSRGB, baseMap; public float metallic, smoothness, emissionMultiplier; }
 
         /// <summary>Re-parent sub-mesh <see cref="mesh"/> onto the generated transform <see cref="to"/> (searched under the
         /// room), keeping its world pose, so it moves with what runtime code animates. <see cref="first"/>: make it the
@@ -141,7 +149,10 @@ namespace NullSpace.EditorTools
                 int hidden = 0;
                 foreach (string n in e.hide)
                 {
-                    Renderer[] found = room.GetComponentsInChildren<Renderer>(true).Where(r => r.name == n).ToArray();
+                    bool prefix = n.EndsWith("*", StringComparison.Ordinal);
+                    string stem = prefix ? n.Substring(0, n.Length - 1) : n;
+                    Renderer[] found = room.GetComponentsInChildren<Renderer>(true)
+                        .Where(r => prefix ? r.name.StartsWith(stem, StringComparison.Ordinal) : r.name == n).ToArray();
                     if (found.Length == 0) throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.roomId}: no renderer '{n}' to hide for {e.model}");
                     foreach (Renderer r in found) { r.enabled = false; hidden++; }
                 }
@@ -263,6 +274,8 @@ namespace NullSpace.EditorTools
             ComicLevelStyle comic = style is ComicCompiledStyle cc ? cc.Inner : style as ComicLevelStyle;
             if (comic != null) return ComicMaterial(comic, slot, color, emissive || e.unlit, styleInk: over == null || string.IsNullOrEmpty(over.hex));
             if (style is ArtLevelStyle art) return art.PartMaterial(Strip(slot), color, emissive || e.unlit);
+            if (!string.IsNullOrEmpty(e.recipes) && Recipes(e.recipes).TryGetValue(slot, out Recipe recipe) && over == null)
+                return RecipeMaterial(e.recipes, slot, recipe);
             return LitMaterial(slot, color, emissive);
         }
 
@@ -291,6 +304,63 @@ namespace NullSpace.EditorTools
             Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"MAT_Part_{Strip(slot)}_{ColorUtility.ToHtmlStringRGB(color)}", shader);
             mat.SetColor("_BaseColor", color);
             if (!emissive && mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.35f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static readonly Dictionary<string, Dictionary<string, Recipe>> RecipeCache = new Dictionary<string, Dictionary<string, Recipe>>();
+
+        /// <summary>Slot -> base map path (asset path, null when the recipe has none) of a pack's recipes (tests).</summary>
+        public static Dictionary<string, string> RecipeBaseMaps(string path) =>
+            Recipes(path).ToDictionary(kv => kv.Key, kv => string.IsNullOrEmpty(kv.Value.baseMap) ? null
+                : Path.Combine(Path.GetDirectoryName(path), kv.Value.baseMap).Replace('\\', '/'));
+
+        /// <summary>Reads <c>{"materialRecipes": {"M_X": {...}, ...}}</c>.</summary>
+        static Dictionary<string, Recipe> Recipes(string path)
+        {
+            if (RecipeCache.TryGetValue(path, out Dictionary<string, Recipe> cached)) return cached;
+            if (!File.Exists(path)) throw new FileNotFoundException($"[ArtParts] material recipes missing", path);
+            string text = File.ReadAllText(path);
+            var result = new Dictionary<string, Recipe>();
+            int at = text.IndexOf("\"materialRecipes\"", StringComparison.Ordinal);
+            if (at < 0) throw new InvalidDataException($"[ArtParts] {path}: no materialRecipes");
+            var m = System.Text.RegularExpressions.Regex.Matches(text.Substring(at), "\"(M_[A-Za-z0-9_]+)\"\\s*:\\s*(\\{[^{}]*\\})");
+            foreach (System.Text.RegularExpressions.Match match in m)
+            {
+                Recipe r = JsonUtility.FromJson<Recipe>(match.Groups[2].Value);
+                if (result.ContainsKey(match.Groups[1].Value)) throw new InvalidDataException($"[ArtParts] {path}: duplicate recipe {match.Groups[1].Value}");
+                result[match.Groups[1].Value] = r;
+            }
+            RecipeCache[path] = result;
+            return result;
+        }
+
+        /// <summary>Textured pack material: URP Lit, base map (sRGB, repeat) times the recipe colour; emissive slots
+        /// (light tubes, inlays) URP Unlit, brightened by the multiplier, since the generator's _EMISSION does not survive.</summary>
+        static Material RecipeMaterial(string recipesPath, string slot, Recipe r)
+        {
+            if (!ColorUtility.TryParseHtmlString(r.baseColorSRGB, out Color color))
+                throw new InvalidDataException($"[ArtParts] {recipesPath}: bad colour '{r.baseColorSRGB}' for {slot}");
+            bool emissive = r.emissionMultiplier > 0.5f;
+            string pack = Path.GetFileName(Path.GetDirectoryName(recipesPath));
+            string shader = emissive ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit";
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"MAT_Part_{pack}_{Strip(slot)}", shader);
+            if (emissive) color = Color.Lerp(color, Color.white, Mathf.Clamp01((r.emissionMultiplier - 1f) * 0.25f));
+            mat.SetColor("_BaseColor", color);
+            Texture2D map = null;
+            if (!string.IsNullOrEmpty(r.baseMap))
+            {
+                string texPath = Path.Combine(Path.GetDirectoryName(recipesPath), r.baseMap).Replace('\\', '/');
+                map = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath)
+                      ?? throw new FileNotFoundException($"[ArtParts] {recipesPath}: base map for {slot} missing", texPath);
+            }
+            mat.SetTexture("_BaseMap", map);
+            if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", map);
+            if (!emissive)
+            {
+                mat.SetFloat("_Smoothness", r.smoothness);
+                mat.SetFloat("_Metallic", r.metallic);
+            }
             EditorUtility.SetDirty(mat);
             return mat;
         }
