@@ -8,9 +8,10 @@
 | [03：雪院近地轮廓](batch03/README.md) | 不连续积雪的 1.2 米石沿、静态手水石钵、四目低篱收口柱 |
 | [04：玄关与后勤细节](batch04/README.md) | 木屐与薄竹垫、收拢和伞、扎绳杉柴束 |
 | [05：窄茶台与和菓子](batch05/README.md) | 杉木窄茶台、靛蓝盘御手洗团子 |
+| [06：客间寝具](batch06/README.md) | 靛蓝平铺地床、靛蓝收叠地床 |
 
 ## 看组合
-打开 [SnowInnCandidateGallery.blend](gallery/SnowInnCandidateGallery.blend)，在 Blender 场景下拉列表切换。每个展示模型都是本地副本，独立源没有被改写。
+打开 [SnowInnCandidateGallery.blend](gallery/SnowInnCandidateGallery.blend)，在 Blender 场景下拉列表切换。每个展示模型都是本地副本，独立源没有被改写。寝具两种状态先见第 6 批三视图，不在这三个展示场景里。
 
 - **01_Genkan**：木屐垫放在矮凳上，和伞斜插圆伞架，核对 1 米鞋凳与成人携带品的比例。
 - **02_Courtyard**：低篱加终端柱，以及较高的密屏；雪沿前景保持低矮，洗手石钵靠近篱笆。示意没摆真实门，不代替实际视线测试。
