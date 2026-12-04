@@ -10,29 +10,59 @@ namespace NullSpace.Puzzles
     // chains the robots of its source levels; the source geometry is kept, so their waypoints carry over (shifted
     // where a part moved). Solver sidecars: Tools/LevelSolver/levels/Level_C1M_*.solver.json.
 
-    /// <summary>1-05 PARCEL = 2-T1's storeroom S (south of H) + 2-T3's H / K / X, one box.</summary>
+    /// <summary>1-05 PARCEL = 2-T3's H / K / X + storeroom S, which lies on its side (impossible space #3, 2026-12-04), one box.</summary>
     public class LevelC1M05Autoplay : C2TAutoplay
     {
         public const string Id = "Level_C1M_05_Parcel";
         public override string LevelId => Id;
 
+        /// <summary>
+        /// Axis push without C2T's sideways-drift check: out of the sideways store the box drifts a few cm across its push
+        /// line in H, so the legs here only check the distance along the axis and the last one squares it on H's axis.
+        /// </summary>
+        IEnumerator LoosePush(Vector3 axis, Vector3 center)
+        {
+            if (Passed == false) yield break;
+            yield return Go(ObjectPushRobot.PushStance(m_Motor, Box, axis));
+            if (Passed == false) yield break;
+            float end = Time.time + 12f;
+            try
+            {
+                while (Vector3.Dot(center - Box.transform.position, axis) > 0.065f && Time.time < end)
+                {
+                    float angle = TurnToward(axis);
+                    m_Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
+                    yield return null;
+                }
+            }
+            finally { m_Motor.ClearInput(); }
+            yield return Wait(0.4f);
+            Check(Box.IsGrounded && Mathf.Abs(Vector3.Dot(center - Box.transform.position, axis)) < 0.15f,
+                $"push along {axis} to {center}; actual {Box.transform.position}");
+        }
+
         protected override IEnumerator Run()
         {
             yield return Wait(0.5f);
-            Step("1. H -> S; go around Box_01 to its south side");
+            Step("1. H -> S: S lies on its side (its floor is the glass H's south window looks at); the box is on that floor");
             yield return Cross("Socket_H_store", "Room_S");
-            yield return Go(new Vector3(1.5f, 0f, -12f));
-            yield return Go(new Vector3(1.5f, 0f, -15.1f));
-            yield return Go(new Vector3(0f, 0f, -15.1f));
-            if (Passed == false) yield break;
-            Step("2. Send the box north into H, follow (the follow nudges it clear)");
+            if (Passed == false || !Check(Vector3.Dot(m_Motor.Up, Vector3.back) > 0.99f, $"in S 'up' is world -Z (up {m_Motor.Up})")) yield break;
+            Step("2. Get behind the box and push it out of S's door: it comes out of H's south door upright; follow");
+            yield return C2AAutoplay.ApproachBox(m_Motor, m_Camera, Box, Vector3.right, (ok, why) => { if (!ok) Check(false, why); });
             yield return Send("Socket_S_store", "Room_H");
             if (Passed == false) yield break;
-            int nudges = Box.NudgeCount;
+            yield return Until(() => Box.IsGrounded, 3f);
+            if (!Check(Box.IsGrounded && Mathf.Abs(Box.transform.position.y - 0.5f) < 0.05f, $"box upright on H's floor ({Box.transform.position})")) yield break;
             yield return Cross("Socket_S_store", "Room_H");
-            if (Passed == false || !Check(Box.NudgeCount == nudges + 1, "player follow nudged the box")) yield break;
-            yield return PushTo(Vector3.forward, new Vector3(0f, 0.5f, 1.5f));
             if (Passed == false) yield break;
+            // It lands where it left S's door, half a metre west of H's axis: up the middle, then square it on H's axis
+            // (K's plate needs it there).
+            yield return LoosePush(Vector3.forward, new Vector3(Box.transform.position.x, 0.5f, 1.5f));
+            for (int i = 0; i < 3 && Passed != false && Mathf.Abs(Box.transform.position.x) > 0.06f; i++)
+                yield return LoosePush(Box.transform.position.x < 0f ? Vector3.right : Vector3.left,
+                    new Vector3(0f, 0.5f, Box.transform.position.z));
+            if (Passed == false || !Check(Mathf.Abs(Box.transform.position.x) < 0.08f && Mathf.Abs(Box.transform.position.z - 1.5f) < 0.3f,
+                    $"box on H's axis north of the middle ({Box.transform.position})")) yield break;
             Step("3. Discover K_r and X_r through H's windows; connect H_r -> K_r");
             yield return See(new Vector3(-3.64f, 0f, -1.64f), "Socket_K_r");
             yield return See(new Vector3(-3.14f, 0f, -3.64f), "Socket_X_r");
@@ -45,7 +75,7 @@ namespace NullSpace.Puzzles
             yield return Go(new Vector3(0f, 0f, 0f));
             yield return Send("Socket_H_r", "Room_K");
             if (Passed == false) yield break;
-            nudges = Box.NudgeCount;
+            int nudges = Box.NudgeCount;
             yield return Cross("Socket_H_r", "Room_K");
             if (Passed == false || !Check(Box.NudgeCount == nudges + 1, "follow nudged box out of K_r")) yield break;
             yield return PushTo(Vector3.back, new Vector3(-12f, 0.5f, 0.5f));

@@ -59,11 +59,11 @@ namespace NullSpace.Tests.PlayMode
             yield return LoadMenu();
             Assert.IsFalse(MainMenu.ContinueAvailable, "fresh save: no Continue");
             Assert.IsTrue(MainMenu.IsUnlocked("Level_01_Entry"));
-            Assert.IsFalse(MainMenu.IsUnlocked("Level_02_Rotation"));
+            Assert.IsFalse(MainMenu.IsUnlocked("Level_C1M_02_ShedHall"));
             Assert.IsFalse(MainMenu.ChooseLevel("Level_03_Connection"), "locked levels cannot be opened");
 
             MainMenu.ChooseNewGame();
-            var autoplayLevels = new[] { "Level_01_Entry", "Level_02_Rotation", "Level_03_Connection" };
+            var autoplayLevels = new[] { "Level_01_Entry", "Level_C1M_02_ShedHall", "Level_02_Rotation", "Level_03_Connection" };
             // Keep 01–03 autoplay and 04's established keyboard route; Level05PlayTests covers the 05 → 06 handoff.
             AutoplaySession session = AutoplaySession.Begin(autoplayLevels, startFromMenu: false, freshProgress: false);
             yield return WaitUntil(() => session.Passed.HasValue, 300f);
@@ -72,7 +72,7 @@ namespace NullSpace.Tests.PlayMode
             Object.Destroy(session.gameObject);
             yield return ExpectAdvanceTo("Level_04_Gravity");
             yield return RunMainSolution(loadScene: false);
-            yield return ExpectAdvanceTo("Level_05_Recursion");
+            yield return ExpectAdvanceTo("Level_C1M_05_Parcel");
             Assert.IsFalse(Menu.CompleteScreenVisible, "05 is playing, not completed");
 
             // "Quit and relaunch": drop the in-memory progress, back to the menu, which reads the file.
@@ -81,21 +81,21 @@ namespace NullSpace.Tests.PlayMode
             yield return null;
             GameProgress.Reload();
             Assert.IsTrue(MainMenu.ContinueAvailable);
-            Assert.AreEqual("Level_05_Recursion", MainMenu.ContinueLevel);
-            StringAssert.Contains("THE RECURSION", MainMenu.ContinueText);
+            Assert.AreEqual("Level_C1M_05_Parcel", MainMenu.ContinueLevel);
+            StringAssert.Contains("PARCEL", MainMenu.ContinueText);
             foreach (string level in LevelSequence.Levels)
             {
                 int index = LevelSequence.IndexOf(level);
-                int current = LevelSequence.IndexOf("Level_05_Recursion");
+                int current = LevelSequence.IndexOf("Level_C1M_05_Parcel");
                 Assert.AreEqual(index <= current, MainMenu.IsUnlocked(level), $"{level} in level select");
                 bool completed = index < current;
                 Assert.AreEqual(completed, GameProgress.Current.IsCompleted(level), level);
                 if (completed) Assert.Greater(GameProgress.Current.Record(level).bestSeconds, 0f, "best time recorded");
             }
-            Assert.IsFalse(MainMenu.IsUnlocked("Level_06_Outside"), "06 stays locked until 05 is completed");
+            Assert.IsFalse(MainMenu.IsUnlocked("Level_06_Outside"), "06 stays locked");
             MainMenu.ChooseContinue();
-            yield return WaitUntil(() => ActiveScene == "Level_05_Recursion", 5f);
-            Assert.AreEqual("Level_05_Recursion", ActiveScene);
+            yield return WaitUntil(() => ActiveScene == "Level_C1M_05_Parcel", 5f);
+            Assert.AreEqual("Level_C1M_05_Parcel", ActiveScene);
         }
 
         [UnityTest]
@@ -113,8 +113,8 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitUntil(() => session.Passed.HasValue, 120f);
             Assert.IsTrue(session.Passed == true, session.FailReason);
             Object.Destroy(session.gameObject);
-            yield return WaitUntil(() => ActiveScene == "Level_02_Rotation" && Puzzle != null, 8f);
-            Assert.AreEqual("Level_02_Rotation", ActiveScene, "01 complete -> 02");
+            yield return WaitUntil(() => ActiveScene == "Level_C1M_02_ShedHall" && Puzzle != null, 8f);
+            Assert.AreEqual("Level_C1M_02_ShedHall", ActiveScene, "01 complete -> 1-02 BIGGER INSIDE");
             yield return WaitSeconds(0.5f);
 
             // Quit from the pause menu to the main menu (as good as quitting the app: the save is already on disk).
@@ -129,15 +129,15 @@ namespace NullSpace.Tests.PlayMode
 
             GameProgress.Reload();
             yield return LoadMenu();
-            Assert.AreEqual("Level_02_Rotation", MainMenu.ContinueLevel);
+            Assert.AreEqual("Level_C1M_02_ShedHall", MainMenu.ContinueLevel);
             Assert.IsTrue(MainMenu.IsUnlocked("Level_01_Entry"));
-            Assert.IsTrue(MainMenu.IsUnlocked("Level_02_Rotation"));
+            Assert.IsTrue(MainMenu.IsUnlocked("Level_C1M_02_ShedHall"));
             Assert.IsFalse(MainMenu.IsUnlocked("Level_03_Connection"));
             MainMenu.ShowLevelSelect(true);
             Assert.IsTrue(MainMenu.LevelSelectOpen);
             MainMenu.ChooseContinue();
-            yield return WaitUntil(() => ActiveScene == "Level_02_Rotation" && Puzzle != null, 5f);
-            Assert.AreEqual("Level_02_Rotation", ActiveScene);
+            yield return WaitUntil(() => ActiveScene == "Level_C1M_02_ShedHall" && Puzzle != null, 5f);
+            Assert.AreEqual("Level_C1M_02_ShedHall", ActiveScene);
             yield return null;
             Assert.IsTrue(Puzzle.FadingIn || Puzzle.FadeAlpha > 0f, "levels opened from the menu fade in");
         }

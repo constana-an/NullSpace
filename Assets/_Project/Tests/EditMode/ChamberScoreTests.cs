@@ -24,7 +24,7 @@ namespace NullSpace.Tests.EditMode
         {
             Dictionary<string, LevelAudioMood> table = Shipped();
             string[] levels = ChapterLevels("ch1", "ch3").ToArray();
-            Assert.AreEqual(12 + 12, levels.Length, "chapter table changed: add / remove the mood rows too");
+            Assert.AreEqual(16 + 12, levels.Length, "chapter table changed: add / remove the mood rows too");
             foreach (string level in levels)
             {
                 Assert.IsTrue(table.ContainsKey(level), level + " has no LevelAudioMoods entry");

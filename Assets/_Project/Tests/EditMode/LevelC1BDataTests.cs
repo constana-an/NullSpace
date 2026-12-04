@@ -133,8 +133,9 @@ namespace NullSpace.Tests.EditMode
             {
                 ChapterInfo chapter = Chapters.ById("ch1");
                 Assert.IsTrue(chapter.HasStructure);
-                CollectionAssert.AreEqual(new[] { "Level_01_Entry", "Level_02_Rotation", "Level_03_Connection",
-                    "Level_04_Gravity", "Level_C1M_05_Parcel", "Level_05_Recursion" }, chapter.Teaching);
+                CollectionAssert.AreEqual(new[] { "Level_01_Entry", "Level_C1M_02_ShedHall", "Level_02_Rotation", "Level_03_Connection",
+                    "Level_04_Gravity", "Level_C1M_05_Parcel", "Level_C1M_07_WayBack", "Level_05_Recursion",
+                    "Level_C1M_09_Penrose" }, chapter.Teaching);
                 CollectionAssert.AreEqual(new[] { "w_a", "w_b", "w_c" }, chapter.Wings.Select(w => w.Id));
                 WingInfo wing = chapter.Wings.Single(w => w.Id == "w_a");
                 Assert.AreEqual("A", wing.Letter);
@@ -142,7 +143,7 @@ namespace NullSpace.Tests.EditMode
                 Assert.AreEqual("wing.ch1.a.subtitle", wing.SubtitleKey);
                 CollectionAssert.AreEqual(new[] { B1, A2 }, wing.Levels);
                 CollectionAssert.AreEqual(new[] { "Level_C1M_B1_Dump", "Level_C2_B2_TwoTurns" }, chapter.Wings[1].Levels);
-                CollectionAssert.AreEqual(new[] { "Level_C1M_C1_Conveyor" }, chapter.Wings[2].Levels);
+                CollectionAssert.AreEqual(new[] { "Level_C1M_C1_Conveyor", "Level_C1M_C2_ThreeCorners" }, chapter.Wings[2].Levels);
                 Assert.AreEqual(2, chapter.WingsRequired);
                 Assert.AreEqual("Level_06_Outside", chapter.Finale);
                 Assert.IsNull(Chapters.Of(B2), "THE RELAY left the chapter table (file kept)");
@@ -155,8 +156,11 @@ namespace NullSpace.Tests.EditMode
                 Assert.AreEqual(A2, Chapters.NextLevel(B1));
                 Assert.IsNull(Chapters.NextLevel(A2));
                 Assert.IsTrue(Chapters.NeedsWingSelect(A2));
-                Assert.AreEqual("1-05", LevelSequence.DisplayNumber("Level_C1M_05_Parcel"));
-                Assert.AreEqual("1-06", LevelSequence.DisplayNumber("Level_05_Recursion"));
+                Assert.AreEqual("1-02", LevelSequence.DisplayNumber("Level_C1M_02_ShedHall"));
+                Assert.AreEqual("1-06", LevelSequence.DisplayNumber("Level_C1M_05_Parcel"));
+                Assert.AreEqual("1-08", LevelSequence.DisplayNumber("Level_05_Recursion"));
+                Assert.AreEqual("1-09", LevelSequence.DisplayNumber("Level_C1M_09_Penrose"));
+                Assert.AreEqual("1-C2", LevelSequence.DisplayNumber("Level_C1M_C2_ThreeCorners"));
                 Assert.AreEqual("1-A1", LevelSequence.DisplayNumber(B1));
                 Assert.AreEqual("1-A2", LevelSequence.DisplayNumber(A2));
                 Assert.AreEqual("1-C1", LevelSequence.DisplayNumber("Level_C1M_C1_Conveyor"));

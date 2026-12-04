@@ -209,13 +209,24 @@ namespace NullSpace.Tests.EditMode
             CollectionAssert.DoesNotContain(hidden, "Socket_A_02", "red doors keep their link line");
         }
 
+        static readonly string[] ImpossibleLevels =
+            { "Level_C1M_02_ShedHall", "Level_C1M_07_WayBack", "Level_C1M_09_Penrose", "Level_C1M_C2_ThreeCorners" };
+
+        [Test]
+        public void HideFixedDoorLinks_OnForTheChapterOneImpossibleLevels()
+        {
+            foreach (string id in ImpossibleLevels)
+                Assert.IsTrue(LevelLayout.FromJson(File.ReadAllText(Path.Combine(LevelsFolder, id + ".json"))).hideFixedDoorLinks,
+                    id + ": the scanner must not give the trick away");
+        }
+
         [Test]
         public void HideFixedDoorLinks_DefaultsOff_ForEveryOtherLevel()
         {
             foreach (string path in Directory.GetFiles(LevelsFolder, "*.json"))
             {
                 string id = Path.GetFileNameWithoutExtension(path);
-                if (id.StartsWith("Sandbox_Impossible_")) continue;
+                if (id.StartsWith("Sandbox_Impossible_") || System.Array.IndexOf(ImpossibleLevels, id) >= 0) continue; // the impossible-space levels of chapter 1 (2026-12-04)
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 Assert.IsFalse(level.hideFixedDoorLinks, id);
                 Assert.IsEmpty(DoorNameplate.HiddenLinkSockets(level), id);

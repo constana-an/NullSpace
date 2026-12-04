@@ -115,6 +115,58 @@
       "musicGain": 0.46
     },
     {
+      "levelId": "Level_C1M_02_ShedHall",
+      "droneGain": 0.44,
+      "droneHz": 50,
+      "windGain": 0.2,
+      "windCutoffHz": 500,
+      "musicKey": "D",
+      "musicMode": "lydian",
+      "musicTempo": 62,
+      "musicInstruments": "piano+marimba+cello",
+      "musicDensity": 0.3,
+      "musicGain": 0.46
+    },
+    {
+      "levelId": "Level_C1M_07_WayBack",
+      "droneGain": 0.44,
+      "droneHz": 50,
+      "windGain": 0.2,
+      "windCutoffHz": 500,
+      "musicKey": "A",
+      "musicMode": "dorian",
+      "musicTempo": 66,
+      "musicInstruments": "marimba+clarinet+cello",
+      "musicDensity": 0.4,
+      "musicGain": 0.46
+    },
+    {
+      "levelId": "Level_C1M_09_Penrose",
+      "droneGain": 0.44,
+      "droneHz": 50,
+      "windGain": 0.2,
+      "windCutoffHz": 500,
+      "musicKey": "E",
+      "musicMode": "mixolydian",
+      "musicTempo": 64,
+      "musicInstruments": "pizz+marimba+cello",
+      "musicDensity": 0.4,
+      "musicGain": 0.46
+    },
+    {
+      "levelId": "Level_C1M_C2_ThreeCorners",
+      "droneGain": 0.44,
+      "droneHz": 50,
+      "windGain": 0.2,
+      "windCutoffHz": 500,
+      "musicKey": "F",
+      "musicMode": "major",
+      "musicTempo": 68,
+      "musicInstruments": "marimba+piano+cello",
+      "musicDensity": 0.4,
+      "musicGain": 0.46
+    },
+    {
       "levelId": "Level_C2_T2_Chute",
       "droneGain": 0.44,
       "droneHz": 50,

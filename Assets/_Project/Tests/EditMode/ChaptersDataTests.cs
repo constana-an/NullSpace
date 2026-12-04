@@ -143,7 +143,7 @@ namespace NullSpace.Tests.EditMode
             CollectionAssert.AreEqual(Chapters.All.Where(c => c.IsPlayable).SelectMany(c => c.Levels), LevelSequence.Levels);
             Assert.AreEqual(LevelSequence.Levels.Count, LevelSequence.Levels.Distinct().Count());
             Assert.IsTrue(table["ch1"].IsPlayable);
-            Assert.AreEqual(12, table["ch1"].Levels.Count, "merged chapter 1: teaching 6, wings 2 + 2 + 1, finale");
+            Assert.AreEqual(16, table["ch1"].Levels.Count, "merged chapter 1 (Impossible_Spaces §6.1): teaching 9, wings 2 + 2 + 2, finale");
             Assert.AreEqual(2, table["ch1"].WingsRequired);
             Assert.AreEqual(2, Chapters.NumberOf(table["ch3"]), "the comic chapter is shown as chapter 2");
             // ch3 published 2026-11-13 as a linear list; structured 2026-11-14 once its finale F1-F3 existed

@@ -20,7 +20,8 @@ namespace NullSpace.Tests.EditMode
         static readonly string[] ExpectedIds =
         {
             "Level_02_Rotation", "Level_03_Connection", "Level_04_Gravity",
-            "Level_05_Recursion", "Level_06_Outside"
+            "Level_05_Recursion", "Level_06_Outside",
+            "Level_C1M_02_ShedHall", // 2026-12-04: the yard of #1 + #18 is daylight outdoors
         };
 
         static readonly FieldInfo[] StyleFields = typeof(LevelStyleSettings)
@@ -115,7 +116,7 @@ namespace NullSpace.Tests.EditMode
             Assert.IsTrue(File.Exists(LevelMoods.DefaultPath), "Missing shipped visual mood table");
             Dictionary<string, LevelMood> parsed = ShippedTable();
             Dictionary<string, LevelMood> loaded = LevelMoods.Load();
-            Assert.AreEqual(5, parsed.Count);
+            Assert.AreEqual(ExpectedIds.Length, parsed.Count);
             CollectionAssert.AreEquivalent(ExpectedIds, parsed.Keys);
             CollectionAssert.AreEquivalent(parsed.Keys, loaded.Keys);
             foreach (string id in ExpectedIds)

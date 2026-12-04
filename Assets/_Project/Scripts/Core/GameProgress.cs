@@ -255,6 +255,8 @@ namespace NullSpace.Core
         /// <summary>The old chapter 2 id; completing it implies the (old) chapter 1, now the merged chapter.</summary>
         internal const string MergedChapterOldId = "ch2";
         internal const string MergedChapterId = "ch1";
+        /// <summary>The merged chapter's finale (06): only its record is grandfathered (not any chapter called ch1, e.g. test tables).</summary>
+        internal const string MergedFinaleId = "Level_06_Outside";
 
         static void MigrateChapterMerge(Data data)
         {
@@ -347,7 +349,8 @@ namespace NullSpace.Core
             // The merged chapter's finale, once reached, stays enterable: chapter 1 saves from before the 1 + 2 merge
             // reached 06 with one wing; the merged chapter asks for two (Ch1_Redo_Proposal §1.2). Scoped to that
             // chapter: elsewhere a record alone never opens a finale (ChaptersV2Tests multi-finale gate).
-            if (chapter.Id == MergedChapterId && Chapters.ById(MergedChapterOldId) == null && Record(chapter.Finale) != null)
+            if (chapter.Id == MergedChapterId && chapter.Finale == MergedFinaleId && Chapters.ById(MergedChapterOldId) == null
+                && Record(chapter.Finale) != null)
                 return true;
             if (chapter.Wings.Count == 0 || chapter.WingsRequired == 0)
                 return chapter.Teaching.Count > 0 && IsCompleted(chapter.Teaching[chapter.Teaching.Count - 1]);

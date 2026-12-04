@@ -86,6 +86,14 @@
           "width": 3.6,
           "height": 3,
           "frameThickness": 0.1
+        },
+        {
+          "wall": "South",
+          "offset": 2.6,
+          "elevation": 0.6,
+          "width": 2.2,
+          "height": 2.4,
+          "frameThickness": 0.1
         }
       ],
       "fixtures": []
@@ -93,34 +101,45 @@
     {
       "roomId": "Room_S",
       "position": {
-        "x": 0,
-        "y": 0,
-        "z": -14
+        "x": 5.5,
+        "y": -0.2,
+        "z": -7.5
       },
       "size": {
-        "x": 8,
-        "y": 4,
-        "z": 8
+        "x": 10.0,
+        "y": 4.4,
+        "z": 4.0
       },
       "wallThickness": 0.25,
       "ceiling": true,
       "gravity": {
-        "x": 0,
-        "y": -1,
-        "z": 0
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
       },
       "doors": [
         {
           "socketId": "Socket_S_store",
-          "wall": "North",
-          "offset": 0,
+          "wall": "East",
+          "offset": 0.9,
+          "elevation": 1.1,
+          "up": "South",
           "width": 2.2,
           "height": 2.2,
           "frameThickness": 0.15,
           "kind": "Fixed"
         }
       ],
-      "windows": [],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": -2.9,
+          "elevation": 0.8,
+          "width": 2.2,
+          "height": 2.4,
+          "frameThickness": 0.0
+        }
+      ],
       "fixtures": []
     },
     {
@@ -241,9 +260,9 @@
       "type": "Box",
       "roomId": "Room_S",
       "position": {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "x": -2.9,
+        "y": 2.2,
+        "z": 1.5
       },
       "size": 1
     }

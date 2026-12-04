@@ -31,9 +31,24 @@
       "source": "autoplay"
     },
     {
+      "levelId": "Level_C1M_02_ShedHall",
+      "parMoves": 0,
+      "source": "solver"
+    },
+    {
       "levelId": "Level_C1M_05_Parcel",
       "parMoves": 2,
       "source": "solver"
+    },
+    {
+      "levelId": "Level_C1M_07_WayBack",
+      "parMoves": 0,
+      "source": "autoplay"
+    },
+    {
+      "levelId": "Level_C1M_09_Penrose",
+      "parMoves": 0,
+      "source": "autoplay"
     },
     {
       "levelId": "Level_C1M_A2_BoxOnly",
@@ -49,6 +64,11 @@
       "levelId": "Level_C1M_C1_Conveyor",
       "parMoves": 2,
       "source": "solver"
+    },
+    {
+      "levelId": "Level_C1M_C2_ThreeCorners",
+      "parMoves": 0,
+      "source": "autoplay"
     },
     {
       "levelId": "Level_C1_B1_BurnTheBridge",

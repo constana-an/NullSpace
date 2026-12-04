@@ -45,7 +45,7 @@ namespace NullSpace.Tests.EditMode
             List<ArtLevelNumeral.Entry> table = ArtLevelNumeral.Load();
             Assert.IsNotEmpty(overrides);
             Assert.AreEqual("05", baseTable.Single(e => e.levelId == "Level_05_Recursion").text);
-            Assert.AreEqual("06", table.Single(e => e.levelId == "Level_05_Recursion").text, "05 RECURSION is shown as 1-06");
+            Assert.AreEqual("08", table.Single(e => e.levelId == "Level_05_Recursion").text, "05 RECURSION is shown as 1-08 (16-level chapter)");
             Assert.AreEqual("F", table.Single(e => e.levelId == "Level_06_Outside").text);
             Assert.IsTrue(table.Any(e => e.levelId == "Level_C1M_05_Parcel"));
             Assert.AreEqual(table.Count, table.Select(e => e.levelId).Distinct().Count());

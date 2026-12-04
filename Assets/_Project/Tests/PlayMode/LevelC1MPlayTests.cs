@@ -97,6 +97,23 @@ namespace NullSpace.Tests.PlayMode
         [UnityTest, Timeout(900000)]
         public IEnumerator Main_StoreToHub_KPlate_ReplaceWithX_GoalCompletes() { yield return MainRun(); }
 
+        /// <summary>Impossible space #3 (Impossible_Spaces_v0.1 §3, §6.1): S lies on its side behind H's south window.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator SidewaysStore_BoxRestsOnTheGlass_TheRoomIsLevelInside()
+        {
+            yield return LoadAndSettle();
+            MovableBody box = Body("Box_01");
+            yield return WaitUntil(() => box.IsGrounded, 3f);
+            Assert.IsTrue(box.IsGrounded, $"the box rests on S's floor = the glass facing H ({box.transform.position})");
+            Assert.AreEqual(-6.0f, box.transform.position.z, 0.15f, "on the glass (S's north wall, z = -5.5)");
+            Assert.Greater(box.transform.position.y, 1.2f, "seen from H it hangs in mid-air");
+            int seamless = Traversal.SeamlessPassCount;
+            yield return Cross("Socket_H_store", "Room_S");
+            Assert.AreEqual(seamless + 1, Traversal.SeamlessPassCount, "gravity-compatible door: no veil");
+            Assert.Greater(Vector3.Dot(Motor.Up, Vector3.back), 0.99f, "in S 'up' is world -Z");
+            Assert.AreEqual(-5.5f, Motor.FeetPosition.z, 0.05f, "standing on the glass floor");
+        }
+
         [UnityTest, Timeout(900000)]
         public IEnumerator WrongRoute_ConnectHubToExitBeforePlate_ExitOffline_ResetRestoresBoxInStore()
         {
