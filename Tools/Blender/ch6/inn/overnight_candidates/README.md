@@ -27,6 +27,8 @@
 
 优先试装与放置约束见[选用建议](SELECTION.md)；来源与许可见[外部原件清单](PROVENANCE.md)。[资产速查表](ASSET_INVENTORY.csv)集中列出实际 FBX 回读尺寸、面数、提示与 Blender 文件校验值。
 
+要直接上手，先看[候选交接与复验](CANDIDATE_HANDOFF.md)。
+
 ## 看组合
 先看[17 组展台速览](gallery/SnowInnOverview.jpg)，无需打开 Blender。速览来自实际 Cycles 渲染，不是正式关卡截屏。
 
