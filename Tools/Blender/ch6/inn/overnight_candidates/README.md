@@ -15,7 +15,7 @@
 | [10：雪地细节](batch10/README.md) | 低枯草、贴地墙脚冻土 |
 | [11：屋檐雨链](batch11/README.md) | 无光雨链，窄氧化金属杯 |
 
-优先试装与放置约束见[选用建议](SELECTION.md)；来源与许可见[外部原件清单](PROVENANCE.md)。
+优先试装与放置约束见[选用建议](SELECTION.md)；来源与许可见[外部原件清单](PROVENANCE.md)。[资产速查表](ASSET_INVENTORY.csv)集中列出实际 FBX 回读尺寸、面数、提示与 Blender 文件校验值。
 
 ## 看组合
 打开 [SnowInnCandidateGallery.blend](gallery/SnowInnCandidateGallery.blend)，在 Blender 场景下拉列表切换。每个展示模型都是本地副本，独立源没有被改写。高分辨率单件检查见各批记录。前十批 20 件候选可在七组展台里查看；雨链见第 11 批单件图。墙、底座和灯都是仅供展示的辅助元素。
