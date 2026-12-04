@@ -1,0 +1,243 @@
+[
+  {
+    "asset": "SM_Art_CourtyardTower_120x400",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 2620,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -0.6,
+        -0.6,
+        -0.0
+      ],
+      [
+        0.6,
+        0.6,
+        4.0
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Replace the visible Yard_Tower block in Sandbox_Impossible_04. Pivot at ground center. Envelope 1.2 x 1.2 x 4 m. Model front (-Y in Blender) is the round symbol. Vertical bars, horizontal bars and diagonal identify the other three faces.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Art_CollapsedCorridor_Wall",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 1324,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -1.46816,
+        -1.7856,
+        -0.0
+      ],
+      [
+        1.46778,
+        1.5696,
+        2.15475
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Visible replacement for Rubble_1 in Room_S, Sandbox_Impossible_04. Center-bottom pivot. Fits within 3 x 3.6 x 2.2 m fixture envelope.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Art_CollapsedCorridor_Slabs",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 1044,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -1.07437,
+        -1.1904,
+        -0.0
+      ],
+      [
+        1.09939,
+        1.0464,
+        0.95625
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Visible replacement for Rubble_2 in Room_S, Sandbox_Impossible_04. Center-bottom pivot. Fits within 2.4 x 2.4 x 1.2 m fixture envelope.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Art_CollapsedCorridor_Fragment",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 776,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -0.76242,
+        -0.7936,
+        -0.0
+      ],
+      [
+        0.76174,
+        0.6976,
+        0.59112
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Visible replacement for Rubble_3 in Room_S, Sandbox_Impossible_04. Center-bottom pivot. Fits within 1.6 x 1.6 x 1.0 m fixture envelope.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Art_PenroseStepFascia_400x150",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 256,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -1.998,
+        -0.016,
+        -1.495
+      ],
+      [
+        1.998,
+        0.242,
+        0.0
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Pivot at upper tread nosing, centered across the corridor. Repeat on east edges of Ledge_1/2/3 in Sandbox_Impossible_02, facing down each drop. Top remains flush and the 1.5 m physical gap is unchanged.",
+    "qa_warnings": [
+      "asset lowest point z=-1.495 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_Art_WayBackDoorCasing_220",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 300,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -1.425,
+        -0.163,
+        -0.0
+      ],
+      [
+        1.425,
+        0.163,
+        2.51
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Pivot at socket floor center. Identical two faces. Use on both the linked door and the normal gap in Sandbox_Impossible_05. Keep membrane/trigger and hide matching stock spatial frame renderers if needed. No sill.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Ch5_MoonWellGrate_100",
+    "pack": "Chapter 5 - To Newton",
+    "triangles": 852,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -0.5,
+        -0.5,
+        -0.163
+      ],
+      [
+        0.5,
+        0.5,
+        0.0
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Well_HD H1 grate. Center pivot at the top of the walkable slab at Unity world (-6.6,-9,14.6), Room_H1 local (-6.6,0,14.6). 1 x 1 m. MoonWellLightCue is a separately exported renderer; recolor when the well lights.",
+    "qa_warnings": [
+      "asset lowest point z=-0.163 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_Ch5_MoonWellOutlet_100",
+    "pack": "Chapter 5 - To Newton",
+    "triangles": 96,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -0.8069,
+        -0.74666,
+        -0.091
+      ],
+      [
+        0.682,
+        0.682,
+        0.241
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Well_D2 ceiling trim. Pivot at lower ceiling mouth center, Unity world (-5.49,-11,13.99), Room_D2 local (-5.49,9,13.99). Preserve the modeled diagonal by aligning Blender -Y to Unity +Z. The part holds no beam emitter or collider.",
+    "qa_warnings": [
+      "asset lowest point z=-0.091 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_FloatDeck_260",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 2808,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -1.3,
+        -1.25,
+        -0.0
+      ],
+      [
+        1.3,
+        1.25,
+        0.9
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Replacement render mesh for Float_B, bottom-center pivot. Full envelope 2.6 wide x 2.5 deep x 0.9 m high. Existing platform collider, stops and ice/water logic drive it.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_BoxReceivingTrim_160",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 972,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -0.9,
+        -0.898,
+        -0.014
+      ],
+      [
+        0.9,
+        0.9,
+        0.082
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Floor pivot centered on Tray_LANE or Tray_BATHG. Front open to incoming box on Blender -Y. Clear room for the runtime pressure plate. Trim stays on fixture, not the moving plate.",
+    "qa_warnings": [
+      "asset lowest point z=-0.014 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_Ch5_MoonWellSeal_056",
+    "pack": "Chapter 5 - To Newton",
+    "triangles": 696,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -0.282,
+        -0.018,
+        -0.282
+      ],
+      [
+        0.282,
+        0.012,
+        0.282
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Shared crescent motif for Grate_H1, Well_D2 and the M_D instance. Origin at center of the seal; front Blender -Y. Mount flush to the chosen face. MoonDiscCue is a separate renderer for the dark/lit states. Diameter is 0.564 m, scale to fit the host geometry.",
+    "qa_warnings": [
+      "asset lowest point z=-0.282 (not resting on ground plane z=0)"
+    ]
+  }
+]

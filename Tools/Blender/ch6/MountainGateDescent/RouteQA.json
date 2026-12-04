@@ -1,0 +1,20 @@
+{
+  "validTreadSurfaceRays": 207,
+  "clearRaysPerFixedPortal": 121,
+  "stairRiserM": 0.18,
+  "stairTreadM": 0.38,
+  "entranceDeckAndStairWidthM": [
+    2.8,
+    2.4
+  ],
+  "pathHorizontalLengthM": 20.365,
+  "elevationDropM": 3.06,
+  "lookbackSightRaysOnInn": 24,
+  "lookbackSightTargets": 30,
+  "lookbackEyeWorldUnity": [
+    -39.06,
+    -1.41,
+    135.13
+  ],
+  "pathTopHeightsAreLocal": true
+}

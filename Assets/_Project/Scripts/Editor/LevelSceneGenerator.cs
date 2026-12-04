@@ -39,18 +39,18 @@ namespace NullSpace.EditorTools
         public static string MainMenuScenePath => $"{ScenesFolder}/{LevelSequence.MainMenuScene}.unity";
 
         [MenuItem("NULL SPACE/Generate All Level Scenes")]
-        public static void GenerateAllMenu()
-        {
-            var scenes = GenerateAll();
-            Debug.Log($"[LevelSceneGenerator] Generated {scenes.Count} scene(s): {string.Join(", ", scenes)}");
-        }
+        public static void GenerateAllMenu() => LogGenerated(GenerateAll(force: true));
 
-        /// <summary>Batch-mode entry point; exits with code 1 on failure.</summary>
+        static void LogGenerated(List<string> scenes) =>
+            Debug.Log($"[LevelSceneGenerator] Generated {scenes.Count} scene(s): {string.Join(", ", scenes)}");
+
+        /// <summary>Batch-mode entry point (verify.sh); exits with code 1 on failure. Uses <see cref="GenerateCache"/>
+        /// unless <c>NULLSPACE_GENERATE_FORCE=1</c> or <c>-forceGenerate</c>.</summary>
         public static void GenerateAllBatch()
         {
             try
             {
-                GenerateAllMenu();
+                LogGenerated(GenerateAll());
             }
             catch (Exception e)
             {
@@ -74,8 +74,24 @@ namespace NullSpace.EditorTools
             return path;
         }
 
-        public static List<string> GenerateAll()
+        /// <summary>Generates every scene, or returns the last generation's scenes when <see cref="GenerateCache"/>
+        /// says nothing it reads has changed (Build Settings are rewritten either way).</summary>
+        public static List<string> GenerateAll() => GenerateAll(force: GenerateCache.ForcedByEnvironment);
+
+        public static List<string> GenerateAll(bool force)
         {
+            if (!force && GenerateCache.TryHit(out List<string> cached))
+            {
+                Debug.Log($"[LevelSceneGenerator] cache hit: {cached.Count} scene(s) unchanged since the last generation "
+                          + $"({GenerateCache.StampPath}; {GenerateCache.ForceEnvVar}=1 forces)");
+                EditorBuildSettings.scenes = BuildOrder(cached).Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
+                // A real generation in a fresh batch process leaves a saved scene open in place of the untitled one;
+                // tests that save and restore the scene setup (ExteriorArtTests) need that, so a hit does the same.
+                if (Application.isBatchMode && !Application.isPlaying && string.IsNullOrEmpty(SceneManager.GetActiveScene().path))
+                    EditorSceneManager.OpenScene(cached[0], OpenSceneMode.Single);
+                return cached;
+            }
+            GenerateCache.Clear(); // a generation that throws half-way must not leave the old stamp standing
             ChaptersValidation.Validate(); // chapter data is config: a bad file must fail generation, never ship a fallback
             SoundBankBuilder.Build(); // S8C: the bank is checked in, but a clean clone must survive generate → test → build
             var shared = new LevelGameplayBuilder.SharedAssets
@@ -97,6 +113,7 @@ namespace NullSpace.EditorTools
 
             EditorBuildSettings.scenes = BuildOrder(generated).Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
             AssetDatabase.SaveAssets();
+            GenerateCache.Save(generated);
             return generated;
         }
 

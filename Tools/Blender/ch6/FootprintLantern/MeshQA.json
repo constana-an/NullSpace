@@ -1,0 +1,760 @@
+{
+  "LanternAssembly": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "Toro_OctagonalGranite: ~97.38% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Toro_SteppedGraniteRoof: ~96.62% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Toro_SnowInRoofLedge: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Toro_OpenFireboxStoneCorners: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Toro_FireboxStoneHeader: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Toro_AmberGlassAndCore: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Toro_FrontBellHanger: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Toro_ClapperPullCord: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Toro_ClapperPullCord: 8 n-gons",
+      "Toro_IndigoPullLoop: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Toro_IndigoPullLoop: 2 n-gons"
+    ],
+    "ground_z": 0.004,
+    "zfighting": [],
+    "floating": [],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "Toro_OctagonalGranite": {
+        "verts": 162,
+        "faces": 168,
+        "tris": 320,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 5,
+        "uv_maps": 1,
+        "uv_oob_pct": 59.15,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 97.38,
+        "uv_coverage_pct": 6.3
+      },
+      "Toro_SteppedGraniteRoof": {
+        "verts": 106,
+        "faces": 112,
+        "tris": 208,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 5,
+        "uv_maps": 1,
+        "uv_oob_pct": 64.81,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 96.62,
+        "uv_coverage_pct": 4.9
+      },
+      "Toro_SnowInRoofLedge": {
+        "verts": 50,
+        "faces": 56,
+        "tris": 96,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 69.23,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 3.1
+      },
+      "Toro_OpenFireboxStoneCorners": {
+        "verts": 288,
+        "faces": 312,
+        "tris": 528,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 12,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 3,
+        "uv_maps": 1,
+        "uv_oob_pct": 58.33,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 1.8
+      },
+      "Toro_FireboxStoneHeader": {
+        "verts": 72,
+        "faces": 78,
+        "tris": 132,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 3,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 58.33,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 3.0
+      },
+      "Toro_AmberGlassAndCore": {
+        "verts": 72,
+        "faces": 78,
+        "tris": 132,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 3,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 3,
+        "uv_maps": 1,
+        "uv_oob_pct": 58.33,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 1.4
+      },
+      "Toro_FrontBellHanger": {
+        "verts": 96,
+        "faces": 104,
+        "tris": 176,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 4,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 3,
+        "uv_maps": 1,
+        "uv_oob_pct": 33.33,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 1.0
+      },
+      "Toro_TopEye": {
+        "verts": 20,
+        "faces": 26,
+        "tris": 36,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 1.1
+      },
+      "Toro_SuspensionCollar": {
+        "verts": 144,
+        "faces": 164,
+        "tris": 284,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 2.9
+      },
+      "Toro_HollowBronzeBell": {
+        "verts": 560,
+        "faces": 560,
+        "tris": 1120,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 3,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 36.1
+      },
+      "Toro_ClapperSpindle": {
+        "verts": 144,
+        "faces": 164,
+        "tris": 284,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 2.5
+      },
+      "Toro_BellClapper": {
+        "verts": 144,
+        "faces": 164,
+        "tris": 284,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 2.4
+      },
+      "Toro_ClapperPullCord": {
+        "verts": 132,
+        "faces": 94,
+        "tris": 248,
+        "ngons": 8,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 4,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 91.74,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Toro_IndigoPullLoop": {
+        "verts": 612,
+        "faces": 602,
+        "tris": 1220,
+        "ngons": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 2,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 3,
+        "uv_maps": 1,
+        "uv_oob_pct": 98.27,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 0.0
+      }
+    }
+  },
+  "StartCircle": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "Toro_FootprintStartStoneMarkers: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "ground_z": -0.002,
+    "zfighting": [],
+    "floating": [
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          1.493,
+          0.147,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          1.435,
+          0.435,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          1.323,
+          0.707,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          1.16,
+          0.952,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          0.952,
+          1.16,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          0.707,
+          1.323,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          0.435,
+          1.435,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          0.147,
+          1.493,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -0.435,
+          1.435,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -0.707,
+          1.323,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -0.952,
+          1.16,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -1.16,
+          0.952,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -1.323,
+          0.707,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -1.435,
+          0.435,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -1.493,
+          0.147,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -1.493,
+          -0.147,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -1.435,
+          -0.435,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -1.323,
+          -0.707,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -1.16,
+          -0.952,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -0.952,
+          -1.16,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -0.707,
+          -1.323,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -0.435,
+          -1.435,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          -0.147,
+          -1.493,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          0.147,
+          -1.493,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          0.435,
+          -1.435,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          0.707,
+          -1.323,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          0.952,
+          -1.16,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          1.16,
+          -0.952,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          1.323,
+          -0.707,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          1.435,
+          -0.435,
+          0.001
+        ]
+      },
+      {
+        "object": "Toro_FootprintStartStoneMarkers",
+        "island_verts": 24,
+        "center": [
+          1.493,
+          -0.147,
+          0.001
+        ]
+      }
+    ],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "Toro_FootprintStartStoneMarkers": {
+        "verts": 768,
+        "faces": 832,
+        "tris": 1408,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 32,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 83.33,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 1.1
+      }
+    },
+    "intentionalGroundMarkers": [
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [1.493, 0.147, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [1.435, 0.435, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [1.323, 0.707, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [1.16, 0.952, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [0.952, 1.16, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [0.707, 1.323, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [0.435, 1.435, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [0.147, 1.493, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-0.435, 1.435, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-0.707, 1.323, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-0.952, 1.16, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-1.16, 0.952, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-1.323, 0.707, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-1.435, 0.435, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-1.493, 0.147, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-1.493, -0.147, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-1.435, -0.435, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-1.323, -0.707, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-1.16, -0.952, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-0.952, -1.16, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-0.707, -1.323, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-0.435, -1.435, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [-0.147, -1.493, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [0.147, -1.493, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [0.435, -1.435, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [0.707, -1.323, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [0.952, -1.16, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [1.16, -0.952, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [1.323, -0.707, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [1.435, -0.435, 0.001])",
+      "floating/detached part in Toro_FootprintStartStoneMarkers (24 verts at [1.493, -0.147, 0.001])"
+    ]
+  }
+}

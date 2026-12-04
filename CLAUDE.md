@@ -26,7 +26,7 @@ v0.2 已拍板（2026-11-04，见 `GDD_v1.1_amendments.md` §8、`Documentation/
 | 平台 | macOS 优先（Universal：Intel + Apple Silicon）；Windows 构建模块已装，需在 Windows 机器实测 |
 | 版本控制 | Git + Git LFS（规则见 `.gitattributes`） |
 | UI 语言 | Vertical Slice 起**中英双语**（自有 `UiText` + `Resources/UiStrings.json` 字符串表（不用 Unity Localization）+ CJK 字体子集，设置里切换） |
-| 声音素材 | **CC0** 素材库为主（来源、作者、许可记录到 `Documentation/ThirdPartyLicenses/`；**下载前先列清单请用户确认**），程序合成作为缺省回退 |
+| 外部素材 | **可以直接下载**声音、模型、贴图、字体等，不必先问用户（2026-12-04 用户定，覆盖原「下载前先列清单请用户确认」）。条件：许可允许商用和修改（CC0 优先；CC-BY 要署名）；不用从其他游戏 / 影视里扒出来的、或没有明示许可的素材；下载当时就在 `Documentation/ThirdPartyLicenses/README.md` 登记（来源 URL、作者、许可、SHA-256、修改、使用范围）。模型原件放 `Tools/Blender/third_party/<名称>/`（LFS 入库），经 Blender 改成本章风格后再按资产流程进 Parts。声音仍可用程序合成作缺省回退 |
 
 ## 目录约定（GDD 8.1 + 补充）
 
@@ -154,18 +154,68 @@ t(){ perl -e 'alarm shift; exec @ARGV' "$@" </dev/null; }   # 用法：t 60 unit
 
 ### 一键验证（agent 首选）
 
-`Tools/verify.sh`（生成 + EditMode）、`Tools/verify.sh play`（再加 PlayMode）、`FILTER=NullSpace.Tests.PlayMode.XxxTests Tools/verify.sh play-only`。带锁（多个 agent 可同时调用，自动排队），只输出失败摘要；退出码 0 全绿 / 1 编译或生成失败 / 2 测试失败。
+**`Tools/verify.sh auto`** 是缺省命令：它按上次绿灯以来的改动，自己决定跑什么。另有 `Tools/verify.sh`（生成 + EditMode）、`play`（快档全量）、`full`（含慢档的全量）、`FILTER=… play-only`。带锁（多个 agent 可同时调用，自动排队），只输出失败摘要；退出码 0 全绿 / 1 编译或生成失败 / 2 测试失败 / 4 跑的范围不对 / 64 参数被拒。
 
-**分级测试（2026-11-09 用户要求）**：全量 `Tools/verify.sh play` 现在约 780 项。`SHARDS` 缺省 3（并行分片 `../NullSpace-shardN`），**磁盘空闲 < 15 GB 时用 `SHARDS=1`**（单进程约 37 分钟，2026-12-01）；每个分支合 main 后跑一次全量，单纯 rebase 不跑。测试里要"真实时间"用 `Core/GameClock`，强制步长（`NULLSPACE_TEST_FPS=60`）后用 `TestRunClock.Restore()` 复原。新内容仍先跑小集合：
+### 测试分级（2026-12-03 用户定，覆盖 2026-11-09 的旧表）
 
-| 改动 | 跑什么 |
+**1. 两档测试。** PlayMode 分快档和慢档 `[Exhaustive]`。慢档只在 `full`、或手动设 `EXHAUSTIVE=<类名正则>` 时跑。
+- **规则：单项 ≥ 20 s 的测试必须标 `[Exhaustive]`**（写成 `[Exhaustive] // 45 s (日期)`）。走错路线、死路、全组合矩阵这类求解器已经证明的断言也标。
+- **例外**：每关保留一个主解（方法名以 `MainSolution` 或 `Autoplay_Main` 开头），让每次 `play` 都把每关走通一遍。
+- 2026-12-03 首批打标 85 项；快档 PlayMode 合计从约 4550 s 降到约 1500 s。
+- `Tools/test_shards.py audit <xml…>` 检查这条规则，每次绿灯的 `play` / `full` 跑完会自动报告。审计按 25 s 报（和求解器、别的分片同时跑时测出的时间会偏高约 30%）；规则本身仍是 20 s。
+
+**2. 探针 / 截图类不进全量。** 不是测试的工具类，要么在**类上**标 `[Explicit]`，要么在开头用环境变量 `Assert.Ignore`。**禁止方法级 `[Explicit]`**：分片过滤器按类名点名，方法级的会每次都跑（`ZzC5IntegrationProbe` 曾每次多花 58 s）。分片计划会自动排除类级 `[Explicit]`，`audit` 会查出方法级的。
+
+**3. 分片耗时表自动更新。** `Tools/test_timings.json` 按档（`play` / `full`）分开记录，**每次绿灯运行后都会更新**（以前只在 `full` 时记，结果三周没更新，分片计划写 268 s，实际要 1300–1600 s）。不要手改这个文件。
+
+**4. 按改动选测试：`auto`。** 规则在 `Tools/test_impact.py`（文件头有说明）：
+- 改动基准：上次绿灯（`Logs/verify-last-green`），没有就用与 main 的 merge-base；可用 `BASE=` 覆盖。
+- 文档、Blender 源、求解器：不跑。
+- 只改 EditMode 测试：只跑 EditMode。
+- 改关卡 JSON / 机制代码 / 数据：EditMode + 冒烟集 + 源码里点名了它的 PlayMode 类（找不到就借一跳 Scripts 里引用它的脚本）。选中的类计划耗时超过 300 s 时，自动在这些类里分片。
+- 共享运行时（Core / Player / Spatial / Rooms、关卡流程与 Puzzle 导演、生成器、测试基础设施、asmdef、包、ProjectSettings、输入表、Chapters.json），或选中的类超过快档总时长的 60%：跑 `play`。
+- `auto` 不跑慢档。做完一章 / 一关、交给用户前，先跑一次 `EXHAUSTIVE=<该章类名正则> Tools/verify.sh auto`。
+- 新的共享运行时文件要加进 `test_impact.py` 的 `SHARED` 列表。
+
+**5. 场景生成有缓存。** `Editor/GenerateCache.cs`：输入没变时，`GenerateAll()` 直接复用上次的场景，只重写 Build Settings。以前一次 verify 要把 76 个场景生成 5 遍（verify 自己 1 遍、EditMode 预构建 1 遍、3 个分片各 1 遍）。
+- 输入：Assets 中除测试代码外的文件、ProjectSettings、包清单、Unity 版本、图形设备、`NULLSPACE_*` 环境变量。
+- **按文件内容（SHA-256）比较，不按修改时间**：EditMode 测试会原样重存约 50 个资产，按时间判断会让后面的分片全部未命中。
+- 未命中时日志里有 `[GenerateCache] miss: … first changed: <文件>`，用来查为什么老是重新生成。
+- 强制重新生成：`NULLSPACE_GENERATE_FORCE=1` 或 `-forceGenerate`。
+- 菜单项、构建、`BuildSceneGuard`、`LevelSceneFingerprint`、`verify.sh generate` 总是真生成。
+- 生成器新读了 Assets 以外的输入，要把它加进指纹。
+
+**5b. 求解器测试按改动选模块。** 以前只要有关卡 JSON 改动就跑整套（2026-12-03 实测 4.5 小时，`test_c5_night_zone_d` 一个就 62 分钟），verify 结束时还要等它。现在 `test_impact.py --solver` 这样选：
+- 任意关卡 JSON：便宜的全关检查（`test_solver / zones / portal_clearance / ch2 / ch*_check …`）。
+- 第 4 / 5 / 6 章关卡：再加该章的模块。
+- 改了某个测试模块：只跑它。改了求解器代码：全部。
+- `test_c5_night_zone_d`、`test_c5_night_crosstime` 两个巨型模块只在 `SOLVER=1` 时跑。`SOLVER=0` 一个也不跑。
+- 手动跑一部分：`cd Tools/LevelSolver && python3 run_tests.py -m '<模块正则>'`。
+
+**6. 何时跑什么。**
+
+| 时机 | 跑什么 |
 |---|---|
-| 只加关卡 JSON / 该关自己的机器人测试 | `PLAY=LevelC3A Tools/verify.sh smoke`（EditMode 全部 + 冒烟集 + 名字以该前缀开头的 PlayMode 类，约 5 分钟） |
-| 改了某个机制的代码 | 上面 + 该机制的测试类（`PLAY=` 或 `FILTER=… play-only`） |
-| 改了共享运行时（PlayerMotor、穿门、RoomGraph、关卡流程、生成器） | `Tools/verify.sh play`（全量） |
-| 里程碑（打包给用户试玩、阶段结束） | 全量 + 构建 + 构建内 `-autoplay` |
+| 开发中每一轮、提交前、分支合 main 后 | `Tools/verify.sh auto` |
+| 每天一次 | `Tools/verify.sh full`。`auto` / `play` 发现 24 h 内没有绿灯 `full`（`Logs/verify-last-full`）就打印 `DAILY FULL DUE`，看到的会话在手头工作告一段落时跑；用户也可以晚上自己跑 |
+| 一章 / 一关完成、交给用户试玩前 | `EXHAUSTIVE=<该章正则> Tools/verify.sh auto` |
+| 里程碑（打包给用户、阶段结束） | `SOLVER=1 Tools/verify.sh full` + 构建 + 构建内 `-autoplay`（求解器全套约 4.5 h，可以过夜跑） |
 
-冒烟集写在 `verify.sh` 的 `SMOKE=`；PlayMode 过滤用正则（`;` 分隔的列表会跑出 0 项）。
+- **不再「每次合 main 都跑全量」**。单纯 rebase、只改文档 / 着色器参数 / 截图后，已经绿的组不重跑。
+- 并行 subagent 各自只跑 `auto`，最后由 lead 合并后跑一次。
+
+**7. 测试淘汰。**
+- 删掉一关时，它的测试一起删（`audit` 会提示点名了不存在的关卡 JSON 的测试）。
+- 移出 `Chapters.json`、但文件保留的关卡：测试降到 `[Exhaustive]`。
+- 冻结内容的重复断言（求解器已证明、构建内 `-autoplay` 已覆盖的整链流程）：降档或删除。
+- 每个里程碑看一次 `test_shards.py slowest 20 <xml…>` 和 `audit`，处理新冒出的慢测试。
+- **删测试前列清单给用户确认**；降档不用问。
+
+**其他：**
+- 分片：`SHARDS` 缺省 3（并行分片 `../NullSpace-shardN`）；**磁盘空闲 < 15 GB 时 verify 会自动降到 1**。
+- 测试里要"真实时间"用 `Core/GameClock`；强制步长（`NULLSPACE_TEST_FPS=60`）后用 `TestRunClock.Restore()` 复原。
+- 冒烟集写在 `verify.sh` 的 `SMOKE=`；手动收窄仍可用 `PLAY=LevelC3A Tools/verify.sh smoke`。PlayMode 过滤用正则（`;` 分隔的列表会跑出 0 项）。
+- **不要在 `verify.sh` 运行时改它**：bash 是边读边执行的。
 
 ### 批处理（Editor 必须关闭；CI/验收以此为准）
 
@@ -227,7 +277,7 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **Unity 6000.3 `JsonUtility` 会给缺省的嵌套对象字段一个"全默认实例"**（永远不是 null）：可选的嵌套结构（如 `Chapters.json` 的 `structure`）要按"全默认 = 缺省"防御；要区分"缺省"和"值为 0"就别用 JsonUtility（`LevelAudioMoods` 用的是小型手写解析器）。
 - **UI Toolkit `<ui:Instance>`**：实例的 host 是一个独立的 relative 元素，默认高度 0，模板根里的 absolute 定位会解析到它身上，整个画面看起来被压扁 / 高度为 0。必须在实例上写内联 `position: absolute; left: 0; top: 0; right: 0; bottom: 0`（Settings 和 WingSelect 都这样做）。UXML 改动在 Play 模式里不会热重载；改了 UXML 后要强制重导入再重进 Play。
 - **macOS 构建的可执行文件叫 `NULL SPACE`**（productName）：命令行跑构建内 autoplay 用 `"Builds/macOS/NullSpace.app/Contents/MacOS/NULL SPACE" -batchmode -nographics -autoplay -logFile <绝对路径>`；写错名字时 `perl … exec` 静默失败、退出码 0、没有日志。`unity build` 不接受 `--` 之后的自定义参数，要传 `-buildOutput` 之类时用 `unity run … -- -executeMethod … -buildTarget OSXUniversal -buildOutput …`。
-- **`verify.sh` 的求解器测试**只在关卡数据 / 求解器有改动或 `SOLVER=1` 时跑；全量 play **不会**自动跑（以前文档这么写，但条件从没成立过，见 Issues #53）。全套 486 项约 86 分钟（2026-11-27），里程碑验收要带 `SOLVER=1` 或单独跑 `cd Tools/LevelSolver && /opt/miniconda3/bin/python3 -m unittest discover -s tests -q`。
+- **`verify.sh` 的求解器测试**只在关卡数据 / 求解器有改动或 `SOLVER=1` 时跑；`play` / `full` **不会**自动跑（Issues #53）。全套 486 项约 86 分钟（2026-11-27），里程碑验收要带 `SOLVER=1` 或单独跑 `cd Tools/LevelSolver && /opt/miniconda3/bin/python3 -m unittest discover -s tests -q`。
 - **外部试玩包发到公开仓库**时，提交作者用 GitHub noreply 邮箱（`<id>+<login>@users.noreply.github.com`），不要带出用户的真实邮箱。
 - **数据解析器的报错要点名容器**：未知键 / 重复键的异常消息必须带上所在的关卡 id / 章 id / 翼 id（先定位条目再校验键，不要先全文扫描）。
 - 生成器给 URP Lit 材质 `EnableKeyword("_EMISSION")` 在运行时不生效；需要"发光"的东西（已连接的膜、灯）用 `Universal Render Pipeline/Unlit`。
@@ -264,17 +314,18 @@ t 120 unity projects close "$PWD" --timeout 90   # 关闭 Editor（约 30 秒）
 - **构建自动通关** `-autoplay`（`PrototypeAutoplay`）：在构建里按 §4.7 主解驱动游戏组件走完全程并 Reset，Player.log 写 `[Autoplay] PASS/FAIL`，退出码 0/1。
 - v0.1 试玩包与验收（已归档）：`Documentation/Archive/v0.1/Playtest/Playtest_Kit_v0.1.md`、`Documentation/Archive/v0.1/Prototype_v0.1_Acceptance.md`；已知问题：`Documentation/Issues.md`（Issue 记在这里；仓库有 `origin`，但 Issue 不走远端）。
 
-## 当前状态（快照，2026-12-01；每次里程碑覆盖重写，不要往下追加流水账）
+## 当前状态（快照，2026-12-04；每次里程碑覆盖重写，不要往下追加流水账）
 
 - **交接（以它为准）**：先读 `Documentation/Handoff/Handoff_2026-12-01_Main.md`（main `bb77b69e`：第 4 章第二批、第 6 章 ③ 水 + ④ 修复 + 平台修复、第 6 章概念；EditMode 4155、PlayMode 全量 779 通过 / 3 跳过；审阅构建 `Builds/macOS-review-1201`）。更早的交接已移到 `Documentation/Archive/Handoff/`（只作历史）。
-- **下一步**（交接 §2–§3）：第 6 章三幕细设（用户确认）+ 大关小系统（换时段 / 彩蛋 id / 走下山）+ 美术；第 5 章试玩包 `~/Dev/NullSpace-ch6/Builds/macOS-c5p0`（worktree `NullSpace-ch6` 别删）。
-- **章节表**（`Resources/Chapters.json`）：ch1 Art_v2 8 关（教学 01–05 + B 翼 2 关 + 终章 06）；ch2 Art_v2 11 关；ch3 Comic_v2 12 关（教学 T1–T3 FOLD、翼 A 双轴 / B 光束 / C 剪、终章 F1–F3，`wingsRequired: 2`）；ch4 School_v1 单关 `Level_C4_School`（5 层 41 间房 6 区 + 操场 `Room_YARD`）；ch5 Boullee_v1 单关 `Level_C5_Monument`（6 区 + 夜线）；第 6 章（雪宿，一关三幕）只有灰盒沙盒和概念 `GDD/c6/Level_C6_Concept_v0.1.md`。用户规划：每章 6–12 关或一整关大谜题，首发至少 3 章；每章 = 教学 → 2–3 条翼 → 终章，完成任意 2 条翼解锁终章。
+- **第 6 章（2026-12-04）**：三幕细设已定（`GDD/c6/zones/Act{1,2,3}_*.md`），阶段 2 大关小系统已合 main（契约 `Architecture/Ch6_Phase2_Systems_Contract.md`：`acts` 幕表、满池结冰、`sideQuests` 彩蛋、出口支线提示、`outro: "walk"`）。**阶段 4 正式关卡 `Level_C6_SnowInn` 已生成**：由 `Tools/LevelSolver/gen_c6_snowinn.py` 把三幕草案合成（改关卡改脚本再重跑，不手改 JSON；`--check` 比对）；主线一区 MAIN + 每条支线一区，`culling` 开；与细设的偏差（POND 改有墙无顶、FLIP_H 无框 offsetZ 2.8999、POND_E 门槛 0.9、下山石阶房间下沉 3.06 m）写在脚本注释里。支线目前只做每条第 1 题（钟楼第 2 题）；彩蛋名跟 Codex 模型（铜铃 / 菱格行灯纸屏 / 提梁雪斗 / 带盖青釉碗 / 红绳双铜牌）。美术：Codex 五个包（`Tools/Blender/ch6/{SnowInnOpening,PondToMountainGate,MountainGateDescent,FootprintLantern,FinishDetails}`）复制到 `Art/Models/Parts/SnowInnC6/` 由 `ArtParts.json` 挂入，**本工程按局部 Y 0 挂**（交接文档的 180° 只适用于它们自己的导入）；碰撞仍在关卡 JSON（石阶、平台岩石、陈列石台都是 Block）；室内房间仍是灰盒（编译壳的 hash 含整份关卡 JSON，关卡定稿后再 `Tools/Blender/ch6/inn/compile_level.sh`）。**还没进 `Chapters.json`**（缺 autoplay / pars）。**下一步**：机器人主解（`AutoplayRunner`）→ 加入章节表 → 支线第 2、3 题 → 室内编译。第 5 章试玩包 `~/Dev/NullSpace-ch6/Builds/macOS-c5p0`（worktree `NullSpace-ch6` 别删）。
+- **章节表**（`Resources/Chapters.json`）：ch1 Art_v2 8 关（教学 01–05 + B 翼 2 关 + 终章 06）；ch2 Art_v2 11 关；ch3 Comic_v2 12 关（教学 T1–T3 FOLD、翼 A 双轴 / B 光束 / C 剪、终章 F1–F3，`wingsRequired: 2`）；ch4 School_v1 单关 `Level_C4_School`（5 层 41 间房 6 区 + 操场 `Room_YARD`）；ch5 Boullee_v1 单关 `Level_C5_Monument`（6 区 + 夜线）；第 6 章（雪宿，一关三幕）`Level_C6_SnowInn` 已生成但未上章节表（见上）。第 7 章：五个美术方向概念图（`Tools/Blender/ch7/ch7_directions.py`，温室 / 江南庭院 / 阶梯井 / 海岸 / 站台，不做档案馆），推荐温室与阶梯井，待用户定。用户规划：每章 6–12 关或一整关大谜题，首发至少 3 章；每章 = 教学 → 2–3 条翼 → 终章，完成任意 2 条翼解锁终章。
 - **美术资产与过期规则**（改了关卡 JSON / 外观几何 / 风格参数后要重编，否则该房间回落并报警告）：
   - Art_v2 烘焙光照：`Editor/ArtBake.cs` + `Tools/Blender/art_bake/bake_all.sh`，资产 `Art/Baked/`，过期报 `[ArtBake] … STALE`；`NULLSPACE_ART_BAKE_OFF=1` 生成不套烘焙。第 2 章的烘焙只在本地、未入库（用户：等第 2 章定稿）。烘焙在 Art 风格的 Decorate 里做，之后才加的外观（如 ArtParts）不进烘焙输入。
   - 第 3 章编译房间：`Tools/Blender/comic/compile_level.sh <levelId>` → `Art/CompiledComic/`。第 4 章编译壳：`Tools/Blender/school/compile_level.sh`（改编译脚本 = 41 间房全量重编约 40 分钟）。第 5 章：`Tools/Blender/ch5/boullee/compile_level.sh <levelId>`。
-  - 手工部件（2026-12-01）：Blender 做的成品件 `Art/Models/Parts/*.fbx`（源 `Tools/Blender/parts/*.blend`）由 `Data/Styles/ArtParts.json` 摆进关卡（`Editor/ArtParts.cs`，在风格 Decorate 之后，不进 Art_v2 烘焙）：`hide` 关掉被替换的生成零件、`blank` 处理运行时按名字改色的零件、`colors` 改槽位色 / unlit、`rename` / `nudge` 调子网格、`plateLight` 接压板灯条（`Rendering/PartPlateLight`）。第 4 章竖井灯箱 `LightBarDiffuser_<n>F`、304 高窗 `HighWindowCueRim` 由玩法代码按名字查找。`swaps` 按风格整体替换：Art_v2（第 1、2 章）所有可旋转房间的 `AxisDisc_*` 换成轴座 `SM_Art_RotationAxisSeat_120`（2026-12-02 用户批准）。
+  - 手工部件（2026-12-01）：Blender 做的成品件 `Art/Models/Parts/*.fbx`（源 `Tools/Blender/parts/*.blend`）由 `Data/Styles/ArtParts.json` 摆进关卡（`Editor/ArtParts.cs`，在风格 Decorate 之后，不进 Art_v2 烘焙）：`hide` 关掉被替换的生成零件、`blank` 处理运行时按名字改色的零件、`colors` 改槽位色 / unlit、`rename` / `nudge` 调子网格、`plateLight` 接压板灯条（`Rendering/PartPlateLight`）。第 4 章竖井灯箱 `LightBarDiffuser_<n>F`、304 高窗 `HighWindowCueRim` 由玩法代码按名字查找。`drop` 去掉模型里的指定子网格（多个包合成一关后穿进别的房间的远景山脊）。`swaps` 按风格整体替换：Art_v2（第 1、2 章）所有可旋转房间的 `AxisDisc_*` 换成轴座 `SM_Art_RotationAxisSeat_120`（2026-12-02 用户批准）。
   - 墙面关卡号位置在 `Data/Styles/LevelNumerals.json`（新 Art 关卡加一行）；第 3 章回访房间的画在 `Data/Styles/ComicPictures.json`。
   - 给用户看的概念图必须是引擎内或带光影的渲染；美术评审只拿第 5 章 Boullée 作基准。
+  - **Blender 资产流程（2026-12-04）**：`Documentation/ArtBible/Blender_Asset_Pipeline.md`：brief + 机位 → 引擎内灰盒构图（lead 批准）→ 制作 → 自检（`Tools/Blender/qa/nullspace_asset_qa.py`、`Tools/art_check.py`、碰撞指纹、`Tools/art_shots.sh` 前后 / 参照三联图）→ 代理在自己的 worktree 交付。派活用 `Codex_Blender_Prompt.md`。`verify.sh` 每次先跑 `art_check.py`：ArtParts 引用的 FBX / .meta / 配方 / 贴图必须在 git 里（`ART_CHECK=warn` 只报不拦）；提交 ArtParts 前跑 `art_check.py --staged`。
 - **共享系统要点**（细节见各自契约 / 代码注释）：
   - 第 3 章机制：FOLD（`kind:"Fold"`、`maxActiveFolds`）、双轴旋转（`allowedAxes` 1–2 根，预览里 V 切轴）、光束（关卡 `sun` + 壳上 `apertures`，`Sensor` 经 `IPowerSource` 供电）、剪（`kind:"Cut"` + 关卡 `cuts` 成对，按住 0.8 s）。能力开关 `abilities.fold / cut` 缺省 false。契约 `Architecture/Ch3_Mechanics_Contract.md`。
   - 大关系统（第 4 章起）：关卡 `zones`（红门 / 折痕只能同区互连）、区域存档点 `CheckpointDirector` → `checkpoint.json`、区域重置（分区关卡里 Reset 键只重置本区，按两次从头开始）、扫描器平面图页、`ZoneProgress` 阳光进度、`"open": true` 常开门洞、`sun.occlusion`、房间剔除（`"culling": true`，`-noroomcull` 关闭）。契约 `Architecture/Ch4_BigLevel_Systems_Design.md`。房间 id 要大写字母数字，不含 bad / good / exit / box / entry / goal / return。

@@ -92,7 +92,11 @@ class Ch6P0KeysTest(unittest.TestCase):
             with open(path) as f:
                 text = f.read()
             check_ch6.check_keys(text)
-            if not os.path.basename(path).startswith(('Sandbox_SnowInn_', 'Sandbox_Platform_')):
+            name = os.path.basename(path)
+            # ch6 sandboxes and levels; standing doors in the impossible-space sandboxes (mirrors Ch6P0Tests)
+            if name in ('Sandbox_Impossible_01.json', 'Sandbox_Impossible_05.json', 'Sandbox_Impossible_06.json'):
+                continue
+            if not name.startswith(('Sandbox_SnowInn_', 'Sandbox_Platform_', 'Level_C6_')):
                 self.assertFalse(check_ch6.has_ch6_data(json.loads(text)), path)
 
 

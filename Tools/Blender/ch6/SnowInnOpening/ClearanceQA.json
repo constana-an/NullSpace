@@ -1,0 +1,18 @@
+{
+  "clearRays": {
+    "Socket_GATE_01": 169,
+    "Socket_YARD_S": 169,
+    "Socket_YARD_W": 169,
+    "Socket_YARD_E": 169,
+    "Socket_YARD_N": 169,
+    "Socket_YARD_SW": 169,
+    "TF_YARD (both sides)": 169
+  },
+  "nominalOpeningM": [
+    2.2,
+    2.2
+  ],
+  "standingDoorsSideCheckedM": 1.5,
+  "standingApproachClearRays": 338,
+  "iceBandWidthM": 1.2
+}

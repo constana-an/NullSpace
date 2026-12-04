@@ -65,6 +65,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(1800000)]
+        [Exhaustive] // 33 s (2026-12-03)
         public IEnumerator Variants_TeachingLineInA_WrongIdeaInShaft_EveryCubeDoor()
         {
             yield return RunTo("C", 900f, r => { r.TeachingLineInA = true; r.WrongFirstIdeaInShaft = true; r.EveryCubeDoor = true; });
@@ -190,6 +191,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(900000)]
+        [Exhaustive] // 33 s (2026-12-03)
         public IEnumerator PostGameReturn_InSchool_CompletesAndReturnsToLobby_WithPoweredBell()
         {
             yield return RunTo(null, 900f);

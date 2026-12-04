@@ -22,6 +22,8 @@ namespace NullSpace.Puzzles
         Vector3 m_Travel;
 
         public string PoolId => poolId;
+        /// <summary>Ch6 phase 2 §2: frozen for the act: the top is the surface itself and people stand (and slide) on it.</summary>
+        public bool IsFrozen { get; set; }
         public BoxCollider Box => m_Box != null ? m_Box : m_Box = GetComponent<BoxCollider>();
         public Vector3 Travel => m_Travel;
         public Vector3 Velocity => Vector3.zero; // nobody stays on it, and a jump off it gains nothing

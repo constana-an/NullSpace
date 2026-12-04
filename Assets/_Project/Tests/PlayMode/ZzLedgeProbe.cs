@@ -51,7 +51,11 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator ClimbEveryListedLedge()
         {
             List<Case> cases = Cases();
-            Assert.IsNotEmpty(cases, "no probe cases (TestResults/ledge_scan/probe_cases.tsv)");
+            // The case file is hand-written and local (TestResults is not in git): a clean tree has none. Without it
+            // there is nothing to measure, so skip instead of failing a whole-suite run that happens to select it.
+            if (!File.Exists(Path.Combine(Dir, "probe_cases.tsv")))
+                Assert.Ignore("no probe cases (TestResults/ledge_scan/probe_cases.tsv): write them from the scan's summary.md");
+            Assert.IsNotEmpty(cases, "probe_cases.tsv has no cases (TestResults/ledge_scan/probe_cases.tsv)");
             var log = new StringBuilder("level\tlabel\tdelta\trunup\thighestGrounded\tclimbed\n");
             string loaded = null;
             foreach (Case c in cases)

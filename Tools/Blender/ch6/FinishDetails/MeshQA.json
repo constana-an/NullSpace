@@ -1,0 +1,1604 @@
+{
+  "GateEdge": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "GATE_PackedSnowAlongFlags: ~65.96% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "GATE_PackedSnowAlongFlags: 22 n-gons"
+    ],
+    "ground_z": -0.023,
+    "zfighting": [],
+    "floating": [
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          -1.092,
+          -5.583,
+          -0.001
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          -1.126,
+          -4.495,
+          -0.002
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          -1.137,
+          -3.574,
+          -0.006
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          -1.107,
+          -2.555,
+          -0.006
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          -1.097,
+          -1.574,
+          -0.006
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          -1.07,
+          -0.505,
+          -0.007
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          -1.139,
+          0.457,
+          -0.007
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          -1.144,
+          1.498,
+          0.001
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          -1.183,
+          2.52,
+          0.001
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          -1.119,
+          3.522,
+          -0.006
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          -1.176,
+          4.615,
+          -0.0
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          1.133,
+          -5.517,
+          -0.007
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          1.099,
+          -4.634,
+          -0.003
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          1.071,
+          -3.561,
+          -0.003
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          1.104,
+          -1.498,
+          -0.005
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          1.129,
+          -0.453,
+          -0.007
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          1.14,
+          0.468,
+          -0.001
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          1.17,
+          1.535,
+          -0.008
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          1.159,
+          2.569,
+          -0.002
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          1.182,
+          3.495,
+          0.001
+        ]
+      },
+      {
+        "object": "GATE_PackedSnowAlongFlags",
+        "island_verts": 17,
+        "center": [
+          1.093,
+          4.541,
+          -0.005
+        ]
+      }
+    ],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "GATE_PackedSnowAlongFlags": {
+        "verts": 374,
+        "faces": 374,
+        "tris": 660,
+        "ngons": 22,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 22,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 99.43,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 65.96,
+        "uv_coverage_pct": 0.3
+      }
+    },
+    "expectedSeparateIslands": {
+      "reason": "Separate patches sit in the approach flagstone and snowbed.",
+      "findings": [
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [-1.092, -5.583, -0.001])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [-1.126, -4.495, -0.002])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [-1.137, -3.574, -0.006])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [-1.107, -2.555, -0.006])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [-1.097, -1.574, -0.006])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [-1.07, -0.505, -0.007])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [-1.139, 0.457, -0.007])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [-1.144, 1.498, 0.001])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [-1.183, 2.52, 0.001])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [-1.119, 3.522, -0.006])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [-1.176, 4.615, -0.0])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [1.133, -5.517, -0.007])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [1.099, -4.634, -0.003])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [1.071, -3.561, -0.003])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [1.104, -1.498, -0.005])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [1.129, -0.453, -0.007])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [1.14, 0.468, -0.001])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [1.17, 1.535, -0.008])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [1.159, 2.569, -0.002])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [1.182, 3.495, 0.001])",
+        "floating/detached part in GATE_PackedSnowAlongFlags (17 verts at [1.093, 4.541, -0.005])"
+      ]
+    }
+  },
+  "YardEdge": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "YARD_IceUnderSnowEave: 28 n-gons",
+      "asset lowest point z=2.5625 (not resting on ground plane z=0)"
+    ],
+    "ground_z": 2.5625,
+    "zfighting": [],
+    "floating": [
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          -0.392,
+          0.51,
+          2.703
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          -0.4,
+          0.65,
+          2.714
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          -0.416,
+          1.07,
+          2.726
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          -0.405,
+          1.56,
+          2.711
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          -0.406,
+          1.67,
+          2.718
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          -0.417,
+          2.88,
+          2.714
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          -0.413,
+          3.38,
+          2.708
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          0.41,
+          0.46,
+          2.701
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          0.393,
+          0.71,
+          2.711
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          0.419,
+          1.44,
+          2.722
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          0.397,
+          2.46,
+          2.672
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          0.413,
+          3.02,
+          2.687
+        ]
+      },
+      {
+        "object": "YARD_IceUnderSnowEave",
+        "island_verts": 32,
+        "center": [
+          0.408,
+          3.49,
+          2.713
+        ]
+      }
+    ],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "YARD_IceUnderSnowEave": {
+        "verts": 448,
+        "faces": 364,
+        "tris": 840,
+        "ngons": 28,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 14,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 96.94,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.3
+      }
+    },
+    "expectedSeparateIslands": {
+      "reason": "Each icicle attaches to the standing door's existing roof.",
+      "findings": [
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [-0.392, 0.51, 2.703])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [-0.4, 0.65, 2.714])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [-0.416, 1.07, 2.726])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [-0.405, 1.56, 2.711])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [-0.406, 1.67, 2.718])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [-0.417, 2.88, 2.714])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [-0.413, 3.38, 2.708])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [0.41, 0.46, 2.701])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [0.393, 0.71, 2.711])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [0.419, 1.44, 2.722])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [0.397, 2.46, 2.672])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [0.413, 3.02, 2.687])",
+        "floating/detached part in YARD_IceUnderSnowEave (32 verts at [0.408, 3.49, 2.713])"
+      ]
+    }
+  },
+  "PondEdge": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "POND_WetLowWindowSill: ~93.75% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "POND_WetLowWindowSill: 5 n-gons",
+      "asset lowest point z=0.833 (not resting on ground plane z=0)"
+    ],
+    "ground_z": 0.833,
+    "zfighting": [],
+    "floating": [
+      {
+        "object": "POND_WetLowWindowSill",
+        "island_verts": 17,
+        "center": [
+          -8.028,
+          -0.645,
+          0.841
+        ]
+      },
+      {
+        "object": "POND_WetLowWindowSill",
+        "island_verts": 17,
+        "center": [
+          -8.016,
+          0.65,
+          0.841
+        ]
+      },
+      {
+        "object": "POND_WetLowWindowSill",
+        "island_verts": 17,
+        "center": [
+          -8.01,
+          1.215,
+          0.841
+        ]
+      },
+      {
+        "object": "POND_WetLowWindowSill",
+        "island_verts": 17,
+        "center": [
+          -8.004,
+          1.695,
+          0.841
+        ]
+      }
+    ],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "POND_WetLowWindowSill": {
+        "verts": 85,
+        "faces": 85,
+        "tris": 150,
+        "ngons": 5,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 5,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 93.75,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 93.75,
+        "uv_coverage_pct": 0.4
+      }
+    },
+    "expectedSeparateIslands": {
+      "reason": "Each wet patch sits on the existing low-window sill.",
+      "findings": [
+        "floating/detached part in POND_WetLowWindowSill (17 verts at [-8.028, -0.645, 0.841])",
+        "floating/detached part in POND_WetLowWindowSill (17 verts at [-8.016, 0.65, 0.841])",
+        "floating/detached part in POND_WetLowWindowSill (17 verts at [-8.01, 1.215, 0.841])",
+        "floating/detached part in POND_WetLowWindowSill (17 verts at [-8.004, 1.695, 0.841])"
+      ]
+    }
+  },
+  "PondWater": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "POND_GutterDownpipe: 6 n-gons",
+      "asset lowest point z=0.0255 (not resting on ground plane z=0)"
+    ],
+    "ground_z": 0.0255,
+    "zfighting": [],
+    "floating": [],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "POND_SnowmeltGutter": {
+        "verts": 504,
+        "faces": 486,
+        "tris": 972,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 9,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 4,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "POND_GutterDownpipe": {
+        "verts": 72,
+        "faces": 42,
+        "tris": 132,
+        "ngons": 6,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 3,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "POND_A_StoneFeedSpout": {
+        "verts": 336,
+        "faces": 324,
+        "tris": 648,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 6,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 4,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "POND_A_TransferGrille": {
+        "verts": 504,
+        "faces": 486,
+        "tris": 972,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 9,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "POND_B_TransferGrille": {
+        "verts": 504,
+        "faces": 486,
+        "tris": 972,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 9,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      }
+    }
+  },
+  "DescentEdge": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "DESCENT_PackedTreadMargins: 29 n-gons",
+      "asset lowest point z=-3.077 (not resting on ground plane z=0)"
+    ],
+    "ground_z": -3.077,
+    "zfighting": [],
+    "floating": [
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.152,
+          7.602,
+          0.003
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.114,
+          7.222,
+          -0.179
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.128,
+          7.222,
+          -0.173
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.123,
+          6.842,
+          -0.355
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.129,
+          6.842,
+          -0.355
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.132,
+          6.462,
+          -0.537
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.125,
+          6.462,
+          -0.541
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.155,
+          6.082,
+          -0.721
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.108,
+          5.702,
+          -0.896
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.135,
+          2.922,
+          -1.072
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.101,
+          2.922,
+          -1.078
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.15,
+          2.542,
+          -1.256
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.142,
+          2.542,
+          -1.256
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.135,
+          2.162,
+          -1.438
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.144,
+          1.782,
+          -1.62
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.138,
+          1.402,
+          -1.797
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.139,
+          1.022,
+          -1.978
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.115,
+          1.022,
+          -1.975
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.113,
+          -1.758,
+          -2.16
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.127,
+          -1.758,
+          -2.153
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.123,
+          -2.138,
+          -2.339
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.131,
+          -2.138,
+          -2.333
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.157,
+          -2.518,
+          -2.514
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.133,
+          -2.898,
+          -2.692
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.121,
+          -3.278,
+          -2.872
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.111,
+          -3.278,
+          -2.877
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          -1.143,
+          -3.658,
+          -3.057
+        ]
+      },
+      {
+        "object": "DESCENT_PackedTreadMargins",
+        "island_verts": 17,
+        "center": [
+          1.127,
+          -3.658,
+          -3.056
+        ]
+      }
+    ],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "DESCENT_PackedTreadMargins": {
+        "verts": 493,
+        "faces": 493,
+        "tris": 870,
+        "ngons": 29,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 29,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 99.95,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      }
+    },
+    "expectedSeparateIslands": {
+      "reason": "Each patch sits on the outside edge of an existing tread.",
+      "findings": [
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.152, 7.602, 0.003])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.114, 7.222, -0.179])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.128, 7.222, -0.173])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.123, 6.842, -0.355])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.129, 6.842, -0.355])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.132, 6.462, -0.537])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.125, 6.462, -0.541])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.155, 6.082, -0.721])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.108, 5.702, -0.896])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.135, 2.922, -1.072])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.101, 2.922, -1.078])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.15, 2.542, -1.256])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.142, 2.542, -1.256])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.135, 2.162, -1.438])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.144, 1.782, -1.62])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.138, 1.402, -1.797])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.139, 1.022, -1.978])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.115, 1.022, -1.975])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.113, -1.758, -2.16])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.127, -1.758, -2.153])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.123, -2.138, -2.339])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.131, -2.138, -2.333])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.157, -2.518, -2.514])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.133, -2.898, -2.692])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.121, -3.278, -2.872])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.111, -3.278, -2.877])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [-1.143, -3.658, -3.057])",
+        "floating/detached part in DESCENT_PackedTreadMargins (17 verts at [1.127, -3.658, -3.056])"
+      ]
+    }
+  },
+  "LedgeCrest": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "asset lowest point z=2.254 (not resting on ground plane z=0)"
+    ],
+    "ground_z": 2.254,
+    "zfighting": [],
+    "floating": [],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "LEDGE_InsideCrest_Tracing_Bar": {
+        "verts": 56,
+        "faces": 54,
+        "tris": 108,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.9
+      },
+      "LEDGE_InsideCrest_Right_Bronze_Stud": {
+        "verts": 112,
+        "faces": 116,
+        "tris": 220,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.1
+      },
+      "LEDGE_InsideCrest_Left_Bronze_Stud": {
+        "verts": 112,
+        "faces": 116,
+        "tris": 220,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.1
+      },
+      "LEDGE_InsideCrest_Inn_Mountain_Emblem": {
+        "verts": 20,
+        "faces": 26,
+        "tris": 36,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 2.5
+      },
+      "LEDGE_InsideCrest_Indigo_Recess": {
+        "verts": 112,
+        "faces": 116,
+        "tris": 220,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 23.0
+      },
+      "LEDGE_InsideCrest_Cedar_Plaque": {
+        "verts": 112,
+        "faces": 116,
+        "tris": 220,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 34.5
+      }
+    }
+  },
+  "BellPull": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "BellPull_HollowBronzeBell: ~87.13% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "BellPull_CrownAndBand: ~82.22% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "BellPull_CrownAndBand: 2 n-gons"
+    ],
+    "ground_z": 0.0,
+    "zfighting": [],
+    "floating": [],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "BellPull_HollowBronzeBell": {
+        "verts": 648,
+        "faces": 648,
+        "tris": 1296,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 50.64,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 87.13,
+        "uv_coverage_pct": 0.6
+      },
+      "BellPull_CrownAndBand": {
+        "verts": 200,
+        "faces": 186,
+        "tris": 396,
+        "ngons": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 2,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 53.91,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 82.22,
+        "uv_coverage_pct": 0.3
+      }
+    }
+  },
+  "AndonScreen": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "AndonScreen_HinokiLattice: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "AndonScreen_Diamond: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "AndonScreen_Diamond: 8 n-gons",
+      "hidden back-to-back faces: AndonScreen_HinokiLattice (18 pairs) - delete to save tris"
+    ],
+    "ground_z": 0.0,
+    "zfighting": [],
+    "floating": [],
+    "back_to_back": [
+      {
+        "where": "AndonScreen_HinokiLattice",
+        "tri_pairs": 18
+      }
+    ],
+    "enclosed": [],
+    "objects": {
+      "AndonScreen_HinokiLattice": {
+        "verts": 560,
+        "faces": 540,
+        "tris": 1080,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 10,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 3,
+        "uv_maps": 1,
+        "uv_oob_pct": 55.83,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 1.7
+      },
+      "AndonScreen_Diamond": {
+        "verts": 40,
+        "faces": 32,
+        "tris": 80,
+        "ngons": 8,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 72.22,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 0.1
+      }
+    }
+  },
+  "SnowTray": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "SnowTray_OpenHopper: ~94.12% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SnowTray_Skids: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SnowTray_ArchHandle: ~97.22% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SnowTray_ArchHandle: 10 n-gons"
+    ],
+    "ground_z": 0.0,
+    "zfighting": [],
+    "floating": [],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "SnowTray_OpenHopper": {
+        "verts": 112,
+        "faces": 110,
+        "tris": 220,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 60.71,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 94.12,
+        "uv_coverage_pct": 0.6
+      },
+      "SnowTray_Skids": {
+        "verts": 112,
+        "faces": 108,
+        "tris": 216,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 2,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 58.33,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 0.1
+      },
+      "SnowTray_ArchHandle": {
+        "verts": 72,
+        "faces": 50,
+        "tris": 140,
+        "ngons": 10,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 48.33,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 97.22,
+        "uv_coverage_pct": 0.2
+      }
+    }
+  },
+  "SteamBowl": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "SteamBowl_GlazedBody: ~89.16% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SteamBowl_ClayLidAndKnob: ~97.14% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SteamBowl_ClayLidAndKnob: 4 n-gons",
+      "SteamBowl_WipedGlazeRim: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "ground_z": 0.0,
+    "zfighting": [],
+    "floating": [],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "SteamBowl_GlazedBody": {
+        "verts": 672,
+        "faces": 672,
+        "tris": 1344,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 53.82,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 89.16,
+        "uv_coverage_pct": 0.5
+      },
+      "SteamBowl_ClayLidAndKnob": {
+        "verts": 480,
+        "faces": 444,
+        "tris": 952,
+        "ngons": 4,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 2,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 61.76,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 97.14,
+        "uv_coverage_pct": 0.6
+      },
+      "SteamBowl_WipedGlazeRim": {
+        "verts": 96,
+        "faces": 96,
+        "tris": 192,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 56.25,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 0.1
+      }
+    }
+  },
+  "PairedTallies": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "PairedTallies_PressPlateTokens: ~94.38% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "PairedTallies_BraidedTie: ~62.5% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "PairedTallies_BraidedTie: 8 n-gons"
+    ],
+    "ground_z": 0.0,
+    "zfighting": [],
+    "floating": [],
+    "back_to_back": [],
+    "enclosed": [],
+    "objects": {
+      "PairedTallies_PressPlateTokens": {
+        "verts": 336,
+        "faces": 324,
+        "tris": 648,
+        "ngons": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 6,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 2,
+        "uv_maps": 1,
+        "uv_oob_pct": 58.33,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 94.38,
+        "uv_coverage_pct": 0.5
+      },
+      "PairedTallies_BraidedTie": {
+        "verts": 64,
+        "faces": 40,
+        "tris": 112,
+        "ngons": 8,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 4,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 29.17,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 62.5,
+        "uv_coverage_pct": 0.1
+      }
+    }
+  }
+}

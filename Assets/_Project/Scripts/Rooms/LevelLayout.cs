@@ -40,6 +40,12 @@ namespace NullSpace.Rooms
         /// </summary>
         public bool objectTraversal;
         /// <summary>
+        /// Impossible_Spaces_v0.1 Q5 (user 2026-12-02): fixed doors' nameplates show only the door name, no "→ target"
+        /// line, so the moment is not given away. Red / fold / cut doors keep their link line. Default false = every
+        /// nameplate shows its link (unchanged).
+        /// </summary>
+        public bool hideFixedDoorLinks;
+        /// <summary>
         /// Ch4 §0: puzzle-state zones. Missing / empty = one implicit zone, exactly the pre-chapter-4 behaviour (no
         /// zone validation, level-wide <see cref="maxActiveFolds"/>).
         /// </summary>
@@ -67,6 +73,7 @@ namespace NullSpace.Rooms
             if (layout.timeSwitch != null && LevelJsonKeys.TimeSwitchWritesRequires(json))
                 (layout.timeSwitch.requires ??= new TimeSwitchRequiresLayout()).written = true;
             LevelJsonKeys.MarkLampPositions(json, layout); // Ch6 P2 §7.3: a lamp's position written or not
+            LevelJsonKeys.ReadActSocketFlags(json, layout); // Ch6 phase 2 §1.1: unwritten door overrides stay null
             TimeSwitchKeepDoors.Apply(layout); // c5-p0 P0-1: keep doors kept outside the level JSON (see the class)
             layout.Validate();
             return layout;
@@ -208,6 +215,7 @@ namespace NullSpace.Rooms
             ValidateProgressLamps();
             ValidateCh5(sockets);
             ValidateCh6(sockets); // Ch6 P0: hooks only (LevelLayoutCh6.cs)
+            ValidateActs(sockets); // Ch6 phase 2 §1-§4 (LevelLayoutCh6Acts.cs)
 
             WarnObjectOnlySpawnExit();
 
@@ -675,6 +683,8 @@ namespace NullSpace.Rooms
         public Vector3 spawn;
         /// <summary>Spawn yaw in degrees (0 = looking toward +Z), like <see cref="SpawnPoint.yawDegrees"/>.</summary>
         public float yaw;
+        /// <summary>Ch6 phase 2 §1.4: the act this checkpoint is valid in; empty = every act.</summary>
+        public string act;
     }
 
     /// <summary>
@@ -714,6 +724,15 @@ namespace NullSpace.Rooms
         /// screen. Default false. An exterior room may be the goal room.
         /// </summary>
         public bool ending;
+        /// <summary>
+        /// Ch6 phase 2 §4: how a chapter-last level leaves its goal. Empty = the overview outro (unchanged);
+        /// "walk" = no camera move, a slow fade to the chapter-complete screen (the player walked down on foot).
+        /// </summary>
+        public string outro;
+
+        public const string WalkOutro = "walk";
+        public bool IsWalkOutro => string.Equals(outro, WalkOutro, StringComparison.Ordinal);
+        public static bool IsKnownOutro(string value) => string.IsNullOrEmpty(value) || value == WalkOutro;
     }
 
     /// <summary>A flat text sign (greybox placeholder for environment signage).</summary>
@@ -1137,6 +1156,8 @@ namespace NullSpace.Rooms
         }
 
         public bool IsReconfigurable => string.Equals(kind, DoorKinds.Reconfigurable, StringComparison.OrdinalIgnoreCase);
+        /// <summary>Kind Fixed (also the default when <c>kind</c> is missing).</summary>
+        public bool IsFixed => string.IsNullOrEmpty(kind) || string.Equals(kind, DoorKinds.Fixed, StringComparison.OrdinalIgnoreCase);
         public bool IsFold => string.Equals(kind, DoorKinds.Fold, StringComparison.OrdinalIgnoreCase);
         public bool IsCut => string.Equals(kind, DoorKinds.Cut, StringComparison.OrdinalIgnoreCase);
         /// <summary>

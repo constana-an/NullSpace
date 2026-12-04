@@ -1,0 +1,52 @@
+{
+  "Courtyard": {
+    "objects": 7,
+    "triangles": 15052,
+    "maxBoundsDeltaM": 7.748603820800781e-07
+  },
+  "Shed": {
+    "objects": 13,
+    "triangles": 11192,
+    "maxBoundsDeltaM": 2.384185791015625e-07
+  },
+  "ShedFrames": {
+    "objects": 4,
+    "triangles": 616,
+    "maxBoundsDeltaM": 2.384185791015625e-07
+  },
+  "Gate": {
+    "objects": 7,
+    "triangles": 1300,
+    "maxBoundsDeltaM": 7.301568984985352e-07
+  },
+  "Pedestal": {
+    "objects": 4,
+    "triangles": 676,
+    "maxBoundsDeltaM": 5.960464477539062e-07
+  },
+  "Hall": {
+    "objects": 21,
+    "triangles": 39400,
+    "maxBoundsDeltaM": 1.430511474609375e-06
+  },
+  "HallFrames": {
+    "objects": 2,
+    "triangles": 308,
+    "maxBoundsDeltaM": 1.2367963790893555e-06
+  },
+  "SouthPortal": {
+    "objects": 5,
+    "triangles": 3052,
+    "maxBoundsDeltaM": 1.2516975402832031e-06
+  },
+  "Pillar": {
+    "objects": 9,
+    "triangles": 2984,
+    "maxBoundsDeltaM": 9.5367431640625e-07
+  },
+  "Dais": {
+    "objects": 3,
+    "triangles": 592,
+    "maxBoundsDeltaM": 1.1920928955078125e-06
+  }
+}

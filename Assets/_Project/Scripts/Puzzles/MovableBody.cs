@@ -183,10 +183,36 @@ namespace NullSpace.Puzzles
         void Start()
         {
             if (Graph == null) Graph = FindAnyObjectByType<RoomGraphManager>();
-            m_InitialPosition = transform.position;
-            m_InitialRotation = transform.rotation;
+            CaptureAuthored();
             UpdateRoom();
-            HomeRoom = Room;
+            if (HomeRoom == null) HomeRoom = Room;
+        }
+
+        bool m_HasAuthored;
+        Vector3 m_AuthoredPosition;
+        Quaternion m_AuthoredRotation;
+
+        void CaptureAuthored()
+        {
+            if (m_HasAuthored) return;
+            m_HasAuthored = true;
+            m_AuthoredPosition = m_InitialPosition = transform.position;
+            m_AuthoredRotation = m_InitialRotation = transform.rotation;
+        }
+
+        /// <summary>
+        /// Ch6 phase 2 §1.3.1 step 4: where Reset (and a zone reset of its new home zone) puts the body in this act:
+        /// <paramref name="position"/> / <paramref name="rotation"/> (world), or the authored pose when
+        /// <paramref name="useAuthored"/>. The home room follows. Call <see cref="ResetToInitial"/> to move it there.
+        /// </summary>
+        public void SetActInitialPose(bool useAuthored, Vector3 position, Quaternion rotation)
+        {
+            CaptureAuthored();
+            if (Graph == null) Graph = FindAnyObjectByType<RoomGraphManager>();
+            m_InitialPosition = useAuthored ? m_AuthoredPosition : position;
+            m_InitialRotation = useAuthored ? m_AuthoredRotation : rotation;
+            RoomShell home = Graph != null ? Graph.FindRoomContaining(m_InitialPosition) : null;
+            if (home != null) HomeRoom = home;
         }
 
         /// <summary>Ch4 §0.2: the room the body started in; its zone is the body's "home" zone (zone reset sends it back).</summary>

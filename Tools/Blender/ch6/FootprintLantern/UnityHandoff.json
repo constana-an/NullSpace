@@ -1,0 +1,287 @@
+{
+  "prototype": "Assets/_Project/Data/Levels/Sandbox_SnowInn_Footprints_01.json",
+  "parts": {
+    "Body": {
+      "file": "FBX/SM_SnowInn_FootprintLantern_Body.fbx",
+      "parentLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "previewPivotUnity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "meshCount": 7,
+      "triangles": 1592,
+      "materialSlots": [
+        "M_FP_AmberPaper",
+        "M_FP_BronzeMount",
+        "M_FP_BronzePull",
+        "M_FP_Crest",
+        "M_FP_Granite",
+        "M_FP_GraniteCut",
+        "M_FP_GraniteDark",
+        "M_FP_GraniteEdge",
+        "M_FP_GraniteLight",
+        "M_FP_LampKernel",
+        "M_FP_SnowDust"
+      ]
+    },
+    "BellPull": {
+      "file": "FBX/SM_SnowInn_FootprintLantern_BellPull.fbx",
+      "parentLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "previewPivotUnity": [
+        0.0,
+        1.0399999618530273,
+        0.30000001192092896
+      ],
+      "meshCount": 7,
+      "triangles": 3476,
+      "materialSlots": [
+        "M_FP_BronzePull",
+        "M_FP_InkCloth",
+        "M_FP_Linen",
+        "M_FP_LinenShadow",
+        "M_SnowInn_BellBronze",
+        "M_SnowInn_Bronze",
+        "M_SnowInn_DarkWood",
+        "M_SnowInn_Iron",
+        "M_SnowInn_SteamCopper"
+      ]
+    },
+    "StartCircle": {
+      "file": "FBX/SM_SnowInn_FootprintLantern_StartCircle.fbx",
+      "parentLocalPosition": [
+        0,
+        0,
+        0
+      ],
+      "previewPivotUnity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "meshCount": 1,
+      "triangles": 1408,
+      "materialSlots": [
+        "M_FP_RingKey",
+        "M_FP_RingStone"
+      ]
+    }
+  },
+  "swingQA": {
+    "restPivotUnityInVisualYawSpace": [
+      0,
+      1.04,
+      0.3
+    ],
+    "bakedPreviewFacingUnity": [
+      0,
+      0,
+      1
+    ],
+    "swingAxisUnity": [
+      0,
+      0,
+      1
+    ],
+    "physicalIntersectionsPerSwingDegrees": {
+      "-20": 0,
+      "-18": 0,
+      "-16": 0,
+      "-14": 0,
+      "-12": 0,
+      "-10": 0,
+      "-8": 0,
+      "-6": 0,
+      "-4": 0,
+      "-2": 0,
+      "0": 0,
+      "2": 0,
+      "4": 0,
+      "6": 0,
+      "8": 0,
+      "10": 0,
+      "12": 0,
+      "14": 0,
+      "16": 0,
+      "18": 0,
+      "20": 0
+    },
+    "ringRadiusM": 1.5,
+    "bodyBoundsBlender": [
+      [
+        -0.3197,
+        -0.3197,
+        0.004
+      ],
+      [
+        0.3197,
+        0.3275,
+        1.313
+      ]
+    ],
+    "entryCameraDistanceM": 4.89,
+    "visibleRopeAndBellHeightPixelsAtEntryCamera": 117
+  },
+  "attach": {
+    "Body": "Lantern_<id>/VisualFacing",
+    "BellPull": "Lantern_<id>/VisualFacing/Lantern_<id>_BellPivot",
+    "StartCircle": "Lantern_<id>/VisualFacing"
+  },
+  "materialRecipes": {
+    "M_FP_Granite": {
+      "baseColorSRGB": "#555762",
+      "smoothness": 0.2,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_FP_GraniteLight": {
+      "baseColorSRGB": "#7F8189",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_FP_GraniteDark": {
+      "baseColorSRGB": "#3B3D46",
+      "smoothness": 0.19,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_FP_GraniteEdge": {
+      "baseColorSRGB": "#797883",
+      "smoothness": 0.23,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_FP_GraniteCut": {
+      "baseColorSRGB": "#676670",
+      "smoothness": 0.19,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_FP_SnowDust": {
+      "baseColorSRGB": "#CDD1E1",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_FP_Crest": {
+      "baseColorSRGB": "#B89459",
+      "smoothness": 0.56,
+      "metallic": 1,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_FP_BronzeMount": {
+      "baseColorSRGB": "#746051",
+      "smoothness": 0.46,
+      "metallic": 1,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_FP_BronzePull": {
+      "baseColorSRGB": "#BC8C52",
+      "smoothness": 0.5,
+      "metallic": 1,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_FP_Linen": {
+      "baseColorSRGB": "#DAC5A4",
+      "smoothness": 0.22,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_FP_LinenShadow": {
+      "baseColorSRGB": "#A28C71",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_FP_InkCloth": {
+      "baseColorSRGB": "#344A62",
+      "smoothness": 0.29,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_FP_RingStone": {
+      "baseColorSRGB": "#8994A6",
+      "smoothness": 0.2,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_FP_RingKey": {
+      "baseColorSRGB": "#B9BECA",
+      "smoothness": 0.19,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_FP_AmberPaper": {
+      "baseColorSRGB": "#FFCA83",
+      "smoothness": 0.38,
+      "metallic": 0,
+      "emissionMultiplier": 1.55,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_FP_LampKernel": {
+      "baseColorSRGB": "#FFB664",
+      "smoothness": 0.43,
+      "metallic": 0,
+      "emissionMultiplier": 2.6,
+      "baseMap": null
+    },
+    "M_SnowInn_SteamCopper": {
+      "baseColorSRGB": "#9A6B50",
+      "smoothness": 0.48,
+      "metallic": 0.5600000023841858,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_BellBronze": {
+      "baseColorSRGB": "#B88651",
+      "smoothness": 0.63,
+      "metallic": 0.7400000095367432,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_DarkWood": {
+      "baseColorSRGB": "#392B2A",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_Iron": {
+      "baseColorSRGB": "#2B3140",
+      "smoothness": 0.52,
+      "metallic": 0.3799999952316284,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_Bronze": {
+      "baseColorSRGB": "#AC8054",
+      "smoothness": 0.56,
+      "metallic": 0.5199999809265137,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  }
+}

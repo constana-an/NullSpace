@@ -1,0 +1,9 @@
+{
+  "level": "Level_02_Rotation",
+  "width": 1600, "height": 900,
+  "shots": [
+    { "name": "L02_R_axis_from_floor", "eye": { "x": -1.2, "y": 1.65, "z": 13.6 }, "yaw": 15, "pitch": 12,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "L02_R_ceiling_door", "eye": { "x": 0.8, "y": 1.65, "z": 13.2 }, "yaw": 5, "pitch": 45 }
+  ]
+}

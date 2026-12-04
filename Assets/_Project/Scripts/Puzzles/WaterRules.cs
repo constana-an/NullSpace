@@ -31,7 +31,7 @@ namespace NullSpace.Puzzles
             public string Id;
             public Pool[] Pools;
             public float Seconds;
-            public int Initial, Target;
+            public int Initial, Target, Authored;
             public float Progress;
             public string BlockedBy;
             public bool Moving => Progress != Target;
@@ -41,7 +41,7 @@ namespace NullSpace.Puzzles
         {
             public string Id;
             public Pool Pool;
-            public bool Initial, Open;
+            public bool Initial, Open, Authored;
         }
 
         /// <summary>What <see cref="Turn"/> did.</summary>
@@ -70,7 +70,7 @@ namespace NullSpace.Puzzles
                 if (first == null || second == null) throw new ArgumentException($"Valve '{v.id}' names an unknown pool.", nameof(valves));
                 if (!(v.seconds > 0f)) throw new ArgumentException($"Valve '{v.id}' needs seconds > 0.", nameof(valves));
                 int initial = v.full == second.Id ? 1 : 0;
-                var valve = new Valve { Id = v.id, Pools = new[] { first, second }, Seconds = v.seconds, Initial = initial, Target = initial, Progress = initial };
+                var valve = new Valve { Id = v.id, Pools = new[] { first, second }, Seconds = v.seconds, Initial = initial, Target = initial, Progress = initial, Authored = initial };
                 first.Valve = second.Valve = valve;
                 second.Second = true;
                 m_Valves.Add(valve);
@@ -79,7 +79,7 @@ namespace NullSpace.Puzzles
             {
                 Pool pool = FindPool(n.pool);
                 if (pool == null) throw new ArgumentException($"Inlet '{n.id}' names an unknown pool.", nameof(inlets));
-                m_Inlets.Add(new Inlet { Id = n.id, Pool = pool, Initial = n.open, Open = n.open });
+                m_Inlets.Add(new Inlet { Id = n.id, Pool = pool, Initial = n.open, Open = n.open, Authored = n.open });
             }
             SettleSurfaces();
         }
@@ -117,6 +117,13 @@ namespace NullSpace.Puzzles
         {
             Pool pool = FindPool(poolId);
             return pool != null && (pool.Valve == null || pool.Valve.Pools[pool.Valve.Target] == pool);
+        }
+
+        /// <summary>Ch6 phase 2: no water moves into or out of this pool (no valve, or its valve is at rest).</summary>
+        public bool IsSettled(string poolId)
+        {
+            Pool pool = FindPool(poolId);
+            return pool != null && (pool.Valve == null || !pool.Valve.Moving);
         }
 
         /// <summary>An inlet pours into this pool.</summary>
@@ -203,6 +210,27 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Level start for the ids the filters accept (null = all).</summary>
+        /// <summary>
+        /// Ch6 phase 2 §1.3.1: the state Reset returns to for this act: valve <paramref name="valveId"/> starts with
+        /// <paramref name="fullPool"/> full (null = as authored). Takes effect at the next <see cref="Reset"/>.
+        /// </summary>
+        public bool SetInitialFull(string valveId, string fullPool)
+        {
+            Valve valve = FindValve(valveId);
+            if (valve == null) return false;
+            valve.Initial = fullPool == null ? valve.Authored : fullPool == valve.Pools[1].Id ? 1 : 0;
+            return true;
+        }
+
+        /// <summary>Ch6 phase 2 §1.3.1: inlet <paramref name="inletId"/> starts open / closed (null = as authored).</summary>
+        public bool SetInitialOpen(string inletId, bool? open)
+        {
+            Inlet inlet = FindInlet(inletId);
+            if (inlet == null) return false;
+            inlet.Initial = open ?? inlet.Authored;
+            return true;
+        }
+
         public void Reset(Func<string, bool> valveFilter = null, Func<string, bool> inletFilter = null)
         {
             foreach (Valve valve in m_Valves)

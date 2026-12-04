@@ -1,0 +1,176 @@
+[
+  {
+    "asset": "SM_Comic_FallawayCutCover_220",
+    "pack": "Chapter 3 - Comic",
+    "triangles": 948,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -1.268,
+        -0.074,
+        -0.0
+      ],
+      [
+        1.268,
+        0.157,
+        2.385
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Model for #11 at the initially concealed side of a 2.2 m cut. Bottom-center pivot at the wall plane. Paper front points to Blender -Y; rear folds can show as the cover falls. Thin decorative overlay for the existing wall/panel.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Comic_CeilingPaperFlowerSensor_095",
+    "pack": "Chapter 3 - Comic",
+    "triangles": 828,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -0.477,
+        -0.41309,
+        -0.168
+      ],
+      [
+        0.477,
+        0.41309,
+        0.0
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Model for #10. Ceiling-plane center pivot, petals extend down toward Blender -Z. Keep the runtime sensor facing down. PaperFlowerFace is a separate renderer to map the active/unpowered visual.",
+    "qa_warnings": [
+      "asset lowest point z=-0.168 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_School_NorthWingRoofVista",
+    "pack": "Chapter 4 - School",
+    "triangles": 2480,
+    "material_slots": 6,
+    "blender_bounds_m": [
+      [
+        -0.025,
+        -0.025,
+        -0.0
+      ],
+      [
+        34.375,
+        12.025,
+        3.0
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Visual-only north-wing roof set for #12. Uses the dimensions and bulkhead/water-tank locations from north_wing in compile_school_exterior.py. Place anchor at the copied roof's southwest level-space corner (original Unity world -4.60,19.75,19.75). Match the imported orientation of the existing SchoolExterior (generated scene uses Unity Y=180 degrees). Blender +Y is north in the source and matches the original compiler level space. Check the copied window sightline in Unity.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_LoftLift_250",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 1628,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -1.25,
+        -1.25,
+        -0.1
+      ],
+      [
+        1.25,
+        1.25,
+        0.205
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Replacement renderer for Plat_A_1. Origin at the MovingPlatform transform, in the center of the 2.5 x 2.5 x 0.2 m deck. Hook visual follows existing corner. Keep Platform Hook transform as the rope's logical endpoint.",
+    "qa_warnings": [
+      "asset lowest point z=-0.1 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_EavesCollector_220",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 1776,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -1.472,
+        -1.463,
+        -0.098
+      ],
+      [
+        1.472,
+        1.463,
+        0.219
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Floor-plane origin at EAVES_01 (also Socket_E_01 in the Snow_01 sandbox). 2.2 m square through aperture; red inner lip is compatible with the Reconfigurable source socket.",
+    "qa_warnings": [
+      "asset lowest point z=-0.098 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_PortableAndon_032",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 2552,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -0.16,
+        -0.16,
+        -0.0
+      ],
+      [
+        0.16,
+        0.16,
+        0.496
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Floor-center pivot on the portable ShojiLamp root. Model fits the existing 0.32 m square collider and 0.50 m maximum height. The separate Andon_Paper renderer takes LampPaper material. Preserve the original point-light and held scale state.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_AndonStand_050",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 788,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -0.25,
+        -0.25,
+        -0.0
+      ],
+      [
+        0.25,
+        0.25,
+        0.15
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Replacement renderer for LampSocket stand. Floor-center pivot, 0.5 x 0.5 m footprint and 0.15 m top matching LampSocket.TopHeight.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_SteamIntake",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 1412,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -0.346,
+        -0.237,
+        -0.0
+      ],
+      [
+        0.346,
+        0.211,
+        0.782
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Visible steam-source intake for a wall socket such as Socket_P_01. Floor-center pivot, bell faces Blender -Y. Place about 1.65 m to a side of the portal center, after verifying wall/door clearances. The runtime source and link remain on the door.",
+    "qa_warnings": []
+  }
+]

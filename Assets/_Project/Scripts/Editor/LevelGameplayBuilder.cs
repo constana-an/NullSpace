@@ -140,6 +140,7 @@ namespace NullSpace.EditorTools
             hud.AddComponent<ScannerView>();
             hud.AddComponent<GameMenuView>();
             hud.AddComponent<DebugOverlayView>();
+            hud.AddComponent<VerbRowView>();
             var endingView = hud.AddComponent<EndingView>();
             endingView.Layout = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(EndingUxmlPath);
             if (endingView.Layout == null) Debug.LogWarning($"[LevelGameplayBuilder] {EndingUxmlPath} not found; the ending uses its fallback layout.");

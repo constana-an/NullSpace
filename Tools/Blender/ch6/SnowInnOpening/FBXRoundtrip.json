@@ -1,0 +1,42 @@
+{
+  "GateApproach": {
+    "objects": 7,
+    "triangles": 5636,
+    "maxBoundsDeltaM": 4.76837158203125e-07
+  },
+  "GateFront": {
+    "objects": 41,
+    "triangles": 5118,
+    "maxBoundsDeltaM": 4.76837158203125e-07
+  },
+  "YardGround": {
+    "objects": 10,
+    "triangles": 5140,
+    "maxBoundsDeltaM": 7.748603820800781e-07
+  },
+  "YardWalls": {
+    "objects": 20,
+    "triangles": 10472,
+    "maxBoundsDeltaM": 7.748603820800781e-07
+  },
+  "YardDoor": {
+    "objects": 2,
+    "triangles": 900,
+    "maxBoundsDeltaM": 2.4458859115839005e-07
+  },
+  "YardInn": {
+    "objects": 8,
+    "triangles": 6272,
+    "maxBoundsDeltaM": 1.430511474609375e-06
+  },
+  "GateVista": {
+    "objects": 5,
+    "triangles": 6708,
+    "maxBoundsDeltaM": 7.62939453125e-06
+  },
+  "YardVista": {
+    "objects": 4,
+    "triangles": 6168,
+    "maxBoundsDeltaM": 7.62939453125e-06
+  }
+}

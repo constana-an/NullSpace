@@ -173,7 +173,7 @@ namespace NullSpace.Tests.EditMode
             foreach (string path in Directory.GetFiles("Assets/_Project/Data/Levels", "*.json"))
             {
                 if (path.EndsWith("Sandbox_SnowInn_Snow_01.json", StringComparison.Ordinal)
-                    || path.EndsWith("Sandbox_Platform_01.json", StringComparison.Ordinal)) continue;
+                    || path.EndsWith("Sandbox_Platform_01.json", StringComparison.Ordinal) || Path.GetFileName(path).StartsWith("Level_C6_", StringComparison.Ordinal)) continue; // ch6 levels use it
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 if (!level.HasWater) // Ch6 P2 §9: the water sandbox's float is a platform
                     Assert.IsFalse(level.HasPlatforms, path);

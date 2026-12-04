@@ -1,0 +1,172 @@
+[
+  {
+    "asset": "SM_SnowInn_SnowPartition_2000",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 626,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -10.0,
+        -0.5,
+        -0.0
+      ],
+      [
+        10.0,
+        0.49434,
+        2.6
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Room_COURT SnowWall_COURT. Ground-center pivot. Existing Unity fixture center is (0,1.3,0); use (0,0,0) for the art. Continuous crest at 2.60 m and no gaps across the 20 m span. Preserve exact collider and scanner occlusion.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_IceLaneKerb_720",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 1856,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -3.6,
+        -0.15,
+        -0.0
+      ],
+      [
+        3.6,
+        0.15,
+        0.6
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Act 1 Curb_YARD_WN/WS/EN/ES. Model origin is bottom center; 7.2 x 0.30 x 0.60 m overall. Rotate each model so the vertical dark face toward Blender -Y is the face touching the ice lane.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_IceLaneKerb_1140",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 2920,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -5.7,
+        -0.15,
+        -0.0
+      ],
+      [
+        5.7,
+        0.15,
+        0.6
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Act 2 Kerb_COURT_N. Model origin is bottom center: Unity room-local (-3.3,0,-4.35) per act2_night.py. Align the vertical dark face with z=-4.5. No mesh extends beyond that existing box-stop plane.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_FootprintVeranda_200",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 1164,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -0.997,
+        -1.0,
+        -0.0
+      ],
+      [
+        0.996,
+        1.0,
+        0.1
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Repeat 7 modules along X for Veranda_SIDE or the Sandbox_SnowInn_Footprints_01 Veranda_Y. Ground-center pivot, 2 m placement pitch and depth; 0.10 m deck. Preserve the original floor/material boundary used by the footprint system.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_CourtyardSnowTunnel_220",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 1276,
+    "material_slots": 6,
+    "blender_bounds_m": [
+      [
+        -1.59636,
+        -0.252,
+        -0.0
+      ],
+      [
+        1.65367,
+        0.193,
+        2.939
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "COURT_W ObjectOnly socket in the west wall of Room_COURT. Pivot at opening bottom center. Snow and timber are visual; keep runtime membrane and passage rules. Use the red insert for the Reconfigurable version.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_SnowInn_BathFloorHatch_220",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 576,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -1.366,
+        -1.366,
+        -0.119
+      ],
+      [
+        1.366,
+        1.366,
+        0.005
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Room_POND / Socket_POND_H, dawn. Origin at floor plane at the center of the hatch. 2.2 m clear opening; surface detail under 5 mm. Visual ring only; keep water, portal and colliders.",
+    "qa_warnings": [
+      "asset lowest point z=-0.119 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_School_CourtyardFlagPlatform",
+    "pack": "Chapter 4 - School",
+    "triangles": 1208,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -1.6,
+        -1.6,
+        -0.0
+      ],
+      [
+        1.6,
+        1.6,
+        8.579
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "School #12 inset view of the familiar flag platform. Existing compiler courtyard() uses bottom pivot at Unity level-world (19,-0.15,13.75) before copying the courtyard. Same 3.2 m and 2.2 m stone tiers, 8 m tapered pole and no flag. Use the same axis fix as the SchoolExterior if needed.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Comic_PanelRoomRecurringDesk",
+    "pack": "Chapter 3 - Comic",
+    "triangles": 1512,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -0.8,
+        -0.327,
+        -0.0
+      ],
+      [
+        0.8,
+        0.325,
+        0.78
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "#9 recurring identical desk in the comic panels. Bottom-center pivot. Front (drawer) toward Blender -Y. Proposed envelope 1.60 x 0.654 x 0.78 m, since the draft has no desk dimensions. Use the same position in each panel and keep the prop out of the crate route.",
+    "qa_warnings": []
+  }
+]

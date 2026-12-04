@@ -199,6 +199,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 23 s (2026-12-03)
         public IEnumerator DayDark_OnlyInTheHall_LeavingDropsIt_ResetEndsIt()
         {
             yield return LoadAndSettle();
@@ -249,6 +250,7 @@ namespace NullSpace.Tests.PlayMode
         /// waiting (open) or done, while the hall's own cameras still get the open sky.
         /// </summary>
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 21 s under load (2026-12-03)
         public IEnumerator WaitingDome_DoesNotLightOtherRooms()
         {
             yield return LoadAndSettle();
@@ -329,6 +331,7 @@ namespace NullSpace.Tests.PlayMode
         // C5M I1 / I1b: the day look keeps the camera through the whole closing and the stars and hands it back (eased,
         // no jump, lowered to the hall, the dark lifting) when the star ceiling is mostly lit; the whole moment is 18-22 s
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 25 s (2026-12-03)
         public IEnumerator I1_DayLook_LocksThroughTheClose_UntilCeilingLit()
         {
             BoulleeDomeReveal.TimeScaleForTests = 3f;
@@ -378,6 +381,7 @@ namespace NullSpace.Tests.PlayMode
 
         // C5M I1: Jump while the view is held skips to the clean end state, input resumed, the press not carried over
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 24 s (2026-12-03)
         public IEnumerator I1_DayLook_Skip_EndsInTheCleanState()
         {
             BoulleeDomeReveal.TimeScaleForTests = 1f;
@@ -409,6 +413,7 @@ namespace NullSpace.Tests.PlayMode
         // Ch5 review (user 2026-11-29): after the day moment, the first night opens the dome again and plays the short
         // night moment (8-10 s, skippable, no dark grade); a second night and a return to day do not replay anything.
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 23 s (2026-12-03)
         public IEnumerator NightShort_FirstNightOnly_DayAndNightSeparate()
         {
             yield return LoadAndSettle();
@@ -459,6 +464,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 24 s (2026-12-03)
         public IEnumerator I1_DayLook_ReducedMotion_ShortFade_CleanEnd()
         {
             ComfortSettings.Rotation = RotationComfort.ReducedMotion;

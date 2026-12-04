@@ -173,7 +173,7 @@ namespace NullSpace.EditorTools
             int exitCode = 1;
             try
             {
-                LevelSceneGenerator.GenerateAll();
+                LevelSceneGenerator.GenerateAll(force: true); // builds always generate
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
                 UnityEditor.OSXStandalone.UserBuildSettings.architecture = OSArchitecture.x64ARM64;
                 var options = new BuildPlayerOptions

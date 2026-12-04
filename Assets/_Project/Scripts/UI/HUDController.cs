@@ -172,9 +172,12 @@ namespace NullSpace.UI
             ShojiSystem.DoorSpotted -= OnSpotted;
             WaterSystem.Notice -= OnShojiNotice;
             WaterSystem.DoorSpotted -= OnSpotted;
+            SideQuestDirector.Found -= OnEggFound;
+            ActDirector.ExitHint -= OnActExitHint;
             NightDirector.NightFell -= OnNightFell;
             NightDirector.StarLit -= OnNightStar;
             NightDirector.NightRefused -= OnNightRefused;
+            NightDirector.NightWaiting -= OnNightLocksAllLit;
             NightLockMarkers.Approached -= OnNightLocksApproached;
             NightLockMarkers.AllLit -= OnNightLocksAllLit;
             if (puzzle != null) puzzle.ReturnedToExplore -= OnReturnedToExplore;
@@ -231,10 +234,14 @@ namespace NullSpace.UI
             ShojiSystem.DoorSpotted += OnSpotted;
             WaterSystem.Notice += OnShojiNotice; // Ch6 P2 §9: valve busy, water too deep; a door seen in the water
             WaterSystem.DoorSpotted += OnSpotted;
+            // Ch6 phase 2 §3: an egg found; the once-per-act hint at the exit door (static: both are added at runtime).
+            SideQuestDirector.Found += OnEggFound;
+            ActDirector.ExitHint += OnActExitHint;
             // Ch5 night §1 / §4.3 (static: the night director is added at runtime and may start after this).
             NightDirector.NightFell += OnNightFell;
             NightDirector.StarLit += OnNightStar;
             NightDirector.NightRefused += OnNightRefused;
+            NightDirector.NightWaiting += OnNightLocksAllLit; // playtest 2026-12-02: back in the hall by day with night open
             NightLockMarkers.Approached += OnNightLocksApproached; // Ch5 rule C at the crypt door (user 2026-11-29)
             NightLockMarkers.AllLit += OnNightLocksAllLit;
             if (puzzle == null) puzzle = FindAnyObjectByType<PuzzleDirector>();
@@ -899,6 +906,11 @@ namespace NullSpace.UI
             ShowToast(info: true, () => UiText.Get("toast.lightOnly", RoomGraphManager.ShortName(socketId)));
 
         void OnShojiNotice(string key) => ShowToast(info: false, () => UiText.Get(key));
+
+        void OnEggFound(string id, string nameKey) =>
+            ShowToast(info: true, () => UiText.Get("hud.egg.found", UiText.Get(nameKey)), ToastSeconds * 1.5f);
+
+        void OnActExitHint() => ShowToast(info: true, () => UiText.Get("hud.side.unfinished"), ToastSeconds * 2.5f);
 
         void OnComfortChanged(RotationComfort comfort) =>
             ShowToast(info: true, () => UiText.Get("toast.rotation", UiText.Get("settings.comfort." + comfort)));

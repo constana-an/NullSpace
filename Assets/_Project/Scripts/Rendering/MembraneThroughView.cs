@@ -56,6 +56,14 @@ namespace NullSpace.Rendering
         [SerializeField] CaptureMode mode = CaptureMode.RoomCentre;
         /// <summary>URP renderer index for the capture camera (-1 = the pipeline default); the player camera's.</summary>
         [SerializeField] int rendererIndex = -1;
+        /// <summary>
+        /// Impossible-space sandboxes (PartnerDoor only): a film whose partner is in its own room (a corridor whose ends
+        /// are joined) shows that room too. Off everywhere else (chapter 1 05's shaft keeps its recursive film shader).
+        /// </summary>
+        [SerializeField] bool allowSameRoom;
+        /// <summary>With <see cref="allowSameRoom"/>: extra re-captures of a self-joined room after its cubes are fresh,
+        /// each one showing the film one more time inside itself (the "endless corridor" depth).</summary>
+        [SerializeField] int sameRoomDepth = 4;
 
         sealed class SocketEntry
         {
@@ -126,6 +134,10 @@ namespace NullSpace.Rendering
         public CaptureMode Mode { get => mode; set => mode = value; }
         public int CubeSize { get => cubeSize; set => cubeSize = value; }
         public int RendererIndex { get => rendererIndex; set => rendererIndex = value; }
+        public bool AllowSameRoom { get => allowSameRoom; set => allowSameRoom = value; }
+        public int SameRoomDepth { get => sameRoomDepth; set => sameRoomDepth = value; }
+        /// <summary>Re-captures of self-joined rooms made so far (for tests).</summary>
+        public int SameRoomRecaptures { get; private set; }
 
         /// <summary>Cubemaps currently held (for tests and the memory report).</summary>
         public int CubeCount => m_Cubes.Count;
@@ -363,7 +375,15 @@ namespace NullSpace.Rendering
             // Boxes moving behind the film the player is looking through: refresh just the faces they cover.
             if (!transitioning && !immediate) RefreshMoving(MotionFaceBudget);
             else TrackBodies();
-            if (!dirty && !pending && !moving && m_JobKey == null) return;
+            if (!dirty && !pending && !moving && m_JobKey == null)
+            {
+                if (allowSameRoom && SameRoomRecaptures < sameRoomDepth && CaptureCount > 0 && MarkSelfJoinedStale())
+                {
+                    SameRoomRecaptures++;
+                    ApplyPartnerDoor(int.MaxValue); // whole cubes at once: the depth builds up in a few frames
+                }
+                return;
+            }
             // First pass renders everything wanted at once (level start, under the fade-in); later one face a frame
             // (none in a frame that already paid for an immediate capture).
             ApplyPartnerDoor(transitioning || immediate ? 0 : CaptureCount == 0 ? int.MaxValue : 1);
@@ -588,7 +608,7 @@ namespace NullSpace.Rendering
             {
                 if (!rooms.Contains(s.Room)) continue;
                 m_Partners.TryGetValue(s.Socket, out string p);
-                if (p != null && m_BySocket.TryGetValue(p, out SocketEntry o) && o.Room != s.Room) m_Wanted.Add(p);
+                if (p != null && m_BySocket.TryGetValue(p, out SocketEntry o) && (o.Room != s.Room || allowSameRoom)) m_Wanted.Add(p);
             }
         }
 
@@ -625,7 +645,7 @@ namespace NullSpace.Rendering
                 m_Block.Clear();
                 m_Partners.TryGetValue(s.Socket, out string partner);
                 SocketEntry other = partner != null && m_BySocket.TryGetValue(partner, out SocketEntry o) ? o : null;
-                if (other != null && other.Room != s.Room && m_Cubes.TryGetValue(partner, out Cube cube) && cube.Texture != null)
+                if (other != null && (other.Room != s.Room || allowSameRoom) && m_Cubes.TryGetValue(partner, out Cube cube) && cube.Texture != null)
                 {
                     m_Block.SetTexture(ViewCube, cube.Texture);
                     SetPairData(s, other, cube.CapturePos);
@@ -806,6 +826,20 @@ namespace NullSpace.Rendering
             float eye = m_Player != null && m_Player.Tuning != null ? m_Player.Tuning.eyeHeight : 1.65f;
             float top = 2f * f.VerticalHalfExtent - 0.1f;
             return f.LowestPoint - f.Gravity * Mathf.Clamp(eye, 0.1f, Mathf.Max(0.1f, top));
+        }
+
+        /// <summary>Marks the cubes of films whose partner is in the same room stale; false when there are none.</summary>
+        bool MarkSelfJoinedStale()
+        {
+            bool any = false;
+            foreach (SocketEntry s in m_Sockets)
+            {
+                if (!m_Partners.TryGetValue(s.Socket, out string p) || p == null || !m_BySocket.TryGetValue(p, out SocketEntry o)
+                    || o.Room != s.Room || !m_Cubes.TryGetValue(p, out Cube c)) continue;
+                c.Dirty = true;
+                any = true;
+            }
+            return any;
         }
 
         void MarkRoomDirty(RoomShell room)

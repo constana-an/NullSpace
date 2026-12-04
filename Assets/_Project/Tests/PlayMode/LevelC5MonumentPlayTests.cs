@@ -58,6 +58,7 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>Zone S + the hub's first hour: both alignments (and the wrong stand on the stair landing, Zone_S §4),
         /// one mirror turn, the west shadow bridge, into the west gallery.</summary>
         [UnityTest, Timeout(600000)]
+        [Exhaustive] // 31 s (2026-12-03)
         public IEnumerator ZoneS_TwoAlignments_WrongStandFirst_HubWestBridge()
         {
             yield return Run(null, "HW", 120f, r => r.WrongStandInS3 = true);
@@ -70,6 +71,7 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>Zone W: three permanent bridges up the terraces, the timed one over the well, X− in the reading cube,
         /// the pose figure, down the hatch with the light, home by the shortcut and over the west bridge.</summary>
         [UnityTest, Timeout(600000)]
+        [Exhaustive] // 31 s (2026-12-03)
         public IEnumerator ZoneW_Bridges_TimedBridge_PoseFigure_DownWithTheLight()
         {
             yield return Run("W", "W", 200f);
@@ -83,6 +85,7 @@ namespace NullSpace.Tests.PlayMode
         /// accepted 1 m in front of it, the doorway zone scales with the room), enlarge pavilion 2, CONNECT the small red
         /// door, the box through it, the player too big for the 1.1 m door, the box onto the chamber's plate.</summary>
         [UnityTest, Timeout(600000)]
+        [Exhaustive] // 32 s (2026-12-03)
         public IEnumerator ZoneE_RideUp_Enlarge_Connect_BoxThroughTheSmallDoors()
         {
             yield return Run("E", "E", 200f, r => { r.TrySmallDoorInE4 = true; r.NaturalStance = true; });
@@ -95,6 +98,7 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>Zone D: the slit hour lays the light strip, the stone down the object chute cuts it with its shadow,
         /// pushed aside behind the piers the strip comes back; out by climbing the 20 slabs of the well.</summary>
         [UnityTest, Timeout(600000)]
+        [Exhaustive] // 40 s (2026-12-03)
         public IEnumerator ZoneD_LightStrip_StoneDownTheChute_PushedAside_ClimbTheWell()
         {
             yield return Run("D", "D", 220f);
@@ -110,6 +114,7 @@ namespace NullSpace.Tests.PlayMode
         /// north moat, nothing on the north wall's plane, so the star-hole door only assembles near the eye.
         /// </summary>
         [UnityTest]
+        [Exhaustive] // 22 s under load (2026-12-03)
         public IEnumerator FN_PaintSitsOnTheLintelAndCornice_NotOnTheNorthWall()
         {
             yield return LoadAndSettle();
@@ -147,6 +152,7 @@ namespace NullSpace.Tests.PlayMode
         /// mirror on its first hour, the door a wall again, the wings kept; and from there zone N plays out to the exit.
         /// </summary>
         [UnityTest, Timeout(2400000)]
+        [Exhaustive] // 109 s (2026-12-03)
         public IEnumerator ZoneN_TeachingLine_ZoneResetToN1_ThenToTheExit()
         {
             yield return Run("W", "N5", 1200f, r => { r.TeachingLineInN = true; r.NaturalStance = true; });
@@ -213,6 +219,7 @@ namespace NullSpace.Tests.PlayMode
         /// switch, no night hint (the wings are not skipped by walking up the crypt early).
         /// </summary>
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 26 s under load (2026-12-03)
         public IEnumerator RuleC_CryptDoorWithTwoOfThreeLocks_StaysDay_NoNightHint()
         {
             yield return LoadAndSettle();
@@ -232,6 +239,7 @@ namespace NullSpace.Tests.PlayMode
         /// releases all three latches and they stay released in the reset world, so the crypt door gives day again.
         /// </summary>
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 21 s (2026-12-03)
         public IEnumerator RuleC_RestartLevel_ReleasesEveryLatch_CryptDoorIsDayAgain()
         {
             yield return LoadAndSettle();

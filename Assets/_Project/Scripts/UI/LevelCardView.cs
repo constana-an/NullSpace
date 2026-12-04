@@ -28,6 +28,40 @@ namespace NullSpace.UI
         /// <summary>"3-T1  FIRST CREASE  -  CHAPTER 3 · CREASES" (tests and screenshots); empty when the level has no card.</summary>
         public string CardText { get; private set; } = "";
 
+        string m_Number = "", m_ChapterLine = "";
+
+        void Awake() => NullSpace.Puzzles.ActDirector.Changed += OnActChanged;
+        void OnDestroy() => NullSpace.Puzzles.ActDirector.Changed -= OnActChanged;
+
+        /// <summary>
+        /// Ch6 phase 2 §1.3: the act card. A door switch into an act shows this card again with the act's name (under the
+        /// fade-in), in levels outside the chapters too (sandboxes). Loads and restarts show nothing.
+        /// </summary>
+        void OnActChanged(string actId, string nameKey, bool switched)
+        {
+            if (!switched || string.IsNullOrEmpty(nameKey)) return;
+            if (m_Card == null) m_Card = GetComponent<UIDocument>().rootVisualElement?.Q("level-card");
+            if (m_Card == null) return;
+            string name = UiText.Get(nameKey);
+            SetText("level-card-number", m_Number);
+            SetText("level-card-name", name);
+            SetText("level-card-chapter", m_ChapterLine);
+            CardText = string.IsNullOrEmpty(m_Number) ? name : $"{m_Number}  {name}  -  {m_ChapterLine}";
+            ActCardCount++;
+            m_Wait = ActCardDelaySeconds;
+            m_Time = 0f;
+            m_Active = true;
+            enabled = true;
+            m_Card.style.opacity = 0f;
+            m_Card.AddToClassList(VisibleClass);
+            Apply(0f);
+        }
+
+        /// <summary>Act cards shown so far (tests).</summary>
+        public int ActCardCount { get; private set; }
+        /// <summary>The act card waits this long after the switch's black frame (it comes up as the picture fades in).</summary>
+        public const float ActCardDelaySeconds = 0.4f;
+
         void Start()
         {
             m_Card = GetComponent<UIDocument>().rootVisualElement?.Q("level-card");
@@ -42,6 +76,8 @@ namespace NullSpace.UI
             }
             string name = LevelSequence.DisplayName(info.LevelId);
             string chapterLine = $"{UiText.Get("chapter.cardKicker", Chapters.NumberOf(chapter))}  ·  {UiText.Get(chapter.TitleKey)}";
+            m_Number = number;
+            m_ChapterLine = chapterLine;
             SetText("level-card-number", number);
             SetText("level-card-name", name);
             SetText("level-card-chapter", chapterLine);

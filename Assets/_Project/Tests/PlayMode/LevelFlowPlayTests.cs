@@ -33,6 +33,7 @@ namespace NullSpace.Tests.PlayMode
         // 31 runs since ch5 (ch1 8 + ch2 11 + ch3 9 + ch4 1 + ch5 1 + Prototype_01); the default 180 s cap failed under CPU load.
         // ch5 (2026-11-24) is one level of about 7 game minutes, so the caps grew by that much.
         [UnityTest, Timeout(3600000)]
+        [Exhaustive] // 227 s (2026-12-03)
         public IEnumerator Autoplay_FromNewGame_AllPublishedLevelsThenPrototype_PassesWithoutChapterUiStalling()
         {
             Chapters.OverrideForTests(null);

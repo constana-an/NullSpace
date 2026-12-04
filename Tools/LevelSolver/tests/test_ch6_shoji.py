@@ -186,7 +186,7 @@ class ShojiCheckTests(unittest.TestCase):
     def test_other_levels_have_no_shoji(self):
         import check_ch6_shoji
         for name in sorted(os.listdir(LEVELS)):
-            if name.endswith('.json') and name != NAME + '.json':
+            if name.endswith('.json') and name != NAME + '.json' and not name.startswith('Level_C6_'):
                 with open(os.path.join(LEVELS, name)) as f:
                     self.assertFalse(check_ch6_shoji.has_shoji(json.load(f)), name)
 

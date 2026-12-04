@@ -1,0 +1,390 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NullSpace.Rooms
+{
+    /// <summary>
+    /// Ch6 phase 2 (<c>Ch6_Phase2_Systems_Contract.md</c>): level-level <c>acts</c> (§1, the time of the night as acts
+    /// with a start table each), <c>sideQuests</c> (§3, eggs) and the goal's <c>outro</c> (§4, walk down). Missing = none,
+    /// so every older level parses, validates and generates as before.
+    /// </summary>
+    public partial class LevelLayout
+    {
+        /// <summary>§1.1: the acts in order; act 0 is the level JSON itself.</summary>
+        public List<ActLayout> acts = new List<ActLayout>();
+        /// <summary>§3.1: side quests, each with an egg (a stable save id).</summary>
+        public List<SideQuestLayout> sideQuests = new List<SideQuestLayout>();
+
+        public bool HasActs => acts != null && acts.Count > 0;
+        public bool HasSideQuests => sideQuests != null && sideQuests.Count > 0;
+
+        /// <summary>Index of act <paramref name="id"/>; empty / null = 0 (older saves); -1 = unknown.</summary>
+        public int ActIndex(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return 0;
+            if (acts == null) return -1;
+            return acts.FindIndex(a => a != null && a.id == id);
+        }
+
+        /// <summary>The act a checkpoint is valid in: its <c>act</c>, or every act when it has none.</summary>
+        public static bool CheckpointInAct(CheckpointLayout checkpoint, string actId) =>
+            checkpoint != null && (string.IsNullOrEmpty(checkpoint.act) || checkpoint.act == actId);
+
+        /// <summary>
+        /// §1.2: the first checkpoint of <paramref name="zoneId"/> valid in <paramref name="actId"/> (the zone-reset
+        /// landing spot in that act), or null.
+        /// </summary>
+        public CheckpointLayout FirstCheckpoint(string zoneId, string actId)
+        {
+            ZoneLayout zone = Zone(zoneId);
+            if (zone?.checkpoints == null) return null;
+            foreach (CheckpointLayout c in zone.checkpoints)
+                if (CheckpointInAct(c, actId)) return c;
+            return null;
+        }
+
+        /// <summary>§1.2: the act's start checkpoint (its first checkpoint, any zone, in zone order), or null.</summary>
+        public CheckpointLayout ActStartCheckpoint(string actId)
+        {
+            if (zones == null) return null;
+            foreach (ZoneLayout zone in zones)
+                if (zone?.checkpoints != null)
+                    foreach (CheckpointLayout c in zone.checkpoints)
+                        if (c != null && c.act == actId) return c;
+            return null;
+        }
+
+        /// <summary>
+        /// §1.1: the connections act <paramref name="index"/> starts with: the act's own list, or the level's
+        /// <see cref="connections"/> for act 0 and acts that do not write one.
+        /// </summary>
+        public List<ConnectionLayout> ActConnections(int index)
+        {
+            ActLayout act = HasActs && index > 0 && index < acts.Count ? acts[index] : null;
+            return act != null && act.HasConnections ? act.connections : connections;
+        }
+
+        /// <summary>§3.1: the side quest <paramref name="id"/>, or null.</summary>
+        public SideQuestLayout SideQuest(string id) => sideQuests?.Find(q => q != null && q.id == id);
+
+        /// <summary>§1.2 / §3.1 / §4: acts, side quests and the walk-down outro.</summary>
+        void ValidateActs(Dictionary<string, (RoomLayout room, DoorLayout door)> sockets)
+        {
+            if (goal != null && !string.IsNullOrEmpty(goal.outro) && !GoalLayout.IsKnownOutro(goal.outro))
+                throw new FormatException($"Goal '{goal.id}' has unknown outro '{goal.outro}' (walk).");
+            if (HasActs) ValidateActIds();
+            if (zones != null)
+                foreach (ZoneLayout zone in zones)
+                    if (zone?.checkpoints != null)
+                        foreach (CheckpointLayout c in zone.checkpoints)
+                            if (c != null && !string.IsNullOrEmpty(c.act) && ActIndex(c.act) < 0)
+                                throw new FormatException($"Checkpoint '{c.id}' in zone '{zone.id}' names unknown act '{c.act}'.");
+            if (HasActs) ValidateActList(sockets);
+            if (HasSideQuests) ValidateSideQuests();
+        }
+
+        /// <summary>Act ids first (checkpoints and side quests name them).</summary>
+        void ValidateActIds()
+        {
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < acts.Count; i++)
+            {
+                ActLayout act = acts[i];
+                if (act == null || string.IsNullOrEmpty(act.id))
+                    throw new FormatException($"Act #{i} is missing 'id'.");
+                if (!IsActId(act.id))
+                    throw new FormatException($"Act '{act.id}': id must be lowercase letters and digits.");
+                if (!ids.Add(act.id))
+                    throw new FormatException($"Duplicate act id '{act.id}'.");
+            }
+        }
+
+        void ValidateActList(Dictionary<string, (RoomLayout room, DoorLayout door)> sockets)
+        {
+            if (!HasZones)
+                throw new FormatException("Level has 'acts' but no 'zones'; acts need checkpoints.");
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            var vias = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < acts.Count; i++)
+            {
+                ActLayout act = acts[i];
+                if (act == null || string.IsNullOrEmpty(act.id))
+                    throw new FormatException($"Act #{i} is missing 'id'.");
+                string label = $"Act '{act.id}'";
+                if (!IsActId(act.id))
+                    throw new FormatException($"{label}: id must be lowercase letters and digits.");
+                if (!ids.Add(act.id))
+                    throw new FormatException($"Duplicate act id '{act.id}'.");
+                if (string.IsNullOrEmpty(act.nameKey))
+                    throw new FormatException($"{label} is missing 'nameKey'.");
+                if (i == 0)
+                {
+                    if (!string.IsNullOrEmpty(act.startVia) || act.HasTable)
+                        throw new FormatException($"{label} is the first act: it starts with the level itself, so it takes no " +
+                                                  "'startVia', 'connections', 'sockets', 'bodies', 'valves', 'inlets' or 'frozen'.");
+                }
+                else
+                {
+                    if (string.IsNullOrEmpty(act.startVia))
+                        throw new FormatException($"{label} is missing 'startVia'.");
+                    if (!sockets.ContainsKey(act.startVia))
+                        throw new FormatException($"{label}: startVia names unknown socket '{act.startVia}'.");
+                    if (!vias.Add(act.startVia))
+                        throw new FormatException($"{label}: socket '{act.startVia}' already starts another act.");
+                    ValidateActTable(act, label, sockets);
+                }
+
+                CheckpointLayout start = ActStartCheckpoint(act.id);
+                if (start == null)
+                    throw new FormatException($"{label} has no checkpoint with \"act\": \"{act.id}\"; every act needs a start checkpoint.");
+                if (i > 0 && sockets[act.startVia].room.roomId != start.roomId)
+                    throw new FormatException(
+                        $"{label}: its start checkpoint '{start.id}' is in room '{start.roomId}', not in room " +
+                        $"'{sockets[act.startVia].room.roomId}' of startVia '{act.startVia}'.");
+            }
+        }
+
+        void ValidateActTable(ActLayout act, string label, Dictionary<string, (RoomLayout room, DoorLayout door)> sockets)
+        {
+            if (act.HasConnections)
+            {
+                var linked = new HashSet<string>(StringComparer.Ordinal);
+                foreach (ConnectionLayout c in act.connections)
+                {
+                    if (c == null || string.IsNullOrEmpty(c.a) || string.IsNullOrEmpty(c.b))
+                        throw new FormatException($"{label} has a connection without 'a' / 'b'.");
+                    foreach (string s in new[] { c.a, c.b })
+                    {
+                        if (!sockets.ContainsKey(s))
+                            throw new FormatException($"{label}: connection {c.a}↔{c.b} names unknown socket '{s}'.");
+                        if (!linked.Add(s))
+                            throw new FormatException($"{label}: socket '{s}' is in more than one connection.");
+                    }
+                    if (c.a == c.b)
+                        throw new FormatException($"{label}: connection {c.a}↔{c.b} joins a socket to itself.");
+                }
+            }
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (ActSocketLayout s in act.sockets ?? new List<ActSocketLayout>())
+            {
+                if (s == null || string.IsNullOrEmpty(s.id))
+                    throw new FormatException($"{label} has a socket entry without 'id'.");
+                if (!sockets.ContainsKey(s.id))
+                    throw new FormatException($"{label}: sockets names unknown socket '{s.id}'.");
+                if (!seen.Add(s.id))
+                    throw new FormatException($"{label}: socket '{s.id}' is listed twice.");
+                if (s.enabled == null && s.powered == null && s.discovered == null)
+                    throw new FormatException($"{label}: socket '{s.id}' sets none of enabled / powered / discovered.");
+                if (s.discovered == true)
+                    throw new FormatException($"{label}: socket '{s.id}' may only set discovered to false.");
+            }
+            seen.Clear();
+            foreach (ActBodyLayout b in act.bodies ?? new List<ActBodyLayout>())
+            {
+                if (b == null || string.IsNullOrEmpty(b.id))
+                    throw new FormatException($"{label} has a body entry without 'id'.");
+                ObjectLayout obj = objects?.Find(o => o != null && o.id == b.id);
+                if (obj == null)
+                    throw new FormatException($"{label}: bodies names unknown object '{b.id}'.");
+                if (!seen.Add(b.id))
+                    throw new FormatException($"{label}: body '{b.id}' is listed twice.");
+                var moved = new ObjectLayout { id = obj.id, type = obj.type, roomId = b.roomId, position = b.position, size = obj.size };
+                try { moved.Validate(this); }
+                catch (FormatException e) { throw new FormatException($"{label}: {e.Message}", e); }
+            }
+            seen.Clear();
+            var frozen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string pool in act.frozen ?? new List<string>())
+            {
+                if (FindPool(pool).pool == null)
+                    throw new FormatException($"{label}: frozen names unknown pool '{pool}'.");
+                if (!frozen.Add(pool))
+                    throw new FormatException($"{label}: pool '{pool}' is frozen twice.");
+            }
+            foreach (ActValveLayout v in act.valves ?? new List<ActValveLayout>())
+            {
+                if (v == null || string.IsNullOrEmpty(v.id))
+                    throw new FormatException($"{label} has a valve entry without 'id'.");
+                PoolValveLayout valve = FindPoolValve(v.id).valve;
+                if (valve == null)
+                    throw new FormatException($"{label}: valves names unknown valve '{v.id}'.");
+                if (!seen.Add(v.id))
+                    throw new FormatException($"{label}: valve '{v.id}' is listed twice.");
+                if (!string.IsNullOrEmpty(v.full) && (valve.pools == null || !valve.pools.Contains(v.full)))
+                    throw new FormatException($"{label}: valve '{v.id}' full names '{v.full}', which is not one of its pools.");
+            }
+            // §2: a frozen pool's valve cannot turn in that act.
+            foreach (string pool in frozen)
+                foreach (RoomLayout room in rooms)
+                    foreach (PoolValveLayout valve in room.poolValves ?? new List<PoolValveLayout>())
+                        if (valve.pools != null && valve.pools.Contains(pool)
+                            && !(act.valves ?? new List<ActValveLayout>()).Exists(v => v.id == valve.id && v.locked))
+                            throw new FormatException(
+                                $"{label}: pool '{pool}' is frozen, so its valve '{valve.id}' must be \"locked\": true in this act.");
+            seen.Clear();
+            foreach (ActInletLayout n in act.inlets ?? new List<ActInletLayout>())
+            {
+                if (n == null || string.IsNullOrEmpty(n.id))
+                    throw new FormatException($"{label} has an inlet entry without 'id'.");
+                if (FindPoolInlet(n.id).inlet == null)
+                    throw new FormatException($"{label}: inlets names unknown inlet '{n.id}'.");
+                if (!seen.Add(n.id))
+                    throw new FormatException($"{label}: inlet '{n.id}' is listed twice.");
+            }
+        }
+
+        void ValidateSideQuests()
+        {
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            var zonesUsed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (SideQuestLayout q in sideQuests)
+            {
+                if (q == null || string.IsNullOrEmpty(q.id))
+                    throw new FormatException("A side quest is missing 'id'.");
+                string label = $"Side quest '{q.id}'";
+                if (!ids.Add(q.id))
+                    throw new FormatException($"Duplicate side quest id '{q.id}'.");
+                if (!SideQuestLayout.IsEggId(q.id))
+                    throw new FormatException($"{label}: id must look like 'c<chapter>.side.<name>' (dot-separated names using lowercase letters and digits).");
+                if (string.IsNullOrEmpty(q.nameKey))
+                    throw new FormatException($"{label} is missing 'nameKey'.");
+                if (HasActs ? ActIndex(q.act) < 0 || string.IsNullOrEmpty(q.act) : !string.IsNullOrEmpty(q.act))
+                    throw new FormatException(HasActs ? $"{label} names unknown act '{q.act}'." : $"{label} names act '{q.act}' but the level has no acts.");
+                if (string.IsNullOrEmpty(q.zone) || Zone(q.zone) == null)
+                    throw new FormatException($"{label} names unknown zone '{q.zone}'.");
+                if (!zonesUsed.Add(q.zone))
+                    throw new FormatException($"{label}: zone '{q.zone}' already belongs to another side quest.");
+                if (q.egg == null || !q.egg.IsPresent)
+                    throw new FormatException($"{label} is missing 'egg'.");
+                ValidateQuestBox(q.egg, $"{label} egg", requireSize: true);
+                if (ZoneOf(q.egg.roomId) != q.zone)
+                    throw new FormatException($"{label}: its egg is in room '{q.egg.roomId}', outside zone '{q.zone}'.");
+                if (q.display != null && q.display.IsPresent) ValidateQuestBox(q.display, $"{label} display", requireSize: false);
+            }
+        }
+
+        void ValidateQuestBox(RoomBoxLayout box, string label, bool requireSize)
+        {
+            RoomLayout room = Room(box.roomId);
+            if (room == null)
+                throw new FormatException($"{label} names unknown room '{box.roomId}'.");
+            if (room.IsRotatable)
+                throw new FormatException($"{label} is in rotatable room '{box.roomId}'; it needs a fixed room.");
+            Vector3 c = box.center, sz = requireSize ? box.size : Vector3.zero;
+            if (requireSize && (sz.x <= 0f || sz.y <= 0f || sz.z <= 0f))
+                throw new FormatException($"{label} has non-positive size {sz}.");
+            if (!InsideInterior(room, c.x - sz.x * 0.5f, c.x + sz.x * 0.5f, c.y, c.y + sz.y, c.z - sz.z * 0.5f, c.z + sz.z * 0.5f))
+                throw new FormatException($"{label} must be inside room '{box.roomId}'.");
+        }
+
+        static bool IsActId(string id)
+        {
+            foreach (char ch in id)
+                if (!(ch >= 'a' && ch <= 'z') && !(ch >= '0' && ch <= '9')) return false;
+            return id.Length > 0;
+        }
+    }
+
+    /// <summary>Ch6 phase 2 §1.1: one act and (from the second act on) the table it starts with.</summary>
+    [Serializable]
+    public class ActLayout
+    {
+        public string id;
+        /// <summary>UiText key of the act card title.</summary>
+        public string nameKey;
+        /// <summary>Arriving through this socket while the previous act is current starts this act.</summary>
+        public string startVia;
+        /// <summary>Every connection the act starts with (replaces the level's); empty = the level's.</summary>
+        public List<ConnectionLayout> connections = new List<ConnectionLayout>();
+        public List<ActSocketLayout> sockets = new List<ActSocketLayout>();
+        public List<ActBodyLayout> bodies = new List<ActBodyLayout>();
+        public List<ActValveLayout> valves = new List<ActValveLayout>();
+        public List<ActInletLayout> inlets = new List<ActInletLayout>();
+        /// <summary>§2: pools frozen at their current level for this act.</summary>
+        public List<string> frozen = new List<string>();
+
+        public bool HasConnections => connections != null && connections.Count > 0;
+
+        public bool HasTable => HasConnections || sockets?.Count > 0 || bodies?.Count > 0 || valves?.Count > 0
+                                || inlets?.Count > 0 || frozen?.Count > 0;
+
+        public ActSocketLayout Socket(string id) => sockets?.Find(s => s != null && s.id == id);
+        public ActBodyLayout Body(string id) => bodies?.Find(b => b != null && b.id == id);
+        public ActValveLayout Valve(string id) => valves?.Find(v => v != null && v.id == id);
+        public ActInletLayout Inlet(string id) => inlets?.Find(n => n != null && n.id == id);
+        public bool IsFrozen(string poolId) => frozen != null && frozen.Contains(poolId);
+    }
+
+    /// <summary>
+    /// §1.1 a door override. JsonUtility has no nullable fields, so the three optional flags are parsed by
+    /// <see cref="LevelJsonKeys.ReadActSocketFlags"/> after <see cref="JsonUtility"/>: null = not written.
+    /// </summary>
+    [Serializable]
+    public class ActSocketLayout
+    {
+        public string id;
+        [NonSerialized] public bool? enabled;
+        [NonSerialized] public bool? powered;
+        [NonSerialized] public bool? discovered;
+    }
+
+    [Serializable]
+    public class ActBodyLayout
+    {
+        public string id;
+        public string roomId;
+        /// <summary>Room-local bottom centre, like <see cref="ObjectLayout.position"/>.</summary>
+        public Vector3 position;
+        public float yaw;
+    }
+
+    [Serializable]
+    public class ActValveLayout
+    {
+        public string id;
+        /// <summary>The pool that is full when the act starts; empty = the valve's own <c>full</c>.</summary>
+        public string full;
+        /// <summary>The valve cannot be turned in this act.</summary>
+        public bool locked;
+    }
+
+    [Serializable]
+    public class ActInletLayout
+    {
+        public string id;
+        public bool open;
+    }
+
+    /// <summary>§3.1: a side quest and its egg (a stable save id; never in the completion stats).</summary>
+    [Serializable]
+    public class SideQuestLayout
+    {
+        public string id;
+        public string nameKey;
+        /// <summary>The act it belongs to (required when the level has acts).</summary>
+        public string act;
+        /// <summary>Its own zone: entering any room of it = discovered.</summary>
+        public string zone;
+        /// <summary>The pick-up box (room-local bottom centre + size).</summary>
+        public RoomBoxLayout egg = new RoomBoxLayout();
+        /// <summary>Optional: where the egg is shown at the ending once found (size unused).</summary>
+        public RoomBoxLayout display = new RoomBoxLayout();
+
+        /// <summary>A chapter prefix, <c>.side.</c>, and one or more lowercase alphanumeric name segments.</summary>
+        public static bool IsEggId(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            string[] parts = id.Split('.');
+            if (parts.Length < 3 || parts[1] != "side" || parts[0].Length < 2 || parts[0][0] != 'c') return false;
+            for (int i = 1; i < parts[0].Length; i++) if (parts[0][i] < '0' || parts[0][i] > '9') return false;
+            for (int i = 2; i < parts.Length; i++)
+            {
+                if (parts[i].Length == 0) return false;
+                foreach (char ch in parts[i])
+                    if (!(ch >= 'a' && ch <= 'z') && !(ch >= '0' && ch <= '9')) return false;
+            }
+            return true;
+        }
+    }
+}

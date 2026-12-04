@@ -1,0 +1,226 @@
+[
+  {
+    "asset": "SM_Art_SidewaysObservationFrame_300x240",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 528,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -1.714,
+        -0.063,
+        -0.199
+      ],
+      [
+        1.714,
+        0.098,
+        2.599
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Outer observation frame at Room_A east wall, Sandbox_Impossible_03. Pivot at lower opening midpoint, normal toward Blender -Y; clear view 3.0 x 2.4 m. Retain the generated glass and its geometry state.",
+    "qa_warnings": [
+      "asset lowest point z=-0.199 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_Art_SidewaysFlushGlassEdge_300x240",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 96,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -1.635,
+        -0.002,
+        -0.135
+      ],
+      [
+        1.635,
+        0.061,
+        2.535
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Room_B west window, Sandbox_Impossible_03. Same opening and pivot as the A window, but visible face only 2 mm proud. Fit this strip into the finish and preserve frameThickness=0 and the existing glass/box collision.",
+    "qa_warnings": [
+      "asset lowest point z=-0.135 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_Art_ImpossibleYardGate_220",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 848,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -1.506,
+        -0.166,
+        -0.0
+      ],
+      [
+        1.506,
+        0.166,
+        2.696
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Sandbox_Impossible_06 GATE standing socket. Floor pivot on its center plane, front toward Blender -Y. Match the paired yard walls. Preserve existing front and sealed-back membrane logic.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Art_ImpossibleExitPedestal_180x240",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 1532,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -0.9,
+        -1.2,
+        -0.0
+      ],
+      [
+        0.9,
+        1.2,
+        1.5
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Visible replacement for Room_Y Pedestal. The existing Unity center (8.79,0.75,6.0) is mid-volume. This model's pivot is bottom center; 1.8 x 2.4 x 1.5 m overall. Aim the visible satin line toward the gate.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_Art_WayBackBench_160",
+    "pack": "Chapter 1 - Impossible",
+    "triangles": 1200,
+    "material_slots": 3,
+    "blender_bounds_m": [
+      [
+        -0.8,
+        -0.3,
+        -0.0
+      ],
+      [
+        0.8,
+        0.3,
+        0.5
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Visible replacement for Bench_C in Sandbox_Impossible_05. Bottom-center pivot under the seat. 1.60 x 0.60 x 0.50 m. Keep this landmark in Room_C at (-3,0,-6.5), where it distinguishes the start corridor.",
+    "qa_warnings": []
+  },
+  {
+    "asset": "SM_School_TwinRoomSkylight_120",
+    "pack": "Chapter 4 - School",
+    "triangles": 1136,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -0.851,
+        -0.851,
+        -0.061
+      ],
+      [
+        0.851,
+        0.851,
+        0.303
+      ]
+    ],
+    "clearance_boxes": 1,
+    "placement": "Sky_H, Sky_L and Sky_R in Sandbox_Impossible_07. Ceiling-plane origin at the aperture center; open 1.20 m all the way through. Use identical geometry for both twins and leave the runtime beam untouched.",
+    "qa_warnings": [
+      "asset lowest point z=-0.061 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_School_FloorPhotocell_080",
+    "pack": "Chapter 4 - School",
+    "triangles": 2408,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -0.467,
+        -0.467,
+        -0.026
+      ],
+      [
+        0.467,
+        0.467,
+        0.009
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Sensor_L / Sensor_R, Sandbox_Impossible_07. Place at existing floor center. Engine fixture diameter 0.8 m; visual ring around it. SchoolSensorLens is a separate surface for the existing LightSensor presentation.",
+    "qa_warnings": [
+      "asset lowest point z=-0.026 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_FootprintBell_014",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 2008,
+    "material_slots": 5,
+    "blender_bounds_m": [
+      [
+        -0.07,
+        -0.07,
+        -0.195
+      ],
+      [
+        0.07,
+        0.07,
+        0.0
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Replacement bell under Lantern_<id>_BellPivot with pivot at top, at local position zero. 0.14 m wide. Preserve the existing rope/swing and interaction root.",
+    "qa_warnings": [
+      "asset lowest point z=-0.195 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_SnowPulley_022",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 1768,
+    "material_slots": 6,
+    "blender_bounds_m": [
+      [
+        -0.101,
+        -0.052,
+        -0.101
+      ],
+      [
+        0.101,
+        0.052,
+        0.11
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Decorative snow pulley. Origin at sheave/rope-path center, plane XZ, axle Blender Y. Rotate it so the sheave plane aligns with the existing ropes. SnowPulleyWheel is a separate child surface.",
+    "qa_warnings": [
+      "asset lowest point z=-0.101 (not resting on ground plane z=0)"
+    ]
+  },
+  {
+    "asset": "SM_SnowInn_SnowResetToggle_022",
+    "pack": "Chapter 6 - Snow Inn",
+    "triangles": 1500,
+    "material_slots": 4,
+    "blender_bounds_m": [
+      [
+        -0.109,
+        -0.025,
+        -0.025
+      ],
+      [
+        0.109,
+        0.025,
+        0.1
+      ]
+    ],
+    "clearance_boxes": 0,
+    "placement": "Horizontal turnwood grip with its short knot detail. Center origin, width 0.218 m. Replace the grip and knot renderers under SnowLever_<id>_Grip; preserve the actor/cord.",
+    "qa_warnings": [
+      "asset lowest point z=-0.025 (not resting on ground plane z=0)"
+    ]
+  }
+]

@@ -27,7 +27,7 @@ namespace NullSpace.Tests.PlayMode
     /// locks latched, by day and at night, from the hall floor; the player's own camera.</item>
     /// </list>
     /// </summary>
-    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    [Explicit, PrebuildSetup(typeof(GeneratedScenesSetup))] // class-level: a method-level [Explicit] runs in every sharded run (the shard filter names the class)
     public class ZzC5IntegrationProbe : LevelRobotFixture
     {
         protected override string SceneName => LevelC5MonumentAutoplay.Id;
@@ -214,7 +214,7 @@ namespace NullSpace.Tests.PlayMode
             return l == null ? "NULL" : $"colour=({l.color.r:F3},{l.color.g:F3},{l.color.b:F3}) intensity={l.intensity:F3} euler={l.transform.eulerAngles:F1}";
         }
 
-        [UnityTest, Explicit, AllowStuck("probe")]
+        [UnityTest, AllowStuck("probe")]
         public IEnumerator MirrorState_OneAndFiveStars()
         {
             m_File = "mirror_state.txt";
@@ -304,7 +304,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.Fail("no place to stand in H1 with a line of sight to the crescent");
         }
 
-        [UnityTest, Explicit, AllowStuck("probe")]
+        [UnityTest, AllowStuck("probe")]
         public IEnumerator CryptCrescent_OneAndThreeLocks()
         {
             m_File = "crescent_state.txt";

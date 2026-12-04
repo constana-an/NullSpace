@@ -28,7 +28,7 @@ namespace NullSpace.EditorTools
                 string[] args = Environment.GetCommandLineArgs();
                 int i = Array.IndexOf(args, "-fingerprintOut");
                 string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : DefaultOutputFolder;
-                List<string> scenes = LevelSceneGenerator.GenerateAll();
+                List<string> scenes = LevelSceneGenerator.GenerateAll(force: true); // a refactor check must really generate
                 DumpScenes(scenes, folder);
                 Debug.Log($"[LevelSceneFingerprint] Wrote {scenes.Count} fingerprint(s) to {folder}");
                 EditorApplication.Exit(0);

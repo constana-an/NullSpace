@@ -62,6 +62,8 @@ def main():
     parser.add_argument("-j", type=int, default=min(4, os.cpu_count() or 1), help="worker processes")
     parser.add_argument("-k", action="append", default=[], metavar="PATTERN", help="unittest name filter")
     parser.add_argument("--pattern", default="test_*.py", help="test file glob")
+    parser.add_argument("-m", "--modules", metavar="REGEX",
+                        help="run only the modules whose name matches (verify.sh scopes the suite to the changed levels)")
     args = parser.parse_args()
     if args.j < 1:
         parser.error("-j must be at least 1")
@@ -71,6 +73,10 @@ def main():
     sys.path[0] = os.getcwd()  # Match `python -m unittest discover -s tests`.
     discovery_args = sys.path[:], args.pattern, args.k
     modules = discover(args.pattern, args.k)
+    if args.modules:
+        import re
+        modules = {m: suite for m, suite in modules.items() if re.search(args.modules, m)}
+        print(f"modules matching {args.modules!r}: {', '.join(sorted(modules)) or 'none'}", flush=True)
     results = {}
     if modules:
         with ProcessPoolExecutor(max_workers=min(args.j, len(modules)),

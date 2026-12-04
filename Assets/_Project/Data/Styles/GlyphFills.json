@@ -179,6 +179,33 @@
             "key": "85579e9e1d371d0b86736f24",
             "day": "0.560671568 0.532861829 0.497209072",
             "night": "0.0314839557 0.03289859 0.0405073948"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "TimeDoor_Moon_Socket_D1_N",
+            "room": "Room_D1",
+            "hash": "279790f6f551efc8b9aa172e3e862a7978919330bd6716058bd96c29464fcfd3",
+            "key": "f3e806dd17a24f3a593e2571",
+            "day": "0.341015011 0.264420241 0.187394157",
+            "night": "0.341015011 0.264420241 0.187394157"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "TimeDoor_Sun_Socket_N1_S",
+            "room": "Room_N1",
+            "hash": "233429a30d40f01c709a7306b3ec62c95be25ec3394efdf7473e52d224ea29c6",
+            "key": "c9ffbf40a2c55d3560776242",
+            "day": "0.0803873539 0.0713111088 0.0600646287",
+            "night": "0.0803873539 0.0713111088 0.0600646287"
+        },
+        {
+            "level": "Level_C5_Monument",
+            "glyph": "TimeDoor_Sun_Socket_S4_2",
+            "room": "Room_S4",
+            "hash": "fd7ba4d6bbc6bcb9466cbfe8347cd4aaba921bfa96423ea48481b5b6f3870632",
+            "key": "547ffb90173cf63ee3b4416a",
+            "day": "0.0406377986 0.0364701934 0.0308715459",
+            "night": "0.0406377986 0.0364701934 0.0308715459"
         }
     ]
 }

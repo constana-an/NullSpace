@@ -14,7 +14,7 @@ namespace NullSpace.Tests.PlayMode
         {
 #if UNITY_EDITOR
             var generator = System.Type.GetType("NullSpace.EditorTools.LevelSceneGenerator, NullSpace.Editor", throwOnError: true);
-            generator.GetMethod("GenerateAll").Invoke(null, null);
+            generator.GetMethod("GenerateAll", System.Type.EmptyTypes).Invoke(null, null); // GenerateAll(bool force) is an overload
 #endif
         }
     }

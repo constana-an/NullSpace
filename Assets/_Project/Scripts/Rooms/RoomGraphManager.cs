@@ -147,6 +147,7 @@ namespace NullSpace.Rooms
         /// <summary>First source controlling a socket, or null. Legacy plate labels omit Plate_; sensor ids stay intact.</summary>
         public string PoweredBy(string socketId)
         {
+            if (socketId != null && m_PowerOverride.ContainsKey(socketId)) return null; // Ch6 phase 2: pinned by the act
             foreach (IPowerSource source in m_PowerSources)
                 foreach (string target in source.Powers)
                     if (target == socketId)
@@ -495,6 +496,8 @@ namespace NullSpace.Rooms
         {
             foreach (DoorSocketInfo info in Graph.Sockets)
             {
+                // Ch6 phase 2 §1.1: an act pins this door's power; no source controls it in that act.
+                if (m_PowerOverride.TryGetValue(info.SocketId, out bool pinned)) { Graph.SetPowered(info.SocketId, pinned); continue; }
                 bool controlled = false, powered = false;
                 foreach (IPowerSource source in m_PowerSources)
                 {
@@ -648,6 +651,41 @@ namespace NullSpace.Rooms
             RefreshMembranes();
             RefreshIndicators();
             PlayerRoom = player != null ? FindRoomContaining(player.transform.position) : null;
+        }
+
+        readonly Dictionary<string, bool> m_PowerOverride = new Dictionary<string, bool>(StringComparer.Ordinal);
+        readonly Dictionary<string, bool> m_AuthoredEnabled = new Dictionary<string, bool>(StringComparer.Ordinal);
+
+        /// <summary>Ch6 phase 2 §1.1: the power an act pins on <paramref name="socketId"/>, or null (sources decide).</summary>
+        public bool? PinnedPower(string socketId) =>
+            socketId != null && m_PowerOverride.TryGetValue(socketId, out bool on) ? on : (bool?)null;
+
+        /// <summary>
+        /// Ch6 phase 2 §1.3.1 step 2: the doors of act <paramref name="act"/> (null = the level itself): every door's
+        /// enabled flag = the act's override or the JSON value; power pins = the act's; connections = the act's table
+        /// (<paramref name="links"/>); discovery kept except the act's <c>discovered: false</c>. Power recomputed,
+        /// membranes and indicators refreshed. <paramref name="levelStart"/> is the level-start snapshot (power, concealment).
+        /// </summary>
+        public void ApplyActDoors(ActLayout act, IEnumerable<ConnectionLayout> links, RoomGraph.Snapshot levelStart)
+        {
+            if (m_AuthoredEnabled.Count == 0)
+                foreach (DoorSocketInfo info in Graph.Sockets) m_AuthoredEnabled[info.SocketId] = info.IsEnabled;
+            m_PowerOverride.Clear();
+            var undiscover = new HashSet<string>(StringComparer.Ordinal);
+            foreach (DoorSocketInfo info in Graph.Sockets)
+            {
+                ActSocketLayout over = act?.Socket(info.SocketId);
+                bool authored = !m_AuthoredEnabled.TryGetValue(info.SocketId, out bool e) || e;
+                Graph.SetEnabled(info.SocketId, over?.enabled ?? authored);
+                if (over?.powered != null) m_PowerOverride[info.SocketId] = over.powered.Value;
+                if (over?.discovered == false) undiscover.Add(info.SocketId);
+            }
+            var pairs = new List<(string, string)>();
+            foreach (ConnectionLayout c in links ?? Array.Empty<ConnectionLayout>()) pairs.Add((c.a, c.b));
+            RestoreSnapshot(Graph.ActStartSnapshot(levelStart, pairs, undiscover));
+            RecomputePowered();
+            RefreshMembranes();
+            RefreshIndicators();
         }
 
         /// <summary>Ch4: the zone of <paramref name="roomId"/>; null when the level has no zones.</summary>

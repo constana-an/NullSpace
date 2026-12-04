@@ -11,9 +11,13 @@ namespace NullSpace.Tests.EditMode
     /// <summary>Chapter 5's scanner plan and section (user 2026-11-29), on the real level data.</summary>
     public class MonumentPlanTests
     {
+        // Parsed once per run: Level() below asks for the rooms a dozen times and each parse of the chapter-5 JSON cost
+        // seconds (the class took 38 s, 2026-12-03). The layout is only read; Rooms() still builds fresh inputs.
+        static LevelLayout s_Level;
+
         static List<FloorPlanModel.RoomInput> Rooms()
         {
-            LevelLayout level = LevelLayout.FromJson(File.ReadAllText("Assets/_Project/Data/Levels/Level_C5_Monument.json"));
+            LevelLayout level = s_Level ??= LevelLayout.FromJson(File.ReadAllText("Assets/_Project/Data/Levels/Level_C5_Monument.json"));
             Assert.IsTrue(MonumentPlan.IsFor(level.levelId));
             return level.rooms.Select(r => new FloorPlanModel.RoomInput
             {

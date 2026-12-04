@@ -1,0 +1,269 @@
+{
+  "parts": {
+    "GateEdge": {
+      "file": "FBX/SM_FD_GateEdge.fbx",
+      "room": "Room_GATE",
+      "unityDimensions": [
+        2.7359,
+        0.0487,
+        10.7846
+      ],
+      "meshCount": 1,
+      "triangles": 660
+    },
+    "YardEdge": {
+      "file": "FBX/SM_FD_YardEdge.fbx",
+      "room": "Room_YARD",
+      "unityDimensions": [
+        0.8714,
+        0.2105,
+        3.066
+      ],
+      "meshCount": 1,
+      "triangles": 840
+    },
+    "PondEdge": {
+      "file": "FBX/SM_FD_PondEdge.fbx",
+      "room": "Room_POND",
+      "unityDimensions": [
+        0.153,
+        0.0155,
+        2.77
+      ],
+      "meshCount": 1,
+      "triangles": 150
+    },
+    "PondWater": {
+      "file": "FBX/SM_FD_PondWater.fbx",
+      "room": "Room_POND",
+      "unityDimensions": [
+        8.154,
+        5.264,
+        3.026
+      ],
+      "meshCount": 5,
+      "triangles": 3696
+    },
+    "DescentEdge": {
+      "file": "FBX/SM_FD_DescentEdge.fbx",
+      "room": "Room_DESCENT",
+      "unityDimensions": [
+        2.5166,
+        3.1008,
+        11.5125
+      ],
+      "meshCount": 1,
+      "triangles": 870
+    },
+    "LedgeCrest": {
+      "file": "FBX/SM_FD_LedgeCrest.fbx",
+      "room": "Room_LEDGE",
+      "unityDimensions": [
+        0.09,
+        0.414,
+        0.932
+      ],
+      "meshCount": 6,
+      "triangles": 1024
+    },
+    "BellPull": {
+      "file": "FBX/SM_FD_BellPull.fbx",
+      "room": "Room_LEDGE",
+      "unityDimensions": [
+        0.1675,
+        0.171,
+        0.1675
+      ],
+      "meshCount": 2,
+      "triangles": 1692,
+      "eggId": "c6.side.footprints.a",
+      "eggLook": "EggLook_c6.side.footprints.a",
+      "displayLook": "EggDisplayLook_c6.side.footprints.a",
+      "ledgePositionUnityLocal": [
+        -2.486,
+        0.378,
+        -1.91
+      ]
+    },
+    "AndonScreen": {
+      "file": "FBX/SM_FD_AndonScreen.fbx",
+      "room": "Room_LEDGE",
+      "unityDimensions": [
+        0.187,
+        0.1955,
+        0.081
+      ],
+      "meshCount": 2,
+      "triangles": 1160,
+      "eggId": "c6.side.shoji",
+      "eggLook": "EggLook_c6.side.shoji",
+      "displayLook": "EggDisplayLook_c6.side.shoji",
+      "ledgePositionUnityLocal": [
+        -2.248,
+        0.378,
+        -1.91
+      ]
+    },
+    "SnowTray": {
+      "file": "FBX/SM_FD_SnowTray.fbx",
+      "room": "Room_LEDGE",
+      "unityDimensions": [
+        0.154,
+        0.148,
+        0.0815
+      ],
+      "meshCount": 3,
+      "triangles": 576,
+      "eggId": "c6.side.snow",
+      "eggLook": "EggLook_c6.side.snow",
+      "displayLook": "EggDisplayLook_c6.side.snow",
+      "ledgePositionUnityLocal": [
+        -2.01,
+        0.378,
+        -1.91
+      ]
+    },
+    "SteamBowl": {
+      "file": "FBX/SM_FD_SteamBowl.fbx",
+      "room": "Room_LEDGE",
+      "unityDimensions": [
+        0.178,
+        0.141,
+        0.178
+      ],
+      "meshCount": 3,
+      "triangles": 2488,
+      "eggId": "c6.side.steam",
+      "eggLook": "EggLook_c6.side.steam",
+      "displayLook": "EggDisplayLook_c6.side.steam",
+      "ledgePositionUnityLocal": [
+        -1.772,
+        0.378,
+        -1.91
+      ]
+    },
+    "PairedTallies": {
+      "file": "FBX/SM_FD_PairedTallies.fbx",
+      "room": "Room_LEDGE",
+      "unityDimensions": [
+        0.2264,
+        0.0475,
+        0.1508
+      ],
+      "meshCount": 2,
+      "triangles": 760,
+      "eggId": "c6.side.footprints.b",
+      "eggLook": "EggLook_c6.side.footprints.b",
+      "displayLook": "EggDisplayLook_c6.side.footprints.b",
+      "ledgePositionUnityLocal": [
+        -1.534,
+        0.378,
+        -1.91
+      ]
+    }
+  },
+  "materialRecipes": {
+    "M_FD_Crust": {
+      "baseColorSRGB": "#CBD9E3",
+      "smoothness": 0.26,
+      "metallic": 0
+    },
+    "M_FD_PackedSnow": {
+      "baseColorSRGB": "#ADBECB",
+      "smoothness": 0.33,
+      "metallic": 0
+    },
+    "M_FD_IceBlue": {
+      "baseColorSRGB": "#8CB9CC",
+      "smoothness": 0.61,
+      "metallic": 0
+    },
+    "M_FD_IceSilver": {
+      "baseColorSRGB": "#C4DDE6",
+      "smoothness": 0.52,
+      "metallic": 0
+    },
+    "M_FD_WetBasalt": {
+      "baseColorSRGB": "#202A32",
+      "smoothness": 0.63,
+      "metallic": 0
+    },
+    "M_FD_Basalt": {
+      "baseColorSRGB": "#414852",
+      "smoothness": 0.26,
+      "metallic": 0
+    },
+    "M_FD_Iron": {
+      "baseColorSRGB": "#393E42",
+      "smoothness": 0.37,
+      "metallic": 0.55
+    },
+    "M_FD_DarkIron": {
+      "baseColorSRGB": "#242C31",
+      "smoothness": 0.22,
+      "metallic": 0.35
+    },
+    "M_FD_Bronze": {
+      "baseColorSRGB": "#946A39",
+      "smoothness": 0.47,
+      "metallic": 0.72
+    },
+    "M_FD_BrassEdge": {
+      "baseColorSRGB": "#CEAA62",
+      "smoothness": 0.47,
+      "metallic": 0.7
+    },
+    "M_FD_Cedar": {
+      "baseColorSRGB": "#8F6449",
+      "smoothness": 0.28,
+      "metallic": 0
+    },
+    "M_FD_CedarCut": {
+      "baseColorSRGB": "#AB825B",
+      "smoothness": 0.24,
+      "metallic": 0
+    },
+    "M_FD_Paper": {
+      "baseColorSRGB": "#DDC395",
+      "smoothness": 0.28,
+      "metallic": 0
+    },
+    "M_FD_Glaze": {
+      "baseColorSRGB": "#6E9D8F",
+      "smoothness": 0.58,
+      "metallic": 0
+    },
+    "M_FD_Clay": {
+      "baseColorSRGB": "#73574B",
+      "smoothness": 0.23,
+      "metallic": 0
+    },
+    "M_FD_Cord": {
+      "baseColorSRGB": "#8F4441",
+      "smoothness": 0.21,
+      "metallic": 0
+    },
+    "M_SnowInn_PlaqueInlay": {
+      "baseColorSRGB": "#B08A4A",
+      "smoothness": 0.58,
+      "metallic": 0.38,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_Indigo": {
+      "baseColorSRGB": "#2F3566",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_DarkWood": {
+      "baseColorSRGB": "#392B2A",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  },
+  "unityLocalYawDegrees": 180
+}

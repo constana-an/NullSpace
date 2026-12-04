@@ -1,0 +1,92 @@
+{
+  "portals": {
+    "SHED_S": {
+      "openingM": [
+        2.2,
+        2.2
+      ],
+      "raysClear": 441,
+      "sillUnityWorld": [
+        0.0,
+        0.0,
+        -1.7
+      ]
+    },
+    "SHED_N": {
+      "openingM": [
+        2.2,
+        2.2
+      ],
+      "raysClear": 441,
+      "sillUnityWorld": [
+        0.0,
+        0.0,
+        1.7
+      ]
+    },
+    "Socket_HALL_01": {
+      "openingM": [
+        2.2,
+        2.2
+      ],
+      "raysClear": 441,
+      "sillUnityWorld": [
+        38.0,
+        0.65,
+        -16.125
+      ]
+    },
+    "Socket_HALL_02": {
+      "openingM": [
+        2.2,
+        2.2
+      ],
+      "raysClear": 441,
+      "sillUnityWorld": [
+        38.0,
+        0.0,
+        16.125
+      ]
+    },
+    "PILLAR": {
+      "openingM": [
+        2.2,
+        2.2
+      ],
+      "raysClear": 441,
+      "sillUnityWorld": [
+        44.0,
+        0.0,
+        -6.0
+      ]
+    },
+    "GATE": {
+      "openingM": [
+        2.2,
+        2.2
+      ],
+      "raysClear": 441,
+      "sillUnityWorld": [
+        5.5,
+        0.0,
+        6.0
+      ]
+    }
+  },
+  "sideClearanceRays": {
+    "pillar": {
+      "-1": 143,
+      "1": 143
+    },
+    "yardGate": {
+      "-1": 143,
+      "1": 143
+    }
+  },
+  "sideClearanceM": 1.5,
+  "daisTopM": 0.5,
+  "pedestalTopM": 1.5,
+  "boxM": 1.0,
+  "shedLookbackRays": 20,
+  "shedLookbackTargets": 20
+}

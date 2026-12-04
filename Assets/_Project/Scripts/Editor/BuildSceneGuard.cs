@@ -46,7 +46,7 @@ namespace NullSpace.EditorTools
             EditorSceneManager.sceneSaved += OnSaved;
             try
             {
-                LevelSceneGenerator.GenerateAll();
+                LevelSceneGenerator.GenerateAll(force: true); // the guard listens to the generation itself
             }
             finally
             {
