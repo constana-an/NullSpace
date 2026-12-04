@@ -242,5 +242,33 @@ namespace NullSpace.Tests.EditMode
                 Assert.AreEqual(actual[i].HasCollider, explicitBoxes[i].HasCollider);
             }
         }
+
+        [Test]
+        public void DepartableDoors_GatehousesAreRenderOnlyFacadesInTheSamePlace()
+        {
+            RoomLayout plain = Exterior();
+            RoomLayout open = Exterior();
+            open.departableDoors = true;
+            open.Validate();
+            var houses = GreyboxRoomSolver.SolveBoxes(plain).Where(b => b.Part == GreyboxPart.Gatehouse).ToArray();
+            var facades = GreyboxRoomSolver.SolveBoxes(open).Where(b => b.Name.StartsWith("Gatehouse_")).ToArray();
+            Assert.AreEqual(houses.Length, facades.Length);
+            Assert.Greater(facades.Length, 0);
+            for (int i = 0; i < facades.Length; i++)
+            {
+                Assert.AreEqual(GreyboxPart.GatehouseFacade, facades[i].Part);
+                Assert.IsFalse(facades[i].HasCollider, "a departable door's gatehouse does not block the capsule");
+                Assert.AreEqual(houses[i].Name, facades[i].Name);
+                AssertVector(houses[i].Center, facades[i].Center, "same place");
+                AssertVector(houses[i].Size, facades[i].Size, "same size");
+            }
+        }
+
+        [Test]
+        public void DepartableDoors_OnlyForExteriorRooms()
+        {
+            var room = new RoomLayout { roomId = "Room_R", size = new Vector3(6, 4, 6), departableDoors = true };
+            Assert.Throws<FormatException>(() => room.Validate());
+        }
     }
 }

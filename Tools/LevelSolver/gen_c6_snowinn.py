@@ -142,6 +142,12 @@ def rooms():
     side += [clone(find_room(steam['rooms'], r)) for r in ('Room_STOREF', 'Room_STORE', 'Room_STOREIN')]  # A3S1
     bell = a3.bell_level()
     side += [clone(find_room(bell['rooms'], r)) for r in ('Room_BYARD', 'Room_BVEST', 'Room_BHUT')]       # A3S6
+    # Exterior cells are walked out of as well as into (yard hub, court, gate steps, ledge): their gatehouses are
+    # render-only (RoomLayout.departableDoors). Without it every exterior door is SYS-30 arrival-only and the robot
+    # could not leave the gate steps (2026-12-04).
+    for r in main + side:
+        if r.get('type') == 'Exterior':
+            r['departableDoors'] = True
     return main, side
 
 

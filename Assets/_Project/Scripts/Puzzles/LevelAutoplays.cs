@@ -48,6 +48,7 @@ namespace NullSpace.Puzzles
                 case LevelC4SchoolAutoplay.Id: return go.AddComponent<LevelC4SchoolAutoplay>();
                 case LevelC5MonumentAutoplay.Id:
                     return AutoplaySession.NightLine ? go.AddComponent<LevelC5NightAutoplay>() : go.AddComponent<LevelC5MonumentAutoplay>();
+                case LevelC6SnowInnAutoplay.Id: return go.AddComponent<LevelC6SnowInnAutoplay>();
                 case LevelC2T1Autoplay.Id: return go.AddComponent<LevelC2T1Autoplay>();
                 case LevelC2T2Autoplay.Id: return go.AddComponent<LevelC2T2Autoplay>();
                 case LevelC2T3Autoplay.Id: return go.AddComponent<LevelC2T3Autoplay>();

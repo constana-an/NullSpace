@@ -50,7 +50,8 @@ namespace NullSpace.Rooms
                 case GreyboxPart.AxisDisc: return AxisDisc;
                 case GreyboxPart.Fixture:
                 case GreyboxPart.PlateSurface: return Wall; // SYS-13/14: fixtures render like the wall by default
-                case GreyboxPart.Gatehouse: return Wall;
+                case GreyboxPart.Gatehouse:
+                case GreyboxPart.GatehouseFacade: return Wall;
                 case GreyboxPart.PathTile: return PathTile != null ? PathTile : Lamp;
                 default: return Wall;
             }

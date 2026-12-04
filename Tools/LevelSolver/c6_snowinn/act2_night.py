@@ -139,7 +139,12 @@ FLIP = {  # 翻转客房: 8 m cube about X. Pose 0 floor = tatami; the north wal
     ],
     # the ice strip on the north wall: x in [-0.6, 0.6], full height; after +90° about X it is a floor strip running
     # south -> north to FLIP_H (then a north-wall door)
-    'iceFloors': [{'id': 'IceF_FLIP_N', 'face': 'North', 'center': V(0, 4, 4), 'size': V(1.2, 8, 0)}],
+    # + (2026-12-04, 待 lead 确认) a floor strip from the delivery hatch FLIP_01 to x = -0.5: the box comes through at
+    # slide speed and stops with its trailing edge at the strip's end, i.e. centred under the north-wall strip
+    # (FLIP_mid). Without it the box stopped flush against the west wall (x -3.49) and the planned pushes east
+    # (FLIP_arr -> w2 -> w1 -> mid) had nowhere for the player to stand; the main-solution robot found it.
+    'iceFloors': [{'id': 'IceF_FLIP_N', 'face': 'North', 'center': V(0, 4, 4), 'size': V(1.2, 8, 0)},
+                  ice('IceF_FLIP_W', (-2.25, 0), (3.5, 1.2))],
 }
 
 BATHG = {  # 浴场门口: the receiving chute BATHG_01 (box only) slides onto the slot plate that powers the act exit
@@ -365,9 +370,8 @@ SIDECAR = {
             'COURT_lane_w': spot('Room_COURT', -9.0, LANE_Z + 5),
         },
         'pushes': [
-            {'from': 'FLIP_arr', 'to': 'FLIP_w2', 'poses': {'Room_FLIP': [0]}},
-            {'from': 'FLIP_w2', 'to': 'FLIP_w1', 'poses': {'Room_FLIP': [0]}},
-            {'from': 'FLIP_w1', 'to': 'FLIP_mid', 'poses': {'Room_FLIP': [0]}},
+            # (no pushes from FLIP_arr: flush against the west wall nobody stands behind it; the floor strip slides a
+            # delivered box straight to FLIP_mid)
             {'from': 'FLIP_mid', 'to': 'FLIP_mid_n', 'poses': {'Room_FLIP': [1]}},
             {'from': 'COURT_lane', 'to': 'COURT_lane_e'},
             {'from': 'COURT_lane', 'to': 'COURT_lane_w'},

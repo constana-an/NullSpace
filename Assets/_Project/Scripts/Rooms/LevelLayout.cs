@@ -816,6 +816,12 @@ namespace NullSpace.Rooms
         public float wallThickness = 0.25f;
         /// <summary>Close the top of the room. Needed for walking on any surface once gravity can change.</summary>
         public bool ceiling;
+        /// <summary>
+        /// Exterior rooms only (chapter 6): the doors can be left as well as arrived at. Each door's gatehouse is then
+        /// render-only (<see cref="GreyboxPart.GatehouseFacade"/>, no collider), so the capsule centre can cross the film
+        /// plane of a connected door. Default false = SYS-30 arrival-only doors (06, chapter 4's playground).
+        /// </summary>
+        public bool departableDoors;
         /// <summary>CellGravity (GDD v1.1 §1.1): world-space gravity of the cell the room sits in. Never rotates.</summary>
         public Vector3 gravity = Vector3.down;
         /// <summary>ROTATE settings. The room is rotatable when <see cref="RotationLayout.allowedAxes"/> is non-empty.</summary>
@@ -900,6 +906,8 @@ namespace NullSpace.Rooms
             doors ??= new List<DoorLayout>();
             paths ??= new List<PathLayout>();
             if (IsExterior) ValidateExterior();
+            else if (departableDoors)
+                throw new FormatException($"Room '{roomId}': departableDoors is only for exterior rooms.");
             else if (paths.Count > 0)
                 throw new FormatException($"Room '{roomId}': paths are only supported in exterior rooms.");
             if (IsRotatable) ValidateRotation();

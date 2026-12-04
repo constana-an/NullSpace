@@ -465,6 +465,31 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(Towards("Socket_K_01"));
         }
 
+        /// <summary>
+        /// A slide step that ends within HoldSide's 1 mm band short of the plane is a crossing: before the fix the hold
+        /// shortened the step, the slide stopped, and the box sat in the doorway for good (chapter 6 robot, 2026-12-04).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator BoxSliding_StepEndingJustShortOfThePlane_StillGoesThrough()
+        {
+            yield return LoadAndSettle();
+            ParkPlayer(front: false);
+            MakeIce(new Vector3(0f, 0f, 2f), new Vector2(1.6f, 4f)); // z 0 … 4
+            MovableBody box = MakeBox(new Vector3(0f, 0f, 3f));
+            yield return WaitSeconds(0.4f);
+            yield return ScriptedPush(box, Vector3.back, () => box.IsSliding, 3f);
+            Assert.IsTrue(box.IsSliding);
+            // One step of known length that ends 0.5 mm in front of the plane (front face open: Y_01 <-> K_01).
+            const float dt = 0.01f;
+            float step = box.SlideVelocity.magnitude * dt;
+            box.transform.position = new Vector3(0f, box.transform.position.y, 0.0005f + step);
+            Physics.SyncTransforms();
+            box.Simulate(dt);
+            yield return WaitUntil(() => box.Room.RoomId == "Room_K", 2f);
+            Assert.AreEqual("Room_K", box.Room.RoomId, $"through the front face (at {box.transform.position})");
+            Assert.AreEqual(1, box.Traversal.TraversalCount);
+        }
+
         [UnityTest]
         public IEnumerator Autoplay_MainSolution_Passes()
         {

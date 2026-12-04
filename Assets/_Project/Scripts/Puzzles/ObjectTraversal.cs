@@ -300,8 +300,12 @@ namespace NullSpace.Puzzles
                 Vector3 n = frame.Normal;
                 float before = Vector3.Dot(from - frame.Center, n);
                 float after = Vector3.Dot(to - frame.Center, n);
-                if (!(before < 0f && after >= 0f)) continue;
-                float t = before / (before - after);
+                // Ch6 §3.4: HoldSide keeps an uncrossed centre StandingPlaneGap short of a standing door's plane, so a
+                // step that ends inside that band (moving towards the plane) is a crossing too. Otherwise the hold
+                // shortened the step and stopped a sliding box dead in the doorway (~2% of slides; robot, 2026-12-04).
+                float slack = StandingDoor.TryFind(door.socketId, out _, out _) ? StandingPlaneGap : 0f;
+                if (!(before < 0f && after >= -slack && after > before)) continue;
+                float t = Mathf.Clamp01(before / (before - after));
                 if (!Fits(frame, Vector3.Lerp(from, to, t), m_Body.Size)) continue;
 
                 string partner = g.PartnerOf(door.socketId);

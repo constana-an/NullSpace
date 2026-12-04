@@ -124,6 +124,12 @@ namespace NullSpace.Puzzles
         /// kept as it was, the player on this checkpoint (id).
         /// </summary>
         public event Action<string> ReturnedToExplore;
+        /// <summary>
+        /// Ch6: raised after the player was put on a checkpoint without a door (act switch, checkpoint load at level start,
+        /// zone reset, post-game return). Listeners that track "the player arrived in this room through a door" drop that
+        /// state here (ExteriorBounds: otherwise the act switch out of the gate steps snapped the player back to them).
+        /// </summary>
+        public event Action PlayerPlaced;
 
         /// <summary>Ch4: the level has zones (reset key and pause menu reset the current zone; restart is separate).</summary>
         public bool HasZones => graph != null && graph.Graph != null && graph.Graph.HasZones;
@@ -1085,6 +1091,7 @@ namespace NullSpace.Puzzles
             player.Teleport(feet, Quaternion.Euler(0f, checkpoint.yaw, 0f));
             player.ClearInput();
             if (m_Camera != null) m_Camera.SetPitch(0f);
+            PlayerPlaced?.Invoke();
         }
 
         /// <summary>

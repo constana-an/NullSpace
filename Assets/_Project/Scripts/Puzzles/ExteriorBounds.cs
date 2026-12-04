@@ -66,6 +66,8 @@ namespace NullSpace.Puzzles
                 puzzle.PuzzleReset += OnPuzzleReset;
                 puzzle.ZoneReset += OnZoneReset;
                 puzzle.ReturnedToExplore += OnZoneReset; // post-game return: the player jumped
+                puzzle.PlayerPlaced += OnPuzzleReset;    // ch6 act switch / checkpoint load: put elsewhere, not by a door
+                puzzle.Undone += OnPuzzleReset;          // undo restores the player's pose (maybe out of this room)
             }
             // A level that starts outside: the spawn is the first arrival.
             if (Room.Contains(player.transform.position)) RecordArrival();
@@ -79,6 +81,8 @@ namespace NullSpace.Puzzles
                 puzzle.PuzzleReset -= OnPuzzleReset;
                 puzzle.ZoneReset -= OnZoneReset;
                 puzzle.ReturnedToExplore -= OnZoneReset; // post-game return: the player jumped
+                puzzle.PlayerPlaced -= OnPuzzleReset;
+                puzzle.Undone -= OnPuzzleReset;
             }
         }
 

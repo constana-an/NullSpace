@@ -58,7 +58,8 @@
           "offset": 0,
           "kind": "Fixed"
         }
-      ]
+      ],
+      "departableDoors": true
     },
     {
       "roomId": "Room_YARD",
@@ -200,7 +201,8 @@
             "z": 1.2
           }
         }
-      ]
+      ],
+      "departableDoors": true
     },
     {
       "roomId": "Room_HALL",
@@ -676,7 +678,8 @@
             "z": 0.61
           }
         }
-      ]
+      ],
+      "departableDoors": true
     },
     {
       "roomId": "Room_COURT",
@@ -806,7 +809,8 @@
             "z": 4.4
           }
         }
-      ]
+      ],
+      "departableDoors": true
     },
     {
       "roomId": "Room_FLIP",
@@ -866,6 +870,20 @@
             "x": 1.2,
             "y": 8,
             "z": 0
+          }
+        },
+        {
+          "id": "IceF_FLIP_W",
+          "face": "Floor",
+          "center": {
+            "x": -2.25,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 3.5,
+            "y": 0,
+            "z": 1.2
           }
         }
       ]
@@ -1348,7 +1366,8 @@
             "z": 14.22
           }
         }
-      ]
+      ],
+      "departableDoors": true
     },
     {
       "roomId": "Room_SIDE",

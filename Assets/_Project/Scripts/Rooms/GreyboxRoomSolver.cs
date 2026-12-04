@@ -51,7 +51,12 @@ namespace NullSpace.Rooms
         /// the socket is concealed, hidden with its collider once its anamorph figure becomes real (RoomGraphManager
         /// drives both from the socket state). Appended last: the numeric values of the other parts never shift.
         /// </summary>
-        ConcealPanel
+        ConcealPanel,
+        /// <summary>
+        /// Chapter 6: the gatehouse of a departable exterior door (<see cref="RoomLayout.departableDoors"/>): same box as
+        /// <see cref="Gatehouse"/>, render-only, so the door can be left. Appended last (numeric values never shift).
+        /// </summary>
+        GatehouseFacade
     }
 
     /// <summary>
@@ -290,7 +295,8 @@ namespace NullSpace.Rooms
                 Vector3 opening = OpeningCenter(room, door);
                 float face = 0.5f * Vector3.Dot(room.size, Abs(normal));
                 Vector3 inPlane = opening - normal * Vector3.Dot(opening, normal);
-                boxes.Add(new BoxSpec($"Gatehouse_{door.socketId}", GreyboxPart.Gatehouse,
+                boxes.Add(new BoxSpec($"Gatehouse_{door.socketId}",
+                    room.departableDoors ? GreyboxPart.GatehouseFacade : GreyboxPart.Gatehouse,
                     inPlane + normal * (face + t + GatehouseDepth * 0.5f),
                     Abs(tangent) * GatehouseFace + Vector3.up * GatehouseFace + Abs(normal) * GatehouseDepth));
             }
