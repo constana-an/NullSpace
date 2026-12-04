@@ -11,6 +11,7 @@
 | [06：客间寝具](batch06/README.md) | 靛蓝平铺地床、靛蓝收叠地床 |
 | [07：后勤清扫](batch07/README.md) | 扇形草扫帚 |
 | [08：休息处棋具](batch08/README.md) | 原创棋盘和一对合盖棋罐 |
+| [09：后勤腌菜桶](batch09/README.md) | 闭盖杉木压石腌菜桶 |
 
 ## 看组合
 打开 [SnowInnCandidateGallery.blend](gallery/SnowInnCandidateGallery.blend)，在 Blender 场景下拉列表切换。每个展示模型都是本地副本，独立源没有被改写。高分辨率单件检查见各批记录。扫帚和棋具暂只在第 7、8 批单件检查中。
