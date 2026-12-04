@@ -9,12 +9,15 @@
 | [04：玄关与后勤细节](batch04/README.md) | 木屐与薄竹垫、收拢和伞、扎绳杉柴束 |
 | [05：窄茶台与和菓子](batch05/README.md) | 杉木窄茶台、靛蓝盘御手洗团子 |
 | [06：客间寝具](batch06/README.md) | 靛蓝平铺地床、靛蓝收叠地床 |
+| [07：后勤清扫](batch07/README.md) | 扇形草扫帚 |
 
 ## 看组合
-打开 [SnowInnCandidateGallery.blend](gallery/SnowInnCandidateGallery.blend)，在 Blender 场景下拉列表切换。每个展示模型都是本地副本，独立源没有被改写。寝具两种状态先见第 6 批三视图，不在这三个展示场景里。
+打开 [SnowInnCandidateGallery.blend](gallery/SnowInnCandidateGallery.blend)，在 Blender 场景下拉列表切换。每个展示模型都是本地副本，独立源没有被改写。高分辨率单件检查见各批记录。扫帚暂只在第 7 批单件检查中。
 
 - **01_Genkan**：木屐垫放在矮凳上，和伞斜插圆伞架，核对 1 米鞋凳与成人携带品的比例。
 - **02_Courtyard**：低篱加终端柱，以及较高的密屏；雪沿前景保持低矮，洗手石钵靠近篱笆。示意没摆真实门，不代替实际视线测试。
 - **03_ServiceShelf**：真实窄杉木茶台、茶盘、和菓子与无火柴束。底座和灯是展示专用，不是可安装的资产。
 
-已从磁盘真实重开，核对三个场景含 4 / 5 / 4 件候选并分别从 Blender Cycles 渲染，三张均打开检查。实际 PNG 留本地 `Logs/overnight-candidates/gallery02/`。尺寸、面数、许可和残留的可接受提醒见各批次；整房烘焙、灯座和碰撞安全仍由正式集成时的独立验收处理。
+- **04_GuestFutons**：左右铺独立展示垫，对照同样色板下的平铺、收叠状态；不是同一房间同时摆两套，也不是准备加入的玩法。
+
+已从磁盘真实重开，核对四个场景含 4 / 5 / 4 / 2 件候选并分别从 Blender Cycles 渲染，四张均打开检查。实际 PNG 留本地 `Logs/overnight-candidates/gallery03/`。尺寸、面数、许可和残留的可接受提醒见各批次；整房烘焙、灯座和碰撞安全仍由正式集成时的独立验收处理。
