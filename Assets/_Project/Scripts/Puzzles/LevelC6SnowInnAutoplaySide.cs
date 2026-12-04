@@ -40,6 +40,7 @@ namespace NullSpace.Puzzles
                 case "A3S6": yield return SideBellB(); break;
                 case "A3S1": yield return SideSteam(); break;
                 case "A2S7": yield return SideShoji(); break;
+                case "A2S4": yield return SideSnow(); break;
                 default: Fail("no robot for side zone " + Side); yield break;
             }
             if (Passed == false) yield break;
@@ -276,6 +277,109 @@ namespace NullSpace.Puzzles
             yield return Door("Socket_STOREIN_04", keep);
             if (Passed == false) yield break;
             yield return WalkTo(W(keep, 1.6f, 0f, -2.0f), 0.3f, 6f);
+        }
+
+        // ------------------------------------------------------------------------------------------- 屋根裏
+
+        /// <summary>Waits for <paramref name="bucket"/> to fill and its lift to stop at the top.</summary>
+        IEnumerator FillAndRise(SnowSystem snow, string bucket)
+        {
+            MovingPlatform lift = snow.PlatformOf(bucket);
+            yield return Until(() => snow.IsFull(bucket), snow.LayoutOf(bucket).fillSeconds + 2f);
+            if (!Check(snow.IsFull(bucket), $"{bucket} at the mark (fill {snow.Fill(bucket):F2})")) yield break;
+            yield return Until(() => lift.IsMoving, 1f);
+            yield return Until(() => !lift.IsMoving, 6f);
+            Check(lift.Motion.StopIndex == 1, $"{bucket}'s lift at the top (feet {m_Motor.FeetPosition})");
+        }
+
+        /// <summary>
+        /// A2S4 「屋根裏」: ① the snow mouth on the eave to LOFT's hatch: the lift carries the player to the ledge;
+        /// ② the mouth re-linked to ATTIC's hatch (lift A to the shelf), then to UPPER's (lift B to the high shelf, where
+        /// the nook's door shows through two windows), the snow staying in each bucket; ③ lift A, still up, blocks the
+        /// tunnel to ATTIC_04: pull its rope, walk over it, link ATTIC_04 to the nook.
+        /// </summary>
+        IEnumerator SideSnow()
+        {
+            const string loft = "Room_LOFT", eaves = "Room_EAVES", attic = "Room_ATTIC", upper = "Room_UPPER", nook = "Room_NOOK";
+            const string mouth = "Socket_EAVES_01";
+            SnowSystem snow = SnowSystem.Find();
+            if (!Check(snow != null, "the Snow system")) yield break;
+            MovingPlatform liftL = snow.PlatformOf("Bucket_LOFT_1"), liftA = snow.PlatformOf("Bucket_ATTIC_A"),
+                liftB = snow.PlatformOf("Bucket_UPPER_B");
+            if (!Check(liftL != null && liftA != null && liftB != null, "three buckets with lifts")) yield break;
+
+            Step("① the eave: the snow mouth is discovered");
+            yield return Door("Socket_LOFT_03", eaves);
+            if (Passed == false) yield break;
+            if (!Check(G.Socket(mouth).IsDiscovered, "the snow mouth discovered")) yield break;
+            yield return Door("Socket_EAVES_02", loft);
+            if (Passed == false) yield break;
+
+            Step("① on LOFT's lift: the mouth to the hatch over the bucket; up to the ledge");
+            yield return WalkTo(W(loft, -2.2f, 0.2f, 2.6f), 0.25f, 12f);
+            if (!Check(ReferenceEquals(m_Motor.GroundSurface, liftL), $"on LOFT's lift (feet {m_Motor.FeetPosition})")) yield break;
+            yield return ConnectFromAim("Socket_LOFT_01", mouth);
+            if (Passed == false) yield break;
+            yield return FillAndRise(snow, "Bucket_LOFT_1");
+            if (Passed == false) yield break;
+            yield return WalkTo(W(loft, -2.5f, 2.0f, 5.0f), 0.25f, 6f);
+            yield return WalkTo(W(loft, 2.5f, 2.0f, 4.6f), 0.2f, 8f);
+            if (!Check(m_Motor.FeetPosition.y > W(loft, 0f, 1.9f, 0f).y, $"on the ledge (feet {m_Motor.FeetPosition})")) yield break;
+            yield return Through(W(loft, 2.5f, 2.0f, 8f), attic);   // a point beyond LOFT_04 (portal: aim on this side)
+            if (Passed == false) yield break;
+
+            Step("② on lift A: the mouth re-linked to ATTIC's hatch; LOFT's bucket keeps its snow");
+            yield return Nav(W(attic, 0f, 0.2f, -0.3f), 0.2f);
+            if (Passed == false) yield break;
+            if (!Check(ReferenceEquals(m_Motor.GroundSurface, liftA), $"on lift A (feet {m_Motor.FeetPosition})")) yield break;
+            yield return ConnectFromAim("Socket_ATTIC_02", mouth);
+            if (Passed == false) yield break;
+            yield return FillAndRise(snow, "Bucket_ATTIC_A");
+            if (Passed == false) yield break;
+            if (!Check(snow.IsFull("Bucket_LOFT_1") && liftL.Motion.StopIndex == 1, "LOFT's bucket still full, its lift up")) yield break;
+            yield return Hop(W(attic, 0f, 2.6f, 2.0f));
+            if (!Check(m_Motor.FeetPosition.y > W(attic, 0f, 2.5f, 0f).y, $"on the shelf over the tunnel (feet {m_Motor.FeetPosition})")) yield break;
+            yield return WalkTo(W(attic, 3.4f, 2.6f, 3f), 0.2f, 8f);
+            yield return Through(W(attic, 7f, 2.6f, 3f), upper);    // beyond ATTIC_03
+            if (Passed == false) yield break;
+
+            Step("② on lift B: the mouth re-linked to UPPER's hatch; up to the high shelf, the nook's door through the windows");
+            yield return Nav(W(upper, 0.5f, 0.2f, 1.5f), 0.2f);
+            if (Passed == false) yield break;
+            if (!Check(ReferenceEquals(m_Motor.GroundSurface, liftB), $"on lift B (feet {m_Motor.FeetPosition})")) yield break;
+            if (!Check(!G.Socket("Socket_NOOK_01").IsDiscovered, "the nook's door not seen from below")) yield break;
+            yield return ConnectFromAim("Socket_UPPER_02", mouth);
+            if (Passed == false) yield break;
+            yield return FillAndRise(snow, "Bucket_UPPER_B");
+            if (Passed == false) yield break;
+            if (!Check(snow.IsFull("Bucket_ATTIC_A") && liftA.Motion.StopIndex == 1, "ATTIC's bucket still full, lift A up")) yield break;
+            yield return WalkTo(W(upper, 3.2f, 2.0f, 1.5f), 0.15f, 6f);
+            yield return DiscoverAt("Socket_NOOK_01", m_Graph.FrameOf("Socket_NOOK_01").Center);
+            if (Passed == false) yield break;
+
+            Step("③ back down to ATTIC; lift A blocks the tunnel: pull its rope");
+            yield return WalkTo(W(upper, -2.5f, 0f, 1.5f), 0.3f, 8f);
+            yield return Until(() => m_Motor.IsGrounded, 2f);
+            yield return Door("Socket_UPPER_01", attic);
+            if (Passed == false) yield break;
+            yield return WalkTo(W(attic, 3.2f, 0f, -1.5f), 0.3f, 8f);
+            yield return Until(() => m_Motor.IsGrounded, 2f);
+            if (!Check(m_Motor.FeetPosition.y < W(attic, 0f, 0.3f, 0f).y, $"down on ATTIC's floor (feet {m_Motor.FeetPosition})")) yield break;
+            yield return Nav(W(attic, -2.4f, 0f, -1.6f), 0.15f);
+            if (Passed == false) yield break;
+            yield return Use(W(attic, -2.4f, 2.6f, -0.5f), "lift A's rope");
+            if (Passed == false) yield break;
+            yield return Until(() => !snow.IsFull("Bucket_ATTIC_A") && liftA.Motion.StopIndex == 0 && !liftA.IsMoving, 6f);
+            if (!Check(liftA.Motion.StopIndex == 0 && !liftA.IsMoving, "lift A down")) yield break;
+
+            Step("③ over lift A into the tunnel: ATTIC_04 to the nook");
+            yield return Nav(W(attic, 0f, 0f, -2.6f), 0.15f);
+            if (Passed == false) yield break;
+            yield return ConnectAt("Socket_ATTIC_04", "Socket_NOOK_01", m_Graph.FrameOf("Socket_ATTIC_04").Center);
+            if (Passed == false) yield break;
+            yield return Door("Socket_ATTIC_04", nook);
+            if (Passed == false) yield break;
+            yield return WalkTo(W(nook, -1.5f, 0f, -1.5f), 0.3f, 6f);
         }
 
         // ------------------------------------------------------------------------------------------- 石灯之铃（下）

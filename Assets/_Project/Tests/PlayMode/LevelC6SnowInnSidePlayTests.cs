@@ -55,5 +55,11 @@ namespace NullSpace.Tests.PlayMode
         [UnityTest, Timeout(600000)]
         [Exhaustive] // side quest robot (2026-12-04)
         public IEnumerator SideQuest_A2S7_RoomWithoutDoors() => Run("A2S7", 300f);
+
+        /// <summary>屋根裏: three buckets on one snow mouth (LOFT, then ATTIC, then UPPER); the nook's door seen from the
+        /// high shelf; lift A, still up, blocks the tunnel until its rope is pulled.</summary>
+        [UnityTest, Timeout(600000)]
+        [Exhaustive] // side quest robot (2026-12-04)
+        public IEnumerator SideQuest_A2S4_Attic() => Run("A2S4", 300f);
     }
 }

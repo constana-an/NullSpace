@@ -61,6 +61,17 @@ class SideQuestDraftTests(unittest.TestCase):
         for f in ('lamp', 'lamp:LS_GUESTC_E', 'lamp:LS_GUESTD_E', 'lamp:LS_GUESTE_E'):
             self.assertNeeded(lv, f)
 
+    # 屋根裏 (A2S4): ① the mouth to LOFT's hatch (puzzle-1 draft), ② the same mouth fed to ATTIC's bucket (lift A to the
+    # shelf), then UPPER's (lift B to the high shelf). The tunnel block of ③ and the window discovery: PlayMode robot.
+    def test_snow_attic(self):
+        lv = a2.snow_level()
+        self.assertSolvable(lv)
+        self.assertNeeded(lv, 'connect')
+        for goal, feed in (('shelf', 'connect:ATTIC_02'), ('high', 'connect:UPPER_02')):
+            lv = a2.attic_level(goal)
+            self.assertSolvable(lv)
+            self.assertNeeded(lv, feed)
+
 
 if __name__ == '__main__':
     unittest.main()

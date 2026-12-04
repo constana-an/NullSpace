@@ -384,7 +384,10 @@ LOFT = {  # 屋根裏の下: the bucket hangs under the red ceiling hatch; the a
     'doors': [{'socketId': 'Socket_LOFT_01', 'wall': 'Ceiling', 'offset': -2.5, 'offsetZ': -2.5, 'up': 'North',
                'kind': 'Reconfigurable'},
               {'socketId': 'Socket_LOFT_02', 'wall': 'West', 'offset': 0, 'kind': 'Fixed', 'passes': 'PlayerOnly'},
-              {'socketId': 'Socket_LOFT_03', 'wall': 'East', 'offset': -3, 'kind': 'Fixed'}],
+              {'socketId': 'Socket_LOFT_03', 'wall': 'East', 'offset': -3, 'kind': 'Fixed'},
+              # puzzles 2-3: the door on the ledge (sill 2.0, only reachable on the raised lift) into the attic
+              {'socketId': 'Socket_LOFT_04', 'wall': 'North', 'offset': 2.5, 'elevation': 2.0, 'kind': 'Fixed',
+               'passes': 'PlayerOnly'}],
     'fixtures': [block('Attic_LOFT', (0, 1.0, 5), (10, 2.0, 2))],
     'platforms': [{'id': 'Plat_LOFT_1', 'center': V(-2.5, 0, 2.75), 'size': V(2.5, 0.2, 2.5), 'axis': 'Y',
                    'stops': [0, 1.8], 'speed': 1.0}],
@@ -399,6 +402,75 @@ EAVES = {  # 屋檐: the snow mouth (floor hatch) on the roof edge
     'snowSources': [{'id': 'Snow_EAVES_1', 'socket': 'Socket_EAVES_01'}],
 }
 
+
+# Puzzles 2-3 (lead 定（用户授权）, 2026-12-04). The engine allows one hatch per ceiling, so the two buckets of puzzle 2
+# hang in two rooms (the lower attic ATTIC and the loft above it, UPPER), both fed from the one snow mouth EAVES_01:
+# replacement semantics feeds one at a time, the snow stays. Puzzle 3 (concept "a raised platform blocks the door
+# below"): a platform may not enter a door trigger (contract §8.0.3), so it blocks the *tunnel* to the door instead
+# (Act2 §9 question 4, the recommended answer). ATTIC's lift A stands in the tunnel mouth under the shelf: down, you
+# walk over it (2.2 m under the 2.4 m tunnel roof: the roof clears ATTIC_04's frame and
+# 0.8 m trigger zone); up (slab 1.6-1.8) you can neither pass under it (1.6 m < the
+# 1.8 m capsule) nor over it (0.6 m to the roof). A has to be up to reach the shelf (2.6 m) and the door to UPPER, and
+# stays up after the relink: so after puzzle 2 the player has to pull A's rope to get into the tunnel.
+# The nook's door NOOK_01 is seen only from UPPER's high shelf (on raised B), down through two windows whose sill is
+# above every lower eye and above the door's top (rays from below the sill only rise); its type 'Attic' links only to
+# the tunnel's ATTIC_04, so the snow mouth (Standard) cannot be a shortcut into the nook.
+ATTIC = {  # 物置 (lower attic): floor = LOFT's ledge; lift A in the tunnel mouth; the shelf over the tunnel
+    'roomId': 'Room_ATTIC', 'position': V(40, 4.5, 76), 'size': V(10, 5, 10), 'ceiling': True,
+    'doors': [{'socketId': 'Socket_ATTIC_01', 'wall': 'South', 'offset': -3, 'kind': 'Fixed', 'passes': 'PlayerOnly'},
+              {'socketId': 'Socket_ATTIC_02', 'wall': 'Ceiling', 'offset': -3, 'offsetZ': -2.5, 'up': 'North',
+               'kind': 'Reconfigurable'},
+              {'socketId': 'Socket_ATTIC_03', 'wall': 'East', 'offset': 3, 'elevation': 2.6, 'kind': 'Fixed',
+               'passes': 'PlayerOnly'},
+              {'socketId': 'Socket_ATTIC_04', 'wall': 'North', 'offset': 0, 'kind': 'Reconfigurable',
+               'type': 'Attic'}],
+    'fixtures': [block('ShelfW_ATTIC', (-3.15, 1.3, 3), (3.7, 2.6, 4)),
+                 block('ShelfE_ATTIC', (3.15, 1.3, 3), (3.7, 2.6, 4)),
+                 block('TunnelRoof_ATTIC', (0, 2.5, 3), (2.6, 0.2, 4))],
+    'platforms': [{'id': 'Plat_ATTIC_A', 'center': V(0, 0, -0.25), 'size': V(2.6, 0.2, 2.5), 'axis': 'Y',
+                   'stops': [0, 1.6], 'speed': 1.0}],
+    'snowBuckets': [{'id': 'Bucket_ATTIC_A', 'position': V(-3, 3.6, -2.5), 'from': ['Socket_ATTIC_02'],
+                     'fillSeconds': 3, 'platform': 'Plat_ATTIC_A', 'lever': V(-2.4, 2.6, -0.5)}],
+}
+UPPER = {  # 天井裏 (loft above): lift B beside the high shelf; the window over the shelf looks down into the nook
+    'roomId': 'Room_UPPER', 'position': V(40, 6.9, 92), 'size': V(8, 4.5, 8), 'ceiling': True,
+    'doors': [{'socketId': 'Socket_UPPER_01', 'wall': 'West', 'offset': 0, 'kind': 'Fixed', 'passes': 'PlayerOnly'},
+              {'socketId': 'Socket_UPPER_02', 'wall': 'Ceiling', 'offset': -1.5, 'offsetZ': -2, 'up': 'North',
+               'kind': 'Reconfigurable'}],
+    'windows': [{'wall': 'East', 'offset': 1.5, 'elevation': 2.6, 'width': 1.6, 'height': 1.2}],
+    'fixtures': [block('HighShelf_UPPER', (3, 1.0, 1.5), (2, 2.0, 5))],
+    'platforms': [{'id': 'Plat_UPPER_B', 'center': V(0.75, 0, 1.5), 'size': V(2.5, 0.2, 2.5), 'axis': 'Y',
+                   'stops': [0, 1.8], 'speed': 1.0}],
+    'snowBuckets': [{'id': 'Bucket_UPPER_B', 'position': V(-1.5, 3.0, -2), 'from': ['Socket_UPPER_02'],
+                     'fillSeconds': 3, 'platform': 'Plat_UPPER_B', 'lever': V(-2.0, 2.5, 1.5)}],
+}
+NOOK = {  # 小部屋: the egg; one red door (type Attic) and a window facing UPPER's
+    'roomId': 'Room_NOOK', 'position': V(48.5, 6.9, 93.5), 'size': V(6, 4, 6), 'ceiling': True,
+    'doors': [{'socketId': 'Socket_NOOK_01', 'wall': 'East', 'offset': 0, 'kind': 'Reconfigurable', 'type': 'Attic'}],
+    'windows': [{'wall': 'West', 'offset': 0, 'elevation': 2.6, 'width': 1.6, 'height': 1.2}],
+}
+SNOW_ROOMS = ['Room_LOFT', 'Room_EAVES', 'Room_ATTIC', 'Room_UPPER', 'Room_NOOK']
+SNOW_LINKS = [('UP_04', 'LOFT_02'), ('LOFT_03', 'EAVES_02'), ('LOFT_04', 'ATTIC_01'), ('ATTIC_03', 'UPPER_01')]
+
+
+def attic_level(goal='shelf'):
+    """Puzzles 2-3 in the room model (no door sills, no tunnel): goal 'shelf' = ATTIC's 2.6 m shelf (needs lift A),
+    'high' = UPPER's 2.0 m high shelf (needs lift B). The tunnel block of puzzle 3 and the window discovery are the
+    PlayMode robot's (LevelC6SnowInnSidePlayTests.SideQuest_A2S4_*). The snow mouth starts discovered. The model
+    counts a wall door with a high sill as never enterable (Issue #72), so 'high' starts in UPPER, not ATTIC."""
+    eaves = clone(EAVES)
+    eaves['doors'][0]['discovered'] = True
+    goal_at = {'shelf': {'roomId': 'Room_ATTIC', 'center': V(-3.15, 2.6, 3), 'size': V(2, 2, 2)},
+               'high': {'roomId': 'Room_UPPER', 'center': V(3, 2.0, 1.5), 'size': V(1.6, 2, 2)}}[goal]
+    return {
+        'levelId': 'Draft_C6_Act2_Attic',
+        'playerSpawn': {'position': V(37, 4.5, 72) if goal == 'shelf' else V(38, 6.9, 92), 'yawDegrees': 0},
+        'abilities': {'scan': True, 'rotate': False, 'connect': True},
+        'rooms': [clone(ATTIC), clone(UPPER), clone(NOOK), eaves],
+        'zones': [{'id': 'A2S4', 'rooms': ['Room_ATTIC', 'Room_UPPER', 'Room_NOOK', 'Room_EAVES']}],
+        'connections': [{'a': 'Socket_ATTIC_03', 'b': 'Socket_UPPER_01'}],
+        'goal': goal_at,
+    }
 
 def snow_level():
     up = clone(UP)
@@ -493,6 +565,12 @@ def main(argv=None):
         lv = snow_level()
         run(lv, None, label='SIDE 屋根裏 puzzle 1')
         run(lv, None, forbid='connect', label='side 屋根裏 without CONNECT')
+        lv = attic_level('shelf')
+        run(lv, None, label='SIDE 屋根裏 puzzle 2: the attic shelf (lift A)')
+        run(lv, None, forbid='connect:ATTIC_02', label='side 屋根裏 without feeding A')
+        lv = attic_level('high')
+        run(lv, None, label='SIDE 屋根裏 puzzle 2: the high shelf (lift B)')
+        run(lv, None, forbid='connect:UPPER_02', label='side 屋根裏 without feeding B')
     return 0
 
 

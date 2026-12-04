@@ -137,7 +137,7 @@ def rooms():
 
     side = [clone(a1.SIDE), clone(a1.SHED),                                     # A1S 石灯之铃（上）
             *[clone(r) for r in (a2.GUESTC, a2.GUESTD, a2.CLOSET, a2.GUESTE, a2.HIDE, a2.NOMON)],  # A2S7 无门之间
-            clone(a2.LOFT), clone(a2.EAVES)]                                    # A2S4 屋根裏
+            *[clone(r) for r in (a2.LOFT, a2.EAVES, a2.ATTIC, a2.UPPER, a2.NOOK)]]   # A2S4 屋根裏
     steam = a3.steam_level()
     side += [clone(find_room(steam['rooms'], r)) for r in ('Room_STOREF', 'Room_STORE', 'Room_STOREIN', 'Room_STOREK')]  # A3S1
     bell = a3.bell_level()
@@ -156,7 +156,7 @@ MAIN_ROOMS = ['Room_GATE', 'Room_YARD', 'Room_HALL', 'Room_LANE', 'Room_POND', '
 SIDE_ZONES = {
     'A1S': ['Room_SIDE', 'Room_SHED'],
     'A2S7': list(a2.SHOJI_ROOMS),
-    'A2S4': ['Room_LOFT', 'Room_EAVES'],
+    'A2S4': list(a2.SNOW_ROOMS),
     'A3S1': ['Room_STOREF', 'Room_STORE', 'Room_STOREIN', 'Room_STOREK'],
     'A3S6': ['Room_BFRONT', 'Room_BYARD', 'Room_BVEST', 'Room_BHUT'],
 }
@@ -177,7 +177,7 @@ ACT3_LINKS = [  # act 3 §0.2 (dawn); POND_E <-> BATHG_02 is cut (deep water beh
 ]
 SIDE_LINKS = {
     'dusk': [('YARD_SW', 'SIDE_01'), ('SIDE_02', 'SHED_01')],
-    'night': [('UP_03', 'GUESTC_02'), ('UP_04', 'LOFT_02'), ('LOFT_03', 'EAVES_02')] + a2.SHOJI_LINKS,
+    'night': [('UP_03', 'GUESTC_02')] + a2.SNOW_LINKS + a2.SHOJI_LINKS,
     'dawn': [('BATH_03', 'STOREF_03'), ('STOREF_02', 'STORE_04'), ('STORE_02', 'STOREIN_01'), ('STOREIN_04', 'STOREK_02'),
              ('SVC_03', 'BFRONT_01'), ('BFRONT_02', 'BYARD_01'), ('BYARD_02', 'BVEST_01'), ('BVEST_02', 'BHUT_01')],
 }
@@ -253,7 +253,8 @@ def zones():
     side_cps = {
         'A1S': [cp('cp_a1s', 'Room_SIDE', 'dusk', -5.5, 0, 0, 90)],
         'A2S7': [cp('cp_a2s7', 'Room_GUESTC', 'night', -2.5, 0, 0, 90)],
-        'A2S4': [cp('cp_a2s4', 'Room_LOFT', 'night', -3.5, 0, 0, 90)],
+        'A2S4': [cp('cp_a2s4', 'Room_LOFT', 'night', -3.5, 0, 0, 90),
+                 cp('cp_a2s4b', 'Room_ATTIC', 'night', -3.0, 0, -3.5, 0)],   # just inside ATTIC_01 (puzzles 2-3)
         'A3S1': [cp('cp_a3s1', 'Room_STOREF', 'dawn', 0, 0, -1.5, 0)],
         'A3S6': [cp('cp_a3s6', 'Room_BFRONT', 'dawn', 5.0, 0, -3.0, 270)],   # just inside the entrance BFRONT_01
     }
@@ -280,7 +281,8 @@ def side_quests():
         {'id': 'c6.side.shoji', 'nameKey': 'c6.side.shoji', 'act': 'night', 'zone': 'A2S7',
          'egg': egg('Room_NOMON', 1.5, 0, 0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.248, PLINTH_Y, PLINTH_Z)}},
         {'id': 'c6.side.snow', 'nameKey': 'c6.side.snow', 'act': 'night', 'zone': 'A2S4',
-         'egg': egg('Room_LOFT', -2.5, 2.0, 5.0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.01, PLINTH_Y, PLINTH_Z)}},
+         # puzzles 2-3 (lead 定（用户授权）): the egg moved off LOFT's ledge into the nook
+         'egg': egg('Room_NOOK', -1.5, 0, -1.5), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.01, PLINTH_Y, PLINTH_Z)}},
         {'id': 'c6.side.steam', 'nameKey': 'c6.side.steam', 'act': 'dawn', 'zone': 'A3S1',
          'egg': egg('Room_STOREK', 1.6, 0, -2.0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-1.772, PLINTH_Y, PLINTH_Z)}},
         {'id': 'c6.side.footprints.b', 'nameKey': 'c6.side.footprints.b', 'act': 'dawn', 'zone': 'A3S6',
