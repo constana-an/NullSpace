@@ -18,3 +18,4 @@
 | [food-dango-mochi-kit](../../../third_party/snowinn-ref-wagashi/SOURCE.md) | 05 | 两串团子；盘原创 |
 | [inkstone](../../../third_party/snowinn-ref-inkstone/SOURCE.md) | 13 | 通用砚台方石，其他原件部件未用；发布方注明 AI 辅助 |
 | [room-hibachi-kit](../../../third_party/snowinn-ref-room-hibachi-kit/SOURCE.md) | 17 | 圆陶钵，哑光改色；内铁架原创，不用铁瓶、灰或原贴图 |
+| [persimmon-drying-rack](../../../third_party/snowinn-ref-drying-persimmon/SOURCE.md) | 19 | 仅一枚通用柿果的顶点；重拓改色；架体、原绳未用，发布方注明 AI 辅助 |
