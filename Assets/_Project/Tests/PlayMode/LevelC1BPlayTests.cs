@@ -75,6 +75,7 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator Autoplay_Main_ThreeConnectsFourTraversals() { yield return RunAutoplay(4); }
 
         [UnityTest, Timeout(900000)]
+        [Exhaustive] // ~70 s (2026-12-03)
         public IEnumerator Sightlines_AllRooms_InEachOfSixConnectionStates() { yield return SightlineSweep(); }
     }
 
@@ -176,6 +177,7 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator Autoplay_Main_ThreeConnectsFiveTraversals_IncludingFixedChute() { yield return RunAutoplay(5); }
 
         [UnityTest, Timeout(900000)]
+        [Exhaustive] // ~70 s (2026-12-03)
         public IEnumerator Sightlines_AllRooms_InEachOfSixConnectionStates() { yield return SightlineSweep(); }
     }
 

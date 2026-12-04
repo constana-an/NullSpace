@@ -150,6 +150,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 23 s (2026-12-03)
         public IEnumerator DayEnding_HoldsUnderTheDome_AndResetReturnsTheCamera()
         {
             yield return PlaysItsShot(false, StagedOutroShot.MonumentDay);
@@ -165,6 +166,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 25 s (2026-12-03)
         public IEnumerator NightEnding_N5ThenTheHallCoda()
         {
             yield return PlaysItsShot(true, StagedOutroShot.MonumentNight);
@@ -178,6 +180,7 @@ namespace NullSpace.Tests.PlayMode
         /// once more (one per show).
         /// </summary>
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 26 s (2026-12-03)
         public IEnumerator NightEnding_N5Frame_AboveTheBand_CadenceOncePerShow()
         {
             yield return Finish(true);
@@ -231,6 +234,7 @@ namespace NullSpace.Tests.PlayMode
 
         /// <summary>A save that never saw the dome reveal still ends on the closed, lit dome, not the open sky.</summary>
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 26 s under load (2026-12-03)
         public IEnumerator DayEnding_DomeRevealNotPlayed_ShowsTheClosedDome()
         {
             yield return LoadAndSettle();
@@ -248,6 +252,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 23 s under load (2026-12-03)
         public IEnumerator ReducedMotion_KeepsThePlainFade()
         {
             ComfortSettings.Rotation = RotationComfort.ReducedMotion;
@@ -259,6 +264,7 @@ namespace NullSpace.Tests.PlayMode
 
         /// <summary>Both camera paths keep half a metre clear of every collider.</summary>
         [UnityTest]
+        [Exhaustive] // 21 s under load (2026-12-03)
         public IEnumerator ShotPaths_AreClearOfGeometry()
         {
             yield return LoadAndSettle();
@@ -273,6 +279,7 @@ namespace NullSpace.Tests.PlayMode
         // ------------------------------------------------------------------------------------ HUD copy
 
         [UnityTest]
+        [Exhaustive] // 26 s under load (2026-12-03)
         public IEnumerator FigureHint_WaitsForTheCards()
         {
             yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(SceneName);
@@ -295,6 +302,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported into the pavilions")]
+        [Exhaustive] // 23 s under load (2026-12-03)
         public IEnumerator Pavilions_ScaleHintEndsOutside_LinkSaysSizesDiffer()
         {
             yield return LoadAndSettle();
@@ -323,6 +331,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 22 s under load (2026-12-03)
         public IEnumerator StarToast_NamesTheZoneAndTheOnesStillDark()
         {
             yield return LoadAndSettle();

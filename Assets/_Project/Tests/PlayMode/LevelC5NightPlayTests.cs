@@ -88,6 +88,7 @@ namespace NullSpace.Tests.PlayMode
         // ------------------------------------------------------------------------------------ (a) time switch
 
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 30 s (2026-12-03)
         public IEnumerator TimeSwitch_CryptDoorNeedsAllThreeLatches_OtherHallDoorsAreDay()
         {
             yield return LoadAndSettle();
@@ -138,6 +139,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 25 s (2026-12-03)
         public IEnumerator NightOpen_BackInTheHallByDay_RemindsOnce_AndTheDoorMarksSaySo()
         {
             // playtest 2026-12-02: every lock latched, yet the tester kept walking into the hall by day
@@ -184,6 +186,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 23 s (2026-12-03)
         public IEnumerator I6_D1ReturnLift_DormantUntilD3Latched_RidesToTheCryptDoor()
         {
             yield return LoadAndSettle();
@@ -217,6 +220,7 @@ namespace NullSpace.Tests.PlayMode
         /// the same; Reset Puzzle mid-ride leaves no ride, stasis or black screen behind.
         /// </summary>
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 22 s (2026-12-03)
         public IEnumerator I6_D1ReturnLift_ReducedMotion_FadesInsteadOfRiding()
         {
             yield return LoadAndSettle();
@@ -304,6 +308,7 @@ namespace NullSpace.Tests.PlayMode
         /// doors keep the day; the full restart is Day and a wing door does not bring the night back.
         /// </summary>
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 48 s (2026-12-03)
         public IEnumerator WingDoors_KeepTheNight_NorthAndSouthGiveDay_RestartIsDay()
         {
             yield return LoadAndSettle();
@@ -373,6 +378,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 40 s (2026-12-03)
         public IEnumerator TimeKeeps_PitReturn_Respawn_ZoneReset_CheckpointLoadRestoresNight()
         {
             yield return LoadAndSettle();
@@ -456,6 +462,7 @@ namespace NullSpace.Tests.PlayMode
         /// Star_H, back the same way. The lead's Unity check: the solver connects this window only under its support +
         /// 2 m jump model; this walks it with the real body (running jumps over the 1 m corner gaps) and logs it.</summary>
         [UnityTest, Timeout(900000)]
+        [Exhaustive] // 31 s (2026-12-03)
         public IEnumerator NightH_MoonNorthWest_ShadowToLandingNW_StarH()
         {
             try { yield return RunNight("NH", 300f, null); }
@@ -469,6 +476,7 @@ namespace NullSpace.Tests.PlayMode
         /// (still night), down through S3 / S2 into the yard, F_S3 from just inside the north door, up the 40.6° ramp (across the view) onto
         /// S1_MoonLedge = Star_S, back down, home (= day) and the crypt dip (= night). Logs the ramp walk.</summary>
         [UnityTest, Timeout(1200000)]
+        [Exhaustive] // 38 s (2026-12-03)
         public IEnumerator NightS_RampFromInsideTheNorthDoor_StarS()
         {
             try { yield return RunNight("NS", 600f, r => r.PlayDaySFirst = true); }
@@ -480,6 +488,7 @@ namespace NullSpace.Tests.PlayMode
 
         /// <summary>The night route north: M_H to 56, the shadow over S_HN_N, into N1 (still night, the locks latched).</summary>
         [UnityTest, Timeout(900000)]
+        [Exhaustive] // 31 s (2026-12-03)
         public IEnumerator NightN_RouteNorth_MoonWindow56_IntoN1()
         {
             try { yield return RunNight("NN", 300f, null); }
@@ -500,6 +509,7 @@ namespace NullSpace.Tests.PlayMode
         /// night ending (NightEnding, save flag, chapter-complete screen). Logs the F_N_N alignment and the bridge walk.
         /// </summary>
         [UnityTest, Timeout(1200000)]
+        [Exhaustive] // 38 s (2026-12-03)
         public IEnumerator NightN_FiveStars_MoonStripCenotaphBridge_StarDisc_NightEnding()
         {
             Assert.IsFalse(GameProgress.Current.C5NightEnding);
@@ -524,6 +534,7 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>Wrong route: four stars only. Everything else as the main line; at F_N_N's eye spot the bridge never
         /// appears, walking its line stays on the cenotaph top, no ending.</summary>
         [UnityTest, Timeout(1200000)]
+        [Exhaustive] // 36 s (2026-12-03)
         public IEnumerator NightN_FourStars_NoBridge_DiscOutOfReach()
         {
             try
@@ -547,6 +558,7 @@ namespace NullSpace.Tests.PlayMode
         /// zone N to the star disc and the night ending. Logs each segment's end time.
         /// </summary>
         [UnityTest, Timeout(5400000)]
+        [Exhaustive] // 177 s (2026-12-03)
         public IEnumerator NightLine_SpawnToNightEnding()
         {
             yield return LoadAndSettle();
@@ -582,6 +594,7 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>W: over F_HW_N from the island, zone reset, one X− (the day's answer) leaves Moon_W3 dark; the second X− (W3 upside down) lights it = Star_W;
         /// home by the hatch and W1 (= day), night again by the crypt door.</summary>
         [UnityTest, Timeout(900000)]
+        [Exhaustive] // 36 s (2026-12-03)
         public IEnumerator NightW_XMinusAloneNoStar_UpsideDownLightsMoonW3()
         {
             yield return RunNight("NW", 400f, r => r.WrongXMinusOnlyInW3 = true);
@@ -598,6 +611,7 @@ namespace NullSpace.Tests.PlayMode
         /// No zone reset.
         /// </summary>
         [UnityTest, Timeout(1200000)]
+        [Exhaustive] // 45 s (2026-12-03)
         public IEnumerator NightW_AfterTheDayLine_UpThroughW4_NoZoneReset()
         {
             yield return RunNight("NW", 700f, r => { r.PlayDayWFirst = true; r.WrongXMinusOnlyInW3 = true; },
@@ -611,6 +625,7 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>E: over F_HE_N from the island; E4 ×1 and ×½ leave the moon disc lit (no star); ×2 eclipses Moon_E1 = Star_E; back to ×1, home.
         /// T3: the ray from Moon_E1's centre toward the moon against E4's real colliders, at each scale.</summary>
         [UnityTest, Timeout(900000)]
+        [Exhaustive] // 36 s (2026-12-03)
         public IEnumerator NightE_HalfAndOneNoStar_DoubleEclipses_T3Margins()
         {
             var probes = new Dictionary<ScaleLevel, (bool blocked, float margin, float modelMargin, string first)>();
@@ -636,6 +651,7 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>D: into the dark chasm without the bridge = a fall (night kept); F_D_N revealed, over the 0.8 m slit,
         /// Star_D under D3's moon patch, back over and up the well into the hall (still night).</summary>
         [UnityTest, Timeout(900000)]
+        [Exhaustive] // 48 s (2026-12-03)
         public IEnumerator NightD_NoBridgeWithoutFDN_BridgeAndMoonPatch()
         {
             yield return RunNight("ND", 400f, r => r.WrongStepIntoDarkChasm = true);
@@ -650,6 +666,7 @@ namespace NullSpace.Tests.PlayMode
         /// the piers keep the body in the slit. Logs the lateral extremes against the pier faces (x −5.0 / −4.2).
         /// </summary>
         [UnityTest, Timeout(900000)]
+        [Exhaustive] // 43 s (2026-12-03)
         public IEnumerator T1_SlitPlank_OffCentreWithNudge_NoFall()
         {
             yield return RunNight("ND", 400f, r =>

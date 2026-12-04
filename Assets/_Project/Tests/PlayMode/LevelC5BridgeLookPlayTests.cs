@@ -26,6 +26,7 @@ namespace NullSpace.Tests.PlayMode
         static AnamorphFigure Figure(string id) => AnamorphSystem.Find().Figure(id);
 
         [UnityTest]
+        [Exhaustive] // 25 s under load (2026-12-03)
         public IEnumerator BridgeEnds_FlushWithTheBanks_CollidersUnchanged()
         {
             yield return LoadAndSettle();
@@ -108,6 +109,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 23 s under load (2026-12-03)
         public IEnumerator BridgePaint_SettlesAfterTheReveal_SnapsOnSet_PreviewWhenGone()
         {
             yield return LoadAndSettle();
@@ -140,6 +142,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 22 s under load (2026-12-03)
         public IEnumerator DoorPaint_OwnPaintUntilReal_ThenTheTrace()
         {
             yield return LoadAndSettle();

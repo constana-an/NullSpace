@@ -42,6 +42,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 23 s (2026-12-03)
         public IEnumerator DrawnWithThePlayerInS1_NotInH1()
         {
             yield return LoadAndSettle();

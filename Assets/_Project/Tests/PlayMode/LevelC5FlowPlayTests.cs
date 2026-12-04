@@ -102,6 +102,7 @@ namespace NullSpace.Tests.PlayMode
         // ------------------------------------------------------------------------------------ return to the hall
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 42 s (2026-12-03)
         public IEnumerator DayEnding_ReturnToHall_KeepsTheWorld_AndContinueLandsInTheHall()
         {
             yield return LoadAndSettle();
@@ -161,6 +162,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 37 s (2026-12-03)
         public IEnumerator DayEnding_MainMenuThenContinue_AlsoLandsInTheHall()
         {
             yield return LoadAndSettle();
@@ -174,6 +176,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 40 s (2026-12-03)
         public IEnumerator DayEnding_ReplayFromStart_ClearsEverything()
         {
             yield return LoadAndSettle();
@@ -199,6 +202,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 46 s (2026-12-03)
         public IEnumerator NightEnding_ReturnToHall_StaysNight_KeepsStars_AndContinueLandsInTheHall()
         {
             yield return LoadAndSettle();
@@ -235,6 +239,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goals")]
+        [Exhaustive] // 27 s (2026-12-03)
         public IEnumerator NightThenDay_AndDayThenNight_BothEndingsFromTheHall()
         {
             yield return LoadAndSettle();
@@ -262,6 +267,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 25 s (2026-12-03)
         public IEnumerator NightEnding_ReplayFromStart_ClearsEverything_ButKeepsTheRecord()
         {
             yield return LoadAndSettle();
@@ -281,6 +287,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 20 s (2026-12-03)
         public IEnumerator DayEnding_PlayAgainReset_DoesNotBringTheOldWorldBack()
         {
             yield return LoadAndSettle();
@@ -294,6 +301,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 43 s (2026-12-03)
         public IEnumerator DayEndingAtNight_KeepsStarsAndNight_AcrossReturnAndContinue()
         {
             yield return LoadAndSettle();
@@ -366,6 +374,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 44 s (2026-12-03)
         public IEnumerator StarMap_ChartAndRoute_LightOnlyWithAllFive_ThroughZoneReset_Load_AndRestart()
         {
             yield return LoadAndSettle();
@@ -419,6 +428,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 22 s under load (2026-12-03)
         public IEnumerator StarMap_LaidOutLikeTheHall_AboveTheNorthDoor()
         {
             yield return LoadAndSettle();
@@ -455,6 +465,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleports")]
+        [Exhaustive] // 46 s (2026-12-03)
         public IEnumerator StarMap_ShowsFromTheFirstStar_FollowsStars_ThroughZoneReset_Return_Load_AndRestart()
         {
             yield return LoadAndSettle();
@@ -513,6 +524,7 @@ namespace NullSpace.Tests.PlayMode
         // ------------------------------------------------------------------------------------ night finale hold (round 3)
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 25 s (2026-12-03)
         public IEnumerator NightFinale_HoldKeepsThePlayersView_LookOnly_ThenTheOutro()
         {
             yield return LoadAndSettle();
@@ -566,6 +578,7 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>The hold rules without the real show: its night parts switch the N5 finale off first (test switch,
         /// <see cref="TurnOffNightFinaleShowForTest"/>); the real show's own wait is covered by <c>CompleteAt</c>.</summary>
         [UnityTest, AllowStuck("teleported to the goals")]
+        [Exhaustive] // 65 s (2026-12-03)
         public IEnumerator NightFinale_NoHoldNoWait_DayEndingNeverWaits_AndAForgottenHoldTimesOut()
         {
             yield return LoadAndSettle();
@@ -627,6 +640,7 @@ namespace NullSpace.Tests.PlayMode
         /// level; E3 at ×2 behind the scalable E2 is the player's to fix and stays.
         /// </summary>
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 41 s (2026-12-03)
         public IEnumerator ReturnToHall_N4LeftAtDouble_GoesBackToOne_SoTheNorthCorridorLeadsInAgain()
         {
             yield return LoadAndSettle();
@@ -669,6 +683,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported through the east wing")]
+        [Exhaustive] // 22 s (2026-12-03)
         public IEnumerator ReturnCue_OnlyOnTheWayBack_WithE3AtDouble_OncePerRun()
         {
             yield return LoadAndSettle();
@@ -735,6 +750,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported through the east wing and to the goal")]
+        [Exhaustive] // 41 s (2026-12-03)
         public IEnumerator ReturnCue_NeedsTheWingDone_AndALoadedCheckpointStillNeedsTheCrossing()
         {
             yield return LoadAndSettle();
@@ -761,6 +777,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported through the east wing")]
+        [Exhaustive] // 25 s under load (2026-12-03)
         public IEnumerator ReturnCue_ReducedMotion_IsOneSlowSwell()
         {
             ComfortSettings.Rotation = RotationComfort.ReducedMotion;
@@ -786,6 +803,7 @@ namespace NullSpace.Tests.PlayMode
         // ------------------------------------------------------------------------------------ title and scanner
 
         [UnityTest]
+        [Exhaustive] // 25 s under load (2026-12-03)
         public IEnumerator Title_SitsInTheLowerLeft_OnItsOwnGround()
         {
             yield return SceneManager.LoadSceneAsync(SceneName);
@@ -804,6 +822,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported into the crypt")]
+        [Exhaustive] // 21 s (2026-12-03)
         public IEnumerator Scanner_SaysWhichLevel_AndDrawsTheCryptUnderTheHall()
         {
             yield return LoadAndSettle();
@@ -839,6 +858,7 @@ namespace NullSpace.Tests.PlayMode
         // ------------------------------------------------------------------------------------ hall lock marks
 
         [UnityTest, AllowStuck("teleported around the hall")]
+        [Exhaustive] // 22 s (2026-12-03)
         public IEnumerator HallMarks_FollowTheLatches_CryptMoonLightsWhenAllThree()
         {
             yield return LoadAndSettle();
@@ -920,6 +940,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 21 s (2026-12-03)
         public IEnumerator Marks_StoneLight_IsTheCompiledWallsOwn_MeasuredAtGeneration()
         {
             yield return LoadAndSettle();
@@ -977,6 +998,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, AllowStuck("teleported to the goal")]
+        [Exhaustive] // 42 s (2026-12-03)
         public IEnumerator HallMarks_LoadedLatches_LightTheMarksWithoutTheLine()
         {
             yield return LoadAndSettle();
@@ -1029,6 +1051,7 @@ namespace NullSpace.Tests.PlayMode
         // ------------------------------------------------------------------------------------ eclipse glyphs
 
         [UnityTest]
+        [Exhaustive] // 23 s (2026-12-03)
         public IEnumerator EclipseGlyph_E4FlashesOnlyWhenE4EclipsesTheMoonAtNight()
         {
             yield return LoadAndSettle();
@@ -1079,6 +1102,7 @@ namespace NullSpace.Tests.PlayMode
         /// again after scaling back to ×1, while the star stays. By day it stays carved. Display only.
         /// </summary>
         [UnityTest]
+        [Exhaustive] // 25 s (2026-12-03)
         public IEnumerator EclipseGlyph_E4ReadoutFollowsTheDisc_DimsWhileGrowing()
         {
             yield return LoadAndSettle();

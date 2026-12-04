@@ -2,6 +2,11 @@
 # Agent-friendly verification: regenerate scenes from JSON, then run tests, and print a short summary.
 # Serialised with a lock so several agents can call it without starting two Unity processes on this project.
 #
+#   Tools/verify.sh auto       THE DEFAULT FOR AGENTS (testing policy 2026-12-03, CLAUDE.md "测试分级"): picks what to run
+#                              from the change set since the last green run (Tools/test_impact.py): nothing (docs, Blender
+#                              sources), EditMode only, EditMode + smoke + the PlayMode classes the change names (sharded
+#                              when it is big), or the whole `play` tier (shared runtime). Never the [Exhaustive] tier.
+#                              BASE=<rev> overrides the base; the decision and its reasons are printed first.
 #   Tools/verify.sh            generate + EditMode
 #   Tools/verify.sh generate   generate only (same lock): no EditMode / PlayMode / solver tests -> Logs/generate-graphics.log
 #   NULLSPACE_NOGRAPHICS=1 Tools/verify.sh generate   the same with Unity's -nographics (what `unity build` uses)
@@ -11,7 +16,8 @@
 #       line, or when the log's graphics device is not the one asked for. NULLSPACE_NOGRAPHICS is refused (64) in every
 #       other mode: the tests render.
 #   Tools/verify.sh play       generate + EditMode + PlayMode without the [Exhaustive] robot tests (core + main solutions)
-#   Tools/verify.sh full       the same with every [Exhaustive] test: the release gate (milestones, shared runtime)
+#   Tools/verify.sh full       the same with every [Exhaustive] test: the release gate (milestones) and the daily full run
+#                              (every auto / play run says when the last green full is more than 24 h old)
 #   Tools/verify.sh play-only  generate + PlayMode
 #   FILTER='^NullSpace\.Tests\.PlayMode\.(ObjectsPlayTests|UndoPlayTests)\.' Tools/verify.sh play-only   (narrow run)
 #       FILTER is a regex that Unity matches, unanchored, against the full name of EVERY node of the test tree, parents
@@ -34,10 +40,15 @@
 # Speed (Issue #35):
 #   NULLSPACE_TEST_FPS (default 60)  PlayMode runs fixed-step: every frame is 1/60 s of game time, as fast as the
 #                                    machine steps it (Tests/PlayMode/TestRunClock.cs). 0 = real time.
-#   SHARDS (default 3 for play/full with no FILTER, else 1)  PlayMode is split by class into balanced shards
-#                                    (Tools/test_shards.py) that run in parallel, shard 1 here and the others in
-#                                    sibling copies ../NullSpace-shardN (rsync of this tree + their own Library).
-#   Every run also runs the level solver's Python tests (wrong routes are proved there, not walked by robots).
+#   SHARDS (default 3 for play/full with no FILTER and for auto runs planned over 300 s, else 1; 1 whenever the disk
+#                                    has under 15 GB free)  PlayMode is split by class into balanced shards
+#                                    (Tools/test_shards.py, timings per tier in Tools/test_timings.json, recorded after
+#                                    every green run) that run in parallel, shard 1 here and the others in sibling
+#                                    copies ../NullSpace-shardN (rsync of this tree + their own Library).
+#   Scene generation is cached (Editor/GenerateCache.cs): the PlayMode / EditMode prebuild steps no longer regenerate
+#                                    every scene when nothing changed. NULLSPACE_GENERATE_FORCE=1 forces it.
+#   Every run also runs the level solver's Python tests the change set can affect (wrong routes are proved there, not
+#   walked by robots); SOLVER=1 runs all of them (milestones), SOLVER=0 none.
 #
 # Exit code: 0 = all green; 1 = compile error / generator exception; 2 = test failures; 3 = lock timeout;
 #            4 = tests green, but what ran is not what was asked for; 64 = bad arguments or refused, nothing started.
@@ -47,6 +58,7 @@ cd "$(dirname "$0")/.."
 export PATH="$HOME/.unity/bin:$PATH" UNITY_NON_INTERACTIVE=1 UNITY_NO_BANNER=1 UNITY_NO_CONSENT_PROMPT=1
 t(){ perl -e 'alarm shift; exec @ARGV' "$@" </dev/null; }
 MODE="${1:-edit}"
+ORIG_MODE="$MODE"
 FILTER_GIVEN="${FILTER:-}"
 FILTER="${FILTER:-NullSpace}"
 # Fast core PlayMode classes (2026-11-09 timings, ~4 min): movement, traversal, rotation, connect, boxes, each ch3 mechanic.
@@ -55,9 +67,36 @@ PLAY="${PLAY:-}"
 export NULLSPACE_TEST_FPS="${NULLSPACE_TEST_FPS:-60}"
 EXHAUSTIVE="${EXHAUSTIVE:-}"
 case "$MODE" in
-  edit|play|play-only|smoke|full|generate) ;;
-  *) echo "[verify] unknown mode '$MODE' (edit | play | play-only | smoke | full | generate)"; exit 64 ;;
+  auto|edit|play|play-only|smoke|full|generate) ;;
+  *) echo "[verify] unknown mode '$MODE' (auto | edit | play | play-only | smoke | full | generate)"; exit 64 ;;
 esac
+LAST_GREEN=Logs/verify-last-green; LAST_FULL=Logs/verify-last-full
+full_due() { # prints a reminder when no green full run in this tree is younger than 24 h
+  local t=0; [ -f "$LAST_FULL" ] && t=$(awk '{print $2}' "$LAST_FULL")
+  local age=$(( $(date +%s) - ${t:-0} ))
+  if [ "$age" -gt 86400 ]; then
+    if [ "$t" = 0 ]; then echo "[verify] DAILY FULL DUE: no green 'Tools/verify.sh full' recorded in this tree"
+    else echo "[verify] DAILY FULL DUE: last green full $(( age / 3600 )) h ago ($(awk '{print $1}' "$LAST_FULL" | cut -c1-10))"; fi
+    echo "[verify]   run 'Tools/verify.sh full' when the current work is done (CLAUDE.md 测试分级)"
+  fi
+}
+AUTO_SCOPED=""
+if [ "$MODE" = auto ]; then
+  [ -n "$FILTER_GIVEN" ] && { echo "[verify] REFUSED: auto picks its own filter; use play-only for a FILTER"; exit 64; }
+  DECISION=$(python3 Tools/test_impact.py ${BASE:+--base "$BASE"}) || { echo "[verify] test_impact.py failed"; exit 1; }
+  eval "$DECISION"
+  full_due
+  case "$IMPACT" in
+    none) echo "[verify] auto: nothing to test"; exit 0 ;;
+    edit) MODE=edit ;;
+    play) MODE=play ;;
+    scoped) MODE=smoke; PLAY="$CLASSES"; AUTO_SCOPED=1 ;;
+    *) echo "[verify] auto: bad decision '$IMPACT'"; exit 1 ;;
+  esac
+  echo "[verify] auto -> $MODE${PLAY:+ (+ ${PLAY//|/, })}"
+elif [ "$MODE" = play ] || [ "$MODE" = smoke ]; then
+  full_due
+fi
 NOGFX="${NULLSPACE_NOGRAPHICS:-0}"
 case "$NOGFX:$MODE" in
   0:*|1:generate) ;;
@@ -65,8 +104,17 @@ case "$NOGFX:$MODE" in
 esac
 if [ "$MODE" = full ]; then MODE=play; EXHAUSTIVE='.*'; fi
 export NULLSPACE_TEST_EXHAUSTIVE="$EXHAUSTIVE"
+TIER=""; [ -z "$EXHAUSTIVE" ] && TIER=play; [ "$EXHAUSTIVE" = '.*' ] && TIER=full   # timings are recorded per tier
+FREE_GB=$(df -g . | awk 'NR==2 {print $4}')
 if [ -z "${SHARDS:-}" ]; then
   SHARDS=1; [ "$MODE" = play ] && [ "$FILTER" = NullSpace ] && SHARDS=3
+  if [ -n "$AUTO_SCOPED" ]; then
+    # a big scoped run (a chapter's classes) is sharded too: the plan below covers only the picked classes
+    PLANNED=$(python3 Tools/test_shards.py weight "${TIER:-play}" "$SMOKE|$PLAY") && [ "${PLANNED%.*}" -gt 300 ] && SHARDS=3
+  fi
+  if [ "$SHARDS" -gt 1 ] && [ "${FREE_GB:-0}" -lt 15 ]; then
+    echo "[verify] only ${FREE_GB} GB free: one PlayMode process instead of $SHARDS shards"; SHARDS=1
+  fi
 fi
 # ---- scope guard, before the lock: a refused run starts nothing ----
 SCOPED=""   # the PlayMode filter to hold the run to; empty = the whole suite was asked for
@@ -74,10 +122,12 @@ case "$MODE" in
   smoke) SCOPED=$(python3 Tools/test_filter.py smoke "$SMOKE" "$PLAY") || exit 64 ;;
   play|play-only) SCOPED="$FILTER_GIVEN" ;;
 esac
+SHARD_CLASSES=""   # '|' class-name prefixes the shard plan is limited to; empty = every class
 if [ -n "$SCOPED" ]; then
   python3 Tools/test_filter.py preflight "$SCOPED" || exit 64
   if [ "$SHARDS" -gt 1 ]; then
-    echo "[verify] REFUSED: SHARDS=$SHARDS ignores the filter and would run the whole suite; unset SHARDS"; exit 64
+    if [ "$MODE" = smoke ]; then SHARD_CLASSES="$SMOKE${PLAY:+|$PLAY}"
+    else echo "[verify] REFUSED: SHARDS=$SHARDS ignores a FILTER and would run the whole suite; unset SHARDS"; exit 64; fi
   fi
 fi
 LOCK="Logs/.verify.lock"
@@ -128,16 +178,16 @@ reap() {
 }
 
 # ---- level solver tests (pure Python): run beside Unity, reported at the end ----
-# Only when level data / the solver changed in the working tree, or with SOLVER=1 (milestones).
-# The suite runs in parallel and verify waits for it.
+# Scoped to the change set since the last green run (Tools/test_impact.py --solver): the cheap all-level checks for any
+# level JSON, a chapter's modules for its levels, all of them for solver code. The whole suite took 4.5 h on 2026-12-03
+# and every verify waited for it; SOLVER=1 (milestones) runs everything, SOLVER=0 nothing.
 SOLVER_PID=""
 RUN_SOLVER="${SOLVER:-}"
+SOLVER_MODULES=""
 [ "$MODE" = generate ] && RUN_SOLVER=0
 if [ -z "$RUN_SOLVER" ]; then
-  # --untracked-files=all: this repo sets status.showUntrackedFiles=no, so a new level JSON would not count (#52).
-  if [ -n "$(git status --porcelain --untracked-files=all -- Assets/_Project/Data/Levels Tools/LevelSolver 2>/dev/null)" ]; then RUN_SOLVER=1
-  # Not on every full play run any more (#53): the whole suite takes ~90 min (2026-11-27); milestones use SOLVER=1.
-  else RUN_SOLVER=0; fi
+  eval "$(python3 Tools/test_impact.py --solver ${BASE:+--base "$BASE"})" || SOLVER_MODULES=""
+  if [ -n "$SOLVER_MODULES" ]; then RUN_SOLVER=1; else RUN_SOLVER=0; fi
 fi
 # The solver needs numpy: Homebrew python3 has none, so prefer an interpreter that imports it (SOLVER_PYTHON overrides).
 if [ -z "${SOLVER_PYTHON:-}" ]; then
@@ -149,7 +199,8 @@ if [ "$RUN_SOLVER" = 1 ] && [ -z "${SOLVER_PYTHON:-}" ]; then
   echo "[verify] solver: no python3 with numpy found (set SOLVER_PYTHON)"; exit 1
 fi
 if [ "$RUN_SOLVER" = 1 ] && ls Tools/LevelSolver/tests/test_*.py >/dev/null 2>&1; then
-  (cd Tools/LevelSolver && "$SOLVER_PYTHON" run_tests.py) >Logs/solver-tests.log 2>&1 & SOLVER_PID=$!
+  (cd Tools/LevelSolver && "$SOLVER_PYTHON" run_tests.py ${SOLVER_MODULES:+-m "$SOLVER_MODULES"}) >Logs/solver-tests.log 2>&1 & SOLVER_PID=$!
+  echo "[verify] solver tests in the background: ${SOLVER_MODULES:-all modules} (Logs/solver-tests.log)"
 fi
 solver_report() {
   [ -z "$SOLVER_PID" ] && return 0
@@ -164,6 +215,7 @@ GENLOG=Logs/generate.log
 RUN_OPTS=(--editor-version 6000.3.28f1)
 GEN_ARGS=(-executeMethod NullSpace.EditorTools.LevelSceneGenerator.GenerateAllBatch)
 if [ "$MODE" = generate ]; then
+  export NULLSPACE_GENERATE_FORCE=1   # this mode compares real generations; never a cache hit
   GENLOG=Logs/generate-graphics.log
   # t() below would kill only the CLI and leave its Editor running after the lock is released: let the CLI stop it first.
   RUN_OPTS+=(--timeout 1440)
@@ -216,6 +268,9 @@ sync_shard() {
   mkdir -p "$dir"
   if [ ! -d "$dir/Library" ]; then echo "[verify] shard $1: cloning Library to $dir"; cp -cR Library "$dir/Library"; fi
   rsync -a --delete --exclude 'InitTestScene*' --exclude '__pycache__' Assets Packages ProjectSettings Tools Documentation "$dir/" || return 1
+  # same Assets as here, so this tree's scene-generation stamp holds there too (otherwise every shard regenerates once
+  # per generator change: ~7 min each, 2026-12-03)
+  mkdir -p "$dir/Library/NullSpace"; cp -p Library/NullSpace/generate-stamp*.txt "$dir/Library/NullSpace/" 2>/dev/null
   mkdir -p "$dir/Logs"
 }
 
@@ -230,7 +285,7 @@ if [ "$MODE" = play ] || [ "$MODE" = play-only ] || [ "$MODE" = smoke ]; then
       python3 Tools/test_filter.py check TestResults/PlayMode.xml "$SCOPED" "$ITEMS" || { [ "$RC" = 0 ] && RC=4; }
     fi
   else
-    PLAN=$(python3 Tools/test_shards.py plan "$SHARDS" 2>Logs/shard-plan.log) || { echo "[verify] shard plan failed"; exit 1; }
+    PLAN=$(python3 Tools/test_shards.py plan "$SHARDS" "${TIER:-play}" "$SHARD_CLASSES" 2>Logs/shard-plan.log) || { echo "[verify] shard plan failed"; exit 1; }
     echo "[verify] PlayMode in $SHARDS shards ($(cat Logs/shard-plan.log)); fixed step fps=$NULLSPACE_TEST_FPS; exhaustive='$EXHAUSTIVE'"
     PIDS=""; N=0; RESULTS=""
     while IFS= read -r F; do
@@ -244,9 +299,23 @@ if [ "$MODE" = play ] || [ "$MODE" = play-only ] || [ "$MODE" = smoke ]; then
     reap
     for N in $(seq 2 "$SHARDS"); do (cd "$PWD-shard$N" && reap); done
     for R in $RESULTS; do summary "$R" "$(cat "$R.rc" 2>/dev/null || echo 1)" || RC=2; done
-    [ "$RC" = 0 ] && [ "$EXHAUSTIVE" = '.*' ] && python3 Tools/test_shards.py record $RESULTS
+    if [ -n "$SCOPED" ]; then
+      for R in $RESULTS; do python3 Tools/test_filter.py check "$R" "$SCOPED" "" || { [ "$RC" = 0 ] && RC=4; }; done
+    fi
+    PLAYXML="$RESULTS"
   fi
+  # keep the shard plan honest: every green run updates the timings of the classes it ran, in its tier
+  if [ "$RC" = 0 ] && [ -n "$TIER" ]; then python3 Tools/test_shards.py record "$TIER" ${PLAYXML:-TestResults/PlayMode.xml}; fi
+  # policy check (20 s rule, method-level [Explicit], tests of deleted levels): reported, it does not fail the run
+  [ "$RC" = 0 ] && python3 Tools/test_shards.py audit ${PLAYXML:-TestResults/PlayMode.xml} | grep -v " 0 violation" 
   echo "[verify] PlayMode wall time $(( $(date +%s) - START )) s"
 fi
 solver_report || RC=2
+if [ "$RC" = 0 ] && { [ "$ORIG_MODE" = auto ] || { [ "$MODE" = play ] && [ "$FILTER" = NullSpace ]; }; }; then
+  # the base of the next auto run: only runs that covered the whole change set (auto, play, full) move it
+  echo "$(git rev-parse HEAD) $(date +%s) $ORIG_MODE" > "$LAST_GREEN"
+  if [ "$MODE" = play ] && [ "$EXHAUSTIVE" = '.*' ] && [ "$FILTER" = NullSpace ] && [ "$ORIG_MODE" = full ]; then
+    echo "$(git rev-parse HEAD) $(date +%s)" > "$LAST_FULL"; echo "[verify] green full run recorded ($LAST_FULL)"
+  fi
+fi
 exit $RC

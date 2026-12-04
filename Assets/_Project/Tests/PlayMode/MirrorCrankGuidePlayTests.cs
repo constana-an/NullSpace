@@ -107,9 +107,11 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 25 s (2026-12-03)
         public IEnumerator Grab_TurnsTheViewOnce_ToMirrorLandingAndWheel_ThenLookIsFree_At16x10() => GrabTurnsTheViewOnce(16f / 10f);
 
         [UnityTest]
+        [Exhaustive] // 26 s (2026-12-03)
         public IEnumerator Grab_TurnsTheViewOnce_ToMirrorLandingAndWheel_ThenLookIsFree_At16x9() => GrabTurnsTheViewOnce(16f / 9f);
 
         /// <summary>
@@ -120,6 +122,7 @@ namespace NullSpace.Tests.PlayMode
         /// framing the mirror and the landing only (wheelIn = 0).
         /// </summary>
         [UnityTest]
+        [Exhaustive] // 27 s under load (2026-12-03)
         public IEnumerator Grab_CrankNS_At4x3_FallsBackToMirrorAndLanding()
         {
             yield return LoadAndSettle();
@@ -189,6 +192,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 21 s (2026-12-03)
         public IEnumerator LookInput_CancelsTheGuide_ForGood()
         {
             yield return LoadAndSettle();
@@ -215,6 +219,7 @@ namespace NullSpace.Tests.PlayMode
         /// grab still guides; a guide cut short by look input counts as shown; New Game clears it.
         /// </summary>
         [UnityTest]
+        [Exhaustive] // 22 s (2026-12-03)
         public IEnumerator Guide_OncePerMirror_KeptAcrossResetAndReload_ClearedByNewGame()
         {
             yield return LoadAndSettle();
@@ -263,6 +268,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 26 s under load (2026-12-03)
         public IEnumerator ReducedMotion_NoGuide()
         {
             yield return LoadAndSettle();
@@ -282,6 +288,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 26 s under load (2026-12-03)
         public IEnumerator CrankWithoutARow_IsUnchanged()
         {
             yield return LoadAndSettle();
@@ -299,6 +306,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 21 s (2026-12-03)
         public IEnumerator Interruptions_CancelTheGuide()
         {
             yield return LoadAndSettle();
@@ -333,6 +341,7 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>Any suspension of input other than the held crank (here a cinematic hold, as the night finale and the
         /// chapter outro use) and stasis end the guide, whether or not the crank is let go.</summary>
         [UnityTest]
+        [Exhaustive] // 21 s (2026-12-03)
         public IEnumerator SuspendAndStasis_CancelTheGuide()
         {
             yield return LoadAndSettle();
@@ -364,6 +373,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 29 s under load (2026-12-03)
         public IEnumerator Gamepad_StickCancels_CrankKeepsTurning()
         {
             yield return LoadAndSettle();

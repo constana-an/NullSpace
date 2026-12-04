@@ -99,6 +99,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(300000), AllowStuck("evaluates the light rigs for every room; the player stands still")]
+        [Exhaustive] // 22 s (2026-12-03)
         public IEnumerator Monument_EveryRoom_MoonAtNight_DayLightByDay()
         {
             m_Scene = "Level_C5_Monument";
@@ -140,6 +141,7 @@ namespace NullSpace.Tests.PlayMode
         /// mirror hall into the next hands the saved outside light over.
         /// </summary>
         [UnityTest, Timeout(300000), AllowStuck("calls the through-view rig's capture hooks; the player stands still")]
+        [Exhaustive] // 41 s (2026-12-03)
         public IEnumerator Monument_ThroughView_EachMirrorHallCapturedInItsOwnMirrorLight([Values(TimeOfDay.Day, TimeOfDay.Night)] TimeOfDay time)
         {
             m_Scene = "Level_C5_Monument";

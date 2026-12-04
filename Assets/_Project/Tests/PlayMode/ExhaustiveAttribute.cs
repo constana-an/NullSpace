@@ -7,12 +7,14 @@ using NUnit.Framework.Internal;
 namespace NullSpace.Tests.PlayMode
 {
     /// <summary>
-    /// Marks a slow robot test that walks a wrong route, a dead end or a full matrix of cases whose claim is also
-    /// proved by the level solver (<c>Tools/LevelSolver/tests/test_level_claims.py</c>, seconds instead of minutes).
+    /// The slow tier. A test gets this tag when it walks a wrong route, a dead end or a full matrix of cases whose claim
+    /// the level solver also proves (<c>Tools/LevelSolver/tests/test_level_claims.py</c>), or when it takes 20 s or
+    /// more (testing policy, 2026-12-03: CLAUDE.md "测试分级"). The one exception is a level's main solution: one per
+    /// level stays untagged so every `play` run still finishes every level once.
     /// Such a test runs only when the environment variable <c>NULLSPACE_TEST_EXHAUSTIVE</c> holds a regex that matches
-    /// its fixture's class name: <c>.*</c> for a release-gate run (<c>Tools/verify.sh full</c>), <c>LevelC2</c> while
-    /// working on chapter 2 (<c>EXHAUSTIVE=LevelC2 Tools/verify.sh play</c>). Otherwise it is reported as skipped.
-    /// Main solutions, Reset and anything only the running game can show (physics, timing, input) stay untagged.
+    /// its fixture's class name: <c>.*</c> for the release gate (<c>Tools/verify.sh full</c>, also the daily full run),
+    /// a chapter's classes while working on it (<c>Tools/verify.sh auto</c> sets it from the change set, or by hand:
+    /// <c>EXHAUSTIVE=LevelC2 Tools/verify.sh play</c>). Otherwise it is reported as skipped.
     /// </summary>
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false, Inherited = true)]
     public sealed class ExhaustiveAttribute : NUnitAttribute, IApplyToTest
