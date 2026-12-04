@@ -10,6 +10,8 @@ import json
 from decimal import Decimal
 import os
 import sys
+from pathlib import Path
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STYLE_VERSION = "snowinn-compiled-1"     # = SnowInnLevelStyle.StyleVersion
@@ -53,6 +55,23 @@ def canonical_json(value):
     return json.dumps(value, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
 
 
+def prop_path(rel):
+    if not isinstance(rel, str) or re.fullmatch(r"props/[A-Za-z0-9_-]+\.blend", rel) is None:
+        raise ValueError(f"Invalid room prop source: {rel!r}")
+    return Path(HERE) / rel
+
+
+def prop_hashes(dressing):
+    paths = {entry["source"] for entry in (dressing or {}).get("props", []) if "source" in entry}
+    for rel in sorted(paths):
+        path = prop_path(rel)
+        with path.open("rb") as f:
+            digest = hashlib.sha256()
+            for block in iter(lambda: f.read(256*1024), b""):
+                digest.update(block)
+        yield rel, digest.hexdigest()
+
+
 def input_hash(level_json, room_id):
     scripts = EXTERIOR_SCRIPTS if room_id == "Exterior" else ROOM_SCRIPTS
     h = hashlib.sha256()
@@ -60,7 +79,10 @@ def input_hash(level_json, room_id):
              script_version(scripts).encode())
     if room_id != "Exterior":
         level_id = json.loads(lf(level_json))["levelId"]
-        h.update(b"\n" + canonical_json(dressing_for_room(level_id, room_id)).encode("ascii"))
+        dressing = dressing_for_room(level_id, room_id)
+        h.update(b"\n" + canonical_json(dressing).encode("ascii"))
+        for prop, digest in prop_hashes(dressing):
+            h.update(b"\n" + prop.encode("ascii") + b"\t" + digest.encode("ascii"))
     return h.hexdigest()
 
 

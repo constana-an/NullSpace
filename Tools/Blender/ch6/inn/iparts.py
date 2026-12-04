@@ -255,67 +255,54 @@ def scroll(buf, origin, U, N, height=1.5, width=0.62):
         G.box(buf, o + N * 0.022 - up * zz, (width + 0.12 if along_x else 0.035, 0.035 if along_x else width + 0.12, 0.035), "black")
 
 
-# ------------------------------------------------------------------------------------------------ stage-1 proxies
+# ------------------------------------------------------------------------------------------------ stage-2 models
 
-_DRESSING_PALETTE = {
-    "proxy_hinoki_bench": "hinoki", "proxy_low_wash_pair": "hinoki_d", "proxy_wall_wash_panels": "stone_l",
-    "proxy_hinoki_rack": "hinoki", "proxy_low_baskets": "hinoki_d", "proxy_luggage_group": "wood_m",
-    "proxy_low_chest": "wood_m", "proxy_small_vase": "stone_l", "proxy_wall_hanging": "indigo",
-}
-
-
-def room_dressing_proxies(buf, entries):
-    """Box proxies only. Scene authoring stays Unity XYZ; convert to Blender East/North/up here."""
+def room_dressing_assets(buf, entries):
+    """Append approved flat meshes into the same relief buffer read by the room bake."""
+    import bpy
+    import ihash
+    import ipal
+    import re
     ids = set()
+    room_triangles = 0
+    audit = {}
     for item in entries:
         identifier = item["id"]
         if identifier in ids:
-            raise ValueError(f"Duplicate room proxy {identifier}")
+            raise ValueError(f"Duplicate room model: {identifier}")
         ids.add(identifier)
-        o,s = item["position"],item["size"]
-        w,d,h = [float(s[a]) for a in "xzy"]
-        if min(w,d,h) <= 0:
-            raise ValueError(f"Non-positive room proxy dimensions: {identifier}")
-        angle = -math.radians(float(item.get("yaw", 0)))
-        transform = Matrix.Rotation(angle,3,"Z")
-        origin = V((o["x"],o["z"],o["y"]))
-
-        def put(x,y,z,width,depth,height,key,skip=()):
-            center = origin + transform @ V((x,y,z))
-            G.box(buf,center,(width,depth,height),key,rot=transform,skip=skip)
-
-        family=item["fn"]
-        if family == "proxy_static_bath":
-            # South basin: four slab sides, an unlit-by-itself water sample, no mechanical hardware.
-            rim=.16
-            for sign in (-1, 1):
-                put(0,sign*(d-rim)/2,h/2,w,rim,h,"coping",skip=("-z",))
-                put(sign*(w-rim)/2,0,h/2,rim,d-2*rim,h,"bath_stone",skip=("-z",))
-            o = origin+transform@V((-w/2+rim,-d/2+rim,h-.15))
-            buf.quad(o,transform@V((w-2*rim,0,0)),transform@V((0,d-2*rim,0)),"water")
-        elif family == "proxy_wood_soaking_tub":
-            rim=.12
-            for sign in (-1,1):
-                put(0,sign*(d-rim)/2,h/2,w,rim,h,"hinoki",skip=("-z",))
-                put(sign*(w-rim)/2,0,h/2,rim,d-2*rim,h,"hinoki_d",skip=("-z",))
-                put(0,sign*(d-.035)/2,h*.69,w,.045,.045,"wood")
-            q = origin+transform@V((-w/2+rim,-d/2+rim,h-.14))
-            buf.quad(q,transform@V((w-2*rim,0,0)),transform@V((0,d-2*rim,0)),"water")
-        elif family == "proxy_frosted_clerestory":
-            # Closed visual insert only: no change to the existing room wall or collision.
-            put(0,0,h/2,w,d,h,"wood")
-            put(0,-d*.54,h/2,w-.14,.018,h-.12,"ice")
-            for m in (-1,0,1):
-                put(m*w*.24,-d*.66,h/2,.028,.024,h-.12,"wood")
-        elif family == "proxy_west_hanging":
-            put(0,0,h/2,w,d,h,"indigo")
-            put(.022,0,h-.04,.033,d+.07,.044,"wood")
-        elif family == "proxy_zabuton":
-            put(0,0,h*.47,w,d,h*.94,"indigo_l",skip=("-z",))
-            put(0,0,h*.82,w*.93,d*.90,h*.28,"indigo",skip=("-z",))
-        elif family in ("proxy_low_wash_pair","proxy_luggage_group"):
-            mat=_DRESSING_PALETTE[family]
-            put(-w*.255,0,h/2,w*.475,d,h,mat,skip=("-z",))
-            put(w*.255,d*.09,h*.37,w*.43,d*.79,h*.74,mat,skip=("-z",))
-        else:
-            put(0,0,h/2,w,d,h,_DRESSING_PALETTE[family],skip=("-z",) if origin.z==0 else ())
+        rel = item["source"]
+        source = ihash.prop_path(rel)
+        with bpy.data.libraries.load(str(source), link=False) as (lib, dst):
+            dst.objects = list(lib.objects)
+        objects = [ob for ob in dst.objects if ob is not None]
+        if len(objects) != 1 or objects[0].type != "MESH" or objects[0].modifiers:
+            raise ValueError(f"{rel}: expected one finished mesh object with no modifiers")
+        ob = objects[0]
+        p = item["position"]
+        pivot = V((float(p["x"]), float(p["z"]), float(p["y"])))
+        yaw = Matrix.Rotation(-math.radians(float(item.get("yaw", 0))), 3, "Z")
+        mesh = ob.data
+        xyz = [yaw @ (ob.matrix_world.to_3x3() @ vert.co) + pivot for vert in mesh.vertices]
+        count = sum(len(f.vertices)-2 for f in mesh.polygons)
+        limit = 5000 if identifier == "SouthBath" else 3000
+        if count == 0 or count > limit:
+            raise ValueError(f"{rel}: {count} triangles; allowed 1–{limit}")
+        room_triangles += count
+        for face in mesh.polygons:
+            slot = mesh.materials[face.material_index] if mesh.materials else None
+            if slot is None:
+                raise ValueError(f"{rel}: face without a named chapter material")
+            key = slot.get("palette_key") or re.sub(r"\.\d{3}$", "", slot.name)
+            if key not in ipal.HEX:
+                raise ValueError(f"{rel}: {slot.name!r} is not in the chapter-six palette")
+            if ipal.emit(key) != 0:
+                raise ValueError(f"{rel}: decorative assets may not emit ({key})")
+            buf.poly([xyz[i] for i in face.vertices], key)
+        audit[identifier] = {"source": rel, "triangles": count}
+        bpy.data.objects.remove(ob, do_unlink=True)
+        if mesh.users == 0:
+            bpy.data.meshes.remove(mesh)
+    if room_triangles > 25000:
+        raise ValueError(f"Room dressing has {room_triangles} triangles; budget 25000")
+    return audit

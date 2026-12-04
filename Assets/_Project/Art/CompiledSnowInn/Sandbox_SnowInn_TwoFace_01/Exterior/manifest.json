@@ -1,7 +1,7 @@
 {
   "levelId": "Sandbox_SnowInn_TwoFace_01",
   "roomId": "Exterior",
-  "hash": "ef6ba9320026be2890e0e921906d780a6bbbbef725ddf26a44ca4e6e441bee3d",
+  "hash": "5ffa7ce9c4a685110ffe4f69bd432547c14f6896b5c8ea42d7855f1ee7e8e789",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 2048,
   "texelsPerMetre": 16.1,
@@ -15,6 +15,6 @@
   "exteriorRoom": "Room_Y",
   "steam": [],
   "samples": 128,
-  "bakeSeconds": 70.2,
-  "totalSeconds": 76.6
+  "bakeSeconds": 59.0,
+  "totalSeconds": 69.6
 }

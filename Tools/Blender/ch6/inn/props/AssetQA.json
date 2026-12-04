@@ -1,0 +1,343 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Bath_DressingBaskets.fbx",
+      "pass": true,
+      "triangles": 1692,
+      "size_m": [
+        0.56,
+        0.57,
+        0.3
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "coffer",
+        "hinoki",
+        "hinoki_d",
+        "indigo",
+        "scroll",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Bath_DressingRack.fbx",
+      "pass": true,
+      "triangles": 1300,
+      "size_m": [
+        0.63,
+        1.38,
+        1.45
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "hinoki",
+        "hinoki_d",
+        "indigo",
+        "plaster",
+        "scroll",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Bath_NorthClerestory.fbx",
+      "pass": true,
+      "triangles": 532,
+      "size_m": [
+        2.15,
+        0.16,
+        0.64
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "ice",
+        "snow_shade",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Bath_RinsePair.fbx",
+      "pass": true,
+      "triangles": 1304,
+      "size_m": [
+        1.38,
+        0.55,
+        0.26
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "hinoki",
+        "hinoki_d",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Bath_SouthBath.fbx",
+      "pass": true,
+      "triangles": 334,
+      "size_m": [
+        4.4,
+        2.54,
+        0.64
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bath_stone",
+        "coping",
+        "pool_tile",
+        "stone_d",
+        "water"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Bath_SoutheastSoakingTub.fbx",
+      "pass": true,
+      "triangles": 642,
+      "size_m": [
+        1.44,
+        1.09,
+        0.53
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "hinoki",
+        "hinoki_d",
+        "water",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Bath_WashBench.fbx",
+      "pass": true,
+      "triangles": 1116,
+      "size_m": [
+        3.25,
+        0.58,
+        0.48
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bath_stone",
+        "coping",
+        "hinoki_d",
+        "stone_d",
+        "stone_l",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Bath_WashMirrors.fbx",
+      "pass": true,
+      "triangles": 948,
+      "size_m": [
+        3.06,
+        0.07,
+        0.5
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "coping",
+        "iron",
+        "stone_l",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Guest_CabinetVase.fbx",
+      "pass": true,
+      "triangles": 556,
+      "size_m": [
+        0.175,
+        0.146,
+        0.262
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bark",
+        "indigo",
+        "navy",
+        "scroll",
+        "stone_d"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Guest_CabinetZabuton.fbx",
+      "pass": true,
+      "triangles": 332,
+      "size_m": [
+        0.511,
+        0.45,
+        0.109
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "indigo",
+        "indigo_l",
+        "navy"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Guest_NorthwestCabinet.fbx",
+      "pass": true,
+      "triangles": 1948,
+      "size_m": [
+        1.445,
+        0.648,
+        0.67
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "brass",
+        "hinoki_d",
+        "iron",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Guest_SoutheastHanging.fbx",
+      "pass": true,
+      "triangles": 436,
+      "size_m": [
+        1.431,
+        0.19,
+        0.83
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "ash",
+        "indigo",
+        "mountain",
+        "navy",
+        "scroll",
+        "snow_shade",
+        "tatami",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Guest_SouthwestLuggage.fbx",
+      "pass": true,
+      "triangles": 964,
+      "size_m": [
+        1.216,
+        0.745,
+        0.468
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "brass",
+        "indigo",
+        "indigo_l",
+        "iron",
+        "navy",
+        "scroll",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Guest_WestNorthHanging.fbx",
+      "pass": true,
+      "triangles": 404,
+      "size_m": [
+        0.63,
+        0.124,
+        0.445
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "hinoki",
+        "indigo",
+        "tatami",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Guest_WestSouthHanging.fbx",
+      "pass": true,
+      "triangles": 344,
+      "size_m": [
+        0.624,
+        0.104,
+        0.463
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "indigo",
+        "indigo_l",
+        "scroll",
+        "tatami",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    }
+  ]
+}

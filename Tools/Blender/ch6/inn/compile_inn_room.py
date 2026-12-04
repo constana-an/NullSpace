@@ -554,9 +554,9 @@ def dressing(R, B, rng, drawn):
         lights.append(("area", ((3.85, 3.45, H - 0.45), (3.4,4.15,.45), 75.0, 2.4, "#FFFFFF")))
         # The sealed decorative clerestory: one directional patch from its frosted pane.
         for prop in R.dressing.get("props", []):
-            if prop["fn"] == "proxy_frosted_clerestory":
-                v, sz = prop["position"], prop["size"]
-                y = v["y"] + sz["y"] * .5
+            if prop["id"] == "NorthClerestory":
+                v = prop["position"]
+                y = v["y"] + .32
                 lights.append(("area", ((v["x"], v["z"]-.13,y), (v["x"]-1.2, .45, .24),
                                         430.0, 1.2, "#B9D8F2")))
     elif R.kind == "guest_corridor":
@@ -653,7 +653,7 @@ def main():
     rng = G.rng(sum(map(ord, room_id)))
     B = {"shell": G.Buf("shell"), "relief": G.Buf("relief")}
     lights = []
-    drawn = []
+    drawn, dressing_audit = [], {}
     if R.yard:
         for side in ("North", "South", "East", "West"):
             lights += yard_wall(R, B, side)
@@ -673,7 +673,7 @@ def main():
         slabs(R, B)
         fixtures(R, B, drawn)
         lights = dressing(R, B, rng, drawn)
-        Pt.room_dressing_proxies(B["relief"], R.dressing.get("props", []))
+        dressing_audit = Pt.room_dressing_assets(B["relief"], R.dressing.get("props", []))
     if R.pos[1] > 0.05 and not R.rot:            # raised floor: stone plinth down to the ground (world y = 0)
         W, D, t = R.W, R.D, R.t
         G.box(B["relief"], (0, 0, (-R.pos[1] - t) / 2), (W + 2 * t + 0.3, D + 2 * t + 0.3, R.pos[1] - t), "plinth",
@@ -703,7 +703,7 @@ def main():
     G.export_fbx(os.path.join(out, "Room.fbx"), [shell] + markers)
     manifest = dict(levelId=level["levelId"], roomId=room_id, hash=ihash.input_hash(level_json, room_id),
                     styleVersion=ihash.STYLE_VERSION, lightmap=res, texelsPerMetre=round(got, 1), triangles=tris,
-                    rotatable=R.rot, furniture=drawn, dressingKind=R.kind, samples=samples, bakeSeconds=round(bake_s, 1),
+                    rotatable=R.rot, furniture=drawn, dressingKind=R.kind, dressingAssets=dressing_audit, samples=samples, bakeSeconds=round(bake_s, 1),
                     totalSeconds=round(time.time() - t0, 1))
     with open(os.path.join(out, "manifest.json"), "w") as f:
         json.dump(manifest, f, indent=2)

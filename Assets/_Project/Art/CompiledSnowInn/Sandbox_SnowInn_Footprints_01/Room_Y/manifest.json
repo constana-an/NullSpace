@@ -1,7 +1,7 @@
 {
   "levelId": "Sandbox_SnowInn_Footprints_01",
   "roomId": "Room_Y",
-  "hash": "216388cadfde0d27eb9365a435b3f6ebfd0df1734db1d1bd0130e39fd3b37e61",
+  "hash": "8d5296c1ca0b033f8f983c8fbbc10e952a1ae6e8d9a0349f18be802d4b19ea24",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 17.3,
@@ -11,7 +11,8 @@
     "Veranda_Y"
   ],
   "dressingKind": "",
+  "dressingAssets": {},
   "samples": 256,
-  "bakeSeconds": 16.4,
-  "totalSeconds": 22.1
+  "bakeSeconds": 27.9,
+  "totalSeconds": 44.1
 }

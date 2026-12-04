@@ -1,15 +1,45 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_GUESTC",
-  "hash": "54782a47a07ed4a4ed8393f4d52d3c1789dbaa9e2627ecc49b73dd61d417812f",
+  "hash": "97479d3612396566342dd092543919c3a48a7dc009a771c8c280ad35f4c19d50",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 25.7,
-  "triangles": 3028,
+  "texelsPerMetre": 24.7,
+  "triangles": 7890,
   "rotatable": false,
   "furniture": [],
   "dressingKind": "guest_corridor",
+  "dressingAssets": {
+    "SouthwestLuggage": {
+      "source": "props/Guest_SouthwestLuggage.blend",
+      "triangles": 964
+    },
+    "NorthwestCabinet": {
+      "source": "props/Guest_NorthwestCabinet.blend",
+      "triangles": 1948
+    },
+    "CabinetVase": {
+      "source": "props/Guest_CabinetVase.blend",
+      "triangles": 556
+    },
+    "SoutheastHanging": {
+      "source": "props/Guest_SoutheastHanging.blend",
+      "triangles": 436
+    },
+    "WestSouthHanging": {
+      "source": "props/Guest_WestSouthHanging.blend",
+      "triangles": 344
+    },
+    "WestNorthHanging": {
+      "source": "props/Guest_WestNorthHanging.blend",
+      "triangles": 404
+    },
+    "CabinetZabuton": {
+      "source": "props/Guest_CabinetZabuton.blend",
+      "triangles": 332
+    }
+  },
   "samples": 256,
-  "bakeSeconds": 16.9,
-  "totalSeconds": 26.4
+  "bakeSeconds": 27.0,
+  "totalSeconds": 42.6
 }

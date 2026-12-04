@@ -169,6 +169,18 @@ namespace NullSpace.EditorTools
             }
             foreach (string p in new[] { "Packages/manifest.json", "Packages/packages-lock.json" })
                 if (File.Exists(p)) files.Add(p);
+            // Room manifests also read authoring inputs outside Assets. A changed .blend
+            // must invalidate scene generation as well as the compiled-room input hash.
+            string inn = SnowInnLevelStyle.ScriptsFolder;
+            if (Directory.Exists(inn))
+            {
+                files.AddRange(Directory.EnumerateFiles(inn, "*.py", SearchOption.TopDirectoryOnly)
+                    .Select(f => f.Replace('\\', '/')));
+                string props = $"{inn}/props";
+                if (Directory.Exists(props))
+                    files.AddRange(Directory.EnumerateFiles(props, "*.blend", SearchOption.TopDirectoryOnly)
+                        .Select(f => f.Replace('\\', '/')));
+            }
             files.Sort(StringComparer.Ordinal);
             return files;
         }

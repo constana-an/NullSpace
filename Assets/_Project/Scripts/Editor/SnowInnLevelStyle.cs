@@ -1025,7 +1025,13 @@ namespace NullSpace.EditorTools
             string manifestPath = $"{folder}/manifest.json";
             if (!File.Exists(manifestPath)) return false;
             var manifest = JsonUtility.FromJson<ManifestData>(File.ReadAllText(manifestPath));
-            string expected = HashOf($"{LevelSceneGenerator.LevelsFolder}/{levelId}.json", roomId);
+            string expected;
+            try { expected = HashOf($"{LevelSceneGenerator.LevelsFolder}/{levelId}.json", roomId); }
+            catch (IOException e)
+            {
+                why = $"compiled asset input missing or unreadable: {e.Message}";
+                return false;
+            }
             if (manifest.hash != expected)
             {
                 why = $"stale compiled asset (manifest {Short(manifest.hash)}, inputs {Short(expected)}): re-run Tools/Blender/ch6/inn/compile_level.sh {levelId}";
@@ -1075,6 +1081,19 @@ namespace NullSpace.EditorTools
                     room = JObject.Load(reader)["levels"]?[levelId]?[roomId];
                 }
                 data.AddRange(Encoding.UTF8.GetBytes("\n" + CanonicalDressing(room ?? new JObject())));
+                var props = (room as JObject)?["props"] as JArray;
+                if (props != null)
+                {
+                    foreach (string rel in props.OfType<JObject>().Select(obj => (string)obj["source"])
+                               .Where(x => x != null).Distinct(StringComparer.Ordinal).OrderBy(x => x, StringComparer.Ordinal))
+                    {
+                        if (!System.Text.RegularExpressions.Regex.IsMatch(rel, @"\Aprops/[A-Za-z0-9_-]+\.blend\z"))
+                            throw new InvalidDataException($"Unexpected SnowInn room prop path: {rel}");
+                        using var source = File.OpenRead($"{SnowInnLevelStyle.ScriptsFolder}/{rel}");
+                        var propHash = Hex(sha.ComputeHash(source));
+                        data.AddRange(Encoding.UTF8.GetBytes($"\n{rel}\t{propHash}"));
+                    }
+                }
             }
             return Hex(sha.ComputeHash(data.ToArray()));
         }

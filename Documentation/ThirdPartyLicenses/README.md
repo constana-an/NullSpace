@@ -61,3 +61,11 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 
 - Asset Store 资源适用 Standard Unity Asset Store EULA：**不得把源文件放进公开仓库**。如果要用，先和用户确认仓库可见性。
 - 商业游戏中提取的模型、贴图、音频、反编译代码不得进入项目（GDD 8.4）。
+
+## C6-01 雪宿陈设模型（2026-12-04）
+
+| 名称 | 来源和原件哈希 | 作者或发布者 | 版本 | 许可证 | 署名要求 | 修改情况 | 范围 | 可进入公开仓库 |
+|---|---|---|---|---|---|---|---|---|
+| 和式浴凳与木桶 | [发布原页](https://3d.freegameui.net/en/models/room-bath-stool-bucket-kit)；SHA-256 `1e58e1b81a5b4aa27c722d3d1016362072277b673fbbe79c8fd5bcfd6b5a7c80` | Free Game 3D Assets（未列个人作者） | v001 | CC0 1.0 | 无强制署名 | 室内浴场冲洗组；从素材取低凳网格、去 PBR、平滑关停并按雪宿色板重做；桶按场景需要自建 | 雪宿 C6-01 | 是 |
+| 藤编籃套件 | [发布原页](https://3d.freegameui.net/en/models/room-rattan-basket-kit)；SHA-256 `ebee1a44a1b4b61c39f38ec9dd7cba22de2ffbf0d2c9e424c5c919b10b993d00` | Free Game 3D Assets（未列个人作者） | v001 | CC0 1.0 | 无强制署名 | 浴场更衣角备选；原包未直接放进 Unity，以正式模型的 HANDOFF 为实际使用依据 | 雪宿 C6-01 | 是 |
+| 和箪笥套件 | [发布原页](https://3d.freegameui.net/en/models/room-chest-of-drawers-kit)；SHA-256 `bfd4fd96aabb436ef2124c63effd6b98ab47b43230faf0e107d7a6ed1b72c240` | Free Game 3D Assets（未列个人作者） | v001 | CC0 1.0 | 无强制署名 | 客房廊矮柜；取 TNS 变体的倒角顶板，清理重复与反向几何并重上第 6 章色板；不留 PBR，柜体、抽屉与铁件重新建模 | 雪宿 C6-01 | 是 |
