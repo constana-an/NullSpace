@@ -45,5 +45,10 @@ namespace NullSpace.Tests.PlayMode
         [UnityTest, Timeout(600000)]
         [Exhaustive] // side quest robot (2026-12-04)
         public IEnumerator SideQuest_A3S6_BellBelow() => Run("A3S6", 240f);
+
+        /// <summary>汤之仓库: ① sealed entrance, ② the seat over the plate, ③ link the tunnel's end, then the seat, then the door.</summary>
+        [UnityTest, Timeout(600000)]
+        [Exhaustive] // side quest robot (2026-12-04)
+        public IEnumerator SideQuest_A3S1_SteamStore() => Run("A3S1", 240f);
     }
 }

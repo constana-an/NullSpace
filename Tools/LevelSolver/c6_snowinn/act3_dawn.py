@@ -34,6 +34,8 @@ import act2_night as a2  # noqa: E402  (installs the act-2 ice-loop patch)
 import solve  # noqa: E402
 
 V, block, ice, spot, clone = a1.V, a1.block, a1.ice, a1.spot, a2.clone
+SEAT_H = 1.9      # 汤之仓库 ice seats: the box sits above the player's head (nobody pushes it off before the melt)
+SEAT_BASE = 0.03  # the store's seat stands in the plate's tray (depth 0.02)
 
 # ---------------------------------------------------------------------------------------------------------------------
 # The open-air bath = Room_POND. Additions that exist in every act (static geometry; the act tables decide their state):
@@ -183,42 +185,111 @@ BOX_SIDECAR = {
 # ---------------------------------------------------------------------------------------------------------------------
 # Side quest 「汤之仓库」 (①, zone A3S1) — Sandbox_SnowInn_Melt_01: steam -> the sealed hatch + the box's ice seat
 # ---------------------------------------------------------------------------------------------------------------------
-def steam_level():
+def steam_level(variant='level'):
+    """汤之仓库, three puzzles (v0.2 §3.4; layout lead 定（用户授权）, 2026-12-04). One steam outlet (STOREF_01) feeds one
+    door at a time (replacement semantics); melted ice stays melted.
+
+    ① 前室 → 仓库: the store's entrance STORE_04 is sealed; steam into the store at STORE_01 (seen through the two
+       windows) melts it.
+    ② 仓库: a box frozen on a tall ice seat (1.9 m: out of reach, nobody pushes it off) above the tray whose plate
+       powers the floor hatch STORE_02 to the cellar. Steam re-linked to STORE_03 melts the seat; the box drops onto
+       the plate.
+    ③ 地窖: two ices, one outlet. A second box on a tall seat (steam at STOREIN_02) at the head of an ice lane that
+       runs through a low tunnel (1.25 m: a box fits, a player does not) to the red door STOREIN_03; the egg room's
+       door STOREIN_04 is sealed (steam at STOREIN_05) and powered by the plate in the egg room, which only a box
+       sliding in through STOREK_01 (ObjectOnly; seen through the cellar's east window) reaches. Link STOREIN_03 ↔
+       STOREK_01 BEFORE pushing the box into the tunnel: pushed early it stops at the sealed membrane in the tunnel's
+       tail, where nobody can reach it (zone reset). The box drops off its seat straight down (no slide), so the
+       player pushes it once: concept "落到冰面上会接着滑" becomes "pushed onto the ice it keeps sliding".
+
+    variant 'solver': the room model has no boxes on ice seats; the seat of ② is stood in for by an ice seal on the
+    hatch (meltFrom STORE_03) and the box route of ③ is left to the PlayMode robot (its door keeps only the seal).
+    """
     bath = clone(BATH)
     bath['doors'] = [d for d in bath['doors'] if d['socketId'] == 'Socket_BATH_03']
-    fore = {  # 仓库前室: the steam outlet (red, steam) and the ice-sealed storehouse door
+    fore = {  # 仓库前室: the steam outlet (red, steam); the store's door is sealed from the store side
         'roomId': 'Room_STOREF', 'position': V(100, 0, -40), 'size': V(6, 4, 6), 'ceiling': True,
         'windows': [{'wall': 'North', 'offset': 1.2, 'elevation': 1.0, 'width': 2.0, 'height': 1.4}],
-        'doors': [{'socketId': 'Socket_STOREF_01', 'wall': 'West', 'offset': 0, 'kind': 'Reconfigurable', 'steam': True},
+        'doors': [{'socketId': 'Socket_STOREF_01', 'wall': 'West', 'offset': 0, 'kind': 'Reconfigurable', 'steam': True,
+                   'passes': 'ObjectOnly'},   # a steam grate: nobody walks through the outlet (so ① needs the melt)
                   {'socketId': 'Socket_STOREF_02', 'wall': 'North', 'offset': -1.6, 'kind': 'Fixed'},
                   {'socketId': 'Socket_STOREF_03', 'wall': 'South', 'offset': 0, 'kind': 'Fixed',
                    'passes': 'PlayerOnly'}],
     }
-    store = {  # 汤之仓库
-        'roomId': 'Room_STORE', 'position': V(100, 0, -31), 'size': V(6, 4, 6), 'ceiling': True,
+    store = {  # 汤之仓库 (8 x 8: the box seat in the NW corner, the cellar hatch NE of the middle)
+        'roomId': 'Room_STORE', 'position': V(100, 0, -31), 'size': V(8, 4, 8), 'ceiling': True,
         'windows': [{'wall': 'South', 'offset': 1.2, 'elevation': 1.0, 'width': 2.0, 'height': 1.4}],
         'doors': [{'socketId': 'Socket_STORE_01', 'wall': 'East', 'offset': 0, 'kind': 'Reconfigurable'},
-                  {'socketId': 'Socket_STORE_02', 'wall': 'Floor', 'offset': 0, 'offsetZ': 1.0, 'up': 'North',
-                   'kind': 'Fixed'},
+                  {'socketId': 'Socket_STORE_02', 'wall': 'Floor', 'offset': 1.5, 'offsetZ': 1.5, 'up': 'North',
+                   'kind': 'Fixed', 'powered': False},
+                  {'socketId': 'Socket_STORE_03', 'wall': 'West', 'offset': -1.5, 'kind': 'Reconfigurable'},
                   {'socketId': 'Socket_STORE_04', 'wall': 'South', 'offset': -1.6, 'kind': 'Fixed'}],
-        'ice': [{'id': 'Ice_STORE_1', 'seal': 'Socket_STORE_02', 'meltFrom': ['Socket_STORE_01']}],
+        'fixtures': [{'id': 'Tray_STORE_1', 'type': 'Tray', 'face': 'Floor', 'center': V(-2.5, 0, 2.5), 'inner': 1.6,
+                      'rim': 0.1, 'depth': 0.02, 'plate': {'id': 'Plate_STORE_1', 'powers': ['Socket_STORE_02']}}],
+        'ice': [{'id': 'Ice_STORE_1', 'seal': 'Socket_STORE_04', 'meltFrom': ['Socket_STORE_01']},
+                {'id': 'Ice_STORE_2', 'center': V(-2.5, SEAT_BASE, 2.5), 'size': V(1.2, SEAT_H, 1.2),
+                 'meltFrom': ['Socket_STORE_03']}],
     }
-    inner = {'roomId': 'Room_STOREIN', 'position': V(100, -4, -31), 'size': V(6, 3.5, 6), 'ceiling': True,
-             'doors': [{'socketId': 'Socket_STOREIN_01', 'wall': 'Ceiling', 'offset': 0, 'offsetZ': 1.0, 'up': 'North',
-                        'kind': 'Fixed'}]}
-    return {
+    cellar = {  # 地窖 (below the store): ice lane along the south wall, low tunnel, the egg room's sealed door north
+        'roomId': 'Room_STOREIN', 'position': V(100, -4.5, -31), 'size': V(8, 4, 8), 'ceiling': True,
+        'windows': [{'wall': 'East', 'offset': 2, 'elevation': 1.0, 'width': 2.0, 'height': 1.4}],
+        'doors': [{'socketId': 'Socket_STOREIN_01', 'wall': 'Ceiling', 'offset': 1.5, 'offsetZ': 1.5, 'up': 'North',
+                   'kind': 'Fixed'},
+                  {'socketId': 'Socket_STOREIN_02', 'wall': 'West', 'offset': 2, 'kind': 'Reconfigurable'},
+                  {'socketId': 'Socket_STOREIN_03', 'wall': 'East', 'offset': -2.5, 'kind': 'Reconfigurable'},
+                  {'socketId': 'Socket_STOREIN_04', 'wall': 'North', 'offset': 2, 'kind': 'Fixed', 'powered': False},
+                  {'socketId': 'Socket_STOREIN_05', 'wall': 'North', 'offset': -2, 'kind': 'Reconfigurable'}],
+        'iceFloors': [ice('IceF_STOREIN_1', (0.4, -2.5), (7.2, 1.2))],
+        'fixtures': [block('TunnelRoof_STOREIN', (1.0, 1.25 + 0.15, -2.65), (4.0, 0.3, 2.7)),
+                     block('TunnelWall_STOREIN', (1.5, 0.8, -1.05), (5.0, 1.6, 0.3))],
+        'ice': [{'id': 'Ice_STOREIN_2', 'center': V(-2.6, 0, -2.5), 'size': V(1.2, SEAT_H, 1.2),
+                 'meltFrom': ['Socket_STOREIN_02']},
+                {'id': 'Ice_STOREIN_4', 'seal': 'Socket_STOREIN_04', 'meltFrom': ['Socket_STOREIN_05']}],
+    }
+    keep = {  # 内间 (egg room, east of the cellar): the box comes in through STOREK_01 and slides onto the plate
+        'roomId': 'Room_STOREK', 'position': V(109, -4.5, -31), 'size': V(6, 4, 6), 'ceiling': True,
+        'windows': [{'wall': 'West', 'offset': 2, 'elevation': 1.0, 'width': 1.6, 'height': 1.4}],
+        'doors': [{'socketId': 'Socket_STOREK_01', 'wall': 'East', 'offset': 0, 'kind': 'Reconfigurable',
+                   'passes': 'ObjectOnly'},
+                  {'socketId': 'Socket_STOREK_02', 'wall': 'West', 'offset': -1.5, 'kind': 'Fixed'}],
+        'iceFloors': [ice('IceF_STOREK_1', (1.5, 0), (3.0, 1.2))],
+        'fixtures': [{'id': 'Tray_STOREK_1', 'type': 'Tray', 'face': 'Floor', 'center': V(-0.5, 0, 0), 'inner': 1.6,
+                      'rim': 0.1, 'depth': 0.02, 'plate': {'id': 'Plate_STOREK_1', 'powers': ['Socket_STOREIN_04']}}],
+    }
+    objects = [{'id': 'Box_STORE', 'type': 'Box', 'roomId': 'Room_STORE', 'position': V(-2.5, SEAT_BASE + SEAT_H, 2.5),
+                'size': 1.0},
+               {'id': 'Box_STOREIN', 'type': 'Box', 'roomId': 'Room_STOREIN', 'position': V(-2.6, SEAT_H, -2.5),
+                'size': 1.0}]
+    lv = {
         'levelId': 'Draft_C6_Act3_Steam',
         'playerSpawn': {'position': V(85, 0, -40), 'yawDegrees': 90},
         'abilities': {'scan': True, 'rotate': False, 'connect': True},
+        'objectTraversal': True,
+        'slideSpeed': 3.0,
         'meltSeconds': 4.0,
-        'rooms': [bath, fore, store, inner],
+        'rooms': [bath, fore, store, cellar, keep],
+        'objects': objects,
         'zones': [{'id': 'A3', 'rooms': ['Room_BATH']},
-                  {'id': 'A3S1', 'rooms': ['Room_STOREF', 'Room_STORE', 'Room_STOREIN']}],
+                  {'id': 'A3S1', 'rooms': ['Room_STOREF', 'Room_STORE', 'Room_STOREIN', 'Room_STOREK']}],
         'connections': [{'a': 'Socket_BATH_03', 'b': 'Socket_STOREF_03'},
                         {'a': 'Socket_STOREF_02', 'b': 'Socket_STORE_04'},
-                        {'a': 'Socket_STORE_02', 'b': 'Socket_STOREIN_01'}],
-        'goal': {'roomId': 'Room_STOREIN', 'center': V(0, 0, -1.8), 'size': V(2, 2, 2)},
+                        {'a': 'Socket_STORE_02', 'b': 'Socket_STOREIN_01'},
+                        {'a': 'Socket_STOREIN_04', 'b': 'Socket_STOREK_02'}],
+        'goal': {'roomId': 'Room_STOREK', 'center': V(1.6, 0, -2.0), 'size': V(2, 2, 1.8)},
     }
+    if variant == 'solver':
+        lv['objects'] = []
+        lv.pop('slideSpeed')
+        for r in lv['rooms']:
+            r.pop('iceFloors', None)
+            r['fixtures'] = [fx for fx in r.get('fixtures', []) if fx.get('type') != 'Tray']
+        st, ce = lv['rooms'][2], lv['rooms'][3]
+        sock = {d['socketId']: d for r in lv['rooms'] for d in r['doors']}
+        sock['Socket_STORE_02'].pop('powered')
+        st['ice'][1] = {'id': 'Ice_STORE_2', 'seal': 'Socket_STORE_02', 'meltFrom': ['Socket_STORE_03']}
+        sock['Socket_STOREIN_04'].pop('powered')
+        ce['ice'] = [i for i in ce['ice'] if 'seal' in i]
+    return lv
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -318,9 +389,10 @@ def main(argv=None):
         run(lv, clone(BOX_SIDECAR), label='OPTIONAL BOX: bath entrance -> deck beside the gallery')
         run(lv, clone(BOX_SIDECAR), forbid='connect', label='box without CONNECT')
     if args.only in (None, 'steam'):
-        lv = steam_level()
-        run(lv, None, label='SIDE 汤之仓库 puzzle 1')
-        run(lv, None, forbid='connect', label='side 汤之仓库 without CONNECT (no steam)')
+        lv = steam_level('solver')
+        run(lv, None, label='SIDE 汤之仓库 puzzles 1-3 (room model; the box order of ③ is for the robot)')
+        for f in ('connect', 'connect:STOREF_01:STORE_01', 'connect:STOREF_01:STORE_03', 'connect:STOREF_01:STOREIN_05'):
+            run(lv, None, forbid=f, label='side 汤之仓库 necessity')
     if args.only in (None, 'bell'):
         lv = bell_level()
         run(lv, None, label='SIDE 石灯之铃（下） puzzles 1 + 2')

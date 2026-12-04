@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using NullSpace.Core;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using UnityEngine;
 
 namespace NullSpace.Puzzles
@@ -37,6 +38,7 @@ namespace NullSpace.Puzzles
             switch (Side)
             {
                 case "A3S6": yield return SideBellB(); break;
+                case "A3S1": yield return SideSteam(); break;
                 default: Fail("no robot for side zone " + Side); yield break;
             }
             if (Passed == false) yield break;
@@ -44,6 +46,108 @@ namespace NullSpace.Puzzles
             if (!Check(quest != null, $"side quest of zone {Side}")) yield break;
             yield return Until(() => GameProgress.Current.HasEgg(quest.id), 4f);
             Check(GameProgress.Current.HasEgg(quest.id), $"egg {quest.id} found (feet {m_Motor.FeetPosition}, room {PlayerRoomId})");
+        }
+
+        // ------------------------------------------------------------------------------------------- shared
+
+        /// <summary>CONNECT with the crosshair on <paramref name="aim"/> (a point inside <paramref name="source"/>'s opening).</summary>
+        IEnumerator ConnectAt(string source, string target, Vector3 aim)
+        {
+            yield return Aim(aim);
+            if (!Check(m_Connect.Enter(), "entered CONNECT")) yield break;
+            yield return null;
+            if (!Check(m_Connect.AimedSocket == source, $"aiming at {source} (got {m_Connect.AimedSocket})")) yield break;
+            m_Connect.Confirm();
+            if (!Check(m_Connect.SelectTarget(target), $"{target} offered as a target")) yield break;
+            m_Connect.Confirm();
+            Check(G.PartnerOf(source) == target, $"{source} linked to {target}");
+            m_Camera.SetPitch(0f);
+        }
+
+        /// <summary>Looks at a point (through windows) until gaze discovery marks <paramref name="socketId"/>.</summary>
+        IEnumerator DiscoverAt(string socketId, Vector3 aim)
+        {
+            yield return Aim(aim);
+            yield return Until(() => G.Socket(socketId).IsDiscovered, 3f);
+            m_Camera.SetPitch(0f);
+            Check(G.Socket(socketId).IsDiscovered, $"{socketId} discovered (from {m_Motor.FeetPosition})");
+        }
+
+        static MovableBody BodyOf(string id) => MovableBody.All.FirstOrDefault(b => b != null && b.Id == id);
+
+        // ------------------------------------------------------------------------------------------- 汤之仓库
+
+        /// <summary>
+        /// A3S1 「汤之仓库」: ① steam into the store melts its sealed entrance; ② steam re-linked melts the box's seat, the
+        /// box drops onto the plate (the cellar hatch); ③ link the tunnel's end into the egg room first, steam the second
+        /// seat, push the box into the tunnel, then steam the egg room's sealed door.
+        /// </summary>
+        IEnumerator SideSteam()
+        {
+            const string fore = "Room_STOREF", store = "Room_STORE", cellar = "Room_STOREIN", keep = "Room_STOREK";
+            const string outlet = "Socket_STOREF_01";
+
+            Step("① through both windows: the store's red door; steam into it melts the sealed entrance");
+            yield return Nav(W(fore, 0.4f, 0f, 1.5f), 0.15f);
+            if (Passed == false) yield break;
+            yield return DiscoverAt("Socket_STORE_01", m_Graph.FrameOf("Socket_STORE_01").Center);
+            if (Passed == false) yield break;
+            yield return ConnectFromAim(outlet, "Socket_STORE_01");
+            if (Passed == false) yield break;
+            yield return Until(() => m_Graph.IsTraversable("Socket_STOREF_02"), 8f);
+            if (!Check(m_Graph.IsTraversable("Socket_STOREF_02"), "the store's entrance melted")) yield break;
+            yield return Door("Socket_STOREF_02", store);
+            if (Passed == false) yield break;
+
+            Step("② steam re-linked to STORE_03: the seat melts, the box drops onto the plate, the cellar hatch opens");
+            yield return Nav(W(store, 0f, 0f, -1.5f), 0.2f);
+            if (Passed == false) yield break;
+            yield return ConnectFromAim("Socket_STORE_03", outlet);
+            if (Passed == false) yield break;
+            yield return Until(() => G.IsPowered("Socket_STORE_02"), 10f);
+            if (!Check(G.IsPowered("Socket_STORE_02"), $"box on the plate: hatch powered (box at {BodyOf("Box_STORE")?.transform.position})")) yield break;
+            yield return WalkTo(W(store, 1.5f, 0f, 1.5f), 0.2f, 8f, () => m_Traversal.IsTransitioning || InRoom(cellar));
+            yield return Until(() => InRoom(cellar) && !m_Traversal.IsTransitioning && m_Motor.IsGrounded, 4f);
+            if (!Check(InRoom(cellar), $"down the hatch into the cellar ({PlayerRoomId})")) yield break;
+            yield return Wait(0.3f);
+
+            Step("③ through the east windows: the egg room's red door; link the tunnel's end to it first");
+            yield return Nav(W(cellar, 2.5f, 0f, 2.5f), 0.15f);
+            if (Passed == false) yield break;
+            yield return DiscoverAt("Socket_STOREK_01", m_Graph.FrameOf("Socket_STOREK_01").Center);
+            if (Passed == false) yield break;
+            DoorFrame end = m_Graph.FrameOf("Socket_STOREIN_03");
+            yield return ConnectAt("Socket_STOREIN_03", "Socket_STOREK_01", end.Center + end.Up * 0.8f);
+            if (Passed == false) yield break;
+
+            Step("③ steam to the second seat; push the box down the tunnel into the egg room's tray");
+            MovableBody box = BodyOf("Box_STOREIN");
+            if (!Check(box != null, "the cellar box")) yield break;
+            yield return Nav(W(cellar, -3.0f, 0f, 1.5f), 0.2f);
+            if (Passed == false) yield break;
+            yield return ConnectFromAim("Socket_STOREIN_02", outlet);
+            if (Passed == false) yield break;
+            float seat = box.transform.position.y;
+            yield return Until(() => box.transform.position.y < seat - 1.5f && box.IsGrounded, 10f);
+            if (!Check(box.transform.position.y < seat - 1.5f, $"the seat melted, the box dropped ({box.transform.position})")) yield break;
+            yield return Nav(W(cellar, -3.62f, 0f, -2.5f), 0.08f);
+            if (Passed == false) yield break;
+            yield return PushUntilSliding(box, Vector3.right, 5f);
+            if (Passed == false) yield break;
+            yield return Until(() => box.Room != null && box.Room.RoomId == keep && !box.IsSliding && box.IsGrounded, 12f);
+            if (!Check(box.Room != null && box.Room.RoomId == keep, $"box in the egg room ({box.Room?.RoomId}, {box.transform.position})")) yield break;
+            yield return WaitForPower("Socket_STOREIN_04", true);
+            if (Passed == false) yield break;
+
+            Step("③ steam re-linked to STOREIN_05: the egg room's door melts");
+            yield return IceWalk(W(cellar, -2.0f, 0f, 0.5f), 0.3f);
+            yield return ConnectFromAim("Socket_STOREIN_05", outlet);
+            if (Passed == false) yield break;
+            yield return Until(() => m_Graph.IsTraversable("Socket_STOREIN_04"), 8f);
+            if (!Check(m_Graph.IsTraversable("Socket_STOREIN_04"), "the egg room's door open")) yield break;
+            yield return Door("Socket_STOREIN_04", keep);
+            if (Passed == false) yield break;
+            yield return WalkTo(W(keep, 1.6f, 0f, -2.0f), 0.3f, 6f);
         }
 
         // ------------------------------------------------------------------------------------------- 石灯之铃（下）

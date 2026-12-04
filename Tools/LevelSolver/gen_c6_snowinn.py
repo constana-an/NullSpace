@@ -139,7 +139,7 @@ def rooms():
             clone(a2.GUESTC), clone(a2.NOMON), clone(a2.CLOSET),               # A2S7 无门之间
             clone(a2.LOFT), clone(a2.EAVES)]                                    # A2S4 屋根裏
     steam = a3.steam_level()
-    side += [clone(find_room(steam['rooms'], r)) for r in ('Room_STOREF', 'Room_STORE', 'Room_STOREIN')]  # A3S1
+    side += [clone(find_room(steam['rooms'], r)) for r in ('Room_STOREF', 'Room_STORE', 'Room_STOREIN', 'Room_STOREK')]  # A3S1
     bell = a3.bell_level()
     side += [clone(find_room(bell['rooms'], r)) for r in ('Room_BFRONT', 'Room_BYARD', 'Room_BVEST', 'Room_BHUT')]  # A3S6
     # Exterior cells are walked out of as well as into (yard hub, court, gate steps, ledge): their gatehouses are
@@ -157,7 +157,7 @@ SIDE_ZONES = {
     'A1S': ['Room_SIDE', 'Room_SHED'],
     'A2S7': ['Room_GUESTC', 'Room_NOMON', 'Room_CLOSET'],
     'A2S4': ['Room_LOFT', 'Room_EAVES'],
-    'A3S1': ['Room_STOREF', 'Room_STORE', 'Room_STOREIN'],
+    'A3S1': ['Room_STOREF', 'Room_STORE', 'Room_STOREIN', 'Room_STOREK'],
     'A3S6': ['Room_BFRONT', 'Room_BYARD', 'Room_BVEST', 'Room_BHUT'],
 }
 
@@ -178,7 +178,7 @@ ACT3_LINKS = [  # act 3 §0.2 (dawn); POND_E <-> BATHG_02 is cut (deep water beh
 SIDE_LINKS = {
     'dusk': [('YARD_SW', 'SIDE_01'), ('SIDE_02', 'SHED_01')],
     'night': [('UP_03', 'GUESTC_02'), ('UP_04', 'LOFT_02'), ('LOFT_03', 'EAVES_02')],
-    'dawn': [('BATH_03', 'STOREF_03'), ('STOREF_02', 'STORE_04'), ('STORE_02', 'STOREIN_01'),
+    'dawn': [('BATH_03', 'STOREF_03'), ('STOREF_02', 'STORE_04'), ('STORE_02', 'STOREIN_01'), ('STOREIN_04', 'STOREK_02'),
              ('SVC_03', 'BFRONT_01'), ('BFRONT_02', 'BYARD_01'), ('BYARD_02', 'BVEST_01'), ('BVEST_02', 'BHUT_01')],
 }
 # Side-quest entrances outside their act are snowed in (the side quest belongs to one act: contract §3.1 `act`).
@@ -282,7 +282,7 @@ def side_quests():
         {'id': 'c6.side.snow', 'nameKey': 'c6.side.snow', 'act': 'night', 'zone': 'A2S4',
          'egg': egg('Room_LOFT', -2.5, 2.0, 5.0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-2.01, PLINTH_Y, PLINTH_Z)}},
         {'id': 'c6.side.steam', 'nameKey': 'c6.side.steam', 'act': 'dawn', 'zone': 'A3S1',
-         'egg': egg('Room_STOREIN', 0, 0, -1.8), 'display': {'roomId': 'Room_LEDGE', 'center': V(-1.772, PLINTH_Y, PLINTH_Z)}},
+         'egg': egg('Room_STOREK', 1.6, 0, -2.0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-1.772, PLINTH_Y, PLINTH_Z)}},
         {'id': 'c6.side.footprints.b', 'nameKey': 'c6.side.footprints.b', 'act': 'dawn', 'zone': 'A3S6',
          'egg': egg('Room_BHUT', 0, 0, 0), 'display': {'roomId': 'Room_LEDGE', 'center': V(-1.534, PLINTH_Y, PLINTH_Z)}},
     ]
@@ -291,6 +291,7 @@ def side_quests():
 def level():
     main, side = rooms()
     objects = [{'id': 'Box_1', 'type': 'Box', 'roomId': 'Room_HALL', 'position': V(-3.0, 0, -2.0), 'size': 1.0}]
+    objects += clone(a3.steam_level()['objects'])   # 汤之仓库's two boxes on their ice seats (zone A3S1)
     return {
         'levelId': LEVEL_ID,
         'playerSpawn': {'position': V(0, 0, -43), 'yawDegrees': 0},   # Room_GATE landing, facing the gate front

@@ -43,5 +43,14 @@ class SideQuestDraftTests(unittest.TestCase):
         self.assertNeeded(lv, 'ring:FP_BYARD_2')
 
 
+    # 汤之仓库 (A3S1): one outlet, three steam links (① entrance seal, ② seat over the hatch plate, ③ egg-door seal);
+    # the box order of ③ (link the tunnel's end before the push) is proved by the PlayMode robot.
+    def test_steam_store(self):
+        lv = a3.steam_level('solver')
+        r = self.assertSolvable(lv)
+        self.assertEqual(7, r['shortest_length'])
+        for f in ('connect:STOREF_01:STORE_01', 'connect:STOREF_01:STORE_03', 'connect:STOREF_01:STOREIN_05'):
+            self.assertNeeded(lv, f)
+
 if __name__ == '__main__':
     unittest.main()
