@@ -3,13 +3,12 @@ import math
 import numpy as np
 
 from beam_model import rigid_rotation
-from physical_model import NORMAL, object_exit_position, opening_fits, v3
+from physical_model import NORMAL, object_exit_position, v3
 from pose24 import ALL24
 
 OVERLAP_EPSILON = 1e-4
 PLANE_TOLERANCE = 0.1
 MIN_GROUND_DOT = 0.7
-MAX_STEP_OVER = 0.1
 THRESHOLD_TOUCH = 1e-3
 
 
@@ -150,7 +149,7 @@ class SlideHelper:
         return any(footprint_overlaps(c2, (half, half), r) for r in rects)
 
     def _collider_distance(self, colliders, center, half, direction, up):
-        from ch2_model import cast_distance, overlaps
+        from ch2_model import MAX_STEP_OVER, cast_distance, overlaps
         up_idx = int(np.argmax(np.abs(up)))
         up_sign = 1.0 if up[up_idx] > 0 else -1.0
         bottom_up = float(center[up_idx] * up_sign) - half
@@ -200,10 +199,10 @@ class SlideHelper:
                 continue
             if not self.ch2.on_door_side(state, sid, center):
                 continue
-            crossing = center + direction * d_cross
-            if not opening_fits(fr, crossing, size):
-                continue
             if not self.ch2.open_for_box(state, bid, sid, disarmed):
+                continue
+            crossing = self.ch2.box_crossing(state, sid, center, size)
+            if crossing is None:
                 continue
             b = partners.get(sid)
             if not b:

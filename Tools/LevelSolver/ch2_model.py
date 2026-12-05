@@ -10,6 +10,7 @@ from pose24 import ALL24, turn
 
 Ch2State = namedtuple('Ch2State', 'room links discovered poses folds cuts boxes disarmed player')
 SPOT_TOLERANCE = .001
+MAX_STEP_OVER = 0.1  # MovableBody.MaxStepOver
 
 
 def overlaps(center, half, lo, hi):
@@ -190,6 +191,24 @@ class Ch2Model:
         fr = self.l.frame(state, sid)
         signed = float(np.dot(center - fr['center'], fr['normal']))
         return signed < 0 or (signed == 0 and sid == door.standing_sids[0])
+
+    def box_crossing(self, state, sid, center, size):
+        """Project onto the opening, lifting a box over a small horizontal sill if needed."""
+        fr = self.l.frame(state, sid)
+        normal = fr['normal']
+        crossing = center - normal * np.dot(center - fr['center'], normal)
+        if opening_fits(fr, crossing, size):
+            return crossing
+        up = -self.l.doors[sid].room.gravity
+        if abs(np.dot(up, normal)) > 1e-6:
+            return None
+        height = abs(np.dot(up, fr['up'])) * fr['h'] + abs(np.dot(up, fr['right'])) * fr['w']
+        rise = float(np.dot(fr['center'] - crossing, up) - (height - size) / 2)
+        if 0 < rise <= MAX_STEP_OVER + 1e-6:
+            crossing += up * rise
+            if opening_fits(fr, crossing, size):
+                return crossing
+        return None
 
     def colliders(self, state, rid, bid=None, player=True, disarmed=None, center=None):
         for item in self.shell(state, rid):
@@ -438,13 +457,13 @@ class Ch2Model:
             c = self.position(bid, state.boxes[i])
             if not self.on_door_side(state, a, c):
                 return rejected('WrongSide')
-            if not opening_fits(source, c, l.objects[bid].get('size', 1)):
+            crossing = self.box_crossing(state, a, c, l.objects[bid].get('size', 1))
+            if crossing is None:
                 return rejected('DoesNotFit')
             if l.objects[bid].get('size', 1) > min(target['w'], target['h']) + .002:
                 return rejected('DoesNotFit')
             if self.exit_blockers(state, b, bid):
                 return rejected('ExitBlocked')
-            crossing = c - source['normal'] * np.dot(c - source['center'], source['normal'])
             arrival = object_exit_position(source, target, crossing, l.objects[bid].get('size', 1))
             events.append(dict(box=bid, source=a, target=b, automatic=False, arrival=arrival.tolist()))
             slid = None

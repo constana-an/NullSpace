@@ -50,6 +50,30 @@ class Ch6SlideUnitTests(unittest.TestCase):
         self.assertTrue(result.accepted)
         self.assertEqual(result.state.boxes, ('exit',))
 
+    def test_rotated_hatch_box_step_over_and_frame_validation(self):
+        from check_level_json import Err, check_door
+
+        for offset, frame, expected in ((2.85, .05, 'exit'), (2.75, .15, 'at_wall')):
+            with self.subTest(offset=offset):
+                hatch = door('a', 'Ceiling', up='South', offsetZ=offset, frameThickness=frame)
+                ra = room('A', [hatch], rotation=dict(allowedAxes=['X'], initialQuarterTurns=1),
+                          iceFloors=[dict(id='ice', face='North', center=[0, 4, 4], size=[1.2, 8, 0])])
+                ra['size'] = dict(x=8, y=8, z=8)
+                check_door(ra, hatch)
+                with self.assertRaisesRegex(Err, 'does not fit'):
+                    check_door(ra, dict(hatch, offsetZ=2.9, frameThickness=.15))
+                raw = layout([ra, room('B', [door('b', 'South')], x=20)], [('a', 'b')],
+                             objectTraversal=True, objects=[dict(id='box', roomId='A', size=1, position=[0, 0, 0])])
+                side = dict(model='ch2', boxSpots={'box': dict(start='start', spots={
+                    'start': spot('A', [0, .5, 0]), 'push': spot('A', [0, .5, 1]),
+                    'at_wall': spot('A', [0, .5, 3.5]), 'exit': spot('B', [0, .5, -3.49]),
+                }, pushes=[{'from': 'start', 'to': 'push'}])})
+                lvl = Level(raw, side)
+                result = lvl.replay(lvl.initial(), ('box', 'box', 'start', 'push'))
+                self.assertTrue(result.accepted)
+                self.assertEqual(result.state.boxes, (expected,))
+
+
 
     def test_stop_equals_ice_edge_plus_box_length(self):
         # Ice spans x in [-1, 2], z in [-0.6, 0.6]; box size 1.0 pushed from (-2, 0.5, 0) to (-0.5, 0.5, 0)
