@@ -1,13 +1,17 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_HALL",
-  "hash": "cb5e0c3e32e635c2db6148d10c57eaf86abd72071516d0a41a8b099f7aad2c0f",
+  "hash": "a491a9b54055b1ac628c05242b13054257c521bcfb1d6c187a5ac48cbc4b5b5e",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 24.1,
-  "triangles": 10506,
+  "triangles": 10536,
   "rotatable": false,
-  "furniture": [],
+  "furniture": [
+    "Dressing_Genkan_SugiShoeBench",
+    "Dressing_Hall_AccountDesk",
+    "Dressing_Service_NarrowCedarTeaConsole"
+  ],
   "dressingKind": "reception",
   "dressingAssets": {
     "Genkan_SugiShoeBench": {
@@ -40,6 +44,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 22.8,
-  "totalSeconds": 29.8
+  "bakeSeconds": 29.1,
+  "totalSeconds": 70.3
 }

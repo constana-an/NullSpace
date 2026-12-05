@@ -247,6 +247,50 @@
             "z": 1.2
           }
         }
+      ],
+      "fixtures": [
+        {
+          "id": "Dressing_Genkan_SugiShoeBench",
+          "type": "Block",
+          "center": {
+            "x": -4.62,
+            "y": 0.2432,
+            "z": 2.57
+          },
+          "size": {
+            "x": 0.373,
+            "y": 0.4845,
+            "z": 0.994
+          }
+        },
+        {
+          "id": "Dressing_Hall_AccountDesk",
+          "type": "Block",
+          "center": {
+            "x": -1.7,
+            "y": 0.4305,
+            "z": 3.36
+          },
+          "size": {
+            "x": 1.86,
+            "y": 0.859,
+            "z": 0.65
+          }
+        },
+        {
+          "id": "Dressing_Service_NarrowCedarTeaConsole",
+          "type": "Block",
+          "center": {
+            "x": 2.75,
+            "y": 0.3505,
+            "z": 3.55
+          },
+          "size": {
+            "x": 0.89,
+            "y": 0.699,
+            "z": 0.362
+          }
+        }
       ]
     },
     {
@@ -603,6 +647,50 @@
           "kind": "Fixed",
           "passes": "PlayerOnly"
         }
+      ],
+      "fixtures": [
+        {
+          "id": "Dressing_Up_LowGameTable",
+          "type": "Block",
+          "center": {
+            "x": 3.2,
+            "y": 0.2015,
+            "z": 2.48
+          },
+          "size": {
+            "x": 0.86,
+            "y": 0.401,
+            "z": 0.58
+          }
+        },
+        {
+          "id": "Dressing_Lounge_ColdCeramicHibachi",
+          "type": "Block",
+          "center": {
+            "x": 4.23,
+            "y": 0.1865,
+            "z": 2.48
+          },
+          "size": {
+            "x": 0.425,
+            "y": 0.371,
+            "z": 0.425
+          }
+        },
+        {
+          "id": "Dressing_Guest_IndigoFutonFolded",
+          "type": "Block",
+          "center": {
+            "x": -3.5,
+            "y": 0.2667,
+            "z": 2.48
+          },
+          "size": {
+            "x": 0.87,
+            "y": 0.5315,
+            "z": 0.63
+          }
+        }
       ]
     },
     {
@@ -944,6 +1032,34 @@
               "Socket_BATH_01"
             ]
           }
+        },
+        {
+          "id": "Dressing_Bathg_OpenShoeRack",
+          "type": "Block",
+          "center": {
+            "x": -3.34,
+            "y": 0.6435,
+            "z": 3.558
+          },
+          "size": {
+            "x": 1.47,
+            "y": 1.285,
+            "z": 0.405
+          }
+        },
+        {
+          "id": "Dressing_Bathg_ChangingBench",
+          "type": "Block",
+          "center": {
+            "x": -0.98,
+            "y": 0.2165,
+            "z": 3.4
+          },
+          "size": {
+            "x": 1.72,
+            "y": 0.431,
+            "z": 0.44
+          }
         }
       ],
       "iceFloors": [
@@ -997,6 +1113,64 @@
           "kind": "Fixed",
           "passes": "PlayerOnly"
         }
+      ],
+      "fixtures": [
+        {
+          "id": "Dressing_SouthBath",
+          "type": "Block",
+          "center": {
+            "x": -2.4,
+            "y": 0.3205,
+            "z": -3.57
+          },
+          "size": {
+            "x": 4.4,
+            "y": 0.639,
+            "z": 2.54
+          }
+        },
+        {
+          "id": "Dressing_WashBench",
+          "type": "Block",
+          "center": {
+            "x": 3.65,
+            "y": 0.2405,
+            "z": 4.46
+          },
+          "size": {
+            "x": 3.25,
+            "y": 0.479,
+            "z": 0.58
+          }
+        },
+        {
+          "id": "Dressing_DressingRack",
+          "type": "Block",
+          "center": {
+            "x": -5.44,
+            "y": 0.7255,
+            "z": 3.15
+          },
+          "size": {
+            "x": 0.63,
+            "y": 1.449,
+            "z": 1.38
+          }
+        },
+        {
+          "id": "Dressing_SoutheastSoakingTub",
+          "type": "Block",
+          "center": {
+            "x": 2.0,
+            "y": 0.2655,
+            "z": -3.69
+          },
+          "size": {
+            "x": 1.44,
+            "y": 0.529,
+            "z": 1.09
+          }
+        }
       ]
     },
     {
@@ -1031,6 +1205,36 @@
           "offset": 3,
           "kind": "Fixed",
           "passes": "PlayerOnly"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Dressing_Svc_PrepShelf",
+          "type": "Block",
+          "center": {
+            "x": -1.67,
+            "y": 0.3715,
+            "z": -3.47
+          },
+          "size": {
+            "x": 0.53,
+            "y": 0.741,
+            "z": 1.21
+          }
+        },
+        {
+          "id": "Dressing_Service_PicklingCaskClosed",
+          "type": "Block",
+          "center": {
+            "x": -1.68,
+            "y": 0.2375,
+            "z": -2.42
+          },
+          "size": {
+            "x": 0.431,
+            "y": 0.473,
+            "z": 0.431
+          }
         }
       ]
     },
@@ -1546,6 +1750,36 @@
           "height": 2.6,
           "depth": 4,
           "behind": "Room_GUESTD"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Dressing_SouthwestLuggage",
+          "type": "Block",
+          "center": {
+            "x": -3.12,
+            "y": 0.2345,
+            "z": -3.31
+          },
+          "size": {
+            "x": 1.2162,
+            "y": 0.467,
+            "z": 0.7447
+          }
+        },
+        {
+          "id": "Dressing_NorthwestCabinet",
+          "type": "Block",
+          "center": {
+            "x": -3.48,
+            "y": 0.3355,
+            "z": 2.85
+          },
+          "size": {
+            "x": 0.648,
+            "y": 0.669,
+            "z": 1.445
+          }
         }
       ]
     },

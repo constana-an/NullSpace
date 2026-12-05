@@ -1,13 +1,18 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_BATH",
-  "hash": "cae62fc82d473f22ee7a170b93674868054e8bfe34922e6690b88d96c377dc6b",
+  "hash": "00520564f2e142c950be374ac0ab6940bdca0c096deb7be0238c1e7a899c768f",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 17.6,
-  "triangles": 10904,
+  "texelsPerMetre": 16.2,
+  "triangles": 11316,
   "rotatable": false,
-  "furniture": [],
+  "furniture": [
+    "Dressing_SouthBath",
+    "Dressing_WashBench",
+    "Dressing_DressingRack",
+    "Dressing_SoutheastSoakingTub"
+  ],
   "dressingKind": "bath",
   "dressingAssets": {
     "SouthBath": {
@@ -44,6 +49,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 16.6,
-  "totalSeconds": 29.6
+  "bakeSeconds": 24.3,
+  "totalSeconds": 76.5
 }

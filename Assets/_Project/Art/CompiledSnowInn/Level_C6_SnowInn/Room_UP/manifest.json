@@ -1,13 +1,17 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_UP",
-  "hash": "9563d01544d88c111bec480f2b02cdea352c176782c9edb4d72a42a748293770",
+  "hash": "cb554272556d9b74bdeca6c331004537800c9411d1a533deca240ad155567dab",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 25.7,
-  "triangles": 9956,
+  "texelsPerMetre": 25.6,
+  "triangles": 9986,
   "rotatable": false,
-  "furniture": [],
+  "furniture": [
+    "Dressing_Up_LowGameTable",
+    "Dressing_Lounge_ColdCeramicHibachi",
+    "Dressing_Guest_IndigoFutonFolded"
+  ],
   "dressingKind": "upper_gallery",
   "dressingAssets": {
     "Up_LowGameTable": {
@@ -32,6 +36,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 34.7,
-  "totalSeconds": 51.4
+  "bakeSeconds": 25.7,
+  "totalSeconds": 69.1
 }

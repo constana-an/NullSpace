@@ -148,7 +148,51 @@ def rooms():
     for r in main + side:
         if r.get('type') == 'Exterior':
             r['departableDoors'] = True
+    dress_blocks(main + side)
     return main, side
+
+
+# Solid dressing in the compiled inn rooms (art proposals Tools/Blender/ch6/inn/briefs/c6_bath_guestc_collision.json
+# and c6_02_collision.json, room-local box centre / size): pieces taller than 0.3 m and wider than 0.4 x 0.4 m that the
+# player can reach. The props are baked into Room.fbx and carry no collider, so without these the player walks through
+# the bath, the desk and the cabinets. Re-sync when the art moves (the proposals are rewritten with every art pass).
+DRESSING_BLOCKS = [
+    ('Room_BATH', 'Dressing_SouthBath', (-2.4, 0.32, -3.57), (4.4, 0.64, 2.54)),
+    ('Room_BATH', 'Dressing_WashBench', (3.65, 0.24, 4.46), (3.25, 0.48, 0.58)),
+    ('Room_BATH', 'Dressing_DressingRack', (-5.44, 0.725, 3.15), (0.63, 1.45, 1.38)),
+    ('Room_BATH', 'Dressing_SoutheastSoakingTub', (2.0, 0.265, -3.69), (1.44, 0.53, 1.09)),
+    ('Room_GUESTC', 'Dressing_SouthwestLuggage', (-3.12, 0.234, -3.31), (1.2162, 0.468, 0.7447)),
+    ('Room_GUESTC', 'Dressing_NorthwestCabinet', (-3.48, 0.335, 2.85), (0.648, 0.67, 1.445)),
+    ('Room_HALL', 'Dressing_Genkan_SugiShoeBench', (-4.62, 0.243, 2.57), (0.373, 0.485, 0.994)),
+    ('Room_HALL', 'Dressing_Hall_AccountDesk', (-1.7, 0.43, 3.36), (1.86, 0.86, 0.65)),
+    ('Room_HALL', 'Dressing_Service_NarrowCedarTeaConsole', (2.75, 0.35, 3.55), (0.89, 0.7, 0.362)),
+    ('Room_UP', 'Dressing_Up_LowGameTable', (3.2, 0.201, 2.48), (0.86, 0.402, 0.58)),
+    ('Room_UP', 'Dressing_Lounge_ColdCeramicHibachi', (4.23, 0.186, 2.48), (0.425, 0.372, 0.425)),
+    ('Room_UP', 'Dressing_Guest_IndigoFutonFolded', (-3.5, 0.266, 2.48), (0.87, 0.533, 0.63)),
+    ('Room_BATHG', 'Dressing_Bathg_OpenShoeRack', (-3.34, 0.643, 3.558), (1.47, 1.286, 0.405)),
+    ('Room_BATHG', 'Dressing_Bathg_ChangingBench', (-0.98, 0.216, 3.4), (1.72, 0.432, 0.44)),
+    ('Room_SVC', 'Dressing_Svc_PrepShelf', (-1.67, 0.371, -3.47), (0.53, 0.742, 1.21)),
+    ('Room_SVC', 'Dressing_Service_PicklingCaskClosed', (-1.68, 0.237, -2.42), (0.431, 0.474, 0.431)),
+]
+
+
+def dress_blocks(rooms_):
+    # Clamp each box to the interior with 1 mm to spare (the proposals round to 1 mm; a bottom at y -0.0005 failed the C# float32 inside check).
+    for room_id, block_id, c, size in DRESSING_BLOCKS:
+        room = find_room(rooms_, room_id)
+        half = {'x': room['size']['x'] / 2, 'z': room['size']['z'] / 2}
+        lo, hi = [], []
+        for k, ax in enumerate('xyz'):
+            a, b = c[k] - size[k] / 2, c[k] + size[k] / 2
+            if ax == 'y':
+                a, b = max(a, 0.001), min(b, room["size"]["y"] - 0.001)
+            else:
+                a, b = max(a, -half[ax] + 0.001), min(b, half[ax] - 0.001)
+            lo.append(a)
+            hi.append(b)
+        room.setdefault('fixtures', []).append(
+            {'id': block_id, 'type': 'Block', 'center': V(*[round((a + b) / 2, 4) for a, b in zip(lo, hi)]),
+             'size': V(*[round(b - a, 4) for a, b in zip(lo, hi)])})
 
 
 MAIN_ROOMS = ['Room_GATE', 'Room_YARD', 'Room_HALL', 'Room_LANE', 'Room_POND', 'Room_UP', 'Room_LEDGE', 'Room_COURT',

@@ -1,13 +1,16 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_SVC",
-  "hash": "c9c4f0f0c765cf58d8672b3316c5d1521cb3db2d59652f349248c2f908cc0a30",
+  "hash": "37ceeb7592417206698fe999e29af8535b46c6fa4686917c6b86bd8d80bba544",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 28.8,
-  "triangles": 9130,
+  "texelsPerMetre": 28.7,
+  "triangles": 9150,
   "rotatable": false,
-  "furniture": [],
+  "furniture": [
+    "Dressing_Svc_PrepShelf",
+    "Dressing_Service_PicklingCaskClosed"
+  ],
   "dressingKind": "service_gallery",
   "dressingAssets": {
     "Svc_PrepShelf": {
@@ -36,6 +39,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 30.0,
-  "totalSeconds": 37.4
+  "bakeSeconds": 31.8,
+  "totalSeconds": 62.9
 }
