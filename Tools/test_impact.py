@@ -21,7 +21,7 @@ EditMode always runs whole (5 min) unless the decision is `none`.
 
 SOLVER_MODULES (also alone with --solver): the level-solver test modules this change can affect — the cheap all-level
 checks for any level JSON, plus the chapter's modules for a ch4 / ch5 / ch6 level, the module itself for a changed test
-module, everything for solver code. The two giant ch5 night modules never run here: SOLVER=1 only.
+module, everything for solver code. The GIANT modules (two ch5 night modules, the ch4 sixth-floor light) never run here: SOLVER=1 only.
 """
 import argparse, glob, json, os, re, subprocess, sys
 
@@ -188,7 +188,7 @@ def decide(files):
 SOLVER_GENERIC = r"test_(solver|zones|portal_clearance|export_pars|ch2|ch4_extensions|ch\d_check)"
 SOLVER_CHAPTER = [(r"C4", r"test_c4_\w+"), (r"C5", r"test_(c5|ch5)_\w+"), (r"SnowInn|C6", r"test_ch6_\w+")]
 SOLVER_CORE = r"^Tools/LevelSolver/(?!tests/)"
-GIANT = ["test_c5_night_zone_d", "test_c5_night_crosstime"]
+GIANT = ["test_c5_night_zone_d", "test_c5_night_crosstime", "test_c4_sixth_floor_light"]  # last: ~400-650 s (2026-12-05)
 
 
 def solver_modules(files):

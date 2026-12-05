@@ -2,9 +2,7 @@
 zone_r.py, zone_s.py; Documentation/GDD/Impossible_Spaces_v0.1.md §11).
 
 Pins: the copy-space placement and plan offsets (601 drawn right over 504, its floor hatch over 504's ceiling hatch;
-the twins over 501-503), the interface doors and power wiring (R -> S -> D / C / L, acyclic), the light (Sky_601 lights
-Sensor_504 only through 601_rF -> 504_rC; of the three twins only 604's vent sees the sun, and only with its box moved),
-the twins' sameness in their own frames, and the zone solutions (solve.py, physical door filter, zone reset: no dead
+the twins over 501-503), the interface doors and power wiring (R -> S -> D / C / L, acyclic), the twins' sameness in their own frames, and the zone solutions (solve.py, physical door filter, zone reset: no dead
 state)."""
 import copy
 from pathlib import Path
@@ -140,35 +138,6 @@ class SixthFloorLayoutTests(unittest.TestCase):
 
     def test_only_604_faces_the_sun(self):
         self.assertEqual([s for s in SIX.TWINS if SIX.sun_faces(SIX.TWINS[s][0])], [SIX.SUNNY])
-
-
-class SixthFloorLightTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.level = Level(level_json(), sidecar=merged())
-        cls.start = cls.level.initial()
-
-    def _lit(self, links=(), boxes=None):
-        level, st = self.level, self.start
-        st = st._replace(links=st.links | frozenset(tuple(sorted(e)) for e in links))
-        if boxes:
-            spots = list(st.boxes)
-            for bid, spot in boxes.items():
-                i = level.box_ids.index(bid)
-                spots[i] = spot
-            st = st._replace(boxes=tuple(spots))
-        return level.lit_sensors(st)
-
-    def test_sensor_504_is_lit_only_through_the_sixth_floor_hatch(self):
-        self.assertNotIn('Sensor_504', self._lit())
-        self.assertIn('Sensor_504', self._lit([('Socket_601_rF', 'Socket_504_rC')]))
-
-    def test_twin_sensors(self):
-        self.assertFalse({'Sensor_602', 'Sensor_603', 'Sensor_604'} & set(self._lit()), 'every vent starts plugged')
-        for short in SIX.TWINS:
-            for spot in ('east', 'west'):
-                lit = self._lit(boxes={ZS.box_id(short): spot})
-                self.assertEqual(f'Sensor_{short}' in lit, short == SIX.SUNNY, (short, spot))
 
 
 class SixthFloorSolutionTests(unittest.TestCase):
