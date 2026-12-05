@@ -179,6 +179,48 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void OldSaveThatCompletedRecursion_GetsTheInsertedLevelsCompleted_AndOpensTheWings()
+        {
+            GameProgress progress = Load("Level_C1_B1_BurnTheBridge", Array.Empty<string>(), OldTeaching);
+            ChapterInfo ch1 = Chapters.ById("ch1");
+            foreach (string id in GameProgress.InsertedLevels)
+            {
+                Assert.AreSame(ch1, Chapters.Of(id), id);
+                Assert.IsTrue(progress.IsCompleted(id), id);
+                Assert.AreEqual(1, progress.Record(id).completions, id);
+                Assert.AreEqual(0f, progress.Record(id).bestSeconds, id + ": no time was played");
+            }
+            Assert.AreEqual(ch1.Teaching[ch1.Teaching.Count - 1], GameProgress.InsertedLevels[GameProgress.InsertedLevels.Length - 1],
+                "the last inserted level is the one that opens the wing selection");
+            foreach (WingInfo wing in ch1.Wings) Assert.IsTrue(progress.IsLevelUnlocked(wing.Levels[0]), wing.Levels[0]);
+            Assert.AreEqual("Level_C1_B1_BurnTheBridge", progress.CurrentLevel);
+            // Idempotent: the next save and load add nothing.
+            progress.MarkReached(progress.CurrentLevel);
+            GameProgress.Reload();
+            foreach (string id in GameProgress.InsertedLevels) Assert.AreEqual(1, GameProgress.Current.Levels.Count(r => r.levelId == id), id);
+        }
+
+        [Test]
+        public void OldSaveBeforeRecursion_GetsNoInsertedLevels()
+        {
+            GameProgress progress = Load("Level_05_Recursion", Array.Empty<string>(), OldTeaching.Take(4).ToArray());
+            foreach (string id in GameProgress.InsertedLevels) Assert.IsNull(progress.Record(id), id);
+            Assert.IsFalse(progress.IsLevelUnlocked(Chapters.ById("ch1").Wings[0].Levels[0]));
+        }
+
+        [Test]
+        public void SixteenLevelSave_ThatPlayedTheNewLevels_IsNotTouched()
+        {
+            // A player on the new table reached 1-02 and 1-07 before 05; 1-09 (Penrose) is still to play.
+            GameProgress progress = Load("Level_C1M_09_Penrose", Array.Empty<string>(),
+                OldTeaching.Concat(new[] { "Level_C1M_02_ShedHall", Parcel, "Level_C1M_07_WayBack" }).ToArray());
+            Assert.IsFalse(progress.IsCompleted("Level_C1M_09_Penrose"));
+            Assert.IsNull(progress.Record("Level_C1M_09_Penrose"));
+            Assert.IsFalse(progress.IsLevelUnlocked(Chapters.ById("ch1").Wings[0].Levels[0]), "the wings wait for 1-09");
+            Assert.AreEqual("Level_C1M_09_Penrose", progress.CurrentLevel);
+        }
+
+        [Test]
         public void TableThatStillHasChapterTwo_MigratesNothing()
         {
             Chapters.OverrideForTests("{\"chapters\":[" +

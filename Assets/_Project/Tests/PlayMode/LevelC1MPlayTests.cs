@@ -192,6 +192,9 @@ namespace NullSpace.Tests.PlayMode
             yield return WalkThrough(new Vector3(8.5f, 8f, -5.9f), count + 1, 10f);
             yield return WaitUntil(() => !Traversal.IsTransitioning && Motor.IsGrounded, 4f);
             Assert.AreEqual("Room_E", RoomName, "dropped through U_h1 into E");
+            // The hatch is above Tray_E, so the player lands on Plate_E and holds it down; stepping off releases it.
+            yield return WalkTo(new Vector3(6.5f, 0f, -8.5f), 0.3f);
+            yield return WaitSeconds(0.3f);
             Assert.IsFalse(PlateOf("Plate_E").IsPressed);
             Assert.IsFalse(G.IsTraversable("Socket_E_01"), "no box on Plate_E: the next door stays offline");
             yield return Cross("Socket_E_up", "Room_U");

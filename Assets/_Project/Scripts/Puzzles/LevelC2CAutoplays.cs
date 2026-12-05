@@ -103,8 +103,10 @@ namespace NullSpace.Puzzles
             Vector3 released = Box.transform.position;
             yield return Wait(0.4f);
             Check(Box.IsGrounded && Vector3.Distance(target, Box.transform.position) < 0.12f
-                && Vector3.Distance(released, Box.transform.position) <= 0.06f,
-                $"side push crossed the thin tray rim and stopped at {Box.transform.position}");
+                // Still sliding after release means it crossed the rim, unless it only settled onto the plate centre
+                // (1-C1's copy of the hall releases at 2.57 and drifts 6 cm to 2.63, 3 cm from the centre).
+                && (Vector3.Distance(released, Box.transform.position) <= 0.06f || Vector3.Distance(target, Box.transform.position) < 0.05f),
+                $"side push crossed the thin tray rim and stopped at {Box.transform.position} (released at {released}, grounded {Box.IsGrounded})");
         }
 
         protected IEnumerator StablePower(params string[] sockets)

@@ -39,8 +39,9 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(powered, Plate.IsPressed, "tray pressure plate");
             Assert.AreEqual(powered, G.IsPowered(O01), "remote O_01 power");
             Assert.AreEqual(powered, Lamp.IsLit, "PowerLamp_Socket_O_01");
-            Assert.AreEqual(!powered, Graph.IsMembraneSolid(O01), "O_01 membrane");
             string partner = G.PartnerOf(O01);
+            // An unlinked socket is sealed (solid membrane) whatever its power; the box beat powers O_01 before V_01 links to it.
+            Assert.AreEqual(!powered || partner == null, Graph.IsMembraneSolid(O01), "O_01 membrane");
             if (partner != null)
             {
                 Assert.AreEqual(powered, G.IsTraversable(partner), "both linked ends must have power");
@@ -146,7 +147,12 @@ namespace NullSpace.Tests.PlayMode
             yield return WalkTo(new Vector3(6.85f, 0f, Motor.FeetPosition.z), 0.08f);
             yield return WalkTo(new Vector3(6.85f, 0f, 0f), 0.08f);
             ObjectPushRobot.Outcome outcome = ObjectPushRobot.Outcome.TimedOut;
-            yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, Box, V01, 15f, o => outcome = o);
+            // The push robot drives the motor directly; with the input controller on, the (released) keyboard would
+            // overwrite MoveInput every frame and the box never moves.
+            var input = Motor.GetComponent<PlayerInputController>();
+            input.enabled = false;
+            try { yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, Box, V01, 15f, o => outcome = o); }
+            finally { Motor.ClearInput(); input.enabled = true; }
             Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, "box through V_01: " + Box.Traversal.LastRejection);
             Assert.AreSame(RoomZ, Box.Room);
             Assert.AreEqual("Room_V", RoomName, "the player stays in V");

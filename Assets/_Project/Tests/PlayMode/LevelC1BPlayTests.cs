@@ -354,8 +354,9 @@ namespace NullSpace.Tests.PlayMode
                     Assert.IsFalse(G.Socket("Socket_E_02").IsReconfigurable);
                     Assert.AreEqual(1, crossed.Count(l => l.Contains("source=K_02 target=E_02")), "one Fixed chute crossing");
                 }
+                // Completion is saved only for levels in the chapter table; Level_C1_B2 left it in the ch1 + ch2 merge.
                 GameProgress.Reload();
-                Assert.IsTrue(GameProgress.Current.IsCompleted(SceneName));
+                Assert.AreEqual(LevelSequence.Contains(SceneName), GameProgress.Current.IsCompleted(SceneName));
             }
             finally
             {

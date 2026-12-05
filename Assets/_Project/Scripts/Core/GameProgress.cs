@@ -252,6 +252,16 @@ namespace NullSpace.Core
             ("Level_C2_F2_SortingOffice", null),
         };
 
+        /// <summary>
+        /// Impossible-space short levels inserted into the merged chapter's teaching run (Impossible_Spaces §6.1,
+        /// 2026-12-04): a save that completed <see cref="InsertedGate"/> before they existed gets them as completed, so
+        /// an old player is not sent back through new teaching levels before the wing selection (the last one, 1-09,
+        /// opens the wings). "Before they existed" = none of them has a record: a player on the 16-level table reaches
+        /// 1-02 and 1-07 before 05 (a level's record is written when it starts), so their saves are never touched.
+        /// </summary>
+        public static readonly string[] InsertedLevels = { "Level_C1M_02_ShedHall", "Level_C1M_07_WayBack", "Level_C1M_09_Penrose" };
+        internal const string InsertedGate = "Level_05_Recursion";
+
         /// <summary>The old chapter 2 id; completing it implies the (old) chapter 1, now the merged chapter.</summary>
         internal const string MergedChapterOldId = "ch2";
         internal const string MergedChapterId = "ch1";
@@ -280,6 +290,12 @@ namespace NullSpace.Core
                 // Times and move counts belonged to different rooms: completion carries over, records do not.
                 existing.completed = true;
                 existing.completions = Math.Max(existing.completions, completions);
+            }
+            if (data.levels.Find(r => r.levelId == InsertedGate)?.completed == true
+                && Array.TrueForAll(InsertedLevels, id => Chapters.Of(id) == merged && data.levels.Find(r => r.levelId == id) == null))
+            {
+                foreach (string id in InsertedLevels)
+                    data.levels.Add(new LevelRecord { levelId = id, completed = true, completions = 1 });
             }
             if (data.chaptersCompleted.Contains(MergedChapterOldId) && !data.chaptersCompleted.Contains(merged.Id))
                 data.chaptersCompleted.Add(merged.Id);
