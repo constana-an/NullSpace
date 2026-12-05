@@ -21,6 +21,9 @@ namespace NullSpace.Puzzles
     {
         public const string Id = "Level_C4_School";
         public override string LevelId => Id;
+        /// <summary>Real-time hang guard for the build's -autoplay: since the sixth floor (zones R / S) the whole line
+        /// takes longer than the 150 s default (a headless build timed out in zone C, 2026-12-05).</summary>
+        public override float TimeoutSeconds => 900f;
 
         /// <summary>"A", "B", "E", "R", "S", "D", "C" or null (= to the exit).</summary>
         public string StopAfter { get; set; }
