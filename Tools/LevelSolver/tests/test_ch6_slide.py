@@ -40,9 +40,10 @@ class Ch6SlideUnitTests(unittest.TestCase):
         )], iceFloors=[dict(id='ice', center=[-1, 0, 0], size=[4, 0, 2])])
         rb = room('B', [door('b', 'West')], x=20)
         raw = layout([ra, rb], [('back', 'b')], objectTraversal=True,
-                     objects=[dict(id='box', roomId='A', size=1, position=[-3, 0, 0])])
+                     objects=[dict(id='box', roomId='A', size=1, position=[-2.5, 0, 0])])
+        # 1 m between the box and the west wall: room for the player to push it east (#87).
         side = dict(model='ch2', boxSpots={'box': dict(start='start', spots={
-            'start': spot('A', [-3, .5, 0]), 'push': spot('A', [-2, .5, 0]),
+            'start': spot('A', [-2.5, .5, 0]), 'push': spot('A', [-1.5, .5, 0]),
             'exit': spot('B', [-3.49, .5, 0]),
         }, pushes=[{'from': 'start', 'to': 'push'}])})
         lvl = Level(raw, side)

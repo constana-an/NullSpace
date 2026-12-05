@@ -8,6 +8,7 @@ sys.path[:0] = [str(SOLVER), str(SOLVER / 'c6_snowinn')]
 
 import act1_dusk as act1
 import act2_night as act2
+import act3_dawn as act3
 from ch6_slide import IceLoop
 from solve import Level, analyze
 
@@ -19,6 +20,16 @@ class SnowInnDraftTests(unittest.TestCase):
         self.assertEqual(result['shortest_length'], 4)
         self.assertEqual(result['solutions'][0][-2:], ['valve Valve_POND', 'traverse POND_UP->UP_01'])
         self.assertFalse(analyze(level, forbid='valve')['solvable'])
+
+    def test_act3_optional_box_step_pushes_east_into_the_gallery(self):
+        # Issue #87: POND_R drops the box against the north wall, so the only push is east, into the gallery's west face.
+        def solve(forbid=None):
+            lv = act3._strip_passes(act3.clone(act3.box_level()))
+            return act1._level_with_auto_spots(lv, act3.clone(act3.BOX_SIDECAR), forbid)
+        result = solve()
+        self.assertEqual(result['shortest_length'], 12)
+        self.assertIn('box Box_1 POND_arr->POND_step', result['solutions'][0])
+        self.assertFalse(solve('connect')['solvable'])
 
     def test_act2_courtyard_needs_the_fold_back(self):
         level = Level(act2.main_level(), act2.clone(act2.SIDECAR))
