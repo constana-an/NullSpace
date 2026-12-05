@@ -1,16 +1,13 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_BATHG",
-  "hash": "e428174a889e4180097d8c464c5353479567cd4a02254aba72dccaba5d755782",
+  "hash": "50b39f8e3ec48fbb4c5906a86695124d3bcbac111b4ca3d5c421acbd6331d81f",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 24.5,
-  "triangles": 5564,
+  "texelsPerMetre": 22.6,
+  "triangles": 12772,
   "rotatable": false,
-  "furniture": [
-    "Dressing_Bathg_OpenShoeRack",
-    "Dressing_Bathg_ChangingBench"
-  ],
+  "furniture": [],
   "dressingKind": "bath_entry",
   "dressingAssets": {
     "Bathg_OpenShoeRack": {
@@ -24,9 +21,25 @@
     "Bathg_PegRail": {
       "source": "props/Bathg_PegRail.blend",
       "triangles": 732
+    },
+    "Pass2_LinenStock_01": {
+      "source": "props/Pass2_LinenStock.blend",
+      "triangles": 704
+    },
+    "Pass2_WinterHanging_02": {
+      "source": "props/Pass2_WinterHanging.blend",
+      "triangles": 1716
+    },
+    "Pass2_ClothRail_03": {
+      "source": "props/Pass2_ClothRail.blend",
+      "triangles": 484
+    },
+    "Pass2_NarrowHanging_04": {
+      "source": "props/Pass2_NarrowHanging.blend",
+      "triangles": 1716
     }
   },
   "samples": 256,
-  "bakeSeconds": 32.2,
-  "totalSeconds": 65.8
+  "bakeSeconds": 16.2,
+  "totalSeconds": 21.5
 }

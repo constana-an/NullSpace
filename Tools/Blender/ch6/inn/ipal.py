@@ -14,6 +14,12 @@ HEX = {
     "wood": "#3A2A24",          # posts, nageshi, eaves (Navy-brown)
     "wood_l": "#6B4B38",        # rails, engawa boards, sills
     "wood_m": "#4E3A2E",        # ceiling coffer frames
+    "dado": "#A99A90",           # 石灰泥下墙，和深木腰线分层
+    "dado_seam": "#95867D",
+    "work_oak": "#896747",       # 两板色的线性相对亮度差小于 10%
+    "work_oak_alt": "#8D6A49",
+    "work_seam": "#604B3B",
+    "clerestory": "#8290A8",     # 不自发光的磨砂高窗实面
     "coffer": "#8A6A4C",        # coffer panels (review r1 P0-6: darker, apart from the plaster)
     "tatami": "#B5AE84",        # review r1 P0-6
     "heri": "#2E3326",          # tatami border cloth
@@ -68,7 +74,8 @@ EMIT = {
 # detail class per key (UV1.x; SHD_SnowInn_Compiled.Detail): 1 plaster, 2 tatami, 3 wood, 4 snow, 5 stone, 0 none
 DETAIL = {
     "plaster": 1, "plaster_out": 1, "paper": 0,
-    "tatami": 2,
+    "tatami": 2, "dado": 1, "dado_seam": 1,
+    "work_oak": 3, "work_oak_alt": 3, "work_seam": 3,
     "wood": 3, "wood_l": 3, "wood_m": 3, "coffer": 3, "bark": 3, "lattice": 3, "roof_edge": 3,
     "snow": 4, "snow_shade": 4,
     "stone": 5, "stone_d": 5, "stone_l": 5, "plinth": 5, "mountain": 5, "ash_l": 5,

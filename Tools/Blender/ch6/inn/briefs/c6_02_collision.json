@@ -1,6 +1,6 @@
 {
   "levelId": "Level_C6_SnowInn",
-  "status": "proposal_only_not_installed",
+  "status": "proposal_only_updates_not_installed",
   "coordinates": "Unity room-local, floor top centre, x East, z North, metres",
   "rooms": {
     "Room_HALL": [
@@ -45,9 +45,80 @@
           "y": 0.7,
           "z": 0.362
         }
+      },
+      {
+        "id": "Dressing_Pass2_ReceptionStock_01",
+        "type": "Block",
+        "center": {
+          "x": -0.75,
+          "y": 1.63,
+          "z": 3.83
+        },
+        "size": {
+          "x": 1.58,
+          "y": 1.32,
+          "z": 0.285
+        }
+      },
+      {
+        "id": "Dressing_Pass2_ClothRail_06",
+        "type": "Block",
+        "center": {
+          "x": 4.805,
+          "y": 1.526,
+          "z": 2.48
+        },
+        "size": {
+          "x": 0.183,
+          "y": 0.649,
+          "z": 1.06
+        }
       }
     ],
-    "Room_LANE": [],
+    "Room_LANE": [
+      {
+        "id": "Dressing_Pass2_ToolRail_01",
+        "type": "Block",
+        "center": {
+          "x": -3.43,
+          "y": 1.605,
+          "z": 2.79
+        },
+        "size": {
+          "x": 1.15,
+          "y": 0.65,
+          "z": 0.214
+        }
+      },
+      {
+        "id": "Dressing_Pass2_ClothRail_02",
+        "type": "Block",
+        "center": {
+          "x": 0.24,
+          "y": 1.615,
+          "z": -2.795
+        },
+        "size": {
+          "x": 1.06,
+          "y": 0.649,
+          "z": 0.183
+        }
+      },
+      {
+        "id": "Dressing_Pass2_ServiceStock_03",
+        "type": "Block",
+        "center": {
+          "x": 1.65,
+          "y": 1.48,
+          "z": -2.82
+        },
+        "size": {
+          "x": 1.11,
+          "y": 1.22,
+          "z": 0.265
+        }
+      }
+    ],
     "Room_UP": [
       {
         "id": "Dressing_Up_LowGameTable",
@@ -90,6 +161,34 @@
           "y": 0.533,
           "z": 0.63
         }
+      },
+      {
+        "id": "Dressing_Pass2_LinenStock_01",
+        "type": "Block",
+        "center": {
+          "x": 3.18,
+          "y": 1.59,
+          "z": 2.83
+        },
+        "size": {
+          "x": 1.23,
+          "y": 1.04,
+          "z": 0.28
+        }
+      },
+      {
+        "id": "Dressing_Pass2_ClothRail_04",
+        "type": "Block",
+        "center": {
+          "x": 4.805,
+          "y": 1.635,
+          "z": -2.2
+        },
+        "size": {
+          "x": 0.183,
+          "y": 0.649,
+          "z": 1.06
+        }
       }
     ],
     "Room_BATHG": [
@@ -119,6 +218,34 @@
           "x": 1.72,
           "y": 0.432,
           "z": 0.44
+        }
+      },
+      {
+        "id": "Dressing_Pass2_LinenStock_01",
+        "type": "Block",
+        "center": {
+          "x": -1.02,
+          "y": 1.68,
+          "z": 3.82
+        },
+        "size": {
+          "x": 1.23,
+          "y": 1.04,
+          "z": 0.28
+        }
+      },
+      {
+        "id": "Dressing_Pass2_ClothRail_03",
+        "type": "Block",
+        "center": {
+          "x": 4.28,
+          "y": 1.595,
+          "z": -3.835
+        },
+        "size": {
+          "x": 1.06,
+          "y": 0.649,
+          "z": 0.183
         }
       }
     ],
@@ -150,8 +277,66 @@
           "y": 0.474,
           "z": 0.431
         }
+      },
+      {
+        "id": "Dressing_Pass2_ServiceStock_01",
+        "type": "Block",
+        "center": {
+          "x": -1.82,
+          "y": 1.52,
+          "z": -3.46
+        },
+        "size": {
+          "x": 0.265,
+          "y": 1.22,
+          "z": 1.11
+        }
+      },
+      {
+        "id": "Dressing_Pass2_ToolRail_02",
+        "type": "Block",
+        "center": {
+          "x": 1.78,
+          "y": 1.705,
+          "z": -0.96
+        },
+        "size": {
+          "x": 0.214,
+          "y": 0.65,
+          "z": 1.15
+        }
+      },
+      {
+        "id": "Dressing_Pass2_ClothRail_03",
+        "type": "Block",
+        "center": {
+          "x": 1.805,
+          "y": 1.605,
+          "z": 5.27
+        },
+        "size": {
+          "x": 0.183,
+          "y": 0.649,
+          "z": 1.06
+        }
       }
     ],
-    "Room_GUESTC": []
-  }
+    "Room_GUESTC": [
+      {
+        "id": "Dressing_Pass2_GuestLedge_03",
+        "type": "Block",
+        "center": {
+          "x": 2.91,
+          "y": 0.737,
+          "z": 3.81
+        },
+        "size": {
+          "x": 1.37,
+          "y": 0.274,
+          "z": 0.29
+        }
+      }
+    ]
+  },
+  "notes": "既有 C6-02 盒逐个保留；以下新增盒待 lead 合并；本分支不改当前关卡碰撞。"
 }

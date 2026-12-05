@@ -1,16 +1,13 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_SVC",
-  "hash": "37ceeb7592417206698fe999e29af8535b46c6fa4686917c6b86bd8d80bba544",
+  "hash": "22e5f9bd134113bee6d303fffdff66e8b9bfd34e58fe789a6292029c7f28eabb",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 28.7,
-  "triangles": 9150,
+  "texelsPerMetre": 23.8,
+  "triangles": 13886,
   "rotatable": false,
-  "furniture": [
-    "Dressing_Svc_PrepShelf",
-    "Dressing_Service_PicklingCaskClosed"
-  ],
+  "furniture": [],
   "dressingKind": "service_gallery",
   "dressingAssets": {
     "Svc_PrepShelf": {
@@ -36,9 +33,21 @@
     "Service_GrassFanBroom": {
       "source": "props/Service_GrassFanBroom.blend",
       "triangles": 904
+    },
+    "Pass2_ServiceStock_01": {
+      "source": "props/Pass2_ServiceStock.blend",
+      "triangles": 836
+    },
+    "Pass2_ToolRail_02": {
+      "source": "props/Pass2_ToolRail.blend",
+      "triangles": 572
+    },
+    "Pass2_ClothRail_03": {
+      "source": "props/Pass2_ClothRail.blend",
+      "triangles": 484
     }
   },
   "samples": 256,
-  "bakeSeconds": 31.8,
-  "totalSeconds": 62.9
+  "bakeSeconds": 16.5,
+  "totalSeconds": 22.1
 }

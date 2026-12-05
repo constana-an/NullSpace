@@ -1,11 +1,11 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_LANE",
-  "hash": "1a1b698ca0029d3c9d7fe9ceb171cdecf4fb4815ee41e711714dc4e6e4dd5696",
+  "hash": "8c3d0290247b296364c90370eb841de095483d40b8aabc377eb884e3813b7a8a",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 24.0,
-  "triangles": 6580,
+  "texelsPerMetre": 21.4,
+  "triangles": 13296,
   "rotatable": false,
   "furniture": [],
   "dressingKind": "ice_gallery",
@@ -21,9 +21,25 @@
     "Service_TiedCedarKindling": {
       "source": "props/Service_TiedCedarKindling.blend",
       "triangles": 456
+    },
+    "Pass2_ToolRail_01": {
+      "source": "props/Pass2_ToolRail.blend",
+      "triangles": 572
+    },
+    "Pass2_ClothRail_02": {
+      "source": "props/Pass2_ClothRail.blend",
+      "triangles": 484
+    },
+    "Pass2_ServiceStock_03": {
+      "source": "props/Pass2_ServiceStock.blend",
+      "triangles": 836
+    },
+    "Pass2_WinterHanging_04": {
+      "source": "props/Pass2_WinterHanging.blend",
+      "triangles": 1716
     }
   },
   "samples": 256,
-  "bakeSeconds": 29.4,
-  "totalSeconds": 51.4
+  "bakeSeconds": 13.6,
+  "totalSeconds": 17.4
 }

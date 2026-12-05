@@ -160,24 +160,34 @@
             "source": "props/Guest_CabinetZabuton.blend"
           },
           {
-            "id": "Guest_NorthWainscotWest",
+            "id": "Pass2_GuestWainscot_01",
+            "source": "props/Pass2_GuestWainscot.blend",
             "position": {
-              "x": 1.0,
-              "y": 0.082,
-              "z": 3.958
+              "x": 1.9,
+              "y": 0.03,
+              "z": 3.946
             },
-            "yaw": 0,
-            "source": "props/Guest_NorthWainscot.blend"
+            "yaw": 0
           },
           {
-            "id": "Guest_NorthWainscotEast",
+            "id": "Pass2_RidgeHanging_02",
+            "source": "props/Pass2_RidgeHanging.blend",
             "position": {
-              "x": 2.965,
-              "y": 0.082,
-              "z": 3.958
+              "x": 1.24,
+              "y": 0.87,
+              "z": 3.89
             },
-            "yaw": 0,
-            "source": "props/Guest_NorthWainscot.blend"
+            "yaw": 0
+          },
+          {
+            "id": "Pass2_GuestLedge_03",
+            "source": "props/Pass2_GuestLedge.blend",
+            "position": {
+              "x": 2.91,
+              "y": 0.6,
+              "z": 3.81
+            },
+            "yaw": 0
           }
         ]
       },
@@ -253,6 +263,66 @@
             },
             "yaw": 0,
             "source": "props/Shelf_KyusuTeaTray.blend"
+          },
+          {
+            "id": "Pass2_ReceptionStock_01",
+            "source": "props/Pass2_ReceptionStock.blend",
+            "position": {
+              "x": -0.75,
+              "y": 0.97,
+              "z": 3.83
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Pass2_CounterAbacus_02",
+            "source": "props/Pass2_CounterAbacus.blend",
+            "position": {
+              "x": -1.02,
+              "y": 0.86,
+              "z": 3.24
+            },
+            "yaw": -8
+          },
+          {
+            "id": "Pass2_RidgeHanging_03",
+            "source": "props/Pass2_RidgeHanging.blend",
+            "position": {
+              "x": 0.64,
+              "y": 0.93,
+              "z": 3.91
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Pass2_WinterHanging_04",
+            "source": "props/Pass2_WinterHanging.blend",
+            "position": {
+              "x": 1.5,
+              "y": 0.87,
+              "z": -3.89
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Pass2_WinterHanging_05",
+            "source": "props/Pass2_WinterHanging.blend",
+            "position": {
+              "x": -4.88,
+              "y": 0.93,
+              "z": 2.51
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Pass2_ClothRail_06",
+            "source": "props/Pass2_ClothRail.blend",
+            "position": {
+              "x": 4.83,
+              "y": 1.2,
+              "z": 2.48
+            },
+            "yaw": 90
           }
         ]
       },
@@ -288,6 +358,46 @@
             },
             "yaw": 180,
             "source": "props/Service_TiedCedarKindling.blend"
+          },
+          {
+            "id": "Pass2_ToolRail_01",
+            "source": "props/Pass2_ToolRail.blend",
+            "position": {
+              "x": -3.43,
+              "y": 1.28,
+              "z": 2.83
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Pass2_ClothRail_02",
+            "source": "props/Pass2_ClothRail.blend",
+            "position": {
+              "x": 0.24,
+              "y": 1.29,
+              "z": -2.82
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Pass2_ServiceStock_03",
+            "source": "props/Pass2_ServiceStock.blend",
+            "position": {
+              "x": 1.65,
+              "y": 0.87,
+              "z": -2.82
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Pass2_WinterHanging_04",
+            "source": "props/Pass2_WinterHanging.blend",
+            "position": {
+              "x": -6.86,
+              "y": 0.96,
+              "z": 2.23
+            },
+            "yaw": -90
           }
         ]
       },
@@ -343,6 +453,46 @@
             },
             "yaw": 175,
             "source": "props/Service_BoundMushiroRoll.blend"
+          },
+          {
+            "id": "Pass2_LinenStock_01",
+            "source": "props/Pass2_LinenStock.blend",
+            "position": {
+              "x": 3.18,
+              "y": 1.07,
+              "z": 2.83
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Pass2_WinterHanging_02",
+            "source": "props/Pass2_WinterHanging.blend",
+            "position": {
+              "x": -3.37,
+              "y": 0.82,
+              "z": -2.88
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Pass2_WinterHanging_03",
+            "source": "props/Pass2_WinterHanging.blend",
+            "position": {
+              "x": -4.88,
+              "y": 0.89,
+              "z": 2.13
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Pass2_ClothRail_04",
+            "source": "props/Pass2_ClothRail.blend",
+            "position": {
+              "x": 4.83,
+              "y": 1.31,
+              "z": -2.2
+            },
+            "yaw": 90
           }
         ]
       },
@@ -372,12 +522,52 @@
           {
             "id": "Bathg_PegRail",
             "position": {
-              "x": -0.98,
+              "x": 0.48,
               "y": 1.54,
               "z": 3.911
             },
             "yaw": 0,
             "source": "props/Bathg_PegRail.blend"
+          },
+          {
+            "id": "Pass2_LinenStock_01",
+            "source": "props/Pass2_LinenStock.blend",
+            "position": {
+              "x": -1.02,
+              "y": 1.16,
+              "z": 3.82
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Pass2_WinterHanging_02",
+            "source": "props/Pass2_WinterHanging.blend",
+            "position": {
+              "x": -4.87,
+              "y": 0.87,
+              "z": 2.68
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Pass2_ClothRail_03",
+            "source": "props/Pass2_ClothRail.blend",
+            "position": {
+              "x": 4.28,
+              "y": 1.27,
+              "z": -3.86
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Pass2_NarrowHanging_04",
+            "source": "props/Pass2_NarrowHanging.blend",
+            "position": {
+              "x": 4.87,
+              "y": 0.99,
+              "z": -3.79
+            },
+            "yaw": 90
           }
         ]
       },
@@ -443,6 +633,36 @@
             },
             "yaw": -90,
             "source": "props/Service_GrassFanBroom.blend"
+          },
+          {
+            "id": "Pass2_ServiceStock_01",
+            "source": "props/Pass2_ServiceStock.blend",
+            "position": {
+              "x": -1.82,
+              "y": 0.91,
+              "z": -3.46
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Pass2_ToolRail_02",
+            "source": "props/Pass2_ToolRail.blend",
+            "position": {
+              "x": 1.82,
+              "y": 1.38,
+              "z": -0.96
+            },
+            "yaw": 90
+          },
+          {
+            "id": "Pass2_ClothRail_03",
+            "source": "props/Pass2_ClothRail.blend",
+            "position": {
+              "x": 1.83,
+              "y": 1.28,
+              "z": 5.27
+            },
+            "yaw": 90
           }
         ]
       }

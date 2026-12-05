@@ -1,0 +1,257 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_03/Pass2_ClothRail.fbx",
+      "pass": true,
+      "triangles": 484,
+      "size_m": [
+        1.06,
+        0.184,
+        0.649
+      ],
+      "lowest_z": 0.001,
+      "materials": [
+        "indigo",
+        "indigo_l",
+        "iron",
+        "tatami",
+        "wood",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_03/Pass2_CounterAbacus.fbx",
+      "pass": true,
+      "triangles": 1356,
+      "size_m": [
+        0.45,
+        0.202,
+        0.058
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "iron",
+        "tatami",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_03/Pass2_GuestLedge.fbx",
+      "pass": true,
+      "triangles": 440,
+      "size_m": [
+        1.37,
+        0.29,
+        0.274
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "ash",
+        "indigo",
+        "scroll",
+        "stone_l",
+        "tatami",
+        "wood",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_03/Pass2_GuestWainscot.fbx",
+      "pass": true,
+      "triangles": 1012,
+      "size_m": [
+        4.17,
+        0.095,
+        0.68
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "wood_l",
+        "wood_m",
+        "work_oak",
+        "work_oak_alt"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_03/Pass2_LinenStock.fbx",
+      "pass": true,
+      "triangles": 704,
+      "size_m": [
+        1.23,
+        0.28,
+        1.04
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "indigo",
+        "tatami",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: Pass2_LinenStock (49 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_03/Pass2_NarrowHanging.fbx",
+      "pass": true,
+      "triangles": 1716,
+      "size_m": [
+        0.365,
+        0.073,
+        1.0
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "brass",
+        "indigo",
+        "ink",
+        "scroll",
+        "stone",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_03/Pass2_ReceptionStock.fbx",
+      "pass": true,
+      "triangles": 1012,
+      "size_m": [
+        1.58,
+        0.285,
+        1.32
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "ash",
+        "indigo",
+        "ink",
+        "scroll",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: Pass2_ReceptionStock (53 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_03/Pass2_RidgeHanging.fbx",
+      "pass": true,
+      "triangles": 1716,
+      "size_m": [
+        0.855,
+        0.073,
+        1.4
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "brass",
+        "indigo",
+        "ink",
+        "scroll",
+        "stone",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_03/Pass2_ServiceStock.fbx",
+      "pass": true,
+      "triangles": 836,
+      "size_m": [
+        1.11,
+        0.265,
+        1.22
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "ash",
+        "indigo",
+        "tatami",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: Pass2_ServiceStock (64 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_03/Pass2_ToolRail.fbx",
+      "pass": true,
+      "triangles": 572,
+      "size_m": [
+        1.15,
+        0.214,
+        0.65
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "iron",
+        "tatami",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_03/Pass2_WinterHanging.fbx",
+      "pass": true,
+      "triangles": 1716,
+      "size_m": [
+        0.725,
+        0.073,
+        1.25
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "brass",
+        "indigo",
+        "ink",
+        "scroll",
+        "stone",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    }
+  ]
+}
