@@ -720,11 +720,9 @@ namespace NullSpace.Puzzles
                 return; // the snapshot validated them; defensive
             StartSlide(velocity);
             m_LoopHistory.Clear();
-            foreach ((string source, string target) in pairs)
-            {
-                m_LoopHistory.Add(new MovableBodyMath.LoopCrossing(source, target, velocity.magnitude));
-                m_LoopHistory.Add(new MovableBodyMath.LoopCrossing(source, target, velocity.magnitude));
-            }
+            for (int lap = 0; lap < 2; lap++) // two whole laps in order, as FindLoopPeriod expects
+                foreach ((string source, string target) in pairs)
+                    m_LoopHistory.Add(new MovableBodyMath.LoopCrossing(source, target, velocity.magnitude));
             m_LoopDoors = doors;
             m_LoopEntryPosition = transform.position;
             m_LoopEntryRotation = transform.rotation;
