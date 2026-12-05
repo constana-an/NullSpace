@@ -143,9 +143,13 @@ class SixthFloorLayoutTests(unittest.TestCase):
 
 
 class SixthFloorLightTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.level = Level(level_json(), sidecar=merged())
+        cls.start = cls.level.initial()
+
     def _lit(self, links=(), boxes=None):
-        level = Level(level_json(), sidecar=merged())
-        st = level.initial()
+        level, st = self.level, self.start
         st = st._replace(links=st.links | frozenset(tuple(sorted(e)) for e in links))
         if boxes:
             spots = list(st.boxes)
