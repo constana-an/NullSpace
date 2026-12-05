@@ -149,7 +149,8 @@ namespace NullSpace.EditorTools
                                n.Contains("Guard") ? "#667481" : n.Contains("Strap") ? "#514F59" :
                                n.Contains("Emboss") ? "#967957" : "#303A4C";
                     ColorUtility.TryParseHtmlString(h,out var c);
-                    var m = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Sideways_Crate_" + n,
+                    var m = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Part_SidewaysCrate_" + n, // MAT_Part_* is git-ignored (generated)
+                                                 
                                                   "Universal Render Pipeline/Lit");
                     m.SetColor("_BaseColor",c);
                     m.SetFloat("_Metallic",n.Contains("Guard")?.22f:.08f);

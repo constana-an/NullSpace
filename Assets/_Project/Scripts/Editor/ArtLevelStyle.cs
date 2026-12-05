@@ -708,7 +708,7 @@ namespace NullSpace.EditorTools
         {
             if (Name != StyleNameV2 || Environment.GetEnvironmentVariable("NULLSPACE_CHAPTER_PLATES_OFF") == "1")
                 return false;
-            bool logistics = levelId == "Level_C2_T1_Parcel";
+            bool logistics = levelId == "Level_C1M_05_Parcel"; // was Level_C2_T1_Parcel (replaced by 1-05 in the chapter table)
             if (!logistics && levelId != "Level_01_Entry") return false;
             string modelName = logistics ? "SM_NSW_C2_PressedUtilityPlate" : "SM_NSW_C1_ArchitecturalPlate";
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath("WayfindingAndArtV2/" + modelName));
