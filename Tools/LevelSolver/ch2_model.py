@@ -43,6 +43,8 @@ class Outcome:
 class Ch2Model:
     def __init__(self, level):
         self.l = l = level
+        self.wide = False
+        self.departure_cache = {}
         if any(not np.isfinite(o.get('size', 1)) for o in l.objects.values()):
             raise ValueError('ch2 box sizes must be finite')
         self.pushes = {bid: l.sidecar['boxSpots'][bid].get('pushes', []) for bid in l.box_ids}
@@ -136,6 +138,30 @@ class Ch2Model:
         if key not in self.l.collision_cache:
             self.l.collision_cache[key] = self.l.rooms[rid].boxes(pose)
         return self.l.collision_cache[key]
+
+    def set_bound(self, wide):
+        self.wide = wide
+
+    def departable(self, state, sid):
+        from ch6_water import CLIMB, SURE_CLIMB
+
+        door = self.l.doors[sid]
+        rid = door.room.rid
+        pose = state.poses[self.l.room_index[rid]]
+        key = sid, pose, self.wide
+        if key not in self.departure_cache:
+            climb = CLIMB if self.wide else SURE_CLIMB
+            surfaces = [(lo, hi) for _, name, lo, hi, _ in self.shell(state, rid) if name.startswith('Fixture_')]
+            down = door.room.gravity
+            floor = door.room.floor_point(pose)
+            heights = sorted(max(np.dot(lo - floor, -down), np.dot(hi - floor, -down)) for lo, hi in surfaces)
+            highest = 0.0
+            for top in heights:
+                if top > highest + climb + 1e-6:
+                    break
+                highest = max(highest, top)
+            self.departure_cache[key] = door.supported_departure(pose, climb, highest, surfaces)
+        return self.departure_cache[key]
 
     def pass_reason(self, state, a, b, body='object', size=0):
         l = self.l
@@ -360,7 +386,7 @@ class Ch2Model:
             why = self.pass_reason(state, a, b, 'player')
             if why:
                 return rejected(why)
-            if not l.doors[a].departable(state.poses[l.room_index[state.room]]):
+            if not self.departable(state, a):
                 return rejected('NotDepartable')
             blockers = self.exit_blockers(state, b, body='player')
             if any(item[1] not in l.box_ids for item in blockers):

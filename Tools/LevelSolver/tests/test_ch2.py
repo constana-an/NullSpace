@@ -64,6 +64,20 @@ def nudge_case(size=1):
 
 
 class Ch2TransferTests(unittest.TestCase):
+    def test_high_wall_door_requires_reachable_surface_at_opening(self):
+        raw = layout([room('A', [door('a', elevation=2.5)], fixtures=[
+            dict(type='Block', id='first', center=[0, .625, 0], size=[2, 1.25, 2]),
+            dict(type='Block', id='landing', center=[0, 1.15, 3], size=[3, 2.3, 2]),
+        ]), room('B', [door('b', 'South')], x=20)], [('a', 'b')])
+        side = dict(model='ch2', boxSpots={})
+        self.assertFalse(analyze(Level(raw, side))['solvable'])
+        self.assertTrue(analyze(Level(raw, side), forbid='connect')['solvable'])
+        raw['rooms'][0]['fixtures'][0].update(center=[0, .5, 0], size=[2, 1, 2])
+        raw['rooms'][0]['fixtures'].insert(1, dict(type='Block', id='middle', center=[0, .9, 1.5], size=[2, 1.8, 1]))
+        self.assertTrue(analyze(Level(raw, side))['solvable'])
+        raw['rooms'][0]['fixtures'][-1]['center'][2] = 2.9
+        self.assertFalse(analyze(Level(raw, side), forbid='connect')['solvable'])
+
     def test_objectonly_independent_player_stays(self):
         l = Level(*wall_case(passes='ObjectOnly'))
         s = l.initial()

@@ -735,7 +735,7 @@ class Level:
             return False
         d = self.doors[a]
         pose = state.poses[self.room_index[d.room.rid]]
-        if not d.departable(pose):
+        if not (self.ch6.departable(state, a) if self.ch6 and body == 'player' else d.departable(pose)):
             return False
         for sid in (a, b):
             raw = self.doors[sid].raw
@@ -963,14 +963,14 @@ def manual_flags(level, solution):
 
 def analyze(level, max_solutions=None, cap=None, forbid=None):
     """Chapter 6 heights (ch6_model.set_bound): the main solution with the sure bound, a --forbid proof with the wide one."""
-    ch6 = getattr(level, 'ch6', None)
-    if ch6 is None:
+    bounded = getattr(level, 'ch6', None) or getattr(level, 'ch2', None)
+    if bounded is None:
         return _analyze(level, max_solutions, cap, forbid)
-    ch6.set_bound(forbid is not None)
+    bounded.set_bound(forbid is not None)
     try:
         return _analyze(level, max_solutions, cap, forbid)
     finally:
-        ch6.set_bound(False)
+        bounded.set_bound(False)
 
 
 def _analyze(level, max_solutions=None, cap=None, forbid=None):

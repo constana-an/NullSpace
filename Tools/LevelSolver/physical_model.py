@@ -26,6 +26,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 MAX_REACHABLE_THRESHOLD = 1.0
+PLAYER_STEP_HEIGHT = 0.3  # PlayerTuning.stepHeight
 AIM_MARGIN = 0.2
 RANGE = 40.0
 MEMBRANE_T = 0.05
@@ -201,6 +202,33 @@ class Door:
 
     def departable(self, pose=None):
         return self.door_class(pose) in ('LowWall', 'FloorHatch')
+
+    def supported_departure(self, pose, climb, highest, surfaces):
+        """A raised wall opening needs a reachable top at its interior edge."""
+        fr = self.frame(pose)
+        down = self.room.gravity
+        facing = float(np.dot(fr['normal'], down))
+        if abs(facing) > 0.5:
+            return facing > 0
+        sill = self.threshold(pose)
+        if sill <= climb + 1e-6:
+            return True
+        if sill > highest + PLAYER_STEP_HEIGHT + 1e-6:
+            return False
+        inward = fr['center'] - fr['normal'] * fr['thickness'] / 2
+        lateral = np.cross(fr['normal'], down)
+        half_width = (abs(np.dot(fr['right'], lateral)) * fr['w']
+                      + abs(np.dot(fr['up'], lateral)) * fr['h']) / 2
+        floor = self.room.floor_point(pose)
+        for lo, hi in surfaces:
+            center, half = (lo + hi) / 2, (hi - lo) / 2
+            top = float(np.dot(center - floor, -down) + np.dot(half, np.abs(down)))
+            if not sill - PLAYER_STEP_HEIGHT - 1e-6 <= top <= min(highest, sill) + 1e-6:
+                continue
+            if (abs(np.dot(center - inward, fr['normal'])) <= np.dot(half, np.abs(fr['normal'])) + 1e-6
+                    and abs(np.dot(center - inward, lateral)) < np.dot(half, np.abs(lateral)) + half_width - 1e-6):
+                return True
+        return False
 
 
 class Window:
