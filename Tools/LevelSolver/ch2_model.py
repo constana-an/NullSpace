@@ -8,11 +8,14 @@ from physical_model import (v3, NORMAL, object_exit_position, opening_fits,
                             distance_to_opening, exit_box)
 from pose24 import ALL24, turn
 from walk_regions import WalkRegions
-from ch6_slide import IceLoop, SlideHelper, has_ice_floors
+from ch6_slide import IceLoop, SlideHelper, has_ice_floors, snap_axis
 
 Ch2State = namedtuple('Ch2State', 'room links discovered poses folds cuts boxes disarmed player region', defaults=(None,))
 SPOT_TOLERANCE = .001
 MAX_STEP_OVER = 0.1  # MovableBody.MaxStepOver
+PLAYER_RADIUS = .35  # PlayerTuning / SO_Player_Default
+PLAYER_HEIGHT = 1.8
+PLAYER_GROUND_GAP = .01  # PlayerMotor settles half of skinWidth above the ground.
 
 
 def overlaps(center, half, lo, hi):
@@ -265,6 +268,97 @@ class Ch2Model:
             half = v3(data.get('half', [.35, .9, .35]))
             yield ('player', 'player', c - half, c + half, None)
 
+    def can_stand_to_push(self, state, bid, center, direction):
+        """Find a supported capsule position at the back of the pushed face."""
+        rid = state.room
+        room = self.l.rooms[rid]
+        pose = state.poses[self.l.room_index[rid]]
+        up = -room.gravity
+        vertical = int(np.argmax(np.abs(up)))
+        # Legacy named steps can include a small lateral or support-height change.
+        axis = snap_axis(direction, ALL24[pose], up)
+        if axis is None:
+            return False
+        push = int(np.argmax(np.abs(axis)))
+        side = 3 - vertical - push
+        half = self.l.objects[bid].get('size', 1) / 2
+        radius = PLAYER_RADIUS
+        feet = center.copy()
+        feet[push] -= axis[push] * (half + radius)
+        room_center = room.pos + room.pivot
+        extent = np.abs(ALL24[pose]) @ (room.size / 2)
+        if abs(feet[push] - room_center[push]) > extent[push] + 1e-6:
+            return False
+        left = max(center[side] - half, room_center[side] - extent[side])
+        right = min(center[side] + half, room_center[side] + extent[side])
+        if left >= right:
+            return False
+
+        walk = self.walk_regions(state, rid)
+        sign = up[vertical]
+        floor = room.floor_point(pose)[vertical] * sign
+        supports = {}
+        obstacles = []
+        for _, name, lo, hi, sid in self.colliders(state, rid, player=False):
+            if name == bid:
+                continue
+            bot, top = (lo[vertical], hi[vertical]) if sign > 0 else (-hi[vertical], -lo[vertical])
+            if name not in self.l.objects and lo[push] <= feet[push] <= hi[push]:
+                supports.setdefault(top, []).append((lo[side], hi[side]))
+            dx = max(lo[push] - feet[push], feet[push] - hi[push], 0.)
+            if dx < radius and lo[side] - radius < right and hi[side] + radius > left:
+                obstacles.append((bot, top, dx, lo[side], hi[side], sid))
+
+        # As with high door departures, tops above the floor need a reachable
+        # climb sequence. WalkRegions tracks which side of a room split we occupy.
+        highest = floor
+        surfaces = walk.surfaces.get(state.region, []) if walk.labels else self.fixtures(state, rid)
+        tops = sorted(max(sign * lo[vertical], sign * hi[vertical]) for lo, hi in surfaces)
+        for top in tops:
+            if top > highest + self.climb + 1e-6:
+                break
+            highest = max(highest, top)
+
+        box_height = center[vertical] * sign
+        for height, support in supports.items():
+            feet_height = height + PLAYER_GROUND_GAP
+            low, high = feet_height + radius, feet_height + PLAYER_HEIGHT - radius
+            if height > highest + 1e-6 or low >= box_height + half or high <= box_height - half:
+                continue
+            # Intersect the capsule spine with each obstacle's radius-expanded
+            # cross section. The interval endpoints partition the usable face.
+            blocked = []
+            for bot, top, dx, a, b, sid in obstacles:
+                dy = max(bot - high, low - top, 0.)
+                reach_sq = radius ** 2 - dx ** 2 - dy ** 2
+                if reach_sq <= 1e-10:
+                    continue
+                reach = math.sqrt(reach_sq)
+                a, b = a - reach, b + reach
+                if sid and self.l.doors[sid].standing:
+                    fr = self.l.frame(state, sid)
+                    normal = fr['normal'][side]
+                    if normal > .5:
+                        b = min(b, fr['center'][side])
+                    elif normal < -.5:
+                        a = max(a, fr['center'][side])
+                    elif not self.on_door_side(state, sid, feet):
+                        continue
+                if a < b:
+                    blocked.append((a, b))
+            edges = {left, right}
+            edges.update(x for pair in support + blocked for x in pair if left < x < right)
+            if walk.labels:
+                edges.update(x for x in walk.edges[list(walk.axes).index(side)] if left < x < right)
+            edges = sorted(edges)
+            feet[vertical] = feet_height * sign
+            for a, b in zip(edges, edges[1:]):
+                x = feet[side] = (a + b) / 2
+                if (any(lo <= x <= hi for lo, hi in support) and not any(lo < x < hi for lo, hi in blocked)
+                        and (not walk.labels or (state.region is not None and walk.at(feet) == state.region))):
+                    return True
+        return False
+
     def exit_blockers(self, state, sid, bid=None, body='object'):
         c, half = exit_box(self.l.frame(state, sid))
         rid = self.l.doors[sid].room.rid
@@ -423,8 +517,7 @@ class Ch2Model:
         for bid, old in zip(l.box_ids, state.boxes):
             if isinstance(old, IceLoop):
                 continue
-            if (l.spots[bid][old]['room'] == state.room
-                    and (not walk.labels or (state.region is not None and walk.at(self.position(bid, old)) == state.region))):
+            if l.spots[bid][old]['room'] == state.room:
                 for row in self.pushes[bid]:
                     if row['from'] == old and self.enabled(state, row):
                         yield ('box', bid, old, row['to']) if 'to' in row else ('box-via', bid, row['via'], partners.get(row['via']))
@@ -493,6 +586,8 @@ class Ch2Model:
             if any(overlaps(c, l.objects[bid].get('size', 1) / 2, lo, hi)
                    for _, _, lo, hi, _ in self.colliders(state, rid, bid, center=old_center)):
                 return rejected('ExitBlocked', 'push destination occupied')
+            if not self.can_stand_to_push(state, bid, old_center, c - old_center):
+                return rejected('NoStandingRoom')
             state = self.place(state, bid, new)
             if self.slide:
                 state, slide_events = self.slide.after_push(state, bid, old, new)
@@ -518,6 +613,8 @@ class Ch2Model:
                 return rejected('DoesNotFit')
             if self.exit_blockers(state, b, bid):
                 return rejected('ExitBlocked')
+            if not self.can_stand_to_push(state, bid, c, source['normal']):
+                return rejected('NoStandingRoom')
             arrival = object_exit_position(source, target, crossing, l.objects[bid].get('size', 1))
             events.append(dict(box=bid, source=a, target=b, automatic=False, arrival=arrival.tolist()))
             slid = None

@@ -178,6 +178,29 @@ class Ch2TransferTests(unittest.TestCase):
         l = Level(raw, side)
         self.assertEqual(l.replay(l.initial(), ('box', 'box', 'start', 'occupied')).reason, 'ExitBlocked')
 
+    def test_push_away_from_wall_has_no_standing_room(self):
+        raw, side = wall_case()
+        entry = side['boxSpots']['box']
+        entry['spots']['inward'] = spot('A', [-2.25, .5, 2])
+        entry['pushes'] = [{'from': 'start', 'to': 'inward'}]
+        move = ('box', 'box', 'start', 'inward')
+        for x, reason in ((-3.49, 'NoStandingRoom'), (-2.75, None)):
+            with self.subTest(x=x):
+                entry['spots']['start']['center'][0] = x
+                l = Level(raw, side)
+                s = l.initial()
+                result = l.replay(s, move)
+                self.assertEqual(result.reason, reason)
+                if reason:
+                    self.assertEqual(result.state, s)
+                    self.assertNotIn(move, dict(l.moves(s)))
+
+    def test_push_through_door_requires_standing_room(self):
+        raw, side = wall_case()
+        raw['rooms'][0]['fixtures'] = [dict(id='screen', type='Block', center=[0, 1, 1], size=[2, 2, .4])]
+        l = Level(raw, side)
+        self.assertEqual(l.replay(l.initial(), ('box-via', 'box', 'a', 'b')).reason, 'NoStandingRoom')
+
     def test_exit_occupied_by_box_or_fixed_geometry(self):
         for blocker in ('box', 'fixture'):
             raw, side = wall_case()
