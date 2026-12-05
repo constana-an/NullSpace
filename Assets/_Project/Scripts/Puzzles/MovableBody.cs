@@ -79,6 +79,26 @@ namespace NullSpace.Puzzles
                 return false;
             }
         }
+        /// <summary>
+        /// Issue #74: any live box is sliding and <b>not</b> circling an ice loop. A box on a loop
+        /// (<see cref="OnLoop"/>) is a settled state — the player can re-route it out with CONNECT — so checkpoints
+        /// and the stuck hint wait only for off-loop slides.
+        /// </summary>
+        public static bool AnySlidingOffLoop
+        {
+            get
+            {
+                foreach (MovableBody body in s_All)
+                    if (body != null && body.IsSliding && !body.OnLoop) return true;
+                return false;
+            }
+        }
+        /// <summary>
+        /// Issue #74: the box is circling an ice loop — it crossed the same door sequence twice in a row at the same
+        /// speed (<see cref="MovableBodyMath.FindLoopPeriod"/>), so it keeps going until something changes. Cleared by
+        /// any connection change (the loop may be re-routed or sealed), a push, an obstacle, or the slide stopping.
+        /// </summary>
+        public bool OnLoop { get; private set; }
         /// <summary>The graph is only needed to find the containing room; the generator wires it.</summary>
         public RoomGraphManager Graph { get; set; }
         /// <summary>
@@ -110,6 +130,13 @@ namespace NullSpace.Puzzles
         int m_PushedFrame = -1;
         /// <summary>Ch6 §2.6: the push axis while <see cref="TryPush"/> tests door crossings (zero otherwise).</summary>
         Vector3 m_PushAxis;
+        // Issue #74: ice-loop detection. Crossings of the current slide, the recognised lap and its entry state.
+        const int MaxLoopHistory = 32;
+        readonly List<MovableBodyMath.LoopCrossing> m_LoopHistory = new List<MovableBodyMath.LoopCrossing>();
+        string m_LoopDoors;
+        Vector3 m_LoopEntryPosition, m_LoopEntryVelocity;
+        Quaternion m_LoopEntryRotation;
+        RoomShell m_LoopEntryRoom;
         Vector3 m_InitialPosition;
         Quaternion m_InitialRotation;
         readonly RaycastHit[] m_Hits = new RaycastHit[16];
@@ -168,6 +195,7 @@ namespace NullSpace.Puzzles
         {
             s_All.Remove(this);
             RotationPassengers.Unregister(this);
+            if (Graph != null && Graph.Graph != null) Graph.Graph.ConnectionsChanged -= OnConnectionsChanged;
         }
 
         // IRotationPassenger (SYS-12): the box in world space.
@@ -186,6 +214,14 @@ namespace NullSpace.Puzzles
             CaptureAuthored();
             UpdateRoom();
             if (HomeRoom == null) HomeRoom = Room;
+            // Issue #74: replace semantics can re-route or seal a loop door from anywhere; any link change ends OnLoop
+            // (a loop that survives is recognised again at its next crossings).
+            if (Graph != null && Graph.Graph != null) Graph.Graph.ConnectionsChanged += OnConnectionsChanged;
+        }
+
+        void OnConnectionsChanged(ConnectResult _)
+        {
+            if (OnLoop) SetOnLoop(false, "connect");
         }
 
         bool m_HasAuthored;
@@ -536,6 +572,7 @@ namespace NullSpace.Puzzles
             // Ch6 §2.5: Undo to "just pushed onto the ice" slides on from there.
             bool was = IsSliding;
             SlideVelocity = snapshot.SlideVelocity;
+            ClearLoop("restore"); // Issue #74: loop detection starts over from the restored slide
             if (was && !IsSliding) SlideStopped?.Invoke(this);
             else if (!was && IsSliding) SlideStarted?.Invoke(this);
             InStasis = false;
@@ -580,16 +617,120 @@ namespace NullSpace.Puzzles
             bool was = IsSliding;
             SlideVelocity = velocity;
             if (was) return;
+            m_LoopHistory.Clear(); // Issue #74: a fresh slide starts the loop watch over
             Debug.Log($"{PlaytestLog.Prefix} slide box={id} on=1 room={(Room != null ? Room.RoomId : "-")} speed={velocity.magnitude:F2}");
             SlideStarted?.Invoke(this);
         }
 
         void StopSlide()
         {
+            ClearLoop("stop"); // Issue #74: blocked, off the ice, stasis, reset, nudge, load — the loop ends here
             if (!IsSliding) return;
             SlideVelocity = Vector3.zero;
             Debug.Log($"{PlaytestLog.Prefix} slide box={id} on=0 room={(Room != null ? Room.RoomId : "-")}");
             SlideStopped?.Invoke(this);
+        }
+
+        // ------------------------------------------------------------------ Issue #74: ice loop
+
+        /// <summary>
+        /// ObjectTraversal reports every door the box goes through. While the box keeps sliding, the same lap of
+        /// crossings twice in a row puts it <see cref="OnLoop"/>; a crossing that breaks the pattern ends it.
+        /// </summary>
+        internal void NoteDoorCrossing(string source, string target)
+        {
+            if (!IsSliding)
+            {
+                m_LoopHistory.Clear();
+                return;
+            }
+            m_LoopHistory.Add(new MovableBodyMath.LoopCrossing(source, target, SlideVelocity.magnitude));
+            if (m_LoopHistory.Count > MaxLoopHistory) m_LoopHistory.RemoveRange(0, m_LoopHistory.Count - MaxLoopHistory);
+            int period = MovableBodyMath.FindLoopPeriod(m_LoopHistory);
+            if (period <= 0)
+            {
+                if (OnLoop) SetOnLoop(false, "pattern");
+                return;
+            }
+            // (Re)confirmed: the box just came out of the lap's last door — that is the loop's entry state.
+            var lap = new MovableBodyMath.LoopCrossing[period];
+            m_LoopHistory.CopyTo(m_LoopHistory.Count - period, lap, 0, period);
+            m_LoopDoors = MovableBodyMath.FormatLoopDoors(lap);
+            m_LoopEntryPosition = transform.position;
+            m_LoopEntryRotation = transform.rotation;
+            m_LoopEntryVelocity = SlideVelocity;
+            m_LoopEntryRoom = Room;
+            if (!OnLoop) SetOnLoop(true, null);
+        }
+
+        void SetOnLoop(bool value, string reason)
+        {
+            if (OnLoop == value) return;
+            OnLoop = value;
+            if (!value) m_LoopDoors = null;
+            Debug.Log($"{PlaytestLog.Prefix} loop box={id} on={(value ? 1 : 0)}" +
+                      (value ? $" doors={m_LoopDoors}" : $" reason={reason}"));
+        }
+
+        void ClearLoop(string reason)
+        {
+            m_LoopHistory.Clear();
+            SetOnLoop(false, reason);
+        }
+
+        /// <summary>Issue #74: where a looping box re-enters its lap, for a checkpoint ("on loop L").</summary>
+        public readonly struct LoopState
+        {
+            /// <summary>The lap's door pairs, "source&gt;target,source&gt;target".</summary>
+            public readonly string Doors;
+            public readonly Vector3 EntryPosition;
+            public readonly Quaternion EntryRotation;
+            /// <summary>The slide velocity that keeps the box on the loop.</summary>
+            public readonly Vector3 EntryVelocity;
+            public readonly string EntryRoomId;
+
+            internal LoopState(string doors, Vector3 position, Quaternion rotation, Vector3 velocity, string roomId)
+            {
+                Doors = doors;
+                EntryPosition = position;
+                EntryRotation = rotation;
+                EntryVelocity = velocity;
+                EntryRoomId = roomId;
+            }
+        }
+
+        /// <summary>The loop the box is circling (false when <see cref="OnLoop"/> is false).</summary>
+        public bool TryGetLoopState(out LoopState state)
+        {
+            state = default;
+            if (!OnLoop) return false;
+            state = new LoopState(m_LoopDoors, m_LoopEntryPosition, m_LoopEntryRotation, m_LoopEntryVelocity,
+                m_LoopEntryRoom != null ? m_LoopEntryRoom.RoomId : "");
+            return true;
+        }
+
+        /// <summary>
+        /// Issue #74 checkpoint load (<see cref="WorldSnapshot.Apply"/>): the box was saved circling a loop and
+        /// <see cref="PlaceSaved"/> put it back at the loop's entry point. Resume the lap at the saved velocity and
+        /// recognise the loop at once (the saved door pairs were validated against the restored graph).
+        /// </summary>
+        public void ResumeLoop(string doors, Vector3 velocity)
+        {
+            if (!MovableBodyMath.TryParseLoopDoors(doors, out (string source, string target)[] pairs) || pairs.Length == 0)
+                return; // the snapshot validated them; defensive
+            StartSlide(velocity);
+            m_LoopHistory.Clear();
+            foreach ((string source, string target) in pairs)
+            {
+                m_LoopHistory.Add(new MovableBodyMath.LoopCrossing(source, target, velocity.magnitude));
+                m_LoopHistory.Add(new MovableBodyMath.LoopCrossing(source, target, velocity.magnitude));
+            }
+            m_LoopDoors = doors;
+            m_LoopEntryPosition = transform.position;
+            m_LoopEntryRotation = transform.rotation;
+            m_LoopEntryVelocity = velocity;
+            m_LoopEntryRoom = Room;
+            SetOnLoop(true, null);
         }
 
         /// <summary>

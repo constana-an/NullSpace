@@ -297,7 +297,7 @@ namespace NullSpace.Puzzles
             || (m_Traversal != null && m_Traversal.IsTransitioning)
             || (m_Rotation != null && m_Rotation.Mode == RotateMode.Rotating)
             || m_Player.InStasis || !m_Player.IsGrounded || GamePause.IsPaused
-            || MovableBody.AnySliding // Ch6 §2.4: a box sliding on ice is not a settled state
+            || MovableBody.AnySlidingOffLoop // Ch6 §2.4 / Issue #74: an off-loop slide is not settled; a looping box is
             || FootprintSystem.AnyActive // Ch6 P2 §6.5: recording / replaying footprints
             || PlatformSystem.AnyMoving // Ch6 P2 §8.0.8: a platform off its stop is not a settled state
             || WaterSystem.AnyBusy; // Ch6 P2 §9.6: water moving, or the player being set back on dry ground
@@ -466,6 +466,8 @@ namespace NullSpace.Puzzles
                 if (body == null) continue;
                 RoomShell room = m_Graph.FindRoomContaining(body.transform.position, 0.6f);
                 world.BoxRooms.Add(room != null ? room.RoomId : null);
+                // Issue #74: a box circling an ice loop can be re-routed out of it (CONNECT on a loop door).
+                if (body.OnLoop && room != null) world.LoopBoxRooms.Add(room.RoomId);
             }
             return world;
         }

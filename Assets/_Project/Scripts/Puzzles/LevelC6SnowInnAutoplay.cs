@@ -90,7 +90,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Test aid: jump to act <paramref name="index"/>'s start through the same switch a door would queue.</summary>
-        IEnumerator SwitchTo(int index)
+        protected IEnumerator SwitchTo(int index)
         {
             string via = Acts.Layout.acts[index].startVia;
             if (!Check(m_Puzzle.RequestActSwitch(index, via), $"act switch to {index} accepted")) yield break;
@@ -175,6 +175,54 @@ namespace NullSpace.Puzzles
             if (!Check(InRoom("Room_UP") && Acts.CurrentId == "night", $"night, in the upper corridor (room {PlayerRoomId})")) yield break;
             if (!Check(water.IsFrozen(PoolB), "pool B is frozen")) yield break;
             if (!Check(box.Room != null && box.Room.RoomId == "Room_LANE", $"the box waits in the lane ({box.Room?.RoomId})")) yield break;
+
+            yield return A2BoxToCourtyard();
+            if (Passed == false) yield break;
+
+            Step("9. CONNECT the front -> BATHG_01, push the box east into the bath gate's tray");
+            yield return Nav(W("Room_COURT", -2f, 0f, -7.5f), 0.2f);
+            if (Passed == false) yield break;
+            yield return ConnectFromAim("Socket_COURT_TFF", "Socket_BATHG_01");
+            if (Passed == false) yield break;
+            Vector3 boxAt = box.transform.position;
+            yield return Nav(new Vector3(boxAt.x - 0.95f, 0f, boxAt.z), 0.4f); // ice spur under the feet: close enough
+            if (Passed == false) yield break;
+            yield return PushUntilSliding(box, Vector3.right, 5f);
+            if (Passed == false) yield break;
+            yield return IceStop();
+            yield return Until(() => box.Room != null && box.Room.RoomId == "Room_BATHG" && !box.IsSliding && box.IsGrounded, 15f);
+            if (!Check(box.Room != null && box.Room.RoomId == "Room_BATHG" && !box.IsSliding,
+                    $"box at rest in the bath gate (room {box.Room?.RoomId}, at {box.transform.position})")) yield break;
+            yield return WaitForPower("Socket_BATHG_X", true);
+            if (Passed == false) yield break;
+
+            Step("10. Courtyard → upper corridor → pond → frozen pool → bath gate → BATHG_X (dawn)");
+            yield return Nav(W("Room_COURT", 4f, 0f, -8.5f), 0.3f);
+            if (Passed == false) yield break;
+            yield return Cross("Socket_COURT_S", "Room_UP");
+            if (Passed == false) yield break;
+            yield return Cross("Socket_UP_01", "Room_POND");
+            if (Passed == false) yield break;
+            yield return DownToIce();
+            if (Passed == false) yield break;
+            yield return Through(W("Room_POND", 10f, 0.9f, 2.5f), "Room_BATHG");
+            if (Passed == false) yield break;
+            yield return Nav(W("Room_BATHG", 3.0f, 0f, 2f), 0.3f);
+            if (Passed == false) yield break;
+            // Arriving through BATH_01 starts dawn: the act switch fades out and puts the player on cp_a3 (in the bath).
+            yield return Through(W("Room_BATHG", 8f, 0f, 2f), "Room_BATH", () => Acts.CurrentId == "dawn");
+            if (Passed == false) yield break;
+            yield return WaitActStart("dawn");
+        }
+
+        /// <summary>
+        /// Act 2 §3.1 steps 1-8: discover the bath gate, send the box through the flip room onto the courtyard's ice
+        /// lane, and come back through COURT_N to the front side (the box at rest on the lane, its loop entry). The
+        /// ice-loop line (Issue #74, Act2 §3.2) branches off from this state; the main line delivers directly (step 9).
+        /// </summary>
+        protected IEnumerator A2BoxToCourtyard()
+        {
+            MovableBody box = BoxBody;
 
             Step("1. Over the frozen pool to the bath gate (BATHG_01 discovered), and back");
             yield return Cross("Socket_UP_01", "Room_POND");
@@ -273,41 +321,6 @@ namespace NullSpace.Puzzles
             yield return Through(W("Room_COURT", -13f, 0f, 5f), "Room_COURT", () => m_Motor.FeetPosition.z < RoomPos("Room_COURT").z - 1f);
             if (Passed == false) yield break;
             yield return IceStop();
-
-            Step("9. CONNECT the front -> BATHG_01, push the box east into the bath gate's tray");
-            yield return Nav(W("Room_COURT", -2f, 0f, -7.5f), 0.2f);
-            if (Passed == false) yield break;
-            yield return ConnectFromAim("Socket_COURT_TFF", "Socket_BATHG_01");
-            if (Passed == false) yield break;
-            boxAt = box.transform.position;
-            yield return Nav(new Vector3(boxAt.x - 0.95f, 0f, boxAt.z), 0.4f); // ice spur under the feet: close enough
-            if (Passed == false) yield break;
-            yield return PushUntilSliding(box, Vector3.right, 5f);
-            if (Passed == false) yield break;
-            yield return IceStop();
-            yield return Until(() => box.Room != null && box.Room.RoomId == "Room_BATHG" && !box.IsSliding && box.IsGrounded, 15f);
-            if (!Check(box.Room != null && box.Room.RoomId == "Room_BATHG" && !box.IsSliding,
-                    $"box at rest in the bath gate (room {box.Room?.RoomId}, at {box.transform.position})")) yield break;
-            yield return WaitForPower("Socket_BATHG_X", true);
-            if (Passed == false) yield break;
-
-            Step("10. Courtyard → upper corridor → pond → frozen pool → bath gate → BATHG_X (dawn)");
-            yield return Nav(W("Room_COURT", 4f, 0f, -8.5f), 0.3f);
-            if (Passed == false) yield break;
-            yield return Cross("Socket_COURT_S", "Room_UP");
-            if (Passed == false) yield break;
-            yield return Cross("Socket_UP_01", "Room_POND");
-            if (Passed == false) yield break;
-            yield return DownToIce();
-            if (Passed == false) yield break;
-            yield return Through(W("Room_POND", 10f, 0.9f, 2.5f), "Room_BATHG");
-            if (Passed == false) yield break;
-            yield return Nav(W("Room_BATHG", 3.0f, 0f, 2f), 0.3f);
-            if (Passed == false) yield break;
-            // Arriving through BATH_01 starts dawn: the act switch fades out and puts the player on cp_a3 (in the bath).
-            yield return Through(W("Room_BATHG", 8f, 0f, 2f), "Room_BATH", () => Acts.CurrentId == "dawn");
-            if (Passed == false) yield break;
-            yield return WaitActStart("dawn");
         }
 
         // ------------------------------------------------------------------------------------------------- act 3
@@ -477,7 +490,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Walks to a point on ice: target speed falls off over 2.5 m, then brakes (input held, ice accel) to rest.</summary>
-        IEnumerator IceWalk(Vector3 target, float tolerance, float timeout = 12f)
+        protected IEnumerator IceWalk(Vector3 target, float tolerance, float timeout = 12f)
         {
             float end = Time.time + timeout;
             m_Camera.SetPitch(0f);
@@ -508,7 +521,7 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Pushes along <paramref name="axis"/> until the box slides on its own, then lets go and brakes.</summary>
-        IEnumerator PushUntilSliding(MovableBody box, Vector3 axis, float timeout)
+        protected IEnumerator PushUntilSliding(MovableBody box, Vector3 axis, float timeout)
         {
             float end = Time.time + timeout;
             m_Camera.SetPitch(0f);
