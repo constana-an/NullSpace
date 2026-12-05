@@ -81,7 +81,7 @@ def _thresholds_for_floor(room, c_local, sz_local):
     x0, x1 = c_local[0] - sz_local[0] * 0.5, c_local[0] + sz_local[0] * 0.5
     z0, z1 = c_local[2] - sz_local[2] * 0.5, c_local[2] + sz_local[2] * 0.5
     for door in room.doors:
-        if not door.upright_floor() or door.kind.lower() in ('cut', 'fold'):
+        if door.standing or not door.upright_floor() or door.kind.lower() in ('cut', 'fold'):
             continue
         side = door.wall
         n = np.array(NORMAL[side], float)

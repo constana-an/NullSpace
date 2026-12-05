@@ -21,6 +21,18 @@ def spot(rid, center, **extra):
 
 
 class Ch6SlideUnitTests(unittest.TestCase):
+    def test_floor_thresholds_skip_standing_door_faces(self):
+        from ch6_slide import _thresholds_for_floor
+        from physical_model import Room
+
+        raw = room('A', [door('east', 'East')], standingDoors=[
+            dict(id='panel', center=[0, 0, 0], facing='East', front={'socketId': 'front'},
+                 back={'socketId': 'back'}),
+        ])
+        patches = _thresholds_for_floor(Room(raw), [2, 0, 0], [4, 0, 2])
+        self.assertEqual(len(patches), 1)
+        self.assertGreater(patches[0][0][0], 4)
+
     def test_stop_equals_ice_edge_plus_box_length(self):
         # Ice spans x in [-1, 2], z in [-0.6, 0.6]; box size 1.0 pushed from (-2, 0.5, 0) to (-0.5, 0.5, 0)
         # has trailing edge reach x=2 when centre is x = 2 + 0.5 = 2.5 (1 m past leading edge at x=2).
