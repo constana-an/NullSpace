@@ -290,66 +290,67 @@
 
 | 变体 | 模型 | 近似 | 终点 |
 |---|---|---|---|
-| `box` | ch2 + 冰滑 + ROTATE | 庭池：冻住的 B 和浮台当作与甲板齐平的方块，`POND_UP / POND_E` 门槛 0.9（Issue #72，同第一幕）；中庭沿雪墙拆成两个房间（§6.4 #1）；冰环被当作拒绝（#75） | `Room_BATH` |
+| `box` | ch2 + 冰滑 + ROTATE | 冻住的 B 和高位浮台用固定方块表示，保留平台和门槛原高度。中庭保留一个房间，由雪墙划分南北可走区。 | `Room_BATH` |
 | `pond` | 第 6 章（高度） | 冻住的 B = 0.8 m 方块，浮台 = 只有一个停点的升降台 | `Room_BATHG` |
 | `shoji` | 第 6 章（障子） | 只有支线房间 + 二层回廊 | `Room_NOMON` |
 | `snow` | 第 6 章（雪斗） | 同上 | 阁楼平台 |
 
-### 6.1 主线（2026-12-02 运行）
+### 6.1 主线（2026-12-05 运行）
 
-```
--- BOX LINE
-solvable=True shortest=29 shortest-solutions=8
-  #1: traverse UP_01->POND_UP | traverse POND_E->BATHG_02 | traverse BATHG_02->POND_E | traverse POND_S->YARD_N
-      | traverse YARD_TFB->LANE_01 | box LANE_plate->LANE_e1 | box LANE_e1->LANE_door | box-via LANE_02->FLIP_01
-      | traverse LANE_01->YARD_TFB | traverse YARD_N->POND_S | traverse POND_UP->UP_01 | traverse UP_02->COURT_S
-      | connect COURT_TFF COURT_N | traverse COURT_TFF->COURT_N | traverse COURT_FL->FLIP_02
-      | box FLIP_arr->FLIP_w2 | box FLIP_w2->FLIP_w1 | box FLIP_w1->FLIP_mid | rotate FLIP X+ | box FLIP_mid->FLIP_mid_n
-      | rotate FLIP X- | traverse FLIP_02->COURT_FL | traverse COURT_N->COURT_TFF | connect COURT_TFF BATHG_01
-      | box COURT_lane->COURT_lane_e | traverse COURT_S->UP_02 | traverse UP_01->POND_UP | traverse POND_E->BATHG_02
-      | traverse BATHG_X->BATH_01
-  （8 条最短解里另有 connect COURT_W BATHG_01 + 往西推的版本）
-  death frontier: box-via LANE_02->FLIP_01（送进客房之后的某些错误状态）、box COURT_lane->东/西（= E2 / E3，雪地自由推箱没建模）
-ice loops met: 28; first: box COURT_lane->COURT_lane_e with COURT_TFF <-> COURT_W   ← 冰环确实存在（§3.2）
+全图搜索遍历 2,581 个状态，得到 4 条最短解，均为 25 步。§3.2 的路线单独重放通过，共 25 步，包含初始状态在内经过 26 个不同状态。
+
+```text
+traverse UP_01->POND_UP | traverse POND_S->YARD_N | traverse YARD_TFB->LANE_01
+| box LANE_plate->LANE_e1 | box LANE_e1->LANE_door | box-via LANE_02->FLIP_01
+| traverse LANE_01->YARD_TFB | traverse YARD_N->POND_S | traverse POND_UP->UP_01
+| traverse UP_02->COURT_S | connect COURT_TFF COURT_N | traverse COURT_TFF->COURT_N
+| traverse COURT_FL->FLIP_02 | rotate FLIP X+ | box FLIP_mid->FLIP_mid_n | rotate FLIP X-
+| traverse FLIP_02->COURT_FL | traverse COURT_N->COURT_TFF | connect COURT_TFF COURT_W
+| box COURT_lane->COURT_lane_e | traverse COURT_S->UP_02 | traverse UP_01->POND_UP
+| traverse POND_E->BATHG_02 | connect BATHG_01 COURT_TFF | traverse BATHG_X->BATH_01
 ```
 
-### 6.2 必需性（每行一次独立的 `--forbid`）
+第 20 步进环时尚未发现接收槽口。第 21–23 步箱子仍在环上，第 24 步改接后滑到压板，第 25 步穿浴场出口。回放用例见 `test_c6_snowinn_drafts.py`。禁用冰环后，直接送仍有 26 步解。与旧稿的 29 步相比，客房交货冰条已把箱子送到 `FLIP_mid`，省去三次手推。
+
+### 6.2 必需性（每行一次独立的 `--forbid`，用宽界）
 
 | 禁止 | 结果 | 说明 |
 |---|---|---|
-| `rotate` | 不可解 | 冰条不转到脚下，箱子出不了客房 |
-| `connect:COURT_TFF:COURT_N` | 不可解 | ⑤ L3：人只能靠孤门正面跨过雪墙（中庭拆成两个房间后，§6.4 #1） |
-| `box-via:FLIP_H` | 不可解 | 箱子必须从转过来的舱口出客房 |
-| `box-via:BATHG_01` | 不可解 | 必须送进接收槽 |
-| `connect:COURT_TFF:COURT_W` | **可解**，29 步 | 冰环不是必需的（§3.2、§9 问题 1） |
-| 支线入口 `UP_03 / UP_04` | 主线变体里根本没有支线房间，照样可解 | 主线不依赖支线 |
+| `rotate` | 不可解，993 个状态 | 冰条不转到脚下，箱子出不了客房 |
+| `connect:COURT_TFF:COURT_N` | 不可解，400 个状态 | ⑤ L3。雪墙分隔同一房间内的南北两侧，玩家要经孤门正面跨区 |
+| `box-via:FLIP_H` | 不可解，1,703 个状态 | 箱子必须从转过来的舱口出客房 |
+| `box-via:BATHG_01` | 不可解，2,431 个状态 | 必须送进接收槽 |
+| `connect:COURT_TFF:COURT_W` | **可解**，26 步，2,030 个状态 | 先到浴场发现接收槽口，之后直接送箱 |
+| 支线入口 `UP_03 / UP_04` | **可解**，25 步，2,581 个状态 | 主线变体没有支线房间 |
 
 ### 6.3 支线与庭池
 
-```
--- POND (night): gallery -> frozen B -> POND_E        solvable=True shortest=1
--- POND (B left as water): comparison                 solvable=True shortest=1
--- SIDE 无门之间 puzzle 1   solvable=True shortest=5
-   traverse UP_03->GUESTC_02 | lamp-take Lamp_GUESTC | lamp-set Lamp_GUESTC LS_GUESTC_E | connect GUESTC_01 NOMON_01 | traverse GUESTC_01->NOMON_01
--- forbid=lamp              solvable=False
--- SIDE 屋根裏 puzzle 1     solvable=True shortest=4
-   traverse UP_04->LOFT_02 | traverse LOFT_03->EAVES_02 | connect EAVES_01 LOFT_01 | traverse EAVES_01->LOFT_01
--- forbid=connect           solvable=False
-```
+| 变体 | 最短步数 | 状态数 |
+|---|---:|---:|
+| 庭池，B 结冰 | 1 | 2 |
+| 庭池，B 仍为水 | 1 | 2 |
+| 无门之间，谜题 1–3 | 13 | 79,131 |
+| 屋根裏，谜题 1 | 4 | 8 |
+| 屋根裏，升降台 A | 1 | 2 |
+| 屋根裏，从物置层架经 `ATTIC_03` 到升降台 B | 2 | 12 |
 
-庭池那两行说明：求解器**忽略水平间距**（`ch6_water.py` 文件头），白天的 B 水面和夜里的冰面它分不出来。按几何算：从东甲板边缘到 `POND_E` 门洞还有 0.9 m 水面，从浮台边缘有 2.2 m，跳得过去（跳跃水平距离约 3.8 m）。所以**结冰的 B 是近路，不是锁**，和 v0.2「成了去中庭的近路」一致；`POND_E` 白天没有伙伴，跳进去也只是撞上实心的雨户。
+无门之间禁用 `lamp`、`lamp:LS_GUESTC_E`、`lamp:LS_GUESTD_E` 或 `lamp:LS_GUESTE_E` 时均不可解，分别探索 3、9、78、18,578 个状态。禁用 `lamp:LS_GUESTD_N` 仍可解，13 步、71,652 个状态。
+
+屋根裏分别禁用 `connect`、`connect:ATTIC_02`、`connect:UPPER_02` 时，三个对应变体均不可解，分别探索 6、1、6 个状态。B 的证明从已借 A 上到的物置层架出发，先穿 `ATTIC_03`，再向 B 的雪斗送雪。
+
+庭池的两种水面得到相同步数。求解器**忽略水平间距**（`ch6_water.py` 文件头），白天的 B 水面和夜里的冰面它分不出来。按几何算：从东甲板边缘到 `POND_E` 门洞还有 0.9 m 水面，从浮台边缘有 2.2 m，跳得过去（跳跃水平距离约 3.8 m）。所以**结冰的 B 是近路，不是锁**，和 v0.2「成了去中庭的近路」一致；`POND_E` 白天没有伙伴，跳进去也只是撞上实心的雨户。
 
 ### 6.4 草案发现的问题
 
 | # | 问题 | 处理 |
 |---|---|---|
-| 1 | **ch2 模型把一个房间当成一整块能走的地面**：2.6 m 雪墙不分隔中庭，求解器里人从 `COURT_S` 直接走到 `COURT_FL`，⑤ L3 被绕开 | 草案把中庭沿雪墙拆成两个房间（`Room_COURT` 南半 + `Room_COURTN` 北半），正面 ↔ `COURT_N` 变成跨房间连接，对人来说是同一次穿越。拆开后 `COURT_N` 不再随南半边自动发现，草案给它标 `discovered: true`（真关卡里同房间自动发现）。关卡 JSON 仍是一个房间。求解器要加「房间内的可走区块」（第 4 章大关已有类似需求）。新问题，建议记 Issue |
-| 2 | **门槛 0.05 m 的门，箱子在求解器里过不去**：`FLIP_H` 照原型 `offsetZ 2.75` 放时，姿态 1 门槛 0.15，改 2.85 后 0.05，箱子都停在墙前。运行时 `MaxStepOver` = 0.1，0.05 能跨，求解器的碰撞没有这条 | 草案用 `offsetZ 2.9`（门洞底边贴地、舱口贴着墙）。要核实：(a) 校验允不允许舱口贴墙（门框不出板）；(b) 求解器碰撞补上 ≤ 0.1 m 的唇。新问题，建议记 Issue |
-| 3 | 冰环 → `ValueError`（Issue #75） | 草案本地把它当作拒绝并计数。只证明了不用环的路线（§3.1） |
+| 1 | **ch2 模型把一个房间当成一整块能走的地面**：2.6 m 雪墙不分隔中庭，求解器里人从 `COURT_S` 直接走到 `COURT_FL`，⑤ L3 被绕开 | #76 已修。中庭保留一个房间，雪墙分隔两侧。两边的门随房间发现，穿门时按出口更新玩家所在区。 |
+| 2 | **门槛 0.05 m 的门，箱子在求解器里过不去**：`FLIP_H` 照原型 `offsetZ 2.75` 放时，姿态 1 门槛 0.15，改 2.85 后 0.05，箱子都停在墙前。运行时 `MaxStepOver` = 0.1，0.05 能跨，求解器的碰撞没有这条 | #77 已修。离线校验拒绝默认门框配 2.9 m 偏移。证明用 2.85 m 偏移配 0.05 m 门框，箱子能跨过旋转后的 0.05 m 门槛。 |
+| 3 | 冰环 → `ValueError`（Issue #75） | #75 已修。循环滑行作为箱位，改接环上的门时继续结算滑行。§6.1 已重放 §3.2。 |
 | 4 | 箱子从冰坡滑上冰道时，路沿必须让它停在冰道正中（z = −5）。第一版路沿让箱子停在 z = −4.9，结果到了接收槽也偏 0.1，求解器认成「未声明的箱位」（不在压板上） | 路沿内侧面放在 z = −4.5。实际关卡里偏 0.1 不影响压板（内径 1.6），但求解器的箱位要对齐 |
 | 5 | 夜表里第一幕的红门（`HALL_02 / YARD_W / YARD_E`）断开，但仍在区域 `A2` 里 | 草案为控制状态数把它们去掉了。真关卡里它们还在：要么换时段把它们 `enabled: false`（夜里雪封），要么证明它们不产生新路线。建议前者 |
 | 7 | 第二版求解器里，人从 `COURT_SB` 走进 `FLIP_H`（姿态 0 是天花板舱口），掉进客房，绕开了 ⑤ L3（`forbid connect:COURT_TFF:COURT_N` 仍可解） | `FLIP_H` 改成 `ObjectOnly`。之后人只能从北半边进出客房 |
-| 6 | 墙面冰在旋转后变成地面时，C# 和求解器都**不给它补门槛冰**（`IceFloorLayout.Thresholds` 只处理 `Floor` 面） | 本稿的冰条通向的是**舱口**变成的墙门（门洞贴地），不需要门槛冰也滑得进去（求解器已验证）。以后如果要让墙面冰通向墙门，要补这条 |
+| 6 | 墙面冰在旋转后变成地面时，C# 和求解器都**不给它补门槛冰**（`IceFloorLayout.Thresholds` 只处理 `Floor` 面） | 旋转后箱子可跨过舱口的 0.05 m 门槛，单测和主线重放均已验证。以后如果要让墙面冰通向墙门，要补这条。 |
 
 ---
 
