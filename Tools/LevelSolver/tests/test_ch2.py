@@ -64,6 +64,24 @@ def nudge_case(size=1):
 
 
 class Ch2TransferTests(unittest.TestCase):
+    def test_snow_wall_splits_player_region_but_not_door_discovery(self):
+        a = room('A', [door('north', kind='Reconfigurable'), door('goal', 'East', offset=2)],
+                 standingDoors=[dict(id='panel', center=[0, 0, -2], facing='South',
+                                     front={'socketId': 'front', 'kind': 'Reconfigurable'},
+                                     back={'socketId': 'back'})],
+                 fixtures=[dict(id='wall', type='Block', center=[0, 1.3, 0], size=[8, 2.6, 1])])
+        raw = layout([a, room('B', [door('b', 'West')], x=20)], [('goal', 'b')])
+        raw['playerSpawn']['position'] = [0, 0, -3]
+        side = dict(model='ch2', boxSpots={})
+        level = Level(raw, side)
+        self.assertIn('north', level.initial().discovered)
+        self.assertFalse(analyze(level, forbid='connect:front:north')['solvable'])
+        self.assertEqual(analyze(level)['shortest_length'], 3)
+        for width, height in ((6, 2.6), (8, 1.0)):
+            with self.subTest(width=width, height=height):
+                a['fixtures'][0].update(center=[0, height / 2, 0], size=[width, height, 1])
+                self.assertEqual(analyze(Level(raw, side), forbid='connect')['shortest_length'], 1)
+
     def test_high_wall_door_requires_reachable_surface_at_opening(self):
         raw = layout([room('A', [door('a', elevation=2.5)], fixtures=[
             dict(type='Block', id='first', center=[0, .625, 0], size=[2, 1.25, 2]),

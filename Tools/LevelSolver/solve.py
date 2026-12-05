@@ -652,7 +652,7 @@ class Level:
         if self.ch2:
             from ch2_model import Ch2State
             state = Ch2State(*state, tuple(frozenset() for _ in self.box_ids), self.ch2.player_start)
-            state = self.ch2.settle(state, [])
+            state = self.ch2.initial(state)
         if self.ch5:
             state = self.ch5.initial(state)
             if self.scope_latched:
@@ -1088,6 +1088,8 @@ def state_json(state):
         result.update(time=state.time, stars=sorted(state.stars), latched=sorted(state.latched))
     if hasattr(state, 'disarmed'):
         result.update(disarmed=[sorted(s) for s in state.disarmed], player=state.player)
+        if state.region is not None:
+            result['region'] = state.region
     if hasattr(state, 'melted'):
         result['melted'] = sorted(state.melted)
     return result
