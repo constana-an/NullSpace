@@ -19,7 +19,7 @@ Zone content (this module):
     zone_a_proof.py), and after it the player needs a permanent way into 503: the partition cut.
   * 503's corridor-side window is lowered (sill 1.0) so the low panel and the floor cut can be seen (and the low panel
     discovered) from G5 before entering 503.
-  * 504 storeroom: a stack of crates (scenery). T5: washroom (scenery). 501: start classroom (empty).
+  * T5: washroom (scenery). 501: start classroom (empty). (504, the storeroom, moved to zone R: zone_r.py.)
   * Hints: FoldPanelSpotted -> Fold, CutLineSpotted -> Cut (zone A is where both verbs are first met).
 
 Exit condition (solve.py): --zone A --zone-exit Socket_503_cF --zone-goal-light Socket_503_cF, with the aim rules
@@ -68,7 +68,5 @@ def apply(z):
     # ... and the matching pane in G5's south wall (the two walls touch; gaze needs glass in both).
     g5 = z.room('G5')
     z.window('G5', 'South', 17.0 + 2.0 - g5['position']['x'], 1.0, 2.4, 1.6)
-    z.fixture('504', {'id': 'Crates_504', 'type': 'Block', 'look': 'crates',
-                      'center': {'x': 2.6, 'y': 0.6, 'z': -2.6}, 'size': {'x': 2.0, 'y': 1.2, 'z': 2.0}})
     z.hint('FoldPanelSpotted', 'Fold')
     z.hint('CutLineSpotted', 'Cut')

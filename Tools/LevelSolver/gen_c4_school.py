@@ -36,6 +36,7 @@ from c4_school.common import (T, PITCH, H, H5, BAY, CLASS, BAYS, BLOCK_W, BLOCK_
                               split_window, Level)
 from c4_school import load_all  # noqa: E402
 from c4_school import furniture  # noqa: E402
+from c4_school import sixth_floor as SIX  # noqa: E402
 from c4_school.context import ZoneContext, snapshot, check_zone  # noqa: E402
 
 
@@ -107,13 +108,16 @@ def trunk():
 
 # ------------------------------------------------------------------ the building
 ZONES = [  # JSON order = progress-lamp order (light order first; D never receives light)
-    ('A', ['501', '502', '503', '504', 'G5', 'T5']),
+    ('A', ['501', '502', '503', 'G5', 'T5']),
     ('B', ['401', '402', '403', '404', 'G4', 'T4']),
     ('E', ['301', '302', '303', '304', 'G3', 'T3', 'BR3', 'N3G', 'N301', 'N302']),
     ('C', ['LT', 'LT1', 'LT2', '201', '202', '203', 'G2']),
     ('L', ['LOBBY', '101', '102', '103', 'G1', 'GATE', 'YARD']),
     ('D', ['SHAFT', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5']),
+    ('R', ['504', '601']),                          # impossible spaces #12 + #8: the sixth floor (c4_school/sixth_floor.py)
+    ('S', ['H6', '602', '603', '604']),             # impossible spaces #17: the sun disagrees
 ]
+DARK_ZONES = ('D', 'R', 'S')    # no progress lamp: the shaft never receives light, R / S are not on the sun's route
 
 # Display names (Chinese / English) for the master doc, the diagrams and later nameKeys (not written to the JSON yet:
 # nameKeys must exist in Resources/UiStrings.json with CJK font coverage, which is the UI line's job).
@@ -132,12 +136,15 @@ DISPLAY = {
     'LOBBY': ('大厅', 'Main Hall'), '101': ('传达室', 'Porter\'s Room'), '102': ('高一(4)班', 'Class 10-4'),
     '103': ('高一(5)班', 'Class 10-5'), 'G1': ('一楼外廊', '1F Gallery'), 'GATE': ('门廊', 'Porch'),
     'YARD': ('操场', 'Playground'),
+    '601': ('六楼', '6th Floor'), 'H6': ('六楼走廊', '6F Corridor'), '602': ('602', 'Room 602'),
+    '603': ('603', 'Room 603'), '604': ('604', 'Room 604'),
     'SHAFT': ('竖井', 'Shaft'), 'Q1': ('一楼前室', '1F Landing'), 'Q2': ('二楼前室', '2F Landing'),
     'Q3': ('三楼前室', '3F Landing'), 'Q4': ('四楼前室', '4F Landing'), 'Q5': ('五楼前室', '5F Landing'),
 }
 ZONE_NAMES = {
     'A': ('五楼', '5th Floor'), 'B': ('四楼实验室', '4th Floor Labs'), 'E': ('三楼与北楼', '3rd Floor & North Wing'),
     'C': ('阶梯教室', 'Lecture Theatre'), 'L': ('大厅', 'Main Hall'), 'D': ('竖井', 'Shaft'),
+    'R': ('六楼', '6th Floor'), 'S': ('六楼走廊', '6th Floor Corridor'),
 }
 
 # Trunk sockets: interface doors even though both ends lie in one zone (their links are zone content).
@@ -165,6 +172,9 @@ def build():
         L.room(f'G{k}', (GAL_X, y, GAL_Z), (glen, h, GAL_D))
         # generic classroom doorways (open); zones lock / change them in their modules (z.lock)
         for i in range(n_bays):
+            if (k, i) == (5, 3):    # 504 is zone R: across zones the doorway becomes a linked Fixed pair
+                L.fixed_pair('504', 'North', CLASS_DOOR_X, 'G5', 'South', BAYS[3] + CLASS_DOOR_X - GAL_X, 'n', 's4')
+                continue
             L.doorway(f'{k}0{i + 1}', 'North', CLASS_DOOR_X, f'G{k}', 'South', BAYS[i] + CLASS_DOOR_X - GAL_X,
                       tag_a='n', tag_b=f's{i + 1}')
 
@@ -188,8 +198,15 @@ def build():
         b = L.add_door(f'Q{k}', door(S(f'Q{k}', 's'), 'South', -0.75, 'Fixed'))
         L.link(a, b)
         # Cross-zone link to the storey's gallery (Fixed: the only legal kind across zones).
-        ga = {'elevation': 1.5} if k == 5 else None
-        L.fixed_pair(f'Q{k}', 'East', 0.0, f'G{k}', 'West', 0.0, 'e', 'w', extra_b=ga)
+        # 1F / 2F (the way on to zones C and L) are powered by the sunny twin's sensor (zone S, impossible spaces #17).
+        off = {'powered': False} if k in (1, 2) else None
+        ga = {'elevation': 1.5} if k == 5 else off
+        L.fixed_pair(f'Q{k}', 'East', 0.0, f'G{k}', 'West', 0.0, 'e', 'w', extra_a=off, extra_b=ga)
+    # Q5 stands 1.5 m above the fifth storey: drawn on it (else the plan counts a storey of its own at y 17.5).
+    L.rooms['Q5']['planOffset'] = V(0.0, -1.5, 0.0)
+
+    # ---------------- the sixth floor (zones R, S): rooms in copy space, interface doors (c4_school/sixth_floor.py)
+    sixth_floor(L)
 
     # ---------------- trunk openings (their initial links are zone content: stubs A1 / B1 in zone_a / zone_b)
     sky = tr['sky']
@@ -316,6 +333,8 @@ def build():
         'C': [cp('cp_c', 'G2', 26.75 - GAL_X, 0.0, yaw=180)],
         'L': [cp('cp_l', 'LOBBY', -4.0, 5.5, yaw=90)],
         'D': [cp('cp_d', 'Q4', 0.5, 0.0, 2.5, 2.0, yaw=90)],
+        'R': [cp('cp_r', '601', SIX.DOOR601, 1.75, 2.5, 2.0, yaw=180)],
+        'S': [cp('cp_s', 'H6', -8.0, 0.0, 2.5, 2.0, yaw=90)],
     }
     # ---------------- school furniture (课桌椅, 讲台, 讲桌, lab benches, cabinets): c4_school/furniture.py, after every
     # door / window / fixture exists (its keep-outs are derived from them). Spawn = (room, room-local x, z).
@@ -323,7 +342,7 @@ def build():
 
     zones = [{'id': z, 'rooms': [RID(r) for r in zone_rooms[z]], 'maxActiveFolds': 1, 'checkpoints': checkpoints[z]}
              for z, _ in ZONES]
-    lit_zones = [z for z, _ in ZONES if z != 'D']           # the shaft never receives light: its lamp would never light
+    lit_zones = [z for z, _ in ZONES if z not in DARK_ZONES]   # the shaft never receives light: its lamp would never light
     lamps = [{'roomId': RID(f'Q{k}'), 'face': 'West', 'center': V(-2.0, 2.6, 0.0), 'zones': lit_zones} for k in range(1, 6)]
     lamps.append({'roomId': RID('LOBBY'), 'face': 'South', 'center': V(0.0, 3.2, -ld / 2), 'zones': lit_zones})
 
@@ -402,6 +421,41 @@ def yard_room(L, gate_x):
 
 
 NG_X = (4.25 + 29.75) / 2   # north gallery centre x
+
+
+def sixth_floor(L):
+    """Room boxes, apertures and cross-zone doors of zones R and S (their content: zone_r.py, zone_s.py)."""
+    def drawn_offset(r, short):
+        r['planOffset'] = V(*SIX.plan_offset(short))
+
+    # 601: a classroom on the roof over 504. Windows south (the yard, one storey further down) and west (along the roof).
+    r = L.room('601', SIX.P601, SIX.SIZE601)
+    for off in (-2.0, 2.0):
+        r['windows'].append(window('South', off, 0.9, 3.0, H - 1.5))
+    r['windows'].append(window('West', 0.0, 0.9, 3.0, H - 1.5))
+    r['apertures'].append({'id': 'Sky_601', 'wall': 'Ceiling', 'offset': SIX.SKY601[0], 'offsetZ': SIX.SKY601[1],
+                           'size': 0.6})
+    drawn_offset(r, '601')
+    # the shaft's far end (its JSON ceiling, a wall for gravity -X) opens onto 601: the stair that goes one floor too far
+    a = L.add_door('SHAFT', door(S('SHAFT', '6'), 'Ceiling', -0.7, 'Fixed', up='East'))
+    b = L.add_door('601', door(S('601', 'n'), 'North', SIX.DOOR601, 'Fixed'))
+    L.link(a, b)
+
+    # H6: the sixth-floor corridor; three doors on its south side lead into the twins (zone S content)
+    h = L.room('H6', SIX.PH6, SIX.SIZEH6)
+    for off in (-6.0, 0.0, 6.0):
+        h['windows'].append(window('North', off, 2.0, 3.0, 1.2))
+    drawn_offset(h, 'H6')
+    L.fixed_pair('504', 'East', SIX.DOOR504E, 'H6', 'West', 0.0, 'e', 'w',
+                 extra_a={'powered': False}, extra_b={'powered': False})
+    L.fixed_pair('H6', 'East', 0.0, 'Q5', 'North', 0.0, 'x', 'n',
+                 extra_a={'powered': False}, extra_b={'powered': False})
+    for short, (facing, _y) in SIX.TWINS.items():
+        t = L.room(short, SIX.physical(short), SIX.TWIN_SIZE)
+        t['apertures'].append({'id': f'Vent_{short}', 'wall': SIX.twin_wall(short, 'South'),
+                               'offset': SIX.twin_offset(short, 'South', SIX.T_VENT[0]), 'elevation': SIX.T_VENT[1],
+                               'size': SIX.VENT})
+        drawn_offset(t, short)
 
 
 def door_spans(room, wall):

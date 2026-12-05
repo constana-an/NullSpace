@@ -1,0 +1,67 @@
+{
+ "levelId": "Level_C4_School",
+ "roomId": "Room_601",
+ "hash": "56aba3f8b504853724e853b61980d82af37bdd339f3e473429561be411c68bc3",
+ "styleVersion": "school-compiled-1",
+ "scriptVersion": "ad0e4bdbe6de6f5dfd6f2acfcd94d1563294489f48c8e9d1b17c5000315ccae0",
+ "lightmap": 512,
+ "texelsPerMetre": 19.9,
+ "triangles": 48503,
+ "partTriangles": {
+  "shell": 1222,
+  "props": 19620,
+  "furniture": 12552,
+  "glow": 128,
+  "decal": 14981
+ },
+ "floor": 5,
+ "dadoSet": "A",
+ "windows": [
+  {
+   "name": "Window_South_-2",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_South_2",
+   "look": "glazed"
+  },
+  {
+   "name": "Window_West_0",
+   "look": "glazed"
+  }
+ ],
+ "furniture": [
+  "SchoolLectern_601_W01",
+  "SchoolDesk_601_E01",
+  "SchoolDesk_601_E02",
+  "SchoolDesk_601_E03",
+  "SchoolDesk_601_E04",
+  "SchoolDesk_601_E05",
+  "SchoolDesk_601_E06"
+ ],
+ "lamps": 4,
+ "blackboard": "E",
+ "kind": "classroom",
+ "backBoard": null,
+ "plaque": null,
+ "banner": "W",
+ "motto": {
+  "text": "止於至善",
+  "source": "SEU_Motto/motto_horizontal.svg",
+  "paths": 17,
+  "width": 1.11
+ },
+ "furnitureFacingFallback": [],
+ "openings": [
+  "Socket_601_n",
+  "Socket_601_rF"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 3.5,
+  "z": 8.0
+ },
+ "samples": 4096,
+ "bakeSeconds": 95.1,
+ "totalSeconds": 103.2
+}

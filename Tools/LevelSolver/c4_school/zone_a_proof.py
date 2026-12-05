@@ -35,7 +35,7 @@ from physical_model import LevelModel  # noqa: E402
 
 ROOT = HERE.parent.parent.parent
 LEVEL = ROOT / 'Assets/_Project/Data/Levels/Level_C4_School.json'
-ZONE_ROOMS = ('Room_501', 'Room_502', 'Room_503', 'Room_504', 'Room_G5', 'Room_T5')
+ZONE_ROOMS = ('Room_501', 'Room_502', 'Room_503', 'Room_G5', 'Room_T5')
 AIM_MARGIN = 0.3                    # SocketAim.AimMargin
 RANGE = {'fold': 20.0, 'cut': 3.0}  # FoldController.AimRange, CutInteraction.MaxDistance
 RADIUS, HEIGHT, EYE, JUMP = 0.35, 1.8, 1.65, 1.1

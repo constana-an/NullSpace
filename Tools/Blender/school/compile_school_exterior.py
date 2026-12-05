@@ -318,6 +318,49 @@ def main_block(near, fine, level, rooms):
     return n
 
 
+STEEL = rgbk("#C7CCCF")                           # stainless water tanks
+SOLAR = rgbk("#2E3F4C")                           # evacuated-tube panels (dark blue-grey glass)
+TANK_W = rgbk("#E6E2D8")                          # painted heater tanks / bulkhead
+ROOF_TOP = 20.25                                  # roof slab top of the classroom range (Blender z)
+NOT_601 = ((21.0, 30.0), (-4.5, 4.5))             # impossible spaces #12: in the copy, 601 stands here; keep it empty
+
+
+def roof_dressing(near, fine, rooms):
+    """What a real school roof carries, so that 601's windows (impossible spaces #12, a storey above this roof in the
+    copy) look down on *our own* roof: a stair bulkhead, a pair of water tanks on plinths, three solar water heaters,
+    an aerial and vent stacks. Nothing over 601's footprint (NOT_601) nor on the sun's way into 502's skylight (the
+    beam rises south-west from x 11.75, y -3.1)."""
+    z0 = ROOF_TOP
+    n = 0
+    for (x0, x1), (y0, y1) in [((-3.6, -0.6), (4.6, 7.3))]:          # stair bulkhead over the west end of G5
+        n += bx(near, (x0, y0, z0), (x1, y1, z0 + 2.6), "plaster", rooms)
+        n += bx(near, (x0 - 0.1, y0 - 0.1, z0 + 2.6), (x1 + 0.1, y1 + 0.1, z0 + 2.75), "coping", rooms)
+        fine.quad((x0 + 0.9, y0 - 0.01, z0), (1.0, 0, 0), (0, 0, 2.05), DOOR_DARK, (0, -1, 0))
+    for y in (3.6, 5.6):                                             # water tanks: plinths + horizontal steel drums
+        for x in (1.2, 4.4):
+            n += bx(near, (x - 0.25, y - 0.6, z0), (x + 0.25, y + 0.6, z0 + 0.45), "coping", rooms)
+        M.cyl(fine, M.Xf((0.6, y, z0 + 1.2)), (0, 0, 0), (4.4, 0, 0), 0.72, STEEL, seg=16, ring=0.6)
+        for x in (1.6, 2.8, 4.0):                                    # hoops
+            M.cyl(fine, M.Xf((x, y, z0 + 1.2)), (0, 0, 0), (0.06, 0, 0), 0.75, JOINT, seg=16, ring=0.03)
+    for x0 in (13.0, 15.6, 18.2):                                    # solar water heaters facing south, tilted 40 deg
+        c, s_ = math.cos(math.radians(40)), math.sin(math.radians(40))
+        base = M.Xf((x0, -0.2, z0 + 0.35), (1, 0, 0), (0, c, s_), (0, -s_, c))
+        M.rbox(fine, base, (0.0, 0.0, 0.0), (2.0, 1.7, 0.06), SOLAR, r=0.0)
+        for i in range(12):                                          # tube ribs
+            M.rbox(fine, base, (0.08 + i * 0.16, 0.0, 0.06), (0.12 + i * 0.16, 1.7, 0.08), GLASS, r=0.0)
+        top = base.P((0.0, 1.7, 0.0))
+        M.cyl(fine, M.Xf((x0 - 0.05, top[1] + 0.15, top[2] + 0.15)), (0, 0, 0), (2.1, 0, 0), 0.22, TANK_W, seg=12, ring=0.4)
+        for dx in (0.15, 1.85):                                      # legs
+            M.rbox(fine, M.Xf((x0 + dx, 0.0, z0)), (-0.03, -0.25, 0.0), (0.03, 1.55, 0.35 + 1.1), JOINT, r=0.0)
+    M.cyl(fine, M.Xf((6.5, 6.9, z0)), (0, 0, 0), (0, 0, 4.2), 0.05, POLE, seg=6, ring=2.0)     # aerial mast
+    for dz in (3.2, 3.7):
+        M.cyl(fine, M.Xf((6.0, 6.9, z0 + dz)), (0, 0, 0), (1.0, 0, 0), 0.015, POLE, seg=4, ring=2.0)
+    for x in (9.2, 16.8, 19.6):                                      # vent stacks along the north edge
+        n += bx(near, (x - 0.3, 6.4, z0), (x + 0.3, 7.0, z0 + 0.9), "plaster", rooms)
+        n += bx(near, (x - 0.38, 6.32, z0 + 0.9), (x + 0.38, 7.08, z0 + 1.0), "coping", rooms)
+    return n
+
+
 def bridge(near, fine, rooms):
     """Under and behind the third-floor bridge: two pairs of columns with a beam, and the expansion joint between
     the bridge's end and the north wing (a 0.5 m gap in the level data) closed by a metal sleeve."""
@@ -748,6 +791,7 @@ def main():
     ground(near, far, rooms, sun_to)
     wings = north_wing(near, fine, rooms)
     bands = main_block(near, fine, level, rooms)
+    roof_dressing(near, fine, rooms)
     bridge(near, fine, rooms)
     courtyard(near, fine, rooms, random.Random(9))
     bike_shed(fine)

@@ -23,7 +23,8 @@ from solve import Level, analyze  # noqa: E402
 SHAFT_DOORS = {'Socket_SHAFT_q3': ('North', 'Fixed'), 'Socket_SHAFT_q4': ('North', 'Fixed'),
                'Socket_SHAFT_q5': ('North', 'Fixed'), 'Socket_SHAFT_r1': ('South', 'Reconfigurable'),
                'Socket_SHAFT_r2': ('South', 'Reconfigurable'), 'Socket_SHAFT_c1': ('East', 'Reconfigurable'),
-               'Socket_SHAFT_c2': ('East', 'Reconfigurable')}
+               'Socket_SHAFT_c2': ('East', 'Reconfigurable'),
+               'Socket_SHAFT_6': ('Ceiling', 'Fixed')}     # the far end: onto the sixth floor (zone R, impossible spaces #12)
 
 
 def scope(goal):
@@ -147,7 +148,9 @@ class ZoneDTests(unittest.TestCase):
                 self.assertEqual(r['dead_state_count'], 0)
                 self.assertEqual(r['dead_without_zone_reset_count'], 0)
                 self.assertEqual([f['flags'] for f in r['manual_review']], [[], []], 'seamless: no gravity-first')
-                self.assertEqual(r['warnings'], [])
+                # the 1F / 2F landing doors and Q5's north door are powered by zone S (the sixth floor's sunny twin)
+                self.assertEqual(r['warnings'], ["zone D: sockets powered from outside the zone and not named by --assume "
+                                                 "are treated as unpowered: ['Socket_Q1_e', 'Socket_Q2_e', 'Socket_Q5_n']"])
 
     def test_necessity(self):
         for goal in ('Room_Q1', 'Room_Q2'):

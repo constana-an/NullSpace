@@ -11,7 +11,9 @@ namespace NullSpace.Puzzles
 {
     /// <summary>
     /// Chapter 4 "the school" (Level_C4_School_v0.3 §1.3): the main solution zone by zone, A (fifth floor) → B (labs)
-    /// → D (shaft) → E (third floor and north wing) → D → C (lecture cube) → L (lobby). The rooms are furnished, so
+    /// → D (shaft) → E (third floor and north wing) → R (the sixth floor: up the shaft one floor too far, back down to
+    /// the storeroom, light through 601's floor) → S (the twin classrooms: the one the sun shines into) → D → C (lecture
+    /// cube) → L (lobby). Impossible spaces #12 / #8 / #17: Impossible_Spaces_v0.1.md §11. The rooms are furnished, so
     /// walking inside a room goes through <see cref="Nav"/> (a grid search over the real colliders) instead of straight
     /// lines. <see cref="StopAfter"/> ends the run with a PASS after that zone (zone tests, captures).
     /// </summary>
@@ -20,7 +22,7 @@ namespace NullSpace.Puzzles
         public const string Id = "Level_C4_School";
         public override string LevelId => Id;
 
-        /// <summary>"A", "B", "D4", "E", "D2", "C" or null (= to the exit).</summary>
+        /// <summary>"A", "B", "E", "R", "S", "D", "C" or null (= to the exit).</summary>
         public string StopAfter { get; set; }
         /// <summary>Zone A by the line the design teaches (Zone_A §3): fold the low pair to walk into 503, find the high
         /// panel cannot be aimed from there, cut the partition from 503's side, go back and fold the high pair.</summary>
@@ -40,7 +42,7 @@ namespace NullSpace.Puzzles
         protected override IEnumerator Run()
         {
             foreach ((string zone, Func<IEnumerator> steps) in new (string, Func<IEnumerator>)[]
-                     { ("A", ZoneA), ("B", ZoneB), ("E", ZoneE), ("D", ZoneD), ("C", ZoneC), ("L", ZoneL) })
+                     { ("A", ZoneA), ("B", ZoneB), ("E", ZoneE), ("R", ZoneR), ("S", ZoneS), ("D", ZoneD), ("C", ZoneC), ("L", ZoneL) })
             {
                 Step("== zone " + zone);
                 yield return steps();
@@ -327,7 +329,7 @@ namespace NullSpace.Puzzles
         /// door at your feet to it (the ceiling door that led there goes grey).</summary>
         IEnumerator ZoneD()
         {
-            yield return Door("Socket_Q3_s", "Room_SHAFT");
+            yield return Door("Socket_Q5_s", "Room_SHAFT");
             if (Passed == false) yield break;
             Check(!m_Graph.Graph.Socket("Socket_Q2_r").IsDiscovered, "the second-floor vestibule's red door is not known yet");
             Check(m_Graph.Graph.PartnerOf("Socket_SHAFT_r2") == null, "the shaft's low red door starts sealed");
@@ -355,6 +357,78 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             Check(m_Traversal.SeamlessPassCount == seamless + 1, "shaft → vestibule through the red pair is seamless");
             yield return Door("Socket_Q2_e", "Room_G2");
+        }
+
+        // ------------------------------------------------------------------------------------------------ zone R
+
+        /// <summary>Impossible spaces #12 + #8: the shaft's far end opens onto 601, on a sixth floor. Its floor hatch
+        /// holds the sun; under it (on the plan, and really: one floor down) is the storeroom 504 with a sensor under
+        /// its ceiling hatch. Back down by the shaft and the 5F ledge, into 504, link its ceiling hatch to 601's floor
+        /// hatch: the light falls through a floor that does not exist and wakes 504's east door.</summary>
+        IEnumerator ZoneR()
+        {
+            Check(!m_Graph.Graph.IsPowered("Socket_504_e"), "504's east door starts dead");
+            yield return Door("Socket_Q3_s", "Room_SHAFT");
+            if (Passed == false) yield break;
+            int seamless = m_Traversal.SeamlessPassCount;
+            yield return Door("Socket_SHAFT_6", "Room_601");
+            if (Passed == false) yield break;
+            Check(m_Traversal.SeamlessPassCount == seamless + 1, "shaft → 601 is seamless");
+            Check(Vector3.Dot(m_Motor.Up, Vector3.up) > 0.9f, "upright in 601");
+            Check(m_Graph.Graph.Socket("Socket_601_rF").IsDiscovered, "601's floor hatch is discovered");
+            Check(!LitSensor("Sensor_504"), "before the link the sun stops on 601's sealed floor hatch");
+            yield return Door("Socket_601_n", "Room_SHAFT");
+            if (Passed == false) yield break;
+            yield return Door("Socket_SHAFT_q5", "Room_Q5");
+            if (Passed == false) yield break;
+            yield return Door("Socket_Q5_e", "Room_G5");
+            if (Passed == false) yield break;
+            // Q5 is a 1.5 m ledge: the arrival stands on G5's west door sill, step off onto the corridor floor
+            yield return WalkTo(m_Motor.FeetPosition + Vector3.right * 1.2f, 0.15f, 4f);
+            yield return Until(() => m_Motor.IsGrounded && m_Motor.FeetPosition.y < RoomPos("Room_G5").y + 0.1f, 3f);
+            if (!Check(m_Motor.FeetPosition.y < RoomPos("Room_G5").y + 0.1f, $"dropped from the Q5 sill to G5's floor (feet {m_Motor.FeetPosition})")) yield break;
+            yield return Door("Socket_G5_s4", "Room_504");
+            if (Passed == false) yield break;
+            yield return Nav(At("Room_504", -1.5f, 1.4f));
+            if (Passed == false) yield break;
+            yield return ConnectFromAim("Socket_504_rC", "Socket_601_rF");
+            if (Passed == false) yield break;
+            yield return WaitForBeam("Sensor_504", true);
+            yield return WaitForPower("Socket_504_e", true);
+            if (Passed == false) yield break;
+            yield return Door("Socket_504_e", "Room_H6");
+        }
+
+        bool LitSensor(string id)
+        {
+            LightSensor sensor = FindObjectsByType<LightSensor>(FindObjectsSortMode.None).FirstOrDefault(s => s.Id == id);
+            return sensor != null && sensor.IsActive;
+        }
+
+        // ------------------------------------------------------------------------------------------------ zone S
+
+        /// <summary>Impossible spaces #17: three look-alike classrooms off the sixth-floor corridor; the doors turn you,
+        /// the sun does not. Only 604's window wall faces the real south: push its box off the vent and the sensor.</summary>
+        IEnumerator ZoneS()
+        {
+            Check(!m_Graph.Graph.IsPowered("Socket_H6_x") && !m_Graph.Graph.IsPowered("Socket_Q2_e"),
+                "the corridor's east door and the 2F landing door start dead");
+            int seamless = m_Traversal.SeamlessPassCount;
+            yield return Door("Socket_H6_s3", "Room_604");
+            if (Passed == false) yield break;
+            Check(m_Traversal.SeamlessPassCount == seamless + 1, "corridor → 604 is seamless");
+            MovableBody box = MovableBody.All.Single(b => b.Id == "Box_S604");
+            yield return Nav(At("Room_604", -1.05f, -3.29f), 0.08f);
+            if (Passed == false) yield break;
+            yield return PushBoxTo(box, Vector3.right, box.transform.position + Vector3.right * 1.5f);
+            if (Passed == false) yield break;
+            yield return WaitForBeam("Sensor_604", true);
+            yield return WaitForPower("Socket_H6_x", true);
+            yield return WaitForPower("Socket_Q2_e", true);
+            if (Passed == false) yield break;
+            yield return Door("Socket_604_d", "Room_H6");
+            if (Passed == false) yield break;
+            yield return Door("Socket_H6_x", "Room_Q5");
         }
 
         // ------------------------------------------------------------------------------------------------ zone C
