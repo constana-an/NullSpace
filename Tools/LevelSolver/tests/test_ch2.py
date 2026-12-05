@@ -419,9 +419,11 @@ class Ch2RotationArmingTests(unittest.TestCase):
         self.assertEqual(s.disarmed[i], frozenset({'Socket_E_03'}))
         self.assertEqual(l.replay(s, ('box-via', 'Box_Loop', 'Socket_E_03', 'Socket_E_02')).reason, 'Disarmed')
         self.assertTrue(l.ch2.open_for_box(s, 'Box_Big', 'Socket_E_03'))
-        s = l.replay(s, ('box', 'Box_Loop', 'E_exit', 'E_clear')).state
+        # E_exit sits against the west wall: nobody can stand behind it to push it east (#87), so move it directly.
+        self.assertEqual(l.replay(s, ('box', 'Box_Loop', 'E_exit', 'E_clear')).reason, 'NoStandingRoom')
+        s = l.ch2.place(s, 'Box_Loop', 'E_clear')
         self.assertFalse(s.disarmed[i])
-        s = l.replay(s, ('box', 'Box_Loop', 'E_clear', 'E_exit')).state
+        s = l.ch2.place(s, 'Box_Loop', 'E_exit')
         r = l.replay(s, ('box-via', 'Box_Loop', 'Socket_E_03', 'Socket_E_02'))
         self.assertTrue(r.accepted)
         self.assertEqual(r.state.boxes[i], 'E_return')

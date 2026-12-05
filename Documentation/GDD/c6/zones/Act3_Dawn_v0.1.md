@@ -163,7 +163,7 @@
 
 ### 3.2 箱子（可选）
 
-浴场门口：CONNECT `BATHG_01 ↔ POND_R`，把箱子从接收槽往西推一下。箱子上冰滑进箱子口，从浴池北墙出来，落在中央甲板上，再推两下，贴到回廊西侧。以后 B 空着（浮台在低位）也能经 甲板 → 箱子 → 回廊 上去。求解器：13 步可解；禁掉 CONNECT 无解（§6.1）。
+浴场门口：CONNECT `BATHG_01 ↔ POND_R`，把箱子从接收槽往西推一下。箱子上冰滑进箱子口，从浴池北墙出来，落在中央甲板上、贴着北墙。人站在它西边往东推一下，箱子顶到回廊西墙面停下（往南推不行：箱子贴墙，人站不到北边，Issue #87）。以后 B 空着（浮台在低位）也能经 甲板 → 箱子 → 回廊 上去。求解器：12 步可解；禁掉 CONNECT 无解（§6.1）。
 
 它的用处在错误路线 E3：先拧了阀门才想起进水口，这时 B 空、浮台在低位，回廊上不去。没有箱子就再拧一次阀门（多等 4 s，水面要重新平静）；有箱子就直接爬上去。
 
@@ -249,9 +249,9 @@
    forbid traverse:SVC_03            solvable=True（8 步，主线不依赖支线）
    forbid traverse:BATH_03           solvable=True（同上）
 -- DUSK TABLE                        solvable=False   ← 第一、二幕到不了山门背面
--- OPTIONAL BOX                      solvable=True shortest=13
+-- OPTIONAL BOX                      solvable=True shortest=12（2026-12-05，#87 后改为往东推一下）
   #1: … | traverse BATH_01->BATHG_X | connect BATHG_01 POND_R | box BATHG_plate->BATHG_on_ice | … | traverse SVC_02->POND_W
-      | box POND_arr->POND_s1 | box POND_s1->POND_step | traverse POND_T->TEST_01
+      | box POND_arr->POND_step | traverse POND_T->TEST_01
   death frontier: box BATHG_plate->BATHG_on_ice（不先接就推 = E6）
    forbid connect                    solvable=False
 -- SIDE 汤之仓库 puzzle 1   solvable=True shortest=4；forbid connect → False
